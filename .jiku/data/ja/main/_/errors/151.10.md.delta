@@ -1,14 +1,5 @@
 jiku 2 language
 
-! Raised at compile time by Phalanx's `simd` macro when the `Simd.Backend` in scope is not
-! one which can decide the loop's code.
 @ 0 2 0 145b36944790ae430f8b27a67643390d
 + スコープにある `Simd.Backend` がループのコードを決められるものではないときに、
 + Phalanx の `simd` マクロがコンパイル時に発生させる。
-
-@ 0 5 0 0a2d679557e1d8931beb3f0f6c3ca41d
-+ ループは書かれた場所で、そこでスコープにあるバックエンドに向けてコンパイルされる。そのため
-+ バックエンドは、型の上で `simdBackends` の三つのいずれかでなければならない。`Simd.Backend` 型の
-+ `using` パラメーターは、ループが実行されるときにしかわからない。また `simdBackends.jdkIncubatorVector`
-+ は JVM のベクトル命令だけを生成するので、Scala.js や Scala Native 向けにコンパイルされる
-+ ループのバックエンドにはなれない。

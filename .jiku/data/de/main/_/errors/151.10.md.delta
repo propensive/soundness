@@ -1,14 +1,5 @@
 jiku 2 language
 
-! Raised at compile time by Phalanx's `simd` macro when the `Simd.Backend` in scope is not
-! one which can decide the loop's code.
 @ 0 2 0 145b36944790ae430f8b27a67643390d
 + Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn das `Simd.Backend` im Geltungsbereich keines
 + ist, das über den Code der Schleife entscheiden kann.
-
-@ 0 5 0 0a2d679557e1d8931beb3f0f6c3ca41d
-+ Eine Schleife wird dort kompiliert, wo sie steht, für das Backend, das dort im Geltungsbereich ist, daher muss das
-+ Backend über seinen Typ eines der drei aus `simdBackends` sein: Ein `using`-Parameter vom Typ
-+ `Simd.Backend` ist erst bekannt, wenn die Schleife läuft. Und `simdBackends.jdkIncubatorVector`
-+ erzeugt allein die Vektorinstruktionen der JVM, kann also nicht das Backend einer Schleife sein, die
-+ für Scala.js oder Scala Native kompiliert wird.

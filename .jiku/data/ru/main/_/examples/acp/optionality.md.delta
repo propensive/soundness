@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f71888223dc85b00f2af207b5cfd725
++   label Запрос отменяется там, где вариант не предложен
++   highlight lay(Acp.Cancelled)  ответ, когда такого варианта нет
++   highlight Acp.Selected(option.optionId)  и когда он есть

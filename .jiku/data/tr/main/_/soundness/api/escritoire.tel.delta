@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 104df1b05c7887f30fd63f6348f63e09
++         Bir `Relabelling[target]`, alan adlarından onların yerine istenen başlıklara giden bir `#relabelling()`
++         fonksiyonudur ve `target` için türetilen `Tabulable` ona başvurur: haritada adı geçen
++         bir alan eşlenen başlığı, diğer her alan ise sözcüklerine ayrılmış, büyük harfle başlatılmış adını alır. Türetme
++         noktasında kapsamda bir given bulunması yeterlidir; trait hedefinde kovaryanttır;
++         bu yüzden bir alt tür için bir yeniden etiketleme onun üst türlerine de uygulanır.

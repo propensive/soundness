@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 0d0655d05bddc77202158ab6daa60dcb
++ Lo lanza en tiempo de compilación la macro `query` de Legerdemain cuando no hay disponible ninguna
++ instancia contextual de `Parametric` para el tipo de clave inferido.

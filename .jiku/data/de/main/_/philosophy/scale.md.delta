@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 17e0c394eccd67b90d72a3c6cf3f4387
++ Er tut das bei jedem Build für das ganze Projekt, und er ermüdet nicht, wenn das Projekt
++ wächst. Die 149 Bibliotheken von Soundness teilen sich einen Namensraum, in dem jeder
++ öffentliche Name eines bedeutet, und jede [Signatur ist ehrlich](honest-signatures.md) darüber,
++ was sie braucht. Das sind Eigenschaften des Ganzen, und nur etwas, das das Ganze liest, kann
++ sie aufrechterhalten.
+
+@ 0 3 0 18ca874e7c4f73701a9505f5c1375daf
++ **Die Kompilierzeit wächst mit dem Programm.** Alles zu prüfen dauert länger, als nichts zu
++ prüfen, und ein großes Projekt wartet darauf. Inkrementelle Builds begrenzen die Kosten und
++ beseitigen sie nicht.

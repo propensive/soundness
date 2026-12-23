@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 05b627f92c9f6bf30c13a074fd7ab077
++   REPL pede-o uma vez com uma linha que contém `<!-- doccheck: language captureChecking -->`.
+
+@ 0 1 0 0a256c5e401f6db211e6b7322acb6f13
++ row  `compile`  um bloco cujo código depende da expansão de uma macro ou de um given inline, ou que deixa de compilar de propósito  o fuel compila-o por inteiro, onde `typecheck` para antes da expansão; o verificador do REPL deixa-o de lado

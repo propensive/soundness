@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 123b38d0a9dae5130f964683fa247d13
++     - `pneumatic.media` — `detectables.gzipDetectable` ve `detectables.xzDetectable`; bir gzip ya da
++       XZ akışını başladığı baytlardan tanır.
+
+% 0 1 0 013d97f764393dd81d3b147f41e5d171

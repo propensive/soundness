@@ -1,26 +1,22 @@
 jiku 2 language
 
-@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
-+       값이 추적되는 케이퍼빌리티인 타입은 `Monad`가 아닙니다. `Monad` 안의 어떤 것도 그 값들이
-+       무엇을 캡처하는지 기록할 수 없기 때문입니다. 그런 타입은 `parasite`의 `Task`처럼 컴패니언에
-+       `.Tracked`를 제공하며, 그에 대한 인스턴스는 파생되지 않습니다. `Monad`는
-+       `Findable`입니다. `sequence`와 `traverse`는 모든 `Monad`가 컬렉션에 대해 사용할 수 있게
-+       해 주는 연산입니다.
+@ 0 5 0 166dec8d18bc0dde1bef34603cae461a
++     _Mercator_는 `Option`, `Try`, `Either`, 표준 컬렉션처럼 `map`과
++     `flatMap`의 이름은 같지만 공통 타입이 없는 컨테이너들을 추상화하여, 연산 하나를 그 모두에
++     대해 한 번만 작성할 수 있게 합니다. 세 타입클래스는 사다리를 이룹니다. `Identity`는 값을
++     컨테이너로 들어 올리고(`point`), `Functor`는 매핑을 더하며, `Monad`는 `bind`를 더하는데,
++     이는 컨테이너가 아직 갖지 않은 이름 아래의 `flatMap`입니다.
 
-@ 1 4 0 0649dcfc904cb8171ef5b83f890a38f2
-+   entry .Tracked   타입 생성자의 값이 케이퍼빌리티이므로 그 타입 생성자에 `Monad`가 없다는 증거
-+       타입의 컴패니언에 `given tracked: Monad.Tracked[Task] = Monad.Tracked()`를 두면 그
-+       타입의 `Monad` 탐색이 인스턴스 없음으로 실패하므로, `sequence`나 `traverse` 대신 그 타입
-+       자체의 확장 메서드가 시도됩니다.
+% 0 1 0 13f053261198ad1a12d82bdd754c6751
 
-@ 0 11 0 0495733f48634ec0031e66ad87c1e260
-+   entry .monad   단일 `flatMap` 메서드와 `Functor[F]`를 가진 모든 타입에 대해 `Monad[F]`를 파생함
-+       암시적 스코프에 있는 `inline given` 매크로로, `.Tracked`가 없는 모든 타입에 적용됩니다.
-+       `#bind`는 타입 자체의 `flatMap`을 호출하며, `point`와 매핑은 찾아낸 `Functor`에서 옵니다. `Functor`가 없으면 컴파일
-+       오류 _could not find Functor value for `Play`_(↯/s.17.5)이고, `flatMap`이 없는 타입은
-+       또 다른 오류 _the type `Play` has no flatMap methods_(↯/s.17.1), `flatMap`의 오버로드가
-+       여럿인 타입은 세 번째 오류 _the type `Play` has more than one possible flatMap method_(↯/s.17.3)입니다.
-+   entry #bind   컨테이너를 반환하는 함수를 컨테이너의 내용에 적용하고 평탄화함
-+       `monad.bind(value)(lambda)`: 다른 이름의 `flatMap`입니다.
-+   entry #flatMap   `#bind`의 확장 형태, `Monad`를 통해 `for` 컴프리헨션이 동작하게 함
-+       이 `Monad[F]`가 렉시컬 스코프에 값으로 있는 곳이면 어디서든 `F[value]`에 쓸 수 있습니다.
+@ 0 5 0 10aa5edabce69c0b0edf24847c096a58
++     두 연산이 곧바로 뒤따르며, 이것이 타입클래스를 두는 이유입니다. `sequence`는 컨테이너의
++     컬렉션을 안팎으로 뒤집고, `traverse`는 실패할 수 있는 함수를 컬렉션에 매핑하여 결과를
++     하나의 컨테이너에 모읍니다. "이것들을 모두 파싱하되, 하나라도 실패하면 실패하라"입니다.
++     둘 다 `List`, `Set`, `Sequence`처럼 `Reshapable`인 모든 `Traversable` 컬렉션에서 동작하며,
++     결과를 그 컬렉션 자신의 형태로 줍니다.
+
+@ 0 3 0 1cefd03d90f327670cb1a3a99cb00259
++     둘 다 `bind`가 `murmuration`의 컬렉션 메서드인 `soundness` 우산 패키지로는 내보내지지
++     않으므로, `import mercator.bind`로 임포트합니다. `mercator.*`와 `rudiments.*`를 모두
++     임포트하는 파일에서는 `Text`에 대한 `bind`가 모호해집니다.

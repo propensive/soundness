@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 055f937758472af016474a2069da30d2
++ Makro itu melakukan pencocokan pola pada `Literal(DoubleConstant(_))`; apa pun selain itu
++ (variabel, pemanggilan metode, literal bilangan bulat) tidak dapat diperiksa pada waktu kompilasi.

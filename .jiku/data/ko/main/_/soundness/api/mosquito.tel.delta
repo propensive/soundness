@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 10 0 117691451c0bc2fb02964d32de5f5976
++     - `Vector`: 생성, 요소 접근, `map`, `norm`, `unitary`, `dot`, `cross`(3차원과
++       7차원), 그리고 산술 `+`, `-`, 단항 `-`, 스칼라에 의한 또는 같은 크기의 벡터와 요소별로
++       하는 `*`와 `/`.
++     - `Matrix`: 행 단위 생성, `identity`, `zero`, 요소, 행, 열 접근, `transpose`,
++       `submatrix`, 산술 `+`, `-`, 단항 `-`, 스칼라에 의한 `*`와 `/`, 행렬 곱과 행렬-벡터
++       곱, `rank`, `frobeniusNorm`, 그리고 정방 행렬에 대해 `determinant`, `trace`, `minor`,
++       `cofactor`, `adjugate`, `inverse`, `solve`, (`Double` 요소에 대해) `eigenvalues`.
++     - `Affine`: 3×3 행렬로 나타낸 2D 아핀 변환, SVG와 PDF의 여섯 수 순서를 따르며,
++       `transform`과 `andThen`을 가짐.
+
+@ 0 2 0 178aa7514590694a1b59a7f1d0f555d9
++       두 벡터는 요소의 `Discernible` 인스턴스에 따라 성분이 같으면 같으며, 벡터 자신의
++       인스턴스는 그것으로 만들어집니다.
+
+@ 0 2 0 0b9d368e6052748f1f433ca9067d1a06
++       두 행렬은 요소의 `Discernible` 인스턴스에 따라 형태와 요소가 같으면
++       같습니다.
+
+@ 0 4 0 1696469ceb4dcb511d882a3cb2171ca3
++       이 행렬은 열 벡터에 작용합니다. `transform`은 이를 점에 적용하고 `andThen`은 둘을
++       합성하는데, 일반 행렬 곱의 스물일곱 번 대신 각각 네 번과 열두 번의 곱셈으로, 요소
++       산술을 인라인하여 수행합니다. 합성 순서는 SVG와 PDF의 관례가 갈리는 유일한 지점이므로,
++       `*`가 아니라 이름 붙은 연산입니다.
+
+@ 0 19 0 10fcd1f457f0ee161479a971a74bfd41
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: 여섯 항목으로 만든 변환
++       고정된 맨 아래 행을 위해 요소의 `Zeroic`과 `Unital`, 그리고 `ClassTag`가 필요합니다.
++       `Matrix` 생성자와 달리 인라인이 아니므로, 호출 지점에서 그 결과가 `Affine`으로
++       보입니다.
++   entry .identity   `Affine.identity[Double]`: 항등 변환
++   entry .a   첫째 항목: x 배율
++   entry .b   둘째 항목: y 기울임
++   entry .c   셋째 항목: x 기울임
++   entry .d   넷째 항목: y 배율
++   entry .e   다섯째 항목: x 평행 이동
++   entry .f   여섯째 항목: y 평행 이동
++   entry .transform   `affine.transform(x, y)`: 점 `(a·x + c·y + e, b·x + d·y + f)`
++       인라인이며, 요소 자신의 타입에서 `Multiplicable`과 `Addable`이 필요합니다.
++       `Affine[Double]`은 점 하나를 `dmul` 네 번과 `dadd` 네 번으로 변환합니다. 이름으로
++       임포트합니다: `import mosquito.Affine.transform`.
++   entry .andThen   `first.andThen(next)`: `first`를 적용한 다음 `next`를 적용하는 변환
++       열 벡터 곱 `next*first`로, PDF의 행 벡터 곱 `first*next`에 해당하며, 여섯 개의 유효
++       항목에 맞게 특수화되어 있습니다. 요소의 `Multiplicable`, `Addable`, `Zeroic`,
++       `Unital`, 그리고 `ClassTag`가 필요합니다. 이름으로 임포트합니다:
++       `import mosquito.Affine.andThen`.

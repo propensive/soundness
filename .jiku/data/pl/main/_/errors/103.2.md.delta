@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0a588d6156feca4010758c7c43d55927
++ Zgłaszany, gdy odebranego żądania HTTP nie można sparsować.
+
+@ 0 3 0 0c6d6269e1580c1f1de2e93995ea4543
++ Obejmuje usterki żądania, gdy czyta je serwer: niepoprawny wiersz żądania, brakujący lub
++ niepoprawny host, wiersz żądania lub nagłówki ponad limit. Nieudana odpowiedź jest zamiast
++ tego `Http.Error`, a nieudane połączenie – `Connect.Error`.
+
+@ 0 2 0 0ff59d8698fada8011b3326b16737b94
++ Przyczyna wskazuje błędną część żądania. Żądanie napisał jego klient, więc
++ tam leży rozwiązanie: serwer może je tylko odrzucić.

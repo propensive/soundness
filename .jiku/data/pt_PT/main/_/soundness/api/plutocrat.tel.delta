@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0a4d95b095448937101622bee4a79d73
++       O imposto é o principal vezes a taxa, arredondado para a unidade menor mais próxima (meio para
++       cima), então vinte por cento de £2,94, £0,588, é £0,59. Preços de uma mesma moeda somam-se,
++       subtraem-se e negam-se, componente a componente, e dividem-se por um `Double` (um given anónimo
++       no objeto companheiro). Um preço é exibido como a sua quantia `#inclusive`, no `Currency.Style`
++       do âmbito; exibe-se `#principal` ou `#tax` para a quantia sem imposto, ou só o imposto.

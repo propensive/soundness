@@ -1,80 +1,73 @@
 jiku 2 language
 
-@ 0 13 0 0fd545003e0002400e4fd751921d8070
-+     - `cataclysm.core`：`Css` とそのノード、エラー、キーワード、`Css.Convertible`。セレクターのモデル（`SelectorList`、`Selector`、`Selector.Compound`、`Selector.Simple`、…）。プロパティのデータセット（`Css.Property`、`Css.Syntax.Matcher`、`Css.Syntax`、`ValueToken`、`Css.Outcome`）。単位（`Px`、`Rem`、`Vw`、`Pct`、`Deg`、`Fr`、…）。`css"…"` 補間子。`classes` と `ids` の拡張。そして `formatting` と `construables` のパッケージ。JVM、Scala.js、Scala Native 向けにコンパイルされる。
-+     - `cataclysm.fonts`：`Web` メディアとその書体のプロビジョン（`Web.linked`、`Web.imported`、`Web.local`、総称ファミリー）、`FontFace`、`Css.fontFace` と `Css.fontFaces`、そして phoenicia の `Face` や `Font` を、それを選択する `Css.Style` に変える `style` 拡張。
-+     - `cataclysm.html`：honeycomb とのバインディング。`inlineStyle` は `Css.Style` を `style` 属性にし、`Styles` と `cssBindings.checkedBinding` は、テンプレート中のすべてのクラス名と id 名を、クラスパス上のスタイルシートに照らしてコンパイル時に検査する。
+@ 0 5 0 0b1006728723865a093be83d3d61e6e1
++     ほぼすべてが `soundness` アンブレラにエクスポートされる。
++     `formatting`、`construables`、`cssBindings` のパッケージはアンブレラ自身のものに統合され、その given は名前でインポートする。
++     `import soundness.*` は given をインポートしないからである。
++     プログラムは、スタイルシートを描画する前に `import formatting.indentedCssFormatting`（または `compactCssFormatting`）と書き、検査されたクラス名を有効にするために `import cssBindings.checkedBinding` と書く。
 
-% 0 1 0 1fbf8f5ed1c9f70c03c8d7bf7e1749cd
+@ 0 1 0 1ff77a0d22633afa1b153af92d41305e
++     `SyntaxMatching`、`attributeFor`、および `CssPixel` から `CssFlex` までの次元はエクスポートされない。
 
-% 0 1 0 0107cd16a484ffd314ed180941184e54
+@ 0 7 0 0c9a9636d3c834e90dca082070e75a55
++         データセットが知らないプロパティはコンパイルエラー _cataclysm: `name` is not a known CSS property_ になり、種類の誤った値は別のコンパイルエラー _cataclysm: a `length` value is not valid for the `color` property_ になる。
++         宣言だけの `css"…"` リテラル（`css"color: red; width: 4px"`）も `Css.Style` であり、二つのスタイルは `+` で結合される。
++         `cataclysm.html` があれば、`Css.Style` は honeycomb の `style` 属性として直接受け付けられる（`inlineStyle`）。
++         `cataclysm.fonts` の `style` 拡張は、phoenicia の `Face` を選択するスタイルを作る。
 
-@ 0 4 0 150b511839fd85171d3cb4541b793ef4
-+         `<line-width> ||
-+         <line-style> || <color>` のような値定義構文の文字列をパースした形である。
-+         この記法で、MDN のデータセットは各プロパティに許される値を記述しており、`Css.Syntax.Matcher` は具体的な値をこれに照らして照合する。
-+         `Css.Property#grammar` はプロパティの `Css.Syntax` である。
+@ 0 1 0 18b533cb3608bef204f7818abfd85e38
++       label 値に置換された色と長さ
 
-% 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
+@ 0 7 0 1ef81ded9e3b356f04ae83bbc6c9c4da
++         八種類の単純セレクターを表す列挙型である。
++         `Universal(namespace)` は `*` であり、省略可能な名前空間の `Prefix` を持つ。
++         `Type(namespace, name)` は `div` や `svg|rect` のような要素名である。
++         `Id(name)` は id セレクター（ハッシュと名前）で、`Name[DomId]` として型づけされる。
++         `Class(name)` はクラスセレクター（ドットと名前）で、`Name[CssClass]` として型づけされる。
++         `Nesting` は入れ子のルールの `&` である。
++         `Attribute(namespace, name, test)` は `[name]` であり、`^="https" i` のような省略可能な `AttributeTest` を持つ。
++         `PseudoClass(name, argument)` は `:hover` や `:nth-child(2n+1)` であり、省略可能な `PseudoArgument` を持つ。
++         `PseudoElement(name, argument)` は `::before` である。
 
-% 0 1 0 0950430f7dc0174f0b2f31da7ba65daa
+@ 0 26 0 15402a6f272e8221042c22236f5e8554
++ entry .Rem   ルート要素のフォントサイズ一つ分。`Quantity[Rems[1]]`：`2.0*Rem` は `2rem` と描画される
++ entry .Ex   要素のフォントの x ハイト一つ分。`Quantity[Exs[1]]`：`ex` と描画される
++ entry .Ch   要素のフォントの `0` の送り幅一つ分。`Quantity[Chs[1]]`：`ch` と描画される
++ entry .Vw   ビューポートの幅の 1 パーセント。`Quantity[ViewportWidths[1]]`：`vw` と描画される
++ entry .Vh   ビューポートの高さの 1 パーセント。`Quantity[ViewportHeights[1]]`：`vh` と描画される
++ entry .Vmin   ビューポートの短い辺の 1 パーセント。`Quantity[ViewportMins[1]]`：`vmin` と描画される
++ entry .Vmax   ビューポートの長い辺の 1 パーセント。`Quantity[ViewportMaxes[1]]`：`vmax` と描画される
++ entry .Cm   一センチメートル。quantitative の `Metres` として：`3.0*Cm` は `30mm` と描画される
++     新しい型ではなく、`Metres` の便利な大きさである。
++     `3.0*Cm == 0.03*Metre` であり、すべての物理的な長さは `Css.Convertible.metres` を通じてミリメートルで描画される。
++ entry .Mm   一ミリメートル。quantitative の `Metres` として：`10.0*Mm` は `10mm` と描画される
++ entry .Pt   一タイポグラフィックポイント。`Quantity[Points[1]]`：`pt` と描画される
++     quantitative の `Points` なので、インチ、パイカ、メートルと相互に変換できる。
++ entry .Pc   一パイカ。`Quantity[Picas[1]]`：`pc` と描画される
++ entry .Pct   1 パーセント。`Quantity[Percents[1]]`：`50.0*Pct` は `50%` と描画される
++     数値ではなく新しい次元である。
++     パーセントは長さや `Double` に足せず、`Css.Convertible.percents` はこれをトピック `"percentage"` で描画する。
++ entry .S   一秒。quantitative の `Seconds` として：`1.5*S` は `1500ms` と描画される
++     時間は、どの大きさで書かれていてもミリ秒で描画される。
++ entry .Ms   一ミリ秒。quantitative の `Seconds` として：`200.0*Ms` は `200ms` と描画される
++ entry .Deg   一度。`Quantity[Degrees[1]]`：`90.0*Deg` は `90deg` と描画される
++     角度は新しい、互いに変換できない次元である。
++     `1.0*Deg + 1.0*Rad` はコンパイルされない。
++ entry .Rad   一ラジアン。`Quantity[Radians[1]]`：`rad` と描画される
++ entry .Turn   一回転。`Quantity[Turns[1]]`：`0.5*Turn` は `0.5turn` と描画される
++ entry .Fr   グリッドトラックの空き領域の一単位分。`Quantity[Flexes[1]]`：`2.0*Fr` は `2fr` と描画される
 
-@ 2 1 0 12982995d308d5221b6669f29f66e9c2
-+   entry .Property   MDN のデータセットにある CSS プロパティの定義：名前と値の文法
+@ 0 15 0 0f6ede2a26e40f690fdf5691fcfa7d20
++       直接使うものではない。このオブジェクトは、マクロに安定した置き場を与えるために存在する。
++   entry .expand   `css"…"` の背後にあるマクロ：展開時にリテラルをパースし、`Css` または `Css.Style` として組み立て直す
++       リテラルの各部分を、埋め込みごとに番兵を挟んでつなぎ、全体をコンパイル時にパースして検証し（誤りはその行と列で報告される）、ノードを式としてスプライスし直す。
++       単独の埋め込みである宣言の値は型付きの値になり、`propertyIssue` によってプロパティに照らして検査される。セレクターの中の埋め込みは `Name[CssClass]` または `Name[DomId]` でなければならない。
++   entry .style   `Css.Style(property = value, …)` の背後にあるマクロ
++       各リテラルの名前のキャメルケースを解いてプロパティにし、値の `Css.Convertible` を召喚し、プロパティがその convertible のトピックを受け付けることを検査して、`Css.Style.of` を出力する。
++   entry .topicOf   `Css.Convertible` インスタンスの型が持つ値定義のトピック。なければ空
++   entry .propertyIssue   プロパティがあるトピックの値を受け付けるなら `Unset`。そうでなければ、その理由を述べるメッセージ
++       未知のプロパティ、またはプロパティの文法が拒むトピックのサンプル（`"length"` には `1px`、`"color"` には `#000000`、…）である。
++       トピック `"*"` は既知のすべてのプロパティで受け付けられ、サンプルのないトピックは検査されない。
 
-% 3 1 0 1b7e14b261ad36921b5cd174f06e6ab9
-
-@ 4 5 0 0047ccc0e65ae17d06b3e470d0a2193e
-+         既知のすべての CSS プロパティ（六百を超え、MDN の `css/properties.json` データセット（CC0）から、ビルド時にライブラリに組み込まれる）は、その `#name` と `#syntax` からなる `Css.Property` である。
-+         `#syntax` は値定義構文の生の文字列であり、`#grammar` が必要に応じてこれを `Css.Syntax` にパースする。
-+         `Css.Property.of(name)` は一つを検索する。
-+         `.all` は表全体であり、`.list` は同じものをデータセットの順に並べたものである。
-
-% 10 3 0 006244b2ab91f0b11b9c20447ca7d82e
-
-% 13 1 0 1802bce63d24ecab1d6151fd664b9512
-
-% 15 1 0 053bcf0037026308105ba6403d2303e8
-
-% 16 1 0 0e22b9e94c0bbc241080299a24ac7fb8
-
-% 17 1 0 0be93fbdfd8c5d831f15930a552e91e6
-
-% 18 1 0 17afd4104d2d812211bd13d5d4964fd5
-
-% 19 1 0 1642c12286ef0884137e4671255e2416
-
-% 20 1 0 1063b8c4ba63402e1a49651e1dba94a9
-
-@ 22 2 0 1bbc563b52ede8ce0a034e1ba2ea3195
-+         カスタムプロパティ（`--name`）は定義なしで正しく、呼び出し側の責任である。
-+         `of` はそれらに対して `Unset` を返す。
-
-% 24 1 0 1aefd1a078ddd9e0186aa6b2e09872f9
-
-% 25 1 0 1bbfbe7252c2e68b12176065e25ee4d1
-
-@ 26 9 0 1b3f8f47d58baa88109a48edaf781d6e
-+     entry .list   既知のすべてのプロパティ。データセットの順
-+     entry .all   既知のすべてのプロパティ。`Dictionary` の中で名前をキーとする
-+     entry .descriptors   アットルールの既知の記述子すべて。`Dictionary` 内で `rule/descriptor` をキーとする
-+     entry .descriptor   アットルールの記述子（`font-face` の `src` など）の定義、または `Unset`
-+     entry .descriptive   アットルールが、データセットの定義する記述子をブロックに持つものかどうか
-+     entry .of   名前のついたプロパティの定義。認識されたプロパティでなければ `Unset`
-+     entry #name   プロパティの名前。ケバブケース
-+     entry #syntax   データセットが書くとおりの値の文法。`<length> | auto`
-+     entry #grammar   `Css.Syntax` にパースされた値の文法。最初に使うときに計算される
-
-@ 0 5 0 16d37f7abcb025d71e17d6f704e35492
-+   entry #check   値を、プロパティの文法に照らして、または `Css.Syntax` に直接照らして検査する
-+       二つのオーバーロードがある。
-+       `check(property: Css.Property, value)` はプロパティのパースされた文法を使い、`check(grammar: Css.Syntax, value)` は任意の文法を使う。
-+       どちらも `Tactic[Css.Error]` を必要とし、エラーが発生するのは値のテキストをトークン化できない場合（閉じられていない文字列）だけである。
-
-% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
-
-% 10 1 0 08f79e7e489536700295b441ed93ec1a
-
-% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
-
-% 0 1 0 11359972151d51731cbec51fb9d81074
+@ 0 2 0 0347767ff5bd39730618f47153a22bba
++     結果は `Css.Style` なので、`+` で別のものとつながり、`inlineStyle` を通して honeycomb の `style` 属性として使える。

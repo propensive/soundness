@@ -1,21 +1,34 @@
 jiku 2 language
 
-@ 0 7 0 044ce04b175bcd4b06780cad90327e0d
-+     - `aviation.core` – wszystko powyższe, dla JVM, Scala.js i Scala Native. Giveny
-+       `Clock.current` i `MonotonicClock.current` odczytują `System.currentTimeMillis` i
-+       `System.nanoTime`; reguły stref czasowych pochodzą z wydania bazy danych IANA, które jest
-+       wśród jego zasobów i które odczytuje `Tzdb`, a nie z platformy.
-+     - `aviation.wasi` – `clocks.wasiClock` i `clocks.wasiMonotonicClock`, które odczytują
-+       interfejsy `wasi:clocks` komponentu WebAssembly poprzez `wasiApis.wasiClockApi`, dla
-+       kodu kompilowanego do celu Wasm.
+@ 0 7 0 15376fd94badd1fb1ee1bc73b09ae8fd
++     Datę zapisuje się jako `year-Mon-day`: `2024 - Jan` jest wartością `Monthstamp` (poprzez
++     `Month.monthOfYear`), a `Monthstamp - 15` to `Date`, walidowana w czasie kompilacji przez
++     operator `monthstampSubtraction` względem `RomanCalendar` w zasięgu – lub kalendarza
++     gregoriańskiego, gdy żadnego nie ma. Data zbudowana z wartości obliczonych w czasie
++     wykonania przechodzi przez metodę `jdn` kalendarza (lub `Date(year, month, day)`) pod
++     `Tactic[Moment.Error]`, a interpolator `ts"…"` sprawdza literał ISO 8601 lub RFC 1123,
++     dając `Year`, `Monthstamp`, `Date`, `Timestamp` lub `Moment` zależnie od jego dokładności.
 
-! entry .tz   the `tz"…"` interpolator: a `Timezone`, checked against the database as the code compiles
-!     `tz"Europe/London"` is a `Timezone` whose name the compiler has confirmed is a zone of the
-!     tz database, so a misspelled zone is a compile error, _`Europe/Lundon` is not a valid
-!     timezone identifier_. It expands to code which constructs the zone's rules, so nothing is
-!     read or parsed at run time, and a program carries only the zones it names. The
-!     interpolator takes no `$`-substitutions; a name only known at run time is
-!     `Timezone(name)` or `text.as[Timezone]`, raising `Timezone.Error`.
+@ 0 3 0 1d3aefab30898c061db7ba4b06241814
++     Prawie wszystko jest eksportowane do modułu zbiorczego `soundness`, a każdy pakiet wyboru tutaj
++     łączy się z odpowiednim pakietem modułu zbiorczego, więc zwykły początek to
++     `import soundness.*`, a po nim `import calendars.gregorianCalendar`.
+
+@ 0 1 0 0051b692bde251a01c66747849cadbb5
++     `Vernacular`, `TimeUnit`, `Enumerated`, `MonthRadix` i znacznik `Second` nie są eksportowane.
+
+@ 0 9 0 070e3603815753b31f0ce464db16eacb
++     Literał daty zapisuje się jako `2024-Jan-15` i sprawdza podczas kompilacji kodu: miesiąc
++     musi mieć dany dzień w `RomanCalendar` w zasięgu, a gdy go nie ma, w kalendarzu
++     gregoriańskim, więc `2012-Feb-30` i `2011-Feb-29` są błędami kompilacji, a `2012-Feb-29`
++     nie jest. Operandy muszą być literałami (lub, w przypadku kalendarza, jednym z
++     `calendars.gregorianCalendar`, `julianCalendar`, `papalCutover` lub `britishCutover`,
++     ewentualnie przez lokalny alias): rok lub dzień obliczony w czasie wykonania przerywa
++     rozwinięcie komunikatem, który go wskazuje, a taką datę buduje się zamiast tego przez
++     `Date(year, month, day)`, które zgłasza `Moment.Error` pod `Tactic[Moment.Error]`, gdy
++     data nie istnieje w `Calendar` w zasięgu. `Date.julianDay(n)` tworzy datę bezpośrednio z
++     jej numeru dnia juliańskiego, bez sprawdzania.
+
 @ 0 7 0 091671cea81f102211023af7fc144b31
 + entry .tz   interpolator `tz"…"`: `Timezone`, sprawdzana z bazą danych podczas kompilacji kodu
 +     `tz"Europe/London"` to `Timezone`, której nazwę kompilator potwierdził jako strefę bazy
@@ -25,273 +38,138 @@ jiku 2 language
 +     nazywa. Interpolator nie przyjmuje podstawień `$`; nazwa znana dopiero w czasie wykonania
 +     to `Timezone(name)` lub `text.as[Timezone]`, które zgłaszają `Timezone.Error`.
 
-@ 0 7 0 06b03a2f0aafbd160315dc4f3e3e0776
-+     Data jest walidowana względem kalendarza gregoriańskiego (`ts"2024-02-30"` jest błędem
-+     kompilacji, _2024-2-30 is not a valid date in the Gregorian calendar_), czas względem
-+     zegara (`25:00` zawodzi), a strefa jako przesunięcie względem UT. Ułamki sekund są
-+     zachowywane z dokładnością do nanosekundy, spacja może zastąpić `T`, a sekunda przestępna
-+     `23:59:60` jest akceptowana tylko ze strefą (istnieje tylko względem UTC), co daje `Moment`,
-+     którego `leap` to `Leap.Inserted`. Literał RFC 1123 zawsze daje `Moment` w GMT. Literał nie
-+     przyjmuje podstawień `$`.
+@ 0 7 0 1f789617d4fc224f1f75fc4aa4b447b8
++ entry .dur   interpolator `dur"…"`: czas trwania ISO 8601 jako `Timespan`, sprawdzany podczas kompilacji kodu
++     `dur"P1Y2M3DT4H5M6S"` to `Timespan` jednego roku, dwóch miesięcy, trzech dni, czterech
++     godzin, pięciu minut i sześciu sekund, parsowany podczas kompilacji kodu: `P`, a po nim
++     dowolne z `nY`, `nM`, `nW`, `nD`, a po `T` dowolne z `nH`, `nM`, `nS` (sekundy mogą mieć
++     część ułamkową), z co najmniej jednym obecnym składnikiem. `M` przed `T` oznacza miesiące,
++     a po nim minuty. Tekst, który nie jest czasem trwania, jest błędem kompilacji, a
++     `t"P1Y".as[Timespan]` to to samo parsowanie w czasie wykonania, zgłaszające
++     `Timespan.Error`.
 
-% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+@ 0 10 0 0e0a4b3735187a150d54b935dd292fbc
++       `Clockface.Format`: czy godzina jest na zegarze dwunastogodzinnym, czy sekundy są
++       pokazywane i co następuje po czasie (oznaczenie pory dnia, dla zegara
++       dwunastogodzinnego, który wymaga w zasięgu `Meridiem is Showable` z `timeMeridiems`).
++       Jedna z czterech części złożonego przedstawienia czasu; importowany po nazwie albo
++       dołączany przez given z `timeFormats`.
++   entry .twelveHourClock   godziny od 1 do 12, spacja i oznaczenie pory dnia, bez sekund
++   entry .twelveHourSecondsClock   godziny od 1 do 12 i oznaczenie pory dnia; zadeklarowany jako pokazujący sekundy
++       W obecnej deklaracji również nie pokazuje sekund – jego `seconds` to `false`,
++       tak samo jak w `twelveHourClock`.
++   entry .twentyFourHourClock   godziny od 0 do 23, bez oznaczenia pory dnia, bez sekund
++   entry .twentyFourHourSecondsClock   godziny od 0 do 23, bez oznaczenia pory dnia, z sekundami
 
-@ 0 41 0 04da93e7610dab4b00097474bf020baf
-+           Polityka z jedną metodą, `#round(year)`, czyli datą, której należy użyć, gdy
-+           `(Feb - 29)(year)` nie istnieje. Trzy standardowe polityki są w
-+           `nonexistentLeapDays` i żadna nie jest domyślna.
-+       entry #round   data, która zastępuje 29 lutego w roku, w którym go nie ma
-+     entry .apply   `Anniversary(month, day)`: rocznica z jej części
-+     entry .inspectable   data bez roku ISO 8601, `--03-14`, niewymagająca kontekstu
-+     entry .showable   `14 March` lub `March 14`, według `Date.Endianness`, `Months` i `Date.Separation` w zasięgu
-+   entry .day   dzień `Anniversary`
-+   entry .month   miesiąc `Anniversary`
-+   entry .apply   `year()`, `day()` i `days()` odczytują liczbę; `anniversary(year)` to data w danym roku
-+       Cztery rozszerzenia o tej samej nazwie: dla `Year` i `Day` (z nazwami docelowymi
-+       `yearValue` i `dayValue`) – bazowy `Int`; dla `WorkingDays` – liczba; a dla
-+       `Anniversary` – data w podanym roku, przez `RomanCalendar` i
-+       `Anniversary.NonexistentLeapDay` w zasięgu.
-+   entry .tzInterpolator   makro stojące za `tz"…"`: `Timezone`, którego nazwę zawiera baza tz
-+       Odrzuca literał z podstawieniami oraz nazwę, która nie jest przesunięciem i której nie
-+       ma w kopii bazy należącej do samego kompilatora, jako _`name` is not a valid timezone
-+       identifier_. Jego rozwinięcie konstruuje `Tzdb.Zone`, którą znalazło.
-+   entry .tsInterpolator   makro stojące za `ts"…"`: rok, miesiąc, data, znacznik czasu lub moment, zależnie od precyzji literału
-+       Parsuje kanoniczne ISO 8601 (czterocyfrowy rok, a następnie opcjonalnie miesiąc, dzień,
-+       czas, ułamek i strefę) lub RFC 1123, waliduje datę względem kalendarza gregoriańskiego
-+       i czas względem zegara, a następnie wstawia wartość, której typ odpowiada precyzji;
-+       sekunda przestępna `:60` jest wstawiana jako `Moment` na `:59` z `leap = Leap.Inserted`.
-+   entry .durInterpolator   makro stojące za `dur"…"`: czas trwania ISO 8601 jako `Timespan`
-+   entry .recInterpolator   makro stojące za `rec"…"`: powtarzający się interwał ISO 8601 jako `Recurrence`
-+       Dzieli literał w miejscu `/` na liczbę powtórzeń, początek (parsowany jako `ts"…"`) i
-+       czas trwania (parsowany jako `dur"…"`), podkreślając błędny segment, i wstawia `Recurrence`,
-+       którego typ początku wynika z precyzji literału.
-+   entry .parseDuration   parser czasów trwania ISO 8601 wspólny dla `dur"…"` i dekodera `Timespan`
-+       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, z co najmniej jednym składnikiem, jako krotka lat,
-+       miesięcy, tygodni, dni, godzin, minut i (ułamkowych) sekund albo komunikat.
-+   entry .monthstampMinus   makro stojące za `2024-Jan-15`: data walidowana podczas kompilacji kodu
-+       Śledzi wstawione inline operandy aż do ich literałów, rozpoznaje `RomanCalendar` w zasięgu
-+       jako jeden ze standardowych (w razie potrzeby przez lokalny alias), waliduje datę i
-+       wstawia `Date.julianDay(n)`. Rok, miesiąc lub dzień niebędący literałem albo nierozpoznany
-+       kalendarz zatrzymuje kompilację z komunikatem, który to mówi i wskazuje `jdn` kalendarza.
-+   entry .validTime   makro stojące za `7.25.am` i `7.25.pm`: `Clockface` z literału
-+       Wymaga dokładnie dwóch cyfr minut, minut poniżej 60 i godziny co najwyżej 12, każde z
-+       własnym błędem, i dodaje dwanaście godzin dla `pm` (oraz dla `12.xx.am`, a żadnych dla
-+       `12.xx.pm`, aby południe i północ wychodziły poprawnie).
-+   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: przyrostek, którego używa angielski `Vernacular`
+@ 0 36 0 1fa2f69564b5a4e70fa34b118df6ace5
++           `#separatorChar()` to separator, a `#separator` – to samo jako wartość; pakiet
++           `dateSeparators` ma `/`, `-`, `.` i spację.
++       entry #separatorChar   separator, jako tekst
++       entry #separator   separator, jako tekst: `#separatorChar()`
++   entry .Difference   typ `timestamp - timestamp`: `Timespan` dni, godzin, minut i sekund
++   entry .Monthstamp   alias `Timestamp in Month`: znacznik czasu z precyzją miesiąca; zob. `aviation.Monthstamp`
++       Tutaj żyje sam typ, obok `Date`, by jego givens (`Timestamp.monthShowable`,
++       `monthstampSubtractable`, `monthstampSubtraction`, `monthstampAddable` i
++       `monthstampTimespanSubtractable`) były w zasięgu niejawnym bazowego `Timestamp`; obiekt
++       `Monthstamp` w pakiecie `aviation` zawiera fabrykę i operator `-` działający w czasie
++       kompilacji.
++   entry .date   data znacznika czasu, z pominięciem pory dnia
++   entry .time   pora dnia znacznika czasu, jako `Clockface`
++   entry .jdn   numer dnia juliańskiego daty znacznika czasu
++   entry .year   rok znacznika czasu w `Calendar` w zasięgu; dla `Monthstamp` – w kalendarzu gregoriańskim, bez kalendarza w zasięgu
++       Dwa rozszerzenia o tej nazwie: dla `Timestamp` (a więc i `Date`) –
++       `calendar.annual(date)` dla `Calendar` w zasięgu; dla `Monthstamp` – rok gregoriański,
++       bez potrzeby kalendarza, ponieważ monthstamp jest oznaczony gregoriańskim `Month`.
++   entry .month   miesiąc znacznika czasu w `Calendar` w zasięgu; dla `Monthstamp` – gregoriański `Month`
++       Jak `.year`: `calendar.mensual(date)` dla `Timestamp` i miesiąc gregoriański dla
++       `Monthstamp`, bez potrzeby kalendarza.
++   entry .day   dzień miesiąca znacznika czasu, w `Calendar` w zasięgu
++   entry .weekday   dzień tygodnia daty znacznika czasu, z jej numeru dnia juliańskiego
++   entry .weekend   czy data znacznika czasu jest dniem weekendu, według `Hebdomad` w zasięgu
++   entry .anniversary   gregoriański miesiąc i dzień znacznika czasu, jako `Anniversary`
++   entry .monthstamp   miesiąc znacznika czasu, jako `Monthstamp`, w `RomanCalendar` w zasięgu
++   entry .yearDay   dzień roku, licząc od 1, w `Calendar` w zasięgu
++   entry .hour   godzina czasu znacznika czasu
++   entry .minute   minuta czasu znacznika czasu
++   entry .second   sekunda czasu znacznika czasu
++   entry .in   `timestamp.in(timezone)`: znacznik czasu jako `Moment` w strefie
++   entry .stdlib   znacznik czasu jako `java.time.LocalDateTime`, w `RomanCalendar` w zasięgu
++   entry .instant   `timestamp.instant`: sprowadzony do chwili w `Timezone` w zasięgu, przez `Moment`
++       Wymaga `Timezone`, `RomanCalendar` i `GapPolicy`, by sam znacznik czasu przestrzegał
++       tej samej polityki luk co moment; bez selektora nakładania sprowadza się do
++       wcześniejszego przesunięcia, `Occurrence.First`.
 
-@ 0 13 0 08012f82e86ce99a0446fe7636459ac4
-+           Błąd `↯/s.73.5`: _`text` is not a recognized duration_. Wartość ujemna, słowo,
-+           nieznana jednostka lub pusty tekst.
-+       entry #text   tekst, który nie był czasem trwania
-+   entry .long   liczba taktów chwili
-+   entry .over   `instant.over[Tai]`: ta sama chwila na innej osi czasu, przez TAI
-+       Wymaga `Chronometry` dla obu osi czasu, więc chwili `Monotonic` nie można przekonwertować.
-+   entry .~   `start ~ finish`: prawostronnie otwarty `Period` chwil
-+   entry .in   `instant.in(timezone)`: chwila jako `Moment` w strefie
-+       Wymaga `RomanCalendar` i `Chronometry` osi czasu. Data jest brana w proleptycznym kalendarzu
-+       gregoriańskim, a moment po późniejszej stronie nakładania się przy cofnięciu zegara jest
-+       oznaczany jako `Occurrence.Second`, tak by sprowadzał się z powrotem do tej chwili.
-+   entry .timestamp   `instant.timestamp`: chwila jako bezstrefowy `Timestamp` w `Timezone` w zasięgu
-+   entry .from   `duration.from(instant)`: `Period`, który zaczyna się w danej chwili i trwa przez dany czas
+@ 0 10 0 0512303ec2e2b7f3186e8734cae15ae1
++       Dwie rzeczy czynią odczyt zegara ściennego niejednoznacznym, a `Moment` ma pole na
++       każdą z nich. Gdy zegary cofa się, jedna godzina się powtarza, a `#occurrence` mówi, czy
++       odczyt jest wystąpieniem `Occurrence.First` (wcześniejsze przesunięcie, domyślne), czy
++       `Occurrence.Second` tej godziny; `Instant#in` ustawia je poprawnie dla chwili w
++       nakładaniu. Gdy wstawiona sekunda przestępna wydłuża minutę do sześćdziesięciu jeden
++       sekund, `#leap` ma wartość `Leap.Inserted` dla odczytu `23:59:60`, który jest
++       przechowywany jako `:59` i sprowadza się do następnej sekundy. Odczyt, który nigdy nie
++       nastąpił – w godzinie, którą zegary pomijają wiosną – nie jest polem momentu, lecz
++       kontekstową `GapPolicy`: domyślna jest `GapPolicy.pushForward`,
++       `gapPolicies.pushBackwardGapPolicy` przyjmuje nowe przesunięcie, a
++       `gapPolicies.rejectGapPolicy` zgłasza `Moment.Error` z przyczyną `Gap`.
 
-% 1 1 0 05c388311963996a11e04c2b792d6a82
+@ 0 11 0 0e301b2bca19879000b50bac706363dc
++   entry .apply   `Monthstamp(year, month)`: pierwszy dzień miesiąca, jako znacznik z precyzją miesiąca
++       Oblicza gregoriański numer dnia juliańskiego pierwszego dnia miesiąca; operator
++       `2024 - Jan` dociera do tego przez `Month.monthOfYear`.
++   entry .MonthstampSubtraction   operator inline `-`, który zamienia `monthstamp - day` w `Date`, sprawdzany w czasie kompilacji
++       Zwykle nie nazywa się go: dostarcza go given `monthstampSubtraction`. Jego `op` to
++       makro, które, gdy rok, miesiąc i dzień są literałami, a `RomanCalendar` w zasięgu jest
++       znany, waliduje datę podczas kompilacji kodu i zatrzymuje się na niepoprawnej, takiej
++       jak `2012-Feb-30`; operand niebędący literałem lub nierozpoznany kalendarz to błąd
++       kompilacji, który go wskazuje. `Monthstamp.monthstampSubtractable`, zwykły świadek
++       `Subtractable`, panikuje, zamiast zgłaszać błąd, jeśli jego `subtract` zostanie
++       wywołane bezpośrednio z dniem, którego miesiąc nie ma.
 
-@ 0 7 0 159fd4558e39088713336cd941bee1e0
-+       `Timezone` to reguły czasu urzędowego danego miejsca, nazwane tak, jak nazywa je baza tz
-+       IANA: `Europe/London`, `America/New_York`, `UTC`. To ją niesie `Moment` i ją przyjmują
-+       `Instant#in` i `Timestamp#in`, a także jest kontekstem, który odczytują `today()`
-+       i `Timestamp#instant`. Nazwa jest zawsze sprawdzana: przez interpolator `tz"…"` podczas
-+       kompilacji kodu oraz przez `Timezone(name)` lub `text.as[Timezone]` w czasie wykonania,
-+       zgłaszające `Timezone.Error` dla nazwy, której baza nie zawiera. Stałe przesunięcie
-+       względem UT, zapisane jako `Z`, `+01:00`, `-0330` lub `UTC+2`, też jest nazwą.
+@ 0 11 0 12e3ba0e981ebc97124c721010d0f784
++   entry #start   pierwszy punkt przedziału, włączony
++   entry #finish   punkt, przed którym przedział się kończy, wyłączony
++   entry #duration   `finish - start`, typowane przez punkt: `Duration` dla chwil, `Timespan` dla pozostałych
++       Wymaga, by punkt był `Subtractable by` samym sobą; dla `Moment` oznacza to
++       `RomanCalendar` i `GapPolicy` w zasięgu.
++   entry #intersect   część wspólna dwóch przedziałów lub `Unset`, jeśli tylko się stykają lub są rozłączne
++       Dwa przedziały, których jedynym wspólnym punktem byłby koniec jednego i początek drugiego,
++       nie przecinają się, ponieważ koniec jest wyłączony. Wymaga `Comparable` punktu.
++   entry #union   jeden przedział obejmujący oba lub oba bez zmian jako `Set`, jeśli się nie nakładają
++       Wymaga `Comparable` i `Discernible` punktu. Nakładające się przedziały łączą się w
++       `Period(min(starts), max(finishes))`; rozłączne są zwracane jako zbiór dwóch.
 
-@ 0 6 0 00c7573a55c6d9d20c273f1479e1d109
-+       Reguły strefy to jej `#zone`, czyli `Tzdb.Zone` z wydania bazy tz, które jest częścią
-+       biblioteki, a nie z platformy, więc są takie same na JVM, w Scala.js i w komponencie
-+       Wasm. Literał `tz"…"` rozwija się do kodu, który konstruuje jego strefę, więc niczego
-+       nie odczytuje ani nie parsuje, gdy program działa; nazwa wyszukiwana w czasie wykonania
-+       jest znajdowana w `Tzdb.Database` w zasięgu. Dwie strefy czasowe o tej samej nazwie są
-+       równe.
+@ 0 7 0 049a6c899d336d2e1530c80d00b0601b
++       Jest `Recurrent` (`.recurrent`), więc mają do niego zastosowanie `occurrences`, `until`,
++       `within` i `following`. Comiesięczne
++       powtarzanie od 31. dnia dryfuje przy `monthEnds.clampMonthEnd` (31 stycznia, 29 lutego,
++       29 marca, …), ponieważ każde wystąpienie jest dodawane do poprzedniego, podczas gdy
++       `Rrule` zakotwicza się ponownie w dniu początku i pomija miesiące, w których go brak.
++       Postacie tekstowe: `#encode` i `.decodable` to postać przesyłowa ISO, interpolator
++       `rec"…"` sprawdza literał podczas kompilacji kodu, a `show` opisuje powtarzanie w języku
++       wybranym przez `Locale` w zasięgu.
 
-@ 0 29 0 10250a9686b0a5f20be3566a6e393c6e
-+   entry .apply   `Timezone(name)`: strefa według nazwy; `Timezone(zone)`: strefa czasowa z `Tzdb.Zone`
-+       Według nazwy strefa jest wyszukiwana w `Tzdb.Database` w zasięgu, którą jest dołączone
-+       wydanie, chyba że podano inną; wymaga to `Tactic[Timezone.Error]` i jest tym samym co
-+       `name.as[Timezone]`. Z `Tzdb.Zone`, czy to zapisanej w kodzie, czy odczytanej z innych
-+       danych, nie może zawieść.
-+   entry .system   strefa, na którą ustawiona jest platforma
-+       Odczytywana przy każdym wywołaniu, ponieważ program może zmienić strefę platformy. Jej nazwa
-+       jest nazwą samej platformy, na przykład `Europe/London`, a jej reguły to te, które
-+       `Tzdb.Database` w zasięgu ma pod tą nazwą. Gdy baza jej nie ma, tak jak dołączona baza
-+       nie ma niczego w Scala.js, strefą jest bieżące przesunięcie platformy względem UT, stałe,
-+       pod nazwą platformy.
-+   entry .unsafeFrom   stałe przesunięcie według nazwy, bez sprawdzania; dla makr `tz"…"` i `ts"…"`
-+       Przyjmuje zdolność `Unsafe`. Makra sprawdziły już przy rozwijaniu, że nazwa jest nazwą
-+       przesunięcia, więc wygenerowany kod niczego ponownie nie sprawdza; zwykły kod używa
-+       `.apply`.
-+   entry .unsafeEmbedded   strefa według nazwy i kodu, który ją konstruuje; dla makra `tz"…"`
-+       Przyjmuje zdolność `Unsafe`, która zaświadcza, że strefa jest tą, którą baza ma pod tą
-+       nazwą. Strefa jest konstruowana, gdy po raz pierwszy zostanie o cokolwiek zapytana, i raz
-+       dla każdego literału z jej nazwą.
-+   entry .inspectable   `timezone.inspect`: definicja jej strefy, w notacji bazy tz
-+       Ten sam tekst co `timezone.zone.inspect`; zob. `Tzdb.Zone.inspectable`.
-+   entry .discernible   dwie strefy czasowe są równe, gdy równe są ich nazwy
-+   entry .decodable   `text.as[Timezone]`, zgłaszające `Timezone.Error` dla nieznanej nazwy
-+       Odczytuje stałe przesunięcie albo znajduje nazwę w `Tzdb.Database` w zasięgu; wymaga
-+       `Tactic[Timezone.Error]`.
-+   entry .interpolable   literał `tz"Europe/London"`, sprawdzany z bazą stref podczas kompilacji kodu
-+       Osiągany przez rozszerzenie `tz` dla `StringContext`; nazwa musi być literałem bez
-+       podstawień, a nieznana jest błędem kompilacji.
-+   entry .Error   zgłaszany dla nazwy, która nie jest strefą w bazie
+@ 0 18 0 12f476c3c56c9a3518870b0e5ad09656
++   entry .apply   `Timespan(years = 1, days = 3)` przez nazwane liczniki lub `Timespan(radix, n)` dla jednej podstawy
++       Konstruktor klasy case przyjmuje dowolne z `years`, `months`, `weeks`, `days`, `hours`,
++       `minutes` i `seconds` po nazwie, domyślnie zero. `Timespan(Month, 3)` to konstruktor
++       jednej podstawy stojący za `3*Month`, typowany jako `Timespan of Month.type`.
++   entry .inspectable   czas trwania ISO 8601, `P1Y2M3DT4H5M6S`, jako postać inspekcji
++       Samoidentyfikujący się i kompletny (niezapisana składowa jest zerem) i niewymagający
++       kontekstu `Locale`, którego potrzebuje względny `Showable`; obejmuje doprecyzowane typy
++       `Timespan of X`.
++   entry .encodable   czas trwania ISO 8601 jako postać zakodowana
++       Zerowe składowe są pomijane, okres w całości zerowy to `PT0S`, tygodnie zapisuje się jako
++       `W` obok pozostałych składowych daty, a ułamkowe sekundy zachowują kropkę dziesiętną.
++   entry .decodable   parsuje czas trwania ISO 8601, zgłaszając `Timespan.Error` dla czegokolwiek innego
++       `t"P1Y2M3DT4H5M6S".as[Timespan]` wymaga `Tactic[Timespan.Error]`. Ten sam parser stoi
++       za interpolatorem `dur"…"` w czasie kompilacji.
++   entry .interpolable   literał `dur"P1Y2M3DT4H5M6S"`, sprawdzany podczas kompilacji kodu
++       Osiągany przez rozszerzenie `dur` dla `StringContext`; niepoprawny czas trwania jest
++       błędem kompilacji.
++   entry .Error   zgłaszany, gdy tekst nie jest czasem trwania ISO 8601
 
-@ 0 6 0 0016d6f7d2e0442a0216d7f1fb2f7500
-+         Błąd `↯/s.73.10`: _the name `name` does not refer to a known timezone_, zgłaszany przez
-+         `Timezone(name)` i `text.as[Timezone]`.
-+     entry #name   nazwa, która nie była strefą
-+   entry #name   nazwa strefy w bazie tz, jako tekst
-+   entry #zone   specyfikacja strefy, `Tzdb.Zone`, wyznaczana, gdy po raz pierwszy jest potrzebna
-+   entry #stdlib   strefa jako `java.time.ZoneId`, dla API Javy, które ją przyjmują
+@ 0 2 0 1c6d3a57ed4643ca1139f97615ceaaae
++       Dzień, który trafia w lukę, jest domyślnie przesuwany do przodu, cofany z przesunięciem
++       po zmianie przy `gapPolicies.pushBackwardGapPolicy` lub odrzucany przy
 
-@ 0 1 0 11cb11e1a87da02a14536eca8ed4cad7
-+ entry .Tzdb   baza tz: specyfikacja strefy jako wartość, to, co ona daje, oraz czytnik plików bazy
-
-@ 0 4 0 07953049fe223c8502961668057eb044
-+       Reguły stojące za każdą `Timezone` pochodzą z bazy tz IANA, a `Tzdb` czyta jej pliki
-+       źródłowe (`europe`, `northamerica`, …) bezpośrednio, a nie przez API platformy. Ich
-+       wydanie, w chwili pisania 2026f, jest wśród zasobów biblioteki:
-+       `Tzdb.Database.bundled`.
-
-@ 2 3 0 0b2cc3b399038aaf0cd31b63bce3bc9b
-+       `Tzdb.Zone` to specyfikacja jednej strefy w postaci zwykłych wartości: ery `Era` ze
-+       standardowym przesunięciem i formatem skrótu, z których każda stosuje listę reguł `Rule`.
-+       Można ją znaleźć w `Database` albo zapisać w kodzie, bez żadnego pliku:
-
-% 0 1 0 1a0dec43166e4ec70c9c7033046b064d
-
-% 0 9 0 0ad46e1a06bb860703bde22a9d90b18f
-
-@ 0 3 0 01c5b20e9a418ab000ff8b882b5110ba
-+       Każde przesunięcie i każda pora dnia są w sekundach, a każda chwila w sekundach od
-+       początku roku 1970 w UT. Obliczenia naśladują własny kompilator bazy, `zic`, i są z nim
-+       porównywane w testach dla każdego przejścia każdej strefy wydania od 1800 do 2100 roku.
-
-@ 0 26 0 0bc11c9bc1773d40184afa67ca29b096
-+   entry .Reckoning   jak liczona jest pora dnia w bazie: `Wall`, `Standard` lub `Universal`
-+       Według zegara ściennego, z uwzględnieniem czasu letniego, jak `2:00` w bazie; według
-+       czasu standardowego strefy, `2:00s`; albo według UT, `2:00u`.
-+   entry .Day   dzień miesiąca, w którym reguła wchodzi w życie albo kończy się era
-+       Wyliczenie postaci pola `ON` bazy: `Exact(day)` dla `15`; `Last(weekday)` dla
-+       `lastSun`; `After(weekday, day)` dla `Sun>=8`, pierwszej niedzieli 8. dnia miesiąca lub
-+       później; oraz `Before(weekday, day)` dla `Sun<=25`, ostatniej niedzieli 25. dnia miesiąca
-+       lub wcześniej. Dwie ostatnie mogą wypaść w następnym albo w poprzednim miesiącu.
-+   entry .Forever   ostatni rok reguły, która nie ma ostatniego roku: `max` w bazie
-+   entry .Rule   jeden wiersz zestawu reguł: kiedy w każdym roku zmieniają się zegary i o ile
-+     entry #from   pierwszy rok, w którym reguła obowiązuje
-+     entry #to   ostatni rok albo `Tzdb.Forever`
-+     entry #month   miesiąc zmiany
-+     entry #day   dzień zmiany, jako `Tzdb.Day`
-+     entry #time   pora dnia zmiany, w sekundach po północy, których może być więcej niż w dobie
-+     entry #reckoning   jak liczony jest `time`; `Wall`, jeśli nie podano
-+     entry #save   sekundy, o które zegary są przestawione do przodu względem czasu standardowego; 0, jeśli nie podano
-+     entry #daylight   czy czas jest czasem letnim; fałsz, jeśli nie podano
-+     entry #letters   zmienna część skrótu, która zastępuje `%s` w formacie ery
-+   entry .Until   kiedy kończy się era: pierwsza chwila, która do niej nie należy
-+     entry #year   rok
-+     entry #month   miesiąc; styczeń, jeśli nie podano
-+     entry #day   dzień, jako `Tzdb.Day`; pierwszy, jeśli nie podano
-+     entry #time   pora dnia, w sekundach po północy; 0, jeśli nie podano
-+     entry #reckoning   jak liczony jest `time`; `Wall`, jeśli nie podano
-+   entry .Era   odcinek historii strefy: jego przesunięcie standardowe, reguły i skrót
-
-@ 0 62 0 1e4f5e9d7eb6894e019c1f6e2881c5f6
-+         Czas standardowy wyprzedza UT o `offset` sekund. Zegary stosują się do `rules` albo,
-+         jeśli ich nie ma, wyprzedzają czas standardowy o `save` sekund. Skrót powstaje z
-+         `format`: `%s` to litery reguły, `%z` to przesunięcie zapisane cyframi, a w `GMT/BST`
-+         pierwszy człon jest dla czasu standardowego, a drugi dla czasu letniego. Ostatnia era
-+         strefy nie ma `until`.
-+     entry #offset   sekundy, o które czas standardowy wyprzedza UT; ujemne na zachód od Greenwich
-+     entry #format   format skrótu
-+     entry #rules   reguły, do których stosują się zegary; żadne, jeśli nie podano
-+     entry #save   bez reguł: sekundy, o które zegary wyprzedzają czas standardowy
-+     entry #daylight   bez reguł: czy czas jest czasem letnim
-+     entry #until   kiedy era się kończy albo `Unset` dla ostatniej
-+   entry .State   co obowiązuje w strefie w danym czasie: jej przesunięcie, to, czy trwa czas letni, oraz nazwa czasu
-+     entry #offset   o ile zegary wyprzedzają UT, w sekundach
-+     entry #daylight   czy obowiązuje czas letni
-+     entry #abbreviation   jak nazywa się czas, na przykład `BST`
-+   entry .Transition   chwila oraz to, co od niej obowiązuje w strefie
-+     entry #instant   chwila, w sekundach od początku roku 1970 w UT
-+     entry #state   `Tzdb.State` od tej chwili
-+   entry .Resolution   co oznacza w strefie czas na zegarze: jedną chwilę, żadną albo dwie
-+       Wyliczenie: `Unique(offset)`; `Gap(before, after)` dla czasu pominiętego, gdy zegary
-+       przestawiono do przodu; oraz `Overlap(before, after)` dla czasu, który wystąpił dwukrotnie,
-+       gdy je cofnięto – każde z przesunięciem sprzed zmiany i przesunięciem po niej.
-+   entry .Zone   specyfikacja jednej strefy czasowej: jej nazwa i jej ery, od najwcześniejszej
-+     entry .inspectable   `zone.inspect`: definicja strefy, we własnej notacji bazy tz
-+         Wiersze `Rule` dla każdego zestawu reguł, do którego stosują się jej ery, a potem wiersz
-+         `Zone` z wierszami kontynuacji, które `Tzdb.Database.zone(name, source)` odczytuje z
-+         powrotem jako równą strefę. Zestawy mają nazwy `A`, `B`, … w kolejności pierwszego
-+         użycia, ponieważ strefa nie zachowuje nazw, które nadaje im baza.
-+
-+         ```scala
-+         tz"+05:30".inspect   // t"Zone +05:30 5:30 - +05:30"
-+         ```
-+     entry #name   nazwa strefy
-+     entry #eras   ery strefy, od najwcześniejszej
-+     entry #at   `zone.at(instant)`: `Tzdb.State`, który obowiązuje w danej chwili
-+     entry #resolve   `zone.resolve(local)`: co oznacza czas na zegarze, jako `Tzdb.Resolution`
-+         `local` to czas na zegarze, w sekundach od początku roku 1970, liczony tak, jakby
-+         zegar pokazywał UT.
-+     entry #transitions   `zone.transitions(from, until)`: stan przed `from` i każde przejście przed `until`
-+   entry .Database   strefy czasowe wydania: każda strefa według nazwy i każda inna nazwa, która oznacza którąś z nich
-+     entry .files   pliki wydania, które definiują jego strefy i dowiązania: `africa` … `backward`
-+     entry .bundled   wydanie, z którym zbudowano bibliotekę, odczytywane z zasobów platformy
-+         Platforma, która nie przechowuje zasobów, tak jak Scala.js, ma tu bazę bez stref;
-+         literały `tz"…"` żadnej nie potrzebują, a `.embedded` ją dostarcza.
-+     entry .default   `Tzdb.Database` w zasięgu, gdy żadnej nie podano: `.bundled`
-+     entry .embedded   każda strefa wydania, włączona do programu podczas jego kompilacji
-+         Dla platformy bez zasobów, gdzie strefę trzeba znaleźć według nazwy znanej dopiero w
-+         czasie wykonania: `given Tzdb.Database = Tzdb.Database.embedded`. To około 155 kB tekstu
-+         w programie, parsowanego przy pierwszym użyciu bazy.
-+     entry .unsafeRead   baza z własnych wierszy wydania, bez sprawdzania; dla `.embedded`
-+     entry .zone   `Tzdb.Database.zone(name, source)`: strefa z wierszy, które ją definiują, tak jak zapisuje je `inspect`
-+         Wymaga `Tactic[Tzdb.Error]`.
-+     entry .parse   `Tzdb.Database.parse(sources)`: baza z tekstu plików wydania
-+         Komentarze po `#` są pomijane; wiersz `Rule` lub `Link` jest odczytywany osobno, a
-+         wiersz `Zone` wraz z wierszami kontynuacji pod nim. Wymaga `Tactic[Tzdb.Error]`,
-+         zgłaszanego dla każdego wiersza, na który format nie pozwala. Baza nie ma `version`.
-+     entry #version   wydanie, na przykład `2026f`, albo `Unset`, jeśli nie jest znane
-+     entry #zones   każda strefa, według nazwy
-+     entry #links   każda inna nazwa, według nazwy, którą oznacza
-+     entry #canonical   `database.canonical(name)`: nazwa strefy, którą oznacza dana nazwa, albo `Unset`
-+     entry #zone   `database.zone(name)`: strefa, którą oznacza dana nazwa, pod tą nazwą, albo `Unset`
-+   entry .Error   zgłaszany, gdy wiersza bazy nie da się sparsować
-
-@ 0 6 0 15c9a8723be498e81c1105ca789253e8
-+         column  Przypadek
-+         column  Kod
-+         column  Komunikat
-+         column  Uwagi
-+         row  `CouldNotParseTime(time)`  1  _could not parse time `time`_  niepoprawne `AT`, `STDOFF` lub `SAVE`
-+         row  `UnexpectedRule`  2  _unexpected rule_  wiersz `Rule` z niewłaściwymi polami
-
-@ 0 7 0 197a12e8c91142a71fd9b40827eb1256
-+         row  `UnexpectedZoneInfo`  4  _unexpected zone info_  wiersz kontynuacji bez wiersza `Zone` nad nim
-+         row  `UnparsableDate`  5  _the date could not be parsed_  pole `ON`, które nie ma żadnej ze znanych postaci
-+         row  `BadZoneInfo(line)`  6  _bad zone information: `line`_  pola wiersza, w nawiasach
-+         row  `BadName(name)`  7  _the name `name` is not valid_  nazwa, której źródło nie definiuje
-+         row  `NoTzdbFile(name)`  8  _the zonefile `name` could not be found on the classpath_
-+         row  `BadNumber(text)`  9  _`text` is not a number_  rok albo część czasu
-+         row  `UnknownRules(name)`  10  _no rules are called `name`_  wiersz `Zone` wskazujący zestaw reguł, którego nie definiuje żaden `Rule`
-
-@ 0 4 0 0d2ddc75b95ae12f1120e7112a8346c8
-+     entry .communicable   przedstawia każdą przyczynę jako jej komunikat
-+     entry .Reason   dlaczego wiersz zawiódł, numerowane od 1 do 10
-+     entry #reason   `Tzdb.Error.Reason`
-+     entry #line   numer wiersza usterki, liczony od jedynki
-
-@ 0 4 0 15bfa57baae9747d05c1a3cf520c3893
-+       Wyliczenie `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat` i `Sun`, eksportowane do pakietu,
-+       więc przypadków używa się bez kwalifikacji. `Date#weekday` to dzień tygodnia daty,
-+       `WeekdayOrdinal` łączy dzień z liczbą porządkową dla reguły powtarzania, a
-+       `Tzdb.Day` używa ich w postaciach `lastSun` bazy tz.
+% 0 2 0 12445627fd303cec0a7269dee6655e44

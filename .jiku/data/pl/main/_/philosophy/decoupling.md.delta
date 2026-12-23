@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 021a6301834bf3d61be3aa6b393b2554
++ Bibliotekę można przyjąć samodzielnie i może się ona zmieniać, nie naruszając pozostałych.
++ Niezwiązane ze sobą moduły Soundness nie zależą od siebie bezpośrednio, nawet gdy muszą
++ współpracować. Małe współdzielone abstrakcje, czyli klasy typów opisujące tylko to, co potrzebne,
++ pozwalają dwóm modułom współdziałać bez wiedzy jednego o drugim. Integracja, której
++ doświadczają użytkownicy, bierze się z tych wspólnych interfejsów, a nie z sieci twardych
++ zależności między komponentami, które powinny pozostać oddzielne.

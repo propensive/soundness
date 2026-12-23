@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 19f2966551fe76e30724324611267ebf
++       Tipe yang terbaca seperti frasa: `Person is Encodable in Json`, `Path on Linux`,
++       `Text raises Parse.Error`. Segelintir kata yang sama, `is`, `in`, `on`, `of`, `by`, dan
++       `raises`, digunakan oleh setiap pustaka.
+
+@ 0 3 0 005f0a77a1e66ec10f5118eddb440e1a
++       Satu nama untuk satu operasi, apa pun yang dikenainya. `read`, `as`, `serialize`, `in`, dan
++       `digest` menerima tipe yang diinginkan sebagai parameter, dan sebuah typeclass menyediakan
++       implementasinya.

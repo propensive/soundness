@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 11bcef1639ca08d117a4a6dc607d8d6d
++ - An `Ascii` is cut and joined by its bytes, and `cut(delimiter, limit)` on one honours its limit. ([#2800](https://github.com/propensive/soundness/pull/2800))
+
+@ 0 1 0 0fe79cf4abf7f01d1dde32c6a83170ed
++ - [Markdown](../soundness/modules/markdown.md) is serialised up to three times as fast, and a paragraph or heading which opens with emphasis, code or a link is no longer escaped. ([#2822](https://github.com/propensive/soundness/pull/2822))
+
+@ 0 1 0 001b10abc6340d2a05772bda19104f66
++ - `en(…) | fr(…) | de(…)` keeps every language whatever `Locale` is in scope, and `Locale(de)` is refused where a `Locale[en & fr]` is wanted, in [internationalisation](../soundness/modules/internationalization.md). ([#2804](https://github.com/propensive/soundness/pull/2804))

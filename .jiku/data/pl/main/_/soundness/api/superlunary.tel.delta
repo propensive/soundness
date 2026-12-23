@@ -1,32 +1,12 @@
 jiku 2 language
 
-@ 0 9 0 051349002b84dfc208aeac58bbba68a3
-+         Błąd `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Jest to
-+         niepowodzenie przekazywania i wdrażania wokół kodu etapowanego, a nie samego kodu; blok
-+         etapowany, który się nie kompiluje, zgłasza zamiast tego `Compiler.Error`. Przyczyna to
-+         jeden z przypadków `Rig.Error.Reason`. Środowisko, które wie więcej, podaje to jako
-+         `detail`, opcjonalny `Message`, który następuje po przyczynie: dlaczego nie dało się
-+         uruchomić procesu albo co proces wypisał, zanim zawiódł.
-+     entry #reason   dlaczego zdalna operacja się nie powiodła
-+     entry .Reason   dlaczego zdalna operacja się nie powiodła: serializacja, deserializacja, etapowanie lub wywołanie
-+         Wyliczenie, w którym każdy przypadek ma numer dopełniający kod błędu:
+@ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
++     Wszystko poza `deleteOnShutdown` jest eksportowane do modułu zbiorczego `soundness`,
++     a pakiet wyboru `embeddings` łączy się z własnym pakietem modułu zbiorczego.
++     `apoplexy.Executor` celowo nie
++     jest eksportowany, bo kolidowałby tam z `superlunary.Executor`; `Executor` w module
++     zbiorczym to ten.
 
-@ 0 7 0 05087e23c4db8e0807373f54996ebbe2
-+ entry .Jvm   środowisko, które uruchamia wysłany kod w nowym podprocesie JVM
-+     `Rig`, którego `Target` to `LocalClasspath`, a wartości przechodzą jako tekst JSON: klasy
-+     etapowane są kompilowane do katalogu tymczasowego, a każde wysłanie uruchamia `java
-+     -classpath … superlunary.Executor` z zakodowanym wejściem w pliku tymczasowym, które może
-+     mieć dowolną wielkość, i odczytuje zakodowany wynik z jego standardowego wyjścia. Daje pełną
-+     izolację kosztem czasu startu JVM przy każdym wywołaniu. Podproces, który zawiedzie, zgłasza
-+     `Rig.Error` z przyczyną `Invocation`.
+% 0 1 0 1697ea80e34d0e1d1df2f31c0b891c1e
 
-@ 0 9 0 1bb3d213de90f509069a69abb378ddb2
-+       W `superlunary.jvm`; nie do bezpośredniego użytku. `main` ładuje skompilowaną klasę
-+       `Generated$Code$From$Quoted`, stosuje ją do swojego pierwszego argumentu i wypisuje
-+       wynik, tłumiąc wszelkie inne standardowe wyjście, tak aby do rodzica dotarł tylko wynik.
-+       Gdy pierwszym argumentem jest `--input-file` (`Executor.InputFile`), wejściem jest zawartość
-+       UTF-8 pliku, który wskazuje drugi argument: wiersz poleceń nie pomieści dużego wejścia.
-+       To jest `Executor` w module zbiorczym `soundness`; `apoplexy.Executor` nie jest
-+       eksportowany, aby uniknąć kolizji.
-+   entry .run   stosuje kod etapowany do zakodowanego wejścia, zwracając zakodowane wyjście
-+   entry .main   uruchamia kod etapowany na pierwszym argumencie, wypisując tylko jego wynik
+% 0 1 0 003c4c0191d5769301ac72d22fa8f1e0

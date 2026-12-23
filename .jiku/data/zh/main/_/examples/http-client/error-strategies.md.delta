@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 4 0 028c37001cbc996e1a340bf27cfe8642
++ 本示例只编译，不运行，因为它需要网络。[错误](../../soundness/modules/http-client.md#errors)介绍了这三种错误，
++ [选择策略](../../soundness/modules/errors.md#choosing-a-strategy)则介绍了应对它们的方式。

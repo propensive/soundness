@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 0b023bf52c897304001a7b0ff5e1e262
++           Класс given-экземпляра `.cardinality`; его собственный `fromDigits` преобразует без
++           проверки, а given переопределяет его проверкой во время компиляции.
++       entry #fromDigits   разбирает цифры как ограниченное число
++     entry .cardinality   проверяет числовой литерал на соответствие его ограниченному типу при компиляции кода
++         Given `FromDigits`, благодаря которому `val x: 0.0 ~ 1.0 = 0.2` проходит проверку типов;
++         ему нужна `scala.language.experimental.genericNumberLiterals`. Литерал ниже нижней
++         границы — это ошибка `↯/s.16.4`, _the value `v` is less than the lower bound for this value, `min`_,
++         а литерал выше верхней границы — ошибка `↯/s.16.3`, _the value `v` is greater than the upper bound for
++         this value, `max`_; границы, которые не являются литеральными типами `Double`, — это
++         ошибки `↯/s.16.1` и `↯/s.16.2`. Обе границы включающие.

@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 1e5419a836eb38e01e2f537ac87e274d
++     Pustaka ini memiliki satu set sumber, `corpuscular.core`, yang loop-loopnya memiliki bentuk JVM dan
++     bentuk portabel; checksum menghasilkan nilai yang sama di JVM, Scala.js, Scala Native dan
++     WebAssembly. `Adler32`, `Algorithm`, `Crc32`, `Crc64` dan `Digestion` diekspor ke payung
++     `soundness`.
+
+@ 0 9 0 1aad0984ca6f7b3c0e1d73a3192d0b6e
++   entry .table   delapan tabel slicing 256 entri milik CRC-32, diratakan menjadi satu array
++       Sebuah `Array[Int]` beku berisi 2048 entri: `table(n)` untuk `n` di bawah 256 adalah tabel per byte
++       klasik, dan `table(k*256 + n)` melipat sebuah byte `k` posisi lebih jauh ke dalam word delapan byte.
++   entry .checksum   CRC-32 dari urutan segmen byte, yang diperlakukan sebagai satu stream, sebagai `Int`
++       Sebagaimana dibutuhkan chunk PNG dan entri ZIP: `Crc32.checksum(a, b)` sama dengan
++       checksum `a` yang diikuti `b`. Tanpa segmen, atau dengan segmen kosong, hasilnya 0.
++   entry .apply   CRC-32 berjalan yang baru, sebuah `Crc32.Accumulator`
++       Mengembalikan `Accumulator^` eksklusif; setiap checksum memerlukan miliknya sendiri.
++   entry .Accumulator   keadaan berjalan sebuah CRC-32, diumpankan secara inkremental, sebagai `Digestion`

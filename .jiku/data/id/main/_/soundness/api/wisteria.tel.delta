@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 8 0 0af744a8ca4baa901b1040368a92ecad
++       Kedua aturan itu `inline`: keduanya diekspansi di lokasi pemakaian, sekali per tipe dalam
++       graf turunan, yang memungkinkan `contextual` milik lambda menjadi instans untuk tipe field
++       yang tepat dan memungkinkan `inline if choice[derivation]` menolak sebuah bentuk saat waktu
++       kompilasi dengan `scala.compiletime.error` (ditulis lengkap dengan kualifikasinya). Dua
++       kesalahan cukup umum untuk disebut: galat panjang yang berakhir dengan _given instance
++       derived in trait Derivation does not match type…_ hampir selalu berarti variabel tipe
++       sebuah lambda polimorfik tidak memiliki batas atasnya (`[variant <: derivation]`, bukan
++       `[variant]`), dan ketidakcocokan terhadap `Product` berarti parameter tipe `conjunction`
++       tidak memiliki `<: Product`.
+
+@ 0 22 0 00b64926e317464f018a0740a819592c
++         `choice[derivation]` melaporkan, saat kode dikompilasi, apakah setiap varian adalah
++         singleton — enumerasi nama, tanpa data — dan ditulis `inline if
++         choice[derivation] then … else scala.compiletime.error("…")` sehingga derivasi yang
++         hanya masuk akal untuk enumerasi semacam itu menolak sisanya dengan pesannya sendiri.
++     entry #disjunction   aturan sum: instans untuk sebuah sum dari instans-instans variannya
++         Abstrak, diimplementasikan oleh objek yang melakukan derivasi. `disjunction[derivation:
++         SumReflection]: typeclass[derivation]^` dipanggil sekali per tipe sum dalam graf
++         turunan, dengan mirror dalam cakupan, dan mengembalikan instans, biasanya sebagai lambda
++         atas `variant` atau `delegate`. Fresh (`^`) di bawah pemeriksaan capture, seperti
++         `conjunction`.
++     entry #choice   apakah setiap varian sum itu adalah singleton, diputuskan saat kode dikompilasi
++         `transparent inline`, sehingga `inline if choice[derivation]` di-resolve saat waktu
++         kompilasi dan cabang yang tidak diambil dieliminasi — termasuk
++         `scala.compiletime.error` yang jika tidak demikian akan menggagalkan build. Bernilai benar
++         untuk enumerasi nama-nama polos dan sealed trait berisi case object; salah begitu satu
++         varian membawa data. Diputuskan dengan memeriksa simbol tipe itu, sehingga andal bahkan
++         jauh di dalam inlining graf.
++   entry #derivedOne   instans untuk satu tipe sum, sedalam satu tingkat
++       `disjunction` yang diterapkan pada tipe itu, dengan mirror-nya di-summon, dan hasil fresh
++       dipersempit menjadi `typeclass[derivation]`. Tipe produk adalah galat kompilasi di sini.
++   entry #derived   given yang menurunkan instans untuk tipe sum apa pun
++       Seperti `Derivation#derived`: membangun graf tipe yang dapat dijangkau dan mengembalikan
++       instans milik akar. Sebuah produk di antara tipe-tipe yang dapat dijangkau — misalnya
++       varian dengan field — harus memiliki instansnya sendiri, karena derivasi ini tidak
++       memiliki `conjunction`.
+
+@ 0 9 0 0f47bceadbb64e241690c83752517eda
++         `Variant.Error[derivation](label)` membangun galat untuk sebuah tipe sum, dengan mengisi
++         nama sum dan label-label variannya saat waktu kompilasi.
++     entry .apply   membangun galat untuk sebuah tipe sum: `Variant.Error[Sum](label)`
++         Metode inline yang mengisi `sum` dan `validVariants` dari simbol tipe itu, sehingga
++         pemanggil hanya menyediakan label yang bermasalah.
++     entry #inputLabel   label yang tidak menyebut varian mana pun
++     entry #sum   nama tipe sum
++     entry #validVariants   label-label varian sum, dalam urutan deklarasi
++   entry .Index   brand pada `index` sebuah varian: `Int & Variant.Index[variant]`

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 2 0 164f41899bf8998a07ed14163b122eef
++       Zamienić nazwę taką, jaką widzi JVM, zakodowaną przez kompilator Scali, na przykład `Play$`
++       lub `$anonfun$1`, z powrotem na nazwę, która została zapisana w kodzie źródłowym.
+
+@ 0 2 0 111eb81a292e348912bdb2606e934a3e
++       Typ infiksowy w typie zwracanym, jak w `Text raises Parse.Error`, który deklaruje, że metoda
++       może zawieść z tym błędem. Wymaga od wywołującego [taktyki][taktyka] dla tego błędu.
+
+@ 0 3 0 097ad21e59d32ea512d696124ee45b94
++       Jednostka wykonania pod zadaniem: abstrakcja wątku z trzema operacjami, których
++       potrzebuje zawieszanie, czyli przerwaniem, dołączeniem i odparkowaniem.
++       Pasma dostarcza nadzorca, więc można podłączyć planistę, który nie jest zbudowany na
++       wątkach.

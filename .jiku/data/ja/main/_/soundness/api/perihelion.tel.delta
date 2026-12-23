@@ -1,102 +1,55 @@
 jiku 2 language
 
-!     The library is one component, `perihelion.core` (JVM), over scintillate's server and
-!     coaxial's sockets. `Websocket.Masking`, `over`, `overIngressive`, `overTransmissible`,
-!     `Websocket`, `webSocket` and `Websocket.Sessional` are exported to the `soundness` umbrella.
-!     Three names are not: `Message`, because fulminate's `Message` already holds that name
-!     in the umbrella (`import perihelion.Websocket.Message`), and the client givens `wsClient` and
-!     `wsSessional`, whose capture-annotated refinement types a synthesized export forwarder
-!     would lose (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel`
-!     and `Reader` are public in the package but not exported.
 @ 0 8 0 0fcad3e0e876a1c606b0ef63d84eba0c
 +     ライブラリは単一のコンポーネント `perihelion.core`（JVM）であり、scintillate のサーバーと coaxial のソケットの上にある。
-+     `Websocket.Masking`、`over`、`overIngressive`、`overTransmissible`、`Websocket`、`webSocket`、`Websocket.Sessional` は `soundness` アンブレラにエクスポートされる。
-+     三つの名前はエクスポートされない。
++     `Websocket.Masking`、`over`、`overIngressive`、`overTransmissible`、`Websocket`、
++     `webSocket`、`Websocket.Sessional` は `soundness` アンブレラにエクスポートされる。三つの名前はエクスポートされない。
 +     `Message` は、fulminate の `Message` がアンブレラですでにその名前を持っているためである（`import perihelion.Websocket.Message`）。
-+     クライアントの given である `wsClient` と `wsSessional` は、キャプチャ注釈付きの細分化型を合成されたエクスポートフォワーダーが失ってしまうためである（`import perihelion.wsClient`、`import perihelion.wsSessional`）。
-+     `Channel` と `Reader` はパッケージ内で公開されているが、エクスポートはされない。
++     クライアントの given である `wsClient` と `wsSessional` は、
++     キャプチャ注釈付きの細分化型を合成されたエクスポートフォワーダーが失ってしまうためである（`import perihelion.wsClient`、
++     `import perihelion.wsSessional`）。
++     `Channel` と `Reader` は `Websocket` のメンバーである：`Websocket.Channel` と `Websocket.Reader`。
 
-!   entry .Reader   reads a peer's frames into messages: reassembly, `Ping`/`Pong`, `Close`, UTF-8 validation
-!     detail
-!         `Reader(body, channel)` is the inbound half shared by the server and the client. Its
-!         `#messages` is a lazy `Chain[Message]` over the frames parsed from `body` (a
-!         `Stream.Source[Data]`, re-lent each time the chain is forced): data frames are accumulated
-!         until the one with FIN, a text message is validated as UTF-8 incrementally so bad
-!         bytes fail the connection at once, a `Ping` is answered with a `Pong` through the
-!         channel, a `Pong` is dropped, and a `Close` is echoed (with `1000` for an absent
-!         code), the channel stopped and the chain ended. A violation raises
-!         `Websocket.Error`, with `Truncated` for a body cut short. It needs a
-!         `Tactic[Websocket.Error]` and the `Websocket.Masking` of its side. The cursor over the body is
-!         created only when the first message is forced, so a server can send its `101` and a
-!         client its first frame before any read blocks. Public in the package, not exported
-!         to `soundness`.
+@ 0 19 0 1f34c16e9c98412a0561f66ab8243497
++   entry .Channel   接続の送信側：ソケットに送り出されるフレームのスレッドセーフなキュー
++     detail
++         `Channel` はエンコード済みフレームの有界な導管である。
++         リーダー（`Ping` と `Close` への応答）、ハンドラのループ（`Reply` と `Conclude`）、
++         そしてプログラム自身の `#send` はすべてロックのもとでここにキューを積む。そして一つの送り出し役、
++         すなわちサーバーのレスポンス書き込み器またはクライアントのデーモンがそれをソケットへ排出するので、キューが一杯になるとすべての生産者に背圧がかかる。
++         各フレームはこの境界で、スコープにある `Websocket.Masking` によって一度だけマスクされる。
++         `Websocket.Masking.Server` では素通しされ、`Websocket.Masking.Client` では新しいキーでマスクされる。
++         `Websocket.Masking` と `Buffering` を使って構築される。
++         `Websocket#channel` とクライアント接続がそれぞれの接続のものを保持しており、プログラムはそれらを通じてこれに到達する。
++         `import soundness.*` のもとでは `Websocket.Channel` と書く。
++     refer perihelion.Websocket
++     refer perihelion.Websocket.Masking
++     entry #send   一つのメッセージを一つの完全なフレームとしてキューに積み、`Websocket.Event.Sent` を記録する
++         `Message` を取る。
++         対話的なプロトコルはブロックを埋めるのではなく各フレームを速やかに届けなければならないので、フレームは即座にフラッシュされる。
++         `Websocket.Event is Loggable` が必要である。
++     entry #stop   送信ストリームを終わらせ、送り出しが完了して接続の本文が終わるようにする
++     entry #close   コード（デフォルトは `1000`）付きのクローズフレームをキューに積み、`Websocket.Event.Closed` を記録して停止する
+
 @ 0 14 0 1218b516b3361b341e9a8d232186e994
 +   entry .Reader   相手のフレームをメッセージに読み込む：再組み立て、`Ping`/`Pong`、`Close`、UTF-8 検証
 +     detail
 +         `Reader(body, channel)` は、サーバーとクライアントが共有する受信側の半分である。
-+         その `#messages` は、`body`（チェーンが強制されるたびに貸し出し直される `Stream.Source[Data]`）からパースされたフレームの上の遅延 `Chain[Message]` である。
-+         データフレームは FIN を持つものまで蓄積され、テキストメッセージは逐次的に UTF-8 として検証されるので不正なバイトは即座に接続を失敗させる。
-+         `Ping` にはチャンネルを通じて `Pong` で応答し、`Pong` は捨て、`Close` は（コードがなければ `1000` で）送り返したうえでチャンネルを止め、チェーンを終わらせる。
++         その `#messages` は、`body`（チェーンが強制されるたびに貸し出し直される `Stream.Source[Data]`）
++         からパースされたフレームの上の遅延 `Chain[Message]` である。
++         データフレームは FIN を持つものまで蓄積され、
++         テキストメッセージは逐次的に UTF-8 として検証されるので不正なバイトは即座に接続を失敗させる。
++         `Ping` にはチャンネルを通じて `Pong` で応答し、`Pong` は捨て、
++         `Close` は（コードがなければ `1000` で）送り返したうえでチャンネルを止め、チェーンを終わらせる。
 +         違反は `Websocket.Error` を発生させ、本文が途中で切れた場合は `Truncated` である。
 +         `Tactic[Websocket.Error]` と自分の側の `Websocket.Masking` が必要である。
-+         本文の上のカーソルは最初のメッセージが強制されたときに初めて作られるので、読み取りがブロックする前に、サーバーは `101` を、クライアントは最初のフレームを送ることができる。
-+         パッケージ内で公開されているが、`soundness` にはエクスポートされない。
++         本文の上のカーソルは最初のメッセージが強制されたときに初めて作られるので、読み取りがブロックする前に、
++         サーバーは `101` を、クライアントは最初のフレームを送ることができる。
++         `import soundness.*` のもとでは `Websocket.Reader` と書く。
 
-% 0 4 0 13b3264492a729a400455702b3810774
-
-@ 2 1 0 037895c3ab609008113f8afd97dddb1c
-+   entry .Sessional   接続済みの `Websocket.Connection` をスコープに貸し出す：`url.session { connection ?=> … }`
-
-% 3 1 0 0361006f9e9c60f50eca0e34a3c18ef5
-
-@ 4 7 0 102aa313fed86495035be8d669496cba
-+         `Websocket.Url` のための `Sessional` インスタンスであり、given `wsSessional` の背後にある。
-+         `#session` は `wsClient` を通じて接続し、`Websocket.Connection`（ハンドシェイク済みで、送り出しが動いている）をラムダに貸し出し、ラムダが終わると、返ったか例外を投げたかにかかわらず、`1000` のクローズフレームでそれを閉じる。
-+         接続は新しいケイパビリティなので、それ自体もそこから借りたストリームもブロックの外に出ることはできない。
-+         状態機械として消費するには `url.react` と `url.exchange` が自然な形である。
-+         セッションは、メッセージごとのハンドラに収まらない対話に役立つ。
-
-% 12 1 0 101a3fc82d61dc750d301f7c63236ed9
-
-% 13 1 0 0b74fe9ff341a40b09be1e9dd4c5e3b8
-
-% 14 1 0 1a0994f0af4223f70a9e0ef4231bb962
-
-% 15 1 0 171429a591a28fd60bab3a614e9f1dc8
-
-% 16 1 0 0f9223b1961c225009dd7aa033e296e3
-
-% 17 1 0 141bafae0186d25806568982f9598f72
-
-% 18 1 0 14c0b7b2f6613285020f924513d4bfd0
-
-% 19 1 0 1b197faa3922e340164bf2f1ecbff95a
-
-% 20 1 0 018e66e088aec241116c21a4f76fa73e
-
-% 21 1 0 1e096a5060317ef616a244ca497a99a3
-
-% 23 1 0 0545c70dc82e88531f2d6c50cef7f87e
-
-% 24 1 0 1ba46651f4ad635019b2199a70cea298
-
-% 25 1 0 1d2ed378502e0ba70cff63af2661533c
-
-% 26 1 0 0c60b31b401f7c4f07a54ac49910b323
-
-@ 28 2 0 15137659607206d21e8e94dd62896396
-+         `wsClient` の given（キャプチャするパラメーターとして）、`Monitor`、そして接続の失敗のための `Tactic[Socket.Error]` が必要である。
-
-% 30 1 0 1745f8b74b8cbad518ee7d2b300ed3aa
-
-% 31 1 0 1b18b413eb696b5709468f5e85018cce
-
-@ 32 3 0 07440768b9274c7f1515b41e1b73e9ce
-+     entry #session   URL に接続し、接続をラムダに貸し出し、その後で閉じる
-+     entry #Result   貸し出されるハンドル：新しい `Websocket.Connection^`
-+     entry #Self   対象：`Websocket.Url`
-
-@ 0 4 0 11c046050d1faf22076ade5c03d02978
-+ entry .wsSessional   `Websocket.Sessional` の given：名前でインポートする、`import perihelion.wsSessional`
-+     `wsClient` の given、`Monitor`、`Tactic[Socket.Error]` から構築され、それらを保持する。
-+     合成されたフォワーダーはそのキャプチャ注釈付きの型を失ってしまうので、`soundness` にはエクスポートされない。
+@ 0 5 0 045bda498cb47bd91f954b183f412898
++         Websocket.Reader(spring, Websocket.Channel()).messages.to[List]
++         ```
++     refer perihelion.Websocket.Channel
++     refer perihelion.Websocket.Message
++     entry #messages   再組み立てされたメッセージ。相手が閉じるか本文が終わるまで、遅延的に

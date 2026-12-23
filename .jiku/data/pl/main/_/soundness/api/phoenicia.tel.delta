@@ -1,101 +1,11 @@
 jiku 2 language
 
-@ 0 9 0 1512d4b15abb10ba002e96f592719027
-+     Wyższą warstwą jest **żądanie typograficzne**. `Typeface` to rodzina według nazwy, która
-+     jest zarazem jej typem (`Typeface["Inter"]` jest `Typeface of "Inter"`); `Face` mówi, jak
-+     ma być składana – `Face.Weight`, `Face.Slant`, `Face.Stretch`, położenia na dalszych osiach `Face.Variation`
-+     oraz `Face.Feature`, które należy włączyć lub wyłączyć – i nic nie mówi o tym, skąd
-+     pochodzi font. Udostępnienie `Typesettable` mówi, jak `Medium` (sieć, druk lub dowolne
-+     medium zdefiniowane przez renderer) uzyskuje krój pisma i jakie odmiany pisma może
-+     następnie składać, jako `Font.Coverage`. `Font` łączy odmianę pisma z udostępnieniem jej
-+     kroju pisma dostępnym w zasięgu dla danego medium i jest jedyną postacią, w jakiej
-+     renderer przyjmuje font, więc dokument nie może nazwać kroju pisma, którego nie posiada,
-+     ani zażądać od udostępnienia odmiany pisma, której nie potrafi ono złożyć.
+@ 0 3 0 0165f5c5508d5f8118854726c924ff28
++       Do odmian pisma kroju dociera się płynnie. `#face` (lub `#regular`) to jego regularna,
++       prosta odmiana pisma, a `#bold`, `#light`, `#italic` i pozostałe wybierają od niej;
++       każda jest `Face of "Inter"`, która nosi swoje żądanie w swoim typie na potrzeby
++       sprawdzenia w czasie kompilacji.
 
-@ 0 3 0 0643abe975dc97871979944af814fc83
-+     Wszystko jest eksportowane do modułu zbiorczego `soundness`: `Face`, `Font` (wraz z
-+     `Font.Coverage`), `Glyph`, `Medium`, `Opentype`, `Sfnt`, `Face.Slant`, `Face.Stretch`, `Truetype`,
-+     `Typeface`, `Typesettable`, `Face.Variation` i `Face.Weight`.
-
-@ 0 6 0 08b0efbcbf01c1b1068c39ee66ea90de
-+         Tabela `OS/2`, odczytywana pole po polu pod przesunięciami zdefiniowanymi przez jej
-+         wersję. Klasa grubości (1–1000, skala używana przez `Face.Weight`) i klasa szerokości (1–9,
-+         nazywana przez `Face.Stretch.widthClass`) to to, co `Font.Coverage.of` zapisuje dla fontu
-+         statycznego; bity wyboru mówią, czy odmiana pisma jest kursywą; typograficzne
-+         wydłużenia górne i dolne oraz odstęp międzywierszowy, wzniesienie i obniżenie Windows,
-+         wysokość x i wysokość wersalików to to, czego potrzebuje deskryptor fontu PDF. Pola
-+         nowsze niż wersja danej tabeli mają wartość `Unset`.
-
-@ 0 20 0 00213ee0ee72adb1174cc7b2531ccb6a
-+     entry #offset   przesunięcie tabeli w pliku
-+     entry #version   wersja tabeli, która decyduje o obecności późniejszych pól
-+     entry #weightClass   grubość na skali 1–1000; `Face.Weight(weightClass)` to odpowiadający jej `Face.Weight`
-+     entry #widthClass   klasa szerokości, od 1 do 9; nazywa ją `Face.Stretch.widthClass`
-+     entry #fsType   bity praw do osadzania
-+     entry #familyClass   klasa i podklasa fontu IBM
-+     entry #selection   bity `fsSelection`: kursywa, podkreślenie, negatyw, kontur, przekreślenie, pogrubienie, …
-+     entry #typoAscender   typograficzne wydłużenie górne
-+     entry #typoDescender   typograficzne wydłużenie dolne
-+     entry #typoLineGap   typograficzny odstęp międzywierszowy
-+     entry #winAscent   wzniesienie Windows: górna granica obszaru przycinania
-+     entry #winDescent   obniżenie Windows: dolna granica obszaru przycinania
-+     entry #xHeight   wysokość x, od wersji 2 tabeli; wcześniej `Unset`
-+     entry #capHeight   wysokość wersalików, od wersji 2 tabeli; wcześniej `Unset`
-+     entry #embeddable   czy font można osadzić w dokumencie
-+         Osadzanie instalowalne to 0, a spośród bitów ograniczeń tylko `0x0002` zabrania
-+         osadzania całkowicie, więc fonty z prawem do podglądu i druku oraz fonty edytowalne
-+         liczą się jako możliwe do osadzenia.
-+     entry #italic   czy bity wyboru oznaczają odmianę pisma jako kursywę lub pismo pochyłe
-+         Bit 0 `fsSelection` oznacza kursywę, a bit 9 pismo pochyłe; obie są pochylone.
-+   entry #NameTable   tabela nazw: zlokalizowane napisy dla poszczególnych platform, takie jak nazwa rodziny i nazwa PostScript
-
-% 0 1 0 069b739c53a35e9c1d7a674b8f33b589
-
-@ 0 25 0 1b5a6235ccaba1c00d77124c4f506a7c
-+   entry .apply   `Typeface["Inter"]`: krój pisma rodziny, z jej nazwy jako typu literałowego
-+       Metoda inline, której argumentem typu jest nazwa rodziny, jako `Label`: nazwa jest
-+       odczytywana z typu przez `constValue`, więc musi być literałem. Wynikiem jest
-+       `Typeface of family`, z nazwą zarówno jako wartością, jak i typem.
-+   entry .SansSerif   ogólna rodzina CSS `sans-serif`, `Typeface of "sans-serif"`
-+   entry .Serif   ogólna rodzina CSS `serif`, `Typeface of "serif"`
-+   entry .Monospace   ogólna rodzina CSS `monospace`, `Typeface of "monospace"`
-+   entry .Cursive   ogólna rodzina CSS `cursive`, `Typeface of "cursive"`
-+   entry .Fantasy   ogólna rodzina CSS `fantasy`, `Typeface of "fantasy"`
-+   entry .SystemUi   ogólna rodzina CSS `system-ui`, `Typeface of "system-ui"`
-+   entry .showable   pokazuje krój pisma jako nazwę jego rodziny
-+   entry .inspectable   jest inspekcjonowany jako `Typeface["Inter"]`
-+   entry #name   nazwa rodziny, jako tekst
-+   entry #Topic   nazwa rodziny jako typ literałowy: `"Inter"` dla `Typeface["Inter"]`
-+   entry #face   regularna, prosta odmiana pisma kroju, od której wybiera się pozostałe
-+       `Face of Topic` o `Face.Weight.Regular`, `Face.Slant.Upright` i `Face.Stretch.Normal`, bez wariacji
-+       i bez funkcji, której typ zapisuje `Weights = 400`, `Slanting = "upright"`
-+       i `Enabled = Nothing`. `#regular` to ta sama odmiana pisma.
-+   entry #regular   regularna, prosta odmiana pisma; to samo co `#face`
-+   entry #light   cienka (300) prosta odmiana pisma
-+   entry #medium   średnia (500) prosta odmiana pisma
-+   entry #semibold   półgruba (600) prosta odmiana pisma
-+   entry #bold   gruba (700) prosta odmiana pisma
-+   entry #black   czarna (900) prosta odmiana pisma
-+   entry #italic   regularna odmiana pisma w kursywie
-
-% 0 1 0 1e9b940ee706118511919d6cc80d7a19
-
-% 0 4 0 13b3372f7defb4910c6975cbdc53f661
-
-!   entry .Runtime   the marker type for a part of a request decided at runtime
-!       A sealed trait used only as a type: `Weights = Face.Runtime` says the weight was computed
-!       rather than chosen by name, so the compile-time check leaves it to the runtime check.
-!   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: a face with its whole request in its type
-!       The refinement `Face { type Topic = family; type Weights = weights; type Slanting =
-!       slanting; type Enabled = enabled }`, which every fluent method returns.
-!   entry .apply   a face from runtime values: `Face(typeface, weight, slant, stretch, variations, features)`
-!       Every parameter after the typeface has a default — regular, upright, normal, none,
-!       none — and the result is `Face.Shape[family, Runtime, Runtime, Runtime]`, so a font made
-!       from it is checked at runtime only.
-!   entry .showable   shows a face as its typeface, weight and slant: `Inter 700 italic`
-!       The slant is omitted when upright: `Inter 400`.
-!   entry .inspectable   inspects a face as `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
-!   entry .Feature   an OpenType layout feature by its four-character tag, which is also its type
 @ 0 14 0 0944ef09203a8e4a0538c0fa77f76fad
 +   entry .Runtime   typ znacznikowy dla części żądania ustalonej w czasie wykonania
 +       Zapieczętowany trait używany tylko jako typ: `Weights = Face.Runtime` mówi, że grubość
@@ -113,64 +23,16 @@ jiku 2 language
 +   entry .inspectable   jest inspekcjonowany jako `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
 +   entry .Feature   funkcja układu OpenType według czteroznakowego tagu, który jest zarazem jej typem
 
-!           What a face holds in its `features` list. Most features are on or off; character
-!           variants and some others select among alternates by higher values.
-!       entry #feature   the feature
-!       entry #value   the value: 0 off, 1 on, or an alternate's number
-!     entry .showable   shows a feature as its tag
-!     entry .inspectable   inspects a feature as `Face.Feature("onum")`
-!     entry #tag   the four-character tag
-!     entry #enabled   the setting which turns the feature on, value 1
-!     entry #disabled   the setting which turns the feature off, value 0
-!     entry #set   the setting with a chosen value, for features which select among alternates
-!   entry #typeface   the typeface the face is of
-!   entry #weight   the weight, on the 1–1000 scale
-!   entry #slant   upright, italic, or oblique at an angle
-!   entry #stretch   the width as a percentage of normal
-!   entry #variations   positions on further axes of a variable font
-!   entry #features   the layout feature settings, in the order they were added
-!   entry #Topic   the family name as a literal type
-!   entry #Weights   the requested weight as a literal type (`700`), or `Face.Runtime`
-!   entry #Slanting   the requested slant as `"upright"` or `"italic"`, or `Face.Runtime`
-!   entry #Enabled   the tags of the enabled features as a union type, `Nothing` for none, or with `Face.Runtime`
-!   entry #weighing   the face at any weight, decided at runtime
-!       `Weights` becomes `Face.Runtime`, so the weight is checked only when the font is made.
-!       The named weights (`#bold`, `#light`, …) record their literal instead.
-!   entry #thin   the face at weight 100
-!   entry #light   the face at weight 300
-!   entry #regular   the face at weight 400
-!   entry #medium   the face at weight 500
-!   entry #semibold   the face at weight 600
-!   entry #bold   the face at weight 700
-!   entry #black   the face at weight 900
-!   entry #slanted   the face at any slant, decided at runtime
-!       `Slanting` becomes `Face.Runtime`. `#italic`, `#upright` and `#oblique` record the slant
-!       instead.
-!   entry #italic   the italic face; `Slanting` becomes `"italic"`
-!   entry #upright   the upright face; `Slanting` becomes `"upright"`
-!   entry #oblique   the face slanted at an angle in degrees, leaning right when positive
-!       An oblique is a slanted upright rather than a separately drawn italic, but it is
-!       recorded as `"italic"` for the coverage check, since a provision which offers an italic
-!       face is what sets it.
-!   entry #stretched   the face at any stretch
-!       The stretch is not recorded in the type, so it is checked only when the font is made.
-!   entry #condensed   the face at 75% of normal width
-!   entry #expanded   the face at 125% of normal width
-!   entry #varying   the face with a position on a further axis of a variable font
-!       `varying(Face.Variation.Axis.OpticalSize, 24.0)` adds a `Face.Variation`. The registered weight,
-!       width, italic and slant axes are set through the weight, stretch and slant instead, so a
-!       static and a variable font are asked for alike; `varying` is for optical size and a
-!       font's own axes. An axis the font lacks, or a value outside its range, is refused when
-!       the font is made.
-!   entry #featuring   the face with a feature setting made at runtime
-!       Adds a `Face.Feature.Setting`. The setting may enable anything, so `Enabled` gains
-!       `Face.Runtime`, and the compile-time check skips what it cannot see.
-!   entry #enabling   the face with a feature enabled, its tag recorded in the type
-!       `enabling(Face.Feature.OldstyleNumerals)` adds `"onum"` to `Enabled`, so a provision
-!       whose file lacks the feature refuses the font as the code compiles.
-!   entry #disabling   the face with a feature disabled
-!       Disabling a feature the font lacks changes nothing, so it adds no requirement and the
-!       type is unchanged.
+@ 0 7 0 0546133416ed2ec4167c6091401768dc
++     entry .apply   `Face.Feature(tag)`: funkcja o dowolnym tagu, znana tylko w czasie wykonania
++         Wynikiem jest `Feature of Runtime`, więc jej włączenie dodaje do typu `Enabled`
++         odmiany pisma `Face.Runtime` zamiast tagu, a sprawdzenie w czasie kompilacji ją
++         pomija.
++     entry .Ligatures   standardowe ligatury, `liga`
++     entry .DiscretionaryLigatures   ligatury opcjonalne, `dlig`
++     entry .HistoricalLigatures   ligatury historyczne, `hlig`
++     entry .ContextualAlternates   alternatywy kontekstowe, `calt`
+
 @ 0 58 0 0ec5d209044556df13b1f8f613f64fae
 +           To, co odmiana pisma przechowuje na swojej liście `features`. Większość funkcji jest
 +           włączona lub wyłączona; warianty znaków i niektóre inne wybierają spośród
@@ -233,177 +95,6 @@ jiku 2 language
 +       Wyłączenie funkcji, której font nie ma, niczego nie zmienia, więc nie dodaje żadnego
 +       wymagania, a typ pozostaje bez zmian.
 
-@ 0 8 0 05a5480e13dd3936113092f7f3743938
-+   entry .Weight   grubość w skali 1–1000 wspólnej dla CSS i OpenType, ze zwyczajowymi nazwami
-+     detail
-+         Nieprzezroczysty `Int` (`phoenicia.internal.Weight`, eksportowany tutaj). `Face.Weight(value)`
-+         sprowadza wartość spoza skali do bliższego krańca, zamiast ją odrzucać. Dziewięć
-+         nazwanych grubości to `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular`
-+         (400), `.Medium` (500), `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800) i `.Black`
-+         (900). `.Range` to domknięty przedział, taki jak oferuje oś `wght` fontu zmiennego lub
-+         deklaracja `@font-face`, tworzony przez `lower to upper` lub `weight.range`.
-
-% 2 2 0 14a342133c08a1e200440271d892b70e
-
-% 0 3 0 0681e3ab8061f62513ecb51dbeb5c66c
-
-@ 0 4 0 0a3cadd0d0ceef020c9e2dca48c45012
-+         Składowe jego obiektu towarzyszącego są zadeklarowane w `internal.Weight`, z którego typ
-+         jest eksportowany, i tam opisane.
-+     refer phoenicia.Face
-+     refer phoenicia.Font.Coverage
-
-@ 0 8 0 12074c409a33b06205e119c386979227
-+   entry .Slant   czy odmiana pisma jest pochylona: prosta, prawdziwa kursywa lub pochyła pod danym kątem
-+     detail
-+         `Upright` i `Italic` to dwie rysowane odmiany pisma; `Oblique(angle)` to pochylona
-+         odmiana prosta pod kątem w stopniach, nachylona w prawo dla wartości dodatnich. Na
-+         potrzeby pokrycia odmiana pochyła liczy się jako kursywa. Nachylenie jest wyświetlane jako
-+         `upright`, `italic` lub `oblique 11.5°`.
-+     entry .showable   wyświetla nachylenie jako `upright`, `italic` lub `oblique 11.5°`
-+     entry .inspectable   przedstawia nachylenie przy inspekcji jako `Face.Slant.Upright`, `Face.Slant.Italic` lub `Face.Slant.Oblique(11.5)`
-+     entry #upright   czy nachylenie to `Upright`
-
-@ 0 7 0 049822e5ebbe5bb4170e36dcfccbb1c9
-+   entry .Stretch   szerokość odmiany pisma jako procent jej normalnej szerokości, od 50% do 200%
-+     detail
-+         Nieprzezroczysty `Double` (`phoenicia.internal.Stretch`, eksportowany tutaj), tak jak
-+         mierzy ją CSS `font-stretch`. `Face.Stretch(percentage)` przycina wartość do 50–200. Dziewięć
-+         nazwanych szerokości od `.UltraCondensed` (50%) przez `.Normal` (100%) do
-+         `.UltraExpanded` (200%) to te, które `usWidthClass` tabeli OS/2 numeruje od 1 do 9, a
-+         `.widthClass` je odwzorowuje. `.Range` to domknięty przedział, taki jak oferuje oś `wdth`
-+         fontu zmiennego.
-
-@ 0 3 0 10e749ea46aea56f15a9d42543fc5640
-+         Składowe jego obiektu towarzyszącego są zadeklarowane w `internal.Stretch`, z którego typ
-+         jest eksportowany, i tam opisane.
-+     refer phoenicia.Face
-
-@ 0 7 0 0a6b5cd0122835100ccf43a0777d40eb
-+   entry .Variation   położenie na jednej osi fontu zmiennego
-+     detail
-+         `Face.Variation(axis, value)` to to, co `Face#varying` dodaje do odmiany pisma. Zarejestrowane
-+         osie grubości, szerokości, kursywy i pochylenia ustawia się przez `Face.Weight`, `Face.Stretch` i
-+         `Face.Slant` odmiany pisma, więc `Face.Variation` służy do rozmiaru optycznego i własnych osi
-+         fontu. Udostępnienie sprawdza każdą wariację względem zakresów `fvar` fontu: oś, której
-+         font nie ma, jest odrzucana z `Font.Error.Reason.UnknownAxis`, a wartość spoza zakresu –
-+         z `AxisOutOfRange`.
-
-% 2 2 0 15e0a60892a795a11e2ce42be79bba08
-
-@ 0 25 0 0909532205cac28a1abc5317cf53316a
-+         val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
-+         ```
-+     refer phoenicia.Face
-+     refer phoenicia.Font.Coverage
-+     entry .Axis   oś wariacji według jej czteroznakowego tagu
-+       detail
-+           Nieprzezroczysty `Text`. Pięć zarejestrowanych osi ma nazwy – `.Weight` (`wght`),
-+           `.Width` (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`) i `.OpticalSize` (`opsz`) – a
-+           własne osie fontu tworzy się z ich tagów przez `Face.Variation.Axis(tag)`.
-+       entry .apply   oś na podstawie jej tagu
-+       entry .Weight   oś `wght`
-+       entry .Width   oś `wdth`
-+       entry .Italic   oś `ital`
-+       entry .Slant   oś `slnt`
-+       entry .OpticalSize   oś `opsz`
-+       entry .showable   wyświetla oś jako jej tag
-+       entry .inspectable   przedstawia oś przy inspekcji jako `Face.Variation.Axis("opsz")`
-+       entry .tag   czteroznakowy tag
-+     entry .Range   wartości, które font dopuszcza na jednej osi, z jego tabeli `fvar`
-+       entry #axis   oś
-+       entry #lower   najmniejsza dopuszczalna wartość
-+       entry #upper   największa dopuszczalna wartość
-+       entry #contains   czy wartość leży w zakresie
-+     entry #axis   oś
-+     entry #value   położenie na niej
-
-!       entry #number   the reason's number, 1 to 10, which is the error's subcode
-!     entry .communicable   renders each reason as its message
-!     entry #reason   the reason
-!   entry .Coverage   which faces a provision can set: weights, slants, widths, axes and features
-!     detail
-!         A `Font.Coverage` is either `Unknown` — nothing is known of the faces a source offers, so
-!         every face is admitted — or `Entries(entries)`, a list of `Font.Coverage.Entry`s, each one
-!         face a provision offers or the range of faces a variable font offers. A `Font` is made
-!         only for a face the coverage admits; `#complaint` gives the `Font.Error.Reason` why it
-!         is not, or `Unset` if it is.
-!
-!         Coverage is matched as a browser matches a `@font-face` declaration: the entries which
-!         span the weight are found first, then of those the ones with the slant, then the
-!         stretch, and the face's variations and features are checked against what remains. The
-!         first failing step names the refusal: `UncoveredWeight`, `UncoveredSlant`,
-!         `UncoveredStretch`, `UnknownAxis`, `AxisOutOfRange` or `MissingFeature`.
-!
-!         `.of(sfnt)` reads a font file's coverage from its tables — the `fvar` axes of a
-!         variable font, else the single weight and width the `OS/2` table records, the italic
-!         bits of `OS/2` and `post`, and the features of `GSUB` and `GPOS` — and `.combine` unions
-!         several files'. `Font.Coverage(weights = …, italic = …)` declares the coverage of a source
-!         whose file is not to hand, a URL or an installed font; only what is declared is admitted,
-!         so a linked font declared at one weight rejects a request for another rather than
-!         letting the browser synthesize it.
-!
-!         ```scala
-!         import soundness.*
-!         import strategies.throwUnsafely
-!
-!         val file: Sfnt = Sfnt(cp"/fonts/Inter-BoldItalic.ttf")
-!         Font.Coverage.of(file).complaint(Typeface["Inter"].bold.italic)    // Unset
-!         Font.Coverage.of(file).complaint(Typeface["Inter"].light)          // UncoveredWeight("Inter", 300)
-!
-!         val declared: Font.Coverage = Font.Coverage(weights = Face.Weight.Light to Face.Weight.Bold, italic = true)
-!         ```
-!     refer phoenicia.Typesettable
-!     refer phoenicia.Face
-!     entry .Entry   one face a provision offers, or the range a variable font offers
-!       detail
-!           The weights and widths spanned, whether the entry is upright, italic or both, the
-!           further axes with their ranges, and the layout features implemented — or `Unset` for
-!           the features of a face declared without a file, which then admits any feature.
-!
-!           ```scala
-!           import soundness.*
-!
-!           val boldItalic = Font.Coverage.Entry(Face.Weight.Bold.range, false, true, Face.Stretch.Normal.range, Nil, Nil)
-!           ```
-!       entry #weights   the span of weights
-!       entry #upright   whether an upright face is offered
-!       entry #italic   whether an italic face is offered
-!       entry #stretches   the span of widths
-!       entry #axes   the further variation axes, each with its range
-!       entry #features   the features implemented, or `Unset` if unknown
-!       entry #sets   whether the entry's weight, slant and stretch admit a face
-!       entry #complaint   the first variation or feature setting the entry cannot give, or `Unset`
-!           `complaint(name, variations, settings)` checks each variation's axis and value against
-!           `axes` (`UnknownAxis`, `AxisOutOfRange`) and each setting's feature against `features`
-!           (`MissingFeature`), naming the typeface in the reason. Unknown features admit anything.
-!     entry .apply   a declared coverage, for a source whose file is not to hand
-!         `Font.Coverage(weights, upright, italic, stretches, axes)`, each with a default — regular,
-!         upright only, normal width, no axes — making one `Entry` with unknown features. For a
-!         URL or an installed font, whose faces are what the declaration says and nothing more.
-!     entry .of   a font file's coverage, read from its tables
-!         From a variable font's `fvar`: the `wght` axis as the weight span, `wdth` as the width
-!         span, an `ital` or `slnt` axis as offering both postures, and every axis as a
-!         `Face.Variation.Range`. From a static font: the `OS/2` weight and width classes as single
-!         weights and widths. The italic bits of `OS/2` and a nonzero `post` italic angle make the entry
-!         italic. The features are `Sfnt#features`. A file whose tables cannot be read has
-!         `Unknown` coverage, which admits everything, rather than refusing faces it may well
-!         have.
-!     entry .combine   the union of several coverages; any `Unknown` makes the whole `Unknown`
-!     entry #complaint   why a face cannot be set from this coverage, or `Unset` if it can
-!         Two overloads. `complaint(face)` checks a whole face. `complaint(name, weight, slant,
-!         stretch, variations, features)` checks only what is given: a part passed as `Unset` is
-!         not checked, which is the form the compile-time check uses when a face's weight or slant
-!         is decided at runtime. `Unknown` coverage never complains.
-!   entry .apply   `Font(face)`: pairs a face with the provision in scope, in the medium the expected type names
-!       An inline method whose medium is inferred from the expected type: `Font in Web`, or
-!       `Optional[Font in Web]`, since `Form` is a type member and the expected type pins it.
-!       Needs a `Typeface of family is Typesettable in (? >: medium)` and a `Tactic[Font.Error]`.
-!       Where the provision carries a `Locus` the face's recorded request is checked at compile
-!       time; the runtime check then runs regardless. Where there is no expected type, use `.of`.
-!   entry .of   `Font.of[Web](face)`: the same pairing with the medium named
-!       Returns an `.Of[medium]` whose `apply` takes the face, so that only the medium need be
-!       written and the family is inferred from the face. Cataclysm's `Web.font(face)` is
 @ 0 86 0 1aff0654e1028f2b098adfaaaf5fe3a3
 +       entry #number   numer przyczyny, od 1 do 10, będący podkodem błędu
 +     entry .communicable   przedstawia każdą przyczynę jako jej komunikat
@@ -497,20 +188,6 @@ jiku 2 language
 +       Zwraca `.Of[medium]`, którego `apply` przyjmuje odmianę pisma, tak że wystarczy zapisać
 +       tylko medium, a rodzina jest wnioskowana z odmiany pisma. `Web.font(face)` z cataclysm to
 
-!         `Font.of[medium]` is an `Of[medium]`; `Font.of[medium](face)` is its `apply`. The two
-!         clauses are separate so the medium can be named without the family.
-!     entry #apply   pairs a face with the provision in scope for its typeface, in the named medium
-!   entry .paired   the runtime pairing the inline forms expand to: the coverage check, then the font
-!       `Font.paired[family, medium](face)` checks `provision.coverage.complaint(face)`, raises
-!       `Font.Error` with the reason if there is one, and otherwise makes the `Font in medium`.
-!       The inline `.apply` and `.of` add the compile-time check in front of it; code which
-!       needs no static check, or has a face whose request is not in its type, may call this
-!       directly.
-!   entry .showable   shows a font as its face: `Inter 700 italic`
-!   entry .inspectable   inspects a font as `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
-!   entry #face   the face
-!   entry #provision   the provision which makes the typeface available in the medium
-!   entry #typeface   the face's typeface
 @ 0 14 0 05a6aed8ff3706010fb441b1f4aac483
 +         `Font.of[medium]` to `Of[medium]`; `Font.of[medium](face)` to jego `apply`. Dwie listy
 +         parametrów są rozdzielone, by można było nazwać medium bez rodziny.
@@ -527,9 +204,6 @@ jiku 2 language
 +   entry #provision   udostępnienie, które czyni krój pisma dostępnym w medium
 +   entry #typeface   krój pisma odmiany
 
-@ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
-+ entry .internal   typy nieprzezroczyste `Glyph`, `Face.Weight` i `Face.Stretch` oraz makro stojące za `Font(…)`
-
 @ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
 +       Nie do bezpośredniego użytku. `Glyph`, `Weight` i `Stretch` są tu zadeklarowane jako typy
 +       nieprzezroczyste, wraz z obiektami towarzyszącymi; `Glyph` jest eksportowany do pakietu
@@ -538,12 +212,6 @@ jiku 2 language
 
 @ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
 +   entry .Glyph   glif jednego fontu; zob. `phoenicia.Glyph`
-
-@ 0 3 0 074a70e7efbf53cf0a5a05548e3cd65d
-+         Obiekt towarzyszący typu nieprzezroczystego `Glyph`, eksportowany wraz z nim do
-+         pakietu `phoenicia`.
-+     entry .apply   `Glyph(font, id)`: opakowuje identyfikator glifu jako glif tego fontu
-+   entry .Weight   grubość w skali 1–1000; zob. `phoenicia.Face.Weight`
 
 @ 2 0 0 1c05809df1d8469e176592e907692c8b
 +         Obiekt towarzyszący typu nieprzezroczystego `Weight`, eksportowany wraz z nim do `Face`.
@@ -575,22 +243,3 @@ jiku 2 language
 
 @ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
 +     entry .apply   szerokość z procentu, przycięta do 50–200
-
-@ 0 17 0 1f9b53c998ac3c2a0130b605d64fa2d4
-+     entry .widthClass   szerokość nazwana przez klasę szerokości OS/2 od 1 do 9; `Normal` dla 5 lub nieznanej wartości
-+     entry .Range   domknięty przedział szerokości
-+       entry #lower   najwęższa szerokość w przedziale
-+       entry #upper   najszersza szerokość w przedziale
-+       entry #contains   czy szerokość leży w przedziale
-+     entry .showable   wyświetla szerokość jako procent: `100.0%`
-+     entry .inspectable   przedstawia szerokość przy inspekcji jako `Face.Stretch(100.0)`
-+     entry .percentage   szerokość jako procent normalnej szerokości
-+     entry .to   `lower to upper`: domknięty przedział między dwiema szerokościami
-+     entry .range   przedział zawierający tylko tę szerokość
-+   entry .id   identyfikator glifu w jego foncie; 0 to glif brakującego znaku
-+   entry .font   makro stojące za `Font(face)` i `Font.of[medium](face)`
-+       Odczytuje `Locus` udostępnienia z jego typu; jeśli jest to literał napisowy wskazujący
-+       zasób na ścieżce klas kompilatora, odczytuje font (raz na ścieżkę), wyprowadza jego
-+       `Font.Coverage` i sprawdza względem niego składowe typu `Weights`, `Slanting` i `Enabled`
-+       odmiany pisma, a przy odmowie przerywa kompilację z _phoenicia: the font at `path`
-+       cannot set this face: …_. Następnie rozwija się do `Font.paired`.

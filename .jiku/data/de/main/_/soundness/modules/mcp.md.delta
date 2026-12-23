@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 0dc99d8b68d9792f0af5f54297472bb1
++ `@resource` stellt Inhalt unter einer URI bereit. Der Inhalt ist alles, was sich als Text oder
++ Bytes streamen lässt. `@prompt` gibt ein Gespräch zurück, geschrieben mit den Interpolatoren
++ `human` und `agent`. Der MIME-Typ einer Ressource kann mit
++ `mimeType` der Annotation angegeben werden und wird andernfalls für sie gewählt:
+
+@ 0 6 0 1a533ab4b29ac2180a8a16cec60bf8c7
++ - [ACP](acp.md) ist das Schwesterprotokoll, mit dem ein Editor einen Agenten steuert.
++ - [LLM](llm.md) beschreibt die Modelle, die diese Tools aufrufen.
++ - [RPC](rpc.md) beschreibt das JSON-RPC und die Server-Sent Events, die der Transport verwendet.
++ - [HTTP-Server](http-server.md) beherbergt den Endpunkt.
++ - [JSON](json.md#schemas) beschreibt die Schemas, die jedes Tool beschreiben.
++ - [Annotationen](annotations.md) beschreibt, wie Annotationen zur Kompilierzeit gelesen werden.

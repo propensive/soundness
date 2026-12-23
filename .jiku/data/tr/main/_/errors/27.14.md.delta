@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 11f6eee01534310000d52e91cf1bfd24
++ Değer 65535'ten büyük olduğunda, Hypotenuse'un `u16` makrosu tarafından
++ derleme zamanında bildirilir.

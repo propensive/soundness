@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 049f466d9bc41c92157822a5f6d6ffb8
++ Hieroglyph의 `char"…"` 매크로에서 지정한 유니코드 문자를 해석할 수
++ 없을 때 컴파일 타임에 발생합니다.

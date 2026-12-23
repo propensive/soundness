@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 5 0 18ee8ef2bce53dd30233e174a61dd74c
++         Instancja to pojedyncza etykieta DNS w UTF-8 (RFC 6763 §4.1.1) – ze spacjami i
++         kropkami, bez escapowania, do 63 bajtów – poprzedzająca nazwę swojej usługi, więc
++         `Instance(t"Hamlet's Printer. Upstairs", fury)` ma etykiety `Hamlet's Printer. Upstairs`,
++         `_fury`, `_tcp`, `local`. Wyświetla się w postaci prezentacyjnej z §4.3, z
++         escapowanymi kropkami etykiety: `Hamlet's Printer\. Upstairs._fury._tcp.local`.
+
+@ 0 10 0 1508020dfe77db990759e362e6d73ce4
++     entry #advertise   sonduje, zajmuje i ogłasza instancję, jako `Discovery.Backend#advertise`
++         Publikuje PTR z typu usługi (oraz z metatypu wyliczenia i z każdego podtypu), rekordy
++         SRV i TXT oraz rekordy adresowe hosta; trzy ostatnie są unikalne dla instancji, więc
++         niosą bit cache-flush. Rekordy PTR i TXT żyją 75 minut, pozostałe dwie minuty. Nazwa,
++         którą ten responder już posiada, jest zmieniana bez sondowania.
++     entry #withdraw   wysyła pożegnanie dla ogłoszenia i zwalnia pożyczkę
++     entry #browse   rozpoczyna przeglądanie, od razu zgłaszając znane instancje i ponawiając zapytania w podwajających się odstępach
++     entry #dismiss   zatrzymuje pętlę ponownych zapytań przeglądania i jego przekaźnik oraz zwalnia pożyczkę
++     entry #resolve   rozwiązuje instancję z pamięci podręcznej albo wysyła zapytania o jej rekordy i czeka co najwyżej do upływu limitu czasu
++   entry .Error   zgłaszany, gdy responder nie może wystartować: brak interfejsu lub grupa, do której nie da się dołączyć

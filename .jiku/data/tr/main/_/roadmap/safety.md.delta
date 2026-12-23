@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 10388129bce90b1a079f5439ab01ace7
++ Her kütüphane ayrılık denetiminden geçer ve yaklaşık otuz test ile kıyaslama, her biri belirtilmiş
++ bir gerekçeyle, bunun dışında kalmayı seçer. Kütüphanelerdeki her kaçış, nedenini adlandıran bir etiket
++ taşır ve derleme herhangi bir dosyada yeni bir kaçışı reddeder. Hata işleyicileri paylaşılan
++ yeteneklerdir; bu, kaçışların tek en büyük nedenini ortadan kaldırdı ve hiçbir test takımı
++ düzeneğini sürmek için kaçışa ihtiyaç duymaz. Flare kaynaklardaki her güvensiz yapıyı sayar ve
++ sayıyı her commit ile kaydeder; böylece eğilim deponun geçmişinin bir parçası olur.

@@ -1,0 +1,262 @@
+jiku 2 language
+
+% 0 1 0 192d35e344030f0f1c7b448bebd54b85
+
+@ 0 5 0 0f9b65743b2761001890130d47170d28
++     `Degustation`, `Erasure`, `Inspection`, `Pickled`, `ScalaAtom`, `ScalaReference`, `Universe`,
++     `Unpickler`가 `soundness` 우산 패키지로 익스포트됩니다. 거기서 `Classfile`은 mandible의
++     이름이며, `Scope`, `Kind`, `Member`, `Resolution`은 `degustation.Classfile`과 마찬가지로
++     `degustation.Scope` 등으로 도달합니다. 이 라이브러리에는 선택
++     패키지가 없고, given은 암시적 스코프에 있는 `Inspection.Error.communicable` 하나뿐입니다.
+
+% 0 1 0 096da272e7f1266006e3b20be15b07eb
+
+% 0 1 0 107c43ed5f30eb4518bd09724004a660
+
+% 0 3 0 1943d0317ad903bd14a75e6fe6a9eef1
+
+@ 0 125 0 0aa68ba003c8d11a098233318da50279
++       `asInstanceOf`와 그 `$`로 감싼 형태들이며, 각각 `erased` 시그니처가 컴파일러가 부여하는
++       것인 `Member`입니다(`getClass`와 `isInstanceOf`는 타입 매개변수를 받습니다).
++   entry .objectMembers   컴파일러가 `java.lang.Object`의 것 외에 `AnyRef`에 부여하는 멤버들
++       `eq`, `ne`, `synchronized`, `getClass`이며, `java.lang.Object`가 로드될 때 추가됩니다.
++   entry .functionArity   컴파일러가 합성하는 함수 클래스의 인자 개수, 또는 `-1`
++       구현된 22를 넘는 N에 대한 `scala.FunctionN`, 그리고 모든 `scala.ContextFunctionN`,
++       `scala.ImpureFunctionN`, `scala.ImpureContextFunctionN`.
++   entry .encode   클래스 파일이나 `.tasty` 파일 이름에 표기되는 형태의 클래스 이름
++       연산자 문자는 `NameTransformer` 이름이 되고(`*:`는 `$times$colon`), 최상위 정의
++       캐리어의 이름에 들어 있을 수 있는 점은 `$u002E`가 됩니다.
++   entry .decode   `.encode`의 역연산, 파일 이름에서 읽은 클래스 이름에 대해
++   entry .qualify   패키지 멤버의 전체 이름: `pkg.name`, 빈 패키지나 루트 패키지에서는 `name`만
++   entry .nth   리스트에서 인덱스 위치의 요소, 인덱스가 범위를 벗어나면 `Unset`
++   entry .pin   읽어 들인 파일을 떠나는 타입들을 `Type.Foreign`으로 그 파일에 고정함
++       다른 파일의 별칭이나 값 클래스에 대입된 인자들은 계속 자기 스코프에서 지역 참조를
++       해석합니다. 고정할 스코프가 없으면 타입들을 그대로 돌려줍니다.
++   entry .primitives   아홉 개의 기본 값 클래스, `scala.Unit`부터 `scala.Double`까지, 전체 이름으로
++   entry .classRef   완전한 이름에 의한 클래스 참조, `Type`으로
++       `Universe.classRef(t"scala.Option")`은 `TypeRef(t"Option", TermRefPkg(t"scala"))`입니다.
++       패키지가 없는 이름은 `<empty>` 안을 가리킵니다. Java 중첩 클래스의 바이너리 `$`는
++       이름에서 `.`으로 읽습니다.
++   entry .className   클래스 타입이 가리키는 완전한 이름, 타입만으로 읽어 낼 수 있을 때
++       패키지, `this`, 안정적인 텀 접두사를 거쳐 `TypeRefPkg`, `TypeRef`, `TypeRefIn`을 따라가고,
++       `Applied`와 `Annotated`는 그 기반 타입까지 따라갑니다. 이름에 해석이 필요한 타입(지역
++       참조, 타입 매개변수, 별칭)에는 `Unset`입니다.
++   entry .upper   바운드 타입이 부과하는 상한, 바운드가 아니면 타입 자체
++   entry .typeOf   타입 트리가 나타내는 타입
++       `IdentTpt`와 `Path`는 자신의 타입을 지닙니다. `SelectTpt`는 한정자의 `termType`에 대한
++       `TypeRef`가 되고, `SingletonTpt`는 참조의 타입이, `AppliedTpt`는 `Applied`가(생성자가
++       타입 트리로 쓴 `scala.&`나 `scala.|`이면 `And`/`Or`가) 되며, `RefinedTpt`, `LambdaTpt`,
++       `BoundsTpt`, `AnnotatedTpt`, `MatchTpt`, `ByNameTpt`는 각각 대응하는 타입이 됩니다.
++       람다의 매개변수는 `Type.Abstraction`으로서 주소로 바인딩됩니다.
++   entry .termType   타입의 접두사로 쓰인 텀 트리의 타입, 또는 부모 생성자 호출의 타입
++       `Ident`는 자신의 타입을 지닙니다. `Select`와 `SelectIn`은 한정자에 대한 텀 참조가 되고,
++       `QualifiedThis`는 `This`가, `New`는 그 타입이, `Apply`는 함수의 타입을 적용한 결과가
++       되며, 그 타입이 아직 손에 없으면 나중에 해석될 `AppliedTerms`가 됩니다. `Block`은 그
++       표현식의 타입이, 그 밖의 모든 것은 `scala.Nothing`이 됩니다.
++   entry .memberInfo   컴파일러가 보관하는 형태의 타입 멤버 정보: 별칭은 일치하는 바운드임
++   entry .annotationType   애너테이션 트리가 생성하는 클래스 타입
++       애너테이션의 생성자 호출에 있는 `Apply`, `TypeApply`, `<init>`의 `Select`, `New`를 꿰뚫어
++       애너테이션 클래스에 이르며, 명시적 타입 인자가 있으면 이를 적용합니다.
++   entry .parentType   부모 절이 가리키는 클래스 타입: 생성자 호출이 있다면 그 아래의 타입
++   entry .methodType   정의의 절들과 결과가 표기하는 메서드 타입
++       `Universe.methodType(address, clauses, returns)`는 `DefDef`의 절들을 중첩된
++       `Type.Poly`와 `Type.Method` 타입으로 접으며, 정의 자신의 주소를 모든 절의 바인더로
++       삼으므로, 그 안의 `Type.Param` 참조는 `Universe#clauseAddresses`를 통해 해석됩니다.
++       메서드의 `Member#tpe`는 이렇게 만들어집니다.
++   entry .substitute   바인더에 있는 람다의 매개변수들을 타입 전체에 걸쳐 인자로 대체함
++   entry .replace   주소에 의한 지역 참조들을 타입 전체에 걸쳐 타입으로 대체함
++       주어진 주소에 대한 `TypeRefDirect`, `TypeRefLocal`, `TermRefDirect`, `TermRefLocal`
++       참조를 대체합니다. 타입 안의 타입 매개변수, 또는 의존 메서드 타입이 싱글턴 타입을
++       언급하는 텀 매개변수입니다.
++   entry .transform   부분 함수가 정의된 모든 하위 타입을 아래에서 위로 다시 씀
++   entry .mapChildren   직접적인 구성 타입 각각에 함수를 적용하여 타입을 다시 만듦
++   entry .index   언피클한 파일을 `Scope`로 색인함
++       파일의 트리를 순회하며, 모든 정의를 컴파일러의 `fullName`이 줄 완전한 이름과 함께
++       주소별로 등록합니다. 클래스나 패키지의 멤버는 그것으로 한정되고, 메서드의 매개변수와
++       지역 타입은 감싸는 각 텀에 대해 컴파일러의 `_$` 채움을 씁니다(`pkg.Class._$param`).
++       텀 본문 안의 정의는 지역으로 기록됩니다. 지역 타입도 한정된 이름을 유지하는데, 인라인
++       본문이 그 이름으로 그것을 참조하기 때문입니다. `Universe#scope`는 클래스패스에서 찾은
++       파일에 대해 이 작업을 합니다.
++   entry .children   트리의 직접적인 하위 트리들을 방문함
++   entry #erasure   이 유니버스에 대한 `Erasure`, 한 번 만들어짐
++   entry #scope   경로에 있는 `.tasty` 파일의 스코프, 한 번 로드되고 색인됨, 또는 `Unset`
++   entry #enter   클래스패스에서 찾지 않고 직접 제공한 파일을 경로 아래에 등록함
++       예를 들어 원자화되는 모듈이며, 그 클래스들은 다른 모든 클래스처럼 해석될 수 있게 됩니다.
++       그것을 위해 만든 `Scope`를 돌려줍니다.
++   entry #classOf   전체 이름이 가리키는 클래스, 또는 타입이 참조하는 클래스
++       `classOf(fullName)`은 클래스의 합성 정의, TASTy, 클래스 파일 중 처음으로 존재하는 것에서
++       `ClassInfo`를 주며, 캐시됩니다. 중첩 클래스는 최상위 클래스의 TASTy에 있고, 클래스의
++       단순 이름 자체에 점이 들어 있을 수 있으므로(최상위 정의 캐리어는 소스 파일의 이름을
++       따릅니다), 패키지 세그먼트, 최상위 클래스, 중첩 클래스 사이에서 이름을 나누는 모든
++       방법을 패키지가 가장 긴 것부터 시도합니다. 모듈 클래스 `X$`는 `X.tasty`에서 찾습니다.
++       `classOf(tpe, scope)`는 별칭, 바운드, 싱글턴을 거쳐 타입이 참조하는 클래스입니다. 둘 다
++       찾을 수 없는 것에 대해서는 `Unset`을 줍니다.
++   entry #resolve   스코프 안의 지역 참조를 따라가며 타입이 참조하는 것
++       핵심 질문입니다. 패키지 참조는 클래스나 `Package`로 해석되고, 이름 참조는 접두사의 멤버로
++       해석되며 그 클래스의 선형화를 따라, 그리고 교차 타입의 부분들을 거쳐 탐색합니다. 지역
++       참조는 그 주소의 정의로, 적용된 별칭은 그 확장이 해석되는 대상으로 해석되며, 인자는
++       표기된 스코프에 고정됩니다. `Param`은 바인더의 바운드나 매개변수로, 메서드 타입은 그
++       결과로, 리터럴은 그 상수의 클래스로 해석됩니다. 따라갈 수 없는 것은 결코 예외가 아니라,
++       그 이유를 말로 담은 `Resolution.Unknown`입니다.
++   entry #parts   교차 타입이나 유니언 타입인 접두사의 두 부분, 또는 `Unset`
++       `And`/`Or`로 표기되었거나, `scala.&`나 `scala.|`(또는 그 별칭)의 적용으로 표기된
++       것이며, 그 멤버는 부분들의 멤버이고, 멤버를 가진 첫 번째 부분이 그것을 제공합니다.
++   entry #clauseAddresses   정의의 절에 있는 매개변수들의 주소, 그 절의 이름별로
++       `methodType`의 `Type.Param(binder, number)`가 자신이 나타내는 매개변수 정의에 다시
++       연결되는 방법입니다. 바인더가 정의의 것이 아니면(예를 들어 합성 멤버의 것) 비어 있습니다.
++   entry #applicationType   메서드 참조를 적용한 것의 타입, 인자들을 대입하여
++       다형 메서드의 타입 적용이나 메서드의 텀 적용은, 매개변수 자리에 인자를 놓은 메서드의
++       결과를 줍니다(정의의 것은 주소로, 합성 멤버의 것은 위치로). 의존 결과가 인자를
++       참조하게 되는 곳이 바로 여기입니다. 적용이 아닌 참조는 선언된 타입으로 해석됩니다.
++       타입을 그것이 표기된 스코프와 함께 돌려줍니다.
++   entry #expansionOf   별칭 참조나 적용의 확장, 표기된 스코프와 함께, 또는 `Unset`
++   entry #choose   클래스의 선형화를 따라 한 이름의 멤버들 가운데 참조가 가리키는 것
++       참조가 서명되어 있다면 참조의 `Name#signature`가 지닌 시그니처를 가진 멤버입니다.
++       오버로드된 이름에 대한 서명 없는 참조는 매개변수가 없는 대안을 가리키는데, 피클러가
++       다른 모든 종류의 메서드에 서명하기 때문입니다. 컴파일러의 `findMember`가 둘을 합치듯이,
++       추상적인 재선언보다 구체적인 멤버가 우선합니다.
++   entry #baseArguments   인자가 적용된 클래스가 기반 클래스를 인스턴스화할 때 쓰는 타입 인자들
++       클래스 자신에 대해서는 인자들 그 자체이고, 그렇지 않으면 기반으로 이어지는 부모 절의
++       인자들에 클래스 자신의 매개변수를 대입한 것입니다. 클래스가 기반에서 파생되지 않으면
++       `Unset`입니다.
++   entry #packageObjectMember   패키지의 패키지 객체나 최상위 정의 캐리어 중 하나의 멤버
++       패키지 접두사에 대해 피클된 참조가 패키지 수준의 타입 별칭이나 정의를 찾는 곳입니다.
++       먼저 `package$` 객체를, 그다음 `Source`가 그 패키지의 디렉터리에 나열하는 각
++       `<file>$package` 캐리어를 봅니다.
++   entry #owner   접두사가 가리키는 클래스나 패키지: 패키지 경로, 클래스의 `this`, 텀의 클래스
++   entry #selfType   클래스가 선언하는 자기 타입, 있다면
++   entry #memberIn   클래스 안에서, 또는 선형화에서 처음으로 선언한 클래스 안에서, 이름과 종류에 맞는 멤버
++       멤버를 그것을 선언한 클래스와 함께 돌려줍니다. 클래스 자신의 선언을 먼저 탐색하고, 그
++       다음 선형화를 순서대로 탐색합니다.
++   entry #termsIn   클래스의 선형화를 따라 한 이름의 모든 텀 멤버, 선언한 클래스부터
++   entry #linearization   전체 이름으로 된 클래스의 선형화: 자기 자신, 그다음 부모들의 것을 마지막부터 처음까지
++       `L(C) = C, L(Pn) +: … +: L(P1)`이며, 여러 번 나타나는 클래스는 마지막 등장을 유지하므로,
++       상위 클래스의 선형화는 접미사가 됩니다. 자신의 선형화를 계산하는 도중에 요청된 클래스는
++       자기 자신만 기여합니다.
++   entry #derivesFrom   클래스의 선형화에 주어진 전체 이름의 기반이 있는지 여부
+
+@ 0 37 0 179e0db3f2b0d18b052c39f176ff05bc
++         `#detail`을 지닌 `RuntimeException`입니다. 유니버스가 내놓은 이유, 또는 타입으로 쓰인
++         패키지입니다. 소거는 모듈이 참조하는 무언가가 빠진 클래스패스에서만 실패할 수 있으므로,
++         `Degustation.atomize`나 `Inspection.atomize`에 넘기는 의존성 클래스패스는 Scala
++         라이브러리와 JDK의 클래스들을 포함해 파일들이 참조하는 모든 것을 지녀야 합니다.
++     entry #detail   타입을 해석할 수 없었던 이유
++   entry #signature   정의의 소거된 시그니처, 또는 조회로 찾은 멤버의 소거된 시그니처
++       `signature(tree, scope, owner)`는 `DefDef`의 시그니처입니다. 각 타입 절은 매개변수
++       개수로, 각 텀 매개변수는 소거된 이름으로(`erased` 매개변수나, 타입이 `erased class`인
++       매개변수는 자리가 없습니다), 그리고 결과의 것으로 이루어집니다. 생성자의 결과는 자기
++       클래스이며, 클래스가 소거되는 대로 소거됩니다. 메서드가 아닌 모든 것(값, 매개변수 없는
++       메서드)은 컴파일러가 메서드가 아닌 것에 부여하는 시그니처 `()`를 가집니다.
++       `signature(owner, member)`는 조회로 찾은 멤버의 것입니다. Java 멤버의 것은 디스크립터에서
++       읽고, Scala 멤버의 것은 그 클래스 파일 안의 선언에서 읽습니다.
++   entry #signatureOf   피클된 메서드 타입(예를 들어 세분화의 메서드)의 시그니처, 선언의 시그니처처럼 표기함
++   entry #javaSignature   이미 소거된 디스크립터 타입들로부터 얻은 Java 멤버의 시그니처
++       `javaSignature(typeParams, params, result, spelling)`: 제네릭 메서드의 시그니처는 Scala
++       메서드의 것처럼 타입 매개변수의 수로 시작하며, 각 클래스는 `spelling`이 그 바이너리
++       이름을 표기하는 대로 표기됩니다.
++   entry #sigName   매개변수로서 타입의 소거된 이름: `render(erase(tpe, scope, vc = true))`
++   entry #resultSigName   결과로서 타입의 소거된 이름: 매개변수의 것과 같되, `Unit`에 대한 참조는 `scala.Unit`으로 남음
++       참조란 `Unit` 자체이거나, 투명한 별칭, 세분화, 애너테이션을 거쳐 그것에 이르는 것입니다.
++       `Unit`을 나타내는 불투명 타입이나 `Unit`이 바운드인 추상 타입은 매개변수의 것처럼
++       표기됩니다.
++   entry #render   시그니처처럼 표기한 `Erased`: 클래스의 전체 이름, 배열 단계마다 `[]`
++   entry #erase   스코프 안에서 타입의 소거 |T|, 값 클래스를 반소거하거나 하지 않고
++       `vc`는 컴파일러의 `semiEraseVCs`입니다. `true`는 매개변수가 소거되듯이 값 클래스를 기반
++       타입으로 소거하고, `false`는 배열 요소나 다른 값 클래스의 기반 타입처럼 그 자신으로
++       유지합니다. 유니버스가 따라갈 수 없는 타입에는 `Erasure.Unresolved`를 던집니다.
++   entry #erasedGlb   소거된 최대 하한: 컴파일러의 전순서에 따른 두 인자 중 하나
++       배열이 배열 아닌 것보다, 기본 타입이 다른 것보다, 클래스가 트레이트보다, 하위 클래스가
++       상위 클래스보다 앞서고, 그다음은 이름 순입니다. 교차 타입은 이렇게 소거됩니다.
++   entry #erasedLub   소거된 최소 상한, 유니언 타입이 소거되는 방식
++       `Nothing`은 무엇에 대해서든 사라지고, `Null`은 `Object`에서 파생되는 타입에 대해
++       사라집니다(유니버설 트레이트는 파생되지 않습니다). 배열은 요소별로 합쳐지며, 두 클래스는
++       마지막 최소 공통 기반 클래스에서 합쳐지는데, 트레이트보다 클래스를 우선하고, 없으면
++       `java.lang.Object`에서 합쳐집니다.
+
+@ 0 7 0 13d38bccefff3601028586b3dc1f4acc
++       클래스의 이름, 종류, 상위 타입들, 그리고 멤버들의 이름과 디스크립터를 읽는 판독기입니다.
++       Java 멤버에게 디스크립터는 이미 소거된 시그니처 *그 자체*입니다. 제네릭에 관한 것
++       가운데서는 클래스나 메서드에 타입 매개변수가 몇 개 있는지만 읽는데, 시그니처가 그 수를
++       세기 때문입니다. Java 타입 매개변수는 디스크립터가 표기하는 바운드로 소거되며, Java 클래스에
++       대한 Scala 참조의 소거는 그 클래스입니다. `Universe`는 `.class` 파일은 있지만
++       `.tasty`는 없는 모든 클래스에 대해 이것을 읽으며, JDK와 모든 Java 라이브러리의
++       클래스들은 이렇게 유니버스에 합류합니다.
+
+@ 0 9 0 1ac8c54da73e97d60f7b4ea199c02880
++   entry .apply   클래스 파일의 상수 풀, 헤더, 멤버 테이블을 읽음, 속성 중에서는 `Signature`와 `InnerClasses`만
++       멤버와 클래스의 `Signature`는 타입 매개변수를 위해 읽고, 클래스의 `InnerClasses`는
++       그것이 지칭하는 각 클래스가 어떻게 중첩되어 있는지를 위해 모든 항목을 읽습니다. 클래스
++       파일 매직으로 시작하지 않는 바이트나 알 수 없는 상수 풀 태그는
++       `Classfile.Malformed`를 던집니다.
++   entry .typeParameters   제네릭 시그니처가 선언하는 타입 매개변수의 수, `Unset`이거나 타입 매개변수가 없는 시그니처면 0
++       `<K:Ljava/lang/Object;V:Ljava/lang/Object;>…`에 대해서는 2입니다. 각 매개변수의 이름
++       뒤에는 콜론이 오며, 추가 바운드의 콜론은 세지 않습니다.
++   entry .Class   읽어 들인 클래스: 이름, 플래그, 상위 타입, 멤버, 중첩되었다면 감싸는 클래스
+
+@ 0 31 0 0f869ac7ebe95ece1adc2b997332027c
++         `#name`은 점으로 구분된 바이너리 이름입니다. `#superclass`는 `java.lang.
++         Object`에 대해서만 `Unset`입니다. `#outer`와 `#static`은 `InnerClasses` 속성에서
++         오며, `Universe`가 중첩 클래스를 그 바깥 클래스 아래의 이름으로 짓게 합니다
++         (`Outer.Inner`, 또는 정적인 것이면 `Outer$.Inner`로, Scala는 이를 컴패니언의 멤버로
++         봅니다).
++     entry #name   클래스의 이름, 패키지 세그먼트 사이에 `.`
++     entry #flags   클래스 파일에 저장된 대로의 클래스 접근 플래그
++     entry #superclass   상위 클래스의 이름, `java.lang.Object`면 `Unset`
++     entry #interfaces   클래스가 구현하는 인터페이스들의 이름
++     entry #fields   클래스의 필드들
++     entry #methods   생성자와 정적 메서드를 포함한 클래스의 메서드들
++     entry #outer   `InnerClasses`에서 얻은 감싸는 클래스의 바이너리 이름, 또는 `Unset`
++     entry #static   중첩 클래스가 바깥 클래스 안에서 정적인지 여부
++     entry #typeParams   클래스가 가진 타입 매개변수의 수, 그 `Signature`에서 얻음
++     entry #nestings   클래스 파일이 지칭하는 모든 중첩 클래스, 자신의 것이든 다른 클래스의 것이든, 바이너리 이름으로
++     entry #isInterface   `ACC_INTERFACE` 플래그가 설정되었는지 여부
++   entry .Method   메서드의 이름, 디스크립터, 접근 플래그, 타입 매개변수의 수
++     entry #name   메서드의 이름, 생성자는 `<init>`
++     entry #descriptor   JVM 디스크립터, `charAt`은 `(I)C`
++     entry #flags   메서드의 접근 플래그
++     entry #typeParams   메서드가 자체적으로 가진 타입 매개변수의 수, 그 `Signature`에서 얻음
++   entry .Field   필드의 이름, 디스크립터, 접근 플래그
++     entry #name   필드의 이름
++     entry #descriptor   필드 타입의 JVM 디스크립터
++     entry #flags   필드의 접근 플래그
++   entry .Nesting   클래스 파일의 `InnerClasses` 속성에 지칭된 클래스: 어디에 중첩되어 있는지와 정적인지 여부
++     detail
++         클래스 파일은 자신이 지칭하는 모든 중첩 클래스를 나열하므로, `Universe`는 그 클래스를
++         로드하지 않고도 시그니처에서 컴파일러처럼 표기할 수 있습니다(`java.lang.Thread$.Builder$.OfVirtual`).
++     entry #outer   그것이 중첩되어 있는 클래스의 바이너리 이름
++     entry #static   거기서 정적인지 여부
++   entry .Descriptor   `Pickled.Type`으로 나타낸 디스크립터의 타입들
+
+@ 0 4 0 0caed98c2ec688a7026192c1ddfde0b1
++       원자는 캡처 집합에 대해 아무것도 말하지 않습니다. 캡처 집합만 다른 두 정의는 같은 원자를
++       가지지만, `A => B`와 `A -> B`는 여전히 다릅니다. 컴파일러가 추가하는 생성자 프록시나
++       컴패니언은 원자를 내놓지 않는데, 그것의 사용은 그것이 나타내는 생성자의 사용이기
++       때문입니다. 이전 릴리스가 만든 원자는 이것들과 비교할 수 없습니다.
+
+@ 0 2 0 0be278e8b99643af183d7bd4f1cc2acf
++       `@targetName`이 이름과 다른 메서드는 시그니처 앞의 대괄호 안에 그 대상 이름을 가집니다:
++       `fulminate.Message.+[append](fulminate.Message)fulminate.Message`.
+
+@ 0 5 0 112abb369be7a37512414a96f7fd8423
++       `degustation.core`에 있는 `Degustation.atomize`의 파일 시스템 쪽 얼굴입니다. `Inspection.
++       atomize(tastyFiles, classpath)`는 스코프에 있는 galilei `FilesystemBackend on Local`를
++       통해 각 파일과 각 클래스패스 디렉터리를, zeppelin을 통해 각 jar를 읽고, 그 위에
++       `Universe.Source`를 만들어 원자화합니다. 컴파일러는 관여하지 않으므로, 이것을 호출하는 데
++       `scala3-compiler`도 `scala3-tasty-inspector`도 클래스패스에 있을 필요가 없습니다.
+
+@ 0 7 0 0aa690d4e710eea4014e1b82b70fe245
++       각 `Text`는 절대 `Path on Local`로 파싱되어야 합니다. 모든 클래스패스 항목은 디스크에 있는
++       것에 따라 디렉터리이거나 jar입니다. 클래스패스는 Scala 라이브러리를 포함해 파일들이
++       참조하는 모든 것을 지녀야 합니다. JVM에서는 JDK 자신의 클래스들을 실행 중인 JVM의
++       클래스로더에서 읽습니다. Scala Native에는 그것을 읽어 올 JVM이 없으므로 JDK 클래스
++       파일들의 jar가 클래스패스에 있어야 합니다. 클래스패스 디렉터리 중 하나 안에 있는 파일은
++       그 디렉터리에 대한 상대 경로로 이름이 붙고, 어느 디렉터리에도 속하지 않는 파일은 파일
++       자체에서 읽은, 그것이 선언하는 패키지에 따라 배치됩니다.
+
+@ 0 6 0 01f83e210552f1b9070e3675e5b4a74d
++   entry .atomize   이름 붙은 `.tasty` 파일들을 이름 붙은 클래스패스 항목들에 대해 원자화함
++       `FilesystemBackend on Local`(JVM에서는 `import filesystemBackends.javaBaseFilesystem`,
++       Native에서는 `filesystemBackends.scalaNativeFilesystem`)와 `Tactic[Inspection.Error]`가
++       필요합니다. jar는 지연하여 읽습니다. jar의 중앙 디렉터리는 한 번 파싱하고, 각 항목의
++       바이트는 그 안의 클래스가 처음 요청될 때 읽습니다.
++   entry .Error   Scala 규율을 파일들에 적용할 수 없을 때 발생함

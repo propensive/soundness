@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19826cea1cc7a12f1200f442743cf2b9
++ **Manche vertrauten Formen werden abgelehnt.** Ein `var` kann keinen exklusiven Puffer halten,
++ eine Closure, die einen erfasst, wird selbst exklusiv, und zwei Sichten auf eine veränderliche
++ Struktur können nicht beide schreiben. Code, der korrekt ist, sich aber auf Aliasing stützt,
++ muss umgeformt werden, bevor er kompiliert, und etwa dreißig Test- und Benchmark-Module werden aus
++ diesem Grund noch nicht mit Separation-Checking geprüft.

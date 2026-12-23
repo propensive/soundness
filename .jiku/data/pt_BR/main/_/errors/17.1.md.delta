@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0e134994b90c176b069fa422732599c9
++ Lançado em tempo de compilação pela macro `monad` do Mercator quando o tipo de destino não tem
++ método `flatMap`.

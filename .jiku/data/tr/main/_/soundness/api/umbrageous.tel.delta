@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 6 0 0643501ef6c4bee0028b358548af3e21
++     _Umbrageous_, paketleri derleme zamanında yeniden konumlandırır ("gölgeler"). Bir paketten
++     yeni bir öneke bir eşleme verildiğinde, o paketin ve alt paketlerinin her bildirimi, sanki
++     önekin altında yazılmış gibi derlenir; böylece bir kütüphanenin iki sürümü ya da bir kütüphane
++     ile başka birine gömülmüş bir kopyası, sınıfları çakışmadan tek bir sınıf yolunda
++     yaşayabilir. Bir bytecode gölgeleme aracından farklı olarak kaynak üzerinde, ayrıştırılırken çalışır; böylece
++     gölgelenmiş adlar, tür denetleyicinin, TASTy'nin ve sonraki her aşamanın gördüğü adlardır.
+
+@ 0 4 0 145de1ec5377b20d11397ba2ec3d1d30
++     Kütüphane, Scala derleyicisine bağımlı olan ve Soundness'tan hiçbir şeye bağımlı olmayan, yalnızca JVM'e özgü
++     tek kaynak kümesi `umbrageous.plugin` değeridir. Bir Soundness paketi içinde değil, bağımsız bir yapıt
++     olarak yayımlanır, çünkü bir `-Xplugin` jar'ı tam olarak bir eklenti bildirmelidir. İki
++     sınıfı `soundness` şemsiye modülüne dışa aktarılır, ancak hiçbir programın çalışma zamanında onlara ihtiyacı yoktur.

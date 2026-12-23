@@ -1,101 +1,58 @@
 jiku 2 language
 
-@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
-+       Nilai yang dapat di-stream tanpa instans miliknya sendiri: `Data` dan `Text` (`.bytes`,
-+       `.text`, dan `.textData` untuk men-stream teks sebagai byte melalui `Codepage` dalam
-+       cakupan), `Chain[Data]` atau `Chain[Text]` berisi chunk, sebuah `HttpStreams.Body`,
-+       `Stream.Source[Data]` milik zephyrine, serta `InputStream`, `ReadableByteChannel`, dan `Reader`
-+       milik JDK. Stream yang dibuka dari sumber JDK memunculkan `Truncation.Error` melalui
-+       `Tactic` yang di-capture given jika sumbernya gagal di tengah pembacaan, dan menutup
-+       sumber itu ketika berakhir.
+@ 0 5 0 153a7c1c155d9b640ea63c6bc543a066
++     Semuanya kecuali `httpBody` dan `stream` diekspor ke payung `soundness`; paket pilihan `lineSeparation`, `stdios`, dan
++     `wasiApis` bergabung dengan paket milik payung sendiri. Given-given di dalamnya diimpor
++     berdasarkan nama, karena `import soundness.*` tidak mengimpor given; given di objek
++     pendamping (`Streamable.bytes`, `Readable.dataText`, `Writable.outputStreamData`, …)
++     ter-resolve melalui cakupan implisit tanpa impor.
 
-@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
-+   entry #Transport   tipe permintaan yang dipakai untuk menarik stream: `Credit` untuk setiap instans di sini
-+   entry #stream   membuka nilai sebagai endpoint pull yang baru (fresh)
-+       Setiap panggilan mencetak `(Stream[Operand] over Transport)^` baru; stream-nya adalah
-+       kapabilitas eksklusif, yang dikuras oleh satu konsumen. `value.source[element]` adalah
-+       bentuk fasihnya.
-+   entry #contramap   instans untuk `self2`, dengan terlebih dahulu mengubahnya menjadi `Self`
-+       `streamable.contramap(lambda)` adalah `self2 is Streamable by Operand over Transport`,
-+       yang men-stream `lambda(value)`. Hasilnya meng-capture instans asli dan lambda itu.
-+   entry .bytes   sebuah `Data` di-stream sebagai dirinya sendiri, dalam satu jendela
-+       `Data is Streamable by Data over Credit`: `Stream(data)`, stream yang stabil-region
-+       yang satu-satunya jendelanya adalah array itu sendiri, dibagikan melalui referensi dan
-+       tidak pernah disalin.
-+   entry .sizedBytes   sebuah `Data & Sized[length]` di-stream sebagai byte-nya
-+       Blok berukuran adalah penghalusan `Data` yang tidak cocok dengan instans `.bytes` ber-`Self`
-+       eksak, sehingga ia memiliki instansnya sendiri dengan perilaku yang sama.
-+   entry .transported   byte yang ditandai dengan sebuah format, `Data over transport`, di-stream sebagai byte biasa
-+       Apa yang ditulis `value.in[Data over Protobuf]` dibaca kembali melalui pipeline byte
-+       biasa: tag-nya adalah phantom dan stream-nya adalah `Stream(data)`.
-+   entry .text   sebuah `Text` (atau subtipe apa pun) di-stream sebagai dirinya sendiri, dalam satu jendela
-+       `textual is Streamable by Text over Credit` untuk setiap `textual <: Text`, sehingga teks
-+       yang diperhalus atau ber-brand tidak memerlukan instansnya sendiri.
-+   entry .textData   sebuah `Text` di-stream sebagai byte, dikodekan melalui `Codepage` dalam cakupan
-+       Memerlukan `Codepage` dan `Buffering`. Teks dikodekan secara inkremental melalui duct
-+       encoder, sehingga `text.source[Data]` dan `text.read[Data]` tidak pernah memegang seluruh
-+       hasil pengodean sekaligus. Dengan `Codepage` dalam cakupan, `load` lebih memilih rute
-+       byte ini untuk sumber `Text`, sebagaimana `read`.
-+   entry .chainData   sebuah `Chain[Data]` malas berisi chunk adalah sumber byte
-+       Setiap chunk menjadi satu jendela. Produksi chain berada di luar kendali permintaan
-+       stream — sebuah `Chain` diproduksi oleh siapa pun yang membangunnya — sehingga kredit
-+       hanya membatasi seberapa banyak dari setiap chunk yang terekspos pada satu waktu.
-+   entry .chainText   sebuah `Chain[Text]` malas berisi chunk adalah sumber teks
-+   entry .httpBody   sebuah `HttpStreams.Body` (protokol pertukaran body HTTP) adalah sumber byte
-+       Memerlukan `Buffering`. Setiap pengisian ulang meminta satu chunk seukuran blok dari body,
-+       sehingga body permintaan atau respons di-`read` secara langsung, tanpa terlebih dahulu
-+       diwujudkan.
-+   entry .spring   sebuah `Stream.Source[Data]` zephyrine adalah sumber byte, yang mencetak endpoint baru per pull
-+       Memerlukan `Tactic[Truncation.Error]`, yang di-capture oleh instans: `apply()` milik
-+       sebuah spring memunculkannya ketika sumbernya terpotong, sehingga body permintaan atau
-+       bagian multipart dapat di-`read` atau diserahkan ke parser apa adanya.
-+   entry .inputStream   `java.io.InputStream` apa pun adalah sumber byte
-+       Memerlukan `Tactic[Truncation.Error]` dan `Buffering`. Pembacaan melalui sebuah channel di
-+       atas stream, langsung ke penyimpanan milik stream itu sendiri, paling banyak satu blok
-+       yang diberikan (`buffering.capacity(Substrate.Bytes)`) pada satu waktu. Akhir input
-+       menutup `InputStream`; `IOException` di tengah pembacaan menutupnya dan membatalkan
-+       dengan `Truncation.Error` yang membawa byte yang telah dikirimkan sejauh itu.
+@ 0 7 0 093052c8fce2006c004e57463b6f7972
++       Jadi tipe yang hanya memiliki instans `Streamable by Data` dapat dibaca sebagai `Text`, dan
++       tipe yang hanya memiliki `Streamable by Text` dapat dibaca sebagai `Data`, asalkan ada
++       pengodean; tipe yang memiliki keduanya mengutamakan rute langsung. Karena semuanya berupa
++       given dan bukan makro, instans yang hilang adalah pencarian implisit gagal yang biasa:
++       pesannya adalah _the source cannot be read as the target type; this needs a
++       `Source` instance for the source and an `Aggregable` instance for the target, plus a
++       `Charset` or `Codepage` if their operands (Data/Text) differ_.
 
-@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
-+       `Truncation.Error(total)` adalah galat `↯/s.60.1`, _the stream was cut prematurely after `total`_,
-+       dengan `total` adalah `Memory` yang telah dikirimkan sebelum pemotongan. Pull sebuah
-+       `Stream.Source` dan given `Streamable` untuk sumber JDK dibatalkan dengannya melalui sebuah
-+       `Tactic`; given `Writable` dan `Sink` untuk target JDK memunculkannya (`raise`) melalui
-+       sebuah `Emit`, karena penulis hanya melaporkan pemotongan dan tidak pernah membatalkan.
-+       Tipe ini berada di zephyrine, di samping `Stream` dan `Stream.Source`; ekspor ini membuat
-+       `import turbulence.*` tetap memadai bagi modul yang menyebut namanya.
+@ 0 15 0 006aa3ebeb1fb4410794971149d09535
++   entry #Self   tipe dokumen, sebuah `Documentary`
++   entry #Operand   medium yang dibaca loader: `Data` atau `Text`
++   entry #load   mengurai stream menjadi `Document[Self]`
++   entry .fromData   memuat dokumen dari stream byte, dengan mendekode melalui `Charset` jika loader menginginkan teks
++       `Loadable.fromData[result](stream)` mengonsumsi stream. Ia mengutamakan `result is
++       Loadable by Data`; jika tidak ada, ia memakai `Loadable by Text` melalui `Charset` dan
++       `Buffering` dalam cakupan; dan jika keduanya tidak ada, kompilasinya gagal dengan
++       _the result type has no `Loadable` instance_.
++   entry .fromText   memuat dokumen dari stream teks, dengan mengodekan melalui `Codepage` jika loader menginginkan byte
++       Kembaran teks dari `.fromData`: `Loadable by Text` lebih dahulu, jika tidak ada maka
++       `Loadable by Data` melalui `Codepage` dan `Buffering` dalam cakupan.
++   entry .whole   byte dari sumber bernilai utuh sebagai stream satu jendela
++       `Loadable.whole(source)` membaca sumber dengan instans `Readable to Data`-nya dan
++       membungkus hasilnya sebagai `Stream[Data]`: rute yang diambil `load` untuk sumber yang
++       tidak dapat di-stream tetapi dapat dibaca utuh, seperti path sistem berkas.
 
-@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
-+   entry #termcap   apa yang dapat ditampilkan terminal di ujung lain
-+   entry #out   output standar, sebagai `PrintStream`
-+   entry #err   error standar, sebagai `PrintStream`
-+   entry #in   input standar, sebagai `InputStream`
-+   entry #ready   apakah sebuah karakter dapat dibaca dari `in` tanpa memblokir
-+       Memeriksa pembaca karakter bersama di atas `in`, sehingga karakter yang sudah berada di
-+       buffer dekodernya ikut dihitung, yang akan terlewat oleh pemeriksaan `available()` pada
-+       stream mentah.
-+   entry #readChar   membaca satu karakter dari pembaca bersama, atau `-1` di akhir input
-+       Pasangan `#ready`, untuk konsumen yang membaca karakter demi karakter seperti terminal.
-+       Pembaca ini dipakai bersama dengan overload `read(array: Array[Char])`.
-+   entry #readLine   membaca satu baris dari pembaca bersama, tanpa ganti barisnya, atau `Unset` di akhir input
-+       Tidak membaca melewati ganti baris, sehingga yang mengikutinya masih ada untuk pembacaan
-+       berikutnya, baik satu baris maupun satu karakter. Carriage return sebelum line feed bukan
-+       bagian dari baris, dan baris terakhir tanpa ganti baris tetaplah sebuah baris. Input yang
-+       ditutup selama pembacaan telah berakhir.
-+   entry #write   menulis byte ke output standar
-+   entry #print   menulis teks ke output standar, seperti `out.print`
-+   entry #writeErr   menulis byte ke error standar
-+   entry #printErr   menulis teks ke error standar
-+   entry #read   mengisi array byte dari `in`, atau array char dari pembaca bersama, dan mengembalikan jumlahnya
-+   entry #platform   apakah ini adalah `System.out`, `System.in` dan `System.err` milik JVM sendiri
+@ 0 17 0 132d0fc2d3f5be350c8ed5207cff9c5b
++   entry .adaptiveLinefeedLineSeparation   CR, LF, CRLF, atau LFCR mana pun mengakhiri baris; menulis LF
++       Setiap urutan adalah satu pemecah baris, sehingga `a\n\nb` adalah tiga baris (`a`, baris
++       kosong, `b`) dan `a\r\nb` dua baris.
++   entry .linefeedLineSeparation   LF mengakhiri baris; CR tunggal dibuang; CRLF dan LFCR adalah satu pemecah; menulis LF
++       `a\rb` adalah satu baris `ab`.
++   entry .strictLinefeedsLineSeparation   LF tunggal mengakhiri baris dan CR tetap berada di teks; menulis LF
++       `a\rb` adalah satu baris `a\rb`, dan `a\r\nb` adalah dua baris `a\r` dan `b`.
++   entry .carriageReturnLineSeparation   CR mengakhiri baris; LF tunggal dibuang; CRLF dan LFCR adalah satu pemecah; menulis CR
++       `a\nb` adalah satu baris `ab`.
++   entry .strictCarriageReturnLineSeparation   hanya CR yang mengakhiri baris; LF tetap berada di teks; menulis CR
++       `a\r\nb` adalah dua baris `a` dan `\nb`.
++   entry .carriageReturnLinefeedLineSeparation   hanya CRLF yang mengakhiri baris; CR tunggal dibuang dan LF tunggal dipertahankan; menulis CRLF
++       `a\nb` adalah satu baris `a\nb`, `a\rb` adalah `ab`, dan `a\n\rb` adalah `a\n` dan `b`.
++   entry .javaBaseLineSeparation   kebijakan yang sesuai dengan `System.lineSeparator` milik JVM
++       `carriageReturnLinefeedLineSeparation` di Windows, `linefeedLineSeparation` jika
++       pemisahnya LF, `carriageReturnLineSeparation` untuk CR, dan selain itu kebijakan adaptif.
 
-@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
-+       `In.read(array)` mengisi array byte dari `in` milik `Stdio` dan mengembalikan jumlah yang
-+       dibaca (atau `-1` di akhir input), dan `In.close()` menutupnya. `In.readLine()` adalah
-+       baris berikutnya, tanpa ganti barisnya, atau `Unset` di akhir input. Pembacaan tingkat
-+       karakter melalui `Stdio#readChar` dan `Stdio#ready`.
-
-% 1 1 0 126e2438ea5010020c3190b0243bc689
-
-@ 1 1 0 0888a576eea0c9e5192856a08ce77a90
-+   entry .readLine   baris berikutnya dari input standar, tanpa ganti barisnya, atau `Unset` di akhir
+@ 0 4 0 0acbfee5d214709e11619e3eb85e4897
++   entry .wasiCliApi   antarmuka `WasiCliApi`, dimuat dari sumber daya classpath `/turbulence/cli.wit`
++       `Interface[Wit](cp"/turbulence/cli.wit")`: sumber daya itu diperiksa pada waktu
++       kompilasi, dan WIT yang dimuatnya mendefinisikan impor `stdout`, `stderr` dan `stdin`
++       beserta sumber daya `output-stream` dan `input-stream`-nya.

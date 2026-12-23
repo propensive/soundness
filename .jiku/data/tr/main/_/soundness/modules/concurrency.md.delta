@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 0b9487bbaa7eb18510efba6fb1001864
++ Döngüdeki `relent()` noktasında iptal edilen bir görev, bir sonraki satırdaki artırıma asla
++ ulaşmaz. Yine de önce duraklamanın sonunu bekler, çünkü `sleep` kesintiye uğratılamaz;
++ [Duraklatma](#pausing) bu ayrımı açıklar. Son `relent()`, görevi
++ `Cancellable` yapan çağrıdır. Döngünün kendi çağrıları ise görevin zamanında durmasını sağlar.
+
+@ 0 5 0 17c7e4a81e5c544012f693dd94b0c1a1
++ Altta, yürütme birimi bir iş parçacığı değil, bir `Strand`'dır. Bir lif, askıya almanın gerektirdiği
++ üç işlemi sunan bir soyutlamadır: kesme, birleştirme ve park durumundan çıkarma. Bir
++ denetleyici lifler sağlar ve bir denetleyici bir değerdir. Bu nedenle WebAssembly'nin beklenebilir kümeleri üzerindeki
++ bir olay döngüsü gibi hiç iş parçacıklarına dayanmayan bir zamanlayıcı, başlatan ve bekleyen koda
++ hiçbir değişiklik yapmadan bir denetleyici olarak takılır.

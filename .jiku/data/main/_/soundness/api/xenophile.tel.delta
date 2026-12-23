@@ -53,31 +53,6 @@ jiku 2 release
 +       Where the function yields a promise itself, the result is a promise of what that one
 +       settles as, as for `#map`.
 
-!   entry #updateDynamic   `foreign.member = value`: assigns to an attribute of a foreign value
-!       Unlike a navigation, which is made when it is called, an assignment is made at once. The
-!       member must be an attribute the definitions do not make read-only, and the value is
-!       checked against its type, as an argument is.
-!   entry #narrow   `foreign.narrow["HTMLElement"]`: the value as a more particular type it may be
-!       The type must be one of the alternatives of the receiver's type, or one which inherits
-!       from one of them. Nothing checks that the value is of that type when the program runs.
-!       A value which may be absent may be absent still.
-!   entry #present   whether a value which may be absent is present, as a foreign boolean
-!   entry #absent   whether a value which may be absent is absent, as a foreign boolean
-!   entry #or   a value which may be absent, or another in its place
-!       A value whose type the definitions make nullable has the topic `Optional[…]` of the
-!       type it is when present, and no members of that type until `or`, `let` or `lay` says
-!       what is done when it is absent. A receiver which is never absent is a compile error.
-!   entry #let   what a function makes of a value which may be absent, where it is present
-!       The function's parameter is written with its type, the foreign type of the value when
-!       it is present. The result may be absent itself.
-!   entry #lay   what a function makes of a value which may be absent, or another value where it is absent
-!   entry #await   what a foreign promise settles as, held as a foreign value
-!       It may be written only where the platform can wait, which in JavaScript is a `promise`
-!       block, and not a function within one.
-!   entry #map   a promise of what a function makes of the value a promise settles as
-!       JavaScript's `then`: where the function yields a promise itself, the result is a
-!       promise of what that one settles as.
-!   entry #recover   a promise of the value a promise settles as, or of what a function makes of its failure
 @ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
 
 @ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
@@ -198,13 +173,6 @@ jiku 2 release
 +   entry .urlEncodable   an address crosses as its text
 +   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
 
-!   entry .unitDecodable   a `Unit` read from anything: the result of a call made for its effect
-!   entry .foreignEncodable   a `Foreign` crosses as the JavaScript value it holds
-!   entry .foreignDecodable   a `Foreign` read as the JavaScript value itself
-!   entry .optionalEncodable   an `Optional` crosses as its value, or as `null` where it is `Unset`
-!   entry .optionalDecodable   an `Optional` read from a value which may be `null` or `undefined`
-!   entry .urlEncodable   an address crosses as its text
-!   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
 @ 0 11 0 0dc787af1ece4a681e205e85f274458a
 
 @ 0 2 0 10a43a99b1945d581883ae54ef44b679

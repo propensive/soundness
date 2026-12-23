@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 149072f524c230310ba45a2ab1f8dc5f
++ 一张表格为 149 个库中的每一个记录它为哪些平台构建，以及每个排除的原因。
++ 构建会重新生成这张表格，如果它发生了变化就会失败，因此对某个平台的支持不可能在无人察觉的情况下丢失。
+
+@ 0 7 0 170a869e1f89914201391be10c3c0590
++ column  目标平台
++ column  现状
++ row  JVM  每个库
++ row  JavaScript  106 个库
++ row  Native  116 个库
++ row  WebAssembly  基于组件模型的七个后端：环境、时钟、随机数、标准流、文件、HTTP 和 TCP 套接字
++ row  Android  应用无需 Android SDK 即可编译、打包和签名，但尚未成为每次构建的一部分

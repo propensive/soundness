@@ -1,40 +1,64 @@
 jiku 2 language
 
-@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
-+ entry .Chain   opak tembel dizi `proscenium.Chain`, companion nesnesi kararlı bir değer olarak
-+     `type Chain[+element] = proscenium.Chain[element]` ve `val Chain = proscenium.Chain`:
-+     Proscenium'un kendi tembel dizisi; `List` ile aynı nedenlerle bir takma ad ve kararlı bir `val` olarak
-+     yönlendirilir. Tembel `keep` ve `skip`'i companion nesnesinde yaşar ve şemsiye modülün
-+     kendi `keep` ve `skip`'i, bir `Chain` alıcısı yine onlara ulaşacak şekilde biçimlendirilmiştir.
+@ 0 14 0 0ebcf9a01e9f534c0bda0e5ee7e262a8
++     column  Şemsiye modülde
++     column  Diğerine erişim
++     row  `Channel`  anticipation'ınki (piksel kanalları)  `perihelion.Websocket.Channel` (bir WebSocket'inki)
++     row  `Completion`, `Completions`  exoskeleton'ınki  `harlequin.Completion`, `prophesy.Completion`
++     row  `Fragment`  honeycomb'unki  `harlequin.Fragment`
++     row  `Descriptor`  embarcadero'nun OCI'si  `hallucination.Descriptor`
++     row  `Diagnostic`  harlequin'inki  `frontier.Diagnostic`
++     row  `Message`  fulminate'inki  `perihelion.Websocket.Message` (bir WebSocket çerçevesi)
++     row  `Tag`  honeycomb'un HTML etiketi  `probably.Tag`, `xylophone.Tag`
++     row  `Attributive`, `Renderable`  honeycomb'unki  `xylophone.Attributive`, `xylophone.Renderable`
++     row  `Classfile`  mandible'ınki  `degustation.Classfile`
++     row  `as`  distillate'in çözmesi  `scintillate.as` (bir istek gövdesi)
++     row  `teletype`  escapade'in işlemesi  `delicious.teletype`
++     row  bir `apply` olarak `Kelvin(…)`  rudiments'in dizinden arındıran `apply`'ı  `import quantitative.*`
 
-@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
-+ entry .dispose   `handle.dispose()`: Wasm'a derlenmiş kodda bir WIT kaynak tanıtıcısını serbest bırakır
-+     `xenophile.Wasm.Handle` üzerinde, yalnızca xenophile'ın `wasm` bileşeninde bulunan inline bir genişletme.
-+     Kaynağın `[resource-drop]` Component Model içe aktarmasını yayan `Wasm.Invoke.dispose`'a
-+     açılır; `invoke` gibi düz `inline`'dır, böylece içe aktarma aşağı akışta Wasm'a bağlanan
-+     çağrı yerinde somutlaşır. Bir program edindiği her tanıtıcıyı işi bittiğinde, genellikle
-+     bir `finally` içinde, serbest bırakmalıdır.
+@ 0 15 0 054a302c2f194bf40956bb8236965f2e
++     - *aşırı yüklenmiş* bir genişletmenin `export`'u yalnızca tek bir aşırı yüklemeyi yönlendirir, bu yüzden `thru`, `till`,
++       `tabulate` ve aralık `each`'i burada, her aşırı yükleme tek bir derleme biriminde olacak
++       şekilde bildirilir;
++     - tür sınıfı kanıtı bağımlı, öndeki bir `using` yan tümcesi olan bir genişletme — dizinden arındırma
++       grubu `apply`, `at`, `defines`, `confine`, `pick`, `unsafeAttested`, ayrıca
++       `define`, `omit`, `keep` ve `skip` — başarısız bir celbetmenin adayı elemesi için bu yan tümceye
++       gereksinim duyar ve bir yönlendirici onu taşıyamaz;
++     - bir yönlendirici yakalama ek açıklamalı bir inceltmeyi yitirir, bu yüzden zephyrine'in `via` ve `accepting`'i,
++       contingency'nin `throwUnsafely`'si ve scintillate'in dört `httpServers` given'ı
++       yakalama kümeleriyle birlikte açıkça yazılır;
++     - bir nesnenin `export`'u bir `def`'tir, yani bir opak türün içinden görülebildiği kararsız bir önektir;
++       bu yüzden koleksiyon companion nesneleri, parametreli tür takma adlarının
++       (`List`, `Sequence`, `Set`, `Map`, `Chain`, `Ledger`, `Array`) yanında kararlı `val`'lar olarak yönlendirilir;
++     - bir case class'ın `export`'u, bir terim olan kurucu vekilini de getirir, bu yüzden `assign` ve
++       `attribute` yalnızca tür takma adlarıdır ve terim adları anamnesis ile galilei'ye bırakılır.
 
-@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
-+ entry .supervisors   parasite'in genel gözetmeni, adıyla içe aktarılacak bir given olarak
-+     `parasite.supervisors.globalSupervisor`'ı, yani `Supervisor.Platform`'ı bir `Supervisor` given'ı
-+     olarak yönlendiren bir nesne; bir `Threading` yerine doğrudan bir gözetmene gereksinim duyan
-+     kod içindir.
+@ 0 5 0 1a9345b1bc3aac3218e70b161a8e9efc
++ entry .Sequence   opak dizinli dizi `proscenium.Sequence`, companion nesnesi kararlı bir değer olarak
++     `type Sequence[+element] = proscenium.Sequence[element]` ve `val Sequence =
++     proscenium.Sequence`: proscenium'un sayfasının anlattığı gibi, opak bir türün ardındaki değişmez bir ağaç.
++     `List` ile aynı nedenlerle parametreli bir takma ad ve kararlı bir `val` olarak
++     yönlendirilir.
 
-@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
-+   entry .throwUnsafely   hiçbir yetenek gerektirmeden her hatayı sıradan bir istisna olarak fırlatır
-+       `contingency.strategies.throwUnsafely`'ye devreden saf bir `Tactic.Throw[Hazard]^{}`;
-+       kontravaryans sayesinde her `Tactic[error]`'ı aynı anda karşılar. Bir dışa aktarma yönlendiricisi
-+       değil, devreden bir given'dır: bir yönlendirici bir metottur ve bir değer given'ının şemsiye modüldeki adı,
-+       onun üzerinden celbedilen her `^{tactic}` örneğinin yakalama kümesine düşerdi; oysa bir metot
-+       geçerli bir yakalama başvurusu değildir. Betiklere ve bir programın en dış katmanına
-+       uygundur; bir kütüphane bunun yerine neyi bildirdiğini belirtmelidir.
+@ 0 6 0 09353f13d26b864702ac4c136ab6f7cc
++ entry .define   `xs.define(index, value)`: bir konumu ya da anahtarı ayarlanmış bir kap kopyası
++     Alıcının `Definable` örneği aracılığıyla: bir `Sequence` üzerinde `xs.define(Sec, 9)`,
++     bir `Map` üzerinde `map.define(key, value)`. Aralık dışındaki sıra sayıları kabı
++     değiştirmeden bırakır, olmayan bir anahtar ise bir girdi ekler. Şemsiye modülde yeniden bildirilir, çünkü
++     kanıtı bağımlı, öndeki bir `using` yan tümcesidir. Bir `Map` bütünüyle kopyalanır, bu yüzden
++     bir `Map`'in bir anahtarını tanımlamak `dysasymptotics.linearEdit` gerektirir.
 
-@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
-+       Şemsiye modülün `httpServers` seçim paketi: `tcp"8080".serve[Http]`'ye hangi sunucunun yanıt vereceği,
-+       bunlardan biri adıyla içe aktarılarak seçilir. Dördü de burada
-+       `scintillate.httpServers`'a elle yazılmış yönlendiriciler olarak bildirilir, çünkü sentezlenmiş bir dışa aktarma
-+       yönlendiricisi given'ların yakalama ek açıklamalı inceltilmiş türlerini yitirir. Her biri 80, 443, 8080 ya da 8000 portu için
-+       `scintillate.httpServers.HttpdFor[port]` olarak türlendirilir, kendisine verilen
-+       `Tactic[Httpd.Error]` ve `Monitor`'ı yakalar ve kapsamda bir `Probate`, bir
-+       `Httpd.Event is Loggable` ve bir `Httpd.ErrorPage` gerektirir.
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 4 0 0b0f8f76566d470f00da7c1ce0d7229d
++ entry .omit   `xs.omit(index)`: bir anahtarı ya da konumu olmayan bir kap kopyası
++     Alıcının `Omissible` örneği aracılığıyla: `map.omit(key)` bir girdiyi kaldırır,
++     olmayan bir anahtar ise eşlemi olduğu gibi bırakır. Şemsiye modülde yeniden bildirilir, çünkü kanıtı
++     bağımlı, öndeki bir `using` yan tümcesidir. `dysasymptotics.linearEdit` gerektirir.
+
+@ 0 5 0 1a45b52b3a9c9fb613259d7ace7c0226
++ entry .threads   parasite'in iş parçacığı modelleri, her biri adıyla içe aktarılacak bir `Threading` given'ı
++     `parasite.threads`'e yönlendiricilerden oluşan bir nesne: `platformThreads`, `virtualThreads`,
++     `adaptiveThreads`, `pooledThreads`, `stackThreads` ve `javascriptThreads`; parasite'in sayfasında
++     belgelenir. parasite'in kendisininki gibi bir paket değil bir nesnedir: given'ları
++     bir nesnede yaşaması gereken yeteneklerdir.

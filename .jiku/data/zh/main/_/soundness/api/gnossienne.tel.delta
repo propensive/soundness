@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1e37e9328c06dc1003d508d5d0a81235
++   entry .apply   一个按 `@primary` 字段搜索一组值的 `Resolvable`
++       `Resolvable(store)` 要求实体类型恰有一个字段标注 `@primary`（从而它是
++       `Annotated by primary`），该字段可作为 `Dereferenceable to Operand` 选取，
++       且字段的类型为 `Encodable in Text`（用于错误消息）和 `Discernible`。
++       键的类型和字段都从该注解推断。

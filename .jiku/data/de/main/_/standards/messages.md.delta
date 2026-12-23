@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 10 0 09e45eb341693e7713d33e4369a4152b
++ column  Wendung
++ column  Für
++ column  Beispiel
++ row  *is not a valid X*  einen Wert, der sich nicht als X parsen lässt  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  einen Wert, der sich parsen lässt, aber nicht in der Menge ist
++ row  *could not* + Verb  eine Operation, die in der Umgebung fehlschlug (Netzwerk, Dateisystem, Prozess)  `could not list the releases of $repository`
++ row  *cannot* + Verb  eine Anforderung, die die Bibliothek konstruktionsbedingt verweigert  `a command cannot end with an escape character`
++ row  *has no X*  ein fehlender Teil  `the JAR has no manifest`
++ row  *already has X*  ein widersprüchlicher Teil
++ row  *must*  nur eine Regel, die der Leser durch Ändern seiner Eingabe erfüllen kann  `a hexadecimal value must have an even number of digits`
+
+@ 0 13 0 1bbb5ef2e42ab185190902507fa1ac20
++ - Interpolieren Sie den typisierten Wert, nicht seine Darstellung: `m"…$path…"`, nicht `m"…${path.show}…"`.
++   Die `Path`-Instanz entscheidet, wie sich ein Pfad in Prosa liest, und jede Meldung über Pfade
++   stimmt damit überein.
++ - Geben Sie einem Typ, der in Meldungen erscheint, eine `Communicable`-Instanz in seinem
++   Begleitobjekt, meist abgeleitet aus seiner `Textualizable`- oder `Showable`-Instanz; stellen Sie
++   ihn nicht an der Aufrufstelle von Hand dar.
++ - Text, der leer oder aufgefüllt sein kann, wird von der `Text`-Instanz in Anführungszeichen
++   gesetzt (`“ ”`), sodass ein fehlender Wert oder ein Wert aus Leerraum sichtbar ist; setzen Sie nie
++   eigene Anführungszeichen um einen interpolierten `Text`.
++ - Eine Liste von Meldungen ist eine Liste, kein zusammengefügter String: `List[Message]` wird als
++   Aufzählungspunkte dargestellt, einer pro Zeile. Fügen Sie Meldungen nicht mit `join` und Kommas
++   zusammen.
++ - Diagnosen zur Kompilierzeit, die ein Makro auslöst, tragen ihren Bolt-Code im Standardpräfix
++   (`m"${bolt.label} $message"`); der Rumpf der Meldung folgt diesem Standard unverändert.

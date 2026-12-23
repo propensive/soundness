@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 08e84cbb5a23e814000e6416d237e9d4
++ Dimunculkan ketika sebuah moniker, yaitu nama berbentuk kata sifat-hewan yang mewakili sebuah
++ angka, tidak valid.
+
+@ 0 3 0 0f47f0d1a902fc4d12694e918eae08f6
++ Moniker adalah salah satu nama yang diberikan sebuah `Vocabulary` kepada angka-angka yang dapat
++ direpresentasikannya: sebuah kata sifat dan seekor hewan, digabung dengan tanda hubung. Galat ini
++ melaporkan angka yang tidak memiliki nama, atau nama yang tidak dapat diubah kembali oleh kosakata
++ itu menjadi angka.
+
+@ 0 2 0 0d524f1805cf8bf809106d0be6e32f2a
++ Gunakan nama yang terdiri dari kata sifat dan hewan yang keduanya ada dalam kosakata, atau angka
++ dari nol hingga satu kurang dari `size` kosakata itu. Alasannya menyebutkan aturan yang dilanggar.

@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 3 0 061f4b5db43f26620f8bb2e80f35d5ad
++     Die Bibliothek ist das einzige Source-Set `monotonous.core`, das für die JVM, Scala.js und
++     Scala Native kompiliert. Alles wird in den `soundness`-Umbrella exportiert, und ihre Pakete
++     `alphabets` und `performanceTuning` verschmelzen mit denen des Umbrella.
+
+@ 0 23 0 1010c495b574fb4b08a0ac628624c26b
++   entry .serialization     leitet Bytes als Stufe durch ein Alphabet und liefert Text
++       Das `Ductile`-Given, mit dem `via(alphabet)` einen `Stream[Data] over Credit` in einen
++       `Stream[Text] over Credit` serialisiert. Der Bedarf wird mit der exakten Arithmetik der
++       Basis umgerechnet, sodass eine Anforderung von stromabwärts nach 1024 Hexadezimalzeichen
++       stromaufwärts 512 Bytes anfordert; Auffüllung wird, falls das Alphabet eine hat, am Ende
++       des Streams geschrieben.
++   entry .deserialization   leitet Text als Stufe durch ein Alphabet und liefert Bytes
++       Das `Ductile`-Given, mit dem `via(alphabet)` einen `Stream[Text] over Credit` in einen
++       `Stream[Data] over Credit` deserialisiert. Es braucht eine `Tactic[Serialization.Error]`,
++       die für ein Zeichen außerhalb des Alphabets ausgelöst wird, und die Instanz fängt diese
++       Taktik ein. Gruppen und Auffüllung, die auf mehrere Chunks verteilt sind, werden
++       übertragen.
++   entry .apply        `Alphabet("…", padding)`: ein Alphabet aus einem String-Literal, dessen Größe und Zeichen zur Kompilierzeit geprüft werden
++       Ein drittes Argument gibt die `#tolerance` an. Die Kodierung wird dem erwarteten Typ
++       entnommen oder als `Alphabet[Hex]("…", false)` geschrieben.
++   entry #chars        die Zeichen der Kodierung in der Reihenfolge ihres Werts, dann gegebenenfalls das Auffüllzeichen
++   entry #bits         die Bits, die jedes Zeichen trägt, aus der Kodierung: 4 für `Hex`, 6 für `Base64`
++   entry #padding      ob die Ausgabe mit dem letzten Zeichen von `#chars` auf eine ganze Gruppe aufgefüllt wird
++   entry #tolerance    weitere beim Deserialisieren akzeptierte Zeichen, den Werten zugeordnet, für die sie stehen
++       Leer bei einem strikten Alphabet. Bei einem toleranten meist die Umkehrung des strikten
++       Alphabets der anderen Schreibweise, so wie die von `hexUpperCase`
++       `hexStrictLowerCase.inverse` ist.
++   entry #apply        das Zeichen für einen Wert, ab null
++   entry #invert       der Wert eines Zeichens oder ein `Serialization.Error` an der angegebenen Position
++       `alphabet.invert(position, char)` schlägt das Zeichen in `#inversions` nach; eines ohne
++       Wert löst `Serialization.Error(position, char)` aus, es braucht also eine
+
+@ 0 32 0 1dd4a0833c594f5811ba2668c198589a
++   entry .binaryStandard               binär: `0` und `1`
++   entry .quaternaryStandard           Basis vier: `0123`
++   entry .quaternaryDnaNucleotide      Basis vier als DNA-Nukleotide: `ATCG`
++   entry .octalStandard                oktal: die Ziffern `0` bis `7`, ohne Auffüllung
++   entry .hexStrictUpperCase           hexadezimal in Großbuchstaben, liest nur Großbuchstaben
++   entry .hexStrictLowerCase           hexadezimal in Kleinbuchstaben, liest nur Kleinbuchstaben
++   entry .hexUpperCase                 hexadezimal in Großbuchstaben, liest beide Schreibweisen
++   entry .hexLowerCase                 hexadezimal in Kleinbuchstaben, liest beide Schreibweisen
++   entry .hexBioctal                   „bioktales“ Hexadezimal, mit den Ziffern `01234567` und den Buchstaben `cjzwfsbv`
++   entry .base32StrictUpperCase        Base32 nach RFC 4648 in Großbuchstaben, mit Auffüllung, liest nur Großbuchstaben
++   entry .base32StrictLowerCase        Base32 nach RFC 4648 in Kleinbuchstaben, mit Auffüllung, liest nur Kleinbuchstaben
++   entry .base32UpperCase              Base32 nach RFC 4648 in Großbuchstaben, mit Auffüllung, liest beide Schreibweisen
++   entry .base32LowerCase              Base32 nach RFC 4648 in Kleinbuchstaben, mit Auffüllung, liest beide Schreibweisen
++   entry .base32ExtendedHexUpperCase   „base32hex“ nach RFC 4648 (`0`–`9`, `A`–`V`) in Großbuchstaben, mit Auffüllung
++       Schreibt Großbuchstaben und liest beide Schreibweisen.
++   entry .base32ExtendedHexLowerCase   „base32hex“ nach RFC 4648 (`0`–`9`, `a`–`v`) in Kleinbuchstaben, mit Auffüllung
++       Schreibt Kleinbuchstaben und liest beide Schreibweisen.
++   entry .base32ZBase32                z-base-32, die für Menschen gedachte Anordnung, mit Auffüllung
++   entry .base32ZBase32Unpadded        z-base-32, ohne Auffüllung
++   entry .base32Geohash                das Geohash-Alphabet, ohne Auffüllung
++   entry .base32WordSafe               das wortsichere Alphabet, das das Buchstabieren von Wörtern vermeidet, ohne Auffüllung
++   entry .base32Crockford              Base32 von Crockford, ohne Auffüllung, liest `O` als `0`, `I` und `L` als `1` und beide Schreibweisen
++   entry .base64Standard               Base64 nach RFC 4648, mit `+` und `/`, mit `=` aufgefüllt
++   entry .base64Unpadded               Base64 nach RFC 4648, mit `+` und `/`, ohne Auffüllung
++   entry .base64Url                    URL- und dateinamensicheres Base64, mit `-` und `_`, ohne Auffüllung
++   entry .base64Xml                    Base64 für XML-Namen, mit `+` und `-`, mit `.` aufgefüllt
++   entry .base64Imap                   modifiziertes Base64 für IMAP-Postfachnamen, mit `+` und `,`, ohne Auffüllung
++   entry .base64Yui                    das Base64 der YUI-Bibliothek, mit `.` und `_`, ohne Auffüllung
++   entry .base64Radix64                Radix-64 von OpenPGP, das Standardalphabet, mit `=` aufgefüllt
++   entry .base64Bcrypt                 das Base64 von bcrypt, mit `.` und `/` zuerst, ohne Auffüllung
++   entry .base64Sasl                   das Base64 von SASL, mit `+` und `,`, ohne Auffüllung
++   entry .base64Uuencoding             die Zeichen des Uuencoding, ein Backtick, dann `!` bis `_`, ohne Auffüllung

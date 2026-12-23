@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 0d0655d05bddc77202158ab6daa60dcb
++ 추론된 키 타입에 대한 컨텍스트 `Parametric` 인스턴스가 없을 때, Legerdemain의 `query`
++ 매크로가 컴파일 타임에 발생시킵니다.

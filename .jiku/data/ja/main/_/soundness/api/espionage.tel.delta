@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 6 0 1340449fa66a576a19d3e41aa5896ed6
++         エラー `↯/s.125.1`：_the ACP operation failed because `reason`_。理由ごとに番号が振られる（`Parse` の 125.1.1 から `Incompatible` の 125.1.7 まで）。
++         各 `Reason` は、プロトコルがそれに割り当てる JSON-RPC のワイヤコードを持つ：`Parse` は −32700、`InvalidRequest` は −32600、`MethodNotFound` は −32601、`InvalidParams` は −32602、`Internal` は −32603、`AuthRequired` は −32000。
++         `Incompatible` はこのライブラリ独自のものであり、エージェントが別のプロトコルバージョンで `initialize` に答えたときに `Acp.connect` が発生させる。

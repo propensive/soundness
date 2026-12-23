@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 10 0 09e45eb341693e7713d33e4369a4152b
++ column  Sformułowanie
++ column  Dla
++ column  Przykład
++ row  *is not a valid X*  wartość, której nie da się sparsować jako X  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  wartość, która się parsuje, ale nie należy do zbioru
++ row  *could not* + czasownik  operacja, która zawiodła w środowisku (sieć, system plików, proces)  `could not list the releases of $repository`
++ row  *cannot* + czasownik  żądanie, którego biblioteka odmawia z założenia  `a command cannot end with an escape character`
++ row  *has no X*  brakująca część  `the JAR has no manifest`
++ row  *already has X*  część powodująca konflikt
++ row  *must*  tylko reguła, którą czytelnik może spełnić, zmieniając swoje dane wejściowe  `a hexadecimal value must have an even number of digits`
+
+@ 0 13 0 1bbb5ef2e42ab185190902507fa1ac20
++ - Należy interpolować typowaną wartość, a nie jej przedstawienie: `m"…$path…"`, a nie
++   `m"…${path.show}…"`. Instancja dla `Path` decyduje, jak ścieżka brzmi w prozie, i każdy
++   komunikat o ścieżkach jest z tym zgodny.
++ - Typowi, który pojawia się w komunikatach, należy dać instancję `Communicable` w jego
++   obiekcie towarzyszącym, zwykle derywowaną z jego instancji `Textualizable` lub
++   `Showable`; nie należy przedstawiać go ręcznie w miejscu wywołania.
++ - Tekst, który może być pusty lub dopełniony, jest ujmowany w cudzysłów przez instancję dla
++   `Text` (`“ ”`), tak by wartość nieobecna lub złożona z białych znaków była widoczna; nigdy
++   nie należy dodawać własnych cudzysłowów wokół interpolowanego `Text`.
++ - Lista komunikatów jest listą, a nie złączonym napisem: `List[Message]` jest przedstawiana
++   jako punkty listy, po jednym w wierszu. Nie należy łączyć komunikatów przecinkami za pomocą
++   `join`.
++ - Diagnostyki czasu kompilacji zgłaszane przez makro niosą swój kod bolt w standardowym
++   przedrostku (`m"${bolt.label} $message"`); treść komunikatu podlega temu standardowi bez
++   zmian.

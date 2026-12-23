@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1e37e9328c06dc1003d508d5d0a81235
++   entry .apply   un `Resolvable` que busca en un conjunto de valores por su campo `@primary`
++       `Resolvable(store)` necesita que el tipo de la entidad tenga exactamente un campo anotado con
++       `@primary` (de modo que sea `Annotated by primary`), que ese campo se pueda seleccionar como
++       `Dereferenceable to Operand`, y que el tipo del campo sea `Encodable in Text` (para el mensaje de
++       error) y `Discernible`. Tanto el tipo de la clave como el campo se infieren a partir de la anotación.

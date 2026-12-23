@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 5 0 007b1742a70f44301771818d470b757c
++     La bibliothèque a un seul ensemble de sources, `abacist.core`, pour toutes les plateformes,
++     et dépend de quantitative pour ses unités. Tout, sauf les bornes `AnyUnit` et `Divisions`,
++     est exporté vers `soundness`. Le type `Quanta` est déclaré dans `abacist.protointernal`,
++     dont les méthodes d'extension s'appliquent à tout `Quanta` sans import, et les macros dans
++     `abacist.internal` ; ni l'un ni l'autre ne sont destinés à un usage direct.
+
+@ 0 3 0 15ae0fc3fa40444a0f9b7f4f15ce4d00
++     detail
++         Une extension sur tout `Quanta`, qui prend le constructeur de type de l'unité (`Feet`, et
++         non `Feet[1]`). Une unité absente de la cascade est une erreur de compilation, _the Quanta
++         does not include this unit_ (`↯/s.54.1`).

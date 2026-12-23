@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 3 0 149072f524c230310ba45a2ab1f8dc5f
++ Tabela zapisuje dla każdej ze 149 bibliotek, dla których platform się buduje, oraz przyczynę
++ każdego wyłączenia. Kompilacja generuje tabelę na nowo i kończy się niepowodzeniem, jeśli ta się
++ zmieniła, więc obsługi platformy nie da się utracić niepostrzeżenie.
+
+@ 0 7 0 170a869e1f89914201391be10c3c0590
++ column  Platforma docelowa
++ column  Dziś
++ row  JVM  każda biblioteka
++ row  JavaScript  106 bibliotek
++ row  Native  116 bibliotek
++ row  WebAssembly  siedem backendów w modelu komponentów: środowisko, zegary, losowość, standardowe strumienie, pliki, HTTP i gniazda TCP
++ row  Android  aplikacje są kompilowane, pakowane i podpisywane bez Android SDK, ale jeszcze nie w ramach każdej kompilacji

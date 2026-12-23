@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 5 0 18ee8ef2bce53dd30233e174a61dd74c
++         Sebuah instans adalah satu label DNS dalam UTF-8 (RFC 6763 §4.1.1) — termasuk spasi
++         dan titik, tanpa escaping, hingga 63 byte — yang diawalkan pada nama layanannya,
++         sehingga `Instance(t"Hamlet's Printer. Upstairs", fury)` memiliki label-label
++         `Hamlet's Printer. Upstairs`, `_fury`, `_tcp`, `local`. Instans ditampilkan dalam bentuk
++         presentasi §4.3, dengan titik pada label di-escape: `Hamlet's Printer\. Upstairs._fury._tcp.local`.
+
+@ 0 10 0 1508020dfe77db990759e362e6d73ce4
++     entry #advertise   mem-probe, mengklaim, dan mengumumkan sebuah instans, seperti `Discovery.Backend#advertise`
++         Memublikasikan PTR dari tipe layanan (dan dari meta-tipe enumerasi, dan dari setiap
++         subtipe), rekaman SRV dan TXT, serta rekaman alamat host; ketiga yang terakhir unik
++         bagi instans, sehingga membawa bit cache-flush. Rekaman PTR dan TXT hidup selama 75 menit, sisanya dua
++         menit. Nama yang sudah dipegang responder ini diganti tanpa probing.
++     entry #withdraw   mengirim goodbye untuk sebuah iklan dan melepaskan pinjaman
++     entry #browse   memulai penjelajahan, langsung melaporkan instans yang diketahui dan mengueri ulang dengan interval berlipat ganda
++     entry #dismiss   menghentikan loop kueri ulang dan relay sebuah penjelajahan, dan melepaskan pinjaman
++     entry #resolve   me-resolve sebuah instans dari cache, atau mengueri rekaman-rekamannya dan menunggu hingga batas waktu
++   entry .Error   dimunculkan ketika responder tidak dapat dimulai: tidak ada antarmuka, atau grup yang tidak dapat diikuti

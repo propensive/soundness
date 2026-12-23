@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 192dc1d682b366c018175a83e4486566
++ **L'annullamento raggiunge l'intero sottoalbero.** Annullare un ambito annulla i suoi figli, che
++ annullano i loro. Non c'è alcun insieme di riferimenti a thread da mantenere e nessuna possibilità
++ di dimenticarne uno, perché l'albero di possesso esiste già.

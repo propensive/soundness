@@ -1,0 +1,61 @@
+jiku 2 language
+
+% 0 1 0 18ffa0d978ce739a1f61d9c5f48c449d
+
+@ 0 1 0 02e2695e2bc57bef164bf7c8c494135e
++ 2026年12月11日リリース。0.81.0 以降の 14 件のプルリクエストを含む。コードの更新が必要な変更は[移行ノート](https://github.com/propensive/soundness/blob/main/etc/migration/0.82.0.md)に挙げられている。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 一般
+
+@ 0 7 0 05cf5e89bad14c25039d94b64f93849e
++ - Soundness は Proscala 1.6.6 でコンパイルされ、これに対してコンパイルするプロジェクトも同じコンパイラを使う。([#2758](https://github.com/propensive/soundness/pull/2758))
++ - Soundness は、JVM、Scala.js、Scala Native のコンポーネントとコンパイル済みのドキュメントの四つの部分に分けてリリースされ、それぞれが専用のジョブでステージングされ、すべてが一緒に公開される。([#2761](https://github.com/propensive/soundness/pull/2761))
++ - リリースは Fuel 0.17.4 でドキュメントをコンパイルして `soundness-docs` jar を再び公開し、ビルドは Flare、Fume、Flame、Jiku の最新リリースを実行する。([#2754](https://github.com/propensive/soundness/pull/2754))
++ - Fuel によるドキュメント全体のコンパイルは、82 件の不具合を報告していたところで、一件を報告する。([#2741](https://github.com/propensive/soundness/pull/2741))
++ - キャプチャ検査または分離検査が拒否するフレームを示す 21 個の例は、そのフレームの下に再びコンパイラ自身のメッセージを載せる。([#2731](https://github.com/propensive/soundness/pull/2731))
++ - API リファレンスは `Flag.Error.Reason.Missing` と `Ratel.Cell.Absent` を再びそれぞれ独立した項目として文書化する。([#2737](https://github.com/propensive/soundness/pull/2737))
++ - [SIMD](../soundness/modules/simd.md) のチュートリアル、Phalanx の API リファレンスとエラーページ、BLAKE3 のベクトルについての説明が、すべての言語に翻訳された。([#2753](https://github.com/propensive/soundness/pull/2753))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## コア
+
+@ 0 6 0 064be7a308500e15052a3a812229c004
++ - [メタプログラミング](../soundness/modules/metaprogramming.md)のために、Gigantism の `Type` は、型の新しい `Kind` を与える `kind` と、与えられた型がコンストラクタの引数になれるかどうかを検査する `applicable` を得た。([#2646](https://github.com/propensive/soundness/pull/2646))
++ - 標準ライブラリの `List` のように、バリアントが `@uncheckedVariance` の下で自身の型パラメータを名指すジェネリックなシールド型に対して、0.81.0 以降 `Recursion limit exceeded` で失敗していたところで、型クラスが[導出](../soundness/modules/derivation.md)される。([#2742](https://github.com/propensive/soundness/pull/2742))
++ - 標準ライブラリの `List`、`::`、`Nil` は `Inspectable` インスタンスを持ち、リストをそれを作る式として表示する。([#2742](https://github.com/propensive/soundness/pull/2742))
++ - `readWordUnchecked` は読み取り可能な任意の `Array[Byte]` の八バイトを一つのリトルエンディアンの `Long` として読み、`writeWord` は排他的な配列にそれを書き込む。どちらもキャストを伴わない。([#2747](https://github.com/propensive/soundness/pull/2747))
++ - `Cursor#scan` は、遠くにあるかもしれない対象に対して、`seek` と同じ探索を一度に一ワードずつ行い、`seek` は三倍速くなった。([#2745](https://github.com/propensive/soundness/pull/2745))
++ - CRC-32 と Adler-32 のチェックサムはそれぞれ四倍と十倍速くなり、XZ と Brotli は約三分の二の時間で圧縮する。([#2745](https://github.com/propensive/soundness/pull/2745))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI とシステム
+
+@ 0 1 0 1e1ef9fbad3261701c2490bf754f45a7
++ - `..` を含むパスを通して起動されたツールは、macOS 上で `the path .. was invalid` で失敗していたところで、その[デーモン](../soundness/modules/daemons.md)を起動する。([#2754](https://github.com/propensive/soundness/pull/2754))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## データ
+
+@ 0 8 0 0d0df87e6216b5350b7fe9fd7d8a6e4f
++ - [JSON](../soundness/modules/json.md) パーサーは、非 ASCII の文字列とエスケープされた文字列を一回のパスで復号し、インデントを一度に一ワードずつ読み飛ばし、単純な数値を一回のパスで読み、そのようなドキュメントでは最大で二倍速くなった。([#2728](https://github.com/propensive/soundness/pull/2728))
++ - 絵文字のような基本面の外の文字を含む JSON 文字列は、一つの誤った文字として読まれていたところで、サロゲートペアとして読まれる。([#2728](https://github.com/propensive/soundness/pull/2728))
++ - JSON レコードの復号は、次のキーが直前のフィールドの後に宣言されたフィールドであると推測し、XML の名前の読み取りは以前に読んだ名前を認識し、長い [TEL](../soundness/modules/tel.md) のテキストは一続きとして読まれ、二倍速くなった。([#2734](https://github.com/propensive/soundness/pull/2734))
++ - `Json.Reader#keyIndex` は次に期待するインデックスを取り、正しい推測を、キーを走査することなく認識する。([#2734](https://github.com/propensive/soundness/pull/2734))
++ - ベクトルは、`performanceTuning` からのインポートによってアルゴリズムごとにオプトインする。無条件にベクトルを使っていた JSON の文字列走査には `simdJsonParsing`、512 バイト以上の十六進には `simdHexEncoding` である。([#2745](https://github.com/propensive/soundness/pull/2745))
++ - `numberModes` からのインポートは、何がインポートされていてもすべての読み取りが完全な数値モードを使っていたところで、`read[Json]` を通して効果を持つ。([#2745](https://github.com/propensive/soundness/pull/2745))
++ - [基数エンコーディング](../soundness/modules/base-encoding.md)において、十六進は最大で六倍、Base64 は四倍速く復号される。([#2745](https://github.com/propensive/soundness/pull/2745))
++ - `import performanceTuning.simdBlake3Hashing` があると、BLAKE3 は入力の十六個以上の完全なチャンクをベクトルで圧縮し、長い入力の[ハッシュ化](../soundness/modules/hashing.md)の速度はおよそ二倍になる。([#2750](https://github.com/propensive/soundness/pull/2750))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 1 0 12841d520be7c8910172b6390c8c26cf
++ - Phalanx のレーンは、回転、`min`、`max`、`abs`、飽和加算と飽和減算、ビット単位の縮約、および最大 64 項目の表の参照を得て、すべての [SIMD](../soundness/modules/simd.md) ループは名前の付いた各値を一度だけ束縛する。([#2750](https://github.com/propensive/soundness/pull/2750))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 0473cd9c82486551001ad2f9ea17d8b5
++ - Honeycomb の属性の列挙型のうち七つは、`Track.Kind`、`Area.Shape`、`Form.Method` のように、それが属性を記述する [HTML](../soundness/modules/html.md) タグのメンバーである。([#2646](https://github.com/propensive/soundness/pull/2646))
++ - `Price` は、スコープ内の `Currency.Style` を通して、買い手が支払う金額として表示され、負の[金額](../soundness/modules/money.md)は符号を先頭にして表示される。([#2754](https://github.com/propensive/soundness/pull/2754))
++ - WebSocket のフレームは一度に一ワードずつマスク解除され、4 KiB のフレームでは約十倍速くなった。([#2745](https://github.com/propensive/soundness/pull/2745))

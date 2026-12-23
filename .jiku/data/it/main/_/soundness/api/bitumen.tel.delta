@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     La libreria è suddivisa in tre source set:
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media` — `detectables.tarDetectable`, che riconosce un archivio tar dal magic
++       `ustar` della sua prima intestazione, come tipo di media `application/x-tar`.
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     Tutto tranne `TarEntryWriter` è esportato nell'ombrello `soundness`. I tre given JVM sono di primo livello (il loro
++     soggetto, un tipo di percorso, appartiene a un'altra libreria), e sono esportati per nome,
++     quindi `import soundness.*` li porta nell'ambito; un programma che importa solo `bitumen.*`
++     deve nominarli (`import bitumen.tarPathOpenable`), poiché un import wildcard non importa i
++     given. La politica sui collegamenti simbolici di `archive[Tar]` è quella di galilei, scelta
++     importando per nome `filesystemOptions.preserveSymlinks` o
++     `filesystemOptions.dereferenceSymlinks`.
+
+@ 0 5 0 118431075f268673058819e1ae241339
++         Ogni API di lettura richiede una `Tactic[Tar.Error]` nell'ambito;
++         `strategies.throwUnsafely` la lancia, e `safely` o `mitigate` la gestiscono. Una lettura
++         che può riprendersi — un checksum errato, un type flag sconosciuto, un record pax malformato
++         — solleva invece di interrompersi, quindi una tattica cumulativa raccoglie ogni difetto di
++         un archivio.
++     entry .Reason   perché un archivio non si è potuto leggere o scrivere: un enum di quattordici casi
+
+@ 0 16 0 14b45c7c0e315a981cb416bd99a50b51
++           Ogni caso è elencato nella pagina di `Tar.Error` con il suo numero e messaggio. Un
++           `Reason` è una `Clarification`, quindi si legge come la coda del messaggio dell'errore.
++       entry #number   il numero del motivo, da `1` a `14`, che diventa il sotto-numero dell'errore
++     entry .communicable   rende ogni motivo come il suo messaggio
++     entry #reason   perché l'archivio non si è potuto leggere o scrivere
++   entry .Compression   un oggetto vuoto riservato allo strato di compressione; `Tar.Flag` nomina le compressioni
++       L'oggetto non ha membri. La compressione che avvolge un archivio si dichiara con un
++       `Tar.Flag` (`Gzip`, `Zlib` o `Deflate`) quando lo si apre o lo si crea, e si produce con
++       `Tarfile#gzip`, `#zlib` o `#deflate`.
++   entry .Flag   la compressione che avvolge un archivio: `Gzip`, `Zlib` o `Deflate`
++       Il tipo dei flag di `path.open[Tar](flags*)`, `data.open[Tar](flags*)` e
++       `path.create[Tar](flags*)`. Tar non ha un magic autoidentificativo per il suo strato di
++       compressione, quindi lo dichiara il chiamante — `path.open[Tar](Tar.Flag.Gzip)` legge un
++       `.tar.gz` — e un archivio aperto senza flag viene letto come tar semplice. In creazione, un
++       flag fa sì che il builder comprima l'archivio finito; vedi `TarBuilder` per ciò che questo
++       costa in termini di streaming.
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   una modalità di permessi Unix come undici bit con nome
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   una modalità dai suoi bit interi: `UnixMode.from(493)` è `rwxr-xr-x`
++       Vengono letti solo gli undici bit con nome; lo sticky bit e i bit del tipo di file sono ignorati.
++   entry #setUid   il bit set-user-id, `04000`
++   entry #setGid   il bit set-group-id, `02000`
++   entry #ownerRead   il proprietario può leggere, `0400`; `true` per impostazione predefinita
++   entry #ownerWrite   il proprietario può scrivere, `0200`; `true` per impostazione predefinita
++   entry #ownerExec   il proprietario può eseguire, `0100`
++   entry #groupRead   il gruppo può leggere, `040`; `true` per impostazione predefinita
++   entry #groupWrite   il gruppo può scrivere, `020`
++   entry #groupExec   il gruppo può eseguire, `010`
++   entry #otherRead   chiunque può leggere, `04`; `true` per impostazione predefinita
++   entry #otherWrite   chiunque può scrivere, `02`
++   entry #otherExec   chiunque può eseguire, `01`
++   entry #int   la modalità come intero: la somma dei suoi bit

@@ -1,14 +1,75 @@
 jiku 2 language
 
-@ 0 11 0 18ec833964d24aaf16febae730604a08
-+   entry .showable   pid를 `↯` 뒤에 그 숫자를 붙여 렌더링함
-+   entry .encodable   pid를 텍스트로 `↯1234`처럼 인코딩함
-+   entry .inspectable   디버그 표현, 똑같이 `↯1234`
-+   entry .decodable   텍스트 안의 10진수에서 pid를 읽으며, 그렇지 않으면 `Number.Error`를 발생시킴
-+       `t"42".as[Pid]`는 `Pid(42L)`입니다. 텍스트는 `Long`으로 파싱되며, 형식이 잘못된 값은
-+       `Tactic[Number.Error]`를 통해 `Number.Error(text, Long, Unparseable)`을 발생시킵니다.
-+   entry .sshAgentPid   `Pid`로 읽은 `SSH_AGENT_PID` 환경 변수
-+       ambience의 `Environment.Variable["sshAgentPid", Pid]`이므로, (스코프에 `Environment`가 있을 때)
-+       `Environment.sshAgentPid`는 실행 중인 SSH 에이전트의 pid입니다. 변수가 숫자가 아니면
-+       `Number.Error`를 발생시킵니다. `Tactic[Number.Error]`가 필요합니다.
-+   entry .Error   주어진 pid를 가진 프로세스가 실행 중이지 않을 때 발생함
+@ 0 1 0 0a96b6d63fea806b0154bcb61a011f96
++ info   타입이 있는 값으로서의 외부 프로세스: 컴파일 타임에 검사되는 명령, 실행, 파이프, 타입으로 읽기
+
+@ 0 10 0 03e8ca897e03221d0014cc68f1052d76
++     치환된 값은 그것이 놓이는 위치에 맞게 이스케이프됩니다. 따옴표 밖에서 `Text`는 무엇을
++     담든 정확히 인자 하나이고, `List[Text]`는 요소마다 인자 하나입니다(빈 리스트는 아무것도
++     기여하지 않음). 따옴표 안에서는 리스트의 요소들이 공백으로 이어져 따옴표가 구획하는 인자
++     하나가 됩니다. 리터럴 텍스트에 붙은 값은 그 텍스트와 합쳐집니다(`${a}x`는 `ax`가 됨).
++     `Command`는 그 인자들로 치환되므로, `sh"sh -c '$inner'"`는 내부 명령을 셸에 인자 하나로
++     전달합니다. 그 밖의 타입은 `Parameterizable` 인스턴스를 통해 치환됩니다. `Pid`는 `↯42`로
++     렌더링되고, `Encodable in Text`인 모든 것(`Path`, URL)은 그 인코딩으로 렌더링됩니다.
++     인스턴스가 없는 타입은 컴파일 오류 _a `T` cannot be substituted into a command: its type
++     needs an instance of `Parameterizable`_입니다.
++     감싸는 클래스의 `val` 멤버 선택(`$config.host`)은 치환할 수 없습니다. 먼저 지역 변수에
++     바인딩합니다.
+
+% 0 1 0 1624c266ab94934f07d198365c5248c8
+
+@ 0 11 0 1ad0f4ef40d33081038ace33db3b2338
++       POSIX 셸 유틸리티마다 `Intelligible` given을 하나씩 담은 트레이트로, `Intelligible`의
++       컴패니언에 섞여 들어가므로 임포트 없이 찾아집니다. 각 given은 `sh"<command> …"()`가
++       무엇을 반환하는지 말합니다. 출력이 통째로 읽는 보고서인 유틸리티(`echo`, `date`, `wc`,
++       `pwd`, `uname` 등 목록의 대부분)는 `Text`를, 출력이 도착하는 대로 읽을 만한 줄들인
++       유틸리티(`cat`, `grep`, `head`, `ls`, `man`, `sed`, `sort`, `strings`, `tail`, `uniq`)는
++       `Chain[Text]`를, 출력이 아니라 효과가 핵심인 유틸리티(`chgrp`, `chmod`, `chown`, `cp`,
++       `kill`, `ln`, `mkdir`, `mkfifo`, `mknod`, `mv`, `newgrp`, `rm`, `rmdir`, `sleep`,
++       `touch`)는 `Exit`를 반환하며, `which`는 호출자가 요구하는 어떤 경로 타입이든
++       반환합니다. 모두 `erased`입니다. 런타임에는 어떤 인스턴스도 존재하지 않으며, 선택은
++       전적으로 컴파일러가 합니다. `wait`는 모든 객체의 메서드이므로 `wait`의 given은
++       `waitCommand`라는 이름을 갖습니다.
+
+@ 0 8 0 0dc6fbf6d4d41ef31db5460f72bd801a
++       `sh"…"` 뒤의 장치입니다. 파서(`.Runtime`)는 매크로가 컴파일 타임에 리터럴을 검사하려고
++       실행하고, 생성된 코드가 런타임에 치환된 값으로 인자를 조립하려고 실행합니다. 그 밖에
++       파서의 `.State`와 `.Context`, 치환이 기여하는 `.Parameters`, 형식이 잘못된 리터럴이
++       발생시키는 `.Error`, 그리고 `Text`, `List[Text]`, `Command`, 또는 임의의
++       `Parameterizable` 값이 매개변수가 되는 방식을 정하는 컨텍스트 `Insertion` given들이
++       있습니다. 프로그램은 이것들을 직접 호출하지 않지만, 보간 지점의 스코프에 있는
++       `given Insertion[Sh.Parameters, T]`는 타입을 치환하는 한 가지 방법이며, 일반적인
++       방법은 `Parameterizable`입니다.
+
+@ 0 5 0 01c9943984e0cd8b1f8a5e7f3cde6f56
++         immediately before a substitution_. 런타임에는 리터럴이 이미 검사되었으므로 발생할 수
++         없습니다.
++     entry #detail   메시지
++     entry #offset   리터럴 안에서 결함이 있는 곳, 각 치환은 문자 하나로 셈
++   entry .Runtime   파서: `initial`, `parse`, `insert`, `skip`, `complete`
+
+@ 0 13 0 18ddf05584beb45705725e205c6bf6b5
++         리터럴 부분의 문자들 위에서 동작하는 작은 상태 기계로, 매크로는 리터럴을 검사하려고
++         각 치환 자리에서 `skip`으로 이를 구동하고, 생성된 코드는 실제 값을 이어 붙이려고
++         `insert`로 구동합니다. 직접 사용하기 위한 것이 아닙니다.
++     entry .initial   어떤 문자도 읽기 전의 상태: 단어를 기다리며 인자는 없음
++     entry .parse   리터럴 부분의 문자들을 상태에 공급함
++     entry .insert   치환의 `Parameters`를 그 컨텍스트에 따라 상태에 이어 붙임
++     entry .skip   값이 아직 알려지지 않은 컴파일 타임에 치환을 건너뜀
++     entry .complete   마무리함: `Command`, 또는 닫히지 않은 따옴표나 끝에 남은 이스케이프에 대해 `Sh.Error`
++   entry .nothing   `Nothing` 치환은 빈 인자를 기여함
++   entry .text   `Text` 치환은 무엇을 담고 있든 정확히 인자 하나임
++   entry .list   `List[Text]` 치환은 요소마다 인자 하나, 따옴표 안에서는 공백으로 결합된 하나
++   entry .command   `Command` 치환은 그 인자들이므로, `sh"sh -c '$inner'"`는 이를 하나로 전달함
++   entry .parameterizable   모든 `Parameterizable` 값은 그 `show` 텍스트로, 인자 하나로 치환됨
+
+@ 0 8 0 0002a6987f70ed0f0ccb8e080f20ffcb
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 `sh` 매크로에 안정된 거처를 주기 위해
++       존재합니다.
++   entry .sh   매크로: 컴파일 타임에 리터럴 부분을 파싱하고, 오류의 위치를 정하며, 런타임 파싱을 이어 붙임
++       `Sh.Runtime`으로 리터럴을 검사하고(`Sh.Error`를 그것을 일으킨 문자에서 보고하며,
++       `$$`와 유니코드 이스케이프를 거슬러 소스 위치로 대응시킴), 치환된 타입마다
++       `Insertion[Sh.Parameters, T]`를 소환하며(실패하면 _a `T` cannot be
++       substituted into a command: its type needs an instance of `Parameterizable`_), 첫
++       단어를 `Exec` 타입으로 세분화한 `Command`를 생성합니다. 코드가 실행될 때 리터럴을 다시
++       토큰화하지 않습니다.

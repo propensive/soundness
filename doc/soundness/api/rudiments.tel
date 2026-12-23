@@ -562,7 +562,7 @@ entry .define   a copy of a container with one position or key set: the write tw
     the list and needs `dysasymptotics.linearAccess`; a `Map`, a `Ledger` or a frozen array is
     copied, and needs `dysasymptotics.linearEdit`.
 
-entry .omit  a copy of a container without one key, or one position
+entry .omit   a copy of a container without one key, or one position
     `map.omit(key)` removes an entry (an absent key leaves the map as it was); a frozen array
     `omit`s a position. Through the receiver's `Omissible` instance. Needs `dysasymptotics.linearEdit`.
 

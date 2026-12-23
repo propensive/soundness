@@ -1,37 +1,18 @@
 jiku 2 language
 
-@ 0 2 0 160ce135efc710af14c789cab4d5d34f
-+       Toda direção é exibida como a sua abreviatura (`N`, `NE`, `NNE`), e o mesmo vale para um
-+       rumo de qualquer rosa, em qualquer ponto em que ele caia.
+@ 0 6 0 03b75bb1adca91f50883e7beae2e2d36
++     - `geodesy.angle` — `Angle`, sua aritmética, `Degree`, `ArcMinute`,
++       `ArcSecond` e as extensões `deg` e `rad`. Ele não depende de nada além de
++       hypotenuse e spectacular, de modo que bibliotecas abaixo da pilha de
++       texto (o matiz de uma cor, uma rotação) podem usar um ângulo sem o resto.
++     - `geodesy.core` — `Location`, `Compass` e os ventos, `Directional`, `Locatable`,
++       `Geolocation`, `angleShowable` e o pacote `compassBearings`.
 
-@ 0 2 0 180bb08d6cde775902d8133278f558ee
-+   entry .showable   renderiza um ponto cardeal como a sua abreviatura: `N`, `E`, `S` ou `W`
-+       Fica no objeto companheiro, de modo que não precisa de import: `North.show` é `t"N"`.
+% 0 1 0 14b398956d73a0ca105bacb5a5a9daa9
 
-@ 0 2 0 03ccca9766fc034915ae418283462419
-+   entry .showable   renderiza um ponto colateral como a sua abreviatura: `NE`, `SE`, `SW` ou `NW`
-+       Fica no objeto companheiro, de modo que não precisa de import: `Northeast.show` é `t"NE"`.
+% 0 1 0 11d014efda35dc8214b055f81197223a
 
-@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
-+ entry .HalfWind   os oito pontos subcolaterais de uma rosa de 16 pontos, de `NorthNortheast` a `NorthNorthwest`
-+     Os pontos entre cada ponto cardeal e colateral, que uma rosa `Compass[16]` acrescenta aos
-+     oito: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
-+     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` e `NorthNorthwest`. Os casos são
-+     exportados para o pacote `geodesy` e para o guarda-chuva, de modo que são escritos sem
-+     qualificação. Um ponto subcolateral é exibido como a sua abreviatura, como as demais
-+     direções: `NorthNortheast.show` é `t"NNE"`.
-
-@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
-+         O tipo opaco `Location = Long`, com seus construtores e codecs. Sua página no pacote
-+         `geodesy` tem a descrição completa.
-+     entry .apply   uma localização a partir de uma latitude e uma longitude, como dois ângulos ou dois inteiros em microgaus
-+         `Location(51.5.deg, Angle.degrees(-0.13))` recebe a latitude primeiro. Quaisquer ângulos
-+         são aceitos: a longitude é reduzida a `[−180°, 180°)`, e a faixa de uma latitude não é
-+         verificada, de modo que uma latitude além de ±90° dá uma posição sem sentido, e não um
-+         erro.
-
-@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
-+     entry .microdegrees   uma localização a partir de uma latitude e uma longitude em milionésimos de grau
-+         Uma forma compacta para tabelas de coordenadas: `Location.microdegrees(51500000, -130000)`
-+         é 51,5° N, 0,13° W. Tem nome próprio e não é uma sobrecarga de `apply`, de modo que
-+         `Location(51, 0)` não pode ser escrito e lido como 51° N.
+@ 0 3 0 1b652a52bda472f00fa67256e50c7bad
++         Cada `Reason` é numerado como um subcódigo de `↯/s.46.1`; os casos e suas mensagens estão
++         tabulados em `Geolocation.Error.Reason`.
++     entry .Reason   por que uma URI `geo:` não pôde ser decodificada, numerado como um subcódigo do erro `↯/s.46.1`

@@ -35,10 +35,6 @@ jiku 2 release
 
 @ 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
-!   entry .decodable   reads a locale from a language code, falling back to English
-!       Decodes to `Locale[en & pl & fr & de & es]`: `t"pl"`, `t"fr"`, `t"de"` and `t"es"` are
-!       their languages, in any case and with any region subtag ignored, so `t"FR"`, `t"fr-CA"`
-!       and `t"fr_CA"` are all French. Any other text is silently `en`.
 @ 0 14 0 084fd43960061f3413c95b87adba5945
 +   entry .decodable   reads a locale of any set of languages from a language code
 +       Decodes to a `Locale` of any languages, each written as a type in `languages`, or as any

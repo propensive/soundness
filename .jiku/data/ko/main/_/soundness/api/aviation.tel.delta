@@ -1,21 +1,33 @@
 jiku 2 language
 
-@ 0 7 0 044ce04b175bcd4b06780cad90327e0d
-+     - `aviation.core`: JVM, Scala.js, Scala Native용으로 위의 모든 것을 담습니다.
-+       `Clock.current`와 `MonotonicClock.current` given은 `System.currentTimeMillis`와
-+       `System.nanoTime`을 읽습니다. 시간대 규칙은 플랫폼이 아니라, 리소스에 포함된 IANA
-+       데이터베이스 릴리스에서 오며, `Tzdb`가 이를 읽습니다.
-+     - `aviation.wasi`: Wasm 대상으로 컴파일된 코드를 위한 `clocks.wasiClock`과
-+       `clocks.wasiMonotonicClock`이며, `wasiApis.wasiClockApi`를 통해 WebAssembly
-+       컴포넌트의 `wasi:clocks` 인터페이스를 읽습니다.
+@ 0 7 0 15376fd94badd1fb1ee1bc73b09ae8fd
++     날짜는 `year-Mon-day`로 씁니다. `2024 - Jan`은 (`Month.monthOfYear`를 통해) `Monthstamp`이고,
++     `Monthstamp - 15`는 `Date`이며, 이는 `monthstampSubtraction` 연산자가 스코프의
++     `RomanCalendar`에 대해 컴파일 타임에 검증합니다. 스코프에 달력이 없으면 그레고리력을
++     씁니다. 런타임에 계산된 값으로 만드는 날짜는 `Tactic[Moment.Error]` 아래에서 달력의
++     `jdn`(또는 `Date(year, month, day)`)을 거치며, `ts"…"` 보간자는 ISO 8601 또는 RFC 1123
++     리터럴을 검사하여 정밀도에 따라 `Year`, `Monthstamp`, `Date`, `Timestamp`, `Moment`를
++     돌려줍니다.
 
-! entry .tz   the `tz"…"` interpolator: a `Timezone`, checked against the database as the code compiles
-!     `tz"Europe/London"` is a `Timezone` whose name the compiler has confirmed is a zone of the
-!     tz database, so a misspelled zone is a compile error, _`Europe/Lundon` is not a valid
-!     timezone identifier_. It expands to code which constructs the zone's rules, so nothing is
-!     read or parsed at run time, and a program carries only the zones it names. The
-!     interpolator takes no `$`-substitutions; a name only known at run time is
-!     `Timezone(name)` or `text.as[Timezone]`, raising `Timezone.Error`.
+@ 0 3 0 1d3aefab30898c061db7ba4b06241814
++     거의 모든 것이 `soundness` 우산 패키지로 익스포트되고, 여기의 모든 선택 패키지는 우산 패키지
++     자체의 선택 패키지와 합쳐지므로, `import soundness.*` 다음에
++     `import calendars.gregorianCalendar`를 쓰는 것이 일반적인 시작입니다.
+
+@ 0 1 0 0051b692bde251a01c66747849cadbb5
++     `Vernacular`, `TimeUnit`, `Enumerated`, `MonthRadix`와 마커 `Second`는 익스포트되지 않습니다.
+
+@ 0 9 0 070e3603815753b31f0ce464db16eacb
++     리터럴 날짜는 `2024-Jan-15`로 쓰며 코드가 컴파일되는 동안 검사됩니다. 스코프의
++     `RomanCalendar`에서, 또는 그것이 없으면 그레고리력에서 그 월에 그 일이 있어야 하므로,
++     `2012-Feb-30`과 `2011-Feb-29`는 컴파일 오류이고 `2012-Feb-29`는 그렇지 않습니다.
++     피연산자는 리터럴이어야 합니다(달력의 경우에는 `calendars.gregorianCalendar`,
++     `julianCalendar`, `papalCutover`, `britishCutover` 중 하나여야 하며, 지역 별칭을 거쳐도
++     됩니다). 런타임에 계산되는 연이나 일은 그것을 지목하는 메시지와 함께 확장을 중단시키며,
++     그런 날짜는 대신 `Date(year, month, day)`로 만듭니다. 이 함수는 스코프의 `Calendar`에
++     그 날짜가 없으면 `Tactic[Moment.Error]` 아래에서 `Moment.Error`를 발생시킵니다.
++     `Date.julianDay(n)`은 율리우스일 수에서 직접 날짜를 만들며, 검사하지 않습니다.
+
 @ 0 7 0 091671cea81f102211023af7fc144b31
 + entry .tz   `tz"…"` 보간자: 코드가 컴파일될 때 데이터베이스에 대해 검사되는 `Timezone`
 +     `tz"Europe/London"`은 tz 데이터베이스의 시간대라고 컴파일러가 확인한 이름을 가진
@@ -25,273 +37,129 @@ jiku 2 language
 +     `$` 치환을 받지 않습니다. 런타임에만 알 수 있는 이름은 `Timezone(name)`이나
 +     `text.as[Timezone]`을 쓰며, `Timezone.Error`를 발생시킵니다.
 
-@ 0 7 0 06b03a2f0aafbd160315dc4f3e3e0776
-+     날짜는 그레고리력에 대해 검증되고(`ts"2024-02-30"`은 컴파일 오류
-+     _2024-2-30 is not a valid date in the Gregorian calendar_), 시각은 시계에 대해
-+     검증되며(`25:00`은 실패), 시간대는 UT로부터의 오프셋으로 검증됩니다. 소수 초는 나노초까지
-+     유지되고, `T` 대신 공백을 쓸 수 있으며, 윤초 `23:59:60`은 시간대가 있을 때만
-+     받아들여져(윤초는 UTC에 대해서만 존재하므로) `leap`가 `Leap.Inserted`인 `Moment`가
-+     됩니다. RFC 1123 리터럴은 언제나 GMT의 `Moment`가 됩니다. 이 리터럴은 `$` 치환을 받지
-+     않습니다.
+@ 0 7 0 1f789617d4fc224f1f75fc4aa4b447b8
++ entry .dur   `dur"…"` 보간자: 코드가 컴파일될 때 검사되는, `Timespan`으로서의 ISO 8601 지속 시간
++     `dur"P1Y2M3DT4H5M6S"`는 1년 2개월 3일 4시간 5분 6초의 `Timespan`이며, 코드가 컴파일되는
++     동안 파싱됩니다. `P` 다음에 `nY`, `nM`, `nW`, `nD` 중 어느 것이든 오고, `T` 다음에
++     `nH`, `nM`, `nS` 중 어느 것이든 오며(초에는 소수부가 있을 수 있음), 구성 요소가 적어도
++     하나 있어야 합니다. `T` 앞의 `M`은 월이고 뒤의 것은 분입니다. 지속 시간이 아닌
++     텍스트는 컴파일 오류이며, `t"P1Y".as[Timespan]`은 같은 파싱을 런타임에 수행하여
++     `Timespan.Error`를 발생시킵니다.
 
-% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+@ 0 10 0 0e0a4b3735187a150d54b935dd292fbc
++       `Clockface.Format`: 시가 12시간제 시계 위에 있는지, 초를 표시하는지, 그리고 시각 뒤에
++       무엇이 오는지(12시간제 시계라면 오전/오후 표시이며, 이를 위해 스코프에
++       `timeMeridiems`의 `Meridiem is Showable`이 필요함)를 정합니다. 조합된 시각 표시의 네
++       부분 중 하나이며, 이름으로 임포트하거나 `timeFormats` given에 묶여 있습니다.
++   entry .twelveHourClock   1시부터 12시, 공백과 오전/오후 표시, 초 없음
++   entry .twelveHourSecondsClock   1시부터 12시와 오전/오후 표시, 초를 표시하도록 선언됨
++       선언된 대로라면 이것도 초를 표시하지 않습니다. 그 `seconds`는 `twelveHourClock`과
++       마찬가지로 `false`입니다.
++   entry .twentyFourHourClock   0시부터 23시, 오전/오후 표시 없음, 초 없음
++   entry .twentyFourHourSecondsClock   0시부터 23시, 오전/오후 표시 없음, 초 포함
 
-@ 0 41 0 04da93e7610dab4b00097474bf020baf
-+           메서드가 하나인 정책으로, `#round(year)`는 `(Feb - 29)(year)`가 존재하지 않을 때
-+           쓸 날짜입니다. 세 가지 표준 정책이 `nonexistentLeapDays`에 있으며, 기본값은
-+           없습니다.
-+       entry #round   2월 29일이 없는 해에 2월 29일을 대신하는 날짜
-+     entry .apply   `Anniversary(month, day)`: 부분들로 만든 기념일
-+     entry .inspectable   ISO 8601의 연도 없는 날짜 `--03-14`, 컨텍스트 불필요
-+     entry .showable   스코프의 `Date.Endianness`, `Months`, `Date.Separation`에 따라 `14 March` 또는 `March 14`
-+   entry .day   `Anniversary`의 일
-+   entry .month   `Anniversary`의 월
-+   entry .apply   `year()`, `day()`, `days()`는 숫자를 읽음; `anniversary(year)`는 그해의 날짜
-+       같은 이름의 확장 네 개입니다. `Year`와 `Day`에서는(타깃 이름 `yearValue`와
-+       `dayValue`) 바탕의 `Int`, `WorkingDays`에서는 개수, `Anniversary`에서는 스코프의
-+       `RomanCalendar`와 `Anniversary.NonexistentLeapDay`를 통해
-+       주어진 해의 날짜입니다.
-+   entry .tzInterpolator   `tz"…"` 뒤의 매크로: tz 데이터베이스에 있는 이름의 `Timezone`
-+       치환이 있는 리터럴과, 오프셋도 아니고 컴파일러 자체의 데이터베이스 사본에도 없는 이름을
-+       _`name` is not a valid timezone identifier_로 거부합니다.
-+       그 전개 결과는 찾아낸 `Tzdb.Zone`을 구성합니다.
-+   entry .tsInterpolator   `ts"…"` 뒤의 매크로: 리터럴의 정밀도에 따라 연, 월, 날짜, 타임스탬프 또는 모멘트
-+       표준 ISO 8601(네 자리 연도, 그 뒤 선택적인 월, 일, 시각, 소수부, 시간대) 또는 RFC
-+       1123을 파싱하고, 날짜를 그레고리력에, 시각을 시계에 대해 검증한 뒤, 정밀도에 맞는
-+       타입의 값을 스플라이스합니다. 윤초 `:60`은 `leap = Leap.Inserted`인 `:59`의
-+       `Moment`로 스플라이스됩니다.
-+   entry .durInterpolator   `dur"…"` 뒤의 매크로: ISO 8601 지속 시간을 `Timespan`으로
-+   entry .recInterpolator   `rec"…"` 뒤의 매크로: ISO 8601 반복 구간을 `Recurrence`로
-+       리터럴을 `/`에서 반복 횟수, 시작(`ts"…"`로 파싱), 주기(`dur"…"`로 파싱)로 나누고,
-+       실패한 부분에 밑줄을 그으며, 시작 타입이 리터럴의 정밀도를 따르는 `Recurrence`를
-+       스플라이스합니다.
-+   entry .parseDuration   `dur"…"`와 `Timespan`의 디코더가 공유하는 ISO 8601 지속 시간 파서
-+       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, 구성 요소가 적어도 하나 있어야 하며, 연, 월, 주,
-+       일, 시, 분, (소수) 초의 튜플이나 메시지를 내놓습니다.
-+   entry .monthstampMinus   `2024-Jan-15` 뒤의 매크로: 컴파일 중에 검증되는 날짜
-+       인라인된 피연산자를 그 리터럴까지 따라가고, 스코프의 `RomanCalendar`가 표준 달력 중
-+       하나인지 (필요하면 지역 별칭을 거쳐) 식별하며, 날짜를 검증하고 `Date.julianDay(n)`을
-+       스플라이스합니다. 리터럴이 아닌 연, 월, 일이나 인식되지 않는 달력이면 그렇다고 알리고
-+       달력의 `jdn`을 가리키는 메시지와 함께 중단합니다.
-+   entry .validTime   `7.25.am`과 `7.25.pm` 뒤의 매크로: 리터럴로 만든 `Clockface`
-+       분은 정확히 두 자리, 60 미만이어야 하고 시는 최대 12여야 하며, 각각 고유한 오류가
-+       있습니다. `pm`에는 12시간을 더합니다(`12.xx.am`에도 더하고 `12.xx.pm`에는 더하지
-+       않으므로, 정오와 자정이 올바르게 나옵니다).
-+   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: 영어 `Vernacular`가 쓰는 접미사
+@ 0 36 0 1fa2f69564b5a4e70fa34b118df6ace5
++           `#separatorChar()`는 구분자이고 `#separator`는 같은 것을 값으로 나타낸 것입니다.
++           `dateSeparators` 패키지에 `/`, `-`, `.`, 공백이 있습니다.
++       entry #separatorChar   구분자, 텍스트로
++       entry #separator   구분자, 텍스트로: `#separatorChar()`
++   entry .Difference   `timestamp - timestamp`의 타입: 일, 시, 분, 초의 `Timespan`
++   entry .Monthstamp   별칭 `Timestamp in Month`: 월 정밀도의 타임스탬프; `aviation.Monthstamp` 참조
++       타입만 `Date` 옆인 여기에 있어서, 그 given들(`Timestamp.monthShowable`,
++       `monthstampSubtractable`, `monthstampSubtraction`, `monthstampAddable`,
++       `monthstampTimespanSubtractable`)이 바탕 `Timestamp`의 암시적 스코프에 있게 됩니다.
++       `aviation` 패키지의 `Monthstamp` 객체가 팩토리와 컴파일 타임 `-` 연산자를 담습니다.
++   entry .date   타임스탬프의 날짜, 시각은 버림
++   entry .time   타임스탬프의 시각, `Clockface`로
++   entry .jdn   타임스탬프 날짜의 율리우스일 번호
++   entry .year   스코프의 `Calendar`에서 타임스탬프의 연도; `Monthstamp`이면 달력 없이 그레고리력으로
++       같은 이름의 확장 두 개입니다. `Timestamp`(따라서 `Date`)에서는 스코프의 `Calendar`에
++       대한 `calendar.annual(date)`이고, `Monthstamp`에서는 달력이 필요 없는 그레고리력
++       연도입니다. 먼스탬프에는 그레고리력 `Month`가 태그로 붙어 있기 때문입니다.
++   entry .month   스코프의 `Calendar`에서 타임스탬프의 월; `Monthstamp`이면 그레고리력 `Month`
++       `.year`와 같습니다. `Timestamp`에서는 `calendar.mensual(date)`, `Monthstamp`에서는
++       달력이 필요 없는 그레고리력 월입니다.
++   entry .day   스코프의 `Calendar`에서 타임스탬프의 일
++   entry .weekday   타임스탬프 날짜의 요일, 율리우스일 번호로 구함
++   entry .weekend   스코프의 `Hebdomad`에 따라 타임스탬프의 날짜가 주말인지
++   entry .anniversary   타임스탬프의 그레고리력 월과 일, `Anniversary`로
++   entry .monthstamp   스코프의 `RomanCalendar`에서 타임스탬프의 월, `Monthstamp`로
++   entry .yearDay   스코프의 `Calendar`에서 연중 일, 1부터
++   entry .hour   타임스탬프 시각의 시
++   entry .minute   타임스탬프 시각의 분
++   entry .second   타임스탬프 시각의 초
++   entry .in   `timestamp.in(timezone)`: 어느 시간대의 `Moment`로 나타낸 타임스탬프
++   entry .stdlib   스코프의 `RomanCalendar`에서 `java.time.LocalDateTime`으로 나타낸 타임스탬프
++   entry .instant   `timestamp.instant`: `Moment`를 거쳐 스코프의 `Timezone`에서 고정됨
++       `Timezone`, `RomanCalendar`, `GapPolicy`가 필요하므로, 맨 타임스탬프도 모멘트와 같은
++       공백 정책을 따릅니다. 겹침 선택자가 없으면 이른 오프셋 `Occurrence.First`로 고정됩니다.
 
-@ 0 13 0 08012f82e86ce99a0446fe7636459ac4
-+           오류 `↯/s.73.5`: _`text` is not a recognized duration_. 음수, 단어, 알 수 없는
-+           단위, 빈 텍스트가 해당합니다.
-+       entry #text   지속 시간이 아니었던 텍스트
-+   entry .long   순간의 틱 수
-+   entry .over   `instant.over[Tai]`: 다른 타임라인 위의 같은 순간, TAI를 거쳐
-+       두 타임라인 모두의 `Chronometry`가 필요하므로 `Monotonic` 순간은 변환할 수 없습니다.
-+   entry .~   `start ~ finish`: 순간들의 반열린 `Period`
-+   entry .in   `instant.in(timezone)`: 어느 시간대의 `Moment`로 나타낸 순간
-+       `RomanCalendar`와 타임라인의 `Chronometry`가 필요합니다. 날짜는 역산 그레고리력으로
-+       취하며, 시계를 되돌려 겹치는 구간의 뒤쪽에 있는 모멘트는
-+       `Occurrence.Second`로 표시되므로 이 순간으로 다시 고정됩니다.
-+   entry .timestamp   `instant.timestamp`: 스코프의 `Timezone`에서 시간대 없는 `Timestamp`로 나타낸 순간
-+   entry .from   `duration.from(instant)`: 어느 순간에 시작해 그 지속 시간만큼 이어지는 `Period`
+@ 0 10 0 0512303ec2e2b7f3186e8734cae15ae1
++       벽시계 시각 표시를 모호하게 만드는 것은 두 가지이며, `Moment`는 각각에 대한 필드를
++       갖습니다. 시계를 되돌리면 한 시간이 반복되며, `#occurrence`는 그 표시가 그 시간의
++       `Occurrence.First`(더 이른 오프셋, 기본값)인지 `Occurrence.Second`인지 알려 줍니다.
++       `Instant#in`은 중첩 구간의 순간에 대해 이를 올바르게 설정합니다. 삽입된 윤초로 1분이
++       61초가 되면, 표시 `23:59:60`의 `#leap`은 `Leap.Inserted`이며, 이는 `:59`로 저장되고
++       다음 초로 고정됩니다. 결코 일어나지 않은 표시, 즉 봄에 시계가 건너뛰는 시간 안의 표시는
++       모멘트의 필드가 아니라 컨텍스트 `GapPolicy`가 다룹니다. `GapPolicy.pushForward`가
++       기본값이고, `gapPolicies.pushBackwardGapPolicy`는 새 오프셋을 취하며,
++       `gapPolicies.rejectGapPolicy`는 사유 `Gap`으로 `Moment.Error`를 발생시킵니다.
 
-% 1 1 0 05c388311963996a11e04c2b792d6a82
+@ 0 11 0 0e301b2bca19879000b50bac706363dc
++   entry .apply   `Monthstamp(year, month)`: 그 월의 첫날, 월 정밀도의 스탬프로
++       그 월 1일의 그레고리력 율리우스일 번호를 계산합니다. `2024 - Jan` 연산자는
++       `Month.monthOfYear`를 통해 여기에 도달합니다.
++   entry .MonthstampSubtraction   `monthstamp - day`를 `Date`로 바꾸는 인라인 `-`, 컴파일 타임에 검사됨
++       보통 이름으로 부르지 않으며, `monthstampSubtraction` given이 제공합니다. 그 `op`는
++       매크로로, 연, 월, 일이 리터럴이고 스코프의 `RomanCalendar`가 알려진 것이면 컴파일 중에
++       날짜를 검증하고, `2012-Feb-30` 같은 유효하지 않은 날짜에서 중단합니다. 리터럴이 아닌
++       피연산자나 인식되지 않는 달력은 그것을 밝히는 컴파일 오류입니다. 일반 `Subtractable`
++       증거인 `Monthstamp.monthstampSubtractable`은 그 월에 없는 날로 `subtract`가 직접
++       호출되면 오류를 발생시키는 대신 패닉합니다.
 
-@ 0 7 0 159fd4558e39088713336cd941bee1e0
-+       `Timezone`은 한 지역의 상용시 규칙이며, IANA tz 데이터베이스가 붙인 이름으로 불립니다:
-+       `Europe/London`, `America/New_York`, `UTC`. `Moment`가 지니는 것이자 `Instant#in`과
-+       `Timestamp#in`이 받는 것이며, `today()`와 `Timestamp#instant`가 읽는 컨텍스트이기도
-+       합니다. 이름은 언제나 검사됩니다. 컴파일 중에는 `tz"…"` 보간자가, 런타임에는
-+       `Timezone(name)`이나 `text.as[Timezone]`이 검사하며, 데이터베이스에 없는 이름에 대해서는
-+       `Timezone.Error`를 발생시킵니다. `Z`, `+01:00`, `-0330`, `UTC+2`처럼 쓰는, UT로부터의
-+       고정 오프셋도 이름입니다.
+@ 0 11 0 12e3ba0e981ebc97124c721010d0f784
++   entry #start   기간의 첫 점, 포함됨
++   entry #finish   기간이 그 직전에 끝나는 점, 제외됨
++   entry #duration   `finish - start`, 점에 따라 타입이 정해짐: 순간에는 `Duration`, 나머지에는 `Timespan`
++       점이 자기 자신에 대해 `Subtractable by`여야 합니다. `Moment`의 경우 스코프에
++       `RomanCalendar`와 `GapPolicy`가 있어야 한다는 뜻입니다.
++   entry #intersect   두 기간이 겹치는 부분, 맞닿기만 하거나 서로소이면 `Unset`
++       한쪽의 끝과 다른 쪽의 시작만을 공통점으로 가질 두 기간은 끝이 제외되므로 교차하지
++       않습니다. 점의 `Comparable`이 필요합니다.
++   entry #union   둘을 모두 덮는 하나의 기간, 겹치지 않으면 둘을 그대로 담은 `Set`
++       점의 `Comparable`과 `Discernible`이 필요합니다. 겹치는 기간들은 `Period(min(starts), max(finishes))`로
++       합쳐지고, 서로소인 기간들은 둘로 된 집합으로 반환됩니다.
 
-@ 0 6 0 00c7573a55c6d9d20c273f1479e1d109
-+       시간대의 규칙은 그 `#zone`, 즉 플랫폼이 아니라 라이브러리에 포함된 tz 데이터베이스
-+       릴리스에서 온 `Tzdb.Zone`이므로, JVM에서도 Scala.js에서도 Wasm 컴포넌트에서도
-+       같습니다. `tz"…"` 리터럴은 자신의 시간대를 구성하는 코드로 전개되므로, 프로그램이
-+       실행되는 동안 아무것도 읽거나 파싱하지 않습니다. 런타임에 조회하는 이름은 스코프의
-+       `Tzdb.Database`에서 찾습니다. 이름이 같은 두 시간대는
-+       같습니다.
+@ 0 7 0 049a6c899d336d2e1530c80d00b0601b
++       `Recurrent`(`.recurrent`)이므로 `occurrences`, `until`, `within`, `following`이
++       적용됩니다. 31일에 시작한 월간 반복은
++       `monthEnds.clampMonthEnd`에서 표류합니다(1월 31일, 2월 29일, 3월 29일, …). 각 발생이
++       이전 발생에 더해지기 때문이며, 반면 `Rrule`은 시작의 일에 다시 고정하고 그 날이 없는
++       월은 건너뜁니다. 텍스트 형태: `#encode`와 `.decodable`은 ISO 전송 형식이고, `rec"…"`
++       보간자는 컴파일 중에 리터럴을 검사하며, `show`는 스코프의 `Locale`이 고른 언어로
++       반복을 묘사합니다.
 
-@ 0 29 0 10250a9686b0a5f20be3566a6e393c6e
-+   entry .apply   `Timezone(name)`: 이름으로 찾은 시간대; `Timezone(zone)`: `Tzdb.Zone`의 시간대
-+       이름으로 찾을 때는 스코프의 `Tzdb.Database`에서 시간대를 조회하며, 다른 것이 주어지지
-+       않으면 그것은 번들된 릴리스입니다. `Tactic[Timezone.Error]`가 필요하며,
-+       `name.as[Timezone]`과 같습니다. `Tzdb.Zone`으로 만들 때는 코드로 작성한 것이든 다른
-+       데이터에서 읽은 것이든 실패할 수 없습니다.
-+   entry .system   플랫폼에 설정된 시간대
-+       프로그램이 플랫폼의 시간대를 바꿀 수 있으므로 호출될 때마다 읽습니다. 그 이름은
-+       `Europe/London`처럼 플랫폼 자체의 것이며, 그 규칙은 스코프의 `Tzdb.Database`가
-+       그 이름 아래에 가진 규칙입니다. 번들된 데이터베이스가 Scala.js에서는 아무것도 갖지
-+       않듯이 데이터베이스에 그 이름이 없는 곳에서는, 시간대는 플랫폼의 이름 아래에 고정된,
-+       UT로부터의 플랫폼의 현재 오프셋입니다.
-+   entry .unsafeFrom   이름으로 만든 고정 오프셋, 검사하지 않음; `tz"…"`와 `ts"…"` 매크로용
-+       `Unsafe` 케이퍼빌리티를 받습니다. 매크로가 확장 시점에 이미 그 이름이 오프셋의
-+       이름임을 검사했으므로 생성된 코드는 아무것도 다시 검사하지 않습니다. 일반 코드는
-+       `.apply`를 씁니다.
-+   entry .unsafeEmbedded   이름과 그것을 구성하는 코드로 만든 시간대; `tz"…"` 매크로용
-+       `Unsafe` 케이퍼빌리티를 받으며, 이는 그 시간대가 데이터베이스에서 그 이름 아래에 있는
-+       바로 그 시간대임을 단언합니다. 시간대는 처음으로 무언가를 물을 때 구성되며, 그 이름의
-+       리터럴마다 한 번씩 구성됩니다.
-+   entry .inspectable   `timezone.inspect`: tz 데이터베이스의 표기법으로 쓴, 그 시간대의 정의
-+       `timezone.zone.inspect`와 같은 텍스트입니다. `Tzdb.Zone.inspectable`을 보십시오.
-+   entry .discernible   두 시간대는 이름이 같을 때 같음
-+   entry .decodable   `text.as[Timezone]`, 알 수 없는 이름이면 `Timezone.Error`를 발생시킴
-+       고정 오프셋을 읽거나, 스코프의 `Tzdb.Database`에서 이름을 찾습니다.
-+       `Tactic[Timezone.Error]`가 필요합니다.
-+   entry .interpolable   `tz"Europe/London"` 리터럴, 컴파일 중에 시간대 데이터베이스와 대조해 검사됨
-+       `StringContext`의 `tz` 확장으로 사용합니다. 이름은 치환이 없는 리터럴이어야 하며,
-+       알 수 없는 이름은 컴파일 오류입니다.
-+   entry .Error   데이터베이스에 있는 시간대가 아닌 이름에 대해 발생
+@ 0 18 0 12f476c3c56c9a3518870b0e5ad09656
++   entry .apply   이름 붙인 개수로 `Timespan(years = 1, days = 3)`, 단일 기수이면 `Timespan(radix, n)`
++       case 클래스 생성자는 `years`, `months`, `weeks`, `days`, `hours`, `minutes`,
++       `seconds` 중 어느 것이든 이름으로 받으며, 기본값은 0입니다. `Timespan(Month, 3)`은
++       `3*Month` 뒤의 단일 기수 빌더이며, 타입은 `Timespan of Month.type`입니다.
++   entry .inspectable   디버그 표현으로서의 ISO 8601 지속 시간 `P1Y2M3DT4H5M6S`
++       스스로를 식별하고 완전하며(쓰지 않은 구성 요소는 0), 상대적 `Showable`이 요구하는
++       `Locale` 컨텍스트가 전혀 필요 없습니다. 세분화된 `Timespan of X` 타입들도 다룹니다.
++   entry .encodable   인코딩된 형태로서의 ISO 8601 지속 시간
++       0인 구성 요소는 생략되고, 모두 0인 기간은 `PT0S`이며, 주는 다른 날짜 구성 요소와
++       나란히 `W`로 쓰이고, 소수 초는 소수점을 유지합니다.
++   entry .decodable   ISO 8601 지속 시간을 파싱하며, 그 밖의 것에는 `Timespan.Error`를 발생시킴
++       `t"P1Y2M3DT4H5M6S".as[Timespan]`에는 `Tactic[Timespan.Error]`가 필요합니다. 같은
++       파서가 컴파일 타임에 `dur"…"` 보간자를 뒷받침합니다.
++   entry .interpolable   `dur"P1Y2M3DT4H5M6S"` 리터럴, 컴파일 중에 검증됨
++       `StringContext`의 `dur` 확장으로 사용합니다. 잘못된 지속 시간은 컴파일 오류입니다.
++   entry .Error   텍스트가 ISO 8601 지속 시간이 아닐 때 발생
 
-@ 0 6 0 0016d6f7d2e0442a0216d7f1fb2f7500
-+         오류 `↯/s.73.10`: _the name `name` does not refer to a known timezone_.
-+         `Timezone(name)`과 `text.as[Timezone]`이 발생시킵니다.
-+     entry #name   시간대가 아니었던 이름
-+   entry #name   시간대의 tz 데이터베이스 이름, 텍스트로
-+   entry #zone   시간대의 명세인 `Tzdb.Zone`, 처음 요청될 때 계산됨
-+   entry #stdlib   `java.time.ZoneId`로 나타낸 시간대, 이를 받는 Java API용
+@ 0 3 0 1543832fafd224120d5b3e6ca9a32248
++       공백에 놓이는 날은 기본적으로 앞으로 밀리고, `gapPolicies.pushBackwardGapPolicy`
++       아래에서는 전환 이후 오프셋으로 뒤로 당겨지며, `gapPolicies.rejectGapPolicy` 아래에서는
++       거부됩니다:
 
-@ 0 1 0 11cb11e1a87da02a14536eca8ed4cad7
-+ entry .Tzdb   tz 데이터베이스: 값으로서의 시간대 명세, 그것이 내놓는 것, 그리고 데이터베이스 파일의 리더
-
-@ 0 4 0 07953049fe223c8502961668057eb044
-+       모든 `Timezone` 뒤의 규칙은 IANA tz 데이터베이스에서 오며, `Tzdb`는 플랫폼 API를
-+       거치지 않고 그 소스 파일(`europe`, `northamerica`, …)을 직접 읽습니다. 그 릴리스 하나가,
-+       이 글을 쓰는 시점에는 2026f가, 라이브러리의 리소스에 들어 있습니다:
-+       `Tzdb.Database.bundled`.
-
-@ 2 3 0 0b2cc3b399038aaf0cd31b63bce3bc9b
-+       `Tzdb.Zone`은 한 시간대의 명세를 평범한 값으로 나타낸 것입니다. 표준 오프셋과 약어 형식을
-+       갖춘 `Era`들이며, 각각은 `Rule`의 목록을 따릅니다. `Database`에서 찾을 수도 있고,
-+       파일 없이 코드로 작성할 수도 있습니다:
-
-% 0 1 0 1a0dec43166e4ec70c9c7033046b064d
-
-% 0 9 0 0ad46e1a06bb860703bde22a9d90b18f
-
-@ 0 3 0 01c5b20e9a418ab000ff8b882b5110ba
-+       모든 오프셋과 시각은 초 단위이고, 모든 순간은 UT로 1970년의 시작부터 센 초입니다.
-+       계산은 데이터베이스 자체의 컴파일러인 `zic`을 따르며, 릴리스의 모든 시간대의 1800년부터
-+       2100년까지의 모든 전환에 대해 그것과 대조해 테스트됩니다.
-
-@ 0 26 0 0bc11c9bc1773d40184afa67ca29b096
-+   entry .Reckoning   데이터베이스의 시각을 어떻게 셈하는지: `Wall`, `Standard` 또는 `Universal`
-+       데이터베이스의 `2:00`처럼 일광 절약 시간을 포함한 벽시계 기준이거나, `2:00s`처럼
-+       시간대의 표준시 기준이거나, `2:00u`처럼 UT 기준입니다.
-+   entry .Day   규칙이 효력을 갖거나 시대가 끝나는, 한 달 가운데의 날
-+       데이터베이스 `ON` 형태들의 열거형입니다. `15`에는 `Exact(day)`, `lastSun`에는
-+       `Last(weekday)`, 8일 또는 그 이후의 첫 일요일인 `Sun>=8`에는 `After(weekday, day)`,
-+       25일 또는 그 이전의 마지막 일요일인 `Sun<=25`에는 `Before(weekday, day)`가 대응합니다.
-+       마지막 둘은 다음 달이나 이전 달에 놓일 수 있습니다.
-+   entry .Forever   마지막 해가 없는 규칙의 마지막 해: 데이터베이스의 `max`
-+   entry .Rule   규칙 집합의 한 줄: 해마다 시계가 언제, 얼마나 바뀌는지
-+     entry #from   규칙이 적용되는 첫 해
-+     entry #to   마지막 해, 또는 `Tzdb.Forever`
-+     entry #month   변경이 일어나는 월
-+     entry #day   변경일, `Tzdb.Day`로
-+     entry #time   변경 시각, 자정 이후의 초로 나타내며 하루치를 넘을 수 있음
-+     entry #reckoning   `time`을 어떻게 셈하는지. 지정하지 않으면 `Wall`
-+     entry #save   시계를 표준시보다 앞당기는 초. 지정하지 않으면 0
-+     entry #daylight   그 시간이 일광 절약 시간인지 여부. 지정하지 않으면 false
-+     entry #letters   약어의 가변 부분, 시대의 형식에서 `%s`를 대체함
-+   entry .Until   시대가 끝나는 때: 그 시대에 속하지 않는 첫 순간
-+     entry #year   연도
-+     entry #month   월. 지정하지 않으면 1월
-+     entry #day   일, `Tzdb.Day`로. 지정하지 않으면 1일
-+     entry #time   시각, 자정 이후의 초로. 지정하지 않으면 0
-+     entry #reckoning   `time`을 어떻게 셈하는지. 지정하지 않으면 `Wall`
-+   entry .Era   시간대 이력의 한 구간: 표준 오프셋, 규칙, 약어
-
-@ 0 62 0 1e4f5e9d7eb6894e019c1f6e2881c5f6
-+         표준시는 UT보다 `offset`초 앞섭니다. 시계는 `rules`를 따르고, 규칙이 없으면 표준시보다
-+         `save`초 앞선 채로 있습니다. 약어는 `format`으로 만듭니다. `%s`는 규칙의 글자이고,
-+         `%z`는 숫자로 쓴 오프셋이며, `GMT/BST`에서는 첫째가 표준시용이고 둘째가 일광 절약
-+         시간용입니다. 시간대의 마지막 시대에는
-+         `until`이 없습니다.
-+     entry #offset   표준시가 UT보다 앞서는 초. 그리니치 서쪽에서는 음수
-+     entry #format   약어의 형식
-+     entry #rules   시계가 따르는 규칙. 지정하지 않으면 없음
-+     entry #save   규칙이 없을 때, 시계가 표준시보다 앞선 채로 있는 초
-+     entry #daylight   규칙이 없을 때, 그 시간이 일광 절약 시간인지 여부
-+     entry #until   시대가 끝나는 때, 마지막 시대이면 `Unset`
-+   entry .State   어느 시점에 시간대에서 성립하는 것: 오프셋, 일광 절약 시간인지 여부, 그리고 이름
-+     entry #offset   시계가 UT보다 얼마나 앞서는지, 초 단위
-+     entry #daylight   일광 절약 시간이 시행 중인지 여부
-+     entry #abbreviation   그 시간을 부르는 이름, 예: `BST`
-+   entry .Transition   순간, 그리고 그때부터 시간대에서 성립하는 것
-+     entry #instant   순간, UT로 1970년의 시작부터 센 초
-+     entry #state   그 순간부터의 `Tzdb.State`
-+   entry .Resolution   시계의 시각이 시간대에서 뜻하는 것: 순간 하나, 없음, 또는 둘
-+       열거형입니다. `Unique(offset)`, 시계를 앞당기면서 건너뛴 시각에는 `Gap(before, after)`,
-+       시계를 되돌리면서 두 번 일어난 시각에는 `Overlap(before, after)`이며, 뒤의 둘은 각각
-+       변경 전의 오프셋과 변경 후의 오프셋을 가집니다.
-+   entry .Zone   한 시간대의 명세: 그 이름과, 가장 이른 것부터 나열한 시대들
-+     entry .inspectable   `zone.inspect`: tz 데이터베이스 자체의 표기법으로 쓴, 시간대의 정의
-+         시대들이 따르는 규칙 집합마다 `Rule` 줄들이 나오고, 이어서 연속 줄이 딸린 `Zone` 줄이
-+         나오며, `Tzdb.Database.zone(name, source)`는 이를 같은 시간대로 다시 읽습니다. 시간대는
-+         데이터베이스가 붙인 이름을 간직하지 않으므로, 규칙 집합에는 처음 쓰이는 순서대로
-+         `A`, `B`, …라는 이름이 붙습니다.
-+
-+         ```scala
-+         tz"+05:30".inspect   // t"Zone +05:30 5:30 - +05:30"
-+         ```
-+     entry #name   시간대의 이름
-+     entry #eras   시간대의 시대들, 가장 이른 것부터
-+     entry #at   `zone.at(instant)`: 어느 순간에 성립하는 `Tzdb.State`
-+     entry #resolve   `zone.resolve(local)`: 시계의 시각이 뜻하는 것, `Tzdb.Resolution`으로
-+         `local`은 시계의 시각으로, 시계가 UT를 가리킨다고 보고 1970년의 시작부터 센
-+         초입니다.
-+     entry #transitions   `zone.transitions(from, until)`: `from` 이전의 상태와, `until` 이전의 각 전환
-+   entry .Database   한 릴리스의 시간대들: 이름별 각 시간대와, 시간대를 가리키는 그 밖의 각 이름
-+     entry .files   릴리스에서 시간대와 링크를 정의하는 파일들: `africa` … `backward`
-+     entry .bundled   라이브러리가 빌드될 때 쓴 릴리스, 플랫폼의 리소스에서 읽음
-+         Scala.js처럼 리소스를 두지 않는 플랫폼에서는 여기에 시간대가 없는 데이터베이스가
-+         있습니다. `tz"…"` 리터럴에는 데이터베이스가 필요 없으며, `.embedded`가 하나를 제공합니다.
-+     entry .default   아무것도 주어지지 않았을 때 스코프에 있는 `Tzdb.Database`: `.bundled`
-+     entry .embedded   릴리스의 모든 시간대, 컴파일 중에 프로그램의 일부가 됨
-+         리소스가 없는 플랫폼에서, 런타임에만 알 수 있는 이름으로 시간대를 찾아야 하는 경우를
-+         위한 것입니다: `given Tzdb.Database = Tzdb.Database.embedded`. 프로그램 안에서 약 155 kB의
-+         텍스트이며, 데이터베이스가 처음 쓰일 때 파싱됩니다.
-+     entry .unsafeRead   릴리스 자체의 줄들로 만든 데이터베이스, 검사하지 않음; `.embedded`용
-+     entry .zone   `Tzdb.Database.zone(name, source)`: 시간대를 정의하는 줄들로 만든 시간대, `inspect`가 쓰는 형태 그대로
-+         `Tactic[Tzdb.Error]`가 필요합니다.
-+     entry .parse   `Tzdb.Database.parse(sources)`: 릴리스 파일들의 텍스트로 만든 데이터베이스
-+         `#` 뒤의 주석은 버려집니다. `Rule`이나 `Link` 줄은 한 줄씩 읽고, `Zone` 줄은 그 아래의
-+         연속 줄들과 함께 읽습니다. 형식이 허용하지 않는 줄에 대해 발생하는
-+         `Tactic[Tzdb.Error]`가 필요합니다. 이 데이터베이스에는 `version`이 없습니다.
-+     entry #version   릴리스, 예: `2026f`, 알 수 없으면 `Unset`
-+     entry #zones   각 시간대, 이름별로
-+     entry #links   그 밖의 각 이름, 그것이 가리키는 이름별로
-+     entry #canonical   `database.canonical(name)`: 이름이 가리키는 시간대의 이름, 또는 `Unset`
-+     entry #zone   `database.zone(name)`: 이름이 가리키는 시간대, 그 이름 아래로, 또는 `Unset`
-+   entry .Error   데이터베이스의 한 줄을 파싱할 수 없을 때 발생
-
-@ 0 6 0 15c9a8723be498e81c1105ca789253e8
-+         column  케이스
-+         column  코드
-+         column  메시지
-+         column  비고
-+         row  `CouldNotParseTime(time)`  1  _could not parse time `time`_  잘못된 `AT`, `STDOFF` 또는 `SAVE`
-+         row  `UnexpectedRule`  2  _unexpected rule_  필드가 잘못된 `Rule` 줄
-
-@ 0 7 0 197a12e8c91142a71fd9b40827eb1256
-+         row  `UnexpectedZoneInfo`  4  _unexpected zone info_  위에 `Zone`이 없는 연속 줄
-+         row  `UnparsableDate`  5  _the date could not be parsed_  알려진 형태 중 어느 것도 아닌 `ON` 필드
-+         row  `BadZoneInfo(line)`  6  _bad zone information: `line`_  대괄호 안에 든 그 줄의 필드들
-+         row  `BadName(name)`  7  _the name `name` is not valid_  소스가 정의하지 않는 이름
-+         row  `NoTzdbFile(name)`  8  _the zonefile `name` could not be found on the classpath_
-+         row  `BadNumber(text)`  9  _`text` is not a number_  연도, 또는 시각의 한 부분
-+         row  `UnknownRules(name)`  10  _no rules are called `name`_  어떤 `Rule`도 정의하지 않는 규칙 집합을 지목하는 `Zone` 줄
-
-@ 0 4 0 0d2ddc75b95ae12f1120e7112a8346c8
-+     entry .communicable   각 사유를 그 메시지로 렌더링함
-+     entry .Reason   줄이 실패한 이유, 1부터 10까지 번호가 매겨짐
-+     entry #reason   `Tzdb.Error.Reason`
-+     entry #line   결함이 있는 줄의 1부터 세는 번호
-
-@ 0 4 0 15bfa57baae9747d05c1a3cf520c3893
-+       `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat`, `Sun`의 열거형이며, 케이스를 그대로 쓸 수
-+       있도록 패키지로 익스포트됩니다. `Date#weekday`는 날짜의 요일이고, `WeekdayOrdinal`은
-+       반복 규칙을 위해 요일을 서수와 짝짓고, `Tzdb.Day`는 tz 데이터베이스의 `lastSun`
-+       형태에서 이를 사용합니다.
+% 0 2 0 12445627fd303cec0a7269dee6655e44

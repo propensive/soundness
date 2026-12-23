@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 095ae34f0c73b8c4099e7d1aa024c007
++ É a isso que se recorre quando uma mensagem não é o que deveria ser. A notação diz o que os bytes
++ significam, no próprio vocabulário do formato. [Dados binários](binary-data.md#reading) mostra os
++ literais `hex"…"`.
+
+@ 0 2 0 08a0b3aabb82d56c04bc9b010daa61b6
++ Sob `codecs.strict`, `read[Person in Cbor]` e `in[Data over Cbor]` nunca recorrem à árvore como
++ fallback. Os modos são alternativos, então importe um de cada vez.

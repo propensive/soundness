@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 00d603376168ad390c39a9ec88a1bd8d
++ 컨텍스트에 `Online` 인스턴스가 없을 때 Obligatory의 `rpc` 매크로가 컴파일 타임에
++ 발생시킵니다.

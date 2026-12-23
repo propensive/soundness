@@ -1,74 +1,65 @@
 jiku 2 language
 
-@ 0 13 0 0fd545003e0002400e4fd751921d8070
-+     - `cataclysm.core`——`Css` 及其节点、错误、关键字和 `Css.Convertible`；选择器模型（`SelectorList`、`Selector`、`Selector.Compound`、`Selector.Simple`……）；属性数据集（`Css.Property`、`Css.Syntax.Matcher`、`Css.Syntax`、`ValueToken`、`Css.Outcome`）；单位（`Px`、`Rem`、`Vw`、`Pct`、`Deg`、`Fr`……）；`css"…"` 插值器；`classes` 和 `ids` 扩展；以及 `formatting` 和 `construables` 包。可编译到 JVM、Scala.js 和 Scala Native。
-+     - `cataclysm.fonts`——`Web` 媒介及其字体族供给（`Web.linked`、`Web.imported`、`Web.local`、通用字体族），`FontFace`、`Css.fontFace` 和 `Css.fontFaces`，以及将 phoenicia 的 `Face` 或 `Font` 转换为选择它的 `Css.Style` 的 `style` 扩展。
-+     - `cataclysm.html`——honeycomb 绑定：`inlineStyle` 让 `Css.Style` 可以作为 `style` 属性，`Styles` 配合 `cssBindings.checkedBinding` 在代码编译时根据类路径上的样式表检查模板中的每个类名和 id 名。
+@ 0 6 0 01a9fb3993aae82d1dc0a665671965c7
++     几乎所有内容都导出到 `soundness` 总括包。
++     `formatting`、`construables` 和 `cssBindings` 包与总括包自身的同名包合并，其中的 given 按名称导入，
++     因为 `import soundness.*` 不导入 given：
++     程序在渲染样式表之前写 `import formatting.indentedCssFormatting`（或 `compactCssFormatting`），
++     并写 `import cssBindings.checkedBinding` 来开启类名检查。
++     `SyntaxMatching`、`attributeFor` 以及从 `CssPixel` 到 `CssFlex` 的各个量纲没有导出。
 
-% 0 1 0 1fbf8f5ed1c9f70c03c8d7bf7e1749cd
+@ 0 7 0 0c9a9636d3c834e90dca082070e75a55
++         数据集不认识的属性是一个编译错误，_cataclysm: `name` is not a known CSS property_，类型不对的值则是另一个编译错误，_cataclysm: a `length` value is not valid for the `color` property_。
++         只有裸声明的 `css"…"` 字面量（`css"color: red; width: 4px"`）也是 `Css.Style`，两个样式可以用 `+` 连接。
++         借助 `cataclysm.html`，`Css.Style` 可以直接作为 honeycomb 的 `style` 属性（`inlineStyle`）；`cataclysm.fonts` 的 `style` 扩展则构造一个选择 phoenicia `Face` 的样式。
 
-% 0 1 0 0107cd16a484ffd314ed180941184e54
+@ 0 1 0 18b533cb3608bef204f7818abfd85e38
++       label 将颜色和长度替换进值中
 
-@ 0 4 0 150b511839fd85171d3cb4541b793ef4
-+         值定义语法字符串（如 `<line-width> || <line-style> || <color>`）的解析形式——MDN 数据集中描述每个属性所允许的值时使用的就是这种记法——`Css.Syntax.Matcher` 将具体的值与之进行匹配。
-+         `Css.Property#grammar` 是属性的 `Css.Syntax`。
+@ 0 7 0 1ef81ded9e3b356f04ae83bbc6c9c4da
++         八种简单选择器，以枚举表示。
++         `Universal(namespace)` 是 `*`，带有可选的命名空间 `Prefix`；
++         `Type(namespace, name)` 是元素名，如 `div` 或 `svg|rect`；
++         `Id(name)` 是 id 选择器（井号加名称），类型为 `Name[DomId]`；`Class(name)` 是类选择器（点加名称），类型为 `Name[CssClass]`；
++         `Nesting` 是嵌套规则中的 `&`；`Attribute(namespace, name, test)` 是 `[name]`，带有可选的 `AttributeTest`，
++         如 `^="https" i`；`PseudoClass(name, argument)` 是 `:hover` 或 `:nth-child(2n+1)`，
++         带有可选的 `PseudoArgument`；`PseudoElement(name, argument)` 是 `::before`。
 
-% 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
+@ 0 26 0 15402a6f272e8221042c22236f5e8554
++ entry .Rem   一个根元素字号，`Quantity[Rems[1]]`：`2.0*Rem` 渲染为 `2rem`
++ entry .Ex   元素字体的一个 x 高度，`Quantity[Exs[1]]`：渲染为 `ex`
++ entry .Ch   元素字体中 `0` 的一个步进宽度，`Quantity[Chs[1]]`：渲染为 `ch`
++ entry .Vw   视口宽度的百分之一，`Quantity[ViewportWidths[1]]`：渲染为 `vw`
++ entry .Vh   视口高度的百分之一，`Quantity[ViewportHeights[1]]`：渲染为 `vh`
++ entry .Vmin   视口较短边的百分之一，`Quantity[ViewportMins[1]]`：渲染为 `vmin`
++ entry .Vmax   视口较长边的百分之一，`Quantity[ViewportMaxes[1]]`：渲染为 `vmax`
++ entry .Cm   一厘米，作为 quantitative 的 `Metres`：`3.0*Cm` 渲染为 `30mm`
++     只是 `Metres` 的一个便利量级，而不是新类型：`3.0*Cm == 0.03*Metre`，每个物理长度都通过 `Css.Convertible.metres` 以毫米渲染。
++ entry .Mm   一毫米，作为 quantitative 的 `Metres`：`10.0*Mm` 渲染为 `10mm`
++ entry .Pt   一个印刷点，`Quantity[Points[1]]`：渲染为 `pt`
++     即 quantitative 的 `Points`，因此可以与英寸、派卡和米相互换算。
++ entry .Pc   一派卡，`Quantity[Picas[1]]`：渲染为 `pc`
++ entry .Pct   百分之一，`Quantity[Percents[1]]`：`50.0*Pct` 渲染为 `50%`
++     一个新的维度，而不是数字：百分比不能与长度或 `Double` 相加，`Css.Convertible.percents` 以主题 `"percentage"` 渲染它。
++ entry .S   一秒，作为 quantitative 的 `Seconds`：`1.5*S` 渲染为 `1500ms`
++     无论以什么量级书写，时间都以毫秒渲染。
++ entry .Ms   一毫秒，作为 quantitative 的 `Seconds`：`200.0*Ms` 渲染为 `200ms`
++ entry .Deg   一度，`Quantity[Degrees[1]]`：`90.0*Deg` 渲染为 `90deg`
++     角度是新的、彼此不可换算的维度：`1.0*Deg + 1.0*Rad` 无法编译。
++ entry .Rad   一弧度，`Quantity[Radians[1]]`：渲染为 `rad`
++ entry .Turn   一整圈，`Quantity[Turns[1]]`：`0.5*Turn` 渲染为 `0.5turn`
++ entry .Fr   网格轨道可用空间的一份，`Quantity[Flexes[1]]`：`2.0*Fr` 渲染为 `2fr`
 
-% 0 1 0 0950430f7dc0174f0b2f31da7ba65daa
+@ 0 15 0 0f6ede2a26e40f690fdf5691fcfa7d20
++       不供直接使用：这个对象的存在是为了给宏一个稳定的归属。
++   entry .expand   `css"…"` 背后的宏：在展开时解析字面量，并将其重建为 `Css` 或 `Css.Style`
++       它在每个替换处用一个哨兵值连接字面量各部分，在编译时解析并验证整体（错误在其所在的行和列报告），然后把节点作为表达式拼接回去：单独由一个替换构成的声明值变成类型化的值，并通过 `propertyIssue` 对照属性检查；选择器中的替换必须是 `Name[CssClass]` 或 `Name[DomId]`。
++   entry .style   `Css.Style(property = value, …)` 背后的宏
++       它把每个字面量名称从驼峰形式还原为对应的属性，召唤值的 `Css.Convertible`，检查该属性接受这个可转换实例的主题，并生成 `Css.Style.of`。
++   entry .topicOf   `Css.Convertible` 实例的类型所携带的值定义主题，或为空
++   entry .propertyIssue   若属性接受某主题的值则为 `Unset`；否则为说明原因的消息
++       原因可能是未知属性，或是该主题的一个样例（`"length"` 为 `1px`，`"color"` 为 `#000000`，……）被属性的语法拒绝。
++       主题 `"*"` 对每个已知属性都被接受，没有样例的主题则不检查。
 
-@ 2 1 0 12982995d308d5221b6669f29f66e9c2
-+   entry .Property   来自 MDN 数据集的 CSS 属性定义：其名称和值语法
-
-% 3 1 0 1b7e14b261ad36921b5cd174f06e6ab9
-
-@ 4 5 0 0047ccc0e65ae17d06b3e470d0a2193e
-+         每个已知的 CSS 属性——六百多个，来自 MDN 的 `css/properties.json` 数据集（CC0），在构建时编译进库中——都是一个 `Css.Property`，由其 `#name` 和 `#syntax`（原始的值定义语法字符串）组成，`#grammar` 按需将后者解析为 `Css.Syntax`。
-+         `Css.Property.of(name)` 查找一个属性；`.all` 是整张表，`.list` 是按数据集顺序排列的同一张表。
-
-% 10 3 0 006244b2ab91f0b11b9c20447ca7d82e
-
-% 13 1 0 1802bce63d24ecab1d6151fd664b9512
-
-% 15 1 0 053bcf0037026308105ba6403d2303e8
-
-% 16 1 0 0e22b9e94c0bbc241080299a24ac7fb8
-
-% 17 1 0 0be93fbdfd8c5d831f15930a552e91e6
-
-% 18 1 0 17afd4104d2d812211bd13d5d4964fd5
-
-% 19 1 0 1642c12286ef0884137e4671255e2416
-
-% 20 1 0 1063b8c4ba63402e1a49651e1dba94a9
-
-@ 22 2 0 1bbc563b52ede8ce0a034e1ba2ea3195
-+         自定义属性（`--name`）无需定义即有效，由调用者负责：`of` 对它们返回 `Unset`。
-
-% 24 1 0 1aefd1a078ddd9e0186aa6b2e09872f9
-
-% 25 1 0 1bbfbe7252c2e68b12176065e25ee4d1
-
-@ 26 9 0 1b3f8f47d58baa88109a48edaf781d6e
-+     entry .list   每个已知属性，按数据集顺序
-+     entry .all   每个已知属性，在 `Dictionary` 中按名称索引
-+     entry .descriptors   at 规则的每个已知描述符，在 `Dictionary` 中以 `rule/descriptor` 为键
-+     entry .descriptor   at 规则的描述符（例如 `font-face` 中的 `src`）的定义，或 `Unset`
-+     entry .descriptive   一条 at 规则是否属于其块中包含数据集所定义描述符的那一类
-+     entry .of   具名属性的定义，若不是可识别的属性则为 `Unset`
-+     entry #name   属性的名称，kebab-case 形式
-+     entry #syntax   数据集所写的值语法，`<length> | auto`
-+     entry #grammar   解析为 `Css.Syntax` 的值语法，首次使用时计算
-
-@ 0 5 0 16d37f7abcb025d71e17d6f704e35492
-+   entry #check   根据属性的语法检查值，或直接根据 `Css.Syntax` 检查
-+       两个重载：`check(property: Css.Property, value)` 使用属性的已解析语法，`check(grammar: Css.Syntax, value)` 使用任意语法。
-+       两者都需要一个 `Tactic[Css.Error]`，只有当值的文本无法进行词法分析（未终止的字符串）时才会抛出。
-
-% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
-
-% 10 1 0 08f79e7e489536700295b441ed93ec1a
-
-% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
-
-% 0 1 0 11359972151d51731cbec51fb9d81074
+@ 0 2 0 0347767ff5bd39730618f47153a22bba
++     结果是一个 `Css.Style`，因此它可以用 `+` 与另一个样式连接，并通过 `inlineStyle` 用作 honeycomb 的 `style` 属性。

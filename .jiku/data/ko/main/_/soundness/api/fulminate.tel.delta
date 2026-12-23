@@ -1,26 +1,51 @@
 jiku 2 language
 
-@ 0 11 0 018a5680e45f939d1349dd19e337c6d0
-+   entry #fullClass   오류 클래스의 완전한 이름을 세그먼트들로 나타낸 것
-+   entry #className   오류 클래스의 단순 이름
-+   entry #component   클래스 이름의 첫 세그먼트: 그 클래스를 정의하는 라이브러리
-+       클래스의 완전한 이름의 첫 세그먼트로, Soundness 오류에서는 최상위 패키지입니다. 스택
-+       트레이스는 오류가 어디서 왔는지 알려 주기 위해 오류의 클래스와 함께 이를 지칭합니다.
-+       어떤 메시지에도 이것이 접두사로 붙지는 않습니다.
-+   entry #errorCode   텍스트로 나타낸 코드 `↯/s.25.1` 또는 `↯/s.25.1.2`; 번호 없는 오류라면 비어 있음
-+   entry #colourCode   ANSI 색상을 입힌 `↯/s.25.1.2` 형태의 코드; 번호 없는 오류라면 비어 있음
-+   entry #labelled   코드를 접두사로 붙인 메시지: `↯/s.25.1.2 message`
-+       오류에 번호가 없으면 메시지만입니다. 오류가 컴파일 오류가 될 때 `Tactic.Halt`이 보고하는
-+       것이 이것입니다.
+@ 0 1 0 10a88415255d4d4a1a74cff857396446
++       label 카탈로그를 위한 번호가 있는 오류
 
-@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
-+     `Error`를 가진 매크로는 그것을 받는 오버로드를 통해 보고하며, 코드를 메시지에 직접 쓰지 않습니다. `halt(error)`와
-+     `halt(error, position)`은 오류의 코드와 메시지를 보고하고, `halt(error, message)`와
-+     `halt(error, message, position)`은 위치가 결함을 표시하는 리터럴을 위해 다른 메시지 앞에 그 코드를 보고합니다. 코드는 한 번만 쓰이며,
-+     메시지에 색상이 있으면 색상을 입혀 쓰이고, 코드가 없는 오류에는 전혀 쓰이지 않습니다.
+@ 0 4 0 13f8b4b1361a3d531c9bb1317b93431d
++     매크로에서는 `halt`와 `warn`이 `Message`를 같은 볼트 코드를 접두사로 붙인 컴파일 타임
++     진단으로 보고하며, 외부 `Throwable`은 `Hazard`로 만들기 위해 `Error.Unchecked`로
++     감쌉니다. 오류를 *발생*시키고 *처리*하는 방법(`raises`, `Tactic`, `safely`,
++     `recover`…)은 이 라이브러리 위에 구축된 `contingency`의 몫입니다.
 
-!     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
-!     which raises at run time reports the same error at compile time.
+@ 0 5 0 136cc4a3d067345e085aaccb405da295
++       오류는 `Error`를 확장하는 case 클래스로, 자신을 설명하는 값들을 필드로 담으며, 메시지는
++       바로 그 필드들로 `m"…"`를 써서 작성하므로, 메시지가 값이 처해 있지 않은 상태를 기술하는
++       일은 있을 수 없습니다. 주 생성자는
++       `Error(module, number, variant)(message, cause)(using Diagnostics)`이며, 더 짧은 형태가 둘
++       있습니다. `Error(module, number, variant)(message)`와 `Error(message, cause = null)`이며,
++       후자는 번호가 없습니다.
+
+@ 0 11 0 0be1334257970eeb04e7209c43edeb72
++       오류는 세 개의 번호로 식별되며, 이 번호들이 볼트 코드를 이룹니다. `module`은
++       `doc/errors`의 `bolt.tel`에 기록된, 오류가 속한 라이브러리의 번호입니다. `number`는 그
++       라이브러리 안에서 오류 고유의 번호로, 오류 타입을 작성할 때 비어 있는 다음 번호이며
++       결코 재사용되지 않습니다(폐기된 번호는 그렇게 표시된 채 레지스트리에 남습니다).
++       `variant`는 오류 사유의 번호, 즉 `Clarification`을 확장하는 열거형인 `Reason`의
++       케이스의 `number`이며, 사유가 없는 오류라면 0입니다. 오류는 원인과 일반적인 해결책과
++       함께 `doc/errors/<module>.<number>.md`에 문서화되어 있으므로, 사용자의 보고에 나온
++       `↯/s.25.1`은 추측할 필요 없이 찾아볼 수 있습니다. `Error(message)`로 작성한 오류는
++       `module = 0`이어서 코드가 없으며, `getMessage`는 메시지만으로 이루어집니다. 코드는
++       `#labelled`, `getMessage`, 컴파일 타임 `halt`의 메시지 맨 앞에 오는 `↯/s.25.1.2`입니다.
+
+@ 0 7 0 0e7e8b44ca1d9d0b0f7cbabf5e7fd79f
++     백틱 한 쌍 사이의 텍스트는 박힌 부분, 즉 그 자체로 치환을 담을 수 있는 독자적인
++     메시지가 되므로, 산문 속의 식별자나 리터럴 조각이 주변 단어와 구별되며 터미널에서는
++     이탤릭으로, Markdown에서는 코드로 표현됩니다. 짝이 맞지 않는 백틱은 컴파일 오류
++     _the m""
++     interpolator has an unmatched backtick_입니다. 이스케이프 `\n`, `\r`, `\t`, `\f`, `\b`,
++     `\e`, `\\`, `\"`, `\'`, `\uXXXX`는 컴파일 타임에 디코딩되며, 그 밖의 이스케이프는 컴파일
++     오류입니다. 삼중 따옴표 `m"""…"""`는 여러 줄에 걸칠 수 있으며, `Message#text`가 이를
++     풉니다.
+
 @ 0 2 0 023136a661e167f214cb645da5332b2d
 +     `contingency`의 `Tactic.Halt`은 발생한 `Error`를 그 오류의 `halt`로 바꾸므로, 런타임에 오류를 발생시키는 파서는 컴파일 시점에 같은
 +     오류를 보고합니다.
+
+@ 0 5 0 0f0fcac50c4a095b10447be00372a794
++ entry .warn   매크로에서 컴파일 경고를 보고함
++     `Quotes`가 스코프에 있는 매크로 구현을 위한 것입니다. `halt`의 오버로드 가운데 `Error`를
++     받지 않는 것들(`warn(message)`, `warn(message, position)`, `warn(module, number, message)`,
++     `warn(module, number, reason, message)`, 뒤의 둘은 `position`을 받는 형태도 있음)을 가지며,
++     `report.errorAndAbort` 대신 `report.warning`을 쓰므로 전개가 계속됩니다.

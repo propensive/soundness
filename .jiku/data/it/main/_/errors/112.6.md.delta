@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 00d603376168ad390c39a9ec88a1bd8d
++ Sollevato in fase di compilazione dalla macro `rpc` di Obligatory quando non è disponibile alcuna
++ istanza contestuale di `Online`.

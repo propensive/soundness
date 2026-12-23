@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1cd73209c522651e0396b9575eac9689
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn eine Schleife über einen Cursor oder einen Stream
++ ihre Elemente vollständig braucht.

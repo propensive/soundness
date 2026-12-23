@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 01647652fcb9e11d0b1e848367da3a59
++ column  Schritt
++ column  Wählt aus
++ row  ein Feldname, wie in `_.opening`  dieses Feld
++ row  `(Prim)` oder eine beliebige Ordinalzahl  ein Element
++ row  `(Each)`  jedes Element
++ row  `(key)`  den Wert an einem Schlüssel, in einer `Map`, was `linearEdit` braucht
++ row  `(Filter[T](predicate))`  die Elemente, die ein Prädikat erfüllen

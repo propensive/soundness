@@ -1,39 +1,198 @@
 jiku 2 language
 
-@ 0 4 0 1bf108e678b89de10ffca3c11d99bf73
-+       `Drive('C')` adalah akar `C:\`. Ini adalah `Root` serpentine yang plane-nya `Windows`,
-+       sehingga `Drive('C') / "Windows"` adalah path Windows, dan inilah yang didekode
-+       `Windows.eradicable` dari bagian depan `C:\…`. Dua drive sama bila hurufnya sama. Objek pendamping
-+       mendefinisikan `Drive.C` dan `Drive.D` sebagai dua drive yang paling umum.
+@ 0 8 0 0edb1a0daccfb8050ed26863caab8c57
++     Semuanya kecuali `AccessRegister`, `javaPath`, dan `javaFile` diekspor ke `soundness`; paket pilihan `filesystemOptions`,
++     `filesystemTraversal`, `filesystemBackends`, dan `wasiApis` bergabung dengan milik payung
++     itu sendiri, sehingga pengguna menulis `import soundness.*` lalu mengimpor setiap kebijakan
++     dan backend berdasarkan nama — `import pkg.*` tidak mengimpor given. Given `pathInterfaces`
++     (`pathOnLinux`, `pathOnWindows`, `pathOnMacOs`, `pathOnLocal`, `pathOnPosix`), yang
++     memungkinkan sebuah `Path on Linux` diminta di mana pun tipe path diharapkan
++     (`temporaryDirectory[Path on Linux]`, `Home[Path on Linux]()`), dideklarasikan dalam paket
++     `anticipation` dan didokumentasikan di sana.
 
-% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+@ 0 6 0 1eeea48966f937060b171e4410b0ac20
++       Plane bagi path pada sistem POSIX mana pun, dan supertipe dari `Linux` dan `MacOs`.
++       Root-nya adalah `%`, dikodekan sebagai `/`; `.Rules`-nya melarang `/` dan `:` dalam sebuah
++       nama, serta nama `.`, `..`, nama kosong, dan `Icon\r` (berkas ikon folder macOS), sehingga
++       path yang sah pada `Posix` sah pada kedua refinement-nya. `p"/home/user"` adalah sebuah
++       `Path on Posix`. Operasi khusus POSIX, `hardLinks()`, tersedia pada
++       `Path on <plane <: Posix>` apa pun.
 
-@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
-+   entry .apply   `Drive(letter)`: drive dengan huruf itu
-+   entry .unapply   mencocokkan sebuah drive, mengekstrak hurufnya
-+   entry .C   drive `C:\`, sebagai `Drive('C')`
-+       Drive sistem yang lazim, sehingga `Drive.C / "Windows"` terbaca sebagai path Windows.
-+   entry .D   drive `D:\`, sebagai `Drive('D')`
-+   entry .submissible   memungkinkan sebuah `Drive` menjadi akar `Path on Windows` yang dibangun dengan `/`
-+   entry #letter   huruf drive itu
-+   entry #Plane   plane yang diakari sebuah drive: `Windows`
+@ 0 8 0 0bb8342dcd3ec77a1a668b0ef300ebdb
++       Setiap backend memetakan kegagalan bawaannya (eksepsi, kode galat WASI) ke kosakata umum
++       `Io.Error.Reason` seinformatif mungkin, dan operasi yang tidak dapat didukung sebuah backend
++       memunculkan `Io.Error` dengan `Reason.Unsupported` alih-alih mendekatinya: WASI tidak memiliki
++       lock, `realpath`, atribut diperluas, volume, maupun FIFO. Argumen `dereference` yang diterima
++       beberapa primitif menyatakan apakah symlink pada komponen terakhir diikuti. Program yang
++       mengimplementasikan backend-nya sendiri — atas sistem berkas remote, sebuah arsip, sebuah
++       test double — mengimplementasikan trait ini; `mapping`, `sharing`, dan
++       `holding` adalah yang paling akhir ditambahkan.
 
-% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+@ 0 79 0 1e8c6e82aefce46f10b75ec3427d6333
++   entry .Attribute   flag izin kasar yang dibaca dan disetel sebuah backend: `Readable`, `Writable`, `Executable`
++       Dari sudut pandang pengguna saat ini, sebagaimana dilihat oleh `Files.isReadable` dan
++       `File#setReadable`. `FilesystemAttribute` adalah pandangan bertipe di tingkat path.
++   entry #stat   tipe, ukuran, cap waktu, dan field inode entri, dalam satu pembacaan
++       Mengembalikan sebuah `Stat`. `created` bernilai `Unset` pada sistem berkas yang tidak
++       mencatat waktu pembuatan, dan field-field inode (`mode`, `user`, `group`, `device`) bernilai
++       demikian bila platformnya tidak memiliki inode Unix. Memunculkan `Io.Error` dengan
++       `Operation.Metadata`: `Nonexistent` untuk entri yang tidak ada.
++   entry #linkTarget   teks yang ditunjuk sebuah symlink, persis seperti yang disimpan
++       Tautan relatif tetap relatif. Memunculkan `Io.Error` jika entri itu bukan tautan.
++   entry #realPath   path sebagaimana dikenal sistem berkas: absolut, ternormalisasi, setiap symlink di-resolve
++       `realpath(3)`. Entrinya harus ada (`Nonexistent` jika tidak). `Path#canonical()` dibangun di
++       atasnya; WASI memunculkan `Unsupported`.
++   entry #exists   apakah entri itu ada, dengan mengikuti symlink terakhir jika `dereference` bernilai true
++       Total: entri yang tidak dapat dibaca atau tidak ada hanya bernilai `false`.
++   entry #children   nama-nama (bukan path) dari anak langsung sebuah direktori
++       Ketat — daftarnya diwujudkan sebelum kembali, sehingga deskriptor direktori dilepaskan — dan
++       dimunculkan melalui `Tactic[Io.Error]` milik pemanggil. Bukan-direktori terdaftar kosong
++       pada JVM.
++   entry #createDirectory   membuat satu direktori, dengan bit izin yang diberikan jika ada
++       `mode` adalah bit izin persis yang harus dimiliki entri baru — `Umask` sebuah invokasi yang
++       sudah diterapkan pada `Umask.directoryBits` — dan backend yang platformnya memiliki bit izin
++       menyetelnya saat pembuatan; `Unset` membiarkan mask milik proses itu sendiri yang berlaku,
++       dan platform tanpa izin POSIX mengabaikan permintaan itu. Memunculkan `AlreadyExists` atau
++       `Nonexistent` (tidak ada induk).
++   entry #createFile   membuat satu berkas kosong, dengan bit izin yang diberikan jika ada
++   entry #createFifo   membuat sebuah named pipe, dengan bit izin yang diberikan jika ada
++       Pada JVM, melalui perintah `mkfifo`, yang kegagalannya dilaporkan sebagai `Unsupported`;
++       WASI langsung memunculkan `Unsupported`.
++   entry #delete   menghapus satu entri, memunculkan `Nonexistent` jika tidak ada atau `DirectoryNotEmpty` jika berupa direktori yang berisi
++   entry #deleteIfExists   menghapus satu entri jika ada, dan tidak melakukan apa pun jika tidak
++   entry #symlink   membuat symlink di `link` yang menunjuk ke `target`
++   entry #hardLink   membuat hard link di `link` ke entri di `target`
++   entry #copy   menyalin satu entri ke tujuan, dengan mengikuti symlink terakhir jika `dereference`
++       Memunculkan `AlreadyExists` jika tujuannya ada: kebijakan `OverwritePreexisting` dalam API
++       path mengosongkannya terlebih dahulu bila diminta.
++   entry #move   memindahkan satu entri, secara atomik jika diminta, dengan mengikuti symlink terakhir jika `dereference`
++       Pemindahan atomik yang tidak dapat dilakukan platform (lintas volume, misalnya) adalah
++       `Unsupported`; `NotSameVolume` adalah alasan untuk pemindahan biasa lintas volume yang
++       gagal.
++   entry #touch   menyetel waktu modifikasi entri ke saat ini
++   entry #hidden   apakah entri itu tersembunyi menurut konvensi platform
++       `.` di depan pada POSIX; atribut hidden pada Windows.
++   entry #volume   `Volume` tempat entri itu disimpan: nama dan tipe sistem berkasnya
++       Yang diperiksa oleh `Btrfs`, `Ext4`, `Apfs`, dan `Ntfs`. WASI memunculkan `Unsupported`.
++   entry #hardLinkCount   berapa banyak hard link yang menunjuk ke entri itu
++   entry #attribute   membaca flag izin kasar, atau membaca atau menulis atribut diperluas
++       Tiga overload. `attribute(path, Attribute.Readable)` adalah izin pengguna saat ini, total.
++       `attribute(path, name)` adalah atribut diperluas dengan nama itu sebagai `Data`, atau
++       `Unset`; `attribute(path, name, value)` menyetelnya. Atribut diperluas bergantung pada
++       sistem berkas penyimpanan, sehingga accessor path bertipe digerbangi pada sumbu
++       `Attributed`; pada sambungan ini, sistem berkas tanpa atribut tersebut memunculkan
++       `Unsupported`.
++   entry #update   menyalakan atau mematikan flag izin kasar
++       Memunculkan `PermissionDenied` jika platform menolak perubahan itu.
++   entry #attributes   nama-nama atribut diperluas milik entri
++   entry #identity   nomor perangkat dan inode entri, atau `Unset` bila platform tidak memilikinya
++       Total, dan terpisah dari `stat` karena dua platform yang tidak dapat menjawabnya (WASI, dan
++       JVM di luar POSIX) justru adalah platform yang setiap field `Stat` lainnya murah.
++       `Path#entryIdentity` adalah accessor di tingkat path.
++   entry #expanse   membuka entri untuk pembacaan posisional bercakupan dan menerapkan lambda pada pandangannya
++       Sebuah `zephyrine.Expanse` — `size` ditambah `read(offset, length)` bergaya `pread`, setiap
++       pembacaan tidak bergantung pada posisi sekuensial mana pun — yang valid selama cakupan
++       panggilan dan ditutup sesudahnya. Tidak ada pemetaan seluruh berkas yang diambil, dan
++       berkas melebihi 2 GiB dapat dialamatkan. Pembacaan yang melewati akhir berkas mengembalikan
++       byte yang ada.
++   entry #slice   membuka rentang byte entri sebagai pandangan berjendela, dan menguncinya jika flag memintanya
++       Seperti `#expanse`, tetapi pandangannya adalah `Slice.Window` yang terkurung pada `[offset,
++       offset + extent)`: `size`-nya adalah ukuran jendela, pembacaan relatif terhadap awal jendela
++       dan dibatasi padanya, dan penulisan menyimpan sebanyak yang muat lalu mengembalikan
++       jumlahnya. `OpenFlag.Lock` atau `OpenFlag.LockShared` mengambil advisory lock OS atas tepat
++       rentang itu selama cakupan; penulisan hanya bermakna dengan `OpenFlag.Write`. WASI melayani
++       jendelanya tetapi menolak pembukaan dengan penguncian sebagai `Unsupported`.
++   entry #open   membuka isi entri untuk streaming, menerapkan lambda pada `Handle`, lalu menutupnya
++       `flags` adalah `OpenFlag` (`Read`, `Write`, `Append`, `Create`, `Truncate`, …), dan `mode`
++       adalah bit izin untuk berkas yang dibuat pembukaan itu (`Create` atau `Exclusive`), seperti
++       pada `#createFile`. Handle ditutup apa pun hasilnya. Pada JVM, `Lock` dan `LockShared`
++       mengambil advisory lock setelah pembukaan; kanal hanya-baca tidak dapat mengambil lock
++       eksklusif, sehingga yang diambil adalah lock bersama (eksklusivitas di dalam proses sudah
++       diatur oleh `AccessRegister`), dan `Await` memblokir untuk menunggu lock alih-alih gagal
++       dengan `Busy`.
 
-@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
-+       `path.create[Ram](Ram.Flag.Size(n))` membuat berkas baru dengan ukuran tepat sebesar itu,
-+       dipetakan baca-tulis untuk cakupan tersebut dan dihapus bila cakupan gagal; ukurannya
-+       wajib, karena pemetaan kosong tidak berguna.
+@ 0 3 0 0c5bcedcef83f2cd020957046aeaeb2c
++ entry .executable   `path.executable()` dan `path.executable = true`: izin eksekusi sebuah entri
++     Ekstensi pada `Path on <platform>` apa pun, yang mengembalikan sebuah
++     `FilesystemAttribute.Executable`. Bila host tidak memiliki bit eksekusi (Windows), ia
++     menyatakan apakah berkas itu dapat dijalankan, dan menyetelnya tidak berpengaruh apa pun.
 
-% 0 1 0 1c876974c2af61841657bde06dcd5443
+@ 0 5 0 0aca502ba4ccbd4a12eb340027359120
++       Pembukaan memverifikasi bahwa entrinya ada dan berupa direktori (`Io.Error` dengan
++       `IsNotDirectory` jika tidak) dan mendaftarkan cakupan itu dalam `AccessRegister`: cakupan
++       `Read` dan `Write` yang bertumpang tindih boleh hidup berdampingan dalam jumlah berapa pun,
++       tetapi cakupan `Exclusive` berkonflik dengan pembukaan lain apa pun atas subpohon yang
++       bertumpang tindih, ke arah mana pun, dan pembukaan kedua memunculkan `Io.Error` dengan `Busy`.
 
-@ 0 6 0 035b9acfded0dd5213900a822a0f2fd9
-+         Kelas bernama yang diinstansiasi oleh `.openable`. Mode `Exclusive` mengimplikasikan
-+         kanal yang dapat ditulisi (kunci eksklusif OS memerlukannya) dan kunci yang dipegang
-+         selama cakupan; konflik memunculkan `Io.Error` dengan `Busy`.
-+     entry #open   memetakan berkas untuk cakupan tersebut dan menjalankan blok dengan sebuah `RamHandle`
-+   entry .openable   `path.open[Ram](…)` untuk path platform apa pun, yang memerlukan `Tactic[Io.Error]`
-+   entry .RamCreatable   instans `Creatable` di balik `path.create[Ram](Ram.Flag.Size(n), flags*)`
+@ 0 9 0 1a06b6552d8263e419443758e79a83cd
++   entry .Readable   flag baca sebuah path pada platform apa pun
++     entry #apply   apakah pengguna saat ini boleh membaca entri itu
++     entry #update   menyetel flag baca, dengan memunculkan `Io.Error` jika ditolak
++   entry .Writable   flag tulis sebuah path pada platform apa pun
++     entry #apply   apakah pengguna saat ini boleh menulis entri itu
++     entry #update   menyetel flag tulis, dengan memunculkan `Io.Error` jika ditolak
++   entry .Executable   flag eksekusi sebuah path pada platform apa pun
++     entry #apply   apakah pengguna saat ini boleh mengeksekusi entri itu
++     entry #update   menyetel flag eksekusi, dengan memunculkan `Io.Error` jika ditolak
+
+@ 0 9 0 1ffa12d7d6f4abb605f4a2bb46dc8981
++       Kelas bernama, yang diinstansiasi oleh `Platform.openable` untuk path platform apa pun; ia
++       memerlukan sebuah backend, sebuah `Tactic[Io.Error]`, sebuah `Umask`, dan sebuah
++       `Every[Fdtable]`. Atom-atom mode menjadi `OpenFlag` — `Read`, `Write` — dan blok menerima
++       sebuah `Handle` yang diperhalus dengan hak akses mode. `Exclusive` tidak diterjemahkan
++       menjadi `OpenFlag.Exclusive` (`O_EXCL` POSIX mengatur *pembuatan* eksklusif): sebagai
++       gantinya ia mendaftarkan pembukaan itu dalam `AccessRegister`, sehingga pembukaan berkas
++       ikut serta dalam arbitrase di dalam proses yang sama dengan cakupan direktori, dan
++       menambahkan `OpenFlag.Lock` agar backend mengambil advisory lock OS untuk kasus lintas
++       proses. `Shared` melakukan hal yang sama dengan `OpenFlag.LockShared`. Pembukaan yang
++       berkonflik memunculkan `Io.Error` dengan `Busy`, kecuali `OpenFlag.Await` memintanya
++       menunggu.
+
+@ 0 10 0 0ec9de33842cbc1d1c2ceacf82f4c78d
++       `Slice(path, offset, extent)` adalah subjek bagi `open`: `Slice(path, 0L,
++       1024L).open[File](Read & Write & Exclusive): window ?=> …` membuka berkas dan memberikan
++       kepada blok sebuah `Slice.Window` yang terkurung pada `[offset, offset + extent)`. `size`
++       jendela adalah ukuran jendela itu, pembacaan relatif terhadap awalnya dan dibatasi padanya,
++       dan penulisan menyimpan sebanyak yang muat lalu mengembalikan jumlahnya, seperti `pwrite`,
++       sehingga penulisan tidak dapat menyimpang ke luar rentangnya. Mode `Exclusive` atau `Shared`
++       mengambil advisory lock OS atas tepat rentang itu dan mendaftarkan rentang itu dalam
++       `AccessRegister`, tempat ia hanya berkonflik dengan rentang yang bertumpang tindih —
++       pembukaan seluruh berkas bertumpang tindih dengan setiap rentang. Bila dibuka tanpa mode
++       penguncian, sebuah slice sekadar pandangan berjendela, yang didukung bahkan oleh backend
++       tanpa lock (WASI).
+
+@ 0 8 0 191693b6a77c07561007911847e4914e
++       Di `galilei.jvm`. Handle-nya melayani pembacaan posisional dengan `ram(offset, length)`
++       dan, bila hak akses `Write` dipilih, penulisan posisional dengan `ram(offset) = data`
++       serta pertumbuhan dengan `ram.grow(size)`; keduanya melalui `MemorySegment` yang
++       dipetakan, sehingga OS memuat dan melepas halaman data sesuai kebutuhan. Mode `Exclusive`
++       juga mengambil kunci berkas OS untuk cakupan tersebut, sehingga eksklusivitas berlaku
++       terhadap proses lain. Pemetaan ini beralamat dengan `Long`, sehingga berkas berukuran
++       berapa pun dapat dipetakan; `path.expanse` adalah alternatif yang netral platform untuk
++       pembacaan. Penulisan di-flush ketika cakupan berakhir.
+
+@ 0 13 0 142ce6a7888c6470110bc0a461793021
++         Kapabilitas eksklusif. Operasi yang digerbangi hak akses adalah metode ekstensi
++         `.apply`, `.update`, dan `.grow`; `#readFrom`, `#writeTo`, dan `#growTo` adalah bentuk
++         operasionalnya yang tidak digerbangi.
++     entry #size   ukuran yang dipetakan, dalam byte
++     entry #readFrom   membaca `length` byte pada suatu offset
++     entry #writeTo   menulis data pada suatu offset, di dalam ukuran saat ini
++     entry #growTo   memperpanjang berkas dan memetakannya ulang ke ukuran yang lebih besar; ukuran yang lebih kecil tidak berpengaruh
++     entry #flush   memaksa perubahan pemetaan ditulis ke berkas
++     entry #expanse   view posisional bersama, untuk konsumen yang ditulis terhadap `Expanse` milik zephyrine
++   entry .apply   `ram(offset, length)`: pembacaan posisional, pada handle yang memberi hak akses `Read`
++   entry .update   `ram(offset) = data`: penulisan posisional, pada handle yang memberi hak akses `Write`
++   entry .grow   `ram.grow(size)`: memperluas pemetaan agar penulisan melewati ujung lama dapat dialamatkan, pada handle yang memberi hak akses `Write`
++   entry .RamOpenable   instans `Openable` di balik `path.open[Ram](mode)`
+
+@ 0 6 0 1e5cd88e3a93ce2604143add8a6a04e7
++         Membuat berkas bernama itu, memperluasnya hingga ukuran tersebut, memetakannya
++         baca-tulis untuk cakupan, dan menghapusnya bila cakupan gagal. `CreateFlag.Parents`
++         dan `CreateFlag.Replace` dihormati; `Size` yang tidak ada atau tidak positif adalah
++         `Unsupported`, dan berkas yang sudah ada tanpa `Replace` adalah `AlreadyExists`.
++     entry #create   membuat, menentukan ukuran, dan memetakan berkas, lalu menjalankan blok dengan sebuah `RamHandle`
++   entry .creatable   `path.create[Ram](…)` untuk path platform apa pun, yang memerlukan backend dan `Tactic[Io.Error]`
 
 @ 2 0 0 02b218ae7b6f526e108076f3b0e98821
 +   entry .Flag   flag-flag `create[Ram]`: `Size(bytes)`, ukuran berkas yang dipetakan, yang wajib ada

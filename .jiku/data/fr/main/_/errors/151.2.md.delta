@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 084b6c0e3c6cf6ad0d04fdee63ad8ce5
++ Levée à la compilation par la macro `simd` de Phalanx lorsque la lambda d'une boucle donne une voie
++ comme résultat.

@@ -1,90 +1,80 @@
 jiku 2 language
 
-@ 0 13 0 0fd545003e0002400e4fd751921d8070
-+     - `cataclysm.core`: `Css`와 그 노드, 오류, 키워드, `Css.Convertible`. 선택자
-+       모델(`SelectorList`, `Selector`, `Selector.Compound`, `Selector.Simple`, …). 속성
-+       데이터셋(`Css.Property`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`, `Css.Outcome`).
-+       단위(`Px`, `Rem`, `Vw`, `Pct`, `Deg`, `Fr`, …). `css"…"` 보간자. `classes`와 `ids` 확장.
-+       그리고 `formatting`과 `construables` 패키지. JVM, Scala.js, Scala Native용으로
-+       컴파일됩니다.
-+     - `cataclysm.fonts`: `Web` 매체와 그 서체 프로비전(`Web.linked`, `Web.imported`,
-+       `Web.local`, 일반 글꼴 계열), `FontFace`, `Css.fontFace`와 `Css.fontFaces`, 그리고
-+       phoenicia `Face`나 `Font`를 그것을 선택하는 `Css.Style`로 바꾸는 `style` 확장.
-+     - `cataclysm.html`: honeycomb 바인딩. `inlineStyle`은 `Css.Style`을 `style` 속성으로 쓸 수
-+       있게 하고, `cssBindings.checkedBinding`과 함께 쓰는 `Styles`는 코드가 컴파일될 때
-+       템플릿의 모든 클래스 이름과 id 이름을 클래스패스에 있는 스타일시트와 대조해 검사합니다.
+@ 0 5 0 0b1006728723865a093be83d3d61e6e1
++     거의 모든 것이 `soundness` 우산 모듈로 내보내집니다. `formatting`, `construables`,
++     `cssBindings` 패키지는 우산 모듈 자체의 같은 이름 패키지와 합쳐지며, `import soundness.*`는
++     given을 임포트하지 않으므로 그 given들은 이름으로 임포트합니다. 프로그램은 스타일시트를
++     렌더링하기 전에 `import formatting.indentedCssFormatting`(또는 `compactCssFormatting`)을
++     쓰고, 클래스 이름 검사를 켜려면 `import cssBindings.checkedBinding`을 씁니다.
 
-% 0 1 0 1fbf8f5ed1c9f70c03c8d7bf7e1749cd
+@ 0 1 0 1ff77a0d22633afa1b153af92d41305e
++     `SyntaxMatching`, `attributeFor`, 그리고 `CssPixel`부터 `CssFlex`까지의 차원은 내보내지지 않습니다.
 
-% 0 1 0 0107cd16a484ffd314ed180941184e54
+@ 0 7 0 0c9a9636d3c834e90dca082070e75a55
++         데이터셋이 모르는 속성은 컴파일 오류(_cataclysm: `name` is not a known CSS
++         property_)이고, 종류가 잘못된 값도 컴파일 오류(_cataclysm: a `length` value is not
++         valid for the `color` property_)입니다. 맨 선언만 있는 `css"…"` 리터럴
++         (`css"color: red; width: 4px"`)도 `Css.Style`이며, 두 스타일은 `+`로 결합됩니다.
++         `cataclysm.html`과 함께라면 `Css.Style`은 honeycomb `style` 속성으로 직접
++         받아들여지며(`inlineStyle`), `cataclysm.fonts`의 `style` 확장 메서드는 phoenicia
++         `Face`를 고르는 스타일을 만듭니다.
 
-@ 0 4 0 150b511839fd85171d3cb4541b793ef4
-+         `<line-width> || <line-style> || <color>` 같은 값 정의 구문 문자열(MDN 데이터셋에서
-+         모든 속성의 허용 값을 기술하는 표기법)을 파싱한 형태로, `Css.Syntax.Matcher`가
-+         구체적인 값을 이에 대조합니다. `Css.Property#grammar`가 속성의 `Css.Syntax`입니다.
+@ 0 1 0 18b533cb3608bef204f7818abfd85e38
++       label 값에 치환된 색과 길이
 
-% 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
+@ 0 7 0 1ef81ded9e3b356f04ae83bbc6c9c4da
++         여덟 종류의 단순 선택자를 나타내는 열거형입니다. `Universal(namespace)`는 선택적
++         네임스페이스 `Prefix`를 갖는 `*`이고, `Type(namespace, name)`은 `div`나 `svg|rect` 같은
++         요소 이름이며, `Id(name)`은 `Name[DomId]` 타입의 id 선택자(해시와 이름)이고,
++         `Class(name)`은 `Name[CssClass]` 타입의 클래스 선택자(점과 이름)입니다. `Nesting`은 중첩된
++         규칙의 `&`이고, `Attribute(namespace, name, test)`는 `^="https" i` 같은 선택적
++         `AttributeTest`를 갖는 `[name]`이며, `PseudoClass(name, argument)`는 선택적
++         `PseudoArgument`를 갖는 `:hover`나 `:nth-child(2n+1)`이고, `PseudoElement(name,
++         argument)`는 `::before`입니다.
 
-% 0 1 0 0950430f7dc0174f0b2f31da7ba65daa
+@ 0 26 0 15402a6f272e8221042c22236f5e8554
++ entry .Rem   루트 요소의 글꼴 크기 하나, `Quantity[Rems[1]]`: `2.0*Rem`은 `2rem`으로 렌더링됨
++ entry .Ex   요소 폰트의 x-높이 하나, `Quantity[Exs[1]]`: `ex`로 렌더링됨
++ entry .Ch   요소 폰트의 `0` 전진 폭 하나, `Quantity[Chs[1]]`: `ch`로 렌더링됨
++ entry .Vw   뷰포트 너비의 1퍼센트, `Quantity[ViewportWidths[1]]`: `vw`로 렌더링됨
++ entry .Vh   뷰포트 높이의 1퍼센트, `Quantity[ViewportHeights[1]]`: `vh`로 렌더링됨
++ entry .Vmin   뷰포트의 짧은 변의 1퍼센트, `Quantity[ViewportMins[1]]`: `vmin`으로 렌더링됨
++ entry .Vmax   뷰포트의 긴 변의 1퍼센트, `Quantity[ViewportMaxes[1]]`: `vmax`로 렌더링됨
++ entry .Cm   1센티미터, quantitative `Metres`로: `3.0*Cm`은 `30mm`로 렌더링됨
++     새 타입이 아니라 `Metres`의 편리한 크기입니다. `3.0*Cm == 0.03*Metre`이며, 모든 물리적
++     길이는 `Css.Convertible.metres`를 통해 밀리미터로 렌더링됩니다.
++ entry .Mm   1밀리미터, quantitative `Metres`로: `10.0*Mm`은 `10mm`로 렌더링됨
++ entry .Pt   타이포그래피 포인트 하나, `Quantity[Points[1]]`: `pt`로 렌더링됨
++     quantitative의 `Points`이므로 인치, 파이카, 미터와 상호 변환됩니다.
++ entry .Pc   1파이카, `Quantity[Picas[1]]`: `pc`로 렌더링됨
++ entry .Pct   1퍼센트, `Quantity[Percents[1]]`: `50.0*Pct`는 `50%`로 렌더링됨
++     숫자가 아니라 새 차원입니다. 백분율은 길이나 `Double`에 더할 수 없으며,
++     `Css.Convertible.percents`는 이를 주제 `"percentage"`로 렌더링합니다.
++ entry .S   1초, quantitative `Seconds`로: `1.5*S`는 `1500ms`로 렌더링됨
++     시간은 어떤 크기로 썼든 밀리초로 렌더링됩니다.
++ entry .Ms   1밀리초, quantitative `Seconds`로: `200.0*Ms`는 `200ms`로 렌더링됨
++ entry .Deg   1도, `Quantity[Degrees[1]]`: `90.0*Deg`는 `90deg`로 렌더링됨
++     각도는 서로 변환되지 않는 새 차원들입니다. `1.0*Deg + 1.0*Rad`는 컴파일되지 않습니다.
++ entry .Rad   1라디안, `Quantity[Radians[1]]`: `rad`로 렌더링됨
++ entry .Turn   한 바퀴, `Quantity[Turns[1]]`: `0.5*Turn`은 `0.5turn`으로 렌더링됨
++ entry .Fr   그리드 트랙 여유 공간의 한 비율, `Quantity[Flexes[1]]`: `2.0*Fr`은 `2fr`로 렌더링됨
 
-@ 2 1 0 12982995d308d5221b6669f29f66e9c2
-+   entry .Property   MDN 데이터셋에서 가져온 CSS 속성의 정의: 이름과 값 문법
+@ 0 15 0 0f6ede2a26e40f690fdf5691fcfa7d20
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로에 안정적인 거처를 주기 위해 존재합니다.
++   entry .expand   `css"…"` 뒤의 매크로: 확장 시점에 리터럴을 파싱하고 `Css` 또는 `Css.Style`로 다시 만듦
++       각 치환 자리에 감시 값을 넣어 리터럴 부분들을 잇고, 컴파일 타임에 전체를 파싱하고
++       검증한 뒤(결함은 그 줄과 열에서 보고됩니다), 노드들을 표현식으로 다시 스플라이스합니다.
++       치환 하나만으로 된 선언 값은 타입 있는 값이 되어 `propertyIssue`를 통해 속성과 대조해
++       검사되며, 선택자 안의 치환은 `Name[CssClass]`나 `Name[DomId]`여야 합니다.
++   entry .style   `Css.Style(property = value, …)` 뒤의 매크로
++       각 리터럴 이름의 camelCase를 풀어 속성으로 바꾸고, 값의 `Css.Convertible`을 소환하고,
++       속성이 그 변환 가능 타입의 주제를 받아들이는지 검사한 뒤, `Css.Style.of`를 내보냅니다.
++   entry .topicOf   `Css.Convertible` 인스턴스의 타입이 지니는 값 정의 주제, 또는 빈 값
++   entry .propertyIssue   속성이 어떤 주제의 값을 받아들이면 `Unset`, 그렇지 않으면 그 이유를 말하는 메시지
++       알 수 없는 속성, 또는 속성의 문법이 거부하는 주제의 견본(`"length"`에는 `1px`,
++       `"color"`에는 `#000000`, …)입니다. 주제 `"*"`는 알려진 모든 속성에 대해 받아들여지며,
++       견본이 없는 주제는 검사하지 않습니다.
 
-% 3 1 0 1b7e14b261ad36921b5cd174f06e6ab9
-
-@ 4 5 0 0047ccc0e65ae17d06b3e470d0a2193e
-+         알려진 모든 CSS 속성(빌드 시점에 MDN `css/properties.json` 데이터셋(CC0)에서 라이브러리로
-+         컴파일된 육백 개 이상)은 `#name`과 `#syntax`(원시 값 정의 구문 문자열)로 된
-+         `Css.Property`이며, `#grammar`는 이를 필요할 때 `Css.Syntax`로 파싱합니다.
-+         `Css.Property.of(name)`은 속성 하나를 조회하고, `.all`은 표 전체이며 `.list`는 같은 것을
-+         데이터셋 순서로 담습니다.
-
-% 10 3 0 006244b2ab91f0b11b9c20447ca7d82e
-
-% 13 1 0 1802bce63d24ecab1d6151fd664b9512
-
-% 15 1 0 053bcf0037026308105ba6403d2303e8
-
-% 16 1 0 0e22b9e94c0bbc241080299a24ac7fb8
-
-% 17 1 0 0be93fbdfd8c5d831f15930a552e91e6
-
-% 18 1 0 17afd4104d2d812211bd13d5d4964fd5
-
-% 19 1 0 1642c12286ef0884137e4671255e2416
-
-% 20 1 0 1063b8c4ba63402e1a49651e1dba94a9
-
-@ 22 2 0 1bbc563b52ede8ce0a034e1ba2ea3195
-+         사용자 정의 속성(`--name`)은 정의 없이도 유효하며 호출자의 책임입니다. `of`는 이에 대해
-+         `Unset`을 반환합니다.
-
-% 24 1 0 1aefd1a078ddd9e0186aa6b2e09872f9
-
-% 25 1 0 1bbfbe7252c2e68b12176065e25ee4d1
-
-@ 26 9 0 1b3f8f47d58baa88109a48edaf781d6e
-+     entry .list   알려진 모든 속성, 데이터셋 순서대로
-+     entry .all   알려진 모든 속성, `Dictionary`에서 이름을 키로 함
-+     entry .descriptors   at-규칙의 알려진 모든 서술자, `Dictionary`에서 `rule/descriptor`를 키로 함
-+     entry .descriptor   `font-face`의 `src` 같은 at-규칙 서술자의 정의, 또는 `Unset`
-+     entry .descriptive   at-규칙이 데이터셋이 정의하는 서술자를 블록에 담는 규칙인지 여부
-+     entry .of   이름 붙은 속성의 정의, 인식되는 속성이 아니면 `Unset`
-+     entry #name   케밥 케이스로 쓴 속성의 이름
-+     entry #syntax   데이터셋이 쓰는 그대로의 값 문법, `<length> | auto`
-+     entry #grammar   `Css.Syntax`로 파싱한 값 문법, 처음 쓸 때 계산됨
-
-@ 0 5 0 16d37f7abcb025d71e17d6f704e35492
-+   entry #check   값을 속성의 문법에, 또는 `Css.Syntax`에 직접 대조함
-+       오버로드가 둘 있습니다. `check(property: Css.Property, value)`는 속성의 파싱된 문법을
-+       쓰고, `check(grammar: Css.Syntax, value)`는 임의의 문법을 씁니다. 둘 다
-+       `Tactic[Css.Error]`가 필요하며, 이는 값의 텍스트를 토큰화할 수 없을 때(종료되지 않은
-+       문자열)에만 발생합니다.
-
-% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
-
-% 10 1 0 08f79e7e489536700295b441ed93ec1a
-
-% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
-
-% 0 1 0 11359972151d51731cbec51fb9d81074
+@ 0 2 0 0347767ff5bd39730618f47153a22bba
++     결과는 `Css.Style`이므로 `+`로 다른 스타일과 이어지며, `inlineStyle`을 통해 honeycomb
++     `style` 속성으로 쓰입니다.

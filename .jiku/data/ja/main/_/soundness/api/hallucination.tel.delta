@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 11 0 0f94398b6f18ebc811c165d8a54b5e33
++       認識を行うオーバーロードの結果は、
++       形式の幻の型を持たない素の `Raster` である。
++       形式は実行時の事実なので、書き出す前に `to[Png]` で形式を与えなければならない。
++   entry .streamable   `Raster in <format>` を形式のバイト列として書く：`raster.read[Data]`
++       形式の幻の型を持つラスターを `Streamable by Data` にする given である。
++       `Raster in Png` を `Data` として読むと `Png` のコーデックを通してエンコードされ、
++       同じラスターを `to[Jpeg]` を通して読むと JPEG としてエンコードされる。
++       スコープに `<format> is Rasterizable` が必要であり、これは各形式のコンパニオンが提供するので、インポートは不要である。
++       形式の幻の型を持たないラスターは、`to[Format]` が形式を与えるまで書き出せない。
++       エンコードされる形は 8 ビットのトゥルーカラーであり、ラスターのレイアウトと形式（`Rasterizable#alpha`）の両方がアルファを持つ場合はアルファを伴う。
++       JPEG と BMP はアルファを捨て、GIF は 256 色のパレットに量子化する。
+
+@ 0 25 0 1cd1dfc13482d79b02c20525d99d9745
++   entry #name   `javax.imageio` が知っている形式の名前：`PNG`、`JPEG`、`WEBP`、`GIF`、`BMP`
++       `Raster.Error` のメッセージで使われ、
++       JVM では `javax.imageio` のリーダーとライターを選ぶのに使われる。
++   entry #mediaType   形式のメディアタイプ：`image/png`、`image/jpeg`、`image/webp`、`image/gif`、`image/bmp`
++       `Raster in <format>` が HTTP の本文であるとき、それとして配信されるもの。
++   entry #alpha   エンコードされた形がアルファチャンネルを持てるかどうか
++       PNG、GIF、WebP では `true`、JPEG と BMP では `false` であり、
++       後者のエンコーダーはラスターのアルファを捨てる。
++       アルファを持てる形式でも、アルファを書くのはラスターのレイアウトもアルファチャンネルを持つときだけである。
++   entry #decode   この形式のバイト列を `Raster` にデコードし、失敗すれば `Raster.Error` を発生させる
++       コーデックの生の入口である。画像全体のバイト列を、8 ビットの `Rgb` または `Rgba` のレイアウトを持つラスターにする。
++       `Tactic[Raster.Error]` が必要である。
++       通常は `data.read[Raster in Png]` でこれに到達する。`#read` は任意のストリーミング可能なソースについて同じことを行う。
++   entry #encode   レイアウトにかかわらず、ラスターをこの形式のバイト列としてエンコードする
++       すべてのラスターは出力時に 8 ビットのトゥルーカラーに縮尺し直され、
++       形式とレイアウトの両方がアルファを持つ場合はアルファを伴う。
++       通常は `raster.to[Png].read[Data]` でこれに到達する。
++   entry #sniff   データがこの形式のマジックバイトで始まるかどうか
++       最初の数バイトだけを読み、デコードはしない。`Png().sniff(jpegBytes)` は `false` であり、
++       `Png().sniff(truncatedPng)` は `true` になりうる。
++       `Raster.Formats#recognise` は各候補に順に尋ねる。
++   entry #read   任意のストリーミング可能なソースを `Raster in <this format>` として読む
++       `Png().read(file)` は、`Streamable by Data` である任意のソースについて、それを丸ごと読んで `#decode` でデコードし、結果を `Raster in Png` と型付けする。
++       `Tactic[Raster.Error]` が必要である。
++       `Raster.aggregable` の given は、`source.read[Raster in Png]` のためにこれを呼ぶ。
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       JVM では、`hallucination.png` は `javax.imageio` を通してデコードとエンコードを行う。
++       Scala.js と WASI では、
++       pneumatic の `Zlib` の上に作られた純粋な Scala のコーデックを使う。
++       デコードは、すべての必須チャンクとカラータイプ（グレースケール、トゥルーカラー、パレット、それぞれアルファの有無）、
++       1 から 16 のビット深度（16 ビットのサンプルは上位バイトに縮められる）、五つすべてのフィルター、
++       `tRNS` による透過、Adam7 のインターレースを扱い、各チャンクの CRC を検証して、
++       一致しなければ理由 `BadCrc` の `Raster.Error` を発生させる。
++       エンコードは 8 ビットのトゥルーカラーを書き、ラスターのレイアウトがアルファを持てばアルファも書き、
++       各走査線のフィルターを絶対差の和が最小になるように選ぶ。二つの実装はピクセル単位で一致する。

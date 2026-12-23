@@ -1,88 +1,95 @@
 jiku 2 language
 
-@ 0 29 0 0cdafe98d90bd4891815728287b592fe
-+     entry .Reason   alasan operasi gagal: `Cyclic`, atau `NodeMissing(node)`
-+         Sebuah enum dengan `number` (1 untuk `NodeMissing`, 2 untuk `Cyclic`), dengan setiap
-+         case berupa `Clarification` yang dikutip oleh pesan galat itu.
-+     entry .communicable   menyajikan sebuah alasan sebagai pesannya
-+     entry #reason   `Dag.Error.Reason`: `Cyclic` atau `NodeMissing(node)`
-+   entry .nodal   instans `Nodal`: node-node sebuah `Dag` dan successor setiap node
-+       Berada dalam cakupan implisit melalui objek pendamping. `nodes` adalah node-node dalam
-+       urutan pemberiannya, `successors(n)` adalah node-node yang ditunjuk `n` (kosong untuk node
-+       yang tidak dimiliki graf), dan `has` adalah pencarian map, tidak pernah pemindaian.
-+   entry .bidirectional   instans `Bidirectional`, yang digerbangi oleh `Dysasymptotic.LinearScan`
-+       Sebuah `Dag` hanya menyimpan arah maju, sehingga predecessor-nya berasal dari transpos yang
-+       dihitung sekali per nilai dengan memindai setiap sisi. Karena itu, instans ini menerima
-+       `Dysasymptotic.LinearScan`, yang diakui dengan `import dysasymptotics.linearScan`, yaitu
-+       apa yang dibutuhkan ekstensi generik `predecessors` pada sebuah `Dag`. `Topology` yang beku
-+       menjawab pertanyaan yang sama tanpa gerbang itu.
-+   entry .topological   penanda yang menjamin bahwa sebuah `Dag` tidak memuat siklus
-+       Instans `Topological`, dalam cakupan implisit. Inilah yang mengizinkan sebuah `Dag` masuk ke
-+       `linearized`, `reduction`, `traversal`, dan `layered` melalui ekstensi-ekstensi generik,
-+       dan ke diagram-diagram `dendrology`.
-+   entry .traversable   sebuah `Dag` sebagai koleksi node-node-nya, dalam urutan topologis
-+       Instans `Traversable`, sehingga `dag.each`, `dag.fold`, `dag.to[List]`, dan kosakata
-+       koleksi lainnya melihat node-node itu dengan setiap node setelah dependensinya.
-+   entry .inclusive   `dag.has(node)`: apakah node itu ada di dalam graf
-+   entry .countable   `dag.size` dan `dag.nil`: berapa banyak node, dan apakah tidak ada sama sekali
-+   entry #map   `dag.map(lambda)`: mengganti nama node-node, menghasilkan sebuah `Digraph`
-+       Sebuah metode, dan bukan instans `Mappable`, karena node-node baru dibedakan oleh instans
-+       `Discernible` yang ditemukan untuknya di tempat pemanggilan ditulis. Dua node dapat
-+       dipetakan menjadi satu, yang menyatukan sisi-sisinya dan dapat menutup sebuah siklus,
-+       sehingga hasilnya bukan `Dag` sampai `acyclic` memeriksanya.
+@ 0 4 0 1b34432b7d165acf0c81648966ac171e
++     Setiap sisi dibaca sebagai **dependensi**: `a -> b` berarti `a` bergantung pada `b`,
++     sehingga `successors` sebuah node adalah dependensinya, `predecessors`-nya adalah
++     node-node yang bergantung padanya, `sources` adalah node-node yang tidak bergantung pada
++     apa pun (tempat sebuah build dimulai), dan `sinks` adalah node-node yang tidak menjadi
++     tumpuan apa pun. Urutan topologis mendaftar setiap node *setelah* dependensinya.
 
-!   entry .apply   a `Digraph` from edges, from nodes with their successors, from a node set and a function, or from a `Map`
-!       The same four shapes as `Dag.apply`, with no cycle check and no error: `Digraph(a -> b,
-!       …)` from edges (both ends become nodes, in order of first appearance), `Digraph(a ->
-!       Set(b, c), …)` from each node with its successors (a successor with no entry becomes a
-!       node), `Digraph(nodes)(node => successors)` from a node set and a function, and
-!       `Digraph(adjacency)` from a `Map[node, Set[node]]`, closed over every target.
-!   entry .nodal   the `Nodal` instance: a `Digraph`'s nodes and each node's successors
-!       In implicit scope through the companion; `has` is a map lookup.
-!   entry .bidirectional   the `Bidirectional` instance, gated on `Dysasymptotic.LinearScan`
-!       Predecessors come from a transpose computed once per value by scanning every edge, so the
-!       instance needs `import dysasymptotics.linearScan` to resolve.
-!   entry .traversable   a `Digraph` as a collection of its nodes, in the order they were given
-!   entry .inclusive   `graph.has(node)`: whether the node is in the graph
-!   entry .countable   `graph.size` and `graph.nil`
-!   entry #map   `graph.map(lambda)`: renames the nodes, uniting the edges of any two which merge
-!   entry #nodes   every node, as a set
-!   entry #successors   the nodes a node points at, or the empty set for an absent node
-!   entry #edges   every edge as a `(from, to)` pair
-!   entry #sources   the nodes with no successors: those depending on nothing
-!   entry #sinks   the nodes with no predecessors: those nothing depends on
-!       One pass over the edges; no acknowledgment is needed, as the question is whole-graph.
-!   entry #invert   the same graph with every edge reversed
-!   entry #digraph   this graph itself
-!       So that code written against the `Dag`/`Digraph` surface can ask either for its `Digraph`.
-!   entry #including   the graph with a node added, with no edges, if it was absent
-!   entry #add   the graph with the edge `from -> to` added, unchecked
-!       A new target becomes a node. `+` takes the edge as a pair.
-!   entry #+   `graph + (from -> to)`: the edge added
-!   entry #++   `graph ++ other`: the union of two graphs' nodes and edges
-!   entry #remove   the graph with the edge `from -> to` removed, both nodes kept
-!   entry #-   `graph - node`: the node and every edge at either end of it dropped
-!       Needs `Dysasymptotic.LinearScan`.
-!   entry #bypass   the node dropped, with each of its predecessors rerouted to each of its successors
-!       Every path through the node survives. Needs `Dysasymptotic.LinearScan`.
-!   entry #bypassAll   several nodes bypassed one after another
-!       A `Set` of nodes, not a predicate; connectivity through a run of dropped nodes is
-!       preserved. Needs `Dysasymptotic.LinearScan`.
-!   entry #subgraph   the subgraph induced by a set of nodes: those nodes and the edges among them
-!       Needs `Dysasymptotic.LinearSize`.
-!   entry #reachable   everything a node reaches, itself included; raises `Dag.Error` for an absent node
-!       Total on a cyclic graph: `Digraph(1 -> 2, 2 -> 1).reachable(1)` is `Set(1, 2)`.
-!   entry #descendants   the subgraph a node reaches, itself included; raises `Dag.Error` for an absent node
-!   entry #ancestors   the subgraph that reaches a node, itself included; raises `Dag.Error` for an absent node
-!       Needs `Dysasymptotic.LinearScan`.
-!   entry #lineage   the subgraph of everything a node reaches and everything that reaches it
-!       Needs `Dysasymptotic.LinearScan`; raises `Dag.Error` for an absent node.
-!   entry #cycle   a cycle, if the graph has one: nodes each pointing at the next, ending where it began
-!       `Unset` for an acyclic graph; otherwise a `List` whose first and last nodes are the same
-!       and whose every consecutive pair is an edge. Found by a depth-first search which also
-!       catches a cycle closed through a node an earlier branch had already finished.
-!   entry #acyclic   the graph as a `Dag`, after the one check; raises `Dag.Error` if there is a cycle
-!       O(n + e), once: the `Dag` it answers never checks again.
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 8 0 1e24884446f89e5b1dc82c916e01b72b
++     Sebuah `Dag` atau `Digraph` hanya menyimpan arah maju, sehingga menemukan predecessor sebuah
++     node berarti memindai setiap sisi. Operasi-operasi yang memerlukannya — `predecessors`,
++     `ancestors`, `lineage`, `bypass`, `bypassAll`, dan `-` — digerbangi oleh
++     `Dysasymptotic.LinearScan`, yang diakui dengan `import dysasymptotics.linearScan`;
++     `subgraph`, yang membangun ulang seluruh map untuk pilihan node yang terbatas, digerbangi
++     oleh `Dysasymptotic.LinearSize` (`import dysasymptotics.linearSize`). Suntingan atas satu
++     sisi atau node (`add`, `+`, `including`, dan `remove`) menyalin graf, dan digerbangi oleh
++     `Dysasymptotic.LinearEdit` (`import dysasymptotics.linearEdit`). Sebuah `Topology` disunting
++     di tempat dan, ketika beku, menyimpan kedua arah, sehingga tidak memerlukan satu pun darinya.
+
+% 5 1 0 15e17d61666907f811b3e11b1b13bd95
+
+@ 0 8 0 045b2c7485cb6ad019e3796b8db46e08
++         Galat `↯/s.72.1`, _the DAG operation failed because `reason`_, dengan alasan yang
++         dinomori di dalamnya. `Reason.Cyclic` (`↯/s.72.1.2`, _the graph contains a cycle_) dimunculkan
++         oleh factory pemeriksa `Dag(…)`, oleh `acyclic` pada graf apa pun, oleh `Dag#add` untuk
++         sisi yang targetnya sudah menjangkau sumbernya, dan demikian pula oleh `Topology#add`;
++         graf yang sedang disunting dibiarkan tidak berubah. `Reason.NodeMissing(node)` (`↯/s.72.1.1`,
++         _the node `node` is not present in the graph_) dimunculkan oleh `reachable`,
++         `descendants`, `ancestors`, dan `lineage` untuk node yang tidak dimiliki graf — pada
++         `Dag`, `Digraph`, maupun melalui ekstensi generik — dengan node disajikan melalui
++         `toString`-nya.
+
+@ 0 13 0 0d1c95d82b2744f01fecc447cdd7e0d7
++   entry #thaw   `Topology[node]^` yang dapat disunting, berisi node-node dan sisi-sisi graf ini
++       Sama dengan `Topology(dag)`: topologi baru yang dimiliki secara eksklusif, disunting di
++       tempat dengan `add`, `remove`, dan `bypass`, lalu dikembalikan sebagai `Dag` dengan
++       `Dag(topology)` atau `Topology.freeze`. Bentuk yang tepat untuk banyak suntingan, yang di
++       sana masing-masing memakan sekitar satu mikrodetik, dibandingkan pemeriksaan seukuran
++       jangkauan pada `Dag#add`.
++   entry #including   graf dengan sebuah node ditambahkan, tanpa sisi, jika node itu belum ada
++       Memerlukan `Dysasymptotic.LinearEdit`.
++   entry #add   graf dengan sisi `from -> to` ditambahkan; memunculkan `Dag.Error` jika sisi itu akan menutup sebuah siklus
++       `from` bergantung pada `to`. Satu-satunya cara sebuah sisi dapat menutup siklus adalah
++       jika `to` sudah menjangkau `from` (atau `from == to`), yang diperiksa dengan pencarian atas
++       jangkauan `to` — sehingga biayanya sebesar jangkauan itu. Graf itu kemudian disalin, yang
++       memerlukan `Dysasymptotic.LinearEdit` (`import dysasymptotics.linearEdit`). Target baru
++       menjadi sebuah node. Hasilnya adalah `Dag`; `+` adalah bentuk yang tidak diperiksa, yang
++       menghasilkan `Digraph`.
+
+% 5 1 0 155b5a866342eeaa05e1b6b66b516605
+
+@ 0 17 0 0be8cec8f78634200978856a80feb2e1
++   entry #+   `dag + (from -> to)`: edge yang ditambahkan tanpa pemeriksaan, sebagai `Digraph`
++       Hasilnya dapat memuat siklus, sehingga berupa `Digraph`; `acyclic` memeriksanya kembali
++       menjadi `Dag`, dan `cycle` menampilkan saksinya jika ada. `add` adalah bentuk yang diperiksa.
++       Memerlukan `Dysasymptotic.LinearEdit`.
++   entry #++   `dag ++ other`: gabungan node dan edge dari dua graf, sebagai `Digraph`
++       Dua graf asiklik dapat bergabung menjadi graf siklik, sehingga hasilnya berupa `Digraph`.
++   entry #remove   graf dengan edge `from -> to` dihapus, kedua node dipertahankan
++       Tidak berubah jika edge itu tidak ada. Menghapus edge tidak dapat menciptakan siklus,
++       sehingga hasilnya berupa `Dag`. Memerlukan `Dysasymptotic.LinearEdit`.
++   entry #-   `dag - node`: node itu beserta setiap edge di kedua ujungnya dibuang
++       Memerlukan `Dysasymptotic.LinearScan` (`import dysasymptotics.linearScan`), karena edge yang
++       menunjuk ke node itu ditemukan melalui transpos. Dependen dari node itu kehilangan dependensi
++       tersebut dan tidak memperoleh dependensi lain; `bypass` adalah bentuk yang merutekan ulang
++       mereka.
++   entry #bypass   node itu dibuang, dengan setiap dependennya dirutekan ulang ke setiap dependensinya
++       Setiap path yang melalui node itu tetap bertahan: setiap pendahulu memperoleh setiap suksesor
++       sebagai dependensi langsung. Hal ini tidak dapat menciptakan siklus, karena setiap pendahulu
++       sudah menjangkau setiap suksesor melalui node itu. Memerlukan `Dysasymptotic.LinearScan`.
+
+@ 0 14 0 17ce89a9811243651e78c4e8e7799cde
++   entry #layered   graf yang disusun dalam lapisan untuk digambar, sebagai `Layering`
++       Setiap node ditempatkan pada sebuah lapisan, dependensi di atas dependen, dan setiap lapisan
++       diurutkan untuk mengurangi persilangan antara tautan yang menghubungkannya dengan
++       lapisan-lapisan tetangganya — pendekatan berlapis Sugiyama, sebagaimana `dot` dari GraphViz
++       menggambarnya. `Ranking` dalam cakupan menentukan lapisannya: bawaan dari objek
++       pendamping, `Ranking.LongestPath`, menempatkan setiap node satu lapisan di bawah dependensi
++       terdalamnya; `import rankings.balancedRanking` menarik setiap node yang memiliki dependen
++       turun ke lapisan di atas dependen terdangkalnya. `LayeredDagDiagram` dari `dendrology`
++       merender hasilnya.
++   entry #traversal   sebuah nilai untuk setiap node, dihitung dari nilai-nilai dependensinya
++       `dag.traversal[result]((dependencyValues, node) => …)` mengunjungi node-node dalam urutan
++       topologis, sehingga setiap pemanggilan lambda melihat nilai-nilai suksesor node itu yang
++       sudah dihitung sebagai `Set`, dan menjawab dengan `Map` dari setiap node ke nilainya. Inilah
++       bentuk sebagian besar pekerjaan atas graf dependensi — biaya sebuah build, batasan yang
++       dipropagasikan, set transitif yang diakumulasi — tanpa rekursi yang ditulis manual atau
++       pembukuan set kunjungan.
+
 @ 0 55 0 167fb3b3a887be45087051f9ab6f9daf
 +   entry .apply   sebuah `Digraph` dari edge, dari node beserta suksesornya, dari set node dan sebuah fungsi, atau dari sebuah `Map`
 +       Empat bentuk yang sama seperti `Dag.apply`, tanpa pemeriksaan siklus dan tanpa galat:
@@ -109,11 +116,14 @@ jiku 2 language
 +   entry #digraph   graf ini sendiri
 +       Agar kode yang ditulis terhadap permukaan `Dag`/`Digraph` dapat meminta `Digraph` dari keduanya.
 +   entry #including   graf dengan sebuah node ditambahkan, tanpa edge, jika node itu absen
++       Memerlukan `Dysasymptotic.LinearEdit`.
 +   entry #add   graf dengan edge `from -> to` ditambahkan, tanpa pemeriksaan
-+       Target baru menjadi node. `+` menerima edge sebagai pasangan.
++       Target baru menjadi node. `+` menerima edge sebagai pasangan. Memerlukan `Dysasymptotic.LinearEdit`.
 +   entry #+   `graph + (from -> to)`: edge yang ditambahkan
++       Memerlukan `Dysasymptotic.LinearEdit`.
 +   entry #++   `graph ++ other`: gabungan node dan edge dari dua graf
 +   entry #remove   graf dengan edge `from -> to` dihapus, kedua node dipertahankan
++       Memerlukan `Dysasymptotic.LinearEdit`.
 +   entry #-   `graph - node`: node itu beserta setiap edge di kedua ujungnya dibuang
 +       Memerlukan `Dysasymptotic.LinearScan`.
 +   entry #bypass   node itu dibuang, dengan setiap pendahulunya dirutekan ulang ke setiap suksesornya
@@ -137,54 +147,6 @@ jiku 2 language
 +   entry #acyclic   graf itu sebagai `Dag`, setelah satu kali pemeriksaan; memunculkan `Dag.Error` jika ada siklus
 +       O(n + e), sekali: `Dag` yang dijawabnya tidak pernah memeriksa lagi.
 
-!   entry .countable   `frozen.size` and `frozen.nil`
-!   entry .grown   an `Int` array copied into a larger one; a helper of the implementation
-!       Not for direct use. The growth helpers live on the companion rather than the class so
-!       that the separation checker sees only their arguments.
-!   entry .grownLongs   a `Long` array copied into a larger one; a helper of the implementation
-!   entry .grownRefs   an `AnyRef` array copied into a larger one; a helper of the implementation
-!   entry .grownFlags   a `Boolean` array copied into a larger one; a helper of the implementation
-!   entry #size   how many nodes the topology currently has
-!   entry #edgeCount   how many edges the topology currently has
-!   entry #has   whether a node is in the topology, by a hash probe
-!   entry #add   adds a node, or adds the edge `from -> to`, raising `Dag.Error` if it would close a cycle
-!       On an editable handle only. `add(node)` adds a node at the end of the order, if absent,
-!       and answers its internal id; `add(from, to)` adds the edge (`from` depends on `to`), adding
-!       either node if absent. If `to` ranks below `from` already nothing moves; otherwise the
-!       dependants of `from` and the dependencies of `to` which lie between the two are reordered
-!       — and if that search meets `to` among `from`'s dependants, the edge would close a cycle:
-!       `Dag.Error` (`Reason.Cyclic`) is raised through the `Tactic[Dag.Error]` in scope and the
-!       graph is left exactly as it was. A duplicate edge is ignored.
-!   entry #remove   drops a node and every edge at either end of it
-!       On an editable handle only. Unknown nodes are ignored.
-!   entry #bypass   drops a node, rerouting each of its dependants to each of its dependencies
-!       On an editable handle only. No reordering can be needed, since every dependant already
-!       ranks above every dependency.
-!   entry #reachable   everything a node reaches, itself included; the empty set for an absent node
-!       A depth-first walk of the out-lists; unlike `Dag#reachable`, an absent node answers the
-!       empty set rather than raising.
-!   entry #reaches   whether one node reaches another, in O(1) once the reachability matrix exists
-!       `frozen.reaches(from, to)`: a single bit of the matrix, which is built on first use and
-!       kept on a frozen handle. `false` if either node is absent.
-!   entry #edges   every edge as a `(from, to)` pair
-!   entry #successors   the nodes a node points at, or the empty set for an absent node
-!   entry #predecessors   the nodes pointing at a node, from the in-lists kept for it
-!       No acknowledgment is needed: the topology stores both directions.
-!   entry #sources   the nodes with no successors, maintained as the graph changes
-!   entry #sinks   the nodes with no predecessors, maintained as the graph changes
-!   entry #linearized   the maintained topological order, dependencies first: a read, in O(n)
-!   entry #nodes   every node, as a set
-!   entry #closure   every implied edge made explicit, as a `Dag`, from the reachability matrix
-!       For a frozen handle. Each node's row of the matrix becomes its successor set.
-!   entry #reduction   the minimal graph with the same reachability, as a `Dag`, from the reachability matrix
-!       For a frozen handle. Aho, Garey and Ullman's method: visiting a node's successors by
-!       descending rank with a running union of their rows decides every edge in
-!       O(degree·n/64), so the reduction of a thousand-node graph takes a fraction of a
-!       millisecond.
-!   entry #invert   every edge reversed, as another frozen topology
-!       The reversed order is a valid order for the reversed edges, so the copy needs no
-!       reordering; `frozen.invert.linearized` is `frozen.linearized.reverse`.
-!   entry #snapshot   a persistent `Dag` of the current graph, without giving up the handle
 @ 0 48 0 036d264b845a79a01a1be94fa750db37
 +   entry .countable   `frozen.size` dan `frozen.nil`
 +   entry .grown   array `Int` yang disalin ke array yang lebih besar; pembantu implementasi
@@ -234,3 +196,40 @@ jiku 2 language
 +       Urutan yang dibalik adalah urutan yang valid bagi edge-edge yang dibalik, sehingga salinannya
 +       tidak memerlukan pengurutan ulang; `frozen.invert.linearized` adalah `frozen.linearized.reverse`.
 +   entry #snapshot   `Dag` persisten dari graf saat ini, tanpa menyerahkan handle
+
+@ 0 7 0 102d97f531338e2c11ff450bf964fe07
++       `graph is Bidirectional by node` menyatakan bahwa graf dapat menjawab node mana yang menunjuk
++       *ke* sebuah node — dependennya, menurut pembacaan dependensi — tanpa memindai setiap edge.
++       `Topology` yang beku dan `Hasse` menyimpan kedua arah dan memiliki instans yang tidak
++       dibatasi. `Dag` atau `Digraph` hanya menyimpan arah maju, dan instansnya dibatasi di balik
++       `Dysasymptotic.LinearScan`: menemukan pendahulu satu node di sana berarti mentranspos setiap
++       edge, biaya di luar cakupan pertanyaannya, yang harus diakui program melalui
++       `import dysasymptotics.linearScan`. Ekstensi `predecessors` tingkat paket memerlukan
++       instans ini.
+
+@ 0 10 0 17b70428c7fa6a7a1b42ff3669b27ed4
++       Hasil dari `Dag#layered` (dan ekstensi `layered` pada graf `Topological` mana pun). Setiap
++       node ditempatkan pada sebuah lapisan — oleh `Ranking.LongestPath`, satu lapisan di bawah
++       dependensi terdalamnya, sehingga source-source berbagi lapisan 0; atau, dengan
++       `import rankings.balancedRanking`, ditarik turun ke lapisan di atas dependen terdangkalnya —
++       dan edge yang membentang lebih dari satu lapisan melewati sebuah `Layering.Vertex.Virtual`
++       di setiap lapisan di antaranya, sehingga setiap tautan dalam hasilnya menghubungkan lapisan
++       yang bersebelahan. Verteks-verteks setiap lapisan kemudian diurutkan untuk mengurangi
++       persilangan antara tautan yang menghubungkannya dengan lapisan-lapisan tetangganya, melalui
++       sapuan median berbobot dan transposisi bersebelahan secara bergantian, hingga dua puluh
++       empat sapuan atau sampai gambarnya planar — metode Sugiyama, sebagaimana `dot` dari
++       GraphViz menggambarnya.
+
+@ 0 7 0 16adf391857b685e00ebbd640ecf0a26
++       Sebuah enum, diterima sebagai nilai kontekstual oleh `Dag#layered`, ekstensi `layered`, dan
++       `LayeredDagDiagram` dari `dendrology`. `LongestPath` menempatkan setiap node satu lapisan di
++       bawah dependensi terdalamnya, sehingga setiap node yang tidak bergantung pada apa pun berbagi
++       lapisan 0. `Balanced` dimulai dari situ lalu menarik setiap node yang memiliki dependen
++       turun ke lapisan di atas dependen terdangkalnya, yang memperpendek edge panjang dari source
++       yang hanya mengumpan sesuatu yang dalam. `default` dari objek pendamping adalah
++       `LongestPath`; `import rankings.balancedRanking` mengunggulinya.
+
+@ 0 3 0 09cee5138aa42778002f813ddadb925f
++       Tanpa impor itu, `deep.layered.rank(5)` bernilai 0.
++   entry .longestPathRanking   `Ranking.LongestPath`: setiap node satu lapisan di bawah dependensi terdalamnya
++   entry .balancedRanking   `Ranking.Balanced`: setiap node yang memiliki dependen ditarik turun ke lapisan di atas dependen terdangkalnya

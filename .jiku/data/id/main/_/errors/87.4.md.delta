@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 0d0655d05bddc77202158ab6daa60dcb
++ Dimunculkan pada waktu kompilasi oleh makro `query` milik Legerdemain ketika tidak ada instans
++ `Parametric` kontekstual untuk tipe kunci yang diinferensikan.

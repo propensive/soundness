@@ -1,3 +1,5 @@
 jiku 2 language
 
-% 0 1 0 0726c8518459dc581371d5e77a730f03
+@ 0 2 0 07c26e80399b9db60b861a9bacb0f812
++ Todos, exceto o segundo, são valores [opcionais](optional-values.md). `inspect` exibe um valor
++ presente entre cantoneiras, e um ausente, como o sobrescrito de `é`, como `○`.

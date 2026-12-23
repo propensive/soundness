@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 0ea69381abc4526114c4a99053a40cf2
++ Esta é uma falha da chamada, e não da especificação: um status que não é de sucesso, seja ele um
++ que a especificação declarou ou não.
+
+% 0 2 0 0e9eae4d21428d140e709a7d48322b3f
+
+@ 0 3 0 18269453508f70b10206080f173bf827
++ Uma falha de status carrega o status, para que quem chama possa distinguir uma falha do cliente
++ de uma falha do servidor. Um status que a especificação não declara significa que o serviço
++ e sua especificação divergiram.

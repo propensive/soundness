@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 152a818ffd679c0c0632ba4f44880742
++       Un'istanza `Comparable` confronta due valori del suo tipo, restituendo `Comparison.Less`,
++       `Same` o `More`. È il modo in cui le collezioni ordinano (`sort`, `order`), trovano gli
++       estremi e delimitano gli intervalli, attraverso un tipo degli elementi che per loro è
++       astratto, ed effettua lo smistamento a runtime, a differenza del `Commensurable` di
++       hypotenuse, che si risolve staticamente a ogni `<` o `>`.

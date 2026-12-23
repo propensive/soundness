@@ -1,3 +1,56 @@
 jiku 2 language
 
-% 0 1 0 097e48206aa1712e1e35289c7bc93717
+@ 0 5 0 02ca797f9d0b108a18f97b46f736bea1
++     Arşiv türleri tek bir kaynak kümesindedir, `zeppelin.core`; galilei'nin `FilesystemBackend`'i
++     nerede derleniyorsa o da orada derlenir, çünkü her dosya kapsamdaki arka uç aracılığıyla okunur. Arşivler
++     şimdilik salt okunur açılır: bir `Write` kipi reddedilir. Her şey `soundness`
++     şemsiye modülüne dışa aktarılır. İkinci bir kaynak kümesi olan `zeppelin.media`, `detectables` seçim
++     paketini tutar; bu paketin `zipDetectable` ve `zipIndexDetectable` given'ları bir arşivi baytlarından tanır.
+
+@ 0 35 0 1bb0f609aa7ab1121708f813b9643827
++   entry .Rules   bir ZIP arşivi içindeki yolun bir bölümünün ne olabileceği
++       Bir bölüm `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>` ya da `|` içermemeli ve
++       `.` ya da `..` olmamalıdır. Kurallar bir arşivin okunduğu her girdi adına uygulanır, bu yüzden
++       dizin aşan (Zip Slip) bir ad, arşivin dışına kaçan bir yol üretmek yerine `InvalidName`
++       nedenli bir `Zip.Error` bildirir.
++   entry .compliant   bir Linux yol bölümünün geçerli bir ZIP girdi bölümü olduğunu söyler
++       Linux dosya sistemindeki bir yolun bir arşiv içindeki yol olarak yeniden yorumlanmasını sağlayan
++       `Linux is Compliant on Zip` given'ı.
++   entry .compliant2   bir macOS yol bölümünün geçerli bir ZIP girdi bölümü olduğunu söyler
++       `MacOs is Compliant on Zip` given'ı; `.compliant`'ın Linux için olduğu gibi.
++   entry .compliant3   ana bilgisayarın dosya sistemindeki bir yol bölümünün geçerli bir ZIP girdi bölümü olduğunu söyler
++       `Local is Compliant on Zip` given'ı; `.compliant`'ın Linux için olduğu gibi.
++   entry .nominative   ZIP yol bölümlerini `.Rules`'a tabi tutan given
++   entry .submissible   `path.on[Zip]` ile ZIP düzlemine taşınan herhangi bir yolun `%` kökünü kabul eder
++       Bir yolun kökü, yol başka bir düzleme taşındığında denetlenir; bir arşivin kökü
++       örtüktür, bu yüzden denetim her zaman geçer.
++   entry .filesystem   bir `Filesystem` olarak ZIP düzlemi: `/` ile ayrılmış, benzersiz bir kökü olmayan
++       Adı `ZIP`'tir; ayırıcısı `/`, kendisi ve üst bölümleri ise `.` ve `..`'dır.
++   entry .radical   arşiv kökünü boş metin olarak yazar, böylece bir yol `a/b.txt` olarak kodlanır
++   entry .eradicable   arşiv kökünü metinden okur; başarısız olamaz
++       Bir arşivin kökü her girdinin adında örtüktür, bu yüzden hiçbir karakter kaplamaz ve her
++       metin `%` köküne çözülür.
++   entry .openable   bir yoldaki arşivi `Zip` olarak açar: `path.open[Zip]()`
++       Kapsamda bir `FilesystemBackend` bulunan bir düzlemdeki herhangi bir yol türü için `Openable` given'ı.
++       O arka ucu, bir `Tactic[Zip.Error]` ve bir `Tactic[Io.Error]` gerektirir ve `Zip`'in
++       companion nesnesindedir, bu yüzden içe aktarma gerektirmez. Sonucu, blok içinde
++       `zipfile` olarak erişilen bir `Zip.Handle`'dır.
++   entry .dataOpenable   bellekteki bir arşivi `Zip` olarak açar: `data.open[Zip]()`
++       `Data` için `Openable` given'ı; bir `Tactic[Zip.Error]` gerektirir. Hiçbir kanal söz konusu değildir,
++       ancak bir yoldan açılan arşivle tutarlılık için erişim yine de kapsamlıdır.
++   entry .archivable   bir dizin ağacını bir `Zipfile` olarak arşivler: `directory.archive[Zip]()`
++       `Zip`'in companion nesnesindedir, bu yüzden içe aktarma gerektirmez. Bir `FilesystemBackend`,
++       bir `Tactic[Io.Error]`, bir `Tactic[Zip.Error]` ve bir `Zip.Compression` gerektirir (varsayılan deflate
++       örtük kapsamdadır). Neyin arşivlendiği için bkz. `Zip.Archivable`.
++   entry .Archivable   `directory.archive[Zip]()`'nin arkasındaki arşivleyici: sabit bir sırayla her alt öğe
+
+@ 0 1 0 07cd91499b259855173ecf1c88a7dfde
++ entry .detectables   `zeppelin.media` kaynak kümesi için, içeriği `application/zip` olarak tanır
+
+% 1 1 0 081637a9892a682001e5788502e7d464
+
+@ 0 4 0 1a5913e975f8202b1e00bcb7b0c99e32
++       Bir ZIP arşivi sonundaki dizinle tanınır ve bir akış oraya ulaşamaz; bu yüzden
++       her erişim türü için bir given vardır. Adıyla içe aktarılır: `import detectables.zipDetectable`.
++   entry .zipDetectable   `"application/zip" is Detectable`, olası: yerel bir girdinin imzasıyla açılan bir akış
++   entry .zipIndexDetectable   `"application/zip" is Detectable`, muhtemel: sonunda dizini bulunan, rastgele erişimli içerik

@@ -1,125 +1,22 @@
 jiku 2 language
 
-@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
-+     Rekaman protobuf containerd — `Containerd.Container`, `Containerd.Mount`,
-+     `Containerd.Timestamp`, serta permintaan dan balasan layanan — bersarang di dalam
-+     `Containerd`, sehingga tidak bersaing dengan nama milik pustaka lain di payung `soundness`.
-+     Given yang dibutuhkan pustaka ini sendiri (`providers.javaBaseProvider`,
-+     `alphabets.hexLowerCase`, `formatting.compactJsonFormatting`, `codepages.utf8Codepage`)
-+     diimpor di dalamnya, sehingga sebuah program hanya mengimpor apa yang digunakan kodenya
-+     sendiri; openable-openable-nya (`Oci.Image.dataOpenable`, `Workload.openable`) berada di
-+     objek pendampingnya dan ter-resolve tanpa impor, sedangkan `imagePathOpenable` adalah given
-+     tingkat atas yang dijangkau melalui `import soundness.*`. Panggilan containerd memerlukan
-+     `Monitor` (dari `supervise`) dan taktik untuk `Containerd.Error`, serta mencatat sebuah
-+     `Containerd.Event` untuk setiap perubahan yang dibuatnya, sehingga sebuah
-+     `Containerd.Event is Loggable` seperti `logging.silentLogging` harus berada dalam cakupan.
+@ 0 13 0 04819d4dd45573010c967d8fe30b5ddf
++     Sebuah `Oci.Image` dirakit di memori dari `Oci.Layer` (masing-masing berupa `Tarfile`, yang
++     dikompresi gzip dan di-hash dua kali, sekali dalam keadaan tak terkompresi untuk `diffId`-nya
++     dan sekali dalam bentuk tersimpan untuk `digest`-nya) dan sebuah `Oci.Image.Config` yang
++     `Oci.ContainerConfig`-nya menyatakan apa yang dijalankan. Pustaka ini menghitung blob
++     konfigurasi, `Oci.Manifest` yang mengikat konfigurasi dan lapisan-lapisan menurut digest, dan
++     `Oci.Index` berentri tunggal; `Oci.Image#archive` merender keseluruhannya sebagai tar
++     image-layout OCI (sebuah "oci-archive") yang akan diterima oleh `docker load`,
++     `ctr images import`, `podman load`, atau `skopeo`. `Oci.Image.wasm` membangun tata letak yang
++     sama sebagai Wasm OCI Artifact, yang satu-satunya lapisannya adalah komponen
++     `application/wasm` dan yang konfigurasinya adalah `Oci.WasmConfig` yang menamai generasi WASI
++     serta antarmuka Component Model yang diimpor dan diekspor komponen itu. Arsip yang sudah ada
++     dibaca dengan membukanya, `data.open[Oci.Image]()` atau `path.open[Oci.Image]()`, yang
++     memberikan `Oci.Image.Handle` untuk cakupan sebuah blok: `index`, `manifest`, `config`, dan
++     setiap `layer`-nya, diverifikasi terhadap digest yang dideklarasikan manifes, dengan
++     `Oci.Error` untuk apa pun yang hilang, rusak, atau tidak didukung.
 
-@ 0 10 0 153a61696264da5318f0332d957fc4be
-+         Galat `↯/s.113.1`: _the OCI image archive could not be read because `reason`_.
-+         Dimunculkan oleh metode-metode `Image.Handle` dan oleh openable-openable, dengan
-+         `.Reason` yang menyatakan apa yang salah. Alasan-alasannya: `MissingLayout` (tidak ada
-+         penanda `oci-layout`), `UnsupportedLayout (version)` (versi layout yang tidak diawali
-+         `1.`), `MissingIndex` (tidak ada `index.json`), `MissingBlob(digest)`,
-+         `DigestMismatch(expected, actual)` (blob yang byte-nya tidak menghasilkan hash yang sama
-+         dengan digest yang mengalamatkannya), `InvalidBlob(blob, detail)` (dokumen yang tidak
-+         dapat diurai, atau blob yang ukurannya tidak sesuai dengan deskriptornya),
-+         (indeks yang tidak mencantumkan manifes apa pun), `WriteUnsupported` (arsip yang
-+         dibuka dengan `Write`) dan `MalformedDigest(text)` (teks yang didekode sebagai
-+         `Oci.Digest` tetapi bukan digest).
-
-% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
-
-@ 1 1 0 17f076bb4f6569b5122e3fe41df35960
-+         row  `MalformedDigest(text)`  10  _`text` bukan digest, yaitu sebuah algoritma dan nilai yang dikodekan, seperti sha256:<hex>_
-
-@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
-+         Antarmuka-antarmukanya biasanya tidak diketik secara manual, melainkan dibaca dari world
-+         WIT yang ditautkan ke komponen itu: `Wit.Dialect.worlds(wit)(name)` milik xenophile
-+         memberikan world yang `exports` dan `imports`-nya diteruskan langsung, dan dengan cara
-+         inilah sisi OCI milik anthology dan pengemas end-to-end Wasm milik repositori ini sendiri
-+         (`tests/wasm/packager`) membangun artefak yang mereka jalankan di bawah wasmtime dan
-+         `wasmtime serve`. Byte-nya tidak pernah diurai: payload sembarang dikemas sama seperti
-+         komponen sungguhan.
-+     entry .dataOpenable   given di balik `data.open[Image]()`: membuka byte di memori sebagai arsip OCI
-+         Sebuah given di objek pendamping, sehingga ter-resolve tanpa impor. Given ini menyediakan
-+         `Image.DataOpenable` dan memerlukan `Tactic[Oci.Error]`, `Tactic[Tar.Error]`, dan
-+         `Tactic[Truncation.Error]` dalam cakupan, yang di-capture-nya. Membuka *path* sistem
-+         berkas dilakukan oleh `imagePathOpenable`, di set sumber JVM.
-+     entry .Config   dokumen konfigurasi image OCI: platform, rantai diff_id rootfs, konfigurasi eksekusi, dan riwayat
-
-@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
-+       Setiap metode adalah satu panggilan gRPC unary pada channel bersama, yang mempertukarkan
-+       rekaman pesan bertipe dari komponen `containerd`: `#version`; `#containers`, `#container`,
-+       `#createContainer`, dan `#deleteContainer` pada layanan kontainer; `#namespaces`,
-+       `#createNamespace`, dan `#deleteNamespace`; `#images`, `#image`, dan `#deleteImage`; serta,
-+       untuk tugas-tugas yang berjalan di dalam kontainer, `#createTask`, `#startTask`,
-+       `#killTask`, `#waitTask`, `#deleteTask`, `#task`, dan `#tasks`. Setiap panggilan
-+       memerlukan `Monitor` dan taktik untuk `Containerd.Error`, yang alasannya menyatakan apa yang
-+       gagal, dan setiap panggilan yang mengubah daemon mencatat sebuah `Containerd.Event` pada
-+       tingkat `info`, sehingga sebuah `Containerd.Event is Loggable` harus berada dalam cakupan.
-
-@ 0 38 0 08c899df2bc02d56016184b15aa60336
-+   entry .apply   terhubung ke sebuah endpoint containerd, dengan mengikat setiap panggilan ke sebuah namespace
-+       `Containerd(endpoint, namespace)` menerima sebuah `Http2.Endpoint` atas tipe endpoint
-+       apa pun yang `Connectable` dan `Showable` serta nama namespace, membuka sebuah
-+       `Grpc.Channel` yang metadata bawaannya membawa `containerd-namespace: <namespace>`, lalu
-+       mengembalikan klien. Fungsi ini membutuhkan sebuah `Monitor` dan sebuah `Probate` (dari
-+       `supervise`, dengan given `probates`) serta taktik untuk `Containerd.Error`, yang dimunculkan
-+       dengan alasan `Unreachable` jika socket tidak dapat dihubungkan. Hasilnya meng-capture monitor
-+       tersebut.
-+   entry #channel   `Grpc.Channel` tempat setiap panggilan dilakukan, yang membawa namespace dalam metadata bawaannya
-+   entry #version   versi dan revisi build daemon, sebagai sebuah `VersionResponse`
-+       Panggilan `containerd.services.version.v1.Version`, dengan permintaan `Empty`.
-+   entry #containers   container-container dalam namespace yang terikat, secara opsional dipersempit oleh filter containerd
-+       `client.containers()` atau `client.containers(filters)`, panggilan `List` dari layanan
-+       containers. Filter-filternya adalah ekspresi filter containerd, seperti
-+       `labels."tier"==db`; list kosong mengembalikan semuanya.
-+   entry #createContainer   mendaftarkan sebuah container, lalu mengembalikannya sebagaimana disimpan oleh daemon
-+       Panggilan `Create` dari layanan containers. `spec` milik `Container` membawa spesifikasi
-+       runtime OCI sebagai sebuah `AnyMessage`, yang diteruskan apa adanya, dan `runtime`-nya
-+       menamai plugin runtime (`io.containerd.runc.v2`). Mencatat
-+       `Containerd.Event.ContainerCreated` ke log.
-+   entry #container   satu container berdasarkan id, sebagai sebuah `Container`
-+       Panggilan `Get` dari layanan containers; container yang tidak dimiliki daemon menjadi
-+       sebuah `Containerd.Error` dengan alasan `Rejected(Grpc.Status.NotFound, detail)`.
-+   entry #deleteContainer   menghapus sebuah container berdasarkan id
-+       Panggilan `Delete` dari layanan containers. Mencatat `Containerd.Event.ContainerDeleted`
-+       ke log. Container yang memiliki task hidup tidak dapat dihapus: hapus task-nya lebih dulu.
-+   entry #namespaces   namespace-namespace pada daemon, secara opsional difilter
-+       `client.namespaces()` atau `client.namespaces(filter)`, panggilan `List` dari layanan
-+       namespaces, yang tidak dibatasi oleh namespace yang terikat.
-+   entry #createNamespace   membuat sebuah namespace, lalu mengembalikannya sebagaimana disimpan
-+       Panggilan `Create` dari layanan namespaces, dengan sebuah `Namespace` berisi nama dan
-+       label.
-+   entry #deleteNamespace   menghapus sebuah namespace berdasarkan nama
-+       Panggilan `Delete` dari layanan namespaces.
-+   entry #images   image-image dalam namespace yang terikat, secara opsional difilter, sebagai `ImageRecord`
-+       `client.images()` atau `client.images(filters)`, panggilan `List` dari layanan images.
-+       Sebuah `ImageRecord` adalah metadata milik daemon — nama, label, dan sebuah
-+       `ContentDescriptor` dari manifest — bukan konten image; sebuah image dimuat dari sebuah
-+       `Oci.Image#archive` dengan `ctr images import`, karena penyimpanan konten bukan bagian dari
-+       klien ini.
-+   entry #image   satu image berdasarkan referensi, sebagai sebuah `ImageRecord`
-+       Panggilan `Get` dari layanan images, berdasarkan referensi seperti
-
-@ 2 1 0 07686ff4b419fd4b0c4d6031c00c7c72
-+   entry .Error   dimunculkan ketika sebuah panggilan containerd gagal, dengan lapisan yang gagal sebagai alasannya
-
-% 3 1 0 1a4111263b7a25051b805c8634d5b055
-
-!         Error `↯/s.113.2`: _the containerd operation failed because `reason`_. The one error of
-!         the client: `Containerd(…)`, every method of a `Containerd` and every operation on a
-!         `Workload` raise it and no other. A call crosses several layers, each with an error of
-!         its own, and the `.Reason` says which failed, carrying that layer's own reason:
-!         `Rejected(status, detail)` (1), when the daemon answered with a gRPC status which is
-!         not `Ok`, as for a container it does not have; `Transport(cause)` (2), an
-!         `Http2.Error.Reason`, when the HTTP/2 connection failed; `Interrupted(cause)` (3), an
-!         `Async.Error.Reason`, when the call was cancelled or timed out; `Malformed(cause)`
-!         (4), a `Protobuf.Error.Reason`, when a message could not be decoded; and
-!         `Unreachable(cause)` (5), a `Socket.Error.Reason`, when the daemon's socket could not
-!         be connected.
-!     entry #reason   which layer failed, and why
-!     entry .Reason   why a containerd call failed: rejected, transport, interrupted, malformed or unreachable
 @ 0 13 0 1c718d2d2555fcb70295650fd8359caf
 +         Galat `↯/s.113.2`: _the containerd operation failed because `reason`_. Satu-satunya galat
 +         klien ini: `Containerd(…)`, setiap metode sebuah `Containerd`, dan setiap operasi pada
@@ -136,34 +33,21 @@ jiku 2 language
 +     entry #reason   lapisan mana yang gagal, dan mengapa
 +     entry .Reason   mengapa sebuah panggilan containerd gagal: ditolak, transport, terputus, cacat, atau tidak terjangkau
 
-@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
-+   entry .openable   given di balik `container.open[Workload](…)`: sebuah `Workload.Openable` atas `Containerd^` dalam cakupan
-+       Sebuah given di objek pendamping, sehingga di-resolve tanpa impor. Given ini membutuhkan
-+       given `Containerd^` dan sebuah `Monitor^`, serta taktik untuk `Containerd.Error`, yang
-+       semuanya di-capture olehnya.
-+   entry .Grant   hak akses khusus untuk workload: `Launch` (task dijalankan) dan `Signal` (task boleh diberi sinyal)
+@ 0 8 0 11af16cde9ef961f1d3513f22d20e992
++         Stempel waktu yang dibawa rekaman-rekaman containerd (`Container#createdAt`,
++         `Workload#exitedAt`, …): `#seconds` utuh dan pecahan `#nanos`. Ia disarangkan dalam
++         `Containerd`, karena `Timestamp` milik aviation memegang nama itu di payung `soundness`:
++         tulislah `Containerd.Timestamp`. Ia dikonversi ke dan dari tipe instan apa pun melalui abstraksi
++         waktu generik milik anticipation, sehingga `Instant` milik aviation dapat digunakan tanpa
++         dependensi antara kedua pustaka, dengan presisi milidetik: representasi generiknya
++         adalah milidetik epoch, sehingga nanodetik sub-milidetik milik protobuf tidak terbawa.
 
-@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
-+         Kelas yang disediakan `Workload.openable`, dinamai agar tipe hasilnya dinyatakan secara
-+         eksak. Kelas ini membuka sebuah `Containerd.Container` (`Self`) sebagai sebuah `Workload`
-+         (`Form`), dengan menerima deretan `Containerd.Mount` dari sistem berkas root
-+         sebagai flag (`Operand`), dan memberikan sebuah `Workload.Handle` (`Result`). Kelas ini
-+         dibangun atas sebuah `Containerd^` dan sebuah `Monitor^` serta taktik untuk
-+         `Containerd.Error` yang dibutuhkan sebuah panggilan containerd.
-+     entry #Self   `Container`: apa yang dibuka
-+     entry #Form   `Workload`: bentuk yang dihasilkan saat dibuka
-+     entry #Operand   `Mount`: flag-flagnya adalah mount sistem berkas root
-+     entry #Result   `Workload.Handle`: apa yang diterima blok
-+     entry #open   membuat container dan task-nya, menjalankannya di bawah `Launch`, menjalankan blok, lalu membongkar semuanya
-+         Urutannya adalah `createContainer`, `createTask` dengan flag sebagai `rootfs`,
-+         `startTask` jika mode menyertakan `Launch`, blok, lalu — dalam sebuah `finally` —
-+         `killTask(9, all = true)` dan `waitTask` jika task telah dijalankan, `deleteTask`, dan
-+         `deleteContainer`. Setiap langkah pembongkaran dibungkus dalam `safely`, sehingga
-+         kegagalan di sana tidak dapat menutupi hasil blok.
-+   entry #containerId   container tempat task ini berada
-+   entry #id   id exec di dalam container; kosong untuk task utama container
-+   entry #pid   pid host task
-+   entry #status   kode status containerd mentah; `#state` mendekodenya
-+   entry #exitStatus   status keluar, setelah task berhenti
-+   entry #exitedAt   kapan task keluar, sebagai sebuah `Timestamp`
-+   entry #state   kode `#status` sebagai `ProcessStatus`, `Unknown` untuk kode yang tidak dikenal oleh enum
+% 0 1 0 0486071af813066e10dbf45b7122d090
+
+@ 0 6 0 19fc46b2f517ec4b0f23a3d3be510981
++         Pesan `Container.Runtime`: `#name` adalah plugin-nya (`io.containerd.runc.v2` untuk
++         image sistem berkas, `io.containerd.wasmtime.v1` untuk artefak Wasm di bawah shim
++         wasmtime) dan `#options` adalah `AnyMessage` berisi opsinya. Ia disarangkan dalam
++         `Containerd`, dan bukan nama tersendiri di payung `soundness`.
++     entry #name   nama plugin runtime
++     entry #options   opsi plugin, sebagai `AnyMessage` yang opaque

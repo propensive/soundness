@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 133292cd9bc053f1109153ae50c77a92
++ Levée à la compilation par la macro `bounded` d'Hypotenuse lorsque l'expression de borne
++ n'utilise aucun des opérateurs de comparaison reconnus.
+
+@ 0 3 0 0b9603f3529de05815bbf30d43621360
++ La macro analyse les expressions de borne de la forme `x <= n`/`x < n`/`x >= n`/`x > n`. Toute
++ autre forme ne peut pas être convertie en raffinement.
+
+% 0 1 0 159dddcee1ecc6370bc17177e2cf358d

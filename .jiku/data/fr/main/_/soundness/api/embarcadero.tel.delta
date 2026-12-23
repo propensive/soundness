@@ -1,106 +1,23 @@
 jiku 2 language
 
-@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
-+     Les enregistrements protobuf de containerd — `Containerd.Container`, `Containerd.Mount`,
-+     `Containerd.Timestamp` et les requêtes et réponses des services — sont imbriqués dans
-+     `Containerd`, si bien qu'ils n'entrent pas en concurrence avec les noms d'autres
-+     bibliothèques dans le package parapluie `soundness`. Les givens dont la bibliothèque
-+     elle-même a besoin (`providers.javaBaseProvider`, `alphabets.hexLowerCase`,
-+     `formatting.compactJsonFormatting`, `codepages.utf8Codepage`) sont importés à
-+     l'intérieur de celle-ci, si bien qu'un programme n'importe que ce qu'utilise son propre
-+     code ; les ouvrables (`Oci.Image.dataOpenable`, `Workload.openable`) résident dans leurs
-+     compagnons et se résolvent sans import, tandis qu'`imagePathOpenable` est un given de
-+     premier niveau atteint par `import soundness.*`. Un appel à containerd exige un `Monitor`
-+     (issu de `supervise`) et une tactique pour `Containerd.Error`, et journalise un
-+     `Containerd.Event` pour chaque modification qu'il effectue, si bien qu'un
-+     `Containerd.Event is Loggable` tel que `logging.silentLogging` doit être dans la portée.
+@ 0 13 0 04819d4dd45573010c967d8fe30b5ddf
++     Une `Oci.Image` est assemblée en mémoire à partir d'`Oci.Layer` (chacune un `Tarfile`,
++     compressé avec gzip et haché deux fois, une fois non compressé pour son `diffId` et une
++     fois tel que stocké pour son `digest`) et d'une `Oci.Image.Config` dont la
++     `Oci.ContainerConfig` indique quoi exécuter. La bibliothèque calcule le blob de
++     configuration, l'`Oci.Manifest` qui relie configuration et couches par condensé, et
++     l'`Oci.Index` à entrée unique ; `Oci.Image#archive` rend le tout sous la forme d'un tar au
++     format image-layout OCI (une « oci-archive ») qu'accepteront `docker load`,
++     `ctr images import`, `podman load` ou `skopeo`. `Oci.Image.wasm` construit la même
++     structure sous la forme d'un artefact OCI Wasm, dont l'unique couche est un composant
++     `application/wasm` et dont la configuration est une `Oci.WasmConfig` nommant la génération
++     de WASI et les interfaces du Component Model que le composant importe et exporte. Une
++     archive existante se lit en l'ouvrant, `data.open[Oci.Image]()` ou
++     `path.open[Oci.Image]()`, ce qui donne un `Oci.Image.Handle` pour la portée d'un bloc :
++     son `index`, son `manifest`, sa `config` et chaque `layer`, vérifiés par rapport aux
++     condensés que déclare le manifeste, avec une `Oci.Error` pour tout élément manquant,
++     corrompu ou non pris en charge.
 
-@ 0 11 0 0ccc4d377433536b090604a7d254b88b
-+     detail
-+         Erreur `↯/s.113.1` : _the OCI image archive could not be read because `reason`_. Levée par
-+         les méthodes d'`Image.Handle` et par les ouvrables, avec une `.Reason` indiquant ce qui
-+         n'a pas fonctionné. Les raisons : `MissingLayout` (pas de marqueur `oci-layout`),
-+         `UnsupportedLayout (version)` (une version de structure ne commençant pas par `1.`),
-+         `MissingIndex` (pas d'`index.json`), `MissingBlob(digest)`,
-+         `DigestMismatch(expected, actual)` (un blob dont les octets, hachés, ne donnent pas le
-+         condensé par lequel il est adressé), `InvalidBlob(blob, detail)` (un document qui ne
-+         s'analyse pas, ou un blob dont la taille ne correspond pas à son descripteur),
-+         `UnsupportedDigest(algorithm)` (un condensé sans préfixe `sha256:`), `NoManifest` (un
-+         index ne listant aucun manifeste), `WriteUnsupported` (une archive ouverte avec `Write`) et
-+         `MalformedDigest(text)` (un texte décodé comme un `Oci.Digest` qui n'en est pas un).
-
-@ 0 13 0 1ec255a64f618e261e0518893498da95
-+           column  Cas
-+           column  Code
-+           column  Message
-+           column  Remarque
-+           row  `MissingLayout`  1  _the archive does not contain an oci-layout marker_
-+           row  `UnsupportedLayout(version)`  2  _the image layout version `version` is not supported_
-+           row  `MissingIndex`  3  _the archive does not contain an index.json document_
-+           row  `MissingBlob(digest)`  4  _the blob `digest` is not present in the archive_
-+           row  `DigestMismatch(expected, actual)`  5  _the blob addressed as `expected` has the digest `actual`_
-+           row  `InvalidBlob(blob, detail)`  6  _the blob `blob` could not be interpreted: `detail`_
-+           row  `UnsupportedDigest(algorithm)`  7  _the digest algorithm `algorithm` is not supported_
-+           row  `NoManifest`  8  _the image index lists no manifests_
-+           row  `WriteUnsupported`  9  _OCI image archives cannot be opened for writing_
-
-@ 1 1 0 17f076bb4f6569b5122e3fe41df35960
-+           row  `MalformedDigest(text)`  10  _`text` is not a digest, which is an algorithm and an encoded value, as sha256:<hex>_
-
-@ 0 6 0 11460b6410e6882f068d3df3aa082c1b
-+           Les interfaces ne sont généralement pas saisies à la main, mais lues depuis le monde WIT
-+           avec lequel le composant a été lié : `Wit.Dialect.worlds(wit)(name)` de xenophile donne
-+           un monde dont les `exports` et les `imports` passent directement, et c'est ainsi que la
-+           bordure OCI d'anthology et l'empaqueteur Wasm de bout en bout du dépôt lui-même
-+           (`tests/wasm/packager`) construisent les artefacts qu'ils exécutent sous wasmtime et
-+           `wasmtime serve`. Les octets ne sont jamais analysés : une charge utile arbitraire est
-+           empaquetée exactement comme un vrai composant.
-
-@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
-+       Chaque méthode est un appel gRPC unaire sur le canal partagé, échangeant les
-+       enregistrements de messages typés du composant `containerd` : `#version` ; `#containers`,
-+       `#container`, `#createContainer` et `#deleteContainer` sur le service des conteneurs ;
-+       `#namespaces`, `#createNamespace` et `#deleteNamespace` ; `#images`, `#image` et
-+       `#deleteImage` ; et, pour les tâches qui s'exécutent dans les conteneurs, `#createTask`,
-+       `#startTask`, `#killTask`, `#waitTask`, `#deleteTask`, `#task` et `#tasks`. Chaque appel
-+       exige un `Monitor` et une tactique pour `Containerd.Error`, dont la raison dit ce qui a
-+       échoué, et chaque appel qui modifie le démon journalise un `Containerd.Event` au niveau
-+       `info`, si bien qu'un `Containerd.Event is Loggable` doit être dans la portée.
-
-@ 0 6 0 1f380d83fdc73b831a18716c52d28543
-+     detail
-+         `Containerd(endpoint, namespace)` prend un `Http2.Endpoint` sur tout type d'endpoint
-+         `Connectable` et `Showable` ainsi que le nom de l'espace de noms, ouvre un `Grpc.Channel`
-+         dont les métadonnées par défaut portent `containerd-namespace: <namespace>`, et renvoie le
-+         client. Il exige un `Monitor` et un `Probate` (issus de `supervise`, avec un given
-+         `probates`) et une tactique pour `Containerd.Error`, levée avec la raison `Unreachable`
-+         si le socket ne peut pas être connecté. Le résultat capture le moniteur.
-
-@ 0 2 0 17762ed6700ca9871ca7b7dc315cc300
-+     detail
-+         L'appel `Get` du service des conteneurs ; un conteneur que le démon n'a pas est une
-+         `Containerd.Error` avec la raison `Rejected(Grpc.Status.NotFound, detail)`.
-
-@ 2 1 0 07686ff4b419fd4b0c4d6031c00c7c72
-+   entry .Error
-+     info
-+         levée lorsqu'un appel à containerd échoue, avec pour raison la couche qui a échoué
-
-% 3 1 0 1a4111263b7a25051b805c8634d5b055
-
-!         Error `↯/s.113.2`: _the containerd operation failed because `reason`_. The one error of
-!         the client: `Containerd(…)`, every method of a `Containerd` and every operation on a
-!         `Workload` raise it and no other. A call crosses several layers, each with an error of
-!         its own, and the `.Reason` says which failed, carrying that layer's own reason:
-!         `Rejected(status, detail)` (1), when the daemon answered with a gRPC status which is
-!         not `Ok`, as for a container it does not have; `Transport(cause)` (2), an
-!         `Http2.Error.Reason`, when the HTTP/2 connection failed; `Interrupted(cause)` (3), an
-!         `Async.Error.Reason`, when the call was cancelled or timed out; `Malformed(cause)`
-!         (4), a `Protobuf.Error.Reason`, when a message could not be decoded; and
-!         `Unreachable(cause)` (5), a `Socket.Error.Reason`, when the daemon's socket could not
-!         be connected.
-!     entry #reason   which layer failed, and why
-!     entry .Reason   why a containerd call failed: rejected, transport, interrupted, malformed or unreachable
 @ 0 13 0 1c718d2d2555fcb70295650fd8359caf
 +         Erreur `↯/s.113.2` : _the containerd operation failed because `reason`_. L'unique erreur du
 +         client : `Containerd(…)`, chaque méthode d'un `Containerd` et chaque opération sur un
@@ -120,17 +37,22 @@ jiku 2 language
 +           pourquoi un appel à containerd a échoué : rejected, transport, interrupted, malformed
 +           ou unreachable
 
-@ 0 2 0 11da3209b1b9fc9e0103a3df08215c28
+@ 0 9 0 02882923be82422c1e90f0db7bbd51f4
 +     detail
-+         Un given dans le compagnon, qui se résout donc sans import. Il exige un given
-+         `Containerd^` et un `Monitor^`, ainsi qu'une tactique pour `Containerd.Error`, qu'il
-+         capture tous.
++         L'horodatage que portent les enregistrements de containerd (`Container#createdAt`,
++         `Workload#exitedAt`, …) : des `#seconds` entières et une fraction `#nanos`. Il est imbriqué
++         dans `Containerd`, puisque le `Timestamp` d'aviation garde ce nom dans le package parapluie
++         `soundness` : écrivez `Containerd.Timestamp`. Il se convertit depuis et vers n'importe
++         quel type d'instant à travers l'abstraction générique du temps d'anticipation, si bien
++         qu'un `Instant` d'aviation fonctionne sans dépendance entre les deux bibliothèques, à la
++         milliseconde près : la représentation générique est en millisecondes depuis l'epoch, si bien
++         que les nanosecondes inférieures à la milliseconde de protobuf ne sont pas transportées.
 
-@ 0 6 0 1539704ae46f6c98082a2634d1dfb303
+% 0 1 0 0486071af813066e10dbf45b7122d090
+
+@ 0 5 0 0173445bacc38a0e10740b1184ecc2f5
 +     detail
-+         La classe que fournit `Workload.openable`, nommée pour que son type de résultat soit
-+         énoncé exactement. Elle ouvre un `Containerd.Container` (`Self`) comme un `Workload`
-+         (`Form`), en prenant les `Containerd.Mount` du système de fichiers racine comme options
-+         (`Operand`), et donne un `Workload.Handle` (`Result`). Elle est construite sur un
-+         `Containerd^` et un `Monitor^` ainsi que sur la tactique pour `Containerd.Error` dont a
-+         besoin un appel à containerd.
++         Le message `Container.Runtime` : `#name` est le plugin (`io.containerd.runc.v2` pour une
++         image de système de fichiers, `io.containerd.wasmtime.v1` pour un artefact Wasm sous un shim
++         wasmtime) et `#options` un `AnyMessage` de ses options. Il est imbriqué dans `Containerd`,
++         et n'est pas un nom à part entière dans le package parapluie `soundness`.

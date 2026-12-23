@@ -1,197 +1,21 @@
 jiku 2 language
 
-@ 0 14 0 15d4139beb83357d1353c7762bf1fb33
-+     - `exoskeleton.args`：引数のモデルとその型クラス。`Cli`、`Argument`、
-+       `Commandline`、`Flag`、`Switch`、`Setting`、`Subcommand`、`CommandGroup`、
-+       `Status`、`Interpretable`、`Discoverable`、`Suggestible`、`Suggestion`、
-+       `interpreters` パッケージ、そして `Effectful`/`Speculative` のマーカー。
-+       プラットフォームに依存しない。
-+     - `exoskeleton.core`：エントリーポイントとエグゼクティブのモデル。
-+       `application`、`Application`、`Executive`、`Invocation`、`Entrypoint`、
-+       `Backstop`、`backstops` と `executives`（`directExecutive`）のパッケージ、
-+       `Help` と `Install`。
-+     - `exoskeleton.completions`：JVM と Native のみ。`Completion`、
-+       `Completions`（シェルスクリプトとそのインストール）、`execute`、`Execution`、
-+       `explain`、`helpTree`、`Pathname`、`pathnameDiscoverable`、`CliEvent`、
-+       `executives.completionsExecutive`。
-+     - `exoskeleton.manpage`：`Manpages` とその `Manual`、そして `Help` に対する
-+       `roff` 拡張。
-+     - `exoskeleton.rig`：テスト用の装置であり、アンブレラの通常の公開面には
-+       含まれない。`Enclave` はアプリケーションをデーモンで支えられた実行ファイルとして
-+       パッケージし、`Pane` は擬似端末または tmux のセッションの中で実際のシェルを
-+       操作して、タブ補完が表示するものを検証する。
+@ 0 4 0 0b6e195c967500540189afad2df5f7f0
++     ほぼすべては `soundness` アンブレラにエクスポートされ、`backstops`、`executives`、`interpreters` の選択パッケージはアンブレラ自身のものと統合される。
++     スコープ内の `Cli` は `Environment`、`WorkingDirectory`、`Stdio` も提供する。
++     そのため、アプリケーションの本体は、変数を読む、パスを解決する、出力するといったことに、それ以上のインポートを必要としない。
 
-@ 0 69 0 18a2db147257c00b08925b2ede0ba451
-+   entry .prepare   `{admin} await` のメールボックスをリセットする：記録されたメッセージを消去し、新しいトリガーを用意する
-+       補完エグゼクティブが待機の前に呼ぶ。
-+       メールボックスはプロセス全体で共有されるので、一度に応じられる `await` は一つである。
-+   entry .log   `{admin} await` のメールボックスにメッセージを追加する
-+       デーモンとして動くアプリケーションは、ここに診断用の行を記録できる。
-+       次の `{admin} await` の呼び出しは、`done` が発火したときにそれらを出力する。
-+   entry .done   保留中の `{admin} await` を解放する
-+   entry .await   最大十秒間 `done` を待ち、記録されたメッセージを順に返す
-+       スコープ内に `Monitor` が必要である。
-+       タイムアウトはエラーではなく、記録されたものがそのまま返される。
-+   entry #arguments   この呼び出しの引数。それぞれ位置を持つ `Argument` である
-+       `Completion` の場合は、シェルがトークン化したとおりの、コマンド名より後の引数である。
-+       `Completion#fullArguments` は生の `{completions}` リクエストを保持する。
-+   entry #environment   呼び出しの環境変数
-+       デーモンのもとでは、これは常駐する JVM の環境ではなく*クライアントの*環境である。
-+       `Completions.install` と `Manpages.install` が `Environment` を `environments.javaBaseEnvironment` からではなく `Cli` から取るのはそのためである。
-+   entry #workingDirectory   コマンドが実行されたディレクトリ
-+   entry #proceed   アプリケーション自身の本体を実行すべきかどうか
-+       エグゼクティブがすでに呼び出しを自ら処理した場合（補完エグゼクティブの `{admin}` サブコマンド）は `false`、通常の実行では `true` である。
-+   entry #login   コマンドを実行したユーザー：ユーザー名と、分かれば `UserId` を持つ `Login`
-+   entry #register   コードがフラグを参照したことを、そのオペランドの `Discoverable` とプレースホルダーとともに記録する
-+       `Flag` や `Setting` を読むたびにこれが呼ばれるので、プログラムが調べるフラグは `Completion` が提示するフラグになる。
-+       `secret = true` と宣言されたフラグは参照されるが、記録されることはない。
-+       `Invocation` では何もしない。
-+   entry #record   `execute` ブロックが返しうる終了ステータスを記録する
-+       `execute` が、ブロックの結果型から実体化した `Status.Admissible` のリストを渡して呼ぶ。
-+       そのため `Completion` と `Help` の探査は、ブロックを実行せずにステータスを知る。
-+   entry #present   フラグがコマンドラインで指定されたことを記録する
-+       `Completion` はこれを使い、すでにある繰り返し不可のフラグを提示しないようにする。
-+   entry #demand   フラグが必須であることと、それが与えられたかどうかを記録する
-+       必須条件は蓄積され、即座に失敗することはない。
-+       `Invocation` は欠けているフラグを集めて `execute` がまとめて報告できるようにし、`Completion` は必須であることをヘルプのために記録しつつ候補の提示を続ける。
-+       必須のフラグがまだすべては揃っていないコマンドを補完するのが、ふつうの場合だからである。
-+   entry #fault   フラグが与えられたがそのオペランドをデコードできなかったことを、理由とともに記録する
-+       `#demand` と同じく、誤りは `execute` がまとめて報告するために蓄積され、補完を妨げることはない。
-+       これを呼ぶのは `Flag#validate` である。
-+   entry #locate   フラグの生のオペランド引数。フラグがまったく与えられなかった場合は `Unset`
-+       オペランドの形式が不正なまま存在するフラグと、欠けているフラグとを区別する。
-+       `Flag#validate` はこの区別を必要とする。
-+       トレイト上の既定は `Unset` であり、両方の実装は `Interpreter` に委譲する。
-+   entry #explain   現在のサブコマンドの節にヘルプの段落を付ける
-+       `update` 関数は、以前の説明を名前付きのコンテキスト値（`prior`）として受け取り、新しい説明を返す。
-+       ふつうはトップレベルの `explain` を通して呼ぶ。
-+       記録するのは `Completion` だけであり、zsh の補完ヘッダーとヘルプに使われる。
-+   entry #matched   ディスパッチ中に `Subcommand` が引数に照合したことを記録する
-+   entry #matches   これまでに照合したサブコマンド名。最初の引数から連続する並びとして返す
-+       `Invocation` では、記録された照合は重複を除かれ、最初の欠落で切られる。
-+       そのため、後の引数だけに対する照合が偽の接頭辞を作り出すことはない。
-+       結果は、`Help#local` が現在のサブコマンドの節を見つけるためにたどる経路である。
-+   entry #trap   呼び出しの残りの間、シグナルハンドラをインストールする
-+       `PartialFunction[Signal, Signal.Response]` を受け取る。
-+       ハンドラは `#dispatchSignal` によって新しいものから順に参照され、`Signal.Response.Defer` で応答したハンドラはシグナルを次へ渡す。
-+       ハンドラは `Signal` に照合するので、case は `case Signal(Interrupt.Int, _, _, _) => …` のように書く。
-+       トップレベルの `trap` は、スコープ内の `Cli` に対する同じ呼び出しである。
-+   entry #dispatchSignal   シグナルを、インストールされたハンドラに新しいものから順に回す
-+       最初に決定した `Signal.Response` を返し、どのハンドラもシグナルを引き受けなければ `Signal.Response.Reject` を返す。
-+       `application` は要求された `UnixSignal` のそれぞれをこれにつなぐ。
-+   entry #parameter   フラグのオペランドを `Interpreter` を通して、オペランドの型の `Optional` として読む
-+       抽象メソッドである。
-+       `Invocation` と `Completion` はどちらも、インタープリターの `read` を通してこれを解決し、`read` は進みながらフラグを登録する。
-+       `Flag#apply` とその仲間が、これに対する型付きの窓口である。
-+   entry #suggest   カーソル位置の引数に候補を提示する
-+       `Completion` 以外では何もしない。
-+       `Completion` では、その引数が補完中のものであれば候補を記録する。
-+       `Argument#suggest` は引数の形式に応じた接頭辞と接尾辞を計算し、これを呼ぶ。
+@ 0 1 0 189804a1d35b4dcf0ef547fec9e805b6
++     `helpTree`、`Probe`、`rig` はエクスポートされず、`exoskeleton` を通して到達する。
 
-@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
-+ entry .trap   スコープ内の `Cli` にシグナルハンドラをインストールする
-+     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` は `summon[Cli].trap(handler)` と同じである（`Cli#trap` を参照）。
-+     届けられるのは、`application` の `signals` のリストに挙げたシグナルだけである。
+@ 0 6 0 156a5fe4cc1bfefe0c52a511e65f7a51
++       四つとも、`Exception` ならステータス 1、それ以外の `Throwable` ならステータス 2 で終了する。
++       違うのは、その前に標準出力へ何を出力するかだけである。
++   entry .silentBackstop   何も出力しない
++   entry .exceptionMessageBackstop   例外自身のメッセージを出力する。メッセージがなければそのクラスの名前を出力する
++   entry .stackTraceBackstop   digression の `StackTrace` で描画した完全なスタックトレースを出力する
++   entry .genericErrorMessageBackstop   `An unexpected error occurred.` を出力する
 
-% 1 1 0 04e51facc491166c00d178688352a55f
+% 0 1 0 0e553ea8d842464d12d0e6166ed97057
 
-@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
-+ entry .roff   `Help` の木を、`Manpages.Manual` のメタデータとともにマニュアルページとして描画する
-
-@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
-+       `Help` の拡張メソッドである。
-+       `help.roff`（または `help.roff(using manual)`。デフォルトは空の `Manpages.Manual`）は virility の `Roff` ページであり、その `serialize` は troff のテキストである。
-+       構成、つまり NAME、SYNOPSIS、DESCRIPTION、OPTIONS（サブコマンドを持つツールでは GLOBAL OPTIONS と OPTIONS）、`CommandGroup` ごとに小節を持つ COMMANDS、EXAMPLES、EXIT STATUS、ENVIRONMENT、FILES、AUTHORS、BUGS、SEE ALSO は木とマニュアルから得られ、各セクションは内容があるときだけ現れるので、`--help` と `man` が食い違うことはない。
-+       ステータスと変数は木の中のすべてのコマンドから集められる。
-+       説明の中のスタイルは取り除かれる。
-
-% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
-
-% 1 1 0 07b141e18f87de37109719681db02091
-
-@ 2 1 0 0d5416b6513342db13999c4c51308a2a
-+   entry .Manual   `Help` の木が見つけるもの以外に、マニュアルページが必要とする静的なメタデータ
-
-% 3 1 0 106f22ffcac1f43a1648cc9e65057901
-
-@ 4 6 0 1608fd9638df614b0c8a9bcd326df837
-+         `given Manpages.Manual` として、または `roff` に渡して、一度だけ宣言する。
-+         すべてのフィールドは省略可能なので、これを持たないアプリケーションでも、簡素ではあるが完全なページが描画される。
-+         コマンドごと、フラグごとの説明はここには置かない。
-+         それらは、木がすでに持っている `Subcommand`、`Flag`、`CommandGroup` の宣言に留まる。
-+         `Manpages.Manual` が加えるのは、発見では与えられないもの、つまり環境変数の意味、呼び出しの例、著者、ファイル、バグ、そしてページのセクション、バージョン、日付である。
-
-% 11 2 0 0eb3beafac88215817f89174e4b4db86
-
-% 14 1 0 15894795e94e593e0949224fd8ec215d
-
-% 15 1 0 03912ac425565eb71ee6e2ab7f9ce028
-
-% 16 1 0 11ae3f259ccbfcbc0b974f3312d38daf
-
-% 17 1 0 077914f3be36e024150ffa0a435d27e6
-
-% 18 1 0 1fc24d66b917e9e51e5aa139cfce9d82
-
-% 19 1 0 0899463725c734280450d93f6d40e7b3
-
-@ 21 3 0 1c90200bc1fd2a7f1bf17ac73dd5374b
-+         `exitStatuses` で宣言したステータスと、`execute` ブロックから見つかったステータスは、同じコードを持ってよい。
-+         その場合は手で書いた説明が勝つ。
-+         ここで説明した変数と見つかった変数は、名前で統合される。
-
-% 24 1 0 162b72ec0ccc443c06e7e14a2a899869
-
-% 25 1 0 09c1119926054a371ef149a68b1dfa43
-
-@ 26 1 0 08e46d8855dbb4bc1d43606f538f89b5
-+     entry .Section   ページが属するマニュアルのセクション：ユーザーコマンド、システムコール、…
-
-% 27 1 0 017bdfdc2f4f36370a45426b7bce9db4
-
-@ 28 32 0 01900c3d32f243480631b463c2e3a180
-+           八つの標準のセクション、`UserCommands` から `SystemAdministration` までの列挙型であり、それぞれが `#number`（1 から 8）と `#title` を知っている。
-+       entry #number   セクションの番号。`UserCommands` が 1
-+       entry #title   セクションの見出し。`User Commands` など
-+     entry .Reference   `SEE ALSO` の項目：ページ名とそのセクション。既定は 1
-+       entry #name   参照するページ
-+       entry #section   そのセクション番号
-+     entry .ExitStatus   手で書いた終了ステータス：コードとその説明
-+       entry #code   終了コード
-+       entry #description   その意味
-+     entry .EnvironmentVariable   `ENVIRONMENT` セクションのための、説明付きの環境変数
-+       entry #name   変数の名前
-+       entry #description   それが制御するもの
-+     entry .ManFile   `FILES` セクションのための、プログラムが使うファイル
-+       entry #path   ファイルのパス。斜体で示される
-+       entry #description   それが保持するもの
-+     entry .Example   呼び出しの例。省略可能な見出し文を伴う
-+       entry #caption   例を紹介する文。あれば
-+       entry #command   示されるコマンドライン
-+     entry #synopsisName   名前の後の一行の要約。既定は木の説明
-+     entry #section   マニュアルのセクション。既定は `UserCommands`
-+     entry #version   プログラムのバージョン。ページのフッターに `command version` として示される
-+     entry #date   ページの日付。ISO-8601 で示される
-+     entry #prose   `DESCRIPTION` セクションの、木の説明の後に置く段落
-+     entry #authors   `AUTHORS` の中の、それぞれ一段落
-+     entry #examples   `EXAMPLES` セクション
-+     entry #exitStatuses   手で書いたステータス。見つかったものとコードで統合される
-+     entry #environment   説明付きの変数。見つかったものと名前で統合される
-+     entry #files   `FILES` セクション
-+     entry #seeAlso   `SEE ALSO` の参照
-+     entry #bugs   `BUGS` セクション
-+     entry #homepage   URL。参照の後に `Homepage: …` として示される
-
-% 0 1 0 16902b79724bd3061c037693285aa049
-
-@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
-+   entry .Screenshot   ペインの画面。その行、大きさ、カーソル
-+     detail
-+         `#screen` は末尾の空白を取り除いた行ごとの `Text` であり、`#size` は `(columns, rows)`、`#cursor` は序数としての `(column, row)` である。
-+         `apply()` は行を改行でつなぐ。
-+     entry #screen   行
-+     entry #size   列数と行数
-+     entry #cursor   カーソルの列と行
-+     entry #apply   行を改行でつないだ、一つのテキストとしての画面
-+     entry #currentLine   カーソルのある行。両端を取り除き、カーソルの下の文字に印を付けたもの
-+         `Pane.progress` が読むのは `screenshot.currentLine(_ => t"^")` である。
+% 0 1 0 0bc9802856930ec216eeb6ca5515d808

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0c94e60c74c5b397029f8e656f85b3fb
++ Mercator의 `functor` 매크로에서 대상 타입에 `map` 메서드가 없을 때
++ 컴파일 타임에 발생합니다.

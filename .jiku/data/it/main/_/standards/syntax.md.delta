@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 7 0 0abbde18157828940eb9d60fe20a734b
++ Nulla delle convenzioni è cambiato con lo spostamento; il documento è stato generalizzato così da
++ governare qualsiasi progetto lo adotti, anziché Soundness in particolare. Un progetto fissa due
++ parametri, cioè il testo esatto della sua intestazione di licenza (e quindi la sua lunghezza in
++ righe) e, facoltativamente, il nome del suo package ombrello di riesportazione, e ogni altra
++ convenzione si applica invariata. Entrambi vengono forniti al controllore come opzioni; vedi il
++ [README di Consequent](https://github.com/propensive/consequent#options).
+
+@ 0 6 0 0bc09a512bed20af14b9ea2016bc6939
++ column  Prima
++ column  Ora
++ row  `SN-799`  `F1` — commento a blocco dell'intestazione di licenza
++ row  `SN-230`  `F4` — lunghezza della riga
++ row  `SN-302`  `L1` — regole degli import di primo livello
++ row  `SN-742`  `L4` — riesportazioni dell'ombrello
+
+@ 0 3 0 19f352427582abfd0617ee5f59f8674a
++ Il plugin che fa rispettare questo standard era `lib/decorum` in questo repository. Ora è
++ pubblicato separatamente come `dev.propensive:flare-plugin` e applicato attraverso
++ `flareToolchain` in `build.mill`.

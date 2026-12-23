@@ -1,103 +1,20 @@
 jiku 2 language
 
-@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
-+     containerd protobuf kayıtları — `Containerd.Container`, `Containerd.Mount`,
-+     `Containerd.Timestamp` ve servis istekleri ile yanıtları — `Containerd` içinde iç içe yer alır; böylece
-+     `soundness` şemsiyesinde diğer kütüphanelerin adlarıyla çakışmazlar. Kütüphanenin
-+     kendisinin ihtiyaç duyduğu given'lar (`providers.javaBaseProvider`, `alphabets.hexLowerCase`,
-+     `formatting.compactJsonFormatting`, `codepages.utf8Codepage`) onun içinde içe aktarılır; böylece
-+     bir program yalnızca kendi kodunun kullandıklarını içe aktarır; açılabilirler (`Oci.Image.dataOpenable`,
-+     `Workload.openable`) companion nesnelerinde durur ve içe aktarma gerekmeden çözülür;
-+     `imagePathOpenable` ise `import soundness.*` ile erişilen üst düzey bir given'dır. Bir
-+     containerd çağrısı bir `Monitor`'a (`supervise`'dan) ve `Containerd.Error` için bir taktiğe
-+     ihtiyaç duyar ve yaptığı her değişiklik için bir `Containerd.Event` günlüğe yazar; bu yüzden
-+     `logging.silentLogging` gibi bir `Containerd.Event is Loggable` kapsamda olmalıdır.
+@ 0 13 0 04819d4dd45573010c967d8fe30b5ddf
++     Bir `Oci.Image`, bellekte `Oci.Layer`'lardan (her biri gzip ile sıkıştırılmış ve iki kez karması alınmış bir `Tarfile`:
++     bir kez `diffId`'si için sıkıştırılmamış hâliyle, bir kez de `digest`'i için saklandığı hâliyle) ve
++     neyin çalıştırılacağını `Oci.ContainerConfig`'i ile söyleyen bir `Oci.Image.Config`'ten oluşturulur. Kütüphane
++     yapılandırma blob'unu, yapılandırmayı ve katmanları özetle birbirine bağlayan `Oci.Manifest`'i ve
++     tek girdili `Oci.Index`'i hesaplar; `Oci.Image#archive` bütünü bir OCI image-layout tar'ı
++     (bir "oci-archive") olarak üretir; bunu `docker load`, `ctr images import`, `podman load` ya da `skopeo`
++     kabul eder. `Oci.Image.wasm` aynı yerleşimi bir Wasm OCI Artifact olarak kurar; bunun tek katmanı bir
++     `application/wasm` bileşenidir ve yapılandırması, WASI kuşağını ve bileşenin içe aktardığı
++     ve dışa aktardığı Component Model arayüzlerini adlandıran bir `Oci.WasmConfig`'tir. Var olan
++     bir arşiv açılarak okunur, `data.open[Oci.Image]()` ya da `path.open[Oci.Image]()`;
++     bu, bir blok kapsamı boyunca bir `Oci.Image.Handle` verir: `index`'i, `manifest`'i, `config`'i
++     ve her `layer`'ı, manifestin bildirdiği özetlere göre doğrulanmış olarak; eksik, bozuk ya da
++     desteklenmeyen her şey için bir `Oci.Error` ile.
 
-@ 0 10 0 153a61696264da5318f0332d957fc4be
-+         Hata `↯/s.113.1`: _the OCI image archive could not be read because `reason`_. `Image.Handle`'ın
-+         metotları ve açılabilirler tarafından, neyin ters gittiğini söyleyen bir `.Reason` ile
-+         bildirilir. Nedenler: `MissingLayout` (`oci-layout` işaretçisi yok), `UnsupportedLayout
-+         (version)` (`1.` ile başlamayan bir yerleşim sürümü), `MissingIndex` (`index.json` yok),
-+         `MissingBlob(digest)`, `DigestMismatch(expected, actual)` (baytları, adreslendiği özete
-+         uymayan bir blob), `InvalidBlob(blob, detail)` (ayrıştırılamayan
-+         bir belge ya da boyutu tanımlayıcısıyla uyuşmayan bir blob),
-+         `UnsupportedDigest(algorithm)` (`sha256:` önekiyle başlamayan bir özet), `NoManifest` (hiç
-+         `UnsupportedDigest(algorithm)` (`sha256:` önekiyle başlamayan bir özet), `NoManifest` (hiç
-+         manifest listelemeyen bir indeks), `WriteUnsupported` (`Write` ile açılmış bir arşiv) ve
-+         `MalformedDigest(text)` (bir `Oci.Digest` olarak çözülen, ama özet olmayan metin).
-
-% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
-
-% 1 1 0 17f076bb4f6569b5122e3fe41df35960
-
-@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
-+         Arayüzler genellikle elle yazılmaz, bileşenin bağlandığı WIT dünyasından
-+         okunur: xenophile'ın `Wit.Dialect.worlds(wit)(name)`'i, `exports` ve `imports`'u
-+         doğrudan aktarılan bir dünya verir; anthology'nin OCI ucu ve deponun kendi
-+         Wasm uçtan uca paketleyicisi (`tests/wasm/packager`), wasmtime ve `wasmtime serve` altında çalıştırdıkları
-+         yapıtları bu şekilde kurar. Baytlar asla ayrıştırılmaz: gerçek bir bileşen nasıl paketleniyorsa
-+         rastgele bir yük de öyle paketlenir.
-+     entry .dataOpenable   `data.open[Image]()`'in arkasındaki given: bellek içi baytları bir OCI arşivi olarak açar
-+         Companion nesnesindeki bir given; bu yüzden içe aktarma gerekmeden çözülür. Bir
-+         `Image.DataOpenable` sağlar ve kapsamda bir `Tactic[Oci.Error]`, bir `Tactic[Tar.Error]` ve bir
-+         `Tactic[Truncation.Error]` gerektirir; bunları yakalar. Bir dosya sistemi *yolunu* açmak
-+         JVM kaynak kümesindeki `imagePathOpenable`'ın işidir.
-+     entry .Config   bir OCI imaj yapılandırma belgesi: platform, rootfs diff_id zinciri, çalıştırma yapılandırması ve geçmiş
-
-@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
-+       Her metot, paylaşılan kanal üzerinde tek bir tekli gRPC çağrısıdır ve `containerd` bileşeninin
-+       türlendirilmiş ileti kayıtlarını alışveriş eder: `#version`; containers servisinde `#containers`, `#container`,
-+       `#createContainer` ve `#deleteContainer`; `#namespaces`,
-+       `#createNamespace` ve `#deleteNamespace`; `#images`, `#image` ve `#deleteImage`;
-+       ve konteynerlerin içinde çalışan görevler için `#createTask`, `#startTask`,
-+       `#killTask`, `#waitTask`, `#deleteTask`, `#task` ve `#tasks`. Her çağrı bir
-+       `Monitor` ve gerekçesi neyin başarısız olduğunu söyleyen `Containerd.Error` için bir taktik
-+       gerektirir; daemon'ı değiştiren her çağrı `info` düzeyinde bir `Containerd.Event` günlüğe
-+       yazar; bu yüzden bir `Containerd.Event is Loggable` kapsamda olmalıdır.
-
-@ 0 20 0 07b8c0b177d14d0e0506c50c5c1a7fa7
-+   entry .apply   bir containerd uç noktasına bağlanır, her çağrıyı bir ad alanına bağlar
-+       `Containerd(endpoint, namespace)`, herhangi bir `Connectable` ve `Showable` uç nokta türü
-+       üzerinde bir `Http2.Endpoint` ve ad alanı adını alır, varsayılan üst verisi
-+       `containerd-namespace: <namespace>` taşıyan bir `Grpc.Channel` açar ve istemciyi döndürür.
-+       Bir `Monitor` ve bir `Probate` (`supervise`'dan, bir `probates` given'ı ile) ve
-+       `Containerd.Error` için bir taktik gerektirir; bu hata, soket bağlanamazsa `Unreachable`
-+       gerekçesiyle bildirilir. Sonuç monitörü yakalar.
-+   entry #channel   her çağrının üzerinde yapıldığı, ad alanını varsayılan üst verisinde taşıyan `Grpc.Channel`
-+   entry #version   daemon'ın sürümü ve derleme revizyonu, bir `VersionResponse` olarak
-+       Bir `Empty` istekle `containerd.services.version.v1.Version` çağrısı.
-+   entry #containers   bağlı ad alanındaki konteynerler, isteğe bağlı olarak containerd filtreleriyle daraltılmış
-+       `client.containers()` ya da `client.containers(filters)`, containers servisinin `List`
-+       çağrısı. Filtreler, `labels."tier"==db` gibi containerd filtre ifadeleridir; boş
-+       bir liste her şeyi döndürür.
-+   entry #createContainer   bir konteyneri kaydeder ve onu daemon'ın sakladığı hâliyle döndürür
-+       containers servisinin `Create` çağrısı. `Container`'ın `spec`'i OCI çalışma zamanı
-+       spesifikasyonunu bir `AnyMessage` olarak, olduğu gibi aktarılarak taşır; `runtime`'ı ise
-+       çalışma zamanı eklentisini (`io.containerd.runc.v2`) adlandırır. `Containerd.Event.ContainerCreated` günlüğe yazar.
-+   entry #container   id'ye göre tek bir konteyner, bir `Container` olarak
-+       containers servisinin `Get` çağrısı; daemon'da bulunmayan bir konteyner için sonuç bir
-
-@ 0 1 0 10449cb16c2be4280dce099539ab4b6b
-+       `Rejected(Grpc.Status.NotFound, detail)` gerekçeli `Containerd.Error`.
-
-@ 2 1 0 07686ff4b419fd4b0c4d6031c00c7c72
-+   entry .Error   bir containerd çağrısı başarısız olduğunda, başarısız olan katman gerekçesi olarak bildirilir
-
-% 3 1 0 1a4111263b7a25051b805c8634d5b055
-
-!         Error `↯/s.113.2`: _the containerd operation failed because `reason`_. The one error of
-!         the client: `Containerd(…)`, every method of a `Containerd` and every operation on a
-!         `Workload` raise it and no other. A call crosses several layers, each with an error of
-!         its own, and the `.Reason` says which failed, carrying that layer's own reason:
-!         `Rejected(status, detail)` (1), when the daemon answered with a gRPC status which is
-!         not `Ok`, as for a container it does not have; `Transport(cause)` (2), an
-!         `Http2.Error.Reason`, when the HTTP/2 connection failed; `Interrupted(cause)` (3), an
-!         `Async.Error.Reason`, when the call was cancelled or timed out; `Malformed(cause)`
-!         (4), a `Protobuf.Error.Reason`, when a message could not be decoded; and
-!         `Unreachable(cause)` (5), a `Socket.Error.Reason`, when the daemon's socket could not
-!         be connected.
-!     entry #reason   which layer failed, and why
-!     entry .Reason   why a containerd call failed: rejected, transport, interrupted, malformed or unreachable
 @ 0 13 0 1c718d2d2555fcb70295650fd8359caf
 +         Hata `↯/s.113.2`: _the containerd operation failed because `reason`_. İstemcinin tek hatası:
 +         `Containerd(…)`, bir `Containerd`'nin her metodu ve bir `Workload` üzerindeki her işlem bunu
@@ -112,32 +29,22 @@ jiku 2 language
 +     entry #reason   hangi katmanın neden başarısız olduğu
 +     entry .Reason   bir containerd çağrısının neden başarısız olduğu: reddedildi, taşıma, kesintiye uğradı, bozuk ya da ulaşılamaz
 
-@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
-+   entry .openable   `container.open[Workload](…)`'in arkasındaki given: kapsamdaki `Containerd^` üzerinde bir `Workload.Openable`
-+       Companion nesnesindeki bir given; bu yüzden içe aktarma gerekmeden çözülür. Bir `Containerd^` given'ı,
-+       bir `Monitor^` ve `Containerd.Error` için bir taktik gerektirir; bunların hepsini yakalar.
-+   entry .Grant   iş yüklerine özgü yetkiler: `Launch` (görev başlatılır) ve `Signal` (ona sinyal gönderilebilir)
+@ 0 8 0 11af16cde9ef961f1d3513f22d20e992
++         containerd'nin kayıtlarının taşıdığı zaman damgası (`Container#createdAt`, `Workload#exitedAt`,
++         …): tam `#seconds` ve bir `#nanos` kesri. `Containerd` içine yerleştirilmiştir,
++         çünkü `soundness` şemsiyesinde bu adı aviation'ın `Timestamp`'i tutar:
++         `Containerd.Timestamp` yazılmalıdır. anticipation'ın genel zaman soyutlaması aracılığıyla
++         herhangi bir an türüne ve ondan dönüşür; böylece bir aviation `Instant`'ı iki kütüphane arasında
++         bağımlılık olmadan, milisaniye hassasiyetinde çalışır: genel
++         gösterim dönem milisaniyeleridir, bu yüzden protobuf'un milisaniye altı nanosaniyeleri
++         taşınmaz.
 
-@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
-+         `Workload.openable`'ın sağladığı sınıf; sonuç türü tam olarak belirtilsin diye
-+         adlandırılmıştır. Bir `Containerd.Container`'ı (`Self`) bir `Workload` (`Form`) olarak açar,
-+         kök dosya sisteminin `Containerd.Mount`'larını bayrak olarak alır (`Operand`) ve bir `Workload.Handle`
-+         (`Result`) verir. Bir `Containerd^`, bir `Monitor^` ve bir containerd çağrısının ihtiyaç duyduğu
-+         `Containerd.Error` taktiği üzerinde kurulur.
-+     entry #Self   `Container`: açılan şey
-+     entry #Form   `Workload`: açıldığı biçim
-+     entry #Operand   `Mount`: bayraklar kök dosya sisteminin bağlamalarıdır
-+     entry #Result   `Workload.Handle`: bloğun aldığı şey
-+     entry #open   konteyneri ve görevini oluşturur, `Launch` altında başlatır, bloğu çalıştırır ve her şeyi söker
-+         Sıra şöyledir: `createContainer`, bayrakları `rootfs` olarak alan `createTask`,
-+         kip `Launch` içeriyorsa `startTask`, blok, ardından — bir `finally` içinde —
-+         başlatılmışsa `killTask(9, all = true)` ve `waitTask`, `deleteTask` ve
-+         `deleteContainer`. Her söküm adımı `safely` içine sarılır; böylece oradaki bir başarısızlık
-+         bloğun sonucunu maskeleyemez.
-+   entry #containerId   görevin ait olduğu konteyner
-+   entry #id   konteyner içindeki exec id'si; konteynerin ana görevi için boş
-+   entry #pid   görevin ana makine pid'i
-+   entry #status   ham containerd durum kodu; `#state` onu çözer
-+   entry #exitStatus   görev durduğunda çıkış durumu
-+   entry #exitedAt   görevin ne zaman çıktığı, bir `Timestamp` olarak
-+   entry #state   `ProcessStatus` olarak `#status` kodu; enum'un bilmediği bir kod için `Unknown`
+% 0 1 0 0486071af813066e10dbf45b7122d090
+
+@ 0 6 0 19fc46b2f517ec4b0f23a3d3be510981
++         `Container.Runtime` iletisi: `#name` eklentidir (bir dosya sistemi imajı için `io.containerd.runc.v2`,
++         wasmtime shim'i altındaki bir Wasm yapıtı için `io.containerd.wasmtime.v1`),
++         `#options` ise seçeneklerinin bir `AnyMessage`'ıdır. `Containerd` içine
++         yerleştirilmiştir ve `soundness` şemsiyesinde kendi başına bir ad değildir.
++     entry #name   çalışma zamanı eklentisinin adı
++     entry #options   eklentinin seçenekleri, opak bir `AnyMessage` olarak

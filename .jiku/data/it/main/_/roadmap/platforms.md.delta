@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 3 0 149072f524c230310ba45a2ab1f8dc5f
++ Una tabella registra, per ognuna delle 149 librerie, per quali piattaforme viene costruita e il
++ motivo di ogni esclusione. La build rigenera la tabella e fallisce se è cambiata, così che il
++ supporto per una piattaforma non possa andare perso inosservato.
+
+@ 0 7 0 170a869e1f89914201391be10c3c0590
++ column  Target
++ column  Oggi
++ row  JVM  ogni libreria
++ row  JavaScript  106 librerie
++ row  Nativo  116 librerie
++ row  WebAssembly  sette backend sul component model: l'ambiente, gli orologi, la casualità, i flussi standard, i file, HTTP e i socket TCP
++ row  Android  le applicazioni vengono compilate, impacchettate e firmate senza l'SDK di Android, ma non ancora come parte di ogni build

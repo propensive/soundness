@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1b732cb8f3a78c4119726cde6355243c
++ **Rozwiązanie.** Należy podać pełny czas trwania ISO-8601, taki jak `P1Y2M3DT4H5M6S`
++ dla jednego roku, dwóch miesięcy, trzech dni, czterech godzin, pięciu minut i sześciu
++ sekund. Literał `dur"…"` jest sprawdzany w czasie kompilacji i nie może zgłosić tego błędu.

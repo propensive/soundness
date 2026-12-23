@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 061d9e91467c5dcb1231a8e794ff0aaa
++ 期待された数のバイトを読む前に、ストリームが途中で切れたときに発生する。
+
+@ 0 1 0 0f945f311c47203d099309b3ecbea215
++ - ソース：`lib/zephyrine/src/core/zephyrine.Truncation.scala`

@@ -1,0 +1,84 @@
+jiku 2 language
+
+@ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
++         label その中に入れ子にした色付きのスパン
+
+@ 0 5 0 08299928e90086cf0a325a6ea528572b
++         `anticipation.Builder[Teletype]` である。
++         これは `Teletype.textual.builder` が返すものであり、テレタイプに対する `Text.build` 風の構築が使うものである。
++         `Teletype.Builder().build` の中では、`append` は `Teletype`、`Text`（スタイルなし）、`Char` を加え、結果は役に立つところで連なりに圧縮される。
++         断片が追加されるにつれて、ハイパーリンクと挿入は新しい位置へずらされる。
+
+@ 0 3 0 0d00f2b0ab537ae113ca508b80c49fff
++     この補間子はマクロである。
++     括弧のエラーを見つけるために、コンパイル時にリテラルの部分に対して同じ `Ansi.Runtime` の状態機械を走らせ、実行時に `Teletype` を作る `Ansi.Runtime.parse` と `insert` の呼び出しの列を出力する。
+
+@ 0 3 0 0584ef4ada5766c401aa8467591d5aef
++ entry .Bold   スパンを太字にするマーカー：`e"$Bold(text)"`（SGR 1）
++     オブジェクトで、その `Stylize[Bold.type]` のインスタンス（`Ansi.bold`）は、その時点で有効な `TextStyle` に `bold` を設定する。
++     素の `Termcap` では何も描画しない。
+
+@ 0 36 0 10c18ea6fb886102031affe724ee2032
++   entry .Transform   `TextStyle -> TextStyle` の関数：`Stylize` のインスタンスが生むもの
++   entry .strip   すべての ANSI エスケープシーケンスを取り除いたテキスト
++       `\e[` の後にパラメーターと `@`–`~` の範囲の終端バイトが続くものに一致し、一致したものをそれぞれ削除して、印字されたであろう文字を残す。
++       ふつうは `unstyled` の拡張の方が望ましい。
++       それは完全な CSI シーケンス（`csi.pattern`）だけに一致する。
++   entry .escape   `Escape` に対する `Stylize` のインスタンス：生の対がスパンの周りに挿入される
++   entry .chromatic   任意の `Chromatic` の色に対する `Stylize` のインスタンス：スパンの前景色
++       `e"${WebColors.Red}(text)"` は `Fg` で包まずにテキストを赤くする。
++       `rgb"…"` のリテラルや `Chroma` も同じように働く。
++   entry .bg   `Bg` に対する `Stylize` のインスタンス：スパンの背景色
++   entry .fg   `Fg` に対する `Stylize` のインスタンス：スパンの前景色
++   entry .bold   `Bold` に対する `Stylize` のインスタンス
++   entry .italic   `Italic` に対する `Stylize` のインスタンス
++   entry .underline   `Underline` に対する `Stylize` のインスタンス
++   entry .strike   `Strike` に対する `Stylize` のインスタンス
++   entry .conceal   `Conceal` に対する `Stylize` のインスタンス
++   entry .reverse   `Reverse` に対する `Stylize` のインスタンス
++   entry .faint   `Faint` に対する `Stylize` のインスタンス
++   entry .doubleUnderline   `DoubleUnderline` に対する `Stylize` のインスタンス
++   entry .blinkSlow   `BlinkSlow` に対する `Stylize` のインスタンス
++   entry .blinkFast   `BlinkFast` に対する `Stylize` のインスタンス
++   entry .overline   `Overline` に対する `Stylize` のインスタンス
++   entry .hyperlink   `Hyperlink` に対する置換：スパンは OSC 8 のリンクになる
++       `Stylize` と同じく `esc` というラベルを持つので、その後の括弧はスパンを開くが、そのスパンはスタイルのフレームではなくリンクのフレームである。
++   entry .Input   `e"…"` への置換がなるもの：テキスト、マークアップ、生のエスケープの対、ハイパーリンク
++       四つのケースを持つ列挙型である。
++       `TextInput(text: Teletype)` はテキストとして表示される値で、そのスタイルをその時点で有効なスタイルの下で組み合わせて追加される。
++       `Markup(transform: Transform)` は `Stylize` の値で、次の文字がスパンを開くかどうかを決めるまで保留される。
++       `Escape(on: Text, off: Text)`（パッケージのエイリアス `Escape` が名指しする型）は生の対である。
++       `Hyperlink(url: Text)` はリンクを開く。
++       `Runtime.insert` はこれを一つ `State` に渡す。
++   entry .Pending   後に括弧が続くかどうかを待っている、マークアップ、リンク、エスケープの置換
++       パーサーの一トークンの先読みであり、列挙型 `Style(transform)`、`Link(url)`、`Escape(on, off)` である。
++       次の文字がそれを決める。
++       開き括弧はフレームを積み、バックスラッシュはそれを取り消し、その他のものは囲むスパンの残りにそれを適用する。
++   entry .Frame   パーサーのスタック上の開いたスパンと、それを閉じる括弧
+
+@ 0 3 0 1934e57a30138063146af9984b82884a
++         `e"…"` マクロが呼び出しを出力する関数であり、括弧のエラーを見つけるために、コンパイル時にリテラルの部分に対してマクロ自身も走らせる関数である。
++         それぞれは `State` を取り、それを変更して返すので、呼び出しを連ねられる。
+
+@ 0 5 0 0dce573a45da18421ae11885cb89595f
++         メッセージが `#detail` である `Exception` である。
++         `e"…"` マクロはコンパイル時にパーサーを走らせ、同じ詳細をコンパイルエラーとして報告するので、実行時には `Runtime` を直接駆動したときにだけ起こる。
++     entry #detail   何が誤っていたか。`Message` として
++   entry .Escapes   各スタイル属性をエスケープシーケンスとしてどう綴るか：トレイトと、`Standard` の SGR の綴り
+
+% 0 1 0 1e63c14820b387401f1ea643d6c0587b
+
+% 0 3 0 1ac3688bb829290f146de90f719a8c4a
+
+% 0 1 0 0c0684e088166f7909a1032941fa3289
+
+% 0 2 0 09c156ca2cefd3bf1b7d94fad5d3e3bb
+
+@ 0 9 0 040696ef7ef377370baafb2332e3de30
++       直接使うものではない。
++       このオブジェクトは、マクロと不透明型に安定した置き場所を与えるためにある。
++       `CharSpan` と `StyleWord` はここから `escapade` パッケージへエクスポートされ、詳しい説明はそちらのページにある。
++   entry .eMacro   `e"…"` の背後にあるマクロ。コンパイル時に括弧を検査し、実行時のパースを出力する
++       リテラルの部分を読み、埋め込みの型ごとに `Insertion[Ansi.Input, T]` を召喚し、コンパイル時に部分に対して `Ansi.Runtime` を実行して閉じていないスパンをコンパイルエラーにし、`complete` で終わる `parse` と `insert` の呼び出しの等価な連鎖をスプライスする。
++       マークアップの埋め込みの前の `\\` は消費され、マークアップは飛ばされる。
++   entry .CharSpan   `Long` に入れた位置の半開区間。`escapade.CharSpan` を参照

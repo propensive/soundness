@@ -1,51 +1,11 @@
 jiku 2 language
 
-@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
-+     从文本到值有两条途径。
-+     **行解码器**为每一行构建一个 `Dsv`，并用 `Decodable in Dsv` 对其解码，每个积类型都会派生它；在累积式策略下，它会报告每一个有问题的单元格，每个都以一个 `Sheet.Cell` 为焦点。
-+     **直接解析器**直接从解析器可复用的行缓冲区中读取具有 `Dsv.Parsable` 的类型，完全不构建 `Dsv`，这是处理大文件的快速路径。
-+     `codecs` 模式（`codecs.direct`、`codecs.derived`、`codecs.strict`）在两者之间进行选择，就像它们对其他所有格式所做的那样。
-+     大到无法整体保存的文件，用字符流上的 `rows` 或 `rowsOf` 读取，它们一次产出一行。
+@ 0 4 0 1e66946d1a87fadc06eaf29fad067f57
++     该库有两个组件。
++     `caesura.core` 包含除媒体类型映射以外的一切，且与平台无关。
++     `caesura.http` 添加了 `construables` 包，并依赖 `gesticulate`。
++     除 `DsvReader` 外，所有内容都导出到 `soundness` 总括包，而这些选择包会与总括包中同名的包合并。
 
-@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
-+       基本类型的单元格解码器不会因为一个有问题的单元格而中止：它们抛出 `Dsv.Error` 并以占位值继续，这样当一行在累积式策略（`Validate[…, Sheet.Cell]`）下解码为积类型时，每一个格式错误或缺失的单元格都会被报告，每个都以其所在列的 `Sheet.Cell` 为焦点，而不是只报告第一个。
-
-% 0 1 0 15d95f305756d2db055618a7d945de9b
-
-!   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
-!       `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
-!       names comes from parsing under a header-bearing format, or from the case-class
-!       constructor, `Dsv(data, columns)`.
-!   entry .optionalDecodable   decodes an `Optional` field: a missing cell is `Unset`, a present one is decoded by the inner type
-!       A row with no cells — a short positional row, or a header column the row lacks — decodes
-!       to `Unset`; a present cell, even an empty one, is decoded by the inner type's
-!       `Decodable in Dsv`. Both answers are policies chosen in `optionalityOptions`: a strict
-!       `Decodable.Absence in Dsv` raises `Dsv.Error.Reason.Absent` for a missing cell, and a
-!       lenient `Decodable.Fault in Dsv` reads a cell the inner decoder rejects as `Unset`.
-!       The defaults are lenient absence and strict faults. Needs a `Dsv.Format` and a
-!       `Tactic[Dsv.Error]`.
-!   entry .encoder   writes any type which is `Encodable in Text` as a one-cell row
-!   entry .int   decodes the first cell of a row as an `Int`, raising `Dsv.Error` and continuing if it cannot
-!       As every primitive cell decoder: a missing cell raises `Dsv.Error.Reason.Absent` and an
-!       unparseable one `Dsv.Error.Reason.Unparseable(cell, t"Int")`, each through `raise`, so
-!       that an accruing strategy collects the error and decoding goes on with `0`. Needs a
-!       `Dsv.Format` and a `Tactic[Dsv.Error]`.
-!   entry .long   decodes the first cell of a row as a `Long`, raising `Dsv.Error` and continuing if it cannot
-!   entry .double   decodes the first cell of a row as a `Double`, raising `Dsv.Error` and continuing if it cannot
-!   entry .float   decodes the first cell of a row as a `Float`, raising `Dsv.Error` and continuing if it cannot
-!   entry .boolean   decodes the first cell of a row as a `Boolean`: only `true` and `false` are accepted
-!       Any other text, including `TRUE` or `1`, raises `Dsv.Error.Reason.Unparseable` and
-!       decoding continues with `false`.
-!   entry .text   decodes the first cell of a row as `Text`; raises `Dsv.Error` only if the cell is missing
-!   entry .string   decodes the first cell of a row as a `String`; raises `Dsv.Error` only if the cell is missing
-!   entry .decodableDerivation   derives a row decoder for any product type, taking its fields' cells in turn
-!       Each field takes as many cells as its span (`Spannable`): one for a field which is
-!       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
-!       a header-bearing format, each field is instead found by the column of its own name,
-!       exactly as the field is spelt, and a field whose column is absent receives an empty
-!       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
-!       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
-!       decoded cleanly.
 @ 0 34 0 03f320e495d18b3214b15b80abd09213
 +   entry .apply   由单元格构造一行，单元格以参数或 `Iterable[Text]` 的形式给出
 +       `Dsv(t"a", t"b")` 和 `Dsv(cells)` 构造没有列名的行。
@@ -71,42 +31,11 @@ jiku 2 language
 +       在带表头的格式下，每个字段改为按与字段拼写完全相同的列名查找，列缺失的字段得到一个空行，因此 `Optional` 字段为 `Unset`。
 +       在累积式策略下，每个字段都在 `focus(Sheet.Cell(…))` 中解码，只有当每个字段都顺利解码时才构造记录。
 
-@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
-+         不供直接使用：由 given `Dsv.decodableDerivation` 调用。
-+         它遍历字段一次，从每个字段的跨度（或在有表头时从其具名列）解码该字段，并在累积式策略下以 `Sheet.Cell` 为每个字段设置焦点，只有当每个字段都成功时才构建记录。
-+     entry .DsvProductDecoder   派生产生的 `Decodable in Dsv`，包装其解码函数
-+       entry #Self   被解码的积类型
-+       entry #Form   解码的来源形式：`Dsv`
-+       entry #decoded   将一行解码为积类型
-+     entry .conjunction   为积类型派生行解码器的宏
-+   entry .EncodableDerivation   `Encodable in Dsv` 的积类型派生，位于 `Dsv.encodableDerivation` 背后
-
-@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
-+         错误 `↯/s.83.1`，其子代码来自 `#reason`。
-+         **解析**失败，即在未加引号的单元格开始之后发现引号，其消息为 _could not parse row data at row `row`, column `column` because a quote was found after the start of a cell_，并携带从 1 开始的行号和列号，以及在输入中的字符偏移。
-+         **解码**失败的消息为 _could not decode the cell because the cell was absent_，或 _because the value `value` could not be parsed as `expected`_；其位置不在错误本身中（`#row` 和 `#column` 为 `Prim`，`#offset` 为 `0`），而在累积式策略随错误一起记录的 `Sheet.Cell` 焦点中。
-
-!           `MisplacedQuote` (subcode 1) is a parse failure: a quote character found after the
-!           start of an unquoted cell. `Absent` (2) is a decode failure for a cell the row does
-!           not have. `Unparseable(value, expected)` (3) is a decode failure for a cell whose
-!           text, `value`, could not be read as the type named by `expected`.
-!       entry #number   the reason's subcode, which follows the error number 364
-!     entry .apply   makes a decode-phase error from a format and a reason, with no position
-!         The position is filled with placeholders (`Prim`, `Prim`, `0`), since a decoder's
-!         position is carried by the `Sheet.Cell` it is focused on.
-!     entry #format   the `Dsv.Format` the data was read under
-!     entry #reason   the `Dsv.Error.Reason` for the failure
-!     entry #row   the 1-based row of a parse failure; `Prim` for a decode failure
-!     entry #column   the 1-based column of a parse failure; `Prim` for a decode failure
-!     entry #offset   the character (UTF-16 code-unit) offset of a parse failure into the decoded text; `0` for a decode failure
-!         A byte offset is not available: the parser reads text which has already been decoded
-!         from bytes.
-!   entry .Format   the conventions of a delimited format: header row, delimiter, quote and escape characters
 @ 0 16 0 1dd8d8aae6589c4a0d85aaa8d3d0c9e5
 +           `MisplacedQuote`（子代码 1）是解析失败：在未加引号的单元格开始之后发现了引号字符。
 +           `Absent`（2）是解码失败：行中没有该单元格。
 +           `Unparseable(value, expected)`（3）是解码失败：单元格的文本 `value` 无法读取为 `expected` 所指明的类型。
-+       entry #number   原因的子代码，跟在错误编号 364 之后
++       entry #number   原因的子代码，跟在错误编号 `83.1` 之后
 +     entry .apply   由格式和原因构造一个解码阶段的错误，不带位置
 +         位置以占位值（`Prim`、`Prim`、`0`）填充，因为解码器的位置由其焦点所在的 `Sheet.Cell` 携带。
 +     entry #format   读取数据时所用的 `Dsv.Format`
@@ -117,78 +46,13 @@ jiku 2 language
 +         字节偏移不可用：解析器读取的是已从字节解码的文本。
 +   entry .Format   分隔格式的约定：表头行、分隔符、引号字符和转义字符
 
-@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
-+     entry #transform   将成员名映射为它应匹配的表头文本
-+   entry #data   行的单元格，按顺序排列
-+   entry #columns   数据带有表头时，按名称给出的每列索引；否则为 `Unset`
-+   entry #as   将行解码为 `Decodable in Dsv` 的类型，例如任意 case class
-+       需要一个 `Tactic[Dsv.Error]`，并通过作用域中的 `Foci[Sheet.Cell]` 进行累积；除非 `Validate[…, Sheet.Cell]` 这样的累积式策略提供了一个，否则使用默认值。
+@ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
++   entry .unchangedRedesignation   成员名保持原样：`targetPerson` 匹配表头 `targetPerson`
++   entry .capitalizedWordsRedesignation   以空格分隔的首字母大写单词：`targetPerson` 匹配 `Target Person`
++   entry .lowerWordsRedesignation   以空格分隔的小写单词：`targetPerson` 匹配 `target person`
++   entry .lowerDottedRedesignation   以点分隔的小写单词：`targetPerson` 匹配 `target.person`
++   entry .lowerSlashedRedesignation   以斜杠分隔的小写单词：`targetPerson` 匹配 `target/person`
 
-@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
-+   entry .aggregable   以作用域中的 `Dsv.Format` 将文本读取为 `Sheet`
-+       `read[Sheet]` 背后的 given。
-+       加引号的单元格可以包含分隔符、换行和双写的引号，并且可以跨越流的多个数据块。
-+       在带表头的格式下，第一行被作为列名：它不在 `#rows` 之中，每一行的 `Dsv#columns` 将名称映射到索引，表格的 `#columns` 列出这些名称。
-+       需要一个 `Tactic[Dsv.Error]`，在未加引号的单元格开始之后发现的引号会通过它以 `Dsv.Error.Reason.MisplacedQuote` 抛出。
-+   entry .showable   以作用域中的 `Dsv.Format` 将表格渲染为分隔文本，每行一行
-+       各行以换行符连接，末尾没有换行符；每一行都像 `Dsv.showable` 那样渲染，只为需要的单元格加引号。
-+       不写出表头：表格的 `#columns` 不会被渲染。
-+   entry .streamable   将表格渲染为文本流，每个数据块是一行加一个换行符
-+       需要一个 `Dsv.Format`。
-+       正是它使表格可以写入任何接收 `Text` 流的数据汇。
-+   entry .inspectable   表格的格式、列名和单元格的调试渲染，不需要格式
-+       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`：每个单元格都作为 `Text` 检视，因此包含分隔符的单元格不会像在 `show` 渲染中那样被误认为两个。
-+   entry .tabular   将表格渲染为 `escritoire` 表，每个表头名或每个位置一列
-+       在表格有 `#columns` 时，列就是它们，否则是数字 `1`、`2`……直到第一行的宽度；每一列都可折叠，行中缺少的单元格为空。
-+   entry .abstractable   将表格作为 HTTP 正文发送，类型为 `text/csv`，分隔符为制表符时为 `text/tab-separated-values`
-+       需要一个用于编码文本的 `Codepage` 和一个 `Dsv.Format`；媒体类型根据表格自身 `#format` 的分隔符选择。
-+   entry #rows   各行，按顺序排列，每一行都是 `Dsv`；表头行不在其中
-+   entry #format   解析表格时所用的 `Dsv.Format`，手工构建的表格为 `Unset`
-+   entry #columns   来自表头行的列名，按顺序排列；数据没有表头时为 `Unset`
-+   entry #as   将每一行解码为 `Decodable in Dsv` 的类型，放入 `List`
-+       需要一个 `Tactic[Dsv.Error]` 和一个 `Foci[Sheet.Cell]`；除非累积式策略提供了一个，否则后者使用默认值。
-
-@ 2 1 0 0f4dc1eda84d06280618b3332bbee4a5
-+   entry .Cell   正在解码的单元格的位置：每个被累积的 `Dsv.Error` 随之记录的焦点
-
-% 3 1 0 0f7ba03a39d191a9054f0ed95c3810fd
-
-@ 4 4 0 0100ccaa4c4dae621952aca61b882f48
-+         当一行在累积式策略下解码为积类型时，每个字段都在 `focus(Sheet.Cell(…))` 中解码，因此策略收集的每个错误都附带发现它的那一列的 `Sheet.Cell`。
-+         `Validate[…, Sheet.Cell]` 将它指定为焦点类型，其处理函数以 `prior` 读取它。
-
-% 9 2 0 10be8835db296d370c944260455c97c5
-
-% 11 1 0 0a529356eeb2194a1b02eed4ba9f7191
-
-% 12 1 0 0dee3dd3ec3c0c7c0f59757d008445d4
-
-% 13 1 0 07f36ca1c08370320d15b3209ae18e37
-
-% 15 1 0 181ca897fe598d3d1247befcaa5b8914
-
-% 16 1 0 1112e6c025600908157d00e265f25dfa
-
-% 17 1 0 010a7ba1fcfe7dc70840e80e7bb48380
-
-% 19 1 0 1d082364de0c2cc90191972aceebf570
-
-% 21 1 0 057fc2b0c603457f0b4dc0e015f0e6ef
-
-% 23 1 0 15caad55550d3e520b043b0ff99f5807
-
-% 24 1 0 1f427f5068140c281241ab0bebd78ff4
-
-% 25 1 0 02c56f76137ecc77003bb7f27d102711
-
-% 26 1 0 14f07533784b708911d15e5239fff256
-
-% 27 1 0 0b69d5d80ad2893e070fc6def0188af9
-
-% 28 1 0 1f832faa7f96bce0066ff1bc3f3dd2cd
-
-% 29 1 0 197adf6c8e0b52b4005a6395babe16fa
-
-@ 30 2 0 0951eedbe0be12520b898e6354970df5
-+     entry #ordinal   单元格所在的行；派生的解码器只看到一行，因此总是记录 `Prim`
-+     entry #column   正在解码的字段的名称，在有表头时即为列名
+@ 0 3 0 0a2f8babde71f4850d010228dc49c757
++       除非作用域中有 `Dsv is Dynamical`，否则动态成员访问是关闭的，因此拼错的成员名不会悄无声息地变成一次列查找。
++       `import dynamicAccess.dynamicDsv` 在作用域的其余部分授予它；`dynamically[Dsv]:` 则只为一个代码块授予它。

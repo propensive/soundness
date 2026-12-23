@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 1991869ed420ff1d1ed7f94457002c07
++ Dieselbe Maschinerie läuft auch rückwärts. Eine `Extrapolable`-Instanz lässt ein interpoliertes
++ Literal als Pattern in einem `match` dienen, das einen Wert zerlegt und seine Einsetzungen
++ bindet. So funktionieren die Patterns von [`j"…"`](json.md#matching-json) und
++ [`h"…"`](html.md). Eine einzige Definition liefert sowohl die Konstruktion als auch den
++ Abgleich.

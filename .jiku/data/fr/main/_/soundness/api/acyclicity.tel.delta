@@ -1,11 +1,151 @@
 jiku 2 language
 
-@ 0 5 0 130195e38b89de6906e019cf31a74b2a
-+   entry #map   `dag.map(lambda)` : renomme les nœuds, et renvoie un `Digraph`
-+       Une méthode, et non une instance de `Mappable`, puisque les nouveaux nœuds sont distingués
-+       par l'instance de `Discernible` trouvée pour eux là où l'appel est écrit. Deux nœuds peuvent
-+       être transformés en un seul, ce qui réunit leurs arêtes et peut fermer un cycle, si bien que
-+       le résultat n'est pas un `Dag` tant qu'`acyclic` ne l'a pas vérifié.
+@ 0 4 0 1b34432b7d165acf0c81648966ac171e
++     Chaque arête se lit comme une **dépendance** : `a -> b` signifie que `a` dépend de `b`, si
++     bien que les `successors` d'un nœud sont ses dépendances, ses `predecessors` sont les nœuds
++     qui dépendent de lui, les `sources` sont les nœuds qui ne dépendent de rien (là où commence
++     un build) et les `sinks` les nœuds dont rien ne dépend. Un ordre topologique liste chaque
++     nœud *après* ses dépendances.
 
-@ 0 1 0 0b31945b9cefd28912777dc77b377995
-+   entry #map   `graph.map(lambda)` : renomme les nœuds, en réunissant les arêtes de deux nœuds qui fusionnent
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 8 0 1e24884446f89e5b1dc82c916e01b72b
++     Un `Dag` ou un `Digraph` ne stocke que la direction avant, si bien que trouver les prédécesseurs d'un
++     nœud exige de parcourir toutes les arêtes. Les opérations qui en ont besoin — `predecessors`, `ancestors`,
++     `lineage`, `bypass`, `bypassAll` et `-` — sont conditionnées à `Dysasymptotic.LinearScan`, reconnu avec
++     `import dysasymptotics.linearScan` ; `subgraph`, qui reconstruit la map entière pour un choix borné de
++     nœuds, est conditionné à `Dysasymptotic.LinearSize` (`import dysasymptotics.linearSize`). Les modifications
++     d'une seule arête ou d'un seul nœud (`add`, `+`, `including` et `remove`) copient le graphe, et sont
++     conditionnées à `Dysasymptotic.LinearEdit` (`import dysasymptotics.linearEdit`). Une `Topology` est
++     modifiée sur place et, gelée, conserve les deux directions, si bien qu'elle n'a besoin d'aucun d'eux.
+
+% 5 1 0 15e17d61666907f811b3e11b1b13bd95
+
+@ 0 9 0 15343eca5a5e16dc1b3f5654dc50d66a
++     detail
++         Erreur `↯/s.72.1`, _the DAG operation failed because `reason`_, avec la raison numérotée
++         en son sein. `Reason.Cyclic` (`↯/s.72.1.2`, _the graph contains a cycle_) est levée par les
++         fabriques vérifiantes `Dag(…)`, par `acyclic` sur tout graphe, par `Dag#add` pour une
++         arête dont la cible atteint déjà la source, et de même par `Topology#add` ; le graphe en
++         cours de modification reste inchangé. `Reason.NodeMissing(node)` (`↯/s.72.1.1`, _the node `node`
++         is not present in the graph_) est levée par `reachable`, `descendants`, `ancestors` et
++         `lineage` pour un nœud que le graphe n'a pas — sur un `Dag`, sur un `Digraph` comme à
++         travers l'extension générique — le nœud étant rendu par son `toString`.
+
+@ 2 1 0 19a4d0daaafa3812077e48e90310955e
++       Requiert `Dysasymptotic.LinearEdit`.
+
+@ 0 5 0 073991448be46934152928ab6689cf07
++       `from` dépend de `to`. La seule façon pour une arête de fermer un cycle est que `to` atteigne déjà
++       `from` (ou que `from == to`), ce que vérifie une recherche dans ce qu'atteint `to` — si bien que
++       le coût est la taille de cet ensemble atteignable. Le graphe est ensuite copié, ce qui requiert
++       `Dysasymptotic.LinearEdit` (`import dysasymptotics.linearEdit`). Une nouvelle cible devient un
++       nœud. Le résultat est un `Dag` ; `+` est la forme non vérifiée, qui renvoie un `Digraph`.
+
+% 5 1 0 155b5a866342eeaa05e1b6b66b516605
+
+@ 1 1 0 1eaff2359afa83d11de91056b84988cf
++       Requiert `Dysasymptotic.LinearEdit`.
+
+@ 0 2 0 0f090472b634427b068a7c9c303b6ed5
++       Inchangé si l'arête n'y était pas. Retirer une arête ne peut pas créer de cycle, si
++       bien que le résultat est un `Dag`. Requiert `Dysasymptotic.LinearEdit`.
+
+@ 0 3 0 041bdc840037d8ef1ce736a3cc1606c8
++     detail
++         Exige `Dysasymptotic.LinearScan` (`import dysasymptotics.linearScan`), puisque les arêtes
++         pointant vers le nœud sont trouvées à travers la transposée. Les nœuds qui dépendent de
++         lui perdent cette dépendance sans en gagner d'autre ; `bypass` est la forme qui les
++         redirige.
+
+@ 0 1 0 1aa09048f31322cb0a3aab5d49dd4358
++   entry #bypass
++     info
++         le nœud retiré, chacun des nœuds qui dépendent de lui étant redirigé vers chacune de ses
++         dépendances
+
+@ 0 7 0 0fa50cf74766ccc203e7048ba289b77e
++     detail
++         Chaque nœud est affecté à une couche, les dépendances au-dessus des nœuds qui en
++         dépendent, et chaque couche est ordonnée pour réduire les croisements entre les liens qui
++         la relient à ses voisines — l'approche en couches de Sugiyama, telle que la dessine `dot`
++         de GraphViz. Le `Ranking` dans la portée décide de la couche : la valeur par défaut du
++         compagnon, `Ranking.LongestPath`, place chaque nœud une couche sous sa dépendance la plus
++         profonde ; `import rankings.balancedRanking` tire chaque nœud ayant des dépendants vers la
++         couche située au-dessus de son dépendant le moins profond. Le `LayeredDagDiagram` de
++         `dendrology` rend le résultat.
+
+@ 2 1 0 17f05ae9e88c3cbb1dd682bdff13abbf
++       Requiert `Dysasymptotic.LinearEdit`.
+
+@ 0 1 0 12a9e6acc3844629053b6e3d59380bb4
++       Une nouvelle cible devient un nœud. `+` prend l'arête sous forme de paire. Requiert `Dysasymptotic.LinearEdit`.
+
+@ 1 1 0 1d2d3fbf46591bd808f5c197751941a3
++       Requiert `Dysasymptotic.LinearEdit`.
+
+@ 1 1 0 0496d3c94316e1b90eb8025935a237cd
++       Requiert `Dysasymptotic.LinearEdit`.
+
+@ 0 7 0 1ca8bff7324816471ed9d21f7f0ab8e6
++     detail
++         Sur une poignée modifiable uniquement. `add(node)` ajoute un nœud à la fin de l'ordre,
++         s'il est absent, et renvoie son identifiant interne ; `add(from, to)` ajoute l'arête
++         (`from` dépend de `to`), en ajoutant l'un ou l'autre nœud s'il est absent. Si `to` est
++         déjà classé en dessous de `from`, rien ne bouge ; sinon, les nœuds qui dépendent de
++         `from` et les dépendances de `to` situés entre les deux sont réordonnés — et si cette
++         recherche rencontre `to` parmi les nœuds qui dépendent de `from`, l'arête fermerait un
++         cycle : `Dag.Error` (`Reason.Cyclic`) est levée à travers la `Tactic[Dag.Error]` dans la
++         portée et le graphe reste exactement tel qu'il était. Une arête en double est ignorée.
+
+@ 0 3 0 003ceff9452373d3026cc08cd211d1de
++   entry #bypass
++     info
++         retire un nœud, en redirigeant chacun des nœuds qui dépendent de lui vers chacune de ses
++         dépendances
++     detail
++         Sur une poignée modifiable uniquement. Aucun réordonnancement ne peut être nécessaire,
++         puisque chaque nœud dépendant est déjà classé au-dessus de chaque dépendance.
+
+@ 0 8 0 14ade952546a2294027e1953915471f1
++   detail
++       `graph is Bidirectional by node` indique que le graphe peut dire quels nœuds pointent
++       *vers* un nœud — les nœuds qui dépendent de lui, selon la lecture en dépendances — sans
++       parcourir toutes les arêtes. Une `Topology` gelée et un `Hasse` stockent les deux
++       directions et ont des instances sans condition. Un `Dag` ou un `Digraph` ne stocke que la
++       direction avant, et son instance est conditionnée à `Dysasymptotic.LinearScan` : y trouver
++       les prédécesseurs d'un nœud est une transposée de toutes les arêtes, un coût qui dépasse
++       la portée de la question, et qu'`import dysasymptotics.linearScan` fait reconnaître au
++       programme. L'extension `predecessors` de niveau package a besoin de cette instance.
+
+@ 0 11 0 0af66ab4e38d8b670853db5d1dd2e94c
++   detail
++       Le résultat de `Dag#layered` (et de l'extension `layered` sur tout graphe `Topological`).
++       Chaque nœud est affecté à une couche — par `Ranking.LongestPath`, une couche sous sa
++       dépendance la plus profonde, si bien que les sources partagent la couche 0 ; ou, avec
++       `import
++       rankings.balancedRanking`, tiré vers la couche située au-dessus de son dépendant le moins
++       profond — et une arête qui s'étend sur plus d'une couche passe par un
++       `Layering.Vertex.Virtual` dans chaque couche intermédiaire, si bien que chaque lien du
++       résultat relie des couches adjacentes. Les sommets de chaque couche sont ensuite ordonnés
++       pour réduire les croisements entre les liens qui la relient à ses voisines, en alternant
++       des balayages par médiane pondérée et des transpositions adjacentes, jusqu'à
++       vingt-quatre balayages ou jusqu'à ce que le dessin soit planaire — la méthode de Sugiyama,
++       telle que la dessine `dot` de GraphViz.
+
+@ 0 8 0 1b2e44eea8b1fcc6116a91aba6be7e0f
++   detail
++       Une énumération, prise comme valeur contextuelle par `Dag#layered`, l'extension `layered`
++       et le `LayeredDagDiagram` de `dendrology`. `LongestPath` place chaque nœud une couche sous
++       sa dépendance la plus profonde, si bien que tous les nœuds qui ne dépendent de rien
++       partagent la couche 0. `Balanced` part de là, puis tire chaque nœud qui a des dépendants
++       vers la couche située au-dessus de son dépendant le moins profond, ce qui raccourcit
++       l'arête longue partant d'une source qui n'alimente qu'un nœud profond. Le `default` du
++       compagnon est `LongestPath` ; `import
++       rankings.balancedRanking` a priorité sur lui.
+
+@ 0 1 0 016965985354692a1521a4b241e3922b
++   entry .balancedRanking
++     info
++         `Ranking.Balanced` : chaque nœud ayant des dépendants tiré vers la couche au-dessus de son
++         dépendant le moins profond

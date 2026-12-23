@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 006178c78e8b14690178748406e24397
++ Jacinta는 RFC 6901에 따라 JSON 포인터를 해석합니다. 생성자는 `reason: Reason`을 받으며, 출력되는
++ 메시지는 `the JSON reference
++ was not valid because $reason`입니다.

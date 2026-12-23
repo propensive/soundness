@@ -1,192 +1,109 @@
 jiku 2 language
 
-@ 0 21 0 12398481777c779f13b895d4aa7de9f1
-+     - `telekinesis.core`——模型（`Http` 及其中的一切）、类型类 `Postable`、`Receivable`、`Servable`、`Fetchable` 和 `Directive`、扩展方法 `fetch` 和 `submit`、`Auth`、`Cookie`、`Session`、`Context`、`Parameter`、`Submission`、`Connect.Error`，以及选择包 `httpRedirections`、`queryParameters` 和 `construables`。与平台无关；客户端逻辑（重定向、日志）位于此处，并将线上的传输委托给一个 `Http.Backend`。
-+     - `telekinesis.forms`——`Orchestrate`/`orchestrate` 和 `Submission#form`：用 honeycomb 的 HTML 和 legerdemain 的部件渲染的表单往返。
-+     - `telekinesis.sockets`——`httpBackends.soundnessHttp`，即直接在 coaxial 的套接字上（JVM 和 Scala Native）使用 HTTP/1.1 线上编解码器通信的后端，带有池化的 keep-alive 连接；在 JVM 上，它的 `https` 路径通过 ALPN 协商 HTTP/2。
-+     - `telekinesis.jvm`——基于 `java.net.http` 的 `httpBackends.javaNetHttp`，以及 Unix 域套接字客户端（`udsFetchable`、`udsHttpClient`、`requestTransmissible`）。
-+     - `telekinesis.http2`——HTTP/2 层（仅 JVM）：`Http2` 及其 `Connection`、`Stream`、`Frame`、`Event` 和 `Error`，编解码器 `Hpack` 和 `Hpack.Huffman`，`Http2.FrameReader` 和 `PseudoHeaders`，`Http.Session` 的各个实现，以及在 URL 上打开会话的 `httpUrlSessional` given（`url.session: session ?=> …`）。每个都有自己的页面。
-+     - `telekinesis.wasi`——`httpBackends.wasiHttp`，即面向 Wasm 组件、基于 `wasi:http` 的后端，用于从组件提供服务的 `WasiHttpServer`，以及 `wasiApis.wasiHttpApi`。
+@ 0 2 0 1c3cc9276d996dee1acf94620d59bc39
++     除 `FlowWindow` 和 `WasiHttpServer` 之外的所有内容都导出到 `soundness` 总括包，在那里选择包会与总括包自己的包合并。
 
-@ 0 24 0 0944da5064ef72c409a78561425516af
-+         枚举没有指名的代码没有对应的 `Status`：对它，`Http.Status.unapply` 为 `None`，而携带这种代码的响应会以 `Http.Response.Error` 解析失败。
-+     entry .unapply   某个代码对应的状态：对 `Int` 使用 `case Http.Status(status) =>`
-+         `Http.Status.unapply(200)` 是 `Some(Http.Ok)`；枚举没有指名的代码为 `None`。
-+     entry .communicable   将状态渲染为消息：`404 (Not Found)`
-+     entry .Category   五类状态：信息、成功、重定向、客户端错误、服务器错误
-+         `Informational`（1xx）、`Successful`（2xx）、`Redirection`（3xx）、`ClientError`（4xx）和 `ServerError`（5xx）。
-+         `Http.Status#category` 给出状态的类别，`Receivable` 在读取正文之前检查的就是它，`Http.Client` 记录响应所用的级别也由它决定。
-+     entry #code   数字代码，`200`
-+     entry #description   原因短语，`OK`
-+     entry #category   状态的 `Http.Status.Category`，由其第一位数字决定
-+     entry #apply   `Http.Ok(headers, body)`：具有此状态的响应
-+         版本为 `1.1`、带有给定头部和 `Http.Body` 的响应；结果保留正文所捕获的一切。
-+   entry .Category   `Http.Status.Category`，导出到 `Http` 中
-+       与 `Http.Status.Category` 是同一个枚举，通过导出 `Http.Status` 的成员，以 `Http.Category` 访问。
-+   entry .emptyBody   一个新的、已为空的请求正文流
-+       `Http.emptyBody()` 是不含任何内容的 `Stream[Data] over Credit`，每次调用都重新构建，因此返回它的请求正文 `Stream.Source` 可以按 `Stream.Source` 契约的要求被重新物化（用于重定向或日志记录）。
+% 0 1 0 07bbfde28e7ded00102ba98045f55b8d
 
-% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+@ 0 3 0 1ab0e6f7e9e5678c061dffea6eb6f89e
++           错误 `↯/s.103.2`：_could not parse HTTP request because `reason`_，由 `.parse` 和 `.parseHead` 抛出。
++           原因编号为 `↯/s.103.2.1` 到 `↯/s.103.2.5`，列在 `Reason` 下。
++       entry .Reason   请求无法解析的原因
 
-@ 0 6 0 1c46e51132c073421d04abbd520d85b3
-+         包含三个分支的枚举。
-+         `Flowing(source: Stream.Source[Data]^)` 是由 `Stream.Source` 按需产生的正文，它可以在每次被请求时铸造一个新的流（请求正文可能被发送不止一次，比如在重定向之后），或者，对于从活动连接上读取的响应，重新借出同一个流，从上一个读取者停下的地方继续。
-+         `Fixed(data)` 是字节已经在手的正文，而 `Empty` 没有正文。
-+         `Fixed` 或 `Empty` 正文是纯的；`Flowing` 正文保留其 spring 所捕获的一切。
-
-@ 0 5 0 090531a93405f6701959afa85553efa4
-+         客户端发送的请求，也是服务器接收的请求。
-+         它可以直接构建（`Http.Request(method, version, host, target, headers, body)`，其中正文是一个每次调用都铸造新流的 `Stream.Source[Data]`），或者用 `.parse` 从连接上解析得到。
-+         `fetch` 和 `submit` 宏从 URL 及其具名头部参数构建请求。
-
-@ 0 33 0 049961386c15d7d7006ba660f0301ebb
+@ 0 25 0 1a3c7f9f3d8596dc1af66d277bc4386e
++           错误 `↯/s.103.1`：_could not parse HTTP response because `reason`_，由 `.parse` 和 `.parseHead` 抛出。
++           原因有 `Expectation(expected, found)`（`↯/s.103.1.1`，_`found` was found when `expected` was expected_：
++           字节不是以 `HTTP/` 开头，或某一行不是以 CRLF 结尾）和 `Status(value)`（`↯/s.103.1.2`，
++           _the HTTP status code `value` was invalid_）。
++           基于套接字的客户端将其转换为 `Connect.Error(Connect.Error.Reason.Unknown)`。
++       entry .Reason   响应无法解析的原因：`Expectation(expected, found)` 或 `Status(value)`
 +       entry .communicable   将每个原因渲染为消息
-+       entry #reason   `Http.Request.Error.Reason`
-+     entry #method   方法
-+     entry #version   协议版本
-+     entry #host   请求所发往的主机，来自其 `Host` 头部
-+     entry #target   书写形式的请求目标：路径，以及查询（如果有）
++       entry #reason   `Http.Response.Error.Reason`
++     entry #version   协议版本，客户端构建的每个响应都是 `1.1`
++     entry #status   `Http.Status`
 +     entry #textHeaders   所有头部字段，按顺序，作为 `Http.Header`
-+     entry #body   作为 `Stream.Source[Data]` 的正文：调用它以获得新的流
-+         `request.body()` 铸造一个流（需要一个 `Tactic[Truncation.Error]`）；对于解析得到的请求，它借出输入的剩余部分，因此只读取一次，或者将其 `memoize`。
-+     entry #request   请求本身，供处理函数的上下文函数接收者使用
-+     entry #path   目标的路径，作为以 `%` 为根的 `Path on Www`
-+         将 `location` 解码为 `Path on Www under %.type`，即 URL 路径类型，因此各段可以用 `/` 模式匹配。
-+     entry #on   给定一个源时请求的完整 URL：`request.on(origin)`
-+         对于 `Origin["http"]` 或 `Origin["https"]` 为 `Url[scheme](origin, target)`；客户端在 `Http.Event.Send` 中记录的就是它。
-+     entry #query   查询参数，来自 URL 和表单编码的正文
-+         目标的 `?…` 部分组成的 `Query`，再加上当 `Content-Type` 表明正文是 `application/x-www-form-urlencoded` 时按此解码的正文。
-+         读取正文需要一个 `Tactic[Truncation.Error]`；`Parameter` 读取其中的一个字段。
-+     entry #location   不含查询的目标：从 `/path?q=1` 得到 `/path`
-+     entry #headers   按名称对头部进行有类型的访问：`request.headers.contentType`
-+         一个动态选择器：`request.headers.accept`、`request.headers.cookie`、`request.headers.contentLength` 各自是该字段值的 `List`，通过同名 `Directive` 的 `Decodable in Text` 解码为它所声明的类型（`MediaType`、`List[Cookie.Value]`、`Memory`）。
-+         camelCase 名称会被转换为 kebab-case 的字段名。
-+     entry #contentType   作为 `MediaType` 的 `Content-Type` 头部，或 `Unset`
-+     entry #textCookies   请求的 cookie，作为从名称到值的 `Map`
-+         从 `Cookie` 头部解析；`Cookie#apply()` 读取其中一个并解码为其类型。
-+   entry .Backend   发送一个请求并返回其响应的传输层
++     entry #body   `Http.Body`
++     entry #updateDynamic   `response.contentType = media"…"`：设置一个头部，替换任何同名头部
++         一个动态 setter：`response.location = t"/next"` 返回一个新响应（接收者是不可变的），其中带有由同名 `Directive` 指名并编码的头部，
++         替换任何已有的同名字段。
++     entry #successBody   状态成功时的正文流，否则为 `Unset`
++         2xx 状态下作用于正文的单一所有者拉取端点；需要一个 `Tactic[Truncation.Error]`。
++     entry #receive   按某个类型读取正文：`response.receive[Text]`
++         召唤该类型的 `Receivable` 并应用它。
++         标准的 `Receivable` 可以读取 `Text`、`Http.Status`、任何 `Aggregable by Data` 的类型（`Data`、流、`Json`、…），
++         以及任何 `Instantiable across HttpRequests from Text` 的类型；非成功状态会在读取任何内容之前抛出 `Http.Error`。
 
-% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+@ 0 9 0 05b3c560cf5029b011ab725251448359
++         错误 `↯/s.103.5`：_the TCP connection failed because `reason`_，由每个 `Http.Backend` 和 `Http.Client` 抛出，因此 `fetch` 或 `submit` 需要作用域中有一个 `Tactic[Connect.Error]`。
++         各原因编号为 `↯/s.103.5.1` 到 `↯/s.103.5.5`，列于 `Reason` 之下。
++         TLS 失败与网络失败相区分，其自身的 `Connect.Error.Reason.Ssl.Reason` 说明它在哪个阶段失败；过期的证书、主机不符的证书、已吊销的证书或有缺陷的密码套件都会在握手时被拒绝，而不是在警告后被接受。
++         如果必须连接到证书无法验证的主机，可以在作用域中放置一个放宽的 `TlsAcceptance` 来明确允许。
 
-% 0 2 0 19b0062fb94d48071391f41d965a0cf7
+@ 0 6 0 06c0f14d0e0fe8b70e7d9883096542f9
++ entry .udsHttpClient   `Http.Client onto Uds`：在套接字上进行一次请求、一次响应
++     位于 `telekinesis.jvm`。
++     用 `requestTransmissible` 序列化请求，用 `Http.Response.parse` 解析回复，不跟随重定向。
++     需要一个 `Tactic[Truncation.Error]` 和一个 `Tactic[Connect.Error]`：`Socket.Error` 按原因映射为 `Connect.Error`，格式错误的响应为 `Connect.Error(Connect.Error.Reason.Unknown)`。
++     一个顶层 given，需按名称导入。
 
-@ 0 12 0 00f5cc5620a56594145b7111f8226068
-+     entry #fetch   通过会话的连接发送请求并返回其响应
-+         需要一个 `Tactic[Connect.Error]`。
-+         结果保留会话，也保留请求，而请求可能捕获其正文。
-+         `fetch(endpoint, method, headers)` 是简写形式，适用于任何 `Fetchable` 端点，例如 URL：
-+         它构造 `endpoint.fetch()` 所构造的请求，即一个 `GET`，除非另行给出，否则不带头部，
-+         并通过此会话发送。
-+         端点只为请求提供主机和目标；连接始终是会话的连接，无论端点指明的是哪个源。
-+     entry #submit   通过会话的连接向端点发送负载
-+         `submit(endpoint, payload, method, headers)` 构造 `endpoint.submit()(payload)`
-+         所构造的请求：除非给出其他方法，否则为 `POST`，
-+         其正文和 `Content-Type` 来自负载的 `Postable`。
-+         需要一个 `Tactic[Connect.Error]`。
-+   entry .Connection   一次活动的请求/响应交换，即服务器处理函数所看到的样子
+@ 0 1 0 1f9a15c6b52446eb142297f2d4f8cffb
++         label 序列化：九字节的帧头，然后是块
 
-@ 0 3 0 0b96cc78725a1947041db3a231c9d743
-+       `Connection#fetch` 为一个 `Http.Request` 完成上述全部步骤，`Http2.FrameReader` 和 `Hpack#decode` 则是接收端的逆过程。
-+       不支持服务器推送（客户端的 `SETTINGS` 禁用了它），来自对端的 `PUSH_PROMISE` 会被忽略。
-
-% 0 1 0 0bf6445870655bc9022ad6be00a1268b
-
-!         A program speaking the protocol by hand sends `frame.serialize` on a `Duplex` and reads
-!         with a `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
-!     refer telekinesis.Http2.FrameReader
 @ 0 3 0 1f823da14d55e7370be654740919e2ab
 +         手工使用该协议的程序在 `Duplex` 上发送 `frame.serialize`，并用 `Http2.FrameReader` 读取，它从套接字的任意数据块中重新组装出帧。
 +     refer telekinesis.Http2.FrameReader
 
-@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
-+         _the HTTP/2 operation failed because `reason`_。
-+         由 `Frame.decode`、`Http2.FrameReader`、`Hpack#decode`、`Hpack.Huffman.decode` 和 `PseudoHeaders` 通过 `Tactic[Http2.Error]` 抛出，也由 `Connection#fetch` 为它所驱动的交换抛出。
-+         在连接的读取守护进程内部，该错误会拆除那一条连接，而不是逃逸出去；`https` 会话把它报告为 `Connect.Error`。
-+     entry .Reason   HTTP/2 操作失败的原因
+@ 0 14 0 1e13f10c762c11f3115b97b66cf05404
++     entry .decode   从字节的某个偏移处解码一个帧，返回该帧和紧随其后的偏移
++         `Frame.decode(data, offset)` 读取位于 `offset` 的九字节头部及其声明的载荷，载荷必须已经全部存在：超出 `data` 末尾的头部或载荷会抛出原因为 `Truncated` 的 `Http2.Error`，错误的填充或长度不是六字节倍数的 `SETTINGS` 载荷会抛出原因为 `Protocol` 的错误。
++         引擎不认识的类型 ID 会成为 `Frame.Ignored`。
++         结果是该帧和下一个帧的偏移，因此包含多个帧的缓冲区可以通过迭代来解码。
++     entry #stream   该帧所属的流；对于连接级的 `SETTINGS`、`PING` 和 `GOAWAY` 为 `0`
++     entry #serialize   该帧的字节形式，包括头部
++         九字节的头部——载荷长度、类型的 ID、字段所隐含的标志（`END_STREAM`、`END_HEADERS`、`ACK`）和流 ID——后跟载荷。
++         序列化一个 `Ignored` 帧会引发 panic：它的存在只是为了被丢弃。
++   entry .FrameType   引擎所建模的帧类型，各带其线上 ID
 
-@ 2 1 0 11db7d113b15813e09cae1b96a84a052
-+   entry .FrameReader   从以任意数据块到达的字节流中重新组装出完整的 HTTP/2 帧
+@ 0 5 0 1c612b6d513f5b0d07c3a4b74cdef321
++       该编解码器是一种有状态的独占能力：`Hpack()` 返回 `Hpack^`，`#decode` 是更新方法。
++       应把它保存在局部变量中，或作为类型为 `Hpack^` 的参数传递，而不要从捕获它的闭包或局部 `def` 中调用它——被捕获的引用是只读的，
++       调用会被拒绝——这也是一个编解码器恰好属于一个读取守护进程或写入守护进程的原因。
 
-% 3 1 0 16b55f1caab083f21ac659dd2fb915c6
+@ 0 6 0 0ac88aa25bee4d2b05d51923852b3afd
++       编码器有意保持简单，并且不保存任何状态：静态表中完整持有的字段作为其单字节索引发出，其他字段则作为不带索引的字面量发出，其名称在静态表中有时写作索引，没有时写作小写。
++       字符串不采用 Huffman 编码，动态表也从不使用，因此块比经过调优的编码器所产生的更大。
++       伪头部必须由调用方排在常规字段之前，正如 `PseudoHeaders` 所安排的那样。
 
-@ 4 6 0 1fc8abf57fc0c53b1f4d201d559f8ca0
-+         套接字以网络产生的任意数据块交付字节，一个帧可能跨越多个数据块，也可能与其他帧共享一个数据块。
-+         `Http2.FrameReader(source)` 接管一个 `Stream[Data] over Credit`——即 `Duplex` 的 `source`——的所有权，缓冲它已读取的内容，并不断重新填充，直到一个帧的九字节头部及其声明的载荷都已存在，因此 `#next` 一次返回一个解码后的 `Frame`，在流干净地结束时返回 `Unset`。
-+         它是连接唯一的读取方：一种有状态的独占能力，它会像解析器那样消耗交给它的端点。
+@ 0 26 0 126cf7845238c71412454151eea6113c
++     entry .static   静态表的 61 个字段，索引 1 位于第 0 个元素
++         `:authority`，`:method` 的 `GET` 和 `POST`，`:path` 的 `/` 和 `/index.html`，`:scheme` 的 `http` 和 `https`，
++         七个常见的 `:status` 值，以及值为空的标准头部名称，按 RFC 中的顺序排列。
++     entry #size   动态表当前的字节大小，即其各条目大小之和
++     entry #capacity   动态表的字节上限
++     entry #resize   设置字节上限，逐出最旧的条目以适应它：即一次动态表大小更新
++     entry #add   在动态表前端插入一个字段，逐出最旧的条目以保持在上限之内
++         大于整张表的字段会清空该表，而它本身不被存储，正如 RFC 所规定的。
++     entry #lookup   从 1 开始的索引处的字段：1 到 61 为静态表，之后为动态表；超出范围时为 `Unset`
++   entry #decode   把头部块解码为它的各个字段，并按块的指示更新动态表
++       读取一个完整的块——一个 `HEADERS` 帧的载荷，或一个 `HEADERS` 帧及其各 `CONTINUATION` 帧拼接后的载荷——按顺序得到一个 `List[Hpack.Entry]`。
++       索引字段通过表来解析，带增量索引的字面量被加入表中，不带索引的字面量和永不索引的字面量则不加入，动态表大小更新会调整表的大小。
++       需要一个 `Tactic[Http2.Error]`：表中没有的索引为 `BadIndex`，超过 28 位的整数为 `BadInteger`，无效的 Huffman 字符串为 `BadHuffman`，
++       被截断的块为 `Truncated`。
++       这是一个更新方法：必须独占地持有该编解码器。
++   entry #encode   把字段编码为一个头部块，每个字段都是一个静态索引或不带索引的字面量
++       `#decode` 的逆操作：静态表中完整持有的字段写作其索引，其他字段则写作不带索引的字面量，其字符串采用原始形式，因此不使用也不改变任何动态表，无论是该编解码器的还是解码器的。
++       字段按给定的顺序写入，因此伪头部必须在前。
++       它不读取任何状态，因此不是更新方法。
 
-% 11 5 0 0ee3d740ae3470a21c49c6cf87a2df94
-
-% 17 1 0 1a271d160e33dafb0f3ad9408465ad72
-
-% 18 1 0 14ce2b66471addfa081351b83abc6b67
-
-% 19 1 0 1f0afec15ebe08121441e15ff9a956c7
-
-% 20 1 0 0962faf878bcc2e7047fe066701deab5
-
-% 22 1 0 187a2a39def5246c01fcb1f7c3be6da9
-
-% 23 1 0 1a8c0b18bb539fd60f18267bbcd9b6d1
-
-% 24 1 0 067c3b50b4146d560816be759ba36ed6
-
-% 26 1 0 0244ca409d5100cd0d443432d0bf8584
-
-% 27 1 0 146deb731c39fce50ba6f00fc25bae7f
-
-@ 29 2 0 045c04409a4289020245ce899dcbb47e
-+         服务器在第一次调用 `#next` 之前，用 `#expectPreface` 读取客户端 24 字节的连接前言。
-+         作用域内必须有一个 `Buffering`，它决定读取的大小。
-
-% 31 1 0 16080ca2674db71e187bc19afb463a52
-
-% 32 1 0 1656fa92347cff6617d0d285597698ac
-
-@ 33 14 0 1fb6b442402447521e48cd8bef2f8060
-+     entry .apply   一个基于拉取端点的读取器，它会消耗该端点：`Http2.FrameReader(duplex.source)`
-+         以 `consume` 方式接收端点，因此调用方放弃了自己对它的使用：读取器现在是它唯一的读取方。
-+         需要作用域内有一个 `Buffering`。
-+         结果是 `Http2.FrameReader^`，一种全新的独占能力。
-+     entry #expectPreface   在第一个帧之前消耗并检查连接前言
-+         `reader.expectPreface(preface)` 恰好读取 `preface.length` 个字节并比较它们：不匹配，或者流在这些字节之内结束，都会抛出原因为 `Protocol`（_bad connection preface_）的 `Http2.Error`。
-+         这是服务器角色在一条新连接上的第一次读取，客户端前言为 `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`。
-+         这是一个更新方法。
-+     entry #next   下一个完整的帧，或在流干净地结束时为 `Unset`
-+         阻塞并重新填充端点，直到一个帧头部及其声明的载荷都已缓冲，然后用 `Http2.Frame.decode` 解码它们。
-+         在头部之后、载荷完整之前结束的流会抛出原因为 `Truncated` 的 `Http2.Error`；在两帧之间结束的流为 `Unset`。
-+         需要一个 `Tactic[Http2.Error]`。
-+         这是一个更新方法。
-
-% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
-
-!   entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
-!     detail
-!         The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
-!         symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
-!         a program needs it directly only to speak HPACK by hand.
 @ 0 5 0 1ba892b83795910c0d49e1b860ef7e14
 +   entry .Huffman   HPACK 的 Huffman 码：压缩和解压头部块中的字符串
 +     detail
 +         RFC 7541 附录 B 的规范码，作用于 256 个字节值和一个字符串结束符号。
-+         对于每个名称和值，只要 Huffman 编码比原始字节更短，`Hpack` 就使用它；程序只有在手工使用 HPACK 时才需要直接使用它。
++         `Hpack` 用它解码对端已编码的字符串，自己则不编码任何字符串；程序只有在手工使用 HPACK 时才需要直接使用它。
 
-% 0 4 0 193ad241936ab69c163ca7ec52f37442
-
-!         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
-!         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
-!         ```
-!     refer telekinesis.Hpack
-!     entry .encode   Huffman-codes bytes, padding the final byte with one-bits
-!         Most-significant bit first, with the last partial byte padded with the leading bits of the
-!         end-of-string symbol, as the RFC requires. Never fails.
-!     entry .decode   decodes a Huffman-coded string back to its bytes
-!         Walks the bits against the code table, accepting and discarding the trailing padding.
-!         Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
-!         bits matching no symbol, or for padding which is eight bits or more or not all ones. The
-!         decoder is a linear scan of the table per bit, so it is correct rather than fast.
 @ 0 12 0 042905e107c010541acb5a4a65d93e85
-+         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
-+         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
 +         ```
 +     refer telekinesis.Hpack
 +     entry .encode   对字节进行 Huffman 编码，用 1 位填充最后一个字节
@@ -195,21 +112,4 @@ jiku 2 language
 +     entry .decode   把 Huffman 编码的字符串解码回它的字节
 +         依照码表遍历各个位，接受并丢弃尾随的填充。
 +         需要一个 `Tactic[Http2.Error]`；对于超过 30 位仍不匹配任何符号的位序列，或者长度达到八位或以上、或不全为 1 的填充，以原因 `BadHuffman` 抛出。
-+         解码器对每一位都线性扫描码表，因此它追求正确而不是快速。
-
-@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
-+   entry .request   请求的头部块：它的四个伪头部，然后是转为小写的各个头部
-+       `PseudoHeaders.request(request, scheme, authority)`。
-+       `Http.Request` 既不携带它的 scheme，也不携带它被发往的 authority，因此两者都要给出：`:method` 取自请求的方法，`:scheme` 按给定值，`:authority` 按给定值（浏览器会省略默认端口，写作 `localhost` 而不是 `localhost:443`），`:path` 取自请求的目标，然后是名称转为小写的每个头部。
-+       `Http2.Connection#fetch` 调用它。
-+   entry .response   根据解码后的响应块和一个正文流得到的 `Http.Response`
-+       `PseudoHeaders.response(headerBlock, body)`：`:status` 选择 `Http.Status`，其他伪头部被丢弃，其余字段成为响应的头部；正文是基于给定字节块链的流动的 `Http.Body`。
-+       当块中没有 `:status`，或其 `:status` 不是已知的状态码时，抛出原因为 `Protocol`（_missing :status_）的 `Http2.Error`。
-+   entry .requestOf   根据解码后的请求块和一个正文源得到的 `Http.Request`
-+       `PseudoHeaders.requestOf(headerBlock, body)`：`:method` 和 `:path` 成为方法和目标，`:authority` 成为主机（去除任何端口，与 HTTP/1.1 的 `Host` 头部一样），其他伪头部被丢弃，其余字段成为请求的头部；版本为 2.0。
-+       正文是一个由请求接管所有权的 `Stream.Source[Data]`，通常基于该流的入站 `DATA` 帧。
-+       需要一个 `Tactic[Http2.Error]`；对于缺少 `:authority`、`:path` 或 `:method` 的块，或 `:authority` 不是主机的块，以 `Protocol` 原因抛出。
-+       这是服务器角色中 `.request` 的逆操作。
-+   entry .entries   响应的头部块：`:status` 在前，然后是转为小写的各个头部，去除了特定于连接的头部
-+       `PseudoHeaders.entries(response)`：`:status` 为状态码的数字，然后是转为小写的每个头部，其中 `connection`、`keep-alive`、`transfer-encoding`、`upgrade` 和 `proxy-connection` 被移除，因为 HTTP/2 禁止它们。
-+       这是服务器角色中 `.response` 的逆操作；也就是 `ServerConnection#sendHeaders` 发送的块。
++         解码器是一个状态机，每次读取输入的半个字节。

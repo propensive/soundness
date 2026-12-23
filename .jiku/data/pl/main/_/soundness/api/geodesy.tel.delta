@@ -1,37 +1,17 @@
 jiku 2 language
 
-@ 0 2 0 160ce135efc710af14c789cab4d5d34f
-+       Każdy wiatr jest wyświetlany jako jego skrót (`N`, `NE`, `NNE`), podobnie jak namiar
-+       dowolnej róży, na którykolwiek punkt wypada.
+@ 0 6 0 03b75bb1adca91f50883e7beae2e2d36
++     - `geodesy.angle` – `Angle`, jego arytmetyka, `Degree`, `ArcMinute`, `ArcSecond` oraz
++       rozszerzenia `deg` i `rad`. Zależy wyłącznie od hypotenuse i spectacular, więc biblioteki
++       poniżej stosu tekstowego (odcień koloru, obrót) mogą używać kąta bez reszty.
++     - `geodesy.core` – `Location`, `Compass` i wiatry, `Directional`, `Locatable`,
++       `Geolocation`, `angleShowable` oraz pakiet `compassBearings`.
 
-@ 0 2 0 180bb08d6cde775902d8133278f558ee
-+   entry .showable   przedstawia wiatr główny jako jego skrót: `N`, `E`, `S` lub `W`
-+       W obiekcie towarzyszącym, więc nie wymaga importu: `North.show` to `t"N"`.
+% 0 1 0 14b398956d73a0ca105bacb5a5a9daa9
 
-@ 0 2 0 03ccca9766fc034915ae418283462419
-+   entry .showable   przedstawia wiatr pośredni jako jego skrót: `NE`, `SE`, `SW` lub `NW`
-+       W obiekcie towarzyszącym, więc nie wymaga importu: `Northeast.show` to `t"NE"`.
+% 0 1 0 11d014efda35dc8214b055f81197223a
 
-@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
-+ entry .HalfWind   osiem półwiatrów róży 16-punktowej, od `NorthNortheast` do `NorthNorthwest`
-+     Punkty między każdym wiatrem głównym a pośrednim, które róża `Compass[16]` dodaje do
-+     ośmiu: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
-+     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` i `NorthNorthwest`. Przypadki są
-+     eksportowane do pakietu `geodesy` i do modułu zbiorczego, więc zapisuje się je bez
-+     eksportowane do pakietu `geodesy` i do modułu zbiorczego, więc zapisuje się je bez
-+     kwalifikacji. Półwiatr jest wyświetlany jako jego skrót, tak jak pozostałe wiatry:
-+     `NorthNortheast.show` to `t"NNE"`.
-
-@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
-+         Typ nieprzezroczysty `Location = Long` z jego konstruktorami i kodekami. Pełny opis
-+         znajduje się na jego stronie w pakiecie `geodesy`.
-+     entry .apply   położenie z szerokości i długości geograficznej, jako dwóch kątów
-+         `Location(51.5.deg, Angle.degrees(-0.13))` przyjmuje najpierw szerokość. Akceptowane są
-+         dowolne kąty: długość jest redukowana do `[−180°, 180°)`, a zakres szerokości nie jest
-+         sprawdzany, więc szerokość poza ±90° daje bezsensowne położenie zamiast błędu.
-
-@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
-+     entry .microdegrees   położenie z szerokości i długości geograficznej w milionowych częściach stopnia
-+         Zwarta postać dla tabel współrzędnych: `Location.microdegrees(51500000, -130000)`
-+         to 51,5° N, 0,13° W. Ma własną nazwę i nie jest przeciążeniem `apply`, żeby nie dało się
-+         zapisać `Location(51, 0)` i odczytać tego jako 51° N.
+@ 0 3 0 1b652a52bda472f00fa67256e50c7bad
++         Każdy `Reason` jest numerowany jako podkod `↯/s.46.1`; przypadki i ich komunikaty zestawiono
++         w tabeli przy `Geolocation.Error.Reason`.
++     entry .Reason   dlaczego nie udało się zdekodować URI `geo:`, numerowane jako podkod błędu `↯/s.46.1`

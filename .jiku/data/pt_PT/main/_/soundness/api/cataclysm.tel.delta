@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0d034e11c0c785d60cb7e29ae693687c
++     Quase tudo é exportado para o guarda-chuva `soundness`. Os pacotes `formatting`, `construables`
++     e `cssBindings` fundem-se com os do próprio guarda-chuva, e os seus givens são importados pelo
++     nome, já que `import soundness.*` não importa givens: um programa escreve
++     `import formatting.indentedCssFormatting` (ou `compactCssFormatting`) antes de renderizar uma
++     folha de estilo, e `import cssBindings.checkedBinding` para ativar nomes de classes verificados.
++     `SyntaxMatching`, `attributeFor` e as dimensões de `CssPixel` a `CssFlex` não são exportados.

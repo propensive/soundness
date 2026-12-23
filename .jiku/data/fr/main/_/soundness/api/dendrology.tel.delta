@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 8 0 00868971a7e1333a1cae782cd8c65405
++       Le `Ranking` dans la portée décide des niveaux : par défaut, un nœud se place un niveau
++       sous sa dépendance la plus profonde, si bien que tous les nœuds qui ne dépendent de rien
++       partagent la première ligne ; `import rankings.balancedRanking` fait descendre chaque nœud
++       doté de dépendants jusqu'au niveau situé au-dessus de son dépendant le moins profond, ce qui
++       raccourcit une longue arête issue d'une source qui n'alimente qu'un nœud profond. Les lignes
++       rendues d'un graphe donné dépendent donc du classement et de la minimisation des
++       croisements, si bien qu'un résultat attendu enregistré doit être régénéré lorsque l'un ou
++       l'autre change. Il se rend par le `LaneDagDiagram.Style` dans la portée, comme
++       `LaneDagDiagram`, et est `Printable` avec un `LaneDagDiagram.Style[Text]` et un nœud
++       `Showable`, chaque nœud s'affichant sous la forme `● node`.

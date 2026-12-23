@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 0ea69381abc4526114c4a99053a40cf2
++ Ini adalah kegagalan pemanggilan, bukan kegagalan spesifikasi: status yang bukan sukses, entah
++ status itu dideklarasikan spesifikasi atau tidak.
+
+% 0 2 0 0e9eae4d21428d140e709a7d48322b3f
+
+@ 0 3 0 18269453508f70b10206080f173bf827
++ Kegagalan status membawa status tersebut, sehingga pemanggil dapat membedakan kesalahan klien dari
++ kesalahan server. Status yang tidak dideklarasikan spesifikasi berarti layanan dan
++ spesifikasinya telah menyimpang satu sama lain.

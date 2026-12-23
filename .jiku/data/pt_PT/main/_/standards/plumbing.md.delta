@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0db76595122a5e66003a5304e6525b35
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` com um `Codepage` no âmbito
++ row  um `toList`/`toMap` escrito à mão num contentor  uma instância de `Convertible`, e então `.to[List]`/`.to[Map]`

@@ -1,57 +1,11 @@
 jiku 2 language
 
-@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
-+     텍스트에서 값으로 가는 길은 두 가지입니다. **행 디코더**는 각 행에 대해 `Dsv`를 만들고
-+     모든 곱 타입이 파생하는 `Decodable in Dsv`로 이를 디코딩합니다. 누적형 전략 아래에서는
-+     잘못된 셀을 모두 보고하며, 각각은 `Sheet.Cell`에 포커스됩니다. **직접 파서**는
-+     `Dsv.Parsable`을 가진 타입을 파서의 재사용 가능한 행 버퍼에서 곧바로 읽으며 `Dsv`를 전혀
-+     만들지 않으므로, 큰 파일을 위한 빠른 경로입니다. `codecs` 모드(`codecs.direct`,
-+     `codecs.derived`, `codecs.strict`)는 다른 모든 형식에서와 마찬가지로 이 둘 중에서
-+     고릅니다. 메모리에 담기에 너무 큰 파일은 문자 스트림에 대해 `rows`나 `rowsOf`로 읽으며,
-+     이는 한 번에 한 행씩 내놓습니다.
+@ 0 4 0 1e66946d1a87fadc06eaf29fad067f57
++     이 라이브러리에는 컴포넌트가 두 개 있습니다. `caesura.core`는 미디어 타입 대응을 뺀
++     모든 것을 가지며 플랫폼 중립적입니다. `caesura.http`는 `construables` 패키지를 더하며
++     `gesticulate`에 의존합니다. `DsvReader`를 뺀 모든 것이 `soundness` 엄브렐라로 내보내지며, 선택 패키지들은
++     엄브렐라에 있는 같은 이름의 패키지와 병합됩니다.
 
-@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
-+       원시 셀 디코더는 잘못된 셀에서 중단하지 않습니다. `Dsv.Error`를 일으키고 자리 표시자로
-+       계속하므로, 누적형 전략(`Validate[…, Sheet.Cell]`) 아래에서 행을 곱 타입으로 디코딩하면
-+       첫 번째뿐 아니라 형식이 잘못되었거나 빠진 모든 셀이 각자 열의 `Sheet.Cell`에 포커스되어
-+       보고됩니다.
-
-% 0 1 0 15d95f305756d2db055618a7d945de9b
-
-!   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
-!       `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
-!       names comes from parsing under a header-bearing format, or from the case-class
-!       constructor, `Dsv(data, columns)`.
-!   entry .optionalDecodable   decodes an `Optional` field: a missing cell is `Unset`, a present one is decoded by the inner type
-!       A row with no cells — a short positional row, or a header column the row lacks — decodes
-!       to `Unset`; a present cell, even an empty one, is decoded by the inner type's
-!       `Decodable in Dsv`. Both answers are policies chosen in `optionalityOptions`: a strict
-!       `Decodable.Absence in Dsv` raises `Dsv.Error.Reason.Absent` for a missing cell, and a
-!       lenient `Decodable.Fault in Dsv` reads a cell the inner decoder rejects as `Unset`.
-!       The defaults are lenient absence and strict faults. Needs a `Dsv.Format` and a
-!       `Tactic[Dsv.Error]`.
-!   entry .encoder   writes any type which is `Encodable in Text` as a one-cell row
-!   entry .int   decodes the first cell of a row as an `Int`, raising `Dsv.Error` and continuing if it cannot
-!       As every primitive cell decoder: a missing cell raises `Dsv.Error.Reason.Absent` and an
-!       unparseable one `Dsv.Error.Reason.Unparseable(cell, t"Int")`, each through `raise`, so
-!       that an accruing strategy collects the error and decoding goes on with `0`. Needs a
-!       `Dsv.Format` and a `Tactic[Dsv.Error]`.
-!   entry .long   decodes the first cell of a row as a `Long`, raising `Dsv.Error` and continuing if it cannot
-!   entry .double   decodes the first cell of a row as a `Double`, raising `Dsv.Error` and continuing if it cannot
-!   entry .float   decodes the first cell of a row as a `Float`, raising `Dsv.Error` and continuing if it cannot
-!   entry .boolean   decodes the first cell of a row as a `Boolean`: only `true` and `false` are accepted
-!       Any other text, including `TRUE` or `1`, raises `Dsv.Error.Reason.Unparseable` and
-!       decoding continues with `false`.
-!   entry .text   decodes the first cell of a row as `Text`; raises `Dsv.Error` only if the cell is missing
-!   entry .string   decodes the first cell of a row as a `String`; raises `Dsv.Error` only if the cell is missing
-!   entry .decodableDerivation   derives a row decoder for any product type, taking its fields' cells in turn
-!       Each field takes as many cells as its span (`Spannable`): one for a field which is
-!       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
-!       a header-bearing format, each field is instead found by the column of its own name,
-!       exactly as the field is spelt, and a field whose column is absent receives an empty
-!       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
-!       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
-!       decoded cleanly.
 @ 0 34 0 03f320e495d18b3214b15b80abd09213
 +   entry .apply   인자로 주거나 `Iterable[Text]`로 준 셀들로 행을 만듦
 +       `Dsv(t"a", t"b")`와 `Dsv(cells)`는 열 이름이 없는 행을 만듭니다. 열 이름이 있는 행은
@@ -84,50 +38,12 @@ jiku 2 language
 +       `Optional` 필드는 `Unset`입니다. 누적형 전략 아래에서는 각 필드가 `focus(Sheet.Cell(…))`
 +       안에서 디코딩되며, 레코드는 모든 필드가 문제없이 디코딩되었을 때만 생성됩니다.
 
-@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
-+         직접 쓰기 위한 것이 아니며, given `Dsv.decodableDerivation`이 이를 호출합니다. 필드를
-+         한 번 훑으며 각 필드를 자기 스팬(헤더가 있으면 이름 붙은 열)에서 디코딩하고, 누적형
-+         전략 아래에서는 각 필드를 `Sheet.Cell`에 포커스하며 모든 필드가 성공했을 때만 레코드를
-+         만듭니다.
-+     entry .DsvProductDecoder   파생이 만들어 내는 `Decodable in Dsv`, 디코딩 함수를 감쌈
-+       entry #Self   디코딩되는 곱 타입
-+       entry #Form   디코딩의 원천이 되는 형태: `Dsv`
-+       entry #decoded   행을 곱 타입 값으로 디코딩함
-+     entry .conjunction   곱 타입에 대해 행 디코더를 파생하는 매크로
-+   entry .EncodableDerivation   `Dsv.encodableDerivation` 뒤에 있는, `Encodable in Dsv`의 곱 타입 파생
-
-@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
-+         오류 `↯/s.83.1`이며, `#reason`에서 온 하위 코드를 가집니다. **파싱** 실패, 즉 인용되지
-+         않은 셀이 시작된 뒤에 인용 문자가 발견된 경우는 _could not parse row data at row
-+         `row`, column `column` because a quote was found after the start of a cell_로 읽히며,
-+         1부터 세는 행과 열, 입력 안의 문자 오프셋을 가집니다. **디코딩** 실패는 _could not
-+         decode the cell because the cell was absent_ 또는 _because the value `value` could
-+         not be parsed as `expected`_로 읽힙니다. 그 위치는 오류 자체에 있지 않고(`#row`와
-+         `#column`은 `Prim`, `#offset`은 `0`), 누적형 전략이 오류와 함께 기록하는 `Sheet.Cell`
-+         포커스에 있습니다.
-
-!           `MisplacedQuote` (subcode 1) is a parse failure: a quote character found after the
-!           start of an unquoted cell. `Absent` (2) is a decode failure for a cell the row does
-!           not have. `Unparseable(value, expected)` (3) is a decode failure for a cell whose
-!           text, `value`, could not be read as the type named by `expected`.
-!       entry #number   the reason's subcode, which follows the error number 364
-!     entry .apply   makes a decode-phase error from a format and a reason, with no position
-!         The position is filled with placeholders (`Prim`, `Prim`, `0`), since a decoder's
-!         position is carried by the `Sheet.Cell` it is focused on.
-!     entry #format   the `Dsv.Format` the data was read under
-!     entry #reason   the `Dsv.Error.Reason` for the failure
-!     entry #row   the 1-based row of a parse failure; `Prim` for a decode failure
-!     entry #column   the 1-based column of a parse failure; `Prim` for a decode failure
-!     entry #offset   the character (UTF-16 code-unit) offset of a parse failure into the decoded text; `0` for a decode failure
-!         A byte offset is not available: the parser reads text which has already been decoded
-!         from bytes.
-!   entry .Format   the conventions of a delimited format: header row, delimiter, quote and escape characters
 @ 0 16 0 1dd8d8aae6589c4a0d85aaa8d3d0c9e5
 +           `MisplacedQuote`(하위 코드 1)는 파싱 실패로, 인용되지 않은 셀이 시작된 뒤에 인용
 +           문자가 발견된 경우입니다. `Absent`(2)는 행에 없는 셀에 대한 디코딩 실패입니다.
 +           `Unparseable(value, expected)`(3)는 텍스트 `value`를 `expected`가 지정하는 타입으로
 +           읽을 수 없는 셀에 대한 디코딩 실패입니다.
-+       entry #number   사유의 하위 코드, 오류 번호 364 뒤에 붙음
++       entry #number   사유의 하위 코드, 오류 번호 `83.1` 뒤에 붙음
 +     entry .apply   형식과 사유로 위치 없는 디코딩 단계 오류를 만듦
 +         디코더의 위치는 그것이 포커스된 `Sheet.Cell`가 가지므로, 위치는 자리 표시자(`Prim`,
 +         `Prim`, `0`)로 채워집니다.
@@ -140,88 +56,14 @@ jiku 2 language
 +         때문입니다.
 +   entry .Format   구분자 형식의 관례: 헤더 행, 구분자, 인용 문자, 이스케이프 문자
 
-@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
-+     entry #transform   멤버 이름을 그것이 맞춰야 할 헤더 텍스트에 대응시킴
-+   entry #data   행의 셀, 순서대로
-+   entry #columns   데이터에 헤더가 있었을 때 이름별 각 열의 인덱스, 그렇지 않으면 `Unset`
-+   entry #as   행을 case 클래스 같은 `Decodable in Dsv`인 타입으로 디코딩함
-+       `Tactic[Dsv.Error]`가 필요하며, 스코프의 `Foci[Sheet.Cell]`를 통해 누적합니다. 이는
-+       `Validate[…, Sheet.Cell]` 같은 누적형 전략이 제공하지 않는 한 기본값입니다.
+@ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
++   entry .unchangedRedesignation   멤버 이름 그대로: `targetPerson`은 헤더 `targetPerson`에 맞음
++   entry .capitalizedWordsRedesignation   공백으로 나뉜 대문자로 시작하는 단어: `targetPerson`은 `Target Person`에 맞음
++   entry .lowerWordsRedesignation   공백으로 나뉜 소문자 단어: `targetPerson`은 `target person`에 맞음
++   entry .lowerDottedRedesignation   점으로 나뉜 소문자 단어: `targetPerson`은 `target.person`에 맞음
++   entry .lowerSlashedRedesignation   빗금으로 나뉜 소문자 단어: `targetPerson`은 `target/person`에 맞음
 
-@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
-+   entry .aggregable   스코프의 `Dsv.Format`으로 텍스트를 `Sheet`로 읽음
-+       `read[Sheet]` 뒤에 있는 given입니다. 인용된 셀은 구분자, 줄 바꿈, 두 번 쓴 인용 문자를
-+       담을 수 있으며 스트림의 청크에 걸칠 수 있습니다. 헤더가 있는 형식에서는 첫 행을 열
-+       이름으로 받습니다. 그 행은 `#rows`에 들지 않고, 각 행의 `Dsv#columns`는 이름을 인덱스에
-+       대응시키며, 시트의 `#columns`는 이름들을 나열합니다. `Tactic[Dsv.Error]`가 필요하며,
-+       인용되지 않은 셀이 시작된 뒤에 발견된 인용 문자는 이를 통해
-+       `Dsv.Error.Reason.MisplacedQuote`로 일어납니다.
-+   entry .showable   스코프의 `Dsv.Format`으로 시트를 구분자 텍스트로 렌더링함, 행마다 한 줄
-+       행은 줄 바꿈 문자로 이어지며 끝에는 줄 바꿈이 없습니다. 각 행은 `Dsv.showable`이
-+       렌더링하는 대로, 필요한 셀만 인용하여 렌더링됩니다. 헤더는 쓰이지 않습니다. 시트의
-+       `#columns`는 렌더링되지 않습니다.
-+   entry .streamable   시트를 텍스트 스트림으로 렌더링함, 청크마다 한 행과 줄 바꿈
-+       `Dsv.Format`이 필요합니다. 이 덕분에 시트를 `Text` 스트림을 받는 어떤 싱크에든 쓸 수
-+       있습니다.
-+   entry .inspectable   형식 없이 시트의 형식, 열 이름, 셀을 보여 주는 디버그 표현
-+       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: 각 셀은 `Text`로
-+       디버그 표현되므로, 구분자를 담은 셀을 `show` 렌더링에서처럼 두 셀로 오인할 수 없습니다.
-+   entry .tabular   시트를 헤더 이름마다 또는 위치마다 열 하나를 둔 `escritoire` 표로 렌더링함
-+       열은 시트에 `#columns`가 있으면 그것이고, 없으면 첫 행의 너비까지의 숫자 `1`, `2`, …
-+       입니다. 각 열은 접을 수 있으며, 행에 없는 셀은 비어 있습니다.
-+   entry .abstractable   시트를 HTTP 본문으로 보냄, `text/csv` 또는 탭 구분자이면 `text/tab-separated-values`
-+       텍스트를 인코딩할 `Codepage`와 `Dsv.Format`이 필요합니다. 미디어 타입은 시트 자신의
-+       `#format`의 구분자에 따라 고릅니다.
-+   entry #rows   행들, 순서대로, 각각 `Dsv`이며 헤더 행은 포함되지 않음
-+   entry #format   시트를 파싱할 때 쓴 `Dsv.Format`, 손으로 만든 시트이면 `Unset`
-+   entry #columns   헤더 행에서 온 열 이름, 순서대로, 데이터에 헤더가 없었으면 `Unset`
-+   entry #as   모든 행을 `Decodable in Dsv`인 타입으로 디코딩하여 `List`로
-+       `Tactic[Dsv.Error]`와 `Foci[Sheet.Cell]`가 필요하며, 후자는 누적형 전략이 제공하지 않는 한
-+       기본값입니다.
-
-@ 2 1 0 0f4dc1eda84d06280618b3332bbee4a5
-+   entry .Cell   디코딩 중인 셀의 위치: 누적된 각 `Dsv.Error`가 함께 기록되는 포커스
-
-% 3 1 0 0f7ba03a39d191a9054f0ed95c3810fd
-
-@ 4 4 0 0100ccaa4c4dae621952aca61b882f48
-+         누적형 전략 아래에서 행이 곱 타입으로 디코딩될 때 각 필드는 `focus(Sheet.Cell(…))` 안에서
-+         디코딩되므로, 전략이 모으는 각 오류에는 그것이 발견된 열의 `Sheet.Cell`가 따라옵니다.
-+         `Validate[…, Sheet.Cell]`는 이것을 포커스 타입으로 지정하며, 그 핸들러는 이것을 `prior`로
-+         읽습니다.
-
-% 9 2 0 10be8835db296d370c944260455c97c5
-
-% 11 1 0 0a529356eeb2194a1b02eed4ba9f7191
-
-% 12 1 0 0dee3dd3ec3c0c7c0f59757d008445d4
-
-% 13 1 0 07f36ca1c08370320d15b3209ae18e37
-
-% 15 1 0 181ca897fe598d3d1247befcaa5b8914
-
-% 16 1 0 1112e6c025600908157d00e265f25dfa
-
-% 17 1 0 010a7ba1fcfe7dc70840e80e7bb48380
-
-% 19 1 0 1d082364de0c2cc90191972aceebf570
-
-% 21 1 0 057fc2b0c603457f0b4dc0e015f0e6ef
-
-% 23 1 0 15caad55550d3e520b043b0ff99f5807
-
-% 24 1 0 1f427f5068140c281241ab0bebd78ff4
-
-% 25 1 0 02c56f76137ecc77003bb7f27d102711
-
-% 26 1 0 14f07533784b708911d15e5239fff256
-
-% 27 1 0 0b69d5d80ad2893e070fc6def0188af9
-
-% 28 1 0 1f832faa7f96bce0066ff1bc3f3dd2cd
-
-% 29 1 0 197adf6c8e0b52b4005a6395babe16fa
-
-@ 30 2 0 0951eedbe0be12520b898e6354970df5
-+     entry #ordinal   셀의 행, 한 행만 보는 파생된 디코더는 언제나 `Prim`을 기록함
-+     entry #column   디코딩 중인 필드의 이름, 헤더가 있으면 열의 이름이기도 함
+@ 0 3 0 0a2f8babde71f4850d010228dc49c757
++       동적 멤버 접근은 `Dsv is Dynamical`이 스코프에 없으면 꺼져 있으므로, 철자가 틀린 멤버가
++       조용히 열 조회가 되지 않습니다. `import dynamicAccess.dynamicDsv`는 스코프의 나머지
++       부분에서 이를 허용하고, `dynamically[Dsv]:`는 블록 하나에서 허용합니다.

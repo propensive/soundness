@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 054e0a53ebbcd02519ee1bd51343a5f3
++       Algoritme adalah list parameter tipe kedua yang opsional, dan berupa `Discernible`
++       bila dihilangkan. Algoritme yang disebut namanya memerlukan sebuah `Hash in algorithm` dan sebuah
++       `Permit[HashWeakness[algorithm]]` yang di-erase: BLAKE3 dan SHA-2 tidak memerlukan izin,
++       sedangkan `Murmur3` (sekitar seperlima biaya BLAKE3, dan sudah cukup, karena Bloom filter
++       tidak memiliki lawan) serta checksum memerlukan
++       `cryptoPermits.permitNonCryptographicHashes`.

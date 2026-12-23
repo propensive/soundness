@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 18e8818d02556eb603e638b967d113c7
++   detail
++       Une instance `Comparable` compare deux valeurs de son type, en renvoyant `Comparison.Less`,
++       `Same` ou `More`. C'est par elle que les collections se trient (`sort`, `order`), trouvent
++       leurs extrema et bornent des intervalles, à travers un type d'élément qui leur est abstrait,
++       et elle est répartie à l'exécution, contrairement au `Commensurable` de hypotenuse, qui est
++       résolu statiquement à chaque `<` ou `>`.

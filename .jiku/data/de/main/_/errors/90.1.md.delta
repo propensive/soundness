@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 060476f224d8afbc168c99dfa58db758
++ Korrigieren Sie den Property-Namen oder den Selektor. Fehler sammeln sich an: Eine Regel mit
++ mehreren Mängeln meldet sie alle, weshalb der Fehlertyp im Plural steht – `Css.Errors` trägt die
++ Liste.

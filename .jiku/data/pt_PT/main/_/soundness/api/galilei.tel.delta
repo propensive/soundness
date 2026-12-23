@@ -1,17 +1,83 @@
 jiku 2 language
 
-@ 0 3 0 1f0b718a50f262b81450ad49f2f9478b
-+       `Drive('C') / "Windows"` é um caminho Windows, e é o que `Windows.eradicable` descodifica do
-+       início de `C:\…`. Duas unidades são iguais quando as suas letras são. O objeto companheiro define `Drive.C` e
-+       `Drive.D` como as duas unidades mais comuns.
+@ 0 8 0 12ee523b3cae43c513f2536dfce412d7
++     Tudo, exceto `AccessRegister`, `javaPath` e `javaFile`, é exportado para `soundness`; os
++     pacotes de escolhas `filesystemOptions`, `filesystemTraversal`, `filesystemBackends` e
++     `wasiApis` fundem-se com os do próprio guarda-chuva, de modo que o utilizador escreve
++     `import soundness.*` e depois importa pelo nome cada política e o backend — `import pkg.*`
++     não importa givens. Os givens de `pathInterfaces` (`pathOnLinux`, `pathOnWindows`,
++     `pathOnMacOs`, `pathOnLocal`, `pathOnPosix`), que permitem pedir um `Path on Linux` onde
++     quer que se espere um tipo de caminho (`temporaryDirectory[Path on Linux]`,
++     `Home[Path on Linux]()`), são declarados no pacote `anticipation` e documentados ali.
 
-@ 0 2 0 1998d68d869114a40801ec7ddb35eb90
-+       `path.create[Ram](Ram.Flag.Size(n))` cria um novo ficheiro exatamente desse tamanho,
-+       mapeado para leitura e escrita durante o âmbito e removido se o âmbito falhar; o tamanho
+@ 0 4 0 0f5f741c3216381812a6c16a6b47c7c0
++       total. `attribute(path, name)` é o atributo estendido com esse nome, como `Data`, ou `Unset`;
++       `attribute(path, name, value)` define-o. Os atributos estendidos dependem do sistema de
++       ficheiros de armazenamento, então os acessores tipados de caminho são condicionados ao eixo
++       `Attributed`; nesta costura, um sistema de ficheiros sem eles lança `Unsupported`.
 
-@ 0 5 0 1dff903f0493b8681413a9d13222ab84
-+     detail
-+         Criar um ficheiro mapeado exige saber o seu tamanho de antemão, então `Ram.Flag.Size(n)`
-+         precisa de estar entre as flags, ao lado de qualquer `CreateFlag`. Em `galilei.jvm`.
-+     entry .Size   `Ram.Flag.Size(bytes)`: o tamanho do ficheiro a criar e mapear
-+       entry #bytes   o tamanho em bytes
+@ 0 3 0 0df01ee94d9cc4de1f30aab3f3a54ec2
++       leitura independente de qualquer posição sequencial — válido pelo âmbito da chamada e
++       fechado depois. Nenhum mapeamento do ficheiro inteiro é feito, e ficheiros acima de
++       2 GiB são endereçáveis. Uma
+
+@ 0 1 0 12637e6a0f1c45c60aab32cb63d4575c
++     host não tem bit de execução (Windows), ela diz se o ficheiro pode ser executado, e defini-la não faz nada.
+
+@ 0 4 0 1c493624cc21cebb1e921a2f1383a891
++       `IsNotDirectory` caso contrário) e inscreve o âmbito no `AccessRegister`: qualquer
++       número de âmbitos `Read` e `Write` sobrepostos pode coexistir, mas um âmbito
++       `Exclusive` entra em conflito com qualquer outra abertura de uma subárvore
++       sobreposta, em qualquer direção, e a segunda abertura lança `Io.Error` com `Busy`.
+
+@ 0 2 0 1da99e84b9e1e8940e2f06532ec882de
++   entry .Executable   a flag de execução de um caminho em qualquer plataforma
++     entry #apply   se o utilizador atual pode executar a entrada
+
+@ 0 9 0 10180aef2686a4a40f66fa556e716995
++       Uma classe nomeada, instanciada por `Platform.openable` para qualquer caminho de plataforma; ela
++       precisa de um backend, de uma `Tactic[Io.Error]`, de um `Umask` e de um `Every[Fdtable]`. Os átomos
++       do modo tornam-se `OpenFlag`s — `Read`, `Write` — e o bloco recebe um `Handle` refinado com as
++       concessões do modo. `Exclusive` não é traduzido para `OpenFlag.Exclusive` (o `O_EXCL` do POSIX rege
++       a *criação* exclusiva): em vez disso, ele inscreve a abertura no `AccessRegister`, de modo que
++       aberturas de ficheiros participam da mesma arbitragem dentro do processo que os âmbitos de
++       diretório, e acrescenta `OpenFlag.Lock` para que o backend obtenha um lock consultivo do sistema
++       operativo para o caso entre processos. `Shared` faz o mesmo com `OpenFlag.LockShared`. Uma
++       abertura conflitante lança `Io.Error` com `Busy`, a menos que `OpenFlag.Await` peça que ela espere.
+
+@ 0 9 0 0fb0582b5b7591800f947c88c84d4cba
++       `Slice(path, 0L, 1024L).open[File](Read & Write & Exclusive): window ?=> …` abre o ficheiro
++       e entrega ao bloco uma `Slice.Window` confinada a `[offset, offset + extent)`. O `size` da
++       janela é o da janela, as leituras são relativas ao seu início e limitadas a ela, e as
++       escritas armazenam o quanto couber e devolvem a contagem, à maneira de `pwrite`, de modo
++       que uma escrita não pode sair do seu intervalo. Um modo `Exclusive` ou `Shared` obtém um
++       lock consultivo do sistema operativo sobre exatamente esse intervalo e inscreve o
++       intervalo no `AccessRegister`, onde ele conflita apenas com intervalos que se sobrepõem —
++       uma abertura do ficheiro inteiro sobrepõe-se a qualquer intervalo. Aberta sem um modo de lock,
++       uma fatia é simplesmente uma visão em janela, que até backends sem lock (WASI) suportam.
+
+@ 0 8 0 1ccd53c95bc95ec211665bb18b8b902f
++       Em `galilei.jvm`. O handle atende leituras posicionais com `ram(offset, length)` e, quando a
++       concessão `Write` foi selecionada, escritas posicionais com `ram(offset) = data` e
++       crescimento com `ram.grow(size)`; ambos passam por um `MemorySegment` mapeado, de modo que o
++       sistema operativo carrega e descarrega as páginas de dados a pedido. Um modo `Exclusive`
++       obtém, além disso, um lock de ficheiro do sistema operativo para o âmbito, de modo que a
++       exclusividade vale também contra outros processos. O mapeamento endereça com `Long`, então um
++       ficheiro de qualquer tamanho pode ser mapeado; `path.expanse` é a alternativa neutra quanto à
++       plataforma para leituras. As escritas são descarregadas quando o âmbito termina.
+
+@ 0 8 0 1b9ec0fea3e7bff8169bd51566790f8f
++     entry #readFrom   lê `length` bytes num deslocamento
++     entry #writeTo   escreve dados num deslocamento, dentro do tamanho atual
++     entry #growTo   estende o ficheiro e remapeia-o para um tamanho maior; um tamanho menor não tem efeito
++     entry #flush   força as alterações do mapeamento para o ficheiro
++     entry #expanse   uma visão posicional partilhada, para consumidores escritos sobre o `Expanse` do zephyrine
++   entry .apply   `ram(offset, length)`: uma leitura posicional, num handle que concede `Read`
++   entry .update   `ram(offset) = data`: uma escrita posicional, num handle que concede `Write`
++   entry .grow   `ram.grow(size)`: estende o mapeamento para que escritas além do antigo fim possam ser endereçadas, num handle que concede `Write`
+
+@ 0 4 0 1b8d48d9c97d2eaf0b1edb9e0c32cdc1
++         Cria o ficheiro nomeado, estende-o até ao tamanho, mapeia-o para leitura e
++         escrita durante o âmbito e elimina-o se o âmbito falhar. `CreateFlag.Parents`
++         e `CreateFlag.Replace` são respeitadas; um `Size` ausente ou não positivo é
++         `Unsupported`, e um ficheiro existente sem `Replace` é `AlreadyExists`.

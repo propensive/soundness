@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 16c3dc17f1286b6715c3e9dd02219ba1
++ Mercator의 `identity` 매크로에서 컴패니언에 적용 가능한 `apply`
++ 메서드가 둘 이상 있을 때 컴파일 타임에 발생합니다.

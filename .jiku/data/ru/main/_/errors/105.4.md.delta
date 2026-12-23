@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0339ec95b7d7905019835d4ea6701330
++ - Исходный код: `lib/enigmatic/src/asn1/enigmatic.Asn1.scala`
++ - `↯/s.105.1` — `Pem.Error`, порождается, когда не удаётся разобрать ASCII-броню PEM
++   вокруг содержимого DER

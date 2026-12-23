@@ -1,180 +1,213 @@
 jiku 2 language
 
-@ 0 6 0 1efc41a8c3983440109dec2ff04770a4
-+ column  Onay
-+ column  Neyin önünü açar
-+ column  Neden
-+ row  `linearSize`  bir `List`'in `size` ve `last`'ı  her biri listenin tamamını gezer
-+ row  `linearAccess`  bir `List`'i ilk birkaçının ötesindeki bir sıra sayısında okuma  baştan konuma kadar gezer
-+ row  `unboundedSize`  bir `Chain`'in `size` ve `last`'ı  her biri sonsuz olabilecek zincirin tamamını zorlar
+@ 0 2 0 05a52612fc035acb12fc8b3d504ef4d7
++ Her tür, kendine ait bir yapı üzerinde bir [opak türdür][opaque type] ve standart kütüphanenin
++ metotlarından hiçbirini taşımaz. API'si daha küçüktür ve üç söz verir:
+
+@ 0 3 0 0b698d13e2152f320fccd7e76a184b41
++ Soundness yapı çeşitlerini korur ve yüzeyi değiştirir. Hiçbir şey öncekinden
++ pahalı değildir: bir `List` hâlâ bağlı bir listedir. Ama metotlar bir programın ihtiyaç duyduklarıdır
++ ve her birinin neyi yapıp neyi yapamayacağını söyleyen bir türü vardır.
 
 @ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
 + row  `linearEdit`  bir `Map` üzerinde `define` ve `omit`, bir `Set` ya da `List` üzerinde `:+`  her biri tek bir girdiyi değiştirmek için koleksiyonun tamamını kopyalar
 
 @ 1 1 0 0b32ddfcea2788ba0016c418fe7b1b55
 
-@ 2 4 0 1ce9adb9137c757e17b53579e2357dff
-+ `linearEdit` tek bir değişiklik içindir. Bunların birçoğuyla oluşturulan bir koleksiyon boyutunun
-+ karesi kadar maliyetlidir; bu yüzden onun yerine yerinde doldurulur ve dondurulur: `Map.build` ve `Set.build` bir bloğa
-+ bir oluşturucu ödünç verir; `Map.thaw` ve `Set.thaw` ise zaten var olan bir koleksiyonun düzenlenebilir bir
-+ kopyasını verir ve `Map.freeze` ile `Set.freeze` onu yeniden değişmez yapar.
+@ 0 3 0 0e52e25454378b3b0d8aedb2fd3682ec
++ Bir `Map` [değişmezdir][immutable]. `define` ve `omit` yeni eşlemler verir ve `ages` ikisinden
++ sonra da değişmeden kalır; tıpkı [değişmezliğin](../../philosophy/immutability.md) paylaşılan her
++ değerden istediği gibi.
++ [Bit bayrakları](flags.md), bir numaralandırmanın durumlarından oluşan bir kümeyi tek bir sözcükte tutar.
 
-% 0 1 0 14fe36589b39a1280651d091e583b095
+@ 0 1 0 115a436d51de90071f9d24993849e3a1
++ ### Yerinde yazılan bir dizi
 
-@ 0 6 0 143e457c5e73438c06d6a23058012ac8
-+ Anahtarlar sabit değer olmalıdır: metinler, sayılar ya da karakterler; her biri yalnızca bir kez
-+ verilmiş. Değerler herhangi bir ifade olabilir. Sabit bir map, anahtarlarını diğer her map gibi
-+ `Discernible` örnekleri aracılığıyla tutar; bu yüzden o örneğin map'in yazıldığı yerde
-+ bulunabilmesi gerekir. Kod derlenirken ona başvurulduğundan, map'in yanında tanımlanmış bir
-+ örnek değil, bir kütüphanenin sağladığı bir örnek olmalıdır. Sabit bir map, onu kullanan her şey
-+ için sıradan bir `Map`'tir ve `define` ile `omit` onun üzerinde de diğerlerinde olduğu gibi
-+ çalışır.
+@ 0 3 0 0a76a49c34f691e31458b9a7e0f18f23
++ Bir `Sequence` değişmezdir ve birçok değişiklikle oluşturulan bir dizi yerinde doldurulursa daha iyi olur.
++ Bir `Sequence`'in değişebilir biçimi bir `Buffer`'dır. `Sequence.build` bir bloğa bir tane ödünç verir ve
++ blok bittiğinde sıradan bir `Sequence` geri verir:
 
-@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
-+ Sabitlenemeyen bir map derlenmez; bu yüzden `fixed` ile oluşturulan bir map asla kılık
-+ değiştirmiş daha yavaş bir map değildir. Bir anahtarı iki kez vermek ya da örneğin eşit saydığı
-+ iki anahtar vermek böyle bir hatadır:
+% 2 1 0 18e4f0e1048741810a5571cd0f2985fa
 
-@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
-+ Sabit değer olmayan bir anahtar bir başkasıdır. 1.024'ten fazla girdisi olan bir map bu şekilde
-+ yazılamayacak kadar büyüktür ve `Map.build` ile doldurulması daha iyidir.
+% 3 1 0 1f3a643bcc4bc6fa072d14d565ee3577
 
-@ 2 1 0 0ffd258abe96a9cc0af5fd0b66723e13
-+ `Set.fixed` aynısını bir küme için yapar; kümenin öğeleri, değersiz bir sabit map'in
-+ anahtarlarıdır:
+% 4 1 0 1ab94cc11947015d195c06684f3d4c1c
 
-% 4 1 0 1ddfaa368b5c26890b3d58451a8d0133
+% 0 1 0 0a738a63a917e967093023e708cc971a
 
-% 5 1 0 1f6a20eb873187ce11755fb2e9af8000
+% 0 1 0 0be69ad4b3da15b71035ce359bd0cc08
 
-% 6 1 0 06e020626b7ba35c0b6316a54a7040ab
+% 0 1 0 1af2d90df0ca7098104fcb5dab76db19
 
-% 7 1 0 0f13dc7471a3d3950bed68cdfd0935af
+% 0 1 0 14a5cd8b785ea75c077555b06f1a7028
 
-% 9 1 0 14f27d5b2285477b0ec7dbc4ca0e5b84
+% 0 1 0 0152006e5b21163b106b10a663546e00
 
-% 10 1 0 1b244eea1813f5c212b68e1a522678d9
+% 0 1 0 0f5078f62521a8b0037f400d97c80d28
 
-% 11 1 0 183873ab68913ad6177c2239688d8e23
+% 1 1 0 179029a9e0e90efb17593579b0f26744
 
-@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
-+ `set.optimize` aynısını bir `Set` için yapar.
+@ 0 5 0 05ad2a0470bc44820ebfaf503fdcf8de
++ Bir `Buffer` kopyalamadan iki uçta da ekler ve çıkarır, herhangi bir konuma da yazar:
++ `add` ve `pull` sonda, `prepend` başta, `insert` ve `remove` herhangi bir yerde çalışır;
++ `truncate` ve `clear` ise onu kısaltır. `size`, `each` ve `at` ile okunur; `at`
++ bir sıra sayısı alır ve bir `Optional` verir, çünkü bir konumu küçülebilen bir tampona bağlayan
++ hiçbir şey yoktur.
 
-@ 2 7 0 15bb7eeb0849d171024f33d96405b06d
-+ Map, anahtarlarının `Discernible` örneğiyle karmalanır; bu örnek ya map'in oluşturulduğu örnek
-+ ya da metinlerin, sayıların veya karakterlerin örneği olmalıdır. Örneği her birine tek bir
-+ sözcük veren anahtarlar (bir numaralandırmanınki ya da yukarıdaki `Scene`'inki gibi) bu
-+ sözcüklerle karmalanır ve bir okuma iki sayıyı karşılaştırır; sözcükler, bir numaralandırmada
-+ genellikle olduğu gibi, bir aralığın tüm değerleri olduğunda hiç karma yoktur ve bir anahtarın
-+ yuvası, sözcüğünün ilk sözcüğe olan uzaklığıdır. Aralarında metinlerin ve birkaç alanlı
-+ kayıtların da bulunduğu diğer tüm anahtarlar özetleriyle karmalanır ve eşleşme bulan bir okuma
-+ örnek tarafından doğrulanır.
+@ 0 5 0 10b97d2c66f2ce9f08685ca27ae8d0d8
++ Bir `Buffer`, büyüyebilen bir tamponun kullanıldığı işleri yapar. `extend` bütün bir `Sequence`'i ya da
++ bir dizinin bir kesitini tek seferde ekler. `has` bir öğeyi tutup tutmadığını söyler, `where` bir
++ yüklemin tuttuğu ilk öğenin yerini, `seek` o öğeyi, `last` ise son öğesini verir; hiçbiri olmayabilecek
++ yerde her biri bir `Optional` olarak. `sort()` ve `order` onu olduğu yerde, kapsamdaki sıralama
++ algoritmasıyla yeniden düzenler ve hiçbir şey döndürmez:
 
-@ 10 7 0 0ea5e1fe26ad706c00c0f2db13fdcb10
-+ Bunun daha hızlı olup olmadığı map'e bağlıdır. En büyük kazanç, anahtarlar sık sık bulunmadığında
-+ elde edilir, çünkü mükemmel bir karma bulunmayan anahtarların neredeyse hepsini ilk yuvasında
-+ reddeder; bir de `Map.build` ile oluşturulan bir tablonun alan alan karşılaştırması gereken
-+ birkaç alanlı kayıtlar için. Genellikle bulunan metinlerden ya da tamsayılardan oluşan bir map,
-+ başlangıçta olduğu tablodan daha hızlı okunmaz, hatta daha yavaş okunabilir; yüz bin ya da daha
-+ fazla girdili bir map'te ise belirleyici olan karması değil, kapladığı bellektir. Ona güvenmeden
-+ önce ölçün. Dört ya da daha az girdili bir map ya da anahtarları bulunabilecek hiçbir örnek
-+ tarafından tutulmayan bir map olduğu gibi geri verilir.
+% 2 1 0 08b08f0555cc6a870557230bf4d60126
 
-@ 2 1 0 13838501fd0bca21026abab02705ea85
-+ ### Bir karmayla ulaşılan eşleşmeler
+% 3 1 0 0ad5ee3a8e749c5d1e13a6410a558235
 
-@ 4 5 0 079f7634784e390813d34654458d5cd0
-+ Aynı hesaplama bir `match`'in durumları arasında da seçim yapabilir. Metinler, demetler
-+ ya da case class'lar üzerindeki bir `match` durumlarını birbiri ardına sınar; bu yüzden
-+ kırk durumun sonuncusuna uyan bir değer önce diğer otuz dokuzuyla karşılaştırılır. Bir
-+ `switch` aynı durumları alır, kod derlenirken sabit değerlerinin mükemmel karmasını
-+ bulur ve eşleştirilen değerin uyabileceği tek duruma doğrudan gider:
+% 4 1 0 12d8e0d122ef535108baf48a1d07f155
 
-% 10 1 0 0b9ce21ef453ba491f5b0376b84bd833
+% 0 1 0 080b4b7ee0df8dda0a8e89dba4b82beb
 
-% 11 1 0 1ba9e5f3217f81eb0e838520c333ee3f
+% 0 1 0 102958c9424940f80eb45653a53fd584
 
-% 12 1 0 1273726ba9d43eb01c9a0437f22ab7fc
+% 0 1 0 0e13f5c68a8189e31a1fe7ecc7d53c23
 
-% 13 1 0 0ccc9c16f55c46261fbbf1ebc4a18fda
+% 0 1 0 1169cee724727fbb0f0de74b1fd40dc8
 
-% 14 1 0 00a395be602b4c371de65c5dbcc52ed1
+% 0 1 0 17e32c541698cd8805cf4e3017420772
 
-% 15 1 0 035f3a73de711aba03a3f1feec48f7c9
+% 0 1 0 133a214f8e2430ff136eb61bb0d802c9
 
-% 16 1 0 0fd71632300edf10076477eeb14b232e
+% 0 1 0 007cdcd0a86e1ed007e3e8ce71812d08
 
-% 17 1 0 0a1a16ac439db5601cf67011d162a4f5
+% 1 1 0 1dbce0f3f003409d064d2a9cb553920b
 
-% 18 1 0 1c736330a9ccfa9a1f48b69a08e6cd93
+@ 0 4 0 13516b3770e4754b13edffa1643d568e
++ `array()` öğelerini yeni bir dizi olarak verir, `copy` ise onları zaten var olan bir diziye
++ yazar. `clear` ile boşaltılan bir tampon doldurmuş olduğu dizileri tutar ve onları yeniden
++ doldurur; bu yüzden bir tablonun satırları arasında saklanan bir tampon gibi tekrar tekrar kullanılan
++ bir tampon, ilk seferde gerek duyduğundan fazlasını oluşturmaz.
 
-% 19 1 0 191dc8fd2a9ce091009fd877245c1de8
+@ 0 5 0 04e29060dff68fe41512c101884708ae
++ Bir `Buffer` tek başına da oluşturulabilir ve gerektiği sürece saklanabilir. *Dışlayıcı* olarak
++ tutulur: ona yalnızca tek bir başvuru yazabilir ve derleyici bunu,
++ [denetimli değişikliğin](../../philosophy/checked-mutation.md) anlattığı gibi denetler. `Sequence.freeze`
++ o başvuruyu tüketir ve `Sequence`'i verir; böylece onu değiştirebilecek hiçbir şey kalmaz; boyut ne
++ olursa olsun aynı süreyi alır, çünkü tamponun ağacı doğrudan dizi olur:
 
-% 20 1 0 0695ae4bd175e416039ff83e129e428d
+% 2 1 0 1f5452d1e6b9dce907832c0a51734c5f
 
-% 22 1 0 00b2b3d612da239e1379d3f0abbbfb0e
+% 3 1 0 087ed63ce4e339dc1bf7851f59e1456d
 
-% 23 1 0 0e14f876de888624010b2685848cafe6
+% 4 1 0 0c195e7453bb1aea0dea8fa0dbab2160
 
-% 24 1 0 1c86b13d2962a60408f688299bebc1e2
+% 0 1 0 0b00d9b763743bc01e6899f630d71753
 
-% 25 1 0 09d822bb43288e27017796702c95f5d4
+% 0 1 0 0639ae3943ee974f0944d5a70e28678d
 
-@ 27 4 0 08de56de106b059c12a0a7868c411bfb
-+ Her durum hâlâ yazıldığı örüntüdür. Bağladığı adlar, koruma koşulu ve alternatifleri bir
-+ `match`'te olduğu gibi çalışır; karma yalnızca hangi durumun deneneceğine karar verir. Bir duruma
-+ ulaşan ama ona uymayan bir değer, son durum her şeyle eşleşiyorsa, buradaki `case (play, _)` gibi,
-+ o son duruma gider. Böyle bir durum yoksa bir `match`'in başarısız olacağı gibi başarısız olur.
+% 0 1 0 0bb632ab4547bcd11afd831c5970a115
 
-@ 32 4 0 08569cef8a57ef2a1e9a292be37a494a
-+ Karmalanan sabit değerler; değişmez sayılar, karakterler, mantıksal değerler ve dizeler, `t"…"`
-+ metinleri ve bir numaralandırmanın durumlarıdır; ister tek başlarına dursunlar ister herhangi bir
-+ derinlikte iç içe demetlerin ve case class'ların içinde. Herhangi bir durumda `_` ya da bir ad olan
-+ bir konum, her durum için karmanın dışında bırakılır ve ancak bir duruma ulaşıldıktan sonra sınanır.
+% 0 1 0 012312312c007ed30edbf15becb0630d
 
-@ 37 2 0 1ee833b4a2e9d0ef14908d9282e1c1b3
-+ Bu şekilde ulaşılamayan durumlar derlenmez; bu yüzden bir `switch` asla kılık değiştirmiş daha
-+ yavaş bir `match` değildir. Her şeyle eşleşen ve sonuncu olmayan bir durum böyle bir hatadır:
+% 0 1 0 0eb7a94107eff7dd1cf67d0b56d5da8f
 
-% 40 1 0 019abcfd15d711a619954359afc38192
+% 0 1 0 1d2061a98b1fb9a6079f4d981e5ae44b
 
-% 41 1 0 19a4160d3c4ae4dc1bed29816f30e7c5
+% 0 1 0 1cd2cc5fafea76a3026cb7079b4ddbf1
 
-% 42 1 0 14ca57267f1469701c1842a0449661e4
+% 0 1 0 14003e97a4fc599b1c3b6fc2047c326f
 
-% 43 1 0 12992482fd82487313c8522847cf505b
+% 1 1 0 1e964f16838735c11dd0e072c47c433a
 
-% 44 1 0 192959ea501bd06e1575756c8963884e
+@ 0 5 0 0801f43989f5091808b888efb4f617f2
++ `snapshot` öğeleri o anki hâlleriyle, yine sabit sürede verir ve tampon sonrasında, anlık görüntü
++ bunu görmeden değişmeye devam edebilir. `Sequence.thaw` ters yönde gider ve bir `Sequence`'in
++ öğeleriyle başlayan bir `Buffer` verir; `Sequence`'in kendisi olduğu gibi kalır. Üçünden hiçbiri
++ bir öğeyi kopyalamaz: iki biçim tek bir ağacı paylaşır ve ağacın bir parçası yalnızca
++ tampon ona ilk kez yazdığında kopyalanır.
 
-% 45 1 0 18a4fcd3f12e22f814bd4ae47c63a496
+@ 0 9 0 0dbca7ba10575be702e041d843eaabf3
++ `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte` ya da `Boolean` öğeli bir `Sequence`, öğe
++ türünün bilindiği yerde oluşturulduğunda öğelerini kutulanmamış olarak, o türün dizilerinde tutar:
++ `Sequence(1, 2, 3)`, `Sequence.build[Double]` ve `Int`'e bir `map`'in sonucu böyledir. Bunun için hiçbir
++ şey yazmak gerekmez ve böyle bir dizi, aynı sayıları kutulanmış olarak tutan bir diziye eşittir.
++ Bir `Int` için belleğin dörtte birini kaplar ve türün bilindiği yerde okunan ya da yazılan bir öğe
++ asla kutulanmaz. Öğelerini yalnızca bir tür parametresi olarak bilen kod da böyle bir diziyi
++ okur ve her okuyuşunda bir kutunun bedelini öder.
++ Bir dizi yine de genişletilebilir, çünkü `Sequence[Int]` bir `Sequence[Any]`'dir ve ona başka türden
++ bir değer eklendiğinde elindekini kutulanmamış olarak tutar.
 
-% 46 1 0 1fc8984b039d46700f3636748fd75593
+@ 0 2 0 0f181b7bc43209fd09944c8482853558
++ Bir diziye iki uçtan `:+` ve `+:` ile ekleme yapılır; aynı iki ad bir örüntüde bir diziyi
++ parçalarına ayırır ve bu örüntü bir öğesi olan bir diziyle eşleşir:
 
-% 47 1 0 0cd9f4ef65f5432f08aaf6ed08fdf662
+% 2 1 0 0b4942d6e9818ad216085c78550b9a9a
 
-% 48 1 0 033e87785752646818da2bbb84e241b2
+% 3 1 0 0d3b6d641418c59e07a70858cea4a738
 
-@ 50 3 0 0f85b8e1cc68378314ecc85f34acab66
-+ `case text: Text` gibi bir tür sınaması, kayan noktalı bir sabit değer
-+ ve hepsinde sabit değer olan hiçbir konumu bulunmayan bir durum kümesi
-+ diğerleridir. Her birini bir `match` olarak yazmak daha iyidir.
+% 4 1 0 144283fa4e75216a142414ded1fb9c24
 
-@ 54 7 0 0b59df8991ad5b8106fe07e33411e81c
-+ Bir `switch`, karmanın kazandırdığı sınamalardan daha pahalıya mal olacağı yerde karmalamaz. Altıdan az
-+ metin ya da otuz ikiden az sayı, tam bir `match`'in eşleştireceği gibi sırayla eşleştirilir; bu yüzden az
-+ durumlu bir `switch`'in hiçbir maliyeti yoktur. En büyük kazancı çok sayıda metin arasında sağlar, çünkü
-+ bir `match`'in sınadığı her `t"…"` örüntüsü karşılaştırılmadan önce bir araya getirilir; bir de demetler
-+ ve case class'lar arasında. MathML'in 43 öğe adı arasında seçim yapmak sürenin on ikide birini, bir metin
-+ ile bir karakterden oluşan 128 çift arasında seçim yapmak ise sekizde birini alır. Derleyicinin zaten
-+ karma koduyla bulduğu tek bir `String` üzerinde hiçbir şey kazandırmaz. Ona güvenmeden önce ölçün.
+% 0 1 0 07cb22fce4b486621bd2993c24dd5bfc
 
-@ 62 4 0 17dbbd13264412291e6a3cc8412fdd22
-+ İki şey kaybedilir. Derleyici, bir `switch`'in durumlarının bir değeri dışarıda bıraktığı ya da
-+ içlerinden birine asla ulaşılamayacağı konusunda uyarmaz. Ayrıca `switch` her değer üzerinde
-+ sunulduğundan, aksi hâlde alıcısının companion nesnesi aracılığıyla bulunacak olan aynı adlı
-+ bir genişletme metodunu gizler; türünün üyesi olan `switch` adlı bir metot bundan etkilenmez.
+% 0 1 0 1f50c15ea9c0a66e1ed41f194fe92eee
 
-@ 67 3 0 002f6a5e64c0f4f01817a2706596bcb4
-+ Neyin sabit değer sayılacağına her tür için o türün `Switchable` örneği karar verir; derleyici
-+ `switch`'i genişletirken bu örneğe başvurur. Kendi türünüzün de bir örneği olabilir; yeter ki
-+ bir kütüphanede tanımlanmış olsun, ona gereksinim duyan `switch`'in yanında değil.
+% 2 1 0 0b002e757e049df40a77d9ebcf2dc304
+
+% 0 1 0 15abaaec0de0574216514e4297f2bb6e
+
+% 0 1 0 12e0e97ac7306e670a86aafc81a05e2f
+
+% 2 1 0 19e085a877f1e9721c94cd75eb52ea87
+
+% 0 1 0 0f5ec04804bbdfdc1fb0b135b439d90b
+
+% 0 1 0 004ce0c04abf576016d38d79b5c781fe
+
+% 1 1 0 0a88ba05729db4861de4b381b41ab82b
+
+@ 0 1 0 1aff0317f1419916154ad2de5d22a411
++ ### Bir kuyruk
+
+@ 0 4 0 031b23b57946aca61d03288fc6b13092
++ Bir `Queue` öğeleri geliş sırasıyla tutar: `add` bir öğeyi arkaya koyar, `take` ise öndeki, yani
++ en eski öğeyi verir ve onu çıkarır. Bir `Buffer` gibi değişebilirdir ve dışlayıcı olarak
++ tutulur; öğe türünün bilindiği yerde oluşturulduğunda `Int`'i ve öbür ilkel türleri kutulanmamış
++ olarak tutar.
+
+% 2 1 0 1c2fc3788a05daf4028638700a0dae81
+
+% 3 1 0 0ca88684d792ff8817558b8cbf21ef69
+
+% 4 1 0 1d6c8a1971fb316f1b1c576872f56439
+
+% 0 1 0 162b644fbf0a3c401debca554ea851de
+
+% 0 1 0 0297c07c18bca7990b61e717f9c7842c
+
+% 0 1 0 1eb19e84828cb5dd05b701f8e452ae72
+
+% 0 1 0 0355a230aadc901b166827fc92325ba1
+
+% 0 1 0 08fd7250d2541b630f95ded669fe9eb4
+
+% 0 1 0 1d3c1c20a54a80f20f3bf7292e6afcea
+
+% 0 1 0 03893e9941fc708309e0076b52674f59
+
+% 0 1 0 117fb05a7acd4c7e148cabb7cefeeda3
+
+% 1 1 0 07b66bd12689ee9d0bfad74dd6c98090
+
+@ 0 6 0 0b8be9d7c4f3ee48135bdca226db66eb
++ `head` ve `last` önü ve arkayı almadan okur ve kuyruk boşken `Unset`'tir;
++ boş bir kuyrukta `take` bir hatadır, bu yüzden bir kuyruğu boşaltan bir döngü önce
++ `size`'ını sorar. Bir kuyruğu öbür ucundan kullanmak da aynı ölçüde ucuzdur: `prepend` bir öğeyi,
++ bir sonraki alınacak öğe olarak öne koyar, `pull` ise en yenisini arkadan alır. `each` her öğeyi
++ önden başlayarak ziyaret eder, `queue(index)` önün `index` konum gerisindeki öğeyi okur ve
++ `clear`, elindeki diziyi tutan kuyruğu boşaltır.
+
+@ 0 2 0 1df0cbf2821062ea112b2663d4fb8298
++ Bazı kodların bir koleksiyonu standart kütüphaneye göre yazılmış bir kütüphaneye vermesi gerekir. `stdlib`
++ onun standart kütüphane biçimini verir, bu bir `List` için bir kopyadır; companion nesnesinin `from`'u ise geri getirir:

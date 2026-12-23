@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0f1cd516c3ca1b431d6c99d455a58ade
++ Moduł `cellulose`, który implementował CoDL i jego postać binarną BCoDL, został usunięty. Jego
++ rolę pełni [TEL](../soundness/modules/tel.md), którego kodowaniem binarnym jest BinTEL.

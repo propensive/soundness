@@ -1,76 +1,14 @@
 jiku 2 language
 
-@ 0 6 0 0f690672c90e2e350e0e72f8b5dbd793
-+     _Larceny_ は、コンパイルに失敗することをテスト可能にする。
-+     `demilitarize` で包まれたコードは別にコンパイルされ、その内側に入るエラーと警告は、ビルドを失敗させる代わりに `List[Subcompiler.Diagnostic]` としてプログラムに届けられる。
-+     これによりテストは、不正なリテラル、通貨の異なる加算、宣言されていない関係が本当にコンパイルされないことを表明できる。不変条件が型の中にある場合、その不可能性こそが機能であり、これがそのテストの方法である。
-
-% 1 1 0 069eb2e239cbafe504b32f588e0cc286
-
-@ 0 7 0 049b286f48b6301a1a2332d14a5cc8b8
-+     このライブラリはコンパイラプラグインであり、`demilitarize` はそれなしでは何もしない。プラグインは、ソースがそれを使うすべてのコンパイルで、その jar を `-Xplugin:<path to the larceny plugin jar>` としてコンパイラに渡すことで有効にしなければならない（jar の `plugin.properties` が `larceny.LarcenyPlugin` を名指しする）。
-+     `-Xplugin` の jar はちょうど一つのプラグインを宣言しなければならないので、プラグインは Soundness のバンドルの中ではなく単独の成果物として公開される。また `demilitarize` と `Subcompiler.Diagnostic` は通常のシンボルなので、コンパイルのクラスパスにもなければならない。
-+     Soundness 自身のテストモジュールは両方を加えている。
-
-@ 0 10 0 1442b17ae31edbb006fef5640bd210f8
-+     プラグインはパースの後、型付けの前に実行される。
-+     `demilitarize` ブロックを含むコンパイル単位ごとに、プラグインは同じソースをサブコンパイルで再びコンパイルする。クラスパスは同じで、言語設定、プレリュード（`-Yimports`、`-Yno-predef`）、`-Ycc-new`、`-Z` の機能、`-preview`、警告のフラグ（`-deprecation`、`-feature`、`-unchecked`、`-Wall`、`-Wunused`、`-Wconf`）、他のプラグインも同じだが、プラグイン自身は含まない。
-+     それぞれのブロックの内側に位置する診断は捕らえられ、メインのコンパイルでは、対応する `Subcompiler.Diagnostic` の値を構築するコードに置き換えられる。型付けはその構築だけを見るので、`demilitarize` ブロックの外側に誤りがない限りビルドは成功する。
-+     `-Werror` は意図的に伝播されないので、警告は警告として捕らえられる。
-
-!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
-!     compiler and nothing of Soundness's. `Subcompiler` and `demilitarize` are exported to the
-!     `soundness` umbrella.
 @ 0 3 0 0d876bc48f92ffa6075875d28c769e78
-+     このライブラリは、JVM 専用の単一のソースセット `larceny.plugin` であり、Scala コンパイラに依存し、Soundness の何にも依存しない。
-+     `Subcompiler` と `demilitarize` は `soundness` アンブレラにエクスポートされる。
++     このライブラリは、JVM 専用の単一のソースセット `larceny.plugin` であり、Scala コンパイラに依存し、
++     Soundness では `proscenium` のプレリュードだけに依存する。`Subcompiler`、`demilitarize`、
++     `procrastinate` と二つのプラグインのクラスは `soundness` アンブレラにエクスポートされる。
 
-% 0 1 0 0b55163e95ae438f1a3ca4f2defdd772
-
-@ 0 5 0 17a9f7939260c2f6148a16a987551332
-+ entry .demilitarize   ブロックを別にコンパイルし、そのコンパイルエラーと警告を値として返す
-+     `demilitarize(code)` は型付けの前に larceny プラグインによって、`code` の内側に位置するすべての診断の `List[Subcompiler.Diagnostic]` に、コンパイラが報告した順で書き換えられる。
-+     きれいにコンパイルされるコードは空のリストを返す。
-+     ブロック自体はメインのコンパイルで型付けされることがないので、パースできるものなら何を含んでもよい。
-
-% 1 1 0 02e1f56fd1a86b38093ae380033b91fe
-
-@ 0 8 0 1bc49df4610e92ea11b60a03bd0693f3
-+       直接使うためのものではない。
-+       `parser` の後、`typer` の前に実行される `errorcap` という名前のフェーズで、単位の中のすべての `demilitarize` ブロックの領域を集め、単位のソースに対して `Subcompiler` を実行し、各ブロックを、捕らえた `Subcompiler.Diagnostic` の構築に書き換える。
-+   entry .isLarceny   `-Xplugin` のパス（jar またはディレクトリ）が larceny プラグイン自身であるかどうか
-+       パスの `plugin.properties` から読まれる。これは、プラグインが自身のサブコンパイルに自分を含めないための仕組みであり、そうしなければ再帰してしまう。
-+   entry #phaseName   フェーズの名前、`errorcap`
-
-@ 0 1 0 0bfa71df05ad5a2310231cf67eabd928
-+ entry .Subcompiler   ソースをコンパイルするサブコンパイルと、それが集める診断
-
-@ 0 6 0 1a80a7afc5d3669c1c8dec2ee0dfee69
-+       `demilitarize` が捕らえた各診断に対して返す値である `Diagnostic` を保持する。
-+       残りは直接使うためのものではない。`.compile` は新しいコンパイラでソースをコンパイルし、すべての診断を `Diagnostic` として集める。領域が与えられると、エラーを含む各領域を空にして、新しいエラーが現れなくなるまで再コンパイルし、一つのブロックのエラーが別のブロックの診断を隠せないようにする。
-+   entry .Diagnostic   `demilitarize` が捕らえた一つの診断：その理由、メッセージ、位置、重大度
-
-@ 2 5 0 1e27b546d9305f1703cabafe7a72cd72
-+         `demilitarize` ブロックの内側から出た、コンパイラのエラー、警告、情報メッセージの一つを記述するケースクラス。
-+         `#reason` は `Diagnostic.Reason` としての、コンパイラ自身のメッセージ識別子であり、表明の対象として最も頑健なものである。`#message` はその全文、`#focus` は診断が及ぶソーステキスト、`#importance` はそれがエラー、警告、情報のいずれであるかを示す。
-
-% 8 1 0 056621ad569363d100b68447b5322d3c
-
-% 9 1 0 1f596b2a402b07051e0f6f864ba2faf7
-
-% 10 1 0 169181bf272231a81329f1eefab1d25f
-
-% 11 1 0 1cd0f3f3479b1bea06a101518ce91ee5
-
-% 13 1 0 1843b47299d0ebb8003ffee9d71326c1
-
-% 14 1 0 136558b0aac610600ce29261fbb71221
-
-% 16 1 0 0b0bda972c2344510dcff6685740f8b5
-
-% 17 1 0 02ce87dd7ccecd9c0c307bf0ab18874f
-
-% 18 1 0 1071eb53657be8600461026d7eeb88b5
+@ 0 4 0 0bacf9026ae27458116e675682751583
++ entry .procrastinate   ソースのブロックのコンパイルを、`Subcompiler` を通じて実行時まで遅らせる
++     プラグインは `procrastinate(code)` を、ブロックのソーステキストとクラスパスを運ぶ `Subcompiler` の呼び出しに書き換え、コードがビルド時ではなくプログラムの実行時にコンパイルされるようにする。
++     プラグインがなければ、引数を返す。
 
 @ 19 0 0 1071eb53657be8600461026d7eeb88b5
 +           . map(_.message)
@@ -78,86 +16,9 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-% 21 1 0 0feb42fe85f8db02122e804f769db021
-
-@ 23 4 0 0d8183719f828c5b08152e5cbfacf99c
-+         インライン展開やマクロ展開の内側で発生した診断であっても、位置はユーザーのソースから取られる。
-+         プラグインは呼び出し箇所の中にあるコンパイル単位の最も狭い位置を取るので、たとえば `#focus` はリテラル全体ではなく、補間子の中の誤ったスプライスになる。
-
-% 27 1 0 0321dbb7af29b6bc0db4ed74f021c3bf
-
-% 28 1 0 111df1a787302934069e0da6ec39cd09
-
-@ 29 5 0 0a2a6214d92a32360a5527826caf3db3
-+     entry .apply   理由の序数、メッセージ、フォーカス、開始位置、オフセット、重大度のレベルからの `Diagnostic`
-+         プラグインが生成する形である。`Subcompiler.Diagnostic.Reason` が知るより新しい序数は `NoExplanation` に、既知の範囲外のレベルは `Error` になるので、新しいコンパイラからの診断も黙って捨てられずに捕らえられる。
-+     entry .Importance   捕らえた診断の重大度：`Info`、`Warning`、または `Error`
-
-% 34 1 0 1fc10daf7dbff3140f254db7aac0a980
-
-!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
-!           nothing of Soundness's.
-!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
-!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
 @ 0 5 0 0d80958c3d33bcfc1d6b8118ae08da45
-+           Scala コンパイラの診断レベルを写したケースを持つ列挙型であり、ケースは `anthology.Compiler.Importance` のものと同じように名付けられている。
-+           プラグインは Soundness の何にも依存しないので、ここで改めて定義されている。
++           Scala コンパイラの診断レベルを写したケースを持つ列挙型であり、
++           ケースは `anthology.Compiler.Importance` のものと同じように名付けられている。
++           プラグインは Soundness の `proscenium` のプレリュードより上の何にも依存しないので、ここで改めて定義されている。
 +       entry .apply   コンパイラの診断レベルに対応する重大度。未知のレベルは `Error` として扱う
 +     entry .Reason   診断の種類を表すコンパイラの識別子。`TypeMismatch` など
-
-% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
-
-@ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
-+           Scala 3 コンパイラの `ErrorMessageID` のそれぞれに対して一つのケースを同じ順序で持つ列挙型であり、捕らえた診断を、メッセージの文言ではなく種類によってマッチできるようにする：`TypeMismatch`、`NotAMember`、`MissingImplicitArgument`、`AmbiguousOverload`、`PatternMatchExhaustivity`、`MatchCaseUnreachable` など。
-+           `NoExplanation` は特定の識別子を持たない診断の理由であり、マクロが `halt` で発生させるすべてのエラーと、すべての `compiletime.error` を含む。
-+           ソースで _old_ と印の付いたケースは、その位置のために残されている廃止済みの識別子である。
-
-% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
-
-% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
-
-% 0 1 0 06d7630252786fc7146a6e450199213b
-
-% 0 1 0 16c0b404a7d26af80d6112a507e67420
-
-% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
-
-% 0 1 0 0b831f2572662b9907064a1383282edf
-
-% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
-
-% 0 1 0 1d3078fc3612740011c697739689b491
-
-% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
-
-% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
-
-@ 0 14 0 10aef4cb595515c01e2c72abedecb228
-+     entry .Id   `Diagnostic` をその `Diagnostic.Reason` によってマッチする抽出子
-+         `case Subcompiler.Diagnostic.Id(reason) =>` はエラーの理由を束縛し、常にマッチする。
-+         以前は `CompileError.Id` であり、その前は別個の型 `CompileErrorId` であった。
-+     entry #reason   診断の種類を表すコンパイラの識別子。`Diagnostic.Reason` として
-+     entry #message   コンパイラが書いたとおりの、診断の全文
-+     entry #focus   診断の位置が及ぶソーステキスト
-+     entry #start   診断の範囲が始まる、ソースファイル内のオフセット
-+     entry #offset   診断の点の、その範囲の始まりからの距離
-+     entry #importance   診断がエラー、警告、情報のいずれであるか
-+     entry #point   診断の点の、ソースファイル内のオフセット：`#start` に `#offset` を足したもの
-+     entry #warning   診断が警告であるかどうか
-+     entry #error   診断がエラーであるかどうか
-+   entry .compile   ソースをコンパイルし、その診断を `Diagnostic` として返す
-
-% 1 1 0 094352418e46a75e15b429e2ff02aa88
-
-@ 0 1 0 108af211bab083e21f28b75f16de80cc
-+   entry .CustomReporter   診断を `Diagnostic` として記録するコンパイラのレポーター
-
-% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
-
-% 1 1 0 02a2f799681a6c9808fd96975d2255e2
-
-@ 0 4 0 1f5b28c0d608cc2e1a656c6c1c415412
-+         各診断を、ユーザーの呼び出し箇所の中にある、コンパイル単位自身のソースの最も狭い位置に置く。
-+     entry #errors   これまでに記録された診断
-+     entry #doReport   一つの診断を `Diagnostic` として記録する

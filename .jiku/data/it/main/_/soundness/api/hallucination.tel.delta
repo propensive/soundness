@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 11 0 0f94398b6f18ebc811c165d8a54b5e33
++       Il risultato dell'overload che riconosce è un semplice `Raster`, senza fantasma di forma:
++       il formato è un fatto di runtime, quindi al raster va dato un formato con `to[Png]` prima
++       che venga scritto.
++   entry .streamable   scrive un `Raster in <format>` come i byte del formato, come `raster.read[Data]`
++       Il given che rende `Streamable by Data` un raster con un fantasma di forma: leggere un
++       `Raster in Png` come `Data` lo codifica attraverso il codec di `Png`, e lo stesso raster
++       letto attraverso `to[Jpeg]` si codifica come JPEG. Richiede nell'ambito un `<format> is
++       Rasterizable`, fornito dall'oggetto compagno di ogni formato, così non serve alcun import;
++       un raster senza fantasma di forma non può essere scritto finché `to[Format]` non gliene
++       dà uno. La forma codificata è truecolour a 8 bit, con l'alfa dove lo portano sia il
++       layout del raster sia il formato (`Rasterizable#alpha`); JPEG e BMP scartano l'alfa, e GIF
++       quantizza in una tavolozza di 256 colori.
+
+@ 0 25 0 1cd1dfc13482d79b02c20525d99d9745
++   entry #name   il nome del formato, come lo conosce `javax.imageio`: `PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`
++       Usato nel messaggio di `Raster.Error`, e sulla JVM per scegliere il lettore e lo
++       scrittore di `javax.imageio`.
++   entry #mediaType   il tipo di media del formato: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/bmp`
++       Ciò come cui un `Raster in <format>` viene servito quando è un corpo HTTP.
++   entry #alpha   se la forma codificata può portare un canale alfa
++       `true` per PNG, GIF e WebP; `false` per JPEG e BMP, i cui codificatori scartano l'alfa di
++       un raster. Un formato che può portare l'alfa lo scrive solo quando anche il layout del
++       raster ha un canale alfa.
++   entry #decode   decodifica byte in questo formato in un `Raster`, sollevando `Raster.Error` in caso di fallimento
++       L'ingresso grezzo del codec: dai byte dell'intera immagine a un raster con un layout `Rgb`
++       o `Rgba` a otto bit. Richiede un `Tactic[Raster.Error]`. `data.read[Raster in Png]` è il
++       modo abituale per raggiungerlo; `#read` è lo stesso per qualsiasi sorgente trasmissibile.
++   entry #encode   codifica un raster, qualunque sia il suo layout, come i byte di questo formato
++       Ogni raster viene riscalato in truecolour a otto bit in uscita, con l'alfa dove lo hanno
++       sia il formato sia il layout. `raster.to[Png].read[Data]` è il modo abituale per
++       raggiungerlo.
++   entry #sniff   se i dati iniziano con i magic byte di questo formato
++       Legge solo i primi byte, e non decodifica: `Png().sniff(jpegBytes)` è `false` e
++       `Png().sniff(truncatedPng)` può essere `true`. `Raster.Formats#recognise` lo chiede a
++       ogni candidato a turno.
++   entry #read   legge qualsiasi sorgente trasmissibile come `Raster in <this format>`
++       `Png().read(file)`, per qualsiasi sorgente `Streamable by Data`, la legge per intero e la
++       decodifica con `#decode`, tipizzando il risultato come `Raster in Png`. Richiede un
++       `Tactic[Raster.Error]`. Il given `Raster.aggregable` chiama questo metodo per
++       `source.read[Raster in Png]`.
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       Sulla JVM, `hallucination.png` decodifica e codifica attraverso `javax.imageio`. Su
++       Scala.js e WASI usa il suo codec in Scala puro, sullo `Zlib` di pneumatic: la decodifica
++       copre ogni chunk critico e ogni tipo di colore (scala di grigi, truecolour, tavolozza,
++       con e senza alfa), profondità da 1 a 16 bit (i campioni a sedici bit vengono ridotti al
++       loro byte alto), tutti e cinque i filtri, la trasparenza `tRNS` e l'interlacciamento
++       Adam7, e verifica il CRC di ogni chunk, sollevando `Raster.Error` con motivo `BadCrc` in
++       caso di discrepanza; la codifica scrive truecolour a otto bit, con l'alfa quando il
++       layout del raster lo ha, scegliendo il filtro di ogni riga di scansione secondo la minima
++       somma delle differenze assolute. Le due implementazioni concordano pixel per pixel.

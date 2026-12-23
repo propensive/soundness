@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 09010d72b41aef0b0639c4c3704c1ba5
++ Wird zur Kompilierzeit vom Literal-Makro `bin"…"` von Hypotenuse ausgelöst, wenn die Bitanzahl des
++ Literals keine der unterstützten Breiten ist.

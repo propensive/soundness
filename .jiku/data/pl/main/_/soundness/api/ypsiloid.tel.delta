@@ -1,78 +1,56 @@
 jiku 2 language
 
-!     entry .name   the format's name, `YAML`, as `Parse.Error` messages report it
-!     entry .showable   renders a node as block-style YAML text, given a `Yaml.Formatting`
-!         The same emitter as `Yaml`'s `showable`, on a bare node.
-!     entry .inspectable   a debug rendering of a node on one line, suffixed `ᵃˢᵗ`
-!         As a document inspects, with its line breaks escaped, plus a superscript `ᵃˢᵗ` so a
-!         bare node is distinguishable from the `Yaml` which would wrap it.
-!     entry .apply   wraps any representation value as a node
-!         `Yaml.Ast(value)` for a `Long`, `Double`, `Bcd`, `Boolean`, `String`, frozen
-!         `Array[Any]`, `YamlNull` or `Unset`; the typed constructors `.Str`, `.Integer`, … are
-!         clearer where the kind is known.
-!     entry .Null   the `null` node
-!     entry .Bool   `Yaml.Ast.Bool(true)` makes a boolean node; `case Yaml.Ast.Bool(b)` matches one
-!     entry .Integer   `Yaml.Ast.Integer(42L)` makes an integer node; `case Yaml.Ast.Integer(n)` matches one
-!         The extractor matches only a `Long`-ranged integer; an integer held as a `Bcd`
-!         matches `.BcdValue`.
-!     entry .Decimal   `Yaml.Ast.Decimal(3.14)` makes a decimal node; `case Yaml.Ast.Decimal(d)` matches one
-!     entry .BcdValue   a high-precision number node, held as a `Bcd`; matches one in a pattern
-!         An integer beyond a `Long`'s range, or a decimal with more than 17 significant
-!         digits, parses to a `Bcd` rather than being rounded; this constructs or extracts one.
-!     entry .Str   `Yaml.Ast.Str(t"x")` makes a string node; `case Yaml.Ast.Str(text)` matches one
-!     entry .Sequence   `Yaml.Ast.Sequence(items)` makes a sequence from a frozen array of nodes; matches one
-!         The extractor yields the items as a frozen `Array[Yaml.Ast]`, without the padding
-!         sentinel the representation may carry; both the constructor and the extractor copy
-!         when the count is even.
-!     entry .Mapping   `Yaml.Ast.Mapping(entries)` makes a mapping from key-value pairs; matches one
-!         The constructor takes a frozen `Array[(Yaml.Ast, Yaml.Ast)]` and flattens it; the
-!         extractor yields the pairs, in document order.
-!     entry .sequenceLength   the item count of a sequence array, excluding the padding sentinel
-!         A low-level accessor on the representation (`Array[Any]`); `arrayLength` is the
-!         same on a node.
-!     entry .mappingSize   the entry count of a mapping array: half its length
-!     entry .foreachItem   applies an inline body to each item of a sequence array
-!         A hot-path loop for collection decoders, with no iterator and no boxing of the index.
-!     entry .foreachEntry   applies an inline body to each key and value of a mapping array
-!     entry .deepEquals   structural equality of two nodes, walking sequences and mappings
-!         Two parses of the same text are different array instances; this compares them by
-!         content, and is what `Yaml#equals` uses. Numbers compare by kind and value, so
-!         `Integer(1)` and `Decimal(1.0)` are not equal.
-!     entry .isAbsent   whether the node is the absent sentinel: a missing field, or `Yaml#apply` on a missing key
-!     entry .isNull   whether the node is a YAML `null`
-!     entry .isLong   whether the node is an integer within a `Long`'s range
-!     entry .isDouble   whether the node is a decimal held as a `Double`
-!     entry .isBcd   whether the node is a high-precision number held as a `Bcd`
-!     entry .isNumber   whether the node is an integer or decimal of any precision
-!     entry .isString   whether the node is a string scalar
-!     entry .isBoolean   whether the node is a boolean scalar
-!     entry .isObject   whether the node is a mapping
-!     entry .isArray   whether the node is a sequence
-!     entry .arrayLength   the item count of a sequence node; undefined on any other node
-!         The accessors `arrayLength`, `arrayElement`, `objectSize`, `objectKey` and
-!         `objectValue` are unchecked for speed: test `isArray` or `isObject` first, or use the
-!         checked `array`, `string`, `long`, … which register a `Yaml.Error`.
-!     entry .arrayElement   the item at an index of a sequence node, unchecked
-!     entry .objectSize   the entry count of a mapping node, unchecked
-!     entry .objectKey   the key at a pair index of a mapping node, as a `String`, unchecked
-!         The key's `String`; a non-string key fails the cast, so use `objectIndexOf` or match
-!         on `.Mapping` for a mapping which may have scalar keys of other kinds.
-!     entry .objectValue   the value at a pair index of a mapping node, unchecked
-!     entry .objectIndexOf   the pair index of a string key in a mapping, or `-1`
-!         A linear scan matching only string keys; `-1` for a missing key and for a node which
-!         is not a mapping. The index feeds `objectKey` and `objectValue`.
-!     entry .array   the items of a sequence node, or a registered `Yaml.Error` and an empty array
-!         Needs a `Tactic[Yaml.Error]`: a node which is not a sequence registers
-!         `Reason.NotType(found, Sequence)` (or `Reason.Absent`) and continues with no items.
-!     entry .double   the node as a `Double`, from a decimal, integer or `Bcd`; else a registered `Yaml.Error`
-!     entry .long   the node as a `Long`, from an integer, decimal or `Bcd`; else a registered `Yaml.Error`
-!     entry .bcd   the node as a `Bcd`, at full precision, from any number; else a registered `Yaml.Error`
-!         The way to read a number too large for a `Long` or too precise for a `Double`
-!         without loss: `Yaml.unseal(doc).bcd.toBigDecimal`.
-!     entry .string   the node as `Text`, from a string scalar; else a registered `Yaml.Error`
-!     entry .boolean   the node as a `Boolean`; else a registered `Yaml.Error`
-!     entry .primitive   the node's `Yaml.Primitive` kind
-!     entry .Position   a source position: line and column (1-based), with the node's offset and length
+@ 0 7 0 0b660b6d6e8875dd1ce02d556a8d1f8f
++     - `ypsiloid.core` – `Yaml` i wszystko w nim, `YamlPath`, interpolatory `y"…"` i
++       `yp"…"` oraz pakiety wyboru `formatting`, `optionalityOptions`, `discriminables`,
++       `dynamicAccess`, `conversions` i `equalities`. Kompiluje się dla JVM, Scala.js i Scala Native.
++     - `ypsiloid.http` – givens `postables`, `servables` i `construables`, które pozwalają
++       przesłać `Yaml` jako ciało żądania lub odpowiedzi `application/yaml`, oraz `detectables`,
++       który je rozpoznaje.
+
+@ 0 3 0 0adcf53ded8c13fe02289b721ed18c79
++       Dokument jest wartością: każda aktualizacja (`#update`, `#updateDynamic`, `lens`)
++       buduje nowy `Yaml` i zostawia stary bez zmian. Dwa dokumenty są równe, gdy równe są
++       ich wartości, niezależnie od kolejności wpisów mapowania i niezależnie od pozycji.
+
+@ 0 34 0 160ff860c6eed7e8096bd940bbfae74e
++   entry .option   `Option[T] is Decodable in Yaml`, według polityk `optionalityOptions`
++       Brakujący klucz odczytuje się jako `None`, chyba że w zasięgu jest `strictYamlAbsence`
++       (wtedy `Yaml.Error(Absent)`); `null` YAML odczytuje się jako `None`, chyba że w zasięgu
++       jest `strictYamlNulls` (wtedy widzi go dekoder wewnętrzny i zawodzi dla wszystkiego
++       oprócz `Unit`); a wartość odrzucona przez dekoder wewnętrzny jest błędem, chyba że w
++       zasięgu jest `lenientYamlFaults` (wtedy `None`). Trzy polityki to `Decodable.Absence`,
++       `Nullity` i `Fault` `in Yaml`, z domyślnymi w distillate: tolerancyjną dla braku,
++       tolerancyjną dla null i ścisłą dla błędów.
++   entry .optionEncodable   `Option[T] is Encodable in Yaml`: `None` koduje się jako brak
++   entry .intEncodable   `Int is Encodable in Yaml`: skalar całkowity
++   entry .longEncodable   `Long is Encodable in Yaml`: skalar całkowity
++   entry .integralEncodable   każdy typ `Integral` koduje się jako skalar całkowity, przez `toLong`
++   entry .doubleEncodable   `Double is Encodable in Yaml`: skalar dziesiętny, z `.inf` i `.nan` zapisanymi tak jak w YAML
++   entry .floatEncodable   `Float is Encodable in Yaml`: skalar dziesiętny
++   entry .booleanEncodable   `Boolean is Encodable in Yaml`: `true` lub `false`
++   entry .textEncodable   `Text is Encodable in Yaml`: skalar napisowy, w cudzysłowie, gdy wymaga tego wyświetlanie
++       Drzewo trzyma tekst bez zmian; `show` decyduje, czy może on być zwykłym skalarem, czy
++       musi być w podwójnym cudzysłowie, więc `t"42"` przechodzi obieg jako napis `"42"`, a
++       nie liczba.
++   entry .stringEncodable   `String is Encodable in Yaml`: skalar napisowy
++   entry .unitEncodable   `Unit is Encodable in Yaml`: skalar `null`
++   entry .listEncodable   `List[T] is Encodable in Yaml`: sekwencja kodowań elementów
++   entry .setAliasEncodable   `Set[T] is Encodable in Yaml`: sekwencja, w kolejności iteracji zbioru
++   entry .seriesAliasEncodable   `Sequence[T] is Encodable in Yaml`: sekwencja
++   entry .iterableEncodable   każde `Iterable` biblioteki standardowej koduje się jako sekwencja
++   entry .mapEncodable   `Map[K, V] is Encodable in Yaml` dla dowolnego klucza z `Encodable in Text`
++       Klucze są wyświetlane jako tekst przez ich `Encodable in Text` i stają się skalarami
++       napisowymi; wartości kodują się przez swoje `Encodable in Yaml`. Wpisy zachowują
++       kolejność iteracji mapy.
++   entry .discriminatedUnion   `Discriminable in Yaml` oparte na polu mapowania o dowolnej nazwie
++       `Yaml.discriminatedUnion[Shape](t"kind")` określa, jak wariant typu sumy jest nazwany
++       w postaci przesyłanej: `discriminate` odczytuje napis pod `kind`, `rewrite` przy
++       kodowaniu dodaje lub zastępuje pole nazwą wariantu, a `variant` usuwa je, zanim
++       uruchomi się własny dekoder wariantu. Pakiet `discriminables` zawiera dwa częste
++       wybory, `type` i `kind`, jako givens do zaimportowania; dla każdej innej nazwy pola
++       wywołuje się tę metodę i wiąże wynik jako lokalny given.
+
 @ 0 73 0 09d12fa8bc2135dd1f0a9e279fb8deea
 +     entry .name   nazwa formatu, `YAML`, tak jak podają ją komunikaty `Parse.Error`
 +     entry .showable   wyświetla węzeł jako tekst YAML w stylu blokowym, przy danym `Yaml.Formatting`
@@ -110,8 +88,9 @@ jiku 2 language
 +     entry .foreachEntry   stosuje ciało inline do każdego klucza i wartości tablicy mapowania
 +     entry .deepEquals   równość strukturalna dwóch węzłów, przechodząca przez sekwencje i mapowania
 +         Dwa parsowania tego samego tekstu to różne instancje tablic; ta metoda porównuje je
-+         według zawartości i jej używa `Yaml#equals`. Liczby porównuje się według rodzaju i
-+         wartości, więc `Integer(1)` i `Decimal(1.0)` nie są równe.
++         według zawartości, z wpisami mapowania w kolejności, podczas gdy `==` na `Yaml` pomija
++         ich kolejność. Liczby porównuje się według rodzaju i wartości, więc `Integer(1)` i
++         `Decimal(1.0)` nie są równe.
 +     entry .isAbsent   czy węzeł jest wartownikiem nieobecności: brakującym polem lub wynikiem `Yaml#apply` dla brakującego klucza
 +     entry .isNull   czy węzeł to `null` YAML
 +     entry .isLong   czy węzeł jest liczbą całkowitą w zakresie `Long`
@@ -148,36 +127,37 @@ jiku 2 language
 +     entry .primitive   rodzaj `Yaml.Primitive` węzła
 +     entry .Position   pozycja w źródle: wiersz i kolumna (liczone od 1), z przesunięciem i długością węzła
 
-@ 0 10 0 07719abe4f055010008b5c04db354da4
-+           `Parse.Format.Position` parsowania YAML, niesiona przez każdy `Parse.Error` i zwracana
-+           przez `locate`. `line` i `column` są liczone od 1, tak jak pokazuje je edytor;
-+           `span` to zakres liczony od 0, który podświetla diagnostyka. `describe` wyświetla
-+           `line 2, column 10`.
-+       entry #line   wiersz, liczony od 1
-+       entry #column   kolumna, liczona od 1
-+       entry #offset   przesunięcie znakowe od początku źródła, jeśli jest znane
-+       entry #length   długość tekstu źródłowego węzła, jeśli jest znana
-+       entry #describe   pozycja jako tekst: `line 2, column 10`
-+       entry #span   pozycja jako `Span` liczony od 0, o długości `length` znaków
-+     entry .Issue   co parsowanie może uznać za błędne, każde z komunikatem
+@ 0 5 0 15bd85e8b9e37fc71f84e074e680cc57
++           `NotType(found: Yaml.Primitive, expected: Yaml.Primitive)` (numer 1) to węzeł złego
++           rodzaju, na przykład napis tam, gdzie należała się liczba całkowita; `Absent` (numer
++           2) to pole, którego mapowanie nie ma, albo `null` lub brakująca wartość przy ścisłej
++           polityce opcjonalności. Obie są `Clarification`, więc numer błędu to `134.1.1` lub
++           `134.1.2`.
 
-@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
-+           `Parse.Format.Issue` parsowania YAML: `issue` błędu `Parse.Error` to jeden z nich, a
-+           `describe` podaje jego komunikat. Przypadki obejmują strukturę dokumentu (brak `---`
-+           między dokumentami, treść po `...`, dyrektywę w złym miejscu lub niepoprawną,
-+           powtórzone `%YAML` lub bez wersji `major.minor`, `%TAG` bez uchwytu i prefiksu),
-+           właściwości węzła (dwie kotwice lub dwa tagi na węźle, kotwicę na aliasie,
-+           niezakończony tag dosłowny, `UndefinedTagHandle(handle)`, `UnknownAlias(name)`,
-+           zarezerwowany wskaźnik na początku węzła), strukturę blokową (tabulację we wcięciu,
-+           mapowanie zaczynające się w wierszu `---`, sekwencję w wierszu klucza, klucz bez
-+           jego `:`, wielowierszowy klucz niejawny, łańcuchową wartość w jednym wierszu, zbyt
-+           małe wcięcie kontynuacji), skalary w cudzysłowie (niezakończony pojedynczy lub
-+           podwójny cudzysłów, niezakończoną, niepoprawną lub uciętą sekwencję ucieczki, złą
-+           cyfrę szesnastkową, treść po cudzysłowie zamykającym, znacznik dokumentu wewnątrz
-+           wielowierszowego skalara), kolekcje przepływowe (niezakończone `[` lub `{`, pusty
-+           wpis, oczekiwany `,` lub znak zamykający, klucz i jego `:` w różnych wierszach, zbyt
-+           małe wcięcie treści, znacznik dokumentu w kontekście przepływowym), skalary blokowe
-+           (niepoprawny nagłówek, wskaźnik wcięcia spoza 1–9 lub powtórzony, powtórzony
-+           wskaźnik obcinania, wiodące puste wiersze ze zbyt dużym wcięciem, komentarz w
-+           nagłówku bez poprzedzającego białego znaku) oraz komentarz niepoprzedzony białym
-+           znakiem.
+@ 0 5 0 175e1d5b1abad87b0f8208d9a94d0695
++       `Yaml#selectDynamic`, `#applyDynamic`, `#update`, `#updateDynamic` i given `Yaml.lens`
++       są bramkowane przez `Yaml is Dynamical`, tak by błędnie zapisana nazwa składowej była
++       błędem kompilacji, a nie cichym wyszukaniem pola. Należy zaimportować `dynamicYaml`, by przyznać go
++       zasięgowi, lub opakować blok w `dynamically[Yaml]:` (albo `dynamically:` dla każdego formatu),
++       by przyznać go tylko tam.
+
+@ 0 1 0 09a65e1ca6cb0dd21e5eeeed7204b006
++ entry .detectables   rozpoznaje treść jako `application/yaml` po tym, jak się zaczyna, dla zbioru źródeł `ypsiloid.http`
+
+% 1 1 0 1eb0585e04bbab0e03b071a0560063d8
+
+@ 0 3 0 08ac0540b925b21808ade319289c6234
++       Dyrektywa `%YAML` i znacznik początku dokumentu są opcjonalne, więc dopasowanie jest
++       prawdopodobne, a nie pewne. Importowane z nazwy: `import detectables.yamlDetectable`.
++   entry .yamlDetectable   `"application/yaml" is Detectable`: treść, która po białych znakach zaczyna się od `%YAML` lub `---`
+
+@ 0 1 0 03f953b2ac644a2a06c18416051d043c
++ entry .equalities   inny sposób porównywania dwóch wartości `Yaml`, given importowany z nazwy
+
+% 1 1 0 141a9dee69dfcc6b15af5792a4486eeb
+
+@ 0 4 0 19ced9c9b45a274310839e2ea78b3e56
++       Bez importu dwa dokumenty są równe, gdy równe są ich wartości, niezależnie od kolejności
++       wpisów mapowania, a liczba trzymana jako `Bcd` jest równa tej samej liczbie trzymanej jako
++       `Long` lub `Double`.
++   entry .representationalYamlEquality   `Yaml is Discernible` według reprezentacji: liczba tak, jak jest trzymana, wpisy mapowania w kolejności

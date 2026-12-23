@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19cbc4e56bb8470e13b4af6fa4002327
++ Phalanx'ın `simd` makrosu tarafından, `earlier` ya da `later` komşusu olmayan bir şeyden ya da
++ her öğe için aynı olmayan bir uzaklık için istendiğinde derleme zamanında bildirilir.

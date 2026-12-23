@@ -1,4 +1,11 @@
 jiku 2 language
 
-@ 0 1 0 10575a51f84e41d30385147ffe63bd80
-+       Um `Httpd.ErrorPage` é exigido por cada servidor; nenhum é escolhido por omissão.
+@ 0 2 0 0474e8adc32d37a21dc20880a9c5538f
++     Tudo é exportado para o guarda-chuva `soundness`, exceto `Http2Session`, `Http2Serve` e a
++     extensão `as`, que colide com o `as` do distillate e é acedida como `scintillate.as`. Os
+
+@ 0 4 0 1f8cd929024c50840069f67806c0d1f7
++     `soundness.httpServers`, `soundness.webserverErrorPages`); os seus givens são importados
++     pelo nome, já que `import soundness.*` não importa givens. Os givens de `httpServers` no
++     guarda-chuva são encaminhadores escritos à mão, e não um `export`, porque um encaminhador
++     de export sintetizado perde o tipo refinado anotado com capturas de um given.

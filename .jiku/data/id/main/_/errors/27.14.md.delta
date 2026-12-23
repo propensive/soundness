@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 11f6eee01534310000d52e91cf1bfd24
++ Dimunculkan pada waktu kompilasi oleh makro `u16` milik Hypotenuse ketika nilainya lebih besar
++ daripada 65535.

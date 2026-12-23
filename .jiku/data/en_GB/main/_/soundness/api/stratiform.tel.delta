@@ -1,17 +1,4 @@
 jiku 2 language
 
-@ 0 2 0 0fac60e8e396465d163df89051cba944
-+         `Tel.Reader`, so `source.read[T in Tel]` never materialises a `Tel`. It is deliberately opt-in: there is no blanket given, so
-+         no read changes behaviour until a type declares one, by hand with `.apply`, derived
-
-@ 38 1 0 05d2e25a6c9f594f10dbaa33331eb24c
-+         Parsed straight from the arena bytes, without materialising the text. After an `Unset`,
-
-@ 51 1 0 1fe4e0116c2f4a8013c67bea4d43c618
-+     entry #value   materialises one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
-
-@ 29 1 0 0136d87f736924861d9bd5b8beb10b07
-+           is what tells `Phrase.Code` from `Element.Code` while still recognising one type
-
-@ 34 1 0 13bdb66c16a0fe9e02a152a4a0cc49c3
-+           Each enclosing name contributes its ASCII letters and digits, capitalised, as part of
+@ 0 1 0 156dddd539b0e8e7137b8aba24323ab0
++       Recognised at the built-in step alongside `tels`, so a peer can parse an acceptance

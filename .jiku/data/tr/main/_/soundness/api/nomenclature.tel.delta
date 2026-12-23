@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 4 0 0e1d2c6c3a970397136888b093dd63d7
++       Kurallar, düzlemin kesişiminde yazıldıkları sırayla denetlenir ve çiğnenen ilk kural
++       bildirilen kuraldır; böylece bir hata tek ve somut bir kusuru adlandırır. Denetim,
++       bir literal için derleme zamanında, metin için çalışma zamanında, aynı `Rule.check`
++       yüklemleriyle yürütülür; bu yüzden ikisi asla çelişmez.
+
+@ 0 7 0 1b1f343dce6fac971ef5a9b27d08b6ce
++       Given, `inline given … = !!` olarak bildirilir: yalnızca türü okunur; bu yüzden hiçbir örnek
++       oluşturulmaz ve değerin yerini `!!` tutar. Yeri düzlemin companion nesnesidir;
++       örtük kapsam onu orada içe aktarma olmadan bulur; dosya sistemi düzlemlerinde olduğu gibi `Rules`
++       takma adı olan bir düzlem, aynı kuralların bir `Path`'in öğe türü tarafından yeniden kullanılmasını sağlar.
++       Parametresi bir dize literal türü olmayan bir kural derleme zamanında değerlendirilemez:
++       `n"…"` böyle bir düzlemi atlar; `Name[plane](text)` ve `Name.verify` ise onu hatalı bir
++       tür olarak bildirir.
+
+@ 0 7 0 0e2f2792f2873b401b404e4d4c76ca48
++       `MustStart`, `MustNotContain`, `CssIdentifier` ve diğerleri, her kısıt, iki şey içeren
++       ve `Rule`'u genişleten bir object'tir: `#check`, adın ve kuralın parametresinin bir yüklemi;
++       `#describe` ise parametreyi hatanın kullandığı ifadeye dönüştürür:
++       _must start with x-_. Object'in yanında, aynı adı taşıyan ve `Check[parameter]`'ı genişleten
++       sealed bir trait vardır; bir düzlemin kurallarında yazılan tür budur; makrolar
++       object'i trait'in companion nesnesi olarak bulur ve üzerinde `check`'i çağırır: bir literal için derleme zamanında,
++       metin için çalışma zamanında.
+
+@ 0 7 0 0de6abc1a971a1e00737673ddcc90ba7
++   entry #describe   bir ihlalin bildirildiği ifade, kuralın parametresinden
++       Bir `Text => Message` fonksiyonu: `MustNotStart` ve `0` parametresi için _must not start
++       with 0_. `Name.Error`'ın iletisi, _the name … is not valid because it_ ve ardından
++       bu ifadedir.
++   entry #check   bir adın kuralı karşılayıp karşılamadığı: `(name, parameter) => Boolean`
++       Aday metni ve kuralın parametresini alan yüklem. Çalışma zamanında
++       `Name[plane](text)` tarafından, derleme zamanında ise bir `n"…"` literali için makro tarafından çağrılır.
+
+@ 0 4 0 0840f10784b06800198e16980043b9ed
++       Tek kuralı `CssIdentifier["a valid CSS identifier"]` olan bir işaretleyici tür; bu yüzden bir
++       `Name[CssClass]`, bir seçicide `.`'nın ardından gelebilecek metindir. honeycomb'un HTML öğeleri
++       sınıflarını `Name[CssClass]` olarak alır; yanlış yazılmış bir sınıf literalinin derlenememesi
++       bu sayededir.

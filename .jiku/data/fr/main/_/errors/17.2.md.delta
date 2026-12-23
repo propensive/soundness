@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 184bfc3e16dae1ea15b39423322c20bb
++ Levée à la compilation par la macro `functor` de Mercator lorsque le
++ type cible a plus d'une surcharge de `map` et que la macro ne peut pas
++ choisir entre elles.

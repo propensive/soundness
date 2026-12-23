@@ -1,3 +1,28 @@
 jiku 2 language
 
-% 0 1 0 0ce5a0e7d43a47c60e0d47ccd4cf4da8
+% 0 1 0 133a7332bf405bb1077e96ff42cc0b47
+
+@ 0 1 0 0059bab829916ebe1d6db6fb2842a78d
++ Una `Dataset` è una sequenza di punti con un nome, ciascuno un'ascissa abbinata a un'ordinata:
+
+% 0 2 0 06c3f3b89a8ff3f307f88e87a39dbc90
+
+% 0 1 0 135008d7dadbff2505da0e0ecbcbfe6a
+
+% 0 1 0 04233d4d77c38f7c1d313850efe179f0
+
+% 0 1 0 1ca2e2cffe5c56a31faeeb46121a588e
+
+% 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
+
+@ 0 8 0 1bf54537a1e658c816c643125199388b
++ Disporre un grafo è la maggior parte di ciò che costa disegnarlo, e cresce in fretta con il
++ grafo. Un adattamento registra gli archi del grafo per cui è stato disposto, in `edges`, e un
++ grafo con gli stessi nodi, ciascuno della stessa dimensione, e con gli stessi archi viene
++ disegnato dall'adattamento senza essere disposto di nuovo. Due nodi sono lo stesso nodo secondo
++ il `Discernible` del tipo di nodo. Uno `Step` qui sopra è distinto anche dal suo avanzamento,
++ quindi un passo che è avanzato è un altro nodo, e il suo grafo viene disposto di nuovo per
++ scoprire che l'adattamento lo accoglie ancora. Dove il grafo è grande o viene rivisto spesso,
++ conviene tenere l'avanzamento fuori da ciò che distingue un nodo, e fare in modo che
++ `Progressive` lo trovi altrove: il grafo viene allora disposto una volta sola, per quante volte
++ venga disegnato.

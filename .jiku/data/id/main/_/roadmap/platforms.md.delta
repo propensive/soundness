@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 149072f524c230310ba45a2ab1f8dc5f
++ Sebuah tabel mencatat, untuk masing-masing dari 149 pustaka, platform mana yang menjadi target
++ build-nya dan alasan setiap pengecualian. Build membangkitkan ulang tabel itu dan gagal jika tabel
++ itu berubah, sehingga dukungan untuk sebuah platform tidak dapat hilang tanpa disadari.
+
+@ 0 6 0 1f2760af08f027d80d6854d35971751c
++ column  Saat ini
++ row  JVM  setiap pustaka
++ row  JavaScript  106 pustaka
++ row  Native  116 pustaka
++ row  WebAssembly  tujuh backend di atas model komponen: lingkungan, jam, keacakan, stream standar, berkas, HTTP, dan socket TCP
++ row  Android  aplikasi dikompilasi, dikemas, dan ditandatangani tanpa Android SDK, tetapi belum sebagai bagian dari setiap build

@@ -1,10 +1,5 @@
 jiku 2 language
 
-@ 0 3 0 021a3ecf3512cc76195895b8b4991dbd
-+ Biriktirme, çağıranın seçtiği bir değerdir; burada her hatayı bulunduğu sütunla birlikte
-+ toplayan bir hatadır. `Validate` her hatanın ona nasıl katılacağını söyler ve odağı, çözücünün
-+ okumakta olduğu `Sheet.Cell`'tir:
-
-% 0 1 0 0726c8518459dc581371d5e77a730f03
-
-% 0 1 0 0af98877738445aa1ed9c3dacbf3e32d
+@ 0 2 0 0eccf9933b8fe7f1124d7af4fe3be188
++ Kipler birbirinin alternatifidir, bu yüzden her seferinde birini içe aktarın. Bir `List[Person] in Dsv` okumak
++ her kipte doğrudandır, çünkü satır çözücüsünün bütün bir sayfa için karşılığı yoktur.

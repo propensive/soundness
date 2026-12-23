@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 4 0 0f51d32eb650546b0f9d5bb4b6627ac6
++ `note(t"checkpoint")` のような呼び出しは、`app.scala:42: checkpoint` のようなテキストを与える。位置は定義のものではなく呼び出しのものである。
++ こうして[ログ](logging.md)と[テスト](testing.md)は、自分がどこから呼ばれたかを知る。呼び出し側が位置を手で渡すことはない。

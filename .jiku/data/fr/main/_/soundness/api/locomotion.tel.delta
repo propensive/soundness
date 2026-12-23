@@ -1,0 +1,63 @@
+jiku 2 language
+
+@ 0 11 0 17b6954a2e558e931c74b58055557fe3
++     - **Dérivé** : `value.in[Protobuf]` construit l'arbre `Protobuf` au travers de
++       l'`Encodable` dérivé, et `read[Protobuf].as[T]` parcourt l'arbre au travers du
++       `Decodable` dérivé. Toujours disponible, et c'est la référence par rapport à laquelle
++       les deux autres sont testés.
++     - **Direct** : un `Protobuf.Parsable` lit les champs d'une valeur directement depuis
++       l'entrée au travers d'un `ProtobufReader`, sans construire d'arbre, et un
++       `Protobuf.Printable` les mesure et les écrit directement dans le tableau de sortie.
++       Tous deux sont générés à la compilation par `Inlinable.parsable[T]` et
++       `Inlinable.printable[T]`, par `derives Protobuf.Direct` sur le message, ou pour chaque
++       message et chaque oneof dans la portée par `import codecs.direct`.
++     - **En flux** : `ProtobufParser` lit au travers d'un `Cursor` de zephyrine, si bien
++       qu'une lecture directe sur une `Chain[Data]` ou un `Stream[Data]` lit chaque morceau au
++       fil de son arrivée, en ne conservant que le champ en cours de lecture ; une valeur
++       répartie sur plusieurs morceaux se lit exactement comme une valeur arrivée d'un bloc.
+
+@ 0 5 0 0f50dccacadb555201003b8b4177eaf8
++     Un message mal formé lève `Protobuf.Error` (`↯/s.111.1`), dont la `Reason` nomme la faute et le
++     décalage en octets — entrée tronquée, varint mal formé ou en dépassement, type de transmission
++     inattendu, champ `oneof` manquant. La sélection des champs se fait par numéro, si bien que la
++     seule optique est `fieldOptical` : `message.lens(_(Prim) = value)` remplace le champ 1 et
++     transmet tous les autres champs tels quels, y compris ceux que le programme ne connaît pas.
+
+@ 0 2 0 0c91c435fea6053e08b5f0b66ce96b4b
++       Les collections opaques du prélude ne sont pas `Iterable`, si bien que `List`, `Set` et `Sequence` ont
++       chacune leur propre paire compactée, qui encode la collection à travers sa vue de la bibliothèque standard.
+
+@ 0 2 0 14980da96986d4cc07817184268321b2
++   entry .packedSequenceEncodable
++     info
++         l'encodeur compacté pour la `Sequence` du prélude d'éléments `Packable`
++   entry .packedSequenceDecodable
++     info
++         le décodeur compacté pour la `Sequence` du prélude
+
+@ 0 5 0 0dcae70e35191517108644bba0fee9bf
++       detail
++           Un given inline conditionné par le mode `Codecs.Direct` et par
++           `Inlinable.Generates[T]`, qui n'est vérifié que pour un message case class ou une somme
++           scellée de tels messages ; tout autre type — une case class générique, une collection —
++           fait échouer la recherche et conserve le chemin dérivé. L'analyseur est développé à
++           chaque site d'utilisation, ce qui coûte du temps de compilation ;
++           `derives Protobuf.Direct` ne paie ce coût qu'une fois.
+
+@ 0 2 0 020dfb2ab12c68531bece7fb39b4f815
++       Les collections opaques du prélude ne se conforment pas à `Iterable`, si bien que `List`, `Set` et `Sequence`
++       ont chacune une paire d'alias, qui encode la collection à travers sa vue de la bibliothèque standard.
+
+@ 0 2 0 0bb188d8d513856418ad4b6760b8a319
++   entry #aliasSequenceEncodable
++     info
++         l'encodeur non compacté pour la `Sequence` du prélude
++   entry #aliasSequenceDecodable
++     info
++         le décodeur non compacté pour la `Sequence` du prélude
+
+@ 0 1 0 0df6a9a3eb607661115251bd7f023458
++ entry .Inlinable
++   info
++       le générateur de code à la compilation derrière les analyseurs et les afficheurs
++       directs, par type de champ

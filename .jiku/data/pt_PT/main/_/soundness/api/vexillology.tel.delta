@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 14c04f877c7fa04f16b32f01bdd70443
++       conjunto. `Flags[Color]()` é o conjunto vazio, e quatro métodos de extensão, no âmbito
++       implícito sem nenhuma importação, usam-no:

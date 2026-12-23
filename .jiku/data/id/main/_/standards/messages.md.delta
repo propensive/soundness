@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 10 0 09e45eb341693e7713d33e4369a4152b
++ column  Frasa
++ column  Untuk
++ column  Contoh
++ row  *is not a valid X*  nilai yang gagal diurai sebagai X  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  nilai yang dapat diurai tetapi tidak ada dalam himpunannya
++ row  *could not* + kata kerja  operasi yang gagal di lingkungan (jaringan, sistem berkas, proses)  `could not list the releases of $repository`
++ row  *cannot* + kata kerja  permintaan yang ditolak pustaka secara konstruksi  `a command cannot end with an escape character`
++ row  *has no X*  bagian yang tidak ada  `the JAR has no manifest`
++ row  *already has X*  bagian yang berkonflik
++ row  *must*  hanya aturan yang dapat dipenuhi pembaca dengan mengubah inputnya  `a hexadecimal value must have an even number of digits`
+
+@ 0 13 0 1bbb5ef2e42ab185190902507fa1ac20
++ - Interpolasikan nilai bertipe, bukan tampilannya: `m"…$path…"`, bukan `m"…${path.show}…"`.
++   Instans `Path` menentukan bagaimana sebuah path terbaca dalam prosa, dan setiap pesan tentang
++   path seragam.
++ - Berikan tipe yang muncul dalam pesan sebuah instans `Communicable` di objek pendampingnya,
++   biasanya diturunkan dari instans `Textualizable` atau `Showable`-nya; jangan menampilkannya
++   secara manual di lokasi pemanggilan.
++ - Teks yang mungkin kosong atau ber-padding dikutip oleh instans `Text` (`“ ”`) agar nilai yang
++   absen atau berupa spasi putih terlihat; jangan pernah menambahkan tanda kutip sendiri di sekitar
++   `Text` yang diinterpolasikan.
++ - Daftar pesan adalah list, bukan string yang digabung: `List[Message]` ditampilkan sebagai
++   butir-butir, satu per baris. Jangan `join` pesan dengan koma.
++ - Diagnostik waktu kompilasi yang dimunculkan oleh makro membawa kode bolt-nya dalam prefiks
++   standar (`m"${bolt.label} $message"`); body pesan mengikuti standar ini tanpa perubahan.

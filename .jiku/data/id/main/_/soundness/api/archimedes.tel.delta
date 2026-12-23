@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 2 0 07e233a5d0458a1406d8f1f1babb4c8a
++         Di dalam payung `soundness`, tipe ini adalah `Mathml.Cell`; sel tabel milik probably
++         adalah `Tally`.
+
+@ 0 14 0 0fee966d63884066156247c6411c7ffe
++       Memunculkan `Ergo.Error` untuk masukan kosong, masukan yang tidak diawali salah satu dari
++       empat kurung pengelompok, kelompok yang tidak ditutup, masukan yang berakhir di tengah
++       jalan, atau pengantar (`⋱`, `⋯`, `⋮`) yang tidak diikuti sebuah kelompok. `offset` galat
++       tersebut adalah karakter tempat penguraian berhenti.
++   entry .interpolate   mengurai bagian-bagian literal terinterpolasi, dengan sebuah node disisipkan di setiap lubang
++       Separuh waktu eksekusi dari interpolator `ergo"…"`: bagian-bagian teks digabung dengan
++       placeholder di setiap substitusi, dan setiap placeholder diurai sebagai atom `Mathml` yang
++       telah dikodekan dan bersesuaian, secara berurutan. Membutuhkan sebuah
++       `Tactic[Ergo.Error]`; interpolator itu sendiri memanggil `.unsafeInterpolate`, setelah
++       memeriksa literalnya pada waktu kompilasi.
++   entry .unsafeInterpolate   `.interpolate` tanpa taktik, untuk literal yang sudah diperiksa pada waktu kompilasi
++       Menerima `(using Unsafe)`: kode yang dihasilkan makro `ergo"…"` memanggilnya, karena
++       kebenaran bentuk literal telah dipastikan saat dikompilasi. Kode yang mengurai teks yang
++       belum diperiksanya sebaiknya memanggil `.parse` atau `.interpolate` dan menangani
++       `Ergo.Error`.
++   entry .serialize   menulis kembali sebuah `Math` sebagai teks Ergo, dengan `(` sebagai kurung pengelompok
+
+@ 0 7 0 1b6210a0bcb9343f1b643eb2f2b5968f
++ entry .ergo   interpolator `ergo"…"`: ekspresi Ergo yang diurai saat kode dikompilasi
++     `ergo"(x↗2)"` adalah sebuah `Math`, diurai pada waktu kompilasi, sehingga literal yang cacat
++     menjadi galat kompilasi yang diposisikan pada karakter tempat penguraian berhenti: _the ergo
++     expression could not be parsed because a group was not closed with )_. Substitusi `$` boleh
++     berupa nilai apa pun yang `Encodable in Math` — bilangan, teks, node `Mathml`, `Math` lain,
++     vektor — dan disisipkan sebagai satu atom tunggal, sehingga direktif atau skrip terikat pada
++     keseluruhannya; nilai yang tidak dapat dikodekan menjadi galat kompilasi yang menyebutkan
++     tipenya.
+
+@ 0 6 0 0deb9bde45ffc19b1554d6f6272c1ec0
++       Tidak untuk dipakai langsung: objek ini ada agar makro memiliki tempat yang stabil.
++   entry .ergoInterpolator   makro di balik `ergo"…"`: memeriksa literal pada waktu kompilasi dan menyisipkan `Ergo.unsafeInterpolate`
++       Memulihkan bagian-bagian literal, mengubah setiap substitusi menjadi atom `Mathml` melalui
++       `Encodable in Math`-nya (galat kompilasi jika tidak ada), mengurai keseluruhannya dengan
++       atom placeholder agar kesalahan dilaporkan pada posisinya, lalu menghasilkan kode yang
++       mengurai ulang pada waktu eksekusi dengan atom-atom sebenarnya yang dijalin masuk.

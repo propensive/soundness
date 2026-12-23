@@ -1,0 +1,161 @@
+jiku 2 language
+
+@ 0 11 0 17b6954a2e558e931c74b58055557fe3
++     - **파생**: `value.in[Protobuf]`는 파생된 `Encodable`을 통해 `Protobuf` 트리를 만들고,
++       `read[Protobuf].as[T]`는 파생된 `Decodable`을 통해 트리를 순회합니다. 항상 쓸 수 있으며,
++       나머지 두 경로를 테스트할 때 기준이 됩니다.
++     - **직접**: `Protobuf.Parsable`은 트리를 만들지 않고 `ProtobufReader`를 통해 입력에서 곧바로
++       값의 필드를 읽고, `Protobuf.Printable`은 필드의 크기를 재어 출력 배열에 곧바로 씁니다. 둘
++       다 컴파일 타임에 생성되며, `Inlinable.parsable[T]`와 `Inlinable.printable[T]`로, 메시지에
++       붙인 `derives Protobuf.Direct`로, 또는 `import codecs.direct`로 스코프에 있는 모든 메시지와
++       oneof에 대해 생성됩니다.
++     - **스트리밍**: `ProtobufParser`는 zephyrine `Cursor` 위에서 읽으므로, `Chain[Data]`나
++       `Stream[Data]`에 대한 직접 읽기는 각 청크가 도착하는 대로 읽으며 읽고 있는 필드만 붙잡고
++       있습니다. 청크에 걸쳐 나뉜 값도 한 번에 도착한 값과 정확히 똑같이 읽힙니다.
+
+@ 0 5 0 0f50dccacadb555201003b8b4177eaf8
++     잘못된 형식의 메시지는 `Protobuf.Error`(`↯/s.111.1`)를 발생시키며, 그 `Reason`은 결함과 바이트
++     오프셋을 지목합니다. 잘린 입력, 형식이 잘못되었거나 오버플로하는 varint, 예상치 못한 전송
++     타입, 누락된 `oneof` 필드가 그것입니다. 필드는 번호로 선택하므로 유일한 옵틱은
++     `fieldOptical`입니다. `message.lens(_(Prim) = value)`는 필드 1을 교체하고, 프로그램이 모르는
++     필드를 포함한 다른 모든 필드는 그대로 통과시킵니다.
+
+@ 0 79 0 13477f406025a8151eadc755e3044f0c
++   entry .intEncodable   `Int`를 `int32` varint로
++       proto3 명세대로 음수 값은 10바이트를 모두 차지합니다. 음수가 예상되는 값은 지그재그
++       인코딩으로 짧게 유지되는 `S32`로 타입을 정하는 편이 낫습니다.
++   entry .longEncodable   `Long`을 `int64` varint로
++   entry .booleanEncodable   `Boolean`을 varint 1 또는 0으로
++   entry .doubleEncodable   `Double`을 리틀 엔디언 64비트 값(`I64`)으로
++   entry .floatEncodable   `Float`를 리틀 엔디언 32비트 값(`I32`)으로
++   entry .textEncodable   `Text`를 길이로 구분된 UTF-8 바이트로
++   entry .dataEncodable   `Data`를 길이로 구분된 `bytes` 필드로
++   entry .sizedDataEncodable   `Data & Sized[n]` 블록은 일반 `Data`와 똑같이 인코딩됨
++       따라서 크기가 타입 수준에서 증명된 블록은 그 증명을 잃지 않고 인코딩됩니다.
++   entry .intDecodable   `int32` varint를 `Int`로. 부재하면 0
++       `Tactic[Protobuf.Error]`를 받으며, 잘렸거나 잘못된 varint에 대해 오류를 발생시킵니다.
++       모든 스칼라 디코더는 부재하는 필드를 proto3의 0 값으로 읽습니다.
++   entry .longDecodable   `int64` varint를 `Long`으로. 부재하면 0
++   entry .booleanDecodable   varint를 `Boolean`으로: 0이 아닌 값은 모두 `true`
++   entry .doubleDecodable   64비트 고정 값을 `Double`로. 부재하면 `0.0`
++   entry .floatDecodable   32비트 고정 값을 `Float`로. 부재하면 `0.0f`
++   entry .textDecodable   길이로 구분된 페이로드를 UTF-8로 디코딩한 `Text`
++   entry .dataDecodable   길이로 구분된 페이로드를 있는 그대로의 바이트인 `Data`로
++   entry .u32Encodable   hypotenuse의 `U32`를 `uint32` varint로
++       크기가 정해진 정수 타입은 애너테이션 없이 타입으로 proto3 정수 종류를 고릅니다.
++       `U32`/`U64`는 일반 `uint` varint, `S32`/`S64`는 지그재그 `sint` varint,
++       `B32`/`B64`는 리틀 엔디언 `fixed32`/`fixed64`입니다.
++   entry .u64Encodable   `U64`를 `uint64` varint로
++   entry .s32Encodable   `S32`를 지그재그 `sint32` varint로
++       지그재그는 0, -1, 1, -2, …를 0, 1, 2, 3, …으로 대응시키므로, `Int`라면 10바이트를
++       차지할 작은 음수가 짧은 varint로 남습니다.
++   entry .s64Encodable   `S64`를 지그재그 `sint64` varint로
++   entry .b32Encodable   `B32`를 리틀 엔디언 4바이트 `fixed32`로
++   entry .b64Encodable   `B64`를 리틀 엔디언 8바이트 `fixed64`로
++   entry .u32Decodable   `uint32` varint를 `U32`로. `Tactic[Protobuf.Error]`가 필요함
++   entry .u64Decodable   `uint64` varint를 `U64`로
++   entry .s32Decodable   지그재그 `sint32` varint를 `S32`로
++   entry .s64Decodable   지그재그 `sint64` varint를 `S64`로
++   entry .b32Decodable   `fixed32`를 `B32`로
++   entry .b64Decodable   `fixed64`를 `B64`로
++   entry .optionalEncodable   `Optional[T]` 필드: 설정되어 있으면 인코딩되고, `Unset`이면 `Absent`
++       명시적 존재 여부입니다. 설정되지 않은 필드는 아무것도 쓰지 않으며, 존재하면서 0인
++       스칼라는 태그와 값을 씁니다. 내부 타입으로 `Mandatable`한 모든 타입에 적용되므로
++       `Optional[Text]`, `Optional[Point]`, `Optional[List[Int]]`가 모두 작동합니다.
++   entry .optionalDecodable   부재하는 필드는 `Unset`으로 읽고, 존재하는 필드는 내부 디코더로 읽음
++   entry .packedEncodable   `Packable` 스칼라의 컬렉션을 패킹된 `Len` 필드 하나로
++       반복되는 숫자에 대한 proto3의 기본값입니다. 모든 요소의 인코딩을 이어 붙여 길이로
++       구분된 필드 하나로 만듭니다. `Packable`이 요소를 제약하므로 패킹되지 않은
++       `Protobuf2#listEncodable`보다 우선하며, 빈 컬렉션은 `Absent`입니다.
++   entry .packedDecodable   패킹되었거나 패킹되지 않은 출현들로부터 읽은 반복 `Packable` 필드
++       proto3 명세가 리더에 요구하는 대로 두 전송 형식을 모두 받아들입니다. `Len` 출현은
++       요소의 전송 타입에 따라 `ProtobufParser.packed`로 나누고, 그 밖의 출현은 요소
++       하나입니다. 컬렉션을 위한 `Factory`와 `Tactic[Protobuf.Error]`가 필요합니다.
++   entry .packedListEncodable   `Packable` 요소로 된 프렐류드 `List`를 위한 패킹 인코더
++       불투명한 프렐류드 컬렉션은 `Iterable`이 아니므로 `List`, `Set`, `Sequence`는 각각
++       자체 패킹 인스턴스 쌍을 가지며, 이는 컬렉션을 그 stdlib 뷰를 통해 인코딩합니다.
++   entry .packedListDecodable   프렐류드 `List`를 위한 패킹 디코더
++   entry .packedSetEncodable   `Packable` 요소로 된 프렐류드 `Set`을 위한 패킹 인코더
++   entry .packedSetDecodable   프렐류드 `Set`을 위한 패킹 디코더
++   entry .packedSequenceEncodable   `Packable` 요소로 된 프렐류드 `Sequence`를 위한 패킹 인코더
++   entry .packedSequenceDecodable   프렐류드 `Sequence`를 위한 패킹 디코더
++   entry .intArrayEncodable   동결된 `Array[Int]^{}`를 `List` 형태와 같은 바이트의 패킹 필드로
++       패킹 가능한 스칼라의 동결된 배열은 반복 숫자 필드의 박싱하지 않은 표현입니다. 생성된
++       파서는 박싱하지 않는 빌더로 배열을 채우고, 생성된 프린터는 인덱스로 배열을 훑으므로,
++       어느 경로에서도 요소가 박싱되지 않습니다. 바이트는 `List` 형태의 것과 정확히 같으므로
++       전송 형식에서 둘은 서로 바꿔 쓸 수 있습니다. 스칼라마다 인스턴스 한 쌍이 있으며, 각각
++       해당 스칼라의 인스턴스처럼 순수합니다. `Array[Byte]^{}`는 스칼라인 `Data`입니다.
++   entry .longArrayEncodable   동결된 `Array[Long]^{}`를 패킹 필드로
++   entry .booleanArrayEncodable   동결된 `Array[Boolean]^{}`를 패킹 필드로
++   entry .doubleArrayEncodable   동결된 `Array[Double]^{}`를 패킹 필드로
++   entry .floatArrayEncodable   동결된 `Array[Float]^{}`를 패킹 필드로
++   entry .intArrayDecodable   패킹되었거나 패킹되지 않은 반복 필드를 동결된 `Array[Int]^{}`로
++   entry .longArrayDecodable   패킹되었거나 패킹되지 않은 반복 필드를 동결된 `Array[Long]^{}`로
++   entry .booleanArrayDecodable   패킹되었거나 패킹되지 않은 반복 필드를 동결된 `Array[Boolean]^{}`로
++   entry .doubleArrayDecodable   패킹되었거나 패킹되지 않은 반복 필드를 동결된 `Array[Double]^{}`로
++   entry .floatArrayDecodable   패킹되었거나 패킹되지 않은 반복 필드를 동결된 `Array[Float]^{}`로
++   entry .mapEncodable   `Map[K, V]`를 반복 항목 메시지 `{ key = 1; value = 2 }`로
++       proto3 맵 전송 형식입니다. 각 항목은 필드 1이 키이고 필드 2가 값인, 길이로 구분된
++       메시지이므로, `Map[Text, Int]`는 전송 형식에서 `map<string, int32>`와 정확히
++       같습니다. 빈 맵은 `Absent`입니다.
+
+@ 0 9 0 076e3520693747d31baadc5e51cfe24c
++         `Protobuf.Parsable` 객체가 확장하는 트레이트로, `import codecs.direct` given이
++         `Parsable.declared`보다 아래에 놓이게 합니다. `Protobuf.Parsable`은 여기서
++         `generated`를 상속합니다.
++     entry #generated   `import codecs.direct` 아래에서 모든 메시지와 oneof에 대해 생성된 파서
++         `Codecs.Direct` 모드와 `Inlinable.Generates[T]`를 조건으로 하는 인라인 given으로,
++         후자는 case 클래스 메시지나 그것들의 봉인된 합 타입에 대해서만
++         성립합니다. 그 밖의 타입(제네릭 case 클래스, 컬렉션)은 탐색에 실패하고 파생 경로를
++         유지합니다. 파서는 사용 지점마다 확장되므로 컴파일 시간이 들며,
++         `derives Protobuf.Direct`는 그 비용을 한 번만 치릅니다.
++   entry .Printable   직접 출력 타입클래스: 값의 필드를 측정하고 출력에 곧바로 씀
+
+@ 0 44 0 0ba52c9a31ecec140ddf1564a6c9af75
++       `Protobuf` 객체가 확장하는 트레이트이므로, 그 given 각각은 `Protobuf`의 멤버이며
++       암시적 스코프에서 해석됩니다. 세 계층 중 가장 낮은 것으로, `Protobuf1`(직접 경로)과
++       객체 자체(스칼라, 패킹된 컬렉션, 모드 선택자)보다 아래에 있습니다. 그래서 이 계층의
++       포괄 인스턴스는 더 구체적인 것이 적용되지 않을 때에만 선택됩니다. 파생된 메시지
++       코덱은 손으로 쓴 코덱에, 패킹되지 않은 컬렉션 인스턴스는 `Packable` 요소에 대한 패킹
++       인스턴스에, 트리를 구체화하는 읽기는 직접 파서에 자리를 내줍니다. 파생이 이 트레이트를
++       이름으로 언급하므로 우산 패키지로 내보냅니다.
++   entry #encodable   wisteria `Reflection`이 있는 모든 타입에 대해 `Encodable in Protobuf`를 파생함
++       case 클래스나 봉인된 합 타입에 대해 `Protobuf.EncodableDerivation`을 확장하는 인라인
++       given입니다. 리플렉션도 다른 인스턴스도 없는 타입은 탐색에 실패합니다.
++   entry #decodable   wisteria `Reflection`이 있는 모든 타입에 대해 `Decodable in Protobuf`를 파생함
++   entry #listEncodable   모든 `Iterable`을 요소마다 태그 하나씩인 패킹되지 않은 반복 필드로
++       `Packable` 인스턴스가 없는 요소(문자열, 바이트 배열, 중첩 메시지)를 위한 대체
++       동작으로, 각 요소를 필드의 별도 출현으로 씁니다. 요소 자체의 `Repeated` 출현은 평평하게
++       펼쳐 넣고, `Absent` 출현은 버리며, 빈 컬렉션은 `Absent`입니다. 이름에 의한 요소
++       코덱을 캡처합니다.
++   entry #listDecodable   출현들로부터 `Factory`를 통해 만든 모든 `Iterable`
++       각 출현을 요소의 디코더로 디코딩합니다. 요소 디코더가 값 하나를 읽으므로, `Packable`이
++       스코프에 없어도 패킹된 필드는 여기서 여전히 왕복합니다.
++   entry #aliasListEncodable   프렐류드 `List`를 위한 패킹되지 않은 인코더
++       불투명한 프렐류드 컬렉션은 `Iterable`에 부합하지 않으므로, `List`, `Set`, `Sequence`는
++       각각 별칭 인스턴스 쌍을 가지며, 이는 컬렉션을 그 stdlib 뷰를 통해 인코딩합니다.
++   entry #aliasListDecodable   프렐류드 `List`를 위한 패킹되지 않은 디코더
++   entry #aliasSetEncodable   프렐류드 `Set`을 위한 패킹되지 않은 인코더
++   entry #aliasSetDecodable   프렐류드 `Set`을 위한 패킹되지 않은 디코더
++   entry #aliasSequenceEncodable   프렐류드 `Sequence`를 위한 패킹되지 않은 인코더
++   entry #aliasSequenceDecodable   프렐류드 `Sequence`를 위한 패킹되지 않은 디코더
++   entry #arrayEncodable   메시지, 텍스트, 바이트로 된 동결된 `Array[T]^{}`를 패킹되지 않은 반복 필드로
++       `List` 형태와 같은 바이트이므로, 반복 메시지 필드를 `Array[Message]^{}`로 선언하고
++       생성된 파서가 요소마다 셀 없이 모을 수 있습니다. `ClassTag`가 필요합니다. `Packable`
++       스칼라의 동결된 배열은 대신 `Protobuf.longArrayEncodable`과 그 형제들을 통해
++       패킹됩니다.
++   entry #arrayDecodable   스칼라가 아닌 요소에 대해, 반복 필드를 동결된 `Array[T]^{}`로
++   entry #aggregableIn   트리를 통한 `read[T in Protobuf]`: 바이트를 모은 다음 `as[T]`
++       모든 `Decodable in Protobuf`에 대한 `(value in Protobuf) is Aggregable by Data`
++       given으로, 그 `Tactic[Protobuf.Error]`를 캡처합니다. 메모리 안의 단일 블록은
++       제자리에서 디코딩되고, 여러 블록의 체인은 먼저 하나의 블록으로 모이며, 스트림은
++       도착하는 대로 모입니다. `Protobuf` 값은 곧 그 바이트이므로 어느 경우든 메시지 전체를
++       붙들고 있습니다. `Parsable`이 스코프에 있으면 언제나
++       `Protobuf1#aggregableParsed`가 이것보다 우선합니다.
++   entry #encodableOver   `value.in[Data over Protobuf]`: 메시지의 전송 바이트
++       `read[T in Protobuf]`의 쓰기 쪽 거울로, 해석되는 `Encodable in
++       Protobuf`의 페이로드입니다. 따라서 `Printable`이 스코프에 있으면 직접 출력하고,
++       그렇지 않으면 트리를 통해 인코딩합니다.
+
+@ 0 1 0 0df6a9a3eb607661115251bd7f023458
++ entry .Inlinable   직접 파서와 프린터 뒤에 있는, 필드 타입별 컴파일 타임 코드 생성기

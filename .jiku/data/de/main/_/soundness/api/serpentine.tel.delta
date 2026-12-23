@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 6 0 0fab8a7b130589d711a26ef28c7063b8
++   entry #/   ein Kind dieses Pfads: ein weiterer Name, gegen die Ebene geprüft, falls der Pfad eine hat
++       Das Kind kann ein String-Literal sein, `Text`, ein `Name` oder jeder Wert mit einer
++       `Navigable`-Instanz (eine `Uuid`, ein `Ordinal` auf einem JSON-Pointer). Ist das Kind auf
++       der Ebene des Pfads `Admissible`, bleibt das Ergebnis auf der Ebene, und der Name wird
++       geprüft — beim Kompilieren für ein Literal, über einen `Tactic[Path.Error]` für
++       Laufzeittext. Andernfalls ist das Ergebnis plattformneutral, und der Singleton-Typ des
++       Kinds wird dem `Topic` hinzugefügt.
+
+@ 0 5 0 1f5b2cb29355dc1609063028ab9585aa
++       `value is Admissible on plane` prüft Text, der gerade zu einem Namen in einem Pfad auf
++       `plane` werden soll, wenn `Path#/`, `Path#peer` und `on` ihn hinzufügen. Ein
++       String-Literal wird beim Kompilieren gegen die `Nominative`-Regeln der Ebene geprüft
++       (`.admissible`), sodass `% / "fo/o"` unter Linux nicht kompiliert; `Text` zur Laufzeit wird
++       beim Hinzufügen geprüft und löst `Path.Error` über den `Tactic[Path.Error]` im
++       Geltungsbereich aus (`.text`), sofern er nicht bereits ein `Name` der Ebene ist.
+
+@ 0 4 0 1e6e5539857be2e41b142c733ca23aff
++       Nicht zur direkten Verwendung: Das Objekt enthält die Pfadarithmetik zur Kompilierzeit,
++       die die Erweiterungen `toward` und `conjunction` im Begleitobjekt von `Path` einfügen.
++   entry .toward   das Makro hinter `Path.toward`: der relative Pfad zwischen zwei Pfaden, statisch, wo es möglich ist
++   entry .conjunction   das Makro hinter `Path.conjunction`: der gemeinsame Vorfahre zweier Pfade, statisch, wo es möglich ist

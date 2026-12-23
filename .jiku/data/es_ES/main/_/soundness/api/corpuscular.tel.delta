@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 1e5419a836eb38e01e2f537ac87e274d
++     La biblioteca tiene un solo conjunto de fuentes, `corpuscular.core`, cuyos bucles
++     tienen una forma para la JVM y otra portable; las sumas de verificación calculan
++     los mismos valores en la JVM, Scala.js, Scala Native y WebAssembly. `Adler32`,
++     `Algorithm`, `Crc32`, `Crc64` y `Digestion` se exportan al paraguas `soundness`.
+
+@ 0 9 0 1aad0984ca6f7b3c0e1d73a3192d0b6e
++   entry .table   las ocho tablas de slicing de 256 entradas de CRC-32, aplanadas en un solo array
++       Un `Array[Int]` congelado de 2048 entradas: `table(n)` para `n` menor que 256 es la tabla clásica byte a
++       byte, y `table(k*256 + n)` incorpora un byte `k` posiciones más adelante en una palabra de ocho bytes.
++   entry .checksum   el CRC-32 de una secuencia de segmentos de bytes, tomados como un solo flujo, como `Int`
++       Como necesitan los fragmentos PNG y las entradas ZIP: `Crc32.checksum(a, b)` es igual a la
++       suma de verificación de `a` seguido de `b`. Sin segmentos, o con uno vacío, el resultado es 0.
++   entry .apply   un CRC-32 en curso nuevo, un `Crc32.Accumulator`
++       Devuelve un `Accumulator^` exclusivo; cada suma de verificación necesita el suyo.
++   entry .Accumulator   el estado en curso de un CRC-32, alimentado de forma incremental, como una `Digestion`

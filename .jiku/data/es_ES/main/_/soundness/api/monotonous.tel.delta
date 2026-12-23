@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 3 0 061f4b5db43f26620f8bb2e80f35d5ad
++     La biblioteca es el único conjunto de fuentes `monotonous.core`, que compila para la JVM,
++     Scala.js y Scala Native. Todo se exporta al paraguas `soundness`, y sus paquetes `alphabets` y
++     `performanceTuning` se fusionan con los del propio paraguas.
+
+@ 0 23 0 1010c495b574fb4b08a0ac628624c26b
++   entry .serialization     pasa bytes por un alfabeto como etapa de flujo y da texto
++       El given `Ductile` que permite que `via(alphabet)` serialice un `Stream[Data] over Credit`
++       en un `Stream[Text] over Credit`. La demanda se traduce con la aritmética exacta de la
++       base, así que una petición aguas abajo de 1024 caracteres hexadecimales pide 512 bytes
++       aguas arriba; el relleno, si el alfabeto lo tiene, se escribe cuando termina el flujo.
++   entry .deserialization   pasa texto por un alfabeto como etapa de flujo y da bytes
++       El given `Ductile` que permite que `via(alphabet)` deserialice un
++       `Stream[Text] over Credit` en un `Stream[Data] over Credit`. Necesita una
++       `Tactic[Serialization.Error]`, que se lanza por un carácter que no está en el alfabeto,
++       y la instancia captura esa táctica. Los grupos y el relleno partidos entre fragmentos se
++       arrastran de uno a otro.
++   entry .apply        `Alphabet("…", padding)`: un alfabeto a partir de un literal de cadena, con su tamaño y sus caracteres comprobados en tiempo de compilación
++       Un tercer argumento da la `#tolerance`. La codificación se toma del tipo esperado, o se
++       escribe como `Alphabet[Hex]("…", false)`.
++   entry #chars        los caracteres de la codificación en orden de valor y, si lo hay, el carácter de relleno
++   entry #bits         los bits que lleva cada carácter, según la codificación: 4 para `Hex`, 6 para `Base64`
++   entry #padding      si la salida se rellena hasta un grupo entero con el último carácter de `#chars`
++   entry #tolerance    otros caracteres que se aceptan al deserializar, asociados a los valores que representan
++       Vacío para un alfabeto estricto. Para uno tolerante, normalmente el inverso del alfabeto
++       estricto de la otra caja, como el de `hexUpperCase` es `hexStrictLowerCase.inverse`.
++   entry #apply        el carácter de un valor, empezando por cero
++   entry #invert       el valor de un carácter, o un `Serialization.Error` en la posición dada
++       `alphabet.invert(position, char)` busca el carácter en `#inversions`; uno sin valor
++       lanza `Serialization.Error(position, char)`, así que necesita una
+
+@ 0 32 0 1dd4a0833c594f5811ba2668c198589a
++   entry .binaryStandard               binario: `0` y `1`
++   entry .quaternaryStandard           base cuatro: `0123`
++   entry .quaternaryDnaNucleotide      base cuatro como nucleótidos de ADN: `ATCG`
++   entry .octalStandard                octal: los dígitos de `0` a `7`, sin relleno
++   entry .hexStrictUpperCase           hexadecimal en mayúsculas, que solo lee mayúsculas
++   entry .hexStrictLowerCase           hexadecimal en minúsculas, que solo lee minúsculas
++   entry .hexUpperCase                 hexadecimal en mayúsculas, que lee ambas cajas
++   entry .hexLowerCase                 hexadecimal en minúsculas, que lee ambas cajas
++   entry .hexBioctal                   hexadecimal «bioctal», con los dígitos `01234567` y las letras `cjzwfsbv`
++   entry .base32StrictUpperCase        Base32 de la RFC 4648 en mayúsculas, con relleno, que solo lee mayúsculas
++   entry .base32StrictLowerCase        Base32 de la RFC 4648 en minúsculas, con relleno, que solo lee minúsculas
++   entry .base32UpperCase              Base32 de la RFC 4648 en mayúsculas, con relleno, que lee ambas cajas
++   entry .base32LowerCase              Base32 de la RFC 4648 en minúsculas, con relleno, que lee ambas cajas
++   entry .base32ExtendedHexUpperCase   «base32hex» de la RFC 4648 (`0`–`9`, `A`–`V`) en mayúsculas, con relleno
++       Escribe en mayúsculas, y lee tanto mayúsculas como minúsculas.
++   entry .base32ExtendedHexLowerCase   «base32hex» de la RFC 4648 (`0`–`9`, `a`–`v`) en minúsculas, con relleno
++       Escribe en minúsculas, y lee tanto mayúsculas como minúsculas.
++   entry .base32ZBase32                z-base-32, la ordenación pensada para personas, con relleno
++   entry .base32ZBase32Unpadded        z-base-32, sin relleno
++   entry .base32Geohash                el alfabeto de Geohash, sin relleno
++   entry .base32WordSafe               el alfabeto word-safe, que evita formar palabras, sin relleno
++   entry .base32Crockford              el Base32 de Crockford, sin relleno, que lee `O` como `0`, `I` y `L` como `1`, y ambas cajas
++   entry .base64Standard               Base64 de la RFC 4648, con `+` y `/`, con relleno `=`
++   entry .base64Unpadded               Base64 de la RFC 4648, con `+` y `/`, sin relleno
++   entry .base64Url                    Base64 seguro para URL y nombres de fichero, con `-` y `_`, sin relleno
++   entry .base64Xml                    Base64 para nombres XML, con `+` y `-`, con relleno `.`
++   entry .base64Imap                   el Base64 modificado de los nombres de buzón IMAP, con `+` y `,`, sin relleno
++   entry .base64Yui                    el Base64 de la biblioteca YUI, con `.` y `_`, sin relleno
++   entry .base64Radix64                el Radix-64 de OpenPGP, el alfabeto estándar, con relleno `=`
++   entry .base64Bcrypt                 el Base64 de bcrypt, con `.` y `/` al principio, sin relleno
++   entry .base64Sasl                   el Base64 de SASL, con `+` y `,`, sin relleno
++   entry .base64Uuencoding             los caracteres de uuencoding, un acento grave y después de `!` a `_`, sin relleno

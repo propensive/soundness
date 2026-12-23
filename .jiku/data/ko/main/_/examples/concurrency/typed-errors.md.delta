@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 078e0805fbaa6a451ba838274489fb4c
++ [오류](../../soundness/modules/errors.md)에서 실패를 처리하는 방식을,
++ [오류 처리](../../philosophy/error-handling.md)에서 그것이 타입에 들어 있는 이유를 설명합니다.

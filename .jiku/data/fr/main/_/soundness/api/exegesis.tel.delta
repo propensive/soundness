@@ -1,111 +1,29 @@
 jiku 2 language
 
-@ 0 8 0 062f4e0bcaa65c6208cd34d65369f575
-+     Le vocabulaire du protocole est modélisé par des case classes et des énumérations
-+     ordinaires dans `object Lsp` — `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`,
-+     `Lsp.Hover`, `Lsp.CompletionList`, `Lsp.ServerCapabilities` et les autres — chacune avec
-+     un codec JSON dérivé ; un gestionnaire prend donc des valeurs typées et renvoie des valeurs
-+     typées, et n'assemble jamais de JSON à la main. La surface de transmission elle-même se
-+     compose de sept traits `@rpc` dans `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`,
-+     `Editing`, `Advanced`, `Workspace` et `Resolve`), réunis dans le trait `Lsp` ;
-+     `Lsp.Dispatch` transforme toute implémentation de celui-ci en répartiteur JSON-RPC, et
-+     `Lsp.Connection` contient le proxy client généré pour chacun.
-
-@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
-+     - `exegesis.core` — tout ce qui précède : `Lsp`, les sept traits de transmission,
-+       `Lsp.Sessional`, `rewrite` et `upstream`. JVM uniquement (il dépend de
-+       `obligatory.json`, qui n'a pas de build Scala.js).
-+     - `exegesis.demo` — `DemoLspServer` et `DemoLspProxy`, deux programmes complets dans
-+       l'idiome du démon résident (le `cli`/`execute` d'ethereal), l'un un serveur de langage
-+       minimal et l'autre un proxy qui lance le serveur nommé par ses arguments.
-
-@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
-+     `Lsp`, `rewrite` et `upstream` sont exportés vers le package parapluie
-+     `soundness`. Les traits de transmission et les démos ne le sont pas, et s'atteignent avec
-+     `import exegesis.*`. Les givens dont une session a besoin — `Lsp.Listener.quiet`,
-+     `Lsp.Observer.silent` et `Lsp.Server.sessional` — vivent dans les compagnons de leurs
-+     sujets ; aucun ne s'importe donc par son nom ; un écouteur ou un observateur personnel se
-+     lie comme `given` local et l'emporte sur eux.
-
-% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
-
-@ 0 7 0 05de7e97d8461bda1055839cfd4e1d63
-+   detail
-+       `Lsp` désigne deux choses qui partagent un nom. En tant que **trait**, c'est la surface de
-+       transmission complète du Language Server Protocol — l'union des sept traits de
-+       `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace`
-+       et `Resolve`), combinée au `JsonRpc` d'obligatory et fixant `#Origin` à `Lsp.Client` — que
-+       la session de `Lsp.listen` implémente et que `Lsp.Dispatch` sert. Une implémentation
-+       propre est possible (`dispatcher` l'achemine), mais l'API d'enregistrement est la façon
-+       prévue de construire un serveur.
-
-@ 0 8 0 085ce2748848951d026d1a1adf9f0373
+@ 0 8 0 0cd5fce761c596181c645b65f8d3e732
 +     detail
-+         La sortie standard d'un serveur est le canal de transmission ; il ne peut donc pas
-+         afficher un journal de ce qu'il échange ; un observateur voit chaque message à la place,
-+         sous la forme du corps JSON qui l'a porté — en entrée avant l'analyse, de sorte qu'un
-+         message qui ne se décode pas est observé aussi, et en sortie avant le tramage, de
-+         sorte que les deux sens se lisent de la même façon. `listen`, `proxy` et `Lsp.Sessional`
-+         en prennent un. Les deux méthodes sont abstraites, et l'observateur est appelé à la fois
-+         depuis la tâche d'écriture et la tâche de lecture ; une implémentation doit donc pouvoir
-+         être appelée sans danger depuis deux threads.
++         La moitié serveur-vers-client du protocole, telle que le serveur l'appelle : un gestionnaire
++         l'atteint comme `client` et envoie `publishDiagnostics`, `showMessage`, `logMessage`, `telemetry`,
++         `logTrace`, `progress` ou `cancelRequest`. Seules les notifications sont exposées, jamais les
++         requêtes : un gestionnaire s'exécute sur le thread qui lit les messages de l'éditeur, de sorte
++         qu'un aller-retour attendu depuis l'un d'eux attendrait une réponse que ce thread doit lire,
++         et provoquerait un interblocage. Un serveur qui a besoin de la réponse de l'éditeur à quelque
++         chose la demande dans `ready` et lit le résultat à l'arrivée de la notification de l'éditeur.
 
-@ 0 1 0 089f3d1b9965ce2c1bc570972f36bb47
-+     entry .silent
-+       info
-+           le given qui fournit `Silent` à un `Lsp.Sessional` ; dans la portée implicite
+@ 0 8 0 16eb5ddb45cf24571c7952ae5700906e
++     detail
++         Erreur `↯/s.114.1` : _the LSP operation failed because `reason`_, numérotée selon la
++         raison (114.1.1 pour `Parse` jusqu'à 114.1.11 pour `Unstarted`). Chaque `Reason` porte le code
++         de transmission JSON-RPC que le protocole lui attribue : `Parse` −32700, `InvalidRequest`
++         −32600, `MethodNotFound` −32601, `InvalidParams` −32602, `Internal` −32603,
++         `ServerNotInitialized` −32002, `RequestCancelled` −32800, `ContentModified` −32801,
++         `ServerCancelled` −32802, `RequestFailed` −32803 et `Unstarted` −32000, propre à cette
++         bibliothèque, pour un sous-processus serveur qui n'a pas pu se lancer.
 
-% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
-
-@ 0 6 0 194a2e1c522f63461bd7a69a518083cc
+@ 0 2 0 06c11195ca694d0c11c96d13804d06c2
 +       detail
-+           Un `Lsp.Sessional`, construit à partir du contexte : il nécessite un `Monitor`, un
-+           `Probate`, des `Diagnostics`, un `WorkingDirectory` et un `Environment` (pour lancer un
-+           sous-processus), une `Tactic[Lsp.Error]`, ainsi qu'un `Listener^` et un `Observer^` —
-+           l'écouteur silencieux et l'observateur muet, sauf si un given personnel est dans la
-+           portée. Un écouteur ou un observateur se fournit en le liant comme given, jamais en le
-+           passant : une instance capturant le moniteur de la session ne pourrait pas être liée à
-+           un nom au site d'utilisation.
-
-@ 0 6 0 1e5b1865a9f9f76d0a424715531a3d50
-+         Les méthodes de transmission — `` `textDocument/publishDiagnostics` ``,
-+         `` `window/showMessage` ``, `` `window/logMessage` ``, `` `telemetry/event` ``,
-+         `` `$/logTrace` ``, `` `$/progress` `` et `` `$/cancelRequest` `` — sont la surface
-+         `@rpc` qu'implémente le proxy généré ; les méthodes nommées les enveloppent avec les
-+         défauts habituels (pas de version, niveaux `Info` et `Log`, pas de trace détaillée). Un
-+         client qui *reçoit* ces messages — le lecteur de `Lsp.Sessional` — répartit le même trait
-+         vers un `Lsp.Listener`.
-
-@ 0 7 0 1b1657aceb71a3c014604502ddec8f90
-+     entry #lifecycle
-+       info
-+           le client généré pour `Lsp.Protocol.Lifecycle` : initialisation, arrêt et synchronisation des
-+           documents
-+     entry #language
-+       info
-+           le client généré pour `Lsp.Protocol.Language` : complétion, survol, définition et le reste
-+     entry #navigation
-+       info
-+           le client généré pour `Lsp.Protocol.Navigation` : déclaration, repli, liens, couleurs
-+     entry #editing
-+       info
-+           le client généré pour `Lsp.Protocol.Editing` : formatage d'intervalle et à la frappe, hiérarchies
-+     entry #advanced
-+       info
-+           le client généré pour `Lsp.Protocol.Advanced` : jetons sémantiques, indications inline,
-+           diagnostics
-+     entry #workspace
-+       info
-+           le client généré pour `Lsp.Protocol.Workspace` : symboles, commandes, opérations sur fichiers
-+     entry #resolve
-+       info
-+           le client généré pour `Lsp.Protocol.Resolve` : les requêtes `*/resolve`
-
-@ 0 4 0 1de0dfe8f2f75af010acc9fe14374489
-+         Côté client, les requêtes de `Connection` en lèvent une pour une réponse d'erreur, avec
-+         la raison que `.reason` retrouve à partir du code de transmission, et `Lsp.Sessional` lève
-+         `Unstarted` quand la commande du serveur ne peut pas être lancée par fork. En construire
-+         une nécessite des `Diagnostics` dans la portée, comme toute erreur de fulminate.
++           Les onze raisons ci-dessus. `code` est le code de transmission, `number` le sous-numéro
++           de l'erreur 114.1.
 
 @ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
 +   entry .Sessional
@@ -122,18 +40,6 @@ jiku 2 language
 +         `Lsp.Connection^` au bloc, et annule les deux tâches ensuite, en interrompant un
 +         sous-processus plutôt que de l'attendre. Son `Self` est `Lsp.Server` et son `Result` est
 +         `Lsp.Connection^`.
-
-@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
-+         Le lecteur répartit ce qu'envoie le serveur vers le `Lsp.Listener` avec lequel l'instance
-+         a été construite : une notification que modélise le trait `Lsp.Client` atteint la méthode
-+         nommée de l'écouteur ; toute autre méthode est une requête que le serveur adresse à son
-+         client, à laquelle répond `Listener#request` ; une réponse est associée à la requête qui
-+         l'attend. L'observateur voit chaque message dans les deux sens.
-
-@ 0 3 0 133be69f765669f5011e56bbdc853bfd
-+         L'instance ambiante est le given `Lsp.Server.sessional`, construit à partir des givens
-+         d'écouteur et d'observateur dans la portée ; n'en construisez une explicitement que pour
-+         passer un écouteur ou un observateur comme valeur, et liez-la comme given local :
 
 % 2 3 0 09c1a470351cf73305dd7bccccc89df3
 
@@ -188,79 +94,3 @@ jiku 2 language
 +     entry #session
 +       info
 +           ouvre le canal vers un serveur, prête une connexion au bloc, et la ferme ensuite
-
-@ 0 44 0 1cd277d2484528701b7410d99573a1ba
-+   entry .Protocol
-+     info
-+         les traits de transmission du protocole, un par classe de répartiteur JSON-RPC
-+     entry .Lifecycle
-+       info
-+           le trait de transmission pour les méthodes du cycle de vie et de synchronisation des
-+           documents
-+       detail
-+           L'un des sept traits `@rpc` qui, réunis dans `Lsp`, composent la surface de
-+           transmission ; séparé afin que `JsonRpc.serve` et `JsonRpc.proxy` d'obligatory génèrent
-+           une classe de taille raisonnable par trait. Il déclare `initialize`, `initialized`,
-+           `shutdown`, `exit`, `textDocument/didOpen`, `textDocument/didChange`,
-+           `textDocument/didSave` et `textDocument/didClose`, chacun prenant les noms et types de
-+           paramètres propres au protocole (`textDocument: Lsp.TextDocumentIdentifier`, etc.).
-+           `Lsp.Connection#lifecycle` est le client généré pour lui, et la session de `Lsp.listen`
-+           l'implémente. Non exporté vers le package parapluie `soundness` : on l'atteint avec
-+           `import exegesis.*`, et il n'est nécessaire qu'à un serveur écrit à la main comme un
-+           `Lsp` ou à un client qui appelle directement une méthode de transmission.
-+     entry .Language
-+       info
-+           le trait de transmission pour les fonctionnalités de langage essentielles
-+       detail
-+           `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
-+           `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
-+           `textDocument/rename`, `textDocument/codeAction` et `textDocument/signatureHelp`. Voir
-+           `Lifecycle` pour savoir pourquoi la surface est divisée ; `Lsp.Connection#language`
-+           est son client.
-+     entry .Navigation
-+       info
-+           le trait de transmission pour la navigation, le repli, les liens, les code lenses et les
-+           couleurs
-+       detail
-+           `textDocument/declaration`, `textDocument/typeDefinition`,
-+           `textDocument/implementation`, `textDocument/documentHighlight`,
-+           `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
-+           `textDocument/codeLens`, `textDocument/documentColor` et
-+           `textDocument/colorPresentation`. `Lsp.Connection#navigation` est son client.
-+     entry .Editing
-+       info
-+           le trait de transmission pour le formatage d'intervalle et à la frappe, la préparation du
-+           renommage, les enregistrements et les hiérarchies
-+       detail
-+           `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
-+           `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
-+           `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
-+           `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
-+           `typeHierarchy/supertypes` et `typeHierarchy/subtypes`. `Lsp.Connection#editing` est son
-+           client.
-+     entry .Advanced
-+       info
-+           le trait de transmission pour les jetons sémantiques, les indications et valeurs inline, les
-+           monikers et les diagnostics tirés
-+       detail
-+           `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
-+           `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
-+           `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
-+           et `textDocument/diagnostic`. `Lsp.Connection#advanced` est son client.
-+     entry .Workspace
-+       info
-+           le trait de transmission pour les symboles de l'espace de travail, les commandes, la
-+           configuration et les opérations sur fichiers
-+       detail
-+           `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
-+           `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, les six
-+           méthodes `workspace/willCreateFiles`…`workspace/didDeleteFiles`, et `$/setTrace`.
-+           `Lsp.Connection#workspace` est son client.
-+     entry .Resolve
-+       info
-+           le trait de transmission pour les requêtes `*/resolve`
-+       detail
-+           `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
-+           `documentLink/resolve`, `inlayHint/resolve` et `workspaceSymbol/resolve`. Chacune prend
-+           l'élément lui-même comme `params`, et non un objet à champs nommés ; le paramètre est donc
-+           marqué `@bare`. `Lsp.Connection#resolve` est son client.

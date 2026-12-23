@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 115e29b565c941210e4703e06158cfe2
++   entry .englishHyphenation   CTAN hyph-utf8 패턴과 TeX의 예외 목록에서 가져온 미국 영어
++       given이 처음 사용될 때 `polysyllabic/hyph-en-us.tex`에서 파싱되며, 이 파일은
++       클래스패스에 번들되어 있고 헤더에 있는 FSF all-permissive 라이선스에 따라 원문 그대로
++       재배포됩니다. TeX가 함께 제공하는 예외를 담고 있으므로, 패턴만으로는 그렇게 되지 않을
++       `associate`가 `as-so-ciate`로, `table`이 `ta-ble`로 나뉩니다. 번들된 파일이
++       클래스패스에 없으면 given이 패닉합니다.

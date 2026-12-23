@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 0dc99d8b68d9792f0af5f54297472bb1
++ `@resource` bir URI'de içerik sunar. İçerik, metin ya da bayt olarak akıtılabilen herhangi bir
++ şeydir. `@prompt`, `human` ve `agent` interpolatörleriyle yazılmış
++ bir konuşma döndürür. Bir kaynağın MIME türü ek açıklamanın
++ `mimeType` parametresiyle verilebilir; aksi hâlde onun için seçilir:
+
+@ 0 6 0 1a533ab4b29ac2180a8a16cec60bf8c7
++ - [ACP](acp.md), bir düzenleyicinin bir ajanı yönetmesi için kardeş protokoldür.
++ - [LLM](llm.md), bu araçları çağıran modelleri açıklar.
++ - [RPC](rpc.md), aktarımın kullandığı JSON-RPC ve sunucu tarafından gönderilen olayları açıklar.
++ - [HTTP sunucusu](http-server.md), uç noktayı barındırır.
++ - [JSON](json.md#schemas), her aracı betimleyen şemaları açıklar.
++ - [Ek açıklamalar](annotations.md), ek açıklamaların derleme zamanında nasıl okunduğunu açıklar.

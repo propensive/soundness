@@ -1,94 +1,24 @@
 jiku 2 language
 
-@ 0 7 0 13b8ca129148550c02f76ef29a8dc1ee
-+     从底层看，未压缩的音频是一个以固定速率播放的数字网格，各种格式的区别更多在于头部而非实质；Java 的声音库通过可变对象和无类型的格式暴露它，声道数错了就表现为噪音。
-+     在这里，格式是一个 `Audible` 类型类实例（`Wave`、`Aiff`、`Aifc`、`Au`、`Snd`），声道布局是一个可选的 `Audio.ChannelLayout`，以 `across Stereo` 或 `across Surround[6]` 的形式带在类型中，而尚不是 PCM 的音频在读取时会被转换为 16 位有符号 PCM，因此每个 `Audio` 都有相同的内部形式。
-
-!     Devices are `Audio.Feed`s (inputs, listed by `Audio.Feed.list`) and `Audio.Outlet`s (outputs, listed by
-!     `Audio.Outlet.list`), each a `Audio.Device` with a name, vendor, description and the
-!     `configurations` it offers. `Audio.Feed#record` and `Audio.Outlet#play` hold a device for as long
-!     as the program wants it, returning a `Recording` or a `Playback`; for a device held for
-!     exactly one block, a line is *opened* as a file is, with the `Pcm` form —
-!     `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` and `outlet.open[Pcm](Write)`
-!     — and released when the block ends, with playback gated on the `Write` grant so that
-!     the compiler, not the driver, refuses to play to a capture line.
 @ 0 8 0 195f7f68238ac4d106aa1c7c26d905e4
 +     设备是 `Audio.Feed`（输入，由 `Audio.Feed.list` 列出）和 `Audio.Outlet`（输出，由 `Audio.Outlet.list` 列出），每个都是一个 `Audio.Device`，具有名称、厂商、描述以及它所提供的 `configurations`。
 +     `Audio.Feed#record` 和 `Audio.Outlet#play` 在程序需要的时间内一直占用设备，返回一个 `Recording` 或 `Playback`；对于恰好在一个块内占用的设备，可以像打开文件那样用 `Pcm` 形式*打开*一条线路——`feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` 和 `outlet.open[Pcm](Write)`——并在块结束时释放，播放受 `Write` 授权的限制，因此拒绝向采集线路播放的是编译器，而不是驱动程序。
 
-% 0 1 0 08346f3d44201b8a021c7b7d408ab90c
+@ 0 6 0 06d08b0d503c9e28170d36c58ef10535
++     读取通过作用域中的 `Tactic` 抛出 `Audio.Error`；录音抛出 `Audio.Feed.Error`，播放抛出 `Audio.Outlet.Error`。
++     该库只有一个源集 `cacophony.core`，用于 JVM，基于 `javax.sound.sampled`；在 macOS 上，JVM 必须已获得麦克风权限，否则不会列出任何输入设备。
++     所有内容都导出到 `soundness` 总括包；`Audio.Device` 是 `Audio.Feed` 和 `Audio.Outlet` 共同的父类型，通过 `Audio` 访问。
 
-@ 0 6 0 0fbdccebc71228e61dcb0451d23ae3ce
-+         机器的输入设备是 `Feed.list`；一台机器可能一个也没有，因此第一个是 `Optional`。
-+         输入设备是一个 `Device`，具有名称、厂商、描述和 `configurations`，以及在录音前询问某种格式的 `supports`。
-+         `#record` 打开一条线路，并返回一个 `Recording`，其 `stream` 在停止之前不断产生 `Audio` 数据块；对于恰好在一个块内占用的线路，`feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` 改为借出一个 `Pcm.PcmInput`（见 `Pcm`）。
+@ 0 5 0 1b0e89935803d4270f4a26cf66e8d523
++         `Device` 包装一个 `javax.sound.sampled.Mixer.Info`，给出它的 `#name`、`#vendor` 和 `#description`，
++         它的相应种类线路（对 `Feed` 是目标线路，对 `Outlet` 是源线路）所报告的 `#configurations`，以及在使用某种格式之前先询问它的 `#supports`。
++         与它们一样，它嵌套在 `Audio` 中：程序指名 `Audio.Feed` 或 `Audio.Outlet`，或在同时适用于两者的代码中指名 `Audio.Device`。
 
-@ 2 1 0 1a54c7e83d5ebb8411d4078af3a9224f
-+   entry .ChannelLayout   带在类型中的声道布局：有多少个声道，静态已知
+@ 0 8 0 1f27ff65e953193b14d8d65545de79b0
++       `Audio.Feed#record` 和 `Audio.Outlet#play` 在程序需要的时间内一直占用设备，而线路也可以像文件那样，恰好在一个块内被*打开*：操作系统的线路恰好与作用域存续同样长的时间，无论作用域如何结束都会被释放。
++       `Pcm` 是在 `open` 时指名的形式：`Audio.Feed` 作为 `Pcm across layout` 打开用于采集，借出一个 `.PcmInput`，其 `stream` 产生 `Audio across layout` 数据块；`Audio.Outlet` 作为普通的 `Pcm` 打开用于播放，借出一个 `.PcmOutput`，其 `.play` 同步地播放每个 `Audio`。
++       `Openable` 实例 `.feedOpenable` 和 `.outletOpenable` 位于伴生对象中，因此不需要导入。
 
-% 3 1 0 137e22b02d7066e60e07c3906fed7255
-
-@ 4 4 0 1bfa5841396849ba101616c0472ac85a
-+         `Audio across layout`、`Recording across layout` 和 `Pcm across layout` 背后的类型类：`Monaural` 有一个声道，`Stereo` 有两个，`Surround[n]` 有字面量 `n` 个。
-+         输入设备以某种布局录音——`feed.record[Stereo](…)`——因此它所产生内容的声道数体现在类型中，而不是一个有待检查的数字。
-
-% 9 2 0 0d8c452440cf044909d5ee3dd7b83148
-
-% 12 1 0 013ea8033cc30e821661262289be2512
-
-% 13 1 0 1e98a11a96788abd158652e367220e69
-
-% 14 1 0 16c2e895ab19a5b41a1e0f73e38fb231
-
-% 15 1 0 182aa41ce0aac08809832bc69c35b130
-
-% 16 1 0 114aba7bd1960934168b9c0cc126c5a0
-
-% 17 1 0 09181154c0e4c1b507b30457175a39cb
-
-@ 18 1 0 05741e3895a276701b48422b5fc97f20
-+     entry #channels   该布局中的声道数
-
-@ 0 3 0 1ee347a5264f0c5807ec01a366825794
-+ entry .Monaural   单声道布局，作为 `Audio across Monaural`
-+     一个密封类型，其伴生对象持有它的 `Audio.ChannelLayout` 实例 `channelLayout`，有一个声道。
-
-@ 0 3 0 01c4ec080b76cc4f1e90efc55f6d8e47
-+ entry .Stereo   双声道布局，作为 `Audio across Stereo`
-+     一个密封类型，其伴生对象持有它的 `Audio.ChannelLayout` 实例 `channelLayout`，有两个声道。
-
-% 0 1 0 1fea7643c2df6076051daf286d7ec82e
-
-@ 0 6 0 1d7fe0c7f325befb1fa6c9d014ec5b47
-+       配置以 `Pcm.Flag` 给出：`Pcm.Flag.Rate(hertz)`（默认 44100）、`Pcm.Flag.Bits(bits)`（16）和 `Pcm.Flag.Chunk(bytes)`（65536）；输出设备只读取 `Chunk`，因为每次 `play` 都按音频自身的格式打开线路。
-+       播放需要 `Write` 授权：不带授权的 `outlet.open[Pcm]()` 借出的 `PcmOutput` 上，`play` 无法编译，因此不能向为采集而打开的线路播放，而指出这一点的是编译器，不是音频驱动程序。
-
-% 0 1 0 05a8dd43f94b138e0f1a80e60fd10285
-
-@ 0 5 0 10b43325276b54cd11539182eade8252
-+         对一条已打开并已启动的线路的独占能力，在它被借给的块内有效。
-+         `#stream` 在被强制求值时读取数据块，每个都是一个至多为 `Pcm.Flag.Chunk` 大小的 `Audio across layout`；块结束时，线路被停止并关闭。
-+     entry #stream   在作用域存续期间采集到的数据块，作为惰性链
-+   entry .PcmOutput   把 `Outlet` 作为 `Pcm` 打开时借出的句柄：在有 `Write` 授权时播放音频值
-
-@ 0 9 0 10f5237d1043ff4e1baa416544911616
-+         这是一个具名类而不是匿名 given，以便它的类型成员是稳定的：`Self = Audio.Feed`、`Form = Pcm across layout`、`Operand = Pcm.Flag`、`Result = PcmInput[layout]`。
-+         由 `.feedOpenable` 根据作用域中的 `Audio.ChannelLayout` 和 `Tactic[Audio.Feed.Error]` 构造。
-+     entry #open   以标志所给的采样率、位数和数据块大小，按布局的声道为该块打开一条线路
-+         以 `Pcm.Flag.Rate`（默认 44100）和 `Pcm.Flag.Bits`（16）的有符号小端序 PCM；线路在块之前启动，在块之后停止并关闭。
-+         抛出带有 `UnsupportedConfiguration` 或 `Unavailable` 的 `Audio.Feed.Error`。
-+   entry .OutletOpenable   把 `Outlet` 作为 `Pcm` 打开、借出 `PcmOutput` 的 `Openable`
-
-!         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Made by
-!         `.outletOpenable` from the `Tactic[Audio.Outlet.Error]` in scope. Opening itself touches
-!         no line: each `play` within the block opens one for its audio.
-!     entry #open   lends a `PcmOutput` with the flags' chunk size to the block
-!   entry .feedOpenable   the given which makes `feed.open[Pcm across layout](…)` available
-!       Needs a `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
-!       In implicit scope through the companion.
-!   entry .outletOpenable   the given which makes `outlet.open[Pcm](…)` available
-!       Needs a `Tactic[Audio.Outlet.Error]`, which it captures. In implicit scope through the
-!       companion.
 @ 0 10 0 0b9846002596264a0c9db4fe6da361ef
 +         `Self = Audio.Outlet`、`Form = Pcm`、`Operand = Pcm.Flag`、`Result = PcmOutput`。
 +         由 `.outletOpenable` 根据作用域中的 `Tactic[Audio.Outlet.Error]` 构造。
@@ -100,13 +30,3 @@ jiku 2 language
 +   entry .outletOpenable   使 `outlet.open[Pcm](…)` 可用的 given
 +       需要一个 `Tactic[Audio.Outlet.Error]`，并捕获它。
 +       通过伴生对象位于隐式作用域中。
-
-@ 0 5 0 09581f0734106e00056d6f8840f6380e
-+   entry .Flag   作用域内线路的选项：`Rate(hertz)`、`Bits(bits)` 和 `Chunk(bytes)`
-+       在模式之后传给 `open[Pcm …]`。
-+       `Rate(hertz)` 是以赫兹计的采样率（缺省时为 44100），`Bits(bits)` 是位深（16），`Chunk(bytes)` 是从输入设备读取或向输出设备写入的每个数据块的大小（65536）。
-+       输入设备读取全部三个；输出设备只读取 `Chunk`，因为它的线路采用所播放音频的格式。
-
-% 2 5 0 185c3b0be7fd606f1d2df62ae95fb249
-
-% 0 4 0 01be7bd7c6925bb70919e4b209001042

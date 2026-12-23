@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 0fd3e9bd655141e70e1952a0a61e6cd5
++ 当所指名的编码不受 JVM 支持时，由 Hieroglyph 的 `enc"…"` 宏在编译时抛出。

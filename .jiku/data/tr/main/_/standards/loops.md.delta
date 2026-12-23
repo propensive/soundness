@@ -1,7 +1,26 @@
 jiku 2 language
 
-@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
-+ Dondurulmuş bir diziye (`Array[e]^{}`) hiçbir zaman yazılmaz; bir düzenleme bir kopyadır ve kopyanın
-+ biçimi düzenlemeyi adlandırır. `:+`, `+:` ve `lead` ile yapılan tek yuvalık düzenlemeler,
-+ tek kopyanın kabul edildiği yerde içe aktarılan `dysasymptotics.linearEdit` ile kapılanır; bir döngüde
-+ kullanılacak olan son satırdır:
+@ 0 16 0 15c8c96d98e8e65c0ff772163456f402
++ - **oluşturmayla**: değişmez bir uzunlukla `Array.fill(512)(…)`, `Array.tabulate(8)(…)` ve `Data.fill(16)(…)`,
++   `List(a, b)` ifadesinin `& Populated` döndürdüğü gibi `… & Sized[n]` döndürür; bir `val` ya da
++   bir ifade uzunluğu damgalamaz (yalnızca derleme zamanı sabiti makronun okuyabileceği bir
++   kanıttır). Damga değerin türünün bir inceltmesidir: dondurulmuş dizi için koleksiyon örnekleri
++   (`Traversable`, `Encodable`, `Streamable`, `Countable`, `Applicable`,
++   `Terminable` ve aşağı akışta `Postable`, `Servable`, `Transmissible`, `Readable`,
++   `Encodable in Protobuf`) bir `Sized` örneğine sahiptir — yakalayan bir türle sınırlanmış bir tür
++   değişkeni `any.rd` edindiğinden damga `Self` içinde yazılır — ancak bir *ortam* tür sınıfı (`stream`, `Cursor(…)` ve
++   `Stream(…)` arkasındaki `Addressable`) bir akışın üzerinde olduğu ortamı adlandırır; orada damga anlamsızdır, bu yüzden
++   ortam olarak düşünülen bir `Data` türünü adlandırır: `val payload: Data = Data.fill(100)(_.toByte)`. Yeni bir
++   `Data is X` given'ı için kural: `Self` yalnızca argüman konumunda görünüyorsa yanına bir `sized…` ikizi
++   (`[length <: Int] => (Data & Sized[length]) is X`) ekleyin; böylece kanıtlanmış bir blok, düz olanın kabul edildiği
++   her yerde kabul edilir; `Self` bir sonuç ya da bir akış öğesiyse (bir ortam) eklemeyin;
++ - **bildirimle**: bir yerleşimi sabitleyen bir üretici — 512 baytlık bir tar başlığı, 8 baytlık bir öbek
++   başlığı — sonucunda `Sized[n]` bildirir ve bunu sınırda bir kez karşılar;
++ - **denetimle**: `xs.sized[512]`, `Optional[xs.type & Sized[512]]` verir; karşılığı şudur:
+
+@ 0 5 0 089ddbc9147cba1b1ab2e01cfbfd09c8
++ `unsafeAttested` ve `readUnchecked`, bir sınırın programı izleyemediği iki yerdir. Her çağrı
++ noktası, aynı satırda ya da üstündeki satırda, sınırı kanıtlayan yapıyı adlandıran bir yorum
++ taşır — "`n = min(a.length, b.length)`, checked at :117". Yorum kanıttır ve
++ cırcır mekanizması yorumsuz bir `unsafeAttested` çağrısını reddeder. Onaylamanın kapsamı görünür olsun diye
++ blok biçimini, `xs.unsafeAttested(i): i => …`, tercih edin.

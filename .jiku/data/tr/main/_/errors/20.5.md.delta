@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0ec8624c740502da17e72b194325fd66
++ Tür soyut olduğunda, Vacuous'un `concrete` makrosu tarafından
++ derleme zamanında bildirilir.

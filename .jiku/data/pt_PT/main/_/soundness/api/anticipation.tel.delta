@@ -1,5 +1,9 @@
 jiku 2 language
 
-@ 0 2 0 1f0371573fa7c06d1b18a5dabd03fa30
-+     e com `String`, e um `Typeable` para que `case text: Text` case com uma `String`. Todos
-+     estão no âmbito implícito; nenhum precisa de import.
+@ 0 2 0 1ab2fa288b1d4cb80a4787b6859725eb
++     exportado para o guarda-chuva `soundness`, e os pacotes de escolhas fundem-se com
++     os blocos do mesmo nome do próprio guarda-chuva.
+
+@ 0 2 0 0b91f3fb40346ad009660d011857833e
++       `Channel` é exportado para o módulo guarda-chuva `soundness`, e as famílias de canais
++       `Red`, `Green`, `Blue` e as demais são os seus membros, como `Channel.Red[5]`.

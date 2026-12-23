@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 10 0 117691451c0bc2fb02964d32de5f5976
++     - `Vector` – konstrukcja, dostęp do elementów, `map`, `norm`, `unitary`, `dot`, `cross` (w
++       trzech i siedmiu wymiarach) oraz arytmetyka `+`, `-`, jednoargumentowy `-`, `*` i `/`
++       przez skalar lub element po elemencie przez wektor tego samego rozmiaru.
++     - `Matrix` – konstrukcja wiersz po wierszu, `identity`, `zero`, dostęp do elementu,
++       wiersza i kolumny, `transpose`, `submatrix`, arytmetyka `+`, `-`, jednoargumentowy `-`,
++       `*` i `/` przez skalar, iloczyny macierz–macierz i macierz–wektor, `rank`,
++       `frobeniusNorm`, a dla macierzy kwadratowej `determinant`, `trace`, `minor`, `cofactor`,
++       `adjugate`, `inverse`, `solve` i (dla elementów `Double`) `eigenvalues`.
++     - `Affine` – przekształcenie afiniczne 2D jako macierz 3×3, w kolejności sześciu liczb
++       stosowanej w SVG i PDF, z `transform` i `andThen`.
+
+@ 0 2 0 178aa7514590694a1b59a7f1d0f555d9
++       Dwa wektory są równe, gdy równe są ich składowe, według instancji `Discernible` elementu,
++       z której tworzona jest własna instancja wektora.
+
+@ 0 2 0 0b9d368e6052748f1f433ca9067d1a06
++       Dwie macierze są równe, gdy równe są ich kształty i elementy, według instancji
++       `Discernible` elementu.
+
+@ 0 4 0 1696469ceb4dcb511d882a3cb2171ca3
++       działającą na wektorach kolumnowych. `transform` stosuje ją do punktu, a `andThen` składa
++       dwie, odpowiednio w czterech i dwunastu mnożeniach zamiast dwudziestu siedmiu w ogólnym
++       iloczynie macierzy, z arytmetyką elementów rozwiniętą w miejscu. Kolejność składania to
++       jedyne miejsce, w którym konwencje SVG i PDF się rozchodzą, więc jest to nazwana operacja,
++       a nie `*`.
+
+@ 0 19 0 10fcd1f457f0ee161479a971a74bfd41
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: przekształcenie z jego sześciu pozycji
++       Wymaga `Zeroic` i `Unital` elementu dla stałego dolnego wiersza oraz `ClassTag`. Nie jest
++       inline, w odróżnieniu od konstruktorów `Matrix`, aby jego wynik był widziany jako
++       `Affine` w miejscu wywołania.
++   entry .identity   `Affine.identity[Double]`: przekształcenie tożsamościowe
++   entry .a   pierwsza pozycja: skala x
++   entry .b   druga pozycja: pochylenie y
++   entry .c   trzecia pozycja: pochylenie x
++   entry .d   czwarta pozycja: skala y
++   entry .e   piąta pozycja: przesunięcie x
++   entry .f   szósta pozycja: przesunięcie y
++   entry .transform   `affine.transform(x, y)`: punkt `(a·x + c·y + e, b·x + d·y + f)`
++       Inline, wymaga `Multiplicable` i `Addable` elementu w jego własnym typie;
++       `Affine[Double]` przekształca punkt w czterech instrukcjach `dmul` i czterech `dadd`.
++       Importowane z nazwy: `import mosquito.Affine.transform`.
++   entry .andThen   `first.andThen(next)`: przekształcenie stosujące `first`, a potem `next`
++       Iloczyn dla wektorów kolumnowych `next*first`, który jest iloczynem `first*next` dla
++       wektorów wierszowych w PDF, wyspecjalizowany do sześciu zmiennych pozycji. Wymaga
++       `Multiplicable`, `Addable`, `Zeroic`, `Unital` elementu oraz `ClassTag`. Importowane z
++       nazwy: `import mosquito.Affine.andThen`.

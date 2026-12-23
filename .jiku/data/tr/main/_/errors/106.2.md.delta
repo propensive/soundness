@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 006178c78e8b14690178748406e24397
++ Jacinta JSON işaretçilerini RFC 6901'e göre çözümler. Yapıcı
++ bir `reason: Reason` alır; oluşturulan ileti şudur: `the JSON reference
++ was not valid because $reason`.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1869054947669cdb1e8096ec9082a0e8
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn eine Schleife ein `total` von Lanes von
++ Floats oder Doubles bildet oder deren laufende `totals` führt und `simdPermits.permitReassociation`
++ nicht im Geltungsbereich ist.

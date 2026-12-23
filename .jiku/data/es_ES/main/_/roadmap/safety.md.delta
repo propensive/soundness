@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 10388129bce90b1a079f5439ab01ace7
++ Todas las bibliotecas pasan la comprobación de separación, y unas treinta pruebas y benchmarks se
++ excluyen, cada uno con un motivo declarado. Cada vía de escape de las bibliotecas lleva una etiqueta
++ que nombra su causa, y la compilación rechaza una nueva en cualquier fichero. Los manejadores de
++ errores son capacidades compartidas, lo que eliminó la mayor causa individual de vías de escape, y
++ ninguna suite de pruebas necesita una para manejar su arnés. Flare cuenta cada construcción insegura
++ de las fuentes y registra el recuento con cada commit, de modo que la tendencia forma parte del
++ historial del repositorio.

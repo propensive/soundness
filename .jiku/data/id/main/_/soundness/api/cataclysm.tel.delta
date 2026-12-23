@@ -1,95 +1,86 @@
 jiku 2 language
 
-@ 0 13 0 0fd545003e0002400e4fd751921d8070
-+     - `cataclysm.core` — `Css` dan node-node, galat, kata kunci, serta `Css.Convertible`-nya;
-+       model selector (`SelectorList`, `Selector`, `Selector.Compound`, `Selector.Simple`, …);
-+       dataset properti (`Css.Property`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`,
-+       `Css.Outcome`); satuan-satuan (`Px`, `Rem`, `Vw`, `Pct`, `Deg`, `Fr`, …); interpolator
-+       `css"…"`; ekstensi `classes` dan `ids`; serta paket `formatting` dan `construables`.
-+       Dikompilasi untuk JVM, Scala.js, dan Scala Native.
-+     - `cataclysm.fonts` — medium `Web` dan penyediaan typeface-nya (`Web.linked`,
-+       `Web.imported`, `Web.local`, keluarga-keluarga generik), `FontFace`, `Css.fontFace` dan
-+       `Css.fontFaces`, serta ekstensi `style` yang mengubah `Face` atau `Font` phoenicia
-+       menjadi `Css.Style` yang memilihnya.
-+     - `cataclysm.html` — binding honeycomb: `inlineStyle` memungkinkan `Css.Style` menjadi
-+       atribut `style`, dan `Styles` bersama `cssBindings.checkedBinding` memeriksa setiap nama
-+       kelas dan id dalam sebuah templat terhadap stylesheet pada classpath saat kode
-+       dikompilasi.
+@ 0 5 0 0b1006728723865a093be83d3d61e6e1
++     Hampir semuanya diekspor ke payung `soundness`. Paket `formatting`, `construables`, dan
++     `cssBindings` bergabung dengan paket milik payung itu sendiri, dan given-given-nya diimpor
++     berdasarkan nama, karena `import soundness.*` tidak mengimpor given: sebuah program menulis
++     `import formatting.indentedCssFormatting` (atau `compactCssFormatting`) sebelum merender
++     stylesheet, dan `import cssBindings.checkedBinding` untuk mengaktifkan nama kelas yang
++     diperiksa.
 
-% 0 1 0 1fbf8f5ed1c9f70c03c8d7bf7e1749cd
+@ 0 1 0 1ff77a0d22633afa1b153af92d41305e
++     `SyntaxMatching`, `attributeFor`, dan dimensi-dimensi `CssPixel` hingga `CssFlex` tidak diekspor.
 
-% 0 1 0 0107cd16a484ffd314ed180941184e54
+@ 0 7 0 0c9a9636d3c834e90dca082070e75a55
++         Properti yang tidak dikenal dataset adalah galat kompilasi, _cataclysm: `name` is not
++         a known CSS property_, dan nilai dengan jenis yang salah adalah galat lain, _cataclysm: a
++         `length` value is not valid for the `color` property_. Literal `css"…"` berisi deklarasi
++         polos (`css"color: red; width: 4px"`) juga merupakan `Css.Style`, dan dua gaya digabung
++         dengan `+`. Dengan `cataclysm.html`, `Css.Style` diterima langsung sebagai atribut
++         `style` honeycomb (`inlineStyle`); ekstensi `style` dari `cataclysm.fonts` membuat gaya
++         yang memilih sebuah `Face` phoenicia.
 
-@ 0 4 0 150b511839fd85171d3cb4541b793ef4
-+         Bentuk terurai dari string sintaks definisi nilai seperti `<line-width> ||
-+         <line-style> || <color>` — notasi yang digunakan untuk mendeskripsikan nilai yang
-+         diizinkan setiap properti dalam dataset MDN — yang menjadi acuan `Css.Syntax.Matcher`
-+         untuk mencocokkan nilai konkret. `Css.Property#grammar` adalah `Css.Syntax` sebuah
-+         properti.
+@ 0 1 0 18b533cb3608bef204f7818abfd85e38
++       label Warna dan panjang yang disubstitusikan ke dalam nilai
 
-% 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
+@ 0 7 0 1ef81ded9e3b356f04ae83bbc6c9c4da
++         Delapan jenis selector sederhana, sebagai enum. `Universal(namespace)` adalah `*`,
++         dengan `Prefix` namespace opsional; `Type(namespace, name)` adalah nama elemen seperti
++         `div` atau `svg|rect`; `Id(name)` adalah selector id (tanda pagar dan nama), bertipe
++         `Name[DomId]`; `Class(name)` adalah selector kelas (titik dan nama), bertipe
++         `Name[CssClass]`; `Nesting` adalah `&` dari aturan bersarang;
++         `Attribute(namespace, name, test)` adalah `[name]` dengan `AttributeTest` opsional
++         seperti `^="https" i`; `PseudoClass(name, argument)` adalah `:hover` atau
++         `:nth-child(2n+1)`, dengan `PseudoArgument` opsional; dan `PseudoElement(name,
++         argument)` adalah `::before`.
 
-% 0 1 0 0950430f7dc0174f0b2f31da7ba65daa
+@ 0 26 0 15402a6f272e8221042c22236f5e8554
++ entry .Rem   satu ukuran fon elemen root, `Quantity[Rems[1]]`: `2.0*Rem` dirender sebagai `2rem`
++ entry .Ex   satu tinggi-x fon elemen, `Quantity[Exs[1]]`: dirender sebagai `ex`
++ entry .Ch   satu lebar majuan karakter `0` pada fon elemen, `Quantity[Chs[1]]`: dirender sebagai `ch`
++ entry .Vw   satu persen lebar viewport, `Quantity[ViewportWidths[1]]`: dirender sebagai `vw`
++ entry .Vh   satu persen tinggi viewport, `Quantity[ViewportHeights[1]]`: dirender sebagai `vh`
++ entry .Vmin   satu persen sisi viewport yang lebih kecil, `Quantity[ViewportMins[1]]`: dirender sebagai `vmin`
++ entry .Vmax   satu persen sisi viewport yang lebih besar, `Quantity[ViewportMaxes[1]]`: dirender sebagai `vmax`
++ entry .Cm   satu sentimeter, sebagai `Metres` quantitative: `3.0*Cm` dirender sebagai `30mm`
++     Besaran `Metres` yang praktis, bukan tipe baru: `3.0*Cm == 0.03*Metre`, dan setiap panjang
++     fisik dirender dalam milimeter melalui `Css.Convertible.metres`.
++ entry .Mm   satu milimeter, sebagai `Metres` quantitative: `10.0*Mm` dirender sebagai `10mm`
++ entry .Pt   satu poin tipografis, `Quantity[Points[1]]`: dirender sebagai `pt`
++     `Points` milik quantitative, sehingga dapat saling dikonversi dengan inci, pica, dan meter.
++ entry .Pc   satu pica, `Quantity[Picas[1]]`: dirender sebagai `pc`
++ entry .Pct   satu persen, `Quantity[Percents[1]]`: `50.0*Pct` dirender sebagai `50%`
++     Dimensi baru, bukan angka: persentase tidak dapat dijumlahkan dengan panjang atau `Double`,
++     dan `Css.Convertible.percents` merendernya dengan topik `"percentage"`.
++ entry .S   satu detik, sebagai `Seconds` quantitative: `1.5*S` dirender sebagai `1500ms`
++     Waktu dirender dalam milidetik, apa pun besaran yang digunakan untuk menuliskannya.
++ entry .Ms   satu milidetik, sebagai `Seconds` quantitative: `200.0*Ms` dirender sebagai `200ms`
++ entry .Deg   satu derajat, `Quantity[Degrees[1]]`: `90.0*Deg` dirender sebagai `90deg`
++     Sudut adalah dimensi baru yang tidak dapat saling dikonversi: `1.0*Deg + 1.0*Rad` tidak
++     terkompilasi.
++ entry .Rad   satu radian, `Quantity[Radians[1]]`: dirender sebagai `rad`
++ entry .Turn   satu putaran penuh, `Quantity[Turns[1]]`: `0.5*Turn` dirender sebagai `0.5turn`
++ entry .Fr   satu bagian ruang kosong sebuah track grid, `Quantity[Flexes[1]]`: `2.0*Fr` dirender sebagai `2fr`
 
-@ 2 1 0 12982995d308d5221b6669f29f66e9c2
-+   entry .Property   definisi properti CSS dari dataset MDN: nama dan tata bahasa nilainya
+@ 0 15 0 0f6ede2a26e40f690fdf5691fcfa7d20
++       Tidak untuk digunakan langsung: objek ini ada agar makro-makro memiliki rumah yang stabil.
++   entry .expand   makro di balik `css"…"`: mengurai literal saat ekspansi dan membangunnya ulang sebagai `Css` atau `Css.Style`
++       Menggabungkan bagian-bagian literal dengan sebuah sentinel di setiap substitusi, mengurai
++       dan memvalidasi keseluruhannya pada waktu kompilasi (kesalahan dilaporkan pada baris dan
++       kolomnya), lalu men-splice node-node kembali sebagai ekspresi: nilai deklarasi yang
++       berupa substitusi tunggal menjadi nilai bertipe, yang diperiksa terhadap properti
++       melalui `propertyIssue`; substitusi dalam selector harus berupa `Name[CssClass]` atau
++       `Name[DomId]`.
++   entry .style   makro di balik `Css.Style(property = value, …)`
++       Mengembalikan setiap nama literal dari camelCase ke propertinya, men-summon
++       `Css.Convertible` milik nilainya, memeriksa bahwa properti menerima topik convertible
++       itu, lalu menghasilkan `Css.Style.of`.
++   entry .topicOf   topik definisi nilai yang dibawa tipe sebuah instans `Css.Convertible`, atau kosong
++   entry .propertyIssue   `Unset` jika properti menerima nilai bertopik tertentu; selain itu pesan yang menjelaskan alasannya
++       Properti yang tidak dikenal, atau contoh topik itu (`1px` untuk `"length"`, `#000000`
++       untuk `"color"`, …) yang ditolak tata bahasa properti. Topik `"*"` diterima untuk setiap
++       properti yang dikenal, dan topik tanpa contoh tidak diperiksa.
 
-% 3 1 0 1b7e14b261ad36921b5cd174f06e6ab9
-
-@ 4 5 0 0047ccc0e65ae17d06b3e470d0a2193e
-+         Setiap properti CSS yang dikenal — lebih dari enam ratus, dari dataset MDN
-+         `css/properties.json` (CC0), yang dikompilasi ke dalam pustaka pada waktu build —
-+         adalah `Css.Property` yang terdiri atas `#name`-nya dan `#syntax`-nya, string sintaksis
-+         definisi nilai mentah, yang diurai `#grammar` sesuai kebutuhan menjadi `Css.Syntax`.
-+         `Css.Property.of(name)` mencarinya; `.all` adalah seluruh tabel dan `.list` adalah hal
-+         yang sama dalam urutan dataset.
-
-% 10 3 0 006244b2ab91f0b11b9c20447ca7d82e
-
-% 13 1 0 1802bce63d24ecab1d6151fd664b9512
-
-% 15 1 0 053bcf0037026308105ba6403d2303e8
-
-% 16 1 0 0e22b9e94c0bbc241080299a24ac7fb8
-
-% 17 1 0 0be93fbdfd8c5d831f15930a552e91e6
-
-% 18 1 0 17afd4104d2d812211bd13d5d4964fd5
-
-% 19 1 0 1642c12286ef0884137e4671255e2416
-
-% 20 1 0 1063b8c4ba63402e1a49651e1dba94a9
-
-@ 22 2 0 1bbc563b52ede8ce0a034e1ba2ea3195
-+         Properti kustom (`--name`) valid tanpa definisi dan menjadi tanggung jawab pemanggil:
-+         `of` mengembalikan `Unset` untuk properti tersebut.
-
-% 24 1 0 1aefd1a078ddd9e0186aa6b2e09872f9
-
-% 25 1 0 1bbfbe7252c2e68b12176065e25ee4d1
-
-@ 26 9 0 1b3f8f47d58baa88109a48edaf781d6e
-+     entry .list   setiap properti yang dikenal, dalam urutan dataset
-+     entry .all   setiap properti yang dikenal, berkunci nama dalam sebuah `Dictionary`
-+     entry .descriptors   setiap descriptor at-rule yang dikenal, berkunci `rule/descriptor` dalam sebuah `Dictionary`
-+     entry .descriptor   definisi descriptor sebuah at-rule, seperti `src` dalam `font-face`, atau `Unset`
-+     entry .descriptive   apakah sebuah at-rule termasuk yang bloknya memuat descriptor yang didefinisikan dataset
-+     entry .of   definisi properti bernama, atau `Unset` jika bukan properti yang dikenal
-+     entry #name   nama properti, dalam kebab-case
-+     entry #syntax   tata bahasa nilai sebagaimana ditulis dataset, `<length> | auto`
-+     entry #grammar   tata bahasa nilai yang diurai menjadi `Css.Syntax`, dihitung pada penggunaan pertama
-
-@ 0 5 0 16d37f7abcb025d71e17d6f704e35492
-+   entry #check   sebuah nilai terhadap tata bahasa properti, atau langsung terhadap `Css.Syntax`
-+       Dua overload: `check(property: Css.Property, value)` menggunakan tata bahasa terurai
-+       milik properti, dan `check(grammar: Css.Syntax, value)` tata bahasa apa pun. Keduanya
-+       memerlukan `Tactic[Css.Error]`, yang hanya dimunculkan ketika teks nilai tidak dapat
-+       ditokenisasi (string yang tidak ditutup).
-
-% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
-
-% 10 1 0 08f79e7e489536700295b441ed93ec1a
-
-% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
-
-% 0 1 0 11359972151d51731cbec51fb9d81074
+@ 0 2 0 0347767ff5bd39730618f47153a22bba
++     Hasilnya adalah `Css.Style`, sehingga dapat digabungkan dengan gaya lain melalui `+` dan
++     berfungsi sebagai atribut `style` honeycomb melalui `inlineStyle`.

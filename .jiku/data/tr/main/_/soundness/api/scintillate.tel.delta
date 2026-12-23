@@ -1,91 +1,13 @@
 jiku 2 language
 
-@ 0 8 0 0f5bdfdff041791a11b7d9771af320ca
-+     `handle` bağlantı noktasını bağlar ve `cancel()`'ı sunucuyu durduran ve `port`'u bağlanan
-+     bağlantı noktası olan (`0` istendiğinde sistemin seçimi) bir `Service` döndürür. Sunucu,
-+     çevreleyen `supervise`'ın görevleri üzerinde çalışır, bu yüzden blok sunucu sürdükçe
-+     sürer; bir `Monitor`, bir `Probate`, bir `Httpd.Event is Loggable` (örneğin
-+     `logging.silentLogging`), bağlanamayan bir bağlantı noktası için bir `Tactic[Httpd.Error]` ve
-+     istisna fırlatan bir işleyici için bir `Httpd.ErrorPage` gerektirir. Bir işleyicinin içinde `request`,
-+     sunulan `Http.Connection`'dır — yöntemi, hedefi, başlıkları, çerezleri ve gövdesi — ve
-+     `cookie`, `basicAuth` ve `as[Multipart]` ondan okur.
+@ 0 1 0 1fe9dff7fb35afd70c19f43d5d9d03da
++     İki bileşen:
 
-@ 0 6 0 0f778a9e296ae0c912a45a1394d49520
-+       `Http2Session`, yanıt sarmalayıcıları `Redirect`, `NotFound`, `NoCache` ve
-+       `Unfulfilled`, `Acceptable`, `Httpd.ErrorPage`, işleyici yardımcıları `request`,
-+       `cookie`, `basicAuth` ve `as` ile seçim paketleri `frontends`, `httpServers`
-+       ve `webserverErrorPages`.
-+     - `scintillate.servlet` (JVM) — bir servlet kapsayıcısı için `JavaServlet` ve `@servlet`
-+       ek açıklaması.
-
-% 0 1 0 104a37fecb2f33f5040d68578e8fdd1c
-
-@ 0 7 0 000c1917201d1e300b738d1dc6a88fc5
-+       `SocketServer(port, local, tls)`, JDK'nın `httpserver`'ından bağımsız, bir
-+       `java.net.ServerSocket` üzerinden bir HTTP sunucusudur. `port` bağlanacak bağlantı noktası ya da sistemin seçtiği
-+       boş bir bağlantı noktası için `0`'dır; `local` (varsayılan `true`) yalnızca `localhost`'u bağlar, `false` ise
-+       her arayüzü bağlar; `tls` bir `Optional[Tls]`'tir; mevcut olduğunda
-+       TLS sunar ve ALPN ile önce `h2` sonra `http/1.1` önerir, böylece HTTP/2 konuşan bir istemci
-+       el sıkışma sırasında onu müzakere eder. İstisna fırlatan bir işleyiciyi bir yanıta dönüştüren
-+       bir `Httpd.ErrorPage` given'ı gerektirir.
-
-% 0 1 0 192caaf4be7a4c8811c6c6bc6d1ac158
-
-@ 2 1 0 17a2b6c8cfc97e5f0d7b59d4f54df296
-+   entry .ErrorPage   bir işleyicinin istisnasının bir yanıta nasıl dönüştüğü
-
-% 3 1 0 14a0fed46f4b6a270e40e94cfafcd1ad
-
-@ 4 5 0 192ebb4cbe2051e40328c19c1492358a
-+         Bir `Httpd.ErrorPage`, bir işleyicinin fırlattığı `Throwable`'dan ve sunmakta olduğu
-+         `Http.Request`'ten istemcinin aldığı `Http.Response`'a giden bir fonksiyondur. Her
-+         arka uç oluşturulurken bir given olarak buna ihtiyaç duyar (`SocketServer`, `Httpd`,
-+         `Reactor`) ve `webserverErrorPages` içindeki üç tanesi — minimal, stilli ve yığın
-+         iziyle — adlarıyla içe aktarılır; bir programın kendisininki bir lambdadır:
-
-% 10 2 0 0ad943b6f73221e801c5b0864625f41a
-
-% 13 1 0 0034e230ef8a7e2b181db263fc5e261e
-
-% 14 1 0 0dfe913f8a09f10002d3cef5fbfaaab6
-
-% 15 1 0 1b15b3afa94f84ca07de481d8f69fd5f
-
-@ 17 3 0 17922291f01ad155138be3cb1688fe15
-+         Bir işleyicinin istisnası hata sayfasına yalnızca işleyiciden fırlatılmış bir istisna olarak
-+         kaçtığında ulaşır; işleyicinin sağladığı bir `Tactic` aracılığıyla bildirilen bir hata
-+         işleyicinin kendi işidir.
-
-% 20 1 0 14602f105c40e7311ea73146bd1ed774
-
-% 21 1 0 12c129525e67bb8d07d3ffff714ec632
-
-@ 22 1 0 023362b795d22b0817ef0581baf082af
-+     entry #handle   bir throwable ve kesintiye uğrattığı istek için yanıt
-
-@ 0 4 0 08e4e96f02d7f3400d15da5d3a53a82d
-+       `SocketServer.handle`, kapsamda `frontends.reactiveFrontend` olduğunda bir tane oluşturur;
-+       doğrudan da kullanılabilir: bir `#port` ve bir `#stop()` içeren bir değer olarak; bir test onu
-+       bir `Monitor` olmadan böyle çalıştırır. Bir `Httpd.ErrorPage` ve bir
-+       `Httpd.Event is Loggable` gerektirir.
-
-@ 0 6 0 066ea86a6863b12517c30e57c83cd7f4
-+       Her sunucu bir `Httpd.ErrorPage` gerektirir; hiçbiri varsayılan olarak seçilmez.
-+       `minimalErrorPage`, bağımlılığı olmayan tek satırlık bir metin yanıtıdır.
-+       `styledErrorPage` ve `stackTracesErrorPage`, scintillate'in jar'ında paketlenmiş şablonlardan
-+       kurulan HTML sayfalarıdır; şablonlar kapsamdaki `Classloader` given'ı (örneğin
-+       `classloaders.threadContextClassloader`) aracılığıyla okunur; ikincisi istisnanın
-+       yığın izini içerir; bu da üretime değil geliştirmeye uygundur.
-
-% 0 1 0 00213aaa070f8f080cc52bc4cfb423d4
-
-@ 0 9 0 1c96810512698900190cf0cc84769acf
-+       Urticose'un `port.serve[protocol](handler)`'ı bir protokolü bir bağlantı noktasında bir
-+       `protocol is Protocolic over port` given'ı aracılığıyla sunar ve bu dört given, `Http`'yi `80`, `443`, `8080` ve `8000`
-+       `Tcp.Port`'ları üzerinde böyle bir protokol yapar: `jdkHttpserver` ve
-+       `jdkHttpserverPublic` `Httpd` üzerinden, `soundnessHttpd` ve
-+       `soundnessHttpdPublic` `SocketServer` üzerinden sunar; `Public` varyantlar yalnızca `localhost` yerine
-+       her arayüzü bağlar. Biri adıyla içe aktarılır ve işleyici
-+       `handle`'ın aldığı aynı bağlam fonksiyonudur. Her given, kurulduğu `Tactic[Httpd.Error]`,
-+       `Monitor`, `Probate`, `Httpd.Event is Loggable` ve `Httpd.ErrorPage`'i tutar,
-+       bu yüzden `SocketServer#handle` için gerekenlerle aynı bağlamsal değerler gerekir.
+@ 0 7 0 09e52c4b33dc4eaf0856a499119f5714
++     `Http2Session`, `Http2Serve` ve distillate'in `as`'ıyla çakışan ve `scintillate.as` olarak erişilen `as`
++     genişletmesi dışında her şey `soundness` şemsiye modülüne dışa aktarılır. Seçim
++     paketleri şemsiye modülde yansıtılır (`soundness.frontends`,
++     `soundness.httpServers`, `soundness.webserverErrorPages`); given'ları adlarıyla içe aktarılır,
++     çünkü `import soundness.*` given'ları içe aktarmaz. Şemsiye modüldeki `httpServers` given'ları
++     bir `export` yerine elle yazılmış yönlendiricilerdir, çünkü sentezlenmiş bir
++     export yönlendiricisi bir given'ın yakalama ek açıklamalı inceltilmiş türünü kaybeder.

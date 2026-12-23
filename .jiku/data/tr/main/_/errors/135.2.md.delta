@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 0ea69381abc4526114c4a99053a40cf2
++ Bu, belirtimin değil çağrının başarısızlığıdır: belirtimin bildirdiği bir durum kodu olsun ya da
++ olmasın, başarı olmayan bir durum kodu.
+
+% 0 2 0 0e9eae4d21428d140e709a7d48322b3f
+
+@ 0 3 0 18269453508f70b10206080f173bf827
++ Durum hatası durum kodunu taşır; böylece çağıran, istemci kaynaklı bir hatayı sunucu kaynaklı
++ olandan ayırt edebilir. Belirtimin bildirmediği bir durum kodu, hizmetin ve belirtiminin
++ birbirinden ayrıştığı anlamına gelir.

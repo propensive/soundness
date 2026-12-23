@@ -1,0 +1,91 @@
+jiku 2 language
+
+@ 0 10 0 19c48ceb3202abcf0024078a2413b53f
++     Baytlardan bir değere üç yol çıkar. **Türetilmiş** yol tüm ağacı ayrıştırır ve
++     herhangi bir case class ya da sealed hiyerarşi için türetilen `Decodable in Cbor` ile kodunu çözer.
++     **Doğrudan** yol, yani `Cbor.Parsable` ve `Cbor.Printable`, öğeleri bir `Cbor.Reader` aracılığıyla
++     doğrudan ayrıştırıcının kenarından tüketir ya da doğrudan bir bayt üreticisine yazar;
++     hiçbir ağaç kurulmaz. `Inlinable.parsable[T]` ve `Inlinable.printable[T]` bu tür
++     örnekleri derleme zamanında üretir, `derives Cbor.Direct` ikisini de bir companion'a üretir ve
++     `import codecs.direct`, kapsamdaki her kayıt için üretilmiş kodeği seçer. Üçüncü bir
++     seçenek olan `import codecs.strict`, doğrudan kodeği olmayan bir kaydı derleme hatası yapar. Hiçbir
++     kip içe aktarılmadığında bir tür, yalnızca kendine ait bir `Cbor.Parsable` ya da
++     `Cbor.Printable`'ı varsa doğrudan yolu, aksi hâlde türetilmiş yolu izler.
+
+@ 0 22 0 0a1e2077d6c876711e2b9f1103ec0bb6
++   entry #apply   bir map'in adıyla bir alanı ya da bir dizinin indeksiyle bir öğesi
++       `cbor(t"name")`, `name` anahtarının altındaki değerdir ve bir `Cbor` olarak döner; map'te böyle bir anahtar yoksa kökü
++       `undefined` olan bir `Cbor` döner (böylece eksik alanlara zincirlenen aramalar başarısız olmak yerine
++       `undefined` verir); map olmayan bir değerde alan aramak
++       `NotType(found, Map)` ile `Cbor.Error` bildirir. `cbor(2)` bir dizinin üçüncü öğesidir
++       ve başka her şeyde `NotType` bildirir.
++   entry #selectDynamic   `cbor.field`: `dynamicAccess.dynamicCbor` altında adıyla bir map girdisi
++       `#apply`'ın metin anahtarlı `Dynamic` biçimi; yalnızca kapsamda bir
++       `(? >: Cbor) is Dynamical` bulunduğunda kullanılabilir — tüm bir kapsam için `import dynamicAccess.dynamicCbor`,
++       tek bir ifade için bir `dynamically[Cbor]:` bloğu — böylece yanlış yazılmış bir alan
++       adı, dinamik erişimin amaçlanmadığı yerde bir metotla karıştırılamaz. Alıcı bir map değilse
++       `Cbor.Error` bildirir.
++   entry #applyDynamic   `cbor.field(index)`: dizi değerli bir alanın bir öğesi
++       `dynamicAccess.dynamicCbor` altında `cbor.values(1)`, `values` anahtarının altındaki dizinin
++       ikinci öğesidir. Alıcı bir map değilse ya da alan bir dizi değilse
++       `Cbor.Error` bildirir.
++   entry #updateDynamic   `cbor.field = value`: girdisi değiştirilmiş, eklenmiş ya da kaldırılmış bir kopya
++       `dynamicAccess.dynamicCbor` altında `person.age = 40`, `age` girdisi `40`'ın kodlamasını
++       tutan yeni bir `Cbor`'dur (herhangi bir `Encodable in Cbor` değeri olabilir; `conversions.encodableToCbor`
++       bir lens atamasının da bunu almasını sağlar); anahtar yoksa yeni bir girdi olarak sona eklenir.
++       `person.age = Unset` girdiyi kaldırır. Alıcı bir map değilse ikisi de `NotType(found,
++       Map)` ile `Cbor.Error` bildirir.
+
+@ 0 8 0 04cc4932d91889281f51d4f747d2c57c
++         Hata `↯/s.104.1`: _CBOR değeri `reason` nedeniyle işlenemedi_; hatanın alt numarası
++         `.Reason`'ın kendi numarasıdır. Bozuk girdi için `Cbor.Ast.parse`
++         ve her `read[…]` tarafından, hatayla karşılaşılan mutlak bayt konumuyla
++         bildirilir — bir değerin ortasında kesilen girdi, gelmesi gereken baytın konumunu belirtir,
++         artakalan baytlar fazlalığın nerede başladığını belirtir, ayrılmış bir
++         başlık baytı ise konumunu ve değerini belirtir — ve yanlış türde bir düğüm, eksik bir alan ya da
++         metin olmayan bir map anahtarı için her kod çözücü tarafından bildirilir. Her `fulminate.Error` gibi,
++         oluşturulabilmesi için kapsamda bir `Diagnostics` gerektirir.
+
+@ 0 3 0 0860d9d5a24221210b01687d58221862
++       entry #number   nedenin 1 ile 11 arasındaki numarası; hata bunu alt numarası olarak bildirir
++       entry .communicable   her nedeni iletisi olarak görüntüler
++     entry .Primitive   bir hatanın adlandırdığı CBOR düğümü türleri: ne bulunduğu ve ne beklendiği
+
+@ 0 10 0 0c1f0fd307248ed510d5eb90b8be9c06
++         `Cbor.Parsable`, `Decodable in Cbor`'un doğrudan ayrıştırma karşılığıdır: bir
++         kod çözücü somutlaştırılmış bir ağacı dolaşırken, bir örneğin `parse(reader)`'ı veri öğelerini
++         bir `Cbor.Reader` aracılığıyla doğrudan girdiden tüketir; böylece `read[T in Cbor]`
++         değeri hiçbir ağaç kurmadan oluşturur ve yalnızca okunmakta olan öğeyi tutar. Doğrudan yolun
++         isteğe bağlı yüzeyidir: açık bir örnek (`Cbor.Parsable(reader => …)`),
++         `Inlinable.parsable[T]` ile derleme zamanında üretilen bir örnek,
++         `derives Cbor.Direct` ile companion'a üretilen bir örnek ya da kapsamdaki her kayıt için `import codecs.direct`.
++         Bunlardan biri olmadan hiçbir okumanın davranışı değişmez. Örneği olmayan bir alan türü
++         `.fromDecodable` aracılığıyla köprülenir; bu, alanın alt ağacını ayrıştırır ve
++         kodunu çözer.
+
+@ 0 1 0 0fae97bc4d2d59aa1dfcb24796129412
++ entry .Inlinable   doğrudan kodekler için derleme zamanı kod üreteci: `Inlinable.parsable[T]` ve `Inlinable.printable[T]`
+
+@ 0 15 0 0e5bb7b7e08ceb39146cd02ea256dc4f
++   entry .parsable   bir case class ya da anahtarla ayrıştırılan bir toplam için monomorfik bir `Cbor.Parsable` üretir
++       `Inlinable.parsable[T]` bir makrodur: derleme zamanında `Inlinable` örnekleri aracılığıyla oluşturulan
++       bir ayrıştırıcı; iç içe kayıtlar, koleksiyon döngüleri, varyant dallanması ve özel
++       yaprak ayrıştırıcıların hepsi tek bir ayrıştırıcıya inline edilir. Üretecin kuramadığı bir tür — `breviloquence.staged`
++       olmadan bir toplam, okuyabileceği hiçbir alanı olmayan bir tür — türü adlandıran bir
++       derleme hatasıdır.
++   entry .printable   bir case class ya da anahtarla ayrıştırılan bir toplam için monomorfik bir `Cbor.Printable` üretir
++       `.parsable`'ın aynı örnekler aracılığıyla oluşturulan yazma karşılığı: değeri doğrudan
++       bir bayt üreticisine yazan ve tam olarak türetilmiş kodlamanın baytlarını üreten bir
++       yazıcı. Örneği yazdırmayan bir alan (`#prints`
++       `false`'tur) `Encodable in Cbor` dikiş yeri aracılığıyla yazılır.
++   entry .derived   bir case class için, kodu üretilirken yansıma yoluyla elde edilen yapısal örnek
++       `Inlinable.derived[T]` kendine ait bir makroya ihtiyaç duymaz: `Lucid[T]`,
++       `parse` ya da `write` çağrısıyla gelir. `derives Inlinable.ForCbor`'un bir companion'a yerleştirdiği şey budur.
++   entry .Generates   üretecin bir türün kodeğini yapısal olarak, bir kayıt şeklinde kurduğunun kanıtı
+
+@ 0 5 0 111d0f0bb24c93191befa6df6dea39f7
++       Bir `Cbor` üzerinde dinamik üye erişimi bir `(? >: Cbor) is Dynamical` ile denetlenir; böylece
++       yanlış yazılmış bir metot adı, amaçlanmadığı yerde sessizce bir map aramasına dönüşemez.
++       `import dynamicAccess.dynamicCbor` bunu bir kapsamın geri kalanına tanır; bir
++       `dynamically[Cbor]:` bloğu ise tek bir ifadeye tanır. `Cbor.lens` given'ı da
++       aynı kanıtı gerektirir.

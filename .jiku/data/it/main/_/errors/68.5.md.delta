@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 002ed1a80aa81e4b1214621031edcd59
++ Sollevato a tempo di compilazione dalla macro `parse` di Nomenclature quando non si può accedere al
++ vincolo a livello di tipi.
+
+@ 0 2 0 04a6b2215126614e1741f7c8238a6f8f
++ Il messaggio è intenzionalmente generico: la macro non è riuscita a leggere l'espressione del
++ vincolo a tempo di compilazione.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1f25cff197b6e31e0b90822d5eff459d
++ Un motivo può portare dati propri (il byte fuori intervallo, il numero di gruppi
++ effettivamente trovati) così la diagnosi è specifica anziché categorica.

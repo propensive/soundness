@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 08435cb7eb1faca90b5f0f4e1c540db3
++ # Node-node yang bergantung pada sebuah node
+
+@ 0 3 0 01f52c5877fbfe9d1cba71d4fa49305f
++ Sebuah `Dag` menyimpan dependensi setiap node, bukan node-node yang bergantung padanya. Mencari apa
++ yang bergantung pada sebuah node berarti membaca setiap edge, dan query yang semahal itu tidak dapat
++ dikompilasi sampai biayanya diakui, atau grafnya diubah ke bentuk yang jawabannya sudah siap.
+
+@ 0 2 0 0993bdcad8896e9a0947a785c8b6341e
++   label Atau graf beku, yang menyimpan kedua arah
++   highlight freeze  node yang bergantung disimpan, sehingga tidak ada yang dipindai

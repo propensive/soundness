@@ -1,5 +1,23 @@
 jiku 2 language
 
-@ 0 3 0 19bbf86975ca832b0bbd2b915583ccb9
-+ `failed to perform a remote operation because $reason`, seguido de dos puntos y del detalle propio
-+ del montaje cuando lo tiene: por qué no pudo arrancarse un proceso, o qué escribió antes de fallar.
+% 0 1 0 1bebe4667ec94ff5129135fc2c0bff98
+
+@ 0 1 0 0a26424f3b48aa79156d3920417a05d6
++ El código preparado no pudo compilarse, empaquetarse o colocarse donde el montaje lo ejecuta.
+
+@ 0 1 0 1fe29d03bbeb48870428f1a193602635
++ **Ejemplo.** `↯/s.121.1.4 failed to perform a remote operation because the staged code could not be built or deployed`
+
+@ 0 1 0 0c343b2a989c37f7102637e3957549fd
++ **Solución.** Lee el detalle que sigue al mensaje, cuando lo hay; dice qué paso falló.
+
+% 0 1 0 0408772fb016aeeb12374527d8297230
+
+@ 0 1 0 0e3fc3f03e54437a19c87374c6783034
++ El código preparado se construyó, pero el proceso que lo ejecuta no pudo iniciarse o no terminó.
+
+@ 0 1 0 191e4cdb4f49210d04e05dc0cafb9620
++ **Ejemplo.** `↯/s.121.1.5 failed to perform a remote operation because the staged code could not be invoked`
+
+@ 0 1 0 14ab7341bf8cc37d16a6337a84024eef
++ **Solución.** Lee el detalle que sigue al mensaje; lleva lo que el proceso escribió antes de fallar.

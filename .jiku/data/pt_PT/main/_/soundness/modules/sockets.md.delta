@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 031c57eddead7c2b12e664356c134a75
++ pedido NTP. O `exchangeUdp` do backend faz exatamente isso, a partir de uma porta efémera,
++ limitado por um `Socket.Option.Timeout` no âmbito. Um cliente DNS tipado é construído sobre ele.

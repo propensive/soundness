@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 19f2966551fe76e30724324611267ebf
++       读起来像短语的类型：`Person is Encodable in Json`、`Path on Linux`、`Text raises Parse.Error`。每个库都使用同样的几个词：`is`、`in`、`on`、`of`、`by` 和 `raises`。
+
+@ 0 3 0 005f0a77a1e66ec10f5118eddb440e1a
++       一个操作一个名字，无论它作用于什么。`read`、`as`、`serialize`、`in` 和 `digest` 以所需的类型作为参数，由类型类提供实现。

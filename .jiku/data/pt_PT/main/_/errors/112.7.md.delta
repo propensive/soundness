@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 1db6dc7451fbc868184e778ffd9979f0
++ O par respondeu a um pedido com uma resposta de erro JSON-RPC. O erro carrega o código e a
+
+@ 0 1 0 040a364e6fee5dbe112f1ba3b139c670
++ A espera por uma resposta terminou sem que o par tivesse respondido ao pedido.
+
+@ 0 1 0 09807ba9768138990150b6599ea6afa4
++ **Resolução.** Verifique se o par ainda está em execução e envie o pedido de novo.

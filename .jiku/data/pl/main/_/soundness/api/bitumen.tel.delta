@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     Biblioteka jest podzielona na trzy zbiory źródeł:
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media` – `detectables.tarDetectable`, który rozpoznaje archiwum tar po znaczniku
++       magicznym `ustar` jego pierwszego nagłówka, jako typ mediów `application/x-tar`.
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     Wszystko poza `TarEntryWriter` jest eksportowane do modułu zbiorczego `soundness`. Trzy instancje given dla
++     JVM są zdefiniowane na najwyższym poziomie (ich podmiot, typ ścieżki, należy do innej
++     biblioteki) i eksportowane z nazwy, więc `import soundness.*` je wprowadza; program
++     importujący wyłącznie `bitumen.*` musi je wskazać z nazwy
++     (`import bitumen.tarPathOpenable`), ponieważ import wieloznaczny nie importuje instancji
++     given. Polityka dowiązań symbolicznych `archive[Tar]` pochodzi z galilei i wybiera się
++     ją, importując z nazwy `filesystemOptions.preserveSymlinks` lub
++     `filesystemOptions.dereferenceSymlinks`.
+
+@ 0 5 0 118431075f268673058819e1ae241339
++         Każde API odczytu wymaga `Tactic[Tar.Error]` w zasięgu; `strategies.throwUnsafely`
++         go rzuca, a `safely` lub `mitigate` go obsługuje. Odczyt, który może się podnieść
++         z błędu – zła suma kontrolna, nieznana flaga typu, niepoprawny rekord pax – zgłasza
++         błąd zamiast przerywać, więc taktyka kumulująca zbiera wszystkie usterki archiwum.
++     entry .Reason   przyczyna, dla której archiwum nie dało się odczytać ani zapisać: wyliczenie czternastu przypadków
+
+@ 0 16 0 14b45c7c0e315a981cb416bd99a50b51
++           Każdy przypadek jest wymieniony na stronie `Tar.Error` wraz z numerem
++           i komunikatem. `Reason` jest `Clarification`, więc czyta się go jako zakończenie
++           komunikatu błędu.
++       entry #number   numer przyczyny, od `1` do `14`, który staje się podnumerem błędu
++     entry .communicable   przedstawia każdą przyczynę jako jej komunikat
++     entry #reason   przyczyna, dla której archiwum nie dało się odczytać ani zapisać
++   entry .Compression   pusty obiekt zarezerwowany dla warstwy kompresji; kompresje nazywa `Tar.Flag`
++       Obiekt nie ma składowych. Kompresję opakowującą archiwum określa się za pomocą
++       `Tar.Flag` (`Gzip`, `Zlib` lub `Deflate`) przy jego otwieraniu lub tworzeniu,
++       a wytwarza za pomocą `Tarfile#gzip`, `#zlib` lub `#deflate`.
++   entry .Flag   kompresja, w którą opakowane jest archiwum: `Gzip`, `Zlib` lub `Deflate`
++       Typ flagi `path.open[Tar](flags*)`, `data.open[Tar](flags*)`
++       i `path.create[Tar](flags*)`. Tar nie ma samoidentyfikujących magicznych bajtów dla
++       warstwy kompresji, więc określa ją wywołujący – `path.open[Tar](Tar.Flag.Gzip)`
++       odczytuje `.tar.gz` – a archiwum otwarte bez flagi jest odczytywane jako zwykły tar.
++       Przy tworzeniu flaga sprawia, że builder kompresuje gotowe archiwum; ile to kosztuje
++       w strumieniowaniu, opisuje `TarBuilder`.
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   uniksowy tryb uprawnień jako jedenaście nazwanych bitów
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   tryb z bitów liczby całkowitej: `UnixMode.from(493)` to `rwxr-xr-x`
++       Odczytywanych jest tylko jedenaście nazwanych bitów; bit sticky i bity typu pliku są
++       ignorowane.
++   entry #setUid   bit set-user-id, `04000`
++   entry #setGid   bit set-group-id, `02000`
++   entry #ownerRead   właściciel może czytać, `0400`; domyślnie `true`
++   entry #ownerWrite   właściciel może zapisywać, `0200`; domyślnie `true`
++   entry #ownerExec   właściciel może wykonywać, `0100`
++   entry #groupRead   grupa może czytać, `040`; domyślnie `true`
++   entry #groupWrite   grupa może zapisywać, `020`
++   entry #groupExec   grupa może wykonywać, `010`
++   entry #otherRead   każdy może czytać, `04`; domyślnie `true`
++   entry #otherWrite   każdy może zapisywać, `02`
++   entry #otherExec   każdy może wykonywać, `01`
++   entry #int   tryb jako liczba całkowita: suma jego bitów

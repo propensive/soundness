@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 00d603376168ad390c39a9ec88a1bd8d
++ Dimunculkan pada waktu kompilasi oleh makro `rpc` dari Obligatory ketika tidak ada instans `Online`
++ kontekstual yang tersedia.

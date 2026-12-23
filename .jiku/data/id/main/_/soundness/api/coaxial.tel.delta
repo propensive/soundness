@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 3 0 03f9205104eb885c0b84b4f175f63a51
++     Hampir semuanya diekspor ke payung `soundness`, dan paket pilihan `socketBackends`,
++     `socketOptions`, dan `wasiApis` menyatu dengan paket milik payung itu sendiri, sehingga
++     pengguna menulis `import soundness.*` lalu mengimpor satu backend dan opsi apa pun
++     berdasarkan nama.
+
+@ 0 1 0 02a3a0615c86526518962ec01284c9ad
++     `listenOn`, `listenConnections`, serta `Tls` dan `SecureEndpoint` milik Scala Native tidak diekspor.
+
+@ 0 14 0 1f7e875ae115ef5d1b76dc771a7cb868
++         Operasi-operasinya disusun menurut tujuh peran yang dimainkan typeclass, karena
++         masing-masing memiliki disiplin transfer byte sendiri: *server* stream
++         (`#listenTcp`/`#listenDomain`, `#accept`, `#shutdown`) melakukan bind, menerima koneksi,
++         dan menulis seluruh respons ke setiap koneksi; *server* datagram (`#listenUdp`,
++         `#receive`, `#reply`, `#unbind`) menerima sebuah `Packet` dan membalas ke pengirimnya;
++         *pertukaran* sekali jalan (`#exchangeUdp`) mengirim satu datagram dan menunggu satu
++         balasan; keanggotaan *multicast* (`#joinMulticast`, `#receiveMulticast`, `#sendGroup`,
++         `#sendTo`, `#leaveMulticast`); *pertukaran* permintaan/respons (`#dialTcp`,
++         `#dialTcpPort`, `#dialDomain`, `#request`, `#response`, `#hangUp`) mengalirkan
++         permintaan sambil menutup separuh koneksi, lalu membaca hingga pihak lawan menutup
++         separuhnya; *duplex* persisten (`#duplexTcp`, `#duplexDomain`) mengembalikan `Duplex`
++         yang tidak pernah ditutup separuh; dan *kurir* datagram (`#routeUdp`, `#routeUdpPort`,
++         `#dispatch`) mengirim satu datagram. Setiap peran memiliki tipe handle opaque
++         (`#ServerSocket`, `#DatagramSocket`, `#MulticastSocket`, `#Exchange`, `#Courier`) yang
++         dioper kembali ke backend dan tidak pernah diinspeksi.
+
+@ 0 13 0 04398e08d22b88df0759aed492676caa
++   entry .bytes   `Data is Transmissible`: byte itu sendiri, sebagai satu chunk
++       Diikat tepat pada `Data`: parameter subtipe akan menginstansiasi array beku pada capture
++       wildcard yang tidak dapat mengalir kembali, sehingga `Data` yang diberi brand memerlukan
++       `.sizedBytes`.
++   entry .sizedBytes   `(Data & Sized[length]) is Transmissible`: blok yang diberi brand ukuran ditransmisikan seperti blok biasa
++   entry .stream   `Chain[Data] is Transmissible`: rangkaian chunk ditransmisikan tanpa perubahan
++   entry .text   `Text is Transmissible`, melalui `Codepage` dalam cakupan
++       Diperlukan `import codepages.utf8Codepage` (atau yang lain).
++   entry .encoder   nilai `Encodable in Text` apa pun, dikodekan menjadi teks lalu melalui `Codepage`
++       Sebuah `Port`, misalnya, ditransmisikan sebagai teks desimalnya.
++   entry #serialize   bentuk transmisi dari satu pesan, sebagai stream pull yang baru
++   entry #contramap   instans untuk tipe lain, dengan terlebih dahulu memetakannya ke tipe ini
++       `summon[Text is Transmissible].contramap[Int](_.show)` adalah `Int is Transmissible`. Fungsinya harus
++       murni (`->`).
+
+@ 0 3 0 06d3fc7480ae6da7134d67cf6179a9db
++       Ketiga backend mengimplementasikan operasi yang sama dan berbeda dalam apa yang ditawarkan
++       platform: JVM memiliki segalanya; Scala Native tidak memiliki socket domain Unix; WASI
++       hanya memiliki TCP ke literal IPv4. Backend pihak ketiga adalah given `Socket.Backend`
++       apa pun.
+
+@ 0 6 0 0616fe7cb4aca89102d105c047825145
++       `Tls` JVM memiliki enam field: `#context` (sebuah `SSLContext`, atau `Unset` untuk bawaan
++       JVM), `#verify`, `#protocols`, `#versions`, `#mutual`, dan `identities`. `Tls` Scala Native memiliki
++       satu, `#verify`: konteks OpenSSL dibangun per koneksi dari penyimpanan sertifikat sistem,
++       sehingga tidak ada hal lain untuk dikonfigurasi, dan tidak ada ALPN, pembatasan versi,
++       atau TLS di sisi server. `.keyed`, `.certificate`, dan `.fingerprint` — helper materi
++       kunci yang dibutuhkan server dan klien yang melakukan pinning — hanya ada pada JVM.
+
+% 0 1 0 052f0144aff1f08e07e7076e2b5ab6eb

@@ -1181,7 +1181,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         `Simd`.
     entry .default   the tuning in scope when none is imported: `Scalar`
 
-entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
+entry .Json1   the mixin holding the direct-path givens of `Json`'s companion
   hidden
   detail
       Not for direct use: a layer of `object Json`'s given-priority chain, above `Json2`.

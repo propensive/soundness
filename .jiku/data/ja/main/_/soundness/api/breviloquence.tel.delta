@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 10 0 19c48ceb3202abcf0024078a2413b53f
++     バイト列から値へ至る経路は三つある。
++     **導出**の経路はツリー全体をパースし、それを `Decodable in Cbor` を通じてデコードする。
++     `Decodable in Cbor` は任意のケースクラスやシールされた階層に対して導出される。
++     **直接**の経路である `Cbor.Parsable` と `Cbor.Printable` は、ツリーを作らずに、`Cbor.Reader` を通じてパーサーの縁から項目を直接消費し、あるいはバイトの生産者へ直接書き込む。
++     `Inlinable.parsable[T]` と `Inlinable.printable[T]` はそのようなインスタンスをコンパイル時に生成し、`derives Cbor.Direct` は両方をコンパニオンに生成し、`import codecs.direct` はスコープ内のすべてのレコードに対して生成されたコーデックを選ぶ。
++     三つ目の選択肢である `import codecs.strict` は、直接のコーデックを持たないレコードをコンパイルエラーにする。
++     モードを何もインポートしなければ、型は自身の `Cbor.Parsable` または `Cbor.Printable` を持つときにだけ直接の経路を通り、それ以外では導出の経路を通る。
+
+@ 0 22 0 0a1e2077d6c876711e2b9f1103ec0bb6
++   entry #apply   マップのフィールドを名前で、または配列の要素をインデックスで取り出す
++       `cbor(t"name")` はキー `name` の下にある値を `Cbor` として返す。
++       マップにそのキーがなければ、ルートが `undefined` である `Cbor` を返す（そのため、存在しないフィールドへの参照を連ねても、失敗せずに `undefined` になる）。
++       マップでないものに対してフィールドを参照すると、`NotType(found, Map)` を持つ `Cbor.Error` が発生する。
++       `cbor(2)` は配列の三番目の要素であり、それ以外のものに対しては `NotType` が発生する。
++   entry #selectDynamic   `cbor.field`：`dynamicAccess.dynamicCbor` のもとで、マップのエントリーを名前で取り出す
++       テキストのキーを取る `#apply` の `Dynamic` 形式である。
++       `(? >: Cbor) is Dynamical` がスコープにある場所でだけ使える。
++       スコープ全体には `import dynamicAccess.dynamicCbor`、一つの式には `dynamically[Cbor]:` ブロックを使う。
++       こうして、動的アクセスを意図していない場所で、綴りを誤ったフィールド名がメソッドと取り違えられることはない。
++       レシーバがマップでなければ `Cbor.Error` が発生する。
++   entry #applyDynamic   `cbor.field(index)`：配列を値とするフィールドの要素
++       `dynamicAccess.dynamicCbor` のもとで、`cbor.values(1)` はキー `values` の下にある配列の二番目の要素である。
++       レシーバがマップでないか、フィールドが配列でなければ `Cbor.Error` が発生する。
++   entry #updateDynamic   `cbor.field = value`：エントリーを置き換え、追加し、または削除したコピー
++       `dynamicAccess.dynamicCbor` のもとで、`person.age = 40` は、`age` エントリーが `40` のエンコード（任意の `Encodable in Cbor` の値。`conversions.encodableToCbor` を使えば、レンズの代入でもそれを受け取れる）を持つ新しい `Cbor` である。
++       キーが存在しなければ、新しいエントリーとして末尾に追加される。
++       `person.age = Unset` はエントリーを削除する。
++       レシーバがマップでなければ、どちらも `NotType(found, Map)` を持つ `Cbor.Error` を発生させる。
+
+@ 0 8 0 04cc4932d91889281f51d4f747d2c57c
++         エラー `↯/s.104.1`：_could not process the CBOR value because `reason`_。
++         エラーのサブ番号には `.Reason` 自身の番号が入る。
++         不正な入力に対しては `Cbor.Ast.parse` とすべての `read[…]` が、誤りに出会った絶対的なバイトオフセットとともにこれを発生させる。
++         値の途中で止まった入力は続くはずだったバイトのオフセットを示し、後続のバイトは余剰が始まる位置を示し、予約されたヘッドバイトはそのオフセットと値を示す。
++         また、種類の違うノード、欠けたフィールド、テキストでないマップのキーに対しては、すべてのデコーダーがこれを発生させる。
++         すべての `fulminate.Error` と同じく、構築するにはスコープ内に `Diagnostics` が必要である。
+
+@ 0 3 0 0860d9d5a24221210b01687d58221862
++       entry #number   理由の番号（1 から 11）。エラーはこれをサブ番号として報告する
++       entry .communicable   各理由をそのメッセージとして描画する
++     entry .Primitive   エラーが名指す CBOR ノードの種類：見つかったものと期待されたもの
+
+@ 0 10 0 0c1f0fd307248ed510d5eb90b8be9c06
++         `Cbor.Parsable` は、`Decodable in Cbor` に対する直接パースの対応物である。
++         デコーダーが実体化されたツリーをたどるのに対し、インスタンスの `parse(reader)` は `Cbor.Reader` を通じて入力からデータ項目を直接消費する。
++         そのため、`read[T in Cbor]` はツリーを作らずに値を生成し、読んでいる項目だけを保持する。
++         これは直接の経路を明示的に選ぶための面である。
++         明示的なインスタンス（`Cbor.Parsable(reader => …)`）、`Inlinable.parsable[T]` がコンパイル時に生成するもの、`derives Cbor.Direct` がコンパニオンに生成するもの、あるいはスコープ内のすべてのレコードに対する `import codecs.direct` がある。
++         これらのいずれもなければ、どの読み取りの振る舞いも変わらない。
++         インスタンスを持たないフィールドの型は `.fromDecodable` を通じて橋渡しされ、それはフィールドの部分木をパースしてデコードする。
+
+@ 0 1 0 0fae97bc4d2d59aa1dfcb24796129412
++ entry .Inlinable   直接のコーデックのためのコンパイル時のコード生成器：`Inlinable.parsable[T]` と `Inlinable.printable[T]`
+
+@ 0 15 0 0e5bb7b7e08ceb39146cd02ea256dc4f
++   entry .parsable   ケースクラスまたはキーで判別される直和型について、単相的な `Cbor.Parsable` を生成する
++       `Inlinable.parsable[T]` はマクロであり、コンパイル時に `Inlinable` のインスタンスを通じて組み立てられたパーサーで、入れ子のレコード、コレクションのループ、バリアントの振り分け、独自のリーフのパーサーがすべて一つにインライン化される。
++       生成器が作れない型（`breviloquence.staged` のない直和型、読めるフィールドを持たない型）は、その型を名指すコンパイルエラーになる。
++   entry .printable   ケースクラスまたはキーで判別される直和型について、単相的な `Cbor.Printable` を生成する
++       `.parsable` の書き込み側の対応物で、同じインスタンスを通じて組み立てられる。
++       値をバイトの生産者に直接書き込むプリンターであり、導出のエンコーディングとまったく同じバイト列を生み出す。
++       インスタンスが出力しない（`#prints` が `false` である）フィールドは、その `Encodable in Cbor` の継ぎ目を通じて書かれる。
++   entry .derived   ケースクラスのための構造的なインスタンス。コードが生成されるときにリフレクションで作られる
++       `Inlinable.derived[T]` は独自のマクロを必要としない。
++       `Lucid[T]` は `parse` や `write` の呼び出しとともに届く。
++       `derives Inlinable.ForCbor` がコンパニオンに置くのはこれである。
++   entry .Generates   生成器が型のコーデックをレコードとして構造的に作るという証拠
+
+@ 0 5 0 111d0f0bb24c93191befa6df6dea39f7
++       `Cbor` への動的なメンバーアクセスは `(? >: Cbor) is Dynamical` によって制限されている。
++       そうすることで、綴りを誤ったメソッド名が、意図しないマップの検索に黙って変わることがない。
++       `import dynamicAccess.dynamicCbor` はスコープの残りでそれを許可し、`dynamically[Cbor]:` ブロックは一つの式でそれを許可する。
++       `Cbor.lens` の given も同じ証拠を必要とする。

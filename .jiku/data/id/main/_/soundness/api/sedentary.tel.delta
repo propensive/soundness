@@ -1,87 +1,5 @@
 jiku 2 language
 
-@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
-+     - sebuah `Bench` mengukur **kecepatan**: berapa lama satu operasi berlangsung bila diulang
-+       secara serial, beserta sebarannya, interval kepercayaannya, alokasinya per operasi, dan,
-+       bila diberi `OperationSize`, throughput-nya dalam byte atau karakter per detik;
-+     - sebuah `Stress` mengukur **perilaku di bawah beban**: operasi dijalankan secara konkuren
-+       pada banyak worker selama satu jendela waktu jam dinding, melaporkan alokasi, puncak heap,
-+       live set yang dipertahankan, garbage collection, dan persentil latensi sebagai `Strain`,
-+       dan secara opsional menyapu atau mencari jumlah worker untuk throughput berkelanjutan
-+       terbaik (`Stress.Search`);
-+     - sebuah `Profile` mengukur **ke mana waktunya pergi**: operasi dijalankan di bawah rekaman
-+       JFR di dalam proses, dan metode-metode terpanasnya dilaporkan sebagai `Hotspots`.
-
-@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
-+           Apa yang dikembalikan `Plan#sized` untuk fungsi atas satu nilai. `#over`-nya mengukur
-+           setiap nilai sumbu yang terdefinisi, dengan ukuran setiap sel ditentukan oleh `#size`;
-+           sel yang fungsinya menjawab `Unset` kembali menggunakan `operationSize` milik plan.
-+       entry #plan   plan yang pengaturannya diambil oleh setiap sel
-+       entry #size   ukuran sel untuk sebuah nilai sumbu, atau `Unset` untuk ukuran milik plan
-+       entry #over   satu pengukuran per nilai sumbu yang terdefinisi, masing-masing diberi ukuran oleh `#size`
-+           Seperti `Bench.Plan#over` untuk satu sumbu. Body-nya adalah fungsi parsial dari nilai
-+           sumbu ke body ber-quote: nilai yang tidak terdefinisi baginya menjadi celah dalam baris,
-+           yang diperiksa tanpa men-stage apa pun. Jika plan memiliki `baseline` di antara
-+           nilai-nilai sumbu, sel itu dilaporkan sebagai jangkar tempat sel-sel lain dibandingkan:
-+           sel itu ditemukan melalui instans `Discernible` dari tipe nilai sumbu, dan `baseline`
-+           yang tidak bertipe itu tidak dapat dikompilasi.
-+     entry .Biaxial   plan yang sel-sel tabulasi silangnya masing-masing diberi `OperationSize` sendiri
-
-@ 0 29 0 0f042262493a02e2162cb780c52766eb
-+           Apa yang dikembalikan `Plan#sized` untuk fungsi atas dua nilai. `#over`-nya mengukur
-+           setiap kombinasi dua sumbu yang terdefinisi, dengan ukuran setiap sel ditentukan oleh
-+           `#size`, dan `operationSize` milik plan di mana pun fungsinya menjawab `Unset`.
-+       entry #plan   plan yang pengaturannya diambil oleh setiap sel
-+       entry #size   ukuran sel untuk sepasang nilai sumbu, atau `Unset` untuk ukuran milik plan
-+       entry #over   satu pengukuran per kombinasi dua sumbu yang terdefinisi, masing-masing diberi ukuran oleh `#size`
-+           Seperti `Bench.Plan#over` untuk dua sumbu. Body-nya adalah fungsi parsial dari
-+           sepasang nilai sumbu ke body ber-quote, sehingga kombinasi yang tidak masuk akal
-+           dibiarkan sebagai celah. `baseline` dicari di antara nilai-nilai sumbu pertama, lalu
-+           sumbu kedua, jika bertipe sama dengan nilai-nilai itu; `baseline` yang tidak bertipe
-+           nilai sumbu mana pun tidak dapat dikompilasi.
-+     entry #bench   `Bench` yang men-stage dan menjalankan pengukuran-pengukuran plan
-+     entry #name   nama benchmark, sebagai `Message`
-+     entry #tags   tag yang melabeli benchmark untuk pemilihan dan pengecualian, seperti `slow`
-+     entry #target   waktu pengukuran target, sebagai hitungan nanodetik bertipe `Long`
-+         `target` yang diberikan kepada `Bench#apply`, sebagai durasi generik. Ia dibagi di
-+         antara batch-batch berwaktu, dan diskalakan oleh pengali durasi runner sebelum dipakai.
-+     entry #operationSize   ukuran satu operasi, untuk laju throughput, atau `Unset`
-+     entry #iterations   berapa banyak batch berwaktu yang dijalankan setiap sel: lima kecuali diatur
-+     entry #warmups   berapa banyak batch kalibrasi penuh yang mendahului batch berwaktu: sebanyak `#iterations` kecuali diatur
-+     entry #confidence   persentil interval kepercayaan yang dilaporkan: 95 kecuali diatur
-+     entry #anchor   nilai sumbu yang selnya menjadi pembanding bagi sel-sel lain, atau `Unset`
-+     entry #comparison   bagaimana sel-sel lain dibandingkan dengan jangkar: sebuah `Baseline` probably
-+         Statistik mana yang dibandingkan (`Min`, `Mean`, atau `Max`), sebagai laju atau waktu,
-+         dan apakah perbandingannya geometris atau aritmetis; `Baseline()` membandingkan laju
-+         rata-rata geometris.
-+     entry #apply   satu pengukuran dari sebuah body ber-quote
-+         `plan('{ … })` men-stage body, menjalankannya pada perangkat milik plan, dan menyertakan
-+         satu `Benchmark` dalam laporan, kecuali runner tidak memilihnya, dalam hal itu tidak ada
-+         yang di-stage. Body-nya adalah ekspresi ber-quote bertipe apa pun, yang dibangun dengan
-+         `References` milik superlunary dan `Quotes` staging dalam konteks.
-
-@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
-+         Galat `↯/s.10.1`: _unable to run benchmarks because `reason`_. Dimunculkan oleh
-+         `BenchmarkDevice` ketika penyalinan JAR hasil stage ke perangkat, peluncuran JVM pengukuran,
-+         atau penghapusan JAR gagal, atau ketika JVM pengukuran keluar dengan status bukan nol.
-+         `Bench`, `Stress`, dan `Profile` mengonversinya menjadi `Rig.Error` milik superlunary,
-+         dengan alasan `Staging` atau `Invocation` dan pesan galat ini sebagai `detail`-nya, sehingga
-+         sebuah suite melihat `Rig.Error` yang menyebutkan apa yang gagal.
-
-!         The `reason` is a `Bench.Error.Reason`, whose number completes the error code:
-!         `Input(detail)` (1), when the staged input could not be written to its file;
-!         `Launch(command, detail)` (2), when `java`, `ssh` or `scp` could not be started, with
-!         the operating system's reason; and `Exit(command, status, output)` (3), when it exited
-!         with a nonzero status, with the end of what it wrote. The measurement JVM's standard
-!         error is not in `output`: it is inherited, and appears as it is written.
-!   entry #heap   the measurement JVM's fixed heap size, as `-Xmx` text, or `Unset` for `1g`
-!   entry #cpus   how many processors the measurement JVM may use, or `Unset` for all of them
-!   entry #gc   the measurement JVM's collector, as in `-XX:+Use<gc>GC`, or `Unset` for `Serial`
-!   entry #Result   the result type of a staged invocation: the output itself
-!   entry #Form   the form staged inputs and outputs travel in: `Text`
-!   entry #Target   what staging produces: the `Path on Linux` of the deployed JAR
-!   entry #Transport   how spliced values are encoded for the measurement JVM: `Json`
-!   entry #apply   names and configures a benchmark, returning a `Bench.Plan` to apply to a body
 @ 0 14 0 17b6abae597d86831b70e8ec529021de
 +         `reason` adalah sebuah `Bench.Error.Reason`, yang nomornya melengkapi kode galat:
 +         `Input(detail)` (1), ketika input hasil stage tidak dapat ditulis ke berkasnya;
@@ -95,103 +13,29 @@ jiku 2 language
 +   entry #gc   collector JVM pengukuran, seperti dalam `-XX:+Use<gc>GC`, atau `Unset` untuk `Serial`
 +   entry #Result   tipe hasil sebuah invokasi hasil stage: output itu sendiri
 +   entry #Form   bentuk yang dipakai input dan output hasil stage untuk berpindah: `Text`
-+   entry #Target   apa yang dihasilkan staging: `Path on Linux` dari JAR yang di-deploy
++   entry #Target   apa yang dihasilkan staging: `Path on Local` dari JAR yang di-deploy
 +   entry #Transport   bagaimana nilai yang di-splice dikodekan untuk JVM pengukuran: `Json`
 +   entry #apply   menamai dan mengonfigurasi sebuah benchmark, mengembalikan `Bench.Plan` untuk diterapkan pada body
 
-@ 0 16 0 027cdb6e5755e3941d0c2b115ff9a78e
-+       - `target` adalah waktu pengukuran, durasi apa pun (`1*Second`, `50*Milli(Second)`);
-+       - `operationSize` ukuran satu operasi, biasanya kuantitas seperti `4096*Byte`, yang
-+         dikonversi oleh `OperationSize.conversion`, untuk angka throughput;
-+       - `iterations` jumlah batch berwaktu (lima secara bawaan), dan `warmups` jumlah batch
-+         kalibrasi (secara bawaan sebanyak `iterations`);
-+       - `confidence` persentil interval kepercayaan: 80, 85, 90, 95 (bawaannya), 96, 97, 98,
-+         atau 99;
-+       - `baseline` nilai sumbu yang selnya menjadi jangkar perbandingan, untuk plan yang disebar
-+         `over` sebuah sumbu, dan `comparison` cara perbandingan dilakukan, sebuah `Baseline`
-+         probably. Plan diberi tipe menurut tipe baseline, `Bench.Plan[anchor]`, atau berupa
-+         `Bench.Plan[Nothing]` bila tanpa baseline.
-+   entry #stage   membangun kode yang diukur menjadi JAR dan men-deploy-nya ke perangkat
-+       Membundel kode hasil stage dengan executor milik superlunary sebagai titik masuknya,
-+       menamai JAR dengan UUID baru, lalu memanggil `deploy` milik perangkat. Kegagalan membangun
-+       atau men-deploy dimunculkan sebagai `Rig.Error` dengan alasan `Staging`. `Bench`, `Stress`,
-+       dan `Profile` semuanya men-stage dengan cara yang sama; sebuah suite tidak pernah
-+       memanggil ini sendiri.
+@ 0 8 0 1789ac7d310e8fb51652239c1bc7ccae
++   entry #heap   ukuran heap tetap JVM pengukuran, sebagai teks `-Xmx`, atau `Unset` untuk `1g`
++   entry #cpus   berapa banyak prosesor yang boleh digunakan JVM pengukuran, atau `Unset` untuk semuanya
++   entry #gc   collector JVM pengukuran, seperti dalam `-XX:+Use<gc>GC`, atau `Unset` untuk `Serial`
++   entry #Result   tipe hasil sebuah invokasi hasil stage: output itu sendiri
++   entry #Form   bentuk yang dipakai input dan output hasil stage untuk berpindah: `Text`
++   entry #Target   apa yang dihasilkan staging: `Path on Local` dari JAR yang di-deploy
++   entry #Transport   bagaimana nilai yang di-splice dikodekan untuk JVM pengukuran: `Json`
++   entry #apply   menjalankan tes stres atas body ber-quote: satu jendela, sapuan, pencarian kapasitas, atau penyempurnaan
 
-@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
-+       Satu jendela adalah satu pengukuran. Tiga pengaturan `#apply` mengubahnya menjadi pencarian
-+       atas jumlah worker, dengan jumlah untuk setiap jendela dipilih oleh `Stress.Search` dari
-+       hasil jendela-jendela sebelumnya, dan setiap jendela dilaporkan sebagai sel pada sumbu `N`
-+       milik tes, sehingga sebuah pencarian terbaca sebagai kurva terhadap `N` dalam satu tes,
-+       bukan sebagai banyak tes:
-
-% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
-
-@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
-+   entry .Search   memilih jumlah worker untuk setiap jendela dari pencarian `Stress`, berdasarkan jendela-jendela sebelumnya
-+     detail
-+         Pencarian yang dilakukan oleh `Stress` dengan `sweep`, `threshold` dan `compliance`, atau
-+         `refine`. Ia berjalan di dalam JVM pengukuran, dipanggil dari loop hasil stage, tetapi
-+         merupakan kelas biasa, sehingga sebuah pencarian dapat dites terhadap beban kerja simulasi
-+         tanpa men-stage apa pun:
-
-% 0 2 0 11621829530a7bef0191b6af5796467c
-
-% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
-
-% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
-
-% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
-
-@ 0 3 0 04409a9f472994d60df621d8dba74026
-+         Konstruktornya menerima jumlah worker pertama, jumlah terbesar, apakah ada sasaran latensi
-+         (SLO), dan apakah perlu melakukan penyempurnaan. Setiap pencarian dimulai dengan sebuah
-+         **pendakian**, melipatgandakan jumlahnya, dan mendarat tepat pada batas atas bahkan ketika
-+         batas itu bukan pangkat dua:
-
-@ 0 36 0 161544dc3cb36a0d09333103d6955485
-+         - Tanpa SLO, pendakian adalah keseluruhan sapuan biasa, berhenti pada batas atas atau pada
-+           jendela yang menghabiskan memori atau mengalami thrashing. Sapuan biasa tidak memiliki
-+           pemenang.
-+         - Dengan SLO, pendakian berhenti pada jendela pertama yang meleset dari sasaran, dan batas
-+           antara jumlah memenuhi syarat terbesar dan jumlah tidak memenuhi syarat terkecil dicari
-+           secara biner hingga sekitar 12%. Jumlah memenuhi syarat terbesar dikonfirmasi selama
-+           jendela yang diperpanjang, dengan turun sekitar 12% setiap kali, hingga tiga kali, jika
-+           konfirmasinya gagal. Jika jendela pertama pun meleset, pencarian berhenti di sana, tanpa
-+           pemenang.
-+         - Dengan `refine`, setelah pendakian (dan pencarian batas, jika ada) ia memeriksa titik
-+           tengah celah-celah di sekitar jumlah layak tercepat hingga celah itu berada dalam sekitar
-+           6% — pertama **puncak**, lalu **lutut**, jumlah terkecil yang berada dalam `.Plateau` dari
-+           yang tercepat — dan mengukur ulang lutut, jumlah di bawahnya, dan puncak selama jendela
-+           yang diperpanjang. Yang terkecil di antaranya yang berada dalam 5% dari pengukuran ulang
-+           tercepat menjadi pemenang. Jika pengukuran ulang puncak tertinggal lebih dari 5%, puncak
-+           itu adalah jendela yang kebetulan beruntung: pengukuran ulang menggantikan pengukuran
-+           pertama dan pencarian dimulai lagi, hingga `.Restarts` kali. Jendela yang gagal atau
-+           meleset dari SLO membatasi pemeriksaan, tetapi tidak pernah menjadi kandidat.
-+     refer sedentary.Stress
-+     entry .MaxProbes   jumlah jendela terbanyak yang dipakai untuk memeriksa sekitar puncak, dan sekali lagi sekitar lutut: 12
-+     entry .Plateau   pecahan dari throughput terbaik yang di dalamnya sebuah jumlah dianggap sama baiknya dengan yang terbaik: 0.05
-+     entry .Restarts   berapa kali pencarian yang disempurnakan dimulai lagi setelah menemukan puncak yang kebetulan: 2
-+     entry .Phase   tahap tempat sebuah pencarian berada, dari pendakiannya hingga selesai
-+         `Ascent` melipatgandakan jumlahnya; `Boundary` mencari batas SLO secara biner; `Peak` dan
-+         `Knee` memeriksa titik optimal dalam pencarian yang disempurnakan; `Confirmation` mengukur
-+         ulang kandidat selama jendela yang diperpanjang; `StepDown` mundur sekitar 12% setiap kali
-+         dari konfirmasi yang gagal; dan `Done` mengakhiri pencarian.
-+     entry #done   apakah pencarian telah selesai, sehingga tidak ada jendela lagi yang perlu dijalankan
-+     entry #current   jumlah worker untuk menjalankan jendela berikutnya
-+     entry #extended   apakah jendela berikutnya adalah konfirmasi, yang dijalankan tiga kali lebih lama dari target
-+     entry #winner   ordinal jendela pemenang, dengan menghitung setiap jendela yang dicatat mulai dari nol, atau -1
-+         Sapuan biasa, dan pencarian yang tidak satu pun konfirmasinya bertahan, tidak memiliki
-+         pemenang. Sebuah `Stress` menandai baris jendela pemenang dengan `sustained`.
-+     entry #record   mencatat hasil jendela yang baru saja dijalankan dengan `#current` worker
-+         `record(throughput, ok, exhausted)`: throughput jendela itu dalam operasi per nanodetik;
-+         apakah jendela itu layak — tanpa kegagalan, tanpa kehabisan memori, tanpa thrashing, dan
-+         dalam SLO jika ada; serta apakah ia kehabisan memori atau mengalami thrashing, yang
-+         mengakhiri pendakian sapuan biasa. Pencarian kemudian memilih `#current` berikutnya, atau
-+         selesai.
-
-@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
-+       Input hasil stage mencapai JVM dalam sebuah berkas sementara, yang dihapus ketika JVM keluar,
-+       dan bukan pada baris perintahnya, sehingga body boleh men-splice nilai berukuran berapa pun.
-+       Sebuah `NetworkDevice` menyalin berkas itu ke host dengan `scp` dan menghapusnya setelahnya.
-+       Batas `cpus` hanya bersifat anjuran pada macOS, yang tidak memiliki padanan `taskset`.
+@ 0 11 0 1ba869288bec70610f6bfc4decbf1b7c
++   entry #heap   ukuran heap tetap JVM pengukuran, sebagai teks `-Xmx`, atau `Unset` untuk `1g`
++   entry #cpus   berapa banyak prosesor yang boleh digunakan JVM pengukuran, atau `Unset` untuk semuanya
++   entry #Result   tipe hasil sebuah invokasi hasil stage: output itu sendiri
++   entry #Form   bentuk yang dipakai input dan output hasil stage untuk berpindah: `Text`
++   entry #Target   apa yang dihasilkan staging: `Path on Local` dari JAR yang di-deploy
++   entry #Transport   bagaimana nilai yang di-splice dikodekan untuk JVM pengukuran: `Json`
++   entry #apply   memprofilkan body ber-quote selama durasi target, melaporkan metode-metode terpanasnya
++       `profile(name, tags*)(target, frames, inclusive)(body)`: `target` adalah lamanya perekaman,
++       durasi apa pun, yang diskalakan oleh pengali durasi runner; `frames` membatasi berapa
++       banyak metode yang dilaporkan (25 secara bawaan); dan `inclusive` menghitung satu sampel
++       untuk setiap metode berbeda pada stack-nya alih-alih hanya frame teratasnya.

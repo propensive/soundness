@@ -1,5 +1,30 @@
 jiku 2 language
 
+@ 0 15 0 0ea96aedf0812e2d19f9a3aa7ed0397e
++     **集合。** `List`、`Sequence`、`Set`、`Map`、`Ledger` 和 `Array` 是*不透明*类型，
++     不暴露标准库的任何成员。
++     `Array` 的底层是 JVM 数组，包装它没有任何开销；`Sequence` 是 Proscenium 自己的一棵树；
++     `List` 是由 Proscenium 自己的单元组成的链表；而 `Set`、`Map` 和 `Ledger` 是它自己的表。
++     `Buffer` 和 `Queue` 是可变的，并被独占持有：前者是就地增长的序列，后者是有两端的队列。
++     `Chain` 是 Proscenium 自己的惰性序列，其类型说明它尚未求值的部分保留了什么。
++     它们的伴生对象负责构造（`apply`、`empty`、`from`、`fill`、`tabulate`、`range`）、模式支持、
++     宏提升，以及便于 grep 的 `stdlib` 桥接；其他所有操作，如 `map`、`filter`、`fold`、`head`、`at`、
++     `size`、`sort`，都是由类型类驱动的扩展，定义在更上层的库中（`murmuration`、`denominative`、
++     `concordance`、`rudiments`），通过 `import soundness.*` 获得。
++     一套全函数的词汇取代了偏函数的词汇：除非接收者被证明为 `Populated`，`head` 返回 `Optional`；
++     而那些代价与名称不符的操作（`List` 的 `size`、`Chain` 的 `size`）
++     则需要从 `dysasymptotics` 中按名称导入才能使用。
+
+@ 0 10 0 038cde5646ee32e40195b01c4bbe4403
++     不透明集合与其标准库形式之间刻意没有任何方向的隐式转换：转换在成员选择时也会生效，
++     从而悄无声息地恢复整个偏函数 API。
++     跨到标准库或 Java API 时写作 `xs.stdlib`，这是每个接缝处便于 grep 的标记，它会拷贝 `List`，
++     而对 `Sequence`、`Set`、`Map` 或 `Ledger` 则是一个视图；
++     返回时使用伴生对象的 `from` 或 `.to(List)`。
++     可变参数拼接 `f(xs*)` 通过每个集合旁边的 `Spreadable` given，直接作用于不透明集合。
++     不要用 `stdlib` 来规避代价门控：`xs.stdlib.length` 隐藏的正是 `dysasymptotics.linearSize`
++     所要确认的代价；应当打开门控并附上注释说明为何该代价可以接受，或者重新组织代码。
+
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`：由其参数组成的列表，至多十二个时带有 `Populated` 品牌
 +       从一到十二的每种元数各有一个固定元数的重载，
@@ -52,33 +77,71 @@ jiku 2 language
 +   entry .slice   两个 `Int` 索引之间的元素：`excerpt` 的原语
 +   entry .iterator   列表上的标准库迭代器：`Traversable` 的原语
 
-!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
-!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
-!   entry .from   a sequence copied from any `IterableOnce`
-!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
-!       conversion for `.to(Sequence)`.
-!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
-!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
-!       The greppable bridge to a stdlib or Java API.
+@ 0 1 0 1f9ece848229d24007cceb9f49d4c4a9
++ entry .Sequence   一个不可变的索引序列，是 Proscenium 自己的一棵树
+
+@ 0 6 0 14cf01bc380402f40dd6a01ee6a829da
++       `Sequence[element]` 在任意位置读取和在末尾追加的代价都很低，因此与 `List` 不同，索引（`at`、
++       `sec`、`ter`）和 `size` 无需确认代价。
++       它是 Proscenium 自己的一棵树，而不是标准库的 `Vector`，设计与 `List` 相同：成员不可见，
++       词汇来自上层的类型类扩展，构造和 `stdlib` 桥接位于伴生对象中，
++       与 `Vector` 之间没有任何方向的隐式转换。
+
 @ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
 +   entry .apply   `Sequence(a, b, c)`：由其参数组成的序列，至多十二个时带有 `Populated` 品牌
 +   entry .empty   有类型的空序列：`Sequence.empty[Int]`
 +   entry .from   从任意 `IterableOnce` 拷贝得到的序列
 +       从标准库返回的途径，也是唯一的途径：`Sequence` 没有用于 `.to(Sequence)` 的 `factory` 转换。
++   entry .build   `Sequence.build[Int] { buffer => … }`：由代码块添加到 `Buffer` 中的内容组成的序列
++       代码块借到一个独占的 `Buffer`，它写入的内容不经拷贝地作为 `Sequence` 返回。
++   entry .freeze   消耗一个 `Buffer`，不经拷贝地将其元素作为 `Sequence` 返回
++   entry .thaw   一个以某个序列为起点的 `Buffer`，不拷贝该序列
++       缓冲区共享序列的树，只在第一次写入树的某一部分时才拷贝那一部分，因此序列本身永不改变。
++   entry .Shape   序列如何保存其元素：作为引用，或者未装箱地保存在基本类型的数组中
++       `apply`、`empty`、`from`、`build` 和 `map` 的一个上下文值。
++       总能通过内联 given `Shape.shape` 找到一个：元素类型已知时，`Int`、`Long`、`Double`、`Float`、
++       `Short`、`Char`、`Byte` 和 `Boolean` 采用未装箱存储；元素类型只是一个类型参数时，采用引用。
++       无论采用哪一种，序列的读取方式都相同。
++   entry .unboxed   是否每个元素都保存在其自身基本类型的数组中
++   entry .gathering   构建 `Sequence` 的标准库 `Factory`
 +   entry .unapplySeq   `case Sequence(a, b)`：模式支持
-+   entry .stdlib   底层的 `scala.collection.immutable.Vector`，不经拷贝
++   entry .stdlib   作为 `scala.collection.immutable.IndexedSeq` 的序列，是不拷贝任何东西的视图
 +       通往标准库或 Java API 的、便于 grep 的桥接。
++       需要 `Vector` 的用法写作 `sequence.stdlib.toVector`，它会拷贝。
 
-!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
-!   entry .empty   the empty set, typed: `Set.empty[Int]`
-!   entry .from   a set built from any `IterableOnce`, duplicates discarded
-!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
-!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 17 0 1caf419f4f58791f196315ea7f3c867a
++ entry .Buffer   一个就地增长的可变序列，被独占持有
++     `Sequence` 的可变形式：`Buffer[element]()` 创建一个空的，`Sequence.build` 把一个借给代码块，
++     `Sequence.thaw` 由一个序列创建一个。
++     `add` 把元素放在末尾，`prepend` 把元素放在开头；`read(index)` 和 `buffer(index) = element` 按
++     `Int` 索引读取和替换，超出范围时抛出异常，而 `probe(index, absent)` 是全函数；`insert`、
++     `remove`、`pull`、`truncate` 和 `clear` 就地编辑。
++     只有独占引用 `Buffer[element]^` 才能写。
++     `Sequence.freeze` 消耗缓冲区，而 `snapshot()` 让它仍然可用；两者都给出一个 `Sequence`，
++     而不拷贝元素。
++
++ entry .Queue   一个有两端的可变队列，被独占持有
++     `Queue[element]()` 创建一个空的。
++     `add` 把元素放在队尾，`take()` 移除队首的元素；`prepend` 把元素放在队首，
++     `pull()` 移除队尾的元素，代价相同。
++     在空队列上，`take` 和 `pull` 抛出 `NoSuchElementException`。
++     `queue(index)` 读取队首之后第 `index` 个位置上的元素，`probe(index, absent)` 是它的全函数形式。
++
++ entry .Set   一个不可变集合，是 Proscenium 自己的一张表
+
+@ 0 7 0 18c71b6940f904e81c9b3e4e9790924e
++       `Set[element]` 中每个元素只出现一次，且没有顺序，因此它不能被排序、截取或索引：
++       这些操作不存在，而不是给出任意的结果。
++       它通过上层的类型类扩展支持成员判断（`has`）、插入（`:+`）、并集（`concat`）、
++       `intersect` 和 `except`，并且与标准库的集合一样，在元素上是不变的。
++       它是 Proscenium 自己的一张表，而不是标准库的 `Set`，设计与 `List` 相同：成员不可见，
++       构造和 `stdlib` 桥接位于伴生对象中，没有隐式转换。
+
 @ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`：由其参数组成的集合，重复项被丢弃
 +   entry .empty   有类型的空集合：`Set.empty[Int]`
 +   entry .from   从任意 `IterableOnce` 构建的集合，重复项被丢弃
-+   entry .stdlib   底层的 `scala.collection.immutable.Set`，不经拷贝
++   entry .stdlib   作为 `scala.collection.immutable.Set` 的集合，是不拷贝任何东西的视图
 +   entry .factory   在标准库集合上用 `.to(Set)` 构建 `Set`
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
@@ -93,77 +156,77 @@ jiku 2 language
 +   entry .map   函数作用于各元素所得结果的集合：`Mappable` 的原语
 +   entry .iterator   元素上的标准库迭代器：`Traversable` 的原语
 
-@ 2 10 0 0bd3b876435c80bc1292938b8e483de6
-+ entry .switch   `value.switch { case … => … }`：一个由完美哈希到达其分支的 `match`
-+     接受 `match` 的各个分支，并在代码编译时为它们固定的常量找到一个完美哈希，
-+     从而被匹配值直接前往它可能相符的那一个分支，而不必与其他分支逐一检验。
-+     每个分支保留自己的模式、绑定和守卫；与所到达的分支不相符的被匹配值
-+     会前往最后一个分支，如果该分支匹配一切的话。字面量、`t"…"` 文本和
-+     枚举分支都是常量，无论单独出现还是位于元组和 case class 之内。
-+     无法哈希的分支是编译错误，而数量太少、不值得哈希的分支
-+     会被依次匹配。由于它是每个值上的扩展，它会隐藏任何其他名为
-+     `switch` 且不在词法作用域中的扩展；同名的成员则
-+     优先于它。
+@ 0 1 0 00936fb4d8a2f47a1c6cf8915b62892d
++ entry .Map   一个从键到值的不可变映射，是 Proscenium 自己的一张表
 
-@ 13 1 0 0aeb60549f7de37d0709b4c6e0b96007
-+ entry .Solvable   为一个类型说明找不到它的 given 时该怎么办
+@ 0 8 0 11f2bc118dd43f36029ba3596d5054ed
++       `Map[key, value]` 把键与值配对，不承诺任何迭代顺序（`Ledger` 承诺插入顺序）。
++       通过上层的类型类扩展，它用 `at` 按键读取值，由于键可能不存在，结果是 `Optional`；
++       用 `defines` 判断键是否存在；用 `define` 添加或替换；用 `omit` 移除；提供 `keys`（一个 `Set`）
++       和 `values`；`map` 映射其值而保留其键，而 `remap` 把条目作为键值对进行变换。
++       它是 Proscenium 自己的一张表，而不是标准库的 `Map`，在值上是协变的，
++       构造和 `stdlib` 桥接位于伴生对象中，没有隐式转换。
 
-% 14 1 0 0970be5d26d358661e3a45d0c80e0e11
+@ 0 21 0 0018d1b76a9ff55e151d220a0d82f895
++   entry .apply   `Map(k1 -> v1, k2 -> v2)`：由其键值对组成的映射；同一个键以后出现的键值对为准
++   entry .empty   有类型的空映射：`Map.empty[Text, Int]`
++   entry .from   从任意由键值对组成的 `IterableOnce` 构建的映射
++   entry .stdlib   作为 `scala.collection.immutable.Map` 的映射，是不拷贝任何东西的视图
++   entry .factory   在由键值对组成的标准库集合上用 `.to(Map)` 构建 `Map`
++   entry .size   条目的数量，常数时间：`Countable` 的原语
++       伴生对象的原语操作是普通方法，供上层的类型类实例使用；调用点代码使用扩展词汇。
++       `.read` 对不存在的键给出 `null`；返回 `Optional` 的 `at` 位于更上层，在了解 `vacuous` 的库中。
++   entry .nil   映射是否为空：原语
++   entry .defines   某个键是否存在：`Applicable` 的原语
++   entry .at   某个键对应的值，偏函数：原语
++   entry .read   某个键对应的值，若该键不存在则为 `null`：原语
++   entry .define   把某个键设为某个值的映射：`Definable` 的原语
++   entry .omit   去掉某个键的映射：`Omissible` 的原语
++   entry .keys   键，作为 `Set`：原语
++   entry .values   值，作为 `List`：原语
++   entry .concat   合并的两个映射，右侧的条目优先：原语
++   entry .map   对每个值应用一个函数、键保持不变的映射：`Mappable` 的原语
++   entry .iterator   以键值对形式遍历条目的标准库迭代器：`Traversable` 的原语
 
-@ 15 3 0 18e0648b03aa37380fa41ad19344e896
-+       一个被作为上下文值请求的类型，如果它常常因为作者知道的原因而不在场，
-+       就用伴生对象中一个针对它自己的 `Solvable` 实例，
-+       说明对此该怎么办：
+@ 0 1 0 0c41a5fc19f926e60119b58f1c7be762
++ entry .Ledger   一个按插入顺序排列的不可变映射，是 Proscenium 自己的一张表
 
-% 19 1 0 06484b0d5b01cc52136d22bb1ea0fec4
+@ 0 8 0 0c86fffc6142847d060fe477b6a52e4c
++       `Ledger[key, value]` 就是一个承诺按条目首次加入的顺序迭代的 `Map`，而 `Map` 刻意不做这一承诺。
++       它是 Proscenium 自己的一张表：其条目按该顺序排成一行，旁边是记录每个键所在位置的索引，
++       因此无论账簿有多少条目，查找都只需常数时间，而编辑会拷贝账簿，与 `Map` 一样。
++       其词汇与 `Map` 相同：`at`、`defines`、`define`、`omit`、`keys`、`values`，
++       以及保持顺序地对值进行 `map`。
++       `Ledger` 不是 `Map`，也不会转换为 `Map`。
 
-% 20 1 0 08769bb6065cd42c17e71f9bc321a3fe
+@ 0 19 0 1a02fee0355897da03b6bfd3abf65ea7
++   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`：由其键值对按顺序组成的账簿
++   entry .empty   有类型的空账簿：`Ledger.empty[Text, Int]`
++   entry .from   从任意由键值对组成的 `IterableOnce` 按其顺序构建的账簿
++   entry .stdlib   作为 `scala.collection.immutable.SeqMap` 的账簿，是不拷贝任何东西的视图
++   entry .factory   在由键值对组成的标准库集合上用 `.to(Ledger)` 构建 `Ledger`
++   entry .size   条目的数量：`Countable` 的原语
++       伴生对象的原语操作是普通方法，供上层的类型类实例使用；调用点代码使用扩展词汇。
++   entry .nil   账簿是否为空：原语
++   entry .defines   某个键是否存在：原语
++   entry .at   某个键对应的值，偏函数：原语
++   entry .read   某个键对应的值，若该键不存在则为 `null`：原语
++   entry .define   把某个键设为某个值的账簿，若该键已存在则保持其位置：原语
++   entry .omit   去掉某个键的账簿：原语
++   entry .keys   键，作为按插入顺序排列的 `List`：原语
++   entry .values   值，作为按插入顺序排列的 `List`：原语
++   entry .concat   合并的两个账簿，右侧的条目被追加或覆盖原有条目：原语
++   entry .map   对每个值应用一个函数、保持顺序的账簿：原语
++   entry .iterator   按插入顺序遍历条目的标准库迭代器：原语
 
-% 22 1 0 16cceb25909e0b0f09a18816a3a067ec
+@ 0 12 0 16bf1140e673d04f130977070b116e65
++ entry .Sized   值类型中的长度证明：`Array[Byte]^{} & Sized[512]`
++     `Populated` 在固定布局数据上的对应物——512 字节的 tar 头部、八个方位的罗盘方位图。
++     `Sized[length]` 是细化 `Any { type Length = length }`，有三种产生方式：带*字面量*数量的 `Array.fill` 和 `Array.tabulate`（以及 `Data.fill`）在构造时给结果打上品牌；固定某种布局的生产者在其结果上声明该品牌；而 concordance 的 `sized[n]` 对一个值的长度检查一次并记录下来，就像 `occupied` 记录非空性一样。
++     于是，小于该长度的字面量序数在构造上就是受限的：在 `Sized[n]` 接收者上以字面量序数调用 `apply`，会在编译时判定边界，因此读取是全函数，而超出范围的字面量是编译错误。
++     长度是类型层面的 `Int`，因此 `scala.compiletime.ops.int` 可以组合证明：两个有长度证明的数组经 `Array.concat` 得到 `Sized[left + right]`。
 
-% 24 1 0 0f32608160c63e9d1ae9edcc6892ee0b
-
-% 25 1 0 1969682e38dc8ad61b2800d7bcab8bb6
-
-% 26 1 0 08a86c6d1948d8e8046cd7423cfe72d7
-
-% 27 1 0 1aeab248c86031361747f3a4ca6d670e
-
-@ 29 16 0 1a1c8cdcedb1af0b0a3fa0489dd3c97b
-+       该实例从不是对这个类型本身的搜索的候选项，因此它丝毫不改变解析的结果。
-+       只有解释失败搜索的东西才会读取它：
-+       Frontier 的兜底 given `explainMissingContext` 会查找所寻找类型的 `Solvable`，
-+       以及其候选项未能满足的每个要求的同类实例，
-+       并以这段文本作为消息的开头。与 `@implicitNotFound` 消息不同，这段文本可以是构造出来的：
-+       它是在编译缺少该值的代码时从 given 中读取的，不运行任何东西来计算它，
-+       因此该 given 必须是 `transparent inline`，其文本在内联之后必须是字面量。
-+       也就是直接写出的文本、由字面量和 `.name` 拼成的文本，
-+       或由宏算出的文本。
-+   entry .apply   `Solvable[self](text)`：以一段文本为说明的实例
-+   entry .name   `Solvable.name[subject]`：类型按其书写形式的名称，作为字面量
-+       用于指名其所涉类型的文本，例如 given 的某个类型参数：
-+       `Solvable("there is no verse in "+Solvable.name[metre])`。
-+   entry .named   `.name` 背后的宏
-+   entry #Self   该实例解释其缺失的类型
-+   entry #text   对缺失该怎么办
-
-@ 46 9 0 14d5d9593b4348dc067ad1bdc2653a3c
-+ entry .Switchable   说明一个类型的哪些模式是 `switch` 可以哈希的常量
-+     `switch` 宏在展开时，会为分支中每个类型为 `T` 的位置查询 `T is Switchable`：
-+     `constant` 读取一个模式的树，如果它是常量，就给出它所固定的字；`word` 给出
-+     从运行时的值计算同一个字的代码；而 `cost` 说明对这样一个常量的一次检验
-+     会让 `match` 付出多少代价，其中比较两个整数的代价为一。对于相等的值，
-+     这两个字必须一致。实例由编译器加载并运行，因此它必须是一个
-+     在对其类型使用 `switch` 的代码之前编译的对象。伴生对象中有
-+     各整数类型、`Char`、`Boolean`、`String` 和枚举的实例；`Text`
-+     有它自己的实例。
-
-@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
-+ entry .tailrec   `scala.annotation.tailrec`，重新导出
-+ entry .targetName   `scala.annotation.targetName`，重新导出
-+ entry .StaticAnnotation   `scala.annotation.StaticAnnotation`，重新导出：用户注解的基类
-+ entry .missingContext   `scala.annotation.implicitNotFound` 的改名：缺少 given 时的消息
-+     在类型类或 given 的类型上标注 `@missingContext("…")`，设定找不到实例时报告的错误。
-+ entry .uncheckedVariance   `scala.annotation.unchecked.uncheckedVariance`，重新导出
-+ entry .uncheckedCaptures   `scala.annotation.unchecked.uncheckedCaptures`，重新导出
-+ entry .uncheckedStable   `scala.annotation.unchecked.uncheckedStable`，重新导出
+@ 0 5 0 0443d6200b646b2e10b1be9efbca1eaf
++ entry .unexported   把顶层定义标记为有意不出现在 `soundness` 总括包中
++     一个注解，用于这样的模块、扩展方法或辅助函数：其简单名称会与总括包中另一个库的名称冲突，或者它是一个通过自身库的导入访问的编译时或内部辅助函数。
++     生成导出的工具读取它，并跳过被注解的定义。

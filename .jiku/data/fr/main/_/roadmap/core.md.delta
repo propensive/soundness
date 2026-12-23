@@ -1,113 +1,42 @@
 jiku 2 language
 
-@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
-+ Les bibliothèques standard sont donc tenues derrière une frontière unique. Une bibliothèque
-+ fournit les structures de données, avec des API totales, fait de la mutation d'un tableau une
-+ chose que vérifie le compilateur, et met cette surface choisie dans la portée partout, à la place
-+ des valeurs par défaut habituelles. Chaque autre bibliothèque est écrite contre elle. Le chantier
-+ est terminé lorsque les bibliothèques standard sont hors de vue partout ailleurs : dans les
-+ signatures, dans les traces de pile et dans les valeurs affichées.
-
-@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
-+ ## Des collections propres à la plateforme
-
-@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
-+ Soundness ne repose sur aucune collection des bibliothèques standard de Java ou de Scala, sauf à
-+ une frontière. Une frontière est un endroit où une valeur est remise à du code que Soundness ne
-+ possède pas, ou reçue de lui : une API du JDK ou du compilateur, une bibliothèque tierce, un rival
-+ dans un benchmark. Une collection la franchit par un pont unique, que l'on peut retrouver par son
-+ nom, et nulle part ailleurs une bibliothèque ne détient, ne construit ni ne renvoie une collection
-+ standard, que ce soit dans ses signatures ou dans son stockage de travail.
-
-@ 11 1 0 093461fba4b162980dc6ea38875553dc
-+ Il en découle trois conditions, et chacune est un engagement de ce chantier.
-
-@ 13 16 0 14be1be11865f5bd0977c8213916c428
-+ - **Chaque usage est couvert.** Une bibliothèque qui a besoin d'une structure absente de la
-+   plateforme n'a rien d'autre à utiliser qu'une structure standard ; la plateforme fournit donc
-+   toutes celles dont ses bibliothèques ont besoin : des listes chaînées et paresseuses, des
-+   séquences indexées, des tampons extensibles, des maps et des ensembles hachés, ordonnés par
-+   insertion ou triés, des files, et les tables spécialisées qui se trouvent en dessous.
-+ - **Rien n'est perdu en vitesse.** Une collection propre à la plateforme est au moins aussi
-+   rapide que la collection standard qu'elle remplace, dans chaque opération sur laquelle compte
-+   une bibliothèque, et un benchmark contre cette collection le montre. Une structure plus lente
-+   n'est pas terminée, et ne remplace rien tant qu'elle ne l'est pas.
-+ - **Le plus haut niveau de sûreté, avant tout dans le code concurrent.** Une collection immuable
-+   est une valeur pure, que n'importe quel nombre de threads peut lire. Une collection mutable est
-+   détenue de façon exclusive, et le compilateur le vérifie : elle est remplie par un seul
-+   propriétaire, transmise tout entière, ou gelée, sans copie, en sa forme immuable. Une
-+   collection dans laquelle plusieurs threads écrivent n'est pas une collection différente. C'est
-+   la même collection exclusive, dans une cellule qui la prête à un seul thread à la fois, et le
-+   contrôle des captures l'empêche de quitter le bloc auquel elle a été prêtée. La plateforme n'a
-+   donc besoin d'aucune variante concurrente de chaque structure, et aucune bibliothèque ne peut
-+   recevoir une collection mutable dans laquelle un autre thread écrit encore.
-
-@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
+@ 0 3 0 1faf7e674cd3ec761b4b68255e9d6da7
 + La frontière existe, et chaque bibliothèque compile contre elle. La couche de méthodes de
 + redirection qui permettait à l'ancien code de continuer à compiler pendant la transition a été
 + vidée et supprimée.
 +
-+ La liste chaînée, la liste paresseuse, la map, l'ensemble et la map ordonnée par insertion sont
-+ des structures propres à la plateforme, tout comme la map, l'ensemble et la map ordonnée mutables
-+ à partir desquels chacune des trois dernières est gelée. Une map construite en une seule étape
-+ est une table plate, avec des formes non boxées pour les clés et les valeurs primitives, et une
-+ map dont les clés sont connues à l'avance se lit par un hachage parfait. Une map ou un ensemble
-+ mutable peut être partagé entre threads dans une cellule qui le prête sous un verrou. La séquence
-+ indexée est la dernière des collections de la plateforme à être, en dessous, une collection
-+ standard.
+
+@ 2 0 0 00669297ca0b30a90e3348ea06bfbe68
++ La liste chaînée, la liste paresseuse, la séquence indexée, la map, l'ensemble et la map ordonnée
++ par insertion sont les structures propres à la plateforme, tout comme la map, l'ensemble et la map
++ ordonnée mutables à partir desquels chacune des trois dernières est gelée. Une map construite en
++ une seule étape est une table plate, avec des formes non boxées pour les clés et les valeurs
++ primitives, et une map dont les clés sont connues à l'avance se lit par un hachage parfait. Une
++ map ou un ensemble mutable peut être partagé entre threads dans une cellule qui le prête sous un
++ verrou. La séquence indexée est un vecteur à base relâchée, qui garde les éléments primitifs non
++ boxés. Sa forme mutable, détenue de façon exclusive, écrit sur place à chaque extrémité et à
++ n'importe quelle position, et se gèle en la forme immuable, ou se dégèle à partir d'elle, en temps
++ constant. Aucune des collections de la plateforme n'est, en dessous, une collection standard.
 +
 + À l'intérieur des bibliothèques, les collections standard restent courantes comme stockage de
 + travail. Environ deux cents fichiers source importent directement une collection Scala, environ
-+ cent cinquante utilisent un tampon extensible des bibliothèques Scala ou Java, une cinquantaine
-+ nomment une collection Java, et près de quarante une collection concurrente. Les boucles qui
++ quatre-vingt-dix utilisent un tampon extensible des bibliothèques Scala ou Java, une cinquantaine
++ nomment une collection Java, et environ quarante une collection concurrente. Les boucles qui
 + comptent un indice entier restent courantes dans les couches les plus basses, là où la vitesse
 + compte le plus.
++
 
-! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
-! platform's own structures, and so are the mutable map, set and ordered map that each of the
-! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
-! primitive keys and values, and a map whose keys are known in advance is read through a perfect
-! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
-! The indexed sequence is the last of the platform's collections that is a standard one
-! underneath.
-!
-! Inside the libraries the standard collections are still common as working storage. About two
-! hundred source files import a Scala collection directly, about a hundred and fifty use a
-! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
-! forty a concurrent one. Loops that count an integer index are still common in the lowest
-! layers, where speed matters most.
-!
 @ 0 16 0 113bc49f117d7aa21725f0c99f97aa7a
 
-! The structures that are missing come first, because each new library that needs one adds to the
-! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
-! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
-! immutable sequence in constant time; that form is the growable buffer, and it replaces the
-! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
-! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
-! keyed by identity or held weakly (`core-8`).
 @ 0 10 0 0975e37e532c66bd190d1221b0ebff07
 + Les structures qui manquent viennent en premier, car chaque nouvelle bibliothèque qui a besoin de
-+ l'une d'elles alourdit la dette. La séquence indexée devient un vecteur à base relâchée propre à
-+ la plateforme (`core-7`). Il a une forme mutable, détenue de façon exclusive, qui ajoute et met à
-+ jour sur place et se gèle en la séquence immuable en temps constant ; cette forme est le tampon
++ l'une d'elles alourdit la dette. La forme mutable de la séquence indexée est le tampon
 + extensible, et elle remplace les tampons standard, qui sont les plus nombreux des usages
-+ restants. La map et l'ensemble triés suivent (`core-1`), puis la file, la file à double
-+ extrémité, l'ensemble de bits et les tables indexées par identité ou détenues faiblement
-+ (`core-8`).
-
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
-+ Le code concurrent vient ensuite (`core-9`). La cellule qui prête une map ou un ensemble mutable
-+ à un seul thread à la fois devient une cellule unique pour toute collection exclusive, et un
-+ canal transporte des valeurs entre tâches là où le fait aujourd'hui une file bloquante. Avec
-+ cela, les collections concurrentes des bibliothèques standard n'ont plus rien à faire, et une
-+ table sans verrou propre à la plateforme n'est écrite que là où un benchmark montre que le
-+ verrou est la limite.
-
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
-+ Chaque remplacement est mesuré au moment où il est fait (`core-10`) : chaque collection a un
-+ benchmark contre la collection standard qu'elle remplace, conservé à chaque commit, et aucune
-+ n'est plus lente. Une fois les structures en place et mesurées, les usages restants sont
-+ supprimés (`core-3`), jusqu'à ce qu'une collection standard n'apparaisse plus qu'à une
-+ frontière. La réponse pour les collections mutables est une mutabilité sûre, vérifiée par le
-+ compilateur, et non un repli à tout prix sur des structures immuables.
++ restants (`core-7`). La map et l'ensemble triés suivent (`core-1`), puis la file, le tas,
++ l'ensemble de bits et la table détenue faiblement (`core-8`). Une table indexée par identité n'en
++ fait pas partie : un `Registry` ou un `Pool` en est une lorsqu'on lui donne `identityEquality`. La
++ file est déjà là : `Queue` est un anneau du genre même de ses éléments, si bien qu'elle a deux
++ extrémités sans rien de plus, bien qu'aucune bibliothèque n'ait encore besoin de la seconde. Une
++ classe exclusive en tient une dans un champ, comme la machine HTTP/2 tient les identifiants de ses
++ flux, non boxés. Les files qui restent sont partagées entre threads et attendent le canal
++ (`core-9`), ou se trouvent dans des classes qui ne sont pas exclusives.

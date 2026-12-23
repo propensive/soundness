@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 2 0 1102977823cc15f41ff9a35e804354b7
++ Le contenu arrive souvent sans étiquette fiable, et doit être reconnu à partir de ses octets. Un
++ motif `Media["…"]` le fait pour un flux, lu au moyen d'un `Cursor`, et lie une `Detection` :
+
+@ 0 3 0 0699d64681fcad4a13dd596086a6a18f
++ Chaque niveau est un sous-type du précédent — `Certain <: Likely <: Plausible` — : exiger au
++ moins une certitude revient donc à poser une borne. Un second argument de type du motif impose
++ cette exigence au détecteur, et une méthode l'impose à une `Detection` qu'elle reçoit :
+
+@ 0 5 0 1dc5d87fb3e4c4ab13c53cb639c4211b
++ Certains formats sont identifiés par quelque chose qu'une lecture vers l'avant ne peut atteindre
++ — un fichier ZIP par l'index situé à sa fin. Les mêmes motifs reconnaissent un contenu à accès
++ aléatoire, un `Expanse` ou des `Data` en mémoire, et là un détecteur peut regarder n'importe où.
++ Un détecteur déclare l'accès dont il a besoin, et un même type de média peut avoir les deux
++ sortes, établissant des choses différentes. C'est le cas de ZIP : `zipDetectable` lit un flux,
++ et ne peut voir que s'il commence comme la plupart des archives, tandis que `zipIndexDetectable`
++ trouve l'index :
+
+@ 0 4 0 0c76af671c7a56241bc4cd29ca282372
++ Le type indique la certitude, et le détecteur doit la mériter : `Likely` seulement pour la
++ structure que la spécification du format désigne comme identifiante, et `Certain` seulement pour
++ un détecteur qui lit et valide tout — ce qui, sur un flux, signifie tout garder en mémoire
++ jusqu'à ce que le détecteur rende la main.

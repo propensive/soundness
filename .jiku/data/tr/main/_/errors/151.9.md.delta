@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1869054947669cdb1e8096ec9082a0e8
++ Phalanx'ın `simd` makrosu tarafından, bir döngü float ya da double şeritlerinin `total` değerini
++ hesapladığında ya da birikimli `totals` değerlerini tuttuğunda ve `simdPermits.permitReassociation`
++ kapsamda olmadığında derleme zamanında bildirilir.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 094ba4b4f37da81c1dbd63d6833755cc
++ Döngüyü kırın ya da döngülü graflarda tanımlı bir soru sorun. `cycle`, işlemek yerine
++ denetlemeyi tercih eden kod için, hata bildirmeden bir döngü arar.

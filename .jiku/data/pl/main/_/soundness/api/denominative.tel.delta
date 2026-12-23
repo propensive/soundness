@@ -1,78 +1,23 @@
 jiku 2 language
 
-@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
-+     To potwierdzenie jest trzecią ideą. Operacja jest *dysasymptotyczna*, gdy jej koszt rośnie z
-+     danymi spoza jej podmiotu: `size` jest darmowe na `Sequence`, ale na `List` to przejście,
-+     `last` na `List` idzie do jej końca, `at` na `List` idzie od jej początku, a `size` na `Chain`
-+     wymusza cały strumień i może nigdy nie wrócić. Takie instancje przyjmują zwykły typ znacznikowy
-+     na pozycji `using` – `Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`, `UnboundedSize`,
-+     `LinearScan` – a plik wyraża zgodę, importując odpowiedni given z pakietu `dysasymptotics` *po
-+     nazwie* (`import dysasymptotics.linearSize`; import wieloznaczny nie wprowadza givenów do
-+     zasięgu), najlepiej w bloku, który akceptuje koszt, z komentarzem mówiącym, dlaczego jest on
-+     dopuszczalny. Każde potwierdzenie da się znaleźć grepem, a `nil` nigdy nie jest bramkowane.
-+     `.stdlib.length`, które omija bramkę, ukrywa koszt; zamiast tego należy otworzyć bramkę.
+@ 0 1 0 10211531a32a3af31a173c2d40d4afeb
++       label Dostęp pozycyjny to inne potwierdzenie
 
-% 0 1 0 132eba1d1d0303f105891c4544b44726
-
-@ 0 15 0 0726ad8c53eab7a717e73f1747f58379
-+         Typ, który eksportuje `denominative.Span`, wraz z obiektem towarzyszącym
-+         zawierającym konstruktory. Każdy konstruktor maskuje swoje pola do ich szerokości, więc
-+         wiersz lub kolumna spoza zakresu są obcinane, a nie odrzucane.
-+     entry .Mode   które pola niesie `Span`: `Empty`, `Offset`, `Line`, `Lines` lub `Area`
-+         Wyliczenie, porównywalne przez `==`. `Empty` to brak; `Offset` to przesunięcie
-+         znakowe i długość; `Line` – wiersz, kolumna i długość; `Lines` – wiersz początkowy i
-+         liczba wierszy; `Area` – wiersz i kolumna początkowe oraz wiersz i kolumna końcowe.
-+     entry .empty   span, który nie zapisuje żadnej pozycji, same bity zerowe
-+     entry .offset   `Span.offset(start, length)`: `length` znaków od przesunięcia `start`, dla źródła bez wierszy
-+     entry .line   `Span.line(line, column, length)`: `length` znaków w obrębie jednego wiersza
-+     entry .lines   `Span.lines(startLine, lineCount)`: ciąg całych wierszy
-+     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`: obszar obejmujący wiele wierszy
-+         Wiersz końcowy jest przechowywany jako różnica względem początkowego, więc wiersz
-+         końcowy przed początkowym jest traktowany jak wiersz początkowy.
-+   entry .Coextent   nieprzezroczysty token równego rozmiaru, reprezentowany przez wspólny rozmiar
-
-@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
-+       Instancje istnieją dla `Sequence` i `IndexedSeq` z biblioteki standardowej, bez
-+       bramkowania; dla `List` za `dysasymptotics.linearAccess`, ponieważ przebudowuje prefiks; i
-+       dla zamrożonej tablicy, `Map` i `Ledger` za `dysasymptotics.linearEdit`, ponieważ każda
-+       edycja kopiuje całą kolekcję.
-
-@ 0 8 0 10295d0542f8762d15f06f247eaefc78
-+   entry #define   wartość z `result` przy `index`
-+   entry .sequence   `Sequence` z jedną zastąpioną pozycją; bez zmian, jeśli liczba porządkowa jest poza zakresem
-+   entry .frozenArray   świeża zamrożona tablica z jedną zastąpioną pozycją; wymaga `dysasymptotics.linearEdit`
-+       Wymaga `ClassTag` dla elementu. Kopia jest świeża, więc jej zamrożenie nie wymaga dowodu.
-+   entry .list   `List` z jedną zastąpioną pozycją, z przebudową prefiksu; wymaga `dysasymptotics.linearAccess`
-+   entry .indexedSeq   `IndexedSeq` z biblioteki standardowej z jedną zastąpioną pozycją
-+   entry .map   `Map` z kluczem ustawionym na wartość, dodanym, jeśli go brak; wymaga `dysasymptotics.linearEdit`
-+   entry .ledger   `Ledger` z kluczem ustawionym na wartość, nowy klucz na końcu; wymaga `dysasymptotics.linearEdit`
-
-@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
-+       Odwrotność `define`, stojąca za `xs.omit(index)` z rudiments. Jest osobną klasą typów,
-+       ponieważ kształty łączone i sekwencyjne nie mogą jej uczciwie zaoferować: usunięcie
-+       pozycji przesuwa każdy późniejszy indeks, więc `List` i `Sequence` nie mają instancji, a
-+       `omit` się na nich nie kompiluje. Wyjątkiem jest zamrożona tablica, ponieważ każda jej
-+       edycja i tak kopiuje całą tablicę, więc usunięcie miejsca kosztuje tyle co `define`; jest
-+       bramkowane tym samym `dysasymptotics.linearEdit`, podobnie jak instancje dla `Map` i
-+       `Ledger`. Liczba porządkowa spoza zakresu lub nieobecny klucz zwracają wartość bez zmian.
-
-@ 0 4 0 18f3c9b6a3c1ae5a0b1907904386f8a9
-+   entry #omit   wartość bez elementu przy `index`
-+   entry .frozenArray   świeża zamrożona tablica krótsza o jedno miejsce; wymaga `dysasymptotics.linearEdit` i `ClassTag`
-+   entry .map   `Map` bez klucza; wymaga `dysasymptotics.linearEdit`
-+   entry .ledger   `Ledger` bez klucza, z zachowaniem porządku pozostałych; wymaga `dysasymptotics.linearEdit`
-
-@ 0 3 0 0b6c107c7afb450210658f5f1e098024
-+       Instancje: `Sequence` (zamortyzowane O(1)), `Text` i `IndexedSeq` z biblioteki standardowej,
-+       bez bramkowania; `List` i zamrożona tablica za `dysasymptotics.linearEdit`, ponieważ każda
-+       kopiuje całą swoją strukturę; oraz `Chain` za `dysasymptotics.unboundedSize`.
-
-@ 0 8 0 10a735976da352f310efc5645b660277
-+   entry #lead   wartość bez ostatniego elementu
-+   entry .sequence   `Sequence` bez ostatniego elementu, w zamortyzowanym O(1)
-+   entry .text   `Text` bez ostatniego `Char`
-+   entry .indexedSeq   `IndexedSeq` z biblioteki standardowej bez ostatniego elementu
-+   entry .list   `List` bez ostatniego elementu, z kopiowaniem jej szkieletu; wymaga `dysasymptotics.linearEdit`
-+   entry .frozenArray   świeża zamrożona tablica krótsza o jedno miejsce; wymaga `dysasymptotics.linearEdit` i `ClassTag`
-+       Pusta tablica obcina się do pustej tablicy.
-+   entry .chain   `Chain` bez ostatniego elementu; wymaga `dysasymptotics.unboundedSize`
+@ 0 15 0 0bb281dacdf51f2002966e5592050719
++   entry #contains   czy indeks jest poprawny dla wartości: w zakresie lub obecny klucz
++   entry #access   element przy indeksie, o którym już wiadomo, że jest poprawny
++       Bez sprawdzania: wywołane z niepoprawnym indeksem może zgłosić wyjątek. Należy po nie
++       sięgać przez `apply`, `at` lub `pick` z rudiments, które najpierw sprawdzają lub
++       dowodzą indeks.
++   entry .frozenArray   zamrożona `Array[e]^{}` odczytywana przy liczbie porządkowej, przez sprawdzenie granic i niesprawdzany odczyt
++   entry .sizedFrozenArray   zamrożona tablica `Sized[length]` odczytywana przy zmiennej liczbie porządkowej
++       Literałowy indeks do tablicy `Sized` jest sprawdzany w czasie kompilacji i nigdy nie
++       dociera do tej instancji; zmienna liczba porządkowa to nadal odczyt ze sprawdzaniem
++       granic, dający `Optional`.
++   entry .indexedSeq   `IndexedSeq` z biblioteki standardowej odczytywany przy liczbie porządkowej
++   entry .sequence   `Sequence` odczytywana przy liczbie porządkowej, w praktycznie stałym czasie
++   entry .list   `List` odczytywana przy liczbie porządkowej przez przejście od początku; wymaga `dysasymptotics.linearAccess`
++   entry .text   `Text` odczytywany przy liczbie porządkowej, dający `Char` (jednostkę kodową UTF-16)
++   entry .map   `Map` odczytywana przy kluczu, dająca jego wartość
++   entry .ledger   `Ledger` odczytywany przy kluczu, dający jego wartość
++   entry .hashMap   mutowalna `HashMap` odczytywana przy kluczu, dająca jego wartość

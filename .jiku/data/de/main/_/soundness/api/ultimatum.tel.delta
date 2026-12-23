@@ -1,46 +1,8 @@
 jiku 2 language
 
-@ 0 7 0 12458e891ff356011912d13edeb3df23
-+     _Ultimatum_ zeichnet eine Terminal-Benutzeroberfläche so, wie eine Layout-Engine ein
-+     Fenster zeichnet: Ein Baum von **Teilfenstern** wird gegen die Größe des Terminals zu
-+     Rechtecken gelöst, jedes Teilfenster zeichnet in sein eigenes Rechteck, und eine
-+     Ereignisschleife — das **Formular** — löst neu und zeichnet neu, während der Benutzer
-+     tippt, das Terminal seine Größe ändert oder eine Hintergrundaufgabe ändert, was ein
-+     Teilfenster zeigt. Es reicht keinen Cursor und keinen Bildschirm heraus; es gibt jedem
-+     Teilfenster einen auf sein Rechteck beschränkten `Tui.Extent`, der sowohl ein `Board` zum
-+     Zeichnen als auch ein `Stdio` ist, sodass ein bloßes `Out.println` im Rumpf eines
-+     Teilfensters in diesem Teilfenster landet und nirgendwo sonst.
+@ 0 1 0 13bebed8b41f54dc1ce69df31fba7a0a
++     Die Bibliothek hat zwei Komponenten, und eine Anwendung nimmt nur die, die sie braucht:
 
-@ 0 6 0 047240f2c608ff8418bb80f8cc3f3764
-+     Tab wechselt den Fokus zwischen den Feldern, Escape oder Ctrl-C beendet das Formular,
-+     und jedes andere Ereignis geht an das fokussierte Feld. Das Layout ist _reaktiv_: Eine
-+     `Tui.Fixture` meldet bei jedem Lösen die Größe, die ihr aktueller Inhalt braucht, sodass ein
-+     Editor, der auf eine zweite Zeile umbricht, seine Geschwister nach unten schiebt, eine
-+     Tabelle, deren Daten sich geändert haben, ihre Spalten neu aushandelt, und ein
-+     `Tui.Panes`-Container, an den während des laufenden Formulars angefügt wird, es neu
-+     kachelt. Eine `Tui.Reading`-Zelle, der aus einer Hintergrundaufgabe zugewiesen wird,
-+     zeichnet die Anzeige neu, die sie darstellt.
-
-!     - `ultimatum.core` — the layout model (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
-!       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), the DSL (`panel`, `editor`, `menu`, `scrolling`,
-!       `stack`, `strip`, `grid`, `border`), the drivers (`conduct`, `layout`, `paint`,
-!       `Tui.Form`), the surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), the
-!       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), the
-!       animation clock `Tui.Tick`, and the inline-rendering policies `Tui.Block.Anchoring`,
-!       `Tui.Block.Growth` and `Tui.Block.Shrink` with their choice packages.
-!     - and, also in `ultimatum.core`, the gauges — spinners, progress bars, meters, sparklines, counters, timers
-!       and step indicators, chosen by the _type_ of the status they display (`Tui.Fraction`,
-!       `Tui.Reckoning`, `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
-!       `Sequence[Double]`, `Sequence[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
-!       a `Tui.Reading` cell and shown with `gauge` in a layout, `whilst` at the cursor for the
-!       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
-!       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
-!       character repertoire by `Gauging`, each an independent import; it depends on
-!       `aviation` and `quantitative` for durations and byte quantities, which is why it is
-!       a separate component.
-!     - `ultimatum.tables` — `TableFixture` and `tabular`, an escritoire `Tabulation` as a
-!       live pane which lays its columns out afresh at every width; separate so that
-!       `escritoire` is not imposed on every user of the core.
 @ 0 20 0 0167888af99567ea180d071f5e09b6bd
 +     - `ultimatum.core` — das Layoutmodell (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`,
 +       `Tui.Arrangement`, `Tui.Frame`, `Tui.Placement`, `Tui.Region`), die DSL (`panel`,
@@ -60,866 +22,54 @@ jiku 2 language
 +       Design wird durch das `Gaugeable`-given im Geltungsbereich gewählt, die Farben durch
 +       eine `Gaugeable.Palette` und das Zeichenrepertoire durch `Gauging`, jeweils ein
 +       unabhängiger Import; es hängt für Dauern und Bytemengen von `aviation` und
-+       `quantitative` ab, weshalb es eine eigene Komponente ist.
++       `quantitative` ab, sodass auch die Kernkomponente von ihnen abhängt.
 +     - `ultimatum.tables` — `TableFixture` und `tabular`, eine escritoire-`Tabulation` als
 +       Live-Teilfenster, das seine Spalten bei jeder Breite neu anordnet; getrennt, damit
 +       `escritoire` nicht jedem Benutzer des Kerns aufgezwungen wird.
 
-!     Everything is exported to the `soundness` umbrella, and the choice packages merge with
-!     the umbrella's own; `border` is the one DSL constructor the umbrella does not currently
-!     forward, so it is reached as `ultimatum.border`. The interactive drivers run inside
-!     profanity's `interactive` session, and so need a `Monitor` (from `supervise`) and a
-!     `Probate`; the in-memory surfaces (`Tui.Screen(width, height)`,
-!     `Tui.Block(width, height)`, `Tui.FlowExtent`) need only a `Stdio`, which is how the layout
-!     is tested without a terminal.
 @ 0 6 0 09ff14662550053b108c87cc161256f8
 +     Alles wird in das Umbrella-Modul `soundness` exportiert, und die Auswahlpakete
-+     verschmelzen mit denen des Umbrella-Moduls; `border` ist der eine DSL-Konstruktor, den
-+     das Umbrella-Modul derzeit nicht weiterleitet, sodass er als `ultimatum.border` erreicht
-+     wird. Die interaktiven Treiber laufen innerhalb der `interactive`-Sitzung von
++     verschmelzen mit denen des Umbrella-Moduls. Die interaktiven Treiber laufen innerhalb der `interactive`-Sitzung von
 +     profanity und brauchen daher einen `Monitor` (von `supervise`) und ein `Probate`; die
 +     Oberflächen im Speicher (`Tui.Screen(width, height)`, `Tui.Block(width, height)`,
 +     `Tui.FlowExtent`) brauchen nur ein `Stdio`, womit das Layout ohne Terminal getestet wird.
 
-% 0 2 0 02c3e2eae7c9c7f508b65ec60edbb44e
-
-@ 0 8 0 0af373342d66e3781c22a63a421266d8
-+       `conduct(mode)(pane)` treibt ein `Tui.Form` über dem Terminal der umschließenden
-+       `interactive`-Sitzung an: Es löst das Layout, zeichnet jedes Teilfenster und läuft dann
-+       in einer Schleife über die Ereignisse des Terminals, bis Escape oder Ctrl-C (oder
-+       Ctrl-D) es beendet. Tab wechselt den Fokus zwischen den fokussierbaren Fixtures
-+       (`editor`, `menu`, `scrolling`), verfolgt über ihre Identität, sodass der Fokus ein
-+       davor eingefügtes Teilfenster übersteht; jeder andere Tastendruck geht an die
-+       fokussierte Fixture; ein `Terminal.Info.WindowSize` kachelt das Layout auf die neue
-+       Größe neu; und ein `Terminal.Info.Redraw` — den eine Änderung von `Tui.Panes`, eine
-+       Aktualisierung von `Tui.Reading`, ein `TableFixture#refresh` oder ein Animationstakt
-+       in die Ereigniswarteschlange stellt — zeichnet neu.
-
-@ 0 6 0 078e68b0910b79690ef0870c3f2f7b15
-+       Es braucht ein `Terminal` (von `interactive`), einen `Monitor` (von `supervise`) und
-+       ein `Probate` für die Aufgabe des verzögerten Neuzeichnens sowie je eine Richtlinie
-+       `Tui.Block.Anchoring`, `Tui.Block.Growth` und `Tui.Block.Shrink`, jede mit einem
-+       Standardwert in ihrem Begleitobjekt und überschrieben durch den Import eines given aus
-+       `inlineAnchoring`, `inlineGrowth` oder `inlineShrink`. Ein Layout mit einer animierten
-+       Anzeige stellt einen Timer auf die kürzeste Periode, die eine seiner Fixtures
-+       verlangt; ein Layout aus statischen Teilfenstern stellt keinen und ist rein
-+       ereignisgesteuert.
-
-@ 0 4 0 1f0b3ed991b53e4b1faec3d92227d80b
-+       Der Einstiegspunkt heißt `conduct` statt `form`, weil der HTML-Formular-Renderer von
-+       telekinesis im Umbrella-Modul `soundness` den Namen `form` belegt; die Klasse, die er
-+       antreibt, behält den Namen `Tui.Form`.
-+   refer ultimatum.Tui.Form
-
-@ 0 7 0 1b26fd8286a3dbe100b9e309510588a0
-+ entry .layout   gibt ein Layout aus Teilfenstern einmal als statischen Block am Cursor aus
-+     `layout(pane)` löst den Baum aus Teilfenstern und zeichnet ihn in einen `Tui.Block` über
-+     dem Terminal der Sitzung, stellt ihn als Block von der Höhe dar, die sein Inhalt braucht,
-+     und lässt den Cursor auf einer neuen Zeile darunter — eine einmalige Darstellung ohne
-+     Ereignisschleife, für einen Bericht oder eine Zusammenfassung, die gezeichnet und dann
-+     wie jede andere Ausgabe weggescrollt wird. Es braucht ein `Terminal` und die drei
-+     Inline-Richtlinien (`Tui.Block.Anchoring`, `Tui.Block.Growth`, `Tui.Block.Shrink`),
-+     deren Standardwerte aus ihren Begleitobjekten kommen.
-
-@ 0 8 0 02525efa431dc28c184b9fd117ad9526
-+ entry .paint   löst einen Baum aus Teilfenstern einmal gegen ein `Board` und zeichnet jedes Blatt in sein Rechteck
-+     `paint(root, pane)` ist der Zeichenschritt für sich, ohne Terminalsitzung und ohne
-+     Ereignisschleife: Das Teilfenster wird auf einen `Tui.Frame` projiziert, gegen die
-+     Breite der Wurzel gelöst (und, bei einem `Tui.Block`, gegen die Höhe, die der Inhalt
-+     misst; bei jedem anderen Board gegen die Höhe des Boards), und der Inhalt oder die
-+     Fixture jedes Blatts wird in einen `Tui.FlowExtent` über seinem Rechteck gerendert, der dann
-+     auf die Wurzel zusammengesetzt wird, worauf die Wurzel ihren Inhalt ausschreibt. So wird ein Layout
-+     zum Testen in eine Oberfläche im Speicher gerendert oder ganz ohne Pufferung auf ein
-+     `Board.Terminal`.
-
-% 0 1 0 13bb4fb06c001f29111d20de4f60293e
-
-@ 0 3 0 17e2972cff76b3d10987d4a99d560460
-+     Ein als Wurzel verwendeter `Tui.FlowExtent` ist selbst ein `Board`, und sein `render` liest
-+     das zusammengesetzte Raster als einfachen Text zurück, eine Zeile pro Reihe. Eine so
-+     gezeichnete `Tui.Fixture` erhält `focused = false`.
-
-@ 0 7 0 18868f3e58d4d0cb0387ee74a23a2857
-+ entry .panel   ein Blatt-Teilfenster, dessen Inhalt in sein gelöstes Rechteck gezeichnet wird
-+     `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)` ist der
-+     grundlegende Baustein: ein `Tui.Pane.Leaf`, dessen `content` ausgeführt wird, sobald das
-+     Layout gelöst und das Rechteck des Teilfensters bekannt ist, mit dem `Tui.Extent` dieses
-+     Rechtecks im Kontext. Der `Tui.Extent` ist ein `Board` — `move`, `put`, `clear` — und ein
-+     `Stdio`, sodass `Out.print` im Rumpf in das Panel schreibt; Text bricht an der Breite
-+     des Panels um und scrollt, wenn er die Höhe überschreitet, wie ein kleines Terminal, und
-+     läuft nie in einen Nachbarn über.
-
-% 0 1 0 055d1f3b8a2effa400332e2f9c439497
-
-@ 0 9 0 1526f6fe090fb49d15f9379342b7986a
-+ entry .editor   ein fokussierbares Teilfenster mit Zeileneditor, dessen Höhe wächst, wenn sein Text umbricht
-+     `editor(initial, fraction, minWidth, maxWidth, minHeight, maxHeight)` ist ein
-+     `Tui.Pane.Widget`, das ein `Tui.EditorField` über einem `LineEditor` von profanity
-+     beherbergt. Das Feld wird von der gemeinsamen `Interaction[Text, LineEditor]` gezeichnet,
-+     zeigt den Hardware-Cursor, solange es den Fokus hat, und verbirgt ihn sonst, und es
-+     meldet als seine intrinsische Höhe die Anzahl der Zeilen, auf die sein Wert bei der
-+     zuletzt erhaltenen Breite umbricht, sodass ein Editor, der über eine Zeile hinausläuft,
-+     die Teilfenster darunter nach unten schiebt. Sein Wert wird aus dem `Tui.EditorField`
-+     zurückgelesen, weshalb ein Formular, das den Text danach braucht, das Feld selbst baut
-+     und in `Tui.Pane.Widget` einhüllt.
-
-% 0 1 0 18556ae75d01dfd21536c7a4bea3235e
-
-! entry .menu   a focusable selection-menu pane, one row per option
-!     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` is a
-!     `Tui.Pane.Widget` hosting a `Tui.MenuField` over a profanity `SelectMenu`: `options` are any
-!     `Showable` values and `current` the one initially selected. Up and Down move the
-!     selection; the selected option is marked `>` while the menu has focus and `·` when it
-!     does not, so the selection is always visible and the focused menu is distinguished. The
-!     hardware cursor stays hidden in a menu. Its intrinsic height is the number of options.
 @ 0 7 0 16617def28aac05413c60b857e3222db
 + entry .menu   ein fokussierbares Teilfenster mit Auswahlmenü, eine Zeile pro Option
 +     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` ist ein
 +     `Tui.Pane.Widget`, das ein `Tui.MenuField` über einem `SelectMenu` von profanity beherbergt:
-+     `options` sind beliebige `Showable`-Werte und `current` der anfangs ausgewählte. Up und
++     `options` sind beliebige Werte, die `Showable` und `Discernible` sind, und `current` der anfangs ausgewählte. Up und
 +     Down verschieben die Auswahl; die ausgewählte Option wird mit `>` markiert, solange das
 +     Menü den Fokus hat, und mit `·`, wenn nicht, sodass die Auswahl immer sichtbar ist und
 +     das fokussierte Menü sich abhebt. Der Hardware-Cursor bleibt in einem Menü verborgen.
 +     Seine intrinsische Höhe ist die Anzahl der Optionen.
 
-@ 0 6 0 04109617c43e4f9b0782f182bd07a272
-+ entry .scrolling   ein Viewport-Teilfenster über einer `Tui.ScrollFixture`, mit Up und Down gescrollt, wenn fokussiert
-+     `scrolling(fixture)` ist ein `Tui.Pane.Widget` mit einem Standard-`Tui.Sizing` über einer
-+     `Tui.ScrollFixture`, die der Aufrufer bereits gebaut hat: Die Fixture, nicht ihr Inhalt, ist
-+     der Parameter, sodass der Aufrufer das Handle behält und darauf `scroll`, `toBottom`
-+     und `refresh` aufrufen kann, während das Formular läuft. Welches Rechteck auch immer das
-+     Layout zuweist, wird zum Viewport, und in seiner rechten Spalte erscheint eine
-+     Bildlaufleiste, wenn der Inhalt höher ist.
+% 0 1 0 0e99f54016bbc82005b951b4cb1a1da6
+
+@ 0 15 0 1fa90c7e901a7cd70b40b7a05c59babe
++     entry .interval   eine Dauer in Sekunden in ihren zwei größten sinnvollen Einheiten: `41s`, `2m41s`, `1h04m`, `3d02h`
++         Nie mehr als zwei Einheiten und nie eine führende Null-Einheit, sodass das Feld schmal
++         bleibt und nach der ersten Minute aufhört zu zittern. Negative Dauern ergeben `0s`.
++     entry .count   eine Anzahl, abgekürzt, sobald sie nicht mehr auf einen Blick lesbar ist: `947`, `1.2k`, `15k`, `3.4M`
++         Eine Nachkommastelle unter zehn einer Einheit und keine darüber, sodass das Feld
++         höchstens vier Zellen breit ist; die Suffixe sind `k`, `M` und `G`.
++     entry .percentage   ein Anteil als Prozentsatz, vier Zellen breit: `  0%` bis `100%`
++         Rechtsbündig, sodass sich die Zahl eines Balkens nie verschiebt, während er sich füllt.
++     entry .bytes   eine Byteanzahl im größten Präfix, der eine Zahl über eins übrig lässt: `947 B`, `4.01 MiB`, `1.20 GB`
++         `bytes(value, binary)`: `binary` wählt die 1024-basierten Präfixe (`KiB`, `MiB`, …)
++         statt der 1000-basierten (`kB`, `MB`, …). Beide beschreiben dieselbe Größe unter
++         verschiedenen Konventionen, daher sagt ein Design, welche es meint. Drei signifikante
++         Stellen unter zehn, sonst ganze Einheiten.
++     entry .rate   eine Übertragungsrate in denselben Präfixen wie `bytes`, mit `/s`
++   entry .Meter   ein Messwert auf einer begrenzten Skala: die Ladung einer Batterie, eine Temperatur, eine Durchschnittslast
 
-% 0 1 0 15dd3fc32c6bfcf20c8d997b7580f39e
-
-@ 0 9 0 0a5dd6375ad6fc4c0666b0e8b9d4b4c5
-+ entry .border   umgibt ein Teilfenster mit einem Rahmen aus Rahmenzeichen, auf den gewünschten Seiten
-+     `border(style, top, right, bottom, left)(child)` umgibt `child` mit Linien, die in einem
-+     `Tui.BorderStyle` (standardmäßig `Tui.BorderStyle.light`) gezeichnet werden: Jede gewünschte
-+     Seite ist ein Panel von einer Zelle Breite, dessen Linie aus seiner gelösten Größe neu
-+     erzeugt wird, sodass eine Kante den umrahmten Bereich immer genau überspannt und sich
-+     neu zieht, wenn das Layout seine Größe ändert, und eine Ecke wird nur dort gezeichnet,
-+     wo zwei gewünschte Seiten aufeinandertreffen. Ein teilweiser Rahmen ist daher eine
-+     einfache Linie: `border(top = false, left = false, right = false)` unterstreicht eine
-+     Überschrift mit einer einzelnen Linie ohne Ecken. Der Rahmen reserviert eine Zeile oder
-+     Spalte auf jeder Seite, die er zeichnet, was der Löser zur Mindestgröße des Kindes
-+     addiert.
-
-% 0 1 0 083aebe82e1a0c6b05090a89b3b0ecfd
-
-@ 0 7 0 14a6d347085c275b182cef99a2776666
-+         Ein `Pane` ist das, was die DSL baut und die Treiber verarbeiten. Es ist eine
-+         Aufzählung mit drei Formen. `Leaf(sizing, content)` ist ein Panel (`panel`): ein
-+         `Sizing` und eine Funktion vom gelösten `Tui.Extent^` nach `Unit`, die ausgeführt wird,
-+         sobald das Rechteck bekannt ist. `Widget(sizing,
-+         fixture)` beherbergt eine Live-`Fixture` (`editor`, `menu`, `scrolling`, `gauge`,
-+         `tabular`), die ihren eigenen Zustand hält, ihre intrinsische Größe meldet und den
-+         Fokus erhalten kann. `Branch(sizing, arrangement, panes)` teilt seinen Platz entlang
-+         eines `Arrangement` (`stack`, `strip`, `grid`) unter den Kindern eines
-+         `Panes`-Containers auf.
-
-@ 0 5 0 0ec8beac37dbcae51adf940d723390cf
-+         Ein Baum aus Teilfenstern ist rein: Der Inhalt eines Blatts ist eine reine Funktion
-+         seines `Tui.Extent`, der selbst das `Board` und `Stdio` ist, in das es zeichnet, sodass
-+         Teilfenster frei gesammelt und durchlaufen werden können. Der Baum wird zum Lösen mit
-+         `#frame` auf einen `Frame` projiziert und mit `#leaves` nach seinen Blättern
-+         durchlaufen, in derselben Reihenfolge, sodass sich die Zellen eines gelösten
-+         `Placement` eins zu eins mit den Blättern paaren.
-
-% 1 1 0 025aca27bdb4b7a503c6f5cce4a0316f
-
-@ 0 13 0 1fb04a648ea302e607dd6892c22e99a8
-+     entry #sizing   wie dieses Teilfenster innerhalb seines Elternelements bemessen wird: sein Gewicht und seine Grenzen
-+     entry #frame   die reine Layoutstruktur ohne Inhalt, für den Löser
-+         Ein `Leaf` oder ein `Widget` wird allein mit seinem deklarierten `Sizing` zu einer
-+         `Frame.Cell`; ein `Branch` wird zu einem `Frame.Split` über dem _aktuellen_ Inhalt
-+         seines Containers, sodass ein veränderter `Panes` neu gelöst wird. Ein laufendes
-+         `Tui.Form` verwendet diese Projektion nicht direkt: Es hebt das Minimum jedes Widgets auf
-+         die Größe an, die sein Inhalt bei der zuletzt eingenommenen Breite misst, und so
-+         schiebt wachsender Inhalt den Rest des Layouts umher.
-+     entry #leaves   die Blatt-Teilfenster in Frame-Reihenfolge: in einem Strip von links nach rechts, in einem Stack von oben nach unten
-+         Ein `Leaf` oder `Widget` ist sein eigenes einziges Blatt; ein `Branch` liefert die
-+         Blätter seiner Kinder aneinandergereiht. Die Reihenfolge entspricht den Zellen des
-+         `Placement`, zu dem `#frame` gelöst wird.
-+     entry #weight   eine Kopie dieses Teilfensters mit neuer Gewichtung `fraction`, zur Verwendung als Kind einer Aufteilung
-+         Inhalt, Fixture oder Kinder werden mit dem Original geteilt; nur der Anteil des
-+         `Sizing` ändert sich.
-
-@ 0 8 0 13e6ea79cca9d7b104511d3115c842b7
-+   entry .Occupancy   wie viel des Terminals ein interaktives Layout einnimmt: inline oder Vollbild
-+       Der Modus, in dem `conduct` und `Tui.Form` laufen. `Fullscreen` übernimmt das Terminal über
-+       den alternativen Bildschirmpuffer (beim Beenden wiederhergestellt), füllt dessen feste
-+       Höhe und zeichnet nur die Zellen neu, die sich geändert haben. `Inline` zeichnet einen
-+       Block variabler Höhe am Cursor, bemessen nach seinem Inhalt, ohne den alternativen
-+       Puffer, sodass der Scrollback des Terminals unangetastet bleibt und der Block nach dem
-+       Ende des Formulars auf dem Bildschirm bleibt, mit dem Cursor auf einer neuen Zeile
-+       darunter. Die Aufzählung hieß früher `Mode`; sie wurde umbenannt, um im Umbrella-Modul
-+       `soundness` nicht mit dem `Mode` von aperture zu kollidieren.
-
-@ 0 35 0 1cd990d19eb3cd3a0d772df7ea00ddd2
-+     entry .apply   eine Wurzel über einem live gelesenen Terminal oder eine Wurzel fester Größe über einem `Stdio`
-+         `Block(terminal)` nimmt die drei Inline-Richtlinien aus dem Kontext und das `Stdio`,
-+         `knownColumns` und `knownRows` des Terminals, die in jedem Frame neu gelesen werden;
-+         sein Ergebnis erfasst das Terminal. `Block(width, height)` nimmt ein `Stdio` und die
-+         Richtlinien aus dem Kontext und ist eine neue Wurzel fester Größe.
-+     entry #anchor   hinterlegt die Antwort des Terminals auf die Cursorabfrage bei einer Größenänderung, für die nächste Darstellung nach der Größenänderung
-+         `anchor(row, column)` hält fest, wo das Terminal den geparkten Cursor gelassen hat,
-+         nachdem es den Bildschirm bei einer Größenänderung neu umbrochen hat (einsbasierte
-+         Bildschirmkoordinaten). Die nächste Darstellung nach `invalidate` berechnet damit, wo
-+         die Reste des alten Blocks jetzt beginnen — wobei sie sowohl ein neu umbrechendes
-+         Terminal modelliert, das jede Zeile neu umbricht, als auch ein abschneidendes, das an
-+         Ort und Stelle kürzt, und demjenigen Modell vertraut, das die Spalte der Antwort
-+         vorhersagt —, leert von dort an und dockt neu an, sodass der Scrollback über dem
-+         Block erhalten bleibt. Eine Antwort, die zu keinem Modell passt, oder keine Antwort
-+         führt zum vollständigen Leeren gemäß der Richtlinie. Der Anker wird von dieser
-+         Darstellung verbraucht, ob genutzt oder nicht. `Tui.Form` erledigt diese Verdrahtung
-+         selbst.
-+     entry #width   die Live-Breite aus dem Terminal, in jedem Frame neu gelesen
-+     entry #reframe   passt die Größe des Rasters an die gemessene Blockhöhe an, begrenzt auf die Zeilen des Terminals
-+         `reframe(width, height)` legt das Raster vor dem Zusammensetzen jedes Frames neu an
-+         und leert es; der Treiber ruft es mit der Höhe auf, die der Inhalt misst.
-+     entry #cursor   hält fest, ob der Hardware-Cursor sichtbar sein soll, angewendet durch `flush`
-+     entry #reset   vergisst alles, was über den Bildschirminhalt festgehalten wurde, sodass der nächste Frame ein erster Frame ist
-+         Nachdem der Aufrufer den Bildschirm selbst geleert hat, lässt dies die nächste
-+         Darstellung am aktuellen Cursor rendern, als wäre nichts gezeichnet worden, statt
-+         relativ zu einem früheren Block oder an ihm angedockt.
-+     entry #showCaret   hält die blocklokale Zelle der Einfügemarke fest; `flush` setzt den Hardware-Cursor dorthin
-+     entry #flush   stellt das Raster mit einem Schreibvorgang dar: als Differenz, wo die Geometrie unverändert ist, sonst als vollständiges Neuzeichnen
-+         Unter `Anchoring.Flow` wird der Block relativ zum Cursor gezeichnet; unter jeder
-+         anderen Verankerung wird er absolut adressiert. Das vollständige Neuzeichnen dockt an,
-+         wächst, schrumpft und leert, wie es die Richtlinien sagen, kürzt jede Zeile auf ihren
-+         Inhalt (das Löschen des Terminals hat den Rest geleert), damit der Neuumbruch bei
-+         einer Größenänderung vorhersagbar ist, setzt den Stil nach jeder Zeile zurück, die
-+         Farbe ausgegeben hat, damit nichts überläuft, und parkt den Cursor an der Zelle der
-+         Einfügemarke — verborgen oder nicht —, damit eine spätere Größenänderung fragen kann,
-+         wohin der Block gewandert ist.
-+     entry #finish   setzt den Cursor auf eine neue Zeile unter dem Block und zeigt ihn wieder an
-+         Wird aufgerufen, wenn das Formular endet, sodass die folgende Ausgabe nach dem
-+         gerenderten Block fortfährt, wie nach einem abgeschickten Prompt. Unter
-+         `Anchoring.Fullscreen` verlässt es außerdem den alternativen Bildschirmpuffer und
-+         stellt wieder her, was vorher dort stand.
-
-% 0 1 0 0af6caa2f7c1f7f2191434f88444f7dc
-
-@ 0 9 0 16b3546e128e27f8195cd5df29b4e5b8
-+         Die Engine hinter den `meters`-givens, nach `Meter` geschlüsselt. Ein Messwert ist kein
-+         Fortschritt — er kann fallen wie steigen —, daher markieren diese Designs die Skala
-+         und färben den Messwert danach, wo er auf ihr liegt, über `Gaugeable.Palette#severity`.
-+         `Battery` sind gekappte Zellen mit einem Polknopf, die sich röten, wenn sie sich
-+         *leeren*; `Thermometer` eine fünfzeilige Säule, von unten gelesen, mit einer Kugel
-+         darunter; `Needle` ein Strich, der entlang einer markierten Skala wandert, ohne dass
-+         dahinter etwas gefüllt wird; `Bullet` ein Messwert über einer qualitativen Spur, deren
-+         schattierte Bänder sagen, was als niedrig, mittel und hoch gilt; `Column` eine
-+         einzelne Zelle, deren Blockhöhe der Messwert ist; und `Ascii` die Form `[####----]`.
-+         Sie unterscheiden sich in der Höhe wie in der Breite, weshalb `Meter` kein
-+         Standarddesign hat.
-
-@ 0 5 0 194dd87aaf7f8eb905fab66e7211b3f2
-+         `Gradient(stop1, stop2, …)` baut einen Verlauf aus gleichmäßig verteilten Stufen, und
-+         `gradient(0.3)` interpoliert zwischen den beiden Stufen zu beiden Seiten dieser
-+         Position, Kanal für Kanal in sRGB. Eine wiederholte Stufe macht diesen Teil des
-+         Verlaufs flach, und so hält `Gaugeable.Palette#severity` eine Farbe über die ganze untere
-+         Hälfte, bevor sie zu steigen beginnt. Ein Verlauf mit einer Stufe liefert überall diese
-+         Stufe, ein leerer Schwarz.
-
-% 0 1 0 0f477d8720658f440f5554f06ff5b1d6
-
-@ 0 5 0 0b3ee1919fd7d31a064afd2472a55592
-+         Messpunkte werden auf ihren eigenen Bereich skaliert, sofern `#scaled` Boden und Decke
-+         nicht festlegt, und eine Sparkline, die schmaler als ihre Reihe ist, wird durch
-+         `.decimate` *dezimiert* — jede Zelle zeigt das Maximum der Messpunkte, die sie abdeckt
-+         —, nie abgeschnitten, da eine abgeschnittene Sparkline nur die ältesten Messpunkte
-+         zeigen würde und dabei wie die ganze Reihe aussähe. Jede Zelle wird über
-+         `Gaugeable.Palette#lengthwise` nach ihrer Höhe eingefärbt.
-
-@ 0 7 0 112097145e632a210b9a06dd804b982e
-+         Ein Vokabular dient für eine einzellige Statusmarkierung, einen `Step` in einer
-+         Checkliste und eine Farbabfrage in einer Palette (`Gaugeable.Palette#colorOf`). Als
-+         eigenständiger Status wird ein `Standing` als einzelne Glyphe über ein
-+         `Standing.Marks`-Design gezeichnet: Der Standard des Begleitobjekts ist
-+         `standings.tickStanding` (`✓ ✗ ! ‑ ⠋ ·`), und das Paket `standings` hat kräftigere,
-+         eckige, ASCII- und Wortformen, per Name importiert. Jedes Design trägt den Ausgang in
-+         seiner *Glyphe* und nicht nur in seiner Farbe, sodass er ein monochromes Terminal,
-+         einen umgeleiteten Stream und einen Leser übersteht, der Rot nicht von Grün
-+         unterscheiden kann.
-
-@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
-+       entry #succeeded   die Glyphe für `Standing.Succeeded`
-+       entry #failed   die Glyphe für `Standing.Failed`
-+       entry #warned   die Glyphe für `Standing.Warned`
-+       entry #skipped   die Glyphe für `Standing.Skipped`
-+       entry #running   die Glyphe für `Standing.Running`
-+       entry #pending   die Glyphe für `Standing.Pending`
-+       entry #columns   die Breite jeder Glyphe dieses Satzes
-+       entry #repertoire   die am wenigsten gewagten `Gaugeable.Glyphs`, die diese Markierungen zeichnen können
-+       entry #narrower   die Markierungen, auf die zurückgefallen wird, wenn diese nicht passen oder nicht zulässig sind
-+       entry #apply   die Glyphe für einen Ausgang
-+       entry #fit   die ersten Markierungen der Rückfallkette, die in eine Breite passen und zulässig sind, falls es welche gibt
-+       entry #leastColumns   die schmalste Breite der Kette
-+       entry #draw   ein Ausgang als eingefärbte Glyphe, auf eine Breite aufgefüllt
-+           Die Farbe ist `Gaugeable.Palette#colorOf` für den Ausgang; eine Breite, in die keine
-+           Markierungen der Kette passen, ergibt eine leere Zeile.
-+       entry #gaugeable   diese Markierungen als `Standing is Gaugeable`, unelastisch und einzeilig
-+     entry .gaugeable   das Standarddesign, `standings.tickStanding`: das nahezu universelle Häkchen und Kreuz
-+   entry .Step   eine benannte Stufe eines mehrstufigen Prozesses, mit ihrem Ausgang und einer optionalen Notiz
-+       `Step(name, standing, detail = Unset)`. Eine Folge von Schritten ist eine schlichte
-+       `Sequence[Step]`, die die `processions`-givens als Checkliste, Breadcrumb, Perlenkette,
-+       nummerierte Position oder Band zeichnen. Das `detail` (ein Fehler, ein Artefakt, eine
-+       Dauer) wird für ein Design mitgeführt, das Platz hat, es neben dem Schritt zu zeigen.
-
-@ 0 9 0 1c95da4d3aae3865108bc05076f8f1fc
-+     entry #write   eine Dauer in Sekunden als Text, in diesem Stil
-+     entry #columns   die Zellen, die die geschriebene Dauer einnimmt
-+     entry #elapsed   dieser Stil als `Duration is Gaugeable`, in der Rolle `muted` der Palette gezeichnet
-+         Verstrichene Zeit ist Referenzmaterial, keine Warnung. Unelastisch und einzeilig.
-+     entry #countdown   dieser Stil als `Countdown is Gaugeable`, optional rot werdend, während die Zeit abläuft
-+         `countdown(urgent)`: Mit `urgent` wird die Zahl über die letzte Minute rückwärts nach
-+         `Gaugeable.Palette#severity` eingefärbt, sodass sie die Warnfarbe durchläuft und sich rot
-+         färbt, wenn sie sich null nähert; ohne wird sie in der Rolle `caption` gezeichnet.
-+   entry .Transfer   übertragene Bytes gegenüber zu übertragenden Bytes, mit der dafür benötigten Zeit
-
-@ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
-+   entry .BorderStyle   die sechs Glyphen, mit denen ein `border` zeichnet: zwei Linien und vier Ecken
-+     detail
-+         Ein `Tui.BorderStyle` benennt eine horizontale Linie, eine vertikale Linie und die Ecken
-+         oben links, oben rechts, unten links und unten rechts, jeweils als `Text`. Eine Kante
-+         füllt ihr Rechteck durch Wiederholen ihrer Linie, sodass ein Stil für jede Größe dient,
-+         und eine Ecke wird nur dort gezeichnet, wo zwei angeforderte Seiten aufeinandertreffen.
-+         Fünf Stile werden als Werte des Begleitobjekts bereitgestellt, und `.apply` baut einen
-+         aus der Rahmenzeichentabelle von Tessellate, sodass jede Linienstärke stimmige Ecken
-+         hat.
-
-% 2 2 0 13319f7405e047f61bb038b56492392d
-
-@ 0 23 0 06b659b43e6fd5a7197c767f49a4373a
-+         Tui.BorderStyle.light.topLeft     // t"┌"
-+         Tui.BorderStyle.rounded.topLeft   // t"╭"
-+         Tui.BorderStyle.heavy.horizontal  // t"━"
-+         Tui.BorderStyle.double.vertical   // t"║"
-+         Tui.BorderStyle.ascii.topLeft     // t"+"
-+         ```
-+     refer ultimatum.border
-+     entry .apply   ein Stil, nachgeschlagen in einem `LineCharset` von Tessellate und einer `BoxLine`-Stärke
-+         `Tui.BorderStyle(charset, line)` liest jede Glyphe aus dem Zeichensatz nach den Stärken der
-+         Kanten, die an ihr zusammentreffen — eine horizontale Linie ist `line` links und
-+         rechts, eine Ecke oben links `line` rechts und unten, und so weiter —, sodass die Ecken
-+         immer zu den Linien passen. `Tui.BorderStyle(LineCharset.Default, BoxLine.Thin)` ist
-+         `.light`.
-+     entry .light   leichte einfache Linien mit eckigen Ecken; der Standard
-+     entry .rounded   leichte einfache Linien mit abgerundeten Ecken
-+     entry .heavy   schwere einfache Linien mit eckigen Ecken
-+     entry .double   doppelte Linien
-+     entry .ascii   `-`, `|` und `+`, für ein Terminal ohne Rahmenzeichen
-+     entry #horizontal   die Glyphe, die eine horizontale Linie wiederholt
-+     entry #vertical   die Glyphe, die eine vertikale Linie wiederholt
-+     entry #topLeft   die Ecke oben links
-+     entry #topRight   die Ecke oben rechts
-+     entry #bottomLeft   die Ecke unten links
-+     entry #bottomRight   die Ecke unten rechts
-
-@ 0 9 0 12dd3f1ccea924d217cee5d3b5fc1331
-+   entry .Extent   ein auf ein Rechteck beschränktes virtuelles Terminal: das `Board` und `Stdio`, in das ein Panel zeichnet
-+     detail
-+         Ein `Tui.Extent` ist das, was der Rumpf eines `panel` im Kontext erhält. Er ist ein
-+         `Board`, sodass ein Widget mit `move` positioniert und mit `put` schreibt, und er ist ein
-+         `Stdio`, sodass ein bloßes `Out.println` im Rumpf in das Rechteck fließt; weil er ein
-+         `Stdio` ist, überdeckt der Extent in einem Panel-Rumpf jedes terminalweite `Stdio` im
-+         Geltungsbereich, und das hält die Ausgabe eines Panels im Panel statt auf dem ganzen
-+         Bildschirm. `#region` ist das Rechteck, das er innerhalb seiner übergeordneten Fläche
-+         abdeckt. `Tui.FlowExtent` ist die Standardimplementierung.
-
-% 2 2 0 149afc1934b2d112116a370ba0ed76bb
-
-@ 0 8 0 0daeb1490434b8c511a67cd0024e31b9
-+         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
-+           val extent = summon[Tui.Extent]
-+           extent.move(Prim, Prim)
-+           extent.put(t"·"*extent.width)
-+         ```
-+     refer ultimatum.Tui.FlowExtent
-+     refer ultimatum.panel
-+     entry #region   das Rechteck, das dieser Extent innerhalb seiner übergeordneten Fläche abdeckt
-
-@ 0 11 0 013372522a40c43d067dcc959ef9726f
-+   entry .FlowExtent   ein auf ein Rechteck einer übergeordneten Fläche beschränktes `Board`, gestützt auf ein Zeichenraster
-+     detail
-+         `Tui.FlowExtent(parent, rect)` ist der `Tui.Extent`, den die Treiber jedem Blatt übergeben:
-+         Schreibvorgänge fließen und brechen innerhalb des Rechtecks um (in Anzeigespalten
-+         gezählt, sodass eine breite CJK-Glyphe zwei Zellen einnimmt und als Ganzes umbricht,
-+         statt über den Rand zu ragen), ein Zeilenumbruch geht zum Anfang der nächsten Zeile, das
-+         Raster scrollt nach oben, sobald sich die letzte Zeile füllt, und `#flush` setzt das
-+         Raster Zeile für Zeile über das eigene `move` und `put` der übergeordneten Fläche auf
-+         diese, sodass die Positionierung immer über die `Board`-Schnittstelle ausgedrückt wird
-+         und nie als eingebettete Escape-Sequenzen. Die übergeordnete Fläche wird nicht vom
-+         Extent geleert: Der Treiber präsentiert die Wurzel einmal, nachdem jedes Panel
-+         zusammengesetzt wurde, sodass ein Frame als Ganzes ausgegeben wird.
-
-% 2 2 0 0aeb0ec567132eef0d22e70b356f380d
-
-% 0 4 0 0cd2526eb1c970151873d0589b013a88
-
-% 0 3 0 10dee6d432f678e90e5a53b2a00793c9
-
-@ 0 16 0 1b931bf99ff4a69e16140f61c62128bf
-+         Die rastergestützten Member, die er mit den Wurzeln teilt — `width`, `height`, `move`,
-+         `put` (für `Text` oder `Teletype`, sodass Farbe erhalten bleibt), `clear`, `clearLine`,
-+         `invalidate` und `render`, das das Raster als schlichten Text mit durch Zeilenumbrüche
-+         verbundenen Zeilen zurückliest —, werden von der gemeinsamen Fläche geerbt. Ein
-+         `Tui.FlowExtent` über einem `Board.Terminal` ist die Wurzel, in die die Tests zeichnen und
-+         die sie mit `render` zurücklesen.
-+     refer ultimatum.Tui.Extent
-+     refer ultimatum.paint
-+     entry #region   das Rechteck, das dieser Extent innerhalb seiner übergeordneten Fläche abdeckt
-+     entry #cursor   zeigt oder verbirgt den Hardware-Cursor, über die übergeordnete Fläche
-+     entry #showCaret   lässt die Einfügemarke an einer Extent-lokalen Zelle, in die Koordinaten der übergeordneten Fläche übersetzt
-+     entry #flush   setzt das Raster Zeile für Zeile am Versatz des Rechtecks auf die übergeordnete Fläche
-+     entry #termcap   das `Termcap`, das der Extent als `Stdio` meldet: ANSI, True Color, die Breite des Rechtecks
-+     entry #out   der Standardausgabe-Stream des Extent als `Stdio`: stummgeschaltet, da die Darstellung über `flush` läuft
-+     entry #err   der Standardfehler-Stream des Extent als `Stdio`: stummgeschaltet
-+     entry #in   der Standardeingabe-Stream des Extent als `Stdio`: stummgeschaltet
-+     entry #print   das Schreiben des `Stdio`: legt Text über dasselbe Cursormodell wie `put` aus
-
-@ 2 1 0 0995e269d774938e1e7b21210e10ec49
-+   entry .Fixture   ein lebendiges Element, das das Layout beherbergen kann: Es hält Zustand, stellt sich selbst dar und meldet seine Größe
-
-% 3 1 0 0308df3a0b3cfce70559ebfa9a477f04
-
-@ 4 9 0 0e971655fc77d3b80dace7f9987971ee
-+         Eine `Tui.Fixture` ist das, was ein `Tui.Pane.Widget` trägt. Sie besitzt ihren eigenen
-+         veränderlichen Zustand, stellt sich auf dem `Board` dar, das der Treiber ihr gibt —
-+         sodass der Treiber sie beim Neu-Layout in ein neues Rechteck verschieben kann —, und
-+         meldet über `#measure` die intrinsische Größe, die ihr aktueller Inhalt braucht; das
-+         ist der Haken, über den das reaktive Layout ein Teilfenster wachsen oder schrumpfen
-+         lässt: Ein laufendes `Tui.Form` hebt die Mindestbreite und -höhe jedes Widgets auf das an,
-+         was es in der zuletzt eingenommenen Breite misst. `#period` ist der Animationsvertrag:
-+         Eine Fixture, die nach einer Uhr neu gezeichnet werden will, sagt, wie oft; das
-+         Formular stellt einen Timer auf die kürzeste Periode unter den lebendigen Fixtures und
-+         stellt keinen, wenn jede Fixture statisch ist.
-
-@ 14 4 0 149aa78bd50b9a86129bd8338885e430
-+         Eine Fixture muss keine Eingaben annehmen: Eine Anzeige tut das nicht und bleibt daher
-+         aus dem Tab-Zyklus heraus. `Tui.Focus` fügt Eingabebehandlung hinzu, und `Tui.EditorField`,
-+         `Tui.MenuField` und `Tui.ScrollFixture` sind die fokussierbaren Fixtures im Kern;
-+         `TableFixture` und die Anzeige-Fixture dienen nur der Anzeige.
-
-% 19 2 0 1f1d4e3884b7beb20b032c271da4cd3c
-
-% 22 1 0 08655d00ce05103c0e21ac14e2646398
-
-% 23 1 0 1d994afcef27be460cf0a98800332939
-
-% 24 1 0 09060aea4a28cb800fe83cc4574f2e58
-
-% 25 1 0 1370349c968924c703b3dd2e72f103b4
-
-% 27 1 0 114037daf0338d670bcd0a4028d4d077
-
-% 28 1 0 0422fb0774eeabde0d4c91eea62569aa
-
-% 30 1 0 1a4fd1ee5362ab7b0b63bbe0e2141389
-
-% 31 1 0 17be5b18245d47d510178bba80822991
-
-% 32 1 0 12ac72b19bc9ff981058e1ff038de184
-
-% 33 1 0 15209b75768c63780bc9aebba75324b2
-
-% 34 1 0 196c003f4b19817517a7f0c0ba2fbba9
-
-@ 35 12 0 0d0996f90c205831071b5ff0cd27d22b
-+     entry #render   zeichnet die Fixture auf ein Board und erfährt dabei, ob sie gerade den Fokus hat
-+         `render(canvas, focused)`: Die Leinwand ist der `Tui.FlowExtent` über dem gelösten
-+         Rechteck der Fixture, sodass relativ zu dessen oberer linker Ecke gezeichnet und auf
-+         seine Größe beschnitten wird. Ein von `paint` gesteuerter Host übergibt
-+         `focused = false`.
-+     entry #measure   die Mindestbreite und -höhe, die der aktuelle Inhalt der Fixture bei einer gegebenen Breite braucht
-+         `measure(width)` gibt `(minWidth, minHeight)` zurück; das Formular nimmt jeweils das
-+         Größere davon und der deklarierten `Tui.Sizing`-Grenze des Teilfensters. Eine Fixture,
-+         die keine intrinsische Größe beansprucht, gibt `(0, 1)` zurück und nimmt das
-+         Rechteck, das ihr die Größenvorgabe gibt.
-+     entry #period   wie viele Millisekunden, bis die Fixture wieder neu gezeichnet werden will, oder `Unset`, wenn nur bei Änderung
-+         Ein Spinner gibt sein Frame-Intervall zurück; ein Balken, ein Editor oder eine Tabelle
-+         gibt `Unset` zurück. Eine Fixture mit einer Periode wird in jedem Frame neu gezeichnet,
-+         ob sich sonst etwas an ihr geändert hat oder nicht, da ihr Aussehen von der Uhr abhängt.
-
-@ 48 1 0 0bf97e27798266d00708c0de930295b0
-+   entry .Focus   eine Fixture, die Eingaben annimmt: die fokussierbare Art, mit Tab durchlaufen
-
-% 49 1 0 002e352e82fa6a180c43cd58a9aa877c
-
-@ 50 6 0 0b71f72484faa2e10dbc4aaea98ab343
-+         `Tui.Focus` erweitert `Tui.Fixture` um `#handle`, das ein Terminal-Ereignis in den Zustand der
-+         Fixture einfaltet. Ein `Tui.Form` hält die fokussierbaren Fixtures in Blattreihenfolge,
-+         bewegt den Fokus bei Tab zwischen ihnen (nach Identität verfolgt, sodass er ein
-+         eingefügtes Teilfenster übersteht), sendet jeden Tastendruck außer Tab, Escape und
-+         Ctrl-C an die fokussierte und zeichnet sowohl das Teilfenster, das den Fokus verliert,
-+         als auch das, das ihn erhält, neu. `Tui.EditorField`, `Tui.MenuField` und `Tui.ScrollFixture`
-+         implementieren es.
-
-% 56 1 0 07312994e545cb330c6ebc36f2647496
-
-% 57 1 0 1dee29c0c8d158050f74851b0188999d
-
-% 58 1 0 090ab416847566f716a2f102781501ad
-
-@ 59 1 0 16104c1c2141601f1231020bd05460e0
-+     entry #handle   faltet ein Terminal-Ereignis in den Zustand der Fixture ein
-
-@ 61 1 0 1edc7e459e8f88cb0302f6b3aea23f16
-+   entry .EditorField   eine fokussierbare Fixture um einen `LineEditor`, so hoch wie ihr umbrochener Text
-
-% 62 1 0 1dae6cb0a61dcf4c01ccf50da742e444
-
-@ 63 5 0 0d58a7bba32c89c80ef0f9a887c91f4e
-+         Die Fixture, die `editor` baut. Sie hält einen `LineEditor` von Profanity, zeichnet ihn
-+         über die gemeinsame `Interaction[Text, LineEditor]`, die auch die Einfügemarke
-+         positioniert, zeigt den Hardware-Cursor nur, solange sie fokussiert ist, und meldet
-+         als ihre Höhe die Zeilen, auf die ihr Wert in der zuletzt gegebenen Breite umbricht,
-+         sodass ein Editor, der über eine Zeile hinauswächst, den Rest des Layouts nach unten
-+         schiebt. `#value` ist der aktuelle Text.
-
-% 69 2 0 179d4546795db73f191286981fd6c640
-
-% 72 1 0 073e9355244f3bc51209c035a223aa10
-
-% 73 1 0 0b395b2a9dc2b38301ae951caf6866a4
-
-% 74 1 0 035ab614e4781f2e0f85f8f983e93792
-
-% 75 1 0 025f5ec3106e2e9c0e4e979d5fecd076
-
-% 76 1 0 049f5c10387b2e441da7132faf76876c
-
-% 77 1 0 0ebf52f0855a9ac00565fccf1bb38d68
-
-% 78 1 0 0bd113e8877bfcb21fb8db8bfec223ad
-
-@ 79 4 0 127d27d10323dedc10c09f3d1ced4e69
-+     entry #value   der aktuelle Text des Editors
-+     entry #render   zeichnet den Editor und seine Einfügemarke; der Hardware-Cursor wird nur bei Fokus gezeigt
-+     entry #handle   wendet einen Tastendruck oder ein anderes Ereignis auf den Zeileneditor an
-+     entry #measure   `(0, rows)`: keine Mindestbreite und eine Zeile pro umbrochener Zeile des Werts
-
-@ 84 1 0 09b4cc136f4f03850398be2938536c0f
-+   entry .MenuField   eine fokussierbare Fixture um ein `SelectMenu`, eine Zeile pro Option
-
-% 85 1 0 0fbb489b7a26831f06dbbe156358fb8f
-
-@ 86 4 0 19c2baa1a3976f5a0d23262577adf091
-+         Die Fixture, die `menu` baut, über einem `SelectMenu` von Profanity aus
-+         `Showable`-Elementen. Auf und Ab bewegen die Auswahl; die ausgewählte Option wird mit
-+         ` > ` markiert, solange das Menü den Fokus hat, sonst mit ` · `, jede andere Option ist
-+         um drei Zellen eingerückt, und der Hardware-Cursor bleibt verborgen, da ein Menü keine
-+         Einfügemarke hat. `#value` ist das ausgewählte Element.
-
-% 91 2 0 1c6b0ead09eaa07605091110a9910ade
-
-% 94 1 0 0b11615a17a3d8470a48eed6afd1649b
-
-% 95 1 0 1fa740d03955a1a205395eb48cf368af
-
-% 96 1 0 1cd031c194206669093a7a907e479dd0
-
-% 97 1 0 10bce6fcf5f9123801cebc61cd5cb31d
-
-% 98 1 0 1e5f42f797b08aee09af75dd6c529b25
-
-@ 99 4 0 16311dbd14306ef1068f65e1c8f001b5
-+     entry #value   das aktuell ausgewählte Element
-+     entry #render   zeichnet die Optionen mit markierter Auswahl, mit Zeiger bei Fokus und Punkt ohne
-+     entry #handle   wendet einen Tastendruck auf das Auswahlmenü an
-+     entry #measure   `(0, options)`: keine Mindestbreite und eine Zeile pro Option
-
-@ 104 1 0 0fbb3f3ae64a92100f3705fba9754208
-+   entry .ScrollFixture   ein Viewport über Inhalt, der höher als sein Platz ist, mit Bildlaufleiste und Position
-
-% 105 1 0 0cd177c122567ebf1c09754ee41fa64a
-
-@ 106 8 0 13c877a4f30f27a51b7b5220b9b6c32f
-+         `Tui.ScrollFixture(track, thumb)(content)` zeigt das Fenster von `content` — eine by-name
-+         übergebene Liste von `Teletype`-Zeilen, bei jeder Darstellung neu gelesen, sodass ein
-+         wachsendes Log gesehen wird, während es wächst —, das seine Scrollposition auswählt,
-+         und zeichnet in seiner rechtesten Spalte eine Bildlaufleiste, wann immer der Inhalt
-+         höher als der Viewport ist: eine Spur aus `track`-Glyphen (standardmäßig die leichte
-+         vertikale Linie) mit einem `thumb` (der schweren), dessen Höhe proportional zum
-+         sichtbaren Anteil ist und dessen Position dem Scrollversatz entspricht. Passt der
-+         Inhalt, wird keine Leiste gezeichnet und die volle Breite genutzt; der Inhalt wird auf
-+         die verbleibende Breite beschnitten, sodass eine lange Zeile nie in die Leiste umbricht.
-
-@ 115 5 0 14a06c5a2a362f8d19a4af29eef40d13
-+         Die Position ist entweder _unten angedockt_, der Anfangszustand, in dem der Viewport
-+         dem Ende des Inhalts folgt, während er wächst — ein Live-Log folgt seinem Ende —, oder
-+         ein expliziter Versatz, der stillhält, während Inhalt angefügt wird. Scrollen bis ganz
-+         nach unten dockt wieder an. Unter einem Formular scrollen die Tasten Auf und Ab, wenn
-+         die Fixture fokussiert ist; ein von `paint` gesteuerter Host ruft `#scroll` direkt auf.
-
-% 121 2 0 161f990273ab1190172b643cdbfb9587
-
-% 124 1 0 13c180d39b085b5914cdcc646ea41d1c
-
-% 125 1 0 1d5b19101927dd500f6a8fcf47b7b5ce
-
-% 126 1 0 0614567be9cfa3b0007b23c373b285c2
-
-% 128 1 0 1db5579bccac1c1700e34122ba153f5b
-
-% 129 1 0 15b91ee06c85ddac13a2b585cfa12bf7
-
-% 130 1 0 0b935dc66fbf596213c5a9f9d809445f
-
-% 131 1 0 05c5a0d5c0145d6f1f2a3d955f1b2ff9
-
-@ 133 2 0 0459139033311aaa182023c0b305ee96
-+         Die Fixture hält den Lieferanten des Inhalts für ihre gesamte Lebensdauer, daher muss
-+         der Lieferant gültig bleiben, solange das beherbergende Formular läuft.
-
-% 135 1 0 047877e17c7e3eb80083599325ad8b93
-
-@ 136 1 0 1802172fa6cf8e55187700a65469f33c
-+     entry .apply   ein Viewport über by-name übergebenem Inhalt, mit den Glyphen für Spur und Schieber der Bildlaufleiste
-
-% 137 1 0 062f1c22aca8df98184f1209a2f726f9
-
-@ 138 9 0 04141e94b84549410e5423e679145be3
-+     entry #refresh   weckt das laufende Formular zum Neuzeichnen, nachdem sich der Inhalt geändert hat
-+     entry #atBottom   ob der Viewport unten angedockt ist und dem Wachstum folgt
-+     entry #toBottom   dockt den Viewport wieder unten an und weckt das Formular
-+     entry #scroll   bewegt den Viewport um eine Anzahl Zeilen, negativ nach oben; das Erreichen des Endes dockt wieder an
-+         Scrollen nach oben aus dem angedockten Zustand materialisiert zuerst den aktuellen
-+         unteren Versatz; die Anforderung wird auf die zuletzt dargestellte Inhaltslänge und
-+         Viewport-Höhe begrenzt.
-+     entry #handle   `Keypress.Up` scrollt eine Zeile nach oben und `Keypress.Down` eine nach unten; andere Ereignisse werden ignoriert
-+     entry #measure   `(0, 1)`: keine intrinsische Größe; das Rechteck, das die Größenvorgabe gibt, wird zum Viewport
-+     entry #render   zeichnet das sichtbare Fenster aus Zeilen und, wenn sie überlaufen, die Bildlaufleiste in der letzten Spalte
-
-@ 148 1 0 140340077372ea360905db1ec995629a
-+   entry .Form   der interaktive Treiber: löst neu, zeichnet neu und leitet Ereignisse über einen Baum von Teilfenstern
-
-% 149 1 0 15a4a80dc03c7fcd1b7e47469bedeb9d
-
-@ 150 10 0 1715bb03408893031d0182ce5978600f
-+         Ein `Tui.Form` ist das, was `conduct` baut und ausführt; es wird direkt verwendet, um ein
-+         Layout über einer selbst gewählten Wurzel zu steuern — einem `Tui.FlowExtent` im Speicher
-+         oder einem `Tui.Screen` für einen Test, mit einem von Hand gebauten Ereignis-Iterator.
-+         `Tui.Form(root, mode, pane, wake, throttle, debounce, scheduleWake)` nimmt das `Board`, auf
-+         das gezeichnet wird, die `Occupancy`, den Baum von Teilfenstern, einen
-+         `wake`-Callback, der ein `Terminal.Info.Redraw` in die Ereigniswarteschlange stellt (in
-+         jedes `Tui.Panes` und jede `Tui.Fixture` eingebunden, sodass eine Hintergrundänderung neu
-+         zeichnet), `throttle` und `debounce` für Größenänderungen in Millisekunden sowie
-+         `scheduleWake`, das ein verzögertes Wecken nach einer Wartezeit veranlasst — sowohl das
-+         entprellte Neuzeichnen nach einer Größenänderung als auch der Animationstakt verwenden
-+         es. `#run` läuft dann in einer Schleife über einen Ereignis-Iterator, bis er erschöpft
-+         ist oder der Benutzer das Formular verlässt.
-
-% 161 2 0 0a847476f1db50f60d0ec689b9abeb4e
-
-% 164 1 0 109964e107d12a7112bb7d1ea81d63ae
-
-% 165 1 0 1fc17531703b0fcf0da45a98a284214a
-
-% 167 1 0 0985275c9cb5f05309d8ce1cd626d6f2
-
-% 168 1 0 1f4a9b625b15c8421ada96586515ba19
-
-% 169 1 0 1e0cc83b0a8374fb09b41fcffcdc36f1
-
-% 170 1 0 0dae125b2ae644ce1311cd4582846435
-
-% 171 1 0 12b0ab1f55f31f981bc7b60ab9ee8399
-
-% 173 1 0 077ee28cbf21a74c189ddd0b839c346c
-
-% 174 1 0 14ee4ea88dd3ab68027162b0e27d9db3
-
-% 175 1 0 070ed4f721b5dc390d6050f1c12decb3
-
-@ 177 12 0 119977af5e488fec1b2eaa1042f01368
-+         Der Baum von Teilfenstern wird in jedem Frame aus seinen lebendigen Containern neu
-+         abgeleitet, sodass Teilfenster, die während des laufenden Formulars angefügt oder
-+         eingefügt werden, aufgegriffen werden und das Layout neu kachelt; das Minimum jedes
-+         Widgets wird auf die Größe angehoben, die sein Inhalt misst. Im Vollbild zeichnet ein
-+         Frame nur die Blätter neu, die `dirtyCells` nennt (plus jede animierte Fixture), und
-+         löscht den Bildschirm zuerst, wenn sich die Zahl der Blätter geändert hat oder die
-+         Geometrie veraltet ist; inline wird die Höhe des Blocks neu gemessen und der Block als
-+         Ganzes neu präsentiert. Ein `WindowSize`-Ereignis markiert die Geometrie als veraltet
-+         und fasst, mit einer Entprellung, zusammen, bis das Ziehen pausiert; währenddessen
-+         aktualisiert ein Tastendruck sein Widget, präsentiert aber nicht. Der Inline-Wurzel
-+         wird auch die Cursor-Antwort übergeben, damit sie die Position des Blocks
-+         wiederherstellen kann. Ein Formular ist eine zustandsbehaftete, exklusive
-+         Capability: Es gehört dem einen Aufruf, der es ausführt, wird in einer lokalen
-+         Variablen gehalten oder als `Tui.Form^` übergeben, und eine Closure, die es einfängt, kann
-+         `run` nicht aufrufen.
-
-% 189 1 0 1bd4be9981142ae51db224b887ca851e
-
-% 190 1 0 0d5539dfd05db8af07fe4a10414e376d
-
-% 191 1 0 0e60a4238d2feae4049da4f475484a85
-
-% 192 1 0 055fcfcbc011f265138d4fe780664a67
-
-@ 193 1 0 00ec6278e5a4617c119791e855c437b5
-+     entry .apply   ein neues Formular über einem Board, einem Modus und einem Baum von Teilfenstern, mit optionalen Weck- und Zeitparametern
-
-% 194 1 0 132678ab215bae7e0446076645b65df8
-
-@ 195 13 0 1cad0a44a0898be01b4bf8969faaafc8
-+         gibt ein `Tui.Form^` zurück, das seine Wurzel und seine Weck-Callbacks behält. `conduct`
-+         übergibt die Ereigniswarteschlange des Terminals als `wake`, eine Aufgabe aus `snooze`
-+         und anschließendem Neuzeichnen als `scheduleWake` und `100`/`50` als Inline-Throttle
-+         und -Debounce.
-+     entry #run   steuert das Formular über einen Iterator von Terminal-Ereignissen, bis er erschöpft ist oder der Benutzer es verlässt
-+         `run(events)` zeichnet den ersten Frame, dann für jedes Ereignis: Tab bewegt den Fokus
-+         zur nächsten fokussierbaren Fixture und zeichnet beide neu; Escape, Ctrl-C oder Ctrl-D
-+         beendet die Schleife; `Interrupt.Winch` und `Terminal.Info.WindowSize` starten ein
-+         zusammengefasstes Neuzeichnen nach Größenänderung; `Terminal.Info.CursorPosition` wird
-+         als Anker für die Größenänderung zurückgelegt; `Terminal.Info.Redraw` zeichnet neu
-+         (oder plant sein Wecken neu, solange eine Größenänderung noch aussteht); jeder andere
-+         `Interrupt` wird ignoriert; und jedes andere Ereignis geht an `handle` der fokussierten
-+         Fixture, deren Teilfenster dann neu gezeichnet wird. Ein `Tui.Block` wird mit `finish`
-+         beendet, wenn die Schleife endet. Die Ereignisse sind ein `Iterator` von Murmuration,
-+         sodass eine selbstgebaute Quelle `new Iterator[Terminal.Event]` mit `advance()` und
-+         `current` ist, oder `list.iterator`.
-
-% 0 1 0 122710a8b4c687a10394208dce6b5108
-
-% 1 1 0 03c9fd16b34b043e1d5a3ed6b9a3a041
-
-@ 0 14 0 03a6db1440168c6f05e8b50982779125
-+         Der Adapter, durch den eine Anzeige zu einem Teilfenster wird, das das Layout
-+         beherbergen kann, gebaut von `gauge` und selten direkt genannt:
-+         `Gaugeable.Fixture(reading)` ruft das Design des Status dort herbei, wo es aufgerufen
-+         wird, sodass Palette, Glyphen und Metrik, mit denen es zeichnet, die des Aufrufers sind.
-+         Es führt eine eigene monotone Uhr, sodass ein Spinner nicht springt, wenn die Systemuhr
-+         verstellt wird, und zwei zu verschiedenen Zeitpunkten gestartete Spinner unabhängig in
-+         ihrer Phase bleiben. Ein Fixture ist kein `Tui.Focus`, daher überspringt Tab es.
-+     entry #measure   die bevorzugten Spalten des Designs und seine Zeilenzahl bei einer Breite
-+         Die gemeldete Breite ist das `columns` des Designs für den aktuellen Status, das der
-+         Solver als Minimum behandelt; ein elastisches Design erhält mehr, wenn das Layout es
-+         hat.
-+     entry #render   malt die Zeilen des aktuellen Status in die Zeichenfläche, die es erhält
-+         Zeichnet nichts, wenn die Zeichenfläche schmaler ist als das `minWidth` des Designs,
-+         statt etwas Kaputtes; Zeilen jenseits der Höhe der Zeichenfläche werden abgeschnitten.
-+     entry #period   die Animationsperiode des Designs, sodass das Formular einen Timer für alle seine Anzeigen stellen kann
-+   entry .Row   eine Basisklasse für ein Design, das genau eine Zeile belegt
-
-@ 2 1 0 0523f64704f6e0860d134ee89ba386ad
-+   entry .Palette   die Farben, mit denen eine Anzeige zeichnet, nach Rolle statt nach Farbton benannt
-
-% 3 1 0 1b3c6e7b9bb42bca04c0b5c3db8e974f
-
-@ 4 5 0 0b85b7b0d4cd5d24143cc5946bdc84a7
-+         Eine `Gaugeable.Palette` benennt ihre Farben nach der Rolle, die jede spielt — `#track`,
-+         `#fill`, `#leadingEdge`, `#caption`, `#muted`, `#success`, `#warning` und `#danger`, mit
-+         `background` und `foreground` aus `Palette` —, sodass ein Design unter jeder Palette
-+         dargestellt wird und eine Palette jedem Design dient. Zehn werden im Paket `palettes`
-+         mitgeliefert und per Name importiert; ohne Import wählt `.adaptive` eine anhand dessen,
-+         was das Terminal meldet.
-
-% 10 2 0 0d2feeba74829c5a1537542661444d6c
-
-% 12 1 0 022eae85b97936071b214f4c160228cf
-
-% 13 1 0 0935699f9efe40c60f4cf16c1a7f688d
-
-% 15 1 0 16165df1b83b32ef0cea5cdf640624a4
-
-% 16 1 0 000e0babfb500b5912123e08675bb60a
-
-@ 18 4 0 0463ee7b577c3af31f9dd136055bf846
-+         Aus den Rollen leiten sich zwei Verläufe ab: `#lengthwise`, die Füllung, entlang der Länge
-+         eines Balkens interpoliert, und `#severity`, die Füllung als Funktion des Werts einer
-+         Messung, wie sie eine Batterie- oder Lastanzeige verwendet. Eine eigene Palette
-+         implementiert die acht Rollenfarben (und die beiden aus `Palette`) und darf jeden der
-+         beiden Verläufe überschreiben.
-
-@ 23 2 0 0b95dc47b88822111925fafecde529ae
-+         Sie ist ein echter Trait statt einer strukturellen Verfeinerung von `Palette`, da die
-+         Auswahl struktureller Member über Reflexion zur Laufzeit läuft, die Scala Native nicht
-+         hat.
-
-% 25 1 0 0ee808b1f84fa9c5077b373392760fa4
-
-% 26 1 0 03568ce2e54548bd119f6f8de2dbde35
-
-@ 27 30 0 189dd6e2693e590e0b7fba7f7d0d3d28
-+     entry .adaptive   die Palette ohne Import, gewählt nach der Farbtiefe des Terminals
-+         Ein given im Begleitobjekt, das eine `Termcap` im Geltungsbereich braucht: Ein Terminal,
-+         das keine Farbe oder acht indizierte Farben meldet, erhält
-+         `palettes.monochromeGaugePalette`, sechzehn Farben oder der 4-stufige Würfel
-+         `palettes.ansiSixteenGaugePalette` und der 6-stufige Würfel oder True Color
-+         `palettes.slateGaugePalette`. Jedes `import palettes.…` hat Vorrang davor, weil ein
-+         lexikalisch gültiges given eines im Begleitobjekt schlägt; wer eine Palette nennt, hat
-+         erklärt, dass er weiß, was sein Terminal kann.
-+     entry #Form   die Farbform, in der jede Rolle angegeben wird: `Srgb`
-+     entry #track   der ungefüllte Teil eines Balkens, die hohlen Punkte, die Schiene, auf der eine Nadel läuft
-+     entry #fill   der gefüllte Teil eines Balkens und die Glyphe eines Spinners
-+     entry #leadingEdge   die Spitze eines Pfeilbalkens, der Kopf einer Markierung und der laufende Schritt
-+         Heller als `#fill`, sodass ein Balken selbst in einem stillen Screenshot bewegt wirkt.
-+         Die teilweise gefüllte Grenzzelle eines glatten Balkens wird in `#fill` gezeichnet (oder
-+         bei einem Verlaufsdesign in `#lengthwise` an ihrer Position), sodass sie zu den vollen
-+         Zellen links von ihr passt; nur ein `Tui.Bar.Glyphs#tip` nimmt diese Farbe an.
-+     entry #caption   Beschriftungen, Bildunterschriften und Zahlen
-+     entry #muted   vorhanden, aber nicht konkurrierend: abgeschlossene Schritte, verstrichene Zeiten, Einheiten, eine Rate
-+     entry #success   ein erfolgreicher Schritt und das ruhige Ende des Schweregrad-Verlaufs
-+     entry #warning   ein Schritt mit Warnung und die Mitte des Schweregrad-Verlaufs
-+     entry #danger   ein fehlgeschlagener Schritt und das ferne Ende des Schweregrad-Verlaufs
-+     entry #lengthwise   die Füllung, entlang der Länge eines Balkens interpoliert, als `Gradient`
-+         Position 0 ist der linke Rand und 1 der rechte. Nur ein Verlaufsdesign
-+         (`bars.gradientBar`, die Zellen einer Sparkline, eine einzellige Schattierung) fragt ihn
-+         ab; der Standard ist der Verlauf mit zwei Stufen von `#fill` nach `#leadingEdge`.
-+     entry #severity   die Füllung als Funktion des Werts einer Messung, von `success` über `warning` bis `danger`
-+         Über die untere Hälfte bei `#success` gehalten, dann über `#warning` zu `#danger`
-+         ansteigend: `Tui.Gradient(success, success, warning, danger)`. Eine Batterie liest ihn
-+         rückwärts, da eine Batterie beim Entleeren rot wird, und ein dringender Countdown liest
-+         ihn über seine letzte Minute.
-+     entry #steps   ein Hintergrund pro Schritt eines Bands, entlang des Längsverlaufs verteilt
-+         `steps(count)` tastet `#lengthwise` an `count` gleichmäßig verteilten Positionen ab, für
-
-% 57 1 0 04fa6635a4968cc014578044027f259f
-
-@ 58 3 0 1af402bea3c3c756132d5182dfe4f8dd
-+     entry #colorOf   die Farbe, in der ein `Standing` gezeichnet wird
-+         `Succeeded` ist `#success`, `Failed` `#danger`, `Warned` `#warning`, `Skipped` `#muted`,
-+         `Pending` `#track` und `Running` `#leadingEdge`.
-
-@ 0 5 0 05bf4a136d3030fb0e86b4ffa25f0ace
-+       Jedes Design-given nimmt ein `Gauging`, von `.assembled` aus drei getrennt importierbaren
-+       givens zusammengesetzt — einer `Gaugeable.Palette`, einem `Gaugeable.Glyphs` und einem
-+       `Text is Measurable` —, sodass ein Aufrufer jede einzelne Achse (die Farben, die Zeichen,
-+       die Breitenmetrik) überschreiben kann, ohne die anderen beiden zu nennen. Das Design
-+       erfasst es dort, wo sein given herbeigerufen wird, sodass die Importe des Benutzers an der
-+       Zeile, die die Anzeige baut, über ihr Aussehen entscheiden.
-
-% 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
-
-!   entry .assembled   the given which builds a `Gauging` from the palette, glyphs and metric in scope
-!       In implicit scope with no import. It needs a `Gaugeable.Palette` (the companion's `adaptive`
-!       given, from the `Termcap` in scope, unless one is imported from `palettes`), a
-!       `Gaugeable.Glyphs` (`Unicode` by default) and a `Text is Measurable` (imported by name,
-!       such as `textMetrics.uniformMetric` or `textMetrics.eastAsianScripts`).
-!   entry #palette   the colors to draw in
-!   entry #glyphs   the repertoire the designs may use
-!   entry #metric   how a text's width in cells is measured
-!   entry #tint   colors a fragment's foreground from the palette
-!       `tint(color)(text)` wraps the `Teletype` in `Fg(color)`. Threading every color through
-!       here means a design writes no escape itself.
-!   entry #wash   colors a fragment's background
-!       `wash(color)(text)` wraps the `Teletype` in `Bg(color)`; a bar whose track is drawn as
-!       spaces shows the track as a background this way.
-!   entry #permits   whether a required repertoire is available under the one in scope
-!       The repertoires nest: `Ascii` is always permitted, `Unicode` whenever the scope is not
-!       `Ascii`, `Braille` under `Braille` or `Emoji`, and `Emoji` only under `Emoji`. A design
-!       asks this to pick its best available rendering, or to follow its fallback chain.
-!   entry #cells   the display width of a text in cells, under the metric in scope
 @ 0 19 0 12d4746af686bb051378796c4232a51b
 +   entry .assembled   das given, das ein `Gauging` aus Palette, Glyphen und Metrik im Geltungsbereich baut
 +       Ohne Import im impliziten Geltungsbereich. Es braucht eine `Gaugeable.Palette` (das given
 +       `adaptive` des Begleitobjekts, aus der `Termcap` im Geltungsbereich, sofern keine aus
 +       `palettes` importiert ist), ein `Gaugeable.Glyphs` (standardmäßig `Unicode`) und ein
 +       `Text is Measurable` (per Name importiert, etwa `textMetrics.uniformMetric` oder
-+       `textMetrics.eastAsianScripts`).
++       `textMetrics.eastAsianScriptsMetric`).
 +   entry #palette   die Farben, in denen gezeichnet wird
 +   entry #glyphs   das Repertoire, das die Designs verwenden dürfen
 +   entry #metric   wie die Breite eines Texts in Zellen gemessen wird
@@ -936,75 +86,40 @@ jiku 2 language
 +       oder seiner Rückfallkette zu folgen.
 +   entry #cells   die Anzeigebreite eines Texts in Zellen, unter der Metrik im Geltungsbereich
 
-@ 0 36 0 0b2648c776f0b6e900a220e0a91b0797
-+   entry .smoothBar   der Standard: volle Blöcke mit einer Grenzzelle in Achtelbreite, `█████▌    `
-+       Die Grenzzelle ist eine von `▏▎▍▌▋▊▉`, sodass der Rand des Balkens jeweils um ein Achtel
-+       einer Zelle vorrückt; die Spur ist ein Leerzeichen, als Hintergrund in der Farbe `track`
-+       der Palette gezeigt.
-+   entry .blockBar   volle Blöcke über einer `░`-Spur, Zelle für Zelle fortschreitend: `████░░░░`
-+   entry .shadedBar   volle Blöcke mit einer `░▒▓`-Grenzzelle über einer Spur aus Leerzeichen
-+   entry .risingBar   die Grenzzelle steigt, statt breiter zu werden: `▁▂▃▄▅▆▇`, dann `█`
-+       Eine andere Lesart desselben Anteils, und die richtige, wenn der Balken kurz ist.
-+   entry .fineBar   eine fette Linie `━` mit einer `╸`-Grenze, über einer Linie gleicher Stärke in der Spurfarbe
-+   entry .dotBar   `●` über einer `·`-Spur, Zelle für Zelle fortschreitend
-+   entry .railBar   eine fette Linie `━` mit einer `╸`-Grenze, über einer dünnen Linie `─`
-+   entry .squareBar   `■` über einer `□`-Spur, Zelle für Zelle fortschreitend
-+   entry .brailleBar   Braille-Zellen, die sich Punkt für Punkt füllen, `⣿` über einer `⣀`-Spur
-+       Ihre Grenzzelle hat sieben Stufen (`⡀⡄⡆⡇⣇⣧⣷`), wie die des glatten Balkens, im
-+       Braille-Repertoire.
-+   entry .capsuleBar   der glatte Balken zwischen den Kappen `▕` und `▏`, über einer `░`-Spur
-+       Die Kappen markieren die Ausdehnung, sodass ein teilweise gefüllter Balken in einer
-+       breiten Spalte immer noch als Anteil von etwas lesbar ist; sie sind die ersten Zellen,
-+       die aufgegeben werden, wenn die Spalte schmaler wird.
-+   entry .asciiBar   `[####----]`: Sieben-Bit, mit Kappen
-+       Unter acht Zellen fallen die Kappen weg, und er füllt sich trotzdem: `###---` bei sechs.
-+   entry .equalsBar   `[====    ]`: Sieben-Bit, mit Kappen und einer Spur aus Leerzeichen
-+   entry .arrowheadBar   das klassische `[===>    ]`, mit der Spitze am Kopf der Füllung
-+       Die Pfeilspitze ist ein `Tui.Bar.Glyphs#tip` statt einer Teilzelle: Sie markiert bei
-+       jedem Zwischenwert, wie weit die Füllung reicht, gezeichnet in der Farbe `leadingEdge`
-+       der Palette, und fehlt nur, wenn der Balken leer oder voll ist.
-+   entry .gradientBar   der glatte Balken, jede Zelle nach ihrer Position entlang des Balkens gefärbt
-+       Die Füllfarbe wird pro Zelle aus `Gaugeable.Palette#lengthwise` genommen, sodass der Balken
-+       einen Verlauf entlang seiner Länge trägt statt einer einzigen flachen Farbe.
-+   entry .segmentedBar   zwanzig Punkte, `▰` leuchtend und `▱` hohl, ohne Lücke dazwischen
-+       Gröber als ein glatter Balken, aber auf einen Blick lesbar und abzählbar. In einer
-+       schmaleren Spalte werden weniger Punkte gezeichnet statt abgeschnitten.
-+   entry .pipBar   zehn Punkte, `●` leuchtend und `○` hohl, durch Leerzeichen getrennt
-+   entry .markerBar   ein `◆`-Kopf, der entlang einer `─`-Schiene läuft, ohne Füllung dahinter
-+       Eine Position statt einer Menge, für etwas, das vor- und zurückspult.
-+   entry .percentageBar   die Zahl allein, rechtsbündig: `  7%`, `100%`
-+       Für eine Spalte ohne Platz für etwas anderes und das Design, zu dem jeder andere Balken
-+       unter vier Zellen herabgestuft wird. Vier Zellen sind seine bevorzugte Breite.
+@ 0 7 0 0f7c2975f0b0abc319c3bc3201fae5fd
++       Nicht zur direkten Verwendung: Das Objekt existiert, damit die opaken Typen einen
++       stabilen Ort haben, dessen Abstraktion nicht durchsickert (ein opaker Typ auf oberster
++       Ebene wird in einen synthetisierten Wrapper gehoben, und eine daraus inferierte
++       Typvariable erweitert sich zur Repräsentation). Beide werden in das Objekt `Tui`
++       exportiert und unter `ultimatum.Tui.Fraction` und `ultimatum.Tui.Countdown` dokumentiert. Jeder
++       ist durch `caps.Pure` beschränkt, sodass ein Status Daten ist und einer `Tui.Reading`
++       zugewiesen werden kann, ohne dass der Capture-Checker Einwände erhebt.
++   entry .Fraction   ein Anteil in `[0, 1]`, begrenzt; siehe `ultimatum.Tui.Fraction`
 
-@ 0 5 0 1015f70b81f962161d8e6eb4a88b8117
-+       Eine Messanzeige ist ein Messwert auf einer begrenzten Skala, der fallen wie steigen kann,
-+       daher markieren diese Designs die Skala und färben den Messwert danach, wo er auf ihr
-+       liegt, über `Gaugeable.Palette#severity`. `Tui.Meter` hat kein Standarddesign: Eine Batterie,
-+       ein Thermometer und ein Bullet-Chart sind nicht austauschbar, und zwei davon sind nicht
-+       einmal gleich hoch, daher wird immer eines per Name importiert.
+@ 0 17 0 07165925f4756f230542b2a07245492b
++         Der opake Typ `Tui.Fraction <: Matchable & caps.Pure` über einem `Double`, mit den
++         Konstruktoren, dem Standarddesign und den Erweiterungen für Messungen aus seinem
++         Begleitobjekt. Seine Seite unter `ultimatum.Tui` enthält die vollständige
++         Beschreibung.
++     entry .apply   `Fraction(value)`: der Wert, auf `[0, 1]` begrenzt, wobei `NaN` als null gelesen wird
++     entry .of   `Fraction.of(done, total)`: `done/total`, oder null, wenn die Gesamtmenge nicht positiv ist
++     entry .indeterminate   laufende Arbeit, deren Gesamtmenge nicht bekannt ist: `Unset`, typisiert als `Optional[Fraction]`
++         Fortschritt ist `Optional[Tui.Fraction]` statt eines eigenen „beschäftigt“-Typs, sodass
++         eine Aufgabe, die nicht messbar beginnt und später ihre Gesamtmenge erfährt, nicht
++         mittendrin ihren Typ ändert und jedes Design über beide Darstellungen entscheidet.
++     entry .gaugeable   das Standarddesign: `bars.smoothBar`, der glatte Balken aus Achtelblöcken
++         Jeder mögliche Balken ist eine Zeile und sagt dasselbe, daher ist ein Standard hier
++         sicher, anders als bei einer Messanzeige oder einer Prozession. `Optional[Tui.Fraction]`
++         braucht keinen eigenen Standard: `Gaugeable.optional` hebt diesen, und die Darstellung
++         des Balkens bei fehlendem Wert läuft hin und her.
++     entry .value   der Anteil als `Double` in `[0, 1]`
++     entry .percentage   der Anteil als ganzzahlige Prozentangabe, abgeschnitten
++     entry .complete   ob der Anteil 1 ist
++   entry .Countdown   verbleibende Zeit, bei null begrenzt; siehe `ultimatum.Tui.Countdown`
 
-@ 0 12 0 14995d0591d7af1312af7067f6c3d372
-+   entry .checklistProcession   eine Zeile pro Schritt, je nach Stand mit `✓ ✗ ! ‑ ·` markiert, wobei sich der Marker des laufenden Schritts dreht
-+       Mindestens drei Zellen, so hoch wie die Folge; ihre Periode von 80 ms animiert den
-+       Braille-Marker des laufenden Schritts (`-\|/` unter ASCII). Erfolgreiche und übersprungene
-+       Schritte werden zur Farbe `muted` der Palette abgeblendet.
-+   entry .breadcrumbProcession   die Schrittnamen in einer Zeile, durch `›` verbunden, ausstehende Schritte zur Spurfarbe abgeblendet
-+   entry .beadProcession   eine Kette mit einer Perle pro Schritt (`○` ausstehend, `◐` laufend, `●` fertig), durch `━` verbunden
-+       Fest auf `2n - 1` Zellen für `n` Schritte; animiert mit 80 ms.
-+   entry .numberedProcession   `[2/3] compile`: wie viele Schritte begonnen haben, und der Name des laufenden Schritts
-+   entry .ribbonProcession   ein Powerline-Band aus farbigen Segmenten, eines pro Schritt
-+       Die Hintergründe stammen aus `Gaugeable.Palette#steps`. Ohne gepatchte Schrift erscheint es als
-+       Tofu, und kein `Termcap` kann sagen, ob eine installiert ist, daher muss es ausdrücklich
-+       gewählt werden und ist nie ein Standard.
-
-@ 0 7 0 1fab4b7872790b1d052706d47dbe2de4
-+       In welchen Farben eine Anzeige zeichnet, ist eine Achse, die völlig unabhängig davon ist,
-+       welches Design sie verwendet, sodass der Wechsel von beidem ein Import ist und keiner den
-+       anderen stört. Ohne Import wählt `Gaugeable.Palette.adaptive` `monochromeGaugePalette`,
-+       `ansiSixteenGaugePalette` oder `slateGaugePalette` nach der vom Terminal gemeldeten
-+       Farbtiefe; wer eine benennt, sichert zu, dass er weiß, was sein Terminal tut. Die Member
-+       tragen das Suffix `GaugePalette`, weil dieser Block mit dem `palettes`-Block des Umbrellas
-+       aus `iridescence` verschmilzt, sodass jeder Name im gesamten `soundness` eindeutig sein
-+       muss.
-
-% 1 1 0 19eb51492073551407c184c9a3211769
+@ 0 5 0 0c43d0b06d93e570088f85fbe62e7212
++         Der opake Typ `Tui.Countdown <: caps.Pure` über einer `aviation.Duration`. Seine Seite
++         unter `ultimatum.Tui` enthält die vollständige Beschreibung.
++     entry .apply   `Countdown(duration)`: die Dauer, oder null, wenn sie negativ ist
++     entry .gaugeable   das Standarddesign: `timers.compactCountdown`
++     entry .duration   die verbleibende Zeit als `Duration`

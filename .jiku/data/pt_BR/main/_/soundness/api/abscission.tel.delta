@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 27 0 0246d321a74a9f3d01117ffcf7713463
++   entry #options   as opções de compilador com que as classes foram compiladas, além das do próprio Soundness
++       A recompilação é executada com um único conjunto de opções para todo o classpath: as opções
++       com que o próprio Soundness é compilado, que são embutidas, seguidas destas. Se uma unidade
++       passou pela verificação de capturas é lido do seu TASTy, e não precisa ser declarado.
++   entry #keep   padrões de classes a manter inteiras, que a reflexão alcança
++       Uma classe que casa é tratada como instanciada, e todos os seus membros são mantidos, com
++       tudo o que esses membros alcançam. É do que precisa uma classe encontrada pelo nome em tempo
++       de execução: uma carregada com um `Class.forName` cujo argumento não é um literal, ou lida
++       como recurso.
++   entry #pin   padrões de classes de nível superior cujas unidades são copiadas como estão
++       Uma unidade que casa não é recompilada. Suas classes são copiadas inteiras, e tudo o que o
++       bytecode delas nomeia nas classes recompiladas é mantido. É a forma de contornar uma unidade
++       que a análise trata errado, e é o que o redutor faz por conta própria com uma unidade que
++       não pode ser recompilada.
++   entry #services   se toda implementação que um arquivo `META-INF/services` nomeia é um ponto de entrada
++       `true`, a menos que seja alterado. Os arquivos são mesclados ao longo do classpath e escritos
++       com as implementações que foram mantidas; com `false`, uma implementação só é mantida se
++       alguma outra coisa a alcança.
++   entry #fine   se uma biblioteca sem TASTy é tomada uma classe por vez
++       Uma biblioteca de Scala é sempre tomada uma classe por vez. Uma sem TASTy, de Java ou
++       Kotlin, é tomada inteira assim que uma de suas classes é alcançada, pois tal biblioteca pode
++       carregar suas próprias classes pelo nome; com `fine`, ela também é tomada uma classe por vez.
++   entry #apply   escreve o mundo fechado de um classpath em um diretório e relata o que foi feito
++       Lança `Shrink.Error` com motivo `Unsound` se algo mantido se referir a algo removido, ou se
++       uma unidade não puder ser nem recompilada nem fixada, e com motivo `Failed` se o próprio
++       redutor falhar. Um ponto de entrada que não é uma classe do classpath é um problema, não um
++       resultado vazio.
++   entry .Report   o que a redução de um classpath fez, em números

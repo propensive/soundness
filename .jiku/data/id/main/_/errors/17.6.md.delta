@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 16c3dc17f1286b6715c3e9dd02219ba1
++ Dimunculkan pada waktu kompilasi oleh makro `identity` milik Mercator ketika objek pendamping
++ memiliki lebih dari satu metode `apply` yang dapat diterapkan.

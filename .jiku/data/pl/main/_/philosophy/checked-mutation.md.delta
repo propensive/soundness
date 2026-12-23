@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19826cea1cc7a12f1200f442743cf2b9
++ **Niektóre znajome kształty są odrzucane.** `var` nie może przechowywać bufora na wyłączność,
++ domknięcie, które taki bufor przechwytuje, samo staje się domknięciem na wyłączność, a dwa
++ widoki jednej mutowalnej struktury nie mogą oba pisać. Kod, który jest poprawny, ale opiera się
++ na aliasowaniu, trzeba przekształcić, zanim się skompiluje, i z tego powodu około trzydziestu
++ modułów testów i benchmarków nie jest jeszcze objętych sprawdzaniem separacji.

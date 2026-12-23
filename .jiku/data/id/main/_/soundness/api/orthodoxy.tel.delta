@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 5 0 0706d96ddca9ecde13dd36d18fbee037
++     _Orthodoxy_ mengimplementasikan [OAuth 2](https://www.rfc-editor.org/rfc/rfc6749), protokol
++     yang digunakan klien untuk memperoleh token akses dari server otorisasi sebuah API lalu
++     menyertakannya pada setiap permintaan, atas nama pengguna atau atas namanya sendiri. Token
++     lebih dari sekadar string — token memberikan cakupan tertentu, memiliki masa berlaku, dan
++     dapat disertai token refresh — sehingga token berupa `Authorization` yang membawa keempatnya,
++     dan terhadapnya sebuah `OAuth.Scope` dapat diperiksa.
+
+@ 0 7 0 1edf2b892be9b5c813226294eb8ce9b4
++       Setiap grant membutuhkan token `Online`, `Http.Event is Loggable`, `Http.Client` untuk
++       origin `http` atau `https` (backend HTTP seperti `httpBackends.javaNetHttp`), dan
++       `Tactic[OAuth.Error]`. Status `400` atau `401` dari endpoint token menjadi
++       `OAuth.Error.Reason.Unauthorized`, kegagalan koneksi menjadi `Connection`, respons yang
++       tidak dapat diurai menjadi `InvalidJsonResponse`, dan status lainnya menjadi
++       `UnexpectedHttpStatus`. Metode yang membutuhkan `#init` atau `#redirect` ketika issuer
++       dibangun tanpanya memunculkan `Misconfigured`.
+
+@ 0 4 0 11470e8af5e5673b062aa2b7deb0df82
++       Token yang responsnya tidak menyebutkan cakupan dianggap memberikan tepat cakupan yang
++       diminta, sebagaimana ditetapkan RFC 6749 §5.1, sehingga `#grants` bernilai `true` untuk
++       cakupan apa pun ketika `#scopes` kosong. `Authorization of scope`, penghalusan `Topic`-nya,
++       adalah otorisasi yang diketahui memberikan sebuah `OAuth.Scope`: `OAuth.Scope#apply` dan
++       `Issuer#require` menghasilkannya.
+
+@ 0 10 0 03116ffd490d8c7e140087b2270995ca
++   entry #key   token akses itu sendiri
++   entry #scopes   cakupan yang diberikan, atau `Nil` jika respons tidak menyebutkannya
++   entry #expiry   kapan token kedaluwarsa, dalam milidetik sejak epoch, atau `Unset` jika tidak ada masa berlaku yang dinyatakan
++   entry #refresh   token refresh, atau `Unset` jika tidak ada yang diterbitkan
++   entry #identityToken   ID token OpenID Connect, belum diverifikasi sebagaimana diterima, atau `Unset` bila tidak ada yang dikirim
++   entry #bearer   token sebagai `Auth.Bearer`, sebagaimana dibawa header `Authorization`
++   entry #expired   apakah masa berlaku token telah lewat; token tanpa masa berlaku yang dinyatakan tidak pernah kedaluwarsa
++   entry #grants   apakah token memberikan setiap cakupan yang diberikan
++       `true` ketika `#scopes` memuat semuanya, dan juga setiap kali `#scopes` kosong, karena
++       respons yang tidak menyebutkan cakupan memberikan cakupan yang diminta.
+
+@ 0 1 0 067bc668aeb852b102a0f7587eac6528
++           row  `Identity(detail)`  8  _the ID token was not acceptable: `detail`_  dimunculkan oleh `Oidc.discover` dan `Oidc.identify`
+
+@ 0 6 0 073c7d238735de1a1682fa0965684099
++       Middleware ini membutuhkan `Http.Request`, token `Online`, `Http.Event is Loggable`,
++       penyimpanan `Authorizations`, `Session` permintaan, dan `Tactic[OAuth.Error]`. `state` yang
++       tidak cocok dimunculkan sebagai `OAuth.Error.Reason.Other`, begitu pula redirect yang cacat;
++       issuer tanpa `#redirect` memunculkan `Misconfigured`. Permintaan token dibuat dengan
++       backend `java.net.http`, apa pun backend HTTP yang ada dalam cakupan. Redirect untuk sesi
++       tanpa keadaan yang tercatat menjalankan handler.

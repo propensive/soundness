@@ -1,111 +1,23 @@
 jiku 2 language
 
-@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
-+     Die Protobuf-Records von containerd — `Containerd.Container`, `Containerd.Mount`,
-+     `Containerd.Timestamp` und die Anfragen und Antworten der Dienste — sind in `Containerd`
-+     verschachtelt, sodass sie im Umbrella-Paket `soundness` nicht mit den Namen anderer
-+     Bibliotheken konkurrieren. Die givens, die die Bibliothek selbst braucht
-+     (`providers.javaBaseProvider`, `alphabets.hexLowerCase`,
-+     `formatting.compactJsonFormatting`, `codepages.utf8Codepage`), werden in ihr importiert,
-+     sodass ein Programm nur importiert, was sein eigener Code verwendet; die Openables
-+     (`Oci.Image.dataOpenable`, `Workload.openable`) liegen in ihren Begleitobjekten und werden
-+     ohne Import aufgelöst, während `imagePathOpenable` ein given auf oberster Ebene ist, das
-+     über `import soundness.*` erreicht wird. Ein Aufruf an containerd braucht einen `Monitor`
-+     (aus `supervise`) und eine Taktik für `Containerd.Error` und protokolliert für jede
-+     Änderung, die er vornimmt, ein `Containerd.Event`; daher muss ein
-+     `Containerd.Event is Loggable` wie `logging.silentLogging` im Geltungsbereich sein.
+@ 0 13 0 04819d4dd45573010c967d8fe30b5ddf
++     Ein `Oci.Image` wird im Speicher aus `Oci.Layer`s zusammengesetzt (jeder ein `Tarfile`,
++     gzip-komprimiert und zweimal gehasht, einmal unkomprimiert für seine `diffId` und einmal so,
++     wie er gespeichert ist, für seinen `digest`) und aus einer `Oci.Image.Config`, deren
++     `Oci.ContainerConfig` sagt, was ausgeführt werden soll. Die Bibliothek berechnet den
++     Konfigurations-Blob, das `Oci.Manifest`, das Konfiguration und Layer über ihre Hashwerte
++     verbindet, und den `Oci.Index` mit einem einzigen Eintrag; `Oci.Image#archive` gibt das
++     Ganze als OCI-Image-Layout-Tar aus (ein „oci-archive“), das `docker load`,
++     `ctr images import`, `podman load` oder `skopeo` akzeptieren. `Oci.Image.wasm` baut dasselbe
++     Layout als Wasm-OCI-Artefakt, dessen einziger Layer eine `application/wasm`-Komponente ist
++     und dessen Konfiguration eine `Oci.WasmConfig` ist, die die WASI-Generation und die
++     Schnittstellen des Component Model nennt, die die Komponente importiert und exportiert. Ein
++     vorhandenes Archiv wird gelesen, indem man es öffnet, `data.open[Oci.Image]()` oder
++     `path.open[Oci.Image]()`, was ein `Oci.Image.Handle` für den Geltungsbereich eines Blocks
++     liefert: seinen `index`, sein `manifest`, seine `config` und jeden `layer`, geprüft gegen die
++     Hashwerte, die das Manifest deklariert, mit einem `Oci.Error` für alles, was fehlt, beschädigt
++     oder nicht unterstützt ist.
 
-@ 0 10 0 153a61696264da5318f0332d957fc4be
-+         Fehler `↯/s.113.1`: _the OCI image archive could not be read because `reason`_.
-+         Ausgelöst von den Methoden von `Image.Handle` und von den Openables, mit einem
-+         `.Reason`, der sagt, was schiefgegangen ist. Die Gründe: `MissingLayout` (keine
-+         `oci-layout`-Markierung), `UnsupportedLayout (version)` (eine Layout-Version, die nicht
-+         mit `1.` beginnt), `MissingIndex` (keine `index.json`),
-+         `MissingBlob(digest)`, `DigestMismatch(expected, actual)` (ein Blob, dessen Bytes nicht
-+         den Hashwert ergeben, über den er adressiert wird), `InvalidBlob(blob, detail)` (ein
-+         Dokument, das sich nicht parsen lässt, oder ein Blob, dessen Größe nicht zu seinem
-+         Deskriptor passt), `UnsupportedDigest(algorithm)` (ein Hashwert ohne das Präfix
-+         `sha256:`), `NoManifest` (ein Index, der keine Manifeste aufführt), `WriteUnsupported`
-+         (ein mit `Write` geöffnetes Archiv) und `MalformedDigest(text)` (als `Oci.Digest`
-+         dekodierter Text, der keiner ist).
-
-% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
-
-@ 1 1 0 17f076bb4f6569b5122e3fe41df35960
-+         row  `MalformedDigest(text)`  10  _`text` ist kein Hashwert, also kein Algorithmus mit kodiertem Wert, wie sha256:<hex>_
-
-@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
-+         Die Schnittstellen werden meist nicht von Hand eingetippt, sondern aus der WIT-Welt
-+         gelesen, gegen die die Komponente gelinkt wurde: `Wit.Dialect.worlds(wit)(name)` von
-+         Xenophile liefert eine Welt, deren `exports` und `imports` direkt durchgereicht werden;
-+         so bauen der OCI-Rand von Anthology und der eigene Wasm-End-to-End-Packager des
-+         Repositorys (`tests/wasm/packager`) die Artefakte, die sie unter wasmtime und
-+         `wasmtime serve` ausführen. Die Bytes werden nie geparst: Beliebige Nutzdaten werden
-+         genauso verpackt wie eine echte Komponente.
-+     entry .dataOpenable   das given hinter `data.open[Image]()`: öffnet Bytes im Speicher als OCI-Archiv
-+         Ein given im Begleitobjekt, das daher ohne Import aufgelöst wird. Es stellt ein
-+         `Image.DataOpenable` bereit und braucht ein `Tactic[Oci.Error]`, ein `Tactic[Tar.Error]`
-+         und ein `Tactic[Truncation.Error]` im Geltungsbereich, die es einfängt. Einen *Pfad* im
-+         Dateisystem öffnet `imagePathOpenable`, im JVM-Source-Set.
-+     entry .Config   ein OCI-Image-Konfigurationsdokument: Plattform, diff_id-Kette des rootfs, Ausführungskonfiguration und Historie
-
-@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
-+       Jede Methode ist ein einzelner unärer gRPC-Aufruf auf dem gemeinsamen Kanal, der die
-+       typisierten Nachrichten-Records der Komponente `containerd` austauscht: `#version`;
-+       `#containers`, `#container`, `#createContainer` und `#deleteContainer` auf dem
-+       Containers-Dienst; `#namespaces`, `#createNamespace` und `#deleteNamespace`; `#images`,
-+       `#image` und `#deleteImage`; und für die Tasks, die in Containern laufen, `#createTask`,
-+       `#startTask`, `#killTask`, `#waitTask`, `#deleteTask`, `#task` und `#tasks`. Jeder Aufruf
-+       braucht einen `Monitor` und eine Taktik für `Containerd.Error`, dessen Grund sagt, was
-+       fehlgeschlagen ist, und jeder Aufruf, der den Daemon verändert, protokolliert ein
-+       `Containerd.Event` auf `info`; daher muss ein `Containerd.Event is Loggable` im
-+       Geltungsbereich sein.
-
-@ 0 20 0 07b8c0b177d14d0e0506c50c5c1a7fa7
-+   entry .apply   verbindet sich mit einem containerd-Endpunkt und bindet jeden Aufruf an einen Namensraum
-+       `Containerd(endpoint, namespace)` nimmt einen `Http2.Endpoint` über einen beliebigen
-+       `Connectable`- und `Showable`-Endpunkttyp und den Namen des Namensraums, öffnet einen
-+       `Grpc.Channel`, dessen Standard-Metadaten `containerd-namespace: <namespace>` tragen, und
-+       liefert den Client. Er braucht einen `Monitor` und ein `Probate` (aus `supervise`, mit
-+       einem `probates`-given) sowie eine Taktik für `Containerd.Error`, ausgelöst mit dem Grund
-+       `Unreachable`, wenn sich der Socket nicht verbinden lässt. Das Ergebnis fängt den Monitor
-+       ein.
-+   entry #channel   der `Grpc.Channel`, auf dem jeder Aufruf erfolgt, mit dem Namensraum in seinen Standard-Metadaten
-+   entry #version   die Version und Build-Revision des Daemons, als `VersionResponse`
-+       Der Aufruf `containerd.services.version.v1.Version`, mit einer `Empty`-Anfrage.
-+   entry #containers   die Container im gebundenen Namensraum, optional durch containerd-Filter eingegrenzt
-+       `client.containers()` oder `client.containers(filters)`, der Aufruf `List` des
-+       Containers-Dienstes. Die Filter sind containerd-Filterausdrücke wie
-+       `labels."tier"==db`; eine leere Liste liefert alles.
-+   entry #createContainer   registriert einen Container und liefert ihn so, wie der Daemon ihn gespeichert hat
-+       Der Aufruf `Create` des Containers-Dienstes. Die `spec` des `Container` trägt die
-+       OCI-Laufzeitspezifikation als `AnyMessage`, unverändert durchgereicht, und seine
-+       `runtime` nennt das Laufzeit-Plugin (`io.containerd.runc.v2`). Protokolliert
-+       `Containerd.Event.ContainerCreated`.
-+   entry #container   ein einzelner Container über seine ID, als `Container`
-+       Der Aufruf `Get` des Containers-Dienstes; ein Container, den der Daemon nicht hat, ist ein
-
-@ 0 1 0 10449cb16c2be4280dce099539ab4b6b
-+       `Containerd.Error` mit dem Grund `Rejected(Grpc.Status.NotFound, detail)`.
-
-@ 2 1 0 07686ff4b419fd4b0c4d6031c00c7c72
-+   entry .Error   ausgelöst, wenn ein containerd-Aufruf fehlschlägt, mit der fehlgeschlagenen Schicht als Grund
-
-% 3 1 0 1a4111263b7a25051b805c8634d5b055
-
-!         Error `↯/s.113.2`: _the containerd operation failed because `reason`_. The one error of
-!         the client: `Containerd(…)`, every method of a `Containerd` and every operation on a
-!         `Workload` raise it and no other. A call crosses several layers, each with an error of
-!         its own, and the `.Reason` says which failed, carrying that layer's own reason:
-!         `Rejected(status, detail)` (1), when the daemon answered with a gRPC status which is
-!         not `Ok`, as for a container it does not have; `Transport(cause)` (2), an
-!         `Http2.Error.Reason`, when the HTTP/2 connection failed; `Interrupted(cause)` (3), an
-!         `Async.Error.Reason`, when the call was cancelled or timed out; `Malformed(cause)`
-!         (4), a `Protobuf.Error.Reason`, when a message could not be decoded; and
-!         `Unreachable(cause)` (5), a `Socket.Error.Reason`, when the daemon's socket could not
-!         be connected.
-!     entry #reason   which layer failed, and why
-!     entry .Reason   why a containerd call failed: rejected, transport, interrupted, malformed or unreachable
 @ 0 13 0 1c718d2d2555fcb70295650fd8359caf
 +         Fehler `↯/s.113.2`: _the containerd operation failed because `reason`_. Der einzige Fehler
 +         des Clients: `Containerd(…)`, jede Methode eines `Containerd` und jede Operation auf einem
@@ -121,33 +33,22 @@ jiku 2 language
 +     entry #reason   welche Schicht fehlgeschlagen ist und warum
 +     entry .Reason   warum ein containerd-Aufruf fehlgeschlagen ist: rejected, transport, interrupted, malformed oder unreachable
 
-@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
-+   entry .openable   das Given hinter `container.open[Workload](…)`: ein `Workload.Openable` über dem `Containerd^` im Geltungsbereich
-+       Ein Given im Begleitobjekt, daher wird es ohne Import aufgelöst. Es benötigt ein
-+       `Containerd^`-Given und einen `Monitor^` sowie eine Taktik für `Containerd.Error`, die es
-+       alle erfasst.
-+   entry .Grant   die für Workloads spezifischen Berechtigungen: `Launch` (die Aufgabe wird gestartet) und `Signal` (ihr dürfen Signale gesendet werden)
+@ 0 8 0 11af16cde9ef961f1d3513f22d20e992
++         Der Zeitstempel, den die Records von containerd tragen (`Container#createdAt`,
++         `Workload#exitedAt`, …): ganze `#seconds` und ein Bruchteil `#nanos`. Er ist in
++         `Containerd` verschachtelt, da `Timestamp` von Aviation diesen Namen im Umbrella-Paket
++         `soundness` behält: Schreiben Sie `Containerd.Timestamp`. Er lässt sich über die generische
++         Zeitabstraktion von Anticipation in jeden Zeitpunkttyp und aus ihm konvertieren, sodass ein
++         `Instant` von Aviation ohne Abhängigkeit zwischen den beiden Bibliotheken funktioniert, mit
++         Millisekundengenauigkeit: Die generische Darstellung sind Millisekunden seit der Epoche,
++         daher werden die Nanosekunden von Protobuf unterhalb einer Millisekunde nicht übertragen.
 
-@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
-+         Die Klasse, die `Workload.openable` bereitstellt, benannt, damit ihr Ergebnistyp genau
-+         angegeben ist. Sie öffnet einen `Containerd.Container` (`Self`) als `Workload` (`Form`),
-+         nimmt die `Containerd.Mount`s des Root-Dateisystems als Flags (`Operand`) und liefert
-+         ein `Workload.Handle` (`Result`). Sie ist über einem `Containerd^` und einem `Monitor^`
-+         sowie der Taktik für `Containerd.Error` gebaut, die ein containerd-Aufruf braucht.
-+     entry #Self   `Container`: was geöffnet wird
-+     entry #Form   `Workload`: die Form, als die es geöffnet wird
-+     entry #Operand   `Mount`: Die Flags sind die Mounts des Root-Dateisystems
-+     entry #Result   `Workload.Handle`: was der Block erhält
-+     entry #open   erzeugt den Container und seine Aufgabe, startet sie unter `Launch`, führt den Block aus und baut alles wieder ab
-+         Die Abfolge ist `createContainer`, `createTask` mit den Flags als `rootfs`,
-+         `startTask`, falls der Modus `Launch` enthält, der Block, dann — in einem `finally` —
-+         `killTask(9, all = true)` und `waitTask`, falls sie gestartet wurde, `deleteTask` und
-+         `deleteContainer`. Jeder Abbauschritt ist in `safely` gehüllt, sodass ein Fehlschlag
-+         dort das Ergebnis des Blocks nicht verdecken kann.
-+   entry #containerId   der Container, zu dem die Aufgabe gehört
-+   entry #id   die Exec-Id innerhalb des Containers; leer für die Hauptaufgabe des Containers
-+   entry #pid   die Host-Pid der Aufgabe
-+   entry #status   der rohe containerd-Statuscode; `#state` dekodiert ihn
-+   entry #exitStatus   der Exit-Status, sobald die Aufgabe beendet ist
-+   entry #exitedAt   wann die Aufgabe endete, als `Timestamp`
-+   entry #state   der `#status`-Code als `ProcessStatus`, `Unknown` für einen Code, den die Aufzählung nicht kennt
+% 0 1 0 0486071af813066e10dbf45b7122d090
+
+@ 0 6 0 19fc46b2f517ec4b0f23a3d3be510981
++         Die Nachricht `Container.Runtime`: `#name` ist das Plugin (`io.containerd.runc.v2` für
++         ein Dateisystem-Image, `io.containerd.wasmtime.v1` für ein Wasm-Artefakt unter einem
++         wasmtime-Shim) und `#options` eine `AnyMessage` mit seinen Optionen. Sie ist in
++         `Containerd` verschachtelt und ist im Umbrella-Paket `soundness` kein eigener Name.
++     entry #name   der Name des Laufzeit-Plugins
++     entry #options   die Optionen des Plugins, als opake `AnyMessage`

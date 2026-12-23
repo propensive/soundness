@@ -1,24 +1,12 @@
 jiku 2 language
 
-!     The library is one source set, `contingency.core`, built on `fulminate` (for `Error`,
-!     `Message` and `Diagnostics`) and `vacuous` (for `Optional`), and it compiles for the JVM,
-!     Scala.js and Scala Native alike. Everything but `raising` and `Tactic.Fatal` is exported to
-!     the `soundness` umbrella, and `strategies` merges with the umbrella's own package of that
-!     name.
 @ 0 5 0 1de0b3da2d0c4567015b739e410bd99d
 +     La bibliothèque est un seul ensemble de sources, `contingency.core`, construit sur
-+     `fulminate` (pour `Error`, `Message` et `Diagnostics`) et `vacuous` (pour `Optional`), et
-+     elle compile aussi bien pour la JVM que pour Scala.js et Scala Native. Tout sauf `raising`
-+     et `Tactic.Fatal` est exporté vers le package parapluie `soundness`, et `strategies` fusionne
++     `fulminate` (pour `Error`, `Message` et `Diagnostics`) et `vacuous` (pour `Optional`),
++     et elle compile aussi bien pour la JVM que pour Scala.js et Scala Native. Tout sauf
++     `raising` est exporté vers le package parapluie `soundness`, et `strategies` fusionne
 +     avec le package du même nom du package parapluie.
 
-!   detail
-!       A `Tactic[error]` is an `Emit[error]` which can additionally `abort`: a value-replacing
-!       abnormal exit. `success raises error` is `Tactic[error]^ ?=> success`, so every fallible
-!       method takes a tactic as a contextual parameter, `raise` calls its `record` and `abort`
-!       calls its `abort`. What each does is the tactic's choice: a `Tactic.Throw` throws, an
-!       `Tactic.Optional` breaks out of `safely` with `Unset`, an `AccrueTactic` folds the error
-!       into an accumulation and carries on.
 @ 0 7 0 195423fc83e19b700c417c50fbded925
 +   detail
 +       Une `Tactic[error]` est un `Emit[error]` qui peut en outre interrompre (`abort`) : une
@@ -29,301 +17,6 @@ jiku 2 language
 +       sort de `safely` avec `Unset`, une `AccrueTactic` intègre l'erreur dans une accumulation et
 +       poursuit.
 
-@ 0 5 0 0a1980aac96bbdf8195cf65639d75bfc
-+       Le type est contravariant en `error`, ce qui permet à la `Tactic.Throw[Hazard]` ambiante de
-+       satisfaire une `Tactic[PortError]`. Une tactique est rarement construite à la main : les
-+       gestionnaires (`safely`, `attempt`, `recover`…) et les givens de `strategies` en fournissent
-+       une, et `summon[Tactic[PortError]]` atteint celle qui est dans la portée, comme le fait un
-+       corps de méthode lorsqu'il appelle `#tolerate`.
-
-@ 0 3 0 0101d65fa15f52d51fa9d68b8b1fd080
-+     detail
-+         La sortie qui remplace la valeur. Sous une tactique à échec immédiat, l'erreur s'échappe
-+         aussitôt ; sous une tactique cumulative, elle est intégrée et la portée d'agrégation
-+         englobante est abandonnée ; sous une `Tactic.Venture`, seule l'entreprise est abandonnée.
-
-@ 0 7 0 057ec86cac7d1eac0b8d7bb394c548ae
-+     detail
-+         Le résultat du bloc, ou `Unset` dès qu'une erreur a été consignée ou que le bloc
-+         s'interrompt — au sein de la tactique ambiante, et non sous une nouvelle comme
-+         l'installerait `safely`. L'implémentation par défaut intercepte l'échappement que réalise
-+         une tactique à échec immédiat ; une tactique cumulative (`AccrueTactic`, `Tactic.Track`,
-+         `Tactic.Venture`) ramène aussi son accumulation à ce qu'elle était avant le bloc, si bien
-+         qu'une faute tolérée ne laisse aucune trace. C'est le levier dont dispose un codec pour
-+         décoder un champ optionnel avec indulgence : le décodeur du champ a été lié à la tactique
-+         ambiante lors de sa résolution, si bien que la tactique est le seul endroit où sa faute
-+         peut être interceptée.
-
-@ 2 1 0 1f804189a0387bc40a67803bcfbed939
-+   entry .Track
-+     info
-+         la tactique qu'injectent `track` et `validate` : enregistre chaque erreur auprès des focus
-+         et poursuit
-
-% 3 1 0 030a93c4cf6cf48a0a5021432dd54260
-
-@ 4 12 0 0a58539ef7b76c0618cc07af2edc99f8
-+         Une `Tactic[error]` sur une étiquette `boundary`, une accumulation initiale et le `Foci`
-+         auprès duquel enregistrer, avec le `Diagnostics` avec lequel elle construit les erreurs.
-+         `record` enregistre l'erreur et retourne ; `abort` l'enregistre et sort du bloc ; `certify`
-+         sort si les focus sont entachés ; `tolerate` tronque les focus à ce qu'ils étaient avant
-+         son bloc.
-+     entry #diagnostics
-+       info
-+           le `Diagnostics` avec lequel les erreurs sont construites
-+     entry #record
-+       info
-+           enregistre l'erreur auprès des focus et retourne
-+     entry #finish
-+       info
-+           une opération sans effet, conservée pour la forme de la tactique
-+     entry #certify
-+       info
-+           sort du bloc suivi si une erreur a été enregistrée
-+     entry #tainted
-+       info
-+           si les focus contiennent une erreur
-+     entry #tolerate
-+       info
-+           la valeur d'un bloc, ou `Unset` avec les erreurs qu'il a enregistrées retirées des focus
-+     entry #abort
-+       info
-+           enregistre l'erreur et sort du bloc suivi
-
-@ 17 1 0 1ab0615fb383b6d31774b50d5d45eaef
-+   entry .Venture
-+     info
-+         la tactique qu'interpose `venture` : consigne dans la portée ambiante, n'interrompt que
-+         l'entreprise
-
-% 18 1 0 131e34a5c360d1e71084270df069226b
-
-@ 19 16 0 18ba4391c33ac59d1ed7c218f6a947ba
-+         Une `Tactic[error]` et un `Guard` sur la tactique ambiante et l'étiquette `boundary` de
-+         l'entreprise. `record` compte l'erreur et la transmet à la tactique ambiante ; `abort` fait
-+         de même et sort de l'entreprise avec `Venture.failed` ; `certify` fait échouer l'entreprise
-+         si elle a consigné quelque chose ; `tolerate` délègue au `tolerate` de la tactique ambiante
-+         et restaure le propre compte de l'entreprise ; `escape` fait échouer l'entreprise. Sous une
-+         tactique ambiante à échec immédiat, le `record` transmis ne retourne jamais.
-+     entry #diagnostics
-+       info
-+           le `Diagnostics` de la tactique ambiante
-+     entry #failed
-+       info
-+           si une erreur a été consignée pendant l'évaluation de cette entreprise
-+       detail
-+           Distinct de `tainted`, qui reflète aussi la portée ambiante : l'échec d'une entreprise
-+           antérieure ne doit pas faire échouer celle-ci.
-+     entry #tainted
-+       info
-+           si cette entreprise, ou la portée ambiante, a consigné une erreur
-+     entry #record
-+       info
-+           compte l'erreur et la transmet à la tactique ambiante
-+     entry #abort
-+       info
-+           compte et transmet l'erreur, puis abandonne l'entreprise
-+     entry #certify
-+       info
-+           abandonne l'entreprise si elle a consigné quelque chose
-+     entry #tolerate
-+       info
-+           le `tolerate` de la tactique ambiante, avec le compte de cette entreprise restauré ensuite
-+     entry #escape
-+       info
-+           abandonne l'entreprise, sans rien consigner de plus
-
-@ 36 1 0 117b1ebf9555bfce0aa29297d9787efa
-+   entry .Throw
-+     info
-+         la tactique qui lève : derrière `throwUnsafely`, `throwSafely`, `unsafely` et `throwErrors`
-
-% 37 1 0 0b551b8a6eade1c30983e3e52161404c
-
-@ 38 7 0 0dc670cfdcae7a531ee0cb42d644e95e
-+         Une `Tactic[error]` dont `record` et `abort` lèvent tous deux l'erreur comme exception non
-+         vérifiée, construite avec `Diagnostics.capture` pour qu'elle porte une trace de pile. Une
-+         tactique qui lève ne capture rien (`CanThrow` est effacé), ce qui en fait la stratégie
-+         ambiante naturelle : `.ambient` est l'instance pure que fournit
-+         `strategies.throwUnsafely`, et les formes limitées à une portée créent la leur.
-+         Contravariante en `error`, si bien qu'une seule `Tactic.Throw[Hazard]` satisfait toute
-+         `Tactic[error]`. Un `given tactic: Tactic[Json.Error] = Tactic.Throw()` local est la manière
-+         de fournir une tactique qui lève à une seule méthode sans importer de stratégie.
-
-% 45 1 0 0c41a9d4233f27540e4643e28cf3e250
-
-@ 46 8 0 02b39fc99b9d71e90e6a6d1c93e9d440
-+     entry .ambient
-+       info
-+           la `Tactic.Throw[Hazard]^{}` pure derrière `strategies.throwUnsafely`
-+       detail
-+           Une valeur pure, comme l'est `unsafeExceptions.canThrowAny` : une levée hors portée ne
-+           conserve aucun point de retour, et une tactique ambiante suivie ne pourrait satisfaire ni
-+           le thunk synthétisé d'une dérivation ni une lambda qui lève à travers elle.
-+     entry #diagnostics
-+       info
-+           `Diagnostics.capture` : une erreur levée porte sa trace de pile
-+     entry #record
-+       info
-+           lève l'erreur
-+     entry #abort
-+       info
-+           lève l'erreur
-+     entry #certify
-+       info
-+           sans effet : une erreur levée s'est déjà échappée
-
-@ 55 1 0 079086aa51cf73520a1e9887b054dfe7
-+   entry .Optional
-+     info
-+         la tactique qu'installent `safely` et `dare` : sort avec `Unset`
-
-% 56 1 0 1e6a8ed2f12f84fc1a801ed710966a55
-
-@ 57 3 0 0f9b3a0869f418f8185a246ccba23f12
-+         Une `Tactic[error]` sur un `boundary.Label[Optional[success]]` : `record` et `abort` sortent
-+         tous deux du bloc avec `Unset`, et l'erreur n'est jamais matérialisée ; elle est donc
-+         construite avec `Diagnostics.omit`.
-
-% 60 1 0 1111077c64bec7bf12d1ca5cdcc60ee0
-
-@ 61 6 0 0bd0b1672661fbf01445f7a924c11492
-+     entry #Result
-+       info
-+           `Optional[success]`
-+     entry #Return
-+       info
-+           `Optional[success]`
-+     entry #diagnostics
-+       info
-+           `Diagnostics.omit` : l'erreur est ignorée, aucune trace n'est donc capturée
-+     entry #record
-+       info
-+           sort du bloc avec `Unset`
-+     entry #abort
-+       info
-+           sort du bloc avec `Unset`
-+     entry #certify
-+       info
-+           sans effet
-
-@ 68 1 0 18df43ef056788731935c41964bfa062
-+   entry .Attempt
-+     info
-+         la tactique qu'installe `attempt` : sort avec `Attempt.Failure(error)`
-
-% 69 1 0 12373e687874d62d1e4fa34de0d47c52
-
-@ 70 3 0 0bd8ad3a3d1b4c761717b85cb358da22
-+         Une `Tactic[error]` sur un `boundary.Label[Attempt[success, error]]`, avec le `Diagnostics`
-+         dans la portée au niveau de l'`attempt` : `record` et `abort` sortent avec l'erreur
-+         enveloppée en `Failure`.
-
-% 73 1 0 02cf61017121823501ec32f990e2b89a
-
-@ 74 6 0 0e70b3c378962c7d08c7ee409e738976
-+     entry #Result
-+       info
-+           `Attempt[success, error]`
-+     entry #Return
-+       info
-+           `Attempt[success, error]`
-+     entry #diagnostics
-+       info
-+           le given `Diagnostics` au niveau de l'`attempt`
-+     entry #record
-+       info
-+           sort avec `Attempt.Failure(error)`
-+     entry #abort
-+       info
-+           sort avec `Attempt.Failure(error)`
-+     entry #certify
-+       info
-+           sans effet
-
-@ 81 1 0 19f962090799e6de0492433fa58badf1
-+   entry .Either
-+     info
-+         la tactique qu'installe `capture` : sort avec `Left(error)`
-
-% 82 1 0 00f2a39e465c639e1aa832d0f0d09fae
-
-@ 83 4 0 1efdd7002cbb66aa0cf23b40c17ee1aa
-+         Une `Tactic[error]` sur un `boundary.Label[Either[error, success]]`, avec le `Diagnostics`
-+         dans la portée : `record` et `abort` sortent avec `Left(error)`. `capture` déballe
-+         l'`Either` pour renvoyer l'erreur, ou s'interrompt avec `Expectation.Error` sur un `Right`.
-
-% 87 1 0 017497099d8390c104726f3fb0d0c7c3
-
-@ 88 4 0 1af846bafdec637f06b30752cac0bbe1
-+     entry #diagnostics
-+       info
-+           le given `Diagnostics` au niveau du `capture`
-+     entry #record
-+       info
-+           sort avec `Left(error)`
-+     entry #abort
-+       info
-+           sort avec `Left(error)`
-+     entry #certify
-+       info
-+           sans effet
-
-@ 93 1 0 0d7e21d9b501b9e50068f0e8d2a05d29
-+   entry .Amalgamate
-+     info
-+         la tactique qu'installe `amalgamate` : sort avec l'erreur elle-même
-
-% 94 1 0 178650fd3f4feafe034d97e1060b9fe2
-
-@ 95 3 0 0aa7c76f8d5c573f055cd31c345f4f39
-+         Une `Tactic[error]` sur un `boundary.Label[success | error]`, avec le `Diagnostics` dans la
-+         portée : `record` et `abort` sortent avec l'erreur nue, que l'appelant distingue d'une
-+         valeur par un filtrage sur le type.
-
-% 98 1 0 0c73ff0275d842e90d88603e243209c3
-
-@ 99 6 0 18b3ef4367a040e2042d28f2fad427b8
-+     entry #Result
-+       info
-+           `success | error`
-+     entry #Return
-+       info
-+           `success | error`
-+     entry #diagnostics
-+       info
-+           le given `Diagnostics` au niveau de l'`amalgamate`
-+     entry #record
-+       info
-+           sort avec l'erreur
-+     entry #abort
-+       info
-+           sort avec l'erreur
-+     entry #certify
-+       info
-+           sans effet
-
-@ 106 1 0 0828c886e0fe4bec0d6683b24372bdf3
-+   entry .Halt
-+     info
-+         une tactique pour les macros : une erreur arrête la compilation avec son message étiqueté
-
-% 107 1 0 02be60c59e171b1e055da57b59f65990
-
-@ 108 5 0 0352bef617220d541b645612dbc755ef
-+         Une `open class` qui prend `Quotes`, pour `error <: Error` : `record` et `abort` appellent
-+         tous deux `halt` avec le message `labelled` de l'erreur (son code bolt et son texte), si
-+         bien qu'une analyse qui échoue au moment du développement est signalée comme erreur de
-+         compilation. `abortive` en installe une ; une macro qui veut positionner l'erreur sur un
-+         arbre particulier en crée une sous-classe et redéfinit `record`/`abort` pour transmettre la
-+         position.
-
-% 113 1 0 1eca071211476b441813cf88186c826b
-
-!     entry #diagnostics   `Diagnostics.omit`, as a given: a compile-time error needs no stack trace
-!     entry #record   halts the compilation with the error's message
-!     entry #abort   halts the compilation with the error's message
-!     entry #certify   a no-op
 @ 0 4 0 14f570d333038a351ade58252a0e1f95
 +     entry #diagnostics
 +       info
@@ -339,116 +32,12 @@ jiku 2 language
 +       info
 +           sans effet
 
-@ 0 1 0 0d34612157b843df08cb77509d69f1f5
-+   entry .Unchecked
-+     info
-+         la tactique qui lève une erreur classée `Unchecked`
-
-% 1 1 0 107172ac80cc1fbc15196f95f0b4b126
-
-@ 0 4 0 14c5dea7a7239a4a067bb35d632648e4
-+         Une `Tactic[error]` dont `record` et `abort` lèvent, construite avec
-+         `errorDiagnostics.stackTracesDiagnostics`. La preuve `error is Unchecked` est vérifiée au
-+         site d'invocation par `strategies.uncheckedErrors`, qui fournit l'instance pure `.ambient`,
-+         plutôt que d'être détenue par la tactique.
-
-% 0 1 0 139f061b30864a8c11e5dec6e17c3707
-
-@ 0 5 0 003befbc0f5c80a60df59aea0f6e6ee9
-+     entry .ambient
-+       info
-+           la `Tactic.Unchecked[Hazard]^{}` pure derrière `strategies.uncheckedErrors`
-+     entry #diagnostics
-+       info
-+           les traces de pile sont capturées, sous forme de given
-+     entry #record
-+       info
-+           lève l'erreur
-+     entry #abort
-+       info
-+           lève l'erreur
-+     entry #certify
-+       info
-+           sans effet
-
-@ 0 1 0 0ae8f0235096ff930016c5faef922e4f
-+   entry .Fatal
-+     info
-+         la tactique qui met fin au processus avec le statut `Exit` de l'erreur
-
-% 1 1 0 154879d9bf473e8405fe4878a27d774f
-
-!         A `Tactic[exception]` for an error type with an `is Fatal` given: `record` and `abort`
-!         both ask the `Fatal` instance for the error's `Exit` status and `terminate()` the
-!         process with it. `strategies.fatalErrors` provides the pure instance. Not exported to
-!         the `soundness` umbrella: it is reached through the strategy, not named directly.
 @ 0 4 0 0287acf2ba52247510c40074fea74f7a
-+         Une `Tactic[exception]` pour un type d'erreur muni d'un given `is Fatal` : `record` et
-+         `abort` demandent tous deux à l'instance de `Fatal` le statut `Exit` de l'erreur et mettent
-+         fin au processus avec lui par `terminate()`. `strategies.fatalErrors` fournit l'instance
-+         pure. Non exportée vers le package parapluie `soundness` : on l'atteint par la stratégie, et
-+         non en la nommant directement.
++         Une `Tactic[exception]` pour un type d'erreur muni d'un given `is Fatal` : `record` et `abort`
++         demandent tous deux à l'instance de `Fatal` le statut `Exit` de l'erreur et mettent fin au
++         processus avec lui par `terminate()`. `strategies.fatalErrors` fournit l'instance pure, et
++         l'on atteint d'ordinaire la tactique par cette stratégie plutôt qu'en la nommant directement.
 
-% 0 1 0 091716c8d3ea8fa404a0b22558327cee
-
-@ 0 4 0 1d6212fbf19f8cef07036730083f15e9
-+     entry #diagnostics
-+       info
-+           les traces de pile sont capturées, sous forme de given
-+     entry #record
-+       info
-+           met fin au processus avec le statut de l'erreur
-+     entry #abort
-+       info
-+           met fin au processus avec le statut de l'erreur
-+     entry #certify
-+       info
-+           sans effet
-
-@ 0 4 0 06e7fc5b6c47058207b172bbfbd8f70c
-+     detail
-+         Chaque `record` et chaque `abort` prend son erreur sous forme de thunk
-+         `Diagnostics ?=> error` et l'évalue avec celui-ci, si bien que c'est la tactique — et non
-+         le code qui lève — qui décide si une trace de pile est capturée. `Tactic.Throw` en capture
-+         une ; `Tactic.Optional` l'omet, puisque l'erreur est ignorée.
-
-% 0 1 0 15733694b8ec8e281774c9c9ce30234f
-
-@ 0 5 0 160f21bb0dcddbce0d04b7fb60b10b98
-+     detail
-+         Une `Tactic.Throw[Hazard]^{}` pure, qui par contravariance satisfait d'un coup toute
-+         `Tactic[error]`. L'erreur est construite avec `Diagnostics.capture` ; elle porte donc une
-+         trace de pile. Convient aux scripts, aux prototypes et à la couche la plus externe d'un
-+         programme ; une bibliothèque devrait plutôt dire ce qu'elle fait, avec `unsafely` et une
-+         justification à côté là où une obligation ne peut pas se déclencher.
-
-@ 0 5 0 02a4aeb49657a24e0f29e586256bb0ea
-+     detail
-+         `throwSafely[error]` est une `Tactic.Throw[error]^{canThrow}` : elle lève exactement comme
-+         `throwUnsafely`, mais elle nécessite un given `CanThrow[error]` (effacé), si bien que la
-+         possibilité de la levée reste visible dans les types sous `saferExceptions`. Son ensemble
-+         de captures est la preuve `CanThrow`, une capacité `caps.Control`, ce qui la tient à
-+         l'écart d'un corps s'exécutant sur un autre thread.
-
-@ 0 3 0 0564c27334e254491654c14b7b875b94
-+     detail
-+         Une `Tactic.Fatal[exception]^{}` pure pour tout type d'erreur muni d'un given `is Fatal`,
-+         qui indique avec quel statut quitter. Convient aux échecs survenant pendant
-+         l'initialisation, où il n'y a aucune manière sensée de continuer.
-
-@ 0 4 0 089efe75d77e07c40a44cb309863466c
-+     detail
-+         Une `Tactic.Unchecked[error]^{}` pure pour toute erreur munie d'un given effacé
-+         `error is Unchecked`. L'erreur est levée avec une trace de pile (`Diagnostics.capture`).
-+         Cela permet de lever un type dont les erreurs ne valent pas la peine d'être traitées — un
-+         échec impossible en pratique — sans gestionnaire à chaque site, tout en restant déclaré.
-
-!     `safely(block)` evaluates the block with an `Tactic.Optional` in scope and returns
-!     `Optional[success]`: the block's value, or `Unset` on the first error recorded or aborted.
-!     The error itself is discarded, so it is built with `Diagnostics.omit` — no stack trace is
-!     captured — and `safely` needs no `Diagnostics` of its own. An exception thrown by the
-!     block (the block also receives a `CanThrow[Exception]`) is likewise caught and becomes
-!     `Unset`.
 @ 0 6 0 0ad6803049d204d5085bd8a927be72ba
 +   detail
 +       `safely(block)` évalue le bloc avec une `Tactic.Optional` dans la portée et renvoie
@@ -458,33 +47,6 @@ jiku 2 language
 +       `Diagnostics` à lui. Une exception levée par le bloc (le bloc reçoit aussi un
 +       `CanThrow[Exception]`) est de même interceptée et devient `Unset`.
 
-@ 0 7 0 120035d438162fe0049b71e94a47c597
-+   detail
-+       `unsafely(block)` évalue le bloc sous une `Tactic.Throw` : une erreur qui se produit est donc
-+       levée comme une exception ordinaire, non vérifiée, avec une trace de pile. Il s'acquitte de
-+       l'obligation sans la traiter — légitime à la frontière d'un programme, dans un test qui a
-+       déjà établi que la valeur est correcte, ou à côté d'une vérification qui vient de prouver
-+       l'erreur impossible — et constitue un marqueur, facile à rechercher, des endroits où la
-+       garantie s'arrête. Le bloc reçoit aussi un jeton `Unsafe`, si bien qu'une méthode gardée par
-+       `(using Unsafe)` peut y être appelée.
-
-@ 0 5 0 14f43e5174ab0386018d06203d2540e1
-+ entry .throwErrors
-+   info
-+       exécute un bloc sous une `Tactic.Throw`, étant donné un `CanThrow[error]`
-+   detail
-+       `throwErrors[error](block)` fournit une `Tactic.Throw[error]` au bloc, si bien qu'une erreur
-+       est levée ; contrairement à `unsafely`, il exige une capacité `CanThrow[error]` dans la
-+       portée, si bien que la levée reste vérifiée sous `saferExceptions`. C'est la forme bloc de
-+       `strategies.throwSafely`.
-
-!     `capture[error](block)` evaluates the block with an `Tactic.Either` and returns the
-!     `error` it recorded or aborted with. A block which succeeds is itself a failure — the
-!     test was checking the wrong thing — and aborts with `Expectation.Error` carrying the value
-!     produced: through the `Tactic[Expectation.Error[success]]` in scope, if there is one, and
-!     otherwise by throwing it. Nothing need be imported for `capture` itself: with no
-!     `Diagnostics` in scope its errors have no stack trace. An exception of the captured type
-!     thrown rather than raised is captured too; any other exception propagates.
 @ 0 7 0 0e9c32beded9b75a1b6a5cec9b661cd8
 +   detail
 +       `capture[error](block)` évalue le bloc avec une `Tactic.Either` et renvoie l'`error` qu'il a
@@ -496,10 +58,6 @@ jiku 2 language
 +       du type capturé levée directement plutôt que signalée est capturée elle aussi ; toute autre
 +       exception se propage.
 
-!     `attempt[error](block)` evaluates the block with an `Tactic.Attempt` and returns
-!     `Attempt.Success(value)` or `Attempt.Failure(error)` on the first error recorded or
-!     aborted, for code which must branch on both outcomes. It needs a `Diagnostics` in scope,
-!     since the error is kept.
 @ 0 4 0 0b7dc0440dfa8d5a0604ed8eb6d0419b
 +   detail
 +       `attempt[error](block)` évalue le bloc avec une `Tactic.Attempt` et renvoie
@@ -507,96 +65,35 @@ jiku 2 language
 +       interrompue, pour le code qui doit bifurquer selon les deux issues. Il nécessite un
 +       `Diagnostics` dans la portée, puisque l'erreur est conservée.
 
-!     `amalgamate[error](block)` evaluates the block with an `Tactic.Amalgamate` and returns
-!     `success | error`: the value, or the first error recorded or aborted. A match on the result
-!     separates them, with no wrapper. Needs a `Diagnostics`.
 @ 0 3 0 0b076c37e26a84a503d39e9aa57d9e2a
 +   detail
 +       `amalgamate[error](block)` évalue le bloc avec une `Tactic.Amalgamate` et renvoie
 +       `success | error` : la valeur, ou la première erreur consignée ou interrompue. Un filtrage
 +       sur le résultat les sépare, sans enveloppe. Nécessite un `Diagnostics`.
 
-@ 0 1 0 1af16b64fd83751c1f13054f8b869ba8
-+ entry .abortive
-+   info
-+       exécute le bloc d'une macro sous une `Tactic.Halt` : une erreur devient une erreur de
-+       compilation
-
-@ 0 5 0 07e8a95c1f9e87b705323a5efeb17d2f
+@ 0 6 0 07008bc689551a3517e72f5cff22f611
 +   detail
-+       Pour les implémentations de macros, avec `Quotes` dans la portée. `abortive[error](block)`
-+       fournit une `Tactic.Halt[error, success]` et `Diagnostics.omit`, si bien qu'une erreur
-+       consignée ou interrompue dans le bloc arrête la compilation avec le message `labelled` de
-+       l'erreur (son code bolt et son texte) comme diagnostic. Une macro qui analyse un littéral
-+       au moment du développement enveloppe l'analyse dans `abortive` pour signaler un littéral mal
-+       formé à l'endroit où il est écrit.
++       `recover { cases }.protect(block)` exécute le bloc avec une tactique pour chaque type
++       d'erreur que couvrent les cas ; à la première erreur couverte, le bloc est abandonné et la
++       valeur du corps du cas correspondant est renvoyée à sa place. Le gestionnaire s'écrit sous
++       forme de cas de filtrage, et doit être écrit en ligne — la macro lit les cas à la
++       compilation pour savoir quels types d'erreur ils couvrent, et c'est ainsi que `protect` sait
++       quelles tactiques injecter. Une erreur que les cas ne couvrent pas n'est pas traitée : son
++       obligation `raises` se propage vers l'extérieur comme d'habitude.
 
-@ 0 8 0 174235d5a55a1dc61dc7e4a76730d975
+@ 0 4 0 02f7dec0ce0f206e03ee0fbeddf108b8
 +   detail
-+       `track[focus](initial) { cases }.protect(block)` est un `accrue` avec positions. Le bloc
-+       s'exécute avec un `Foci[focus]` et une `Tactic.Track` pour chaque type d'erreur que couvrent
-+       les cas ; chaque erreur couverte est enregistrée auprès des focus, avec le focus courant à
-+       ce moment (fixé par `focus`), et le bloc poursuit. Lorsqu'il se termine, si quelque chose a
-+       été enregistré, les erreurs sont repliées — chaque cas reçoit l'erreur, avec `prior` (le
-+       `Optional[focus]` où elle a été levée) et `accrual` (l'accumulation jusqu'ici) comme valeurs
-+       contextuelles nommées — et le résultat est interrompu vers la `Tactic[accrual]` englobante.
-+       Chaque cas renvoie la nouvelle accumulation.
++       Une extension sur tout receveur `Traversable by element` :
++       `collection.survive[result][error](element => …)` applique la lambda à chaque élément sous
++       `safely`, ne garde que les résultats qui n'ont pas levé d'erreur, et les renvoie sous forme
++       de `List[result]`.
 
-@ 0 7 0 01ff160707ece9f411177e990a8e5798
+@ 0 7 0 143bf7b37187f16205fffaacaddd66ef
 +   detail
-+       `track[focus](initial) { cases }` est un `Tracking[accrual, lambda, focus]` qui contient
-+       l'accumulation initiale et le repli ; `.protect(block)` exécute le bloc avec un nouveau
-+       `TrackFoci` et une `Tactic.Track` par type d'erreur couvert, et nécessite une
-+       `Tactic[accrual]^` et un `Diagnostics` dans la portée. Utilisé seulement sous la forme
-+       `track[…](…) { … }.protect { … }`. Une *valeur* de fonction typée `… raises E tracks F` ne
-+       peut pas être écrite sous contrôle des captures ; une méthode auxiliaire qui enveloppe
-+       `track` devrait donc être une `inline def` dont le corps est injecté dans `protect`.
-
-@ 0 6 0 0055c9a0edefec1b1e8dc482fee6df1c
-+   detail
-+       `validate[focus](initial) { cases }.protect(block)` est un `track` dont le résultat est
-+       l'accumulation elle-même : le bloc s'exécute avec un `Foci[focus]` et une `Tactic.Track` par
-+       type d'erreur couvert, et ce que renvoie le bloc est ignoré ; le repli sur les erreurs
-+       enregistrées (chaque cas ayant `prior` et `accrual` dans la portée) est la valeur de
-+       l'expression entière. L'accumulation n'a pas besoin d'être une erreur — un `validate` qui
-+       collecte un `Count`, ou une liste de messages, n'est jamais que renvoyé. Nécessite un
-+       `Diagnostics`.
-
-@ 0 6 0 1eac7afccfabcf44073e9583cf54dcc2
-+   detail
-+       `validate[focus](initial) { cases }` est un `Validate[accrual, lambda, focus]` ; `.protect
-+       (block)` exécute le bloc avec un nouveau `TrackFoci` et une `Tactic.Track` par type couvert,
-+       puis renvoie le repli. Il peut être construit directement — `Validate[Tally, [r] =>> r
-+       raises CErrorA, Pointer](initial, cases)` — lorsqu'une méthode auxiliaire doit nommer
-+       elle-même les types couverts.
-
-@ 0 7 0 0c7643a8d4b3969d1890e59d8a60d163
-+   detail
-+       Un `Foci[focus]` est le registre mutable auprès duquel signale une `Tactic.Track` : chaque
-+       erreur, avec un `Optional[focus]` indiquant où elle est survenue dans une structure, que
-+       `focus` renseigne à mesure que le parcours se déroule en sens inverse. `TrackFoci` est
-+       l'implémentation qui enregistre, qu'installent `track` et `validate` ; `Foci.default` est
-+       l'implémentation inerte présente partout ailleurs dans la portée implicite, si bien qu'une
-+       méthode déclarée `tracks focus` peut toujours être appelée, et que seul un `track` ou un
-+       `validate` englobant observe les positions.
-
-@ 0 1 0 17746c5075e5abc51daac954dc87d89d
-+     detail
-+         La manière dont un `Tactic.Track#tolerate` annule ce que son bloc a consigné.
-
-@ 0 7 0 1fae17834501dd400cd0a960e4f8e5e4
-+   detail
-+       `venture(block)` exécute le bloc sur-le-champ, sous une `Tactic.Venture` interposée devant la
-+       `Tactic[error]` ambiante : chaque erreur qu'il lève est consignée dans la portée ambiante
-+       exactement comme elle le serait à l'extérieur, mais le résultat est un `Venture[value]` — la
-+       valeur si le bloc n'a rien consigné, ou le marqueur `Failed` dans le cas contraire. Un
-+       `abort` à l'intérieur d'une entreprise est *délimité* : il consigne son erreur et
-+       n'abandonne que l'entreprise, si bien que des entreprises sœurs fournissent chacune leur
-+       ensemble complet d'erreurs, et que le code qui force ensuite une entreprise échouée avec
-+       `venture()` est sauté au lieu de recevoir une valeur de substitution.
-
-@ 0 3 0 07af21a00ec44c12131d8a80040ecb2b
-+   detail
-+       Une extension sur `Optional[value]` : `optional.dare[error](value => …)` est `Unset` si
-+       l'optionnel est absent, sinon le résultat du bloc, ou `Unset` si le bloc lève — `let`
-+       composé avec `safely`, avec la même `Tactic.Optional` et sans capture de trace de pile.
++       Pas destiné à un usage direct. L'objet lit les cas de filtrage d'un gestionnaire à la
++       compilation pour savoir quels types d'erreur ils couvrent, construit la lambda de type
++       `[result] =>> (Tactic[E1], …, Tactic[En]) ?=> result` que portent les valeurs de
++       gestionnaire, et injecte les tactiques dans un bloc protégé par `protect`. Les motifs qu'il
++       accepte : un motif typé (une union couvre chaque membre), une liaison, des alternatives, ou
++       un extracteur de case class exhaustif ; un joker ou un motif non exhaustif est une erreur de
++       compilation.

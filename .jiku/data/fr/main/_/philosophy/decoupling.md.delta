@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 021a6301834bf3d61be3aa6b393b2554
++ Une bibliothèque peut être adoptée seule, et peut évoluer sans perturber les autres. Des
++ modules de Soundness sans rapport ne dépendent pas directement les uns des autres, même
++ lorsqu'ils doivent fonctionner ensemble. De petites abstractions partagées, qui sont des
++ classes de types ne décrivant que le nécessaire, permettent à deux modules de coopérer
++ sans que l'un connaisse l'autre. L'intégration que vivent les utilisateurs
++ vient de ces interfaces communes, et non d'un réseau de dépendances rigides entre des
++ composants qui devraient rester séparés.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 095ae34f0c73b8c4099e7d1aa024c007
++ Bir ileti olması gerektiği gibi olmadığında başvurulacak şey budur. Gösterim, baytların ne
++ anlama geldiğini biçimin kendi sözcükleriyle söyler. [İkili veri](binary-data.md#reading)
++ `hex"…"` değişmezlerini gösterir.
+
+@ 0 2 0 08a0b3aabb82d56c04bc9b010daa61b6
++ `codecs.strict` altında `read[Person in Cbor]` ve `in[Data over Cbor]` hiçbir zaman ağaca geri
++ dönmez. Kipler birbirinin alternatifidir; bu yüzden her seferinde yalnızca birini içe aktarın.

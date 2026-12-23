@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 061d9e91467c5dcb1231a8e794ff0aaa
++ 스트림이 기대한 바이트 수를 다 읽기 전에 끊길 때 발생합니다.
+
+@ 0 1 0 0f945f311c47203d099309b3ecbea215
++ - 소스: `lib/zephyrine/src/core/zephyrine.Truncation.scala`

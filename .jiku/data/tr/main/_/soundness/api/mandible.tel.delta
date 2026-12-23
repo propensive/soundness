@@ -1,0 +1,59 @@
+jiku 2 language
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 5 1 0 168191762533feab1a70bc68d9da5137
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 4 1 0 17d7ab82414dd9fa079ef730a91e0b98
+
+% 4 1 0 11f443a363825e2c133553a7426d97f9
+
+% 4 1 0 0f7933ab43d2860805ef7209b49a662c
+
+% 4 1 0 0e44240b612ac74e0d760af93d6ce428
+
+@ 0 13 0 1ce4f3b6d72897800e8719a6f0a997c7
++   entry .teletypeable   bayt kodunu renkli bir tablo olarak görüntüler: kaynak satırı, ofset, işlem kodu ve yığın
++       Bir `BytecodePalette` gerektiren `Teletypeable` given'ı. Talimat başına bir satır: talimatın bir
++       satırı başlattığı yerde kaynak dosya ve satır (paletin `bytecode` ve `sourceCode` renklerinde),
++       alt simgeler olarak bayt ofseti, `Opcode#cost`'una göre renklendirilmiş işlem kodu
++       ve paletin `outline` renginde çerçevelenmiş simüle edilmiş yığın. Tablo
++       160 sütun için düzenlenir.
++   entry .printable   bir bayt kodu listesini `Printable` olarak yazdırır
++       `.teletypeable`'ın tablosunu yazdırıldığı terminal için görüntüler; bir
++       `BytecodePalette` gerektirir.
++   entry .stack   simüle edilmiş bir işlenen yığınını, bir `List[Bytecode.Frame]`'i, tek satırda görüntüler
++       Bir yığın için `BytecodePalette` gerektiren `Teletypeable` given'ı: çerçeveler en alttan başlayarak
++       gösterilir, `┊` ile ayrılır ve paletin `outline` renginde `┃` ile çerçevelenir.
++   entry .Frame   işlenen yığınının bir yuvası ya da bir doğrulama türü: bir ilkel, bir başvuru ya da bir dizi
+
+@ 0 27 0 02e624c2ee7ff271064cb484d287aa79
++         Hata `↯/s.88.3`, _the bytecode could not be extracted because …_, bir `#reason` ile:
++         aşamalama derleyicisi okunacak bir sınıf dosyası bırakmadığında `ClassfileMissing` (1, _the generated classfile could not be opened_),
++         dosya kesik olduğunda ya da üretilen metot içinde bulunamadığında `ClassfileUnreadable` (2, _the
++         generated classfile could not be read_).
++         `disassemble`, kapsamda bir `Tactic[Bytecode.Error]` gerektirir.
++     entry .Reason   çıkarmanın neden başarısız olduğu: `ClassfileMissing` ya da `ClassfileUnreadable`
++         `number`'ı hatanın alt numarası olan bir `Clarification`: `ClassfileMissing` `1`,
++         `ClassfileUnreadable` ise `2`'dir.
++     entry .communicable   bir `Reason`'ı hatanın içerdiği ileti olarak görüntüler
++     entry #reason   neden
++   entry #sourceFile   kaydedilmişse, metodun sınıfının derlendiği kaynak dosyanın adı
++   entry #instructions   metodun talimatları, kod sırasıyla
++   entry #maxStack   metodun bildirdiği azami işlenen yığını derinliği
++   entry #maxLocals   metodun bildirdiği yerel değişken yuvası sayısı
++   entry #embed   listenin satır numaralarını, kod oraya yazılmış gibi bir `Codepoint`'e kaydırır
++       `bytecode.embed(codepoint)`, kod noktasının satırını (bir eksiğiyle) her talimatın `line`'ına
++       ekler ve `sourceFile`'ı kod noktasının kaynak yolunun son parçasıyla değiştirir.
++       `disassemble` bunu kullanır; böylece geçici bir dosyada derlenen bir bloğun bayt kodu,
++       bloğun yazıldığı dosya ve satıra göre bildirilir.
++   entry #linearize   çağrıları, sınırlı bir derinlik ve uzunluğa kadar çağrılanların bayt koduna izler
++       `bytecode.linearize(resolver, maxDepth, maxInstructions)` talimatları dolaşır ve
++       her `Invokestatic`'te ve `#effectivelyStaticCalls`'ın bilinen bir sınıfa yönlendiğini gösterdiği
++       her `Invokevirtual` ya da `Invokeinterface`'te, çağrılanın `Bytecode`'u için `resolver(owner,
++       method, descriptor)`'a başvurur ve onun talimatlarını yerinde,
++       bir düzey daha derinde, çağrı talimatından sonra listeler. Çözümleyici bulamadığı bir metot için
++       `Unset` döndürür ve bu durumda çağrı tek başına listelenir. `maxDepth` (varsayılan `3`)
++       iç içeliği, `maxInstructions` (varsayılan `1000`) ise listenin toplam uzunluğunu sınırlar.

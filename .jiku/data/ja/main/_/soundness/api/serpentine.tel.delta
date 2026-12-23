@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 0fab8a7b130589d711a26ef28c7063b8
++   entry #/   このパスの子。名前を一つ加え、パスがプレーンを持てばそれに照らして検査する
++       子は文字列リテラル、`Text`、`Name`、あるいは `Navigable` インスタンスを持つ任意の値（`Uuid`、JSON ポインター上の `Ordinal`）でよい。
++       子がパスのプレーン上で `Admissible` であれば、結果はそのプレーンにとどまり、名前は検査される（リテラルではコンパイル時に、実行時のテキストでは `Tactic[Path.Error]` を通じて）。
++       そうでなければ結果はプラットフォームに中立であり、子のシングルトン型が `Topic` に加えられる。
+
+@ 0 5 0 1f5b2cb29355dc1609063028ab9585aa
++       `value is Admissible on plane` は、`Path#/`、`Path#peer`、`on` が加えるときに、`plane` 上のパスの名前になろうとするテキストを検査する。
++       文字列リテラルはコンパイル時にプレーンの `Nominative` の規則に照らして検査される（`.admissible`）ので、Linux 上の `% / "fo/o"` はコンパイルできない。実行時の `Text` は、すでにそのプレーンの `Name` でない限り、加えるときに検査され、スコープの `Tactic[Path.Error]` を通じて `Path.Error` を発生させる（`.text`）。
+
+@ 0 4 0 1e6e5539857be2e41b142c733ca23aff
++       直接使うためのものではない。このオブジェクトは、`Path` のコンパニオンにある拡張 `toward` と `conjunction` がスプライスする、コンパイル時のパス演算を保持する。
++   entry .toward   `Path.toward` の背後にあるマクロ。二つのパスの間の相対パスを、可能な場合は静的に求める
++   entry .conjunction   `Path.conjunction` の背後にあるマクロ。二つのパスの共通の祖先を、可能な場合は静的に求める

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1991869ed420ff1d1ed7f94457002c07
++ Ten sam mechanizm działa w odwrotnym kierunku. Instancja `Extrapolable` pozwala interpolowanemu
++ literałowi służyć jako wzorzec w `match`, rozkładając wartość na części i wiążąc jej wstawienia.
++ Tak działają wzorce [`j"…"`](json.md#matching-json) i [`h"…"`](html.md). Jedna definicja daje
++ zarówno konstrukcję, jak i dopasowanie.

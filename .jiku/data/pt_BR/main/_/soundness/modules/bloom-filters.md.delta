@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 193d60d7a57a274c1c750ff893ade1ce
++ O *tamanho esperado* pode estar errado. Um filtro que recebe muito
++ mais elementos do que aqueles para os quais foi construído continua funcionando, mas sua taxa de
++ falsos positivos sobe acima da taxa pedida. A taxa é uma promessa sobre um filtro usado como
++ previsto, e não uma garantia que vale qualquer que seja a forma como o filtro é preenchido.

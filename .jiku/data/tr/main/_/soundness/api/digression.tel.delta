@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 5 0 1465390364b9ce6e1f98030c4da88210
++ entry .fqcn   `fqcn"…"` interpolatörü: kod derlenirken doğrulanan, tam nitelikli bir sınıf adı
++     `fqcn"com.example.Main"` bir `Fqcn`'dir ve derleme zamanında denetlenir; kurallar
++     `Fqcn(text)` ile aynıdır: her bölüt boş olmamalı, ASCII harf, rakam, `_` ve `$`'dan oluşmalı,
++     rakamla başlamamalı ve bir Java anahtar sözcüğü olmamalıdır. Bir kuralı çiğneyen ad, nedenini
++     belirten bir derleme hatasıdır. Bu değişmez hiçbir yerine koyma kabul etmez.
+
+@ 0 5 0 0e8d1d0fe7e9f390102989dbdc0af5f3
++       Bir `Fqcn`, en azından bir sınıfı adlandırabilecek bir sınıf adıdır: `#parts`'ının her biri
++       boş değildir, ASCII harf, rakam, `_` ve `$`'dan oluşur, rakamla başlamaz ve
++       bir Java anahtar sözcüğü değildir; ayrıca en az bir bölüt vardır — bunu tür söyler ve
++       `#className` ile `#packageName`'i tam tanımlı kılan da budur. `Fqcn(text)` ile oluşturulur, ki bu
++       `Fqcn.Error` bildirir; ya da derleme zamanında `fqcn"…"` ile, ya da metinden `as[Fqcn]` ile kodu çözülerek.

@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 089be284243f9cd814a5f992c14a38f6
+
+% 0 1 0 018d92efebb32f8004d2762664eed19c
+
+% 0 1 0 1fb97771344a94cd01f5e0e1c9e72f90
+
+@ 0 3 0 02c4534d255a860006d4315bd411ba20
++ Vérifiez que l'élément et ses attributs font partie de ceux que modélise Savagery. Un SVG
++ produit par un logiciel de dessin peut contenir des constructions hors de ce sous-ensemble ; le
++ lire comme du [XML](../soundness/modules/xml.md) ordinaire est la solution de repli.

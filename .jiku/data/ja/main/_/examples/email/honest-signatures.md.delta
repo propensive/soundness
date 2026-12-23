@@ -1,12 +1,5 @@
 jiku 2 language
 
-! `send` does not reach for a mail server of its own. It takes a `Email.Courier`, which delivers the
-! message, and a `Email.Sender`, which is who it is from, out of its context. A method which sends
-! mail says so, and the type of its result is whatever that courier gives back.
 @ 0 3 0 07e20f7ced2014e307f9ca0f26461257
 + `send` は自分でメールサーバーを取りに行かない。メッセージを配達する `Email.Courier` と、
 + 差出人である `Email.Sender` をコンテキストから受け取る。メールを送るメソッドはそう明示し、その結果の型は配達人が返すものになる。
-
-% 0 1 0 1b9debccb1f849a9162e61d5fffbb36f
-
-% 0 1 0 115c86af6cabd0af0a3bb3b7f14c6885

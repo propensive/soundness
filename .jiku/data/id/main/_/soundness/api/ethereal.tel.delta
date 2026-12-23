@@ -1,10 +1,10 @@
 jiku 2 language
 
-% 0 1 0 127992ababecaa18090e7da03d12d53f
-
-@ 0 5 0 130d0a45c558aac41f7794496e005583
-+           `accept` bernilai true ketika sebuah trap menjawab `Signal.Response.Accept`; false —
-+           trap yang menolak atau menundanya, tidak ada trap, atau trap yang terlalu lambat
-+           menjawab — membuat peluncur kembali ke perilaku bawaan sistem operasi untuk sinyal itu.
-+       entry #accept   apakah invokasi menerima sinyal itu
-+     entry .Mode   meminta peluncur memasukkan terminal klien ke mode kanonis atau mode raw
+@ 0 6 0 0ffa1a4d447db0f61c68b43f2a1f348c
++           Dikirim oleh daemon ketika invokasi membuka `/dev/fd/N`: sebagai dokumen `Data` dari
++           klien jika deskriptor dibuka untuk dibaca, atau dengan menulis dokumen `Data` yang
++           dikirim daemon jika dibuka untuk ditulis. Tidak dijawab; stream itu langsung dimulai.
++           Deskriptor yang tidak diumumkan klien, atau yang dibuka lagi selagi masih terbuka,
++           diabaikan.
++       entry #stream   nomor deskriptor
++     entry .Signal   sinyal yang diterima klien, atau peristiwa kontrol konsol Windows

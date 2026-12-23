@@ -1,26 +1,19 @@
 jiku 2 language
 
-@ 0 1 0 13873fd1fb38fe771c942da93327440b
-+     entry .apply
-+       info
-+           enveloppe une chaîne, un primitif boxé, un tableau d'octets ou un tableau d'objets sous
-+           forme de `Pojo`
+@ 0 6 0 1a3b3823a145a23603a3478d3d851b50
++     `Pojo` est le type opaque `austronesian.internal.Pojo`, exporté ici. C'est un sous-type
++     d'`Object` dont le type sous-jacent est l'union de `Array[Object]`, `Array[Byte]`,
++     `String`, `java.lang.Boolean`, `java.lang.Byte`, `java.lang.Character`, `java.lang.Short`,
++     `java.lang.Integer`, `java.lang.Long`, `java.lang.Float` et `java.lang.Double` : un `Pojo`
++     ne peut donc pas être confondu avec un objet arbitraire et a un sens pour tout chargeur de
++     classes, puisque toutes ces classes viennent du JDK.
 
-@ 1 3 0 1631659925a7f29d1217374d65f3ead3
-+     entry .dataEncodable
-+       info
-+           encode `Data` sous forme de `byte[]`, qui est une feuille
-+     entry .optionalEncodable
-+       info
-+           encode un `Optional` sous forme de tableau de son unique valeur, ou d'aucune
-+       detail
-+           `Unset` est le tableau vide : aucune feuille d'un `Pojo` ne peut représenter l'absence.
-
-@ 1 2 0 08eb8ec67ceb980e1b2d4fe23a0cc65c
-+     entry .dataDecodable
-+       info
-+           décode `Data` à partir d'un `byte[]`, en levant `Pojo.Error` sinon
-+     entry .optionalDecodable
-+       info
-+           décode un `Optional` à partir d'un tableau d'une valeur ou d'aucune, en levant
-+           `Pojo.Error` sinon
+@ 0 8 0 1de09fca91e70e3e0648e4f04d60c859
++     - `Text` et `String` sont le `String`, et `Int`, `Long`, `Short`, `Float`,
++       `Double`, `Char`, `Boolean` et `Byte` leurs formes boxées.
++     - Une collection (tout `Iterable`, ou une `List`, un `Set` ou une `Sequence`)
++       est un `Array[Object]` des encodages de ses éléments.
++     - Un produit (une case class) est un `Array[Object]` des encodages
++       de ses champs, dans l'ordre de déclaration.
++     - Une somme (un trait scellé ou une énumération) est un tableau à deux éléments formé de l'étiquette de la variante
++       et de l'encodage propre à la variante : `Array("Green", Array())` pour un cas d'énumération sans paramètre.

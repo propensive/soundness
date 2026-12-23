@@ -1,9 +1,24 @@
 jiku 2 language
 
-@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
-+ Die Socket-Optionen der zugrunde liegenden Plattform, etwa `SO_REUSEADDR`, Keep-alive, die Größen
-+ von Puffern und Timeouts, sind typisierte Werte, die aus dem Geltungsbereich gesammelt werden. Jede
-+ gilt nur für die Transportmittel, die sie unterstützen, und ein Socket sammelt nur die Optionen
-+ seines eigenen Transportmittels. Eine Option nur für TCP, die dort im Geltungsbereich liegt, wo ein
-+ UDP-Socket geöffnet wird, ist daher kein Fehler: Sie wird nicht gesammelt und hat auf diesen Socket
-+ keine Wirkung. Ein Flag ist ein Given, das namentlich importiert wird:
+@ 0 3 0 012635e66f0a662204a5edb1c691e3fb
++ Manche Protokolle über UDP senden ein Datagramm hinaus und erhalten eines zurück: eine DNS-Anfrage
++ oder einen NTP-Request. `exchangeUdp` des Backends tut genau das, von einem ephemeren Port aus,
++ begrenzt durch eine `Socket.Option.Timeout` im Geltungsbereich. Darauf ist ein
++ typisierter DNS-Client aufgebaut.
+
+@ 0 15 0 1f866ed9ed7cb5b61760325f3a236d8b
++ column  Im Geltungsbereich mit
++ column  Transportmittel
++ column  Für
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP, UDP, Domain  einen Server, der neu starten muss, ohne `TIME_WAIT` abzuwarten
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  mehrere Sockets an einem Port (betriebssystemabhängig)
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  ein Protokoll, das nicht auf den Nagle-Algorithmus warten darf
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  Keep-alive-Sonden auf einer untätigen Verbindung
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  das Senden an eine Broadcast-Adresse
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  das Empfangen der eigenen Multicast-Datagramme des Programms
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, Domain  die Größe des Empfangspuffers
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP, UDP, Domain  die Größe des Sendepuffers
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP, UDP, Domain  das Begrenzen eines blockierenden Wartens
++ row  `SO_LINGER`  `linger(seconds)`  TCP, Domain  wie lange ein Schließen auf ungesendete Daten wartet
++ row  `IP_TOS`  `trafficClass(value)`  TCP, UDP  die Verkehrsklasse
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  wie viele Hops ein Multicast-Datagramm zurücklegt

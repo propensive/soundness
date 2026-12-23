@@ -26,9 +26,6 @@ jiku 2 release
 +     the list and needs `dysasymptotics.linearAccess`; a `Map`, a `Ledger` or a frozen array is
 +     copied, and needs `dysasymptotics.linearEdit`.
 
-@ 0 1 0 06e5ddd64fe722591462c91c62f8062b
-+ entry .omit  a copy of a container without one key, or one position
-
 @ 0 1 0 1a56088b50679c7809284683fea107f3
 +     `omit`s a position. Through the receiver's `Omissible` instance. Needs `dysasymptotics.linearEdit`.
 

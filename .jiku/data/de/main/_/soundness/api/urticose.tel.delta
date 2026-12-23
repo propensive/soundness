@@ -1,178 +1,52 @@
 jiku 2 language
 
-% 0 1 0 00acea5360d884181e22d79f8394abae
+@ 0 8 0 0973e77d4a34dd2e09737732f2b65763
++ entry .url   der Interpolator `url"…"`: eine URL, geprüft beim Kompilieren, mit typisierten Substitutionen
++     `url"https://example.com/path"` ist eine `Url["https"]` (also eine `HttpUrl`), und das
++     Literal wird beim Kompilieren geparst, sodass ein fehlerhaftes ein Kompilierfehler ist. Jedes
++     `$value` wird von einem `Substitution[Url.Fragment, …]`-Given eingefügt: Ein `Int` nach einem
++     `:` wird zum Port, und `Text` oder jeder `Encodable in Text`-Wert wird URL-kodiert
++     (`t"Hello world!"` wird zu `Hello+world%21`). Das Literal wird zur Kompilierzeit mit
++     Platzhalterwerten geprüft und zur Laufzeit mit den echten Werten erneut geparst; ein
++     Laufzeitwert, der die URL ungültig macht, wirft eine Ausnahme, da das geprüfte Literal nicht
++     als typisierter Fehler gemeldet werden kann.
 
-@ 0 8 0 100b41e76decd9250ab1c872f5b8e803
-+   entry .showable   stellt einen Hostnamen als seine mit Punkten verbundenen Labels dar
-+   entry .inspectable   eine Debug-Darstellung, gleich der gezeigten Form
-+       Punktierte Labels weisen einen Hostnamen auf den ersten Blick aus, also braucht die
-+       Inspektion keine Verzierung.
-+   entry .decodable   liest einen Hostnamen aus Text und löst `Hostname.Error` aus, wenn er ungültig ist
-+       Braucht eine `Tactic[Hostname.Error]`; das given fängt sie ein.
-+   entry .encodable   kodiert einen Hostnamen als Text, gleich der gezeigten Form
-+   entry .quotable   schreibt einen Hostnamen als Term aus, für Makros, die einen bauen
-+   entry .Error   ausgelöst, wenn Text kein gültiger Hostname ist
+@ 0 1 0 1c45051b522eee5707c231917ac8c500
++         Sein `Discernible` hasht mit gefalteter Groß-/Kleinschreibung, so wie es vergleicht,
++         daher dürfen Namen als Schlüssel einer `Map` dienen.
 
-@ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
-+       Die Erweiterungen `byte0`, `byte1`, `byte2` und `byte3` lesen die Oktette, `int` die
-+       gepackte Ganzzahl, `subnet(size)` erzeugt das `Ipv4.Subnet` einer Präfixlänge (wobei die
-+       Host-Bits maskiert werden), und `bytes` die vier Oktette in Netzwerk-Byte-Reihenfolge als
-+       `Data`; sie sind in `urticose.internal` deklariert, dem Zuhause des opaken Typs. Eine
-+       Adresse wird auch nach und aus `Data` kodiert (`in[Data]`, `data.as[Ipv4]`), so wie ein
-+       Resolver oder ein DNS-`A`-Record sie trägt. Der Interpolator `ip"…"` dient beiden
-+       Familien und nimmt seinen Ergebnistyp aus dem Literal.
+@ 0 4 0 01e6fae8fdfda5190fcc33f7a9196204
++         Eine versiegelte Familie über den eigenen Adressen und Namen von Urticose. Der Port von
++         `Srv` ist eine bloße Zahl, weil der Transport eine Konvention des Besitzernamens
++         (`_tcp`/`_udp`) ist, die die Daten nicht sehen. Die Fälle, die Oktette tragen (`Txt`,
++         `Opt`, `Unknown`), vergleichen ihre Bytes strukturell, über ihre
++         `Discernible`-Instanzen.
 
-% 0 1 0 1813ee1bc8d9311714facd10dc8dff5c
-
-@ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
-+       Die Erweiterung `subnet(size)` erzeugt das `Ipv6.Subnet` einer Präfixlänge, und `bytes`
-+       die sechzehn Oktette in Netzwerk-Byte-Reihenfolge; beide sind in `urticose.internal`
-+       deklariert. Eine Adresse wird nach und aus `Data` kodiert (`in[Data]`, `data.as[Ipv6]`),
-+       so wie ein DNS-`AAAA`-Record sie trägt. Das Begleitobjekt enthält auch die givens für die
-+       Union `Host`, `hostShowable` und `hostDecodable`, da eine Union kein eigenes Begleitobjekt
-+       hat.
-
-% 0 1 0 0913dc8c6a3a8fd605974e11acd21b04
-
-@ 0 5 0 14d23d5127f588701421abcc5ca1a58b
-+         Fehler `↯/s.100.2`: _the IP address is not valid because `reason`_. Ausgelöst von
-+         `as[Ipv4]`, `as[Ipv6]`, `as[Ipv4.Subnet]` und `as[Ipv6.Subnet]`, von den
-+         `Data`-Dekodierern und als Kompilierfehler von `ip"…"` und `subnet"…"`; er wird auch als
-+         Grund eines `EmailAddress.Error` oder `Url.Error` eingebettet, dessen Adressteil
-+         fehlerhaft ist.
-+     entry .Reason   warum eine Adresse oder ein Subnetz abgelehnt wurde
-
-@ 0 6 0 013e71ca74ddc8c80cae1df56dc53977
-+ entry .subnet   der Interpolator `subnet"…"`: ein IPv4- oder IPv6-Subnetz, geprüft, während der Code kompiliert
-+     `subnet"192.168.0.0/24"` ist ein `Ipv4.Subnet` und `subnet"2001:db8::/32"` ein
-+     `Ipv6.Subnet`: Der Interpolator ist transparent und nimmt seine Familie daraus, ob die
-+     Adresse einen Punkt enthält. Das Präfix wird gegen den Bereich der Familie geprüft (0–32
-+     oder 0–128), sodass eine unmögliche Maske ein Kompilierfehler ist
-+     (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`), und Host-Bits unterhalb
-+     des Präfixes werden weggemaskt. Er nimmt keine Substitutionen.
-
-@ 0 26 0 0f9d1121d999c70a113c873c3ea14635
-+     entry .Root   der Wurzelname, ohne Labels, dargestellt als `.`
-+     entry .local   der Name `local`, die mDNS-Domäne
-+     entry .apply   ein Name aus wörtlich übernommenen Labels oder aus einem `Hostname`
-+         `Dns.Name(labels*)` löst `Dns.Error` für ein leeres Label (`EmptyLabel`), eines über 63
-+         Oktette (`LongLabel`) oder einen Namen über 255 (`LongName`) aus; `Dns.Name(hostname)`
-+         kann nicht scheitern, da die Labels eines Hostnamens die Grenzen bereits einhalten.
-+     entry .quotable   schreibt einen Namen als Term aus, für Makros, die einen bauen
-+     entry .fold   faltet die ASCII-Buchstaben eines Labels zu Kleinbuchstaben, so wie DNS sie vergleicht
-+         Nur ASCII-Buchstaben werden gefaltet (RFC 4343); jedes andere Zeichen wird exakt
-+         verglichen. Auch der Vergleich, den DNS-SD auf TXT-Schlüssel anwendet.
-+     entry .parse   liest einen Namen aus der Präsentationsform und löst `Dns.Error` aus
-+         `.` oder leerer Text ist die Wurzel; sonst durch Punkte getrennte Labels, mit den
-+         Maskierungen `\.`, `\\` und `\DDD`; eine fehlerhafte Maskierung ist `BadEscape`, und die
-+         Grenzen gelten.
-+     entry .showable   stellt einen Namen in Präsentationsform dar und maskiert Punkte und Backslashes in Labels erneut
-+         Die Wurzel wird als `.` dargestellt; jeder andere Name ohne abschließenden Punkt.
-+     entry .inspectable   eine Debug-Darstellung, gleich der gezeigten Form
-+     entry .encodable   kodiert einen Namen als seine Präsentationsform
-+     entry .decodable   liest einen Namen aus der Präsentationsform und löst `Dns.Error` aus
-+         Braucht eine `Tactic[Dns.Error]`; das Given erfasst sie.
-+     entry #labels   die Labels, das linke zuerst, in der Schreibung, in der sie geschrieben wurden
-+     entry #+   `name + suffix`: die Labels beider, löst `Dns.Error` aus, wenn das Ergebnis 255 Oktette überschreitet
-+     entry #prefix   ein Name mit einem weiteren Label vorne, löst `Dns.Error` aus, wenn er zu lang ist
-+     entry #parent   der Name ohne sein erstes Label, oder `Unset` für die Wurzel
-+     entry #endsWith   ob ein Name mit den Labels eines anderen endet, mit gefalteter Schreibung
-+     entry #octets   die Länge bei der Übertragung, unkomprimiert: jedes Label plus sein Längenbyte, plus der Abschluss
-+   entry .Type   ein Record-Typ nach Nummer, mit den bekannten als Werten
-
-@ 0 7 0 1a21996494667289143f8d03b05230c3
-+       Nicht zur direkten Verwendung: Das Objekt existiert, damit die opaken Typen `Ipv4`,
-+       `MacAddress`, `DnsLabel` und `Port` (in `Opaques`), die Case-Klassen `Ipv6`, `Ipv4.Subnet`
-+       und `Ipv6.Subnet` und ihre Erweiterungsmethoden ein stabiles Zuhause haben, in dem die
-+       Repräsentationen der opaken Typen sichtbar sind, und damit die Makros eines haben. Die
-+       Typen werden in das Paket `urticose` exportiert, wo ihre Seiten sind; die hier
-+       deklarierten Erweiterungsmethoden werden auf diesen Typen über den impliziten
-+       Geltungsbereich ihres Präfixes aufgelöst.
-+   entry .Opaques   die opaken Typen `Ipv4`, `MacAddress`, `DnsLabel` und `Port`, mit ihren Erweiterungen
-
-@ 0 64 0 0840b808c93f0ffc0e05f8abb3337dba
-+           Das Begleitobjekt des opaken Typs `Ipv4`, mit ihm in das Paket `urticose` exportiert.
+@ 0 21 0 0815312ea13edfa812b2b18208a8cf5e
++           Das Begleitobjekt des opaken Typs `Port`, mit ihm in das Paket `urticose` exportiert.
 +       entry .underlying   deklariert die Repräsentation des opaken Typs, `Int`, für die generische Maschinerie
-+       entry .showable   stellt eine Adresse in Punktnotation dar, `192.168.0.1`
-+       entry .inspectable   eine Debug-Darstellung, die Punktnotation
-+           Die Punktnotation kennzeichnet eine IPv4-Adresse auf den ersten Blick; ohne diese
-+           Instanz würde eine Adresse als das `Int` inspiziert, zu dem sie gelöscht wird.
-+       entry .encodable   kodiert eine Adresse als ihren Text in Punktnotation
-+       entry .decodable   liest eine Adresse aus Text in Punktnotation und löst `IpAddress.Error` aus
-+           Braucht eine `Tactic[IpAddress.Error]`; das Given erfasst sie. Vier durch Punkte
-+           getrennte Gruppen sind erforderlich (`Ipv4WrongNumberOfGroups`), jede eine Zahl
-+           (`Ipv4ByteNotNumeric`) im Bereich 0–255 (`Ipv4ByteOutOfRange`).
-+       entry .dataEncodable   kodiert eine Adresse als ihre vier Oktette in Netzwerk-Byte-Reihenfolge
-+       entry .dataDecodable   liest eine Adresse aus vier Oktetten und löst andernfalls `IpAddress.Error` aus
-+           `Ipv4WrongNumberOfBytes` für alle `Data`, deren Länge nicht 4 ist.
-+       entry .Localhost   die Loopback-Adresse `127.0.0.1`
-+       entry .apply   eine Adresse aus vier Oktetten oder aus ihrem gepackten `Int`
-+           `Ipv4(192, 168, 0, 1)` packt vier Oktette (jedes auf seine unteren acht Bits
-+           maskiert); `Ipv4(int)` deutet eine gepackte ganze Zahl um, wie `Ipv4#int` sie erzeugt.
-+       entry .parse   liest eine Adresse aus Text in Punktnotation, wie `.decodable` es tut
-+       entry .Subnet   ein IPv4-Netzwerk: eine Adresse und eine Präfixlänge, wie `192.168.0.0/24`
-+         detail
-+             Erzeugt mit `address.subnet(size)` auf einer `Ipv4` oder mit `Ipv4.Subnet(address, size)`,
-+             geschrieben als `subnet"192.168.0.0/24"` oder aus Text mit `as[Ipv4.Subnet]` dekodiert. Die
-+             Host-Bits unterhalb des Präfixes werden bei der Konstruktion weggemaskt, sodass ein
-+             nachlässig geschriebenes Subnetz korrigiert statt falsch interpretiert wird:
-+             `subnet"255.123.143.0/12"` wird als `255.112.0.0/12` angezeigt.
-+
-+             Der Konstruktor ist privat, sodass jedes Subnetz eine Präfixlänge von 0 bis 32 und keine
-+             Host-Bits hat. Eine `size`, die als Literal geschrieben ist, wird geprüft, während der Code
-+             kompiliert: Innerhalb des Bereichs braucht sie keine `Tactic`, und außerhalb davon
-+             kompiliert der Code nicht. Jede andere `size` wird geprüft, wenn das Programm läuft, und
-+             braucht eine `Tactic[IpAddress.Error]` dort, wo das Subnetz erzeugt wird.
-+
-+             ```scala
-+             import soundness.*
-+             import strategies.throwUnsafely
-+
-+             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
-+             ip"192.168.0.0".subnet(33)           // does not compile
-+             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
-+             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
-+             ```
-+
-+             Die Case-Klasse und ihr Begleitobjekt sind hier deklariert, innerhalb des eigenen Begleitobjekts von
-+             `Ipv4`, und werden über den Export von `Ipv4` in das Paket `urticose` als `Ipv4.Subnet` erreicht.
-+         refer urticose.Ipv4
-+         refer urticose.subnet
-+         entry .showable   stellt ein Subnetz als `address/prefix` dar
-+         entry .inspectable   eine Debug-Darstellung, gleich der gezeigten Form
-+         entry .encodable   kodiert ein Subnetz als Text `address/prefix`
-+         entry .decodable   liest ein Subnetz aus Text `address/prefix` und löst `IpAddress.Error` aus
-+             Braucht eine `Tactic[IpAddress.Error]`: `SubnetWrongFormat` ohne
-+             genau ein `/`, `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange`
-+             über 32 hinaus und die eigenen Gründe der Adresse.
-+         entry .parse   liest ein Subnetz aus Text, wie `.decodable` es tut
-+         entry .apply   `Ipv4.Subnet(address, size)`: das Subnetz einer Präfixlänge, wie `ipv4.subnet(size)` es erzeugt
-+         entry .checked   das Subnetz einer Präfixlänge, die geprüft wird, wenn das Programm läuft, wobei `IpAddress.Error` ausgelöst wird
-+         entry .masked   das Subnetz einer Präfixlänge, die bekanntermaßen im Bereich liegt, mit maskierten Host-Bits
-+             Es ist privat für `urticose` und ist das, was die Makros und die Parser aufrufen, sobald die
-+             Länge geprüft wurde.
-+         entry #ipv4   die Netzwerkadresse, mit auf null maskierten Host-Bits
-+         entry #size   die Präfixlänge, 0–32
-+         entry #has   ob eine Adresse im Subnetz liegt, wie `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
-+     entry .MacAddress   eine MAC-Adresse über `Long`; siehe `urticose.MacAddress`
++       entry .showable   stellt einen Port jeder Verfeinerung als seine Nummer dar, sodass `tcp"docker".show` gleich `t"2375"` ist
++       entry .encodable   kodiert einen Port als den Text seiner Nummer
++       entry .inspectable   eine Debug-Darstellung, `⌗8080`, für einen Port jeder Verfeinerung
++           Parametrisiert über jeden Untertyp von `Port`, da ein Port routinemäßig mehr als einmal
++           verfeinert wird (`Port over Tcp of 25`) und das `Self` einer Typklasse invariant ist.
++       entry .decodable   liest einen Port aus dem Text seiner Nummer und löst `Number.Error` oder `Port.Error` aus
++           Braucht eine `Tactic[Number.Error]` für Text, der keine Zahl ist, und eine
++           `Tactic[Port.Error]` für eine Zahl außerhalb von 1–65535. Das Ergebnis ist ein
++           unverfeinerter `Port`.
++       entry .unsafe   castet eine Zahl ohne Bereichsprüfung zu einem `Port over transport`
++           Für die Interpolator-Makros, die die Zahl bereits geprüft haben; `.apply` ist die
++           geprüfte Form.
++       entry .apply   `Port[Tcp](8080)`, eine geprüfte Portnummer; `Port[Tcp]()`, eine, die das System als unbenutzt meldet
++           `Port[transport](number)` löst `Port.Error` aus, sofern die Zahl nicht in 1–65535 liegt;
++           der Transport wird explizit angegeben oder aus dem erwarteten Typ inferiert
++           (`val p: Udp.Port =
++           Port(53)`). `Port[transport]()` braucht ein `transport is Allocatable` —
++           `Tcp.allocatable` oder `Udp.allocatable`; für `Quic` gibt es noch keines — und bindet
++           einen Sondierungs-Socket dieser Art und gibt ihn wieder frei, um einen ephemeren Port zu
++           finden, sodass das Ergebnis einen Moment zuvor frei war, aber nicht reserviert ist.
++       entry .Error   ausgelöst, wenn eine Portnummer außerhalb von 1–65535 liegt
 
-!             A sealed trait with two type members, which `Port over Tcp of 25` sets through the
-!             `over` and `of` refinements of `prepositional`.
-!         entry #Transport   the protocol: `Tcp`, `Udp`, `Quic`, …
-!         entry #Topic   the literal port number, for a port whose number is known at compile time
-!     entry .number   a `Port`'s number
-!     entry .privileged   whether a `Port` is below 1024
-!     entry .byte0   the first byte of a `MacAddress`, or the first octet of an `Ipv4`
-!     entry .byte1   the second byte of a `MacAddress`, or the second octet of an `Ipv4`
-!     entry .byte2   the third byte of a `MacAddress`, or the third octet of an `Ipv4`
-!     entry .byte3   the fourth byte of a `MacAddress`, or the fourth octet of an `Ipv4`
-!     entry .byte4   the fifth byte of a `MacAddress`
-!     entry .byte5   the sixth byte of a `MacAddress`
-!     entry .text   a `DnsLabel`'s text, or a `MacAddress` as six dashed hexadecimal pairs
-!     entry .long   a `MacAddress` as its packed `Long`
-!     entry .int   an `Ipv4` as its packed `Int`
-!   entry .subnetPrefix   reads a subnet prefix from text and checks its range, for the subnet parsers
-!   entry .Ipv6   an IPv6 address; see `urticose.Ipv6`
 @ 0 17 0 11ada626068994f31ad647f4b3a56c3e
 +             Ein versiegelter Trait mit zwei Typmembern, die `Port over Tcp of 25` über die
 +             Verfeinerungen `over` und `of` von `prepositional` setzt.
@@ -192,85 +66,13 @@ jiku 2 language
 +   entry .subnetPrefix   liest ein Subnetzpräfix aus Text und prüft seinen Bereich, für die Subnetz-Parser
 +   entry .Ipv6   eine IPv6-Adresse; siehe `urticose.Ipv6`
 
-@ 0 32 0 1163b518b249b7a01f8f75d4226867d4
-+         Die Case-Klasse `Ipv6` und ihr Begleitobjekt, in das Paket `urticose` exportiert.
-+     entry .Localhost   die Loopback-Adresse `::1`
-+     entry .dataEncodable   kodiert eine Adresse als ihre sechzehn Oktette in Netzwerk-Byte-Reihenfolge
-+         Die oberen acht Oktette sind `#highBits`, so wie `Ipv6.apply` die ersten vier Gruppen packt.
-+     entry .dataDecodable   liest eine Adresse aus sechzehn Oktetten und löst andernfalls `IpAddress.Error` aus
-+         `Ipv6WrongNumberOfBytes` für alle `Data`, deren Länge nicht 16 ist.
-+     entry .hostShowable   stellt einen `Host` dar: einen Hostnamen oder eine IPv4-Adresse schlicht, eine IPv6-Adresse in Klammern
-+         Das `Showable` für die Union `Hostname | Ipv4 | Ipv6`, hier untergebracht, weil eine
-+         Union kein Begleitobjekt hat. Eine IPv6-Adresse wird als `[2001:db8::1]` dargestellt,
-+         die Form, die die Authority einer URL annimmt.
-+     entry .hostDecodable   liest einen `Host` aus Text: eine IPv6-Adresse, sonst IPv4, sonst einen Hostnamen
-+         Versucht jede der Reihe nach und löst `Hostname.Error` aus, wenn der Text keine davon
-+         ist; braucht eine `Tactic[Hostname.Error]`.
-+     entry .decodable   liest eine Adresse aus durch Doppelpunkte getrenntem hexadezimalem Text und löst `IpAddress.Error` aus
-+         Braucht eine `Tactic[IpAddress.Error]`. Die Gründe: `Ipv6WrongNumberOfGroups` für eine
-+         vollständige Adresse ohne acht Gruppen, `Ipv6TooManyNonzeroGroups` für eine Adresse mit
-+         `::` und mehr als sieben, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` für eine
-+         Gruppe mit mehr als vier Ziffern und `Ipv6GroupNotHex`.
-+     entry .showable   stellt eine Adresse in ihrer kürzesten Form dar, mit `::` für die längste Folge von Nullen
-+         Jede Gruppe ist hexadezimal in Kleinbuchstaben ohne führende Nullen; die längste Folge von zwei oder
-+         mehr Nullgruppen wird zu `::` zusammengefasst, sodass `::1`, `8::` und `::` die Loopback-Adresse,
-+         eine Adresse, in der nur die erste Gruppe gesetzt ist, und die unspezifizierte Adresse sind.
-+     entry .inspectable   eine Debug-Darstellung, dieselbe kürzeste Form
-+     entry .apply   eine Adresse aus acht 16-Bit-Gruppen
-+         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`, jede Gruppe auf 16 Bits maskiert; der
-+         Konstruktor der Case-Klasse, `Ipv6(highBits, lowBits)`, nimmt die zwei gepackten Hälften.
-+     entry .parseGroup   liest eine Gruppe aus einer bis vier hexadezimalen Ziffern und löst `IpAddress.Error` aus
-+     entry .pack   packt eine Liste von 16-Bit-Gruppen in ein `Long`, die oberste Gruppe zuerst
-+     entry .parse   liest eine Adresse aus Text, wie `.decodable` es tut
-+     entry #highBits   die ersten vier Gruppen, in ein `Long` gepackt
-+     entry #lowBits   die letzten vier Gruppen, in ein `Long` gepackt
-+   entry .Ipv6.Subnet   ein IPv6-Netzwerk: eine Adresse und eine Präfixlänge, wie `2001:db8::/32`
-
-@ 0 46 0 04432cb939b80e8c09970fa4f89483ce
-+         Erzeugt mit `address.subnet(size)` auf einer `Ipv6` oder mit `Ipv6.Subnet(address, size)`,
-+         geschrieben als `subnet"2001:db8::/32"` oder aus Text mit `as[Ipv6.Subnet]` dekodiert. Die
-+         Host-Bits unterhalb des Präfixes werden bei der Konstruktion weggemaskt. Der Konstruktor ist
-+         privat, und `size` wird wie bei einem `Ipv4.Subnet` gegen den Bereich 0 bis 128 geprüft: ein
-+         Literal, während der Code kompiliert, und jede andere, wenn das Programm läuft, was eine
-+         `Tactic[IpAddress.Error]` braucht.
-+
-+         ```scala
-+         import soundness.*
-+         import strategies.throwUnsafely
-+
-+         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
-+         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
-+         ```
-+
-+         Die Case-Klasse und ihr Begleitobjekt sind hier deklariert
-+         und werden mit `Ipv6` in das Paket `urticose` exportiert.
-+     refer urticose.Ipv6
-+     refer urticose.subnet
-+     entry .showable   stellt ein Subnetz als `address/prefix` dar, die Adresse in ihrer kürzesten Form
-+     entry .inspectable   eine Debug-Darstellung, gleich der gezeigten Form
-+     entry .encodable   kodiert ein Subnetz als Text `address/prefix`
-+     entry .decodable   liest ein Subnetz aus Text `address/prefix` und löst `IpAddress.Error` aus
-+         Braucht eine `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
-+         `Ipv6SubnetPrefixOutOfRange` über 128 hinaus und die eigenen Gründe der Adresse.
-+     entry .parse   liest ein Subnetz aus Text, wie `.decodable` es tut
-+     entry .apply   `Ipv6.Subnet(address, size)`: das Subnetz einer Präfixlänge, wie `ipv6.subnet(size)` es erzeugt
-+     entry .checked   das Subnetz einer Präfixlänge, die geprüft wird, wenn das Programm läuft, wobei `IpAddress.Error` ausgelöst wird
-+     entry .masked   das Subnetz einer Präfixlänge, die bekanntermaßen im Bereich liegt, mit maskierten Host-Bits
-+     entry #ipv6   die Netzwerkadresse, mit auf null maskierten Host-Bits
-+     entry #size   die Präfixlänge, 0–128
-+     entry #has   ob eine Adresse im Subnetz liegt, wie `subnet"2001:db8::/32".has(ip"2001:db8::1")`
-+   entry .bytes   die Oktette einer `Ipv4 | Ipv6` in Netzwerk-Byte-Reihenfolge, vier oder sechzehn, als `Data`
-+       Eine einzige Erweiterung über der Union, da ein Given keine Union zum Ziel haben kann; daher
-+       wird sie für jede der beiden Adressen allein und für eine `Host`-artige Union aufgelöst.
-+   entry .subnet   `address.subnet(size)`: das Subnetz einer Präfixlänge; und das Makro hinter `subnet"…"`
-+       Eine Inline-Erweiterung auf einer `Ipv4` und auf einer `Ipv6`. Eine literale `size` wird
-+       geprüft, während der Code kompiliert; jede andere braucht eine `Tactic[IpAddress.Error]`.
-+   entry .ipv4Subnet   das Makro hinter `ipv4.subnet(size)` und `Ipv4.Subnet(address, size)`
-+   entry .ipv6Subnet   das Makro hinter `ipv6.subnet(size)` und `Ipv6.Subnet(address, size)`
-+   entry .emailAddress   das Makro hinter `email"…"`
-+   entry .hostname   das Makro hinter `host"…"`
-+   entry .portService   das Makro hinter `tcp"…"` und `udp"…"`: eine Nummer oder ein IANA-Dienstname zu einem Port
-+       Schlägt einen Namen in der Tabelle der Dienstnamen nach, die als Klassenpfad-Ressource mitgeliefert
-+       wird (oder von der IANA abgerufen wird, falls die Ressource fehlt), für den angefragten Transport.
-+   entry .ip   das Makro hinter `ip"…"`
-+   entry .mac   das Makro hinter `mac"…"`
+@ 0 8 0 1c3eb7775b76abf9104751e63d487f21
++       Nicht zur direkten Verwendung. `refined` ist das Makro: Es prüft das Literal zur
++       Kompilierzeit mit Platzhalter-Substitutionen und fügt ein Parsen zur Laufzeit mit den
++       echten Werten ein, typisiert auf das Schema, das das Literal nennt. `Runtime` enthält die
++       Methoden, die der eingefügte Code aufruft, und
++       `UrlInterpolatorError` ist das, was sie werfen, wenn ein substituierter Wert die URL ungültig
++       macht.
++   entry .UrlInterpolatorError   geworfen, wenn eine Substitution zur Laufzeit die URL ungültig macht
++     entry #detail   die Meldung
++   entry .Runtime   was der Code eines `url"…"`-Literals für jeden substituierten Wert aufruft

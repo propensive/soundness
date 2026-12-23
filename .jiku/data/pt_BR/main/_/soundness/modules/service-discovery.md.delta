@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 0eb82b6a3c9dc7d403c09fe6629725be
++ O que o responder faz por um empréstimo, que é sondar, ceder, um conflito, reservar, retirar,
++ procurar e resolver, é registrado em log como eventos `Discovery.Activity` por meio do
++ `Loggable` no escopo do empréstimo. Isso é silencioso, a menos que também haja
++ um [logger](logging.md). Seu trabalho em segundo plano entre empréstimos não é
++ registrado.

@@ -1,30 +1,28 @@
 jiku 2 language
 
-@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
-+         `Part` は、`Multipart.parse` が本文の各セクションについて返すものである。
-+         `#disposition` と、`Content-Disposition` ヘッダーからの `#name` と `#filename` のパラメーター、名前によるすべての `#headers`、そして入力から貸し出される `Stream.Source[Data]` である `#body` を持つ。
-+         パートは `is Streamable by Data over Credit`（`.streamable`）なので、本文はいつもの動詞で読む。
-+         `part.read[Data]`、スコープに `Charset` があれば `part.read[Text]`、ストリームそのものなら `part.body()` である。
+@ 0 4 0 0cd8dbd6525b65b301fb7f48a099ca63
++         エラー `↯/s.81.1`：_the value `value` is not a valid media type; `reason`_。
++         `Media.parse`、したがって `as[MediaType]` によって `Tactic[MediaType.Error]` を通じて発生し、
++         `media"…"` ではコンパイルエラーとして報告される。`.Reason` が何が誤っていたかを述べ、
++         その番号がエラーのサブ番号（`↯/s.81.1.1` から `↯/s.81.1.5`）である。
 
-!     entry .streamable   `Part is Streamable by Data over Credit`: a part's body, for `read[Data]` and the other stream verbs
-!         In implicit scope. It needs a `Tactic[Truncation.Error]`, which the instance retains,
-!         for a body whose input ends before the closing boundary.
-!     entry #disposition   `Inline`, `Attachment` or `FormData`, or `Unset` if the part had no `Content-Disposition`
-!     entry #headers   every header of the part, by name as written
-!         Header names are matched exactly as they appear in the body, `Content-Type` and not
-!         `content-type`.
-!     entry #name   the field name from the `Content-Disposition` header, or `Unset`
-!     entry #filename   the filename from the `Content-Disposition` header, or `Unset`
-!         Present for a file field of a form; absent for a text field.
-!     entry #body   the part's bytes, lent from the input: `body()` is the stream
-!         A `Stream.Source[Data]`: `body()` gives the `Stream[Data] over Credit` from wherever the
-!         previous read stopped, and needs a `Tactic[Truncation.Error]`. It reads as empty once
-!         the next part has been forced.
+@ 0 4 0 04b2302db904e16a09df1164669f15c2
++     レジストリは、IANA が公開する一覧の写しをビルド時にライブラリにコンパイルしたものなので、検査にネットワークは必要ない。
++     リテラルはコンパイル時に検査されるので、補間子は `$` による埋め込みを取らない。
++     実行時にしかわからないメディアタイプは `as[MediaType]` でパースし、これはレジストリを参照しない。
+
+@ 0 5 0 13e01a3605b6d8a40969dd8db4abf5b9
++         エラー `↯/s.81.2`：_multipart data could not be read because `reason`_。
++         `Multipart.parse` によって、誤りに到達した時点で `Tactic[Multipart.Error]` を通じて発生する。
++         パートは遅延的に読まれるので、それは呼び出しの時点ではなく、後のパートが強制されるときかもしれない。
++         `.Reason` の番号がエラーのサブ番号（`↯/s.81.2.1` から `↯/s.81.2.7`）である。
++     entry .Reason   マルチパートの本文を読めなかった理由
+
 @ 0 14 0 191f0e4092b2f56d14c1737c8b517221
 +     entry .streamable   `Part is Streamable by Data over Credit`：`read[Data]` やその他のストリームの動詞のための、パートの本文
 +         暗黙のスコープにある。
 +         入力が閉じの境界の前に終わる本文のために `Tactic[Truncation.Error]` を必要とし、インスタンスはそれを保持する。
-+     entry #disposition   `Inline`、`Attachment`、`FormData`。パートに `Content-Disposition` がなければ `Unset`
++     entry #disposition   `Inline`、`Attachment`、`FormData`。パースされたパートに `Content-Disposition` がなければ `FormData`
 +     entry #headers   パートのすべてのヘッダー。書かれたとおりの名前で
 +         ヘッダー名は、本文に現れるとおりに正確に照合される。
 +         `content-type` ではなく `Content-Type` である。
@@ -35,3 +33,14 @@ jiku 2 language
 +         `Stream.Source[Data]` である。
 +         `body()` は前回の読み込みが止まったところからの `Stream[Data] over Credit` を返し、`Tactic[Truncation.Error]` を必要とする。
 +         次のパートが強制されると、空として読まれる。
+
+@ 0 10 0 1dae2bd80a63de000cd11f96caf8f06b
++       直接使うためのものではない。
++       このオブジェクトはマクロに安定した置き場所を与えるためにあり、展開時に実行できるよう自己完結に保たれている。
++   entry .validateLiteral   メディアタイプのリテラルのグループ、サブタイプの文字、登録を検査し、メッセージか `Unset` を返す
++       コンパイル時の検査である。
++       グループは十一のうちの一つでなければならず、サブタイプのセグメントは禁止された文字を含んではならず、標準のツリーのサブタイプはレジストリになければならない。
++       そうでなければ、レーベンシュタイン距離で最も近い登録済みの型を名指すメッセージを返す。
++       接尾辞とパラメーターはパーサーに任される。
++   entry .mediaInterpolator   マクロ：一つのリテラルの部分を検証し、パースしたメディアタイプをスプライスする
++       埋め込みを持つリテラル、`validateLiteral` のメッセージ、パーサーからの `MediaType.Error` に対して停止する。

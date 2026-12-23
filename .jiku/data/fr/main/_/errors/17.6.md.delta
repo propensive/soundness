@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 16c3dc17f1286b6715c3e9dd02219ba1
++ Levée à la compilation par la macro `identity` de Mercator lorsque le compagnon a plus d'une
++ méthode `apply` applicable.

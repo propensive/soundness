@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 11 0 15595e139e962b0e1117d4e7a21ae88b
++     - **à la compilation**, `externalize` enveloppe le point d'entrée de l'application ; sa
++       macro calcule le hachage de chaque JAR de dépendance du classpath du build, crée pour
++       chacun un lien physique dans le cache de Burdock, et embarque la liste des hachages dans
++       la sortie compilée sous forme de la ressource META-INF/burdock.deps ;
++     - **après le build**, le point d'entrée `soundness.repackage` (la méthode `repackage` ici)
++       réécrit le JAR sur place : chaque hachage qui se résout en une URL publique — au moyen
++       des ressources de version des dépôts GitHub indiqués (`GitHub`) ou au moyen de deps.dev
++       (`DepsDev`) — devient une référence `Burdock-Require`, et tout le reste est incorporé
++       depuis le cache ;
++     - **au lancement**, `Bootstrap`, l'unique classe qu'ajoute le JAR reconditionné, télécharge
++       chaque dépendance requise qui n'est pas déjà en cache, vérifie chacune par rapport à son
++       hachage, et démarre l'application sur un classpath dans l'ordre du manifeste.
+
+@ 0 3 0 1fc15366ef6eef5e049d59dd57dd53bd
++   detail
++       Pas destiné à un usage direct : la moitié de Burdock qui s'exécute à la compilation, écrite
++       uniquement au moyen du JDK puisqu'elle s'exécute dans la JVM du compilateur.

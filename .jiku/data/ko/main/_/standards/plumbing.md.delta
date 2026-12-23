@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 9 0 1e166b07c82aec1c025eb0f37427d165
++ column  손으로 작성한 것
++ column  대신 쓸 것
++ row  `x.toString.tt`, `render(x): Text`나 `name(x): Text` 헬퍼  `x.show` (`Showable`), 또는 `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  호출 지점의 `.tt`
++ row  `text.s.replace(…).nn.tt`, 모든 `.s … .tt` 왕복  gossamer의 `Text` 연산, 없으면 추가
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`, 또는 `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  스코프에 `Codepage`를 두고 `text.in[Data]`
++ row  컨테이너에 손으로 작성한 `toList`/`toMap`  `Convertible` 인스턴스, 그다음 `.to[List]`/`.to[Map]`
++ row  한 enum의 각 생성자를 다른 enum의 생성자에 대응시키는 `match`  `Enumerable`/`Extractable`, 또는 원천 타입의 메서드
+
+@ 0 4 0 0ecccc65bc2502cc0ca15b334c25eb61
++ 모델은 비결정적입니다. 집계는 지켜야 할 개수가 아니라 작업의 출발점이 되는 순위입니다. 불리언 값은
++ 기록되므로 뜻밖의 점수를 코드와 대조해 감사할 수 있고, 판정은 정의의 다이제스트로 보관되므로, 다시
++ 실행할 때 모델에게는 바뀐 정의에 대해서만 묻습니다. 평가 기준표가 바뀐 뒤에는 모든 정의에 대해 한 번
++ 묻습니다.

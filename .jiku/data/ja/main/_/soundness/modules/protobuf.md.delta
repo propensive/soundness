@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 1f71c649eaafdb11055cb140ce58a314
++ `codecs.direct` のもとでは、`Protobuf.Direct` を導出する型は、一度生成したインスタンスを使い、使うたびに生成し直すことはしない。生成し直せばコンパイルが遅くなる。
++ 結果はどちらの経路でも同じである。
++ 異なるのは速度と、エラーで報告される位置だけである。
+
+@ 0 4 0 110bc7f43e03c74e07496d4ad7440160
++ `codecs.strict` は、代替に頼ってはならないコードのための `codecs.direct` である。
++ 直接のコーデックを持たない型に対する `read[Person in Protobuf]` や `in[Data over Protobuf]` は、その型を名指すコンパイルエラーになる。
++ `in[Protobuf]` はワイヤ値そのものを名指すので、制限されない。

@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     Pustaka ini dibagi menjadi tiga set sumber:
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media` — `detectables.tarDetectable`, yang mengenali arsip tar dari magic
++       `ustar` pada header pertamanya, sebagai tipe media `application/x-tar`.
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     Semuanya kecuali `TarEntryWriter` diekspor ke payung `soundness`. Ketiga given JVM berada di tingkat atas (subjeknya,
++     sebuah tipe path, dimiliki oleh pustaka lain), dan diekspor menurut nama, sehingga `import
++     soundness.*` membawanya masuk; program yang hanya mengimpor `bitumen.*` harus menyebut namanya
++     (`import bitumen.tarPathOpenable`), karena impor wildcard tidak mengimpor given. Kebijakan
++     tautan simbolik untuk `archive[Tar]` adalah milik galilei, dipilih dengan mengimpor
++     `filesystemOptions.preserveSymlinks` atau `filesystemOptions.dereferenceSymlinks` menurut nama.
+
+@ 0 5 0 118431075f268673058819e1ae241339
++         Setiap API pembacaan membutuhkan `Tactic[Tar.Error]` dalam cakupan; `strategies.throwUnsafely`
++         melemparnya, dan `safely` atau `mitigate` menanganinya. Pembacaan yang dapat pulih — checksum
++         yang salah, flag tipe yang tidak dikenal, rekaman pax yang cacat — memunculkan galat alih-alih
++         membatalkan, sehingga taktik akumulatif mengumpulkan setiap kesalahan dalam sebuah arsip.
++     entry .Reason   mengapa arsip tidak dapat dibaca atau ditulis: enum berisi empat belas kasus
+
+@ 0 16 0 14b45c7c0e315a981cb416bd99a50b51
++           Setiap kasus didaftar di halaman `Tar.Error` beserta nomor dan pesannya. Sebuah `Reason`
++           adalah `Clarification`, sehingga ia terbaca sebagai bagian akhir pesan galat.
++       entry #number   nomor alasan, `1` hingga `14`, yang menjadi sub-nomor galat
++     entry .communicable   menampilkan setiap alasan sebagai pesannya
++     entry #reason   mengapa arsip tidak dapat dibaca atau ditulis
++   entry .Compression   objek kosong yang dicadangkan untuk lapisan kompresi; `Tar.Flag` menamai kompresinya
++       Objek ini tidak memiliki anggota. Kompresi yang membungkus sebuah arsip dinyatakan dengan
++       `Tar.Flag` (`Gzip`, `Zlib`, atau `Deflate`) saat arsip dibuka atau dibuat, dan dihasilkan
++       dengan `Tarfile#gzip`, `#zlib`, atau `#deflate`.
++   entry .Flag   kompresi yang membungkus sebuah arsip: `Gzip`, `Zlib`, atau `Deflate`
++       Tipe flag dari `path.open[Tar](flags*)`, `data.open[Tar](flags*)`, dan
++       `path.create[Tar](flags*)`. Tar tidak memiliki magic yang mengidentifikasi lapisan
++       kompresinya sendiri, sehingga pemanggil yang menyatakannya — `path.open[Tar](Tar.Flag.Gzip)`
++       membaca sebuah `.tar.gz` — dan arsip yang dibuka tanpa flag dibaca sebagai tar polos. Saat
++       pembuatan, sebuah flag membuat builder mengompresi arsip yang sudah jadi; lihat `TarBuilder`
++       untuk konsekuensinya terhadap streaming.
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   mode izin Unix sebagai sebelas bit bernama
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   mode dari bit-bit bilangan bulatnya: `UnixMode.from(493)` adalah `rwxr-xr-x`
++       Hanya sebelas bit bernama yang dibaca; bit sticky dan bit tipe berkas diabaikan.
++   entry #setUid   bit set-user-id, `04000`
++   entry #setGid   bit set-group-id, `02000`
++   entry #ownerRead   pemilik boleh membaca, `0400`; bawaannya `true`
++   entry #ownerWrite   pemilik boleh menulis, `0200`; bawaannya `true`
++   entry #ownerExec   pemilik boleh mengeksekusi, `0100`
++   entry #groupRead   grup boleh membaca, `040`; bawaannya `true`
++   entry #groupWrite   grup boleh menulis, `020`
++   entry #groupExec   grup boleh mengeksekusi, `010`
++   entry #otherRead   siapa pun boleh membaca, `04`; bawaannya `true`
++   entry #otherWrite   siapa pun boleh menulis, `02`
++   entry #otherExec   siapa pun boleh mengeksekusi, `01`
++   entry #int   mode sebagai bilangan bulat: jumlah bit-bitnya

@@ -1,39 +1,25 @@
 jiku 2 language
 
-% 0 2 0 07c59ad16b99028d10439249a7a8a7d3
+@ 0 3 0 14acbd2ae32c8077152c3f25c281c114
++     Setiap edit yang dibuat algoritma memuat elemennya, sehingga hasilnya adalah
++     `Diff[element] & Retained`: hasil itu dapat ditampilkan sebagai `Redraft`, dan `kept`
++     membaca nilai edit-editnya secara langsung. Elemennya harus
++     `Discernible`, atau bertipe apa saja bila perbandingannya diberikan.
 
-% 0 2 0 0f469184f8912c5f00f8065155b983f2
+@ 0 6 0 12cee67aee99deed1fcd739fd8c26369
++ entry .Retained   bukti tingkat tipe bahwa setiap edit dalam diff membawa elemennya
++     `Retained` adalah refinement, `Any { type Retain = true }`, yang menandai `Diff.Edit` atau
++     `Diff` yang nilainya diketahui ada. `diff` dan `Redraft#resolve` mengembalikan
++     `Diff[element] & Retained`; diff yang dibaca dari format unix, atau disusun secara manual,
++     tidak demikian. Karena berupa refinement dan bukan trait, tanda ini tidak memakan biaya apa
++     pun pada waktu eksekusi: `Diff.Edit[Text] & Retained` adalah `Diff.Edit` seperti yang lain.
 
-@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
-+         Galat `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Dimunculkan oleh
-+         `Diff.aggregable` (`read[Diff[Text]]`) untuk baris perintah yang rentangnya bukan angka,
-+         atau yang sama sekali bukan perintah. Rentang yang cacat menghentikan pembacaan; baris
-+         perintah yang tidak dikenali dimunculkan sebagai galat lalu dilewati, sehingga di bawah
-+         taktik yang memulihkan, sisa diff tetap dibaca.
-+     entry #lineNo   nomor baris, dihitung dari 1, dari baris yang tidak dapat dibaca
-+     entry #line     teks baris yang tidak dapat dibaca
-+   entry #edits     edit-edit, dalam urutan penerapannya
-+   entry #size      jumlah penyisipan dan penghapusan, tidak termasuk elemen yang tidak berubah
-+       Bernilai nol tepat ketika kedua urutan sama.
-+   entry .flip      diff kebalikan, yang mengubah urutan kanan kembali menjadi urutan kiri
-+       Setiap `Ins` menjadi `Del` dan setiap `Del` menjadi `Ins`, dan posisi setiap `Par`
-+       ditukar. Ini adalah sepasang ekstensi. Pada `Diff[element] & Retained`, seperti hasil
-+       `diff`, setiap edit membawa nilainya, sehingga hasilnya adalah `Diff[element] & Retained`
-+       yang menambal urutan kanan kembali menjadi urutan kiri. Pada `Diff[element]` lainnya,
-+       sebuah penghapusan mungkin tidak bernilai, sehingga tipe elemennya menjadi
-+       `Optional[element]`.
-+   entry #map       menerapkan fungsi pada elemen setiap edit
-+       Posisi dipertahankan; edit tanpa nilai tetap tanpa nilai. Hasilnya adalah `Diff` biasa,
-+       bukan yang `Retained`: tandai ulang dengan `retained` jika setiap edit masih membawa
-+       nilainya.
-+   entry #patch     menerapkan diff pada urutan asli, menghasilkan targetnya
-
-@ 0 5 0 05316e6bb98708b8019a1da760134319
-+         `diff.patch(original)` menelusuri edit-edit atas sebuah `Sequence` berisi elemen-elemen asli:
-+         penyisipan diambil dari diff, penghapusan melewati satu elemen, dan elemen yang tidak
-+         berubah dipertahankan. Hasilnya berupa `Chain`. Untuk `Par` yang bernilai, argumen kedua
-+         yang opsional, `update(fromDiff, fromOriginal)`, memilih apa yang dikeluarkan; secara
-+         default itu adalah nilai milik diff sendiri, dan untuk `Par` tanpa nilai, seperti pada
-+         diff hasil penguraian, itu adalah nilai aslinya.
-
-% 0 2 0 1c83d9d8575230c81dd3d0c06d93f7fb
+@ 0 7 0 026352edecc72e231f86c07e4392c67d
++ entry .evolve   melacak elemen melalui serangkaian versi, mengidentifikasi masing-masing di seluruh versi
++     `evolve(versions)` membandingkan setiap versi dengan versi berikutnya dan menggabungkan
++     hasilnya menjadi satu `Evolution`: satu urutan atom, masing-masing berupa elemen beserta
++     himpunan versi tempat elemen itu ada. Elemen yang menghilang lalu kembali dikenali sebagai
++     atom yang sama sejauh diff-diffnya memungkinkan. Perbandingan `similar` yang opsional
++     menjadikan setiap langkah diff yang diselaraskan (`Diff#rdiff`), sehingga elemen yang
++     dimodifikasi melanjutkan atomnya alih-alih memulai atom baru. Tipe elemennya memerlukan
++     `ClassTag` dan instance `Discernible`.

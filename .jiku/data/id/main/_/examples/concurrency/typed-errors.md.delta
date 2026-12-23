@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 078e0805fbaa6a451ba838274489fb4c
++ [Galat](../../soundness/modules/errors.md) menjelaskan bagaimana sebuah kegagalan
++ ditangani, dan [penanganan galat](../../philosophy/error-handling.md) mengapa kegagalan itu ada
++ di dalam tipe.

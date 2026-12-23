@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 6 0 04ee3803095f3d410a8209f818ed7da0
++     As coordenadas são `Float`s, como os atributos SVG as escrevem, e um par de números converte-se
++     num `Point` onde se espera um. Os ângulos são o `Angle` de geodesy. A biblioteca é um único
++     source set, `savagery.core`, que depende de xylophone (XML), cataclysm (CSS e fontes `Web`),
++     phoenicia, mosquito (cujo `Affine` ela reexporta), dos ângulos de geodesy, de iridescence e de
++     cardinality. Tudo, exceto `negatableTuple`, é exportado para o guarda-chuva `soundness`, e os
++     pacotes `construables` e `detectables` fundem-se com os do próprio guarda-chuva.
+
+@ 0 1 0 1e1a2dd6ff1f96b51c9790bc68c69144
++       relativo é escrito com `A` e os componentes do seu deslocamento, como o código-fonte o tem.
+
+@ 0 3 0 0271d3c7d736518018abdbd7b9793426
++       `Segment(symbol, parameters*)` renderiza-se como o símbolo, um
++       espaço e os parâmetros separados por espaços, com um booleano como
++       `1` ou `0`. Um auxiliar de baixo nível; `Stroke` é a forma tipada.

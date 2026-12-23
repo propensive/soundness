@@ -1,40 +1,33 @@
 jiku 2 language
 
-@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
-+       组合子
-+       ——`or`、`let`、`lay`、`present`、`absent`、`mask`、`assume`、`presume`、`option`、`javaOptional`、`letGiven`、`layGiven`——
-+       都是包级别的扩展方法，每个都由一个 `Optionality` 证明守护，
-+       证明接收者的类型是 `Optional`；`Optional.check[value]` 显式地进行同样的检查。
-+       该对象有 `.apply`，它把可为 null 的 Java 结果转换为 `Optional`。
+% 0 2 0 1794161da14922300531cdb2c8120f98
 
-@ 0 30 0 1ef274ea5be82ad01607a10752f9d98c
-+ entry .Absence   持有 `Unset` 以及表明它是其类型唯一值的 given 的对象
-+   detail
-+       `Unset` 及其类型在这里定义，位于 `vacuous.optional` 组件中；
-+       该组件处于库其余部分之下，因此依赖更少的库也能表达一个值可能缺失。
-+       没有任何东西按名称引用 `Absence`：`Unset` 在包级别导出，
-+       也从 `Optional` 导出，而该 given 无需导入即可找到，
-+       对 `Optional[Int]` 和写成 `Unset | Int`
-+       的联合同样如此。`Absence` 不导出到 `soundness` 总括包。
-+   refer vacuous.Unset
-+   refer vacuous.Optional
-+   entry .Unset   唯一的缺失值；它的类型是不透明的 `Unset`
-+       `Unset` 既是不透明类型 `Unset <: Matchable & caps.Pure`，也是该类型唯一的值。
-+       其底层表示是 `null`，因此存在的值从不装箱，缺失也没有任何代价，
-+       但这个类型是不透明的：`Unset` 不是 `Null` 的子类型，因此 `nn` 不会去掉它，
-+       而 `Unset | value` 在 given 解析中的规范化是可预测的。
-+       它是纯的，因此只要 `value` 是纯的，`Optional[value]` 就是纯的。
-+       这个名称在包级别导出，也作为 `Optional.Unset` 从 `Optional` 导出，
-+       因此只用 `import soundness.*` 就能访问 `Unset`。
-+       编译器把这个类型打印为 `vacuous.Absence.Unset`。
-+   entry .sole   `Unset is Discernible.Sole`：`Unset` 只有这一个值的证据
-+       `Optional` 按其另一个类型的 `Discernible` 实例进行比较和哈希，`Unset`
-+       只等于它自身；表明这一点的正是这个 given，
-+       对 `Optional[Int]` 和写成 `Unset | Int` 的联合同样如此。
-+
-+ entry .Unset   唯一的缺失值，从 `Absence.Unset` 导出
-+     每个 `Optional` 在缺失时所持有的值，以及该值的类型。
-+     它就是 `Absence.Unset`，在包级别导出，使 `Unset`
-+     读起来像一个关键字。用 `absent` 和 `present` 检测它，
-+     用 `case Unset =>` 匹配，并且用不带类型参数的 `Unset`
-+     构造缺失的 `Optional[Text]`，因为 `Unset` 符合每个 `Optional`。
+% 0 1 0 023f32410ef5b3dc01ad7185578109ac
+
+@ 0 9 0 14299e17c1a9a3981c20e0621e4e6087
++   entry .check   编译时检查一个类型是否为 `Optional`
++       如果 `Unset` 是 `value` 的子类型，`Optional.check[value]` 展开为空，否则以错误 `↯/s.20.3` _the type `value` is not an `Optional`_ 编译失败。
++       这正是 `Optionality` given 所做的事，公开出来供想要直接断言这一性质的代码使用。
++   entry .Error   值缺失时由 `assume` 抛出
++       错误 `↯/s.20.4`：_the value was not set_。
++       由 `assume` 抛出，它需要作用域中有一个 `CanThrow[Optional.Error]`（`import unsafeExceptions.canThrowAny`，或外层的 `unsafely`），正是因为它是对存在性未经检查的断言。
+
+@ 0 7 0 18d0a1da9d3a1c6f0afdd01caf40fce6
++ entry .or   存在时为该值，否则为回退值
++     当值存在时，`optional.or(fallback)` 是该值，否则是 `fallback`；回退值按名传递，只在需要时求值。
++     它的结果是普通的 `value`，因此 `or` 通常是一串 `let` 的最后一步。
++     它是一个宏：一个属于 `optimizable` 块的接收者会被改写，使回退值直接提供给该块，不产生中间的 `Optional`；
++     而类型不是 `Optional` 的接收者会导致编译错误（`↯/s.20.3`，_the type `T` is not an `Optional`_）。
+
+% 0 2 0 147fa48db936f63711a3a98134cc746e
+
+% 0 1 0 0a218052f5cc870a0f9aebd566abe041
+
+@ 0 7 0 03d52635c087f7121bfc112f2ff3a86b
++ entry .optimizable   标记一个块，`or` 可以直接向它提供回退值
++     当 `Boolean` 值 `present` 为真时，`optimizable[optional](present)(value)` 是 `value`，否则是 `Unset`，两个参数都会被内联。
++     当结果立即被 `or(fallback)` 消费时，`or` 宏会改写这次应用，使 `fallback` 出现在原来 `Unset` 的位置，从而不构建中间的 `Optional`：
++     concordance 的带下标 `apply` 使用它，使 `xs(index).or(fallback)` 在读取槽位时手里就有回退值。
++     这是库代码；一般程序很少需要它。
+
+% 0 1 0 13b4a5606f4224510e46f4e3c7ef794a

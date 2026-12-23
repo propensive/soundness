@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f71888223dc85b00f2af207b5cfd725
++   label Sunulmadığı yerde istek iptal edilir
++   highlight lay(Acp.Cancelled)  böyle bir seçenek olmadığında verilen yanıt
++   highlight Acp.Selected(option.optionId)  ve olduğunda

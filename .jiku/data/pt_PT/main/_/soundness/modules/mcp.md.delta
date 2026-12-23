@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0aeebdda1f73fdc414a348189ff534df
++ como texto ou bytes. `@prompt` devolve uma conversa, escrita com os interpoladores `human` e
++ `agent`. O tipo MIME de um recurso pode ser dado com o `mimeType` da anotação, e caso contrário é
++ escolhido para ele:

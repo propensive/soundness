@@ -1,31 +1,17 @@
 jiku 2 language
 
-@ 0 2 0 160ce135efc710af14c789cab4d5d34f
-+       每个方位都显示为其缩写（`N`、`NE`、`NNE`），任何方位图的方位角也是如此，无论它落在哪个点上。
+@ 0 6 0 03b75bb1adca91f50883e7beae2e2d36
++     - `geodesy.angle`：`Angle`、它的算术、`Degree`、`ArcMinute`、`ArcSecond`，
++       以及 `deg` 和 `rad` 扩展方法。它只依赖 hypotenuse 和 spectacular，
++       因此文本栈之下的库（颜色的色相、旋转）可以使用角度而无需其余部分。
++     - `geodesy.core`：`Location`、`Compass` 和各个方位、`Directional`、`Locatable`、`Geolocation`、
++       `angleShowable` 以及 `compassBearings` 包。
 
-@ 0 2 0 180bb08d6cde775902d8133278f558ee
-+   entry .showable   把基本方位渲染为其缩写：`N`、`E`、`S` 或 `W`
-+       位于伴生对象中，因此无需导入：`North.show` 是 `t"N"`。
+% 0 1 0 14b398956d73a0ca105bacb5a5a9daa9
 
-@ 0 2 0 03ccca9766fc034915ae418283462419
-+   entry .showable   把中间方位渲染为其缩写：`NE`、`SE`、`SW` 或 `NW`
-+       位于伴生对象中，因此无需导入：`Northeast.show` 是 `t"NE"`。
+% 0 1 0 11d014efda35dc8214b055f81197223a
 
-@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
-+ entry .HalfWind   16 点方位图的八个次中间方位，从 `NorthNortheast` 到 `NorthNorthwest`
-+     每个基本方位与中间方位之间的方位，`Compass[16]` 方位图在八个方位之外添加它们：`NorthNortheast`、`EastNortheast`、`EastSoutheast`、`SouthSoutheast`、`SouthSouthwest`、`WestSouthwest`、`WestNorthwest` 和 `NorthNorthwest`。
-+     次中间方位与其他方位一样显示为其缩写：`NorthNortheast.show` 是 `t"NNE"`。
-+     与 `CardinalWind` 和 `IntercardinalWind` 不同，次中间方位没有 `Showable` 箭头。
-
-@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
-+         不透明类型 `Location = Long`，及其构造方法和编解码器。
-+         它在 `geodesy` 包下的页面有完整说明。
-+     entry .apply   由纬度和经度构成的位置，以两个角度给出
-+         `Location(51.5.deg, Angle.degrees(-0.13))` 先接受纬度。
-+         任何角度都被接受：经度被约简到 `[−180°, 180°)`，而纬度不做范围检查，因此超出 ±90° 的纬度给出的是一个无意义的位置，而不是错误。
-
-@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
-+     entry .microdegrees   由纬度和经度构成的位置，以百万分之一度为单位
-+         适用于坐标表的紧凑形式：`Location.microdegrees(51500000, -130000)`
-+         是北纬 51.5°、西经 0.13°。它有自己的名字，而不是 `apply` 的重载，
-+         这样就不会把 `Location(51, 0)` 写成并读作北纬 51°。
+@ 0 3 0 1b652a52bda472f00fa67256e50c7bad
++         每个 `Reason` 都编号为 `↯/s.46.1` 的一个子代码；
++         各分支及其消息列在 `Geolocation.Error.Reason` 下的表中。
++     entry .Reason   `geo:` URI 解码失败的原因，编号为错误 `↯/s.46.1` 的子代码

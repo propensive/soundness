@@ -1,16 +1,9 @@
 jiku 2 release
 
-!       def verdict(host: Text): KnownHosts.Verdict =
-!         hosts.verify(host, 22, t"ssh-ed25519", blob.deserialize[Base64])
 % 7 2 0 10354bedb596add41307b84be4d2f146
 
-!       def verdict(host: Text): KnownHosts.Verdict =
-!         hosts.verify(host, 22, t"ssh-ed25519", blob.deserialize[Base64])
 % 7 2 0 0050773f7327c8f1110ba0e42aaad205
 
-!       def advice(host: Text): Text = verdict(host) match
 % 0 1 0 1c49eb8d15b2d3600b84968574b741c0
 
-! Out.println(advice(t"elsinore.example.com"))
-! Out.println(advice(t"dunsinane.example.com"))
 % 0 2 0 0db756f4cec539c7120cd86b814dd998

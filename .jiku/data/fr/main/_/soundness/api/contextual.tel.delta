@@ -1,35 +1,21 @@
 jiku 2 language
 
-@ 0 5 0 07277792546e4fc71d467017753c859e
-+   refer contextual.Insertable
-+   entry .insertable
-+     info
-+         une `Substitution` pour tout type `Insertable`, étiquetée `"x"`, dans la portée implicite
-+     detail
-+         Pour une `value` qui est `Insertable`, ceci donne
-+         `Substitution[value.Operand, value, "x"]`, qui incorpore par `Insertable#embed`, de sorte
-+         qu'un interpolateur qui demande des substitutions en trouve une pour chaque type
-+         insérable sans instance propre.
+@ 0 4 0 11b6a09487e9f45c0452f3e42f23cad9
++       `Interpolation.literalOrigins(context, count)` lit dans son arbre la position
++       de chaque partie du littéral. Si le nombre trouvé diffère du nombre attendu,
++       chaque partie vaut `(0, 0)`, afin que les erreurs portent sur l'expression
++       entière plutôt que sur un mauvais caractère.
 
-@ 0 1 0 1660a165dea865fb196847847ee5afa9
-+ entry .Insertable
-+   info
-+       une classe de types incorporant une valeur comme `Operand` d'un interpolateur dont la cible
-+       est `Form`
+@ 0 2 0 1c3fb2153faa0c680b934c335e0244cd
++       Un interpolateur de production place l'analyse dans une macro, afin que le même analyseur
++       serve au littéral à la compilation et au texte dynamique à l'exécution :
 
-@ 0 5 0 018ba15df7e1ef4b1b1550c993ea853f
+@ 0 7 0 03a25d94079414ff02682609d7d9e69b
 +   detail
-+       `T is Insertable by Operand in Form` dit qu'un `T` peut être substitué dans un
-+       interpolateur ciblant `Form`, en y entrant comme `Operand`. C'est la forme « classe de
-+       types » d'`Insertion` : une seule instance dans l'objet compagnon du type substitué, et
-+       `Insertion.insertable` en dérive la `Substitution` correspondante.
-
-% 0 1 0 140cadb1d13167c20ab628acbd5564a3
-
-% 0 1 0 0ef879188d46b86b0a987fea701018dc
-
-@ 0 3 0 16cdcd0d27c4604902c4f9b9f9581309
-+     detail
-+         `insertable.contramap[Int](count => Tag(count.show))` est un
-+         `Int is Insertable by Text in Slug`, qui incorpore un `Int` en faisant d'abord un `Tag`.
-+         Le résultat capture à la fois cette instance et la fonction.
++       `Substitution[input, value, label]` se comporte à l'exécution exactement comme
++       `Insertion[input, value]`. À la compilation, le `Label` singleton indique à l'analyseur de
++       l'interpolateur ce que contenait le trou, de sorte que l'analyseur peut continuer comme si
++       un jeton représentatif du type substitué y était écrit — `"0"` pour un nombre, `""""` pour
++       une chaîne — et vérifier la *forme* d'un littéral avec trous plutôt que d'abandonner au
++       premier. Là où des trous différents acceptent des choses différentes (le port d'une URL
++       prend un nombre, son chemin du texte), c'est l'étiquette qui les distingue.

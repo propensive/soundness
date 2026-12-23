@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 1 0 16a2b083161e9362165e4852910efe56
++ Sollevato quando una connessione socket non può essere stabilita, o fallisce durante l'uso.
+
+@ 0 3 0 009d48f03ceb127102b35a90234d9eaa
++ Un `Socket.Error` copre una connessione che non è stato possibile stabilire, perché non risolta,
++ rifiutata o non supportata, e una che è stata stabilita e poi è fallita, durante un'accettazione,
++ una trasmissione o una chiusura. Il messaggio è `the connection failed because $reason`.
+
+@ 0 1 0 0586bbd48cf89af0099c4e562301fba8
++ **Esempio.** `↯/s.101.2.1 the connection failed because a new connection could not be accepted`
+
+@ 0 1 0 060a4e6d410394021633c48bb2b271b9
++ **Esempio.** `↯/s.101.2.2 the connection failed because data could not be transmitted to the connection`
+
+@ 0 1 0 058a7aee391350e504f3f3d5204e717c
++ **Esempio.** `↯/s.101.2.3 the connection failed because the connection could not be closed cleanly`
+
+@ 0 1 0 11151f3e40563e61156139dd18e9c1da
++ **Esempio.** `↯/s.101.2.4 the connection failed because the TLS handshake with the peer failed`
+
+@ 0 1 0 0b356c1014e18fed001617a69656ff07
++ **Esempio.** `↯/s.101.2.5 the connection failed because no response arrived before the timeout`
+
+% 0 1 0 1f1d2abe59cc35da080acfb7c9fc36f4
+
+@ 0 1 0 189f7c9c420a54d81aec1bc863878985
++ **Esempio.** `↯/s.101.2.6 the connection failed because the connection could not be established`
+
+% 0 1 0 0aa8f8943b2fbb3f19b19eabb722fcd6
+
+@ 0 1 0 00cad38a3bc0b435045a9a6718640a31
++ **Esempio.** `↯/s.101.2.7 the connection failed because the peer refused the connection`
+
+% 0 1 0 1f3882a73bc9a5aa0c9d6929db7db161
+
+@ 0 1 0 07a26ef71c185844069fbd81ea148db7
++ **Esempio.** `↯/s.101.2.8 the connection failed because the host could not be resolved`
+
+% 0 1 0 06050126b65b95f411c898b75bd3affb
+
+@ 0 1 0 09f1b334f63b75de178b1171ae22656e
++ **Esempio.** `↯/s.101.2.9 the connection failed because the kind of socket is not supported on this platform`

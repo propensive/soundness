@@ -1,20 +1,23 @@
 jiku 2 language
 
-@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
-+ Backend harus diketahui di tempat loop-nya ditulis, karena backend menentukan kode yang
-+ dihasilkan. Metode yang menerima `Simd.Backend` sebagai parameter `using` tidak dapat meneruskan pilihan itu
-+ ke loop di dalam badannya.
+@ 0 3 0 0be6b12953686e4b04fb50de38ab8841
++ Jika tidak ada tetangga, karena posisinya akan berada sebelum elemen pertama loop atau
++ sesudah elemen terakhirnya, tetangganya bernilai nol. Jadi elemen pertama `steps` adalah bacaan pertama
++ itu sendiri. Jaraknya dievaluasi sekali, sebelum loop, dan sama untuk setiap elemen.
 
-@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
-+ Ada dua loop yang biasanya dijalankan `adaptiveSimd` sebagai loop biasa. Yang satu adalah sweep atas
-+ lane yang difilter. Mengumpulkan elemen-elemen register yang dipertahankan adalah satu
-+ instruksi pada sebagian prosesor dan tiruan yang lambat pada prosesor lain, dan loop biasa
-+ lebih cepat daripada tiruan itu.
-+ Jika register selebar 128 bit, elemen yang dipertahankan dapat dipindahkan dengan
-+ pengacakan yang dicari menurut pola elemen yang dipertahankan, dan `adaptiveSimd`
-+ melakukannya untuk sweep atas elemen 8 atau 16 bit, yang di situ lebih cepat daripada
-+ loop biasa.
-+ Yang lain adalah loop yang mempertahankan total berjalan: setiap total
-+ bergantung pada total sebelumnya, sehingga satu register berisi total memerlukan beberapa instruksi untuk dibuat, dan
-+ mengambil satu elemen pada satu waktu lebih cepat. `jdkIncubatorVector` tetap memakai Vector API untuk keduanya
-+ bagaimanapun juga.
+@ 0 5 0 145a9702c1af2144191ab1ec649f09b0
++ Bit setiap elemen dalam lane bilangan bulat digeser dengan `<<`, `>>`, dan `>>>`, seperti bit
++ `Int`: ke atas; ke bawah, dengan mempertahankan tanda; dan ke bawah, dengan mengisi nol. `rotateLeft` dan
++ `rotateRight` memutarnya, sehingga bit yang keluar di satu ujung masuk kembali di ujung lainnya, seperti yang
++ dibutuhkan langkah-langkah pencampuran pada hash. Jumlah posisinya ditulis di dalam loop, dan lebih kecil
++ daripada lebar elemen; byte atau short diputar di dalam lebarnya sendiri.
+
+@ 0 2 0 1e0216a078e220f3049916a144279ec9
++ Tabel dengan kurang dari enam belas entri bernilai nol di luar ujungnya, dan hanya lane byte yang
++ dapat dicari dalam tabel. Tabelnya sama untuk setiap elemen.
+
+@ 0 4 0 00d90a430d0f17140d6a86a6f5ab3abd
++ Array dari tipe primitif bersifat `Vectorizable` dan `Updatable`. Kursor dan stream byte hanya
++ `Vectorizable`: apa yang sudah dibaca darinya sudah hilang, sehingga tidak ada yang dapat menjadi
++ tujuan penyimpanan, dan loop yang mencobanya tidak dapat dikompilasi. Instans kedua hanya diminta
++ di tempat loop menyimpan, sehingga tipe yang hanya dapat dibaca cukup memiliki instans pertama.

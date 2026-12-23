@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1f25cff197b6e31e0b90822d5eff459d
++ Bir neden kendi verisini taşıyabilir (aralık dışındaki bayt, gerçekte bulunan
++ grup sayısı); böylece tanı kategorik değil, özgül olur.

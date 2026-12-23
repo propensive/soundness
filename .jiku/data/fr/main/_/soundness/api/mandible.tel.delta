@@ -1,0 +1,33 @@
+jiku 2 language
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 5 1 0 168191762533feab1a70bc68d9da5137
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 4 1 0 17d7ab82414dd9fa079ef730a91e0b98
+
+% 4 1 0 11f443a363825e2c133553a7426d97f9
+
+% 4 1 0 0f7933ab43d2860805ef7209b49a662c
+
+% 4 1 0 0e44240b612ac74e0d760af93d6ce428
+
+@ 0 19 0 0ad96be715da6eb804dab880b65b36ff
++     detail
++         Les cas sont les lettres de descripteur de la JVM pour les primitives — `Z` (boolean), `B`
++         (byte), `C` (char), `S` (short), `I` (int), `J` (long), `F` (float), `D` (double) — avec
++         `L(name)` pour une référence à une classe, par son nom binaire (`java.lang.String`), et
++         `Array(frame)` pour un tableau d'un autre élément. Une référence dont la classe est
++         inconnue est `L(t"?")` ; les types spéciaux du vérificateur apparaissent sous la forme
++         `L(t"null")`, `L(t"this")`, `L(t"top")` et `L(t"uninit")`.
+
+@ 0 6 0 0a253b4a1a414e270b71de7477023ed7
++     detail
++         Erreur `↯/s.88.3`, _the bytecode could not be extracted because …_, avec un `#reason` :
++         `ClassfileMissing` (1, _the generated classfile could not be opened_) lorsque le
++         compilateur de mise en étapes n'a laissé aucun fichier de classe à lire, et
++         `ClassfileUnreadable` (2, _the generated classfile could not be read_) lorsque le
++         fichier était tronqué ou que la méthode générée n'y a pas été trouvée. `disassemble`
++         requiert une `Tactic[Bytecode.Error]` dans la portée.

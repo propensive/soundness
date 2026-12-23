@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0f51d32eb650546b0f9d5bb4b6627ac6
++ Wywołanie takie jak `note(t"checkpoint")` daje tekst taki jak `app.scala:42: checkpoint`, z
++ pozycją wywołania, a nie definicji. W ten sposób [logi](logging.md) i
++ [testy](testing.md) wiedzą, skąd je wywołano, i żaden wywołujący nie przekazuje
++ położenia ręcznie.

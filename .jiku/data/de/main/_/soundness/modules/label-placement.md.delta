@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 05a6dc26fc01916a079b6edc622293fd
++ The placement engine entscheidet, wohin jedes Stück Text kommt. Es nimmt jede Beschriftung mit ihrer
++ gemessenen Größe, dem Punkt, den sie beschreibt, und den Seiten, auf denen sie liegen darf,
++ zusammen mit allem anderen auf der Seite, was Text nicht verdecken darf, und findet für jede eine
++ Position. [Diagramme](charts.md) verwenden es für ihre Beschriftungen. Eine Karte würde es für
++ ihre Ortsnamen verwenden.
+
+@ 0 4 0 1c328a9adc919b591f493b8e11d38926
++ Der Code, der ein Bild aufbaut, weiß, was jede Beschriftung sagt und was sie beschreibt, aber
++ nicht, wo die anderen Beschriftungen landen werden, und kann ihnen daher nicht ausweichen.
++ The engine löst das, indem es den Code, der das Bild aufbaut, zweimal ausführt. Der erste
++ Durchlauf beschreibt die Beschriftungen. Die Engine ordnet sie an. Der zweite Durchlauf baut
++ das Bild mit den Antworten.

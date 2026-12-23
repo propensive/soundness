@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 7 0 0abbde18157828940eb9d60fe20a734b
++ 迁移过程中约定本身没有任何变化；文档经过了泛化，使它适用于任何采用它的项目，而不是专门针对 Soundness。
++ 项目确定两个参数——许可证头部的确切文本（以及由此决定的行数），以及可选的总括包再导出包的名称——其他所有约定原样适用。
++ 两者都作为选项提供给检查器；参见 [Consequent README](https://github.com/propensive/consequent#options)。
+
+@ 0 6 0 0bc09a512bed20af14b9ea2016bc6939
++ column  原编号
++ column  现编号
++ row  `SN-799`  `F1` — 许可证头部块注释
++ row  `SN-230`  `F4` — 行长度
++ row  `SN-302`  `L1` — 顶层导入规则
++ row  `SN-742`  `L4` — 总括包再导出
+
+@ 0 3 0 19f352427582abfd0617ee5f59f8674a
++ 执行本标准的插件原来是本仓库中的 `lib/decorum`。
++ 它现在作为 `dev.propensive:flare-plugin` 单独发布，并通过 `build.mill` 中的 `flareToolchain` 应用。

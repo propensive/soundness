@@ -1,13 +1,5 @@
 jiku 2 language
 
-!     The library is one component, `perihelion.core` (JVM), over scintillate's server and
-!     coaxial's sockets. `Websocket.Masking`, `over`, `overIngressive`, `overTransmissible`,
-!     `Websocket`, `webSocket` and `Websocket.Sessional` are exported to the `soundness` umbrella.
-!     Three names are not: `Message`, because fulminate's `Message` already holds that name
-!     in the umbrella (`import perihelion.Websocket.Message`), and the client givens `wsClient` and
-!     `wsSessional`, whose capture-annotated refinement types a synthesized export forwarder
-!     would lose (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel`
-!     and `Reader` are public in the package but not exported.
 @ 0 8 0 0fcad3e0e876a1c606b0ef63d84eba0c
 +     Kütüphane, scintillate'in sunucusu ve coaxial'ın soketleri üzerinde tek bir bileşendir:
 +     `perihelion.core` (JVM). `Websocket.Masking`, `over`, `overIngressive`, `overTransmissible`,
@@ -16,22 +8,30 @@ jiku 2 language
 +     aittir (`import perihelion.Websocket.Message`); ve istemci given'ları `wsClient` ile
 +     `wsSessional`, çünkü yakalama ek açıklamalı inceltilmiş türlerini sentezlenmiş bir dışa aktarma yönlendiricisi
 +     kaybederdi (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel`
-+     ve `Reader` pakette herkese açıktır ancak dışa aktarılmaz.
++     ve `Reader`, `Websocket`'in üyeleridir: `Websocket.Channel` ve `Websocket.Reader`.
 
-!   entry .Reader   reads a peer's frames into messages: reassembly, `Ping`/`Pong`, `Close`, UTF-8 validation
-!     detail
-!         `Reader(body, channel)` is the inbound half shared by the server and the client. Its
-!         `#messages` is a lazy `Chain[Message]` over the frames parsed from `body` (a
-!         `Stream.Source[Data]`, re-lent each time the chain is forced): data frames are accumulated
-!         until the one with FIN, a text message is validated as UTF-8 incrementally so bad
-!         bytes fail the connection at once, a `Ping` is answered with a `Pong` through the
-!         channel, a `Pong` is dropped, and a `Close` is echoed (with `1000` for an absent
-!         code), the channel stopped and the chain ended. A violation raises
-!         `Websocket.Error`, with `Truncated` for a body cut short. It needs a
-!         `Tactic[Websocket.Error]` and the `Websocket.Masking` of its side. The cursor over the body is
-!         created only when the first message is forced, so a server can send its `101` and a
-!         client its first frame before any read blocks. Public in the package, not exported
-!         to `soundness`.
+@ 0 19 0 1f34c16e9c98412a0561f66ab8243497
++   entry .Channel   bir bağlantının giden tarafı: sokete pompalanan, iş parçacığı açısından güvenli bir çerçeve kuyruğu
++     detail
++         Bir `Channel`, kodlanmış çerçevelerin sınırlı bir kanalıdır. Okuyucu (`Ping`'leri ve
++         `Close`'ları yanıtlayarak), işleyici döngüsü (`Reply` ve `Conclude`) ve bir programın kendi `#send` çağrısı
++         bir kilit altında buraya kuyruğa ekler; tek bir pompa — sunucunun yanıt yazıcısı ya da
++         istemcinin daemon'u — onu sokete boşaltır; böylece dolu bir kuyruk her üreticiye
++         geri basınç uygular. Her çerçeve bu sınırda kapsamdaki `Websocket.Masking` tarafından bir kez maskelenir:
++         `Websocket.Masking.Server` tarafından olduğu gibi geçirilir, `Websocket.Masking.Client`
++         tarafından yeni bir anahtarla maskelenir.
++         Bir `Websocket.Masking` ve bir `Buffering` ile oluşturulur; `Websocket#channel` ve istemci
++         bağlantısı kendi bağlantılarına ait olanı tutar ve bir program ona bunlar aracılığıyla erişir.
++         `import soundness.*` altında `Websocket.Channel` olarak yazılır.
++     refer perihelion.Websocket
++     refer perihelion.Websocket.Masking
++     entry #send   tek bir iletiyi tek bir tam çerçeve olarak kuyruğa ekler, `Websocket.Event.Sent` olayını günlüğe yazar
++         Bir `Message` alır; etkileşimli bir protokolün her çerçeveyi bir bloğu doldurmak yerine
++         hemen iletmesi gerektiğinden çerçeve anında boşaltılır. Bir `Websocket.Event is
++         Loggable` gerektirir.
++     entry #stop   giden akışı sonlandırır; böylece pompa biter ve bağlantının gövdesi sona erer
++     entry #close   bir kodla (varsayılan `1000`) bir kapanış çerçevesini kuyruğa ekler, `Websocket.Event.Closed` olayını günlüğe yazar ve durur
+
 @ 0 14 0 1218b516b3361b341e9a8d232186e994
 +   entry .Reader   karşı tarafın çerçevelerini iletilere okur: yeniden birleştirme, `Ping`/`Pong`, `Close`, UTF-8 doğrulaması
 +     detail
@@ -45,68 +45,12 @@ jiku 2 language
 +         `Websocket.Error` bildirir. Bir `Tactic[Websocket.Error]` ve kendi tarafının
 +         `Websocket.Masking` değeri gerekir. Gövde üzerindeki imleç
 +         yalnızca ilk ileti zorlandığında oluşturulur; böylece bir sunucu `101` yanıtını, bir istemci de
-+         ilk çerçevesini herhangi bir okuma bloklanmadan önce gönderebilir. Pakette herkese açıktır,
-+         `soundness` modülüne dışa aktarılmaz.
++         ilk çerçevesini herhangi bir okuma bloklanmadan önce gönderebilir. `import soundness.*` altında
++         `Websocket.Reader` olarak yazılır.
 
-% 0 4 0 13b3264492a729a400455702b3810774
-
-@ 2 1 0 037895c3ab609008113f8afd97dddb1c
-+   entry .Sessional   bağlı bir `Websocket.Connection` değerini bir kapsama ödünç verir: `url.session { connection ?=> … }`
-
-% 3 1 0 0361006f9e9c60f50eca0e34a3c18ef5
-
-@ 4 7 0 102aa313fed86495035be8d669496cba
-+         `Websocket.Url` için `Sessional` örneği; `wsSessional` given'ının arkasındadır. `#session`,
-+         `wsClient` aracılığıyla bağlanır, `Websocket.Connection` değerini — el sıkışma tamamlanmış, pompa
-+         çalışır durumda — lambdaya ödünç verir ve lambda sona erdiğinde, ister değer döndürsün
-+         ister istisna fırlatsın, onu bir `1000` kapanış çerçevesiyle kapatır. Bağlantı yeni bir yetenektir; bu yüzden ne kendisi ne de
-+         ondan ödünç alınan bir akış bloktan çıkabilir. Durum makinesi tarzı tüketim için
-+         `url.react` ve `url.exchange` doğal biçimlerdir; bir oturum ise ileti başına bir işleyiciye
-+         uymayan bir etkileşime hizmet eder.
-
-% 12 1 0 101a3fc82d61dc750d301f7c63236ed9
-
-% 13 1 0 0b74fe9ff341a40b09be1e9dd4c5e3b8
-
-% 14 1 0 1a0994f0af4223f70a9e0ef4231bb962
-
-% 15 1 0 171429a591a28fd60bab3a614e9f1dc8
-
-% 16 1 0 0f9223b1961c225009dd7aa033e296e3
-
-% 17 1 0 141bafae0186d25806568982f9598f72
-
-% 18 1 0 14c0b7b2f6613285020f924513d4bfd0
-
-% 19 1 0 1b197faa3922e340164bf2f1ecbff95a
-
-% 20 1 0 018e66e088aec241116c21a4f76fa73e
-
-% 21 1 0 1e096a5060317ef616a244ca497a99a3
-
-% 23 1 0 0545c70dc82e88531f2d6c50cef7f87e
-
-% 24 1 0 1ba46651f4ad635019b2199a70cea298
-
-% 25 1 0 1d2ed378502e0ba70cff63af2661533c
-
-% 26 1 0 0c60b31b401f7c4f07a54ac49910b323
-
-@ 28 2 0 15137659607206d21e8e94dd62896396
-+         `wsClient` given'ını (yakalayan bir parametre olarak), bir `Monitor` ve bağlantının
-+         başarısızlığı için bir `Tactic[Socket.Error]` gerektirir.
-
-% 30 1 0 1745f8b74b8cbad518ee7d2b300ed3aa
-
-% 31 1 0 1b18b413eb696b5709468f5e85018cce
-
-@ 32 3 0 07440768b9274c7f1515b41e1b73e9ce
-+     entry #session   URL'ye bağlanır, bağlantıyı lambdaya ödünç verir ve ardından kapatır
-+     entry #Result   ödünç verilen tanıtıcı: yeni bir `Websocket.Connection^`
-+     entry #Self   konu: `Websocket.Url`
-
-@ 0 4 0 11c046050d1faf22076ade5c03d02978
-+ entry .wsSessional   `Websocket.Sessional` given'ı: adıyla içe aktarılır, `import perihelion.wsSessional`
-+     `wsClient` given'ı, bir `Monitor` ve bir `Tactic[Socket.Error]` değerinden oluşturulur ve bunları
-+     tutar. `soundness` modülüne dışa aktarılmaz, çünkü sentezlenmiş bir yönlendirici yakalama ek açıklamalı
-+     türünü kaybederdi.
+@ 0 5 0 045bda498cb47bd91f954b183f412898
++         Websocket.Reader(spring, Websocket.Channel()).messages.to[List]
++         ```
++     refer perihelion.Websocket.Channel
++     refer perihelion.Websocket.Message
++     entry #messages   yeniden birleştirilmiş iletiler, tembel olarak, karşı taraf kapatana ya da gövde bitene kadar

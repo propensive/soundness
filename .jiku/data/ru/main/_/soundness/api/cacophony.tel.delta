@@ -1,23 +1,5 @@
 jiku 2 language
 
-@ 0 7 0 13b8ca129148550c02f76ef29a8dc1ee
-+     По сути несжатый звук — это сетка чисел, воспроизводимых с фиксированной частотой, и
-+     форматы различаются больше заголовками, чем содержанием; звуковая библиотека Java
-+     предоставляет его через изменяемые объекты и нетипизированные форматы, где неверное число
-+     каналов проявляется как шум. Здесь формат — это экземпляр класса типов `Audible` (`Wave`,
-+     `Aiff`, `Aifc`, `Au`, `Snd`), раскладка каналов — необязательный `Audio.ChannelLayout`,
-+     несомый в типе как `across Stereo` или `across Surround[6]`, а звук, который ещё не
-+     является PCM, при чтении преобразуется в 16-битный знаковый PCM, так что у каждого
-+     `Audio` одна и та же внутренняя форма.
-
-!     Devices are `Audio.Feed`s (inputs, listed by `Audio.Feed.list`) and `Audio.Outlet`s (outputs, listed by
-!     `Audio.Outlet.list`), each a `Audio.Device` with a name, vendor, description and the
-!     `configurations` it offers. `Audio.Feed#record` and `Audio.Outlet#play` hold a device for as long
-!     as the program wants it, returning a `Recording` or a `Playback`; for a device held for
-!     exactly one block, a line is *opened* as a file is, with the `Pcm` form —
-!     `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` and `outlet.open[Pcm](Write)`
-!     — and released when the block ends, with playback gated on the `Write` grant so that
-!     the compiler, not the driver, refuses to play to a capture line.
 @ 0 8 0 195f7f68238ac4d106aa1c7c26d905e4
 +     Устройства — это `Audio.Feed` (входы, перечисляемые `Audio.Feed.list`) и `Audio.Outlet`
 +     (выходы, перечисляемые `Audio.Outlet.list`), каждое из которых — `Audio.Device` с
@@ -29,96 +11,32 @@ jiku 2 language
 +     — и освобождается по окончании блока, причём воспроизведение ограничено правом доступа
 +     `Write`, так что воспроизводить на линию захвата отказывается компилятор, а не драйвер.
 
-% 0 1 0 08346f3d44201b8a021c7b7d408ab90c
+@ 0 6 0 06d08b0d503c9e28170d36c58ef10535
++     Чтение порождает `Audio.Error` через `Tactic` в области видимости; запись порождает
++     `Audio.Feed.Error`, а воспроизведение — `Audio.Outlet.Error`. Библиотека — это один
++     набор исходников, `cacophony.core`, для JVM, поверх `javax.sound.sampled`; в macOS
++     JVM должна получить разрешение на доступ к микрофону, иначе ни один вход не будет
++     перечислен. Всё экспортируется в зонтичный модуль `soundness`; к `Audio.Device`,
++     общему родителю `Audio.Feed` и `Audio.Outlet`, обращаются через `Audio`.
 
-@ 0 6 0 0fbdccebc71228e61dcb0451d23ae3ce
-+         Входы машины — это `Feed.list`; у машины их может не быть, поэтому первый вход —
-+         `Optional`. Вход — это `Device` с именем, производителем, описанием и
-+         `configurations`, а также `supports`, чтобы спросить о формате перед записью.
-+         `#record` открывает линию и возвращает `Recording`, чей `stream` выдаёт чанки
-+         `Audio`, пока его не остановят; для линии, удерживаемой ровно на один блок,
-+         `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` вместо этого предоставляет на
-+         время `Pcm.PcmInput` (см. `Pcm`).
+@ 0 5 0 1b0e89935803d4270f4a26cf66e8d523
++         `Device` оборачивает `javax.sound.sampled.Mixer.Info`, предоставляя его `#name`, `#vendor` и
++         `#description`, `#configurations`, о которых сообщают его линии нужного вида (целевые линии
++         для `Feed`, исходные линии для `Outlet`), и `#supports`, чтобы спросить о конфигурации,
++         прежде чем на неё полагаться. Как и они, он вложен в `Audio`: программа называет
++         `Audio.Feed` или `Audio.Outlet` либо `Audio.Device` для кода, работающего с обоими.
 
-@ 2 1 0 1a54c7e83d5ebb8411d4078af3a9224f
-+   entry .ChannelLayout   раскладка каналов, несомая в типе: сколько каналов, известно статически
+@ 0 8 0 1f27ff65e953193b14d8d65545de79b0
++       Если `Audio.Feed#record` и `Audio.Outlet#play` удерживают устройство столько, сколько
++       оно нужно программе, то линию можно вместо этого *открыть* ровно на один блок, как
++       файл: линия ОС живёт ровно столько, сколько область видимости, и освобождается, как бы
++       та ни завершилась. `Pcm` — это форма, называемая при `open`: `Audio.Feed` открывается
++       как `Pcm across layout` для захвата и предоставляет на время `.PcmInput`, чей `stream`
++       выдаёт чанки `Audio across layout`; `Audio.Outlet` открывается как простой `Pcm` для
++       воспроизведения и предоставляет на время `.PcmOutput`, чей `.play` синхронно
++       воспроизводит каждый `Audio`. Экземпляры `Openable`, `.feedOpenable` и
++       `.outletOpenable`, находятся в объекте-компаньоне, поэтому импорт не нужен.
 
-% 3 1 0 137e22b02d7066e60e07c3906fed7255
-
-@ 4 4 0 1bfa5841396849ba101616c0472ac85a
-+         Класс типов, стоящий за `Audio across layout`, `Recording across layout` и
-+         `Pcm across layout`: у `Monaural` один канал, у `Stereo` два, а у `Surround[n]` —
-+         литеральное `n`. Вход записывает в раскладке — `feed.record[Stereo](…)`, — так что
-+         число каналов того, что он производит, находится в типе, а не является числом, которое
-+         нужно проверять.
-
-% 9 2 0 0d8c452440cf044909d5ee3dd7b83148
-
-% 12 1 0 013ea8033cc30e821661262289be2512
-
-% 13 1 0 1e98a11a96788abd158652e367220e69
-
-% 14 1 0 16c2e895ab19a5b41a1e0f73e38fb231
-
-% 15 1 0 182aa41ce0aac08809832bc69c35b130
-
-% 16 1 0 114aba7bd1960934168b9c0cc126c5a0
-
-% 17 1 0 09181154c0e4c1b507b30457175a39cb
-
-@ 18 1 0 05741e3895a276701b48422b5fc97f20
-+     entry #channels   число каналов в раскладке
-
-@ 0 3 0 1ee347a5264f0c5807ec01a366825794
-+ entry .Monaural   одноканальная раскладка в виде `Audio across Monaural`
-+     Запечатанный тип, объект-компаньон которого содержит его экземпляр `Audio.ChannelLayout`,
-+     `channelLayout`, с одним каналом.
-
-@ 0 3 0 01c4ec080b76cc4f1e90efc55f6d8e47
-+ entry .Stereo   двухканальная раскладка в виде `Audio across Stereo`
-+     Запечатанный тип, объект-компаньон которого содержит его экземпляр `Audio.ChannelLayout`,
-+     `channelLayout`, с двумя каналами.
-
-% 0 1 0 1fea7643c2df6076051daf286d7ec82e
-
-@ 0 6 0 1d7fe0c7f325befb1fa6c9d014ec5b47
-+       Конфигурация задаётся как `Pcm.Flag`: `Pcm.Flag.Rate(hertz)` (по умолчанию 44100),
-+       `Pcm.Flag.Bits(bits)` (16) и `Pcm.Flag.Chunk(bytes)` (65536); выход читает только `Chunk`,
-+       поскольку каждый `play` открывает линию для собственного формата звука. Воспроизведение
-+       требует права доступа `Write`: `outlet.open[Pcm]()` без права доступа предоставляет на
-+       время `PcmOutput`, на котором `play` не компилируется, так что на линию, открытую для
-+       захвата, нельзя воспроизводить, и говорит об этом компилятор, а не звуковой драйвер.
-
-% 0 1 0 05a8dd43f94b138e0f1a80e60fd10285
-
-@ 0 5 0 10b43325276b54cd11539182eade8252
-+         Исключительная возможность над открытой запущенной линией, действительная для блока,
-+         которому она предоставлена. `#stream` читает чанки по мере вычисления, каждый —
-+         `Audio across layout` размером до `Pcm.Flag.Chunk`; по окончании блока линия
-+         останавливается и закрывается.
-+     entry #stream   захваченные чанки в виде ленивой цепочки, пока длится область видимости
-+   entry .PcmOutput   дескриптор, предоставляемый на время при открытии `Outlet` как `Pcm`: воспроизводит звуковые значения с правом доступа `Write`
-
-@ 0 8 0 02e9a58d625b6cbb173e1b13263e4730
-+         `Self = Audio.Feed`, `Form = Pcm across layout`, `Operand = Pcm.Flag`, `Result =
-+         PcmInput[layout]`. Создаётся `.feedOpenable` из `Audio.ChannelLayout` и
-+         `Tactic[Audio.Feed.Error]` в области видимости.
-+     entry #open   открывает на время блока линию с частотой, разрядностью и размером чанка из флагов в каналах раскладки
-+         Знаковый PCM little-endian с `Pcm.Flag.Rate` (по умолчанию 44100) и `Pcm.Flag.Bits`
-+         (16); линия запускается перед блоком и останавливается и закрывается после него.
-+         Порождает `Audio.Feed.Error` с `UnsupportedConfiguration` или `Unavailable`.
-+   entry .OutletOpenable   `Openable`, открывающий `Outlet` как `Pcm` и предоставляющий на время `PcmOutput`
-
-!         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Made by
-!         `.outletOpenable` from the `Tactic[Audio.Outlet.Error]` in scope. Opening itself touches
-!         no line: each `play` within the block opens one for its audio.
-!     entry #open   lends a `PcmOutput` with the flags' chunk size to the block
-!   entry .feedOpenable   the given which makes `feed.open[Pcm across layout](…)` available
-!       Needs a `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
-!       In implicit scope through the companion.
-!   entry .outletOpenable   the given which makes `outlet.open[Pcm](…)` available
-!       Needs a `Tactic[Audio.Outlet.Error]`, which it captures. In implicit scope through the
-!       companion.
 @ 0 10 0 0b9846002596264a0c9db4fe6da361ef
 +         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`.
 +         Создаётся `.outletOpenable` из `Tactic[Audio.Outlet.Error]` в области видимости. Само
@@ -131,15 +49,3 @@ jiku 2 language
 +   entry .outletOpenable   given, делающий доступным `outlet.open[Pcm](…)`
 +       Требует `Tactic[Audio.Outlet.Error]`, которую он захватывает. Находится в неявной
 +       области видимости через объект-компаньон.
-
-@ 0 5 0 09581f0734106e00056d6f8840f6380e
-+   entry .Flag   параметры линии с областью видимости: `Rate(hertz)`, `Bits(bits)` и `Chunk(bytes)`
-+       Передаются в `open[Pcm …]` после режима. `Rate(hertz)` — частота дискретизации в герцах
-+       (44100, если не задана), `Bits(bits)` — разрядность (16), а `Chunk(bytes)` — размер
-+       каждого чанка, читаемого со входа или записываемого на выход (65536). Вход читает все
-+       три; выход читает только `Chunk`, поскольку его линии принимают формат воспроизводимого
-+       звука.
-
-% 2 5 0 185c3b0be7fd606f1d2df62ae95fb249
-
-% 0 4 0 01be7bd7c6925bb70919e4b209001042

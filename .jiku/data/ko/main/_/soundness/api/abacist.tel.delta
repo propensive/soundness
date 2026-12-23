@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 5 0 007b1742a70f44301771818d470b757c
++     이 라이브러리에는 모든 플랫폼을 위한 소스 집합 `abacist.core` 하나가 있으며, 단위를
++     위해 quantitative에 의존합니다. 상한인 `AnyUnit`과 `Divisions`를 뺀 모든 것이 `soundness`로 익스포트됩니다.
++     `Quanta` 타입은 `abacist.protointernal`에 선언되어 있어 그 확장 메서드가 임포트 없이 모든
++     `Quanta`에 적용되며, 매크로는 `abacist.internal`에 있습니다. 둘 다 직접 사용하기 위한
++     것이 아닙니다.
+
+@ 0 27 0 0d279f785ea7e5cd1aec41f87da4f1a6
++     entry .divisible   `Double`에 의한 `/`, 가장 가까운 기본 단위로 반올림(절반은 올림)
++     entry .negatable   `Quanta`에 대한 단항 `-`, 모든 구성 요소의 부호를 바꿈
++     entry .showQuanta   `Quanta` 타입을 위한 `Showable`을 만듦: `UnitsNames` given의 이름 또는 단위 기호
++         `.showable`과 `.showableBare` 뒤에 있는 구현입니다. `UnitsNames`가 없으면 0이 아닌 각
++         구성 요소는 숫자와 단위 기호로 표시되고 공백으로 이어지며(`1st 3lb 2oz`), 모든 구성
++         요소가 0인 값은 가장 작은 단위의 0(`0oz`)으로 표시됩니다.
++     entry .inspectQuanta   `Quanta` 타입을 위한 `Inspectable`을 만듦: 0을 포함한 모든 구성 요소
++         `.inspectable`과 `.inspectableBare` 뒤에 있는 구현으로, `Quanta(0st 3lb 2oz)`를
++         출력하여 패킹된 `Long`이 디버그 표현에서 결코 단순한 숫자로 나타나지 않게 합니다.
++     entry .inspectable   `Form`이 있는 `Quanta`를 `Quanta(0st 3lb 2oz)`로 나타낸 디버그 표현
++     entry .inspectableBare   단독 `Quanta[Base]`를 `Quanta(9s)`로 나타낸 디버그 표현
++     entry .showable   `Form`이 있는 `Quanta`를 0이 아닌 구성 요소로 `3lb 2oz`처럼 표시함
++     entry .showableBare   단독 `Quanta[Base]`를 개수와 단위로 `9s`처럼 표시함
++     entry .distributiveQuanta   `Quanta` 타입을 위한 `Distributive`를 구성 요소별로 만듦
++         `.distributive2`와 `.distributive2Bare` 뒤에 있는 구현입니다. 값의 부분들은 가장 큰
++         단위부터의 `Long` 구성 요소들이며, 형식화된 부분들은 `2 st, 3 lb, 4 oz`처럼
++         배치됩니다.
++     entry .distributive2   `Form`이 있는 `Quanta`를 구성 요소별로 `Distributive by Long`으로 형식화함
++     entry .distributive2Bare   단독 `Quanta[Base]`를 하나의 구성 요소로 `Distributive by Long`으로 형식화함
++     entry .distributive   부분 함수와 배치 함수로부터 `Distributive by Long`을 만듦
++   entry .long   값 전체를 가장 작은 단위로 센 하나의 `Long`
++       모든 `Quanta`에 대한 확장 메서드입니다. `Quanta(1, 30, 0)`인 `TimeSeconds`는
++       `5400`입니다.
++   entry .apply   `Quanta`의 단위 중 하나에 해당하는 구성 요소, `value[Minutes]`처럼
++       모든 `Quanta`에 대한 확장 메서드로, 단위의 타입 생성자(`Feet[1]`이 아니라 `Feet`)를
++       받습니다. 캐스케이드에 없는 단위는 컴파일 오류 _the Quanta does not
++       include this unit_ (`↯/s.54.1`)입니다.

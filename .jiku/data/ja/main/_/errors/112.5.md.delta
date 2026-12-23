@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 057794609509978307c91c3d6773d189
++ SSE のメッセージは `field: value` の行としてフレーム化され、`field` は `event`、`data`、`id`、`retry` のいずれかに限られる。
++ `Sse.Source` クラスは再生バッファの容量も強制する。
++ これらの期待のいずれかが破られると、このエラーが発生する。
++ コンストラクターは `reason: Reason` を受け取り、描画されるメッセージは `the server-sent event was not valid because $reason` である。
+
+@ 0 3 0 037dae37565def120455e2f51d023b7a
++ `Sse.Source.stream(start)` に要求された再生の範囲がソースの循環バッファの容量より大きかったので、古いイベントは上書きされている。

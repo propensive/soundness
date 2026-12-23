@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 06bcaf9df0db40ba186912ee9ea64083
++ Levée à la compilation par la macro de Nomenclature lorsque l'objet
++ compagnon référencé n'a pas le type qu'attend la macro.

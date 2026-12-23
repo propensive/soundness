@@ -1,83 +1,42 @@
 jiku 2 language
 
-!   baseline  19 files use sorted stdlib collections (2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01)
-!   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 @ 0 2 0 0bb252b38a9408640a132ffb538d23f1
-+   baseline  19 dosya sıralı stdlib koleksiyonları kullanır (2026-12-15, ölçüt TrieMap'i core-9'a bıraktığında; onunla birlikte 2026-12-15'te 22, 2026-12-06'da 32, 2026-10-21'de 31, 2026-09-25'te 32, 2026-08-01'de 16)
-+   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
++   baseline  13 dosya sıralı stdlib koleksiyonları kullanır (2026-12-21, ölçüt derleyicinin kendi TreeMap'ini saymayı bıraktığında; bu, sekiz dosyanın adlandırdığı ve bizim hiçbir koleksiyonumuzun yerini alamayacağı bir ağaç dönüştürücüsüdür; onlarla birlikte 2026-12-21'de 21, ölçüt TrieMap'i core-9'a bıraktığında 2026-12-15'te 19; onunla birlikte 2026-12-15'te 22, 2026-12-06'da 32, 2026-10-21'de 31, 2026-09-25'te 32, 2026-08-01'de 16). 13'ün beşi en yakın anahtara ya da bir anahtar aralığına, biri en eski girdiye, geri kalanı ise yalnızca sıralı anahtarlarına ihtiyaç duyar
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 
-@ 0 6 0 1f76064c6d88b3f817124db741ab67b5
-+   needs core-7
-+   needs core-8
-+   needs core-9
-+   needs core-10
-+   baseline  193 dosya scala.collection'ı içe aktarır ve 51'i bir java.util koleksiyonunu adlandırır (2026-12-15, Java koleksiyonları ölçüte katıldığında; yalnızca scala.collection için 2026-12-06'da 232 ve 116 değişebilir; 2026-10-21'de 239 ve 115; 2026-09-25'te 228 ve 106; 2026-08-01'de 219 ve 170)
-+   criterion  lib/proscenium dışında hiçbir dosya, bir sınır dışında scala.collection'ı içe aktarmaz ya da bir java.util koleksiyonunu adlandırmaz: python3 etc/check-escape-count.py --totals, collectionImport'u sınır dosyalarının sayısı olarak bildirir ve her biri hizmet ettiği yabancı API ile etiketlenir
+@ 0 2 0 1ae0d1a990a6e6520b02c9a5657764b0
++   baseline  lib çekirdeğinde 1921 while döngüsü, 1014 readUnchecked, 524 charAt (2026-12-23; 2026-12-06'da 1727, 993, 524; 2026-10-21'de, #2274 dondurulmuş Array'i tek değişmez dizi yaptıktan sonra 1669, 993, 514; 2026-09-25'te 1606, 476, 507)
++   criterion  hiçbir koleksiyon kısmi bir dizinli apply sunmaz (issue #1666); kalan her while, doc/standards/loops.md'nin onayladığı bir biçimdir ve değişmezini adlandıran bir yorum taşır
 
-% 3 1 0 0f918fcdac5e02a70e9cf8c95378cc9f
-
-% 4 1 0 017954083e830f681a54c062181b2cbd
-
-% 5 1 0 06e2a1f2ad97be9b1ce584eed924ace8
-
-% 6 1 0 067388338f4509820281976da9cbc826
-
-!   baseline  Sequence is an opaque alias of scala.collection.immutable.Vector; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder, and 34 name Vector (2026-12-15)
-!   criterion  Sequence is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 @ 0 2 0 1cbebdc81f4626cc19c60b060ffd0c60
-+   baseline  Sequence, scala.collection.immutable.Vector'ün opak bir takma adıdır; proscenium dışındaki 153 dosya ArrayBuffer, ListBuffer, ArrayList ya da VectorBuilder kullanır ve 34'ü Vector'ü adlandırır (2026-12-15)
++   baseline  Sequence, proscenium'un kendine ait gevşek tabanlı (relaxed-radix) bir vektörüdür ve Buffer onun sabit zamanda dondurulan ve çözülen dışlayıcı değişebilir biçimidir; proscenium dışındaki 92 dosya ArrayBuffer, ListBuffer, ArrayList ya da VectorBuilder kullanır (2026-12-23; 2026-12-21'de, Buffer'a bir arabelleğin kullanıldığı işler verildiğinde 152: bir diziye kopyalama, aynı anda çok sayıda öğe ekleme, arama, yerinde sıralama, sonundan alma ve boşaltıldığında dizilerini koruma; 2026-12-20'de 153; Sequence 2026-12-15'te, aynı 153 dosyayla, scala.collection.immutable.Vector'ün opak bir takma adıydı)
 +   criterion  Sequence, proscenium'un kendine ait, sabit zamanda dondurulan dışlayıcı değişebilir bir biçimi olan gevşek tabanlı (relaxed-radix) bir vektördür; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l yalnızca sınır dosyalarını sayar
 
-% 2 1 0 0066c2967632ca7d1eb3f8424d3dd912
-
-% 0 1 0 1f7bdcb7f09982a41b66edf4c6de8996
-
-% 1 1 0 1ccbc8eb04272a84160ee8ef40f79e1f
-
-% 2 1 0 13aae2e4d735fdcb1b1cc87d1e194454
-
-% 3 1 0 1bcc7391391d01291d8bd4415a5637c5
-
-!   baseline  27 files use a stdlib or Java queue, deque, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-15)
-!   criterion  proscenium provides each; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 @ 0 2 0 1d1947d0701ab2f715654494d97af352
-+   baseline  27 dosya bir stdlib ya da Java kuyruğu, çift uçlu kuyruğu, öncelik kuyruğu, bit kümesi, LongMap'i ya da zayıf veya kimliğe göre anahtarlanan bir map kullanır (2026-12-15)
-+   criterion  proscenium her birini sağlar; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l yalnızca sınır dosyalarını sayar
++   baseline  25 dosya bir stdlib ya da Java kuyruğu, öncelik kuyruğu, bit kümesi, LongMap'i ya da zayıf veya kimliğe göre anahtarlanan bir map kullanır (2026-12-23; 2026-12-21'de 28; 2026-12-15'te 27). Kimliğe göre anahtarlanan bir tablo zaten identityEquality ile bir Registry ya da bir Pool'dur, bir LongMap de kendi biçimindeki bir Map'tir; bu yüzden IdentityHashMap'i adlandıran iki dosyanın ve LongMap'i adlandıran tek dosyanın yalnızca değişmesi gerekir; proscenium'un 2026-12-21'den beri bir Queue'su vardır ve onu acyclicity, telekinesis'in HTTP/2 makinesi ve scintillate'in reaktörü kullanır; kalan kuyruklar iş parçacıkları arasında paylaşılır, kendilerinden öğe alınmasının yanı sıra aranır ya da dışlayıcı olmayan sınıflardadır
++   criterion  proscenium bir kuyruk, bir yığın (heap), bir bit kümesi ve zayıf tutulan bir tablo sağlar; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l yalnızca sınır dosyalarını sayar
 
-% 2 1 0 0ce958b34e87a55418b0f4296a44db67
-
-% 0 1 0 1f7bdcb7f09982a51b66edf4c6de8997
-
-% 1 1 0 00d5010d2dc65c551e3de3882d460aa8
-
-% 2 1 0 0fa5cfc8e15e32f111adb1949fe00477
-
-% 3 1 0 0112e67539e69c1a05bfe3c06f587a0d
-
-% 1 1 0 188b267cbdfb24a01fa82bcf4cfb6f16
-
-!   baseline  38 files use a concurrent collection of the Scala or Java libraries; Registry.Shared, Pool.Shared and Register.Shared are three copies of one cell (2026-12-15)
 @ 0 1 0 18e38b885be2d204055ea37026093afe
-+   baseline  38 dosya Scala ya da Java kütüphanelerinin eşzamanlı bir koleksiyonunu kullanır; Registry.Shared, Pool.Shared ve Register.Shared tek bir hücrenin üç kopyasıdır (2026-12-15)
++   baseline  41 dosya Scala ya da Java kütüphanelerinin eşzamanlı bir koleksiyonunu kullanır; Registry.Shared, Pool.Shared ve Register.Shared tek bir hücrenin üç kopyasıdır (2026-12-23; 2026-12-15'te 38 dosya)
 
 @ 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
 +   criterion  tek bir hücre herhangi bir dışlayıcı koleksiyonu bir seferde tek bir iş parçacığına ödünç verir ve engelleyen kuyrukların yerini bir kanal alır; git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
 
-% 2 1 0 173dd3c6ab3cb0f808d59f71587c963b
-
-% 0 1 0 054e78db752af505190406de296e6e33
-
-% 1 1 0 048a45851dfecd0a19e736982b993f4a
-
-% 2 1 0 0bfaed6747375ef5027780afb9b78d69
-
-% 3 1 0 18bda052b10a679f16817c8370e46df7
-
-!   baseline  proscenium's benchmarks cover Map and Set against the stdlib's; List, Chain, Sequence, Ledger and the mutable collections have none (2026-12-15)
 @ 0 1 0 03beaf2b2ffd6a5418c69a431c159d1a
-+   baseline  proscenium'un kıyaslamaları Map ve Set'i stdlib'inkilere karşı kapsar; List, Chain, Sequence, Ledger ve değişebilir koleksiyonların hiç kıyaslaması yoktur (2026-12-15)
++   baseline  proscenium'un kıyaslamaları Map ve Set'i stdlib'inkilere, Sequence ve Buffer'ı da Vector ve ArrayBuffer'a karşı kapsar; List, Chain, Ledger ve diğer değişebilir koleksiyonların hiç kıyaslaması yoktur (2026-12-20; 2026-12-15'te Sequence'ın hiç yoktu)
 
 @ 0 1 0 11273760a4cec417139c8401ae2f5693
 +   criterion  her proscenium koleksiyonunun, kullanıcılarının dayandığı her işlem için, yerini aldığı stdlib ya da Java koleksiyonuna karşı her commit ile kaydedilen bir kıyaslaması vardır ve hiçbiri çalıştırmanın gürültüsünün ötesinde daha yavaş değildir
 
-% 2 1 0 00ff16ca3d37a1450c0f912817ac9e89
+@ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
++   baseline  351 untrackedCaptures kullanımı (2026-12-23; 337 on 2026-12-06; 2026-10-21'de 385; 2026-10-08'de 484; 2026-10-07'de 507; 2026-09-25'te 468; 2026-08-01'de 288)
+
+@ 0 1 0 15aa06deb8b7f5b91751416cfbf6bd78
++   baseline  toplam 802 caps.unsafe kullanımı: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 etiketsiz (2026-12-23; 864 on 2026-12-06; 2026-10-21'de 928; 2026-10-07'de 1485; 2026-09-25'te 1436; 2026-08-01'de 929)
+
+@ 0 2 0 04b694e3a925306a152b963eaccd76f5
++   baseline  31 modül, #2202'den beri her modülün varsayılanı olan settings.sep'ten daha zayıf bir seçeneğe iner: 19 test takımı ve 12 kıyaslama modülü, 30'u düz seçeneklere ve 1'i settings.cc'ye, her biri bir gerekçe yorumuyla (2026-12-23; 2026-10-21'de 447'de 12, 11'i düz seçeneklere ve 1'i settings.cc'ye; 2026-10-07'de 464'te 81; 2026-09-25'te 424'te 87)
++   criterion  build.mill içindeki hiçbir bileşen settings.sep'ten daha zayıf bir şeyle derlenmez
+
+@ 0 1 0 189d59a6036babb6022759e790b8ff47
++   criterion  sayım her sürüm için kaydedilir ve tek bir dosya başına kapı check-while-count.py ile check-escape-count.py'nin yerini alır

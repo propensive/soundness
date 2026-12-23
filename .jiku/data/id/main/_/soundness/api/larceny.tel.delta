@@ -1,103 +1,15 @@
 jiku 2 language
 
-@ 0 6 0 0f690672c90e2e350e0e72f8b5dbd793
-+     _Larceny_ membuat kegagalan kompilasi dapat diuji. Kode yang dibungkus `demilitarize`
-+     dikompilasi secara terpisah, dan galat serta peringatan yang jatuh di dalamnya diserahkan
-+     ke program sebagai `List[Subcompiler.Diagnostic]` alih-alih menggagalkan build. Tes kemudian dapat
-+     menegaskan bahwa literal yang tidak valid, penjumlahan dengan mata uang yang salah, atau
-+     relasi yang tidak dideklarasikan memang tidak dapat dikompilasi: ketika invarian berada di
-+     dalam tipe, kemustahilan itulah fiturnya, dan beginilah ia diuji.
-
-% 1 1 0 069eb2e239cbafe504b32f588e0cc286
-
-@ 0 7 0 049b286f48b6301a1a2332d14a5cc8b8
-+     Pustaka ini adalah plugin kompiler, dan `demilitarize` tidak melakukan apa pun tanpanya:
-+     plugin harus diaktifkan untuk setiap kompilasi yang kode sumbernya memakainya, dengan
-+     memberikan jar-nya ke kompiler sebagai `-Xplugin:<path to the larceny plugin jar>`
-+     (`plugin.properties` milik jar itu menyebut `larceny.LarcenyPlugin`). Plugin ini
-+     dipublikasikan sebagai artefak tersendiri, bukan dalam bundel Soundness, karena jar
-+     `-Xplugin` harus mendeklarasikan tepat satu plugin; jar itu juga harus ada di classpath
-+     kompilasi, karena `demilitarize` dan `Subcompiler.Diagnostic` adalah simbol biasa. Modul-modul tes
-+     milik Soundness sendiri menambahkan keduanya.
-
-@ 0 10 0 1442b17ae31edbb006fef5640bd210f8
-+     Plugin berjalan setelah penguraian dan sebelum pemberian tipe. Untuk setiap unit kompilasi
-+     yang memuat blok `demilitarize`, plugin mengompilasi kode sumber yang sama sekali lagi
-+     dalam sub-kompilasi, pada classpath yang sama dan dengan pengaturan bahasa, prelude
-+     (`-Yimports`, `-Yno-predef`), `-Ycc-new`, fitur `-Z`, `-preview`, flag peringatan
-+     (`-deprecation`, `-feature`, `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`), dan plugin lain
-+     yang sama, tetapi tanpa dirinya sendiri. Diagnostik yang titiknya jatuh di dalam setiap
-+     blok ditangkap dan diganti, dalam kompilasi utama, dengan kode yang mengonstruksi nilai
-+     `Subcompiler.Diagnostic` yang bersesuaian; pemberian tipe kemudian hanya melihat konstruksi-konstruksi
-+     itu, sehingga build berhasil selama tidak ada yang salah di luar blok `demilitarize`.
-+     `-Werror` sengaja tidak diteruskan, sehingga peringatan ditangkap sebagai peringatan.
-
-!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
-!     compiler and nothing of Soundness's. `Subcompiler` and `demilitarize` are exported to the
-!     `soundness` umbrella.
 @ 0 3 0 0d876bc48f92ffa6075875d28c769e78
 +     Pustaka ini adalah satu set sumber khusus JVM, `larceny.plugin`, yang bergantung pada
-+     kompiler Scala dan tidak pada apa pun milik Soundness. `Subcompiler` dan `demilitarize`
-+     diekspor ke payung `soundness`.
++     kompiler Scala dan, dari Soundness, hanya pada prelude `proscenium`. `Subcompiler`,
++     `demilitarize`, `procrastinate`, dan kedua kelas plugin diekspor ke payung `soundness`.
 
-% 0 1 0 0b55163e95ae438f1a3ca4f2defdd772
-
-@ 0 5 0 17a9f7939260c2f6148a16a987551332
-+ entry .demilitarize   mengompilasi sebuah blok secara terpisah dan mengembalikan galat dan peringatan kompilasinya sebagai nilai
-+     `demilitarize(code)` ditulis ulang oleh plugin larceny, sebelum pemberian tipe, menjadi
-+     `List[Subcompiler.Diagnostic]` dari setiap diagnostik yang titiknya berada di dalam `code`, dalam
-+     urutan pelaporannya oleh kompiler. Kode yang terkompilasi tanpa masalah menghasilkan list
-+     kosong. Blok itu sendiri tidak pernah diberi tipe dalam kompilasi utama, sehingga dapat
-+     memuat apa pun yang dapat diurai.
-
-% 1 1 0 02e1f56fd1a86b38093ae380033b91fe
-
-@ 0 8 0 1bc49df4610e92ea11b60a03bd0693f3
-+       Bukan untuk dipakai langsung. Fase bernama `errorcap`, yang berjalan setelah `parser` dan
-+       sebelum `typer`, yang mengumpulkan wilayah setiap blok `demilitarize` dalam sebuah unit,
-+       menjalankan `Subcompiler` atas kode sumber unit itu, dan menulis ulang setiap blok menjadi
-+       konstruksi `Subcompiler.Diagnostic` yang ditangkapnya.
-+   entry .isLarceny   apakah sebuah path `-Xplugin` (jar atau direktori) adalah plugin larceny itu sendiri
-+       Dibaca dari `plugin.properties` milik path itu; beginilah plugin menjauhkan dirinya dari
-+       sub-kompilasinya sendiri, yang bila tidak akan berekursi.
-+   entry #phaseName   nama fase, `errorcap`
-
-@ 0 1 0 0bfa71df05ad5a2310231cf67eabd928
-+ entry .Subcompiler   sub-kompilasi yang mengompilasi kode sumber, beserta diagnostik yang dikumpulkannya
-
-@ 0 6 0 1a80a7afc5d3669c1c8dec2ee0dfee69
-+       Memuat `Diagnostic`, nilai yang dikembalikan `demilitarize` untuk setiap diagnostik yang
-+       ditangkap. Selebihnya bukan untuk dipakai langsung: `.compile` mengompilasi kode sumber
-+       dengan kompiler baru, mengumpulkan setiap diagnostik sebagai `Diagnostic`; bila diberi
-+       wilayah-wilayah, ia mengosongkan setiap wilayah yang memuat galat dan mengompilasi ulang
-+       hingga tidak ada galat baru yang muncul, sehingga galat satu blok tidak dapat
-+       menyembunyikan diagnostik blok lain.
-+   entry .Diagnostic   satu diagnostik yang ditangkap oleh `demilitarize`: alasan, pesan, posisi, dan tingkat keparahannya
-
-@ 2 5 0 1e27b546d9305f1703cabafe7a72cd72
-+         Sebuah case class yang mendeskripsikan satu galat, peringatan, atau pesan informasi
-+         kompiler dari dalam blok `demilitarize`. `#reason` adalah pengenal pesan milik kompiler
-+         sendiri, sebagai `Diagnostic.Reason`, yang merupakan hal paling andal untuk ditegaskan;
-+         `#message` adalah teks lengkapnya; `#focus` adalah teks sumber yang dicakup diagnostik
-+         itu; dan `#importance` menyatakan apakah ia berupa galat, peringatan, atau informasi.
-
-% 8 1 0 056621ad569363d100b68447b5322d3c
-
-% 9 1 0 1f596b2a402b07051e0f6f864ba2faf7
-
-% 10 1 0 169181bf272231a81329f1eefab1d25f
-
-% 11 1 0 1cd0f3f3479b1bea06a101518ce91ee5
-
-% 13 1 0 1843b47299d0ebb8003ffee9d71326c1
-
-% 14 1 0 136558b0aac610600ce29261fbb71221
-
-% 16 1 0 0b0bda972c2344510dcff6685740f8b5
-
-% 17 1 0 02ce87dd7ccecd9c0c307bf0ab18874f
-
-% 18 1 0 1071eb53657be8600461026d7eeb88b5
+@ 0 4 0 0bacf9026ae27458116e675682751583
++ entry .procrastinate   menunda kompilasi sebuah blok kode sumber hingga waktu eksekusi, melalui `Subcompiler`
++     Plugin menulis ulang `procrastinate(code)` menjadi pemanggilan pada `Subcompiler` yang
++     membawa teks sumber blok dan classpath, sehingga kode dikompilasi ketika program berjalan,
++     bukan ketika dibangun. Tanpa plugin, ia mengembalikan argumennya.
 
 @ 19 0 0 1071eb53657be8600461026d7eeb88b5
 +           . map(_.message)
@@ -105,71 +17,12 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-% 21 1 0 0feb42fe85f8db02122e804f769db021
-
-@ 23 4 0 0d8183719f828c5b08152e5cbfacf99c
-+         Posisi diambil dari kode sumber pengguna bahkan untuk diagnostik yang dimunculkan di
-+         dalam ekspansi inline atau makro: plugin mengambil posisi tersempit dalam unit kompilasi
-+         yang terletak di dalam lokasi pemanggilan, sehingga `#focus`, misalnya, adalah splice
-+         yang buruk dalam sebuah interpolator, bukan seluruh literalnya.
-
-% 27 1 0 0321dbb7af29b6bc0db4ed74f021c3bf
-
-% 28 1 0 111df1a787302934069e0da6ec39cd09
-
-@ 29 5 0 0a2a6214d92a32360a5527826caf3db3
-+     entry .apply   sebuah `Diagnostic` dari ordinal alasan, pesan, fokus, awal, offset, dan tingkat keparahan
-+         Bentuk yang dihasilkan plugin. Ordinal yang lebih baru daripada yang dikenal
-+         `Subcompiler.Diagnostic.Reason` menjadi `NoExplanation`, dan tingkat di luar rentang
-+         yang dikenal menjadi `Error`, sehingga diagnostik dari kompiler yang lebih baru tetap
-+         ditangkap alih-alih dibuang diam-diam.
-+     entry .Importance   tingkat keparahan diagnostik yang ditangkap: `Info`, `Warning`, atau `Error`
-
-% 34 1 0 1fc10daf7dbff3140f254db7aac0a980
-
-!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
-!           nothing of Soundness's.
-!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
-!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
 @ 0 5 0 0d80958c3d33bcfc1d6b8118ae08da45
 +           Sebuah enum yang case-case-nya mencerminkan tingkat diagnostik kompiler Scala dan
 +           dinamai seperti milik `anthology.Compiler.Importance`. Ia dinyatakan ulang di sini karena
-+           plugin tidak bergantung pada apa pun milik Soundness.
++           plugin tidak bergantung pada apa pun milik Soundness di atas prelude `proscenium`.
 +       entry .apply   tingkat kepentingan untuk sebuah tingkat diagnostik kompiler, dengan tingkat yang tidak dikenal diperlakukan sebagai `Error`
 +     entry .Reason   pengenal kompiler untuk jenis sebuah diagnostik, seperti `TypeMismatch`
-
-% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
-
-@ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
-+           Sebuah enum dengan satu case untuk setiap `ErrorMessageID` kompiler Scala 3, dalam
-+           urutan yang sama, sehingga diagnostik yang ditangkap dapat dicocokkan berdasarkan
-+           jenisnya, bukan berdasarkan susunan kata pesannya: `TypeMismatch`, `NotAMember`,
-+           `MissingImplicitArgument`, `AmbiguousOverload`, `PatternMatchExhaustivity`,
-+           `MatchCaseUnreachable`, dan seterusnya. `NoExplanation` adalah alasan bagi diagnostik
-+           tanpa pengenal khusus, yang mencakup setiap galat yang dimunculkan makro dengan `halt`
-+           dan setiap `compiletime.error`. Case yang ditandai _old_ di kode sumber adalah
-+           pengenal yang sudah dipensiunkan dan dipertahankan demi posisinya.
-
-% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
-
-% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
-
-% 0 1 0 06d7630252786fc7146a6e450199213b
-
-% 0 1 0 16c0b404a7d26af80d6112a507e67420
-
-% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
-
-% 0 1 0 0b831f2572662b9907064a1383282edf
-
-% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
-
-% 0 1 0 1d3078fc3612740011c697739689b491
-
-% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
-
-% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
 
 @ 1 0 0 1325124b3afc2ca70063c3f620bd5dcc
 +     entry .Id   extractor yang mencocokkan sebuah `Diagnostic` berdasarkan `Diagnostic.Reason`-nya
@@ -188,18 +41,3 @@ jiku 2 language
 +   entry .compile   mengompilasi kode sumber dan mengembalikan diagnostiknya sebagai `Diagnostic`
 
 @ 0 14 0 10aef4cb595515c01e2c72abedecb228
-
-% 1 1 0 094352418e46a75e15b429e2ff02aa88
-
-@ 0 1 0 108af211bab083e21f28b75f16de80cc
-+   entry .CustomReporter   reporter kompiler yang mencatat diagnostik sebagai `Diagnostic`
-
-% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
-
-% 1 1 0 02a2f799681a6c9808fd96975d2255e2
-
-@ 0 4 0 1f5b28c0d608cc2e1a656c6c1c415412
-+         Menempatkan setiap diagnostik pada posisi tersempit dalam kode sumber unit kompilasi itu
-+         sendiri yang berada di dalam lokasi pemanggilan pengguna.
-+     entry #errors   diagnostik yang tercatat sejauh ini
-+     entry #doReport   mencatat satu diagnostik sebagai `Diagnostic`

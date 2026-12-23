@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 006178c78e8b14690178748406e24397
++ Jacinta 按照 RFC 6901 解析 JSON 指针。
++ 构造器接收一个 `reason: Reason`；渲染出的消息为 `the JSON reference was not valid because $reason`。

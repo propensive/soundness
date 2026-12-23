@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 104df1b05c7887f30fd63f6348f63e09
++         `Relabelling[target]` 是一个从字段名到所需标题的函数 `#relabelling()`，供为 `target` 派生的 `Tabulable` 查询：
++         映射中指明的字段采用映射后的标题，其他字段则采用拆开驼峰并首字母大写的名称。
++         在派生之处的作用域中有一个 given 就足够了；该 trait 在其目标上是协变的，因此针对子类型的重新标注适用于其超类型。

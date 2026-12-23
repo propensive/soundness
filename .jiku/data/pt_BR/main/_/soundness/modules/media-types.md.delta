@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 2 0 1102977823cc15f41ff9a35e804354b7
++ O conteúdo muitas vezes chega sem um rótulo confiável e precisa ser reconhecido pelos seus bytes.
++ Um padrão `Media["…"]` faz isso para um stream, lido por meio de um `Cursor`, e vincula uma
++ `Detection`:
+
+@ 0 3 0 0699d64681fcad4a13dd596086a6a18f
++ Cada nível é um subtipo do anterior — `Certain <: Likely <: Plausible` — de modo que exigir pelo
++ menos uma certeza é um limite. Um segundo argumento de tipo do padrão faz essa exigência ao
++ detector, e um método a faz a uma `Detection` que recebe:
+
+@ 0 5 0 1dc5d87fb3e4c4ab13c53cb639c4211b
++ Alguns formatos são identificados por algo que uma leitura para a frente não alcança — um arquivo
++ ZIP pelo índice no seu fim. Os mesmos padrões casam conteúdo com acesso aleatório, um `Expanse`
++ ou `Data` na memória, e ali um detector pode olhar em qualquer lugar. Um detector declara de que
++ acesso precisa, e um mesmo tipo de mídia pode ter os dois tipos de detector, que estabelecem
++ quantidades diferentes. O ZIP tem: `zipDetectable` lê um stream e só consegue ver se ele começa
++ como a maioria dos arquivos ZIP, enquanto `zipIndexDetectable` encontra o índice:
+
+@ 0 4 0 0c76af671c7a56241bc4cd29ca282372
++ O tipo declara a certeza, e o detector precisa merecê-la: `Likely` só para a estrutura que a
++ especificação do formato designa como identificadora, e `Certain` só para um que lê e valida tudo
++ — o que, em um stream, significa manter tudo na memória até que o detector retorne.

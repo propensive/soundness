@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 8 0 0af744a8ca4baa901b1040368a92ecad
++       Obie reguły są `inline`: rozwijają się w miejscu użycia, raz na każdy typ w
++       derywowanym grafie, co pozwala, by `contextual` w lambdzie był instancją dla właściwego
++       typu pola, i pozwala `inline if choice[derivation]` odrzucić kształt w czasie
++       kompilacji przez `scala.compiletime.error` (zapisany z pełną kwalifikacją). Dwa błędy są
++       na tyle częste, że warto je nazwać: długi błąd kończący się _given instance derived in
++       trait Derivation does not match type…_ niemal zawsze oznacza, że zmiennej typu lambdy
++       polimorficznej brakuje górnego ograniczenia (`[variant <: derivation]`, a nie
++       `[variant]`), a niezgodność z `Product` oznacza, że parametrowi typu `conjunction`
++       brakuje `<: Product`.
+
+@ 0 22 0 00b64926e317464f018a0740a819592c
++         `choice[derivation]` informuje, podczas kompilacji kodu, czy każdy wariant jest
++         singletonem – wyliczeniem nazw, bez danych – i zapisuje się go jako `inline if
++         choice[derivation] then … else scala.compiletime.error("…")`, tak aby derywacja, która ma
++         sens tylko dla takich wyliczeń, odrzucała pozostałe własnym komunikatem.
++     entry #disjunction   reguła sumy: instancja dla sumy z instancji jej wariantów
++         Abstrakcyjna, implementowana przez obiekt derywujący. `disjunction[derivation:
++         SumReflection]: typeclass[derivation]^` jest wywoływana raz na każdy typ sumy w
++         derywowanym grafie, z mirrorem w zasięgu, i zwraca instancję, zwykle jako lambdę nad
++         `variant` lub `delegate`. Świeża (`^`) przy sprawdzaniu przechwytywania, jak `conjunction`.
++     entry #choice   czy każdy wariant sumy jest singletonem, rozstrzygane podczas kompilacji kodu
++         `transparent inline`, więc `inline if choice[derivation]` jest rozstrzygane w czasie
++         kompilacji, a niewybrana gałąź jest eliminowana – łącznie z `scala.compiletime.error`,
++         który w przeciwnym razie przerwałby kompilację. Prawda dla wyliczenia samych nazw i
++         zapieczętowanego traitu obiektów case; fałsz, gdy tylko jeden wariant niesie dane.
++         Rozstrzygane przez zbadanie symbolu typu, więc jest wiarygodne głęboko wewnątrz
++         wstawiania grafu.
++   entry #derivedOne   instancja dla jednego typu sumy, na jeden poziom w głąb
++       `disjunction` zastosowana do typu, z przywołanym mirrorem, i świeży wynik zawężony do
++       `typeclass[derivation]`. Typ produktu jest tu błędem kompilacji.
++   entry #derived   given, który derywuje instancję dla dowolnego typu sumy
++       Jak `Derivation#derived`: buduje graf osiągalnych typów i zwraca instancję korzenia.
++       Produkt wśród osiągalnych typów – na przykład wariant z polami – musi mieć własną
++       instancję, ponieważ ta derywacja nie ma `conjunction`.
+
+@ 0 9 0 0f47bceadbb64e241690c83752517eda
++         `Variant.Error[derivation](label)` buduje błąd dla typu sumy, wypełniając nazwę sumy i
++         etykiety jej wariantów w czasie kompilacji.
++     entry .apply   buduje błąd dla typu sumy: `Variant.Error[Sum](label)`
++         Metoda inline, która wypełnia `sum` i `validVariants` na podstawie symbolu typu, więc
++         wywołujący dostarcza tylko błędną etykietę.
++     entry #inputLabel   etykieta, która nie wskazała żadnego wariantu
++     entry #sum   nazwa typu sumy
++     entry #validVariants   etykiety wariantów sumy, w kolejności deklaracji
++   entry .Index   marka na `index` wariantu: `Int & Variant.Index[variant]`

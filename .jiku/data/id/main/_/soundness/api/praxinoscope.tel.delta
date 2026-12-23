@@ -1,25 +1,11 @@
 jiku 2 language
 
-!       What is rejected, and why: a backreference `\1` or `\k<name>` (`Backreference`),
-!       lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), a possessive `*+`
-!       (`PossessiveQuantifier`), an atomic group `(?>…)` (`AtomicGroup`), a flag letter other
-!       than `i`, `m`, `s`, `U` (`Flag`), a repetition count over 1000 (`RepetitionTooLarge`),
-!       an escape of a letter with no meaning (`InvalidEscape`), and the structural faults an
-!       unclosed group, class or repetition, a stray `)`, an empty `[]` or an inverted `[z-a]`.
-!       A `{` not followed by a digit is a literal, as RE2 reads it, so `a{x}` matches those
-!       four characters.
-!   entry .apply   `Motif(text)`: the same as `.parse`
-!   entry .staged   rebuilds a motif compiled at compile time, at most once per pattern
-!       `Motif.staged(pattern, captures, program)` is what a staged motif expands to: the
-!       program is by-name and is materialized only on the first call for a pattern, then
-!       served from a cache keyed by the pattern text. A `case r"…" =>` under
-!       `regexBackends.re2` constructs its extractor on every match, so without the cache the
-!       staged tables would be rebuilt each time. A staged motif's `node` is `Node.Empty`.
-!   entry .quotable   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
-!   entry .maxRepetition   the largest count a `{n,m}` quantifier may name: 1000, as RE2 sets it
-!       Bounded repetitions compile by expansion, so the cap bounds program size; exceeding it
-!       is `Motif.Error.Reason.RepetitionTooLarge`.
-!   entry .Node   the structural form of a parsed pattern
+@ 0 4 0 19a4777bf66a70f8087626b20bddd07a
++       Tipe input apa pun yang memiliki `Symbolizer` dapat dicocokkan; `Text` adalah yang
++       disediakan. Motif yang dibuat dari literal `r"…"` di bawah `regexBackends.re2` di-staging
++       menjadi program pada waktu kompilasi melalui `.staged`, sehingga `#node`-nya adalah
++       `Node.Empty`: hanya program yang berperan dalam pencocokan.
+
 @ 0 20 0 0b61370838cde78b11c86a25ff97f5f4
 +       Apa yang ditolak, dan mengapa: backreference `\1` atau `\k<name>` (`Backreference`),
 +       lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), kuantifier posesif `*+`
@@ -42,17 +28,31 @@ jiku 2 language
 +       program; melampauinya adalah `Motif.Error.Reason.RepetitionTooLarge`.
 +   entry .Node   bentuk struktural dari pola yang telah diurai
 
-@ 0 1 0 05508330437cf8b71ad04456e445ab86
-+ entry .internal   generator pencocok statis, yang mengompilasi program menjadi `Fsa` seiring kode dikompilasi
+@ 0 17 0 1687978271ce3d1314df35b8a904624a
++       entry .communicable   menampilkan setiap alasan sebagai pesan: _backreferences are not part of RE2 syntax_, …
++       entry #number   nomor alasan, 1 hingga 21, yang merupakan sub-nomor dari `Motif.Error`-nya
++     entry #index   offset di dalam pola tempat kesalahan ditemukan; 0 untuk kegagalan analisis
++     entry #reason   `Motif.Error.Reason`
++   entry #pattern   pola sebagaimana diurai
++   entry #node   pohon struktural, sebuah `Motif.Node`; `Node.Empty` untuk motif yang di-staging pada waktu kompilasi
++   entry #captures   jumlah grup penangkap
++   entry #program   `Program` hasil kompilasi yang dijalankan Pike VM
++   entry #matches   apakah seluruh input cocok
++       Uji atas seluruh input, ter-anchor di kedua ujung: `Motif.parse(t"abc").matches(t"xabcx")`
++       bernilai false. Menerima input apa pun yang memiliki `Symbolizer`; `Text` disediakan.
++       Linear terhadap input.
++   entry #seek   interval kecocokan paling kiri pada atau setelah `start`, atau `Unset`
++       Paling-kiri-pertama: kecocokan yang akan ditemukan pertama kali oleh mesin backtracking.
++       `start` adalah sebuah `Ordinal`, secara default `Prim`, dan `Interval`-nya berbasis nol
++       atas unit UTF-16. Pola yang harus diawali sebuah literal dicari dengan melompat di antara
++       kemunculan literal itu (`Program#prefix`), dan pola yang harus diawali suatu kelas simbol
++       dicari dengan memindai simbol semacam itu; pola nullable cocok secara kosong pada `start`.
 
-@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
-+       Bukan untuk penggunaan langsung: `matcher`, yang mengompilasi program melalui konstruksi subset
-+       menjadi `Fsa` yang dipakai literal tanpa capture. Instans `Quotable` yang memungkinkan makro
-+       `r"…"` milik kaleidoscope men-splice sebuah `Motif` ke dalam extractor yang dikeluarkannya
-+       berada di objek-objek pendamping: `Motif.quotable`, serta instans yang diturunkan oleh
-+       `Motif.Program`, `Motif.Program.Op`, dan `Motif.Node.Anchor`.
-+   entry .maxStates   batas automaton yang dihasilkan: 512 state, yang jika dilampaui membuat `.matcher` menolak
-+   entry .matcher   menghasilkan ekspresi `Fsa` untuk sebuah program, atau `Unset`
-+       Konstruksi subset menjadi tabel padat atas kelas-kelas ekuivalensi alfabet, dengan map kelas
-+       berindeks langsung untuk ASCII dan pencarian biner di atasnya; `Unset` untuk program dengan
-+       batas kata atau baris, atau program yang jumlah state-nya melebihi `.maxStates`.
+@ 0 6 0 06c6316f66b7b58b0beb26fcbef07314
++         Sebuah `Program` adalah `#ops` sebuah pola sebagai array `Program.Op`, dengan grup
++         capture `n` mencatat batasnya di slot `2n` dan `2n + 1` dan seluruh kecocokan di slot 0
++         dan 1, sehingga `#slots` adalah `2 × (captures + 1)`. `.compile` membangunnya dari
++         `Motif.Node`, dan `Motif#program` menyimpannya; `Pike.run` mengeksekusinya dan
++         `Subsumption` menganalisisnya. `#nullable`, `#firstBounds`, dan `#prefix` yang dihitung
++         secara malas adalah yang memungkinkan pencarian tanpa anchor melewati posisi-posisi
++         yang tidak mungkin menjadi awal kecocokan.

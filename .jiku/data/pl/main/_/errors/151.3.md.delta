@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 176cf5d5c38508491c53ef1076cdae59
++ Zgłaszany w czasie kompilacji przez makro `simd` z Phalanx, gdy wartość spoza pętli nie może
++ być elementem pasów pętli.

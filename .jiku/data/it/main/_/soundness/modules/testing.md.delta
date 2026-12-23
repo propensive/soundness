@@ -1,11 +1,18 @@
 jiku 2 language
 
-@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
-+ Funziona tramite un plugin del compilatore, e sapere a grandi linee come è utile quando si
-+ comporta male. Il plugin viene eseguito dopo il parsing, ma prima del controllo dei tipi. Quando
-+ trova un blocco `demilitarize` nel codice non tipizzato, avvia una compilazione *separata* dello
-+ stesso file, sullo stesso classpath, ma senza il plugin, e si aspetta che fallisca. Gli errori
-+ che cadono dentro il blocco vengono catturati. Nella compilazione principale, vengono sostituiti
-+ da codice che costruisce i corrispondenti valori `Subcompiler.Diagnostic`. Il controllo dei tipi vede
-+ allora soltanto quelle costruzioni, e mai il codice errato, quindi la build riesce, purché nulla
-+ fuori da un blocco `demilitarize` sia sbagliato.
+@ 0 7 0 072995e57ba8f3350961a62c27dd7c6b
++ Il confronto da solo sa dire soltanto *uguale* o *diverso*. Un diff grezzo di due sequenze
++ segnala quindi un elemento cambiato come una cancellazione accanto a un inserimento non
++ correlato, e si ferma lì. Il resoconto va oltre. All'interno di ogni regione di differenze,
++ chiede se un elemento rimosso e un elemento aggiunto siano *simili*: un attore con
++ la stessa parte ma un nome diverso, o un record con lo stesso identificatore e un campo
++ cambiato. Dove lo sono, i due vengono mostrati come un'unica sostituzione, scomposta fino al
++ campo cambiato, e non come due voci non correlate che chi legge deve accoppiare.
+
+@ 0 5 0 1a314be4ce4834040d32ed50cab5fbc8
++ Un errore in una fase iniziale del compilatore può
++ impedire l'esecuzione delle fasi successive, quindi gli errori che sarebbero venuti da quelle
++ fasi non vengono catturati al primo passaggio. Il plugin esegue di nuovo la compilazione tutte
++ le volte necessarie, rimuovendo ogni volta una parte maggiore del codice incriminato, finché non
++ si raggiungono le fasi successive. Per questo un file con diversi blocchi `demilitarize` compila
++ più lentamente di quanto suggeriscano le sue dimensioni.

@@ -1,40 +1,38 @@
 jiku 2 language
 
-@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
-+       조합자(`or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`, `presume`, `option`,
-+       `javaOptional`, `letGiven`, `layGiven`)는 패키지 수준의 확장 메서드이며, 각각 수신자의
-+       타입이 `Optional`이라는 `Optionality` 증명으로 보호됩니다. `Optional.check[value]`는 같은
-+       검사를 명시적으로 수행합니다. 이 객체에는 nullable한 Java 결과를 `Optional`로 바꾸는
-+       `.apply`가 있습니다.
+% 0 2 0 1794161da14922300531cdb2c8120f98
 
-@ 0 30 0 1ef274ea5be82ad01607a10752f9d98c
-+ entry .Absence   `Unset`과, 그것이 그 타입의 유일한 값임을 말하는 given을 담은 객체
-+   detail
-+       `Unset`과 그 타입은 여기, 라이브러리의 나머지 부분 아래에 있는 `vacuous.optional`
-+       컴포넌트에 정의되어 있으므로, 의존성이 더 적은 라이브러리도 값이 없을 수 있다고 말할 수
-+       있습니다. `Absence`를 이름으로 참조하는 것은 없습니다. `Unset`은 패키지 수준과
-+       `Optional`에서 내보내지며, 그 given은 `Optional[Int]`에 대해서도, `Unset | Int`로 풀어
-+       쓴 유니언에 대해서도 똑같이 임포트 없이 찾아집니다. `Absence`는 `soundness` 우산
-+       패키지로 내보내지지 않습니다.
-+   refer vacuous.Unset
-+   refer vacuous.Optional
-+   entry .Unset   유일한 부재 값, 그 타입은 불투명 타입 `Unset`
-+       `Unset`은 불투명 타입 `Unset <: Matchable & caps.Pure`이자 그
-+       타입의 유일한 값입니다. 내부 표현은 `null`이므로 존재하는 값은 결코 박싱되지 않고 부재에는
-+       비용이 들지 않지만, 타입은 불투명합니다. `Unset`은 `Null`의 하위 타입이 아니므로
-+       `nn`이 그것을 벗겨 내지 않으며, `Unset | value`는 given 해석에서 예측
-+       가능하게 정규화됩니다. 순수하므로 `value`가 순수할 때마다 `Optional[value]`도
-+       순수합니다. 이 이름은 패키지 수준으로, 그리고 `Optional`에서 `Optional.Unset`으로
-+       내보내지므로, `import soundness.*`만으로 `Unset`에 접근할
-+       수 있습니다. 컴파일러는 이 타입을 `vacuous.Absence.Unset`으로 출력합니다.
-+   entry .sole   `Unset is Discernible.Sole`: `Unset`에 값이 하나뿐이라는 증거
-+       `Optional`은 그 다른 타입의 `Discernible` 인스턴스로 비교되고 해시되며, `Unset`은 자기
-+       자신과만 같습니다. 이 given이 바로 그렇다고 말하며, `Optional[Int]`에 대해서도 `Unset | Int`로
-+       풀어 쓴 유니언에 대해서도 똑같습니다.
-+
-+ entry .Unset   유일한 부재 값, `Absence.Unset`에서 내보냄
-+     모든 `Optional`이 부재일 때 담는 값이자 그 값의 타입입니다. `Unset`이
-+     키워드처럼 읽히도록 패키지 수준으로 내보낸 `Absence.Unset`입니다.
-+     `absent`와 `present`로 검사하고, `case Unset =>`로
-+     매칭하며, 부재인 `Optional[Text]`는 타입 인자 없이 `Unset`으로
-+     만듭니다. `Unset`은 모든 `Optional`에 부합하기 때문입니다.
+% 0 1 0 023f32410ef5b3dc01ad7185578109ac
+
+@ 0 9 0 14299e17c1a9a3981c20e0621e4e6087
++   entry .check   타입이 `Optional`인지 컴파일 타임에 검사
++       `Optional.check[value]`는 `Unset`이 `value`의 하위 타입이면 아무것도 아닌 것으로
++       확장되고, 그렇지 않으면 오류 `↯/s.20.3`, _the type `value` is not an `Optional`_로
++       컴파일에 실패합니다. `Optionality` given이 하는 일을, 그 속성을 직접 단언하고 싶은
++       코드를 위해 노출한 것입니다.
++   entry .Error   값이 없을 때 `assume`이 발생시킴
++       오류 `↯/s.20.4`: _the value was not set_. `assume`이 던지며, 이 메서드는 바로 존재에 대한
++       검사되지 않은 단언이기 때문에 스코프에 `CanThrow[Optional.Error]`가 있어야 합니다
++       (`import unsafeExceptions.canThrowAny`, 또는 바깥의 `unsafely`).
+
+@ 0 7 0 18d0a1da9d3a1c6f0afdd01caf40fce6
++ entry .or   존재하면 그 값, 아니면 대체 값
++     `optional.or(fallback)`은 값이 존재하면 그 값이고 그렇지 않으면 `fallback`입니다. 대체 값은
++     이름에 의한 전달이며 필요할 때만 평가됩니다. 결과는 일반 `value`이므로, `or`는 보통
++     `let` 연쇄의 마지막 단계입니다. 이것은 매크로입니다. `optimizable` 블록인 수신자는 대체
++     값이 중간 `Optional` 없이 블록에 직접 제공되도록 재작성되며, 타입이 `Optional`이 아닌
++     수신자는 컴파일 오류(`↯/s.20.3`, _the type `T` is not an `Optional`_)입니다.
+
+% 0 2 0 147fa48db936f63711a3a98134cc746e
+
+% 0 1 0 0a218052f5cc870a0f9aebd566abe041
+
+@ 0 7 0 03d52635c087f7121bfc112f2ff3a86b
++ entry .optimizable   `or`가 대체 값을 직접 제공할 수 있는 블록을 표시
++     `optimizable[optional](present)(value)`는 `Boolean`인 `present`가 참이면 `value`이고
++     그렇지 않으면 `Unset`이며, 두 인자는 모두 인라인됩니다. 결과가 곧바로 `or(fallback)`에 소비되면, `or`
++     매크로가 적용을 재작성하여 `Unset`이 있던 자리에 `fallback`이 놓이므로 중간 `Optional`이 만들어지지
++     않습니다. concordance의 인덱스 `apply`는 이것을 써서 `xs(index).or(fallback)`이 대체 값을
++     손에 든 채 슬롯을 읽게 합니다. 라이브러리 코드용이며, 프로그램에서 쓸 일은 거의 없습니다.
+
+% 0 1 0 13b4a5606f4224510e46f4e3c7ef794a

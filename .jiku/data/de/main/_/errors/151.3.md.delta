@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 176cf5d5c38508491c53ef1076cdae59
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn ein Wert von außerhalb einer Schleife
++ kein Element der Lanes der Schleife sein kann.

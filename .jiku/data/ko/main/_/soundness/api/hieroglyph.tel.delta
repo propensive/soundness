@@ -1,60 +1,62 @@
 jiku 2 language
 
-@ 2 1 0 0ac8782df9dc44440048060c3a01a370
-+   entry .Sanitizer   `Codepage`가 그 인코딩이 표현할 수 없는 문자로 하는 일
+@ 0 15 0 0fc1041cfc603e4601e0b06e7d34bb9e
++     - **표시 너비**: `metrics`는 `textMetrics`에서 고른, 스코프에 있는 `Measurable` given을
++       통해 `Char`나 `Text`를 측정합니다. `uniformMetric`은 모든 문자를 한 열로 세고,
++       `eastAsianScriptsMetric`은 넓은 표의 문자에 두 열을 주며,
++       `wideCharacterWidthMetric`은 여기에 더해 결합 기호와 제어 문자에 열을 주지 않습니다.
++     - **유니코드 속성**: `Char`에 대한 확장 메서드 `letter`, `digit`, `whitespace`,
++       `control`, `printable`, `majuscular`, `minuscular`, `description`, `superscript`,
++       `subscript`, 유니코드 이름으로 문자를 얻는 `ucs"…"` 보간자, 그리고 이름과 동아시아
++       너비에 대한 `Unicode`의 표입니다.
++     - **자소 클러스터**: `GraphemeBreak.boundaries`는 UAX #29의 규칙에 따라 사용자가
++       인지하는 문자 하나가 끝나고 다음 문자가 시작되는 곳을 찾습니다.
++     - **정규화와 콜레이션**: `Normalization.decompose`는 텍스트의 정준 분해(NFD)를 주고,
++       `CollationTable`은 유니코드 콜레이션 알고리즘(UTS #10)으로 텍스트를 정렬하며, 흔한
++       유럽식 테일러링을 위한 `tailor`를 갖추고 있습니다. gossamer의
++       `collations.unicodeCollation`과 `Writing`은 이것들 위에 만들어집니다. 규칙의 수준은
++       `hieroglyph.CollationLevel`로 접근하며, `soundness` 우산 패키지는 이를 내보내지
++       않습니다.
 
-% 3 1 0 081b061830352bba1bcea8fab4f50853
+@ 0 6 0 1580ba580ee188cf0a1064936fea363d
++     이 라이브러리는 JVM과 Scala Native용으로 컴파일되는 소스 집합 하나, `hieroglyph.core`로
++     이루어집니다. 필요한 유니코드 데이터(`UnicodeData.txt`, `EastAsianWidth.txt`,
++     `GraphemeBreakProperty.txt`, `emoji-data.txt`, `IndicConjunctBreak.txt`, `allkeys.txt`,
++     모두 버전 16.0.0)는 처음 사용할 때 클래스패스의 `/hieroglyph/` 아래에서 읽습니다. JVM에서는
++     클래스패스에 없는 표를 unicode.org에서 가져오지만, Scala Native에서는 표를 바이너리에
++     내장해야 하며 없는 표는 처음 사용할 때 패닉입니다.
 
-@ 4 5 0 0805ce73b584cb8005c81d7dad97247c
-+         `TextSanitizer`의 인코딩 쪽 짝입니다. 코드페이지는 인코딩할 수 없는 문자마다
-+         `#unmappable`을 호출하며, 그것이 반환하면 그 문자 자리에 인코딩의 대체 문자를 씁니다.
-+         `#substitutes`가 `true`인 인스턴스는 결코 호출되지 않고, 대체는 JDK의 인코더에
-+         맡겨집니다. 기본값이 택하는 빠른 경로가 이것입니다.
+@ 0 6 0 13b857b1d2cbdd30072dd36d35f720c7
++     `CollationLevel`을 제외한 모든 것이 `soundness` 우산 패키지로 내보내지며, 다섯 선택 패키지
++     `charsets`, `codepages`, `textSanitizers`, `textMetrics`, `communication`은 우산
++     패키지에 있는 같은 이름의 패키지와 합쳐집니다. `import soundness.*`는 given을 임포트하지
++     않으므로, 프로그램은 원하는 인코딩, 새니타이저, 측정 기준을 이름으로 지정합니다:
++     `import codepages.utf8Codepage`, `import textSanitizers.strictSanitizer`,
++     `import textMetrics.uniformMetric`.
 
-% 9 1 0 1697c9e2ae6ea4f9089e1a04a5af56c9
+@ 0 2 0 13b2ce6398bfa3db18b16f08b0ef1c4b
++       인코딩은 텍스트로 렌더링할 때 그 이름이 되고(`.textualizable`), 메시지로도 마찬가지이며
++       (`.communicable`).
 
-@ 10 3 0 13ee075480a4923000618ae66aa1ca17
-+     entry .substitute   기본값: 조용히 대체함
-+     entry #substitutes   `#unmappable`을 호출하지 않고 인코딩할 수 없는 문자를 대체하는지 여부
-+     entry #unmappable   인코딩할 수 없는 각 문자와 인코딩으로 호출됨
+@ 0 4 0 084182a96989dba918d7df86687b55d4
++       기본적으로 스코프에 있는 측정 기준은 없습니다. 선택은 비용의 선택이기도 하므로,
++       `textMetrics` 패키지에서 하나를 이름으로 임포트합니다. `uniformMetric` 아래에서
++       텍스트의 너비는 그 길이이며 표를 조회하지 않습니다. `eastAsianScriptsMetric`이나
++       `wideCharacterWidthMetric` 아래에서는 모든 문자를 조회하여 합산합니다.
 
-@ 0 6 0 1705e0c4415a78321bba27f26afcdf28
-+       인코딩이 표현할 수 없는 문자는 기본적으로 (인코딩의 대체 문자, ASCII라면 `?`로)
-+       대체됩니다. `encodingSanitizers.strictEncodingSanitizer` 아래에서는 대신
-+       `Codepage.Error`를 발생시킵니다. 코드페이지를 소환하는 곳의 스코프에 있는
-+       `Encoding.Sanitizer`가 결정합니다. 스트림의 인코딩은 점진적이며 문자를 버퍼를
-+       거쳐 단계적으로 처리하므로, 두 청크에 걸쳐 나뉜 서로게이트 쌍은 하나의 아스트랄 문자로
-+       인코딩됩니다. 청크를 각각 따로 인코딩하면 이를 망가뜨렸을 것입니다.
+@ 0 4 0 1a85f4842345ac710f6eb86698f3a3f1
++     보간자는 `$` 치환을 받지 않습니다. 이름은 컴파일 타임에 확인되므로 리터럴이어야
++     합니다. 컴파일 타임 확인은 컴파일러의 JVM을 조회하므로, 그곳에는 있고 런타임에는 없는
++     인코딩은 인코딩의 `charset`이 처음 해석될 때 실패합니다.
 
-@ 0 20 0 0d231fc6d48da00709a7539bd1678da5
-+         오류 `↯/s.35.1`: _character `char` cannot be encoded with the encoding `encoding`_.
-+         인코딩의 레퍼토리 밖에 있는 문자에 대한 오류 타입입니다. `Codepage#encoded`는
-+         `encodingSanitizers.strictEncodingSanitizer` 아래에서 이를 발생시킵니다. 기본적으로
-+         매핑할 수 없는 문자는 `String#getBytes`가 대체하듯이 대체됩니다.
-+     entry #char   인코딩할 수 없었던 문자
-+     entry #encoding   그것을 인코딩하지 못한 인코딩
-+   entry #encoding   이 코드페이지가 인코딩에 쓰는 인코딩, 인코딩할 수 있음이 알려져 있음
-+       `Encoding { type CanEncode = true }` 타입입니다.
-+   entry #sanitizer   인코딩할 수 없는 각 문자에서 조회하는 `Encoding.Sanitizer`
-+   entry #sanitized   다른 `Encoding.Sanitizer`를 쓰는 같은 코드페이지
-+   entry #Self   이 코드페이지가 소비하는 것: `Text`
-+   entry #Form   이 코드페이지가 만들어 내는 것: `Data`
-+   entry #encoded   텍스트의 바이트, 또는 텍스트 스트림에서 얻은 바이트 스트림
-+       `encoded(text)`는 해석된 문자셋으로 `String#getBytes`를 통해 `Text` 전체를 하나의
-+       `Data`로 인코딩합니다. `encoded(stream)`은 `Chain[Text]`를 받아 `Chain[Data]`를
-+       주며, 버퍼 분량씩 인코딩합니다. 두 반쪽이 서로 다른 청크에 놓인 서로게이트 쌍은
-+       넘겨져 온전하게 인코딩되고, 상태가 있는 인코딩은 끝에서 한 번 플러시되며, 빈 청크는
-+       출력에서 빠집니다. 잘못된 입력이나 매핑할 수 없는 입력은 대체되거나 코드페이지의
-+       `Encoding.Sanitizer`에 보고되며, 엄격한 새니타이저는 이를 `Codepage.Error`로
-+       발생시킵니다.
+@ 0 4 0 01d72dbdef6b6ed003d748c4251682e7
++       대부분의 프로그램은 `.root`로 `Text`를 정렬하는 gossamer의
++       `collations.unicodeCollation`을 통해 이를 만납니다. `.root`를 불러오면 처음 사용할 때
++       클래스패스에서 `allkeys.txt`(`/hieroglyph/allkeys.txt`, 또는 그것이 없으면 JVM에서는
++       unicode.org)를 파싱하며, 이는 잠시 시간이 걸립니다. 그 뒤로 표는 공유됩니다.
 
-@ 0 1 0 1ba2a3251b47a1a2067d2b96d40a69bd
-+ entry .encodingSanitizers   인코딩할 수 없는 문자에 대한 정책, 각각 이름으로 임포트하는 `Encoding.Sanitizer` given
-
-@ 0 4 0 0dedfe2103f394711b1d65ef4f0c0fcc
-+       `Codepage`는 그 인코딩이 표현할 수 없는 문자마다, 자신이 소환된 곳의 스코프에 있는
-+       `Encoding.Sanitizer`를 조회합니다. `TextSanitizer`와 달리 이것은 항상 하나가 있습니다.
-+       `Encoding.Sanitizer`의 컴패니언에 있는 기본값은 조용히 대체하므로, 엄격하게 하려는
-+       경우에만 여기서 임포트하면 됩니다.
-
-% 0 1 0 0b9491a8a51a26591eada53a293c3d1a
+@ 0 4 0 0fd530d7bac1cf2116682a641fbd96fb
++       `CollationRule(base, target, level)`: 테일러링된 표에서 `target`은 `base` 바로 뒤에
++       정렬되며, 그 차이는 `level`에서 셉니다. 폴란드어 `ó`가 `o`와 다르듯 별개의 글자라면
++       `Primary`, 악센트라면 `Secondary`, 대소문자 변형이라면 `Tertiary`입니다. 규칙은
++       `CollationTable#tailor`가 순서대로 적용합니다.

@@ -1,73 +1,13 @@
 jiku 2 language
 
-@ 0 8 0 0f5bdfdff041791a11b7d9771af320ca
-+     `handle` はポートをバインドし、`Service` を返す。
-+     その `cancel()` はサーバーを停止し、その `port` は実際にバインドされたポート（`0` を要求した場合はシステムが選んだもの）である。
-+     サーバーは外側の `supervise` のタスク上で動くので、このブロックはサーバーが動いている間ずっと続く。
-+     また、`Monitor`、`Probate`、`Httpd.Event is Loggable`（`logging.silentLogging` など）、バインドできないポートのための `Tactic[Httpd.Error]`、そして例外を投げたハンドラのための `Httpd.ErrorPage` を必要とする。
-+     ハンドラの中では、`request` は提供中の `Http.Connection`（そのメソッド、ターゲット、ヘッダー、クッキー、本文）であり、`cookie`、`basicAuth`、`as[Multipart]` はそこから読み取る。
+@ 0 1 0 1fe9dff7fb35afd70c19f43d5d9d03da
++     二つのコンポーネント：
 
-@ 0 7 0 0185af9d9d9d4246178be6e15b1721da
-+     - `scintillate.server`（JVM）：`SocketServer`、`Httpd`、`Reactor`、`RequestServable`、`Http2Session`、レスポンスのラッパー `Redirect`、`NotFound`、`NoCache`、`Unfulfilled`、`Acceptable`、`Httpd.ErrorPage`、ハンドラ用のヘルパー `request`、`cookie`、`basicAuth`、`as`、そして選択パッケージ `frontends`、`httpServers`、`webserverErrorPages`。
-+     - `scintillate.servlet`（JVM）：サーブレットコンテナー向けの `JavaServlet` と `@servlet` アノテーション。
-
-% 0 1 0 104a37fecb2f33f5040d68578e8fdd1c
-
-@ 0 7 0 000c1917201d1e300b738d1dc6a88fc5
-+       `SocketServer(port, local, tls)` は `java.net.ServerSocket` 上の HTTP サーバーであり、JDK の `httpserver` には依存しない。
-+       `port` はバインドするポートで、`0` ならシステムが空いているポートを選ぶ。
-+       `local`（デフォルトは `true`）は `localhost` だけをバインドし、`false` ならすべてのインターフェースをバインドする。
-+       `tls` は `Optional[Tls]` であり、存在すれば TLS で提供し、ALPN で `h2`、次に `http/1.1` を提示する。
-+       そのため HTTP/2 を話すクライアントは、ハンドシェイクの間にそれをネゴシエートする。
-+       例外を投げたハンドラをレスポンスに変える `Httpd.ErrorPage` の given を必要とする。
-
-% 0 1 0 192caaf4be7a4c8811c6c6bc6d1ac158
-
-@ 2 1 0 17a2b6c8cfc97e5f0d7b59d4f54df296
-+   entry .ErrorPage   ハンドラの例外をレスポンスに変える方法
-
-% 3 1 0 14a0fed46f4b6a270e40e94cfafcd1ad
-
-@ 4 5 0 192ebb4cbe2051e40328c19c1492358a
-+         `Httpd.ErrorPage` は、ハンドラが投げた `Throwable` と、ハンドラが提供していた `Http.Request` から、クライアントが受け取る `Http.Response` への関数である。
-+         すべてのバックエンド（`SocketServer`、`Httpd`、`Reactor`）は構築時に given としてこれを必要とする。
-+         `webserverErrorPages` にある三つ（最小限のもの、スタイル付きのもの、スタックトレース付きのもの）は名前でインポートし、プログラム独自のものはラムダで書く。
-
-% 10 2 0 0ad943b6f73221e801c5b0864625f41a
-
-% 13 1 0 0034e230ef8a7e2b181db263fc5e261e
-
-% 14 1 0 0dfe913f8a09f10002d3cef5fbfaaab6
-
-% 15 1 0 1b15b3afa94f84ca07de481d8f69fd5f
-
-@ 17 3 0 17922291f01ad155138be3cb1688fe15
-+         ハンドラの例外がエラーページに届くのは、それが投げられた例外としてハンドラから抜け出したときだけである。
-+         ハンドラが与える `Tactic` を通じて発生したエラーは、ハンドラ自身が扱うべきものである。
-
-% 20 1 0 14602f105c40e7311ea73146bd1ed774
-
-% 21 1 0 12c129525e67bb8d07d3ffff714ec632
-
-@ 22 1 0 023362b795d22b0817ef0581baf082af
-+     entry #handle   throwable と、それが中断したリクエストに対するレスポンス
-
-@ 0 4 0 08e4e96f02d7f3400d15da5d3a53a82d
-+       `frontends.reactiveFrontend` がスコープにあると、`SocketServer.handle` がリアクターを一つ構築する。
-+       `#port` と `#stop()` を持つ値として直接使うこともでき、テストは `Monitor` なしでこうして動かす。
-+       `Httpd.ErrorPage` と `Httpd.Event is Loggable` を必要とする。
-
-@ 0 6 0 066ea86a6863b12517c30e57c83cd7f4
-+       `Httpd.ErrorPage` はすべてのサーバーに必要であり、デフォルトでは何も選ばれない。
-+       `minimalErrorPage` は一行のテキストのレスポンスで、依存はない。
-+       `styledErrorPage` と `stackTracesErrorPage` は、scintillate の jar に同梱されたテンプレートから作る HTML ページであり、スコープにある `Classloader` の given（`classloaders.threadContextClassloader` など）を通じて読み込まれる。
-+       後者は例外のスタックトレースを含むので、開発には向くが本番には向かない。
-
-% 0 1 0 00213aaa070f8f080cc52bc4cfb423d4
-
-@ 0 9 0 1c96810512698900190cf0cc84769acf
-+       urticose の `port.serve[protocol](handler)` は `protocol is Protocolic over port` の given を通じてポート上でプロトコルを提供する。
-+       これら四つの given は、`Tcp.Port` の `80`、`443`、`8080`、`8000` の上で `Http` をそのようなプロトコルにする。
-+       `jdkHttpserver` と `jdkHttpserverPublic` は `Httpd` を通じて、`soundnessHttpd` と `soundnessHttpdPublic` は `SocketServer` を通じて提供し、`Public` のバリアントは `localhost` だけでなくすべてのインターフェースをバインドする。
-+       一つを名前でインポートし、ハンドラは `handle` がとるのと同じコンテキスト関数である。
-+       各 given は、それが作られるもとになった `Tactic[Httpd.Error]`、`Monitor`、`Probate`、`Httpd.Event is Loggable`、`Httpd.ErrorPage` を保持するので、`SocketServer#handle` と同じコンテキスト値が必要である。
+@ 0 7 0 09e52c4b33dc4eaf0856a499119f5714
++     `Http2Session`、`Http2Serve`、拡張 `as` を除き、すべてが `soundness` アンブレラにエクスポートされる。
++     この `as` は distillate の `as` と衝突するので、`scintillate.as` として参照する。
++     選択パッケージはアンブレラにも置かれている（`soundness.frontends`、
++     `soundness.httpServers`、`soundness.webserverErrorPages`）。
++     `import soundness.*` は given をインポートしないので、それらの given は名前でインポートする。
++     アンブレラの `httpServers` の given は `export` ではなく手書きのフォワーダーである。
++     合成されたエクスポートのフォワーダーは、given のキャプチャ注釈付きの細分化された型を失うからである。

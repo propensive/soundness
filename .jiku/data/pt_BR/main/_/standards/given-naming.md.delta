@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 1bb66559b0e5080001fe24f7d428b6c5
++ Um pacote de escolhas recebe o nome do papel que seus membros desempenham: um substantivo
++ contável no plural (`strategies`, `stdios`, `filesystemBackends`, `probates`) ou um substantivo
++ não contável (`formatting`, `highlighting`, `logging`). Nunca um substantivo contável no singular:
++ `blockCipherModes`, e não `blockCipherMode`. Os nomes de família são globais — blocos de mesmo
++ nome de bibliotecas diferentes se fundem no guarda-chuva `soundness` — então uma família precisa
++ significar um único papel em todo lugar.
+
+@ 0 1 0 01041941986fef6b0ea0871cd677f35f
++ row  `dateEndianness`  todos

@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 8 0 0af744a8ca4baa901b1040368a92ecad
++       どちらの規則も `inline` である。使用箇所で、導出されたグラフの型ごとに一度展開される。それによってラムダの `contextual` が正しいフィールドの型に対するインスタンスになり、`inline if choice[derivation]` が `scala.compiletime.error`（完全修飾で書く）でコンパイル時にある形を拒否できる。
++       名前を挙げる価値があるほどよくある間違いが二つある。_given instance derived in trait Derivation does not match type…_ で終わる長いエラーは、ほとんどの場合、多相ラムダの型変数に上限がないこと（`[variant]` ではなく `[variant <: derivation]`）を意味する。`Product` との不一致は、`conjunction` の型パラメーターに `<: Product` がないことを意味する。
+
+@ 0 22 0 00b64926e317464f018a0740a819592c
++         `choice[derivation]` は、すべてのバリアントがシングルトンであるかどうか（データを持たない名前の列挙かどうか）を、コードのコンパイル時に報告する。`inline if choice[derivation] then … else scala.compiletime.error("…")` と書き、そうした列挙型にだけ意味のある導出が、それ以外を独自のメッセージで拒否するようにする。
++     entry #disjunction   直和の規則：バリアントのインスタンスから直和のインスタンスを作る
++         抽象的で、導出するオブジェクトが実装する。
++         `disjunction[derivation: SumReflection]: typeclass[derivation]^` は、導出されたグラフの直和型ごとに、ミラーをスコープに置いて一度呼ばれ、インスタンスを返す。通常は `variant` または `delegate` の上のラムダとしてである。
++         `conjunction` と同じく、キャプチャ検査のもとでは新しい（`^`）。
++     entry #choice   直和のすべてのバリアントがシングルトンかどうか。コードのコンパイル時に決まる
++         `transparent inline` なので、`inline if choice[derivation]` はコンパイル時に解決され、取られない分岐は取り除かれる。そうでなければビルドを失敗させる `scala.compiletime.error` もである。
++         むき出しの名前の列挙型やケースオブジェクトのシールされたトレイトでは真であり、一つでもバリアントがデータを持てば偽である。
++         型のシンボルを調べて決めるので、グラフのインライン化の奥深くでも信頼できる。
++   entry #derivedOne   一つの直和型に対する、一段の深さのインスタンス
++       ミラーを召喚して型に `disjunction` を適用し、新しい結果を `typeclass[derivation]` に絞り込んだもの。
++       ここでは直積型はコンパイルエラーになる。
++   entry #derived   任意の直和型に対してインスタンスを導出する given
++       `Derivation#derived` と同じく、到達できる型のグラフを組み立ててルートのインスタンスを返す。
++       この導出には `conjunction` がないので、到達できる型の中の直積（たとえばフィールドを持つバリアント）は自分のインスタンスを持たなければならない。
+
+@ 0 9 0 0f47bceadbb64e241690c83752517eda
++         `Variant.Error[derivation](label)` は直和型に対するエラーを組み立て、直和の名前とバリアントのラベルをコンパイル時に埋める。
++     entry .apply   直和型に対するエラーを組み立てる：`Variant.Error[Sum](label)`
++         型のシンボルから `sum` と `validVariants` を埋めるインラインメソッドなので、呼び出し元は問題のラベルだけを与える。
++     entry #inputLabel   どのバリアントも名指ししなかったラベル
++     entry #sum   直和型の名前
++     entry #validVariants   直和のバリアントのラベル（宣言順）
++   entry .Index   バリアントの `index` に付くブランド：`Int & Variant.Index[variant]`

@@ -1,84 +1,121 @@
 jiku 2 language
 
-@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
-+         一个 `Parse.Format.Position`，它的 `Span` 处于偏移量模式（即表达式中的字符索引，因为 XPath 没有行），且长度为零，因为解析器是在一个点上而不是在一个范围上发现错误的。
-+         `xp"…"` 插值器把它映射回源文件中的一个插入符位置。
-+     entry .at   位于某个字符偏移量处的位置，作为零长度的跨度
-+     entry #span   跨度，处于偏移量模式，长度为零
-+     entry #describe   作为文本的位置：`character 7`，或 `an unknown position`
-+   entry .Axis   XPath 1.0 的十三个轴，每个都有自己的关键字
+@ 0 20 0 00009c28f4d5d32a0c2a1a3054363453
++     - `Xml` 是节点类型，也是几乎一切的所在：它的伴生对象包含节点类，使 `read[Xml]`、`read[T in Xml]` 和 `load[Xml]` 能从文本或字节工作的 `Aggregable`/`Readable`/`Loadable` given，基本类型和集合的编解码器，针对积类型和和类型的 Wisteria 派生，渲染一棵树的 `Showable` 和 `Formatting`，流式序列化器 `Xml.emit` 和 `Xml.lend`，命名空间词汇（`Xml.Scope`、`Xml.Name`、`Xml.Namespacing`、`Xml.Namespaced` 以及 `@xmlns` 和 `@unqualified` 注解），`@attribute` 注解，XPath 扩展 `select`、`selectText` 和 `evaluate`，位置跟踪（`Xml.Position`、`Xml.Focus`、`Xml.positionable`、`asTracked`），直接（无树）编解码器接口（`Xml.Parsable`、`Xml.Printable`、`Xml.Field`、`Xml.Reader`、`Xml.Out`、`Xml.Direct`），以及 `Xml.Provider`，一个基于 XML Schema 的 polyvinyl 类型提供器。
++     - `x"…"` 和 `xp"…"` 分别是 XML 字面量和 XPath 表达式的插值器，各自在编译时检查；`x"…"` 也是一个模式。
++     - `XPath` 及其包私有的引擎和解析器在 `Xml` 树上实现 XPath 1.0；`Xsd` 是一个已解析的 XML Schema，`XmlSchema` 是解析时据以校验的词汇；`Namespace` 以 given 的形式将前缀绑定到 URI；`Tag`、`Attributive` 和 `Renderable` 是类型化标签的机制，honeycomb 和 savagery 等库在其上构建各自的词汇；`Inlinable` 和 `inlining` 在编译时生成直接解析器和打印器；`internal` 包含解析器、宏，以及从中导出的不透明类型 `Attributes` 和 `Scope`。
 
-@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
-+         `UnexpectedCharacter`、`UnterminatedLiteral`、`UnknownAxis`（不是十三个轴之一）、`ExpectedNodeTest`、`ExpectedExpression`、`ExpectedCloseParen`、`ExpectedCloseBracket`、`UnexpectedEnd` 和 `UnexpectedToken`。
-+         每一个都是带有 `describe` 消息的 `Parse.Format.Issue`；位置是解析器发现它时所在的 `XPath.Position`。
-+     entry #describe   作为消息的问题，例如 _the string literal is not terminated_
-+   entry #expression   表达式树；未给出时为一个空的绝对路径 `/`
-+   entry #scope   绑定路径的名称测试所用前缀的 `Xml.Scope`
-+       默认为 `Xml.Scope.xml`，它只绑定保留的 `xml` 前缀。
-+       带前缀的名称测试在其前缀于此绑定时按解析后的名称匹配，否则按原始标注匹配。
-+   entry #in   同一个路径，其前缀被重新绑定到另一个作用域
+@ 0 10 0 1c316e243ec64e771007428ba8ca3f11
++     - `xylophone.core`：上述的一切；解析器自己读取 UTF-8 字节，因此字节来源（文件、HTTP 正文、类路径资源）在到达时即被解析，作用域内无需 `Charset`，
++       而文本来源先被编码为 UTF-8。
++     - `xylophone.http`：`construables`、`postables`、`servables` 和 `detectables` 四个选择包，
++       使 `Xml` 值可以作为媒体类型为 `application/xml` 的 HTTP 请求或响应正文，并使正文在到达时被解析回 `Xml`。
++     - `xylophone.staged`：`InlinableStager`，即宏内的分阶段执行编译器，它让生成的直接解析器能在展开时求值用户编写的 `Inlinable` 实例。当它位于类路径上时，
++       会通过 `Inlinable.Stager` 按名称加载，没有任何代码直接引用它。
 
-@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
-+         基于冻结交错数组的不透明类型，导出到
-+         `xylophone` 包，那里的页面有完整的说明。
-+     entry .empty   没有属性
-+     entry .traversable   按文档顺序排列的键值对，因此 `attributes.to[List]` 无需转换
-+     entry .inspectable   将属性渲染为 `xml{id="x", class="y"}`
-+     entry .indexable   `Applicable` given：以 `Optional` 表示的 `attributes.at(key)`，以及 `contains`
-+     entry .apply   `Attributes(pairs*)` 由键值对构建；`attributes(key)` 是一个值，缺失时抛出异常
-+         构造器保持键值对的顺序。
-+         对于不存在的键，查找会抛出 `NoSuchElementException`；`fetch` 或 `at` 则给出 `Unset`。
-+     entry .from   由 `Map[Text, Text]` 构建，按映射的迭代顺序
-+     entry .countable   `Countable` given：`attributes.size` 是属性的数量，`attributes.nil` 表示是否没有属性
-+     entry .fetch   键对应的值，或 `Unset`
-+         分阶段解析器的 `@attribute` 步骤所用的查找：
-+         不绕经 `Applicable` 的 `at`。
-+     entry .declaresNamespace   是否有任何属性是 `xmlns` 或 `xmlns:prefix` 声明
-+     entry .contains   某个键是否存在
-+     entry .keys   键，按文档顺序
-+     entry .values   值，按文档顺序
-+     entry .iterator   `(key, value)` 对，按文档顺序
-+     entry .toMap   作为 `Map[Text, Text]` 的属性，它仍按文档顺序迭代
-+     entry .eachPair   按顺序对每个 `(key, value)` 对执行一个操作
-+         命名为 `eachPair` 而非 `each`：否则通用的单参数
-+         `each` 会在解析中胜出，并拒绝双参数的 lambda。
-+     entry .map   按顺序将每个 `(key, value)` 对映射为一个值
-+     entry .removed   去掉某个键后的属性；若该键不存在，则为同一个值
-+     entry .-   `attributes - key`，与 `removed` 相同
-+     entry .--   去掉多个键中每一个后的属性
-+     entry .updated   将某个键设为某个值后的属性，若存在则就地修改，否则追加
-+     entry .++   与另一个 `Attributes` 或 `Map` 合并后的属性，右侧优先
-+         左侧的键保持其位置，两侧都有的键取右侧的值，
-+         右侧的新键按其顺序跟在后面。
-+   entry .Scope   在某个元素处生效的命名空间绑定；参见 `xylophone.Scope`
+@ 0 15 0 046766136d2cdab7154521e178dbc114
++     选择包中是需按名称导入的 given，因为 `import xylophone.*`（以及 `import soundness.*`）不会导入 given：
++     `xmlSchemas.freeformXmlSchema`；`formatting.compactXmlFormatting` 和 `formatting.indentedXmlFormatting`；
++     `namespaceOptions.strictNamespaces` 和 `namespaceOptions.lenientNamespaces`；
++     `optionalityOptions.strictXmlAbsence`、`lenientXmlAbsence`、`strictXmlFaults` 和 `lenientXmlFaults`；
++     `dynamicAccess.dynamicXml`；`equalities.representationalXmlEquality`；
++     以及来自 HTTP 组件的 `construables.xmlConstruable` 和 `textXmlConstruable`、`postables.xmlPostable`、
++     `servables.xmlServable`，以及 `detectables.xmlDetectable` 和 `textXmlDetectable`。
++     每个包都与总括包中同名的包合并，因此 `import formatting.indentedXmlFormatting` 在 `import soundness.*` 之后也能工作。
++     编解码模式 `codecs.direct`、`codecs.derived` 和 `codecs.strict` 来自 distillate，
++     它们为作用域内的每个记录选择 `read[T in Xml]` 和 `in[Text over Xml]` 使用生成的无树编解码器、派生的树编解码器，还是生成的编解码器（无法生成时报编译错误）。
 
-@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
-+         基于冻结交错数组的不透明类型，导出到 `xylophone`
-+         包并重新导出为 `Xml.Scope`，那里的页面有完整的说明。
-+     entry .xmlNamespace   `http://www.w3.org/XML/1998/namespace`，保留前缀 `xml` 的 URI
-+     entry .xmlnsNamespace   `http://www.w3.org/2000/xmlns/`，`xmlns` 前缀的 URI
-+     entry .empty   完全没有绑定，连 `xml` 也没有
-+     entry .xml   只有保留前缀 `xml`：除非给出其他作用域，否则文档在此作用域中解析
-+     entry .default   给定的作用域 `xml`，通过伴生对象位于隐式作用域中
-+     entry .inspectable   将作用域渲染为 `xmlns{"" ="urn:d", p="urn:p"}`
-+     entry .apply   `Scope(pairs*)` 由前缀–URI 对构建；`Scope[prefixes]` 由 `Namespace` given 构建
-+         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")`
-+         按顺序绑定这些对，空文本作为默认命名空间的前缀。
-+         类型层面的形式以前缀组成的元组类型为参数，在保留的 `xml`
-+         绑定之上，通过各前缀对应的 `Namespace` given 绑定每一个。
-+     entry .countable   `Countable` given：`scope.size` 是绑定的数量，`scope.nil` 表示是否没有绑定
-+     entry .resolve   绑定到某个前缀的 URI，默认命名空间为 `Unset`；未绑定或已取消声明时为 `Unset`
-+     entry .binds   某个前缀是否有绑定，取消声明的绑定也算在内
-+     entry .prefixOf   某个 URI 最近绑定的前缀，若没有前缀绑定它则为 `Unset`
-+         结果是双重可选的：`Optional(Unset)` 表示该 URI
-+         是默认命名空间，`Unset` 表示没有前缀绑定到它。
-+         序列化器用它来写出某个命名空间中的名称。
-+     entry .bind   追加一个绑定后的作用域，遮蔽该前缀先前的任何绑定
-+     entry .++   追加了另一个作用域绑定的本作用域，因此另一个的绑定会遮蔽本作用域的绑定
-+     entry .bindings   按顺序排列的绑定，作为 `(prefix, uri)` 对，默认命名空间为 `Unset`
+@ 0 3 0 16153d23fb1d03360ab4b6f9789bb19d
++       **Schema。** `object Orders extends Xml.Provider(cp"/xsd/orders.xsd")` 在编译时读取一个 XML Schema，`Orders.record(xml)` 是一个记录，schema 根元素的每个子元素和属性都对应其一个类型化成员。
 
-@ 0 4 0 0400eac90bba528517f0210667e4bb3e
-+       两个 `Xml.Element` 无论其属性以什么顺序写出都相等；
-+       迭代（`keys`、`values`、`iterator`、`eachPair`、`to[List]`）
-+       按文档顺序进行。`Attributes` 检视为
-+       `xml{id="x", class="y"}`，即属性在开始标签中呈现的样子。
+@ 0 42 0 0e587922219ce7cf03837e9f31a3d1e0
++     entry .apply   由标注、属性、子节点和可选的作用域构造一个元素
++         `Xml.Element(label, attributes, children)` 的作用域为空；对于其前缀（或默认命名空间）需要在写出时声明的元素，将一个 `Xml.Scope` 作为第四个参数传入。
++     entry .unapply   模式 `Xml.Element(label, attributes, children)`：三个字段，从不包括作用域
++     entry #label   元素书写时的名称，包括前缀
++     entry #attributes   元素的属性，按文档顺序排列
++         一个 `Attributes`，包括所有 `xmlns` 声明，它们作为属性保留，以便文档按读入时的样子写回。
++         `attributes(t"id")` 是一个值（不存在时抛出异常），`attributes.fetch(t"id")` 是一个 `Optional`。
++     entry #children   子节点，按顺序排列
++     entry #scope   在该元素处生效的命名空间绑定，来自其祖先和它自身
++         由解析器、字面量或编码器填入的 `Xml.Scope`；对于手工构建且未给出作用域的元素为空。
++         不参与相等性比较。
++     entry #bindings   用该元素自身属性中的 `xmlns` 声明扩展后的作用域
++         对于手工构建、属性中有声明但没有作用域的元素，声明在这里生效。
++     entry #prefix   标注的前缀；如果标注中没有冒号，则为 `Unset`
++     entry #localName   去掉前缀后的标注
++     entry #resolve   某个前缀在该元素处绑定到的 URI；如果未绑定，则为 `Unset`
++         `element.resolve(Unset)` 是默认命名空间。
++         由该元素自身属性绑定的前缀可以解析，由祖先绑定的前缀也可以。
++     entry #namespace   该元素自身名称的 URI；如果它不在任何命名空间中，则为 `Unset`
++     entry #qualified   解析后的名称：命名空间 URI 和本地部分，作为一个 `Xml.Name`
++         访问器名为 `qualified` 而不是 `name`，因为类型化标签也是元素，而 `Format` 已经给了它们一个 `name`。
++         `qualified` 名称相等的两个元素，无论使用什么前缀，元素名都相同；以 Clark 记法显示为 `{urn:a}x`。
++     entry #attribute   具有某个解析后名称的属性的值，或 `Unset`
++         `element.attribute(Xml.Name(t"urn:a", t"id"))` 查找前缀解析为该 URI、且本地部分匹配的属性；`Xml.Name(t"id")` 查找无前缀的属性 `id`。
++         无论默认命名空间是什么，无前缀的属性都不在任何命名空间中。
++     entry #selectDynamic   `element.attr`：一个属性的值，对照标签的属性 given 进行检查
++         用于类型化标签：只要作用域内有 `"href" is Xml.XmlAttribute on element.Topic in element.Form`，`element.href` 就读取 `href` 属性，因此拼错的或不适用的属性是编译错误。
++         结果是一个 `Optional[Text]`。
++     entry #updateDynamic   `element.attr = value`：设置了该属性的元素副本
++         用于类型化标签：返回一个具有相同 `Topic`、`Transport` 和 `Form` 的新 `Element`，其属性已更新，并对照标签的 `Xml.XmlAttribute` given 进行检查。
++   entry .Text   一段字符数据
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         积派生为每个字段解析的类型类。
++         它的回退 given（`field`，继承自 `Xml3`）与 `.decodable` 的顺序一致，使字段的传输格式在直接路径和树路径上完全相同：显式的 `Xml.Parsable`、`Decodable in Text` 编解码器、结构派生，或基于任何剩余的 `Decodable in Xml` 的桥接。
++         `Xml.Field(parsing)` 把任意 `Xml.Parsing` 适配为字段解析器。
++     entry .apply   把一个 `Xml.Parsing` 适配为字段解析器，保留它的捕获
++   entry .intParsable   直接的 `Int` 解析器：直接从缓冲的字节中读取内容
++       直接原语之一（`.intParsable`、`.longParsable`、`.shortParsable`、`.byteParsable`、`.doubleParsable`、`.floatParsable`、`.booleanParsable`），与树原语完全一致：缺失或形状不对的元素以及无法解析的值会抛出 `Xml.Error`（而不是中止），并以零哨兵值继续，因此 `validate[Xml.Focus]` 下的累积在两条路径上表现相同。
++       `Int`、`Long`、`Double` 和 `Boolean` 直接从字节解析，不实体化 `Text`。
++   entry .longParsable   直接的 `Long` 解析器，同 `.intParsable`
++   entry .shortParsable   直接的 `Short` 解析器，同 `.intParsable`
++   entry .byteParsable   直接的 `Byte` 解析器，同 `.intParsable`
++   entry .doubleParsable   直接的 `Double` 解析器，同 `.intParsable`
++   entry .floatParsable   直接的 `Float` 解析器，同 `.intParsable`
++   entry .booleanParsable   直接的 `Boolean` 解析器，同 `.intParsable`
++   entry .fieldCollection   任意 `Iterable` 集合的 `Xml.Field`：收集每个同名的子元素
++       声明在回退之上，使集合永远不会到达它的 `Reflection` 分支（`List` 自身的镜像会把它作为和类型派生）。
++       各项通过元素自身的字段解析器解析。
++   entry .fieldList   `List[T]` 的 `Xml.Field`，同 `.fieldCollection`
++   entry .fieldSet   `Set[T]` 的 `Xml.Field`，同 `.fieldCollection`
++   entry .fieldSequence   `Sequence[T]` 的 `Xml.Field`，同 `.fieldCollection`
++   entry .ParsableDerivation   为 case class 和密封类型对 `Xml.Field` 进行的 Wisteria 派生
+
+@ 0 2 0 14f56af80b70b55c0e6502cb8beb341f
++         对于没有 `@name` 或 `@attribute` 注解、也没有命名空间的记录，打印器在编译时生成；其他记录通过树打印。
+
+@ 0 13 0 1150bb8da7d8aa540945805798613cf9
++         不供直接使用：声明 `Reader` 以及 `dateTimeText`、`dateText`、`timeText`、`durationText` 和 `anyUriText` 这些 given，伴生对象中由接口驱动的读取器优先级高于它们。
++     entry #Reader   内置读取器的类型：一个从 `Xml` 到结果的 `Intensional.Reading`，以 `Xml.Provider.Error` 失败
++         `Reader[label, result]` 就是 `Intensional.Reading[label, Xml.Provider, Xml, result, Xml.Provider.Error]`；每个内置类型的读取器都是它的一个 given，声明在提供器的伴生对象中，对于优先级较低的文本回退则声明在这里。
++     entry #dateTimeText   作用域内没有时刻接口时，把 `xs:dateTime` 读取为 `Text`
++     entry #dateText   作用域内没有日期接口时，把 `xs:date` 读取为 `Text`
++     entry #timeText   作用域内没有时间接口时，把 `xs:time` 读取为 `Text`
++     entry #durationText   作用域内没有时长接口时，把 `xs:duration` 读取为 `Text`
++     entry #anyUriText   作用域内没有 URL 接口时，把 `xs:anyURI` 读取为 `Text`
++   entry #Provider   基于 XML Schema 的类型提供器：从匹配的文档得到有类型的记录，在编译时检查
+
+% 0 1 0 05112ef37c611b61086e1f0b872da650
+
+@ 0 1 0 0d5585f21093ff881d1af93728da3c8d
++ entry .detectables   根据内容的开头将其识别为 XML 的 `Detectable` given
+
+% 1 1 0 088b50680a274e9d13a20bf2c69836a9
+
+@ 0 4 0 1f4de044025b5a8f139994144c762357
++       位于 `xylophone.http` 中。
++       XML 声明是可选的，因此匹配只是可能，而非确定。
++       按名称导入：`import detectables.xmlDetectable`。
++   entry .xmlDetectable   `"application/xml" is Detectable`：空白之后第一个字节是 `<` 的内容
++   entry .textXmlDetectable   `"text/xml" is Detectable`：空白之后第一个字节是 `<` 的内容
+
+@ 0 1 0 1c67cbf183ae251215a93018a10c28a0
++ entry .equalities   比较两个 `Xml` 值的另一种方式，是一个按名称导入的 given
+
+% 1 1 0 07518ee5ab0aa9920a16874b562793c2
+
+@ 0 3 0 143dbf6d867c0a1d16677e5f8e647591
++       不导入时，两个元素无论其属性以何种顺序书写都相等，只含一个节点的片段与该节点相等。
++   entry .representationalXmlEquality   按表示的 `Xml is Discernible`：属性按顺序，元素的作用域，只含一个节点的片段与该节点不同

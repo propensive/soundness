@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 1f71c649eaafdb11055cb140ce58a314
++ `codecs.direct` 아래에서 `Protobuf.Direct`를 파생하는 타입은 쓸 때마다 다시 생성하여 컴파일을
++ 느리게 하는 대신, 한 번 생성한 인스턴스를 씁니다. 결과는 어느 경로든 같습니다. 다른 것은
++ 속도와 오류에 보고되는 위치뿐입니다.
+
+@ 0 4 0 110bc7f43e03c74e07496d4ad7440160
++ `codecs.strict`는 대체하면 안 되는 코드를 위한 `codecs.direct`입니다. 직접 코덱이 없는 타입에 대한
++ `read[Person in Protobuf]`나 `in[Data over Protobuf]`는 그 타입을 지명하는 컴파일 오류입니다.
++ `in[Protobuf]`는 전송 값 자체를 지정하므로 제한되지 않습니다.

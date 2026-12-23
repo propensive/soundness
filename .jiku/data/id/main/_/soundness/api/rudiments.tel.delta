@@ -1,28 +1,87 @@
 jiku 2 language
 
-@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
-+ entry .Populated   bukti, di dalam tipe, bahwa sebuah koleksi tidak kosong
-+     `Populated` adalah `proscenium.Populated` — refinement struktural `Any { type Occupied = true }`
-+     — yang dideklarasikan ulang di sini dengan nama yang dipakai kode terdahulu, dan dikirimkan
-+     dalam pustaka `concordance`. Nilai bertipe `List[Int] & Populated` diketahui memiliki elemen,
-+     sehingga `head`, `last`, `lead`, `tail`, dan `reduce` bersifat total padanya. Bukti ini dicetak
-+     oleh konstruktor literal tidak kosong pada objek pendamping koleksi (`List(1, 2, 3)`
-+     memilikinya; `List()` dan `List(xs*)` tidak), oleh `occupied`, dan oleh API yang mengembalikan
-+     sesuatu yang diketahui tidak kosong, seperti `Text#cut`. Karena struktural, ia ter-erase menjadi
-+     tiada: sebuah `Text & Populated` tetaplah `String` pada waktu eksekusi.
+@ 0 33 0 10645ffeeb89d1a916e6cb3893f3e252
++     - **Kombinator sehari-hari** pada nilai apa pun: `pipe`, `tap`, `also`, `when`, `give`,
++       `twin`, `yet`, `upon`, dan accessor kontekstual `state`, `next`, `prior` dan `ordinal`
++       yang diserahkan operasi fold dan iterasi kepada lambda-lambdanya.
++     - **Operasi koleksi**, ditulis sekali atas typeclass `Traversable`, `Countable`,
++       `Applicable`, `Segmentable` dan kerabatnya, sehingga `head`, `last`, `tail`, `keep`,
++       `skip`, `snip`, `before`, `after`, `sort`, `order`, `fuse`, `each`, `indexed`, `seek`,
++       `where`, `total`, `mean` dan selebihnya bermakna sama pada `List`, `Sequence`, `Set`,
++       `Map`, `Array` beku, `Text`, dan setiap tipe lain yang memiliki instans. Typeclass itu
++       sendiri berada di `murmuration` (`Traversable`, `Reshapable`, `Mappable`, `Convertible`,
++       …) dan `denominative` (`Countable`, `Applicable`, `Definable`, …) dan diekspor ulang di
++       sini, sehingga `import rudiments.*` menyajikan satu permukaan.
++     - **Bukti dalam tipe.** Operasi yang hanya aman pada sebagian input tidak dibuat parsial:
++       operasi itu diberi tipe yang menuntut buktinya. `head`, `last`, `lead`, `tail` dan
++       `reduce` total pada receiver bertipe `& Populated` (literal yang tidak kosong, atau hasil
++       `occupied`) dan `Optional` jika tidak; ordinal yang telah diperiksa terhadap sebuah
++       koleksi oleh `confine`, `pick`, `iterate` atau `Surveyor` bertipe `Ordinal in xs.type`,
++       dan `xs(i)` dengan indeks semacam itu membaca elemennya secara langsung, sedangkan indeks
++       lain mana pun membaca sebuah `Optional`; larik beku yang panjangnya berupa literal bertipe
++       `& Sized[n]`, dan ordinal literal di luar `n` tidak dapat dikompilasi. Biaya `size` atau
++       akses posisional pada linked list juga merupakan bukti — impor
++       `dysasymptotics.linearSize` atau `linearAccess` — alih-alih penelusuran diam-diam.
++     - **Builder dan pemindai** untuk loop panas parser dan codec: `Array.scribe` dan
++       `Array.collect` meminjamkan sebuah `Scribe` (handle tulis yang setiap indeksnya terbukti
++       berada dalam jangkauan), `survey` meminjamkan sebuah `Surveyor` (kursor yang melangkah dan
++       rangkaiannya dikembalikan sebagai interval ber-brand), `lattice` mengalamati bidang dua
++       dimensi, `pairs`/`triples`/`quads` menelusuri koleksi dalam kelompok, dan `Scroll` adalah
++       larik tanpa boxing yang dapat tumbuh.
++     - **Primitif konkurensi**: sel `Atomic` di atas atomic JDK, dibaca sebagai `cell()`,
++       ditulis sebagai `cell() = v`, dan ditransisikan dengan `ere` dan `since`, yang
++       mengompilasi literal lambda seperti `_ + 1` menjadi intrinsik JDK; `Mutex`; nilai
++       `Scoped` yang terikat pada thread; dan `Loop`, iterasi yang dapat dihentikan untuk tugas
++       latar belakang.
++     - **Nilai-nilai kecil**: `Exit` dan `Termination` (apa yang dikembalikan sebuah perintah),
++       `Memory` (hitungan byte dengan literal `kib`/`mib`/`gib`), `Digit`, dan helper waktu
++       kompilasi `typeName`, `reflectClass`, `probe` dan `!!`.
 
-! entry .sort   the elements in their own order, by a `Comparable` for the element type and the algorithm in scope
-!     `xs.sort` sorts a `Reshapable.Stable` receiver — a `List`, a `Sequence`, a `Chain`, a
-!     frozen array; a `Map` sorts its pairs into a `Ledger` — by the element type's `Comparable`
-!     (numbers have one; a `Text` needs a collation, such as
-!     `collations.codepointCollation` with `collationComparable`) and by the `SortAlgorithm`
-!     given in scope, chosen by name from `sortingAlgorithms`. A `Set` has no stable instance,
-!     so it does not sort: that is an honest refusal rather than a silent dropping of order. The
-!     second overload, `array.sort()`, sorts a mutable `Array^` in place and returns nothing; an
-!     array of a primitive in its standard order is sorted by the JDK's sort for that primitive,
-!     without boxing, whichever algorithm is in scope. The scratch array is sized from the
-!     receiver's `Countable` instance when the file has opened the gate for it (`linearSize` for
-!     a `List`), and grown from an iterator otherwise.
+% 0 1 0 0a9a9911e7e424b7060d47bb8aa1bb82
+
+@ 0 4 0 07aad7f9cee18bd11b2ff3247bd62f05
++ entry .typeName   `typeName[T]`: nama sebuah tipe, sebagai teks, pada waktu kompilasi
++     `typeName[List[Int]]` adalah `t"List[Int]"`, ditampilkan oleh printer milik kompiler sendiri
++     saat kode dikompilasi, dengan semua anotasi pemeriksaan capture dibuang. Berguna untuk pesan dan
++     untuk kode generik yang menamai tipe tempat ia diinstansiasi.
+
+@ 0 6 0 14df3a0b2d2f599a1e87c560bb07b690
++ entry .!!   `!![T]`: nilai ter-erase dari tipe apa pun, untuk parameter bukti yang di-erase
++     Ditulis `!![T]`, ini adalah pemanggil nilai ter-erase milik kompiler: ia menghasilkan sebuah `T`
++     yang hanya ada pada waktu kompilasi dan tidak memiliki representasi pada waktu eksekusi,
++     sehingga ia dapat diteruskan di tempat parameter `erased` bertipe itu dibutuhkan — `lambda(using
++     !![data is Dynamical])` adalah cara `dynamically` memberikan izinnya — dan tidak di tempat lain.
++     Pemakaian yang nilainya pernah dievaluasi adalah galat kompilasi.
+
+@ 0 1 0 0c1e36196b01604d18f4b9c8364691d2
++     Sebuah `Buffer` juga ditelusuri dengan `where` dan `seek`.
+
+@ 0 6 0 15d66aeb58030701069109f1ad0a5fba
++ entry .last   elemen terakhir: polos pada receiver `Populated`, `Optional` bila tidak
++     `xs.last` melalui instans `Terminable` milik receiver, sehingga setiap kontainer menjawab dengan
++     biayanya sendiri: O(1) untuk `Sequence` atau array, penelusuran untuk `List` (yang karenanya
++     membutuhkan `dysasymptotics.linearSize`), dan pemaksaan untuk `Chain` (`unboundedSize`). Ia
++     menyesuaikan diri seperti `head`: sebuah elemen pada receiver `Populated`, `Optional` bila
++     tidak. `Buffer` dan `Queue` memiliki `last` sendiri, yang selalu berupa `Optional`, dan
++     `Queue` memiliki `head`, yaitu bagian depannya.
+
+@ 0 1 0 0a625249292b4a1802247f1db9316d70
++     Untuk `List` atau array beku, hasilnya adalah salinan, dan membutuhkan `dysasymptotics.linearEdit`.
+
+@ 0 6 0 19f7981b091cd6aa01b07d86fd5e2612
++ entry .define   salinan kontainer dengan satu posisi atau kunci ditetapkan: kembaran tulis dari `at`
++     `xs.define(Sec, 9)` pada sebuah `Sequence`, `map.define(key, value)` pada sebuah `Map`, melalui
++     instans `Definable` milik receiver. Total: ordinal di luar rentang mengembalikan kontainer tanpa
++     perubahan, dan kunci yang tidak ada mendefinisikan entri baru. Pada sebuah `List`, definisi
++     posisional menelusuri list dan membutuhkan `dysasymptotics.linearAccess`; sebuah `Map`,
++     `Ledger`, atau array beku disalin, dan membutuhkan `dysasymptotics.linearEdit`.
+
+@ 0 3 0 1a7096de4b4a8ab805348250a1ec8016
++ entry .omit   salinan kontainer tanpa satu kunci, atau satu posisi
++     `map.omit(key)` menghapus sebuah entri (kunci yang tidak ada membiarkan map seperti semula);
++     array beku meng-`omit` sebuah posisi. Melalui instans `Omissible` milik receiver. Membutuhkan
++     `dysasymptotics.linearEdit`.
+
 @ 0 13 0 0467bf90224ce12400879d1a252140a8
 + entry .sort   elemen-elemen dalam urutannya sendiri, menurut sebuah `Comparable` untuk tipe elemen dan algoritme dalam cakupan
 +     `xs.sort` mengurutkan receiver `Reshapable.Stable` — sebuah `List`, `Sequence`, `Chain`, array
@@ -36,4 +95,128 @@ jiku 2 language
 +     standarnya diurutkan oleh pengurutan JDK untuk primitif itu, tanpa boxing, apa pun algoritme
 +     yang ada dalam cakupan. Array sementaranya diberi ukuran dari instans
 +     `Countable` milik receiver bila berkas sudah membuka gerbang untuknya (`linearSize` untuk
-+     `List`), dan ditumbuhkan dari sebuah iterator bila tidak.
++     `List`), dan ditumbuhkan dari sebuah iterator bila tidak. Sebuah `Buffer` juga diurutkan di
++     tempat dengan cara yang sama, oleh `buffer.sort()` dan `buffer.order(lambda)`.
+
+@ 0 4 0 1b279746bed5394d07521f05c9d2c932
++ entry .upsert   map dengan satu kunci ditetapkan dari fungsi atas nilainya saat ini, ada atau tidak ada
++     `map.upsert(key, _.or(0) + 1)` meneruskan nilai saat ini sebagai `Optional` dan menyimpan
++     hasilnya: penyisipan bila kuncinya tidak ada, pembaruan bila ada. Map itu disalin, sehingga
++     ia membutuhkan `dysasymptotics.linearEdit`.
+
+@ 0 3 0 12e15e76cabaaf5c18012a4adb397036
++ entry .plus   menambahkan elemen ke list pada sebuah kunci dari `Map[key, List[value]]`
++     `map.plus(key, value)` menambahkan `value` di depan list di bawah `key`, memulai list baru bila
++     kuncinya tidak ada: penyisipan pada multimap. Membutuhkan `dysasymptotics.linearEdit`.
+
+@ 0 3 0 18de1315ab59d4ce01ce589f6a158ee7
++ entry .contains   `tuple.contains[T]`: apakah sebuah tipe tuple memiliki komponen bertipe tertentu, pada waktu kompilasi
++     Ekstensi inline yang di-erase pada sebuah `Tuple`: `(erasedValue[(Int, Text)]).contains[Text]`
++     adalah `true`, dihitung dari tipe-tipenya. Tidak diekspor ke payung `soundness`.
+
+@ 0 2 0 04c41bee4495b97503c7618e2defbffb
++ entry .indexOf   `tuple.indexOf[T]`: posisi sebuah tipe komponen dalam tipe tuple, atau `-1`
++     Dihitung pada waktu kompilasi dari tipe-tipenya; tidak diekspor ke payung.
+
+@ 0 6 0 04e32f833de8fd971104f985399a9741
++         `Atomic.Int(initial)` (atau `Atomic.Int()`, dimulai dari nol) membuatnya. Pembacaan
++         berupa `count()`, penulisan `count() = n`. Transisi `ere` dan `since` mengenali bentuk
++         lambda pada waktu kompilasi: `_ + 1` menjadi `getAndIncrement`/`incrementAndGet`,
++         `_ + n` menjadi `getAndAdd`/`addAndGet`, `_ - 1` dan `_ - n` menjadi kembaran
++         pengurangnya, sebuah konstanta menjadi `getAndSet`, dan bentuk lain apa pun menjadi loop
++         percobaan ulang compare-and-set dengan badan transisi di-inline ke dalamnya. Tidak ada
++         alokasi dalam kasus mana pun.
+
+@ 0 19 0 1c5731d76d452c011456028166866c3b
++     entry .apply   `Atomic.Int(initial)` membuat sel, dimulai dari nol secara bawaan; `count()` membacanya
++         Dua overload yang berbagi nama. Pada objek pendamping, `Atomic.Int(initial)` (atau
++         `Atomic.Int()`) membuat sel atas `AtomicInteger` yang baru. Sebagai ekstensi pada sel,
++         `count()` adalah pembacaan volatile, `get`.
++     entry .update   `count() = n`: store volatile
++     entry .publish   `count.publish(n)`: release store, diurutkan sebelum store berikutnya tetapi lebih murah daripada `update`
++         Sebuah `lazySet`: ring dengan produsen tunggal dapat memublikasikan penulisan slot dan tahu
++         bahwa pembaca yang melihat indeks yang dipublikasikan sesudahnya juga melihat penulisan itu.
++         Bukan pengganti `update` bila store itu sendiri adalah titik publikasinya.
++     entry .swap   `count.swap(n)`: menyimpan `n` dan mengembalikan nilai yang tergeser
++     entry .replace   `count.replace(expected, updated)`: compare-and-set, bernilai benar jika berhasil
++     entry .ere   `count.ere(transition)` atau `count.ere(n)`: menerapkan transisi dan mengembalikan nilai yang digesernya
++         Transisinya adalah literal lambda, yang bentuknya diperiksa pada waktu kompilasi; `ere(n)`
++         dengan sebuah nilai adalah `getAndSet`. Tidak ada `since(n)`: ia akan mengembalikan
++         argumennya sendiri, dan menetapkan nilai tanpa menginginkan nilai lamanya adalah `count() =
++         n`.
++     entry .since   `count.since(transition)`: menerapkan transisi dan mengembalikan nilai yang dipasangnya
++         `_ + 1` dikompilasi menjadi `incrementAndGet`, `_ + n` menjadi `addAndGet`, `_ - 1` dan `_ -
++         n` menjadi kembaran pengurangnya, dan bentuk lain menjadi loop compare-and-set.
++   entry .Long   integer atomik 64-bit, atas `AtomicLong`
+
+@ 0 13 0 073299538026e6b709336bc3fabf94c5
++         Seperti `Atomic.Int`, untuk `Long`: `Atomic.Long(initial)` atau `Atomic.Long()`, dengan
++         operasi yang sama dan pengenalan bentuk transisi yang sama pada waktu kompilasi (menjangkau
++         intrinsik milik `AtomicLong`).
++     entry .apply   `Atomic.Long(initial)` membuat sel, dimulai dari nol secara bawaan; `tally()` membacanya
++         Dua overload yang berbagi nama: konstruktor objek pendamping atas `AtomicLong` yang baru,
++         dan ekstensi `tally()`, pembacaan volatile.
++     entry .update   `tally() = n`: store volatile ke sebuah `Atomic.Long`
++     entry .publish   `tally.publish(n)`: release store (`lazySet`) ke sebuah `Atomic.Long`
++     entry .swap   `tally.swap(n)`: menyimpan nilai dalam sebuah `Atomic.Long` dan mengembalikan nilai yang tergeser
++     entry .replace   `tally.replace(expected, updated)`: compare-and-set pada sebuah `Atomic.Long`, bernilai benar jika berhasil
++     entry .ere   menerapkan transisi pada sebuah `Atomic.Long` (atau menyimpan nilai) dan mengembalikan nilai yang tergeser
++     entry .since   menerapkan transisi pada sebuah `Atomic.Long` dan mengembalikan nilai yang dipasang
++   entry .Bool   flag atomik, atas `AtomicBoolean`
+
+@ 0 8 0 1fafcfe6041fdea60effefb4cb238c3d
++ entry .apply   `xs(index)`: membaca elemen secara polos dengan indeks terkurung, atau sebagai `Optional` dengan indeks lainnya
++     Operasi pengindeksan universal, yang dikirimkan dalam pustaka `concordance`, untuk nilai apa pun
++     yang memiliki instans `Applicable` — koleksi menurut `Ordinal`, `Map` menurut kunci, `Text`
++     menurut `Ordinal`, `Bijection` menurut kunci. Ia memilih pada waktu kompilasi berdasarkan tipe
++     indeks: indeks bertipe `Operand in xs.type` — yang sudah diperiksa terhadap nilai *ini* oleh
++     `confine`, `pick`, `iterate`, `within`, sebuah `Surveyor`, atau sebuah `Lattice` — langsung
++     mencapai elemennya dan hasilnya adalah elemen polos; indeks lain diperiksa batasnya dan hasilnya
++     `Optional`. Tidak ada pembacaan parsial yang dapat melempar.
+
+@ 0 8 0 0360609029260698134b417c93f36483
++       `self is Appendable by element` menambahkan satu elemen: di ujung untuk bentuk berurutan
++       (`List`, `Sequence`, `Chain`, array beku), dan sebagai penambahan keanggotaan untuk `Set`,
++       yang tidak memiliki ujung. Penyambungan koleksi dengan koleksi adalah `Concatenable` milik
++       symbolism, `xs + ys`. Instans yang penambahannya membangun ulang seluruh koleksi — `List`,
++       `Set`, dan array beku, semuanya O(n) — menuntut penanda `Dysasymptotic.LinearEdit`, sehingga
++       berkas yang menambahkan elemen ke list mengimpor `dysasymptotics.linearEdit` dan
++       menyatakannya; `Sequence` atau `Chain` menambahkan tanpa gerbang. Parametrik subtipe pada
++       receiver, sehingga literal tidak kosong yang ber-brand mempertahankan brand-nya. Dikirimkan
++       dalam pustaka `concordance`.
+
+% 0 1 0 0f2b97b8fc46a41e17655f8256f01d91
+
+% 0 1 0 143fa05aa52cd84e1d550dba0480f5d7
+
+@ 0 6 0 107d7c31211c107218c79b38000f2267
++   entry .list   menambahkan ke `List` dengan menyalinnya: digerbangi `linearEdit`
++   entry .sequence   menambahkan ke `Sequence`
++   entry .chain   menambahkan ke `Chain`, secara malas
++   entry .set   menambahkan elemen ke `Set` dengan menyalin tabelnya: digerbangi `linearEdit`
++   entry .frozenArray   menambahkan ke array beku dengan membangunnya ulang: digerbangi `linearEdit`
++   entry #append   koleksi dengan satu elemen ditambahkan
+
+@ 0 5 0 04eb46d4b8c115d7108aeb4786e2ccd0
++ entry .:+   `xs :+ element`: koleksi dengan satu elemen ditambahkan di akhir, melalui `Appendable`
++     Dikirimkan dalam pustaka `concordance`. Pada `List`, `Set`, atau array beku, ia membutuhkan
++     `dysasymptotics.linearEdit` dalam cakupan, karena penambahannya linear. Dalam sebuah pola,
++     `case most :+ last` mencocokkan `Sequence` yang tidak kosong, sebagai semua elemennya
++     kecuali yang terakhir dan elemen terakhirnya.
+
+@ 0 8 0 1e6e28148b89001f166f9971441dace1
++       Padanan penambahan-di-depan dari `Appendable`. Penambahan di depan adalah O(1) untuk `List`
++       dan `Chain`, sehingga hanya pembangunan ulang array beku yang digerbangi
++       `Dysasymptotic.LinearEdit`; `Sequence` menambahkan di depan tanpa gerbang. Dikirimkan dalam
++       pustaka `concordance`.
++   entry .list   menambahkan di depan `List`, seperti `::`
++   entry .sequence   menambahkan di depan `Sequence`
++   entry .chain   menambahkan di depan `Chain`, secara malas
++   entry .frozenArray   menambahkan di depan array beku dengan membangunnya ulang: digerbangi `linearEdit`
++   entry #prepend   koleksi dengan satu elemen di depan
+
+@ 0 4 0 05b05d54dfbc68a5090f17fa1ab6bf2b
++ entry .+:   `element +: xs`: koleksi dengan satu elemen ditambahkan di depan, melalui `Prependable`
++     Asosiatif kanan, sehingga receiver-nya adalah elemen dan koleksinya adalah argumen. Dikirimkan
++     dalam pustaka `concordance`. Dalam sebuah pola, `case first +: rest` mencocokkan `Sequence`
++     yang tidak kosong, sebagai elemen pertamanya dan sisanya.

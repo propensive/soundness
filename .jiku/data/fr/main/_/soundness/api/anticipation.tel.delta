@@ -1,26 +1,17 @@
 jiku 2 language
 
-@ 0 6 0 005118516223a713083934f4e4619d25
-+       Une `String` se convertit implicitement là où un `Text` est attendu (`Text.conversion`),
-+       et `tt` et `s` convertissent explicitement. Son compagnon fournit `+` avec `Text` et avec
-+       `String`, `*` par un `Int`, le texte vide comme `Zeroic`, les classes de types de
-+       collections (`Traversable by
-+       Char`, `Reshapable`, `Inclusive`, `Reversible`), l'égalité avec lui-même et avec
-+       `String`, ainsi qu'un `Typeable` pour que `case text: Text` corresponde à une `String`.
-+       Tous sont dans la portée implicite ; aucun ne nécessite d'import.
+@ 0 6 0 1d102001bd1f2b1800be92bdbea7b0b6
++     La bibliothèque est découpée en nombreux petits composants indépendants de la plateforme,
++     afin qu'une bibliothèque ne dépende que des concepts qu'elle échange : `anticipation.generic`
++     (`Abstractable`, `Instantiable`, `Representative`), `text`, `opaque`, `codec`, `color`,
++     `gfx`, `focus`, `http`, `log`, `net`, `path`, `print`, `time`, `url` et `uuid`. Tout est
++     exporté vers le package parapluie `soundness`, et les packages de choix fusionnent avec
++     les blocs du même nom du package parapluie.
 
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
 + entry .Builder   un accumulateur mutable qui construit une valeur textuelle à partir de fragments ajoutés
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
-
-@ 0 6 0 1161a3c4efaade530f1af83de383b353
-+       `Builder[textual]` est la classe abstraite derrière `TextBuilder`, et derrière les
-+       `Ascii.Builder`, `Writing.Builder` de Gossamer et les builders d'autres types textuels,
-+       chacun obtenu par son `Textual#builder`. Les morceaux s'ajoutent avec `#append` (une
-+       valeur du type, ou un seul `Char`), et le résultat se lit avec `#apply`. Le `build` de
-+       Gossamer exécute un bloc dans lequel les `append` et `appendln` du package écrivent dans
-+       le builder en tant que valeur contextuelle.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
@@ -41,9 +32,6 @@ jiku 2 language
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-@ 0 5 0 11f40bf655cd88561068909eb533ec9e
-+       `TextBuilder(size)` réserve d'abord de la place pour `size` caractères, et `TextBuilder()`
-+       pour 16. Le `Textual.text.builder` de Gossamer en renvoie un, et `Text.build` en limite un
-+       à la portée d'un bloc.
-+   entry #put   ajoute un caractère
-+   entry #length   le nombre de caractères ajoutés jusqu'ici
+@ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
++       `Channel` est exporté vers le package parapluie `soundness`, et les familles de canaux
++       `Red`, `Green`, `Blue` et les autres en sont membres, comme `Channel.Red[5]`.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 10967d8e23c821f10911f5a2d44433f8
++       recognises one.
+
+@ 0 1 0 09a65e1ca6cb0dd21e5eeeed7204b006
++ entry .detectables   recognises content as `application/yaml` by how it opens, for the `ypsiloid.http` source set

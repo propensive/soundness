@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 01647652fcb9e11d0b1e848367da3a59
++ column  步骤
++ column  选取
++ row  字段名，如 `_.opening`  该字段
++ row  `(Prim)` 或任意序数  一个元素
++ row  `(Each)`  每个元素
++ row  `(key)`  `Map` 中某个键对应的值，需要 `linearEdit`
++ row  `(Filter[T](predicate))`  匹配谓词的元素

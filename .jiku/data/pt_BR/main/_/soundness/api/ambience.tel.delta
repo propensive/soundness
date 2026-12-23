@@ -1,27 +1,5 @@
 jiku 2 language
 
-@ 0 9 0 01013528350ac8441fa09b9840605676
-+     Cada origem é um trait pequeno: um `Environment` responde ao nome de uma variável com seu texto
-+     opcional, um `System` responde ao nome de uma propriedade, e um `WorkingDirectory` e um
-+     `TemporaryDirectory` nomeiam, cada um, um diretório. Um método que lê de um deles o recebe como
-+     parâmetro `using`, de modo que sua dependência do entorno fica visível na assinatura, e um
-+     teste, um sandbox ou um daemon que atende a muitos shells pode fornecer outro. A leitura é
-+     tipada: uma variável é lida como membro de `Environment` (`Environment.editor[Text]`, em que o
-+     nome em camel case vira `EDITOR`), uma propriedade como um caminho de membros separados por
-+     pontos de `System.properties` (`System.properties.user.home[Text]()`), e cada uma é decodificada
-+     para o tipo pedido, lançando `Environment.Error` ou `System.Property.Error` quando o valor não está
-+     definido.
-
-% 0 1 0 164e1479f60a83a10dbb550e509843b4
-
-!       The companion is the way to read a variable. `Environment.editor[Text]` reads `EDITOR`:
-!       a member name in camel case becomes the conventional upper-snake-case variable name
-!       (`xdgConfigHome` is `XDG_CONFIG_HOME`), and the type argument says what the value
-!       should decode to, through a `Environment.Variable` instance for that name and type. `Environment.Variable`'s
-!       companion has instances for the well-known variables (`home`, `path`, `shell`, the XDG
-!       ones) typed as paths, `columns` as an `Int`, and a generic fallback for any name as
-!       `Text` or as any type `Decodable in Text`. A name which is not a valid identifier, or
-!       which is only known at runtime, is read with `Environment[Text](t"NAME")`.
 @ 0 8 0 0781dbe1f198c7951f1b5eacaa6fae8d
 +       O objeto companheiro é o meio de ler uma variável. `Environment.editor[Text]` lê `EDITOR`:
 +       um nome de membro em camel case vira o nome convencional da variável em upper snake case
@@ -32,192 +10,6 @@ jiku 2 language
 +       como `Text` ou como qualquer tipo `Decodable in Text`. Um nome que não é um identificador
 +       válido, ou que só é conhecido em tempo de execução, é lido com `Environment[Text](t"NAME")`.
 
-% 0 1 0 140a588921c01bed09f9bfec5f17f867
-
-@ 0 20 0 073b5c58d21ae31313848e2fd32dd248
-+   entry .apply   lê uma variável pelo nome em tempo de execução, decodificada para o tipo pedido
-+       `Environment[Text](t"HOME")` lê a variável nomeada pelo texto, por meio da instância
-+       `Environment.Variable[Label, T]` para o tipo (`Text`, ou qualquer tipo `Decodable in Text`), e lança
-+       `Environment.Error` se ela não estiver definida. Precisa de um `Environment` em escopo. Esta
-+       é a forma para um nome que só se conhece em tempo de execução ou que não é um identificador;
-+       uma variável conhecida é mais simplesmente um acesso a membro, `Environment.home[Text]`.
-+   entry .selectDynamic   a forma de acesso a membro: `Environment.xdgConfigHome[Text]` lê `XDG_CONFIG_HOME`
-+       Qualquer identificador é membro de `Environment`: o nome em camel case é traduzido para
-+       upper snake case (`xdgConfigHome` para `XDG_CONFIG_HOME`, `term` para `TERM`) pelo
-+       `defaultName` da instância de `Environment.Variable`, a variável é lida do `Environment` em escopo, e
-+       seu texto é decodificado pela instância para o nome e o argumento de tipo.
-+       `Environment.Error` é lançado, por meio da `Tactic` em escopo, quando a variável não está
-+       definida. O argumento de tipo costuma ser necessário: `Environment.home[Text]`, ou
-+       `Environment.home[Path on Linux]`, em que a instância `Environment.Variable.home` lê um caminho de
-+       qualquer tipo `Instantiable across Paths from Text`.
-+   entry .provided   um `Environment` a partir de qualquer `Environment.Provider` em escopo
-+       Um given no companheiro, então dispensa import: onde quer que um `Provider` — como uma
-+       invocação de CLI, que carrega o ambiente de onde foi chamada — seja um given, um
-+       `Environment` pode ser convocado diretamente.
-+   entry .Provider   algo que carrega um ambiente canônico, como uma invocação de CLI
-
-@ 0 6 0 19ac3cbb7eec910d156f48dc9dd5c104
-+   entry .Variable   como uma variável de ambiente é nomeada e decodificada, por seu rótulo em camel case
-+     detail
-+         `Environment.Variable[alias, T]` é a classe de tipos por trás de `Environment.alias[T]`: para um rótulo
-+         como `"xdgConfigHome"`, ela conhece o nome real da variável (`#defaultName`, que é `#name`
-+         se a instância o sobrescreve e, caso contrário, o rótulo em upper snake case) e sabe como
-+         ler (`#read`) seu texto como um `T`.
-
-@ 0 9 0 0234ef1dfb87adc3028e2f190fafd7a7
-+         O companheiro tem instâncias para as variáveis conhecidas, cada uma indexada por seu rótulo:
-+         `home`, `mail`, `shell`, `oldpwd`, `windowid`, `editor`, `pager`, `manpager`,
-+         `sshAuthSock`, `xdgDataHome`, `xdgConfigHome`, `xdgBinHome`, `xdgStateHome`,
-+         `xdgCacheHome` e `xdgRuntimeDir` leem um único caminho de qualquer tipo `Instantiable across
-+         Paths from Text`; `path`, `xdgDataDirs` e `xdgConfigDirs` leem uma lista de caminhos,
-+         separada pela propriedade `path.separator` do `System` em escopo (ou por `:` onde ele não a
-+         tem); `columns` lê um `Int`; e `lang`, `display` e `term` leem `Text`. Do pai
-+         `Environment.Protovariable` vêm os dois fallbacks para qualquer rótulo: `generic` lê o texto como está,
-+         e `decoder` o lê como qualquer tipo `Decodable in Text`.
-
-% 0 5 0 18c678740a82e9820c62b2f36a004254
-
-% 0 4 0 0bb1b08e15791a6803b878ce6755885f
-
-@ 0 31 0 08863e8ecdfe5b590fc97a26c89bcca0
-+         Um programa pode declarar sua própria instância para uma variável, como um given
-+         `Environment.Variable["myVar", MyType]`, e `Environment.myVar[MyType]` a lê.
-+     refer ambience.Environment
-+     refer ambience.Environment.Protovariable
-+     entry .path   `PATH`, como uma lista de caminhos separada pelo separador de caminhos da plataforma
-+         Precisa de um `System` para a propriedade `path.separator`, recorrendo a `:`.
-+     entry .xdgDataDirs   `XDG_DATA_DIRS`, como uma lista de caminhos
-+     entry .xdgConfigDirs   `XDG_CONFIG_DIRS`, como uma lista de caminhos
-+     entry .xdgDataHome   `XDG_DATA_HOME`, como um caminho
-+     entry .xdgConfigHome   `XDG_CONFIG_HOME`, como um caminho
-+     entry .xdgBinHome   `XDG_BIN_HOME`, como um caminho
-+     entry .xdgStateHome   `XDG_STATE_HOME`, como um caminho
-+     entry .xdgCacheHome   `XDG_CACHE_HOME`, como um caminho
-+     entry .xdgRuntimeDir   `XDG_RUNTIME_DIR`, como um caminho
-+     entry .home   `HOME`, como um caminho
-+     entry .mail   `MAIL`, como um caminho
-+     entry .shell   `SHELL`, como um caminho
-+     entry .oldpwd   `OLDPWD`, como um caminho
-+     entry .windowid   `WINDOWID`, como um caminho
-+     entry .editor   `EDITOR`, como um caminho
-+     entry .pager   `PAGER`, como um caminho
-+     entry .manpager   `MANPAGER`, como um caminho
-+     entry .sshAuthSock   `SSH_AUTH_SOCK`, como um caminho
-+     entry .columns   `COLUMNS`, como um `Int`
-+     entry .lang   `LANG`, como texto
-+     entry .display   `DISPLAY`, como texto
-+     entry .term   `TERM`, como texto
-+     entry #defaultName   o nome real da variável: `#name`, se definido, ou então o rótulo em upper snake case
-+         `"xdgDataHome"` vira `XDG_DATA_HOME` e `"term"` vira `TERM`.
-+     entry #name   um nome explícito de variável, que substitui o derivado; `Unset` por padrão
-+     entry #read   decodifica o texto da variável para o tipo da instância
-
-@ 0 9 0 166cf7c7ba39a533010ede4c52e3e312
-+   entry .Protovariable   as instâncias de `Environment.Variable` de fallback para qualquer rótulo: como texto, ou como qualquer tipo decodificável
-+     detail
-+         O pai do companheiro de `Environment.Variable`, que guarda as duas instâncias aplicáveis a qualquer
-+         rótulo, com prioridade menor que a das instâncias nomeadas no próprio `Environment.Variable`: assim,
-+         `Environment.anything[Text]` lê qualquer variável como texto, e `Environment.anything[Int]`
-+         a decodifica com a instância `Int is Decodable in Text`. Normalmente não é referido
-+         diretamente.
-+     entry #generic   qualquer variável, como seu texto cru
-+     entry #decoder   qualquer variável, decodificada para um tipo que é `Decodable in Text`
-
-@ 0 7 0 0a1a20614b4d5286191f5fcf7a224c06
-+       As propriedades são lidas por meio de `.properties`, com o nome pontuado escrito como um
-+       caminho de membros que termina em uma aplicação cujo argumento de tipo diz para o que o
-+       valor é decodificado: `System.properties.user.home[Text]()`,
-+       `System.properties.file.separator[Char]()`. As instâncias de `System.Property` do companheiro
-+       conhecem os tipos das propriedades padrão (`java.home` e `user.home` como caminhos,
-+       `os.arch` como `Architecture`, `java.class.version` como `Int`), e qualquer outra
-+       propriedade é lida como `Text` ou como qualquer tipo `Decodable in Text`. Uma propriedade
-+       não definida lança `System.Property.Error`.
-
-% 0 1 0 177527058cccd7cb1ffcc1302e3b247a
-
-@ 0 4 0 0070470d4ca239110f0f1ffe9c302a1e
-+         `System.properties.a.b.c[T]()` lê a propriedade `a.b.c`: cada acesso a membro estende um
-+         `System.Property.Access` com mais um segmento, e a aplicação final lê a propriedade do `System`
-+         em escopo por meio da instância de `System.Property` para aquele nome e tipo.
-+         `System.properties[T](t"a.b.c")` lê uma propriedade pelo nome em tempo de execução.
-
-@ 0 6 0 1894e886231bcdd703b36f0643d8df10
-+     entry .apply   lê uma propriedade pelo nome em tempo de execução, decodificada para o tipo pedido
-+         Precisa de um `System` e de uma instância de `System.Property` para o tipo: `Text`, ou qualquer
-+         tipo `Decodable in Text`. Lança `System.Property.Error` se a propriedade não estiver definida.
-+     entry .selectDynamic   inicia um nome de propriedade pontuado: `System.properties.user` é um `System.Property.Access["user"]`
-+   entry #apply   o valor de uma propriedade pelo nome, ou `Unset` se ela não estiver definida
-+       O único método abstrato, o texto cru. As leituras tipadas o chamam e decodificam o
-+       resultado.
-
-@ 0 13 0 17d15028cf7cf92713aa77270414d22d
-+   entry .Property   como uma propriedade do sistema, por seu nome pontuado, é decodificada para um tipo
-+     detail
-+         `name is System.Property of T` é a classe de tipos por trás de `System.properties.<name>[T]()`:
-+         para o nome literal da propriedade, ela sabe como ler (`#read`) o texto opcional como um `T`
-+         e o que fazer quando a propriedade falta. O companheiro tem instâncias para as propriedades
-+         padrão da JVM, de modo que cada uma é lida como seu tipo natural: `java.home`, `user.home` e
-+         `user.dir` como um caminho de qualquer tipo `Instantiable across Paths from Text`;
-+         `file.separator` e `path.separator` como `Char`; `os.arch` como `Architecture`;
-+         `java.class.version` como `Int` (`65` para o Java 21); e `java.version`, `java.vendor`,
-+         `java.vendor.url`, `java.runtime.version`, `line.separator`, `user.name`, `os.name` e
-+         `os.version` como `Text`. Qualquer outra propriedade é lida como `Text` (`.generic`) ou como
-+         qualquer tipo `Decodable in Text` (`.decoder`), e cada uma lança `System.Property.Error` por meio
-+         da `Tactic` em escopo se não estiver definida.
-
-@ 0 3 0 1b5d4232256739a200f1798d8125573b
-+         As instâncias padrão de tipo fixo entram em pânico, em vez de lançar um erro, quando a
-+         propriedade falta, já que uma JVM sempre as define; as genéricas, e `javaRuntimeVersion` e
-+         `javaClassVersion`, precisam de uma `Tactic[System.Property.Error]`.
-
-% 0 5 0 09dde1dd796deddd1ee27c5619d60faa
-
-% 0 4 0 002d7f567c2f732b1eb5f19cb0c83f14
-
-!         A property name which is a Scala keyword, such as `class` in `java.class.path`, is
-!         written in backticks.
-!     refer ambience.System
-!     entry .apply   makes a `System.Property` instance from a function on the property's text
-!         `System.Property[name, T](text => …)` is the instance which decodes a defined property with the
-!         function and panics if it is undefined; it is how the companion's fixed-type instances
-!         are written, and how a program declares the type of a property of its own.
-!     entry .generic   any property, as its raw text; raises `System.Property.Error` if undefined
-!     entry .decoder   any property, decoded to a type which is `Decodable in Text`; raises `System.Property.Error` if undefined
-!     entry .javaHome   `java.home`, as a path of any type
-!     entry .javaVersion   `java.version`, as text
-!     entry .javaVendor   `java.vendor`, as text
-!     entry .javaVendorUrl   `java.vendor.url`, as text
-!     entry .javaRuntimeVersion   `java.runtime.version`, as text (`21.0.2+13-LTS`); raises `System.Property.Error` if undefined
-!     entry .javaClassVersion   `java.class.version`, as the major class-file version (`65` for Java 21)
-!         The property is a decimal such as `65.0`; its integer part is what is wanted. Raises
-!         `System.Property.Error` if the property is undefined or does not parse.
-!     entry .fileSeparator   `file.separator`, as a `Char`
-!     entry .pathSeparator   `path.separator`, as a `Char`
-!     entry .lineSeparator   `line.separator`, as text
-!     entry .userName   `user.name`, as text
-!     entry .userHome   `user.home`, as a path of any type
-!     entry .userDir   `user.dir`, as a path of any type
-!     entry .osName   `os.name`, as text; `System.os` decodes it as an `Os`
-!     entry .osVersion   `os.version`, as text
-!     entry .osArch   `os.arch`, as an `Architecture`
-!     entry .Access   a partly-written dotted property name, extended by member access and read by application
-!       detail
-!           `System.properties.user` is a `System.Property.Access["user"]`; `.home` extends it to
-!           `System.Property.Access["user.home"]`, and `[Text]()` reads it. The name is carried in the
-!           type, so the `System.Property` instance is chosen by the full dotted name at compile time.
-!       entry #selectDynamic   extends the name by one dotted segment
-!       entry #applyDynamic   extends the name by one segment and reads the property in a single step
-!       entry #property   the dotted property name written so far, as a string
-!       entry #apply   reads the named property from the `System` in scope, decoded to the type argument
-!     entry .Error   raised when a property which was read is not defined
-!       detail
-!           Error `↯/s.62.1`: _the system property `property` was not defined_. Raised by the `generic`
-!           and `decoder` instances, and by `javaRuntimeVersion` and `javaClassVersion`, through
-!           the `Tactic[System.Property.Error]` in scope; also by other libraries which read a property
-!           they need, such as `LocalClasspath` reading `path.separator`.
-!       entry #property   the dotted name of the property which was not defined
-!     entry #read   decodes a property's optional text, given its name, to the instance's type
-!     entry #Self   the property's name, as a literal string type
 @ 0 44 0 1a3ba82970a78d291a0424d91c6c36c0
 +         Um nome de propriedade que é palavra-chave de Scala, como `class` em `java.class.path`, é
 +         escrito entre crases.
@@ -265,9 +57,11 @@ jiku 2 language
 +     entry #read   decodifica o texto opcional de uma propriedade, dado seu nome, para o tipo da instância
 +     entry #Self   o nome da propriedade, como um tipo string literal
 
-@ 0 5 0 17f6b139d2c8f20105a427726baf27f9
-+   entry .javaBaseSystem   as propriedades da JVM, de `java.lang.System.getProperty`
-+   entry .emptySystem   um sistema que não define propriedades
-+       Para um teste que não deve depender da JVM em que roda: toda leitura é `Unset`, então toda
-+       leitura tipada lança `System.Property.Error` ou, para as propriedades padrão de tipo fixo, entra em
-+       pânico.
+@ 0 7 0 139f049c5aaa05470b2098b31b2d8305
++       Um `TemporaryDirectory` nomeia um diretório como texto de `#directory()`, e `#path[T]` o
++       instancia como qualquer tipo de caminho. Os que se importam pelo nome estão no pacote
++       `temporaryDirectories`: `javaBaseTemporaryDirectory` lê o `java.io.tmpdir` da JVM,
++       `systemTemporaryDirectory` lê a mesma propriedade, mas exige um `System` em escopo, e
++       `environmentTemporaryDirectory` lê a primeira de `TMPDIR`, `TMP` e `TEMP` do `Environment`
++       em escopo. O `temporaryDirectory[Path on Linux]` de nível superior resolve o que está em
++       escopo para um tipo de caminho.

@@ -1,5 +1,35 @@
 jiku 2 language
 
+@ 0 15 0 0ea96aedf0812e2d19f9a3aa7ed0397e
++     **컬렉션.** `List`, `Sequence`, `Set`, `Map`, `Ledger`, `Array`는 stdlib의 멤버를
++     하나도 드러내지 않는 *불투명* 타입입니다. `Array`의 바탕은 JVM 배열이어서, 감싸는 데
++     비용이 들지 않습니다. `Sequence`는 Proscenium 자체의 트리이고,
++     `List`는 Proscenium 자체의 셀로 이루어진 연결 리스트이며, `Set`, `Map`, `Ledger`는
++     Proscenium 자체의 테이블입니다. `Buffer`와 `Queue`는 가변이며 배타적으로 보유합니다.
++     제자리에서 자라는 시퀀스와, 끝이 둘인 큐입니다. `Chain`은 Proscenium 자체의 지연
++     시퀀스로, 그 타입은 아직 평가되지 않은 부분이 무엇을 보유하는지 말해 줍니다. 그
++     컴패니언들은 생성(`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), 패턴 지원,
++     매크로 리프팅, 그리고 grep으로 찾을 수 있는 `stdlib` 브리지를 담습니다. 그 밖의 모든
++     연산(`map`, `filter`, `fold`, `head`, `at`, `size`, `sort`)은 위 계층의
++     라이브러리들(`murmuration`, `denominative`, `concordance`, `rudiments`)에 정의된
++     타입클래스 기반 확장이며, `import soundness.*`로
++     접근합니다. 전체적인 어휘가 부분적인 어휘를 대신합니다. `head`는 수신자가
++     `Populated`로 증명되지 않는 한 `Optional`을 반환하며, 이름과 달리 비용이 큰
++     연산(`List`나 `Chain`의 `size`)은 `dysasymptotics`에서의 이름 있는 임포트
++     뒤에 게이트되어 있습니다.
+
+@ 0 10 0 038cde5646ee32e40195b01c4bbe4403
++     불투명 컬렉션과 그 stdlib 형태 사이에는 어느 방향으로도 암시적 변환을 의도적으로
++     두지 않습니다. 변환은 멤버 선택에도 적용되므로 부분적인 API 전체를 조용히 되살려
++     놓을 것이기 때문입니다. stdlib이나 Java API로 건너갈 때는 `xs.stdlib`이라고 쓰며(모든
++     이음매를 grep으로 찾을 수 있게 하는 마커로, `List`는 복사하고 `Sequence`, `Set`, `Map`,
++     `Ledger`에 대해서는 뷰입니다), 돌아올 때는
++     컴패니언의 `from`이나 `.to(List)`를 씁니다. 가변 인자 스플라이스 `f(xs*)`는 각
++     컬렉션 옆에 있는 `Spreadable` given을 통해 불투명 컬렉션에 직접 동작합니다. 비용
++     게이트를 피하려고 `stdlib`을 쓰지 마십시오. `xs.stdlib.length`는
++     `dysasymptotics.linearSize`가 인정하려고 존재하는 바로 그 비용을 숨깁니다. 비용을
++     받아들일 수 있는 이유를 주석으로 남기고 게이트를 여십시오. 아니면 구조를 바꾸십시오.
+
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: 인자들의 리스트, 열두 개까지는 `Populated` 브랜드가 붙음
 +       하나부터 열둘까지 인자 수마다 고정 인자 수 오버로드가 하나씩 있어 `List[element] &
@@ -53,14 +83,16 @@ jiku 2 language
 +   entry .slice   두 `Int` 인덱스 사이의 요소들: `excerpt`를 위한 기본 연산
 +   entry .iterator   리스트에 대한 표준 라이브러리 이터레이터: `Traversable`을 위한 기본 연산
 
-!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
-!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
-!   entry .from   a sequence copied from any `IterableOnce`
-!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
-!       conversion for `.to(Sequence)`.
-!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
-!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
-!       The greppable bridge to a stdlib or Java API.
+@ 0 1 0 1f9ece848229d24007cceb9f49d4c4a9
++ entry .Sequence   Proscenium 자체의 트리인 불변 인덱스 시퀀스
+
+@ 0 6 0 14cf01bc380402f40dd6a01ee6a829da
++       `Sequence[element]`는 어느 위치에서든 읽기가 저렴하고 덧붙이기도 저렴하므로, `List`와
++       달리 인덱싱(`at`, `sec`, `ter`)과 `size`에 비용 인정이 필요 없습니다.
++       표준 라이브러리 `Vector`가 아니라 Proscenium 자체의 트리이며 설계는 `List`와 같습니다. 멤버는
++       보이지 않고, 어휘는 위의 타입클래스 확장에서 오며, 생성과 `stdlib` 브리지는 컴패니언에
++       있고, `Vector`와의 암묵적 변환은 어느 방향으로도 없습니다.
+
 @ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
 +   entry .apply   `Sequence(a, b, c)`: 인자들의 시퀀스, 열두 개까지는 `Populated` 브랜드가 붙음
 +   entry .empty   타입이 지정된 빈 시퀀스: `Sequence.empty[Int]`
@@ -68,19 +100,56 @@ jiku 2 language
 +       표준 라이브러리에서 되돌아오는 길이며, 유일한 길입니다. `Sequence`에는 `.to(Sequence)`를
 +       위한 `factory` 변환이 없습니다.
 +   entry .unapplySeq   `case Sequence(a, b)`: 패턴 지원
-+   entry .stdlib   복사 없이 얻는 내부의 `scala.collection.immutable.Vector`
-+       표준 라이브러리나 Java API로 가는 grep으로 찾을 수 있는 브리지입니다.
++   entry .build   `Sequence.build[Int] { buffer => … }`: 블록이 `Buffer`에 더한 것들의 시퀀스
++       블록은 배타적인 `Buffer`를 빌려 받으며, 블록이 쓴 것은 복사 없이
++       `Sequence`로 돌아옵니다.
++   entry .freeze   `Buffer`를 소비하고 그 요소들을 복사 없이 `Sequence`로 내놓음
++   entry .thaw   시퀀스를 복사하지 않고 그 시퀀스로 시작하는 `Buffer`
++       버퍼는 시퀀스의 트리를 공유하며, 트리의 각 부분은 그곳에 처음 쓸 때에만
++       복사하므로, 시퀀스 자체는 결코 바뀌지 않습니다.
++   entry .Shape   시퀀스가 요소를 보관하는 방식: 참조로, 또는 원시 타입의 배열에 박싱 없이
++       `apply`, `empty`, `from`, `build`, `map`의 컨텍스트 값입니다. 인라인 given
++       `Shape.shape`가 언제나 하나를 찾아 줍니다. 요소 타입이 알려진 곳에서는 `Int`, `Long`,
++       `Double`, `Float`, `Short`, `Char`, `Byte`, `Boolean`에 대해 박싱 없는 저장소이고,
++       타입 매개변수일 뿐인 곳에서는 참조입니다. 어느 쪽이든 시퀀스는 같은 방식으로 읽습니다.
++   entry .unboxed   모든 요소가 자신의 원시 타입의 배열에 보관되는지 여부
++   entry .gathering   `Sequence`를 만드는 stdlib `Factory`
++   entry .stdlib   `scala.collection.immutable.IndexedSeq`로서의 시퀀스, 아무것도 복사하지 않는 뷰
++       표준 라이브러리나 Java API로 가는 grep으로 찾을 수 있는 브리지입니다. `Vector`가 필요한
++       곳에서는 `sequence.stdlib.toVector`라고 쓰며, 이는 복사합니다.
 
-!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
-!   entry .empty   the empty set, typed: `Set.empty[Int]`
-!   entry .from   a set built from any `IterableOnce`, duplicates discarded
-!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
-!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 17 0 1caf419f4f58791f196315ea7f3c867a
++ entry .Buffer   제자리에서 자라는 가변 시퀀스, 배타적으로 보유함
++     `Sequence`의 가변 형태입니다. `Buffer[element]()`는 빈 버퍼를 만들고, `Sequence.build`는
++     블록에 버퍼 하나를 빌려 주며, `Sequence.thaw`는 시퀀스로 버퍼를 만듭니다. `add`는 요소를
++     끝에, `prepend`는 앞에 놓습니다. `read(index)`와 `buffer(index) = element`는 `Int`
++     인덱스로 읽고 교체하며 범위 밖에서는 예외를 던지는데, `probe(index, absent)`는 그런
++     경우에도 전역적입니다. `insert`, `remove`, `pull`, `truncate`, `clear`는 제자리에서
++     편집합니다. 배타적 참조 `Buffer[element]^`만 쓸 수 있습니다. `Sequence.freeze`는 버퍼를
++     소비하고 `snapshot()`은 버퍼를 계속 쓸 수 있게 둡니다. 둘 다 요소를 복사하지 않고 `Sequence`를 줍니다.
++
++ entry .Queue   끝이 둘인 가변 큐, 배타적으로 보유함
++     `Queue[element]()`는 빈 큐를 만듭니다. `add`는 요소를 뒤에 놓고 `take()`는 앞의 요소를
++     제거합니다. `prepend`는 요소를 앞에 놓고 `pull()`은 뒤의 요소를 같은 비용으로
++     제거합니다. `take`와 `pull`은 빈 큐에서 `NoSuchElementException`을 던집니다.
++     `queue(index)`는 앞에서 `index`자리 뒤에 있는 요소를 읽으며,
++     `probe(index, absent)`가 그 전역 형태입니다.
++
++ entry .Set   Proscenium 자체의 테이블인 불변 집합
+
+@ 0 7 0 18c71b6940f904e81c9b3e4e9790924e
++       `Set[element]`는 각 요소를 순서 없이 한 번씩 담으므로, 정렬하거나 발췌하거나 인덱싱할
++       수 없습니다. 그런 연산은 임의로 동작하는 대신 아예 없습니다. 위의 타입클래스 확장을 통해
++       포함 여부(`has`), 삽입(`:+`), 합집합(`concat`), `intersect`, `except`를 지원하며, 표준
++       라이브러리의 것처럼 요소에 대해 불공변입니다. 표준 라이브러리 `Set`이 아니라 Proscenium 자체의
++       테이블이며 설계는 `List`와 같습니다. 멤버는 보이지 않고, 생성과 `stdlib` 브리지는
++       컴패니언에 있으며, 암묵적 변환은 없습니다.
+
 @ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: 인자들의 집합, 중복은 버림
 +   entry .empty   타입이 지정된 빈 집합: `Set.empty[Int]`
 +   entry .from   임의의 `IterableOnce`로 만든 집합, 중복은 버림
-+   entry .stdlib   복사 없이 얻는 내부의 `scala.collection.immutable.Set`
++   entry .stdlib   `scala.collection.immutable.Set`으로서의 집합, 아무것도 복사하지 않는 뷰
 +   entry .factory   표준 라이브러리 컬렉션에 대한 `.to(Set)`로 `Set`을 만듦
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
@@ -96,81 +165,90 @@ jiku 2 language
 +   entry .map   요소들에 대한 함수 결과의 집합: `Mappable`을 위한 기본 연산
 +   entry .iterator   요소들에 대한 표준 라이브러리 이터레이터: `Traversable`을 위한 기본 연산
 
-@ 2 10 0 0bd3b876435c80bc1292938b8e483de6
-+ entry .switch   `value.switch { case … => … }`: 완전 해시로 케이스에 도달하는 `match`
-+     `match`의 케이스들을 받아, 코드가 컴파일되는 동안 그것들이 고정하는 상수의 완전 해시를
-+     찾으므로, 대상은 다른 케이스와 대조되지 않고 자신이 맞을 수 있는 단 하나의 케이스로
-+     갑니다. 각 케이스는 자신의 패턴, 바인딩, 가드를 그대로 유지하며, 도달한 케이스에 맞지
-+     않는 대상은 마지막 케이스가 모든 것에 매칭되면 그 케이스로 갑니다. 리터럴, `t"…"`
-+     텍스트, 열거형 케이스는 홀로 있든 튜플과 케이스 클래스 안에 있든 상수입니다. 해시할 수
-+     없는 케이스는 컴파일 오류이고, 해시할 가치가 없을 만큼 적은 케이스는 차례로
-+     매칭됩니다. 모든 값에 대한 확장이므로, 렉시컬 스코프에 있지 않은 `switch`라는 다른
-+     확장은 모두 가립니다. 그 이름의 멤버는 이것보다
-+     우선합니다.
+@ 0 1 0 00936fb4d8a2f47a1c6cf8915b62892d
++ entry .Map   Proscenium 자체의 테이블인, 키에서 값으로의 불변 맵
 
-@ 13 1 0 0aeb60549f7de37d0709b4c6e0b96007
-+ entry .Solvable   어떤 타입에 대해, 그 given을 찾지 못했을 때 무엇을 해야 하는지 알려 줌
+@ 0 8 0 11f2bc118dd43f36029ba3596d5054ed
++       `Map[key, value]`는 키와 값을 짝짓되, 반복 순서를 약속하지 않습니다(`Ledger`는 삽입
++       순서를 약속합니다). 위의 타입클래스 확장을 통해, 키가 없을 수 있으므로 `at`으로 키에 대한
++       값을 `Optional`로 읽고, `defines`로 키를 검사하고, `define`으로 추가하거나 대체하고,
++       `omit`으로 제거하며, `keys`(`Set`)와 `values`를 드러내고, 키는 유지한 채 값을 `map`합니다.
++       항목을 쌍으로 변환하는 것은 `remap`입니다. 표준 라이브러리 `Map`이 아니라 Proscenium 자체의
++       테이블로, 값에 대해 공변이며, 생성과 `stdlib` 브리지는 컴패니언에 있고, 암묵적 변환은
++       없습니다.
 
-% 14 1 0 0970be5d26d358661e3a45d0c80e0e11
+@ 0 21 0 0018d1b76a9ff55e151d220a0d82f895
++   entry .apply   `Map(k1 -> v1, k2 -> v2)`: 쌍들의 맵, 같은 키라면 나중 쌍이 이김
++   entry .empty   타입이 지정된 빈 맵: `Map.empty[Text, Int]`
++   entry .from   쌍들의 임의의 `IterableOnce`로 만든 맵
++   entry .stdlib   `scala.collection.immutable.Map`으로서의 맵, 아무것도 복사하지 않는 뷰
++   entry .factory   쌍들의 표준 라이브러리 컬렉션에 대한 `.to(Map)`로 `Map`을 만듦
++   entry .size   상수 시간에 구하는 항목의 개수: `Countable`을 위한 기본 연산
++       컴패니언의 기본 연산은 위의 타입클래스 인스턴스를 위한 평범한 메서드입니다. 호출 지점의
++       코드는 확장 어휘를 씁니다. `.read`는 없는 키에 대해 `null`을
++       주며, `Optional`을 반환하는 `at`은 `vacuous`를 아는 위쪽 라이브러리에 층을 이루어
++       있습니다.
++   entry .nil   맵이 비어 있는지 여부: 기본 연산
++   entry .defines   키가 있는지 여부: `Applicable`을 위한 기본 연산
++   entry .at   키에 대한 값, 부분적: 기본 연산
++   entry .read   키에 대한 값, 없으면 `null`: 기본 연산
++   entry .define   키를 값으로 설정한 맵: `Definable`을 위한 기본 연산
++   entry .omit   키를 뺀 맵: `Omissible`을 위한 기본 연산
++   entry .keys   `Set`으로서의 키들: 기본 연산
++   entry .values   `List`로서의 값들: 기본 연산
++   entry .concat   병합한 두 맵, 오른쪽 항목이 이김: 기본 연산
++   entry .map   각 값에 함수를 적용하고 키는 그대로 둔 맵: `Mappable`을 위한 기본 연산
++   entry .iterator   항목들을 쌍으로 도는 표준 라이브러리 이터레이터: `Traversable`을 위한 기본 연산
 
-@ 15 3 0 18e0648b03aa37380fa41ad19344e896
-+       컨텍스트 값으로 요청되는데, 작성자가 아는 이유로 종종 그 자리에 없는 타입은, 자신의
-+       컴패니언에 자신에 대한 `Solvable` 인스턴스를 두어 그럴 때 무엇을 해야 하는지
-+       알려 줍니다:
+@ 0 1 0 0c41a5fc19f926e60119b58f1c7be762
++ entry .Ledger   Proscenium 자체의 테이블인, 삽입 순서를 지키는 불변 맵
 
-% 19 1 0 06484b0d5b01cc52136d22bb1ea0fec4
+@ 0 8 0 0c86fffc6142847d060fe477b6a52e4c
++       `Ledger[key, value]`는 정확히 말해, 항목이 처음 추가된 순서대로 반복하기를 약속하는
++       `Map`이며, `Map`은 의도적으로 그렇게 하지 않습니다. Proscenium 자체의 테이블입니다.
++       항목들은 그 순서대로 한 줄로 놓이고 그 옆에 각 키가 어디 있는지에 대한 인덱스가 있으므로,
++       조회는 레저가 항목을 몇 개 담든 상수 시간이 걸리고, 편집은 `Map`에서처럼 레저를
++       복사합니다. 어휘는 `Map`의 것입니다. `at`, `defines`, `define`, `omit`, `keys`,
++       `values`, 그리고 순서를 보존하며 값에 대해 `map`합니다. `Ledger`는 `Map`이 아니며
++       맵으로 변환되지도 않습니다.
 
-% 20 1 0 08769bb6065cd42c17e71f9bc321a3fe
+@ 0 19 0 1a02fee0355897da03b6bfd3abf65ea7
++   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: 쌍들의 레저, 순서대로
++   entry .empty   타입이 지정된 빈 레저: `Ledger.empty[Text, Int]`
++   entry .from   쌍들의 임의의 `IterableOnce`로 만든 레저, 그 순서대로
++   entry .stdlib   `scala.collection.immutable.SeqMap`으로서의 레저, 아무것도 복사하지 않는 뷰
++   entry .factory   쌍들의 표준 라이브러리 컬렉션에 대한 `.to(Ledger)`로 `Ledger`를 만듦
++   entry .size   항목의 개수: `Countable`을 위한 기본 연산
++       컴패니언의 기본 연산은 위의 타입클래스 인스턴스를 위한 평범한 메서드입니다. 호출 지점의
++       코드는 확장 어휘를 씁니다.
++   entry .nil   레저가 비어 있는지 여부: 기본 연산
++   entry .defines   키가 있는지 여부: 기본 연산
++   entry .at   키에 대한 값, 부분적: 기본 연산
++   entry .read   키에 대한 값, 없으면 `null`: 기본 연산
++   entry .define   키를 값으로 설정한 레저, 키가 있으면 위치를 유지함: 기본 연산
++   entry .omit   키를 뺀 레저: 기본 연산
++   entry .keys   삽입 순서대로의 `List`로서의 키들: 기본 연산
++   entry .values   삽입 순서대로의 `List`로서의 값들: 기본 연산
++   entry .concat   병합한 두 레저, 오른쪽 항목이 덧붙거나 덮어씀: 기본 연산
++   entry .map   각 값에 함수를 적용하고 순서를 보존한 레저: 기본 연산
++   entry .iterator   삽입 순서대로 항목들을 도는 표준 라이브러리 이터레이터: 기본 연산
 
-% 22 1 0 16cceb25909e0b0f09a18816a3a067ec
+@ 0 12 0 16bf1140e673d04f130977070b116e65
++ entry .Sized   값의 타입 안에 있는 길이의 증명: `Array[Byte]^{} & Sized[512]`
++     고정 레이아웃 데이터(512바이트짜리 tar 헤더, 여덟 방위의 나침반 방위도)를 위한 `Populated`의
++     대응물입니다. `Sized[length]`는 세분화 `Any { type Length =
++     length }`이며, 세 가지 방법으로 발행됩니다. *리터럴* 개수를 받는 `Array.fill`과
++     `Array.tabulate`(그리고 `Data.fill`)는 생성 자체로 결과에 브랜드를 붙이고, 레이아웃을
++     고정하는 생산자는 결과에 브랜드를 선언하며, concordance의 `sized[n]`은 `occupied`가 비어
++     있지 않음을 기록하듯 값의 길이를 한 번 검사해 기록합니다. 그러면 길이보다 작은 리터럴
++     서수는 생성 자체로 한정됩니다. `Sized[n]` 수신자에 리터럴 서수로 `apply`하면 경계가 컴파일
++     타임에 결정되므로, 읽기는 항상 성공하고 범위를 벗어난 리터럴은 컴파일 오류가 됩니다.
++     길이는 타입 수준 `Int`이므로 `scala.compiletime.ops.int`가 증명들을 결합합니다. 크기가
++     정해진 두 배열의 `Array.concat`은 `Sized[left + right]`입니다.
 
-% 24 1 0 0f32608160c63e9d1ae9edcc6892ee0b
-
-% 25 1 0 1969682e38dc8ad61b2800d7bcab8bb6
-
-% 26 1 0 08a86c6d1948d8e8046cd7423cfe72d7
-
-% 27 1 0 1aeab248c86031361747f3a4ca6d670e
-
-@ 29 12 0 1af2d074fcf95db7059972ef7b70a248
-+       이 인스턴스는 그 타입 자체에 대한 탐색에서 결코 후보가 되지 않으므로, 무엇이 해석되는지는
-+       전혀 바꾸지 않습니다. 이를 읽는 것은 실패한 탐색을 설명하는 쪽뿐입니다. Frontier의 포괄
-+       given `explainMissingContext`는 찾던 것과, 후보들이 충족하지 못한 각 요구 사항의
-+       `Solvable`을 찾아, 그 텍스트를 메시지의 맨 앞에 둡니다. `@implicitNotFound`
-+       메시지와 달리 이 텍스트는 구성될 수 있습니다. 값이 없는 코드가 컴파일될 때 given에서
-+       읽히며, 이를 계산하려고 실행되는 것은 없으므로, given은 `transparent inline`이어야 하고
-+       그 텍스트는 인라인된 뒤에 리터럴이어야 합니다. 곧 그대로 적은 것이거나, 리터럴과
-+       `.name`으로 조합한 것이거나, 매크로가 계산한
-+       것입니다.
-+   entry .apply   `Solvable[self](text)`: 설명이 텍스트 하나인 인스턴스
-+   entry .name   `Solvable.name[subject]`: 타입을 적는 대로의 이름, 리터럴로
-+       given의 타입 매개변수처럼, 자신이 다루는 타입의 이름을 드는 텍스트를 위한 것입니다:
-
-% 41 1 0 13cc0921c5c0415105316a32f5d93b31
-
-@ 42 3 0 1a1c8cdcedb1af0b0a3fa0489dd3c97b
-+   entry .named   `.name` 뒤의 매크로
-+   entry #Self   인스턴스가 그 부재를 설명하는 타입
-+   entry #text   그 부재에 대해 무엇을 해야 하는지
-
-@ 46 9 0 14d5d9593b4348dc067ad1bdc2653a3c
-+ entry .Switchable   타입의 어떤 패턴이 `switch`가 해시할 수 있는 상수인지 말해 줌
-+     `T is Switchable`은 `switch` 매크로가 전개되는 동안, 케이스들에서 타입 `T`의 위치마다
-+     참조됩니다. `constant`는 패턴의 트리를 읽어, 그것이 상수이면 그것이 고정하는 단어를
-+     줍니다. `word`는 실행 중의 값에서 같은 단어를 계산하는 코드를 줍니다. 그리고 `cost`는
-+     두 정수의 비교 비용을 하나로 볼 때, 그런 상수의 검사 한 번이 `match`에 얼마의 비용을
-+     지우는지 말해 줍니다. 두 단어는 같은 값에 대해 일치해야 합니다. 인스턴스는 컴파일러가
-+     로드하여 실행하므로, 그 타입에 `switch`를 쓰는 코드보다 먼저 컴파일된 객체여야 합니다.
-+     컴패니언에는 정수 타입, `Char`, `Boolean`, `String`, 열거형의 인스턴스가 있고,
-+     `Text`에는 자체 인스턴스가 있습니다.
-
-@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
-+ entry .tailrec   다시 익스포트한 `scala.annotation.tailrec`
-+ entry .targetName   다시 익스포트한 `scala.annotation.targetName`
-+ entry .StaticAnnotation   다시 익스포트한 `scala.annotation.StaticAnnotation`: 사용자 애너테이션의 기반
-+ entry .missingContext   이름을 바꾼 `scala.annotation.implicitNotFound`: 누락된 given에 대한 메시지
-+     타입클래스나 given의 타입에 붙인 `@missingContext("…")`는 인스턴스를 찾지 못했을 때 보고되는
-+     오류를 정합니다.
-+ entry .uncheckedVariance   다시 익스포트한 `scala.annotation.unchecked.uncheckedVariance`
-+ entry .uncheckedCaptures   다시 익스포트한 `scala.annotation.unchecked.uncheckedCaptures`
-+ entry .uncheckedStable   다시 익스포트한 `scala.annotation.unchecked.uncheckedStable`
+@ 0 5 0 0443d6200b646b2e10b1be9efbca1eaf
++ entry .unexported   최상위 정의를 `soundness` 우산 패키지에서 의도적으로 빠지도록 표시함
++     단순 이름이 우산 패키지에서 다른 라이브러리의 이름과 충돌할 모듈, 확장 메서드, 도우미에,
++     또는 자기 라이브러리의 임포트를 통해 닿는 컴파일 타임 도우미나 내부 도우미에 붙이는
++     애너테이션입니다. 익스포트를 생성하는 도구가 이것을 읽고 애너테이션이 붙은 정의를
++     건너뜁니다.

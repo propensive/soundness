@@ -1,173 +1,147 @@
 jiku 2 language
 
-@ 0 7 0 084abd69a0e99f850c31206832f463d7
-+     Au-delà de la conversion, la bibliothèque offre `JsonPointer` (les chemins de la RFC 6901,
-+     écrits avec `jp"…"`), la position dans le code source de chaque valeur lorsque
-+     `parsing.trackPositions` est dans la portée (`locate` et `locateKey`), l'accès dynamique
-+     aux champs (`json.name`), autorisé par `dynamicAccess.dynamicJson` ou un bloc
-+     `dynamically[Json]`, des lentilles et des optiques sur les documents
-+     (`json.lens(_.a.b = …)`, avec `Each` et `Filter` du package `optics`), un `Json.NumberMode` qui
-+     décide du sort d'un nombre trop long pour un `Long` ou un `Double`, et `Json.Provider`, qui
-+     lit un document JSON Schema pendant la compilation du code et produit des enregistrements
-+     typés à partir du JSON qui lui correspond.
-
-!     - `jacinta.core` — `Json` and everything above; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
-!       the `j"…"` and `jp"…"` interpolators, and the choice packages `formatting`,
-!       `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` and `conversions`.
-!       Compiles for the JVM, Scala.js and Scala Native.
-!     - `jacinta.schema` — `JsonSchema`, a JSON Schema document derived from a Scala type or read
-!       from JSON, `verify`, which checks a `Json` against the schema of a type and returns it
-!       typed so that its fields navigate with compile-time checking, and the `@memo` annotation.
-!     - `jacinta.http` — JVM only: the `postables`, `servables` and `construables` packages, which
-!       send a `Json` as an `application/json` request body, serve one as a response, and read an
-!       API's JSON body as a `Json`.
-!     - `jacinta.time` — the `encodables`, `decodables` and `parsables` packages, which carry
-!       aviation's `Instant` and `Duration` as whole numbers of milliseconds.
-!     - `jacinta.staged` — `InlinableStager`, the compile-time machinery which lets a user-written
-!       `Inlinable` be evaluated as a generated parser is spliced; nothing in it is called by hand.
 @ 0 16 0 0460dede459c78b11156ac82c2fb2ca1
-+     - `jacinta.core` — `Json` et tout ce qui précède ; `JsonPointer`, `Json.NumberMode`,
-+       `Inlinable`, les interpolateurs `j"…"` et `jp"…"`, et les packages de choix
-+       `formatting`, `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` et
-+       `conversions`. Se compile pour la JVM, Scala.js et Scala Native.
-+     - `jacinta.schema` — `JsonSchema`, un document JSON Schema dérivé d'un type Scala ou lu
-+       depuis du JSON ; `verify`, qui vérifie un `Json` par rapport au schéma d'un type et le
-+       renvoie typé, de sorte que ses champs se parcourent avec vérification à la compilation ;
-+       et l'annotation `@memo`.
-+     - `jacinta.http` — JVM uniquement : les packages `postables`, `servables` et
-+       `construables`, qui envoient un `Json` comme corps de requête `application/json`, en
-+       servent un comme réponse, et lisent le corps JSON d'une API comme un `Json`.
++     - `jacinta.core` — `Json` et tout ce qui précède ; `JsonPointer`,
++       `Json.NumberMode`, `Inlinable`, les interpolateurs `j"…"` et `jp"…"`, et
++       les packages de choix `formatting`, `numberModes`, `optionalityOptions`,
++       `discriminables`, `dynamicAccess`, `conversions`, `performanceTuning` et
++       `equalities`. Se compile pour la JVM, Scala.js et Scala Native.
++     - `jacinta.schema` — `JsonSchema`, un document JSON Schema dérivé d'un type
++       Scala ou lu depuis du JSON ; `verify`, qui vérifie un `Json` par rapport au
++       schéma d'un type et le renvoie typé, de sorte que ses champs se parcourent
++       avec vérification à la compilation ; et l'annotation `@memo`. JVM uniquement.
++     - `jacinta.http` — les packages `postables`, `servables` et `construables`, qui envoient
++       un `Json` comme corps de requête `application/json`, en servent un comme réponse, et
++       lisent le corps JSON d'une API comme un `Json`, et `detectables`, qui en reconnaît un.
 +     - `jacinta.time` — les packages `encodables`, `decodables` et `parsables`, qui
 +       représentent les `Instant` et `Duration` d'aviation en nombres entiers de millisecondes.
-+     - `jacinta.staged` — `InlinableStager`, la machinerie de compilation qui permet d'évaluer
-+       un `Inlinable` écrit par l'utilisateur pendant qu'un analyseur généré est inséré par
-+       splice ; rien n'y est appelé à la main.
++     - `jacinta.staged` — `InlinableStager`, la machinerie de compilation qui permet d'évaluer un `Inlinable` écrit
++       par l'utilisateur pendant qu'un analyseur généré est inséré par splice ; rien n'y est appelé à la main.
 
-% 0 1 0 1c174a06f50eb4071ac26f5283fbc0a3
+@ 0 8 0 1a500c27a171855e1a086f2777328864
++     Presque tout est exporté vers le package parapluie `soundness`, et chaque package de
++     choix d'ici fusionne avec le package du même nom du parapluie. Les packages de choix
++     contiennent des *givens*, et `import soundness.*` n'importe pas les givens ; chacun
++     s'importe donc par son nom : `import formatting.indentedJsonFormatting`,
++     `import numberModes.doubleNumberMode`, `import discriminables.jsonByKindDiscriminable`,
++     `import dynamicAccess.dynamicJson`, etc. Le `Json.Formatting` est le given que la plupart
++     du code doit choisir, puisque `show`, `emit` et les givens HTTP en ont tous besoin.
++     `Bcd`, `Inlinable`, `jsonSchematics` et `Parser` ne sont pas exportés, et s'importent depuis `jacinta`.
 
-@ 0 4 0 06c6636bdbbe1992048c6ccc560e7bb1
+@ 0 6 0 090dcddbbee5f6a015d1abfb8f782494
++       **Parcours et mise à jour.** `json(t"key")` et `json(index)` sélectionnent un champ ou un
++       élément (`#apply`). Avec `dynamicAccess.dynamicJson` importé, un champ se lit comme un
++       membre, `json.name`, se modifie avec `json.name = value` et se supprime avec
++       `json.name = Unset` (`#selectDynamic`, `#updateDynamic`) ; un document passé par `verify`
++       contre un type parcourt ses champs avec vérification à la compilation et n'a besoin
++       d'aucun import de ce genre. Les mises à jour plus profondes s'écrivent avec
++       `json.lens(_.a.b = …)` du package `optics`.
+
+@ 0 5 0 0c7cbad11da316b213928e3e32d27d61
 +     detail
-+         Un nombre d'environ quinze chiffres au plus s'analyse en `Long` ou en `Double` ; un nombre
-+         plus long devient un `Bcd` (tous les chiffres conservés) sous le `Json.NumberMode` par défaut.
-+         La forme `Int` est un petit décimal codé en binaire *compacté*, d'au plus sept quartets,
-+         et non un entier ; c'est pourquoi `Json(int)` élargit un `Int` en `Long` au lieu de le
-+         stocker brut.
++         L'instance `Interpolable` pour `Json`. Le littéral est analysé à la compilation, et une
++         erreur de syntaxe est signalée au caractère fautif. Un trou `$x` substitue toute valeur
++         `Encodable in Json` ; `$xs*` dans un tableau insère chaque élément d'une collection (un
++         `Iterable`, ou un littéral `List(…)` marqué) ; un trou `$map` parmi les champs d'un objet
++         fusionne une `Map[Text, Json]` dans l'objet. Voir `jacinta.j`.
 
-@ 0 7 0 11deb900111295530d229cbf1567433d
-+         Les prédicats sont plus fins que les primitives : `.isLong` et `.isDouble` distinguent les
-+         deux représentations numériques, `.isBcd` et `.isSmallBcd` les deux représentations
-+         compactées, et `.isNumber` couvre les quatre. Les accesseurs lèvent
-+         `Json.Error(NotType(found, expected))` pour un nœud du mauvais genre, et `Absent` pour un
-+         nœud absent. `Json.Ast` est aussi un `Parse.Format` de zephyrine, ce qui lui donne les types
-+         `Position` et `Issue` que porte toute erreur d'analyse. Les analyseurs de bas niveau de
-+         `.parse` construisent un arbre à partir d'octets ; la lecture ordinaire passe par
-+         `read[Json]`.
+@ 0 1 0 1a3219166f89e1b41cb8bee8a51b1238
++   entry .embeddable   une ressource JSON embarquée comme le code qui construit sa valeur : `resource.embed[T in Json]`
 
-@ 0 4 0 19899fef3e2ce71a1cf8b513a63324ff
-+       detail
-+           Quatre surcharges, chacune prenant le `Json.NumberMode` dans la portée et levant
-+           `Parse.Error` : sur une seule `Data` ou un `Iterator[Data]` consommé, chacune avec ou
-+           sans `holes`, qui admet les marqueurs de trous de l'interpolateur `j"…"`. Le moteur
-+           sous-jacent de `read[Json]` ; la lecture publique passe par les instances `Aggregable`.
-
-@ 0 4 0 034ccd38aa6d8b9a1f38f21eaecd43b8
-+       detail
-+           La `Parse.Format.Position` du JSON : `#line` et `#column` commencent à 1 ; `#span` est
-+           l'intervalle commençant à 0. Une `Parse.Error` en porte une pour la faute, et
-+           `json.locate(pointer)` en renvoie une pour une valeur d'un document suivi, couvrant
-+           toute la valeur.
-
-@ 2 1 0 01809f8c7ab21c4e027f79ed78853e49
-+   entry .NumberMode
-+     info
-+         ce que devient un nombre JSON trop long pour le chemin rapide de l'analyseur
-
-% 3 1 0 166f97b7d3b091e1038c0aa09d53c1f3
-
-@ 4 3 0 0f1cfd4216240b7e14640f3f383605c6
-+         Un nombre d'environ quinze chiffres au plus est décodé de la même façon quel que soit le
-+         mode, en `Long` ou en `Double`. Le mode décide du reste, et c'est un given choisi en
-+         important par son nom l'un de ceux du package `numberModes` ; `.default` est `Full`.
-
-@ 8 8 0 106572d0b53ec5ac08f15afd55292a4a
-+         `Full` conserve chaque chiffre, en les accumulant sous forme de décimal codé en binaire
-+         (`Bcd`) au prix d'une allocation pour ce nombre : c'est le défaut, car perdre des chiffres
-+         silencieusement n'est pas le bon comportement par défaut. `Double` abandonne le
-+         dépassement et calcule un `Double` IEEE-754 à partir des premiers chiffres — ce que font
-+         Jawn, Circe, Jsoniter et Jackson — pour une comparaison de débit à armes égales, ou pour
-+         des données dont on sait qu'elles restent dans la plage d'un double. `Bcd` abandonne lui
-+         aussi le dépassement mais émet l'accumulateur compacté brut comme `Long`, sans aucune
-+         allocation : le `Long` porte des quartets BCD plutôt que la valeur du nombre, et ces
-+         nombres doivent donc être traités comme opaques.
-
-% 17 1 0 0c91f08959419621012ec6ba64f070f6
-
-% 18 1 0 00f04535b878ffe500e12bc7492a0a2b
-
-% 19 1 0 05855192b29249981374ec2de4ef0f41
-
-% 20 1 0 1166fddcb0d3d9a70082f73104222e09
-
-% 21 1 0 10709448be7f3f6408012e5cc2248257
-
-% 22 1 0 0118f225439e42fe1b1acc63036c2783
-
-% 24 1 0 1101cc5f7903719201b25fc5585dbe86
-
-% 25 1 0 1b6fdaf46b16a0fe0110a0d11f7ae6e6
-
-% 26 1 0 0a4a1dcf920c059e06045cf1b12d9b49
-
-% 27 1 0 1a1a23dbd8393cf80eade42d32b5f8a0
-
-% 28 1 0 0f30ce2b3208e78c07141c51bcd4ae72
-
-% 29 1 0 174708881f1597f2011ae43999130312
-
-% 31 1 0 1c5578ab4f4122671108a9ac643dec57
-
-% 32 1 0 0582cdea25e759721cfeb83781878f29
-
-% 33 1 0 1c41cf6a8e19f65a0a6c6b41122e6ac3
-
-% 34 1 0 082e4dafc9b080e7046b724fe54f13c5
-
-@ 35 1 0 0ed6811fa57ce48b1173dcf5183bfc25
-+     entry .default
+@ 0 1 0 0e131979379004940a0650ebe00e81ae
++     entry .staged
 +       info
-+           le mode dans la portée quand aucun n'est importé : `Full`
++           un analyseur monomorphe généré à la compilation, sans machinerie interprétative à
++           l'exécution
 
-! entry .Json1   the mixin holding the direct-path givens of `Json`'s companion
-@ 0 1 0 166d4d95404be3d113b5d559d46516c4
+@ 0 7 0 1e8a1db1c716b6651779530ced365cb4
++     detail
++         La classe de types que la dérivation de produit résout pour chaque champ :
++         `Json.Field(parsing)` adapte n'importe quel `Json.Parsing` (`.apply`). Ses instances sont
++         `.fieldOptional`, `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence`
++         et `.fieldMap` pour les cas élément par élément, et `.field`, le repli universel, de sorte
++         que les produits imbriqués s'analysent directement même là où seul le type extérieur a
++         fait ce choix. Délibérément pas un sous-type de `Json.Parsable`, et pas destiné à un autre
++         usage que l'écriture d'un analyseur de champ.
+
+@ 0 1 0 1577b821f246487b1d3c37777ca4fd11
++   entry .Tuning   si l'analyseur parcourt le reste d'une longue chaîne avec des vecteurs : `Scalar` ou `Simd`
+
+% 1 1 0 1f5586b851ffd50b104d3f9bfde724b2
+
+@ 0 6 0 06dedcb713d3e58501248354804bd82e
++         Les 64 premiers octets d'une chaîne sont toujours parcourus un mot à la fois. Sous
++         `Simd`, le reste d'une chaîne plus longue est parcouru avec des instructions
++         vectorielles, ce qui est plus rapide là où les chaînes atteignent des centaines d'octets
++         et un peu plus lent là où ce n'est pas le cas ; le résultat est le même dans les deux
++         cas. `.default` est `Scalar`, et `performanceTuning.simdJsonParsing` sélectionne `Simd`.
++     entry .default   le réglage dans la portée quand aucun n'est importé : `Scalar`
+
+! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
+@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
 + entry .Json1
 +   info
 +       le mixin contenant les givens du chemin direct du compagnon de `Json`
 
-@ 0 3 0 119a24f2f47f21921b29da5d569d92db
-+   detail
-+       `export hypotenuse.Bcd`. Un nombre ayant plus de chiffres que ne peut en contenir un
-+       `Long` ou un `Double` s'analyse en `Bcd` sous le `Json.NumberMode` par défaut, et
-+       `Json.Ast.bcd` lit tout nombre sous cette forme. Sa propre page se trouve dans le package
-+       `hypotenuse`.
+@ 0 1 0 04e244cf5189a77a1230044869583360
++   entry #fieldSequence
++     info
++         lit directement un champ `Sequence[T]`
 
-@ 0 1 0 1765879ee665c91f14ec2d98769f6625
-+ entry .numberModes
+@ 0 1 0 1965baa1c6409e5e128be5a7a96db53d
++ entry .performanceTuning   les deux `Json.Tuning`, chacun un given à importer par son nom
+
+% 1 1 0 1fbda552a2f63e5119f76dd69584b113
+
+@ 0 4 0 10b468d63ea928d81e40732bb1ede8ef
++       Si l'analyseur parcourt ce qui reste d'une longue chaîne avec des vecteurs :
++       voir `Json.Tuning`. Sans import, la valeur par défaut est `Scalar`.
++   entry .simdJsonParsing   `Json.Tuning.Simd` : le reste d'une longue chaîne parcouru avec des vecteurs
++   entry .scalarJsonParsing   `Json.Tuning.Scalar`, la valeur par défaut : la rétablit là où `simdJsonParsing` est importé
+
+@ 0 1 0 051faaa658b949e9015affafcc566003
++ entry .equalities   une autre manière de comparer deux valeurs `Json`, un given à importer par son nom
+
+% 1 1 0 16ef6cb05efce6a9008a366544fc6c0d
+
+@ 0 3 0 08544941b1cd23880d1432048c2588c7
++       Sans import, deux documents sont égaux quand leurs valeurs le sont, quel que
++       soit l'ordre de leurs clés et quelle que soit la façon dont un nombre est écrit.
++   entry .representationalJsonEquality   `Json is Discernible` par représentation : un nombre tel qu'il est conservé, les clés d'un objet dans l'ordre
+
+@ 0 1 0 1a44eb1b735f3f96025b09c76ca22f74
++ entry .postables   envoie un `Json` comme corps de requête `application/json`
+
+@ 0 1 0 08a91109adea52ee14e20b466a0a5516
++ entry .servables   sert un `Json` comme corps de réponse `application/json`
+
+@ 0 1 0 0534e318e121d21400ffdfff372e3177
++ entry .construables   lit un corps d'API de type de média `application/json` comme un `Json`
+
+@ 0 1 0 044ee82af415b40a1cb09f90ac78c41e
++ entry .detectables   reconnaît un contenu comme de l'`application/json` à la façon dont il s'ouvre
+
+@ 0 4 0 18a78954a3ddaeab1dfdae11388fdb4f
++   detail
++       `jacinta.http`. JSON ne réserve aucune signature ; une correspondance est donc plausible plutôt que certaine.
++   entry .jsonDetectable   `"application/json" is Detectable` : un contenu dont le premier octet après les blancs est `{` ou `[`
++       Un document qui est une chaîne, un nombre ou un littéral nu n'est pas reconnu.
+
+@ 0 1 0 1b1184b415bfd3831b6d71e749d9c5dd
++ entry .InlinableStager
 +   info
-+       les trois `Json.NumberMode`, chacun un given à importer par son nom
++       le compilateur de mise en étapes à la compilation derrière `Inlinable.parsable`
 
-@ 0 3 0 195fc6b83900e3411e0deb37fa645673
-+   detail
-+       Comment s'analyse un nombre trop long pour un `Long` ou un `Double` : voir `Json.NumberMode`.
-+       Sans import, le défaut est `fullNumberMode`.
+@ 0 1 0 1f61abe94157ad5a1e28de95b37c1843
++ entry .Inlinable
++   info
++       un générateur de code à la compilation pour l'analyseur et l'afficheur JSON d'un type,
++       composés en un seul analyseur à plat
 
-@ 0 7 0 09cee1f4520e46681bc769fdcdea1850
-+       Ce qu'il produit est un `Json.Ast` : une `String`, un `Long`, un `Double`, un `Bcd` (pour
-+       les nombres de plus de quinze chiffres, selon ce que dit le `Json.NumberMode` dans la portée),
-+       `true`/`false`, `Json.JsonNull`, un `Array[Any]` pour un objet ou un tableau mixte, et un
-+       `Array[Int]` ou `Array[Long]` compacté pour un tableau composé uniquement de petits
-+       nombres, qui se décode vers les mêmes valeurs que la forme boxée mais ne coûte qu'une
-+       allocation. Les clés d'objet d'au plus seize octets ASCII sont internées via un cache par
-+       thread, de sorte qu'une forme d'enregistrement répétée d'un document à l'autre réutilise
-+       ses chaînes de clés.
+% 0 1 0 19e2fbf3bc6634f70c5c5ed51d56cd44
 
-% 0 1 0 1efa772a329f60af05dcc3c855f4b29f
+@ 0 1 0 11d623d6593623bf06117d31fa1a8270
++ entry .verify
++   info
++       vérifie un document par rapport au schéma d'un type et le retype, pour parcourir ses
++       champs avec vérification à la compilation

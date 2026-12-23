@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 17e0c394eccd67b90d72a3c6cf3f4387
++ Robi to dla całego projektu przy każdym budowaniu i nie męczy się, gdy projekt rośnie. 149
++ bibliotek Soundness współdzieli jedną przestrzeń nazw, w której każda publiczna nazwa znaczy
++ jedno, a każda [sygnatura uczciwie mówi](honest-signatures.md), czego potrzebuje. To własności
++ całości i utrzymać je może tylko coś, co czyta całość.
+
+@ 0 3 0 18ca874e7c4f73701a9505f5c1375daf
++ **Czas kompilacji rośnie wraz z programem.** Sprawdzanie wszystkiego trwa dłużej niż
++ niesprawdzanie niczego i duży projekt na nie czeka. Budowanie przyrostowe ogranicza ten koszt,
++ ale go nie usuwa.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1cd73209c522651e0396b9575eac9689
++ Zgłaszany w czasie kompilacji przez makro `simd` z Phalanx, gdy pętla po kursorze lub strumieniu
++ wymaga, by wszystkie jej elementy były dostępne naraz.

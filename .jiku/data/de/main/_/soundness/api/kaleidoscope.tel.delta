@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 10 0 04a7a8ef51171eb307dcdf233c45eeb1
++     Eine Regex ist mit ihrer **Engine** als `Form` einer `Regex in JavaBaseRegex` oder einer
++     `Regex in Re2` getaggt, und die Typklasse `Regex.Engine` für diese Form führt den Abgleich
++     durch. Der Standard ist `JavaBaseRegex`, das `java.util.regex` der Plattform, dessen
++     Backtracking jedes Konstrukt seiner Syntax akzeptiert, bei einem pathologischen Pattern und
++     einer pathologischen Eingabe aber exponentielle Zeit brauchen kann. `Re2` ist die
++     Automaten-Engine von Praxinoscope, die in linearer Zeit zur Eingabe abgleicht und die
++     Konstrukte, die ein Automat nicht ausdrücken kann (Rückverweise, Lookaround, possessive
++     Quantoren, atomare Gruppen), ablehnt, bei einem Literal schon zur Kompilierzeit. Die Engine
++     eines Literals wird gewählt, indem ein `Regex.Backend`-Given aus dem Paket `regexBackends`
++     namentlich importiert wird, da `import soundness.*` keine Givens importiert; eine zur
++     Laufzeit gebaute `Regex` wird mit `Regex#re2` neu getaggt.
+
+@ 0 8 0 015732e6ebb8e9ca0d0c9c77e90593db
++     Innerhalb von `r"…"` ist ein Backslash ein Backslash — es gilt nur das eigene Escaping des
++     regulären Ausdrucks, daher ist eine literale Klammer `r"\("` —, und `$` wird `$$`
++     geschrieben, um sich selbst zu bedeuten. Ein Pattern, das sich nicht parsen lässt, ist ein
++     Kompilierfehler, der den Grund nennt und auf das fehlerhafte Zeichen zeigt,
++     _↯/s.34.1.1 the regular expression could not be parsed because a
++     capturing group was not closed_; ein `$name` ohne folgende Gruppe ergibt
++     _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_. Unter
++     `regexBackends.re2` wird das Pattern außerdem gegen die RE2-Teilmenge geprüft, daher wird
++     ein Rückverweis oder ein Lookaround zur Kompilierzeit abgelehnt statt bei seiner ersten
++     Verwendung.
+
+@ 0 7 0 05003d65a1417e86079619438d5a6a48
++       Die beiden Engines stimmen für jedes Pattern, das beide akzeptieren, darin überein, welche
++       Eingaben treffen, wo ein Treffer beginnt und endet und was jede Erfassungsgruppe bindet.
++       Sie unterscheiden sich darin, was sie akzeptieren: `java.util.regex` nimmt Rückverweise,
++       Lookaround, possessive Quantoren und atomare Gruppen an und kann bei einem pathologischen
++       Pattern exponentielle Zeit brauchen; RE2 lehnt diese Konstrukte zur Kompilierzeit ab, ist
++       linear in der Eingabe und bietet zusätzlich die Analysen `subsumes` und `intersects` auf
++       einer `Regex in Re2`. Der Import hat einen Geltungsbereich wie jeder andere, daher kann ein
++       Block einer Datei RE2 verwenden, während der Rest beim Standard bleibt.
+
+@ 0 5 0 114367b99347102915e6556d8e77c64f
++   entry .apply   parst einen Text als regulären Ausdruck für die Engine `java.util.regex`
++       `Regex(text)` ist `Regex.parse(List(text))`: eine `Regex in JavaBaseRegex` ohne erfasste
++       Gruppen, oder `Regex.Error`, ausgelöst über eine `Tactic[Regex.Error]`, wenn sich der Text
++       nicht parsen lässt. Für ein Pattern, das beim Schreiben des Codes bekannt ist, prüft
++       `r"…"` es stattdessen zur Kompilierzeit.
+
+@ 0 17 0 1fff1750d09822de10b3125de4c167b7
++       Der Parser lehnt eine nicht geschlossene Gruppe, ein verirrtes `)`, eine leere Zeichenklasse `[]`,
++       eine fehlerhafte Wiederholung `{n,m}`, ein Maximum unter dem Minimum oder gleich null und eine
++       erfasste Gruppe innerhalb einer sich wiederholenden Gruppe (`Uncapturable`) ab, die keine feste Menge
++       von Variablen binden kann. Danach prüft das Makro `r"…"` das Ganze mit `java.util.regex.Pattern` und
++       meldet jede weitere Ablehnung als `InvalidPattern`; `parse` selbst nimmt keine solche Prüfung vor.
++   entry .unsafeFrom   baut eine Regex aus Teilen, deren Parsbarkeit schon bekannt ist, ohne Fehlerkanal
++       `Regex.unsafeFrom(parts)(using Unsafe)` ist `parse` mit verworfenem `Regex.Error`, für Teile,
++       die ein Makro bereits validiert hat: Die `r"…"`-Extraktoren rufen es bei jedem Abgleich auf.
++       Das gelöschte `Unsafe`-Token markiert, dass der Aufrufer, nicht das Typsystem, die Gültigkeit
++       der Teile zusichert; ein Teil, der sich nicht parsen lässt, wirft eine Exception.
++   entry .makePattern   stellt einen Gruppenbaum wieder als Pattern-Text dar, seine Gruppen benannt oder einfach geklammert
++       Der Renderer hinter `#capturePattern`: durchläuft `todo` (die Gruppen von `pattern` vom Offset
++       `last` bis `end`) und hüllt jede in Klammern — benannt `(?<gN>…)` mit hochzählendem `index`, wenn
++       `named` wahr ist, einfach `(…)`, wenn es falsch ist — und eine quantifizierte Gruppe in ein
++       zweites, inneres Paar. Gibt den nächsten Gruppenindex und den dargestellten Text zurück. Es ist
++       für die Verwendung durch die Engines öffentlich; ein Programm liest stattdessen `#capturePattern`.
++   entry .Engine   die Typklasse, die eine `Regex` einer gegebenen `Form` abgleicht: `java.util.regex` oder RE2

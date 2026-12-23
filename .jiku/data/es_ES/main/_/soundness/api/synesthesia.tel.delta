@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 8 0 15480b494779bb56035be71f9fd15b83
++         `Mcp.Interface#prompts/get` convierte un mensaje `Discourse.Human` en un `TextContent`
++         de `User` y un mensaje `Discourse.Agent` en uno de `Assistant`.
++     entry #role   quién habla, como `Role`
++     entry #content   lo que se dice, como un `ContentBlock`
++   entry .GetPrompt   la respuesta a `prompts/get`: una descripción y los mensajes
++     entry #description   una descripción del prompt, si se indica
++     entry #messages   los mensajes, como una lista de `PromptMessage`
++   entry .CallTool   la respuesta a `tools/call`: contenido, contenido estructurado y si es un error
+
+% 0 1 0 060ecc7916f3810e161a922ba829a96e
+
+@ 0 5 0 03eeb29fec9773b01cb295a922aa9eeb
++         `User` y `Assistant`, codificados como `user` y `assistant`; `Mcp.Interface` convierte
++         un mensaje de prompt `Discourse.Human` en uno `User` y un mensaje `Discourse.Agent` en
++         uno `Assistant`.
++     entry .encodable   escribe `user` o `assistant`
++     entry .decodable   lee `user` o `assistant`, y lanza `Json.Error` ante cualquier otra cosa
++   entry .ContentBlock   un bloque de contenido: texto, una imagen, audio, un enlace a un recurso o un recurso incrustado
+
+% 0 1 0 0d302fe6596c44601a1b3fdb0514d7fd
+
+@ 0 2 0 18fd9afa871543bb035cea7d04408be4
++ entry .agent   el interpolador `agent"…"`: un mensaje `Agent`, con las sustituciones mostradas como texto
++     Como `human"…"`, pero construye un `Discourse.Agent`: la parte del asistente en la
++     conversación de un prompt.
+
+@ 0 8 0 08738e51e5d74e34117b99d883844827
++       No son para uso directo: el objeto existe para que las macros tengan un lugar estable.
++   entry .prompt   la macro que hay detrás de `human"…"` y `agent"…"`
++       Concatena las partes literales con la representación `Showable` de cada sustitución e
++       inserta un `Discourse.Human` o un `Discourse.Agent`.
++   entry .spec   la macro que hay detrás de `Mcp.Specification.mcpSpecification`
++       Lee los métodos `@tool`, `@resource` y `@prompt` de un tipo de servidor (incluidas las
++       anotaciones de los métodos sobrescritos), deriva sus esquemas e inserta una
++       `Mcp.Specification` con los listados y el despacho.

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 0fab8a7b130589d711a26ef28c7063b8
++   entry #/   이 경로의 자식: 이름 하나를 더하며, 경로에 플레인이 있으면 그에 대해 검사됨
++       자식은 리터럴 문자열, `Text`, `Name`, 또는 `Navigable` 인스턴스를 가진 모든 값(`Uuid`,
++       JSON 포인터의 `Ordinal`)일 수 있습니다. 자식이 경로의 플레인에서 `Admissible`이면 결과는
++       플레인에 머물고 이름이 검사됩니다(리터럴은 컴파일 타임에, 런타임 텍스트는
++       `Tactic[Path.Error]`를 통해). 그렇지 않으면 결과는 플랫폼 중립이며, 자식의 싱글턴 타입이
++       `Topic`에 추가됩니다.
+
+@ 0 5 0 1f5b2cb29355dc1609063028ab9585aa
++       `value is Admissible on plane`은 `Path#/`, `Path#peer`, `on`이 이름을 추가할 때, `plane`
++       위 경로의 이름이 될 텍스트를 검사합니다. 리터럴 문자열은 컴파일 타임에 플레인의
++       `Nominative` 규칙에 대해 검사되므로(`.admissible`) Linux에서 `% / "fo/o"`는 컴파일되지
++       않습니다. 런타임 `Text`는 이미 플레인의 `Name`이 아닌 한 추가될 때 검사되며, 스코프의
++       `Tactic[Path.Error]`를 통해 `Path.Error`를 발생시킵니다(`.text`).
+
+@ 0 4 0 1e6e5539857be2e41b142c733ca23aff
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 `Path` 컴패니언의 확장 `toward`와
++       `conjunction`이 스플라이스하는 컴파일 타임 경로 연산을 담고 있습니다.
++   entry .toward   `Path.toward` 뒤에 있는 매크로: 두 경로 사이의 상대 경로, 가능하면 정적으로
++   entry .conjunction   `Path.conjunction` 뒤에 있는 매크로: 두 경로의 공통 조상, 가능하면 정적으로

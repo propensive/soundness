@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 0ccd0a552f093a08147bef5c618d0041
++ Dimunculkan pada waktu kompilasi oleh makro `probe` milik Rudiments, yang sengaja menghentikan
++ kompilasi untuk melaporkan tipe sebuah ekspresi yang telah di-dealias dan diperlebar.
+
+@ 0 2 0 1770af8246e6f2e21c31f23db16f5984
++ `probe[target]` ada untuk men-debug inferensi tipe; makro ini tidak pernah berhasil — tujuannya
++ adalah mencetak tipe tersebut pada waktu kompilasi.

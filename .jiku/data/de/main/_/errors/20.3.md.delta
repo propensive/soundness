@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 120e7635c98715ae036ea21de6696405
++ Wird zur Kompilierzeit vom Makro `check` von Vacuous ausgelöst, wenn der Typparameter kein
++ `Optional` ist.

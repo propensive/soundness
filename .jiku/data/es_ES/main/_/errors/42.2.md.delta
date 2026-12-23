@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 11f4f3f4b8f3964304dcba21142c9a5b
++ Lo lanza en tiempo de compilación la macro de literales ASCII de Gossamer cuando el carácter no
++ está en el rango ASCII.

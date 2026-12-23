@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 11 0 0f94398b6f18ebc811c165d8a54b5e33
++       O resultado da sobrecarga que reconhece o formato é um `Raster` simples, sem fantasma de
++       forma: o formato é um fato de tempo de execução, então é preciso dar um ao raster com
++       `to[Png]` antes de gravá-lo.
++   entry .streamable   grava um `Raster in <format>` como os bytes do formato, como `raster.read[Data]`
++       O given que torna `Streamable by Data` um raster com fantasma de forma: ler um `Raster in Png`
++       como `Data` o codifica por meio do codec de `Png`, e o mesmo raster lido por meio de `to[Jpeg]`
++       é codificado como JPEG. Ele precisa de um `<format> is Rasterizable` no escopo, que o objeto
++       companheiro de cada formato fornece, então nenhum import é necessário; um raster sem fantasma
++       de forma não pode ser gravado até que `to[Format]` lhe dê um. A forma codificada é truecolor de
++       8 bits, com alfa quando tanto o layout do raster quanto o formato (`Rasterizable#alpha`) o
++       carregam; JPEG e BMP descartam o alfa, e GIF quantiza para uma paleta de 256 cores.
+
+@ 0 25 0 1cd1dfc13482d79b02c20525d99d9745
++   entry #name   o nome do formato, como `javax.imageio` o conhece: `PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`
++       Usado na mensagem de `Raster.Error` e, na JVM, para selecionar o leitor e o escritor de
++       `javax.imageio`.
++   entry #mediaType   o tipo de mídia do formato: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/bmp`
++       Como um `Raster in <format>` é servido quando é um corpo HTTP.
++   entry #alpha   se a forma codificada pode carregar um canal alfa
++       `true` para PNG, GIF e WebP; `false` para JPEG e BMP, cujos codificadores descartam o
++       alfa de um raster. Um formato que pode carregar alfa só o grava quando o layout do raster
++       também tem um canal alfa.
++   entry #decode   decodifica bytes neste formato para um `Raster`, lançando `Raster.Error` em caso de falha
++       A entrada bruta do codec: os bytes da imagem inteira para um raster com layout `Rgb` ou
++       `Rgba` de oito bits. Precisa de uma `Tactic[Raster.Error]`. `data.read[Raster in Png]` é a
++       forma usual de alcançá-lo; `#read` é o mesmo para qualquer origem que permita stream.
++   entry #encode   codifica um raster, qualquer que seja seu layout, como os bytes deste formato
++       Todo raster é reescalado para truecolor de oito bits na
++       saída, com alfa quando o formato e o layout o têm.
++       `raster.to[Png].read[Data]` é a forma usual de alcançá-lo.
++   entry #sniff   se os dados começam com os bytes mágicos deste formato
++       Lê apenas os primeiros bytes e não decodifica: `Png().sniff(jpegBytes)` é `false` e
++       `Png().sniff(truncatedPng)` pode ser `true`. `Raster.Formats#recognise` pergunta a cada
++       candidato por vez.
++   entry #read   lê qualquer origem que permita stream como um `Raster in <this format>`
++       `Png().read(file)`, para qualquer origem `Streamable by Data`, a lê inteira e a decodifica com
++       `#decode`, tipando o resultado como `Raster in Png`. Precisa de uma `Tactic[Raster.Error]`. O
++       given `Raster.aggregable` chama isto para `source.read[Raster in Png]`.
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       Na JVM, `hallucination.png` decodifica e codifica por meio de `javax.imageio`. Em
++       Scala.js e WASI, usa seu codec em Scala puro, sobre o `Zlib` do pneumatic: a
++       decodificação cobre todo chunk crítico e todo tipo de cor (tons de cinza, truecolor,
++       paleta, com e sem alfa), profundidades de bits de 1 a 16 (amostras de dezesseis bits são
++       reduzidas ao byte mais alto), os cinco filtros, a transparência `tRNS` e o
++       entrelaçamento Adam7, e verifica o CRC de cada chunk, lançando `Raster.Error` com motivo
++       `BadCrc` quando não confere; a codificação grava truecolor de oito bits, com alfa quando
++       o layout do raster o tem, escolhendo o filtro de cada linha de varredura pela menor soma
++       de diferenças absolutas. As duas implementações concordam pixel a pixel.

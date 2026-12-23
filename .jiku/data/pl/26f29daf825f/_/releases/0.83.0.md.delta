@@ -1,0 +1,81 @@
+jiku 2 language
+
+% 0 1 0 0fb4e457f17001751ecad2c77c9a7716
+
+@ 0 1 0 0a9f7efbb657d9b20414d5792b948d90
++ Wydano 16 grudnia 2026 r., z 23 pull requestami od wersji 0.82.0. Zmiany, które wymagają aktualizacji kodu, wymieniono w [notatkach o migracji](https://github.com/propensive/soundness/blob/main/etc/migration/0.83.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Ogólne
+
+@ 0 9 0 073d51ab26f5a9060f1f0a8d9f76825e
++ - Soundness jest kompilowane za pomocą Proscala 1.7.0, a projekt kompilowany względem niego używa tego samego kompilatora. ([#2811](https://github.com/propensive/soundness/pull/2811))
++ - Około 110 złożonych i zbyt ogólnych nazw zostało zagnieżdżonych pod typami, do których należą, na przykład `Git.Commit`, `Svg.Circle`, `Tactic.Throw`, `Supervisor.Virtual` i `Email.Courier`, więc `soundness.*` eksportuje mniej nazw najwyższego poziomu. ([#2823](https://github.com/propensive/soundness/pull/2823))
++ - `soundness` eksportuje wszystko, co eksportuje preludium Proscenium, więc może być jedynym importem głównym programu, jako `-Yimports:java.lang,soundness`. ([#2832](https://github.com/propensive/soundness/pull/2832))
++ - Każdy angielski dokument i każda nakładka API znów kompilują się względem `main` za pomocą Fuel, po poprawieniu 145 usterek, a `make fuelcheck` kompiluje sam jeden język lub sam jeden dokument. ([#2832](https://github.com/propensive/soundness/pull/2832))
++ - Każdy zestaw testów jest objęty sprawdzaniem separacji, chyba że zaznaczy inaczej i poda powód, a 134 furtki sprawdzania przechwytywania, których kompilator nie wymaga, zostały usunięte. ([#2812](https://github.com/propensive/soundness/pull/2812))
++ - [Plan rozwoju](../roadmap/core.md) zobowiązuje Soundness do własnych kolekcji wszędzie, bez żadnej kolekcji z bibliotek standardowych Javy lub Scali poza granicą. ([#2826](https://github.com/propensive/soundness/pull/2826))
++ - Każde tłumaczenie dokumentacji, w dwunastu językach i dwóch dialektach, jest kompletne w każdym wydaniu od 0.76.0. ([#2830](https://github.com/propensive/soundness/pull/2830))
++ - Poprawki angielskich przykładów i nakładek API zostały przetłumaczone na każdy język, a cała dokumentacja kompiluje się za pomocą Fuel. ([#2833](https://github.com/propensive/soundness/pull/2833))
++ - Każde pobieranie w budowaniu jest ponawiane, gdy serwer chwilowo go odmawia, co wcześniej spowodowało niepowodzenie dwóch etapów wydania. ([#2834](https://github.com/propensive/soundness/pull/2834))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Rdzeń
+
+@ 0 13 0 06d9681f215003220c73f145c66a2d3d
++ - Uniwersalna instancja równości została usunięta, a wraz z nią `CanEqual`: typ, który jest porównywany, haszowany lub używany jako klucz bez instancji `Discernible`, jest błędem kompilacji. ([#2811](https://github.com/propensive/soundness/pull/2811))
++ - `List` jest listą wiązaną z własnych komórek Proscenium, odrębną od listy z biblioteki standardowej: `list.stdlib` kopiuje, `list.view` przechodzi tę samą listę bez kopiowania, a wzorzec z biblioteki standardowej nie pasuje już do `List`, w [kolekcjach](../soundness/modules/collections.md). ([#2825](https://github.com/propensive/soundness/pull/2825))
++ - `Chain` jest własną listą leniwą Proscenium, której typ zapisuje, co ona zatrzymuje, więc łańcuch, który używa zdolności, nie może opuścić zasięgu tej zdolności, a `chain.strict` daje taki, który nie zatrzymuje niczego. ([#2821](https://github.com/propensive/soundness/pull/2821))
++ - Doskonałe mapy i zbiory haszują swoje klucze przez `Discernible`: `Set.fixed` tworzy zbiór elementów będących literałami, `optimize` działa na `Set` i na dowolnej mapie kluczowanej własną instancją, a `Map.fixed` przyjmuje teksty, które mają wspólny kod haszujący. ([#2824](https://github.com/propensive/soundness/pull/2824))
++ - `array.sort()` na mutowalnej tablicy wartości typu prostego, w jej standardowym porządku, sortuje bez opakowywania elementów. ([#2797](https://github.com/propensive/soundness/pull/2797))
++ - `levenshteinProximity` jest od 2,5 do 100 razy szybsze, a `jaroProximity` do sześciu razy, w [tekście](../soundness/modules/text.md); a `tally` i `cut` działają na tekście `Ascii`, tam gdzie wcześniej nigdy nie wracały. ([#2781](https://github.com/propensive/soundness/pull/2781))
++ - `Textual` ma `blank`, `trim`, `pad`, `erase` i `join` jako składowe, które instancja może nadpisać, a te dla `Text` są kilkakrotnie szybsze. ([#2796](https://github.com/propensive/soundness/pull/2796))
++ - `Ascii` jest cięty i łączony po bajtach, a `cut(delimiter, limit)` na nim respektuje swój limit. ([#2800](https://github.com/propensive/soundness/pull/2800))
++ - `slice`, `clone` i `offset` kursora potrzebują `Cursor.Held`, którego dostarcza `cursor.hold`, tak jak `grab` i `cue`, a do tokenu trzymania i do podrobionego znacznika można sięgnąć tylko z `Unsafe`. ([#2820](https://github.com/propensive/soundness/pull/2820))
++ - Znacznik kursora jest oznakowany trzymaniem, które go utworzyło, więc odczyt znacznika zachowanego z innego trzymania nie kompiluje się. ([#2829](https://github.com/propensive/soundness/pull/2829))
++ - `Task.monad` zostało usunięte, a lista śledzonych zadań jest sekwencjonowana pod sprawdzaniem przechwytywania, na potrzeby [współbieżności](../soundness/modules/concurrency.md). ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - Dekodowanie [strumienia](../soundness/modules/streams.md) ASCII jako UTF-8 jest około 3,7 raza szybsze, a `Crc32`, `Crc64` i `Adler32` dwa do trzech razy, na JVM. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - `window.size` działa na oknie strumienia pożyczonym przez `drain` lub `gather`, bez adnotacji typu. ([#2804](https://github.com/propensive/soundness/pull/2804))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Dane
+
+@ 0 9 0 07e13f75f84155620006895d2e36ad2b
++ - Wygenerowanie klucza dla słabego algorytmu, takiego jak DES lub 1024-bitowe RSA, wymaga tego samego zezwolenia co jego użycie, w [kryptografii](../soundness/modules/cryptography.md). ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - `cleartext.chars` zostało usunięte, ponieważ tablicę można było zachować po `uncloak`, a znaki hasła odczytuje się przez `cleartext.length` i `cleartext(index)`. ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - Skrót OCI jest wartością `Oci.Digest`, sprawdzaną przy dekodowaniu, z literałem `oci"…"` sprawdzanym podczas kompilacji kodu, na potrzeby [Dockera](../soundness/modules/docker.md). ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `patch` przyjmuje `Sequence`, tak jak `diff`, a [diff](../soundness/modules/diffing.md) z `diff` odwraca się do `Diff` swoich elementów. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `tel.modify(t"name", value)` przyjmuje nazwę pola jako `Text` i nie potrzebuje importu dla dostępu dynamicznego. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - Wzorzec `As` znajduje własną instancję `Extractable` użytkownika, na najwyższym poziomie lub w obiekcie towarzyszącym, na potrzeby [dekodowania](../soundness/modules/decoding.md). ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - Obiekt [JSON](../soundness/modules/json.md) o więcej niż sześćdziesięciu czterech kluczach niesie ich tablicę, więc klucz jest znajdowany w czasie stałym. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - Atrybuty znacznika są sprawdzane pod kątem powtórzeń przez dwa bity słowa, co przyspiesza odczyt [XML](../soundness/modules/xml.md) i HTML z wieloma atrybutami. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - Odwołanie do przechowywanej encji można porównywać za pomocą `==`, w [bazie danych](../soundness/modules/database.md). ([#2832](https://github.com/propensive/soundness/pull/2832))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Nauka
+
+@ 0 4 0 0dbf7e26956235220bc5e4833f17e8e4
++ - Filtrowany przebieg po bajtach lub wartościach short działa jako pętla wektorowa przy `adaptiveSimd` na procesorach z rejestrami 128-bitowymi, na potrzeby [SIMD](../soundness/modules/simd.md). ([#2797](https://github.com/propensive/soundness/pull/2797))
++ - `Angle` mnoży się i dzieli przez liczby całkowite, położenie w milionowych częściach stopnia to `Location.microdegrees(north, east)`, a każdy wiatr kompasu jest wyświetlany jako jego skrót, w [geografii](../soundness/modules/geography.md). ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `595*TypographicPoint` jest wartością `Quantity[Points[1]]`. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `MirroredDag` wymaga instancji `Discernible` dla swoich węzłów. ([#2811](https://github.com/propensive/soundness/pull/2811))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Testowanie
+
+@ 0 2 0 01d34385c8cca7f21eceb3a92f089ac8
++ - Linia bazowa benchmarku jest typowana jego osią, więc linia bazowa, która nie jest wartością typu osi, jest błędem kompilacji, tam gdzie wcześniej nigdy nie była znajdowana. ([#2811](https://github.com/propensive/soundness/pull/2811))
++ - Kod, który etapuje w czasie wykonania, taki jak `optimize`, działa wewnątrz stanowiska Superlunary, a więc i w benchmarku Sedentary. ([#2824](https://github.com/propensive/soundness/pull/2824))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 9 0 1f95d05cfc5017730976d0a6843e53f8
++ - Reaktywny front-end [serwera HTTP](../soundness/modules/http-server.md) obsługuje HTTP/2 i TLS na swoich wątkach selektora, a serwer bez TLS obsługuje HTTP/2 dla klienta, który zaczyna od jego preambuły. ([#2803](https://github.com/propensive/soundness/pull/2803))
++ - `Reactor` zapisuje odpowiedzi na żądania z jednego odczytu w jednym zapisie zbierającym i sam zamyka połączenie po żądaniu `Connection: close`. ([#2790](https://github.com/propensive/soundness/pull/2790))
++ - Cytowana Scala w `Javascript.script`, `Javascript.module` i nowym `Javascript.worker` wywołuje przeglądarkę, ze sprawdzeniem względem WebIDL ze specyfikacji W3C i WHATWG, z wynikami dopuszczającymi null jako `Optional`, na potrzeby [DOM](../soundness/modules/dom.md). ([#2827](https://github.com/propensive/soundness/pull/2827))
++ - `Pwa`, w nowym komponencie `querencia.pwa`, definiuje i serwuje manifest, ikony, service worker i skrypt rejestracji progresywnej aplikacji webowej. ([#2827](https://github.com/propensive/soundness/pull/2827))
++ - [Markdown](../soundness/modules/markdown.md) jest serializowany do trzech razy szybciej, a akapit lub nagłówek, który zaczyna się od wyróżnienia, kodu lub linku, nie jest już poprzedzany znakiem ucieczki. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - `WebAuthn.RelyingParty` przyjmuje `Hostname` i listę wartości `Origin`, na potrzeby [WebAuthn](../soundness/modules/webauthn.md). ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `en(…) | fr(…) | de(…)` zachowuje każdy język bez względu na to, jakie `Locale` jest w zasięgu, a `Locale(de)` jest odrzucane tam, gdzie oczekiwane jest `Locale[en & fr]`, w [internacjonalizacji](../soundness/modules/internationalization.md). ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - Sesję adresu URL można otworzyć pod sprawdzaniem przechwytywania. ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - Dokument MathML można porównywać za pomocą `==`, w [znacznikach matematycznych](../soundness/modules/mathematical-markup.md). ([#2832](https://github.com/propensive/soundness/pull/2832))

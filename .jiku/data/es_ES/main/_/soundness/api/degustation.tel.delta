@@ -1,0 +1,272 @@
+jiku 2 language
+
+% 0 1 0 192d35e344030f0f1c7b448bebd54b85
+
+@ 0 5 0 0f9b65743b2761001890130d47170d28
++     `Degustation`, `Erasure`, `Inspection`, `Pickled`, `ScalaAtom`, `ScalaReference`, `Universe`
++     y `Unpickler` se exportan al paraguas `soundness`. `Classfile` es allí el nombre de
++     mandible, y a `Scope`, `Kind`, `Member` y `Resolution` se accede como `degustation.Scope` y
++     así sucesivamente, igual que a `degustation.Classfile`. La biblioteca no tiene paquetes de
++     elección y tiene un given, `Inspection.Error.communicable`, que está en el ámbito implícito.
+
+% 0 1 0 096da272e7f1266006e3b20be15b07eb
+
+% 0 1 0 107c43ed5f30eb4518bd09724004a660
+
+% 0 3 0 1943d0317ad903bd14a75e6fe6a9eef1
+
+@ 0 125 0 0aa68ba003c8d11a098233318da50279
++       `asInstanceOf` y sus formas envueltas con `$`, cada uno un `Member` cuya signatura `erased`
++       es la que asigna el compilador (`getClass` e `isInstanceOf` toman un parámetro de tipo).
++   entry .objectMembers   los miembros que el compilador da a `AnyRef` además de los de `java.lang.Object`
++       `eq`, `ne`, `synchronized` y `getClass`, añadidos a `java.lang.Object` cuando se carga.
++   entry .functionArity   la aridad de una clase de función que sintetiza el compilador, o `-1`
++       `scala.FunctionN` para N más allá de las 22 implementadas, y cualquier
++       `scala.ContextFunctionN`, `scala.ImpureFunctionN` o `scala.ImpureContextFunctionN`.
++   entry .encode   un nombre de clase tal como se escribe en un fichero de clase o en el nombre de un fichero `.tasty`
++       Los caracteres de operador se convierten en sus nombres de `NameTransformer` (`*:` es `$times$colon`) y un
++       punto — que puede contener el nombre del portador de definiciones de nivel superior — se convierte en `$u002E`.
++   entry .decode   la inversa de `.encode`, para un nombre de clase leído de un nombre de fichero
++   entry .qualify   el nombre completo de un miembro de paquete: `pkg.name`, o solo `name` en el paquete vacío o raíz
++   entry .nth   el elemento de una lista en un índice, o `Unset` cuando el índice está fuera de rango
++   entry .pin   tipos que salen del fichero en el que se leyeron, fijados a él como `Type.Foreign`
++       Los argumentos sustituidos en el alias o la clase de valor de otro fichero siguen
++       resolviendo sus referencias locales en su propio ámbito; sin ámbito al que fijarlos, los
++       tipos se devuelven tal cual.
++   entry .primitives   las nueve clases de valor primitivas, de `scala.Unit` a `scala.Double`, por nombre completo
++   entry .classRef   una referencia a una clase por su nombre completamente cualificado, como un `Type`
++       `Universe.classRef(t"scala.Option")` es `TypeRef(t"Option", TermRefPkg(t"scala"))`; un
++       nombre sin paquete hace referencia a `<empty>`. El `$` binario de una clase anidada de
++       Java se lee como un `.` en su nombre.
++   entry .className   el nombre completamente cualificado que nombra un tipo de clase, cuando puede leerse solo del tipo
++       Sigue `TypeRefPkg`, `TypeRef` y `TypeRefIn` a través de prefijos de paquete, de `this` y de
++       términos estables, y `Applied` y `Annotated` hasta su tipo subyacente; `Unset` para un tipo
++       cuyo nombre necesita resolución — una referencia local, un parámetro de tipo, un alias.
++   entry .upper   la cota superior que impone un tipo de cotas, o el propio tipo cuando no son cotas
++   entry .typeOf   el tipo que denota un árbol de tipo
++       `IdentTpt` y `Path` llevan su tipo; `SelectTpt` se convierte en un `TypeRef` frente al
++       `termType` de su cualificador; `SingletonTpt` en el tipo de su referencia; `AppliedTpt`
++       en un `Applied` (o un `And`/`Or`, cuando el constructor es `scala.&` o `scala.|` escrito
++       como árbol de tipo); `RefinedTpt`, `LambdaTpt`, `BoundsTpt`, `AnnotatedTpt`, `MatchTpt` y
++       `ByNameTpt` en sus tipos correspondientes, con los parámetros de una lambda ligados por
++       dirección como un `Type.Abstraction`.
++   entry .termType   el tipo de un árbol de término usado como prefijo de un tipo, o de una llamada al constructor de un padre
++       `Ident` lleva su tipo; `Select` y `SelectIn` se convierten en referencias de término frente a su
++       cualificador; `QualifiedThis` en un `This`; `New` en su tipo; `Apply` en el resultado de aplicar
++       el tipo de su función, o en un `AppliedTerms` que se resolverá más tarde cuando ese tipo aún no
++       esté disponible; un `Block` en el de su expresión; y cualquier otra cosa en `scala.Nothing`.
++   entry .memberInfo   la información de un miembro de tipo tal como la guarda el compilador: un alias son unas cotas que coinciden
++   entry .annotationType   el tipo de clase que construye un árbol de anotación
++       Mira a través del `Apply`, el `TypeApply`, el `Select` de `<init>` y el `New` de la llamada al
++       constructor de una anotación hasta la clase anotada, aplicada a cualquier argumento de tipo explícito.
++   entry .parentType   el tipo de clase que nombra una cláusula de padre: el tipo bajo su llamada al constructor, si la hay
++   entry .methodType   el tipo de método que escriben las cláusulas y el resultado de una definición
++       `Universe.methodType(address, clauses, returns)` pliega las cláusulas de un `DefDef` en
++       tipos `Type.Poly` y `Type.Method` anidados con la propia dirección de la definición como
++       ligador de cada cláusula, de modo que una referencia `Type.Param` dentro de ellos se
++       resuelve mediante `Universe#clauseAddresses`. Así se construye el `Member#tpe` de un método.
++   entry .substitute   los parámetros de la lambda de un ligador reemplazados por argumentos, en todo un tipo
++   entry .replace   referencias locales por dirección reemplazadas por tipos, en todo un tipo
++       Reemplaza las referencias `TypeRefDirect`, `TypeRefLocal`, `TermRefDirect` y
++       `TermRefLocal` a las direcciones dadas: parámetros de tipo en un tipo, o parámetros de
++       término cuyos tipos singleton menciona un tipo de método dependiente.
++   entry .transform   reescribe, de abajo arriba, cada subtipo para el que está definida una función parcial
++   entry .mapChildren   reconstruye un tipo aplicando una función a cada uno de sus tipos componentes inmediatos
++   entry .index   indexa un fichero desempaquetado en un `Scope`
++       Recorre los árboles del fichero, introduciendo cada definición por dirección con el nombre completamente
++       cualificado que le daría el `fullName` del compilador: los miembros de una clase o un paquete cualificados
++       por esta, y los parámetros y tipos locales de un método con el relleno `_$` del compilador para cada
++       término que los encierra (`pkg.Class._$param`). Las definiciones dentro de cuerpos de términos se registran
++       como locales; un tipo local conserva también su nombre cualificado, ya que un cuerpo inline hace referencia
++       a él por ese nombre. `Universe#scope` hace esto para un fichero que se encuentra en el classpath.
++   entry .children   visita los subárboles inmediatos de un árbol
++   entry #erasure   el `Erasure` sobre este universo, creado una sola vez
++   entry #scope   el ámbito del fichero `.tasty` en una ruta, cargado e indexado una sola vez, o `Unset`
++   entry #enter   un fichero proporcionado directamente en lugar de encontrado en el classpath, introducido bajo una ruta
++       El módulo que se está atomizando, por ejemplo: sus clases pasan a ser resolubles como las
++       de cualquier otro. Devuelve el `Scope` creado para él.
++   entry #classOf   la clase nombrada por un nombre completo, o la clase a la que se refiere un tipo
++       `classOf(fullName)` da el `ClassInfo` a partir de lo primero que exista de la definición
++       sintética, el TASTy o el fichero de clase de la clase, en caché. Una clase anidada vive en el
++       TASTy de su clase de nivel superior, y el nombre simple de una clase puede contener puntos
++       (un portador de definiciones de nivel superior recibe el nombre de su fichero fuente), así
++       que se prueba cada división del nombre entre segmentos de paquete, una clase de nivel
++       superior y clases anidadas, empezando por el paquete más largo; una clase de módulo `X$` se
++       encuentra en `X.tasty`. `classOf(tpe, scope)` es la clase a la que se refiere un tipo, a
++       través de alias, cotas y singletons; ambos dan `Unset` para lo que no se puede encontrar.
++   entry #resolve   a qué se refiere un tipo, siguiendo las referencias locales en un ámbito
++       La pregunta central. Las referencias de paquete se resuelven en una clase o un `Package`; las
++       referencias con nombre, en el miembro de su prefijo, buscado a lo largo de la linealización de
++       su clase y a través de las partes de una intersección; las referencias locales, en la definición
++       de su dirección; un alias aplicado, en aquello en lo que se resuelva su expansión, con los
++       argumentos fijados al ámbito en el que se escribieron; un `Param`, en la cota o el parámetro de
++       su ligador; un tipo de método, en su resultado; un literal, en la clase de su constante. Lo que
++       no puede seguirse es un `Resolution.Unknown` con el motivo en palabras, nunca una excepción.
++   entry #parts   las dos partes de un prefijo que es una intersección o una unión, o `Unset`
++       Escrito como `And`/`Or`, o como una aplicación de `scala.&` o `scala.|` (o de un alias de
++       uno de ellos), cuyos miembros son los de sus partes, y lo proporciona la primera parte
++       que tiene el miembro.
++   entry #clauseAddresses   las direcciones de los parámetros de la cláusula de una definición, por los nombres de la cláusula
++       Que es como un `Type.Param(binder, number)` de un `methodType` se vincula de nuevo a la
++       definición de parámetro que representa. Vacío cuando el ligador no es el de una
++       definición (el de un miembro sintético, por ejemplo).
++   entry #applicationType   el tipo de una aplicación de una referencia a método, con los argumentos sustituidos
++       Una aplicación de tipo de un método polimórfico, o una aplicación de término de un método, da
++       el resultado del método con los argumentos en lugar de los parámetros — por dirección para los
++       de una definición, por posición para los de un miembro sintético —, que es donde un resultado
++       dependiente llega a hacer referencia a un argumento. Una referencia que no es una aplicación
++       se resuelve en su tipo declarado. Devuelve el tipo con el ámbito en el que se escribe.
++   entry #expansionOf   la expansión de una referencia o aplicación de alias, con el ámbito en el que se escribe, o `Unset`
++   entry #choose   entre los miembros de un nombre a lo largo de la linealización de una clase, el que denota una referencia
++       Aquel cuya signatura lleva el `Name#signature` de la referencia, si está firmada; una
++       referencia sin firmar a un nombre sobrecargado denota la alternativa sin parámetros, ya
++       que el empaquetador firma todos los demás tipos de método. Se prefiere un miembro concreto
++       a una redeclaración abstracta, igual que los une el `findMember` del compilador.
++   entry #baseArguments   los argumentos de tipo con los que una clase, aplicada a argumentos, instancia una clase base
++       Los propios argumentos para la clase misma; en otro caso, los de la cláusula de padre que
++       lleva a la base, con los parámetros propios de la clase sustituidos; `Unset` cuando la
++       clase no deriva de la base.
++   entry #packageObjectMember   un miembro del objeto paquete de un paquete o de uno de sus portadores de definiciones de nivel superior
++       Donde una referencia empaquetada frente a un prefijo de paquete encuentra un alias de tipo
++       o una definición de nivel de paquete: primero el objeto `package$`, y después cada
++       portador `<file>$package` que el `Source` lista en el directorio del paquete.
++   entry #owner   la clase o el paquete que denota un prefijo: una ruta de paquete, el `this` de una clase, la clase de un término
++   entry #selfType   el tipo self que declara una clase, si lo hay
++   entry #memberIn   el miembro de un nombre y unos tipos de miembro, en una clase o en la primera de su linealización que declare uno
++       Devuelve el miembro con su clase declarante. Primero se buscan las declaraciones propias
++       de la clase, y después su linealización en orden.
++   entry #termsIn   cada miembro de término de un nombre a lo largo de la linealización de una clase, primero la clase declarante
++   entry #linearization   la linealización de la clase por nombre completo: ella misma, y después las de sus padres del último al primero
++       `L(C) = C, L(Pn) +: … +: L(P1)`, conservando la última aparición de una clase que aparece
++       más de una vez, de modo que la linealización de una superclase es un sufijo. Una clase que
++       se pide mientras se está calculando su propia linealización solo se aporta a sí misma.
++   entry #derivesFrom   si una clase tiene una base con el nombre completo dado en su linealización
+
+@ 0 37 0 179e0db3f2b0d18b052c39f176ff05bc
++         Una `RuntimeException` que lleva `#detail`: el motivo que dio el universo, o el paquete
++         que se usó como tipo. El borrado solo puede fallar en un classpath al que le falta algo a
++         lo que hace referencia el módulo, de modo que el classpath de dependencias que se pasa a
++         `Degustation.atomize` o a `Inspection.atomize` debe llevar todo lo que referencian los
++         ficheros, incluidas la biblioteca de Scala y las clases del JDK.
++     entry #detail   por qué no se pudo resolver el tipo
++   entry #signature   la signatura borrada de una definición, o de un miembro encontrado mediante búsqueda
++       `signature(tree, scope, owner)` es la signatura de un `DefDef`: cada cláusula de tipo como su recuento
++       de parámetros, el nombre borrado de cada parámetro de término (un parámetro `erased`, o uno cuyo tipo
++       es una `erased class`, no tiene lugar en ella), y el del resultado; el resultado de un constructor es
++       su propia clase, borrada como se borra la clase. Todo lo que no es un método — un valor, un método sin
++       parámetros — tiene la signatura que el compilador da a lo que no es un método, `()`.
++       `signature(owner, member)` es la de un miembro obtenido mediante búsqueda: la de un miembro de Java se
++       lee de su descriptor, y la de un miembro de Scala de su declaración en el fichero de su clase.
++   entry #signatureOf   la signatura de un tipo de método empaquetado — el método de un refinamiento, por ejemplo — escrita como se escribiría la de una declaración
++   entry #javaSignature   la signatura de un miembro de Java a partir de los tipos de su descriptor, que ya están borrados
++       `javaSignature(typeParams, params, result, spelling)`: la signatura de un método
++       genérico empieza por su número de parámetros de tipo, como la de un método de
++       Scala, y cada clase se escribe tal como `spelling` da su nombre binario.
++   entry #sigName   el nombre borrado de un tipo como parámetro: `render(erase(tpe, scope, vc = true))`
++   entry #resultSigName   el nombre borrado de un tipo como resultado: como el de un parámetro, salvo que una referencia a `Unit` se queda como `scala.Unit`
++       Una referencia es el propio `Unit`, o lo que lleva a él a través de alias
++       transparentes, refinamientos y anotaciones. Un tipo opaco que representa a `Unit`, o
++       un tipo abstracto que este acota, se escribe como se escribiría el de un parámetro.
++   entry #render   un `Erased` escrito como lo hace una signatura: el nombre completo de la clase, con `[]` por cada nivel de array
++   entry #erase   el borrado |T| de un tipo, en un ámbito, con o sin las clases de valor semiborradas
++       `vc` es el `semiEraseVCs` del compilador: `true` borra una clase de valor a su tipo
++       subyacente, como se borra un parámetro; `false` la conserva como ella misma, como se hace
++       con un elemento de array o con el subyacente de otra clase de valor. Lanza
++       `Erasure.Unresolved` para un tipo que el universo no puede seguir.
++   entry #erasedGlb   la máxima cota inferior borrada: uno de sus dos argumentos, según el orden total del compilador
++       Los arrays antes que lo que no son arrays, las primitivas antes que el resto, las clases antes que los
++       traits, las subclases antes que las superclases, y después por nombre. Así se borra una intersección.
++   entry #erasedLub   la mínima cota superior borrada, como se borra una unión
++       `Nothing` desaparece frente a cualquier cosa, `Null` frente a un tipo que deriva de `Object`
++       (un trait universal no lo hace); los arrays se unen elemento a elemento; dos clases se unen
++       en la última clase base común mínima, prefiriendo clases a traits, o en `java.lang.Object`.
+
+@ 0 7 0 13d38bccefff3601028586b3dc1f4acc
++       Un lector del nombre, la clase y los supertipos de la clase, y de los nombres y descriptores de
++       sus miembros, que, para un miembro de Java, ya *son* su signatura borrada. De lo genérico, solo
++       se lee cuántos parámetros de tipo tiene una clase o un método, ya que una signatura los cuenta:
++       un parámetro de tipo de Java se borra a su cota, que el descriptor escribe explícitamente, y el
++       borrado de una referencia de Scala a una clase de Java es la clase. Un `Universe` lee uno por
++       cada clase para la que encuentra un fichero `.class` pero ningún `.tasty`, y así es como las
++       clases del JDK y de cualquier biblioteca de Java se incorporan al universo.
+
+@ 0 9 0 1ac8c54da73e97d60f7b4ea199c02880
++   entry .apply   lee el pool de constantes, la cabecera y las tablas de miembros de un fichero de clase; de los atributos, solo `Signature` e `InnerClasses`
++       Se leen el `Signature` de un miembro y el de la clase por sus parámetros de tipo, y todas las entradas
++       del `InnerClasses` de la clase, por cómo está anidada cada clase que nombra. Los bytes que no
++       empiezan por el número mágico de los ficheros de clase, o una etiqueta desconocida del
++       pool de constantes, lanzan `Classfile.Malformed`.
++   entry .typeParameters   el número de parámetros de tipo que declara una signatura genérica; cero para `Unset` o para una signatura sin ninguno
++       Dos para `<K:Ljava/lang/Object;V:Ljava/lang/Object;>…`: el nombre de cada parámetro
++       va seguido de dos puntos, y los dos puntos de una cota adicional no se cuentan.
++   entry .Class   una clase tal como se lee: nombre, indicadores, supertipos, miembros y su clase envolvente si está anidada
+
+@ 0 31 0 0f869ac7ebe95ece1adc2b997332027c
++         `#name` es el nombre binario con puntos; `#superclass` es `Unset` solo para `java.lang.
++         Object`; `#outer` y `#static` proceden del atributo `InnerClasses`, e indican a un
++         `Universe` que nombre una clase anidada bajo su clase externa (`Outer.Inner`, u
++         `Outer$.Inner` para una estática, que Scala ve como miembro del objeto compañero).
++     entry #name   el nombre de la clase, con `.` entre los segmentos de su paquete
++     entry #flags   los indicadores de acceso de la clase, tal como los guarda el fichero de clase
++     entry #superclass   el nombre de la superclase, o `Unset` para `java.lang.Object`
++     entry #interfaces   los nombres de las interfaces que implementa la clase
++     entry #fields   los campos de la clase
++     entry #methods   los métodos de la clase, incluidos los constructores y los estáticos
++     entry #outer   el nombre binario de la clase envolvente, a partir de `InnerClasses`, o `Unset`
++     entry #static   si una clase anidada es estática dentro de su clase externa
++     entry #typeParams   cuántos parámetros de tipo tiene la clase, a partir de su `Signature`
++     entry #nestings   todas las clases anidadas que nombra el fichero de clase, propias o ajenas, por nombre binario
++     entry #isInterface   si está activado el indicador `ACC_INTERFACE`
++   entry .Method   el nombre, el descriptor, los indicadores de acceso y el número de parámetros de tipo de un método
++     entry #name   el nombre del método; `<init>` para un constructor
++     entry #descriptor   el descriptor de la JVM, `(I)C` para `charAt`
++     entry #flags   los indicadores de acceso del método
++     entry #typeParams   cuántos parámetros de tipo propios tiene el método, a partir de su `Signature`
++   entry .Field   el nombre, el descriptor y los indicadores de acceso de un campo
++     entry #name   el nombre del campo
++     entry #descriptor   el descriptor de la JVM del tipo del campo
++     entry #flags   los indicadores de acceso del campo
++   entry .Nesting   una clase nombrada en el atributo `InnerClasses` de un fichero de clase: dónde está anidada, y si lo está de forma estática
++     detail
++         Un fichero de clase enumera todas las clases anidadas que nombra, de modo que un `Universe` puede escribir
++         una en una signatura como lo hace el compilador (`java.lang.Thread$.Builder$.OfVirtual`) sin cargarla.
++     entry #outer   el nombre binario de la clase en la que está anidada
++     entry #static   si es estática en ella
++   entry .Descriptor   los tipos de un descriptor como `Pickled.Type`
+
+@ 0 4 0 0caed98c2ec688a7026192c1ddfde0b1
++       Un átomo no dice nada de los conjuntos de capturas: dos definiciones que solo difieren en los suyos
++       tienen el mismo átomo, aunque `A => B` y `A -> B` siguen siendo distintos. Un proxy de constructor o un
++       objeto compañero que añade el compilador no produce ningún átomo, ya que un uso de uno es un uso del
++       constructor al que representa. Los átomos creados por una versión anterior no son comparables con estos.
+
+@ 0 2 0 0be278e8b99643af183d7bd4f1cc2acf
++       Un método cuyo `@targetName` difiere de su nombre lleva ese destino entre corchetes antes
++       de su signatura: `fulminate.Message.+[append](fulminate.Message)fulminate.Message`.
+
+@ 0 5 0 112abb369be7a37512414a96f7fd8423
++       La cara hacia el sistema de ficheros de `Degustation.atomize`, en `degustation.core`.
++       `Inspection.
++       atomize(tastyFiles, classpath)` lee cada fichero y cada directorio del classpath a
++       través del `FilesystemBackend on Local` de galilei que haya en el ámbito, y cada jar a
++       través de zeppelin, construye un `Universe.Source` sobre ellos y atomiza. No interviene
++       ningún compilador, así que para llamarlo no hace falta tener en el classpath ni
++       `scala3-compiler` ni `scala3-tasty-inspector`.
+
+@ 0 7 0 0aa690d4e710eea4014e1b82b70fe245
++       Cada `Text` debe poder analizarse como un `Path on Local` absoluto. Cada entrada del classpath
++       es un directorio o un jar, según lo que haya en disco; el classpath debe contener todo lo que
++       referencian los ficheros, incluida la biblioteca de Scala. Las clases propias del JDK se leen,
++       en la JVM, del cargador de clases de la JVM en ejecución; en Scala Native no hay ninguna JVM de
++       la que leerlas, así que en el classpath debe haber un jar con los ficheros de clase del JDK. Un
++       fichero dentro de uno de los directorios del classpath se nombra por su ruta relativa a él; un
++       fichero fuera de todos ellos se coloca según el paquete que declara, leído del propio fichero.
+
+@ 0 6 0 01f83e210552f1b9070e3675e5b4a74d
++   entry .atomize   atomiza los ficheros `.tasty` nombrados frente a las entradas del classpath nombradas
++       Necesita un `FilesystemBackend on Local` (`import filesystemBackends.javaBaseFilesystem`
++       en la JVM, `filesystemBackends.scalaNativeFilesystem` en Native) y una
++       `Tactic[Inspection.Error]`. Los jars se leen de forma perezosa: el directorio central de
++       un jar se analiza una vez, y los bytes de cada entrada cuando se pide por primera vez una
++       clase que contiene.
++   entry .Error   se lanza cuando la disciplina de Scala no puede aplicarse a los ficheros

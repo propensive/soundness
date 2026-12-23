@@ -1,32 +1,11 @@
 jiku 2 language
 
-@ 0 9 0 051349002b84dfc208aeac58bbba68a3
-+         Errore `↯/s.121.1`: _failed to perform a remote operation because `reason`_. È un
-+         fallimento della serializzazione e della distribuzione attorno al codice in staging, non
-+         del codice stesso; un blocco in staging che non compila solleva invece `Compiler.Error`. Il
-+         motivo è uno dei casi di `Rig.Error.Reason`. Un rig che ne sa di più lo fornisce come
-+         `detail`, un `Message` opzionale che segue il motivo: perché un processo non ha potuto
-+         essere avviato, o che cosa ha scritto prima di fallire.
-+     entry #reason   perché l'operazione remota è fallita
-+     entry .Reason   perché un'operazione remota è fallita: serializzazione, deserializzazione, staging o invocazione
-+         Una enum, ciascun caso con un numero che completa il codice di errore:
+@ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
++     Tutto tranne `deleteOnShutdown` è esportato nel modulo ombrello `soundness`, e il package di
++     scelta `embeddings` si fonde
++     con quello dell'ombrello. `apoplexy.Executor` deliberatamente non è esportato, poiché lì
++     entrerebbe in collisione con `superlunary.Executor`; l'`Executor` nell'ombrello è questo.
 
-@ 0 7 0 05087e23c4db8e0807373f54996ebbe2
-+ entry .Jvm   il rig che esegue il codice smistato in un sottoprocesso JVM nuovo
-+     Un `Rig` il cui `Target` è un `LocalClasspath` e i cui valori attraversano il confine come
-+     testo JSON: le classi in staging sono compilate in una directory temporanea, e ogni smistamento
-+     lancia `java -classpath … superlunary.Executor` con l'input codificato in un file temporaneo,
-+     che può essere di qualsiasi dimensione, e legge il risultato codificato dal suo standard
-+     output. Offre un isolamento completo al costo del tempo di avvio di una JVM per ogni chiamata.
-+     Un sottoprocesso che fallisce solleva `Rig.Error` con il motivo `Invocation`.
+% 0 1 0 1697ea80e34d0e1d1df2f31c0b891c1e
 
-@ 0 9 0 1bb3d213de90f509069a69abb378ddb2
-+       In `superlunary.jvm`; non è per l'uso diretto. `main` carica la classe compilata
-+       `Generated$Code$From$Quoted`, la applica al suo primo argomento, e stampa il risultato, con
-+       ogni altro standard output soppresso così che solo il risultato raggiunga il genitore.
-+       Quando il primo argomento è `--input-file` (`Executor.InputFile`), l'input è il contenuto
-+       UTF-8 del file indicato dal secondo: una riga di comando non può portare un input grande. È
-+       l'`Executor` nel modulo ombrello `soundness`; `apoplexy.Executor` non è esportato, per evitare
-+       la collisione.
-+   entry .run   applica il codice in staging a un input codificato, restituendo l'output codificato
-+   entry .main   esegue il codice in staging sul primo argomento, stampando solo il suo risultato
+% 0 1 0 003c4c0191d5769301ac72d22fa8f1e0

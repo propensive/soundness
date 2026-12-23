@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 10 0 117691451c0bc2fb02964d32de5f5976
++     - `Vector` — construction, accès aux éléments, `map`, `norm`, `unitary`, `dot`,
++       `cross` (en trois et sept dimensions), et l'arithmétique `+`, `-`, `-` unaire,
++       `*` et `/` par un scalaire ou élément par élément par un vecteur de même taille.
++     - `Matrix` — construction ligne par ligne, `identity`, `zero`, accès aux éléments, lignes
++       et colonnes, `transpose`, `submatrix`, l'arithmétique `+`, `-`, `-` unaire, `*` et `/`
++       par un scalaire, les produits matrice-matrice et matrice-vecteur, `rank`,
++       `frobeniusNorm`, et pour une matrice carrée `determinant`, `trace`, `minor`, `cofactor`,
++       `adjugate`, `inverse`, `solve` et (pour des éléments `Double`) `eigenvalues`.
++     - `Affine` — une transformation affine 2D sous forme de matrice 3×3, dans
++       l'ordre à six nombres de SVG et PDF, avec `transform` et `andThen`.
+
+@ 0 2 0 178aa7514590694a1b59a7f1d0f555d9
++       Deux vecteurs sont égaux lorsque leurs composantes le sont, selon l'instance
++       `Discernible` de l'élément, à partir de laquelle est construite celle du vecteur.
+
+@ 0 2 0 0b9d368e6052748f1f433ca9067d1a06
++       Deux matrices sont égales lorsque leurs formes et leurs
++       éléments le sont, selon l'instance `Discernible` de l'élément.
+
+@ 0 4 0 1696469ceb4dcb511d882a3cb2171ca3
++       agissant sur des vecteurs colonnes. `transform` l'applique à un point et `andThen` en compose deux,
++       en quatre et douze multiplications respectivement au lieu des vingt-sept du produit matriciel
++       général, avec l'arithmétique des éléments inlinée. L'ordre de composition est le seul point où les
++       conventions de SVG et de PDF divergent ; c'est donc une opération nommée plutôt que `*`.
+
+@ 0 3 0 11cb85c3ce0bc3b91cc5d2cc33176612
++       Inline, requiert les instances `Multiplicable` et `Addable` de l'élément à
++       son propre type ; un `Affine[Double]` transforme un point en quatre `dmul` et
++       quatre `dadd`. À importer par son nom : `import mosquito.Affine.transform`.

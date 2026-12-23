@@ -1,0 +1,16 @@
+jiku 2 language
+
+% 0 1 0 1ce586e9b0ee9ad80697683011d5593c
+
+% 0 1 0 11502ec553ad3e701bf426c61503de1e
+
+@ 0 2 0 0f77c3ad2ef723af14b84ab5989c3fd8
++   group  Veri biçimleri
++   summary  aynı anda çok sayıda öğe üzerinde çalışan, vektör komutlarına derlenen döngüler
+
+% 0 1 0 0044b5accf4c271c0f3225c6c9ef81a8
+
+@ 0 3 0 1bbf40f07f352b2f122e890a999c866e
++   title  Otomatik HTTPS
++   group  Ağ ve web
++   summary  bir ACME otoritesinden alınan ve yenilenen sertifikalar

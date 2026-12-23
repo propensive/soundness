@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 10 0 04a7a8ef51171eb307dcdf233c45eeb1
++     정규 표현식은 `Regex in JavaBaseRegex`나 `Regex in Re2`의 `Form`으로서 **엔진** 태그가
++     붙으며, 그 형식에 대한 `Regex.Engine` 타입클래스가 매칭을 수행합니다. 기본값은 플랫폼의
++     `java.util.regex`인 `JavaBaseRegex`로, 그 백트래킹은 문법의 모든 구성 요소를 받아들이지만
++     병적인 패턴과 입력에 대해 지수 시간이 걸릴 수 있습니다. `Re2`는 praxinoscope의 오토마톤
++     엔진으로, 입력에 대해 선형 시간에 매칭하며, 오토마톤이 표현할 수 없는 구성 요소
++     (역참조, 전후방 탐색, 소유 수량자, 원자 그룹)를 리터럴의 경우 컴파일 타임에 거부합니다.
++     리터럴의 엔진은 `regexBackends` 패키지에서 `Regex.Backend` given 하나를 이름으로 임포트하여
++     고르는데, `import soundness.*`는 given을 임포트하지 않기 때문입니다. 런타임에 만든
++     `Regex`는 `Regex#re2`로 태그를 다시 붙입니다.
+
+@ 0 8 0 015732e6ebb8e9ca0d0c9c77e90593db
++     `r"…"` 안에서 백슬래시는 백슬래시입니다. 정규 표현식 자체의 이스케이프만 적용되므로 리터럴
++     괄호는 `r"\("`이며, `$` 자체를 뜻하려면 `$$`로 씁니다. 파싱되지 않는 패턴은 이유를 알리고
++     문제가 되는 문자를 가리키는 컴파일 오류 _↯/s.34.1.1 the regular expression could not be
++     parsed because a capturing group was not closed_이 되며, 뒤에 그룹이 없는 `$name`은
++     _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_가
++     됩니다. `regexBackends.re2` 아래에서는 패턴이 RE2 부분집합에 대해서도 검사되므로, 역참조나
++     전후방 탐색은 처음 쓰일 때가 아니라 컴파일 타임에 거부됩니다.
+
+@ 0 7 0 05003d65a1417e86079619438d5a6a48
++       두 엔진은 둘 다 받아들이는 모든 패턴에 대해, 어떤 입력이 매칭되는지, 매치가 어디서
++       시작하고 끝나는지, 각 캡처 그룹이 무엇을 바인딩하는지에 대해 일치합니다. 차이는 무엇을
++       받아들이느냐에 있습니다. `java.util.regex`는 역참조, 전후방 탐색, 소유 수량자, 원자 그룹을
++       받아들이며 병적인 패턴에서 지수 시간이 걸릴 수 있습니다. RE2는 그런 구성 요소를 컴파일
++       타임에 거부하고 입력에 대해 선형이며, 추가로 `Regex in Re2`에 대한 `subsumes`와
++       `intersects` 분석을 제공합니다. 임포트는 다른 임포트와 마찬가지로 스코프를 가지므로, 파일의
++       한 블록은 RE2를 쓰고 나머지는 기본값을 유지할 수 있습니다.
+
+@ 0 5 0 114367b99347102915e6556d8e77c64f
++   entry .apply   텍스트 하나를 `java.util.regex` 엔진용 정규 표현식으로 파싱함
++       `Regex(text)`는 `Regex.parse(List(text))`입니다. 캡처된 그룹이 없는
++       `Regex in JavaBaseRegex`이거나, 텍스트가 파싱되지 않으면 `Tactic[Regex.Error]`를 통해
++       발생하는 `Regex.Error`입니다. 코드를 작성할 때 알고 있는 패턴이라면 `r"…"`가 대신
++       컴파일 타임에 이를 검사합니다.
+
+@ 0 17 0 1fff1750d09822de10b3125de4c167b7
++       파서는 닫히지 않은 그룹, 짝 없는 `)`, 빈 문자 클래스 `[]`, 형식이 잘못된 `{n,m}` 반복,
++       최솟값보다 작거나 0인 최댓값, 그리고 고정된 변수 집합을 바인딩할 수 없는, 반복되는 그룹
++       안의 캡처된 그룹(`Uncapturable`)을 거부합니다. 그런 다음 `r"…"` 매크로가 전체를
++       `java.util.regex.Pattern`으로 검사하여, 그 밖의 거부를 `InvalidPattern`으로 보고합니다.
++       `parse` 자체는 그런 검사를 하지 않습니다.
++   entry .unsafeFrom   이미 파싱됨이 알려진 부분들로 오류 채널 없이 정규 표현식을 만듦
++       `Regex.unsafeFrom(parts)(using Unsafe)`는 `Regex.Error`를 버린 `parse`로, 매크로가 이미
++       검증한 부분들을 위한 것입니다. `r"…"` 추출자는 매치마다 이를 호출합니다. 소거된 `Unsafe`
++       토큰은 부분들이 유효하다고 단언하는 것이 타입 시스템이 아니라 호출자임을 표시합니다.
++       파싱되지 않는 부분은 예외를 던집니다.
++   entry .makePattern   그룹 트리를 패턴 텍스트로 다시 렌더링하며, 그룹에 이름을 붙이거나 평범한 괄호로 묶음
++       `#capturePattern` 뒤의 렌더러입니다. `todo`(오프셋 `last`부터 `end`까지의 `pattern`의
++       그룹들)를 훑으며 각 그룹을 괄호로 감싸고(`named`가 참이면 `index`를 늘려 가며 이름 있는
++       `(?<gN>…)`로, 거짓이면 평범한 `(…)`로), 수량자가 붙은 그룹은 안쪽에 괄호를 한 쌍 더
++       둡니다. 다음 그룹 인덱스와 렌더링된 텍스트를 반환합니다. 엔진이 쓰도록 공개되어 있으며,
++       프로그램은 대신 `#capturePattern`을 읽습니다.
++   entry .Engine   주어진 `Form`의 `Regex`를 매칭하는 타입클래스: `java.util.regex` 또는 RE2

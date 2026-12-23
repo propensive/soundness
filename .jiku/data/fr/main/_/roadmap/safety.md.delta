@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 10388129bce90b1a079f5439ab01ace7
++ Chaque bibliothèque est soumise au contrôle de séparation, et une trentaine de tests et de
++ benchmarks s'en retirent, chacun avec une raison énoncée. Chaque échappatoire dans les bibliothèques porte un tag
++ qui nomme sa cause, et le build en refuse toute nouvelle dans n'importe quel fichier. Les
++ gestionnaires d'erreurs sont des capacités partagées, ce qui a supprimé la plus grande cause
++ unique d'échappatoires, et aucune suite de tests n'en a besoin pour piloter son harnais. Flare
++ compte chaque construction non sûre dans les sources et consigne ce nombre à chaque commit, de
++ sorte que la tendance fait partie de l'historique du dépôt.

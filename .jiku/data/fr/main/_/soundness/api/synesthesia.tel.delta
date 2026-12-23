@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 3 0 106304205546bd6a134208f1f381e1da
++     detail
++         `Mcp.Interface#prompts/get` fait d'un message `Discourse.Human` un `TextContent` de rôle
++         `User` et d'un message `Discourse.Agent` un contenu de rôle `Assistant`.
+
+% 0 1 0 060ecc7916f3810e161a922ba829a96e
+
+@ 0 3 0 199a4eabed5fccbc1f81311736cd0488
++     detail
++         `User` et `Assistant`, encodés en `user` et `assistant` ; `Mcp.Interface` fait d'un
++         message de prompt `Discourse.Human` un message `User` et d'un message `Discourse.Agent` un
++         message `Assistant`.
+
+% 0 1 0 0d302fe6596c44601a1b3fdb0514d7fd
+
+@ 0 1 0 01281dd39e8c26ef074830ce63719637
++   detail
++       Comme `human"…"`, mais crée un `Discourse.Agent` : le côté assistant de la conversation
++       d'un prompt.
+
+@ 0 2 0 0ef0244a9ec2c7981b31a6427401832b
++     detail
++         Concatène les parties littérales avec le rendu `Showable` de chaque substitution et
++         produit par splice un `Discourse.Human` ou un `Discourse.Agent`.

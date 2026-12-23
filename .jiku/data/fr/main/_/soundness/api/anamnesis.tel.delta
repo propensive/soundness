@@ -1,0 +1,9 @@
+jiku 2 language
+
+% 0 1 0 1c65467c7015dd450fa5cc89ad2443a2
+
+@ 0 2 0 11d537a2a4d4a7191b97bd87a0d0b677
++       `#store` est protégée par un mutex, de sorte que des stockages concurrents internent de façon cohérente, et `#assign`
++       et `#unassign` tiennent le même mutex, de sorte que les relations peuvent être modifiées depuis plusieurs threads.
+
+% 0 1 0 15aa7c8c112eec850b7911cfc21b28d2

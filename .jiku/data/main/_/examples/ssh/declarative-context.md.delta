@@ -1,10 +1,7 @@
 jiku 2 release
 
-!       val endpoint = Ssh.Endpoint(t"elsinore.example.com", 22, t"hamlet", Nil)
 % 6 1 0 006a430e2745bbd002976619db92451e
 
-!       val endpoint = Ssh.Endpoint(t"elsinore.example.com", 22, t"hamlet", Nil)
 % 6 1 0 18113a1134474a5913e12a2d545b3358
 
-!       val endpoint = Ssh.Endpoint(t"elsinore.example.com", 22, t"hamlet", Nil)
 % 6 1 0 094b709ae7d645de1064855eb429f239

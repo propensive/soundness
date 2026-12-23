@@ -1,204 +1,23 @@
 jiku 2 language
 
-@ 0 12 0 13cf3800980747580f7214dbe4253647
-+       `Interpretable`, `Discoverable`, `Suggestible`, `Suggestion`, il package `interpreters`, e i
-+       marcatori `Effectful`/`Speculative`. Neutrale rispetto alla piattaforma.
-+     - `exoskeleton.core` — i punti di ingresso e il modello degli executive: `application`,
-+       `Application`, `Executive`, `Invocation`, `Entrypoint`, `Backstop` e i package `backstops` ed
-+       `executives` (`directExecutive`), `Help` e `Install`.
-+     - `exoskeleton.completions` — solo JVM e Native: `Completion`, `Completions` (gli script di
-+       shell e la loro installazione), `execute`, `Execution`, `explain`, `helpTree`, `Pathname`,
-+       `pathnameDiscoverable`, `CliEvent` ed `executives.completionsExecutive`.
-+     - `exoskeleton.manpage` — `Manpages`, con il suo `Manual`, e l'estensione `roff` su `Help`.
-+     - `exoskeleton.rig` — un banco di prova, non parte della superficie ordinaria del modulo
-+       ombrello: `Enclave` impacchetta un'applicazione come eseguibile sostenuto da un demone e
-+       `Pane` pilota una vera shell in uno pseudo-terminale o in una sessione tmux per fare
-+       asserzioni su ciò che mostra il completamento con il tasto Tab.
+@ 0 4 0 0b6e195c967500540189afad2df5f7f0
++     Quasi tutto è esportato nel modulo ombrello `soundness`, e i package di scelta `backstops`,
++     `executives` e `interpreters` si fondono con quelli propri del modulo ombrello. Un `Cli`
++     nell'ambito fornisce anche un `Environment`, una `WorkingDirectory` e uno `Stdio`, quindi il
++     corpo di un'applicazione non richiede altri import per leggere una variabile, risolvere un path
++     o stampare.
 
-@ 0 69 0 18a2db147257c00b08925b2ede0ba451
-+   entry .prepare   azzera la casella postale di `{admin} await`: cancella i messaggi registrati e arma un nuovo innesco
-+       Chiamato dall'executive dei completamenti prima di mettersi in attesa; la casella postale è
-+       globale per il processo, quindi viene servito un `await` alla volta.
-+   entry .log   aggiunge un messaggio alla casella postale di `{admin} await`
-+       Un'applicazione in esecuzione come demone può registrare qui righe diagnostiche; la successiva
-+       invocazione di `{admin} await` le stampa quando scatta `done`.
-+   entry .done   rilascia un `{admin} await` in sospeso
-+   entry .await   attende fino a dieci secondi `done`, poi restituisce in ordine i messaggi registrati
-+       Richiede un `Monitor` nell'ambito. Un timeout non è un errore: viene restituito ciò che è stato
-+       registrato.
-+   entry #arguments   gli argomenti di questa invocazione, ciascuno un `Argument` con la sua posizione
-+       Per una `Completion` sono gli argomenti dopo il nome del comando, come li ha suddivisi in token
-+       la shell; `Completion#fullArguments` conserva la richiesta `{completions}` grezza.
-+   entry #environment   le variabili d'ambiente dell'invocazione
-+       Sotto un demone questo è l'ambiente del *client*, non quello della JVM residente, ed è per
-+       questo che `Completions.install` e `Manpages.install` prendono il loro `Environment` dal `Cli`
-+       invece che da `environments.javaBaseEnvironment`.
-+   entry #workingDirectory   la directory da cui è stato eseguito il comando
-+   entry #proceed   se il corpo proprio dell'applicazione debba essere eseguito
-+       `false` quando l'executive ha già gestito da sé l'invocazione — i sottocomandi `{admin}`
-+       dell'executive dei completamenti — e `true` per un'esecuzione ordinaria.
-+   entry #login   l'utente che ha eseguito il comando: un `Login` con il nome utente e, se noto, lo `UserId`
-+   entry #register   registra che il codice ha consultato una flag, con il `Discoverable` e il segnaposto del suo operando
-+       Ogni lettura di un `Flag` o di un `Setting` chiama questo metodo, quindi una flag che il
-+       programma controlla è una flag che una `Completion` offre. Una flag dichiarata
-+       `secret = true` viene consultata ma mai registrata. Non fa nulla su una `Invocation`.
-+   entry #record   registra gli stati di uscita che un blocco `execute` può restituire
-+       Chiamato da `execute` con la lista `Status.Admissible` reificata dal tipo del risultato del
-+       blocco, così una `Completion` e una sonda di `Help` apprendono gli stati senza eseguire il
-+       blocco.
-+   entry #present   registra che una flag è stata specificata sulla riga di comando
-+       Una `Completion` lo usa per smettere di offrire una flag non ripetibile che è già presente.
-+   entry #demand   registra che una flag è obbligatoria, e se è stata data
-+       I requisiti vengono accumulati, mai fatti fallire subito: una `Invocation` raccoglie le flag
-+       mancanti perché `execute` le riporti insieme, e una `Completion` annota l'obbligatorietà per
-+       l'aiuto continuando a offrire suggerimenti, poiché completare un comando le cui flag
-+       obbligatorie non sono ancora tutte presenti è il caso comune.
-+   entry #fault   registra che una flag è stata data ma il suo operando non si è potuto decodificare, con il motivo
-+       Come per `#demand`, i difetti vengono accumulati perché `execute` li riporti insieme, e non
-+       precludono mai i completamenti. È `Flag#validate` a chiamarlo.
-+   entry #locate   gli argomenti grezzi dell'operando di una flag, o `Unset` se la flag non è stata data affatto
-+       Distingue una flag presente con un operando malformato da una mancante, cosa di cui
-+       `Flag#validate` ha bisogno; sul trait vale `Unset` per impostazione predefinita, ed entrambe le
-+       implementazioni delegano all'`Interpreter`.
-+   entry #explain   associa un paragrafo di aiuto alla sezione del sottocomando corrente
-+       La funzione `update` riceve la spiegazione precedente come valore di contesto con nome
-+       (`prior`) e restituisce quella nuova; la `explain` di primo livello è il modo usuale di
-+       chiamarlo. Registrato solo da una `Completion`, per l'intestazione di completamento di zsh e
-+       per l'aiuto.
-+   entry #matched   registra che un `Subcommand` ha corrisposto a un argomento durante lo smistamento
-+   entry #matches   i nomi dei sottocomandi corrisposti finora, come sequenza contigua a partire dal primo argomento
-+       Su una `Invocation`, le corrispondenze registrate vengono deduplicate e tagliate al primo
-+       buco, così una corrispondenza con un solo argomento successivo non può fabbricare un falso
-+       prefisso; il risultato è il path che `Help#local` segue per trovare la sezione del
-+       sottocomando corrente.
-+   entry #trap   installa un handler di segnale per il resto dell'invocazione
-+       Prende una `PartialFunction[Signal, Signal.Response]`; gli handler vengono consultati da
-+       `#dispatchSignal` a partire dal più recente, e uno che risponde `Signal.Response.Defer` passa il
-+       segnale al successivo. Un handler fa corrispondenza su un `Signal`, quindi un caso si scrive
-+       `case Signal(Interrupt.Int, _, _, _) => …`. La `trap` di primo livello è la stessa chiamata
-+       sul `Cli` nell'ambito.
-+   entry #dispatchSignal   instrada un segnale attraverso gli handler installati, a partire dal più recente
-+       Restituisce la prima `Signal.Response` decisa, o `Signal.Response.Reject` quando nessun handler
-+       reclama il segnale. `application` collega a questo ogni `UnixSignal` richiesto.
-+   entry #parameter   legge l'operando di una flag tramite l'`Interpreter`, come `Optional` del tipo dell'operando
-+       Astratto: `Invocation` e `Completion` lo risolvono entrambe tramite il `read`
-+       dell'interprete, che registra la flag strada facendo. `Flag#apply` e simili ne sono la
-+       facciata tipizzata.
-+   entry #suggest   offre suggerimenti per un argomento al cursore
-+       Non fa nulla tranne che su una `Completion`, dove registra i candidati se l'argomento è
-+       quello in corso di completamento. `Argument#suggest` calcola il prefisso e il suffisso per il
-+       formato dell'argomento e chiama questo.
+@ 0 1 0 189804a1d35b4dcf0ef547fec9e805b6
++     `helpTree`, `Probe` e `rig` non sono esportati, e si raggiungono attraverso `exoskeleton`.
 
-@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
-+ entry .trap   installa un handler di segnale sul `Cli` nell'ambito
-+     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` equivale a
-+     `summon[Cli].trap(handler)`: vedi `Cli#trap`. Vengono consegnati solo i segnali indicati nella
-+     lista `signals` di `application`.
+@ 0 6 0 156a5fe4cc1bfefe0c52a511e65f7a51
++       Tutti e quattro escono con stato 1 per una `Exception` e 2 per qualunque altro `Throwable`;
++       differiscono solo per ciò che stampano prima sullo standard output.
++   entry .silentBackstop   non stampa nulla
++   entry .exceptionMessageBackstop   stampa il messaggio proprio dell'eccezione, o il nome della sua classe se non ne ha
++   entry .stackTraceBackstop   stampa lo stack trace completo, reso tramite lo `StackTrace` di digression
++   entry .genericErrorMessageBackstop   stampa `An unexpected error occurred.`
 
-% 1 1 0 04e51facc491166c00d178688352a55f
+% 0 1 0 0e553ea8d842464d12d0e6166ed97057
 
-@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
-+ entry .roff   rende un albero `Help` come pagina di manuale, con i metadati di un `Manpages.Manual`
-
-@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
-+       Un'estensione su `Help`: `help.roff` (o `help.roff(using manual)`, che per impostazione
-+       predefinita usa un `Manpages.Manual` vuoto) è una pagina `Roff` di virility, il cui `serialize` è il
-+       testo troff. La struttura — NAME, SYNOPSIS, DESCRIPTION, OPTIONS (GLOBAL OPTIONS e OPTIONS
-+       per uno strumento con sottocomandi), COMMANDS con una sottosezione per ogni `CommandGroup`,
-+       EXAMPLES, EXIT STATUS, ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO — proviene dall'albero e
-+       dal manuale, e ogni sezione è presente solo quando ha un contenuto, così `--help` e `man` non
-+       possono essere in disaccordo. Gli stati e le variabili vengono raccolti da ogni comando
-+       dell'albero. Lo stile nelle descrizioni viene rimosso.
-
-% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
-
-% 1 1 0 07b141e18f87de37109719681db02091
-
-@ 2 1 0 0d5416b6513342db13999c4c51308a2a
-+   entry .Manual   i metadati statici di cui una pagina di manuale ha bisogno oltre a ciò che l'albero `Help` scopre
-
-% 3 1 0 106f22ffcac1f43a1648cc9e65057901
-
-@ 4 6 0 1608fd9638df614b0c8a9bcd326df837
-+         Si dichiara una volta, come `given Manpages.Manual` o passato a `roff`; ogni campo è facoltativo,
-+         quindi un'applicazione che non ne ha uno rende comunque una pagina completa, anche se
-+         spartana. Le descrizioni per comando e per flag non vanno qui — restano nelle dichiarazioni
-+         `Subcommand`, `Flag` e `CommandGroup` che l'albero già porta. Un `Manpages.Manual` aggiunge ciò che
-+         la scoperta non può fornire: il significato di una variabile d'ambiente, un'invocazione di
-+         esempio, gli autori, i file, i bug, e la sezione, la versione e la data della pagina.
-
-% 11 2 0 0eb3beafac88215817f89174e4b4db86
-
-% 14 1 0 15894795e94e593e0949224fd8ec215d
-
-% 15 1 0 03912ac425565eb71ee6e2ab7f9ce028
-
-% 16 1 0 11ae3f259ccbfcbc0b974f3312d38daf
-
-% 17 1 0 077914f3be36e024150ffa0a435d27e6
-
-% 18 1 0 1fc24d66b917e9e51e5aa139cfce9d82
-
-% 19 1 0 0899463725c734280450d93f6d40e7b3
-
-@ 21 3 0 1c90200bc1fd2a7f1bf17ac73dd5374b
-+         Uno stato dichiarato in `exitStatuses` e uno scoperto da un blocco `execute` possono
-+         condividere un codice; prevale la descrizione scritta a mano. Una variabile descritta qui e
-+         una scoperta vengono unite per nome.
-
-% 24 1 0 162b72ec0ccc443c06e7e14a2a899869
-
-% 25 1 0 09c1119926054a371ef149a68b1dfa43
-
-@ 26 1 0 08e46d8855dbb4bc1d43606f538f89b5
-+     entry .Section   la sezione del manuale a cui appartiene la pagina: comandi utente, chiamate di sistema, …
-
-% 27 1 0 017bdfdc2f4f36370a45426b7bce9db4
-
-@ 28 32 0 01900c3d32f243480631b463c2e3a180
-+           Un'enumerazione delle otto sezioni standard, da `UserCommands` a `SystemAdministration`,
-+           ciascuna delle quali conosce il proprio `#number` (da 1 a 8) e il proprio `#title`.
-+       entry #number   il numero della sezione, da 1 per `UserCommands`
-+       entry #title   l'intestazione della sezione, come `User Commands`
-+     entry .Reference   una voce `SEE ALSO`: il nome di una pagina e la sua sezione, 1 per default
-+       entry #name   la pagina a cui si fa riferimento
-+       entry #section   il numero della sua sezione
-+     entry .ExitStatus   uno stato di uscita scritto a mano: un codice e la sua descrizione
-+       entry #code   il codice di uscita
-+       entry #description   che cosa significa
-+     entry .EnvironmentVariable   una variabile d'ambiente descritta, per la sezione `ENVIRONMENT`
-+       entry #name   il nome della variabile
-+       entry #description   che cosa controlla
-+     entry .ManFile   un file che il programma usa, per la sezione `FILES`
-+       entry #path   il percorso del file, mostrato in corsivo
-+       entry #description   che cosa contiene
-+     entry .Example   un'invocazione di esempio, con una didascalia facoltativa
-+       entry #caption   una frase che introduce l'esempio, se c'è
-+       entry #command   la riga di comando mostrata
-+     entry #synopsisName   il riepilogo di una riga dopo il nome; per default la descrizione dell'albero
-+     entry #section   la sezione del manuale; `UserCommands` per default
-+     entry #version   la versione del programma, mostrata nel piè di pagina come `command version`
-+     entry #date   la data della pagina, mostrata in ISO-8601
-+     entry #prose   un paragrafo per la sezione `DESCRIPTION`, dopo la descrizione dell'albero
-+     entry #authors   un paragrafo ciascuno in `AUTHORS`
-+     entry #examples   la sezione `EXAMPLES`
-+     entry #exitStatuses   stati scritti a mano, uniti per codice a quelli scoperti
-+     entry #environment   variabili descritte, unite per nome a quelle scoperte
-+     entry #files   la sezione `FILES`
-+     entry #seeAlso   i riferimenti `SEE ALSO`
-+     entry #bugs   la sezione `BUGS`
-+     entry #homepage   un URL, mostrato come `Homepage: …` dopo i riferimenti
-
-% 0 1 0 16902b79724bd3061c037693285aa049
-
-@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
-+   entry .Screenshot   lo schermo di un riquadro: le sue righe, la sua dimensione e il cursore
-+     detail
-+         `#screen` è un `Text` per riga con gli spazi finali rimossi, `#size` è `(columns, rows)` e
-+         `#cursor` è `(column, row)` come ordinali. `apply()` unisce le righe con caratteri di a capo.
-+     entry #screen   le righe
-+     entry #size   le colonne e le righe
-+     entry #cursor   la colonna e la riga del cursore
-+     entry #apply   lo schermo come un unico testo, con le righe unite da caratteri di a capo
-+     entry #currentLine   la riga su cui si trova il cursore, rifilata, con il carattere sotto il cursore decorato
-+         `screenshot.currentLine(_ => t"^")` è ciò che legge `Pane.progress`.
+% 0 1 0 0bc9802856930ec216eeb6ca5515d808

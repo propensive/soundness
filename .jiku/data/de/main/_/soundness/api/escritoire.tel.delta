@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 104df1b05c7887f30fd63f6348f63e09
++         Ein `Relabelling[target]` ist eine Funktion `#relabelling()` von Feldnamen zu den stattdessen
++         gewünschten Titeln, die das abgeleitete `Tabulable` für `target` heranzieht: ein in der Map genanntes
++         Feld erhält den zugeordneten Titel, jedes andere seinen aus camelCase aufgelösten, großgeschriebenen
++         Namen. Ein given im Geltungsbereich an der Stelle der Ableitung genügt; der Trait ist in seinem
++         Ziel kovariant, sodass ein Relabelling für einen Untertyp auf seine Obertypen angewandt wird.

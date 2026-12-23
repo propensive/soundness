@@ -1,3 +1,61 @@
 jiku 2 language
 
-% 0 1 0 097e48206aa1712e1e35289c7bc93717
+@ 0 5 0 02ca797f9d0b108a18f97b46f736bea1
++     Tipe-tipe arsip berada dalam satu set sumber, `zeppelin.core`, yang terkompilasi di mana pun
++     `FilesystemBackend` milik galilei terkompilasi, karena setiap berkas dibaca melalui backend
++     yang ada dalam cakupan. Untuk saat ini arsip dibuka hanya-baca: mode `Write` ditolak.
++     Semuanya diekspor ke payung `soundness`. Set sumber kedua, `zeppelin.media`, memuat paket
++     pilihan `detectables`, yang given-givennya, `zipDetectable` dan `zipIndexDetectable`,
++     mengenali sebuah arsip dari byte-nya.
+
+@ 0 35 0 1bb0f609aa7ab1121708f813b9643827
++   entry .Rules   apa yang boleh menjadi segmen sebuah path di dalam arsip ZIP
++       Sebuah segmen tidak boleh memuat `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>` atau `|`, dan tidak
++       boleh berupa `.` atau `..`. Aturan ini diterapkan pada setiap nama entri saat arsip dibaca,
++       sehingga nama yang menjelajah keluar (Zip Slip) memunculkan `Zip.Error` dengan alasan
++       `InvalidName` alih-alih menghasilkan path yang lolos dari arsip.
++   entry .compliant   menyatakan bahwa segmen path Linux adalah segmen entri ZIP yang sah
++       Given `Linux is Compliant on Zip`, yang memungkinkan path pada sistem berkas Linux
++       ditafsirkan ulang sebagai path di dalam arsip.
++   entry .compliant2   menyatakan bahwa segmen path macOS adalah segmen entri ZIP yang sah
++       Given `MacOs is Compliant on Zip`, sebagaimana `.compliant` untuk Linux.
++   entry .compliant3   menyatakan bahwa segmen path dari sistem berkas host adalah segmen entri ZIP yang sah
++       Given `Local is Compliant on Zip`, sebagaimana `.compliant` untuk Linux.
++   entry .nominative   given yang menundukkan segmen path ZIP pada `.Rules`
++   entry .submissible   menerima akar `%` dari path apa pun yang dipindahkan ke plane ZIP dengan `path.on[Zip]`
++       Akar sebuah path diperiksa ketika path itu dipindahkan ke plane lain; akar arsip bersifat
++       implisit, sehingga pemeriksaannya selalu lolos.
++   entry .filesystem   plane ZIP sebagai `Filesystem`: dipisahkan dengan `/`, tanpa akar yang unik
++       Bernama `ZIP`, dengan `/` sebagai pemisahnya serta `.` dan `..` sebagai segmen diri dan
++       segmen induk.
++   entry .radical   menulis akar arsip sebagai teks kosong, sehingga sebuah path dikodekan sebagai `a/b.txt`
++   entry .eradicable   membaca akar arsip dari teks, yang tidak dapat gagal
++       Akar sebuah arsip tersirat dalam nama setiap entri, sehingga ia tidak menempati karakter
++       apa pun dan teks apa pun terdekode menjadi akar `%`.
++   entry .openable   membuka arsip pada sebuah path sebagai `Zip`: `path.open[Zip]()`
++       Given `Openable` untuk tipe path apa pun pada plane yang memiliki `FilesystemBackend` dalam
++       cakupan. Ia membutuhkan backend itu, sebuah `Tactic[Zip.Error]` dan sebuah
++       `Tactic[Io.Error]`, dan berada di objek pendamping `Zip`, sehingga tidak membutuhkan impor.
++       Hasilnya adalah `Zip.Handle`, yang dijangkau di dalam blok sebagai `zipfile`.
++   entry .dataOpenable   membuka arsip di memori sebagai `Zip`: `data.open[Zip]()`
++       Given `Openable` untuk `Data`, yang membutuhkan `Tactic[Zip.Error]`. Tidak ada kanal yang
++       terlibat, tetapi aksesnya tetap bercakupan, demi konsistensi dengan arsip yang dibuka dari
++       sebuah path.
++   entry .archivable   mengarsipkan pohon direktori sebagai `Zipfile`: `directory.archive[Zip]()`
++       Berada di objek pendamping `Zip`, sehingga tidak membutuhkan impor. Ia membutuhkan
++       `FilesystemBackend`, `Tactic[Io.Error]`, `Tactic[Zip.Error]` dan sebuah `Zip.Compression`
++       (deflasi default ada dalam cakupan implisit). Lihat `Zip.Archivable` untuk apa yang
++       diarsipkan.
++   entry .Archivable   pengarsip di balik `directory.archive[Zip]()`: setiap keturunan, dalam urutan yang tetap
+
+@ 0 1 0 07cd91499b259855173ecf1c88a7dfde
++ entry .detectables   mengenali konten sebagai `application/zip`, untuk set sumber `zeppelin.media`
+
+% 1 1 0 081637a9892a682001e5788502e7d464
+
+@ 0 4 0 1a5913e975f8202b1e00bcb7b0c99e32
++       Arsip ZIP dikenali dari indeks di ujungnya, yang tidak dapat dijangkau sebuah stream,
++       sehingga ada satu given untuk setiap jenis akses. Diimpor berdasarkan nama:
++       `import detectables.zipDetectable`.
++   entry .zipDetectable   `"application/zip" is Detectable`, secara masuk akal: stream yang dibuka dengan signature sebuah entri lokal
++   entry .zipIndexDetectable   `"application/zip" is Detectable`, kemungkinan besar: konten berakses acak yang memiliki indeks di ujungnya

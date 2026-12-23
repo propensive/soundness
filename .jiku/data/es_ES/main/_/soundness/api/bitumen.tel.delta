@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     La biblioteca se divide en tres conjuntos de fuentes:
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media`: `detectables.tarDetectable`, que reconoce un archivo tar por el número
++       mágico `ustar` de su primera cabecera, como el tipo de medio `application/x-tar`.
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     Todo salvo `TarEntryWriter` se exporta al paraguas `soundness`. Los tres givens de la JVM son de nivel superior
++     (su sujeto, un tipo de ruta, pertenece a otra biblioteca) y se exportan por nombre, así que
++     `import soundness.*` los trae; un programa que importe solo `bitumen.*` debe nombrarlos
++     (`import bitumen.tarPathOpenable`), porque una importación con comodín no importa givens.
++     La política de enlaces simbólicos de `archive[Tar]` es la de galilei, y se elige importando
++     por nombre `filesystemOptions.preserveSymlinks` o `filesystemOptions.dereferenceSymlinks`.
+
+@ 0 5 0 118431075f268673058819e1ae241339
++         Toda API de lectura necesita una `Tactic[Tar.Error]` en el ámbito; `strategies.throwUnsafely` la
++         lanza, y `safely` o `mitigate` la manejan. Una lectura que puede recuperarse —una suma de
++         comprobación errónea, un indicador de tipo desconocido, un registro pax mal formado— lanza el error
++         en lugar de abortar, de modo que una táctica acumulativa recoge todos los fallos de un archivo.
++     entry .Reason   por qué un archivo no se pudo leer ni escribir: un enum de catorce casos
+
+@ 0 16 0 14b45c7c0e315a981cb416bd99a50b51
++           Cada caso aparece en la página de `Tar.Error` con su número y su mensaje. Un `Reason`
++           es una `Clarification`, así que se lee como la cola del mensaje del error.
++       entry #number   el número del motivo, de `1` a `14`, que se convierte en el subnúmero del error
++     entry .communicable   representa cada motivo como su mensaje
++     entry #reason   por qué el archivo no se pudo leer ni escribir
++   entry .Compression   un objeto vacío reservado para la capa de compresión; `Tar.Flag` nombra las compresiones
++       El objeto no tiene miembros. La compresión que envuelve un archivo se indica con un
++       `Tar.Flag` (`Gzip`, `Zlib` o `Deflate`) al abrirlo o crearlo, y se produce con
++       `Tarfile#gzip`, `#zlib` o `#deflate`.
++   entry .Flag   la compresión que envuelve un archivo: `Gzip`, `Zlib` o `Deflate`
++       El tipo de indicador de `path.open[Tar](flags*)`, `data.open[Tar](flags*)` y
++       `path.create[Tar](flags*)`. Tar no tiene ninguna firma mágica que identifique su capa de
++       compresión, así que quien llama la indica —`path.open[Tar](Tar.Flag.Gzip)` lee un
++       `.tar.gz`— y un archivo abierto sin indicador se lee como tar simple. Al crearlo, un
++       indicador hace que el constructor comprima el archivo terminado; véase `TarBuilder` para
++       lo que eso cuesta en la transmisión en flujo.
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   un modo de permisos de Unix como once bits con nombre
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   un modo a partir de sus bits enteros: `UnixMode.from(493)` es `rwxr-xr-x`
++       Solo se leen los once bits con nombre; el bit sticky y los bits de tipo de fichero se ignoran.
++   entry #setUid   el bit set-user-id, `04000`
++   entry #setGid   el bit set-group-id, `02000`
++   entry #ownerRead   el propietario puede leer, `0400`; `true` por defecto
++   entry #ownerWrite   el propietario puede escribir, `0200`; `true` por defecto
++   entry #ownerExec   el propietario puede ejecutar, `0100`
++   entry #groupRead   el grupo puede leer, `040`; `true` por defecto
++   entry #groupWrite   el grupo puede escribir, `020`
++   entry #groupExec   el grupo puede ejecutar, `010`
++   entry #otherRead   cualquiera puede leer, `04`; `true` por defecto
++   entry #otherWrite   cualquiera puede escribir, `02`
++   entry #otherExec   cualquiera puede ejecutar, `01`
++   entry #int   el modo como entero: la suma de sus bits

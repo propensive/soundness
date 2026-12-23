@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 0b9487bbaa7eb18510efba6fb1001864
++ Una tarea que se cancela en el `relent()` del bucle nunca llega al incremento de la línea
++ siguiente. Aun así, primero agota la pausa, porque `sleep` no puede interrumpirse, que es la
++ distinción que explica [Pausas](#pausing). El último `relent()` es el que hace que la
++ tarea sea `Cancellable`. Los del propio bucle son los que le permiten detenerse a tiempo.
+
+@ 0 5 0 17c7e4a81e5c544012f693dd94b0c1a1
++ Por debajo, la unidad de ejecución es una `Strand`, no un hilo. Una hebra es una abstracción
++ con las tres operaciones que necesita la suspensión: interrumpir, unir y
++ desaparcar. Un supervisor proporciona hebras, y un supervisor es un valor. Por tanto, un
++ planificador que no está construido en absoluto sobre hilos, como un bucle de eventos sobre
++ los conjuntos de espera de WebAssembly, se conecta como supervisor, sin ningún cambio en el
++ código que genera y espera.

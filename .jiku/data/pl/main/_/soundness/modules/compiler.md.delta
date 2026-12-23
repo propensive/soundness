@@ -1,39 +1,11 @@
 jiku 2 language
 
-@ 2 1 0 11e35a0317775a3e1122c0d76539dc63
-+ ### Classloader kompilatora
+% 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
-@ 4 5 0 0ea079d1d604d0b711e0428e168f6522
-+ Kompilator znajduje makra, które rozwija, i wtyczki, które otrzymuje, przez classloader, którego
-+ rodzicem jest jego własny. Klasa, która jest zarówno w classloaderze kompilatora, jak i na
-+ kompilowanej ścieżce klas, jest więc brana z tego pierwszego. Narzędzie zbudowane z bibliotek,
-+ które kompiluje, uruchamiałoby własną kopię makra, a nie tę, którą skompilowało przed chwilą.
-
-@ 10 4 0 1c1a5235e8ad9c321bd0ac9cfb93377b
-+ Dlatego `Scalac` uruchamia kompilator we własnym classloaderze, który zawiera kompilator
-+ i bibliotekę Scali i nic poza tym z narzędzia. Nie trzeba niczego w tym celu importować. Opcje,
-+ komunikaty z ich znacznikami semantycznymi, postęp i rozgrzane sesje są takie same, niezależnie
-+ od tego, gdzie działa kompilator.
-
-@ 15 2 0 0d24f2317905a72c189083abc9288486
-+ Wybór to kontekstowy `Scalac.Loading`. Narzędzie, które ma jary kompilatora, może raz dać
-+ kompilatorowi classloader z nich utworzony i go zachować:
-
-% 18 1 0 0c87f8b3283d0a5a1879458a8713f972
-
-% 19 1 0 16db8c2c708bab7a1db70372a555d115
-
-% 20 1 0 10891c0faf592eb512c1bfbe79b52150
-
-% 22 1 0 008014819dca122f0d239cf722c0e43c
-
-% 23 1 0 181db2598eee0d141baace191d9bd00c
-
-% 24 1 0 09905cba9abadab81f5084d57bf39b2c
-
-% 25 1 0 16c5205f63e085af0cfc6722d291dd49
-
-@ 27 3 0 1363a15ce925e4c7072c6314cc02b58f
-+ `Scalac.Loading.Shared` to kompilator we własnym classloaderze narzędzia, dla narzędzia, które
-+ pracuje na własnych wartościach kompilatora, tak jak robi to [podświetlanie ze sprawdzaniem
-+ typów](syntax-highlighting.md) z frontendem sesji.
+@ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
++ Dwie rzeczy są poza jego zasięgiem. Kod kompilowany w czasie działania programu przez
++ kompilator etapowania potrzebuje TASTy wszystkiego, do czego się odwołuje, czego zamknięty
++ świat nie zawiera, więc używane przez niego klasy trzeba przypiąć, a ich TASTy dostarczyć
++ osobno. Ponadto ponowna kompilacja odbywa się z jednym zbiorem opcji dla całej ścieżki klas:
++ własnymi opcjami Soundness z dodanymi opcjami `Scalac`, choć to, czy każda jednostka przeszła
++ sprawdzanie przechwytywania, odczytuje się z jej TASTy.

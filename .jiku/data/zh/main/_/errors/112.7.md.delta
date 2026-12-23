@@ -1,0 +1,29 @@
+jiku 2 language
+
+% 0 1 0 0cefd274ecb3ea661eff39d52a54ed59
+
+@ 0 2 0 08644b7a0f53748d01b9145309d5dabc
++ 对端以 JSON-RPC 错误响应回答了请求。
++ 该错误携带响应的代码和消息。
+
+@ 0 1 0 1519577e657135e70b4869f1474af1d8
++ **示例。** `↯/s.112.7.2 the JSON-RPC operation failed because the peer answered the request with an error`
+
+@ 0 1 0 0a84355f90aa9e431c2ce6f6759195e3
++ **解决方法。** 阅读对端发送的代码和消息。
+
+% 0 1 0 1ed1a6dbc0bb7188170a5e1495a6b84c
+
+@ 0 1 0 09e6e22a7335f759075b9b4555d3446b
++ 对响应的等待已结束，而对端没有回答该请求。
+
+@ 0 1 0 13e598aa5af769e40b300d40e6766461
++ **示例。** `↯/s.112.7.3 the JSON-RPC operation failed because the request was never answered`
+
+@ 0 1 0 04c1be236429ef661c55f8f419b7373e
++ **解决方法。** 检查对端是否仍在运行，然后重新发送请求。
+
+@ 0 3 0 1a7aafc08b07c8f7010aa19d253b3d2e
++ - 源代码：`lib/obligatory/src/json/obligatory.JsonRpc.scala`
++ - `↯/s.112.8`——通用的 RPC 失败
++ - `SN-728`——编译时缺少 `Tactic[JsonRpcError]`

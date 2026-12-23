@@ -1,0 +1,98 @@
+jiku 2 language
+
+% 0 1 0 024a5d5b002ce5c01ff8e0c46c7e1224
+
+@ 0 1 0 088ae45bd8ad790e170e60fe3073ea52
++ Lançado em 8 de dezembro de 2026, com 26 pull requests desde a 0.80.0. As mudanças que exigem atualizar o código estão listadas nas [notas de migração](https://github.com/propensive/soundness/blob/main/etc/migration/0.81.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Geral
+
+@ 0 16 0 060d4bc1760f4b301fc39db08f1b1d7e
++ - O Soundness passa para o Proscala 1.6.1, e um projeto que importa `soundness.*` acrescenta `-Zexplanation-givens` ao lado de `-Zdiagnostic-givens`. ([#2636](https://github.com/propensive/soundness/pull/2636))
++ - O Soundness é compilado com o Proscala 1.6.3 e `-Zbare-any`, sob o qual `toString`, `equals`, `asInstanceOf` e os demais membros universais de `Any` e `AnyRef` não são membros de tipo algum: o texto de um valor vem de seu `Showable` ou `Inspectable`, e um cast é escrito `Universal.cast[T](value)`. ([#2632](https://github.com/propensive/soundness/pull/2632))
++ - Cada versão a partir da 0.76.0 tem uma página de notas de versão, com um item para cada mudança, agrupados por pacote de bibliotecas e ligados aos tutoriais. ([#2617](https://github.com/propensive/soundness/pull/2617))
++ - O repositório da documentação é renomeado de Orthant para Jiku, e ganha o inglês britânico e o português europeu como dialetos, cada um dos quais armazena apenas as linhas que altera. ([#2622](https://github.com/propensive/soundness/pull/2622))
++ - A documentação em inglês segue a ortografia americana do começo ao fim, e o build falha diante de uma grafia britânica nela. ([#2622](https://github.com/propensive/soundness/pull/2622))
++ - A documentação é traduzida para turco. ([#2624](https://github.com/propensive/soundness/pull/2624))
++ - A documentação é traduzida para indonésio e coreano. ([#2625](https://github.com/propensive/soundness/pull/2625))
++ - Os glossários e os overlays de API compilam com o Fuel 0.16.0 em todos os idiomas, e os exemplos dos tutoriais de [compilador](../soundness/modules/compiler.md), [HTTPS automático](../soundness/modules/automatic-https.md), [dados binários](../soundness/modules/binary-data.md) e [git](../soundness/modules/git.md) foram corrigidos. ([#2626](https://github.com/propensive/soundness/pull/2626))
++ - O Fuel 0.16.0 não relata erro em nenhum documento: os exemplos de mais três tutoriais e de nove exemplos foram corrigidos, e os 21 exemplos de verificação de capturas mostram o quadro rejeitado sem a mensagem do compilador. ([#2628](https://github.com/propensive/soundness/pull/2628))
++ - O [roadmap](../roadmap/index.md) foi reescrito para publicação, com uma página para cada um de seus nove temas, e cobre as ferramentas do ecossistema além das bibliotecas. ([#2631](https://github.com/propensive/soundness/pull/2631))
++ - A explicação da imutabilidade na filosofia são dois ensaios: [imutabilidade](../philosophy/immutability.md), para valores que são compartilhados, e [mutação verificada](../philosophy/checked-mutation.md), para valores que um único dono altera no lugar. ([#2637](https://github.com/propensive/soundness/pull/2637))
++ - Dezoito ensaios da filosofia foram corrigidos quanto a nomes que foram aninhados, assinaturas que mudaram e designs que evoluíram. ([#2638](https://github.com/propensive/soundness/pull/2638))
++ - A filosofia tem uma abertura, [Por que Soundness](../philosophy/index.md), e ensaios sobre [escala](../philosophy/scale.md), [migração contínua](../philosophy/continuous-migration.md) e [código gerado](../philosophy/generated-code.md). ([#2639](https://github.com/propensive/soundness/pull/2639))
++ - Cada ensaio da filosofia começa com o que o leitor ganha, e apresenta o mecanismo depois. ([#2640](https://github.com/propensive/soundness/pull/2640))
++ - Uma tabela de compatibilidade, `etc/compatibility.tel`, registra para 108 recursos se cada um funciona na JVM, no Scala Native, no Scala.js, no WebAssembly e no Android, e o build a confere com o que é compilado para cada plataforma. ([#2643](https://github.com/propensive/soundness/pull/2643))
++ - A apresentação dos literais verificados se intitula *Proof by Construction*, mostra código em todos os slides menos o do título e o último, e tem um vídeo curto de cerca de vinte segundos para uma tela na vertical. ([#2599](https://github.com/propensive/soundness/pull/2599))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Núcleo
+
+@ 0 20 0 1ae6ef0618b8c531136933d8f3213853
++ - `Discernible` deriva a igualdade de um tipo e o seu hash das mesmas partes, de modo que os dois não podem discordar; ele substitui `Hashable`, e os mapas e conjuntos o obtêm do contexto. ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - `Set.build`, `Map.allocate` e `Set.allocate` foram adicionados, e um mapa ou conjunto cujas chaves são primitivos é mantido numa tabela sem boxing, em [coleções](../soundness/modules/collections.md). ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - O Gigantism tem um único `Term` e um único `Type` para escrever macros, no lugar da divisão entre `Expr` e os tipos de `quotes.reflect`, e quase toda macro do Soundness é escrita com eles, para [metaprogramação](../soundness/modules/metaprogramming.md). ([#2633](https://github.com/propensive/soundness/pull/2633))
++ - A classe de tipos `Inlinable` dos cinco codecs diretos recebe e devolve `Term`s, `halt` e `warn` recebem um `Position` do Gigantism, e `beneficence.givens` foi removido. ([#2633](https://github.com/propensive/soundness/pull/2633))
++ - Um valor contextual encontrado por uma cadeia de givens de companions é resolvido em cerca de três segundos sob `import soundness.*`, onde levava mais de trinta. ([#2630](https://github.com/propensive/soundness/pull/2630))
++ - O catch-all do Frontier só é expandido para explicar uma busca que falha, de modo que uma busca bem-sucedida é tão rápida quanto seria sem o Frontier. ([#2636](https://github.com/propensive/soundness/pull/2636))
++ - `Text(…)` cria um texto a partir de qualquer primitivo, `Builder` e `TextBuilder` passam do Gossamer para o Anticipation, e `Mutex` ganha `condition()`, cujo `Mutex.Condition` substitui `wait` e `notifyAll`. ([#2632](https://github.com/propensive/soundness/pull/2632))
++ - Um caso de `recover` pode casar apenas alguns valores de um [erro](../soundness/modules/errors.md), onde outro caso casa os demais, e `capture` compila sem nada importado para ele. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `instant.over[Tai]` converte o instante entre linhas do tempo, por meio da nova classe de tipos `Transferable`, onde sob `import soundness.*` ele apenas o etiquetava; e a falta de uma cronometria ou de uma política de fim de mês é relatada com palavras próprias, para [tempo](../soundness/modules/time.md). ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - Os campos de `Cielab` são `lightness`, `greenRed` e `blueYellow`, com cada eixo sob seu próprio nome, e `rgb"…".color` é um `Srgb`, para [cores](../soundness/modules/colors.md). ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `Uuid()` recebe um `Random`, de modo que é reproduzível sob uma fonte com semente, e `random[T]()` foi removido. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - Um given `Specific` que é membro de um objeto ou de um pacote aplica a sua substituição numa [derivação](../soundness/modules/derivation.md), onde antes era ignorado. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `disintersect` dá os membros de uma interseção na ordem em que são escritos, e as táticas de um handler seguem a ordem de seus casos, de modo que o mesmo código compila para a mesma saída todas as vezes. ([#2614](https://github.com/propensive/soundness/pull/2614))
++ - Todo membro de `java.lang.Character` que recebe um `Char` é uma extensão de `Char`, e `Unicode.Category` é uma enumeração das trinta categorias gerais, para [caracteres](../soundness/modules/characters.md). ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `Iterator.Exhausted` é um `case object`, de modo que um match sobre `iterator.next()` é reconhecido como exaustivo. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - Uma soma com uma variante case class genérica que tem um argumento padrão, ou com uma variante que é ela própria um trait selado, pode ser [derivada](../soundness/modules/derivation.md). ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `Dereferenceable` dá os campos na ordem de declaração, e um `Annotated on` um campo que o tipo não tem não compila, para [anotações](../soundness/modules/annotations.md). ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - A regra `MustNotBeReserved` recusa um [nome](../soundness/modules/names.md) reservado em qualquer caixa, com ou sem extensão, e o erro para um nome de dispositivo do Windows como `aux.txt` o nomeia. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - Um erro de derivação de layout nomeia os tipos como são escritos, e um `Fqcn.Error` diz "a segment of the name". ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - O `Terrain` do Zephyrine foi renomeado para `Offheap`, e `Offheap#memory` dá o seu `MemorySegment` na JVM. ([#2645](https://github.com/propensive/soundness/pull/2645))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Dados
+
+@ 0 7 0 1cea9ea09be0c82702efeda3dc21b6cf
++ - Um documento [TEL](../soundness/modules/tel.md) pode trazer seu schema abaixo de seu pragma, que é lido como uma linha composta comum que define a margem do documento, e as recuperações do parser correspondem à especificação. ([#2616](https://github.com/propensive/soundness/pull/2616))
++ - O dono de uma imagem [RaTEL](../soundness/modules/tel.md) faz todas as mudanças que a especificação permite: preenche e limpa um registro que pode estar ausente, escolhe a variante de um select e altera valores repetíveis um de cada vez. ([#2619](https://github.com/propensive/soundness/pull/2619))
++ - `seal` e `repack` escrevem de uma imagem RaTEL mapeada para outra sem manter nenhuma delas no heap, um caminho é lido sob um lock compartilhado, e `Ratel.Flag.Verify` relata preenchimento que não é zero. ([#2619](https://github.com/propensive/soundness/pull/2619))
++ - Uma [lente](../soundness/modules/optics.md) para dentro de `Json` ou `Xml` não precisa de nenhuma importação além de sua autorização para acesso dinâmico, e um caminho errado é relatado com os campos que o tipo tem. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `text.as[Char]` levanta o novo `Character.Error` para texto vazio e para texto de mais de um caractere. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - Um [filtro de Bloom](../soundness/modules/bloom-filters.md) faz o hash de seus elementos pelo `Discernible` deles, a menos que um algoritmo de hash seja nomeado. ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - `Tar.Entry` e `Cache` obtêm a hora de um `Timekeeper` contextual, cujo padrão é o relógio do sistema. ([#2618](https://github.com/propensive/soundness/pull/2618))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Ciência
+
+@ 0 5 0 035ae85d14ee2da50b1b8d54dab9da4a
++ - Phalanx, uma nova biblioteca, compila um laço escrito como um lambda sobre um elemento de cada coleção para a Vector API da JVM, com um laço sequencial a partir do mesmo lambda onde não há vetores, para [SIMD](../soundness/modules/simd.md). ([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `hypotenuse.F16` é um número binary16 do IEEE, e os tipos opacos do Hypotenuse são limitados por `AnyVal`. ([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `Week`, `Day`, `Hour` e `Minute`, e qualquer `Timespan` sem meses nem anos, podem ser multiplicados e divididos com [grandezas](../soundness/modules/quantities.md). ([#2601](https://github.com/propensive/soundness/pull/2601))
++ - Converter uma grandeza para unidades de uma dimensão que ela não tem, como em `(3*Metre).convert[Seconds]`, é um erro de compilação, onde antes devolvia a grandeza inalterada. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Dag`, `Digraph` e `Topology` recebem um `Map.Shape` para seus nós, e suas buscas são executadas em tabelas desse tipo, para [grafos](../soundness/modules/graphs.md). ([#2644](https://github.com/propensive/soundness/pull/2644))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Testes
+
+@ 0 1 0 1b706c3568ed234f041a02d2003c00dd
++ - A instância de `Randomizable` de uma enumeração é derivada sem nenhuma estratégia de erro, para [aleatoriedade](../soundness/modules/randomness.md). ([#2623](https://github.com/propensive/soundness/pull/2623))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Ferramentas
+
+@ 0 3 0 064d4bf151995eb61b70c074c90001a6
++ - Um `Semver` não pode ser construído inválido, e um atributo de manifesto nomeia o tipo de seu valor, de modo que todos os quinze atributos padrão podem ser escritos e lidos, para [versionamento](../soundness/modules/versioning.md). ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - O backend nativo de [git](../soundness/modules/git.md) recebe cada transporte dado onde é convocado, e uma segunda abertura exclusiva de um repositório levanta `Git.Error` com o motivo `Busy`. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - O backend nativo de git respeita `core.fileMode` e `core.symlinks`, e lê os caminhos com raiz em uma unidade que o git escreve no Windows. ([#2621](https://github.com/propensive/soundness/pull/2621))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 6 0 0df4fe39f19af11d03f72e7fbf329e7d
++ - `Multipart.parse` recebe o delimitador declarado no cabeçalho `Content-Type`, e levanta `Multipart.Error` com o motivo `NoBoundary` quando o corpo não é delimitado por ele. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - Um literal de porta é exibido como o seu número, e um endpoint em uma delas conecta, serve e vincula, para [sockets](../soundness/modules/sockets.md). ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Ipv4Subnet#has` e `Ipv6Subnet#has` respondem se um [endereço de rede](../soundness/modules/network-addresses.md) está dentro de uma sub-rede, e `ip.subnet(0)` é `0.0.0.0/0`. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Memory` é decodificado a partir de um número decimal de bytes, de modo que o cabeçalho `contentLength` de uma resposta [HTTP](../soundness/modules/http-client.md) pode ser lido pelo nome. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Transform.Rotate` e `Skew` escrevem seus graus com precisão de `Float` em [SVG](../soundness/modules/svg.md). ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Url#resolve` resolve uma referência segundo a RFC 3986. ([#2632](https://github.com/propensive/soundness/pull/2632))

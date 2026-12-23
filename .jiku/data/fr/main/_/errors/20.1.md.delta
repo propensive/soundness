@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0014a372886bd124020231ea41804aa4
++ Levée à la compilation par la macro `mandatable` de Vacuous lorsque le type de la
++ valeur n'est pas un `Optional`.

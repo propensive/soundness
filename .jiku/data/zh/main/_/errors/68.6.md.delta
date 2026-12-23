@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 06bcaf9df0db40ba186912ee9ea64083
++ 当所引用的伴生对象不具有宏所期望的类型时，由 Nomenclature 的宏在编译时抛出。

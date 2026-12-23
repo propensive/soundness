@@ -1,3 +1,208 @@
 jiku 2 language
 
-% 0 1 0 159d3bcd7eec6f73047d9e6450397216
+@ 0 16 0 18029df77cea84441b826084ef6f2057
++     - Kształt wynika z typów. `Dataset[x, y]` to nazwany ciąg punktów; typ odciętej decyduje o
++       osi: `Text`, enum lub `Chart.Category` jest `Categorical`, a liczba, `Duration`,
++       `Instant` lub dowolna `Quantity` jest `Continuous`. `Samples[y]` to surowe pomiary,
++       `Chart.Estimate` – wartość wraz z jej przedziałem, `Noted` – wartość z notatką, a `Dag`
++       węzłów `Weighted` i `Progressive` to graf zależności.
++     - Rodzaj jest wartością – `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()` lub `Annulus()` – a `data.chart(kind)` kompiluje się tylko
++       wtedy, gdy instancja `Plottable` stwierdza, że dany rodzaj potrafi narysować kształt
++       danych: wykres kołowy z trzech serii albo linia poprowadzona przez etykiety kategorii to
++       błąd kompilacji.
++     - Dopasowanie – zakres, przekształcenie i podziałki każdej osi – wybiera `Calibration`
++       kluczowana typem wartości osi, a nadpisuje je given w zasięgu, import z `calibrations`
++       lub argument rodzaju. Wynikiem jest `Scale` lub `Bands`: zwykłe dane, dzięki czemu
++       wykres może stwierdzić, czy nowe dane wciąż mieszczą się na jego osiach.
++     - Styl to wartość `Chart.Style` – domyślnie `Chart.Standard` – z metodą dla każdego
++       rysowanego komponentu, `ChartPalette` kolorów nazwanych według roli oraz `FontMetric`,
++       który mierzy tekst na potrzeby układu.
+
+% 0 2 0 09252c876ddce330045a7516883e7838
+
+% 0 1 0 16fba37a04c698c01559e090089a43ec
+
+% 0 2 0 11430c7257e402501970b46b25bbc337
+
+% 0 1 0 050639b15d7f83cf1f9e00dfafe59cb2
+
+% 7 2 0 072019965b56a82a144320deeb405a51
+
+% 2 1 0 09c96c37bd5b7d6a0df5a77e1fb790fa
+
+% 2 1 0 1f2509b2805ea9ae17734b0ae7cb0b04
+
+% 2 1 0 0e7a62faa1a688f91d5e9f884b9626e9
+
+% 0 1 0 1b721669193d352d03a6515f230f3bdc
+
+% 0 1 0 0cd9bfaef8d1e5f4013fe774430bca07
+
+@ 0 22 0 1cdb8ed2fc2befa60dd0df991f435542
++         Zwracana przez `Chart#revise`. `Redraw(svg)` niesie cały nowy rysunek, ponieważ osie
++         przesunęły się, by dopasować się do nowych danych; `Replace(id, figure)` wskazuje jedną
++         część – `series-0`, `legend`, `rank-1` – której renderowanie się różni, wraz z figurą,
++         która ją zastępuje. Strona zawierająca SVG musi tylko zastąpić element według jego
++         identyfikatora albo cały element, więc wykres można utrzymywać aktualnym przez
++         WebSocket, wysyłając każdą rewizję. Niezmienione dane dają pustą listę.
++   entry #data   dane, z których utworzono wykres
++   entry #form   rodzaj wykresu: wartość `Bars()`, `Lines()`, … z ewentualnymi jawnymi kalibracjami
++   entry #fit   dopasowanie danych do rodzaju: własny typ dopasowania rodzaju, z widocznymi osiami
++       `chart.fit.ordinate.transform` na wykresie liniowym, `chart.fit.bands.categories` na
++       słupkowym, `chart.fit.edges` na histogramie, `chart.fit.total` na kołowym.
++   entry #plottable   instancja `Plottable` łącząca dane z rodzajem
++   entry #drawing   renderuje wykres jako `Chart.Drawing`: jego części pod ich identyfikatorami
++       Wymaga stylu rodzaju, `ChartPalette`, `FontMetric` i `Arranger`, tak jak `.encodable`.
++       Rysunek jest obliczany od nowa przy każdym wywołaniu.
++   entry #revise   następny wykres dla nowych danych, z listą tego, co zmieniło się na stronie
++       Jeśli `accommodates` z `Plottable` stwierdza, że obecne dopasowanie wciąż obejmuje nowe
++       dane, dopasowanie zostaje zachowane – osie pozostają bez zmian – a każda część, której
++       renderowanie się różni, staje się `Chart.Revision.Replace`; w przeciwnym razie dane są
++       dopasowywane od nowa, a jedyną rewizją jest `Chart.Revision.Redraw` nowego SVG. Nowe
++       dane muszą mieć ten sam typ: wykres `Dataset[Double, Double]` aktualizuje się inną taką
++       serią, zwykle `chart.data.add(point)`.
+
+% 5 1 0 1e86365dacd21435126e72f9a2dbbc8f
+
+@ 0 10 0 1ce98519a1e51ad91ca952943188e66f
++         To, co `Dataset#categorical` tworzy z liczbowej odciętej, albo cokolwiek opakowanego
++         ręcznie: `Category(42)` ma etykietę `t"42"`. `Category` jest `Categorical` przez swoją
++         etykietę (`#label`).
++     entry .apply   `Category(value)`: kategoria opisana dowolną wartością dającą się pokazać
++     entry #label   etykieta, jako tekst
++   entry .Estimate   wartość z przedziałem, w którym według przypuszczeń leży, rysowana z odcinkami błędu lub pasem
++       `Estimate(value, lower, upper)`: średnia z przedziałem ufności, mediana z kwartylami.
++       Jest `Continuous` przez swoje `value`, z `bounds` równym `(lower, upper)`, więc wykres
++       punktowy lub słupkowy rysuje przez każdą z nich odcinek błędu
++       (`Chart.Cartesian#errorBar`), a wykres liniowy wypełnia półprzezroczysty pas między
++       granicami (`Lines.Style#band`); granice wliczają się też do rozciągłości osi, więc cały
++       przedział mieści się na osi.
+
+% 0 1 0 0732fda340b21f921b6eadb34019c6ba
+
+@ 0 1 0 0d8ab66aacd3cd1b1245ef370b680f38
++ entry .Dataset   jeden nazwany ciąg punktów: jednostka danych, z którą zgodny jest rodzaj wykresu
+
+@ 0 7 0 1eb9478b3b18d9b210e3ea385e8b7df4
++       `Dataset[x, y]` to nazwa i `Sequence` par `(x, y)`. Typ odciętej decyduje o osi: `Text`,
++       enum lub `Chart.Category` jest `Categorical` i pasuje do `Bars`, `StackedBars` i `Pie`;
++       liczba, `Duration`, `Instant` lub `Quantity` jest `Continuous` i pasuje do `Lines` i
++       `Scatter`. Rzędna jest zawsze `Continuous` i może być `Chart.Estimate` (rysowaną z
++       odcinkami błędu lub pasem) albo wartością `Noted` (opisaną obok swojego znacznika). Kilka
++       serii to dowolna ich kolekcja – `List`, `Set` lub `Sequence` – ponieważ instancje
++       `traversable` rodzajów obejmują wszystko, co da się przechodzić seriami.
+
+% 0 4 0 0468fc65d6c16afb1413d41b2a9d7cf0
+
+@ 0 11 0 16dc463267435e050292961b9b169ca9
++   entry .apply   `Dataset(name)(points*)`: seria nazwana dowolną wartością dającą się pokazać, z jej punktami
++       Nazwa jest pokazywana raz, przy konstrukcji: `Dataset(t"north")(…)`, `Dataset(2024)(…)`
++       i `Dataset(Quarter.Q1)(…)` dają nazwę typu `Text`.
++   entry #name   nazwa serii jako tekst: jej wpis w legendzie
++   entry #points   punkty, w podanej kolejności
++       Wykres liniowy przed rysowaniem sortuje je według odciętej; wykres punktowy i słupkowy
++       zachowują kolejność, która dla słupków jest kolejnością pierwszego pojawienia się
++       kategorii.
++   entry #add   seria z jednym punktem więcej, dołączonym w zamortyzowanym czasie stałym
++   entry #categorical   te same punkty z każdą odciętą jako `Category`, dla wykresu słupkowego nad osią liczbową
++       Wymaga `x is Showable`. Seria po rozmiarach danych wejściowych staje się słupkiem dla
++       każdego rozmiaru zamiast linią przez rozmiary: `timings.categorical.chart(Bars())`.
+
+% 0 1 0 10724eaa06a520f41bcb51ecbdb99448
+
+@ 0 6 0 0e79e551eb2a29a5161fc913736a7f4b
++       Klasa typów każdej osi liczbowej. `#position` to liczba, od której zależy rysunek,
++       `#bounds` – opcjonalny przedział (ma go `Chart.Estimate`), `#annotation` – opcjonalna
++       notatka (ma ją wartość `Noted`), a `#notation` określa, jak oś tego typu jest dzielona
++       na działki, opisywana i tytułowana, ponieważ sekundy czyta się inaczej niż liczności, a
++       wielkość fizyczną mierzy się w jednostkach. Obiekt towarzyszący obejmuje `Int`, `Long`,
++       `Double`, `Float`, `F64`, każdą `Quantity`, `Duration`, `Instant`, `Chart.Estimate` i
++       `Noted`; własny typ wymaga tylko położenia:
+
+@ 0 5 0 15172dad17afc02b000d0b8f3ad74cc6
++       Rodzaj wykresu dla jednej `Dataset[x, y]` lub dowolnej ich kolekcji, gdzie `x` jest
++       `Categorical`, a `y` jest `Continuous` z `Calibration`. Każda kategoria to pas osi
++       odciętych, w kolejności pierwszego pojawienia się we wszystkich seriach, a w nim dla
++       każdej serii jeden słupek wznosi się (lub opada) od zera do wartości, z odcinkiem błędu
++       tam, gdzie wartość jest `Chart.Estimate`. Oś rzędnych jest zakotwiczona w zerze, ponieważ
++       znaczenie słupka tkwi w jego długości.
+
+% 7 2 0 11d03da4d125173a0e4f96c5066ed7ec
+
+% 7 2 0 02bdd1230d287ebe06ba7974c2fcdf1a
+
+@ 0 6 0 0a5ee9b647a321a11b5a48aa71521175
++       Rodzaj wykresu dla jednej `Dataset[x, y]` lub dowolnej ich kolekcji, gdzie zarówno `x`,
++       jak i `y` są `Continuous` z `Calibration`. Każda seria to łamana przez jej punkty
++       posortowane według odciętej; tam, gdzie wartości są typu `Chart.Estimate`, między ich
++       granicami wypełniany jest półprzezroczysty pas; znaczniki są rysowane w punktach, jeśli
++       ustawiono `markers` stylu; a notatka wartości `Noted` jest umieszczana obok jej
++       znacznika. Żadna z osi nie jest zakotwiczona w zerze: linia pokazuje zmianę, a nie
++       wielkość. Dopasowanie jest takie samo jak w `Scatter`.
+
+% 0 2 0 1a43a64ab588f2fa187a1fb53ba8ab0a
+
+% 0 1 0 05e39146f8bda4021253f920c395228e
+
+@ 0 5 0 0a934e9c946ccba11ce71edcbb1f2aa0
++       Rodzaj wykresu dla jednego `Dataset[x, y]` lub dowolnej ich kolekcji, w której zarówno
++       `x`, jak i `y` są `Continuous` z `Calibration`. Każdy punkt jest znacznikiem
++       (`Chart.Cartesian#marker`), `Chart.Estimate` dodaje słupek błędu, a wartość `Noted` –
++       etykietę obok znacznika, rozmieszczaną przez cartouche tak, by notatki w tym samym
++       punkcie trafiały na różne strony. Dopasowanie jest dokładnie takie jak w wykresie liniowym;
++       różni się tylko rysowanie.
+
+% 1 1 0 1d46d07d814be62411342a4b4361b4aa
+
+@ 0 6 0 017a30d7dbaccb9703b2d0cac5646a84
++       Rodzaj wykresu dla dokładnie jednej `Dataset[x, y]`, w której `x` jest `Categorical`, a `y`
++       jest `Continuous`; kolekcji serii nie można narysować jako wykresu kołowego. Wycinki
++       biegną zgodnie z ruchem wskazówek zegara od góry, każdy obejmuje swój udział w sumie
++       nieujemnych wartości, a jego procent jest umieszczany wewnątrz (lub przesuwany na zewnątrz
++       z linią odniesienia, gdy przeszkadza etykieta sąsiada), jeśli udział wynosi co
++       najmniej `labelThreshold` stylu. Wykres kołowy nie ma osi i nie potrzebuje `Calibration`.
+
+% 0 1 0 1e47634c6ff518ac02062eb2d3bded2b
+
+@ 0 6 0 09046396cd2535201641f0b2b0e0a757
++         `#inner` i `#outer` to ułamki odległości między otworem a obrzeżem.
++     entry #rank   poziom, od `0` w środku
++     entry #inner   wewnętrzna krawędź, jako ułamek użytecznego promienia
++     entry #outer   zewnętrzna krawędź, jako ułamek użytecznego promienia
++     entry #sectors   wycinki poziomu, w kolejności rysowania
++   entry .Fit   wszystko, co pozostaje bez zmian między rewizjami: pasy `#bands` i krawędzie grafu `#edges`
+
+@ 0 6 0 0ed33bd77255407d09bdb77b37b8a137
++         Nie ma tu stopnia ukończenia; jest on odczytywany z węzłów przy każdym rysowaniu.
++     entry #bands   pasy, od najbardziej wewnętrznego
++     entry #edges   krawędzie grafu, dla którego rozmieszczono dopasowanie, albo `Unset` w dopasowaniu utworzonym ręcznie
++         `Dag` o tych samych węzłach, według `Discernible` typu węzła, każdym tego samego
++         rozmiaru, i o tych samych krawędziach jest rysowany z dopasowania bez ponownego
++         rozmieszczania.
++   entry .Style   komponenty wykresu pierścieniowego: ukończona część i reszta każdego wycinka oraz fuga
+
+% 0 1 0 1a7ac1784f365e9107292157aa64fc61
+
+% 0 1 0 157ee698e2ccbd390c3b99bb4308eac3
+
+% 2 1 0 16f9f7802c3d66371dc8d8e3d4efa95a
+
+% 1 1 0 1e073357278870391c71cb3312374a26
+
+% 1 1 0 1c49b7c17c509615000360d94ef46e31
+
+% 1 1 0 01d546f95e09c7b61325c03bc7a877aa
+
+% 1 1 0 089c3e499d73453c177744047b2b80b6
+
+@ 0 8 0 19346fa8602838af110a9cd6dfcf68cc
++   entry .linearCalibration   położenia liniowe, dopełniane na zewnątrz do pełnych kroków podziałki: to samo co wartość domyślna
++   entry .logarithmicCalibration   położenia logarytmiczne na pełnych dekadach; liniowe tam, gdzie zakres sięga zera lub poniżej
++   entry .adaptiveCalibration   logarytmiczna, gdy stosunek krańców zakresu wynosi tysiąc lub więcej, w przeciwnym razie liniowa
++   entry .exponentialCalibration   położenia wykładnicze z domyślną krzywizną `3.0`, na zakresie skali liniowej
++       Importuje się ją po nazwie z pakietu `calibrations`, tak jak pozostałe:
++       `import calibrations.exponentialCalibration`;
++       `Calibration[Double] (Calibration.Policy.Exponential(2.0))` tworzy kalibrację z inną
++       krzywizną.
++   entry .tightCalibration   położenia liniowe dokładnie na rozciągłości danych, bez dopełnienia

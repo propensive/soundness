@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 8 0 0af744a8ca4baa901b1040368a92ecad
++       As duas regras são `inline`: elas se expandem no local de uso, uma vez por tipo no grafo
++       derivado, o que permite que o `contextual` da lambda seja a instância para o tipo de
++       campo certo e que `inline if choice[derivation]` rejeite uma forma em tempo de compilação
++       com `scala.compiletime.error` (escrito de forma totalmente qualificada). Dois erros são
++       comuns o bastante para serem nomeados: um erro longo que termina em _given instance
++       derived in trait Derivation does not match type…_ quase sempre significa que falta à
++       variável de tipo de uma lambda polimórfica o seu limite superior (`[variant <: derivation]`,
++       não `[variant]`), e uma incompatibilidade com `Product` significa que falta
++       `<: Product` ao parâmetro de tipo de `conjunction`.
+
+@ 0 22 0 00b64926e317464f018a0740a819592c
++         `choice[derivation]` informa, durante a compilação do código, se toda variante é um
++         singleton — uma enumeração de nomes, sem dados — e é escrito
++         `inline if choice[derivation] then … else scala.compiletime.error("…")`, para que uma
++         derivação que só faz sentido para essas enumerações rejeite as demais com sua própria
++         mensagem.
++     entry #disjunction   a regra de soma: uma instância para uma soma a partir das instâncias das suas variantes
++         Abstrata, implementada pelo objeto que deriva.
++         `disjunction[derivation: SumReflection]: typeclass[derivation]^` é chamada uma vez por
++         tipo soma num grafo derivado, com o mirror no escopo, e retorna a instância,
++         geralmente como uma lambda sobre `variant` ou `delegate`. Nova (`^`) sob verificação
++         de capturas, como `conjunction`.
++     entry #choice   se toda variante da soma é um singleton, decidido durante a compilação do código
++         `transparent inline`, então `inline if choice[derivation]` é resolvido em tempo de
++         compilação e o ramo não tomado é eliminado — incluindo um `scala.compiletime.error`
++         que de outra forma faria o build falhar. Verdadeiro para uma enumeração de nomes simples
++         e para uma trait selada de case objects; falso assim que uma variante carrega dados.
++         Decidido inspecionando o símbolo do tipo, então é confiável mesmo no fundo da expansão
++         inline do grafo.
++   entry #derivedOne   uma instância para um tipo soma, com um nível de profundidade
++       `disjunction` aplicada ao tipo, com seu mirror convocado, e o resultado novo estreitado
++       para `typeclass[derivation]`. Um tipo produto é um erro de compilação aqui.
++   entry #derived   o given que deriva uma instância para qualquer tipo soma
++       Como `Derivation#derived`: constrói o grafo de tipos alcançáveis e retorna a instância
++       da raiz. Um produto entre os tipos alcançáveis — uma variante com campos, digamos —
++       precisa ter uma instância própria, já que esta derivação não tem `conjunction`.
+
+@ 0 9 0 0f47bceadbb64e241690c83752517eda
++         `Variant.Error[derivation](label)` constrói o erro para um tipo soma, preenchendo o
++         nome da soma e os rótulos das suas variantes em tempo de compilação.
++     entry .apply   constrói o erro para um tipo soma: `Variant.Error[Sum](label)`
++         Um método inline que preenche `sum` e `validVariants` a partir do símbolo do tipo, de
++         modo que quem chama fornece só o rótulo problemático.
++     entry #inputLabel   o rótulo que não nomeou nenhuma variante
++     entry #sum   o nome do tipo soma
++     entry #validVariants   os rótulos das variantes da soma, na ordem de declaração
++   entry .Index   a marca no `index` de uma variante: `Int & Variant.Index[variant]`

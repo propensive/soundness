@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 0eb82b6a3c9dc7d403c09fe6629725be
++ Was der Responder für eine Leihgabe tut — Sondieren, Nachgeben, ein Konflikt, Beanspruchen,
++ Zurückziehen, Suchen und Auflösen —, wird als `Discovery.Activity`-Ereignisse über das
++ `Loggable` protokolliert, das bei der Leihgabe im Geltungsbereich ist. Das bleibt still, sofern
++ nicht ein [Logger](logging.md) da ist. Seine Hintergrundarbeit zwischen Leihgaben wird nicht
++ protokolliert.

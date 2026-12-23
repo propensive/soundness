@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 0ea69381abc4526114c4a99053a40cf2
++ Si tratta di un errore della chiamata, non della specifica: uno stato che non è di successo, che
++ sia o no uno di quelli dichiarati dalla specifica.
+
+% 0 2 0 0e9eae4d21428d140e709a7d48322b3f
+
+@ 0 3 0 18269453508f70b10206080f173bf827
++ Un errore di stato porta con sé lo stato, quindi il chiamante può distinguere un errore del client
++ da uno del server. Uno stato che la specifica non dichiara indica che il servizio e la
++ sua specifica sono divergenti.

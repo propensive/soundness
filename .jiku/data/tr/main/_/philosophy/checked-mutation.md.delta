@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19826cea1cc7a12f1200f442743cf2b9
++ **Bazı tanıdık biçimler reddedilir.** Bir `var` dışlayıcı bir arabellek tutamaz, böyle bir
++ arabelleği yakalayan bir kapanışın kendisi dışlayıcı olur ve tek bir değişebilir yapının iki
++ görünümünün ikisi birden yazamaz. Doğru olan ama takma ada dayanan kod, derlenmeden önce yeniden
++ biçimlendirilmelidir ve yaklaşık otuz test ve kıyaslama modülü bu nedenle henüz ayrılık
++ denetiminden geçmemektedir.

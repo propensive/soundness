@@ -1,33 +1,34 @@
 jiku 2 language
 
-@ 0 26 0 0e453a08e22e62cf1bfbb9f2b55ec42e
-+   entry .apply   任意の `Throwable` を `Error` として：それが `Error` ならそのまま、そうでなければ `Error.Unchecked` として包む
-+       `Error(throwable)` は `Error` をそのまま通し、それ以外の `Throwable` を `Error.Unchecked` に包む。これはメッセージとスタックトレースを保つ。
-+       こうして JDK の例外は、発生させることのできる `Hazard` になる。
-+   entry #module   エラーのライブラリの番号：`↯/s.25.1.2` の `25`、番号のないエラーでは 0
-+   entry #number   ライブラリの中でのエラーの番号：`↯/s.25.1.2` の `1`
-+   entry #variant   エラーの中での理由の番号：`↯/s.25.1.2` の `2`、または 0
-+   entry #bolt   エラーのボルトコード。番号のないエラーでは `Bolt.Uncoded`
-+       別のプロジェクトのエラーが理由で報告されるエラーは、これをオーバーライドしてそのエラーのコードを持つ。
-+       TEL Specification が番号を付けた理由に対する Stratiform の `Tel.Error` は `↯/s.118.1/t.1.7` である。
-+   entry #message   エラーのメッセージ。構造化された `Message` として
-+   entry #diagnostics   エラーを組み立てたときの `Diagnostics`
-+       これがあるので、翻訳されたエラーを元のエラーと同じ選択で組み立てられる：`InputError(text)(using error.diagnostics)`。
-+   entry #fullClass   エラークラスの完全修飾名を、その区切りごとに
-+   entry #className   エラークラスの単純名
-+   entry #component   クラス名の最初の区切り：それを定義するライブラリ
-+       クラスの完全修飾名の最初の区切りであり、Soundness のエラーではトップレベルのパッケージである。
-+       スタックトレースはエラーのクラスとともにこれを示し、エラーがどこから来たかを伝える。これを接頭辞とするメッセージはない。
-+   entry #errorCode   テキストとしてのコード、`↯/s.25.1` または `↯/s.25.1.2`。番号のないエラーでは空
-+   entry #colourCode   ANSI カラー付きの `↯/s.25.1.2` としてのコード。番号のないエラーでは空
-+   entry #labelled   コードを接頭辞としたメッセージ：`↯/s.25.1.2 message`
-+       エラーに番号がなければメッセージだけである。
-+       エラーがコンパイルエラーになるときに `Tactic.Halt` が報告するのはこれである。
+@ 0 1 0 10a88415255d4d4a1a74cff857396446
++       label 目録のための番号を付ける
 
-@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
-+     `Error` を持つマクロは、それを受け取るオーバーロードを通じて報告し、コードを自分でメッセージに書き込まない。`halt(error)` と `halt(error, position)` はエラーのコードとそのメッセージを報告し、`halt(error, message)` と `halt(error, message, position)` は、位置が誤りの箇所を示すリテラルのために、別のメッセージの前にそのコードを報告する。コードは一度だけ書かれ、メッセージが色付きのときは色付きで、コードを持たないエラーにはまったく書かれない。
+@ 0 4 0 13f8b4b1361a3d531c9bb1317b93431d
++     マクロに対しては、`halt` と `warn` が `Message` をコンパイル時の診断として報告し、同じボルトコードを接頭辞とする。また外部の `Throwable` は `Error.Unchecked` として包まれ、`Hazard` になる。
++     エラーをどう*発生させ*、どう*処理する*か（`raises`、`Tactic`、`safely`、`recover`…）は、このライブラリの上に築かれる `contingency` の役目である。
 
-!     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
-!     which raises at run time reports the same error at compile time.
+@ 0 5 0 136cc4a3d067345e085aaccb405da295
++       エラーは `Error` を継承するケースクラスであり、それを説明する値をフィールドとして持ち、メッセージはその同じフィールドから `m"…"` で書かれる。そのため、メッセージが値の状態と違う状態を述べることは決してない。
++       主コンストラクターは `Error(module, number, variant)(message, cause)(using Diagnostics)` であり、短い形が二つある。`Error(module, number, variant)(message)` と `Error(message, cause = null)` で、後者は番号を持たない。
+
+@ 0 11 0 0be1334257970eeb04e7209c43edeb72
++       エラーは三つの番号で識別され、それがボルトコードになる。
++       `module` はエラーがあるライブラリの番号で、`bolt` レジストリの `s.tel` が記録しているものである。
++       `number` はそのライブラリの中でのエラー自身の番号で、エラー型を書いたときに次に空いているものが使われ、決して再利用されない（廃止された番号はそうと印を付けてレジストリに残る）。
++       `variant` はエラーの理由の番号、つまり `Clarification` を継承する列挙型である `Reason` のケースの `number` であり、エラーに理由がなければ 0 である。
++       エラーは `doc/work/errors/<module>.<number>.md` に、その原因と通常の対処法とともに文書化されるので、ユーザーの報告にある `↯/s.25.1` は推測するのではなく調べられる。
++       `Error(message)` と書かれたエラーは `module = 0` であり、コードを持たず、`getMessage` はそのメッセージだけである。コードは、`#labelled`、`getMessage`、コンパイル時の `halt` のメッセージの先頭に置かれる `↯/s.25.1.2` である。
+
+@ 0 7 0 0e7e8b44ca1d9d0b0f7cbabf5e7fd79f
++     一組のバッククォートの間のテキストは埋め込まれた部分、つまりそれ自体が置換を含みうる一つのメッセージになるので、文章中の識別子やリテラルの断片は周囲の語から区別でき、端末ではイタリックとして、Markdown ではコードとして描画される。
++     対になっていないバッククォートはコンパイルエラー _the m"" interpolator has an unmatched backtick_ になる。
++     エスケープ `\n`、`\r`、`\t`、`\f`、`\b`、`\e`、`\\`、`\"`、`\'`、`\uXXXX` はコンパイル時にデコードされ、それ以外のエスケープはコンパイルエラーになる。
++     三重引用符の `m"""…"""` は複数行にまたがってよく、`Message#text` がそれを展開する。
+
 @ 0 2 0 023136a661e167f214cb645da5332b2d
 +     `contingency` の `Tactic.Halt` は、発生させられた `Error` を、その `halt` に変えるので、実行時に発生させるパーサーは、同じエラーをコンパイル時に報告する。
+
+@ 0 5 0 0f0fcac50c4a095b10447be00372a794
++ entry .warn   マクロからコンパイル警告を報告する
++     マクロの実装用で、`Quotes` がスコープにあるときに使う。
++     `halt` のオーバーロードのうち `Error` を取らないもの（`warn(message)`、`warn(message, position)`、`warn(module, number, message)`、`warn(module, number, reason, message)`。後の二つには `position` を取る形もある）を持ち、`report.errorAndAbort` の代わりに `report.warning` を使うので、展開は続く。

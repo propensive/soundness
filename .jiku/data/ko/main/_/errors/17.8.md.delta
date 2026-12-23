@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 18f8f0734d40b4fc17f80569f7782d46
++ Mercator의 `functor` 매크로에서 그 타입에 대한 `Identity` 인스턴스를
++ 소환할 수 없을 때 컴파일 타임에 발생합니다.

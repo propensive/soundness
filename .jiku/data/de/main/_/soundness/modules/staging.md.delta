@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 1 0 16d3a11c401b65ad040983e04d519d35
++ Die Syntax ist die von Scala selbst. In einem Makro:
+
+@ 0 1 0 0c1bef4f4f4292c81be890385821b717
++ Ohne seine Importe und Givens ist das `Jvm`-Rig das Ganze:
+
+% 0 4 0 1278b1b861a26a4b0219b331076c50a5
+
+% 0 1 0 0f7eb093a844d926008cd34dca6c0974
+
+@ 0 3 0 028b4d214908720f17490d4433abf869
++   protected def invoke[output](stage: Stage[output, Form, Target])(using Tactic[Rig.Error])
++   :   output =
+
+@ 2 0 0 17dc0f1ece8d7a130833f6c2544cee24
++
+
+% 0 17 0 0627438866d108f116a1f4c1e5200e11

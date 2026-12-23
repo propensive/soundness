@@ -1,10 +1,45 @@
 jiku 2 language
 
-% 0 3 0 07703b3febad64fa0797cb8f4e77562d
+@ 0 4 0 13285c7cab89fd101ca7b8e4f7d3af72
++ Auch Fehlschläge sind typisiert. Ein Status außerhalb des Erfolgsbereichs, eine Verbindung, die
++ sich nicht herstellen lässt, und ein Response-Body, der vorzeitig endet, sind verschiedene Fehler.
++ Eine Methode, die Requests stellt, deklariert die Fehler, die sie auslösen kann. Ein Request
++ braucht außerdem die [Capability] `Online` im Geltungsbereich, sodass eine Methode, die das
++ Netzwerk erreicht, das in ihrer Signatur sagt, und eine, die es nicht erreichen soll, es nicht
++ kann.
 
-@ 2 5 0 0b0e1fa56f599e9a086be95c612f1c69
-+ `fetch` nimmt eine URL und eine Methode, wenn sie nicht `GET` ist; `submit` nimmt zusätzlich einen
-+ Body und sendet ihn als `POST`, sofern ihm keine andere Methode gegeben wird. Beide nehmen ihre
-+ Header als `headers = List(…)`. Die URL gibt dem Request seinen Host und seinen Pfad, und die
-+ Verbindung ist immer die der Sitzung. Ein von Hand gebauter Request, ein `Http.Request`, wird mit
-+ `session.fetch(request)` gesendet.
+@ 0 10 0 1e920e1f8cc9485a0c195d534dbcde04
++ column  Teil eines Requests
++ column  Wie er geprüft wird
++ row  die URL  ein `url"…"`-[Interpolator] validiert sie dort, wo sie geschrieben wird
++ row  ein Header  ein benanntes Argument, dessen Wert den Typ hat, den dieser Header annimmt
++ row  der Request-Body  ein typisierter Wert, der seinen eigenen `Content-Type` liefert
++ row  der Response-Body  mit `receive` gelesen, als der genannte Typ
++ row  ein fehlschlagender Status  ein `Http.Error`, deklariert von der Methode, die ihn auslösen kann
++ row  eine fehlgeschlagene Verbindung  ein `Connect.Error`, ebenso deklariert
++ row  ein abgeschnittener Response-Body  ein `Truncation.Error`, falls die Verbindung beim Lesen des Bodys fehlschlägt
++ row  Zugriff auf das Netzwerk  die Capability `Online`, im Geltungsbereich vorausgesetzt
+
+@ 0 3 0 17023f9f839704840e30af38bcc76bca
++ Das Lesen eines Response-Bodys kann mittendrin fehlschlagen, bevor alle seine Daten geliefert
++ wurden. In diesem Fall löst `receive` einen `Truncation.Error` aus, oder unter manchen
++ [Backends](#errors) einen `Connect.Error`. Das kann geschehen, als welcher Typ der Body auch
++ gelesen wird, nicht nur, wenn er als Stream gelesen wird.
+
+@ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
++ Ein Request schlägt auf eine von drei Arten fehl, und jede ist ein Fehler eines eigenen Typs:
+
+@ 0 1 0 023aaed691add21f09e4d3251af58a12
++ row  `Truncation.Error`  die Verbindung fehlschlägt, während der Body gelesen wird  die vor dem Fehlschlag gelesene Menge, als `Memory`
+
+@ 3 0 0 0df6034c15c3184311792f1e5bc68eab
++ Das Backend `java.net.http` meldet einen abgeschnittenen Response-Body als `Truncation.Error`.
++ Die Socket-, HTTP/2- und WASI-Backends melden ihn stattdessen als `Connect.Error`.
++
+
+@ 0 2 0 11a99bf5175eddab0df486235785ccbe
++ Unter der oben importierten [Strategie] `throwUnsafely` wird jeder davon als Exception geworfen. Eine
++ Methode, die nicht werfen soll, deklariert die Fehler stattdessen mit [`raises`][raises], und ihr
++ Aufrufer wählt, was damit geschieht; [Fehler](errors.md) behandelt die Möglichkeiten.
+
+@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8

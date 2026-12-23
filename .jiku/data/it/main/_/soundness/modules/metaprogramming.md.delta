@@ -1,13 +1,8 @@
 jiku 2 language
 
-% 0 1 0 11d92a836b67890e1ff96e5c7804cf70
-
-@ 0 4 0 0868e222fb3305731443ea511bf58f89
-+ Un termine la cui forma sintattica è nota ha un sottotipo di `Term`, e ogni forma
-+ è un pattern. L'argomento di un metodo inline arriva avvolto nel `Term.Inlined`
-+ che l'inlining lascia, quindi a un termine si applica `uninlined` prima di
-+ confrontarlo. L'import riconosce che contare gli argomenti percorre una `List`:
-
-% 1 1 0 0d6ae7c8cc2a46a81eb74ce37b8ae6f0
-
-% 0 1 0 05b2533c03b067510a09605f3b843208
+@ 0 4 0 1086ede9b558c1de053ccd3acbd5ebc3
++ Questo inverte il flusso abituale della configurazione. Invece di un unico valore che nomina tutte
++ le opzioni, ogni opzione si dichiara come given dove si applica, e il consumatore raccoglie
++ qualunque cosa sia nell'ambito. È così che si accumulano le [opzioni dei socket](sockets.md), che
++ ogni [logger](logging.md) riceve gli eventi, e che si attivano le
++ [funzionalità del terminale](terminal.md).

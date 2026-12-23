@@ -1,47 +1,12 @@
 jiku 2 language
 
-@ 0 54 0 1baa3357183c5aed04d737888bad7142
-+         不透明型 `Pojo <: Object` と、その構築、プリミティブとコレクションのための `Encodable` と `Decodable` のインスタンス、`as` デコード拡張、`Pojo.Error` を持つコンパニオンである。
-+         直積型と直和型のための導出されたインスタンスと、`Checkable` インスタンスは、`Pojo2` から継承される。
-+     entry .apply   文字列、ボックス化されたプリミティブ、バイト配列、オブジェクト配列を `Pojo` として包む
-+         `Pojo` が許す JDK の型のどれかの値を取り、それをそのまま `Pojo` として返す。
-+         配列の要素は検査しない。要素はそれ自体 `Pojo` であるべきである。
-+     entry .text      `Text` をその `String` としてエンコードする
-+     entry .string    `String` をそれ自身としてエンコードする
-+     entry .int       `Int` を `java.lang.Integer` としてエンコードする
-+     entry .long      `Long` を `java.lang.Long` としてエンコードする
-+     entry .float     `Float` を `java.lang.Float` としてエンコードする
-+     entry .double    `Double` を `java.lang.Double` としてエンコードする
-+     entry .char      `Char` を `java.lang.Character` としてエンコードする
-+     entry .boolean   `Boolean` を `java.lang.Boolean` としてエンコードする
-+     entry .byte      `Byte` を `java.lang.Byte` としてエンコードする
-+     entry .dataEncodable       `Data` を `byte[]` としてエンコードする。これは葉である
-+     entry .optionalEncodable   `Optional` を、その一つの値の配列、または空の配列としてエンコードする
-+         `Unset` は空の配列である。`Pojo` の葉には、値がないことを表せるものがない。
-+     entry .list   エンコード可能な要素の任意の `Iterable` コレクションをオブジェクト配列としてエンコードする
-+         `collection` が標準ライブラリの `Iterable` の部分型であり、要素が `Encodable in Pojo` である任意の `collection[element]` に使える。
-+     entry .listEncodable     エンコード可能な要素の Soundness の `List` をオブジェクト配列としてエンコードする
-+     entry .setEncodable      エンコード可能な要素の Soundness の `Set` をオブジェクト配列としてエンコードする
-+     entry .seriesEncodable   エンコード可能な要素の Soundness の `Sequence` をオブジェクト配列としてエンコードする
-+         Soundness 自身のコレクションは不透明であり、`Iterable` に適合しないので、それぞれが `.list` の実装を共有する独自のインスタンスを持つ。
-+     entry .text2      `String` を保持する `Pojo` から `Text` をデコードする
-+     entry .string2    `Pojo` から `String` をデコードする
-+     entry .int2       `java.lang.Integer` を保持する `Pojo` から `Int` をデコードする
-+     entry .long2      `java.lang.Long` を保持する `Pojo` から `Long` をデコードする
-+     entry .float2     `java.lang.Float` を保持する `Pojo` から `Float` をデコードする
-+     entry .double2    `java.lang.Double` を保持する `Pojo` から `Double` をデコードする
-+     entry .char2      `java.lang.Character` を保持する `Pojo` から `Char` をデコードする
-+     entry .boolean2   `java.lang.Boolean` を保持する `Pojo` から `Boolean` をデコードする
-+         このデコーダーは、ほかのプリミティブのデコーダーと同じく、検査なしでキャストするので、別の型の `Pojo` は `Pojo.Error` ではなく `ClassCastException` で失敗する。検査されるのは配列の形だけである。
-+     entry .collection   オブジェクト配列から `Iterable` コレクションを要素ごとにデコードする
-+         `Factory` を持つ任意の標準の `collection[element]` に使え、インスタンスが解決されるときに `Tactic[Pojo.Error]` を必要とする。配列でない `Pojo` は `Pojo.Error` を発生させる。
-+         要素のデコーダーは名前渡しで取られるので、`case class Tree(value: Text, children: List[Tree])` のように、コレクションを通して再帰する型も導出できる。
-+     entry .listDecodable     オブジェクト配列から Soundness の `List` をデコードする。そうでなければ `Pojo.Error` を発生させる
-+     entry .setDecodable      オブジェクト配列から Soundness の `Set` をデコードする。そうでなければ `Pojo.Error` を発生させる
-+     entry .seriesDecodable   オブジェクト配列から Soundness の `Sequence` をデコードする。そうでなければ `Pojo.Error` を発生させる
-+         解決されるときにスコープに `Tactic[Pojo.Error]` を必要とし、`.collection` と同じく要素のデコーダーを名前渡しで取るので、再帰的な型も導出できる。
-+     entry .dataDecodable       `byte[]` から `Data` をデコードする。そうでなければ `Pojo.Error` を発生させる
-+     entry .optionalDecodable   一つの値の配列または空の配列から `Optional` をデコードする。そうでなければ `Pojo.Error` を発生させる
-+     entry .as   `Pojo` を、呼び出し側が選んだ型としてデコードする
-+         `Decodable in Pojo` である任意の型のための、`Pojo` に対するインラインの拡張である。
-+         直積型や直和型のデコーダーは、形が一致しないと `Pojo.Error` を発生させ、未知のバリアントのラベルは distillate の `Variant.Error` を発生させる。スコープに `Tactic[Pojo.Error]` が必要である。
+@ 0 7 0 1c5eee2a668392580577c0ae0f0d40bd
++ entry .Pojo   JDK の型だけからなる木としての値：文字列、ボックス化されたプリミティブ、オブジェクト配列
++     `Pojo` は不透明型 `austronesian.internal.Pojo` であり、ここにエクスポートされている。
++     これは `Object` の部分型で、その基底の型は `Array[Object]`、`Array[Byte]`、`String`、`java.lang.Boolean`、`java.lang.Byte`、`java.lang.Character`、`java.lang.Short`、`java.lang.Integer`、`java.lang.Long`、`java.lang.Float`、`java.lang.Double` のユニオンである。したがって `Pojo` は任意のオブジェクトと混同されることがなく、これらのクラスはすべて JDK から来るので、どのクラスローダーにとっても意味を持つ。
+
+@ 0 8 0 1de09fca91e70e3e0648e4f04d60c859
++     - `Text` と `String` は `String` であり、`Int`、`Long`、`Short`、`Float`、`Double`、`Char`、`Boolean`、`Byte` はそれぞれのボックス化された形である。
++     - コレクション（任意の `Iterable`、または `List`、`Set`、`Sequence`）は、その要素のエンコーディングの `Array[Object]` である。
++     - 直積（ケースクラス）は、そのフィールドのエンコーディングを宣言順に並べた `Array[Object]` である。
++     - 直和（シールされたトレイトまたは enum）は、バリアントのラベルとバリアント自身のエンコーディングからなる 2 要素の配列である。パラメーターのない enum のケースなら `Array("Green", Array())` になる。

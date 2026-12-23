@@ -1,44 +1,36 @@
 jiku 2 language
 
-@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
-+       Les combinateurs — `or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`,
-+       `presume`, `option`, `javaOptional`, `letGiven`, `layGiven` — sont des extensions de
-+       niveau package, chacune gardée par une preuve `Optionality` que le type du receveur est
-+       un `Optional` ; `Optional.check[value]` effectue explicitement la même vérification.
-+       L'objet dispose de `.apply`, qui transforme un résultat Java nullable en `Optional`.
+% 0 2 0 1794161da14922300531cdb2c8120f98
 
-@ 0 25 0 052aecee7de79dc5058cacf262cbc42a
-+ entry .Absence   l'objet qui contient `Unset` et le given qui dit qu'il est l'unique valeur de son type
+% 0 1 0 023f32410ef5b3dc01ad7185578109ac
 
-@ 0 5 0 18133aea7315fbdd0f19b9ae145011bd
+@ 0 1 0 1bd32fe8b62d6e0f02fc466129c8c328
++   entry .check
++     info
++         une vérification à la compilation qu'un type est un `Optional`
+
+@ 0 6 0 0c271e16a551b4ff1b5817b41e08977f
 +   detail
-+       `Unset` et son type sont définis ici, dans le composant `vacuous.optional`, qui se trouve
-+       sous le reste de la bibliothèque afin qu'une bibliothèque ayant moins de dépendances
-+       puisse dire qu'une valeur peut être absente. Rien ne fait référence à `Absence` par son
-+       nom : `Unset` est exporté au niveau du package et depuis `Optional`, et le given est
-+       trouvé sans import, pour `Optional[Int]` comme pour l'union écrite en toutes lettres
-+       `Unset | Int`. `Absence` n'est pas exporté dans le package parapluie `soundness`.
-+   refer vacuous.Unset
-+   refer vacuous.Optional
-+   entry .Unset   l'unique valeur absente ; son type est le type opaque `Unset`
-+       `Unset` est à la fois le type opaque `Unset <: Matchable & caps.Pure` et l'unique valeur de
-+       ce type. Sa représentation sous-jacente est `null` : une valeur présente n'est donc jamais
-+       mise en boîte et une absence ne coûte rien, mais le type est opaque : `Unset` n'est pas un
-+       sous-type de `Null`, si bien que `nn` ne le retire pas et qu'`Unset | value` se normalise
-+       de façon prévisible lors de la résolution des givens. Il est pur : `Optional[value]` est
-+       donc pur chaque fois que `value` l'est. Le nom est exporté au niveau du package, et depuis
-+       `Optional` sous la forme `Optional.Unset`, si bien qu'`Unset` s'atteint avec le seul
-+       `import soundness.*`. Le compilateur affiche le type sous la forme `vacuous.Absence.Unset`.
-+   entry .sole   `Unset is Discernible.Sole` : la preuve qu'`Unset` a l'unique valeur
-+       Un `Optional` est comparé, et haché, par l'instance de `Discernible` de son
-+       autre type, `Unset` n'étant égal qu'à lui-même ; c'est ce given qui l'énonce,
-+       pour `Optional[Int]` comme pour l'union écrite en toutes lettres `Unset | Int`.
++       `optional.or(fallback)` est la valeur lorsqu'elle est présente, et `fallback` sinon ; le
++       repli est passé par nom et évalué seulement si nécessaire. Son résultat est une simple
++       `value` ; `or` est donc la dernière étape habituelle d'une chaîne de `let`. C'est une
++       macro : un receveur qui est un bloc `optimizable` est réécrit de sorte que le repli soit
++       fourni directement au bloc, sans `Optional` intermédiaire, et un receveur dont le type
++       n'est pas un `Optional` est une erreur de compilation (`↯/s.20.3`, _the type `T` is not an
++       `Optional`_).
 
-@ 2 0 0 1a7d52c3bd982ae20088589c80ce33bd
-+ entry .Unset   l'unique valeur absente, exportée depuis `Absence.Unset`
-+     La valeur que contient tout `Optional` lorsqu'il est absent, et le type de
-+     cette valeur. C'est `Absence.Unset`, exporté au niveau du package afin
-+     qu'`Unset` se lise comme un mot-clé. On le teste avec `absent` et `present`,
-+     on filtre avec `case Unset =>`, et on construit un `Optional[Text]` absent par
-+     `Unset` sans argument de type, puisque `Unset` est conforme à tout `Optional`.
-+
+@ 0 2 0 147fa48db936f63711a3a98134cc746e
++       name.let(_.upper)                 // Optional[Text]: t"HAMLET"
++       name.let(_.keep(1)).let(initial)  // Optional[Char]: 'H', with no nesting
+
+% 0 1 0 0a218052f5cc870a0f9aebd566abe041
+
+@ 0 6 0 1b9eafd87b5374d60ddccbec1afa82b4
++     `optimizable[optional](present)(value)` vaut `value` lorsque le `Boolean` `present` est vrai
++     et `Unset` sinon, et les deux arguments sont inlinés. Lorsque le résultat est
++     immédiatement consommé par `or(fallback)`, la macro `or` réécrit l'application de sorte que
++     `fallback` se tienne là où était l'`Unset` et qu'aucun `Optional` intermédiaire ne soit
++     construit : l'`apply` indexé de concordance l'utilise afin que `xs(index).or(fallback)` lise
++     la case avec le repli en main. Du code de bibliothèque ; un programme n'en a guère l'usage.
+
+% 0 1 0 13b4a5606f4224510e46f4e3c7ef794a

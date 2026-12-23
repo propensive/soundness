@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1ca76e91159a5ab404c5c6cbc9908194
++ Lo lanza en tiempo de compilación la macro `Duct.simd` de Phalanx cuando su lambda no da cada
++ elemento de la salida a partir del elemento que ocupa el mismo lugar en la entrada.

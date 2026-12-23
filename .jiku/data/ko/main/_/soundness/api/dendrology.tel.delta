@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 00868971a7e1333a1cae782cd8c65405
++       층은 스코프에 있는 `Ranking`이 정합니다. 기본적으로 노드는 가장 깊은 의존성보다 한 층
++       아래에 놓이므로, 아무것에도 의존하지 않는 노드는 모두 첫 행을 공유합니다.
++       `import rankings.balancedRanking`은 의존자가 있는 각 노드를 가장 얕은 의존자 바로 위
++       층까지 끌어내리며, 이는 깊은 곳에 있는 무언가에만 공급하는 출발점에서 나오는 긴 간선을
++       짧게 합니다. 따라서 주어진 그래프의 표시된 행은 순위 지정과 교차 최소화에 따라
++       달라지므로, 둘 중 하나가 바뀌면 저장된 기댓값을 다시 생성해야 합니다. `LaneDagDiagram`처럼
++       스코프에 있는 `LaneDagDiagram.Style`을 통해 표시되며, `LaneDagDiagram.Style[Text]`와
++       `Showable` 노드가 있으면 `Printable`이고, 각 노드는 `● node`로 표시됩니다.

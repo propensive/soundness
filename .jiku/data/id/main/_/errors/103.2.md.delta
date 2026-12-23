@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0a588d6156feca4010758c7c43d55927
++ Dimunculkan ketika permintaan HTTP yang telah diterima tidak dapat diurai.
+
+@ 0 3 0 0c6d6269e1580c1f1de2e93995ea4543
++ Galat ini mencakup kesalahan pada sebuah permintaan sebagaimana dibaca server: baris permintaan
++ yang cacat, host yang tidak ada atau tidak valid, baris permintaan atau header yang melampaui
++ batasnya. Respons yang gagal adalah `Http.Error`, dan koneksi yang gagal adalah `Connect.Error`.
+
+@ 0 2 0 0ff59d8698fada8011b3326b16737b94
++ Alasannya menyebutkan bagian permintaan yang bermasalah. Permintaan itu ditulis oleh kliennya,
++ sehingga perbaikannya ada di sana: server tidak dapat berbuat lebih dari menolaknya.

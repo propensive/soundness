@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0eb82b6a3c9dc7d403c09fe6629725be
++ To, co responder robi dla pożyczki, czyli sondowanie, ustępowanie, konflikt, zajmowanie,
++ wycofywanie, przeglądanie i rozwiązywanie, jest logowane jako zdarzenia `Discovery.Activity`
++ przez `Loggable` w zasięgu pożyczki. Pozostaje to ciche, chyba że
++ [logger](logging.md) nie jest cichy. Jego praca w tle między pożyczkami nie jest logowana.

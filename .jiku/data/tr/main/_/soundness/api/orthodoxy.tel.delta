@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 5 0 0706d96ddca9ecde13dd36d18fbee037
++     _Orthodoxy_, bir istemcinin bir API'nin yetkilendirme sunucusundan bir erişim belirteci aldığı ve onu
++     her istekle, bir kullanıcı adına ya da kendi adına sunduğu protokol olan [OAuth 2](https://www.rfc-editor.org/rfc/rfc6749)'yi
++     gerçekleştirir. Bir belirteç bir dizeden fazlasıdır — belirli kapsamlara yetki
++     verir, süresi dolar ve bir yenileme belirteciyle gelebilir — bu yüzden dördünü de taşıyan bir
++     `Authorization`'dır ve ona karşı bir `OAuth.Scope` denetlenebilir.
+
+@ 0 7 0 1edf2b892be9b5c813226294eb8ce9b4
++       Her yetki bir `Online` belirteci, bir `Http.Event is Loggable`, `http` ya da `https` kökenleri için
++       bir `Http.Client` (`httpBackends.javaNetHttp` gibi bir HTTP arka ucu) ve bir
++       `Tactic[OAuth.Error]` gerektirir. Belirteç uç noktasından gelen bir `400` ya da `401`
++       `OAuth.Error.Reason.Unauthorized`, bir bağlantı hatası `Connection`, ayrıştırılamayan bir
++       yanıt `InvalidJsonResponse`, diğer her durum kodu ise `UnexpectedHttpStatus`'tur. Veren
++       onsuz kurulmuşken `#init` ya da `#redirect` gerektiren bir metot
++       `Misconfigured` bildirir.
+
+@ 0 4 0 11470e8af5e5673b062aa2b7deb0df82
++       Yanıtı hiçbir kapsam adlandırmayan bir belirtecin, RFC 6749 §5.1'in dediği gibi, tam olarak
++       istenenleri verdiği kabul edilir; bu yüzden `#scopes` boşken `#grants` her kapsam için `true`'dur.
++       `Topic`'inin bir inceltmesi olan `Authorization of scope`, bir `OAuth.Scope` verdiği bilinen bir
++       yetkilendirmedir: `OAuth.Scope#apply` ve `Issuer#require` bir tane üretir.
+
+@ 0 10 0 03116ffd490d8c7e140087b2270995ca
++   entry #key   erişim belirtecinin kendisi
++   entry #scopes   verilen kapsamlar ya da yanıt bunları adlandırmadıysa `Nil`
++   entry #expiry   belirtecin sona erdiği zaman, epoch'tan bu yana milisaniye cinsinden; hiçbir ömür belirtilmediyse `Unset`
++   entry #refresh   yenileme belirteci ya da hiçbiri verilmediyse `Unset`
++   entry #identityToken   OpenID Connect ID belirteci, geldiği gibi ve doğrulanmamış; hiçbiri gönderilmediyse `Unset`
++   entry #bearer   `Authorization` başlığının taşıdığı biçimiyle, bir `Auth.Bearer` olarak belirteç
++   entry #expired   belirtecin sona erme zamanının geçip geçmediği; ömrü belirtilmemiş bir belirtecin süresi asla dolmaz
++   entry #grants   belirtecin verilen kapsamların her birine yetki verip vermediği
++       `#scopes` hepsini içerdiğinde ve ayrıca `#scopes` boş olduğunda her zaman `true`'dur, çünkü
++       hiçbir kapsam adlandırmayan bir yanıt istenenleri vermiştir.
+
+@ 0 1 0 067bc668aeb852b102a0f7587eac6528
++           row  `Identity(detail)`  8  _the ID token was not acceptable: `detail`_  `Oidc.discover` ve `Oidc.identify` tarafından bildirilir
+
+@ 0 6 0 073c7d238735de1a1682fa0965684099
++       `Http.Request`'i, bir `Online` belirtecini, bir `Http.Event is Loggable`'ı,
++       `Authorizations` deposunu, isteğin `Session`'ını ve bir `Tactic[OAuth.Error]` gerektirir. Eşleşmeyen
++       bir `state`, hatalı biçimli bir yönlendirme gibi `OAuth.Error.Reason.Other` olarak bildirilir;
++       `#redirect`'i olmayan bir veren `Misconfigured` bildirir. Belirteç isteği, kapsamda hangi HTTP arka ucu
++       olursa olsun `java.net.http` arka ucuyla yapılır. Kaydedilmiş durumu olmayan bir oturum için
++       bir yönlendirme işleyiciyi çalıştırır.

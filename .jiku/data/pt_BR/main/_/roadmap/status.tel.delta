@@ -1,83 +1,42 @@
 jiku 2 language
 
-!   baseline  19 files use sorted stdlib collections (2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01)
-!   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 @ 0 2 0 0bb252b38a9408640a132ffb538d23f1
-+   baseline  19 arquivos usam coleções classificadas da stdlib (2026-12-15, quando o critério passou TrieMap para core-9; com ele, 22 em 2026-12-15, 32 em 2026-12-06, 31 em 2026-10-21, 32 em 2026-09-25, 16 em 2026-08-01)
-+   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
++   baseline  13 arquivos usam coleções classificadas da stdlib (2026-12-21, quando o critério deixou de contar o TreeMap do próprio compilador, um transformador de árvores que oito arquivos nomeiam e que nenhuma coleção nossa poderia substituir; 21 com eles em 2026-12-21, 19 em 2026-12-15, quando o critério passou TrieMap para core-9; com ele, 22 em 2026-12-15, 32 em 2026-12-06, 31 em 2026-10-21, 32 em 2026-09-25, 16 em 2026-08-01). Dos 13, cinco precisam da chave mais próxima ou de um intervalo de chaves, um da entrada mais antiga, e os demais apenas de suas chaves em ordem
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 
-@ 0 6 0 1f76064c6d88b3f817124db741ab67b5
-+   needs core-7
-+   needs core-8
-+   needs core-9
-+   needs core-10
-+   baseline  193 arquivos importam scala.collection, e 51 nomeiam uma coleção de java.util (2026-12-15, quando as coleções de Java entraram no critério; só de scala.collection, 232 e 116 mutáveis em 2026-12-06; 239 e 115 em 2026-10-21; 228 e 106 em 2026-09-25; 219 e 170 em 2026-08-01)
-+   criterion  fora de lib/proscenium, nenhum arquivo importa scala.collection nem nomeia uma coleção de java.util, exceto em uma fronteira: python3 etc/check-escape-count.py --totals relata collectionImport como a contagem de arquivos de fronteira, cada um marcado com a API externa a que serve
+@ 0 2 0 1ae0d1a990a6e6520b02c9a5657764b0
++   baseline  1921 laços while, 1014 readUnchecked, 524 charAt no core de lib (2026-12-23; 1727, 993, 524 em 2026-12-06; 1669, 993, 514 em 2026-10-21, depois que #2274 fez do Array congelado o único array imutável; 1606, 476, 507 em 2026-09-25)
++   criterion  nenhuma coleção expõe um apply indexado parcial (issue #1666); cada while restante tem uma forma que doc/standards/loops.md sanciona, com um comentário que nomeia seu invariante
 
-% 3 1 0 0f918fcdac5e02a70e9cf8c95378cc9f
-
-% 4 1 0 017954083e830f681a54c062181b2cbd
-
-% 5 1 0 06e2a1f2ad97be9b1ce584eed924ace8
-
-% 6 1 0 067388338f4509820281976da9cbc826
-
-!   baseline  Sequence is an opaque alias of scala.collection.immutable.Vector; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder, and 34 name Vector (2026-12-15)
-!   criterion  Sequence is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 @ 0 2 0 1cbebdc81f4626cc19c60b060ffd0c60
-+   baseline  Sequence é um alias opaco de scala.collection.immutable.Vector; 153 arquivos fora de proscenium usam ArrayBuffer, ListBuffer, ArrayList ou VectorBuilder, e 34 nomeiam Vector (2026-12-15)
++   baseline  Sequence é um vetor relaxed-radix do próprio proscenium, e Buffer a sua forma mutável exclusiva, congelada e descongelada em tempo constante; 92 arquivos fora de proscenium usam ArrayBuffer, ListBuffer, ArrayList ou VectorBuilder (2026-12-23; 152 em 2026-12-21, quando Buffer recebeu aquilo para que um buffer é usado: copiar para um array, acrescentar muitos elementos de uma vez, buscar, ordenar no lugar, retirar do seu fim e manter seus arrays quando é esvaziado; 153 em 2026-12-20; Sequence era um alias opaco de scala.collection.immutable.Vector em 2026-12-15, com os mesmos 153 arquivos)
 +   criterion  Sequence é um vetor relaxed-radix do próprio proscenium, com uma forma mutável exclusiva congelada em tempo constante; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l conta apenas arquivos de fronteira
 
-% 2 1 0 0066c2967632ca7d1eb3f8424d3dd912
-
-% 0 1 0 1f7bdcb7f09982a41b66edf4c6de8996
-
-% 1 1 0 1ccbc8eb04272a84160ee8ef40f79e1f
-
-% 2 1 0 13aae2e4d735fdcb1b1cc87d1e194454
-
-% 3 1 0 1bcc7391391d01291d8bd4415a5637c5
-
-!   baseline  27 files use a stdlib or Java queue, deque, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-15)
-!   criterion  proscenium provides each; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 @ 0 2 0 1d1947d0701ab2f715654494d97af352
-+   baseline  27 arquivos usam uma fila, deque, fila de prioridade, conjunto de bits, LongMap ou mapa fraco ou indexado por identidade da stdlib ou de Java (2026-12-15)
-+   criterion  proscenium fornece cada um; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l conta apenas arquivos de fronteira
++   baseline  25 arquivos usam uma fila, fila de prioridade, conjunto de bits, LongMap ou mapa fraco ou indexado por identidade da stdlib ou de Java (2026-12-23; 28 em 2026-12-21; 27 em 2026-12-15). Uma tabela indexada por identidade já é um Registry ou um Pool com identityEquality, e um LongMap um Map da sua forma, de modo que os dois arquivos que nomeiam IdentityHashMap e o que nomeia LongMap só precisam mudar; proscenium tem uma Queue desde 2026-12-21, que acyclicity, a máquina de HTTP/2 de telekinesis e o reactor de scintillate usam; as filas que restam são compartilhadas entre threads, são pesquisadas além de consumidas, ou estão em classes que não são exclusivas
++   criterion  proscenium fornece uma fila, um heap, um conjunto de bits e uma tabela mantida de forma fraca; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l conta apenas arquivos de fronteira
 
-% 2 1 0 0ce958b34e87a55418b0f4296a44db67
-
-% 0 1 0 1f7bdcb7f09982a51b66edf4c6de8997
-
-% 1 1 0 00d5010d2dc65c551e3de3882d460aa8
-
-% 2 1 0 0fa5cfc8e15e32f111adb1949fe00477
-
-% 3 1 0 0112e67539e69c1a05bfe3c06f587a0d
-
-% 1 1 0 188b267cbdfb24a01fa82bcf4cfb6f16
-
-!   baseline  38 files use a concurrent collection of the Scala or Java libraries; Registry.Shared, Pool.Shared and Register.Shared are three copies of one cell (2026-12-15)
 @ 0 1 0 18e38b885be2d204055ea37026093afe
-+   baseline  38 arquivos usam uma coleção concorrente das bibliotecas de Scala ou de Java; Registry.Shared, Pool.Shared e Register.Shared são três cópias de uma mesma célula (2026-12-15)
++   baseline  41 arquivos usam uma coleção concorrente das bibliotecas de Scala ou de Java; Registry.Shared, Pool.Shared e Register.Shared são três cópias de uma mesma célula (2026-12-23; 38 arquivos em 2026-12-15)
 
 @ 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
 +   criterion  uma única célula empresta qualquer coleção exclusiva a uma thread por vez, e um canal substitui as filas bloqueantes; git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
 
-% 2 1 0 173dd3c6ab3cb0f808d59f71587c963b
-
-% 0 1 0 054e78db752af505190406de296e6e33
-
-% 1 1 0 048a45851dfecd0a19e736982b993f4a
-
-% 2 1 0 0bfaed6747375ef5027780afb9b78d69
-
-% 3 1 0 18bda052b10a679f16817c8370e46df7
-
-!   baseline  proscenium's benchmarks cover Map and Set against the stdlib's; List, Chain, Sequence, Ledger and the mutable collections have none (2026-12-15)
 @ 0 1 0 03beaf2b2ffd6a5418c69a431c159d1a
-+   baseline  os benchmarks de proscenium cobrem Map e Set contra os da stdlib; List, Chain, Sequence, Ledger e as coleções mutáveis não têm nenhum (2026-12-15)
++   baseline  os benchmarks de proscenium cobrem Map e Set contra os da stdlib, e Sequence e Buffer contra Vector e ArrayBuffer; List, Chain, Ledger e as outras coleções mutáveis não têm nenhum (2026-12-20; Sequence não tinha nenhum em 2026-12-15)
 
 @ 0 1 0 11273760a4cec417139c8401ae2f5693
 +   criterion  toda coleção de proscenium tem um benchmark de cada operação de que seus usuários dependem, contra a coleção da stdlib ou de Java que ela substitui, registrado a cada commit, e nenhuma é mais lenta além do ruído da execução
 
-% 2 1 0 00ff16ca3d37a1450c0f912817ac9e89
+@ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
++   baseline  351 ocorrências de untrackedCaptures (2026-12-23; 351 on 2026-12-06; 385 em 2026-10-21; 484 em 2026-10-08; 507 em 2026-10-07; 468 em 2026-09-25; 288 em 2026-08-01)
+
+@ 0 1 0 15aa06deb8b7f5b91751416cfbf6bd78
++   baseline  802 ocorrências de caps.unsafe no total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 sem tag (2026-12-23; 864 on 2026-12-06; 928 em 2026-10-21; 1485 em 2026-10-07; 1436 em 2026-09-25; 929 em 2026-08-01)
+
+@ 0 2 0 04b694e3a925306a152b963eaccd76f5
++   baseline  31 módulos optam por algo mais fraco que settings.sep, o padrão para todo módulo desde #2202: 19 suítes de testes e 12 módulos de benchmark, 30 por opções simples e 1 por settings.cc, cada um com um comentário de motivo (2026-12-23; 12 de 447, 11 por opções simples e 1 por settings.cc, em 2026-10-21; 81 de 464 em 2026-10-07; 87 de 424 em 2026-09-25)
++   criterion  nenhum componente em build.mill compila com algo mais fraco que settings.sep
+
+@ 0 1 0 189d59a6036babb6022759e790b8ff47
++   criterion  o censo é registrado por release e um único portão por arquivo substitui check-while-count.py e check-escape-count.py

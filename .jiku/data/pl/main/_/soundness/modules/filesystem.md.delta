@@ -1,52 +1,5 @@
 jiku 2 language
 
-@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
-+ Katalog *tymczasowy* jest tworzony i usuwany przez swój zasięg, niezależnie od tego, czy zasięg
-+ się powiedzie, czy zawiedzie. Podobnie jest z *plikiem* tymczasowym, na potrzeby jednorazowego
-+ indeksu czy kontrolki testowej. Jego uchwyt zna także swoją ścieżkę, `path`, dla wszystkiego,
-+ czemu trzeba powiedzieć, gdzie jest plik. Uchwyt nie może opuścić zasięgu, ale ścieżka jest
-+ wartością i może. Gdy zasięg się skończy, wskazuje ona plik, który został usunięty:
-
-@ 0 6 0 177ccd7b93552b090ede57ac806d21d7
-+ `mapped` odwzorowuje cały plik do odczytu i pożycza jego widok `Offheap` na czas trwania bloku.
-+ `Offheap` to `Expanse`, z jego `size` i kopiującym `read`, którego bajty są w pamięci. Nic nie
-+ jest kopiowane: liczby całkowite są ładowane z odwzorowanej pamięci w miejscu, w kolejności
-+ little-endian i z dowolnego przesunięcia, a `slice` to węższy widok tej samej pamięci. Kilka
-+ procesów odwzorowujących jeden plik współdzieli jedną jego kopię w pamięci podręcznej stron
-+ systemu operacyjnego, i to czyni plik odwzorowany w pamięci sposobem współdzielenia dużego
-+ indeksu między programami:
-
-@ 0 5 0 0950cd7bb46f56050da6672c019f4c70
-+ Odwzorowanie pliku jest usuwane, gdy blok się kończy. Widok i każdy jego wycinek to
-+ [zdolność][zdolność] ograniczona do bloku, więc nie da się zapisać odczytu z pamięci, która nie
-+ jest już odwzorowana. Metoda, która otrzymuje widok, deklaruje go jako `Offheap^`. Te same
-+ odczyty są dostępne na `Data`, a obok nich warianty big-endian `u16be`, `i32be`, `u32be` i
-+ `u64be`, więc parser odczytuje format tak samo z obu źródeł.
-
-@ 0 9 0 088a5ee5e300ec201bbdd2eed5f9530e
-+ `Offheap(data)` to widok bajtów, które już są w pamięci, do odczytu z `Data` formatu
-+ zaprojektowanego dla pliku odwzorowanego w pamięci. Ścieżka jest `Viewable`, czyli należy do klasy
-+ typów wartości, które mogą pożyczyć widok swoich bajtów, więc format odczytywany w miejscu otwiera
-+ się prosto z pliku. [RaTEL](tel.md#ratel) jest takim formatem – dokumentem TEL rozłożonym tak, aby
-+ jeden rekord dało się znaleźć bez czytania reszty – a `file.open[Ratel]()` odwzorowuje plik na
-+ czas trwania bloku. Plik odczytywany przez `Viewable` jest odwzorowywany pod blokadą
-+ współdzieloną, podczas gdy `mapped` nie zakłada żadnej: dowolna liczba czytników trzyma ją razem,
-+ a plik jest `Busy`, dopóki trwa `hold` tego samego pliku, tak jak `hold` jest `Busy`, dopóki trwa
-+ którykolwiek czytnik. Blokada jest zakładana na JVM; w Scala Native plik jest odwzorowywany bez
-+ niej.
-
-@ 0 7 0 1e1eee3b2526d7d80f137e18e1a65ee7
-+ `hold` odwzorowuje cały plik do zmiany tam, gdzie leży, i pożycza `Holding`: `Offheap`, do
-+ którego się zapisuje, a nie tylko z niego ładuje. `set8`, `set16`, `set32` i `set64` zapisują
-+ liczbę całkowitą pod przesunięciem, `write` zapisuje pewne `Data`, `zero` czyści zakres, `move`
-+ kopiuje zakres w obrębie pliku, a `expand` wydłuża przytrzymanie, a wraz z nim plik. Plik,
-+ którego nie ma, zostaje utworzony w rozmiarze podanym do `hold`. Na czas trwania bloku na
-+ pliku trzymana jest blokada na wyłączność, więc drugie `hold` tego samego pliku, w tym
-+ programie lub innym, jest odrzucane z `Busy`:
-
-! `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
-! `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
-! name now leads to, and says whether there was one:
 @ 0 3 0 17a2364834c1c373115653cd30d7d48d
 + `observe` daje `Observer`, który czyta to, co publikuje właściciel. Jego `map` pożycza widok
 + `Offheap` trzymanej wersji, a jego `refresh` przenosi go do wersji, na którą teraz wskazuje

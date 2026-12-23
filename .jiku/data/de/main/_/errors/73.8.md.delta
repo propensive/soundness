@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 055f937758472af016474a2069da30d2
++ Das Makro gleicht per Musterabgleich auf `Literal(DoubleConstant(_))` ab; alles
++ andere (eine Variable, ein Methodenaufruf, ein Ganzzahl-Literal) kann nicht
++ zur Kompilierzeit untersucht werden.

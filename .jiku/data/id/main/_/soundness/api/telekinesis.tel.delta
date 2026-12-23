@@ -1,247 +1,141 @@
 jiku 2 language
 
-@ 0 21 0 12398481777c779f13b895d4aa7de9f1
-+     - `telekinesis.core` — modelnya (`Http` dan segala isinya), typeclass `Postable`,
-+       `Receivable`, `Servable`, `Fetchable`, dan `Directive`, ekstensi `fetch` dan `submit`,
-+       `Auth`, `Cookie`, `Session`, `Context`, `Parameter`, `Submission`, `Connect.Error`, serta
-+       paket-paket pilihan `httpRedirections`, `queryParameters`, dan `construables`. Netral
-+       platform; logika klien (pengalihan, logging) berada di sini dan menyerahkan urusan
-+       transmisi kepada sebuah `Http.Backend`.
-+     - `telekinesis.forms` — `Orchestrate`/`orchestrate` dan `Submission#form`: round trip
-+       formulir yang ditampilkan dengan HTML milik honeycomb dan widget milik legerdemain.
-+     - `telekinesis.sockets` — `httpBackends.soundnessHttp`, backend yang berbicara dengan codec
-+       transmisi HTTP/1.1 secara langsung di atas socket milik coaxial (JVM dan Scala Native),
-+       dengan koneksi keep-alive yang di-pool; di JVM, jalur `https`-nya menegosiasikan HTTP/2
-+       melalui ALPN.
-+     - `telekinesis.jvm` — `httpBackends.javaNetHttp` di atas `java.net.http`, dan klien Unix
-+       domain socket (`udsFetchable`, `udsHttpClient`, `requestTransmissible`).
-+     - `telekinesis.http2` — lapisan HTTP/2 (khusus JVM): `Http2` dengan `Connection`, `Stream`,
-+       `Frame`, `Event`, dan `Error`-nya, codec `Hpack` dan `Hpack.Huffman`, `Http2.FrameReader` dan
-+       `PseudoHeaders`, implementasi-implementasi `Http.Session`, dan given `httpUrlSessional`
-+       yang membuka sesi pada sebuah URL (`url.session: session ?=> …`). Masing-masing memiliki
-+       halamannya sendiri.
-+     - `telekinesis.wasi` — `httpBackends.wasiHttp`, backend di atas `wasi:http` untuk komponen
-+       Wasm, `WasiHttpServer` untuk melayani dari komponen semacam itu, dan
-+       `wasiApis.wasiHttpApi`.
+@ 0 2 0 1c3cc9276d996dee1acf94620d59bc39
++     Semuanya kecuali `FlowWindow` dan `WasiHttpServer` diekspor ke payung `soundness`, tempat
++     paket-paket pilihan bergabung dengan paket pilihan milik payung itu sendiri.
 
-@ 0 24 0 0944da5064ef72c409a78561425516af
-+         Kode yang tidak disebutkan enum tidak memiliki `Status`: `Http.Status.unapply`
-+         bernilai `None` untuknya, dan respons yang membawanya gagal diurai dengan
-+         `Http.Response.Error`.
-+     entry .unapply   status untuk sebuah kode: `case Http.Status(status) =>` atas sebuah `Int`
-+         `Http.Status.unapply(200)` adalah `Some(Http.Ok)`; kode yang tidak disebutkan enum
-+         menghasilkan `None`.
-+     entry .communicable   menampilkan status sebagai pesan: `404 (Not Found)`
-+     entry .Category   lima kelas status: informasional, sukses, pengalihan, galat klien, galat server
-+         `Informational` (1xx), `Successful` (2xx), `Redirection` (3xx), `ClientError` (4xx)
-+         dan `ServerError` (5xx). `Http.Status#category` memberikan kelas sebuah status, yang
-+         diperiksa `Receivable` sebelum membaca body, dan yang menentukan level pencatatan
-+         respons oleh `Http.Client`.
-+     entry #code   kode numerik, `200`
-+     entry #description   frasa alasan, `OK`
-+     entry #category   `Http.Status.Category` milik status, dari digit pertamanya
-+     entry #apply   `Http.Ok(headers, body)`: respons dengan status ini
-+         Respons versi `1.1` dengan header dan `Http.Body` yang diberikan; hasilnya menyimpan apa
-+         pun yang ditangkap body.
-+   entry .Category   `Http.Status.Category`, diekspor ke dalam `Http`
-+       Enum yang sama dengan `Http.Status.Category`, dijangkau sebagai `Http.Category` melalui
-+       ekspor anggota-anggota `Http.Status`.
-+   entry .emptyBody   stream body permintaan baru yang sudah kosong
-+       `Http.emptyBody()` adalah `Stream[Data] over Credit` tanpa isi, dibangun ulang pada setiap
-+       panggilan agar `Stream.Source` body permintaan yang mengembalikannya dapat diwujudkan ulang
-+       (untuk pengalihan, atau untuk logging) sebagaimana diwajibkan kontrak `Stream.Source`.
+% 0 1 0 07bbfde28e7ded00102ba98045f55b8d
 
-% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+@ 0 3 0 1ab0e6f7e9e5678c061dffea6eb6f89e
++           Galat `↯/s.103.2`: _could not parse HTTP request because `reason`_, dimunculkan oleh
++           `.parse` dan `.parseHead`. Alasan-alasannya, bernomor `↯/s.103.2.1` sampai `↯/s.103.2.5`,
++           didaftar di bawah `Reason`.
++       entry .Reason   mengapa permintaan tidak dapat diurai
 
-@ 0 6 0 1c46e51132c073421d04abbd520d85b3
-+         Sebuah enum dengan tiga case. `Flowing(source: Stream.Source[Data]^)` adalah body yang
-+         dihasilkan sesuai permintaan oleh sebuah `Stream.Source`, yang dapat mencetak stream baru setiap
-+         kali diminta (body permintaan dapat dikirim lebih dari sekali, setelah pengalihan) atau,
-+         untuk respons yang dibaca dari koneksi yang hidup, meminjamkan ulang satu stream yang
-+         berlanjut dari tempat pembaca terakhir berhenti. `Fixed(data)` adalah body yang
-+         byte-nya sudah tersedia, dan `Empty` tidak memiliki byte. Body `Fixed` atau `Empty`
-+         bersifat murni; body `Flowing` menyimpan apa yang di-capture spring-nya.
-
-@ 0 5 0 090531a93405f6701959afa85553efa4
-+         Permintaan sebagaimana dikirim klien dan sebagaimana diterima server. Ia dibangun
-+         secara langsung (`Http.Request(method, version, host, target, headers, body)`, dengan
-+         body berupa `Stream.Source[Data]` yang mencetak stream baru pada setiap pemanggilan) atau
-+         diurai dari koneksi dengan `.parse`. Makro `fetch` dan `submit` membangunnya dari sebuah
-+         URL dan argumen-argumen header bernamanya.
-
-@ 0 33 0 049961386c15d7d7006ba660f0301ebb
+@ 0 19 0 06959aa24e15a36b037db97e6411f42f
++           Galat `↯/s.103.1`: _could not parse HTTP response because `reason`_, dimunculkan oleh
++           `.parse` dan `.parseHead`. Alasan-alasannya adalah `Expectation(expected, found)`
++           (`↯/s.103.1.1`, _`found` was found when `expected` was expected_: byte-byte tidak diawali
++           `HTTP/`, atau sebuah baris tidak diakhiri CRLF) dan `Status(value)` (`↯/s.103.1.2`, _the HTTP
++           status code `value` was invalid_). Klien-klien berbasis socket menerjemahkannya
++           menjadi `Connect.Error(Connect.Error.Reason.Unknown)`.
++       entry .Reason   mengapa respons tidak dapat diurai: `Expectation(expected, found)` atau `Status(value)`
 +       entry .communicable   menampilkan setiap alasan sebagai pesan
-+       entry #reason   `Http.Request.Error.Reason`
-+     entry #method   metodenya
-+     entry #version   versi protokol
-+     entry #host   host tujuan permintaan, dari header `Host`-nya
-+     entry #target   target permintaan sebagaimana ditulis: path, dan kueri jika ada
-+     entry #textHeaders   setiap field header, berurutan, sebagai `Http.Header`
-+     entry #body   body sebagai `Stream.Source[Data]`: panggil untuk mendapatkan stream baru
-+         `request.body()` mencetak sebuah stream (membutuhkan `Tactic[Truncation.Error]`); untuk
-+         permintaan yang telah diurai, ia meminjamkan sisa input, sehingga bacalah sekali atau
-+         `memoize` hasilnya.
-+     entry #request   permintaan itu sendiri, untuk receiver fungsi konteks milik handler
-+     entry #path   path target sebagai `Path on Www`, berakar pada `%`
-+         `location` yang didekode sebagai `Path on Www under %.type`, tipe path URL, sehingga
-+         segmen-segmennya dapat dicocokkan dengan pola `/`.
-+     entry #on   URL lengkap permintaan, bila diberi origin: `request.on(origin)`
-+         `Url[scheme](origin, target)` untuk `Origin["http"]` atau `Origin["https"]`; yang
-+         dicatat klien dalam `Http.Event.Send`.
-+     entry #query   parameter kueri, dari URL dan body berkode formulir sekaligus
-+         `Query` dari bagian `?…` target, ditambah body yang didekode sebagai
-+         `application/x-www-form-urlencoded` bila `Content-Type` menyatakannya demikian. Membaca
-+         body membutuhkan `Tactic[Truncation.Error]`; sebuah `Parameter` membaca satu field
-+         darinya.
-+     entry #location   target tanpa kuerinya: `/path` dari `/path?q=1`
-+     entry #headers   akses bertipe ke header berdasarkan nama: `request.headers.contentType`
-+         Sebuah selektor dinamis: `request.headers.accept`, `request.headers.cookie`,
-+         `request.headers.contentLength` masing-masing berupa `List` nilai-nilai field tersebut,
-+         didekode menjadi tipe yang dideklarasikan `Directive` dengan nama itu (`MediaType`,
-+         `List[Cookie.Value]`, `Memory`), melalui `Decodable in Text`-nya. Nama camelCase diubah
-+         menjadi nama field kebab-case.
-+     entry #contentType   header `Content-Type` sebagai `MediaType`, atau `Unset`
-+     entry #textCookies   cookie permintaan sebagai `Map` dari nama ke nilai
-+         Diurai dari header `Cookie`; `Cookie#apply()` membaca salah satunya, didekode menjadi
-+         tipenya.
-+   entry .Backend   transport yang mengirim satu permintaan dan mengembalikan responsnya
++       entry #reason   `Http.Response.Error.Reason`
++     entry #version   versi protokol, `1.1` untuk setiap respons yang dibangun klien
++     entry #status   `Http.Status`
++     entry #textHeaders   setiap field header, secara berurutan, sebagai `Http.Header`
++     entry #body   `Http.Body`
++     entry #updateDynamic   `response.contentType = media"…"`: mengatur sebuah header, menggantikan header lain dengan nama itu
++         Setter dinamis: `response.location = t"/next"` mengembalikan respons baru (receiver-nya
++         imutabel) dengan header yang dinamai oleh `Directive` bernama itu, dikodekan olehnya,
++         menggantikan field mana pun yang sudah ada dengan nama yang sama.
++     entry #successBody   stream body jika statusnya sukses, `Unset` jika tidak
++         Endpoint pull berpemilik tunggal atas body untuk status 2xx; membutuhkan
 
-% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+@ 0 9 0 05b3c560cf5029b011ab725251448359
++         Galat `↯/s.103.5`: _the TCP connection failed because `reason`_, dimunculkan oleh setiap
++         `Http.Backend` dan `Http.Client`, sehingga `fetch` atau `submit` membutuhkan
++         `Tactic[Connect.Error]` dalam cakupan. Alasan-alasannya, bernomor `↯/s.103.5.1` sampai
++         `↯/s.103.5.5`, ditabulasikan di bawah `Reason`. Kegagalan TLS dibedakan dari kegagalan
++         jaringan, dan `Connect.Error.Reason.Ssl.Reason` miliknya sendiri menyatakan pada tahap
++         mana kegagalan itu terjadi; sertifikat yang kedaluwarsa, sertifikat untuk host yang
++         salah, sertifikat yang dicabut, atau cipher suite yang rusak masing-masing ditolak saat
++         handshake alih-alih diterima dengan peringatan. Jika koneksi harus dibuat ke host yang
++         sertifikatnya tidak dapat divalidasi, `TlsAcceptance` yang dilonggarkan dalam cakupan
++         mengizinkannya, secara eksplisit.
 
-% 0 2 0 19b0062fb94d48071391f41d965a0cf7
+@ 0 6 0 06c0f14d0e0fe8b70e7d9883096542f9
++ entry .udsHttpClient   `Http.Client onto Uds`: satu permintaan, satu respons, melalui socket
++     Di `telekinesis.jvm`. Menserialisasi permintaan dengan `requestTransmissible`, mengurai
++     balasan dengan `Http.Response.parse`, dan tidak mengikuti pengalihan. Membutuhkan
++     `Tactic[Truncation.Error]` dan `Tactic[Connect.Error]`: `Socket.Error` dipetakan ke
++     `Connect.Error` menurut alasannya, dan respons yang cacat menjadi
++     `Connect.Error(Connect.Error.Reason.Unknown)`. Given tingkat atas, diimpor berdasarkan
++     nama.
 
-@ 0 12 0 00f5cc5620a56594145b7111f8226068
-+     entry #fetch   mengirim permintaan melalui koneksi sesi dan mengembalikan responsnya
-+         Membutuhkan `Tactic[Connect.Error]`. Hasilnya menyimpan sesi itu, dan permintaannya, yang
-+         mungkin menangkap body-nya. `fetch(endpoint, method, headers)` adalah bentuk singkatnya,
-+         untuk endpoint `Fetchable` apa pun seperti URL: ia membuat permintaan yang dibuat
-+         `endpoint.fetch()`, yaitu `GET` tanpa header kecuali jika header diberikan, lalu mengirimnya
-+         melalui sesi ini. Endpoint hanya memberi permintaan itu host dan targetnya; koneksinya
-+         adalah milik sesi, apa pun origin yang disebut endpoint.
-+     entry #submit   mengirim payload ke sebuah endpoint melalui koneksi sesi
-+         `submit(endpoint, payload, method, headers)` membuat permintaan yang dibuat
-+         `endpoint.submit()(payload)`: sebuah `POST` kecuali jika metode lain diberikan, yang body
-+         dan `Content-Type`-nya berasal dari `Postable` milik payload. Membutuhkan
-+         `Tactic[Connect.Error]`.
-+   entry .Connection   satu pertukaran permintaan/respons yang hidup, sebagaimana dilihat handler server
+@ 0 1 0 1f9a15c6b52446eb142297f2d4f8cffb
++         label Diserialisasi: header frame sembilan byte, lalu bloknya
 
-@ 0 3 0 0b96cc78725a1947041db3a231c9d743
-+       `Connection#fetch` melakukan semua ini untuk sebuah `Http.Request`, dan `Http2.FrameReader`
-+       serta `Hpack#decode` adalah kebalikannya di sisi penerima. Server push tidak didukung
-+       (`SETTINGS` milik klien menonaktifkannya), dan `PUSH_PROMISE` dari pihak lawan diabaikan.
-
-% 0 1 0 0bf6445870655bc9022ad6be00a1268b
-
-!         A program speaking the protocol by hand sends `frame.serialize` on a `Duplex` and reads
-!         with a `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
-!     refer telekinesis.Http2.FrameReader
 @ 0 3 0 1f823da14d55e7370be654740919e2ab
 +         Program yang berbicara protokol secara manual mengirim `frame.serialize` pada sebuah
 +         `Duplex` dan membaca dengan `Http2.FrameReader`, yang merakit ulang frame dari chunk sembarang
 +         yang dikirim socket.
 +     refer telekinesis.Http2.FrameReader
 
-@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
-+         _the HTTP/2 operation failed because `reason`_. Dimunculkan oleh `Frame.decode`,
-+         `Http2.FrameReader`, `Hpack#decode`, `Hpack.Huffman.decode` dan `PseudoHeaders` melalui
-+         `Tactic[Http2.Error]`, dan oleh `Connection#fetch` untuk pertukaran yang dijalankannya.
-+         Di dalam daemon pembaca sebuah koneksi, galat ini membongkar koneksi itu saja alih-alih
-+         lolos; sesi `https` melaporkannya sebagai `Connect.Error`.
-+     entry .Reason   mengapa sebuah operasi HTTP/2 gagal
+@ 0 14 0 1e13f10c762c11f3115b97b66cf05404
++     entry .decode   mendekode satu frame dari byte pada sebuah offset, mengembalikan frame itu dan offset tepat sesudahnya
++         `Frame.decode(data, offset)` membaca header sembilan byte pada `offset` dan payload yang
++         dideklarasikannya, yang harus sudah ada seluruhnya: header atau payload yang melewati
++         akhir `data` memunculkan `Http2.Error` dengan alasan `Truncated`, dan padding yang buruk
++         atau payload `SETTINGS` yang bukan kelipatan enam byte memunculkan galat dengan alasan
++         `Protocol`. Id tipe yang tidak dikenal mesin menjadi `Frame.Ignored`. Hasilnya adalah
++         frame dan offset frame berikutnya, sehingga buffer berisi beberapa frame didekode dengan
++         iterasi.
++     entry #stream   stream pemilik frame; `0` untuk `SETTINGS`, `PING` dan `GOAWAY` tingkat koneksi
++     entry #serialize   frame sebagai byte, termasuk header
++         Header sembilan byte — panjang payload, id tipe, flag yang tersirat dari field-fieldnya
++         (`END_STREAM`, `END_HEADERS`, `ACK`) dan id stream — diikuti payload. Menserialisasi
++         frame `Ignored` menimbulkan panic: frame itu ada hanya untuk dibuang.
++   entry .FrameType   tipe-tipe frame yang dimodelkan mesin, masing-masing dengan id transmisinya
 
-@ 2 1 0 11db7d113b15813e09cae1b96a84a052
-+   entry .FrameReader   merakit ulang frame HTTP/2 utuh dari stream byte yang tiba dalam chunk sembarang
+@ 0 5 0 1c612b6d513f5b0d07c3a4b74cdef321
++       Codec ini adalah kapabilitas eksklusif yang memiliki keadaan: `Hpack()` mengembalikan
++       `Hpack^`, dan `#decode` adalah metode pembaruan. Simpan ia dalam variabel
++       lokal atau teruskan sebagai parameter bertipe `Hpack^`, dan jangan memanggilnya dari
++       closure atau `def` lokal yang menangkapnya — referensi yang ditangkap hanya dapat dibaca,
++       dan panggilan itu ditolak — dan itu juga sebabnya sebuah codec menjadi milik tepat satu
++       daemon pembaca atau penulis.
 
-% 3 1 0 16b55f1caab083f21ac659dd2fb915c6
+@ 0 6 0 0ac88aa25bee4d2b05d51923852b3afd
++       Enkodernya sengaja dibuat sederhana, dan tidak menyimpan keadaan: field yang dimuat utuh
++       oleh tabel statis dikirim sebagai indeks satu byte-nya, dan field lain sebagai literal
++       tanpa pengindeksan, dengan namanya berupa indeks bila tabel statis memilikinya dan dalam
++       huruf kecil bila tidak. String tidak dikodekan Huffman dan tabel dinamis tidak pernah
++       dipakai, sehingga blok menjadi lebih besar daripada yang dihasilkan enkoder yang disetel.
++       Pseudo-header harus diurutkan di depan field biasa oleh pemanggil, sebagaimana diatur
++       `PseudoHeaders`.
 
-@ 4 6 0 1fc8abf57fc0c53b1f4d201d559f8ca0
-+         Socket mengirim byte dalam chunk apa pun yang dihasilkan jaringan, dan sebuah frame dapat
-+         merentang beberapa chunk atau berbagi satu chunk. `Http2.FrameReader(source)` mengambil alih
-+         kepemilikan sebuah `Stream[Data] over Credit` — `source` milik `Duplex` — mem-buffer apa
-+         yang telah dibacanya, dan mengisi ulang sampai header sembilan byte sebuah frame dan
-+         payload yang dideklarasikannya sama-sama ada, sehingga `#next` mengembalikan satu `Frame`
-+         yang telah didekode setiap kali dan `Unset` pada akhir stream yang bersih. Ia adalah
-+         satu-satunya pembaca koneksi: kapabilitas eksklusif yang memiliki keadaan, yang
-+         mengonsumsi endpoint yang diberikan kepadanya, seperti sebuah parser.
+@ 0 26 0 126cf7845238c71412454151eea6113c
++     entry .static   61 field tabel statis, indeks 1 pada elemen 0
++         `:authority`, `:method` `GET` dan `POST`, `:path` `/` dan `/index.html`, `:scheme`
++         `http` dan `https`, tujuh nilai `:status` yang umum, dan nama-nama header standar
++         dengan nilai kosong, dalam urutan RFC.
++     entry #size   ukuran byte tabel dinamis saat ini, jumlah ukuran entri-entrinya
++     entry #capacity   batas byte tabel dinamis
++     entry #resize   menetapkan batas byte, mengeluarkan entri tertua agar muat: pembaruan ukuran tabel dinamis
++     entry #add   menyisipkan field di depan tabel dinamis, mengeluarkan yang tertua agar tetap dalam batas
++         Field yang lebih besar dari seluruh tabel mengosongkan tabel dan field itu sendiri tidak
++         disimpan, sebagaimana ditetapkan RFC.
++     entry #lookup   field pada indeks berbasis 1: statis untuk 1 sampai 61, lalu dinamis; `Unset` jika di luar jangkauan
++   entry #decode   mendekode blok header menjadi field-fieldnya, memperbarui tabel dinamis sesuai arahan blok
++       Membaca blok lengkap — payload frame `HEADERS`, atau payload satu frame itu beserta
++       `CONTINUATION`-nya yang digabung — sebagai `List[Hpack.Entry]` secara berurutan. Field
++       berindeks di-resolve melalui tabel, literal dengan pengindeksan inkremental ditambahkan
++       ke tabel, literal tanpa pengindeksan dan literal yang tidak pernah diindeks tidak
++       ditambahkan, dan pembaruan ukuran tabel dinamis mengubah ukurannya. Membutuhkan
++       `Tactic[Http2.Error]`: `BadIndex` untuk indeks yang tidak dimiliki tabel, `BadInteger`
++       untuk integer lebih dari 28 bit, `BadHuffman` untuk string Huffman yang tidak sah dan
++       `Truncated` untuk blok yang terpotong. Sebuah metode pembaruan: codec harus dipegang
++       secara eksklusif.
++   entry #encode   mengodekan field-field sebagai blok header, masing-masing sebagai indeks statis atau literal tanpa pengindeksan
++       Kebalikan dari `#decode`: field yang dimuat utuh oleh tabel statis ditulis sebagai
++       indeksnya, dan field lain sebagai literal tanpa pengindeksan, dengan string-stringnya
++       mentah, sehingga tidak ada tabel dinamis yang dipakai atau diubah, baik milik codec maupun
++       milik dekoder. Field ditulis dalam urutan yang diberikan, sehingga pseudo-header harus
++       berada di depan. Ia tidak membaca keadaan, sehingga bukan metode pembaruan.
 
-% 11 5 0 0ee3d740ae3470a21c49c6cf87a2df94
-
-% 17 1 0 1a271d160e33dafb0f3ad9408465ad72
-
-% 18 1 0 14ce2b66471addfa081351b83abc6b67
-
-% 19 1 0 1f0afec15ebe08121441e15ff9a956c7
-
-% 20 1 0 0962faf878bcc2e7047fe066701deab5
-
-% 22 1 0 187a2a39def5246c01fcb1f7c3be6da9
-
-% 23 1 0 1a8c0b18bb539fd60f18267bbcd9b6d1
-
-% 24 1 0 067c3b50b4146d560816be759ba36ed6
-
-% 26 1 0 0244ca409d5100cd0d443432d0bf8584
-
-% 27 1 0 146deb731c39fce50ba6f00fc25bae7f
-
-@ 29 2 0 045c04409a4289020245ce899dcbb47e
-+         Server membaca preface koneksi klien sepanjang 24 byte dengan `#expectPreface` sebelum
-+         `#next` pertamanya. `Buffering` harus ada dalam cakupan, yang menentukan ukuran
-+         pembacaan.
-
-% 31 1 0 16080ca2674db71e187bc19afb463a52
-
-% 32 1 0 1656fa92347cff6617d0d285597698ac
-
-@ 33 14 0 1fb6b442402447521e48cd8bef2f8060
-+     entry .apply   pembaca atas sebuah endpoint pull, yang dikonsumsinya: `Http2.FrameReader(duplex.source)`
-+         Menerima endpoint melalui `consume`, sehingga pemanggil melepaskan penggunaannya sendiri
-+         atas endpoint itu: pembaca kini menjadi satu-satunya pembacanya. Membutuhkan `Buffering`
-+         dalam cakupan. Hasilnya `Http2.FrameReader^`, kapabilitas eksklusif yang baru.
-+     entry #expectPreface   mengonsumsi dan memeriksa preface koneksi sebelum frame pertama
-+         `reader.expectPreface(preface)` membaca tepat `preface.length` byte dan
-+         membandingkannya: ketidakcocokan, atau stream yang berakhir di tengah byte itu,
-+         memunculkan `Http2.Error` dengan alasan `Protocol` _bad connection preface_. Ini adalah
-+         pembacaan pertama peran server pada koneksi baru, dengan preface klien
-+         `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`. Sebuah metode pembaruan.
-+     entry #next   frame utuh berikutnya, atau `Unset` pada akhir stream yang bersih
-+         Memblokir, sambil mengisi ulang dari endpoint, sampai header frame dan payload yang
-+         dideklarasikannya ter-buffer, lalu mendekodenya dengan `Http2.Frame.decode`. Stream yang
-+         berakhir setelah header tetapi sebelum payload-nya lengkap memunculkan `Http2.Error`
-+         dengan alasan `Truncated`; stream yang berakhir di antara frame menghasilkan `Unset`.
-+         Membutuhkan `Tactic[Http2.Error]`. Sebuah metode pembaruan.
-
-% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
-
-!   entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
-!     detail
-!         The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
-!         symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
-!         a program needs it directly only to speak HPACK by hand.
 @ 0 5 0 1ba892b83795910c0d49e1b860ef7e14
 +   entry .Huffman   kode Huffman HPACK: memampatkan dan mengembalikan string-string dalam blok header
 +     detail
 +         Kode kanonis RFC 7541 Lampiran B, atas 256 nilai byte dan satu simbol akhir string.
-+         `Hpack` menggunakannya untuk setiap nama dan nilai bila hasilnya lebih pendek dari byte
-+         mentah; program hanya membutuhkannya secara langsung untuk berbicara HPACK secara manual.
++         `Hpack` mendekode dengannya string-string yang dikodekan oleh peer, dan tidak mengodekan
++         string miliknya sendiri; program hanya membutuhkannya secara langsung untuk berbicara
++         HPACK secara manual.
 
-% 0 4 0 193ad241936ab69c163ca7ec52f37442
-
-!         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
-!         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
-!         ```
-!     refer telekinesis.Hpack
-!     entry .encode   Huffman-codes bytes, padding the final byte with one-bits
-!         Most-significant bit first, with the last partial byte padded with the leading bits of the
-!         end-of-string symbol, as the RFC requires. Never fails.
-!     entry .decode   decodes a Huffman-coded string back to its bytes
-!         Walks the bits against the code table, accepting and discarding the trailing padding.
-!         Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
-!         bits matching no symbol, or for padding which is eight bits or more or not all ones. The
-!         decoder is a linear scan of the table per bit, so it is correct rather than fast.
 @ 0 12 0 042905e107c010541acb5a4a65d93e85
-+         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
-+         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
 +         ```
 +     refer telekinesis.Hpack
 +     entry .encode   mengodekan byte dengan Huffman, mengisi byte terakhir dengan bit satu
@@ -252,32 +146,4 @@ jiku 2 language
 +         Membutuhkan `Tactic[Http2.Error]`, yang dimunculkan dengan alasan `BadHuffman` untuk
 +         deretan lebih dari 30 bit yang tidak cocok dengan simbol apa pun, atau untuk padding
 +         sepanjang delapan bit atau lebih atau yang tidak seluruhnya bit satu. Dekodernya
-+         memindai tabel secara linear per bit, sehingga ia benar alih-alih cepat.
-
-@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
-+   entry .request   blok header sebuah permintaan: empat pseudo-header-nya, lalu header-headernya dalam huruf kecil
-+       `PseudoHeaders.request(request, scheme, authority)`. `Http.Request` tidak membawa skema
-+       maupun authority tujuan pengirimannya, sehingga keduanya diberikan: `:method` dari metode
-+       permintaan, `:scheme` sebagaimana diberikan, `:authority` sebagaimana diberikan
-+       (peramban menghilangkan port bawaan, sebagai `localhost` alih-alih `localhost:443`),
-+       `:path` dari target permintaan, lalu setiap header dengan namanya dalam huruf kecil.
-+       `Http2.Connection#fetch` memanggilnya.
-+   entry .response   sebuah `Http.Response` dari blok respons yang telah didekode dan stream body
-+       `PseudoHeaders.response(headerBlock, body)`: `:status` memilih `Http.Status`,
-+       pseudo-header lainnya dibuang, dan field-field selebihnya menjadi header respons; body
-+       berupa `Http.Body` yang mengalir di atas rantai blok byte yang diberikan. Memunculkan
-+       `Http2.Error` dengan alasan `Protocol`, _missing :status_, ketika blok tidak memiliki
-+       `:status` atau memiliki nilai yang bukan kode status yang dikenal.
-+   entry .requestOf   sebuah `Http.Request` dari blok permintaan yang telah didekode dan spring body
-+       `PseudoHeaders.requestOf(headerBlock, body)`: `:method` dan `:path` menjadi metode dan
-+       target, `:authority` menjadi host (dengan port apa pun dibuang, seperti untuk header
-+       `Host` HTTP/1.1), pseudo-header lainnya dibuang, dan field-field selebihnya menjadi
-+       header permintaan; versinya 2.0. Body berupa `Stream.Source[Data]` yang dimiliki permintaan,
-+       biasanya di atas frame `DATA` masuk milik stream. Membutuhkan `Tactic[Http2.Error]`,
-+       yang dimunculkan dengan alasan `Protocol` untuk blok tanpa `:authority`, `:path` atau
-+       `:method`, atau yang `:authority`-nya bukan host. Kebalikan `.request` bagi peran server.
-+   entry .entries   blok header sebuah respons: `:status` lebih dulu, lalu header-headernya dalam huruf kecil, tanpa yang khusus koneksi
-+       `PseudoHeaders.entries(response)`: `:status` sebagai digit kode status, lalu setiap
-+       header dalam huruf kecil, dengan `connection`, `keep-alive`, `transfer-encoding`,
-+       `upgrade` dan `proxy-connection` dihapus, karena HTTP/2 melarangnya. Kebalikan
-+       `.response` bagi peran server; blok yang dikirim `ServerConnection#sendHeaders`.
++         adalah mesin keadaan yang mengambil masukannya setengah byte setiap kali.

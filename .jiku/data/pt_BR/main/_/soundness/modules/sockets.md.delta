@@ -1,8 +1,24 @@
 jiku 2 language
 
-@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
-+ As opções de socket da plataforma subjacente, como `SO_REUSEADDR`, keep-alive, os tamanhos dos
-+ buffers e os timeouts, são valores tipados, coletados do escopo. Cada uma só é válida para os
-+ transportes que a suportam, e um socket coleta apenas as opções do seu próprio transporte. Uma
-+ opção exclusiva do TCP, no escopo em que um socket UDP é aberto, não é portanto um erro: ela não é
-+ coletada, e não tem efeito sobre esse socket. Uma flag é um given, importado pelo nome:
+@ 0 3 0 012635e66f0a662204a5edb1c691e3fb
++ Alguns protocolos sobre UDP enviam um datagrama e recebem um de volta: uma consulta DNS, ou uma
++ requisição NTP. O `exchangeUdp` do backend faz exatamente isso, a partir de uma porta efêmera,
++ limitado por um `Socket.Option.Timeout` em escopo. Um cliente DNS tipado é construído sobre ele.
+
+@ 0 16 0 00615b266f9056c904bd694632205984
++ column  Opção
++ column  Em escopo com
++ column  Transportes
++ column  Para
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP, UDP, domínio  um servidor que precisa reiniciar sem esperar o fim de `TIME_WAIT`
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  vários sockets em uma porta (depende do SO)
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  um protocolo que não pode esperar pelo algoritmo de Nagle
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  sondagens de keep-alive em uma conexão ociosa
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  enviar para um endereço de broadcast
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  receber os datagramas multicast do próprio programa
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, domínio  o tamanho do buffer de recepção
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP, UDP, domínio  o tamanho do buffer de envio
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP, UDP, domínio  limitar uma espera bloqueante
++ row  `SO_LINGER`  `linger(seconds)`  TCP, domínio  quanto tempo um fechamento espera por dados não enviados
++ row  `IP_TOS`  `trafficClass(value)`  TCP, UDP  a classe de tráfego
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  quantos saltos um datagrama multicast percorre

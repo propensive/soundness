@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1da93a012e189c2d06161a6f91becff4
++ Wird zur Kompilierzeit vom Makro `u8` von Hypotenuse ausgelöst, wenn der Wert
++ kleiner als 0 ist.

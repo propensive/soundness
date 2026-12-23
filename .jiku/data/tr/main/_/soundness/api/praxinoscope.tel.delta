@@ -1,25 +1,11 @@
 jiku 2 language
 
-!       What is rejected, and why: a backreference `\1` or `\k<name>` (`Backreference`),
-!       lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), a possessive `*+`
-!       (`PossessiveQuantifier`), an atomic group `(?>…)` (`AtomicGroup`), a flag letter other
-!       than `i`, `m`, `s`, `U` (`Flag`), a repetition count over 1000 (`RepetitionTooLarge`),
-!       an escape of a letter with no meaning (`InvalidEscape`), and the structural faults an
-!       unclosed group, class or repetition, a stray `)`, an empty `[]` or an inverted `[z-a]`.
-!       A `{` not followed by a digit is a literal, as RE2 reads it, so `a{x}` matches those
-!       four characters.
-!   entry .apply   `Motif(text)`: the same as `.parse`
-!   entry .staged   rebuilds a motif compiled at compile time, at most once per pattern
-!       `Motif.staged(pattern, captures, program)` is what a staged motif expands to: the
-!       program is by-name and is materialized only on the first call for a pattern, then
-!       served from a cache keyed by the pattern text. A `case r"…" =>` under
-!       `regexBackends.re2` constructs its extractor on every match, so without the cache the
-!       staged tables would be rebuilt each time. A staged motif's `node` is `Node.Empty`.
-!   entry .quotable   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
-!   entry .maxRepetition   the largest count a `{n,m}` quantifier may name: 1000, as RE2 sets it
-!       Bounded repetitions compile by expansion, so the cap bounds program size; exceeding it
-!       is `Motif.Error.Reason.RepetitionTooLarge`.
-!   entry .Node   the structural form of a parsed pattern
+@ 0 4 0 19a4777bf66a70f8087626b20bddd07a
++       `Symbolizer`'ı olan her girdi türü eşlenebilir; sağlanan tür `Text`'tir. `regexBackends.re2`
++       altında bir `r"…"` sabitinden yapılan bir motif, derleme zamanında `.staged` aracılığıyla
++       programa aşamalanır, bu yüzden `#node`'u `Node.Empty`'dir: eşlemede yalnızca program
++       rol oynar.
+
 @ 0 20 0 0b61370838cde78b11c86a25ff97f5f4
 +       Neyin reddedildiği ve nedeni: bir geri başvuru `\1` ya da `\k<name>` (`Backreference`),
 +       çevreye bakma `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), sahiplenici bir `*+`
@@ -42,17 +28,29 @@ jiku 2 language
 +       aşılması `Motif.Error.Reason.RepetitionTooLarge` hatasıdır.
 +   entry .Node   ayrıştırılmış bir örüntünün yapısal biçimi
 
-@ 0 1 0 05508330437cf8b71ad04456e445ab86
-+ entry .internal   bir programı kod derlenirken bir `Fsa`'ya derleyen statik eşleyici üreteci
+@ 0 17 0 1687978271ce3d1314df35b8a904624a
++       entry .communicable   her nedeni bir ileti olarak işler: _backreferences are not part of RE2 syntax_, …
++       entry #number   nedenin numarası, 1 ile 21 arası; `Motif.Error` hatasının alt numarasıdır
++     entry #index   örüntüde hatanın bulunduğu konum; analiz başarısızlığı için 0
++     entry #reason   `Motif.Error.Reason`
++   entry #pattern   ayrıştırıldığı haliyle örüntü
++   entry #node   yapısal ağaç, bir `Motif.Node`; derleme zamanında aşamalanmış bir motif için `Node.Empty`
++   entry #captures   yakalayan grupların sayısı
++   entry #program   Pike VM'in çalıştırdığı derlenmiş `Program`
++   entry #matches   girdinin tamamının eşleşip eşleşmediği
++       Her iki uca çapalanmış, girdinin tamamı için bir sınama: `Motif.parse(t"abc").matches(t"xabcx")`
++       false döndürür. `Symbolizer`'ı olan her girdiyi kabul eder; `Text` sağlanmıştır. Girdide doğrusaldır.
++   entry #seek   `start` konumunda ya da sonrasındaki en soldaki eşleşmenin aralığı, ya da `Unset`
++       Önce en soldaki: geri izlemeli bir motorun ilk bulacağı eşleşme. `start` bir `Ordinal`'dır,
++       varsayılan olarak `Prim`; `Interval` ise UTF-16 birimleri üzerinde sıfır tabanlıdır. Bir
++       sabitle başlaması gereken bir örüntü, o sabitin geçtiği yerler arasında atlanarak aranır
++       (`Program#prefix`); belirli bir sembol sınıfıyla başlaması gereken bir örüntü ise böyle bir sembol
++       taranarak aranır; boş eşleşebilen bir örüntü `start` konumunda boş olarak eşleşir.
 
-@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
-+       Doğrudan kullanım için değildir: bir programı alt küme yapısıyla, yakalama içermeyen bir sabitin
-+       kullandığı `Fsa`'ya derleyen `matcher`. kaleidoscope'un `r"…"` makrosunun bir `Motif`'i
-+       ürettiği çıkarıcıya eklemesini sağlayan `Quotable` örnekleri companion nesnelerindedir:
-+       `Motif.quotable` ve `Motif.Program`, `Motif.Program.Op` ile
-+       `Motif.Node.Anchor`'ın türettikleri.
-+   entry .maxStates   üretilen bir otomatın üst sınırı: 512 durum; bunun üzerinde `.matcher` geri çekilir
-+   entry .matcher   bir program için bir `Fsa` ifadesi ya da `Unset` üretir
-+       Alfabenin denklik sınıfları üzerinde yoğun bir tabloya alt küme yapısı; ASCII için doğrudan
-+       indekslenen bir sınıf eşlemesi, üstü için ikili arama; kelime ya da satır sınırı içeren bir
-+       program veya durum sayısı `.maxStates` değerini aşan bir program için `Unset`.
+@ 0 6 0 06c6316f66b7b58b0beb26fcbef07314
++         Bir `Program`, bir örüntünün `Program.Op` dizisi olarak `#ops`'udur; yakalama grubu
++         `n` sınırlarını `2n` ve `2n + 1` yuvalarına, eşleşmenin tamamını ise 0 ve 1 yuvalarına kaydeder,
++         bu yüzden `#slots` değeri `2 × (captures + 1)` olur. `.compile` bir `Motif.Node`'dan bir tane kurar,
++         `Motif#program` onu tutar; `Pike.run` onu yürütür, `Subsumption` onu analiz eder. Tembel
++         olarak hesaplanan `#nullable`, `#firstBounds` ve `#prefix`, çapasız bir aramanın hiçbir eşleşmenin
++         başlayamayacağı konumları atlamasını sağlayan değerlerdir.

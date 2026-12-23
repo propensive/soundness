@@ -1,8 +1,25 @@
 jiku 2 language
 
-@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
-+ Параметры сокетов нижележащей платформы, такие как `SO_REUSEADDR`, keep-alive, размеры буферов
-+ и тайм-ауты, — это типизированные значения, собираемые из области видимости. Каждый допустим
-+ только для поддерживающих его транспортов, и сокет собирает параметры только своего транспорта.
-+ Поэтому параметр только для TCP в области видимости, где открывается UDP-сокет, — не ошибка: он
-+ не собирается и никак не влияет на этот сокет. Флаг — это given, импортируемый по имени:
+@ 0 3 0 012635e66f0a662204a5edb1c691e3fb
++ Некоторые протоколы поверх UDP отправляют одну датаграмму и получают одну в ответ: DNS-запрос
++ или NTP-запрос. `exchangeUdp` бэкенда делает именно это с эфемерного порта, ограниченный
++ `Socket.Option.Timeout` в области видимости. На нём построен типизированный
++ DNS-клиент.
+
+@ 0 16 0 00615b266f9056c904bd694632205984
++ column  Параметр
++ column  В области видимости через
++ column  Транспорты
++ column  Для чего
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP, UDP, доменные  сервер, который должен перезапускаться, не дожидаясь окончания `TIME_WAIT`
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  несколько сокетов на одном порту (зависит от ОС)
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  протокол, который не должен ждать алгоритма Нейгла
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  зонды keep-alive на простаивающем соединении
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  отправка на широковещательный адрес
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  приём собственных датаграмм многоадресной рассылки программы
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, доменные  размер буфера приёма
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP, UDP, доменные  размер буфера отправки
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP, UDP, доменные  ограничение блокирующего ожидания
++ row  `SO_LINGER`  `linger(seconds)`  TCP, доменные  как долго закрытие ждёт неотправленных данных
++ row  `IP_TOS`  `trafficClass(value)`  TCP, UDP  класс трафика
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  через сколько узлов проходит датаграмма многоадресной рассылки

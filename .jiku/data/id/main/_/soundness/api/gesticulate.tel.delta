@@ -1,18 +1,41 @@
 jiku 2 language
 
-@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
-+         Sebuah `Part` adalah apa yang dihasilkan `Multipart.parse` untuk setiap bagian body:
-+         `#disposition` serta parameter `#name` dan `#filename` dari header `Content-Disposition`-nya,
-+         semua `#headers`-nya menurut nama, dan `#body`-nya, sebuah `Stream.Source[Data]` yang dipinjamkan
-+         dari input. Sebuah bagian `is Streamable by Data over Credit` (`.streamable`), sehingga
-+         body-nya dibaca dengan kata kerja biasa — `part.read[Data]`, `part.read[Text]` dengan
-+         `Charset` dalam cakupan, atau `part.body()` untuk stream itu sendiri.
+@ 0 4 0 0cd8dbd6525b65b301fb7f48a099ca63
++         Galat `↯/s.81.1`: _the value `value` is not a valid media type; `reason`_. Dimunculkan
++         melalui `Tactic[MediaType.Error]` oleh `Media.parse`, dan dengan demikian oleh
++         `as[MediaType]`, dan dilaporkan sebagai galat kompilasi oleh `media"…"`. `.Reason`
++         menyatakan apa yang salah, dan nomornya adalah subnomor galat itu (`↯/s.81.1.1` hingga `↯/s.81.1.5`).
 
-@ 0 7 0 1473984eb0f442c6095b0f6b7b8b24ea
-+     entry #name   nama field dari header `Content-Disposition`, atau `Unset`
-+     entry #filename   nama berkas dari header `Content-Disposition`, atau `Unset`
-+         Ada untuk field berkas dalam formulir; tidak ada untuk field teks.
-+     entry #body   byte bagian itu, dipinjamkan dari input: `body()` adalah stream-nya
-+         Sebuah `Stream.Source[Data]`: `body()` memberikan `Stream[Data] over Credit` dari tempat pembacaan
-+         sebelumnya berhenti, dan memerlukan `Tactic[Truncation.Error]`. Ia terbaca kosong begitu
-+         bagian berikutnya telah dipaksa.
+@ 0 4 0 04b2302db904e16a09df1164669f15c2
++     Registri itu adalah salinan daftar terbitan IANA yang dikompilasi ke dalam pustaka pada waktu
++     build, sehingga pemeriksaannya tidak memerlukan jaringan. Interpolator ini tidak menerima
++     substitusi `$`, karena literalnya diperiksa pada waktu kompilasi; tipe media yang baru
++     diketahui pada waktu eksekusi diurai dengan `as[MediaType]`, yang tidak merujuk registri.
+
+@ 0 5 0 13e01a3605b6d8a40969dd8db4abf5b9
++         Galat `↯/s.81.2`: _multipart data could not be read because `reason`_. Dimunculkan
++         melalui sebuah `Tactic[Multipart.Error]` oleh `Multipart.parse` saat mencapai
++         kesalahannya, yang, karena bagian-bagian dibaca secara malas, dapat terjadi ketika bagian
++         yang lebih belakang dipaksa, alih-alih pada saat pemanggilan. Nomor `.Reason` adalah
++         sub-nomor galat itu (`↯/s.81.2.1` hingga `↯/s.81.2.7`).
++     entry .Reason   alasan body multipart tidak dapat dibaca
+
+@ 0 6 0 1ce907e0a845d2de018737770e192e56
++     entry .streamable   `Part is Streamable by Data over Credit`: body sebuah bagian, untuk `read[Data]` dan kata kerja stream lainnya
++         Ada dalam cakupan implisit. Ia memerlukan `Tactic[Truncation.Error]`, yang ditahan
++         instansnya, untuk body yang input-nya berakhir sebelum pembatas penutup.
++     entry #disposition   `Inline`, `Attachment` atau `FormData`; bagian hasil penguraian tanpa `Content-Disposition` adalah `FormData`
++     entry #headers   setiap header bagian itu, menurut nama sebagaimana ditulis
++         Nama header dicocokkan persis seperti kemunculannya dalam body, `Content-Type` dan bukan
+
+@ 0 10 0 1dae2bd80a63de000cd11f96caf8f06b
++       Bukan untuk penggunaan langsung: objek ini ada agar makro memiliki tempat yang stabil, dan
++       dibuat mandiri agar dapat dijalankan pada waktu ekspansi.
++   entry .validateLiteral   memeriksa grup, karakter subtipe, dan registrasi sebuah literal tipe media, sebagai pesan atau `Unset`
++       Pemeriksaan waktu kompilasi: grup harus salah satu dari sebelas grup, segmen-segmen subtipe
++       tidak boleh memuat karakter terlarang, dan subtipe pohon standar harus ada dalam registri;
++       jika tidak, dihasilkan pesan yang menamai tipe terdaftar terdekat menurut jarak
++       Levenshtein. Sufiks dan parameter diserahkan kepada parser.
++   entry .mediaInterpolator   makronya: memvalidasi satu-satunya bagian literal dan men-splice tipe media hasil penguraian
++       Berhenti untuk literal yang memiliki substitusi, untuk pesan dari `validateLiteral`, atau
++       untuk `MediaType.Error` dari parser.

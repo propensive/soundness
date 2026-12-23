@@ -1,3 +1,9 @@
 jiku 2 language
 
-% 2 1 0 07ae66b157a39faa1e977c8bcb3139f9
+@ 0 5 0 0afe3806cf041b70098ab8f3254a487b
++       case class 构造器 `Permutation(factoradic)` 从编号创建排列，不做检查，
++       因为每个非负的阶乘进制数都是一个排列。
++   entry .bySize   `n` 个元素的所有排列，按其阶乘进制编号排序
++       全部 `n!` 个排列构成的 `Chain`，从恒等排列（`Factoradic(0)`）
++       到逆序排列（`Factoradic(n! - 1)`）。
++       它是惰性的，但只有对较小的 `n` 才能读到末尾。

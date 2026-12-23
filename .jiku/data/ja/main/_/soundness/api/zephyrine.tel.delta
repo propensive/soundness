@@ -1,40 +1,16 @@
 jiku 2 language
 
-@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
-+         不透明な `Long` であり、`Cursor#mark` が呼ばれたストリームの絶対オフセットである。
-+         マークはバッファーのインデックスではなくストリームの位置なので、圧縮の後も残る。
-+         ただし、マークは、その領域をバッファーに保つ `Cursor#hold` の中でしか取れない。
-+         二つのマークが `grab`、`clone`、`slice` の範囲を定め、`cue` はマークに戻る。
-+         `Mark.Initial` は位置ゼロである。
-+         マークはオフセットで比較される。
-+         `Mark` はパッケージのレベルでも `zephyrine.Mark` としてエクスポートされている。
-+     entry .Initial   ストリームの先頭のマーク：オフセットゼロ
-+     entry .unsafeAt   ストリームの絶対オフセットにあるマーク。`mark` の呼び出しが与えたものではない
-+         `using Unsafe` を取る。
-+         マークから計算した位置がホールドされた領域の中にあることは、呼び出し側の言葉だけが保証する。
-+     entry .comparable   マークは絶対オフセットで比較、整列される
-+   entry .Offset   一つの `Long` に詰め込まれた行と列。lineation が有効なとき、各マークについて記録される
-
-@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
-+         `Offset(line, column)` は二つの序数を `Long` に詰め込む。
-+         `Cursor#offset(mark)` はマークを取ったときに記録されたオフセットを調べるので、`cue` は位置とともに行と列も復元する。
-+         オフセットは詰め込まれた値で比較される。
-+         `Offset` はパッケージのレベルでも `zephyrine.Offset` としてエクスポートされている。
-+     entry .apply   行と列（どちらも序数）からのオフセット
-+     entry .comparable   オフセットは詰め込まれた値で比較される
-+   entry .absolute   `Mark` のストリームの絶対オフセット。`Long` として
-+   entry .line   `Offset` の行。序数として
-+   entry .column   `Offset` の列。序数として
-+   entry .Held   ホールドが開いていることの証拠。`mark` が必要とする
-+       状態を持たないトークンである。
-+       `Cursor#mark` は `using Cursor.Held` を取り、それを提供するのは `Cursor#hold`（と `.lookahead`）だけなので、マークは圧縮がマークされた領域を捨てられない場所でしか取れない。
-+       一つのインスタンスがすべてのホールドに使われ、それは公開されていない。
-+   entry .unsafeHeld   ホールドなしの `Cursor.Held` トークン。自分自身のホールドを開いたままにするパーサーのためのもの
-+       `using Unsafe` を取る。
-+       一つのホールドを開き、自分のメソッドからマークを取り、マークに戻り、要素を取り出すパーサーは、トークンをそれぞれのメソッドに引数として渡すことができない。
-+       これを呼び出す者は、トークンが使われるカーソルでホールドが開いていることを保証する。
-+   entry .Loader   ローダーのサンクの型：`() => Optional[data]`。呼び出しごとにチャンクを一つ返し、終端で `Unset` を返す
-+   entry .Filler   チャンクのプロトコルを迂回して、カーソルのバッファーに直接書き込む補充の戦略
+@ 0 10 0 04175b89fc9f1adc01f182d227b08290
++     カーネルは JVM、Scala.js、Scala Native 向けの一つのコンポーネント `zephyrine.core` であり、
++     `Words.load` の背後にある SWAR のワード読み取りはプラットフォームごとに提供される。
++     `core-jvm` はバイト配列の `VarHandle` を通じてワードを読み、`core-portable` はシフトと OR で読む。
++     エクスポートリストにあるものはすべて `soundness` アンブレラにあり、選択パッケージ `lineation` と `parsing` は
++     アンブレラ自身のものと統合される。`Region` と `Slate` は意図的にエクスポート *されない*
++     （その依存型のインライン拡張はエクスポートのフォワーダーを経ると失われる）。
++     カーネルの内部である `Utf8`、`Words`、`WordLoad`、`Blockpool`、`Handoff`、
++     `Freelist` もエクスポートされない。これらは `zephyrine.Region`、`zephyrine.Utf8` などとして参照する。
++     二つ目のコンポーネント `zephyrine.layout` は、`Structural`、`ByteOrder`、
++     選択パッケージ `byteOrders` を持つ。
 
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   `lend` が直前に見せた要素のうちいくつかを消費し、行と列を正しく保つ
@@ -43,138 +19,50 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
-+   entry #consume   リテラルの文字列を要素ごとに照合し、最初の不一致で `otherwise` を実行する
-+       マクロである。
-+       `cursor.consume(fail())("--")` は、リテラルの文字ごとに一回の `next()` と比較に展開され、リテラルは定数でなければならない。
-+       各文字は `next()` の *後で* 比較されるので、呼び出すときカーソルはリテラルの前の要素の上になければならず、呼び出し後はリテラルの最後の文字の上にある。
-+       各ステップは `next()` を使うので、ライブなストリーム上のメッセージの最後のバイトに対しては安全でない。
-+   entry #mark   現在の位置を `Cursor.Mark` として返す。ホールドの中で取る
-+       `Cursor.Held` が必要であり、それを提供するのは `#hold` と `.lookahead` だけである。
-+       マークにはそのトークンの印が付き、型は `Cursor.Mark in held.type` となる。`#cue`、`#grab`、`#slice`、`#clone`、`#offset` は、渡されたホールドのマークだけを受け取るので、あるホールドから持ち出したマークを別のホールドで使うと型エラーになる。
-+       lineation が有効なときは、`#cue` が復元できるように、行と列がマークの横に、アンボックスされた並行配列に記録される。
-+   entry #offset   マークを取ったときに記録された行と列。ホールドの中で読む
-+   entry #cue   カーソルをマークに戻し、その行と列を復元する
-+       ホールドされた領域だけがまだバッファーされていることが保証されるので、マークは現在のホールドのものでなければならず、そのことは型が示している。
-+       マークを受け取るメソッドは、その前にトークンを取る: `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`。
-+   entry #hold   現在の位置からバッファーを固定してアクションを実行し、マークを取れるようにする
-+       最も外側のホールドの開始から終了まで、圧縮はホールドの開始以降のものを何も捨てられないので、中で取ったすべてのマークはまだバッファーされている。
-+       入れ子のホールドは外側の固定を共有する。
-+       最も外側のホールドが戻ると、ホールドは閉じられ、マークは解放される。
-+       非常に長い領域にまたがるホールドは、そのすべてをメモリに保持する。
-
-@ 0 13 0 178dbc27712627a70781c767b66baa38
-+   entry #grab   二つのマークの間の要素を、メディアの一つの値として実体化したもの
-+       マークが一致するか逆順のときは空の値になる。
-+       どちらのマークも現在のホールドの中になければならない。
-+   entry #slice   二つのマークの間のストレージ、オフセット、長さを、ゼロコピーでラムダに貸し出す
-+       呼び出しの後に圧縮によって無効になり得るので、ラムダはストレージの参照を保持してはならない。
-+       `#grab` と同じく、`Cursor.Held` が必要である。
-+   entry #clone   二つのマークの間の要素を、メディアの `Target` 型のビルダーにコピーする
-+       `Text` では対象は `java.lang.StringBuilder`、`Data` では `ByteArrayOutputStream` である。
-+       `#grab` と同じく、`Cursor.Held` が必要である。
-+   entry #take   次の `length` 個の要素を一つの値として返す。先にソースが終われば `otherwise`
-+       各要素を消費する前にそれが存在するようにし、最後の要素の後は決して補充しないので、ライブなストリーム上のメッセージの最後のバイト（チャンクごとに一バイトずつ届く、WebSocket フレームのマスクとペイロード）に対して安全である。
-+       ストリームが早く終わると `otherwise` を返す。
-
-@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
-+       `internal` からエクスポートされる不透明な `Int` である。符号なしのバイト（`0..255`）、
-+       文字のコード、あるいは尽きたカーソルを表す番兵 `Datum.End`（`-1`）であり、
-+       最後のものはバイトや文字から導けない唯一の datum である。算術やバイトと文字の混同が黙って起きないように、
-+       生の `Int` とは区別されている。`Int` の部分型なので、`Byte` や
-+       `Char` との比較は整数自身の比較であり、一回の `int == int` にコンパイルされる。
-
-@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
-+       たとえば `Json is Positionable by JsonPointer to Json.Ast.Position` である。
-+       `Operand` はパスの型で、`Result` は具体的な `Parse.Format.Position` である。
-+       統一された `locate` と `locateKey` 拡張メソッドはこれを通してディスパッチされるので、追跡に対応したどのフォーマットも同じ方法で位置の検索を提供する。
-+       スコープ内に `parsing.trackPositions` がない状態でパースした値は位置を持たず、どの検索も `Unset` になる。
-+   entry #Result   フォーマットが解決する位置の型。`Parse.Format.Position` である
-+   entry #locate   パスが指すノードの位置。なければ `Unset`
-+   entry #locateKey   パスの最後のセグメントに一致するキーの位置。なければ `Unset`
-
-@ 2 1 0 1acfa25cbad7d3570f7b11788e2542c5
-+   entry .Format   パースするフォーマットの名前と、そのパースエラーが持つ位置と問題の型
-
-% 3 1 0 1b58111a665654ca0b6ca2ea97d74bf9
-
-@ 4 3 0 0540dcf8766fa67f13f3a6159bd16c84
-+         各フォーマットのオブジェクト（jacinta の `Json`、stratiform の `Tel` など）は `Parse.Format` であり、`Position`（ソースのどこか）と `Issue`（何が誤っていたか）の型を名指しする。
-+         これにより `Parse.Error` は `the JSON was not valid at line 3, column 7 because …` を統一的に報告できる。
-
-% 7 1 0 1bd7be9794829aad16c17b441e216233
-
-@ 8 1 0 034556d1e87a25de008b959ed51d9ba3
-+     entry .Position   ソースのどこでエラーが見つかったか
-
-% 9 1 0 0d54e64cc0be80f90d8b2ad3d6064b6d
-
-@ 10 12 0 03dfd5ff9fdbcb691eb949f96a036067
-+           `describe` は位置を描画する。
-+           `offset` と `length` は、どちらも既定では `Unset` で、文字の範囲を与える。
-+           `span` は公開のエラー API が提供する統一された `Span` であり、行を追跡する実装者がオーバーライドしない限り、オフセットと長さから作られる。
-+       entry #describe   テキストとして描画した位置
-+       entry #offset   文字のオフセット。分かっていれば
-+       entry #length   影響を受ける範囲の長さ。分かっていれば
-+       entry #span   `Span` としての位置
-+     entry .Issue   入力の何が誤っていたか
-+       entry #describe   メッセージとしての問題
-+     entry #name   エラーメッセージに現れるとおりのフォーマットの名前
-+     entry #Position   フォーマットの位置の型
-+     entry #Issue   フォーマットの問題の型
-
-@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
-+       エラーを発生させる側ではなく、データの状態にちなんで名付けられている。
-+       `Stream.Source` の引き出しと、turbulence の `Streamable`、`Writable`、`Sink` がいずれもこれを報告するので、`Stream` や `Stream.Source` と同じ所にある。
-+       turbulence はこれを再エクスポートするので、`Truncation` は `import soundness.*` でも `import turbulence.*` でも解決される。
-+   entry .Error   エラー `↯/s.60.1`：_the stream was cut prematurely after `total`_
-+     entry #total   ストリームが切られたときまでに届いた量
-
-@ 0 2 0 06f69d704bd490ce1aae212cede11c00
-+       JVM では `java.lang.foreign.MemorySegment` である。Scala.js と Scala Native にはそのような型がなく、値を持たない。
-
-@ 2 1 0 09743bd8e440baa20b66e8c9160e1aac
-+   entry .Source   何度でも実体化できるストリームの源：引き出すたびに、同じ内容に対する新しい排他的なエンドポイントを作る
-
-% 3 1 0 172ec219ff6e47050adba664f4ed1892
-
-@ 4 8 0 034ff9d27122620c14e0c96e22ed04f2
-+         `Stream` は一度だけ読まれる。`Stream.Source[medium]` は何度でも引き出すことができ、
-+         `apply()` のたびに同じ内容に対する新しいストリームを与える。
-+         関数型ではなくトレイトなのは、ラムダは結果として新しいスコープ付きの
-+         ケイパビリティを作ることができないが、メソッドの結果は呼び出し箇所ごとに
-+         レベルを付け直されるからである。また `apply` は `Tactic[Truncation.Error]` を取る
-+         （途中で切れた源が報告されるのは引き出しの時点である）ので、
-+         ラムダはこれに変換されない。`Stream.Source(expression)` は、
-+         `apply()` のたびに式を新たに評価するソースを作る。
-+         期待される型だけでは型引数が決まらない場所では、
-+         `Stream.Source[Data](…)` のように型引数を与える。匿名クラスでもよい。
-
-% 13 2 0 08f71af4f9c13bb11f846562ac37d715
-
-% 15 1 0 1372d76869ce26fa06e5acf2c568b6f1
-
-% 17 1 0 0272636fb110383811cfad8e168c2c0f
-
-% 19 1 0 05bcdb0c774f214a1300a7425e36c274
-
-% 20 1 0 19695866179e1091081830a78c21a006
+@ 0 41 0 09893bd6f81713c4042baf623247d108
++   entry .bytes   `Data is Addressable`：`scala.Array[Byte]` の中のバイト。`ByteArrayOutputStream` で構築される
++       背後の配列を公開する（`#backing`）ので、`Data` のチャンクはカーソル、ストリーム、コンジットに参照として貸し出され、決してコピーされない。
++       `assemble` は断片を一回のコピーで結合する。
++   entry .text   `Text is Addressable`：`scala.Array[Char]` の中の文字。`java.lang.StringBuilder` で構築される
++       `String` は `char[]` ではないので、テキストのチャンクには公開できる背後のストレージがなく、バッファーにコピーされる。
++       `assemble` は `String.join` で断片を結合し、結果の大きさを正確に決める。
++   entry .boxed   `ClassTag` を持つ任意の参照の要素型に対する `Array[element]^{} is Addressable`
++       レコードのメディアである。
++       チャンクはレコードの凍結済み配列、作業用のストレージはイレイジャされた `scala.Array[AnyRef]` であり、クレジットはレコードを数える（`Substrate.Boxes`）。
++       要素は参照型にイレイジャされなければならず、`ClassTag` によって実体化されたチャンクは本物の `element[]` になる。
++       `<: AnyRef` でない `Text` と `Data` の要素には、専用のインスタンス `.texts` と `.frames` がある。
++   entry .texts   `Array[Text]^{} is Addressable`：テキストのレコード（行、トークン）のチャンク
++   entry .frames   `Array[Data]^{} is Addressable`：バイトのレコード（フレーム、メッセージ）のチャンク
++   entry #Storage   可変のバッファーの型：`scala.Array[Byte]`、`scala.Array[Char]`、または `scala.Array[AnyRef]`
++   entry #empty   メディアの空の値
++   entry #substrate   `Buffering` がバッファーの大きさを決めるための、ストレージの物理的な表現
++   entry #blank   ヒントで大きさを決めた新しいビルダー
++   entry #build   ビルダーが保持する値
++   entry #length   値の要素の数
++   entry #address   値の、ある序数の位置にある要素
++   entry #clone   値の二つの序数の間（両端を含む）の要素をビルダーにコピーする
++   entry #grab   値の二つの序数の間の要素を、新しい値として返す
++   entry #allocate   `size` 個の要素からなる、新しい排他的なバッファーを作る
++   entry #storageSize   バッファーの容量
++   entry #storageAddress   バッファーのあるインデックスにある要素
++       インスタンスがコンパイル時に解決されないときは、`Object` を返すインターフェース呼び出しとアンボックスにイレイジャされる。
++       ホットループが代わりにバッファーを一度だけキャストするのはそのためである。
++   entry #storageUpdate   排他的なバッファーのあるインデックスに一つの要素を書き込む
++   entry #append   ビルダーに一つの要素を追加する
++   entry #copyChunk   値のあるオフセットから `len` 個の要素を、バッファーのあるオフセットにコピーする
++   entry #transfer   あるバッファーから別のバッファーへ `len` 個の要素をコピーする
++   entry #materialize   バッファーのあるオフセットからコピーした `len` 個の要素からなる新しい値
++   entry #cloneStorage   バッファーのあるオフセットから `len` 個の要素をビルダーにコピーする
++   entry #assemble   ちょうどの大きさの断片を順に結合し、それらの長さの合計を持つ一つの値にする
++       `memoize` の終端である。
++       デフォルトは新しいストレージと `materialize` を通じてコピーし、`Data` と `Text` は一回のコピーで済むようにオーバーライドする。
++   entry #backing   メディアが不変で、その表現が `Storage` であるとき、値自身のストレージ
++       `Data` はその配列を返し、`Text` は `Unset` を返すので、呼び出し側はコピーする。
++       公開された背後のストレージを通じて書き込んではならない。
++       その上に構築したカーソルは静的であり、それを貸し出すストリームは `regionStable` を報告する。
 
 @ 21 0 0 19695866179e1091081830a78c21a006
 +     entry .apply   `Stream.Source(expression)`：引き出すたびに式を評価して新しいストリームを得るソース
 
 @ 21 2 0 00467d176c4206001176e7e85581eaea
 +     entry #apply   内容に対する新しいストリーム。途中で切れれば `Truncation.Error` を発生させる
-
-@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
-+       直接使うためのものではない。`Credit` と `Datum` はここから `zephyrine`
-+       パッケージにエクスポートされ、`consume` は `Cursor#consume` の背後にあるマクロである。
-+   entry .Credit   需要の型。`zephyrine.Credit` を参照
-+     entry .apply   `count` 個の要素のクレジット
-+     entry .count   クレジットが与える要素の数。`Long` として
-+   entry .Datum   覗き見た要素の型。`zephyrine.Datum` を参照
-+     entry .End   使い切ったカーソルの番兵
-+     entry .apply   符号なしのバイトまたは文字を `Datum` に持ち上げる
-+     entry .asInt   基になる `Int`。これが漏れ出す場所では、区別が失われる
-+     entry .isEnd   このデータを生成したカーソルが使い切られていたかどうか
-+   entry .consume   `Cursor#consume` の背後にあるマクロ：リテラルの文字ごとに `next()` と比較を一回ずつ行う

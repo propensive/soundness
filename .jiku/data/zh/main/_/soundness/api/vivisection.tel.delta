@@ -1,34 +1,19 @@
 jiku 2 language
 
-@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
-+     有一个名称刻意*没有*导出：`Variable`，这个词对 `soundness` 来说过于宽泛。
-+     调试器变量要通过 `vivisection.Variable` 访问。
+@ 0 14 0 0cb968ec497c33750376b08aedb15104
++ entry .ObjectId   JDWP 对象标识符：`Jdwp.Ref[Jdwp.Ref.Object]`
++     虚拟机发出的每个标识符都是一个以幻影种类作标记的 `Jdwp.Ref`，因此这九个别名在编译时互不相同，在运行时则没有开销。
++     `ThreadId`、`ThreadGroupId`、`StringId` 和 `ClassLoaderId` 可拓宽为 `ObjectId`，因为在 JDWP 中，线程、线程组、字符串和类加载器都*是*对象；`ReferenceTypeId`、`MethodId`、`FieldId` 和 `FrameId` 则不能。
++     空对象是 `Jdwp.Ref.empty`，用扩展方法 `empty` 检测。
++ entry .ThreadId   线程的标识符：`Jdwp.Ref[Jdwp.Ref.Thread]`，可拓宽为 `ObjectId`
++ entry .ThreadGroupId   线程组的标识符：`Jdwp.Ref[Jdwp.Ref.Group]`，可拓宽为 `ObjectId`
++ entry .StringId   字符串对象的标识符：`Jdwp.Ref[Jdwp.Ref.Str]`，可拓宽为 `ObjectId`
++ entry .ClassLoaderId   类加载器的标识符：`Jdwp.Ref[Jdwp.Ref.Loader]`，可拓宽为 `ObjectId`
++ entry .ReferenceTypeId   类、接口或数组类型的标识符：`Jdwp.Ref[Jdwp.Ref.Type]`
++ entry .MethodId   方法的标识符，作用域限于其引用类型：`Jdwp.Ref[Jdwp.Ref.Method]`
++ entry .FieldId   字段的标识符，作用域限于其引用类型：`Jdwp.Ref[Jdwp.Ref.Field]`
++ entry .FrameId   栈帧的标识符，在其线程挂起期间有效：`Jdwp.Ref[Jdwp.Ref.Frame]`
 
-@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
-+       `Variable` 没有导出到 `soundness`，因为这个词对它来说过于宽泛：请写 `vivisection.Variable`。
-
-!         `Ref[kind]` is a `Long` at runtime and a distinct type per `Ref.Kind` at compile time,
-!         so a `ThreadId` can never be passed where a `FieldId` is wanted, while the covariance
-!         in the kind lets a `ThreadId` widen to an `ObjectId`. `Ref(long)` makes one and
-!         `Ref.empty` is the null object (identifier zero); the extensions `long` and `empty` read
-!         one back. The wire width of each kind is negotiated per connection (`IdSizes`), which is
-!         why `Reader` and `Writer` are built with the sizes.
-!     entry .Kind   the root of the phantom kinds a reference may carry
-!     entry .Object   the kind of any object reference; `Thread`, `Group`, `Str` and `Loader` extend it
-!     entry .Thread   the kind of a thread reference
-!     entry .Group   the kind of a thread-group reference
-!     entry .Str   the kind of a string reference
-!     entry .Loader   the kind of a class-loader reference
-!     entry .Type   the kind of a reference-type (class, interface or array type) identifier
-!     entry .Method   the kind of a method identifier
-!     entry .Field   the kind of a field identifier
-!     entry .Frame   the kind of a frame identifier
-!     entry .apply   `Ref[kind](long)`: wraps an identifier the VM sent
-!     entry .empty   the null object, identifier zero, at any kind
-!     entry .showable   renders a reference as its decimal identifier
-!   entry .long   the identifier a reference wraps, as a `Long`; an extension on any `Ref`
-!   entry .empty   whether a reference is the null object (identifier zero); an extension on any `Ref`
-!   entry .IdSizes   the five negotiated identifier widths, in bytes, each 1 to 8
 @ 0 22 0 0c9a17ccca024fb6069e350b911c9afe
 +         `Ref[kind]` 在运行时是一个 `Long`，在编译时则对每个 `Ref.Kind`
 +         都是不同的类型，因此 `ThreadId` 永远不能传到需要 `FieldId` 的地方，
@@ -52,3 +37,10 @@ jiku 2 language
 +   entry .long   引用所包装的标识符，以 `Long` 表示；任何 `Ref` 上的扩展方法
 +   entry .empty   引用是否为空对象（标识符为零）；任何 `Ref` 上的扩展方法
 +   entry .IdSizes   协商得到的五种标识符宽度，以字节计，每种为 1 到 8
+
+@ 0 8 0 16ff3c8c24c11d6e0a2a3ba113bd9a23
++         原始值被立即解码为 `OfByte`、`OfChar`、`OfDouble`、`OfFloat`、`OfInt`、`OfLong`、`OfShort` 和 `OfBoolean`；`Void` 是 void 结果；`Reference(tag, id)` 则保持为带运行时标签的标识符，留给 `Halt` 和 `Variable.Snapshot` 解释。
++         `Halt#assign` 接受一个具有该变量擦除后类型的 `Value`。
++     entry .inspectable   原始值按其自身记法渲染，引用渲染为 `tag＠id`，空值渲染为 `null`
++         以该枚举的各分支类型为参数，因为 `Inspectable` 是不变的：只为 `Value` 提供的实例不会覆盖 `OfInt` 或 `Reference`。
++   entry .Modifier   事件请求的约束，每个都带有其 JDWP modkind

@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 5 0 1465390364b9ce6e1f98030c4da88210
++ entry .fqcn   interpolator `fqcn"…"`: nama kelas yang sepenuhnya terkualifikasi, divalidasi saat kode dikompilasi
++     `fqcn"com.example.Main"` adalah sebuah `Fqcn`, diperiksa pada waktu kompilasi dengan aturan
++     yang sama seperti `Fqcn(text)`: setiap segmen tidak kosong, terdiri dari huruf ASCII, digit,
++     `_` dan `$`, tidak diawali digit, dan bukan kata kunci Java. Nama yang melanggar sebuah aturan
++     menjadi galat kompilasi yang menyebutkan alasannya. Literal ini tidak menerima substitusi.
+
+@ 0 5 0 0e8d1d0fe7e9f390102989dbdc0af5f3
++       `Fqcn` adalah nama kelas yang setidaknya dapat menamai sebuah kelas: setiap `#parts`-nya
++       tidak kosong, terdiri dari huruf ASCII, digit, `_` dan `$`, tidak diawali digit, dan bukan
++       kata kunci Java, dan setidaknya ada satu — tipenya menyatakan demikian, dan itulah yang
++       membuat `#className` dan `#packageName` total. Ia dibuat dengan `Fqcn(text)`, yang
++       memunculkan `Fqcn.Error`, dengan `fqcn"…"` pada waktu kompilasi, atau didekode dari teks
++       dengan `as[Fqcn]`.

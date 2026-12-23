@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1e37e9328c06dc1003d508d5d0a81235
++   entry .apply   値の集合をその `@primary` フィールドで検索する `Resolvable`
++       `Resolvable(store)` には、
++       エンティティの型が `@primary` でアノテーションされたフィールドをちょうど一つ持つこと（つまり `Annotated by primary` であること）、
++       そのフィールドが `Dereferenceable to Operand` として選択できること、そしてそのフィールドの型が（エラーメッセージのために）
++       `Encodable in Text` であり、かつ `Discernible` であることが必要である。キーの型とフィールドはどちらもアノテーションから推論される。

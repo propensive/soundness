@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 00d603376168ad390c39a9ec88a1bd8d
++ Zgłaszany w czasie kompilacji przez makro `rpc` biblioteki Obligatory, gdy nie jest dostępna
++ żadna kontekstowa instancja `Online`.

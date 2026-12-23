@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 192dc1d682b366c018175a83e4486566
++ **İptal tüm alt ağaca ulaşır.** Bir kapsamı iptal etmek alt öğelerini iptal eder,
++ onlar da kendi alt öğelerini. Sürdürülecek bir iş parçacığı başvuruları kümesi ve birini kaçırma
++ olasılığı yoktur, çünkü sahiplik ağacı zaten vardır.

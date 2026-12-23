@@ -1,177 +1,86 @@
 jiku 2 language
 
-@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
-+     La temperatura è l'unica grandezza misurata a partire da uno zero arbitrario, quindi ha un
-+     proprio tipo opaco, `Temperature`, creato su una scala (`Celsius(30)`, `Fahrenheit(86)`,
-+     `Kelvin(303.15)`) e mostrato sulla `Temperature.Scale` il cui given viene importato da
-+     `temperatureScales`.
+% 0 1 0 047dd8570d264c4a08939f95589d8b48
 
-@ 0 7 0 053747106aa556a9113765f69ba1eab1
-+       La temperatura si misura a partire da uno zero arbitrario, quindi trenta gradi più trenta
-+       gradi non fanno sessanta gradi di alcunché: è una grandezza *di scostamento*, e
-+       `Temperature` — il tipo opaco `quantitative.internal.Temperature`, un `Double` di kelvin —
-+       la tiene separata dalla `Quantity[Kelvins[1]]` che misura una *differenza* di temperatura.
-+       Una temperatura si crea su una scala, `Celsius(30)`, `Fahrenheit(86)`, `Kelvin(303.15)`
-+       (l'ultimo richiede `import quantitative.*`, poiché il suo `apply` non è nell'ombrello) o
-+       `Temperature(303.15)`, e si mostra sulla `Temperature.Scale` importata da
-+       `temperatureScales`:
+@ 0 11 0 08dadabbf36aa0d20bff0a8e9776d45a
++     Il vocabolario ha quattro strati. Una `Dimension` è ciò che si misura (`Distance`, `Mass`,
++     `Time`, `Heat`, `Current`, `Luminosity`, `AmountOfSubstance`, `Information`); un tipo
++     `Units[power, dimension]` è un'unità di quella dimensione elevata a una potenza
++     (`Metres[1]`, `Seconds[-2]`), e un'intersezione di questi è una `Measure`, l'argomento di
++     tipo di una `Quantity`; un *valore* di unità come `Metre`, `Newton` o `Foot` è la grandezza
++     pari esattamente a uno; e una `MetricUnit` è un valore di unità a cui si applicano i
++     prefissi metrici (`Kilo`, `Milli`, `Kibi`, …). La conversione tra due unità di una stessa
++     dimensione richiede un given cancellato `Ratio`, trovato tramite l'ambito implicito, e
++     l'unità `Principal` di ciascuna dimensione decide quale unità assume un risultato con unità
++     miste. Un `Amount` dà a una combinazione di dimensioni il suo nome fisico (`velocity`,
++     `chemical potential`), usato da `dimension` e dagli errori di compilazione; una
++     `Designation` dà a un'unità il suo simbolo per `show`; una `Redesignation` dà a una misura
++     derivata un unico simbolo (`J`, `N`).
 
-% 0 1 0 06ee670aaa26965709e3b0ebe3791684
+@ 0 10 0 10c14e293e38729709360f5d44b4b25d
++     - `quantitative.core` — `Quantity`, `MetricUnit`, `Temperature` e la loro aritmetica, le
++       otto dimensioni e i loro tipi `Units` principali, `Amount`, `Ratio`, `Principal`,
++       `Designation`, `Normalizable`, i prefissi metrici, `Prefixes` per la visualizzazione
++       scalata con prefissi, le quattro scale di temperatura e il package di scelta
++       `temperatureScales`. Compila per la JVM, Scala.js e Scala Native.
++     - `quantitative.units` — i *valori* di unità: le unità di base e derivate del SI (`Metre`,
++       `Newton`, `Volt`, …), le unità CGS (`Dyne`, `Erg`, `Gauss`, …), le unità imperiali con i
++       loro tipi `Units` (`Foot`/`Feet`, `Pound`/`Pounds`, …), le unità di tempo (`Hours`,
++       `Minutes`, `Days`), le unità tipografiche (`Points`, `Picas`, `Ems`), e il package delle
++       `constants` fisiche.
 
-@ 0 6 0 018a20cee47043801730090664b42ea3
-+       Simbolo `°R`; un kelvin vale 1,8 gradi Rankine (`.ratio`). Come il kelvin, si misura dallo
-+       zero assoluto, quindi `Quantity[Rankines[1]]` è sia una differenza di temperatura sia una
-+       grandezza che una `Temperature` somma e sottrae; `Rankine` è la `Temperature.Scale`
-+       corrispondente.
-+   entry .designation   il simbolo `°R`
-+   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`: un kelvin vale 1,8 gradi Rankine
+@ 0 16 0 06a5bcf24a7684af04c58cf33f84a699
++ entry .Dimension   ciò che un'unità misura: `Distance`, `Mass`, `Time`, `Heat`, `Current`, `Luminosity`, `AmountOfSubstance`, `Information`
++     Il trait che ogni dimensione estende, ciascuna un trait sigillato senza membri: un tipo
++     `Units[power, dimension]` ne nomina una, e l'analisi dimensionale confronta le grandezze
++     in base alle loro dimensioni e potenze anziché alle loro unità. Le sette dimensioni di base del
++     SI sono dichiarate qui, ciascuna con un'unità `Principal`, e così pure `Information`,
++     misurata in `Bytes`; `Typometry` (l'em tipografico) è una nona in `quantitative.units`.
++     Una dimensione propria è un trait che estende `Dimension`, con un tipo `Units` e, se le sue
++     grandezze devono avere un nome, un given `Amount`. Una `Dimension` è pura, quindi non porta
++     mai un insieme di cattura.
++ entry .Distance   la dimensione della lunghezza; unità principale `Metres`
++ entry .Mass   la dimensione della massa; unità principale `Kilograms`
++ entry .Time   la dimensione del tempo; unità principale `Seconds`
++ entry .Heat   la dimensione della temperatura; unità principale `Kelvins`
++ entry .Current   la dimensione della corrente elettrica; unità principale `Amperes`
++ entry .Luminosity   la dimensione dell'intensità luminosa; unità principale `Candelas`
++ entry .AmountOfSubstance   la dimensione della quantità di sostanza; unità principale `Moles`
++ entry .Information   la dimensione dell'informazione; unità principale `Bytes`, non una dimensione di base del SI
 
-@ 0 4 0 17463164a9de7397116c738db9155252
-+       `Temperature.showable` rende una temperatura sulla `Temperature.Scale` nell'ambito, e la
-+       scelta non è mai implicita: `import soundness.*` non ne porta alcuna, e se ne importa una
-+       per nome. La stessa temperatura si legge in modo diverso con ciascuna, senza alcuna
-+       conversione scritta a mano:
+@ 0 17 0 02abdd45804a1b2e00a5b79b8b28a2e3
++       `Principal[dimension, unit]` nomina l'unità in cui si normalizza una grandezza di quella
++       dimensione quando due unità s'incontrano: `2*Metre + 2*Foot` e `2*Foot + 2*Metre` sono
++       entrambe in metri, e `(2*Metre)*(3*Foot)` è in metri quadrati, perché
++       `Principal.distance` nomina `Metres`. Fa anche da mediatore per la conversione: un
++       `Ratio` tra due unità non principali non deve necessariamente esistere, poiché ciascuna
++       può essere convertita tramite quella principale. Gli otto given sono le unità di base del
++       SI e `Bytes`; una dimensione propria con più di un'unità richiede un given
++       `Principal[MyDimension, MyUnits]()` nell'ambito, altrimenti l'aritmetica tra le sue unità
++       fallisce con _the operands both represent the physical quantity …, but there is no
++       principal unit specified for this dimension_.
++   entry .distance   `Metres` è principale per `Distance`
++   entry .mass   `Kilograms` è principale per `Mass`
++   entry .time   `Seconds` è principale per `Time`
++   entry .current   `Amperes` è principale per `Current`
++   entry .luminosity   `Candelas` è principale per `Luminosity`
++   entry .heat   `Kelvins` è principale per `Heat`
++   entry .amountOfSubstance   `Moles` è principale per `AmountOfSubstance`
++   entry .information   `Bytes` è principale per `Information`
 
-@ 0 102 0 0cb93b06cd4603271b877b7898d30f7c
-+         L'oggetto compagno del tipo opaco `Quantity`, esportato insieme a esso nel package
-+         `quantitative`.
-+     entry .apply   `Quantity[units](value)`: una grandezza delle unità date a partire da un `Double`
-+         L'unico modo di creare una grandezza da un numero nudo, poiché un `Double` non si converte
-+         implicitamente: `Quantity[Metres[1]](5.0)` sono cinque metri, e `Quantity(1)/(2*Metre/Second)`
-+         divide una grandezza adimensionale per una velocità. Inline, per cui non costa nulla.
-+     entry .units   i simboli delle unità di una misura, come testo: `Quantity.units[units]`
-+         `Quantity.units[Metres[1] & Seconds[-2]]` è il testo `m·s¯²`, con i simboli trovati
-+         tramite il given `Designation` di ciascuna unità (o una `Redesignation` per l'intera
-+         misura, per cui `Kilograms[1] & Metres[2] & Seconds[-2]` è `J`). Una macro, risolta durante
-+         la compilazione del codice. `quantity.units` su un'istanza, la mappa da simbolo a potenza,
-+         è l'estensione `internal2.Protoquantity#units`.
-+     entry .unitsMap   la mappa da simbolo a potenza di una misura, `Quantity.unitsMap[units]`
-+         La `Map[Text, Int]` dei simboli delle unità di una misura e delle loro potenze, calcolata
-+         a tempo di compilazione dai given `Designation`; `expressUnits` la rende come testo.
-+     entry .expressUnits   rende una mappa da simbolo a potenza come `m·s¯²`
-+         Unisce i simboli con `·`, scrivendo una potenza diversa da `1` come cifre in apice, con
-+         `¯` per il segno meno.
-+     entry .dimension   il nome fisico di una misura: `velocity`, `area`, `chemical potential`
-+         `Quantity.dimension[units]` è un `Optional[Text]`, `Unset` quando nessun given `Amount` dà
-+         un nome alla combinazione di dimensioni. Una macro che cerca la dimensionalità della misura
-+         tra i given `Amount`, per cui una dimensione propria riceve un nome dichiarandone uno.
-+         `quantity.dimension` su un'istanza è l'estensione `internal2.Protoquantity#dimension`.
-+     entry .zeroic   `zero[Quantity[units]]`: la grandezza zero di qualunque unità
-+     entry .underlying   il given `Underlying` che permette a una grandezza di fare le veci di un `Double`
-+         Marca `Quantity[units]` come un `Double` sottostante, per le API che accettano qualunque
-+         cosa abbia quella rappresentazione.
-+     entry .numeric   un `Numeric[Quantity[units]]`, quello della libreria standard, per il codice scritto in funzione di esso
-+     entry .addable   `+` tra grandezze di una stessa dimensione, con conversione all'unità principale
-+         Un given transparent inline, espanso da una macro che verifica le dimensioni e calcola il
-+         tipo del risultato: `2*Metre + 2*Foot` e `2*Foot + 2*Metre` valgono entrambi 2.61 m, con
-+         il piede convertito nell'unità SI. Due dimensioni diverse sono un errore di compilazione
-+         che le nomina entrambe a parole. `quantityAddOp` è la stessa operazione come `AddOp`, la
-+         forma in cui il `+` di symbolism si riduce, inline, a un solo `dadd`.
-+     entry .subtractable   `-` tra grandezze di una stessa dimensione, con conversione all'unità principale
-+         Come `.addable`, per la sottrazione: `2*Metre - 2*Foot` vale 1.39 m. `quantitySubOp` è
-+         la sua forma `SubOp`.
-+     entry .multiplicable   `*` tra due grandezze: le unità si moltiplicano, o si annullano dando un `Double`
-+         Un given transparent inline: `2*Second*3*Metre` è una `Quantity[Metres[1] & Seconds[1]]`,
-+         e ogni dimensione che i due lati misurano in unità diverse viene prima convertita
-+         nell'unità principale, per cui `2*Metre*3*Foot` vale 1.83 m². Quando tutte le potenze si
-+         annullano il risultato è un semplice `Double`. Da `multiplicable2` a `multiplicable5` sono
-+         `quantity*Double`, `Double*quantity`, `Int*quantity` e `quantity*Int`, ciascuno una
-+         `Quantity` delle stesse unità, e `quantityMulOp` è la forma `MulOp`.
-+     entry .multiplicable2   `quantity*Double`, una grandezza delle stesse unità
-+     entry .multiplicable3   `Double*quantity`, una grandezza delle stesse unità
-+     entry .multiplicable4   `Int*quantity`, una grandezza delle stesse unità
-+     entry .multiplicable5   `quantity*Int`, una grandezza delle stesse unità
-+     entry .divisible   `/` tra due grandezze: le unità si dividono, o si annullano dando un `Double`
-+         Come `.multiplicable`, sottraendo le potenze: `(2*Metre*Metre)/(3*Foot)` vale 2.19 m, e
-+         `(20*Metre*Second)/(Metre*Second)` è il `Double` 20.0. `divisible2` e `divisible3` dividono un
-+         `Double` o un `Int` per una grandezza, invertendone le unità; `divisibleDouble` e `divisibleInt`
-+         dividono una grandezza per un semplice numero; `quantityDivOp` è la forma `DivOp`.
-+     entry .divisible2   `Double/quantity`, con le unità della grandezza invertite
-+     entry .divisible3   `Int/quantity`, con le unità della grandezza invertite
-+     entry .divisibleDouble   `quantity/Double`, una grandezza delle stesse unità
-+     entry .divisibleInt   `quantity/Int`, una grandezza delle stesse unità
-+     entry .negatable   `-` unario su una grandezza, una grandezza delle stesse unità
-+         Si riduce, inline, a un solo `dneg`.
-+     entry .squareRoot   `Rootable[2]`: la radice quadrata di una grandezza, che dimezza ogni potenza
-+         Un given transparent inline dietro `sqrt`; quando una potenza è dispari, un errore di
-+         compilazione, _only quantities with units in even powers can have square roots calculated_.
-+     entry .cubeRoot   `Rootable[3]`: la radice cubica di una grandezza, che divide ogni potenza per tre
-+     entry .commensurable   `<`, `>`, `<=`, `>=` tra grandezze di una stessa dimensione, con conversione come per l'aritmetica
-+         `6*Foot < 2*Metre` e `9*Foot*Foot < Metre*Metre` sono entrambi veri. Confrontare due
-+         dimensioni diverse, o due potenze di una stessa dimensione, è un errore di compilazione
-+         che le nomina entrambe: _the left operand represents distance, but the right operand
-+         represents area; these are incompatible physical quantities_.
-+     entry .checkable   `===` tra grandezze di una stessa dimensione: misurano la stessa quantità?
-+         `Mile === 1760*Yard` è vero e `Mile === Inch` falso; `Mile === Joule` non compila. Il
-+         confronto converte ed è esatto, per cui una conversione che introduce una differenza di
-+         arrotondamento lascia diverse due grandezze che sulla carta sono uguali.
-+     entry .quantityAddOp   la forma `AddOp` di `.addable`, a cui il `+` di symbolism si riduce, inline, in un `dadd`
-+         Un given transparent inline la cui espansione è un'istanza di `QuantityAddOp`; dimensioni
-+         incompatibili fanno ricadere la ricerca su `.addable`, che segnala l'errore una sola volta.
-+     entry .quantitySubOp   la forma `SubOp` di `.subtractable`
-+     entry .quantityMulOp   la forma `MulOp` di `.multiplicable`, un `QuantityMulOp` o, se le unità si annullano, un `QuantityMulOpDouble`
-+     entry .quantityDivOp   la forma `DivOp` di `.divisible`, un `QuantityDivOp` o, se le unità si annullano, un `QuantityDivOpDouble`
-+     entry .QuantityAddOp   la classe `AddOp` dietro `+`, con un `op` inline che è un solo `dadd`
-+         La classe in cui si espande il given transparent `quantityAddOp`, dotata di nome perché il
-+         tipo statico del punto di chiamata porti l'`op` inline; non è qualcosa da costruire a mano.
-+     entry .QuantitySubOp   la classe `SubOp` dietro `-`
-+     entry .QuantityMulOp   la classe `MulOp` dietro `*` quando il prodotto ha unità
-+     entry .QuantityMulOpDouble   la classe `MulOp` dietro `*` quando le unità si annullano dando un `Double`
-+     entry .QuantityDivOp   la classe `DivOp` dietro `/` quando il quoziente ha unità
-+     entry .QuantityDivOpDouble   la classe `DivOp` dietro `/` quando le unità si annullano dando un `Double`
-+     entry .showable   rende una grandezza come `value units`, richiedendo un `Decimalizer`
-+         `(7.567*Metre).show` è `7.57 m` con `Decimalizer(3)`, `(1.4*Metre*Metre).show` è
-+         `1.40 m²`, `(45*Joule).show` è `45.0 J`. Passa a un prefisso quando nell'ambito c'è un
-+         given `Prefixes`; vedi `express`.
-+     entry .inspectable   la resa di debug di una grandezza, uguale a `show`
-+     entry .ShowableQuantity   la classe `Showable` che il given `showable` istanzia
-+     entry .InspectableQuantity   la classe `Inspectable` che il given `inspectable` istanzia
-+     entry .genericDuration   una grandezza di tempo come durata, in nanosecondi, per le API che ne accettano una
-+         Qualunque `Quantity` le cui unità siano `Normalizable to Seconds[1]` — secondi, minuti,
-+         ore, millisecondi — è `Abstractable across Durations to Long`, per cui può essere passata
-+         ovunque sia accettata una durata generica, come un'attesa o un timeout.
-+     entry .specificDuration   una grandezza di tempo ricavata da una durata in nanosecondi
-+         L'inverso di `.genericDuration`: `Instantiable across Durations from Long`, che dà una
-+         `Quantity` delle unità di tempo richieste.
-+   entry .MetricUnit   l'opaco `MetricUnit[units] <: Quantity[units]`; vedi `quantitative.MetricUnit`
-+   entry .Temperature   l'opaco `Temperature = Double` di kelvin; vedi `quantitative.Temperature`
+@ 0 5 0 14596daf0daa1fc60ddce11a0b2fe98a
++       `Designation[Units[1]]` è la typeclass che `show` consulta per ogni unità della misura di
++       una grandezza; `name()` è il simbolo e `siPrefix` il prefisso con cui si scrive,
++       `NoPrefix` per ogni unità tranne il chilogrammo. `text` è i due insieme. I given delle
++       sette unità di base del SI sono qui con quello di `Bytes`, e ogni unità in
++       `quantitative.units` porta il proprio nel suo compagno. Un'unità senza `Designation` si rende
++       con il nome del suo tipo.
 
-@ 0 38 0 03a839b49473def51acd693ad486b4dd
-+         L'oggetto compagno del tipo opaco `Temperature`, esportato insieme a esso nel package
-+         `quantitative`.
-+     entry .Scale   una scala su cui si legge una `Temperature`: il suo suffisso e la sua lettura
-+       detail
-+           Il trait che implementano le quattro scale — `Celsius`, `Fahrenheit`, `Rankine`, e la
-+           scala kelvin fornita in `temperatureScales` — e il given di cui `Temperature.showable` ha
-+           bisogno nell'ambito: `suffix` si scrive dopo la lettura (`°C`), `reading(temperature)` è
-+           la lettura di una temperatura *su questa scala* (`Celsius.reading(Celsius(30))` è 30.0),
-+           e `unapply` permette di usare una scala come estrattore, `case Celsius(reading) =>`. Ogni
-+           oggetto scala ha anche un `apply` che crea una `Temperature` da una lettura su di essa.
-+       refer quantitative.temperatureScales
-+       entry #suffix   il testo scritto dopo una lettura: `K`, `°C`, `°F`, `°R`
-+       entry #reading   la lettura di una temperatura su questa scala, come `Double`
-+       entry #unapply   estrae la lettura su questa scala: `case Celsius(degrees) =>`
-+     entry .apply   `Temperature(kelvins)`: una temperatura a partire dalla sua lettura in kelvin
-+     entry .showable   rende una temperatura sulla `Temperature.Scale` nell'ambito: `30.0 °C`
-+         Richiede un given `Temperature.Scale` — una delle `temperatureScales` — e un
-+         `Decimalizer`; scrive la lettura su quella scala seguita dal suo suffisso.
-+     entry .zeroic   `zero[Temperature]`: lo zero assoluto
-+     entry .addable   `temperature + kelvins`: alza una temperatura di una `Quantity[Kelvins[1]]`
-+     entry .addable2   `temperature + rankines`: alza una temperatura di una `Quantity[Rankines[1]]`
-+     entry .subtractable   `temperature - kelvins`: abbassa una temperatura di una `Quantity[Kelvins[1]]`
-+     entry .subtractable2   `temperature - rankines`: abbassa una temperatura di una `Quantity[Rankines[1]]`
-+     entry .subtractable3   `temperature - temperature`: la differenza, una `Quantity[Kelvins[1]]`
-+   entry .kelvin   la lettura di una temperatura in kelvin
-+       `Celsius(30).kelvin` è 303.15: il valore memorizzato.
-+   entry .celsius   la lettura di una temperatura in gradi Celsius: i kelvin meno 273.15
-+   entry .fahrenheit   la lettura di una temperatura in gradi Fahrenheit
-+   entry .rankine   la lettura di una temperatura in gradi Rankine: i kelvin per nove quinti
-+   entry .underlying   il `Double` avvolto da una grandezza, come metodo
-+       `quantity.underlying` è il numero nudo, con le unità dimenticate, che le macro usano per
-+       costruire l'aritmetica; `value` è la forma inline.
-+   entry .value   il `Double` avvolto da una grandezza, inline
-+       `(5*Metre).value` è 5.0, senza unità; l'unico modo di estrarne il numero. Inline, per cui
-+       non costa nulla.
-+   entry .amount   `quantity.amount[name]`: il nome fisico della misura di una grandezza, come macro
-+       Come `Amount[units]`: il nome tratto dai given `Amount`, oppure un errore di compilazione,
-+       _the name of this amount is not known_.
+@ 0 4 0 1fd9c11fba59c7c20a3c2324bf0f29e3
++       Le dimensioni di base sono `distance`, `mass`, `time`, `current`, `temperature`, `information`,
++       `luminosity` e `amount of substance`; i nomi derivati seguono l'elenco delle grandezze
++       fisiche, con `Typometry.quantity` che aggiunge `em` in `quantitative.units`.
++   entry .apply   `Amount[units]`: il nome di una misura, come testo; un errore di compilazione quando non ne ha
+
+@ 0 1 0 009e94a86cff7d001361cfa698351c56
++ entry .protointernal   l'algebra delle unità a tempo di compilazione dietro ogni operazione sulle grandezze

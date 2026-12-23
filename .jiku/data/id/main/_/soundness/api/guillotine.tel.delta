@@ -1,14 +1,82 @@
 jiku 2 language
 
-@ 0 11 0 18ec833964d24aaf16febae730604a08
-+   entry .showable   menampilkan pid sebagai `↯` diikuti angkanya
-+   entry .encodable   mengodekan pid dalam teks, sebagai `↯1234`
-+   entry .inspectable   tampilan debug, `↯1234` yang sama
-+   entry .decodable   membaca pid dari angka desimal dalam teks, atau memunculkan `Number.Error`
-+       `t"42".as[Pid]` adalah `Pid(42L)`; teks diurai sebagai `Long`, dan nilai yang cacat
-+       memunculkan `Number.Error(text, Long, Unparseable)` melalui `Tactic[Number.Error]`.
-+   entry .sshAgentPid   variabel lingkungan `SSH_AGENT_PID`, dibaca sebagai `Pid`
-+       Sebuah `Environment.Variable["sshAgentPid", Pid]` milik ambience, sehingga `Environment.sshAgentPid`
-+       (dengan `Environment` dalam cakupan) adalah pid agen SSH yang sedang berjalan; memunculkan
-+       `Number.Error` jika variabel itu bukan angka. Memerlukan `Tactic[Number.Error]`.
-+   entry .Error   dimunculkan ketika tidak ada proses dengan pid tertentu yang sedang berjalan
+@ 0 1 0 0a96b6d63fea806b0154bcb61a011f96
++ info   proses eksternal sebagai nilai bertipe: perintah yang diperiksa pada waktu kompilasi, dijalankan, disalurkan, dan dibaca sebagai tipe
+
+@ 0 10 0 03e8ca897e03221d0014cc68f1052d76
++     Nilai yang disubstitusikan di-escape sesuai posisi tempatnya mendarat. Tanpa tanda kutip,
++     sebuah `Text` menjadi tepat satu argumen apa pun isinya, dan `List[Text]` menjadi satu
++     argumen per elemen (list kosong tidak menyumbangkan apa pun); di dalam tanda kutip,
++     elemen-elemen list digabungkan dengan spasi menjadi satu argumen yang dibatasi tanda kutip
++     itu. Nilai yang bersebelahan dengan teks literal bergabung dengannya (`${a}x` menghasilkan
++     `ax`). `Command` disubstitusikan sebagai argumen-argumennya, sehingga `sh"sh -c '$inner'"`
++     meneruskan perintah dalam ke shell sebagai satu argumen. Tipe lain apa pun disubstitusikan
++     melalui instans `Parameterizable` — `Pid` ditampilkan sebagai `↯42`, dan apa pun yang
++     `Encodable in Text` (sebuah `Path`, sebuah URL) sebagai pengodeannya — dan tipe yang tidak
++     memilikinya merupakan galat kompilasi, _a `T` cannot be substituted into a command: its type
++     needs an instance of `Parameterizable`_.
++     Seleksi anggota `val` dari kelas yang melingkupinya (`$config.host`) tidak dapat
++     disubstitusikan; ikat dulu ke variabel lokal.
+
+% 0 1 0 1624c266ab94934f07d198365c5248c8
+
+@ 0 11 0 1ad0f4ef40d33081038ace33db3b2338
++       Trait yang memuat satu given `Intelligible` untuk setiap utilitas shell POSIX, yang
++       dicampurkan ke dalam objek pendamping (companion) `Intelligible` agar ditemukan tanpa
++       impor. Masing-masing menyatakan apa yang dikembalikan oleh `sh"<command> …"()`: `Text`
++       untuk utilitas yang outputnya berupa laporan yang dibaca utuh (`echo`, `date`, `wc`,
++       `pwd`, `uname`, sebagian besar daftar); `Chain[Text]` untuk utilitas yang outputnya
++       berupa baris-baris yang layak dibaca begitu tiba (`cat`, `grep`, `head`, `ls`, `man`,
++       `sed`, `sort`, `strings`, `tail`, `uniq`); `Exit` untuk utilitas yang intinya terletak
++       pada efeknya, bukan outputnya (`chgrp`, `chmod`, `chown`, `cp`, `kill`, `ln`, `mkdir`,
++       `mkfifo`, `mknod`, `mv`, `newgrp`, `rm`, `rmdir`, `sleep`, `touch`); dan untuk `which`,
++       tipe path apa pun yang diminta pemanggil. Semuanya `erased`: tidak ada instans pada
++       waktu eksekusi, dan pilihannya dibuat sepenuhnya oleh kompiler. Given untuk `wait`
++       dinamai `waitCommand`, karena `wait` adalah metode milik setiap objek.
+
+@ 0 8 0 0dc6fbf6d4d41ef31db5460f72bd801a
++       Mesin di balik `sh"…"`: parser (`.Runtime`) yang dijalankan oleh makro pada waktu
++       kompilasi, untuk memeriksa literal, sekaligus oleh kode yang dihasilkan pada waktu
++       eksekusi, untuk merakit argumen dengan nilai-nilai yang disubstitusikan; `.State` dan
++       `.Context` milik parser; `.Parameters` yang disumbangkan sebuah substitusi; `.Error`
++       yang dimunculkan oleh literal yang cacat; dan given-given kontekstual `Insertion` yang
++       menyatakan bagaimana sebuah `Text`, `List[Text]`, `Command`, atau nilai
++       `Parameterizable` apa pun menjadi parameter. Program tidak memanggil semua ini secara
++       langsung, tetapi sebuah `given Insertion[Sh.Parameters, T]` dalam cakupan pada titik
++       interpolasi adalah salah satu cara untuk menyubstitusikan sebuah tipe, sedangkan cara
++       yang lazim adalah `Parameterizable`.
+
+@ 0 5 0 01c9943984e0cd8b1f8a5e7f3cde6f56
++         immediately before a substitution_. Pada waktu eksekusi, karena literalnya sudah
++         diperiksa, galat ini tidak mungkin muncul.
++     entry #detail   pesannya
++     entry #offset   letak kesalahan di dalam literal, dengan setiap substitusi dihitung sebagai satu karakter
++   entry .Runtime   parser: `initial`, `parse`, `insert`, `skip`, dan `complete`
+
+@ 0 13 0 18ddf05584beb45705725e205c6bf6b5
++         Mesin keadaan kecil atas karakter-karakter bagian literal, yang dijalankan oleh makro
++         dengan `skip` sebagai ganti setiap substitusi untuk memeriksa literal, dan oleh kode
++         yang dihasilkan dengan `insert` untuk men-splice nilai yang sebenarnya. Tidak untuk
++         digunakan secara langsung.
++     entry .initial   keadaan sebelum karakter apa pun: menunggu sebuah kata, tanpa argumen
++     entry .parse   memasukkan karakter-karakter sebuah bagian literal ke dalam keadaan
++     entry .insert   men-splice `Parameters` sebuah substitusi ke dalam keadaan, sesuai konteksnya
++     entry .skip   melompati sebuah substitusi pada waktu kompilasi, ketika nilainya belum diketahui
++     entry .complete   menyelesaikan: `Command`-nya, atau `Sh.Error` untuk tanda kutip yang tidak ditutup atau escape di akhir
++   entry .nothing   substitusi `Nothing` menyumbangkan argumen kosong
++   entry .text   substitusi `Text` tepat satu argumen, apa pun isinya
++   entry .list   substitusi `List[Text]` satu argumen per elemen, atau, di dalam tanda kutip, satu argumen yang digabungkan dengan spasi
++   entry .command   substitusi `Command` adalah argumen-argumennya, sehingga `sh"sh -c '$inner'"` meneruskannya sebagai satu argumen
++   entry .parameterizable   nilai `Parameterizable` apa pun disubstitusikan sebagai teks `show`-nya, sebagai satu argumen
+
+@ 0 8 0 0002a6987f70ed0f0ccb8e080f20ffcb
++       Tidak untuk digunakan secara langsung: objek ini ada agar makro `sh` memiliki tempat yang
++       stabil.
++   entry .sh   makro: mengurai bagian-bagian literal pada waktu kompilasi, menentukan posisi galat, dan men-splice penguraian waktu eksekusi
++       Memeriksa literal dengan `Sh.Runtime` (melaporkan `Sh.Error` pada karakter penyebabnya,
++       yang dipetakan kembali ke kode sumber melalui `$$` dan escape unicode), men-summon
++       sebuah `Insertion[Sh.Parameters, T]` untuk setiap tipe yang disubstitusikan (gagal
++       dengan _a `T` cannot be substituted into a command: its type needs an instance of
++       `Parameterizable`_), dan membangun sebuah `Command` yang diperhalus dengan kata
++       pertamanya sebagai tipe `Exec`: literalnya tidak di-tokenisasi ulang ketika kode
++       dijalankan.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 02d4ffeec48f4f99071a13d83c9dd265
++ Levée à la compilation par la macro `simd` de Phalanx lorsque les éléments des collections d'une
++ boucle sont d'un type sans instructions vectorielles, ne sont pas tous d'un même type, ou reçoivent
++ une opération que leur type n'a pas.

@@ -1,0 +1,269 @@
+jiku 2 language
+
+% 0 1 0 192d35e344030f0f1c7b448bebd54b85
+
+@ 0 5 0 0f9b65743b2761001890130d47170d28
++     `Degustation`, `Erasure`, `Inspection`, `Pickled`, `ScalaAtom`, `ScalaReference`, `Universe`
++     ve `Unpickler` `soundness` şemsiyesine dışa aktarılır. `Classfile` orada mandible'ın adıdır;
++     `Scope`, `Kind`, `Member` ve `Resolution` ise, `degustation.Classfile` gibi, `degustation.Scope` ve
++     benzeri olarak erişilir. Kütüphanenin hiçbir seçim paketi yoktur ve
++     örtük kapsamda bulunan tek bir given'ı vardır: `Inspection.Error.communicable`.
+
+% 0 1 0 096da272e7f1266006e3b20be15b07eb
+
+% 0 1 0 107c43ed5f30eb4518bd09724004a660
+
+% 0 3 0 1943d0317ad903bd14a75e6fe6a9eef1
+
+@ 0 125 0 0aa68ba003c8d11a098233318da50279
++       `asInstanceOf` ve `$` ile sarılmış biçimleri; her biri, `erased` imzası derleyicinin atadığı imza
++       olan bir `Member`dır (`getClass` ve `isInstanceOf` bir tür parametresi alır).
++   entry .objectMembers   derleyicinin `AnyRef`'e `java.lang.Object`'inkilerin ötesinde verdiği üyeler
++       `eq`, `ne`, `synchronized` ve `getClass`; `java.lang.Object` yüklendiğinde ona eklenir.
++   entry .functionArity   derleyicinin sentezlediği bir fonksiyon sınıfının arity'si ya da `-1`
++       Uygulanmış 22'nin ötesindeki N için `scala.FunctionN` ve herhangi bir `scala.ContextFunctionN`,
++       `scala.ImpureFunctionN` ya da `scala.ImpureContextFunctionN`.
++   entry .encode   bir sınıf adı, bir sınıf dosyası ya da `.tasty` dosya adında yazıldığı şekliyle
++       Operatör karakterleri `NameTransformer` adlarına dönüşür (`*:`, `$times$colon` olur) ve bir
++       nokta — üst düzey tanım taşıyıcısının adı içerebilir — `$u002E` olur.
++   entry .decode   bir dosya adından okunan bir sınıf adı için `.encode`'un tersi
++   entry .qualify   bir paket üyesinin tam adı: `pkg.name` ya da boş veya kök pakette yalnızca `name`
++   entry .nth   bir listenin bir indeksteki elemanı ya da indeks aralık dışındaysa `Unset`
++   entry .pin   okundukları dosyadan çıkan türler, ona `Type.Foreign` olarak iliştirilmiş
++       Başka bir dosyanın takma adına ya da değer sınıfına yerleştirilen argümanlar, yerel
++       başvurularını kendi kapsamlarında çözümlemeye devam eder; iliştirilecek bir kapsam yoksa türler
++       olduğu gibi döndürülür.
++   entry .primitives   dokuz ilkel değer sınıfı, `scala.Unit`'ten `scala.Double`'a, tam ada göre
++   entry .classRef   tam nitelikli ada göre bir sınıfa başvuru, bir `Type` olarak
++       `Universe.classRef(t"scala.Option")`, `TypeRef(t"Option", TermRefPkg(t"scala"))`'dır;
++       paketi olmayan bir ad `<empty>` içine başvurur. Bir Java iç içe sınıfının ikili `$`'ı
++       adında bir `.` olarak okunur.
++   entry .className   bir sınıf türünün adlandırdığı tam nitelikli ad, yalnızca türden okunabildiğinde
++       `TypeRefPkg`, `TypeRef` ve `TypeRefIn`'i paket, `this` ve kararlı terim
++       önekleri üzerinden, `Applied` ve `Annotated`'ı ise altta yatan türlerine kadar izler; adı
++       çözümleme gerektiren bir tür — yerel bir başvuru, bir tür parametresi, bir takma ad — için `Unset`.
++   entry .upper   bir sınırlar türünün dayattığı üst sınır ya da sınırlar değilse türün kendisi
++   entry .typeOf   bir tür ağacının gösterdiği tür
++       `IdentTpt` ve `Path` türlerini taşır; `SelectTpt`, niteleyicisinin `termType`'ına karşı bir `TypeRef`
++       olur; `SingletonTpt` başvurusunun türü; `AppliedTpt` bir `Applied`
++       (ya da yapıcı bir tür ağacı olarak yazılmış `scala.&` veya `scala.|` olduğunda bir `And`/`Or`);
++       `RefinedTpt`, `LambdaTpt`, `BoundsTpt`, `AnnotatedTpt`, `MatchTpt` ve
++       `ByNameTpt` karşılık gelen türleri olur; bir lambdanın parametreleri adrese göre bir
++       `Type.Abstraction` olarak bağlanır.
++   entry .termType   bir türün öneki olarak kullanılan bir terim ağacının ya da bir ebeveyn yapıcı çağrısının türü
++       `Ident` türünü taşır; `Select` ve `SelectIn` niteleyicilerine karşı terim başvuruları
++       olur; `QualifiedThis` bir `This`; `New` kendi türü; `Apply` fonksiyonunun türünü uygulamanın
++       sonucu ya da bu tür henüz elde değilse sonra çözümlenecek bir `AppliedTerms`;
++       bir `Block` ifadesinin türü; ve diğer her şey `scala.Nothing`.
++   entry .memberInfo   bir tür üyesinin bilgisi, derleyicinin tuttuğu şekliyle: bir takma ad, çakışan sınırlardır
++   entry .annotationType   bir ek açıklama ağacının kurduğu sınıf türü
++       Bir ek açıklamanın yapıcı çağrısının `Apply`, `TypeApply`, `<init>`'in `Select`'i ve `New`'unun
++       içinden ek açıklamalı sınıfa bakar; sınıf, açık tür argümanları varsa onlara uygulanır.
++   entry .parentType   bir ebeveyn bölümünün adlandırdığı sınıf türü: varsa yapıcı çağrısının altındaki tür
++   entry .methodType   bir tanımın bölümlerinin ve sonucunun yazdığı metodik tür
++       `Universe.methodType(address, clauses, returns)` bir `DefDef`'in bölümlerini, her bölümün
++       bağlayıcısı olarak tanımın kendi adresiyle iç içe `Type.Poly` ve `Type.Method` türlerine katlar;
++       böylece içlerindeki bir `Type.Param` başvurusu
++       `Universe#clauseAddresses` üzerinden çözümlenir. Bir metot için `Member#tpe` bu şekilde kurulur.
++   entry .substitute   bir bağlayıcıdaki lambdanın parametreleri, bir tür boyunca argümanlarla değiştirilmiş
++   entry .replace   adrese göre yerel başvurular, bir tür boyunca türlerle değiştirilmiş
++       Verilen adreslere yapılan `TypeRefDirect`, `TypeRefLocal`, `TermRefDirect` ve `TermRefLocal`
++       başvurularını değiştirir: bir türdeki tür parametreleri ya da tekil
++       türlerinden bağımlı bir metot türünün bahsettiği terim parametreleri.
++   entry .transform   kısmi bir fonksiyonun tanımlı olduğu her alt türü aşağıdan yukarıya yeniden yazar
++   entry .mapChildren   bir türü, doğrudan bileşen türlerinin her birine bir fonksiyon uygulanmış olarak yeniden kurar
++   entry .index   açılmış bir dosyayı bir `Scope` içine dizinler
++       Dosyanın ağaçlarını dolaşır ve her tanımı, derleyicinin `fullName`'inin vereceği tam nitelikli
++       adla adrese göre kaydeder: bir sınıfın ya da paketin üyeleri onunla nitelenir,
++       bir metodun parametreleri ve yerel türleri ise çevreleyen her terim için derleyicinin `_$` dolgusuyla
++       (`pkg.Class._$param`). Terim gövdelerinin içindeki tanımlar
++       yerel olarak kaydedilir; yerel bir tür de nitelikli adını korur, çünkü inline bir gövde ona bu adla
++       başvurur. `Universe#scope` bunu sınıf yolunda bulunan bir dosya için yapar.
++   entry .children   bir ağacın doğrudan alt ağaçlarını ziyaret eder
++   entry #erasure   bu evren üzerindeki, bir kez yapılan `Erasure`
++   entry #scope   bir yoldaki `.tasty` dosyasının bir kez yüklenip dizinlenen kapsamı ya da `Unset`
++   entry #enter   sınıf yolunda bulunmak yerine doğrudan sağlanan ve bir yol altında kaydedilen bir dosya
++       Örneğin atomlaştırılan modül: sınıfları diğerlerininki gibi çözümlenebilir hale gelir. Onun için
++       yapılan `Scope`'u döndürür.
++   entry #classOf   tam adla adlandırılan sınıf ya da bir türün başvurduğu sınıf
++       `classOf(fullName)`, sınıfın sentetik tanımı, TASTy'si ya da sınıf dosyasından ilk var olanından
++       `ClassInfo`'yu önbelleğe alınmış olarak verir. İç içe bir sınıf
++       üst düzey sınıfının TASTy'sinde yaşar ve bir sınıfın basit adı noktalar içerebilir (bir
++       üst düzey tanımlar taşıyıcısı kaynak dosyasının adını alır); bu yüzden adın paket parçaları, bir
++       üst düzey sınıf ve iç içe sınıflar arasındaki her bölünüşü, en uzun
++       paket önce olmak üzere denenir; bir modül sınıfı `X$`, `X.tasty` içinde bulunur. `classOf(tpe, scope)`,
++       bir türün takma adlar, sınırlar ve tekiller üzerinden başvurduğu sınıftır; her ikisi de
++       bulunamayan için `Unset` verir.
++   entry #resolve   bir türün neye başvurduğu, yerel başvuruları bir kapsamda izleyerek
++       Merkezi soru. Paket başvuruları bir sınıfa ya da bir `Package`'a çözümlenir; adlandırılmış
++       başvurular, önek sınıfının doğrusallaştırması boyunca ve bir kesişimin parçaları
++       içinde aranarak öneklerinin üyesine; yerel başvurular adreslerindeki tanıma;
++       uygulanmış bir takma ad, argümanları yazıldıkları kapsama iliştirilmiş olarak, genişletmesinin çözümlendiği
++       şeye; bir `Param` bağlayıcısının sınırına ya da parametresine; bir metot
++       türü sonucuna; bir hazır değer sabitinin sınıfına. İzlenemeyen şey, nedeni sözcüklerle verilmiş bir
++       `Resolution.Unknown`'dur, asla bir istisna değil.
++   entry #parts   bir kesişim ya da birleşim olan bir önekin iki parçası ya da `Unset`
++       `And`/`Or` olarak ya da `scala.&` veya `scala.|`'in (veya bunlardan birinin takma adının)
++       bir uygulaması olarak yazılır; üyeleri parçalarınınkilerdir ve üyeye sahip ilk parça
++       onu sağlar.
++   entry #clauseAddresses   bir tanımın bir bölümündeki parametrelerin adresleri, bölümün adlarına göre
++       Bir `methodType`'ın `Type.Param(binder, number)`'ı, temsil ettiği parametre tanımına
++       bu yolla bağlanır. Bağlayıcı bir tanımın değilse (örneğin sentetik
++       bir üyenin) boştur.
++   entry #applicationType   bir metot başvurusunun uygulamasının türü, argümanlar yerleştirilmiş olarak
++       Polimorfik bir metodun tür uygulaması ya da bir metodun terim uygulaması,
++       parametrelerin yerine argümanların konduğu metot sonucunu verir — bir tanımınki için adrese göre,
++       sentetik bir üyeninki için konuma göre —; bağımlı bir sonuç bir argümana bu noktada
++       başvurur hale gelir. Uygulama olmayan bir başvuru bildirilen türüne
++       çözümlenir. Türü, yazıldığı kapsamla birlikte döndürür.
++   entry #expansionOf   bir takma ad başvurusunun ya da uygulamasının genişletmesi, yazıldığı kapsamla birlikte, ya da `Unset`
++   entry #choose   bir sınıfın doğrusallaştırması boyunca bir adın üyeleri arasından bir başvurunun gösterdiği
++       Başvuru imzalıysa, `Name#signature`'ının taşıdığı imzaya sahip olan; aşırı yüklenmiş bir ada yapılan
++       imzasız bir başvuru parametresiz alternatifi gösterir, çünkü
++       paketleyici diğer her tür metodu imzalar. Somut bir üye, derleyicinin `findMember`'ının
++       onları birleştirdiği gibi, soyut bir yeniden bildirime tercih edilir.
++   entry #baseArguments   argümanlara uygulanmış bir sınıfın bir taban sınıfı örneklediği tür argümanları
++       Sınıfın kendisi için argümanların kendileri; aksi halde tabana götüren ebeveyn bölümününkiler,
++       sınıfın kendi parametreleri yerleştirilmiş olarak; sınıf tabandan türemiyorsa
++       `Unset`.
++   entry #packageObjectMember   bir paketin paket nesnesinin ya da üst düzey tanım taşıyıcılarından birinin üyesi
++       Bir paket önekine karşı paketlenmiş bir başvurunun paket düzeyindeki bir tür takma adını ya da
++       tanımı bulduğu yer: önce `package$` nesnesi, sonra `Source`'un paketin dizininde
++       listelediği her `<file>$package` taşıyıcısı.
++   entry #owner   bir önekin gösterdiği sınıf ya da paket: bir paket yolu, bir sınıfın `this`'i, bir terimin sınıfı
++   entry #selfType   bir sınıfın varsa bildirdiği self türü
++   entry #memberIn   bir ad ve çeşitlerin üyesi, bir sınıfta ya da doğrusallaştırmasında onu bildiren ilk sınıfta
++       Üyeyi bildiren sınıfıyla birlikte döndürür. Önce sınıfın kendi bildirimleri,
++       sonra doğrusallaştırması sırayla aranır.
++   entry #termsIn   bir sınıfın doğrusallaştırması boyunca bir adın her terim üyesi, önce bildiren sınıf
++   entry #linearization   sınıfın tam ada göre doğrusallaştırması: kendisi, sonra ebeveynlerininki sondan başa
++       `L(C) = C, L(Pn) +: … +: L(P1)`; birden çok kez görünen bir sınıfın son geçtiği yer
++       korunur, böylece bir üst sınıfın doğrusallaştırması bir sonektir. Kendi doğrusallaştırması
++       hesaplanırken sorulan bir sınıf yalnızca kendisini katar.
++   entry #derivesFrom   bir sınıfın doğrusallaştırmasında verilen tam ada sahip bir tabanı olup olmadığı
+
+@ 0 37 0 179e0db3f2b0d18b052c39f176ff05bc
++         `#detail` taşıyan bir `RuntimeException`: evrenin verdiği neden ya da tür olarak
++         kullanılan paket. Tür silme yalnızca modülün başvurduğu bir şeyden yoksun bir sınıf yolunda
++         başarısız olabilir; bu yüzden `Degustation.atomize`'a ya da
++         `Inspection.atomize`'a verilen bağımlılık sınıf yolu, dosyaların başvurduğu her şeyi, Scala
++         kütüphanesi ve JDK'nın sınıfları dahil, taşımalıdır.
++     entry #detail   türün neden çözümlenemediği
++   entry #signature   bir tanımın ya da arama ile bulunan bir üyenin silinmiş imzası
++       `signature(tree, scope, owner)` bir `DefDef`'in imzasıdır: her tür bölümü
++       parametre sayısı olarak, her terim parametresinin silinmiş adı (bir `erased` parametrenin ya da
++       türü bir `erased class` olan bir parametrenin içinde yeri yoktur) ve sonucunki; bir yapıcının
++       sonucu kendi sınıfıdır ve sınıf gibi silinir. Metot olmayan her şey — bir
++       değer, parametresiz bir metot — derleyicinin metot olmayana verdiği imzaya, `()`'e sahiptir.
++       `signature(owner, member)` aramadan gelen bir üyeninkidir: bir Java üyesininki
++       tanımlayıcısından, bir Scala üyesininki sınıfının dosyasındaki bildiriminden okunur.
++   entry #signatureOf   paketlenmiş metodik bir türün — örneğin bir inceltmenin metodunun — imzası, bir bildirimin imzası gibi yazılmış
++   entry #javaSignature   bir Java üyesinin, zaten silinmiş olan tanımlayıcı türlerinden imzası
++       `javaSignature(typeParams, params, result, spelling)`: jenerik bir metodun imzası, bir Scala
++       metodununki gibi tür parametrelerinin sayısıyla başlar ve her sınıf, `spelling`'in onun ikili
++       adını verdiği biçimde yazılır.
++   entry #sigName   bir türün parametre olarak silinmiş adı: `render(erase(tpe, scope, vc = true))`
++   entry #resultSigName   bir türün sonuç olarak silinmiş adı: parametreninki gibi, yalnızca `Unit`'e yapılan bir başvuru `scala.Unit` olarak kalır
++       Bir başvuru `Unit`'in kendisidir ya da saydam takma adlar, inceltmeler ve ek açıklamalar
++       aracılığıyla ona götüren şeydir. `Unit`'in yerine geçen opak bir tür ya da onun sınırladığı
++       soyut bir tür, bir parametreninki gibi yazılır.
++   entry #render   bir imzanın yazdığı gibi yazılmış bir `Erased`: sınıfın tam adı, her dizi düzeyi için `[]` ile
++   entry #erase   bir türün bir kapsamdaki silinmiş hali |T|, değer sınıfları yarı silinmiş olarak ya da olmayarak
++       `vc` derleyicinin `semiEraseVCs`'idir: `true` bir değer sınıfını, bir parametrenin silindiği gibi,
++       altta yatan türüne siler; `false` onu, bir dizi elemanının ya da başka bir değer sınıfının
++       altta yatanının silindiği gibi kendisi olarak korur. Evrenin izleyemediği bir tür için
++       `Erasure.Unresolved` fırlatır.
++   entry #erasedGlb   silinmiş en büyük alt sınır: derleyicinin tam sıralamasına göre iki argümanından biri
++       Diziler dizi olmayanlardan, ilkeller diğerlerinden, sınıflar trait'lerden, alt sınıflar
++       üst sınıflardan önce, sonra ada göre. Bir kesişim bu şekilde silinir.
++   entry #erasedLub   bir birleşimin silindiği şekliyle silinmiş en küçük üst sınır
++       `Nothing` her şeye karşı kaybolur, `Null` `Object`'ten türeyen bir türe karşı
++       (evrensel bir trait türemez); diziler eleman eleman birleşir; iki sınıf son
++       minimal ortak taban sınıfta, trait'ler yerine sınıflar tercih edilerek, ya da `java.lang.Object`'te birleşir.
+
+@ 0 7 0 13d38bccefff3601028586b3dc1f4acc
++       Sınıfın adının, çeşidinin ve üst türlerinin ve üyelerinin adlarının ve
++       tanımlayıcılarının bir okuyucusu — bunlar, bir Java üyesi için, zaten silinmiş imzasının *ta kendisidir*. Jenerik
++       olanlardan yalnızca bir sınıfın ya da bir metodun kaç tür parametresi olduğu okunur, çünkü bir imza
++       onları sayar: bir Java tür parametresi, tanımlayıcının yazdığı sınırına
++       silinir ve bir Java sınıfına yapılan bir Scala başvurusunun silinmiş hali sınıfın kendisidir. Bir `Universe`,
++       `.class` dosyası bulduğu ama `.tasty` dosyası bulamadığı her sınıf için bir tane okur; JDK'nın ve
++       herhangi bir Java kütüphanesinin sınıfları evrene bu yolla katılır.
+
+@ 0 9 0 1ac8c54da73e97d60f7b4ea199c02880
++   entry .apply   bir sınıf dosyasının sabit havuzunu, başlığını ve üye tablolarını okur; özniteliklerden yalnızca `Signature` ve `InnerClasses`
++       Bir üyenin ve sınıfın `Signature`'ı tür parametreleri için, sınıfın `InnerClasses`'ının her
++       girdisi ise adlandırdığı her sınıfın nasıl iç içe olduğu için okunur. Sınıf dosyası sihirli sayısıyla
++       başlamayan baytlar ya da bilinmeyen bir sabit havuzu etiketi
++       `Classfile.Malformed` fırlatır.
++   entry .typeParameters   jenerik bir imzanın bildirdiği tür parametrelerinin sayısı; `Unset` ya da hiç parametresi olmayan bir imza için sıfır
++       `<K:Ljava/lang/Object;V:Ljava/lang/Object;>…` için iki: her parametrenin adını bir iki nokta
++       izler ve ek bir sınırın iki noktası sayılmaz.
++   entry .Class   okunduğu şekliyle bir sınıf: ad, bayraklar, üst türler, üyeler ve iç içeyse çevreleyen sınıfı
+
+@ 0 31 0 0f869ac7ebe95ece1adc2b997332027c
++         `#name` noktalı ikili addır; `#superclass` yalnızca `java.lang.
++         Object` için `Unset`'tir; `#outer` ve `#static` `InnerClasses` özniteliğinden gelir ve
++         bir `Universe`'e iç içe bir sınıfı dış sınıfı altında adlandırmasını söyler (`Outer.Inner` ya da
++         Scala'nın companion nesnesinin bir üyesi olarak gördüğü statik bir sınıf için `Outer$.Inner`).
++     entry #name   sınıfın adı, paket parçaları arasında `.` ile
++     entry #flags   sınıfın erişim bayrakları, sınıf dosyasının sakladığı şekliyle
++     entry #superclass   üst sınıfın adı ya da `java.lang.Object` için `Unset`
++     entry #interfaces   sınıfın uyguladığı arayüzlerin adları
++     entry #fields   sınıfın alanları
++     entry #methods   yapıcılar ve statik olanlar dahil sınıfın metotları
++     entry #outer   `InnerClasses`'tan, çevreleyen sınıfın ikili adı ya da `Unset`
++     entry #static   iç içe bir sınıfın dış sınıfı içinde statik olup olmadığı
++     entry #typeParams   sınıfın `Signature`'ından, kaç tür parametresi olduğu
++     entry #nestings   sınıf dosyasının adlandırdığı, kendisine ya da bir başkasına ait her iç içe sınıf, ikili adıyla
++     entry #isInterface   `ACC_INTERFACE` bayrağının ayarlı olup olmadığı
++   entry .Method   bir metodun adı, tanımlayıcısı, erişim bayrakları ve tür parametrelerinin sayısı
++     entry #name   metodun adı; bir yapıcı için `<init>`
++     entry #descriptor   JVM tanımlayıcısı, `charAt` için `(I)C`
++     entry #flags   metodun erişim bayrakları
++     entry #typeParams   metodun `Signature`'ından, kendisine ait kaç tür parametresi olduğu
++   entry .Field   bir alanın adı, tanımlayıcısı ve erişim bayrakları
++     entry #name   alanın adı
++     entry #descriptor   alanın türünün JVM tanımlayıcısı
++     entry #flags   alanın erişim bayrakları
++   entry .Nesting   bir sınıf dosyasının `InnerClasses` özniteliğinde adlandırılan bir sınıf: nerede iç içe olduğu ve statik olup olmadığı
++     detail
++         Bir sınıf dosyası adlandırdığı her iç içe sınıfı listeler; böylece bir `Universe`, bir tanesini
++         yüklemeden bir imzada derleyicinin yazdığı gibi (`java.lang.Thread$.Builder$.OfVirtual`) yazabilir.
++     entry #outer   içinde iç içe olduğu sınıfın ikili adı
++     entry #static   orada statik olup olmadığı
++   entry .Descriptor   bir tanımlayıcının türleri, `Pickled.Type`'lar olarak
+
+@ 0 4 0 0caed98c2ec688a7026192c1ddfde0b1
++       Bir atom yakalama kümeleri hakkında hiçbir şey söylemez: yalnızca yakalama kümelerinde farklılaşan
++       iki tanımın atomu aynıdır; yine de `A => B` ile `A -> B` farklıdır. Derleyicinin eklediği bir yapıcı
++       vekili ya da bir companion atom üretmez, çünkü birinin kullanımı, yerine geçtiği yapıcının
++       kullanımıdır. Daha önceki bir sürümün ürettiği atomlar bunlarla karşılaştırılamaz.
+
+@ 0 2 0 0be278e8b99643af183d7bd4f1cc2acf
++       `@targetName`'i adından farklı olan bir metot, imzasından önce köşeli parantez içinde o hedefi
++       taşır: `fulminate.Message.+[append](fulminate.Message)fulminate.Message`.
+
+@ 0 5 0 112abb369be7a37512414a96f7fd8423
++       `degustation.core` içinde, `Degustation.atomize`'ın dosya sistemi yüzü. `Inspection.
++       atomize(tastyFiles, classpath)` her dosyayı ve her sınıf yolu dizinini kapsamdaki
++       galilei `FilesystemBackend on Local` üzerinden, her jar'ı zeppelin üzerinden okur,
++       bunlar üzerinde bir `Universe.Source` kurar ve atomlaştırır. Hiçbir derleyici işe karışmaz; bu yüzden onu çağırmak için
++       ne `scala3-compiler` ne de `scala3-tasty-inspector` sınıf yolunda bulunmak zorundadır.
+
+@ 0 7 0 0aa690d4e710eea4014e1b82b70fe245
++       Her `Text` mutlak bir `Path on Local` olarak ayrıştırılmalıdır. Her sınıf yolu girdisi, diskte ne
++       olduğuna göre bir dizin ya da bir jar'dır; sınıf yolu, dosyaların başvurduğu her şeyi,
++       Scala kütüphanesi dahil, taşımalıdır. JDK'nın kendi sınıfları JVM'de çalışan JVM'nin
++       sınıf yükleyicisinden okunur; Scala Native'de onları okuyacak bir JVM yoktur, bu yüzden
++       JDK'nın sınıf dosyalarından oluşan bir jar sınıf yolunda bulunmalıdır. Sınıf yolu
++       dizinlerinden birinin içindeki bir dosya, ona göreli yoluyla adlandırılır; hepsinin dışındaki bir dosya ise
++       dosyanın kendisinden okunan, bildirdiği pakete göre yerleştirilir.
+
+@ 0 6 0 01f83e210552f1b9070e3675e5b4a74d
++   entry .atomize   adlandırılmış `.tasty` dosyalarını adlandırılmış sınıf yolu girdilerine karşı atomlaştırır
++       Bir `FilesystemBackend on Local` (JVM'de `import filesystemBackends.javaBaseFilesystem`,
++       Native'de `filesystemBackends.scalaNativeFilesystem`) ve bir
++       `Tactic[Inspection.Error]` gerektirir. Jar'lar tembel okunur: bir jar'ın merkezi dizini
++       bir kez ayrıştırılır, her girdinin baytları ise içindeki bir sınıf ilk kez istendiğinde okunur.
++   entry .Error   Scala disiplini dosyalara uygulanamadığında bildirilir

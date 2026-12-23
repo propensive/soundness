@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 1991869ed420ff1d1ed7f94457002c07
++ La même mécanique fonctionne en sens inverse. Une instance d'`Extrapolable` permet à un
++ littéral interpolé de servir de motif dans un `match`, en décomposant une valeur et en
++ liant ses substitutions. C'est ainsi que fonctionnent les motifs de
++ [`j"…"`](json.md#matching-json) et de [`h"…"`](html.md). Une seule définition donne à la
++ fois la construction et le filtrage.

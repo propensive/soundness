@@ -1,9 +1,46 @@
 jiku 2 language
 
-% 0 3 0 07703b3febad64fa0797cb8f4e77562d
+@ 0 4 0 13285c7cab89fd101ca7b8e4f7d3af72
++ Niepowodzenie też jest typowane. Status spoza zakresu powodzenia, połączenie, którego nie da
++ się nawiązać, i treść odpowiedzi, która kończy się przedwcześnie, to odrębne błędy. Metoda
++ wykonująca żądania deklaruje błędy, które może zgłosić. Żądanie wymaga
++ też w zasięgu [zdolności][zdolność] `Online`, więc metoda, która sięga do sieci, mówi o tym w
++ swojej sygnaturze, a ta, która nie powinna, nie może tego zrobić.
 
-@ 2 5 0 0b0e1fa56f599e9a086be95c612f1c69
-+ `fetch` przyjmuje URL oraz metodę, jeśli nie jest nią `GET`; `submit` przyjmuje ponadto treść i
-+ wysyła ją jako `POST`, o ile nie podano innej metody. Każda z nich przyjmuje nagłówki jako
-+ `headers = List(…)`. URL nadaje żądaniu host i ścieżkę, a połączenie jest zawsze połączeniem sesji.
-+ Żądanie zbudowane ręcznie, jako `Http.Request`, wysyła się przez `session.fetch(request)`.
+@ 0 10 0 1e920e1f8cc9485a0c195d534dbcde04
++ column  Część żądania
++ column  Jak jest sprawdzana
++ row  URL  [interpolator] `url"…"` sprawdza go tam, gdzie jest zapisany
++ row  nagłówek  nazwany argument, którego wartość ma typ przyjmowany przez ten nagłówek
++ row  treść żądania  typowana wartość, która dostarcza własny `Content-Type`
++ row  treść odpowiedzi  odczytywana przez `receive` jako wskazany typ
++ row  status niepowodzenia  `Http.Error`, deklarowany przez metodę, która może go zgłosić
++ row  nieudane połączenie  `Connect.Error`, deklarowany podobnie
++ row  urwana treść odpowiedzi  `Truncation.Error`, zgłaszany, jeśli połączenie zawiedzie podczas odczytu treści
++ row  dostęp do sieci  zdolność `Online`, wymagana w zasięgu
+
+@ 0 3 0 17023f9f839704840e30af38bcc76bca
++ Odczyt treści odpowiedzi może zawieść w połowie, zanim wszystkie jej dane zostaną dostarczone.
++ Wtedy `receive` zgłasza `Truncation.Error` albo, przy niektórych [backendach](#errors),
++ `Connect.Error`. Może się to zdarzyć niezależnie od typu, jako który treść jest odczytywana,
++ a nie tylko wtedy, gdy jest odczytywana jako strumień.
+
+@ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
++ Żądanie kończy się niepowodzeniem na jeden z trzech sposobów, a każdy jest błędem własnego
++ typu:
+
+@ 0 1 0 023aaed691add21f09e4d3251af58a12
++ row  `Truncation.Error`  połączenie zawodzi podczas odczytu treści  ilość odczytaną przed awarią, jako `Memory`
+
+@ 3 0 0 0df6034c15c3184311792f1e5bc68eab
++ Backend `java.net.http` zgłasza urwaną treść odpowiedzi jako `Truncation.Error`.
++ Backendy gniazdowy, HTTP/2 i WASI zgłaszają ją zamiast tego jako `Connect.Error`.
++
+
+@ 0 2 0 11a99bf5175eddab0df486235785ccbe
++ Przy zaimportowanej powyżej [strategii][strategia] `throwUnsafely` każdy z nich jest
++ rzucany jako wyjątek. Metoda, która nie powinna rzucać, deklaruje zamiast tego błędy przez
++ [`raises`][raises], a jej wywołujący wybiera, co z nimi zrobić; możliwości opisują
++ [Błędy](errors.md).
+
+@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8

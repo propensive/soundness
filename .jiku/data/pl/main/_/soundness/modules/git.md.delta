@@ -1,7 +1,15 @@
 jiku 2 language
 
-@ 0 2 0 100a258910a5a7f21ae25d6a74be12aa
-+ `log` podaje commity jako listę, od najnowszego. Każdy to `Git.Commit` ze skrótem, autorem,
-+ rodzicami i komunikatem. Lista jest `Stale`, ponieważ gałąź, którą śledzi, może się przesunąć:
+@ 0 5 0 04ec6257d88df83709a28fe4bba9292a
++ column  Działa przez
++ column  Sięga do zdalnych repozytoriów
++ column  Wybór, gdy potrzeba
++ row  `gitBackends.commandlineGit`  uruchamianie polecenia `git`  tak jak `git`  pełnego zachowania samego gita: hooków, filtrów, pomocników poświadczeń, submodułów
++ row  `gitBackends.soundnessGit`  bezpośredni odczyt i zapis formatów gita  przez transport: `SmartHttp`, `SshCommand`  braku zależności od `git`
 
-% 0 1 0 121393594c97df22190214b83e6ef500
+@ 0 5 0 04c0a220653938ae14e13f9ea7c71f47
++ column  Schemat
++ column  Podpisujący
++ column  Weryfikator
++ column  Uruchamia
++ row  SSH  `SshKeygen.Signer(key)`  `SshKeygen.Verifier(allowedSigners)`  `ssh-keygen -Y`, tak jak git przy `gpg.format = ssh`

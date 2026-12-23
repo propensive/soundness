@@ -1,0 +1,60 @@
+jiku 2 language
+
+% 0 1 0 18ffa0d978ce739a1f61d9c5f48c449d
+
+@ 0 1 0 02e2695e2bc57bef164bf7c8c494135e
++ Dirilis pada 11 Desember 2026, dengan 14 pull request sejak 0.81.0. Perubahan yang mengharuskan kode diperbarui dicantumkan dalam [catatan migrasi](https://github.com/propensive/soundness/blob/main/etc/migration/0.82.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Umum
+
+@ 0 7 0 05cf5e89bad14c25039d94b64f93849e
++ - Soundness dikompilasi dengan Proscala 1.6.6, dan proyek yang dikompilasi terhadapnya memakai kompiler yang sama. ([#2758](https://github.com/propensive/soundness/pull/2758))
++ - Soundness dirilis dalam empat bagian, yaitu komponen JVM, Scala.js, dan Scala Native serta dokumentasi yang terkompilasi, masing-masing disiapkan oleh job tersendiri dan semuanya dipublikasikan bersama-sama. ([#2761](https://github.com/propensive/soundness/pull/2761))
++ - Sebuah rilis mengompilasi dokumentasi dengan Fuel 0.17.4 dan kembali memublikasikan jar `soundness-docs`, dan build menjalankan rilis terbaru Flare, Fume, Flame, dan Jiku. ([#2754](https://github.com/propensive/soundness/pull/2754))
++ - Kompilasi penuh dokumentasi dengan Fuel melaporkan satu kesalahan, padahal sebelumnya melaporkan 82. ([#2741](https://github.com/propensive/soundness/pull/2741))
++ - Ke-21 contoh yang menampilkan frame yang ditolak oleh pemeriksaan capture atau pemeriksaan separasi kembali membawa pesan kompiler sendiri di bawah frame itu. ([#2731](https://github.com/propensive/soundness/pull/2731))
++ - Referensi API kembali mendokumentasikan `Flag.Error.Reason.Missing` dan `Ratel.Cell.Absent` sebagai entri tersendiri. ([#2737](https://github.com/propensive/soundness/pull/2737))
++ - Tutorial [SIMD](../soundness/modules/simd.md), referensi API dan halaman galat Phalanx, serta uraian tentang vektor BLAKE3 diterjemahkan ke dalam setiap bahasa. ([#2753](https://github.com/propensive/soundness/pull/2753))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Inti
+
+@ 0 6 0 064be7a308500e15052a3a812229c004
++ - `Type` milik Gigantism memperoleh `kind`, yang memberikan `Kind` baru dari sebuah tipe, dan `applicable`, yang memeriksa apakah tipe-tipe yang diberikan dapat menjadi argumen sebuah konstruktor, untuk [metaprogramming](../soundness/modules/metaprogramming.md). ([#2646](https://github.com/propensive/soundness/pull/2646))
++ - Sebuah typeclass [diderivasi](../soundness/modules/derivation.md) untuk tipe sealed generik yang variannya menyebutkan parameter tipenya sendiri di bawah `@uncheckedVariance`, seperti yang dilakukan `List` pustaka standar, padahal sejak 0.81.0 hal itu gagal dengan `Recursion limit exceeded`. ([#2742](https://github.com/propensive/soundness/pull/2742))
++ - `List`, `::`, dan `Nil` pustaka standar memiliki instance `Inspectable`, yang menampilkan sebuah list sebagai ekspresi yang membuatnya. ([#2742](https://github.com/propensive/soundness/pull/2742))
++ - `readWordUnchecked` membaca delapan byte dari `Array[Byte]` apa pun yang dapat dibaca sebagai satu `Long` little-endian, dan `writeWord` menulis satu `Long` ke array eksklusif, tanpa cast. ([#2747](https://github.com/propensive/soundness/pull/2747))
++ - `Cursor#scan` melakukan pencarian yang sama dengan `seek`, satu word setiap kali, untuk target yang mungkin jauh, dan `seek` tiga kali lebih cepat. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - Checksum CRC-32 dan Adler-32 empat dan sepuluh kali lebih cepat, dan XZ serta Brotli mengompresi dalam sekitar dua pertiga waktunya. ([#2745](https://github.com/propensive/soundness/pull/2745))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI dan sistem
+
+@ 0 1 0 1e1ef9fbad3261701c2490bf754f45a7
++ - Alat yang dijalankan melalui path yang mengandung `..` dapat memulai [daemon](../soundness/modules/daemons.md)-nya, padahal sebelumnya di macOS gagal dengan `the path .. was invalid`. ([#2754](https://github.com/propensive/soundness/pull/2754))
+
+% 0 1 0 05b414a1afc56e3b04af9457409734df
+
+@ 0 8 0 0d0df87e6216b5350b7fe9fd7d8a6e4f
++ - Parser [JSON](../soundness/modules/json.md) mendekode string non-ASCII dan string ber-escape dalam satu lintasan, melewati indentasi satu word setiap kali, dan membaca angka biasa dalam satu lintasan, dan hingga dua kali lebih cepat pada dokumen semacam itu. ([#2728](https://github.com/propensive/soundness/pull/2728))
++ - String JSON yang mengandung karakter di luar bidang dasar, seperti emoji, dibaca sebagai pasangan surrogate, padahal sebelumnya dibaca sebagai satu karakter yang salah. ([#2728](https://github.com/propensive/soundness/pull/2728))
++ - Mendekode record JSON menebak bahwa kunci berikutnya adalah field yang dideklarasikan sesudah field terakhir, membaca nama XML mengenali nama yang pernah dibacanya, dan teks [TEL](../soundness/modules/tel.md) yang panjang dibaca sebagai satu rangkaian, dua kali lebih cepat. ([#2734](https://github.com/propensive/soundness/pull/2734))
++ - `Json.Reader#keyIndex` menerima indeks yang diharapkannya berikutnya, dan mengenali tebakan yang benar tanpa memindai kuncinya. ([#2734](https://github.com/propensive/soundness/pull/2734))
++ - Vektor diaktifkan untuk setiap algoritma dengan sebuah impor dari `performanceTuning`: `simdJsonParsing` untuk pemindaian string JSON, yang sebelumnya memakainya tanpa syarat, dan `simdHexEncoding` untuk hex sebesar 512 byte atau lebih. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - Sebuah impor dari `numberModes` berlaku melalui `read[Json]`, padahal sebelumnya setiap pembacaan memakai mode angka penuh apa pun yang diimpor. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - Hex didekode hingga enam kali lebih cepat, dan Base64 empat kali lebih cepat, dalam [pengodean basis](../soundness/modules/base-encoding.md). ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - Dengan `import performanceTuning.simdBlake3Hashing`, BLAKE3 mengompresi enam belas atau lebih chunk utuh dari sebuah masukan dalam vektor, yang kira-kira menggandakan kecepatan [hashing](../soundness/modules/hashing.md) masukan yang panjang. ([#2750](https://github.com/propensive/soundness/pull/2750))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Sains
+
+@ 0 1 0 12841d520be7c8910172b6390c8c26cf
++ - Sebuah lane Phalanx memperoleh rotasi, `min`, `max`, `abs`, penjumlahan dan pengurangan bersaturasi, reduksi bitwise, dan pencarian dalam tabel hingga 64 entri, dan setiap loop [SIMD](../soundness/modules/simd.md) mengikat setiap nilai bernama sekali saja. ([#2750](https://github.com/propensive/soundness/pull/2750))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 0473cd9c82486551001ad2f9ea17d8b5
++ - Tujuh enumerasi atribut Honeycomb adalah anggota tag [HTML](../soundness/modules/html.md) yang atributnya dideskripsikannya, seperti `Track.Kind`, `Area.Shape`, dan `Form.Method`. ([#2646](https://github.com/propensive/soundness/pull/2646))
++ - Sebuah `Price` ditampilkan sebagai jumlah yang dibayar pembeli, melalui `Currency.Style` yang berada dalam cakupan, dan jumlah [uang](../soundness/modules/money.md) negatif ditampilkan dengan tandanya di depan. ([#2754](https://github.com/propensive/soundness/pull/2754))
++ - Sebuah frame WebSocket di-unmask satu word setiap kali, sekitar sepuluh kali lebih cepat untuk frame sebesar 4 KiB. ([#2745](https://github.com/propensive/soundness/pull/2745))

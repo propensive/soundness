@@ -1,78 +1,23 @@
 jiku 2 language
 
-@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
-+ そのため、標準ライブラリは単一の境界の背後に置かれる。
-+ 一つのライブラリが全域的な API を持つデータ構造を提供し、配列の変更をコンパイラが検査するものにし、その選び抜かれた表面を、通常のデフォルトの代わりにあらゆる場所でスコープに置く。
-+ 他のすべてのライブラリはそれに対して書かれる。
-+ このテーマは、それ以外のあらゆる場所で、シグネチャにおいても、スタックトレースにおいても、表示された値においても、標準ライブラリが見えなくなったときに完了する。
-
-@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
-+ ## プラットフォーム独自のコレクション
-
-@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
-+ Soundness は、境界を除いて、Java や Scala の標準ライブラリのコレクションに頼らない。
-+ 境界とは、Soundness が所有しないコードに値を渡す場所、またはそこから値を受け取る場所である。JDK やコンパイラの API、サードパーティのライブラリ、ベンチマークの競合相手がそれにあたる。
-+ コレクションはそこで、名前で見つけられる一つのブリッジを通って境界を越える。それ以外の場所では、ライブラリはシグネチャにおいても作業用の記憶領域においても、標準のコレクションを保持することも、構築することも、返すこともない。
-
-@ 11 1 0 093461fba4b162980dc6ea38875553dc
-+ そこから三つの条件が導かれ、それぞれがこのテーマの約束である。
-
-@ 13 16 0 14be1be11865f5bd0977c8213916c428
-+ - **すべての用途が網羅される。** プラットフォームにない構造を必要とするライブラリには標準のもの以外に使えるものがないので、プラットフォームはライブラリが必要とするあらゆる種類を提供する。連結リストと遅延リスト、インデックス付きシーケンス、伸長可能なバッファー、ハッシュによる、挿入順の、またはソートされたマップと集合、キュー、そしてそれらの下にある特化したテーブルである。
-+ - **速度で何も失わない。** プラットフォーム独自のコレクションは、ライブラリが頼るそれぞれの操作において、置き換える標準のコレクションと少なくとも同じだけ速く、そのコレクションに対するベンチマークがそれを示す。
-+   より遅い構造は完成しておらず、そうでなくなるまで何も置き換えない。
-+ - **何よりも並行なコードにおける、最高水準の安全性。** 不変のコレクションは純粋な値であり、いくつのスレッドが読んでもよい。
-+   可変のコレクションは排他的に保持され、コンパイラがそれを検査する。一つの所有者によって満たされ、丸ごと引き渡されるか、コピーなしにその不変の形へと凍結される。
-+   複数のスレッドが書き込むコレクションは、別のコレクションではない。
-+   それは、一度に一つのスレッドに貸し出すセルの中にある同じ排他的なコレクションであり、キャプチャ検査は、それが貸し出されたブロックから出ていかないようにする。
-+   そのため、プラットフォームは各構造の並行版を必要とせず、別のスレッドがまだ書き込んでいる可変のコレクションをライブラリが渡されることはありえない。
-
-@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
-+ 境界は存在し、すべてのライブラリはそれに対してコンパイルされる。
-+ 移行の間も古いコードがコンパイルし続けられるようにしていたフォワーディングメソッドの層は、空にされ、削除された。
-
-! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
-! platform's own structures, and so are the mutable map, set and ordered map that each of the
-! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
-! primitive keys and values, and a map whose keys are known in advance is read through a perfect
-! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
-! The indexed sequence is the last of the platform's collections that is a standard one
-! underneath.
 @ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
-+ 連結リスト、遅延リスト、マップ、集合、挿入順のマップはプラットフォーム独自の構造であり、後の三つがそれぞれそこから凍結される可変のマップ、集合、順序付きマップもそうである。
++ 連結リスト、遅延リスト、インデックス付きシーケンス、マップ、集合、挿入順のマップはプラットフォーム独自の構造であり、後の三つがそれぞれそこから凍結される可変のマップ、集合、順序付きマップもそうである。
 + 一度に作られるマップは平坦なテーブルであり、プリミティブのキーと値に対してはボックス化しない形を持つ。キーがあらかじめわかっているマップは完全ハッシュを通して読まれる。
 + 可変のマップや集合は、ロックのもとでそれを貸し出すセルに入れて、スレッド間で共有できる。
-+ インデックス付きシーケンスは、プラットフォームのコレクションのうち、下にあるのが標準のものである最後のものである。
++ インデックス付きシーケンスは relaxed-radix ベクトルであり、プリミティブの要素をボックス化せずに保持する。
++ 排他的に保持されるその可変の形は、両端でも任意の位置でもその場で書き込み、定数時間で不変の形へと凍結され、また不変の形から解凍される。
++ プラットフォームのコレクションのうち、下にあるのが標準のものであるものはない。
 
-! Inside the libraries the standard collections are still common as working storage. About two
-! hundred source files import a Scala collection directly, about a hundred and fifty use a
-! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
-! forty a concurrent one. Loops that count an integer index are still common in the lowest
-! layers, where speed matters most.
 @ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + ライブラリの内部では、標準のコレクションが作業用の記憶領域として今も一般的である。
-+ 約二百のソースファイルが Scala のコレクションを直接インポートし、約百五十が Scala や Java のライブラリの伸長可能なバッファーを使い、五十ほどが Java のコレクションを名指し、四十近くが並行コレクションを名指している。
++ 約二百のソースファイルが Scala のコレクションを直接インポートし、約九十が Scala や Java のライブラリの伸長可能なバッファーを使い、五十ほどが Java のコレクションを名指し、約四十が並行コレクションを名指している。
 + 整数のインデックスを数えるループは、速度が最も重要な最下層では今も一般的である。
 
-! The structures that are missing come first, because each new library that needs one adds to the
-! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
-! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
-! immutable sequence in constant time; that form is the growable buffer, and it replaces the
-! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
-! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
-! keyed by identity or held weakly (`core-8`).
 @ 0 10 0 0975e37e532c66bd190d1221b0ebff07
 + 欠けている構造が最初である。それを必要とする新しいライブラリが一つ増えるごとに負債が増えるからである。
-+ インデックス付きシーケンスは、プラットフォーム独自の relaxed-radix ベクトルになる（`core-7`）。
-+ それは排他的に保持される可変の形を持ち、その場で追加と更新を行い、定数時間で不変のシーケンスへと凍結される。この形が伸長可能なバッファーであり、残っている用途の中で最も数の多い標準のバッファーを置き換える。
-+ ソートされたマップと集合がそれに続き（`core-1`）、その後にキュー、両端キュー、ビットの集合、そして同一性をキーとするテーブルや弱く保持するテーブルが続く（`core-8`）。
-
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
-+ 次は並行なコードである（`core-9`）。
-+ 可変のマップや集合を一度に一つのスレッドに貸し出すセルは、あらゆる排他的なコレクションのための一つのセルになり、今はブロッキングキューが担っているところでは、チャネルがタスク間で値を運ぶ。
-+ それらが揃えば、標準ライブラリの並行コレクションにはもう何もすることがなくなり、プラットフォーム独自のロックフリーなテーブルは、ロックが限界であるとベンチマークが示す場所でだけ書かれる。
-
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
-+ それぞれの置き換えは、行われるときに測定される（`core-10`）。すべてのコレクションは、置き換える標準のコレクションに対するベンチマークを持ち、それはコミットごとに記録され、どれもより遅くはない。
-+ 構造が揃って測定されれば、残りの用途は取り除かれ（`core-3`）、標準のコレクションは境界にしか現れなくなる。
-+ 可変のものに対する答えは、コンパイラが検査する安全な可変性であり、どんな代償を払ってでも不変の構造に退くことではない。
++ インデックス付きシーケンスの可変の形が伸長可能なバッファーであり、残っている用途の中で最も数の多い標準のバッファーを置き換える（`core-7`）。
++ ソートされたマップと集合がそれに続き（`core-1`）、その後にキュー、ヒープ、ビットの集合、そして弱く保持するテーブルが続く（`core-8`）。
++ 同一性をキーとするテーブルはその中にない。`Registry` や `Pool` は、`identityEquality` を与えられるとそれになる。
++ キューはすでにある。`Queue` は要素自身の種類のリングなので、追加のコストなしに二つの端を持つが、二つ目の端を必要とするライブラリはまだない。
++ 排他的なクラスは、HTTP/2 のマシンがそのストリームの id をボックス化せずに保持するように、キューをフィールドに保持する。
++ 残っているキューは、スレッド間で共有されていてチャネル（`core-9`）を待っているか、排他的でないクラスの中にある。

@@ -1,90 +1,16 @@
 jiku 2 language
 
-@ 0 18 0 125af143e54b271618d66e352e8f4806
-+       Bagi scanner, soft keyword adalah identifier, sehingga aksennya diberikan dari pohon
-+       parse, sebagaimana parser membacanya: soft modifier (`inline`, `opaque`, `open`,
-+       `transparent`, `infix`, `into`, `erased`, `tracked`, `update`, `consume`) dan `using`
-+       adalah `Modifier` di tempat mereka memodifikasi definisi, parameter, atau klausa, dan
-+       `extension`, `derives`, `as`, dan `end` adalah `Keyword` di tempat mereka berperan sebagai
-+       kata kunci; masing-masing adalah `Term` di tempat ia hanya sebuah nama
-+       (`val extension = 1`). Parser diberi tahu fitur bahasa dari `Highlight#features`, yang
-+       menjadi sandaran `consume`, `update`, `erased`, dan `tracked`. Pada sumber yang tidak dapat
-+       di-parse, soft modifier sebelum hard keyword tetap diberi aksen `Modifier`.
+@ 0 1 0 05dbbbe44bb8adef01beb97c89bcdc1f
++     `Lexis` juga tidak diekspor, dan diimpor dari `harlequin`.
 
-@ 2 0 0 1bb975450eaebc9b0e4e02a56332f16a
-+       Parse tokenisasi tidak memerlukan classpath, dengan satu pengecualian: untuk capture set
-+       berisi dua referensi atau lebih, atau tanpa referensi sama sekali, parser memerlukan
-+       definisi kompiler, dan definisi itu dibaca dari tempat pustaka Scala dimuat. Hal itu
-+       memakan beberapa milidetik untuk sumber semacam itu. Bila lokasi pustaka tidak dapat
-+       diketahui, sumber di-parse tanpa fitur bahasa, dan capture set-nya tidak ditandai. Literal
-+       string atau karakter yang tidak tertutup di akhir input, yang dipecah scanner menjadi token
-+       galat dan satu karakter terakhir yang tumpah, dilipat kembali menjadi satu token `Error`,
-+       sehingga literal yang sedang diketik disorot sebagai satu kesatuan.
-+
+% 0 1 0 1b397b27240847441a6e0dc1edc47389
 
-@ 0 22 0 0ba79cc45809266703dcc1738e2e346d
-+       entry #elaboration   apa yang ditambahkan typer pada lokasi pemanggilan ini, bila ada
-+           Ada pada token callee yang pemanggilannya dielaborasi typer melampaui teks sumbernya:
-+           sebuah `prophesy.Elaboration` yang mendaftar argumen tipe hasil inferensi dan argumen
-+           `using` yang disintesis, masing-masing menyebut given yang di-resolve. Argumen yang
-+           ditulis secara eksplisit tidak pernah dicatat.
-+     entry #text   teks token, yang tidak pernah memuat baris baru
-+     entry #accent   kategori warna: kata kunci, term, tipe, angka, string, simbol, …
-+     entry #meta   pengetahuan typer tentang token, atau `Unset` pada kedalaman tokenisasi
-+     entry #span   letak token: `Span` mode baris berisi baris, kolom, dan panjang berbasis 0
-+         `Span.empty` untuk token yang dibuat secara manual; token di dalam `SourceCode` memiliki
-+         baris dan kolomnya, yang dibaca sebagai `span.startLine`, `span.startColumn`, dan
-+         `span.endColumn`, masing-masing berupa `Ordinal`.
-+     entry #role   `Role.Binding`, `Role.Usage`, atau `Role.Capture` untuk identifier term atau tipe, selain itu `Unset`
-+         Ditentukan dari pohon parse, sehingga ada pada setiap kedalaman: nama definisi `val`,
-+         `def`, parameter, pola, atau tipe adalah binding, identifier yang merujuk ke salah
-+         satunya adalah penggunaan, dan referensi di dalam capture set adalah capture. Kata kunci,
-+         literal, dan tanda baca tidak memiliki peran.
-+     entry #length   panjang teks token
-+     entry #snip   token yang dipecah menjadi dua pada sebuah offset karakter
-+         `token.snip(point)` adalah pasangan token dengan teks sebelum dan sejak `point`,
-+         masing-masing mempertahankan aksen, meta, rentang, dan peran token aslinya.
-+     entry .Role   apakah token term atau tipe mengikat sebuah nama, merujuk kepadanya, atau menamai sebuah capture
+% 0 1 0 17e00fe97ebfeb9407261308eeb07bd3
 
-@ 0 12 0 1c91093cacb0eace117d896f4c5fcc65
-+           `Binding` adalah nama yang sedang didefinisikan — nama `val`, `var`, `def`, atau
-+           parameter, variabel pola (termasuk setiap nama dalam pola tuple, binder `case`, atau
-+           generator `for`-comprehension), atau nama kelas, trait, objek, tipe, atau parameter
-+           tipe — dan `Usage` adalah identifier yang merujuk ke nama yang diikat di tempat lain.
-+           `Capture` adalah referensi di dalam capture set, seperti `lights` dan `curtain` dalam
-+           `Scene^{lights, curtain}` atau `prompter` dalam `Actor -> {prompter} Line`: ia menamai
-+           kapabilitas yang dipertahankan sebuah tipe, dan tidak dievaluasi. Pada referensi yang
-+           diseleksi (`stage.lights`), nama terakhirlah yang menjadi capture. Parser membaca setiap
-+           referensi capture set sebagai term, termasuk variabel capture set, sehingga masing-masing
-+           memiliki `Accent.Term`. Capture set hanya dibaca di bawah pemeriksaan capture, yang
-+           termasuk dalam `Highlight#features` bawaan. Peran ditentukan dari pohon parse saja,
-+           sehingga ada pada kedalaman tokenisasi, dan bernilai `Unset` pada token yang bukan term
-+           maupun tipe.
+% 0 2 0 0b53cdd4e06d0cdc19a0b9f4317b773e
 
-@ 2 6 0 061b458507ba5f9b1e08722c9beb2272
-+       `#features`-nya adalah fitur bahasa yang dipakai saat sumber ditulis, yang menentukan apa
-+       yang dibaca parser sebagai modifier: `consume` dan `update` hanya menjadi modifier di bawah
-+       pemeriksaan capture, `erased` di bawah `erasedDefinitions`, dan `tracked` di bawah
-+       `modularity`. Ketiga fitur itu adalah bawaannya; alat yang mengetahui pengaturan sebuah
-+       build meng-override `features` dengannya. Bila ada `#compilation`, fitur-fitur itu justru
-+       dibaca dari opsi `-language:` di antara argumennya.
+@ 0 1 0 105b2ed4568cda2e0a0a203299004c69
++       label Palet iridescence, dengan dua warna yang dimiliki setiap palet
 
-@ 1 8 0 017a3e2ea7111e9d19a978d5a161fe7b
-+   entry .features   fitur bahasa yang secara bawaan dianggap dipakai saat menulis sumber
-+       `experimental.captureChecking`, `experimental.erasedDefinitions`, dan
-+       `experimental.modularity`, sebagaimana `-language:` menamainya: nilai `Highlight#features`
-+       kecuali di-override.
-+   entry #features   fitur bahasa yang diberitahukan kepada parser, sebagaimana `-language:` menamainya
-+       Fitur-fitur ini menentukan soft modifier mana yang dibaca parser sebagai modifier. Bawaannya
-+       `Highlight.features`; tidak dipakai bila ada `#compilation`, yang opsi `-language:`-nya
-+       digunakan.
-
-@ 0 7 0 1e4d7382f01120c20f41690a22740ba0
-+   entry #lineClass   given yang mengizinkan `class="line"` dan `class="amok"` pada elemen-elemen
-+   entry #classes   kelas CSS sebuah token: aksennya, dan perannya bila ada
-+       `classes(accent, role)` adalah `ClassList` berisi nama aksen dalam huruf kecil
-+       (`keyword`, `term`, `typal`, …) dan, untuk identifier term atau tipe, `binding`, `usage`,
-+       atau `capture`.
-+   entry #element   token sebagai `<code class="…">text</code>`
-+       `element(accent, role, text)` adalah elemen `code` dengan `#classes` sebagai atribut
-+       class-nya dan teks token sebagai isinya.
+@ 0 1 0 00b2ffb0b7986b001954e5889bd9062f
++       label Satu warna per aksen

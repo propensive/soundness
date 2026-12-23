@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19cbc4e56bb8470e13b4af6fa4002327
++ 当对没有相邻元素的东西调用 `earlier` 或 `later`，或所给的距离并非对每个元素都相同时，
++ 由 Phalanx 的 `simd` 宏在编译时抛出。

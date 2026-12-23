@@ -1,37 +1,24 @@
 jiku 2 language
 
-% 0 2 0 07c59ad16b99028d10439249a7a8a7d3
+@ 0 3 0 14acbd2ae32c8077152c3f25c281c114
++     Algoritmanın yaptığı her düzenleme öğesini tuttuğundan, sonuç bir `Diff[element] &
++     Retained`'dir: bir `Redraft` olarak görüntülenebilir ve `kept`, düzenlemelerinin değerlerini doğrudan okur.
++     Öğeler `Discernible` olmalıdır; karşılaştırma verildiğinde ise herhangi bir türden olabilir.
 
-% 0 2 0 0f469184f8912c5f00f8065155b983f2
+@ 0 6 0 12cee67aee99deed1fcd739fd8c26369
++ entry .Retained   bir farkın her düzenlemesinin öğesini taşıdığının tür düzeyindeki kanıtı
++     `Retained` bir inceltmedir, `Any { type Retain = true }`; değerlerinin mevcut olduğu bilinen bir `Diff.Edit`'i ya da bir
++     `Diff`'i işaretler. `diff` ve `Redraft#resolve` bir
++     `Diff[element] & Retained` döndürür; unix biçiminden okunan ya da elle kurulan bir fark ise
++     bu türde değildir. Bir trait değil bir inceltme olduğundan, işaretin çalışma zamanında hiçbir maliyeti yoktur: bir
++     `Diff.Edit[Text] & Retained`, diğerleri gibi bir `Diff.Edit`'tir.
 
-@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
-+         Hata `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Bildirildiği yer:
-+         `Diff.aggregable` (`read[Diff[Text]]`); aralıkları sayı olmayan ya da hiç komut olmayan
-+         bir komut satırı için. Bozuk bir aralık okumayı durdurur; tanınmayan bir
-+         komut satırı bildirilir ve ardından atlanır, böylece kurtaran bir taktik altında farkın
-+         geri kalanı yine okunur.
-+     entry #lineNo   okunamayan satırın 1'den başlayarak sayılan satır numarası
-+     entry #line     okunamayan satırın metni
-+   entry #edits     uygulandıkları sırayla düzenlemeler
-+   entry #size      değişmeyen öğeler sayılmadan, eklemelerin ve silmelerin sayısı
-+       Yalnızca ve yalnızca iki dizi eşit olduğunda sıfırdır.
-+   entry .flip      sağ diziyi yeniden sola dönüştüren ters fark
-+       Her `Ins` bir `Del`, her `Del` bir `Ins` olur ve her `Par`'ın konumları
-+       yer değiştirir. Bu bir çift genişletmedir. `diff` sonucu gibi bir `Diff[element] & Retained`
-+       üzerinde her düzenleme değerini taşır; bu yüzden sonuç, sağ diziyi yeniden sola yamalayan bir
-+       `Diff[element] & Retained` olur. Başka herhangi bir `Diff[element]` üzerinde bir silmenin değeri
-+       olmayabilir; bu yüzden öğe türü `Optional[element]` olur.
-+   entry #map       her düzenlemenin öğesine bir fonksiyon uygular
-+       Konumlar korunur; değeri olmayan bir düzenleme değersiz kalır. Sonuç düz bir
-+       `Diff`'tir, `Retained` bir fark değildir: her düzenleme hâlâ değerini taşıyorsa `retained` ile
-+       yeniden işaretlenmelidir.
-+   entry #patch     farkı özgün diziye uygulayarak hedefi verir
-
-@ 0 5 0 05316e6bb98708b8019a1da760134319
-+         `diff.patch(original)`, düzenlemeleri özgün öğelerin bir `List`'i üzerinde yürütür:
-+         eklemeler farktan alınır, silmeler bir öğeyi atlar ve değişmeyen öğeler
-+         korunur. Bir `Chain` döndürür. Değeri olan bir `Par` için, isteğe bağlı ikinci argüman
-+         `update(fromDiff, fromOriginal)` neyin üretileceğini seçer; varsayılan olarak bu, farkın
-+         kendi değeridir; ayrıştırılmış bir farktaki gibi değeri olmayan bir `Par` için ise özgün dizideki değerdir.
-
-% 0 2 0 1c83d9d8575230c81dd3d0c06d93f7fb
+@ 0 7 0 026352edecc72e231f86c07e4392c67d
++ entry .evolve   öğeleri bir dizi sürüm boyunca izler ve her birini hepsinde tanır
++     `evolve(versions)` her sürümü bir sonrakiyle karşılaştırır ve sonuçları tek bir
++     `Evolution`'da birleştirir: her biri, içinde bulunduğu sürümler kümesiyle birlikte bir öğe olan atomlardan
++     oluşan tek bir dizi.
++     Kaybolup sonra geri dönen bir öğe, farkların izin verdiği yerde aynı atom olarak
++     tanınır. İsteğe bağlı `similar` karşılaştırması her adımı hizalanmış bir
++     fark (`Diff#rdiff`) yapar; böylece değiştirilmiş bir öğe yeni bir atom başlatmak yerine kendi atomunu
++     sürdürür. Öğe türü bir `ClassTag` ve bir `Discernible` örneği gerektirir.

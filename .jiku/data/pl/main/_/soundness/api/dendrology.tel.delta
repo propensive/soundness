@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 8 0 00868971a7e1333a1cae782cd8c65405
++       O poziomach decyduje `Ranking` w zasięgu: domyślnie węzeł znajduje się jeden poziom
++       poniżej swojej najgłębszej zależności, więc wszystkie węzły, które od niczego nie zależą,
++       dzielą pierwszy wiersz; `import rankings.balancedRanking` przesuwa każdy węzeł mający węzły
++       zależne w dół, na poziom nad jego najpłytszym węzłem zależnym, co skraca długą krawędź od
++       źródła, które zasila jedynie coś głęboko położonego. Wyrenderowane wiersze danego grafu
++       zależą więc od rankingu i od minimalizacji skrzyżowań, a zapisane oczekiwanie trzeba
++       wygenerować ponownie, gdy zmieni się którekolwiek z nich. Renderuje się przez
++       `LaneDagDiagram.Style` w zasięgu, tak jak `LaneDagDiagram`, i jest `Printable` przy
++       `LaneDagDiagram.Style[Text]` i węźle `Showable`, a każdy węzeł pokazuje się jako
++       `● node`.

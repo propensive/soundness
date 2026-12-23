@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0d74723ded239cca07c61a35b9693d26
++ Hedef türün eşlik eden nesnesinde kullanılabilir `apply` metodu olmadığında,
++ Mercator'ın `identity` makrosu tarafından derleme zamanında bildirilir.

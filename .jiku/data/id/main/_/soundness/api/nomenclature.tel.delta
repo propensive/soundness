@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 4 0 0e1d2c6c3a970397136888b093dd63d7
++       Aturan-aturan diperiksa dalam urutan penulisannya dalam interseksi plane, dan aturan
++       pertama yang dilanggar adalah yang dilaporkan, sehingga sebuah galat menamai satu kesalahan
++       konkret. Pemeriksaan dijalankan pada waktu kompilasi untuk literal dan pada waktu eksekusi
++       untuk teks, oleh predikat `Rule.check` yang sama, sehingga keduanya tidak pernah berbeda
++       pendapat.
+
+@ 0 7 0 1b1f343dce6fac971ef5a9b27d08b6ce
++       Given ini dideklarasikan sebagai `inline given … = !!`: hanya tipenya yang pernah dibaca,
++       sehingga tidak ada instans yang dikonstruksi dan `!!` menggantikan nilainya. Tempatnya di
++       objek pendamping plane, tempat cakupan implisit menemukannya tanpa impor; plane yang
++       memiliki alias `Rules`, seperti plane-plane sistem berkas, memungkinkan aturan yang sama
++       dipakai ulang oleh tipe elemen sebuah `Path`. Aturan yang parameternya bukan tipe literal
++       string tidak dapat dievaluasi pada waktu kompilasi: `n"…"` melewati plane seperti itu, dan
++       `Name[plane](text)` serta `Name.verify` melaporkannya sebagai tipe yang buruk.
+
+@ 0 7 0 0e2f2792f2873b401b404e4d4c76ca48
++       Setiap batasan, `MustStart`, `MustNotContain`, `CssIdentifier`, dan sisanya, adalah objek
++       yang memperluas `Rule` dengan dua hal: `#check`, predikat atas nama dan parameter aturan,
++       dan `#describe`, yang mengubah parameter menjadi frasa yang digunakan galat,
++       _must start with x-_. Di samping objek itu ada sealed trait bernama sama yang memperluas
++       `Check[parameter]`, yaitu tipe yang ditulis dalam aturan-aturan sebuah plane; makro-makro
++       menemukan objek itu sebagai objek pendamping trait tersebut dan memanggil `check` padanya,
++       pada waktu kompilasi untuk literal dan pada waktu eksekusi untuk teks.
+
+@ 0 7 0 0de6abc1a971a1e00737673ddcc90ba7
++   entry #describe   frasa yang dipakai untuk melaporkan pelanggaran, dari parameter aturan
++       Fungsi `Text => Message`: untuk `MustNotStart` dan parameter `0`, _must not start
++       with 0_. Pesan `Name.Error` adalah _the name … is not valid because it_ diikuti frasa ini.
++   entry #check   apakah sebuah nama memenuhi aturan: `(name, parameter) => Boolean`
++       Predikatnya, yang menerima teks kandidat dan parameter aturan. Ia dipanggil pada waktu
++       eksekusi oleh `Name[plane](text)` dan pada waktu kompilasi, oleh makro, untuk literal
++       `n"…"`.
+
+@ 0 4 0 0840f10784b06800198e16980043b9ed
++       Tipe penanda dengan satu aturan `CssIdentifier["a valid CSS identifier"]`, sehingga
++       `Name[CssClass]` adalah teks yang dapat mengikuti `.` dalam sebuah selector. Elemen-elemen
++       HTML milik honeycomb menerima kelas-kelasnya sebagai `Name[CssClass]`, dan dengan cara itulah
++       literal kelas yang salah eja gagal dikompilasi.

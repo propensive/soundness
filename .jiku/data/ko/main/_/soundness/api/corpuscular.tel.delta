@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 1e5419a836eb38e01e2f537ac87e274d
++     이 라이브러리에는 소스 집합 `corpuscular.core` 하나가 있으며, 그 반복문에는 JVM용 형태와
++     이식 가능한 형태가 있습니다. 체크섬은 JVM, Scala.js, Scala Native, WebAssembly에서 같은 값을 계산합니다.
++     `Adler32`, `Algorithm`, `Crc32`, `Crc64`, `Digestion`은 `soundness` 우산 패키지로
++     익스포트됩니다.
+
+@ 0 9 0 1aad0984ca6f7b3c0e1d73a3192d0b6e
++   entry .table   CRC-32의 256개 항목 슬라이싱 테이블 여덟 개를 하나의 배열로 펼친 것
++       2048개 항목의 동결된 `Array[Int]`입니다. 256 미만의 `n`에 대한 `table(n)`은 고전적인 바이트
++       단위 테이블이고, `table(k*256 + n)`은 여덟 바이트 워드 안으로 `k` 위치 더 들어간 바이트를 접습니다.
++   entry .checksum   바이트 세그먼트 시퀀스를 하나의 스트림으로 보고 구한 CRC-32, `Int`로
++       PNG 청크와 ZIP 항목에 필요한 대로, `Crc32.checksum(a, b)`는 `a` 뒤에 `b`가 이어진
++       것의 체크섬과 같습니다. 세그먼트가 없거나 빈 세그먼트 하나이면 결과는 0입니다.
++   entry .apply   새로 실행되는 CRC-32, 즉 `Crc32.Accumulator`
++       배타적인 `Accumulator^`를 반환합니다. 체크섬마다 자기 것이 필요합니다.
++   entry .Accumulator   점진적으로 공급되는 CRC-32의 실행 상태, `Digestion`으로서

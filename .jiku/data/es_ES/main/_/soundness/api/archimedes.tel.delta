@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 2 0 07e233a5d0458a1406d8f1f1babb4c8a
++         En el paraguas `soundness`, este tipo es `Mathml.Cell`; la celda de tabla de
++         probably es `Tally`.
+
+@ 0 14 0 0fee966d63884066156247c6411c7ffe
++       Lanza `Ergo.Error` para una entrada vacía, una entrada que no empieza por uno de los
++       cuatro paréntesis de agrupación, un grupo que no se cierra, una entrada que termina a
++       medias, o un introductor (`⋱`, `⋯`, `⋮`) que no va seguido de un grupo. El `offset` del
++       error es el carácter donde se detuvo el análisis.
++   entry .interpolate   analiza las partes de un literal interpolado, insertando un nodo en cada hueco
++       La mitad en tiempo de ejecución del interpolador `ergo"…"`: las partes de
++       texto se unen con un marcador de posición en cada sustitución, y cada marcador se analiza
++       como el átomo `Mathml` ya codificado que le corresponde, en orden. Necesita un
++       `Tactic[Ergo.Error]`; el propio interpolador llama a `.unsafeInterpolate`, tras haber
++       comprobado el literal en tiempo de compilación.
++   entry .unsafeInterpolate   `.interpolate` sin táctica, para un literal ya comprobado en tiempo de compilación
++       Toma `(using Unsafe)`: lo llama el código generado por la macro `ergo"…"`, ya que la
++       buena formación del literal se estableció al compilarlo. El código que analiza texto que
++       no ha comprobado debe llamar a `.parse` o `.interpolate` y gestionar `Ergo.Error`.
++   entry .serialize   vuelve a escribir un `Math` como texto Ergo, con `(` como paréntesis de agrupación
+
+@ 0 7 0 1b6210a0bcb9343f1b643eb2f2b5968f
++ entry .ergo   el interpolador `ergo"…"`: una expresión Ergo analizada mientras se compila el código
++     `ergo"(x↗2)"` es un `Math`, analizado en tiempo de compilación, así que un literal mal
++     formado es un error de compilación situado en el carácter donde se detuvo el análisis:
++     _the ergo expression could not be parsed because a group was not closed with )_. Una
++     sustitución con `$` puede ser cualquier valor que sea `Encodable in Math` (un número,
++     texto, un nodo `Mathml`, otro `Math`, un vector) y se inserta como un único átomo, de modo
++     que una directiva o un índice se liga a todo él; un valor que no es codificable es un error
++     de compilación que nombra su tipo.
+
+@ 0 6 0 0deb9bde45ffc19b1554d6f6272c1ec0
++       No es para uso directo: el objeto existe para que la macro tenga un hogar estable.
++   entry .ergoInterpolator   la macro detrás de `ergo"…"`: comprueba el literal en tiempo de compilación e inserta `Ergo.unsafeInterpolate`
++       Recupera las partes del literal, convierte cada sustitución en un átomo `Mathml` mediante
++       su `Encodable in Math` (un error de compilación si no lo hay), analiza el conjunto con
++       átomos de marcador de posición para que un fallo se notifique en su posición, y después
++       emite código que vuelve a analizar en tiempo de ejecución con los átomos reales
++       entretejidos.

@@ -1,227 +1,135 @@
 jiku 2 language
 
-@ 0 21 0 12398481777c779f13b895d4aa7de9f1
-+     - `telekinesis.core` — モデル（`Http` とその中のすべて）、型クラス `Postable`、`Receivable`、`Servable`、`Fetchable`、`Directive`、拡張メソッド `fetch` と `submit`、`Auth`、`Cookie`、`Session`、`Context`、`Parameter`、`Submission`、`Connect.Error`、そして選択パッケージ `httpRedirections`、`queryParameters`、`construables`。プラットフォームに依存しない。クライアントのロジック（リダイレクト、ログ）はここにあり、ワイヤ上の処理は `Http.Backend` に委ねる。
-+     - `telekinesis.forms` — `Orchestrate`/`orchestrate` と `Submission#form`。honeycomb の HTML と legerdemain のウィジェットで描画されるフォームの往復。
-+     - `telekinesis.sockets` — `httpBackends.soundnessHttp`。coaxial のソケットの上で HTTP/1.1 のワイヤコーデックを直接話すバックエンドであり（JVM と Scala Native）、keep-alive の接続をプールする。JVM ではその `https` の経路が ALPN によって HTTP/2 をネゴシエートする。
-+     - `telekinesis.jvm` — `java.net.http` の上の `httpBackends.javaNetHttp` と、Unix ドメインソケットのクライアント（`udsFetchable`、`udsHttpClient`、`requestTransmissible`）。
-+     - `telekinesis.http2` — HTTP/2 の層（JVM のみ）。`Connection`、`Stream`、`Frame`、`Event`、`Error` を持つ `Http2`、`Hpack` と `Hpack.Huffman` のコーデック、`Http2.FrameReader` と `PseudoHeaders`、`Http.Session` の実装、そして URL の上でセッションを開く `httpUrlSessional` given（`url.session: session ?=> …`）。それぞれに専用のページがある。
-+     - `telekinesis.wasi` — `httpBackends.wasiHttp`（Wasm コンポーネントのための `wasi:http` の上のバックエンド）、そこから配信するための `WasiHttpServer`、そして `wasiApis.wasiHttpApi`。
+@ 0 2 0 1c3cc9276d996dee1acf94620d59bc39
++     `FlowWindow` と `WasiHttpServer` 以外のすべては `soundness` アンブレラにエクスポートされ、
++     そこで選択パッケージはアンブレラ自身のものと合わさる。
 
-@ 0 24 0 0944da5064ef72c409a78561425516af
-+         列挙型が名前を付けていないコードには `Status` がない。
-+         それに対して `Http.Status.unapply` は `None` であり、そのようなコードを運ぶレスポンスは `Http.Response.Error` でパースに失敗する。
-+     entry .unapply   コードに対応するステータス：`Int` に対する `case Http.Status(status) =>`
-+         `Http.Status.unapply(200)` は `Some(Http.Ok)` であり、列挙型が名前を付けていないコードは `None` である。
-+     entry .communicable   ステータスをメッセージとして描画する：`404 (Not Found)`
-+     entry .Category   ステータスの五つの分類。情報、成功、リダイレクト、クライアントエラー、サーバーエラー
-+         `Informational` (1xx)、`Successful` (2xx)、`Redirection` (3xx)、`ClientError` (4xx)、`ServerError` (5xx) である。
-+         `Http.Status#category` はステータスの分類を返す。
-+         これは `Receivable` が本文を読む前に検査するものであり、`Http.Client` がレスポンスを記録するレベルを決めるものである。
-+     entry #code   数値のコード、`200`
-+     entry #description   理由句、`OK`
-+     entry #category   最初の桁から決まる、ステータスの `Http.Status.Category`
-+     entry #apply   `Http.Ok(headers, body)`：このステータスを持つレスポンス
-+         与えられたヘッダーと `Http.Body` を持つバージョン `1.1` のレスポンスである。
-+         結果は、本文がキャプチャするものを何であれ保持する。
-+   entry .Category   `Http` にエクスポートされた `Http.Status.Category`
-+       `Http.Status.Category` と同じ列挙型であり、`Http.Status` のメンバーのエクスポートを通して `Http.Category` として届く。
-+   entry .emptyBody   新しく作られた、最初から空のリクエスト本文のストリーム
-+       `Http.emptyBody()` は何も入っていない `Stream[Data] over Credit` である。
-+       呼ぶたびに新しく作られるので、これを返すリクエスト本文の `Stream.Source` は、`Stream.Source` の契約が求めるとおりに（リダイレクトやログのために）再び実体化できる。
+% 0 1 0 07bbfde28e7ded00102ba98045f55b8d
 
-% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+@ 0 3 0 1ab0e6f7e9e5678c061dffea6eb6f89e
++           エラー `↯/s.103.2`：_could not parse HTTP request because `reason`_。`.parse` と `.parseHead` が
++           発生させる。理由には `↯/s.103.2.1` から `↯/s.103.2.5` までの番号が付き、`Reason` の下に挙げてある。
++       entry .Reason   リクエストをパースできなかった理由
 
-@ 0 6 0 1c46e51132c073421d04abbd520d85b3
-+         三つのケースを持つ列挙型である。
-+         `Flowing(source: Stream.Source[Data]^)` は `Stream.Source` が要求に応じて生み出す本文である。
-+         `Stream.Source` は、求められるたびに新しいストリームを作ることも（リクエストの本文はリダイレクトの後に複数回送られることがある）、生きた接続から読むレスポンスの場合には、前の読み手が止めたところから再開する単一のストリームを再び貸し出すこともできる。
-+         `Fixed(data)` はバイトがすでに手元にある本文であり、`Empty` は本文がない。
-+         `Fixed` や `Empty` の本文は純粋であり、`Flowing` の本文はスプリングがキャプチャするものを保持する。
-
-@ 0 5 0 090531a93405f6701959afa85553efa4
-+         クライアントが送り、サーバーが受け取るリクエストである。
-+         直接組み立てる（`Http.Request(method, version, host, target, headers, body)`。本文は呼ぶたびに新しいストリームを作る `Stream.Source[Data]`）か、`.parse` で接続からパースする。
-+         `fetch` と `submit` のマクロは、URL とその名前付きのヘッダー引数からリクエストを組み立てる。
-
-@ 0 33 0 049961386c15d7d7006ba660f0301ebb
+@ 0 25 0 1a3c7f9f3d8596dc1af66d277bc4386e
++           エラー `↯/s.103.1`：_could not parse HTTP response because `reason`_。`.parse` と `.parseHead` が
++           発生させる。理由は `Expectation(expected, found)`（`↯/s.103.1.1`、_`found` was
++           found when `expected` was expected_：バイトが `HTTP/` で始まらなかったか、行が CRLF で
++           終わらなかった）と `Status(value)`（`↯/s.103.1.2`、_the HTTP status code `value` was
++           invalid_）である。ソケットを使うクライアントは、これを
++           `Connect.Error(Connect.Error.Reason.Unknown)` に変換する。
++       entry .Reason   レスポンスをパースできなかった理由：`Expectation(expected, found)` または `Status(value)`
 +       entry .communicable   各理由をメッセージとして描画する
-+       entry #reason   `Http.Request.Error.Reason`
-+     entry #method   メソッド
-+     entry #version   プロトコルバージョン
-+     entry #host   `Host` ヘッダーから得た、リクエストの宛先のホスト
-+     entry #target   書かれたとおりのリクエストターゲット。パスと、あればクエリ
++       entry #reason   `Http.Response.Error.Reason`
++     entry #version   プロトコルバージョン。クライアントが組み立てるすべてのレスポンスで `1.1`
++     entry #status   `Http.Status`
 +     entry #textHeaders   すべてのヘッダーフィールド、順序どおり、`Http.Header` として
-+     entry #body   `Stream.Source[Data]` としての本文。呼ぶと新しいストリームが得られる
-+         `request.body()` はストリームを作る（`Tactic[Truncation.Error]` が必要である）。
-+         パースされたリクエストでは入力の残りを貸し出すので、一度だけ読むか `memoize` する。
-+     entry #request   ハンドラのコンテキスト関数のレシーバのための、リクエストそのもの
-+     entry #path   `%` を根とする `Path on Www` としてのターゲットのパス
-+         URL のパス型である `Path on Www under %.type` としてデコードされた `location` であり、セグメントを `/` のパターンでマッチできる。
-+     entry #on   オリジンを与えたときのリクエストの完全な URL：`request.on(origin)`
-+         `Origin["http"]` か `Origin["https"]` に対する `Url[scheme](origin, target)` であり、クライアントが `Http.Event.Send` に記録するものである。
-+     entry #query   URL とフォームエンコードされた本文を合わせたクエリパラメーター
-+         ターゲットの `?…` の部分の `Query` に、`Content-Type` がそうだと言うときに `application/x-www-form-urlencoded` としてデコードした本文を加えたもの。
-+         本文を読むには `Tactic[Truncation.Error]` が必要である。
-+         `Parameter` はその一つのフィールドを読む。
-+     entry #location   クエリを除いたターゲット：`/path?q=1` からの `/path`
-+     entry #headers   名前によるヘッダーへの型付きのアクセス：`request.headers.contentType`
-+         動的なセレクターである。
-+         `request.headers.accept`、`request.headers.cookie`、`request.headers.contentLength` は、それぞれそのフィールドの値の `List` であり、その名前の `Directive` が宣言する型（`MediaType`、`List[Cookie.Value]`、`Memory`）に、その `Decodable in Text` を通してデコードされる。
-+         camelCase の名前はケバブケースのフィールド名に変換される。
-+     entry #contentType   `MediaType` としての `Content-Type` ヘッダー、または `Unset`
-+     entry #textCookies   名前から値への `Map` としてのリクエストのクッキー
-+         `Cookie` ヘッダーからパースされる。
-+         `Cookie#apply()` はそのうちの一つをその型にデコードして読む。
-+   entry .Backend   一つのリクエストを送り、そのレスポンスを返すトランスポート
++     entry #body   `Http.Body`
++     entry #updateDynamic   `response.contentType = media"…"`：ヘッダーを設定し、同じ名前のものを置き換える
++         動的なセッターである。`response.location = t"/next"` は新しいレスポンスを返し
++         （レシーバは不変である）、その名前の `Directive` が指すヘッダーを
++         それでエンコードして持ち、同じ名前の既存のフィールドを置き換える。
++     entry #successBody   ステータスが成功なら本文のストリーム、そうでなければ `Unset`
++         2xx のステータスに対する、本文の単一所有者のプル側のエンドポイントである。
++         `Tactic[Truncation.Error]` が必要である。
++     entry #receive   本文をある型として読む：`response.receive[Text]`
++         その型の `Receivable` を召喚して適用する。標準のものは `Text`、
++         `Http.Status`、`Aggregable by Data` な任意の型（`Data`、ストリーム、`Json`、…）、
++         `Instantiable across HttpRequests from Text` な任意の型を読む。
++         成功でないステータスは、何かを読む前に `Http.Error` を発生させる。
 
-% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+@ 0 9 0 05b3c560cf5029b011ab725251448359
++         エラー `↯/s.103.5`：_the TCP connection failed because `reason`_ は、すべての `Http.Backend` と `Http.Client` が発生させるので、`fetch` や `submit` にはスコープ内の `Tactic[Connect.Error]` が必要である。
++         `↯/s.103.5.1` から `↯/s.103.5.5` までの番号が付いた理由は、`Reason` の下に表としてまとめてある。
++         TLS の失敗はネットワークの失敗と区別され、その `Connect.Error.Reason.Ssl.Reason` がどの段階で失敗したかを示す。期限切れの証明書、ホストが違う証明書、失効した証明書、壊れた暗号スイートは、いずれも警告付きで受け入れられるのではなく、ハンドシェイクで拒否される。
++         証明書を検証できないホストに接続しなければならない場合は、スコープ内の緩和された `TlsAcceptance` が、明示的にそれを許可する。
 
-% 0 2 0 19b0062fb94d48071391f41d965a0cf7
+@ 0 6 0 06c0f14d0e0fe8b70e7d9883096542f9
++ entry .udsHttpClient   `Http.Client onto Uds`：ソケット上での 1 つのリクエストと 1 つのレスポンス
++     `telekinesis.jvm` にある。
++     `requestTransmissible` でリクエストを直列化し、`Http.Response.parse` で応答を解析し、リダイレクトは追跡しない。
++     `Tactic[Truncation.Error]` と `Tactic[Connect.Error]` が必要である。`Socket.Error` は理由ごとに `Connect.Error` に対応づけられ、不正な形式のレスポンスは `Connect.Error(Connect.Error.Reason.Unknown)` になる。
++     トップレベルの given で、名前でインポートする。
 
-@ 0 12 0 00f5cc5620a56594145b7111f8226068
-+     entry #fetch   セッションの接続の上でリクエストを送り、そのレスポンスを返す
-+         `Tactic[Connect.Error]` が必要である。
-+         結果はセッションと、本文を捕捉しうるリクエストを保持する。
-+         `fetch(endpoint, method, headers)` は、URL のような任意の `Fetchable` な
-+         エンドポイントのための短縮形である。`endpoint.fetch()` が作るのと同じリクエスト、
-+         つまりヘッダーが与えられなければヘッダーのない `GET` を作り、このセッションの上で送る。
-+         エンドポイントがリクエストに与えるのはホストとターゲットだけであり、
-+         エンドポイントがどのオリジンを指していても、接続はセッションのものである。
-+     entry #submit   セッションの接続の上でエンドポイントにペイロードを送る
-+         `submit(endpoint, payload, method, headers)` は `endpoint.submit()(payload)` が作るのと
-+         同じリクエストを作る。別のメソッドが与えられなければ `POST` であり、その本文と
-+         `Content-Type` はペイロードの `Postable` から得られる。
-+         `Tactic[Connect.Error]` が必要である。
-+   entry .Connection   サーバーのハンドラから見た、一つの生きたリクエストとレスポンスのやり取り
+@ 0 1 0 1f9a15c6b52446eb142297f2d4f8cffb
++         label 直列化したもの：9 バイトのフレームヘッダーと、それに続くブロック
 
-@ 0 3 0 0b96cc78725a1947041db3a231c9d743
-+       `Connection#fetch` は `Http.Request` に対してこれをすべて行い、`Http2.FrameReader` と `Hpack#decode` は受信側でその逆を行う。
-+       サーバープッシュはサポートされておらず（クライアントの `SETTINGS` がそれを無効にする）、相手からの `PUSH_PROMISE` は無視される。
-
-% 0 1 0 0bf6445870655bc9022ad6be00a1268b
-
-!         A program speaking the protocol by hand sends `frame.serialize` on a `Duplex` and reads
-!         with a `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
-!     refer telekinesis.Http2.FrameReader
 @ 0 3 0 1f823da14d55e7370be654740919e2ab
 +         プロトコルを手で話すプログラムは、`Duplex` 上で `frame.serialize` を送り、`Http2.FrameReader` で読む。`Http2.FrameReader` は、ソケットの任意のチャンクからフレームを組み立て直す。
 +     refer telekinesis.Http2.FrameReader
 
-@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
-+         _the HTTP/2 operation failed because `reason`_。
-+         `Frame.decode`、`Http2.FrameReader`、`Hpack#decode`、`Hpack.Huffman.decode`、`PseudoHeaders` によって `Tactic[Http2.Error]` を通じて発生し、`Connection#fetch` によってそれが駆動するやり取りについて発生する。
-+         接続のリーダーデーモンの中では、このエラーは外に出るのではなく、その一つの接続を破棄する。`https` のセッションはこれを `Connect.Error` として報告する。
-+     entry .Reason   HTTP/2 の操作が失敗した理由
+@ 0 14 0 1e13f10c762c11f3115b97b66cf05404
++     entry .decode   オフセットの位置のバイト列から一つのフレームをデコードし、それとその直後のオフセットを返す
++         `Frame.decode(data, offset)` は、`offset` にある 9 バイトのヘッダーと、それが宣言するペイロードを読む。ペイロードはすでにすべて存在していなければならない。
++         `data` の終わりを越えるヘッダーやペイロードは理由 `Truncated` を持つ `Http2.Error` を発生させ、不正なパディングや 6 バイトの倍数でない `SETTINGS` のペイロードは `Protocol` の理由を持つものを発生させる。
++         エンジンが知らない型 id は `Frame.Ignored` になる。
++         結果はフレームと次のフレームのオフセットなので、いくつかのフレームからなるバッファーは繰り返しによってデコードする。
++     entry #stream   フレームが属するストリーム。接続レベルの `SETTINGS`、`PING`、`GOAWAY` では `0`
++     entry #serialize   ヘッダーを含めた、バイト列としてのフレーム
++         9 バイトのヘッダー（ペイロードの長さ、型の id、フィールドが含意するフラグ（`END_STREAM`、`END_HEADERS`、`ACK`）、ストリーム id）の後にペイロードが続く。
++         `Ignored` フレームの直列化はパニックである。それは破棄するためだけに存在する。
++   entry .FrameType   エンジンがモデル化するフレームの型。それぞれワイヤ上の id を持つ
 
-@ 2 1 0 11db7d113b15813e09cae1b96a84a052
-+   entry .FrameReader   任意のチャンクで届くバイトストリームから、完全な HTTP/2 フレームを組み立て直す
+@ 0 5 0 1c612b6d513f5b0d07c3a4b74cdef321
++       コーデックは状態を持つ排他的なケイパビリティである。`Hpack()` は `Hpack^` を返し、`#decode` は
++       更新メソッドである。ローカル変数に保持するか、`Hpack^` と型付けしたパラメーターとして渡すこと。
++       それをキャプチャするクロージャーやローカルの `def` から呼び出してはならない。
++       キャプチャされた参照は読み取り専用であり、その呼び出しは拒否される。
++       コーデックがちょうど一つのリーダーまたはライターのデーモンに属するのも、このためである。
 
-% 3 1 0 16b55f1caab083f21ac659dd2fb915c6
+@ 0 6 0 0ac88aa25bee4d2b05d51923852b3afd
++       エンコーダーは意図的に単純であり、状態を持たない。静的テーブルが丸ごと保持するフィールドは
++       その一バイトのインデックスとして送られ、それ以外はインデックスなしのリテラルとして送られる。
++       その名前は、静的テーブルにあればインデックス、なければ小文字で書かれる。文字列は
++       ハフマン符号化されず、動的テーブルは決して使われないので、ブロックは調整されたエンコーダーが
++       作るものより大きくなる。`PseudoHeaders` が並べるように、疑似ヘッダーは
++       呼び出し側が通常のフィールドより前に並べなければならない。
 
-@ 4 6 0 1fc8abf57fc0c53b1f4d201d559f8ca0
-+         ソケットはネットワークが作るどんなチャンクでもバイト列を届け、一つのフレームがいくつかのチャンクにまたがることも、一つのチャンクを共有することもある。
-+         `Http2.FrameReader(source)` は `Stream[Data] over Credit`（`Duplex` の `source`）の所有権を受け取り、読んだものをバッファーに入れ、フレームの 9 バイトのヘッダーとその宣言されたペイロードの両方が揃うまで補充する。したがって `#next` は一度に一つのデコード済みの `Frame` を返し、ストリームが正常に終わると `Unset` を返す。
-+         これは接続の唯一のリーダーであり、パーサーと同じく、与えられたエンドポイントを消費する、状態を持つ排他的なケイパビリティである。
+@ 0 26 0 126cf7845238c71412454151eea6113c
++     entry .static   静的テーブルの 61 個のフィールド。インデックス 1 が要素 0
++         `:authority`、`:method` の `GET` と `POST`、`:path` の `/` と `/index.html`、`:scheme` の
++         `http` と `https`、よく使われる七つの `:status` の値、そして値が空の標準のヘッダー名が、
++         RFC の順に並ぶ。
++     entry #size   動的テーブルの現在のバイトサイズ。エントリーのサイズの和
++     entry #capacity   動的テーブルのバイト数の上限
++     entry #resize   バイト数の上限を設定し、収まるように最も古いエントリーを追い出す：動的テーブルサイズの更新
++     entry #add   動的テーブルの先頭にフィールドを挿入し、上限内に収まるよう最も古いものを追い出す
++         RFC が定めるとおり、テーブル全体より大きいフィールドはテーブルを空にし、
++         それ自体は格納されない。
++     entry #lookup   1 から始まるインデックスのフィールド：1 から 61 は静的、それ以降は動的。範囲外なら `Unset`
++   entry #decode   ヘッダーブロックをフィールドにデコードし、ブロックの指示どおりに動的テーブルを更新する
++       完全なブロック（`HEADERS` フレームのペイロード、またはそれとその
++       `CONTINUATION` をつなげたもの）を、順序どおりの `List[Hpack.Entry]` として読む。
++       インデックス付きのフィールドはテーブルを通じて解決され、増分インデックス付きのリテラルはテーブルに追加され、
++       インデックスなしのリテラルとインデックスされないリテラルは追加されず、動的テーブルサイズの更新はテーブルの大きさを変える。
++       `Tactic[Http2.Error]` を必要とする：テーブルにないインデックスには `BadIndex`、
++       28 ビットを超える整数には `BadInteger`、不正なハフマン文字列には `BadHuffman`、
++       途中で切れたブロックには `Truncated`。更新メソッドなので、
++       コーデックは排他的に保持しなければならない。
++   entry #encode   フィールドをヘッダーブロックとしてエンコードする。それぞれ静的インデックスか、インデックスなしのリテラルにする
++       `#decode` の逆である。静的テーブルが丸ごと保持するフィールドはそのインデックスとして書かれ、
++       それ以外は文字列を生のままにしたインデックスなしのリテラルとして書かれるので、
++       コーデックのものもデコーダーのものも、動的テーブルは使われず、変更もされない。フィールドは
++       与えられた順に書かれるので、疑似ヘッダーは最初に来なければならない。状態を読まないので、
++       更新メソッドではない。
 
-% 11 5 0 0ee3d740ae3470a21c49c6cf87a2df94
-
-% 17 1 0 1a271d160e33dafb0f3ad9408465ad72
-
-% 18 1 0 14ce2b66471addfa081351b83abc6b67
-
-% 19 1 0 1f0afec15ebe08121441e15ff9a956c7
-
-% 20 1 0 0962faf878bcc2e7047fe066701deab5
-
-% 22 1 0 187a2a39def5246c01fcb1f7c3be6da9
-
-% 23 1 0 1a8c0b18bb539fd60f18267bbcd9b6d1
-
-% 24 1 0 067c3b50b4146d560816be759ba36ed6
-
-% 26 1 0 0244ca409d5100cd0d443432d0bf8584
-
-% 27 1 0 146deb731c39fce50ba6f00fc25bae7f
-
-@ 29 2 0 045c04409a4289020245ce899dcbb47e
-+         サーバーは、最初の `#next` の前に `#expectPreface` でクライアントの 24 バイトの接続プリフェイスを読む。
-+         スコープに `Buffering` がなければならず、それが読み込みの大きさを決める。
-
-% 31 1 0 16080ca2674db71e187bc19afb463a52
-
-% 32 1 0 1656fa92347cff6617d0d285597698ac
-
-@ 33 14 0 1fb6b442402447521e48cd8bef2f8060
-+     entry .apply   プルのエンドポイントの上のリーダー。そのエンドポイントを消費する：`Http2.FrameReader(duplex.source)`
-+         エンドポイントを `consume` で受け取るので、呼び出し側は自分でそれを使うことを諦める。リーダーがその唯一の読み手になる。
-+         スコープに `Buffering` を必要とする。
-+         結果は `Http2.FrameReader^`、新しい排他的なケイパビリティである。
-+     entry #expectPreface   最初のフレームの前に接続プリフェイスを消費して検査する
-+         `reader.expectPreface(preface)` は、ちょうど `preface.length` バイトを読んで比較する。一致しないか、その途中でストリームが終わると、`Protocol` の理由 _bad connection preface_ を持つ `Http2.Error` を発生させる。
-+         サーバーの役割での新しい接続の最初の読み込みであり、クライアントのプリフェイスは `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n` である。
-+         更新メソッドである。
-+     entry #next   次の完全なフレーム。ストリームが正常に終われば `Unset`
-+         フレームヘッダーとその宣言されたペイロードがバッファーに揃うまで、エンドポイントを補充しながらブロックし、それから `Http2.Frame.decode` でデコードする。
-+         ヘッダーの後、ペイロードが揃う前にストリームが終わると、理由 `Truncated` を持つ `Http2.Error` を発生させる。フレームの間でストリームが終われば `Unset` である。
-+         `Tactic[Http2.Error]` を必要とする。
-+         更新メソッドである。
-
-% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
-
-!   entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
-!     detail
-!         The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
-!         symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
-!         a program needs it directly only to speak HPACK by hand.
 @ 0 5 0 1ba892b83795910c0d49e1b860ef7e14
 +   entry .Huffman   HPACK のハフマン符号：ヘッダーブロックの文字列を圧縮・展開する
 +     detail
 +         RFC 7541 Appendix B の標準符号であり、256 個のバイト値と文字列終端の記号を対象とする。
-+         `Hpack` は、生のバイト列より短くなるすべての名前と値にこれを使う。
++         `Hpack` は、相手が符号化した文字列をこれでデコードし、自分の文字列は符号化しない。
 +         プログラムがこれを直接必要とするのは、HPACK を手で話すときだけである。
 
-% 0 4 0 193ad241936ab69c163ca7ec52f37442
-
-!         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
-!         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
-!         ```
-!     refer telekinesis.Hpack
-!     entry .encode   Huffman-codes bytes, padding the final byte with one-bits
-!         Most-significant bit first, with the last partial byte padded with the leading bits of the
-!         end-of-string symbol, as the RFC requires. Never fails.
-!     entry .decode   decodes a Huffman-coded string back to its bytes
-!         Walks the bits against the code table, accepting and discarding the trailing padding.
-!         Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
-!         bits matching no symbol, or for padding which is eight bits or more or not all ones. The
-!         decoder is a linear scan of the table per bit, so it is correct rather than fast.
 @ 0 12 0 042905e107c010541acb5a4a65d93e85
-+         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
-+         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
 +         ```
 +     refer telekinesis.Hpack
 +     entry .encode   バイト列をハフマン符号化し、最後のバイトを 1 のビットでパディングする
-+         最上位ビットが先であり、RFC が求めるとおり、最後の不完全なバイトは文字列終端の記号の先頭のビットでパディングされる。
-+         失敗することはない。
++         最上位ビットが先であり、RFC が求めるとおり、最後の不完全なバイトは文字列終端の記号の先頭のビットで
++         パディングされる。失敗することはない。
 +     entry .decode   ハフマン符号化された文字列をバイト列に戻す
 +         ビットを符号表と照らし合わせながらたどり、末尾のパディングを受け入れて捨てる。
-+         `Tactic[Http2.Error]` を必要とし、どの記号にもマッチしない 30 ビットを超える連続や、8 ビット以上であるかすべてが 1 ではないパディングに対しては、理由 `BadHuffman` で発生する。
-+         デコーダーはビットごとに表を線形に走査するので、正しいが速くはない。
-
-@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
-+   entry .request   リクエストのヘッダーブロック：四つの疑似ヘッダーの後に、小文字にしたヘッダー
-+       `PseudoHeaders.request(request, scheme, authority)`。
-+       `Http.Request` はそのスキームも送り先のオーソリティも運ばないので、両方を与える。
-+       `:method` はリクエストのメソッドから、`:scheme` は与えたとおり、`:authority` は与えたとおり（ブラウザは既定のポートを省略し、`localhost:443` ではなく `localhost` とする）、`:path` はリクエストのターゲットからとり、その後に名前を小文字にした各ヘッダーが続く。
-+       `Http2.Connection#fetch` がこれを呼び出す。
-+   entry .response   デコードしたレスポンスのブロックと本文のストリームからの `Http.Response`
-+       `PseudoHeaders.response(headerBlock, body)`：`:status` が `Http.Status` を選び、他の疑似ヘッダーは取り除かれ、残りのフィールドがレスポンスのヘッダーになる。本文は、与えたバイトブロックのチェーンの上を流れる `Http.Body` である。
-+       ブロックに `:status` がないか、既知のステータスコードでないものがあると、`Protocol` の理由 _missing :status_ を持つ `Http2.Error` を発生させる。
-+   entry .requestOf   デコードしたリクエストのブロックと本文のスプリングからの `Http.Request`
-+       `PseudoHeaders.requestOf(headerBlock, body)`：`:method` と `:path` はメソッドとターゲットになり、`:authority` はホストになり（HTTP/1.1 の `Host` ヘッダーと同じくポートは取り除かれる）、他の疑似ヘッダーは取り除かれ、残りのフィールドがリクエストのヘッダーになる。バージョンは 2.0 である。
-+       本文は、リクエストが所有権を受け取る `Stream.Source[Data]` であり、典型的にはストリームの受信 `DATA` フレームの上のものである。
-+       `Tactic[Http2.Error]` を必要とし、`:authority`、`:path`、`:method` を欠くブロックや、`:authority` がホストでないブロックに対して `Protocol` の理由で発生する。
-+       サーバーの役割での `.request` の逆である。
-+   entry .entries   レスポンスのヘッダーブロック：`:status` が先頭で、その後に小文字にしたヘッダー。接続固有のものは除く
-+       `PseudoHeaders.entries(response)`：ステータスコードの数字としての `:status` の後に、小文字にした各ヘッダーが続く。HTTP/2 が禁じているので、`connection`、`keep-alive`、`transfer-encoding`、`upgrade`、`proxy-connection` は取り除かれる。
-+       サーバーの役割での `.response` の逆であり、`ServerConnection#sendHeaders` が送るブロックである。
++         `Tactic[Http2.Error]` を必要とし、どの記号にもマッチしない 30 ビットを超える連続や、
++         8 ビット以上であるかすべてが 1 ではないパディングに対しては、理由 `BadHuffman` で発生する。
++         デコーダーは、入力を半バイトずつ受け取る状態機械である。

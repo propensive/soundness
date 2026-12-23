@@ -1,42 +1,16 @@
 jiku 2 language
 
-@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
-+         Un `Long` opaco: l'offset assoluto nello stream al quale è stato chiamato
-+         `Cursor#mark`. I mark sopravvivono alla compattazione, poiché sono posizioni nello
-+         stream e non indici nel buffer, ma un mark si può prendere solo all'interno di
-+         `Cursor#hold`, che mantiene la sua regione nel buffer. Due mark delimitano un `grab`, un
-+         `clone` o uno `slice`, e `cue` torna a uno di essi. `Mark.Initial` è la posizione zero. I
-+         mark si confrontano per offset. `Mark` è esportato anche a livello di package, come
-+         `zephyrine.Mark`.
-+     entry .Initial   il mark all'inizio dello stream: offset zero
-+     entry .unsafeAt   un mark a un offset assoluto nello stream, che nessuna chiamata a `mark` ha fornito
-+         Prende `using Unsafe`: che una posizione calcolata a partire da un mark sia all'interno
-+         della regione trattenuta lo garantisce solo la parola del chiamante.
-+     entry .comparable   i mark si confrontano e si ordinano per il loro offset assoluto
-+   entry .Offset   una riga e una colonna impacchettate in un unico `Long`, registrate per ogni mark quando la lineazione è attiva
-
-@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
-+         `Offset(line, column)` impacchetta due ordinali in un `Long`; `Cursor#offset(mark)`
-+         recupera l'offset registrato quando è stato preso un mark, così che `cue` ripristini la
-+         riga e la colonna insieme alla posizione. Gli offset si confrontano per il loro valore
-+         impacchettato. `Offset` è esportato anche a livello di package, come
-+         `zephyrine.Offset`.
-+     entry .apply   un offset da una riga e una colonna, entrambe ordinali
-+     entry .comparable   gli offset si confrontano per il loro valore impacchettato
-+   entry .absolute   l'offset assoluto nello stream di un `Mark`, come `Long`
-+   entry .line   la riga di un `Offset`, come ordinale
-+   entry .column   la colonna di un `Offset`, come ordinale
-+   entry .Held   la prova che un hold è aperto, richiesta da `mark`
-+       Un token senza stato: `Cursor#mark` prende un `using Cursor.Held`, che solo
-+       `Cursor#hold` (e `.lookahead`) forniscono, quindi un mark si può prendere solo dove la
-+       compattazione non può scartare la regione marcata. Un'unica istanza serve ogni hold, e non è
-+       pubblica.
-+   entry .unsafeHeld   il token `Cursor.Held` senza un hold, per un parser che tiene aperto un proprio hold
-+       Prende `using Unsafe`. Un parser che apre un solo hold e, dai propri metodi, prende mark, vi
-+       ritorna ed estrae ciò che delimitano non può passare il token a ciascuno come parametro; chi
-+       chiama questo metodo garantisce che un hold è aperto sul cursore con cui il token è usato.
-+   entry .Loader   il tipo del thunk di caricamento: `() => Optional[data]`, un chunk per chiamata e `Unset` alla fine
-+   entry .Filler   una strategia di refill che scrive direttamente nel buffer del cursore, scavalcando il protocollo a chunk
+@ 0 10 0 04175b89fc9f1adc01f182d227b08290
++     Il kernel è un'unica componente, `zephyrine.core`, per la JVM, Scala.js e Scala Native,
++     con la lettura SWAR di parole dietro `Words.load` fornita per piattaforma: `core-jvm` legge
++     una parola attraverso un `VarHandle` su array di byte, `core-portable` con shift e or.
++     Tutto ciò che è nell'elenco delle esportazioni si trova nel modulo ombrello `soundness`, e
++     i package di scelta `lineation` e `parsing` si fondono con quelli propri dell'ombrello.
++     `Region` e `Slate` deliberatamente *non* sono esportati (le loro estensioni inline con
++     tipi dipendenti non sopravvivono ai forwarder delle esportazioni), né lo sono gli interni
++     del kernel `Utf8`, `Words`, `WordLoad`, `Blockpool`, `Handoff` e `Freelist`: questi si
++     raggiungono come `zephyrine.Region`, `zephyrine.Utf8` e così via. Una seconda componente,
++     `zephyrine.layout`, contiene `Structural`, `ByteOrder` e il package di scelta `byteOrders`.
 
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   consuma un certo numero degli elementi che `lend` ha appena mostrato, mantenendo corrette riga e colonna
@@ -46,149 +20,54 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
-+   entry #consume   confronta una stringa letterale elemento per elemento, eseguendo `otherwise` alla prima mancata corrispondenza
-+       Una macro: `cursor.consume(fail())("--")` si espande in un `next()` e un confronto per
-+       ogni carattere del letterale, che deve essere una costante. Ogni carattere è confrontato
-+       *dopo* un `next()`, quindi il cursore deve trovarsi sull'elemento che precede il
-+       letterale quando la si chiama, e si trova sull'ultimo carattere del letterale dopo. Ogni
-+       passo usa `next()`, quindi non è sicura per i byte finali di un messaggio su uno stream
-+       attivo.
-+   entry #mark   la posizione corrente come `Cursor.Mark`, presa all'interno di un hold
-+       Richiede un `Cursor.Held`, che solo `#hold` e `.lookahead` forniscono. Il mark è
-+       contrassegnato con quel token, come `Cursor.Mark in held.type`, e `#cue`, `#grab`, `#slice`,
-+       `#clone` e `#offset` accettano solo un mark dell'hold che ricevono: un mark conservato da un
-+       hold è un errore di tipo in un altro. Quando la lineazione è attiva, la riga e la colonna
-+       sono registrate accanto al mark, in array paralleli senza boxing, così che `#cue` possa
-+       ripristinarle.
-+   entry #offset   la riga e la colonna registrate quando è stato preso un mark, lette all'interno di un hold
-+   entry #cue   riporta il cursore a un mark, ripristinandone la riga e la colonna
-+       Il mark deve essere uno dell'hold corrente, cosa che il suo tipo dice, poiché solo una
-+       regione trattenuta è garantita essere ancora nel buffer. Un metodo a cui viene passato un
-+       mark riceve il token prima di esso:
-+       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
-+   entry #hold   esegue un'azione con il buffer fissato dalla posizione corrente, così che si possano prendere mark
-+       Dall'inizio dell'hold più esterno fino alla sua fine, la compattazione non può scartare
-+       nulla dopo l'inizio dell'hold, quindi ogni mark preso al suo interno è ancora nel buffer;
-+       gli hold annidati condividono il fissaggio esterno. Gli hold sono chiusi, e i mark
-+       rilasciati, quando quello più esterno ritorna. Un hold che si estende su una regione
-+       molto lunga la tiene tutta in memoria.
-
-@ 0 13 0 178dbc27712627a70781c767b66baa38
-+   entry #grab   gli elementi tra due mark, materializzati come un unico valore del mezzo
-+       Un valore vuoto quando i mark coincidono o sono invertiti. Entrambi i mark devono
-+       trovarsi nell'hold corrente.
-+   entry #slice   presta a una lambda la memoria, l'offset e la lunghezza tra due mark, senza copia
-+       La lambda non deve trattenere il riferimento alla memoria, che la compattazione può
-+       invalidare dopo la chiamata. Richiede un `Cursor.Held`, come `#grab`.
-+   entry #clone   copia gli elementi tra due mark in un builder del tipo `Target` del mezzo
-+       Per `Text` il bersaglio è un `java.lang.StringBuilder`, per `Data` un
-+       `ByteArrayOutputStream`. Richiede un `Cursor.Held`, come `#grab`.
-+   entry #take   i successivi `length` elementi come un unico valore, oppure `otherwise` se la sorgente termina prima
-+       Rende presente ogni elemento prima di consumarlo e non esegue mai un refill dopo
-+       l'ultimo, quindi è sicuro per i byte finali di un messaggio su uno stream attivo (la
-+       maschera e poi il payload di un frame WebSocket, che arrivano un byte per chunk). Se lo
-+       stream termina in anticipo, produce `otherwise`.
-
-@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
-+       Un `Int` opaco, esportato da `internal`: un byte senza segno (`0..255`), il codice di un
-+       carattere, o il segnaposto `Datum.End` (`-1`) per un cursore esaurito, l'unico datum non
-+       derivabile da un byte o da un carattere. È distinto da un `Int` grezzo così che l'aritmetica o la
-+       confusione tra byte e caratteri non possano avvenire in silenzio; è un sottotipo di `Int`, quindi
-+       il confronto con un `Byte` o un `Char` è quello degli interi, e compila in un solo `int == int`.
-
-@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
-+       Per esempio `Json is Positionable by JsonPointer to Json.Ast.Position`: `Operand` è il
-+       tipo di percorso, `Result` la `Parse.Format.Position` concreta. Le estensioni uniformi `locate`
-+       e `locateKey` passano attraverso di esso, quindi ogni formato che supporta il tracciamento
-+       espone la ricerca delle posizioni allo stesso modo. Un valore analizzato senza
-+       `parsing.trackPositions` nell'ambito non porta posizioni, e ogni ricerca dà `Unset`.
-+   entry #Result   il tipo di posizione in cui si risolve il formato, una `Parse.Format.Position`
-+   entry #locate   la posizione del nodo indirizzato da un percorso, oppure `Unset`
-+   entry #locateKey   la posizione della chiave che corrisponde all'ultimo segmento del percorso, oppure `Unset`
-
-@ 2 1 0 1acfa25cbad7d3570f7b11788e2542c5
-+   entry .Format   il nome di un formato analizzato e i tipi di posizione e di problema che portano i suoi errori di parsing
-
-% 3 1 0 1b58111a665654ca0b6ca2ea97d74bf9
-
-@ 4 3 0 0540dcf8766fa67f13f3a6159bd16c84
-+         Ogni oggetto formato (il `Json` di jacinta, il `Tel` di stratiform, …) è un `Parse.Format`, che
-+         nomina i suoi tipi `Position` (dove nel sorgente) e `Issue` (che cosa non andava) perché
-+         `Parse.Error` possa riportare `the JSON was not valid at line 3, column 7 because …` in modo
-+         uniforme.
-
-% 7 1 0 1bd7be9794829aad16c17b441e216233
-
-@ 8 1 0 034556d1e87a25de008b959ed51d9ba3
-+     entry .Position   dove nel sorgente è stato trovato un errore
-
-% 9 1 0 0d54e64cc0be80f90d8b2ad3d6064b6d
-
-@ 10 12 0 03dfd5ff9fdbcb691eb949f96a036067
-+           `describe` rende la posizione; `offset` e `length`, entrambi `Unset` per default, danno
-+           un intervallo di caratteri; e `span` è lo `Span` uniforme esposto dall'API pubblica degli
-+           errori, costruito da offset e lunghezza a meno che un'implementazione che tiene traccia
-+           delle righe non lo ridefinisca.
-+       entry #describe   la posizione, resa come testo
-+       entry #offset   l'offset in caratteri, se noto
-+       entry #length   la lunghezza dell'intervallo interessato, se nota
-+       entry #span   la posizione come `Span`
-+     entry .Issue   che cosa non andava nell'input
-+       entry #describe   il problema, come messaggio
-+     entry #name   il nome del formato, come appare in un messaggio di errore
-+     entry #Position   il tipo di posizione del formato
-+     entry #Issue   il tipo di problema del formato
-
-@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
-+       Prende il nome dallo stato dei dati e non da chi lo solleva: lo riportano il pull di uno
-+       `Stream.Source` e gli `Streamable`, `Writable` e `Sink` di turbulence, quindi sta accanto a
-+       `Stream` e `Stream.Source`. turbulence lo riesporta, quindi `Truncation` si risolve sia con
-+       `import soundness.*` sia con `import turbulence.*`.
-+   entry .Error   errore `↯/s.60.1`: _the stream was cut prematurely after `total`_
-+     entry #total   quanto era stato consegnato quando lo stream è stato interrotto
-
-@ 2 1 0 09743bd8e440baa20b66e8c9160e1aac
-+   entry .Source   una sorgente di stream rimaterializzabile: ogni pull conia un endpoint nuovo ed esclusivo sullo stesso contenuto
-
-% 3 1 0 172ec219ff6e47050adba664f4ed1892
-
-@ 4 8 0 034ff9d27122620c14e0c96e22ed04f2
-+         Uno `Stream` si legge una volta; uno `Stream.Source[medium]` si può tirare un numero
-+         qualsiasi di volte, e ogni `apply()` dà un nuovo stream sullo stesso contenuto. È un trait
-+         e non un tipo funzione perché una lambda non può coniare come risultato una capability con
-+         ambito nuova, mentre il risultato di un metodo viene ridefinito di livello a ogni punto di
-+         chiamata; e poiché `apply` prende una `Tactic[Truncation.Error]` (il pull è il punto in
-+         cui si riporta una sorgente interrotta), una lambda non si converte in una sorgente.
-+         `Stream.Source(expression)` crea una sorgente che valuta di nuovo l'espressione a ogni
-+         `apply()`; si fornisca l'argomento di tipo, come `Stream.Source[Data](…)`, dove il solo
-+         tipo atteso non lo determina. Funziona anche una classe anonima.
-
-% 13 2 0 08f71af4f9c13bb11f846562ac37d715
-
-% 15 1 0 1372d76869ce26fa06e5acf2c568b6f1
-
-% 17 1 0 0272636fb110383811cfad8e168c2c0f
-
-% 19 1 0 05bcdb0c774f214a1300a7425e36c274
-
-% 20 1 0 19695866179e1091081830a78c21a006
+@ 0 41 0 09893bd6f81713c4042baf623247d108
++   entry .bytes   `Data is Addressable`: byte in uno `scala.Array[Byte]`, costruiti da un `ByteArrayOutputStream`
++       Espone il suo array sottostante (`#backing`), quindi un chunk `Data` è prestato a un
++       cursore, a uno stream o a un conduit per riferimento, mai copiato, e `assemble` unisce i
++       pezzi con una sola copia.
++   entry .text   `Text is Addressable`: caratteri in uno `scala.Array[Char]`, costruiti da un `java.lang.StringBuilder`
++       Una `String` non è un `char[]`, quindi un chunk di testo non ha una memoria sottostante
++       esponibile e viene copiato in un buffer; `assemble` unisce i pezzi attraverso
++       `String.join`, dimensionando esattamente il risultato.
++   entry .boxed   `Array[element]^{} is Addressable` per qualsiasi tipo di elemento riferimento con un `ClassTag`
++       Il mezzo dei record: un chunk è un array congelato di record, la memoria di lavoro uno
++       `scala.Array[AnyRef]` cancellato, e il credito conta i record (`Substrate.Boxes`).
++       L'elemento deve cancellarsi in un tipo riferimento, e il `ClassTag` rende i chunk
++       materializzati veri `element[]`. Gli elementi `Text` e `Data`, che non sono `<: AnyRef`,
++       hanno le istanze dedicate `.texts` e `.frames`.
++   entry .texts   `Array[Text]^{} is Addressable`: chunk di record di testo (righe, token)
++   entry .frames   `Array[Data]^{} is Addressable`: chunk di record di byte (frame, messaggi)
++   entry #Storage   il tipo del buffer mutabile: `scala.Array[Byte]`, `scala.Array[Char]` o `scala.Array[AnyRef]`
++   entry #empty   il valore vuoto del mezzo
++   entry #substrate   come la memoria è rappresentata fisicamente, perché `Buffering` dimensioni i buffer
++   entry #blank   un builder nuovo, dimensionato secondo un suggerimento
++   entry #build   il valore che contiene un builder
++   entry #length   il numero di elementi in un valore
++   entry #address   l'elemento a un ordinale di un valore
++   entry #clone   copia in un builder gli elementi di un valore tra due ordinali, inclusi
++   entry #grab   gli elementi di un valore tra due ordinali, come nuovo valore
++   entry #allocate   conia un buffer nuovo ed esclusivo di `size` elementi
++   entry #storageSize   la capacità di un buffer
++   entry #storageAddress   l'elemento a un indice di un buffer
++       Si cancella in una chiamata di interfaccia che restituisce `Object` più un unboxing quando
++       l'istanza non è risolta a tempo di compilazione, ed è per questo che i cicli critici
++       convertono invece il buffer una sola volta.
++   entry #storageUpdate   scrive un elemento in un buffer esclusivo a un indice
++   entry #append   aggiunge un elemento a un builder
++   entry #copyChunk   copia `len` elementi di un valore, da un offset, in un buffer a un offset
++   entry #transfer   copia `len` elementi da un buffer a un altro
++   entry #materialize   un nuovo valore di `len` elementi copiati da un buffer a un offset
++   entry #cloneStorage   copia in un builder `len` elementi di un buffer a un offset
++   entry #assemble   unisce pezzi di dimensione esatta, in ordine, in un unico valore della loro lunghezza totale
++       L'operazione terminale di `memoize`: il predefinito copia attraverso una memoria nuova e
++       `materialize`; `Data` e `Text` lo sovrascrivono per copiare una sola volta.
++   entry #backing   la memoria propria del valore, quando il mezzo è immutabile e la sua rappresentazione è il suo `Storage`
++       `Data` restituisce il suo array; `Text` restituisce `Unset`, e i chiamanti copiano. Una
++       memoria sottostante esposta non deve mai essere scritta: un cursore costruito su di essa
++       è statico, e uno stream che ne presta una riporta `regionStable`.
 
 @ 21 0 0 19695866179e1091081830a78c21a006
 +     entry .apply   `Stream.Source(expression)`: una sorgente in cui ogni pull valuta l'espressione per un nuovo stream
 
 @ 21 2 0 00467d176c4206001176e7e85581eaea
 +     entry #apply   un nuovo stream sul contenuto, che solleva `Truncation.Error` se viene interrotto
-
-@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
-+       Non destinato all'uso diretto: `Credit` e `Datum` vengono esportati da qui nel package
-+       `zephyrine`, e `consume` è la macro dietro `Cursor#consume`.
-+   entry .Credit   il tipo della domanda; vedi `zephyrine.Credit`
-+     entry .apply   un credito di `count` elementi
-+     entry .count   il numero di elementi che il credito concede, come `Long`
-+   entry .Datum   il tipo dell'elemento osservato in anticipo; vedi `zephyrine.Datum`
-+     entry .End   il segnaposto per un cursore esaurito
-+     entry .apply   solleva un byte senza segno, o un char, in un `Datum`
-+     entry .asInt   l'`Int` sottostante; ovunque trapeli, la distinzione va persa
-+     entry .isEnd   se il cursore che ha prodotto questo datum era esaurito
-+   entry .consume   la macro dietro `Cursor#consume`: un `next()` e un confronto per ogni carattere del letterale

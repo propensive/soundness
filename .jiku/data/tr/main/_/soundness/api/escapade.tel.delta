@@ -1,0 +1,90 @@
+jiku 2 language
+
+@ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
++         label İçine yerleştirilmiş renkli bir aralık
+
+@ 0 5 0 08299928e90086cf0a325a6ea528572b
++         Bir `anticipation.Builder[Teletype]`; `Teletype.textual.builder`'ın döndürdüğü ve
++         teletype'lar için `Text.build` tarzı oluşturmanın kullandığı şeydir: `Teletype.Builder().build` içinde,
++         `append` bir `Teletype`, bir `Text` (stilsiz) ya da bir `Char` ekler ve sonuç
++         yararlı olduğu yerde bloklara sıkıştırılır. Parçalar eklendikçe köprüler ve eklemeler
++         yeni konumlarına kaydırılır.
+
+@ 0 3 0 0d00f2b0ab537ae113ca508b80c49fff
++     İnterpolatör bir makrodur: aynı `Ansi.Runtime` durum makinesini, parantez hatalarını bulmak için
++     derleme zamanında sabit parçalar üzerinde çalıştırır ve çalışma zamanında
++     `Teletype`'ı oluşturan bir `Ansi.Runtime.parse` ve `insert` çağrıları dizisi üretir.
+
+@ 0 3 0 0584ef4ada5766c401aa8467591d5aef
++ entry .Bold   bir aralığı kalınlaştıran işaretçi: `e"$Bold(text)"` (SGR 1)
++     `Stylize[Bold.type]` örneği (`Ansi.bold`) `bold`'u ayarlayan bir nesne;
++     ayar geçerli `TextStyle` içinde yapılır. Düz bir `Termcap` üzerinde hiçbir çıktı üretmez.
+
+@ 0 36 0 10c18ea6fb886102031affe724ee2032
++   entry .Transform   bir `TextStyle -> TextStyle` fonksiyonu: bir `Stylize` örneğinin ürettiği şey
++   entry .strip   her ANSI kaçış dizisi kaldırılmış metin
++       `\e[` ve ardından parametreler ile `@`–`~` aralığında bir son bayt ile eşleşir ve her
++       eşleşmeyi silerek yazdırılacak olan karakterleri bırakır. `unstyled` genişletmesi
++       genellikle tercih edilir: yalnızca tam CSI dizileriyle eşleşir (`csi.pattern`).
++   entry .escape   `Escape` için `Stylize` örneği: ham çift aralığın etrafına eklenir
++   entry .chromatic   herhangi bir `Chromatic` renk için `Stylize` örneği: aralığın ön planı
++       `e"${WebColors.Red}(text)"` metni `Fg` sarmalayıcısı olmadan kırmızıya boyar; bir `rgb"…"` sabiti
++       ya da bir `Chroma` da aynı şekilde çalışır.
++   entry .bg   `Bg` için `Stylize` örneği: aralığın arka planı
++   entry .fg   `Fg` için `Stylize` örneği: aralığın ön planı
++   entry .bold   `Bold` için `Stylize` örneği
++   entry .italic   `Italic` için `Stylize` örneği
++   entry .underline   `Underline` için `Stylize` örneği
++   entry .strike   `Strike` için `Stylize` örneği
++   entry .conceal   `Conceal` için `Stylize` örneği
++   entry .reverse   `Reverse` için `Stylize` örneği
++   entry .faint   `Faint` için `Stylize` örneği
++   entry .doubleUnderline   `DoubleUnderline` için `Stylize` örneği
++   entry .blinkSlow   `BlinkSlow` için `Stylize` örneği
++   entry .blinkFast   `BlinkFast` için `Stylize` örneği
++   entry .overline   `Overline` için `Stylize` örneği
++   entry .hyperlink   `Hyperlink` için yerine koyma: aralık bir OSC 8 bağlantısı olur
++       Bir `Stylize` gibi `esc` etiketini taşır, bu yüzden ardından gelen parantez bir aralık açar; ancak aralık
++       bir stil çerçevesi değil bir bağlantı çerçevesidir.
++   entry .Input   `e"…"` içine yapılan bir yerine koymanın dönüştüğü şey: metin, işaretleme, ham bir kaçış çifti ya da bir köprü
++       Dört durumlu bir enum. `TextInput(text: Teletype)` metin olarak gösterilen bir değerdir; stili
++       geçerli stilin altında birleştirilerek eklenir; `Markup(transform: Transform)`,
++       bir sonraki karakter bir aralık açıp açmadığına karar verene kadar bekleyen bir `Stylize` değeridir;
++       `Escape(on: Text, off: Text)` — `Escape` paket takma adının adlandırdığı tür — ham bir
++       çifttir; `Hyperlink(url: Text)` bir bağlantı açar. `Runtime.insert` bunlardan birini bir `State`'e verir.
++   entry .Pending   ardından bir parantez gelip gelmediğini görmeyi bekleyen bir işaretleme, bağlantı ya da kaçış yerine koyması
++       Ayrıştırıcının tek belirteçlik ileri bakışı, bir enum olarak: `Style(transform)`, `Link(url)` ya da
++       `Escape(on, off)`. Bir sonraki karakter onu çözer — açılış parantezi bir çerçeve iter,
++       ters eğik çizgi onu iptal eder, diğer her şey onu çevreleyen aralığın geri kalanına uygular.
++   entry .Frame   ayrıştırıcının yığınındaki açık bir aralık, onu kapatacak parantezle birlikte
+
+@ 0 3 0 1934e57a30138063146af9984b82884a
++         `e"…"` makrosunun çağrılarını ürettiği ve parantez hatalarını bulmak için derleme zamanında
++         sabit parçalar üzerinde de çalıştırdığı fonksiyonlar. Her biri `State`'i alır, onu değiştirir ve
++         döndürür; böylece çağrılar zincirlenir.
+
+@ 0 5 0 0dce573a45da18421ae11885cb89595f
++         İletisi `#detail` olan bir `Exception`. `e"…"` makrosu
++         ayrıştırıcıyı derleme zamanında çalıştırır ve aynı ayrıntıyı bir derleme hatası olarak bildirir; bu yüzden
++         çalışma zamanında yalnızca `Runtime` doğrudan yürütüldüğünde ortaya çıkar.
++     entry #detail   neyin yanlış olduğu, bir `Message` olarak
++   entry .Escapes   her stil özniteliğinin bir kaçış dizisi olarak nasıl yazıldığı: trait ve `Standard` SGR yazımı
+
+% 0 1 0 1e63c14820b387401f1ea643d6c0587b
+
+% 0 3 0 1ac3688bb829290f146de90f719a8c4a
+
+% 0 1 0 0c0684e088166f7909a1032941fa3289
+
+% 0 2 0 09c156ca2cefd3bf1b7d94fad5d3e3bb
+
+@ 0 9 0 040696ef7ef377370baafb2332e3de30
++       Doğrudan kullanım için değildir: nesne, makronun ve opak türlerin
++       kararlı bir yuvası olsun diye vardır. `CharSpan` ve `StyleWord` buradan `escapade`
++       paketine dışa aktarılır ve oradaki sayfaları tam açıklamayı içerir.
++   entry .eMacro   `e"…"`'nin arkasındaki makro: parantezleri derleme zamanında denetler ve çalışma zamanı ayrıştırmasını üretir
++       Sabit parçaları okur, her yerine koymanın türü için bir `Insertion[Ansi.Input, T]` celbeder,
++       derleme zamanında parçalar üzerinde `Ansi.Runtime`'ı çalıştırır, böylece kapatılmamış bir aralık bir
++       derleme hatası olur ve eşdeğer `parse` ve `insert` çağrıları zincirini
++       `complete` ile bitirerek yerleştirir. Bir işaretleme yerine koymasından önceki `\\` tüketilir ve işaretleme atlanır.
++   entry .CharSpan   bir `Long` içinde yarı açık bir konum aralığı; bkz. `escapade.CharSpan`

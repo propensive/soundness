@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 1f71c649eaafdb11055cb140ce58a314
++ Sob `codecs.direct`, um tipo que deriva `Protobuf.Direct` usa as instâncias que gerou uma única
++ vez, em vez de gerá-las de novo a cada uso, o que tornaria a compilação mais lenta. Os resultados são
++ os mesmos por qualquer das rotas. Só a velocidade difere, e as posições informadas nos erros.
+
+@ 0 4 0 110bc7f43e03c74e07496d4ad7440160
++ `codecs.strict` é `codecs.direct` para o código que não pode recorrer a um fallback. Um
++ `read[Person in Protobuf]` ou um `in[Data over Protobuf]` sobre um tipo sem codec direto é um erro
++ de compilação que nomeia o tipo. `in[Protobuf]` nomeia o próprio valor de transmissão, e não é
++ restrito.

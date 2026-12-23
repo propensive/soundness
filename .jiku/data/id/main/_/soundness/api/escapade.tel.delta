@@ -1,0 +1,96 @@
+jiku 2 language
+
+@ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
++         label Sebuah rentang berwarna, bersarang di dalamnya
+
+@ 0 5 0 08299928e90086cf0a325a6ea528572b
++         Sebuah `anticipation.Builder[Teletype]`, yaitu yang dikembalikan `Teletype.textual.builder` dan
++         yang dipakai konstruksi bergaya `Text.build` untuk teletype: di dalam
++         `Teletype.Builder().build`, `append` menambahkan sebuah `Teletype`, sebuah `Text` (tanpa
++         gaya), atau sebuah `Char`, dan hasilnya dimampatkan menjadi deret bila hal itu membantu.
++         Hyperlink dan sisipan digeser ke posisi barunya seiring potongan-potongan disambungkan.
+
+@ 0 3 0 0d00f2b0ab537ae113ca508b80c49fff
++     Interpolator ini adalah makro: ia menjalankan mesin keadaan `Ansi.Runtime` yang sama atas
++     bagian-bagian literal pada waktu kompilasi untuk menemukan galat kurung, dan menghasilkan
++     rangkaian panggilan `Ansi.Runtime.parse` dan `insert` yang membangun `Teletype` pada waktu
++     eksekusi.
+
+@ 0 3 0 0584ef4ada5766c401aa8467591d5aef
++ entry .Bold   penanda yang menebalkan sebuah rentang: `e"$Bold(text)"` (SGR 1)
++     Sebuah object yang instans `Stylize[Bold.type]`-nya (`Ansi.bold`) menyetel `bold` pada
++     `TextStyle` yang sedang berlaku. Pada `Termcap` polos ia tidak dirender menjadi apa pun.
+
+@ 0 36 0 10c18ea6fb886102031affe724ee2032
++   entry .Transform   fungsi `TextStyle -> TextStyle`: hasil dari sebuah instans `Stylize`
++   entry .strip   teks dengan setiap escape sequence ANSI dihapus
++       Mencocokkan `\e[` yang diikuti parameter dan sebuah byte akhir dalam rentang `@`–`~`,
++       lalu menghapus setiap kecocokan, sehingga tersisa karakter-karakter yang semestinya
++       dicetak. Ekstensi `unstyled` biasanya lebih baik: ia hanya mencocokkan sequence CSI yang
++       lengkap (`csi.pattern`).
++   entry .escape   instans `Stylize` untuk `Escape`: pasangan mentahnya disisipkan di sekeliling rentang
++   entry .chromatic   instans `Stylize` untuk warna `Chromatic` apa pun: latar depan rentang
++       `e"${WebColors.Red}(text)"` mewarnai teks dengan merah tanpa pembungkus `Fg`; literal
++       `rgb"…"` atau sebuah `Chroma` bekerja dengan cara yang sama.
++   entry .bg   instans `Stylize` untuk `Bg`: latar belakang rentang
++   entry .fg   instans `Stylize` untuk `Fg`: latar depan rentang
++   entry .bold   instans `Stylize` untuk `Bold`
++   entry .italic   instans `Stylize` untuk `Italic`
++   entry .underline   instans `Stylize` untuk `Underline`
++   entry .strike   instans `Stylize` untuk `Strike`
++   entry .conceal   instans `Stylize` untuk `Conceal`
++   entry .reverse   instans `Stylize` untuk `Reverse`
++   entry .faint   instans `Stylize` untuk `Faint`
++   entry .doubleUnderline   instans `Stylize` untuk `DoubleUnderline`
++   entry .blinkSlow   instans `Stylize` untuk `BlinkSlow`
++   entry .blinkFast   instans `Stylize` untuk `BlinkFast`
++   entry .overline   instans `Stylize` untuk `Overline`
++   entry .hyperlink   substitusi untuk `Hyperlink`: rentangnya menjadi tautan OSC 8
++       Diberi label `esc` seperti sebuah `Stylize`, sehingga kurung setelahnya membuka rentang,
++       tetapi rentang itu adalah frame tautan, bukan frame gaya.
++   entry .Input   wujud substitusi ke dalam `e"…"`: teks, markup, pasangan escape mentah, atau hyperlink
++       Sebuah enum dengan empat case. `TextInput(text: Teletype)` adalah nilai yang ditampilkan
++       sebagai teks, ditambahkan dengan gayanya digabungkan di bawah gaya yang berlaku;
++       `Markup(transform: Transform)` adalah nilai `Stylize`, yang tertunda hingga karakter
++       berikutnya menentukan apakah ia membuka rentang; `Escape(on: Text, off: Text)` — tipe
++       yang dinamai oleh alias paket `Escape` — adalah pasangan mentah; `Hyperlink(url: Text)`
++       membuka tautan. `Runtime.insert` memberikan salah satunya kepada sebuah `State`.
++   entry .Pending   substitusi markup, tautan, atau escape yang menunggu apakah ada kurung yang mengikutinya
++       Lookahead satu token milik parser, sebagai enum: `Style(transform)`, `Link(url)` atau
++       `Escape(on, off)`. Karakter berikutnya menentukannya — kurung pembuka mendorong sebuah
++       frame, garis miring terbalik membatalkannya, dan karakter lain apa pun menerapkannya pada
++       sisa rentang yang melingkupinya.
++   entry .Frame   rentang terbuka di tumpukan parser, dengan kurung yang akan menutupnya
+
+@ 0 3 0 1934e57a30138063146af9984b82884a
++         Fungsi-fungsi yang pemanggilannya dikeluarkan oleh makro `e"…"`, dan yang juga
++         dijalankannya pada waktu kompilasi atas bagian-bagian literal untuk menemukan galat
++         kurung. Masing-masing menerima `State`, memutasinya, dan mengembalikannya, sehingga
++         pemanggilannya dapat dirangkai.
+
+@ 0 5 0 0dce573a45da18421ae11885cb89595f
++         Sebuah `Exception` yang pesannya adalah `#detail`. Makro `e"…"` menjalankan parser
++         pada waktu kompilasi dan melaporkan detail yang sama sebagai galat kompilasi, sehingga
++         pada waktu eksekusi eksepsi ini hanya muncul bila `Runtime` digerakkan secara langsung.
++     entry #detail   apa yang salah, sebagai `Message`
++   entry .Escapes   bagaimana setiap atribut gaya dieja sebagai escape sequence: trait-nya, dan ejaan SGR `Standard`
+
+% 0 1 0 1e63c14820b387401f1ea643d6c0587b
+
+% 0 3 0 1ac3688bb829290f146de90f719a8c4a
+
+% 0 1 0 0c0684e088166f7909a1032941fa3289
+
+% 0 2 0 09c156ca2cefd3bf1b7d94fad5d3e3bb
+
+@ 0 9 0 040696ef7ef377370baafb2332e3de30
++       Bukan untuk dipakai langsung: objek ini ada agar makro dan tipe-tipe opaque memiliki
++       tempat yang stabil. `CharSpan` dan `StyleWord` diekspor dari sini ke paket `escapade`,
++       dan halaman keduanya di sana memuat penjelasan lengkapnya.
++   entry .eMacro   makro di balik `e"…"`: memeriksa kurung pada waktu kompilasi dan mengeluarkan penguraian waktu eksekusi
++       Membaca bagian-bagian literal, men-summon `Insertion[Ansi.Input, T]` untuk tipe setiap
++       substitusi, menjalankan `Ansi.Runtime` atas bagian-bagian itu pada waktu kompilasi
++       sehingga rentang yang tidak ditutup menjadi galat kompilasi, lalu men-splice rangkaian
++       pemanggilan `parse` dan `insert` yang setara, yang diakhiri dengan `complete`. `\\` di
++       depan substitusi markup dikonsumsi dan markup-nya dilewati.
++   entry .CharSpan   rentang posisi setengah terbuka dalam sebuah `Long`; lihat `escapade.CharSpan`

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 07af476e0cb7d5ea1816015e20efc4d8
++     A biblioteca é o source set único `monotonous.core`, que compila para a JVM, o
++     Scala.js e o Scala Native. Tudo é exportado para o guarda-chuva `soundness`, e os seus
++     pacotes `alphabets` e `performanceTuning` fundem-se com os do próprio guarda-chuva.

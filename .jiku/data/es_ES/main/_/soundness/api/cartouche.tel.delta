@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0000d6ff249225cb1f88c7d9a3fe3342
++ entry .avoid   declara obstáculos sobre los que no puede colocarse ningún rótulo, dentro de un cuerpo de `arrange`
++     Toma cualquier número de `Obstacle`: un `Obstacle.Box` para una barra o una leyenda de
++     gráfico, un `Obstacle.Line` para cada segmento de una línea trazada, un `Obstacle.Disc`
++     para un marcador; y los añade a la colocación. Necesita el `Arranger.Pass` que proporciona
++     `arrange`; solo cuentan las llamadas de la primera ejecución.

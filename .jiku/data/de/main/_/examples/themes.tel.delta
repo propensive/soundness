@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 19f2966551fe76e30724324611267ebf
++       Typen, die sich wie Wendungen lesen: `Person is Encodable in Json`, `Path on Linux`,
++       `Text raises Parse.Error`. Dieselben wenigen Wörter, `is`, `in`, `on`, `of`, `by` und
++       `raises`, werden von jeder Bibliothek verwendet.
+
+@ 0 3 0 005f0a77a1e66ec10f5118eddb440e1a
++       Ein Name für eine Operation, worauf sie auch angewandt wird. `read`, `as`, `serialize`, `in`
++       und `digest` nehmen den gewünschten Typ als Parameter, und eine Typklasse liefert die
++       Implementierung.

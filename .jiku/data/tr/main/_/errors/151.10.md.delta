@@ -1,14 +1,5 @@
 jiku 2 language
 
-! Raised at compile time by Phalanx's `simd` macro when the `Simd.Backend` in scope is not
-! one which can decide the loop's code.
 @ 0 2 0 145b36944790ae430f8b27a67643390d
 + Phalanx'ın `simd` makrosu tarafından, kapsamdaki `Simd.Backend` döngünün kodunu belirleyebilecek
 + bir arka uç olmadığında derleme zamanında bildirilir.
-
-@ 0 5 0 0a2d679557e1d8931beb3f0f6c3ca41d
-+ Bir döngü yazıldığı yerde, orada kapsamda olan arka uç için derlenir; bu yüzden arka uç, türüyle
-+ `simdBackends` içindeki üç arka uçtan biri olmalıdır: `Simd.Backend` türündeki bir `using` parametresi
-+ ancak döngü çalışırken bilinir. Ayrıca `simdBackends.jdkIncubatorVector`
-+ yalnızca JVM'nin vektör komutlarını üretir, bu yüzden Scala.js ya da Scala Native için derlenen
-+ bir döngünün arka ucu olamaz.

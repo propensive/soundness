@@ -1,91 +1,53 @@
 jiku 2 language
 
-@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
-+         Bir `Dialect`'in üye türlerini tanımlamak için kullandığı `enum`. `Named(name)` düz bir türdür
-+         (`int`, `string`, `Play`); `Union(members)` alternatiflerin bir birleşimidir (isteğe bağlı bir WIT
-+         değeri `Union(List(Named("string"), Named("none")))`'dur); `Applied(constructor,
-+         arguments)` ise TypeScript'in `Map<number, string>`'i, WebIDL'in
-+         `sequence<T>`'si, WIT'in `list<T>`, `option<T>`, `result<ok, err>` ve `tuple<…>`'i ile
-+         C lehçesinin `ptr<T>`, `const<T>`, `array<T, n>` ve `fn<result, params…>`'i gibi jenerik bir uygulamadır. Makrolar
-+         bunları türlere eşler: bir `Named`'i kendi literal türüne, bir `Union`'ı literal
-+         türlerin bir birleşimine ve bir `Applied`'ı `constructor over arguments`'a.
-+     entry #text   kaynak olarak yazılmış tür: `Map<number, string>`, `string|undefined`
-+   entry #expr   bu gezinmenin oluşturduğu ifade
-+       `Foreign.Expression` ağacı: bir kök için `Reference`, bir üye için `Select`, bir
-+       uygulama için `Apply`, bir öğe için `Index`. Bir testin incelediği ve bir ekosistemin
-+       çalışma zamanının gösterdiği ya da yürüttüğü şey budur.
-+   entry #selectDynamic   `foreign.member`: bildirilmiş bir alanı ya da sıfır parametreli bir metodu seçer
-+       `Dynamic` üzerinden ulaşılan transparent inline bir makro. Üye, alıcının yabancı türünde
-+       aranır; sonuç, üyenin bildirilen türünden bir `Foreign`'dır ve
-+       `Origin` ile `Locus` aktarılır. Bir alan da sıfır parametreli bir metot da yalın olarak
-+       seçilebilir — `` `get-random-u64` `` gibi parametresiz bir WIT fonksiyonu seçilir ve ardından
-+       boş bir argüman listesi olmadan `call` edilir — ama parametreli bir metot uygulanmalıdır:
-+       _xenophile: greet is a method of Play and must be called with arguments_. Bilinmeyen bir ad
-+       _xenophile: the foreign type Play has no member nonexistent_ hatasıdır.
-+   entry #applyDynamic   `foreign.method(args…)`: bildirilmiş bir metodu yabancı türlü argümanlara uygular
-+       `Dynamic` üzerinden ulaşılan transparent inline bir makro. Her argüman bir `Foreign from
-+       Origin`'dir — aynı ekosistemden bir gezinme ya da `.converter` ile dönüştürülmüş bir Scala
-+       değeri — ve `Topic`'i bildirilen parametre türüne karşı kapsama yoluyla
-+       denetlenir. Argüman sayısı eşleşmelidir (_xenophile: greet expects 1 arguments, not 2_),
-+       argümanlar bir diziden yayılmak yerine doğrudan yazılmalıdır ve sonuç, metodun
-+       bildirilen sonucuyla türlendirilir. Bir alanı metotmuş gibi seçmek
-+       _xenophile: scene is not a method of Play_ hatasıdır.
-+   entry #apply   `foreign(index)`: dizi türlü yabancı bir değerin bir öğesi
-+       `Dynamic`'e göre öncelikli gerçek bir `apply`; bu yüzden `tags(0)` burada çözümlenir.
-+       Alıcının konusu dizi kurucularından biri olmalıdır — WebIDL `sequence` ve
-+       `FrozenArray`, TypeScript `Array` ve `ReadonlyArray`, WIT `list` — ve tek bir öğe türüne
-+       uygulanmış olmalıdır; sonuç o öğe türünden bir `Foreign`'dır. İndeks bir
-+       `Int` ya da bir `Ordinal`'dır; bu yüzden `tags(Prim)` birincisidir. Diğer her alıcı _xenophile:
-+       this foreign type is not an indexable array type_ hatasıdır. Bir dizinin ayrıca,
-+       `Dialect#length`'inin türünü belirttiği yerde bir `length`'i vardır, başka hiçbir üyesi yoktur:
-+       birini seçmek _a foreign sequence has a length, and is indexed, but has no member …_ hatasıdır.
+@ 0 25 0 12d88adc8b1a476d1044d755b3b67261
++       `Interoperable`, `Constructible`, `Materializer` ve `call`. Platformdan bağımsızdır: JVM, Scala.js ve Scala
++       Native için derlenir ve hiçbir ekosisteme ya da arka uca bağlı değildir (ikisine de derleme
++       zamanında, bir `Ecosystem`'in kaydettiği adlar üzerinden yansıma yoluyla ulaşılır).
++     - `xenophile.cffi` — C ön ucu: `Interoperable` işaretleyicileriyle birlikte `Native` ekosistemi,
++       `CHeader` ayrıştırıcısı ve lehçesi ile opak ham işaretçi `Address`.
++       Platformdan bağımsızdır.
++     - `xenophile.native` — C için JVM arka ucu: `PanamaInvoke` ile Panama destekli
++       `ForeignLibrary` (kütüphane yükleme ve sembol çözümleme) ve `ForeignBuffer` (elle
++       yönetilen yabancı bellek).
++     - `xenophile.scalanative` — C için Scala Native arka ucu `Native.Invoke` ve aynı yüzeyi
++       `dlopen`/`dlsym` ve `malloc` üzerinden sunan, `ForeignLibrary` ile `ForeignBuffer`'ın Scala
++       Native ikizleri. Bir derleme `xenophile.native`'e *ya da*
++       `xenophile.scalanative`'e bağlıdır, asla ikisine birden değil; C ekosistemi ikisini de adlandırır
++       ve `call` hangisini bulursa onu kullanır.
++     - `xenophile.wit` ve `xenophile.wasm` — `Wit` ekosistemi ve `Wit.Dialect` ile Wasm arka ucu:
++       `Wasm.Invoke`, kodekleriyle birlikte `Wasm` aktarma biçimi ve WIT kaynakları, varyantları ve
++       sonuçları için `Wasm.Handle`, `Wasm.Case`, `Wasm.Variant` ve `Wasm.Error`.
++     - `xenophile.typescript`, `xenophile.webidl` ve `xenophile.js` — lehçeleriyle birlikte `Typescript`
++       ve `WebIdl` ekosistemleri ile `Js.Invoke` ve `Js` biçimi; yani ikisinin paylaştığı Scala.js
++       arka ucu.
++     - `xenophile.kotlin` — `Kotlin` ekosistemi (`Kotlin.Dialect`'i bildirimleri bir dosyadan değil,
++       derleme sınıf yolundaki sınıf dosyalarından okur), `Kotlin.Invoke` ve canlı bir Kotlin ya da Java
++       değerini saran `Facade`; bu sayede `make[kotlin.text.Regex](t"[0-9]+")` üzerinde
++       doğrudan, statik türlü JVM çağrılarıyla gezinilir. `companion`, `singleton` ve
++       `enumEntry` diğer Kotlin bildirim çeşitlerine ulaşır.
 
-@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
-+   entry #updateDynamic   `foreign.member = value`: bir yabancı değerin bir özniteliğine atama yapar
-+       Çağrıldığında yapılan bir gezinmenin aksine, bir atama hemen yapılır. Üye,
-+       tanımların salt okunur kılmadığı bir öznitelik olmalıdır ve değer, bir argüman gibi,
-+       özniteliğin türüne karşı denetlenir.
-+   entry #narrow   `foreign.narrow["HTMLElement"]`: olabileceği daha belirli bir tür olarak değer
-+       Tür, alıcının türünün seçeneklerinden biri ya da onlardan birinden kalıtım alan bir tür
-+       olmalıdır. Program çalıştığında değerin o türden olduğunu hiçbir şey denetlemez.
-+       Bulunmayabilen bir değer yine de bulunmayabilir.
-+   entry #present   bulunmayabilen bir değerin mevcut olup olmadığı, yabancı bir boolean olarak
-+   entry #absent   bulunmayabilen bir değerin yok olup olmadığı, yabancı bir boolean olarak
-+   entry #or   bulunmayabilen bir değer ya da onun yerine bir başkası
-+       Tanımların türünü boş değer alabilir kıldığı bir değerin konusu, mevcut olduğunda sahip
-+       olduğu türün `Optional[…]`'ıdır ve `or`, `let` ya da `lay` bulunmadığında ne yapılacağını
-+       söyleyene dek o türün hiçbir üyesine sahip değildir. Hiçbir zaman yok olmayan bir alıcı bir derleme hatasıdır.
-+       Argümanda beklenen bir promise de öyledir, _a promise which is waited for in what `or`
-+       gives in place of an absent value is waited for whether or not the value is absent_:
-+       promise'in kendisi verilir ya da değer `call` ile okunup bir koşullu ifadede seçilir.
-+   entry #let   mevcut olduğu yerde, bir fonksiyonun bulunmayabilen bir değerden yaptığı şey
-+       Fonksiyonun parametresi türüyle, yani değerin mevcut olduğundaki yabancı türüyle
-+       yazılır. Sonucun kendisi de bulunmayabilir.
-+   entry #lay   bir fonksiyonun bulunmayabilen bir değerden yaptığı şey ya da yok olduğu yerde başka bir değer
-+       Bir promise, `#or`'un argümanında beklenemediği gibi ilk argümanda da
-+       beklenemez.
-+   entry #await   yabancı bir promise'in sonuçlandığı değer, bir yabancı değer olarak tutulur
-+       Yalnızca platformun bekleyebildiği yerde yazılabilir; JavaScript'te bu bir `promise`
-+       bloğudur, onun içindeki bir fonksiyon değil.
-+   entry #map   bir fonksiyonun, bir promise'in sonuçlandığı değerden yaptığı şeyin promise'i
-+       JavaScript'in `then`'i: fonksiyonun kendisinin bir promise verdiği yerde sonuç,
-+       o promise'in sonuçlandığı değerin bir promise'idir.
-+   entry #recover   bir promise'in sonuçlandığı değerin ya da bir fonksiyonun onun başarısızlığından yaptığı şeyin promise'i
+@ 0 5 0 153f71ceaee400b51cd0400641e4034e
++       Bir `Interface in Typescript at "/xenophile/definitions.ts"`, türü ekosistemi
++       (`Form`) ve tanımlarının sınıf yolundaki yolunu (`Locus`, bir dize
++       literal türü) kaydeden bir değerdir. Gezinme makroları alıcının `Origin`'i için `Interface`'i
++       celbeder ve tanımları onun `Locus`'undan okur; dosya derleme zamanında okunup ayrıştırılır,
++       bu yüzden yalnızca programın değil, derleyicinin sınıf yolunda olmalıdır.
 
-@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
-+       Fonksiyonun kendisinin bir promise verdiği yerde sonuç, `#map`'te olduğu gibi,
-+       o promise'in sonuçlandığı değerin bir promise'idir.
+@ 0 12 0 09984391294e412b07be6be6a7950961
++   entry #Grammar   bu dilin tanımlarını ayrıştıran `Dialect` object'inin tekil türü
++       `Dialect` ile sınırlıdır. Derleme zamanında, object'in `MODULE$` alanı makronun kendi sınıf
++       yükleyicisi üzerinden yüklenerek çözümlenir; yüklenemeyen bir dilbilgisi _xenophile:
++       could not load the grammar for the foreign source language_ hatasıdır.
++   entry #Emission   bir çağrı üretebilen `Materializer` object'lerinin tam nitelikli adları, literal türler olarak
++       Tek bir ad ya da bir dilin birden fazla arka ucu olduğunda adların bir birleşimi: C
++       ekosistemininki, hedef platform başına bir tane olmak üzere `"xenophile.PanamaInvoke" | "xenophile.NativeInvoke"`'dur.
++       `call` sınıf yolundaki ilk adayı yükler; hiçbir gerçek sınıf yolu iki C arka ucunu birden
++       taşımadığından karar derlemenin bağımlılığına kalır ve aynı kaynak ikisi için de
++       derlenir. Literal bir ad olmayan bir üye _xenophile: the source language's
++       `Emission` is not a materializer's name_ hatasıdır; yüklenebilir hiçbiri yoksa _xenophile: no
++       materializer for this foreign source language is on the classpath_ verilir.
 
-!   entry #parse   the definitions in a source, as a map from type name to member prototypes
-!   entry #length   the foreign type an array's `length` is read as, or `Unset` if its arrays have none to read
-!       `"u32"` in WebIDL and `"number"` in TypeScript; `Unset` unless a dialect overrides it.
-!   entry #resolves   whether this dialect answers `resolve` per type, instead of parsing a file
-!       `false` by default. A dialect whose definitions live in compiled artefacts on the
-!       classpath — `Kotlin.Dialect`, reading `@Metadata` from classfiles — returns `true`, needs
-!       no `Interface` (there is no `Locus`), and records no `Locus` on the types it produces.
-!   entry #resolve   the members of one named type, for a self-resolving dialect; `Unset` if unknown
-!       `Unset` by default, and for a self-resolving dialect when the type is not on the compile
-!       classpath: _xenophile: the foreign type Play is not defined on the compile classpath_.
 @ 0 10 0 132b26036883e79d06f38ed9c1a202bb
 +   entry #parse   bir kaynaktaki tanımlar, tür adından üye prototiplerine bir eşlem olarak
 +   entry #length   bir dizinin `length`'inin okunduğu yabancı tür ya da dizilerinin okunacak bir uzunluğu yoksa `Unset`
@@ -98,47 +60,115 @@ jiku 2 language
 +       Varsayılan olarak `Unset`'tir; kendi kendini çözümleyen bir lehçe için de tür derleme sınıf
 +       yolunda değilse öyledir: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
-+     Tür argümanı çağrının verdiği şeydir ve çıkarsanamaz. Onsuz yazılan bir `call()`,
-+     _the type of what `call` yields is not known here_ derleme hatasıdır:
-+     `call[Text]()` ya da yalnızca etkisi için yapılan bir çağrıda `call[Unit]()` yazılır.
+@ 0 6 0 0219e9d515210c511f39fbbf9420c922
++       `Native` ekosisteminin `Emission`'ının ilk sırada adlandırdığı `Materializer`; `xenophile.native` içindedir.
++       `library.abs(-5)` gibi tamamen uygulanmış bir gezinme verildiğinde fonksiyonun prototipini
++       kapsamdaki `Interface`'in adlandırdığı başlıktan okur, `FunctionDescriptor`'ı derleme zamanında
++       başlığın kendi türlerinden oluşturur ve `ForeignLibrary.downcall` üzerinden bir çağrı
++       üretir; bu da sembolü çalışma zamanında kayıtlı kütüphanelerden ve varsayılan aramadan
++       çözümler ve bağlanmış `MethodHandle`'ı önbelleğe alır.
 
-@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
-+   entry .apply   bir taşıyıcı değeri bir `Js` olarak sarar
-+   entry .as   taşıyıcı türündeki sarılı değer: `js.as[String]`
-+       `Js` üzerinde bir genişletme; denetlenmeyen bir dönüştürme olduğundan taşıyıcı, kodeğin adlandırdığı olmalıdır.
-+   entry .s8Encodable   `S8` bir `Byte` olarak geçer
-+   entry .s8Decodable   bir `Byte`'tan okunan bir `S8`
-+   entry .s16Encodable   `S16` bir `Short` olarak geçer
-+   entry .s16Decodable   bir `Short`'tan okunan bir `S16`
-+   entry .s32Encodable   `S32` bir `Int` olarak geçer
-+   entry .s32Decodable   bir `Int`'ten okunan bir `S32`
-+   entry .u8Encodable   `U8`, bitleriyle bir `Byte` olarak geçer
-+   entry .u8Decodable   bir `Byte`'ın bitlerinden okunan bir `U8`
-+   entry .u16Encodable   `U16`, bitleriyle bir `Short` olarak geçer
-+   entry .u16Decodable   bir `Short`'un bitlerinden okunan bir `U16`
-+   entry .u32Encodable   `U32`, bitleriyle bir `Int` olarak geçer
-+   entry .u32Decodable   bir `Int`'in bitlerinden okunan bir `U32`
-+   entry .intEncodable   `Int` kendisi olarak geçer
-+   entry .intDecodable   kendisi olarak okunan bir `Int`
-+   entry .doubleEncodable   `Double` kendisi olarak geçer
-+   entry .doubleDecodable   kendisi olarak okunan bir `Double`
-+   entry .boolEncodable   `Boolean` kendisi olarak geçer
-+   entry .boolDecodable   kendisi olarak okunan bir `Boolean`
-+   entry .textEncodable   `Text` bir `String` olarak geçer
-+   entry .textDecodable   bir `String`'den okunan bir `Text`
-+   entry .unitDecodable   herhangi bir şeyden okunan bir `Unit`: etkisi için yapılan bir çağrının sonucu
-+   entry .foreignEncodable   bir `Foreign`, tuttuğu JavaScript değeri olarak geçer
-+   entry .foreignDecodable   JavaScript değerinin kendisi olarak okunan bir `Foreign`
-+   entry .optionalEncodable   bir `Optional` değeri olarak, `Unset` olduğu yerde ise `null` olarak geçer
-+   entry .optionalDecodable   `null` ya da `undefined` olabilen bir değerden okunan bir `Optional`
-+   entry .listDecodable   bir JavaScript dizisinden öğe öğe okunan bir `List`
-+       Kendisi `Decodable in Js` olan her öğe türü için; böylece yabancı bir dizi `call`'ın
-+       tür argümanı olabilir: `window.navigator.languages.call[List[Text]]()`.
-+   entry .sequenceDecodable   bir JavaScript dizisinden öğe öğe okunan bir `Sequence`
-+   entry .urlEncodable   bir adres metni olarak geçer
-+   entry .urlDecodable   `URL` gibi bir JavaScript değerinin metninden okunan bir adres
-+   entry #value   türsüz olarak sarılı taşıyıcı değer
+@ 0 6 0 10dde0e5a9daf9ae06b65bf26ae1d5b8
++       Aktarma: bir C ilkel değeri `invokeWithArguments` için kutulanır; bir `string` argümanı
++       (`Text`), çağrı için açılan ve bir `finally` içinde kapatılan sınırlı bir `Arena`'ya kopyalanır;
++       diğer her işaretçi, `Address`'inin `MemorySegment.ofAddress`'i olarak taşınır. Bir `string`
++       sonucu `ForeignLibrary.text` ile `Text` olarak geri okunur, bir işaretçi sonucu bir
++       `Address` olur, bir ilkel değerin kutusu açılır ve `void` `Unit` verir. Argüman sayısı
++       prototipe karşı denetlenir: _xenophile: wrong number of arguments for library.abs_.
+
+@ 0 5 0 1b5008933709a3531a049f395992bdf4
++       Aktarma `PanamaInvoke` ile aynıdır: bir `Text` argümanı, yalnızca bir parametre gerektirdiğinde
++       açılan bir `Zone.acquire` içinde `toCString` ile dönüştürülür; bir `Address` bir
++       `Ptr[Byte]` olur; bir `string` sonucu `fromCString` ile okunur; bir işaretçi sonucu
++       ham adresine indirgenerek bir `Address` olur. Değer olarak geçirilen bir struct _xenophile: library.f uses a struct
++       type, unsupported on native_ hatasıdır.
+
+@ 0 5 0 18cd7b0f9870259c0c0f87ebb0c6ffc7
++       Kodekler `Text`, `Boolean` ve 32 bite kadar olan `hypotenuse` tamsayılarını — `S8`,
++       `S16`, `S32`, `U8`, `U16`, `U32` — kapsar; bunlar `Byte`, `Short` ve `Int`'e kanonikleştirilir.
++       JavaScript'in tek sayı türü bir IEEE-754 double olduğundan `S64` ve `U64`'ün `BigInt` olmadan
++       sadık bir taşıyıcısı yoktur ve sağlanmazlar. `Int` ve `Double` oldukları gibi geçer;
++       bir `Optional`, bir `Foreign`, bir URL ve okunan bir `List` ya da `Sequence` için de kodekler vardır.
+
+@ 0 6 0 1bf452c1dfa02a6412d28c9d4b63faeb
++         Gezinmenin her adımı üretilir ve bir metodun her argümanı ya `Encodable in Js`
++         kodeğiyle geçer ya da kendi başına bir gezinmedir. Doğrudan kullanım için değildir: `call`
++         ona adıyla ulaşır.
++     refer xenophile.Js
++     refer xenophile.call
++     entry .materialize   gezinilen bir JavaScript metodu için `js.Dynamic` çağrısını üretir
+
+@ 0 8 0 16eadb6632ac550301f8d9f00f4ad416
++         İstenen sonuç türü, WIT sonucuna göre özyinelemeli olarak çözmeyi yönlendirir: bir
++         `result<…>` denetlenir ve `err`'i `Wasm.Error` olarak fırlatılır; bir `option<T>` bir
++         `Optional` olur; `Wasm.Handle of "name"` olarak istenen bir kaynak sarılır; bir Scala demeti olarak
++         istenen bir `tuple<…>` ya da kayıt öğe öğe çözülür; `List[T]` olarak istenen bir `list<T>`
++         da öyle; `Wasm.Case of "name"` olarak istenen bir varyant durumun adını verir;
++         `Unit` olarak istenen bir `unit` fonksiyonu hiçbir şey çözmez; bir yaprak ise türün
++         `Decodable in Wasm`'ını kullanır. Bir `result` ya da void fonksiyon dışında herhangi bir şeyden `Unit` istemek
++         _xenophile: `invoke[Unit]` requires a WIT `result<…>` or void function_ hatasıdır.
+
+@ 0 8 0 19bdcb47c2105b9219485720894e4737
++       `Kotlin`, tanımları bir metin dosyası değil, Kotlin derleyicisinin her sınıf dosyasına yazdığı
++       `@Metadata` ek açıklaması olan `Ecosystem`'dir. `#Grammar`'ı
++       `Kotlin.Dialect`'tir; bu lehçe bir türü istendiğinde derleme sınıf yolundan adıyla çözümler, bu yüzden
++       hiçbir `Interface` gerekmez: bir `Foreign` değeri Kotlin sınıfını doğrudan adlandırır,
++       `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, ve `call` gezinmeyi
++       `Kotlin.Invoke` aracılığıyla doğrudan bir JVM çağrısı olarak somutlaştırır. İvedi `Facade`, Kotlin
++       koduna girmenin daha olağan yoludur; `Foreign` yolu, Kotlin dünyasının diğer her ekosistem
++       gibi adreslenebilmesi için vardır.
+
+@ 0 34 0 160c3ad715b744f10ebef46a41023b60
++         Nötr prototiplerin yanında lehçe, her üyenin JVM kimliğinin (`JvmMember`) bir yan tablosunu
++         tutar; `Kotlin.Invoke` ve `Kotlin.Facade` materializer'ları doğrudan çağrıları buradan
++         üretir. Bu aramalar kütüphanenin iç işidir.
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .parse   her zaman boş: bu lehçe hiçbir zaman bir metin kaynağını ayrıştırmaz
++         `Dialect` sözleşmesi bunu gerektirir; bir Kotlin tanımı sınıf dosyalarında yaşar, bu yüzden `parse`
++         boş bir `Map` döndürür ve işi `#resolve` yapar.
++     entry .resolves   `true`: lehçe `resolve`'u istendiğinde, tür adı başına yanıtlar
++     entry .resolve   bir Kotlin ya da Java sınıfının tam nitelikli adına göre üyeleri; hiçbiri yüklenemiyorsa `Unset`
++         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")`, üye adından
++         `Prototype`'a giden bir `Map`'tir (bir ad aşırı yüklendiğinde ilk bildirim kazanır) ya da derleme
++         sınıf yolunda bu adda bir sınıf yoksa `Unset`'tir.
++     entry .JvmMember   bir üyenin JVM düzeyindeki kimliği: sahip, ad, tanımlayıcı, çeşit ve varsayılanlar
++       detail
++           Materializer'ların çağrı ürettiği yan tablo girdisi. Bildiren sınıfı
++           (`#owner`; çok dosyalı bir cephe için parça sınıf), JVM `#jvmName`'ini ve
++           `#descriptor`'ını, üyenin `#static` olup olmadığını, bir `#property` olup olmadığını, doğrudan bir
++           `#field` olarak ulaşılıp ulaşılmadığını, `#arity`'sini, hangi parametrelerin `#defaults` bildirdiğini, parametre adlarını
++           (`#parameters`, adlandırılmış argümanlar için) ve `#vararg` olup olmadığını kaydeder. Bir değer sınıfının
++           üyeleri `-` içeren, ad karıştırmaya uğramış adlar taşır; cephe onları bu şekilde tanır ve
++           reddeder.
++       entry #owner   bildiren sınıfın adı
++       entry #jvmName   üyenin sınıf dosyasındaki adı
++       entry #descriptor   üyenin JVM tanımlayıcısı, `(Ljava/lang/String;)Z`
++       entry #static   üyenin statik olup olmadığı (üst düzey ya da `@JvmStatic` bir fonksiyon)
++       entry #property   üyenin bir fonksiyon değil de bir özellik olup olmadığı
++       entry #field   özelliğin doğrudan bir alan olarak okunup okunmadığı (`const`, `@JvmField`)
++       entry #arity   bildirilen parametre sayısı
++       entry #defaults   her parametre için varsayılan bir değer bildirip bildirmediği
++       entry #parameters   bildirilen parametre adları, sırasıyla
++       entry #vararg   son parametrenin bir `vararg` olup olmadığı
++
++   entry .Invoke   bir Kotlin `Foreign` gezinmesini doğrudan bir JVM çağrısına dönüştüren materializer
+
+@ 0 14 0 0fe9aacadfe9854b1dc27f2d3eded9ff
++         `Kotlin` ekosistemi için, `Kotlin`'in `Emission`'ının adlandırdığı son adım `Materializer`'ı:
++         tamamen uygulanmış bir `Foreign … from Kotlin` gezinmesi üzerindeki `call[T]()`
++         JVM sahibini, metodu ve tanımlayıcıyı `Kotlin.Dialect` aracılığıyla çözümler, tanımlayıcısını
++         argümanların Scala türlerinin karşıladığı aşırı yüklemeyi seçer (ilkel türler tam eşleşmelidir, bu yüzden `Int`
++         argümanlar `(JJJ)J` yerine `(III)I`'yı seçer) ve çalışma zamanı yansıması olmadan statik çağrıyı
++         üretir. Üst düzey (statik) fonksiyonlara çağrıları somutlaştırır; bir örnek üyesi ya da
++         aşırı yüklenmiş bir ad bir derleme hatasıdır — _xenophile: kotlin.text.StringsKt.trim is an
++         instance member, which is not yet supported_ — ve bunlar için yol ivedi `Facade`'dır.
++         Çok dosyalı bir cephenin parça sınıfları kotlin-stdlib'de paket özelidir; bu yüzden
++         bunlardan birine çözümlenen bir çağrı, JVM ona açık cephe üzerinden ulaşabilecek olsa bile
++         erişilemez olabilir.
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .materialize   bir gezinme için, istenen sonuç türüne dönüştürülmüş statik bir JVM çağrısı üretir
 
 @ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
 +   entry .Facade   `Facade`'ın ardındaki makro motoru
@@ -153,3 +183,28 @@ jiku 2 language
 +         olarak somutlaştırır. Herkese açık `select`, `applied`, `appliedNamed`, `update`, `discarded`, `construct`,
 +         `companion`, `singleton`, `enumEntry`, `tuple`, `scalaCollection` ve `unwrapped` üyeleri, bu inline
 +         metotların yerleştirdiği makro giriş noktalarıdır.
+
+@ 0 10 0 0700f01a3ecbd85709bb5bda5cb61dc9
++         Bir bildirim dosyasının içerebileceği altı bildirim biçiminden oluşan bir enum; her biri
++         kendi `name`'ini, ad alanı `scope`'unu ve `exported` olup olmadığını taşır. `Interface`,
++         tür parametrelerini, `extends` yan tümcesini ve üyelerini kaydeder; `Class` tür parametrelerini, temel
++         sınıfını, `implements` yan tümcesini, üyelerini ve soyut olup olmadığını; `Alias` tür
++         parametrelerini ve hedef türünü; `Enumeration` üyelerini (ad ve isteğe bağlı değer) ve
++         bir `const enum` olup olmadığını — bu, tüketicilere onların derleme zamanında satır içine alınır
++         ve dolayısıyla esaslı biçimde farklı bir güvencedir; `Function` imzalarını (aşırı yüklendiğinde
++         birden çok, bildirim sırasıyla); ve `Variable` türünü ve bir `const` olup
++         olmadığını. Üç ortak üye, onları belgeleyen `Typescript.Declared`'dan
++         devralınır.
+
+@ 0 11 0 0de5d005b455395f07646ba806c1e302
++       `Wit`, tanımları WIT (WebAssembly Interface Types) dosyaları olan `Ecosystem`'dir;
++       WIT, Component Model'in arayüz dilidir. Bir `Interface in Wit at "/path.wit"` given'ı
++       sınıf yolundan bir dosya yükler ve bir `Foreign["api", Wit]` değeri onda gezinir: bir
++       arayüzün fonksiyonları arayüzün adını taşıyan bir türün üyeleridir, bir `record`'un
++       alanları kaydın adını taşıyan bir türün üyeleridir ve bir `resource`'un metotları
++       kaynağın üyeleridir. Her uygulama, `#Grammar` olan `Wit.Dialect` tarafından bildirime
++       göre denetlenir ve `call` onu, `#Emission` ile adlandırılan Wasm arka ucu
++       (`xenophile.wasm` bileşenindeki `xenophile.Wasm.Invoke`) aracılığıyla, arayüzün Component Model
++       modül kimliğiyle (`wasi:random/random@0.2.0`) adreslenen, bileşenin içe aktarımına bir
++       çağrı olarak somutlaştırır. Dosya sistemi, saat, rastgelelik, ortam, stdio ve HTTP kütüphanelerinin
++       WASI arka uçları ana makineye bu yolla ulaşır.

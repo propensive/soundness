@@ -1,52 +1,5 @@
 jiku 2 language
 
-@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
-+ Um diretório *temporário* é criado e removido pelo seu escopo, quer o escopo tenha sucesso,
-+ quer falhe. Um *arquivo* temporário também, para um índice descartável ou uma fixture de
-+ teste. O seu handle também conhece o seu `path`, para o que quer que precise saber onde o
-+ arquivo está. O handle não pode sair do escopo, mas o caminho é um valor e pode. Depois que o
-+ escopo termina, ele nomeia um arquivo que foi apagado:
-
-@ 0 6 0 177ccd7b93552b090ede57ac806d21d7
-+ `mapped` mapeia um arquivo inteiro para leitura e empresta uma visão `Offheap` dele durante um
-+ bloco. Um `Offheap` é um `Expanse`, com o seu `size` e o seu `read` que copia, cujos bytes estão
-+ na memória. Nada é copiado: os inteiros são carregados da memória mapeada no lugar, em
-+ little-endian e em qualquer deslocamento, e um `slice` é uma visão mais estreita da mesma
-+ memória. Vários processos que mapeiam um arquivo compartilham uma única cópia dele, no cache de
-+ páginas do sistema operacional, e é isso que faz de um arquivo mapeado uma forma de compartilhar
-+ um índice grande entre programas:
-
-@ 0 5 0 0950cd7bb46f56050da6672c019f4c70
-+ O arquivo é desmapeado quando o bloco termina. A visão, e cada fatia dela, é uma [capability]
-+ confinada ao bloco, de modo que não se pode escrever uma carga de memória que já não está
-+ mapeada. Um método que recebe uma visão a declara como `Offheap^`. As mesmas cargas estão
-+ disponíveis em `Data`, com `u16be`, `i32be`, `u32be` e `u64be` em big-endian ao lado delas, de
-+ modo que um parser lê um formato da mesma maneira a partir de qualquer um dos dois.
-
-@ 0 9 0 088a5ee5e300ec201bbdd2eed5f9530e
-+ `Offheap(data)` é uma visão de bytes que já estão na memória, para ler a partir de `Data` um
-+ formato projetado para um arquivo mapeado. Um caminho é `Viewable`, a classe de tipos de um valor
-+ que pode emprestar uma visão dos seus bytes, de modo que um formato lido no lugar é aberto
-+ diretamente a partir do seu arquivo. O [RaTEL](tel.md#ratel) é um formato assim, um documento TEL
-+ disposto de modo que um registro seja encontrado sem ler o resto, e `file.open[Ratel]()` mapeia o
-+ arquivo durante o seu bloco. Um arquivo lido por meio de `Viewable` é mapeado sob um lock
-+ compartilhado, enquanto `mapped` não toma nenhum: qualquer número de leitores o mantém em
-+ conjunto, e ele fica `Busy` enquanto durar um `hold` do mesmo arquivo, assim como um `hold` fica
-+ enquanto qualquer leitor o mantiver. O lock é tomado na JVM; no Scala Native o arquivo é mapeado
-+ sem lock.
-
-@ 0 7 0 1e1eee3b2526d7d80f137e18e1a65ee7
-+ `hold` mapeia um arquivo inteiro para alterá-lo onde ele está, e empresta um `Holding`: um
-+ `Offheap` no qual também se armazena, além de se carregar. `set8`, `set16`, `set32` e `set64`
-+ armazenam um inteiro num deslocamento, `write` armazena alguns `Data`, `zero` limpa um intervalo
-+ e `move` copia um intervalo dentro do arquivo, e `expand` torna o holding mais longo, e o arquivo
-+ com ele. Um arquivo que não existe é criado, com o tamanho dado a `hold`. Um lock exclusivo é
-+ mantido sobre o arquivo durante o bloco, de modo que um segundo `hold` do mesmo arquivo, neste
-+ programa ou em outro, é recusado com `Busy`:
-
-! `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
-! `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
-! name now leads to, and says whether there was one:
 @ 0 3 0 17a2364834c1c373115653cd30d7d48d
 + `observe` dá um `Observer`, que lê o que o proprietário publica. O seu `map` empresta uma visão
 + `Offheap` da versão que ele mantém, e o seu `refresh` o move para a versão a que o nome agora

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 09b606e3cb52c94e0afbd92ad697e44b
++     Her alan adından etiketlenir: ad büyük harflerinden bölünür ve büyük harfle başlatılır (`firstName`
++     _First name_ olur); iç içe bir case class ise başlığı (legend) alanın etiketi olan
++     bir `<fieldset>` olur. Bir alanın bileşeni noktalı yoluyla, `speaker.name`, adlandırılır; bu da onun gönderildiği
++     anahtardır.

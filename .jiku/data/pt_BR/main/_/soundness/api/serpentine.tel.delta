@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 0fab8a7b130589d711a26ef28c7063b8
++   entry #/   um filho deste caminho: mais um nome, verificado contra o plano se o caminho tiver um
++       O filho pode ser uma string literal, um `Text`, um `Name` ou qualquer valor com uma
++       instância de `Navigable` (um `Uuid`, um `Ordinal` em um ponteiro JSON). Se o filho for
++       `Admissible` no plano do caminho, o resultado permanece no plano, e o nome é verificado
++       — em tempo de compilação para um literal, por meio de uma `Tactic[Path.Error]` para
++       texto de tempo de execução. Caso contrário, o resultado é neutro quanto à plataforma,
++       com o tipo singleton do filho acrescentado ao `Topic`.
+
+@ 0 5 0 1f5b2cb29355dc1609063028ab9585aa
++       `value is Admissible on plane` verifica um texto prestes a se tornar um nome em um
++       caminho em `plane`, à medida que `Path#/`, `Path#peer` e `on` o acrescentam. Uma string
++       literal é verificada em tempo de compilação contra as regras `Nominative` do plano
++       (`.admissible`), então `% / "fo/o"` no Linux não compila; um `Text` de tempo de
++       execução é verificado quando é acrescentado, lançando `Path.Error` por meio da
++       `Tactic[Path.Error]` no escopo (`.text`), a menos que já seja um `Name` do plano.
+
+@ 0 4 0 1e6e5539857be2e41b142c733ca23aff
++       Não é para uso direto: o objeto contém a aritmética de caminhos em tempo de compilação
++       que as extensões `toward` e `conjunction` no objeto companheiro de `Path` inserem por
++       splice.
++   entry .toward   a macro por trás de `Path.toward`: o caminho relativo entre dois caminhos, estaticamente quando possível
++   entry .conjunction   a macro por trás de `Path.conjunction`: o ancestral comum de dois caminhos, estaticamente quando possível

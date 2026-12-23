@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 115188004cc223b8157d248f1ce5823c
++ - Decoding a JSON record guesses that the next key is the field declared after the last, reading an XML name recognises one it has read before, and long [TEL](../soundness/modules/tel.md) text is read as one run, twice as fast. ([#2734](https://github.com/propensive/soundness/pull/2734))
++ - `Json.Reader#keyIndex` takes the index it expects next, and recognises a right guess without scanning the key. ([#2734](https://github.com/propensive/soundness/pull/2734))

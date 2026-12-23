@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1869054947669cdb1e8096ec9082a0e8
++ ループが float や double のレーンの `total` を作るか、その累計 `totals` を保持していて、
++ `simdPermits.permitReassociation` がスコープにないときに、Phalanx の `simd` マクロが
++ コンパイル時に発生させる。

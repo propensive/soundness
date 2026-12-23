@@ -1,6 +1,23 @@
 jiku 2 language
 
-@ 0 6 0 02a8fa5d708fc27e0cfc694269994149
-+ Superlunary 把调用编组发送到远程进程，并读回结果。
-+ 序列化调用、反序列化结果或以其他方式传输时的任何失败都会产生此错误。
-+ 消息为 `failed to perform a remote operation because $reason`；如果 rig 自己有细节，其后还会跟一个冒号和该细节：进程为何无法启动，或它在失败之前写出了什么。
+% 0 1 0 1bebe4667ec94ff5129135fc2c0bff98
+
+@ 0 1 0 0a26424f3b48aa79156d3920417a05d6
++ 分阶段执行的代码无法编译、打包，或无法放置到 rig 运行它的地方。
+
+@ 0 1 0 1fe29d03bbeb48870428f1a193602635
++ **示例。** `↯/s.121.1.4 failed to perform a remote operation because the staged code could not be built or deployed`
+
+@ 0 1 0 0c343b2a989c37f7102637e3957549fd
++ **解决方法。** 如果消息之后有详细信息，请阅读它；它说明了哪一步失败。
+
+% 0 1 0 0408772fb016aeeb12374527d8297230
+
+@ 0 1 0 0e3fc3f03e54437a19c87374c6783034
++ 分阶段执行的代码已构建，但运行它的进程无法启动或没有完成。
+
+@ 0 1 0 191e4cdb4f49210d04e05dc0cafb9620
++ **示例。** `↯/s.121.1.5 failed to perform a remote operation because the staged code could not be invoked`
+
+@ 0 1 0 14ab7341bf8cc37d16a6337a84024eef
++ **解决方法。** 阅读消息之后的详细信息；它带有进程在失败之前写出的内容。

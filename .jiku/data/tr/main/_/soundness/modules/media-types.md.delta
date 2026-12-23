@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 2 0 1102977823cc15f41ff9a35e804354b7
++ İçerik çoğu zaman güvenilir bir etiket olmadan gelir ve baytlarından tanınması gerekir. Bir
++ `Media["…"]` örüntüsü bunu bir `Cursor` üzerinden okunan bir akış için yapar ve bir `Detection` bağlar:
+
+@ 0 3 0 0699d64681fcad4a13dd596086a6a18f
++ Her düzey, kendinden öncekinin bir alt türüdür (`Certain <: Likely <: Plausible`); bu yüzden en az belirli bir
++ kesinlik talebi bir sınırdır. Örüntüye verilen ikinci bir tür argümanı bu talebi
++ saptayıcıdan yapar ve bir metot da bunu kendisine verilen bir `Detection` değerinden yapar:
+
+@ 0 5 0 1dc5d87fb3e4c4ab13c53cb639c4211b
++ Bazı biçimler, ileri doğru bir okumanın ulaşamayacağı bir şeyle tanımlanır; örneğin bir ZIP dosyası sonundaki
++ dizinle. Aynı örüntüler, rastgele erişimli içerikle, yani bellekteki bir `Expanse` ya da `Data` ile eşleşir
++ ve orada bir saptayıcı her yere bakabilir. Bir saptayıcı hangi erişime ihtiyaç duyduğunu bildirir ve bir medya
++ türünün, farklı miktarlarda saptama yapan her iki türden saptayıcısı olabilir. ZIP'in vardır: `zipDetectable` bir akışı okur
++ ve yalnızca çoğu arşivin açıldığı gibi açılıp açılmadığını görebilir; `zipIndexDetectable` ise dizini bulur:
+
+@ 0 4 0 0c76af671c7a56241bc4cd29ca282372
++ Tür kesinliği belirtir ve saptayıcı onu hak etmelidir: `Likely` yalnızca biçimin belirtiminin
++ tanımlayıcı olarak belirlediği yapı için, `Certain` ise yalnızca her şeyi okuyup
++ doğrulayan bir saptayıcı için; bu da bir akışta, saptayıcı dönene kadar akışın tamamını bellekte tutmak
++ demektir.

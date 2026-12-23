@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 115e29b565c941210e4703e06158cfe2
++   entry .englishHyphenation   CTAN の hyph-utf8 のパターンと TeX の例外リストによるアメリカ英語
++       クラスパスに同梱され、ヘッダーにある FSF の all-permissive ライセンスのもとでそのまま再配布されている `polysyllabic/hyph-en-us.tex` から、
++       given が最初に使われるときにパースされる。TeX が同梱する例外を持つので、
++       パターンだけでは分割されない `associate` は `as-so-ciate` と、
++       `table` は `ta-ble` と分割される。
++       同梱のファイルがクラスパスにないときは、given はパニックする。

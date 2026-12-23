@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 120e7635c98715ae036ea21de6696405
++ Vacuous의 `check` 매크로에서 타입 매개변수가 `Optional`이 아닐 때
++ 컴파일 타임에 발생합니다.

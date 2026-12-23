@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 0d0e9147dd3a2e6008f91f2194915c48
+
+@ 0 4 0 1b45ed5ee25b1aed018ae73f5ec8581a
++     该库只有一个源集 `surveillance.core`，面向 JVM，构建在 parasite 的受监管任务和 turbulence 的 `Relay` 之上。
++     除事件分支的别名之外的所有内容都导出到 `soundness` 总括包，`watchers` 对象以包的形式镜像；其 `javaBaseWatcher` given 需按名称导入，
++     因为 `import watchers.*` 不会导入 given。
+
+% 0 1 0 15baee6ecf20948f18ab6bbc07aca6d7
+
+% 0 1 0 180de82d34accf901e671479cb4555c5

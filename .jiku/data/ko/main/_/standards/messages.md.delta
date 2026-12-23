@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 10 0 09e45eb341693e7713d33e4369a4152b
++ column  표현
++ column  용도
++ column  예
++ row  *is not a valid X*  X로 파싱하지 못한 값  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  파싱은 되지만 집합에 없는 값
++ row  *could not* + 동사  환경(네트워크, 파일시스템, 프로세스)에서 실패한 연산  `could not list the releases of $repository`
++ row  *cannot* + 동사  라이브러리가 구성상 거부하는 요청  `a command cannot end with an escape character`
++ row  *has no X*  누락된 부분  `the JAR has no manifest`
++ row  *already has X*  충돌하는 부분
++ row  *must*  독자가 입력을 바꿔 만족시킬 수 있는 규칙에만 사용  `a hexadecimal value must have an even number of digits`
+
+@ 0 13 0 1bbb5ef2e42ab185190902507fa1ac20
++ - 렌더링한 결과가 아니라 타입이 있는 값을 보간하십시오. `m"…${path.show}…"`가 아니라
++   `m"…$path…"`입니다. 경로가 문장 속에서 어떻게 읽히는지는 `Path` 인스턴스가 정하며, 경로에 관한 모든
++   메시지가 일치합니다.
++ - 메시지에 나타나는 타입에는 동반 객체에 `Communicable` 인스턴스를 주십시오. 보통 그 타입의
++   `Textualizable`이나 `Showable` 인스턴스에서 파생합니다. 호출 지점에서 손으로 렌더링하지 마십시오.
++ - 비어 있거나 공백이 덧붙을 수 있는 텍스트는 `Text` 인스턴스가 따옴표(`“ ”`)로 감싸므로, 없거나 공백뿐인
++   값도 보입니다. 보간된 `Text` 둘레에 직접 따옴표를 추가하지 마십시오.
++ - 메시지의 리스트는 이어 붙인 문자열이 아니라 리스트입니다. `List[Message]`는 한 줄에 하나씩 글머리
++   기호로 렌더링됩니다. 메시지를 쉼표로 `join`하지 마십시오.
++ - 매크로가 발생시키는 컴파일 타임 진단은 표준 접두사에 볼트 코드를 담습니다
++   (`m"${bolt.label} $message"`). 메시지 본문은 이 표준을 그대로 따릅니다.

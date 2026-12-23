@@ -1,85 +1,9 @@
 jiku 2 language
 
-@ 0 9 0 1512d4b15abb10ba002e96f592719027
-+     上の層は**組版上の要求**である。
-+     `Typeface` は名前によるファミリーで、その名前はその型でもある（`Typeface["Inter"]` は `Typeface of "Inter"` である）。`Face` はそれをどう組むかを表す。`Face.Weight`、`Face.Slant`、`Face.Stretch`、さらなる `Face.Variation` 軸上の位置、そして有効または無効にする `Face.Feature` であり、フォントがどこから来るかについては何も言わない。
-+     `Typesettable` のプロビジョンは、`Medium`（ウェブ、印刷、あるいはレンダラーが定義する任意のもの）がその書体をどう入手し、その後どのフェイスを組めるかを `Font.Coverage` として表す。
-+     `Font` は、フェイスを、あるメディアにおけるその書体に対してスコープ内にあるプロビジョンと組にしたものである。レンダラーがフォントを受け付ける唯一の形なので、文書は持っていない書体を名指すことも、プロビジョンに組めないフェイスを求めることもできない。
+@ 0 3 0 0165f5c5508d5f8118854726c924ff28
++       書体のフェイスには流れるように到達する。
++       `#face`（または `#regular`）は標準の直立したフェイスで、`#bold`、`#light`、`#italic` などはそこから選ぶ。どれも `Face of "Inter"` であり、コンパイル時の検査のためにその要求を型に持つ。
 
-@ 0 3 0 0643abe975dc97871979944af814fc83
-+     すべては `soundness` アンブレラにエクスポートされている：`Face`、`Font`（`Font.Coverage` を含む）、`Glyph`、`Medium`、`Opentype`、`Sfnt`、`Face.Slant`、`Face.Stretch`、`Truetype`、`Typeface`、`Typesettable`、`Face.Variation`、`Face.Weight`。
-
-@ 0 6 0 08b0efbcbf01c1b1068c39ee66ea90de
-+         `OS/2` テーブルを、そのバージョンが定めるオフセットでフィールドごとに読んだものである。
-+         太さのクラス（1–1000、`Face.Weight` が使う尺度）と字幅のクラス（1–9、`Face.Stretch.widthClass` が名前を付ける）は、`Font.Coverage.of` が静的なフォントについて記録するものである。選択ビットはフェイスがイタリックかどうかを示す。組版用のアセンダー、ディセンダー、行間、Windows のアセントとディセント、x ハイト、キャップハイトは PDF のフォント記述子が必要とするものである。
-+         テーブルのバージョンより後に追加されたフィールドは `Unset` である。
-
-@ 0 20 0 00213ee0ee72adb1174cc7b2531ccb6a
-+     entry #offset   ファイル内でのテーブルのオフセット
-+     entry #version   テーブルのバージョンで、後のどのフィールドが存在するかを決める
-+     entry #weightClass   1–1000 の尺度での太さ。`Face.Weight(weightClass)` がその `Face.Weight` である
-+     entry #widthClass   1 から 9 の字幅のクラス。`Face.Stretch.widthClass` が名前を付ける
-+     entry #fsType   埋め込みの権利のビット
-+     entry #familyClass   IBM のフォントクラスとサブクラス
-+     entry #selection   `fsSelection` のビット：イタリック、下線、反転、袋文字、取り消し線、ボールド、…
-+     entry #typoAscender   組版用のアセンダー
-+     entry #typoDescender   組版用のディセンダー
-+     entry #typoLineGap   組版用の行間
-+     entry #winAscent   Windows のアセント：クリッピング領域の上端
-+     entry #winDescent   Windows のディセント：クリッピング領域の下端
-+     entry #xHeight   テーブルのバージョン 2 からの x ハイト。それより前は `Unset`
-+     entry #capHeight   テーブルのバージョン 2 からのキャップハイト。それより前は `Unset`
-+     entry #embeddable   フォントを文書に埋め込んでよいかどうか
-+         インストール可能な埋め込みは 0 であり、制限ビットのうち埋め込みを全面的に禁じるのは `0x0002` だけなので、プレビューと印刷のみのフォントや編集可能なフォントは埋め込み可能とみなされる。
-+     entry #italic   選択ビットがフェイスをイタリックまたは斜体としているかどうか
-+         `fsSelection` のビット 0 はイタリックのフェイスを、ビット 9 は斜体のフェイスを示す。どちらも傾いている。
-+   entry #NameTable   命名テーブル：ファミリー名や PostScript 名などの、ローカライズされたプラットフォームごとの文字列
-
-% 0 1 0 069b739c53a35e9c1d7a674b8f33b589
-
-@ 0 25 0 1b5a6235ccaba1c00d77124c4f506a7c
-+   entry .apply   `Typeface["Inter"]`：リテラル型としての名前から得る、ファミリーの書体
-+       型引数がファミリー名を `Label` として表す inline メソッドである。名前は `constValue` で型から読まれるので、リテラルでなければならない。
-+       結果は `Typeface of family` で、名前を値と型の両方として持つ。
-+   entry .SansSerif   CSS の総称ファミリー `sans-serif`、`Typeface of "sans-serif"`
-+   entry .Serif   CSS の総称ファミリー `serif`、`Typeface of "serif"`
-+   entry .Monospace   CSS の総称ファミリー `monospace`、`Typeface of "monospace"`
-+   entry .Cursive   CSS の総称ファミリー `cursive`、`Typeface of "cursive"`
-+   entry .Fantasy   CSS の総称ファミリー `fantasy`、`Typeface of "fantasy"`
-+   entry .SystemUi   CSS の総称ファミリー `system-ui`、`Typeface of "system-ui"`
-+   entry .showable   書体をそのファミリー名として表示する
-+   entry .inspectable   書体を `Typeface["Inter"]` として検査する
-+   entry #name   テキストとしてのファミリー名
-+   entry #Topic   リテラル型としてのファミリー名：`Typeface["Inter"]` では `"Inter"`
-+   entry #face   書体の標準の直立したフェイスで、他のフェイスはここから選ぶ
-+       `Face.Weight.Regular`、`Face.Slant.Upright`、`Face.Stretch.Normal` で、バリエーションもフィーチャーもない `Face of Topic` であり、その型は `Weights = 400`、`Slanting = "upright"`、`Enabled = Nothing` を記録する。
-+       `#regular` は同じフェイスである。
-+   entry #regular   標準の直立したフェイス。`#face` と同じ
-+   entry #light   ライト（300）の直立したフェイス
-+   entry #medium   ミディアム（500）の直立したフェイス
-+   entry #semibold   セミボールド（600）の直立したフェイス
-+   entry #bold   ボールド（700）の直立したフェイス
-+   entry #black   ブラック（900）の直立したフェイス
-+   entry #italic   標準のイタリックのフェイス
-
-% 0 1 0 1e9b940ee706118511919d6cc80d7a19
-
-% 0 4 0 13b3372f7defb4910c6975cbdc53f661
-
-!   entry .Runtime   the marker type for a part of a request decided at runtime
-!       A sealed trait used only as a type: `Weights = Face.Runtime` says the weight was computed
-!       rather than chosen by name, so the compile-time check leaves it to the runtime check.
-!   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: a face with its whole request in its type
-!       The refinement `Face { type Topic = family; type Weights = weights; type Slanting =
-!       slanting; type Enabled = enabled }`, which every fluent method returns.
-!   entry .apply   a face from runtime values: `Face(typeface, weight, slant, stretch, variations, features)`
-!       Every parameter after the typeface has a default — regular, upright, normal, none,
-!       none — and the result is `Face.Shape[family, Runtime, Runtime, Runtime]`, so a font made
-!       from it is checked at runtime only.
-!   entry .showable   shows a face as its typeface, weight and slant: `Inter 700 italic`
-!       The slant is omitted when upright: `Inter 400`.
-!   entry .inspectable   inspects a face as `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
-!   entry .Feature   an OpenType layout feature by its four-character tag, which is also its type
 @ 0 14 0 0944ef09203a8e4a0538c0fa77f76fad
 +   entry .Runtime   要求のうち実行時に決まる部分を示すマーカー型
 +       型としてのみ使われるシールされたトレイトである。`Weights = Face.Runtime` は、太さが名前で選ばれたのではなく計算されたことを示すので、コンパイル時の検査はそれを実行時の検査に委ねる。
@@ -92,64 +16,32 @@ jiku 2 language
 +   entry .inspectable   フェイスを `Face("Inter", Face.Weight(700), Face.Slant.Italic)` として検査する
 +   entry .Feature   4 文字のタグによる OpenType のレイアウトのフィーチャーで、そのタグはその型でもある
 
-!           What a face holds in its `features` list. Most features are on or off; character
-!           variants and some others select among alternates by higher values.
-!       entry #feature   the feature
-!       entry #value   the value: 0 off, 1 on, or an alternate's number
-!     entry .showable   shows a feature as its tag
-!     entry .inspectable   inspects a feature as `Face.Feature("onum")`
-!     entry #tag   the four-character tag
-!     entry #enabled   the setting which turns the feature on, value 1
-!     entry #disabled   the setting which turns the feature off, value 0
-!     entry #set   the setting with a chosen value, for features which select among alternates
-!   entry #typeface   the typeface the face is of
-!   entry #weight   the weight, on the 1–1000 scale
-!   entry #slant   upright, italic, or oblique at an angle
-!   entry #stretch   the width as a percentage of normal
-!   entry #variations   positions on further axes of a variable font
-!   entry #features   the layout feature settings, in the order they were added
-!   entry #Topic   the family name as a literal type
-!   entry #Weights   the requested weight as a literal type (`700`), or `Face.Runtime`
-!   entry #Slanting   the requested slant as `"upright"` or `"italic"`, or `Face.Runtime`
-!   entry #Enabled   the tags of the enabled features as a union type, `Nothing` for none, or with `Face.Runtime`
-!   entry #weighing   the face at any weight, decided at runtime
-!       `Weights` becomes `Face.Runtime`, so the weight is checked only when the font is made.
-!       The named weights (`#bold`, `#light`, …) record their literal instead.
-!   entry #thin   the face at weight 100
-!   entry #light   the face at weight 300
-!   entry #regular   the face at weight 400
-!   entry #medium   the face at weight 500
-!   entry #semibold   the face at weight 600
-!   entry #bold   the face at weight 700
-!   entry #black   the face at weight 900
-!   entry #slanted   the face at any slant, decided at runtime
-!       `Slanting` becomes `Face.Runtime`. `#italic`, `#upright` and `#oblique` record the slant
-!       instead.
-!   entry #italic   the italic face; `Slanting` becomes `"italic"`
-!   entry #upright   the upright face; `Slanting` becomes `"upright"`
-!   entry #oblique   the face slanted at an angle in degrees, leaning right when positive
-!       An oblique is a slanted upright rather than a separately drawn italic, but it is
-!       recorded as `"italic"` for the coverage check, since a provision which offers an italic
-!       face is what sets it.
-!   entry #stretched   the face at any stretch
-!       The stretch is not recorded in the type, so it is checked only when the font is made.
-!   entry #condensed   the face at 75% of normal width
-!   entry #expanded   the face at 125% of normal width
-!   entry #varying   the face with a position on a further axis of a variable font
-!       `varying(Face.Variation.Axis.OpticalSize, 24.0)` adds a `Face.Variation`. The registered weight,
-!       width, italic and slant axes are set through the weight, stretch and slant instead, so a
-!       static and a variable font are asked for alike; `varying` is for optical size and a
-!       font's own axes. An axis the font lacks, or a value outside its range, is refused when
-!       the font is made.
-!   entry #featuring   the face with a feature setting made at runtime
-!       Adds a `Face.Feature.Setting`. The setting may enable anything, so `Enabled` gains
-!       `Face.Runtime`, and the compile-time check skips what it cannot see.
-!   entry #enabling   the face with a feature enabled, its tag recorded in the type
-!       `enabling(Face.Feature.OldstyleNumerals)` adds `"onum"` to `Enabled`, so a provision
-!       whose file lacks the feature refuses the font as the code compiles.
-!   entry #disabling   the face with a feature disabled
-!       Disabling a feature the font lacks changes nothing, so it adds no requirement and the
-!       type is unchanged.
+@ 0 25 0 03480782541f711d03b857e365c753c5
++     entry .apply   `Face.Feature(tag)`：任意のタグによるフィーチャーで、実行時にのみ分かる
++         結果は `Feature of Runtime` なので、それを有効にするとフェイスの `Enabled` 型にはタグではなく `Face.Runtime` が加わり、コンパイル時の検査はそれを飛ばす。
++     entry .Ligatures   標準の合字、`liga`
++     entry .DiscretionaryLigatures   任意の合字、`dlig`
++     entry .HistoricalLigatures   歴史的な合字、`hlig`
++     entry .ContextualAlternates   文脈依存の代替字形、`calt`
++     entry .Kerning   カーニング、`kern`
++     entry .OldstyleNumerals   オールドスタイル数字、`onum`
++     entry .LiningNumerals   ライニング数字、`lnum`
++     entry .TabularNumerals   等幅数字、`tnum`
++     entry .ProportionalNumerals   プロポーショナル数字、`pnum`
++     entry .SlashedZero   スラッシュ付きのゼロ、`zero`
++     entry .Fractions   分数、`frac`
++     entry .Ordinals   序数標識、`ordn`
++     entry .SmallCapitals   小文字からのスモールキャピタル、`smcp`
++     entry .CapitalSmallCapitals   大文字からのスモールキャピタル、`c2sc`
++     entry .Swashes   スワッシュ字形、`swsh`
++     entry .Superscript   上付き字形、`sups`
++     entry .Subscript   下付き字形、`subs`
++     entry .stylisticSet   スタイルセット _n_、`ss01` から `ss20`、実行時のフィーチャーとして
++         番号は 2 桁にゼロ埋めされる。
++         タグは実行時に作られるので、結果は `Feature of Runtime` である。
++     entry .characterVariant   文字バリアント _n_、`cv01` から `cv99`、実行時のフィーチャーとして
++     entry .Setting   設定された値を伴うフィーチャー：0 で無効、1 で有効、それより大きい値で代替字形を選ぶ
+
 @ 0 58 0 0ec5d209044556df13b1f8f613f64fae
 +           フェイスが `features` リストに保持するものである。
 +           ほとんどのフィーチャーはオンかオフだが、文字バリアントなど一部のものは、より大きい値で代替字形の中から選ぶ。
@@ -204,172 +96,6 @@ jiku 2 language
 +   entry #disabling   フィーチャーを無効にしたフェイス
 +       フォントにないフィーチャーを無効にしても何も変わらないので、要件は加わらず、型も変わらない。
 
-@ 0 8 0 05a5480e13dd3936113092f7f3743938
-+   entry .Weight   CSS と OpenType が共有する 1–1000 の尺度上の太さ。慣用の名前を持つ
-+     detail
-+         不透明型の `Int`（`phoenicia.internal.Weight`、ここにエクスポートされる）。
-+         `Face.Weight(value)` は尺度の外の値を拒否せず、近い方の端に寄せる。
-+         九つの名前付きの太さは `.Thin`（100）、`.ExtraLight`（200）、`.Light`（300）、`.Regular`（400）、`.Medium`（500）、`.Semibold`（600）、`.Bold`（700）、`.ExtraBold`（800）、`.Black`（900）である。
-+         `.Range` は、可変フォントの `wght` 軸や `@font-face` 宣言が提供するような、両端を含む範囲であり、`lower to upper` または `weight.range` で作る。
-
-% 2 2 0 14a342133c08a1e200440271d892b70e
-
-% 0 3 0 0681e3ab8061f62513ecb51dbeb5c66c
-
-@ 0 4 0 0a3cadd0d0ceef020c9e2dca48c45012
-+         コンパニオンのメンバーは、型のエクスポート元である `internal.Weight` で宣言されており、そこに文書がある。
-+     refer phoenicia.Face
-+     refer phoenicia.Font.Coverage
-
-@ 0 8 0 12074c409a33b06205e119c386979227
-+   entry .Slant   フェイスが傾いているかどうか：直立、真のイタリック、またはある角度の斜体
-+     detail
-+         `Upright` と `Italic` は描かれた二つのフェイスである。
-+         `Oblique(angle)` は直立を度単位の角度で傾けたものであり、正のときは右に傾く。
-+         カバレッジにおいては、斜体はイタリックとして扱われる。
-+         傾きは `upright`、`italic`、`oblique 11.5°` として表示される。
-+     entry .showable   傾きを `upright`、`italic`、`oblique 11.5°` として表示する
-+     entry .inspectable   傾きを `Face.Slant.Upright`、`Face.Slant.Italic`、`Face.Slant.Oblique(11.5)` として検査する
-+     entry #upright   傾きが `Upright` かどうか
-
-@ 0 7 0 049822e5ebbe5bb4170e36dcfccbb1c9
-+   entry .Stretch   通常の幅に対するパーセンテージで表したフェイスの幅。50% から 200% まで
-+     detail
-+         CSS の `font-stretch` が測るとおりの、不透明型の `Double`（`phoenicia.internal.Stretch`、ここにエクスポートされる）。
-+         `Face.Stretch(percentage)` は 50–200 に収める。
-+         `.UltraCondensed`（50%）から `.Normal`（100%）を経て `.UltraExpanded`（200%）までの九つの名前付きの幅は、OS/2 テーブルの `usWidthClass` が 1 から 9 で番号付けするものであり、`.widthClass` がそれを対応付ける。
-+         `.Range` は、可変フォントの `wdth` 軸が提供するような、両端を含む範囲である。
-
-@ 0 3 0 10e749ea46aea56f15a9d42543fc5640
-+         コンパニオンのメンバーは、型のエクスポート元である `internal.Stretch` で宣言されており、そこに文書がある。
-+     refer phoenicia.Face
-
-@ 0 7 0 0a6b5cd0122835100ccf43a0777d40eb
-+   entry .Variation   可変フォントの一つの軸上の位置
-+     detail
-+         `Face.Variation(axis, value)` は `Face#varying` がフェイスに加えるものである。
-+         登録済みの太さ、幅、イタリック、傾きの軸はフェイスの `Face.Weight`、`Face.Stretch`、`Face.Slant` を通じて設定されるので、`Face.Variation` はオプティカルサイズとフォント独自の軸のためのものである。
-+         プロビジョンは各バリエーションをフォントの `fvar` の範囲と照合する。
-+         フォントにない軸は `Font.Error.Reason.UnknownAxis` で、範囲外の値は `AxisOutOfRange` で拒否される。
-
-% 2 2 0 15e0a60892a795a11e2ce42be79bba08
-
-@ 0 25 0 0909532205cac28a1abc5317cf53316a
-+         val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
-+         ```
-+     refer phoenicia.Face
-+     refer phoenicia.Font.Coverage
-+     entry .Axis   4 文字のタグで表したバリエーションの軸
-+       detail
-+           不透明型の `Text`。
-+           登録済みの五つの軸には名前がある。
-+           `.Weight`（`wght`）、`.Width`（`wdth`）、`.Italic`（`ital`）、`.Slant`（`slnt`）、`.OpticalSize`（`opsz`）である。
-+           フォント独自の軸は、そのタグから `Face.Variation.Axis(tag)` で作る。
-+       entry .apply   タグから得る軸
-+       entry .Weight   `wght` 軸
-+       entry .Width   `wdth` 軸
-+       entry .Italic   `ital` 軸
-+       entry .Slant   `slnt` 軸
-+       entry .OpticalSize   `opsz` 軸
-+       entry .showable   軸をそのタグとして表示する
-+       entry .inspectable   軸を `Face.Variation.Axis("opsz")` として検査する
-+       entry .tag   4 文字のタグ
-+     entry .Range   フォントが一つの軸上で認める値。その `fvar` テーブルから得る
-+       entry #axis   軸
-+       entry #lower   認められる最小の値
-+       entry #upper   認められる最大の値
-+       entry #contains   値が範囲内にあるかどうか
-+     entry #axis   軸
-+     entry #value   軸上の位置
-
-!       entry #number   the reason's number, 1 to 10, which is the error's subcode
-!     entry .communicable   renders each reason as its message
-!     entry #reason   the reason
-!   entry .Coverage   which faces a provision can set: weights, slants, widths, axes and features
-!     detail
-!         A `Font.Coverage` is either `Unknown` — nothing is known of the faces a source offers, so
-!         every face is admitted — or `Entries(entries)`, a list of `Font.Coverage.Entry`s, each one
-!         face a provision offers or the range of faces a variable font offers. A `Font` is made
-!         only for a face the coverage admits; `#complaint` gives the `Font.Error.Reason` why it
-!         is not, or `Unset` if it is.
-!
-!         Coverage is matched as a browser matches a `@font-face` declaration: the entries which
-!         span the weight are found first, then of those the ones with the slant, then the
-!         stretch, and the face's variations and features are checked against what remains. The
-!         first failing step names the refusal: `UncoveredWeight`, `UncoveredSlant`,
-!         `UncoveredStretch`, `UnknownAxis`, `AxisOutOfRange` or `MissingFeature`.
-!
-!         `.of(sfnt)` reads a font file's coverage from its tables — the `fvar` axes of a
-!         variable font, else the single weight and width the `OS/2` table records, the italic
-!         bits of `OS/2` and `post`, and the features of `GSUB` and `GPOS` — and `.combine` unions
-!         several files'. `Font.Coverage(weights = …, italic = …)` declares the coverage of a source
-!         whose file is not to hand, a URL or an installed font; only what is declared is admitted,
-!         so a linked font declared at one weight rejects a request for another rather than
-!         letting the browser synthesize it.
-!
-!         ```scala
-!         import soundness.*
-!         import strategies.throwUnsafely
-!
-!         val file: Sfnt = Sfnt(cp"/fonts/Inter-BoldItalic.ttf")
-!         Font.Coverage.of(file).complaint(Typeface["Inter"].bold.italic)    // Unset
-!         Font.Coverage.of(file).complaint(Typeface["Inter"].light)          // UncoveredWeight("Inter", 300)
-!
-!         val declared: Font.Coverage = Font.Coverage(weights = Face.Weight.Light to Face.Weight.Bold, italic = true)
-!         ```
-!     refer phoenicia.Typesettable
-!     refer phoenicia.Face
-!     entry .Entry   one face a provision offers, or the range a variable font offers
-!       detail
-!           The weights and widths spanned, whether the entry is upright, italic or both, the
-!           further axes with their ranges, and the layout features implemented — or `Unset` for
-!           the features of a face declared without a file, which then admits any feature.
-!
-!           ```scala
-!           import soundness.*
-!
-!           val boldItalic = Font.Coverage.Entry(Face.Weight.Bold.range, false, true, Face.Stretch.Normal.range, Nil, Nil)
-!           ```
-!       entry #weights   the span of weights
-!       entry #upright   whether an upright face is offered
-!       entry #italic   whether an italic face is offered
-!       entry #stretches   the span of widths
-!       entry #axes   the further variation axes, each with its range
-!       entry #features   the features implemented, or `Unset` if unknown
-!       entry #sets   whether the entry's weight, slant and stretch admit a face
-!       entry #complaint   the first variation or feature setting the entry cannot give, or `Unset`
-!           `complaint(name, variations, settings)` checks each variation's axis and value against
-!           `axes` (`UnknownAxis`, `AxisOutOfRange`) and each setting's feature against `features`
-!           (`MissingFeature`), naming the typeface in the reason. Unknown features admit anything.
-!     entry .apply   a declared coverage, for a source whose file is not to hand
-!         `Font.Coverage(weights, upright, italic, stretches, axes)`, each with a default — regular,
-!         upright only, normal width, no axes — making one `Entry` with unknown features. For a
-!         URL or an installed font, whose faces are what the declaration says and nothing more.
-!     entry .of   a font file's coverage, read from its tables
-!         From a variable font's `fvar`: the `wght` axis as the weight span, `wdth` as the width
-!         span, an `ital` or `slnt` axis as offering both postures, and every axis as a
-!         `Face.Variation.Range`. From a static font: the `OS/2` weight and width classes as single
-!         weights and widths. The italic bits of `OS/2` and a nonzero `post` italic angle make the entry
-!         italic. The features are `Sfnt#features`. A file whose tables cannot be read has
-!         `Unknown` coverage, which admits everything, rather than refusing faces it may well
-!         have.
-!     entry .combine   the union of several coverages; any `Unknown` makes the whole `Unknown`
-!     entry #complaint   why a face cannot be set from this coverage, or `Unset` if it can
-!         Two overloads. `complaint(face)` checks a whole face. `complaint(name, weight, slant,
-!         stretch, variations, features)` checks only what is given: a part passed as `Unset` is
-!         not checked, which is the form the compile-time check uses when a face's weight or slant
-!         is decided at runtime. `Unknown` coverage never complains.
-!   entry .apply   `Font(face)`: pairs a face with the provision in scope, in the medium the expected type names
-!       An inline method whose medium is inferred from the expected type: `Font in Web`, or
-!       `Optional[Font in Web]`, since `Form` is a type member and the expected type pins it.
-!       Needs a `Typeface of family is Typesettable in (? >: medium)` and a `Tactic[Font.Error]`.
-!       Where the provision carries a `Locus` the face's recorded request is checked at compile
-!       time; the runtime check then runs regardless. Where there is no expected type, use `.of`.
-!   entry .of   `Font.of[Web](face)`: the same pairing with the medium named
-!       Returns an `.Of[medium]` whose `apply` takes the face, so that only the medium need be
-!       written and the family is inferred from the face. Cataclysm's `Web.font(face)` is
-!       `Font.of[Web](face)`.
-!   entry .Of   the helper `.of` returns, whose `apply` takes the face
 @ 0 88 0 0db30c14c6c49b0d0af6b6149e00ae1c
 +       entry #number   理由の番号。1 から 10 で、エラーのサブコードである
 +     entry .communicable   各理由をそのメッセージとして描画する
@@ -452,20 +178,6 @@ jiku 2 language
 +       cataclysm の `Web.font(face)` は `Font.of[Web](face)` である。
 +   entry .Of   `.of` が返す補助オブジェクト。その `apply` がフェイスを取る
 
-!         `Font.of[medium]` is an `Of[medium]`; `Font.of[medium](face)` is its `apply`. The two
-!         clauses are separate so the medium can be named without the family.
-!     entry #apply   pairs a face with the provision in scope for its typeface, in the named medium
-!   entry .paired   the runtime pairing the inline forms expand to: the coverage check, then the font
-!       `Font.paired[family, medium](face)` checks `provision.coverage.complaint(face)`, raises
-!       `Font.Error` with the reason if there is one, and otherwise makes the `Font in medium`.
-!       The inline `.apply` and `.of` add the compile-time check in front of it; code which
-!       needs no static check, or has a face whose request is not in its type, may call this
-!       directly.
-!   entry .showable   shows a font as its face: `Inter 700 italic`
-!   entry .inspectable   inspects a font as `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
-!   entry #face   the face
-!   entry #provision   the provision which makes the typeface available in the medium
-!   entry #typeface   the face's typeface
 @ 0 14 0 05a6aed8ff3706010fb441b1f4aac483
 +         `Font.of[medium]` は `Of[medium]` であり、`Font.of[medium](face)` はその `apply` である。
 +         二つの節が分かれているので、ファミリーなしでメディアを名指すことができる。
@@ -480,19 +192,11 @@ jiku 2 language
 +   entry #provision   その書体をメディアで利用可能にするプロビジョン
 +   entry #typeface   フェイスの書体
 
-@ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
-+ entry .internal   不透明型 `Glyph`、`Face.Weight`、`Face.Stretch`、そして `Font(…)` の背後にあるマクロ
-
 @ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
 +       直接使うためのものではない。`Glyph`、`Weight`、`Stretch` はここで不透明型として、そのコンパニオンとともに宣言される。`Glyph` は `phoenicia` パッケージに、`Weight` と `Stretch` は `Face` にエクスポートされ、それぞれのページはそこにある。このオブジェクトは、不透明型と `Font` マクロに安定した置き場所を与えるために存在する。
 
 @ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
 +   entry .Glyph   一つのフォントのグリフ。`phoenicia.Glyph` を参照
-
-@ 0 3 0 074a70e7efbf53cf0a5a05548e3cd65d
-+         不透明型 `Glyph` のコンパニオンであり、型とともに `phoenicia` パッケージにエクスポートされる。
-+     entry .apply   `Glyph(font, id)`：グリフ ID をそのフォントのグリフとして包む
-+   entry .Weight   1–1000 の尺度上の太さ。`phoenicia.Face.Weight` を参照
 
 @ 2 0 0 1c05809df1d8469e176592e907692c8b
 +         不透明型 `Weight` のコンパニオンであり、型とともに `Face` にエクスポートされる。
@@ -524,20 +228,3 @@ jiku 2 language
 
 @ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
 +     entry .apply   パーセンテージから得る字幅。50–200 に収める
-
-@ 0 17 0 1f9b53c998ac3c2a0130b605d64fa2d4
-+     entry .widthClass   OS/2 の幅のクラス 1 から 9 が名指す字幅。5 または不明な値では `Normal`
-+     entry .Range   両端を含む字幅の範囲
-+       entry #lower   範囲内で最も狭い字幅
-+       entry #upper   範囲内で最も広い字幅
-+       entry #contains   字幅が範囲内にあるかどうか
-+     entry .showable   字幅をパーセンテージとして表示する：`100.0%`
-+     entry .inspectable   字幅を `Face.Stretch(100.0)` として検査する
-+     entry .percentage   通常の幅に対するパーセンテージとしての字幅
-+     entry .to   `lower to upper`：二つの字幅の間の両端を含む範囲
-+     entry .range   この字幅だけからなる範囲
-+   entry .id   フォント内でのグリフの ID。0 は欠落グリフである
-+   entry .font   `Font(face)` と `Font.of[medium](face)` の背後にあるマクロ
-+       プロビジョンの `Locus` をその型から読む。
-+       それがコンパイラのクラスパス上のリソースを名指す文字列リテラルであれば、フォントを（パスごとに一度）読み、その `Font.Coverage` を導出し、フェイスの `Weights`、`Slanting`、`Enabled` 型メンバーをそれと照合し、拒否されれば _phoenicia: the font at `path` cannot set this face: …_ で停止する。
-+       その後、`Font.paired` に展開される。

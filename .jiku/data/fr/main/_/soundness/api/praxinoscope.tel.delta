@@ -1,15 +1,27 @@
 jiku 2 language
 
-@ 1 1 0 1399ee6906248ba90b4135b3512fb3d2
-+   entry .quotable   `Motif is Quotable` : un appel à `Motif.staged(pattern, captures, program)`, mis en cache par motif
+@ 0 4 0 19a4777bf66a70f8087626b20bddd07a
++       Tout type d'entrée doté d'un `Symbolizer` peut être mis en correspondance ; `Text` est celui
++       qui est fourni. Un motif construit à partir d'un littéral `r"…"` sous `regexBackends.re2`
++       est mis en étapes dans le programme à la compilation au moyen de `.staged`, de sorte que
++       son `#node` est `Node.Empty` : seul le programme participe à la correspondance.
 
-@ 0 1 0 05508330437cf8b71ad04456e445ab86
-+ entry .internal   le générateur de moteurs de correspondance statiques, qui compile un programme en un `Fsa` pendant la compilation du code
+@ 0 1 0 04fb1ce079a42a5b170d67d08ef9cb2d
++   entry .staged
++     info
++         reconstruit un motif compilé à la compilation, au plus une fois par motif
 
-@ 0 6 0 128b364e84a82293064eb22c11614cc2
-+   detail
-+       Pas destiné à un usage direct : `matcher`, qui compile un programme par construction des
-+       sous-ensembles en le `Fsa` qu'utilise un littéral sans capture. Les instances de
-+       `Quotable` qui permettent à la macro `r"…"` de kaleidoscope d'insérer par splice un
-+       `Motif` dans l'extracteur qu'elle émet se trouvent dans les compagnons : `Motif.quotable`,
-+       et celles que dérivent `Motif.Program`, `Motif.Program.Op` et `Motif.Node.Anchor`.
+@ 0 1 0 04f40f9af39e5ff61c0847a2a642e12b
++   entry #node
++     info
++         l'arbre structurel, un `Motif.Node` ; `Node.Empty` pour un motif mis en étapes à la
++         compilation
+
+@ 0 7 0 107a5670eb5db44808b1be9a4a45cc37
++     detail
++         Un `Program` est l'`#ops` d'un motif sous forme de tableau de `Program.Op`, le groupe de capture `n`
++         enregistrant ses bornes dans les emplacements `2n` et `2n + 1` et la correspondance entière dans les
++         emplacements 0 et 1, de sorte que `#slots` vaut `2 × (captures + 1)`. `.compile` en construit un à
++         partir d'un `Motif.Node`, et `Motif#program` le contient ; `Pike.run` l'exécute et `Subsumption`
++         l'analyse. Les `#nullable`, `#firstBounds` et `#prefix` calculés paresseusement sont ce qui permet à
++         une recherche non ancrée de sauter les positions où aucune correspondance ne peut commencer.

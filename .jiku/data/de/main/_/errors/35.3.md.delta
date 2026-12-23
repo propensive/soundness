@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 049f466d9bc41c92157822a5f6d6ffb8
++ Wird zur Kompilierzeit vom Makro `char"…"` von Hieroglyph ausgelöst, wenn sich das
++ benannte Unicode-Zeichen nicht auflösen lässt.

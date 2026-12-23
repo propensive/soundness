@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 002ed1a80aa81e4b1214621031edcd59
++ Lançado em tempo de compilação pela macro `parse` do Nomenclature quando a restrição no nível de
++ tipos não pode ser acessada.
+
+@ 0 2 0 04a6b2215126614e1741f7c8238a6f8f
++ A mensagem é intencionalmente genérica: a macro não conseguiu ler a expressão da restrição em
++ tempo de compilação.

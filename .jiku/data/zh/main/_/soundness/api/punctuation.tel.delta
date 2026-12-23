@@ -1,0 +1,27 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     除 `markdownPrintable` 外，一切都导出到 `soundness` 总括包。
++     选择包 `formatting`、`construables`、`teletypeFormattables` 和 `formattables` 持有按名称导入的
++     given，因为 `import soundness.*`（和任何通配符导入一样）不会导入 given；
++     读者无需导入即可使用的 given，例如 `Markdown.Formatting.unbounded` 和
++     `MarkdownPalette.default`，位于伴生对象中，通过隐式作用域解析。
+
+@ 0 3 0 1bf33225330d0ad2155ab9e2c5f60223
++       它是顶层 given，而不是伴生对象的成员，因为它的主体 `Printable` 和它的主题都由别处拥有，因此要按名称导入：`import punctuation.markdownPrintable`。
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 10 0 0eea715aa89d6e4413b67aa97072730e
++       column  字段
++       column  着色对象
++       column  默认值
++       row  `#heading`  标题文本，以及一级和二级标题下方的线  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  链接文本  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  代码跨度的前景  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  代码跨度的背景  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  块引用旁的 `▎`  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  主题分隔线  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  列表标记、标题前缀、图像标注、行内和块级 HTML，以及未高亮的代码块  `Chroma(0x80, 0x80, 0x80)`

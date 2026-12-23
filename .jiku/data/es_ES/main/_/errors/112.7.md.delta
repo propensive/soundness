@@ -1,0 +1,29 @@
+jiku 2 language
+
+% 0 1 0 0cefd274ecb3ea661eff39d52a54ed59
+
+@ 0 2 0 08644b7a0f53748d01b9145309d5dabc
++ El par respondió a una petición con una respuesta de error JSON-RPC. El error lleva el código y
++ el mensaje de la respuesta.
+
+@ 0 1 0 1519577e657135e70b4869f1474af1d8
++ **Ejemplo.** `↯/s.112.7.2 the JSON-RPC operation failed because the peer answered the request with an error`
+
+@ 0 1 0 0a84355f90aa9e431c2ce6f6759195e3
++ **Solución.** Lee el código y el mensaje que envió el par.
+
+% 0 1 0 1ed1a6dbc0bb7188170a5e1495a6b84c
+
+@ 0 1 0 09e6e22a7335f759075b9b4555d3446b
++ La espera de una respuesta terminó sin que el par hubiera respondido a la petición.
+
+@ 0 1 0 13e598aa5af769e40b300d40e6766461
++ **Ejemplo.** `↯/s.112.7.3 the JSON-RPC operation failed because the request was never answered`
+
+@ 0 1 0 04c1be236429ef661c55f8f419b7373e
++ **Solución.** Comprueba que el par sigue en ejecución, y envía la petición de nuevo.
+
+@ 0 3 0 1a7aafc08b07c8f7010aa19d253b3d2e
++ - Código fuente: `lib/obligatory/src/json/obligatory.JsonRpc.scala`
++ - `↯/s.112.8`: fallo genérico de RPC
++ - `SN-728`: falta una `Tactic[JsonRpcError]` en tiempo de compilación

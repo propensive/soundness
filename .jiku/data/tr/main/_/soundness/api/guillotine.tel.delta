@@ -1,14 +1,73 @@
 jiku 2 language
 
-@ 0 11 0 18ec833964d24aaf16febae730604a08
-+   entry .showable   bir pid'i `↯` ardından numarası olarak işler
-+   entry .encodable   bir pid'i metin içinde `↯1234` olarak kodlar
-+   entry .inspectable   hata ayıklama gösterimi, aynı `↯1234`
-+   entry .decodable   metindeki ondalık bir sayıdan bir pid okur, aksi halde `Number.Error` bildirir
-+       `t"42".as[Pid]`, `Pid(42L)`'dir; metin bir `Long` olarak ayrıştırılır ve hatalı bir değer
-+       bir `Tactic[Number.Error]` aracılığıyla `Number.Error(text, Long, Unparseable)` hatasını bildirir.
-+   entry .sshAgentPid   `Pid` olarak okunan `SSH_AGENT_PID` ortam değişkeni
-+       Bir ambience `Environment.Variable["sshAgentPid", Pid]`; böylece `Environment.sshAgentPid` (kapsamda bir
-+       `Environment` ile) çalışan SSH ajanının pid'idir; değişken bir sayı değilse `Number.Error`
-+       bildirir. Bir `Tactic[Number.Error]` gerektirir.
-+   entry .Error   verilen pid'e sahip bir süreç çalışmadığında bildirilir
+@ 0 1 0 0a96b6d63fea806b0154bcb61a011f96
++ info   tür belirtilmiş değerler olarak harici süreçler: derleme zamanında denetlenen, çalıştırılan, borulanan ve türler olarak okunan komutlar
+
+@ 0 10 0 03e8ca897e03221d0014cc68f1052d76
++     Yerleştirilen bir değer, düştüğü konuma göre kaçışlanır. Tırnaksız bir `Text`, içeriği ne olursa olsun
++     tam olarak bir argümandır ve bir `List[Text]` her öğe için bir argümandır (boş bir
++     liste hiç katkı yapmaz); tırnak içinde bir listenin öğeleri boşluklarla birleştirilerek tırnakların
++     sınırladığı tek argümanı oluşturur. Literal metne bitişik bir değer onunla birleşir (`${a}x`,
++     `ax` verir). Bir `Command` argümanları olarak yerleştirilir; böylece `sh"sh -c '$inner'"` bir
++     iç komutu bir kabuğa tek argüman olarak iletir. Diğer her tür bir
++     `Parameterizable` örneği aracılığıyla yerleştirilir — `Pid`, `↯42` olarak işlenir ve `Encodable in Text`
++     olan her şey (bir `Path`, bir URL) kodlaması olarak — ve örneği olmayan bir tür derleme hatasıdır: _a `T` cannot be
++     substituted into a command: its type needs an instance of `Parameterizable`_. Kapsayan bir sınıfın `val` üyesinin seçimi
++     (`$config.host`) yerleştirilemez; önce onu yerel bir değere bağlayın.
+
+% 0 1 0 1624c266ab94934f07d198365c5248c8
+
+@ 0 11 0 1ad0f4ef40d33081038ace33db3b2338
++       POSIX kabuk yardımcı programlarının her biri için bir `Intelligible` given'ı tutan trait;
++       içe aktarma olmadan bulunmaları için `Intelligible`'ın companion nesnesine karıştırılır. Her biri
++       `sh"<command> …"()` ifadesinin ne döndürdüğünü söyler: çıktısı bütün olarak okunan bir rapor olan yardımcı program için `Text`
++       (`echo`, `date`, `wc`, `pwd`, `uname`, listenin çoğu); çıktısı geldikçe okunmaya değer
++       satırlardan oluşan program için `Chain[Text]` (`cat`, `grep`, `head`, `ls`, `man`,
++       `sed`, `sort`, `strings`, `tail`, `uniq`); çıktısı değil etkisi asıl
++       amaç olan program için `Exit` (`chgrp`, `chmod`, `chown`, `cp`, `kill`, `ln`, `mkdir`, `mkfifo`,
++       `mknod`, `mv`, `newgrp`, `rm`, `rmdir`, `sleep`, `touch`); ve `which` için çağıranın istediği
++       herhangi bir yol türü. Hepsi `erased`'dir: çalışma zamanında hiçbir örnek yoktur ve
++       seçim tamamen derleyici tarafından yapılır. `wait` için given `waitCommand` olarak adlandırılmıştır,
++       çünkü `wait` her nesnenin bir metodudur.
+
+@ 0 8 0 0dc6fbf6d4d41ef31db5460f72bd801a
++       `sh"…"` ardındaki mekanizma: hem makronun literali denetlemek için derleme zamanında çalıştırdığı
++       hem de üretilen kodun argümanları yerleştirilen değerlerle birleştirmek için çalışma zamanında
++       çalıştırdığı ayrıştırıcı (`.Runtime`); ayrıştırıcının `.State` ve
++       `.Context` değerleri; bir yerleştirmenin katkıda bulunduğu `.Parameters`; hatalı bir
++       literalin bildirdiği `.Error`; ve bir `Text`'in, bir
++       `List[Text]`'in, bir `Command`'ın ya da herhangi bir `Parameterizable` değerin nasıl parametreye dönüştüğünü söyleyen bağlamsal `Insertion` given'ları. Bir program
++       bunları doğrudan çağırmaz; ancak interpolasyon noktasında kapsamda bulunan bir `given Insertion[Sh.Parameters, T]`
++       bir türü yerleştirmenin bir yoludur; olağan yol ise `Parameterizable`'dır.
+
+@ 0 5 0 01c9943984e0cd8b1f8a5e7f3cde6f56
++         immediately before a substitution_. Çalışma zamanında literal zaten
++         denetlenmiş olduğundan ortaya çıkamaz.
++     entry #detail   ileti
++     entry #offset   hatanın literalin neresinde olduğu; her yerleştirme bir karakter sayılır
++   entry .Runtime   ayrıştırıcı: `initial`, `parse`, `insert`, `skip` ve `complete`
+
+@ 0 13 0 18ddf05584beb45705725e205c6bf6b5
++         Literal parçalarının karakterleri üzerinde küçük bir durum makinesi; makro onu literali denetlemek için
++         her yerleştirmenin yerine `skip` ile sürer, üretilen kod ise gerçek değerleri eklemek için
++         `insert` ile sürer. Doğrudan kullanım için değildir.
++     entry .initial   herhangi bir karakterden önceki durum: bir sözcük beklenir, argüman yoktur
++     entry .parse   bir literal parçasının karakterlerini duruma besler
++     entry .insert   bir yerleştirmenin `Parameters` değerini, bağlamına göre duruma ekler
++     entry .skip   değeri henüz bilinmediğinde, derleme zamanında bir yerleştirmenin ötesine geçer
++     entry .complete   bitirir: `Command` ya da kapatılmamış bir tırnak veya sondaki bir kaçış için `Sh.Error`
++   entry .nothing   bir `Nothing` yerleştirmesi boş argümanı katar
++   entry .text   bir `Text` yerleştirmesi, içeriği ne olursa olsun tam olarak bir argümandır
++   entry .list   bir `List[Text]` yerleştirmesi her öğe için bir argümandır ya da tırnak içinde boşluklarla birleştirilmiş tek argüman
++   entry .command   bir `Command` yerleştirmesi argümanlarıdır; böylece `sh"sh -c '$inner'"` onu tek argüman olarak iletir
++   entry .parameterizable   herhangi bir `Parameterizable` değer, `show` metni olarak tek argüman şeklinde yerleştirilir
+
+@ 0 8 0 0002a6987f70ed0f0ccb8e080f20ffcb
++       Doğrudan kullanım için değildir: nesne, `sh` makrosunun kararlı bir yuvası olsun diye vardır.
++   entry .sh   makro: literal parçaları derleme zamanında ayrıştırır, hataları konumlandırır ve çalışma zamanı ayrıştırmasını yerleştirir
++       Literali `Sh.Runtime` ile denetler (bir `Sh.Error`'ı ona yol açan karakterde bildirir;
++       konum `$$` ve unicode kaçışları üzerinden kaynağa geri eşlenir), yerleştirilen her tür için bir
++       `Insertion[Sh.Parameters, T]` celbeder (bulunamazsa _a `T` cannot be
++       substituted into a command: its type needs an instance of `Parameterizable`_ ile başarısız olur) ve
++       ilk sözcüğü `Exec` türü olarak inceltilmiş bir `Command` oluşturur: kod çalışırken literal
++       yeniden belirteçlere ayrılmaz.

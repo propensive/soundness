@@ -1,7 +1,25 @@
 jiku 2 language
 
-@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
-+ `SO_REUSEADDR`, keep-alive, 버퍼 크기, 제한 시간 같은 바탕 플랫폼의 소켓 옵션은 스코프에서 모으는
-+ 타입 있는 값입니다. 각 옵션은 그것을 지원하는 전송 계층에서만 유효하며, 소켓은 자기 전송 계층의
-+ 옵션만 모읍니다. 따라서 UDP 소켓을 여는 스코프에 TCP 전용 옵션이 있어도 오류가 아닙니다. 그 옵션은
-+ 모이지 않으며 그 소켓에 아무 효과도 없습니다. 플래그는 이름으로 임포트하는 given입니다:
+@ 0 3 0 012635e66f0a662204a5edb1c691e3fb
++ UDP 위의 어떤 프로토콜은 데이터그램 하나를 보내고 하나를 돌려받습니다. DNS 질의나 NTP 요청이
++ 그렇습니다. 백엔드의 `exchangeUdp`는 임시 포트에서 정확히 그 일을 하며, 스코프에 있는
++ `Socket.Option.Timeout`으로 시간이 제한됩니다. 이 위에 타입 있는 DNS
++ 클라이언트가 구축되어 있습니다.
+
+@ 0 16 0 00615b266f9056c904bd694632205984
++ column  옵션
++ column  스코프에 두는 방법
++ column  전송 계층
++ column  용도
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP, UDP, 도메인  `TIME_WAIT`를 기다리지 않고 재시작해야 하는 서버
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  한 포트 위의 여러 소켓(OS에 따라 다름)
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  Nagle 알고리즘을 기다리면 안 되는 프로토콜
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  유휴 연결에 대한 keep-alive 프로브
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  브로드캐스트 주소로 보내기
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  프로그램 자신의 멀티캐스트 데이터그램 받기
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, 도메인  수신 버퍼의 크기
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP, UDP, 도메인  송신 버퍼의 크기
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP, UDP, 도메인  블로킹 대기의 시간 제한
++ row  `SO_LINGER`  `linger(seconds)`  TCP, 도메인  닫기가 보내지 않은 데이터를 기다리는 시간
++ row  `IP_TOS`  `trafficClass(value)`  TCP, UDP  트래픽 클래스
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  멀티캐스트 데이터그램이 거치는 홉 수

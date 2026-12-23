@@ -1,12 +1,55 @@
 jiku 2 language
 
-@ 0 11 0 18ec833964d24aaf16febae730604a08
-+   entry .showable   把 pid 渲染为 `↯` 后跟其数字
-+   entry .encodable   把 pid 编码为文本 `↯1234`
-+   entry .inspectable   调试渲染，同样是 `↯1234`
-+   entry .decodable   从文本中的十进制数读取 pid，否则抛出 `Number.Error`
-+       `t"42".as[Pid]` 为 `Pid(42L)`；文本被解析为 `Long`，格式错误的值会通过 `Tactic[Number.Error]` 抛出 `Number.Error(text, Long, Unparseable)`。
-+   entry .sshAgentPid   `SSH_AGENT_PID` 环境变量，读取为 `Pid`
-+       一个 ambience `Environment.Variable["sshAgentPid", Pid]`，因此（作用域中有 `Environment` 时）`Environment.sshAgentPid` 就是正在运行的 SSH 代理的 pid；如果该变量不是数字，则抛出 `Number.Error`。
-+       需要一个 `Tactic[Number.Error]`。
-+   entry .Error   当给定 pid 的进程未在运行时抛出
+@ 0 1 0 0a96b6d63fea806b0154bcb61a011f96
++ info   作为有类型值的外部进程：在编译时检查、运行、用管道连接并按类型读取的命令
+
+@ 0 10 0 03e8ca897e03221d0014cc68f1052d76
++     代入的值按它所落入的位置进行转义。
++     不在引号内时，一个 `Text` 无论包含什么都恰好是一个参数，
++     一个 `List[Text]` 的每个元素是一个参数（空列表不贡献任何参数）；在引号内时，
++     列表的各元素用空格连接成引号所界定的那一个参数。
++     与字面文本相邻的值会与之连接（`${a}x` 得到 `ax`）。
++     `Command` 作为其各个参数代入，因此 `sh"sh -c '$inner'"` 把一个内部命令作为单个参数传给 shell。
++     任何其他类型通过一个 `Parameterizable` 实例代入——`Pid` 呈现为 `↯42`，
++     任何 `Encodable in Text` 的东西（一个 `Path`、一个 URL）
++     呈现为其编码——没有这种实例的类型是编译错误，
++     _a `T` cannot be substituted into a command: its type needs an instance of `Parameterizable`_。
++     不能代入外围类的 `val` 成员选择（`$config.host`）；先把它绑定到一个局部变量。
+
+% 0 1 0 1624c266ab94934f07d198365c5248c8
+
+@ 0 11 0 1ad0f4ef40d33081038ace33db3b2338
++       这个特质为每个 POSIX shell 工具容纳一个 `Intelligible` given，并混入 `Intelligible` 的伴生对象，因此无需导入即可找到它们。
++       每个 given 说明 `sh"<command> …"()` 返回什么：对于输出是整体读取的报告的工具（`echo`、`date`、`wc`、`pwd`、`uname`，即列表中的大多数），返回 `Text`；对于输出是值得在到达时逐行读取的工具（`cat`、`grep`、`head`、`ls`、`man`、`sed`、`sort`、`strings`、`tail`、`uniq`），返回 `Chain[Text]`；对于重点在于其效果而非输出的工具（`chgrp`、`chmod`、`chown`、`cp`、`kill`、`ln`、`mkdir`、`mkfifo`、`mknod`、`mv`、`newgrp`、`rm`、`rmdir`、`sleep`、`touch`），返回 `Exit`；而对于 `which`，返回调用方所要求的任何路径类型。
++       它们都是 `erased` 的：运行时不存在任何实例，选择完全由编译器做出。
++       `wait` 的 given 名为 `waitCommand`，因为 `wait` 是每个对象都有的方法。
+
+@ 0 8 0 0dc6fbf6d4d41ef31db5460f72bd801a
++       `sh"…"` 背后的机制：解析器（`.Runtime`），宏在编译时运行它以检查字面量，生成的代码在运行时运行它以用代入的值组装参数；解析器的 `.State` 和 `.Context`；代入所贡献的 `.Parameters`；格式错误的字面量所抛出的 `.Error`；以及上下文中的 `Insertion` given，它们说明 `Text`、`List[Text]`、`Command` 或任何 `Parameterizable` 值如何成为参数。
++       程序不会直接调用这些，但在插值处的作用域中放一个 `given Insertion[Sh.Parameters, T]` 是代入某个类型的一种方式，而通常的方式是 `Parameterizable`。
+
+@ 0 8 0 0af36c4059c84c9f1973b5360f6829df
++         由解析器抛出，并由宏在出错的字符处报告为编译错误：_this double quote is never closed_、_this single quote is never closed_、_a command cannot end with an escape character_、_an escape character cannot appear immediately before a substitution_。
++         到了运行时，字面量已经检查过，因此不会出现此错误。
++     entry #detail   消息
++     entry #offset   错误在字面量中的位置，每次代入算作一个字符
++   entry .Runtime   解析器：`initial`、`parse`、`insert`、`skip` 和 `complete`
+
+@ 0 13 0 18ddf05584beb45705725e205c6bf6b5
++         一个作用于字面量各部分字符的小型状态机：宏在每次代入处用 `skip` 驱动它以检查字面量，生成的代码则用 `insert` 驱动它以拼接真实的值。
++         不供直接使用。
++     entry .initial   任何字符之前的状态：等待一个单词，没有参数
++     entry .parse   把字面量某一部分的字符送入状态
++     entry .insert   按上下文把一次代入的 `Parameters` 拼接进状态
++     entry .skip   在编译时值尚未知晓时，越过一次代入
++     entry .complete   结束：给出 `Command`，或在引号未闭合或末尾有转义时给出 `Sh.Error`
++   entry .nothing   `Nothing` 代入贡献空参数
++   entry .text   `Text` 代入恰好是一个参数，无论其内容如何
++   entry .list   `List[Text]` 代入为每个元素一个参数，在引号内则为用空格连接的一个参数
++   entry .command   `Command` 代入为其各个参数，因此 `sh"sh -c '$inner'"` 把它作为一个参数传递
++   entry .parameterizable   任何 `Parameterizable` 值都以其 `show` 文本代入，作为一个参数
+
+@ 0 8 0 0002a6987f70ed0f0ccb8e080f20ffcb
++       不供直接使用：这个对象的存在是为了让 `sh` 宏有一个稳定的归属。
++   entry .sh   该宏：在编译时解析字面量各部分，定位错误，并拼接运行时解析
++       用 `Sh.Runtime` 检查字面量（在导致 `Sh.Error` 的字符处报告它，并经由 `$$` 和 unicode 转义映射回源代码），为每个代入的类型召唤一个 `Insertion[Sh.Parameters, T]`（失败时给出 _a `T` cannot be substituted into a command: its type needs an instance of `Parameterizable`_），并产生一个以其第一个单词作为 `Exec` 类型来细化的 `Command`：代码运行时不会再次对字面量进行词法分析。

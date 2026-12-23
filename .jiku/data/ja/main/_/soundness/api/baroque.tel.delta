@@ -1,0 +1,8 @@
+jiku 2 language
+
+% 0 1 0 035b00de3f7f360d1034608b0490cff8
+
+@ 0 4 0 06ea75ee1f8d21a005865c4844d22a41
++   entry .showable   複素数を `1 + 3ℐ` として表示する。0 の部分は省く
++       `Showable`、`Zeroic`、`Discernible`、それ自身と `Commensurable`、`Negatable` である任意の成分のためのインラインの given である。
++       虚部が 0 なら実部だけを表示し、実部が 0 なら `3ℐ` を表示し、負の虚部はマイナスで書かれる：`1 - 3ℐ`。

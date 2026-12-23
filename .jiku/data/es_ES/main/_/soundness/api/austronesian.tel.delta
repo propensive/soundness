@@ -1,60 +1,16 @@
 jiku 2 language
 
-@ 0 54 0 1baa3357183c5aed04d737888bad7142
-+         El tipo opaco `Pojo <: Object`, y el objeto compañero que contiene su construcción, sus
-+         instancias de `Encodable` y `Decodable` para primitivos y colecciones, la extensión de
-+         decodificación `as` y `Pojo.Error`. Las instancias derivadas para productos y sumas, y
-+         la instancia de `Checkable`, se heredan de `Pojo2`.
-+     entry .apply   envuelve una cadena, un primitivo envuelto, un array de bytes o un array de objetos como `Pojo`
-+         Toma un valor de uno de los tipos del JDK que permite `Pojo`, y lo devuelve sin cambios
-+         como `Pojo`. No comprueba los elementos de un array, que deberían ser a su vez `Pojo`.
-+     entry .text      codifica `Text` como su `String`
-+     entry .string    codifica una `String` como ella misma
-+     entry .int       codifica un `Int` como un `java.lang.Integer`
-+     entry .long      codifica un `Long` como un `java.lang.Long`
-+     entry .float     codifica un `Float` como un `java.lang.Float`
-+     entry .double    codifica un `Double` como un `java.lang.Double`
-+     entry .char      codifica un `Char` como un `java.lang.Character`
-+     entry .boolean   codifica un `Boolean` como un `java.lang.Boolean`
-+     entry .byte      codifica un `Byte` como un `java.lang.Byte`
-+     entry .dataEncodable       codifica `Data` como un `byte[]`, que es una hoja
-+     entry .optionalEncodable   codifica un `Optional` como un array de su único valor, o de ninguno
-+         `Unset` es el array vacío: ninguna hoja de un `Pojo` puede representar la ausencia.
-+     entry .list   codifica cualquier colección `Iterable` de elementos codificables como un array de objetos
-+         Para cualquier `collection[element]` cuya `collection` sea un subtipo de `Iterable` de
-+         la biblioteca estándar y cuyos elementos sean `Encodable in Pojo`.
-+     entry .listEncodable     codifica una `List` de Soundness de elementos codificables como un array de objetos
-+     entry .setEncodable      codifica un `Set` de Soundness de elementos codificables como un array de objetos
-+     entry .seriesEncodable   codifica una `Sequence` de Soundness de elementos codificables como un array de objetos
-+         Las colecciones propias de Soundness son opacas y no son conformes con `Iterable`, así
-+         que cada una tiene su propia instancia, que comparte la implementación de `.list`.
-+     entry .text2      decodifica `Text` a partir de un `Pojo` que contiene una `String`
-+     entry .string2    decodifica una `String` a partir de un `Pojo`
-+     entry .int2       decodifica un `Int` a partir de un `Pojo` que contiene un `java.lang.Integer`
-+     entry .long2      decodifica un `Long` a partir de un `Pojo` que contiene un `java.lang.Long`
-+     entry .float2     decodifica un `Float` a partir de un `Pojo` que contiene un `java.lang.Float`
-+     entry .double2    decodifica un `Double` a partir de un `Pojo` que contiene un `java.lang.Double`
-+     entry .char2      decodifica un `Char` a partir de un `Pojo` que contiene un `java.lang.Character`
-+     entry .boolean2   decodifica un `Boolean` a partir de un `Pojo` que contiene un `java.lang.Boolean`
-+         Este decodificador, como los demás decodificadores de primitivos, hace la conversión sin
-+         comprobar, así que un `Pojo` de otro tipo falla con una `ClassCastException` en lugar de
-+         con un `Pojo.Error`; solo se comprueba la forma de los arrays.
-+     entry .collection   decodifica una colección `Iterable` a partir de un array de objetos, elemento a elemento
-+         Para cualquier `collection[element]` estándar con una `Factory`; necesita una
-+         `Tactic[Pojo.Error]` cuando se resuelve la instancia; un `Pojo` que no es un array lanza
-+         `Pojo.Error`. El decodificador del elemento se toma por nombre, así que un tipo recursivo
-+         a través de una colección, como `case class Tree(value: Text, children: List[Tree])`,
-+         se deriva.
-+     entry .listDecodable     decodifica una `List` de Soundness a partir de un array de objetos, y si no, lanza `Pojo.Error`
-+     entry .setDecodable      decodifica un `Set` de Soundness a partir de un array de objetos, y si no, lanza `Pojo.Error`
-+     entry .seriesDecodable   decodifica una `Sequence` de Soundness a partir de un array de objetos, y si no, lanza `Pojo.Error`
-+         Necesita una `Tactic[Pojo.Error]` en el ámbito cuando se resuelve, y toma por nombre el
-+         decodificador del elemento, como hace `.collection`, así que un tipo recursivo se
-+         deriva.
-+     entry .dataDecodable       decodifica `Data` a partir de un `byte[]`, y si no, lanza `Pojo.Error`
-+     entry .optionalDecodable   decodifica un `Optional` a partir de un array de un valor o de ninguno, y si no, lanza `Pojo.Error`
-+     entry .as   decodifica un `Pojo` como un tipo elegido por el llamador
-+         Una extensión inline sobre `Pojo`, para cualquier tipo que sea `Decodable in Pojo`. Un
-+         decodificador de producto o de suma lanza `Pojo.Error` ante una forma que no coincide, y
-+         un rótulo de variante desconocido lanza el `Variant.Error` de distillate; se necesita una
-+         `Tactic[Pojo.Error]` en el ámbito.
+@ 0 3 0 09f359833ac22cb61bffe62ff42cee30
++ entry .Pojo   un valor como un árbol hecho solo de tipos del JDK: cadenas, primitivos envueltos y arrays de objetos
++     `Pojo` es el tipo opaco `austronesian.internal.Pojo`, exportado aquí. Es un subtipo de
++     `Object` cuyo tipo subyacente es la unión de `Array[Object]`, `Array[Byte]`, `String`,
+
+@ 0 8 0 1de09fca91e70e3e0648e4f04d60c859
++     - `Text` y `String` son la `String`, e `Int`, `Long`, `Short`, `Float`, `Double`, `Char`,
++       `Boolean` y `Byte`, sus formas envueltas.
++     - Una colección (cualquier `Iterable`, o una `List`, un `Set` o una `Sequence`) es un
++       `Array[Object]` con las codificaciones de sus elementos.
++     - Un producto (una case class) es un `Array[Object]` con las codificaciones de sus campos,
++       en orden de declaración.
++     - Una suma (un trait sellado o un enum) es un array de dos elementos con el rótulo de la variante y la
++       codificación propia de la variante: `Array("Green", Array())` para un caso de enum sin parámetros.

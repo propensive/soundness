@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 4 0 04db883f2180424403fc5d7afa8c834a
++ La primitive cryptographique (algorithme de chiffrement, signature ou MAC) a rejeté l'entrée.
++ Le constructeur prend une `reason: Reason` qui indique pourquoi l'opération a échoué ; le
++ message est `could not decrypt the
++ data because $reason`.
+
+@ 0 1 0 0bf04dd902d08d3e1490e586b9c2f88c
++ **Exemple.** `↯/s.105.2.1 could not decrypt the data because the ciphertext was corrupted or the key was wrong`
+
+@ 0 1 0 19e8a93664bc454d170ad8616ef0e8f6
++ **Exemple.** `↯/s.105.2.2 could not decrypt the data because the input length was not valid for the cipher`
+
+@ 0 1 0 0588c8ff4fad2548046db204afa68c64
++ **Exemple.** `↯/s.105.2.3 could not decrypt the data because the key was not valid for the cipher`
+
+@ 0 1 0 1a5915204b51eeba07a452c87a365366
++ **Exemple.** `↯/s.105.2.4 could not decrypt the data because the algorithm was not available`
+
+@ 0 1 0 0d8979333ca862e5030cbf6d8e491b54
++ **Exemple.** `↯/s.105.2.5 could not decrypt the data because data could not be read or written`
+
+@ 0 2 0 1c8478703a9e11bc0bd05a5f5ff02e43
++ - Source : `lib/enigmatic/src/core/enigmatic.Crypto.scala`
++ - `↯/s.105.1` — `Pem.Error`, levée lorsque des clés encodées en PEM ne peuvent pas être analysées

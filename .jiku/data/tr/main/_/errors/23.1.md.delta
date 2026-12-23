@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 0ccd0a552f093a08147bef5c618d0041
++ Bir ifadenin takma adları açılmış, genişletilmiş türünü bildirmek için
++ derlemeyi bilinçli olarak durduran Rudiments'in `probe` makrosu tarafından
++ derleme zamanında oluşturulur.
+
+@ 0 2 0 1770af8246e6f2e21c31f23db16f5984
++ `probe[target]`, tür çıkarımında hata ayıklamak için vardır; hiçbir zaman
++ başarılı olmaz — amacı türü derleme zamanında yazdırmaktır.

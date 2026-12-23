@@ -1,35 +1,22 @@
 jiku 2 language
 
-@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
-+     Одно имя намеренно *не* экспортируется: `Variable`, слишком общее слово для `soundness`.
-+     К переменной отладчика обращаются как к `vivisection.Variable`.
+@ 0 14 0 0cb968ec497c33750376b08aedb15104
++ entry .ObjectId   идентификатор объекта JDWP: `Jdwp.Ref[Jdwp.Ref.Object]`
++     Каждый идентификатор, который выдаёт VM, — это `Jdwp.Ref`, помеченный фантомным видом,
++     поэтому девять псевдонимов различны во время компиляции и ничего не стоят во время
++     выполнения. `ThreadId`, `ThreadGroupId`, `StringId` и `ClassLoaderId` расширяются до
++     `ObjectId`, поскольку в JDWP поток выполнения, группа потоков, строка и загрузчик классов
++     *являются* объектами; `ReferenceTypeId`, `MethodId`, `FieldId` и `FrameId` — нет. Нулевой
++     объект — это `Jdwp.Ref.empty`, проверяемый расширением `empty`.
++ entry .ThreadId   идентификатор потока выполнения: `Jdwp.Ref[Jdwp.Ref.Thread]`, расширяется до `ObjectId`
++ entry .ThreadGroupId   идентификатор группы потоков: `Jdwp.Ref[Jdwp.Ref.Group]`, расширяется до `ObjectId`
++ entry .StringId   идентификатор строкового объекта: `Jdwp.Ref[Jdwp.Ref.Str]`, расширяется до `ObjectId`
++ entry .ClassLoaderId   идентификатор загрузчика классов: `Jdwp.Ref[Jdwp.Ref.Loader]`, расширяется до `ObjectId`
++ entry .ReferenceTypeId   идентификатор класса, интерфейса или типа массива: `Jdwp.Ref[Jdwp.Ref.Type]`
++ entry .MethodId   идентификатор метода в пределах его ссылочного типа: `Jdwp.Ref[Jdwp.Ref.Method]`
++ entry .FieldId   идентификатор поля в пределах его ссылочного типа: `Jdwp.Ref[Jdwp.Ref.Field]`
++ entry .FrameId   идентификатор кадра стека, действительный, пока его поток выполнения приостановлен: `Jdwp.Ref[Jdwp.Ref.Frame]`
 
-@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
-+       `Variable` не экспортируется в `soundness` как слишком общее для него слово: пишите
-+       `vivisection.Variable`.
-
-!         `Ref[kind]` is a `Long` at runtime and a distinct type per `Ref.Kind` at compile time,
-!         so a `ThreadId` can never be passed where a `FieldId` is wanted, while the covariance
-!         in the kind lets a `ThreadId` widen to an `ObjectId`. `Ref(long)` makes one and
-!         `Ref.empty` is the null object (identifier zero); the extensions `long` and `empty` read
-!         one back. The wire width of each kind is negotiated per connection (`IdSizes`), which is
-!         why `Reader` and `Writer` are built with the sizes.
-!     entry .Kind   the root of the phantom kinds a reference may carry
-!     entry .Object   the kind of any object reference; `Thread`, `Group`, `Str` and `Loader` extend it
-!     entry .Thread   the kind of a thread reference
-!     entry .Group   the kind of a thread-group reference
-!     entry .Str   the kind of a string reference
-!     entry .Loader   the kind of a class-loader reference
-!     entry .Type   the kind of a reference-type (class, interface or array type) identifier
-!     entry .Method   the kind of a method identifier
-!     entry .Field   the kind of a field identifier
-!     entry .Frame   the kind of a frame identifier
-!     entry .apply   `Ref[kind](long)`: wraps an identifier the VM sent
-!     entry .empty   the null object, identifier zero, at any kind
-!     entry .showable   renders a reference as its decimal identifier
-!   entry .long   the identifier a reference wraps, as a `Long`; an extension on any `Ref`
-!   entry .empty   whether a reference is the null object (identifier zero); an extension on any `Ref`
-!   entry .IdSizes   the five negotiated identifier widths, in bytes, each 1 to 8
 @ 0 22 0 0c9a17ccca024fb6069e350b911c9afe
 +         `Ref[kind]` во время выполнения — это `Long`, а во время компиляции — отдельный тип для
 +         каждого `Ref.Kind`, поэтому `ThreadId` никогда нельзя передать туда, где нужен `FieldId`,
@@ -53,3 +40,14 @@ jiku 2 language
 +   entry .long   идентификатор, который оборачивает ссылка, в виде `Long`; расширение на любом `Ref`
 +   entry .empty   является ли ссылка нулевым объектом (идентификатор ноль); расширение на любом `Ref`
 +   entry .IdSizes   пять согласованных значений ширины идентификаторов в байтах, каждое от 1 до 8
+
+@ 0 8 0 16ff3c8c24c11d6e0a2a3ba113bd9a23
++         Примитивы декодируются сразу как `OfByte`, `OfChar`, `OfDouble`, `OfFloat`, `OfInt`,
++         `OfLong`, `OfShort` и `OfBoolean`; `Void` — пустой результат; а `Reference(tag, id)`
++         остаётся идентификатором с его тегом времени выполнения, чтобы его интерпретировали
++         `Halt` и `Variable.Snapshot`. `Halt#assign` принимает `Value` стёртого типа
++         переменной.
++     entry .inspectable   отображает примитив в его собственной нотации, ссылку как `tag＠id`, а null как `null`
++         Параметризован типами кейсов перечисления, поскольку `Inspectable` инвариантен:
++         экземпляр только для `Value` не покрыл бы `OfInt` или `Reference`.
++   entry .Modifier   ограничения запроса события, каждое со своим modkind из JDWP

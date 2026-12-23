@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 049f466d9bc41c92157822a5f6d6ffb8
++ 当所指名的 Unicode 字符无法解析时，由 Hieroglyph 的 `char"…"` 宏在编译时抛出。

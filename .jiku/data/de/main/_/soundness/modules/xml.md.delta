@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0a47f338b9bf8a3b1e5e6e0cd03f3862
++ Ein fehlerhaftes Dokument löst einen `Parse.Error` aus. Seine Position ist ein Bereich und keine
++ Zeilennummer: Offset und Länge des fehlerhaften Texts. Ein Werkzeug kann
++ daher genau das nicht passende schließende Tag oder das nicht abgeschlossene Attribut
++ unterstreichen, nicht die ganze Zeile.

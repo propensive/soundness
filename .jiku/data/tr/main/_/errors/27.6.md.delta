@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0992a99f69b006760fd207045165c00d
++ Değer `-128` altında olduğunda, Hypotenuse'un `s8` makrosu tarafından
++ derleme zamanında bildirilir.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 0973b2811386d5bc05cf1cf4af6a4423
++ - [Errores](errors.md#defining-an-error) describe los mensajes como los que se escriben los
++   eventos.
++ - [Terminal](terminal.md#styled-text) describe el texto con estilo que escribe un logger de
++   terminal.
++ - [Concurrencia](concurrency.md) describe `supervise`, bajo el que se ejecuta un logger.
++ - [Trazas de pila](stack-traces.md) presenta la traza de un error que se registra.
++ - [Servidor HTTP](http-server.md), [descubrimiento de servicios](service-discovery.md) y [metaprogramación](metaprogramming.md) registran sus eventos a través de los loggers que hay en el ámbito.

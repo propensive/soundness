@@ -1,100 +1,133 @@
 jiku 2 language
 
-% 3 1 0 11a8c82b007f55e31278078abf763cf2
+@ 0 8 0 169565f3dff81242126e63b842fafc63
++     Neredeyse her şey `soundness` şemsiyesine dışa aktarılır; orada `cloaks`,
++     `providers`, `blockCipherModes`, `blockCipherPaddings` ve `signatureDigests` seçim paketleri
++     şemsiyenin kendi paketleriyle birleşir. `import soundness.*` hiçbir given içe aktarmaz; bu yüzden bir örtü,
++     bir sağlayıcı ve
++     (türü bunları adlandırmayan bir blok şifre için) bir kip ile bir dolgu her biri adıyla
++     içe aktarılır. İki given bu paketlerde bilerek yoktur: `BlockCipher.Ecb.mode` ve
++     `BlockCipher.NoPadding.padding` yalnızca türde adlandırılarak (`over BlockCipher.Ecb`, `against
++     NoPadding`) erişilir; çünkü her biri bağlamsal bir parametre alır — sırasıyla bir izin ve bir `Tactic[Crypto.Error]` —
++     ve yeniden dışa aktarılan bir given bunu taşıyamaz.
 
-% 0 2 0 0406e1181253f825106db0ec478c5edf
+@ 0 1 0 17bf26ed554fe15e12d3d860ecde436e
++     `Secret`, `Weakness`, `Authentication` ve `CoseVerify` dışa aktarılmaz.
 
-@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
-+   entry .apply   `Text`'ten ya da sıfırlanan değişebilir bir `Array[Char]`'dan bir parola
-+       `Text` aşırı yüklemesi açık metni yığında sıfırlanamayacağı değişmez bir
-+       `String` olarak zaten sabitlemiştir; bu yüzden örtü yalnızca sakladığı kopyayı korur.
-+       Parola değişebilir bir girdiden, örneğin bir konsol okumasından geldiğinde `scala.Array[Char]` aşırı yüklemesini
-+       tercih edin: char'ları UTF-8'e kodlar, ardından hem girdi dizisini hem de
-+       kodlama arabelleğini sıfırlar; geriye tek açık metin olarak örtülü kopya kalır.
-+   entry .showable   her parolayı `Password(•••)` olarak gösterir
-+   entry .inspectable   her parolayı `Password(•••)` olarak gösterir; böylece bir hata ayıklayıcı ya da test raporu hiçbir şey görmez
-+   entry #uncloak   açık metin bir `Cleartext` yeteneği olarak ödünç verilmiş hâlde bir blok çalıştırır
-+       Blok, `Cleartext^` üzerinde bir bağlam fonksiyonudur ve ona `cleartext` olarak erişilir; yeteneği
-+       ya da onun üzerinde bir closure'ı döndürmek bir derleme hatasıdır. Char'lar blok çıkınca
-+       sıfırlanır.
+@ 0 6 0 14cd38fe728641c80aa29264934cdddf
++       Her sağlayıcı zorunlu temeli — `#random`, `#aes`, `#rsa`, `#hmac` ve
++       `#rsaSignature` — gerçekleştirir ve geri kalan her şeyi (DES, Blowfish, RC2, DSA, ECDSA, Ed25519,
++       ML-DSA, X25519, ECDH, AES-GCM, ChaCha20) *ek* üyeler olarak sunar; şifre given'ları bunlara
++       `Crypto { def ecdsa(digest: Text):
++       Crypto.SignatureScheme }` gibi yapısal bir inceltme yoluyla ulaşır. Bu nedenle bir sağlayıcının sunmadığı bir algoritma, çalışma zamanında bir
++       başarısızlık değil, kullanım noktasında bir derleme hatasıdır.
 
-@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
-+       Değişebilir bir char dizisi üzerinde paylaşılan bir yetenek; `uncloak`
-+       bloğu içinde serbestçe takma adlandırılabilir ama ötesinde değil. Bilerek hiçbir `Text` erişimcisi yoktur: değişmez bir `String`
-+       kopyası ne bloğa sınırlanabilir ne de ondan sonra sıfırlanabilirdi. `cleartext` olarak erişilir.
-+   entry #length   açık metindeki char sayısı
-+   entry #apply   açık metnin bir indeksindeki char
-+   entry #unsafeChars   blok çıkınca sıfırlanan, değişebilir bir `scala.Array[Char]` olarak açık metin
-+       Hiçbir dizi türü bloğa sınırlanamaz; bu yüzden dizi bloktan sonra saklanabilir ve o zaman
-+       sıfırlar okunur. Kendisine bir `char[]` verilmesi gereken ve ona hiçbir başvuru tutmayan,
-+       `KeyStore.load` gibi bir metot içindir ve `Unsafe` alır.
+@ 0 1 0 1eea9ccce8d47f091e23ff17856be8f0
++         row  `BadWrap`  7  _the wrapped key did not pass its integrity check_  bir `Wrapping` şifresinin `SymmetricKey`'i üzerindeki `unwrap`'tan
 
-@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
-+ entry .cleartext   çevreleyen `Password#uncloak`'un ödünç verdiği, bağlamsal olarak erişilen `Cleartext`
-+     parasite'ın `monitor`'ü tarzında, `summon[Cleartext].length` yerine `cleartext.length`.
-+     Yalnızca bir `Password#uncloak` bloğu içinde anlamlıdır.
+@ 0 18 0 00dbc0bb9e8600081fa85390a9ba1100
++       `mode Permits padding`, `Aes[256] over mode against padding`'in sağlayıcıların desteklediği bir
++       birleşim olduğunun derleme zamanı denetimidir: blok yapılı ve geri beslemeli kipler (ECB,
++       CBC, CFB, OFB) üç dolgunun üçünü de alır, sayaç kipi ise yalnızca `BlockCipher.NoPadding` alır; bu yüzden
++       `Aes[128] over BlockCipher.Ctr against BlockCipher.Pkcs7`'nin given'ı yoktur ve derlenmez. On üç given
++       companion'da yaşar ve hiçbir içe aktarma olmadan çözümlenir.
++   entry .ecbNoPadding   dolgusuz ECB
++   entry .ecbPkcs7   PKCS#7 dolgulu ECB
++   entry .ecbIso10126   ISO 10126 dolgulu ECB
++   entry .cbcNoPadding   dolgusuz CBC
++   entry .cbcPkcs7   PKCS#7 dolgulu CBC
++   entry .cbcIso10126   ISO 10126 dolgulu CBC
++   entry .cfbNoPadding   dolgusuz CFB
++   entry .cfbPkcs7   PKCS#7 dolgulu CFB
++   entry .cfbIso10126   ISO 10126 dolgulu CFB
++   entry .ofbNoPadding   dolgusuz OFB
++   entry .ofbPkcs7   PKCS#7 dolgulu OFB
++   entry .ofbIso10126   ISO 10126 dolgulu OFB
++   entry .ctrNoPadding   dolgusuz CTR: bir sayaç kipinin izin verdiği tek dolgu
 
-@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
-+     `encrypt` ve `sign` bir
-+     `Permit[Weakness[cipher]]` ister; `decrypt` ve `verify` ise daha zayıf `Permit.Processing`'i; bu yüzden
-+     `cryptoPermits.permitLegacyCrypto`, eski verinin okunmasına izin verir ama yenisinin yazılmasına izin vermez.
+@ 0 5 0 125173230372316210d37387c2a6aba3
++         Eski biçimlerin çoğunun kullandığı blok yapılı kip: bir IV gerektirir, blok hizalıdır ve
++         üç dolgudan herhangi birini alır. Aynı açık metin `InitializationVector.random` altında her seferinde
++         farklı, sabit bir IV altında ise aynı şekilde şifrelenir.
++     entry .mode   `Cbc is BlockCipher.Mode` kanıtı; örtük kapsamda ve `blockCipherModes.cbc`
++   entry .Ecb   elektronik kod kitabı: her blok bağımsız olarak şifrelenir; izin verilmeyen olarak korunur
 
-@ 0 14 0 01315374b34da3670ba80757901ac51f
-+   entry .generate   kapsamdaki sağlayıcıdan, `Symmetric` bir şifre için taze, rastgele bir anahtar
-+       Şifrenin given'ını (dolayısıyla bir `Crypto`'yu, bir blok şifre için de bir kip ve dolguyu)
-+       ve bir `Cloak^` gerektirir. Sonuç örtüyü yakalar.
-+   entry .apply   var olan anahtar malzemesini — türetilmiş bir anahtar, bir test vektörü — simetrik anahtar olarak benimser
-+       `Data` ya da örtülürken sıfırlanan değişebilir bir `scala.Array[Byte]` alır; böylece
-+       geriye tek anahtar malzemesi olarak örtülü kopya kalır; malzeme değişebilir olduğunda
-+       dizi aşırı yüklemesini tercih edin. Baytlar şifre için geçerli bir anahtar uzunluğunda olmalıdır — geçersiz bir uzunluk
-+       anahtar kullanıldığında `InvalidKey` nedenli bir `Crypto.Error` olarak ortaya çıkar — ve
-+       tür çağıranın iddiasıdır: `SymmetricKey[AesGcm[128]](bytes)`.
-+   entry #verify   `HmacCipher` gibi `Signing` simetrik bir şifre için, bu anahtarla yapılmış bir imzayı denetler
-+       `key.public.verify(value, signature)`; bir `Permit.Processing[Weakness[cipher]]` gerektirir.
-+   entry #data   `Divulgence` belirteci sunulduğunda ham anahtar baytları
-+       Değişmez `Data`, örtünün sıfırlamasından uzun yaşar; onu elde etmenin
-+       açık `Divulgence` argümanını gerektirmesinin nedeni budur.
+@ 0 8 0 1bae92f30fe898bc00836b42b04c4aa0
++         ECB açık metnin yapısını açığa vurur — eşit bloklar eşit şifreli metin verir — bu yüzden korunur:
++         kip kanıtını celbetmek, her iki yön ya da yalnızca anahtar üretimi için bile,
++         `cryptoPermits.permitDisallowedCrypto`'nun sağladığı `Permit[Concession.Ecb]` gerektirir. IV
++         kullanmaz (`InitializationVector` yok sayılır), blok hizalıdır ve herhangi bir dolguyu alır.
++         `Ecb.mode`, `blockCipherModes` tarafından yeniden dışa aktarılmaz; çünkü bağlamsal parametreli bir given
++         yeniden dışa aktarılamaz; kipi türde yazın: `Aes[256] over Ecb`.
++     entry .mode   silinmiş bir `Permit[Concession.Ecb]` gerektiren `Ecb is BlockCipher.Mode` kanıtı
++   entry .Ctr   sayaç kipi: artan bir sayaç bloğundan bir anahtar akışı, herhangi bir uzunluk
 
-@ 0 11 0 1b421a9ce95b95cf19d5ff7e703fd673
-+     entry #reason   belgenin neden reddedildiği
-+   entry #bytes   DER ile kodlanmış X.509 `SubjectPublicKeyInfo`
-+   entry #verify   `Signing` bir şifre için bir imzanın bir değer üzerinde geçerli olup olmadığı
-+       Şifrenin given'ını ve bir `Permit.Processing[Weakness[cipher]]` gerektirir. Farklı içerik üzerindeki,
-+       farklı bir anahtardan gelen, kapsamdakinden farklı bir
-+       `Signature.Digest` altındaki ya da çözülemeyecek kadar bozuk bir imza için `false`. Değer,
-+       `PrivateKey#sign`'ın kodladığı gibi kendi `Encodable in Data`'sıyla kodlanır.
-+   entry #pem   bir `PUBLIC KEY` PEM bloğu olarak anahtar
-+   entry #raw   ham anahtar, yani bit dizesinin içeriği; baytlar bir `SubjectPublicKeyInfo` değilse `Unset`
-+       X25519 ya da Ed25519 için 32 bayt, bir EC anahtarı için sıkıştırılmamış bir nokta;
-+       `.raw`'ın tersi.
+@ 0 5 0 179f1655aa7847cc11a94da9d216d2f3
++         Akış tarzı bir kip: bir IV gerektirir, blok hizalı değildir ve yalnızca
++         `NoPadding` kabul eder (`Permits.ctrNoPadding` tek eşleşmesidir). Sayaç, JDK'da olduğu gibi
++         128 bitlik bloğun tamamı üzerinde artar.
++     entry .mode   `Ctr is BlockCipher.Mode` kanıtı; örtük kapsamda ve `blockCipherModes.ctr`
++   entry .Cfb   şifre geri beslemesi: tam blok varyantında akış tarzı bir kip
 
-@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
-+       Aynı adı paylaşan iki genişletme. `Data` üzerinde `data.decrypt[T]`, bütün değerin şifresini çözer
-+       (kip bir IV kullanıyorsa baştaki IV'yi okuyarak) ve açık metni `Decodable in Data` olan herhangi bir tür olarak
-+       çözer — kapsamda bir `Text` çözücüsüyle `decrypt.as[Text]` — herhangi bir
-+       `Encryption` şifresi için. Bir `(Stream[Data] over Credit)^` üzerinde ise bir `BlockCipher` için
-+       önce IV sonra şifreli metin çerçevelemesinin tembel şifre çözümüdür; açık metni kullanılabilir oldukça
-+       verir; bir `Buffering` gerektirir. Her biri çevreleyen `uncloak`'tan `Decryptor[cipher]`'ı,
-+       şifrenin given'ını ve şifrenin `Weakness` ile `Authentication`'ı için bir `Permit.Processing` alır;
-+       bu yüzden eski veriyi okumak algoritma için yalnızca `cryptoPermits.permitLegacyCrypto`'yu,
-+       kip için de doğrulamasız izni gerektirir.
+@ 0 4 0 02e7a737244c9cfc03f04f1c8a180809
++         Bir IV gerektirir, blok hizalı değildir ve herhangi bir dolguyu alır. Geri besleme, JDK'nın `CFB`'si gibi
++         tam bloktur (AES için 128 bit).
++     entry .mode   `Cfb is BlockCipher.Mode` kanıtı; örtük kapsamda ve `blockCipherModes.cfb`
++   entry .Ofb   çıktı geri beslemesi: tam blok varyantında akış tarzı bir kip
 
-@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
-+     entry .communicable   her nedeni bir ileti olarak işler
-+     entry .Reason   1'den 4'e numaralandırılmış `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber` ya da `BadValidity`
-+     entry #reason   başarısızlığın `Certificate.Error.Reason` değeri
-+   entry #asn1   bir `Asn1` değeri olarak sertifika: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
-+       Her alana bu yapı eşlenerek erişilebilir; ilk öğe imzanın kapsadığı
-+       `TBSCertificate`'tir ve tam olarak imzalanan baytlara yeniden kodlanır.
-+   entry #pem   `CERTIFICATE` etiketi altında PEM olarak zırhlanmış sertifika
-+       `Pem(Pem.Label.Certificate, asn1.in[Der])`; `pem.serialize`, bir sunucu
-+       yapılandırmasının ya da bir `.crt` dosyasının `cat` çıktısının gösterdiği metindir.
-+   entry #verify   imzanın bu sertifika üzerinde bir açık anahtarın özel yarısı tarafından yapılıp yapılmadığı
-+       `certificate.verify(issuer)`, `TBSCertificate`'i yeniden kodlar ve imza bit dizesini
-+       şifrenin `verify`'ı ile `issuer`'a göre denetler; kendinden imzalı bir sertifika için
-+       yayıncı kendi anahtarıdır. `cipher & Signing` given'ını ve bir
-+       `Permit.Processing[Weakness[cipher]]` gerektirir. Özet alan bir şema (RSA, ECDSA) için
-+       kullanılan özet, sertifikanın algoritma tanımlayıcısının adlandırdığı değil, kapsamdaki
-+       `Signature.Digest`'tir; bu yüzden ikisi uyuşmalıdır; ML-DSA ve Ed25519'un uyuşacak bir özeti
-+       yoktur. İmzalı bir sertifikanın sahip olduğu üç öğeli yapıda olmayan bir sertifika,
-+       kurcalanmış bir sertifika ya da başka bir anahtarla imzalanmış bir sertifika `false` olur.
+@ 0 4 0 11bc62b933fbd8420d02233c23c97ac5
++         Bir IV gerektirir, blok hizalı değildir ve herhangi bir dolguyu alır. Geri besleme, JDK'nın `OFB`'si gibi
++         tam bloktur.
++     entry .mode   `Ofb is BlockCipher.Mode` kanıtı; örtük kapsamda ve `blockCipherModes.ofb`
++   entry .Pkcs7   PKCS#7 dolgusu: son blok dolgu baytlarının sayısıyla doldurulur
+
+@ 0 5 0 10dd18a8b47fc2af0f6d8de6458ab6a1
++         Olağan dolgu; belirlenimcidir, bu yüzden sabit bir IV bayt bayt aynı şifreli metni verir.
++         JDK tarihsel nedenlerle ona `PKCS5Padding` der. Şifre çözmede bozuk dolgu —
++         yanlış bir anahtar — `BadPadding` nedenli bir `Crypto.Error`'dur.
++     entry .padding   `Pkcs7 is BlockCipher.Padding` kanıtı; örtük kapsamda ve `blockCipherPaddings.pkcs7`
++   entry .Iso10126   ISO 10126 dolgusu: sayısı sonda olan rastgele baytlar
+
+@ 0 4 0 1336a5f80a6d880212961cd1d0066e54
++         Rastgele dolgu baytları; bu yüzden sabit bir IV altındaki aynı açık metin bile son bloğunda
++         farklılaşır. Yalnızca JCE'ye özgü bir şema: `OpensslCrypto` onu sunmaz.
++     entry .padding   `Iso10126 is BlockCipher.Padding` kanıtı; örtük kapsamda ve `blockCipherPaddings.iso10126`
++   entry .NoPadding   dolgu yok: girdi zaten kipe uymalıdır
+
+@ 0 8 0 0ccbf59876eb414a1ecc8de85198b690
++         Blok hizalı bir kiple (ECB, CBC) girdi uzunluğu blok boyutunun katı olmalıdır;
++         bu, `IllegalBlockSize` nedenli `Crypto.Error` olarak denetlenir — bütün bir değeri şifrelemeden
++         önce, bir akış içinse akış sonunda; akış tarzı bir kiple (CTR, CFB, OFB)
++         herhangi bir uzunluk kabul edilir. Given bir `Tactic[Crypto.Error]` yakalar; bu yüzden
++         bir `NoPadding` şifresi oluşturmak — dolayısıyla onun için bir anahtar üretmek ya da kullanmak —
++         kapsamda o taktiği gerektirirken diğer her dolgu totaldir; `NoPadding.padding`'in
++         `blockCipherPaddings` tarafından yeniden dışa aktarılmamasının nedeni de budur: onu türde yazın, `against NoPadding`.
++     entry .padding   bir `Tactic[Crypto.Error]` yakalayan `NoPadding is BlockCipher.Padding` kanıtı
+
+@ 0 7 0 1c0c1d52704e510d17db87817ae6e040
++       SSH'ın `aes256-gcm@openssh.com`'unun, TLS'in `AES_*_GCM` takımlarının ve modern internetin çoğunun
++       AEAD'i; `AesGcm[128]`, `AesGcm[192]` ya da `AesGcm[256]` olarak. `Aes over BlockCipher.Cbc` ve diğer blok şifre
++       kiplerinden farklı bir yapı taşıdır — doğrular, ilişkili veri alır
++       ve çağıranın asla tekrarlamaması gereken bir nonce alır — bu yüzden bir `BlockCipher.Mode` değil,
++       kendi başına bir `Cipher &
++       Symmetric & Authenticated`'dır, izin gerektirmez ve
++       `encrypt` ile `decrypt` yerine `seal` ve `unseal` ile kullanılır. Paketle gelen her sağlayıcıda bulunan
++       yapısal `aesGcm` üyesi üzerinden erişilir.
+
+@ 0 4 0 12f1129335505609019e1423d259bff8
++   entry .value   bir `Crypto { def aesGcm: Crypto.Aead }`'dan given `AesGcm[bits]`
++   entry #keySize   128, 192 ya da 256
++   entry #genKey   sağlayıcıdan taze anahtar malzemesi
++   entry #privateToPublic   anahtarın kendisi
+
+% 0 1 0 1ef7598a4fa89f8d10443f93fd4a7da9
+
+@ 0 8 0 1e7ef612e187d6c316af30e4b8103fc0
++       Her öznitelik kendi tek üyeli `SET`'inde olmak üzere, geleneksel sırayla, en genelden
++       başlayarak bir `SEQUENCE OF RelativeDistinguishedName` olarak kodlanır (`.encodable`, `name.in[Der]`):
++       ülke, eyalet, yerleşim yeri, kuruluş, kuruluş birimi, ortak
++       ad, e-posta; bu aynı zamanda `openssl x509`'un yazdırdığı sıradır, bu yüzden JDK yukarıdaki örneği
++       `CN=example.com,O=Example,C=GB` olarak okur. Ülke, tanımlarının gerektirdiği gibi bir `PrintableString`,
++       e-posta bir `IA5String`'dir; geri kalan her şey bir
++       `UTF8String`'dir. `Distinguished.read` bir adı `Asn1` biçiminden geri okur ve
++       ad olmayan bir değer için `Unset`'tir.

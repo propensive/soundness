@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 4 0 0131b0924bf4a0901de7a0d0ce322111
++     Presque tout est exporté vers le package parapluie `soundness`, et les packages de choix
++     `socketBackends`, `socketOptions` et `wasiApis` fusionnent avec ceux du package parapluie, si bien qu'un
++     utilisateur écrit `import soundness.*` puis importe un backend et d'éventuelles options par leur nom.
++     `listenOn`, `listenConnections` et les `Tls` et `SecureEndpoint` de Scala Native ne sont pas exportés.
+
+@ 0 14 0 1f7e875ae115ef5d1b76dc771a7cb868
++         Les opérations sont structurées selon les sept rôles que jouent les classes de
++         types, car chacun a sa propre discipline de transfert d'octets : un *serveur* en flux
++         (`#listenTcp`/`#listenDomain`, `#accept`, `#shutdown`) lie, accepte et écrit une réponse
++         entière sur chaque connexion ; un *serveur* de datagrammes (`#listenUdp`, `#receive`,
++         `#reply`, `#unbind`) reçoit un `Packet` et répond à son expéditeur ; un *échange*
++         à usage unique (`#exchangeUdp`) envoie un datagramme et attend une réponse ; une
++         appartenance *multicast* (`#joinMulticast`, `#receiveMulticast`, `#sendGroup`, `#sendTo`,
++         `#leaveMulticast`) ; un *échange* requête/réponse (`#dialTcp`, `#dialTcpPort`, `#dialDomain`,
++         `#request`, `#response`, `#hangUp`) envoie une requête en flux en fermant à moitié,
++         puis lit jusqu'à la fermeture à moitié du pair ; un *duplex* persistant (`#duplexTcp`,
++         `#duplexDomain`) rend un `Duplex` qui ne ferme jamais à moitié ; et un *coursier* de
++         datagrammes (`#routeUdp`, `#routeUdpPort`, `#dispatch`) envoie un datagramme. Chaque rôle
++         a un type de descripteur opaque (`#ServerSocket`, `#DatagramSocket`, `#MulticastSocket`,
++         `#Exchange`, `#Courier`) qui est renvoyé au backend et jamais inspecté.
+
+@ 0 13 0 04398e08d22b88df0759aed492676caa
++   entry .bytes   `Data is Transmissible` : les octets eux-mêmes, en un seul morceau
++       Borné exactement à `Data` : un paramètre de sous-type instancierait le tableau gelé
++       avec une capture joker qui ne peut pas refluer ; une `Data` marquée exige donc
++       `.sizedBytes`.
++   entry .sizedBytes   `(Data & Sized[length]) is Transmissible` : un bloc marqué par sa taille se transmet comme le bloc ordinaire
++   entry .stream   `Chain[Data] is Transmissible` : une chaîne de morceaux se transmet sans changement
++   entry .text   `Text is Transmissible`, via le `Codepage` dans la portée
++       `import codepages.utf8Codepage` (ou un autre) est nécessaire.
++   entry .encoder   toute valeur `Encodable in Text`, encodée en texte puis via le `Codepage`
++       Un `Port`, par exemple, se transmet sous forme de son texte décimal.
++   entry #serialize   la forme réseau d'un message, sous forme de flux tiré neuf
++   entry #contramap   une instance pour un autre type, en le convertissant d'abord en celui-ci
++       `summon[Text is Transmissible].contramap[Int](_.show)` est un `Int is Transmissible`. La
++       fonction doit être pure (`->`).
+
+@ 0 3 0 06d3fc7480ae6da7134d67cf6179a9db
++       Les trois backends implémentent les mêmes opérations et diffèrent par ce qu'offre la
++       plateforme : la JVM a tout ; Scala Native n'a pas de sockets Unix ; WASI n'a que TCP vers
++       des littéraux IPv4. Un backend tiers est n'importe quel given `Socket.Backend`.
+
+@ 0 6 0 0616fe7cb4aca89102d105c047825145
++       Le `Tls` de la JVM a six champs : `#context` (un `SSLContext`, ou `Unset` pour celui par défaut de
++       la JVM), `#verify`, `#protocols`, `#versions`, `#mutual` et `identities`. Le `Tls` de Scala Native
++       en a un, `#verify` : le contexte d'OpenSSL est construit pour chaque connexion à partir du magasin
++       de certificats du système ; il n'y a donc rien d'autre à configurer, ni ALPN, ni restriction de
++       version, ni TLS côté serveur. `.keyed`, `.certificate` et `.fingerprint` — les utilitaires de
++       matériel de clé dont ont besoin un serveur et un client qui épingle — n'existent que sur la JVM.
+
+% 0 1 0 052f0144aff1f08e07e7076e2b5ab6eb

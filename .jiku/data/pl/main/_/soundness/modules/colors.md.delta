@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 01eab0a780eb347e1a42f5c032f694e5
++ `Theme` nazywa skoordynowany zestaw kolorów: tło, pierwszy plan, listę akcentów oraz to, czy
++ motyw jest jasny, czy ciemny. `Palette` nazywa własne kolory według roli i oferuje `subdue` oraz
++ `accent`, by przesunąć kolor w stronę tła lub od niego. Motyw Solarized jest wbudowany i
++ wybiera się go importem:

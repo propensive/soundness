@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12433291ab32842309d6622a8b3bcd10
++ - [Filtros de Bloom](bloom-filters.md) lembram apenas se algo já foi visto.
++ - [Sistema de arquivos](filesystem.md#content-addressed-storage) descreve um cache em disco, com
++   chave pelo digest de seu conteúdo.
++ - [Tempo](time.md) descreve as durações em que um tempo de vida é dado.

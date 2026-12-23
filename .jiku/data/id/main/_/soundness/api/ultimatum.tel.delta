@@ -1,45 +1,8 @@
 jiku 2 language
 
-@ 0 7 0 12458e891ff356011912d13edeb3df23
-+     _Ultimatum_ menggambar antarmuka pengguna terminal seperti mesin tata letak menggambar
-+     sebuah jendela: sebuah pohon **panel** diselesaikan terhadap ukuran terminal menjadi
-+     persegi-persegi panjang, setiap panel melukis ke dalam persegi panjangnya sendiri, dan
-+     sebuah loop peristiwa — **formulir** — menyelesaikan ulang dan melukis ulang ketika
-+     pengguna mengetik, terminal berubah ukuran, atau tugas latar belakang mengubah apa yang
-+     ditampilkan sebuah panel. Ia tidak membagikan kursor dan layar; ia memberi setiap panel
-+     sebuah `Tui.Extent` yang terkurung pada persegi panjangnya, yang sekaligus merupakan `Board`
-+     untuk digambari dan sebuah `Stdio`, sehingga `Out.println` polos di badan sebuah panel
-+     mendarat di dalam panel itu dan tidak di tempat lain.
+@ 0 1 0 13bebed8b41f54dc1ce69df31fba7a0a
++     Pustaka ini memiliki dua komponen, dan sebuah aplikasi hanya mengambil yang dibutuhkannya:
 
-@ 0 6 0 047240f2c608ff8418bb80f8cc3f3764
-+     Tab memindahkan fokus secara bergiliran di antara field, Escape atau Ctrl-C mengakhiri
-+     formulir, dan setiap peristiwa lain diteruskan ke field yang sedang fokus. Tata letaknya
-+     _reaktif_: sebuah `Tui.Fixture` melaporkan ukuran yang dibutuhkan kontennya saat ini pada
-+     setiap penyelesaian, sehingga editor yang terbungkus ke baris kedua mendorong saudaranya
-+     ke bawah, tabel yang datanya berubah merundingkan ulang kolom-kolomnya, dan wadah
-+     `Tui.Panes` yang ditambahi selama formulir berjalan akan ditata ulang. Sel `Tui.Reading`
-+     yang diisi dari tugas latar belakang melukis ulang indikator yang menampilkannya.
-
-!     - `ultimatum.core` — the layout model (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
-!       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), the DSL (`panel`, `editor`, `menu`, `scrolling`,
-!       `stack`, `strip`, `grid`, `border`), the drivers (`conduct`, `layout`, `paint`,
-!       `Tui.Form`), the surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), the
-!       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), the
-!       animation clock `Tui.Tick`, and the inline-rendering policies `Tui.Block.Anchoring`,
-!       `Tui.Block.Growth` and `Tui.Block.Shrink` with their choice packages.
-!     - and, also in `ultimatum.core`, the gauges — spinners, progress bars, meters, sparklines, counters, timers
-!       and step indicators, chosen by the _type_ of the status they display (`Tui.Fraction`,
-!       `Tui.Reckoning`, `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
-!       `Sequence[Double]`, `Sequence[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
-!       a `Tui.Reading` cell and shown with `gauge` in a layout, `whilst` at the cursor for the
-!       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
-!       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
-!       character repertoire by `Gauging`, each an independent import; it depends on
-!       `aviation` and `quantitative` for durations and byte quantities, which is why it is
-!       a separate component.
-!     - `ultimatum.tables` — `TableFixture` and `tabular`, an escritoire `Tabulation` as a
-!       live pane which lays its columns out afresh at every width; separate so that
-!       `escritoire` is not imposed on every user of the core.
 @ 0 20 0 0167888af99567ea180d071f5e09b6bd
 +     - `ultimatum.core` — model tata letak (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
 +       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), DSL (`panel`, `editor`, `menu`, `scrolling`,
@@ -57,849 +20,57 @@ jiku 2 language
 +       berjalan, atau `gaugeLine`/`gaugeRows` sebagai satu frame teks. Desainnya dipilih oleh given
 +       `Gaugeable` dalam cakupan, warnanya oleh sebuah `Gaugeable.Palette`, dan repertoar karakternya
 +       oleh `Gauging`, masing-masing impor yang independen; bagian ini bergantung pada `aviation`
-+       dan `quantitative` untuk durasi dan kuantitas byte, itulah sebabnya ia menjadi komponen
-+       tersendiri.
++       dan `quantitative` untuk durasi dan kuantitas byte, sehingga komponen core juga
++       bergantung pada keduanya.
 +     - `ultimatum.tables` — `TableFixture` dan `tabular`, sebuah `Tabulation` escritoire sebagai
 +       panel hidup yang menata ulang kolom-kolomnya pada setiap lebar; dipisahkan agar
 +       `escritoire` tidak dipaksakan kepada setiap pengguna core.
 
-!     Everything is exported to the `soundness` umbrella, and the choice packages merge with
-!     the umbrella's own; `border` is the one DSL constructor the umbrella does not currently
-!     forward, so it is reached as `ultimatum.border`. The interactive drivers run inside
-!     profanity's `interactive` session, and so need a `Monitor` (from `supervise`) and a
-!     `Probate`; the in-memory surfaces (`Tui.Screen(width, height)`,
-!     `Tui.Block(width, height)`, `Tui.FlowExtent`) need only a `Stdio`, which is how the layout
-!     is tested without a terminal.
 @ 0 6 0 09ff14662550053b108c87cc161256f8
 +     Semuanya diekspor ke payung `soundness`, dan paket-paket pilihan bergabung dengan milik
-+     payung sendiri; `border` adalah satu-satunya konstruktor DSL yang saat ini tidak diteruskan
-+     oleh payung, sehingga ia dicapai sebagai `ultimatum.border`. Driver interaktif berjalan di
++     payung sendiri. Driver interaktif berjalan di
 +     dalam sesi `interactive` milik profanity, sehingga memerlukan `Monitor` (dari `supervise`)
 +     dan `Probate`; permukaan dalam memori (`Tui.Screen(width, height)`,
 +     `Tui.Block(width, height)`, `Tui.FlowExtent`) hanya memerlukan `Stdio`, dan dengan cara itulah
 +     tata letak dites tanpa terminal.
 
-% 0 2 0 02c3e2eae7c9c7f508b65ec60edbb44e
-
-@ 0 8 0 0af373342d66e3781c22a63a421266d8
-+       `conduct(mode)(pane)` menggerakkan sebuah `Tui.Form` di atas terminal milik sesi
-+       `interactive` yang melingkupinya: ia menyelesaikan tata letak, melukis setiap panel, lalu
-+       mengulang atas peristiwa-peristiwa terminal hingga Escape atau Ctrl-C (atau Ctrl-D)
-+       mengakhirinya. Tab memindahkan fokus secara bergiliran di antara fixture yang dapat
-+       menerima fokus (`editor`, `menu`, `scrolling`), yang dilacak berdasarkan identitas
-+       sehingga fokus bertahan ketika sebuah panel disisipkan sebelumnya; tekanan tombol lain
-+       diteruskan ke fixture yang sedang fokus; `Terminal.Info.WindowSize` menata ulang tata
-+       letak ke ukuran baru; dan `Terminal.Info.Redraw` — yang diletakkan di spool peristiwa oleh
-+       mutasi `Tui.Panes`, pembaruan `Tui.Reading`, `TableFixture#refresh`, atau tick animasi —
-+       memicu pelukisan ulang.
-
-@ 0 6 0 078e68b0910b79690ef0870c3f2f7b15
-+       Ia memerlukan `Terminal` (dari `interactive`), `Monitor` (dari `supervise`) dan `Probate`
-+       untuk tugas pelukisan ulang yang ditunda, serta kebijakan `Tui.Block.Anchoring`,
-+       `Tui.Block.Growth` dan `Tui.Block.Shrink`, masing-masing berbawaan di objek pendampingnya
-+       dan dapat ditimpa dengan mengimpor satu given dari `inlineAnchoring`, `inlineGrowth` atau
-+       `inlineShrink`. Tata letak dengan indikator beranimasi menyetel satu pengatur waktu pada
-+       periode terpendek yang diminta oleh fixture-fixture-nya; tata letak berisi panel statis
-+       tidak menyetel satu pun dan sepenuhnya digerakkan oleh peristiwa.
-
-@ 0 4 0 1f0b3ed991b53e4b1faec3d92227d80b
-+       Titik masuknya bernama `conduct`, bukan `form`, karena perender formulir HTML milik
-+       telekinesis memiliki `form` di payung `soundness`; kelas yang digerakkannya tetap
-+       bernama `Tui.Form`.
-+   refer ultimatum.Tui.Form
-
-@ 0 7 0 1b26fd8286a3dbe100b9e309510588a0
-+ entry .layout   mencetak tata letak panel sekali sebagai blok statis di posisi kursor
-+     `layout(pane)` menyelesaikan dan melukis pohon panel ke dalam sebuah `Tui.Block` di atas
-+     terminal milik sesi, menyajikannya sebagai blok setinggi yang dibutuhkan kontennya, dan
-+     meninggalkan kursor di baris baru di bawahnya — penampilan sekali jalan tanpa loop
-+     peristiwa, untuk laporan atau ringkasan yang digambar lalu terlewati oleh scroll seperti
-+     output lainnya. Ia memerlukan `Terminal` dan ketiga kebijakan inline
-+     (`Tui.Block.Anchoring`, `Tui.Block.Growth`, `Tui.Block.Shrink`), yang berbawaan dari objek
-+     pendampingnya.
-
-@ 0 8 0 02525efa431dc28c184b9fd117ad9526
-+ entry .paint   menyelesaikan pohon panel terhadap sebuah `Board` sekali dan melukis setiap daun ke dalam persegi panjangnya
-+     `paint(root, pane)` adalah langkah menggambar itu sendiri, tanpa sesi terminal dan tanpa
-+     loop peristiwa: panel diproyeksikan menjadi `Tui.Frame`, diselesaikan terhadap lebar root
-+     (dan, untuk `Tui.Block`, tinggi yang terukur dari kontennya; untuk board lain, tinggi
-+     board itu), dan konten atau fixture setiap daun ditampilkan ke dalam `Tui.FlowExtent` di atas
-+     persegi panjangnya, yang kemudian dikomposisikan ke root, lalu root di-flush. Dengan cara
-+     inilah tata letak ditampilkan ke permukaan dalam memori untuk pengetesan, atau ke
-+     `Board.Terminal` tanpa buffering sama sekali.
-
-% 0 1 0 13bb4fb06c001f29111d20de4f60293e
-
-@ 0 3 0 17e2972cff76b3d10987d4a99d560460
-+     `Tui.FlowExtent` yang dipakai sebagai root itu sendiri adalah `Board`, dan `render`-nya membaca
-+     kembali grid yang tersusun sebagai teks polos, satu baris grid per baris teks. `Tui.Fixture`
-+     yang dilukis dengan cara ini diberi `focused = false`.
-
-@ 0 7 0 18868f3e58d4d0cb0387ee74a23a2857
-+ entry .panel   panel daun yang kontennya digambar ke dalam persegi panjang hasil penyelesaian tata letaknya
-+     `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)` adalah blok bangunan
-+     dasar: sebuah `Tui.Pane.Leaf` yang `content`-nya berjalan setelah tata letak diselesaikan
-+     dan persegi panjang panel diketahui, dengan `Tui.Extent` persegi panjang itu dalam konteks.
-+     `Tui.Extent` adalah sebuah `Board` — `move`, `put`, `clear` — sekaligus sebuah `Stdio`, sehingga
-+     `Out.print` di dalam body menulis ke dalam panel; teks dibungkus pada lebar panel dan
-+     menggulir ketika melampaui tingginya, seperti terminal kecil, dan tidak pernah merembes ke
-+     panel tetangga.
-
-% 0 1 0 055d1f3b8a2effa400332e2f9c439497
-
-@ 0 9 0 1526f6fe090fb49d15f9379342b7986a
-+ entry .editor   panel penyunting baris yang dapat menerima fokus, yang tingginya bertambah ketika teksnya terbungkus
-+     `editor(initial, fraction, minWidth, maxWidth, minHeight, maxHeight)` adalah
-+     `Tui.Pane.Widget` yang menampung `Tui.EditorField` di atas `LineEditor` milik profanity. Field
-+     itu digambar oleh `Interaction[Text, LineEditor]` bersama, menampilkan kursor perangkat
-+     keras selama memegang fokus dan menyembunyikannya bila tidak, dan melaporkan sebagai tinggi
-+     intrinsiknya jumlah baris yang ditempati nilainya setelah dibungkus pada lebar terakhir
-+     yang diberikan kepadanya, sehingga editor yang meluap dari satu baris mendorong panel di
-+     bawahnya ke bawah. Nilainya dibaca kembali dari `Tui.EditorField`, itulah sebabnya formulir
-+     yang memerlukan teks itu sesudahnya membangun field itu sendiri dan membungkusnya dalam
-+     `Tui.Pane.Widget`.
-
-% 0 1 0 18556ae75d01dfd21536c7a4bea3235e
-
-! entry .menu   a focusable selection-menu pane, one row per option
-!     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` is a
-!     `Tui.Pane.Widget` hosting a `Tui.MenuField` over a profanity `SelectMenu`: `options` are any
-!     `Showable` values and `current` the one initially selected. Up and Down move the
-!     selection; the selected option is marked `>` while the menu has focus and `·` when it
-!     does not, so the selection is always visible and the focused menu is distinguished. The
-!     hardware cursor stays hidden in a menu. Its intrinsic height is the number of options.
 @ 0 7 0 16617def28aac05413c60b857e3222db
 + entry .menu   panel menu pilihan yang dapat menerima fokus, satu baris per opsi
 +     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` adalah
 +     `Tui.Pane.Widget` yang menampung `Tui.MenuField` di atas `SelectMenu` milik profanity:
-+     `options` adalah nilai `Showable` apa pun dan `current` adalah yang dipilih di awal. Up dan
++     `options` adalah nilai `Showable` dan `Discernible` apa pun dan `current` adalah yang dipilih di awal. Up dan
 +     Down memindahkan pilihan; opsi terpilih ditandai `>` selama menu memegang fokus dan `·`
 +     bila tidak, sehingga pilihan selalu terlihat dan menu yang sedang fokus dapat dibedakan.
 +     Kursor perangkat keras tetap tersembunyi di dalam menu. Tinggi intrinsiknya adalah jumlah
 +     opsi.
 
-@ 0 6 0 04109617c43e4f9b0782f182bd07a272
-+ entry .scrolling   panel viewport di atas `Tui.ScrollFixture`, digulir dengan Up dan Down ketika fokus
-+     `scrolling(fixture)` adalah `Tui.Pane.Widget` dengan `Tui.Sizing` bawaan di atas
-+     `Tui.ScrollFixture` yang sudah dibangun pemanggil: fixture-nya, bukan kontennya, yang menjadi
-+     parameter, sehingga pemanggil tetap memegang handle-nya dan dapat memanggil `scroll`,
-+     `toBottom` dan `refresh` padanya selama formulir berjalan. Persegi panjang apa pun yang
-+     diberikan tata letak menjadi viewport, dan bilah gulir muncul di kolom paling kanannya
-+     ketika kontennya lebih tinggi.
+% 0 1 0 0e99f54016bbc82005b951b4cb1a1da6
+
+@ 0 15 0 1fa90c7e901a7cd70b40b7a05c59babe
++     entry .interval   durasi dalam detik sebagai dua satuan bermakna terbesarnya: `41s`, `2m41s`, `1h04m`, `3d02h`
++         Tidak pernah lebih dari dua satuan dan tidak pernah diawali satuan bernilai nol,
++         sehingga field-nya tetap sempit dan berhenti bergoyang setelah melewati satu menit.
++         Durasi negatif dibaca sebagai `0s`.
++     entry .count   sebuah hitungan, disingkat begitu tidak lagi dapat dibaca sekilas: `947`, `1.2k`, `15k`, `3.4M`
++         Satu angka desimal di bawah sepuluh satuan dan tanpa desimal di atasnya, sehingga
++         field-nya paling lebar empat sel; sufiksnya adalah `k`, `M`, dan `G`.
++     entry .percentage   pecahan sebagai persentase selebar empat sel: `  0%` hingga `100%`
++         Rata kanan, sehingga angka pada sebuah bar tidak pernah bergeser saat bar itu terisi.
++     entry .bytes   jumlah byte dalam prefiks terbesar yang menyisakan angka di atas satu: `947 B`, `4.01 MiB`, `1.20 GB`
++         `bytes(value, binary)`: `binary` memilih prefiks berbasis 1024 (`KiB`, `MiB`, …)
++         alih-alih yang berbasis 1000 (`kB`, `MB`, …). Keduanya menggambarkan kuantitas yang sama
++         dengan konvensi yang berbeda, sehingga sebuah desain menyatakan mana yang
++         dimaksudkannya. Tiga angka penting di bawah sepuluh, selebihnya satuan bulat.
++     entry .rate   laju transfer dalam prefiks yang sama dengan `bytes`, dengan `/s`
++   entry .Meter   pembacaan pada skala berbatas: muatan baterai, suhu, rata-rata beban
 
-% 0 1 0 15dd3fc32c6bfcf20c8d997b7580f39e
-
-@ 0 9 0 0a5dd6375ad6fc4c0666b0e8b9d4b4c5
-+ entry .border   membungkus panel dengan bingkai garis kotak, pada sisi mana pun yang diminta
-+     `border(style, top, right, bottom, left)(child)` mengelilingi `child` dengan garis yang
-+     digambar dalam `Tui.BorderStyle` (`Tui.BorderStyle.light` secara bawaan): setiap sisi yang diminta
-+     adalah panel satu sel yang garisnya dibangkitkan ulang dari ukuran hasil penyelesaiannya,
-+     sehingga sebuah tepi selalu membentang tepat sepanjang wilayah yang dibingkai dan
-+     menggaris ulang dirinya ketika tata letak berubah ukuran, dan sudut hanya digambar di
-+     tempat dua sisi yang diminta bertemu. Karena itu, bingkai parsial adalah garis biasa:
-+     `border(top = false, left = false, right = false)` menggarisbawahi sebuah judul dengan satu
-+     garis tanpa sudut. Bingkai menyediakan satu baris atau kolom pada setiap sisi yang
-+     digambarnya, yang ditambahkan solver ke ukuran minimum anak.
-
-% 0 1 0 083aebe82e1a0c6b05090a89b3b0ecfd
-
-@ 0 7 0 14a6d347085c275b182cef99a2776666
-+         `Pane` adalah apa yang dibangun DSL dan dikonsumsi driver. Ia adalah enum dengan tiga
-+         bentuk. `Leaf(sizing, content)` adalah sebuah panel (`panel`): sebuah `Sizing` dan
-+         fungsi dari `Tui.Extent^` hasil penyelesaian ke `Unit`, yang dijalankan setelah persegi
-+         panjangnya diketahui. `Widget(sizing, fixture)` menampung `Tui.Fixture` langsung (`editor`,
-+         `menu`, `scrolling`, `gauge`, `tabular`) yang menyimpan keadaannya sendiri, melaporkan
-+         ukuran intrinsiknya, dan dapat menerima fokus. `Branch(sizing, arrangement, panes)`
-+         membagi ruangnya di antara anak-anak sebuah wadah `Panes` menurut sebuah `Arrangement`
-+         (`stack`, `strip`, `grid`).
-
-@ 0 5 0 0ec8beac37dbcae51adf940d723390cf
-+         Pohon panel bersifat murni: konten sebuah daun adalah fungsi murni dari `Tui.Extent`-nya,
-+         yang sendiri merupakan `Board` dan `Stdio` tempat ia menggambar, sehingga panel dapat
-+         dikumpulkan dan ditelusuri dengan bebas. Pohon itu diproyeksikan menjadi `Frame` untuk
-+         diselesaikan dengan `#frame` dan ditelusuri daun-daunnya dengan `#leaves`, dalam urutan
-+         yang sama, sehingga sel-sel `Placement` hasil penyelesaian berpasangan satu-satu dengan
-+         daun-daunnya.
-
-% 1 1 0 025aca27bdb4b7a503c6f5cce4a0316f
-
-@ 0 13 0 1fb04a648ea302e607dd6892c22e99a8
-+     entry #sizing   bagaimana panel ini diberi ukuran di dalam induknya: bobot dan batas-batasnya
-+     entry #frame   struktur tata letak murni, dengan konten dibuang, untuk solver
-+         `Leaf` atau `Widget` menjadi `Frame.Cell` dengan `Sizing` yang dideklarasikannya saja;
-+         `Branch` menjadi `Frame.Split` atas isi wadahnya _saat ini_, sehingga `Panes` yang
-+         dimutasi diselesaikan ulang. `Tui.Form` yang sedang berjalan tidak memakai proyeksi ini
-+         secara langsung: ia menaikkan minimum setiap widget ke ukuran yang terukur dari
-+         kontennya pada lebar yang terakhir ditempatinya, dan dengan cara itulah konten yang
-+         tumbuh mendorong bagian lain tata letak.
-+     entry #leaves   panel-panel daun dalam urutan frame: kiri ke kanan dalam strip, atas ke bawah dalam stack
-+         `Leaf` atau `Widget` adalah satu-satunya daun bagi dirinya sendiri; `Branch` menghasilkan
-+         daun-daun anaknya yang digabungkan. Urutannya cocok dengan sel-sel `Placement` hasil
-+         penyelesaian `#frame`.
-+     entry #weight   salinan panel ini yang diberi bobot ulang dengan `fraction` baru, untuk dipakai sebagai anak sebuah pembagian
-+         Konten, fixture, atau anak-anaknya dibagikan dengan aslinya; hanya fraction milik
-+         `Sizing` yang berubah.
-
-@ 0 8 0 13e6ea79cca9d7b104511d3115c842b7
-+   entry .Occupancy   seberapa banyak terminal yang ditempati tata letak interaktif: inline atau layar penuh
-+       Mode tempat `conduct` dan `Tui.Form` berjalan. `Fullscreen` mengambil alih terminal melalui
-+       buffer layar alternatif (dipulihkan saat keluar), mengisi tingginya yang tetap, dan hanya
-+       melukis ulang sel yang berubah. `Inline` menggambar blok bertinggi variabel di posisi
-+       kursor, berukuran sesuai kontennya, tanpa buffer alternatif, sehingga scrollback terminal
-+       tetap utuh dan blok tetap berada di layar setelah formulir berakhir, dengan kursor di
-+       baris baru di bawahnya. Enum ini dulu bernama `Mode`; ia diganti nama agar tidak
-+       berbenturan dengan `Mode` milik aperture di payung `soundness`.
-
-@ 0 35 0 1cd990d19eb3cd3a0d772df7ea00ddd2
-+     entry .apply   root di atas terminal, dibaca secara langsung, atau root berukuran tetap di atas sebuah `Stdio`
-+         `Block(terminal)` mengambil ketiga kebijakan inline dari konteks serta `Stdio`,
-+         `knownColumns`, dan `knownRows` milik terminal, yang dibaca ulang setiap frame; hasilnya
-+         meng-capture terminal. `Block(width, height)` mengambil sebuah `Stdio` dan kebijakan dari
-+         konteks dan merupakan root baru berukuran tetap.
-+     entry #anchor   menyimpan balasan terminal terhadap kueri kursor saat perubahan ukuran, untuk present berikutnya setelah perubahan ukuran
-+         `anchor(row, column)` mencatat di mana terminal meninggalkan kursor yang diparkir setelah
-+         mengalirkan ulang layar saat perubahan ukuran (koordinat layar berbasis satu). Present
-+         berikutnya setelah `invalidate` menggunakannya untuk menghitung di mana sisa blok lama kini
-+         dimulai — memodelkan baik terminal yang mengalirkan ulang, yang membungkus ulang setiap
-+         baris, maupun terminal yang memotong, yang memangkas di tempat, dan memercayai model mana
-+         pun yang memprediksi kolom balasan — lalu membersihkan dari sana dan menambatkan ulang,
-+         sehingga scrollback di atas blok tetap bertahan. Balasan yang tidak cocok dengan kedua
-+         model, atau tidak adanya balasan, jatuh kembali ke pembersihan penuh menurut kebijakan.
-+         Jangkar itu dikonsumsi oleh present tersebut, digunakan atau tidak. `Tui.Form` mengerjakan
-+         sambungan ini sendiri.
-+     entry #width   lebar langsung, dari terminal, dibaca ulang setiap frame
-+     entry #reframe   mengubah ukuran grid menjadi tinggi blok yang terukur, dibatasi pada jumlah baris terminal
-+         `reframe(width, height)` mengalokasikan ulang dan mengosongkan grid sebelum setiap frame
-+         dikomposisikan; driver memanggilnya dengan tinggi hasil pengukuran konten.
-+     entry #cursor   mencatat apakah kursor perangkat keras harus terlihat, diterapkan oleh `flush`
-+     entry #reset   melupakan semua yang tercatat tentang isi layar, sehingga frame berikutnya menjadi frame pertama
-+         Setelah pemanggil membersihkan layar sendiri, ini membuat present berikutnya digambar pada
-+         kursor saat ini seolah-olah belum ada yang digambar, bukan relatif terhadap atau
-+         tertambat pada blok sebelumnya.
-+     entry #showCaret   mencatat sel caret yang lokal terhadap blok; `flush` menempatkan kursor perangkat keras di sana
-+     entry #flush   menyajikan grid sebagai satu penulisan: diff bila geometrinya tidak berubah, selain itu penggambaran ulang penuh
-+         Di bawah `Anchoring.Flow` blok digambar relatif terhadap kursor; di bawah setiap anchoring
-+         lain blok dialamatkan secara absolut. Penggambaran ulang penuh menambatkan, memperbesar,
-+         memperkecil, dan membersihkan sesuai kebijakan, memangkas setiap baris sesuai kontennya
-+         (penghapusan oleh terminal telah membersihkan sisanya) agar pengaliran ulang saat
-+         perubahan ukuran dapat diprediksi, mengatur ulang gaya setelah setiap baris yang
-+         memancarkan warna agar tidak ada yang merembes, dan memarkir kursor di sel caret —
-+         tersembunyi atau tidak — sehingga perubahan ukuran berikutnya dapat menanyakan ke mana blok
-+         itu pergi.
-+     entry #finish   menurunkan kursor ke baris baru di bawah blok dan menampilkannya kembali
-+         Dipanggil ketika formulir berakhir, sehingga output berikutnya berlanjut setelah blok yang
-+         telah digambar, seperti prompt yang telah dikirimkan. Di bawah `Anchoring.Fullscreen` ia
-+         juga meninggalkan buffer layar alternatif, memulihkan apa yang ada sebelumnya.
-
-% 0 1 0 0af6caa2f7c1f7f2191434f88444f7dc
-
-@ 0 9 0 16b3546e128e27f8195cd5df29b4e5b8
-+         Mesin di balik given-given `meters`, yang dikunci pada `Meter`. Meter bukanlah kemajuan —
-+         nilainya dapat turun maupun naik — sehingga desain-desain ini menandai skalanya dan
-+         mewarnai pembacaan sesuai letaknya pada skala itu, melalui `Gaugeable.Palette#severity`.
-+         `Battery` adalah sel bertutup dengan tonjolan terminal, yang memerah saat *mengosong*;
-+         `Thermometer` kolom lima baris yang dibaca dari bawah dengan bola di bawahnya; `Needle`
-+         sebuah tanda yang bergerak di sepanjang skala bertanda, tanpa isian di belakangnya;
-+         `Bullet` sebuah ukuran di atas lintasan kualitatif yang pita-pita berbayangnya menyatakan
-+         apa yang terhitung rendah, sedang, dan tinggi; `Column` satu sel yang tinggi bloknya adalah
-+         pembacaannya; dan `Ascii` bentuk `[####----]`. Desain-desain itu berbeda dalam tinggi
-+         maupun lebar, itulah sebabnya `Meter` tidak memiliki desain bawaan.
-
-@ 0 5 0 194dd87aaf7f8eb905fab66e7211b3f2
-+         `Gradient(stop1, stop2, …)` membangun gradasi dari titik-titik henti yang berjarak sama,
-+         dan `gradient(0.3)` menginterpolasi di antara dua titik henti di kedua sisi posisi itu,
-+         kanal demi kanal dalam sRGB. Titik henti yang berulang mendatarkan bagian gradasi itu, dan
-+         begitulah `Gaugeable.Palette#severity` mempertahankan satu warna di seluruh paruh bawah sebelum
-+         mulai naik. Gradien satu titik henti mengembalikan titik hentinya di mana-mana, dan gradien
-+         kosong mengembalikan hitam.
-
-% 0 1 0 0f477d8720658f440f5554f06ff5b1d6
-
-@ 0 5 0 0b3ee1919fd7d31a064afd2472a55592
-+         Sampel diskalakan ke rentangnya sendiri kecuali `#scaled` menetapkan batas bawah dan batas
-+         atas, dan sparkline yang lebih sempit daripada serinya *didesimasi* oleh `.decimate` —
-+         setiap sel menampilkan maksimum dari sampel yang dicakupnya — tidak pernah dipotong, karena
-+         sparkline yang dipotong hanya akan menampilkan sampel tertua sambil tampak seperti seluruh
-+         seri.
-+         Setiap sel diwarnai menurut tingginya melalui `Gaugeable.Palette#lengthwise`.
-
-@ 0 7 0 112097145e632a210b9a06dd804b982e
-+         Satu kosakata melayani penanda status satu sel, sebuah `Step` dalam daftar periksa, dan
-+         pencarian warna dalam palet (`Gaugeable.Palette#colorOf`). Sebagai status tersendiri, sebuah
-+         `Standing` digambar sebagai satu glif melalui desain `Standing.Marks`: bawaan objek
-+         pendampingnya adalah `standings.tickStanding` (`✓ ✗ ! ‑ ⠋ ·`), dan paket `standings`
-+         memiliki bentuk yang lebih tebal, persegi, ASCII, dan kata, yang diimpor menurut nama.
-+         Setiap desain membawa status langkah dalam *glifnya* dan tidak hanya dalam warnanya,
-+         sehingga tetap terbaca pada terminal monokrom, stream yang dialihkan, dan oleh pembaca
-+         yang tidak dapat membedakan merah dari hijau.
-
-@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
-+       entry #succeeded   glif untuk `Standing.Succeeded`
-+       entry #failed   glif untuk `Standing.Failed`
-+       entry #warned   glif untuk `Standing.Warned`
-+       entry #skipped   glif untuk `Standing.Skipped`
-+       entry #running   glif untuk `Standing.Running`
-+       entry #pending   glif untuk `Standing.Pending`
-+       entry #columns   lebar setiap glif dalam set ini
-+       entry #repertoire   `Gaugeable.Glyphs` paling sederhana yang dapat menggambar penanda-penanda ini
-+       entry #narrower   penanda cadangan ketika penanda ini tidak muat atau tidak diizinkan
-+       entry #apply   glif untuk sebuah status langkah
-+       entry #fit   penanda pertama dalam rantai cadangan yang muat pada sebuah lebar dan diizinkan, jika ada
-+       entry #leastColumns   lebar tersempit dalam rantai
-+       entry #draw   satu status langkah sebagai glif berwarna, diberi padding hingga sebuah lebar
-+           Warnanya adalah `Gaugeable.Palette#colorOf` untuk status langkah itu; lebar yang tidak
-+           dimuati penanda mana pun dalam rantai menghasilkan baris kosong.
-+       entry #gaugeable   penanda-penanda ini sebagai `Standing is Gaugeable`, tidak elastis dan satu baris
-+     entry .gaugeable   desain bawaan, `standings.tickStanding`: centang dan silang yang hampir universal
-+   entry .Step   satu tahap bernama dari proses bertahap, dengan status langkahnya dan catatan opsional
-+       `Step(name, standing, detail = Unset)`. Serangkaian langkah adalah `Sequence[Step]` biasa,
-+       yang digambar given-given `processions` sebagai daftar periksa, breadcrumb, rantai manik,
-+       posisi bernomor, atau pita. `detail` (sebuah galat, artefak, atau durasi) dibawa untuk desain
-+       yang memiliki ruang untuk menampilkannya di samping langkah.
-
-@ 0 9 0 1c95da4d3aae3865108bc05076f8f1fc
-+     entry #write   durasi dalam detik sebagai teks, dengan gaya ini
-+     entry #columns   sel yang dipakai durasi yang dituliskan
-+     entry #elapsed   gaya ini sebagai `Duration is Gaugeable`, digambar dalam peran `muted` palet
-+         Waktu berlalu adalah bahan rujukan, bukan peringatan. Tidak elastis dan satu baris.
-+     entry #countdown   gaya ini sebagai `Countdown is Gaugeable`, secara opsional memerah saat waktu hampir habis
-+         `countdown(urgent)`: dengan `urgent` angkanya diwarnai oleh `Gaugeable.Palette#severity` yang
-+         dibaca terbalik selama menit terakhir, sehingga melewati warna peringatan dan memerah saat
-+         mendekati nol; tanpanya, angka digambar dalam peran `caption`.
-+   entry .Transfer   byte yang telah dipindahkan dibandingkan byte yang akan dipindahkan, beserta waktu yang telah dihabiskan
-
-@ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
-+   entry .BorderStyle   enam glif yang digunakan sebuah `border` untuk menggambar: dua garis dan empat sudut
-+     detail
-+         Sebuah `Tui.BorderStyle` menyebutkan garis horizontal, garis vertikal, serta sudut kiri atas,
-+         kanan atas, kiri bawah, dan kanan bawah, masing-masing sebagai `Text`. Sebuah tepi
-+         mengisi persegi panjangnya dengan mengulang garisnya, sehingga satu gaya melayani ukuran
-+         apa pun, dan sebuah sudut digambar hanya di tempat dua sisi yang diminta bertemu. Lima
-+         gaya disediakan sebagai nilai-nilai objek pendamping, dan `.apply` membangun gaya dari
-+         tabel box-drawing milik tessellate sehingga setiap ketebalan garis memiliki sudut-sudut
-+         yang koheren.
-
-% 2 2 0 13319f7405e047f61bb038b56492392d
-
-@ 0 23 0 06b659b43e6fd5a7197c767f49a4373a
-+         Tui.BorderStyle.light.topLeft     // t"┌"
-+         Tui.BorderStyle.rounded.topLeft   // t"╭"
-+         Tui.BorderStyle.heavy.horizontal  // t"━"
-+         Tui.BorderStyle.double.vertical   // t"║"
-+         Tui.BorderStyle.ascii.topLeft     // t"+"
-+         ```
-+     refer ultimatum.border
-+     entry .apply   gaya yang dicari dari `LineCharset` dan ketebalan `BoxLine` milik tessellate
-+         `Tui.BorderStyle(charset, line)` membaca setiap glif dari charset berdasarkan ketebalan
-+         tepi-tepi yang bertemu di glif itu — garis horizontal adalah `line` di kiri dan kanan,
-+         sudut kiri atas `line` di kanan dan bawah, dan seterusnya — sehingga sudut-sudutnya
-+         selalu cocok dengan garis-garisnya. `Tui.BorderStyle(LineCharset.Default, BoxLine.Thin)`
-+         adalah `.light`.
-+     entry .light   garis tunggal tipis dengan sudut persegi; bawaan
-+     entry .rounded   garis tunggal tipis dengan sudut membulat
-+     entry .heavy   garis tunggal tebal dengan sudut persegi
-+     entry .double   garis ganda
-+     entry .ascii   `-`, `|`, dan `+`, untuk terminal tanpa glif box-drawing
-+     entry #horizontal   glif yang diulang oleh garis horizontal
-+     entry #vertical   glif yang diulang oleh garis vertikal
-+     entry #topLeft   sudut kiri atas
-+     entry #topRight   sudut kanan atas
-+     entry #bottomLeft   sudut kiri bawah
-+     entry #bottomRight   sudut kanan bawah
-
-@ 0 9 0 12dd3f1ccea924d217cee5d3b5fc1331
-+   entry .Extent   terminal virtual yang terkurung dalam persegi panjang: `Board` dan `Stdio` tempat sebuah panel menggambar
-+     detail
-+         Sebuah `Tui.Extent` adalah apa yang diterima body `panel` dalam konteks. Ia adalah `Board`,
-+         sehingga widget memosisikan dengan `move` dan menulis dengan `put`, dan ia adalah
-+         `Stdio`, sehingga `Out.println` polos di dalam body mengalir ke dalam persegi panjang
-+         itu; karena ia adalah `Stdio`, extent dalam body panel membayangi `Stdio` seluas
-+         terminal mana pun dalam cakupan, yang menjaga output sebuah panel tetap di dalam panel,
-+         bukan di seluruh layar. `#region` adalah persegi panjang yang dicakupnya di dalam
-+         permukaan induknya. `Tui.FlowExtent` adalah implementasi standarnya.
-
-% 2 2 0 149afc1934b2d112116a370ba0ed76bb
-
-@ 0 8 0 0daeb1490434b8c511a67cd0024e31b9
-+         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
-+           val extent = summon[Tui.Extent]
-+           extent.move(Prim, Prim)
-+           extent.put(t"·"*extent.width)
-+         ```
-+     refer ultimatum.Tui.FlowExtent
-+     refer ultimatum.panel
-+     entry #region   persegi panjang yang dicakup extent ini di dalam permukaan induknya
-
-@ 0 11 0 013372522a40c43d067dcc959ef9726f
-+   entry .FlowExtent   sebuah `Board` yang terkurung dalam persegi panjang dari permukaan induk, didukung oleh kisi karakter
-+     detail
-+         `Tui.FlowExtent(parent, rect)` adalah `Tui.Extent` yang diserahkan driver kepada setiap daun:
-+         tulisan mengalir dan dibungkus di dalam persegi panjang (menghitung kolom tampilan,
-+         sehingga glif CJK yang lebar memakan dua sel dan dibungkus utuh alih-alih melintasi
-+         tepi), baris baru berpindah ke awal baris berikutnya, kisi menggulir ke atas begitu
-+         baris terakhir terisi, dan `#flush` menggabungkan kisi ke induk satu baris setiap kali
-+         melalui `move` dan `put` milik induk itu sendiri, sehingga pemosisian selalu dinyatakan
-+         melalui antarmuka `Board` dan tidak pernah sebagai escape inline. Induknya tidak di-flush
-+         oleh extent: driver menampilkan akar sekali setelah setiap panel selesai digabungkan,
-+         sehingga sebuah frame dipancarkan secara utuh.
-
-% 2 2 0 0aeb0ec567132eef0d22e70b356f380d
-
-% 0 4 0 0cd2526eb1c970151873d0589b013a88
-
-% 0 3 0 10dee6d432f678e90e5a53b2a00793c9
-
-@ 0 16 0 1b931bf99ff4a69e16140f61c62128bf
-+         Anggota-anggota berbasis grid yang digunakan bersama dengan root — `width`, `height`, `move`,
-+         `put` (untuk `Text` atau `Teletype`, sehingga warna tetap bertahan), `clear`, `clearLine`,
-+         `invalidate`, dan `render`, yang membaca kembali grid sebagai teks polos dengan baris-baris
-+         yang digabungkan oleh baris baru — diwarisi dari permukaan bersama. Sebuah `Tui.FlowExtent` di
-+         atas `Board.Terminal` adalah root tempat tes menggambar dan membaca kembali dengan `render`.
-+     refer ultimatum.Tui.Extent
-+     refer ultimatum.paint
-+     entry #region   persegi panjang yang dicakup extent ini di dalam induknya
-+     entry #cursor   menampilkan atau menyembunyikan kursor perangkat keras, melalui induk
-+     entry #showCaret   meninggalkan caret pada sel yang lokal terhadap extent, diterjemahkan ke koordinat induk
-+     entry #flush   mengomposisikan grid ke atas induk, satu baris setiap kali, pada offset persegi panjang
-+     entry #termcap   `Termcap` yang dilaporkan extent sebagai `Stdio`: ANSI, true color, lebar persegi panjang
-+     entry #out   stream output standar extent sebagai `Stdio`: dibisukan, karena penggambaran melalui `flush`
-+     entry #err   stream galat standar extent sebagai `Stdio`: dibisukan
-+     entry #in   stream input standar extent sebagai `Stdio`: dibisukan
-+     entry #print   penulisan `Stdio`: menata teks melalui model kursor yang sama dengan `put`
-
-@ 2 1 0 0995e269d774938e1e7b21210e10ec49
-+   entry .Fixture   elemen hidup yang dapat ditampung tata letak: menyimpan state, menampilkan dirinya sendiri, dan melaporkan ukurannya
-
-% 3 1 0 0308df3a0b3cfce70559ebfa9a477f04
-
-@ 4 9 0 0e971655fc77d3b80dace7f9987971ee
-+         Sebuah `Tui.Fixture` adalah apa yang dibawa `Tui.Pane.Widget`. Ia memiliki state mutabelnya
-+         sendiri, menampilkan dirinya pada `Board` mana pun yang diberikan driver — sehingga
-+         driver dapat memindahkannya ke persegi panjang baru saat tata letak diulang — dan
-+         melaporkan melalui `#measure` ukuran intrinsik yang dibutuhkan isinya saat ini, yang
-+         merupakan hook yang digunakan tata letak reaktif untuk menumbuhkan atau menyusutkan
-+         sebuah panel: `Tui.Form` yang sedang berjalan menaikkan lebar dan tinggi minimum setiap
-+         widget ke hasil pengukurannya pada lebar yang terakhir ditempatinya. `#period` adalah
-+         kontrak animasi: fixture yang ingin digambar ulang berdasarkan jam menyatakan seberapa
-+         sering, formulir memasang satu timer pada periode terpendek di antara fixture-fixture
-+         yang hidup, dan tidak memasang timer ketika setiap fixture statis.
-
-@ 14 4 0 149aa78bd50b9a86129bd8338885e430
-+         Sebuah fixture tidak harus menerima input: indikator tidak menerimanya, dan karena itu tetap
-+         di luar siklus Tab. `Tui.Focus` menambahkan penanganan input di atasnya, dan `Tui.EditorField`,
-+         `Tui.MenuField`, serta `Tui.ScrollFixture` adalah fixture-fixture yang dapat difokuskan di inti;
-+         `TableFixture` dan fixture indikator hanya untuk tampilan.
-
-% 19 2 0 1f1d4e3884b7beb20b032c271da4cd3c
-
-% 22 1 0 08655d00ce05103c0e21ac14e2646398
-
-% 23 1 0 1d994afcef27be460cf0a98800332939
-
-% 24 1 0 09060aea4a28cb800fe83cc4574f2e58
-
-% 25 1 0 1370349c968924c703b3dd2e72f103b4
-
-% 27 1 0 114037daf0338d670bcd0a4028d4d077
-
-% 28 1 0 0422fb0774eeabde0d4c91eea62569aa
-
-% 30 1 0 1a4fd1ee5362ab7b0b63bbe0e2141389
-
-% 31 1 0 17be5b18245d47d510178bba80822991
-
-% 32 1 0 12ac72b19bc9ff981058e1ff038de184
-
-% 33 1 0 15209b75768c63780bc9aebba75324b2
-
-% 34 1 0 196c003f4b19817517a7f0c0ba2fbba9
-
-@ 35 12 0 0d0996f90c205831071b5ff0cd27d22b
-+     entry #render   menggambar fixture pada sebuah board, dengan diberi tahu apakah ia sedang memiliki fokus
-+         `render(canvas, focused)`: kanvasnya adalah `Tui.FlowExtent` di atas persegi panjang hasil
-+         penyelesaian milik fixture itu, sehingga penggambaran relatif terhadap sudut kiri
-+         atasnya dan dipangkas sesuai ukurannya. Host yang digerakkan `paint` meneruskan
-+         `focused = false`.
-+     entry #measure   lebar dan tinggi minimum yang dibutuhkan isi fixture saat ini pada lebar tertentu
-+         `measure(width)` mengembalikan `(minWidth, minHeight)`; formulir mengambil yang lebih
-+         besar dari masing-masing dan batas `Tui.Sizing` yang dideklarasikan panel. Fixture yang
-+         tidak mengklaim ukuran intrinsik mengembalikan `(0, 1)` dan mengambil persegi panjang
-+         apa pun yang diberikan penentuan ukuran.
-+     entry #period   berapa milidetik hingga fixture ingin digambar ulang lagi, atau `Unset` jika hanya saat berubah
-+         Spinner mengembalikan interval frame-nya; bar, editor, atau tabel mengembalikan `Unset`.
-+         Fixture dengan periode dilukis ulang pada setiap frame, terlepas dari apakah ada hal
-+         lain tentangnya yang berubah, karena tampilannya bergantung pada jam.
-
-@ 48 1 0 0bf97e27798266d00708c0de930295b0
-+   entry .Focus   fixture yang menerima input: jenis yang dapat difokuskan, digilir dengan Tab
-
-% 49 1 0 002e352e82fa6a180c43cd58a9aa877c
-
-@ 50 6 0 0b71f72484faa2e10dbc4aaea98ab343
-+         `Tui.Focus` memperluas `Tui.Fixture` dengan `#handle`, yang melipat satu peristiwa terminal ke
-+         dalam state fixture. Sebuah `Tui.Form` menyimpan fixture-fixture yang dapat difokuskan dalam
-+         urutan daun, memindahkan fokus di antaranya dengan Tab (dilacak berdasarkan identitas,
-+         sehingga bertahan ketika sebuah panel disisipkan), mengirim setiap tekanan tombol selain
-+         Tab, Escape, dan Ctrl-C ke fixture yang difokuskan, dan melukis ulang baik panel yang
-+         kehilangan fokus maupun panel yang mendapatkannya. `Tui.EditorField`, `Tui.MenuField`, dan
-+         `Tui.ScrollFixture` mengimplementasikannya.
-
-% 56 1 0 07312994e545cb330c6ebc36f2647496
-
-% 57 1 0 1dee29c0c8d158050f74851b0188999d
-
-% 58 1 0 090ab416847566f716a2f102781501ad
-
-@ 59 1 0 16104c1c2141601f1231020bd05460e0
-+     entry #handle   melipat sebuah peristiwa terminal ke dalam state fixture
-
-@ 61 1 0 1edc7e459e8f88cb0302f6b3aea23f16
-+   entry .EditorField   fixture yang dapat difokuskan yang membungkus `LineEditor`, setinggi teksnya yang dibungkus
-
-% 62 1 0 1dae6cb0a61dcf4c01ccf50da742e444
-
-@ 63 5 0 0d58a7bba32c89c80ef0f9a887c91f4e
-+         Fixture yang dibangun `editor`. Ia menyimpan `LineEditor` milik profanity, menggambarnya
-+         melalui `Interaction[Text, LineEditor]` bersama yang juga memosisikan caret, menampilkan
-+         kursor perangkat keras hanya selama difokuskan, dan melaporkan sebagai tingginya jumlah
-+         baris yang ditempati nilainya setelah dibungkus pada lebar yang terakhir diberikan,
-+         sehingga editor yang tumbuh melewati satu baris mendorong sisa tata letak ke bawah.
-+         `#value` adalah teks saat ini.
-
-% 69 2 0 179d4546795db73f191286981fd6c640
-
-% 72 1 0 073e9355244f3bc51209c035a223aa10
-
-% 73 1 0 0b395b2a9dc2b38301ae951caf6866a4
-
-% 74 1 0 035ab614e4781f2e0f85f8f983e93792
-
-% 75 1 0 025f5ec3106e2e9c0e4e979d5fecd076
-
-% 76 1 0 049f5c10387b2e441da7132faf76876c
-
-% 77 1 0 0ebf52f0855a9ac00565fccf1bb38d68
-
-% 78 1 0 0bd113e8877bfcb21fb8db8bfec223ad
-
-@ 79 4 0 127d27d10323dedc10c09f3d1ced4e69
-+     entry #value   teks editor saat ini
-+     entry #render   menggambar editor dan caret-nya; kursor perangkat keras hanya ditampilkan ketika difokuskan
-+     entry #handle   menerapkan tekanan tombol atau peristiwa lain pada line editor
-+     entry #measure   `(0, rows)`: tanpa lebar minimum, dan satu baris per baris nilai yang dibungkus
-
-@ 84 1 0 09b4cc136f4f03850398be2938536c0f
-+   entry .MenuField   fixture yang dapat difokuskan yang membungkus `SelectMenu`, satu baris per opsi
-
-% 85 1 0 0fbb489b7a26831f06dbbe156358fb8f
-
-@ 86 4 0 19c2baa1a3976f5a0d23262577adf091
-+         Fixture yang dibangun `menu`, di atas `SelectMenu` milik profanity berisi item-item
-+         `Showable`. Up dan Down memindahkan pilihan; opsi yang dipilih ditandai ` > ` selama menu
-+         memiliki fokus dan ` · ` jika tidak, setiap opsi lainnya diindentasi tiga sel, dan
-+         kursor perangkat keras tetap disembunyikan karena menu tidak memiliki caret. `#value`
-+         adalah item yang dipilih.
-
-% 91 2 0 1c6b0ead09eaa07605091110a9910ade
-
-% 94 1 0 0b11615a17a3d8470a48eed6afd1649b
-
-% 95 1 0 1fa740d03955a1a205395eb48cf368af
-
-% 96 1 0 1cd031c194206669093a7a907e479dd0
-
-% 97 1 0 10bce6fcf5f9123801cebc61cd5cb31d
-
-% 98 1 0 1e5f42f797b08aee09af75dd6c529b25
-
-@ 99 4 0 16311dbd14306ef1068f65e1c8f001b5
-+     entry #value   item yang sedang dipilih
-+     entry #render   menggambar opsi-opsi dengan pilihan ditandai, penunjuk ketika difokuskan dan titik ketika tidak
-+     entry #handle   menerapkan tekanan tombol pada select menu
-+     entry #measure   `(0, options)`: tanpa lebar minimum, dan satu baris per opsi
-
-@ 104 1 0 0fbb3f3ae64a92100f3705fba9754208
-+   entry .ScrollFixture   viewport di atas isi yang lebih tinggi daripada ruangnya, dengan scrollbar dan posisi
-
-% 105 1 0 0cd177c122567ebf1c09754ee41fa64a
-
-@ 106 8 0 13c877a4f30f27a51b7b5220b9b6c32f
-+         `Tui.ScrollFixture(track, thumb)(content)` menampilkan jendela dari `content` — daftar
-+         baris `Teletype` by-name, dibaca ulang pada setiap penampilan, sehingga log yang tumbuh
-+         terlihat saat tumbuh — yang dipilih oleh posisi gulirnya, dan menggambar scrollbar di
-+         kolom paling kanannya setiap kali isinya lebih tinggi daripada viewport: lintasan dari
-+         glif `track` (garis vertikal tipis secara bawaan) dengan `thumb` (garis tebal) yang
-+         tingginya sebanding dengan bagian yang terlihat dan posisinya sebanding dengan offset
-+         gulir. Ketika isinya muat, tidak ada bar yang digambar dan seluruh lebar digunakan; isi
-+         dipangkas ke lebar yang tersisa sehingga baris yang panjang tidak pernah dibungkus ke
-+         dalam bar.
-
-@ 115 5 0 14a06c5a2a362f8d19a4af29eef40d13
-+         Posisinya adalah _tertambat di bawah_, keadaan awal, di mana viewport mengikuti akhir
-+         isi saat tumbuh — log hidup mengikuti ekornya — atau offset eksplisit, yang tetap diam
-+         saat isi ditambahkan. Menggulir ke bawah hingga dasar menambatkan ulang. Di bawah
-+         sebuah formulir, tombol Up dan Down menggulir ketika fixture difokuskan; host yang
-+         digerakkan `paint` memanggil `#scroll` secara langsung.
-
-% 121 2 0 161f990273ab1190172b643cdbfb9587
-
-% 124 1 0 13c180d39b085b5914cdcc646ea41d1c
-
-% 125 1 0 1d5b19101927dd500f6a8fcf47b7b5ce
-
-% 126 1 0 0614567be9cfa3b0007b23c373b285c2
-
-% 128 1 0 1db5579bccac1c1700e34122ba153f5b
-
-% 129 1 0 15b91ee06c85ddac13a2b585cfa12bf7
-
-% 130 1 0 0b935dc66fbf596213c5a9f9d809445f
-
-% 131 1 0 05c5a0d5c0145d6f1f2a3d955f1b2ff9
-
-@ 133 2 0 0459139033311aaa182023c0b305ee96
-+         Fixture ini memegang penyedia konten sepanjang masa hidupnya, sehingga penyedia itu harus
-+         tetap valid selama formulir yang menampungnya berjalan.
-
-% 135 1 0 047877e17c7e3eb80083599325ad8b93
-
-@ 136 1 0 1802172fa6cf8e55187700a65469f33c
-+     entry .apply   viewport atas konten by-name, dengan glif lintasan dan jempol scrollbar
-
-% 137 1 0 062f1c22aca8df98184f1209a2f726f9
-
-@ 138 9 0 04141e94b84549410e5423e679145be3
-+     entry #refresh   membangunkan formulir yang berjalan untuk menggambar ulang, setelah konten berubah
-+     entry #atBottom   apakah viewport tertambat di bawah, mengikuti pertumbuhan
-+     entry #toBottom   menambatkan kembali viewport ke bawah dan membangunkan formulir
-+     entry #scroll   menggeser viewport sejumlah baris, negatif untuk ke atas; mencapai bawah akan menambatkan ulang
-+         Menggulir ke atas dari keadaan tertambat terlebih dahulu mewujudkan offset bawah saat ini;
-+         permintaan dibatasi pada panjang konten dan tinggi viewport yang terakhir digambar.
-+     entry #handle   `Keypress.Up` menggulir ke atas satu baris dan `Keypress.Down` ke bawah satu baris; peristiwa lain diabaikan
-+     entry #measure   `(0, 1)`: tanpa ukuran intrinsik; persegi panjang apa pun yang diberikan penentuan ukuran menjadi viewport
-+     entry #render   menggambar jendela baris yang terlihat dan, bila baris-baris itu melimpah, scrollbar di kolom terakhir
-
-@ 148 1 0 140340077372ea360905db1ec995629a
-+   entry .Form   driver interaktif: menyelesaikan ulang, melukis ulang, dan merutekan peristiwa di atas pohon panel
-
-% 149 1 0 15a4a80dc03c7fcd1b7e47469bedeb9d
-
-@ 150 10 0 1715bb03408893031d0182ce5978600f
-+         Sebuah `Tui.Form` adalah apa yang dibangun dan dijalankan `conduct`; ia digunakan secara
-+         langsung untuk menggerakkan tata letak di atas akar pilihan sendiri — `Tui.FlowExtent` atau
-+         `Tui.Screen` dalam memori untuk sebuah tes, dengan iterator peristiwa buatan tangan.
-+         `Tui.Form(root, mode, pane, wake, throttle, debounce, scheduleWake)` menerima `Board` untuk
-+         digambari, `Occupancy`, pohon panel, callback `wake` yang menaruh
-+         `Terminal.Info.Redraw` pada spool peristiwa (diikat ke dalam setiap `Tui.Panes` dan
-+         `Tui.Fixture` sehingga perubahan di latar belakang melukis ulang), `throttle` dan `debounce`
-+         perubahan ukuran dalam milidetik, serta `scheduleWake`, yang mengatur pembangunan yang
-+         ditunda setelah jeda — lukisan ulang perubahan ukuran yang di-debounce dan tick animasi
-+         sama-sama menggunakannya. `#run` kemudian berulang atas sebuah iterator peristiwa hingga
-+         iterator itu habis atau pengguna keluar.
-
-% 161 2 0 0a847476f1db50f60d0ec689b9abeb4e
-
-% 164 1 0 109964e107d12a7112bb7d1ea81d63ae
-
-% 165 1 0 1fc17531703b0fcf0da45a98a284214a
-
-% 167 1 0 0985275c9cb5f05309d8ce1cd626d6f2
-
-% 168 1 0 1f4a9b625b15c8421ada96586515ba19
-
-% 169 1 0 1e0cc83b0a8374fb09b41fcffcdc36f1
-
-% 170 1 0 0dae125b2ae644ce1311cd4582846435
-
-% 171 1 0 12b0ab1f55f31f981bc7b60ab9ee8399
-
-% 173 1 0 077ee28cbf21a74c189ddd0b839c346c
-
-% 174 1 0 14ee4ea88dd3ab68027162b0e27d9db3
-
-% 175 1 0 070ed4f721b5dc390d6050f1c12decb3
-
-@ 177 12 0 119977af5e488fec1b2eaa1042f01368
-+         Pohon panel diturunkan ulang dari kontainer-kontainer hidupnya pada setiap frame,
-+         sehingga panel yang ditambahkan atau disisipkan saat formulir berjalan ikut terambil dan
-+         tata letak menata ulang petak-petaknya; minimum setiap widget dinaikkan ke ukuran hasil
-+         pengukuran isinya. Dalam mode layar penuh, sebuah frame hanya melukis ulang daun-daun
-+         yang disebutkan `dirtyCells` (ditambah setiap fixture beranimasi), mengosongkan layar
-+         terlebih dahulu ketika jumlah daun berubah atau geometrinya sudah usang; mode inline
-+         mengukur ulang tinggi blok dan menampilkannya ulang secara utuh. Peristiwa `WindowSize`
-+         menandai geometri sebagai usang dan, dengan debounce, menggabungkan peristiwa hingga
-+         penyeretan berhenti sejenak, yang selama itu tekanan tombol memperbarui widget-nya
-+         tetapi tidak menampilkan; akar inline juga diberi balasan kursor sehingga dapat
-+         memulihkan posisi blok. Formulir adalah kapabilitas eksklusif yang ber-state: ia dimiliki
-+         oleh satu pemanggilan yang menjalankannya, disimpan dalam variabel lokal atau diteruskan
-+         sebagai `Tui.Form^`, dan closure yang menangkapnya tidak dapat memanggil `run`.
-
-% 189 1 0 1bd4be9981142ae51db224b887ca851e
-
-% 190 1 0 0d5539dfd05db8af07fe4a10414e376d
-
-% 191 1 0 0e60a4238d2feae4049da4f475484a85
-
-% 192 1 0 055fcfcbc011f265138d4fe780664a67
-
-@ 193 1 0 00ec6278e5a4617c119791e855c437b5
-+     entry .apply   formulir baru di atas sebuah board, mode, dan pohon panel, dengan parameter wake dan pewaktuan opsional
-
-% 194 1 0 132678ab215bae7e0446076645b65df8
-
-@ 195 13 0 1cad0a44a0898be01b4bf8969faaafc8
-+         mengembalikan `Tui.Form^` yang mempertahankan akarnya dan callback-callback wake-nya.
-+         `conduct` meneruskan spool terminal sebagai `wake`, tugas `snooze`-lalu-gambar-ulang
-+         sebagai `scheduleWake`, dan `100`/`50` sebagai throttle dan debounce inline.
-+     entry #run   menggerakkan formulir atas iterator peristiwa terminal hingga iterator itu habis atau pengguna keluar
-+         `run(events)` melukis frame pertama, lalu untuk setiap peristiwa: Tab memindahkan fokus
-+         ke fixture berikutnya yang dapat difokuskan dan melukis ulang keduanya; Escape, Ctrl-C,
-+         atau Ctrl-D mengakhiri loop; `Interrupt.Winch` dan `Terminal.Info.WindowSize` memulai
-+         lukisan ulang perubahan ukuran yang digabungkan; `Terminal.Info.CursorPosition`
-+         disimpan sebagai jangkar perubahan ukuran; `Terminal.Info.Redraw` melukis ulang (atau
-+         menjadwalkan ulang pembangunannya selama perubahan ukuran masih tertunda); `Interrupt`
-+         lainnya diabaikan; dan peristiwa lainnya diteruskan ke `handle` milik fixture yang
-+         difokuskan, yang panelnya kemudian dilukis ulang. Sebuah `Tui.Block` di-`finish` ketika
-+         loop berakhir. Peristiwa-peristiwanya adalah `Iterator` murmuration, sehingga sumber
-+         buatan tangan adalah `new Iterator[Terminal.Event]` dengan `advance()` dan `current`,
-+         atau `list.iterator`.
-
-% 0 1 0 122710a8b4c687a10394208dce6b5108
-
-% 1 1 0 03c9fd16b34b043e1d5a3ed6b9a3a041
-
-@ 0 14 0 03a6db1440168c6f05e8b50982779125
-+         Adaptor yang menjadikan sebuah indikator panel yang dapat ditampung tata letak, dibangun oleh
-+         `gauge` dan jarang disebut secara langsung: `Gaugeable.Fixture(reading)` men-summon
-+         desain status di tempat ia dipanggil, sehingga palet, glif, dan metrik yang digunakannya
-+         untuk menggambar adalah milik pemanggil. Ia menyimpan jam monotoniknya sendiri, sehingga
-+         spinner tidak melompat ketika jam sistem digeser dan dua spinner yang dimulai pada saat
-+         berbeda tetap memiliki fase masing-masing. Fixture ini bukan `Tui.Focus`, sehingga Tab
-+         melewatinya.
-+     entry #measure   kolom-kolom yang disukai desain dan jumlah barisnya pada sebuah lebar
-+         Lebar yang dilaporkan adalah `columns` milik desain untuk status saat ini, yang
-+         diperlakukan sebagai minimum oleh penyelesai; desain elastis diberi lebih jika tata
-+         letak memilikinya.
-+     entry #render   melukis baris-baris status saat ini ke dalam kanvas yang diberikan
-+         Tidak menggambar apa pun ketika kanvas lebih sempit daripada `minWidth` milik desain,
-+         alih-alih menggambar sesuatu yang rusak; baris-baris di luar tinggi kanvas dipangkas.
-+     entry #period   periode animasi desain, sehingga formulir dapat memasang satu timer untuk semua indikatornya
-+   entry .Row   kelas dasar untuk desain yang menempati tepat satu baris
-
-@ 2 1 0 0523f64704f6e0860d134ee89ba386ad
-+   entry .Palette   warna-warna yang digunakan indikator untuk menggambar, dinamai menurut peran, bukan menurut rona
-
-% 3 1 0 1b3c6e7b9bb42bca04c0b5c3db8e974f
-
-@ 4 5 0 0b85b7b0d4cd5d24143cc5946bdc84a7
-+         Sebuah `Gaugeable.Palette` menamai warnanya menurut bagian yang dimainkan masing-masing —
-+         `#track`, `#fill`, `#leadingEdge`, `#caption`, `#muted`, `#success`, `#warning`, dan
-+         `#danger`, dengan `background` dan `foreground` dari `Palette` — sehingga satu desain dapat
-+         ditampilkan di bawah palet apa pun dan satu palet melayani setiap desain. Sepuluh palet
-+         disertakan dalam paket `palettes`, diimpor menurut nama; tanpa impor, `.adaptive` memilih
-+         satu berdasarkan apa yang dilaporkan terminal.
-
-% 10 2 0 0d2feeba74829c5a1537542661444d6c
-
-% 12 1 0 022eae85b97936071b214f4c160228cf
-
-% 13 1 0 0935699f9efe40c60f4cf16c1a7f688d
-
-% 15 1 0 16165df1b83b32ef0cea5cdf640624a4
-
-% 16 1 0 000e0babfb500b5912123e08675bb60a
-
-@ 18 4 0 0463ee7b577c3af31f9dd136055bf846
-+         Dua gradasi diturunkan dari peran-peran itu: `#lengthwise`, isian yang diinterpolasi di
-+         sepanjang bilah, dan `#severity`, isian sebagai fungsi dari nilai pembacaan, yang digunakan
-+         baterai atau meter beban. Palet milik Anda sendiri mengimplementasikan delapan warna peran
-+         (dan dua dari `Palette`) dan boleh menimpa salah satu gradasi.
-
-@ 23 2 0 0b95dc47b88822111925fafecde529ae
-+         Ia adalah trait sungguhan, bukan penghalusan struktural dari `Palette`, karena pemilihan
-+         anggota struktural melalui refleksi saat waktu eksekusi, yang tidak dimiliki Scala Native.
-
-% 25 1 0 0ee808b1f84fa9c5077b373392760fa4
-
-% 26 1 0 03568ce2e54548bd119f6f8de2dbde35
-
-@ 27 30 0 189dd6e2693e590e0b7fba7f7d0d3d28
-+     entry .adaptive   palet tanpa impor, dipilih berdasarkan kedalaman warna terminal
-+         Given objek pendamping yang memerlukan `Termcap` dalam cakupan: terminal yang melaporkan
-+         tanpa warna atau delapan warna terindeks mendapat `palettes.monochromeGaugePalette`, enam
-+         belas warna atau kubus 4 tingkat mendapat `palettes.ansiSixteenGaugePalette`, dan kubus 6
-+         tingkat atau true color mendapat `palettes.slateGaugePalette`. `import palettes.…` apa pun
-+         mengunggulinya, karena given dengan cakupan leksikal mengalahkan given objek pendamping;
-+         pemanggil yang menyebut sebuah palet telah menegaskan bahwa ia tahu apa yang dilakukan
-+         terminalnya.
-+     entry #Form   bentuk warna tempat setiap peran diberikan: `Srgb`
-+     entry #track   bagian bilah yang tidak terisi, titik-titik kosong, rel yang dilalui jarum
-+     entry #fill   bagian bilah yang terisi, dan glif spinner
-+     entry #leadingEdge   ujung bilah berkepala panah, kepala penanda, dan langkah yang berjalan
-+         Lebih terang daripada `#fill`, sehingga bilah terbaca sebagai bergerak bahkan dalam
-+         tangkapan layar diam. Sel batas parsial pada bilah halus digambar dalam `#fill` (atau
-+         `#lengthwise` pada posisinya dalam desain gradien), sehingga cocok dengan sel-sel penuh di
-+         sebelah kirinya; hanya `Tui.Bar.Glyphs#tip` yang mengambil warna ini.
-+     entry #caption   label, keterangan, dan angka
-+     entry #muted   hadir tetapi tidak bersaing: langkah yang selesai, waktu berlalu, satuan, laju
-+     entry #success   langkah yang berhasil, dan ujung tenang gradasi tingkat keparahan
-+     entry #warning   langkah yang berperingatan, dan bagian tengah gradasi tingkat keparahan
-+     entry #danger   langkah yang gagal, dan ujung jauh gradasi tingkat keparahan
-+     entry #lengthwise   isian yang diinterpolasi di sepanjang bilah, sebagai `Gradient`
-+         Posisi 0 adalah tepi kiri dan 1 tepi kanan. Hanya desain gradien (`bars.gradientBar`, sel
-+         sparkline, bayangan satu sel) yang merujuknya; bawaannya adalah gradasi dua titik henti
-+         dari `#fill` ke `#leadingEdge`.
-+     entry #severity   isian sebagai fungsi dari nilai pembacaan, dari `success` melalui `warning` hingga `danger`
-+         Bertahan pada `#success` di sepanjang paruh bawah, kemudian naik melalui `#warning` ke
-+         `#danger`: `Tui.Gradient(success, success, warning, danger)`. Baterai membacanya terbalik,
-+         karena baterai memerah saat mengosong, dan hitung mundur yang mendesak membacanya selama
-+         menit terakhirnya.
-+     entry #steps   satu latar belakang per langkah sebuah pita, tersebar di sepanjang gradasi memanjang
-+         `steps(count)` menyampel `#lengthwise` pada `count` posisi yang berjarak sama, untuk
-
-% 57 1 0 04fa6635a4968cc014578044027f259f
-
-@ 58 3 0 1af402bea3c3c756132d5182dfe4f8dd
-+     entry #colorOf   warna yang digunakan untuk menggambar sebuah `Standing`
-+         `Succeeded` adalah `#success`, `Failed` `#danger`, `Warned` `#warning`, `Skipped` `#muted`,
-+         `Pending` `#track`, dan `Running` `#leadingEdge`.
-
-@ 0 5 0 05bf4a136d3030fb0e86b4ffa25f0ace
-+       Setiap given desain menerima sebuah `Gauging`, yang dirakit oleh `.assembled` dari tiga
-+       given yang dapat diimpor secara terpisah — sebuah `Gaugeable.Palette`, sebuah `Gaugeable.Glyphs`,
-+       dan sebuah `Text is Measurable` — sehingga pemanggil dapat menimpa salah satu sumbu (warna,
-+       karakter, metrik lebar) tanpa menyebut dua lainnya. Desain meng-capture-nya di tempat
-+       given-nya di-summon, sehingga impor pengguna pada baris yang membangun indikator menentukan
-+       tampilannya.
-
-% 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
-
-!   entry .assembled   the given which builds a `Gauging` from the palette, glyphs and metric in scope
-!       In implicit scope with no import. It needs a `Gaugeable.Palette` (the companion's `adaptive`
-!       given, from the `Termcap` in scope, unless one is imported from `palettes`), a
-!       `Gaugeable.Glyphs` (`Unicode` by default) and a `Text is Measurable` (imported by name,
-!       such as `textMetrics.uniformMetric` or `textMetrics.eastAsianScripts`).
-!   entry #palette   the colors to draw in
-!   entry #glyphs   the repertoire the designs may use
-!   entry #metric   how a text's width in cells is measured
-!   entry #tint   colors a fragment's foreground from the palette
-!       `tint(color)(text)` wraps the `Teletype` in `Fg(color)`. Threading every color through
-!       here means a design writes no escape itself.
-!   entry #wash   colors a fragment's background
-!       `wash(color)(text)` wraps the `Teletype` in `Bg(color)`; a bar whose track is drawn as
-!       spaces shows the track as a background this way.
-!   entry #permits   whether a required repertoire is available under the one in scope
-!       The repertoires nest: `Ascii` is always permitted, `Unicode` whenever the scope is not
-!       `Ascii`, `Braille` under `Braille` or `Emoji`, and `Emoji` only under `Emoji`. A design
-!       asks this to pick its best available rendering, or to follow its fallback chain.
-!   entry #cells   the display width of a text in cells, under the metric in scope
 @ 0 19 0 12d4746af686bb051378796c4232a51b
 +   entry .assembled   given yang membangun sebuah `Gauging` dari palet, glif, dan metrik dalam cakupan
 +       Dalam cakupan implisit tanpa impor. Ia memerlukan sebuah `Gaugeable.Palette` (given `adaptive`
 +       milik objek pendamping, dari `Termcap` dalam cakupan, kecuali satu palet diimpor dari
 +       `palettes`), sebuah `Gaugeable.Glyphs` (`Unicode` secara bawaan), dan sebuah
 +       `Text is Measurable` (diimpor menurut nama, seperti `textMetrics.uniformMetric` atau
-+       `textMetrics.eastAsianScripts`).
++       `textMetrics.eastAsianScriptsMetric`).
 +   entry #palette   warna-warna untuk menggambar
 +   entry #glyphs   repertoar yang boleh digunakan desain
 +   entry #metric   cara lebar sebuah teks dalam sel diukur
@@ -916,76 +87,39 @@ jiku 2 language
 +       untuk mengikuti rantai cadangannya.
 +   entry #cells   lebar tampilan sebuah teks dalam sel, di bawah metrik dalam cakupan
 
-@ 0 36 0 0b2648c776f0b6e900a220e0a91b0797
-+   entry .smoothBar   bawaan: blok penuh dengan sel batas selebar seperdelapan, `█████▌    `
-+       Sel batasnya salah satu dari `▏▎▍▌▋▊▉`, sehingga tepi bilah maju seperdelapan sel setiap
-+       kali; lintasannya berupa spasi, ditampilkan sebagai latar belakang dalam warna `track` palet.
-+   entry .blockBar   blok penuh di atas lintasan `░`, melangkah sel demi sel: `████░░░░`
-+   entry .shadedBar   blok penuh dengan sel batas `░▒▓` di atas lintasan spasi
-+   entry .risingBar   sel batasnya meninggi alih-alih melebar: `▁▂▃▄▅▆▇` lalu `█`
-+       Pembacaan yang berbeda atas pecahan yang sama, dan yang sebaiknya digunakan ketika bilahnya
-+       pendek.
-+   entry .fineBar   garis tebal `━` dengan batas `╸`, di atas garis berketebalan sama dalam warna lintasan
-+   entry .dotBar   `●` di atas lintasan `·`, melangkah sel demi sel
-+   entry .railBar   garis tebal `━` dengan batas `╸`, di atas garis tipis `─`
-+   entry .squareBar   `■` di atas lintasan `□`, melangkah sel demi sel
-+   entry .brailleBar   sel braille yang terisi titik demi titik, `⣿` di atas lintasan `⣀`
-+       Sel batasnya memiliki tujuh langkah (`⡀⡄⡆⡇⣇⣧⣷`), seperti milik bilah halus, dalam repertoar
-+       braille.
-+   entry .capsuleBar   bilah halus di antara tutup `▕` dan `▏`, di atas lintasan `░`
-+       Tutup-tutup itu menandai bentangan, sehingga bilah yang terisi sebagian dalam kolom lebar
-+       tetap terbaca sebagai proporsi dari sesuatu; tutup-tutup itulah sel pertama yang dilepas
-+       ketika kolom menyempit.
-+   entry .asciiBar   `[####----]`: tujuh bit, dengan tutup
-+       Di bawah delapan sel tutupnya hilang dan bilah tetap terisi: `###---` pada enam sel.
-+   entry .equalsBar   `[====    ]`: tujuh bit, dengan tutup dan lintasan spasi
-+   entry .arrowheadBar   bentuk klasik `[===>    ]`, dengan ujung di kepala isian
-+       Kepala panah adalah sebuah `Tui.Bar.Glyphs#tip`, bukan parsial: ia menandai sampai mana
-+       isian telah mencapai pada setiap nilai antara, digambar dalam `leadingEdge` palet, dan
-+       hanya absen ketika bilah kosong atau penuh.
-+   entry .gradientBar   bilah halus dengan setiap sel diwarnai menurut posisinya di sepanjang bilah
-+       Warna isian diambil per sel dari `Gaugeable.Palette#lengthwise`, sehingga bilah membawa gradien
-+       di sepanjang panjangnya alih-alih satu warna datar.
-+   entry .segmentedBar   dua puluh titik, `▰` menyala dan `▱` kosong, tanpa celah di antaranya
-+       Lebih kasar daripada bilah halus, tetapi terbaca sekilas dan dapat dihitung. Dalam kolom
-+       yang lebih sempit, lebih sedikit titik yang digambar alih-alih dipotong.
-+   entry .pipBar   sepuluh titik, `●` menyala dan `○` kosong, dipisahkan oleh spasi
-+   entry .markerBar   kepala `◆` yang bergerak di sepanjang rel `─`, tanpa isian di belakangnya
-+       Sebuah posisi alih-alih jumlah, untuk sesuatu yang bergeser bolak-balik.
-+   entry .percentageBar   angkanya saja, rata kanan: `  7%`, `100%`
-+       Untuk kolom yang tidak punya ruang untuk hal lain, dan desain yang menjadi tujuan degradasi
-+       setiap bilah lain di bawah empat sel. Empat sel adalah lebar yang diinginkannya.
+@ 0 7 0 0f7c2975f0b0abc319c3bc3201fae5fd
++       Tidak untuk digunakan secara langsung: objek ini ada agar tipe-tipe opaque memiliki
++       rumah yang stabil yang abstraksinya tidak bocor (tipe opaque tingkat atas diangkat ke
++       dalam pembungkus yang disintesis, dan variabel tipe yang diinferensi darinya melebar ke
++       representasinya). Keduanya diekspor ke dalam objek `Tui`, dan didokumentasikan di
++       bawah `ultimatum.Tui.Fraction` dan `ultimatum.Tui.Countdown`. Masing-masing dibatasi oleh `caps.Pure`,
++       sehingga sebuah status adalah data dan dapat ditugaskan ke dalam `Tui.Reading` tanpa
++       keberatan dari pemeriksa capture.
++   entry .Fraction   proporsi dalam `[0, 1]`, dibatasi; lihat `ultimatum.Tui.Fraction`
 
-@ 0 5 0 1015f70b81f962161d8e6eb4a88b8117
-+       Meter adalah pembacaan pada skala berbatas yang dapat turun maupun naik, sehingga
-+       desain-desain ini menandai skalanya dan mewarnai pembacaan sesuai letaknya pada skala itu,
-+       melalui `Gaugeable.Palette#severity`. `Tui.Meter` tidak memiliki desain bawaan: baterai,
-+       termometer, dan bullet chart tidak dapat saling menggantikan, dan dua di antaranya bahkan
-+       tidak sama tingginya, sehingga salah satunya selalu diimpor menurut nama.
+@ 0 17 0 07165925f4756f230542b2a07245492b
++         Tipe opaque `Tui.Fraction <: Matchable & caps.Pure`, di atas sebuah `Double`, dengan
++         konstruktor, desain bawaan, dan ekstensi pembacaan milik objek pendampingnya.
++         Halamannya di bawah `ultimatum.Tui` memuat penjelasan lengkapnya.
++     entry .apply   `Fraction(value)`: nilai yang dibatasi ke `[0, 1]`, dengan `NaN` dibaca sebagai nol
++     entry .of   `Fraction.of(done, total)`: `done/total`, atau nol ketika totalnya tidak positif
++     entry .indeterminate   pekerjaan yang sedang berlangsung yang totalnya tidak diketahui: `Unset`, bertipe `Optional[Fraction]`
++         Kemajuan adalah `Optional[Tui.Fraction]` alih-alih tipe "sibuk" yang terpisah, sehingga
++         pekerjaan yang semula tidak dapat diukur dan kemudian mengetahui totalnya tidak berganti
++         tipe di tengah jalan, dan setiap desain menentukan kedua tampilannya.
++     entry .gaugeable   desain bawaan: `bars.smoothBar`, bar seperdelapan-blok yang halus
++         Setiap bar kandidat berupa satu baris dan menyatakan hal yang sama, sehingga nilai
++         bawaan aman di sini, tidak seperti untuk meter atau prosesi. `Optional[Tui.Fraction]`
++         tidak memerlukan bawaan terpisah: `Gaugeable.optional` mengangkat yang ini, dan tampilan
++         ketiadaan milik bar menyapu.
++     entry .value   pecahan sebagai `Double` dalam `[0, 1]`
++     entry .percentage   pecahan sebagai persentase bilangan bulat, dipotong
++     entry .complete   apakah pecahannya bernilai 1
++   entry .Countdown   waktu yang tersisa, dibatasi pada nol; lihat `ultimatum.Tui.Countdown`
 
-@ 0 12 0 14995d0591d7af1312af7067f6c3d372
-+   entry .checklistProcession   satu baris per langkah, ditandai `✓ ✗ ! ‑ ·` menurut status langkah, dengan penanda langkah yang berjalan berputar
-+       Minimal tiga sel, setinggi urutannya; periode 80 ms-nya menganimasikan penanda braille
-+       langkah yang berjalan (`-\|/` di bawah ASCII). Langkah yang berhasil dan yang dilewati
-+       dipudarkan ke warna `muted` palet.
-+   entry .breadcrumbProcession   nama-nama langkah dalam satu baris, dihubungkan oleh `›`, langkah yang menunggu dipudarkan ke warna lintasan
-+   entry .beadProcession   rantai berisi satu manik per langkah (`○` menunggu, `◐` berjalan, `●` selesai) yang dihubungkan oleh `━`
-+       Tetap `2n - 1` sel untuk `n` langkah; beranimasi pada 80 ms.
-+   entry .numberedProcession   `[2/3] compile`: berapa banyak langkah yang telah dimulai, dan nama langkah yang berjalan
-+   entry .ribbonProcession   pita powerline berisi segmen berwarna, satu per langkah
-+       Warna latar belakangnya berasal dari `Gaugeable.Palette#steps`. Tanpa fon yang di-patch, pita
-+       ini tampil sebagai kotak kosong (tofu), dan tidak ada `Termcap` yang dapat memberi tahu
-+       apakah fon semacam itu terpasang, sehingga pita ini harus dipilih secara eksplisit dan tidak
-+       pernah menjadi bawaan.
-
-@ 0 7 0 1fab4b7872790b1d052706d47dbe2de4
-+       Warna apa yang digunakan sebuah indikator adalah sumbu yang sepenuhnya terpisah dari desain
-+       mana yang digunakannya, sehingga mengganti salah satunya cukup dengan satu impor dan tidak
-+       mengganggu yang lain. Tanpa impor, `Gaugeable.Palette.adaptive` memilih
-+       `monochromeGaugePalette`, `ansiSixteenGaugePalette`, atau `slateGaugePalette` berdasarkan
-+       kedalaman warna yang dilaporkan terminal; menyebut salah satunya berarti menegaskan bahwa
-+       Anda tahu apa yang dilakukan terminal Anda. Anggota-anggotanya bersufiks `GaugePalette`
-+       karena blok ini bergabung dengan blok `palettes` di payung yang berasal dari `iridescence`,
-+       sehingga setiap nama harus berbeda di seluruh `soundness`.
-
-% 1 1 0 19eb51492073551407c184c9a3211769
+@ 0 5 0 0c43d0b06d93e570088f85fbe62e7212
++         Tipe opaque `Tui.Countdown <: caps.Pure`, di atas sebuah `aviation.Duration`.
++         Halamannya di bawah `ultimatum.Tui` memuat penjelasan lengkapnya.
++     entry .apply   `Countdown(duration)`: durasinya, atau nol jika negatif
++     entry .gaugeable   desain bawaan: `timers.compactCountdown`
++     entry .duration   waktu yang tersisa sebagai `Duration`

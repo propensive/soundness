@@ -1,105 +1,32 @@
 jiku 2 language
 
-@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
-+ Dlatego biblioteki standardowe trzyma się za jedną granicą. Jedna biblioteka dostarcza struktury
-+ danych z totalnymi API, sprawia, że mutacja tablicy jest czymś, co sprawdza kompilator, i
-+ wprowadza tę wyselekcjonowaną powierzchnię do zasięgu wszędzie, w miejsce zwykłych domyślnych.
-+ Każda inna biblioteka jest pisana względem niej. Nurt jest ukończony, gdy biblioteki standardowe
-+ są niewidoczne wszędzie indziej: w sygnaturach, w śladach stosu i w wypisywanych wartościach.
-
-@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
-+ ## Własne kolekcje platformy
-
-@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
-+ Soundness nie polega na żadnej kolekcji z bibliotek standardowych Javy czy Scali, z wyjątkiem
-+ granicy. Granica to miejsce, w którym wartość jest przekazywana kodowi, do którego Soundness nie
-+ należy, lub od niego odbierana: API JDK albo kompilatora, biblioteka zewnętrzna, rywal w
-+ benchmarku. Kolekcja przechodzi tam przez jeden most, który można odnaleźć po nazwie, i nigdzie
-+ indziej biblioteka nie trzyma, nie buduje ani nie zwraca kolekcji standardowej, ani w swoich
-+ sygnaturach, ani w swojej pamięci roboczej.
-
-@ 11 1 0 093461fba4b162980dc6ea38875553dc
-+ Wynikają z tego trzy warunki, a każdy z nich jest zobowiązaniem tego nurtu.
-
-@ 13 16 0 14be1be11865f5bd0977c8213916c428
-+ - **Każde użycie jest pokryte.** Biblioteka, która potrzebuje struktury, której platformie brak,
-+   nie ma czego użyć poza standardową, więc platforma dostarcza każdy rodzaj, którego potrzebują
-+   jej biblioteki: listy wiązane i leniwe, sekwencje indeksowane, rozszerzalne bufory, mapy i
-+   zbiory haszowane, uporządkowane według wstawiania lub posortowane, kolejki oraz
-+   wyspecjalizowane tablice, które leżą pod nimi.
-+ - **Nic nie traci się na szybkości.** Własna kolekcja platformy jest co najmniej tak szybka jak
-+   kolekcja standardowa, którą zastępuje, w każdej operacji, na której polega biblioteka, a
-+   benchmark względem tej kolekcji to pokazuje. Struktura, która jest wolniejsza, nie jest
-+   ukończona i niczego nie zastępuje, dopóki taka pozostaje.
-+ - **Najwyższy standard bezpieczeństwa, przede wszystkim w kodzie współbieżnym.** Kolekcja
-+   niemutowalna jest czystą wartością, którą może czytać dowolna liczba wątków. Mutowalna jest
-+   trzymana na wyłączność, a kompilator to sprawdza: wypełnia ją jeden właściciel, przekazuje się
-+   ją w całości albo zamraża, bez kopiowania, do jej niemutowalnej postaci. Kolekcja, do której
-+   pisze kilka wątków, nie jest inną kolekcją. Jest tą samą kolekcją na wyłączność, wewnątrz
-+   komórki, która pożycza ją jednemu wątkowi naraz, a sprawdzanie przechwytywania nie pozwala jej
-+   opuścić bloku, któremu ją pożyczono. Platforma nie potrzebuje więc współbieżnego wariantu każdej
-+   struktury, a żadnej bibliotece nie można przekazać mutowalnej kolekcji, do której inny wątek
-+   wciąż pisze.
-
-@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
-+ Granica istnieje i każda biblioteka kompiluje się względem niej. Warstwę metod przekazujących,
-+ które pozwalały staremu kodowi kompilować się podczas przenosin, opróżniono i usunięto.
-
-! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
-! platform's own structures, and so are the mutable map, set and ordered map that each of the
-! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
-! primitive keys and values, and a map whose keys are known in advance is read through a perfect
-! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
-! The indexed sequence is the last of the platform's collections that is a standard one
-! underneath.
 @ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
-+ Lista wiązana, lista leniwa, mapa, zbiór i mapa uporządkowana według wstawiania są własnymi
-+ strukturami platformy, podobnie jak mutowalna mapa, zbiór i mapa uporządkowana, z których
-+ zamraża się każdą z trzech ostatnich. Mapa tworzona w jednym kroku jest płaską tablicą, z
-+ nieopakowanymi postaciami dla kluczy i wartości typów prostych, a mapę, której klucze znane są
-+ z góry, czyta się przez doskonały hasz. Mutowalną mapę lub zbiór można współdzielić między
-+ wątkami w komórce, która pożycza je pod blokadą. Sekwencja indeksowana jest ostatnią z kolekcji
-+ platformy, która pod spodem jest kolekcją standardową.
++ Lista wiązana, lista leniwa, sekwencja indeksowana, mapa, zbiór i mapa uporządkowana według
++ wstawiania są własnymi strukturami platformy, podobnie jak mutowalna mapa, zbiór i mapa
++ uporządkowana, z których zamraża się każdą z trzech ostatnich. Mapa tworzona w jednym kroku jest
++ płaską tablicą, z nieopakowanymi postaciami dla kluczy i wartości typów prostych, a mapę, której
++ klucze znane są z góry, czyta się przez doskonały hasz. Mutowalną mapę lub zbiór można
++ współdzielić między wątkami w komórce, która pożycza je pod blokadą. Sekwencja indeksowana jest
++ wektorem typu relaxed-radix, który przechowuje elementy typów prostych bez opakowania. Jej postać
++ mutowalna, trzymana na wyłączność, zapisuje w miejscu na obu końcach i na dowolnej pozycji oraz
++ jest zamrażana do postaci niemutowalnej, albo z niej rozmrażana, w czasie stałym. Żadna z
++ kolekcji platformy nie jest pod spodem kolekcją standardową.
 
-! Inside the libraries the standard collections are still common as working storage. About two
-! hundred source files import a Scala collection directly, about a hundred and fifty use a
-! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
-! forty a concurrent one. Loops that count an integer index are still common in the lowest
-! layers, where speed matters most.
 @ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + Wewnątrz bibliotek kolekcje standardowe są wciąż powszechne jako pamięć robocza. Około dwustu
-+ plików źródłowych bezpośrednio importuje kolekcję Scali, około stu pięćdziesięciu używa
++ plików źródłowych bezpośrednio importuje kolekcję Scali, około dziewięćdziesięciu używa
 + rozszerzalnego bufora z bibliotek Scali lub Javy, mniej więcej pięćdziesiąt wymienia kolekcję
-+ Javy, a prawie czterdzieści kolekcję współbieżną. Pętle odliczające całkowitoliczbowy indeks są
++ Javy, a około czterdziestu kolekcję współbieżną. Pętle odliczające całkowitoliczbowy indeks są
 + wciąż powszechne w najniższych warstwach, gdzie szybkość ma największe znaczenie.
 
-! The structures that are missing come first, because each new library that needs one adds to the
-! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
-! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
-! immutable sequence in constant time; that form is the growable buffer, and it replaces the
-! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
-! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
-! keyed by identity or held weakly (`core-8`).
 @ 0 10 0 0975e37e532c66bd190d1221b0ebff07
 + Najpierw idą brakujące struktury, bo każda nowa biblioteka, która potrzebuje którejś z nich,
-+ powiększa dług. Sekwencja indeksowana staje się własnym wektorem platformy typu relaxed-radix
-+ (`core-7`). Ma on postać mutowalną, trzymaną na wyłączność, która dopisuje i aktualizuje w
-+ miejscu i jest zamrażana do niemutowalnej sekwencji w czasie stałym; ta postać jest
-+ rozszerzalnym buforem i zastępuje bufory standardowe, które stanowią najliczniejsze z
-+ pozostałych użyć. Potem przychodzą posortowana mapa i zbiór (`core-1`), a następnie kolejka,
-+ kolejka dwustronna, zbiór bitów oraz tablice kluczowane tożsamością lub trzymane słabo (`core-8`).
-
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
-+ Następny jest kod współbieżny (`core-9`). Komórka, która pożycza mutowalną mapę lub zbiór
-+ jednemu wątkowi naraz, staje się jedną komórką dla dowolnej kolekcji na wyłączność, a kanał
-+ przenosi wartości między zadaniami tam, gdzie dziś robi to kolejka blokująca. Dzięki nim
-+ współbieżne kolekcje bibliotek standardowych nie mają już nic do zrobienia, a własną tablicę
-+ bez blokad platforma pisze tylko tam, gdzie benchmark pokazuje, że ograniczeniem jest blokada.
-
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
-+ Każde zastąpienie jest mierzone w chwili, gdy się go dokonuje (`core-10`): każda kolekcja ma
-+ benchmark względem kolekcji standardowej, którą zastępuje, zachowywany przy każdym commicie, i
-+ żadna nie jest wolniejsza. Gdy struktury będą już na miejscu i zmierzone, pozostałe użycia
-+ zostaną usunięte (`core-3`), aż kolekcja standardowa pojawia się tylko na granicy. Odpowiedzią
-+ na kolekcje mutowalne jest bezpieczna mutowalność, sprawdzana przez kompilator, a nie odwrót do
-+ niemutowalnych struktur za wszelką cenę.
++ powiększa dług. Mutowalna postać sekwencji indeksowanej jest rozszerzalnym buforem i zastępuje
++ bufory standardowe, które stanowią najliczniejsze z pozostałych użyć (`core-7`). Potem
++ przychodzą posortowana mapa i zbiór (`core-1`), a następnie kolejka, kopiec, zbiór bitów oraz
++ tablica trzymana słabo (`core-8`). Tablicy kluczowanej tożsamością wśród nich nie ma: `Registry`
++ lub `Pool` jest nią, gdy dostanie `identityEquality`. Kolejka już jest: `Queue` to pierścień o
++ rodzaju własnym jego elementów, więc ma dwa końce bez dodatkowego kosztu, choć żadna biblioteka
++ nie potrzebuje jeszcze drugiego. Klasa wyłączna trzyma ją w polu, tak jak maszyna HTTP/2 trzyma
++ identyfikatory swoich strumieni, bez opakowania. Pozostałe kolejki są współdzielone między
++ wątkami i czekają na kanał (`core-9`) albo znajdują się w klasach, które nie są wyłączne.

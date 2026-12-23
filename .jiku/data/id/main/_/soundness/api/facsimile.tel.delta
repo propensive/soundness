@@ -1,127 +1,20 @@
 jiku 2 language
 
-% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
+@ 0 1 0 1c948d45ba03373419b271c209842386
++     Pustaka ini memiliki tiga source set:
 
-@ 0 8 0 002ed525443f4ff21f3ff99c0186d57e
-+     Membuka dengan `Read & Write` menghasilkan handle yang padanya ekstensi-ekstensi
-+     **penyuntingan** — `setContents`, `appendPage`, `removePage`, `setInfo`, `setBookmarks`,
-+     `addLink`, `embedFont`, `useFont`, serta `set`, `allocate`, `newStream`, dan `free` yang
-+     tingkat rendah — tersedia, dan suntingan-suntingannya di-commit sebagai *pembaruan
-+     inkremental* ketika cakupan ditutup: byte-byte asli tetap di tempatnya, dan objek-objek yang
-+     berubah ditambahkan di akhir bersama bagian referensi silang yang baru, sehingga pembaca
-+     yang hanya memahami berkas asli tetap melihat dokumen yang valid. `create[Pdf^{}]` menyusun
-+     dokumen baru dengan permukaan yang sama dan menuliskannya secara utuh, ke sebuah berkas
-+     sementara di sebelahnya yang dipindahkan secara atomik ke target.
+@ 0 2 0 1d65e55df2fa76ce1a45ecfdd375c113
++     - `facsimile.media` — `detectables.pdfDetectable`, yang mengenali PDF dari `%PDF-`
++       yang membuka header-nya, sebagai tipe media `application/pdf`.
 
-@ 0 7 0 006a11d7e7ed4e6f069d081e40dd7e9f
-+     Semuanya diekspor ke payung `soundness`. `PdfFile(…).open(…)` tidak memerlukan impor
-+     (`Openable`-nya berada dalam objek pendamping `PdfFile`), tetapi `path.open[Pdf^{}]()`,
-+     `data.open[Pdf^{}]()`, dan `path.create[Pdf^{}]()` di-resolve melalui given tingkat atas yang
-+     diimpor berdasarkan nama (`import soundness.pdfCreatable`), karena `import soundness.*`
-+     tidak mengimpor given. Di dalam sebuah cakupan, `pdf` adalah dokumen kontekstual; blok yang
-+     dibuka dengan `doc ?=>` menamainya sebagai gantinya, dan ekstensi-ekstensi penyuntingan
-+     memerlukan hal itu karena bertipe pada handle yang diberi hak tulis.
+@ 0 1 0 070e3d3c07fed0de01d0d09c76d23d35
++         - **Warna** (§8.6.8): `StrokeSpace(name)` (`CS`), `FillSpace(name)` (`cs`),
 
-@ 0 6 0 15ffa5db4fb9f7380d6452d1af115e13
-+       `Pdf` adalah dokumen yang terbuka: ia memiliki sumber byte dan cache objek-objek yang
-+       telah di-resolve, dan payload stream mana pun tidak pernah didereferensi kecuali
-+       melaluinya. Dokumen itu hanya ada di dalam cakupan yang dibuka oleh `PdfFile#open`,
-+       `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()`, atau `path.create[Pdf^{}]()`, tempat ia menjadi nilai
-+       kontekstual yang dikembalikan accessor tingkat paket `pdf`, dan ia adalah kapabilitas:
-+       kompiler mengurungnya, beserta setiap nilai yang masih di-resolve melaluinya, di dalam
-+       cakupan itu.
-
-@ 0 7 0 152c2dc5f739c2140405978544092818
-+       Penyuntingan adalah permukaan ekstensi pada `(Pdf & Granting[Grant.Write])^`, handle yang
-+       disediakan cakupan yang dibuka dengan `Read & Write` (atau `create[Pdf^{}]`): `set`,
-+       `allocate`, `newStream`, `free`, `setContents`, `setRotation`, `setBox`, `setPageEntry`,
-+       `setInfo`, `embedFont`, `useFont`, `addResource`, `setAnnotations`, `addLink`,
-+       `setBookmarks`, `appendPage`, dan `removePage`. Suntingan terakumulasi dalam sebuah
-+       overlay yang dirujuk lebih dulu oleh setiap pembacaan, sehingga perubahan langsung
-+       terlihat oleh `#apply` dan `#page`, dan ditulis sebagai pembaruan inkremental ketika
-+       cakupan ditutup.
-
-@ 0 6 0 0c83242ef707257e1b9547c7e567ff09
-+         Case class berisi dua `Int`. Header dibaca sebelum hal lain dipercaya, dan berkas tanpa
-+         header memunculkan `Pdf.Error` dengan `NotPdf`. Dokumen yang disusun dengan
-+         `create[Pdf^{}]` berversi 1.7.
-+     entry #major   versi mayor, `1` untuk setiap dokumen yang dicakup ISO 32000-1
-+     entry #minor   versi minor
-+   entry .Attachment   berkas tersemat dari pohon nama `/EmbeddedFiles` dokumen
-
-@ 0 5 0 13c6962586b29c4009313d83f997b5a5
-+ entry .pdf   dokumen kontekstual di dalam cakupan yang terbuka: `pdf.pageCount`, bukan `summon[Pdf]`
-+     Accessor transparent inline untuk `Pdf^` dalam cakupan, mengikuti `monitor` milik
-+     parasite. Setiap cakupan yang dibuka dengan `PdfFile#open`, `path.open[Pdf^{}]()`, atau
-+     `data.open[Pdf^{}]()` menjadikan dokumen itu kontekstual, sehingga blok yang tidak menamainya
-+     menulis `pdf.page(Prim)`; blok yang menamainya — `open(Read & Write): doc ?=>` — boleh
-+     memakai salah satunya.
-
-@ 0 7 0 17ce3250fce15d061adc46961dd487a1
-+ entry .set   mengganti, atau mendefinisikan, sebuah objek berdasarkan referensi
-+     Ekstensi pada handle yang diberi hak tulis `(Pdf & Granting[Grant.Write])^`, tersedia di
-+     dalam cakupan yang dibuka dengan `Read & Write` atau `create[Pdf^{}]`. `doc.set(ref, value)`
-+     mencatat `value` sebagai objek yang dinamai `ref`, dalam overlay yang dirujuk lebih dulu
-+     oleh setiap pembacaan, sehingga perubahan itu langsung terlihat oleh `Pdf#apply`; perubahan
-+     itu ditulis sebagai bagian dari pembaruan inkremental ketika cakupan ditutup. Objek yang
-+     sebelumnya dibebaskan menjadi tidak dibebaskan lagi. (Namanya `set` dan bukan `update`,
-+     yang sintaks penugasannya bertabrakan dengan `update` lain.)
-
-@ 0 3 0 07549d277e7c6086126f7b375141763c
-+       Cakupan-cakupan yang sama dapat dicapai tanpa menamai `PdfFile`, melalui given tingkat
-+       atas `pdfPathOpenable` (`path.open[Pdf^{}]()`), `pdfDataOpenable` (`data.open[Pdf^{}]()`), dan
-+       `pdfCreatable` (`path.create[Pdf^{}]()`), masing-masing diimpor berdasarkan nama.
-
-@ 0 6 0 04ee11509feb0a5c0968294fa8386c43
-+         `Self = PdfFile`, `Form = Pdf`, `Operand = Password`, `Result = Pdf`: membuka sebuah
-+         `PdfFile` dalam suatu mode, dengan flag `Password` opsional, dan menjalankan blok
-+         dengan `Pdf` yang diberi hak sesuai yang diberikan mode itu. `.openable` adalah
-+         instansnya; kelas ini publik agar given itu dapat dinamai berdasarkan tipe.
-+     entry #open   membuka berkas dalam mode itu, dengan flag kata sandi, untuk blok
-+   entry .PdfPathOpenable   kelas `Openable` di balik `path.open[Pdf^{}]()`
-
-@ 0 6 0 011a2a53dacce10604e385c2162cd0f1
-+         `Self` adalah tipe path apa pun yang `Abstractable across Paths to Text`,
-+         `Form = Pdf`, `Operand = Password`: `path.open[Pdf^{}]()` adalah `PdfFile(path).open()`.
-+         Bentuknya harus ditulis, karena sebuah path dapat dibuka dalam beberapa bentuk. Given
-+         tingkat atas `pdfPathOpenable` adalah instansnya.
-+     entry #open   membuka path sebagai PDF dalam mode itu, dengan flag kata sandi, untuk blok
-+   entry .PdfDataOpenable   kelas `Openable` di balik `data.open[Pdf^{}]()`
-
-@ 0 5 0 181f3ed9a34669851d0b85271ce3cfc5
-+         `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf^{}]()` adalah
-+         `PdfFile(data).open()`, hanya untuk membaca. Given tingkat atas `pdfDataOpenable`
-+         adalah instansnya.
-+     entry #open   membuka byte-byte sebagai PDF dalam mode itu, dengan flag kata sandi, untuk blok
-+   entry .PdfCreatable   kelas `Creatable` di balik `path.create[Pdf^{}]()`
-
-@ 0 7 0 1b8f4caa626073fd18fcc121acbd46f6
-+ entry .pdfPathOpenable   memungkinkan sebuah path dibuka sebagai `Pdf`: `path.open[Pdf^{}]()`
-+     Given tingkat atas dalam `facsimile.file`, diimpor berdasarkan nama — `import
-+     soundness.pdfPathOpenable` — karena `import soundness.*` tidak mengimpor given, dan
-+     `Openable` tidak memiliki given cadangan generik, sehingga situs pemanggilan yang melupakannya
-+     gagal dikompilasi. Given ini adalah instans `PdfFile.PdfPathOpenable` untuk tipe path apa
-+     pun yang `Abstractable across Paths to Text`, dan memerlukan `Tactic[Pdf.Error]`.
-+     `PdfFile(path).open()` adalah cakupan yang sama tanpa impor.
-
-% 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
-
-@ 0 5 0 0f2d74af2ded21b00fc7f63fae14e72c
-+ entry .pdfDataOpenable   memungkinkan byte di memori dibuka sebagai `Pdf`: `data.open[Pdf^{}]()`
-+     Given tingkat atas dalam `facsimile.file`, diimpor berdasarkan nama sebagai `import
-+     soundness.pdfDataOpenable`. Instans `PdfFile.PdfDataOpenable`, yang memerlukan
-+     `Tactic[Pdf.Error]`; hanya untuk membaca, karena byte di memori tidak memiliki tempat untuk
-+     ditulis kembali. `PdfFile(data).open()` adalah cakupan yang sama tanpa impor.
-
-% 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
-
-@ 0 7 0 0a3c74c5e0020aa108aea0f6e14c5bd5
-+ entry .pdfCreatable   memungkinkan sebuah path dibuat sebagai `Pdf`: `path.create[Pdf^{}](): doc ?=> …`
-+     Given tingkat atas dalam `facsimile.file`, diimpor berdasarkan nama sebagai `import
-+     soundness.pdfCreatable`. Instans `PdfFile.PdfCreatable` untuk tipe path apa pun yang
-+     `Abstractable across Paths to Text`, yang memerlukan `Tactic[Pdf.Error]`. Blok menerima
-+     dokumen baru dengan hak baca-dan-tulis, dan hasilnya ditulis secara utuh, secara atomik,
-+     ketika blok kembali; `CreateFlag.Replace` dan `CreateFlag.Parents` mengatur target yang
-+     sudah ada dan direktori-direktorinya.
-
-% 0 1 0 06f709bca5de5bac1c81f492924e6740
+@ 0 5 0 13ae6e11320640220d10617c1e51c249
++       `.font` membuat `Font in Print` dari sebuah face, dengan memeriksa pada waktu kompilasi
++       (bila cakupan penyediaan itu diketahui) bahwa typeface tersebut memiliki penyediaan untuk
++       cetak dan bahwa face yang dimintanya — sebuah ketebalan, sebuah kemiringan — tercakup;
++       `useFont` kemudian menamai fon itu pada sebuah halaman, menyematkan programnya jika
++       penyediaannya berupa penyediaan tersemat dan mendeklarasikannya berdasarkan nama jika
++       standar, sehingga sebuah dokumen tidak pernah menamai fon yang tidak dapat ditampilkan
++       pembacanya.

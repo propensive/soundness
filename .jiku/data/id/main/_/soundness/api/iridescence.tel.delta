@@ -1,5 +1,67 @@
 jiku 2 language
 
-!     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
-@ 0 1 0 12865a1017cc09891c77b1812defc797
-+     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
+@ 0 8 0 1d2c9b59d8f2a6b60e6f82ba124afd82
++     Pustaka ini adalah satu set sumber, `iridescence.core`, yang bergantung pada tipe
++     `Chroma`, `Chromatic`, dan `Channel` milik anticipation, serta `Angle` milik hypotenuse dan
++     geodesy, dan dikompilasi untuk JVM, Scala.js, dan Scala Native (`Palette#selectDynamic`
++     menggunakan refleksi, yang tidak dimiliki Native; peran-peran bernama adalah metode
++     biasa). Semuanya kecuali trait-trait `palettes` diekspor ke payung `soundness`, dan paket
++     pilihan `colorimetry`, `luminosity`, `mixing`, dan `themes` digabungkan dengan paket milik
++     payung: given-given di dalamnya diimpor berdasarkan nama, karena `import soundness.*` tidak
++     mengimpor given, dan masing-masing memilih sebuah kebijakan — iluminan, varian gelap atau
++     terang, mode campuran, tema — yang tidak boleh implisit.
+
+@ 0 1 0 02c3594ef2cdad5d0b822259a231de67
++         label Sebuah warna dalam sRGB
+
+@ 0 18 0 05fb10dea22ea4871404ab4c2c3d70ee
++   entry .chromatic   warna apa pun yang memiliki konversi ke `Srgb` bersifat `Chromatic`: `Chroma` 24-bit untuk terminal dan citra
++       Mengonversi ke `Srgb` dan menskalakan setiap kanal ke `0`–`255`, dengan pemotongan
++       (`0.5` menjadi `127`). Inilah yang memungkinkan `e"${WebColors.Red}(text)"` mewarnai teks
++       terminal, dan `Fg(WebColors.Red)` menerima warna secara langsung. `Pixel#chroma` justru
++       membulatkan, sehingga warna yang dikemas lalu dibongkar dapat berbeda satu dari ini pada
++       sebuah kanal.
++   entry .multiplicable   `parts*color` untuk sebuah `Double`: `Daub` berisi sebanyak itu bagian warna tersebut
++       Instans `Multiplicable` berada di sini, bukan di objek pendamping (companion) `Daub`,
++       karena `Daub` hanya muncul pada hasilnya: cakupan implisit dari `0.5*WebColors.Red`
++       dibangun dari `Double` dan tipe warna tersebut. Sebuah `Color in Srgb` dan `Srgb` polos
++       sama-sama terangkat menjadi `Daub[Srgb]` yang sama, sehingga keduanya dapat dijumlahkan
++       satu sama lain.
++   entry .wholeMultiplicable   `parts*color` untuk sebuah `Int`: `Daub` berisi sebanyak itu bagian warna tersebut
++       `5*WebColors.Red` adalah lima bagian merah. Jumlah bagian hanya berarti ketika
++       daub-daub dijumlahkan.
++   entry #Form   model milik warna itu sendiri: `Srgb` untuk sebuah `Srgb`, dan seterusnya
++   entry #to   warna yang dikonversi ke model lain: `color.to[Cielab]`
++       Membutuhkan instans `Form is Perceptual in Model`, yang disediakan objek pendamping
++       (companion) untuk pasangan-pasangan yang didaftar di bawah `Color`, dan untuk `Xyz` atau
++       `Cielab` sebagai sumber atau tujuan (selain `Xyz` ke `Srgb`) sebuah `Colorimetry` dalam
++       cakupan. Mengonversi warna ke modelnya sendiri adalah identitas. Hasilnya adalah tipe
++       konkret tujuan, sehingga `to[Hsl].rotate(…)` dapat dirangkai.
+
+% 0 1 0 13e9d51f872cc51e0ab25a948659a833
+
+% 0 1 0 119131425a3b54da125752bf50e6c728
+
+% 0 1 0 0fe467ac745293850655a0810727fe72
+
+@ 0 5 0 186e0236ba6db9ac0fc32f3f2b29d1e0
++       Palet karya Ethan Schoonover: delapan aksen (`red`, `yellow`, `blue`, `green`,
++       `orange`, `cyan`, `magenta`, `violet`) dan delapan monoton dari `base03`, yang paling
++       gelap, hingga `base3`, yang paling terang. Trait ini membiarkan `luminosity`,
++       `background`, dan `foreground` abstrak; `themes.solarizedTheme` melengkapinya dari
++       `Brightness` dalam cakupan, dengan `base3` di atas `base03` untuk varian gelap dan
++       sebaliknya untuk varian terang.
+
+@ 0 3 0 1c105200f2dd8bc01fd0564e3903d770
++   entry .solarizedTheme   Solarized, dalam varian gelap atau terang yang dipilih oleh `Brightness` dalam cakupan
++       Membutuhkan given `Brightness` — `luminosity.darkBrightness` atau
++       `luminosity.lightBrightness` — dan tipenya adalah `Theme`, sehingga keenam belas warna
++       bernama itu tidak dapat dicapai melaluinya.
+
+% 0 1 0 0e105bf90a426fa60d8de8d3d8195357
+
+% 0 2 0 14d92c2e11f9c8c3008d791296439534
+
+% 0 1 0 12865a1017cc09891c77b1812defc797
+
+% 0 1 0 06001475530f07700cba1d663b748e3e

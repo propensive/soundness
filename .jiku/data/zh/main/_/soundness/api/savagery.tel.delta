@@ -1,80 +1,33 @@
 jiku 2 language
 
-% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
-
-!     The figures are `Svg.Rectangle`, `Svg.Ellipse` (and `Svg.Circle`, which makes one), `Svg.Outline`,
-!     `Svg.Polyline`, `Svg.Lettering` and `Svg.Group`, all `Svg.Figure`s; every one may carry an `id` (an
-!     `Svg.Id`), a typed CSS `style` and a list of `transforms`. A `Svg.Lettering`'s `font` is a
-!     `Font in Web`, which exists only for a typeface with a provision in scope, so the `Svg`
-!     that carries the text also carries the `@font-face` that makes the typeface available.
-!     Definitions are `Svg.Def`s — a `Svg.LinearGradient` of `Svg.Stop`s — and an `Svg` assembles
-!     definitions and figures with a size, a `unit` and a `viewBox`.
 @ 0 7 0 0465415c16933a4b17d77796be3f3474
 +     图形有 `Svg.Rectangle`、`Svg.Ellipse`（以及创建椭圆的 `Svg.Circle`）、`Svg.Outline`、`Svg.Polyline`、`Svg.Lettering` 和 `Svg.Group`，它们都是 `Svg.Figure`；每个图形都可以携带一个 `id`（一个 `Svg.Id`）、一个带类型的 CSS `style` 和一个 `transforms` 列表。
 +     `Svg.Lettering` 的 `font` 是 `Font in Web`，只有当某个字体族在作用域中有供给时它才存在，因此携带文本的 `Svg` 也携带使该字体族可用的 `@font-face`。
 +     定义是 `Svg.Def`——由 `Svg.Stop` 组成的 `Svg.LinearGradient`——而 `Svg` 把定义和图形与尺寸、`unit` 和 `viewBox` 组装在一起。
 
-% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+@ 0 6 0 1d6774e8e34620000ab7652e45607366
++     坐标是 `Float`，与 SVG 属性的写法一致，而在需要 `Point` 的地方，一对数字会转换为 `Point`。
++     角度是 geodesy 的 `Angle`。
++     该库只有一个源集 `savagery.core`，它依赖 xylophone（XML）、cataclysm（CSS 和 `Web` 字体）、phoenicia、mosquito（重新导出了它的
++     `Affine`）、geodesy 的角度、iridescence 和 cardinality。
++     除 `negatableTuple` 之外的所有内容都导出到 `soundness` 总括包，`construables` 和 `detectables` 包与总括包自己的同名包合并。
 
-@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
-+         `Svg.LinearGradient(id, stops*)`，其中每个 `Svg.Stop` 是 `[0, 1]` 中的一个偏移量和任意 `Chromatic` 类型的一种颜色。
-+         解析得到的渐变具有 `Color in Srgb` 色标。
+@ 0 8 0 07a35a65dcc2093315f09d9b01992e71
++   entry .inspectable   以分支名称及其字段渲染笔画，如 `MoveTo(Point(x:0.0F ╱ y:0.0F))`
++       逐一写出而不是派生，因为路径数据形式（`A 3.0 4.0 0.0 1 0 …`）丢掉了读者对照源代码时所依据的分支名称。
++   entry .encodable   笔画的路径数据文本，形如 `stroke.encode`
++       `M x y`、`m dx dy`、`L x y`、`l dx dy`（位移沿一个轴时为 `h dx` / `v dy`）、`C c1, c2, p` / `S c2, p`、`Q c1, p` /
++       `T p`，以及它们的小写相对形式，标志写作 `1` 或 `0` 的 `A rx ry angle large sweep p`，以及 `Z`。
++       相对弧线用 `A` 及其位移的分量写出，与源代码的写法一致。
 
-% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+@ 0 6 0 08dcaf105aff85c70b5048b1a2837b2e
++       `Segment(symbol, parameters*)` 渲染为符号、一个空格，以及以空格分隔的参数，布尔值写作 `1` 或 `0`。
++       这是一个底层辅助类型；`Stroke` 是其带类型的形式。
++   entry #symbol   命令字母
++   entry #parameters   数字和标志
++   entry #text   作为路径数据文本的命令
 
-% 0 1 0 19e587a7f1c6d8910b3282c007398da0
-
-@ 0 4 0 05d4032272422569038d770a94deb22e
-+         `Ellipse(center, xRadius, yRadius, angle, transforms = Nil, style = Unset, id = Unset)`。
-+         `angle` 保存在值上，但尚未写入元素：椭圆以 `cx`、`cy`、`rx` 和 `ry` 渲染（当 `#circle` 为真时，以 `r` 渲染为 `<circle>`）。
-+         `Svg.Circle` 创建半径相等、角度为零的椭圆，解析得到的 `<circle>` 也是 `Ellipse`。
-
-% 0 1 0 1e2e637ec21b47330c1f2af10273408f
-
-% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
-
-@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
-+   entry .Circle   创建半径相等的 `Ellipse`：一个 `<circle>`
-+     detail
-+         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` 是两个半径都等于该半径、角度为零的 `Svg.Ellipse`。
-+         不存在 `Svg.Circle` 类型：对图形的匹配看到的是 `circle` 为真的 `Svg.Ellipse`。
-
-% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
-
-@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
-+         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
-+         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
-+         ```
-+     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`：该半径的椭圆
-
-@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
-+   entry .Stop   渐变的色标：`[0, 1]` 中的偏移量和任意 `Chromatic` 类型的颜色
-
-% 3 1 0 0fb50b2b20d888c0118a50c255375466
-
-@ 4 4 0 19bbd9448022a1b80713c5fac729762f
-+         `Svg.Stop(offset, color)`，其中偏移量是 cardinality 的 `0.0 ~ 1.0`——一个有界数，因此超出范围的偏移量无法编译——颜色可以是任何具有 `Chromatic` 实例的类型，例如 `WebColors` 值或 `Srgb`。
-+         以 `stop.in[Xml]` 渲染时，颜色为六位十六进制数字。
-
-% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
-
-% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
-
-% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
-
-% 14 1 0 122f571b086ebcb5074032b8a63c5c50
-
-@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
-+     entry .encodable   颜色为 `#rrggbb` 的 `<stop>` 元素，形如 `stop.in[Xml]`
-+         以 `stop <: Stop[color]` 为界，而不是作用于一个裸类型参数，因此它比 xylophone 的兜底 XML 编码器更具体。
-+     entry #offset   色标在渐变上的位置，从 `0.0` 到 `1.0`
-+     entry #color   颜色
-+     entry #chromatic   颜色类型的 `Chromatic` 实例，在构造时捕获
-
-% 0 1 0 031749472f72ae93052a180a7d46a2c3
-
-% 0 1 0 158513f4f1642e8501fc97d92efc7755
-
-@ 0 2 0 0fca1c8b7891541e1c5e252726916611
-+   entry .Sweep   弧线的方向：`Clockwise` 或 `Counterclockwise`
-+       `Stroke.ArcTo` 和 `Stroke.Arc` 的扫描标志：`Clockwise` 对应 SVG 的扫描标志 `1`。
+@ 0 3 0 13abbc8f3d3444b01273909abe534bfe
++ entry .detectables   根据内容的开头将其识别为 `image/svg+xml`，是一个按名称导入的 given
++   entry .svgDetectable   `"image/svg+xml" is Detectable`：在空白之后以 `<?xml` 或 `<svg` 开头的内容
++       任何 XML 之前都可以有 XML 声明，因此匹配只是可能，而非确定。

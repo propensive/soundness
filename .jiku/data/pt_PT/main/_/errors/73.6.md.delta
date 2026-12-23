@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 013accd2e4983b63066eee0edfad368d
++ row  `↯/s.73.6.10`  `UnknownRules`  Uma zona nomeia um conjunto de regras que a base de dados não define.  `↯/s.73.6.10 the timezone could not be parsed at line 0: no rules are called Verona`  Inclua o ficheiro que define as regras, ou corrija o nome.

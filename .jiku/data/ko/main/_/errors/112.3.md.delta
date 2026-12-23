@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 049930c92a1d72e002c221a428192958
++ 컨텍스트에 `Probate` 인스턴스가 없을 때 Obligatory의 `rpc` 매크로가 컴파일 타임에
++ 발생시킵니다.

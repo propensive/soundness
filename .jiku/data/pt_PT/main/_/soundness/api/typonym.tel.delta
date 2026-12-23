@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 5 0 087aa6881d4cbb5c0d71ef85d6074ef0
++     `reify` é transparente, então o seu resultado tem o tipo preciso que a macro constrói;
++     `reifyAs` fixa o tipo do resultado onde a inferência precisa de ajuda, e a classe de
++     tipos `Reifiable` permite que um método exija um parâmetro de tipo materializável como
++     valor contextual. De dentro da implementação de uma macro, onde o tipo é mantido apenas
++     como um `Lucid[T]`, a sobrecarga `reify(Lucid)` dá a materialização como um `Macro[Any]`.
+
+@ 0 4 0 10f6416b3ef88a840847b1d048e54c37
++     A lista é tipada pelos seus elementos: literais de uma mesma espécie dão um `List`
++     do tipo primitivo dessa espécie, aqui `List[Boolean]` e `List[Double]`, e
++     elementos de espécies diferentes dão um `List[Any]`. Um `TypeSet` é materializado
++     no tipo de elemento da sua união, e é por ele que `Reifiable.listUnion` passa.
+
+@ 0 2 0 14f488ebb39d3f2f0776f9804ee49132
++     Um `TypeList` cujos elementos são de espécies diferentes é materializado como um
++     `List[Any]`, então `reifyAs` num tipo de lista mais estreito falha para ele.

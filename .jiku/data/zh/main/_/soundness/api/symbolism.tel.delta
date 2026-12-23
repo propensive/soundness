@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 4 0 152a818ffd679c0c0632ba4f44880742
++       `Comparable` 实例比较其类型的两个值，返回 `Comparison.Less`、`Same` 或 `More`。
++       集合正是通过它，借助对其而言是抽象的元素类型，进行排序（`sort`、`order`）、查找极值和界定范围；它在运行时分派，这与 hypotenuse 的 `Commensurable` 不同，后者在每个 `<` 或 `>` 处静态解析。

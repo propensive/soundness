@@ -1,8 +1,67 @@
 jiku 2 language
 
-@ 0 3 0 1c352ffca163ae6e1e7b25667cb96e37
+@ 0 1 0 0a96b6d63fea806b0154bcb61a011f96
++ info
++     des processus externes comme valeurs typées : des commandes vérifiées à la compilation,
++     exécutées, chaînées et lues comme des types
+
+@ 0 10 0 03e8ca897e03221d0014cc68f1052d76
++     Une valeur substituée est échappée selon la position où elle se trouve. Hors guillemets, un `Text` est
++     exactement un argument quel que soit son contenu, et une `List[Text]` donne un argument par élément (une
++     liste vide n'en apporte aucun) ; entre guillemets, les éléments d'une liste sont joints par des espaces en
++     l'unique argument que délimitent les guillemets. Une valeur adjacente à du texte littéral s'y joint (`${a}x`
++     donne `ax`). Une `Command` se substitue sous forme de ses arguments, de sorte que `sh"sh -c '$inner'"` passe
++     une commande interne à un shell en un seul argument. Tout autre type se substitue via une instance
++     `Parameterizable` — `Pid` se rend comme `↯42`, et tout ce qui est `Encodable in Text` (un `Path`, une URL)
++     comme son encodage — et un type qui n'en a pas est une erreur de compilation, _a `T` cannot be substituted
++     into a command: its type needs an instance of `Parameterizable`_. La sélection d'un membre `val` d'une
++     classe englobante (`$config.host`) ne peut pas être substituée ; liez-la d'abord à une valeur locale.
+
+% 0 1 0 1624c266ab94934f07d198365c5248c8
+
+@ 0 12 0 15dc4075eaf4633e183a892e5eebce39
++   detail
++       Le trait contenant un given `Intelligible` pour chacun des utilitaires du shell POSIX,
++       mélangé dans le compagnon d'`Intelligible` afin qu'ils soient trouvés sans import. Chacun
++       dit ce que renvoie `sh"<command> …"()` : `Text` pour un utilitaire dont la sortie est un
++       rapport lu en entier (`echo`, `date`, `wc`, `pwd`, `uname`, la plus grande partie de la
++       liste) ; `Chain[Text]` pour un utilitaire dont la sortie est faite de lignes qu'il vaut
++       la peine de lire à mesure qu'elles arrivent (`cat`, `grep`, `head`, `ls`, `man`, `sed`,
++       `sort`, `strings`, `tail`, `uniq`) ; `Exit` pour un utilitaire dont c'est l'effet, et non
++       la sortie, qui compte (`chgrp`, `chmod`, `chown`, `cp`, `kill`, `ln`, `mkdir`, `mkfifo`,
++       `mknod`, `mv`, `newgrp`, `rm`, `rmdir`, `sleep`, `touch`) ; et pour `which`, tout type de
++       chemin que demande l'appelant. Tous sont `erased` : aucune instance n'existe à
++       l'exécution, et le choix est fait entièrement par le compilateur. Le given pour `wait`
++       s'appelle `waitCommand`, puisque `wait` est une méthode de tout objet.
+
+@ 0 9 0 0f0854039b5992c40e7867319f5c8ab5
++   detail
++       La mécanique derrière `sh"…"` : l'analyseur (`.Runtime`) qu'exécutent à la fois la macro
++       à la compilation, pour vérifier le littéral, et le code généré à l'exécution, pour
++       assembler les arguments avec les valeurs substituées ; l'état `.State` et le contexte
++       `.Context` de l'analyseur ; les `.Parameters` qu'apporte une substitution ; l'`.Error`
++       que lève un littéral mal formé ; et les givens contextuels `Insertion` qui disent comment
++       un `Text`, une `List[Text]`, une `Command` ou toute valeur `Parameterizable` devient des
++       paramètres. Un programme ne les appelle pas directement, mais un
++       `given Insertion[Sh.Parameters, T]` dans la portée de l'interpolation est une façon de
++       substituer un type, `Parameterizable` étant la façon habituelle.
+
+@ 0 6 0 1eb28e397c05f7ef1afdacec4b1a0267
 +     detail
-+         Une `Environment.Variable["sshAgentPid", Pid]` d'ambience, de sorte que `Environment.sshAgentPid`
-+         (avec un `Environment` dans la portée) est le pid de l'agent SSH en cours d'exécution ;
-+         lève `Number.Error` si la variable n'est pas un nombre. Nécessite une
-+         `Tactic[Number.Error]`.
++         Levée par l'analyseur et signalée par la macro comme erreur de compilation au caractère
++         fautif : _this double quote is never closed_, _this single quote is never closed_,
++         _a command cannot end with an escape character_, _an escape character cannot appear
++         immediately before a substitution_. À l'exécution, le littéral ayant déjà été vérifié,
++         elle ne peut pas survenir.
+
+@ 0 1 0 18873d4b4862942c0fb43c40358a3cf4
++     entry .skip
++       info
++           avance au-delà d'une substitution à la compilation, lorsque sa valeur n'est pas encore
++           connue
+
+@ 0 1 0 0576b00f11b35f8b1db546458325e6b2
++   entry .sh
++     info
++         la macro : analyse les parties littérales à la compilation, positionne les erreurs, et
++         insère l'analyse à l'exécution

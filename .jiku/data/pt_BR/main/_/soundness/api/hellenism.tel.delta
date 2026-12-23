@@ -1,22 +1,83 @@
 jiku 2 language
 
-@ 2 1 0 0da05a0dad65bb121572746dc620bf0c
-+ entry .transplant   constrói um classloader que define de novo as classes de alguns pacotes, sob outro pai
+@ 0 3 0 15bdc288e929bf4303561adbf668b2f6
++     Tudo, exceto `ClassRef`, é exportado para o guarda-chuva `soundness`, e o pacote
++     de escolhas `classloaders` se funde com o do próprio guarda-chuva, de modo que o
++     usuário escreve `import soundness.*` e então importa um classloader por nome.
 
-% 3 1 0 15f9758e8c9c6ef60c39144d267daeb3
+@ 0 4 0 128c543262f06c8e0647bbc27cbf8958
++       Um caminho no classpath é codificado como texto separado por `/`, sem prefixo de raiz, com
++       cada segmento sujeito a `.Rules`: sem `/`, e sem ser o texto vazio, `.` ou `..`, de modo
++       que `META-INF` também é um segmento. O caminho é lido por meio do given `Classloader` em
++       escopo (`.streamable`), e lança `Classpath.Error` se esse loader não o tiver.
 
-@ 4 7 0 01c38f40d2ff058a15f4d9ad9c6489fd
-+       Uma extensão de `Classloader` exclusiva da JVM. `loader.transplant(List(t"verona"), parent)`
-+       dá um classloader que define toda classe do pacote `verona`, e de seus subpacotes, a
-+       partir dos bytes que `loader` serve como recursos, e obtém toda outra classe de `parent`.
-+       As classes dos pacotes têm preferência sobre quaisquer que `parent` tenha com os mesmos
-+       nomes, e cada uma é lida quando é necessária pela primeira vez. Um recurso em um dos
-+       pacotes vem com ele, assim como os nomeados em `resources`; nenhum outro recurso de
-+       `loader` é visível.
+@ 0 26 0 0deb104982c140200d145ecae1f0a61e
++   entry .Plane   o tipo de plano dos caminhos do classpath: o próprio `Classpath`
++   entry .Rules   o que um segmento de um caminho do classpath pode ser
++       Um segmento não pode conter `/` e não pode ser o texto vazio, `.` ou `..`: qualquer outro
++       texto entre separadores é o nome de um recurso, como o são `META-INF` e `3rd-party.txt`.
++       Um caminho que viola uma regra falha na decodificação com um `Path.Error`.
++   entry .nominative   o given que sujeita os caminhos do classpath a `.Rules`
++   entry .radical   como a raiz do classpath é lida de texto e escrita como texto
++       A raiz é codificada como o texto vazio, de modo que um caminho é lido como `/scala/Option.class`; a
++       decodificação aceita apenas texto que começa com `/`, e falha com `Path.Error(InvalidRoot)` caso contrário.
++   entry .filesystem   o classpath como um `Filesystem`: separado por `/`, com uma única raiz
++       Chamado `Java classpath`, com `/` como separador e `.` e `..` como os segmentos de si
++       mesmo e do pai, e uma única raiz, de modo que um caminho no classpath é sempre absoluto.
++   entry .Directory   cria uma `Classpath.Entry.Directory` a partir de qualquer tipo de caminho
++       `Classpath.Directory(path)` recebe qualquer valor que seja `Abstractable across Paths to
++       Text` — um `Path` do galilei, ou texto — e cria a entrada de diretório para ele.
++   entry .Jar   cria uma `Classpath.Entry.Jar` a partir de qualquer tipo de caminho
++       `Classpath.Jar(path)` recebe qualquer valor que seja `Abstractable across Paths to Text` e
++       cria a entrada JAR para ele.
++   entry .streamable   lê um `Path on Classpath` como bytes, por meio do `Classloader` em escopo
++       O given que permite que um caminho do classpath seja lido com `read[Data]` (ou `read[Text]`, ou como qualquer
++       tipo decodificável a partir de um stream). Precisa de um given `Classloader` e de um `Tactic[Classpath.Error]`,
++       que é lançado quando o classloader não tem o recurso, e de um `Tactic[Truncation.Error]`.
++   entry .source   lê um `Path on Classpath` como um stream medido por `Credit`
++       Como `.streamable`, com um `Buffering` em escopo, para ler o recurso de forma preguiçosa,
++       como um stream, em vez de tudo de uma vez.
++   entry .Entry   uma entrada de um classpath: um diretório, um JAR, uma URL ou o runtime Java
 
-@ 12 4 0 18f8525967787a7110fbc7ccf828d17e
-+       Ele leva o código para onde ele precisa ser vinculado: uma classe de um pacote
-+       transplantado se refere ao que `parent` contém, e não ao que `loader` contém com os
-+       mesmos nomes. Ele também dá a uma parte de um programa uma cópia própria, separada do
-+       resto, quando o programa é um único JAR. É assim que o Anthology executa o compilador de
-+       Scala separado da ferramenta que o chama.
+@ 0 7 0 1c5502d4228246320cb902cf8a4efe2e
++         Erro `↯/s.67.1`: _the resource `path` was not on the classpath_. Lançado pelos givens
++         `Streamable` para `Resource` e `Path on Classpath` quando o `Classloader` em escopo não
++         tem o recurso. Um recurso de `cp"…"` é verificado em tempo de compilação contra o
++         classpath do compilador, de modo que esse erro em tempo de execução significa que o
++         programa foi iniciado com um classpath diferente.
++     entry #resource   o caminho que foi pedido
++   entry .Event   o que um classloader registra no log à medida que lê recursos
+
+@ 0 1 0 1322e4f6dcefb4760732ce35e591decd
++ entry .Resource   um recurso no classpath, nomeado por `cp"…"` e verificado em tempo de compilação
+
+@ 0 9 0 02a08ff7d9f24e7d142b612db3c22468
++   entry .streamable   lê um `Resource` como bytes, por meio do `Classloader` em escopo
++       O given que permite que um recurso seja lido com `read[Data]`, `read[Text]`, ou como
++       qualquer tipo decodificável a partir de um stream. Precisa de um given `Classloader` e de
++       um `Tactic[Truncation.Error | Classpath.Error]`: um recurso de `cp"…"` já foi verificado
++       em tempo de compilação, mas o classloader do programa em execução ainda pode não tê-lo.
++   entry .source   lê um `Resource` como um stream medido por `Credit`
++       Como `.streamable`, com um `Buffering` em escopo, para ler o recurso de forma preguiçosa.
++   entry .nominable   o nome de um recurso: o último segmento do seu caminho, ou `/` para a raiz
++   entry #path   o caminho do recurso no plano do classpath
+
+@ 0 4 0 1be4ec564584f0c202db9b2c5614ac37
++     O caminho deve começar com `/`, já que um caminho de classpath é sempre absoluto; a macro
++     tolera um sem ela, mas o plano `Classpath` não decodifica esse texto. O interpolador não
++     aceita substituições com `$`: o caminho precisa ser um literal, já que é verificado em
++     tempo de compilação.
+
+@ 0 12 0 16dc7a3295ad1e720ba6f17e1272b0b2
++   entry .paths   `classpath + path`: acrescenta um diretório ou um JAR, conforme o que está no disco
++       O given `Addable` que estende um classpath com qualquer tipo de caminho. O caminho é lido como
++       um `Path on Local` e classificado pelo que há no disco: um diretório, ou um caminho que não
++       existe, é um `Directory`, um arquivo ZIP é um `Jar`, e qualquer outro arquivo é um `Io.Error`.
++       Uma entrada já presente deixa o classpath como estava. Precisa de um `Tactic[Path.Error]`, de
++       um `Tactic[Io.Error]` e de uma política `DereferenceSymlinks` em escopo.
++   entry #entries   as entradas, em ordem de busca, tipadas para excluir URLs
++   entry #entrySet   as entradas como um conjunto, para a verificação de pertencimento que `+ path` faz
++   entry #apply   o classpath como texto de `java.class.path`, com o separador da plataforma
++       Precisa de um `System` em escopo para a propriedade `path.separator`. As entradas
++       `Directory` e `Jar` são unidas em ordem; `JavaRuntime` é descartada, já que a propriedade
++       não tem grafia para ela.

@@ -1,17 +1,34 @@
 jiku 2 language
 
-@ 0 7 0 08de21b2dd7ceb3409ea8ea904a4ae0b
+@ 0 5 0 05b43927ef9ac80c1d9c4baedf87d43b
 +     detail
-+         Une `Part` est ce que produit `Multipart.parse` pour chaque section du corps : la
-+         `#disposition` et les paramètres `#name` et `#filename` de son en-tête
-+         `Content-Disposition`, tous ses `#headers` par nom, et son `#body`, un `Stream.Source[Data]`
-+         prêté par l'entrée. Une partie `is Streamable by Data over Credit` (`.streamable`), de
-+         sorte que son corps se lit avec les verbes habituels — `part.read[Data]`,
-+         `part.read[Text]` avec un `Charset` dans la portée, ou `part.body()` pour le flux
-+         lui-même.
++         Error `↯/s.81.1`: _the value `value` is not a valid media type; `reason`_. Levée au moyen
++         d'une `Tactic[MediaType.Error]` par `Media.parse`, et donc par `as[MediaType]`, et
++         signalée comme erreur de compilation par `media"…"`. La `.Reason` indique ce qui n'allait
++         pas, et son numéro est le sous-numéro de l'erreur (`↯/s.81.1.1` à `↯/s.81.1.5`).
 
-@ 0 3 0 1630d1b11ec0bb5d0ca9eb6194b21cb3
-+       detail
-+           Un `Stream.Source[Data]` : `body()` donne le `Stream[Data] over Credit` à partir de l'endroit
-+           où la lecture précédente s'est arrêtée, et nécessite une `Tactic[Truncation.Error]`. Il
-+           se lit comme vide une fois la partie suivante forcée.
+@ 0 4 0 04b2302db904e16a09df1164669f15c2
++       Le registre est une copie de la liste publiée par l'IANA, compilée dans la bibliothèque au
++       moment du build, de sorte que la vérification ne nécessite pas de réseau. L'interpolateur
++       n'accepte aucune substitution `$`, puisque le littéral est vérifié à la compilation ; un
++       type de média connu seulement à l'exécution s'analyse avec `as[MediaType]`, qui ne consulte
++       pas le registre.
+
+@ 0 5 0 14c89dd3d7a464ad1ce67592d184ab12
++     detail
++         Error `↯/s.81.2`: _multipart data could not be read because `reason`_. Levée au moyen
++         d'une `Tactic[Multipart.Error]` par `Multipart.parse` lorsqu'il atteint le défaut, ce qui,
++         puisque les parties sont lues paresseusement, peut se produire au moment où une partie
++         ultérieure est forcée plutôt que lors de l'appel. Le numéro de la `.Reason` est le
++         sous-numéro de l'erreur (`↯/s.81.2.1` à `↯/s.81.2.7`).
+
+@ 0 1 0 1424cda18038fbf017a3b401138e3739
++     entry #disposition   `Inline`, `Attachment` ou `FormData` ; une partie analysée sans `Content-Disposition` est `FormData`
+
+@ 0 4 0 0c9765ddde4fea6d13816ab5867eb1ba
++     detail
++         La vérification à la compilation : le groupe doit être l'un des onze, les segments du
++         sous-type ne doivent contenir aucun caractère interdit, et un sous-type de l'arbre
++         standard doit figurer dans le registre, faute de quoi un message nomme le type enregistré
++         le plus proche selon la distance de Levenshtein. Les suffixes et les paramètres sont
++         laissés à l'analyseur.

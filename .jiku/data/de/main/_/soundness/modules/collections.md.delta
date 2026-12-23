@@ -1,182 +1,218 @@
 jiku 2 language
 
-@ 0 6 0 1efc41a8c3983440109dec2ff04770a4
-+ column  Bestätigung
-+ column  Sperrt
-+ column  Weil
-+ row  `linearSize`  `size` und `last` einer `List`  jedes die ganze Liste durchläuft
-+ row  `linearAccess`  das Lesen einer `List` an einer Ordinalzahl jenseits der ersten  es vom Kopf bis zur Position läuft
-+ row  `unboundedSize`  `size` und `last` einer `Chain`  jedes die ganze Chain erzwingt, die unendlich sein kann
+@ 0 2 0 05a52612fc035acb12fc8b3d504ef4d7
++ Jeder Typ ist ein [opaker Typ] über einer eigenen Struktur, ohne die Methoden der
++ Standardbibliothek. Seine API ist kleiner und gibt drei Versprechen:
+
+@ 0 3 0 0b698d13e2152f320fccd7e76a184b41
++ Soundness behält die Arten von Strukturen und ersetzt die Oberfläche. Nichts kostet
++ mehr als zuvor: Eine `List` ist immer noch eine verkettete Liste. Doch die Methoden sind die, die
++ ein Programm braucht, und jede hat einen Typ, der sagt, was sie kann und was nicht.
 
 @ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
 + row  `linearEdit`  `define` und `omit` auf einer `Map` sowie `:+` auf einem `Set` oder einer `List`  jedes die ganze Collection kopiert, um einen Eintrag zu ändern
 
 @ 1 1 0 0b32ddfcea2788ba0016c418fe7b1b55
 
-@ 2 4 0 1ce9adb9137c757e17b53579e2357dff
-+ `linearEdit` ist für eine einzelne Änderung gedacht. Eine Collection, die durch viele davon
-+ entsteht, kostet das Quadrat ihrer Größe, daher wird sie stattdessen an Ort und Stelle gefüllt
-+ und eingefroren: `Map.build` und `Set.build` verleihen einem Block einen Builder, und `Map.thaw`
-+ und `Set.thaw` liefern eine bearbeitbare Kopie einer bereits bestehenden Collection, die
-+ `Map.freeze` und `Set.freeze` wieder unveränderlich machen.
+@ 0 3 0 0e52e25454378b3b0d8aedb2fd3682ec
++ Eine `Map` ist [unveränderlich]. `define` und `omit` liefern neue Maps, und `ages` ist nach
++ beiden unverändert, wie es die [Unveränderlichkeit](../../philosophy/immutability.md) von jedem
++ Wert verlangt, der geteilt wird. [Bit-Flags](flags.md) halten eine Menge von Fällen einer
++ Aufzählung in einem einzigen Wort.
 
-% 0 1 0 14fe36589b39a1280651d091e583b095
+@ 0 1 0 115a436d51de90071f9d24993849e3a1
++ ### Eine an Ort und Stelle geschriebene Sequenz
 
-@ 0 6 0 143e457c5e73438c06d6a23058012ac8
-+ Die Schlüssel müssen Literale sein: Texte, Zahlen oder Zeichen, jeder nur einmal angegeben. Die
-+ Werte können beliebige Ausdrücke sein. Eine feste Map hält ihre Schlüssel über ihre
-+ `Discernible`-Instanz auseinander, wie jede andere Map auch; diese Instanz muss also dort gefunden
-+ werden, wo die Map geschrieben steht, und da sie beim Kompilieren des Codes befragt wird, muss es
-+ eine sein, die eine Bibliothek bereitstellt, nicht eine, die neben der Map definiert ist. Für
-+ alles, was sie benutzt, ist eine feste Map eine gewöhnliche `Map`, und `define` und `omit`
-+ funktionieren auf ihr wie auf jeder anderen.
+@ 0 3 0 0a76a49c34f691e31458b9a7e0f18f23
++ Eine `Sequence` ist unveränderlich, und eine, die durch viele Änderungen entsteht, wird besser an
++ Ort und Stelle gefüllt. Die veränderliche Form einer `Sequence` ist ein `Buffer`. `Sequence.build`
++ leiht einem Block einen und gibt eine gewöhnliche `Sequence` zurück, wenn der Block endet:
 
-@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
-+ Eine Map, die sich nicht festlegen lässt, kompiliert nicht; eine mit `fixed` erzeugte Map ist also
-+ nie eine verkappte langsamere. Ein doppelt angegebener Schlüssel, oder zwei Schlüssel, die die
-+ Instanz für gleich hält, ist ein solcher Fehler:
+% 2 1 0 18e4f0e1048741810a5571cd0f2985fa
 
-@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
-+ Ein Schlüssel, der kein Literal ist, ist ein weiterer. Eine Map mit mehr als 1.024 Einträgen ist
-+ zu groß, um sie so auszuschreiben, und wird besser mit `Map.build` befüllt.
+% 3 1 0 1f3a643bcc4bc6fa072d14d565ee3577
 
-@ 2 1 0 0ffd258abe96a9cc0af5fd0b66723e13
-+ `Set.fixed` leistet dasselbe für eine Menge, deren Elemente die Schlüssel einer festen Map ohne
-+ Werte sind:
+% 4 1 0 1ab94cc11947015d195c06684f3d4c1c
 
-% 4 1 0 1ddfaa368b5c26890b3d58451a8d0133
+% 0 1 0 0a738a63a917e967093023e708cc971a
 
-% 5 1 0 1f6a20eb873187ce11755fb2e9af8000
+% 0 1 0 0be69ad4b3da15b71035ce359bd0cc08
 
-% 6 1 0 06e020626b7ba35c0b6316a54a7040ab
+% 0 1 0 1af2d90df0ca7098104fcb5dab76db19
 
-% 7 1 0 0f13dc7471a3d3950bed68cdfd0935af
+% 0 1 0 14a5cd8b785ea75c077555b06f1a7028
 
-% 9 1 0 14f27d5b2285477b0ec7dbc4ca0e5b84
+% 0 1 0 0152006e5b21163b106b10a663546e00
 
-% 10 1 0 1b244eea1813f5c212b68e1a522678d9
+% 0 1 0 0f5078f62521a8b0037f400d97c80d28
 
-% 11 1 0 183873ab68913ad6177c2239688d8e23
+% 1 1 0 179029a9e0e90efb17593579b0f26744
 
-@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
-+ `set.optimize` leistet dasselbe für ein `Set`.
+@ 0 5 0 05ad2a0470bc44820ebfaf503fdcf8de
++ Ein `Buffer` fügt an beiden Enden hinzu und entfernt dort, und er schreibt an jeder Position,
++ ohne zu kopieren: `add` und `pull` arbeiten am Ende, `prepend` am Anfang, `insert` und `remove`
++ überall, und `truncate` und `clear` kürzen ihn. Gelesen wird er mit `size`, mit `each` und mit
++ `at`, das eine Ordinalzahl nimmt und ein `Optional` liefert, da nichts eine Position an einen
++ Puffer bindet, der schrumpfen kann.
 
-@ 2 7 0 15bb7eeb0849d171024f33d96405b06d
-+ Die Map wird über das `Discernible` ihrer Schlüssel gehasht, das eines sein muss, mit dem die Map
-+ gebaut wurde, oder das von Texten, Zahlen oder Zeichen. Schlüssel, deren Instanz jedem ein
-+ einzelnes Wort gibt, etwa die einer Aufzählung oder die von `Scene` oben, werden über diese
-+ Wörter gehasht, und ein Lesezugriff vergleicht zwei Zahlen; sind die Wörter sämtliche Werte eines
-+ Bereichs, wie es bei einer Aufzählung meist der Fall ist, gibt es überhaupt keinen Hash, und der
-+ Slot eines Schlüssels ist der Abstand seines Worts vom ersten. Alle anderen Schlüssel, darunter
-+ Texte und Datensätze mit mehreren Feldern, werden über ihre Digests gehasht, und ein Lesezugriff,
-+ der einen Treffer findet, wird von der Instanz bestätigt.
+@ 0 5 0 10b97d2c66f2ce9f08685ca27ae8d0d8
++ Ein `Buffer` leistet, wofür ein wachsender Puffer verwendet wird. `extend` fügt eine ganze
++ `Sequence` oder einen Abschnitt eines Arrays auf einmal hinzu. `has` sagt, ob er ein Element
++ enthält, `where` liefert die Stelle des ersten, für das ein Prädikat gilt, `seek` dieses Element
++ und `last` sein letztes, jedes als `Optional`, wo es keines geben kann. `sort()` und `order`
++ ordnen ihn an Ort und Stelle um, nach dem Sortieralgorithmus im Geltungsbereich, und geben nichts
++ zurück:
 
-@ 10 7 0 0ea5e1fe26ad706c00c0f2db13fdcb10
-+ Ob das schneller ist, hängt von der Map ab. Am meisten gewinnt sie, wenn Schlüssel oft fehlen, da
-+ ein perfekter Hash fast jeden fehlenden Schlüssel schon an seinem ersten Slot abweist, und bei
-+ Datensätzen mit mehreren Feldern, die eine mit `Map.build` gebaute Tabelle Feld für Feld
-+ vergleichen muss. Eine Map aus Texten oder ganzen Zahlen, die meist gefunden werden, liest nicht
-+ schneller und womöglich langsamer als die Tabelle, als die sie gebaut wurde; und bei einer Map mit
-+ hunderttausend oder mehr Einträgen entscheidet der Speicher, den sie belegt, nicht ihr Hash.
-+ Man sollte messen, bevor man sich darauf verlässt. Eine Map mit vier oder weniger Einträgen oder
-+ eine, deren Schlüssel von keiner auffindbaren Instanz auseinandergehalten werden, wird
-+ unverändert zurückgegeben.
+% 2 1 0 08b08f0555cc6a870557230bf4d60126
 
-@ 2 1 0 13838501fd0bca21026abab02705ea85
-+ ### Per Hash erreichte Matches
+% 3 1 0 0ad5ee3a8e749c5d1e13a6410a558235
 
-@ 4 5 0 079f7634784e390813d34654458d5cd0
-+ Dieselbe Rechnung kann zwischen den Fällen eines `match` wählen. Ein `match` über Texte,
-+ Tupel oder Case-Klassen prüft seine Fälle nacheinander, sodass ein Wert, der auf den letzten
-+ von vierzig Fällen passt, zuerst mit den anderen neununddreißig verglichen wird. Ein
-+ `switch` nimmt dieselben Fälle, findet beim Kompilieren des Codes einen perfekten Hash ihrer
-+ Konstanten und geht direkt zu dem einen Fall, auf den der abgeglichene Wert passen könnte:
+% 4 1 0 12d8e0d122ef535108baf48a1d07f155
 
-% 10 1 0 0b9ce21ef453ba491f5b0376b84bd833
+% 0 1 0 080b4b7ee0df8dda0a8e89dba4b82beb
 
-% 11 1 0 1ba9e5f3217f81eb0e838520c333ee3f
+% 0 1 0 102958c9424940f80eb45653a53fd584
 
-% 12 1 0 1273726ba9d43eb01c9a0437f22ab7fc
+% 0 1 0 0e13f5c68a8189e31a1fe7ecc7d53c23
 
-% 13 1 0 0ccc9c16f55c46261fbbf1ebc4a18fda
+% 0 1 0 1169cee724727fbb0f0de74b1fd40dc8
 
-% 14 1 0 00a395be602b4c371de65c5dbcc52ed1
+% 0 1 0 17e32c541698cd8805cf4e3017420772
 
-% 15 1 0 035f3a73de711aba03a3f1feec48f7c9
+% 0 1 0 133a214f8e2430ff136eb61bb0d802c9
 
-% 16 1 0 0fd71632300edf10076477eeb14b232e
+% 0 1 0 007cdcd0a86e1ed007e3e8ce71812d08
 
-% 17 1 0 0a1a16ac439db5601cf67011d162a4f5
+% 1 1 0 1dbce0f3f003409d064d2a9cb553920b
 
-% 18 1 0 1c736330a9ccfa9a1f48b69a08e6cd93
+@ 0 4 0 13516b3770e4754b13edffa1643d568e
++ `array()` liefert seine Elemente als neues Array, und `copy` schreibt sie in eines, das schon
++ vorhanden ist. Ein Puffer, der mit `clear` geleert wird, behält die Arrays, die er gefüllt hatte,
++ und füllt sie erneut, sodass einer, der immer wieder verwendet wird, wie ein zwischen den Zeilen
++ einer Tabelle behaltener Puffer, nicht mehr davon anlegt, als er beim ersten Mal brauchte.
 
-% 19 1 0 191dc8fd2a9ce091009fd877245c1de8
+@ 0 5 0 04e29060dff68fe41512c101884708ae
++ Ein `Buffer` lässt sich auch für sich allein anlegen und so lange behalten, wie er gebraucht wird.
++ Er wird *exklusiv* gehalten: Nur eine Referenz darf in ihn schreiben, was der Compiler prüft, wie
++ [geprüfte Veränderung](../../philosophy/checked-mutation.md) beschreibt. `Sequence.freeze`
++ verbraucht diese Referenz und liefert die `Sequence`, sodass nichts übrig bleibt, was sie ändern
++ könnte; es dauert unabhängig von der Größe gleich lang, weil der Baum des Puffers einfach zur
++ Sequenz wird:
 
-% 20 1 0 0695ae4bd175e416039ff83e129e428d
+% 2 1 0 1f5452d1e6b9dce907832c0a51734c5f
 
-% 22 1 0 00b2b3d612da239e1379d3f0abbbfb0e
+% 3 1 0 087ed63ce4e339dc1bf7851f59e1456d
 
-% 23 1 0 0e14f876de888624010b2685848cafe6
+% 4 1 0 0c195e7453bb1aea0dea8fa0dbab2160
 
-% 24 1 0 1c86b13d2962a60408f688299bebc1e2
+% 0 1 0 0b00d9b763743bc01e6899f630d71753
 
-% 25 1 0 09d822bb43288e27017796702c95f5d4
+% 0 1 0 0639ae3943ee974f0944d5a70e28678d
 
-@ 27 4 0 08de56de106b059c12a0a7868c411bfb
-+ Jeder Fall ist weiterhin das Pattern, als das er geschrieben wurde. Die Namen, die er bindet, sein Guard und
-+ seine Alternativen funktionieren alle wie in einem `match`; der Hash entscheidet nur, welcher Fall versucht
-+ wird. Ein Wert, der einen Fall erreicht und nicht auf ihn passt, geht zum letzten Fall, wenn dieser alles
-+ abdeckt, wie hier `case (play, _)`. Ohne einen solchen Fall schlägt er fehl wie bei einem `match`.
+% 0 1 0 0bb632ab4547bcd11afd831c5970a115
 
-@ 32 4 0 08569cef8a57ef2a1e9a292be37a494a
-+ Die Konstanten, die gehasht werden, sind literale Zahlen, Zeichen, Wahrheitswerte und Strings,
-+ `t"…"`-Texte und die Fälle einer Aufzählung, ob sie allein stehen oder in Tupeln und Case-Klassen,
-+ beliebig tief verschachtelt. Eine Position, die in irgendeinem Fall `_` oder ein Name ist, bleibt
-+ für jeden Fall aus dem Hash heraus und wird erst geprüft, wenn ein Fall erreicht wurde.
+% 0 1 0 012312312c007ed30edbf15becb0630d
 
-@ 37 2 0 1ee833b4a2e9d0ef14908d9282e1c1b3
-+ Fälle, die so nicht erreicht werden können, kompilieren nicht, also ist ein `switch` nie ein verkapptes,
-+ langsameres `match`. Ein Fall, der alles abdeckt und nicht der letzte ist, ist ein solcher Fehler:
+% 0 1 0 0eb7a94107eff7dd1cf67d0b56d5da8f
 
-% 40 1 0 019abcfd15d711a619954359afc38192
+% 0 1 0 1d2061a98b1fb9a6079f4d981e5ae44b
 
-% 41 1 0 19a4160d3c4ae4dc1bed29816f30e7c5
+% 0 1 0 1cd2cc5fafea76a3026cb7079b4ddbf1
 
-% 42 1 0 14ca57267f1469701c1842a0449661e4
+% 0 1 0 14003e97a4fc599b1c3b6fc2047c326f
 
-% 43 1 0 12992482fd82487313c8522847cf505b
+% 1 1 0 1e964f16838735c11dd0e072c47c433a
 
-% 44 1 0 192959ea501bd06e1575756c8963884e
+@ 0 5 0 0801f43989f5091808b888efb4f617f2
++ `snapshot` liefert die Elemente, wie sie gerade stehen, ebenfalls in konstanter Zeit, und der
++ Puffer darf sich danach weiter ändern, ohne dass der Schnappschuss es sieht. `Sequence.thaw` geht
++ den umgekehrten Weg und liefert einen `Buffer`, der mit den Elementen einer `Sequence` beginnt,
++ die selbst bleibt, wie sie war. Keines der drei kopiert ein Element: Die beiden Formen teilen sich
++ einen Baum, und ein Teil davon wird erst kopiert, wenn der Puffer zum ersten Mal in ihn schreibt.
 
-% 45 1 0 18a4fcd3f12e22f814bd4ae47c63a496
+@ 0 9 0 0dbca7ba10575be702e041d843eaabf3
++ Eine `Sequence` von `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte` oder `Boolean` hält
++ ihre Elemente ungeboxt, in Arrays dieses Typs, wenn sie dort angelegt wird, wo der Elementtyp
++ bekannt ist: `Sequence(1, 2, 3)`, `Sequence.build[Double]` und das Ergebnis eines `map` zu `Int`
++ sind es alle. Dafür muss nichts geschrieben werden, und eine solche Sequenz ist gleich einer, die
++ dieselben Zahlen geboxt hält. Für ein `Int` braucht sie ein Viertel des Speichers, und ein
++ Element, das dort gelesen oder geschrieben wird, wo der Typ bekannt ist, wird nie geboxt. Code,
++ der seine Elemente nur als Typparameter kennt, liest eine solche Sequenz trotzdem und zahlt jedes
++ Mal für eine Box.
++ Eine Sequenz darf weiterhin erweitert werden, da `Sequence[Int]` eine `Sequence[Any]` ist, und
++ behält ungeboxt, was sie hat, wenn ihr ein Wert eines anderen Typs hinzugefügt wird.
 
-% 46 1 0 1fc8984b039d46700f3636748fd75593
+@ 0 2 0 0f181b7bc43209fd09944c8482853558
++ An beiden Enden wird einer Sequenz mit `:+` und `+:` etwas hinzugefügt, und dieselben zwei Namen
++ zerlegen eine in einem Pattern, das auf eine Sequenz passt, die ein Element hat:
 
-% 47 1 0 0cd9f4ef65f5432f08aaf6ed08fdf662
+% 2 1 0 0b4942d6e9818ad216085c78550b9a9a
 
-% 48 1 0 033e87785752646818da2bbb84e241b2
+% 3 1 0 0d3b6d641418c59e07a70858cea4a738
 
-@ 50 3 0 0f85b8e1cc68378314ecc85f34acab66
-+ Ein Typtest wie `case text: Text`, eine Gleitkommakonstante und eine Menge
-+ von Fällen ohne eine Position, die in allen von ihnen eine Konstante ist,
-+ sind die übrigen. Jeder davon wird besser als `match` geschrieben.
+% 4 1 0 144283fa4e75216a142414ded1fb9c24
 
-@ 54 7 0 0b59df8991ad5b8106fe07e33411e81c
-+ Ein `switch` hasht nicht, wo ein Hash mehr kosten würde als die Prüfungen, die er einspart. Weniger als
-+ sechs Texte oder weniger als zweiunddreißig Zahlen werden der Reihe nach abgeglichen, genau wie ein `match`
-+ sie abgleichen würde, sodass ein `switch` mit wenigen Fällen nichts kostet. Am meisten gewinnt er bei vielen
-+ Texten, da jedes `t"…"`-Pattern, das ein `match` prüft, zusammengesetzt wird, bevor es verglichen wird, und
-+ bei Tupeln und Case-Klassen. Die Wahl unter den 43 Elementnamen von MathML braucht ein Zwölftel der Zeit und
-+ unter 128 Paaren aus einem Text und einem Zeichen ein Achtel. Bei einem einzelnen `String`, den der Compiler
-+ bereits über seinen Hashcode findet, gewinnt er nichts. Man sollte messen, bevor man sich darauf verlässt.
+% 0 1 0 07cb22fce4b486621bd2993c24dd5bfc
 
-@ 62 4 0 17dbbd13264412291e6a3cc8412fdd22
-+ Zweierlei geht verloren. Der Compiler warnt nicht, dass die Fälle eines `switch` einen Wert auslassen
-+ oder dass einer von ihnen nie erreicht werden kann. Und weil `switch` auf jedem Wert angeboten wird,
-+ verdeckt es eine gleichnamige Erweiterungsmethode, die sonst über das Begleitobjekt ihres Empfängers
-+ gefunden würde; eine Methode namens `switch`, die Member ihres Typs ist, ist nicht betroffen.
+% 0 1 0 1f50c15ea9c0a66e1ed41f194fe92eee
 
-@ 67 3 0 002f6a5e64c0f4f01817a2706596bcb4
-+ Was als Konstante zählt, entscheidet für jeden Typ dessen `Switchable`-Instanz, die der
-+ Compiler zurate zieht, während er das `switch` expandiert. Ein eigener Typ kann eine haben,
-+ sofern sie in einer Bibliothek definiert ist und nicht neben dem `switch`, das sie braucht.
+% 2 1 0 0b002e757e049df40a77d9ebcf2dc304
+
+% 0 1 0 15abaaec0de0574216514e4297f2bb6e
+
+% 0 1 0 12e0e97ac7306e670a86aafc81a05e2f
+
+% 2 1 0 19e085a877f1e9721c94cd75eb52ea87
+
+% 0 1 0 0f5ec04804bbdfdc1fb0b135b439d90b
+
+% 0 1 0 004ce0c04abf576016d38d79b5c781fe
+
+% 1 1 0 0a88ba05729db4861de4b381b41ab82b
+
+@ 0 1 0 1aff0317f1419916154ad2de5d22a411
++ ### Eine Warteschlange
+
+@ 0 4 0 031b23b57946aca61d03288fc6b13092
++ Eine `Queue` hält Elemente in der Reihenfolge, in der sie eintreffen: `add` stellt eines hinten
++ an, und `take` liefert das vorderste, das älteste, und entfernt es. Wie ein `Buffer` ist sie
++ veränderlich und wird exklusiv gehalten, und sie hält `Int` und die anderen primitiven Typen
++ ungeboxt, wenn sie dort angelegt wird, wo ihr Elementtyp bekannt ist.
+
+% 2 1 0 1c2fc3788a05daf4028638700a0dae81
+
+% 3 1 0 0ca88684d792ff8817558b8cbf21ef69
+
+% 4 1 0 1d6c8a1971fb316f1b1c576872f56439
+
+% 0 1 0 162b644fbf0a3c401debca554ea851de
+
+% 0 1 0 0297c07c18bca7990b61e717f9c7842c
+
+% 0 1 0 1eb19e84828cb5dd05b701f8e452ae72
+
+% 0 1 0 0355a230aadc901b166827fc92325ba1
+
+% 0 1 0 08fd7250d2541b630f95ded669fe9eb4
+
+% 0 1 0 1d3c1c20a54a80f20f3bf7292e6afcea
+
+% 0 1 0 03893e9941fc708309e0076b52674f59
+
+% 0 1 0 117fb05a7acd4c7e148cabb7cefeeda3
+
+% 1 1 0 07b66bd12689ee9d0bfad74dd6c98090
+
+@ 0 6 0 0b8be9d7c4f3ee48135bdca226db66eb
++ `head` und `last` lesen das vorderste und das hinterste Element, ohne sie zu entnehmen, und sind
++ `Unset`, wenn die Warteschlange leer ist; `take` auf einer leeren Warteschlange ist ein Fehler,
++ daher fragt eine Schleife, die eine leert, zuerst nach ihrer `size`. Eine Warteschlange ist von
++ ihrem anderen Ende aus ebenso billig zu verwenden: `prepend` stellt ein Element nach vorn, wo es
++ als Nächstes entnommen wird, und `pull` entnimmt das neueste von hinten. `each` besucht jedes
++ Element von vorn, `queue(index)` liest das, das `index` Plätze hinter dem vordersten steht, und
++ `clear` leert die Warteschlange, die das Array behält, das sie hatte.
+
+@ 0 2 0 1df0cbf2821062ea112b2663d4fb8298
++ Mancher Code muss eine Collection an eine Bibliothek übergeben, die gegen die Standardbibliothek
++ geschrieben ist. `stdlib` liefert ihre Form in der Standardbibliothek, die für eine `List` eine Kopie ist, und `from` des
++ Begleitobjekts führt zurück:

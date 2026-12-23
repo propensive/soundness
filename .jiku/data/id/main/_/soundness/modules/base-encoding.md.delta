@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0689fa68d402133d0b08f24e28f42c21
++ Kata "encoding" dipakai untuk dua pekerjaan yang berbeda.
++ Yang terjadi di sini adalah *serialisasi*. Byte menjadi teks, dan tidak
++ ada makna byte itu yang dirujuk atau dipertahankan: byte yang sama diserialisasi secara identik,
++ entah byte itu dulunya sebuah citra atau sebuah tanda tangan. Mengubah sebuah *nilai* menjadi
++ JSON atau XML adalah pekerjaan yang lain. Itu adalah [pengodean](json.md), dan ia perlu tahu apa
++ nilai itu. Operasi-operasi di sini dinamai sesuai dengan itu: `serialize` dan `deserialize`.

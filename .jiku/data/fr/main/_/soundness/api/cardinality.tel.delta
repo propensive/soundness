@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1548b97a16115ae700658c174945fbb2
++       detail
++           La classe du given `.cardinality` ; son propre `fromDigits` convertit sans vérification,
++           et le given le redéfinit avec la vérification à la compilation.

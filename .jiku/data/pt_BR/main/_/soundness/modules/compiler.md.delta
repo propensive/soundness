@@ -1,40 +1,11 @@
 jiku 2 language
 
-@ 2 1 0 11e35a0317775a3e1122c0d76539dc63
-+ ### O classloader do compilador
+% 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
-@ 4 5 0 0ea079d1d604d0b711e0428e168f6522
-+ O compilador encontra as macros que expande, e os plugins que recebe, por meio de um classloader
-+ cujo pai é o seu próprio. Uma classe que está tanto no classloader do compilador quanto no
-+ classpath sendo compilado é, portanto, obtida do primeiro. Uma ferramenta construída a partir das
-+ bibliotecas que compila executaria a sua própria cópia de uma macro, e não a que compilou um
-+ momento antes.
-
-@ 10 4 0 1c1a5235e8ad9c321bd0ac9cfb93377b
-+ Por isso o `Scalac` executa o compilador em um classloader próprio, que contém o compilador e a
-+ biblioteca de Scala e nada mais da ferramenta. Não é preciso importar nada para isso. Opções,
-+ avisos com sua marcação semântica, progresso e sessões aquecidas são os mesmos onde quer que o
-+ compilador seja executado.
-
-@ 15 2 0 0d24f2317905a72c189083abc9288486
-+ A escolha é um `Scalac.Loading` contextual. Uma ferramenta que tem os jars do compilador pode dar
-+ ao compilador um classloader feito a partir deles, uma vez, e guardá-lo:
-
-% 18 1 0 0c87f8b3283d0a5a1879458a8713f972
-
-% 19 1 0 16db8c2c708bab7a1db70372a555d115
-
-% 20 1 0 10891c0faf592eb512c1bfbe79b52150
-
-% 22 1 0 008014819dca122f0d239cf722c0e43c
-
-% 23 1 0 181db2598eee0d141baace191d9bd00c
-
-% 24 1 0 09905cba9abadab81f5084d57bf39b2c
-
-% 25 1 0 16c5205f63e085af0cfc6722d291dd49
-
-@ 27 3 0 1363a15ce925e4c7072c6314cc02b58f
-+ `Scalac.Loading.Shared` é o compilador no próprio classloader da ferramenta, para uma ferramenta
-+ que trabalha com os próprios valores do compilador, como faz o [realce verificado por
-+ tipos](syntax-highlighting.md) com o frontend de uma sessão.
+@ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
++ Duas coisas estão além do seu alcance. O código que é compilado em tempo de execução, por um
++ compilador de execução em estágios, precisa do TASTy de tudo a que se refere, que um mundo
++ fechado não contém, então as classes que ele usa precisam ser fixadas e seu TASTy fornecido à
++ parte. E a recompilação roda com um único conjunto de opções para o classpath inteiro: as do
++ próprio Soundness, acrescidas das do `Scalac`, embora se cada unidade passou pela verificação de
++ capturas seja lido do seu TASTy.

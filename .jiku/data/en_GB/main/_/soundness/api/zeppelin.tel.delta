@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 105c41547f36a1b317900179c8a2d164
++     whose givens `zipDetectable` and `zipIndexDetectable` recognise an archive by its bytes.
+
+@ 0 1 0 07cd91499b259855173ecf1c88a7dfde
++ entry .detectables   recognises content as `application/zip`, for the `zeppelin.media` source set

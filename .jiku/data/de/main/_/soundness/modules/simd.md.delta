@@ -1,20 +1,24 @@
 jiku 2 language
 
-@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
-+ Ein Backend muss dort bekannt sein, wo seine Schleife steht, da es über den Code entscheidet, der
-+ erzeugt wird. Eine Methode, die ein `Simd.Backend` als `using`-Parameter nimmt, kann die Wahl
-+ nicht an eine Schleife in ihrem Rumpf weitergeben.
+@ 0 3 0 0be6b12953686e4b04fb50de38ab8841
++ Wo es keinen Nachbarn gibt, weil er vor dem ersten Element der Schleife oder
++ nach ihrem letzten läge, ist der Nachbar null. Der erste der `steps` ist also der erste Messwert
++ selbst. Der Abstand wird einmal ausgewertet, vor der Schleife, und ist für jedes Element derselbe.
 
-@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
-+ Zwei Schleifen führt `adaptiveSimd` meist als gewöhnliche Schleife aus. Die eine ist das Sweepen
-+ einer gefilterten Lane. Die behaltenen Elemente eines Registers zusammenzuführen ist auf manchen Prozessoren eine einzige
-+ Instruktion und auf anderen eine langsame Nachahmung davon, und die gewöhnliche Schleife
-+ ist schneller als die Nachahmung.
-+ Wo ein Register 128 Bit breit ist, lassen sich die behaltenen Elemente stattdessen durch
-+ eine Permutation verschieben, die für das Muster der behaltenen nachgeschlagen wird, und
-+ `adaptiveSimd` tut das beim Sweepen von Elementen mit 8 oder 16 Bit, wo es schneller ist
-+ als die gewöhnliche Schleife.
-+ Die andere ist eine Schleife, die eine laufende Summe führt: Jede Summe
-+ hängt von der vorigen ab, sodass ein Register davon mehrere Instruktionen braucht, und
-+ ein Element nach dem anderen ist schneller. `jdkIncubatorVector` verwendet für beide trotzdem
-+ die Vector API.
+@ 0 5 0 145a9702c1af2144191ab1ec649f09b0
++ Die Bits jedes Elements einer Lane ganzer Zahlen werden durch `<<`, `>>` und `>>>` verschoben, wie die eines
++ `Int`: nach oben; nach unten unter Erhalt des Vorzeichens; und nach unten unter Auffüllen mit Nullen. `rotateLeft` und
++ `rotateRight` rotieren sie, wobei die an einem Ende hinausgeschobenen Bits am anderen wieder hereinkommen, wie
++ es die Mischschritte von Hashfunktionen brauchen. Die Zahl der Stellen steht in der Schleife und ist kleiner
++ als die Breite eines Elements; ein Byte oder ein Short wird innerhalb seiner eigenen Breite rotiert.
+
+@ 0 2 0 1e0216a078e220f3049916a144279ec9
++ Eine Tabelle mit weniger als sechzehn Einträgen ist jenseits ihres Endes null, und nachgeschlagen wird nur eine Lane
++ von Bytes. Die Tabelle ist für jedes Element dieselbe.
+
+@ 0 4 0 00d90a430d0f17140d6a86a6f5ab3abd
++ Arrays von Primitiven sind `Vectorizable` und `Updatable`. Cursor und Streams von Bytes sind allein
++ `Vectorizable`: Was aus einem gelesen wurde, ist fort, es gibt also nichts, in das gespeichert
++ werden könnte, und eine Schleife, die es versucht, kompiliert nicht. Die zweite Instanz wird nur
++ verlangt, wo eine Schleife speichert, sodass ein Typ, der immer nur gelesen werden kann, allein die
++ erste braucht.

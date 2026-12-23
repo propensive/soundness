@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 3 0 149072f524c230310ba45a2ab1f8dc5f
++ Bir tablo, 149 kütüphanenin her biri için hangi platformlara derlendiğini ve her dışlamanın
++ gerekçesini kaydeder. Derleme tabloyu yeniden üretir ve tablo değişmişse başarısız olur; böylece bir
++ platformun desteği fark edilmeden kaybedilemez.
+
+@ 0 7 0 170a869e1f89914201391be10c3c0590
++ column  Hedef
++ column  Bugün
++ row  JVM  her kütüphane
++ row  JavaScript  106 kütüphane
++ row  Native  116 kütüphane
++ row  WebAssembly  bileşen modeli üzerinde yedi arka uç: ortam, saatler, rastgelelik, standart akışlar, dosyalar, HTTP ve TCP soketleri
++ row  Android  uygulamalar Android SDK olmadan derlenir, paketlenir ve imzalanır, ama henüz her derlemenin parçası olarak değil

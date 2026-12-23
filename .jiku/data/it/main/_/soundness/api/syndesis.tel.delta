@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 18ee8ef2bce53dd30233e174a61dd74c
++         Un'istanza è una singola etichetta DNS in UTF-8 (RFC 6763 §4.1.1) — spazi e punti
++         inclusi, senza escape, fino a 63 byte — anteposta al nome del suo servizio, così
++         `Instance(t"Hamlet's Printer. Upstairs", fury)` ha le etichette `Hamlet's Printer. Upstairs`,
++         `_fury`, `_tcp`, `local`. Si mostra nella forma di presentazione del §4.3, con i punti
++         dell'etichetta preceduti da escape: `Hamlet's Printer\. Upstairs._fury._tcp.local`.
+
+@ 0 10 0 1508020dfe77db990759e362e6d73ce4
++     entry #advertise   sonda, rivendica e annuncia un'istanza, come `Discovery.Backend#advertise`
++         Pubblica il PTR dal tipo di servizio (e dal meta-tipo di enumerazione, e da ogni
++         sottotipo), i record SRV e TXT, e i record di indirizzo dell'host; gli ultimi tre sono
++         unici per l'istanza, quindi portano il bit cache-flush. I record PTR e TXT vivono 75
++         minuti, il resto due minuti. Un nome che questo responder detiene già viene rinominato
++         senza sondaggio.
++     entry #withdraw   invia il saluto di congedo per una pubblicizzazione e rilascia il prestito
++     entry #browse   avvia un'esplorazione, riportando subito le istanze note e re-interrogando a intervalli che raddoppiano
++     entry #dismiss   ferma il ciclo di re-interrogazione di un'esplorazione e il suo relay, e rilascia il prestito
++     entry #resolve   risolve un'istanza dalla cache, o ne interroga i record e attende fino al timeout
++   entry .Error   sollevato quando il responder non riesce ad avviarsi: nessuna interfaccia, o un gruppo a cui non riesce a unirsi

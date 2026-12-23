@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 7 0 0cc8ea4b2e58902b0c98b7ada93c5fdb
++     字段步骤需要该名称和类型的 `Lens`：对于 case class，由 `Optic.deref` 生成，
++     而格式会提供它自己的一个。
++     括号中的步骤需要该遍历和该集合的 `Optical`：作用于 `List` 和 `Sequence` 的 `Ordinal`，
++     作用于 `Map` 的键或键 `Filter`，作用于 `List` 的 `Each` 和元素 `Filter`，
++     以及格式定义的任何遍历。
++     在赋值中，`prior` 是被替换的值。
++     右边可以是任何能 `Coercible` 到目标类型的类型：目标类型本身或其子类型，
++     或者作用域中有 `Conversion` 的类型。
+
+@ 0 4 0 027ac3f129234e9010564a0f149c9be2
++     宏会把共享路径前缀的更新归为一组，因此无论前缀下有多少字段发生变化，沿该前缀的结构都只重建一次；
++     如果某一步既不是字段也不是单例遍历（`Filter`），它就转而逐个应用每个更新。
++     路径中命名了类型所没有的字段，会产生编译错误：_`Type` has no field `name`; its fields are …_。
+
+@ 0 5 0 0107224d152145b50aaeaab6746cfac7
++       - `ordinalList` 和 `ordinalSequence`：`Ordinal` 选取 `List` 或 `Sequence` 中的一个元素，
++         若序数超出末尾则保持不变；
++       - `at`：键选取 `Map` 中的一个值，若不存在则保持不变，以 `dysasymptotics.linearEdit` 为门控；
++       - `filter`：作用于键的 `Filter` 选取 `Map` 中键匹配的每个值；
++       - `filter2`：作用于元素的 `Filter` 选取 `List` 中匹配的每个元素。
+
+@ 0 2 0 0c33db55687d971a0d27d343f8503aeb
++       `Each` 在其伴生对象中有自己的 Optical 实例，而格式在其伴生对象中，
++       或在需按名称导入的 `optics` 包中，提供自己的 Optical 实例。
+
+% 0 1 0 0f2b97b8fc46a41e17655f8256f01d91
+
+@ 0 9 0 1d94ce473da3086f073ae9512b5ed2cc
++   entry .ordinalList     把 `Ordinal` 作为 `List` 中一个元素上的光学组件
++   entry .ordinalSequence   把 `Ordinal` 作为 `Sequence` 中一个元素上的光学组件
++   entry .at              把键作为 `Map` 中其值上的光学组件；不存在的键使映射保持不变；
++   需要 `dysasymptotics.linearEdit`
++   entry .filter          把作用于键的 `Filter` 作为 `Map` 中键匹配的每个值上的光学组件
++   entry .filter2         把作用于元素的 `Filter` 作为 `List` 中匹配的每个元素上的光学组件
++   entry #Self     遍历类型
++   entry #Target   光学组件所聚焦的部分的类型
++   entry #Origin   光学组件所修改的集合的类型
++   entry #optic    遍历类型的值对应的光学组件

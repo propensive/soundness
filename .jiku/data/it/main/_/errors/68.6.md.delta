@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 06bcaf9df0db40ba186912ee9ea64083
++ Sollevato a tempo di compilazione dalla macro di Nomenclature quando l'oggetto compagno a cui si fa
++ riferimento non ha il tipo che la macro si aspetta.

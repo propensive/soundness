@@ -1,5 +1,10 @@
 jiku 2 language
 
-@ 0 2 0 1d34005ee9740d671c5689fb04982d65
-+       Toda a direção é exibida como a sua abreviatura (`N`, `NE`, `NNE`), e o mesmo vale para um
-+       rumo de qualquer rosa, em qualquer ponto em que ele caia.
+@ 0 4 0 055cc15ac5ab279b0d8117fabcaaac39
++     - `geodesy.angle` — `Angle`, a sua aritmética, `Degree`, `ArcMinute`,
++       `ArcSecond` e as extensões `deg` e `rad`. Ele não depende de nada além de
++       hypotenuse e spectacular, de modo que bibliotecas abaixo da pilha de
++       texto (o matiz de uma cor, uma rotação) podem usar um ângulo sem o resto.
+
+@ 0 1 0 155e3652b84aeee90c7d6af7ab02031e
++         Cada `Reason` é numerado como um subcódigo de `↯/s.46.1`; os casos e as suas mensagens estão

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 17f6c519ee3e70da0d2e2859f7705e35
++         Publica o PTR a partir do tipo de serviço (e a partir do metatipo de enumeração, e de cada
++         subtipo), os registos SRV e TXT e os registos de endereço do host; os três últimos são
++         exclusivos da instância, então levam o bit de cache-flush. Os registos PTR e TXT vivem 75
++         minutos, o resto dois minutos. Um nome que este responder já detém é renomeado sem sondagem.

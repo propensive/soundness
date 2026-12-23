@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 1942bed704d0007f195864c22d4baf39
++ As mensagens SSE são enquadradas como linhas `field: value`, com `field`
++ restrito a `event`, `data`, `id` ou `retry`. A classe `Sse.Source`
++ também impõe uma capacidade ao buffer de reprodução. Quando alguma dessas
++ expectativas é violada, este erro é lançado. O construtor
++ recebe um `reason: Reason`; a mensagem renderizada é `the
+
+@ 0 3 0 037dae37565def120455e2f51d023b7a
++ O intervalo de reprodução pedido a `Sse.Source.stream(start)` era
++ maior que a capacidade do buffer circular da origem, de modo que eventos mais antigos
++ já foram sobrescritos.

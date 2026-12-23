@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 193d60d7a57a274c1c750ff893ade1ce
++ *Oczekiwany rozmiar* może być błędny. Filtr, który otrzyma
++ znacznie więcej elementów, niż dla ilu go zbudowano, nadal działa, ale jego odsetek fałszywych
++ trafień rośnie ponad żądany. Odsetek jest obietnicą dotyczącą filtra używanego zgodnie z
++ przeznaczeniem, a nie gwarancją obowiązującą niezależnie od tego, jak filtr zostanie
++ wypełniony.

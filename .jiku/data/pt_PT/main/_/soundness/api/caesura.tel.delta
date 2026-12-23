@@ -1,39 +1,12 @@
 jiku 2 language
 
-@ 0 3 0 165ecfa883ef985b0c4492f72e70e6b5
-+     Há dois caminhos do texto até um valor. O **descodificador de linhas** constrói um `Dsv` para
-+     cada linha e descodifica-o com um `Decodable in Dsv`, que cada tipo produto deriva; sob uma
-+     estratégia acumulativa, ele relata cada célula ruim, cada uma com o foco num `Sheet.Cell`. O
+@ 0 2 0 04efde441b11215d098fb8e6e7df8305
++     e depende da `gesticulate`. Tudo, exceto `DsvReader`, é exportado para o guarda-chuva `soundness`, e os
++     pacotes de escolhas fundem-se com os pacotes de mesmo nome do próprio guarda-chuva.
 
-@ 0 2 0 09d287fa8017bc521c674540dfe4b8ff
-+       descodificada num produto sob uma estratégia acumulativa (`Validate[…, Sheet.Cell]`), toda
-+       célula malformada ou ausente é relatada, cada uma com o foco no `Sheet.Cell` da sua coluna, e
-
-@ 0 2 0 05bc9a8cf6277a6d17db999229b1f225
-+       acumulativa, cada campo é descodificado dentro de um `focus(Sheet.Cell(…))`, e o registo só é
-+       construído quando todos os campos foram descodificados sem erro.
-
-@ 0 8 0 1ce451dc6a57226a1f94327c068c768b
-+         uma vez, descodificando cada um a partir do seu trecho (ou, sob um cabeçalho, da sua
-+         coluna nomeada), e sob uma estratégia acumulativa põe o foco de cada um num `Sheet.Cell` e
-+         só constrói o registo quando todos os campos tiveram sucesso.
-+     entry .DsvProductDecoder   o `Decodable in Dsv` que uma derivação produz, envolvendo a sua função de descodificação
-+       entry #Self   o tipo produto descodificado
-+       entry #Form   a forma da qual se descodifica: `Dsv`
-+       entry #decoded   descodifica uma linha no produto
-+     entry .conjunction   a macro que deriva um descodificador de linha para um produto
-
-@ 0 1 0 040a9ecbd3ecb85a0d9d18dd9a545866
-+         no foco `Sheet.Cell` que uma estratégia acumulativa regista com ele.
-
-@ 0 1 0 18a1e2bcbc48b0c015c9a67f257845c5
-+         de um descodificador é carregada pelo `Sheet.Cell` em que ele tem o foco.
-
-@ 0 3 0 0f592f4da951aca21920a11904583458
-+   entry #as   descodifica a linha como um tipo que é `Decodable in Dsv`, como qualquer case class
-+       Exige uma `Tactic[Dsv.Error]`, e acumula por meio do `Foci[Sheet.Cell]` no âmbito, que é o
-+       predefinido a menos que uma estratégia acumulativa como `Validate[…, Sheet.Cell]` forneça um.
-
-@ 0 2 0 0a389f509eb2671e0aa1817bfe2950cb
-+   entry #as   descodifica todas as linhas como um tipo que é `Decodable in Dsv`, numa `List`
-+       Exige uma `Tactic[Dsv.Error]` e um `Foci[Sheet.Cell]`, que é o predefinido a menos que uma
+@ 0 5 0 0a53e87df13f3e47118de720778db3c3
++   entry .int   descodifica a primeira célula de uma linha como um `Int`, lançando `Dsv.Error` e continuando se não conseguir
++       Como qualquer descodificador de célula primitivo: uma célula ausente lança `Dsv.Error.Reason.Absent`
++       e uma que não pode ser analisada `Dsv.Error.Reason.Unparseable(cell, t"Int")`, cada uma por
++       meio de `raise`, de modo que uma estratégia acumulativa recolhe o erro e a descodificação
++       prossegue com `0`. Exige um `Dsv.Format` e uma `Tactic[Dsv.Error]`.

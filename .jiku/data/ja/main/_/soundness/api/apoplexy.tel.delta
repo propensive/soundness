@@ -1,7 +1,15 @@
 jiku 2 language
 
-@ 0 4 0 1499814d37b32bc40c4cfb0b34f9b755
-+         `Api.Body` は二つのケースを持つ enum である。
-+         `Empty` は本文のないリクエストで、`Api.Request` のデフォルトである。
-+         `Content(mediaType, spring)` は、仕様が宣言する `MediaType` と `Stream.Source[Data]` からなる本文である。
-+         `Stream.Source[Data]` はリクエストを送るたびにバイト列を新たに生み出すので、再試行したリクエストが読み尽くされたストリームから送られることはない。
+@ 0 13 0 12c037e027bc1a7b0e4f9073cd305027
++     レスポンス本文がどのように値になるかは、その **メディアタイプ** によって決まる。
++     仕様は各本文のメディアタイプを指定し、`gesticulate.Construable` の given（`("application/json" is Construable to Json)`、`("image/png" is Construable to (Raster in Png))`）が、それを運ぶ Soundness の型を指定する。
++     このような対応づけはすべて `construables` 族の given で、そのフォーマット自身のライブラリ（JSON なら `jacinta.http`、XML なら `xylophone.http`、ラスター形式なら `hallucination`、プレーンテキストとオクテットストリームなら `gesticulate`、…）が宣言する。
++     `import soundness.*` は given を import しないので、これらは **名前で import する**。
++     意図的に選ばない限り何も解釈されず、スコープにあるどの given も解釈しないメディアタイプのレスポンスは、コンパイル時の警告とともに生の `Http.Response` として読まれる。
++     リクエスト本文はキャリアの `telekinesis.Postable` が書き、これも同様に `postables` から名前で import する。
++     `Conformant` 型クラスはこの二つをつなぐ。
++     `call[T]()` はキャリアを読み、そこから `T` をデコードするので、`Decodable in Json` を持つ任意の `T` を JSON のレスポンスに求めることができる。
+
+@ 0 2 0 08f00b6baab0fc44048a4bf8e8449b4d
++         エラー `↯/s.135.1`: _the OpenAPI document was not valid because `reason`_。
++         理由は五つのうちの一つで、`↯/s.135.1.1` から `↯/s.135.1.5` までの番号が付いている。

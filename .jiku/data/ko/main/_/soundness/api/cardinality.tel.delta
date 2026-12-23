@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 0b023bf52c897304001a7b0ff5e1e262
++           `.cardinality` given의 클래스입니다. 자신의 `fromDigits`는 검사 없이 변환하며,
++           given이 이를 컴파일 타임 검사로 재정의합니다.
++       entry #fromDigits   숫자를 범위 제한 숫자로 파싱함
++     entry .cardinality   코드가 컴파일될 때 숫자 리터럴을 그 범위 제한 타입과 대조해 검사함
++         `val x: 0.0 ~ 1.0 = 0.2`를 타입 검사가 통과하게 하는 `FromDigits` given이며,
++         `scala.language.experimental.genericNumberLiterals`가 필요합니다. 하한보다 작은
++         리터럴은 오류 `↯/s.16.4`, _the value `v` is less than the lower bound for this value,
++         `min`_이고, 상한보다 큰 리터럴은 오류 `↯/s.16.3`, _the value `v` is greater than the
++         upper bound for this value, `max`_입니다. `Double` 리터럴 타입이 아닌 경계는 오류
++         `↯/s.16.1`과 `↯/s.16.2`입니다. 두 경계 모두 닫혀 있습니다.

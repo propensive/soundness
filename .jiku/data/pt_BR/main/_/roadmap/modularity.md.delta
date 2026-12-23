@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0e49ff54ee4d56ad035862068c121f7e
++ Cada uma das 149 bibliotecas deve ter um único propósito que possa ser nomeado. Um usuário que
++ precisa de JSON deve receber JSON, e não um framework de testes ou um leitor de PDF por meio de
++ alguma dependência esquecida. Fronteiras nítidas mantêm as aplicações pequenas, os builds rápidos,
++ e cada biblioteca pequena o bastante para caber na cabeça.

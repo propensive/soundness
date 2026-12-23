@@ -1,9 +1,39 @@
 jiku 2 language
 
-@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
-+ column  Polecenie
-+ column  Sprawdza
-+ row  `make fuelcheck`  kompiluje każdy samouczek przez fuel względem własnego zestawu testowego `main` (`.pyrocosm/fuel/config.tel`)
-+ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  to samo dla jednego samouczka; `FUELCHECK='--language en'` tylko dla angielskiego
-+ row  `make doccheck`  oblicza każdy blok kodu przez REPL flame (`etc/doccheck.py`) względem najnowszego wydania i sprawdza użyte nazwy względem źródeł (`etc/doccheck-names.py`)
-+ row  `make doccheck DOC=json`  to samo, dla jednego samouczka
+@ 0 13 0 004b2625296a99e9099e8c08d7bab7fe
++ - Przykład musi wprowadzać każdą nazwę, której używa, w bloku kodu tego samego samouczka,
++   tak by bloki tworzyły jedną ciągłą sesję. Gdy samouczek potrzebuje wartości, której nie
++   da się sensownie skonstruować w prozie – ścieżki, która musi istnieć, działającej usługi –
++   wiązanie należy umieścić w `etc/fixtures/<tutorial>.scala`, które oba narzędzia kompilują
++   przed pierwszym blokiem.
++ - Wiersz, który celowo się nie kompiluje, ma na końcu komentarz `// does not compile` (z
++   opcjonalnym wyjaśnieniem po dwukropku). Oba narzędzia kompilują go osobno i zgłaszają go,
++   jeśli jednak się skompiluje; fuel pokazuje jego błąd jako notatkę przy wierszu. Nowe
++   przykłady używają zamiast tego bloku `errors show`, z powodu podanego w części
++   „Pokazywanie zamiast opisywania”.
++ - Zwykły blok, którego narzędzie sprawdzające przez REPL nie może wyznaczać, następuje po
++   wierszu zawierającym `<!-- doccheck: skip -->`, a samouczek, którego przykłady potrzebują
++   funkcji języka w REPL, prosi o nią raz wierszem zawierającym
++   `<!-- doccheck: language captureChecking -->`.
++ - Blok kodu, który mówi więcej niż jego kod, robi to w preambule TEL: otwiera się
++   przez ` ```scala fuel `, a preambuła kończy się na wierszu zawierającym `##`. Jej
++   dyrektywy opisano poniżej.
+
+@ 0 17 0 13a5aaaefab14f91157923fcc0bfe4b7
++ column  Dyrektywa
++ column  Do czego służy
++ column  Znaczenie
++ row  `typecheck`  blok, którego nie da się uruchomić w sesji REPL: taki, który otwiera przeglądarkę, wiąże gniazdo, czyta z terminala, uruchamia JVM  fuel go kompiluje, a narzędzie sprawdzające przez REPL go pomija
++ row  `compile`  blok, którego kod zależy od rozwinięcia makra lub givena inline albo który celowo się nie kompiluje  fuel kompiluje go w całości, podczas gdy `typecheck` zatrzymuje się przed rozwinięciem; narzędzie sprawdzające przez REPL go pomija
++ row  `errors show`  blok, którego sednem jest jego błąd  błąd jest przedstawiany pod nim
++ row  `run`  blok, którego sednem jest to, co wypisuje, lub błąd, który rzuca  fuel go kompiluje i uruchamia, a pod nim pokazuje jego wyjście; narzędzie sprawdzające przez REPL go pomija
++ row  `highlight`  część bloku, o której mówi proza  zakres jest podkreślony, z podpisem obok
++ row  `error`, `caution`  część bloku, która jest celowo błędna lub ryzykowna  zakres jest oznaczony tak, jak oznaczyłby go kompilator, z podanym podpisem
++ row  `parse`  szkic, który w ogóle nie ma się kompilować  jest tylko parsowany
++ row  `feature experimental.captureChecking`  pierwszy blok, który potrzebuje funkcji języka  funkcja jest włączona od tego miejsca
++ row  `restart`  blok, który nie może następować po wcześniejszych  sesja zaczyna się od nowa
++ row  `frame`  animacja  każda `frame` ma swój `code` (i ewentualnie `label`); późniejsze bloki następują po ostatniej
++ row  `alternative`  wersje tego samego kodu, każda pod inną zakładką  każda ma swój `code` (lub swoje `frame`); późniejsze bloki następują po pierwszej
++ row  `substitute`  kod, który musi być obecny, by się skompilować, ale dla czytelnika jest szumem  zakres jest pokazywany jako `...` lub podany tekst
++ row  `focus`  jeden obszar długiego fragmentu lub jednej klatki, o którym mówi proza  wszystko inne w bloku blednie
++ row  `path`  blok zawierający zawartość pliku  nazwa pliku jest pokazywana nad nim, a blok `run` może go odczytać

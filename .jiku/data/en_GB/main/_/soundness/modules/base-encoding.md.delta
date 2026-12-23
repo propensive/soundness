@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1ab124abd9e6b42104f53081ef7bcb94
++ The word "encoding" is used for two different jobs.
++ What happens here is *serialisation*. Bytes become text, and nothing about the
++ meaning of the bytes is consulted or preserved: the same bytes serialise identically, whether

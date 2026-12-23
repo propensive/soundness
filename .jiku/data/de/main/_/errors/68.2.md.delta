@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 08e84cbb5a23e814000e6416d237e9d4
++ Wird ausgelöst, wenn ein Beiname, ein Name der Form Adjektiv-Tier, der für eine Zahl steht, nicht
++ gültig ist.
+
+@ 0 3 0 0f47f0d1a902fc4d12694e918eae08f6
++ Ein Beiname ist einer der Namen, die ein `Vocabulary` den Zahlen gibt, die es darstellen kann: ein
++ Adjektiv und ein Tier, verbunden durch einen Bindestrich. Dieser Fehler meldet eine Zahl, die
++ keinen Namen hat, oder einen Namen, den das Vokabular nicht in eine Zahl zurückverwandeln kann.
+
+@ 0 2 0 0d524f1805cf8bf809106d0be6e32f2a
++ Verwenden Sie einen Namen aus einem Adjektiv und einem Tier, die beide im Vokabular sind, oder eine
++ Zahl von null bis eins weniger als die `size` des Vokabulars. Der Grund nennt die Regel, die
++ verletzt wurde.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 094ba4b4f37da81c1dbd63d6833755cc
++ Putuskan siklusnya, atau ajukan pertanyaan yang terdefinisi pada graf siklik. `cycle` mencari
++ siklus tanpa memunculkan galat, untuk kode yang lebih suka memeriksa daripada
++ menangani.

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 10388129bce90b1a079f5439ab01ace7
++ Każda biblioteka jest objęta sprawdzaniem separacji, a około trzydziestu testów i benchmarków
++ z niego rezygnuje, każdy z podanym uzasadnieniem. Każda furtka w bibliotekach nosi tag nazywający jej przyczynę, a
++ kompilacja odrzuca nową w każdym pliku. Handlery błędów są współdzielonymi zdolnościami, co
++ usunęło największą pojedynczą przyczynę furtek, i żaden zestaw testów nie potrzebuje furtki, by
++ sterować swoim harnessem. Flare liczy każdą niebezpieczną konstrukcję w źródłach i zapisuje tę
++ liczbę z każdym commitem, więc trend jest częścią historii repozytorium.

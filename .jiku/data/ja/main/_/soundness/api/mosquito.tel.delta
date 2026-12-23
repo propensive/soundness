@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 10 0 117691451c0bc2fb02964d32de5f5976
++     - `Vector` — 構築、要素へのアクセス、`map`、`norm`、`unitary`、
++       `dot`、`cross`（三次元と七次元）、そして算術の `+`、`-`、単項の `-`、
++       スカラーによる、または同じ大きさのベクトルによる要素ごとの `*` と `/`。
++     - `Matrix` — 行ごとの構築、`identity`、`zero`、要素・行・列へのアクセス、
++       `transpose`、`submatrix`、算術の `+`、`-`、単項の `-`、
++       スカラーによる `*` と `/`、行列どうしの積と行列とベクトルの積、`rank`、`frobeniusNorm`、
++       そして正方行列では `determinant`、`trace`、`minor`、`cofactor`、
++       `adjugate`、`inverse`、`solve`、（`Double` の要素では）`eigenvalues`。
++     - `Affine` — 3×3 行列としての二次元アフィン変換。
++       SVG と PDF の六つの数の順序に従い、`transform` と `andThen` を持つ。
+
+@ 0 2 0 178aa7514590694a1b59a7f1d0f555d9
++       二つのベクトルは、要素の `Discernible` インスタンスによって成分が等しければ等しい。
++       ベクトル自身のインスタンスはそこから作られる。
+
+@ 0 2 0 0b9d368e6052748f1f433ca9067d1a06
++       二つの行列は、要素の `Discernible` インスタンスによって、
++       形と要素が等しければ等しい。
+
+@ 0 4 0 1696469ceb4dcb511d882a3cb2171ca3
++       これは列ベクトルに作用する。
++       `transform` はそれを点に適用し、`andThen` は二つを合成する。
++       一般の行列の積の二十七回ではなく、それぞれ四回と十二回の乗算で行い、要素の算術はインライン化される。
++       合成の順序は SVG と PDF の慣習が分かれる唯一の点なので、`*` ではなく名前のある演算になっている。
+
+@ 0 19 0 10fcd1f457f0ee161479a971a74bfd41
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`：六つの成分から作る変換
++       固定された最下行のために要素の `Zeroic` と `Unital` を、そして `ClassTag` を必要とする。
++       `Matrix` のコンストラクターと違ってインラインではない。
++       これは結果が呼び出し位置で `Affine` として見えるようにするためである。
++   entry .identity   `Affine.identity[Double]`：恒等変換
++   entry .a   第一の成分：x の拡大率
++   entry .b   第二の成分：y のせん断
++   entry .c   第三の成分：x のせん断
++   entry .d   第四の成分：y の拡大率
++   entry .e   第五の成分：x の平行移動
++   entry .f   第六の成分：y の平行移動
++   entry .transform   `affine.transform(x, y)`：点 `(a·x + c·y + e, b·x + d·y + f)`
++       インラインであり、要素自身の型での `Multiplicable` と `Addable` を必要とする。
++       `Affine[Double]` は四回の `dmul` と四回の `dadd` で点を変換する。
++       名前でインポートする：`import mosquito.Affine.transform`。
++   entry .andThen   `first.andThen(next)`：`first` を適用してから `next` を適用する変換
++       列ベクトルでの積 `next*first` であり、これは PDF の行ベクトルでの `first*next` にあたる。六つの可変な成分に特化している。
++       要素の `Multiplicable`、`Addable`、`Zeroic`、`Unital` と `ClassTag` を必要とする。
++       名前でインポートする：`import mosquito.Affine.andThen`。

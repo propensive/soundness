@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 2 0 07e233a5d0458a1406d8f1f1babb4c8a
++         在 `soundness` 总括包中，这个类型是 `Mathml.Cell`；probably 的表格单元格是 `Tally`。
+
+@ 0 14 0 0fee966d63884066156247c6411c7ffe
++       对于空输入、不以四种分组括号之一开头的输入、未闭合的分组、中途结束的输入，或后面没有跟着分组的引导符（`⋱`、`⋯`、`⋮`），抛出 `Ergo.Error`。
++       错误的 `offset` 是解析停止的那个字符。
++   entry .interpolate   解析插值字面量的各部分，并在每个空位拼接一个节点
++       `ergo"…"` 插值器在运行时的那一半：文本部分在每个替换处以一个占位符连接，每个占位符按顺序被解析为相应的、已经编码好的 `Mathml` 原子。
++       需要一个 `Tactic[Ergo.Error]`；插值器自身在编译时检查过字面量之后，调用的是 `.unsafeInterpolate`。
++   entry .unsafeInterpolate   不带战术的 `.interpolate`，用于已在编译时检查过的字面量
++       接受 `(using Unsafe)`：`ergo"…"` 宏生成的代码调用它，因为字面量的良构性在编译时已经确立。
++       解析未经检查的文本的代码，应当调用 `.parse` 或 `.interpolate`，并处理 `Ergo.Error`。
++   entry .serialize   把一个 `Math` 写回为 Ergo 文本，以 `(` 作为分组括号
+
+@ 0 7 0 1b6210a0bcb9343f1b643eb2f2b5968f
++ entry .ergo   `ergo"…"` 插值器：在代码编译时解析的 Ergo 表达式
++     `ergo"(x↗2)"` 是一个在编译时解析的 `Math`，因此格式错误的字面量是一个定位在解析停止的那个字符处的编译错误：_the ergo expression could not be parsed because a group was not closed with )_。
++     `$` 替换可以是任何 `Encodable in Math` 的值（数字、文本、`Mathml` 节点、另一个 `Math`、向量），并作为单个原子拼接进来，因此指令或上下标作用于它的整体；不可编码的值是一个指明其类型的编译错误。
+
+@ 0 6 0 0deb9bde45ffc19b1554d6f6272c1ec0
++       不供直接使用：这个对象的存在是为了给宏一个稳定的所在之处。
++   entry .ergoInterpolator   `ergo"…"` 背后的宏：在编译时检查字面量，并拼接 `Ergo.unsafeInterpolate`
++       恢复字面量的各部分，通过每个替换的 `Encodable in Math` 把它变成一个 `Mathml` 原子（没有时为编译错误），用占位原子解析整体，以便在故障所在的位置报告它，然后生成在运行时把真实原子编织进去重新解析的代码。

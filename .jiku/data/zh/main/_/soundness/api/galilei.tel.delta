@@ -1,36 +1,173 @@
 jiku 2 language
 
-@ 0 4 0 1bf108e678b89de10ffca3c11d99bf73
-+       `Drive('C')` 是根 `C:\`。
-+       它是一个平面为 `Windows` 的 serpentine `Root`，因此 `Drive('C') / "Windows"` 是一个 Windows 路径，它也是 `Windows.eradicable` 从 `C:\…` 开头解码出的东西。
-+       两个驱动器在盘符相同时相等。
-+       伴生对象把 `Drive.C` 和 `Drive.D` 定义为两个最常见的驱动器。
+@ 0 8 0 0edb1a0daccfb8050ed26863caab8c57
++     除 `AccessRegister`、`javaPath` 和 `javaFile` 外，一切都导出到 `soundness`；
++     `filesystemOptions`、`filesystemTraversal`、`filesystemBackends` 和 `wasiApis` 这些选择包与总括包自己的同名包合并，
++     因此用户写下 `import soundness.*`，然后按名称导入每个方针和后端——`import pkg.*` 不会导入 given。
++     `pathInterfaces` 的 given（`pathOnLinux`、`pathOnWindows`、`pathOnMacOs`、`pathOnLocal`、
++     `pathOnPosix`）让任何期望路径类型的地方都可以请求 `Path on Linux`（`temporaryDirectory[Path on Linux]`、
++     `Home[Path on Linux]()`），
++     它们声明在 `anticipation` 包中，并在那里有文档说明。
 
-% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+@ 0 6 0 1eeea48966f937060b171e4410b0ac20
++       任何 POSIX 系统上路径的平面，也是 `Linux` 和 `MacOs` 的超类型。
++       它的根是 `%`，编码为 `/`；它的 `.Rules` 禁止名称中出现 `/` 和 `:`，并禁止名称 `.`、`..`、空名称和 `Icon\r`（macOS 的文件夹图标文件），
++       因此在 `Posix` 上有效的路径在两个细化上都有效。
++       `p"/home/user"` 是一个 `Path on Posix`。
++       仅限 POSIX 的操作 `hardLinks()` 在任何 `Path on <plane <: Posix>` 上都可用。
 
-@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
-+   entry .apply   `Drive(letter)`：具有该盘符的驱动器
-+   entry .unapply   匹配驱动器，提取其盘符
-+   entry .C   驱动器 `C:\`，即 `Drive('C')`
-+       通常的系统驱动器，因此 `Drive.C / "Windows"` 读起来就是一个 Windows 路径。
-+   entry .D   驱动器 `D:\`，即 `Drive('D')`
-+   entry .submissible   让 `Drive` 成为用 `/` 构建的 `Path on Windows` 的根
-+   entry #letter   驱动器的盘符
-+   entry #Plane   驱动器作为根的平面：`Windows`
+@ 0 8 0 0bb8342dcd3ec77a1a668b0ef300ebdb
++       每个后端都尽可能有信息量地把自己的原生失败（异常、WASI 错误码）映射到共同的 `Io.Error.Reason` 词汇上，
++       后端无法支持的操作会抛出带有 `Reason.Unsupported` 的 `Io.Error`，而不是近似地实现它：WASI 没有锁、没有 `realpath`、没有扩展属性、没有卷，
++       也没有 FIFO。
++       若干基本操作所接受的 `dereference` 参数说明是否跟随作为最后一个组成部分的符号链接。
++       实现自己后端的程序——基于远程文件系统、归档或测试替身——实现这个特质；`mapping`、`sharing` 和 `holding` 是最近才加入的。
 
-% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+@ 0 79 0 1e8c6e82aefce46f10b75ec3427d6333
++   entry .Attribute   后端读取和设置的粗粒度权限标志：`Readable`、`Writable`、`Executable`
++       从当前用户的角度来看，与 `Files.isReadable` 和 `File#setReadable` 所见的相同。
++       `FilesystemAttribute` 是路径层面的有类型视图。
++   entry #stat   条目的类型、大小、时间戳和 inode 字段，一次读取
++       返回一个 `Stat`。
++       在不记录创建时间的文件系统上 `created` 为 `Unset`，
++       在平台没有 Unix inode 的地方 inode 字段（`mode`、`user`、`group`、`device`）为 `Unset`。
++       抛出带有 `Operation.Metadata` 的 `Io.Error`：条目缺失时为 `Nonexistent`。
++   entry #linkTarget   符号链接所指向的文本，与存储时完全相同
++       相对链接保持为相对的。
++       若条目不是链接，则抛出 `Io.Error`。
++   entry #realPath   文件系统所知的路径：绝对的、规范化的，每个符号链接都已解析
++       即 `realpath(3)`。
++       条目必须存在（否则为 `Nonexistent`）。
++       `Path#canonical()` 建立在它之上；WASI 抛出 `Unsupported`。
++   entry #exists   条目是否存在，若 `dereference` 为 true 则跟随最后的符号链接
++       全函数：不可读或不存在的条目就是 `false`。
++   entry #children   目录直接子项的名称（而不是路径）
++       严格求值——列表在返回前即已物化，因此目录的描述符会被释放——并通过调用者的 `Tactic[Io.Error]` 抛出错误。
++       在 JVM 上，非目录列出为空。
++   entry #createDirectory   创建一个目录，若给出权限位则使用它
++       `mode` 是新条目应具有的确切权限位——一次调用的 `Umask` 已经应用到 `Umask.directoryBits` 上——平台具有权限位的后端在创建时设置它们；
++       `Unset` 则让进程自己的掩码生效，而没有 POSIX 权限的平台会忽略这一请求。
++       抛出 `AlreadyExists` 或 `Nonexistent`（没有父目录）。
++   entry #createFile   创建一个空文件，若给出权限位则使用它
++   entry #createFifo   创建一个命名管道，若给出权限位则使用它
++       在 JVM 上通过 `mkfifo` 命令实现，其失败报告为 `Unsupported`；WASI 直接抛出 `Unsupported`。
++   entry #delete   删除一个条目，不存在时抛出 `Nonexistent`，为非空目录时抛出 `DirectoryNotEmpty`
++   entry #deleteIfExists   若条目存在则删除它，否则什么也不做
++   entry #symlink   在 `link` 处创建一个指向 `target` 的符号链接
++   entry #hardLink   在 `link` 处创建一个指向 `target` 处条目的硬链接
++   entry #copy   把一个条目复制到目标位置，若 `dereference` 则跟随最后的符号链接
++       若目标位置已存在则抛出 `AlreadyExists`：路径 API 中的 `OverwritePreexisting` 方针在被要求时会先清除它。
++   entry #move   移动一个条目，若有要求则以原子方式进行，若 `dereference` 则跟随最后的符号链接
++       平台无法完成的原子移动（例如跨卷）为 `Unsupported`；跨卷的普通移动失败时，原因为 `NotSameVolume`。
++   entry #touch   把条目的修改时间设为当前时刻
++   entry #hidden   条目按平台的惯例是否隐藏
++       在 POSIX 上是开头的 `.`；在 Windows 上是隐藏属性。
++   entry #volume   条目所在的 `Volume`：它的名称和文件系统类型
++       `Btrfs`、`Ext4`、`Apfs` 和 `Ntfs` 所探查的就是它。
++       WASI 抛出 `Unsupported`。
++   entry #hardLinkCount   有多少个硬链接指向该条目
++   entry #attribute   读取粗粒度权限标志，或者读取或写入扩展属性
++       三个重载。
++       `attribute(path, Attribute.Readable)` 是当前用户的权限，是全函数。
++       `attribute(path, name)` 是该名称的扩展属性，作为 `Data`，或为 `Unset`；`attribute(path, name, value)` 设置它。
++       扩展属性取决于存储文件系统，因此有类型的路径访问器以 `Attributed` 轴为门控；在这个接缝处，没有扩展属性的文件系统会抛出 `Unsupported`。
++   entry #update   打开或关闭一个粗粒度权限标志
++       若平台拒绝这一更改，则抛出 `PermissionDenied`。
++   entry #attributes   条目扩展属性的名称
++   entry #identity   条目的设备号和 inode 号，在平台没有它们的地方为 `Unset`
++       全函数，并与 `stat` 分开，因为无法回答它的两个平台（WASI，以及非 POSIX 上的 JVM）恰恰是其他每个 `Stat` 字段都代价低廉的平台。
++       `Path#entryIdentity` 是路径层面的访问器。
++   entry #expanse   打开条目以进行有作用域的按位置读取，并对视图应用一个 lambda
++       一个 `zephyrine.Expanse`——`size` 加上 `pread` 风格的 `read(offset, length)`，每次读取都与任何顺序位置无关——在调用的作用域内有效，之后被关闭。
++       它不对整个文件做映射，超过 2 GiB 的文件也可寻址。
++       与文件末尾重叠的读取返回实际存在的字节。
++   entry #slice   把条目的一个字节范围作为窗口视图打开，若标志要求则加锁
++       与 `#expanse` 类似，但视图是一个限定在 `[offset, offset + extent)` 内的 `Slice.Window`：它的 `size` 是窗口的大小，
++       读取相对于窗口的起点并被截断在窗口内，写入则存储尽可能多的内容并返回数量。
++       `OpenFlag.Lock` 或 `OpenFlag.LockShared` 在作用域内对恰好这一范围获取操作系统建议锁；写入只在有 `OpenFlag.Write` 时才有意义。
++       WASI 提供窗口，但以 `Unsupported` 拒绝加锁的打开。
++   entry #open   打开条目的内容以进行流式处理，对 `Handle` 应用一个 lambda，然后关闭它
++       `flags` 是各个 `OpenFlag`（`Read`、`Write`、`Append`、`Create`、`Truncate`……），
++       `mode` 是打开操作所创建文件（`Create` 或 `Exclusive`）的权限位，与 `#createFile` 相同。
++       无论结果如何，句柄都会被关闭。
++       在 JVM 上，`Lock` 和 `LockShared` 在打开后获取建议锁；
++       只读通道无法获取排他锁，因此改为获取共享锁（进程内的排他性已由 `AccessRegister` 仲裁），而 `Await` 会阻塞等待锁，而不是以 `Busy` 失败。
 
-@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
-+       `path.create[Ram](Ram.Flag.Size(n))` 创建一个大小恰好为该值的新文件，在作用域内以读写方式映射，作用域失败时将其删除；大小是必需的，因为空的映射没有用处。
+@ 0 3 0 0c5bcedcef83f2cd020957046aeaeb2c
++ entry .executable   `path.executable()` 和 `path.executable = true`：条目的执行权限
++     作用于任意 `Path on <platform>` 的扩展方法，返回一个 `FilesystemAttribute.Executable`。
++     在宿主没有执行位的地方（Windows），它说明该文件能否运行，而设置它不起任何作用。
 
-% 0 1 0 1c876974c2af61841657bde06dcd5443
+@ 0 5 0 0aca502ba4ccbd4a12eb340027359120
++       打开时会验证条目存在且为目录（否则抛出带有 `IsNotDirectory` 的 `Io.Error`），
++       并将该作用域登记到 `AccessRegister` 中：任意数量相互重叠的 `Read` 和 `Write` 作用域可以共存，
++       但 `Exclusive` 作用域与对重叠子树的任何其他打开操作都相冲突，无论方向如何，
++       第二次打开会抛出带有 `Busy` 的 `Io.Error`。
 
-@ 0 6 0 035b9acfded0dd5213900a822a0f2fd9
-+         一个由 `.openable` 实例化的具名类。
-+         `Exclusive` 模式隐含一个可写的通道（操作系统独占锁需要它），以及在作用域内持有的一个锁；冲突会抛出带有 `Busy` 的 `Io.Error`。
-+     entry #open   在作用域内映射文件，并以一个 `RamHandle` 运行代码块
-+   entry .openable   用于任何平台路径的 `path.open[Ram](…)`，需要一个 `Tactic[Io.Error]`
-+   entry .RamCreatable   `path.create[Ram](Ram.Flag.Size(n), flags*)` 背后的 `Creatable` 实例
+@ 0 9 0 1a06b6552d8263e419443758e79a83cd
++   entry .Readable   任意平台上路径的读标志
++     entry #apply   当前用户是否可以读取该条目
++     entry #update   设置读标志，被拒绝时抛出 `Io.Error`
++   entry .Writable   任意平台上路径的写标志
++     entry #apply   当前用户是否可以写入该条目
++     entry #update   设置写标志，被拒绝时抛出 `Io.Error`
++   entry .Executable   任意平台上路径的执行标志
++     entry #apply   当前用户是否可以执行该条目
++     entry #update   设置执行标志，被拒绝时抛出 `Io.Error`
+
+@ 0 9 0 1ffa12d7d6f4abb605f4a2bb46dc8981
++       一个具名类，由 `Platform.openable` 为任何平台路径实例化；它需要一个后端、
++       一个 `Tactic[Io.Error]`、一个 `Umask` 和一个 `Every[Fdtable]`。
++       模式的原子成为 `OpenFlag`——`Read`、`Write`——代码块接收一个用模式的授权细化过的 `Handle`。
++       `Exclusive` 不会被转换为 `OpenFlag.Exclusive`（POSIX 的 `O_EXCL` 管辖的是独占*创建*）：
++       它把这次打开登记到 `AccessRegister` 中，使文件的打开与目录作用域参与同样的进程内仲裁，
++       并添加 `OpenFlag.Lock`，让后端为跨进程的情形获取一个操作系统建议锁。
++       `Shared` 用 `OpenFlag.LockShared` 做同样的事。
++       冲突的打开会抛出带有 `Busy` 的 `Io.Error`，除非 `OpenFlag.Await` 要求它等待。
+
+@ 0 10 0 0ec9de33842cbc1d1c2ceacf82f4c78d
++       `Slice(path, offset, extent)` 是 `open` 的一个主体：
++       `Slice(path, 0L, 1024L).open[File](Read & Write & Exclusive): window ?=> …` 打开文件，
++       并交给代码块一个限定在 `[offset, offset + extent)` 内的 `Slice.Window`。
++       窗口的 `size` 是窗口自身的大小，读取相对于其起点并被限制在其中，
++       写入则按 `pwrite` 的方式存储尽可能多的放得下的内容并返回字节数，因此写入不会偏离其范围。
++       `Exclusive` 或 `Shared` 模式会在恰好这个范围上获取一个操作系统建议锁，
++       并把该范围登记到 `AccessRegister` 中，在那里它只与重叠的范围冲突——对整个文件的打开与每个范围都
++       重叠。
++       不以加锁模式打开时，切片只是一个窗口视图，即使是不支持锁的后端（WASI）也支持它。
+
+@ 0 8 0 191693b6a77c07561007911847e4914e
++       位于 `galilei.jvm` 中。
++       句柄用 `ram(offset, length)` 提供按位置读取，并在选择了 `Write` 授权时，
++       用 `ram(offset) = data` 提供按位置写入，用 `ram.grow(size)` 提供增长；
++       两者都经由映射的 `MemorySegment`，因此操作系统按需换入和换出数据。
++       `Exclusive` 模式还会在作用域内获取一个操作系统文件锁，因此独占性对其他进程同样成立。
++       映射用 `Long` 寻址，因此任意大小的文件都可以映射；`path.expanse` 是用于读取的、
++       与平台无关的替代方案。
++       写入在作用域结束时刷新。
+
+@ 0 13 0 142ce6a7888c6470110bc0a461793021
++         一种独占的能力。
++         由授权把关的操作是扩展方法 `.apply`、`.update` 和 `.grow`；`#readFrom`、
++         `#writeTo` 和 `#growTo` 是它们不加把关的操作形式。
++     entry #size   映射的大小，以字节为单位
++     entry #readFrom   在某个偏移处读取 `length` 个字节
++     entry #writeTo   在某个偏移处写入数据，在当前大小之内
++     entry #growTo   扩展文件并将其重新映射为更大的大小；更小的大小不起作用
++     entry #flush   强制把映射的更改写入文件
++     entry #expanse   一个共享的按位置访问视图，供针对 zephyrine 的 `Expanse` 编写的使用者使用
++   entry .apply   `ram(offset, length)`：按位置读取，用于授予 `Read` 的句柄
++   entry .update   `ram(offset) = data`：按位置写入，用于授予 `Write` 的句柄
++   entry .grow   `ram.grow(size)`：扩展映射，使越过旧末尾的写入可以寻址，用于授予 `Write` 的句柄
++   entry .RamOpenable   `path.open[Ram](mode)` 背后的 `Openable` 实例
+
+@ 0 6 0 1e5cd88e3a93ce2604143add8a6a04e7
++         创建指定名称的文件，将其扩展到该大小，在作用域内以读写方式映射，如果作用域失败则删除它。
++         遵从 `CreateFlag.Parents` 和 `CreateFlag.Replace`；
++         缺少 `Size` 或 `Size` 非正都是 `Unsupported`，没有 `Replace` 时已存在的文件是
++         `AlreadyExists`。
++     entry #create   创建文件、设定其大小并映射它，然后以一个 `RamHandle` 运行代码块
++   entry .creatable   用于任何平台路径的 `path.create[Ram](…)`，需要一个后端和一个 `Tactic[Io.Error]`
 
 @ 2 0 0 02b218ae7b6f526e108076f3b0e98821
 +   entry .Flag   `create[Ram]` 的标志：`Size(bytes)`，即映射文件的大小，它是必需的

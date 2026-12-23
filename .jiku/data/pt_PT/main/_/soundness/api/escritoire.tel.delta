@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12f7fb64873d91d70aa4081686b89f97
++         títulos desejados no seu lugar, consultada pelo `Tabulable` derivado para `target`: um
++         campo nomeado no mapa recebe o título mapeado, e qualquer outro o seu nome separado nas
++         maiúsculas e capitalizado. Basta um given no âmbito no ponto da derivação; o trait é
++         covariante no seu alvo, então um relabelling para um subtipo aplica-se aos seus supertipos.

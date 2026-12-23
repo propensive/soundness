@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19826cea1cc7a12f1200f442743cf2b9
++ **Certaines formes familières sont refusées.** Un `var` ne peut pas contenir un tampon
++ exclusif, une fermeture qui en capture un devient elle-même exclusive, et deux vues d'une même
++ structure mutable ne peuvent pas écrire toutes les deux. Un code correct mais qui s'appuie sur
++ l'aliasing doit être remanié avant de compiler, et une trentaine de modules de tests et de
++ benchmarks ne sont pas encore soumis au contrôle de séparation pour cette raison.

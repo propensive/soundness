@@ -1,5 +1,60 @@
 jiku 2 language
 
-!     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
-@ 0 1 0 12865a1017cc09891c77b1812defc797
-+     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
+@ 0 8 0 1d2c9b59d8f2a6b60e6f82ba124afd82
++     Die Bibliothek ist ein einziges Source-Set, `iridescence.core`, das von den Typen `Chroma`, `Chromatic`
++     und `Channel` aus anticipation sowie von `Angle` aus hypotenuse und geodesy abhängt und für die JVM,
++     Scala.js und Scala Native kompiliert (`Palette#selectDynamic` verwendet Reflection, die Native fehlt;
++     die benannten Rollen sind gewöhnliche Methoden). Alles außer den Traits von `palettes` wird in den
++     Umbrella `soundness` exportiert, und die Auswahlpakete `colorimetry`, `luminosity`, `mixing` und
++     `themes` verschmelzen mit den gleichnamigen des Umbrellas: Ihre Givens werden namentlich importiert, da
++     `import soundness.*` keine Givens importiert, und jedes wählt eine Richtlinie — eine Lichtart, eine
++     helle oder dunkle Variante, einen Mischmodus, ein Theme —, die niemals implizit sein sollte.
+
+@ 0 1 0 02c3594ef2cdad5d0b822259a231de67
++         label Eine Farbe in sRGB
+
+@ 0 18 0 05fb10dea22ea4871404ab4c2c3d70ee
++   entry .chromatic   jede Farbe mit einer Konvertierung nach `Srgb` ist `Chromatic`: eine 24-Bit-`Chroma` für Terminals und Bilder
++       Konvertiert nach `Srgb` und skaliert jeden Kanal auf `0`–`255`, mit Abschneiden (`0.5`
++       ergibt `127`). Dadurch kann `e"${WebColors.Red}(text)"` Terminaltext färben und
++       `Fg(WebColors.Red)` direkt eine Farbe annehmen. `Pixel#chroma` rundet stattdessen, sodass
++       eine gepackte und wieder entpackte Farbe in einem Kanal um eins hiervon abweichen kann.
++   entry .multiplicable   `parts*color` für einen `Double`: ein `Daub` aus so vielen Teilen der Farbe
++       Die `Multiplicable`-Instanz liegt hier statt im Begleitobjekt von `Daub`, weil `Daub`
++       nur im Ergebnis vorkommt: Der implizite Geltungsbereich von `0.5*WebColors.Red` wird aus
++       `Double` und dem Typ der Farbe gebildet. Eine `Color in Srgb` und ein einfaches `Srgb`
++       werden beide zum selben `Daub[Srgb]` gehoben, sodass sich die beiden addieren lassen.
++   entry .wholeMultiplicable   `parts*color` für einen `Int`: ein `Daub` aus so vielen Teilen der Farbe
++       `5*WebColors.Red` sind fünf Teile Rot. Die Teile zählen nur, wenn Tupfer addiert werden.
++   entry #Form   das eigene Modell der Farbe: `Srgb` für ein `Srgb` und so weiter
++   entry #to   die in ein anderes Modell konvertierte Farbe: `color.to[Cielab]`
++       Braucht eine Instanz `Form is Perceptual in Model`, die die Begleitobjekte für die unter `Color`
++       aufgeführten Paare bereitstellen, und, wenn `Xyz` oder `Cielab` Quelle oder Ziel ist (außer von `Xyz` nach
++       `Srgb`), eine `Colorimetry` im Geltungsbereich. Eine Farbe in ihr eigenes Modell zu konvertieren ist die
++       Identität. Das Ergebnis hat den konkreten Typ des Ziels, sodass sich `to[Hsl].rotate(…)` verketten lässt.
+
+% 0 1 0 13e9d51f872cc51e0ab25a948659a833
+
+% 0 1 0 119131425a3b54da125752bf50e6c728
+
+% 0 1 0 0fe467ac745293850655a0810727fe72
+
+@ 0 5 0 186e0236ba6db9ac0fc32f3f2b29d1e0
++       Die Palette von Ethan Schoonover: acht Akzente (`red`, `yellow`, `blue`, `green`, `orange`,
++       `cyan`, `magenta`, `violet`) und acht Monotöne von `base03`, dem dunkelsten, bis `base3`,
++       dem hellsten. Der Trait lässt `luminosity`, `background` und `foreground` abstrakt;
++       `themes.solarizedTheme` vervollständigt ihn aus der `Brightness` im Geltungsbereich, mit
++       `base3` auf `base03` für die dunkle Variante und umgekehrt für die helle.
+
+@ 0 3 0 1c105200f2dd8bc01fd0564e3903d770
++   entry .solarizedTheme   Solarized, in der dunklen oder hellen Variante, die die `Brightness` im Geltungsbereich wählt
++       Braucht ein `Brightness`-Given — `luminosity.darkBrightness` oder `luminosity.lightBrightness`
++       — und sein Typ ist `Theme`, sodass die sechzehn benannten Farben darüber nicht erreichbar sind.
+
+% 0 1 0 0e105bf90a426fa60d8de8d3d8195357
+
+% 0 2 0 14d92c2e11f9c8c3008d791296439534
+
+% 0 1 0 12865a1017cc09891c77b1812defc797
+
+% 0 1 0 06001475530f07700cba1d663b748e3e

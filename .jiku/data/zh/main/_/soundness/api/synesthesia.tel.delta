@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 8 0 15480b494779bb56035be71f9fd15b83
++         `Mcp.Interface#prompts/get` 把 `Discourse.Human` 消息变为 `User` 的 `TextContent`，把 `Discourse.Agent` 消息变为 `Assistant` 的 `TextContent`。
++     entry #role   谁在说话，类型为 `Role`
++     entry #content   说了什么，类型为 `ContentBlock`
++   entry .GetPrompt   对 `prompts/get` 的应答：描述和消息
++     entry #description   提示词的描述，如果给出
++     entry #messages   消息，类型为 `PromptMessage` 的列表
++   entry .CallTool   对 `tools/call` 的应答：内容、结构化内容以及是否出错
+
+% 0 1 0 060ecc7916f3810e161a922ba829a96e
+
+@ 0 5 0 03eeb29fec9773b01cb295a922aa9eeb
++         `User` 和 `Assistant`，编码为 `user` 和 `assistant`；`Mcp.Interface` 把 `Discourse.Human` 提示词消息变为 `User` 消息，把 `Discourse.Agent` 消息变为 `Assistant` 消息。
++     entry .encodable   写出 `user` 或 `assistant`
++     entry .decodable   读取 `user` 或 `assistant`，对其他任何值抛出 `Json.Error`
++   entry .ContentBlock   内容块：文本、图像、音频、资源链接或嵌入的资源
+
+% 0 1 0 0d302fe6596c44601a1b3fdb0514d7fd
+
+@ 0 2 0 18fd9afa871543bb035cea7d04408be4
++ entry .agent   `agent"…"` 插值器：一条 `Agent` 消息，替换内容显示为文本
++     与 `human"…"` 相同，但生成 `Discourse.Agent`：提示词对话中助手的一方。
+
+@ 0 8 0 08738e51e5d74e34117b99d883844827
++       不供直接使用：该对象的存在是为了让宏有一个稳定的归属。
++   entry .prompt   `human"…"` 和 `agent"…"` 背后的宏
++       把字面量部分与每个替换值的 `Showable` 渲染连接起来，并拼接出一个 `Discourse.Human` 或 `Discourse.Agent`。
++   entry .spec   `Mcp.Specification.mcpSpecification` 背后的宏
++       读取服务器类型的 `@tool`、`@resource` 和 `@prompt` 方法（包括被重写方法上的注解），派生它们的 schema，并拼接出带有列表和分派逻辑的 `Mcp.Specification`。

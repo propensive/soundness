@@ -1,35 +1,36 @@
 jiku 2 language
 
-@ 2 1 0 122b56d77026db551fcf83592425b1d9
-+   entry .Builder   el `Builder` para `Writing`
+@ 0 5 0 1eae377eabd596c00ee5438188bdb302
++ entry .a   el interpolador `a"…"`: una cadena de bytes `Ascii`, cuyo carácter ASCII se comprueba mientras se compila el código
++     `a"hello"` es un `Ascii`, un array congelado de bytes que contiene los caracteres del literal, un
++     byte por carácter. Un carácter fuera de ASCII es un error de compilación (`↯/s.42.2`, _`é` is not
++     a valid ASCII character_) que se informa en la posición del propio carácter en el código fuente,
++     no al principio del literal. Las sustituciones son a su vez valores `Ascii`, que se concatenan.
 
-% 3 1 0 1fbc0eccd70c51811bdeff88f0bd35ce
+@ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
++ entry .punch   divide un valor textual en un ordinal, descartando el elemento que hay en él
++     `t"key=value".punch(Quat)` es `(t"key", t"value")`: todo lo anterior al ordinal y todo lo
++     posterior, con el elemento del propio ordinal eliminado. Compárese con `snip`, que divide
++     entre elementos y los conserva todos.
 
-@ 4 4 0 1fe894c4e9a4a55d0006e938a6bc4535
-+         Acumula el texto de cada `Writing` añadido y vuelve a calcular los límites de los grafemas
-+         del conjunto cuando se lee el resultado, así que `#length` cuenta caracteres durante la
-+         construcción, no grafemas.
-+     entry #length   el número de caracteres añadidos hasta el momento
+@ 0 8 0 1f23236516b4c53c0294bd590f53fb52
++ entry .fuzzy   compara un `Text` con casos literales por proximidad en lugar de por igualdad
++     `text.fuzzy() { case t"hello" => … }` evalúa el caso cuyo literal está más cerca del texto según
++     la medida `Proximity by Double` del ámbito, que debe ser una distancia como
++     `proximities.normalizedLevenshteinProximity`, y los empates se resuelven a favor del caso
++     anterior. Un `threshold` acota la distancia a la que puede elegirse un caso; un texto más
++     alejado que eso de todos los literales cae en el caso comodín, que debe ser el último y puede
++     ligar el texto, y se lanza `MatchError` si no lo hay. Todo caso que no sea comodín debe ser un
++     literal `"…"` o `t"…"`, lo que se comprueba al compilar el código.
 
-@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
-+       Los miembros de su objeto compañero —`apply`, su `Builder`, los givens `showable`, `inspectable`,
-+       `concatenable` y `textual`, y la extensión `bytes`— se declaran en
-+       `internal.opaques.Ascii`, desde donde se exporta el tipo, y se documentan allí.
+% 0 1 0 121c7e4b3169257c12e26a5d093590c1
 
-@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
-+           El objeto compañero del tipo opaco `Ascii`, exportado con él al paquete `gossamer`.
-+       entry .Builder   el `Builder` para `Ascii`, que acumula bytes
-+         detail
-+             Cada `Char` añadido se trunca a su byte bajo; un `Ascii` añadido aporta sus bytes. La
-+             instancia de `Textual` de `Ascii` lo usa para todas las operaciones de construcción.
-+         entry #put   añade un carácter como byte
-+         entry #length   el número de bytes añadidos hasta el momento
-+       entry .apply   envuelve un `Data` como `Ascii`, sin comprobar sus bytes
-+       entry .showable   muestra un `Ascii` como el texto que codifican sus bytes
-+       entry .inspectable   inspecciona un `Ascii` como `ascii"…"`, con los caracteres escapados como en un literal de texto
-+       entry .concatenable   `left + right` sobre valores `Ascii`
-+       entry .bytes   los bytes subyacentes, como `Data`
-+       entry .textual   la instancia de `Textual` para `Ascii`, con elementos `Byte`
-+           `apply(text)` codifica el texto en la página de códigos del sistema, `segment` y
-+           `concat` copian bytes, y el builder es un `Ascii.Builder`.
-+     entry .Grapheme   un grupo de grafemas; véase `gossamer.Grapheme`
+% 3 1 0 15290546c104983a1fc37e560251f6cf
+
+% 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 4 0 01e40db908ab868d16ad876504ca89e3
++       Un léxico puede asociar cada término a un valor (`Lexicon(Map(t"colour" ->
++       Colour.Blue))`), en cuyo caso una búsqueda devuelve los valores. Es mutable: `#update`
++       añade un término, `lexicon(t"term") = value`, y la estructura no puede compartirse con
++       seguridad entre hilos mientras se construye.

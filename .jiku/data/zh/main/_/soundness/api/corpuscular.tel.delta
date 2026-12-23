@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 1e5419a836eb38e01e2f537ac87e274d
++     该库只有一个源集 `corpuscular.core`，其中的循环有一个 JVM 形式和一个可移植形式；这些校验和在 JVM、Scala.js、Scala Native 和 WebAssembly 上计算出相同的值。
++     `Adler32`、`Algorithm`、`Crc32`、`Crc64` 和 `Digestion` 都导出到 `soundness` 总括包中。
+
+@ 0 9 0 1aad0984ca6f7b3c0e1d73a3192d0b6e
++   entry .table   CRC-32 的八张 256 项切片表，展平为一个数组
++       一个有 2048 项的冻结 `Array[Int]`：`n` 小于 256 时，`table(n)` 是经典的逐字节表，`table(k*256 + n)` 则把一个字节折入八字节字中再往后 `k` 个位置处。
++   entry .checksum   一系列字节片段作为一个流整体的 CRC-32，以 `Int` 表示
++       正如 PNG 数据块和 ZIP 条目所需：`Crc32.checksum(a, b)` 等于 `a` 后接 `b` 的校验和。
++       没有片段或片段为空时，结果为 0。
++   entry .apply   一个新的运行中 CRC-32，即 `Crc32.Accumulator`
++       返回一个独占的 `Accumulator^`；每个校验和都需要自己的实例。
++   entry .Accumulator   CRC-32 的运行状态，增量输入，作为 `Digestion`

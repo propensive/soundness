@@ -1,73 +1,13 @@
 jiku 2 language
 
-@ 0 3 0 144b552fe0e7981b02f7449a8b4705ff
-+     - `revolution.core` — `Manifest`, 그 `Manifest.Encodable`와 `Manifest.Decodable`
-+       타입클래스, `manifestAttributes` 패키지
-+     - `revolution.semver` — `Semver`, `Compatibility`, `v"…"` 보간자
+@ 0 5 0 03ee793d8a6ed4e315f5967fb11df136
++ entry .v   `v"…"` 보간자: 코드가 컴파일될 때 검사되는 시맨틱 버전
++     `v"1.4.2"`는 `Semver`입니다. 리터럴은 코드가 컴파일되는 동안 `Semver.decodable`과 같은
++     문법으로 파싱되며, 형식이 잘못된 리터럴은 이유와 함께 컴파일 오류 _the version is not
++     valid_입니다. 이 보간자는 `$`-치환을 받지 않습니다. 런타임에 계산한 버전이라면 텍스트를
++     `as[Semver]`로 디코딩하십시오.
 
-% 0 2 0 1041ce2196b935d01673f5acd19743f7
-
-% 0 2 0 08ac1bd720753a770e2d69ee31655aeb
-
-@ 0 10 0 053a3f876309f7ea01595812e910913c
-+     entry #key   매니페스트에 나타나는 그대로의 속성 이름
-+     entry #parse   텍스트를 이 속성의 값으로 디코딩함, 그 `Manifest.Decodable`를 통함
-+         `MainClass.parse(t"com.example.Main")`는 `Fqcn`입니다. 값의 타입에 대한
-+         `Manifest.Decodable` 인스턴스와, 그것이 필요로 하는 것(`Fqcn`이라면
-+         `Tactic[Fqcn.Error]`)이 필요합니다.
-+     entry #apply   이 속성 타입의 값에 대한 매니페스트 항목을 만듦
-+         `MainClass(fqcn"com.example.Main")`는 `Manifest.Entry`입니다. 값의 타입은 속성의
-+         두 번째 타입 매개변수입니다. `ManifestVersion`처럼 값이 `Unit`인 속성은 아무것도 없이
-+         적용합니다: `ManifestVersion()`.
-+   entry .Entry   매니페스트의 속성 하나, 키와 인코딩된 텍스트로
-
-@ 0 9 0 1d7444a4ea0f27bd00b205e86f66b62f
-+         `MainClass(fqcn"com.example.Main")`처럼 `Manifest.Attribute#apply`로 만들며,
-+         `Manifest(entries*)`로 모으거나 `+`로 추가합니다.
-+     entry #key     속성의 이름
-+     entry #value   텍스트로 인코딩된 속성의 값
-+   entry #entries   모든 속성의 이름과 텍스트, 맵으로
-+   entry #apply   속성의 값을 그 타입으로 디코딩한 것, 매니페스트에 없으면 `Unset`
-+       `manifest(MainClass)`는 `Optional[Fqcn]`입니다. 값의 타입에 대한 `Manifest.Decodable`
-+       인스턴스가 필요합니다.
-+   entry #serialize   `MANIFEST.MF` 파일의 바이트로 나타낸 매니페스트, 형식이 요구하는 대로 줄 바꿈됨
-
-@ 0 4 0 0efffa75817a9c0a120373c98b372266
-+   entry .Encodable   매니페스트 속성의 값을 텍스트로 쓰는 타입클래스, 속성 이름을 키로 함
-+     detail
-+         인스턴스는 `"Main-Class" is Manifest.Encodable of Fqcn`처럼 씁니다. `Self`는 리터럴
-+         타입으로 나타낸 속성 이름이고, `Topic`은 그 값의 타입입니다.
-
-@ 0 12 0 0d6a324634f17ef1113e912cc78de703
-+         컴패니언에는 모든 속성 이름에 대해 `Text`, `Fqcn`, `Semver`, `Boolean`, `List[Text]`
-+         각 타입의 인스턴스가 있고, `Manifest-Version` 하나만을 위한 인스턴스(`Unit`, 언제나
-+         `1.0`으로 씀)가 있습니다. 이들이 `manifestAttributes`의 모든 속성을 다룹니다.
-+     refer revolution.Manifest.Attribute
-+     refer revolution.Manifest.Decodable
-+     entry .manifestVersion   `Manifest-Version`을 씀, 언제나 `1.0`으로
-+     entry .text   값이 텍스트인 속성을 씀
-+     entry .fqcn   값이 `Fqcn`인 속성을 씀
-+     entry .texts   값이 텍스트 목록인 속성을 씀, 요소 사이에 공백을 둠
-+     entry .semver   값이 `Semver`인 속성을 SemVer 텍스트로 씀
-+     entry .boolean   값이 `Boolean`인 속성을 `true`나 `false`로 씀
-+     entry #encode   값을 속성의 텍스트로 씀
-
-@ 0 4 0 0dc4e445e51015df1a9435cedfaa6e5e
-+   entry .Decodable   매니페스트 속성의 텍스트를 타입 있는 값으로 읽는 타입클래스, 속성 이름을 키로 함
-+     detail
-+         인스턴스는 `"Main-Class" is Manifest.Decodable of Fqcn`처럼 씁니다. `Self`는 리터럴
-+         타입으로 나타낸 속성 이름이고, `Topic`은 그 텍스트가 디코딩되는 타입입니다.
-
-@ 0 12 0 01316baed792374e0aab94449d772210
-+         컴패니언에는 모든 속성 이름에 대해 `Text`, `Fqcn`(`Tactic[Fqcn.Error]`가 필요함),
-+         `Semver`(`Tactic[Semver.Error]`가 필요함), `Boolean`, `List[Text]` 각 타입의 인스턴스가
-+         있습니다. `Manifest-Version`에는 인스턴스가 없으므로 `Manifest#apply`로 읽는 코드는
-+         컴파일되지 않습니다. 그래도 `Manifest#entries`는 그 텍스트를 담고 있습니다.
-+     refer revolution.Manifest.Attribute
-+     refer revolution.Manifest.Encodable
-+     entry .text   값이 텍스트인 속성을 읽음
-+     entry .fqcn   속성을 `Fqcn`으로 읽음, 유효한 클래스 이름이 아니면 `Fqcn.Error`를 발생시킴
-+     entry .semver   속성을 `Semver`로 읽음, 시맨틱 버전이 아니면 `Semver.Error`를 발생시킴
-+     entry .boolean   속성을 `Boolean`으로 읽음: 대소문자와 관계없이 `true`이면 참, 그 밖에는 `false`
-+     entry .texts   속성을 공백에서 나눈 텍스트 목록으로 읽음
-+     entry #decoded   속성의 텍스트를 그 값으로 디코딩함
+@ 0 3 0 0605240cc16487a21e4c146aad4a7831
++       직접 사용하는 것이 아닙니다. 이 객체는 컴파일 타임에 버전 리터럴을 검증하는 매크로를
++       담습니다.
++   entry .semver   `v"…"` 뒤에 있는 매크로: 코드가 컴파일될 때 리터럴을 디코딩하고, 읽은 버전을 구성함

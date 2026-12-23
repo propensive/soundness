@@ -1,25 +1,54 @@
 jiku 2 language
 
-@ 2 1 0 0da05a0dad65bb121572746dc620bf0c
-+ entry .transplant
+@ 0 3 0 15bdc288e929bf4303561adbf668b2f6
++     Tout sauf `ClassRef` est exporté vers le package parapluie `soundness`, et le package
++     de choix `classloaders` fusionne avec celui du package parapluie, de sorte qu'un
++     utilisateur écrit `import soundness.*` puis importe un chargeur de classes par son nom.
+
+@ 0 4 0 128c543262f06c8e0647bbc27cbf8958
++       Un chemin sur le classpath s'encode en texte séparé par des `/` sans préfixe de racine,
++       chaque segment étant soumis à `.Rules` : pas de `/`, et ni le texte vide, ni `.`, ni `..` ;
++       `META-INF` est donc lui aussi un segment. Le chemin est lu au moyen du `Classloader` given
++       dans la portée (`.streamable`), et lève `Classpath.Error` si ce chargeur ne le possède pas.
+
+@ 0 3 0 00c95d7e900a17371688530c417235ef
++       Un segment ne doit pas contenir de `/`, et ne doit être ni le texte vide, ni `.`, ni `..` :
++       tout autre texte entre séparateurs est le nom d'une ressource, comme le sont `META-INF` et
++       `3rd-party.txt`. Un chemin qui enfreint une règle échoue au décodage avec une `Path.Error`.
+
+@ 0 3 0 0b697115b55812b70594d36e33f9c5a0
++       Le given qui permet de lire un chemin du classpath avec `read[Data]` (ou `read[Text]`, ou comme tout type
++       décodable depuis un flux). Il nécessite un given `Classloader` et une `Tactic[Classpath.Error]`, levée
++       lorsque le chargeur de classes ne possède pas la ressource, ainsi qu'une `Tactic[Truncation.Error]`.
+
+@ 0 6 0 100d55475d89ec2f1919387a8bc69811
++     detail
++         Error `↯/s.67.1`: _the resource `path` was not on the classpath_. Levée par les givens
++         `Streamable` pour `Resource` et `Path on Classpath` lorsque le `Classloader` dans la
++         portée ne possède pas la ressource. Une ressource `cp"…"` est vérifiée à la compilation
++         par rapport au classpath du compilateur ; cette erreur à l'exécution signifie donc que le
++         programme a été lancé avec un classpath différent.
+
+@ 0 1 0 1322e4f6dcefb4760732ce35e591decd
++ entry .Resource
 +   info
-+       construit un chargeur de classes qui définit à nouveau les classes de certains packages,
-+       sous un autre parent
++       une ressource sur le classpath, nommée par `cp"…"` et vérifiée à la compilation
 
-% 3 1 0 15f9758e8c9c6ef60c39144d267daeb3
+@ 0 4 0 0216cb89c6a6c14407ff92d4b5774bd9
++       Le given qui permet de lire une ressource avec `read[Data]`, `read[Text]`, ou comme tout type
++       décodable depuis un flux. Il nécessite un given `Classloader` et une
++       `Tactic[Truncation.Error | Classpath.Error]` : une ressource `cp"…"` a été vérifiée à la compilation,
++       mais le chargeur de classes du programme en cours d'exécution peut encore ne pas la posséder.
 
-@ 4 7 0 01c38f40d2ff058a15f4d9ad9c6489fd
-+       Une extension sur `Classloader`, propre à la JVM. `loader.transplant(List(t"verona"), parent)`
-+       donne un chargeur de classes qui définit chaque classe du package `verona`, et de ses
-+       sous-packages, à partir des octets que `loader` sert comme ressources, et prend toute
-+       autre classe dans `parent`. Les classes des packages sont préférées à celles que
-+       `parent` possède sous les mêmes noms, et chacune est lue lorsqu'elle est nécessaire pour
-+       la première fois. Une ressource de l'un des packages l'accompagne, tout comme celles que
-+       nomme `resources` ; aucune autre ressource de `loader` n'est visible.
+@ 0 4 0 1be4ec564584f0c202db9b2c5614ac37
++       Le chemin devrait commencer par `/`, puisqu'un chemin de classpath est toujours absolu ; la
++       macro tolère un chemin qui n'en a pas, mais le plan `Classpath` ne décode pas un tel texte.
++       L'interpolateur n'accepte aucune substitution `$` : le chemin doit être un littéral,
++       puisqu'il est vérifié à la compilation.
 
-@ 12 4 0 18f8525967787a7110fbc7ccf828d17e
-+       Elle déplace du code là où il doit être lié : une classe d'un package transplanté fait
-+       référence à ce que contient `parent`, et non à ce que contient `loader` sous les mêmes noms.
-+       Elle donne aussi à une partie d'un programme une copie qui lui est propre, à l'écart du
-+       reste, lorsque le programme est un unique JAR. C'est ainsi qu'Anthology exécute le
-+       compilateur Scala à l'écart de l'outil qui l'appelle.
+@ 0 5 0 170422ae4f0b2b47181e80b493dbe083
++       Le given `Addable` qui étend un classpath avec tout type de chemin. Le chemin est lu comme un
++       `Path on Local` et classé selon ce qui se trouve sur le disque : un répertoire, ou un chemin qui
++       n'existe pas, est un `Directory`, une archive ZIP est un `Jar`, et tout autre fichier est une
++       `Io.Error`. Une entrée déjà présente laisse le classpath tel quel. Il nécessite une
++       `Tactic[Path.Error]`, une `Tactic[Io.Error]` et une politique `DereferenceSymlinks` dans la portée.

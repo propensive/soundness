@@ -1,32 +1,10 @@
 jiku 2 language
 
-@ 0 9 0 051349002b84dfc208aeac58bbba68a3
-+         Error `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Es un fallo de
-+         la serialización y el despliegue en torno al código preparado, no del propio código; un
-+         bloque preparado que no compila lanza en su lugar `Compiler.Error`. El motivo es uno de los
-+         casos de `Rig.Error.Reason`. Un montaje que sabe más lo da como `detail`, un `Message`
-+         opcional que sigue al motivo: por qué no pudo arrancarse un proceso, o qué escribió antes de
-+         fallar.
-+     entry #reason   por qué falló la operación remota
-+     entry .Reason   por qué falló una operación remota: serialización, deserialización, preparación o invocación
-+         Un enum, cada uno de cuyos casos tiene un número que completa el código de error:
+@ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
++     Todo salvo `deleteOnShutdown` se exporta al paraguas `soundness`, y el paquete de elección `embeddings` se fusiona con
++     el propio del paraguas. `apoplexy.Executor` no se exporta a propósito, puesto que allí
++     colisionaría con `superlunary.Executor`; el `Executor` del paraguas es este.
 
-@ 0 7 0 05087e23c4db8e0807373f54996ebbe2
-+ entry .Jvm   el montaje que ejecuta el código despachado en un subproceso de JVM nuevo
-+     Un `Rig` cuyo `Target` es un `LocalClasspath` y cuyos valores cruzan como texto JSON: las clases
-+     preparadas se compilan en un directorio temporal, y cada despacho lanza
-+     `java -classpath … superlunary.Executor` con la entrada codificada en un archivo temporal, que
-+     puede ser de cualquier tamaño, y lee el resultado codificado de su salida estándar. Da un
-+     aislamiento completo a costa del tiempo de arranque de una JVM por llamada. Un subproceso que
-+     falla lanza `Rig.Error` con el motivo `Invocation`.
+% 0 1 0 1697ea80e34d0e1d1df2f31c0b891c1e
 
-@ 0 9 0 1bb3d213de90f509069a69abb378ddb2
-+       En `superlunary.jvm`; no es para uso directo. `main` carga la clase compilada
-+       `Generated$Code$From$Quoted`, la aplica a su primer argumento e imprime el resultado,
-+       suprimiendo cualquier otra salida estándar para que solo el resultado llegue al proceso padre.
-+       Cuando el primer argumento es `--input-file` (`Executor.InputFile`), la entrada es el
-+       contenido en UTF-8 del archivo que nombra el segundo: una línea de comandos no puede llevar
-+       una entrada grande. Este es el `Executor` del paraguas `soundness`; `apoplexy.Executor` no se
-+       exporta, para evitar la colisión.
-+   entry .run   aplica el código preparado a una entrada codificada y devuelve la salida codificada
-+   entry .main   ejecuta el código preparado sobre el primer argumento, imprimiendo solo su resultado
+% 0 1 0 003c4c0191d5769301ac72d22fa8f1e0

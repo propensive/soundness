@@ -1,10 +1,42 @@
 jiku 2 language
 
-% 0 3 0 07703b3febad64fa0797cb8f4e77562d
+@ 0 4 0 13285c7cab89fd101ca7b8e4f7d3af72
++ Anche il fallimento è tipizzato. Uno stato fuori dall'intervallo di successo, una connessione
++ che non si riesce a stabilire e un corpo di risposta che termina prematuramente sono errori
++ distinti. Un metodo che fa richieste dichiara gli errori che può sollevare. Una richiesta ha
++ anche bisogno della [capability] `Online` nell'ambito, così un metodo
++ che raggiunge la rete lo dice nella sua firma, e uno che non dovrebbe raggiungerla non può farlo.
 
-@ 2 5 0 0b0e1fa56f599e9a086be95c612f1c69
-+ `fetch` accetta un URL, e un metodo quando non è `GET`; `submit` accetta anche un corpo, e lo invia
-+ come `POST` a meno che non gli sia indicato un altro metodo. Ciascuno accetta le proprie
-+ intestazioni come `headers = List(…)`. L'URL dà alla richiesta il suo host e il suo percorso, e la
-+ connessione è sempre quella della sessione. Una richiesta costruita a mano, come `Http.Request`, si
-+ invia con `session.fetch(request)`.
+@ 0 10 0 1e920e1f8cc9485a0c195d534dbcde04
++ column  Parte di una richiesta
++ column  Come viene verificata
++ row  l'URL  un [interpolatore] `url"…"` lo convalida dove viene scritto
++ row  un'intestazione  un argomento con nome, il cui valore ha il tipo che quell'intestazione accetta
++ row  il corpo della richiesta  un valore tipizzato che fornisce il proprio `Content-Type`
++ row  il corpo della risposta  letto con `receive`, come il tipo indicato
++ row  uno stato di fallimento  un `Http.Error`, dichiarato dal metodo che può sollevarlo
++ row  una connessione fallita  un `Connect.Error`, dichiarato allo stesso modo
++ row  un corpo di risposta troncato  un `Truncation.Error`, sollevato se la connessione fallisce mentre il corpo viene letto
++ row  l'accesso alla rete  la capability `Online`, richiesta nell'ambito
+
+@ 0 3 0 17023f9f839704840e30af38bcc76bca
++ La lettura del corpo di una risposta può fallire a metà, prima che tutti i suoi dati siano stati
++ consegnati. In quel caso `receive` solleva un `Truncation.Error`, oppure un `Connect.Error` con
++ alcuni [backend](#errors). Può accadere qualunque sia il tipo con cui il corpo viene letto, non
++ solo quando viene letto come stream.
+
+@ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
++ Una richiesta fallisce in uno di tre modi, e ognuno è un errore di un tipo proprio:
+
+@ 0 1 0 023aaed691add21f09e4d3251af58a12
++ row  `Truncation.Error`  la connessione fallisce mentre il corpo viene letto  la quantità letta prima del fallimento, come `Memory`
+
+@ 0 2 0 11a99bf5175eddab0df486235785ccbe
++ Il backend `java.net.http` segnala un corpo di risposta troncato come `Truncation.Error`.
++ I backend socket, HTTP/2 e WASI lo segnalano invece come `Connect.Error`.
++
++ Sotto la [strategia] `throwUnsafely` importata sopra, ognuno di essi viene lanciato come eccezione. Un
++ metodo che non deve lanciare dichiara invece gli errori, con [`raises`][raises], e il suo chiamante
++ sceglie cosa farne; [Errori](errors.md) tratta le scelte.
+
+@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8

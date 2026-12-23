@@ -1,0 +1,95 @@
+jiku 2 language
+
+@ 0 10 0 19c48ceb3202abcf0024078a2413b53f
++     Tres caminos llevan de los bytes a un valor. El camino **derivado** analiza el árbol entero y
++     lo decodifica mediante `Decodable in Cbor`, derivado para cualquier case class o jerarquía
++     sellada. El camino **directo**, `Cbor.Parsable` y `Cbor.Printable`, consume los elementos
++     directamente del borde del analizador mediante un `Cbor.Reader`, o los escribe directamente
++     en un productor de bytes, sin construir ningún árbol; `Inlinable.parsable[T]` e
++     `Inlinable.printable[T]` generan tales instancias en tiempo de compilación,
++     `derives Cbor.Direct` genera ambas en un objeto compañero, e `import codecs.direct`
++     selecciona el códec generado para todo registro en el ámbito. Una tercera opción,
++     `import codecs.strict`, hace que un registro sin códec directo sea un error de compilación.
++     Sin ningún modo importado, un tipo toma el camino directo exactamente cuando tiene un
++     `Cbor.Parsable` o un `Cbor.Printable` propio, y el camino derivado en otro caso.
+
+@ 0 22 0 0a1e2077d6c876711e2b9f1103ec0bb6
++   entry #apply   el campo de un mapa por nombre, o el elemento de un array por índice
++       `cbor(t"name")` es el valor bajo la clave `name`, como un `Cbor`, o un `Cbor` cuya raíz
++       es `undefined` si el mapa no tiene esa clave (así, una cadena de búsquedas en campos
++       ausentes da `undefined` en lugar de fallar); buscar un campo en algo que no es un mapa
++       lanza `Cbor.Error` con `NotType(found, Map)`. `cbor(2)` es el tercer elemento de un array,
++       y lanza `NotType` con cualquier otra cosa.
++   entry #selectDynamic   `cbor.field`: una entrada de mapa por nombre, bajo `dynamicAccess.dynamicCbor`
++       La forma `Dynamic` de `#apply` con una clave de texto, disponible solo donde hay un
++       `(? >: Cbor) is Dynamical` en el ámbito —`import dynamicAccess.dynamicCbor` para todo un
++       ámbito, o un bloque `dynamically[Cbor]:` para una sola expresión—, de modo que un nombre de
++       campo mal escrito no pueda confundirse con un método donde no se pretendía el acceso
++       dinámico. Lanza `Cbor.Error` si el receptor no es un mapa.
++   entry #applyDynamic   `cbor.field(index)`: un elemento de un campo cuyo valor es un array
++       Bajo `dynamicAccess.dynamicCbor`, `cbor.values(1)` es el segundo elemento del array bajo
++       la clave `values`. Lanza `Cbor.Error` si el receptor no es un mapa o el campo no es un
++       array.
++   entry #updateDynamic   `cbor.field = value`: una copia con la entrada sustituida, añadida o eliminada
++       Bajo `dynamicAccess.dynamicCbor`, `person.age = 40` es un nuevo `Cbor` cuya entrada `age`
++       contiene la codificación de `40` (cualquier valor `Encodable in Cbor`;
++       `conversions.encodableToCbor` permite que también la acepte una asignación mediante
++       lente), añadida al final como entrada nueva si la clave no estaba. `person.age = Unset`
++       elimina la entrada. Ambas lanzan `Cbor.Error` con `NotType(found, Map)` si el receptor no
++       es un mapa.
+
+@ 0 8 0 04cc4932d91889281f51d4f747d2c57c
++         Error `↯/s.104.1`: _could not process the CBOR value because `reason`_, con el número
++         propio del `.Reason` como subnúmero del error. Lo lanzan `Cbor.Ast.parse` y todo `read[…]`
++         ante una entrada mal formada, con el desplazamiento absoluto en bytes en el que se encontró
++         el fallo —una entrada que se interrumpe a mitad de un valor indica el desplazamiento del
++         byte que debería haber seguido, los bytes sobrantes indican dónde empieza el excedente, y
++         un byte de cabecera reservado indica su desplazamiento y su valor—, y todo decodificador
++         ante un nodo de clase equivocada, un campo que falta o una clave de mapa que no es texto.
++         Para construirse necesita unos `Diagnostics` en el ámbito, como todo `fulminate.Error`.
+
+@ 0 3 0 0860d9d5a24221210b01687d58221862
++       entry #number   el número del motivo, de 1 a 11, que el error informa como su subnúmero
++       entry .communicable   representa cada motivo como su mensaje
++     entry .Primitive   las clases de nodo CBOR que nombra un error: lo que se encontró y lo que se esperaba
+
+@ 0 10 0 0c1f0fd307248ed510d5eb90b8be9c06
++         `Cbor.Parsable` es la contrapartida de análisis directo de `Decodable in Cbor`: donde un
++         decodificador recorre un árbol materializado, el `parse(reader)` de una instancia consume
++         elementos de datos directamente de la entrada a través de un `Cbor.Reader`, así que
++         `read[T in Cbor]` instancia el valor sin construir ningún árbol y solo retiene el
++         elemento que se está leyendo. Es la superficie opcional del camino directo: una
++         instancia explícita (`Cbor.Parsable(reader => …)`), una generada en tiempo de
++         compilación por `Inlinable.parsable[T]`, una generada en el objeto compañero por
++         `derives Cbor.Direct`, o `import codecs.direct` para todo registro en el ámbito. Sin una
++         de ellas, ninguna lectura cambia de comportamiento. Un tipo de campo sin instancia hace
++         de puente mediante `.fromDecodable`, que analiza el subárbol del campo y lo decodifica.
+
+@ 0 1 0 0fae97bc4d2d59aa1dfcb24796129412
++ entry .Inlinable   el generador de código en tiempo de compilación para los códecs directos: `Inlinable.parsable[T]` e `Inlinable.printable[T]`
+
+@ 0 15 0 0e5bb7b7e08ceb39146cd02ea256dc4f
++   entry .parsable   genera un `Cbor.Parsable` monomórfico para una case class o una suma discriminada por clave
++       `Inlinable.parsable[T]` es una macro: un analizador compuesto a través de instancias de
++       `Inlinable` en tiempo de compilación, con los registros anidados, los bucles de
++       colecciones, el despacho de variantes y los analizadores de hoja personalizados
++       integrados todos en uno. Un tipo que el generador no puede construir —una suma sin
++       `breviloquence.staged`, un tipo sin campos que pueda leer— es un error de compilación que
++       nombra el tipo.
++   entry .printable   genera un `Cbor.Printable` monomórfico para una case class o una suma discriminada por clave
++       La contrapartida de escritura de `.parsable`, compuesta a través de las mismas
++       instancias: un impresor que escribe el valor directamente en un productor de bytes, y
++       produce exactamente los bytes de la codificación derivada. Un campo cuya instancia no
++       imprime (`#prints` es `false`) se escribe a través de su costura `Encodable in Cbor`.
++   entry .derived   la instancia estructural para una case class, por reflexión cuando se genera su código
++       `Inlinable.derived[T]` no necesita una macro propia: el `Lucid[T]` llega con la llamada a
++       `parse` o a `write`. Es lo que `derives Inlinable.ForCbor` coloca en un objeto compañero.
++   entry .Generates   evidencia de que el generador construye el códec de un tipo estructuralmente, como registro
+
+@ 0 5 0 111d0f0bb24c93191befa6df6dea39f7
++       El acceso dinámico a miembros de un `Cbor` está condicionado por un
++       `(? >: Cbor) is Dynamical`, para que un nombre de método mal escrito no pueda
++       convertirse en silencio en una búsqueda en un mapa donde no se pretendía ninguna.
++       `import dynamicAccess.dynamicCbor` lo concede al resto de un ámbito; un bloque
++       `dynamically[Cbor]:` lo concede a una expresión. El given `Cbor.lens` necesita la misma
++       evidencia.

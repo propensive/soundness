@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 4 0 0580b036d8277bc6065b160c5a2f7229
++     La bibliothèque vérifie aussi les identifiants de la finance : un `Isin`, l'identifiant
++     international d'un titre, est validé avec son chiffre de contrôle à la compilation par
++     `isin"…"` ou à l'exécution par `Isin(…)`, et `Luhn` calcule et vérifie le chiffre de Luhn
++     utilisé par les numéros de carte.
+
+@ 0 3 0 1b5f3a7c7a681c2607d91e64975c22e2
++     `isin"…"` vérifie un littéral à la compilation ; `Isin(text)` en vérifie un à
++     l'exécution, en levant `Isin.Error`. Un `Isin` s'inspecte sous la forme de
++     l'interpolateur qui le produirait, `isin"US0378331005"`.
+
+@ 0 5 0 015bbc0282b6710e017599ecb46544bf
++       La taxe est le principal multiplié par le taux, arrondi à l'unité divisionnaire la plus proche (au demi
++       supérieur) : vingt pour cent de 2,94 £, soit 0,588 £, donnent 0,59 £. Les prix d'une même devise
++       s'additionnent, se soustraient et s'opposent, composante par composante, et se divisent par un `Double` (un
++       given anonyme dans l'objet compagnon). Un prix s'affiche comme son montant `#inclusive`, dans le
++       `Currency.Style` de la portée ; on affiche `#principal` ou `#tax` pour le montant hors taxe, ou la taxe seule.

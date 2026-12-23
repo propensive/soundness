@@ -1,233 +1,122 @@
 jiku 2 language
 
-@ 0 21 0 12398481777c779f13b895d4aa7de9f1
-+     - `telekinesis.core` – model (`Http` i wszystko w nim), klasy typów `Postable`,
-+       `Receivable`, `Servable`, `Fetchable` i `Directive`, rozszerzenia `fetch` i `submit`,
-+       `Auth`, `Cookie`, `Session`, `Context`, `Parameter`, `Submission`, `Connect.Error` oraz
-+       pakiety wyboru `httpRedirections`, `queryParameters` i `construables`. Niezależny od
-+       platformy; logika klienta (przekierowania, logowanie) znajduje się tutaj i deleguje
-+       łącze do `Http.Backend`.
-+     - `telekinesis.forms` – `Orchestrate`/`orchestrate` i `Submission#form`: pełny obieg
-+       formularza przedstawiony za pomocą HTML-a biblioteki honeycomb i widżetów biblioteki
-+       legerdemain.
-+     - `telekinesis.sockets` – `httpBackends.soundnessHttp`, backend, który mówi kodekiem
-+       przesyłowym HTTP/1.1 bezpośrednio przez gniazda biblioteki coaxial (JVM i Scala Native),
-+       z pulą połączeń keep-alive; na JVM jego ścieżka `https` negocjuje HTTP/2 przez ALPN.
-+     - `telekinesis.jvm` – `httpBackends.javaNetHttp` nad `java.net.http` oraz klient gniazd
-+       domeny Uniksa (`udsFetchable`, `udsHttpClient`, `requestTransmissible`).
-+     - `telekinesis.http2` – warstwa HTTP/2 (tylko JVM): `Http2` z jego `Connection`,
-+       `Stream`, `Frame`, `Event` i `Error`, kodeki `Hpack` i `Hpack.Huffman`, `Http2.FrameReader` i
-+       `PseudoHeaders`, implementacje `Http.Session` oraz given `httpUrlSessional`, który
-+       otwiera sesję na URL-u (`url.session: session ?=> …`). Każdy ma własną stronę.
-+     - `telekinesis.wasi` – `httpBackends.wasiHttp`, backend nad `wasi:http` dla komponentu
-+       Wasm, `WasiHttpServer` do serwowania z takiego komponentu oraz `wasiApis.wasiHttpApi`.
+@ 0 2 0 1c3cc9276d996dee1acf94620d59bc39
++     Wszystko poza `FlowWindow` i `WasiHttpServer` jest eksportowane do modułu zbiorczego
++     `soundness`, gdzie pakiety wyboru łączą się z jego własnymi.
 
-@ 0 16 0 009d0d52896b71561b0967029670aae5
-+         i `ServerError` (5xx). `Http.Status#category` podaje klasę statusu, którą
-+         `Receivable` sprawdza przed odczytem treści i która decyduje, na jakim poziomie
-+         `Http.Client` loguje odpowiedź.
-+     entry #code   kod liczbowy, `200`
-+     entry #description   fraza przyczyny, `OK`
-+     entry #category   `Http.Status.Category` statusu, wyznaczona z jego pierwszej cyfry
-+     entry #apply   `Http.Ok(headers, body)`: odpowiedź z tym statusem
-+         Odpowiedź w wersji `1.1` z danymi nagłówkami i `Http.Body`; wynik zachowuje to, co
-+         przechwytuje treść.
-+   entry .Category   `Http.Status.Category`, eksportowane do `Http`
-+       To samo wyliczenie co `Http.Status.Category`, osiągalne jako `Http.Category` dzięki
-+       eksportowi składowych `Http.Status`.
-+   entry .emptyBody   świeży, od razu pusty strumień treści żądania
-+       `Http.emptyBody()` to `Stream[Data] over Credit` bez zawartości, budowany na nowo przy
-+       każdym wywołaniu, tak by `Stream.Source` treści żądania, który go zwraca, mógł zostać ponownie
-+       zmaterializowany (dla przekierowania lub logowania), jak wymaga tego kontrakt `Stream.Source`.
+% 0 1 0 07bbfde28e7ded00102ba98045f55b8d
 
-% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+@ 0 3 0 1ab0e6f7e9e5678c061dffea6eb6f89e
++           Błąd `↯/s.103.2`: _could not parse HTTP request because `reason`_, zgłaszany przez
++           `.parse` i `.parseHead`. Przyczyny, numerowane od `↯/s.103.2.1` do `↯/s.103.2.5`,
++           wymieniono pod `Reason`.
++       entry .Reason   dlaczego żądania nie udało się sparsować
 
-@ 0 6 0 1c46e51132c073421d04abbd520d85b3
-+         Wyliczenie z trzema przypadkami. `Flowing(source: Stream.Source[Data]^)` to treść
-+         wytwarzana na żądanie przez `Stream.Source`, który może przy każdym zapytaniu utworzyć
-+         świeży strumień (treść żądania może zostać wysłana więcej niż raz, po przekierowaniu)
-+         lub, dla odpowiedzi odczytywanej z żywego połączenia, ponownie pożyczyć jeden
-+         strumień, który wznawia od miejsca, w którym zatrzymał się ostatni czytający.
-+         `Fixed(data)` to treść, której bajty są już w ręku, a `Empty` nie ma żadnych. Treść
-+         `Fixed` lub `Empty` jest czysta; treść `Flowing` zachowuje to, co przechwytuje jej
-+         źródło.
+@ 0 5 0 0ef475bbc01beccf0b83ea89179c9498
++           Błąd `↯/s.103.1`: _could not parse HTTP response because `reason`_, zgłaszany przez
++           `.parse` i `.parseHead`. Przyczyny to `Expectation(expected, found)` (`↯/s.103.1.1`,
++           _`found` was found when `expected` was expected_: bajty nie zaczynały się od
++           `HTTP/` lub wiersz nie kończył się CRLF) oraz `Status(value)` (`↯/s.103.1.2`, _the HTTP
++           status code `value` was invalid_). Klienci oparci na gniazdach przekładają go na
 
-@ 0 5 0 090531a93405f6701959afa85553efa4
-+         Żądanie w postaci, w jakiej klient je wysyła i serwer je odbiera. Buduje się je
-+         bezpośrednio (`Http.Request(method, version, host, target, headers, body)`, gdzie
-+         treścią jest `Stream.Source[Data]`, który przy każdym wywołaniu tworzy świeży strumień) lub
-+         parsuje z połączenia za pomocą `.parse`. Makra `fetch` i `submit` budują je z URL-a i
-+         jego nazwanych argumentów nagłówków.
+@ 0 9 0 05b3c560cf5029b011ab725251448359
++         Błąd `↯/s.103.5`: _the TCP connection failed because `reason`_, zgłaszany przez każdy
++         `Http.Backend` i `Http.Client`, więc `fetch` lub `submit` wymaga
++         `Tactic[Connect.Error]` w zasięgu. Przyczyny, ponumerowane od `↯/s.103.5.1` do `↯/s.103.5.5`, są
++         zestawione w tabeli pod `Reason`. Awaria TLS jest odróżniana od awarii sieci, a jej
++         własna `Connect.Error.Reason.Ssl.Reason` mówi, na którym etapie nastąpiła; wygasły
++         certyfikat, certyfikat dla niewłaściwego hosta, certyfikat unieważniony lub wadliwy
++         zestaw szyfrów są odrzucane już przy uzgadnianiu, a nie przyjmowane z ostrzeżeniem. Gdy
++         trzeba połączyć się z hostem, którego certyfikatu nie da się zweryfikować, pozwala na to
++         – jawnie – złagodzona `TlsAcceptance` w zasięgu.
 
-@ 0 33 0 049961386c15d7d7006ba660f0301ebb
-+       entry .communicable   przedstawia każdą przyczynę jako komunikat
-+       entry #reason   `Http.Request.Error.Reason`
-+     entry #method   metoda
-+     entry #version   wersja protokołu
-+     entry #host   host, do którego adresowane jest żądanie, z jego nagłówka `Host`
-+     entry #target   cel żądania tak, jak zapisano: ścieżka i zapytanie, jeśli jest
-+     entry #textHeaders   każde pole nagłówka, w kolejności, jako `Http.Header`
-+     entry #body   treść jako `Stream.Source[Data]`: wywołanie daje świeży strumień
-+         `request.body()` tworzy strumień (wymagając `Tactic[Truncation.Error]`); dla
-+         sparsowanego żądania pożycza resztę wejścia, więc należy go odczytać raz lub
-+         zastosować `memoize`.
-+     entry #request   samo żądanie, dla odbiorcy funkcji kontekstowej handlera
-+     entry #path   ścieżka celu jako `Path on Www`, zakorzeniona w `%`
-+         `location` zdekodowane jako `Path on Www under %.type`, typ ścieżki URL-a, tak by
-+         segmenty można było dopasowywać wzorcami `/`.
-+     entry #on   pełny URL żądania przy danym originie: `request.on(origin)`
-+         `Url[scheme](origin, target)` dla `Origin["http"]` lub `Origin["https"]`; to, co klient
-+         loguje w `Http.Event.Send`.
-+     entry #query   parametry zapytania, z URL-a i treści zakodowanej jako formularz razem
-+         `Query` części `?…` celu oraz treść zdekodowana jako
-+         `application/x-www-form-urlencoded`, gdy `Content-Type` mówi, że nią jest. Odczyt
-+         treści wymaga `Tactic[Truncation.Error]`; `Parameter` odczytuje jedno jej pole.
-+     entry #location   cel bez zapytania: `/path` z `/path?q=1`
-+     entry #headers   typowany dostęp do nagłówków po nazwie: `request.headers.contentType`
-+         Selektor dynamiczny: `request.headers.accept`, `request.headers.cookie`,
-+         `request.headers.contentLength` to każdorazowo `List` wartości danego pola,
-+         zdekodowanych do typu deklarowanego przez `Directive` o tej nazwie (`MediaType`,
-+         `List[Cookie.Value]`, `Memory`), przez jego `Decodable in Text`. Nazwa w camelCase jest
-+         zamieniana na nazwę pola w kebab-case.
-+     entry #contentType   nagłówek `Content-Type` jako `MediaType` lub `Unset`
-+     entry #textCookies   ciasteczka żądania jako `Map` z nazwy do wartości
-+         Parsowane z nagłówka `Cookie`; `Cookie#apply()` odczytuje jedno z nich zdekodowane do
-+         jego typu.
-+   entry .Backend   transport, który wysyła jedno żądanie i zwraca odpowiedź
+@ 0 6 0 06c0f14d0e0fe8b70e7d9883096542f9
++ entry .udsHttpClient   `Http.Client onto Uds`: jedno żądanie, jedna odpowiedź, przez gniazdo
++     W `telekinesis.jvm`. Serializuje żądanie przez `requestTransmissible`, parsuje
++     odpowiedź przez `Http.Response.parse` i nie podąża za przekierowaniami. Wymaga
++     `Tactic[Truncation.Error]` i `Tactic[Connect.Error]`: `Socket.Error` jest odwzorowywany
++     na `Connect.Error` według przyczyny, a zniekształcona odpowiedź to
++     `Connect.Error(Connect.Error.Reason.Unknown)`. Given najwyższego poziomu, importowany po
++     nazwie.
 
-% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+@ 0 1 0 1f9a15c6b52446eb142297f2d4f8cffb
++         label Zserializowana: dziewięciobajtowy nagłówek ramki, a potem blok
 
-% 0 2 0 19b0062fb94d48071391f41d965a0cf7
-
-@ 0 12 0 00f5cc5620a56594145b7111f8226068
-+     entry #fetch   wysyła żądanie przez połączenie sesji i zwraca odpowiedź
-+         Wymaga `Tactic[Connect.Error]`. Wynik zachowuje sesję oraz żądanie, które może przechwytywać
-+         swoją treść. `fetch(endpoint, method, headers)` to forma skrócona, dla dowolnego punktu
-+         końcowego `Fetchable`, takiego jak URL: tworzy żądanie, które tworzy `endpoint.fetch()`,
-+         czyli `GET` bez nagłówków, o ile nie zostaną podane, i wysyła je przez tę sesję. Punkt
-+         końcowy nadaje żądaniu tylko host i cel; połączenie jest połączeniem sesji, niezależnie od
-+         tego, jakie źródło wskazuje punkt końcowy.
-+     entry #submit   wysyła ładunek do punktu końcowego przez połączenie sesji
-+         `submit(endpoint, payload, method, headers)` tworzy żądanie, które tworzy
-+         `endpoint.submit()(payload)`: `POST`, o ile nie podano innej metody, którego treść i
-+         `Content-Type` pochodzą z `Postable` ładunku. Wymaga `Tactic[Connect.Error]`.
-+   entry .Connection   jedna trwająca wymiana żądanie–odpowiedź, tak jak widzi ją handler serwera
-
-@ 0 3 0 0b96cc78725a1947041db3a231c9d743
-+       `Connection#fetch` robi to wszystko dla `Http.Request`, a `Http2.FrameReader` i
-+       `Hpack#decode` są operacjami odwrotnymi po stronie odbiorczej. Server push nie jest
-+       obsługiwany (`SETTINGS` klienta go wyłączają), a `PUSH_PROMISE` od drugiej strony jest
-+       ignorowane.
-
-% 0 1 0 0bf6445870655bc9022ad6be00a1268b
-
-!         A program speaking the protocol by hand sends `frame.serialize` on a `Duplex` and reads
-!         with a `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
-!     refer telekinesis.Http2.FrameReader
 @ 0 3 0 1f823da14d55e7370be654740919e2ab
 +         Program mówiący protokołem ręcznie wysyła `frame.serialize` na `Duplex` i czyta za
 +         pomocą `Http2.FrameReader`, który składa ramki z dowolnych porcji z gniazda.
 +     refer telekinesis.Http2.FrameReader
 
-@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
-+         _the HTTP/2 operation failed because `reason`_. Zgłaszany przez `Frame.decode`,
-+         `Http2.FrameReader`, `Hpack#decode`, `Hpack.Huffman.decode` i `PseudoHeaders` przez
-+         `Tactic[Http2.Error]` oraz przez `Connection#fetch` dla wymiany, którą prowadzi.
-+         Wewnątrz demona czytającego połączenia błąd likwiduje to jedno połączenie zamiast się
-+         wydostawać; sesja `https` raportuje go jako `Connect.Error`.
-+     entry .Reason   dlaczego operacja HTTP/2 się nie powiodła
+@ 0 14 0 1e13f10c762c11f3115b97b66cf05404
++     entry .decode   dekoduje jedną ramkę z bajtów od danego przesunięcia, zwracając ją i przesunięcie tuż za nią
++         `Frame.decode(data, offset)` odczytuje dziewięciobajtowy nagłówek pod `offset` i
++         zadeklarowany przez niego ładunek, który musi już być w całości obecny: nagłówek lub
++         ładunek wychodzący poza koniec `data` zgłasza `Http2.Error` z przyczyną `Truncated`, a
++         złe dopełnienie lub ładunek `SETTINGS`, który nie jest wielokrotnością sześciu
++         bajtów, zgłasza błąd z przyczyną `Protocol`. Identyfikator typu nieznany silnikowi
++         staje się `Frame.Ignored`. Wynikiem jest ramka i przesunięcie następnej, więc bufor
++         z kilkoma ramkami dekoduje się iteracyjnie.
++     entry #stream   strumień, do którego należy ramka; `0` dla `SETTINGS`, `PING` i `GOAWAY` na poziomie połączenia
++     entry #serialize   ramka jako bajty, łącznie z nagłówkiem
++         Dziewięciobajtowy nagłówek – długość ładunku, identyfikator typu, flagi wynikające z
++         pól (`END_STREAM`, `END_HEADERS`, `ACK`) i identyfikator strumienia – a po nim
++         ładunek. Serializacja ramki `Ignored` to panika: istnieje ona tylko po to, by ją
++         odrzucić.
++   entry .FrameType   typy ramek modelowane przez silnik, każdy z identyfikatorem przesyłowym
 
-@ 2 1 0 11db7d113b15813e09cae1b96a84a052
-+   entry .FrameReader   składa całe ramki HTTP/2 ze strumienia bajtów, który przychodzi w dowolnych porcjach
+@ 0 5 0 1c612b6d513f5b0d07c3a4b74cdef321
++       Kodek to stanowa zdolność na wyłączność: `Hpack()` zwraca `Hpack^`, a `#decode` jest
++       metodą aktualizującą. Należy go przechowywać w zmiennej lokalnej lub
++       przekazywać jako parametr typu `Hpack^` i nie wywoływać go z domknięcia ani lokalnej
++       `def`, które go przechwytują – przechwycona referencja jest tylko do odczytu i
++       wywołanie zostaje odrzucone – i dlatego też kodek należy do dokładnie jednego demona
++       czytającego lub piszącego.
 
-% 3 1 0 16b55f1caab083f21ac659dd2fb915c6
+@ 0 6 0 0ac88aa25bee4d2b05d51923852b3afd
++       Koder jest celowo prosty i nie przechowuje stanu: pole, które tablica statyczna zawiera
++       w całości, wychodzi jako jej jednobajtowy indeks, a każde inne jako literał bez
++       indeksowania, z nazwą jako indeksem tam, gdzie tablica statyczna ją ma, a małymi literami
++       tam, gdzie nie. Napisy nie są kodowane kodem Huffmana, a tablica dynamiczna nigdy nie jest
++       używana, więc blok jest większy, niż zrobiłby go dostrojony koder. Pseudonagłówki
++       musi umieścić przed zwykłymi polami wywołujący, tak jak robi to `PseudoHeaders`.
 
-@ 4 6 0 1fc8abf57fc0c53b1f4d201d559f8ca0
-+         Gniazdo dostarcza bajty w takich porcjach, jakie tworzy sieć, a ramka może obejmować
-+         kilka porcji albo dzielić jedną z innymi. `Http2.FrameReader(source)` przejmuje na własność
-+         `Stream[Data] over Credit` – `source` z `Duplex` – buforuje to, co odczytał, i
-+         napełnia bufor, aż obecne będą zarówno dziewięciobajtowy nagłówek ramki, jak i jej
-+         zadeklarowany ładunek, więc `#next` zwraca po jednej zdekodowanej `Frame`, a `Unset`
-+         przy czystym końcu strumienia. To jedyny czytnik połączenia: stanowa zdolność na
-+         wyłączność, która konsumuje przekazany jej endpoint, jak parser.
+@ 0 26 0 126cf7845238c71412454151eea6113c
++     entry .static   61 pól tablicy statycznej, indeks 1 w elemencie 0
++         `:authority`, `:method` `GET` i `POST`, `:path` `/` i `/index.html`, `:scheme`
++         `http` i `https`, siedem typowych wartości `:status` oraz standardowe nazwy nagłówków
++         z pustymi wartościami, w kolejności z RFC.
++     entry #size   bieżący rozmiar tablicy dynamicznej w bajtach, suma rozmiarów jej wpisów
++     entry #capacity   limit bajtów tablicy dynamicznej
++     entry #resize   ustawia limit bajtów, usuwając najstarsze wpisy, aby się zmieścić: aktualizacja rozmiaru tablicy dynamicznej
++     entry #add   wstawia pole na początek tablicy dynamicznej, usuwając najstarsze, aby zmieścić się w limicie
++         Pole większe niż cała tablica opróżnia ją i samo nie jest zapisywane, jak określa RFC.
++     entry #lookup   pole pod indeksem liczonym od 1: statyczne dla 1–61, potem dynamiczne; `Unset` poza zakresem
++   entry #decode   dekoduje blok nagłówków na pola, aktualizując tablicę dynamiczną zgodnie z poleceniami bloku
++       Odczytuje kompletny blok – ładunek ramki `HEADERS` albo jej i jej ramek
++       `CONTINUATION` połączonych razem – jako `List[Hpack.Entry]`, w kolejności. Pola
++       indeksowane są rozwiązywane przez tablicę, literały z indeksowaniem przyrostowym są do
++       niej dodawane, literały bez indeksowania i nigdy nieindeksowane – nie, a aktualizacja
++       rozmiaru tablicy dynamicznej zmienia jej rozmiar. Wymaga `Tactic[Http2.Error]`:
++       `BadIndex` dla indeksu, którego tablica nie ma, `BadInteger` dla liczby całkowitej
++       dłuższej niż 28 bitów, `BadHuffman` dla niepoprawnego napisu Huffmana i `Truncated`
++       dla urwanego bloku. Metoda aktualizująca: kodek musi być trzymany na wyłączność.
++   entry #encode   koduje pola jako blok nagłówków, każde jako indeks statyczny albo literał bez indeksowania
++       Odwrotność `#decode`: pole, które tablica statyczna zawiera w całości, jest zapisywane
++       jako jej indeks, a każde inne jako literał bez indeksowania, z surowymi napisami, więc
++       żadna tablica dynamiczna nie jest używana ani zmieniana, ani kodeka, ani dekodera. Pola
++       są zapisywane w podanej kolejności, więc pseudonagłówki muszą być pierwsze. Nie czyta
++       żadnego stanu, więc nie jest metodą aktualizującą.
 
-% 11 5 0 0ee3d740ae3470a21c49c6cf87a2df94
-
-% 17 1 0 1a271d160e33dafb0f3ad9408465ad72
-
-% 18 1 0 14ce2b66471addfa081351b83abc6b67
-
-% 19 1 0 1f0afec15ebe08121441e15ff9a956c7
-
-% 20 1 0 0962faf878bcc2e7047fe066701deab5
-
-% 22 1 0 187a2a39def5246c01fcb1f7c3be6da9
-
-% 23 1 0 1a8c0b18bb539fd60f18267bbcd9b6d1
-
-% 24 1 0 067c3b50b4146d560816be759ba36ed6
-
-% 26 1 0 0244ca409d5100cd0d443432d0bf8584
-
-% 27 1 0 146deb731c39fce50ba6f00fc25bae7f
-
-@ 29 2 0 045c04409a4289020245ce899dcbb47e
-+         Serwer odczytuje 24-bajtową preambułę połączenia klienta przez `#expectPreface` przed
-+         pierwszym `#next`. W zasięgu musi być `Buffering`, który ustala rozmiar odczytów.
-
-% 31 1 0 16080ca2674db71e187bc19afb463a52
-
-% 32 1 0 1656fa92347cff6617d0d285597698ac
-
-@ 33 14 0 1fb6b442402447521e48cd8bef2f8060
-+     entry .apply   czytnik nad endpointem pobierania, który konsumuje: `Http2.FrameReader(duplex.source)`
-+         Przyjmuje endpoint przez `consume`, więc wywołujący rezygnuje z własnego korzystania z
-+         niego: czytnik jest teraz jego jedynym czytelnikiem. Wymaga `Buffering` w zasięgu.
-+         Wynikiem jest `Http2.FrameReader^`, świeża zdolność na wyłączność.
-+     entry #expectPreface   konsumuje i sprawdza preambułę połączenia przed pierwszą ramką
-+         `reader.expectPreface(preface)` odczytuje dokładnie `preface.length` bajtów i je
-+         porównuje: niezgodność albo koniec strumienia w ich obrębie zgłasza `Http2.Error` z
-+         przyczyną `Protocol` _bad connection preface_. Pierwszy odczyt w roli serwera na nowym
-+         połączeniu, z preambułą klienta `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`. Metoda
-+         aktualizująca.
-+     entry #next   następna cała ramka albo `Unset` przy czystym końcu strumienia
-+         Blokuje, napełniając endpoint, aż zbuforowany będzie nagłówek ramki i jej
-+         zadeklarowany ładunek, po czym dekoduje je przez `Http2.Frame.decode`. Strumień
-+         kończący się po nagłówku, ale przed kompletnym ładunkiem, zgłasza `Http2.Error` z
-+         przyczyną `Truncated`; strumień kończący się między ramkami to `Unset`. Wymaga
-+         `Tactic[Http2.Error]`. Metoda aktualizująca.
-
-% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
-
-!   entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
-!     detail
-!         The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
-!         symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
-!         a program needs it directly only to speak HPACK by hand.
 @ 0 5 0 1ba892b83795910c0d49e1b860ef7e14
 +   entry .Huffman   kod Huffmana HPACK: kompresuje i dekompresuje napisy bloku nagłówków
 +     detail
 +         Kod kanoniczny z RFC 7541, dodatek B, nad 256 wartościami bajtów i symbolem końca
-+         napisu. `Hpack` używa go dla każdej nazwy i wartości, gdy jest krótszy niż surowe
-+         bajty; program potrzebuje go bezpośrednio tylko do ręcznego mówienia HPACK.
++         napisu. `Hpack` dekoduje nim napisy, które zakodowała druga strona, a własnych nie
++         koduje; program potrzebuje go bezpośrednio tylko do ręcznego mówienia HPACK.
 
-% 0 4 0 193ad241936ab69c163ca7ec52f37442
-
-!         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
-!         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
-!         ```
-!     refer telekinesis.Hpack
-!     entry .encode   Huffman-codes bytes, padding the final byte with one-bits
-!         Most-significant bit first, with the last partial byte padded with the leading bits of the
-!         end-of-string symbol, as the RFC requires. Never fails.
-!     entry .decode   decodes a Huffman-coded string back to its bytes
-!         Walks the bits against the code table, accepting and discarding the trailing padding.
-!         Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
-!         bits matching no symbol, or for padding which is eight bits or more or not all ones. The
-!         decoder is a linear scan of the table per bit, so it is correct rather than fast.
 @ 0 12 0 042905e107c010541acb5a4a65d93e85
-+         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
-+         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
 +         ```
 +     refer telekinesis.Hpack
 +     entry .encode   koduje bajty kodem Huffmana, dopełniając ostatni bajt jedynkami
@@ -237,35 +126,5 @@ jiku 2 language
 +         Przechodzi po bitach względem tablicy kodów, akceptując i odrzucając końcowe
 +         dopełnienie. Wymaga `Tactic[Http2.Error]`, zgłaszanego z przyczyną `BadHuffman` dla
 +         ciągu ponad 30 bitów niepasującego do żadnego symbolu albo dla dopełnienia, które ma
-+         osiem lub więcej bitów albo nie składa się z samych jedynek. Dekoder skanuje tablicę
-+         liniowo dla każdego bitu, więc jest poprawny, a nie szybki.
-
-@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
-+   entry .request   blok nagłówków żądania: jego cztery pseudonagłówki, a potem jego nagłówki małymi literami
-+       `PseudoHeaders.request(request, scheme, authority)`. `Http.Request` nie niesie ani
-+       swojego schematu, ani authority, do którego jest wysyłane, więc podaje się oba:
-+       `:method` z metody żądania, `:scheme` w podanej postaci, `:authority` w podanej postaci
-+       (przeglądarka pomija domyślny port, jak w `localhost` zamiast `localhost:443`),
-+       `:path` z celu żądania, a potem każdy nagłówek z nazwą zamienioną na małe litery.
-+       Wywołuje ją `Http2.Connection#fetch`.
-+   entry .response   `Http.Response` ze zdekodowanego bloku odpowiedzi i strumienia treści
-+       `PseudoHeaders.response(headerBlock, body)`: `:status` wybiera `Http.Status`, pozostałe
-+       pseudonagłówki są odrzucane, a pozostałe pola stają się nagłówkami odpowiedzi; treść to
-+       płynąca `Http.Body` nad podanym łańcuchem bloków bajtów. Zgłasza `Http2.Error` z
-+       przyczyną `Protocol`, _missing :status_, gdy blok nie ma `:status` albo ma taki, który
-+       nie jest znanym kodem statusu.
-+   entry .requestOf   `Http.Request` ze zdekodowanego bloku żądania i źródła treści
-+       `PseudoHeaders.requestOf(headerBlock, body)`: `:method` i `:path` stają się metodą i
-+       celem, `:authority` staje się hostem (z usuniętym portem, jak dla nagłówka `Host`
-+       HTTP/1.1), pozostałe pseudonagłówki są odrzucane, a pozostałe pola stają się
-+       nagłówkami żądania; wersja to 2.0. Treść to `Stream.Source[Data]`, które żądanie przejmuje na
-+       własność, zwykle nad przychodzącymi ramkami `DATA` strumienia. Wymaga
-+       `Tactic[Http2.Error]`, zgłaszanego z przyczyną `Protocol` dla bloku bez `:authority`,
-+       `:path` lub `:method` albo takiego, którego `:authority` nie jest hostem. Odwrotność
-+       `.request` w roli serwera.
-+   entry .entries   blok nagłówków odpowiedzi: najpierw `:status`, potem jej nagłówki małymi literami, bez tych specyficznych dla połączenia
-+       `PseudoHeaders.entries(response)`: `:status` jako cyfry kodu statusu, potem każdy
-+       nagłówek małymi literami, z usunięciem `connection`, `keep-alive`,
-+       `transfer-encoding`, `upgrade` i `proxy-connection`, których HTTP/2 zabrania.
-+       Odwrotność `.response` w roli serwera; blok, który wysyła
-+       `ServerConnection#sendHeaders`.
++         osiem lub więcej bitów albo nie składa się z samych jedynek. Dekoder jest automatem
++         stanów, który pobiera wejście po pół bajta naraz.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0e49ff54ee4d56ad035862068c121f7e
++ Chacune des 149 bibliothèques est censée avoir un seul objectif qui puisse être nommé. Un
++ utilisateur qui a besoin de JSON doit obtenir JSON, et non un framework de test ou un lecteur de
++ PDF par le biais d'une dépendance oubliée. Des frontières nettes gardent les applications petites,
++ les builds rapides, et chaque bibliothèque assez petite pour qu'on puisse l'avoir en tête.

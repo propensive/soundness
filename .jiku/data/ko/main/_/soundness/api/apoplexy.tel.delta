@@ -1,7 +1,19 @@
 jiku 2 language
 
-@ 0 4 0 1499814d37b32bc40c4cfb0b34f9b755
-+         `Api.Body`는 두 케이스의 열거형입니다. `Empty`는 본문 없는 요청으로, `Api.Request`의
-+         기본값입니다. `Content(mediaType, spring)`은 명세가 선언한 `MediaType`과
-+         `Stream.Source[Data]`의 본문이며, 이 스프링은 요청을 보낼 때마다 바이트를 새로 내놓으므로
-+         재시도한 요청이 이미 소진된 스트림에서 보내지지 않습니다.
+@ 0 13 0 12c037e027bc1a7b0e4f9073cd305027
++     응답 본문이 어떻게 값이 되는지는 그 **미디어 타입**이 결정합니다. 명세는 각 본문의 미디어
++     타입을 지정하고, `gesticulate.Construable` given(`("application/json"
++     is Construable to Json)`, `("image/png" is Construable to (Raster in Png))`)은 그것을 담는
++     Soundness 타입을 지정합니다. 이런 대응은 모두 `construables` 계열의 given이며, 형식 자신의
++     라이브러리(JSON은 `jacinta.http`, XML은 `xylophone.http`, 래스터 형식은 `hallucination`,
++     일반 텍스트와 옥텟 스트림은 `gesticulate`, …)가 선언하고, `import soundness.*`는 given을
++     임포트하지 않으므로 **이름으로 임포트합니다**. 의도적인 선택 없이는 아무것도 해석되지
++     않으며, 스코프 안의 어떤 것도 미디어 타입을 해석하지 않는 응답은 컴파일 타임 경고와 함께
++     날것의 `Http.Response`로 읽힙니다. 요청 본문은 캐리어의 `telekinesis.Postable`이 쓰며,
++     이것도 마찬가지로 `postables`에서 이름으로 임포트합니다. `Conformant` 타입클래스가 둘을
++     잇습니다. `call[T]()`는 캐리어를 읽고 그로부터 `T`를 디코딩하므로, `Decodable in Json`을
++     가진 어떤 `T`든 JSON 응답에서 요청할 수 있습니다.
+
+@ 0 2 0 08f00b6baab0fc44048a4bf8e8449b4d
++         오류 `↯/s.135.1`: _the OpenAPI document was not valid because `reason`_. 다섯 가지 사유
++         중 하나를 가지며, `↯/s.135.1.1`에서 `↯/s.135.1.5`까지 번호가 붙습니다.

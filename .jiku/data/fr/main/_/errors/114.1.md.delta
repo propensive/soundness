@@ -1,0 +1,17 @@
+jiku 2 language
+
+% 0 1 0 02f0f11b9782e918066d3cfb5d145cbf
+
+@ 0 4 0 09fdded82ed3896915139435a7aaa85d
++ Exegesis implémente le protocole de transmission LSP. Cette erreur couvre un message mal formé,
++ une requête que le serveur ne peut pas satisfaire, et toute défaillance qu'un gestionnaire choisit
++ de lever : une `Lsp.Error` levée prend le pas sur le résultat du gestionnaire, et devient une
++ réponse d'erreur pour une requête, ou une notification `window/logMessage` sinon.
+
+% 0 1 0 0aceb29b1a54e3a60c86e386e5930ebc
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Voir aussi
+
+@ 0 1 0 0982aa9a3bbd92c50b82cc4e07ce3e8e
++ - Source : `lib/exegesis/src/core/exegesis.Lsp.scala`

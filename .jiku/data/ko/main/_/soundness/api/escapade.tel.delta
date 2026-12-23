@@ -1,0 +1,92 @@
+jiku 2 language
+
+@ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
++         label 그 안에 중첩된 색상 스팬
+
+@ 0 5 0 08299928e90086cf0a325a6ea528572b
++         `anticipation.Builder[Teletype]`으로, `Teletype.textual.builder`가 반환하는 것이자
++         텔레타입에 대한 `Text.build` 방식의 생성이 쓰는 것입니다. `Teletype.Builder().build`
++         안에서 `append`는 `Teletype`, `Text`(스타일 없음), `Char`를 추가하며, 결과는 도움이
++         되는 경우 런으로 압축됩니다. 조각을 추가할 때 하이퍼링크와 삽입은 새 위치로
++         옮겨집니다.
+
+@ 0 3 0 0d00f2b0ab537ae113ca508b80c49fff
++     보간자는 매크로입니다. 컴파일 타임에 리터럴 부분에 대해 같은 `Ansi.Runtime` 상태
++     기계를 실행하여 괄호 오류를 찾고, 런타임에 `Teletype`을 만드는
++     `Ansi.Runtime.parse`와 `insert` 호출의 시퀀스를 생성합니다.
+
+@ 0 3 0 0584ef4ada5766c401aa8467591d5aef
++ entry .Bold   스팬을 굵게 만드는 마커: `e"$Bold(text)"` (SGR 1)
++     객체이며, 그 `Stylize[Bold.type]` 인스턴스(`Ansi.bold`)가 현재 적용 중인
++     `TextStyle`에 `bold`를 설정합니다. 일반 `Termcap`에서는 아무것도 렌더링되지 않습니다.
+
+@ 0 36 0 10c18ea6fb886102031affe724ee2032
++   entry .Transform   `TextStyle -> TextStyle` 함수: `Stylize` 인스턴스가 만들어 내는 것
++   entry .strip   모든 ANSI 이스케이프 시퀀스를 제거한 텍스트
++       `\e[` 뒤에 매개변수와 `@`–`~` 범위의 마지막 바이트가 오는 패턴을 찾아 일치하는 부분을
++       모두 삭제하고, 출력되었을 문자만 남깁니다. 보통은 `unstyled` 확장 메서드가 더 낫습니다.
++       이 메서드는 완전한 CSI 시퀀스(`csi.pattern`)만 일치시킵니다.
++   entry .escape   `Escape`에 대한 `Stylize` 인스턴스: 원시 쌍을 스팬 둘레에 삽입함
++   entry .chromatic   모든 `Chromatic` 색에 대한 `Stylize` 인스턴스: 스팬의 전경색
++       `e"${WebColors.Red}(text)"`는 `Fg` 래퍼 없이 텍스트를 빨갛게 칠합니다. `rgb"…"`
++       리터럴이나 `Chroma`도 같은 방식으로 동작합니다.
++   entry .bg   `Bg`에 대한 `Stylize` 인스턴스: 스팬의 배경색
++   entry .fg   `Fg`에 대한 `Stylize` 인스턴스: 스팬의 전경색
++   entry .bold   `Bold`에 대한 `Stylize` 인스턴스
++   entry .italic   `Italic`에 대한 `Stylize` 인스턴스
++   entry .underline   `Underline`에 대한 `Stylize` 인스턴스
++   entry .strike   `Strike`에 대한 `Stylize` 인스턴스
++   entry .conceal   `Conceal`에 대한 `Stylize` 인스턴스
++   entry .reverse   `Reverse`에 대한 `Stylize` 인스턴스
++   entry .faint   `Faint`에 대한 `Stylize` 인스턴스
++   entry .doubleUnderline   `DoubleUnderline`에 대한 `Stylize` 인스턴스
++   entry .blinkSlow   `BlinkSlow`에 대한 `Stylize` 인스턴스
++   entry .blinkFast   `BlinkFast`에 대한 `Stylize` 인스턴스
++   entry .overline   `Overline`에 대한 `Stylize` 인스턴스
++   entry .hyperlink   `Hyperlink`에 대한 치환: 스팬이 OSC 8 링크가 됨
++       `Stylize`처럼 `esc` 레이블이 붙어 있어 뒤의 괄호가 스팬을 열지만, 그 스팬은 스타일
++       프레임이 아니라 링크 프레임입니다.
++   entry .Input   `e"…"`에 대한 치환이 변환되는 것: 텍스트, 마크업, 원시 이스케이프 쌍 또는 하이퍼링크
++       네 개의 케이스로 된 열거형입니다. `TextInput(text: Teletype)`은 텍스트로 표시되는
++       값으로, 자신의 스타일을 현재 스타일 아래에 결합하여 덧붙입니다. `Markup(transform:
++       Transform)`은 `Stylize` 값으로, 다음 문자가 스팬을 여는지 결정할 때까지 보류됩니다.
++       `Escape(on: Text, off: Text)`(패키지 별칭 `Escape`가 가리키는 타입)는 원시 쌍입니다.
++       `Hyperlink(url: Text)`는 링크를 엽니다. `Runtime.insert`가 이 중 하나를 `State`에
++       넣습니다.
++   entry .Pending   뒤에 괄호가 오는지 기다리는 마크업, 링크 또는 이스케이프 치환
++       파서의 토큰 하나짜리 미리 보기로, `Style(transform)`, `Link(url)` 또는
++       `Escape(on, off)`로 이루어진 열거형입니다. 다음 문자가 이것을 해소합니다. 여는 괄호는
++       프레임을 쌓고, 백슬래시는 이것을 취소하며, 그 밖의 문자는 둘러싼 스팬의 나머지에
++       이것을 적용합니다.
++   entry .Frame   파서 스택에 있는 열린 스팬과 그 스팬을 닫을 괄호
+
+@ 0 3 0 1934e57a30138063146af9984b82884a
++         `e"…"` 매크로가 호출을 생성하는 함수들이며, 매크로는 괄호 오류를 찾기 위해 컴파일
++         타임에 리터럴 부분에 대해서도 이 함수들을 실행합니다. 각 함수는 `State`를 받아
++         변경한 뒤 반환하므로 호출을 연쇄할 수 있습니다.
+
+@ 0 5 0 0dce573a45da18421ae11885cb89595f
++         메시지가 `#detail`인 `Exception`입니다. `e"…"` 매크로는 컴파일 타임에 파서를
++         실행하여 같은 내용을 컴파일 오류로 보고하므로, 런타임에는 `Runtime`을 직접 구동할
++         때만 이 예외가 발생합니다.
++     entry #detail   무엇이 잘못되었는지를 나타내는 `Message`
++   entry .Escapes   각 스타일 속성을 이스케이프 시퀀스로 표기하는 방법: 트레이트와 `Standard` SGR 표기
+
+% 0 1 0 1e63c14820b387401f1ea643d6c0587b
+
+% 0 3 0 1ac3688bb829290f146de90f719a8c4a
+
+% 0 1 0 0c0684e088166f7909a1032941fa3289
+
+% 0 2 0 09c156ca2cefd3bf1b7d94fad5d3e3bb
+
+@ 0 9 0 040696ef7ef377370baafb2332e3de30
++       직접 쓰기 위한 것이 아닙니다. 이 객체는 매크로와 불투명 타입이 안정적으로 머물 곳을
++       두기 위해 존재합니다. `CharSpan`과 `StyleWord`는 여기서 `escapade` 패키지로 익스포트되며,
++       그곳의 페이지에 전체 설명이 있습니다.
++   entry .eMacro   `e"…"`를 뒷받침하는 매크로: 컴파일 타임에 괄호를 검사하고 런타임 파싱을 생성함
++       리터럴 부분을 읽고, 각 치환의 타입에 대해 `Insertion[Ansi.Input, T]`를 소환하며,
++       닫히지 않은 스팬이 컴파일 오류가 되도록 컴파일 타임에 부분들에 대해 `Ansi.Runtime`을
++       실행하고, `complete`로 끝나는 동등한 `parse`와 `insert` 호출의 연쇄를 스플라이스합니다.
++       마크업 치환 앞의 `\\`는 소비되고 그 마크업은 건너뜁니다.
++   entry .CharSpan   `Long`에 담은 위치의 반열린 범위. `escapade.CharSpan` 참조

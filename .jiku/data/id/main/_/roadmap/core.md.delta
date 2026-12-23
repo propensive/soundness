@@ -1,106 +1,33 @@
 jiku 2 language
 
-@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
-+ Karena itu, pustaka standar disimpan di balik satu batas. Satu pustaka menyediakan struktur data,
-+ dengan API yang total, menjadikan mutasi sebuah array sesuatu yang diperiksa kompiler, dan
-+ menempatkan permukaan yang terkurasi itu dalam cakupan di mana-mana, menggantikan bawaan yang
-+ biasa. Setiap pustaka lainnya ditulis berdasarkan permukaan itu. Tema ini selesai ketika pustaka
-+ standar tidak lagi terlihat di tempat lain mana pun: dalam signature, dalam stack trace, dan dalam
-+ nilai yang dicetak.
-
-@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
-+ ## Koleksi milik platform sendiri
-
-@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
-+ Soundness tidak bergantung pada koleksi pustaka standar Java atau Scala, kecuali di sebuah batas.
-+ Batas adalah tempat sebuah nilai diserahkan kepada kode yang tidak dimiliki Soundness, atau
-+ diterima darinya: API milik JDK atau milik kompiler, pustaka pihak ketiga, pesaing dalam sebuah
-+ benchmark. Koleksi menyeberang di sana melalui satu jembatan, yang dapat ditemukan dari namanya,
-+ dan di tempat lain mana pun tidak ada pustaka yang menyimpan, membangun, atau mengembalikan
-+ koleksi standar, baik dalam signature-nya maupun dalam storage kerjanya.
-
-@ 11 1 0 093461fba4b162980dc6ea38875553dc
-+ Tiga syarat menyusul dari sini, dan masing-masing merupakan komitmen tema ini.
-
-@ 13 16 0 14be1be11865f5bd0977c8213916c428
-+ - **Setiap penggunaan tercakup.** Pustaka yang membutuhkan struktur yang tidak dimiliki platform
-+   tidak punya pilihan selain struktur standar, sehingga platform menyediakan setiap jenis yang
-+   dibutuhkan pustaka-pustakanya: linked list dan lazy list, sekuens berindeks, buffer yang dapat
-+   tumbuh, map dan set yang di-hash, diurutkan menurut penyisipan atau disortir, antrean, dan
-+   tabel-tabel khusus di bawahnya.
-+ - **Tidak ada kecepatan yang hilang.** Koleksi milik platform sendiri setidaknya secepat koleksi
-+   standar yang digantikannya, dalam setiap operasi yang diandalkan sebuah pustaka, dan sebuah
-+   benchmark terhadap koleksi itu membuktikannya. Struktur yang lebih lambat belum selesai, dan
-+   tidak menggantikan apa pun sampai ia tidak lagi lebih lambat.
-+ - **Standar keamanan tertinggi, terutama dalam kode konkuren.** Koleksi imutabel adalah nilai
-+   murni, yang dapat dibaca oleh thread dalam jumlah berapa pun. Koleksi mutabel dipegang secara
-+   eksklusif, dan kompiler memeriksanya: ia diisi oleh satu pemilik, diserahkan secara utuh, atau
-+   dibekukan, tanpa salinan, menjadi bentuk imutabelnya. Koleksi yang ditulisi beberapa thread
-+   bukanlah koleksi yang berbeda. Ia adalah koleksi eksklusif yang sama, di dalam sebuah sel yang
-+   meminjamkannya kepada satu thread pada satu waktu, dan capture checking mencegahnya keluar dari
-+   blok tempat ia dipinjamkan. Karena itu platform tidak membutuhkan varian konkuren untuk setiap
-+   struktur, dan tidak ada pustaka yang dapat diserahi koleksi mutabel yang masih sedang ditulisi
-+   thread lain.
-
-@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
-+ Batas itu sudah ada, dan setiap pustaka dikompilasi berdasarkannya. Lapisan metode penerus yang
-+ memungkinkan kode lama tetap dapat dikompilasi selama perpindahan telah dikosongkan dan dihapus.
-
-! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
-! platform's own structures, and so are the mutable map, set and ordered map that each of the
-! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
-! primitive keys and values, and a map whose keys are known in advance is read through a perfect
-! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
-! The indexed sequence is the last of the platform's collections that is a standard one
-! underneath.
 @ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
-+ Linked list, lazy list, map, set, dan map yang diurutkan menurut penyisipan adalah struktur milik
-+ platform sendiri, demikian pula map, set, dan map berurutan mutabel yang menjadi asal pembekuan
-+ masing-masing dari tiga yang terakhir. Map yang dibuat dalam satu langkah adalah tabel datar,
-+ dengan bentuk tanpa boxing untuk kunci dan nilai primitif, dan map yang kuncinya diketahui
-+ sebelumnya dibaca melalui perfect hash. Map atau set mutabel dapat dipakai bersama antar-thread
-+ di dalam sebuah sel yang meminjamkannya di bawah kunci. Sekuens berindeks adalah koleksi terakhir
-+ platform ini yang di baliknya masih berupa koleksi standar.
++ Linked list, lazy list, sekuens berindeks, map, set, dan map yang diurutkan menurut penyisipan
++ adalah struktur milik platform sendiri, demikian pula map, set, dan map berurutan mutabel yang
++ menjadi asal pembekuan masing-masing dari tiga yang terakhir. Map yang dibuat dalam satu langkah
++ adalah tabel datar, dengan bentuk tanpa boxing untuk kunci dan nilai primitif, dan map yang
++ kuncinya diketahui sebelumnya dibaca melalui perfect hash. Map atau set mutabel dapat dipakai
++ bersama antar-thread di dalam sebuah sel yang meminjamkannya di bawah kunci. Sekuens berindeks
++ adalah vektor relaxed-radix, yang menyimpan elemen primitif tanpa boxing. Bentuk mutabelnya, yang
++ dipegang secara eksklusif, menulis di tempat pada kedua ujung dan pada posisi mana pun, dan
++ dibekukan menjadi bentuk imutabel, atau dicairkan darinya, dalam waktu konstan. Tidak satu pun
++ koleksi platform ini yang di baliknya berupa koleksi standar.
 
-! Inside the libraries the standard collections are still common as working storage. About two
-! hundred source files import a Scala collection directly, about a hundred and fifty use a
-! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
-! forty a concurrent one. Loops that count an integer index are still common in the lowest
-! layers, where speed matters most.
 @ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + Di dalam pustaka-pustaka, koleksi standar masih umum sebagai storage kerja. Sekitar dua ratus
-+ berkas sumber mengimpor koleksi Scala secara langsung, sekitar seratus lima puluh memakai buffer
++ berkas sumber mengimpor koleksi Scala secara langsung, sekitar sembilan puluh memakai buffer
 + yang dapat tumbuh dari pustaka Scala atau Java, sekitar lima puluh menyebut koleksi Java, dan
-+ hampir empat puluh menyebut koleksi konkuren. Loop yang menghitung indeks integer masih umum di
++ sekitar empat puluh menyebut koleksi konkuren. Loop yang menghitung indeks integer masih umum di
 + lapisan-lapisan terbawah, tempat kecepatan paling penting.
 
-! The structures that are missing come first, because each new library that needs one adds to the
-! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
-! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
-! immutable sequence in constant time; that form is the growable buffer, and it replaces the
-! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
-! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
-! keyed by identity or held weakly (`core-8`).
 @ 0 10 0 0975e37e532c66bd190d1221b0ebff07
 + Struktur yang belum ada didahulukan, karena setiap pustaka baru yang membutuhkannya menambah utang.
-+ Sekuens berindeks menjadi vektor relaxed-radix milik platform sendiri (`core-7`). Ia memiliki
-+ bentuk mutabel, yang dipegang secara eksklusif, yang menambahkan dan memperbarui di tempat dan
-+ dibekukan menjadi sekuens imutabel dalam waktu konstan; bentuk itulah buffer yang dapat tumbuh,
-+ dan ia menggantikan buffer standar, yang merupakan penggunaan terbanyak di antara yang tersisa.
-+ Map dan set terurut menyusul (`core-1`), lalu antrean, antrean dua ujung, set bit, dan
-+ tabel-tabel yang dikunci berdasarkan identitas atau dipegang secara lemah (`core-8`).
-
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
-+ Kode konkuren menyusul berikutnya (`core-9`). Sel yang meminjamkan map atau set mutabel kepada
-+ satu thread pada satu waktu menjadi satu sel untuk koleksi eksklusif apa pun, dan sebuah kanal
-+ membawa nilai antar-task di tempat yang kini dikerjakan blocking queue. Dengan semua itu, koleksi
-+ konkuren pustaka standar tidak lagi punya tugas, dan tabel bebas-kunci milik platform sendiri
-+ hanya ditulis di tempat sebuah benchmark menunjukkan bahwa kunci menjadi batasnya.
-
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
-+ Setiap penggantian diukur saat dibuat (`core-10`): setiap koleksi memiliki benchmark terhadap
-+ koleksi standar yang digantikannya, yang disimpan pada setiap commit, dan tidak ada yang lebih
-+ lambat. Setelah struktur-struktur itu tersedia dan terukur, penggunaan yang tersisa dihapus
-+ (`core-3`), sampai koleksi standar hanya muncul di sebuah batas. Jawaban untuk koleksi yang
-+ mutabel adalah mutabilitas yang aman, yang diperiksa kompiler, bukan mundur ke struktur imutabel
-+ berapa pun harganya.
++ Bentuk mutabel dari sekuens berindeks adalah buffer yang dapat tumbuh, dan ia menggantikan buffer
++ standar, yang merupakan penggunaan terbanyak di antara yang tersisa (`core-7`). Map dan set
++ terurut menyusul (`core-1`), lalu antrean, heap, set bit, dan tabel yang dipegang secara lemah
++ (`core-8`). Tabel yang dikunci berdasarkan identitas tidak termasuk di antaranya: sebuah
++ `Registry` atau `Pool` menjadi tabel semacam itu ketika diberi `identityEquality`. Antrean kini
++ sudah ada: `Queue` adalah cincin dari jenis elemen itu sendiri, sehingga ia memiliki dua ujung
++ tanpa biaya tambahan, meskipun belum ada pustaka yang membutuhkan ujung kedua. Sebuah kelas
++ eksklusif menyimpannya dalam sebuah field, seperti mesin HTTP/2 menyimpan id stream-streamnya,
++ tanpa boxing. Antrean-antrean yang tersisa dipakai bersama antar-thread dan menunggu channel
++ (`core-9`), atau berada dalam kelas yang tidak eksklusif.

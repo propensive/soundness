@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1a5cb693890ab87a1bc1a49962507735
++ row  `●[color]`  `mathcolor`  foreground colour
++ row  `▨[color]`  `mathbackground`  background colour

@@ -1,22 +1,85 @@
 jiku 2 language
 
-@ 2 1 0 0da05a0dad65bb121572746dc620bf0c
-+ entry .transplant   buduje classloader, który definiuje klasy niektórych pakietów od nowa, pod innym rodzicem
+@ 0 3 0 15bdc288e929bf4303561adbf668b2f6
++     Wszystko oprócz `ClassRef` jest eksportowane do modułu zbiorczego `soundness`, a pakiet
++     wyboru `classloaders` łączy się z własnym pakietem modułu zbiorczego, więc użytkownik
++     pisze `import soundness.*`, a następnie importuje jeden classloader po nazwie.
 
-% 3 1 0 15f9758e8c9c6ef60c39144d267daeb3
+@ 0 4 0 128c543262f06c8e0647bbc27cbf8958
++       Ścieżka na ścieżce klas koduje się jako tekst rozdzielany `/`, bez prefiksu korzenia,
++       a każdy segment podlega `.Rules`: bez `/` i nie pusty tekst, `.` ani `..`, więc
++       `META-INF` też jest segmentem. Ścieżkę odczytuje się przez given `Classloader` w zasięgu
++       (`.streamable`), a jeśli ten loader jej nie ma, zgłaszany jest `Classpath.Error`.
 
-@ 4 7 0 01c38f40d2ff058a15f4d9ad9c6489fd
-+       Rozszerzenie `Classloader` dostępne tylko na JVM. `loader.transplant(List(t"verona"), parent)`
-+       daje classloader, który definiuje każdą klasę pakietu `verona` i jego podpakietów z
-+       bajtów, które `loader` udostępnia jako zasoby, a każdą inną klasę bierze z `parent`.
-+       Klasy pakietów mają pierwszeństwo przed wszelkimi klasami o tych samych nazwach, które ma
-+       `parent`, a każda z nich jest wczytywana, gdy jest potrzebna po raz pierwszy. Zasób w
-+       jednym z pakietów przychodzi razem z nim, podobnie jak te wymienione w `resources`; żaden
-+       inny zasób `loader` nie jest widoczny.
+@ 0 26 0 0deb104982c140200d145ecae1f0a61e
++   entry .Plane   typ płaszczyzny ścieżek na ścieżce klas: sam `Classpath`
++   entry .Rules   czym może być segment ścieżki na ścieżce klas
++       Segment nie może zawierać `/` i nie może być pustym tekstem, `.` ani `..`: każdy inny
++       tekst między separatorami jest nazwą zasobu, tak jak `META-INF` i `3rd-party.txt`.
++       Ścieżka łamiąca regułę nie daje się zdekodować i zgłasza `Path.Error`.
++   entry .nominative   given, który poddaje ścieżki na ścieżce klas regułom `.Rules`
++   entry .radical   jak korzeń ścieżki klas jest odczytywany z tekstu i zapisywany do niego
++       Korzeń koduje się jako pusty tekst, więc ścieżka ma postać `/scala/Option.class`;
++       dekodowanie akceptuje tylko tekst zaczynający się od `/`, a w przeciwnym razie kończy
++       się błędem `Path.Error(InvalidRoot)`.
++   entry .filesystem   ścieżka klas jako `Filesystem`: rozdzielana `/`, z jednym korzeniem
++       O nazwie `Java classpath`, z `/` jako separatorem, `.` i `..` jako segmentami
++       bieżącym i nadrzędnym oraz jednym korzeniem, więc ścieżka na ścieżce klas jest zawsze
++       bezwzględna.
++   entry .Directory   tworzy `Classpath.Entry.Directory` z dowolnego typu ścieżki
++       `Classpath.Directory(path)` przyjmuje dowolną wartość, która jest `Abstractable across
++       Paths to Text` – `Path` z galilei albo tekst – i tworzy dla niej wpis katalogu.
++   entry .Jar   tworzy `Classpath.Entry.Jar` z dowolnego typu ścieżki
++       `Classpath.Jar(path)` przyjmuje dowolną wartość, która jest `Abstractable across Paths
++       to Text`, i tworzy dla niej wpis JAR.
++   entry .streamable   odczytuje `Path on Classpath` jako bajty, przez `Classloader` w zasięgu
++       Given, dzięki któremu ścieżkę na ścieżce klas można odczytać przez `read[Data]` (albo
++       `read[Text]`, albo jako dowolny typ dekodowalny ze strumienia). Wymaga givena
++       `Classloader` i `Tactic[Classpath.Error]`, zgłaszanego, gdy classloader nie ma zasobu,
++       oraz `Tactic[Truncation.Error]`.
++   entry .source   odczytuje `Path on Classpath` jako strumień odmierzany przez `Credit`
++       Jak `.streamable`, z `Buffering` w zasięgu, do leniwego odczytu zasobu jako strumienia
++       zamiast w całości naraz.
++   entry .Entry   jeden wpis ścieżki klas: katalog, JAR, URL albo środowisko Java
 
-@ 12 4 0 18f8525967787a7110fbc7ccf828d17e
-+       Przenosi kod tam, gdzie musi zostać zlinkowany: klasa przeszczepionego pakietu odwołuje
-+       się do tego, co zawiera `parent`, a nie do tego, co pod tymi samymi nazwami zawiera
-+       `loader`. Daje też części programu jej własną kopię, oddzielną od reszty, gdy program jest
-+       pojedynczym JAR-em. W ten sposób Anthology uruchamia kompilator Scali oddzielnie od
-+       narzędzia, które go wywołuje.
+@ 0 7 0 1c5502d4228246320cb902cf8a4efe2e
++         Błąd `↯/s.67.1`: _the resource `path` was not on the classpath_. Zgłaszany przez
++         givens `Streamable` dla `Resource` i `Path on Classpath`, gdy `Classloader` w zasięgu
++         nie ma zasobu. Zasób `cp"…"` jest sprawdzany w czasie kompilacji względem ścieżki klas
++         kompilatora, więc ten błąd w czasie wykonania oznacza, że program uruchomiono z inną.
++     entry #resource   ścieżka, o którą pytano
++   entry .Event   co classloader loguje podczas odczytu zasobów
+
+@ 0 1 0 1322e4f6dcefb4760732ce35e591decd
++ entry .Resource   zasób na ścieżce klas, wskazany przez `cp"…"` i sprawdzany w czasie kompilacji
+
+@ 0 9 0 02a08ff7d9f24e7d142b612db3c22468
++   entry .streamable   odczytuje `Resource` jako bajty, przez `Classloader` w zasięgu
++       Given, dzięki któremu zasób można odczytać przez `read[Data]`, `read[Text]` lub jako
++       dowolny typ dekodowalny ze strumienia. Wymaga givena `Classloader` i
++       `Tactic[Truncation.Error | Classpath.Error]`: zasób `cp"…"` został sprawdzony w czasie
++       kompilacji, ale classloaderowi działającego programu może go mimo to brakować.
++   entry .source   odczytuje `Resource` jako strumień odmierzany przez `Credit`
++       Jak `.streamable`, z `Buffering` w zasięgu, do leniwego odczytu zasobu.
++   entry .nominable   nazwa zasobu: ostatni segment jego ścieżki albo `/` dla korzenia
++   entry #path   ścieżka zasobu na płaszczyźnie ścieżki klas
+
+@ 0 4 0 1be4ec564584f0c202db9b2c5614ac37
++     Ścieżka powinna zaczynać się od `/`, ponieważ ścieżka na ścieżce klas jest zawsze
++     bezwzględna; makro toleruje ścieżkę bez niego, ale płaszczyzna `Classpath` nie dekoduje
++     takiego tekstu. Interpolator nie przyjmuje podstawień `$`: ścieżka musi być literałem,
++     ponieważ jest sprawdzana w czasie kompilacji.
+
+@ 0 12 0 16dc7a3295ad1e720ba6f17e1272b0b2
++   entry .paths   `classpath + path`: dodaje katalog lub JAR, zależnie od tego, co jest na dysku
++       Given `Addable`, który rozszerza ścieżkę klas o dowolny typ ścieżki. Ścieżka jest
++       odczytywana jako `Path on Local` i klasyfikowana według tego, co jest na dysku: katalog
++       albo ścieżka, która nie istnieje, to `Directory`, archiwum ZIP to `Jar`, a każdy inny
++       plik to `Io.Error`. Wpis już obecny pozostawia ścieżkę klas bez zmian. Wymaga w zasięgu
++       `Tactic[Path.Error]`, `Tactic[Io.Error]` i polityki `DereferenceSymlinks`.
++   entry #entries   wpisy, w kolejności przeszukiwania, typowane tak, by wykluczać adresy URL
++   entry #entrySet   wpisy jako zbiór, do sprawdzania przynależności, które wykonuje `+ path`
++   entry #apply   ścieżka klas jako tekst `java.class.path`, z separatorem platformy
++       Wymaga `System` w zasięgu ze względu na właściwość `path.separator`. Wpisy `Directory`
++       i `Jar` są łączone w kolejności; `JavaRuntime` jest pomijany, ponieważ właściwość nie
++       ma dla niego zapisu.

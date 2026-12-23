@@ -1,0 +1,200 @@
+jiku 2 language
+
+% 0 1 0 192d35e344030f0f1c7b448bebd54b85
+
+@ 0 5 0 0f9b65743b2761001890130d47170d28
++     `Degustation`、`Erasure`、`Inspection`、`Pickled`、`ScalaAtom`、`ScalaReference`、`Universe` 和 `Unpickler` 导出到 `soundness` 总括包。
++     `Classfile` 在那里是 mandible 的名称，
++     `Scope`、`Kind`、`Member` 和 `Resolution` 通过 `degustation.Scope` 等形式访问，
++     `degustation.Classfile` 也是如此。
++     这个库没有选择包，只有一个 given `Inspection.Error.communicable`，它位于隐式作用域中。
+
+% 0 1 0 096da272e7f1266006e3b20be15b07eb
+
+% 0 1 0 107c43ed5f30eb4518bd09724004a660
+
+% 0 3 0 1943d0317ad903bd14a75e6fe6a9eef1
+
+@ 0 141 0 0f35bc90e7ae7be7079dd070e2793216
++   entry .marker   `scala.annotation.internal` 中的标记注解，作为树
++       `Universe.marker(t"Repeated")` 是 `scala.annotation.internal` 中所指名类的 `New`，编译器把它附加到参数的类型上，以表示方法类型无法用其他方式表达的修饰符。
++   entry .synthetic   编译器定义的、背后没有类文件或 TASTy 的类
++       `scala.Any`（带有编译器赋予它的成员）、`scala.AnyKind`、`scala.Matchable`、`scala.Nothing`、`scala.Null`、`scala.Singleton`、重复参数标记 `scala.<repeated>`、`scala.&` 和 `scala.|`，以及编译器按元数构造的函数类（超过 22 的 `FunctionN` 和每个 `ContextFunctionN`），每一个都作为 `ClassInfo`；对其他任何名称为 `Unset`。
++       `Universe#classOf` 在查询类路径之前先查询它。
++   entry .impureFunction   作为别名的 `scala.ImpureFunctionN` 和 `scala.ImpureContextFunctionN`
++       编译器自己的别名，不在任何文件中：`[-T1, …, -TN, +R] =>> FunctionN[T1, …, TN, R]^`，以一个主体为该 lambda 的 `Resolution.Alias` 给出；对其他任何名称为 `Unset`。
++   entry .anyMembers   编译器赋予 `Any` 的成员，及其签名
++       `==`、`!=`、`equals`、`##`、`hashCode`、`toString`、`getClass`、`isInstanceOf`、`asInstanceOf` 及其用 `$` 包装的形式，每一个都是一个 `Member`，其 `erased` 签名是编译器所指定的签名（`getClass` 和 `isInstanceOf` 接收一个类型参数）。
++   entry .objectMembers   编译器在 `java.lang.Object` 的成员之外赋予 `AnyRef` 的成员
++       `eq`、`ne`、`synchronized` 和 `getClass`，在加载 `java.lang.Object` 时添加到它上面。
++   entry .functionArity   编译器合成的函数类的元数，或 `-1`
++       超过已实现的 22 的 `scala.FunctionN`，以及任何 `scala.ContextFunctionN`、`scala.ImpureFunctionN` 或 `scala.ImpureContextFunctionN`。
++   entry .encode   类名在类文件或 `.tasty` 文件名中的写法
++       运算符字符变为它们的 `NameTransformer` 名称（`*:` 为 `$times$colon`），点号（顶层定义载体的名称中可能包含）变为 `$u002E`。
++   entry .decode   `.encode` 的逆操作，用于从文件名读取的类名
++   entry .qualify   包成员的全名：`pkg.name`，在空包或根包中则只有 `name`
++   entry .nth   列表中某个索引处的元素，索引超出范围时为 `Unset`
++   entry .pin   离开其读取来源文件的类型，以 `Type.Foreign` 的形式固定到该文件
++       代入另一个文件的别名或值类中的参数，会继续在它们自己的作用域中解析其局部引用；没有可固定的作用域时，类型按原样返回。
++   entry .primitives   九个原始值类，从 `scala.Unit` 到 `scala.Double`，按全名
++   entry .classRef   按完全限定名称对一个类的引用，作为 `Type`
++       `Universe.classRef(t"scala.Option")` 是 `TypeRef(t"Option", TermRefPkg(t"scala"))`；没有包的名称指向 `<empty>`。
++       Java 嵌套类的二进制 `$` 在其名称中读作 `.`。
++   entry .className   类类型所指的完全限定名称，在仅凭类型就能读出时
++       穿过包前缀、`this` 前缀和稳定项前缀追踪 `TypeRefPkg`、`TypeRef` 和 `TypeRefIn`，并把 `Applied` 和 `Annotated` 追踪到其底层类型；对于名称需要解析的类型（局部引用、类型参数、别名）为 `Unset`。
++   entry .upper   界限类型所施加的上界，不是界限时为类型本身
++   entry .typeOf   类型树所表示的类型
++       `IdentTpt` 和 `Path` 携带自己的类型；`SelectTpt` 变为相对于其限定符的 `termType` 的 `TypeRef`；`SingletonTpt` 变为其引用的类型；`AppliedTpt` 变为 `Applied`（当构造器是写成类型树的 `scala.&` 或 `scala.|` 时，变为 `And`/`Or`）；`RefinedTpt`、`LambdaTpt`、`BoundsTpt`、`AnnotatedTpt`、`MatchTpt` 和 `ByNameTpt` 变为它们对应的类型，lambda 的参数按地址绑定，作为 `Type.Abstraction`。
++   entry .termType   用作类型前缀的项树的类型，或父构造器调用的类型
++       `Ident` 携带自己的类型；`Select` 和 `SelectIn` 变为相对于其限定符的项引用；`QualifiedThis` 变为 `This`；`New` 变为它的类型；`Apply` 变为应用其函数类型的结果，或者在该类型尚不可得时变为稍后解析的 `AppliedTerms`；`Block` 变为其表达式的类型；其他任何东西变为 `scala.Nothing`。
++   entry .memberInfo   编译器所保存的类型成员信息：别名是上下界重合的界限
++   entry .annotationType   注解树所构造的类类型
++       穿过注解构造器调用中的 `Apply`、`TypeApply`、`<init>` 的 `Select` 和 `New`，找到被注解的类，并应用任何显式的类型参数。
++   entry .parentType   父类子句所指的类类型：其构造器调用（如果有）之下的类型
++   entry .methodType   定义的子句和结果所表示的方法类型
++       `Universe.methodType(address, clauses, returns)` 把 `DefDef` 的子句折叠为嵌套的 `Type.Poly` 和 `Type.Method` 类型，以定义自身的地址作为每个子句的绑定者，因此其中的 `Type.Param` 引用通过 `Universe#clauseAddresses` 解析。
++       方法的 `Member#tpe` 就是这样构建的。
++   entry .substitute   在整个类型中，把某个绑定者处的 lambda 的参数替换为实参
++   entry .replace   在整个类型中，把按地址的局部引用替换为类型
++       替换指向给定地址的 `TypeRefDirect`、`TypeRefLocal`、`TermRefDirect` 和 `TermRefLocal` 引用：类型中的类型参数，或依赖方法类型提到其单例类型的项参数。
++   entry .transform   自底向上重写偏函数有定义的每个子类型
++   entry .mapChildren   对类型的每个直接组成类型应用一个函数，重新构建该类型
++   entry .index   把反序列化后的文件索引为 `Scope`
++       遍历文件的树，按地址登记每个定义，名称为编译器的 `fullName` 会给出的完全限定名称：类或包的成员以其限定，方法的参数和局部类型则为每个外围项加上编译器的 `_$` 填充（`pkg.Class._$param`）。
++       项主体内部的定义被记录为局部的；局部类型也保留它的限定名称，因为内联主体通过它来引用该类型。
++       `Universe#scope` 对在类路径上找到的文件执行这一操作。
++   entry .children   访问一棵树的直接子树
++   entry #erasure   基于此 universe 的 `Erasure`，只创建一次
++   entry #scope   某个路径处的 `.tasty` 文件的作用域，只加载和索引一次，或 `Unset`
++   entry #enter   直接提供而非在类路径上找到的文件，以某个路径登记
++       例如被原子化的模块：它的类变得和其他类一样可以解析。
++       返回为它创建的 `Scope`。
++   entry #classOf   全名所指的类，或类型所引用的类
++       `classOf(fullName)` 从该类的合成定义、TASTy 或类文件中最先存在的那一个给出 `ClassInfo`，并加以缓存。
++       嵌套类位于其顶层类的 TASTy 中，而类的简单名称本身可能包含点号（顶层定义载体以其源文件命名），因此会尝试在包段、顶层类和嵌套类之间拆分名称的每一种方式，最长的包优先；模块类 `X$` 在 `X.tasty` 中找到。
++       `classOf(tpe, scope)` 是类型穿过别名、界限和单例所引用的类；两者对于找不到的东西都给出 `Unset`。
++   entry #resolve   类型指向什么，在一个作用域中追踪局部引用
++       这是核心问题。
++       包引用解析为类或 `Package`；命名引用解析为其前缀的成员，沿其类的线性化以及交集类型的各部分搜索；局部引用解析为其地址处的定义；应用的别名解析为其展开所解析到的东西，实参固定到书写它们的作用域；`Param` 解析为其绑定者的界限或参数；方法类型解析为其结果；字面量解析为其常量的类。
++       无法追踪的东西是一个附带文字说明原因的 `Resolution.Unknown`，绝不会是异常。
++   entry #parts   作为交集或并集的前缀的两个部分，或 `Unset`
++       写作 `And`/`Or`，或写作 `scala.&` 或 `scala.|`（或它们之一的别名）的应用，其成员就是各部分的成员，由第一个具有该成员的部分提供。
++   entry #clauseAddresses   定义的某个子句的参数地址，按子句的名称
++       `methodType` 的 `Type.Param(binder, number)` 正是借此与它所代表的参数定义关联起来。
++       当绑定者不属于某个定义时（例如属于合成成员），它为空。
++   entry #applicationType   方法引用的应用的类型，已代入实参
++       多态方法的类型应用，或方法的项应用，给出方法的结果，其中参数被实参取代（对于定义的参数按地址，对于合成成员的参数按位置），依赖结果正是在这里开始指向实参。
++       不是应用的引用解析为其声明类型。
++       返回该类型及其书写时所在的作用域。
++   entry #expansionOf   别名引用或应用的展开，以及其书写时所在的作用域，或 `Unset`
++   entry #choose   在沿类的线性化找到的某个名称的成员中，引用所表示的那一个
++       如果引用带签名，就是其签名与引用的 `Name#signature` 所携带的签名相同的那一个；对重载名称的不带签名引用表示无参数的备选，因为序列化器会为其他每种方法加上签名。
++       具体成员优先于抽象的重新声明，与编译器的 `findMember` 合并它们的方式相同。
++   entry #baseArguments   应用于实参的类在实例化某个基类时所用的类型参数
++       对于该类本身，就是实参本身；否则是通向该基类的父类子句的类型参数，其中代入了该类自己的参数；当该类不派生自该基类时为 `Unset`。
++   entry #packageObjectMember   包的包对象或其某个顶层定义载体的成员
++       相对于包前缀序列化的引用在这里找到包级别的类型别名或定义：首先是 `package$` 对象，然后是 `Source` 在该包目录中列出的每个 `<file>$package` 载体。
++   entry #owner   前缀所表示的类或包：包路径、类的 `this`、项的类
++   entry #selfType   类声明的自身类型（如果有）
++   entry #memberIn   具有某个名称和种类的成员，位于一个类中，或位于其线性化中第一个声明了它的类中
++       返回该成员及其声明类。
++       首先搜索该类自己的声明，然后按顺序搜索它的线性化。
++   entry #termsIn   沿类的线性化找到的某个名称的所有项成员，声明类在前
++   entry #linearization   按全名表示的类的线性化：它自己，然后是它的父类的线性化，从最后一个到第一个
++       `L(C) = C, L(Pn) +: … +: L(P1)`，对出现不止一次的类保留最后一次出现，因此超类的线性化是一个后缀。
++       在其自身线性化正在计算时被请求的类只贡献它自己。
++   entry #derivesFrom   一个类的线性化中是否有给定全名的基类
+
+@ 0 37 0 179e0db3f2b0d18b052c39f176ff05bc
++         一个携带 `#detail` 的 `RuntimeException`：universe 给出的原因，或被当作类型使用的包。
++         只有在类路径缺少模块所引用的某些东西时擦除才会失败，因此交给 `Degustation.atomize` 或 `Inspection.atomize` 的依赖类路径必须包含文件所引用的一切，包括 Scala 库和 JDK 的类。
++     entry #detail   该类型无法解析的原因
++   entry #signature   定义的擦除后签名，或通过查找找到的成员的擦除后签名
++       `signature(tree, scope, owner)` 是一个 `DefDef` 的签名：每个类型子句为其参数数量，每个项参数为其擦除后名称（`erased` 参数或类型为 `erased class` 的参数不出现在其中），以及结果的擦除后名称；构造器的结果是它自己的类，按该类的方式擦除。
++       任何不是方法的东西（值、无参数方法）具有编译器赋予非方法的签名 `()`。
++       `signature(owner, member)` 是通过查找得到的成员签名：Java 成员的签名从其描述符读出，Scala 成员的签名从其类所在文件中的声明得出。
++   entry #signatureOf   序列化的方法类型（例如某个细化的方法）的签名，按声明签名的方式书写
++   entry #javaSignature   Java 成员根据其描述符类型得到的签名，这些类型已经是擦除后的
++       `javaSignature(typeParams, params, result, spelling)`：泛型方法的签名与 Scala 方法的一样，以其类型参数的个数开头，每个类按 `spelling` 所给出的二进制名称拼写。
++   entry #sigName   类型作为参数时的擦除后名称：`render(erase(tpe, scope, vc = true))`
++   entry #resultSigName   类型作为结果时的擦除后名称：与作为参数时相同，只是对 `Unit` 的引用保持为 `scala.Unit`
++       引用指 `Unit` 本身，或经由透明别名、细化和注解通向它的类型。
++       代表 `Unit` 的不透明类型，或以它为界的抽象类型，则按作为参数时的方式拼写。
++   entry #render   按签名的写法写出的 `Erased`：类的全名，每一层数组加一个 `[]`
++   entry #erase   类型在某个作用域中的擦除结果 |T|，值类可以半擦除也可以不半擦除
++       `vc` 是编译器的 `semiEraseVCs`：`true` 把值类擦除为其底层类型，与参数的擦除方式相同；`false` 保持其自身，与数组元素或另一个值类的底层类型的处理方式相同。
++       对于 universe 无法追踪的类型，抛出 `Erasure.Unresolved`。
++   entry #erasedGlb   擦除后的最大下界：按编译器的全序选出其两个参数之一
++       数组先于非数组，原始类型先于其他类型，类先于特质，子类先于超类，然后按名称。
++       交集就是这样擦除的。
++   entry #erasedLub   擦除后的最小上界，即并集的擦除方式
++       `Nothing` 在任何类型面前都会消失，`Null` 在派生自 `Object` 的类型面前会消失（通用特质不派生自它）；数组按元素合并；两个类在最后一个最小公共基类处合并，类优先于特质，否则在 `java.lang.Object` 处合并。
+
+@ 0 7 0 13d38bccefff3601028586b3dc1f4acc
++       读取类的名称、种类和超类型，以及其成员的名称和描述符；对于 Java 成员，描述符本身*就是*它擦除后的签名。
++       泛型信息中只读取类或方法有多少个类型参数，因为签名要对它们计数：Java 类型参数擦除为它的上界，而描述符会写出这个上界；Scala 对 Java 类的引用擦除后就是该类本身。
++       对于找到了 `.class` 文件却没有 `.tasty` 文件的每个类，`Universe` 都会读取一个 `Classfile`，JDK 的类和任何 Java 库的类正是这样加入 universe 的。
+
+@ 0 9 0 1ac8c54da73e97d60f7b4ea199c02880
++   entry .apply   读取类文件的常量池、文件头和成员表；属性中只读取 `Signature` 和 `InnerClasses`
++       读取成员和类的 `Signature` 是为了得到它们的类型参数，读取类的 `InnerClasses` 的每一条则是为了得知它所指名的每个类如何嵌套。
++       不以类文件魔数开头的字节，或者未知的常量池标签，会抛出 `Classfile.Malformed`。
++   entry .typeParameters   泛型签名所声明的类型参数个数；对 `Unset` 或没有类型参数的签名为零
++       对 `<K:Ljava/lang/Object;V:Ljava/lang/Object;>…` 为二：每个参数的名称后面跟着一个冒号，后续上界的冒号不计入。
++   entry .Class   读取到的类：名称、标志、超类型、成员，以及嵌套时的外围类
+
+@ 0 31 0 0f869ac7ebe95ece1adc2b997332027c
++         `#name` 是以点分隔的二进制名称；`#superclass` 仅对 `java.lang. Object` 为 `Unset`；`#outer` 和 `#static` 来自 `InnerClasses` 属性，它们告诉 `Universe` 把嵌套类命名在其外部类之下（`Outer.Inner`，静态嵌套类则为 `Outer$.Inner`，Scala 把它视为伴生对象的成员）。
++     entry #name   类的名称，包的各段之间以 `.` 分隔
++     entry #flags   类的访问标志，与类文件中的存储形式一致
++     entry #superclass   超类的名称，对 `java.lang.Object` 则为 `Unset`
++     entry #interfaces   该类实现的接口的名称
++     entry #fields   类的字段
++     entry #methods   类的方法，包括构造器和静态方法
++     entry #outer   外围类的二进制名称，来自 `InnerClasses`，或者为 `Unset`
++     entry #static   嵌套类在其外部类中是否是静态的
++     entry #typeParams   类有多少个类型参数，取自它的 `Signature`
++     entry #nestings   类文件所指名的每个嵌套类，无论是它自己的还是别的类的，按二进制名称给出
++     entry #isInterface   是否设置了 `ACC_INTERFACE` 标志
++   entry .Method   方法的名称、描述符、访问标志和类型参数个数
++     entry #name   方法的名称；构造器为 `<init>`
++     entry #descriptor   JVM 描述符，`charAt` 的为 `(I)C`
++     entry #flags   方法的访问标志
++     entry #typeParams   方法自身有多少个类型参数，取自它的 `Signature`
++   entry .Field   字段的名称、描述符和访问标志
++     entry #name   字段的名称
++     entry #descriptor   字段类型的 JVM 描述符
++     entry #flags   字段的访问标志
++   entry .Nesting   类文件的 `InnerClasses` 属性中指名的类：它嵌套在哪里，以及是否是静态的
++     detail
++         类文件列出它所指名的每个嵌套类，因此 `Universe` 无需加载它，就能像编译器那样在签名中拼写它
++         （`java.lang.Thread$.Builder$.OfVirtual`）。
++     entry #outer   它所嵌套于的类的二进制名称
++     entry #static   它在那里是否是静态的
++   entry .Descriptor   以 `Pickled.Type` 表示的描述符中的类型
+
+@ 0 4 0 0caed98c2ec688a7026192c1ddfde0b1
++       原子不涉及捕获集：只在捕获集上不同的两个定义具有相同的原子，不过 `A => B` 和 `A -> B` 仍然不同。
++       编译器添加的构造器代理或伴生对象不产生原子，因为使用它就是使用它所代表的构造器。
++       由更早版本生成的原子无法与这些原子比较。
+
+@ 0 2 0 0be278e8b99643af183d7bd4f1cc2acf
++       `@targetName` 与名称不同的方法，会把该目标名放在方括号中，置于签名之前：
++       `fulminate.Message.+[append](fulminate.Message)fulminate.Message`。
+
+@ 0 5 0 112abb369be7a37512414a96f7fd8423
++       `Degustation.atomize` 面向文件系统的一面，位于 `degustation.core` 中。
++       `Inspection. atomize(tastyFiles, classpath)` 通过作用域中的 galilei `FilesystemBackend on Local` 读取每个文件和每个类路径目录，通过 zeppelin 读取每个 jar，在它们之上构建一个 `Universe.Source`，然后进行原子化。
++       其中不涉及编译器，因此调用它时，`scala3-compiler` 和 `scala3-tasty-inspector` 都不必在类路径上。
+
+@ 0 7 0 0aa690d4e710eea4014e1b82b70fe245
++       每个 `Text` 都必须能解析为一个绝对的 `Path on Local`。
++       每个类路径条目根据磁盘上的实际内容，要么是目录，要么是 jar；类路径必须包含文件所引用的一切，包括 Scala 库。
++       在 JVM 上，JDK 自身的类从正在运行的 JVM 的类加载器中读取；在 Scala Native 上没有可供读取的 JVM，因此类路径上必须有一个包含 JDK 类文件的 jar。
++       位于某个类路径目录中的文件以其相对于该目录的路径命名；不在任何类路径目录中的文件，则按它所声明的包放置，包从文件本身读取。
+
+@ 0 6 0 01f83e210552f1b9070e3675e5b4a74d
++   entry .atomize   针对所指定的类路径条目原子化所指定的 `.tasty` 文件
++       需要一个 `FilesystemBackend on Local`（在 JVM 上是 `import filesystemBackends.javaBaseFilesystem`，在 Native 上是 `filesystemBackends.scalaNativeFilesystem`）和一个 `Tactic[Inspection.Error]`。
++       jar 是惰性读取的：jar 的中央目录只解析一次，每个条目的字节在其中某个类首次被请求时读取。
++   entry .Error   当 Scala 规程无法应用于这些文件时抛出

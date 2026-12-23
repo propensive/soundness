@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 7 0 0fd3c6e1e5bbbaeb09b8891cd9f77782
++ detail
++     _Umbrageous_ déplace (« shading ») des packages à la compilation. À partir d'une
++     correspondance entre un package et un nouveau préfixe, chaque déclaration de ce package, et
++     de ses sous-packages, est compilée comme si elle avait été écrite sous ce préfixe, de sorte
++     que deux versions d'une bibliothèque, ou une bibliothèque et une copie intégrée dans une
++     autre, peuvent coexister sur un même classpath sans que leurs classes n'entrent en
++     collision. Contrairement à un outil de shading de bytecode, il opère sur le source au moment
++     de son analyse, si bien que les noms renommés sont ceux que voient le typer, le TASTy et
++     toutes les phases ultérieures.
+
+@ 0 4 0 145de1ec5377b20d11397ba2ec3d1d30
++     La bibliothèque se compose de l'unique ensemble de sources `umbrageous.plugin`, propre à la
++     JVM, qui dépend du compilateur Scala et de rien d'autre dans Soundness. Elle est publiée
++     comme un artefact autonome plutôt que dans un bundle de Soundness, car un jar `-Xplugin`
++     doit déclarer exactement un plugin. Ses deux classes sont exportées vers le package parapluie
++     `soundness`, bien qu'aucun programme n'en ait besoin à l'exécution.

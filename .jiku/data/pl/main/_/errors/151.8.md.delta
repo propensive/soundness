@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1ca76e91159a5ab404c5c6cbc9908194
++ Zgłaszany w czasie kompilacji przez makro `Duct.simd` z Phalanx, gdy jego lambda nie daje każdego
++ elementu wyjścia z elementu na tym samym miejscu wejścia.

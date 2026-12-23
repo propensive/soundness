@@ -1,129 +1,85 @@
 jiku 2 language
 
-@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
-+     Temperatura to jedyna wielkość mierzona od umownego zera, ma więc własny typ
-+     nieprzezroczysty, `Temperature`, tworzony na skali (`Celsius(30)`, `Fahrenheit(86)`,
-+     `Kelvin(303.15)`) i wyświetlany na tej skali, której given `Temperature.Scale` zaimportowano
-+     z `temperatureScales`.
+% 0 1 0 047dd8570d264c4a08939f95589d8b48
 
-@ 0 7 0 053747106aa556a9113765f69ba1eab1
-+       Temperaturę mierzy się od umownego zera, więc trzydzieści stopni plus trzydzieści stopni
-+       to nie sześćdziesiąt stopni czegokolwiek: jest to wielkość *przesunięta*, a
-+       `Temperature` – typ nieprzezroczysty `quantitative.internal.Temperature`, `Double` w
-+       kelwinach – oddziela ją od `Quantity[Kelvins[1]]`, która mierzy *różnicę* temperatur.
-+       Temperaturę tworzy się na skali, `Celsius(30)`, `Fahrenheit(86)`, `Kelvin(303.15)`
-+       (ostatnie wymaga `import quantitative.*`, ponieważ jego `apply` nie trafia do modułu
-+       zbiorczego) lub `Temperature(303.15)`, i wyświetla na tej skali `Temperature.Scale`,
-+       którą zaimportowano z `temperatureScales`:
+@ 0 11 0 08dadabbf36aa0d20bff0a8e9776d45a
++     Słownictwo ma cztery warstwy. `Dimension` to to, co się mierzy (`Distance`, `Mass`,
++     `Time`, `Heat`, `Current`, `Luminosity`, `AmountOfSubstance`, `Information`); typ
++     `Units[power, dimension]` to jedna jednostka tego wymiaru podniesiona do potęgi (`Metres[1]`,
++     `Seconds[-2]`), a ich przecięcie to `Measure`, argument typu
++     `Quantity`; *wartość* jednostki, taka jak `Metre`, `Newton` czy `Foot`, to wielkość równa
++     dokładnie jeden; a `MetricUnit` to wartość jednostki, do której stosują się przedrostki
++     metryczne (`Kilo`, `Milli`, `Kibi`, …). Przeliczenie między dwiema jednostkami jednego
++     wymiaru wymaga wymazanego givena `Ratio`, znajdowanego w zasięgu niejawnym, a jednostka
++     `Principal` każdego wymiaru decyduje, w jakiej jednostce jest wynik mieszający jednostki.
++     `Amount` nadaje kombinacji wymiarów jej nazwę fizyczną (`velocity`, `chemical potential`),
++     której używają `dimension` i błędy kompilacji; `Designation` nadaje jednostce symbol dla
++     `show`; `Redesignation` nadaje mierze pochodnej pojedynczy symbol (`J`, `N`).
 
-% 0 1 0 06ee670aaa26965709e3b0ebe3791684
+@ 0 10 0 10c14e293e38729709360f5d44b4b25d
++     - `quantitative.core` – `Quantity`, `MetricUnit`, `Temperature` i ich arytmetyka, osiem
++       wymiarów i ich główne typy `Units`, `Amount`, `Ratio`, `Principal`, `Designation`,
++       `Normalizable`, przedrostki metryczne, `Prefixes` do wyświetlania ze skalowaniem
++       przedrostkiem, cztery skale temperatury i pakiet wyboru `temperatureScales`. Kompiluje
++       się dla JVM, Scala.js i Scala Native.
++     - `quantitative.units` – *wartości* jednostek: jednostki podstawowe i pochodne SI
++       (`Metre`, `Newton`, `Volt`, …), jednostki CGS (`Dyne`, `Erg`, `Gauss`, …), jednostki
++       imperialne wraz z ich typami `Units` (`Foot`/`Feet`, `Pound`/`Pounds`, …), jednostki
++       czasu (`Hours`, `Minutes`, `Days`), jednostki typograficzne (`Points`, `Picas`, `Ems`)
++       oraz pakiet stałych fizycznych `constants`.
 
-@ 0 6 0 018a20cee47043801730090664b42ea3
-+       Symbol `°R`; jeden kelwin to 1,8 stopnia Rankine'a (`.ratio`). Tak jak kelwin jest
-+       mierzony od zera bezwzględnego, więc `Quantity[Rankines[1]]` jest zarówno różnicą
-+       temperatur, jak i wielkością, którą `Temperature` dodaje i odejmuje; `Rankine` to
-+       odpowiadająca mu `Temperature.Scale`.
-+   entry .designation   symbol `°R`
-+   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`: kelwin to 1,8 stopnia Rankine'a
+@ 0 16 0 06a5bcf24a7684af04c58cf33f84a699
++ entry .Dimension   to, co mierzy jednostka: `Distance`, `Mass`, `Time`, `Heat`, `Current`, `Luminosity`, `AmountOfSubstance`, `Information`
++     Trait, który rozszerza każdy wymiar, każdy będący zapieczętowanym traitem bez składowych:
++     typ `Units[power, dimension]` wskazuje jeden z nich, a analiza wymiarowa porównuje
++     wielkości według ich wymiarów i potęg, a nie jednostek. Siedem wymiarów podstawowych SI
++     jest zadeklarowanych tutaj, każdy z jednostką `Principal`, podobnie jak `Information`,
++     mierzona w `Bytes`; `Typometry` (typograficzne em) to dziewiąty, w `quantitative.units`.
++     Własny wymiar to trait rozszerzający `Dimension`, z typem `Units` i – jeśli jego
++     wielkości mają mieć nazwę – givenem `Amount`. `Dimension` jest czysty, więc nigdy nie
++     niesie zbioru przechwytywań.
++ entry .Distance   wymiar długości; jednostka główna `Metres`
++ entry .Mass   wymiar masy; jednostka główna `Kilograms`
++ entry .Time   wymiar czasu; jednostka główna `Seconds`
++ entry .Heat   wymiar temperatury; jednostka główna `Kelvins`
++ entry .Current   wymiar natężenia prądu elektrycznego; jednostka główna `Amperes`
++ entry .Luminosity   wymiar światłości; jednostka główna `Candelas`
++ entry .AmountOfSubstance   wymiar liczności materii; jednostka główna `Moles`
++ entry .Information   wymiar informacji; jednostka główna `Bytes`, nie jest to wymiar podstawowy SI
 
-@ 0 4 0 17463164a9de7397116c738db9155252
-+       `Temperature.showable` przedstawia temperaturę na `Temperature.Scale` w zasięgu, a wybór
-+       nigdy nie jest niejawny: `import soundness.*` nie wprowadza żadnej z nich, a jedną
-+       importuje się po nazwie. Ta sama temperatura odczytuje się inaczej na każdej z nich, bez
-+       ręcznie pisanego przeliczenia:
+@ 0 17 0 02abdd45804a1b2e00a5b79b8b28a2e3
++       `Principal[dimension, unit]` wskazuje jednostkę, do której normalizuje się wielkość w
++       danym wymiarze, gdy spotykają się dwie jednostki: `2*Metre + 2*Foot` i `2*Foot + 2*Metre`
++       są oba w metrach, a `(2*Metre)*(3*Foot)` w metrach kwadratowych, ponieważ
++       `Principal.distance` wskazuje `Metres`. Pośredniczy też w przeliczaniu: `Ratio` między
++       dwiema jednostkami, z których żadna nie jest główna, nie musi istnieć, ponieważ każdą
++       można przeliczyć przez jednostkę główną. Osiem givenów to jednostki podstawowe SI i `Bytes`;
++       własny wymiar z więcej niż jedną jednostką wymaga w zasięgu givena
++       `Principal[MyDimension, MyUnits]()`, w przeciwnym razie arytmetyka między jego
++       jednostkami kończy się błędem _the operands both represent the physical quantity …, but
++       there is no principal unit specified for this dimension_.
++   entry .distance   `Metres` jest jednostką główną dla `Distance`
++   entry .mass   `Kilograms` jest jednostką główną dla `Mass`
++   entry .time   `Seconds` jest jednostką główną dla `Time`
++   entry .current   `Amperes` jest jednostką główną dla `Current`
++   entry .luminosity   `Candelas` jest jednostką główną dla `Luminosity`
++   entry .heat   `Kelvins` jest jednostką główną dla `Heat`
++   entry .amountOfSubstance   `Moles` jest jednostką główną dla `AmountOfSubstance`
++   entry .information   `Bytes` jest jednostką główną dla `Information`
 
-@ 0 54 0 19f36d4151cf10e50acc03f9160e1edc
-+     entry .unitsMap   odwzorowanie symboli na potęgi dla miary, `Quantity.unitsMap[units]`
-+         `Map[Text, Int]` symboli jednostek miary i ich potęg, obliczana w czasie kompilacji z
-+         givenów `Designation`; `expressUnits` przedstawia ją jako tekst.
-+     entry .expressUnits   przedstawia odwzorowanie symboli na potęgi jako `m·s¯²`
-+         Łączy symbole znakiem `·`, zapisując potęgę inną niż `1` cyframi w indeksie górnym, z
-+         `¯` jako znakiem minusa.
-+     entry .dimension   fizyczna nazwa miary: `velocity`, `area`, `chemical potential`
-+         `Quantity.dimension[units]` to `Optional[Text]`, `Unset`, gdy żaden given `Amount` nie
-+         nazywa danej kombinacji wymiarów. Makro, które wyszukuje wymiarowość miary wśród givenów
-+         `Amount`, więc własny wymiar nazywa się, deklarując taki given.
-+         `quantity.dimension` na instancji to rozszerzenie `internal2.Protoquantity#dimension`.
-+     entry .zeroic   `zero[Quantity[units]]`: zerowa wielkość w dowolnych jednostkach
-+     entry .underlying   given `Underlying`, który pozwala wielkości zastępować `Double`
-+         Oznacza `Quantity[units]` jako `Double` od spodu, na potrzeby API, które przyjmują
-+         wszystko o takiej reprezentacji.
-+     entry .numeric   `Numeric[Quantity[units]]` z biblioteki standardowej, dla kodu napisanego pod nią
-+     entry .addable   `+` między wielkościami jednego wymiaru, z przeliczeniem na jednostkę główną
-+         Given transparent inline, rozwijany przez makro, które sprawdza wymiary i oblicza typ
-+         wyniku: `2*Metre + 2*Foot` i `2*Foot + 2*Metre` to oba 2,61 m, a stopa jest przeliczana
-+         na jednostkę SI. Dwa różne wymiary to błąd kompilacji, który nazywa oba słowami.
-+         `quantityAddOp` to ta sama operacja jako `AddOp`, postać, którą `+` z symbolism rozwija
-+         do jednej instrukcji `dadd`.
-+     entry .subtractable   `-` między wielkościami jednego wymiaru, z przeliczeniem na jednostkę główną
-+         Jak `.addable`, dla odejmowania: `2*Metre - 2*Foot` to 1,39 m. `quantitySubOp` to jego
-+         postać `SubOp`.
-+     entry .multiplicable   `*` między dwiema wielkościami: jednostki się mnożą albo skracają do `Double`
-+         Given transparent inline: `2*Second*3*Metre` to `Quantity[Metres[1] & Seconds[1]]`, a
-+         każdy wymiar, który obie strony mierzą w różnych jednostkach, jest najpierw przeliczany
-+         na jednostkę główną, więc `2*Metre*3*Foot` to 1,83 m². Gdy wszystkie potęgi się skracają,
-+         wynikiem jest zwykły `Double`. Od `multiplicable2` do `multiplicable5` to
-+         `quantity*Double`, `Double*quantity`, `Int*quantity` i `quantity*Int`, każdy jako
-+         `Quantity` w tych samych jednostkach, a `quantityMulOp` to postać `MulOp`.
-+     entry .multiplicable2   `quantity*Double`, wielkość w tych samych jednostkach
-+     entry .multiplicable3   `Double*quantity`, wielkość w tych samych jednostkach
-+     entry .multiplicable4   `Int*quantity`, wielkość w tych samych jednostkach
-+     entry .multiplicable5   `quantity*Int`, wielkość w tych samych jednostkach
-+     entry .divisible   `/` między dwiema wielkościami: jednostki się dzielą albo skracają do `Double`
-+         Jak `.multiplicable`, z odejmowaniem potęg: `(2*Metre*Metre)/(3*Foot)` to 2,19 m, a
-+         `(20*Metre*Second)/(Metre*Second)` to `Double` 20.0. `divisible2` i `divisible3` dzielą
-+         `Double` lub `Int` przez wielkość, odwracając jej jednostki; `divisibleDouble` i
-+         `divisibleInt` dzielą wielkość przez zwykłą liczbę; `quantityDivOp` to postać `DivOp`.
-+     entry .divisible2   `Double/quantity`, z odwróconymi jednostkami wielkości
-+     entry .divisible3   `Int/quantity`, z odwróconymi jednostkami wielkości
-+     entry .divisibleDouble   `quantity/Double`, wielkość w tych samych jednostkach
-+     entry .divisibleInt   `quantity/Int`, wielkość w tych samych jednostkach
-+     entry .negatable   jednoargumentowy `-` dla wielkości, wielkość w tych samych jednostkach
-+         Rozwija się do pojedynczej instrukcji `dneg`.
-+     entry .squareRoot   `Rootable[2]`: pierwiastek kwadratowy z wielkości, połowiący każdą potęgę
-+         Given transparent inline stojący za `sqrt`; błąd kompilacji, _only quantities with units
-+         in even powers can have square roots calculated_, gdy któraś potęga jest nieparzysta.
-+     entry .cubeRoot   `Rootable[3]`: pierwiastek sześcienny z wielkości, dzielący każdą potęgę przez trzy
-+     entry .commensurable   `<`, `>`, `<=`, `>=` między wielkościami jednego wymiaru, z przeliczaniem jak w arytmetyce
-+         `6*Foot < 2*Metre` i `9*Foot*Foot < Metre*Metre` są oba prawdziwe. Porównanie dwóch
-+         różnych wymiarów albo dwóch potęg jednego wymiaru to błąd kompilacji, który nazywa oba:
+@ 0 5 0 14596daf0daa1fc60ddce11a0b2fe98a
++       `Designation[Units[1]]` to klasa typów, którą `show` sprawdza dla każdej jednostki miary
++       wielkości; `name()` to symbol, a `siPrefix` – przedrostek, z jakim się go zapisuje,
++       `NoPrefix` dla każdej jednostki poza kilogramem. `text` to oba razem. Są tu giveny
++       siedmiu jednostek podstawowych SI wraz z givenem `Bytes`, a każda jednostka w
++       `quantitative.units` ma własny w swoim obiekcie towarzyszącym. Jednostka bez
++       `Designation` przedstawia się nazwą swojego typu.
 
-@ 0 38 0 03a839b49473def51acd693ad486b4dd
-+         Obiekt towarzyszący typu nieprzezroczystego `Temperature`, eksportowany razem z nim do
-+         pakietu `quantitative`.
-+     entry .Scale   skala, na której odczytuje się `Temperature`: jej sufiks i odczyt
-+       detail
-+           Trait, który implementują cztery skale – `Celsius`, `Fahrenheit`, `Rankine` i skala
-+           Kelvina dana w `temperatureScales` – oraz given, którego `Temperature.showable`
-+           potrzebuje w zasięgu: `suffix` zapisuje się po odczycie (`°C`), `reading(temperature)` to
-+           odczyt temperatury *na tej skali* (`Celsius.reading(Celsius(30))` to 30.0),
-+           a `unapply` pozwala użyć skali jako ekstraktora, `case Celsius(reading) =>`. Każdy obiekt
-+           skali ma też `apply`, tworzące `Temperature` z odczytu na tej skali.
-+       refer quantitative.temperatureScales
-+       entry #suffix   tekst zapisywany po odczycie: `K`, `°C`, `°F`, `°R`
-+       entry #reading   odczyt temperatury na tej skali, jako `Double`
-+       entry #unapply   wyodrębnia odczyt na tej skali: `case Celsius(degrees) =>`
-+     entry .apply   `Temperature(kelvins)`: temperatura z jej odczytu w kelwinach
-+     entry .showable   przedstawia temperaturę w `Temperature.Scale` będącej w zasięgu: `30.0 °C`
-+         Wymaga givena `Temperature.Scale` – jednej z `temperatureScales` – oraz `Decimalizer`;
-+         zapisuje odczyt w tej skali, a po nim jej przyrostek.
-+     entry .zeroic   `zero[Temperature]`: zero bezwzględne
-+     entry .addable   `temperature + kelvins`: podnosi temperaturę o `Quantity[Kelvins[1]]`
-+     entry .addable2   `temperature + rankines`: podnosi temperaturę o `Quantity[Rankines[1]]`
-+     entry .subtractable   `temperature - kelvins`: obniża temperaturę o `Quantity[Kelvins[1]]`
-+     entry .subtractable2   `temperature - rankines`: obniża temperaturę o `Quantity[Rankines[1]]`
-+     entry .subtractable3   `temperature - temperature`: różnica, `Quantity[Kelvins[1]]`
-+   entry .kelvin   odczyt temperatury w kelwinach
-+       `Celsius(30).kelvin` to 303,15: przechowywana wartość.
-+   entry .celsius   odczyt temperatury w stopniach Celsjusza: kelwiny minus 273,15
-+   entry .fahrenheit   odczyt temperatury w stopniach Fahrenheita
-+   entry .rankine   odczyt temperatury w stopniach Rankine'a: kelwiny razy dziewięć piątych
-+   entry .underlying   `Double` opakowywany przez wielkość, jako metoda
-+       `quantity.underlying` to goła liczba z zapomnianymi jednostkami, której makra używają do
-+       budowania arytmetyki; `value` to postać inline.
-+   entry .value   `Double` opakowywany przez wielkość, inline
-+       `(5*Metre).value` to 5.0, bez jednostki; jedyny sposób wydobycia liczby. Inline, więc nic
-+       nie kosztuje.
-+   entry .amount   `quantity.amount[name]`: fizyczna nazwa miary wielkości, jako makro
-+       Jak `Amount[units]`: nazwa z givenów `Amount` albo błąd kompilacji, _the name of this
-+       amount is not known_.
+@ 0 4 0 1fd9c11fba59c7c20a3c2324bf0f29e3
++       Wymiary podstawowe to `distance`, `mass`, `time`, `current`, `temperature`,
++       `information`, `luminosity` i `amount of substance`; nazwy pochodne odpowiadają liście
++       wielkości fizycznych, a `Typometry.quantity` dodaje `em` w `quantitative.units`.
++   entry .apply   `Amount[units]`: nazwa miary jako tekst; błąd kompilacji, gdy jej nie ma
+
+@ 0 1 0 009e94a86cff7d001361cfa698351c56
++ entry .protointernal   algebra jednostek w czasie kompilacji stojąca za każdą operacją na wielkościach

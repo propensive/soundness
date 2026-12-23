@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 01eab0a780eb347e1a42f5c032f694e5
++ Un `Theme` nombra un conjunto coordinado de colores: un fondo, un primer plano, una lista de
++ acentos, y si es un tema claro u oscuro. Una `Palette` nombra sus propios colores por papel, y ofrece
++ `subdue` y `accent`, para acercar un color al fondo o alejarlo de él. El tema Solarized viene
++ integrado y se elige mediante una importación:

@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 8 0 15480b494779bb56035be71f9fd15b83
++         `Mcp.Interface#prompts/get` transforma uma mensagem `Discourse.Human` em um
++         `TextContent` de `User` e uma mensagem `Discourse.Agent` em um de `Assistant`.
++     entry #role   quem fala, como `Role`
++     entry #content   o que é dito, como um `ContentBlock`
++   entry .GetPrompt   a resposta a `prompts/get`: uma descrição e as mensagens
++     entry #description   uma descrição do prompt, se informada
++     entry #messages   as mensagens, como uma lista de `PromptMessage`
++   entry .CallTool   a resposta a `tools/call`: conteúdo, conteúdo estruturado e se é um erro
+
+% 0 1 0 060ecc7916f3810e161a922ba829a96e
+
+@ 0 5 0 03eeb29fec9773b01cb295a922aa9eeb
++         `User` e `Assistant`, codificados como `user` e `assistant`; `Mcp.Interface` faz de uma
++         mensagem de prompt `Discourse.Human` uma mensagem `User`, e de uma mensagem
++         `Discourse.Agent` uma mensagem `Assistant`.
++     entry .encodable   escreve `user` ou `assistant`
++     entry .decodable   lê `user` ou `assistant`, lançando `Json.Error` para qualquer outra coisa
++   entry .ContentBlock   um bloco de conteúdo: texto, uma imagem, áudio, um link de recurso ou um recurso embutido
+
+% 0 1 0 0d302fe6596c44601a1b3fdb0514d7fd
+
+@ 0 2 0 18fd9afa871543bb035cea7d04408be4
++ entry .agent   o interpolador `agent"…"`: uma mensagem `Agent`, com as substituições exibidas como texto
++     Como `human"…"`, criando um `Discourse.Agent`: o lado do assistente na conversa de um prompt.
+
+@ 0 8 0 08738e51e5d74e34117b99d883844827
++       Não é para uso direto: o objeto existe para que as macros tenham uma sede estável.
++   entry .prompt   a macro por trás de `human"…"` e `agent"…"`
++       Concatena as partes literais com a renderização `Showable` de cada substituição e insere
++       um `Discourse.Human` ou um `Discourse.Agent`.
++   entry .spec   a macro por trás de `Mcp.Specification.mcpSpecification`
++       Lê os métodos `@tool`, `@resource` e `@prompt` de um tipo de servidor (incluindo anotações
++       em métodos sobrescritos), deriva seus schemas e insere uma `Mcp.Specification` com as
++       listagens e o despacho.

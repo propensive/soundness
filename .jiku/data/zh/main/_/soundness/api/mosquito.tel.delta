@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 10 0 117691451c0bc2fb02964d32de5f5976
++     - `Vector`——构造、元素访问、`map`、`norm`、`unitary`、`dot`、`cross`（三维和七维），
++       以及算术运算 `+`、`-`、一元 `-`，与标量或同样大小的向量逐元素的 `*` 和 `/`。
++     - `Matrix`——逐行构造、`identity`、`zero`、元素、行和列的访问、`transpose`、`submatrix`，
++       算术运算 `+`、`-`、一元 `-`，与标量的 `*` 和 `/`，矩阵乘积和矩阵与向量的乘积，`rank`、
++       `frobeniusNorm`，以及方阵的 `determinant`、`trace`、`minor`、`cofactor`、`adjugate`、
++       `inverse`、`solve` 和（对 `Double` 元素的）`eigenvalues`。
++     - `Affine`——以 3×3 矩阵表示的二维仿射变换，采用 SVG 和 PDF 的六数顺序，
++       带有 `transform` 和 `andThen`。
+
+@ 0 2 0 178aa7514590694a1b59a7f1d0f555d9
++       两个向量的分量相等时它们就相等，依据的是元素的 `Discernible` 实例，
++       向量自己的实例正是由它构成的。
+
+@ 0 2 0 0b9d368e6052748f1f433ca9067d1a06
++       两个矩阵的形状和元素都相等时它们就相等，
++       依据的是元素的 `Discernible` 实例。
+
+@ 0 4 0 1696469ceb4dcb511d882a3cb2171ca3
++       它作用于列向量。
++       `transform` 把它应用到一个点上，`andThen` 组合两个变换，分别只需四次和十二次乘法，
++       而不是通用矩阵乘积的二十七次，并且元素算术是内联的。
++       组合顺序是 SVG 和 PDF 约定唯一不同的地方，因此它是一个具名操作，而不是 `*`。
+
+@ 0 19 0 10fcd1f457f0ee161479a971a74bfd41
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`：由六个项构造变换
++       固定的最后一行需要元素的 `Zeroic` 和 `Unital`，另外还需要一个 `ClassTag`。
++       与 `Matrix` 的构造器不同，它不是内联的，这样它的结果在调用处被视为 `Affine`。
++   entry .identity   `Affine.identity[Double]`：恒等变换
++   entry .a   第一项：x 方向缩放
++   entry .b   第二项：y 方向错切
++   entry .c   第三项：x 方向错切
++   entry .d   第四项：y 方向缩放
++   entry .e   第五项：x 方向平移
++   entry .f   第六项：y 方向平移
++   entry .transform   `affine.transform(x, y)`：点 `(a·x + c·y + e, b·x + d·y + f)`
++       内联，需要元素自身类型上的 `Multiplicable` 和 `Addable`；
++       `Affine[Double]` 用四条 `dmul` 和四条 `dadd` 变换一个点。
++       按名称导入：`import mosquito.Affine.transform`。
++   entry .andThen   `first.andThen(next)`：先应用 `first` 再应用 `next` 的变换
++       列向量乘积 `next*first`，即 PDF 行向量约定下的 `first*next`，专门化为六个有效项。
++       需要元素的 `Multiplicable`、`Addable`、`Zeroic`、`Unital` 以及一个 `ClassTag`。
++       按名称导入：`import mosquito.Affine.andThen`。

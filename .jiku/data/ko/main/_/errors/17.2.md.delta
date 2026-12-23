@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 184bfc3e16dae1ea15b39423322c20bb
++ Mercator의 `functor` 매크로에서 대상 타입에 `map` 오버로드가 둘 이상
++ 있어 매크로가 그중 하나를 고를 수 없을 때 컴파일 타임에 발생합니다.

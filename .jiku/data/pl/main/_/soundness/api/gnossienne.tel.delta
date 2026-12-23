@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1e37e9328c06dc1003d508d5d0a81235
++   entry .apply   `Resolvable`, który przeszukuje zbiór wartości według ich pola `@primary`
++       `Resolvable(store)` wymaga, by typ encji miał dokładnie jedno pole z adnotacją
++       `@primary` (tak by był `Annotated by primary`), by to pole dało się wybrać jako
++       `Dereferenceable to Operand` i by typ pola był `Encodable in Text` (dla komunikatu o
++       błędzie) oraz `Discernible`. Zarówno typ klucza, jak i pole są wnioskowane z adnotacji.

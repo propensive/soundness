@@ -1,138 +1,71 @@
 jiku 2 language
 
-@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
-+     Sıcaklık, keyfi bir sıfırdan ölçülen tek niceliktir; bu nedenle kendine ait bir opak türü vardır:
-+     bir ölçek üzerinde oluşturulan (`Celsius(30)`, `Fahrenheit(86)`, `Kelvin(303.15)`) ve
-+     `temperatureScales`'ten içe aktarılan `Temperature.Scale` given'ı hangisiyse onda gösterilen `Temperature`.
+% 0 1 0 047dd8570d264c4a08939f95589d8b48
 
-@ 0 7 0 053747106aa556a9113765f69ba1eab1
-+       Sıcaklık keyfi bir sıfırdan ölçülür; dolayısıyla otuz derece artı otuz derece, herhangi bir
-+       şeyin altmış derecesi değildir: sıcaklık bir *ofset* niceliğidir ve `Temperature` — opak
-+       `quantitative.internal.Temperature` türü, kelvin cinsinden bir `Double` — onu sıcaklık
-+       *farkını* ölçen `Quantity[Kelvins[1]]`'den ayrı tutar. Bir sıcaklık bir ölçek üzerinde
-+       oluşturulur: `Celsius(30)`, `Fahrenheit(86)`, `Kelvin(303.15)` (sonuncusu, `apply`'ı
-+       şemsiye modülde olmadığından `import quantitative.*` gerektirir) ya da `Temperature(303.15)`;
-+       ve `temperatureScales`'ten hangi `Temperature.Scale` içe aktarıldıysa onda gösterilir:
+@ 0 11 0 08dadabbf36aa0d20bff0a8e9776d45a
++     Kelime dağarcığı dört katmandan oluşur. Bir `Dimension` ölçülen şeydir (`Distance`, `Mass`,
++     `Time`, `Heat`, `Current`, `Luminosity`, `AmountOfSubstance`, `Information`); bir `Units[power, dimension]`
++     türü, o boyutun bir kuvvete yükseltilmiş tek bir birimidir (`Metres[1]`, `Seconds[-2]`) ve
++     bunların bir kesişimi, bir `Quantity`'nin tür argümanı olan bir `Measure`'dır; bir birim *değeri*,
++     örneğin `Metre`, `Newton` ya da `Foot`, tam olarak bir birimlik niceliktir; bir `MetricUnit` ise
++     metrik öneklerin (`Kilo`, `Milli`, `Kibi`, …) uygulandığı bir birim değeridir. Tek bir boyutun
++     iki birimi arasındaki dönüşüm, örtük kapsamda bulunan silinmiş (erased) bir `Ratio` given'ı
++     gerektirir ve karışık birimli bir sonucun hangi birimi alacağını her boyutun `Principal` birimi belirler. Bir `Amount`,
++     bir boyut bileşimine fiziksel adını verir (`velocity`, `chemical potential`); bu adı
++     `dimension` ve derleme hataları kullanır; bir `Designation` bir birime `show` için
++     sembolünü verir; bir `Redesignation` ise türetilmiş bir ölçüye tek bir sembol verir (`J`, `N`).
 
-% 0 1 0 06ee670aaa26965709e3b0ebe3791684
+@ 0 10 0 10c14e293e38729709360f5d44b4b25d
++     - `quantitative.core` — `Quantity`, `MetricUnit`, `Temperature` ve bunların aritmetiği,
++       sekiz boyut ve bunların asıl `Units` türleri, `Amount`, `Ratio`, `Principal`,
++       `Designation`, `Normalizable`, metrik önekler, önekle ölçeklenmiş gösterim için `Prefixes`,
++       dört sıcaklık ölçeği ve `temperatureScales` seçim paketi. JVM, Scala.js ve
++       Scala Native için derlenir.
++     - `quantitative.units` — birim *değerleri*: SI temel ve türetilmiş birimleri (`Metre`,
++       `Newton`, `Volt`, …), CGS birimleri (`Dyne`, `Erg`, `Gauss`, …), `Units` türleriyle birlikte
++       emperyal birimler (`Foot`/`Feet`, `Pound`/`Pounds`, …), zaman birimleri (`Hours`, `Minutes`,
++       `Days`), tipografik birimler (`Points`, `Picas`, `Ems`) ve fiziksel `constants`
++       paketi.
 
-@ 0 6 0 018a20cee47043801730090664b42ea3
-+       Sembolü `°R`; bir kelvin 1,8 Rankine derecesidir (`.ratio`). Kelvin gibi mutlak sıfırdan
-+       ölçülür; bu yüzden `Quantity[Rankines[1]]` hem bir sıcaklık farkı hem de bir `Temperature`'ın
-+       toplayıp çıkardığı bir niceliktir; `Rankine` buna karşılık gelen
-+       `Temperature.Scale`'dir.
-+   entry .designation   `°R` sembolü
-+   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`: bir kelvin 1,8 Rankine derecesidir
+@ 0 16 0 06a5bcf24a7684af04c58cf33f84a699
++ entry .Dimension   bir birimin ölçtüğü şey: `Distance`, `Mass`, `Time`, `Heat`, `Current`, `Luminosity`, `AmountOfSubstance`, `Information`
++     Her boyutun genişlettiği trait; her biri üyesiz bir sealed trait'tir: bir `Units[power,
++     dimension]` türü bunlardan birini adlandırır ve boyut analizi nicelikleri birimlerine göre değil,
++     boyutlarına ve kuvvetlerine göre karşılaştırır. Yedi SI temel boyutu,
++     her biri bir `Principal` birimiyle burada bildirilir; `Bytes` ile ölçülen `Information` da öyle; `Typometry` (tipografik em) dokuzuncusudur
++     ve `quantitative.units` içindedir. Kendinize ait bir boyut, `Dimension`'ı genişleten bir trait'tir;
++     bir `Units` türüyle ve nicelikleri adlandırılacaksa bir `Amount` given'ıyla birlikte gelir. Bir `Dimension`
++     saftır, bu yüzden hiçbir zaman bir yakalama kümesi taşımaz.
++ entry .Distance   uzunluk boyutu; asıl birimi `Metres`
++ entry .Mass   kütle boyutu; asıl birimi `Kilograms`
++ entry .Time   zaman boyutu; asıl birimi `Seconds`
++ entry .Heat   sıcaklık boyutu; asıl birimi `Kelvins`
++ entry .Current   elektrik akımı boyutu; asıl birimi `Amperes`
++ entry .Luminosity   ışık şiddeti boyutu; asıl birimi `Candelas`
++ entry .AmountOfSubstance   madde miktarı boyutu; asıl birimi `Moles`
++ entry .Information   bilgi boyutu; asıl birimi `Bytes`; bir SI temel boyutu değildir
 
-@ 0 4 0 17463164a9de7397116c738db9155252
-+       `Temperature.showable` bir sıcaklığı kapsamdaki `Temperature.Scale` üzerinde gösterir ve
-+       seçim hiçbir zaman örtük değildir: `import soundness.*` bunların hiçbirini getirmez; biri
-+       adıyla içe aktarılır. Aynı sıcaklık her birinin altında farklı okunur ve hiçbir
-+       dönüşüm elle yazılmaz:
+@ 0 7 0 03bdeea7f5b3eaa1087c35be977ff03b
++       `Principal[dimension, unit]`, iki birim karşılaştığında o boyuttaki bir niceliğin
++       normalleştirildiği birimi adlandırır: `2*Metre + 2*Foot` ve `2*Foot + 2*Metre` ikisi de
++       metre cinsindendir ve `(2*Metre)*(3*Foot)` metrekare cinsindendir, çünkü `Principal.distance`
++       `Metres`'ı adlandırır. Dönüşüme de aracılık eder: asıl olmayan iki birim arasında bir `Ratio`
++       bulunması gerekmez, çünkü her biri asıl birim üzerinden dönüştürülebilir. Sekiz given
++       SI temel birimleri ve `Bytes`'tır; birden fazla birimi olan kendinize ait bir boyut, kapsamda bir
++       `Principal[MyDimension, MyUnits]()` given'ı gerektirir; aksi hâlde birimleri arasındaki aritmetik
 
-@ 0 66 0 15d1c4e7c8cd9efa105fa01a373b0af4
-+         Opak `Quantity` türünün companion nesnesi; türle birlikte `quantitative`
-+         paketine aktarılır.
-+     entry .apply   `Quantity[units](value)`: bir `Double`'dan verilen birimlerde bir nicelik
-+         Yalın bir sayıdan nicelik oluşturmanın tek yolu, çünkü bir `Double` örtük olarak
-+         dönüştürülmez: `Quantity[Metres[1]](5.0)` beş metredir ve `Quantity(1)/(2*Metre/Second)`
-+         boyutsuz bir niceliği bir hıza böler. Inline'dır, bu yüzden hiçbir maliyeti yoktur.
-+     entry .units   bir ölçünün birim sembolleri, metin olarak: `Quantity.units[units]`
-+         `Quantity.units[Metres[1] & Seconds[-2]]`, `m·s¯²` metnidir; semboller
-+         her birimin `Designation` given'ı (ya da ölçünün bütünü için bir `Redesignation`) aracılığıyla bulunur; böylece
-+         `Kilograms[1] & Metres[2] & Seconds[-2]`, `J` olur. Kod derlenirken çözümlenen
-+         bir makrodur. Bir örnek üzerindeki `quantity.units`, yani sembolden kuvvete eşlem,
-+         `internal2.Protoquantity#units` genişletmesidir.
-+     entry .unitsMap   bir ölçünün sembolden kuvvete eşlemi, `Quantity.unitsMap[units]`
-+         Bir ölçünün birim sembollerinin ve kuvvetlerinin `Map[Text, Int]`'i; derleme
-+         zamanında `Designation` given'larından hesaplanır; `expressUnits` onu metin olarak gösterir.
-+     entry .expressUnits   sembolden kuvvete bir eşlemi `m·s¯²` olarak gösterir
-+         Sembolleri `·` ile birleştirir; `1` dışındaki bir kuvveti, eksi işareti için
-+         `¯` kullanarak üst simge rakamlarla yazar.
-+     entry .dimension   bir ölçünün fiziksel adı: `velocity`, `area`, `chemical potential`
-+         `Quantity.dimension[units]` bir `Optional[Text]`'tir; hiçbir `Amount` given'ı boyut bileşimini adlandırmıyorsa
-+         `Unset`'tir. Ölçünün boyutluluğunu `Amount` given'ları arasında arayan
-+         bir makrodur; bu yüzden kendinize ait bir boyut, bir tane bildirilerek adlandırılır.
-+         Bir örnek üzerindeki `quantity.dimension`, `internal2.Protoquantity#dimension` genişletmesidir.
-+     entry .zeroic   `zero[Quantity[units]]`: herhangi bir birimdeki sıfır nicelik
-+     entry .underlying   bir niceliğin bir `Double` yerine geçmesini sağlayan `Underlying` given'ı
-+         `Quantity[units]`'in altta bir `Double` olduğunu, bu temsili taşıyan her şeyi kabul eden
-+         API'ler için belirtir.
-+     entry .numeric   standart kütüphanenin `Numeric[Quantity[units]]`'i, ona göre yazılmış kod için
-+     entry .addable   aynı boyuttaki nicelikler arasında `+`, asıl birime dönüştürerek
-+         Boyutları denetleyen ve sonuç türünü hesaplayan bir makroyla genişletilen bir transparent inline
-+         given: `2*Metre + 2*Foot` ve `2*Foot + 2*Metre` ikisi de 2,61 m'dir; fit
-+         SI birimine dönüştürülür. İki farklı boyut, ikisini de sözcüklerle adlandıran bir derleme
-+         hatasıdır. `quantityAddOp`, aynı işlemin bir `AddOp` olarak biçimidir; symbolism'in `+`'sı bu biçimi
-+         tek bir `dadd`'e inline eder.
-+     entry .subtractable   aynı boyuttaki nicelikler arasında `-`, asıl birime dönüştürerek
-+         Çıkarma için `.addable` gibi: `2*Metre - 2*Foot` 1,39 m'dir. `quantitySubOp` onun
-+         `SubOp` biçimidir.
-+     entry .multiplicable   iki nicelik arasında `*`: birimler çarpılır ya da sadeleşerek bir `Double` olur
-+         Bir transparent inline given: `2*Second*3*Metre` bir `Quantity[Metres[1] & Seconds[1]]`'dir
-+         ve iki tarafın farklı birimlerle ölçtüğü her boyut önce asıl birime
-+         dönüştürülür; bu yüzden `2*Metre*3*Foot` 1,83 m²'dir. Bütün kuvvetler sadeleştiğinde sonuç
-+         yalın bir `Double`'dır. `multiplicable2`'den `multiplicable5`'e kadar olanlar `quantity*Double`,
-+         `Double*quantity`, `Int*quantity` ve `quantity*Int`'tir; her biri aynı birimlerde bir `Quantity`'dir;
-+         `quantityMulOp` ise `MulOp` biçimidir.
-+     entry .multiplicable2   `quantity*Double`, aynı birimlerde bir nicelik
-+     entry .multiplicable3   `Double*quantity`, aynı birimlerde bir nicelik
-+     entry .multiplicable4   `Int*quantity`, aynı birimlerde bir nicelik
-+     entry .multiplicable5   `quantity*Int`, aynı birimlerde bir nicelik
-+     entry .divisible   iki nicelik arasında `/`: birimler bölünür ya da sadeleşerek bir `Double` olur
-+         `.multiplicable` gibi, kuvvetleri çıkararak: `(2*Metre*Metre)/(3*Foot)` 2,19 m'dir ve
-+         `(20*Metre*Second)/(Metre*Second)` `Double` 20.0'dır. `divisible2` ve `divisible3`
-+         bir `Double`'ı ya da bir `Int`'i bir niceliğe bölerek birimlerini tersine çevirir; `divisibleDouble` ve
-+         `divisibleInt` bir niceliği yalın bir sayıya böler; `quantityDivOp` ise `DivOp` biçimidir.
-+     entry .divisible2   `Double/quantity`, niceliğin birimleri tersine çevrilmiş olarak
-+     entry .divisible3   `Int/quantity`, niceliğin birimleri tersine çevrilmiş olarak
-+     entry .divisibleDouble   `quantity/Double`, aynı birimlerde bir nicelik
-+     entry .divisibleInt   `quantity/Int`, aynı birimlerde bir nicelik
-+     entry .negatable   bir nicelik üzerinde tekli `-`, aynı birimlerde bir nicelik
-+         Tek bir `dneg`'e inline edilir.
-+     entry .squareRoot   `Rootable[2]`: bir niceliğin karekökü, her kuvveti yarıya indirerek
-+         `sqrt`'nin arkasındaki bir transparent inline given; bir kuvvet tek olduğunda derleme hatası verir: _only quantities with units
-+         in even powers can have square roots calculated_.
-+     entry .cubeRoot   `Rootable[3]`: bir niceliğin küpkökü, her kuvveti üçe bölerek
-+     entry .commensurable   aynı boyuttaki nicelikler arasında `<`, `>`, `<=`, `>=`, aritmetikteki gibi dönüştürerek
-+         `6*Foot < 2*Metre` ve `9*Foot*Foot < Metre*Metre` ikisi de doğrudur. İki farklı
-+         boyutu ya da aynı boyutun iki farklı kuvvetini karşılaştırmak, ikisini de adlandıran bir derleme hatasıdır:
+@ 0 5 0 14596daf0daa1fc60ddce11a0b2fe98a
++       `Designation[Units[1]]`, `show`'un bir niceliğin ölçüsündeki her birim için başvurduğu
++       tür sınıfıdır; `name()` sembol, `siPrefix` ise birlikte yazıldığı önektir; kilogram dışındaki
++       her birim için `NoPrefix`. `text` ikisinin birleşimidir. Yedi SI temel biriminin
++       given'ları `Bytes`'ınkiyle birlikte buradadır ve `quantitative.units` içindeki her birim kendininkini
++       companion nesnesinde taşır. `Designation`'ı olmayan bir birim, türünün adıyla gösterilir.
 
-@ 0 37 0 11fdbc8606416b201ae17a4270356070
-+         Opak `Temperature` türünün companion nesnesi; türle birlikte `quantitative`
-+         paketine aktarılır.
-+     entry .Scale   bir `Temperature`'ın okunduğu ölçek: soneki ve okuması
-+       detail
-+           Dört ölçeğin gerçeklediği trait — `Celsius`, `Fahrenheit`, `Rankine` ve
-+           `temperatureScales` içinde verilen kelvin ölçeği — ve `Temperature.showable`'ın kapsamda gerektirdiği given:
-+           `suffix` okumanın ardından yazılır (`°C`), `reading(temperature)` bir sıcaklığın
-+           *bu ölçekteki* okumasıdır (`Celsius.reading(Celsius(30))` 30.0'dır)
-+           ve `unapply` bir ölçeğin çıkarıcı olarak kullanılmasını sağlar: `case Celsius(reading) =>`. Her
-+           ölçek nesnesinin ayrıca, üzerindeki bir okumadan bir `Temperature` oluşturan bir `apply`'ı vardır.
-+       refer quantitative.temperatureScales
-+       entry #suffix   bir okumanın ardından yazılan metin: `K`, `°C`, `°F`, `°R`
-+       entry #reading   bir sıcaklığın bu ölçekteki okuması, bir `Double` olarak
-+       entry #unapply   bu ölçekteki okumayı çıkarır: `case Celsius(degrees) =>`
-+     entry .apply   `Temperature(kelvins)`: kelvin cinsinden okumasından bir sıcaklık
-+     entry .showable   bir sıcaklığı kapsamdaki `Temperature.Scale` üzerinde gösterir: `30.0 °C`
-+         Bir `Temperature.Scale` given'ı — `temperatureScales`'ten biri — ve bir `Decimalizer` gerektirir;
-+         okumayı o ölçekte, ardından sonekiyle yazar.
-+     entry .zeroic   `zero[Temperature]`: mutlak sıfır
-+     entry .addable   `temperature + kelvins`: bir sıcaklığı bir `Quantity[Kelvins[1]]` kadar yükseltir
-+     entry .addable2   `temperature + rankines`: bir sıcaklığı bir `Quantity[Rankines[1]]` kadar yükseltir
-+     entry .subtractable   `temperature - kelvins`: bir sıcaklığı bir `Quantity[Kelvins[1]]` kadar düşürür
-+     entry .subtractable2   `temperature - rankines`: bir sıcaklığı bir `Quantity[Rankines[1]]` kadar düşürür
-+     entry .subtractable3   `temperature - temperature`: fark, bir `Quantity[Kelvins[1]]`
-+   entry .kelvin   bir sıcaklığın kelvin cinsinden okuması
-+       `Celsius(30).kelvin` 303,15'tir: saklanan değer.
-+   entry .celsius   bir sıcaklığın Celsius derecesi cinsinden okuması: kelvin değerinden 273,15 eksiği
-+   entry .fahrenheit   bir sıcaklığın Fahrenheit derecesi cinsinden okuması
-+   entry .rankine   bir sıcaklığın Rankine derecesi cinsinden okuması: kelvin değerinin beşte dokuzu
-+   entry .underlying   bir niceliğin sarmaladığı `Double`, bir metot olarak
-+       `quantity.underlying`, birimleri unutulmuş yalın sayıdır; makrolar aritmetiği kurmak için
-+       bunu kullanır; `value` ise inline biçimidir.
-+   entry .value   bir niceliğin sarmaladığı `Double`, inline
-+       `(5*Metre).value` birimsiz olarak 5.0'dır; sayıyı dışarı almanın tek yolu. Inline'dır, bu yüzden
-+       hiçbir maliyeti yoktur.
-+   entry .amount   `quantity.amount[name]`: bir niceliğin ölçüsünün fiziksel adı, bir makro olarak
-+       `Amount[units]` gibi: `Amount` given'larından gelen ad ya da bir derleme hatası: _the name of
+@ 0 4 0 1fd9c11fba59c7c20a3c2324bf0f29e3
++       Temel boyutlar `distance`, `mass`, `time`, `current`, `temperature`, `information`,
++       `luminosity` ve `amount of substance`'dır; türetilmiş adlar fiziksel nicelikler listesini
++       izler; `quantitative.units` içinde `Typometry.quantity`, `em`'i ekler.
++   entry .apply   `Amount[units]`: bir ölçünün adı, metin olarak; adı yoksa derleme hatası
+
+@ 0 1 0 009e94a86cff7d001361cfa698351c56
++ entry .protointernal   her nicelik işleminin arkasındaki derleme zamanı birim cebiri

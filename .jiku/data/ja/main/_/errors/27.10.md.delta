@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1b2da9f102884e8b07139740dc24c499
++ > このエラーは以前は `↯/s.62.2` というコードを使っていたが、それは `Environment.Error` と衝突していた。
+
+@ 0 1 0 13c348dc9a5c19ae02083e33dc3e794a
++ - ソース：`lib/hypotenuse/src/core/hypotenuse.decimalInternal.scala`

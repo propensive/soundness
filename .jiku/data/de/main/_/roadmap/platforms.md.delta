@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 3 0 149072f524c230310ba45a2ab1f8dc5f
++ Eine Tabelle verzeichnet für jede der 149 Bibliotheken, für welche Plattformen sie gebaut wird, und
++ den Grund für jeden Ausschluss. Der Build erzeugt die Tabelle neu und schlägt fehl, wenn sie sich
++ geändert hat, sodass die Unterstützung einer Plattform nicht unbemerkt verloren gehen kann.
+
+@ 0 7 0 170a869e1f89914201391be10c3c0590
++ column  Ziel
++ column  Heute
++ row  JVM  jede Bibliothek
++ row  JavaScript  106 Bibliotheken
++ row  Native  116 Bibliotheken
++ row  WebAssembly  sieben Backends auf dem Komponentenmodell: die Umgebung, Uhren, Zufall, Standardströme, Dateien, HTTP und TCP-Sockets
++ row  Android  Anwendungen werden ohne das Android-SDK kompiliert, verpackt und signiert, aber noch nicht als Teil jedes Builds

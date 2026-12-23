@@ -1,0 +1,22 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     Tutto tranne `markdownPrintable` è esportato nell'ombrello `soundness`. I package di scelta —
++     `formatting`, `construables`, `teletypeFormattables` e `formattables` — contengono given che si
++     importano per nome, poiché `import soundness.*` (come qualsiasi import con wildcard) non
++     importa i given; i given di cui un lettore ha bisogno senza import, come
++     `Markdown.Formatting.unbounded` e `MarkdownPalette.default`, stanno negli oggetti compagni e
++     si risolvono tramite l'ambito implicito.
+
+@ 0 3 0 1bf33225330d0ad2155ab9e2c5f60223
++       È un given di primo livello anziché un membro dell'oggetto compagno perché il suo
++       soggetto, `Printable`, e il suo topic appartengono entrambi ad altri, quindi si importa
++       per nome: `import punctuation.markdownPrintable`.
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 2 0 0bf1fbd67e0a776f11b86c83ab1ebb9b
++       column  Campo
++       column  Colora

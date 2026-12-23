@@ -1,105 +1,32 @@
 jiku 2 language
 
-@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
-+ Le librerie standard sono quindi tenute dietro un unico confine. Una libreria fornisce le
-+ strutture dati, con API totali, fa della mutazione di un array qualcosa che il compilatore
-+ verifica, e mette quella superficie curata nell'ambito ovunque, al posto dei soliti valori
-+ predefiniti. Ogni altra libreria è scritta su di essa. Il tema è completo quando le librerie
-+ standard sono fuori vista ovunque altrove: nelle firme, negli stack trace e nei valori stampati.
-
-@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
-+ ## Collezioni proprie della piattaforma
-
-@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
-+ Soundness non si affida ad alcuna collezione delle librerie standard di Java o di Scala, se non a
-+ un confine. Un confine è un punto in cui un valore viene consegnato a codice che Soundness non
-+ possiede, o ricevuto da esso: un'API del JDK o del compilatore, una libreria di terze parti, un
-+ rivale in un benchmark. Lì una collezione passa attraverso un unico ponte, che si può trovare dal
-+ suo nome, e in nessun altro punto una libreria detiene, costruisce o restituisce una collezione
-+ standard, nelle sue firme o nella sua memoria di lavoro.
-
-@ 11 1 0 093461fba4b162980dc6ea38875553dc
-+ Ne seguono tre condizioni, e ciascuna è un impegno di questo tema.
-
-@ 13 16 0 14be1be11865f5bd0977c8213916c428
-+ - **Ogni uso è coperto.** Una libreria che ha bisogno di una struttura che la piattaforma non ha
-+   non ha altro da usare che una standard, quindi la piattaforma fornisce ogni tipo di cui le sue
-+   librerie hanno bisogno: liste concatenate e lazy, sequenze indicizzate, buffer espandibili,
-+   mappe e set con hash, ordinati per inserimento oppure ordinati per chiave, code, e le tabelle
-+   specializzate che stanno sotto di essi.
-+ - **Nulla si perde in velocità.** Una collezione propria della piattaforma è veloce almeno quanto
-+   la collezione standard che sostituisce, in ogni operazione su cui una libreria fa affidamento,
-+   e un benchmark contro quella collezione lo dimostra. Una struttura più lenta non è finita, e non
-+   sostituisce nulla finché non smette di esserlo.
-+ - **Il più alto livello di sicurezza, soprattutto nel codice concorrente.** Una collezione
-+   immutabile è un valore puro, che un numero qualsiasi di thread può leggere. Una mutabile è
-+   detenuta in modo esclusivo, e il compilatore lo verifica: viene riempita da un unico
-+   proprietario, consegnata per intero, oppure congelata, senza copia, nella sua forma immutabile.
-+   Una collezione in cui scrivono più thread non è una collezione diversa. È la stessa collezione
-+   esclusiva, dentro una cella che la presta a un thread alla volta, e il capture checking le
-+   impedisce di uscire dal blocco a cui è stata prestata. La piattaforma quindi non ha bisogno di
-+   una variante concorrente di ogni struttura, e a nessuna libreria può essere consegnata una
-+   collezione mutabile in cui un altro thread sta ancora scrivendo.
-
-@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
-+ Il confine esiste, e ogni libreria compila su di esso. Lo strato di metodi di inoltro che
-+ permetteva al vecchio codice di continuare a compilare durante il passaggio è stato svuotato ed
-+ eliminato.
-
-! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
-! platform's own structures, and so are the mutable map, set and ordered map that each of the
-! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
-! primitive keys and values, and a map whose keys are known in advance is read through a perfect
-! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
-! The indexed sequence is the last of the platform's collections that is a standard one
-! underneath.
 @ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
-+ La lista concatenata, la lista lazy, la mappa, il set e la mappa ordinata per inserimento sono
-+ strutture proprie della piattaforma, e lo sono anche la mappa, il set e la mappa ordinata
-+ mutabili da cui ciascuna delle ultime tre viene congelata. Una mappa costruita in un solo passo è
-+ una tabella piatta, con forme senza boxing per chiavi e valori primitivi, e una mappa le cui
-+ chiavi sono note in anticipo si legge tramite un hash perfetto. Una mappa o un set mutabile si può
-+ condividere tra thread in una cella che lo presta sotto un lock. La sequenza indicizzata è
-+ l'ultima delle collezioni della piattaforma che sotto è una collezione standard.
++ La lista concatenata, la lista lazy, la sequenza indicizzata, la mappa, il set e la mappa ordinata
++ per inserimento sono strutture proprie della piattaforma, e lo sono anche la mappa, il set e la
++ mappa ordinata mutabili da cui ciascuna delle ultime tre viene congelata. Una mappa costruita in un
++ solo passo è una tabella piatta, con forme senza boxing per chiavi e valori primitivi, e una mappa
++ le cui chiavi sono note in anticipo si legge tramite un hash perfetto. Una mappa o un set mutabile
++ si può condividere tra thread in una cella che lo presta sotto un lock. La sequenza indicizzata è
++ un vettore relaxed-radix, che mantiene gli elementi primitivi senza boxing. La sua forma mutabile,
++ detenuta in modo esclusivo, scrive sul posto a entrambe le estremità e in qualsiasi posizione, e
++ viene congelata in quella immutabile, o scongelata da essa, in tempo costante. Nessuna delle
++ collezioni della piattaforma è, sotto, una collezione standard.
 
-! Inside the libraries the standard collections are still common as working storage. About two
-! hundred source files import a Scala collection directly, about a hundred and fifty use a
-! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
-! forty a concurrent one. Loops that count an integer index are still common in the lowest
-! layers, where speed matters most.
 @ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + All'interno delle librerie le collezioni standard sono ancora comuni come memoria di lavoro. Circa
-+ duecento file sorgente importano direttamente una collezione Scala, circa centocinquanta usano un
++ duecento file sorgente importano direttamente una collezione Scala, circa novanta usano un
 + buffer espandibile delle librerie Scala o Java, una cinquantina nominano una collezione Java, e
-+ quasi quaranta una collezione concorrente. I cicli che contano un indice intero sono ancora comuni
++ circa quaranta una collezione concorrente. I cicli che contano un indice intero sono ancora comuni
 + negli strati più bassi, dove la velocità conta di più.
 
-! The structures that are missing come first, because each new library that needs one adds to the
-! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
-! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
-! immutable sequence in constant time; that form is the growable buffer, and it replaces the
-! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
-! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
-! keyed by identity or held weakly (`core-8`).
 @ 0 10 0 0975e37e532c66bd190d1221b0ebff07
 + Vengono per prime le strutture che mancano, perché ogni nuova libreria che ne ha bisogno aggiunge
-+ al debito. La sequenza indicizzata diventa un vettore relaxed-radix proprio della piattaforma
-+ (`core-7`). Ha una forma mutabile, detenuta in modo esclusivo, che aggiunge in coda e aggiorna sul
-+ posto e viene congelata nella sequenza immutabile in tempo costante; quella forma è il buffer
-+ espandibile, e sostituisce i buffer standard, che sono i più numerosi tra gli usi rimanenti.
-+ Seguono la mappa e il set ordinati (`core-1`), e poi la coda, la coda a doppia estremità, il set
-+ di bit e le tabelle indicizzate per identità o detenute in modo debole (`core-8`).
-
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
-+ Poi viene il codice concorrente (`core-9`). La cella che presta una mappa o un set mutabile a un
-+ thread alla volta diventa un'unica cella per qualsiasi collezione esclusiva, e un canale porta i
-+ valori tra i task dove oggi lo fa una coda bloccante. Con questi, le collezioni concorrenti delle
-+ librerie standard non hanno più nulla da fare, e una tabella lock-free propria della piattaforma
-+ si scrive solo dove un benchmark mostra che il lock è il limite.
-
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
-+ Ogni sostituzione viene misurata man mano che si fa (`core-10`): ogni collezione ha un benchmark
-+ contro la collezione standard che sostituisce, conservato con ogni commit, e nessuna è più lenta.
-+ Con le strutture al loro posto e misurate, gli usi rimanenti vengono rimossi (`core-3`), finché una
-+ collezione standard compare solo a un confine. La risposta per quelle mutabili è la mutabilità
-+ sicura, verificata dal compilatore, e non una ritirata verso strutture immutabili a ogni costo.
++ al debito. La forma mutabile della sequenza indicizzata è il buffer espandibile, e sostituisce i
++ buffer standard, che sono i più numerosi tra gli usi rimanenti (`core-7`). Seguono la mappa e il
++ set ordinati (`core-1`), e poi la coda, lo heap, il set di bit e la tabella detenuta in modo debole
++ (`core-8`). Una tabella indicizzata per identità non è tra queste: un `Registry` o un `Pool` lo è
++ quando gli viene data `identityEquality`. La coda c'è già: `Queue` è un anello dello stesso genere
++ dei suoi elementi, quindi ha due estremità senza alcun costo in più, anche se nessuna libreria ha
++ ancora bisogno della seconda. Una classe esclusiva ne tiene una in un campo, come la macchina
++ HTTP/2 tiene gli id dei suoi stream, senza boxing. Le code che restano sono condivise tra thread e
++ aspettano il canale (`core-9`), oppure si trovano in classi che non sono esclusive.

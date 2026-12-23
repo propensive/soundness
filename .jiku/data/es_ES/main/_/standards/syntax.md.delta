@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 7 0 0abbde18157828940eb9d60fe20a734b
++ Con el traslado no cambió nada de las convenciones; el documento se generalizó para que rija
++ cualquier proyecto que lo adopte, y no Soundness en particular. Un proyecto fija dos parámetros
++ —el texto exacto de su cabecera de licencia (y, por tanto, su longitud en líneas) y, de forma
++ opcional, el nombre de su paquete paraguas de reexportación— y todas las demás convenciones se
++ aplican sin cambios. Ambos se pasan al comprobador como opciones; véase el
++ [README de Consequent](https://github.com/propensive/consequent#options).
+
+@ 0 6 0 0bc09a512bed20af14b9ea2016bc6939
++ column  Antes
++ column  Ahora
++ row  `SN-799`  `F1` — comentario de bloque de la cabecera de licencia
++ row  `SN-230`  `F4` — longitud de línea
++ row  `SN-302`  `L1` — reglas de importación de nivel superior
++ row  `SN-742`  `L4` — reexportaciones del paraguas
+
+@ 0 3 0 19f352427582abfd0617ee5f59f8674a
++ El plugin que hace cumplir esta norma era `lib/decorum` en este repositorio. Ahora se publica por
++ separado como `dev.propensive:flare-plugin` y se aplica mediante
++ `flareToolchain` en `build.mill`.

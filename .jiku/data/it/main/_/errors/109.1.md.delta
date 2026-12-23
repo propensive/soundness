@@ -1,0 +1,73 @@
+jiku 2 language
+
+% 0 1 0 0a9f437bbadcd4171f85332b7a5ae94e
+
+@ 0 1 0 1407038cfd0090e8066511079f6f4a66
++ Sollevato quando Exoskeleton non riesce a pilotare il riquadro di terminale in cui gira una shell
++ per un test.
+
+@ 0 3 0 17ab02f8116be7df1008dc249f036510
++ Un `Pane` esegue una shell su uno pseudo-terminale o in una sessione `tmux`. Se la
++ shell o la sessione non può essere avviata, o smette di rispondere, viene sollevato questo
++ errore.
+
+% 0 1 0 04c0937b2e91cc1508db579f0bda87cd
+
+@ 0 1 0 088d459836cc205604c8b463ea46b24c
++ Installare la shell, e `tmux` se il riquadro lo usa, e assicurarsi che ciascuno si trovi nel `PATH`
++ del processo.
+
+@ 0 1 0 0e7f48755a8bc715128fac538f3bad25
++ La shell che il riquadro deve eseguire non si trova nel `PATH`.
+
+@ 0 1 0 0312d77dd4492f8d12aa90eb64ecca39
++ **Esempio.** `` ↯/s.109.1.1 can't drive the terminal: the shell binary `fish` is not installed ``
+
+@ 0 1 0 1be9daad25e525b61b5bcb4fadd39024
++ La sessione di terminale è terminata mentre il programma la stava pilotando.
+
+@ 0 1 0 07e2b7157532b8da0fa73e16d64dae0a
++ **Esempio.** `↯/s.109.1.2 can't drive the terminal: the terminal session terminated unexpectedly`
+
+@ 0 1 0 12a173a1fa01c07700a6f496b849d7fc
++ La sessione di terminale non può essere avviata in alcun modo.
+
+@ 0 1 0 1871f85ef650e0c11ec67de6d7b9aed9
++ **Esempio.** `↯/s.109.1.3 can't drive the terminal: could not start the terminal session`
+
+% 0 1 0 1dcc1ac79eca1fed1c3cfb88057fde8a
+
+@ 0 1 0 02f7745810c73bbc05b5e46245e68b23
++ L'output del terminale non può essere reso come schermo.
+
+@ 0 1 0 0b2909d86bacb3ba027edaf89a0c8483
++ **Esempio.** `↯/s.109.1.4 can't drive the terminal: the terminal could not render its output: <problem>`
+
+@ 0 1 0 0a71fe993a7e97dd112d0fc427583489
++ **Soluzione.** Il messaggio nomina il problema; di solito sta nell'output scritto dalla shell.
+
+% 0 1 0 02ecf1e6abeadb7d0603f291ace43028
+
+@ 0 1 0 1369cde546803b391a3e9afa578d93ef
++ La shell è partita, ma non ha mostrato un prompt in tempo.
+
+@ 0 1 0 11c90f89e0b637281143a7c20c5ac3ec
++ **Esempio.** `` ↯/s.109.1.5 can't drive the terminal: the shell `fish` did not become ready ``
+
+@ 0 1 0 008675a809f99b120e60f75039ba935f
++ **Soluzione.** Verificare che la shell si avvii senza attendere input.
+
+% 0 1 0 0e00c2e45174d6541554ac1fffe66a80
+
+@ 0 1 0 174df473891be664143ccb0277b20238
++ Non è stato possibile scrivere un file di configurazione di cui la shell ha bisogno per il test.
+
+@ 0 1 0 1580abe1560653de1c1bc3dfcc791a51
++ **Esempio.** `↯/s.109.1.6 can't drive the terminal: the shell could not be configured: <problem>`
+
+@ 0 1 0 1dcba9961465dcf40ae02390891996fe
++ **Soluzione.** Il messaggio nomina il problema, che sta nella scrittura nella home directory
++ temporanea del test.
+
+@ 0 1 0 1af99926dd4b3b980c070f29a686a93d
++ - Sorgente: `lib/exoskeleton/src/rig/exoskeleton.Pane.scala`

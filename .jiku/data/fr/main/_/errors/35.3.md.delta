@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 049f466d9bc41c92157822a5f6d6ffb8
++ Levée à la compilation par la macro `char"…"` de Hieroglyph lorsque le caractère Unicode nommé ne
++ peut pas être résolu.

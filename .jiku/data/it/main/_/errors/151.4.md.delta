@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 02d4ffeec48f4f99071a13d83c9dd265
++ Sollevato in fase di compilazione dalla macro `simd` di Phalanx quando gli elementi delle
++ collezioni di un ciclo sono di un tipo senza istruzioni vettoriali, non sono tutti di uno stesso
++ tipo, oppure ricevono un'operazione che il loro tipo non ha.

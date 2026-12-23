@@ -1,0 +1,29 @@
+jiku 2 language
+
+% 0 1 0 0cefd274ecb3ea661eff39d52a54ed59
+
+@ 0 2 0 08644b7a0f53748d01b9145309d5dabc
++ Il peer ha risposto a una richiesta con una risposta di errore JSON-RPC. L'errore porta con sé
++ il codice e il messaggio della risposta.
+
+@ 0 1 0 1519577e657135e70b4869f1474af1d8
++ **Esempio.** `↯/s.112.7.2 the JSON-RPC operation failed because the peer answered the request with an error`
+
+@ 0 1 0 0a84355f90aa9e431c2ce6f6759195e3
++ **Soluzione.** Leggere il codice e il messaggio inviati dal peer.
+
+% 0 1 0 1ed1a6dbc0bb7188170a5e1495a6b84c
+
+@ 0 1 0 09e6e22a7335f759075b9b4555d3446b
++ L'attesa di una risposta è terminata senza che il peer avesse risposto alla richiesta.
+
+@ 0 1 0 13e598aa5af769e40b300d40e6766461
++ **Esempio.** `↯/s.112.7.3 the JSON-RPC operation failed because the request was never answered`
+
+@ 0 1 0 04c1be236429ef661c55f8f419b7373e
++ **Soluzione.** Verificare che il peer sia ancora in esecuzione, e inviare di nuovo la richiesta.
+
+@ 0 3 0 1a7aafc08b07c8f7010aa19d253b3d2e
++ - Sorgente: `lib/obligatory/src/json/obligatory.JsonRpc.scala`
++ - `↯/s.112.8` — fallimento RPC generico
++ - `SN-728` — `Tactic[JsonRpcError]` mancante a tempo di compilazione

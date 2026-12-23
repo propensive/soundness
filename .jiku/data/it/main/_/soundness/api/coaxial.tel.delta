@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 3 0 03f9205104eb885c0b84b4f175f63a51
++     Quasi tutto è esportato nell'ombrello `soundness`, e i package di scelta `socketBackends`,
++     `socketOptions` e `wasiApis` si fondono con quelli dell'ombrello stesso, così un utente
++     scrive `import soundness.*` e poi importa per nome un backend e le eventuali opzioni.
+
+@ 0 1 0 02a3a0615c86526518962ec01284c9ad
++     `listenOn`, `listenConnections` e i `Tls` e `SecureEndpoint` di Scala Native non sono esportati.
+
+@ 0 14 0 1f7e875ae115ef5d1b76dc771a7cb868
++         Le operazioni sono strutturate secondo i sette ruoli che le typeclass ricoprono, perché
++         ognuno ha la propria disciplina di trasferimento dei byte: un *server* a stream
++         (`#listenTcp`/`#listenDomain`, `#accept`, `#shutdown`) fa il bind, accetta e scrive
++         un'intera risposta a ogni connessione; un *server* a datagrammi (`#listenUdp`,
++         `#receive`, `#reply`, `#unbind`) riceve un `Packet` e risponde al suo mittente; uno
++         *scambio* one-shot (`#exchangeUdp`) invia un datagramma e attende una risposta;
++         un'iscrizione *multicast* (`#joinMulticast`, `#receiveMulticast`, `#sendGroup`,
++         `#sendTo`, `#leaveMulticast`); uno *scambio* richiesta/risposta (`#dialTcp`,
++         `#dialTcpPort`, `#dialDomain`, `#request`, `#response`, `#hangUp`) trasmette in stream
++         una richiesta chiudendo a metà, poi legge fino alla chiusura a metà del peer; un *duplex*
++         persistente (`#duplexTcp`, `#duplexDomain`) restituisce un `Duplex` che non chiude mai a
++         metà; e un *corriere* di datagrammi (`#routeUdp`, `#routeUdpPort`, `#dispatch`) invia un
++         datagramma. Ogni ruolo ha un tipo di handle opaco (`#ServerSocket`, `#DatagramSocket`,
++         `#MulticastSocket`, `#Exchange`, `#Courier`) che viene restituito al backend e mai
++         ispezionato.
+
+@ 0 13 0 04398e08d22b88df0759aed492676caa
++   entry .bytes   `Data is Transmissible`: i byte stessi, come un unico chunk
++       Vincolato esattamente a `Data`: un parametro di sottotipo istanzierebbe l'array congelato
++       su una cattura jolly che non può tornare indietro, per cui un `Data` con marchio richiede
++       `.sizedBytes`.
++   entry .sizedBytes   `(Data & Sized[length]) is Transmissible`: un blocco con marchio di dimensione si trasmette come quello semplice
++   entry .stream   `Chain[Data] is Transmissible`: una catena di chunk si trasmette invariata
++   entry .text   `Text is Transmissible`, attraverso il `Codepage` nell'ambito
++       Serve `import codepages.utf8Codepage` (o un altro).
++   entry .encoder   qualsiasi valore `Encodable in Text`, codificato in testo e poi attraverso il `Codepage`
++       Una `Port`, per esempio, si trasmette come il suo testo decimale.
++   entry #serialize   la forma di trasmissione di un messaggio, come nuovo stream pull
++   entry #contramap   un'istanza per un altro tipo, mappandolo prima su questo
++       `summon[Text is Transmissible].contramap[Int](_.show)` è un `Int is Transmissible`. La funzione deve
++       essere pura (`->`).
+
+@ 0 3 0 06d3fc7480ae6da7134d67cf6179a9db
++       I tre backend implementano le stesse operazioni e differiscono in ciò che la piattaforma
++       offre: la JVM ha tutto; Scala Native non ha socket di dominio Unix; WASI ha TCP solo verso
++       letterali IPv4. Un backend di terze parti è un qualsiasi given di `Socket.Backend`.
+
+@ 0 6 0 0616fe7cb4aca89102d105c047825145
++       Il `Tls` della JVM ha sei campi: `#context` (un `SSLContext`, o `Unset` per il
++       predefinito della JVM), `#verify`, `#protocols`, `#versions`, `#mutual` e `identities`. Il `Tls` di
++       Scala Native ne ha uno, `#verify`: il contesto di OpenSSL viene costruito per ogni connessione dal
++       certificate store di sistema, per cui non c'è nient'altro da configurare, e non ci sono ALPN,
++       restrizioni di versione né TLS lato server. `.keyed`, `.certificate` e `.fingerprint` — gli
++       ausiliari per il materiale delle chiavi di cui hanno bisogno un server e un client che fa
++       pinning — esistono solo sulla JVM.
+
+% 0 1 0 052f0144aff1f08e07e7076e2b5ab6eb

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 0b9487bbaa7eb18510efba6fb1001864
++ Tugas yang dibatalkan pada `relent()` di dalam loop tidak pernah mencapai penambahan di baris
++ berikutnya. Tugas itu tetap menunggu jeda selesai lebih dulu, karena `sleep` tidak dapat
++ diinterupsi, dan itulah perbedaan yang dijelaskan [Berhenti sejenak](#pausing). `relent()` terakhir
++ adalah yang membuat tugas `Cancellable`. Yang di dalam loop adalah yang memungkinkannya
++ berhenti tepat waktu.
+
+@ 0 5 0 17c7e4a81e5c544012f693dd94b0c1a1
++ Di bawahnya, satuan eksekusi adalah `Strand`, bukan thread. Strand adalah abstraksi dengan tiga
++ operasi yang dibutuhkan penangguhan: interrupt, join, dan unpark. Supervisor menyediakan
++ strand, dan supervisor adalah sebuah nilai. Karena itu, penjadwal yang sama sekali tidak dibangun
++ di atas thread, seperti event loop di atas waitable set WebAssembly, dipasang sebagai supervisor,
++ tanpa perubahan apa pun pada kode yang meluncurkan dan menunggu.

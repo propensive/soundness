@@ -1,0 +1,61 @@
+jiku 2 language
+
+% 0 1 0 18ffa0d978ce739a1f61d9c5f48c449d
+
+@ 0 1 0 02e2695e2bc57bef164bf7c8c494135e
++ 于 2026年12月11日发布，自 0.81.0 以来共合并 14 个拉取请求。需要更新代码的变更列在[迁移说明](https://github.com/propensive/soundness/blob/main/etc/migration/0.82.0.md)中。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 综合
+
+@ 0 7 0 05cf5e89bad14c25039d94b64f93849e
++ - Soundness 使用 Proscala 1.6.6 编译，针对它编译的项目使用同一个编译器。([#2758](https://github.com/propensive/soundness/pull/2758))
++ - Soundness 分四个部分发布：JVM、Scala.js 和 Scala Native 组件以及编译后的文档，每个部分由各自的作业暂存，并一同发布。([#2761](https://github.com/propensive/soundness/pull/2761))
++ - 发布时用 Fuel 0.17.4 编译文档，并重新发布 `soundness-docs` jar，构建运行 Flare、Fume、Flame 和 Jiku 的最新版本。([#2754](https://github.com/propensive/soundness/pull/2754))
++ - 用 Fuel 完整编译文档时报告一处故障，此前为 82 处。([#2741](https://github.com/propensive/soundness/pull/2741))
++ - 展示被捕获检查或分离检查拒绝的帧的 21 个示例，重新在该帧下方带上了编译器自己的消息。([#2731](https://github.com/propensive/soundness/pull/2731))
++ - API 参考重新把 `Flag.Error.Reason.Missing` 和 `Ratel.Cell.Absent` 作为独立的条目加以说明。([#2737](https://github.com/propensive/soundness/pull/2737))
++ - [SIMD](../soundness/modules/simd.md) 教程、Phalanx 的 API 参考和错误页，以及对 BLAKE3 向量的说明，已翻译成每一种语言。([#2753](https://github.com/propensive/soundness/pull/2753))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 核心
+
+@ 0 6 0 064be7a308500e15052a3a812229c004
++ - Gigantism 的 `Type` 新增 `kind`，它给出类型的新 `Kind`，还新增 `applicable`，它检查给定的类型能否作为某个构造器的参数，用于[元编程](../soundness/modules/metaprogramming.md)。([#2646](https://github.com/propensive/soundness/pull/2646))
++ - 如果泛型密封类型的变体在 `@uncheckedVariance` 之下指名自己的类型参数（标准库的 `List` 就是这样），现在可以为它[派生](../soundness/modules/derivation.md)类型类，而自 0.81.0 起这会以 `Recursion limit exceeded` 失败。([#2742](https://github.com/propensive/soundness/pull/2742))
++ - 标准库的 `List`、`::` 和 `Nil` 有了 `Inspectable` 实例，它们把列表显示为构造它的表达式。([#2742](https://github.com/propensive/soundness/pull/2742))
++ - `readWordUnchecked` 把任何可读的 `Array[Byte]` 中的八个字节读作一个小端 `Long`，`writeWord` 则把一个这样的值写入独占数组，都无需类型转换。([#2747](https://github.com/propensive/soundness/pull/2747))
++ - `Cursor#scan` 执行与 `seek` 相同的搜索，但一次处理一个字，适用于可能相距很远的目标，`seek` 的速度是原来的三倍。([#2745](https://github.com/propensive/soundness/pull/2745))
++ - CRC-32 和 Adler-32 校验和的速度分别是原来的四倍和十倍，XZ 和 Brotli 压缩所需的时间约为原来的三分之二。([#2745](https://github.com/propensive/soundness/pull/2745))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## 命令行与系统
+
+@ 0 1 0 1e1ef9fbad3261701c2490bf754f45a7
++ - 通过含有 `..` 的路径启动的工具可以启动它的[守护进程](../soundness/modules/daemons.md)，而此前在 macOS 上会以 `the path .. was invalid` 失败。([#2754](https://github.com/propensive/soundness/pull/2754))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 数据
+
+@ 0 8 0 0d0df87e6216b5350b7fe9fd7d8a6e4f
++ - [JSON](../soundness/modules/json.md) 解析器一遍即可解码非 ASCII 字符串和带转义的字符串，一次跳过一个字的缩进，并一遍读完普通数字，在这类文档上速度最多提高一倍。([#2728](https://github.com/propensive/soundness/pull/2728))
++ - 含有基本平面之外字符（例如表情符号）的 JSON 字符串被读作代理对，此前它被读成一个错误的字符。([#2728](https://github.com/propensive/soundness/pull/2728))
++ - 解码 JSON 记录时会猜测下一个键就是在上一个字段之后声明的字段，读取 XML 名称时能认出此前读过的名称，较长的 [TEL](../soundness/modules/tel.md) 文本作为一整段读取，速度提高一倍。([#2734](https://github.com/propensive/soundness/pull/2734))
++ - `Json.Reader#keyIndex` 接受它预期的下一个索引，猜对时无需扫描键即可认出。([#2734](https://github.com/propensive/soundness/pull/2734))
++ - 向量按算法通过 `performanceTuning` 中的导入来选择启用：`simdJsonParsing` 用于 JSON 的字符串扫描（此前它无条件地使用向量），`simdHexEncoding` 用于 512 字节及以上的十六进制编码。([#2745](https://github.com/propensive/soundness/pull/2745))
++ - 来自 `numberModes` 的导入通过 `read[Json]` 生效，而此前无论导入了什么，每次读取都使用完整的数字模式。([#2745](https://github.com/propensive/soundness/pull/2745))
++ - 在[Base 编码](../soundness/modules/base-encoding.md)中，十六进制的解码速度最多提高到六倍，Base64 提高到四倍。([#2745](https://github.com/propensive/soundness/pull/2745))
++ - 使用 `import performanceTuning.simdBlake3Hashing` 时，BLAKE3 以向量压缩输入中十六个或更多的完整数据块，使长输入的[哈希](../soundness/modules/hashing.md)速度大约翻倍。([#2750](https://github.com/propensive/soundness/pull/2750))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 1 0 12841d520be7c8910172b6390c8c26cf
++ - Phalanx 的通道新增循环移位、`min`、`max`、`abs`、饱和加法和减法、按位归约，以及在最多 64 项的表中的查找，每个 [SIMD](../soundness/modules/simd.md) 循环只绑定每个具名值一次。([#2750](https://github.com/propensive/soundness/pull/2750))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 0473cd9c82486551001ad2f9ea17d8b5
++ - Honeycomb 的七个属性枚举成为它们所描述的属性所在的 [HTML](../soundness/modules/html.md) 标签的成员，例如 `Track.Kind`、`Area.Shape` 和 `Form.Method`。([#2646](https://github.com/propensive/soundness/pull/2646))
++ - `Price` 通过作用域内的 `Currency.Style` 显示为买方支付的金额，负的[货币](../soundness/modules/money.md)金额显示时符号在前。([#2754](https://github.com/propensive/soundness/pull/2754))
++ - WebSocket 帧一次解除一个字的掩码，对 4 KiB 的帧约快十倍。([#2745](https://github.com/propensive/soundness/pull/2745))

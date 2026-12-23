@@ -1,7 +1,20 @@
 jiku 2 language
 
-@ 0 4 0 1499814d37b32bc40c4cfb0b34f9b755
-+         `Api.Body` iki durumlu bir enum'dur. `Empty`, gövdesi olmayan bir istektir ve
-+         `Api.Request`'in varsayılanıdır. `Content(mediaType, spring)`, belirtimin onun için bildirdiği
-+         `MediaType`'ta bir gövde ve bir `Stream.Source[Data]`'dır; bu, istek her gönderildiğinde baytları
-+         yeniden verir, böylece yeniden denenen bir istek tükenmiş bir akıştan gönderilmez.
+@ 0 13 0 12c037e027bc1a7b0e4f9073cd305027
++     Bir yanıt gövdesinin nasıl bir değere dönüştüğüne **medya türü** karar verir. Belirtim
++     her gövdenin medya türünü adlandırır ve bir `gesticulate.Construable` given'ı — `("application/json"
++     is Construable to Json)`, `("image/png" is Construable to (Raster in Png))` — onu taşıyan
++     Soundness türünü adlandırır. Bu tür her eşleme `construables` ailesinde bir given'dır;
++     formatın kendi kütüphanesi tarafından bildirilir (JSON için `jacinta.http`, XML için `xylophone.http`,
++     raster formatları için `hallucination`, düz metin ve sekizli akışları için `gesticulate`,
++     …) ve `import soundness.*` given'ları içe aktarmadığından **adıyla içe aktarılır**:
++     bilinçli bir seçim olmadan hiçbir şey yorumlanmaz ve medya türünü kapsamdaki hiçbir şeyin
++     yorumlamadığı bir yanıt, derleme zamanı uyarısıyla ham `Http.Response` olarak okunur. Bir
++     istek gövdesi, taşıyıcının `telekinesis.Postable`'ı tarafından yazılır; o da `postables`'dan
++     adıyla içe aktarılır. `Conformant` tür sınıfı ikisini birleştirir: `call[T]()` taşıyıcıyı okur
++     ve ondan `T`'yi çözer; bu yüzden `Decodable in Json` olan her `T` bir JSON
++     yanıtından istenebilir.
+
+@ 0 2 0 08f00b6baab0fc44048a4bf8e8449b4d
++         Hata `↯/s.135.1`: _OpenAPI belgesi geçerli değildi, çünkü `reason`_; beş
++         nedenden biriyle, `↯/s.135.1.1` ile `↯/s.135.1.5` arasında numaralanmış olarak:

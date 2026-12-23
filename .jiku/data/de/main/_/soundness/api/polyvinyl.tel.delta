@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 10 0 0ae96ee212e52e8f1f1e12618610a6cd
++     - eine `Specification` liefert das Schema als geordnete Liste von `Specification.Member`s
++       und eine Handvoll Primitive über den zugrunde liegenden Daten: `access`, `absent` und
++       `repeated`, für reichhaltigere Formate auch `entries`, `kind`, `elements` und `pairs`;
++     - jedes `Specification.Member` ist ein `Specification.Member.Value` (ein Skalar, benannt durch eine Typkennung),
++       ein `Specification.Member.Record` aus weiteren Membern oder eine `Specification.Member.Union` aus Alternativen,
++       und es trägt eine `Specification.Multiplicity`: `One`, `Optional`, `Many`, `Keyed` oder `Series`;
++     - eine `Intensional`-Instanz für jede Typkennung legt fest, zu welchem Scala-Typ ein Skalar wird
++       und wie ein Wert davon gelesen wird; ein `Intensional.Fallible`-Lesevorgang kann scheitern;
++     - die Makros `record` und `tuple` fügen dies zu einer strukturellen Verfeinerung von `Record`
++       zusammen, die lazy gelesen wird, oder zu einem benannten Tupel, das sofort gelesen wird.
+
+@ 0 20 0 16e4c82b1e279651135d0719499a7f26
++           Jede Alternative ist nach der Art (`Specification#kind`) des Werts geschlüsselt, die sie auswählt,
++           und das Feld wird als die Union der Typen der Alternativen gelesen (`Text | List[Text]`). Ein
++           Wert, dessen Art keine Alternative anbietet, wird an `Specification#unoffered` übergeben. In einem
++           Tupel wird eine Datensatz-Alternative zu einem verschachtelten benannten Tupel.
++       entry #alternatives   jede Alternative, geschlüsselt nach der Art des Werts, die sie auswählt
++       entry #multiplicity   wie viele Werte das Feld trägt
++     entry #multiplicity   wie viele Werte das Feld trägt
++     entry #of   dieses Member mit einer anderen Multiplizität
++     entry #optional   dieses Member gelesen als `Optional`, `Unset`, wo der Wert fehlt
++     entry #many   dieses Member gelesen als `List` beliebig vieler Werte
++     entry #keyed   dieses Member gelesen als `Map[Text, _]` von Werten, jeder unter einem Namen
++     entry #series   dieses Member gelesen als die eigene Collection der Spezifikation, Element für Element
++   entry .Multiplicity   wie viele Werte ein Feld trägt: einen, höchstens einen, beliebig viele, beliebig viele nach Namen oder eine Serie
++       `One` liest genau einen Wert, über `Specification#access` und `Specification#required`;
++       `Optional` liest höchstens einen, als `Optional`, das `Unset` ist, wo `Specification#absent`
++       wahr ist; `Many` liest beliebig viele, als `List`, über `Specification#repeated`; und `Keyed`
++       liest beliebig viele, jeden unter einem Namen, als `Map[Text, _]`, über `Specification#entries`.
++       `Series` liest beliebig viele als eine Collection der Spezifikation selbst, ihre `#Series`,
++       gebaut von `Specification#series`, die ein Element erst liest, wenn eines verlangt wird; sie ist
++       für eine Spezifikation gedacht, die in einem `#Context` gelesen wird.

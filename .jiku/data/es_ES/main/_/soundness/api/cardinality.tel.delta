@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 0b023bf52c897304001a7b0ff5e1e262
++           La clase del given `.cardinality`; su propio `fromDigits` convierte sin comprobar, y el
++           given lo sobrescribe con la comprobación en tiempo de compilación.
++       entry #fromDigits   analiza dígitos como un número acotado
++     entry .cardinality   comprueba un literal numérico contra su tipo acotado al compilar el código
++         El given `FromDigits` que hace que `val x: 0.0 ~ 1.0 = 0.2` supere la comprobación de
++         tipos; necesita `scala.language.experimental.genericNumberLiterals`. Un literal por debajo
++         de la cota inferior es el error `↯/s.16.4`, _the value `v` is less than the lower bound for this value, `min`_,
++         y uno por encima de la cota superior, el error `↯/s.16.3`, _the value `v` is greater than the upper bound for
++         this value, `max`_; las cotas que no son tipos literales `Double` son los errores
++         `↯/s.16.1` y `↯/s.16.2`. Ambas cotas son inclusivas.

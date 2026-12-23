@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0e49ff54ee4d56ad035862068c121f7e
++ Ognuna delle 149 librerie è pensata per avere un solo scopo che si possa nominare. Un utente che ha
++ bisogno di JSON dovrebbe ottenere JSON, e non un framework di test o un lettore di PDF per via di
++ qualche dipendenza dimenticata. Confini netti mantengono piccole le applicazioni, veloci le build,
++ e ogni libreria abbastanza piccola da poterla tenere a mente.

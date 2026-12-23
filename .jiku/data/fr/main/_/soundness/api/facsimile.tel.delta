@@ -1,123 +1,52 @@
 jiku 2 language
 
-% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
+@ 0 1 0 1c948d45ba03373419b271c209842386
++     La bibliothèque a trois ensembles de sources :
 
-@ 0 8 0 002ed525443f4ff21f3ff99c0186d57e
-+     Ouvrir avec `Read & Write` fournit une poignée sur laquelle les extensions de
-+     **modification** — `setContents`, `appendPage`, `removePage`, `setInfo`, `setBookmarks`,
-+     `addLink`, `embedFont`, `useFont`, et les extensions de bas niveau `set`, `allocate`,
-+     `newStream` et `free` — sont disponibles, et les modifications sont validées sous forme de
-+     *mise à jour incrémentale* à la fermeture de la portée : les octets d'origine restent où
-+     ils étaient, et les objets modifiés sont ajoutés à la fin avec une nouvelle section de
-+     références croisées, de sorte qu'un lecteur qui ne comprend que le fichier d'origine voit
-+     toujours un document valide. `create[Pdf^{}]` crée un nouveau document avec la même surface
-+     et l'écrit en entier, dans un fichier temporaire voisin déplacé atomiquement sur la cible.
+@ 0 2 0 1d65e55df2fa76ce1a45ecfdd375c113
++     - `facsimile.media` — `detectables.pdfDetectable`, qui reconnaît un PDF au `%PDF-`
++       qui ouvre son en-tête, comme le type de média `application/pdf`.
 
-@ 0 7 0 006a11d7e7ed4e6f069d081e40dd7e9f
-+     Tout est exporté dans le package parapluie `soundness`. `PdfFile(…).open(…)` ne demande
-+     aucun import (son `Openable` est dans le compagnon de `PdfFile`), mais `path.open[Pdf^{}]()`,
-+     `data.open[Pdf^{}]()` et `path.create[Pdf^{}]()` se résolvent par des givens de niveau supérieur
-+     qui s'importent par leur nom (`import soundness.pdfCreatable`), car `import soundness.*`
-+     n'importe pas les givens. Dans une portée, `pdf` est le document contextuel ; un bloc
-+     ouvert avec `doc ?=>` le nomme plutôt, ce dont les extensions de modification ont besoin
-+     puisqu'elles sont typées sur la poignée qui accorde l'écriture.
+@ 0 35 0 1a9e258175ef0a751440560157fd8fe9
++         - **État graphique** (§8.4.4) : `Save` (`q`), `Restore` (`Q`), `Concat(matrix)` (`cm`),
++           `SetLineWidth(width)` (`w`), `SetLineCap(cap)` (`J`), `SetLineJoin(join)` (`j`),
++           `SetMiterLimit(limit)` (`M`), `SetDashPattern(pattern, phase)` (`d`),
++           `SetIntent(intent)` (`ri`), `SetFlatness(tolerance)` (`i`), `SetParameters(name)`
++           (`gs`).
++         - **Construction et peinture des tracés** (§8.5) : `Move(x, y)` (`m`), `Line(x, y)`
++           (`l`), `Cubic(x1, y1, x2, y2, x3, y3)` (`c`), `CubicStart(x2, y2, x3, y3)` (`v`),
++           `CubicEnd(x1, y1, x3, y3)` (`y`), `Close` (`h`), `Rectangle(x, y, width, height)`
++           (`re`), `Stroke` (`S`), `CloseStroke` (`s`), `Fill(rule)` (`f`, `F`, `f*`),
++           `FillStroke(rule)` (`B`, `B*`), `CloseFillStroke(rule)` (`b`, `b*`), `EndPath` (`n`),
++           `Clip(rule)` (`W`, `W*`).
++         - **Texte** (§9.4) : `BeginText` (`BT`), `EndText` (`ET`), `Offset(dx, dy)` (`Td`),
++           `OffsetLeading(dx, dy)` (`TD`), `SetTextMatrix(matrix)` (`Tm`), `NextLine` (`T*`),
++           `SetCharSpacing(space)` (`Tc`), `SetWordSpacing(space)` (`Tw`), `SetScaling(percent)`
++           (`Tz`), `SetLeading(leading)` (`TL`), `SetFont(font, size)` (`Tf`),
++           `SetRenderMode(mode)` (`Tr`), `SetRise(rise)` (`Ts`), `ShowText(string)` (`Tj`),
++           `ShowTexts(elements)` (`TJ`, dont les éléments sont des chaînes `Data` et des
++           ajustements `Double`), `NextLineShow(string)` (`'`),
++           `NextLineShowSpaced(word, char, string)` (`"`).
++         - **Couleur** (§8.6.8) : `StrokeSpace(name)` (`CS`), `FillSpace(name)` (`cs`),
++           `StrokeColor(components, pattern)` (`SC`, `SCN`), `FillColor(components, pattern)`
++           (`sc`, `scn`), `StrokeGray(gray)` (`G`), `FillGray(gray)` (`g`), `StrokeRgb(color)`
++           (`RG`, un `Srgb`), `FillRgb(color)` (`rg`), `StrokeCmyk(color)` (`K`, un `Cmyk`),
++           `FillCmyk(color)` (`k`).
++         - **XObjects, images en ligne et ombrage** (§8.8–8.10) : `Draw(name)` (`Do`),
++           `InlineImage(parameters, data)` (`BI`…`ID`…`EI`), `Shade(name)` (`sh`).
++         - **Contenu marqué et compatibilité** (§14.6, §7.8.2) : `MarkPoint(tag, properties)`
++           (`MP`, `DP`), `BeginMarked(tag, properties)` (`BMC`, `BDC`), `EndMarked` (`EMC`),
++           `BeginCompatibility` (`BX`), `EndCompatibility` (`EX`).
++         - **Métriques des glyphes Type 3** (§9.6.4) : `GlyphWidth(wx, wy)` (`d0`),
++           `GlyphMetrics(wx, wy, llx, lly, urx, ury)` (`d1`).
++         - `Unrecognized(operator, operands)` : tout opérateur non listé, conservé avec ses
++           opérandes au lieu d'échouer, comme l'exige une section de compatibilité `BX`/`EX`. Un
++           opérateur *connu* aux opérandes mal formés lève `Pdf.Error` avec `MalformedOperator`.
 
-@ 0 7 0 057d164f20ffca5b1f0ffc05f20cc4b2
-+   detail
-+       Un `Pdf` est un document ouvert : il possède la source d'octets et un cache des objets
-+       résolus, et la charge utile d'un flux n'est jamais déréférencée autrement que par lui. Il
-+       n'existe qu'à l'intérieur d'une portée ouverte par `PdfFile#open`, `path.open[Pdf^{}]()`,
-+       `data.open[Pdf^{}]()` ou `path.create[Pdf^{}]()`, où il est la valeur contextuelle que renvoie
-+       l'accesseur `pdf` de niveau package, et c'est une capacité : le compilateur le confine à
-+       la portée, ainsi que toute valeur qui se résout encore à travers lui.
-
-@ 0 7 0 152c2dc5f739c2140405978544092818
-+       La modification est une surface d'extensions sur `(Pdf & Granting[Grant.Write])^`, la
-+       poignée que fournit une portée ouverte avec `Read & Write` (ou `create[Pdf^{}]`) : `set`,
-+       `allocate`, `newStream`, `free`, `setContents`, `setRotation`, `setBox`, `setPageEntry`,
-+       `setInfo`, `embedFont`, `useFont`, `addResource`, `setAnnotations`, `addLink`,
-+       `setBookmarks`, `appendPage` et `removePage`. Les modifications s'accumulent dans une
-+       surcouche que chaque lecture consulte d'abord, de sorte qu'un changement est
-+       immédiatement visible par `#apply` et `#page`, et elles sont écrites sous forme de mise à
-+       jour incrémentale à la fermeture de la portée.
-
-@ 0 4 0 1c2f5f709a99e63415a398fd29072192
-+     detail
-+         Une case class de deux `Int`s. L'en-tête est lu avant qu'on se fie à quoi que ce soit
-+         d'autre, et un fichier qui n'en a pas lève `Pdf.Error` avec `NotPdf`. Un document créé
-+         avec `create[Pdf^{}]` est en version 1.7.
-
-@ 0 4 0 19928c0f1bd0fdf118b427130ba23792
-+   detail
-+       Un accesseur inline transparent pour le `Pdf^` dans la portée, à la manière du `monitor`
-+       de parasite. Chaque portée ouverte avec `PdfFile#open`, `path.open[Pdf^{}]()` ou
-+       `data.open[Pdf^{}]()` rend le document contextuel, si bien qu'un bloc qui ne le nomme pas
-+       écrit `pdf.page(Prim)` ; un bloc qui le nomme — `open(Read & Write): doc ?=>` — peut
-+       utiliser l'une ou l'autre forme.
-
-@ 0 6 0 088600682a40b4480b13fb8dae786cc3
-+   detail
-+       Une extension sur la poignée qui accorde l'écriture `(Pdf & Granting[Grant.Write])^`,
-+       disponible dans une portée ouverte avec `Read & Write` ou `create[Pdf^{}]`.
-+       `doc.set(ref, value)` enregistre `value` comme l'objet que nomme `ref`, dans la surcouche
-+       que consulte d'abord chaque lecture, de sorte que le changement est immédiatement visible
-+       par `Pdf#apply` ; il est écrit dans la mise à jour incrémentale à la fermeture de la
-+       portée. Un objet précédemment libéré cesse de l'être. (C'est `set` plutôt que `update`,
-+       dont le sucre syntaxique d'affectation entre en conflit avec d'autres `update`.)
-
-@ 0 3 0 07549d277e7c6086126f7b375141763c
-+       Les mêmes portées sont accessibles sans nommer `PdfFile`, via les givens de niveau
-+       supérieur `pdfPathOpenable` (`path.open[Pdf^{}]()`), `pdfDataOpenable` (`data.open[Pdf^{}]()`)
-+       et `pdfCreatable` (`path.create[Pdf^{}]()`), chacun importé par son nom.
-
-@ 0 1 0 1955da7642be2aea1e6a7b869aadd8f9
-+   entry .PdfPathOpenable
-+     info
-+         la classe `Openable` derrière `path.open[Pdf^{}]()`
-
-@ 0 5 0 13ec2c0b55dc030b1a550708c825cd29
-+     detail
-+         `Self` est tout type de chemin `Abstractable across Paths to Text`, `Form = Pdf`,
-+         `Operand = Password` : `path.open[Pdf^{}]()` équivaut à `PdfFile(path).open()`. La forme doit
-+         être écrite, puisqu'un chemin peut s'ouvrir sous plusieurs formes. Le given de niveau
-+         supérieur `pdfPathOpenable` en est l'instance.
-
-@ 0 1 0 055af680732e7fbc1eed3842c7cdf2cb
-+   entry .PdfDataOpenable
-+     info
-+         la classe `Openable` derrière `data.open[Pdf^{}]()`
-
-@ 0 4 0 19f17f8469e38bca044a42f91c22cf21
-+     detail
-+         `Self = Data`, `Form = Pdf`, `Operand = Password` : `data.open[Pdf^{}]()` équivaut à
-+         `PdfFile(data).open()`, en lecture seule. Le given de niveau supérieur `pdfDataOpenable`
-+         en est l'instance.
-
-@ 0 1 0 1677720eaee1e4c313ba3da96cd29d01
-+   entry .PdfCreatable
-+     info
-+         la classe `Creatable` derrière `path.create[Pdf^{}]()`
-
-@ 0 1 0 004c6cb46cf8080a1a724522b55d083b
-+ entry .pdfPathOpenable
-+   info
-+       permet d'ouvrir un chemin comme `Pdf` : `path.open[Pdf^{}]()`
-
-@ 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
-+         path.open[Pdf^{}]():
-
-@ 0 1 0 081025d7d2262777026f17b43ea28f3b
-+ entry .pdfDataOpenable
-+   info
-+       permet d'ouvrir des octets en mémoire comme `Pdf` : `data.open[Pdf^{}]()`
-
-@ 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
-+         data.open[Pdf^{}]():
-
-@ 0 1 0 1baf4749aa20ac0c1ecf65d2da2f4632
-+ entry .pdfCreatable
-+   info
-+       permet de créer un chemin comme `Pdf` : `path.create[Pdf^{}](): doc ?=> …`
-
-@ 0 1 0 06f709bca5de5bac1c81f492924e6740
-+         path.create[Pdf^{}](CreateFlag.Replace): doc ?=>
+@ 0 5 0 13ae6e11320640220d10617c1e51c249
++       `.font` crée une `Font in Print` à partir d'une fonte, en vérifiant à la compilation
++       (lorsque la couverture de la fourniture est connue) que la famille a une fourniture pour
++       l'impression et que la fonte demandée — une graisse, une inclinaison — est couverte ;
++       `useFont` nomme ensuite la police sur une page, en incorporant son programme si la
++       fourniture est incorporée et en la déclarant par son nom si elle est standard, de sorte
++       qu'un document ne nomme jamais une police que son lecteur ne peut pas afficher.

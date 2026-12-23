@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1cd73209c522651e0396b9575eac9689
++ Lo lanza en tiempo de compilación la macro `simd` de Phalanx cuando un bucle sobre un cursor o un flujo
++ necesita que todos sus elementos estén presentes.

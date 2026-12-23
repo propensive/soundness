@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 10 0 09e45eb341693e7713d33e4369a4152b
++ column  说法
++ column  用于
++ column  示例
++ row  *is not a valid X*  无法解析为 X 的值  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  可以解析但不在集合中的值
++ row  *could not* + 动词  在环境中（网络、文件系统、进程）失败的操作  `could not list the releases of $repository`
++ row  *cannot* + 动词  库按其构造拒绝的请求  `a command cannot end with an escape character`
++ row  *has no X*  缺失的部分  `the JAR has no manifest`
++ row  *already has X*  冲突的部分
++ row  *must*  仅用于读者可以通过修改输入来满足的规则  `a hexadecimal value must have an even number of digits`
+
+@ 0 13 0 1bbb5ef2e42ab185190902507fa1ac20
++ - 插入类型化的值，而不是它渲染后的结果：写 `m"…$path…"`，而不是 `m"…${path.show}…"`。`Path` 实例决定路径在行文中如何呈现，所有关于路径的消息都保持一致。
++ - 为出现在消息中的类型在其伴生对象中提供一个 `Communicable` 实例，通常由它的 `Textualizable` 或 `Showable` 实例派生；不要在调用处手动渲染。
++ - 可能为空或带有填充的文本由 `Text` 实例加上引号（`“ ”`），使缺失的值或空白值可见；绝不要在插入的 `Text` 周围自己加引号。
++ - 消息列表就是列表，而不是拼接起来的字符串：`List[Message]` 渲染为项目符号，每行一条。不要用逗号 `join` 消息。
++ - 宏抛出的编译时诊断信息在标准前缀中携带其 bolt 代码（`m"${bolt.label} $message"`）；消息正文原样遵循本规范。

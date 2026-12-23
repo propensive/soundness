@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 1f71c649eaafdb11055cb140ce58a314
++ `codecs.direct` altında `Protobuf.Direct` türeten bir tür, her kullanımda yeniden üretmek yerine
++ bir kez ürettiği örnekleri kullanır; yeniden üretmek derlemeyi yavaşlatırdı. Sonuçlar
++ her iki yoldan da aynıdır. Yalnızca hız ve hatalarda bildirilen konumlar farklıdır.
+
+@ 0 4 0 110bc7f43e03c74e07496d4ad7440160
++ `codecs.strict`, geri düşmemesi gereken kod için `codecs.direct` demektir. Doğrudan kodeki olmayan bir türde
++ `read[Person in Protobuf]` ya da `in[Data over Protobuf]`, türü belirten bir
++ derleme hatasıdır. `in[Protobuf]` aktarım değerinin kendisini adlandırır ve
++ kısıtlanmaz.

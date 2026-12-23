@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 2 0 164f41899bf8998a07ed14163b122eef
++       Einen Namen, wie ihn die JVM sieht, vom Scala-Compiler kodiert, etwa `Play$` oder
++       `$anonfun$1`, in den Namen zurückverwandeln, der im Quelltext geschrieben wurde.
+
+@ 0 2 0 111eb81a292e348912bdb2606e934a3e
++       Der Infix-Typ in einem Rückgabetyp, wie in `Text raises Parse.Error`, der erklärt, dass eine
++       Methode mit diesem Fehler scheitern kann. Er verlangt vom Aufrufer eine [Taktik] für den
++       Fehler.
+
+@ 0 3 0 097ad21e59d32ea512d696124ee45b94
++       Die Ausführungseinheit unter einer Aufgabe: eine Abstraktion eines Threads mit den drei
++       Operationen, die das Anhalten braucht, nämlich unterbrechen, beitreten und freigeben. Ein Supervisor
++       liefert Stränge, sodass sich ein Scheduler einsetzen lässt, der nicht auf Threads aufbaut.

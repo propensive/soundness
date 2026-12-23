@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0c9a5ae9aa6aff9c19125ef1e73da939
++ Levée à la compilation par la macro `simd` de Phalanx lorsque le corps d'une boucle contient
++ quelque chose qui ne fait pas partie du vocabulaire des voies.

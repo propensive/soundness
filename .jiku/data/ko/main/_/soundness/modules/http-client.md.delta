@@ -1,9 +1,41 @@
 jiku 2 language
 
-% 0 3 0 07703b3febad64fa0797cb8f4e77562d
+@ 0 4 0 13285c7cab89fd101ca7b8e4f7d3af72
++ 실패에도 타입이 있습니다. 성공 범위를 벗어난 상태, 맺을 수 없는 연결, 그리고 중간에 끝나 버린
++ 응답 본문은 서로 다른 오류입니다. 요청을 보내는 메서드는 자신이 일으킬 수 있는 오류를
++ 선언합니다. 요청에는 또한 스코프에 `Online`
++ [케이퍼빌리티][capability]가 필요합니다. 그래서 네트워크에 접근하는 메서드는 시그니처에서 그렇다고
++ 밝히고, 접근해서는 안 되는 메서드는 접근할 수 없습니다.
 
-@ 2 5 0 0b0e1fa56f599e9a086be95c612f1c69
-+ `fetch`는 URL을 받고, `GET`이 아닐 때는 메서드도 받습니다. `submit`은 본문도 함께 받으며, 다른
-+ 메서드를 주지 않으면 `POST`로 보냅니다. 둘 다 헤더를 `headers = List(…)`로 받습니다. URL은 요청에
-+ 호스트와 경로를 주고, 연결은 언제나 세션 자신의 연결입니다. `Http.Request`로 직접 만든 요청은
-+ `session.fetch(request)`로 보냅니다.
+@ 0 10 0 1e920e1f8cc9485a0c195d534dbcde04
++ column  요청의 부분
++ column  검사 방법
++ row  URL  `url"…"` [보간자][interpolator]가 작성된 자리에서 검증
++ row  헤더  이름 있는 인자이며, 그 값은 해당 헤더가 받는 타입
++ row  요청 본문  자신의 `Content-Type`을 스스로 공급하는 타입 있는 값
++ row  응답 본문  `receive`로 지정한 타입으로 읽음
++ row  실패한 상태  이를 일으킬 수 있는 메서드가 선언하는 `Http.Error`
++ row  실패한 연결  마찬가지로 선언하는 `Connect.Error`
++ row  중간에 끊긴 응답 본문  본문을 읽는 동안 연결이 실패하면 일어나는 `Truncation.Error`
++ row  네트워크 접근  스코프에 필요한 `Online` 케이퍼빌리티
+
+@ 0 3 0 17023f9f839704840e30af38bcc76bca
++ 응답 본문을 읽는 일은 모든 데이터가 전달되기 전에 도중에 실패할 수 있습니다. 그 경우
++ `receive`는 `Truncation.Error`를 일으키며, 일부 [백엔드](#errors)에서는 `Connect.Error`를 일으킵니다.
++ 이는 본문을 스트림으로 읽을 때만이 아니라 어떤 타입으로 읽든 일어날 수 있습니다.
+
+@ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
++ 요청은 세 가지 중 한 방식으로 실패하며, 각각은 고유한 타입의 오류입니다.
+
+@ 0 1 0 023aaed691add21f09e4d3251af58a12
++ row  `Truncation.Error`  본문을 읽는 동안 연결이 실패함  실패 전에 읽은 양, `Memory`로
+
+@ 0 2 0 11a99bf5175eddab0df486235785ccbe
++ `java.net.http` 백엔드는 중간에 끊긴 응답 본문을 `Truncation.Error`로 보고합니다.
++ 소켓, HTTP/2, WASI 백엔드는 대신 `Connect.Error`로 보고합니다.
++
++ 위에서 임포트한 `throwUnsafely` [전략][strategy]에서는 그중 어느 것이든 예외로 던져집니다. 예외를 던져서는
++ 안 되는 메서드는 대신 [`raises`][raises]로 오류를 선언하고, 호출자가 그 오류를 어떻게 할지
++ 선택합니다. 선택지는 [오류](errors.md)에서 다룹니다.
+
+@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8

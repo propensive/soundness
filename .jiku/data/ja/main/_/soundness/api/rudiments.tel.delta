@@ -1,33 +1,171 @@
 jiku 2 language
 
-@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
-+ entry .Populated   コレクションが空でないことの、型の中の証明
-+     `Populated` は `proscenium.Populated`（構造的な細分化 `Any { type Occupied = true }`）であり、
-+     以前のコードが使っていた名前でここで再宣言され、`concordance`
-+     ライブラリに含まれる。`List[Int] & Populated` と型付けされた値は要素を持つことが分かっているので、
-+     その上では `head`、`last`、`lead`、`tail`、`reduce` が全域的である。
-+     この証明は、コレクションのコンパニオンの空でないリテラルのコンストラクター（`List(1, 2, 3)`
-+     は持つが、`List()` と `List(xs*)` は持たない）、`occupied`、そして `Text#cut`
-+     のように空でないと分かっているものを返す API によって作られる。構造的なので、
-+     消去されると何も残らない。`Text & Populated` も実行時には `String` のままである。
+@ 0 33 0 10645ffeeb89d1a916e6cb3893f3e252
++     - 任意の値に対する**日常的なコンビネーター**。`pipe`、`tap`、`also`、`when`、`give`、`twin`、`yet`、`upon`、そして畳み込みや反復の操作がラムダに渡すコンテキストのアクセサー `state`、`next`、`prior`、`ordinal`。
++     - **コレクション操作**。型クラス `Traversable`、`Countable`、`Applicable`、`Segmentable` とその仲間に対して一度だけ書かれているので、`head`、`last`、`tail`、`keep`、`skip`、`snip`、`before`、`after`、`sort`、`order`、`fuse`、`each`、`indexed`、`seek`、`where`、`total`、`mean` などは、`List`、`Sequence`、`Set`、`Map`、凍結済みの `Array`、`Text`、そしてインスタンスを持つほかのすべての型で同じ意味を持つ。型クラス自体は `murmuration`（`Traversable`、`Reshapable`、`Mappable`、`Convertible`、…）と `denominative`（`Countable`、`Applicable`、`Definable`、…）にあり、ここで再エクスポートされるので、`import rudiments.*` が一つの面を提示する。
++     - **型の中の証明**。一部の入力でしか安全でない操作は部分関数にはせず、証明を要求する型を与える。`head`、`last`、`lead`、`tail`、`reduce` は `& Populated` と型付けされたレシーバ（空でないリテラル、または `occupied` の結果）では全域的であり、それ以外では `Optional` である。`confine`、`pick`、`iterate`、または `Surveyor` がコレクションに照らして検査した序数は `Ordinal in xs.type` と型付けされ、そのような添字による `xs(i)` は要素をそのまま読むが、ほかの添字では `Optional` を読む。長さがリテラルである凍結済みの配列は `& Sized[n]` と型付けされ、`n` を超えるリテラルの序数はコンパイルできない。連結リストの `size` や位置によるアクセスのコストも、同様に黙った走査ではなく証明、すなわち `dysasymptotics.linearSize` や `linearAccess` のインポートである。
++     - パーサーとコーデックのホットループのための**ビルダーとスキャナー**。`Array.scribe` と `Array.collect` は `Scribe`（すべての添字が範囲内であると証明された書き込み用のハンドル）を貸し出し、`survey` は `Surveyor`（その連続部分がブランド付きの区間として返ってくる、歩調を合わせるカーソル）を貸し出し、`lattice` は二次元の平面を指し示し、`pairs`/`triples`/`quads` はコレクションをグループごとに歩き、`Scroll` はボックス化されない伸長可能な配列である。
++     - **並行処理のプリミティブ**。JDK のアトミックの上の `Atomic` セル（`cell()` で読み、`cell() = v` で書き、`ere` と `since` で遷移させる。後の二つは `_ + 1` のようなラムダリテラルを JDK の組み込み関数にコンパイルする）、`Mutex`、スレッドに結び付いた `Scoped` の値、そしてバックグラウンドのタスクのための停止可能な反復である `Loop`。
++     - **小さな値**。`Exit` と `Termination`（コマンドが返すもの）、`Memory`（`kib`/`mib`/`gib` のリテラルを持つバイト数）、`Digit`、そしてコンパイル時の補助である `typeName`、`reflectClass`、`probe`、`!!`。
 
-! entry .sort   the elements in their own order, by a `Comparable` for the element type and the algorithm in scope
-!     `xs.sort` sorts a `Reshapable.Stable` receiver — a `List`, a `Sequence`, a `Chain`, a
-!     frozen array; a `Map` sorts its pairs into a `Ledger` — by the element type's `Comparable`
-!     (numbers have one; a `Text` needs a collation, such as
-!     `collations.codepointCollation` with `collationComparable`) and by the `SortAlgorithm`
-!     given in scope, chosen by name from `sortingAlgorithms`. A `Set` has no stable instance,
-!     so it does not sort: that is an honest refusal rather than a silent dropping of order. The
-!     second overload, `array.sort()`, sorts a mutable `Array^` in place and returns nothing; an
-!     array of a primitive in its standard order is sorted by the JDK's sort for that primitive,
-!     without boxing, whichever algorithm is in scope. The scratch array is sized from the
-!     receiver's `Countable` instance when the file has opened the gate for it (`linearSize` for
-!     a `List`), and grown from an iterator otherwise.
+% 0 1 0 0a9a9911e7e424b7060d47bb8aa1bb82
+
+@ 0 4 0 07aad7f9cee18bd11b2ff3247bd62f05
++ entry .typeName   `typeName[T]`。コンパイル時に得る、型の名前のテキスト
++     `typeName[List[Int]]` は `t"List[Int]"` であり、コードのコンパイル時にコンパイラ自身のプリンターで描画され、キャプチャ検査のアノテーションは取り除かれる。
++     メッセージや、インスタンス化された型に名前を付ける汎用のコードに便利である。
+
+@ 0 6 0 14df3a0b2d2f599a1e87c560bb07b690
++ entry .!!   `!![T]`。消去された証明や証拠のパラメーターのための、任意の型の消去された値
++     `!![T]` と書き、コンパイラの消去された値の召喚である。
++     コンパイル時にだけ存在し実行時の表現を持たない `T` を返すので、その型の `erased` パラメーターが要求される場所に渡せる（`lambda(using !![data is Dynamical])` は `dynamically` がその許しを与える方法である）が、それ以外の場所には渡せない。
++     値が評価されることのある使い方はコンパイルエラーになる。
+
+@ 0 1 0 0c1e36196b01604d18f4b9c8364691d2
++     `Buffer` も `where` と `seek` で探索できる。
+
+@ 0 6 0 15d66aeb58030701069109f1ad0a5fba
++ entry .last   最後の要素。`Populated` のレシーバではそのまま、それ以外では `Optional`
++     `xs.last` はレシーバの `Terminable` のインスタンスを通じて行われるので、各コンテナーはそれぞれのコストで答える。
++     `Sequence` や配列では O(1)、`List` では走査（そのため `dysasymptotics.linearSize` が必要）、
++     `Chain` では強制（`unboundedSize`）である。
++     `head` と同じように適応し、`Populated` のレシーバでは要素、それ以外では `Optional` である。
++     `Buffer` と `Queue` はそれぞれ独自の `last` を持ち、それは常に `Optional` である。`Queue` は先頭を返す `head` も持つ。
+
+@ 0 1 0 0a625249292b4a1802247f1db9316d70
++     `List` や凍結済みの配列ではコピーであり、`dysasymptotics.linearEdit` が必要である。
+
+@ 0 6 0 19f7981b091cd6aa01b07d86fd5e2612
++ entry .define   一つの位置またはキーを設定したコンテナーの複製。`at` の書き込み側の双子
++     `Sequence` に対する `xs.define(Sec, 9)`、`Map` に対する `map.define(key, value)` であり、
++     レシーバの `Definable` のインスタンスを通じて行われる。全域的である。
++     範囲外の序数ではコンテナーを変えずに返し、存在しないキーでは新しい項目を定義する。
++     `List` では位置による定義はリストを歩くので、`dysasymptotics.linearAccess` が必要である。
++     `Map`、`Ledger`、凍結済みの配列は複製されるので、`dysasymptotics.linearEdit` が必要である。
+
+@ 0 3 0 1a7096de4b4a8ab805348250a1ec8016
++ entry .omit   一つのキー、または一つの位置を除いたコンテナーの複製
++     `map.omit(key)` は項目を取り除く（存在しないキーではマップはそのまま）。凍結済みの配列は位置を `omit` する。
++     レシーバの `Omissible` のインスタンスを通じて行われる。`dysasymptotics.linearEdit` が必要である。
+
 @ 0 13 0 0467bf90224ce12400879d1a252140a8
 + entry .sort   要素をそれ自身の順序で並べる。要素の型の `Comparable` とスコープにあるアルゴリズムによる
-+     `xs.sort` は、`Reshapable.Stable` のレシーバ（`List`、`Sequence`、`Chain`、凍結済みの配列。`Map` はその対を `Ledger` にソートする）を、要素の型の `Comparable`（数値は持つ。`Text` には `collationComparable` を伴う `collations.codepointCollation` のような照合が必要）と、`sortingAlgorithms` から名前で選んだスコープにある `SortAlgorithm` の given によってソートする。
++     `xs.sort` は、`Reshapable.Stable` のレシーバ（`List`、`Sequence`、`Chain`、凍結済みの配列。
++     `Map` はその対を `Ledger` にソートする）を、要素の型の `Comparable`
++     （数値は持つ。`Text` には `collationComparable` を伴う
++     `collations.codepointCollation` のような照合が必要）と、
++     `sortingAlgorithms` から名前で選んだスコープにある `SortAlgorithm` の given によってソートする。
 +     `Set` は安定したインスタンスを持たないのでソートできない。
 +     これは順序を黙って捨てることではなく、正直な拒否である。
 +     二つ目のオーバーロード `array.sort()` は、可変の `Array^` をその場でソートし、何も返さない。
-+     プリミティブ型の配列は、その標準の順序であれば、スコープにあるアルゴリズムにかかわらず、ボックス化せずに JDK のそのプリミティブ用のソートでソートされる。
-+     使い捨ての配列は、ファイルがそのためのゲートを開いていれば（`List` では `linearSize`）レシーバの `Countable` のインスタンスから大きさを決め、そうでなければイテレーターから伸長させる。
++     プリミティブ型の配列は、その標準の順序であれば、スコープにあるアルゴリズムにかかわらず、
++     ボックス化せずに JDK のそのプリミティブ用のソートでソートされる。使い捨ての配列は、ファイルがそのためのゲートを
++     開いていれば（`List` では `linearSize`）レシーバの `Countable` のインスタンスから大きさを決め、そうでなければ
++     イテレーターから伸長させる。`Buffer` も同様に、`buffer.sort()` と `buffer.order(lambda)` によってその場でソートされる。
+
+@ 0 4 0 1b279746bed5394d07521f05c9d2c932
++ entry .upsert   キーが存在してもしなくても、現在の値の関数で一つのキーを設定したマップ
++     `map.upsert(key, _.or(0) + 1)` は現在の値を `Optional` として渡し、結果を格納する。
++     キーが存在しなければ挿入、そうでなければ更新である。マップは複製されるので、
++     `dysasymptotics.linearEdit` が必要である。
+
+@ 0 3 0 12e15e76cabaaf5c18012a4adb397036
++ entry .plus   `Map[key, List[value]]` のキーのリストに要素を加える
++     `map.plus(key, value)` は `key` のもとのリストの先頭に `value` を加え、キーが存在しなければ新しいリストを始める。
++     マルチマップの挿入である。`dysasymptotics.linearEdit` が必要である。
+
+@ 0 3 0 18de1315ab59d4ce01ce589f6a158ee7
++ entry .contains   `tuple.contains[T]`：タプル型がある型の要素を持つかどうかを、コンパイル時に判定する
++     `Tuple` に対するインラインかつ erased な拡張であり、`(erasedValue[(Int, Text)]).contains[Text]` は型から計算されて `true` になる。
++     `soundness` アンブレラにはエクスポートされていない。
+
+@ 0 2 0 04c41bee4495b97503c7618e2defbffb
++ entry .indexOf   `tuple.indexOf[T]`：タプル型における要素型の位置、または `-1`
++     型からコンパイル時に計算される。アンブレラにはエクスポートされていない。
+
+@ 0 6 0 04e32f833de8fd971104f985399a9741
++         `Atomic.Int(initial)`（または、ゼロから始まる `Atomic.Int()`）で作る。
++         読み取りは `count()`、書き込みは `count() = n` である。
++         遷移 `ere` と `since` はラムダの形をコンパイル時に認識する。`_ + 1` は `getAndIncrement`／`incrementAndGet` に、`_ + n` は `getAndAdd`／`addAndGet` に、`_ - 1` と `_ - n` はそれらの減算版になり、定数は `getAndSet` になる。それ以外の形は、遷移の本体をインライン化した compare-and-set の再試行ループになる。
++         どの場合も何もアロケーションされない。
+
+@ 0 19 0 1c5731d76d452c011456028166866c3b
++     entry .apply   `Atomic.Int(initial)` はセルを作り、既定ではゼロから始まる。`count()` はセルを読む
++         名前を共有する二つのオーバーロードである。
++         コンパニオンでは、`Atomic.Int(initial)`（または `Atomic.Int()`）が新しい `AtomicInteger` の上にセルを作る。
++         セルに対する拡張としては、`count()` は volatile な読み取り（`get`）である。
++     entry .update   `count() = n`：volatile なストア
++     entry .publish   `count.publish(n)`：リリースストア。後のストアより前に順序付けられるが、`update` より安価である
++         `lazySet` である。単一生産者のリングは、スロットへの書き込みを公開し、その後に公開されたインデックスを見る読み手はその書き込みも見ることを知ることができる。
++         ストアそのものが公開の時点である場合には、`update` の代わりにはならない。
++     entry .swap   `count.swap(n)`：`n` を格納し、置き換えられた値を返す
++     entry .replace   `count.replace(expected, updated)`：compare-and-set。成功すれば true
++     entry .ere   `count.ere(transition)` または `count.ere(n)`：遷移を適用し、置き換えられた値を返す
++         遷移はラムダリテラルであり、その形がコンパイル時に検査される。値を渡す `ere(n)` は `getAndSet` である。
++         `since(n)` は存在しない。それは自分の引数を返すだけであり、古い値を必要としない設定は `count() = n` である。
++     entry .since   `count.since(transition)`：遷移を適用し、設定した値を返す
++         `_ + 1` は `incrementAndGet` に、`_ + n` は `addAndGet` に、`_ - 1` と `_ - n` はそれらの減算版にコンパイルされ、それ以外の形は compare-and-set のループになる。
++   entry .Long   `AtomicLong` の上に立つアトミックな 64 ビット整数
+
+@ 0 13 0 073299538026e6b709336bc3fabf94c5
++         `Long` に対する `Atomic.Int` である。`Atomic.Long(initial)` または `Atomic.Long()` で作り、同じ演算と、遷移の形の同じコンパイル時認識を持つ（`AtomicLong` の組み込み関数に到達する）。
++     entry .apply   `Atomic.Long(initial)` はセルを作り、既定ではゼロから始まる。`tally()` はセルを読む
++         名前を共有する二つのオーバーロードである。新しい `AtomicLong` の上に立つコンパニオンのコンストラクターと、volatile な読み取りである拡張 `tally()` である。
++     entry .update   `tally() = n`：`Atomic.Long` への volatile なストア
++     entry .publish   `tally.publish(n)`：`Atomic.Long` へのリリースストア（`lazySet`）
++     entry .swap   `tally.swap(n)`：`Atomic.Long` に値を格納し、置き換えられた値を返す
++     entry .replace   `tally.replace(expected, updated)`：`Atomic.Long` に対する compare-and-set。成功すれば true
++     entry .ere   `Atomic.Long` に遷移を適用し（または値を格納し）、置き換えられた値を返す
++     entry .since   `Atomic.Long` に遷移を適用し、設定した値を返す
++   entry .Bool   `AtomicBoolean` の上に立つアトミックなフラグ
+
+@ 0 8 0 1fafcfe6041fdea60effefb4cb238c3d
++ entry .apply   `xs(index)`：限定されたインデックスなら要素を裸で、それ以外のインデックスなら `Optional` として読む
++     `concordance` ライブラリに含まれる汎用のインデックス解除の演算であり、`Applicable` インスタンスを持つあらゆる値に対して使える。コレクションは `Ordinal` で、`Map` はキーで、`Text` は `Ordinal` で、`Bijection` はキーで読む。
++     これはインデックスの型によってコンパイル時に振り分けられる。`Operand in xs.type` と型付けされたインデックス、すなわち `confine`、`pick`、`iterate`、`within`、`Surveyor`、`Lattice` が*この*値に対してすでに検査したインデックスは、要素に直接到達し、結果は裸の要素になる。それ以外のインデックスは境界検査され、結果は `Optional` になる。
++     例外を投げうる部分的な読み取りは存在しない。
+
+@ 0 8 0 0360609029260698134b417c93f36483
++       `self is Appendable by element` は要素を一つ追加する。順序のある形
++       （`List`、`Sequence`、`Chain`、凍結済みの配列）では末尾に追加し、
++       端を持たない `Set` では所属への追加になる。コレクションとコレクションの連結は symbolism の
++       `Concatenable`、`xs + ys` である。追加のたびにコレクション全体を組み立て直すインスタンス
++       （`List`、`Set`、凍結済みの配列で、いずれも O(n)）は `Dysasymptotic.LinearEdit` マーカーを要求するので、
++       リストに追加するファイルは `dysasymptotics.linearEdit` をインポートしてそれを明示する。
++       `Sequence` と `Chain` はゲートなしで追加できる。レシーバについてサブタイプでパラメーター化されているので、
++       ブランド付きの空でないリテラルはブランドを保つ。`concordance` ライブラリに含まれる。
+
+% 0 1 0 0f2b97b8fc46a41e17655f8256f01d91
+
+% 0 1 0 143fa05aa52cd84e1d550dba0480f5d7
+
+@ 0 6 0 107d7c31211c107218c79b38000f2267
++   entry .list   `List` をコピーして追加する：`linearEdit` でゲートされる
++   entry .sequence   `Sequence` に追加する
++   entry .chain   `Chain` に遅延評価で追加する
++   entry .set   `Set` のテーブルをコピーして要素を加える：`linearEdit` でゲートされる
++   entry .frozenArray   凍結済みの配列を組み立て直して追加する：`linearEdit` でゲートされる
++   entry #append   要素を一つ加えたコレクション
+
+@ 0 5 0 04eb46d4b8c115d7108aeb4786e2ccd0
++ entry .:+   `xs :+ element`：`Appendable` を通して要素を一つ追加したコレクション
++     `concordance` ライブラリに含まれる。`List`、`Set`、凍結済みの配列では追加が線形なので、
++     `dysasymptotics.linearEdit` がスコープに必要である。パターンでは、
++     `case most :+ last` は空でない `Sequence` に合致し、最後の要素を除くすべてと
++     最後の要素とに分ける。
+
+@ 0 8 0 1e6e28148b89001f166f9971441dace1
++       `Appendable` の、先頭に追加する版である。
++       先頭への追加は `List` と `Chain` では O(1) なので、`Dysasymptotic.LinearEdit` でゲートされるのは凍結済みの配列の組み立て直しだけであり、`Sequence` はゲートなしで先頭に追加できる。
++       `concordance` ライブラリに含まれる。
++   entry .list   `::` と同じように `List` の先頭に追加する
++   entry .sequence   `Sequence` の先頭に追加する
++   entry .chain   `Chain` の先頭に遅延評価で追加する
++   entry .frozenArray   凍結済みの配列を組み立て直して先頭に追加する：`linearEdit` でゲートされる
++   entry #prepend   先頭に要素を一つ加えたコレクション
+
+@ 0 4 0 05b05d54dfbc68a5090f17fa1ab6bf2b
++ entry .+:   `element +: xs`：`Prependable` を通して先頭に要素を一つ追加したコレクション
++     右結合なので、レシーバは要素であり、コレクションは引数である。
++     `concordance` ライブラリに含まれる。パターンでは、`case first +: rest` は
++     空でない `Sequence` に合致し、最初の要素と残りとに分ける。

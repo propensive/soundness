@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 3 0 03f9205104eb885c0b84b4f175f63a51
++     거의 모든 것이 `soundness` 우산 패키지로 익스포트되고, `socketBackends`, `socketOptions`,
++     `wasiApis` 선택 패키지는 우산 패키지 자체의 선택 패키지와 합쳐지므로, 사용자는
++     `import soundness.*`를 쓴 다음 백엔드 하나와 필요한 옵션을 이름으로 임포트합니다.
+
+@ 0 1 0 02a3a0615c86526518962ec01284c9ad
++     `listenOn`, `listenConnections`, 그리고 Scala Native의 `Tls`와 `SecureEndpoint`는 익스포트되지 않습니다.
+
+@ 0 14 0 1f7e875ae115ef5d1b76dc771a7cb868
++         연산은 타입클래스가 맡는 일곱 가지 역할에 따라 구성되는데, 역할마다 고유한 바이트
++         전송 규율이 있기 때문입니다. 스트림 *서버*(`#listenTcp`/`#listenDomain`,
++         `#accept`, `#shutdown`)는 바인딩하고, 수락하고, 각 연결에 응답 전체를 씁니다.
++         데이터그램 *서버*(`#listenUdp`, `#receive`, `#reply`, `#unbind`)는 `Packet`을 받고
++         그 발신자에게 응답합니다. 일회성 *교환*(`#exchangeUdp`)은 데이터그램 하나를 보내고
++         응답 하나를 기다립니다. *멀티캐스트* 구성원 자격(`#joinMulticast`,
++         `#receiveMulticast`, `#sendGroup`, `#sendTo`, `#leaveMulticast`)이 있습니다.
++         요청/응답 *교환*(`#dialTcp`, `#dialTcpPort`, `#dialDomain`, `#request`, `#response`,
++         `#hangUp`)은 요청을 스트리밍하면서 반쯤 닫은 뒤 상대가 반쯤 닫을 때까지 읽습니다.
++         지속적인 *듀플렉스*(`#duplexTcp`, `#duplexDomain`)는 결코 반쯤 닫지 않는 `Duplex`를
++         돌려줍니다. 데이터그램 *쿠리어*(`#routeUdp`, `#routeUdpPort`, `#dispatch`)는
++         데이터그램 하나를 보냅니다. 각 역할에는 불투명 핸들 타입(`#ServerSocket`,
++         `#DatagramSocket`, `#MulticastSocket`, `#Exchange`, `#Courier`)이 있으며, 이 핸들은
++         백엔드로 다시 전달될 뿐 결코 들여다보이지 않습니다.
+
+@ 0 13 0 04398e08d22b88df0759aed492676caa
++   entry .bytes   `Data is Transmissible`: 바이트 그 자체를 하나의 청크로
++       정확히 `Data`에 바운드됩니다. 하위 타입 매개변수라면 동결된 배열이 다시 흘러나올 수
++       없는 와일드카드 캡처에서 인스턴스화되므로, 브랜드된 `Data`에는 `.sizedBytes`가
++       필요합니다.
++   entry .sizedBytes   `(Data & Sized[length]) is Transmissible`: 크기 브랜드가 붙은 블록은 평범한 블록처럼 전송됨
++   entry .stream   `Chain[Data] is Transmissible`: 청크의 체인은 그대로 전송됨
++   entry .text   스코프의 `Codepage`를 통한 `Text is Transmissible`
++       `import codepages.utf8Codepage`(또는 다른 것)가 필요합니다.
++   entry .encoder   `Encodable in Text`인 모든 값을 텍스트로 인코딩한 뒤 `Codepage`를 거침
++       예를 들어 `Port`는 십진수 텍스트로 전송됩니다.
++   entry #serialize   새 풀 스트림으로서의 메시지 하나의 전송 형식
++   entry #contramap   먼저 이 타입으로 매핑하여 만든, 다른 타입에 대한 인스턴스
++       `summon[Text is Transmissible].contramap[Int](_.show)`는 `Int is Transmissible`입니다. 함수는
++       순수(`->`)해야 합니다.
+
+@ 0 3 0 06d3fc7480ae6da7134d67cf6179a9db
++       세 백엔드는 같은 연산을 구현하며, 플랫폼이 제공하는 것에서 차이가 납니다. JVM에는
++       모든 것이 있고, Scala Native에는 유닉스 도메인 소켓이 없으며, WASI에는 IPv4
++       리터럴로 향하는 TCP만 있습니다. 제삼자 백엔드는 무엇이든 `Socket.Backend` given이면
++       됩니다.
+
+@ 0 6 0 0616fe7cb4aca89102d105c047825145
++       JVM의 `Tls`에는 여섯 필드가 있습니다. `#context`(`SSLContext`, 또는 JVM 기본값이면
++       `Unset`), `#verify`, `#protocols`, `#versions`, `#mutual`, `identities`입니다. Scala Native의 `Tls`에는
++       `#verify` 하나만 있습니다. OpenSSL의 컨텍스트는 연결마다 시스템 인증서 저장소로부터
++       만들어지므로 달리 설정할 것이 없으며, ALPN, 버전 제한, 서버 측 TLS도 없습니다. 서버와
++       핀 고정 클라이언트에 필요한 키 자료 도우미 `.keyed`, `.certificate`, `.fingerprint`는
++       JVM에만 있습니다.
+
+% 0 1 0 052f0144aff1f08e07e7076e2b5ab6eb

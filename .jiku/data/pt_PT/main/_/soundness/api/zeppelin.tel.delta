@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 5 0 058012bb440bfe8806020df28b8aa0d2
++     Os tipos de arquivo ZIP ficam num único source set, `zeppelin.core`, que compila onde quer que o
++     `FilesystemBackend` do galilei compile, já que cada arquivo é lido por meio do backend no âmbito. Por
++     enquanto, os arquivos ZIP só abrem para leitura: um modo `Write` é recusado. Tudo é exportado para o
++     guarda-chuva `soundness`. Um segundo source set, `zeppelin.media`, contém o pacote de escolhas
++     `detectables`, cujos givens `zipDetectable` e `zipIndexDetectable` reconhecem um arquivo ZIP pelos seus bytes.
+
+@ 0 1 0 09d71cdefdcf31fd0476b29f924e6baf
++   entry .compliant3   diz que um segmento de caminho do sistema de ficheiros do host é um segmento de entrada ZIP válido
+
+@ 0 2 0 0af39e73bbff566212713cdae7239936
++       O given de `Openable` para `Data`, que precisa de uma `Tactic[Zip.Error]`. Nenhum canal está envolvido,
++       mas o acesso tem âmbito mesmo assim, por coerência com um arquivo ZIP aberto a partir de um caminho.
+
+@ 0 3 0 14064cc97e73974e06e188b017a80855
++       No companheiro de `Zip`, por isso não precisa de importação. Precisa de um `FilesystemBackend`,
++       de uma `Tactic[Io.Error]`, de uma `Tactic[Zip.Error]` e de uma `Zip.Compression` (a deflação
++       predefinida está no âmbito implícito). Veja `Zip.Archivable` para saber o que é arquivado.
+
+@ 0 1 0 0f9275ba845fccf2064c7d4e25821dcb
++       Um arquivo ZIP é identificado pelo índice no seu final, que um stream não consegue alcançar, então
+
+@ 0 1 0 017940ceb509e9ec0c6d0f6055ab4c11
++   entry .zipIndexDetectable   `"application/zip" is Detectable`, de modo provável: conteúdo com acesso aleatório que tem o índice no seu final

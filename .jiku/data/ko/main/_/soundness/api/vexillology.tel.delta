@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 4 0 1e94db8c6f784ea914b404d167e56326
++       `Flags[Enumeration]`은 여기로 내보낸 불투명 타입 `vexillology.internal.Flags`입니다.
++       서수가 *n*인 열거형 케이스가 집합에 있으면 비트 *n*이 설정되는 `Long`입니다.
++       `Flags[Color]()`는 빈 집합이며, 임포트 없이 암시적 스코프에 있는 네 확장 메서드가 이것을
++       씁니다:
+
+@ 0 5 0 07b26ec56a0831331f40d6a60375bdca
++       - `flags(case)`는 케이스가 설정되어 있는지 검사합니다.
++       - `flags(case) = enabled`(즉 `flags.update(case, enabled)`)는 케이스를 설정하거나 해제한
++         새 값을 만듭니다.
++       - `flags.set`은 플래그를 케이스들의 일반 `Set`으로 읽어 냅니다.
+
+@ 1 0 0 0ad1f6bd28722404166cd7f8df8701aa
++       - `flags.bits`는 밑에 있는 비트를 `B64`로 내놓습니다.

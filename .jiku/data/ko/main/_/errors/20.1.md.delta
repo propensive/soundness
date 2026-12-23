@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0014a372886bd124020231ea41804aa4
++ Vacuous의 `mandatable` 매크로에서 값의 타입이 `Optional`이 아닐 때
++ 컴파일 타임에 발생합니다.

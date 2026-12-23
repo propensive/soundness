@@ -1,80 +1,167 @@
 jiku 2 language
 
-!           A conflict is not an error: `merge`, `cherryPick`, `revert`, `rebase` and the stash
-!           applications return a `Stopped(operation)` outcome naming the paths in conflict; once
-!           they are resolved and added, `continue()` finishes the operation.
-!       entry .status   the state of every changed path, as a `Stale[List[Git.PathStatus[worktree.Plane]]]`
-!           Untracked files are included unless `untracked = false`; ignored ones only with
-!           `ignored = true`.
-!       entry .diff   the working files against the index, as a `Stale[List[Delta]]`
-!       entry .diffStaged   the index against HEAD, as a `Stale[List[Delta]]`
-!       entry .diffAgainst   the working files against a revision, as a `Stale[List[Delta]]`
-!       entry .diffBetween   the trees of two commits against each other, as a plain `List[Delta]`
-!           Keyed by hashes, so not `Stale`.
-!       entry .tracked   every path the index tracks, on the handle's plane, as a `Stale` list
-!       entry .conflicts   every path in conflict, on the handle's plane, as a `Stale` list
-!       entry .currentBranch   the branch checked out, or `Unset` when HEAD is detached, as a `Stale`
-!       entry .stashes   the stash's entries, newest first, as a `Stale[List[Git.Stash.Entry]]`
-!       entry .add   stages paths
-!           Takes any number of `Path on worktree.Plane`, formed as `worktree / "name"`.
-!       entry .addAll   stages every change, as `git add --all`
-!       entry .rm   removes paths from the index and, unless `cached`, from the working tree
-!           `rm(paths*)(cached, force)`: `force` removes a path with local changes.
-!       entry .mv   renames a path in the index and the working tree
-!       entry .unstage   removes paths from the index, leaving the working files as they are
-!       entry .restore   restores paths in the working tree (or, with `staged`, the index) from a revision
-!           `restore(paths*)(source, staged)`: from the index unless `source` is given.
-!       entry .clean   deletes untracked files, and directories or ignored files if asked, returning the paths removed
-!       entry .commit   commits the index, conditional on a reading of HEAD, returning the new commit's hash
-!           `commit(message, head, author, signer, allowEmpty)`: the tree is written, the commit
-!           object assembled here — the configured identity as committer (raising
-!           `NoSuchConfig` if `user.name` or `user.email` is unset), and as author too unless
-!           `author` is given — signed by the `Git.Signer` if one is given, stored, and HEAD moved by
-!           compare-and-swap. A tree unchanged from the parent's raises `NothingToCommit` unless
-!           `allowEmpty`. The object is assembled rather than made by `git commit`, so signing
-!           never leaves the process and the same code serves both backends; hooks are not run
-!           and `commit.gpgsign` is not consulted.
-!       entry .amend   rewrites the tip commit with a new message or signature, keeping its parents and author
-!           `amend(message, head, signer)`: the tree is the index as it stands now. Raises
-!           `NoSuchRef(HEAD)` on an unborn branch.
-!       entry .reset   moves HEAD to a revision under a `Git.Reset.Mode`, conditional on a reading of HEAD
-!           `Soft` moves HEAD alone; `Mixed` resets the index too; `Hard` resets the working
-!           files as well; `Merge` and `Keep` are git's safer variants. Returns the commit moved
-!           to; raises `NoSuchRef` if the revision does not resolve.
-!       entry .checkout   checks a revision out, detaching HEAD, conditional on a reading of HEAD; returns the new reading
-!       entry #switch   switches to a branch, creating it at HEAD first if `create`, conditional on a reading of HEAD
-!           Returns the new `Stale[Git.Head]`. Raises `Dirty(paths)` if local changes would be
-!           overwritten, and `RefExists` if `create` names an existing branch.
-!       entry .merge   merges a revision into HEAD, conditional on a reading of HEAD, under a fast-forward policy
-!           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto` fast-forwards when it
-!           can, `Only` refuses anything else (`NotFastForward`), `Never` always makes a merge
-!           commit. The outcome is `FastForwarded`, `Merged`, `UpToDate` or `Stopped(operation)`
-!           on a conflict.
-!       entry .cherryPick   applies commits onto HEAD, conditional on a reading of HEAD; with `noCommit`, only to the index
-!       entry .revert   applies the inverse of commits onto HEAD, conditional on a reading of HEAD
-!       entry .rebase   rebases HEAD onto a revision, conditional on a reading of HEAD, with options
-!           `rebase(onto, head, upstream, options)`: `upstream` bounds the commits replayed, as
-!           `git rebase --onto` takes it. `Stopped(operation)` on a conflict carries how many
-!           commits are done and remaining.
-!       entry .pull   fetches a branch from a remote and merges or rebases it, conditional on a reading of HEAD
-!           `pull(remote, head, branch, mode, activity)`: the current branch unless `branch` is
-!           given (raising `Detached` if HEAD is on none); `Git.Pull.Mode.Merge` unless `mode`
-!           says otherwise. Needs an `Internet`.
-!       entry .continue   finishes the operation in progress once its conflicts are resolved and added
-!           Raises `NoOperationInProgress` if there is none.
-!       entry .skip   passes over the current commit of the operation in progress
-!       entry .abandon   abandons the operation in progress, restoring HEAD, the index and the working files to where it began
-!           Git's `--abort`. Returns the restored `Stale[Git.Head]`.
-!       entry .quit   leaves the operation in progress without restoring anything, as git's `--quit`
-!       entry .stash   saves the uncommitted state as a stash entry, returning its commit, or `Unset` if there was nothing
-!           `stash(message, includeUntracked, keepIndex)`.
-!       entry .popStash   applies a stash entry and drops it, conditional on the entry still being as listed
-!           Raises `NoSuchStash` if the entry has gone or changed. With `index = true` the index
-!           is restored too. A conflict is a `Stopped` outcome.
-!       entry .applyStash   applies a stash entry without dropping it, conditional on the entry still being as listed
-!       entry .dropStash   deletes a stash entry, conditional on the entry still being as listed
-!       entry #Under   the platform the worktree's paths are under: `Linux`
-!     entry .Openable   how a path opens as a `Git.Worktree`: locates the repository and its tree, and lends a `Handle`
+@ 0 5 0 18ff445c4c0cef03090358e17d385a7a
++     リポジトリは `Git.init` で作成し、ブロックの間だけ、二つの形式のいずれかで開く。
++     `Git.Repo` はオブジェクトデータベースとその ref であり、ベアリポジトリが持つものである。
++     `Git.Worktree` はリポジトリの上にあるチェックアウトされたツリーで、インデックスと作業ファイルを持つ。
++     モードはハンドルが持つ権限を指定する。
++     `Read` だけで開いたハンドルは書き込みには使えず、それは実行時エラーではなくコンパイル時エラーになる。
+
+% 0 1 0 16e6d9baf73974241561e851d7e33b5d
+
+@ 0 7 0 07274c9a6ef07a420e294907371c53af
++     ファイルシステムを持たない Scala.js 向けには、どれもコンパイルされない。`Commandline`、`Native`、`RefUpdate`、
++     `Channel`（`octogenarian.Native` と書く）を除くすべては `soundness` アンブレラにエクスポートされ、
++     選択パッケージ `gitBackends`、`gitCommands`、`gitTransports` はアンブレラ自身のものと統合される。
++     `import soundness.*` は given を import しないので、それらの given は名前で import する。
++     `NoteRef` の拡張メソッド `target`、`namespace`、
++     `content` もエクスポートされるが、`content` はパスに対する汎用の `read` に優先するよう、
++     名前で import する（`import octogenarian.content`）のがよい。
+
+% 11 1 0 03618b899bb208c308dd263daa76999e
+
+@ 0 6 0 026af5ebd7e075661d5ded2c5ce1e68f
++         エラー `↯/s.123.1`: _the Git operation could not be completed because `reason`_。
++         リポジトリのすべての操作が、スコープにある `Tactic[Git.Error]` を通して発生させる唯一のエラーである。
++         `#reason` は `Git.Error.Reason` で、完全なコードが `123.1.<n>` になるよう番号が付いている。
++         `#detail` は、バックエンドがそれを持っていれば、git 自身が出力した内容である。
++         `Commandline` のもとでは `git` プロセスの標準エラー出力を整えたもの、`Native` のもとではファイルシステムやネットワークの障害そのもののメッセージである。
+
+% 11 1 0 1b1391c0a16bc866187ad4d0f2d497c1
+
+@ 0 5 0 121fc25e146bfe611f350cd25c7b6231
++         最も重要な理由は `Moved` である。
++         `Stale` の読み取り結果を前提とした書き込みが、ref が別の場所にあるのを見つけ、何もしなかったことを表す。
++     entry .Reason   操作が失敗した理由。番号付きの 35 のケースのいずれか
++         `Clarification` の enum なので、どのケースも番号（`123.1.<n>`）を持ち、
++         `.communicable` を通してメッセージとして表示される。ケースを番号順に示す。
+
+% 11 1 0 054607c824db731a1bcd467af96f0bb1
+
+% 11 1 0 1ff3c343325e95ab134f15b5ff102126
+
+% 11 1 0 13c98a0440192a2b0ef03959407de7af
+
+% 2 1 0 096806c919d465ac142426660e612714
+
+% 11 1 0 01ad3ae768d4a5a0191b00d8f5b93775
+
+@ 0 12 0 058d3c2bdbab210b077e5a79df22f417
++           `path.open[Git.Config](mode) { config ?=> … }` の背後にある `aperture.Openable` である。
++           ハンドルのソースは `Git.Config.Source.File(path)` である。
++           作るときに `Git.Backend^` と `Tactic[Git.Error]` が必要で、`.openable` がそれらをスコープから供給する。
++       entry #open   パスを開き、モードの権限を持つハンドルをブロックに貸し出す
++       entry #Self   開くパスの型
++       entry #Form   開く形式。`Git.Config`
++       entry #Operand   フラグの型。なし
++       entry #Result   貸し出されるもの。`Git.Config.Handle`
++     entry .openable   任意の `Path on Local` を `Git.Config` として開けるようにする given
++         暗黙のスコープにあり、（`gitBackends` からの）`Git.Backend^` と `Tactic[Git.Error]` を必要とする。
++   entry .Operation   途中で止まり、競合の解決を待っている操作
+
+% 11 1 0 1e161825228740531d9422b1b7a7b11f
+
+% 4 1 0 059828778771d4d014a5729392c7fbf1
+
+% 11 1 0 02292928c1197a4e0a1f12525aa2120b
+
+@ 0 6 0 027ca7a39a6992d112485d7881849b55
++         ハンドルは排他的なケイパビリティである。
++         ハンドルも、そこから派生したものも、ブロックの外まで保持することはできない。
++         すべての操作は権限で制限されたハンドルの拡張メソッドである。
++         読み取りは `Git.Repo.Handle & Granting[Grant.Read]` に、書き込みは `… & Granting[Grant.Write]` に対して定義されているので、`Write` なしで開いたハンドルに対する書き込みはコンパイル時エラーになる。
++         `Git.Worktree.Handle` は `Git.Repo.Handle` なので、これらはすべてワークツリーでも使える。
+
+% 11 1 0 19e8fdab8f62a9a10707ea6a01228e3a
+
+% 11 1 0 1c63ae86dee16cd5086e600b881d4da4
+
+@ 0 68 0 150452f9599c85d014df9c34a736be30
++       entry .revList   リビジョンから到達できるハッシュを新しい順に返し、`until` で止めることもでき、`Stale` なリストとして返す
++       entry .reflog   ref が指してきた先のローカルな履歴を新しい順に `Stale[List[Git.Reflog.Entry]]` として返す
++           `ref` が与えられなければ `HEAD` のものである。
++           誤った reset を取り戻せるのはこの記録のおかげである。
++       entry .mergeBase   二つのコミットの最良の共通祖先を返し、共通のものがなければ `Unset` を返す
++       entry .isAncestor   一方のコミットが他方から到達できるかどうか
++       entry .exists   あるハッシュのオブジェクトがデータベースにあるかどうか
++       entry .show   任意のオブジェクトをハッシュから `Git.Object` として返す。存在しなければ `NoSuchObject` を発生させる
++       entry .commitAt   あるハッシュのコミットを `Git.Commit` として返す。他の種類のオブジェクトなら `NoSuchObject` を発生させる
++           名前が `commit` ではなく `commitAt` なのは、`commit` がワークツリーの書き込み動詞であり、権限で制御されるハンドルはオーバーロードできないからである。
++       entry .treeAt   あるハッシュのツリーのエントリーを返す。他の種類のオブジェクトなら `NoSuchObject` を発生させる
++       entry .blobAt   あるハッシュの blob の内容を `Data` として返す。他の種類のオブジェクトなら `NoSuchObject` を発生させる
++       entry .annotationAt   あるハッシュの注釈付きタグオブジェクトを返す。他の種類のオブジェクトなら `NoSuchObject` を発生させる
++       entry .verifyCommit   スコープ内の `Git.Verifier` でコミットの署名を検証する
++           署名のないコミットは `Unknown("the commit is not signed")` になり、そうでなければ `Good(signer)` か `Bad(detail)` になる。
++           `SshKeygen.Verifier(allowedSigners)` や `Gpg.Verifier()` のような `Git.Verifier` の given が必要である。
++       entry .verifyTag   スコープ内の `Git.Verifier` でタグの署名を検証し、`Stale[Git.Verification]` として返す
++           タグ名は ref なので `Stale` である。
++           軽量タグや署名のない注釈では `Unknown` になる。
++       entry .config   リポジトリ自身の設定をブロックに読み取り専用で貸し出す
++           `repo.config { config ?=> config.get[Text](key).value }`。
++           グローバルとシステムの設定は、代わりにそのファイルの上で開く。
++           `gitconfig: Path on Local` がユーザー自身のファイルなら、`gitconfig.open[Git.Config](Read) { config ?=> … }` である。
++       entry .effectiveConfig   このリポジトリについて git が参照するすべてのスコープを読み取り専用で貸し出す
++           システム、グローバル、ローカル、ワークツリーの設定をまとめたもので、git が読むのと同じく最後の設定が優先される。
++           書き込むことはできない。
++       entry .note   ノートの ref でコミットに付けられたノートを `Stale[Optional[Text]]` として返す
++           `ref` が与えられなければ `Git.Refs.defaultNotes`（`refs/notes/commits`）の中を探す。
++           ノートがなければ `Unset` になる。
++       entry .notes   ノートの ref にあるすべてのノートを、注釈されたコミットからノートの blob への `Stale` なマップとして返す
++       entry .remotes   リポジトリの設定から読んだすべてのリモートを `Stale[List[Remote]]` として返す
++       entry .remote   名前で指定した一つのリモートを `Stale[Optional[Remote]]` として返す
++       entry .remoteRefs   リモートが公開するすべての ref を、そのハッシュとともに `Stale` なマップとして返す
++           `Internet` が必要である。
++           この読み取り結果が、`Git.Push.Force.Lease` が運ぶものである。
++       entry .upstream   ブランチが追跡するリモートとブランチを、設定されていれば `Stale` な組として返す
++       entry .worktrees   すべてのリンクされたワークツリーを `Stale[List[Git.Worktree.Entry]]` として返す
++           各エントリーは、ワークツリーへの書き込み（`.removeWorktree`、`.lockWorktree`、`.unlockWorktree`、`.moveWorktree`）が受け取る読み取り結果である。
++       entry .operation   進行中のマージ、リベース、チェリーピック、リバート、二分探索があれば、それを `Stale` として返す
++       entry .updateRef   ref の `Stale` な読み取り結果を条件として、その ref を動かすか削除する
++           `updateRef(ref, to, from, message)` は、`ref` がまだ `from.value` を保持していれば `ref` を `to` に設定し（`Unset` なら削除し）、そうでなければ `Moved` を発生させる。
++           `message` は reflog の行である。
++           `Grant.Write` が必要である。
++       entry .forceRef   ref を無条件に動かすか削除し、保持していたものを上書きする
++       entry .updateSymbolicRef   `HEAD` のようなシンボリック ref を `Git.Ref` に向ける
++       entry .writeObject   生の内容をある種類のオブジェクトとして格納し、そのハッシュを返す
++       entry .makeBranch   チェックアウトせずにコミットにブランチを作る。すでにあれば `Moved` を発生させる
++           作成はブランチが存在しないことを条件とするので、読み取り結果は取らない。
++           作成とチェックアウトを一度に行うには、ワークツリー上で `switch(branch, head, create = true)` を使う。
++       entry .deleteBranch   先端の読み取り結果を条件としてブランチを削除する。強制しない限り、マージされていないものは拒否する
++           先端が HEAD の祖先でなく `force` が false なら `Unmerged(branch, tip)` を発生させ、ブランチがもう `at.value` を保持していなければ `Moved` を発生させる。
++       entry .renameBranch   先端の読み取り結果を条件としてブランチの名前を変える。HEAD が付いていれば HEAD も追従する
++       entry .makeTag   コミットに軽量タグを作る。すでにあれば `Moved` を発生させる
++       entry .annotatedTag   メッセージ付きの注釈付きタグオブジェクトを、必要なら署名して書き込み、そのハッシュを返す
++           `annotatedTag(tag, at, message, tagger, signer)` では、与えられなければタグ付けした者は設定された身元となり、現在時刻が刻まれる。
++           `Git.Signer` はアーマー形式の署名を付け加え、`git tag -v` はそれを受け入れる。
++           タグの ref は、それが存在しないことを条件として作られる。
++       entry .deleteTag   オブジェクト（`tags()` が報告するとおり、注釈付きかどうかを問わない）の読み取り結果を条件としてタグを削除する
++       entry .configure   リポジトリ自身の設定をブロックに読み書き用に貸し出す
++           `repo.configure { config ?=> config.set(key, value) }`。
++           `Grant.Write` が必要である。
++       entry .addNote   ノートの ref の読み取り結果を条件としてコミットにノートを付け、ノートのコミットを返す
++           `addNote(target, body, from, ref, force)` の `from` は `repo.ref(ref)`、つまりノートの ref（`ref` が与えられなければ `Git.Refs.defaultNotes`）の読み取り結果である。
++           すでにノートが付いていて `force` が false なら `NoteExists` を発生させ、`from` を読んだ後にノートの ref が動いていれば `Moved` を発生させる。
++           ビルドの証明書などの帯域外のメタデータが、ある書き手が別の書き手の内容を潰すことなくリポジトリとともに伝わるのは、このしくみによる。
+
+% 11 1 0 0062247f14f218b8074e0ef75a72998e
+
+@ 0 15 0 14f6b7f64b54be5016f55b092742b09d
++           `path.open[Git.Repo](mode, flags) { repo ?=> … }` の背後にある `aperture.Openable` である。
++           バックエンドにリポジトリを探させ（`NoRepository` を発生させることがある）、モードが `Exclusive` なら開いたことを登録し、モードの権限を持つ `Git.Repo.Handle` を貸し出す。
++           `.openable` は、スコープ内の `Git.Backend^` と `Tactic[Git.Error]` から一つ作る。
++       entry #open   パスを開き、モードの権限を持つハンドルをブロックに貸し出す
++       entry #Self   開くパスの型
++       entry #Form   開く形式：`Git.Repo`
++       entry #Operand   フラグの型：`Git.OpenFlag`
++       entry #Result   貸し出されるもの：`Git.Repo.Handle`
++     entry .openable   どの `Path on Local` も `Git.Repo` として開けるようにする given
++         暗黙のスコープにある。
++         `Git.Backend^`（`gitBackends` からインポートする）と `Tactic[Git.Error]` が必要である。
++         すべての `Path on Local` はこれを持ち、`Git.Worktree.openable` も持つので、形式は常に `open[Git.Repo]` や `open[Git.Worktree]` のように明示する。
++   entry .Worktree   パスがチェックアウトされたツリーとして開かれるときの形式。リポジトリの上のインデックスと作業ファイル
+
+% 4 1 0 057dea2af05b1614173c871180dda9cb
+
 @ 0 75 0 0307b4b474cc373b10c3a440c1151902
 +           衝突はエラーではない。
 +           `merge`、`cherryPick`、`revert`、`rebase`、スタッシュの適用は、衝突しているパスを示す `Stopped(operation)` という結果を返す。
@@ -146,8 +233,30 @@ jiku 2 language
 +           衝突は `Stopped` という結果になる。
 +       entry .applyStash   エントリーが一覧されたときのままであることを条件として、スタッシュのエントリーを破棄せずに適用する
 +       entry .dropStash   エントリーが一覧されたときのままであることを条件として、スタッシュのエントリーを削除する
-+       entry #Under   ワークツリーのパスが属するプラットフォーム：`Linux`
++       entry #Under   ワークツリーのパスが属するプラットフォーム：`Local`
 +     entry .Openable   パスを `Git.Worktree` として開く方法。リポジトリとそのツリーを探し、`Handle` を貸し出す
+
+@ 0 16 0 138e74253d4202f81f2d70eb94e08679
++           `path.open[Git.Worktree](mode, flags) { worktree ?=> … }` の背後にある `aperture.Openable` である。
++           リポジトリを探し（`NoRepository` を発生させることがある）、作業ツリーを要求し（`NoWorktree` を発生させることがある）、モードが `Exclusive` なら共通ディレクトリとツリーの両方を登録し、モードの権限を持つ `Git.Worktree.Handle` を貸し出す。
++       entry #open   パスを開き、モードの権限を持つハンドルをブロックに貸し出す
++       entry #Self   開くパスの型
++       entry #Form   開く形式：`Git.Worktree`
++       entry #Operand   フラグの型：`Git.OpenFlag`
++       entry #Result   貸し出されるもの：`Git.Worktree.Handle`
++     entry .openable   どの `Path on Local` も `Git.Worktree` として開けるようにする given
++         暗黙のスコープにある。
++         `Git.Backend^`（`gitBackends` からインポートする）と `Tactic[Git.Error]` が必要である。
++   entry .init   パスにリポジトリを作る。初期ブランチを指定でき、ベアにもできる
++       `Git.init(target, initialBranch, bare)` は任意のパス型を受け取る。
++       初期ブランチは、与えられなければ git の既定値（その設定による）になるので、`main` に依存するプログラムはそれを明示するべきである。
++       `Git.Backend^` と `Tactic[Git.Error]` が必要である。
+
+% 11 1 0 0430c0bb2a4123300b61cd5f4b0be6f0
+
+% 4 1 0 1ce191ec1a78d7d917b500d5686b2ad8
+
+% 11 1 0 02da03f7d486e6800b1a99597efe6b5f
 
 @ 2 0 0 17e35377a2a720a41a7273e1ac214aab
 +   entry .Reset   `reset` のモードの名前空間
@@ -161,3 +270,47 @@ jiku 2 language
 +           `Merge` と `Keep` は、コミットされていない変更を捨てることを拒否する git のバリアントである。
 +           `#flag` はコマンドラインでの綴りである。
 +       entry #flag   git がそのモードを知っているフラグ：`--soft`、`--mixed`、`--hard`、`--merge`、`--keep`
+
+% 11 1 0 02e333e7431319040f7d4efe50bc89c7
+
+% 0 1 0 11286d361550a1a00a17765d9d12fecd
+
+% 0 1 0 14b7b24fe2eb06af04f9e724dc6436df
+
+% 13 1 0 0be7ca94b0ff06ed0a5182d3aba38a78
+
+% 0 1 0 10a6b41b4c6747160e48133142f98a4a
+
+% 2 1 0 1af320045875a5900dfbbbbc6d875385
+
+% 0 1 0 05a23087b0eea664107e128515d0eb0b
+
+% 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+% 0 3 0 08adfb895957202d07b897a79a55caa0
+
+% 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
+
+% 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
++   entry .searchpathGitCommand   `which git` によって検索パス上に見つかった `git`
++       given が最初に使われたときに、スコープ内の `WorkingDirectory` と `Environment` で解決され、`Commandline.Event` としてログに記録される。
++       スコープ内に `Tactic[Exec.Error]`、`Tactic[Path.Error]`、`Tactic[Io.Error]`（`strategies.throwUnsafely` はこれらを満たす）と、テキストからインスタンス化できる `Path on Local` を必要とする。
+
+% 10 1 0 049a441a777a2e591f0e91501cdffb0c
+
+% 10 1 0 02bf00dcdaaffccd1a2b0c7f8a4eb8c7
+
+% 0 1 0 13f668afcc2b87ce15126cdefde35ef0
+
+% 0 1 0 13a16bb9eb1ea00c08209642aaf03fcf
+
+% 0 1 0 0b5164410df18995095adaf02340c28f
+
+@ 0 3 0 182098ae20f3af3909af5210cfd52906
++       `Native` は JVM（`native-jvm`。galilei の `java.nio.file` バックエンドの上）と Scala Native（`native-native`。
++       javalib のファイルシステムの上）で使える。これは `soundness` アンブレラにエクスポートされない：`octogenarian.Native` と書く。
++       `Transport`、`Peer`、`SshAddress` はエクスポートされる。
+
+% 0 1 0 1e0283fe73b8780019b58356a4977917

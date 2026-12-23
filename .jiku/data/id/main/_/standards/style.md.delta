@@ -1,9 +1,38 @@
 jiku 2 language
 
-@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
-+ column  Perintah
-+ column  Memeriksa
-+ row  `make fuelcheck`  mengompilasi setiap tutorial dengan fuel terhadap test assembly milik `main` sendiri (`.pyrocosm/fuel/config.tel`)
-+ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  sama, untuk satu tutorial; `FUELCHECK='--language en'` untuk bahasa Inggris saja
-+ row  `make doccheck`  mengevaluasi setiap fence melalui REPL flame (`etc/doccheck.py`) terhadap rilis terbaru, dan memeriksa nama-nama yang digunakan terhadap kode sumber (`etc/doccheck-names.py`)
-+ row  `make doccheck DOC=json`  sama, untuk satu tutorial
+@ 0 13 0 004b2625296a99e9099e8c08d7bab7fe
++ - Sebuah contoh harus memperkenalkan setiap nama yang digunakannya, dalam fence di tutorial yang
++   sama, sehingga fence-fence membentuk satu sesi yang berkesinambungan. Jika sebuah tutorial
++   membutuhkan nilai yang tidak dapat dibangun secara wajar dalam prosa — path yang harus ada,
++   layanan yang sedang berjalan — letakkan binding-nya di `etc/fixtures/<tutorial>.scala`, yang
++   dikompilasi oleh kedua pemeriksa sebelum fence pertama.
++ - Baris yang dimaksudkan untuk tidak dapat dikompilasi membawa komentar `// does not compile` di
++   akhir baris (dengan penjelasan opsional setelah titik dua). Kedua pemeriksa mengompilasinya
++   secara terpisah dan melaporkannya jika ternyata dapat dikompilasi; fuel menampilkan galatnya
++   sebagai catatan pada baris tersebut. Contoh-contoh baru menggunakan fence `errors show` sebagai
++   gantinya, dengan alasan yang diberikan di bawah "Menunjukkan, bukan menceritakan".
++ - Fence polos yang tidak boleh dievaluasi pemeriksa REPL mengikuti baris yang berisi
++   `<!-- doccheck: skip -->`, dan tutorial yang contoh-contohnya membutuhkan fitur bahasa di REPL
++   memintanya sekali dengan baris yang berisi `<!-- doccheck: language captureChecking -->`.
++ - Fence yang menyatakan lebih dari kodenya melakukannya dalam preamble TEL: fence itu dibuka dengan
++   ` ```scala fuel `, dan preamble berakhir pada baris yang berisi `##`. Direktif-direktifnya ada di
++   bawah.
+
+@ 0 17 0 13a5aaaefab14f91157923fcc0bfe4b7
++ column  Direktif
++ column  Gunakan untuk
++ column  Makna
++ row  `typecheck`  fence yang tidak dapat berjalan dalam sesi REPL: yang membuka peramban, mem-bind socket, membaca terminal, atau men-dispatch JVM  fuel mengompilasinya, dan pemeriksa REPL membiarkannya
++ row  `compile`  fence yang kodenya bergantung pada ekspansi sebuah makro atau given inline, atau yang sengaja gagal dikompilasi  fuel mengompilasinya secara penuh, sedangkan `typecheck` berhenti sebelum ekspansi; pemeriksa REPL membiarkannya
++ row  `errors show`  fence yang intinya adalah galatnya  galatnya ditampilkan di bawahnya
++ row  `run`  fence yang intinya adalah apa yang dicetaknya, atau galat yang dilemparnya  fuel mengompilasi dan menjalankannya, serta menampilkan keluarannya di bawahnya; pemeriksa REPL membiarkannya
++ row  `highlight`  bagian fence yang dibahas prosa  rentangnya digarisbawahi, dengan keterangan di sampingnya
++ row  `error`, `caution`  bagian fence yang salah, atau berisiko, secara sengaja  rentangnya ditandai seperti yang akan dilakukan kompiler, dengan keterangan yang diberikan
++ row  `parse`  sketsa yang sama sekali tidak dimaksudkan untuk dikompilasi  hanya diurai
++ row  `feature experimental.captureChecking`  fence pertama yang membutuhkan fitur bahasa  fitur itu diaktifkan sejak saat itu
++ row  `restart`  fence yang tidak boleh mengikuti fence-fence sebelumnya  sesi dimulai dari awal
++ row  `frame`  animasi  setiap `frame` memiliki `code`-nya (dan mungkin `label`); fence-fence berikutnya mengikuti yang terakhir
++ row  `alternative`  versi-versi dari kode yang sama, satu di bawah setiap tab  masing-masing memiliki `code`-nya (atau `frame`-nya); fence-fence berikutnya mengikuti yang pertama
++ row  `substitute`  kode yang harus ada agar dapat dikompilasi tetapi mengganggu pembaca  rentangnya ditampilkan sebagai `...`, atau teks yang diberikan
++ row  `focus`  satu wilayah dari fragmen panjang, atau dari satu frame, yang dibahas prosa  semua yang lain di dalam blok memudar
++ row  `path`  fence yang berisi isi sebuah berkas  nama berkasnya ditampilkan di atasnya, dan fence `run` dapat membacanya

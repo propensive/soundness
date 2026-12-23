@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 17e0c394eccd67b90d72a3c6cf3f4387
++ Bunu her derlemede projenin tamamı için yapar ve proje büyüdükçe yorulmaz. Soundness'ın 149
++ kütüphanesi, her açık adın tek bir anlama geldiği tek bir ad alanını paylaşır ve her [imza,
++ neye ihtiyaç duyduğu konusunda dürüsttür](honest-signatures.md). Bunlar bütünün özellikleridir
++ ve onları ancak bütünü okuyan bir şey koruyabilir.
+
+@ 0 3 0 18ca874e7c4f73701a9505f5c1375daf
++ **Derleme süresi programla birlikte büyür.** Her şeyi denetlemek hiçbir şeyi denetlememekten
++ uzun sürer ve büyük bir proje bunu bekler. Artımlı derlemeler maliyeti sınırlar, ama ortadan
++ kaldırmaz.

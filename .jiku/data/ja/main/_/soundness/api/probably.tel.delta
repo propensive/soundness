@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 22 0 1f48f71ce4875d810743c30e5d4f94c1
++     - **宣言**：`test`、`suite`、`impromptu`、`aspirationally` はパッケージレベルの関数である。それぞれスコープ内に `Testable`（`Suite` 自身のもの、`suite` ブロックのもの、または `impromptu` ブロックのもの）を必要とし、アサートするには `Runner` を必要とする。テストは安定したモニカー（`n"square"`）とタグ（`n"slow"`）を持つことができ、どちらも `Probing` と `Tagging` の命名プレーンに照らしてコンパイル時に検査される `n"…"` リテラルである。
++     - **アサーション**：`Test#assert` と `Test#check` はマクロであり、`Runner` とその報告の型のための `Inclusion` を見つけ、本体を実行し、`Verdict` を記録する。`assert` は**純粋な**本体（どのケイパビリティも閉じ込めないもの）を要求し、それによってキュー付きのランナー（`--workers=<n>`）がそれをワーカースレッドで実行できる。`check` は任意の本体を受け取り、その場で実行して値を返す。どちらも、失敗がどう表示されるかについては何も解決しない。失敗したアサーションは後から、ホストが求めた場合にだけ診断される（`--diagnose=…`。`Diagnosis` を参照）。
++     - **展開**：`Test.Id#over` は、一つのテストを `Axis` の値ごとに（または二つの組み合わせごとに）一度ずつ実行し、それぞれの判定を一つの名前付きのテストのその座標に記録する。
++     - **実行**：`Runner` は、`Selection`（コマンドラインの項からパースされる。ハッシュ、モニカー、グロブ、`kind:`、`tag:`、`not:`、軸の制約、`--list`、`--scale=`、`--workers=`）と `Reporter` から作られる。`Reporter.report` は `Report`（そのセルが `Metric` の `Run` を持つ `Entry` の木）を蓄積し、すべてのデータを `TestEvent` として発する。
++     - **計測**：`Benchmark`、`Strain`、`Hotspots` は、時間を計る三つの種類（sedentary ライブラリを通して宣言されるベンチマーク、ストレステスト、プロファイル）の結果であり、それぞれ、それを座標の指標として記録する `Inclusion[Report, …]` を持つ。
+
+@ 0 15 0 1739db7407a34b020c21baa2faa1749f
++     このライブラリには六つのコンポーネントがある。`probably.core`（JVM、
++     Scala.js、Scala Native）は `Suite` とワイヤ形式以外のすべてを持つ。
++     `probably.cli` は `Suite` を加える。`probably.events` は、
++     ホストのためのイベントストリームの BinTEL フレーミングである `Streamer` と `Standalone` を加える。
++     `probably.diagnosis`（JVM のみ）は、
++     失敗したアサーションを診断するエンジンである `Dissector` を加え、それとともにコンパイラへの依存を加える。
++     `probably.coverage` と `probably.instrument` は `Coverage` と `Instrumenter` を持ち、
++     ホストはそれによって各テストが到達するものを数える。`Entry`、`ReportLine`、`Selection`、`Standalone`、
++     `TestEvent`、`TestsMap` は `soundness` アンブレラにエクスポートされず、`probably` から名前でインポートする。
++     `probably.Tag` もエクスポートされない。アンブレラではその名前は honeycomb の HTML タグであるので、
++     型に名前を付けなければならないときは `probably.Tag` と書く（タグは普通 `n"…"` リテラルとして書く）。
++     hypotenuse の検査の語彙（`===`、`!==`、`+/-`、`±`、`Checkable`、
++     `Tolerance`）は、`import probably.*` が引き続きそれを提供するように、ここで再エクスポートされる。
++     `import probably.*` は given をインポートしないので、
++     選択パッケージ `harnesses` と `decimalizers` は名前でインポートする given を持つ。
+
+@ 0 3 0 1dc9ec89e5a77bd11e988b8d5f0f26bb
++       二つ目の形は、テストに先に**モニカー**で名前を付ける：`test(n"square", m"square a number")`。
++       モニカーはコンパイル時に検査される Java の識別子であり、説明がどう書き直されても、選択やチャートでテストを安定して指す。
+
+% 4 1 0 19d8e6e02fb8768105d958f41a893ae9
+
+@ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
++ entry .Impromptu   コンパイル時にテストが `Suite` に帰属しない `Testable` のトピック
++     どのリテラルとも等しくない不透明な `Label` である。
++     `Testable of Impromptu` のもとで（`impromptu` ブロックの中で、または `(using Testable of Impromptu)` を受け取るメソッドのために）宣言されたテストは、実行して初めてわかり、スイートを実行せずに作った一覧には含まれない。
+
+@ 0 5 0 0057d491f1e2dc150cc167d14f74e4f8
++       タグはテストの説明の後に `n"…"` リテラルとして書き（`test(m"fetches", n"slow", n"network")`）、`Tagging` の規則（`[A-Za-z_][A-Za-z0-9_-]*`。そのためコマンドラインで引用符なしに入力でき、シェルで補完できる）に照らしてコンパイル時に検査される。
++       選択はタグによって受け入れ（`tag:slow,network`：いずれか）、タグによって除外する（`not:tag:slow`）。
++       ホストは、クラスパスが運ぶタグをインデックスから列挙できる。
+
+% 1 1 0 0d920769584b5d8518c1dcce134da1a9
+
+% 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
+
+% 0 1 0 0c56f46e58362f351f2bc21149db91ee
+
+% 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32

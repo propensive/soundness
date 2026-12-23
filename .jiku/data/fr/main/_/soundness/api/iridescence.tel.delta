@@ -1,5 +1,47 @@
 jiku 2 language
 
-!     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
+@ 0 8 0 1d2c9b59d8f2a6b60e6f82ba124afd82
++     La bibliothèque est un seul ensemble de sources, `iridescence.core`, qui dépend des types `Chroma`,
++     `Chromatic` et `Channel` d'anticipation, et de l'`Angle` de hypotenuse et geodesy, et se compile pour la
++     JVM, Scala.js et Scala Native (`Palette#selectDynamic` utilise la réflexion, dont Native est dépourvu ;
++     les rôles nommés sont des méthodes ordinaires). Tout sauf les traits de `palettes` est exporté vers le
++     package parapluie `soundness`, et les packages de choix `colorimetry`, `luminosity`, `mixing` et
++     `themes` fusionnent avec ceux du package parapluie : leurs givens sont importés par leur nom, puisque
++     `import soundness.*` n'importe pas les givens, et chacun choisit une politique — un illuminant, une
++     variante claire ou sombre, un mode de fusion, un thème — qui ne devrait jamais être implicite.
+
+% 0 1 0 02c3594ef2cdad5d0b822259a231de67
+
+@ 0 4 0 0b6c151d22b1671d159a24ed1de381f8
++       Nécessite une instance `Form is Perceptual in Model`, que les objets compagnons fournissent pour les
++       paires listées sous `Color`, et, pour `Xyz` ou `Cielab` en source ou en cible (sauf de `Xyz` vers
++       `Srgb`), une `Colorimetry` dans la portée. Convertir une couleur vers son propre modèle est
++       l'identité. Le résultat est le type concret de la cible, de sorte que `to[Hsl].rotate(…)` s'enchaîne.
+
+% 0 1 0 13e9d51f872cc51e0ab25a948659a833
+
+% 0 1 0 119131425a3b54da125752bf50e6c728
+
+% 0 1 0 0fe467ac745293850655a0810727fe72
+
+@ 0 6 0 02db92c371115e5a1bed8552dbb06b09
++   detail
++       La palette d'Ethan Schoonover : huit accents (`red`, `yellow`, `blue`, `green`, `orange`,
++       `cyan`, `magenta`, `violet`) et huit monotones allant de `base03`, le plus sombre, à
++       `base3`, le plus clair. Le trait laisse `luminosity`, `background` et `foreground`
++       abstraits ; `themes.solarizedTheme` le complète à partir du `Brightness` dans la portée,
++       avec `base3` sur `base03` pour la variante sombre et l'inverse pour la claire.
+
+@ 0 2 0 160e2b6c94441abe179d96b17421c79a
++       Nécessite un given `Brightness` — `luminosity.darkBrightness` ou `luminosity.lightBrightness` — et son
++       type est `Theme`, de sorte que les seize couleurs nommées ne sont pas accessibles par son intermédiaire.
+
+% 0 1 0 0e105bf90a426fa60d8de8d3d8195357
+
+% 0 2 0 14d92c2e11f9c8c3008d791296439534
+
 @ 0 1 0 12865a1017cc09891c77b1812defc797
-+       rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
++       rgb"#abcdef".packed    // the same color as a Pixel[Rgb]
+
+@ 0 1 0 06001475530f07700cba1d663b748e3e
++       pixel.chroma                           // rescaled to 24-bit color, rounding

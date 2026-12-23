@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 4 0 1e94db8c6f784ea914b404d167e56326
++       `Flags[Enumeration]` 是在此导出的不透明类型 `vexillology.internal.Flags`：一个 `Long`，当序数为 *n* 的枚举分支在集合中时，
++       第 *n* 位被置位。
++       `Flags[Color]()` 是空集，有四个扩展方法使用它，它们无需任何导入即位于隐式作用域中：
+
+@ 0 5 0 07b26ec56a0831331f40d6a60375bdca
++       - `flags(case)` 测试某个分支是否被置位；
++       - `flags(case) = enabled`（即 `flags.update(case, enabled)`）生成一个将该分支置位或清除后的新值；
++       - `flags.set` 把标志读出为由各分支组成的普通 `Set`；
++       - `flags.bits` 以 `B64` 的形式给出底层的位。

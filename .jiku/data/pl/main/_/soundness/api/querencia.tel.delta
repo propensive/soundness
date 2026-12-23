@@ -1,62 +1,7 @@
 jiku 2 language
 
-@ 0 59 0 0f1678759d74c12617d09c5865554e24
-+   entry .Display   jaka część własnego interfejsu przeglądarki jest pokazywana wokół aplikacji
-+     detail
-+         `Fullscreen`, `Standalone`, `MinimalUi` lub `Browser`, zapisywane w manifeście jako
-+         `fullscreen`, `standalone`, `minimal-ui` i `browser`.
-+     entry .showable   pokazuje `Display` tak, jak zapisuje go manifest
-+   entry .Strategy   jak worker odpowiada na żądanie: ze swojej pamięci podręcznej, z sieci albo z obu
-+     detail
-+         Wyliczenie o czterech przypadkach:
-+
-+         ```tabular
-+         column  Przypadek
-+         column  Odpowiada
-+         row  `CacheFirst`  z pamięci podręcznej, jeśli tam jest; w przeciwnym razie z sieci
-+         row  `NetworkFirst`  z sieci; z pamięci podręcznej, jeśli sieć jest nieosiągalna
-+         row  `Refreshing`  od razu z pamięci podręcznej, jeśli tam jest, podczas gdy odpowiedź sieci jest pobierana i zachowywana na następny raz; z sieci, jeśli pamięć podręczna nic nie ma
-+         row  `NetworkOnly`  niczym: worker pozostawia żądanie przeglądarce i niczego nie zachowuje
-+         ```
-+
-+         Odpowiedź z sieci jest zachowywana w pamięci podręcznej tylko wtedy, gdy jest sukcesem.
-+         Strategia dotyczy tylko żądania `GET` do własnego źródła aplikacji; każde inne jest
-+         pozostawiane przeglądarce.
-+     entry .showable   pokazuje `Strategy` jako `cache-first`, `network-first`, `refreshing` lub `network-only`
-+   entry .manifestPath   skąd serwowany jest manifest: `/manifest.webmanifest`
-+   entry .workerPath   skąd serwowany jest service worker: `/worker.js`
-+       Korzeń, ponieważ worker kontroluje tylko strony poniżej ścieżki, z której jest wczytywany.
-+   entry .registrationPath   skąd serwowany jest skrypt, który rejestruje workera: `/register.js`
-+   entry .iconPath   skąd serwowana jest ikona: `/icon-<width>.png`
-+   entry #name   nazwa aplikacji
-+   entry #short   krótsza nazwa, tam gdzie brakuje miejsca
-+   entry #description   do czego służy aplikacja
-+   entry #start   strona, na której otwiera się zainstalowana aplikacja
-+   entry #display   jaka część interfejsu przeglądarki jest pokazywana; `Standalone`, jeśli nie podano
-+   entry #theme   kolor interfejsu przeglądarki wokół aplikacji
-+   entry #background   kolor pokazywany podczas wczytywania aplikacji
-+   entry #icons   ikony aplikacji, każda będąca obrazem PNG, rozróżniane po szerokości
-+   entry #offline   ścieżki, które worker zapisuje podczas instalacji, by odpowiadać nimi, gdy nie ma sieci
-+       Każda jest pobierana i zapisywana osobno: ta, której nie da się pobrać, jest zgłaszana w
-+       konsoli workera, a pozostałe są zachowywane.
-+   entry #version   wersja aplikacji: nowa wersja ma nową pamięć podręczną i usuwa stare
-+       Pamięć podręczna ma nazwę `<name>-<version>`. Gdy worker nowej wersji przejmuje kontrolę,
-+       usuwa każdą pamięć podręczną nazwaną od aplikacji i innej wersji, i żadnej innej.
-+   entry #pages   strategia dla strony, do której się nawiguje; `NetworkFirst`, jeśli nie podano
-+   entry #assets   strategia dla każdego innego żądania; `CacheFirst`, jeśli nie podano
-+   entry #strategies   ścieżki, które mają własną strategię
-+       Strategia dotyczy swojej ścieżki i każdej ścieżki poniżej niej. Gdy pasuje kilka,
-+       decyduje ta o najdłuższej ścieżce.
-+   entry #manifest   manifest aplikacji internetowej, jako JSON odczytywany przez przeglądarkę
-+   entry #registration   skrypt, który strona uruchamia, by zarejestrować service workera
-+   entry #worker   service worker
-+       Gdy jest instalowany, zapisuje manifest, ikony i ścieżki `#offline` w pamięci podręcznej
-+       nazwanej od aplikacji i jej wersji, a gdy przejmuje kontrolę, usuwa pamięci podręczne
-+       wcześniejszych wersji. Potem odpowiada na każde żądanie `GET` do własnego źródła
-+       aplikacji według `Pwa.Strategy` jego ścieżki: tej z `#strategies`, a w przeciwnym razie
-+       `#pages` dla nawigacji i `#assets` dla wszystkiego innego.
-+   entry #head   co strona umieszcza w swoim nagłówku, by dołączyć do aplikacji
-+       Odnośnik do manifestu i skrypt rejestracji.
-+   entry #serve   odpowiada na żądanie części aplikacji, a każde inne pozostawia swojemu argumentowi
-+       Manifest jest serwowany jako `application/manifest+json`, oba skrypty jako
-+       `text/javascript`, a każda ikona jako `image/png`.
+@ 0 4 0 11a0d44601862de01e2e3abf4f622e1b
++     Główny zbiór źródeł, `querencia.core`, jest przeznaczony dla JVM i Scala.js (nie dla Scala
++     Native, ponieważ biblioteki HTML, na których się opiera, wczytują zasoby ze ścieżki klas w
++     czasie wykonania). Wszystko jest eksportowane do modułu zbiorczego `soundness`, gdzie
++     `document`, `window`, `worker` i `promise` są eksportowane jako nazwy najwyższego poziomu.

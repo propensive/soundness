@@ -1,0 +1,109 @@
+jiku 2 language
+
+% 0 1 0 192d35e344030f0f1c7b448bebd54b85
+
+@ 0 5 0 0f9b65743b2761001890130d47170d28
++     `Degustation`, `Erasure`, `Inspection`, `Pickled`, `ScalaAtom`, `ScalaReference`, `Universe`
++     et `Unpickler` sont exportés vers le package parapluie `soundness`. `Classfile` y est le nom de
++     mandible, et `Scope`, `Kind`, `Member` et `Resolution` s'atteignent par `degustation.Scope` et
++     ainsi de suite, comme `degustation.Classfile`. La bibliothèque n'a pas de packages de choix et
++     un seul given, `Inspection.Error.communicable`, qui est dans la portée implicite.
+
+% 0 1 0 096da272e7f1266006e3b20be15b07eb
+
+% 0 1 0 107c43ed5f30eb4518bd09724004a660
+
+% 0 3 0 1943d0317ad903bd14a75e6fe6a9eef1
+
+@ 0 1 0 046cbf2c3a252eeb1afaf40c988bf98e
++   entry .children   visite les sous-arbres immédiats d'un arbre
+
+@ 0 3 0 1779cd3fbe1ce5ac0279f2466a52989b
++       `javaSignature(typeParams, params, result, spelling)` : la signature d'une méthode
++       générique commence par son nombre de paramètres de type, comme celle d'une méthode Scala,
++       et chaque classe est écrite comme `spelling` écrit son nom binaire.
+
+@ 0 4 0 0a7572106843702a01a17a9b5a4053e2
++   entry #resultSigName   le nom effacé d'un type en tant que résultat : comme pour un paramètre, sauf qu'une référence à `Unit` reste `scala.Unit`
++       Une référence est `Unit` lui-même, ou ce qui y mène à travers des alias transparents,
++       des raffinements et des annotations. Un type opaque qui tient lieu de `Unit`, ou un type
++       abstrait qu'il borne, s'écrit comme le serait celui d'un paramètre.
+
+@ 0 8 0 1853dd2a1335ca6913045afb740ebeb5
++   detail
++       Un lecteur du nom, de la sorte et des supertypes de la classe, ainsi que des noms et des descripteurs
++       de ses membres — lesquels, pour un membre Java, *sont* déjà sa signature effacée. De ce qui est
++       générique, seul le nombre de paramètres de type d'une classe ou d'une méthode est lu, puisqu'une
++       signature les compte : un paramètre de type Java s'efface vers sa borne, que le descripteur écrit
++       en toutes lettres, et l'effacement d'une référence Scala à une classe Java est la classe. Un
++       `Universe` en lit un pour chaque classe dont il trouve un fichier `.class` mais pas de `.tasty`,
++       ce qui est la façon dont les classes du JDK et de toute bibliothèque Java rejoignent l'univers.
+
+@ 0 8 0 036968f137ddf35300591bb288e25e24
++   entry .apply   lit le pool de constantes, l'en-tête et les tables de membres d'un fichier de classe ; parmi les attributs, seuls `Signature` et `InnerClasses`
++       La `Signature` d'un membre et celle de la classe sont lues pour leurs paramètres de type, ainsi
++       que chaque entrée des `InnerClasses` de la classe, pour la façon dont chaque classe qu'elle
++       nomme est imbriquée. Des octets qui ne commencent pas par le nombre magique des fichiers de
++       classe, ou une balise de pool de constantes inconnue, lèvent `Classfile.Malformed`.
++   entry .typeParameters   le nombre de paramètres de type que déclare une signature générique ; zéro pour `Unset` ou une signature qui n'en a aucun
++       Deux pour `<K:Ljava/lang/Object;V:Ljava/lang/Object;>…` : le nom de chaque paramètre est suivi
++       de deux-points, et les deux-points d'une borne supplémentaire ne sont pas comptés.
+
+@ 0 2 0 1b3ce15502293861171002e6e33cbf76
++     entry #typeParams   combien de paramètres de type a la classe, d'après sa `Signature`
++     entry #nestings   chaque classe imbriquée que nomme le fichier de classe, la sienne ou celle d'une autre, par nom binaire
+
+@ 0 1 0 0aa22ae38c8d0a5a0b0d87c4b91fb661
++   entry .Method   le nom, le descripteur, les indicateurs d'accès et le nombre de paramètres de type d'une méthode
+
+@ 0 1 0 1f8779a93bf1a85f083067dcf14c3295
++     entry #typeParams   combien de paramètres de type la méthode a en propre, d'après sa `Signature`
+
+@ 0 1 0 071002547e2a84450a74e530e5aecb71
++   entry .Nesting   une classe nommée dans l'attribut `InnerClasses` d'un fichier de classe : où elle est imbriquée, et si elle l'est statiquement
+
+% 1 1 0 00bef08f77f6b2af0a0e5e3bdd0638c0
+
+@ 0 4 0 116783a6e1ba6ac604e7db388550f72e
++         Un fichier de classe liste chaque classe imbriquée qu'il nomme, si bien qu'un `Universe` peut en écrire une
++         dans une signature comme le fait le compilateur (`java.lang.Thread$.Builder$.OfVirtual`) sans la charger.
++     entry #outer   le nom binaire de la classe dans laquelle elle est imbriquée
++     entry #static   indique si elle y est statique
+
+@ 0 4 0 0caed98c2ec688a7026192c1ddfde0b1
++       Un atome ne dit rien des ensembles de captures : deux définitions qui ne diffèrent que par les leurs ont
++       le même atome, bien que `A => B` et `A -> B` diffèrent toujours. Un proxy de constructeur ou un compagnon
++       qu'ajoute le compilateur ne donne aucun atome, puisqu'en utiliser un revient à utiliser le constructeur
++       qu'il représente. Les atomes faits par une version antérieure ne sont pas comparables à ceux-ci.
+
+@ 0 2 0 0be278e8b99643af183d7bd4f1cc2acf
++       Une méthode dont le `@targetName` diffère de son nom a cette cible entre crochets avant sa
++       signature : `fulminate.Message.+[append](fulminate.Message)fulminate.Message`.
+
+@ 0 6 0 1b984bc3528b48221e6ba0aaa8841d4c
++   detail
++       La face système de fichiers de `Degustation.atomize`, dans `degustation.core`.
++       `Inspection.
++       atomize(tastyFiles, classpath)` lit chaque fichier et chaque répertoire du classpath au
++       moyen du `FilesystemBackend on Local` de galilei dans la portée, et chaque jar au moyen
++       de zeppelin, construit une `Universe.Source` sur eux, et atomise. Aucun compilateur
++       n'intervient ; ni `scala3-compiler` ni `scala3-tasty-inspector` n'ont donc besoin d'être
++       sur le classpath pour l'appeler.
+
+@ 0 7 0 0aa690d4e710eea4014e1b82b70fe245
++       Chaque `Text` doit s'analyser comme un `Path on Local` absolu. Chaque entrée du classpath est un
++       répertoire ou un jar, selon ce qui se trouve sur le disque ; le classpath doit contenir tout ce à quoi
++       les fichiers font référence, y compris la bibliothèque Scala. Les propres classes du JDK sont lues
++       depuis le chargeur de classes de la JVM en cours d'exécution sur la JVM ; sur Scala Native, il n'y a
++       pas de JVM où les lire, si bien qu'un jar des fichiers de classe du JDK doit figurer sur le classpath.
++       Un fichier situé dans l'un des répertoires du classpath est nommé par son chemin relatif à celui-ci ;
++       un fichier situé hors de tous est placé selon le package qu'il déclare, lu dans le fichier lui-même.
+
+@ 0 4 0 1461aea44c4ead380fe197bb38b2c323
++     detail
++         A besoin d'un `FilesystemBackend on Local`
++         (`import filesystemBackends.javaBaseFilesystem` sur la JVM,
++         `filesystemBackends.scalaNativeFilesystem` sur Native) et d'une
++         `Tactic[Inspection.Error]`. Les jars sont lus paresseusement : le répertoire central d'un
++         jar est analysé une seule fois, et les octets de chaque entrée lorsqu'une classe qu'il
++         contient est demandée pour la première fois.

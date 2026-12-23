@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 0fe01fc1cff080511dbfae04cccc0156
++ 型の制約が期待された形でないときに、Nomenclature の `parse` マクロがコンパイル時に発生させる。

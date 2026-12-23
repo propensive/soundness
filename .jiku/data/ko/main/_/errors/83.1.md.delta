@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 1377d9bacb84749411698453d10f61b9
++ Caesura는 `Dsv.Format`에 맞춰 CSV/TSV/DSV를 파싱합니다. 파서는 잘못된 입력에 대해 이
++ 오류를 발생시킵니다. 메시지는 `could not parse row
++ data at row $row, column $column because $reason`입니다.
+
+@ 0 1 0 159a8d8761de23ac1c26ed18e1159c71
++ **예시.** `↯/s.83.1.1 could not parse row data at row 3, column 2 because a quote was found after the start of a cell`

@@ -1,83 +1,42 @@
 jiku 2 language
 
-!   baseline  19 files use sorted stdlib collections (2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01)
-!   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 @ 0 2 0 0bb252b38a9408640a132ffb538d23f1
-+   baseline  19 berkas memakai koleksi stdlib yang terurut (2026-12-15, ketika kriteria menyerahkan TrieMap kepada core-9; dengan TrieMap, 22 pada 2026-12-15, 32 pada 2026-12-06, 31 pada 2026-10-21, 32 pada 2026-09-25, 16 pada 2026-08-01)
-+   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
++   baseline  13 berkas memakai koleksi stdlib yang terurut (2026-12-21, ketika kriteria berhenti menghitung TreeMap milik kompiler sendiri, sebuah transformer pohon yang disebut delapan berkas dan tidak dapat digantikan oleh koleksi kita mana pun; 21 bersama berkas-berkas itu pada 2026-12-21, 19 pada 2026-12-15, ketika kriteria menyerahkan TrieMap kepada core-9; dengan TrieMap, 22 pada 2026-12-15, 32 pada 2026-12-06, 31 pada 2026-10-21, 32 pada 2026-09-25, 16 pada 2026-08-01). Dari 13 berkas itu, lima membutuhkan kunci terdekat atau suatu rentang kunci, satu membutuhkan entri tertua, dan sisanya hanya kunci-kuncinya secara berurutan
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 
-@ 0 6 0 1f76064c6d88b3f817124db741ab67b5
-+   needs core-7
-+   needs core-8
-+   needs core-9
-+   needs core-10
-+   baseline  193 berkas mengimpor scala.collection, dan 51 menyebut koleksi java.util (2026-12-15, ketika koleksi Java bergabung ke dalam kriteria; untuk scala.collection saja, 232 dan 116 mutabel pada 2026-12-06; 239 dan 115 pada 2026-10-21; 228 dan 106 pada 2026-09-25; 219 dan 170 pada 2026-08-01)
-+   criterion  di luar lib/proscenium, tidak ada berkas yang mengimpor scala.collection atau menyebut koleksi java.util kecuali di batas: python3 etc/check-escape-count.py --totals melaporkan collectionImport sebagai jumlah berkas batas, masing-masing ditandai dengan API asing yang dilayaninya
+@ 0 2 0 1ae0d1a990a6e6520b02c9a5657764b0
++   baseline  1921 loop while, 1014 readUnchecked, 524 charAt di inti lib (2026-12-23; 1727, 993, 524 pada 2026-12-06; 1669, 993, 514 pada 2026-10-21, setelah #2274 menjadikan Array beku satu-satunya array imutabel; 1606, 476, 507 pada 2026-09-25)
++   criterion  tidak ada koleksi yang mengekspos apply berindeks parsial (issue #1666); setiap while yang tersisa adalah bentuk yang disahkan doc/standards/loops.md, dengan komentar yang menyebutkan invariannya
 
-% 3 1 0 0f918fcdac5e02a70e9cf8c95378cc9f
-
-% 4 1 0 017954083e830f681a54c062181b2cbd
-
-% 5 1 0 06e2a1f2ad97be9b1ce584eed924ace8
-
-% 6 1 0 067388338f4509820281976da9cbc826
-
-!   baseline  Sequence is an opaque alias of scala.collection.immutable.Vector; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder, and 34 name Vector (2026-12-15)
-!   criterion  Sequence is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 @ 0 2 0 1cbebdc81f4626cc19c60b060ffd0c60
-+   baseline  Sequence adalah alias opaque dari scala.collection.immutable.Vector; 153 berkas di luar proscenium memakai ArrayBuffer, ListBuffer, ArrayList, atau VectorBuilder, dan 34 menyebut Vector (2026-12-15)
++   baseline  Sequence adalah vektor relaxed-radix milik proscenium sendiri, dan Buffer adalah bentuk mutabel eksklusifnya, yang dibekukan dan dicairkan dalam waktu konstan; 92 berkas di luar proscenium memakai ArrayBuffer, ListBuffer, ArrayList, atau VectorBuilder (2026-12-23; 152 pada 2026-12-21, ketika Buffer diberi hal-hal yang menjadi kegunaan sebuah buffer: menyalin keluar ke array, menambahkan banyak elemen sekaligus, mencari, mengurutkan di tempat, mengambil dari ujungnya, dan mempertahankan array-arraynya ketika dikosongkan; 153 pada 2026-12-20; Sequence adalah alias opaque dari scala.collection.immutable.Vector pada 2026-12-15, dengan 153 berkas yang sama)
 +   criterion  Sequence adalah vektor relaxed-radix milik proscenium sendiri, dengan bentuk mutabel eksklusif yang dibekukan dalam waktu konstan; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l hanya menghitung berkas batas
 
-% 2 1 0 0066c2967632ca7d1eb3f8424d3dd912
-
-% 0 1 0 1f7bdcb7f09982a41b66edf4c6de8996
-
-% 1 1 0 1ccbc8eb04272a84160ee8ef40f79e1f
-
-% 2 1 0 13aae2e4d735fdcb1b1cc87d1e194454
-
-% 3 1 0 1bcc7391391d01291d8bd4415a5637c5
-
-!   baseline  27 files use a stdlib or Java queue, deque, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-15)
-!   criterion  proscenium provides each; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 @ 0 2 0 1d1947d0701ab2f715654494d97af352
-+   baseline  27 berkas memakai queue, deque, priority queue, bit set, LongMap, atau map lemah maupun berkunci identitas dari stdlib atau Java (2026-12-15)
-+   criterion  proscenium menyediakan masing-masing; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l hanya menghitung berkas batas
++   baseline  25 berkas memakai queue, priority queue, bit set, LongMap, atau map lemah maupun berkunci identitas dari stdlib atau Java (2026-12-23; 28 pada 2026-12-21; 27 pada 2026-12-15). Tabel yang dikunci berdasarkan identitas sudah berupa Registry atau Pool dengan identityEquality, dan LongMap berupa Map dengan shape-nya, sehingga dua berkas yang menyebut IdentityHashMap dan satu berkas yang menyebut LongMap tinggal diubah; proscenium memiliki Queue sejak 2026-12-21, yang dipakai acyclicity, mesin HTTP/2 telekinesis, dan reactor scintillate; antrean-antrean yang tersisa dipakai bersama antar-thread, dicari isinya selain diambil, atau berada dalam kelas yang tidak eksklusif
++   criterion  proscenium menyediakan antrean, heap, set bit, dan tabel yang dipegang secara lemah; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l hanya menghitung berkas batas
 
-% 2 1 0 0ce958b34e87a55418b0f4296a44db67
-
-% 0 1 0 1f7bdcb7f09982a51b66edf4c6de8997
-
-% 1 1 0 00d5010d2dc65c551e3de3882d460aa8
-
-% 2 1 0 0fa5cfc8e15e32f111adb1949fe00477
-
-% 3 1 0 0112e67539e69c1a05bfe3c06f587a0d
-
-% 1 1 0 188b267cbdfb24a01fa82bcf4cfb6f16
-
-!   baseline  38 files use a concurrent collection of the Scala or Java libraries; Registry.Shared, Pool.Shared and Register.Shared are three copies of one cell (2026-12-15)
 @ 0 1 0 18e38b885be2d204055ea37026093afe
-+   baseline  38 berkas memakai koleksi konkuren dari pustaka Scala atau Java; Registry.Shared, Pool.Shared, dan Register.Shared adalah tiga salinan dari satu sel (2026-12-15)
++   baseline  41 berkas memakai koleksi konkuren dari pustaka Scala atau Java; Registry.Shared, Pool.Shared, dan Register.Shared adalah tiga salinan dari satu sel (2026-12-23; 38 berkas pada 2026-12-15)
 
 @ 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
 +   criterion  satu sel meminjamkan koleksi eksklusif apa pun kepada satu thread pada satu waktu, dan sebuah kanal menggantikan queue yang memblokir; git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
 
-% 2 1 0 173dd3c6ab3cb0f808d59f71587c963b
-
-% 0 1 0 054e78db752af505190406de296e6e33
-
-% 1 1 0 048a45851dfecd0a19e736982b993f4a
-
-% 2 1 0 0bfaed6747375ef5027780afb9b78d69
-
-% 3 1 0 18bda052b10a679f16817c8370e46df7
-
-!   baseline  proscenium's benchmarks cover Map and Set against the stdlib's; List, Chain, Sequence, Ledger and the mutable collections have none (2026-12-15)
 @ 0 1 0 03beaf2b2ffd6a5418c69a431c159d1a
-+   baseline  benchmark proscenium mencakup Map dan Set terhadap milik stdlib; List, Chain, Sequence, Ledger, dan koleksi mutabel tidak memilikinya (2026-12-15)
++   baseline  benchmark proscenium mencakup Map dan Set terhadap milik stdlib, serta Sequence dan Buffer terhadap Vector dan ArrayBuffer; List, Chain, Ledger, dan koleksi mutabel lainnya tidak memilikinya (2026-12-20; Sequence tidak memilikinya pada 2026-12-15)
 
 @ 0 1 0 11273760a4cec417139c8401ae2f5693
 +   criterion  setiap koleksi proscenium memiliki benchmark untuk setiap operasi yang diandalkan penggunanya, terhadap koleksi stdlib atau Java yang digantikannya, dicatat pada setiap commit, dan tidak ada yang lebih lambat melampaui derau proses benchmark itu
 
-% 2 1 0 00ff16ca3d37a1450c0f912817ac9e89
+@ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
++   baseline  351 kemunculan untrackedCaptures (2026-12-23; 337 on 2026-12-06; 385 pada 2026-10-21; 484 pada 2026-10-08; 507 pada 2026-10-07; 468 pada 2026-09-25; 288 pada 2026-08-01)
+
+@ 0 1 0 15aa06deb8b7f5b91751416cfbf6bd78
++   baseline  total 802 kemunculan caps.unsafe: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 tanpa tag (2026-12-23; 802 on 2026-12-06; 928 pada 2026-10-21; 1485 pada 2026-10-07; 1436 pada 2026-09-25; 929 pada 2026-08-01)
+
+@ 0 2 0 04b694e3a925306a152b963eaccd76f5
++   baseline  31 modul memilih turun dari settings.sep, default untuk setiap modul sejak #2202: 19 suite tes dan 12 modul benchmark, 30 ke opsi biasa dan 1 ke settings.cc, masing-masing dengan komentar alasan (2026-12-23; 12 dari 447, 11 ke opsi biasa dan 1 ke settings.cc, pada 2026-10-21; 81 dari 464 pada 2026-10-07; 87 dari 424 pada 2026-09-25)
++   criterion  tidak ada komponen di build.mill yang dikompilasi dengan sesuatu yang lebih lemah daripada settings.sep
+
+@ 0 1 0 189d59a6036babb6022759e790b8ff47
++   criterion  sensus dicatat per rilis dan satu gerbang per berkas menggantikan check-while-count.py dan check-escape-count.py

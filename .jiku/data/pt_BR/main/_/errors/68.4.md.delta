@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0fe01fc1cff080511dbfae04cccc0156
++ Lançado em tempo de compilação pela macro `parse` do Nomenclature quando a
++ restrição de tipo não está na forma esperada.

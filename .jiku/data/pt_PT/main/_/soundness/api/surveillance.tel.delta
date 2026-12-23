@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 191d31e82ad5b3f51e92a08c53081b1a
++     A biblioteca tem um único source set, `surveillance.core`, para a JVM, construído sobre as tarefas
++     supervisionadas do parasite e o `Relay` do turbulence. Tudo, exceto os aliases dos casos de evento,
++     é exportado para o guarda-chuva `soundness`, com o objeto `watchers` espelhado como pacote; o seu
++     given `javaBaseWatcher` é importado pelo nome, já que `import watchers.*` não importa givens.

@@ -1,30 +1,46 @@
 jiku 2 language
 
-@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
-+   refer contextual.Insertable
-+   entry .insertable   `Substitution` untuk setiap tipe `Insertable`, berlabel `"x"`, dalam cakupan implisit
-+       Untuk `value` yang `Insertable`, ini memberikan `Substitution[value.Operand, value, "x"]`,
-+       yang menyematkan melalui `Insertable#embed`, sehingga interpolator yang meminta substitusi
-+       menemukannya untuk setiap tipe yang dapat disisipkan tanpa instans tersendiri.
-+   entry #embed   mengonversi nilai yang disubstitusikan menjadi tipe input interpolator
+@ 0 28 0 01a0cfd658a512700ed308fb9e889461
++   entry .apply   implementasi makro dari `interpolation`: membangun `Interpolation` untuk sebuah literal
++       Tidak dipanggil langsung: `interpolation[topic](context)` men-splice-nya. Ia membaca
++       bagian-bagian `StringContext`, menemukan awal dan akhir setiap bagian dalam berkas sumber,
++       dan mengodekan keduanya sebagai tipe tuple pada `Interpolation` yang baru.
++   entry .decodeParts   bagian-bagian literal yang dikodekan oleh tipe `Transport`, dalam urutan sumber, di dalam makro
++       `Interpolation.decodeParts[parts]` membutuhkan `Quotes` dan `Lucid[parts]`, dan membalik
++       tuple tingkat tipe kembali ke urutan sumber. Elemen tuple yang bukan tipe literal string
++       membatalkan ekspansi.
++   entry .decodeOrigins   `(start, end)` sumber dari setiap bagian literal yang dikodekan oleh tipe `Origins`, di dalam makro
++       `Interpolation.decodeOrigins[origins]` mengembalikan pasangan-pasangan dalam urutan sumber;
++       elemen yang tidak dapat dibacanya didekode sebagai `(0, 0)`, penanda asal yang tidak
++       diketahui.
++   entry .literalOrigins   `(start, end)` sumber dari setiap literal string dalam pohon `StringContext`
++       `Interpolation.literalOrigins(context, count)` membaca posisi setiap bagian literal
++       dari pohonnya. Jika jumlah yang ditemukan berbeda
++       dari jumlah yang diharapkan, setiap bagian menjadi `(0, 0)`, agar galat mendarat pada
++       seluruh ekspresi alih-alih pada karakter yang salah.
++   entry .sourcePosition   posisi dalam berkas sumber dari sebuah offset parser ke dalam teks rakitan literal
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)` menerima
++       offset yang dilaporkan parser interpolator ke dalam input "rakitan" — bagian-bagian yang
++       digabungkan dengan `substitutionWidth` karakter sebagai pengganti setiap lubang — dan
++       mengembalikan `Position` dalam berkas sumber dari karakter yang bermasalah, minimal satu
++       karakter panjangnya, untuk dilaporkan oleh `halt`. Escape yang lebih panjang di sumber
++       daripada di nilai (`$$` dan `\uHHHH`) dikompensasi. Offset yang jatuh di dalam lubang, atau
++       di dalam bagian yang asalnya tidak diketahui, menghasilkan posisi seluruh ekspresi.
++   entry .buildMapping   memetakan setiap indeks karakter dari nilai sebuah bagian literal ke indeksnya dalam teks sumber
++       `Interpolation.buildMapping(source, value)` memperhitungkan `$$` (dua karakter sumber untuk
++       satu `$`) dan `\uHHHH` (enam untuk satu); indeks di bawah nol dipetakan ke `0` dan indeks
++       melewati akhir ke posisi terakhir.
 
-@ 0 1 0 1660a165dea865fb196847847ee5afa9
-+ entry .Insertable   typeclass yang menyematkan nilai sebagai `Operand` dari interpolator yang targetnya `Form`
+@ 0 2 0 1c3fb2153faa0c680b934c335e0244cd
++       Interpolator produksi menempatkan penguraian di dalam makro, sehingga parser yang sama
++       melayani literal pada waktu kompilasi dan teks dinamis pada waktu eksekusi:
 
-@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
-+       `T is Insertable by Operand in Form` menyatakan bahwa sebuah `T` boleh disubstitusikan ke
-+       dalam interpolator yang menargetkan `Form`, masuk sebagai `Operand`. Ini adalah bentuk
-+       bergaya typeclass dari `Insertion`: satu instans di objek pendamping tipe yang
-+       disubstitusikan, dan `Insertion.insertable` menurunkan `Substitution` yang bersesuaian
-+       darinya.
-
-% 0 1 0 140cadb1d13167c20ab628acbd5564a3
-
-% 0 1 0 0ef879188d46b86b0a987fea701018dc
-
-@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
-+   entry #embed   mengonversi nilai menjadi tipe operan interpolator
-+   entry #contramap   penyematan untuk tipe lain, melalui fungsi yang menghasilkan tipe ini
-+       `insertable.contramap[Int](count => Tag(count.show))` adalah
-+       `Int is Insertable by Text in Slug`, yang menyematkan `Int` dengan terlebih dahulu
-+       membuat `Tag` darinya. Hasilnya menangkap baik instans ini maupun fungsi tersebut.
+@ 0 8 0 16d0fd73a106a290131319ccaf03a863
++ entry .Substitution   `Insertion` yang juga memberi parser label sebagai pengganti lubang
++     `Substitution[input, value, label]` berperilaku pada waktu eksekusi persis seperti
++     `Insertion[input, value]`. Pada waktu kompilasi, `Label` singleton memberi tahu parser
++     interpolator apa isi lubang itu, sehingga parser dapat melanjutkan seolah-olah token
++     representatif dari tipe yang disubstitusikan ditulis di sana — `"0"` untuk angka, `""""`
++     untuk string — dan memeriksa *bentuk* literal yang berlubang alih-alih menyerah pada lubang
++     pertama. Ketika lubang-lubang yang berbeda menerima hal yang berbeda (port pada URL menerima
++     angka, path-nya menerima teks), labellah yang membedakannya.

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 095ae34f0c73b8c4099e7d1aa024c007
++ 메시지가 기대와 다를 때 찾아야 할 것이 이것입니다. 이 표기법은 바이트가 무엇을 뜻하는지 형식
++ 자신의 어휘로 말해 줍니다. [바이너리 데이터](binary-data.md#reading)는 `hex"…"` 리터럴을 보여 줍니다.
+
+@ 0 2 0 08a0b3aabb82d56c04bc9b010daa61b6
++ `codecs.strict` 아래에서 `read[Person in Cbor]`와 `in[Data over Cbor]`는 결코 트리로 대체하지
++ 않습니다. 이 모드들은 서로 대안이므로 한 번에 하나만 임포트하십시오.

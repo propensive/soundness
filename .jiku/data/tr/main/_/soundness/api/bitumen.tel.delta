@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     Kütüphane üç kaynak kümesine ayrılmıştır:
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media` — bir tar arşivini ilk başlığının `ustar` sihirli sayısından, `application/x-tar`
++       medya türü olarak tanıyan `detectables.tarDetectable`.
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     `TarEntryWriter` dışında her şey `soundness` şemsiye modülüne dışa aktarılır. Üç JVM given'ı üst düzeydedir
++     (konuları, bir yol türü, başka bir kütüphaneye aittir) ve adlarıyla dışa aktarılır; böylece
++     `import soundness.*` onları getirir; yalnızca `bitumen.*`'ı içe aktaran bir program onları adlandırmalıdır
++     (`import bitumen.tarPathOpenable`), çünkü joker içe aktarma given'ları içe aktarmaz.
++     `archive[Tar]`'ın sembolik bağlantı politikası galilei'ninkidir ve
++     `filesystemOptions.preserveSymlinks` ya da `filesystemOptions.dereferenceSymlinks` adıyla içe aktarılarak seçilir.
+
+@ 0 5 0 118431075f268673058819e1ae241339
++         Her okuma API'si kapsamda bir `Tactic[Tar.Error]` gerektirir; `strategies.throwUnsafely`
++         onu fırlatır, `safely` ya da `mitigate` onu ele alır. Toparlanabilen bir okuma — bozuk bir
++         sağlama toplamı, bilinmeyen bir tür bayrağı, hatalı bir pax kaydı — iptal etmek yerine hata bildirir;
++         böylece biriktiren bir taktik, bir arşivdeki her hatayı toplar.
++     entry .Reason   bir arşivin neden okunamadığı ya da yazılamadığı: on dört durumlu bir enum
+
+@ 0 16 0 14b45c7c0e315a981cb416bd99a50b51
++           Her durum, numarası ve iletisiyle `Tar.Error` sayfasında listelenir. Bir
++           `Reason` bir `Clarification`'dır, dolayısıyla hata iletisinin sonu olarak okunur.
++       entry #number   nedenin numarası, `1` ile `14` arası; hatanın alt numarası olur
++     entry .communicable   her nedeni iletisi olarak işler
++     entry #reason   arşivin neden okunamadığı ya da yazılamadığı
++   entry .Compression   sıkıştırma katmanı için ayrılmış boş bir nesne; sıkıştırmaları `Tar.Flag` adlandırır
++       Nesnenin hiç üyesi yoktur. Bir arşivi saran sıkıştırma, arşiv açılırken ya da oluşturulurken bir
++       `Tar.Flag` (`Gzip`, `Zlib` ya da `Deflate`) ile belirtilir ve
++       `Tarfile#gzip`, `#zlib` ya da `#deflate` ile üretilir.
++   entry .Flag   bir arşivin sarıldığı sıkıştırma: `Gzip`, `Zlib` ya da `Deflate`
++       `path.open[Tar](flags*)`, `data.open[Tar](flags*)` ve
++       `path.create[Tar](flags*)`'ın bayrak türü. Tar'ın sıkıştırma katmanı için kendini tanıtan
++       bir sihirli değeri yoktur, bu yüzden çağıran onu belirtir — `path.open[Tar](Tar.Flag.Gzip)` bir `.tar.gz` okur —
++       ve bayraksız açılan bir arşiv düz tar olarak okunur. Oluşturmada bir bayrak,
++       oluşturucunun bitmiş arşivi sıkıştırmasını sağlar; bunun akış açısından maliyeti için `TarBuilder`'a
++       bakın.
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   on bir adlandırılmış bit olarak bir Unix izin kipi
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   tamsayı bitlerinden bir kip: `UnixMode.from(493)`, `rwxr-xr-x`'tir
++       Yalnızca adlandırılmış on bir bit okunur; yapışkan bit ve dosya türü bitleri yok sayılır.
++   entry #setUid   set-user-id biti, `04000`
++   entry #setGid   set-group-id biti, `02000`
++   entry #ownerRead   sahip okuyabilir, `0400`; varsayılan olarak `true`
++   entry #ownerWrite   sahip yazabilir, `0200`; varsayılan olarak `true`
++   entry #ownerExec   sahip çalıştırabilir, `0100`
++   entry #groupRead   grup okuyabilir, `040`; varsayılan olarak `true`
++   entry #groupWrite   grup yazabilir, `020`
++   entry #groupExec   grup çalıştırabilir, `010`
++   entry #otherRead   herkes okuyabilir, `04`; varsayılan olarak `true`
++   entry #otherWrite   herkes yazabilir, `02`
++   entry #otherExec   herkes çalıştırabilir, `01`
++   entry #int   tamsayı olarak kip: bitlerinin toplamı

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 049930c92a1d72e002c221a428192958
++ Dimunculkan pada waktu kompilasi oleh makro `rpc` dari Obligatory ketika tidak ada instans `Probate`
++ kontekstual yang tersedia.

@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 6 0 0fab8a7b130589d711a26ef28c7063b8
++   entry #/   anak dari path ini: satu nama tambahan, diperiksa terhadap plane jika path memilikinya
++       Anak dapat berupa string literal, `Text`, `Name`, atau nilai apa pun yang memiliki
++       instans `Navigable` (`Uuid`, `Ordinal` pada pointer JSON). Jika anak tersebut
++       `Admissible` pada plane path, hasilnya tetap berada pada plane itu, dan namanya diperiksa
++       — pada waktu kompilasi untuk literal, melalui `Tactic[Path.Error]` untuk teks waktu
++       eksekusi. Selain itu, hasilnya netral platform, dengan tipe singleton anak ditambahkan
++       ke `Topic`.
+
+@ 0 5 0 1f5b2cb29355dc1609063028ab9585aa
++       `value is Admissible on plane` memeriksa teks yang akan menjadi nama dalam path pada
++       `plane`, ketika `Path#/`, `Path#peer` dan `on` menambahkannya. String literal diperiksa
++       pada waktu kompilasi terhadap aturan `Nominative` milik plane (`.admissible`), sehingga
++       `% / "fo/o"` di Linux tidak lolos kompilasi; `Text` waktu eksekusi diperiksa saat
++       ditambahkan, dengan memunculkan `Path.Error` melalui `Tactic[Path.Error]` dalam cakupan
++       (`.text`), kecuali teks itu sudah berupa `Name` milik plane tersebut.
+
+@ 0 4 0 1e6e5539857be2e41b142c733ca23aff
++       Bukan untuk digunakan langsung: objek ini memuat aritmetika path waktu kompilasi yang
++       di-splice oleh ekstensi `toward` dan `conjunction` di objek pendamping `Path`.
++   entry .toward   makro di balik `Path.toward`: path relatif di antara dua path, secara statis bila memungkinkan
++   entry .conjunction   makro di balik `Path.conjunction`: leluhur bersama dua path, secara statis bila memungkinkan

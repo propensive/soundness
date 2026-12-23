@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0ac262d2cf8a9ee61572a99ce61c47db
++ Sollevato in fase di compilazione dalla macro `simd` di Phalanx quando ciò che restituisce la lambda di un ciclo
++ non è una riduzione, una tupla di riduzioni o un singolo array.

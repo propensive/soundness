@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 2 0 07e233a5d0458a1406d8f1f1babb4c8a
++         Dans le package parapluie `soundness`, ce type est `Mathml.Cell` ;
++         la cellule de tableau de probably est `Tally`.
+
+@ 0 5 0 1e8ec81dac5ee0321c83038dd68b7634
++     detail
++         La moitié à l'exécution de l'interpolateur `ergo"…"` : les parties textuelles sont jointes
++         avec un marqueur de place à chaque substitution, et chaque marqueur s'analyse comme
++         l'atome `Mathml` déjà encodé correspondant, dans l'ordre. Exige une `Tactic[Ergo.Error]` ;
++         l'interpolateur lui-même appelle `.unsafeInterpolate`, ayant vérifié le littéral à la
++         compilation.
++   entry .unsafeInterpolate
++     info
++         `.interpolate` sans tactique, pour un littéral déjà vérifié à la compilation
+
+@ 0 6 0 08675d924848918304ff540515c5d1b6
++   detail
++       `ergo"(x↗2)"` est un `Math`, analysé à la compilation, si bien qu'un littéral mal formé est
++       une erreur de compilation positionnée au caractère où l'analyse s'est arrêtée : _the ergo
++       expression could not be parsed because a group was not closed with )_. Une substitution
++       `$` peut être toute valeur `Encodable in Math` — un nombre, du texte, un nœud `Mathml`, un
++       autre `Math`, un vecteur — et est injectée comme un atome unique, si bien qu'une directive
++       ou un script se lie à sa totalité ; une valeur qui n'est pas encodable est une erreur de
++       compilation qui nomme son type.
+
+@ 0 1 0 000b6437f20682d9154b2d8e084142a1
++   entry .ergoInterpolator
++     info
++         la macro derrière `ergo"…"` : vérifie le littéral à la compilation et injecte
++         `Ergo.unsafeInterpolate`

@@ -1,92 +1,81 @@
 jiku 2 language
 
-@ 0 13 0 0fd545003e0002400e4fd751921d8070
-+     - `cataclysm.core` — `Css` ve düğümleri, hataları, anahtar sözcükleri ve `Css.Convertible`; 
-+       seçici modeli (`SelectorList`, `Selector`, `Selector.Compound`, `Selector.Simple`, …); özellik
-+       veri kümesi (`Css.Property`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`, `Css.Outcome`);
-+       birimler (`Px`, `Rem`, `Vw`, `Pct`, `Deg`, `Fr`, …); `css"…"` interpolatörü;
-+       `classes` ve `ids` genişletmeleri; ve `formatting` ile `construables` paketleri.
-+       JVM, Scala.js ve Scala Native için derlenir.
-+     - `cataclysm.fonts` — `Web` ortamı ve yazı tipi tedarikleri (`Web.linked`,
-+       `Web.imported`, `Web.local`, genel aileler), `FontFace`, `Css.fontFace` ve
-+       `Css.fontFaces` ile bir phoenicia `Face` ya da `Font`'unu onu seçen
-+       `Css.Style`'a dönüştüren `style` genişletmesi.
-+     - `cataclysm.html` — honeycomb bağlamaları: `inlineStyle` bir `Css.Style`'ın bir
-+       `style` özniteliği olmasını sağlar; `cssBindings.checkedBinding` ile birlikte `Styles` ise bir şablondaki
-+       her sınıf ve id adını, kod derlenirken sınıf yolundaki bir stil sayfasına göre denetler.
+@ 0 5 0 0b1006728723865a093be83d3d61e6e1
++     Neredeyse her şey `soundness` şemsiye modülüne dışa aktarılır. `formatting`, `construables`
++     ve `cssBindings` paketleri şemsiyenin kendi paketleriyle birleşir ve given'ları
++     adıyla içe aktarılır, çünkü `import soundness.*` given'ları içe aktarmaz: bir program bir stil sayfasını
++     işlemeden önce `import formatting.indentedCssFormatting` (ya da `compactCssFormatting`),
++     denetimli sınıf adlarını etkinleştirmek için de `import cssBindings.checkedBinding` yazar.
 
-% 0 1 0 1fbf8f5ed1c9f70c03c8d7bf7e1749cd
+@ 0 1 0 1ff77a0d22633afa1b153af92d41305e
++     `SyntaxMatching`, `attributeFor` ve `CssPixel`'den `CssFlex`'e kadar olan boyutlar dışa aktarılmaz.
 
-% 0 1 0 0107cd16a484ffd314ed180941184e54
+@ 0 7 0 0c9a9636d3c834e90dca082070e75a55
++         Veri kümesinin bilmediği bir özellik bir derleme hatasıdır, _cataclysm: `name` is not
++         a known CSS property_; yanlış türden bir değer de bir başkasıdır, _cataclysm: a
++         `length` value is not valid for the `color` property_. Yalın bildirimlerden oluşan bir `css"…"` literali
++         (`css"color: red; width: 4px"`) da bir `Css.Style`'dır ve iki stil
++         `+` ile birleşir. `cataclysm.html` ile bir `Css.Style` doğrudan bir
++         honeycomb `style` özniteliği olarak kabul edilir (`inlineStyle`); `cataclysm.fonts`'un
++         `style` genişletmesi bir phoenicia `Face`'ini seçen bir stil oluşturur.
 
-@ 0 4 0 150b511839fd85171d3cb4541b793ef4
-+         `<line-width> ||
-+         <line-style> || <color>` gibi bir değer tanımı sözdizimi dizesinin ayrıştırılmış biçimi — MDN veri kümesinde her özelliğin izin verilen değerlerini
-+         tanımlayan gösterim — `Css.Syntax.Matcher` somut bir değeri buna karşı
-+         eşleştirir. `Css.Property#grammar` bir özelliğin `Css.Syntax`'idir.
+@ 0 1 0 18b533cb3608bef204f7818abfd85e38
++       label Değerlere yerine konan bir renk ve bir uzunluk
 
-% 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
+@ 0 7 0 1ef81ded9e3b356f04ae83bbc6c9c4da
++         Sekiz basit seçici türü, bir enum olarak. `Universal(namespace)`, isteğe bağlı bir ad alanı
++         `Prefix`'iyle `*`'dır; `Type(namespace, name)`, `div` ya da `svg|rect` gibi bir öğe adı;
++         `Id(name)`, `Name[DomId]` olarak türlendirilmiş bir id seçicisi (diyez ve ad); `Class(name)`,
++         `Name[CssClass]` olarak türlendirilmiş bir sınıf seçicisi (nokta ve ad); `Nesting`, iç içe bir kuralın `&`'i;
++         `Attribute(namespace, name, test)`, `^="https" i` gibi isteğe bağlı bir `AttributeTest`'e sahip
++         bir `[name]`; `PseudoClass(name, argument)`, isteğe bağlı bir `PseudoArgument`'e sahip bir `:hover` ya da
++         `:nth-child(2n+1)`; ve `PseudoElement(name, argument)` bir `::before`.
 
-% 0 1 0 0950430f7dc0174f0b2f31da7ba65daa
+@ 0 26 0 15402a6f272e8221042c22236f5e8554
++ entry .Rem   bir kök öğe yazı tipi boyutu, `Quantity[Rems[1]]`: `2.0*Rem`, `2rem` olarak işlenir
++ entry .Ex   öğenin yazı tipinin bir x-yüksekliği, `Quantity[Exs[1]]`: `ex` olarak işlenir
++ entry .Ch   öğenin yazı tipindeki `0`'ın bir ilerlemesi, `Quantity[Chs[1]]`: `ch` olarak işlenir
++ entry .Vw   görüntü alanı genişliğinin yüzde biri, `Quantity[ViewportWidths[1]]`: `vw` olarak işlenir
++ entry .Vh   görüntü alanı yüksekliğinin yüzde biri, `Quantity[ViewportHeights[1]]`: `vh` olarak işlenir
++ entry .Vmin   görüntü alanının kısa kenarının yüzde biri, `Quantity[ViewportMins[1]]`: `vmin` olarak işlenir
++ entry .Vmax   görüntü alanının uzun kenarının yüzde biri, `Quantity[ViewportMaxes[1]]`: `vmax` olarak işlenir
++ entry .Cm   bir santimetre, quantitative `Metres` olarak: `3.0*Cm`, `30mm` olarak işlenir
++     Yeni bir tür değil, `Metres`'in kullanışlı bir büyüklüğü: `3.0*Cm == 0.03*Metre` ve her
++     fiziksel uzunluk `Css.Convertible.metres` üzerinden milimetre olarak işlenir.
++ entry .Mm   bir milimetre, quantitative `Metres` olarak: `10.0*Mm`, `10mm` olarak işlenir
++ entry .Pt   bir tipografik punto, `Quantity[Points[1]]`: `pt` olarak işlenir
++     quantitative'in `Points`'i; dolayısıyla inç, pika ve metreyle birbirine dönüşür.
++ entry .Pc   bir pika, `Quantity[Picas[1]]`: `pc` olarak işlenir
++ entry .Pct   yüzde bir, `Quantity[Percents[1]]`: `50.0*Pct`, `50%` olarak işlenir
++     Bir sayı değil, yeni bir boyut: bir yüzde bir uzunluğa ya da bir
++     `Double`'a eklenemez ve `Css.Convertible.percents` onu `"percentage"` konusuyla işler.
++ entry .S   bir saniye, quantitative `Seconds` olarak: `1.5*S`, `1500ms` olarak işlenir
++     Süreler, hangi büyüklükte yazılmış olurlarsa olsunlar milisaniye olarak işlenir.
++ entry .Ms   bir milisaniye, quantitative `Seconds` olarak: `200.0*Ms`, `200ms` olarak işlenir
++ entry .Deg   bir derece, `Quantity[Degrees[1]]`: `90.0*Deg`, `90deg` olarak işlenir
++     Açılar, birbirine dönüştürülemeyen yeni boyutlardır: `1.0*Deg + 1.0*Rad`
++     derlenmez.
++ entry .Rad   bir radyan, `Quantity[Radians[1]]`: `rad` olarak işlenir
++ entry .Turn   bir tam tur, `Quantity[Turns[1]]`: `0.5*Turn`, `0.5turn` olarak işlenir
++ entry .Fr   bir grid izinin boş alanının bir kesri, `Quantity[Flexes[1]]`: `2.0*Fr`, `2fr` olarak işlenir
 
-@ 2 1 0 12982995d308d5221b6669f29f66e9c2
-+   entry .Property   MDN veri kümesinden bir CSS özelliğinin tanımı: adı ve değer dilbilgisi
+@ 0 15 0 0f6ede2a26e40f690fdf5691fcfa7d20
++       Doğrudan kullanım için değildir: nesne, makroların sabit bir yuvası olsun diye vardır.
++   entry .expand   `css"…"`'nin arkasındaki makro: literali açılımda ayrıştırır ve bir `Css` ya da `Css.Style` olarak yeniden kurar
++       Literal parçaları her yerine koymada bir gözcü değerle birleştirir, bütünü derleme zamanında
++       ayrıştırır ve doğrular (bir kusur satırında ve sütununda bildirilir) ve
++       düğümleri bir ifade olarak geri yerleştirir: tek başına bir yerine koyma olan bir bildirim değeri
++       türlendirilmiş değer olur ve `propertyIssue` üzerinden özelliğe göre denetlenir; bir seçicideki
++       yerine koyma bir `Name[CssClass]` ya da bir `Name[DomId]` olmalıdır.
++   entry .style   `Css.Style(property = value, …)`'ın arkasındaki makro
++       Her literal adı özelliğine dönüştürür, değerin `Css.Convertible`'ını celbeder,
++       özelliğin dönüştürülebilirin konusunu kabul ettiğini denetler ve `Css.Style.of` üretir.
++   entry .topicOf   bir `Css.Convertible` örneğinin türünün taşıdığı değer tanımı konusu ya da boş
++   entry .propertyIssue   bir özellik bir konunun değerini kabul ediyorsa `Unset`; aksi halde nedenini söyleyen ileti
++       Bilinmeyen bir özellik ya da konunun özelliğin dilbilgisinin reddettiği bir örneği (`"length"` için `1px`,
++       `"color"` için `#000000`, …). `"*"` konusu bilinen her özellik için
++       kabul edilir ve örneği olmayan bir konu denetlenmez.
 
-% 3 1 0 1b7e14b261ad36921b5cd174f06e6ab9
-
-@ 4 5 0 0047ccc0e65ae17d06b3e470d0a2193e
-+         Bilinen her CSS özelliği — MDN `css/properties.json` veri kümesinden (CC0) altı yüzü aşkın özellik,
-+         derleme sırasında kütüphaneye derlenir — `#name`'i ve ham değer tanımı sözdizimi dizesi olan
-+         `#syntax`'inden oluşan bir `Css.Property`'tir; `#grammar` bunu istek üzerine bir `Css.Syntax`'e
-+         ayrıştırır. `Css.Property.of(name)` birini arar; `.all` tüm tablo,
-+         `.list` ise veri kümesi sırasıyla aynısıdır.
-
-% 10 3 0 006244b2ab91f0b11b9c20447ca7d82e
-
-% 13 1 0 1802bce63d24ecab1d6151fd664b9512
-
-% 15 1 0 053bcf0037026308105ba6403d2303e8
-
-% 16 1 0 0e22b9e94c0bbc241080299a24ac7fb8
-
-% 17 1 0 0be93fbdfd8c5d831f15930a552e91e6
-
-% 18 1 0 17afd4104d2d812211bd13d5d4964fd5
-
-% 19 1 0 1642c12286ef0884137e4671255e2416
-
-% 20 1 0 1063b8c4ba63402e1a49651e1dba94a9
-
-@ 22 2 0 1bbc563b52ede8ce0a034e1ba2ea3195
-+         Özel özellikler (`--name`) bir tanım olmadan geçerlidir ve çağıranın
-+         sorumluluğundadır: `of` bunlar için `Unset` döndürür.
-
-% 24 1 0 1aefd1a078ddd9e0186aa6b2e09872f9
-
-% 25 1 0 1bbfbe7252c2e68b12176065e25ee4d1
-
-@ 26 9 0 1b3f8f47d58baa88109a48edaf781d6e
-+     entry .list   bilinen her özellik, veri kümesindeki sırayla
-+     entry .all   bilinen her özellik, bir `Dictionary` içinde adıyla anahtarlanmış
-+     entry .descriptors   bir at-kuralının bilinen her tanımlayıcısı, bir `Dictionary` içinde `rule/descriptor` olarak anahtarlanmış
-+     entry .descriptor   `font-face` içindeki `src` gibi bir at-kuralı tanımlayıcısının tanımı ya da `Unset`
-+     entry .descriptive   bir at-kuralının, bloğu veri kümesinin tanımladığı tanımlayıcıları içeren türden olup olmadığı
-+     entry .of   adı verilen bir özelliğin tanımı ya da tanınan bir özellik değilse `Unset`
-+     entry #name   özelliğin kebab-case adı
-+     entry #syntax   veri kümesinin yazdığı hâliyle değer dilbilgisi, `<length> | auto`
-+     entry #grammar   bir `Css.Syntax`'e ayrıştırılmış değer dilbilgisi, ilk kullanımda hesaplanır
-
-@ 0 5 0 16d37f7abcb025d71e17d6f704e35492
-+   entry #check   bir değeri bir özelliğin dilbilgisine ya da doğrudan bir `Css.Syntax`'e göre denetler
-+       İki aşırı yüklemesi vardır: `check(property: Css.Property, value)` özelliğin ayrıştırılmış
-+       dilbilgisini, `check(grammar: Css.Syntax, value)` ise herhangi bir dilbilgisini kullanır. İkisi de bir
-+       `Tactic[Css.Error]` gerektirir; bu hata yalnızca değerin metni belirteçlere ayrılamadığında
-+       (sonlandırılmamış bir dize) bildirilir.
-
-% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
-
-% 10 1 0 08f79e7e489536700295b441ed93ec1a
-
-% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
-
-% 0 1 0 11359972151d51731cbec51fb9d81074
+@ 0 2 0 0347767ff5bd39730618f47153a22bba
++     Sonuç bir `Css.Style`'dır; dolayısıyla bir başkasıyla `+` ile birleşir ve `inlineStyle` aracılığıyla
++     bir honeycomb `style` özniteliği olarak kullanılır.

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 6 0 0643501ef6c4bee0028b358548af3e21
++     _Umbrageous_ verlagert („shadet“) Pakete zur Kompilierzeit. Ist eine Abbildung von einem
++     Paket auf ein neues Präfix gegeben, wird jede Deklaration dieses Pakets und seiner
++     Unterpakete so kompiliert, als wäre sie unter dem Präfix geschrieben worden, sodass zwei
++     Versionen einer Bibliothek, oder eine Bibliothek und eine in eine andere eingebettete
++     Kopie, auf einem Klassenpfad leben können, ohne dass ihre Klassen kollidieren. Anders als
++     ein Shading-Werkzeug für Bytecode arbeitet es auf dem Quelltext, während er geparst wird,
++     sodass die geshadeten Namen das sind, was der Typer, das TASTy und jede spätere Phase sehen.
+
+@ 0 4 0 145de1ec5377b20d11397ba2ec3d1d30
++     Die Bibliothek ist das einzige, nur für die JVM bestimmte Source-Set `umbrageous.plugin`,
++     das vom Scala-Compiler und von nichts aus Soundness abhängt. Sie wird als eigenständiges
++     Artefakt veröffentlicht statt in einem Soundness-Bündel, da ein `-Xplugin`-Jar genau ein
++     Plugin deklarieren muss. Ihre beiden Klassen werden in das Umbrella `soundness` exportiert,
++     obwohl kein Programm sie zur Laufzeit braucht.

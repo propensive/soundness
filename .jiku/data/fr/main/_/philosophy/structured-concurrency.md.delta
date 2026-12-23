@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 192dc1d682b366c018175a83e4486566
++ **L'annulation atteint tout le sous-arbre.** Annuler une portée annule ses enfants, qui annulent les
++ leurs. Il n'y a aucun ensemble de références de threads à maintenir, ni aucun risque d'en oublier une,
++ car l'arbre de possession existe déjà.

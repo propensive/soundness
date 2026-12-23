@@ -1,11 +1,9 @@
 jiku 2 language
 
-@ 0 5 0 16a82f0c8d7142a219d2fd87fa61234d
-+   refer contextual.Insertable
-+   entry .insertable   uma `Substitution` para qualquer tipo `Insertable`, com o rótulo `"x"`, no âmbito implícito
-+       Para um `value` que é `Insertable`, isto dá `Substitution[value.Operand, value, "x"]`,
-+       incorporando por meio de `Insertable#embed`, de modo que um interpolador que pede
-+       substituições encontra uma para cada tipo inserível, sem uma instância própria.
+@ 0 3 0 165c685b118610c504a8b99ce4469d3f
++   entry .decodeOrigins   o `(start, end)` no código-fonte de cada parte literal que um tipo `Origins` codifica, numa macro
++       `Interpolation.decodeOrigins[origins]` devolve os pares na ordem do código-fonte; um elemento
++       que ela não consegue ler é descodificado como `(0, 0)`, o marcador de uma origem desconhecida.
 
-@ 0 1 0 10a8a5ae8a53a1201f4f87e2cbf587e4
-+       `T is Insertable by Operand in Form` diz que um `T` pode ser substituído num
+@ 0 1 0 16d47269e79cde251761270b9ca8600e
++       partir da sua árvore. Se o número encontrado

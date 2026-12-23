@@ -1,76 +1,48 @@
 jiku 2 language
 
-@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
-+       独自のインスタンスなしでストリーム可能な値は次のとおりである。`Data` と `Text`（`.bytes`、`.text`、そしてスコープ内の `Codepage` を通してテキストをバイトとしてストリームする `.textData`）、チャンクの `Chain[Data]` または `Chain[Text]`、`HttpStreams.Body`、zephyrine の `Stream.Source[Data]`、そして JDK の `InputStream`、`ReadableByteChannel`、`Reader`。
-+       JDK のソースから開いたストリームは、読み込みの途中でソースが失敗すると、given が捕捉した `Tactic` を通して `Truncation.Error` を発生させ、終わるとソースを閉じる。
+@ 0 5 0 153a7c1c155d9b640ea63c6bc543a066
++     `httpBody` と `stream` 以外のすべては `soundness` アンブレラにエクスポートされ、`lineSeparation`、`stdios`、
++     `wasiApis` の選択パッケージはアンブレラ自身のものと統合される。
++     `import soundness.*` は given をインポートしないので、それらの given は名前でインポートする。
++     コンパニオンの given（`Streamable.bytes`、`Readable.dataText`、`Writable.outputStreamData`、…）は
++     インポートなしで暗黙のスコープを通して解決される。
 
-@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
-+   entry #Transport   ストリームを引き出すときの要求の型：ここにあるすべてのインスタンスで `Credit`
-+   entry #stream   値を新しいプルのエンドポイントとして開く
-+       呼び出すたびに新しい `(Stream[Operand] over Transport)^` が作られる。ストリームは排他的なケイパビリティであり、一つの消費者が排出する。
-+       `value.source[element]` は流れるような形の書き方である。
-+   entry #contramap   `self2` のためのインスタンス。まずそれを `Self` に変換する
-+       `streamable.contramap(lambda)` は `self2 is Streamable by Operand over Transport` であり、`lambda(value)` をストリームする。
-+       結果は元のインスタンスとラムダの両方を捕捉する。
-+   entry .bytes   `Data` はそれ自身として、一つのウィンドウでストリームされる
-+       `Data is Streamable by Data over Credit`：`Stream(data)`。これは領域が安定したストリームで、その唯一のウィンドウは配列そのものであり、参照で共有され、決してコピーされない。
-+   entry .sizedBytes   `Data & Sized[length]` はそのバイトとしてストリームされる
-+       サイズ付きのブロックは `Data` の細分化であり、`Self` が厳密に一致する `.bytes` のインスタンスにはマッチしないので、同じ動作をする独自のインスタンスを持つ。
-+   entry .transported   フォーマットのタグが付いたバイト `Data over transport` は、ただのバイトとしてストリームされる
-+       `value.in[Data over Protobuf]` が書き出したものは、通常のバイトのパイプラインを通して読み戻せる。タグは幻の型であり、ストリームは `Stream(data)` である。
-+   entry .text   `Text`（またはその任意の部分型）はそれ自身として、一つのウィンドウでストリームされる
-+       すべての `textual <: Text` に対して `textual is Streamable by Text over Credit` なので、細分化されたテキストやブランド付きのテキストに独自のインスタンスは要らない。
-+   entry .textData   `Text` は、スコープ内の `Codepage` でエンコードされたバイトとしてストリームされる
-+       `Codepage` と `Buffering` を必要とする。
-+       テキストはエンコーダーのダクトを通して少しずつエンコードされるので、`text.source[Data]` と `text.read[Data]` がエンコード結果全体を一度に保持することはない。
-+       スコープ内に `Codepage` があれば、`load` は `read` と同じく、`Text` のソースに対してこのバイトの経路を優先する。
-+   entry .chainData   チャンクの遅延 `Chain[Data]` はバイトのソースである
-+       各チャンクが一つのウィンドウになる。
-+       チェーンの生成はストリームの要求制御の外にある。`Chain` はそれを作った者が生成するので、クレジットが制限するのは、各チャンクのうちどれだけを一度に公開するかだけである。
-+   entry .chainText   チャンクの遅延 `Chain[Text]` はテキストのソースである
-+   entry .httpBody   `HttpStreams.Body`（HTTP 本文の交換プロトコル）はバイトのソースである
-+       `Buffering` を必要とする。
-+       リフィルのたびに本文にブロックサイズのチャンクを一つ要求するので、リクエストやレスポンスの本文は、先に実体化することなく直接 `read` できる。
-+   entry .spring   zephyrine の `Stream.Source[Data]` はバイトのソースであり、プルのたびに新しいエンドポイントを作る
-+       `Tactic[Truncation.Error]` を必要とし、インスタンスはそれを捕捉する。
-+       スプリングの `apply()` はソースが切れたときにそれを発生させるので、リクエストの本文やマルチパートのパートを、そのまま `read` したりパーサーに渡したりできる。
-+   entry .inputStream   任意の `java.io.InputStream` はバイトのソースである
-+       `Tactic[Truncation.Error]` と `Buffering` を必要とする。
-+       読み込みはストリーム上のチャンネルを通して、ストリーム自身のストレージへ直接、一度に最大で許可された一ブロック（`buffering.capacity(Substrate.Bytes)`）ずつ行われる。
-+       入力の終わりで `InputStream` は閉じられる。読み込みの途中の `IOException` はそれを閉じ、それまでに届けたバイトを伴う `Truncation.Error` で中断する。
+@ 0 7 0 093052c8fce2006c004e57463b6f7972
++       したがって、`Streamable by Data` のインスタンスしか持たない型は `Text` として読め、`Streamable by Text` しか持たない型はエンコーディングがあれば `Data` として読める。両方を持つ型は直接の経路を優先する。
++       これらはマクロではなく given なので、インスタンスがないことは通常の暗黙の探索の失敗となり、メッセージは _the source cannot be read as the target type; this needs a `Source` instance for the source and an `Aggregable` instance for the target, plus a `Charset` or `Codepage` if their operands (Data/Text) differ_ となる。
 
-@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
-+       `Truncation.Error(total)` はエラー `↯/s.60.1`、_the stream was cut prematurely after `total`_ である。ここで `total` は切れる前に配送された `Memory` である。
-+       `Stream.Source` のプルと JDK のソースに対する `Streamable` の given は、`Tactic` を通じてこれで中断する。JDK の出力先に対する `Writable` と `Sink` の given は、`Emit` を通じてこれを `raise` する。書き手は切断を報告するだけで、決して中断しないからである。
-+       この型は zephyrine の `Stream` と `Stream.Source` の隣にある。このエクスポートにより、これを名指すモジュールでは `import turbulence.*` で十分になる。
+@ 0 15 0 006aa3ebeb1fb4410794971149d09535
++   entry #Self   文書の型。`Documentary` である
++   entry #Operand   ローダーが読むメディア：`Data` または `Text`
++   entry #load   ストリームをパースして `Document[Self]` にする
++   entry .fromData   バイトのストリームから文書を読み込む。ローダーがテキストを求める場合は `Charset` を通してデコードする
++       `Loadable.fromData[result](stream)` はストリームを消費する。
++       `result is Loadable by Data` を優先し、それがなければスコープ内の `Charset` と `Buffering` を通して `Loadable by Text` を使う。どちらもなければ _the result type has no `Loadable` instance_ というメッセージでコンパイルに失敗する。
++   entry .fromText   テキストのストリームから文書を読み込む。ローダーがバイトを求める場合は `Codepage` を通してエンコードする
++       `.fromData` のテキスト版である。まず `Loadable by Text` を使い、なければスコープ内の `Codepage` と `Buffering` を通して `Loadable by Data` を使う。
++   entry .whole   値全体のソースのバイトを、一つのウィンドウのストリームとしたもの
++       `Loadable.whole(source)` は、ソースをその `Readable to Data` のインスタンスで読み、結果を `Stream[Data]` に包む。
++       これは、ファイルシステムのパスのように、ストリーム可能ではないが丸ごと読めるソースに対して `load` がたどる経路である。
 
-@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
-+   entry #termcap   相手側の端末が何を描画できるか
-+   entry #out   標準出力。`PrintStream` として
-+   entry #err   標準エラー出力。`PrintStream` として
-+   entry #in   標準入力。`InputStream` として
-+   entry #ready   `in` からブロックせずに文字を読めるかどうか
-+       `in` の上の共有の文字リーダーに問い合わせるので、そのデコーダーの中にすでにバッファーされている文字も数に入る。生のストリームに対する `available()` の検査ではそれを見逃す。
-+   entry #readChar   共有のリーダーから一文字を読む。入力の終わりでは `-1`
-+       端末のような一文字ずつ消費するもののための、`#ready` の対となるものである。
-+       リーダーは `read(array: Array[Char])` のオーバーロードと共有される。
-+   entry #readLine   共有のリーダーから改行を除いた一行を読む。入力の終わりでは `Unset`
-+       改行より先は読まないので、その続きは次の読み取り（行でも文字でも）のために残っている。
-+       ラインフィードの前のキャリッジリターンは行に含まれず、改行のない最後の行もやはり一行である。
-+       読み取りの途中で閉じられた入力は、終わったものとして扱う。
-+   entry #write   標準出力にバイト列を書く
-+   entry #print   `out.print` と同様に、標準出力にテキストを書く
-+   entry #writeErr   標準エラー出力にバイト列を書く
-+   entry #printErr   標準エラー出力にテキストを書く
-+   entry #read   `in` からバイト配列を、あるいは共有のリーダーから文字配列を満たし、その数を返す
-+   entry #platform   これらが JVM 自身の `System.out`、`System.in`、`System.err` であるかどうか
+@ 0 17 0 132d0fc2d3f5be350c8ed5207cff9c5b
++   entry .adaptiveLinefeedLineSeparation   CR、LF、CRLF、LFCR のどれでも行を終える。LF を書く
++       どのシーケンスも一つの改行なので、`a\n\nb` は三行（`a`、空行、`b`）であり、
++       `a\r\nb` は二行である。
++   entry .linefeedLineSeparation   LF が行を終える。単独の CR は捨てられ、CRLF と LFCR は一つの改行となる。LF を書く
++       `a\rb` は一行の `ab` である。
++   entry .strictLinefeedsLineSeparation   単独の LF が行を終え、CR はテキストに残る。LF を書く
++       `a\rb` は一行の `a\rb` であり、`a\r\nb` は `a\r` と `b` の二行である。
++   entry .carriageReturnLineSeparation   CR が行を終える。単独の LF は捨てられ、CRLF と LFCR は一つの改行となる。CR を書く
++       `a\nb` は一行の `ab` である。
++   entry .strictCarriageReturnLineSeparation   CR だけが行を終え、LF はテキストに残る。CR を書く
++       `a\r\nb` は `a` と `\nb` の二行である。
++   entry .carriageReturnLinefeedLineSeparation   CRLF だけが行を終える。単独の CR は捨てられ、単独の LF は残される。CRLF を書く
++       `a\nb` は一行の `a\nb`、`a\rb` は `ab`、`a\n\rb` は `a\n` と `b` である。
++   entry .javaBaseLineSeparation   JVM の `System.lineSeparator` に合うポリシー
++       Windows では `carriageReturnLinefeedLineSeparation`、
++       区切りが LF の環境では `linefeedLineSeparation`、CR の環境では `carriageReturnLineSeparation`、
++       それ以外では適応的なポリシーである。
 
-@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
-+       `In.read(array)` は `Stdio` の `in` からバイト配列を満たして読んだ数（入力の終わりでは `-1`）を返し、`In.close()` はそれを閉じる。
-+       `In.readLine()` は改行を除いた次の行であり、入力の終わりでは `Unset` である。
-+       文字単位の読み取りは `Stdio#readChar` と `Stdio#ready` を通じて行う。
-
-% 1 1 0 126e2438ea5010020c3190b0243bc689
-
-@ 1 1 0 0888a576eea0c9e5192856a08ce77a90
-+   entry .readLine   改行を除いた、標準入力の次の行。終わりでは `Unset`
+@ 0 4 0 0acbfee5d214709e11619e3eb85e4897
++   entry .wasiCliApi   クラスパスのリソース `/turbulence/cli.wit` から読み込まれる `WasiCliApi` インターフェース
++       `Interface[Wit](cp"/turbulence/cli.wit")`：リソースはコンパイル時に検査され、それが保持する WIT が、`stdout`、`stderr`、`stdin` のインポートを、その `output-stream` と `input-stream` のリソースとともに定義する。

@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 049930c92a1d72e002c221a428192958
++ 当没有可用的上下文 `Probate` 实例时，由 Obligatory 的 `rpc` 宏在编译时抛出。

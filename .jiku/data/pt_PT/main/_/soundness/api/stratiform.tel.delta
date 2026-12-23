@@ -1,28 +1,31 @@
 jiku 2 language
 
-@ 0 3 0 133ace0379c11e27122ac65edfc27b29
-+         a menos que `optionalityOptions.strictTelAbsence` esteja no âmbito; uma coleção é vazia.
-+     entry #Form   a forma que este descodificador lê: `Tel`
-+   entry .Parsing   o que um parser direto e um parser de campo partilham: a leitura de uma entrada a partir de um `Tel.Reader`
+@ 0 7 0 1a0f021014bcfd4f051a568ff20e8d4d
++     Tudo o mais, exceto `Patterns`, `BintelReader` e `telSchematics`, é exportado; os pacotes de escolhas
++     fundem-se com os do próprio guarda-chuva. Um given que seleciona uma política é importado pelo nome —
++     `import p.*` não importa givens —, então um programa escreve `import soundness.*` e depois, conforme
++     precisar, `import dynamicAccess.dynamicTel`, `import optionalityOptions.strictTelAbsence`,
++     `import optics.telLens`, `import encodables.instantTelEncodable` ou `import parsing.trackPositions`
++     (o interruptor do zephyrine, que faz um `Tel` analisado carregar posições no código-fonte para
++     `locate`, `locateKey` e `enclosing`).
 
-% 0 11 0 0a937ad8f08a3b74052f702adacacb96
+@ 0 8 0 04e01d355f87e91a0446b51101bc7558
++         modo que o BinTEL escreve o escalar como os bytes do codec, e não como o seu texto UTF-8. Um
++         `Tel.Codec` associa `#encode`, dos textos aceites para bytes, a `#decode`, que tem sucesso
++         exatamente na imagem do codificador. Os codecs são definidos pela aplicação e alcançados
++         pelo nome por meio de um `Codec.Bindings`; além dos codecs padrão, são definidos `.base256`
++         e `.schemaSignature`, que o schema de aceitação do BinTEL usa e que `Bindings.builtins`
++         vincula. A validação com vínculos (`Tel.Type.assign(tel, schema, validators, codecs)`)
++         rejeita um valor que o codec recusa (E312) e um nome de codificação que não é resolvido
++         (E313); sem nenhum vínculo, as verificações de codificação são saltadas.
 
-@ 0 2 0 03a7e3fdaaef102717215dec1b484caf
-+     `Tels.Schematic`, codifica-o sob o schema derivado do seu tipo, com um nome interno que um
-+     corpo BinTEL nunca incorpora, de modo que um descodificador que deriva o schema do mesmo tipo
+@ 0 3 0 0556a94655dd94550535b01eff8d34af
++           `Unset` significa que o nome não é reconhecido, o que é E313 na validação e B13 na descodificação
++           BinTEL. Isso é diferente de não configurar nenhum vínculo, o que salta inteiramente as
++           verificações de codificação. Um `Bindings` é um trait de um único método, então uma lambda é um.
 
-@ 0 1 0 0fd222c857bbdadb1771751a0c9983e9
-+       O mixin `Tels2` contribui com os givens `Tels.Schematic` pelos quais um tipo deriva o seu
-
-@ 0 3 0 13c3522e8ddde1b11f9befba3e8c680a
-+       `Tels.tels[Person](t"root")`, descodifica o corpo sob ele, apresenta a árvore como um
-+       `Tel` e descodifica-a com o `Tel.Decodable` do tipo. O tipo precisa de um `Tels.Schematic`
-+       (cada case class e soma selada deriva um) e a chamada precisa de uma
-
-@ 0 2 0 0ea391f3a3458f1607d64895d3174d5f
-+   entry .identityOf   a macro por trás de `Tels.Schematic.Identity`: o nome simples de um tipo e os âmbitos que o envolvem, do mais interno para fora
-+       Como dois tipos com o mesmo nome simples são distinguidos num schema derivado, e um
-
-@ 0 2 0 01646149d5ba45cb08accc0c830b5536
-+       de instâncias de `Inlinable`: registos aninhados, a coleta de coleções e parsers de folha
-+       personalizados são todos expandidos inline num único parser plano sobre o `Tel.Reader`,
+@ 0 4 0 09e3be5f047ec9ca11fd0cf1f7087774
++         executa os passos é `SchemaResolver`; este objeto contém o vocabulário: a taxonomia
++         `.Step`, a abstração `.Store` com a sua implementação em memória `Memory`, a SPI
++         `.Delegate` do passo 4, o invólucro `.Body` para os bytes de um schema resolvido e
++         `.Error`, que fica fora da taxonomia de códigos E e nomeia o passo que falhou.

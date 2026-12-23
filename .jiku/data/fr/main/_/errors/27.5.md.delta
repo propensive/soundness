@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 09010d72b41aef0b0639c4c3704c1ba5
++ Levée à la compilation par la macro de littéral `bin"…"` d'Hypotenuse
++ lorsque le nombre de bits du littéral n'est pas l'une des largeurs prises en charge.

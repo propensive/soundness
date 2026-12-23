@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 006178c78e8b14690178748406e24397
++ Jacinta resuelve los punteros JSON según RFC 6901. El constructor recibe un `reason: Reason`; el
++ mensaje representado es `the JSON reference was not valid because $reason`.

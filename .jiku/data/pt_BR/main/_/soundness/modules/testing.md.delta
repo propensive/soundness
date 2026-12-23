@@ -1,11 +1,17 @@
 jiku 2 language
 
-@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
-+ Funciona por meio de um plugin do compilador, e saber mais ou menos como é útil quando ele se
-+ comporta mal. O plugin roda depois da análise sintática, mas antes da verificação de tipos. Quando
-+ encontra um bloco `demilitarize` no código não tipado, inicia uma compilação *separada* do mesmo
-+ arquivo, no mesmo classpath, mas sem o plugin, e espera que ela falhe. Os erros que caem dentro do
-+ bloco são capturados. Na compilação principal, eles são substituídos por código que constrói os
-+ valores `Subcompiler.Diagnostic` correspondentes. A verificação de tipos então vê apenas essas
-+ construções, e nunca o código errôneo, então o build tem sucesso, desde que nada fora de um bloco
-+ `demilitarize` esteja errado.
+@ 0 7 0 072995e57ba8f3350961a62c27dd7c6b
++ A comparação sozinha só consegue dizer *igual* ou *diferente*. Um diff cru de duas sequências,
++ portanto, relata um elemento alterado como uma remoção ao lado de uma inserção sem relação, e para
++ aí. O relatório vai além. Dentro de cada região de diferenças, pergunta se um elemento que foi
++ removido e um elemento que foi acrescentado são *semelhantes*: um ator com o mesmo papel mas um nome
++ diferente, ou um registro com o mesmo identificador e um campo alterado. Quando são, os dois são
++ mostrados como uma única substituição, decomposta até o campo que mudou, e não como duas entradas
++ sem relação que o leitor precisa emparelhar.
+
+@ 0 5 0 1a314be4ce4834040d32ed50cab5fbc8
++ Um erro em uma fase inicial do compilador pode impedir que as
++ fases posteriores rodem, então erros que teriam vindo dessas fases ficam sem captura na primeira
++ passada. O plugin executa a compilação de novo quantas vezes forem necessárias, removendo mais do
++ código problemático a cada vez, até que as fases posteriores sejam alcançadas. É por isso que um
++ arquivo com vários blocos `demilitarize` compila mais devagar do que o seu tamanho sugere.

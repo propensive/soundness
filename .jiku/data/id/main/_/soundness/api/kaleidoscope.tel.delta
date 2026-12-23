@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 10 0 04a7a8ef51171eb307dcdf233c45eeb1
++     Regex ditandai dengan **mesin**-nya sebagai `Form` dari `Regex in JavaBaseRegex` atau
++     `Regex in Re2`, dan typeclass `Regex.Engine` untuk bentuk itu yang melakukan pencocokan.
++     Bawaannya adalah `JavaBaseRegex`, yaitu `java.util.regex` milik platform, yang
++     backtracking-nya menerima setiap konstruksi sintaksnya tetapi dapat memakan waktu
++     eksponensial pada pola dan input patologis. `Re2` adalah mesin automaton milik
++     praxinoscope, yang mencocokkan dalam waktu linear terhadap input dan menolak, pada waktu
++     kompilasi untuk sebuah literal, konstruksi yang tidak dapat dinyatakan automaton
++     (backreference, lookaround, kuantifier posesif, grup atomik). Mesin sebuah literal dipilih
++     dengan mengimpor satu given `Regex.Backend` dari paket `regexBackends` berdasarkan nama,
++     karena `import soundness.*` tidak mengimpor given; `Regex` yang dibangun pada waktu
++     eksekusi ditandai ulang dengan `Regex#re2`.
+
+@ 0 8 0 015732e6ebb8e9ca0d0c9c77e90593db
++     Di dalam `r"…"`, garis miring terbalik adalah garis miring terbalik — hanya escape milik
++     ekspresi reguler itu sendiri yang berlaku, sehingga tanda kurung literal adalah `r"\("` —
++     dan `$` ditulis `$$` untuk menyatakan dirinya sendiri. Pola yang tidak dapat diurai
++     merupakan galat kompilasi yang menyebut alasannya dan menunjuk karakter yang bermasalah,
++     _↯/s.34.1.1 the regular expression could not be parsed because a
++     capturing group was not closed_; `$name` tanpa grup sesudahnya menghasilkan
++     _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_. Di
++     bawah `regexBackends.re2`, pola juga diperiksa terhadap subset RE2, sehingga backreference
++     atau lookaround ditolak pada waktu kompilasi alih-alih pada pemakaian pertamanya.
+
+@ 0 7 0 05003d65a1417e86079619438d5a6a48
++       Kedua mesin sepakat tentang input mana yang cocok, di mana kecocokan dimulai dan
++       berakhir, dan apa yang diikat setiap grup capture, untuk setiap pola yang diterima
++       keduanya. Keduanya berbeda dalam apa yang diterima: `java.util.regex` menerima
++       backreference, lookaround, kuantifier posesif, dan grup atomik, dan dapat memakan waktu
++       eksponensial pada pola patologis; RE2 menolak konstruksi-konstruksi itu pada waktu
++       kompilasi dan linear terhadap input, serta menawarkan analisis `subsumes` dan
++       `intersects` pada `Regex in Re2`. Impor ini memiliki cakupan seperti impor lainnya,
++       sehingga satu blok dalam sebuah berkas dapat memakai RE2 sementara sisanya tetap memakai
++       bawaan.
+
+@ 0 5 0 114367b99347102915e6556d8e77c64f
++   entry .apply   mengurai satu teks sebagai ekspresi reguler untuk mesin `java.util.regex`
++       `Regex(text)` adalah `Regex.parse(List(text))`: `Regex in JavaBaseRegex` tanpa grup yang
++       ditangkap, atau `Regex.Error` yang dimunculkan melalui `Tactic[Regex.Error]` bila teks
++       tidak dapat diurai. Untuk pola yang sudah diketahui saat kode ditulis, `r"…"` memeriksanya
++       pada waktu kompilasi sebagai gantinya.
+
+@ 0 17 0 1fff1750d09822de10b3125de4c167b7
++       Parser menolak grup yang tidak ditutup, `)` yang tersesat, kelas karakter kosong `[]`,
++       repetisi `{n,m}` yang cacat, maksimum yang di bawah minimum atau sama dengan nol, dan grup
++       yang ditangkap di dalam grup berulang (`Uncapturable`), yang tidak dapat mengikat
++       himpunan variabel yang tetap. Kemudian makro `r"…"` memeriksa keseluruhannya dengan
++       `java.util.regex.Pattern`, dan melaporkan penolakan lebih lanjut apa pun sebagai
++       `InvalidPattern`; `parse` sendiri tidak melakukan pemeriksaan semacam itu.
++   entry .unsafeFrom   membangun regex dari bagian-bagian yang sudah diketahui dapat diurai, tanpa kanal galat
++       `Regex.unsafeFrom(parts)(using Unsafe)` adalah `parse` dengan `Regex.Error`-nya dibuang,
++       untuk bagian-bagian yang sudah divalidasi makro: ekstraktor `r"…"` memanggilnya pada
++       setiap pencocokan. Token `Unsafe` yang di-erase menandai bahwa pemanggil, bukan sistem
++       tipe, yang menegaskan bahwa bagian-bagian itu valid; bagian yang tidak dapat diurai
++       melempar eksepsi.
++   entry .makePattern   menampilkan kembali pohon grup menjadi teks pola, dengan memberi nama atau sekadar tanda kurung pada grup-grupnya
++       Penampil di balik `#capturePattern`: menelusuri `todo` (grup-grup `pattern` dari offset
++       `last` hingga `end`), membungkus masing-masing dalam tanda kurung — bernama `(?<gN>…)`
++       dengan `index` yang terus bertambah bila `named` bernilai true, `(…)` polos bila false —
++       dan grup berkuantifier dalam pasangan kurung dalam kedua. Mengembalikan indeks grup
++       berikutnya dan teks yang ditampilkan. Ia publik untuk dipakai mesin-mesin; program
++       membaca `#capturePattern` sebagai gantinya.
++   entry .Engine   typeclass yang mencocokkan `Regex` dari `Form` tertentu: `java.util.regex` atau RE2

@@ -55,37 +55,6 @@ jiku 2 release
 +         entry #size   the prefix length, 0–32
 +         entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 
-!       entry .Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
-!         detail
-!             Made with `address.subnet(size)` on an `Ipv4`, written `subnet"192.168.0.0/24"` or
-!             decoded from text with `as[Ipv4.Subnet]`. The host bits below the prefix are masked
-!             away on construction, so a subnet written carelessly is corrected rather than
-!             misinterpreted: `subnet"255.123.143.0/12"` shows as `255.112.0.0/12`.
-!
-!             ```scala
-!             import soundness.*
-!             import strategies.throwUnsafely
-!
-!             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
-!             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
-!             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
-!             ```
-!
-!             The case class and its companion are declared here, within `Ipv4`'s own companion, and
-!             reached as `Ipv4.Subnet` through the export of `Ipv4` to the `urticose` package.
-!         refer urticose.Ipv4
-!         refer urticose.subnet
-!         entry .showable   renders a subnet as `address/prefix`
-!         entry .inspectable   a debug rendering, the same as the shown form
-!         entry .encodable   encodes a subnet as `address/prefix` text
-!         entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
-!             Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat` without exactly one `/`,
-!             `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` beyond 32, and the address's
-!             own reasons.
-!         entry .parse   reads a subnet from text, as `.decodable` does
-!         entry #ipv4   the network address, with its host bits masked to zero
-!         entry #size   the prefix length, 0–32
-!         entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 @ 0 44 0 1ef291d0007163f61180bed6d7adf25f
 
 @ 0 1 0 0812496e0927c2551600e1075efc7c8b

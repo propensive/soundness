@@ -1,3 +1,8 @@
 jiku 2 language
 
-% 2 1 0 07ae66b157a39faa1e977c8bcb3139f9
+@ 0 5 0 0afe3806cf041b70098ab8f3254a487b
++       Der Konstruktor der Case-Klasse, `Permutation(factoradic)`, erzeugt eine aus ihrer Zahl,
++       ohne Prüfung, da jede nichtnegative faktoradische Zahl eine Permutation ist.
++   entry .bySize   jede Permutation von `n` Elementen, in der Reihenfolge ihrer faktoradischen Zahlen
++       Eine `Chain` aller `n!` Permutationen, von der Identität (`Factoradic(0)`) bis zur Umkehrung
++       (`Factoradic(n! - 1)`). Sie ist lazy, aber nur für ein kleines `n` lässt sie sich bis zu ihrem Ende lesen.

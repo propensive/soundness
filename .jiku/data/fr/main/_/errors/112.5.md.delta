@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 057794609509978307c91c3d6773d189
++ Les messages SSE sont tramés en lignes `field: value`, où `field` est restreint à `event`,
++ `data`, `id` ou `retry`. La classe `Sse.Source` impose aussi une capacité au tampon de rejeu.
++ Lorsque l'une de ces attentes n'est pas respectée, cette erreur est levée. Le constructeur prend
++ une `reason: Reason` ; le message affiché est `the server-sent event was not valid because $reason`.
+
+@ 0 3 0 037dae37565def120455e2f51d023b7a
++ L'intervalle de rejeu demandé à `Sse.Source.stream(start)` dépassait la capacité du tampon
++ circulaire de la source ; les événements plus anciens ont donc été écrasés.

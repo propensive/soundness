@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 01ed0f251403714c16cce50d9a37d600
++ Lançado em tempo de compilação pela macro `u16` do Hypotenuse quando o valor
++ é menor que 0.

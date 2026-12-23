@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 5 0 18ee8ef2bce53dd30233e174a61dd74c
++         Eine Instanz ist ein einzelnes DNS-Label aus UTF-8 (RFC 6763 §4.1.1) — Leerzeichen und
++         Punkte eingeschlossen, ohne Escaping, bis zu 63 Bytes —, das dem Namen ihres Dienstes
++         vorangestellt wird, sodass `Instance(t"Hamlet's Printer. Upstairs", fury)` die Labels
++         `Hamlet's Printer. Upstairs`, `_fury`, `_tcp`, `local` hat. Sie wird in der
++         Darstellungsform aus §4.3 angezeigt, mit maskierten Punkten im Label:
++         `Hamlet's Printer\. Upstairs._fury._tcp.local`.
+
+@ 0 10 0 1508020dfe77db990759e362e6d73ce4
++     entry #advertise   sondiert nach einer Instanz, beansprucht und kündigt sie an, wie `Discovery.Backend#advertise`
++         Veröffentlicht den PTR vom Diensttyp (und vom Meta-Typ der Aufzählung sowie von jedem
++         Untertyp), die SRV- und TXT-Datensätze und die Adressdatensätze des Hosts; die letzten drei
++         sind für die Instanz eindeutig und tragen daher das Cache-Flush-Bit. PTR- und TXT-Datensätze
++         leben 75 Minuten, der Rest zwei Minuten. Ein Name, den dieser Responder bereits hält, wird
++         ohne Sondierung umbenannt.
++     entry #withdraw   sendet das Goodbye für eine Ankündigung und gibt die Leihgabe frei
++     entry #browse   startet eine Suche, meldet bekannte Instanzen sofort und fragt in sich verdoppelnden Abständen erneut ab
++     entry #dismiss   stoppt die Schleife erneuter Abfragen einer Suche und ihr Relay und gibt die Leihgabe frei
++     entry #resolve   löst eine Instanz aus dem Cache auf oder fragt ihre Datensätze ab und wartet bis zum Timeout
++   entry .Error   ausgelöst, wenn der Responder nicht starten kann: keine Schnittstelle oder eine Gruppe, der er nicht beitreten kann

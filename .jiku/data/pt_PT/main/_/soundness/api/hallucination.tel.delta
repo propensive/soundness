@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 7 0 0c12b1380627063d1857dcd5343a5d7a
++       O given que torna `Streamable by Data` um raster com fantasma de forma: ler um `Raster in Png`
++       como `Data` codifica-o por meio do codec de `Png`, e o mesmo raster lido por meio de `to[Jpeg]`
++       é codificado como JPEG. Ele precisa de um `<format> is Rasterizable` no âmbito, que o objeto
++       companheiro de cada formato fornece, então nenhum import é necessário; um raster sem fantasma
++       de forma não pode ser gravado até que `to[Format]` lhe dê um. A forma codificada é truecolor de
++       8 bits, com alfa quando tanto o layout do raster como o formato (`Rasterizable#alpha`) o
++       carregam; JPEG e BMP descartam o alfa, e GIF quantiza para uma paleta de 256 cores.
+
+@ 0 4 0 035f5432349204ac12d1af1b48c37c75
++   entry #encode   codifica um raster, qualquer que seja o seu layout, como os bytes deste formato
++       Cada raster é reescalado para truecolor de oito bits na
++       saída, com alfa quando o formato e o layout o têm.
++       `raster.to[Png].read[Data]` é a forma usual de alcançá-lo.
+
+@ 0 3 0 024b66aec0d5702b0e1f980acbfcbf8a
++       `Png().read(file)`, para qualquer origem `Streamable by Data`, lê-a inteira e descodifica-a com
++       `#decode`, tipando o resultado como `Raster in Png`. Precisa de uma `Tactic[Raster.Error]`. O
++       given `Raster.aggregable` chama isto para `source.read[Raster in Png]`.

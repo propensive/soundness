@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 1dff244ce4822e4b1c2ff50ce90d74c1
++ - 소스: `lib/enigmatic/src/x509/enigmatic.Certificate.scala`
++ - `↯/s.105.4` — 인증서의 DER을 다시 읽을 수 없을 때 발생하는 `Asn1.Error`

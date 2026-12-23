@@ -1,46 +1,5 @@
 jiku 2 language
 
-@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
-+ Una directory *temporanea* viene creata e rimossa dal suo ambito, che l'ambito riesca o fallisca.
-+ Lo stesso vale per un *file* temporaneo, per un indice usa e getta o una fixture di test. Il suo
-+ handle conosce anche il suo `path`, per qualunque cosa debba sapere dove si trova il file. L'handle
-+ non può lasciare l'ambito, ma il percorso è un valore e può farlo. Una volta terminato l'ambito,
-+ indica un file che è stato eliminato:
-
-@ 0 6 0 177ccd7b93552b090ede57ac806d21d7
-+ `mapped` mappa un intero file in lettura, e presta una vista `Offheap` di esso per la durata di un
-+ blocco. Un `Offheap` è un `Expanse`, con la sua `size` e il suo `read` che copia, i cui byte sono in
-+ memoria. Nulla viene copiato: gli interi si caricano dalla memoria mappata sul posto, little-endian e
-+ a qualsiasi offset, e una `slice` è una vista più stretta della stessa memoria. Più processi che
-+ mappano uno stesso file ne condividono un'unica copia, nella page cache del sistema operativo, ed è
-+ questo che fa di un file mappato un modo per condividere un grande indice tra programmi:
-
-@ 0 5 0 0950cd7bb46f56050da6672c019f4c70
-+ Il file viene smappato quando il blocco termina. La vista, e ogni sua porzione, è una [capability]
-+ confinata nel blocco, quindi non si può scrivere un caricamento da una memoria che non è più mappata.
-+ Un metodo che riceve una vista la dichiara come `Offheap^`. Gli stessi caricamenti sono disponibili
-+ su `Data`, con accanto `u16be`, `i32be`, `u32be` e `u64be` big-endian, così un parser legge un
-+ formato allo stesso modo dall'uno o dall'altro.
-
-@ 0 9 0 088a5ee5e300ec201bbdd2eed5f9530e
-+ `Offheap(data)` è una vista di byte che sono già in memoria, per leggere da `Data` un formato
-+ progettato per un file mappato. Un percorso è `Viewable`, la typeclass di un valore che può prestare
-+ una vista dei suoi byte, così un formato che si legge sul posto si apre direttamente dal suo file.
-+ [RaTEL](tel.md#ratel) è un formato di questo tipo, un documento TEL disposto in modo che si trovi un
-+ record senza leggere il resto, e `file.open[Ratel]()` mappa il file per la durata del suo blocco.
-
-@ 0 7 0 1e1eee3b2526d7d80f137e18e1a65ee7
-+ `hold` mappa un intero file per modificarlo dove si trova, e presta un `Holding`: un `Offheap`
-+ in cui si scrive oltre che leggere. `set8`, `set16`, `set32` e `set64` scrivono un intero a un
-+ offset, `write` scrive dei `Data`, `zero` azzera un intervallo e `move` ne copia uno all'interno
-+ del file, ed `expand` allunga l'holding, e con esso il file. Un file che non c'è viene creato,
-+ della dimensione data a `hold`. Sul file è tenuto un lock esclusivo per la durata del blocco,
-+ quindi un secondo `hold` dello stesso file, in questo programma o in un altro, viene rifiutato
-+ con `Busy`:
-
-! `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
-! `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
-! name now leads to, and says whether there was one:
 @ 0 3 0 17a2364834c1c373115653cd30d7d48d
 + `observe` dà un `Observer`, che legge ciò che il proprietario pubblica. Il suo `map` presta una
 + vista `Offheap` della versione che detiene, e il suo `refresh` lo sposta sulla versione a cui ora

@@ -1,0 +1,81 @@
+jiku 2 language
+
+% 0 1 0 0fb4e457f17001751ecad2c77c9a7716
+
+@ 0 1 0 0a9f7efbb657d9b20414d5792b948d90
++ 2026年12月16日リリース。0.82.0 以降の 23 件のプルリクエストを含む。コードの更新が必要な変更は[移行ノート](https://github.com/propensive/soundness/blob/main/etc/migration/0.83.0.md)に挙げられている。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 一般
+
+@ 0 9 0 073d51ab26f5a9060f1f0a8d9f76825e
++ - Soundness は Proscala 1.7.0 でコンパイルされ、これに対してコンパイルするプロジェクトも同じコンパイラを使う。([#2811](https://github.com/propensive/soundness/pull/2811))
++ - 約 110 個の複合的な名前や汎用的すぎる名前が、`Git.Commit`、`Svg.Circle`、`Tactic.Throw`、`Supervisor.Virtual`、`Email.Courier` のように、それが属する型の下にネストされたので、`soundness.*` がエクスポートするトップレベルの名前は少なくなった。([#2823](https://github.com/propensive/soundness/pull/2823))
++ - `soundness` は Proscenium のプレリュードがエクスポートするものをすべてエクスポートするので、`-Yimports:java.lang,soundness` のように、プログラムの唯一のルートインポートにできる。([#2832](https://github.com/propensive/soundness/pull/2832))
++ - 145 件の不具合が修正されて、すべての英語のドキュメントと API オーバーレイは再び Fuel で `main` に対してコンパイルでき、`make fuelcheck` は一つの言語または一つのドキュメントだけをコンパイルする。([#2832](https://github.com/propensive/soundness/pull/2832))
++ - すべてのテストスイートは、そうでないと述べて理由を示さない限り分離検査され、コンパイラが求めていないキャプチャ検査の逃げ道 134 個が削除された。([#2812](https://github.com/propensive/soundness/pull/2812))
++ - [ロードマップ](../roadmap/core.md)は、Soundness があらゆる場所で独自のコレクションを使い、境界を除いて Java や Scala の標準ライブラリのコレクションを使わないことを約束する。([#2826](https://github.com/propensive/soundness/pull/2826))
++ - 十二の言語と二つの方言によるドキュメントのすべての翻訳は、0.76.0 以降のすべてのリリースで完全である。([#2830](https://github.com/propensive/soundness/pull/2830))
++ - 英語のサンプルと API オーバーレイへの修正がすべての言語に翻訳され、ドキュメント全体が Fuel でコンパイルできる。([#2833](https://github.com/propensive/soundness/pull/2833))
++ - ビルドのすべてのダウンロードは、サーバーが一時的に拒否したときに再試行される。この拒否がリリースの二つのステージを失敗させていた。([#2834](https://github.com/propensive/soundness/pull/2834))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## コア
+
+@ 0 13 0 06d9681f215003220c73f145c66a2d3d
++ - 普遍的な等価性のインスタンスは削除され、それとともに `CanEqual` も削除された。`Discernible` インスタンスなしで比較され、ハッシュされ、またはキーとして使われる型はコンパイルエラーになる。([#2811](https://github.com/propensive/soundness/pull/2811))
++ - [コレクション](../soundness/modules/collections.md)において、`List` は Proscenium 独自のセルの連結リストであり、標準ライブラリのリストとは別のものである。`list.stdlib` はコピーし、`list.view` はコピーせずに同じリストをたどり、標準ライブラリのパターンはもはや `List` にマッチしない。([#2825](https://github.com/propensive/soundness/pull/2825))
++ - `Chain` は Proscenium 独自の遅延リストであり、その型は自分が保持するものを記録するので、ケイパビリティを使うチェーンはそのケイパビリティのスコープの外へ出られず、`chain.strict` は何も保持しないチェーンを与える。([#2821](https://github.com/propensive/soundness/pull/2821))
++ - 完全マップと完全セットは `Discernible` を通してキーをハッシュする。`Set.fixed` はリテラルの要素のセットを作り、`optimize` は `Set` と、それ自身のインスタンスをキーとする任意のマップに対して働き、`Map.fixed` はハッシュコードを共有するテキストを受け入れる。([#2824](https://github.com/propensive/soundness/pull/2824))
++ - プリミティブの可変配列に対する標準の順序での `array.sort()` は、要素をボックス化せずにソートする。([#2797](https://github.com/propensive/soundness/pull/2797))
++ - [テキスト](../soundness/modules/text.md)において、`levenshteinProximity` は 2.5 倍から 100 倍、`jaroProximity` は最大で六倍速くなった。また `tally` と `cut` は、決して戻らなかったところで、`Ascii` テキストに対して動作する。([#2781](https://github.com/propensive/soundness/pull/2781))
++ - `Textual` は `blank`、`trim`、`pad`、`erase`、`join` を、インスタンスがオーバーライドできるメンバーとして持ち、`Text` のそれらは数倍速くなった。([#2796](https://github.com/propensive/soundness/pull/2796))
++ - `Ascii` はそのバイトによって切り分けられ、結合され、`Ascii` に対する `cut(delimiter, limit)` はその上限を尊重する。([#2800](https://github.com/propensive/soundness/pull/2800))
++ - カーソルの `slice`、`clone`、`offset` は、`grab` と `cue` と同様に、`cursor.hold` が与える `Cursor.Held` を必要とし、保持トークンと偽造されたマークには `Unsafe` によってのみ到達できる。([#2820](https://github.com/propensive/soundness/pull/2820))
++ - カーソルのマークはそれを作ったホールドでブランド付けされるので、別のホールドから持ち越したマークを読むことはコンパイルできない。([#2829](https://github.com/propensive/soundness/pull/2829))
++ - [並行処理](../soundness/modules/concurrency.md)のために、`Task.monad` は削除され、追跡されるタスクのリストはキャプチャ検査の下で順序付けられる。([#2809](https://github.com/propensive/soundness/pull/2809))
++ - JVM 上で、ASCII の[ストリーム](../soundness/modules/streams.md)を UTF-8 として復号する処理は約 3.7 倍、`Crc32`、`Crc64`、`Adler32` は二倍から三倍速くなった。([#2822](https://github.com/propensive/soundness/pull/2822))
++ - `window.size` は、`drain` や `gather` が貸し出すストリームのウィンドウに対して、型注釈なしで動作する。([#2804](https://github.com/propensive/soundness/pull/2804))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## データ
+
+@ 0 9 0 07e13f75f84155620006895d2e36ad2b
++ - [暗号](../soundness/modules/cryptography.md)において、DES や 1024 ビット RSA のような弱いアルゴリズムの鍵を生成するには、それを使うのと同じ許可が必要である。([#2809](https://github.com/propensive/soundness/pull/2809))
++ - `cleartext.chars` は、配列が `uncloak` の後も保持されうるため削除され、パスワードの文字は `cleartext.length` と `cleartext(index)` を通して読まれる。([#2809](https://github.com/propensive/soundness/pull/2809))
++ - [Docker](../soundness/modules/docker.md) のために、OCI ダイジェストは `Oci.Digest` であり、復号されるときに検査され、`oci"…"` リテラルはコンパイル時に検査される。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `patch` は `diff` と同様に `Sequence` を取り、`diff` から得た[差分](../soundness/modules/diffing.md)はその要素の `Diff` へ反転する。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `tel.modify(t"name", value)` はフィールドの名前を `Text` として取り、動的アクセスのためのインポートを必要としない。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - [復号](../soundness/modules/decoding.md)のために、`As` パターンは、トップレベルまたはコンパニオンにある利用者自身の `Extractable` インスタンスを見つける。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - 六十四個を超えるキーを持つ [JSON](../soundness/modules/json.md) オブジェクトはキーの表を持つので、キーは定数時間で見つかる。([#2822](https://github.com/propensive/soundness/pull/2822))
++ - タグの属性は一ワードのうちの二ビットを通して重複を検査され、これにより多くの属性を持つ [XML](../soundness/modules/xml.md) と HTML の読み取りが速くなる。([#2822](https://github.com/propensive/soundness/pull/2822))
++ - [データベース](../soundness/modules/database.md)において、保存されたエンティティへの参照は `==` で比較できる。([#2832](https://github.com/propensive/soundness/pull/2832))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 4 0 0dbf7e26956235220bc5e4833f17e8e4
++ - [SIMD](../soundness/modules/simd.md) のために、バイトまたはショートのフィルター付きの走査は、128 ビットレジスタを持つプロセッサ上で、`adaptiveSimd` の下でベクトルループとして実行される。([#2797](https://github.com/propensive/soundness/pull/2797))
++ - [地理](../soundness/modules/geography.md)において、`Angle` は整数で乗算・除算され、百万分の一度単位の位置は `Location.microdegrees(north, east)` であり、コンパスのすべての方位はその略語として表示される。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `595*TypographicPoint` は `Quantity[Points[1]]` である。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `MirroredDag` はそのノードに対する `Discernible` インスタンスを求める。([#2811](https://github.com/propensive/soundness/pull/2811))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## テスト
+
+@ 0 2 0 01d34385c8cca7f21eceb3a92f089ac8
++ - ベンチマークのベースラインはその軸によって型付けされるので、軸の型の値でないベースラインは、決して見つからなかったところで、コンパイルエラーになる。([#2811](https://github.com/propensive/soundness/pull/2811))
++ - `optimize` のように実行時にステージングするコードは、Superlunary のリグの中で動作し、したがって Sedentary のベンチマークの中でも動作する。([#2824](https://github.com/propensive/soundness/pull/2824))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 9 0 1f95d05cfc5017730976d0a6843e53f8
++ - [HTTP サーバー](../soundness/modules/http-server.md)のリアクティブなフロントエンドは、そのセレクタースレッド上で HTTP/2 と TLS を提供し、TLS のないサーバーは、プリフェイスで始めるクライアントに HTTP/2 を提供する。([#2803](https://github.com/propensive/soundness/pull/2803))
++ - `Reactor` は一回の読み取りのリクエストに対するレスポンスを単一のギャザリング書き込みで書き、`Connection: close` リクエストの後は自分で接続を閉じる。([#2790](https://github.com/propensive/soundness/pull/2790))
++ - [DOM](../soundness/modules/dom.md) のために、`Javascript.script`、`Javascript.module`、新しい `Javascript.worker` の中のクォートされた Scala はブラウザを呼び出す。これは W3C と WHATWG の仕様の WebIDL に照らして検査され、null になりうる結果は `Optional` になる。([#2827](https://github.com/propensive/soundness/pull/2827))
++ - 新しいコンポーネント `querencia.pwa` の `Pwa` は、プログレッシブウェブアプリケーションのマニフェスト、アイコン、サービスワーカー、登録スクリプトを定義して提供する。([#2827](https://github.com/propensive/soundness/pull/2827))
++ - [Markdown](../soundness/modules/markdown.md) は最大で三倍速くシリアライズされ、強調、コード、リンクで始まる段落や見出しはもはやエスケープされない。([#2822](https://github.com/propensive/soundness/pull/2822))
++ - [WebAuthn](../soundness/modules/webauthn.md) のために、`WebAuthn.RelyingParty` は `Hostname` と `Origin` のリストを取る。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - [国際化](../soundness/modules/internationalization.md)において、`en(…) | fr(…) | de(…)` はどの `Locale` がスコープにあってもすべての言語を保持し、`Locale(de)` は `Locale[en & fr]` が求められるところで拒否される。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - URL のセッションはキャプチャ検査の下で開くことができる。([#2809](https://github.com/propensive/soundness/pull/2809))
++ - [数学マークアップ](../soundness/modules/mathematical-markup.md)において、MathML ドキュメントは `==` で比較できる。([#2832](https://github.com/propensive/soundness/pull/2832))

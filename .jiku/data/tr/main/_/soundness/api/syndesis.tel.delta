@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 5 0 18ee8ef2bce53dd30233e174a61dd74c
++         Bir örnek, tek bir UTF-8 DNS etiketidir (RFC 6763 §4.1.1) — boşluklar ve noktalar
++         dahil, kaçışsız, en fazla 63 bayt — ve hizmetinin adının önüne eklenir; böylece
++         `Instance(t"Hamlet's Printer. Upstairs", fury)` örneğinin etiketleri `Hamlet's Printer. Upstairs`,
++         `_fury`, `_tcp` ve `local` olur. §4.3'ün sunum biçiminde, etiketin noktaları
++         kaçışlanmış olarak gösterilir: `Hamlet's Printer\. Upstairs._fury._tcp.local`.
+
+@ 0 10 0 1508020dfe77db990759e362e6d73ce4
++     entry #advertise   bir örnek için yoklama yapar, onu sahiplenir ve duyurur; `Discovery.Backend#advertise` gibi
++         Hizmet türünden (ve numaralandırma meta türünden ve her alt türden) PTR kaydını,
++         SRV ve TXT kayıtlarını ve ana bilgisayarın adres kayıtlarını yayımlar; son üçü
++         örneğe özgüdür, bu yüzden önbellek temizleme bitini taşır. PTR ve TXT kayıtları 75 dakika,
++         diğerleri iki dakika yaşar. Bu yanıtlayıcının zaten tuttuğu bir ad yoklama yapılmadan yeniden adlandırılır.
++     entry #withdraw   bir duyurunun vedasını gönderir ve ödüncü serbest bırakır
++     entry #browse   bir tarama başlatır; bilinen örnekleri hemen bildirir ve ikiye katlanan aralıklarla yeniden sorgular
++     entry #dismiss   bir taramanın yeniden sorgulama döngüsünü ve aktarıcısını durdurur ve ödüncü serbest bırakır
++     entry #resolve   bir örneği önbellekten çözümler ya da kayıtlarını sorgulayıp zaman aşımına kadar bekler
++   entry .Error   yanıtlayıcı başlayamadığında bildirilir: arabirim yoktur ya da katılamadığı bir grup vardır

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 5 0 0b4ffa7fbe9e204700650027392e5958
++ column  선언된 응답
++ column  오류 타입
++ row  `404`, `400`, `429`처럼 이름이 있는 상태 코드  그 이름을 딴 타입: `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`
++ row  `4XX` 범위  `Api.ClientError`
++ row  `5XX` 범위  `Api.ServerError`
+
+@ 0 4 0 1d95c4e424af53051564d9139f79c022
++ 명세가 선언하지 않은 상태에 대한 케이스, 예를 들어 이 연산들에 대한 `Api.Conflict`는
++ 컴파일되지 않습니다. `call()` 자체는 선언된 오류를 [타입 있는 오류](errors.md)로
++ 일으키며, 선언된 타입마다 [전술][tactic]이 하나씩 필요하고, `recover`나 `mitigate`가 이를
++ 케이스별로 제공합니다. 하나를 빠뜨린 핸들러는 빠진 것을 지목하는 컴파일 오류가 됩니다.
+
+@ 0 3 0 156fd7e1292ea41910fe67e62801dc14
++ 쿠키 매개변수, `callbacks`, `links`, `webhooks`, 그리고 다른 문서로의
++ 참조는 모델에 자리가 있는 한 모델로 읽어 들이지만, 클라이언트는 이에 따라 동작하지 않습니다.
++ `multipart/form-data` 본문은 아직 해석되지 않습니다.

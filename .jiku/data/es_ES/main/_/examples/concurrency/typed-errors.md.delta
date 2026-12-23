@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 078e0805fbaa6a451ba838274489fb4c
++ [Errores](../../soundness/modules/errors.md) describe cómo se gestiona un fallo, y
++ [la gestión de errores](../../philosophy/error-handling.md) por qué está en el tipo.

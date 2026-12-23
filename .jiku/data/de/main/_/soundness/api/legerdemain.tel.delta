@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 09b606e3cb52c94e0afbd92ad697e44b
++     Jedes Feld wird nach seinem Namen beschriftet, an seinen Großbuchstaben getrennt und
++     großgeschrieben (aus `firstName` wird _First name_), und eine verschachtelte Case-Klasse wird
++     zu einem `<fieldset>` mit der Beschriftung des Felds als Legende. Das Widget eines Felds
++     wird nach seinem gepunkteten Pfad benannt, `speaker.name`, dem Schlüssel, unter dem es
++     übermittelt wird.

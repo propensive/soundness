@@ -1,26 +1,7 @@
 jiku 2 language
 
-@ 0 1 0 0354b50c92f6ef151767f3f2476ad4d4
-+         `as[Ipv4]`, `as[Ipv6]`, `as[Ipv4.Subnet]` e `as[Ipv6.Subnet]`, pelos descodificadores de
+@ 0 1 0 1d1f50ac3f9111c1076d79f56c50b64a
++         O seu `Discernible` calcula o hash com a caixa normalizada, como compara, então nomes podem ser chaves de um `Map`.
 
-@ 0 20 0 1d220e715adf4bf30ec4b9e4a0e29803
-+         Criada com `address.subnet(size)` num `Ipv6` ou com `Ipv6.Subnet(address, size)`, escrita
-+         `subnet"2001:db8::/32"` ou descodificada a partir de texto com `as[Ipv6.Subnet]`. Os bits de
-+         host abaixo do prefixo são mascarados na construção. O construtor é privado, e `size` é
-+         verificado em relação ao intervalo de 0 a 128 como para uma `Ipv4.Subnet`: um literal
-+         enquanto o código compila, e qualquer outro quando o programa é executado, o que requer uma
-+         `Tactic[IpAddress.Error]`.
-+
-+         ```scala
-+         import soundness.*
-+         import strategies.throwUnsafely
-+
-+         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
-+         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
-+         ```
-+
-+         A case class e o seu companheiro são declarados aqui, e exportados para o pacote `urticose`
-+         com `Ipv6`.
-+     refer urticose.Ipv6
-+     refer urticose.subnet
-+     entry .showable   renderiza uma sub-rede como `address/prefix`, com o endereço na sua forma mais curta
+@ 0 1 0 0bb3575ddf203a390708b04a0b99d10a
++         os seus bytes estruturalmente, por meio das suas instâncias de `Discernible`.

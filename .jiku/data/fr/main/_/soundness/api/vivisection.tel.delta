@@ -1,9 +1,25 @@
 jiku 2 language
 
-@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
-+     Un nom n'est délibérément *pas* exporté : `Variable`, un mot trop général pour `soundness`.
-+     Une variable du débogueur s'atteint par `vivisection.Variable`.
+@ 0 5 0 118a477a037b3b0e1adc896c6f50ae39
++   detail
++       Chaque identifiant que distribue la VM est un `Jdwp.Ref` tagué par une nature fantôme, si
++       bien que les neuf alias sont distincts à la compilation et gratuits à l'exécution.
++       `ThreadId`, `ThreadGroupId`, `StringId` et `ClassLoaderId` s'élargissent en `ObjectId`,
++       puisqu'en JDWP un thread, un groupe de threads, une chaîne et un chargeur de classes *sont*
++       tous des objets ; `ReferenceTypeId`, `MethodId`, `FieldId` et `FrameId` non. L'objet nul est
++       `Jdwp.Ref.empty`, testé avec l'extension `empty`.
 
-@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
-+       `Variable` n'est pas exportée dans `soundness`, mot trop général pour lui : écrivez
-+       `vivisection.Variable`.
+@ 0 7 0 098e978420e1af1002feb823152f7e40
++     detail
++         `Ref[kind]` est un `Long` à l'exécution et un type distinct pour chaque `Ref.Kind` à la
++         compilation, si bien qu'un `ThreadId` ne peut jamais être passé là où un `FieldId` est
++         attendu, tandis que la covariance sur la nature permet à un `ThreadId` de s'élargir en
++         `ObjectId`. `Ref(long)` en crée un et `Ref.empty` est l'objet nul (identifiant zéro) ; les
++         extensions `long` et `empty` en relisent un. La largeur de transmission de chaque nature
++         est négociée pour chaque connexion (`IdSizes`), ce qui explique pourquoi `Reader` et
++         `Writer` sont construits avec les tailles.
+
+@ 0 2 0 10766f4bd2d6076c127fb56888733188
++       detail
++           Paramétré par les types des cas de l'énumération, puisque `Inspectable` est invariant :
++           une instance pour `Value` seule ne couvrirait pas `OfInt` ni `Reference`.

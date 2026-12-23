@@ -1,13 +1,36 @@
 jiku 2 language
 
-@ 0 1 0 1eea3835079fb044118c62688907417d
-+       não pode ser zerado, pelo que o cloak protege apenas a cópia que armazena. Prefira a
+@ 0 9 0 034f9e5e65f0fa63196d50113a4d903b
++     Quase tudo é exportado para o guarda-chuva `soundness`, onde os pacotes de escolhas `cloaks`,
++     `providers`, `blockCipherModes`, `blockCipherPaddings` e `signatureDigests` se mesclam com os do
++     próprio guarda-chuva. `import soundness.*` não importa givens, então um cloak, um fornecedor e (para
++     uma cifra de bloco cujo tipo não os nomeia) um modo e um preenchimento são, cada um, importados
++     pelo nome. Dois givens estão deliberadamente ausentes desses pacotes: `BlockCipher.Ecb.mode` e
++     `BlockCipher.NoPadding.padding` só são alcançados nomeando-os no tipo (`over BlockCipher.Ecb`,
++     `against NoPadding`), já que cada um recebe um parâmetro contextual — uma autorização e uma
++     `Tactic[Crypto.Error]`, respetivamente — que um given reexportado não consegue carregar.
++     `Secret`, `Weakness`, `Authentication` e `CoseVerify` não são exportados.
 
-@ 0 1 0 142e4cc9fd1b89451f4f837fe443b1f4
-+       leitura da consola: ela codifica os chars em UTF-8 e depois zera tanto o array de entrada
+@ 0 2 0 1073aaa3405cdca50496924003ef482a
++     entry .mode   a evidência `Cbc is BlockCipher.Mode`; no âmbito implícito, e `blockCipherModes.cbc`
++   entry .Ecb   livro de códigos eletrónico: cada bloco cifrado de forma independente; restrito como proibido
 
-@ 0 1 0 188c0121019a5b791604ce4d6f265c28
-+   entry #apply   o char num índice do texto puro
+@ 0 2 0 0d031a7cf18766ca1f5cdb67461e3d4a
++     entry .mode   a evidência `Ctr is BlockCipher.Mode`; no âmbito implícito, e `blockCipherModes.ctr`
++   entry .Cfb   realimentação da cifra: um modo do tipo stream, na sua variante de bloco inteiro
 
-@ 0 1 0 1af5dbbc24767a8f16e6751d6e477451
-+       Nenhum tipo de array pode ser confinado ao bloco, pelo que o array pode ser guardado depois
+@ 0 2 0 1955c3cf8b28b0b31e22a8640852eddb
++     entry .mode   a evidência `Cfb is BlockCipher.Mode`; no âmbito implícito, e `blockCipherModes.cfb`
++   entry .Ofb   realimentação da saída: um modo do tipo stream, na sua variante de bloco inteiro
+
+@ 0 1 0 0a7188838e66a55b02b8194b16035d10
++     entry .mode   a evidência `Ofb is BlockCipher.Mode`; no âmbito implícito, e `blockCipherModes.ofb`
+
+@ 0 1 0 0946a4a45b6c1a7c1c8a78b751fab993
++     entry .padding   a evidência `Pkcs7 is BlockCipher.Padding`; no âmbito implícito, e `blockCipherPaddings.pkcs7`
+
+@ 0 2 0 1dc23a6f269c32b00cd4b905cd8538e0
++     entry .padding   a evidência `Iso10126 is BlockCipher.Padding`; no âmbito implícito, e `blockCipherPaddings.iso10126`
++   entry .NoPadding   sem preenchimento: a entrada já precisa de caber no modo
+
+% 0 8 0 1e4fea96630fae7204397ea8c6c5f934

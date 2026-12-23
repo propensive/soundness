@@ -1,33 +1,35 @@
 jiku 2 language
 
-@ 2 1 0 122b56d77026db551fcf83592425b1d9
-+   entry .Builder   le `Builder` pour `Writing`
+@ 0 5 0 1eae377eabd596c00ee5438188bdb302
++ entry .a   l'interpolateur `a"…"` : une chaîne d'octets `Ascii`, dont le caractère ASCII est vérifié à la compilation
++     `a"hello"` est un `Ascii`, un tableau gelé d'octets contenant les caractères du littéral, à raison
++     d'un octet chacun. Un caractère hors d'ASCII est une erreur de compilation (`↯/s.42.2`, _`é` is
++     not a valid ASCII character_) signalée à la position même de ce caractère dans le code source, et
++     non au début du littéral. Les substitutions sont elles-mêmes des valeurs `Ascii`, concaténées.
 
-% 3 1 0 1fbc0eccd70c51811bdeff88f0bd35ce
+@ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
++ entry .punch   coupe une valeur textuelle à un ordinal, en supprimant l'élément qui s'y trouve
++     `t"key=value".punch(Quat)` vaut `(t"key", t"value")` : tout ce qui précède l'ordinal, et
++     tout ce qui le suit, l'élément à l'ordinal lui-même étant supprimé. Comparez avec `snip`,
++     qui coupe entre les éléments et les conserve tous.
 
-@ 4 4 0 1fe894c4e9a4a55d0006e938a6bc4535
-+         Accumule le texte de chaque `Writing` ajouté et recalcule les limites des graphèmes de
-+         l'ensemble quand le résultat est lu ; `#length` compte donc des caractères pendant la
-+         construction, et non des graphèmes.
-+     entry #length   le nombre de caractères ajoutés jusqu'ici
+@ 0 7 0 0b130ab3540e9f8510d51da954cc3845
++     `text.fuzzy() { case t"hello" => … }` évalue le cas dont le littéral est le plus proche du
++     texte selon la mesure `Proximity by Double` dans la portée, qui doit être une distance telle
++     que `proximities.normalizedLevenshteinProximity`, les égalités revenant au cas le plus
++     précoce. Un `threshold` borne la distance à laquelle un cas peut être choisi ; un texte plus
++     éloigné que cela de tous les littéraux tombe dans le cas joker, qui doit être le dernier et
++     peut lier le texte, et lève `MatchError` s'il n'y en a pas. Chaque cas autre que le joker
++     doit être un littéral `"…"` ou `t"…"`, ce qui est vérifié pendant la compilation du code.
 
-@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
-+       Les membres de son compagnon — `apply`, son `Builder`, les givens `showable`, `inspectable`,
-+       `concatenable` et `textual`, et l'extension `bytes` — sont déclarés dans
-+       `internal.opaques.Ascii`, d'où le type est exporté, et documentés là.
+% 0 1 0 121c7e4b3169257c12e26a5d093590c1
 
-@ 1 1 0 1f07025088e3cf1d1b9cfa84a3a8b2ae
-+       entry .Builder   le `Builder` pour `Ascii`, qui accumule des octets
+% 3 1 0 15290546c104983a1fc37e560251f6cf
 
-% 2 1 0 06390e37514637cf02a810d78ea78071
+% 3 1 0 141f9642daaed5a50c3d91b59ec86538
 
-@ 3 4 0 0da99a617912fe470f964ecc306c86e7
-+             Chaque `Char` ajouté est tronqué à son octet de poids faible ; un `Ascii` ajouté apporte
-+             ses octets. L'instance de `Textual` d'`Ascii` l'utilise pour chaque opération de construction.
-+         entry #put   ajoute un caractère sous forme d'octet
-+         entry #length   le nombre d'octets ajoutés jusqu'ici
-
-@ 0 2 0 14ba64dad7d82144143841dd2e0267e1
-+         detail
-+             `apply(text)` encode le texte dans la page de codes du système, `segment` et `concat`
-+             copient des octets, et le builder est un `Ascii.Builder`.
+@ 0 4 0 01e40db908ab868d16ad876504ca89e3
++       Un lexique peut associer chaque terme à une valeur
++       (`Lexicon(Map(t"colour" -> Color.Blue))`), auquel cas une recherche renvoie les valeurs.
++       Il est mutable : `#update` ajoute un terme, `lexicon(t"term") = value`, et la structure ne
++       peut pas être partagée sans risque entre threads pendant sa construction.

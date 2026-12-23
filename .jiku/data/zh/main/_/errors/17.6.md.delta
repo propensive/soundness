@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 16c3dc17f1286b6715c3e9dd02219ba1
++ 当伴生对象有不止一个适用的 `apply` 方法时，由 Mercator 的 `identity` 宏在编译时抛出。

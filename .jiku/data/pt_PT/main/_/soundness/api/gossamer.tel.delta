@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 3 0 1f0143c3ee6b71560948735122f76825
++     um byte cada. Um carácter fora do ASCII é um erro de compilação (`↯/s.42.2`, _`é` is not
++     a valid ASCII character_) informado na posição do próprio carácter no código-fonte, e não
++     no início do literal. As substituições são elas próprias valores `Ascii`, concatenados.
+
+@ 0 3 0 15122b5451f1b18b09a28d0933bc1f12
++     `text.fuzzy() { case t"hello" => … }` avalia o caso cujo literal está mais próximo do texto
++     segundo a medida `Proximity by Double` no âmbito, que deve ser uma distância como
++     `proximities.normalizedLevenshteinProximity`, com empates resolvidos em favor do caso
+
+@ 0 1 0 058bfaaac996be9505cd15b8f44fa2a0
++       (`Lexicon(Map(t"colour" -> Color.Blue))`), caso em que uma busca devolve os valores. Ele

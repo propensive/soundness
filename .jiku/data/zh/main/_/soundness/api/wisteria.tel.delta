@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 8 0 0af744a8ca4baa901b1040368a92ecad
++       两条规则都是 `inline` 的：它们在使用处展开，派生图中每个类型展开一次，正因如此，lambda 的 `contextual` 才能是对应字段类型的实例，`inline if choice[derivation]` 才能在编译时用 `scala.compiletime.error`（写成完全限定形式）拒绝某种形状。
++       有两种错误常见到值得点名：以 _given instance derived in trait Derivation does not match type…_ 结尾的长错误，几乎总是意味着多态 lambda 的类型变量缺少上界（应为 `[variant <: derivation]`，而不是 `[variant]`）；而与 `Product` 不匹配则意味着 `conjunction` 的类型参数缺少 `<: Product`。
+
+@ 0 22 0 00b64926e317464f018a0740a819592c
++         `choice[derivation]` 在代码编译时报告是否每个变体都是单例——一个只有名称、不带数据的枚举——写作 `inline if choice[derivation] then … else scala.compiletime.error("…")`，使只对此类枚举有意义的派生能以自己的消息拒绝其余情形。
++     entry #disjunction   和类型规则：由各变体的实例得到和类型的实例
++         抽象方法，由派生对象实现。
++         `disjunction[derivation: SumReflection]: typeclass[derivation]^` 在派生图中为每个和类型调用一次，mirror 处于作用域中，并返回实例，通常是基于 `variant` 或 `delegate` 的 lambda。
++         与 `conjunction` 一样，在捕获检查下是新鲜的（`^`）。
++     entry #choice   和类型的每个变体是否都是单例，在代码编译时判定
++         它是 `transparent inline` 的，因此 `inline if choice[derivation]` 在编译时解析，未选取的分支被消除——包括原本会使构建失败的 `scala.compiletime.error`。
++         对只有名称的枚举和由 case object 组成的密封特质为真；只要有一个变体携带数据即为假。
++         通过检查类型的符号来判定，因此即使深处于图的内联之中也是可靠的。
++   entry #derivedOne   单个和类型的实例，只深入一层
++       对该类型应用 `disjunction`，召唤其 mirror，并将新鲜的结果收窄为 `typeclass[derivation]`。
++       此处积类型是编译错误。
++   entry #derived   为任何和类型派生实例的 given
++       同 `Derivation#derived`：构建可达类型的图并返回根类型的实例。
++       可达类型中的积类型——例如带字段的变体——必须有自己的实例，因为此派生没有 `conjunction`。
+
+@ 0 9 0 0f47bceadbb64e241690c83752517eda
++         `Variant.Error[derivation](label)` 为和类型构建该错误，在编译时填入和类型的名称及其变体标注。
++     entry .apply   为和类型构建该错误：`Variant.Error[Sum](label)`
++         一个 inline 方法，根据类型的符号填入 `sum` 和 `validVariants`，因此调用者只需提供出错的标注。
++     entry #inputLabel   不对应任何变体的标注
++     entry #sum   和类型的名称
++     entry #validVariants   和类型各变体的标注，按声明顺序
++   entry .Index   变体 `index` 上的品牌：`Int & Variant.Index[variant]`

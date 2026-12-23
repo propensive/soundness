@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0689fa68d402133d0b08f24e28f42c21
++ Das Wort „Kodierung“ wird für zwei verschiedene Aufgaben verwendet.
++ Was hier geschieht, ist *Serialisierung*. Bytes werden zu Text,
++ und nichts an der Bedeutung der Bytes wird herangezogen oder bewahrt: Dieselben Bytes werden
++ gleich serialisiert, ob sie ein Bild oder eine Signatur waren. Einen *Wert* in JSON oder XML
++ umzuwandeln ist die andere Aufgabe. Sie ist [Kodierung](json.md) und muss wissen, was der Wert
++ ist. Die Operationen hier sind entsprechend benannt: `serialize` und `deserialize`.

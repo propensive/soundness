@@ -19,15 +19,6 @@ jiku 2 release
 +       val german: Text = welcome(using Locale(de))
 + frame
 
-!   label A German locale, where it must be English or French
-!   errors show
-!   code
-!       val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
-!
-!       def welcome(using Locale[en & fr]): Text = greeting()
-!
-!       val german: Text = welcome(using Locale(de))
-! frame
 @ 0 11 0 17f3627521f43e9d0f770487d55c2930
 
 @ 2 0 0 0dd4efe38ffea1370ce7e9a046174fe6

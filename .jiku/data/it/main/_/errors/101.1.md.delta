@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 1d86294b7b754c730163b48cef46d85b
+
+@ 0 1 0 08154843b2c6ebc40526e26d5da70a6b
++ La piattaforma non ha un socket del tipo richiesto.
+
+@ 0 1 0 12e9ddd278be8f5f192db7c63d55d012
++ **Esempio.** `↯/s.101.1.4 the socket could not be bound because the kind of socket is not supported on this platform`
+
+@ 0 1 0 14f6f8bca93f20a203fb5bfa54ab3ab6
++ **Soluzione.** Usare un tipo di socket che la piattaforma fornisce.

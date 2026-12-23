@@ -1,6 +1,23 @@
 jiku 2 language
 
-@ 0 6 0 02a8fa5d708fc27e0cfc694269994149
-+ Superlunary は、リモートのプロセスへの呼び出しをマーシャリングし、結果を読み戻す。
-+ 呼び出しの直列化、結果の逆直列化、その他の受け渡しのいずれかに失敗すると、このエラーが生じる。
-+ メッセージは `failed to perform a remote operation because $reason` であり、リグ自身の詳細があるときは、コロンに続けてそれが付く。プロセスを起動できなかった理由、または失敗する前にプロセスが書き出した内容である。
+% 0 1 0 1bebe4667ec94ff5129135fc2c0bff98
+
+@ 0 1 0 0a26424f3b48aa79156d3920417a05d6
++ ステージングされたコードを、コンパイルできないか、パッケージできないか、リグがそれを実行する場所に置けなかった。
+
+@ 0 1 0 1fe29d03bbeb48870428f1a193602635
++ **例。** `↯/s.121.1.4 failed to perform a remote operation because the staged code could not be built or deployed`
+
+@ 0 1 0 0c343b2a989c37f7102637e3957549fd
++ **解決方法。** メッセージに続く詳細があれば、それを読む。どのステップが失敗したかが書かれている。
+
+% 0 1 0 0408772fb016aeeb12374527d8297230
+
+@ 0 1 0 0e3fc3f03e54437a19c87374c6783034
++ ステージングされたコードはビルドされたが、それを実行するプロセスを起動できなかったか、プロセスが完了しなかった。
+
+@ 0 1 0 191e4cdb4f49210d04e05dc0cafb9620
++ **例。** `↯/s.121.1.5 failed to perform a remote operation because the staged code could not be invoked`
+
+@ 0 1 0 14ab7341bf8cc37d16a6337a84024eef
++ **解決方法。** メッセージに続く詳細を読む。プロセスが失敗する前に書いたものが含まれている。

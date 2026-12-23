@@ -1,7 +1,30 @@
 jiku 2 language
 
-@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
-+ In ein eingefrorenes Array (`Array[e]^{}`) wird nie geschrieben; eine Bearbeitung ist eine Kopie,
-+ und die Gestalt der Kopie benennt die Bearbeitung. Die Bearbeitungen eines einzelnen Platzes,
-+ mit `:+`, `+:` und `lead`, sind durch `dysasymptotics.linearEdit` gesperrt, das dort importiert
-+ wird, wo die einzelne Kopie akzeptiert wird; in einer Schleife ist die letzte Zeile die richtige:
+@ 0 16 0 15c8c96d98e8e65c0ff772163456f402
++ - **durch Konstruktion**: `Array.fill(512)(…)`, `Array.tabulate(8)(…)` und `Data.fill(16)(…)` mit
++   einer literalen Länge geben `… & Sized[n]` zurück, so wie `List(a, b)` `& Populated` zurückgibt;
++   ein `val` oder ein Ausdruck als Länge markiert nicht (nur eine Kompilierzeitkonstante ist ein
++   Beweis, den das Makro lesen kann). Die Marke ist eine Verfeinerung des Typs des Werts: Die
++   Collection-Instanzen für das eingefrorene Array (`Traversable`, `Encodable`, `Streamable`,
++   `Countable`, `Applicable`, `Terminable` und stromabwärts `Postable`, `Servable`,
++   `Transmissible`, `Readable`, `Encodable in Protobuf`) haben eine `Sized`-Instanz — mit der Marke
++   im `Self` geschrieben, da eine durch einen capturenden Typ beschränkte Typvariable `any.rd`
++   erwirbt —, aber eine *Medium*-Typklasse (`Addressable`, hinter `stream`, `Cursor(…)` und
++   `Stream(…)`) benennt das Medium, über dem ein Stream liegt, wo eine Marke bedeutungslos ist,
++   daher benennt ein als Medium gedachtes `Data` seinen Typ:
++   `val payload: Data = Data.fill(100)(_.toByte)`. Die Regel für ein neues Given `Data is X`: Wenn
++   `Self` nur in Argumentposition vorkommt, daneben einen `sized…`-Zwilling
++   (`[length <: Int] => (Data & Sized[length]) is X`) hinzufügen, sodass ein bewiesener Block
++   überall akzeptiert wird, wo der schlichte es wird; wenn `Self` ein Ergebnis oder ein
++   Stream-Element (ein Medium) ist, nicht;
++ - **durch Deklaration**: Ein Produzent, der ein Layout festlegt — ein 512-Byte-Tar-Header, ein
++   8-Byte-Chunk-Header —, deklariert `Sized[n]` auf seinem Ergebnis und löst es einmal an der
++   Grenze ein;
++ - **durch Prüfung**: `xs.sized[512]` liefert `Optional[xs.type & Sized[512]]`, das Gegenstück zu
+
+@ 0 5 0 089ddbc9147cba1b1ab2e01cfbfd09c8
++ `unsafeAttested` und `readUnchecked` sind die beiden Stellen, an denen eine Schranke dem Programm nicht
++ folgen kann. Jede Aufrufstelle trägt einen Kommentar, auf der Zeile oder der darüber, der die
++ Konstruktion benennt, die die Schranke beweist — „`n = min(a.length, b.length)`, checked at :117“.
++ Der Kommentar ist der Beweis, und die Ratsche lehnt ein `unsafeAttested` ohne einen ab. Die Blockform,
++ `xs.unsafeAttested(i): i => …`, ist vorzuziehen, damit der Umfang der Bestätigung sichtbar ist.

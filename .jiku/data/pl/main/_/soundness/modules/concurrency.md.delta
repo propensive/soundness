@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 0b9487bbaa7eb18510efba6fb1001864
++ Zadanie anulowane w `relent()` w pętli nigdy nie dociera do inkrementacji w następnym wierszu.
++ Nadal jednak najpierw odczekuje pauzę, ponieważ `sleep` nie da się przerwać, i właśnie tę
++ różnicę wyjaśnia [Wstrzymywanie](#pausing). Ostatnie `relent()` to to, które czyni zadanie `Cancellable`.
++ Te w samej pętli to te, które pozwalają mu zatrzymać się na czas.
+
+@ 0 5 0 17c7e4a81e5c544012f693dd94b0c1a1
++ Pod spodem jednostką wykonania jest `Strand`, a nie wątek. Pasmo to abstrakcja z trzema
++ operacjami, których potrzebuje wstrzymanie: przerwaniem, oczekiwaniem na zakończenie
++ i odparkowaniem. Pasma dostarcza nadzorca, a nadzorca jest wartością. Planistę,
++ który w ogóle nie jest zbudowany na wątkach, na przykład pętlę zdarzeń nad zbiorami
++ oczekiwalnymi WebAssembly, podłącza się więc jako nadzorcę, bez żadnej zmiany w kodzie, który
++ uruchamia zadania i na nie oczekuje.

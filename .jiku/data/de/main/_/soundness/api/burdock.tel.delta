@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 11 0 15595e139e962b0e1117d4e7a21ae88b
++     - **zur Kompilierzeit** umschließt `externalize` den Einstiegspunkt der Anwendung; sein Makro
++       hasht jedes Abhängigkeits-JAR auf dem Klassenpfad des Builds, legt für jedes einen Hardlink
++       im Burdock-Cache an und bettet die Liste der Hashes als Ressource META-INF/burdock.deps in
++       die kompilierte Ausgabe ein;
++     - **nach dem Build** schreibt der Einstiegspunkt `soundness.repackage` (hier die Methode
++       `repackage`) das JAR an Ort und Stelle um: Jeder Hash, der sich zu einer öffentlichen URL
++       auflösen lässt — über die Release-Assets angegebener GitHub-Repositorys (`GitHub`) oder über
++       deps.dev (`DepsDev`) —, wird zu einem `Burdock-Require`-Verweis, und alles andere wird aus
++       dem Cache eingebettet;
++     - **beim Start** lädt `Bootstrap`, die einzige Klasse, die das umgepackte JAR hinzufügt, jede
++       noch nicht zwischengespeicherte Anforderung herunter, prüft jede gegen ihren Hash und startet
++       die Anwendung auf einem Klassenpfad in der Reihenfolge des Manifests.
+
+@ 0 4 0 02430dde49d660fd14d767dd9e42644d
++       Nicht zur direkten Verwendung: die Kompilierzeit-Hälfte von Burdock, allein gegen das JDK
++       geschrieben, da sie in der JVM des Compilers läuft.
++   entry .ResourcePath   die Ressource mit den Abhängigkeitshashes: `META-INF/burdock.deps`
++   entry .externalize   das Makro: hasht die JARs des Klassenpfads und speichert sie zwischen, schreibt die Ressource und gibt den Block zurück

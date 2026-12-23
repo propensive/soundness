@@ -1,10 +1,40 @@
 jiku 2 language
 
-% 0 3 0 07703b3febad64fa0797cb8f4e77562d
+@ 0 4 0 13285c7cab89fd101ca7b8e4f7d3af72
++ Başarısızlık da türlüdür. Başarı aralığının dışındaki bir durum kodu, kurulamayan bir bağlantı ve
++ erken biten bir yanıt gövdesi ayrı hatalardır. İstek yapan bir metot
++ bildirebileceği hataları bildirir. Bir istek ayrıca kapsamda `Online` [yeteneğini][capability] gerektirir; böylece
++ ağa erişen bir metot bunu kendi imzasında söyler ve erişmemesi gereken bir metot erişemez.
 
-@ 2 5 0 0b0e1fa56f599e9a086be95c612f1c69
-+ `fetch` bir URL ve `GET` olmadığı durumda bir metot alır; `submit` ayrıca bir gövde alır ve başka
-+ bir metot verilmedikçe onu `POST` olarak gönderir. Her biri başlıklarını `headers = List(…)` olarak
-+ alır. URL isteğe ana makinesini ve yolunu verir, bağlantı ise her zaman oturumun kendi
-+ bağlantısıdır. Elle, bir `Http.Request` olarak kurulan bir istek `session.fetch(request)` ile
-+ gönderilir.
+@ 0 10 0 1e920e1f8cc9485a0c195d534dbcde04
++ column  İsteğin parçası
++ column  Nasıl denetlendiği
++ row  URL  bir `url"…"` [interpolatörü][interpolator] onu yazıldığı yerde doğrular
++ row  bir başlık  değeri o başlığın aldığı türde olan adlandırılmış bir argüman
++ row  istek gövdesi  kendi `Content-Type` başlığını sağlayan türlü bir değer
++ row  yanıt gövdesi  `receive` ile, adı verilen tür olarak okunur
++ row  başarısız bir durum kodu  onu bildirebilecek metodun bildirdiği bir `Http.Error`
++ row  başarısız bir bağlantı  aynı şekilde bildirilen bir `Connect.Error`
++ row  yarıda kesilen bir yanıt gövdesi  gövde okunurken bağlantı başarısız olursa bildirilen bir `Truncation.Error`
++ row  ağa erişim  kapsamda gerekli olan `Online` yeteneği
+
+@ 0 3 0 17023f9f839704840e30af38bcc76bca
++ Bir yanıt gövdesini okumak, bütün verisi teslim edilmeden yarı yolda başarısız olabilir. Bu
++ durumda `receive` bir `Truncation.Error`, bazı [arka uçlarda](#errors) ise bir `Connect.Error` bildirir.
++ Bu, gövde hangi tür olarak okunursa okunsun olabilir; yalnızca bir akış olarak okunduğunda değil.
+
+@ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
++ Bir istek üç yoldan biriyle başarısız olur ve her biri kendi türünde bir hatadır:
+
+@ 0 1 0 023aaed691add21f09e4d3251af58a12
++ row  `Truncation.Error`  gövde okunurken bağlantı başarısız olur  başarısızlıktan önce okunan miktar, bir `Memory` olarak
+
+@ 0 2 0 11a99bf5175eddab0df486235785ccbe
++ `java.net.http` arka ucu, yarıda kesilen bir yanıt gövdesini bir `Truncation.Error` olarak bildirir.
++ Soket, HTTP/2 ve WASI arka uçları ise bunu bir `Connect.Error` olarak bildirir.
++
++ Yukarıda içe aktarılan `throwUnsafely` [stratejisi][strategy] altında bunlardan herhangi biri istisna olarak fırlatılır.
++ Fırlatmaması gereken bir metot bunun yerine hataları [`raises`][raises] ile bildirir ve çağıranı onlar hakkında
++ ne yapacağını seçer; seçenekler [Hatalar](errors.md) bölümünde ele alınır.
+
+@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8

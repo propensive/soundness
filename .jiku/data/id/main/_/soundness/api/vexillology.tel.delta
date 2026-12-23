@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 1e94db8c6f784ea914b404d167e56326
++       `Flags[Enumeration]` adalah tipe opaque `vexillology.internal.Flags`, diekspor di sini:
++       sebuah `Long` yang bit ke-*n*-nya diset ketika case enumerasi dengan ordinal *n* ada di
++       dalam set. `Flags[Color]()` adalah set kosong, dan empat metode ekstensi, yang berada dalam
++       cakupan implisit tanpa impor apa pun, menggunakannya:
+
+@ 0 5 0 07b26ec56a0831331f40d6a60375bdca
++       - `flags(case)` menguji apakah sebuah case diset;
++       - `flags(case) = enabled` (yaitu, `flags.update(case, enabled)`) membuat nilai baru
++         dengan case tersebut diset atau dikosongkan;
++       - `flags.set` membaca flag-flag itu sebagai `Set` biasa berisi case-case;
++       - `flags.bits` memberikan bit-bit yang mendasarinya, sebagai `B64`.

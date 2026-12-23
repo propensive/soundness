@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 152a818ffd679c0c0632ba4f44880742
++       Una instancia de `Comparable` compara dos valores de su tipo y devuelve `Comparison.Less`,
++       `Same` o `More`. Es la forma en que las colecciones ordenan (`sort`, `order`), encuentran
++       extremos y acotan rangos, a través de un tipo de elemento que para ellas es abstracto, y
++       despacha en tiempo de ejecución, a diferencia del `Commensurable` de hypotenuse, que se
++       resuelve estáticamente en cada `<` o `>`.

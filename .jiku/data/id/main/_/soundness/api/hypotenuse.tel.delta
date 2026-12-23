@@ -1,66 +1,72 @@
 jiku 2 language
 
-@ 0 20 0 11285cbb37751773151361e486900f1c
-+     entry .underlying   bukti bahwa sebuah `Q64` pada dasarnya adalah `Long`
-+     entry .classTag   sebuah `ClassTag` yang membuat `Array[Q64]` menjadi `long[]` primitif
-+     entry .apply   sebuah `Q64` dari `Int` atau `Long`, dari pembilang dan penyebut, atau dari `Double`
-+         `Q64(numerator, denominator)` menyederhanakan ke bentuk paling sederhana dan memindahkan tanda
-+         negatif ke pembilang; penyebut nol memberikan `Nar`, dan nilai di luar anggaran dibulatkan ke
-+         aproksimasi terbaiknya. `Q64(double)` adalah aproksimasi terbaik yang dapat direpresentasikan
-+         dari sebuah `Double` berhingga (`Q64(0.375)` tepat `3/8`), dan `Nar` untuk `NaN` atau tak hingga.
-+     entry .parse   sebuah `Q64` dari `7`, `-5/3`, atau `NaR`, atau `Rational.Error`
-+     entry .comparison   perbandingan tiga arah bertanda, dengan `NaR` di bawah segalanya
-+         Operator relasional itu sendiri memperlakukan `NaR` sebagai tak berurutan; ini adalah
-+         urutan total yang diperlukan oleh pengurutan.
-+     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, dan `max` pada bilangan rasional; setiap perbandingan dengan `NaR` bernilai salah
-+     entry .fromDigits   sebuah `Q64` dari literal bilangan bulat atau desimal, di bawah `genericNumberLiterals`
-+         `val ratio: Q64 = 0.35` tepat bernilai `7/20`; literal desimal dikonversi secara eksak
-+         setiap kali pecahannya muat dalam payload.
-+     entry .textualizable   menampilkan bilangan rasional sebagai `7`, `-5/3`, atau `NaR`
-+     entry .addable   `Q64 + Q64`, secara eksak, atau ke aproksimasi terbaik yang muat
-+         Inline, dengan `add` yang inline, sehingga penggunaan pada tipe itu sendiri melakukan aritmetika
-+         `Long` tanpa pemanggilan instans dan tanpa boxing; bertipe `[self <: Q64]` sehingga tipe elemen
-+         yang di-skolemisasi, seperti yang dihasilkan oleh reduksi statistik, tetap menemukannya.
+@ 0 6 0 1a7e9b39cf256b5010060a101d5f7fcb
++     Perbandingan adalah typeclass waktu kompilasi, `Commensurable`, yang `<`, `<=`, `>`, dan
++     `>=`-nya bersifat inline dan dapat dirangkai seperti dalam matematika: `1.2 < x < 1.4` adalah
++     satu uji rentang. Fungsi-fungsi matematika yang disebar Java di `java.lang.Math` adalah metode
++     ekstensi pada setiap tipe numerik (`abs`, `floor`, `round`, `**`, modulus lantai `%%`,
++     `gcd`), fungsi-fungsi trigonometri dan logaritma adalah fungsi biasa atas `F64`, dan
++     `median`, `minimum`, serta `maximum` mereduksi koleksi.
 
-@ 0 9 0 1601d5a61a8b960e182d2cdc2fd25168
-+     entry .underlying   bukti bahwa sebuah `Q32` pada dasarnya adalah `Int`
-+     entry .classTag   sebuah `ClassTag` yang membuat `Array[Q32]` menjadi `int[]` primitif
-+     entry .apply   sebuah `Q32` dari `Int` atau `Long`, dari pembilang dan penyebut, atau dari `Double`
-+     entry .parse   sebuah `Q32` dari `7`, `-5/3`, atau `NaR`, atau `Rational.Error`
-+     entry .comparison   perbandingan tiga arah bertanda, dengan `NaR` di bawah segalanya
-+     entry .orderable   `<`, `<=`, `>`, `>=`, `min`, dan `max` pada `Q32`; setiap perbandingan dengan `NaR` bernilai salah
-+     entry .fromDigits   sebuah `Q32` dari literal bilangan bulat atau desimal, di bawah `genericNumberLiterals`
-+     entry .textualizable   menampilkan sebuah `Q32` sebagai `7`, `-5/3`, atau `NaR`
-+     entry .addable   `Q32 + Q32`, inline dan tanpa alokasi
+@ 0 4 0 056f2b227df80c1e04d00515e27e93f2
++     Semuanya kecuali `Bcd` diekspor ke payung `soundness`, dan `arithmeticOptions` bergabung dengan
++     paket bernama sama milik payung itu sendiri, sehingga pengguna menulis `import soundness.*` lalu
++     mengimpor sebuah kebijakan berdasarkan nama: `import p.*` tidak mengimpor given, itulah sebabnya
++     `arithmeticOptions.*` saja tidak membawa kebijakan apa pun ke dalam cakupan.
 
-!         The companion of the opaque type `U64`, exported with it to the `hypotenuse` package.
-!     entry .Min   zero
-!     entry .Max   `18446744073709551615`, every bit set
-!     entry .underlying   evidence that a `U64` is a `Long` underneath, for the opaque-type machinery
-!     entry .addable   `U64 + U64`, as the `CheckOverflow` policy in scope defines it
-!         The instance is `overflow.addU64` for the `CheckOverflow` given in scope, typed by its
-!         singleton type so that the addition inlines to a single `ladd` under
-!         `arithmeticOptions.uncheckedOverflow`. Under `checkedOverflow` the result is `U64
-!         raises Arithmetic.Error`, raised when the sum comes out below either operand.
-!     entry .subtractable   `U64 - U64`, as the `CheckOverflow` policy in scope defines it
-!         `overflow.subtractU64`: wrapping under `uncheckedOverflow`; under `checkedOverflow`,
-!         raising `Arithmetic.Error` when the subtrahend is the larger.
-!     entry .multiplicable   `U64 * U64`, as the `CheckOverflow` policy in scope defines it
-!         `overflow.multiplyU64`: under `checkedOverflow`, raising `Arithmetic.Error` when the
-!         product's high word is nonzero (`Math.unsignedMultiplyHigh`).
-!     entry .divisible   `U64 / U64`, unsigned, as the `DivisionByZero` policy in scope defines it
-!         `division.divideU64`, dividing with `Long.divideUnsigned`. Under
-!         `arithmeticOptions.uncheckedDivision` a zero divisor throws the JVM's
-!         `ArithmeticException`; under `checkedDivision` it raises `Arithmetic.Error`.
-!     entry .fromDigits   a `U64` from an integer literal, under `genericNumberLiterals`
-!         Parsed as unsigned; a literal that is not a valid unsigned 64-bit integer fails at
-!         compile time.
-!     entry .textualizable   renders the unsigned decimal value as `Text`
-!     entry .apply   `U64(bits: B64)`: reads a bit pattern as an unsigned integer
-!         Free: the pattern is the value. `U64(Long.MinValue.bits)` is `9223372036854775808`.
-!     entry .orderable   unsigned comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
-!         In implicit scope through the companion; compares with `Long.compareUnsigned`.
-!   entry .U32   an unsigned 32-bit integer, from `0` to `4294967295`; see `hypotenuse.U32`
+@ 0 4 0 1565a5edd9a51f69148e84eee9c925c4
++       `U64` adalah tipe opaque di atas `Long` yang bit-bitnya dibaca sebagai integer tak bertanda.
++       Ia dibuat dari pola bit, `U64(42L.bits)`, atau dari literal di tempat
++       `genericNumberLiterals` diaktifkan, `val count: U64 = 123`, yang diurai kompiler dengan
++       `Long.parseUnsignedLong` dan ditolak pada waktu kompilasi jika berada di luar rentang.
+
+@ 0 5 0 0f92e3abefe18f860377a6c06b70f5bb
++       `U32` adalah tipe opaque di atas `Int` yang dibaca sebagai tak bertanda. Ia dibuat dari pola
++       bit, `U32(0x80000000.bits)`, atau dari literal integer di bawah `genericNumberLiterals`,
++       yang diperiksa pada waktu kompilasi agar berada dalam rentang. `+`, `-`, dan `*` mengambil
++       kebijakan `CheckOverflow` dalam cakupan dan `/` mengambil kebijakan `DivisionByZero`,
++       sebagaimana untuk setiap tipe integer; `/` membagi secara tak bertanda.
+
+@ 0 4 0 1b5df4ccb255ecb9031a25cd8fb59c31
++       `<`, `<=`, `>`, dan `>=` mengurutkan dua `F16` sebagai bilangan sebagaimana adanya. `==`
++       membandingkan bit-bitnya, karena sebuah `F16` disimpan sebagai bit-bitnya: nol tidak sama
++       dengan nol negatif, dan sebuah NaN sama dengan NaN yang bit-bitnya sama. NaN mana yang
++       diberikan oleh sebuah konversi ditentukan oleh prosesor.
+
+@ 0 1 0 0b9a292c2686cf82093def0a1bd5d2fc
++ entry .Commensurable   typeclass perbandingan waktu kompilasi di balik `<`, `<=`, `>`, dan `>=`
+
+@ 0 7 0 16c33b46f80d74731ffc3a17b062c17b
++       Sebuah `left is Commensurable against right` menyatakan bagaimana sebuah `left` dibandingkan
++       dengan sebuah `right`, melalui satu metode inline, `#compare`, yang flag `strict` dan
++       `greaterThan`-nya adalah konstanta inline, sehingga masing-masing dari keempat operator itu
++       tereduksi pada waktu kompilasi menjadi satu perbandingan primitif yang dimaksudkannya.
++       Operator `<`, `<=`, `>`, dan `>=` adalah metode ekstensi pada nilai apa pun yang memiliki
++       instans seperti itu dalam cakupan; `Orderable` adalah kasus khusus sebuah tipe yang
++       dibandingkan dengan dirinya sendiri, yang dibutuhkan oleh `min` dan `max` serta reduksi
++       koleksi `minimum` dan `maximum`.
+
+@ 0 7 0 000a81e4aaac14e51ac6a07a2524a453
++   entry .orderable   tipe `Comparable` apa pun adalah `Orderable`, sehingga `<` dan `max` bekerja padanya
++       `[value: Comparable] => value is Orderable`: `compare` tiga arah pada waktu eksekusi
++       memberikan keempat operator waktu kompilasi. Tipe yang urutannya masih berupa `Ordering`
++       stdlib mencapai ini melalui jembatan berprioritas rendah milik `Comparable` sendiri,
++       sehingga satu instans mencakup keduanya.
++   entry #compare   `compare(left, right, strict, greaterThan)`: satu perbandingan yang menjadi reduksi keempat operator
++       `strict` membedakan `<` dari `<=`, dan `greaterThan` keluarga `>` dari keluarga `<`;
++       keduanya inline, sehingga sebuah implementasi bercabang berdasarkan keduanya pada waktu
++       kompilasi.
+
+@ 0 7 0 062dc9fb000f83971bb5e77882c3fd0f
++       Tidak untuk digunakan langsung: `U8`…`U64`, `S8`…`S64`, `F16`, `F32`, `F64`, dan `B8`…`B64`
++       adalah tipe opaque yang dideklarasikan di sini, sehingga representasinya tersembunyi bahkan
++       dari bagian lain paket ini, dan diekspor ke `hypotenuse` dengan namanya masing-masing, tempat
++       setiap tipe memiliki halamannya sendiri. Metode ekstensi pada tipe-tipe itu juga
++       dideklarasikan di sini, dan dicantumkan sebagai entri objek ini menurut namanya; halaman
++       setiap tipe menyebutkan metode mana yang dimilikinya.
++   entry .Bits   `Bits[8 | 16 | 32 | 64]`: tipe `B*` dengan lebar tertentu, sebagai match type
++   entry .U64   bilangan bulat tak bertanda 64-bit, dari `0` hingga `18446744073709551615`; lihat `hypotenuse.U64`
+
 @ 0 28 0 06620489d6dde86905956d44f6506fb0
 +         Objek pendamping tipe opaque `U64`, yang diekspor bersamanya ke paket `hypotenuse`.
 +     entry .Min   nol
@@ -91,39 +97,6 @@ jiku 2 language
 +         Berada dalam cakupan implisit melalui objek pendamping; membandingkan dengan `Long.compareUnsigned`.
 +   entry .U32   bilangan bulat tak bertanda 32-bit, dari `0` hingga `4294967295`; lihat `hypotenuse.U32`
 
-@ 0 21 0 097d0efb8c974acd12a0ca24be07ffc3
-+         Objek pendamping tipe opaque `U32`, yang diekspor bersamanya ke paket `hypotenuse`.
-+     entry .Min   nol
-+     entry .Max   `4294967295`, semua bit menyala
-+     entry .underlying   bukti bahwa sebuah `U32` pada dasarnya adalah `Int`
-+     entry .addable   `U32 + U32`, dari kebijakan `CheckOverflow` dalam cakupan
-+         `overflow.addU32`; di bawah `checkedOverflow`, memunculkan `Arithmetic.Error` ketika
-+         jumlahnya melebihi `4294967295`.
-+     entry .subtractable   `U32 - U32`, dari kebijakan `CheckOverflow` dalam cakupan
-+         `overflow.subtractU32`; di bawah `checkedOverflow`, memunculkan `Arithmetic.Error` ketika
-+         hasilnya akan negatif.
-+     entry .multiplicable   `U32 * U32`, dari kebijakan `CheckOverflow` dalam cakupan
-+         `overflow.multiplyU32`; hasil kali dihitung dalam sebuah `Long` dan diperiksa terhadap
-+         jangkauan 32-bit di bawah `checkedOverflow`.
-+     entry .divisible   `U32 / U32`, tak bertanda, dari kebijakan `DivisionByZero` dalam cakupan
-+         `division.divideU32`, dengan `Integer.divideUnsigned`; pembagi nol memunculkan
-+         `Arithmetic.Error` di bawah `checkedDivision` dan melempar eksepsi di bawah `uncheckedDivision`.
-+     entry .fromDigits   sebuah `U32` dari literal bilangan bulat, di bawah `genericNumberLiterals`
-+     entry .textualizable   menampilkan nilai desimal tak bertanda sebagai `Text`
-+     entry .apply   `U32(bits: B32)`: membaca sebuah pola bit sebagai bilangan bulat tak bertanda
-+     entry .orderable   perbandingan tak bertanda untuk `<`, `<=`, `>`, `>=`, `min`, dan `max`
-+   entry .U16   bilangan bulat tak bertanda 16-bit, dari `0` hingga `65535`; lihat `hypotenuse.U16`
-
-!     entry .multiplicable   `U16 * U16`, from the `CheckOverflow` policy in scope
-!         `overflow.multiplyU16`; `U16(256) * U16(256)` overflows under `checkedOverflow`.
-!     entry .divisible   `U16 / U16`, from the `DivisionByZero` policy in scope
-!     entry .fromDigits   a `U16` from an integer literal, under `genericNumberLiterals`
-!         Error `↯/s.27.12`, _a U16 may not be less than 0_, and error `↯/s.27.14`, _a U16 may not be greater
-!         than 65535_, are reported at compile time for a literal out of range.
-!     entry .textualizable   renders the unsigned decimal value as `Text`
-!     entry .apply   `U16(bits: B16)`: reads a bit pattern as an unsigned integer
-!     entry .orderable   unsigned comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
-!   entry .U8   an unsigned 8-bit integer, from `0` to `255`; see `hypotenuse.U8`
 @ 0 10 0 023a9785dabe82f907e5c67c1baa4dca
 +     entry .multiplicable   `U16 * U16`, dari kebijakan `CheckOverflow` dalam cakupan
 +         `overflow.multiplyU16`; `U16(256) * U16(256)` mengalami overflow di bawah `checkedOverflow`.
@@ -136,16 +109,6 @@ jiku 2 language
 +     entry .orderable   perbandingan tak bertanda untuk `<`, `<=`, `>`, `>=`, `min`, dan `max`
 +   entry .U8   bilangan bulat tak bertanda 8-bit, dari `0` hingga `255`; lihat `hypotenuse.U8`
 
-!     entry .subtractable   `U8 - U8`, from the `CheckOverflow` policy in scope
-!     entry .multiplicable   `U8 * U8`, from the `CheckOverflow` policy in scope
-!     entry .divisible   `U8 / U8`, from the `DivisionByZero` policy in scope
-!     entry .fromDigits   a `U8` from an integer literal, under `genericNumberLiterals`
-!         Error `↯/s.27.8`, _a U8 may not be less than 0_, and error `↯/s.27.9` for a literal above the upper
-!         bound, are reported at compile time.
-!     entry .textualizable   renders the unsigned decimal value as `Text`
-!     entry .apply   `U8(bits: B8)`: reads a bit pattern as an unsigned integer
-!     entry .orderable   unsigned comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
-!   entry .S64   a signed 64-bit integer, two's complement, from `S64.Min` to `S64.Max`; see `hypotenuse.S64`
 @ 0 10 0 0051946ac7ac01840e9c9015dc96e984
 +     entry .subtractable   `U8 - U8`, dari kebijakan `CheckOverflow` dalam cakupan
 +     entry .multiplicable   `U8 * U8`, dari kebijakan `CheckOverflow` dalam cakupan
@@ -158,49 +121,6 @@ jiku 2 language
 +     entry .orderable   perbandingan tak bertanda untuk `<`, `<=`, `>`, `>=`, `min`, dan `max`
 +   entry .S64   bilangan bulat bertanda 64-bit, komplemen dua, dari `S64.Min` hingga `S64.Max`; lihat `hypotenuse.S64`
 
-@ 0 13 0 1bbf0d3f6e57c8ad16560c55834c8247
-+     entry .underlying   bukti bahwa sebuah `S64` pada dasarnya adalah `Long`
-+     entry .addable   `S64 + S64`, dari kebijakan `CheckOverflow` dalam cakupan
-+         `overflow.addS64`: satu `ladd` di bawah `uncheckedOverflow`; di bawah `checkedOverflow`,
-+         hasilnya adalah `S64 raises Arithmetic.Error`, yang dimunculkan ketika kedua operand
-+         memiliki tanda yang tidak dimiliki oleh jumlahnya.
-+     entry .subtractable   `S64 - S64`, dari kebijakan `CheckOverflow` dalam cakupan
-+     entry .multiplicable   `S64 * S64`, dari kebijakan `CheckOverflow` dalam cakupan
-+         Di bawah `checkedOverflow`, `S64.Min*S64(-1)` memunculkan `Arithmetic.Error`, begitu pula
-+         setiap hasil kali yang word tingginya (`Math.multiplyHigh`) bukan perluasan tanda dari
-+         word rendahnya.
-+     entry .divisible   `S64 / S64`, memotong (truncating), dari kebijakan `DivisionByZero` dalam cakupan
-+         `S64((-7L).bits)/S64(2L.bits)` adalah `-3`, karena pembagian `Long` memotong ke arah nol;
-+         `/-` adalah pembagian lantai.
-
-@ 0 14 0 039cdc0de986e5dc059d592af771f719
-+     entry .underlying   bukti bahwa sebuah `S32` pada dasarnya adalah `Int`
-+     entry .addable   `S32 + S32`, dari kebijakan `CheckOverflow` dalam cakupan
-+         `overflow.addS32`; di bawah `checkedOverflow`, `S32.Max + S32(1)` dan `S32.Min +
-+         S32(-1)` memunculkan `Arithmetic.Error`.
-+     entry .subtractable   `S32 - S32`, dari kebijakan `CheckOverflow` dalam cakupan
-+     entry .multiplicable   `S32 * S32`, dari kebijakan `CheckOverflow` dalam cakupan
-+         Hasil kali dihitung dalam sebuah `Long` dan, di bawah `checkedOverflow`, diperiksa apakah
-+         muat dalam sebuah `Int`.
-+     entry .divisible   `S32 / S32`, memotong, dari kebijakan `DivisionByZero` dalam cakupan
-+     entry .fromDigits   sebuah `S32` dari literal bilangan bulat, di bawah `genericNumberLiterals`
-+     entry .textualizable   menampilkan nilai desimal bertanda sebagai `Text`
-+     entry .apply   `S32(bits: B32)`: membaca sebuah pola bit sebagai bilangan bulat bertanda
-+     entry .orderable   perbandingan bertanda untuk `<`, `<=`, `>`, `>=`, `min`, dan `max`
-+   entry .S16   bilangan bulat bertanda 16-bit, komplemen dua, dari `-32768` hingga `32767`; lihat `hypotenuse.S16`
-
-!     entry .underlying   evidence that an `S16` is a `Short` underneath
-!     entry .addable   `S16 + S16`, from the `CheckOverflow` policy in scope
-!     entry .subtractable   `S16 - S16`, from the `CheckOverflow` policy in scope
-!     entry .multiplicable   `S16 * S16`, from the `CheckOverflow` policy in scope
-!     entry .divisible   `S16 / S16`, truncating, from the `DivisionByZero` policy in scope
-!     entry .fromDigits   an `S16` from an integer literal, under `genericNumberLiterals`
-!         Error `↯/s.27.1`, _an S16 may not be less than -32768_, and error `↯/s.27.7`, _an S16 may not be
-!         greater than 32767_, are reported at compile time.
-!     entry .textualizable   renders the signed decimal value as `Text`
-!     entry .apply   `S16(bits: B16)`: reads a bit pattern as a signed integer
-!     entry .orderable   signed comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
-!   entry .S8   a signed 8-bit integer, two's complement, from `-128` to `127`; see `hypotenuse.S8`
 @ 0 12 0 072cfddd19d82557134580e8c2ddd339
 +     entry .underlying   bukti bahwa sebuah `S16` pada dasarnya adalah `Short`
 +     entry .addable   `S16 + S16`, dari kebijakan `CheckOverflow` dalam cakupan
@@ -215,21 +135,6 @@ jiku 2 language
 +     entry .orderable   perbandingan bertanda untuk `<`, `<=`, `>`, `>=`, `min`, dan `max`
 +   entry .S8   bilangan bulat bertanda 8-bit, komplemen dua, dari `-128` hingga `127`; lihat `hypotenuse.S8`
 
-!     entry .underlying   evidence that an `S8` is a `Byte` underneath
-!     entry .addable   `S8 + S8`, from the `CheckOverflow` policy in scope
-!     entry .subtractable   `S8 - S8`, from the `CheckOverflow` policy in scope
-!     entry .multiplicable   `S8 * S8`, from the `CheckOverflow` policy in scope
-!     entry .divisible   `S8 / S8`, truncating, from the `DivisionByZero` policy in scope
-!     entry .fromDigits   an `S8` from an integer literal, under `genericNumberLiterals`
-!         Error `↯/s.27.6`, _an S8 may not be less than -128_, and error `↯/s.27.13`, _an S8 may not be
-!         greater than 127_, are reported at compile time.
-!     entry .textualizable   renders the signed decimal value as `Text`
-!     entry .apply   `S8(bits: B8)`: reads a bit pattern as a signed integer
-!     entry .inquality   signed comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
-!         The `S8 is Orderable` given, in implicit scope through the companion; it is the
-!         counterpart of the `orderable` given of every other numeric type, under a different
-!         name.
-!   entry .F64   a 64-bit IEEE floating-point number, with mixed arithmetic against anything that widens to it; see `hypotenuse.F64`
 @ 0 15 0 0d4132991e37912d03e7af0cdbc4a7ad
 +     entry .underlying   bukti bahwa sebuah `S8` pada dasarnya adalah `Byte`
 +     entry .addable   `S8 + S8`, dari kebijakan `CheckOverflow` dalam cakupan
@@ -247,101 +152,17 @@ jiku 2 language
 +         berbeda.
 +   entry .F64   bilangan titik mengambang IEEE 64-bit, dengan aritmetika campuran terhadap apa pun yang dapat diperlebar menjadinya; lihat `hypotenuse.F64`
 
-@ 0 37 0 1be1912348b25f971745ac7eec02d4e0
-+     entry .addableWidening   `F64 + right` untuk setiap `right` yang memiliki `Widening`, sebagai `F64 is Addable by right to F64`
-+         Transparent, dengan tipe refinement biasa alih-alih tipe dependen, sehingga pencarian
-+         menetapkan `right` dari operand yang diharapkan sebelum mencari `Widening`; instans yang
-+         di-summon tetap memiliki tipe singleton objeknya, yang melaluinya `add` di-inline.
-+     entry .subtractableWidening   `F64 - right` untuk setiap `right` yang memiliki `Widening`
-+     entry .multiplicableWidening   `F64 * right` untuk setiap `right` yang memiliki `Widening`
-+     entry .divisibleWidening   `F64 / right` untuk setiap `right` yang memiliki `Widening`
-+     entry .apply   `F64(double)`, `F64(bits: B64)`, atau `F64(sign, exponent: B16, mantissa: B64)`
-+         `F64(bits)` adalah `Double.longBitsToDouble`; bentuk tiga argumen menyusun pola IEEE dari
-+         bit tandanya, eksponen berbias, dan mantisa 52-bit.
-+     entry .orderable   perbandingan dua `F64` untuk `<`, `<=`, `>`, `>=`, `min`, dan `max`
-+         Perbandingan IEEE, sehingga setiap perbandingan dengan `NaN` bernilai salah.
-+     entry .commensurableInt   `f64 < 2`: perbandingan sebuah `F64` terhadap sebuah `Int`
-+     entry .commensurable   `f64 < 2.5`: perbandingan sebuah `F64` terhadap sebuah `Double`
-+     entry .DoubleConversion   `Widening[Double]`: sebuah `Double` sudah merupakan `F64`
-+     entry .doubleConversion   given yang membuat sebuah `Double` dapat digunakan di tempat yang menginginkan `F64`, dan menjadi operand-nya
-+     entry .FloatConversion   `Widening[Float]`
-+     entry .floatConversion   given yang mengonversi sebuah `Float` menjadi `F64`
-+     entry .IntConversion   `Widening[Int]`
-+     entry .intConversion   given yang mengonversi sebuah `Int` menjadi `F64`, secara eksak
-+     entry .ShortConversion   `Widening[Short]`
-+     entry .shortConversion   given yang mengonversi sebuah `Short` menjadi `F64`
-+     entry .ByteConversion   `Widening[Byte]`
-+     entry .byteConversion   given yang mengonversi sebuah `Byte` menjadi `F64`
-+     entry .U32Conversion   `Widening[U32]`, menurut nilai tak bertandanya
-+     entry .u32Conversion   given yang mengonversi sebuah `U32` menjadi `F64`, secara eksak
-+     entry .S32Conversion   `Widening[S32]`
-+     entry .s32Conversion   given yang mengonversi sebuah `S32` menjadi `F64`, secara eksak
-+     entry .U16Conversion   `Widening[U16]`, menurut nilai tak bertandanya
-+     entry .u16Conversion   given yang mengonversi sebuah `U16` menjadi `F64`
-+     entry .U8Conversion   `Widening[U8]`, menurut nilai tak bertandanya, sehingga `U8(200)` adalah `200.0`
-+     entry .u8Conversion   given yang mengonversi sebuah `U8` menjadi `F64`
-+     entry .S16Conversion   `Widening[S16]`
-+     entry .s16Conversion   given yang mengonversi sebuah `S16` menjadi `F64`
-+     entry .S8Conversion   `Widening[S8]`
-+     entry .s8Conversion   given yang mengonversi sebuah `S8` menjadi `F64`
-+   entry .F32   bilangan titik mengambang IEEE 32-bit, dengan aritmetika campuran terhadap apa pun yang dapat diperlebar menjadinya; lihat `hypotenuse.F32`
-
-@ 0 58 0 18f32bbc78220b9f04489bf2918973df
-+     entry .addableWidening   `F32 + right` untuk setiap `right` yang memiliki `Widening`
-+     entry .subtractableWidening   `F32 - right` untuk setiap `right` yang memiliki `Widening`
-+     entry .multiplicableWidening   `F32 * right` untuk setiap `right` yang memiliki `Widening`
-+     entry .divisibleWidening   `F32 / right` untuk setiap `right` yang memiliki `Widening`
-+     entry .orderable   perbandingan IEEE dua `F32` untuk `<`, `<=`, `>`, `>=`, `min`, dan `max`
-+     entry .apply   `F32(float)`, `F32(bits: B32)`, atau `F32(sign, exponent: B16, mantissa: B32)`
-+     entry .FloatConversion   `Widening[Float]`: sebuah `Float` sudah merupakan `F32`
-+     entry .floatConversion   given yang membuat sebuah `Float` dapat digunakan di tempat yang menginginkan `F32`, dan menjadi operand-nya
-+     entry .ShortConversion   `Widening[Short]`
-+     entry .shortConversion   given yang mengonversi sebuah `Short` menjadi `F32`, secara eksak
-+     entry .ByteConversion   `Widening[Byte]`
-+     entry .byteConversion   given yang mengonversi sebuah `Byte` menjadi `F32`
-+     entry .U16Conversion   `Widening[U16]`, menurut nilai tak bertandanya
-+     entry .u16Conversion   given yang mengonversi sebuah `U16` menjadi `F32`
-+     entry .U8Conversion   `Widening[U8]`, menurut nilai tak bertandanya
-+     entry .u8Conversion   given yang mengonversi sebuah `U8` menjadi `F32`
-+     entry .S16Conversion   `Widening[S16]`
-+     entry .s16Conversion   given yang mengonversi sebuah `S16` menjadi `F32`
-+     entry .S8Conversion   `Widening[S8]`
-+     entry .s8Conversion   given yang mengonversi sebuah `S8` menjadi `F32`
-+   entry .F16   bilangan titik mengambang IEEE 16-bit, disimpan sebagai bit-bitnya; lihat `hypotenuse.F16`
-+     detail
-+         Objek pendamping tipe opaque `F16`, yang diekspor bersamanya ke paket `hypotenuse`.
-+     entry .Min   -65504, nilai hingga yang paling negatif
-+     entry .Max   65504, nilai hingga yang terbesar
-+     entry .widen   float yang merupakan sebuah `F16`, secara eksak
-+     entry .narrow   `F16` yang terdekat dengan sebuah float atau double, yang genap di antara dua yang sama dekatnya
-+     entry .after   `F16` berikutnya di atas sebuah `F16`
-+     entry .before   `F16` berikutnya di bawah sebuah `F16`
-+     entry .unit   jarak dari sebuah `F16` ke `F16` berikutnya yang magnitudonya lebih besar
-+     entry .Addition   instans `F16 + F16`, sebuah objek singleton
-+     entry .Subtraction   instans `F16 - F16`, sebuah objek singleton
-+     entry .Multiplication   instans `F16 * F16`, sebuah objek singleton
-+     entry .Division   instans `F16 / F16`, sebuah objek singleton
-+     entry .Negation   instans prefiks `-` untuk `F16`, yang membalik bit tanda
-+     entry .addable   `F16 + F16`, objek `Addition` menurut tipe singleton-nya
-+     entry .subtractable   `F16 - F16`, objek `Subtraction` menurut tipe singleton-nya
-+     entry .multiplicable   `F16 * F16`, objek `Multiplication` menurut tipe singleton-nya
-+     entry .divisible   `F16 / F16`, objek `Division` menurut tipe singleton-nya
-+     entry .negatable   prefiks `-` pada sebuah `F16`, objek `Negation` menurut tipe singleton-nya
-+     entry .Widening   konversi ke `F16` yang juga membawa aritmetika sebuah `F16` dengan operand tersebut
-+       entry #Addition   `F16 + right`, dengan mengonversi operand kanan terlebih dahulu
-+       entry #Subtraction   `F16 - right`
-+       entry #Multiplication   `F16 * right`
-+       entry #Division   `F16 / right`
-+     entry .addableWidening   `F16 + right` untuk setiap `right` yang memiliki `Widening`
-+     entry .subtractableWidening   `F16 - right` untuk setiap `right` yang memiliki `Widening`
-+     entry .multiplicableWidening   `F16 * right` untuk setiap `right` yang memiliki `Widening`
-+     entry .divisibleWidening   `F16 / right` untuk setiap `right` yang memiliki `Widening`
-+     entry .orderable   perbandingan IEEE dua `F16` untuk `<`, `<=`, `>`, `>=`, `min`, dan `max`
-+     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)`, atau `F16(sign, exponent: B8, mantissa: B16)`
-+     entry .ByteConversion   `Widening[Byte]`
-+     entry .byteConversion   given yang mengonversi sebuah `Byte` menjadi `F16`, secara eksak
-+     entry .U8Conversion   `Widening[U8]`, menurut nilai tak bertandanya
-+     entry .u8Conversion   given yang mengonversi sebuah `U8` menjadi `F16`
-+     entry .S8Conversion   `Widening[S8]`
-+     entry .s8Conversion   given yang mengonversi sebuah `S8` menjadi `F16`
-+   entry .B64   pola 64-bit: pergeseran, rotasi, mask, dan pengalamatan bit, tetapi tanpa aritmetika; lihat `hypotenuse.B64`
+@ 0 12 0 108f51c96cf33e470739fe9ec144d60a
++       Tidak untuk digunakan langsung: objek ini ada agar makro-makro tersebut memiliki tempat
++       yang stabil.
++   entry .bin   makro di balik `bin"…"`: memvalidasi digit dan men-splice sebuah `Byte`, `Short`, `Int`, atau `Long`
++   entry .hex   makro di balik `hex"…"`: memvalidasi digit dan men-splice sebuah array byte beku
++   entry .parseU64   mengurai digit literal `U64` pada waktu kompilasi, melalui `FromDigits`
++   entry .parseS64   mengurai digit literal `S64`
++   entry .parseU32   mengurai digit literal `U32`
++   entry .parseS32   mengurai digit literal `S32`
++   entry .parseU16   mengurai digit literal `U16`, berhenti jika di luar jangkauan
++   entry .parseS16   mengurai digit literal `S16`, berhenti jika di luar jangkauan
++   entry .parseU8   mengurai digit literal `U8`, berhenti jika di luar jangkauan
++   entry .parseS8   mengurai digit literal `S8`, berhenti jika di luar jangkauan
++   entry .commensurable   makro di balik `Commensurable.numeric`: menulis ulang `(a < x) < b` menjadi `a < x && x < b`

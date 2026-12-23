@@ -1,8 +1,4 @@
 jiku 2 language
 
-@ 0 4 0 19c161143d52091f0da045a48d193644
-+ 所有被发现的内容都会被记入文档。
-+ 从 `execute` 块返回的 `Status` 出现在 *Exit status* 之下，在前导部分中读取的环境变量出现在 *Environment* 之下。
-+ 发现过程无法提供的描述，例如环境变量的含义或示例调用，通过 `Manpages.Manual` 添加：
-
-% 0 3 0 1176ced37c0a50f4010d31a996beea61
+@ 0 2 0 04cdc375990342ca10a42cb36e595724
++ 所有内容都来自 `soundness` 包，另外还需要入口点所需的几个选择：

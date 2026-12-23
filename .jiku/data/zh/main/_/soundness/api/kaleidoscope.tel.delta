@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 10 0 04a7a8ef51171eb307dcdf233c45eeb1
++     正则表达式以其**引擎**作为 `Form` 来打标签，即 `Regex in JavaBaseRegex` 或 `Regex in Re2`，由该形式对应的 `Regex.Engine` 类型类执行匹配。
++     默认引擎是 `JavaBaseRegex`，即平台的 `java.util.regex`，它的回溯接受其语法的所有构造，但在病态的模式和输入上可能耗费指数级时间。
++     `Re2` 是 praxinoscope 的自动机引擎，其匹配时间与输入呈线性关系，并拒绝自动机无法表达的构造（反向引用、环视、占有量词、原子组），对字面量而言在编译时就拒绝。
++     字面量的引擎通过从 `regexBackends` 包中按名称导入一个 `Regex.Backend` given 来选择，因为 `import soundness.*` 不导入任何 given；运行时构建的 `Regex` 用 `Regex#re2` 重新打标签。
+
+@ 0 8 0 015732e6ebb8e9ca0d0c9c77e90593db
++     在 `r"…"` 内部，反斜杠就是反斜杠——只适用正则表达式自身的转义，因此字面括号写作 `r"\("`——而 `$` 要写成 `$$` 才表示其本身。
++     无法解析的模式是编译错误，它指明原因并指向出错的字符，_↯/s.34.1.1 the regular expression could not be parsed because a capturing group was not closed_；后面没有组的 `$name` 则是 _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_。
++     在 `regexBackends.re2` 下，模式还会对照 RE2 子集进行检查，因此反向引用或环视会在编译时被拒绝，而不是在首次使用时。
+
+@ 0 7 0 05003d65a1417e86079619438d5a6a48
++       对于两者都接受的每个模式，两种引擎在哪些输入匹配、匹配在何处开始和结束、以及每个捕获组绑定什么方面完全一致。
++       它们的区别在于接受什么：`java.util.regex` 接受反向引用、环视、占有量词和原子组，并可能在病态模式上耗费指数级时间；RE2 在编译时拒绝这些构造，其时间与输入呈线性关系，并且还在 `Regex in Re2` 上提供 `subsumes` 和 `intersects` 分析。
++       该导入与其他导入一样具有作用域，因此文件中的一个代码块可以使用 RE2，而其余部分保持默认。
+
+@ 0 5 0 114367b99347102915e6556d8e77c64f
++   entry .apply   将一个文本解析为供 `java.util.regex` 引擎使用的正则表达式
++       `Regex(text)` 即 `Regex.parse(List(text))`：结果是没有捕获组的 `Regex in JavaBaseRegex`；文本无法解析时，则通过 `Tactic[Regex.Error]` 抛出 `Regex.Error`。
++       对于编写代码时就已知的模式，`r"…"` 会改为在编译时检查它。
+
+@ 0 17 0 1fff1750d09822de10b3125de4c167b7
++       解析器拒绝未闭合的组、多余的 `)`、空字符类 `[]`、格式错误的 `{n,m}` 重复、
++       小于最小值或等于零的最大值，以及重复组内的捕获组（`Uncapturable`），
++       后者无法绑定一组固定的变量。
++       之后 `r"…"` 宏用 `java.util.regex.Pattern` 检查整体，
++       并将任何进一步的拒绝报告为 `InvalidPattern`；`parse` 本身不做这种检查。
++   entry .unsafeFrom   从已知可解析的各部分构建正则表达式，没有错误通道
++       `Regex.unsafeFrom(parts)(using Unsafe)` 是丢弃了 `Regex.Error` 的 `parse`，
++       用于宏已经验证过的部分：`r"…"` 提取器在每次匹配时调用它。
++       已擦除的 `Unsafe` 令牌表明，是调用者而非类型系统断言这些部分有效；无法解析的部分会抛出异常。
++   entry .makePattern   将组树渲染回模式文本，为其组命名或只加上普通括号
++       `#capturePattern` 背后的渲染器：遍历 `todo`（`pattern` 中从偏移量 `last` 到 `end` 的组），
++       用括号包裹每个组——`named` 为真时是带名称的 `(?<gN>…)`，`index` 递增计数，
++       为假时是普通的 `(…)`——带量词的组还会再加一对内层括号。
++       返回下一个组索引和渲染后的文本。
++       它是公开的，供引擎使用；程序应改为读取 `#capturePattern`。
++   entry .Engine   匹配给定 `Form` 的 `Regex` 的类型类：`java.util.regex` 或 RE2

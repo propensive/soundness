@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 049f466d9bc41c92157822a5f6d6ffb8
++ Adı verilen Unicode karakteri çözümlenemediğinde, Hieroglyph'in `char"…"` makrosu
++ tarafından derleme zamanında bildirilir.

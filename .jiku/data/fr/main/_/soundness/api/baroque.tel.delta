@@ -1,0 +1,8 @@
+jiku 2 language
+
+% 0 1 0 035b00de3f7f360d1034608b0490cff8
+
+@ 0 3 0 0f5a7f43bf32139c12948591834a2e6a
++       Un given inline pour toute composante qui est `Showable`, `Zeroic`, `Discernible`, `Commensurable`
++       avec elle-même et `Negatable`. Une partie imaginaire nulle affiche la partie réelle seule, une
++       partie réelle nulle affiche `3ℐ`, et une partie imaginaire négative s'écrit avec un moins : `1 - 3ℐ`.

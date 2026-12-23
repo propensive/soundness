@@ -1,62 +1,7 @@
 jiku 2 language
 
-@ 0 59 0 0f1678759d74c12617d09c5865554e24
-+   entry .Display   seberapa banyak antarmuka milik peramban sendiri ditampilkan di sekeliling aplikasi
-+     detail
-+         `Fullscreen`, `Standalone`, `MinimalUi`, atau `Browser`, yang ditulis dalam manifes sebagai
-+         `fullscreen`, `standalone`, `minimal-ui`, dan `browser`.
-+     entry .showable   menampilkan `Display` sebagaimana manifes menuliskannya
-+   entry .Strategy   bagaimana worker menjawab sebuah permintaan: dari cache-nya, dari jaringan, atau keduanya
-+     detail
-+         Enum dengan empat case:
-+
-+         ```tabular
-+         column  Case
-+         column  Menjawab
-+         row  `CacheFirst`  dari cache, jika ada di sana; jika tidak, dari jaringan
-+         row  `NetworkFirst`  dari jaringan; dari cache jika jaringan tidak dapat dijangkau
-+         row  `Refreshing`  dari cache seketika, jika ada di sana, sementara jawaban jaringan diambil dan disimpan untuk kali berikutnya; dari jaringan jika cache tidak memiliki apa pun
-+         row  `NetworkOnly`  tidak ada: worker menyerahkan permintaan itu kepada peramban, dan tidak menyimpan apa pun
-+         ```
-+
-+         Jawaban dari jaringan disimpan dalam cache hanya jika berhasil.
-+         Sebuah strategi hanya berlaku untuk permintaan `GET` ke origin milik
-+         aplikasi itu sendiri; permintaan lain diserahkan kepada peramban.
-+     entry .showable   menampilkan `Strategy` sebagai `cache-first`, `network-first`, `refreshing` atau `network-only`
-+   entry .manifestPath   tempat manifes disajikan: `/manifest.webmanifest`
-+   entry .workerPath   tempat service worker disajikan: `/worker.js`
-+       Akar, karena sebuah worker hanya mengendalikan halaman-halaman di bawah path tempat ia dimuat.
-+   entry .registrationPath   tempat skrip yang mendaftarkan worker disajikan: `/register.js`
-+   entry .iconPath   tempat sebuah ikon disajikan: `/icon-<width>.png`
-+   entry #name   nama aplikasi
-+   entry #short   nama yang lebih pendek, untuk tempat yang sempit
-+   entry #description   kegunaan aplikasi
-+   entry #start   halaman tempat aplikasi yang terpasang dibuka
-+   entry #display   seberapa banyak antarmuka peramban ditampilkan; `Standalone` kecuali ditentukan
-+   entry #theme   warna antarmuka peramban di sekeliling aplikasi
-+   entry #background   warna yang ditampilkan selagi aplikasi dimuat
-+   entry #icons   ikon-ikon aplikasi, masing-masing sebuah gambar PNG, dibedakan menurut lebarnya
-+   entry #offline   path-path yang disimpan worker saat dipasang, untuk dijadikan jawaban ketika tidak ada jaringan
-+       Masing-masing diambil dan disimpan sendiri-sendiri: yang tidak
-+       dapat diambil dilaporkan di konsol worker, dan sisanya disimpan.
-+   entry #version   versi aplikasi: versi baru memiliki cache baru, dan menghapus cache-cache lama
-+       Cache itu dinamai `<name>-<version>`. Ketika worker versi baru mengambil alih, ia menghapus
-+       setiap cache yang dinamai menurut aplikasi itu dan versi lain, dan tidak yang lain.
-+   entry #pages   strategi untuk halaman yang dinavigasi; `NetworkFirst` kecuali ditentukan
-+   entry #assets   strategi untuk permintaan lain apa pun; `CacheFirst` kecuali ditentukan
-+   entry #strategies   path-path yang memiliki strategi tersendiri
-+       Sebuah strategi berlaku untuk path-nya dan untuk setiap path di bawahnya.
-+       Bila beberapa berlaku, yang path-nya terpanjang yang menentukan.
-+   entry #manifest   manifes aplikasi web, sebagai JSON yang dibaca peramban
-+   entry #registration   skrip yang dijalankan halaman untuk mendaftarkan service worker
-+   entry #worker   service worker
-+       Ketika dipasang, worker menyimpan manifes, ikon, dan path-path `#offline` dalam cache
-+       yang dinamai menurut aplikasi dan versinya, dan ketika mengambil alih, ia menghapus
-+       cache versi-versi sebelumnya. Setelah itu, worker menjawab setiap permintaan `GET` ke
-+       origin milik aplikasi itu sendiri menurut `Pwa.Strategy` path-nya: yang ada di
-+       `#strategies`, atau jika tidak, `#pages` untuk navigasi dan `#assets` untuk yang lain.
-+   entry #head   apa yang disertakan sebuah halaman dalam head-nya untuk bergabung dengan aplikasi
-+       Tautan ke manifes, dan skrip pendaftaran.
-+   entry #serve   menjawab permintaan atas sebuah bagian aplikasi, dan menyerahkan permintaan lain kepada argumennya
-+       Manifes disajikan sebagai `application/manifest+json`, kedua skrip sebagai
-+       `text/javascript`, dan setiap ikon sebagai `image/png`.
+@ 0 4 0 11a0d44601862de01e2e3abf4f622e1b
++     Set sumber intinya, `querencia.core`, ditujukan untuk JVM dan Scala.js (bukan Scala
++     Native, karena pustaka HTML yang menjadi dasarnya memuat sumber daya classpath saat waktu
++     eksekusi). Semuanya diekspor ke payung `soundness`, tempat `document`, `window`, `worker`, dan
++     `promise` diekspor sebagai nama tingkat atas.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0964e737e9c6ca961938c69ae6fb5817
++ Verifica il percorso della risorsa (relativo alla radice del classpath) e che la risorsa sia inclusa
++ nell'artefatto di build.

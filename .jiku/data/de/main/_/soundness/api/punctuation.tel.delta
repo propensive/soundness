@@ -1,0 +1,29 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     Alles außer `markdownPrintable` wird in das Umbrella `soundness` exportiert. Die Auswahlpakete — `formatting`,
++     `construables`, `teletypeFormattables` und `formattables` — enthalten Givens, die über den Namen importiert
++     werden, da `import soundness.*` (wie jeder Wildcard-Import) keine Givens importiert; die Givens, die ein Leser
++     ohne Import braucht, etwa `Markdown.Formatting.unbounded` und `MarkdownPalette.default`, liegen in
++     Begleitobjekten und werden über den impliziten Geltungsbereich aufgelöst.
+
+@ 0 3 0 1bf33225330d0ad2155ab9e2c5f60223
++       Es ist ein Given auf oberster Ebene statt eines Members eines Begleitobjekts, weil sein
++       Subjekt, `Printable`, und sein Thema beide anderswo beheimatet sind; daher wird es über den
++       Namen importiert: `import punctuation.markdownPrintable`.
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 10 0 0eea715aa89d6e4413b67aa97072730e
++       column  Feld
++       column  Färbt
++       column  Standard
++       row  `#heading`  Überschriftentext und die Linien unter Überschriften der Ebenen 1 und 2  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  Linktext  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  den Vordergrund eines Code-Spans  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  den Hintergrund eines Code-Spans  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  das `▎` neben einem Blockzitat  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  einen thematischen Umbruch  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  Listenmarker, Überschriftenpräfixe, Bildbeschriftungen, Inline- und Block-HTML sowie nicht hervorgehobene Codeblöcke  `Chroma(0x80, 0x80, 0x80)`

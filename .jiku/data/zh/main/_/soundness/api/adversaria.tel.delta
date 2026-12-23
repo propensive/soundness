@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 1 0 1f51ebc091e08b2814e823f8c903b9ab
++ info   以类型类实例形式读回的静态注解，以及按名称访问的字段，全部在编译时解析
+
+@ 0 5 0 0549df9ca20bb05006ef1e417642d0f8
++     本库只有一个源集 `adversaria.core`，适用于所有平台；`adversaria.examples` 组件存放测试夹具，不会发布。
++     几乎一切都导出到 `soundness` 总括包，实例以 given 形式放在类型类的伴生对象中，因此除 `soundness.*` 外无需任何导入。
++     `annotatedFields` 和 `typeAnnotation` 没有导出，需从 `adversaria` 导入。
+
+@ 0 17 0 035181d7723b41a2020cd9688622596e
++   entry #names   类型符合实例 `Result` 的字段的名称，按声明顺序
++   entry #select   所指名字段的值
++       `select(entity, name)` 通过生成的访问器读取该字段。
++       名称必须是 `#names` 之一；其他名称会在运行时因缺少键而失败，因此对来自程序外部的名称，应先检查 `#names`（或使用 `#members`）。
++   entry #values   每个此类字段的值，按声明顺序
++   entry #lens   指向所指名字段的 panopticon `Lens`，若无法写入则为 `Unset`
++       当名称不是字段、不是主构造器的参数，或其类型比 `Result` 更窄时，结果为 `Unset`。
++       透镜用主构造器重建记录，替换其中一个字段。
++       作为光学组件，它可以与任何其他光学组件组合。
++   entry #update   替换了所指名字段的记录副本，若无法写入则为 `Unset`
++       `update(entity, name, value)` 就是应用 `lens(name)`，因此它在与 `#lens` 相同的情形下为 `Unset`。
++   entry #modify   对所指名字段应用一个函数后的记录副本，或 `Unset`
++       `modify(entity, name)(lambda)`：`fields.modify(letters, t"gamma")(_*10)`。
++       在与 `#lens` 相同的情形下为 `Unset`。
++   entry #members   每个此类字段，以从名称到值的映射表示
+
+% 0 1 0 0d5ebdac028c558e1badb181235b31fc
+
+% 0 1 0 0b78020fddf1ed8d1c9dff67b41b118c

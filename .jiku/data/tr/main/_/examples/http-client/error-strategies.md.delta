@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 028c37001cbc996e1a340bf27cfe8642
++ Örnek ağ gerektirdiğinden derlenir, ancak çalıştırılmaz.
++ [Hatalar](../../soundness/modules/http-client.md#errors) üç hatayı,
++ [Bir strateji seçmek](../../soundness/modules/errors.md#choosing-a-strategy) ise onları karşılamanın
++ yollarını anlatır.

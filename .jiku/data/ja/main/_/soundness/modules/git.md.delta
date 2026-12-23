@@ -1,9 +1,16 @@
 jiku 2 language
 
-@ 0 2 0 100a258910a5a7f21ae25d6a74be12aa
-+ `log` はコミットを新しいものから順にリストとして返す。
-+ それぞれはハッシュ、作成者、親、メッセージを持つ `Git.Commit` である。
-+ このリストは `Stale` である。
-+ それがたどるブランチは動くかもしれないからである：
+@ 0 6 0 15e41929b4e00a5e087ae76cf6fde2e5
++ column  バックエンド
++ column  動作の仕方
++ column  リモートへの到達
++ column  選ぶべき場合
++ row  `gitBackends.commandlineGit`  `git` コマンドを実行する  `git` と同じように  git 自身の振る舞いをすべて求める場合：フック、フィルター、認証情報ヘルパー、サブモジュール
++ row  `gitBackends.soundnessGit`  git の形式を直接読み書きする  トランスポートを通じて：`SmartHttp`、`SshCommand`  `git` に依存しない場合
 
-% 0 1 0 121393594c97df22190214b83e6ef500
+@ 0 5 0 04c0a220653938ae14e13f9ea7c71f47
++ column  方式
++ column  署名者
++ column  検証者
++ column  駆動するもの
++ row  SSH  `SshKeygen.Signer(key)`  `SshKeygen.Verifier(allowedSigners)`  `ssh-keygen -Y`。`gpg.format = ssh` で git が行うのと同じ

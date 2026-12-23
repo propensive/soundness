@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 4 0 06e03b2d9233f08a189278c38a30a029
++ Dinamik olarak adlandırılmış girdilerden bir değer oluşturur ve bir `applyDynamicNamed`
++ gerçekleştirimine karşılık gelir. Diğer fabrikalar dinamik adlı parametreler kullanabilse de
++ `make`, dinamik olmayan başka bir `apply` metodunun zaten var olduğu yerde
++ kullanılır.
+
+@ 0 3 0 159b22ee240943d305653be01912ae10
++ Yalnızca `wisteria.ProductDerivation.construct` için ayrılmıştır. Bu, derleme zamanı
++ tür sınıfı türetmesinde kullanılan bilinçli bir özel durumdur ve genel fabrika adlandırma
++ düzenini izlemez.
+
+@ 0 2 0 1b83ff4c693ffb10033ffaec630d0601
++ Önek bir işarettir, bir izin değil. Bir güvencenin burada sona erdiğini söyler; bu, bunun neden
++ sağlam olduğuna ilişkin bir gerekçenin sonu değil, başlangıcıdır.

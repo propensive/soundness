@@ -1,16 +1,79 @@
 jiku 2 language
 
-@ 2 1 0 0da05a0dad65bb121572746dc620bf0c
-+ entry .transplant   いくつかのパッケージのクラスを、別の親の下で新たに定義するクラスローダーを作る
+@ 0 3 0 15bdc288e929bf4303561adbf668b2f6
++     `ClassRef` を除くすべてが `soundness` アンブレラにエクスポートされ、
++     `classloaders` 選択パッケージはアンブレラ自身のものと合併されるので、
++     利用者は `import soundness.*` と書いてから、クラスローダーを一つ名前でインポートする。
 
-% 3 1 0 15f9758e8c9c6ef60c39144d267daeb3
+@ 0 4 0 128c543262f06c8e0647bbc27cbf8958
++       クラスパス上のパスは、ルートの接頭辞のない `/` 区切りのテキストとしてエンコードされ、各セグメントは `.Rules` に従う：`/` を含まず、
++       空のテキスト、`.`、`..` のいずれでもない。したがって `META-INF` もセグメントである。
++       パスはスコープ内に与えられた `Classloader` を通じて読まれ（`.streamable`）、
++       そのローダーがそれを持っていなければ `Classpath.Error` を発生させる。
 
-@ 4 7 0 01c38f40d2ff058a15f4d9ad9c6489fd
-+       `Classloader` に対する JVM 専用の拡張である。`loader.transplant(List(t"verona"), parent)` は、パッケージ `verona` とそのサブパッケージのすべてのクラスを `loader` がリソースとして提供するバイト列から定義し、それ以外のすべてのクラスを `parent` から取るクラスローダーを与える。
-+       それらのパッケージのクラスは、`parent` が同じ名前で持つどのクラスよりも優先され、それぞれ最初に必要になったときに読まれる。
-+       それらのパッケージの一つにあるリソースはパッケージとともに移り、`resources` で名指されたものも同様である。`loader` のそれ以外のリソースは見えない。
+@ 0 26 0 0deb104982c140200d145ecae1f0a61e
++   entry .Plane   クラスパスのパスのプレーン型：`Classpath` そのもの
++   entry .Rules   クラスパスのパスのセグメントが何であってよいか
++       セグメントは `/` を含んではならず、空のテキスト、`.`、`..` であってはならない：区切りの間のそれ以外のテキストはどれもリソースの名前であり、
++       `META-INF` や `3rd-party.txt` もそうである。
++       規則を破るパスは、`Path.Error` でデコードに失敗する。
++   entry .nominative   クラスパスのパスを `.Rules` に従わせる given
++   entry .radical   クラスパスのルートをテキストからどう読み、テキストにどう書くか
++       ルートは空のテキストとしてエンコードされるので、パスは `/scala/Option.class` と読める。
++       デコードは `/` で始まるテキストだけを受け入れ、それ以外は `Path.Error(InvalidRoot)` で失敗する。
++   entry .filesystem   `Filesystem` としてのクラスパス：`/` で区切られ、ルートは一つ
++       名前は `Java classpath` で、区切り文字は `/`、
++       自身と親のセグメントは `.` と `..` であり、ルートは一つなので、クラスパス上のパスは常に絶対パスである。
++   entry .Directory   任意のパス型から `Classpath.Entry.Directory` を作る
++       `Classpath.Directory(path)` は、
++       `Abstractable across Paths to Text` である任意の値（galilei の `Path` やテキスト）を受け取り、それに対するディレクトリのエントリーを作る。
++   entry .Jar   任意のパス型から `Classpath.Entry.Jar` を作る
++       `Classpath.Jar(path)` は、
++       `Abstractable across Paths to Text` である任意の値を受け取り、それに対する JAR のエントリーを作る。
++   entry .streamable   スコープ内の `Classloader` を通じて、`Path on Classpath` をバイト列として読む
++       クラスパスのパスを `read[Data]`（あるいは `read[Text]`、またはストリームからデコードできる任意の型）で読めるようにする given。
++       `Classloader` の given と `Tactic[Classpath.Error]` が必要であり、
++       クラスローダーがリソースを持っていないときにそのエラーが発生する。`Tactic[Truncation.Error]` も必要である。
++   entry .source   `Credit` で計量されるストリームとして `Path on Classpath` を読む
++       `.streamable` と同じだが、スコープ内に `Buffering` を置き、
++       リソースを一度にではなく、ストリームとして遅延して読む。
++   entry .Entry   クラスパスの一つのエントリー：ディレクトリ、JAR、URL、Java ランタイム
 
-@ 12 4 0 18f8525967787a7110fbc7ccf828d17e
-+       これはコードを、リンクされるべき場所へ移す。移植されたパッケージのクラスは、`loader` が同じ名前で持つものではなく、`parent` が持つものを参照する。
-+       また、プログラムが単一の JAR であるとき、プログラムの一部に、残りから切り離された専用のコピーを与える。
-+       Anthology は、このようにして、Scala コンパイラをそれを呼び出すツールから切り離して実行する。
+@ 0 7 0 1c5502d4228246320cb902cf8a4efe2e
++         エラー `↯/s.67.1`：_the resource `path` was not on the classpath_。
++         スコープ内の `Classloader` がリソースを持っていないときに、`Resource` と `Path on Classpath` に対する `Streamable` の given が発生させる。
++         `cp"…"` のリソースはコンパイル時にコンパイラのクラスパスに対して検査されるので、実行時にこのエラーが出るのは、プログラムが別のクラスパスで起動されたことを意味する。
++     entry #resource   求められたパス
++   entry .Event   クラスローダーがリソースを読むときにログに記録するもの
+
+@ 0 1 0 1322e4f6dcefb4760732ce35e591decd
++ entry .Resource   `cp"…"` で名指され、コンパイル時に検査される、クラスパス上のリソース
+
+@ 0 9 0 02a08ff7d9f24e7d142b612db3c22468
++   entry .streamable   スコープ内の `Classloader` を通じて、`Resource` をバイト列として読む
++       リソースを `read[Data]`、`read[Text]`、
++       またはストリームからデコードできる任意の型として読めるようにする given。
++       `Classloader` の given と `Tactic[Truncation.Error | Classpath.Error]` が必要である。
++       `cp"…"` のリソースはコンパイル時に検査済みだが、実行中のプログラムのクラスローダーがそれを持っていないことはありうるからである。
++   entry .source   `Credit` で計量されるストリームとして `Resource` を読む
++       `.streamable` と同じだが、スコープ内に `Buffering` を置き、リソースを遅延して読む。
++   entry .nominable   リソースの名前：パスの最後のセグメント、またはルートに対しては `/`
++   entry #path   クラスパスのプレーン上のリソースのパス
+
+@ 0 4 0 1be4ec564584f0c202db9b2c5614ac37
++     クラスパスのパスは常に絶対パスなので、パスは `/` で始めるべきである。マクロは `/` のないものも許すが、`Classpath` プレーンはそのようなテキストをデコードしない。
++     補間子は `$` による埋め込みを取らない：パスはコンパイル時に検査されるので、リテラルでなければならない。
+
+@ 0 12 0 16dc7a3295ad1e720ba6f17e1272b0b2
++   entry .paths   `classpath + path`：ディスク上にあるものに従って、ディレクトリか JAR を加える
++       任意のパス型でクラスパスを拡張する `Addable` の given。
++       パスは `Path on Local` として読まれ、ディスク上にあるものによって分類される：ディレクトリ、
++       または存在しないパスは `Directory`、ZIP アーカイブは `Jar` であり、それ以外のファイルは `Io.Error` である。
++       すでにあるエントリーならクラスパスは元のままである。スコープ内に `Tactic[Path.Error]`、
++       `Tactic[Io.Error]`、`DereferenceSymlinks` ポリシーが必要である。
++   entry #entries   検索順に並び、URL を除くように型付けされたエントリー
++   entry #entrySet   `+ path` が行う所属の確認のための、集合としてのエントリー
++   entry #apply   プラットフォームの区切り文字を使った、`java.class.path` のテキストとしてのクラスパス
++       `path.separator` プロパティのために、スコープ内に `System` が必要である。
++       `Directory` と `Jar` のエントリーは順に連結される。
++       プロパティにはそれを表す綴りがないので、`JavaRuntime` は捨てられる。

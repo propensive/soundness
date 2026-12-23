@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 3 0 061f4b5db43f26620f8bb2e80f35d5ad
++     Kütüphane, JVM, Scala.js ve Scala Native için derlenen tek kaynak kümesi `monotonous.core`'dur.
++     Her şey `soundness` şemsiyesine dışa aktarılır ve `alphabets` ve `performanceTuning` paketleri şemsiyenin kendi
++     paketleriyle birleşir.
+
+@ 0 23 0 1010c495b574fb4b08a0ac628624c26b
++   entry .serialization     baytları bir aşama olarak bir alfabeden akıtır, metin verir
++       `via(alphabet)`'ın bir `Stream[Data] over Credit`'i bir `Stream[Text] over Credit`'e
++       serileştirmesini sağlayan `Ductile` given'ı. Talep, tabanın tam aritmetiğiyle çevrilir; böylece
++       aşağı akıştan 1024 onaltılık karakter için gelen bir istek, yukarı akıştan 512 bayt ister;
++       alfabenin dolgusu varsa, dolgu akış bittiğinde yazılır.
++   entry .deserialization   metni bir aşama olarak bir alfabeden akıtır, bayt verir
++       `via(alphabet)`'ın bir `Stream[Text] over Credit`'i bir `Stream[Data] over Credit`'e seri
++       durumdan çıkarmasını sağlayan `Ductile` given'ı. Alfabede olmayan bir karakter için bildirilen bir `Tactic[Serialization.Error]`
++       gerektirir ve örnek bu taktiği yakalar. Öbekler arasında bölünen
++       gruplar ve dolgu karşıya taşınır.
++   entry .apply        `Alphabet("…", padding)`: bir dize literalinden alfabe; boyutu ve karakterleri derleme zamanında denetlenir
++       Üçüncü bir argüman `#tolerance` değerini verir. Kodlama beklenen türden alınır
++       ya da `Alphabet[Hex]("…", false)` biçiminde yazılır.
++   entry #chars        değer sırasıyla kodlamanın karakterleri, ardından varsa dolgu karakteri
++   entry #bits         her karakterin taşıdığı bit sayısı, kodlamadan: `Hex` için 4, `Base64` için 6
++   entry #padding      çıktının `#chars`'ın son karakteriyle tam bir gruba doldurulup doldurulmadığı
++   entry #tolerance    seri durumdan çıkarırken kabul edilen, temsil ettikleri değerlere eşlenmiş ek karakterler
++       Katı bir alfabe için boştur. Toleranslı bir alfabe için genellikle diğer harf büyüklüğündeki katı
++       alfabenin tersidir; `hexUpperCase`'inki `hexStrictLowerCase.inverse` olduğu gibi.
++   entry #apply        sıfırdan başlayarak bir değerin karakteri
++   entry #invert       bir karakterin değeri ya da verilen konumda bir `Serialization.Error`
++       `alphabet.invert(position, char)` karakteri `#inversions` içinde arar; değeri olmayan bir karakter
++       `Serialization.Error(position, char)` bildirir, bu yüzden bir
+
+@ 0 32 0 1dd4a0833c594f5811ba2668c198589a
++   entry .binaryStandard               ikilik: `0` ve `1`
++   entry .quaternaryStandard           dört tabanı: `0123`
++   entry .quaternaryDnaNucleotide      DNA nükleotitleri olarak dört tabanı: `ATCG`
++   entry .octalStandard                sekizlik: `0`'dan `7`'ye basamaklar, dolgusuz
++   entry .hexStrictUpperCase           büyük harfle onaltılık, yalnızca büyük harf okur
++   entry .hexStrictLowerCase           küçük harfle onaltılık, yalnızca küçük harf okur
++   entry .hexUpperCase                 büyük harfle onaltılık, her iki büyüklüğü okur
++   entry .hexLowerCase                 küçük harfle onaltılık, her iki büyüklüğü okur
++   entry .hexBioctal                   `01234567` basamakları ve `cjzwfsbv` harfleriyle "bioctal" onaltılık
++   entry .base32StrictUpperCase        büyük harfle RFC 4648 Base32, dolgulu, yalnızca büyük harf okur
++   entry .base32StrictLowerCase        küçük harfle RFC 4648 Base32, dolgulu, yalnızca küçük harf okur
++   entry .base32UpperCase              büyük harfle RFC 4648 Base32, dolgulu, her iki büyüklüğü okur
++   entry .base32LowerCase              küçük harfle RFC 4648 Base32, dolgulu, her iki büyüklüğü okur
++   entry .base32ExtendedHexUpperCase   büyük harfle RFC 4648 "base32hex" (`0`–`9`, `A`–`V`), dolgulu
++       Büyük harf yazar ve her iki harf biçimini de okur.
++   entry .base32ExtendedHexLowerCase   küçük harfle RFC 4648 "base32hex" (`0`–`9`, `a`–`v`), dolgulu
++       Küçük harf yazar ve her iki harf biçimini de okur.
++   entry .base32ZBase32                z-base-32, insan odaklı sıralama, dolgulu
++   entry .base32ZBase32Unpadded        z-base-32, dolgusuz
++   entry .base32Geohash                Geohash alfabesi, dolgusuz
++   entry .base32WordSafe               sözcük oluşturmaktan kaçınan sözcük güvenli alfabe, dolgusuz
++   entry .base32Crockford              Crockford'un Base32'si, dolgusuz, `O`'yu `0`, `I` ve `L`'yi `1` olarak ve her iki büyüklüğü okur
++   entry .base64Standard               `+` ve `/` ile RFC 4648 Base64, `=` ile dolgulu
++   entry .base64Unpadded               `+` ve `/` ile RFC 4648 Base64, dolgusuz
++   entry .base64Url                    `-` ve `_` ile URL ve dosya adı güvenli Base64, dolgusuz
++   entry .base64Xml                    XML adları için `+` ve `-` ile Base64, `.` ile dolgulu
++   entry .base64Imap                   IMAP posta kutusu adlarının `+` ve `,` ile değiştirilmiş Base64'ü, dolgusuz
++   entry .base64Yui                    YUI kütüphanesinin `.` ve `_` ile Base64'ü, dolgusuz
++   entry .base64Radix64                OpenPGP'nin Radix-64'ü, standart alfabe, `=` ile dolgulu
++   entry .base64Bcrypt                 bcrypt'in önce `.` ve `/` gelen Base64'ü, dolgusuz
++   entry .base64Sasl                   SASL'ın `+` ve `,` ile Base64'ü, dolgusuz
++   entry .base64Uuencoding             uuencoding karakterleri, bir ters tırnak ve ardından `!`'ten `_`'ye, dolgusuz

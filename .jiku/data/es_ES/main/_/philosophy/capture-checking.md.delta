@@ -1,8 +1,13 @@
 jiku 2 language
 
-@ 0 5 0 1868812e84eb598416b5121d3182beb3
-+ La garantía cubre lo que el tipo registra, así que un tipo perezoso tiene que registrar lo que está
-+ esperando para ejecutar. Un `Chain` es una lista perezosa, y una cadena construida dentro de un
-+ bloque con `map` o `filter`, con una función que usa la capacidad del bloque, tiene un tipo que lo
-+ dice: es un `Chain[element]^{…}`, y no puede salir del bloque. Evalúe una cadena así dentro del
-+ bloque, con `to[List]` o `strict`, y lo que sale no retiene nada.
+@ 0 5 0 062f0e2acf6ba02b0fd9b59f1f801e0b
++ La comprobación de separación está activada en todas las bibliotecas, y las pruebas y los benchmarks
++ que renuncian a ella indican en cada caso un motivo, de modo que la garantía se comprueba en lugar
++ de documentarse. Esto es lo que permite ofrecer un diseño sin copias como una API corriente, en
++ lugar de como una insegura con una advertencia adjunta. El mismo análisis permite que un array, un
++ builder de mapas o un grafo los cambie en su sitio su único dueño, que es la [mutación
++ comprobada](checked-mutation.md).
+
+@ 0 2 0 0127316383f36db90b6e1f90547d8bbb
++ La comprobación de capturas no es gratuita, y los costes recaen sobre quien escribe el código, no
++ sobre quien lo lee.

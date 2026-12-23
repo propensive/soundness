@@ -1,19 +1,23 @@
 jiku 2 language
 
-@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
-+ Un backend dev'essere noto dove è scritto il suo ciclo, poiché decide il codice che viene
-+ generato. Un metodo che prende un `Simd.Backend` come parametro `using` non può passare la scelta
-+ a un ciclo nel suo corpo.
+@ 0 3 0 0be6b12953686e4b04fb50de38ab8841
++ Dove non c'è un vicino, perché si troverebbe prima del primo elemento del ciclo o
++ dopo l'ultimo, il vicino vale zero. Così il primo degli `steps` è la prima lettura
++ stessa. La distanza viene valutata una volta, prima del ciclo, ed è la stessa per ogni elemento.
 
-@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
-+ Ci sono due cicli che `adaptiveSimd` esegue di solito come ciclo ordinario. Uno è lo `sweep` di
-+ una corsia filtrata. Riunire gli elementi di un registro che vengono tenuti è una sola
-+ istruzione su alcuni processori e una lenta imitazione di essa su altri, e il ciclo ordinario
-+ è più veloce dell'imitazione.
-+ Dove un registro è largo 128 bit, gli elementi tenuti possono invece essere spostati da
-+ una permutazione cercata in base allo schema di quelli tenuti, e `adaptiveSimd` lo fa per
-+ lo `sweep` di elementi di 8 o 16 bit, dove è più veloce del ciclo ordinario.
-+ L'altro è un ciclo che tiene un totale progressivo: ogni totale
-+ dipende dal precedente, quindi un registro di totali richiede diverse istruzioni per essere costruito, e
-+ un elemento alla volta è più veloce. `jdkIncubatorVector` usa comunque la Vector API per
-+ entrambi.
+@ 0 5 0 145a9702c1af2144191ab1ec649f09b0
++ I bit di ciascun elemento di una corsia di interi si spostano con `<<`, `>>` e `>>>`, come
++ quelli di un `Int`: verso l'alto; verso il basso, conservando il segno; e verso il basso, riempiendo di zeri. `rotateLeft` e
++ `rotateRight` li fanno ruotare, e i bit che escono da un'estremità rientrano dall'altra, come
++ richiedono i passi di mescolamento degli hash. Il numero di posizioni è scritto nel ciclo, ed è minore
++ dell'ampiezza di un elemento; un byte o uno short ruota entro la propria ampiezza.
+
+@ 0 2 0 1e0216a078e220f3049916a144279ec9
++ Una tabella con meno di sedici voci vale zero oltre la fine, e solo una corsia di byte si
++ cerca in una tabella. La tabella è la stessa per ogni elemento.
+
+@ 0 4 0 00d90a430d0f17140d6a86a6f5ab3abd
++ Gli array di primitivi sono `Vectorizable` e `Updatable`. Cursori e stream di byte sono solo
++ `Vectorizable`: ciò che si è letto da essi non c'è più, quindi non c'è niente in cui scrivere, e un ciclo
++ che ci prova non compila. La seconda istanza si chiede solo dove un ciclo scrive, quindi a un
++ tipo che si può soltanto leggere basta la prima.

@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 08435cb7eb1faca90b5f0f4e1c540db3
++ # Los dependientes de un nodo
+
+@ 0 3 0 01f52c5877fbfe9d1cba71d4fa49305f
++ Un `Dag` guarda las dependencias de cada nodo, y no sus dependientes. Averiguar qué depende de un
++ nodo supone leer todas las aristas, y una consulta que cuesta tanto no compila hasta que se
++ reconoce el coste, o hasta que el grafo se pone en una forma que tiene la respuesta preparada.
+
+@ 0 2 0 0993bdcad8896e9a0947a785c8b6341e
++   label O un grafo congelado, que guarda ambas direcciones
++   highlight freeze  los dependientes están guardados, así que no se recorre nada

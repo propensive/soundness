@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 07d75cc69defcbf40be8be1b321e32a3
++   detail
++       Prend un nombre quelconque d'`Obstacle`s — un `Obstacle.Box` pour une barre ou une
++       légende, un `Obstacle.Line` pour chaque segment d'une ligne tracée, un `Obstacle.Disc`
++       pour un marqueur — et les ajoute à la disposition. Requiert l'`Arranger.Pass` que fournit
++       `arrange` ; seuls les appels de la première exécution comptent.

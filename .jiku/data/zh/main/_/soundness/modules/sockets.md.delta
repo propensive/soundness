@@ -1,7 +1,24 @@
 jiku 2 language
 
-@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
-+ 底层平台的套接字选项，例如 `SO_REUSEADDR`、keep-alive、缓冲区大小和超时，都是有类型的值，从作用域中收集。
-+ 每个选项只对支持它的传输层有效，而套接字只收集自己传输层的选项。
-+ 因此，在打开 UDP 套接字的作用域中存在仅适用于 TCP 的选项并不是错误：它不会被收集，对该套接字也没有任何作用。
-+ 标志是一个 given，按名称导入：
+@ 0 3 0 012635e66f0a662204a5edb1c691e3fb
++ 一些基于 UDP 的协议发出一个数据报，再收回一个：DNS 查询，或 NTP 请求。
++ 后端的 `exchangeUdp` 恰好做这件事，从一个临时端口发出，受作用域中 `Socket.Option.Timeout` 的限制。
++ 一个有类型的 DNS 客户端就构建在它之上。
+
+@ 0 16 0 00615b266f9056c904bd694632205984
++ column  选项
++ column  引入作用域的方式
++ column  传输层
++ column  用途
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP、UDP、域  必须无需等待 `TIME_WAIT` 结束即可重启的服务器
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP、UDP  一个端口上的多个套接字（取决于操作系统）
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  不能等待 Nagle 算法的协议
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  空闲连接上的 keep-alive 探测
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  向广播地址发送
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  接收程序自己的组播数据报
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP、UDP、域  接收缓冲区的大小
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP、UDP、域  发送缓冲区的大小
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP、UDP、域  限制阻塞等待的时长
++ row  `SO_LINGER`  `linger(seconds)`  TCP、域  关闭时为未发送数据等待多久
++ row  `IP_TOS`  `trafficClass(value)`  TCP、UDP  流量类别
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  组播数据报传播多少跳

@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     La bibliothèque est divisée en trois ensembles de sources :
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media` — `detectables.tarDetectable`, qui reconnaît une archive tar au nombre magique
++       `ustar` de son premier en-tête, comme le type de média `application/x-tar`.
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     Tout, sauf `TarEntryWriter`, est exporté vers le package parapluie `soundness`. Les trois givens de
++     la JVM sont de premier niveau (leur sujet, un type de chemin, appartient à une autre bibliothèque), et
++     sont exportés par leur nom ; ainsi `import soundness.*` les importe ; un programme qui importe seulement
++     `bitumen.*` doit les nommer (`import bitumen.tarPathOpenable`), car un import joker n'importe pas les
++     givens. La politique de `archive[Tar]` pour les liens symboliques est celle de galilei, choisie en
++     important par son nom `filesystemOptions.preserveSymlinks` ou `filesystemOptions.dereferenceSymlinks`.
+
+@ 0 1 0 03d34ee24d88577900ee232fc82dd098
++     entry .Reason   pourquoi une archive n'a pu être ni lue ni écrite : une énumération de quatorze cas
+
+@ 0 1 0 1c8b59e20c90d6720b38e34d28cf5df7
++       entry #number
++         info
++             le numéro de la raison, de `1` à `14`, qui devient le sous-numéro de l'erreur
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   un mode de permission Unix sous forme de onze bits nommés
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   un mode à partir de ses bits entiers : `UnixMode.from(493)` vaut `rwxr-xr-x`
++       Seuls les onze bits nommés sont lus ; le bit collant et les bits de type de fichier sont ignorés.
++   entry #setUid   le bit set-user-id, `04000`
++   entry #setGid   le bit set-group-id, `02000`
++   entry #ownerRead   le propriétaire peut lire, `0400` ; `true` par défaut
++   entry #ownerWrite   le propriétaire peut écrire, `0200` ; `true` par défaut
++   entry #ownerExec   le propriétaire peut exécuter, `0100`
++   entry #groupRead   le groupe peut lire, `040` ; `true` par défaut
++   entry #groupWrite   le groupe peut écrire, `020`
++   entry #groupExec   le groupe peut exécuter, `010`
++   entry #otherRead   tout le monde peut lire, `04` ; `true` par défaut
++   entry #otherWrite   tout le monde peut écrire, `02`
++   entry #otherExec   tout le monde peut exécuter, `01`
++   entry #int   le mode sous forme d'entier : la somme de ses bits

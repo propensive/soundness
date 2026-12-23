@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1fd520248e4b8e5900e4591a5a68b1d1
++ A sintaxe é a do próprio Scala. Numa macro:
+
+@ 0 1 0 0b3570934bef7b22131345cef02ab0b7
++ Sem os seus imports e givens, o rig `Jvm` é só isto:

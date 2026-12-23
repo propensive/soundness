@@ -1,28 +1,44 @@
 jiku 2 language
 
-@ 0 5 0 09f0b2b68181d039101171353d5c91d1
-+ As chaves precisam de ser literais: textos, números ou caracteres, cada uma dada uma só vez. Os
-+ valores podem ser quaisquer expressões. Um mapa fixo mantém as suas chaves pela instância de
-+ `Discernible` delas, como qualquer outro mapa faz, de modo que essa instância precisa de ser
-+ encontrada onde o mapa é escrito; e, como é consultada enquanto o código é compilado, precisa de
-+ ser uma que uma biblioteca fornece, não uma definida ao lado do mapa. Um mapa fixo é um `Map`
+@ 0 1 0 0d7e755b92cb42af0de65134a61e1f8f
++ padrão. A sua API é menor e faz três promessas:
 
-% 0 2 0 112fbca2c9f896d214869001cf349f68
+@ 0 1 0 142972246491c8af08bbf6811035deeb
++ `truncate` e `clear` encurtam-no. É lido com `size`, com `each` e com `at`, que recebe um ordinal
 
-% 0 1 0 0f2000610e1b785b09441c7ec05499f5
+@ 0 2 0 09853de4af378b0b0f006af74a2d35db
++ um como um `Optional` onde pode não haver nenhum. `sort()` e `order` rearranjam-no onde ele está,
++ pelo algoritmo de ordenação no âmbito, e não devolvem nada:
 
-@ 0 1 0 0a67834f195274cd19b2359b085a88ed
-+ O hash do mapa é calculado pelo `Discernible` das suas chaves, que tem de ser aquele com que o
+@ 0 2 0 0c4200ca0c121eed0b0e08e4384eeee9
++ `array()` dá os seus elementos como um novo array, e `copy` escreve-os num que já existe. Um buffer
++ que é esvaziado com `clear` mantém os arrays que tinha preenchido e preenche-os de novo, de modo que
 
-@ 0 1 0 0a401fe8edaab9350a43079a11aa2fd7
-+ distância da sua palavra até à primeira. Quaisquer outras chaves, entre elas textos e registos de
+@ 0 1 0 075f01099da8759f0d087e0ace110f4a
++ qualquer que seja o tamanho, porque a árvore do buffer torna-se simplesmente a sequência:
 
-@ 0 8 0 043d2be50f86aae406b6bed52fbd52e6
-+ Se isto é mais rápido depende do mapa. O ganho é maior quando as chaves costumam estar ausentes,
-+ já que um hash perfeito rejeita quase todas as chaves ausentes no seu primeiro slot, e para
-+ registos de vários campos, que uma tabela construída com `Map.build` tem de comparar campo a
-+ campo. Um mapa de textos ou de inteiros que costumam ser encontrados não é lido mais rápido, e
-+ pode ser lido mais devagar, do que a tabela que era originalmente; e um mapa de cem mil entradas
-+ ou mais é decidido pela memória que ocupa, não pelo seu hash. Meça antes de confiar nisso. Um
-+ mapa de quatro entradas ou menos, ou um cujas chaves não sejam mantidas por nenhuma instância que
-+ possa ser encontrada, é devolvido como estava.
+@ 0 1 0 0d739b82c0f9f3a301478e01a63f80da
++ elemento: as duas formas partilham uma única árvore, e uma parte dela só é copiada quando o
+
+@ 0 1 0 12620b67c311aba313a8e3d60a9280bd
++ Uma `Sequence` de `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte` ou `Boolean` mantém os seus
+
+@ 0 1 0 17b2ca10f4cbabf0188e4a7bc407428a
++ Nada precisa de ser escrito para isso, e uma sequência assim é igual a uma que contém os mesmos números
+
+@ 0 2 0 10846c539d3c793c125416cbdcb80f59
++ é conhecido nunca sofre boxing. O código que conhece os seus elementos apenas como um parâmetro de tipo
++ ainda lê uma sequência assim, e paga por um box de cada vez que o faz. Uma sequência ainda pode ser
+
+@ 0 1 0 11975370d01291a91c78bed1a988b82f
++ desmontam uma num padrão, que casa com uma sequência que tem um elemento:
+
+@ 0 2 0 12da104c6d8dd59b018385a2549e1be1
++ frente, o mais antigo, e remove-o. Como um `Buffer`, ela é mutável e mantida de forma exclusiva, e
++ mantém `Int` e os outros tipos primitivos sem boxing quando é criada onde o seu tipo de elemento é
+
+@ 0 1 0 10775b8648a915ae04cc580a90f42561
++ numa fila vazia é um erro, então um laço que esvazia uma pergunta antes pelo seu `size`. Uma fila é
+
+@ 0 1 0 1b306f980b8e8f8c131f87caf1bb543c
++ `stdlib` dá a sua forma da biblioteca padrão, que é uma cópia de uma `List`, e o `from` do objeto

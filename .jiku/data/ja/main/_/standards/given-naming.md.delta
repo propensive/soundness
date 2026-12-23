@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1bb66559b0e5080001fe24f7d428b6c5
++ 選択パッケージは、そのメンバーが果たす役割にちなんで名付ける。複数形の可算名詞（`strategies`、`stdios`、`filesystemBackends`、`probates`）か、不可算名詞（`formatting`、`highlighting`、`logging`）である。
++ 単数形の可算名詞には決してしない。`blockCipherMode` ではなく `blockCipherModes` である。
++ ファミリーの名前はグローバルである。別々のライブラリの同じ名前のブロックは `soundness` アンブレラで併合されるので、ファミリーはどこでも一つの役割を意味しなければならない。
+
+@ 0 1 0 01041941986fef6b0ea0871cd677f35f
++ row  `dateEndianness`  すべて

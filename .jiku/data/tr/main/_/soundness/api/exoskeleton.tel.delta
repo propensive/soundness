@@ -1,203 +1,22 @@
 jiku 2 language
 
-@ 0 12 0 13cf3800980747580f7214dbe4253647
-+       `Interpretable`, `Discoverable`, `Suggestible`, `Suggestion`, `interpreters`
-+       paketi ve `Effectful`/`Speculative` işaretçileri. Platformdan bağımsızdır.
-+     - `exoskeleton.core` — giriş noktaları ve executive modeli: `application`,
-+       `Application`, `Executive`, `Invocation`, `Entrypoint`, `Backstop` ile
-+       `backstops` ve `executives` (`directExecutive`) paketleri, `Help` ve `Install`.
-+     - `exoskeleton.completions` — yalnızca JVM ve Native: `Completion`, `Completions` (kabuk
-+       betikleri ve kurulumları), `execute`, `Execution`, `explain`, `helpTree`,
-+       `Pathname`, `pathnameDiscoverable`, `CliEvent` ve `executives.completionsExecutive`.
-+     - `exoskeleton.manpage` — `Manual`'ıyla birlikte `Manpages` ve `Help` üzerindeki `roff`
-+       genişletmesi.
-+     - `exoskeleton.rig` — şemsiye modülün olağan yüzeyinin parçası olmayan bir test düzeneği:
-+       `Enclave` bir uygulamayı daemon destekli bir yürütülebilir dosya olarak paketler, `Pane`
-+       ise sekme tamamlamasının gösterdiklerini doğrulamak için bir sözde terminalde ya da tmux
-+       oturumunda gerçek bir kabuğu sürer.
+@ 0 4 0 0b6e195c967500540189afad2df5f7f0
++     Neredeyse her şey `soundness` şemsiye modülüne aktarılır; `backstops`, `executives`
++     ve `interpreters` seçim paketleri de şemsiye modülün kendi paketleriyle birleşir. Kapsamdaki bir `Cli`
++     ayrıca bir `Environment`, bir `WorkingDirectory` ve bir `Stdio` sağlar; böylece bir
++     uygulamanın gövdesi bir değişkeni okumak, bir yolu çözmek ya da yazdırmak için başka içe aktarma gerektirmez.
 
-@ 0 69 0 18a2db147257c00b08925b2ede0ba451
-+   entry .prepare   `{admin} await` posta kutusunu sıfırlar: günlüğe yazılmış iletileri temizler ve yeni bir tetikleyici kurar
-+       Tamamlama executive'i beklemeden önce çağırır; posta kutusu sürecin geneline
-+       aittir, dolayısıyla aynı anda tek bir `await`'e hizmet edilir.
-+   entry .log   `{admin} await` posta kutusuna bir ileti ekler
-+       Daemon olarak çalışan bir uygulama buraya tanılama satırları yazabilir; bir sonraki
-+       `{admin} await` çağrısı `done` tetiklendiğinde bunları yazdırır.
-+   entry .done   bekleyen bir `{admin} await`'i serbest bırakır
-+   entry .await   `done` için en çok on saniye bekler, ardından günlüğe yazılan iletileri sırayla döndürür
-+       Kapsamda bir `Monitor` gerektirir. Zaman aşımı bir hata değildir: günlüğe ne yazıldıysa o döndürülür.
-+   entry #arguments   bu çağrının argümanları; her biri konumuyla birlikte bir `Argument`
-+       Bir `Completion` için bunlar, kabuğun belirteçlere ayırdığı biçimiyle komut adından sonraki argümanlardır;
-+       `Completion#fullArguments` ham `{completions}` isteğini saklar.
-+   entry #environment   çağrının ortam değişkenleri
-+       Bir daemon altında bu, yerleşik JVM'in değil *istemcinin* ortamıdır; bu yüzden
-+       `Completions.install` ve `Manpages.install`, `Environment`'larını
-+       `environments.javaBaseEnvironment`'tan değil `Cli`'dan alır.
-+   entry #workingDirectory   komutun çalıştırıldığı dizin
-+   entry #proceed   uygulamanın kendi gövdesinin çalışıp çalışmayacağı
-+       Executive çağrıyı zaten kendisi ele aldığında — tamamlama executive'inin
-+       `{admin}` alt komutları — `false`, olağan bir çalıştırmada `true`'dur.
-+   entry #login   komutu çalıştıran kullanıcı: kullanıcı adını ve biliniyorsa `UserId`'yi içeren bir `Login`
-+   entry #register   kodun bir bayrağa başvurduğunu, işleneninin `Discoverable`'ı ve yer tutucusuyla birlikte kaydeder
-+       Bir `Flag` ya da `Setting`'in her okunuşu bunu çağırır; dolayısıyla programın denetlediği bir bayrak,
-+       bir `Completion`'ın sunduğu bir bayraktır. `secret = true` olarak bildirilen bir bayrağa başvurulur ama hiç kaydedilmez.
-+       Bir `Invocation` üzerinde işlem yapmaz.
-+   entry #record   bir `execute` bloğunun döndürebileceği çıkış durumlarını kaydeder
-+       Bloğun sonuç türünden somutlaştırılan `Status.Admissible` listesiyle `execute` tarafından
-+       çağrılır; böylece bir `Completion` ve bir `Help` yoklaması durumları bloğu
-+       çalıştırmadan öğrenir.
-+   entry #present   bir bayrağın komut satırında belirtildiğini kaydeder
-+       Bir `Completion` bunu, zaten mevcut olan tekrarlanamaz bir bayrağı sunmayı bırakmak için kullanır.
-+   entry #demand   bir bayrağın zorunlu olduğunu ve verilip verilmediğini kaydeder
-+       Gereksinimler biriktirilir, hiçbir zaman hemen başarısız olunmaz: bir `Invocation` eksik bayrakları
-+       `execute`'un topluca bildirmesi için toplar; bir `Completion` ise zorunluluğu yardım için not eder
-+       ve öneri sunmayı sürdürür, çünkü zorunlu bayraklarının henüz hepsi mevcut olmayan bir komutu
-+       tamamlamak olağan durumdur.
-+   entry #fault   bir bayrağın verildiğini ama işleneninin çözülemediğini, nedeniyle birlikte kaydeder
-+       `#demand`'de olduğu gibi hatalar `execute`'un topluca bildirmesi için biriktirilir ve tamamlamaları
-+       hiçbir zaman engellemez. Bunu çağıran `Flag#validate`'dir.
-+   entry #locate   bir bayrağın ham işlenen argümanları; bayrak hiç verilmediyse `Unset`
-+       Bozuk bir işlenenle mevcut olan bir bayrağı eksik olandan ayırt eder; bu,
-+       `Flag#validate`'in ihtiyaç duyduğu şeydir; trait üzerinde varsayılan olarak `Unset`'tir ve her iki gerçekleştirim de
-+       `Interpreter`'a devreder.
-+   entry #explain   geçerli alt komut bölümüne bir yardım paragrafı ekler
-+       `update` fonksiyonu önceki açıklamayı adlandırılmış bir bağlam değeri olarak (`prior`)
-+       alır ve yenisini döndürür; onu çağırmanın olağan yolu üst düzey `explain`'dir.
-+       Yalnızca bir `Completion` tarafından, zsh'nin tamamlama başlığı ve yardım için kaydedilir.
-+   entry #matched   bir `Subcommand`'ın yönlendirme sırasında bir argümanla eşleştiğini kaydeder
-+   entry #matches   şimdiye dek eşleşen alt komut adları; ilk argümandan başlayan kesintisiz bir dizi olarak
-+       Bir `Invocation` üzerinde kaydedilen eşleşmelerin yinelenenleri ayıklanır ve ilk boşlukta kesilir; böylece
-+       yalnızca daha sonraki bir argümanla bir eşleşme sahte bir önek uyduramaz; sonuç,
-+       `Help#local`'ın geçerli alt komutun bölümünü bulmak için izlediği yoldur.
-+   entry #trap   çağrının geri kalanı için bir sinyal işleyicisi kurar
-+       Bir `PartialFunction[Signal, Signal.Response]` alır; işleyicilere `#dispatchSignal` tarafından en
-+       yenisinden başlayarak başvurulur ve `Signal.Response.Defer` yanıtını veren bir işleyici sinyali
-+       bir sonrakine aktarır. Bir işleyici bir `Signal` ile eşleşir; dolayısıyla bir case
-+       `case Signal(Interrupt.Int, _, _, _) => …` biçimindedir. Üst düzey `trap`, kapsamdaki
-+       `Cli` üzerinde aynı çağrıdır.
-+   entry #dispatchSignal   bir sinyali kurulu işleyiciler arasında, en yenisinden başlayarak yönlendirir
-+       Karar verilmiş ilk `Signal.Response`'u ya da hiçbir işleyici sinyali sahiplenmezse
-+       `Signal.Response.Reject`'i döndürür. `application`, istenen her `UnixSignal`'i buna bağlar.
-+   entry #parameter   bir bayrağın işlenenini `Interpreter` aracılığıyla, işlenen türünün bir `Optional`'ı olarak okur
-+       Soyuttur: `Invocation` ve `Completion` ikisi de onu, bayrağı ilerlerken kaydeden yorumlayıcının
-+       `read`'i aracılığıyla çözer. `Flag#apply` ve benzerleri bunun türlü
-+       ön yüzüdür.
-+   entry #suggest   imleçteki bir argüman için öneriler sunar
-+       Bir `Completion` dışında işlem yapmaz; orada, argüman tamamlanmakta olansa
-+       adayları kaydeder. `Argument#suggest`, argümanın biçimi için öneki ve soneki hesaplar
-+       ve bunu çağırır.
+@ 0 1 0 189804a1d35b4dcf0ef547fec9e805b6
++     `helpTree`, `Probe` ve `rig` dışa aktarılmaz ve `exoskeleton` üzerinden erişilir.
 
-@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
-+ entry .trap   kapsamdaki `Cli` üzerine bir sinyal işleyicisi kurar
-+     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }`,
-+     `summon[Cli].trap(handler)` demektir: bkz. `Cli#trap`. Yalnızca `application`'ın
-+     `signals` listesinde adı geçen sinyaller iletilir.
+@ 0 6 0 156a5fe4cc1bfefe0c52a511e65f7a51
++       Dördü de bir `Exception` için 1, başka herhangi bir `Throwable` için 2 durumuyla çıkar;
++       yalnızca önce standart çıktıya ne yazdırdıklarıyla ayrılırlar.
++   entry .silentBackstop   hiçbir şey yazdırmaz
++   entry .exceptionMessageBackstop   istisnanın kendi iletisini, iletisi yoksa sınıfının adını yazdırır
++   entry .stackTraceBackstop   digression'ın `StackTrace`'i ile işlenmiş tam yığın izini yazdırır
++   entry .genericErrorMessageBackstop   `An unexpected error occurred.` yazdırır
 
-% 1 1 0 04e51facc491166c00d178688352a55f
+% 0 1 0 0e553ea8d842464d12d0e6166ed97057
 
-@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
-+ entry .roff   bir `Help` ağacını, bir `Manpages.Manual`'ın üst verileriyle birlikte bir kılavuz sayfası olarak işler
-
-@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
-+       `Help` üzerinde bir genişletme: `help.roff` (ya da varsayılanı boş bir `Manpages.Manual` olan
-+       `help.roff(using manual)`), `serialize` metodu troff metnini veren bir virility `Roff` sayfasıdır.
-+       Yapı — NAME, SYNOPSIS, DESCRIPTION, OPTIONS (alt komutları olan bir araç için GLOBAL
-+       OPTIONS ve OPTIONS), her `CommandGroup` için bir alt bölüm içeren COMMANDS, EXAMPLES, EXIT
-+       STATUS, ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO — ağaçtan ve kılavuzdan gelir; her bölüm
-+       yalnızca içeriği olduğunda yer alır, böylece `--help` ile `man` birbiriyle
-+       çelişemez. Durumlar ve değişkenler ağaçtaki her komuttan toplanır. Açıklamalardaki
-+       biçimlendirme kaldırılır.
-
-% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
-
-% 1 1 0 07b141e18f87de37109719681db02091
-
-@ 2 1 0 0d5416b6513342db13999c4c51308a2a
-+   entry .Manual   bir man sayfasının `Help` ağacının keşfettiklerinin ötesinde ihtiyaç duyduğu statik üst veriler
-
-% 3 1 0 106f22ffcac1f43a1648cc9e65057901
-
-@ 4 6 0 1608fd9638df614b0c8a9bcd326df837
-+         Bir kez, bir `given Manpages.Manual` olarak bildirilir ya da `roff`'a verilir; her alan isteğe bağlıdır; dolayısıyla
-+         onsuz bir uygulama da sade olsa da eksiksiz bir sayfa işler. Komut başına
-+         ve bayrak başına açıklamalar buraya ait değildir — ağacın zaten taşıdığı `Subcommand`, `Flag`
-+         ve `CommandGroup` bildirimlerinde kalırlar. Bir `Manpages.Manual`, keşfin sağlayamadıklarını
-+         ekler: bir ortam değişkeninin anlamı, örnek bir çağrı,
-+         yazarlar, dosyalar, hatalar ve sayfanın bölümü, sürümü ve tarihi.
-
-% 11 2 0 0eb3beafac88215817f89174e4b4db86
-
-% 14 1 0 15894795e94e593e0949224fd8ec215d
-
-% 15 1 0 03912ac425565eb71ee6e2ab7f9ce028
-
-% 16 1 0 11ae3f259ccbfcbc0b974f3312d38daf
-
-% 17 1 0 077914f3be36e024150ffa0a435d27e6
-
-% 18 1 0 1fc24d66b917e9e51e5aa139cfce9d82
-
-% 19 1 0 0899463725c734280450d93f6d40e7b3
-
-@ 21 3 0 1c90200bc1fd2a7f1bf17ac73dd5374b
-+         `exitStatuses` içinde bildirilen bir durum ile bir `execute` bloğundan keşfedilen bir durum
-+         aynı kodu paylaşabilir; elle yazılan açıklama kazanır. Burada açıklanan bir değişken ile
-+         keşfedilen bir değişken ada göre birleştirilir.
-
-% 24 1 0 162b72ec0ccc443c06e7e14a2a899869
-
-% 25 1 0 09c1119926054a371ef149a68b1dfa43
-
-@ 26 1 0 08e46d8855dbb4bc1d43606f538f89b5
-+     entry .Section   sayfanın ait olduğu kılavuz bölümü: kullanıcı komutları, sistem çağrıları, …
-
-% 27 1 0 017bdfdc2f4f36370a45426b7bce9db4
-
-@ 28 32 0 01900c3d32f243480631b463c2e3a180
-+           Sekiz standart bölümden oluşan bir enum: `UserCommands`'tan
-+           `SystemAdministration`'a kadar; her biri `#number`'ını (1'den 8'e) ve `#title`'ını bilir.
-+       entry #number   bölümün numarası; `UserCommands` için 1'den başlar
-+       entry #title   bölümün başlığı, örneğin `User Commands`
-+     entry .Reference   bir `SEE ALSO` girdisi: bir sayfa adı ve bölümü, varsayılan olarak 1
-+       entry #name   başvurulan sayfa
-+       entry #section   bölüm numarası
-+     entry .ExitStatus   elle yazılmış bir çıkış durumu: bir kod ve açıklaması
-+       entry #code   çıkış kodu
-+       entry #description   anlamı
-+     entry .EnvironmentVariable   `ENVIRONMENT` bölümü için açıklanmış bir ortam değişkeni
-+       entry #name   değişkenin adı
-+       entry #description   neyi denetlediği
-+     entry .ManFile   `FILES` bölümü için programın kullandığı bir dosya
-+       entry #path   dosyanın yolu; italik gösterilir
-+       entry #description   ne içerdiği
-+     entry .Example   isteğe bağlı bir başlıkla örnek bir çağrı
-+       entry #caption   varsa, örneği tanıtan bir cümle
-+       entry #command   gösterilen komut satırı
-+     entry #synopsisName   addan sonraki tek satırlık özet; varsayılan olarak ağacın açıklaması
-+     entry #section   kılavuz bölümü; varsayılan olarak `UserCommands`
-+     entry #version   programın sürümü; sayfa altbilgisinde `command version` olarak gösterilir
-+     entry #date   sayfanın tarihi; ISO-8601 biçiminde gösterilir
-+     entry #prose   `DESCRIPTION` bölümü için, ağacın açıklamasından sonra gelen bir paragraf
-+     entry #authors   `AUTHORS` içinde her biri bir paragraf
-+     entry #examples   `EXAMPLES` bölümü
-+     entry #exitStatuses   elle yazılmış durumlar; keşfedilenlerle koda göre birleştirilir
-+     entry #environment   açıklanmış değişkenler; keşfedilenlerle ada göre birleştirilir
-+     entry #files   `FILES` bölümü
-+     entry #seeAlso   `SEE ALSO` başvuruları
-+     entry #bugs   `BUGS` bölümü
-+     entry #homepage   başvurulardan sonra `Homepage: …` olarak gösterilen bir URL
-
-% 0 1 0 16902b79724bd3061c037693285aa049
-
-@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
-+   entry .Screenshot   bir bölmenin ekranı: satırları, boyutu ve imleç
-+     detail
-+         `#screen` her satır için sondaki boşlukları kırpılmış bir `Text`'tir, `#size` `(columns,
-+         rows)`, `#cursor` ise sıra sayısı olarak `(column, row)`'dur. `apply()` satırları
-+         satır sonlarıyla birleştirir.
-+     entry #screen   satırlar
-+     entry #size   sütunlar ve satırlar
-+     entry #cursor   imlecin sütunu ve satırı
-+     entry #apply   satırları satır sonlarıyla birleştirilmiş, tek bir metin olarak ekran
-+     entry #currentLine   imlecin bulunduğu satır; kırpılmış ve imlecin altındaki karakter işaretlenmiş olarak
-+         `screenshot.currentLine(_ => t"^")`, `Pane.progress`'in okuduğu şeydir.
+% 0 1 0 0bc9802856930ec216eeb6ca5515d808

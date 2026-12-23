@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 1 0 08f1cb1e0a05b61c1b50a7372180f93c
++ info   literal türlerden oluşan tür düzeyinde listeler, kümeler ve eşlemeler; derleme zamanında çalışma zamanı değerlerine somutlaştırılır
+
+@ 0 5 0 18f18ff94950c8ad1f05328175a721cb
++     `reify` transparent'tır; bu yüzden sonucu makronun kurduğu kesin türe sahiptir; `reifyAs`,
++     çıkarımın yardıma ihtiyaç duyduğu yerde sonuç türünü sabitler ve `Reifiable` tür sınıfı bir metodun
++     somutlaştırılabilir bir tür parametresini bağlamsal bir değer olarak talep etmesini sağlar. Türün yalnızca bir `Lucid[T]`
++     olarak tutulduğu bir makro gerçekleştirimi içinden, `reify(Lucid)` aşırı yüklemesi somutlaştırmayı
++     bir `Macro[Any]` olarak verir.
+
+@ 0 2 0 0c755181125ed4661e890668a06bf625
++     Kütüphanenin tek bir kaynak kümesi vardır: `typonym.core`; tüm işi derleme zamanında gerçekleştiği için
++     her platform için derlenir. Her şey `soundness` şemsiye modülüne dışa aktarılır.
+
+@ 0 4 0 0a1fc5d2bdbb434112121f3fcfba1811
++     Listenin türünü öğeleri belirler: tek çeşitten literaller o çeşidin ilkel türünde bir
++     `List` verir, burada `List[Boolean]` ve `List[Double]`; farklı çeşitlerden öğeler ise
++     bir `List[Any]` verir. Bir `TypeSet` birleşiminin öğe türünde somutlaştırılır ve
++     `Reifiable.listUnion` onun üzerinden geçer.
+
+@ 0 2 0 0e8aaf09df04764205adbf44808130a8
++     Öğeleri farklı çeşitlerden olan bir `TypeList` bir `List[Any]` olarak somutlaştırılır; bu yüzden daha dar bir liste
++     türünde `reifyAs` onun için başarısız olur.
+
+@ 0 1 0 00c94a828879c8e20c54743dd42294b8
++ entry .Reifiable   değeri derleme zamanında geri kazanılabilen bir tür için bir tür sınıfı

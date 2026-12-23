@@ -1,0 +1,76 @@
+jiku 2 language
+
+% 0 1 0 066a27d66a118f501e33cbc904a8a98f
+
+@ 0 1 0 163a9d36e27ebdf4005841ee56958220
++ Dirilis pada 19 Desember 2026, dengan 9 pull request sejak 0.83.0. Perubahan yang mengharuskan kode diperbarui dicantumkan dalam [catatan migrasi](https://github.com/propensive/soundness/blob/main/etc/migration/0.84.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Umum
+
+@ 0 8 0 1d1673bf7ef476640f5a74b3d15a4deb
++ - Soundness beralih ke Proscala 1.8.0, yang pemeriksaan capture-nya membaca setiap signature sebagaimana ditulis, sebelum inlining, sehingga beberapa signature mengatakan lebih banyak daripada sebelumnya. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Soundness dikompilasi dengan Proscala 1.8.1, dan proyek yang dikompilasi terhadapnya memakai kompiler yang sama. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Program Scala.js yang di-link dari Soundness jauh lebih kecil: program yang mengurai dan mendekode JSON berukuran sekitar separuh ukuran sebelumnya, dan `make sizes` gagal bila sebuah program menjangkau lebih banyak bagian pustaka standar daripada yang tercatat. ([#2850](https://github.com/propensive/soundness/pull/2850))
++ - Galat yang dilaporkan sebuah makro selalu diawali dengan kode bolt-nya, ditulis sekali, dan sebuah makro meneruskan galatnya ke `halt`, yang menuliskan kode itu. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Rilis ini dibuat tanpa dokumentasinya, yang dikompilasi dan ditambahkan ke rilis yang telah dipublikasikan oleh sebuah workflow yang dijalankan secara manual, begitu ada Fuel yang dibangun dengan kompiler rilis itu. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Lima generator build dihapus: apa yang ditulis masing-masing kini adalah resource classpath, berkas sumber yang ditulis tangan, atau dihitung oleh sebuah makro saat modulnya dikompilasi. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Terjemahan dokumentasi dibuat pada saat rilis: perubahan pada dokumentasi hanya mengubah teks bahasa Inggris, dan satu pull request sebelum tag memutakhirkan setiap bahasa. ([#2857](https://github.com/propensive/soundness/pull/2857))
++ - Setiap terjemahan dokumentasi dimutakhirkan untuk 0.84.0. ([#2860](https://github.com/propensive/soundness/pull/2860))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Inti
+
+@ 0 10 0 12ab2506be0d363a1f065fdd1e05d0dc
++ - `switch` menerima case-case sebuah `match` dan mencapainya dengan satu lompatan pada hash sempurna dari konstanta-konstantanya, dan sebuah tipe menyediakan konstantanya sendiri dengan instance `Switchable`, dalam [koleksi](../soundness/modules/collections.md). ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - `PerfectHash.dispatch` dikompilasi menjadi lompatan tabel untuk setiap tabel, bukan hanya untuk tabel yang hampir penuh. ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - Sebuah `switch` di antara enam atau tujuh teks `t"…"` adalah lompatan pada hash subjeknya, padahal sebelumnya dicocokkan satu per satu. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Sebuah tipe memberikan penjelasannya sendiri tentang mengapa tidak ada given-nya yang ditemukan, beserta solusinya, dengan instance `Solvable` di companion-nya, yang dipakai Frontier untuk mengawali penjelasannya tentang [galat](../soundness/modules/errors.md) itu. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Zona waktu dihitung dari IANA Time Zone Database oleh `Tzdb`, tanpa meminta apa pun dari `java.time`: sebuah `Tzdb.Zone` dapat ditulis dalam kode, dan literal `tz"…"` diekspansi menjadi kode yang mengonstruksi zonanya, untuk [waktu](../soundness/modules/time.md). ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Sebuah `Motif` mengambil skrip Unicode dari tabel miliknya sendiri, sehingga dapat di-link di bawah Scala.js. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - `concurrently` menerima job yang hasilnya sebuah `Optional`, padahal sebelumnya melempar bila salah satunya memberikan `Unset`, dalam [konkurensi](../soundness/modules/concurrency.md). ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `In.readLine()` adalah baris berikutnya dari masukan standar, tanpa pemisah barisnya, atau `Unset` di akhir masukan. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Sebuah `Boolean` yang disubstitusikan ke dalam `t"…"` tanpa `Affirmation` dalam cakupan dilaporkan demikian, beserta impor yang menyediakannya, dan nilai lain apa pun yang tidak dapat ditampilkan disebutkan menurut tipe yang dideklarasikannya. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `Embeddable` milik Contextual diganti namanya menjadi `Insertable`, sehingga nilai yang disubstitusikan ke dalam literal `url"…"` memerlukan sebuah `Insertable by Url.Fragment`. ([#2859](https://github.com/propensive/soundness/pull/2859))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI dan sistem
+
+@ 0 1 0 18f2900608adae63183e099efaa62c30
++ - Blok `interactive` kembali ketika body-nya selesai dalam aplikasi yang dijalankan di bawah launcher [daemon](../soundness/modules/daemons.md), padahal sebelumnya perintah itu macet dan mengabaikan setiap tombol. ([#2831](https://github.com/propensive/soundness/pull/2831))
+
+% 0 1 0 05b414a1afc56e3b04af9457409734df
+
+@ 0 3 0 0abbeadcc18b3abf031bd99c91764c84
++ - Membaca [TEL](../soundness/modules/tel.md) dari teks tidak memerlukan codepage, dan baris-baris bertabulasi diratakan menurut karakter, sebagaimana dikatakan spesifikasi, padahal sebelumnya diratakan menurut byte UTF-8. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Menghitung sebuah [diff](../soundness/modules/diffing.md) dengan banyak perbedaan kembali menelusuri balik baris-barisnya dalam waktu linear, yang sejak 0.83.0 kuadratik. ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - Derivasi codec yang di-staging menyerahkan tipe opaque kepada jalur waktu eksekusi, sehingga mengompilasi kode yang menderivasinya tidak lagi mencetak galat tipe yang palsu. ([#2835](https://github.com/propensive/soundness/pull/2835))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Pengujian
+
+@ 0 1 0 008f9b3bf2bb9bf11232c83655630bca
++ - Masukan sebuah benchmark yang di-staging sampai ke JVM pengukuran dalam berkas sementara, sehingga ukurannya boleh berapa pun, dan `Bench.Error` memberikan alasan sebuah pengukuran tidak dapat dijalankan. ([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Alat
+
+@ 0 6 0 1c6094c0709c43c40a0533425ffbe29f
++ - `Scalac` menjalankan [kompiler](../soundness/modules/compiler.md) dalam classloader tersendiri, sehingga alat yang dibangun di atas satu rilis Soundness dapat mengompilasi rilis lain, dan given `Scalac.Loading` menyediakan classloader kompiler lain atau memulihkan classloader bersama. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - [Penyorotan sintaks](../soundness/modules/syntax-highlighting.md) menonjolkan kata kunci lunak seperti `extension`, `as`, dan `using` hanya di tempat kompiler membacanya sebagai kata kunci, dan sebuah referensi dalam capture set memiliki peran baru `Token.Role.Capture`. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - `Classloader#transplant` membuat classloader yang mendefinisikan ulang package-package yang disebutkan di bawah parent lain, pada [classpath](../soundness/modules/classpath.md). ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Nilai `Optional` dan `Data` dapat dienkode dan didekode sebagai `Pojo`. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Sebuah dokumen pada [classpath](../soundness/modules/classpath.md) kompilasi disematkan sebagai nilai yang dideskripsikannya, sebagai `cp"/plays.json".embed[List[Play] in Json]`, melalui typeclass baru `Embeddable`, untuk JSON, YAML, XML, TEL, dan DSV. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - `switch` sebuah worktree [git](../soundness/modules/git.md) adalah anggota `Git.Worktree.Handle`, dan dipanggil seperti sebelumnya. ([#2836](https://github.com/propensive/soundness/pull/2836))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 8 0 1a141b80f0cf3f7e0fd7b95723aef956
++ - Setiap metode `Containerd` dan setiap operasi pada sebuah `Workload` memunculkan satu galat, `Containerd.Error`, yang alasannya mengatakan lapisan mana yang gagal, untuk [Docker](../soundness/modules/docker.md). ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Sebuah sesi [HTTP](../soundness/modules/http-client.md) mengambil sebuah URL secara langsung, dan mengirimkan payload ke URL, sebagai `session.fetch(url)` dan `session.submit(url, payload)`. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Setiap bahasa dengan kode dua huruf didefinisikan, 184 jumlahnya, diimpor berdasarkan nama dari `languages`, dan sebuah `Locale` dari himpunan mana pun di antaranya dapat didekode, dengan memunculkan `Locale.Error` untuk kode yang tidak termasuk di dalamnya, dalam [internasionalisasi](../soundness/modules/internationalization.md). ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `Ipv4.Subnet` dan `Ipv6.Subnet` tidak dapat dibuat dengan bit host yang disetel atau dengan panjang prefiks di luar rentang, dan panjang literal diperiksa saat kode dikompilasi, untuk [alamat jaringan](../soundness/modules/network-addresses.md). ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Host sebuah endpoint [SSH](../soundness/modules/ssh.md) adalah sebuah `Host` dan port-nya sebuah `Tcp.Port`, dan tipe sebuah kunci adalah enumerasi baru `Ssh.KeyType`. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Sebuah `call()` [OpenAPI](../soundness/modules/openapi.md) yang bertipe nilai yang tidak dapat di-construe oleh apa pun dalam cakupan menyebutkan impor `construables` yang tidak ada. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Sebuah `Pwa` memiliki strategi caching untuk halaman-halamannya, asetnya, dan setiap path, sebagai `Pwa.Strategy`, menghapus cache versi-versi sebelumnya, dan secara bawaan mengambil halaman dari jaringan lebih dahulu, untuk [DOM](../soundness/modules/dom.md). ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Array asing memiliki `length` dan dapat diindeks, `List` dan `Sequence` dapat didekode dari JavaScript, operasi khusus WebIDL yang bernama seperti `localStorage.getItem` adalah anggota, dan sebuah `call()` tanpa apa pun yang menyatakan tipenya adalah galat kompilasi. ([#2851](https://github.com/propensive/soundness/pull/2851))

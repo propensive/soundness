@@ -1,68 +1,5 @@
 jiku 2 language
 
-@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
-+     - `Bench` 测量**速度**：一个操作被串行重复执行时耗时多少，连同其离散程度、置信区间、每次操作的内存分配，以及在给定 `OperationSize` 时以每秒字节数或字符数计的吞吐量；
-+     - `Stress` 测量**负载下的行为**：操作在许多工作者上并发运行一段挂钟时间窗口，以 `Strain` 报告内存分配、堆峰值、保留的存活集、垃圾回收和延迟百分位数，并可选择扫描或搜索工作者数量，以求最佳的持续吞吐量（`Stress.Search`）；
-+     - `Profile` 测量**时间花在哪里**：操作在进程内的 JFR 记录下运行，其最热的方法以 `Hotspots` 报告。
-
-@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
-+           `Plan#sized` 对一个单值函数返回的结果。
-+           它的 `#over` 测量一个轴上每个有定义的值，按 `#size` 确定每个单元格的大小；函数对其给出 `Unset` 的单元格回退到计划自身的 `operationSize`。
-+       entry #plan   为每个单元格提供设置的计划
-+       entry #size   某个轴值对应单元格的大小，或表示使用计划自身大小的 `Unset`
-+       entry #over   对一个轴上每个有定义的值进行一次测量，每个按 `#size` 确定大小
-+           与单轴的 `Bench.Plan#over` 相同。
-+           主体是从轴值到引用主体的偏函数：它未定义的值是该行中的一个空缺，探测它时不会分阶段执行任何东西。
-+           如果计划的 `baseline` 在该轴的值之中，那个单元格就被报告为其他单元格与之比较的锚点：它通过该轴值类型的 `Discernible` 实例找到，而不属于该类型的 `baseline` 无法编译。
-+     entry .Biaxial   一个计划，它的每个交叉表单元格都被给定各自的 `OperationSize`
-
-@ 0 29 0 0f042262493a02e2162cb780c52766eb
-+           `Plan#sized` 对一个双值函数返回的结果。
-+           它的 `#over` 测量两个轴上每个有定义的组合，按 `#size` 确定每个单元格的大小，在函数给出 `Unset` 之处使用计划自身的 `operationSize`。
-+       entry #plan   为每个单元格提供设置的计划
-+       entry #size   某对轴值对应单元格的大小，或表示使用计划自身大小的 `Unset`
-+       entry #over   对两个轴的每个有定义的组合进行一次测量，每个按 `#size` 确定大小
-+           与双轴的 `Bench.Plan#over` 相同。
-+           主体是从一对轴值到引用主体的偏函数，因此无意义的组合会留作空缺。
-+           `baseline` 先在第一个轴的值中查找，然后在第二个轴的值中查找，前提是它属于这些值的类型；不属于任一轴值类型的 `baseline` 无法编译。
-+     entry #bench   分阶段执行并运行该计划各项测量的 `Bench`
-+     entry #name   基准测试的名称，为一个 `Message`
-+     entry #tags   为选择和排除而标注基准测试的标签，例如 `slow`
-+     entry #target   目标测量时间，为以纳秒计的 `Long` 计数
-+         传给 `Bench#apply` 的 `target`，作为通用时长。
-+         它被分配到各个计时批次中，并在使用前按运行器的时长乘数缩放。
-+     entry #operationSize   一次操作的大小，用于吞吐速率，或为 `Unset`
-+     entry #iterations   每个单元格运行多少个计时批次：未设置时为五个
-+     entry #warmups   计时批次之前有多少个完整的校准批次：未设置时与 `#iterations` 相同
-+     entry #confidence   所报告置信区间的百分位：未设置时为 95
-+     entry #anchor   其单元格作为其他单元格比较对象的轴值，或为 `Unset`
-+     entry #comparison   其他单元格如何与锚点比较：probably 的一个 `Baseline`
-+         比较哪个统计量（`Min`、`Mean` 或 `Max`），是作为速率还是作为时间，以及比较是几何的还是算术的；`Baseline()` 比较几何平均速率。
-+     entry #apply   对一个引用主体进行单次测量
-+         `plan('{ … })` 分阶段执行主体，在计划的设备上运行它，并在报告中加入一个 `Benchmark`；除非运行器没有选中它，那样就什么都不分阶段执行。
-+         主体是任意类型的引用表达式，在上下文中有 superlunary 的 `References` 和分阶段执行用的 `Quotes` 的情况下构建。
-
-@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
-+         错误 `↯/s.10.1`：_unable to run benchmarks because `reason`_。
-+         当把分阶段执行出的 JAR 复制到设备、启动测量 JVM 或移除 JAR 失败时，或者当测量 JVM 以非零状态退出时，由 `BenchmarkDevice` 抛出。
-+         `Bench`、`Stress` 和 `Profile` 会把它转换为 superlunary 的 `Rig.Error`，原因为 `Staging` 或 `Invocation`，并以此错误的消息作为其 `detail`，因此套件看到的是一个说明了什么失败的 `Rig.Error`。
-
-!         The `reason` is a `Bench.Error.Reason`, whose number completes the error code:
-!         `Input(detail)` (1), when the staged input could not be written to its file;
-!         `Launch(command, detail)` (2), when `java`, `ssh` or `scp` could not be started, with
-!         the operating system's reason; and `Exit(command, status, output)` (3), when it exited
-!         with a nonzero status, with the end of what it wrote. The measurement JVM's standard
-!         error is not in `output`: it is inherited, and appears as it is written.
-!   entry #heap   the measurement JVM's fixed heap size, as `-Xmx` text, or `Unset` for `1g`
-!   entry #cpus   how many processors the measurement JVM may use, or `Unset` for all of them
-!   entry #gc   the measurement JVM's collector, as in `-XX:+Use<gc>GC`, or `Unset` for `Serial`
-!   entry #Result   the result type of a staged invocation: the output itself
-!   entry #Form   the form staged inputs and outputs travel in: `Text`
-!   entry #Target   what staging produces: the `Path on Linux` of the deployed JAR
-!   entry #Transport   how spliced values are encoded for the measurement JVM: `Json`
-!   entry #apply   names and configures a benchmark, returning a `Bench.Plan` to apply to a body
-!       `bench(name, tags*)(target, operationSize, iterations, warmups, confidence, baseline,
-!       comparison)`:
 @ 0 16 0 1c13cbdbbe4de48d1e3456ade449bffc
 +         `reason` 是一个 `Bench.Error.Reason`，其编号补全错误代码：`Input(detail)`（1），表示分阶段执行的输入无法写入其文件；`Launch(command, detail)`（2），表示 `java`、`ssh` 或 `scp` 无法启动，并带有操作系统给出的原因；以及 `Exit(command, status, output)`（3），表示它以非零状态退出，并带有它写出内容的末尾部分。
 +         测量 JVM 的标准错误不在 `output` 中：它是被继承的，在写出的同时就会显示出来。
@@ -71,69 +8,28 @@ jiku 2 language
 +   entry #gc   测量 JVM 的垃圾回收器，写法如 `-XX:+Use<gc>GC`，或表示 `Serial` 的 `Unset`
 +   entry #Result   分阶段执行的调用的结果类型：输出本身
 +   entry #Form   分阶段执行的输入和输出所采用的形式：`Text`
-+   entry #Target   分阶段执行产生的东西：已部署 JAR 的 `Path on Linux`
++   entry #Target   分阶段执行产生的东西：已部署 JAR 的 `Path on Local`
 +   entry #Transport   拼接进来的值如何为测量 JVM 编码：`Json`
 +   entry #apply   命名并配置一个基准测试，返回一个要应用于主体的 `Bench.Plan`
 +       `bench(name, tags*)(target, operationSize, iterations, warmups, confidence, baseline, comparison)`：
 
-@ 0 19 0 0f054be118667cd51130bf071527c4fe
-+       - `name` 是一个 `Message`，即 `m"…"`，`tags` 为选择而标注基准测试（`n"slow"`，它需要按名称导入标签平面的 `Nominative`：`import soundness.{nominative, taggingNominative}`）；
-+       - `target` 是测量时间，可以是任意时长（`1*Second`、`50*Milli(Second)`）；
-+       - `operationSize` 是一次操作的大小，通常是诸如 `4096*Byte` 的量，由 `OperationSize.conversion` 转换，用于得出吞吐量数字；
-+       - `iterations` 是计时批次的数量（默认五个），`warmups` 是校准批次的数量（默认与 `iterations` 相同）；
-+       - `confidence` 是置信区间的百分位：80、85、90、95（默认）、96、97、98 或 99；
-+       - `baseline` 是一个轴值，对于 `over` 某个轴展开的计划，其单元格作为比较的锚点；`comparison` 是比较的方式，为 probably 的一个 `Baseline`。
-+         计划以 baseline 的类型定型，为 `Bench.Plan[anchor]`；没有 baseline 时则为 `Bench.Plan[Nothing]`。
-+   entry #stage   把被测代码构建成一个 JAR，并部署到设备上
-+       把分阶段执行的代码与 superlunary 的执行器捆绑在一起作为入口点，以一个全新的 UUID 为 JAR 命名，然后调用设备的 `deploy`。
-+       构建或部署失败时抛出 `Rig.Error`，原因为 `Staging`。
-+       `Bench`、`Stress` 和 `Profile` 都以同样的方式分阶段执行；套件从不自己调用它。
+@ 0 9 0 1ce1334b54873b251ec3745d4b6b0286
++   entry #heap   测量 JVM 的固定堆大小，为 `-Xmx` 文本，或表示 `1g` 的 `Unset`
++   entry #cpus   测量 JVM 可使用的处理器数量，或表示全部处理器的 `Unset`
++   entry #gc   测量 JVM 的垃圾回收器，写法如 `-XX:+Use<gc>GC`，或表示 `Serial` 的 `Unset`
++   entry #Result   分阶段执行的调用的结果类型：输出本身
++   entry #Form   分阶段执行的输入和输出所采用的形式：`Text`
++   entry #Target   分阶段执行产生的东西：已部署 JAR 的 `Path on Local`
++   entry #Transport   拼接进来的值如何为测量 JVM 编码：`Json`
++   entry #apply   对一个引用主体运行压力测试：单个窗口、一次扫描、一次容量搜索或一次精化
++       `stress(name, tags*)(target, concurrency, sweep, threshold, compliance, refine)(body)`：
 
-@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
-+       单个窗口是一次测量。
-+       `#apply` 的三项设置会把它变成对工作者数量的搜索，每个窗口的数量由一个 `Stress.Search` 根据之前各窗口的结果选择，每个窗口都作为测试的 `N` 轴上的一个单元格报告，因此一次搜索在一个测试中读作一条随 `N` 变化的曲线，而不是许多个测试：
-
-% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
-
-@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
-+   entry .Search   根据之前的各窗口，为 `Stress` 搜索的每个窗口选择工作者数量
-+     detail
-+         带 `sweep`、带 `threshold` 和 `compliance`，或带 `refine` 的 `Stress` 所执行的搜索。
-+         它在测量 JVM 内部运行，从分阶段执行的循环中调用，但它是一个普通的类，因此无需分阶段执行任何东西，就能针对模拟的工作负载测试一次搜索：
-
-% 0 2 0 11621829530a7bef0191b6af5796467c
-
-% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
-
-% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
-
-% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
-
-@ 0 3 0 04409a9f472994d60df621d8dba74026
-+         构造器接受初始工作者数量、最大数量、是否有延迟目标（SLO），以及是否精化。
-+         每次搜索都以一次**爬升**开始，把数量翻倍，即使上限不是 2 的幂，也恰好落在上限上：
-
-@ 0 36 0 161544dc3cb36a0d09333103d6955485
-+         - 没有 SLO 时，爬升就是一次普通扫描的全部，在达到上限时，或在某个耗尽内存或发生抖动的窗口处停止。普通扫描没有胜出者。
-+         - 有 SLO 时，爬升在第一个未达到目标的窗口处停止，最大达标数量与最小不达标数量之间的边界以二分搜索精确到约 12%。最大达标数量在一个延长的窗口上确认；如果确认失败，则每次下调约 12%，最多三次。如果连第一个窗口都未达标，搜索就在那里停止，没有胜出者。
-+         - 有 `refine` 时，在爬升（以及任何边界搜索）之后，它在最快的可行数量周围的间隙中取半探测，直到间隙在约 6% 以内——先是**峰值**，然后是**拐点**，即在最快值的 `.Plateau` 以内的最小数量——并在延长的窗口上重新测量拐点、拐点之下的数量和峰值。它们之中在最快的重新测量值 5% 以内的最小者胜出。如果峰值的重新测量值低了超过 5%，说明该峰值是一个侥幸的窗口：重新测量值取代最初的测量值，搜索重新开始，最多 `.Restarts` 次。失败或未达到 SLO 的窗口会限定探测的范围，但永远不是候选项。
-+     refer sedentary.Stress
-+     entry .MaxProbes   在峰值周围、以及再在拐点周围，用于探测的窗口数上限：12
-+     entry .Plateau   最佳吞吐量的一个比例，数量的吞吐量在此范围之内即与最佳一样好：0.05
-+     entry .Restarts   精化搜索在发现侥幸峰值后重新开始的次数：2
-+     entry .Phase   搜索所处的阶段，从爬升直到完成
-+         `Ascent` 把数量翻倍；`Boundary` 以二分搜索查找 SLO 边界；`Peak` 和 `Knee` 在精化搜索中探测最优值；`Confirmation` 在延长的窗口上重新测量候选项；`StepDown` 在确认失败后每次退回约 12%；`Done` 结束搜索。
-+     entry #done   搜索是否已完成，因而不应再运行任何窗口
-+     entry #current   下一个窗口应运行的工作者数量
-+     entry #extended   下一个窗口是否为确认窗口，其运行时间是目标的三倍
-+     entry #winner   胜出窗口的序数，从零开始计数所有已记录的窗口，或为 -1
-+         普通扫描，以及没有任何确认成立的搜索，都没有胜出者。
-+         `Stress` 把胜出窗口的行标记为 `sustained`。
-+     entry #record   记录刚以 `#current` 个工作者运行的窗口的结果
-+         `record(throughput, ok, exhausted)`：窗口的吞吐量，以每纳秒的操作数计；它是否可行——没有失败、没有耗尽内存、没有抖动，并且在有 SLO 时达到 SLO；以及它是否耗尽了内存或发生了抖动，这会结束普通扫描的爬升。
-+         然后搜索选择下一个 `#current`，或者结束。
-
-@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
-+       分阶段执行的输入通过一个临时文件传给 JVM，而不是放在它的命令行上，该文件在 JVM 退出时被删除，因此主体可以拼接进任意大小的值。
-+       `NetworkDevice` 用 `scp` 把该文件复制到主机上，并在之后将其移除。
-+       在 macOS 上 `cpus` 限制只是建议性的，因为它没有与 `taskset` 等价的东西。
+@ 0 11 0 1ba869288bec70610f6bfc4decbf1b7c
++   entry #heap   测量 JVM 的固定堆大小，为 `-Xmx` 文本，或表示 `1g` 的 `Unset`
++   entry #cpus   测量 JVM 可使用的处理器数量，或表示全部处理器的 `Unset`
++   entry #Result   分阶段执行的调用的结果类型：输出本身
++   entry #Form   分阶段执行的输入和输出所采用的形式：`Text`
++   entry #Target   分阶段执行产生的东西：已部署 JAR 的 `Path on Local`
++   entry #Transport   拼接进来的值如何为测量 JVM 编码：`Json`
++   entry #apply   在目标时长内剖析一个引用主体，报告它最热的方法
++       `profile(name, tags*)(target, frames, inclusive)(body)`：`target` 是记录多长时间，可以是任意时长，按运行器的时长乘数缩放；`frames` 是所报告方法数量的上限（默认 25）；`inclusive` 为样本栈上每个不同的方法计数一次，而不仅仅是它的顶层帧。

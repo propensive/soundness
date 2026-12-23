@@ -1,9 +1,25 @@
 jiku 2 language
 
-@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
-+ Las opciones de socket de la plataforma subyacente, como `SO_REUSEADDR`, keep-alive, los
-+ tamaños de los búferes y los tiempos de espera, son valores tipados que se recogen del ámbito.
-+ Cada una solo es válida para los transportes que la admiten, y un socket solo recoge las opciones
-+ de su propio transporte. Una opción exclusiva de TCP, en el ámbito donde se abre un socket UDP, no
-+ es por tanto un error: no se recoge, y no tiene efecto sobre ese socket. Un indicador es un given,
-+ que se importa por nombre:
+@ 0 3 0 012635e66f0a662204a5edb1c691e3fb
++ Algunos protocolos sobre UDP envían un datagrama y reciben otro de vuelta: una consulta DNS o
++ una petición NTP. El `exchangeUdp` del backend hace exactamente eso, desde un puerto efímero,
++ acotado por un `Socket.Option.Timeout` en el ámbito. Sobre él se construye un cliente
++ DNS tipado.
+
+@ 0 16 0 00615b266f9056c904bd694632205984
++ column  Opción
++ column  En el ámbito con
++ column  Transportes
++ column  Para
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP, UDP, dominio  un servidor que debe reiniciarse sin esperar a que pase `TIME_WAIT`
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  varios sockets en un mismo puerto (depende del sistema operativo)
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  un protocolo que no debe esperar al algoritmo de Nagle
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  sondas keep-alive en una conexión inactiva
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  enviar a una dirección de difusión
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  recibir los datagramas de multidifusión del propio programa
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, dominio  el tamaño del búfer de recepción
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP, UDP, dominio  el tamaño del búfer de envío
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP, UDP, dominio  acotar una espera bloqueante
++ row  `SO_LINGER`  `linger(seconds)`  TCP, dominio  cuánto espera un cierre a los datos sin enviar
++ row  `IP_TOS`  `trafficClass(value)`  TCP, UDP  la clase de tráfico
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  cuántos saltos recorre un datagrama de multidifusión

@@ -1,13 +1,8 @@
 jiku 2 language
 
-% 0 1 0 11d92a836b67890e1ff96e5c7804cf70
-
-@ 0 4 0 0868e222fb3305731443ea511bf58f89
-+ Un término cuya forma sintáctica se conoce tiene un subtipo de `Term`, y cada forma es un
-+ patrón. El argumento de un método inline llega envuelto en el `Term.Inlined` que deja el
-+ inlining, así que se aplica `uninlined` a un término antes de reconocer su forma. La importación
-+ reconoce que contar los argumentos recorre una `List`:
-
-% 1 1 0 0d6ae7c8cc2a46a81eb74ce37b8ae6f0
-
-% 0 1 0 05b2533c03b067510a09605f3b843208
+@ 0 4 0 1086ede9b558c1de053ccd3acbd5ebc3
++ Esto invierte el flujo habitual de la configuración. En lugar de un solo valor que nombra todas
++ las opciones, cada opción se declara como given donde se aplica, y el consumidor reúne lo que
++ haya en el ámbito. Así se acumulan las [opciones de socket](sockets.md), así recibe los eventos
++ cada [logger](logging.md), y así se activan las
++ [características del terminal](terminal.md).

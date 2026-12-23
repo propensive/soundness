@@ -1,22 +1,5 @@
 jiku 2 language
 
-@ 0 7 0 13b8ca129148550c02f76ef29a8dc1ee
-+     Temelde sıkıştırılmamış ses, sabit bir hızda çalınan bir sayılar ızgarasıdır ve
-+     biçimler özden çok başlıklarında ayrışır; Java'nın ses kütüphanesi bunu değişebilir nesneler
-+     ve tür bilgisi taşımayan biçimler üzerinden sunar; orada yanlış bir kanal sayısı gürültü olarak
-+     ortaya çıkar. Burada biçim bir `Audible` tür sınıfı örneğidir (`Wave`, `Aiff`, `Aifc`, `Au`,
-+     `Snd`), kanal düzeni türde `across
-+     Stereo` ya da `across Surround[6]` olarak taşınan isteğe bağlı bir `Audio.ChannelLayout`'tur, henüz PCM olmayan ses ise okunurken
-+     16 bit işaretli PCM'e dönüştürülür; böylece her `Audio` aynı iç biçime sahiptir.
-
-!     Devices are `Audio.Feed`s (inputs, listed by `Audio.Feed.list`) and `Audio.Outlet`s (outputs, listed by
-!     `Audio.Outlet.list`), each a `Audio.Device` with a name, vendor, description and the
-!     `configurations` it offers. `Audio.Feed#record` and `Audio.Outlet#play` hold a device for as long
-!     as the program wants it, returning a `Recording` or a `Playback`; for a device held for
-!     exactly one block, a line is *opened* as a file is, with the `Pcm` form —
-!     `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` and `outlet.open[Pcm](Write)`
-!     — and released when the block ends, with playback gated on the `Write` grant so that
-!     the compiler, not the driver, refuses to play to a capture line.
 @ 0 8 0 195f7f68238ac4d106aa1c7c26d905e4
 +     Aygıtlar `Audio.Feed`'ler (girişler, `Audio.Feed.list` ile listelenir) ve `Audio.Outlet`'lerdir (çıkışlar,
 +     `Audio.Outlet.list` ile listelenir); her biri adı, üreticisi, açıklaması ve sunduğu
@@ -27,93 +10,31 @@ jiku 2 language
 +     ve blok bittiğinde serbest bırakılır; çalma `Write` yetkisine bağlıdır, böylece
 +     bir yakalama hattına çalmayı sürücü değil derleyici reddeder.
 
-% 0 1 0 08346f3d44201b8a021c7b7d408ab90c
+@ 0 6 0 06d08b0d503c9e28170d36c58ef10535
++     Okuma, kapsamdaki `Tactic` aracılığıyla `Audio.Error` bildirir; kayıt
++     `Audio.Feed.Error`, çalma ise `Audio.Outlet.Error` bildirir. Kütüphane, JVM için
++     `javax.sound.sampled` üzerine kurulu tek bir kaynak kümesidir, `cacophony.core`; macOS'ta JVM'e
++     mikrofon izni verilmiş olmalıdır, aksi hâlde hiçbir giriş listelenmez. Her şey
++     `soundness` şemsiye modülüne aktarılır; `Audio.Feed` ve `Audio.Outlet`'in ortak üst türü olan `Audio.Device`'a
++     `Audio` üzerinden erişilir.
 
-@ 0 6 0 0fbdccebc71228e61dcb0451d23ae3ce
-+         Makinenin girişleri `Feed.list`'tir; bir makinede hiç giriş olmayabilir, bu yüzden ilki bir
-+         `Optional`'dır. Bir giriş, adı, üreticisi, açıklaması ve
-+         `configurations` değerleri olan bir `Device`'tır; kayıttan önce bir biçimi sormak için `supports`'a sahiptir. `#record`
-+         bir hat açar ve `stream`'i durdurulana kadar `Audio` öbekleri veren bir `Recording` döndürür;
-+         tam olarak tek bir blok boyunca tutulan bir hat içinse `feed.open[Pcm across Stereo](Read,
-+         Pcm.Flag.Rate(48000))` bunun yerine bir `Pcm.PcmInput` ödünç verir (bkz. `Pcm`).
+@ 0 5 0 1b0e89935803d4270f4a26cf66e8d523
++         Bir `Device`, bir `javax.sound.sampled.Mixer.Info`'yu sarar; `#name`, `#vendor` ve
++         `#description` değerlerini, doğru türdeki hatlarının (bir `Feed` için hedef hatlar, bir
++         `Outlet` için kaynak hatlar) bildirdiği `#configurations`'ı ve bir biçime bağlanmadan önce onu sormak için
++         `#supports`'u verir. Onlar gibi `Audio` içine yerleştirilmiştir: bir program `Audio.Feed` ya da
++         `Audio.Outlet`'i, ikisi üzerinde çalışan kod için de `Audio.Device`'ı adlandırır.
 
-@ 2 1 0 1a54c7e83d5ebb8411d4078af3a9224f
-+   entry .ChannelLayout   türde taşınan bir kanal düzeni: kaç kanal olduğu statik olarak bilinir
+@ 0 8 0 1f27ff65e953193b14d8d65545de79b0
++       `Audio.Feed#record` ve `Audio.Outlet#play` bir aygıtı program istediği sürece tutarken,
++       bir hat bunun yerine bir dosya gibi tam olarak tek bir blok için *açılabilir*: işletim sistemi hattı
++       tam olarak kapsam sürdüğü kadar yaşar ve kapsam nasıl biterse bitsin serbest bırakılır. `Pcm`,
++       `open` sırasında adlandırılan biçimdir: bir `Audio.Feed` yakalama için `Pcm across layout` olarak açılır ve
++       `stream`'i `Audio across layout` öbekleri veren bir `.PcmInput` ödünç verir; bir `Audio.Outlet` ise çalma için
++       düz `Pcm` olarak açılır ve `.play`'i her `Audio`'yu eşzamanlı olarak çalan bir `.PcmOutput`
++       ödünç verir. `Openable` örnekleri, `.feedOpenable` ve `.outletOpenable`,
++       companion'dadır; bu yüzden içe aktarma gerekmez.
 
-% 3 1 0 137e22b02d7066e60e07c3906fed7255
-
-@ 4 4 0 1bfa5841396849ba101616c0472ac85a
-+         `Audio across layout`, `Recording across layout` ve
-+         `Pcm across layout`'un ardındaki tür sınıfı: `Monaural`'ın bir kanalı, `Stereo`'nun iki kanalı,
-+         `Surround[n]`'nin ise `n` değişmezi kadar kanalı vardır. Bir giriş bir düzende kayıt yapar —
-+         `feed.record[Stereo](…)` — bu yüzden ürettiği şeyin kanal sayısı denetlenecek bir sayı değil, türün içindedir.
-
-% 9 2 0 0d8c452440cf044909d5ee3dd7b83148
-
-% 12 1 0 013ea8033cc30e821661262289be2512
-
-% 13 1 0 1e98a11a96788abd158652e367220e69
-
-% 14 1 0 16c2e895ab19a5b41a1e0f73e38fb231
-
-% 15 1 0 182aa41ce0aac08809832bc69c35b130
-
-% 16 1 0 114aba7bd1960934168b9c0cc126c5a0
-
-% 17 1 0 09181154c0e4c1b507b30457175a39cb
-
-@ 18 1 0 05741e3895a276701b48422b5fc97f20
-+     entry #channels   düzendeki kanal sayısı
-
-@ 0 3 0 1ee347a5264f0c5807ec01a366825794
-+ entry .Monaural   `Audio across Monaural` olarak tek kanallı düzen
-+     Companion'ı, tek kanallı `Audio.ChannelLayout` örneği `channelLayout`'u tutan
-+     mühürlü bir tür.
-
-@ 0 3 0 01c4ec080b76cc4f1e90efc55f6d8e47
-+ entry .Stereo   `Audio across Stereo` olarak iki kanallı düzen
-+     Companion'ı, iki kanallı `Audio.ChannelLayout` örneği `channelLayout`'u tutan
-+     mühürlü bir tür.
-
-% 0 1 0 1fea7643c2df6076051daf286d7ec82e
-
-@ 0 6 0 1d7fe0c7f325befb1fa6c9d014ec5b47
-+       Yapılandırma `Pcm.Flag`'ler olarak verilir: `Pcm.Flag.Rate(hertz)` (varsayılan 44100),
-+       `Pcm.Flag.Bits(bits)` (16) ve `Pcm.Flag.Chunk(bytes)` (65536); bir çıkış yalnızca
-+       `Chunk`'ı okur, çünkü her `play` sesin kendi biçimi için bir hat açar. Çalmak
-+       `Write` yetkisi gerektirir: yetkisiz `outlet.open[Pcm]()`, üzerinde
-+       `play`'in derlenmediği bir `PcmOutput` ödünç verir; böylece yakalama için açılmış bir hatta çalınamaz ve
-+       bunu ses sürücüsü değil derleyici söyler.
-
-% 0 1 0 05a8dd43f94b138e0f1a80e60fd10285
-
-@ 0 5 0 10b43325276b54cd11539182eade8252
-+         Açık ve başlatılmış bir hat üzerinde, ödünç verildiği blok için geçerli olan özel bir yetenek.
-+         `#stream` zorlandıkça, her biri en çok `Pcm.Flag.Chunk` boyutunda bir `Audio across layout` olan
-+         öbekler okur; blok bittiğinde hat durdurulur ve kapatılır.
-+     entry #stream   kapsam sürdüğü sürece yakalanan öbekler, tembel bir zincir olarak
-+   entry .PcmOutput   bir `Outlet`'i `Pcm` olarak açmanın ödünç verdiği tanıtıcı: `Write` yetkisiyle ses değerlerini çalar
-
-@ 0 8 0 02e9a58d625b6cbb173e1b13263e4730
-+         `Self = Audio.Feed`, `Form = Pcm across layout`, `Operand = Pcm.Flag`, `Result =
-+         PcmInput[layout]`. `.feedOpenable` tarafından `Audio.ChannelLayout`'tan ve kapsamdaki
-+         `Tactic[Audio.Feed.Error]`'dan üretilir.
-+     entry #open   blok için, bayrakların hızı, bit sayısı ve öbek boyutuyla, düzenin kanallarında bir hat açar
-+         `Pcm.Flag.Rate` (varsayılan 44100) ve `Pcm.Flag.Bits` (16) değerlerinde işaretli küçük sonlu PCM;
-+         hat bloktan önce başlatılır, bloktan sonra durdurulup kapatılır. `UnsupportedConfiguration` ya da `Unavailable` ile
-+         `Audio.Feed.Error` bildirir.
-+   entry .OutletOpenable   bir `Outlet`'i `Pcm` olarak açan ve bir `PcmOutput` ödünç veren `Openable`
-
-!         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Made by
-!         `.outletOpenable` from the `Tactic[Audio.Outlet.Error]` in scope. Opening itself touches
-!         no line: each `play` within the block opens one for its audio.
-!     entry #open   lends a `PcmOutput` with the flags' chunk size to the block
-!   entry .feedOpenable   the given which makes `feed.open[Pcm across layout](…)` available
-!       Needs a `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
-!       In implicit scope through the companion.
-!   entry .outletOpenable   the given which makes `outlet.open[Pcm](…)` available
-!       Needs a `Tactic[Audio.Outlet.Error]`, which it captures. In implicit scope through the
-!       companion.
 @ 0 10 0 0b9846002596264a0c9db4fe6da361ef
 +         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Kapsamdaki
 +         `Tactic[Audio.Outlet.Error]`'dan `.outletOpenable` tarafından üretilir. Açmanın kendisi hiçbir
@@ -125,14 +46,3 @@ jiku 2 language
 +   entry .outletOpenable   `outlet.open[Pcm](…)`'u kullanılabilir kılan given
 +       Yakaladığı bir `Tactic[Audio.Outlet.Error]` gerektirir. Companion aracılığıyla örtük
 +       kapsamdadır.
-
-@ 0 5 0 09581f0734106e00056d6f8840f6380e
-+   entry .Flag   kapsamlı bir hattın seçenekleri: `Rate(hertz)`, `Bits(bits)` ve `Chunk(bytes)`
-+       Kipten sonra `open[Pcm …]`'a verilir. `Rate(hertz)` hertz cinsinden örnekleme hızıdır
-+       (yoksa 44100), `Bits(bits)` bit derinliği (16), `Chunk(bytes)` ise bir girişten okunan ya da
-+       bir çıkışa yazılan her öbeğin boyutudur (65536). Bir giriş üçünü de okur; bir
-+       çıkış ise yalnızca `Chunk`'ı okur, çünkü hatları çalınan sesin biçimini alır.
-
-% 2 5 0 185c3b0be7fd606f1d2df62ae95fb249
-
-% 0 4 0 01be7bd7c6925bb70919e4b209001042

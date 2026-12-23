@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 27 0 0246d321a74a9f3d01117ffcf7713463
++   entry #options   opcje kompilatora, z którymi skompilowano klasy, poza własnymi opcjami Soundness
++       Ponowna kompilacja przebiega z jednym zestawem opcji dla całej ścieżki klas: opcjami, z
++       którymi kompilowany jest sam Soundness, wbudowanymi, a po nich tymi. To, czy jednostka
++       przeszła sprawdzanie przechwytywania, odczytuje się z jej TASTy i nie trzeba tego podawać.
++   entry #keep   wzorce klas do zachowania w całości, do których dociera refleksja
++       Pasująca klasa jest traktowana jako instancjonowana, a każda jej składowa jest
++       zachowywana wraz ze wszystkim, do czego te składowe prowadzą. Tego potrzebuje klasa
++       odnajdywana po nazwie w czasie wykonania: wczytywana przez `Class.forName` z argumentem,
++       który nie jest literałem, lub odczytywana jako zasób.
++   entry #pin   wzorce klas najwyższego poziomu, których jednostki są kopiowane bez zmian
++       Pasująca jednostka nie jest kompilowana ponownie. Jej klasy są kopiowane w całości, a
++       wszystko, co ich bajtkod nazywa w klasach kompilowanych ponownie, jest zachowywane. W ten
++       sposób omija się jednostkę, którą analiza traktuje błędnie, i tak sam zmniejszacz
++       postępuje z jednostką, której nie da się skompilować ponownie.
++   entry #services   czy każda implementacja wymieniona w pliku `META-INF/services` jest punktem wejścia
++       `true`, o ile tego nie zmieniono. Pliki są scalane w obrębie ścieżki klas i zapisywane z
++       zachowanymi implementacjami; przy `false` implementacja jest zachowywana tylko wtedy, gdy
++       prowadzi do niej coś innego.
++   entry #fine   czy biblioteka bez TASTy jest brana klasa po klasie
++       Biblioteka w Scali jest zawsze brana klasa po klasie. Biblioteka bez TASTy, w Javie lub
++       Kotlinie, jest brana w całości, gdy tylko coś dotrze do jednej z jej klas, ponieważ taka
++       biblioteka może wczytywać własne klasy po nazwie; z `fine` również ona jest brana klasa po
++       klasie.
++   entry #apply   zapisuje zamknięty świat ścieżki klas do katalogu i raportuje, co zostało zrobione
++       Zgłasza `Shrink.Error` z przyczyną `Unsound`, jeśli coś zachowanego odwołuje się do czegoś
++       usuniętego lub jeśli jednostki nie da się ani skompilować ponownie, ani przypiąć, oraz z
++       przyczyną `Failed`, jeśli zawiedzie sam zmniejszacz. Punkt wejścia, który nie jest klasą
++       ze ścieżki klas, jest problemem, a nie pustym wynikiem.
++   entry .Report   co zrobiło zmniejszanie ścieżki klas, w liczbach

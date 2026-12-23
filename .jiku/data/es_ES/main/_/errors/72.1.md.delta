@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 094ba4b4f37da81c1dbd63d6833755cc
++ Rompe el ciclo, o haz una pregunta que esté definida sobre grafos cíclicos. `cycle` busca
++ uno sin lanzar nada, para el código que prefiera comprobar antes que gestionar.

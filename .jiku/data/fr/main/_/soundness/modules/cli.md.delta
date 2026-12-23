@@ -1,10 +1,5 @@
 jiku 2 language
 
-@ 0 4 0 19c161143d52091f0da045a48d193644
-+ Tout ce qui est découvert est documenté. Un `Status` renvoyé depuis un bloc `execute`
-+ apparaît sous *Exit status*, et une variable d'environnement lue dans le prélude apparaît
-+ sous *Environment*. Les descriptions que la découverte ne peut pas fournir, comme la
-+ signification d'une variable d'environnement, ou un exemple d'invocation, s'ajoutent au
-+ moyen d'un `Manpages.Manual` :
-
-% 0 3 0 1176ced37c0a50f4010d31a996beea61
+@ 0 2 0 04cdc375990342ca10a42cb36e595724
++ Tout vient du package `soundness`, accompagné de quelques choix dont le point d'entrée a
++ besoin :

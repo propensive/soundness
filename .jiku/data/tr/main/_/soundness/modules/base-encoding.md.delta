@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0689fa68d402133d0b08f24e28f42c21
++ "Kodlama" sözcüğü iki farklı iş için kullanılır.
++ Burada olan şey *serileştirmedir*. Baytlar metne dönüşür ve baytların anlamına
++ dair hiçbir şeye başvurulmaz ya da korunmaz: aynı baytlar, bir görüntü de olsalar bir imza da olsalar,
++ aynı biçimde serileştirilir. Bir *değeri* JSON'a ya da XML'e dönüştürmek öbür iştir. Bu
++ [kodlamadır](json.md) ve değerin ne olduğunu bilmeyi gerektirir. Buradaki işlemler buna göre
++ adlandırılmıştır: `serialize` ve `deserialize`.

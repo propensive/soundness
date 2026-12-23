@@ -1,92 +1,13 @@
 jiku 2 language
 
-@ 0 8 0 0f5bdfdff041791a11b7d9771af320ca
-+     `handle` liga el puerto y devuelve un `Service`, cuyo `cancel()` detiene el servidor y cuyo
-+     `port` es el ligado (el que elige el sistema, para una petición de `0`). El servidor se
-+     ejecuta en tareas del `supervise` que lo contiene, así que el bloque dura tanto como el
-+     servidor, y necesita un `Monitor`, un `Probate`, un `Httpd.Event is Loggable` (como
-+     `logging.silentLogging`), un `Tactic[Httpd.Error]` para un puerto que no se puede ligar y un
-+     `Httpd.ErrorPage` para un manejador que lanza una excepción. Dentro de un manejador,
-+     `request` es el `Http.Connection` que se está sirviendo —su método, su destino, sus
-+     cabeceras, sus cookies y su cuerpo—, y `cookie`, `basicAuth` y `as[Multipart]` leen de él.
+@ 0 1 0 1fe9dff7fb35afd70c19f43d5d9d03da
++     Los dos componentes:
 
-@ 0 7 0 0185af9d9d9d4246178be6e15b1721da
-+     - `scintillate.server` (JVM): `SocketServer`, `Httpd`, `Reactor`, `RequestServable`,
-+       `Http2Session`, los envoltorios de respuesta `Redirect`, `NotFound`, `NoCache` y
-+       `Unfulfilled`, `Acceptable`, `Httpd.ErrorPage`, las funciones auxiliares de manejador
-+       `request`, `cookie`, `basicAuth` y `as`, y los paquetes de elección `frontends`,
-+       `httpServers` y `webserverErrorPages`.
-+     - `scintillate.servlet` (JVM): `JavaServlet` y la anotación `@servlet`, para un contenedor
-+       de servlets.
-
-% 0 1 0 104a37fecb2f33f5040d68578e8fdd1c
-
-@ 0 7 0 000c1917201d1e300b738d1dc6a88fc5
-+       `SocketServer(port, local, tls)` es un servidor HTTP sobre un `java.net.ServerSocket`,
-+       independiente del `httpserver` del JDK. `port` es el puerto que se liga, o `0` para un
-+       puerto libre elegido por el sistema; `local` (por defecto `true`) liga solo `localhost`, y
-+       `false` liga todas las interfaces; `tls` es un `Optional[Tls]` que,
-+       cuando está presente, sirve TLS y ofrece `h2` y después `http/1.1` mediante ALPN, de modo
-+       que un cliente que habla HTTP/2 lo negocia durante el handshake. Necesita un given
-+       `Httpd.ErrorPage`, que convierte un manejador que lanza una excepción en una respuesta.
-
-% 0 1 0 192caaf4be7a4c8811c6c6bc6d1ac158
-
-@ 2 1 0 17a2b6c8cfc97e5f0d7b59d4f54df296
-+   entry .ErrorPage   cómo la excepción de un manejador se convierte en una respuesta
-
-% 3 1 0 14a0fed46f4b6a270e40e94cfafcd1ad
-
-@ 4 5 0 192ebb4cbe2051e40328c19c1492358a
-+         Un `Httpd.ErrorPage` es una función del `Throwable` que lanzó un manejador y del
-+         `Http.Request` que estaba sirviendo al `Http.Response` que recibe el cliente. Todo backend
-+         necesita uno como given cuando se construye (`SocketServer`, `Httpd`, `Reactor`), y los
-+         tres de `webserverErrorPages` —mínima, con estilo y con traza de pila— se importan por
-+         nombre; la de un programa es una lambda:
-
-% 10 2 0 0ad943b6f73221e801c5b0864625f41a
-
-% 13 1 0 0034e230ef8a7e2b181db263fc5e261e
-
-% 14 1 0 0dfe913f8a09f10002d3cef5fbfaaab6
-
-% 15 1 0 1b15b3afa94f84ca07de481d8f69fd5f
-
-@ 17 3 0 17922291f01ad155138be3cb1688fe15
-+         La excepción de un manejador solo llega a la página de error cuando escapa del manejador
-+         como una excepción lanzada; un error lanzado a través de una `Tactic` que suministra el
-+         manejador es asunto del propio manejador.
-
-% 20 1 0 14602f105c40e7311ea73146bd1ed774
-
-% 21 1 0 12c129525e67bb8d07d3ffff714ec632
-
-@ 22 1 0 023362b795d22b0817ef0581baf082af
-+     entry #handle   la respuesta para un throwable y para la petición que interrumpió
-
-@ 0 3 0 12737cd3c69f0e4e1f80c2e15916624c
-+       `SocketServer.handle` construye uno cuando `frontends.reactiveFrontend` está en el ámbito;
-+       también se puede usar directamente, como un valor con un `#port` y un `#stop()`, que es
-+       como lo pone a prueba un test sin un `Monitor`. Necesita un `Httpd.ErrorPage` y un
-
-@ 0 6 0 066ea86a6863b12517c30e57c83cd7f4
-+       Todo servidor necesita un `Httpd.ErrorPage`; no se elige ninguno por defecto.
-+       `minimalErrorPage` es una respuesta de texto de una línea, sin dependencias.
-+       `styledErrorPage` y `stackTracesErrorPage` son páginas HTML construidas a partir de
-+       plantillas incluidas en el jar de scintillate, leídas a través del `Classloader` given que
-+       haya en el ámbito (como `classloaders.threadContextClassloader`), y la segunda incluye la
-+       traza de pila de la excepción, lo que conviene en desarrollo y no en producción.
-
-% 0 1 0 00213aaa070f8f080cc52bc4cfb423d4
-
-@ 0 9 0 1c96810512698900190cf0cc84769acf
-+       El `port.serve[protocol](handler)` de urticose sirve un protocolo en un puerto a través de
-+       un given `protocol is Protocolic over port`, y estos cuatro givens hacen de `Http` un
-+       protocolo así sobre los `Tcp.Port` `80`, `443`, `8080` y `8000`: `jdkHttpserver` y
-+       `jdkHttpserverPublic` sirven a través de `Httpd`, `soundnessHttpd` y
-+       `soundnessHttpdPublic` a través de `SocketServer`, y las variantes `Public` ligan todas
-+       las interfaces en lugar de solo `localhost`. Se importa uno por nombre, y el manejador es
-+       la misma función contextual que toma `handle`. Cada given retiene el
-+       `Tactic[Httpd.Error]`, el `Monitor`, el `Probate`, el `Httpd.Event is Loggable` y el
-+       `Httpd.ErrorPage` a partir de los que se construye, así que se necesitan los mismos
-+       valores contextuales que para `SocketServer#handle`.
+@ 0 7 0 09e52c4b33dc4eaf0856a499119f5714
++     Todo se exporta al paraguas `soundness` excepto `Http2Session`, `Http2Serve` y la extensión
++     `as`, que colisiona con el `as` de distillate y se alcanza como `scintillate.as`. Los paquetes
++     de elección tienen su reflejo en el paraguas (`soundness.frontends`, `soundness.httpServers`,
++     `soundness.webserverErrorPages`); sus givens se importan por nombre, ya que `import soundness.*`
++     no importa givens. Los givens de `httpServers` del paraguas son reenviadores escritos a mano en
++     lugar de un `export`, porque un reenviador de exportación sintetizado pierde el tipo refinado
++     con anotaciones de captura de un given.

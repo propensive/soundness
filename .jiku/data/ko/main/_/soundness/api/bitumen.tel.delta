@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     라이브러리는 세 소스 집합으로 나뉩니다:
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media`: `detectables.tarDetectable`. tar 아카이브를 첫 헤더의 `ustar` 매직으로
++       알아보아 미디어 타입 `application/x-tar`로 인식합니다.
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     `TarEntryWriter`를 뺀 모든 것이 `soundness` 우산 패키지로 내보내집니다. 세 JVM given은 최상위에 있으며(그
++     주체인 경로 타입을 다른 라이브러리가 소유하기 때문입니다) 이름으로 내보내지므로,
++     `import soundness.*`가 이것들을 가져옵니다. `bitumen.*`만 임포트하는 프로그램은 이것들을
++     이름으로 지정해야 합니다(`import bitumen.tarPathOpenable`). 와일드카드 임포트는 given을
++     임포트하지 않기 때문입니다. `archive[Tar]`의 심볼릭 링크 정책은 galilei의 것이며,
++     `filesystemOptions.preserveSymlinks`나 `filesystemOptions.dereferenceSymlinks`를 이름으로
++     임포트하여 선택합니다.
+
+@ 0 5 0 118431075f268673058819e1ae241339
++         모든 읽기 API에는 스코프에 `Tactic[Tar.Error]`가 필요합니다.
++         `strategies.throwUnsafely`는 이를 던지고, `safely`나 `mitigate`는 처리합니다. 복구할
++         수 있는 읽기(잘못된 체크섬, 알 수 없는 타입 플래그, 형식이 잘못된 pax 레코드)는
++         중단하는 대신 오류를 발생시키므로, 누적형 전술은 아카이브의 모든 결함을 모읍니다.
++     entry .Reason   아카이브를 읽거나 쓸 수 없었던 이유: 열네 개의 케이스로 된 열거형
+
+@ 0 16 0 14b45c7c0e315a981cb416bd99a50b51
++           각 케이스는 `Tar.Error` 페이지에 번호, 메시지와 함께 나열되어 있습니다. `Reason`은
++           `Clarification`이므로 오류 메시지의 끝부분으로 읽힙니다.
++       entry #number   사유의 번호, `1`부터 `14`까지이며 오류의 하위 번호가 됨
++     entry .communicable   각 사유를 그 메시지로 렌더링함
++     entry #reason   아카이브를 읽거나 쓸 수 없었던 이유
++   entry .Compression   압축 계층을 위해 예약된 빈 객체, 압축 방식의 이름은 `Tar.Flag`가 지정함
++       이 객체에는 멤버가 없습니다. 아카이브를 감싸는 압축은 아카이브를 열거나 만들 때
++       `Tar.Flag`(`Gzip`, `Zlib`, `Deflate`)로 지정하며, `Tarfile#gzip`, `#zlib`, `#deflate`로
++       만들어 냅니다.
++   entry .Flag   아카이브를 감싸는 압축: `Gzip`, `Zlib`, `Deflate`
++       `path.open[Tar](flags*)`, `data.open[Tar](flags*)`, `path.create[Tar](flags*)`의 플래그
++       타입입니다. tar에는 압축 계층을 스스로 식별하는 매직이 없으므로 호출자가 이를
++       밝힙니다. `path.open[Tar](Tar.Flag.Gzip)`은 `.tar.gz`를 읽으며, 플래그 없이 연
++       아카이브는 일반 tar로 읽습니다. 생성할 때는 플래그가 있으면 빌더가 완성된 아카이브를
++       압축합니다. 그것이 스트리밍에서 어떤 비용을 치르는지는 `TarBuilder`를 참고하십시오.
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   열한 개의 이름 있는 비트로 된 Unix 권한 모드
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   정수 비트로부터 만든 모드: `UnixMode.from(493)`은 `rwxr-xr-x`
++       이름 있는 열한 비트만 읽으며, 스티키 비트와 파일 타입 비트는 무시합니다.
++   entry #setUid   set-user-id 비트, `04000`
++   entry #setGid   set-group-id 비트, `02000`
++   entry #ownerRead   소유자가 읽을 수 있음, `0400`; 기본값은 `true`
++   entry #ownerWrite   소유자가 쓸 수 있음, `0200`; 기본값은 `true`
++   entry #ownerExec   소유자가 실행할 수 있음, `0100`
++   entry #groupRead   그룹이 읽을 수 있음, `040`; 기본값은 `true`
++   entry #groupWrite   그룹이 쓸 수 있음, `020`
++   entry #groupExec   그룹이 실행할 수 있음, `010`
++   entry #otherRead   누구나 읽을 수 있음, `04`; 기본값은 `true`
++   entry #otherWrite   누구나 쓸 수 있음, `02`
++   entry #otherExec   누구나 실행할 수 있음, `01`
++   entry #int   정수로 나타낸 모드: 비트들의 합

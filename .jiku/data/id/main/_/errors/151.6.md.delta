@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0ac262d2cf8a9ee61572a99ce61c47db
++ Dimunculkan pada waktu kompilasi oleh makro `simd` milik Phalanx ketika apa yang diberikan lambda
++ sebuah loop bukan reduksi, tuple reduksi, atau satu array.

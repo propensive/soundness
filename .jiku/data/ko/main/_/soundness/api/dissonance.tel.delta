@@ -1,36 +1,23 @@
 jiku 2 language
 
-% 0 2 0 07c59ad16b99028d10439249a7a8a7d3
+@ 0 3 0 14acbd2ae32c8077152c3f25c281c114
++     알고리즘이 만드는 모든 편집은 자기 요소를 담으므로, 결과는 `Diff[element] &
++     Retained`입니다. 이것은 `Redraft`로 렌더링할 수 있고, `kept`는 편집의 값을 직접
++     읽습니다. 요소는 `Discernible`이어야 하며, 비교가 주어지면 어떤 타입이든 될 수 있습니다.
 
-% 0 2 0 0f469184f8912c5f00f8065155b983f2
+@ 0 6 0 12cee67aee99deed1fcd739fd8c26369
++ entry .Retained   디프의 모든 편집이 자기 요소를 지닌다는 타입 수준의 증명
++     `Retained`는 세분화 `Any { type Retain = true }`로, 값이 있다고 알려진 `Diff.Edit`나
++     `Diff`를 표시합니다. `diff`와 `Redraft#resolve`는 `Diff[element] & Retained`를
++     반환하지만, 유닉스 형식에서 읽거나 직접 만든 디프는 그렇지 않습니다. 트레이트가 아니라
++     세분화이므로 이 표시는 런타임에 비용이 들지 않습니다. `Diff.Edit[Text] & Retained`는
++     다른 것과 다름없는 `Diff.Edit`입니다.
 
-@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
-+         오류 `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_.
-+         `Diff.aggregable`(`read[Diff[Text]]`)이 범위가 숫자가 아니거나 아예 명령이 아닌
-+         명령 줄에 대해 발생시킵니다. 형식이 잘못된 범위는 읽기를 중단시킵니다. 인식할 수
-+         없는 명령 줄은 오류를 발생시킨 뒤 건너뛰므로, 복구하는 전술 아래에서는 디프의
-+         나머지를 계속 읽습니다.
-+     entry #lineNo   읽을 수 없었던 줄의 1부터 센 줄 번호
-+     entry #line     읽을 수 없었던 줄의 텍스트
-+   entry #edits     편집, 적용되는 순서대로
-+   entry #size      바뀌지 않은 요소를 세지 않은 삽입과 삭제의 수
-+       두 시퀀스가 같았을 때 정확히 0입니다.
-+   entry .flip      오른쪽 시퀀스를 다시 왼쪽으로 바꾸는 역 디프
-+       모든 `Ins`는 `Del`이 되고 모든 `Del`은 `Ins`가 되며, 각 `Par`의 위치는 서로
-+       바뀝니다. 이것은 확장 한 쌍입니다. `diff`의 결과처럼 `Diff[element] & Retained`에서는 모든
-+       편집이 값을 지니므로, 결과는 오른쪽 시퀀스를 다시 왼쪽으로 패치하는
-+       `Diff[element] & Retained`입니다. 그 밖의 `Diff[element]`에서는 삭제에 값이 없을 수 있으므로
-+       요소 타입이 `Optional[element]`가 됩니다.
-+   entry #map       모든 편집의 요소에 함수를 적용함
-+       위치는 유지되며, 값이 없는 편집은 값이 없는 채로 남습니다. 결과는 `Retained`가 아닌
-+       그냥 `Diff`입니다. 모든 편집이 여전히 값을 지닌다면 `retained`로 다시 표시하십시오.
-+   entry #patch     원본 시퀀스에 디프를 적용하여 대상을 얻음
-
-@ 0 5 0 05316e6bb98708b8019a1da760134319
-+         `diff.patch(original)`은 원본 요소의 `Sequence` 위에서 편집을 따라갑니다. 삽입은
-+         디프에서 가져오고, 삭제는 요소 하나를 건너뛰며, 바뀌지 않은 요소는 유지합니다.
-+         `Chain`을 반환합니다. 값이 있는 `Par`에 대해서는 선택적 두 번째 인자
-+         `update(fromDiff, fromOriginal)`이 내보낼 것을 고릅니다. 기본값은 디프 자체의
-+         값이며, 파싱한 디프처럼 값이 없는 `Par`이면 원본의 값입니다.
-
-% 0 2 0 1c83d9d8575230c81dd3d0c06d93f7fb
+@ 0 7 0 026352edecc72e231f86c07e4392c67d
++ entry .evolve   일련의 버전에 걸쳐 요소를 추적하며, 모든 버전에 걸쳐 각 요소를 식별함
++     `evolve(versions)`는 각 버전을 다음 버전과 디프하고 그 결과를 하나의 `Evolution`으로
++     합칩니다. 이는 아톰의 단일 시퀀스이며, 각 아톰은 요소와 그것이 있는 버전들의 집합입니다.
++     사라졌다가 나중에 돌아오는 요소는 디프가 허락하는 한 같은 아톰으로 인식됩니다. 선택적
++     `similar` 비교는 각 단계를 정렬된 디프(`Diff#rdiff`)로 만들어, 수정된 요소가 새
++     아톰을 시작하지 않고 자기 아톰을 이어 가게 합니다. 요소 타입에는 `ClassTag`와
++     `Discernible` 인스턴스가 필요합니다.

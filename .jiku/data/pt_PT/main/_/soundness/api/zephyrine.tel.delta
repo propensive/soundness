@@ -1,17 +1,16 @@
 jiku 2 language
 
-@ 0 3 0 0dd43a99768ce1a902133df73d7891d0
-+     entry .unsafeAt   uma marca num deslocamento absoluto no stream, que nenhuma chamada a `mark` forneceu
-+         Recebe `using Unsafe`: que uma posição calculada a partir de uma marca esteja dentro da
-+         região retida, só a palavra de quem chama garante.
-
-@ 0 6 0 1a56a5fb681b5172069b13642bad6174
-+       não pode descartar a região marcada. Uma única instância serve a todos os holds, e não é
-+       pública.
-+   entry .unsafeHeld   o token `Cursor.Held` sem um hold, para um parser que mantém o seu próprio hold aberto
-+       Recebe `using Unsafe`. Um parser que abre um único hold e, a partir dos seus próprios métodos,
-+       faz marcas, volta a elas e extrai o que elas delimitam não pode passar o token a cada um como
-+       parâmetro; quem chama isto atesta que há um hold aberto no cursor com o qual o token é usado.
+@ 0 10 0 013990367d016b4d1dfe19cd4283d47f
++     O núcleo é um único componente, `zephyrine.core`, para a JVM, o Scala.js e o Scala Native,
++     com a leitura de palavras SWAR por trás de `Words.load` fornecida por plataforma:
++     `core-jvm` lê uma palavra por meio de um `VarHandle` de array de bytes, `core-portable` por
++     deslocamento e or. Tudo o que está na lista de exportação está no guarda-chuva `soundness`,
++     e os pacotes de escolhas `lineation` e `parsing` mesclam-se com os do próprio guarda-chuva.
++     `Region` e `Slate` deliberadamente *não* são exportados (as suas extensões inline com tipos
++     dependentes não sobrevivem aos encaminhadores de exportação), nem os internos do núcleo
++     `Utf8`, `Words`, `WordLoad`, `Blockpool`, `Handoff` e `Freelist`: esses são acedidos como
++     `zephyrine.Region`, `zephyrine.Utf8` e assim por diante. Um segundo componente,
++     `zephyrine.layout`, contém `Structural`, `ByteOrder` e o pacote de escolhas `byteOrders`.
 
 @ 0 5 0 1562f4fd0c4428e70058864562a2f781
 +       Precisa de um `Cursor.Held`, que só `#hold` e `.lookahead` fornecem. A marca é carimbada com
@@ -22,7 +21,3 @@ jiku 2 language
 
 @ 0 1 0 171a3b2f6530646e1c7710a698c11473
 +   entry #offset   a linha e a coluna registadas quando uma marca foi feita, lidas dentro de um hold
-
-@ 0 2 0 0f807c7105394a1e039ee55f2da234f0
-+       `Streamable`, `Writable` e `Sink` de turbulence relatam-no, por isso ele fica junto de
-+       `Stream` e `Stream.Source`. turbulence reexporta-o, de modo que `Truncation` se resolve tanto

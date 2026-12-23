@@ -1,31 +1,11 @@
 jiku 2 language
 
-@ 0 5 0 00f9a29a4aef4cea07427392442c06e3
-+     Mana dari keduanya yang menjadi sebuah loop ditentukan oleh pilihan `Simd.Backend`, yang diimpor dari
-+     `simdBackends` di tempat loop ditulis: `adaptiveSimd` menghasilkan keduanya, dan setiap loop
-+     menjalankan instruksi vektornya di tempat Vector API ditemukan; `jdkIncubatorVector`
-+     hanya menghasilkan instruksi vektor; dan `soundnessSimd` hanya loop sekuensial.
-+     Tidak ada bawaan, sehingga loop tidak dapat dikompilasi sampai salah satunya ada dalam cakupan.
-
-!     The library has a single component, `phalanx.core`, whose vector kernels are in a source
-!     set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
-!     `Simd` (with its `Backend`) and `Reassociation` are exported to the `soundness` umbrella, with the
-!     choice packages `simdBackends` and `simdPermits`, and on the JVM `Offheap`. `Lane` is not, since parasite exports a `Lane` of its
-!     own, and a loop seldom needs to name the type.
 @ 0 5 0 002483d73c2fa503153f70da38a9bddd
 +     Pustaka ini memiliki satu komponen, `phalanx.core`, yang kernel vektornya berada dalam source
 +     set khusus JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`, `Simd` (beserta
 +     `Backend`-nya), dan `Reassociation` diekspor ke payung `soundness`, bersama paket pilihan
-+     `simdBackends` dan `simdPermits`, dan di JVM juga `Offheap`. `Lane` tidak diekspor, karena
++     `simdBackends` dan `simdPermits`. `Lane` tidak diekspor, karena
 +     parasite mengekspor `Lane` miliknya sendiri, dan loop jarang perlu menyebut tipe itu.
-
-% 0 1 0 1f89174abfae714016ad25e9784a068d
-
-@ 0 2 0 108f8147ab22591419e2dc77b8a2d581
-+       Loop dikompilasi untuk `Simd.Backend` yang ada dalam cakupan, dan tidak dapat dikompilasi
-+       di tempat yang tidak memilikinya.
-
-% 0 1 0 0badaa6554319c9201db1f449b345e0a
 
 @ 2 0 0 14358f25c866a0581ecde6dffb1983bc
 + entry .Simd   kosakata SIMD di samping ekstensi `simd`: pilihan backend
@@ -38,21 +18,3 @@ jiku 2 language
 +         anggota `simdBackends`, dan harus salah satu dari tiga tipe di sini: backend yang
 +         baru diketahui saat loop berjalan, seperti parameter `using` bertipe `Simd.Backend`,
 +         adalah galat kompilasi.
-
-% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
-
-% 0 1 0 0fbc741e9b94df740aef0e8488755670
-
-@ 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
-+         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
-+         ```
-+     refer phalanx.simdBackends
-+     entry .Adaptive   backend yang loop-loopnya memuat instruksi vektor sekaligus loop sekuensial, dan memilih saat berjalan
-+         Loop menjalankan instruksi vektornya di tempat `jdk.incubator.vector` ditemukan dan
-+         ada setidaknya pekerjaan senilai satu register, dan loop sekuensialnya dalam keadaan lain. Sweep atas
-+         lane yang difilter selalu berjalan secara sekuensial, begitu pula loop yang mempertahankan total berjalan.
-+         Di Scala.js dan Scala Native, setiap loop adalah loop sekuensial.
-+     entry .JdkIncubatorVector   backend yang loop-loopnya hanya berupa instruksi vektor `jdk.incubator.vector`
-+         Loop-loopnya gagal di-link di JVM yang dijalankan tanpa `--add-modules jdk.incubator.vector`,
-+         dan backend ini merupakan galat kompilasi di Scala.js dan Scala Native.
-+     entry .Soundness   backend yang loop-loopnya sekuensial, dan tidak menyebut apa pun dari Vector API

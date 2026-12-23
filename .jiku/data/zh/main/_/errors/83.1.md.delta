@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 1377d9bacb84749411698453d10f61b9
++ Caesura 按照 `Dsv.Format` 解析 CSV/TSV/DSV。
++ 解析器在输入格式错误时抛出此错误。
++ 消息为 `could not parse row data at row $row, column $column because $reason`。
+
+@ 0 1 0 159a8d8761de23ac1c26ed18e1159c71
++ **示例。** `↯/s.83.1.1 could not parse row data at row 3, column 2 because a quote was found after the start of a cell`

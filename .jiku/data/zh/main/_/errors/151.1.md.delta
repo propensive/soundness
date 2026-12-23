@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0c9a5ae9aa6aff9c19125ef1e73da939
++ 当循环体中含有某种东西，
++ 而它不属于通道的词汇时，由 Phalanx 的 `simd` 宏在编译时抛出。

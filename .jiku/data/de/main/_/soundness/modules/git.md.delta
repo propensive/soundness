@@ -1,7 +1,12 @@
 jiku 2 language
 
-@ 0 2 0 100a258910a5a7f21ae25d6a74be12aa
-+ `log` liefert die Commits als Liste, die neuesten zuerst. Jeder ist ein `Git.Commit` mit Hash, Autor,
-+ Eltern und Nachricht. Die Liste ist `Stale`, da sich der Branch, dem sie folgt, bewegen kann:
+@ 0 5 0 04ec6257d88df83709a28fe4bba9292a
++ column  Arbeitet durch
++ column  Erreicht Remotes
++ column  Die Wahl für
++ row  `gitBackends.commandlineGit`  Aufruf des Befehls `git`  wie `git` selbst  Gits eigenes Verhalten vollständig: Hooks, Filter, Credential-Helper, Submodule
++ row  `gitBackends.soundnessGit`  direktes Lesen und Schreiben der Formate von Git  über einen Transport: `SmartHttp`, `SshCommand`  keine Abhängigkeit von `git`
 
-% 0 1 0 121393594c97df22190214b83e6ef500
+@ 0 2 0 1cda4953b3ce9d2b158a67eacbc85c4e
++ column  Steuert
++ row  SSH  `SshKeygen.Signer(key)`  `SshKeygen.Verifier(allowedSigners)`  `ssh-keygen -Y`, so wie git es bei `gpg.format = ssh` tut

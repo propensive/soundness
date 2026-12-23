@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 15 0 020e7811789f403710132baaee15273d
++     A biblioteca tem seis componentes. `probably.core` (JVM, Scala.js e Scala Native)
++     contém tudo menos `Suite` e o formato de transmissão; `probably.cli` acrescenta
++     `Suite`; `probably.events` acrescenta `Streamer` e `Standalone`, o enquadramento
++     BinTEL do stream de eventos para um host; `probably.diagnosis` (só JVM) acrescenta
++     `Dissector`, o motor que diagnostica uma asserção que falhou, e com ele uma
++     dependência do compilador; e `probably.coverage` e `probably.instrument` contêm
++     `Coverage` e `Instrumenter`, com os quais um host conta o que cada teste alcança.
++     `Entry`, `ReportLine`, `Selection`, `Standalone`, `TestEvent` e `TestsMap` não são
++     exportados para o guarda-chuva `soundness`, e são importados de `probably` pelo nome.
++     Tampouco o é `probably.Tag`, cujo nome ali é a tag HTML do honeycomb: escreva
++     `probably.Tag` quando o tipo precisar de ser nomeado (as tags costumam ser escritas como
++     literais `n"…"`). O vocabulário de verificação do hypotenuse — `===`, `!==`, `+/-`,
++     `±`, `Checkable` e `Tolerance` — é reexportado aqui para que `import probably.*`
++     continue a fornecê-lo. Os pacotes de escolhas `harnesses` e `decimalizers` contêm
++     givens que são importados pelo nome, já que `import probably.*` não importa givens.

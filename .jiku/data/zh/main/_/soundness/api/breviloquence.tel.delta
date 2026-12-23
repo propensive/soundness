@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 10 0 19c48ceb3202abcf0024078a2413b53f
++     从字节到值有三条路径。
++     **派生**路径解析整棵树，并通过 `Decodable in Cbor` 解码它，后者可为任何 case class 或密封层次结构派生。
++     **直接**路径，即 `Cbor.Parsable` 和 `Cbor.Printable`，通过 `Cbor.Reader` 直接从解析器的边界上消费数据项，或直接把它们写入字节生产者，不构建任何树；`Inlinable.parsable[T]` 和 `Inlinable.printable[T]` 在编译时生成这样的实例，`derives Cbor.Direct` 把两者生成到伴生对象中，而 `import codecs.direct` 为作用域内的每个记录选择生成的编解码器。
++     第三个选项 `import codecs.strict` 使没有直接编解码器的记录成为编译错误。
++     不导入任何模式时，一个类型恰好在它拥有自己的 `Cbor.Parsable` 或 `Cbor.Printable` 时走直接路径，否则走派生路径。
+
+@ 0 22 0 0a1e2077d6c876711e2b9f1103ec0bb6
++   entry #apply   按名称取得的映射字段，或按索引取得的数组元素
++       `cbor(t"name")` 是键 `name` 下的值，作为一个 `Cbor`；如果映射没有这个键，则是一个根为 `undefined` 的 `Cbor`（因此对缺失字段的一串查找得到 `undefined`，而不会失败）；在非映射上查找字段会抛出带有 `NotType(found, Map)` 的 `Cbor.Error`。
++       `cbor(2)` 是数组的第三个元素，对其他任何东西都会抛出 `NotType`。
++   entry #selectDynamic   `cbor.field`：按名称取得的映射条目，需 `dynamicAccess.dynamicCbor`
++       以文本为键的 `#apply` 的 `Dynamic` 形式，只在作用域内有 `(? >: Cbor) is Dynamical` 的地方可用（对整个作用域用 `import dynamicAccess.dynamicCbor`，对单个表达式用 `dynamically[Cbor]:` 块），这样在无意使用动态访问的地方，拼错的字段名就不会被误认为方法。
++       接收者不是映射时抛出 `Cbor.Error`。
++   entry #applyDynamic   `cbor.field(index)`：以数组为值的字段中的一个元素
++       在 `dynamicAccess.dynamicCbor` 下，`cbor.values(1)` 是键 `values` 下的数组的第二个元素。
++       接收者不是映射或字段不是数组时抛出 `Cbor.Error`。
++   entry #updateDynamic   `cbor.field = value`：替换、添加或删除了条目的副本
++       在 `dynamicAccess.dynamicCbor` 下，`person.age = 40` 是一个新的 `Cbor`，其 `age` 条目持有 `40` 的编码（任何 `Encodable in Cbor` 值；`conversions.encodableToCbor` 也让透镜赋值能接受这样的值），如果原先没有这个键，则作为新条目追加到末尾。
++       `person.age = Unset` 删除该条目。
++       如果接收者不是映射，两者都会抛出带有 `NotType(found, Map)` 的 `Cbor.Error`。
+
+@ 0 8 0 04cc4932d91889281f51d4f747d2c57c
++         错误 `↯/s.104.1`：_could not process the CBOR value because `reason`_，以 `.Reason` 自己的编号作为错误的子编号。
++         对于格式错误的输入，由 `Cbor.Ast.parse` 和每个 `read[…]` 抛出，并带有遇到问题时的绝对字节偏移量：在值的中途结束的输入指明本应随后出现的字节的偏移量，
++         尾随字节指明多余部分开始的位置，保留的头部字节则指明它的偏移量和值；对于种类错误的节点、缺失的字段或非文本的映射键，由每个解码器抛出。
++         像每个 `fulminate.Error` 一样，构造它需要作用域内有 `Diagnostics`。
+
+@ 0 3 0 0860d9d5a24221210b01687d58221862
++       entry #number   原因的编号，1 到 11，错误把它报告为自己的子编号
++       entry .communicable   把每个原因渲染为它的消息
++     entry .Primitive   错误所指明的 CBOR 节点种类：发现了什么，期望的是什么
+
+@ 0 10 0 0c1f0fd307248ed510d5eb90b8be9c06
++         `Cbor.Parsable` 是 `Decodable in Cbor` 的直接解析对应物：解码器遍历已具体化的树，而实例的 `parse(reader)` 通过 `Cbor.Reader` 直接从输入中消费数据项，因此 `read[T in Cbor]` 不构建树就能实例化值，并且只持有正在读取的数据项。
++         它是直接路径的选择启用接口：显式实例（`Cbor.Parsable(reader => …)`），由 `Inlinable.parsable[T]` 在编译时生成的实例，由 `derives Cbor.Direct` 生成到伴生对象中的实例，或为作用域内每个记录提供的 `import codecs.direct`。
++         没有这些时，任何读取的行为都不会改变。
++         没有实例的字段类型通过 `.fromDecodable` 桥接，它解析该字段的子树并对其解码。
+
+@ 0 1 0 0fae97bc4d2d59aa1dfcb24796129412
++ entry .Inlinable   直接编解码器的编译时代码生成器：`Inlinable.parsable[T]` 和 `Inlinable.printable[T]`
+
+@ 0 15 0 0e5bb7b7e08ceb39146cd02ea256dc4f
++   entry .parsable   为 case class 或按键判别的和类型生成单态的 `Cbor.Parsable`
++       `Inlinable.parsable[T]` 是一个宏：在编译时通过 `Inlinable` 实例组合而成的解析器，嵌套记录、集合循环、变体分派和自定义叶子解析器全部内联为一体。
++       生成器无法构建的类型——没有 `breviloquence.staged` 时的和类型、没有可读取字段的类型——会产生指明该类型的编译错误。
++   entry .printable   为 case class 或按键判别的和类型生成单态的 `Cbor.Printable`
++       `.parsable` 在写入方面的对应物，通过相同的实例组合：一个将值直接写入字节生产者的打印器，产生的字节与派生编码完全相同。
++       其实例不打印（`#prints` 为 `false`）的字段通过其 `Encodable in Cbor` 接缝写出。
++   entry .derived   case class 的结构化实例，在生成其代码时通过反射得到
++       `Inlinable.derived[T]` 不需要自己的宏：`Lucid[T]` 随 `parse` 或 `write` 调用一同到来。
++       它就是 `derives Inlinable.ForCbor` 放入伴生对象中的东西。
++   entry .Generates   生成器以记录的方式结构化地构建某类型编解码器的证据
+
+@ 0 5 0 111d0f0bb24c93191befa6df6dea39f7
++       对 `Cbor` 的动态成员访问由 `(? >: Cbor) is Dynamical` 门控，使拼错的方法名不会在无意之处静默地变成映射查找。
++       `import dynamicAccess.dynamicCbor` 将其授予作用域的其余部分；`dynamically[Cbor]:` 代码块将其授予单个表达式。
++       `Cbor.lens` given 需要同样的证据。

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 4 0 0580b036d8277bc6065b160c5a2f7229
++     Die Bibliothek prüft auch die Bezeichner der Finanzwelt: Eine `Isin`, die internationale
++     Kennung eines Wertpapiers, wird mit ihrer Prüfziffer zur Kompilierzeit durch `isin"…"` oder
++     zur Laufzeit durch `Isin(…)` validiert, und `Luhn` berechnet und prüft die Luhn-Ziffer, die
++     Kartennummern verwenden.
+
+@ 0 3 0 1b5f3a7c7a681c2607d91e64975c22e2
++     `isin"…"` prüft ein Literal zur Kompilierzeit; `Isin(text)` prüft eines zur Laufzeit und
++     löst `Isin.Error` aus. Eine `Isin` wird bei der Inspektion als der Interpolator dargestellt,
++     der sie erzeugen würde, `isin"US0378331005"`.
+
+@ 0 5 0 015bbc0282b6710e017599ecb46544bf
++       Die Steuer ist der Grundbetrag mal dem Satz, auf die nächste Untereinheit gerundet (halb aufwärts), sodass
++       zwanzig Prozent von £2.94, also £0.588, £0.59 sind. Preise einer Währung lassen sich komponentenweise
++       addieren, subtrahieren und negieren und durch einen `Double` teilen (ein anonymes Given im Begleitobjekt).
++       Ein Preis wird als sein `#inclusive`-Betrag im `Currency.Style` des Gültigkeitsbereichs angezeigt; für den
++       Betrag ohne Steuer oder nur die Steuer zeigt man `#principal` oder `#tax`.

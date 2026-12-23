@@ -1,10 +1,10 @@
 jiku 2 language
 
-@ 0 1 0 0efd88cd68d404d00c3a0616adb48aa4
-+       `Stream` e `Stream.Source`; esta exportação faz com que `import turbulence.*` continue a bastar para
+@ 0 4 0 027b0bfe2c58be701bbe471cb00632a9
++     Tudo, exceto `httpBody` e `stream`, é exportado para o módulo guarda-chuva `soundness`; os
++     pacotes de escolhas `lineSeparation`, `stdios` e `wasiApis` mesclam-se com os do próprio
++     módulo guarda-chuva. Os seus givens são importados pelo nome, já que `import soundness.*` não
++     importa givens; os givens dos objetos companheiros (`Streamable.bytes`, `Readable.dataText`,
 
-@ 0 4 0 1af34d10000cf3720aa2fb2a649b0706
-+       `In.read(array)` preenche um array de bytes a partir do `in` do `Stdio` e devolve a
-+       contagem lida (ou `-1` no fim da entrada), e `In.close()` fecha-o. `In.readLine()` é a
-+       linha seguinte, sem a sua quebra de linha, ou `Unset` no fim da entrada. A leitura em nível
-+       de carácter passa por `Stdio#readChar` e `Stdio#ready`.
+@ 0 1 0 0eb85c03a05b4ad50c209a220ba39852
++       âmbito; e, sem nenhum dos dois, não compila, com _the result type has no

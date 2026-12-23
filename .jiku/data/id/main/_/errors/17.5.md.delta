@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 093d4905339f6d8c1161ff24c25fbef6
++ Dimunculkan pada waktu kompilasi oleh makro `monad` milik Mercator ketika tidak ada instans
++ `Functor` yang dapat di-summon untuk tipe tersebut.

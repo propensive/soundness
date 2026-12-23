@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 0a8115d4333ce9960cb888b2c995719d
++ column  Profondeur
++ column  Given
++ column  Exige
++ column  Donne
++ row  découpé en jetons  `tokenizedScala`, par défaut  le texte seul  des jetons classés
++ row  typé  `typecheckedScala`  un compilateur et un classpath  types et diagnostics, issus du frontal
++ row  typé  `sessionScala`  une session de compilateur déjà chaude  la même chose, au sein de la session
++ row  compilé  `compiledScala`  un compilateur et un classpath  les diagnostics que seules produisent les phases ultérieures

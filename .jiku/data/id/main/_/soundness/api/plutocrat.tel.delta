@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 4 0 0580b036d8277bc6065b160c5a2f7229
++     Pustaka ini juga memeriksa identifier di bidang keuangan: `Isin`, identifier internasional
++     sebuah sekuritas, divalidasi beserta digit pemeriksanya pada waktu kompilasi oleh `isin"…"`
++     atau pada waktu eksekusi oleh `Isin(…)`, dan `Luhn` menghitung serta memeriksa digit Luhn
++     yang dipakai nomor kartu.
+
+@ 0 3 0 1b5f3a7c7a681c2607d91e64975c22e2
++     `isin"…"` memeriksa sebuah literal pada waktu kompilasi; `Isin(text)` memeriksanya pada
++     waktu eksekusi, dengan memunculkan `Isin.Error`. Sebuah `Isin` diinspeksi sebagai
++     interpolator yang akan menghasilkannya, `isin"US0378331005"`.
+
+@ 0 5 0 015bbc0282b6710e017599ecb46544bf
++       Pajaknya adalah pokok dikali tarif, dibulatkan ke satuan minor terdekat (setengah ke atas),
++       sehingga dua puluh persen dari £2.94, yaitu £0.588, adalah £0.59. Harga dalam satu mata
++       uang dapat ditambahkan, dikurangkan, dan dinegasikan, komponen demi komponen, serta dibagi
++       dengan `Double` (sebuah given anonim di objek pendamping). Harga ditampilkan sebagai jumlah
++       `#inclusive`-nya, dalam `Currency.Style` di cakupan; tampilkan `#principal` atau `#tax`
++       untuk jumlah tanpa pajak, atau pajaknya saja.

@@ -1,33 +1,10 @@
 jiku 2 language
 
+% 0 1 0 0c5758f05507b33b1af2da7b6863b8f1
+
 @ 0 1 0 1f6c4599c29f4b3f1884e556ac86a034
 +     - `anthology.core` — sözcük dağarcığı: `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Compiler.Importance`,
 
-!       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`,
-!       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` and the two
-!       edgeless nodes `Component` and `WasmObject`. JVM only (it needs hellenism's classpath).
-!     - `anthology.scala` — `Scalac`, its `scalacOptions`, warm `Scalac.Session`s, and the
-!       `scalacEdges` compile edges. The Scala compiler (`scala3-compiler`) is a *compile-only*
-!       dependency: the program which drives it puts the compiler it wants on its own runtime
-!       classpath, and `Scalac.version` reports which one that was.
-!     - `anthology.java` — `Javac` and `javacEdges`, over the running JDK's own compiler.
-!     - `anthology.kotlin` — `Kotlinc`, `kotlincOptions` and `kotlincEdges`, over
-!       `kotlin-compiler-embeddable`, again compile-only: the caller supplies the compiler.
-!     - `anthology.linker` — `jarEdges`, `jarOptions`, `Library` and `Bundler`: JAR packaging,
-!       which needs no external tool.
-!     - `anthology.link` — `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (and the
-!       unexported `anthology.Js` and `anthology.Wasm` nodes), driving the Scala.js linker, a JVM
-!       library bundled with the component. A WASI component link additionally shells out to
-!       `wasm-tools` and the scala-wasm fork of `wit-bindgen`, which `WasiToolchain()` probes for.
-!     - `anthology.nir` — `nativeEdges` and `nativeOptions`, driving the Scala Native build
-!       (`tools_3`, bundled) through `clang` and `clang++`, which `nativeEdges()` probes for on
-!       the `PATH`. Compiling *into* `Toolchain.Universe.Nir` needs the Scala Native compiler plugin, named
-!       by a `NirPlugin` given.
-!     - `anthology.dex` — `Dex`, `dexEdges` and `dexOptions`, driving R8's D8 dexer (bundled).
-!     - `anthology.apk` — `Apk`, `apkEdges`, `apkOptions` and `Axml`: a complete, signed,
-!       zip-aligned Android package with no Android SDK build tool at all; only a keystore.
-!     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions` and `OciConfiguration`: a WASI
-!       component wrapped as a Wasm OCI artifact.
 @ 0 27 0 15bcd4a4e45865ea08a84b44208b5f31
 +       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`,
 +       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` ve kenarsız iki
@@ -36,6 +13,8 @@ jiku 2 language
 +       `scalacEdges` derleme kenarları. Scala derleyicisi (`scala3-compiler`) *yalnızca derleme zamanı*
 +       bağımlılığıdır: onu yöneten program, istediği derleyiciyi kendi çalışma zamanı
 +       sınıf yoluna koyar ve `Scalac.version` bunun hangisi olduğunu bildirir.
++     - `anthology.driver` — `Scalac` için Scala derleyicisini yöneten kısım; derleyicinin sınıf yükleyicisinde
++       tanımlanabilsin diye yalnızca derleyiciye ve JDK'ya karşı yazılmıştır.
 +     - `anthology.java` — çalışan JDK'nın kendi derleyicisi üzerinde `Javac` ve `javacEdges`.
 +     - `anthology.kotlin` — `kotlin-compiler-embeddable` üzerinde `Kotlinc`, `kotlincOptions` ve `kotlincEdges`;
 +       bu da yine yalnızca derleme zamanı bağımlılığıdır: derleyiciyi çağıran sağlar.
@@ -55,123 +34,72 @@ jiku 2 language
 +     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions` ve `OciConfiguration`: Wasm OCI yapıtı
 +       olarak sarılmış bir WASI bileşeni.
 
-@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
-+     entry #flags   seçeneğin katkıda bulunduğu komut satırı argümanları, sırasıyla
-+   entry .refresh   bir çökmeden sonra olduğu gibi, paylaşılan derleyici örneğini değiştirir
-+       Durumsuz derlemeler tek bir `dotty.tools.dotc.Compiler` paylaşır; bir çökme onu
-+       otomatik olarak değiştirir, `refresh()` ise bunu istek üzerine yapar.
-+   entry .compiler   durumsuz derlemelerin üzerinde çalıştığı paylaşılan derleyici örneği
-+   entry .version   gömülü derleyicinin, kendisini bildirdiği biçimdeki sürümü
-+       `dotty.tools.dotc.config.Properties.versionNumberString`: çalışma zamanı sınıf yolundaki
-+       `scala3-compiler`'ın sürümü; her `Scalac`'ın `#version`'ı
-+       ve her sürecin `version`'ı bunu bildirir.
-+   entry .Loading   derleyicinin hangi sınıf yükleyicide çalıştığı: kendine ait birinde, kendisine verilen birinde ya da aracınkinde
-+     detail
-+         Derleyici bir derlemenin makrolarını ve eklentilerini, ebeveyni kendi sınıf yükleyicisi
-+         olan bir sınıf yükleyici aracılığıyla bulur; bu yüzden hem derleyicinin sınıf
-+         yükleyicisinde hem de derlenen sınıf yolunda bulunan bir sınıf ilkinden alınır. Bu
-+         nedenle derlediği kütüphanelerden oluşturulmuş bir araç, az önce derlediği makroyu değil,
-+         makronun kendi kopyasını çalıştırırdı; bu yüzden derleyici, araçtan hiçbir şey
-+         içermeyen bir sınıf yükleyicide çalışır.
-+
-+         Bir `Loading` bağlamsaldır: `#apply`, `#version`, `Setup.sessional` ve `scalacEdges`
-+         her biri bir tane alır ve bu eşlikçideki given, `.own`, içe aktarma gerektirmez.
-+         Kaynaklar, seçenekler, işaretlemeleri ve bolt kodlarıyla birlikte bildirimler, ilerleme
-+         ve iptal derleyiciye JDK değerleri olarak geçer; böylece iki sınıf yükleyici hiçbir
-+         sınıfı paylaşmaz.
-+
-+         ```scala fuel
-+         typecheck
-+         ##
-+         import soundness.*
-+         import strategies.throwUnsafely
-+
-+         val jars: LocalClasspath = Bundler.applicationClasspath
-+         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
-+         Scalac[3.8](Nil).version
-+         ```
-+     entry #version   bu sınıf yükleyicideki derleyicinin, kendisini bildirdiği biçimdeki sürümü
-+     entry .own   varsayılan given: `Own`
-+     entry .apply   verilen bir sınıf yükleyicideki derleyici; sürücüsü onun altında tanımlanır
-+         `Scalac.Loading(classloader)`, derleyiciyi ve onun gerektirdiği Scala kütüphanesini
-+         içeren bir sınıf yükleyici alır; başka hiçbir şey içermesi gerekmez: platformun sınıf
-+         yükleyicisi üzerindeki derleyicinin kendi jar'ları yeterlidir. Derleyici, Anthology'nin
-+         karşısında derlendiği derleyici ya da aynı iç yapıya sahip bir derleyici olmalıdır,
-+         çünkü onu sürmekte olan Anthology'nin kendi sürücüsüdür. Sürücünün bağlanamadığı bir
-+         sınıf yükleyici, seçildiği yer olan burada `Compiler.Error` bildirir. Her derleyici
-+         için bir tane oluşturun ve saklayın: her biri derleyicinin sınıflarını yeniden yükler.
-+     entry .Own   Anthology'nin bağlandığı derleyicinin, kendine ait bir sınıf yükleyicideki kopyası
-+         Derleyicinin, Scala kütüphanesinin ve sürücünün sınıfları, aracın tuttuğu baytlardan,
-+         platformun sınıf yükleyicisinin altında yeniden tanımlanır. Paket bazında seçilirler,
-+         bu yüzden aracın çok sayıda jar ya da tek bir jar olması fark etmez. Bir derleme ona
-+         ilk ihtiyaç duyduğunda bir kez oluşturulur.
-+     entry .Shared   Anthology'nin bağlandığı derleyici, Anthology'nin sınıf yükleyicisinde
-+         Makroları ve eklentileri, sınıf yolunda bulunmadan önce araçta bulunur. Yalnızca bunun
-+         altında açılan bir oturumun `Session#frontend`'i vardır.
-+   entry .apply   `Scalac[version](options)`: sınıf dosyası evreni için bir derleyici
-+       Evreni `Toolchain.Universe.Classfile` olarak sabitleyen tek tür argümanlı biçim;
-+       `#targeting` onu değiştirir. Her seçeneğin sürümleri adı verilen sürümü içermelidir.
-+   entry .Setup   bir sınıf yoluna bağlanmış bir derleyici: sıcak bir oturumun öznesi
+% 13 1 0 1be51a0e36f4c6e40182d39aba93910e
 
-@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
-+         `scalac.on(classpath)` bir tane oluşturur ve onun üzerindeki `.session`, aperture'ın `Sessional`'ı
-+         aracılığıyla — buradaki `.sessional` given'ı — bir `Scalac.Session` açar; bu oturumda
-+         sınıf yolunun bir kez yüklenen sembol tablosu derlemeler arasında korunur. Bir `Setup` yalnızca
-+         çifttir; durum oturumda yaşar.
-+     entry .sessional   bir `Setup`'tan bir `Scalac.Session` açan `Sessional` given'ı
-+         Eşlikçide bulunur, bu yüzden içe aktarma gerekmez. Bir `System`,
-+         kurulumun evreni için `Toolchain.Universe.Emission`, bir `Tactic[Compiler.Error]`, bir
-+         `Compiler.Event is Loggable` ve bir `Scalac.Loading` gerektirir; `setup.session: …` buna
-+         çözümlenir.
-+     entry #scalac   seçenekleri ve evreniyle birlikte derleyici
-+     entry #classpath   oturumun karşısında derleme yaptığı sınıf yolu
-+   entry .Session   sıcak bir derleyici oturumu: birkaç derleme boyunca korunan tek bir sembol tablosu
+% 13 1 0 037cd831960998250675de85fd3c2afa
 
-@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
-+           Kaynakları derlemeden oturum içinde türlendiren bir araç için — harlequin'in
-+           `highlighting.sessionScala` given'ı bir tane alır — böylece araç oturumun
-+           derlemelerinin tanımladıklarını görür ve yüklemenin hiçbirini yeniden ödemez. Bunlar
-+           derleyicinin kendi değerleridir: yalnızca oturumun iş parçacığında ve yalnızca bir sonraki
-+           çökmeye kadar (çökme onları değiştirir) geçerlidir; bu yüzden bir çağıran her kullanım için
-+           `Session#frontend`'i yeniden alır, bir tane saklamaz. Bunlar Anthology'nin bağlandığı
-+           sınıfların değerleridir, bu yüzden oturum `Scalac.Loading.Shared` altında açılmadıysa
-+           `Session#frontend` `Compiler.Error` bildirir.
-+       entry #compiler   oturumun `dotty.tools.dotc.Compiler`'ı
-+       entry #context   oturumun yüklediği ve genişlettiği sembol tablosuna sahip temel bağlam
-+       entry #classpath   oturumun açıldığı sınıf yolu, metin olarak
-+       entry #options   oturumun açıldığı derleyici argümanları
-+     entry .Process   bir oturum içindeki tek bir derlemenin süreci, çıktısı bellekte tutularak
+% 13 1 0 056861491697de740778c945e30b85e9
 
-@ 0 18 0 14b86d0dbf35dfd518f658cf5ea6300b
-+         `Scalac.Setup.sessional`'ın arkasındaki adlandırılmış sınıf; bir kullanıcı ona yalnızca
-+         `setup.session: …` aracılığıyla ulaşır. `#Self`'i `Scalac.Setup[version, universe]`, `#Result`'ı ise
-+         her `session` çağrısının kendi bloğuna hapsettiği taze `Scalac.Session^` tanıtıcısıdır.
-+     entry #Self   özne: `Scalac.Setup[version, universe]`
-+     entry #Result   bir oturum bloğunun aldığı tanıtıcı: taze bir `Scalac.Session^`
-+     entry #session   bir bloğu, bağlamsal tanıtıcısı olarak yeni bir oturumla çalıştırır
-+         Blok bittiğinde işletim sistemi düzeyinde hiçbir şey sökülmez: sıcak bağlam yalnızca bellektir
-+         ve tanıtıcıyla birlikte geri kazanılır.
-+   entry #options   derleyicinin seçenekleri, sırasıyla
-+   entry #commandLineArguments   her seçeneğin bayrakları, sırayla birleştirilmiş olarak
-+       Seçeneklerin katkısı; evrenin üretim bayrakları, `-d`, `-classpath` ve
-+       kaynaklar çağrı sırasında eklenir.
-+   entry #version   bağlamsal `Scalac.Loading`'in seçtiği derleyicinin sürümü
-+   entry #targeting   başka bir evrene yeniden hedeflenmiş aynı derleyici: `scalac.targeting[Toolchain.Universe.Sjsir]`
-+       Seçenekler korunur; yalnızca evren ve onunla birlikte derlemenin eklediği
-+       üretim bayrakları değişir (`-scalajs` ya da Native için, çağrıda bir `NirPlugin`
-+       given'ı gerektiren `-Xplugin:`).
-+   entry #on   derleyiciyi, bir oturum açmaya hazır bir `Scalac.Setup` olarak bir sınıf yoluna bağlar
+@ 0 4 0 1f40cf98bc8481fa09ffa60c1bd9af91
++   entry .Importance   bir tanının düzeyi: `Info`, `Warning` ya da `Error`
++       Scala derleyicisinin kendi düzeyleri gibi sıralanır (sıra numarası derleyicininkidir); böylece bir bildirim,
++       önem düzeyi `Compiler.Importance.Error` olduğunda hata sayılır. `Link.Error.Reason
++       .CompilationFailed` hatalarını aynı biçimde sayar.
 
-@ 0 12 0 0b7265ef3b146abc17a577f54bd7a913
-+   entry #apply   adlandırılmış kaynakları bir sınıf yoluna karşı bir dizine, kendi görevinde derler
-+       `scalac(classpath)(sources, out)`: derleyicinin argümanları evrenin üretim
-+       bayrakları, `-d out`, `-classpath` ve ardından `#commandLineArguments`'tır; bunları
-+       `Compiler.Event.Running` olarak günlüğe yazar, derlemeyi paylaşılan derleyici üzerinde çalıştıran `scalac` adlı
-+       bir görev başlatır ve `Compiler.Process`'i hemen döndürür. Bir `System`, bir
-+       `Monitor`, bir `Probate`, derleyicinin evreni için `Toolchain.Universe.Emission`, bir
-+       `Tactic[Compiler.Error]`, bir `Compiler.Event is Loggable` ve derleyicinin çalıştığı sınıf
-+       yükleyiciyi seçen bir `Scalac.Loading` gerektirir. Derleyicinin kabul etmeyeceği argümanlar
-+       çağrının kendisinden `Compiler.Error` bildirir. Çıktı dizini önceden
-+       var olmalıdır: derleyici bulamadığı bir `-d`'yi reddeder ve doğrudan bir çağrı onu
-+       oluşturmaz (`scalacEdges` araçları oluşturur). Bir çökme `Compiler.Result.Crash`'e dönüşür ve
-+       paylaşılan derleyiciyi değiştirir.
+@ 0 5 0 031b357f683b3e4119b82d13f71e235f
++       Düğüm kümesi açıktır. Bir biçim, türü ve adıyla veri olarak
++       `.apply`, `.source`, `.ir` ve `.application` ile bildirilebilir; çalışma zamanında okunan bir kayıt defteri, hiçbir Soundness sürümünün bilmediği
++       biçimleri bu yolla bildirir; bildirilmiş bir biçim, aynı türdeki ve adlı yerleşik biçimle *aynı düğümdür*;
++       böylece `Artifact.ir(t"classfile")`, `Toolchain.Universe.Classfile` için kaydedilmiş
++       her kenara ulaşır.
+
+% 3 1 0 019417d0d35f7a3d1ebea37b7fc6a8ae
+
+% 14 2 0 17a93358c4e80a1103ce792271a997d9
+
+% 0 1 0 1dd128505ad0a5eb1f72ae622a5a42f6
+
+@ 0 2 0 14c3216c7bd4cece0bce4cd5b77be1b0
++           Her durum numarasını `#number` olarak taşır; bu, hatanın kodunun ayrıntı
++           kısmıdır (`NoPath` için `↯/s.137.1.5`):
+
+% 13 1 0 02cec257be0093af021d636dd5d32bf1
+
+@ 0 6 0 1272880868ced5e611d9b382cd461ef2
++       Sürüm parametresi, seçenekleri statik olarak denetleyen *bildirilmiş bir dil hedefidir*:
++       sürümleri derleyicininkini içermeyen bir seçenek, çalışma zamanında derleyiciden gelen bir şikâyet değil,
++       araçta bir derleme hatasıdır. Bir derleyici
++       seçmez. Gerçekte çalışan derleyici, programın çalışma zamanı sınıf yolunda bulunan `scala3-compiler` hangisiyse
++       odur — `anthology.scala`'nın yalnızca derleme zamanı bağımlılığıdır, bu yüzden onu
++       yöneten program seçer — ve `.version` bunun hangisi olduğunu bildirir.
+
+% 1 1 0 17acb60a930dee1d1a11a3b6211df755
+
+% 13 1 0 037533bfe1f4ba7d05895b8ecae89747
+
+% 13 1 0 1eabad0cdc40cfc91f071a56ee30e856
+
+% 14 2 0 1eb8ba8a506445f305a9374e7ffdb99c
+
+% 14 2 0 1c8e026905743c8c06a231eacfee2089
+
+% 0 1 0 18930e881b40658f1c0377cd7e0de567
+
+% 14 2 0 08c6e9b9db7826e917c0a8b3605b559b
+
+% 14 2 0 1a0a3c6f103aa64611de8ea5644a1af8
+
+% 0 1 0 186286f202013a101467081cdd638896
+
+% 14 2 0 18fd306e427b768c14746fb407d7ab63
+
+@ 0 5 0 0f98a6fb682acdd51fd8addb45ba2807
++       Emisyon, Scala Native çalışma zamanı JAR'larına karşı `Toolchain.Universe.Nir`'e derlenmiş olmalıdır
++       — bir `NirPlugin` verilerek yeniden hedeflenmiş bir `Scalac` ile. Derleyicinin kendi JAR'ları
++       yalnızca derleme sınıf yolundadır ve yerel çalışma zamanında erişilemez; bu yüzden derleyiciyi
++       yalnızca makroların içinde kullanan kod yine de bağlanır. İstisna fırlatan bir derleme
++       `Failed` nedenli `Link.Error` bildirir.
+
+% 14 2 0 1d6db1e36218c57e14b3b2f7f2b9d5de
+
+% 14 2 0 094fca33628d3e2707deb1193922ad39

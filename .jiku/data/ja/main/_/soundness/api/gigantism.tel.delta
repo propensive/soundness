@@ -1,133 +1,23 @@
 jiku 2 language
 
-% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
+@ 0 10 0 1a4af703b21363591530a96095cd4535
++     この語彙と `metaprogramming` はコンパイラの内部 API（`dotty.tools.dotc`）に手を伸ばすので、
++     Soundness のビルドに使うコンパイラのバージョンに縛られる。
++     シグネチャで `Term`、`Type`、`Position` を名指すだけのライブラリは、クラスパスにコンパイラを必要としない。
++     ライブラリには二つのソースセットがある。`gigantism.core` と、
++     `Quotable` と `Spliceable` の `derived` を持つ `gigantism.derivation` である。
++     `Term`、`Type`、`Symbol`、`Kind`、`Lucid`、`Macro`、`Quotable`、
++     `Spliceable`、`derived`、`Every`、`every`、`term`、`untyped`、
++     `Metaprogramming`、`metaprogramming` は `soundness` アンブレラにエクスポートされる。
++     `Pattern`、`Definition`、`Statement`、`Tree`、
++     `Position` には `gigantism.Pattern` などとして、あるいは `import gigantism.*` で到達する。
 
-% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
-
-@ 0 67 0 1ba2aeab0416459a0a88864967acadf1
-+   entry .apply   マクロの実行時にわかっている値の項：`Term(42)`
-+       値の型は `Quotable` でなければならない。
-+       項の静的な型は値の型の任意のスーパータイプでよいので、コンテキストが期待する型を取る。
-+   entry .termIsExpr   `Term of topic`、または `topic` を上界とする項から `Expr[topic]` への変換
-+       項が変換を書かずにクォートにスプライスされるのはこのためである。
-+   entry .exprIsTerm   `Expr[topic]` から `Term of topic` への変換
-+       `Term` が期待されるあらゆる場所にクォートを置けるのはこのためである。
-+   entry .summon   マクロが展開される場所のスコープにある型の given インスタンス、または `Unset`
-+       `Term.summon[topic]` は `Optional[Term of (? <: topic)]` を返す。見つかるのはその型のインスタンスであり、それ自身の型はしばしばより狭い。
-+       `Term.summon(tpe, ignoring*)` は型を値として受け取り、無視するよう指示された given の定義を飛ばす探索の結果として `Optional[Term]` を返す。
-+   entry .summonAll   スコープにある型のすべての given インスタンス。コンパイラが優先する順に並ぶ
-+       各探索は、すでに見つかったインスタンスを無視する。
-+       互いに曖昧な二つのインスタンスは、どちらも見つかる。
-+       `every` はこれでできている。
-+   entry .search   値として保持された型の given インスタンス。ない場合は `Term.Failure`
-+       `.summon(tpe, ignoring*)` と同様だが、失敗した探索は、コンパイラが諦めたときに組み立てていたもの、つまり `Term.Failure` を残す。その `explanation` は失敗についてのコンパイラの説明である。
-+   entry .unavailable   探索が given インスタンスを見つけない理由についてのコンパイラの説明。見つかる場合は `Unset`
-+   entry .assuming   他のいくつかの型のインスタンスがスコープにあったとすれば探索が見つけるであろう given インスタンス
-+       `Term.assuming(givens*)(tpe)` には標準の API に対応するものがない。
-+       見つかった項は仮定されたインスタンスを参照することがあり、その場合は調べることしかできず、スプライスはできない。
-+   entry .list   項の `List` を表す項
-+       `Term.list[element](terms)` は `List[Term of (? <: element)]` を受け取り、`Term of List[element]` である。
-+       上界を持つ項のリストから要素の型は推論されないので、それは明示的に書かれる。
-+   entry .array   項の凍結済み配列を表す項
-+       `Term.array[element](terms*)` は項を一つずつ、あるいはそのリストや配列を `*` 付きで受け取り、`Term of (Array[element]^{})` である。
-+       要素の `ClassTag` はマクロが展開される場所で探され、見つからなければ展開は失敗する。
-+   entry .variadic   可変長引数としての項のリスト
-+       `Term.variadic[element](terms)` は `Term of scala.Seq[element]` であり、`${…}*` としてスプライスされる。
-+       二つ目の形 `Term.variadic(element, terms)` は要素の型を `Type` として受け取り、マクロが調べたメソッドのパラメーターに使う。
-+   entry .tuple   項のタプルを表す項。順序どおりで、それぞれの型は問わない
-+   entry .lambda   一つまたは二つのパラメーターを取る関数を表す項。各パラメーターは名前と型
-+       本体は、パラメーターを参照する項から作られる。
-+       `Term.Lambda` は任意の数のパラメーターを取る関数を作る。
-+   entry .classOf   型の値のクラス。`classOf` が与えるもの
-+   entry .construct   コンストラクターの引数からクラスの新しいインスタンスを作る項
-+       `Term.construct(tpe, arguments*)` は主コンストラクターを使う。
-+       `Term.construct(tpe, constructor, arguments*)` は、Java のクラスが必要とするように、クラスの `constructors` の一つを使う。
-+   entry .expr   `Expr[topic]` としての `Term of topic`
-+   entry .value   定数である項の値、または `Unset`
-+       項の型は `Spliceable` でなければならない。
-+       値を必要とするマクロは、値がない場合に何が誤っているかを述べる：`count.value.or(halt(m"the count must be a literal"))`。
-+   entry .narrow   検査によって持つと確かめられた静的な型での同じ項：`term.narrow[Int]`
-+       その型を持たない項はマクロのエラーであり、展開される場所で報告される。
-+       `Term.Block` のようにマクロが作った項は、これによって返すべき `Term of Int` になる。
-+   entry .tpe   項の型。`Type` として
-+   entry .show   ソーステキストとしての項
-+   entry .symbol   項が参照する定義。参照している場合
-+   entry .position   項が書かれた場所。`Position` として
-+   entry .underlying   引数が表す項。各ローカルな名前はその定義の内容で置き換えられる
-+   entry .uninlined   インラインメソッドの引数を包んで届く `Inlined` のラッパーの下にある項
-+       項の静的な型についてわかっていることは保たれる。その形は保たれない。
-+   entry .select   この項のメンバーを、そのシンボルまたは名前によって選択する項
-+       名前による場合、項の型はその名前のメンバーを一つだけ持たなければならない。いくつかのオーバーロードのうちの一つは、そのシンボルによって選択されるか、`.call` によって引数から解決される。
-+   entry .call   与えられた名前のメンバーの適用。オーバーロードは引数から解決される
-+   entry .betaReduce   同じ項。書かれた場所で適用されている関数リテラルを、その本体で置き換えたもの
-+   entry .parts   補間文字列のリテラル部分。それぞれが独自の位置を持つ `Term.Literal of String`
-+   entry .Variadic   書き出された可変長引数にマッチし、その項を `List` として与える
-
-@ 0 4 0 03d3918ac0a1b11c116b28c8745da167
-+         `Term.variadic` の対応物である。`case Term.Variadic(elements) =>` は、リテラルの引数として書かれた `Term of scala.Seq[element]` にマッチする。
-+     entry .unapply   可変長引数の項。一つずつ書き出されていた場合
-+   entry .Apply   関数を一つの引数節に適用する項の形
-
-@ 0 16 0 0873f11c9169fd45039b2ecb174b4f43
-+         `Term.Case(pattern, guard, body)`、またはガードのないものを作る `Term.Case(pattern, body)`。
-+         これは `Tree` であり、それ自体は項ではない。
-+     entry .pattern   値がマッチされる `Pattern`
-+     entry .guard   `if` の後の条件。ある場合
-+     entry .body   ケースの値となる項
-+   entry #If   条件式の形：`Term.If(condition, affirmative, negative)`
-+   entry #While   ループの形：`Term.While(condition, body)`
-+   entry #Assign   `var` に新しい値を与える項の形：`Term.Assign(target, value)`
-+   entry #This   それが名指すクラスの `this` である項の形
-+   entry #New   コンストラクターが適用される前の、型の `new` である項の形
-+       マッチ専用である。新しいインスタンスは `Term.construct` で作られる。
-+   entry #Repeated   書き出された可変長引数の要素
-+       `Term.Typed` の下で見つかる。
-+       `Term.Variadic` はこの二つをまとめてマッチし、`Term.variadic` はそれらを作る。
-+   entry #Closure   メソッドから関数値を作る項の形
-+   entry #Lambda   関数リテラルの形：`Term.Lambda(parameters, body)`
-
-! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
-!   detail
-!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
-!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
-!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
-!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
-!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
-!       elements or keys in scope where the macro is expanded. The standard library's `List` and
-!       `Seq` have instances too, for a macro whose generated code still works in them.
 @ 0 8 0 0d330db72715d29c0a3ba0067c286310
 + entry .Quotable   マクロがその値を項として書き出せる型：`value is Quotable`
 +   detail
-+       `Term(value)` がこれを求める。プリミティブ型、`String` と `Text`、`StringContext`、
-+       `BigInt`、`BigDecimal`、`Class`、`Option`、ペア、そしてコレクション `List`、`Sequence`、`Chain`、
-+       `Set`、`Map`、`Ledger` と凍結済みの `Array` に対するインスタンスがあり、コレクションの各要素は
-+       `Quotable` でなければならない。コレクションは自身のリテラル `List(1, 2, 3)`
-+       として書き出される。`Set`、`Map`、`Ledger` は、マクロが展開される場所のスコープに、
-+       その要素またはキーに対する `Discernible` インスタンスも必要とする。標準ライブラリの `List` と
-+       `Seq` にもインスタンスがあり、生成するコードがまだそれらを使うマクロのためのものである。
-
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
-+       ケースクラス、列挙型、シールされた型は、`gigantism.derived` をインポートした場所で
-+       `derives Quotable` と宣言され、各フィールドの項に適用されたコンストラクターとして、
-+       あるいはオブジェクトへの参照として書き出される。各フィールドの型は、
-+       それ自身のインスタンスを持たなければならない。型を取るクラスは、代わりにそのインスタンスを書き出す：
-+       `given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`。
-+   entry #quote   マクロが展開される場所での、値である項
-
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
-+ entry .Spliceable   マクロがその項を値として読める型：`value is Spliceable`
-+   detail
-+       `term.value` がこれを求め、定数でも定数だけから作られたものでもない項に対しては
-+       `Unset` になる。プリミティブ型、`String` と `Text`、`StringContext`、`Option`、
-+       ペア、そしてコレクション `List`、`Sequence`、`Set`、`Map`、`Ledger` に対するインスタンスがある。
-+       遅延的な `Chain` にはない。コレクションは、
-+       要素が一つずつ書かれたもの（`List(1, 2, 3)`）でも可変長引数として書かれたものでも自身のリテラルから読まれ、
-+       その `empty` からも読まれる。`Set`、`Map`、`Ledger` は、マクロがコンパイルされる場所で、
-+       その要素またはキーに対する `Discernible` インスタンスを必要とする。
-
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
-+       ケースクラス、列挙型、シールされた型は、`gigantism.derived` をインポートした場所で
-+       `derives Spliceable` と宣言される。そのコンストラクター、またはコンパニオンの
-+       `apply` を、それぞれが値である項に適用する項は、それらが作る値として読まれる。
-+       どのインスタンスも、型が `Lucid` であることを必要としない。値は木だけから読まれる。
-+   entry #splice   項が表す値、または `Unset`
++       `Term(value)` がこれを求める。プリミティブ型、`String` と `Text`、
++       `StringContext`、`BigInt`、`BigDecimal`、`Class`、`Option`、
++       ペア、そしてコレクション `List`、`Sequence`、`Chain`、`Set`、`Map`、
++       `Ledger` と凍結済みの `Array` に対するインスタンスがあり、コレクションの各要素は`Quotable` でなければならない。
++       コレクションは自身のリテラル `List(1, 2, 3)`として書き出される。`Set`、`Map`、`Ledger` は、
++       マクロが展開される場所のスコープに、その要素またはキーに対する `Discernible` インスタンスも必要とする。

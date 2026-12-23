@@ -1,97 +1,54 @@
 jiku 2 language
 
-!     The library is one component, `perihelion.core` (JVM), over scintillate's server and
-!     coaxial's sockets. `Websocket.Masking`, `over`, `overIngressive`, `overTransmissible`,
-!     `Websocket`, `webSocket` and `Websocket.Sessional` are exported to the `soundness` umbrella.
-!     Three names are not: `Message`, because fulminate's `Message` already holds that name
-!     in the umbrella (`import perihelion.Websocket.Message`), and the client givens `wsClient` and
-!     `wsSessional`, whose capture-annotated refinement types a synthesized export forwarder
-!     would lose (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel`
-!     and `Reader` are public in the package but not exported.
 @ 0 8 0 0fcad3e0e876a1c606b0ef63d84eba0c
 +     该库是一个组件 `perihelion.core`（JVM），构建在 scintillate 的服务器和 coaxial 的套接字之上。
-+     `Websocket.Masking`、`over`、`overIngressive`、`overTransmissible`、`Websocket`、`webSocket` 和 `Websocket.Sessional` 导出到 `soundness` 总括包。
-+     有三个名称没有导出：`Message`，因为 fulminate 的 `Message` 已经在总括包中占用了这个名称（`import perihelion.Websocket.Message`）；以及客户端 given `wsClient` 和 `wsSessional`，因为合成的导出转发器会丢失它们带捕获注解的细化类型（`import perihelion.wsClient`、`import perihelion.wsSessional`）。
-+     `Channel` 和 `Reader` 在包中是公开的，但没有导出。
++     `Websocket.Masking`、`over`、`overIngressive`、`overTransmissible`、`Websocket`、
++     `webSocket` 和 `Websocket.Sessional` 导出到 `soundness` 总括包。
++     有三个名称没有导出：`Message`，因为 fulminate 的 `Message`
++     已经在总括包中占用了这个名称（`import perihelion.Websocket.Message`）；
++     以及客户端 given `wsClient` 和 `wsSessional`，因为合成的导出转发器会丢失它们带捕获注解的细化类型
++     （`import perihelion.wsClient`、`import perihelion.wsSessional`）。
++     `Channel` 和 `Reader` 是 `Websocket` 的成员：`Websocket.Channel` 和 `Websocket.Reader`。
 
-!   entry .Reader   reads a peer's frames into messages: reassembly, `Ping`/`Pong`, `Close`, UTF-8 validation
-!     detail
-!         `Reader(body, channel)` is the inbound half shared by the server and the client. Its
-!         `#messages` is a lazy `Chain[Message]` over the frames parsed from `body` (a
-!         `Stream.Source[Data]`, re-lent each time the chain is forced): data frames are accumulated
-!         until the one with FIN, a text message is validated as UTF-8 incrementally so bad
-!         bytes fail the connection at once, a `Ping` is answered with a `Pong` through the
-!         channel, a `Pong` is dropped, and a `Close` is echoed (with `1000` for an absent
-!         code), the channel stopped and the chain ended. A violation raises
-!         `Websocket.Error`, with `Truncated` for a body cut short. It needs a
-!         `Tactic[Websocket.Error]` and the `Websocket.Masking` of its side. The cursor over the body is
-!         created only when the first message is forced, so a server can send its `101` and a
-!         client its first frame before any read blocks. Public in the package, not exported
-!         to `soundness`.
+@ 0 19 0 1f34c16e9c98412a0561f66ab8243497
++   entry .Channel   连接的出站一侧：一个线程安全的帧队列，泵送到套接字
++     detail
++         `Channel` 是由已编码帧组成的有界管道。
++         读取器（应答 `Ping` 和 `Close`）、处理循环（`Reply` 和 `Conclude`）
++         以及程序自己的 `#send` 都在锁的保护下往这里入队，
++         而由一个泵送程序——服务器的响应写入器或客户端的守护进程——把它排空到套接字，
++         因此队列满时会对每个生产者施加背压。
++         每个帧在这个边界处由作用域中的 `Websocket.Masking` 加一次掩码：
++         `Websocket.Masking.Server` 原样放行，`Websocket.Masking.Client` 用新的密钥加掩码。
++         它由一个 `Websocket.Masking` 和一个 `Buffering` 构造；
++         `Websocket#channel` 和客户端连接持有各自连接的通道，程序通过它们访问它。
++         在 `import soundness.*` 之下，它写作 `Websocket.Channel`。
++     refer perihelion.Websocket
++     refer perihelion.Websocket.Masking
++     entry #send   把一条消息作为一个完整的帧入队，并记录 `Websocket.Event.Sent`
++         接受一个 `Message`；帧会立即刷出，因为交互式协议必须及时送达每个帧，而不是填满一个块。
++         需要一个 `Websocket.Event is Loggable`。
++     entry #stop   结束出站流，使泵送程序完成，连接的正文随之结束
++     entry #close   把一个带代码（默认为 `1000`）的关闭帧入队，记录 `Websocket.Event.Closed`，然后停止
+
 @ 0 14 0 1218b516b3361b341e9a8d232186e994
 +   entry .Reader   把对端的帧读成消息：重组、`Ping`/`Pong`、`Close`、UTF-8 校验
 +     detail
 +         `Reader(body, channel)` 是服务器和客户端共享的入站一半。
-+         它的 `#messages` 是一个惰性的 `Chain[Message]`，建立在从 `body`（一个 `Stream.Source[Data]`，每次强制求值该链时重新借出）解析出的帧之上：数据帧会一直累积到带 FIN 的那个帧为止；文本消息以增量方式校验 UTF-8，因此错误的字节会立即使连接失败；`Ping` 通过通道以 `Pong` 应答；`Pong` 被丢弃；`Close` 被回显（代码缺失时使用 `1000`），通道停止，链随之结束。
++         它的 `#messages` 是一个惰性的 `Chain[Message]`，
++         建立在从 `body`（一个 `Stream.Source[Data]`，每次强制求值该链时重新借出）解析出的帧之上：
++         数据帧会一直累积到带 FIN 的那个帧为止；文本消息以增量方式校验 UTF-8，
++         因此错误的字节会立即使连接失败；`Ping` 通过通道以 `Pong` 应答；`Pong` 被丢弃；
++         `Close` 被回显（代码缺失时使用 `1000`），通道停止，链随之结束。
 +         违反协议时抛出 `Websocket.Error`，正文被提前切断时原因为 `Truncated`。
 +         它需要一个 `Tactic[Websocket.Error]` 以及所在一端的 `Websocket.Masking`。
-+         正文上的游标只在第一条消息被强制求值时才创建，因此服务器可以发送它的 `101`，客户端可以发送它的第一个帧，而不会有任何读取阻塞。
-+         在包中公开，但没有导出到 `soundness`。
++         正文上的游标只在第一条消息被强制求值时才创建，因此服务器可以发送它的 `101`，
++         客户端可以发送它的第一个帧，而不会有任何读取阻塞。
++         在 `import soundness.*` 之下，它写作 `Websocket.Reader`。
 
-% 0 4 0 13b3264492a729a400455702b3810774
-
-@ 2 1 0 037895c3ab609008113f8afd97dddb1c
-+   entry .Sessional   把已连接的 `Websocket.Connection` 借给一个作用域：`url.session { connection ?=> … }`
-
-% 3 1 0 0361006f9e9c60f50eca0e34a3c18ef5
-
-@ 4 7 0 102aa313fed86495035be8d669496cba
-+         `Websocket.Url` 的 `Sessional` 实例，位于 given `wsSessional` 之后。
-+         `#session` 通过 `wsClient` 建立连接，把 `Websocket.Connection`——握手已完成，泵送程序正在运行——借给 lambda，并在 lambda 结束时（无论是返回还是抛出异常）以 `1000` 关闭帧关闭它。
-+         该连接是一种新鲜的能力，因此它以及从它借来的流都不能离开该代码块。
-+         对于状态机式的消费，`url.react` 和 `url.exchange` 是自然的形式；会话则用于不适合逐条消息处理函数的交互。
-
-% 12 1 0 101a3fc82d61dc750d301f7c63236ed9
-
-% 13 1 0 0b74fe9ff341a40b09be1e9dd4c5e3b8
-
-% 14 1 0 1a0994f0af4223f70a9e0ef4231bb962
-
-% 15 1 0 171429a591a28fd60bab3a614e9f1dc8
-
-% 16 1 0 0f9223b1961c225009dd7aa033e296e3
-
-% 17 1 0 141bafae0186d25806568982f9598f72
-
-% 18 1 0 14c0b7b2f6613285020f924513d4bfd0
-
-% 19 1 0 1b197faa3922e340164bf2f1ecbff95a
-
-% 20 1 0 018e66e088aec241116c21a4f76fa73e
-
-% 21 1 0 1e096a5060317ef616a244ca497a99a3
-
-% 23 1 0 0545c70dc82e88531f2d6c50cef7f87e
-
-% 24 1 0 1ba46651f4ad635019b2199a70cea298
-
-% 25 1 0 1d2ed378502e0ba70cff63af2661533c
-
-% 26 1 0 0c60b31b401f7c4f07a54ac49910b323
-
-@ 28 2 0 15137659607206d21e8e94dd62896396
-+         它需要 `wsClient` given（作为捕获参数）、一个 `Monitor`，以及用于连接失败的 `Tactic[Socket.Error]`。
-
-% 30 1 0 1745f8b74b8cbad518ee7d2b300ed3aa
-
-% 31 1 0 1b18b413eb696b5709468f5e85018cce
-
-@ 32 3 0 07440768b9274c7f1515b41e1b73e9ce
-+     entry #session   连接到该 URL，把连接借给 lambda，之后关闭它
-+     entry #Result   借出的句柄：一个新鲜的 `Websocket.Connection^`
-+     entry #Self   主体：`Websocket.Url`
-
-@ 0 4 0 11c046050d1faf22076ade5c03d02978
-+ entry .wsSessional   `Websocket.Sessional` given：按名称导入，`import perihelion.wsSessional`
-+     由 `wsClient` given、一个 `Monitor` 和一个 `Tactic[Socket.Error]` 构建，并保留它们。
-+     没有导出到 `soundness`，因为合成的转发器会丢失它带捕获注解的类型。
+@ 0 5 0 045bda498cb47bd91f954b183f412898
++         Websocket.Reader(spring, Websocket.Channel()).messages.to[List]
++         ```
++     refer perihelion.Websocket.Channel
++     refer perihelion.Websocket.Message
++     entry #messages   重组后的消息，惰性产生，直到对端关闭或正文结束

@@ -1,13 +1,25 @@
 jiku 2 language
 
-@ 0 2 0 0a09743dee2308de1680905f78314f7c
-+   baseline  19 ficheiros usam coleções classificadas da stdlib (2026-12-15, quando o critério passou TrieMap para core-9; com ele, 22 em 2026-12-15, 32 em 2026-12-06, 31 em 2026-10-21, 32 em 2026-09-25, 16 em 2026-08-01)
-+   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+@ 0 2 0 0f6d9d28ffc93f080a7e766b8fbf06be
++   baseline  13 ficheiros usam coleções classificadas da stdlib (2026-12-21, quando o critério deixou de contar o TreeMap do próprio compilador, um transformador de árvores que oito ficheiros nomeiam e que nenhuma coleção nossa poderia substituir; 21 com eles em 2026-12-21, 19 em 2026-12-15, quando o critério passou TrieMap para core-9; com ele, 22 em 2026-12-15, 32 em 2026-12-06, 31 em 2026-10-21, 32 em 2026-09-25, 16 em 2026-08-01). Dos 13, cinco precisam da chave mais próxima ou de um intervalo de chaves, um da entrada mais antiga, e os demais apenas das suas chaves em ordem
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 
-@ 0 6 0 1a248117281eaa0816bff6e3ef7f7769
-+   needs core-7
-+   needs core-8
-+   needs core-9
-+   needs core-10
-+   baseline  193 ficheiros importam scala.collection, e 51 nomeiam uma coleção de java.util (2026-12-15, quando as coleções de Java entraram no critério; só de scala.collection, 232 e 116 mutáveis em 2026-12-06; 239 e 115 em 2026-10-21; 228 e 106 em 2026-09-25; 219 e 170 em 2026-08-01)
-+   criterion  fora de lib/proscenium, nenhum ficheiro importa scala.collection nem nomeia uma coleção de java.util, exceto numa fronteira: python3 etc/check-escape-count.py --totals relata collectionImport como a contagem de ficheiros de fronteira, cada um marcado com a API externa a que serve
+@ 0 2 0 0a70c05e043faf2319c272358647edd0
++   baseline  1921 laços while, 1014 readUnchecked, 524 charAt no core de lib (2026-12-23; 1727, 993, 524 em 2026-12-06; 1669, 993, 514 em 2026-10-21, depois de #2274 fazer do Array congelado o único array imutável; 1606, 476, 507 em 2026-09-25)
++   criterion  nenhuma coleção expõe um apply indexado parcial (issue #1666); cada while restante tem uma forma que doc/standards/loops.md sanciona, com um comentário que nomeia o seu invariante
+
+@ 0 1 0 18c9d64734b806761f94e9b23c823780
++   baseline  Sequence é um vetor relaxed-radix do próprio proscenium, e Buffer a sua forma mutável exclusiva, congelada e descongelada em tempo constante; 92 ficheiros fora de proscenium usam ArrayBuffer, ListBuffer, ArrayList ou VectorBuilder (2026-12-23; 152 em 2026-12-21, quando Buffer recebeu aquilo para que um buffer é usado: copiar para um array, acrescentar muitos elementos de uma vez, buscar, ordenar no lugar, retirar do seu fim e manter os seus arrays quando é esvaziado; 153 em 2026-12-20; Sequence era um alias opaco de scala.collection.immutable.Vector em 2026-12-15, com os mesmos 153 ficheiros)
+
+@ 0 2 0 0e1e7a0d6cb4d50b0675a71b8e3d5303
++   baseline  25 ficheiros usam uma fila, fila de prioridade, conjunto de bits, LongMap ou mapa fraco ou indexado por identidade da stdlib ou de Java (2026-12-23; 28 em 2026-12-21; 27 em 2026-12-15). Uma tabela indexada por identidade já é um Registry ou um Pool com identityEquality, e um LongMap um Map da sua forma, de modo que os dois ficheiros que nomeiam IdentityHashMap e o que nomeia LongMap só precisam de mudar; proscenium tem uma Queue desde 2026-12-21, que acyclicity, a máquina de HTTP/2 de telekinesis e o reactor de scintillate usam; as filas que restam são partilhadas entre threads, são pesquisadas além de consumidas, ou estão em classes que não são exclusivas
++   criterion  proscenium fornece uma fila, um heap, um conjunto de bits e uma tabela mantida de forma fraca; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l conta apenas ficheiros de fronteira
+
+@ 0 1 0 0c0164ef9a563a801166899e0a3e1019
++   baseline  41 ficheiros usam uma coleção concorrente das bibliotecas de Scala ou de Java; Registry.Shared, Pool.Shared e Register.Shared são três cópias de uma mesma célula (2026-12-23; 38 ficheiros em 2026-12-15)
+
+@ 0 1 0 06c9c2a6457c392b1688d960257f79cc
++   baseline  31 módulos optam por algo mais fraco que settings.sep, a predefinição para cada módulo desde #2202: 19 suites de testes e 12 módulos de benchmark, 30 por opções simples e 1 por settings.cc, cada um com um comentário de motivo (2026-12-23; 12 de 447, 11 por opções simples e 1 por settings.cc, em 2026-10-21; 81 de 464 em 2026-10-07; 87 de 424 em 2026-09-25)
+
+@ 0 1 0 03e4f1fec4bbd6ea0a3793e5a60f07db
++   criterion  o censo é registado por release e um único portão por ficheiro substitui check-while-count.py e check-escape-count.py

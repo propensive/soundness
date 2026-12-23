@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 2 0 164f41899bf8998a07ed14163b122eef
++       Mengubah nama sebagaimana dilihat JVM, yang dikodekan oleh kompiler Scala, seperti `Play$` atau
++       `$anonfun$1`, kembali menjadi nama yang ditulis dalam kode sumber.
+
+@ 0 2 0 111eb81a292e348912bdb2606e934a3e
++       Tipe infiks dalam tipe kembalian, seperti dalam `Text raises Parse.Error`, yang menyatakan
++       bahwa sebuah metode dapat gagal dengan galat tersebut. Tipe ini menuntut [taktik][tactic]
++       untuk galat itu dari pemanggil.
+
+@ 0 3 0 097ad21e59d32ea512d696124ee45b94
++       Unit eksekusi di bawah sebuah tugas: abstraksi dari thread dengan tiga operasi yang
++       dibutuhkan penangguhan, yaitu interrupt, join, dan unpark. Supervisor menyediakan
++       strand, sehingga penjadwal yang tidak dibangun di atas thread dapat dipasang.

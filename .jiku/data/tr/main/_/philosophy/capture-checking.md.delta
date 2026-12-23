@@ -1,8 +1,13 @@
 jiku 2 language
 
-@ 0 5 0 1868812e84eb598416b5121d3182beb3
-+ Güvence türün kaydettiğini kapsar; bu yüzden tembel bir tür, çalıştırmayı beklediği şeyi kaydetmek
-+ zorundadır. Bir `Chain` tembel bir listedir ve bir blok içinde `map` ya da `filter` ile, bloğun
-+ yeteneğini kullanan bir fonksiyonla kurulan bir zincirin türü bunu söyler: bu bir
-+ `Chain[element]^{…}`'dir ve bloktan çıkamaz. Böyle bir zinciri blok içinde `to[List]` ya da
-+ `strict` ile değerlendirin; ortaya çıkan şey hiçbir şey tutmaz.
+@ 0 5 0 062f0e2acf6ba02b0fd9b59f1f801e0b
++ Ayrılık denetimi her kütüphane için etkindir ve bunun dışında kalan testlerin ve kıyaslamaların
++ her biri bir gerekçe belirtir; böylece güvence belgelenmekle kalmaz, denetlenir. Sıfır kopyalı
++ bir tasarımın, uyarı iliştirilmiş güvensiz bir API olarak değil, sıradan bir API olarak
++ sunulabilmesini sağlayan budur. Aynı çözümleme, bir dizinin, bir map oluşturucusunun ya da bir
++ çizgenin tek sahibi tarafından yerinde değiştirilmesine olanak tanır; bu da
++ [denetimli değişikliktir](checked-mutation.md).
+
+@ 0 2 0 0127316383f36db90b6e1f90547d8bbb
++ Yakalama denetimi bedava değildir ve maliyetleri kodu okuyan
++ kişiye değil, yazan kişiye düşer.

@@ -1,86 +1,5 @@
 jiku 2 language
 
-@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
-+     - un `Bench` misura la **velocità**: quanto dura un'operazione ripetuta in serie, con la sua
-+       dispersione, il suo intervallo di confidenza, la sua allocazione per operazione e, dato un
-+       `OperationSize`, il suo throughput in byte o caratteri al secondo;
-+     - uno `Stress` misura il **comportamento sotto carico**: l'operazione eseguita in modo
-+       concorrente su molti worker per una finestra di tempo reale, riportando allocazione, picco
-+       dello heap, insieme vivo trattenuto, garbage collection e percentili di latenza come uno
-+       `Strain`, e facoltativamente scorrendo o cercando il numero di worker che dà il miglior
-+       throughput sostenuto (`Stress.Search`);
-+     - un `Profile` misura **dove va il tempo**: l'operazione eseguita sotto una registrazione JFR
-+       interna al processo, con i metodi più caldi riportati come `Hotspots`.
-
-@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
-+           Ciò che restituisce `Plan#sized` per una funzione di un valore. Il suo `#over` misura
-+           ogni valore definito di un asse, dimensionando ogni cella con `#size`; una cella per
-+           cui la funzione risponde `Unset` ripiega sull'`operationSize` del piano stesso.
-+       entry #plan   il piano da cui ogni cella prende le impostazioni
-+       entry #size   la dimensione della cella per un valore dell'asse, o `Unset` per quella del piano
-+       entry #over   una misurazione per ogni valore definito di un asse, ciascuna dimensionata con `#size`
-+           Come `Bench.Plan#over` per un asse. Il corpo è una funzione parziale dal valore
-+           dell'asse a un corpo quotato: un valore per cui non è definita è un vuoto nella riga,
-+           sondato senza portare nulla in staging. Se il piano ha una `baseline` tra i valori
-+           dell'asse, quella cella viene riportata come l'àncora con cui si confrontano le altre:
-+           la si trova tramite l'istanza `Discernible` del tipo dei valori dell'asse, e una
-+           `baseline` che non è di quel tipo non compila.
-+     entry .Biaxial   un piano le cui celle della tabella a doppia entrata ricevono ciascuna il proprio `OperationSize`
-
-@ 0 29 0 0f042262493a02e2162cb780c52766eb
-+           Ciò che restituisce `Plan#sized` per una funzione di due valori. Il suo `#over` misura
-+           ogni combinazione definita di due assi, dimensionando ogni cella con `#size`, con
-+           l'`operationSize` del piano stesso dovunque la funzione risponda `Unset`.
-+       entry #plan   il piano da cui ogni cella prende le impostazioni
-+       entry #size   la dimensione della cella per una coppia di valori degli assi, o `Unset` per quella del piano
-+       entry #over   una misurazione per ogni combinazione definita di due assi, ciascuna dimensionata con `#size`
-+           Come `Bench.Plan#over` per due assi. Il corpo è una funzione parziale da una coppia di
-+           valori degli assi a un corpo quotato, così una combinazione priva di senso resta un
-+           vuoto. Una `baseline` si cerca tra i valori del primo asse, e poi tra quelli del
-+           secondo, se è del loro tipo; una che non è del tipo dei valori di nessuno dei due assi
-+           non compila.
-+     entry #bench   il `Bench` che porta in staging ed esegue le misurazioni del piano
-+     entry #name   il nome del benchmark, come `Message`
-+     entry #tags   i tag che etichettano il benchmark per la selezione e l'esclusione, come `slow`
-+     entry #target   il tempo di misurazione obiettivo, come conteggio `Long` di nanosecondi
-+         Il `target` passato a `Bench#apply`, come durata generica. Viene ripartito tra i lotti
-+         cronometrati, e scalato dal moltiplicatore di durata del runner prima di essere usato.
-+     entry #operationSize   la dimensione di un'operazione, per un ritmo di throughput, o `Unset`
-+     entry #iterations   quanti lotti cronometrati esegue ogni cella: cinque se non impostato
-+     entry #warmups   quanti lotti completi di calibrazione precedono quelli cronometrati: quanti `#iterations` se non impostato
-+     entry #confidence   il percentile dell'intervallo di confidenza riportato: 95 se non impostato
-+     entry #anchor   il valore dell'asse la cui cella è il termine di confronto per le altre, o `Unset`
-+     entry #comparison   come le altre celle vengono confrontate con l'àncora: una `Baseline` di probably
-+         Quale statistica si confronta (`Min`, `Mean` o `Max`), come ritmo o come tempo, e se il
-+         confronto è geometrico o aritmetico; `Baseline()` confronta i ritmi medi geometrici.
-+     entry #apply   una singola misurazione di un corpo quotato
-+         `plan('{ … })` porta il corpo in staging, lo esegue sul dispositivo del piano e include
-+         un `Benchmark` nel resoconto, a meno che il runner non l'abbia selezionato, nel qual
-+         caso nulla viene portato in staging. Il corpo è un'espressione quotata di qualsiasi
-+         tipo, costruita con i `References` di superlunary e le `Quotes` di staging nel contesto.
-
-@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
-+         Errore `↯/s.10.1`: _unable to run benchmarks because `reason`_. Sollevato da un
-+         `BenchmarkDevice` quando falliscono la copia del JAR in staging sul dispositivo, l'avvio
-+         della JVM di misurazione o la rimozione del JAR, oppure quando la JVM di misurazione termina
-+         con uno stato diverso da zero. `Bench`, `Stress` e `Profile` lo convertono nel `Rig.Error`
-+         di superlunary, con il motivo `Staging` o `Invocation` e il messaggio di questo errore come
-+         suo `detail`, così una suite vede un `Rig.Error` che dice che cosa è fallito.
-
-!         The `reason` is a `Bench.Error.Reason`, whose number completes the error code:
-!         `Input(detail)` (1), when the staged input could not be written to its file;
-!         `Launch(command, detail)` (2), when `java`, `ssh` or `scp` could not be started, with
-!         the operating system's reason; and `Exit(command, status, output)` (3), when it exited
-!         with a nonzero status, with the end of what it wrote. The measurement JVM's standard
-!         error is not in `output`: it is inherited, and appears as it is written.
-!   entry #heap   the measurement JVM's fixed heap size, as `-Xmx` text, or `Unset` for `1g`
-!   entry #cpus   how many processors the measurement JVM may use, or `Unset` for all of them
-!   entry #gc   the measurement JVM's collector, as in `-XX:+Use<gc>GC`, or `Unset` for `Serial`
-!   entry #Result   the result type of a staged invocation: the output itself
-!   entry #Form   the form staged inputs and outputs travel in: `Text`
-!   entry #Target   what staging produces: the `Path on Linux` of the deployed JAR
-!   entry #Transport   how spliced values are encoded for the measurement JVM: `Json`
-!   entry #apply   names and configures a benchmark, returning a `Bench.Plan` to apply to a body
 @ 0 14 0 17b6abae597d86831b70e8ec529021de
 +         Il `reason` è un `Bench.Error.Reason`, il cui numero completa il codice di errore:
 +         `Input(detail)` (1), quando l'input in staging non ha potuto essere scritto nel suo file;
@@ -94,103 +13,30 @@ jiku 2 language
 +   entry #gc   il collector della JVM di misurazione, come in `-XX:+Use<gc>GC`, o `Unset` per `Serial`
 +   entry #Result   il tipo del risultato di un'invocazione in staging: l'output stesso
 +   entry #Form   la forma in cui viaggiano input e output in staging: `Text`
-+   entry #Target   ciò che produce lo staging: il `Path on Linux` del JAR distribuito
++   entry #Target   ciò che produce lo staging: il `Path on Local` del JAR distribuito
 +   entry #Transport   come vengono codificati per la JVM di misurazione i valori inseriti: `Json`
 +   entry #apply   dà un nome a un benchmark e lo configura, restituendo un `Bench.Plan` da applicare a un corpo
 
-@ 0 16 0 027cdb6e5755e3941d0c2b115ff9a78e
-+       - `target` è il tempo di misurazione, una durata qualsiasi (`1*Second`,
-+         `50*Milli(Second)`);
-+       - `operationSize` è la dimensione di un'operazione, di solito una grandezza come
-+         `4096*Byte`, convertita da `OperationSize.conversion`, per un dato di throughput;
-+       - `iterations` è il numero di lotti cronometrati (cinque per impostazione predefinita), e
-+         `warmups` il numero di lotti di calibrazione (quanti `iterations` per impostazione
-+         predefinita);
-+       - `confidence` è il percentile dell'intervallo di confidenza: 80, 85, 90, 95 (il valore
-+         predefinito), 96, 97, 98 o 99;
-+       - `baseline` è un valore dell'asse la cui cella fa da àncora a un confronto, per un piano
-+         distribuito `over` un asse, e `comparison` il modo in cui si fa il confronto, una
-+         `Baseline` di probably. Il piano è tipizzato dal tipo della baseline,
-+         `Bench.Plan[anchor]`, oppure è un `Bench.Plan[Nothing]` senza di essa.
-+   entry #stage   compila il codice da misurare in un JAR e lo distribuisce sul dispositivo
-+       Impacchetta il codice in staging con l'executor di superlunary come punto di ingresso,
-+       dà al JAR il nome di un UUID nuovo, e chiama il `deploy` del dispositivo. Un fallimento
-+       nella compilazione o nella distribuzione viene sollevato come `Rig.Error` con il motivo
-+       `Staging`. `Bench`, `Stress` e `Profile` vanno tutti in staging allo stesso modo; una
-+       suite non lo chiama mai direttamente.
+@ 0 8 0 1789ac7d310e8fb51652239c1bc7ccae
++   entry #heap   la dimensione fissa dello heap della JVM di misurazione, come testo `-Xmx`, o `Unset` per `1g`
++   entry #cpus   quanti processori può usare la JVM di misurazione, o `Unset` per tutti
++   entry #gc   il collector della JVM di misurazione, come in `-XX:+Use<gc>GC`, o `Unset` per `Serial`
++   entry #Result   il tipo del risultato di un'invocazione in staging: l'output stesso
++   entry #Form   la forma in cui viaggiano input e output in staging: `Text`
++   entry #Target   ciò che produce lo staging: il `Path on Local` del JAR distribuito
++   entry #Transport   come vengono codificati per la JVM di misurazione i valori inseriti: `Json`
++   entry #apply   esegue uno stress test di un corpo quotato: una finestra, uno sweep, una ricerca di capacità o un affinamento
 
-@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
-+       Una singola finestra è una misurazione. Tre impostazioni di `#apply` la trasformano in una
-+       ricerca sul numero di worker, in cui il numero di ogni finestra è scelto da uno
-+       `Stress.Search` in base all'esito delle finestre precedenti, e ogni finestra è riportata
-+       come una cella sull'asse `N` del test, così una ricerca si legge come una curva rispetto a
-+       `N` in un solo test anziché come tanti test:
-
-% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
-
-@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
-+   entry .Search   sceglie il numero di worker di ogni finestra di una ricerca `Stress`, in base alle finestre precedenti
-+     detail
-+         La ricerca che esegue uno `Stress` con `sweep`, `threshold` e `compliance`, oppure con
-+         `refine`. Gira dentro la JVM di misurazione, chiamata dal ciclo in staging, ma è una
-+         classe ordinaria, quindi una ricerca si può testare su un carico simulato senza portare
-+         nulla in staging:
-
-% 0 2 0 11621829530a7bef0191b6af5796467c
-
-% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
-
-% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
-
-% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
-
-@ 0 3 0 04409a9f472994d60df621d8dba74026
-+         Il costruttore prende il primo numero di worker, il massimo, se c'è un obiettivo di
-+         latenza (uno SLO), e se affinare. Ogni ricerca inizia con una **salita**, che raddoppia il
-+         numero, atterrando esattamente sul tetto anche quando non è una potenza di due:
-
-@ 0 36 0 161544dc3cb36a0d09333103d6955485
-+         - Senza SLO, la salita è l'intero sweep semplice, che si ferma al tetto o a una finestra
-+           che ha esaurito la memoria o è andata in thrashing. Uno sweep semplice non ha vincitore.
-+         - Con uno SLO, la salita si ferma alla prima finestra che manca l'obiettivo, e il confine
-+           tra il massimo numero conforme e il minimo non conforme viene cercato per bisezione fino
-+           a circa il 12%. Il massimo numero conforme viene confermato su una finestra estesa,
-+           scendendo di circa il 12% alla volta, fino a tre volte, se la conferma fallisce. Se
-+           persino la prima finestra manca l'obiettivo, la ricerca si ferma lì, senza vincitore.
-+         - Con `refine`, dopo la salita (e l'eventuale ricerca del confine) sonda a metà degli
-+           intervalli attorno al numero ammissibile più veloce finché non rientrano in circa il 6%
-+           — prima il **picco**, poi il **ginocchio**, il numero più piccolo entro `.Plateau` dal
-+           più veloce — e rimisura il ginocchio, il numero sotto di esso e il picco su finestre
-+           estese. Vince il più piccolo di essi entro il 5% dalla rimisurazione più veloce. Se la
-+           rimisurazione del picco resta indietro di più del 5%, il picco era una finestra
-+           fortunata: le rimisurazioni sostituiscono le prime e la ricerca ricomincia, fino a
-+           `.Restarts` volte. Una finestra che è fallita o ha mancato lo SLO delimita il
-+           sondaggio ma non è mai una candidata.
-+     refer sedentary.Stress
-+     entry .MaxProbes   il massimo di finestre spese a sondare attorno al picco, e di nuovo attorno al ginocchio: 12
-+     entry .Plateau   la frazione del throughput migliore entro cui un numero vale quanto il migliore: 0.05
-+     entry .Restarts   quante volte una ricerca affinata ricomincia dopo aver trovato un picco fortunato: 2
-+     entry .Phase   la fase in cui si trova una ricerca, dalla salita alla conclusione
-+         `Ascent` raddoppia il numero; `Boundary` cerca per bisezione il confine dello SLO; `Peak`
-+         e `Knee` sondano l'ottimo in una ricerca affinata; `Confirmation` rimisura i candidati su
-+         finestre estese; `StepDown` arretra di circa il 12% alla volta da una conferma fallita; e
-+         `Done` conclude la ricerca.
-+     entry #done   se la ricerca è finita, così che non vada eseguita nessun'altra finestra
-+     entry #current   il numero di worker con cui dovrebbe girare la prossima finestra
-+     entry #extended   se la prossima finestra è una conferma, eseguita per un tempo tre volte più lungo dell'obiettivo
-+     entry #winner   l'ordinale della finestra vincente, contando da zero ogni finestra registrata, o -1
-+         Uno sweep semplice, e una ricerca in cui nessuna conferma ha tenuto, non hanno vincitore.
-+         Uno `Stress` contrassegna la riga della finestra vincente come `sustained`.
-+     entry #record   registra l'esito della finestra appena eseguita con `#current` worker
-+         `record(throughput, ok, exhausted)`: il throughput della finestra in operazioni per
-+         nanosecondo; se era ammissibile — nessun fallimento, nessun esaurimento della memoria,
-+         nessun thrashing, ed entro lo SLO se ce n'è uno; e se ha esaurito la memoria o è andata
-+         in thrashing, il che conclude la salita di uno sweep semplice. La ricerca sceglie poi il
-+         prossimo `#current`, oppure finisce.
-
-@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
-+       L'input in staging raggiunge la JVM in un file temporaneo, che viene eliminato quando la
-+       JVM termina, e non sulla sua riga di comando, quindi un corpo può inserire un valore di
-+       qualsiasi dimensione. Un `NetworkDevice` copia quel file sull'host con `scp` e lo rimuove
-+       in seguito. Un limite `cpus` è solo indicativo su macOS, che non ha un equivalente di
-+       `taskset`.
+@ 0 11 0 1ba869288bec70610f6bfc4decbf1b7c
++   entry #heap   la dimensione fissa dello heap della JVM di misurazione, come testo `-Xmx`, o `Unset` per `1g`
++   entry #cpus   quanti processori può usare la JVM di misurazione, o `Unset` per tutti
++   entry #Result   il tipo del risultato di un'invocazione in staging: l'output stesso
++   entry #Form   la forma in cui viaggiano input e output in staging: `Text`
++   entry #Target   ciò che produce lo staging: il `Path on Local` del JAR distribuito
++   entry #Transport   come vengono codificati per la JVM di misurazione i valori inseriti: `Json`
++   entry #apply   profila un corpo quotato per una durata obiettivo, riportando i suoi metodi più caldi
++       `profile(name, tags*)(target, frames, inclusive)(body)`: `target` è per quanto tempo
++       registrare, una durata qualsiasi, scalata dal moltiplicatore di durata del runner;
++       `frames` limita quanti metodi vengono riportati (25 per impostazione predefinita); e
++       `inclusive` conta un campione per ogni metodo distinto sul suo stack anziché per il solo
++       frame in cima.

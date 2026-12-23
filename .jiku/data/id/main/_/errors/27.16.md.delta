@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 133292cd9bc053f1109153ae50c77a92
++ Dimunculkan pada waktu kompilasi oleh makro `bounded` milik Hypotenuse ketika ekspresi batas tidak
++ menggunakan salah satu operator perbandingan yang dikenali.
+
+@ 0 3 0 0b9603f3529de05815bbf30d43621360
++ Makro tersebut menganalisis ekspresi batas berbentuk `x <= n`/`x < n`/`x >= n`/`x > n`. Bentuk
++ lain apa pun tidak dapat diubah menjadi refinement.
+
+% 0 1 0 159dddcee1ecc6370bc17177e2cf358d

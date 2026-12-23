@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 1 0 08f1cb1e0a05b61c1b50a7372180f93c
++ info   listas, conjuntos e mapas de tipos literais em nível de tipo, materializados em valores de tempo de execução em tempo de compilação
+
+@ 0 5 0 18f18ff94950c8ad1f05328175a721cb
++     `reify` é transparente, então seu resultado tem o tipo preciso que a macro constrói;
++     `reifyAs` fixa o tipo do resultado onde a inferência precisa de ajuda, e a classe de
++     tipos `Reifiable` permite que um método exija um parâmetro de tipo materializável como
++     valor contextual. De dentro da implementação de uma macro, onde o tipo é mantido apenas
++     como um `Lucid[T]`, a sobrecarga `reify(Lucid)` dá a materialização como um `Macro[Any]`.
+
+@ 0 2 0 0c755181125ed4661e890668a06bf625
++     A biblioteca tem um único source set, `typonym.core`, que compila para todas as plataformas, já
++     que todo o seu trabalho acontece em tempo de compilação. Tudo é exportado para o guarda-chuva
++     `soundness`.
+
+@ 0 4 0 0a1fc5d2bdbb434112121f3fcfba1811
++     A lista é tipada por seus elementos: literais de uma mesma espécie dão um `List`
++     do tipo primitivo dessa espécie, aqui `List[Boolean]` e `List[Double]`, e
++     elementos de espécies diferentes dão um `List[Any]`. Um `TypeSet` é materializado
++     no tipo de elemento de sua união, e é por ele que `Reifiable.listUnion` passa.
+
+@ 0 2 0 0e8aaf09df04764205adbf44808130a8
++     Um `TypeList` cujos elementos são de espécies diferentes é materializado como um
++     `List[Any]`, então `reifyAs` em um tipo de lista mais estreito falha para ele.
+
+@ 0 1 0 00c94a828879c8e20c54743dd42294b8
++ entry .Reifiable   uma classe de tipos para um tipo cujo valor pode ser recuperado em tempo de compilação

@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 01bbde53f7cf84e51768b0b881af8495
+
+@ 0 1 0 0f1f1dc374cb3c550c1b32545e757e07
++ 본문이 그것을 닫는 경계 전에 끝났습니다.
+
+@ 0 1 0 01faa40ba4c552c60abcb604fd8b6fb5
++ **예시.** `↯/s.81.2.6 multipart data could not be read because the body ended before its closing boundary`
+
+@ 0 1 0 0f9207f2e34959120824cacc6cd58028
++ **해결 방법.** 본문 전체를 보내십시오. 일찍 닫힌 연결이 흔한 원인입니다.

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 002ed1a80aa81e4b1214621031edcd59
++ Nomenclature'ın `parse` makrosu tarafından, tür düzeyindeki kısıta
++ erişilemediğinde derleme zamanında bildirilir.
+
+@ 0 2 0 04a6b2215126614e1741f7c8238a6f8f
++ İleti kasıtlı olarak geneldir: makro, kısıt ifadesini derleme zamanında
++ okuyamamıştır.

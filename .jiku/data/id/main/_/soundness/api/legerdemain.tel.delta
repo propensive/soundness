@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 09b606e3cb52c94e0afbd92ad697e44b
++     Setiap field diberi label dari namanya, dipecah pada huruf kapitalnya dan diawali huruf
++     kapital (`firstName` menjadi _First name_), dan case class bersarang menjadi sebuah
++     `<fieldset>` dengan label field tersebut sebagai legendanya. Widget sebuah field dinamai
++     menurut path bertitiknya, `speaker.name`, yang merupakan kunci tempat nilainya dikirimkan.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 0973b2811386d5bc05cf1cf4af6a4423
++ - [Galat](errors.md#defining-an-error) menjelaskan pesan-pesan yang menjadi bentuk penulisan
++   peristiwa.
++ - [Terminal](terminal.md#styled-text) menjelaskan teks bergaya yang ditulis logger terminal.
++ - [Konkurensi](concurrency.md) menjelaskan `supervise`, tempat logger berjalan.
++ - [Stack trace](stack-traces.md) menyajikan trace dari galat yang di-log.
++ - [Server HTTP](http-server.md), [penemuan layanan](service-discovery.md) dan
++   [metaprogramming](metaprogramming.md) me-log peristiwa-peristiwanya melalui logger dalam cakupan.

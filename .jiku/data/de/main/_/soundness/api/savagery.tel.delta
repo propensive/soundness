@@ -1,14 +1,5 @@
 jiku 2 language
 
-% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
-
-!     The figures are `Svg.Rectangle`, `Svg.Ellipse` (and `Svg.Circle`, which makes one), `Svg.Outline`,
-!     `Svg.Polyline`, `Svg.Lettering` and `Svg.Group`, all `Svg.Figure`s; every one may carry an `id` (an
-!     `Svg.Id`), a typed CSS `style` and a list of `transforms`. A `Svg.Lettering`'s `font` is a
-!     `Font in Web`, which exists only for a typeface with a provision in scope, so the `Svg`
-!     that carries the text also carries the `@font-face` that makes the typeface available.
-!     Definitions are `Svg.Def`s — a `Svg.LinearGradient` of `Svg.Stop`s — and an `Svg` assembles
-!     definitions and figures with a size, a `unit` and a `viewBox`.
 @ 0 7 0 0465415c16933a4b17d77796be3f3474
 +     Die Figuren sind `Svg.Rectangle`, `Svg.Ellipse` (und `Svg.Circle`, das eine erzeugt),
 +     `Svg.Outline`, `Svg.Polyline`, `Svg.Lettering` und `Svg.Group`, allesamt `Svg.Figure`s;
@@ -19,75 +10,33 @@ jiku 2 language
 +     Definitionen sind `Svg.Def`s — ein `Svg.LinearGradient` aus `Svg.Stop`s —, und ein `Svg`
 +     setzt Definitionen und Figuren mit einer Größe, einer `unit` und einer `viewBox` zusammen.
 
-% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+@ 0 6 0 1d6774e8e34620000ab7652e45607366
++     Koordinaten sind `Float`s, so wie SVG-Attribute sie schreiben, und ein Zahlenpaar wird in einen
++     `Point` umgewandelt, wo einer erwartet wird. Winkel sind das `Angle` von Geodesy. Die Bibliothek ist
++     ein Source-Set, `savagery.core`, das von Xylophone (XML), Cataclysm (CSS und `Web`-Schriften),
++     Phoenicia, Mosquito (dessen `Affine` sie re-exportiert), den Winkeln von Geodesy, Iridescence und
++     Cardinality abhängt. Alles außer `negatableTuple` wird in das Umbrella `soundness` exportiert, und
++     die Pakete `construables` und `detectables` verschmelzen mit den gleichnamigen Paketen des Umbrella.
 
-@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
-+         `Svg.LinearGradient(id, stops*)`, wobei jeder `Svg.Stop` ein Offset in `[0, 1]` und eine
-+         Farbe eines beliebigen `Chromatic`-Typs ist. Geparste Verläufe haben Stopps vom Typ
-+         `Color in Srgb`.
+@ 0 8 0 07a35a65dcc2093315f09d9b01992e71
++   entry .inspectable   stellt einen Strich mit seinem Fallnamen und seinen Feldern dar, `MoveTo(Point(x:0.0F ╱ y:0.0F))`
++       Ausgeschrieben statt abgeleitet, da die Pfaddatenform (`A 3.0 4.0 0.0 1 0 …`) die
++       Fallnamen verliert, mit denen ein Leser den Quelltext abgleicht.
++   entry .encodable   ein Strich als sein Pfaddatentext, als `stroke.encode`
++       `M x y`, `m dx dy`, `L x y`, `l dx dy` (oder `h dx` / `v dy`, wenn die Verschiebung entlang einer
++       Achse verläuft), `C c1, c2, p` / `S c2, p`, `Q c1, p` / `T p`, ihre kleingeschriebenen relativen
++       Formen, `A rx ry angle large sweep p` mit den Flags als `1` oder `0`, und `Z`. Der relative Bogen
++       wird mit `A` und den Komponenten seiner Verschiebung geschrieben, so wie der Quelltext es vorsieht.
 
-% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+@ 0 6 0 08dcaf105aff85c70b5048b1a2837b2e
++       `Segment(symbol, parameters*)` wird als das Symbol, ein Leerzeichen und die durch
++       Leerzeichen getrennten Parameter dargestellt, ein Boolean als `1` oder `0`. Ein
++       niedrigstufiges Hilfsmittel; `Stroke` ist die typisierte Form.
++   entry #symbol   der Befehlsbuchstabe
++   entry #parameters   die Zahlen und Flags
++   entry #text   der Befehl als Pfaddatentext
 
-% 0 1 0 19e587a7f1c6d8910b3282c007398da0
-
-@ 0 3 0 0fd063b6c5c69a490d0631b040725757
-+         Der `angle` wird am Wert behalten, aber noch nicht in das Element geschrieben: Eine
-+         Ellipse wird mit `cx`, `cy`, `rx` und `ry` dargestellt (oder mit `r`, als `<circle>`,
-+         wenn `#circle` wahr ist). `Svg.Circle` erzeugt eine mit gleichen Radien und dem Winkel null,
-+         und ein geparster `<circle>` ist ebenfalls eine `Ellipse`.
-
-% 0 1 0 1e2e637ec21b47330c1f2af10273408f
-
-% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
-
-@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
-+   entry .Circle   erzeugt eine `Ellipse` mit gleichen Radien: ein `<circle>`
-+     detail
-+         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` ist eine
-+         `Svg.Ellipse`, deren beide Radien der Radius sind, mit dem Winkel null. Es gibt keinen
-+         Typ `Svg.Circle`: Ein Abgleich über Figuren sieht eine `Svg.Ellipse`, deren `circle` wahr ist.
-
-% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
-
-@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
-+         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
-+         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
-+         ```
-+     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: die Ellipse mit diesem Radius
-
-@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
-+   entry .Stop   ein Farbstopp eines Verlaufs: ein Offset in `[0, 1]` und eine Farbe eines beliebigen `Chromatic`-Typs
-
-% 3 1 0 0fb50b2b20d888c0118a50c255375466
-
-@ 4 4 0 19bbd9448022a1b80713c5fac729762f
-+         `Svg.Stop(offset, color)`, wobei der Offset ein `0.0 ~ 1.0` von Cardinality ist — eine
-+         beschränkte Zahl, sodass ein Offset außerhalb des Bereichs nicht kompiliert — und die
-+         Farbe ein beliebiger Typ mit einer `Chromatic`-Instanz, etwa ein `WebColors`-Wert oder
-+         ein `Srgb`. Als `stop.in[Xml]` dargestellt, besteht die Farbe aus sechs
-+         Hexadezimalziffern.
-
-% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
-
-% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
-
-% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
-
-% 14 1 0 122f571b086ebcb5074032b8a63c5c50
-
-@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
-+     entry .encodable   ein `<stop>`-Element mit seiner Farbe als `#rrggbb`, als `stop.in[Xml]`
-+         Als `stop <: Stop[color]` beschränkt statt über einen bloßen Parameter, sodass es
-+         spezifischer ist als der Auffang-XML-Kodierer von Xylophone.
-+     entry #offset   wo entlang des Verlaufs der Stopp liegt, von `0.0` bis `1.0`
-+     entry #color   die Farbe
-+     entry #chromatic   die `Chromatic`-Instanz des Farbtyps, bei der Konstruktion erfasst
-
-% 0 1 0 031749472f72ae93052a180a7d46a2c3
-
-% 0 1 0 158513f4f1642e8501fc97d92efc7755
-
-@ 0 2 0 0fca1c8b7891541e1c5e252726916611
-+   entry .Sweep   die Richtung eines Bogens: `Clockwise` oder `Counterclockwise`
-+       Das Sweep-Flag von `Stroke.ArcTo` und `Stroke.Arc`: `Clockwise` ist das Sweep-Flag `1`
-+       von SVG.
+@ 0 3 0 13abbc8f3d3444b01273909abe534bfe
++ entry .detectables   erkennt Inhalt als `image/svg+xml` daran, wie er beginnt, als namentlich zu importierendes Given
++   entry .svgDetectable   `"image/svg+xml" is Detectable`: Inhalt, der nach Leerraum mit `<?xml` oder `<svg` beginnt
++       Eine XML-Deklaration kann jedem XML vorangehen, sodass ein Treffer plausibel, aber nicht sicher ist.

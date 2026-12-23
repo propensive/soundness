@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 192dc1d682b366c018175a83e4486566
++ **O cancelamento alcança a subárvore inteira.** Cancelar um escopo cancela seus filhos, que
++ cancelam os deles. Não há nenhum conjunto de referências a threads para manter, nem possibilidade
++ de esquecer uma, porque a árvore de propriedade já existe.

@@ -1,25 +1,14 @@
 jiku 2 language
 
-@ 0 6 0 005118516223a713083934f4e4619d25
-+     `Text` beklenen yerde bir `String` örtük olarak dönüştürülür (`Text.conversion`); `tt`
-+     ve `s` açıkça dönüştürür. Companion nesnesi `Text` ve `String` ile `+`'yı,
-+     bir `Int` ile `*`'ı, `Zeroic` olarak boş metni, koleksiyon tür sınıflarını (`Traversable by
-+     Char`, `Reshapable`, `Inclusive`, `Reversible`), kendisiyle ve `String` ile
-+     eşitliği ve `case text: Text`'in bir `String` ile eşleşmesi için bir `Typeable`'ı sağlar. Hepsi örtük
-+     kapsamdadır; hiçbiri içe aktarma gerektirmez.
+@ 0 3 0 0c8c3e866e87363b05dc0b3f85acb95e
++     `http`, `log`, `net`, `path`, `print`, `time`, `url` ve `uuid`. Her şey `soundness` şemsiyesine
++     dışa aktarılır ve seçim paketleri, şemsiyenin aynı adlı kendi bloklarıyla
++     birleşir.
 
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
 + entry .Builder   eklenen parçalardan metinsel bir değer oluşturan değiştirilebilir bir biriktirici
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
-
-@ 0 6 0 1161a3c4efaade530f1af83de383b353
-+       `Builder[textual]`, `TextBuilder`'ın ve Gossamer'ın `Ascii.Builder`, `Writing.Builder` ile
-+       diğer metinsel türlerin oluşturucularının ardındaki soyut sınıftır; her biri kendi
-+       `Textual#builder`'ından elde edilir. Parçalar `#append` ile eklenir (türün bir değeri ya da
-+       tek bir `Char`) ve sonuç `#apply` ile okunur. Gossamer'ın `build`'i, paket düzeyindeki
-+       `append` ve `appendln`'in oluşturucuya bağlamsal bir değer olarak yazdığı bir bloğu
-+       çalıştırır.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
@@ -40,28 +29,6 @@ jiku 2 language
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-@ 0 5 0 11f40bf655cd88561068909eb533ec9e
-+       `TextBuilder(size)` başlangıçta `size` karakterlik yer ayırır, `TextBuilder()` ise
-+       16 karakterlik. Gossamer'ın `Textual.text.builder`'ı bir tane döndürür, `Text.build` ise birini bir
-+       blokla sınırlar.
-+   entry #put   tek bir karakter ekler
-+   entry #length   o ana kadar eklenen karakterlerin sayısı
-
-@ 0 17 0 027b0034a788f5710fd8dd308da0b345
-+         Opak tür `Text <: Matchable & caps.Pure`; çalışma zamanında bir `String`. Companion
-+         nesnesi, onu birinci sınıf bir metin türü yapan örnekleri tutar.
-+     entry .apply   bir `String`'den, bir karakter dizisinden ya da bir ASCII bayt dizisinden `Text` oluşturur
-+         Baytlar US-ASCII olarak çözülür; başka bir karakter kümesi için bir kod çözücü kullanın.
-+     entry .s   `String` olarak `Text`: `text.s`
-+     entry .zeroic   `Text`'in sıfırı olarak boş metin
-+     entry .concatenable   `text+text`, iki `Text`'i birleştirir
-+     entry .addableString   `text+string`, bir `Text`'e bir `String` ekler
-+     entry .multiplicable   `text*n`, bir `Text`'i `n` kez tekrarlar; negatif bir sayı boş metni verir
-+     entry .fromString   bir `@main` metodunun komut satırından `Text` parametreleri almasını sağlar
-+     entry .traversable   bir `Text`'i `Char`'ları olarak dolaşır
-+     entry .reshapable   `Char`'ların bir dolaşımından bir `Text`'i yeniden oluşturur
-+     entry .inclusive   bir `Text`'in bir `Char` içerip içermediği
-+     entry .convertible   `Char`'ların herhangi bir dolaşımını bir `Text`'te toplar
-+     entry .reversible   bir `Text`'i vekil çiftleri bozmadan tersine çevirir
-+     entry .conversion   `Text` beklenen her yerde bir `String`'i `Text`'e dönüştürür
-+     entry .typeable   bir `case text: Text` örüntüsünün herhangi bir `String` ile eşleşmesini sağlar
+@ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
++       `Channel`, `soundness` şemsiyesine dışa aktarılır ve `Red`,
++       `Green`, `Blue` ve diğer kanal aileleri, `Channel.Red[5]` örneğindeki gibi, onun üyeleridir.

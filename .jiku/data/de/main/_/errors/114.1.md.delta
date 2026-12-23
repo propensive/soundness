@@ -1,0 +1,17 @@
+jiku 2 language
+
+% 0 1 0 02f0f11b9782e918066d3cfb5d145cbf
+
+@ 0 4 0 09fdded82ed3896915139435a7aaa85d
++ Exegesis implementiert das LSP-Übertragungsprotokoll. Dieser Fehler umfasst eine fehlerhafte
++ Nachricht, eine Anfrage, die der Server nicht erfüllen kann, und jeden Fehler, den ein Handler
++ auszulösen beschließt: Ein ausgelöster `Lsp.Error` kommt dem Ergebnis des Handlers zuvor und wird
++ bei einer Anfrage zu einer Fehlerantwort, andernfalls zu einer `window/logMessage`-Benachrichtigung.
+
+% 0 1 0 0aceb29b1a54e3a60c86e386e5930ebc
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Siehe auch
+
+@ 0 1 0 0982aa9a3bbd92c50b82cc4e07ce3e8e
++ - Quelle: `lib/exegesis/src/core/exegesis.Lsp.scala`

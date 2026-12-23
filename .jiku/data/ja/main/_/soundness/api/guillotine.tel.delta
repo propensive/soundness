@@ -1,12 +1,55 @@
 jiku 2 language
 
-@ 0 11 0 18ec833964d24aaf16febae730604a08
-+   entry .showable   pid を `↯` とそれに続く数値として描画する
-+   entry .encodable   pid をテキストに `↯1234` としてエンコードする
-+   entry .inspectable   デバッグ用の表示。同じく `↯1234`
-+   entry .decodable   テキスト中の十進数から pid を読む。そうでなければ `Number.Error` を発生させる
-+       `t"42".as[Pid]` は `Pid(42L)` である。テキストは `Long` としてパースされ、不正な値は `Tactic[Number.Error]` を通じて `Number.Error(text, Long, Unparseable)` を発生させる。
-+   entry .sshAgentPid   `Pid` として読まれる環境変数 `SSH_AGENT_PID`
-+       ambience の `Environment.Variable["sshAgentPid", Pid]` であり、したがって（スコープ内に `Environment` があれば）`Environment.sshAgentPid` は実行中の SSH エージェントの pid である。変数が数値でなければ `Number.Error` を発生させる。
-+       `Tactic[Number.Error]` を必要とする。
-+   entry .Error   与えられた pid のプロセスが実行中でないときに発生する
+@ 0 1 0 0a96b6d63fea806b0154bcb61a011f96
++ info   型付きの値としての外部プロセス：コンパイル時に検査され、実行され、パイプでつながれ、型として読まれるコマンド
+
+@ 0 10 0 03e8ca897e03221d0014cc68f1052d76
++     代入された値は、それが置かれる位置に合わせてエスケープされる。引用符の外では、`Text` は何を含んでいてもちょうど一つの引数であり、
++     `List[Text]` は要素一つにつき一つの引数である（空のリストは何も加えない）。
++     引用符の中では、リストの要素は空白でつながれて、引用符が区切る一つの引数になる。
++     リテラルのテキストに隣接する値はそれとつながる（`${a}x` は `ax` になる）。
++     `Command` はその引数として代入されるので、`sh"sh -c '$inner'"` は内側のコマンドを一つの引数としてシェルに渡す。
++     ほかの型は `Parameterizable` のインスタンスを通して代入され（`Pid` は `↯42` として、
++     `Encodable in Text` であるもの（`Path`、URL）はそのエンコーディングとして描画される）、
++     インスタンスのない型はコンパイルエラー _a `T` cannot be substituted into a
++     command: its type needs an instance of `Parameterizable`_ になる。
++     外側のクラスの `val` メンバーの選択（`$config.host`）は代入できない。先にローカルに束縛する。
+
+% 0 1 0 1624c266ab94934f07d198365c5248c8
+
+@ 0 11 0 1ad0f4ef40d33081038ace33db3b2338
++       POSIX シェルユーティリティのそれぞれに対する `Intelligible` の given を保持するトレイトであり、`Intelligible` のコンパニオンに混ぜ込まれているので、インポートなしで見つかる。
++       それぞれは `sh"<command> …"()` が何を返すかを表す。出力が全体として読む報告であるユーティリティ（`echo`、`date`、`wc`、`pwd`、`uname`、リストの大部分）には `Text`、出力が届くそばから読む価値のある行であるもの（`cat`、`grep`、`head`、`ls`、`man`、`sed`、`sort`、`strings`、`tail`、`uniq`）には `Chain[Text]`、出力ではなく効果が目的であるもの（`chgrp`、`chmod`、`chown`、`cp`、`kill`、`ln`、`mkdir`、`mkfifo`、`mknod`、`mv`、`newgrp`、`rm`、`rmdir`、`sleep`、`touch`）には `Exit`、そして `which` には呼び出し側が求める任意のパス型である。
++       すべて `erased` である。実行時にインスタンスは存在せず、選択は完全にコンパイラによって行われる。
++       `wait` はすべてのオブジェクトのメソッドなので、`wait` の given は `waitCommand` という名前である。
+
+@ 0 8 0 0dc6fbf6d4d41ef31db5460f72bd801a
++       `sh"…"` の背後の仕組みである。
++       パーサー（`.Runtime`）は、リテラルを検査するためにコンパイル時にマクロが実行し、埋め込まれた値で引数を組み立てるために実行時に生成されたコードが実行する。ほかに、パーサーの `.State` と `.Context`、埋め込みが寄与する `.Parameters`、不正なリテラルが発生させる `.Error`、そして `Text`、`List[Text]`、`Command`、任意の `Parameterizable` な値がどのようにパラメーターになるかを表すコンテキストの `Insertion` の given がある。
++       プログラムがこれらを直接呼ぶことはないが、補間の位置のスコープにある `given Insertion[Sh.Parameters, T]` は型を埋め込む一つの方法である。普通は `Parameterizable` を使う。
+
+@ 0 8 0 0af36c4059c84c9f1973b5360f6829df
++         パーサーが投げ、マクロが問題の文字の位置でコンパイルエラーとして報告する：_this double quote is never closed_、_this single quote is never closed_、_a command cannot end with an escape character_、_an escape character cannot appear immediately before a substitution_。
++         実行時には、リテラルはすでに検査されているので、これが起こることはない。
++     entry #detail   メッセージ
++     entry #offset   リテラルのどこに誤りがあるか。埋め込みはそれぞれ一文字と数える
++   entry .Runtime   パーサー：`initial`、`parse`、`insert`、`skip`、`complete`
+
+@ 0 13 0 18ddf05584beb45705725e205c6bf6b5
++         リテラル部分の文字の上の小さな状態機械である。マクロはリテラルを検査するために各埋め込みの代わりに `skip` でそれを駆動し、生成されたコードは本当の値をスプライスするために `insert` で駆動する。
++         直接使うためのものではない。
++     entry .initial   どの文字よりも前の状態：語を待っており、引数はない
++     entry .parse   リテラル部分の文字を状態に与える
++     entry .insert   埋め込みの `Parameters` を、その文脈に従って状態にスプライスする
++     entry .skip   値がまだ分からないコンパイル時に、埋め込みを飛ばして進む
++     entry .complete   終える：`Command`、または閉じられていない引用符や末尾のエスケープに対する `Sh.Error`
++   entry .nothing   `Nothing` の埋め込みは空の引数を寄与する
++   entry .text   `Text` の埋め込みは、何を含んでいても、ちょうど一つの引数である
++   entry .list   `List[Text]` の埋め込みは要素ごとに一つの引数であり、引用符の中では空白で結合された一つの引数である
++   entry .command   `Command` の埋め込みはその引数であり、したがって `sh"sh -c '$inner'"` はそれを一つとして渡す
++   entry .parameterizable   任意の `Parameterizable` な値は、その `show` のテキストとして、一つの引数として埋め込まれる
+
+@ 0 8 0 0002a6987f70ed0f0ccb8e080f20ffcb
++       直接使うためのものではない。このオブジェクトは `sh` マクロに安定した置き場所を与えるために存在する。
++   entry .sh   マクロ：コンパイル時にリテラル部分をパースし、エラーの位置を定め、実行時のパースをスプライスする
++       `Sh.Runtime` でリテラルを検査し（`Sh.Error` を、それを引き起こした文字の位置で、`$$` と Unicode エスケープを通してソースに対応づけて報告する）、埋め込まれた型ごとに `Insertion[Sh.Parameters, T]` を召喚し（失敗すると _a `T` cannot be substituted into a command: its type needs an instance of `Parameterizable`_）、最初の語を `Exec` 型として細分化した `Command` を生成する。リテラルはコードの実行時に再び字句解析されることはありません。

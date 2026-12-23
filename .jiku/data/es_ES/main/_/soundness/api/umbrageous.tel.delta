@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 6 0 0643501ef6c4bee0028b358548af3e21
++     _Umbrageous_ reubica («sombrea») paquetes en tiempo de compilación. Dada una correspondencia de
++     un paquete a un nuevo prefijo, cada declaración de ese paquete, y de sus subpaquetes, se compila
++     como si se hubiera escrito bajo el prefijo, de modo que dos versiones de una biblioteca, o una
++     biblioteca y una copia incorporada a otra, pueden convivir en un mismo classpath sin que sus
++     clases colisionen. A diferencia de una herramienta de sombreado de bytecode, trabaja sobre el
++     código fuente a medida que se analiza, así que los nombres sombreados son los que ven el typer,
++     el TASTy y todas las fases posteriores.
+
+@ 0 4 0 145de1ec5377b20d11397ba2ec3d1d30
++     La biblioteca es el único conjunto de fuentes, solo para la JVM, `umbrageous.plugin`, que
++     depende del compilador de Scala y de nada de Soundness. Se publica como artefacto independiente
++     y no dentro de una agrupación de Soundness, ya que un jar de `-Xplugin` debe declarar exactamente
++     un plugin. Sus dos clases se exportan al paraguas `soundness`, aunque ningún programa las
++     necesita en tiempo de ejecución.

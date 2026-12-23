@@ -1,62 +1,7 @@
 jiku 2 language
 
-@ 0 59 0 0f1678759d74c12617d09c5865554e24
-+   entry .Display   quanto da interface do próprio navegador é exibido em torno da aplicação
-+     detail
-+         `Fullscreen`, `Standalone`, `MinimalUi` ou `Browser`, escritos no manifesto como
-+         `fullscreen`, `standalone`, `minimal-ui` e `browser`.
-+     entry .showable   exibe um `Display` como o manifesto o escreve
-+   entry .Strategy   como o worker responde a uma requisição: a partir de seu cache, da rede, ou de ambos
-+     detail
-+         Um enum de quatro casos:
-+
-+         ```tabular
-+         column  Caso
-+         column  Responde
-+         row  `CacheFirst`  a partir do cache, se estiver lá; caso contrário, da rede
-+         row  `NetworkFirst`  a partir da rede; do cache, se a rede não puder ser alcançada
-+         row  `Refreshing`  a partir do cache de imediato, se estiver lá, enquanto a resposta da rede é buscada e guardada para a próxima vez; da rede, se o cache não tiver nada
-+         row  `NetworkOnly`  nada: o worker deixa a requisição para o navegador, e não guarda nada
-+         ```
-+
-+         Uma resposta da rede só é guardada no cache se for um sucesso.
-+         Uma estratégia só se aplica a uma requisição `GET` à própria
-+         origem da aplicação; qualquer outra é deixada para o navegador.
-+     entry .showable   exibe uma `Strategy` como `cache-first`, `network-first`, `refreshing` ou `network-only`
-+   entry .manifestPath   de onde o manifesto é servido: `/manifest.webmanifest`
-+   entry .workerPath   de onde o service worker é servido: `/worker.js`
-+       A raiz, porque um worker só controla as páginas abaixo do caminho de onde é carregado.
-+   entry .registrationPath   de onde é servido o script que registra o worker: `/register.js`
-+   entry .iconPath   de onde um ícone é servido: `/icon-<width>.png`
-+   entry #name   o nome da aplicação
-+   entry #short   um nome mais curto, para onde o espaço é apertado
-+   entry #description   para que serve a aplicação
-+   entry #start   a página em que a aplicação instalada se abre
-+   entry #display   quanto da interface do navegador é exibido; `Standalone`, a menos que seja dado
-+   entry #theme   a cor da interface do navegador em torno da aplicação
-+   entry #background   a cor exibida enquanto a aplicação carrega
-+   entry #icons   os ícones da aplicação, cada um uma imagem PNG, distinguidos pela largura
-+   entry #offline   os caminhos que o worker armazena ao ser instalado, para responder com eles quando não há rede
-+       Cada um é buscado e armazenado separadamente: um que não possa ser
-+       buscado é relatado no console do worker, e os demais são guardados.
-+   entry #version   a versão da aplicação: uma nova versão tem um novo cache, e apaga os antigos
-+       O cache se chama `<name>-<version>`. Quando o worker de uma nova versão assume,
-+       ele apaga cada cache nomeado pela aplicação e por outra versão, e nenhum outro.
-+   entry #pages   a estratégia para uma página para a qual se navega; `NetworkFirst`, a menos que seja dada
-+   entry #assets   a estratégia para qualquer outra requisição; `CacheFirst`, a menos que seja dada
-+   entry #strategies   os caminhos que têm uma estratégia própria
-+       Uma estratégia se aplica a seu caminho e a todo caminho abaixo dele.
-+       Onde várias se aplicam, decide a que tem o caminho mais longo.
-+   entry #manifest   o manifesto da aplicação web, como o JSON que o navegador lê
-+   entry #registration   o script que uma página executa para registrar o service worker
-+   entry #worker   o service worker
-+       Quando é instalado, ele armazena o manifesto, os ícones e os caminhos `#offline` em
-+       um cache nomeado pela aplicação e por sua versão, e, quando assume, apaga os caches
-+       das versões anteriores. Depois disso, ele responde a cada requisição `GET` à própria
-+       origem da aplicação pela `Pwa.Strategy` de seu caminho: uma em `#strategies`, ou
-+       então `#pages` para uma navegação e `#assets` para qualquer outra coisa.
-+   entry #head   o que uma página inclui em seu head para se juntar à aplicação
-+       Um link para o manifesto, e o script de registro.
-+   entry #serve   responde a uma requisição de uma parte da aplicação, e deixa qualquer outra para seu argumento
-+       O manifesto é servido como `application/manifest+json`, os dois scripts como
-+       `text/javascript`, e cada ícone como `image/png`.
+@ 0 4 0 11a0d44601862de01e2e3abf4f622e1b
++     O source set central, `querencia.core`, é para a JVM e o Scala.js (não o Scala Native,
++     já que as bibliotecas HTML sobre as quais ela é construída carregam recursos do
++     classpath em tempo de execução). Tudo é exportado para o guarda-chuva `soundness`, onde
++     `document`, `window`, `worker` e `promise` são exportados como nomes de nível superior.

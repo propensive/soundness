@@ -1,32 +1,36 @@
 jiku 2 language
 
-@ 0 26 0 0e453a08e22e62cf1bfbb9f2b55ec42e
-+   entry .apply   将任意 `Throwable` 作为 `Error`：若它本身就是则原样返回，否则包装为 `Error.Unchecked`
-+       `Error(throwable)` 将 `Error` 原样传递，并将其他任何 `Throwable` 包装在 `Error.Unchecked` 中，保留其消息和堆栈跟踪。
-+       JDK 异常正是以这种方式成为可以被抛出的 `Hazard`。
-+   entry #module   错误所在库的编号：`↯/s.25.1.2` 中的 `25`，无编号的错误为 0
-+   entry #number   错误在其库内的编号：`↯/s.25.1.2` 中的 `1`
-+   entry #variant   原因在错误内的编号：`↯/s.25.1.2` 中的 `2`，或 0
-+   entry #bolt   错误的 bolt 代码；无编号的错误为 `Bolt.Uncoded`
-+       因另一个项目的错误而报告的错误会覆盖它，以携带那个错误的代码：Stratiform 的 `Tel.Error` 对于 TEL 规范所编号的原因为 `↯/s.118.1/t.1.7`。
-+   entry #message   错误的消息，作为结构化的 `Message`
-+   entry #diagnostics   构建错误时所用的 `Diagnostics`
-+       提供它是为了让转译后的错误可以沿用原错误的选择来构建：`InputError(text)(using error.diagnostics)`。
-+   entry #fullClass   错误类的全限定名称，以其各段表示
-+   entry #className   错误类的简单名称
-+   entry #component   类名的第一段：定义它的库
-+       类的全限定名称的第一段，对于 Soundness 错误而言就是顶层包。
-+       堆栈跟踪会将它与错误的类一并列出，以说明错误来自何处；任何消息都不以它为前缀。
-+   entry #errorCode   以文本表示的代码，`↯/s.25.1` 或 `↯/s.25.1.2`；无编号的错误为空
-+   entry #colourCode   以 `↯/s.25.1.2` 表示的代码，带 ANSI 颜色；无编号的错误为空
-+   entry #labelled   带有代码前缀的消息：`↯/s.25.1.2 message`
-+       错误没有编号时只有消息本身。
-+       当错误变为编译错误时，`Tactic.Halt` 报告的就是它。
+@ 0 1 0 10a88415255d4d4a1a74cff857396446
++       label 加上编号，用于目录
 
-@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
-+     持有 `Error` 的宏通过接受它的重载来报告它，而不自行把代码写入消息：`halt(error)` 和 `halt(error, position)` 报告错误的代码及其消息，`halt(error, message)` 和 `halt(error, message, position)` 则在另一条消息之前报告其代码，用于由位置标出错误之处的字面量。代码只写一次，消息着色时它也着色，而没有代码的错误则完全不写。
+@ 0 4 0 13f8b4b1361a3d531c9bb1317b93431d
++     对于宏，`halt` 和 `warn` 将 `Message` 报告为编译时诊断信息，并以相同的 bolt 代码作为前缀，而外部的 `Throwable` 会被包装为 `Error.Unchecked`，使其成为 `Hazard`。
++     如何*抛出*和*处理*错误——`raises`、`Tactic`、`safely`、`recover`……——属于 `contingency`，它构建在本库之上。
 
-!     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
-!     which raises at run time reports the same error at compile time.
+@ 0 5 0 136cc4a3d067345e085aaccb405da295
++       错误是扩展 `Error` 的 case class，以字段携带解释它的值，其消息用 `m"…"` 根据这些字段编写，因此消息永远不会描述该值并不处于的状态。
++       主构造函数是 `Error(module, number, variant)(message, cause)(using Diagnostics)`，另有两种较短的形式：
++       `Error(module, number, variant)(message)` 和 `Error(message, cause = null)`，后者不带编号。
+
+@ 0 11 0 0be1334257970eeb04e7209c43edeb72
++       错误由三个数字标识，它们构成其 bolt 代码。
++       `module` 是错误所在库的编号，记录在 `bolt` 注册表的 `s.tel` 中；`number` 是该错误在库内自己的编号，即编写该错误类型时下一个空闲的编号，且从不复用（已退役的编号留在注册表中，并加以标记）；`variant` 是错误原因的编号——即其 `Reason` 分支（一个扩展 `Clarification` 的枚举）的 `number`——若该错误没有原因则为 0。
++       错误在 `doc/work/errors/<module>.<number>.md` 中有文档，说明其起因和常见的补救办法，因此用户报告中的 `↯/s.25.1` 可以被查到，而不必猜测。
++       以 `Error(message)` 编写的错误的 `module = 0`：没有代码，`getMessage` 只是其消息本身。
++       该代码就是 `#labelled`、`getMessage` 以及编译时 `halt` 的消息开头的 `↯/s.25.1.2`。
+
+@ 0 7 0 0e7e8b44ca1d9d0b0f7cbabf5e7fd79f
++     一对反引号之间的文本会成为一个嵌入部分——一条独立的消息，其本身也可以包含替换值——因此行文中的标识符或字面片段与周围的文字可以区分开，在终端上以斜体呈现，在 Markdown 中以代码呈现。
++     不匹配的反引号会导致编译错误，_the m"" interpolator has an unmatched backtick_。
++     转义符 `\n`、`\r`、`\t`、`\f`、`\b`、`\e`、`\\`、`\"`、`\'` 和 `\uXXXX` 在编译时解码，其他任何转义符都会导致编译错误。
++     三引号 `m"""…"""` 可以跨行；`Message#text` 会将其解包。
+
 @ 0 2 0 023136a661e167f214cb645da5332b2d
 +     来自 `contingency` 的 `Tactic.Halt` 会将抛出的 `Error` 转换为对它的 `halt`，因此在运行时抛出错误的解析器会在编译时报告相同的错误。
+
+@ 0 5 0 0f0fcac50c4a095b10447be00372a794
++ entry .warn   从宏中报告编译警告
++     用于宏实现，作用域中需有 `Quotes`。
++     `halt` 中不接受 `Error` 的那些重载——`warn(message)`、`warn(message, position)`、
++     `warn(module, number, message)` 和 `warn(module, number, reason, message)`，
++     后两者还可带 `position`——以 `report.warning` 代替 `report.errorAndAbort`，因此展开会继续进行。

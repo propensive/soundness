@@ -1,27 +1,65 @@
 jiku 2 language
 
-@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
-+ entry .Chain   不透明な遅延シーケンス `proscenium.Chain`。コンパニオンは安定した値として
-+     `type Chain[+element] = proscenium.Chain[element]` と `val Chain = proscenium.Chain`：Proscenium 独自の遅延シーケンスであり、`List` と同じ理由で別名と安定した `val` として転送される。
-+     その遅延的な `keep` と `skip` はコンパニオンにあり、アンブレラ自身の `keep` と `skip` は、`Chain` のレシーバがそれでもそちらに届くような形になっている。
+@ 0 15 0 0d1238971079bbc6056f44c3efdb1897
++     column  名前
++     column  アンブレラにあるもの
++     column  もう一方の参照の仕方
++     row  `Channel`  anticipation のもの（ピクセルのチャンネル）  `perihelion.Websocket.Channel`（WebSocket のもの）
++     row  `Completion`, `Completions`  exoskeleton のもの  `harlequin.Completion`, `prophesy.Completion`
++     row  `Fragment`  honeycomb のもの  `harlequin.Fragment`
++     row  `Descriptor`  embarcadero の OCI  `hallucination.Descriptor`
++     row  `Diagnostic`  harlequin のもの  `frontier.Diagnostic`
++     row  `Message`  fulminate のもの  `perihelion.Websocket.Message`（WebSocket のフレーム）
++     row  `Tag`  honeycomb の HTML タグ  `probably.Tag`, `xylophone.Tag`
++     row  `Attributive`, `Renderable`  honeycomb のもの  `xylophone.Attributive`, `xylophone.Renderable`
++     row  `Classfile`  mandible のもの  `degustation.Classfile`
++     row  `as`  distillate のデコード  `scintillate.as`（リクエストの本文）
++     row  `teletype`  escapade の描画  `delicious.teletype`
++     row  `apply` としての `Kelvin(…)`  rudiments のインデックス解除の `apply`  `import quantitative.*`
 
-@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
-+ entry .dispose   `handle.dispose()`：Wasm にコンパイルされたコードで WIT のリソースハンドルを解放する
-+     `xenophile.Wasm.Handle` へのインラインの拡張であり、xenophile の `wasm` コンポーネントにのみある。
-+     `Wasm.Invoke.dispose` に展開され、これはリソースの `[resource-drop]` の Component Model のインポートを出力する。`invoke` と同様に普通の `inline` なので、インポートは下流の Wasm にリンクされる呼び出し位置で実体化する。
-+     プログラムは、得たハンドルを使い終えたらすべて破棄すべきであり、典型的には `finally` の中で行う。
+@ 0 15 0 054a302c2f194bf40956bb8236965f2e
++     - *オーバーロードされた*拡張の `export` は一つのオーバーロードしか転送しないので、`thru`、`till`、
++       `tabulate`、区間の `each` はここで宣言され、
++       すべてのオーバーロードが一つのコンパイル単位にある。
++     - 型クラスの証拠が依存的な先頭の `using` 節である拡張（インデックス解除のグループ
++       `apply`、`at`、`defines`、`confine`、`pick`、`unsafeAttested`、そして
++       `define`、`omit`、`keep`、`skip`）は、召喚が失敗したときに候補が捨てられるように
++       その節を必要とし、フォワーダーはそれを持てない。
++     - フォワーダーはキャプチャアノテーション付きの細分化を失うので、zephyrine の `via` と `accepting`、
++       contingency の `throwUnsafely`、scintillate の四つの `httpServers` の given は、
++       キャプチャ集合とともに書き下される。
++     - オブジェクトの `export` は `def` であり、不透明型が透けて見える不安定な接頭辞なので、
++       コレクションのコンパニオンは、パラメーター付きの型の別名
++       （`List`、`Sequence`、`Set`、`Map`、`Chain`、`Ledger`、`Array`）と並んで、安定した `val` として転送される。
++     - ケースクラスの `export` はそのコンストラクタープロキシ、つまり項を持ち込むので、`assign` と
++       `attribute` は型の別名だけであり、項の名前は anamnesis と galilei に残される。
 
-@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
-+ entry .supervisors   parasite のグローバルなスーパーバイザー。名前でインポートする given として
-+     `parasite.supervisors.globalSupervisor` を転送するオブジェクトであり、`Supervisor.Platform` を `Supervisor` の given として与える。`Threading` ではなくスーパーバイザーを直接必要とするコードのためのものである。
+@ 0 5 0 1a9345b1bc3aac3218e70b161a8e9efc
++ entry .Sequence   不透明な添字付きシーケンス `proscenium.Sequence`。コンパニオンは安定した値として
++     `type Sequence[+element] = proscenium.Sequence[element]` と `val Sequence =
++     proscenium.Sequence`：proscenium のページが説明するとおり、不透明型の背後にある
++     不変の木である。`List` と同じ理由で、パラメーター付きの別名と
++     安定した `val` として転送される。
 
-@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
-+   entry .throwUnsafely   ケイパビリティを要求せずに、すべてのエラーを普通の例外として投げる
-+       `contingency.strategies.throwUnsafely` に委譲する純粋な `Tactic.Throw[Hazard]^{}` であり、反変性によってすべての `Tactic[error]` を一度に満たす。
-+       エクスポートのフォワーダーではなく委譲する given である。フォワーダーはメソッドであり、値の given のアンブレラでの名前は、それを通じて召喚されたすべての `^{tactic}` インスタンスのキャプチャ集合に入ることになるが、メソッドはキャプチャの参照として正当でないからである。
-+       スクリプトやプログラムの最も外側の層に向いている。ライブラリは代わりに何を発生させるかを明示すべきである。
+@ 0 6 0 09353f13d26b864702ac4c136ab6f7cc
++ entry .define   `xs.define(index, value)`：一つの位置またはキーを設定したコンテナーのコピー
++     レシーバの `Definable` インスタンスを通じて行う。`Sequence` では `xs.define(Sec, 9)`、
++     `Map` では `map.define(key, value)` である。範囲外の序数はコンテナーを変えず、
++     存在しないキーはエントリーを加える。その証拠が依存的な先頭の `using` 節なので、
++     アンブレラで宣言し直されている。`Map` は丸ごとコピーされるので、そのキーを定義するには
++     `dysasymptotics.linearEdit` が必要である。
 
-@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
-+       アンブレラの `httpServers` 選択パッケージである。`tcp"8080".serve[Http]` にどのサーバーが応えるかは、これらの一つを名前でインポートすることで選ぶ。
-+       合成されたエクスポートのフォワーダーは given のキャプチャアノテーション付きの細分化された型を失うので、四つすべてが `scintillate.httpServers` への手書きのフォワーダーとしてここで宣言されている。
-+       それぞれ 80、443、8080、8000 のいずれかのポートに対する `scintillate.httpServers.HttpdFor[port]` と型付けされ、与えられた `Tactic[Httpd.Error]` と `Monitor` をキャプチャし、スコープに `Probate`、`Httpd.Event is Loggable`、`Httpd.ErrorPage` を必要とする。
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 4 0 0b0f8f76566d470f00da7c1ce0d7229d
++ entry .omit   `xs.omit(index)`：一つのキーまたは位置を除いたコンテナーのコピー
++     レシーバの `Omissible` インスタンスを通じて行う。`map.omit(key)` はエントリーを取り除き、
++     存在しないキーはマップを元のままにする。その証拠が依存的な先頭の `using` 節なので、
++     アンブレラで宣言し直されている。`dysasymptotics.linearEdit` が必要である。
+
+@ 0 5 0 1a45b52b3a9c9fb613259d7ace7c0226
++ entry .threads   parasite のスレッドモデル。それぞれ名前でインポートする `Threading` の given
++     `parasite.threads` へのフォワーダーのオブジェクトである。`platformThreads`、`virtualThreads`、
++     `adaptiveThreads`、`pooledThreads`、`stackThreads`、`javascriptThreads` があり、parasite の
++     ページで説明されている。parasite 自身のものと同じく、パッケージではなくオブジェクトである。
++     その given はケイパビリティであり、オブジェクトの中になければならないからである。

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19826cea1cc7a12f1200f442743cf2b9
++ **Beberapa bentuk yang sudah akrab ditolak.** Sebuah `var` tidak dapat memegang buffer eksklusif,
++ closure yang menangkap buffer semacam itu menjadi eksklusif pula, dan dua view atas satu struktur
++ mutabel tidak dapat sama-sama menulis. Kode yang benar tetapi bersandar pada aliasing harus
++ dibentuk ulang sebelum dapat dikompilasi, dan sekitar tiga puluh modul tes dan benchmark belum diperiksa
++ separasinya karena alasan itu.

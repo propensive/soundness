@@ -1,41 +1,16 @@
 jiku 2 language
 
-@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
-+         Sebuah `Long` opaque: offset stream absolut tempat `Cursor#mark` dipanggil. Mark
-+         bertahan melewati pemadatan, karena mark adalah posisi stream, bukan indeks buffer,
-+         tetapi sebuah mark hanya boleh diambil di dalam `Cursor#hold`, yang menjaga wilayahnya
-+         tetap berada di buffer. Dua mark membatasi sebuah `grab`, `clone` atau `slice`, dan
-+         `cue` kembali ke salah satunya. `Mark.Initial` adalah posisi nol. Mark dibandingkan
-+         menurut offset-nya. `Mark` juga diekspor di tingkat paket, sebagai `zephyrine.Mark`.
-+     entry .Initial   mark di awal stream: offset nol
-+     entry .unsafeAt   mark pada offset stream absolut, yang tidak diberikan oleh panggilan `mark` mana pun
-+         Menerima `using Unsafe`: bahwa posisi yang dihitung dari sebuah mark berada di dalam
-+         wilayah yang di-hold hanya dijamin oleh kata pemanggilnya.
-+     entry .comparable   mark dibandingkan dan diurutkan menurut offset absolutnya
-+   entry .Offset   baris dan kolom yang dikemas menjadi satu `Long`, dicatat untuk setiap mark ketika lineasi aktif
-
-@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
-+         `Offset(line, column)` mengemas dua ordinal ke dalam sebuah `Long`; `Cursor#offset(mark)`
-+         mencari offset yang dicatat ketika sebuah mark diambil, sehingga `cue` memulihkan baris
-+         dan kolom bersama posisinya. Offset dibandingkan menurut nilai kemasannya. `Offset` juga
-+         diekspor di tingkat paket, sebagai `zephyrine.Offset`.
-+     entry .apply   offset dari sebuah baris dan sebuah kolom, keduanya ordinal
-+     entry .comparable   offset dibandingkan menurut nilai kemasannya
-+   entry .absolute   offset stream absolut dari sebuah `Mark`, sebagai `Long`
-+   entry .line   baris dari sebuah `Offset`, sebagai ordinal
-+   entry .column   kolom dari sebuah `Offset`, sebagai ordinal
-+   entry .Held   saksi bahwa sebuah hold sedang terbuka, yang dibutuhkan oleh `mark`
-+       Token tanpa status: `Cursor#mark` menerima `using Cursor.Held`, yang hanya disediakan
-+       oleh `Cursor#hold` (dan `.lookahead`), sehingga mark hanya dapat diambil di tempat
-+       pemadatan tidak dapat membuang wilayah yang ditandai. Satu instans melayani setiap hold,
-+       dan instans itu tidak publik.
-+   entry .unsafeHeld   token `Cursor.Held` tanpa hold, untuk parser yang menjaga hold-nya sendiri tetap terbuka
-+       Menerima `using Unsafe`. Parser yang membuka satu hold lalu mengambil mark, kembali ke mark
-+       dan mengambil elemen dari metode-metodenya sendiri tidak dapat meneruskan token itu ke
-+       tiap metode sebagai parameter; siapa pun yang memanggil ini menjamin bahwa sebuah hold
-+       sedang terbuka pada kursor tempat token itu digunakan.
-+   entry .Loader   tipe thunk pemuat: `() => Optional[data]`, satu chunk per panggilan dan `Unset` di akhir
-+   entry .Filler   strategi pengisian ulang yang menulis langsung ke buffer kursor, melewati protokol chunk
+@ 0 10 0 04175b89fc9f1adc01f182d227b08290
++     Kernelnya adalah satu komponen, `zephyrine.core`, untuk JVM, Scala.js dan Scala Native,
++     dengan pembacaan word SWAR di balik `Words.load` yang disediakan per platform: `core-jvm`
++     membaca word melalui `VarHandle` array byte, `core-portable` melalui geser-dan-or. Semua
++     yang ada dalam daftar ekspor berada di payung `soundness`, dan paket pilihan `lineation`
++     dan `parsing` bergabung dengan paket milik payung sendiri. `Region` dan `Slate` sengaja
++     *tidak* diekspor (ekstensi inline bertipe dependen mereka tidak bertahan melalui penerus
++     ekspor), begitu pula bagian internal kernel `Utf8`, `Words`, `WordLoad`, `Blockpool`,
++     `Handoff` dan `Freelist`: semua ini dijangkau sebagai `zephyrine.Region`,
++     `zephyrine.Utf8` dan seterusnya. Komponen kedua, `zephyrine.layout`, memuat `Structural`,
++     `ByteOrder`, dan paket pilihan `byteOrders`.
 
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   mengonsumsi sejumlah elemen yang baru saja ditunjukkan `lend`, dengan menjaga baris dan kolom tetap benar
@@ -46,155 +21,54 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
-+   entry #consume   mencocokkan string literal elemen demi elemen, menjalankan `otherwise` pada ketidakcocokan pertama
-+       Sebuah makro: `cursor.consume(fail())("--")` berekspansi menjadi satu `next()` dan satu
-+       perbandingan per karakter literal, yang harus berupa konstanta. Setiap karakter
-+       dibandingkan *setelah* sebuah `next()`, sehingga kursor harus berdiri pada elemen sebelum
-+       literal saat ia dipanggil, dan sesudahnya berdiri pada karakter terakhir literal. Setiap
-+       langkah menggunakan `next()`, sehingga ia tidak aman untuk byte-byte terakhir sebuah
-+       pesan pada stream live.
-+   entry #mark   posisi saat ini sebagai `Cursor.Mark`, diambil di dalam sebuah hold
-+       Membutuhkan `Cursor.Held`, yang hanya disediakan oleh `#hold` dan `.lookahead`. Mark diberi
-+       cap dengan token itu, sebagai `Cursor.Mark in held.type`, dan `#cue`, `#grab`, `#slice`,
-+       `#clone`, serta `#offset` hanya menerima mark dari hold yang diberikan kepadanya: mark yang
-+       disimpan dari satu hold adalah galat tipe di hold lain. Ketika lineasi aktif, baris dan kolom
-+       dicatat di samping mark, dalam array paralel tanpa boxing, sehingga `#cue` dapat
-+       memulihkannya.
-+   entry #offset   baris dan kolom yang dicatat ketika sebuah mark diambil, dibaca di dalam sebuah hold
-+   entry #cue   mengembalikan kursor ke sebuah mark, memulihkan baris dan kolomnya
-+       Mark harus merupakan mark dari hold saat ini, sebagaimana dinyatakan tipenya, karena hanya
-+       wilayah yang di-hold yang dijamin masih berada di buffer. Metode yang menerima mark mengambil
-+       token sebelum mark itu:
-+       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
-+   entry #hold   menjalankan sebuah aksi dengan buffer disematkan dari posisi saat ini, sehingga mark dapat diambil
-+       Sejak awal hold terluar hingga hold itu berakhir, pemadatan tidak boleh membuang apa pun
-+       setelah awal hold, sehingga setiap mark yang diambil di dalamnya masih berada di buffer;
-+       hold bersarang berbagi sematan hold luar. Hold ditutup, dan mark dilepaskan, ketika hold
-+       terluar kembali. Hold yang membentang atas wilayah yang sangat panjang menyimpan
-+       seluruhnya di memori.
-
-@ 0 13 0 178dbc27712627a70781c767b66baa38
-+   entry #grab   elemen-elemen di antara dua mark, diwujudkan sebagai satu nilai medium
-+       Nilai kosong ketika kedua mark berimpit atau terbalik. Kedua mark harus terletak di dalam
-+       hold saat ini.
-+   entry #slice   meminjamkan storage, offset dan panjang di antara dua mark kepada sebuah lambda, tanpa salinan
-+       Lambda tidak boleh menyimpan referensi storage, yang dapat dibatalkan keabsahannya oleh
-+       pemadatan setelah panggilan. Membutuhkan `Cursor.Held`, seperti halnya `#grab`.
-+   entry #clone   menyalin elemen-elemen di antara dua mark ke dalam builder bertipe `Target` milik medium
-+       Untuk `Text` targetnya adalah `java.lang.StringBuilder`, untuk `Data` sebuah
-+       `ByteArrayOutputStream`. Membutuhkan `Cursor.Held`, seperti halnya `#grab`.
-+   entry #take   `length` elemen berikutnya sebagai satu nilai, atau `otherwise` jika sumber berakhir lebih dulu
-+       Memastikan setiap elemen hadir sebelum mengonsumsinya dan tidak pernah mengisi ulang
-+       setelah elemen terakhir, sehingga aman untuk byte-byte terakhir sebuah pesan pada stream
-+       live (mask lalu payload sebuah frame WebSocket, yang tiba satu byte per chunk). Jika
-+       stream berakhir lebih awal, menghasilkan `otherwise`.
-
-@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
-+       Sebuah `Int` opaque, diekspor dari `internal`: byte tak bertanda (`0..255`), kode sebuah char, atau sentinel
-+       `Datum.End` (`-1`) untuk kursor yang sudah habis — satu-satunya datum yang tidak dapat diturunkan dari
-+       sebuah byte atau char. Tipe ini berbeda dari `Int` mentah agar aritmetika atau kekeliruan antara byte dan
-+       char tidak dapat terjadi diam-diam; tipe ini adalah subtipe `Int`, sehingga perbandingan dengan `Byte` atau
-+       `Char` adalah perbandingan milik bilangan bulat itu sendiri, dan dikompilasi menjadi satu `int == int`.
-
-@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
-+       `Json is Positionable by JsonPointer to Json.Ast.Position`, misalnya: `Operand` adalah
-+       tipe path, `Result` adalah `Parse.Format.Position` yang konkret. Ekstensi seragam `locate` dan
-+       `locateKey` melakukan dispatch melaluinya, sehingga setiap format yang mendukung
-+       pelacakan menyediakan pencarian posisi dengan cara yang sama. Nilai yang diurai tanpa
-+       `parsing.trackPositions` dalam cakupan tidak membawa posisi, dan setiap pencarian
-+       menghasilkan `Unset`.
-+   entry #Result   tipe posisi yang menjadi hasil resolusi format, sebuah `Parse.Format.Position`
-+   entry #locate   posisi node yang ditunjuk sebuah path, atau `Unset`
-+   entry #locateKey   posisi kunci yang cocok dengan segmen terakhir path, atau `Unset`
-
-@ 2 1 0 1acfa25cbad7d3570f7b11788e2542c5
-+   entry .Format   nama sebuah format hasil penguraian serta tipe posisi dan tipe masalah yang dibawa galat penguraiannya
-
-% 3 1 0 1b58111a665654ca0b6ca2ea97d74bf9
-
-@ 4 3 0 0540dcf8766fa67f13f3a6159bd16c84
-+         Setiap objek format (`Json` milik jacinta, `Tel` milik stratiform, …) adalah sebuah
-+         `Parse.Format`, yang menamai tipe `Position` (di mana dalam sumber) dan `Issue` (apa yang
-+         salah) miliknya sehingga `Parse.Error` dapat melaporkan
-+         `the JSON was not valid at line 3, column 7 because …` secara seragam.
-
-% 7 1 0 1bd7be9794829aad16c17b441e216233
-
-@ 8 1 0 034556d1e87a25de008b959ed51d9ba3
-+     entry .Position   di mana dalam sumber sebuah galat ditemukan
-
-% 9 1 0 0d54e64cc0be80f90d8b2ad3d6064b6d
-
-@ 10 12 0 03dfd5ff9fdbcb691eb949f96a036067
-+           `describe` menampilkan posisi; `offset` dan `length`, keduanya `Unset` secara default,
-+           memberikan rentang karakter; dan `span` adalah `Span` seragam yang diperlihatkan API
-+           galat publik, dibangun dari offset dan panjang kecuali implementor yang melacak baris
-+           meng-override-nya.
-+       entry #describe   posisi, ditampilkan sebagai teks
-+       entry #offset   offset karakter, jika diketahui
-+       entry #length   panjang rentang yang terdampak, jika diketahui
-+       entry #span   posisi sebagai `Span`
-+     entry .Issue   apa yang salah dengan input
-+       entry #describe   masalahnya, sebagai pesan
-+     entry #name   nama format, sebagaimana terbaca dalam pesan galat
-+     entry #Position   tipe posisi milik format
-+     entry #Issue   tipe masalah milik format
-
-@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
-+       Dinamai menurut keadaan datanya, bukan menurut pemunculnya: pull milik sebuah `Stream.Source`
-+       dan `Streamable`, `Writable` serta `Sink` milik turbulence semuanya melaporkannya,
-+       sehingga ia ditempatkan bersama `Stream` dan `Stream.Source`. turbulence mengekspornya ulang,
-+       sehingga `Truncation` ter-resolve melalui `import soundness.*` maupun
-+       `import turbulence.*`.
-+   entry .Error   galat `↯/s.60.1`: _the stream was cut prematurely after `total`_
-+     entry #total   seberapa banyak yang telah dikirimkan ketika stream terpotong
-
-@ 0 2 0 06f69d704bd490ce1aae212cede11c00
-+       Di JVM, ini adalah `java.lang.foreign.MemorySegment`. Di Scala.js dan Scala Native tidak ada
-+       tipe seperti itu, dan tipe ini tidak memiliki nilai.
-
-@ 2 1 0 09743bd8e440baa20b66e8c9160e1aac
-+   entry .Source   sumber stream yang dapat dimaterialisasi ulang: setiap tarikan mencetak endpoint baru yang eksklusif atas konten yang sama
-
-% 3 1 0 172ec219ff6e47050adba664f4ed1892
-
-@ 4 8 0 034ff9d27122620c14e0c96e22ed04f2
-+         Sebuah `Stream` dibaca sekali; sebuah `Stream.Source[medium]` dapat ditarik berapa kali
-+         pun, setiap `apply()` memberikan stream baru atas konten yang sama. Ia berupa trait, bukan
-+         tipe fungsi, karena sebuah lambda tidak boleh mencetak kapabilitas bercakupan yang baru
-+         sebagai hasilnya, sedangkan hasil sebuah metode disetarakan ulang di setiap lokasi
-+         pemanggilan; dan karena `apply` menerima `Tactic[Truncation.Error]` (tarikan adalah tempat
-+         sumber yang terpotong dilaporkan), sebuah lambda tidak terkonversi menjadi source.
-+         `Stream.Source(expression)` membuat source yang mengevaluasi ekspresi itu dari awal pada
-+         setiap `apply()`; berikan argumen tipenya, seperti `Stream.Source[Data](…)`, bila tipe yang
-+         diharapkan saja tidak menetapkannya. Kelas anonim juga dapat dipakai.
-
-% 13 2 0 08f71af4f9c13bb11f846562ac37d715
-
-% 15 1 0 1372d76869ce26fa06e5acf2c568b6f1
-
-% 17 1 0 0272636fb110383811cfad8e168c2c0f
-
-% 19 1 0 05bcdb0c774f214a1300a7425e36c274
-
-% 20 1 0 19695866179e1091081830a78c21a006
+@ 0 41 0 09893bd6f81713c4042baf623247d108
++   entry .bytes   `Data is Addressable`: byte dalam sebuah `scala.Array[Byte]`, dibangun oleh sebuah `ByteArrayOutputStream`
++       Memperlihatkan array pendukungnya (`#backing`), sehingga chunk `Data` dipinjamkan ke
++       kursor, stream atau conduit secara referensi, tidak pernah disalin, dan `assemble`
++       menggabungkan potongan-potongan dengan satu kali salin.
++   entry .text   `Text is Addressable`: char dalam sebuah `scala.Array[Char]`, dibangun oleh sebuah `java.lang.StringBuilder`
++       `String` bukanlah `char[]`, sehingga chunk teks tidak memiliki backing yang dapat
++       diperlihatkan dan disalin ke dalam buffer; `assemble` menggabungkan potongan-potongan
++       melalui `String.join`, dengan ukuran hasil yang tepat.
++   entry .boxed   `Array[element]^{} is Addressable` untuk tipe elemen referensi apa pun yang memiliki `ClassTag`
++       Medium rekaman: sebuah chunk adalah array beku berisi rekaman, storage kerjanya adalah
++       `scala.Array[AnyRef]` yang ter-erase, dan kredit menghitung rekaman (`Substrate.Boxes`).
++       Elemennya harus ter-erase menjadi tipe referensi, dan `ClassTag` membuat chunk-chunk
++       yang diwujudkan menjadi `element[]` sungguhan. Elemen `Text` dan `Data`, yang bukan
++       `<: AnyRef`, memiliki instans khusus `.texts` dan `.frames`.
++   entry .texts   `Array[Text]^{} is Addressable`: chunk rekaman teks (baris, token)
++   entry .frames   `Array[Data]^{} is Addressable`: chunk rekaman byte (frame, pesan)
++   entry #Storage   tipe buffer mutabel: `scala.Array[Byte]`, `scala.Array[Char]` atau `scala.Array[AnyRef]`
++   entry #empty   nilai kosong dari medium
++   entry #substrate   bagaimana storage direpresentasikan secara fisik, agar `Buffering` dapat menentukan ukuran buffer
++   entry #blank   builder baru, berukuran sesuai sebuah petunjuk
++   entry #build   nilai yang dipegang sebuah builder
++   entry #length   jumlah elemen dalam sebuah nilai
++   entry #address   elemen pada sebuah ordinal dari sebuah nilai
++   entry #clone   menyalin elemen-elemen sebuah nilai di antara dua ordinal, inklusif, ke dalam sebuah builder
++   entry #grab   elemen-elemen sebuah nilai di antara dua ordinal, sebagai nilai baru
++   entry #allocate   mencetak buffer eksklusif yang baru berisi `size` elemen
++   entry #storageSize   kapasitas sebuah buffer
++   entry #storageAddress   elemen pada sebuah indeks dari sebuah buffer
++       Ter-erase menjadi panggilan antarmuka yang mengembalikan `Object` ditambah sebuah unbox
++       ketika instansnya tidak di-resolve pada waktu kompilasi, itulah sebabnya loop panas
++       melakukan cast pada buffer sekali saja.
++   entry #storageUpdate   menulis satu elemen ke dalam buffer eksklusif pada sebuah indeks
++   entry #append   menambahkan satu elemen ke sebuah builder
++   entry #copyChunk   menyalin `len` elemen dari sebuah nilai, mulai dari sebuah offset, ke dalam buffer pada sebuah offset
++   entry #transfer   menyalin `len` elemen dari satu buffer ke buffer lain
++   entry #materialize   nilai baru berisi `len` elemen yang disalin dari sebuah buffer pada sebuah offset
++   entry #cloneStorage   menyalin `len` elemen dari sebuah buffer pada sebuah offset ke dalam sebuah builder
++   entry #assemble   menggabungkan potongan-potongan berukuran tepat, berurutan, menjadi satu nilai sepanjang total panjangnya
++       Ujung akhir `memoize`: implementasi default-nya menyalin melalui storage baru dan
++       `materialize`; `Data` dan `Text` meng-override-nya agar menyalin sekali saja.
++   entry #backing   storage milik nilai itu sendiri, ketika mediumnya imutabel dan representasinya adalah `Storage`-nya
++       `Data` mengembalikan array-nya; `Text` mengembalikan `Unset`, dan pemanggil menyalin.
++       Backing yang terekspos tidak boleh pernah ditulisi: kursor yang dibangun di atasnya
++       bersifat statis, dan stream yang meminjamkannya melaporkan `regionStable`.
 
 @ 21 0 0 19695866179e1091081830a78c21a006
 +     entry .apply   `Stream.Source(expression)`: sumber yang setiap pull-nya mengevaluasi ekspresi itu untuk stream baru
 
 @ 21 2 0 00467d176c4206001176e7e85581eaea
 +     entry #apply   stream baru atas konten, memunculkan `Truncation.Error` jika konten itu terpotong
-
-@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
-+       Bukan untuk dipakai langsung: `Credit` dan `Datum` diekspor dari sini ke paket
-+       `zephyrine`, dan `consume` adalah makro di balik `Cursor#consume`.
-+   entry .Credit   tipe permintaan; lihat `zephyrine.Credit`
-+     entry .apply   kredit sebanyak `count` elemen
-+     entry .count   jumlah elemen yang diberikan oleh kredit, sebagai `Long`
-+   entry .Datum   tipe elemen yang diintip; lihat `zephyrine.Datum`
-+     entry .End   sentinel untuk kursor yang sudah habis
-+     entry .apply   mengangkat byte tak bertanda, atau sebuah char, menjadi `Datum`
-+     entry .asInt   `Int` yang mendasarinya; di mana pun ia bocor, perbedaannya hilang
-+     entry .isEnd   apakah kursor yang menghasilkan datum ini sudah habis
-+   entry .consume   makro di balik `Cursor#consume`: satu `next()` dan satu perbandingan per karakter literal

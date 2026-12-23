@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 7 0 175cea8ea8bffa5216bfdc44e7ac1918
++       Le given qui rend un raster doté d'un fantôme de forme `Streamable by Data` : lire un
++       `Raster in Png` comme `Data` l'encode par le codec de `Png`, et le même raster lu par `to[Jpeg]`
++       s'encode en JPEG. Il lui faut un `<format> is Rasterizable` dans la portée, que fournit le compagnon
++       de chaque format ; aucun import n'est donc nécessaire ; un raster sans fantôme de forme ne peut être
++       écrit tant que `to[Format]` ne lui en a pas donné un. La forme encodée est en vraies couleurs sur 8
++       bits, avec l'alpha là où la disposition du raster et le format (`Rasterizable#alpha`) le portent
++       tous deux ; JPEG et BMP abandonnent l'alpha, et GIF quantifie vers une palette de 256 couleurs.
+
+@ 0 3 0 1f6d0a116112765d03a1c2d49075a96b
++       Tout raster est remis à l'échelle en vraies couleurs sur huit bits à la
++       sortie, avec l'alpha là où le format et la disposition l'ont tous deux.
++       `raster.to[Png].read[Data]` est la manière habituelle de l'atteindre.
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       Sur la JVM, `hallucination.png` décode et encode par `javax.imageio`. Sur Scala.js et WASI, il
++       utilise son codec en pur Scala, par-dessus le `Zlib` de pneumatic : le décodage couvre chaque
++       morceau critique et chaque type de couleur (niveaux de gris, vraies couleurs, palette, avec et
++       sans alpha), les profondeurs de 1 à 16 bits (les échantillons sur seize bits sont réduits à
++       leur octet de poids fort), les cinq filtres, la transparence `tRNS` et l'entrelacement Adam7,
++       et vérifie le CRC de chaque morceau, en levant une `Raster.Error` de raison `BadCrc` en cas de
++       non-concordance ; l'encodage écrit en vraies couleurs sur huit bits, avec l'alpha lorsque la
++       disposition du raster l'a, en choisissant le filtre de chaque ligne de balayage par la plus
++       petite somme des différences absolues. Les deux implémentations concordent pixel pour pixel.

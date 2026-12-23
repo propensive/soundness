@@ -1,5 +1,60 @@
 jiku 2 language
 
-!     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
-@ 0 1 0 12865a1017cc09891c77b1812defc797
-+     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
+@ 0 8 0 1d2c9b59d8f2a6b60e6f82ba124afd82
++     このライブラリは一つのソースセット `iridescence.core` であり、
++     anticipation の `Chroma`、`Chromatic`、`Channel` 型と、
++     hypotenuse と geodesy の `Angle` に依存し、JVM、Scala.js、
++     Scala Native 向けにコンパイルされる（`Palette#selectDynamic` は Native にないリフレクションを使うが、
++     名前付きの役割は普通のメソッドである）。`palettes` のトレイトを除くすべては `soundness` アンブレラにエクスポートされ、
++     `colorimetry`、`luminosity`、`mixing`、`themes` の選択パッケージはアンブレラ自身のものと統合される。
++     `import soundness.*` は given をインポートしないので、それらの given は名前でインポートする。
++     それぞれが、決して暗黙であってはならないポリシー（光源、明るい版か暗い版か、混色モード、テーマ）を選ぶ。
+
+@ 0 1 0 02c3594ef2cdad5d0b822259a231de67
++         label sRGB の色
+
+@ 0 18 0 05fb10dea22ea4871404ab4c2c3d70ee
++   entry .chromatic   `Srgb` への変換を持つ色はすべて `Chromatic` である：端末と画像のための 24 ビットの `Chroma`
++       `Srgb` に変換し、各チャンネルを `0`–`255` に拡大して切り捨てる（`0.5` は `127`）。
++       これによって、`e"${WebColors.Red}(text)"` が端末のテキストに色を付け、
++       `Fg(WebColors.Red)` が色を直接受け取れる。
++       `Pixel#chroma` は代わりに丸めるので、パックしてアンパックした色は、あるチャンネルでこれと一だけ違うことがある。
++   entry .multiplicable   `Double` に対する `parts*color`：その色をその割合だけ含む `Daub`
++       `Daub` は結果にしか現れないので、
++       `Multiplicable` インスタンスは `Daub` のコンパニオンではなくここにある：
++       `0.5*WebColors.Red` の暗黙のスコープは `Double` と色の型から作られる。
++       `Color in Srgb` と普通の `Srgb` はどちらも同じ `Daub[Srgb]` に持ち上がるので、互いに足し合わせられる。
++   entry .wholeMultiplicable   `Int` に対する `parts*color`：その色をその割合だけ含む `Daub`
++       `5*WebColors.Red` は赤 5 割合である。割合が意味を持つのは、ダブを足し合わせるときだけである。
++   entry #Form   色自身のモデル：`Srgb` なら `Srgb`、以下同様
++   entry #to   別のモデルに変換した色：`color.to[Cielab]`
++       `Form is Perceptual in Model` インスタンスが必要であり、コンパニオンが `Color` の下に挙げた組についてそれを与える。
++       また、`Xyz`、`Cielab` が変換元か変換先のとき（`Xyz` から `Srgb` を除く）は、
++       スコープに `Colorimetry` が必要である。色をそれ自身のモデルに変換すると恒等写像になる。
++       結果は変換先の具体的な型なので、`to[Hsl].rotate(…)` のように連鎖できる。
+
+% 0 1 0 13e9d51f872cc51e0ab25a948659a833
+
+% 0 1 0 119131425a3b54da125752bf50e6c728
+
+% 0 1 0 0fe467ac745293850655a0810727fe72
+
+@ 0 5 0 186e0236ba6db9ac0fc32f3f2b29d1e0
++       Ethan Schoonover のパレットである：八つのアクセント（`red`、`yellow`、`blue`、`green`、`orange`、
++       `cyan`、`magenta`、`violet`）と、最も暗い `base03` から最も明るい `base3` までの八つのモノトーン。
++       このトレイトは `luminosity`、`background`、`foreground` を抽象のまま残し、
++       `themes.solarizedTheme` がスコープにある `Brightness` からそれを完成させる。
++       暗い版では `base03` の上に `base3`、明るい版ではその逆である。
+
+@ 0 3 0 1c105200f2dd8bc01fd0564e3903d770
++   entry .solarizedTheme   スコープにある `Brightness` が選ぶ暗い版または明るい版の Solarized
++       `Brightness` given（`luminosity.darkBrightness` または `luminosity.lightBrightness`）が必要であり、
++       その型は `Theme` なので、名前の付いた十六色にはこれを通しては届かない。
+
+% 0 1 0 0e105bf90a426fa60d8de8d3d8195357
+
+% 0 2 0 14d92c2e11f9c8c3008d791296439534
+
+% 0 1 0 12865a1017cc09891c77b1812defc797
+
+% 0 1 0 06001475530f07700cba1d663b748e3e

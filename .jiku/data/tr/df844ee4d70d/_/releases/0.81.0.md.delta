@@ -1,0 +1,98 @@
+jiku 2 language
+
+% 0 1 0 024a5d5b002ce5c01ff8e0c46c7e1224
+
+@ 0 1 0 088ae45bd8ad790e170e60fe3073ea52
++ 8 Aralık 2026'da, 0.80.0'dan bu yana 26 pull request ile yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.81.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 16 0 060d4bc1760f4b301fc39db08f1b1d7e
++ - Soundness Proscala 1.6.1'e geçer ve `soundness.*` içe aktaran bir proje `-Zdiagnostic-givens` yanına `-Zexplanation-givens` ekler. ([#2636](https://github.com/propensive/soundness/pull/2636))
++ - Soundness, Proscala 1.6.3 ve `-Zbare-any` ile derlenir; bunun altında `toString`, `equals`, `asInstanceOf` ile `Any` ve `AnyRef`'in öteki evrensel üyeleri hiçbir türün üyesi değildir: bir değerin metni `Showable` ya da `Inspectable` örneğinden gelir ve bir dönüştürme `Universal.cast[T](value)` olarak yazılır. ([#2632](https://github.com/propensive/soundness/pull/2632))
++ - 0.76.0'dan itibaren her sürümün, her değişiklik için bir madde içeren, demete göre gruplanmış ve eğitimlere bağlanmış bir sürüm notları sayfası vardır. ([#2617](https://github.com/propensive/soundness/pull/2617))
++ - Belge deposunun adı Orthant'tan Jiku'ya değişir ve depo, her biri yalnızca değiştirdiği satırları saklayan İngiliz İngilizcesi ile Avrupa Portekizcesini lehçe olarak kazanır. ([#2622](https://github.com/propensive/soundness/pull/2622))
++ - İngilizce belgeler baştan sona Amerikan yazımını izler ve derleme, içlerindeki bir İngiliz yazımında başarısız olur. ([#2622](https://github.com/propensive/soundness/pull/2622))
++ - Belgeler Türkçeye çevrilir. ([#2624](https://github.com/propensive/soundness/pull/2624))
++ - Belgeler Endonezceye ve Koreceye çevrilir. ([#2625](https://github.com/propensive/soundness/pull/2625))
++ - Sözlükler ve API katmanları her dilde Fuel 0.16.0 altında derlenir ve [derleyici](../soundness/modules/compiler.md), [otomatik HTTPS](../soundness/modules/automatic-https.md), [ikili veri](../soundness/modules/binary-data.md) ve [git](../soundness/modules/git.md) eğitimlerinin örnekleri düzeltilir. ([#2626](https://github.com/propensive/soundness/pull/2626))
++ - Fuel 0.16.0 hiçbir belgede hata bildirmez: üç eğitimin ve dokuz örneğin kod örnekleri daha düzeltilir ve 21 yakalama denetimi örneği, reddedilen çerçeveyi derleyicinin iletisi olmadan gösterir. ([#2628](https://github.com/propensive/soundness/pull/2628))
++ - [Yol haritası](../roadmap/index.md), dokuz temasının her biri için bir sayfayla yayımlanmak üzere yeniden yazılır ve kütüphanelerin yanı sıra ekosistemin araçlarını da kapsar. ([#2631](https://github.com/propensive/soundness/pull/2631))
++ - Felsefenin değişmezlik anlatımı iki yazıdır: paylaşılan değerler için [değişmezlik](../philosophy/immutability.md) ve tek bir sahibin yerinde değiştirdiği değerler için [denetlenen mutasyon](../philosophy/checked-mutation.md). ([#2637](https://github.com/propensive/soundness/pull/2637))
++ - On sekiz felsefe yazısı, iç içe alınmış adlar, değişmiş imzalar ve ilerlemiş tasarımlar için düzeltilir. ([#2638](https://github.com/propensive/soundness/pull/2638))
++ - Felsefenin bir açılışı, [Neden Soundness](../philosophy/index.md), ve [ölçek](../philosophy/scale.md), [sürekli geçiş](../philosophy/continuous-migration.md) ve [üretilmiş kod](../philosophy/generated-code.md) üzerine yazıları vardır. ([#2639](https://github.com/propensive/soundness/pull/2639))
++ - Her felsefe yazısı okurun ne kazandığıyla açılır ve mekanizmayı ondan sonra verir. ([#2640](https://github.com/propensive/soundness/pull/2640))
++ - Bir uyumluluk tablosu, `etc/compatibility.tel`, 108 özelliğin her birinin JVM, Scala Native, Scala.js, WebAssembly ve Android üzerinde çalışıp çalışmadığını kaydeder ve derleme onu her platform için derlenenle karşılaştırarak denetler. ([#2643](https://github.com/propensive/soundness/pull/2643))
++ - Denetlenen değişmezler sunumunun başlığı *Proof by Construction* olur; sunum, başlık ve son slayt dışındaki her slaytta kod gösterir ve dik tutulan bir ekran için yaklaşık yirmi saniyelik kısa bir videosu vardır. ([#2599](https://github.com/propensive/soundness/pull/2599))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 20 0 1ae6ef0618b8c531136933d8f3213853
++ - `Discernible`, bir türün eşitliğini ve karmasını aynı parçalardan türetir, böylece ikisi birbiriyle çelişemez; `Hashable`'ın yerini alır ve eşlemler ile kümeler onu bağlamdan alır. ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - `Set.build`, `Map.allocate` ve `Set.allocate` eklenir ve anahtarları ilkel olan bir eşlem ya da küme, [koleksiyonlarda](../soundness/modules/collections.md) kutulanmamış bir tabloda tutulur. ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - Gigantism'in, makro yazmak için `Expr` ile `quotes.reflect` türleri arasındaki ayrımın yerine tek bir `Term`'ü ve tek bir `Type`'ı vardır ve Soundness'taki hemen her makro, [metaprogramlama](../soundness/modules/metaprogramming.md) için bunlarla yazılır. ([#2633](https://github.com/propensive/soundness/pull/2633))
++ - Beş doğrudan codec'in `Inlinable` tür sınıfı `Term` alır ve döndürür, `halt` ve `warn` bir Gigantism `Position`'ı alır ve `beneficence.givens` kaldırılır. ([#2633](https://github.com/propensive/soundness/pull/2633))
++ - Bir companion given'ları zinciriyle bulunan bağlamsal bir değer, `import soundness.*` altında eskiden otuz saniyeden uzun sürerken yaklaşık üç saniyede çözümlenir. ([#2630](https://github.com/propensive/soundness/pull/2630))
++ - Frontier'in her şeyi yakalayan given'ı yalnızca başarısız olan bir aramayı açıklamak için genişletilir, böylece başarılı olan bir arama Frontier olmadan olacağı kadar hızlıdır. ([#2636](https://github.com/propensive/soundness/pull/2636))
++ - `Text(…)` herhangi bir ilkelden bir metin yapar, `Builder` ve `TextBuilder` Gossamer'dan Anticipation'a taşınır ve `Mutex`, `Mutex.Condition`'ı `wait` ile `notifyAll`'un yerini alan `condition()` metodunu kazanır. ([#2632](https://github.com/propensive/soundness/pull/2632))
++ - Bir `recover` durumu, bir [hatanın](../soundness/modules/errors.md) yalnızca bazı değerleriyle eşleşebilir, geri kalanıyla başka bir durum eşleşir; `capture` ise kendisi için hiçbir şey içe aktarılmadan derlenir. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `instant.over[Tai]`, anı yeni `Transferable` tür sınıfı aracılığıyla zaman çizelgeleri arasında dönüştürür; eskiden `import soundness.*` altında onu yalnızca etiketliyordu. Eksik bir kronometri ya da ay sonu politikası da [zaman](../soundness/modules/time.md) için kendi sözcükleriyle bildirilir. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `Cielab`'ın alanları, her eksen kendi adını taşıyacak biçimde `lightness`, `greenRed` ve `blueYellow`'dur ve [renkler](../soundness/modules/colors.md) için `rgb"…".color` bir `Srgb`'dir. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `Uuid()` bir `Random` alır, böylece tohumlanmış bir kaynak altında yeniden üretilebilir; `random[T]()` kaldırılır. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - Bir nesnenin ya da paketin üyesi olan bir `Specific` given'ı, geçersiz kılmasını bir [türetmede](../soundness/modules/derivation.md) uygular; eskiden yok sayılıyordu. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `disintersect`, bir kesişimin üyelerini yazıldıkları sırayla verir ve bir işleyicinin taktikleri durumlarının sırasını izler, böylece aynı kod her seferinde aynı çıktıya derlenir. ([#2614](https://github.com/propensive/soundness/pull/2614))
++ - `java.lang.Character`'ın `Char` alan her üyesi `Char` üzerinde bir uzantıdır ve [karakterler](../soundness/modules/characters.md) için `Unicode.Category`, otuz genel kategorinin bir numaralandırmasıdır. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `Iterator.Exhausted` bir `case object`'tir, böylece `iterator.next()` üzerindeki bir eşleştirmenin kapsamlı olduğu görülür. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - Varsayılan argümanı olan jenerik bir case class varyantı ya da kendisi mühürlü bir trait olan bir varyantı bulunan bir toplam türü [türetilebilir](../soundness/modules/derivation.md). ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `Dereferenceable` alanları bildirim sırasıyla verir ve [ek açıklamalar](../soundness/modules/annotations.md) için, bir türde bulunmayan bir alan üzerindeki `Annotated on` derlenmez. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `MustNotBeReserved` kuralı, ayrılmış bir [adı](../soundness/modules/names.md) büyük ya da küçük harfle, uzantılı ya da uzantısız reddeder ve `aux.txt` gibi bir Windows aygıt adının hatası onu adlandırır. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - Bir yerleşim türetme hatası türleri yazıldıkları gibi adlandırır ve bir `Fqcn.Error` "a segment of the name" der. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - Zephyrine'in `Terrain`'inin adı `Offheap` olur ve `Offheap#memory`, JVM üzerinde onun `MemorySegment`'ini verir. ([#2645](https://github.com/propensive/soundness/pull/2645))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Veri
+
+@ 0 7 0 1cea9ea09be0c82702efeda3dc21b6cf
++ - Bir [TEL](../soundness/modules/tel.md) belgesi şemasını pragmasının altında taşıyabilir; pragma, belgenin kenar boşluğunu belirleyen sıradan bir bileşik satır olarak okunur ve ayrıştırıcının kurtarmaları belirtimle örtüşür. ([#2616](https://github.com/propensive/soundness/pull/2616))
++ - Bir [RaTEL](../soundness/modules/tel.md) imgesinin sahibi, belirtimin izin verdiği her değişikliği yapar: bulunmayabilen bir kaydı doldurur ve temizler, bir seçimin varyantını seçer ve yinelenebilir değerleri birer birer değiştirir. ([#2619](https://github.com/propensive/soundness/pull/2619))
++ - `seal` ve `repack`, eşlenmiş bir RaTEL imgesinden bir diğerine, ikisini de yığın belleğinde tutmadan yazar; bir yol paylaşımlı bir kilit altında okunur ve `Ratel.Flag.Verify`, sıfır olmayan dolguyu bildirir. ([#2619](https://github.com/propensive/soundness/pull/2619))
++ - `Json` ya da `Xml` içine bakan bir [lens](../soundness/modules/optics.md), dinamik erişim izninden başka hiçbir içe aktarma gerektirmez ve yanlış bir yol, türün sahip olduğu alanlarla birlikte bildirilir. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `text.as[Char]`, boş metin ve birden fazla karakterli metin için yeni `Character.Error` hatasını bildirir. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - Bir [Bloom filtresi](../soundness/modules/bloom-filters.md), bir karma algoritması adlandırılmadıkça öğelerini `Discernible` örnekleriyle karmalar. ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - `Tar.Entry` ve `Cache`, zamanı varsayılan olarak sistem saati olan bağlamsal bir `Timekeeper`'dan alır. ([#2618](https://github.com/propensive/soundness/pull/2618))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Bilim
+
+@ 0 5 0 035ae85d14ee2da50b1b8d54dab9da4a
++ - Yeni bir kütüphane olan Phalanx, her koleksiyonun bir öğesi üzerinde lambda olarak yazılmış bir döngüyü JVM'in Vector API'sine derler; vektörlerin bulunmadığı yerde aynı lambdadan sıralı bir döngü üretir, [SIMD](../soundness/modules/simd.md) için. ([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `hypotenuse.F16` bir IEEE binary16 sayısıdır ve Hypotenuse'un opak türleri `AnyVal` ile sınırlanır. ([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `Week`, `Day`, `Hour` ve `Minute` ile ayı ya da yılı olmayan herhangi bir `Timespan`, [niceliklerle](../soundness/modules/quantities.md) çarpılabilir ve bölünebilir. ([#2601](https://github.com/propensive/soundness/pull/2601))
++ - Bir niceliği, `(3*Metre).convert[Seconds]` örneğindeki gibi sahip olmadığı bir boyutun birimlerine dönüştürmek bir derleme hatasıdır; eskiden niceliği değiştirmeden döndürüyordu. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Dag`, `Digraph` ve `Topology`, düğümleri için bir `Map.Shape` alır ve aramaları [çizgeler](../soundness/modules/graphs.md) için o türden tablolarda çalışır. ([#2644](https://github.com/propensive/soundness/pull/2644))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Test
+
+@ 0 1 0 1b706c3568ed234f041a02d2003c00dd
++ - Bir numaralandırmanın `Randomizable` örneği, [rastgelelik](../soundness/modules/randomness.md) için hiçbir hata stratejisi olmadan türetilir. ([#2623](https://github.com/propensive/soundness/pull/2623))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Araçlar
+
+@ 0 3 0 064d4bf151995eb61b70c074c90001a6
++ - Bir `Semver` geçersiz olarak kurulamaz ve bir manifest özniteliği değerinin türünü adlandırır, böylece [sürümleme](../soundness/modules/versioning.md) için on beş standart özniteliğin tümü yazılabilir ve okunabilir. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - Yerel [git](../soundness/modules/git.md) arka ucu, celbedildiği yerde verilen her taşımayı alır ve bir deponun ikinci kez dışlayıcı açılması `Busy` nedeniyle `Git.Error` bildirir. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - Yerel git arka ucu `core.fileMode` ve `core.symlinks` ayarlarına uyar ve git'in Windows'ta yazdığı sürücü köklü yolları okur. ([#2621](https://github.com/propensive/soundness/pull/2621))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 6 0 0df4fe39f19af11d03f72e7fbf329e7d
++ - `Multipart.parse`, `Content-Type` başlığında bildirilen sınırlayıcıyı alır ve gövde onunla sınırlanmadığında `NoBoundary` nedeniyle `Multipart.Error` bildirir. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - Bir port değişmezi numarası olarak gösterilir ve [soketler](../soundness/modules/sockets.md) için bir port üzerindeki bir uç nokta bağlanır, hizmet verir ve bağlar. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Ipv4Subnet#has` ve `Ipv6Subnet#has`, bir [ağ adresinin](../soundness/modules/network-addresses.md) bir alt ağın içine düşüp düşmediğini yanıtlar ve `ip.subnet(0)`, `0.0.0.0/0`'dır. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Memory`, ondalık bir bayt sayısından çözülür, böylece bir [HTTP](../soundness/modules/http-client.md) yanıtının `contentLength` başlığı adıyla okunabilir. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Transform.Rotate` ve `Skew`, derecelerini [SVG](../soundness/modules/svg.md) içinde `Float` hassasiyetinde yazar. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Url#resolve` bir başvuruyu RFC 3986'ya göre çözümler. ([#2632](https://github.com/propensive/soundness/pull/2632))

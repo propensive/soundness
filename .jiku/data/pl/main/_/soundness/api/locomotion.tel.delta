@@ -1,0 +1,114 @@
+jiku 2 language
+
+@ 0 11 0 17b6954a2e558e931c74b58055557fe3
++     - **Derywowana**: `value.in[Protobuf]` buduje drzewo `Protobuf` przez derywowany
++       `Encodable`, a `read[Protobuf].as[T]` przechodzi drzewo przez derywowany `Decodable`.
++       Zawsze dostępna i stanowi wzorzec, względem którego testowane są dwie pozostałe.
++     - **Bezpośrednia**: `Protobuf.Parsable` odczytuje pola wartości wprost z wejścia przez
++       `ProtobufReader`, bez budowania drzewa, a `Protobuf.Printable` mierzy je i zapisuje
++       wprost do tablicy wyjściowej. Oba są generowane w czasie kompilacji przez
++       `Inlinable.parsable[T]` i `Inlinable.printable[T]`, przez `derives Protobuf.Direct` w
++       komunikacie albo, dla każdego komunikatu i oneof w zasięgu, przez `import codecs.direct`.
++     - **Strumieniowa**: `ProtobufParser` czyta przez `Cursor` z zephyrine, więc bezpośredni
++       odczyt z `Chain[Data]` lub `Stream[Data]` czyta każdą porcję w chwili jej nadejścia,
++       przechowując tylko odczytywane pole; wartość podzielona między porcje odczytuje się
++       dokładnie tak jak taka, która nadeszła w całości.
+
+@ 0 5 0 0f50dccacadb555201003b8b4177eaf8
++     Niepoprawny komunikat zgłasza `Protobuf.Error` (`↯/s.111.1`), którego `Reason` nazywa usterkę
++     i przesunięcie bajtowe – obcięte wejście, niepoprawny lub przepełniony varint, nieoczekiwany
++     typ przesyłowy, brakujące pole `oneof`. Pola wybiera się po numerze, więc jedyną optyką jest
++     `fieldOptical`: `message.lens(_(Prim) = value)` zastępuje pole 1 i przepuszcza każde inne
++     pole, także te, których program nie zna.
+
+@ 0 28 0 0f5f19630889bcce0229a0fc644a322a
++   entry .packedListEncodable   spakowany koder dla `List` z preludium o elementach `Packable`
++       Nieprzezroczyste kolekcje preludium nie są `Iterable`, więc `List`, `Set` i `Sequence`
++       mają każda własną spakowaną parę, która koduje kolekcję przez jej widok stdlib.
++   entry .packedListDecodable   spakowany dekoder dla `List` z preludium
++   entry .packedSetEncodable   spakowany koder dla `Set` z preludium o elementach `Packable`
++   entry .packedSetDecodable   spakowany dekoder dla `Set` z preludium
++   entry .packedSequenceEncodable   spakowany koder dla `Sequence` z preludium o elementach `Packable`
++   entry .packedSequenceDecodable   spakowany dekoder dla `Sequence` z preludium
++   entry .intArrayEncodable   zamrożona `Array[Int]^{}` jako spakowane pole, z bajtami postaci `List`
++       Zamrożona tablica skalarów, które można spakować, to reprezentacja powtarzanego pola
++       liczbowego bez boxingu: wygenerowany parser wypełnia ją przez builder bez boxingu, a
++       wygenerowana drukarka przechodzi ją po indeksie, więc na żadnej ze ścieżek żaden element
++       nie jest opakowywany. Bajty są dokładnie takie jak w postaci `List`, więc w danych
++       przesyłanych obie są wymienne. Jedna para instancji na skalar, każda czysta jak własna
++       instancja skalara; `Array[Byte]^{}` to `Data`, skalar.
++   entry .longArrayEncodable   zamrożona `Array[Long]^{}` jako spakowane pole
++   entry .booleanArrayEncodable   zamrożona `Array[Boolean]^{}` jako spakowane pole
++   entry .doubleArrayEncodable   zamrożona `Array[Double]^{}` jako spakowane pole
++   entry .floatArrayEncodable   zamrożona `Array[Float]^{}` jako spakowane pole
++   entry .intArrayDecodable   spakowane lub niespakowane pole powtarzane jako zamrożona `Array[Int]^{}`
++   entry .longArrayDecodable   spakowane lub niespakowane pole powtarzane jako zamrożona `Array[Long]^{}`
++   entry .booleanArrayDecodable   spakowane lub niespakowane pole powtarzane jako zamrożona `Array[Boolean]^{}`
++   entry .doubleArrayDecodable   spakowane lub niespakowane pole powtarzane jako zamrożona `Array[Double]^{}`
++   entry .floatArrayDecodable   spakowane lub niespakowane pole powtarzane jako zamrożona `Array[Float]^{}`
++   entry .mapEncodable   `Map[K, V]` jako powtarzane komunikaty wpisów, `{ key = 1; value = 2 }`
++       Format przesyłowy map proto3: każdy wpis to komunikat z prefiksem długości, którego pole 1
++       to klucz, a pole 2 – wartość, więc `Map[Text, Int]` w postaci przesyłanej jest dokładnie
++       tym, czym byłoby `map<string, int32>`. Pusta mapa to `Absent`.
+
+@ 0 9 0 076e3520693747d31baadc5e51cfe24c
++         Trait, który rozszerza obiekt `Protobuf.Parsable`, aby given `import codecs.direct`
++         znajdował się poniżej `Parsable.declared`; `Protobuf.Parsable` dziedziczy z niego
++         `generated`.
++     entry #generated   pod `import codecs.direct` wygenerowany parser dla każdego komunikatu i oneof
++         Given inline warunkowy względem trybu `Codecs.Direct` i `Inlinable.Generates[T]`, który
++         zachodzi tylko dla komunikatu będącego klasą case lub zapieczętowanej sumy takich
++         komunikatów; każdy inny typ – generyczna klasa case, kolekcja – nie przechodzi
++         wyszukiwania i zachowuje ścieżkę derywowaną. Parser jest rozwijany w każdym miejscu
++         użycia, co kosztuje czas kompilacji; `derives Protobuf.Direct` płaci ten koszt raz.
++   entry .Printable   klasa typów bezpośredniego drukowania: mierzy i zapisuje pola wartości wprost do wyjścia
+
+@ 0 44 0 0ba52c9a31ecec140ddf1564a6c9af75
++       Trait, który rozszerza obiekt `Protobuf`, więc każdy z jego givenów jest składową
++       `Protobuf` i jest rozwiązywany z zasięgu niejawnego. To najniższa z trzech warstw –
++       poniżej `Protobuf1` (ścieżka bezpośrednia) i samego obiektu (skalary, spakowane kolekcje i
++       selektory trybów) – tak że jej ogólne instancje są wybierane tylko wtedy, gdy nie stosuje
++       się nic bardziej szczegółowego: derywowane kodeki komunikatów ustępują ręcznie napisanym,
++       instancje niespakowanych kolekcji – spakowanym dla elementów `Packable`, a odczyt
++       materializujący drzewo – parserowi bezpośredniemu. Eksportowany do modułu zbiorczego,
++       ponieważ nazywa go derywacja.
++   entry #encodable   derywuje `Encodable in Protobuf` dla każdego typu z `Reflection` z wisterii
++       Given inline, który rozwija `Protobuf.EncodableDerivation` dla klasy case lub
++       zapieczętowanej sumy; typ bez refleksji i bez innej instancji nie przechodzi wyszukiwania.
++   entry #decodable   derywuje `Decodable in Protobuf` dla każdego typu z `Reflection` z wisterii
++   entry #listEncodable   dowolny `Iterable` jako niespakowane pole powtarzane, jeden tag na element
++       Ścieżka rezerwowa dla elementów bez instancji `Packable` – napisów, tablic bajtów i
++       zagnieżdżonych komunikatów – z których każdy jest zapisywany jako osobne wystąpienie pola.
++       Własne wystąpienia `Repeated` elementu są spłaszczane, `Absent` jest pomijane, a pusta
++       kolekcja to `Absent`. Przechwytuje przekazywany przez nazwę kodek elementu.
++   entry #listDecodable   dowolny `Iterable` z jego wystąpień, przez `Factory`
++       Dekoduje każde wystąpienie dekoderem elementu. Spakowane pole nadal przechodzi tu pełny
++       obieg, gdy w zasięgu nie ma `Packable`, ponieważ dekoder elementu odczytuje jedną wartość.
++   entry #aliasListEncodable   niespakowany koder dla `List` z preludium
++       Nieprzezroczyste kolekcje preludium nie są zgodne z `Iterable`, więc `List`, `Set` i
++       `Sequence` mają każda parę aliasów, która koduje kolekcję przez jej widok stdlib.
++   entry #aliasListDecodable   niespakowany dekoder dla `List` z preludium
++   entry #aliasSetEncodable   niespakowany koder dla `Set` z preludium
++   entry #aliasSetDecodable   niespakowany dekoder dla `Set` z preludium
++   entry #aliasSequenceEncodable   niespakowany koder dla `Sequence` z preludium
++   entry #aliasSequenceDecodable   niespakowany dekoder dla `Sequence` z preludium
++   entry #arrayEncodable   zamrożona `Array[T]^{}` komunikatów, tekstu lub bajtów jako niespakowane pole powtarzane
++       Bajty postaci `List`, więc powtarzane pole komunikatów można zadeklarować jako
++       `Array[Message]^{}` i zebrać wygenerowanym parserem bez komórki na element. Wymaga
++       `ClassTag`. Zamrożona tablica skalarów `Packable` zamiast tego się pakuje, przez
++       `Protobuf.longArrayEncodable` i pokrewne.
++   entry #arrayDecodable   pole powtarzane jako zamrożona `Array[T]^{}`, dla elementów nieskalarnych
++   entry #aggregableIn   `read[T in Protobuf]` przez drzewo: agreguje bajty, potem `as[T]`
++       Given `(value in Protobuf) is Aggregable by Data` dla dowolnego `Decodable in Protobuf`,
++       przechwytujący jego `Tactic[Protobuf.Error]`. Pojedynczy blok w pamięci jest dekodowany w
++       miejscu, łańcuch kilku bloków jest najpierw zbierany w jeden blok, a strumień jest
++       zbierany w miarę nadchodzenia – w każdym przypadku przechowywany jest cały komunikat,
++       ponieważ wartość `Protobuf` to jej bajty. `Protobuf1#aggregableParsed` ma przed nim
++       pierwszeństwo zawsze, gdy w zasięgu jest `Parsable`.
++   entry #encodableOver   `value.in[Data over Protobuf]`: bajty przesyłowe komunikatu
++       Zapisowe lustro `read[T in Protobuf]`: ładunek tego `Encodable in
++       Protobuf`, który zostanie rozwiązany, więc drukuje bezpośrednio tam, gdzie w zasięgu jest
++       `Printable`, a w przeciwnym razie koduje przez drzewo.
+
+@ 0 1 0 0df6a9a3eb607661115251bd7f023458
++ entry .Inlinable   generator kodu w czasie kompilacji stojący za bezpośrednimi parserami i drukarkami, dla każdego typu pola

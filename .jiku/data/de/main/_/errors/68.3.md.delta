@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0129e2bc9aaf89ad1791a5e4375e5cf6
++ Wird zur Kompilierzeit vom Makro `parse` von Nomenclature ausgelöst, wenn für das angeforderte
++ System keine `Nominative`-Instanz im Geltungsbereich ist.

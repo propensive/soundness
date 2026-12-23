@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 193d60d7a57a274c1c750ff893ade1ce
++ El *tamaño esperado* puede ser erróneo. Un filtro que recibe muchos más
++ elementos de aquellos para los que se construyó sigue funcionando, pero su tasa de falsos positivos
++ sube por encima de la solicitada. La tasa es una promesa sobre un filtro usado según lo previsto, no
++ una garantía que se cumpla se llene como se llene el filtro.

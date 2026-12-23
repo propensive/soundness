@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 192dc1d682b366c018175a83e4486566
++ **Anulowanie dociera do całego poddrzewa.** Anulowanie zasięgu anuluje jego dzieci, które
++ anulują swoje. Nie ma zbioru referencji do wątków do utrzymywania ani możliwości pominięcia
++ któregoś, bo drzewo własności już istnieje.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 138e781af41010e7171b1d8e3635b835
++ 实现 CoDL 的 `cellulose` 模块已被移除。
++ 它的角色由 [TEL](../soundness/modules/tel.md) 承担，后者是同一类型的、带 schema 类型的、基于缩进的数据语言。

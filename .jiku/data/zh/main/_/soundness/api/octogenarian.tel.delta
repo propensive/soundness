@@ -1,80 +1,154 @@
 jiku 2 language
 
-!           A conflict is not an error: `merge`, `cherryPick`, `revert`, `rebase` and the stash
-!           applications return a `Stopped(operation)` outcome naming the paths in conflict; once
-!           they are resolved and added, `continue()` finishes the operation.
-!       entry .status   the state of every changed path, as a `Stale[List[Git.PathStatus[worktree.Plane]]]`
-!           Untracked files are included unless `untracked = false`; ignored ones only with
-!           `ignored = true`.
-!       entry .diff   the working files against the index, as a `Stale[List[Delta]]`
-!       entry .diffStaged   the index against HEAD, as a `Stale[List[Delta]]`
-!       entry .diffAgainst   the working files against a revision, as a `Stale[List[Delta]]`
-!       entry .diffBetween   the trees of two commits against each other, as a plain `List[Delta]`
-!           Keyed by hashes, so not `Stale`.
-!       entry .tracked   every path the index tracks, on the handle's plane, as a `Stale` list
-!       entry .conflicts   every path in conflict, on the handle's plane, as a `Stale` list
-!       entry .currentBranch   the branch checked out, or `Unset` when HEAD is detached, as a `Stale`
-!       entry .stashes   the stash's entries, newest first, as a `Stale[List[Git.Stash.Entry]]`
-!       entry .add   stages paths
-!           Takes any number of `Path on worktree.Plane`, formed as `worktree / "name"`.
-!       entry .addAll   stages every change, as `git add --all`
-!       entry .rm   removes paths from the index and, unless `cached`, from the working tree
-!           `rm(paths*)(cached, force)`: `force` removes a path with local changes.
-!       entry .mv   renames a path in the index and the working tree
-!       entry .unstage   removes paths from the index, leaving the working files as they are
-!       entry .restore   restores paths in the working tree (or, with `staged`, the index) from a revision
-!           `restore(paths*)(source, staged)`: from the index unless `source` is given.
-!       entry .clean   deletes untracked files, and directories or ignored files if asked, returning the paths removed
-!       entry .commit   commits the index, conditional on a reading of HEAD, returning the new commit's hash
-!           `commit(message, head, author, signer, allowEmpty)`: the tree is written, the commit
-!           object assembled here — the configured identity as committer (raising
-!           `NoSuchConfig` if `user.name` or `user.email` is unset), and as author too unless
-!           `author` is given — signed by the `Git.Signer` if one is given, stored, and HEAD moved by
-!           compare-and-swap. A tree unchanged from the parent's raises `NothingToCommit` unless
-!           `allowEmpty`. The object is assembled rather than made by `git commit`, so signing
-!           never leaves the process and the same code serves both backends; hooks are not run
-!           and `commit.gpgsign` is not consulted.
-!       entry .amend   rewrites the tip commit with a new message or signature, keeping its parents and author
-!           `amend(message, head, signer)`: the tree is the index as it stands now. Raises
-!           `NoSuchRef(HEAD)` on an unborn branch.
-!       entry .reset   moves HEAD to a revision under a `Git.Reset.Mode`, conditional on a reading of HEAD
-!           `Soft` moves HEAD alone; `Mixed` resets the index too; `Hard` resets the working
-!           files as well; `Merge` and `Keep` are git's safer variants. Returns the commit moved
-!           to; raises `NoSuchRef` if the revision does not resolve.
-!       entry .checkout   checks a revision out, detaching HEAD, conditional on a reading of HEAD; returns the new reading
-!       entry #switch   switches to a branch, creating it at HEAD first if `create`, conditional on a reading of HEAD
-!           Returns the new `Stale[Git.Head]`. Raises `Dirty(paths)` if local changes would be
-!           overwritten, and `RefExists` if `create` names an existing branch.
-!       entry .merge   merges a revision into HEAD, conditional on a reading of HEAD, under a fast-forward policy
-!           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto` fast-forwards when it
-!           can, `Only` refuses anything else (`NotFastForward`), `Never` always makes a merge
-!           commit. The outcome is `FastForwarded`, `Merged`, `UpToDate` or `Stopped(operation)`
-!           on a conflict.
-!       entry .cherryPick   applies commits onto HEAD, conditional on a reading of HEAD; with `noCommit`, only to the index
-!       entry .revert   applies the inverse of commits onto HEAD, conditional on a reading of HEAD
-!       entry .rebase   rebases HEAD onto a revision, conditional on a reading of HEAD, with options
-!           `rebase(onto, head, upstream, options)`: `upstream` bounds the commits replayed, as
-!           `git rebase --onto` takes it. `Stopped(operation)` on a conflict carries how many
-!           commits are done and remaining.
-!       entry .pull   fetches a branch from a remote and merges or rebases it, conditional on a reading of HEAD
-!           `pull(remote, head, branch, mode, activity)`: the current branch unless `branch` is
-!           given (raising `Detached` if HEAD is on none); `Git.Pull.Mode.Merge` unless `mode`
-!           says otherwise. Needs an `Internet`.
-!       entry .continue   finishes the operation in progress once its conflicts are resolved and added
-!           Raises `NoOperationInProgress` if there is none.
-!       entry .skip   passes over the current commit of the operation in progress
-!       entry .abandon   abandons the operation in progress, restoring HEAD, the index and the working files to where it began
-!           Git's `--abort`. Returns the restored `Stale[Git.Head]`.
-!       entry .quit   leaves the operation in progress without restoring anything, as git's `--quit`
-!       entry .stash   saves the uncommitted state as a stash entry, returning its commit, or `Unset` if there was nothing
-!           `stash(message, includeUntracked, keepIndex)`.
-!       entry .popStash   applies a stash entry and drops it, conditional on the entry still being as listed
-!           Raises `NoSuchStash` if the entry has gone or changed. With `index = true` the index
-!           is restored too. A conflict is a `Stopped` outcome.
-!       entry .applyStash   applies a stash entry without dropping it, conditional on the entry still being as listed
-!       entry .dropStash   deletes a stash entry, conditional on the entry still being as listed
-!       entry #Under   the platform the worktree's paths are under: `Linux`
-!     entry .Openable   how a path opens as a `Git.Worktree`: locates the repository and its tree, and lends a `Handle`
+@ 0 5 0 18ff445c4c0cef03090358e17d385a7a
++     仓库用 `Git.init` 创建，并在一个块的持续期间以两种形式之一打开。
++     `Git.Repo` 是对象数据库及其 ref，裸仓库拥有的就是这些；`Git.Worktree` 是其仓库之上的一个检出的树，带有索引和工作文件。
++     模式指明句柄所携带的授权：仅以 `Read` 打开的句柄不能用于写入，这是编译错误而不是运行时错误。
+
+% 0 1 0 16e6d9baf73974241561e851d7e33b5d
+
+@ 0 7 0 07274c9a6ef07a420e294907371c53af
++     这些都不能针对没有文件系统的 Scala.js 编译。
++     除 `Commandline`、`Native`、`RefUpdate` 和 `Channel`（写作 `octogenarian.Native`）外，
++     一切都导出到 `soundness` 总括包，而 `gitBackends`、`gitCommands` 和 `gitTransports`
++     选择包与总括包自己的同名包合并；它们的 given 需按名称导入，
++     因为 `import soundness.*` 不会导入 given。
++     `NoteRef` 的扩展 `target`、`namespace` 和 `content` 也被导出，
++     但 `content` 最好按名称导入（`import octogenarian.content`），
++     这样它才能胜过路径上通用的 `read`。
+
+% 11 1 0 03618b899bb208c308dd263daa76999e
+
+@ 0 6 0 026af5ebd7e075661d5ded2c5ce1e68f
++         错误 `↯/s.123.1`：_the Git operation could not be completed because `reason`_。
++         这是每个仓库操作通过作用域内的 `Tactic[Git.Error]` 抛出的唯一错误；它的 `#reason` 是一个 `Git.Error.Reason`，带有编号，因此完整代码为 `123.1.<n>`；它的 `#detail` 是 git 自己所说的话（如果后端有的话）：在 `Commandline` 下是 `git` 进程去除首尾空白后的标准错误，在 `Native` 下是文件系统或网络故障自身的消息。
+
+% 11 1 0 1b1391c0a16bc866187ad4d0f2d497c1
+
+@ 0 5 0 121fc25e146bfe611f350cd25c7b6231
++         最重要的原因是 `Moved`：一个依赖于 `Stale` 读数的写入发现该 ref 已在别处，因而什么也没做。
++     entry .Reason   操作失败的原因：三十五个编号分支之一
++         一个 `Clarification` 枚举，因此每个分支都带有其编号（`123.1.<n>`），
++         并通过 `.communicable` 渲染为其消息。
++         各分支按编号顺序排列：
+
+% 11 1 0 054607c824db731a1bcd467af96f0bb1
+
+% 11 1 0 1ff3c343325e95ab134f15b5ff102126
+
+% 11 1 0 13c98a0440192a2b0ef03959407de7af
+
+% 2 1 0 096806c919d465ac142426660e612714
+
+% 11 1 0 01ad3ae768d4a5a0191b00d8f5b93775
+
+@ 0 12 0 058d3c2bdbab210b077e5a79df22f417
++           `path.open[Git.Config](mode) { config ?=> … }` 背后的 `aperture.Openable`：句柄的来源是 `Git.Config.Source.File(path)`。
++           构建它时需要一个 `Git.Backend^` 和一个 `Tactic[Git.Error]`，由 `.openable` 从作用域中提供。
++       entry #open   打开路径，将带有该模式授权的句柄借给块
++       entry #Self   被打开的路径类型
++       entry #Form   打开的形式：`Git.Config`
++       entry #Operand   标志类型：无
++       entry #Result   借出的内容：一个 `Git.Config.Handle`
++     entry .openable   使任何 `Path on Local` 都能作为 `Git.Config` 打开的 given
++         位于隐式作用域中；它需要一个 `Git.Backend^`（来自 `gitBackends`）和一个 `Tactic[Git.Error]`。
++   entry .Operation   一个中途停止、等待冲突解决的操作
+
+% 11 1 0 1e161825228740531d9422b1b7a7b11f
+
+% 4 1 0 059828778771d4d014a5729392c7fbf1
+
+% 11 1 0 02292928c1197a4e0a1f12525aa2120b
+
+@ 0 6 0 027ca7a39a6992d112485d7881849b55
++         该句柄是一个独占的能力：它不能保留到块之外，由它派生的任何东西也不能。
++         每个操作都是句柄上由某个授权开启的扩展：读取位于 `Git.Repo.Handle & Granting[Grant.Read]` 上，写入位于 `… & Granting[Grant.Write]` 上，因此在未以 `Write` 打开的句柄上写入是编译错误。
++         `Git.Worktree.Handle` 是一个 `Git.Repo.Handle`，因此所有这些在工作树上同样可用。
+
+% 11 1 0 19e8fdab8f62a9a10707ea6a01228e3a
+
+% 11 1 0 1c63ae86dee16cd5086e600b881d4da4
+
+@ 0 68 0 150452f9599c85d014df9c34a736be30
++       entry .revList   从某个修订版本可达的哈希，最新的在前，可选择在 `until` 处停止，作为 `Stale` 列表
++       entry .reflog   某个 ref 曾指向何处的本地历史，最新的在前，作为 `Stale[List[Git.Reflog.Entry]]`
++           除非给出 `ref`，否则是 `HEAD` 的历史：正是这份记录使错误的重置得以挽回。
++       entry .mergeBase   两个提交的最佳共同祖先；若二者没有共同祖先则为 `Unset`
++       entry .isAncestor   一个提交是否可从另一个提交到达
++       entry .exists   具有某个哈希的对象是否在数据库中
++       entry .show   按哈希取得的任意对象，作为 `Git.Object`；若不存在则抛出 `NoSuchObject`
++       entry .commitAt   具有某个哈希的提交，作为 `Git.Commit`；对其他任何对象都抛出 `NoSuchObject`
++           命名为 `commitAt` 而不是 `commit`，因为 `commit` 是工作树的写操作动词，而受授权门控的句柄无法重载。
++       entry .treeAt   具有某个哈希的树的条目；对其他任何对象都抛出 `NoSuchObject`
++       entry .blobAt   具有某个哈希的 blob 的内容，作为 `Data`；对其他任何对象都抛出 `NoSuchObject`
++       entry .annotationAt   具有某个哈希的附注标签对象；对其他任何对象都抛出 `NoSuchObject`
++       entry .verifyCommit   用作用域中的 `Git.Verifier` 检查提交的签名
++           未签名的提交为 `Unknown("the commit is not signed")`；否则为 `Good(signer)` 或 `Bad(detail)`。
++           需要一个 `Git.Verifier` given，例如 `SshKeygen.Verifier(allowedSigners)` 或 `Gpg.Verifier()`。
++       entry .verifyTag   用作用域中的 `Git.Verifier` 检查标签的签名，作为 `Stale[Git.Verification]`
++           之所以是 `Stale`，是因为标签名是一个 ref。
++           轻量标签或未签名的附注标签为 `Unknown`。
++       entry .config   在一个代码块内只读地借出仓库自身的配置
++           `repo.config { config ?=> config.get[Text](key).value }`。
++           全局和系统配置则通过打开其文件来访问：设 `gitconfig: Path on Local` 为用户自己的文件，则为 `gitconfig.open[Git.Config](Read) { config ?=> … }`。
++       entry .effectiveConfig   只读地借出 git 对该仓库会参考的每个作用域
++           系统、全局、本地和工作树配置合在一起，后出现的设置胜出，与 git 的读取方式相同。
++           不可写入。
++       entry .note   notes ref 中附加在某个提交上的 note，作为 `Stale[Optional[Text]]`
++           除非给出 `ref`，否则位于 `Git.Refs.defaultNotes`（`refs/notes/commits`）中；没有 note 时为 `Unset`。
++       entry .notes   notes ref 中的每个 note，作为从被注释提交到 note blob 的 `Stale` 映射
++       entry .remotes   每个远程仓库，从仓库配置中读取，作为 `Stale[List[Remote]]`
++       entry .remote   按名称取得的一个远程仓库，作为 `Stale[Optional[Remote]]`
++       entry .remoteRefs   远程仓库公布的每个 ref 及其哈希，作为 `Stale` 映射
++           需要一个 `Internet`。
++           这些读数正是 `Git.Push.Force.Lease` 所携带的内容。
++       entry .upstream   某个分支所跟踪的远程仓库和分支（若已配置），作为 `Stale` 二元组
++       entry .worktrees   每个链接工作树，作为 `Stale[List[Git.Worktree.Entry]]`
++           每个条目都是工作树写操作（`.removeWorktree`、`.lockWorktree`、`.unlockWorktree`、`.moveWorktree`）所接受的读数。
++       entry .operation   正在进行的合并、变基、拣选、还原或二分查找（若有），作为 `Stale`
++       entry .updateRef   移动或删除一个 ref，以对它的 `Stale` 读数为条件
++           `updateRef(ref, to, from, message)`：若 `ref` 仍持有 `from.value`，则将其设为 `to`（对 `Unset` 则删除它），否则抛出 `Moved`；`message` 是 reflog 中的那一行。
++           需要 `Grant.Write`。
++       entry .forceRef   无条件地移动或删除一个 ref，覆盖其所持有的任何内容
++       entry .updateSymbolicRef   将 `HEAD` 这类符号 ref 指向一个 `Git.Ref`
++       entry .writeObject   将原始内容按某种类别存储为对象，返回其哈希
++       entry .makeBranch   在某个提交处创建分支，不检出它；若分支已存在则抛出 `Moved`
++           创建以分支不存在为条件，因此不需要读数。
++           若要一步完成创建和检出，在工作树上使用 `switch(branch, head, create = true)`。
++       entry .deleteBranch   删除分支，以对其末端的读数为条件；除非强制，否则拒绝删除未合并的分支
++           若末端不是 HEAD 的祖先且 `force` 为 false，则抛出 `Unmerged(branch, tip)`；若分支不再持有 `at.value`，则抛出 `Moved`。
++       entry .renameBranch   重命名分支，以对其末端的读数为条件；若 HEAD 附着于该分支，则随之改变
++       entry .makeTag   在某个提交处创建轻量标签；若标签已存在则抛出 `Moved`
++       entry .annotatedTag   写入带消息的附注标签对象，可选择签名，并返回其哈希
++           `annotatedTag(tag, at, message, tagger, signer)`：除非给出，标注者为已配置的身份，并打上当前时间戳；`Git.Signer` 会追加一个铠装签名，`git tag -v` 接受该签名。
++           标签 ref 的创建以其不存在为条件。
++       entry .deleteTag   删除标签，以对其对象的读数为条件（无论是否为附注标签，与 `tags()` 的报告一致）
++       entry .configure   在一个代码块内借出仓库自身的配置，可读可写
++           `repo.configure { config ?=> config.set(key, value) }`。
++           需要 `Grant.Write`。
++       entry .addNote   给提交附加 note，以对 notes ref 的读数为条件；返回 notes 提交
++           `addNote(target, body, from, ref, force)`：`from` 是 `repo.ref(ref)`，即 notes ref 的读数（除非给出 `ref`，否则为 `Git.Refs.defaultNotes`）。
++           若已有 note 附加且 `force` 为 false，则抛出 `NoteExists`；若 notes ref 在读取 `from` 之后移动过，则抛出 `Moved`。
++           构建证明以及其他带外元数据正是这样随仓库一同传递，而不会有某个写入者覆盖另一个写入者的内容。
+
+% 11 1 0 0062247f14f218b8074e0ef75a72998e
+
+@ 0 15 0 14f6b7f64b54be5016f55b092742b09d
++           `path.open[Git.Repo](mode, flags) { repo ?=> … }` 背后的 `aperture.Openable`。
++           它请求后端定位仓库（抛出 `NoRepository`），在模式为 `Exclusive` 时登记这次打开，并借出一个带有该模式授权的 `Git.Repo.Handle`。
++           `.openable` 由作用域中的 `Git.Backend^` 和 `Tactic[Git.Error]` 构建一个实例。
++       entry #open   打开路径，将带有该模式授权的句柄借给代码块
++       entry #Self   被打开的路径类型
++       entry #Form   打开时所用的形式：`Git.Repo`
++       entry #Operand   标志类型：`Git.OpenFlag`
++       entry #Result   借出的内容：一个 `Git.Repo.Handle`
++     entry .openable   让任何 `Path on Local` 都能作为 `Git.Repo` 打开的 given
++         位于隐式作用域中；它需要一个 `Git.Backend^`（从 `gitBackends` 导入一个）和一个 `Tactic[Git.Error]`。
++         由于每个 `Path on Local` 都有它，也都有 `Git.Worktree.openable`，因此形式总要写明：`open[Git.Repo]` 或 `open[Git.Worktree]`。
++   entry .Worktree   路径作为已检出的树打开时的形式：仓库之上的索引和工作文件
+
+% 4 1 0 057dea2af05b1614173c871180dda9cb
+
 @ 0 75 0 0307b4b474cc373b10c3a440c1151902
 +           冲突不是错误：`merge`、`cherryPick`、`revert`、`rebase` 和各种 stash 应用操作会返回一个 `Stopped(operation)` 结果，列出处于冲突中的路径；冲突解决并添加之后，`continue()` 完成该操作。
 +       entry .status   每个已更改路径的状态，作为 `Stale[List[Git.PathStatus[worktree.Plane]]]`
@@ -138,8 +212,29 @@ jiku 2 language
 +           冲突是一个 `Stopped` 结果。
 +       entry .applyStash   应用一个 stash 条目而不丢弃它，以该条目仍与列出时一致为条件
 +       entry .dropStash   删除一个 stash 条目，以该条目仍与列出时一致为条件
-+       entry #Under   工作树路径所属的平台：`Linux`
++       entry #Under   工作树路径所属的平台：`Local`
 +     entry .Openable   路径如何作为 `Git.Worktree` 打开：定位仓库及其树，并借出一个 `Handle`
+
+@ 0 16 0 138e74253d4202f81f2d70eb94e08679
++           `path.open[Git.Worktree](mode, flags) { worktree ?=> … }` 背后的 `aperture.Openable`。
++           它定位仓库（抛出 `NoRepository`），要求存在工作树（抛出 `NoWorktree`），在模式为 `Exclusive` 时同时登记公共目录和工作树，并借出一个带有该模式授权的 `Git.Worktree.Handle`。
++       entry #open   打开路径，将带有该模式授权的句柄借给代码块
++       entry #Self   被打开的路径类型
++       entry #Form   打开时所用的形式：`Git.Worktree`
++       entry #Operand   标志类型：`Git.OpenFlag`
++       entry #Result   借出的内容：一个 `Git.Worktree.Handle`
++     entry .openable   让任何 `Path on Local` 都能作为 `Git.Worktree` 打开的 given
++         位于隐式作用域中；它需要一个 `Git.Backend^`（从 `gitBackends` 导入一个）和一个 `Tactic[Git.Error]`。
++   entry .init   在某个路径创建仓库，带初始分支，可以是裸仓库或非裸仓库
++       `Git.init(target, initialBranch, bare)` 接受任何路径类型。
++       除非给出，初始分支为 git 的默认值（取决于其配置），因此依赖 `main` 的程序应当明确指定。
++       需要一个 `Git.Backend^` 和一个 `Tactic[Git.Error]`。
+
+% 11 1 0 0430c0bb2a4123300b61cd5f4b0be6f0
+
+% 4 1 0 1ce191ec1a78d7d917b500d5686b2ad8
+
+% 11 1 0 02da03f7d486e6800b1a99597efe6b5f
 
 @ 2 0 0 17e35377a2a720a41a7273e1ac214aab
 +   entry .Reset   `reset` 各模式的命名空间
@@ -150,3 +245,48 @@ jiku 2 language
 +           `Soft` 只移动 HEAD，索引和工作文件保持原样；`Mixed` 同时重置索引；`Hard` 还会重置工作文件，丢弃本地更改；`Merge` 和 `Keep` 是 git 的变体，它们拒绝丢弃未提交的更改。
 +           `#flag` 是命令行中的写法。
 +       entry #flag   git 用来指代该模式的标志：`--soft`、`--mixed`、`--hard`、`--merge`、`--keep`
+
+% 11 1 0 02e333e7431319040f7d4efe50bc89c7
+
+% 0 1 0 11286d361550a1a00a17765d9d12fecd
+
+% 0 1 0 14b7b24fe2eb06af04f9e724dc6436df
+
+% 13 1 0 0be7ca94b0ff06ed0a5182d3aba38a78
+
+% 0 1 0 10a6b41b4c6747160e48133142f98a4a
+
+% 2 1 0 1af320045875a5900dfbbbbc6d875385
+
+% 0 1 0 05a23087b0eea664107e128515d0eb0b
+
+% 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+% 0 3 0 08adfb895957202d07b897a79a55caa0
+
+% 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
+
+% 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
++   entry .searchpathGitCommand   通过 `which git` 在搜索路径上找到的 `git`
++       在该 given 首次使用时，于作用域内的 `WorkingDirectory` 和 `Environment` 中解析，并以 `Commandline.Event` 记录日志。
++       它需要作用域内有 `Tactic[Exec.Error]`、`Tactic[Path.Error]` 和 `Tactic[Io.Error]`——`strategies.throwUnsafely` 涵盖了这些——以及一个可从文本实例化的 `Path on Local`。
+
+% 10 1 0 049a441a777a2e591f0e91501cdffb0c
+
+% 10 1 0 02bf00dcdaaffccd1a2b0c7f8a4eb8c7
+
+% 0 1 0 13f668afcc2b87ce15126cdefde35ef0
+
+% 0 1 0 13a16bb9eb1ea00c08209642aaf03fcf
+
+% 0 1 0 0b5164410df18995095adaf02340c28f
+
+@ 0 3 0 182098ae20f3af3909af5210cfd52906
++       `Native` 可用于 JVM（`native-jvm`，基于 galilei 的 `java.nio.file` 后端）
++       和 Scala Native（`native-native`，基于 javalib 文件系统）。
++       它不导出到 `soundness` 总括包：要写 `octogenarian.Native`。`Transport`、
++       `Peer` 和 `SshAddress` 则被导出。
+
+% 0 1 0 1e0283fe73b8780019b58356a4977917

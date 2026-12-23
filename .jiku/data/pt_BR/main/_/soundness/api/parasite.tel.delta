@@ -1,244 +1,62 @@
 jiku 2 language
 
-@ 0 13 0 141fe535de418745069afee1b3a0a40d
-+     - `parasite.core` — tudo o que é neutro quanto à plataforma: `supervise`, `async`, `task`,
-+       `daemon`, `Task`, `Promise`, `Monitor`, `Worker`, `Probate`, `Timeout`, `Tenacity`,
-+       `retry`, os givens `threads`, `probates`, `retryTenacities`, `supervisors` e
-+       `unsupervised`, o `Supervisor.Platform`, o `Supervisor.Javascript` e o `Supervisor.Pooling`
-+       abstrato, e as interceptações de `Vm` `Shutdown` e `Fault` (que precisam de uma JVM para
-+       disparar).
-+     - `parasite.core` na JVM acrescenta `Supervisor.Virtual` (threads virtuais do Loom),
-+       `Supervisor.Adaptive` (virtuais onde a JVM as tem, de plataforma caso contrário) e
-+       `Supervisor.Pooled` (um pool de portadoras de threads virtuais).
-+     - `parasite.core` no Scala Native declara os mesmos três nomes sobre threads de
-+       plataforma, já que o Native não tem Loom: `Supervisor.Virtual` e `Supervisor.Adaptive`
-+       fazem fork de threads de plataforma, e `Supervisor.Pooled` as reúne num pool, que é onde o
-+       pooling mais economiza.
-+     - `parasite.jvm` — `GarbageCollection` (`Vm.intercept[GarbageCollection]`) e `Heap`, sobre
-+       os management beans da JVM.
+@ 0 8 0 1a81c97af08bc5bf16d844c2d961b329
++     Tudo é exportado para o guarda-chuva `soundness`, exceto `Root`, `Spawnable`,
++     `ThreadSupervisor` e o alias de tipo `emits`, que são alcançados como `parasite.Root`,
++     `parasite.ThreadSupervisor` e `parasite.emits`; os objetos `threads`, `supervisors` e
++     `unsupervised` e os pacotes `probates` e `retryTenacities` se fundem com os do próprio
++     guarda-chuva, então um usuário escreve `import soundness.*` e depois importa, pelo
++     nome, um modelo de threads e uma sucessão. Uma classe ou um objeto público que alcança
++     um supervisor global através de um desses givens o declara com uma cláusula `uses`,
++     `object Main uses parasite.threads`, já que um supervisor é uma capability.
 
-@ 0 3 0 1e196af956eaf6af0e2f16394a83bfbd
-+     Sob o `Supervisor.Javascript`, um snooze termina instantaneamente, já que atrasar sem
-+     bloquear o laço de eventos é impossível. Um *snooze* é o botão “soneca” do despertador, que
-+     um segundo alarme pode interromper; um `sleep` é dormido até o fim.
-
-@ 0 28 0 0a8c27b674676fc01ec1668747a8cf2f
-+   entry #promise   a promessa resolvida com o resultado do corpo quando o worker termina
-+   entry #chain   o ponto de criação deste worker seguido dos codepoints dos seus ancestrais
-+   entry #evaluate   o corpo, executado uma vez no fio do worker, com o worker como argumento
-+   entry #supervisor   o supervisor do pai, tipado `Supervisor^{this}`
-+   entry #apply   o resultado, ou `Unset` se o worker não terminou
-+       `worker()` lê `#promise` sem esperar.
-+   entry #relentlessness   milissegundos decorridos desde o início do worker, divididos pelo número de chamadas a `relent()`
-+       Um indicador aproximado de com que frequência um corpo oferece um ponto de
-+       cancelamento: um corpo de longa duração com um relentlessness alto é um que não pode ser
-+       cancelado prontamente.
-+   entry #stack   o caminho do worker através dos seus pais, como `supervisor://name@site//name@site`
-+   entry #relent   um ponto de cancelamento: retorna imediatamente, ou lança `InterruptedException` se o worker for cancelado
-+       Conta para `#relentlessness`; entra em pânico se chamado depois que o worker terminou ou
-+       falhou, já que nenhum corpo deveria estar executando então.
-+   entry #snooze   pausa por uma duração, lançando `InterruptedException` antes ou depois dela se o worker for cancelado
-+   entry #map   uma tarefa que aplica uma função ao resultado deste worker
-+       `worker.map(f)` é `async(f(worker.join()))`: uma nova tarefa, filha do monitor no
-+       escopo, que faz join desta e transforma seu resultado. A função só pode capturar o que o
-+       corpo de uma tarefa pode. Precisa de um `Monitor` e de um `Probate.Shared`.
-+   entry #bind   uma tarefa que executa uma função produtora de tarefas sobre o resultado deste worker e faz join dela
-+       `worker.bind(f)` é `async(f(worker.join()).join())`, o bind monádico sobre tarefas.
-+   entry #cancel   cancela o worker: interrompe seu fio, marca-o como cancelado e espera que o fio termine
-+       Um worker que já terminou ou falhou não é afetado, e cancelar um worker cancelado
-+       simplesmente espera por ele. Os efeitos do cancelamento disparam exatamente uma vez, e só
-+       depois que o estado cancelado está visível, de modo que quem faz join e é acordado pelo
-+       cancelamento nunca vê um estado desatualizado. Um worker cancelado antes de seu corpo ter
-+       começado nunca o executa.
-+   entry #result   o resultado, se o worker terminou, sem esperar
-+       Lança `Async.Error(Incomplete)` se o corpo não terminou, `Async.Error(Cancelled)` se foi
-+       cancelado, e relança a exceção original se ele falhou. Precisa de uma
-
-!       Every way a strand can *suspend* is routed through its supervisor, so a supervisor is the
-!       whole platform seam: a backend for a different execution model — an event loop over
-!       WASI waitable sets, say — is a `Supervisor` implementation selected by a `Threading`
-!       given, and nothing else in parasite touches the platform. The implementations provided
-!       are `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
-!       and `Supervisor.Javascript`, each the value a `threads` given hands out.
 @ 0 6 0 0fb7ba2dccc76e37005b6c8aeefd7ddb
-+       Toda forma pela qual um fio pode *suspender* passa pelo seu supervisor, então um
-+       supervisor é toda a costura de plataforma: um backend para um modelo de execução
-+       diferente — um laço de eventos sobre conjuntos aguardáveis do WASI, digamos — é uma
-+       implementação de `Supervisor` selecionada por um given `Threading`, e nada mais em
-+       parasite toca a plataforma. As implementações fornecidas são `Supervisor.Platform`,
-+       `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled` e `Supervisor.Javascript`,
-+       cada uma o valor que um given `threads` entrega.
++       Toda forma pela qual um fio pode *suspender* passa pelo seu supervisor, então um supervisor é toda
++       a costura de plataforma: um backend para um modelo de execução diferente — um laço de eventos
++       sobre conjuntos aguardáveis do WASI, digamos — é uma implementação de `Supervisor` selecionada por
++       um given `Threading`, e nada mais em parasite toca a plataforma. As implementações fornecidas são
++       `Supervisor.Platform`, `Supervisor.Stack`, `Supervisor.Virtual`, `Supervisor.Adaptive`,
++       `Supervisor.Pooled` e `Supervisor.Javascript`, cada uma o valor que um given `threads` entrega.
 
-@ 0 11 0 03dd46c52e5775bc0efa1a7787addbe8
-+   entry #name   o nome do supervisor, o primeiro segmento de todo `Monitor#stack` abaixo dele: `virtual`, `platform`, …
-+   entry #fork   inicia um bloco num novo fio, com um thunk que calcula o nome do fio, se for desejado
-+       O nome é um thunk porque calcular o `stack` de um worker percorre toda a cadeia de pais,
-+       e o `Supervisor.Virtual` nunca o avalia; o `Supervisor.Platform` o define como o nome da
-+       thread.
-+   entry #strand   a identidade do fio que chama, como um aguardante que um `Strand#unpark` posterior pode liberar
-+   entry #park   suspende o fio que chama até que ele seja desestacionado, ou até um prazo
-+       `park(blocker)` espera por um `unpark`; `park(blocker, deadline)` também retorna quando
-+       o prazo (na base de `System.nanoTime`) passa. Qualquer dos dois pode retornar de forma
-+       espúria.
-+   entry #sleep   suspende o fio que chama por um número de nanossegundos, sem canal de despertar
-+   entry #interrupted   verifica e limpa o estado de interrupção por cancelamento do fio que chama
+@ 0 4 0 14e572eece2c34d7128f76837f20babd
++   entry .Stack   executa cada tarefa numa nova thread de plataforma com uma pilha de tamanho dado
++       `Supervisor.Stack(stack)` recebe o tamanho como um `Memory`, para trabalho
++       com recursão profunda. O tamanho é um pedido, que o runtime pode
++       arredondar ou ignorar. Nomeado `stack`; criado por `threads.stackThreads`.
 
-@ 2 5 0 118a3ddd313388261b2bf0a29b8d0197
-+   entry .Platform   executa cada tarefa numa nova thread de plataforma
-+       `Supervisor.Platform.fork` inicia uma `java.lang.Thread` por tarefa, nomeada a partir do
-+       stack do worker. Chama-se `platform`; é selecionado por `threads.platformThreads` e é o
-+       supervisor por trás de `supervisors.globalSupervisor` e `unsupervised.orphanMonitor`. No
-+       Scala Native, é também através dele que `Supervisor.Virtual` e `Supervisor.Adaptive` fazem
-+       fork.
+@ 0 7 0 1e0f8ccc0b1afcde15e7a67012f4ef86
++       A superfície mínima que a supervisão (`Worker#cancel`) e o despertar (`Promise`) exigem.
++       Na JVM e no Scala Native, um fio envolve uma `Thread` (`.Threaded`); um supervisor
++       ansioso usa o único `.Eager`; e os fios do supervisor com pool são suas portadoras e
++       entradas de tarefa. `unpark` fica aqui, e não em `Supervisor`, porque o lado de
++       despertar de uma `Promise` executa sem nenhum `Monitor` no escopo, possivelmente num fio
++       alheio: um fio precisa poder ser acordado por si só. `Promise` guarda seus aguardantes
++       pelos seus números `serial`, e dois handles da mesma thread compartilham um.
 
-@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
-+   entry .Pooling   um supervisor que entrega tarefas a threads portadoras ociosas, em vez de iniciar uma por tarefa
-+     detail
-+         `fork` entrega a tarefa a uma portadora ociosa quando há uma esperando, e só inicia uma
-+         portadora nova quando não há nenhuma; uma portadora que termina uma tarefa se estaciona
-+         na lista de ociosas à espera da próxima. A entrega custa algumas centenas de
-+         nanossegundos, onde o início e o join de uma thread custam alguns microssegundos, então o
-+         fan-out de granularidade fina — uma tarefa por elemento, um criar-e-fazer-join num laço —
-+         deixa de ser dominado pela criação de threads.
+@ 0 7 0 111b1d71651375950ab49458b85291c8
++         `interrupt()` é `thread.interrupt()`, `join()` é `thread.join()`, e
++         `unpark()` é `LockSupport.unpark(thread)`. Dois fios `Threaded` numa
++         mesma thread são um só aguardante, não importa como foram obtidos.
++     entry #thread   a thread subjacente
++   entry #interrupt   pede o cancelamento do fio
++   entry #join   bloqueia até que o fio tenha terminado
++   entry #unpark   libera o fio de um `Supervisor#park`
 
-@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
-+         O pool nunca passa fome: uma tarefa que bloqueia, por `park` ou de qualquer outra forma
-+         (E/S do JDK, `Thread.sleep`, um bloco `synchronized`), fica com sua portadora e o
-+         próximo `fork` inicia outra, então o pior caso é exatamente uma thread por tarefa, sem
-+         tamanho fixo, sem fila na qual as tarefas esperam e sem lógica de compensação.
-+         Portadoras ociosas acima de `idleLimit` (256 por padrão) se aposentam, o que limita a
-+         memória do pool depois de um pico.
+@ 0 6 0 0d76b89d2544fd640aa5f3a51f97b66c
++       Uma `Probate` tem duas partes. `cleanup(worker)` decide o destino de um filho ainda em
++       execução quando o corpo do seu pai termina, pelo que faz com `Monitor#delegate`: as
++       três do pacote `probates` o aguardam, o cancelam ou entram em pânico. `trap` decide o
++       destino de um erro que escapou de um worker fire-and-forget — um `daemon`, ou uma
++       tarefa que seu pai abandonou — e, por padrão, o escala, para que nada seja descartado;
++       `contain { … }.protect { … }` o substitui perto de onde o trabalho é criado.
 
-@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
-+         O cancelamento é um aperto de mão: cada entrada de tarefa executa uma pequena máquina de
-+         estados, então uma interrupção dirigida a uma tarefa é entregue enquanto ela está montada
-+         ou adiada até sua montagem, e nunca vaza para a tarefa que executa em seguida na mesma
-+         portadora. Os custos são que uma tarefa não tem thread própria — as thread-locals
-+         persistem entre as tarefas que uma portadora executa, e um dump de threads mostra
-+         portadoras onde `Monitor#stack` mostra tarefas — e que um classloader de contexto de
-+         thread definido numa tarefa pode ser visto pela seguinte, então código que carrega
-+         classes ou recursos deve partir de um classloader conhecido, e não do da thread. O
-+         `Thread.currentThread` de uma tarefa é estável durante toda a sua duração.
+@ 0 5 0 05fe39089e9790b304ef14b6f003d9f4
++       Registra a ação num `java.lang.ref.Cleaner`, de modo que ela executa depois que o valor
++       se tornou alcançável apenas por referências fantasmas, como faria um finalizador, mas
++       sem ressuscitar o valor. A ação não pode referenciar o valor, senão ele nunca é coletado.
++       Cancelar o `Hook` limpa o registro sem executar a ação.
++   entry .interceptable   `Destruction is Interceptable onto any value`: registra uma ação de limpeza
 
-@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
-+         As subclasses fornecem `spawn` (como uma thread portadora é iniciada) e podem
-+         sobrescrever `idleLimit`; `Supervisor.Pooled` é a instância para cada plataforma.
-+     refer parasite.PlatformSupervisors#Pooled
-+     refer parasite.threads
-+     entry #active   o número de portadoras executando uma tarefa no momento
-+         Um pool em repouso não tem nenhuma; um que não volta a esse estado tem uma tarefa que
-+         nunca terminou.
-+     entry #idling   o número de portadoras estacionadas à espera de uma tarefa
-+     entry #fork   entrega o bloco a uma portadora ociosa, ou inicia uma nova
-+     entry #strand   o fio da portadora que chama, se quem chama é uma portadora, ou senão o da thread atual
-+     entry #park   gira brevemente e então estaciona a portadora que chama, respeitando uma autorização deixada por um unpark anterior
-
-@ 0 9 0 0e9bf27219c7575c12668850bc28e033
-+   entry .Javascript   o modelo ansioso de thread única para o laço de eventos do JavaScript
-+       Cada tarefa criada com fork executa até o fim no momento do `fork`, no fio que chama,
-+       então toda promessa que uma tarefa dessas resolve já está completa antes que alguém possa
-+       aguardá-la, e estacionar nunca é necessário. Este é o modelo para um laço de eventos, que
-+       não tem primitiva de bloquear e retomar, embora execute de forma idêntica em qualquer
-+       plataforma. Seu teto é a concorrência estruturada de thread única: nem paralelismo nem
-+       intercalação, então aguardar uma promessa que nenhuma tarefa terminada resolveu — uma
-+       espera que nunca poderia acabar — entra em pânico em vez de causar deadlock, `sleep` e
-+       `snooze` terminam instantaneamente, e `interrupted()` é sempre `false`. Chama-se
-+       `javascript`; é selecionado por `threads.javascriptThreads`.
-
-% 0 5 0 17a771a226aab7a202c2eb765d82b8a9
-
-% 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
-
-@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
-+ entry .ThreadSupervisor   as primitivas de suspensão baseadas em threads, compartilhadas por todo supervisor da JVM e do Native
-+     Um `Supervisor` cujo `strand()` é a `Thread` atual envolvida como `Strand.Threaded`, cujo
-+     `park` é `LockSupport.park` e `parkNanos`, cujo `interrupted()` é
-+     `Thread.interrupted()`, e cujo `sleep` estaciona repetidamente até seu prazo — já que
-+     `parkNanos` pode retornar cedo, de forma espúria ou por uma autorização deixada por um
-+     `unpark` anterior — e só para mais cedo se a thread for interrompida. Apenas `name` e
-+     `fork` ficam para uma subclasse. Não é exportado para o guarda-chuva `soundness`: um
-+     supervisor personalizado baseado em threads estende `parasite.ThreadSupervisor`.
-
-@ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
-+ entry .PlatformSupervisors   os supervisores que diferem por plataforma, incorporados ao companheiro de `Supervisor`
-+   hidden
-
-@ 0 5 0 147f651c6e5d96cc08e7dadf1100ca2a
-+       Não é referido pelo nome: `object Supervisor` estende este trait, de modo que os seus três
-+       objetos são `Supervisor.Virtual`, `Supervisor.Adaptive` e `Supervisor.Pooled` em toda plataforma.
-+       O da JVM os declara sobre as threads virtuais do Loom; o Scala Native compila um gêmeo cujos
-+       objetos têm os mesmos nomes e fazem fork de threads de plataforma, já que lá não há Loom.
-+   refer parasite.Supervisor
-
-@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
-+   entry #Virtual   executa cada tarefa numa thread virtual (JVM) ou numa thread de plataforma (Native)
-+       Na JVM, `fork` é `Thread.ofVirtual().start(…)`: uma thread virtual do Loom, barata o
-+       bastante para ser criada em grande número, que precisa do Java 21 e falha em tempo de
-+       execução com `UnsupportedOperationException` numa JVM mais antiga. No Scala Native, onde
-+       não há Loom, o objeto existe sob o mesmo nome e faz fork de uma thread de plataforma, de
-+       modo que código escrito para `threads.virtualThreads` é compatível em código-fonte: o
-+       pedido é por concorrência barata, atendido com a mais barata disponível. Chama-se `virtual`.
-+   entry #Adaptive   threads virtuais onde a JVM as tem, threads de plataforma caso contrário
-+       Na JVM, sonda uma vez com uma thread virtual que não faz nada e, a partir daí, faz fork
-+       através do `Supervisor.Virtual` se isso funcionou e do `Supervisor.Platform` se lançou
-+       `UnsupportedOperationException`; apenas esse resultado determinístico é guardado em cache,
-+       de modo que uma falha transitória não pode prender o processo a threads de plataforma. É o
-+       que uma aplicação que não pode ditar sua JVM deve usar, através de `threads.adaptiveThreads`.
-+       No Scala Native, faz fork de threads de plataforma, exatamente como faria uma JVM anterior ao Loom. Chama-se `adaptive`.
-+   entry #Pooled   executa tarefas num pool de threads portadoras reutilizáveis
-+       A instância de `Supervisor.Pooling`, selecionada por `threads.pooledThreads`. Na JVM, suas
-+       portadoras são threads virtuais, então uma tarefa que bloqueia sua portadora não custa mais
-+       do que uma thread virtual estacionada; no Scala Native, são threads de plataforma, onde
-+       reutilizar uma thread entre tarefas é a única maneira de uma tarefa custar menos do que o
-+       início de uma thread, então a economia é ainda maior, e uma tarefa que bloqueia retém uma
-+       thread de plataforma até continuar. Chama-se `pooled`.
-
-@ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
-+   entry .Eager   o fio de uma tarefa que executou até o fim no seu fork, sob o `Supervisor.Javascript`
-+       Interrompê-lo, fazer join dele e desestacioná-lo não fazem nada: por construção, não há
-+       nada em execução para cancelar, esperar ou acordar.
-+   entry .Threaded   um fio sobre uma `java.lang.Thread`
-
-@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
-+       As tarefas se compõem: `map` e `bind` derivam uma tarefa de outra, o `sequence` de uma
-+       `List[Task[result]]` é uma única tarefa com todos os resultados delas em ordem, o
-+       `race()` de uma coleção é o primeiro resultado, com as demais canceladas. O handle de uma
-+       tarefa é uma capability compartilhada que captura seu monitor, de modo que ele não pode
-+       sair do bloco `supervise` em que foi criado. É por isso que `Task` não é uma
-+       `mercator.Monad`, cujo construtor de tipos é puro: `Task.tracked` o diz.
-
-@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
-+         Um valor puro que envolve o recurso exclusivo consumido por quem criou a tarefa,
-+         recebido como o primeiro parâmetro de contexto do corpo:
-+         `producer.transfer: (producer, _, _) ?=> producer().put(…)`. Só é construído por
-+         `transfer`.
-+     entry #apply   o recurso, como uma nova referência exclusiva a cada acesso
-+   entry .tracked   o `Monad.Tracked[Task]`: o handle de uma tarefa é uma capability, de modo que `Task` não tem `Monad`
-+       Uma `mercator.Monad` não poderia registrar o que uma tarefa captura, e uma tarefa composta
-+       por meio de uma poderia sair do seu supervisor. Com isto no escopo, `tasks.sequence` é o
-+       `.sequence` abaixo, e não o do mercator.
-+   entry .sleep   uma tarefa que termina depois de uma duração ou num instante: o `snooze` monádico
-+       `Task.sleep(0.5*Second)` é `async(snooze(time))`, para compor com `bind`/`map` sem
-+       suspender o fio que chama; qualquer `Schedulable` é aceito. Precisa de um `Monitor`, de
-+       um `Probate.Shared` e de um `Codepoint`.
-+   entry .sequence   uma única tarefa com todos os resultados de uma `List[Task[result]]`, na ordem da lista
-+       Uma extensão sobre `List[Task[result]]`: `tasks.sequence` é uma tarefa que faz join de
-+       cada uma por vez e produz uma `List[result]` na mesma ordem, de modo que a ordem dos
-+       resultados nada diz sobre a ordem de término; as tarefas já executam em paralelo. Um
-+       membro cancelado ou que falhou lança no `await` da sequência. Precisa de um `Monitor` e
-+       de um `Probate.Shared`.
-
-!   entry .platformThreads   each task on a new platform thread: `Supervisor.Platform`
-!   entry .virtualThreads   each task on a virtual thread: `Supervisor.Virtual`
-!       Needs Java 21 and fails at runtime on an older JVM; forks platform threads on Scala
-!       Native, where there is no Loom.
-!   entry .adaptiveThreads   virtual threads where the JVM has them, platform threads otherwise: `Supervisor.Adaptive`
-!   entry .pooledThreads   tasks on reusable carrier threads: `Supervisor.Pooled`
-!       For fine-grained fan-out, where a thread start per task would dominate; a task has no
-!       thread of its own, so thread-locals persist across the tasks a carrier runs.
-!   entry .javascriptThreads   tasks run eagerly at their fork, on one strand: `Supervisor.Javascript`
-!       The model for Scala.js, with the limits of a single strand: no interleaving, instant
-!       sleeps, and a panic on a wait which no completed task could ever end.
 @ 0 14 0 1db7b97b8600ca510108cc2bdd1b16d5
 +   entry .platformThreads   cada tarefa numa nova thread de plataforma: `Supervisor.Platform`
 +   entry .virtualThreads   cada tarefa numa thread virtual: `Supervisor.Virtual`
@@ -246,27 +64,14 @@ jiku 2 language
 +       plataforma com fork no Scala Native, onde não há Loom.
 +   entry .adaptiveThreads   threads virtuais onde a JVM as tem, threads de plataforma caso contrário: `Supervisor.Adaptive`
 +   entry .pooledThreads   tarefas em threads portadoras reutilizáveis: `Supervisor.Pooled`
-+       Para fan-out de granularidade fina, em que iniciar uma thread por tarefa dominaria o
-+       custo; uma tarefa não tem thread própria, de modo que os thread-locals persistem entre as
-+       tarefas que uma portadora executa.
++       Para fan-out de granularidade fina, em que iniciar uma thread por tarefa dominaria o custo; uma tarefa não
++       tem thread própria, de modo que os thread-locals persistem entre as tarefas que uma portadora executa.
++   entry .stackThreads   cada tarefa numa thread de plataforma com uma pilha de tamanho dado: `Supervisor.Stack`
++       Um método, e não um given, já que recebe o tamanho: vincule o seu resultado para
++       um bloco `supervise`, como em `given Threading = threads.stackThreads(256.mib)`.
 +   entry .javascriptThreads   tarefas executadas de forma ansiosa no seu fork, num único fio: `Supervisor.Javascript`
 +       O modelo para o Scala.js, com os limites de um único fio: nenhum entrelaçamento, sleeps
-+       instantâneos, e um pânico numa espera que nenhuma tarefa concluída poderia jamais
-+       encerrar.
++       instantâneos, e um pânico numa espera que nenhuma tarefa concluída poderia jamais encerrar.
 
-@ 0 4 0 1e61f6cdca4f9d4701614c4bc81fce76
-+       Um objeto que contém `globalSupervisor`, um given `Supervisor` para o código que precisa
-+       diretamente de um valor de supervisor, e não de um `Threading`. Seus givens são
-+       capabilities, de modo que uma definição pública que alcance um deles declara
-+       `uses parasite.supervisors`.
-+   entry .globalSupervisor   `Supervisor.Platform`, como um given `Supervisor`
-
-@ 0 4 0 12be2c833083eec21fd24db173821dfc
-+       Uma válvula de escape deliberada, importada explicitamente, para pontos de chamada —
-+       ciclos de vida de daemons, esperas com a duração do processo — onde nenhum escopo de
-+       supervisão pode existir: `orphanMonitor` é um `Root` sobre `Supervisor.Platform` que
-+       estaciona a thread de plataforma que chama e não supervisiona nada. Prefira `supervise`
-+       sempre que a região que bloqueia já tiver um escopo.
-
-@ 0 1 0 10fb16dbd6ac12af164be22c901d3f9f
-+   entry .orphanMonitor   um `Monitor` raiz sem escopo, sobre `Supervisor.Platform`
+@ 0 1 0 0f7292758b5c52ce049d16542dcfe98a
++ entry .probates   as três políticas de término, cada uma um given `Probate` a importar pelo nome

@@ -1,3 +1,50 @@
 jiku 2 language
 
-% 0 1 0 097e48206aa1712e1e35289c7bc93717
+@ 0 5 0 02ca797f9d0b108a18f97b46f736bea1
++     归档类型位于一个源集 `zeppelin.core` 中，凡是 galilei 的 `FilesystemBackend` 能编译的地方它都能编译，因为每个文件都通过作用域中的后端读取。
++     目前归档只以只读方式打开：`Write` 模式会被拒绝。
++     一切都导出到 `soundness` 总括包。
++     第二个源集 `zeppelin.media` 持有 `detectables` 选择包，其 given `zipDetectable` 和 `zipIndexDetectable` 根据字节识别归档。
+
+@ 0 35 0 1bb0f609aa7ab1121708f813b9643827
++   entry .Rules   ZIP 归档内路径的一个路径段可以是什么
++       路径段不得包含 `\`、`"`、`/`、`:`、`*`、`?`、`<`、`>` 或 `|`，也不得是 `.` 或 `..`。
++       读取归档时，这些规则会应用于每个条目名称，因此一个穿越式（Zip Slip）的名称会抛出原因为 `InvalidName` 的 `Zip.Error`，而不会产生逃逸出归档的路径。
++   entry .compliant   表明 Linux 路径段是有效的 ZIP 条目路径段
++       即 `Linux is Compliant on Zip` given，它让 Linux 文件系统上的路径可以被重新解释为归档内的路径。
++   entry .compliant2   表明 macOS 路径段是有效的 ZIP 条目路径段
++       即 `MacOs is Compliant on Zip` given，作用与 `.compliant` 之于 Linux 相同。
++   entry .compliant3   表明主机文件系统的路径段是有效的 ZIP 条目路径段
++       即 `Local is Compliant on Zip` given，作用与 `.compliant` 之于 Linux 相同。
++   entry .nominative   使 ZIP 路径段须符合 `.Rules` 的 given
++   entry .submissible   接受用 `path.on[Zip]` 移到 ZIP 平面上的任何路径的根 `%`
++       路径移到另一个平面时会检查其根；归档的根是隐含的，因此检查总能通过。
++   entry .filesystem   作为 `Filesystem` 的 ZIP 平面：以 `/` 分隔，没有唯一的根
++       名为 `ZIP`，以 `/` 为分隔符，以 `.` 和 `..` 作为自身和父级路径段。
++   entry .radical   把归档的根写为空文本，因此路径编码为 `a/b.txt`
++   entry .eradicable   从文本读取归档的根，不会失败
++       归档的根隐含在每个条目的名称中，因此不占用任何字符，任何文本都解码为根 `%`。
++   entry .openable   把某个路径上的归档作为 `Zip` 打开：`path.open[Zip]()`
++       这是作用域中有 `FilesystemBackend` 的平面上任何路径类型的 `Openable` given。
++       它需要该后端、一个 `Tactic[Zip.Error]` 和一个 `Tactic[Io.Error]`，并且位于 `Zip` 的伴生对象中，因此无需导入。
++       其结果是一个 `Zip.Handle`，在代码块中以 `zipfile` 访问。
++   entry .dataOpenable   把内存中的归档作为 `Zip` 打开：`data.open[Zip]()`
++       这是 `Data` 的 `Openable` given，需要一个 `Tactic[Zip.Error]`。
++       这里不涉及任何通道，但为了与从路径打开的归档保持一致，访问同样限定在作用域内。
++   entry .archivable   把目录树归档为 `Zipfile`：`directory.archive[Zip]()`
++       位于 `Zip` 的伴生对象中，因此无需导入。
++       它需要一个 `FilesystemBackend`、一个 `Tactic[Io.Error]`、一个 `Tactic[Zip.Error]` 和一个 `Zip.Compression`（默认的
++       deflate 压缩位于隐式作用域中）。
++       归档哪些内容，参见 `Zip.Archivable`。
++   entry .Archivable   `directory.archive[Zip]()` 背后的归档器：每个后代，按固定顺序
+
+@ 0 1 0 07cd91499b259855173ecf1c88a7dfde
++ entry .detectables   将内容识别为 `application/zip`，用于 `zeppelin.media` 源集
+
+% 1 1 0 081637a9892a682001e5788502e7d464
+
+@ 0 4 0 1a5913e975f8202b1e00bcb7b0c99e32
++       ZIP 归档由其末尾的索引标识，而流无法到达那里，因此每种访问方式各有一个 given。
++       按名称导入：`import detectables.zipDetectable`。
++   entry .zipDetectable   `"application/zip" is Detectable`，可能：以本地条目签名开头的流
++   entry .zipIndexDetectable   `"application/zip" is Detectable`，很可能：可随机访问且末尾有索引的内容

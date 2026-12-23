@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 9 0 1e166b07c82aec1c025eb0f37427d165
++ column  手写的
++ column  改用
++ row  `x.toString.tt`，一个 `render(x): Text` 或 `name(x): Text` 辅助函数  `x.show`（`Showable`），或 `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  在调用处使用 `.tt`
++ row  `text.s.replace(…).nn.tt`，任何 `.s … .tt` 往返  gossamer 中的某个 `Text` 操作，或者新增一个
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`，或 `text.as[Int]`（`Decodable`）
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  在作用域中有 `Codepage` 时使用 `text.in[Data]`
++ row  容器上手写的 `toList`/`toMap`  一个 `Convertible` 实例，然后使用 `.to[List]`/`.to[Map]`
++ row  把一个枚举的每个构造器映射到另一个枚举的某个构造器的 `match`  `Enumerable`/`Extractable`，或源类型上的一个方法
+
+@ 0 4 0 0ecccc65bc2502cc0ca15b334c25eb61
++ 模型是不确定的。
++ 普查是一个供工作参考的排名，而不是一个需要辩护的计数；布尔值被记录下来，以便对照代码审查令人意外的分数，而判断按定义的摘要保存，因此重新运行时只会就发生变化的定义询问模型——或者在细则变化之后，把每个定义都询问一次。

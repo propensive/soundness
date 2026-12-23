@@ -1,122 +1,22 @@
 jiku 2 language
 
-% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
+@ 0 1 0 1c948d45ba03373419b271c209842386
++     Biblioteka ma trzy zbiory źródeł:
 
-@ 0 6 0 0a3b57a15281f81203d1bb1d12a540a6
-+     `embedFont`, `useFont` oraz niskopoziomowe `set`, `allocate`, `newStream` i `free` – a edycje
-+     są zatwierdzane jako *aktualizacja przyrostowa* przy zamknięciu zasięgu: oryginalne bajty
-+     pozostają na miejscu, a zmienione obiekty są dopisywane wraz z nową sekcją odsyłaczy, tak
-+     że czytnik rozumiejący tylko oryginalny plik nadal widzi poprawny dokument. `create[Pdf^{}]`
-+     tworzy nowy dokument z tym samym interfejsem i zapisuje go w całości do tymczasowego pliku
-+     obok, przenoszonego atomowo na miejsce docelowe.
+@ 0 2 0 1d65e55df2fa76ce1a45ecfdd375c113
++     - `facsimile.media` – `detectables.pdfDetectable`, który rozpoznaje PDF po `%PDF-`
++       otwierającym jego nagłówek, jako typ mediów `application/pdf`.
 
-@ 0 7 0 006a11d7e7ed4e6f069d081e40dd7e9f
-+     Wszystko jest eksportowane do modułu zbiorczego `soundness`. `PdfFile(…).open(…)` nie
-+     wymaga importu (jego `Openable` znajduje się w obiekcie towarzyszącym `PdfFile`), ale
-+     `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()` i `path.create[Pdf^{}]()` rozwiązują się przez givens
-+     najwyższego poziomu importowane po nazwie (`import soundness.pdfCreatable`), ponieważ
-+     `import soundness.*` nie importuje givens. W zasięgu `pdf` jest dokumentem kontekstowym;
-+     blok otwarty przez `doc ?=>` nadaje mu zamiast tego nazwę, której potrzebują rozszerzenia
-+     edycyjne, ponieważ są typowane na uchwycie z uprawnieniem do zapisu.
+@ 0 4 0 1fb1c8cbecc4edd11007fa5d7b358dff
++           (`Tj`), `ShowTexts(elements)` (`TJ`, którego elementami są napisy `Data` i korekty
++           `Double`), `NextLineShow(string)` (`'`), `NextLineShowSpaced(word, char, string)`
++           (`"`).
++         - **Kolor** (§8.6.8): `StrokeSpace(name)` (`CS`), `FillSpace(name)` (`cs`),
 
-@ 0 6 0 15ffa5db4fb9f7380d6452d1af115e13
-+       `Pdf` jest otwartym dokumentem: jest właścicielem źródła bajtów i pamięci podręcznej
-+       rozwiązanych obiektów, a ładunek żadnego strumienia nie jest nigdy dereferencjonowany
-+       inaczej niż przez niego. Istnieje tylko wewnątrz zasięgu otwartego przez `PdfFile#open`,
-+       `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()` lub `path.create[Pdf^{}]()`, gdzie jest wartością
-+       kontekstową zwracaną przez akcesor `pdf` na poziomie pakietu, i jest zdolnością:
-+       kompilator ogranicza go, wraz z każdą wartością, która nadal rozwiązuje się przez niego,
-+       do tego zasięgu.
-
-@ 0 7 0 152c2dc5f739c2140405978544092818
-+       Edycja jest interfejsem rozszerzeń na `(Pdf & Granting[Grant.Write])^`, uchwycie, który
-+       zapewnia zasięg otwarty z `Read & Write` (lub `create[Pdf^{}]`): `set`, `allocate`,
-+       `newStream`, `free`, `setContents`, `setRotation`, `setBox`, `setPageEntry`, `setInfo`,
-+       `embedFont`, `useFont`, `addResource`, `setAnnotations`, `addLink`, `setBookmarks`,
-+       `appendPage` i `removePage`. Edycje gromadzą się w nakładce, którą każdy odczyt sprawdza
-+       najpierw, więc zmiana jest od razu widoczna dla `#apply` i `#page`, a przy zamknięciu
-+       zasięgu są zapisywane jako aktualizacja przyrostowa.
-
-@ 0 6 0 0c83242ef707257e1b9547c7e567ff09
-+         Klasa case z dwoma wartościami `Int`. Nagłówek jest odczytywany, zanim czemukolwiek
-+         innemu zaufa się, a plik bez niego zgłasza `Pdf.Error` z `NotPdf`. Dokument utworzony
-+         przez `create[Pdf^{}]` ma wersję 1.7.
-+     entry #major   wersja główna, `1` dla każdego dokumentu objętego ISO 32000-1
-+     entry #minor   wersja podrzędna
-+   entry .Attachment   osadzony plik z drzewa nazw `/EmbeddedFiles` dokumentu
-
-@ 0 5 0 13c6962586b29c4009313d83f997b5a5
-+ entry .pdf   kontekstowy dokument wewnątrz otwartego zasięgu: `pdf.pageCount`, nie `summon[Pdf]`
-+     Akcesor transparent inline do `Pdf^` w zasięgu, wzorowany na `monitor` z parasite.
-+     Każdy zasięg otwarty przez `PdfFile#open`, `path.open[Pdf^{}]()` lub `data.open[Pdf^{}]()`
-+     czyni dokument kontekstowym, więc blok, który go nie nazywa, pisze `pdf.page(Prim)`;
-+     blok, który go nazywa – `open(Read & Write): doc ?=>` – może używać obu form.
-
-@ 0 7 0 17ce3250fce15d061adc46961dd487a1
-+ entry .set   zastępuje lub definiuje obiekt według odwołania
-+     Rozszerzenie dla uchwytu z uprawnieniem do zapisu `(Pdf & Granting[Grant.Write])^`,
-+     dostępne wewnątrz zasięgu otwartego z `Read & Write` lub `create[Pdf^{}]`.
-+     `doc.set(ref, value)` zapisuje `value` jako obiekt, który nazywa `ref`, w nakładce, którą
-+     każdy odczyt sprawdza najpierw, więc zmiana jest od razu widoczna dla `Pdf#apply`; jest
-+     zapisywana jako część aktualizacji przyrostowej przy zamknięciu zasięgu. Obiekt wcześniej
-+     zwolniony przestaje być zwolniony. (Nazywa się `set`, a nie `update`, którego cukier
-+     składniowy przypisania koliduje z innymi `update`.)
-
-@ 0 3 0 07549d277e7c6086126f7b375141763c
-+       Te same zasięgi są osiągalne bez nazywania `PdfFile`, przez givens najwyższego poziomu
-+       `pdfPathOpenable` (`path.open[Pdf^{}]()`), `pdfDataOpenable` (`data.open[Pdf^{}]()`)
-+       i `pdfCreatable` (`path.create[Pdf^{}]()`), z których każdy importuje się po nazwie.
-
-@ 0 6 0 04ee11509feb0a5c0968294fa8386c43
-+         `Self = PdfFile`, `Form = Pdf`, `Operand = Password`, `Result = Pdf`: otwiera
-+         `PdfFile` w trybie, z opcjonalną flagą `Password`, i wykonuje blok z `Pdf`, któremu
-+         przyznano to, co przyznaje tryb. `.openable` jest jej instancją; klasa jest publiczna,
-+         aby given można było nazwać po typie.
-+     entry #open   otwiera plik w trybie, z flagami hasła, na czas bloku
-+   entry .PdfPathOpenable   klasa `Openable` stojąca za `path.open[Pdf^{}]()`
-
-@ 0 6 0 011a2a53dacce10604e385c2162cd0f1
-+         `Self` to dowolny typ ścieżki `Abstractable across Paths to Text`, `Form = Pdf`,
-+         `Operand = Password`: `path.open[Pdf^{}]()` to `PdfFile(path).open()`. Postać trzeba
-+         zapisać, ponieważ ścieżkę można otworzyć w kilku postaciach. Given najwyższego poziomu
-+         `pdfPathOpenable` jest jej instancją.
-+     entry #open   otwiera ścieżkę jako PDF w trybie, z flagami hasła, na czas bloku
-+   entry .PdfDataOpenable   klasa `Openable` stojąca za `data.open[Pdf^{}]()`
-
-@ 0 5 0 181f3ed9a34669851d0b85271ce3cfc5
-+         `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf^{}]()` to
-+         `PdfFile(data).open()`, wyłącznie do odczytu. Given najwyższego poziomu
-+         `pdfDataOpenable` jest jej instancją.
-+     entry #open   otwiera bajty jako PDF w trybie, z flagami hasła, na czas bloku
-+   entry .PdfCreatable   klasa `Creatable` stojąca za `path.create[Pdf^{}]()`
-
-@ 0 7 0 1b8f4caa626073fd18fcc121acbd46f6
-+ entry .pdfPathOpenable   pozwala otworzyć ścieżkę jako `Pdf`: `path.open[Pdf^{}]()`
-+     Given najwyższego poziomu w `facsimile.file`, importowany po nazwie – `import
-+     soundness.pdfPathOpenable` – ponieważ `import soundness.*` nie importuje givenów,
-+     a `Openable` nie ma generycznej instancji rezerwowej, więc miejsce wywołania, które o nim
-+     zapomni, się nie kompiluje. Jest instancją `PdfFile.PdfPathOpenable` dla dowolnego typu
-+     ścieżki `Abstractable across Paths to Text` i potrzebuje `Tactic[Pdf.Error]`.
-+     `PdfFile(path).open()` to ten sam zasięg bez importu.
-
-% 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
-
-@ 0 5 0 0f2d74af2ded21b00fc7f63fae14e72c
-+ entry .pdfDataOpenable   pozwala otworzyć bajty w pamięci jako `Pdf`: `data.open[Pdf^{}]()`
-+     Given najwyższego poziomu w `facsimile.file`, importowany po nazwie jako `import
-+     soundness.pdfDataOpenable`. Instancja `PdfFile.PdfDataOpenable`, potrzebująca
-+     `Tactic[Pdf.Error]`; wyłącznie do odczytu, ponieważ bajty w pamięci nie mają dokąd
-+     zostać zapisane z powrotem. `PdfFile(data).open()` to ten sam zasięg bez importu.
-
-% 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
-
-@ 0 7 0 0a3c74c5e0020aa108aea0f6e14c5bd5
-+ entry .pdfCreatable   pozwala utworzyć ścieżkę jako `Pdf`: `path.create[Pdf^{}](): doc ?=> …`
-+     Given najwyższego poziomu w `facsimile.file`, importowany po nazwie jako `import
-+     soundness.pdfCreatable`. Instancja `PdfFile.PdfCreatable` dla dowolnego typu ścieżki
-+     `Abstractable across Paths to Text`, potrzebująca `Tactic[Pdf.Error]`. Blok otrzymuje
-+     nowy dokument z uprawnieniem do odczytu i zapisu, a wynik jest zapisywany w całości,
-+     atomowo, gdy blok zwraca; `CreateFlag.Replace` i `CreateFlag.Parents` decydują
-+     o istniejącym wcześniej pliku docelowym i jego katalogach.
-
-% 0 1 0 06f709bca5de5bac1c81f492924e6740
+@ 0 5 0 13ae6e11320640220d10617c1e51c249
++       `.font` tworzy `Font in Print` z odmiany pisma, sprawdzając w czasie kompilacji (gdy
++       pokrycie udostępnienia jest znane), że krój pisma ma udostępnienie dla druku i że
++       odmiana pisma, o którą prosi – grubość, nachylenie – jest pokryta; `useFont` nazywa
++       następnie czcionkę na stronie, osadzając jej program, jeśli udostępnienie jest osadzone,
++       i deklarując ją po nazwie, jeśli jest standardowe, więc dokument nigdy nie nazywa
++       czcionki, której jego czytnik nie potrafi wyświetlić.

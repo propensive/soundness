@@ -1,7 +1,25 @@
 jiku 2 language
 
-@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
-+ `SO_REUSEADDR`、キープアライブ、バッファーの大きさ、タイムアウトなど、基盤となるプラットフォームのソケットオプションは型付きの値であり、スコープから集められる。
-+ それぞれはそれをサポートするトランスポートにだけ有効であり、ソケットは自分のトランスポートのオプションだけを集める。
-+ したがって、UDP のソケットを開くスコープに TCP 専用のオプションがあってもエラーにはならない。それは集められず、そのソケットには何の効果も持たない。
-+ フラグは given であり、名前でインポートする。
+@ 0 3 0 012635e66f0a662204a5edb1c691e3fb
++ UDP 上のプロトコルの中には、データグラムを一つ送り出し、一つ受け取るものがある。
++ DNS のクエリや NTP のリクエストである。
++ バックエンドの `exchangeUdp` は、エフェメラルポートから、スコープ内の `Socket.Option.Timeout` を上限として、まさにそれを行う。
++ 型付きの DNS クライアントはその上に作られている。
+
+@ 0 16 0 00615b266f9056c904bd694632205984
++ column  オプション
++ column  スコープに置くもの
++ column  トランスポート
++ column  用途
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP、UDP、ドメイン  `TIME_WAIT` が明けるのを待たずに再起動しなければならないサーバー
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP、UDP  一つのポート上の複数のソケット（OS に依存）
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  Nagle のアルゴリズムを待ってはならないプロトコル
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  アイドル状態の接続でのキープアライブの探査
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  ブロードキャストアドレスへの送信
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  プログラム自身のマルチキャストのデータグラムの受信
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP、UDP、ドメイン  受信バッファーの大きさ
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP、UDP、ドメイン  送信バッファーの大きさ
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP、UDP、ドメイン  ブロッキングの待機の上限
++ row  `SO_LINGER`  `linger(seconds)`  TCP、ドメイン  クローズが未送信のデータをどれだけ待つか
++ row  `IP_TOS`  `trafficClass(value)`  TCP、UDP  トラフィッククラス
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  マルチキャストのデータグラムが何ホップ進むか

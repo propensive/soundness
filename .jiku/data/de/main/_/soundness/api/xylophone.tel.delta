@@ -1,90 +1,179 @@
 jiku 2 language
 
-@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
-+         Eine `Parse.Format.Position`, deren `Span` im Offset-Modus ist — ein Zeichenindex in den
-+         Ausdruck, da ein XPath keine Zeilen hat — und die Länge null hat, da der Parser einen
-+         Fehler an einem Punkt statt über einem Bereich erkennt. Der Interpolator `xp"…"` bildet
-+         sie zurück auf ein Caret in der Quelldatei ab.
-+     entry .at   die Position an einem Zeichenoffset, als Spanne der Länge null
-+     entry #span   die Spanne, im Offset-Modus und mit Länge null
-+     entry #describe   die Position als Text: `character 7` oder `an unknown position`
-+   entry .Axis   die dreizehn Achsen von XPath 1.0, jede mit ihrem Schlüsselwort
+@ 0 20 0 00009c28f4d5d32a0c2a1a3054363453
++     - `Xml` ist der Knotentyp und die Heimat fast aller Dinge: Sein Companion enthält die
++       Knotenklassen, die `Aggregable`/`Readable`/`Loadable`-Givens, mit denen `read[Xml]`,
++       `read[T in Xml]` und `load[Xml]` aus Text oder Bytes funktionieren, die Codecs für
++       Primitive und Collections, die Wisteria-Ableitungen für Produkte und Summen, das
++       `Showable` und das `Formatting`, die einen Baum darstellen, die Streaming-Serialisierer
++       `Xml.emit` und `Xml.lend`, das Vokabular der Namensräume (`Xml.Scope`, `Xml.Name`,
++       `Xml.Namespacing`, `Xml.Namespaced` und die Annotationen `@xmlns` und `@unqualified`),
++       die Annotation `@attribute`, die XPath-Erweiterungen `select`, `selectText` und
++       `evaluate`, die Positionsverfolgung (`Xml.Position`, `Xml.Focus`, `Xml.positionable`,
++       `asTracked`), die direkte (baumfreie) Codec-Schnittstelle (`Xml.Parsable`,
++       `Xml.Printable`, `Xml.Field`, `Xml.Reader`, `Xml.Out`, `Xml.Direct`) und
++       `Xml.Provider`, einen Polyvinyl-Typprovider über einem XML Schema.
++     - `x"…"` und `xp"…"` sind die Interpolatoren für XML-Literale und XPath-Ausdrücke, jeder
++       zur Kompilierzeit geprüft; `x"…"` ist auch ein Pattern.
++     - `XPath` und seine paketprivate Engine und sein Parser implementieren XPath 1.0 über
++       einem `Xml`-Baum; `Xsd` ist ein geparstes XML Schema und `XmlSchema` das Vokabular, gegen
++       das ein Parse validiert; `Namespace` bindet ein Präfix als Given an eine URI; `Tag`,
++       `Attributive` und `Renderable` sind die Maschinerie typisierter Tags, auf der
++       Bibliotheken wie honeycomb und savagery ihre Vokabulare aufbauen; `Inlinable` und
++       `inlining` erzeugen direkte Parser und Printer zur Kompilierzeit; `internal` enthält den
++       Parser, die Makros und die opaken Typen `Attributes` und `Scope`, die von dort exportiert
++       werden.
 
-@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
-+         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (keine der dreizehn
-+         Achsen), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
-+         `ExpectedCloseBracket`, `UnexpectedEnd` und `UnexpectedToken`. Jedes ist ein
-+         `Parse.Format.Issue` mit einer `describe`-Meldung; die Position ist die `XPath.Position`, an
-+         der der Parser es erkannt hat.
-+     entry #describe   das Problem als Meldung, etwa _the string literal is not terminated_
-+   entry #expression   der Ausdrucksbaum; ein leerer absoluter Pfad, `/`, wenn keiner angegeben ist
-+   entry #scope   der `Xml.Scope`, der die Präfixe bindet, die die Namenstests des Pfads verwenden
-+       Standardmäßig `Xml.Scope.xml`, der nur das reservierte Präfix `xml` bindet. Ein
-+       Namenstest mit Präfix gleicht über den aufgelösten Namen ab, wenn sein Präfix hier
-+       gebunden ist, und sonst über die rohe Bezeichnung.
-+   entry #in   derselbe Pfad, mit seinen Präfixen an einen anderen Scope neu gebunden
+@ 0 10 0 1c316e243ec64e771007428ba8ca3f11
++     - `xylophone.core` — alles oben Genannte; der Parser liest UTF-8-Bytes selbst, sodass eine
++       Bytequelle (eine Datei, ein HTTP-Body, eine Classpath-Ressource) beim Eintreffen geparst
++       wird, ohne `Charset` im Geltungsbereich, und eine Textquelle zuerst in UTF-8 kodiert wird.
++     - `xylophone.http` — die Auswahlpakete `construables`, `postables`, `servables` und `detectables`, sodass
++       ein `Xml`-Wert ein HTTP-Request- oder -Response-Body mit dem Medientyp `application/xml`
++       ist und ein Body beim Eintreffen wieder zu `Xml` geparst wird.
++     - `xylophone.staged` — `InlinableStager`, der Staging-Compiler im Makro, mit dem ein
++       erzeugter direkter Parser eine vom Benutzer geschriebene `Inlinable`-Instanz zur
++       Expansionszeit auswerten kann. Er wird namentlich aus `Inlinable.Stager` geladen, wenn er
++       auf dem Classpath liegt, und nichts verweist direkt auf ihn.
 
-@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
-+         Der opake Typ über einem eingefrorenen, verschränkten Array, exportiert in das Paket
-+         `xylophone`, dessen Seite die vollständige Beschreibung enthält.
-+     entry .empty   keine Attribute
-+     entry .traversable   die Paare in Dokumentreihenfolge, sodass `attributes.to[List]` keine Umwandlung braucht
-+     entry .inspectable   stellt die Attribute als `xml{id="x", class="y"}` dar
-+     entry .indexable   das `Applicable`-Given: `attributes.at(key)` als `Optional`, und `contains`
-+     entry .apply   `Attributes(pairs*)` baut aus Paaren; `attributes(key)` ist ein Wert und wirft, wenn er fehlt
-+         Der Konstruktor behält die Reihenfolge der Paare. Das Nachschlagen wirft `NoSuchElementException`
-+         für einen Schlüssel, der nicht vorhanden ist; `fetch` oder `at` liefern stattdessen `Unset`.
-+     entry .from   baut aus einer `Map[Text, Text]`, in der Iterationsreihenfolge der Map
-+     entry .countable   das `Countable`-Given: `attributes.size` ist die Anzahl der Attribute und `attributes.nil`, ob es keine gibt
-+     entry .fetch   der Wert für einen Schlüssel, oder `Unset`
-+         Das Nachschlagen, das die `@attribute`-Schritte der gestagten Parser verwenden: `at`
-+         ohne den Umweg über `Applicable`.
-+     entry .declaresNamespace   ob ein Attribut eine `xmlns`- oder `xmlns:prefix`-Deklaration ist
-+     entry .contains   ob ein Schlüssel vorhanden ist
-+     entry .keys   die Schlüssel, in Dokumentreihenfolge
-+     entry .values   die Werte, in Dokumentreihenfolge
-+     entry .iterator   die `(key, value)`-Paare, in Dokumentreihenfolge
-+     entry .toMap   die Attribute als `Map[Text, Text]`, die weiterhin in Dokumentreihenfolge iteriert
-+     entry .eachPair   wendet eine Aktion auf jedes `(key, value)`-Paar an, der Reihe nach
-+         `eachPair` statt `each` genannt: Das generische einparametrige `each` gewänne sonst die
-+         Auflösung und wiese das zweiparametrige Lambda zurück.
-+     entry .map   bildet jedes `(key, value)`-Paar auf einen Wert ab, der Reihe nach
-+     entry .removed   die Attribute ohne einen Schlüssel; derselbe Wert, wenn der Schlüssel fehlt
-+     entry .-   `attributes - key`, dasselbe wie `removed`
-+     entry .--   die Attribute ohne jeden von mehreren Schlüsseln
-+     entry .updated   die Attribute mit einem auf einen Wert gesetzten Schlüssel, an Ort und Stelle, wenn vorhanden, sonst angehängt
-+     entry .++   die Attribute, verschmolzen mit anderen `Attributes` oder einer `Map`, wobei die rechte Seite gewinnt
-+         Schlüssel der linken Seite behalten ihre Positionen, mit den Werten der rechten, wo beide
-+         einen Schlüssel haben, und die neuen Schlüssel der rechten folgen in deren Reihenfolge.
-+   entry .Scope   die an einem Element geltenden Namensraumbindungen; siehe `xylophone.Scope`
+@ 0 15 0 046766136d2cdab7154521e178dbc114
++     Die Auswahlpakete sind Givens, die namentlich zu importieren sind, da `import xylophone.*`
++     (und `import soundness.*`) keine Givens importiert: `xmlSchemas.freeformXmlSchema`;
++     `formatting.compactXmlFormatting` und `formatting.indentedXmlFormatting`;
++     `namespaceOptions.strictNamespaces` und `namespaceOptions.lenientNamespaces`;
++     `optionalityOptions.strictXmlAbsence`, `lenientXmlAbsence`, `strictXmlFaults` und
++     `lenientXmlFaults`; `dynamicAccess.dynamicXml`; `equalities.representationalXmlEquality`; und
++     aus der HTTP-Komponente `construables.xmlConstruable` und `textXmlConstruable`,
++     `postables.xmlPostable`, `servables.xmlServable` sowie `detectables.xmlDetectable` und
++     `textXmlDetectable`. Jedes Paket verschmilzt mit dem gleichnamigen Paket des
++     Umbrellas, sodass `import formatting.indentedXmlFormatting` nach `import soundness.*`
++     funktioniert. Die Codec-Modi `codecs.direct`, `codecs.derived` und `codecs.strict` kommen
++     aus distillate und wählen für jeden Datensatz im Geltungsbereich, ob `read[T in Xml]` und
++     `in[Text over Xml]` einen erzeugten baumfreien Codec verwenden, den abgeleiteten
++     Baum-Codec oder den erzeugten mit einem Kompilierfehler, wo sich keiner erzeugen lässt.
 
-@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
-+         Der opake Typ über einem eingefrorenen, verschränkten Array, exportiert in das Paket `xylophone`
-+         und erneut exportiert als `Xml.Scope`, dessen Seite die vollständige Beschreibung enthält.
-+     entry .xmlNamespace   `http://www.w3.org/XML/1998/namespace`, die URI des reservierten Präfixes `xml`
-+     entry .xmlnsNamespace   `http://www.w3.org/2000/xmlns/`, die URI des Präfixes `xmlns`
-+     entry .empty   überhaupt keine Bindungen, nicht einmal `xml`
-+     entry .xml   allein das reservierte Präfix `xml`: der Geltungsbereich, in dem ein Dokument geparst wird, sofern kein anderer angegeben ist
-+     entry .default   der gegebene Geltungsbereich, `xml`, über das Begleitobjekt im impliziten Geltungsbereich
-+     entry .inspectable   stellt einen Geltungsbereich als `xmlns{"" ="urn:d", p="urn:p"}` dar
-+     entry .apply   `Scope(pairs*)` aus Präfix-URI-Paaren; `Scope[prefixes]` aus `Namespace`-Givens
-+         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")` bindet die Paare der Reihe nach,
-+         mit dem leeren Text als Präfix des Standardnamensraums. Die Form auf Typebene nimmt
-+         einen Tupeltyp von Präfixen und bindet jedes über das `Namespace`-Given dafür, über der
-+         reservierten Bindung `xml`.
-+     entry .countable   das `Countable`-Given: `scope.size` ist die Anzahl der Bindungen und `scope.nil`, ob es keine gibt
-+     entry .resolve   die an ein Präfix gebundene URI, `Unset` für den Standardnamensraum; `Unset`, wenn ungebunden oder aufgehoben
-+     entry .binds   ob ein Präfix eine Bindung hat, eine aufhebende mitgezählt
-+     entry .prefixOf   das zuletzt gebundene Präfix für eine URI, oder `Unset`, wenn keines sie bindet
-+         Das Ergebnis ist doppelt optional: `Optional(Unset)` bedeutet, dass die URI der
-+         Standardnamensraum ist, und `Unset`, dass kein Präfix an sie gebunden ist. Der
-+         Serialisierer verwendet es, um einen Namen in einem Namensraum zu schreiben.
-+     entry .bind   der Geltungsbereich mit einer weiteren angehängten Bindung, die jede frühere des Präfixes verdeckt
-+     entry .++   dieser Geltungsbereich mit den angehängten Bindungen eines anderen, sodass dessen die hiesigen verdecken
-+     entry .bindings   die Bindungen der Reihe nach, als `(prefix, uri)`-Paare, `Unset` für den Standardnamensraum
+@ 0 3 0 16153d23fb1d03360ab4b6f9789bb19d
++       **Schemas.** `object Orders extends Xml.Provider(cp"/xsd/orders.xsd")` liest ein XML
++       Schema zur Kompilierzeit, und `Orders.record(xml)` ist ein Datensatz mit einem typisierten
++       Member pro Kindelement und Attribut der Wurzel des Schemas.
 
-@ 0 4 0 0400eac90bba528517f0210667e4bb3e
-+       Zwei `Xml.Element`s sind gleich, in welcher Reihenfolge ihre Attribute auch geschrieben
-+       wurden; die Iteration (`keys`, `values`, `iterator`, `eachPair`, `to[List]`)
-+       erfolgt in Dokumentreihenfolge. Ein `Attributes` wird als `xml{id="x", class="y"}`
-+       inspiziert, so wie die Attribute in einem öffnenden Tag erscheinen würden.
+@ 0 42 0 0e587922219ce7cf03837e9f31a3d1e0
++     entry .apply   erzeugt ein Element aus einer Beschriftung, Attributen, Kindern und einem optionalen Geltungsbereich
++         `Xml.Element(label, attributes, children)` hat einen leeren Geltungsbereich; übergeben
++         Sie ein `Xml.Scope` als viertes Argument für ein Element, dessen Präfixe (oder
++         Standard-Namensraum) beim Schreiben deklariert werden sollen.
++     entry .unapply   das Pattern `Xml.Element(label, attributes, children)`: drei Felder, nie der Geltungsbereich
++     entry #label   der Name des Elements, wie er geschrieben wurde, samt Präfix
++     entry #attributes   die Attribute des Elements, in Dokumentreihenfolge
++         Ein `Attributes`, einschließlich aller `xmlns`-Deklarationen, die als Attribute
++         behalten werden, sodass das Dokument so zurückgeschrieben wird, wie es gelesen wurde.
++         `attributes(t"id")` ist ein Wert (wirft, wenn er fehlt), `attributes.fetch(t"id")` ein
++         `Optional`.
++     entry #children   die Kindknoten, der Reihe nach
++     entry #scope   die an diesem Element geltenden Namensraumbindungen, von seinen Vorfahren und ihm selbst
++         Das `Xml.Scope`, das Parser, Literal oder Encoder eingetragen haben; leer für ein von
++         Hand aufgebautes Element ohne angegebenen Geltungsbereich. Nicht Teil der Gleichheit.
++     entry #bindings   der Geltungsbereich, erweitert um alle `xmlns`-Deklarationen unter den eigenen Attributen dieses Elements
++         Bei einem von Hand aufgebauten Element mit Deklarationen in seinen Attributen, aber ohne
++         Geltungsbereich, werden die Deklarationen hier wirksam.
++     entry #prefix   das Präfix der Beschriftung, oder `Unset`, wenn die Beschriftung keinen Doppelpunkt hat
++     entry #localName   die Beschriftung ohne ihr Präfix
++     entry #resolve   die URI, an die ein Präfix an diesem Element gebunden ist, oder `Unset`, wenn es ungebunden ist
++         `element.resolve(Unset)` ist der Standard-Namensraum. Ein Präfix, das durch die eigenen
++         Attribute des Elements gebunden ist, wird aufgelöst, ebenso eines, das ein Vorfahre
++         bindet.
++     entry #namespace   die URI des eigenen Namens dieses Elements, oder `Unset`, wenn es in keinem Namensraum ist
++     entry #qualified   der aufgelöste Name: Namensraum-URI und lokaler Teil, als `Xml.Name`
++         Der Accessor heißt `qualified`, nicht `name`, weil die typisierten Tags Elemente sind
++         und `Format` ihnen bereits einen `name` gibt. Zwei Elemente, deren `qualified`-Namen
++         gleich sind, haben denselben Elementnamen, gleich welche Präfixe sie verwenden;
++         angezeigt in Clark-Notation, `{urn:a}x`.
++     entry #attribute   der Wert des Attributs mit einem aufgelösten Namen, oder `Unset`
++         `element.attribute(Xml.Name(t"urn:a", t"id"))` findet ein Attribut, dessen Präfix zur
++         URI aufgelöst wird und dessen lokaler Teil passt; `Xml.Name(t"id")` findet das
++         Attribut `id` ohne Präfix. Ein Attribut ohne Präfix ist in keinem Namensraum, gleich
++         was der Standard-Namensraum ist.
++     entry #selectDynamic   `element.attr`: der Wert eines Attributs, geprüft gegen die Attribut-Givens des Tags
++         Für typisierte Tags: `element.href` liest das Attribut `href`, sofern ein
++         `"href" is Xml.XmlAttribute on element.Topic in element.Form` im Geltungsbereich ist,
++         sodass ein falsch geschriebenes oder unpassendes Attribut ein Kompilierfehler ist. Das
++         Ergebnis ist ein `Optional[Text]`.
++     entry #updateDynamic   `element.attr = value`: eine Kopie des Elements mit gesetztem Attribut
++         Für typisierte Tags: gibt ein neues `Element` mit demselben `Topic`, `Transport` und
++         `Form` zurück, in dem das Attribut aktualisiert ist, geprüft gegen die
++         `Xml.XmlAttribute`-Givens des Tags.
++   entry .Text   ein Lauf von Zeichendaten
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         Die Typklasse, die die Produkt-Ableitung für jedes Feld auflöst. Ihr Ersatz-given
++         (`field`, von `Xml3` geerbt) spiegelt die Reihenfolge von `.decodable`, sodass das
++         Format eines Felds auf der Leitung auf dem direkten und dem Baumpfad identisch ist: ein
++         explizites `Xml.Parsable`, ein `Decodable in Text`-Codec, strukturelle Ableitung oder
++         die Brücke über ein verbleibendes `Decodable in Xml`. `Xml.Field(parsing)` passt ein
++         beliebiges `Xml.Parsing` zur Verwendung als Feldparser an.
++     entry .apply   passt ein `Xml.Parsing` als Feldparser an und bewahrt dabei sein Capture
++   entry .intParsable   der direkte `Int`-Parser: liest den Inhalt direkt aus den gepufferten Bytes
++       Eines der direkten Primitive (`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`), die die
++       Baum-Primitive exakt spiegeln: Ein fehlendes oder falsch geformtes Element und ein nicht
++       parsbarer Wert lösen `Xml.Error` aus (kein Abbruch) und fahren mit einem Null-Sentinel
++       fort, sodass sich das Sammeln unter `validate[Xml.Focus]` auf beiden Pfaden gleich
++       verhält. `Int`, `Long`, `Double` und `Boolean` werden aus den Bytes geparst, ohne einen
++       `Text` zu materialisieren.
++   entry .longParsable   der direkte `Long`-Parser, wie `.intParsable`
++   entry .shortParsable   der direkte `Short`-Parser, wie `.intParsable`
++   entry .byteParsable   der direkte `Byte`-Parser, wie `.intParsable`
++   entry .doubleParsable   der direkte `Double`-Parser, wie `.intParsable`
++   entry .floatParsable   der direkte `Float`-Parser, wie `.intParsable`
++   entry .booleanParsable   der direkte `Boolean`-Parser, wie `.intParsable`
++   entry .fieldCollection   das `Xml.Field` für jede `Iterable`-Sammlung: sammelt jedes gleichnamige Kind
++       Oberhalb des Ersatzes deklariert, sodass eine Sammlung nie ihren `Reflection`-Fall
++       erreicht (der eigene Mirror einer `List` würde sie als Summe ableiten). Elemente werden
++       über den eigenen Feldparser des Elements geparst.
++   entry .fieldList   das `Xml.Field` für eine `List[T]`, wie `.fieldCollection`
++   entry .fieldSet   das `Xml.Field` für ein `Set[T]`, wie `.fieldCollection`
++   entry .fieldSequence   das `Xml.Field` für eine `Sequence[T]`, wie `.fieldCollection`
++   entry .ParsableDerivation   die Wisteria-Ableitung von `Xml.Field` für Case-Klassen und versiegelte Typen
+
+@ 0 2 0 14f56af80b70b55c0e6502cb8beb341f
++         Der Printer wird zur Kompilierzeit für einen Record ohne `@name`- oder
++         `@attribute`-Annotationen und ohne Namensraum erzeugt; andere Records werden über den
++         Baum ausgegeben.
+
+@ 0 13 0 1150bb8da7d8aa540945805798613cf9
++         Nicht zur direkten Verwendung: deklariert `Reader` und die givens `dateTimeText`,
++         `dateText`, `timeText`, `durationText` und `anyUriText`, gegenüber denen die
++         schnittstellengesteuerten Leser des Begleitobjekts Vorrang haben.
++     entry #Reader   der Typ eines eingebauten Lesers: ein `Intensional.Reading` von `Xml` zu einem Ergebnis, das mit `Xml.Provider.Error` scheitert
++         `Reader[label, result]` ist `Intensional.Reading[label, Xml.Provider, Xml, result,
++         Xml.Provider.Error]`; der Leser jedes eingebauten Typs ist ein given davon, deklariert im
++         Begleitobjekt des Providers oder, für die Text-Ersatzleser niedrigerer Priorität, hier.
++     entry #dateTimeText   liest `xs:dateTime` als `Text`, wenn keine Zeitpunkt-Schnittstelle im Geltungsbereich ist
++     entry #dateText   liest `xs:date` als `Text`, wenn keine Datums-Schnittstelle im Geltungsbereich ist
++     entry #timeText   liest `xs:time` als `Text`, wenn keine Uhrzeit-Schnittstelle im Geltungsbereich ist
++     entry #durationText   liest `xs:duration` als `Text`, wenn keine Dauer-Schnittstelle im Geltungsbereich ist
++     entry #anyUriText   liest `xs:anyURI` als `Text`, wenn keine URL-Schnittstelle im Geltungsbereich ist
++   entry #Provider   ein Typ-Provider über einem XML Schema: typisierte Records aus passenden Dokumenten, zur Kompilierzeit geprüft
+
+% 0 1 0 05112ef37c611b61086e1f0b872da650
+
+@ 0 1 0 0d5585f21093ff881d1af93728da3c8d
++ entry .detectables   die `Detectable`-Givens, die Inhalt daran als XML erkennen, wie er beginnt
+
+% 1 1 0 088b50680a274e9d13a20bf2c69836a9
+
+@ 0 4 0 1f4de044025b5a8f139994144c762357
++       In `xylophone.http`. Eine XML-Deklaration ist optional, daher ist ein Treffer eher plausibel
++       als sicher. Namentlich importiert: `import detectables.xmlDetectable`.
++   entry .xmlDetectable   `"application/xml" is Detectable`: Inhalt, dessen erstes Byte nach Leerraum `<` ist
++   entry .textXmlDetectable   `"text/xml" is Detectable`: Inhalt, dessen erstes Byte nach Leerraum `<` ist
+
+@ 0 1 0 1c67cbf183ae251215a93018a10c28a0
++ entry .equalities   eine andere Art, zwei `Xml`-Werte zu vergleichen, ein Given, das namentlich importiert wird
+
+% 1 1 0 07518ee5ab0aa9920a16874b562793c2
+
+@ 0 3 0 143dbf6d867c0a1d16677e5f8e647591
++       Ohne Import sind zwei Elemente gleich, in welcher Reihenfolge ihre Attribute auch geschrieben
++       wurden, und ein Fragment aus einem Knoten ist gleich diesem Knoten.
++   entry .representationalXmlEquality   `Xml is Discernible` nach Repräsentation: Attribute in Reihenfolge, der Scope eines Elements, und ein Fragment aus einem Knoten vom Knoten verschieden

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1bb66559b0e5080001fe24f7d428b6c5
++ 选择包以其成员所担当的角色命名：一个复数可数名词（`strategies`、`stdios`、`filesystemBackends`、`probates`）或一个不可数名词（`formatting`、`highlighting`、`logging`）。
++ 从不使用单数可数名词：用 `blockCipherModes`，而不是 `blockCipherMode`。
++ 族名是全局的（来自不同库的同名块会在 `soundness` 总括包中合并），因此一个族在任何地方都必须表示同一个角色。
+
+@ 0 1 0 01041941986fef6b0ea0871cd677f35f
++ row  `dateEndianness`  全部

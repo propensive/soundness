@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1869054947669cdb1e8096ec9082a0e8
++ Dimunculkan pada waktu kompilasi oleh makro `simd` milik Phalanx ketika sebuah loop membuat `total` atas lane
++ float atau double, atau mempertahankan `totals` berjalannya, sedangkan `simdPermits.permitReassociation`
++ tidak ada dalam cakupan.

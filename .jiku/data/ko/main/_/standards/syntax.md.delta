@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 7 0 0abbde18157828940eb9d60fe20a734b
++ 옮기면서 규약은 아무것도 바뀌지 않았습니다. 문서는 Soundness에 특화된 것이 아니라 이를
++ 채택하는 모든 프로젝트를 다스리도록 일반화되었습니다. 프로젝트는 두 가지 매개변수를 정합니다.
++ 라이선스 헤더의 정확한 텍스트(따라서 그 줄 수)와, 선택적으로 우산 재내보내기 패키지의
++ 이름입니다. 그 밖의 모든 규약은 그대로 적용됩니다. 둘 다 검사기에 옵션으로 제공합니다.
++ [Consequent README](https://github.com/propensive/consequent#options)를 참고하십시오.
+
+@ 0 6 0 0bc09a512bed20af14b9ea2016bc6939
++ column  이전
++ column  현재
++ row  `SN-799`  `F1` — 라이선스 헤더 블록 주석
++ row  `SN-230`  `F4` — 줄 길이
++ row  `SN-302`  `L1` — 최상위 임포트 규칙
++ row  `SN-742`  `L4` — 우산 재내보내기
+
+@ 0 3 0 19f352427582abfd0617ee5f59f8674a
++ 이 표준을 강제하는 플러그인은 이 저장소의 `lib/decorum`이었습니다.
++ 이제는 `dev.propensive:flare-plugin`으로 따로 배포되며,
++ `build.mill`의 `flareToolchain`을 통해 적용됩니다.

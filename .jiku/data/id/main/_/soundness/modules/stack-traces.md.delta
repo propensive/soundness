@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0f51d32eb650546b0f9d5bb4b6627ac6
++ Pemanggilan seperti `note(t"checkpoint")` menghasilkan teks seperti `app.scala:42: checkpoint`,
++ dengan posisi pemanggilan, bukan posisi definisi. Dengan cara inilah [log](logging.md) dan
++ [tes](testing.md) mengetahui dari mana mereka dipanggil, dan tidak ada
++ pemanggil yang meneruskan lokasi secara manual.

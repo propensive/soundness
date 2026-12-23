@@ -1,27 +1,107 @@
 jiku 2 language
 
-@ 0 5 0 055e276350731b9e1d0e36a21e24da39
-+     detail
-+         Une `Parse.Format.Position` dont le `Span` est en mode décalage — un indice de caractère dans
-+         l'expression, puisqu'un XPath n'a pas de lignes — et de longueur nulle, puisque
-+         l'analyseur détecte une faute en un point plutôt que sur un intervalle. L'interpolateur
-+         `xp"…"` la reporte sur un curseur dans le fichier source.
+@ 0 20 0 00009c28f4d5d32a0c2a1a3054363453
++     - `Xml` est le type des nœuds et l'endroit où se trouve presque tout : son compagnon
++       contient les classes de nœuds, les givens `Aggregable`/`Readable`/`Loadable` qui
++       permettent à `read[Xml]`, `read[T in Xml]` et `load[Xml]` de fonctionner à partir de
++       texte ou d'octets, les codecs des types primitifs et des collections, les dérivations
++       Wisteria pour les produits et les sommes, les `Showable` et `Formatting` qui rendent
++       un arbre, les sérialiseurs en flux `Xml.emit` et `Xml.lend`, le vocabulaire des
++       espaces de noms (`Xml.Scope`, `Xml.Name`, `Xml.Namespacing`, `Xml.Namespaced` et les
++       annotations `@xmlns` et `@unqualified`), l'annotation `@attribute`, les extensions
++       XPath `select`, `selectText` et `evaluate`, le suivi des positions (`Xml.Position`,
++       `Xml.Focus`, `Xml.positionable`, `asTracked`), l'interface des codecs directs (sans
++       arbre) (`Xml.Parsable`, `Xml.Printable`, `Xml.Field`, `Xml.Reader`, `Xml.Out`,
++       `Xml.Direct`), et `Xml.Provider`, un fournisseur de types polyvinyl construit sur un
++       XML Schema.
++     - `x"…"` et `xp"…"` sont les interpolateurs des littéraux XML et des expressions XPath,
++       chacun vérifié à la compilation ; `x"…"` est aussi un motif.
++     - `XPath` ainsi que son moteur et son analyseur, privés au package, implémentent XPath 1.0
++       sur un arbre `Xml` ; `Xsd` est un XML Schema analysé et `XmlSchema` le vocabulaire par
++       rapport auquel une analyse valide ; `Namespace` lie un préfixe à une URI sous forme de
++       given ; `Tag`, `Attributive` et `Renderable` forment la mécanique des balises typées sur
++       laquelle des bibliothèques comme honeycomb et savagery construisent leurs vocabulaires ;
++       `Inlinable` et `inlining` génèrent à la compilation des analyseurs et des afficheurs
++       directs ; `internal` contient l'analyseur, les macros et les types opaques `Attributes` et
++       `Scope` qui en sont exportés.
 
-@ 0 6 0 165622c5ce5ba26411f4f394981691c5
-+     detail
-+         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (pas l'un des treize axes),
-+         `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`, `ExpectedCloseBracket`,
-+         `UnexpectedEnd` et `UnexpectedToken`. Chacun est un `Parse.Format.Issue` avec un message
-+         `describe` ; la position est la `XPath.Position` à laquelle l'analyseur l'a détecté.
+@ 0 10 0 1c316e243ec64e771007428ba8ca3f11
++     - `xylophone.core` — tout ce qui précède ; l'analyseur lit lui-même les octets UTF-8, si bien qu'une
++       source d'octets (un fichier, un corps HTTP, une ressource du classpath) est analysée au fil de son
++       arrivée sans `Charset` dans la portée, et une source textuelle est d'abord encodée en UTF-8.
++     - `xylophone.http` — les packages de choix `construables`, `postables`, `servables` et `detectables`,
++       de sorte qu'une valeur `Xml` soit un corps de requête ou de réponse HTTP avec le type de média
++       `application/xml`, et qu'un corps s'analyse en `Xml` à son arrivée.
++     - `xylophone.staged` — `InlinableStager`, le compilateur de mise en étapes intégré aux macros
++       qui permet à un analyseur direct généré d'évaluer, au moment de l'expansion, une instance
++       `Inlinable` écrite par l'utilisateur. Il est chargé par son nom depuis `Inlinable.Stager`
++       lorsqu'il est présent dans le classpath, et rien n'y fait référence directement.
 
-@ 0 1 0 1cc5eadfe152001f1bc3463137995ec1
-+     entry .countable   le given `Countable` : `attributes.size` est le nombre d'attributs, et `attributes.nil` indique s'il n'y en a aucun
+@ 0 15 0 046766136d2cdab7154521e178dbc114
++     Les packages de choix sont des givens à importer par leur nom, puisque
++     `import xylophone.*` (et `import soundness.*`) n'importe pas les givens :
++     `xmlSchemas.freeformXmlSchema` ; `formatting.compactXmlFormatting` et
++     `formatting.indentedXmlFormatting` ; `namespaceOptions.strictNamespaces` et
++     `namespaceOptions.lenientNamespaces` ; `optionalityOptions.strictXmlAbsence`,
++     `lenientXmlAbsence`, `strictXmlFaults` et `lenientXmlFaults` ; `dynamicAccess.dynamicXml` ;
++     `equalities.representationalXmlEquality` ; et, depuis le composant HTTP,
++     `construables.xmlConstruable` et `textXmlConstruable`, `postables.xmlPostable`,
++     `servables.xmlServable`, ainsi que `detectables.xmlDetectable` et `textXmlDetectable`.
++     Chaque package fusionne avec le package du même nom du package parapluie, si bien que
++     `import formatting.indentedXmlFormatting` fonctionne après `import soundness.*`. Les
++     modes de codec `codecs.direct`, `codecs.derived` et `codecs.strict` proviennent de
++     distillate et choisissent, pour chaque enregistrement dans la portée, si `read[T in Xml]` et
++     `in[Text over Xml]` utilisent un codec généré sans arbre, le codec d'arbre dérivé, ou le
++     codec généré avec une erreur de compilation là où aucun ne peut être généré.
 
-@ 0 1 0 1b67353132c5ec2e1ddcf30f1fe22e6f
-+     entry .countable   le given `Countable` : `scope.size` est le nombre de liaisons, et `scope.nil` indique s'il n'y en a aucune
+@ 0 3 0 16153d23fb1d03360ab4b6f9789bb19d
++       **Schémas.** `object Orders extends Xml.Provider(cp"/xsd/orders.xsd")` lit un XML Schema à
++       la compilation, et `Orders.record(xml)` est un enregistrement comportant un membre typé par
++       élément enfant et par attribut de la racine du schéma.
 
-@ 0 4 0 0400eac90bba528517f0210667e4bb3e
-+       Deux `Xml.Element` sont égaux quel que soit l'ordre dans lequel leurs attributs ont
-+       été écrits ; l'itération (`keys`, `values`, `iterator`, `eachPair`, `to[List]`)
-+       suit l'ordre du document. Un `Attributes` s'inspecte sous la forme `xml{id="x",
-+       class="y"}`, tels que les attributs apparaîtraient dans une balise ouvrante.
+@ 0 4 0 01ea75f3554d12a91e45cf407388d2f2
++       detail
++           Pour les balises typées : `element.href` lit l'attribut `href`, à condition qu'un
++           `"href" is Xml.XmlAttribute on element.Topic in element.Form` soit dans la portée,
++           si bien qu'un attribut mal orthographié ou inapplicable est une erreur de
++           compilation. Le résultat est un `Optional[Text]`.
+
+@ 0 1 0 06c9443445a55c8d0617f963974b0370
++   entry .fieldSequence
++     info
++         le `Xml.Field` d'une `Sequence[T]`, comme `.fieldCollection`
+
+@ 0 2 0 14f56af80b70b55c0e6502cb8beb341f
++         L'afficheur est généré à la compilation pour un enregistrement sans annotations `@name`
++         ni `@attribute` et sans espace de noms ; les autres enregistrements s'affichent au
++         travers de l'arbre.
+
+@ 0 1 0 1066fdaa47fc105f1b36b086c6293115
++   entry #Provider
++     info
++         un fournisseur de types construit sur un XML Schema : des enregistrements typés issus de
++         documents conformes, vérifiés à la compilation
+
+@ 0 1 0 05112ef37c611b61086e1f0b872da650
++       xp"/root/child".encode         // t"/root/child"
+
+@ 0 1 0 0d5585f21093ff881d1af93728da3c8d
++ entry .detectables   les givens `Detectable` qui reconnaissent un contenu comme du XML d'après son début
+
+% 1 1 0 088b50680a274e9d13a20bf2c69836a9
+
+@ 0 4 0 1f4de044025b5a8f139994144c762357
++       Dans `xylophone.http`. Une déclaration XML est facultative ; une correspondance est donc plausible
++       plutôt que certaine. S'importe par son nom : `import detectables.xmlDetectable`.
++   entry .xmlDetectable   `"application/xml" is Detectable` : un contenu dont le premier octet après les blancs est `<`
++   entry .textXmlDetectable   `"text/xml" is Detectable` : un contenu dont le premier octet après les blancs est `<`
+
+@ 0 1 0 1c67cbf183ae251215a93018a10c28a0
++ entry .equalities   une autre manière de comparer deux valeurs `Xml`, un given à importer par son nom
+
+% 1 1 0 07518ee5ab0aa9920a16874b562793c2
+
+@ 0 3 0 143dbf6d867c0a1d16677e5f8e647591
++       Sans import, deux éléments sont égaux quel que soit l'ordre dans lequel leurs attributs ont été
++       écrits, et un fragment d'un seul nœud est égal à ce nœud.
++   entry .representationalXmlEquality   `Xml is Discernible` par représentation : les attributs dans l'ordre, la portée d'un élément, et un fragment d'un seul nœud distinct du nœud

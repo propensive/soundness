@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 01647652fcb9e11d0b1e848367da3a59
++ column  段階
++ column  選択するもの
++ row  `_.opening` のようなフィールド名  そのフィールド
++ row  `(Prim)` または任意の序数  一つの要素
++ row  `(Each)`  すべての要素
++ row  `(key)`  `Map` の中の、あるキーの値。`linearEdit` が必要である
++ row  `(Filter[T](predicate))`  述語に一致する要素

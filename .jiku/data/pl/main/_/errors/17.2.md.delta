@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 184bfc3e16dae1ea15b39423322c20bb
++ Zgłaszany w czasie kompilacji przez makro `functor` biblioteki Mercator, gdy typ docelowy ma
++ więcej niż jedno przeciążenie `map`, a makro nie potrafi wybrać między nimi.

@@ -1,41 +1,65 @@
 jiku 2 language
 
-@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
-+ entry .Chain   la secuencia diferida opaca `proscenium.Chain`, con su objeto compañero como valor estable
-+     `type Chain[+element] = proscenium.Chain[element]` y `val Chain = proscenium.Chain`: la
-+     secuencia diferida propia de Proscenium, reenviada como alias y como `val` estable por los
-+     mismos motivos que `List`. Sus `keep` y `skip` diferidos viven en su objeto compañero, y los
-+     propios `keep` y `skip` del paraguas tienen una forma tal que un receptor `Chain` sigue
-+     llegando a ellos.
+@ 0 15 0 0d1238971079bbc6056f44c3efdb1897
++     column  Nombre
++     column  En el paraguas
++     column  Al otro se llega como
++     row  `Channel`  el de anticipation (canales de píxel)  `perihelion.Websocket.Channel` (el de un WebSocket)
++     row  `Completion`, `Completions`  el de exoskeleton  `harlequin.Completion`, `prophesy.Completion`
++     row  `Fragment`  el de honeycomb  `harlequin.Fragment`
++     row  `Descriptor`  el OCI de embarcadero  `hallucination.Descriptor`
++     row  `Diagnostic`  el de harlequin  `frontier.Diagnostic`
++     row  `Message`  el de fulminate  `perihelion.Websocket.Message` (una trama WebSocket)
++     row  `Tag`  la etiqueta HTML de honeycomb  `probably.Tag`, `xylophone.Tag`
++     row  `Attributive`, `Renderable`  los de honeycomb  `xylophone.Attributive`, `xylophone.Renderable`
++     row  `Classfile`  el de mandible  `degustation.Classfile`
++     row  `as`  la decodificación de distillate  `scintillate.as` (el cuerpo de una petición)
++     row  `teletype`  la representación de escapade  `delicious.teletype`
++     row  `Kelvin(…)` como `apply`  el `apply` de desindexación de rudiments  `import quantitative.*`
 
-@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
-+ entry .dispose   `handle.dispose()`: libera un descriptor de recurso WIT, en código compilado a Wasm
-+     Una extensión inline sobre `xenophile.Wasm.Handle`, solo en el componente `wasm` de
-+     xenophile. Se expande a `Wasm.Invoke.dispose`, que emite la importación `[resource-drop]` del
-+     Component Model del recurso; como `invoke`, es un `inline` simple para que la importación se
-+     materialice en el punto de invocación enlazado con Wasm, aguas abajo. Un programa debe
-+     liberar cada descriptor que obtiene cuando termina con él, normalmente en un `finally`.
+@ 0 15 0 054a302c2f194bf40956bb8236965f2e
++     - un `export` de una extensión *sobrecargada* reenvía solo una sobrecarga, así que `thru`,
++       `till`, `tabulate` y el `each` de intervalos se declaran aquí, con todas las sobrecargas
++       en una misma unidad de compilación;
++     - una extensión cuya evidencia de clase de tipos es una cláusula `using` inicial dependiente
++       (el grupo de desindexación `apply`, `at`, `defines`, `confine`, `pick`, `unsafeAttested`,
++       junto con `define`, `omit`, `keep` y `skip`) necesita esa cláusula para que una
++       convocatoria fallida descarte el candidato, y un reenviador no puede llevarla;
++     - un reenviador pierde un refinamiento anotado con capturas, así que `via` y `accepting` de
++       zephyrine, `throwUnsafely` de contingency y los cuatro givens `httpServers` de scintillate
++       se escriben completos con sus conjuntos de captura;
++     - un `export` de un objeto es un `def`, un prefijo inestable a través del cual un tipo opaco
++       es transparente, así que los objetos compañeros de las colecciones se reenvían como `val` estables
++       junto a alias de tipo parametrizados (`List`, `Sequence`, `Set`, `Map`, `Chain`, `Ledger`, `Array`);
++     - un `export` de una case class trae su proxy de constructor, un término, así que `assign` y
++       `attribute` son solo alias de tipo, y dejan los nombres de término a anamnesis y galilei.
 
-@ 0 3 0 02310577204d999e1e8dc1c15354b2ac
-+ entry .supervisors   el supervisor global de parasite, como given que se importa por nombre
-+     Un objeto que reenvía `parasite.supervisors.globalSupervisor`, el `Supervisor.Platform` como
-+     given `Supervisor`, para el código que necesita directamente un supervisor en lugar de un
+@ 0 5 0 1a9345b1bc3aac3218e70b161a8e9efc
++ entry .Sequence   la secuencia indexada opaca `proscenium.Sequence`, con su objeto compañero como valor estable
++     `type Sequence[+element] = proscenium.Sequence[element]` y `val Sequence =
++     proscenium.Sequence`: un árbol inmutable tras un tipo opaco, tal como lo describe la página
++     de proscenium. Se reenvía como alias parametrizado y como `val` estable por los mismos motivos
++     que `List`.
 
-@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
-+   entry .throwUnsafely   lanza todo error como una excepción corriente, sin requerir ninguna capacidad
-+       Un `Tactic.Throw[Hazard]^{}` puro que delega en `contingency.strategies.throwUnsafely`, de
-+       modo que por contravarianza satisface a la vez toda `Tactic[error]`. Es un given que delega
-+       y no un reenviador de exportación: un reenviador es un método, y el nombre en el paraguas de
-+       un given de valor acabaría en el conjunto de captura de toda instancia `^{tactic}` convocada
-+       a través de él, donde un método no es una referencia de captura válida. Conviene a los
-+       scripts y a la capa más externa de un programa; una biblioteca debe indicar en cambio qué
-+       lanza.
+@ 0 6 0 09353f13d26b864702ac4c136ab6f7cc
++ entry .define   `xs.define(index, value)`: una copia de un contenedor con una posición o una clave establecida
++     A través de la instancia `Definable` del receptor: `xs.define(Sec, 9)` sobre una `Sequence`,
++     `map.define(key, value)` sobre un `Map`. Los ordinales fuera de rango dejan el contenedor sin
++     cambios, y una clave ausente añade una entrada. Declarado de nuevo en el paraguas porque su
++     evidencia es una cláusula `using` inicial dependiente. Un `Map` se copia entero, así que
++     definir una clave de uno necesita `dysasymptotics.linearEdit`.
 
-@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
-+       El paquete de elección `httpServers` del paraguas: qué servidor responde a
-+       `tcp"8080".serve[Http]` se elige importando uno de estos por nombre. Los cuatro se declaran
-+       aquí como reenviadores escritos a mano a `scintillate.httpServers`, porque un reenviador
-+       `export` sintetizado pierde los tipos de refinamiento anotados con capturas de los givens.
-+       Cada uno tiene el tipo `scintillate.httpServers.HttpdFor[port]` para un puerto 80, 443,
-+       8080 u 8000, captura la `Tactic[Httpd.Error]` y el `Monitor` que se le dan, y necesita en el
-+       ámbito una `Probate`, un `Httpd.Event is Loggable` y una `Httpd.ErrorPage`.
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 4 0 0b0f8f76566d470f00da7c1ce0d7229d
++ entry .omit   `xs.omit(index)`: una copia de un contenedor sin una clave o una posición
++     A través de la instancia `Omissible` del receptor: `map.omit(key)` elimina una entrada, y una
++     clave ausente deja el mapa como estaba. Declarado de nuevo en el paraguas porque su evidencia
++     es una cláusula `using` inicial dependiente. Necesita `dysasymptotics.linearEdit`.
+
+@ 0 5 0 1a45b52b3a9c9fb613259d7ace7c0226
++ entry .threads   los modelos de hilos de parasite, cada uno un given `Threading` que se importa por nombre
++     Un objeto de reenviadores a `parasite.threads`: `platformThreads`, `virtualThreads`,
++     `adaptiveThreads`, `pooledThreads`, `stackThreads` y `javascriptThreads`, documentados en la página de
++     parasite. Es un objeto, no un paquete, como lo es el propio de parasite: sus givens son
++     capacidades, que deben vivir en un objeto.

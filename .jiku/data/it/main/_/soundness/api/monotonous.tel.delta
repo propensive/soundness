@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 3 0 061f4b5db43f26620f8bb2e80f35d5ad
++     La libreria è l'unico source set `monotonous.core`, che compila per la JVM, Scala.js e Scala
++     Native. Tutto è esportato nel modulo ombrello `soundness`, e i suoi package `alphabets` e
++     `performanceTuning` si fondono con quelli dell'ombrello stesso.
+
+@ 0 23 0 1010c495b574fb4b08a0ac628624c26b
++   entry .serialization     fa scorrere i byte attraverso un alfabeto come stadio, producendo testo
++       Il given `Ductile` che permette a `via(alphabet)` di serializzare uno
++       `Stream[Data] over Credit` in uno `Stream[Text] over Credit`. La domanda viene tradotta con
++       l'aritmetica esatta della base, per cui una richiesta a valle di 1024 caratteri
++       esadecimali chiede a monte 512 byte; il padding, se l'alfabeto lo prevede, viene scritto
++       quando lo stream termina.
++   entry .deserialization   fa scorrere il testo attraverso un alfabeto come stadio, producendo byte
++       Il given `Ductile` che permette a `via(alphabet)` di deserializzare uno
++       `Stream[Text] over Credit` in uno `Stream[Data] over Credit`. Richiede una
++       `Tactic[Serialization.Error]`, sollevato per un carattere che non è nell'alfabeto, e
++       l'istanza cattura quella tattica. I gruppi e il padding divisi tra chunk vengono riportati.
++   entry .apply        `Alphabet("…", padding)`: un alfabeto da un letterale stringa, con dimensione e caratteri controllati a tempo di compilazione
++       Un terzo argomento fornisce la `#tolerance`. La codifica viene presa dal tipo atteso,
++       oppure scritta come `Alphabet[Hex]("…", false)`.
++   entry #chars        i caratteri della codifica in ordine di valore, poi il carattere di padding se presente
++   entry #bits         i bit che porta ciascun carattere, dalla codifica: 4 per `Hex`, 6 per `Base64`
++   entry #padding      se l'output viene completato fino a un gruppo intero con l'ultimo carattere di `#chars`
++   entry #tolerance    ulteriori caratteri accettati in deserializzazione, associati ai valori che rappresentano
++       Vuota per un alfabeto rigoroso. Per uno tollerante, di solito l'inverso dell'alfabeto
++       rigoroso dell'altra forma, maiuscola o minuscola, come quella di `hexUpperCase` è
++       `hexStrictLowerCase.inverse`.
++   entry #apply        il carattere per un valore, a partire da zero
++   entry #invert       il valore di un carattere, o un `Serialization.Error` alla posizione data
++       `alphabet.invert(position, char)` cerca il carattere in `#inversions`; uno senza valore
++       solleva `Serialization.Error(position, char)`, per cui richiede una
+
+@ 0 32 0 1dd4a0833c594f5811ba2668c198589a
++   entry .binaryStandard               binario: `0` e `1`
++   entry .quaternaryStandard           base quattro: `0123`
++   entry .quaternaryDnaNucleotide      base quattro come nucleotidi del DNA: `ATCG`
++   entry .octalStandard                ottale: le cifre da `0` a `7`, senza padding
++   entry .hexStrictUpperCase           esadecimale in maiuscolo, che legge solo il maiuscolo
++   entry .hexStrictLowerCase           esadecimale in minuscolo, che legge solo il minuscolo
++   entry .hexUpperCase                 esadecimale in maiuscolo, che legge sia il maiuscolo sia il minuscolo
++   entry .hexLowerCase                 esadecimale in minuscolo, che legge sia il maiuscolo sia il minuscolo
++   entry .hexBioctal                   esadecimale «bioctal», con le cifre `01234567` e le lettere `cjzwfsbv`
++   entry .base32StrictUpperCase        Base32 di RFC 4648 in maiuscolo, con padding, che legge solo il maiuscolo
++   entry .base32StrictLowerCase        Base32 di RFC 4648 in minuscolo, con padding, che legge solo il minuscolo
++   entry .base32UpperCase              Base32 di RFC 4648 in maiuscolo, con padding, che legge sia il maiuscolo sia il minuscolo
++   entry .base32LowerCase              Base32 di RFC 4648 in minuscolo, con padding, che legge sia il maiuscolo sia il minuscolo
++   entry .base32ExtendedHexUpperCase   «base32hex» di RFC 4648 (`0`–`9`, `A`–`V`) in maiuscolo, con padding
++       Scrive in maiuscolo, e legge sia il maiuscolo sia il minuscolo.
++   entry .base32ExtendedHexLowerCase   «base32hex» di RFC 4648 (`0`–`9`, `a`–`v`) in minuscolo, con padding
++       Scrive in minuscolo, e legge sia il maiuscolo sia il minuscolo.
++   entry .base32ZBase32                z-base-32, l'ordinamento pensato per le persone, con padding
++   entry .base32ZBase32Unpadded        z-base-32, senza padding
++   entry .base32Geohash                l'alfabeto Geohash, senza padding
++   entry .base32WordSafe               l'alfabeto word-safe, che evita di formare parole, senza padding
++   entry .base32Crockford              il Base32 di Crockford, senza padding, che legge `O` come `0`, `I` e `L` come `1`, sia in maiuscolo sia in minuscolo
++   entry .base64Standard               Base64 di RFC 4648, con `+` e `/`, con padding `=`
++   entry .base64Unpadded               Base64 di RFC 4648, con `+` e `/`, senza padding
++   entry .base64Url                    Base64 sicuro per URL e nomi di file, con `-` e `_`, senza padding
++   entry .base64Xml                    Base64 per i nomi XML, con `+` e `-`, con padding `.`
++   entry .base64Imap                   il Base64 modificato dei nomi delle caselle IMAP, con `+` e `,`, senza padding
++   entry .base64Yui                    il Base64 della libreria YUI, con `.` e `_`, senza padding
++   entry .base64Radix64                il Radix-64 di OpenPGP, l'alfabeto standard, con padding `=`
++   entry .base64Bcrypt                 il Base64 di bcrypt, con `.` e `/` per primi, senza padding
++   entry .base64Sasl                   il Base64 di SASL, con `+` e `,`, senza padding
++   entry .base64Uuencoding             i caratteri di uuencoding, un backtick e poi da `!` a `_`, senza padding

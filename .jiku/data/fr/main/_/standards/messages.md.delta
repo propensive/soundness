@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 10 0 09e45eb341693e7713d33e4369a4152b
++ column  Formule
++ column  Pour
++ column  Exemple
++ row  *is not a valid X*  une valeur qui ne s'analyse pas comme un X  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  une valeur qui s'analyse mais n'appartient pas à l'ensemble
++ row  *could not* + verbe  une opération qui a échoué dans l'environnement (réseau, système de fichiers, processus)  `could not list the releases of $repository`
++ row  *cannot* + verbe  une demande que la bibliothèque refuse par construction  `a command cannot end with an escape character`
++ row  *has no X*  une partie manquante  `the JAR has no manifest`
++ row  *already has X*  une partie en conflit
++ row  *must*  uniquement une règle que le lecteur peut satisfaire en modifiant son entrée  `a hexadecimal value must have an even number of digits`
+
+@ 0 13 0 1bbb5ef2e42ab185190902507fa1ac20
++ - Interpoler la valeur typée, et non son rendu : `m"…$path…"`, et non `m"…${path.show}…"`.
++   L'instance de `Path` décide de la manière dont un chemin se lit dans la prose, et tous les
++   messages qui concernent des chemins concordent.
++ - Donner à un type qui apparaît dans les messages une instance `Communicable` dans son
++   compagnon, généralement dérivée de son instance `Textualizable` ou `Showable` ; ne pas faire
++   le rendu à la main au site d'appel.
++ - Le texte qui peut être vide ou complété d'espaces est mis entre guillemets par l'instance de
++   `Text` (`“ ”`), de sorte qu'une valeur absente ou faite d'espaces soit visible ; ne jamais
++   ajouter ses propres guillemets autour d'un `Text` interpolé.
++ - Une liste de messages est une liste, et non une chaîne jointe : `List[Message]` s'affiche en
++   puces, une par ligne. Ne pas joindre les messages par des virgules avec `join`.
++ - Les diagnostics de compilation levés par une macro portent leur code d'éclair dans le préfixe
++   standard (`m"${bolt.label} $message"`) ; le corps du message suit cette norme sans
++   changement.

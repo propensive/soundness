@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 11 0 0f94398b6f18ebc811c165d8a54b5e33
++       Das Ergebnis der erkennenden Überladung ist ein einfaches `Raster` ohne Form-Phantom: Das
++       Format ist eine Tatsache zur Laufzeit, daher muss dem Raster mit `to[Png]` eines gegeben
++       werden, bevor es geschrieben wird.
++   entry .streamable   schreibt ein `Raster in <format>` als die Bytes des Formats, als `raster.read[Data]`
++       Das given, das ein Raster mit Form-Phantom zu `Streamable by Data` macht: Das Lesen eines
++       `Raster in Png` als `Data` kodiert es über den Codec von `Png`, und dasselbe Raster, über `to[Jpeg]`
++       gelesen, wird als JPEG kodiert. Es braucht ein `<format> is Rasterizable` im Geltungsbereich, das das
++       Begleitobjekt jedes Formats liefert, sodass kein Import nötig ist; ein Raster ohne Form-Phantom kann
++       erst geschrieben werden, wenn `to[Format]` ihm eines gibt. Die kodierte Form ist 8-Bit-Truecolor, mit
++       Alpha, wo sowohl das Layout des Rasters als auch das Format (`Rasterizable#alpha`) es tragen; JPEG
++       und BMP verwerfen Alpha, und GIF quantisiert auf eine Palette mit 256 Farben.
+
+@ 0 25 0 1cd1dfc13482d79b02c20525d99d9745
++   entry #name   der Name des Formats, wie `javax.imageio` ihn kennt: `PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`
++       Wird in der Meldung von `Raster.Error` verwendet und auf der JVM, um Leser und Schreiber von
++       `javax.imageio` auszuwählen.
++   entry #mediaType   der Medientyp des Formats: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/bmp`
++       Das, als was ein `Raster in <format>` ausgeliefert wird, wenn es ein HTTP-Body ist.
++   entry #alpha   ob die kodierte Form einen Alphakanal tragen kann
++       `true` für PNG, GIF und WebP; `false` für JPEG und BMP, deren Encoder das Alpha eines Rasters
++       verwerfen. Ein Format, das Alpha tragen kann, schreibt es nur, wenn auch das Layout des Rasters
++       einen Alphakanal hat.
++   entry #decode   dekodiert Bytes in diesem Format zu einem `Raster` und löst bei einem Fehlschlag `Raster.Error` aus
++       Der rohe Einstieg in den Codec: die Bytes des ganzen Bildes zu einem Raster mit einem
++       Acht-Bit-Layout `Rgb` oder `Rgba`. Braucht eine `Tactic[Raster.Error]`. `data.read[Raster in Png]`
++       ist der übliche Weg dorthin; `#read` ist dasselbe für jede streambare Quelle.
++   entry #encode   kodiert ein Raster, unabhängig von seinem Layout, als die Bytes dieses Formats
++       Jedes Raster wird beim Hinausschreiben auf Acht-Bit-Truecolor
++       skaliert, mit Alpha, wo Format und Layout es beide haben.
++       `raster.to[Png].read[Data]` ist der übliche Weg dorthin.
++   entry #sniff   ob die Daten mit den magischen Bytes dieses Formats beginnen
++       Liest nur die ersten paar Bytes und dekodiert nicht: `Png().sniff(jpegBytes)` ist `false`, und
++       `Png().sniff(truncatedPng)` kann `true` sein. `Raster.Formats#recognise` fragt jeden
++       Kandidaten der Reihe nach.
++   entry #read   liest eine beliebige streambare Quelle als `Raster in <this format>`
++       `Png().read(file)` liest für jede Quelle, die `Streamable by Data` ist, diese vollständig und
++       dekodiert sie mit `#decode`, wobei das Ergebnis als `Raster in Png` typisiert wird. Braucht eine
++       `Tactic[Raster.Error]`. Das given `Raster.aggregable` ruft dies für `source.read[Raster in Png]` auf.
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       Auf der JVM dekodiert und kodiert `hallucination.png` über `javax.imageio`. Auf Scala.js und
++       WASI verwendet es seinen reinen Scala-Codec, über `Zlib` von Pneumatic: Das Dekodieren deckt
++       jeden kritischen Chunk und Farbtyp ab (Graustufen, Truecolor, Palette, mit und ohne Alpha),
++       Bittiefen von 1 bis 16 (16-Bit-Samples werden auf ihr höherwertiges Byte reduziert), alle fünf
++       Filter, `tRNS`-Transparenz und Adam7-Interlacing und prüft die CRC jedes Chunks, wobei es bei
++       einer Abweichung `Raster.Error` mit dem Grund `BadCrc` auslöst; das Kodieren schreibt
++       Acht-Bit-Truecolor, mit Alpha, wenn das Layout des Rasters es hat, und wählt den Filter jeder
++       Scanline nach der kleinsten Summe absoluter Differenzen. Die beiden Implementierungen stimmen
++       Pixel für Pixel überein.

@@ -1,5 +1,60 @@
 jiku 2 language
 
-!     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
-@ 0 1 0 12865a1017cc09891c77b1812defc797
-+     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
+@ 0 8 0 1d2c9b59d8f2a6b60e6f82ba124afd82
++     La biblioteca es un único conjunto de fuentes, `iridescence.core`, que depende de los tipos
++     `Chroma`, `Chromatic` y `Channel` de anticipation y del `Angle` de hypotenuse y geodesy, y compila
++     para la JVM, Scala.js y Scala Native (`Palette#selectDynamic` usa reflexión, de la que carece
++     Native; los papeles con nombre son métodos corrientes). Todo salvo los traits de `palettes` se
++     exporta al paraguas `soundness`, y los paquetes de elección `colorimetry`, `luminosity`, `mixing`
++     y `themes` se fusionan con los propios del paraguas: sus givens se importan por nombre, ya que
++     `import soundness.*` no importa givens, y cada uno selecciona una política —un iluminante, una
++     variante clara u oscura, un modo de fusión, un tema— que nunca debería ser implícita.
+
+@ 0 1 0 02c3594ef2cdad5d0b822259a231de67
++         label Un color en sRGB
+
+@ 0 18 0 05fb10dea22ea4871404ab4c2c3d70ee
++   entry .chromatic   todo color con conversión a `Srgb` es `Chromatic`: un `Chroma` de 24 bits para terminales e imágenes
++       Convierte a `Srgb` y escala cada canal a `0`–`255`, truncando (`0.5` es `127`). Esto es
++       lo que permite a `e"${WebColors.Red}(text)"` colorear el texto del terminal, y a
++       `Fg(WebColors.Red)` aceptar directamente un color. `Pixel#chroma`, en cambio, redondea,
++       así que un color empaquetado y desempaquetado puede diferir de este en uno en algún canal.
++   entry .multiplicable   `parts*color` para un `Double`: un `Daub` de ese número de partes del color
++       La instancia `Multiplicable` está aquí y no en el objeto compañero de `Daub` porque
++       `Daub` solo aparece en el resultado: el ámbito implícito de `0.5*WebColors.Red` se
++       construye a partir de `Double` y del tipo del color. Un `Color in Srgb` y un `Srgb`
++       corriente se elevan ambos al mismo `Daub[Srgb]`, así que se pueden sumar entre sí.
++   entry .wholeMultiplicable   `parts*color` para un `Int`: un `Daub` de ese número de partes del color
++       `5*WebColors.Red` son cinco partes de rojo. Las partes solo importan cuando se suman daubs.
++   entry #Form   el propio modelo del color: `Srgb` para un `Srgb`, y así sucesivamente
++   entry #to   el color convertido a otro modelo: `color.to[Cielab]`
++       Necesita una instancia `Form is Perceptual in Model`, que los objetos compañeros proporcionan
++       para las parejas enumeradas en `Color`, y, con `Xyz` o `Cielab` como origen o destino (salvo de
++       `Xyz` a `Srgb`), una `Colorimetry` en el ámbito. Convertir un color a su propio modelo es la
++       identidad. El resultado es el tipo concreto del destino, así que `to[Hsl].rotate(…)` se encadena.
+
+% 0 1 0 13e9d51f872cc51e0ab25a948659a833
+
+% 0 1 0 119131425a3b54da125752bf50e6c728
+
+% 0 1 0 0fe467ac745293850655a0810727fe72
+
+@ 0 5 0 186e0236ba6db9ac0fc32f3f2b29d1e0
++       La paleta de Ethan Schoonover: ocho acentos (`red`, `yellow`, `blue`, `green`, `orange`,
++       `cyan`, `magenta`, `violet`) y ocho monotonos desde `base03`, el más oscuro, hasta `base3`, el
++       más claro. El trait deja abstractos `luminosity`, `background` y `foreground`;
++       `themes.solarizedTheme` lo completa a partir del `Brightness` del ámbito, con `base3` sobre
++       `base03` para la variante oscura y al revés para la clara.
+
+@ 0 3 0 1c105200f2dd8bc01fd0564e3903d770
++   entry .solarizedTheme   Solarized, en la variante oscura o clara que selecciona el `Brightness` del ámbito
++       Necesita un given `Brightness` —`luminosity.darkBrightness` o `luminosity.lightBrightness`— y
++       su tipo es `Theme`, así que los dieciséis colores con nombre no son accesibles a través de él.
+
+% 0 1 0 0e105bf90a426fa60d8de8d3d8195357
+
+% 0 2 0 14d92c2e11f9c8c3008d791296439534
+
+% 0 1 0 12865a1017cc09891c77b1812defc797
+
+% 0 1 0 06001475530f07700cba1d663b748e3e

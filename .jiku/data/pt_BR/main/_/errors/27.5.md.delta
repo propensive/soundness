@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 09010d72b41aef0b0639c4c3704c1ba5
++ Lançado em tempo de compilação pela macro de literal `bin"…"` do Hypotenuse quando
++ o número de bits do literal não é uma das larguras suportadas.

@@ -1,0 +1,60 @@
+jiku 2 language
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 5 1 0 168191762533feab1a70bc68d9da5137
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 4 1 0 17d7ab82414dd9fa079ef730a91e0b98
+
+% 4 1 0 11f443a363825e2c133553a7426d97f9
+
+% 4 1 0 0f7933ab43d2860805ef7209b49a662c
+
+% 4 1 0 0e44240b612ac74e0d760af93d6ce428
+
+@ 0 13 0 1ce4f3b6d72897800e8719a6f0a997c7
++   entry .teletypeable   바이트코드를 색이 입혀진 테이블로 렌더링함: 소스 줄, 오프셋, 연산 코드, 스택
++       `BytecodePalette`가 필요한 `Teletypeable` given입니다. 명령어마다 한 행으로, 명령어가
++       줄을 시작하는 곳에서는 소스 파일과 줄(팔레트의 `bytecode`와 `sourceCode` 색상), 아래
++       첨자로 쓴 바이트 오프셋, `Opcode#cost`에 따라 색이 입혀진 연산 코드, 그리고 팔레트의
++       `outline` 색상으로 테두리를 두른 시뮬레이션된 스택을 보여 줍니다. 테이블은 160열에
++       맞춰 배치됩니다.
++   entry .printable   바이트코드 목록을 출력함, `Printable`로
++       출력되는 터미널에 맞춰 `.teletypeable`의 테이블을 렌더링하며, `BytecodePalette`가
++       필요합니다.
++   entry .stack   시뮬레이션된 피연산자 스택 `List[Bytecode.Frame]`을 한 줄로 렌더링함
++       스택에 대한 `Teletypeable` given으로, `BytecodePalette`가 필요합니다. 프레임은 아래부터
++       표시되며, `┊`로 구분되고 팔레트의 `outline` 색상으로 된 `┃`로 테두리가 둘립니다.
++   entry .Frame   피연산자 스택의 슬롯 하나 또는 검증 타입 하나: 원시 타입, 참조, 배열
+
+@ 0 27 0 02e624c2ee7ff271064cb484d287aa79
++         오류 `↯/s.88.3`, _the bytecode could not be extracted because …_로, `#reason`을
++         가집니다. 스테이징 컴파일러가 읽을 클래스 파일을 남기지 않았으면 `ClassfileMissing`
++         (1, _the generated classfile could not be opened_)이고, 파일이 잘렸거나 그 안에서
++         생성된 메서드를 찾지 못했으면 `ClassfileUnreadable`(2, _the
++         generated classfile could not be read_)입니다. `disassemble`에는 스코프에
++         `Tactic[Bytecode.Error]`가 필요합니다.
++     entry .Reason   추출이 실패한 이유: `ClassfileMissing` 또는 `ClassfileUnreadable`
++         `number`가 오류의 하위 번호인 `Clarification`입니다. `ClassfileMissing`은 `1`,
++         `ClassfileUnreadable`은 `2`입니다.
++     entry .communicable   `Reason`을 오류가 포함하는 메시지로 렌더링함
++     entry #reason   사유
++   entry #sourceFile   기록되어 있다면, 메서드의 클래스가 컴파일된 소스 파일의 이름
++   entry #instructions   코드 순서대로의 메서드 명령어들
++   entry #maxStack   메서드가 선언한 최대 피연산자 스택 깊이
++   entry #maxLocals   메서드가 선언한 지역 변수 슬롯 수
++   entry #embed   코드가 `Codepoint`에 작성된 것처럼 목록의 줄 번호를 그곳으로 이동함
++       `bytecode.embed(codepoint)`는 모든 명령어의 `line`에 코드포인트의 줄(에서 1을 뺀 값)을
++       더하고, `sourceFile`을 코드포인트 소스 경로의 마지막 세그먼트로 바꿉니다.
++       `disassemble`은 이를 사용하여, 임시 파일에서 컴파일된 블록의 바이트코드가 블록이 작성된
++       파일과 줄을 기준으로 보고되게 합니다.
++   entry #linearize   호출을 따라 호출 대상의 바이트코드로 들어감, 깊이와 길이에 제한을 두고
++       `bytecode.linearize(resolver, maxDepth, maxInstructions)`는 명령어를 따라가면서, 각
++       `Invokestatic`과, `#effectivelyStaticCalls`가 알려진 클래스로 디스패치됨을 보인 각
++       `Invokevirtual`이나 `Invokeinterface`에서 `resolver(owner,
++       method, descriptor)`에 호출 대상의 `Bytecode`를 요청하고, 그 명령어들을 호출 명령어 뒤
++       제자리에 한 단계 더 깊게 나열합니다. 리졸버는 찾을 수 없는 메서드에 대해 `Unset`을
++       반환하며, 그러면 호출만 단독으로 나열됩니다. `maxDepth`(기본값 `3`)는 중첩을,
++       `maxInstructions`(기본값 `1000`)는 목록의 전체 길이를 제한합니다.

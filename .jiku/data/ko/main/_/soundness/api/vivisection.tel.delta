@@ -1,35 +1,22 @@
 jiku 2 language
 
-@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
-+     이름 하나는 일부러 내보내지 *않습니다*. `Variable`은 `soundness`에 두기에는 너무 일반적인
-+     단어이기 때문입니다. 디버거 변수는 `vivisection.Variable`로 접근합니다.
+@ 0 14 0 0cb968ec497c33750376b08aedb15104
++ entry .ObjectId   JDWP 객체 식별자: `Jdwp.Ref[Jdwp.Ref.Object]`
++     VM이 내주는 모든 식별자는 팬텀 종류로 태그된 `Jdwp.Ref`이므로, 아홉 개의 별칭은 컴파일
++     타임에는 서로 구별되고 런타임에는 비용이 없습니다. JDWP에서는 스레드, 스레드 그룹, 문자열,
++     클래스 로더가 모두 객체*이므로* `ThreadId`, `ThreadGroupId`, `StringId`,
++     `ClassLoaderId`는 `ObjectId`로 넓혀지지만, `ReferenceTypeId`, `MethodId`, `FieldId`,
++     `FrameId`는 그렇지 않습니다. null 객체는 `Jdwp.Ref.empty`이며, `empty` 확장으로
++     검사합니다.
++ entry .ThreadId   스레드의 식별자: `Jdwp.Ref[Jdwp.Ref.Thread]`, `ObjectId`로 넓혀짐
++ entry .ThreadGroupId   스레드 그룹의 식별자: `Jdwp.Ref[Jdwp.Ref.Group]`, `ObjectId`로 넓혀짐
++ entry .StringId   문자열 객체의 식별자: `Jdwp.Ref[Jdwp.Ref.Str]`, `ObjectId`로 넓혀짐
++ entry .ClassLoaderId   클래스 로더의 식별자: `Jdwp.Ref[Jdwp.Ref.Loader]`, `ObjectId`로 넓혀짐
++ entry .ReferenceTypeId   클래스, 인터페이스, 배열 타입의 식별자: `Jdwp.Ref[Jdwp.Ref.Type]`
++ entry .MethodId   메서드의 식별자, 그 참조 타입 범위 안에서 유효함: `Jdwp.Ref[Jdwp.Ref.Method]`
++ entry .FieldId   필드의 식별자, 그 참조 타입 범위 안에서 유효함: `Jdwp.Ref[Jdwp.Ref.Field]`
++ entry .FrameId   스택 프레임의 식별자, 그 스레드가 일시 중단된 동안 유효함: `Jdwp.Ref[Jdwp.Ref.Frame]`
 
-@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
-+       `Variable`은 `soundness`에 두기에는 너무 일반적인 단어이므로 내보내지 않습니다.
-+       `vivisection.Variable`로 쓰십시오.
-
-!         `Ref[kind]` is a `Long` at runtime and a distinct type per `Ref.Kind` at compile time,
-!         so a `ThreadId` can never be passed where a `FieldId` is wanted, while the covariance
-!         in the kind lets a `ThreadId` widen to an `ObjectId`. `Ref(long)` makes one and
-!         `Ref.empty` is the null object (identifier zero); the extensions `long` and `empty` read
-!         one back. The wire width of each kind is negotiated per connection (`IdSizes`), which is
-!         why `Reader` and `Writer` are built with the sizes.
-!     entry .Kind   the root of the phantom kinds a reference may carry
-!     entry .Object   the kind of any object reference; `Thread`, `Group`, `Str` and `Loader` extend it
-!     entry .Thread   the kind of a thread reference
-!     entry .Group   the kind of a thread-group reference
-!     entry .Str   the kind of a string reference
-!     entry .Loader   the kind of a class-loader reference
-!     entry .Type   the kind of a reference-type (class, interface or array type) identifier
-!     entry .Method   the kind of a method identifier
-!     entry .Field   the kind of a field identifier
-!     entry .Frame   the kind of a frame identifier
-!     entry .apply   `Ref[kind](long)`: wraps an identifier the VM sent
-!     entry .empty   the null object, identifier zero, at any kind
-!     entry .showable   renders a reference as its decimal identifier
-!   entry .long   the identifier a reference wraps, as a `Long`; an extension on any `Ref`
-!   entry .empty   whether a reference is the null object (identifier zero); an extension on any `Ref`
-!   entry .IdSizes   the five negotiated identifier widths, in bytes, each 1 to 8
 @ 0 22 0 0c9a17ccca024fb6069e350b911c9afe
 +         `Ref[kind]`는 런타임에는 `Long`이고 컴파일 타임에는 `Ref.Kind`마다 별개의 타입이므로,
 +         `ThreadId`를 `FieldId`가 필요한 곳에 결코 넘길 수 없으며, 종류의 공변성 덕분에
@@ -53,3 +40,14 @@ jiku 2 language
 +   entry .long   참조가 감싸는 식별자, `Long`으로 나타냄; 모든 `Ref`에 대한 확장
 +   entry .empty   참조가 null 객체(식별자 0)인지 여부; 모든 `Ref`에 대한 확장
 +   entry .IdSizes   협상된 다섯 가지 식별자 너비, 바이트 단위, 각각 1에서 8
+
+@ 0 8 0 16ff3c8c24c11d6e0a2a3ba113bd9a23
++         기본 타입 값은 `OfByte`, `OfChar`, `OfDouble`, `OfFloat`, `OfInt`, `OfLong`,
++         `OfShort`, `OfBoolean`으로 즉시 디코딩됩니다. `Void`는 void 결과입니다.
++         `Reference(tag, id)`는 런타임 태그를 가진 식별자로 남아 `Halt`와
++         `Variable.Snapshot`이 해석합니다. `Halt#assign`은 변수의 소거된 타입의 `Value`를
++         받습니다.
++     entry .inspectable   기본 타입 값은 자기 표기로, 참조는 `tag＠id`로, null은 `null`로 렌더링함
++         `Inspectable`이 무공변이므로 열거형의 케이스 타입들에 대해 매개변수화됩니다. `Value`만을
++         위한 인스턴스로는 `OfInt`나 `Reference`를 다룰 수 없습니다.
++   entry .Modifier   이벤트 요청에 대한 제약, 각각 JDWP modkind를 가짐

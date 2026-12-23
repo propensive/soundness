@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 123b38d0a9dae5130f964683fa247d13
++     - `pneumatic.media` — gzip이나 XZ 스트림을 그것이 시작하는 바이트로 알아보는
++       `detectables.gzipDetectable`과 `detectables.xzDetectable`.
+
+% 0 1 0 013d97f764393dd81d3b147f41e5d171

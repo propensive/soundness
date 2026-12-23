@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1ebceeea04e6947b00480d6eba09df34
++       entry #number   o número do motivo, de 1 a 11, que o erro informa como o seu subnúmero
++       entry .communicable   renderiza cada motivo como a sua mensagem

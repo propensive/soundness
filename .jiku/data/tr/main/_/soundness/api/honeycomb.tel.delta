@@ -1,102 +1,223 @@
 jiku 2 language
 
-@ 0 33 0 05a71eecc698268e06e2d1be3acc15a6
-+         Saydam bir öğe — `<a>`, `<ins>`, `<del>`, `<map>`, `<object>` ve benzerleri —
-+         içerik modelini üst öğesinden alır; bu yüzden `A(Li("x"))`, `<li>`'nin konamayacağı bir `<div>`
-+         içine konamaz. `Html.Transparent#apply`, alt öğelerin etiketlerini sonucun
-+         `Topic`'i olarak kaydeder; böylece `A(Li("x"))` bir `Html.Element of "li"` olur ve
-+         tam olarak bir `<li>`'nin kabul edildiği yerde kabul edilir.
-+     entry #apply   verilen alt öğeleri içeren öğe; konusu onların etiketleri olur
-+   entry .name   biçimin adı, `HTML`; `Parse.Error` bunu böyle bildirir
-+       `Html` bir `zephyrine.Parse.Format`'tır; bu yüzden bir ayrıştırma hatası _the HTML was not valid at
-+       line 1, column 23 because the content ended while the tag `<ul>` was left open_ biçiminde okunur.
-+   entry .text   bir `Text`'i, metin içeriğinin kabul edildiği her yerde bir `Html of "#text"`'e dönüştürür
-+       `P(t"Hello")` ve `h"<p>$name</p>"` ifadelerinin, bir cümle içeriği öğesinin alt öğesinin
-+       beklendiği yerde bir `Text` almasını sağlayan `Conversion`: sonuç, konusu `"#text"`
-+       `Phrasing`'in bir üyesi olan bir `Html.Text`'tir. İçeriği `"#text"`'i dışlayan bir `<ul>`
-+       bunu reddeder.
-+   entry .string   bir `String`'i, metin içeriğinin kabul edildiği her yerde bir `Html of "#text"`'e dönüştürür
-+       `Html.text` gibidir, dize sabitleri için: `P("Hello world")`.
-+   entry .conversion3   `content` etiketi içerdiğinde bir `Html of label`'ı bir `Html of content`'e genişletir
-+       Bir `Html of "li"`'nin, bir `Html of "li" | "#text"`
-+       ya da bir `Html of Flow` beklenen yerde durmasını sağlayan `Conversion`: etiket daha geniş birleşimin bir üyesi olmalıdır.
-+   entry .comment   bir `Html.Comment`'i herhangi bir içerik türünden HTML'ye dönüştürür
-+       Bir yorum her yerde görünebilir; bu yüzden her içerik türü için `Html of content`'e
-+       dönüşür.
-+   entry .string2   bir `String`'i yabancı metne, `Html of "#foreign"`'a dönüştürür
-+       `Html.Element.foreign`'ın kurduğu biçimde, yabancı içerik (SVG, MathML) içindeki karakter verisi:
-+       `Html.Element.foreign(t"mi", attributes, "π")`.
-+   entry .renderable   `Renderable in content` olan herhangi bir değeri işlediği HTML'ye dönüştürür
-+       Kapsamda bir `List[Text] is Renderable in "li"` varken bir `List[Text]`, bir
-+       `Html of "li"`'nin kabul edildiği her yerde ona dönüşür — `Ul(items)`, `h"<ol>$items</ol>"` — ve
-+       kabul edilmediği yerde dönüşmez.
-+   entry .sequences   HTML'ye bir dönüşümü bir `List` üzerine yükseltir: `List[nodal]`'dan `List[html]`'e
-+       Bir `Conversion[nodal, html]` verildiğinde bir `List[nodal]`'ın her öğesini dönüştürür; böylece
-+       metinlerden ya da işlenebilir değerlerden oluşan bir liste, HTML listesi beklenen yerde HTML listesi olur.
-+   entry .Issue   ayrıştırıcının neyi yanlış bulduğu: HTML'den gelen bir `Parse.Error` içindeki neden
+@ 0 4 0 023ff9ef4596fbc703385bc86f1cb7d3
++     - `detectables` — `htmlDetectable`; bir `text/html` belgesini nasıl başladığından
++       tanır.
++     - `equalities` — `representationalHtmlEquality`; iki değeri temsil edildikleri biçimde
++       karşılaştırır.
 
-@ 0 4 0 02c2c6380e59784819b4a7eeca1ffada
-+         Her biri bir `describe` iletisi taşıyan `zephyrine.Parse.Format.Issue`'lardan oluşan bir enum;
-+         katı bir okumanın bildirdiği `Parse.Error(Html, position, issue)` içinde bir `Html.Position` ile taşınır.
-+         Durumlar: `BadInsertion` (_a value cannot be inserted into HTML at this point_; hiçbir
-+         değerin sığmadığı konumdaki bir `h"…"` yerleştirmesi); `ExpectedMore` (_the content ended
+@ 0 4 0 01ca02245d7f62250802f0fa74d9c900
++     `Attributes` dışında her şey `soundness` şemsiyesine dışa aktarılır ve her seçim paketi şemsiyenin aynı adlı
++     paketiyle birleşir. Düğüm türlerine `Html.Element`,
++     `Html.Fragment` vb. biçiminde erişilir: `import Html.*` önerilmez, çünkü
++     `anticipation.Text`'i `Html.Text` ile gölgeler.
 
-@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
-+         Bir HTML ayrıştırmasının `zephyrine.Parse.Format.Position`'ı: `line` ve `column` `Ordinal`'dır
-+         (dolayısıyla `line.n1` 1 tabanlı numaradır); `offset` ve `length` ise — kapsamı bilinen bir hatada
-+         ve `document.locate`'in döndürdüğü her konumda bulunur — kaynağın başından itibaren char sayar.
-+         Satırlar ve sütunlar kod noktası sayar; bu yüzden ASCII olmayan bir
-+         karakter bir sütundur; uzunluklar char sayar. Bir hatayla bildirilen sütun,
-+         okunacak bir sonraki karakterin sütunudur.
-+     entry #line   satır, bir `Ordinal` olarak
-+     entry #column   satırdaki sütun, kod noktası sayan bir `Ordinal` olarak
-+     entry #offset   biliniyorsa, kaynağın başından itibaren char uzaklığı
-+     entry #length   biliniyorsa, char cinsinden kapsam
-+     entry #describe   `Parse.Error`'ın bildirdiği biçimde `line 2, column 8`
-+     entry #span   satır kipinde bir `Span` olarak konum
-+   entry .PositionIndex   izlenen bir `load[Html]`'in belge üzerinde tuttuğu kaynak konumları kaydı
-+       Her öğe ve öznitelik için bir tane olmak üzere tanımlayıcılardan oluşan dondurulmuş bir dizi üzerinde
-+       bir opak tür; ayrıştırmadan sonra bitmiş ağaç dolaşılarak kurulur — HTML ağaç yapımı ataları
-+       çıkararak, yanlış yerleştirilmiş tablo içeriğini dışarı taşıyarak ve biçimlendirme öğelerini yeniden kurarak
-+       düğümleri yeniden sıralar; bu yüzden konumlar kaynak sırasıyla üretilemez. Yalnızca
-+       `parsing.trackPositions` altında üretilir, `Html.Provenance#positionIndex` içinde tutulur ve
-+       `document.locate(path)` tarafından `Html.positionable` aracılığıyla okunur; kendine ait
-+       herkese açık üyesi yoktur. Ayrıştırıcının çıkardığı bir öğe, onu doğuran belirteçte başlar ve
-+       hiçbir öznitelik konumu taşımaz.
-+   entry .Provenance   bir `Document[Html]`'in üst verisi: ayrıştırıldığı DOM ve konum dizini
+@ 0 5 0 1aebe885da696ad5066753cd2fd80e62
++   entry .textAttributive   bir `Text` her özniteliğin değeri olarak kabul edilir ve olduğu gibi yazılır
++       `[target] => Text is Attributive to target`: özniteliğin bildirilen türü ne olursa olsun
++       metin değiştirilmeden özniteliğin değeri olur. Kapsamdayken `src = t"x.jpg"`,
++       `width = t"64"` ve `colspan = t"2"` derlenir; yokken her biri
++       özniteliğin kendi türünden bir değer gerektirir.
 
-@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
-+       İki `Html.Element`, öznitelikleri hangi sırayla yazılmış olursa olsun eşittir;
-+       yineleme (`keys`, `iterator`, `each`, `to[List]`, `toMap`) belge sırasıyladır. Bir
-+       `Attributes`, öznitelikler bir başlangıç etiketinde görünecekleri gibi `html{class="a", hidden}`
-+       olarak incelenir.
+@ 0 4 0 0d73d3ed7a18b26e0d55a3e97634f06b
++ entry .detectables   içeriği nasıl başladığına göre `text/html` olarak tanır; adıyla içe aktarılacak bir given
++   entry .htmlDetectable   `"text/html" is Detectable`: büyük/küçük harf fark etmeksizin `<!doctype html` ya da `<html` ile başlayan içerik
++       Baştaki boşluklar atlanır. HTML için bu açılışların hiçbiri zorunlu değildir; dolayısıyla bir
++       eşleşme kesin değil, olasıdır.
 
-@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
-+         Birbirine geçmiş anahtarlardan ve isteğe bağlı değerlerden oluşan dondurulmuş bir dizi üzerindeki opak tür;
-+         yapıcıları, given'ları ve genişletmeleriyle. `honeycomb` paketi altındaki sayfası
-+         ayrıntılı açıklamayı içerir.
-+     entry .empty   hiç öznitelik yok
-+     entry .inspectable   öznitelikleri `html{class="a", hidden}` olarak işler
-+     entry .traversable   çiftler belge sırasıyla; böylece `attributes.to[List]` dönüşüm gerektirmez
-+     entry .apply   `Attributes(pairs*)` çiftlerden kurar; `attributes(key)` değeri ya da `Unset`'i verir
-+         Yapıcı çiftlerin sırasını korur; bir mevcudiyet özniteliği için çiftin değeri `Unset`'tir.
-+         Arama hem bulunmayan bir anahtar hem de değersiz olarak bulunan bir anahtar için
-+         `Unset` verir; `contains` ikisini ayırt eder.
-+     entry .from   bir `Map[Text, Optional[Text]]`'ten, eşlemin yineleme sırasıyla kurar
-+     entry .countable   `Countable` given'ı: `attributes.size` öznitelik sayısıdır, `attributes.nil` ise hiç öznitelik olup olmadığı
-+     entry .contains   bir anahtarın değerli ya da değersiz olarak bulunup bulunmadığı
-+     entry .keys   anahtarlar, belge sırasıyla, bir `Iterator` olarak
-+     entry .iterator   `(key, value)` çiftleri, belge sırasıyla, bir `Iterator` olarak
-+     entry .toMap   öznitelikler, yine belge sırasıyla yinelenen bir `Map[Text, Optional[Text]]` olarak
-+     entry .removed   bir anahtarı çıkarılmış öznitelikler; anahtar yoksa aynı değer
-+     entry .-   `attributes - key`; `removed` ile aynı
-+     entry .--   birkaç anahtarın her biri çıkarılmış öznitelikler
-+     entry .updated   bir anahtarı bir değere ayarlanmış öznitelikler; varsa yerinde, yoksa sona eklenerek
-+         Değer `Optional`'dır: `updated(t"disabled", Unset)` bir mevcudiyet özniteliğini ayarlar.
-+     entry .++   başka bir `Attributes` ya da bir `Map` ile birleştirilmiş öznitelikler; sağ taraf kazanır
-+         Soldaki anahtarlar konumlarını korur, iki tarafta da bulunan anahtarlarda sağın değerleriyle;
-+         sağın yeni anahtarları kendi sırasıyla ardından gelir.
-+     entry .showAttributes   hata ayıklama amaçlı bir işleme, `Attributes(class -> a, hidden -> Unset)`, bir `String` olarak
+@ 0 1 0 0ef48aa72b0ca80e19ffeea5ca693839
++ entry .equalities   iki `Html` değerini karşılaştırmanın başka bir yolu; adıyla içe aktarılacak bir given
+
+% 1 1 0 052c9b80bf3825ea0d212e2d2a2c8374
+
+@ 0 3 0 0dbc030323dedbcd058a6e9c87a24d65
++       İçe aktarma olmadan iki öğe, öznitelikleri hangi sırayla yazılmış olursa olsun eşittir
++       ve tek düğümlü bir fragman o düğüme eşittir.
++   entry .representationalHtmlEquality   temsile göre `Html is Discernible`: öznitelikler sırasıyla, tek düğümlü bir fragman da düğümden ayrı
+
+@ 0 182 0 15351c152210586904eaefdb128e67b9
++   entry .globalAttribute   her öğede geçerli bir öznitelik için given oluşturur
++       `globalAttribute["title", Textual]()`, öğe kümesi olmayan ve `global`'i true olan bir `"title" is Attribute of Textual in
++       Whatwg` kurar; böylece her öğeyi `targets` eder. Belirtimin
++       genel öznitelikleri (`id`, `class`, `style`, `title`, `lang`, `dir`,
++       `hidden`, `tabindex`, `accesskey` ve diğerleri) bununla tanımlanır.
++   entry .AccessKeys   `accesskey`'in değer işaretçisi: sıralı bir tuş etiketleri kümesi
++   entry .Affirmation   `translate`'in değer işaretçisi: `yes` ya da `no`
++   entry .Autocapitalization   `autocapitalize`'ın değer işaretçisi: `off`, `none`, `on`, `sentences`, `words` ya da `characters`
++   entry .ButtonType   bir `<button>`'ın `type`'ının değer işaretçisi: `submit`, `reset` ya da `button`
++   entry .Closedby   bir `<dialog>`'un `closedby`'ının değer işaretçisi: `any`, `closerequest` ya da `none`
++   entry .Color   `<link color>`'ın aldığı biçimde bir CSS renginin değer işaretçisi
++   entry .Colorspace   bir `<input type="color">`'ın `colorspace`'inin değer işaretçisi
++   entry .Command   bir `<button>`'ın `command`'ının değer işaretçisi: yerleşik bir komut adı ya da özel bir `--name`
++   entry .ContentEditable   `contenteditable`'ın değer işaretçisi: `true`, `false`, `plaintext-only` ya da boş
++   entry .Coords   bir `<area>`'nın `coords`'unun değer işaretçisi: virgülle ayrılmış bir sayı listesi
++   entry .Crossorigin   `crossorigin`'in değer işaretçisi: `anonymous` ya da `use-credentials`
++       Yalnızca işaretçi; `honeycomb.Crossorigin` enum'u iki değeri içerir, ancak kendine ait
++       `Attributive`'i yoktur; bu yüzden kapsamda `attributives.textAttributive` varken `.show` olarak
++       verilir.
++   entry .CustomElementName   `is`'in değer işaretçisi: kısa çizgi içeren özel bir öğe adı
++   entry .Css   `style`'ın değer işaretçisi: satır içi CSS bildirimleri
++       `Attributive.style` bunun için bir `Text` kabul eder.
++   entry .CssClassList   `class`'ın değer işaretçisi: boşlukla ayrılmış CSS sınıf adları
++       Bir `Name[CssClass]`, bir `List[Name[CssClass]]` ya da bir `ClassList` kabul eder
++       (`Attributive.cssClass`, `.cssClassList` ve `.classList`); boş bir liste özniteliği
++       tamamen atlar.
++   entry .Datetime   bir `<del>` ya da `<ins>`'in `datetime`'ının değer işaretçisi: bir tarih ya da bir tarih ve saat
++   entry .Decimal   kayan noktalı bir özniteliğin değer işaretçisi: `<meter>`'ın `step`, `min`, `max` ve `value`'su, `high`, `low`, `optimum`
++       `Attributive.double` bunun için bir `Double` kabul eder.
++   entry .Decoding   bir `<img>`'nin `decoding`'inin değer işaretçisi: `sync`, `async` ya da `auto`
++   entry .Dir   `dir`'in değer işaretçisi: `ltr`, `rtl` ya da `auto`
++       `HDir` değerlerinin enum'udur ve kendi `Attributive`'ini taşır; bu yüzden
++       `Body(dir = HDir.Rtl)` başka bir içe aktarma olmadan derlenir.
++   entry .Enctype   `enctype` ve `formenctype`'ın değer işaretçisi: bir form kodlama MIME türü
++   entry .EnterKeyHint   `enterkeyhint`'in değer işaretçisi: `enter`, `done`, `go`, `next`, `previous`, `search` ya da `send`
++   entry .FetchPriority   `fetchpriority`'nin değer işaretçisi: `high`, `low` ya da `auto`
++   entry .HashName   `usemap`'in değer işaretçisi: bir `<map>`'in adına `#` önekli bir başvuru
++   entry .Hidden   `hidden`'ın değer işaretçisi: mevcut ya da `until-found`
++   entry .HttpEquiv   bir `<meta>`'nın `http-equiv`'inin değer işaretçisi: bir pragma yönergesi adı
++       `Meta.HttpEquiv` enum'u dört yönergeyi içerir; `.show` olarak verilir.
++   entry .Id   `id`'nin ve bir öğeyi id'siyle adlandıran özniteliklerin değer işaretçisi
++       `for`, `form`, `list`, `commandfor` ve `popovertarget`'ın tümü bir `Id` alır.
++       `Attributive.domId` bunun için bir `Name[DomId]` kabul eder.
++   entry .Ids   boşlukla ayrılmış bir id listesinin değer işaretçisi: `headers`, `itemref`, bir `<output>`'un `for`'u
++       `Attributive.domIds` bir `List[Name[DomId]]` kabul eder ve liste boşsa
++       özniteliği atlar.
++   entry .ImageSizes   bir `<link>`'in `imagesizes`'ının değer işaretçisi: önceden yüklenen bir görsel için kaynak boyutu listesi
++   entry .ImageSrcSet   bir `<link>`'in `imagesrcset`'inin değer işaretçisi: önceden yüklenen bir görsel için bir srcset
++   entry .InputMode   `inputmode`'un değer işaretçisi: `none`, `text`, `tel`, `url`, `email`, `numeric`, `decimal` ya da `search`
++   entry .InputType   bir `<input>`'un `type`'ının değer işaretçisi
++       `#Input` nesnesi her türü bir ön ayarlı etiket olarak sunar (`Input.Email`, `Input.Checkbox`,
++       …); bu yüzden öznitelik nadiren doğrudan yazılır.
++   entry .InputValue   biçimi girdinin türüne bağlı olan bir `<input>`'un `value`'sunun değer işaretçisi
++   entry .Integral   işaretli bir tamsayı özniteliğinin değer işaretçisi: `tabindex`, `start`, bir `<li>`'nin `value`'su
++       `Attributive.int` bunun için bir `Int` kabul eder.
++   entry .ItemProp   `itemprop`'un değer işaretçisi: mikroveri özellik adları
++   entry .Kind   bir `<track>`'in `kind`'ının değer işaretçisi: `subtitles`, `captions`, `descriptions`, `chapters` ya da `metadata`
++       `#Track` nesnesi her çeşidi bir ön ayarlı etiket olarak sunar; `Kind` enum'u değerleri içerir.
++   entry .Language   `lang`, `hreflang` ve `srclang`'ın değer işaretçisi: bir BCP 47 dil etiketi
++   entry .Laziness   `loading`'in değer işaretçisi: `lazy` ya da `eager`
++   entry .MediaQueryList   `media`'nın değer işaretçisi: bir CSS medya sorgusu listesi
++   entry .Method   `method` ve `formmethod`'un değer işaretçisi: `get`, `post` ya da `dialog`
++       `Form.Method` enum'u üç değeri içerir; `.show` olarak verilir.
++   entry .Minmax   biçimi girdinin türüne bağlı olan bir `<input>`'un `min` ve `max`'ının değer işaretçisi
++   entry .MimeList   `accept`'in değer işaretçisi: MIME türlerinden ve uzantılardan oluşan virgülle ayrılmış bir liste
++   entry .Mime   tek bir MIME türünün değer işaretçisi: `<a>`, `<link>`, `<embed>`, `<object>` ve `<source>` üzerindeki `type`
++   entry .Name   `name`'in değer işaretçisi: bir form denetimi, form, harita, meta ya da slot adı
++   entry .OlType   bir `<ol>`'un `type`'ının değer işaretçisi: `1`, `a`, `A`, `i` ya da `I`
++   entry .Openness   bir `<template>`'in `shadowrootmode`'unun değer işaretçisi: `open` ya da `closed`
++   entry .PermissionsPolicy   bir `<iframe>`'in `allow`'unun değer işaretçisi: bir izin politikası
++   entry .Popover   `popover`'ın değer işaretçisi: `auto`, `manual` ya da `hint`
++   entry .PopoverAction   `popovertargetaction`'ın değer işaretçisi: `toggle`, `show` ya da `hide`
++   entry .PositiveInt   negatif olmayan bir tamsayı özniteliğinin değer işaretçisi: `width`, `height`, `rows`, `cols`, `colspan`, `span`, `size`, …
++       `Attributive.posInt` bunun için bir `Int` kabul eder; değerin işareti denetlenmez.
++   entry .Presence   bir boolean özniteliğin değer işaretçisi: değersiz olarak mevcut ya da yok
++       `disabled`, `checked`, `hidden`'ın düz biçimi, `required`, `autofocus`, `controls`,
++       `open` ve mevcudiyeti anlamı olan diğer tüm öznitelikler. `Attributive.boolean`
++       bir `Boolean` kabul eder: `true` yalın özniteliği yazar (`<input disabled>`), `false` ise
++       onu atlar.
++   entry .Preload   `preload`'un değer işaretçisi: `none`, `metadata` ya da `auto`
++       `honeycomb.Preload` enum'u değerleri içerir; `.show` olarak verilir.
++   entry .ReferrerPolicy   `referrerpolicy`'nin değer işaretçisi: bir yönlendiren politikası adı
++   entry .Regex   bir `<input>`'un `pattern`'inin değer işaretçisi: bir JavaScript düzenli ifadesi
++   entry .Sandbox   bir `<iframe>`'in `sandbox`'ının değer işaretçisi: boşlukla ayrılmış `allow-…` belirteçleri
++       `Iframe.Sandbox` enum'u belirteçleri içerir; `.show` olarak verilir.
++   entry .ScriptType   bir `<script>`'in `type`'ının değer işaretçisi: `module`, `importmap`, bir MIME türü ya da bir veri bloğu türü
++   entry .Scripting   metin yerine betik alan bir olay işleyici özniteliğinin değer işaretçisi
++       `textAttributive` olmadan bunun için `Text`'e yönelik hiçbir `Attributive` yoktur: bir işleyici,
++       querencia yabancı DOM ifadesi gibi türlü bir betik değeri olarak verilir; betik
++       kütüphanesi bunun için `Attributive to Whatwg.Scripting` sağlar. WHATWG söz dağarcığı
++       kendisi hiçbir `on…` öznitelik given'ı bildirmez; `Html4Transitional` bildirir.
++   entry .Shape   bir `<area>`'nın `shape`'inin değer işaretçisi: `circle`, `default`, `poly` ya da `rect`
++   entry .Sizes   bir `<link rel="icon">`'un `sizes`'ının değer işaretçisi: `any` ya da `WxH` belirteçleri
++   entry .Softness   bir `<textarea>`'nın `wrap`'inin değer işaretçisi: `soft` ya da `hard`
++       `Textarea.Wrap` enum'u iki değeri içerir; `.show` olarak verilir.
++   entry .SourceSizeList   bir `<img>` ya da `<source>`'un `sizes`'ının değer işaretçisi
++   entry .Srcdoc   bir `<iframe>`'in `srcdoc`'unun değer işaretçisi: metin olarak bütün bir HTML belgesi
++   entry .SrcSet   `srcset`'in değer işaretçisi: tanımlayıcılarıyla birlikte aday görsel kaynakları
++   entry .Switch   `autocomplete`'in değer işaretçisi: `on` ya da `off`
++       `Attributive.switch` bir `Boolean` kabul eder ve `on` ya da `off` olarak yazar;
++       `honeycomb.Autocomplete` enum'u aynı iki değeri içerir.
++   entry .Target   `target` ve `formtarget`'ın değer işaretçisi: bir tarama bağlamı adı ya da anahtar sözcüğü
++       `honeycomb.Target` enum'u `_self`, `_blank`, `_parent`, `_top` ve adlandırılmış bir
++       bağlam içerir; `.show` olarak verilir.
++   entry .Temporal   bir `<time>`'ın `datetime`'ının değer işaretçisi: belirtimin tarih, saat ve süre biçimlerinden herhangi biri
++   entry .Textual   herhangi bir metin alan bir özniteliğin değer işaretçisi
++       `alt`, `title`, `placeholder`, `content`, `label`, `slot`, `nonce`, `integrity` ve
++       diğerleri. `Attributive.textTextual` ve `.stringTextual`, hiçbir içe aktarma olmadan bunun için bir `Text` ya da bir `String`
++       kabul eder; `attributives.textAttributive` seçim given'ı aynı kabulü
++       diğer tüm işaretçilere genişletir.
++   entry .ThScope   bir `<th>`'nin `scope`'unun değer işaretçisi: `row`, `col`, `rowgroup` ya da `colgroup`
++   entry .Tokens   boşlukla ayrılmış bir belirteç listesinin değer işaretçisi: `rel`, `blocking`
++       `honeycomb.Rel` enum'u bağlantı türlerini içerir; `.show` olarak verilir.
++   entry .Truth   `true` ya da `false` olarak yazılan bir özniteliğin değer işaretçisi: `draggable`, `spellcheck`, `writingsuggestions`
++       `Attributive.truth` bir `Boolean` kabul eder ve onu `true` ya da `false` sözcüğü olarak yazar; bu,
++       yazılan ya da atlanan bir `Presence` özniteliğinden farklıdır.
++   entry .Upto8   `headingoffset`'in değer işaretçisi: 0'dan 8'e bir tamsayı
++   entry .Url   URL değerli bir özniteliğin değer işaretçisi: `href`, `src`, `action`, `cite`, `poster`, `data`, `itemid`, …
++       `Attributive.url`, `Abstractable across Urls to Text` olan herhangi bir değeri — bir
++       `HttpUrl` ya da herhangi bir türlü URL — ve `attributives.textAttributive` kapsama girdiğinde bir `Text`'i
++       kabul eder.
++   entry .Urls   boşlukla ayrılmış bir URL listesinin değer işaretçisi: `ping`, `itemtype`
++   entry .Utf8   tek geçerli değeri `utf-8` olan `charset` ve `accept-charset`'in değer işaretçisi
++   entry .abbr   `<th>` üzerinde `abbr`: kısaltılmış bir başlık, `Textual` olarak
++   entry .accept   `<input>` üzerinde `accept`: kabul edilen dosya türleri, `MimeList` olarak
++   entry .acceptCharset   `<form>` üzerinde `accept-charset`: formun kabul ettiği kodlama, `Utf8` olarak
++       Given'ın adı `acceptCharset`; kaydettiği öznitelik ise `accept-charset`.
++   entry .accesskey   her öğe üzerinde `accesskey`: klavye kısayolu etiketleri, `AccessKeys` olarak
++   entry .action   `<form>` üzerinde `action`: formun gönderildiği URL, `Url` olarak
++   entry .allow   `<iframe>` üzerinde `allow`: çerçevenin izin politikası, `PermissionsPolicy` olarak
++   entry .allowfullscreen   `<iframe>` üzerinde `allowfullscreen`: bir `Presence`
++   entry .alpha   `<input>` üzerinde `alpha`: bir renk girdisinin alfa kanalı olup olmadığı, `Presence` olarak
++   entry .alt   `<area>`, `<img>` ve `<input>` üzerinde `alt`: yedek metin, `Textual` olarak
++   entry .as   `<link>` üzerinde `as`: bir önyüklemenin hedef türü, `Textual` olarak
++   entry .async   `<script>` üzerinde `async`: bir `Presence`
++   entry .autocapitalize   her öğe üzerinde `autocapitalize`, `Autocapitalization` olarak
++   entry .autocomplete   `<form>` üzerinde `autocomplete`: `on` ya da `off`, `Switch` olarak
++   entry .autocomplete2   `<input>`, `<select>` ve `<textarea>` üzerinde `autocomplete`, `Switch` olarak
++   entry .autocorrect   her öğe üzerinde `autocorrect`, `Textual` olarak
++   entry .autofocus   her öğe üzerinde `autofocus`: bir `Presence`
++   entry .autoplay   `<audio>` ve `<video>` üzerinde `autoplay`: bir `Presence`
++   entry .blocking   `<link>`, `<script>` ve `<style>` üzerinde `blocking`: işlemeyi engelleyen belirteçler, `Tokens` olarak
++   entry .charset   `<meta>` üzerinde `charset`: belge kodlaması, `Utf8` olarak
++   entry .checked   `<input>` üzerinde `checked`: bir `Presence`
++   entry .cite   `<blockquote>`, `<del>`, `<ins>` ve `<q>` üzerinde `cite`: kaynak URL, `Url` olarak
++   entry .class   her öğe üzerinde `class`: CSS sınıf adları, `CssClassList` olarak
++       `class` bir anahtar sözcük olduğundan `` `class` = … `` olarak yazılır; olağan yol,
++       kapsamdaki bir `Attribution`'ın izin verdiği `Tag.name(children)` biçimidir (`Div.panel(…)`).
++   entry .closedby   `<dialog>` üzerinde `closedby`, `Closedby` olarak
++   entry .color   `<link>` üzerinde `color`: bir maske simgesinin rengi, `Color` olarak
++   entry .colorspace   `<input>` üzerinde `colorspace`, `Colorspace` olarak
++   entry .cols   `<textarea>` üzerinde `cols`: karakter cinsinden görünür genişlik, `PositiveInt` olarak
++   entry .colspan   `<td>` ve `<th>` üzerinde `colspan`, `PositiveInt` olarak
++   entry .command   `<button>` üzerinde `command`: çağrılacak komut, `Command` olarak
++   entry .commandfor   `<button>` üzerinde `commandfor`: hedef öğenin id'si, `Id` olarak
++   entry .content   `<meta>` üzerinde `content`: üst veri değeri, `Textual` olarak
++   entry .contenteditable   her öğe üzerinde `contenteditable`, `ContentEditable` olarak
++   entry .controls   `<audio>` ve `<video>` üzerinde `controls`: bir `Presence`
++   entry .coords   `<area>` üzerinde `coords`, `Coords` olarak
++   entry .crossorigin   `<audio>`, `<img>`, `<link>`, `<script>` ve `<video>` üzerinde `crossorigin`, `Crossorigin` olarak
++   entry .data   `<object>` üzerinde `data`: kaynak URL'si, `Url` olarak
++   entry .datetime   `<del>` ve `<ins>` üzerinde `datetime`: değişikliğin ne zaman yapıldığı, `Datetime` olarak
++   entry .datetime2   `<time>` üzerinde `datetime`: makinece okunabilir biçim, `Temporal` olarak
++   entry .decoding   `<img>` üzerinde `decoding`, `Decoding` olarak
++   entry .default   `<track>` üzerinde `default`: bir `Presence`
++   entry .defer   `<script>` üzerinde `defer`: bir `Presence`
++   entry .dir   her öğe üzerinde `dir`: metin yönü, `Dir` olarak
++       `Body(dir = HDir.Rtl)`, `HDir.attributive` aracılığıyla içe aktarma olmadan derlenir.
++   entry .dirname   `<input>` ve `<textarea>` üzerinde `dirname`: yön için alan adı, `Textual` olarak
++   entry .disabled   `<button>`, `<input>`, `<optgroup>`, `<option>`, `<select>` ve `<textarea>` üzerinde `disabled`: bir `Presence`
++   entry .disabled2   `<fieldset>` üzerinde `disabled`: bir `Presence`
++   entry .disabled3   `<link>` üzerinde `disabled`: bir `Presence`
++   entry .download4   `<a>` ve `<area>` üzerinde `download`: önerilen dosya adı, `Textual` olarak
++   entry .draggable   her öğe üzerinde `draggable`: `true` ya da `false`, `Truth` olarak
++   entry .enctype   `<form>` üzerinde `enctype`, `Enctype` olarak
++   entry .enterkeyhint   her öğe üzerinde `enterkeyhint`, `EnterKeyHint` olarak
++   entry .fetchpriority   `<img>`, `<link>` ve `<script>` üzerinde `fetchpriority`, `FetchPriority` olarak
++   entry .for   `<label>` üzerinde `for`: etiketlenen denetimin id'si, `Id` olarak
++       `for` bir anahtar sözcük olduğundan `` `for` = … `` olarak yazılır.
++   entry .for2   `<output>` üzerinde `for`: katkıda bulunan denetimlerin id'leri, `Ids` olarak
++   entry .form   bir form denetimi üzerinde `form`: ait olduğu formun id'si, `Id` olarak
++       Şu öğeler üzerinde: `<button>`, `<fieldset>`, `<input>`, `<object>`, `<output>`, `<select>` ve
 
 @ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
 +     entry .Capture   bir `<input type="file">` öğesinin `capture` değerleri: `Environment` ya da `User`
@@ -109,3 +230,148 @@ jiku 2 language
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a
 +       entry .showable   bir değeri küçük harfli adı olarak çizer
+
+@ 0 8 0 131bddd0446b8a50180d181d8aa4b9fa
++       Öznitelik değeri işaretleyicileri `Whatwg`'ninkilerdir (`Textual`, `Url`, `Presence`,
++       `Color`, …) ve takma adlar olarak yeniden dışa aktarılır; böylece aynı `Attributive` given'ları geçerlidir:
++       `checked` için bir `Boolean`, `colspan` için bir `Int`, `Text` ise
++       `attributives.textAttributive` ile her şey için. Lehçenin kendi işaretleyicileri (`Align`, `Charset`,
++       `Clear`, `Frame`, `Rules`, `Scope`, `Size`, `Valign`, `Valuetype`, `Wrap`)
++       `Whatwg.Textual`'ın takma adlarıdır. Gömülü olay öznitelikleri (`onclick`, `onload`, …)
++       `Whatwg.Scripting`'in takma adı olan `of Script` ile türlendirilir, bu yüzden
++       `textAttributive` içe aktarılmadıkça bir işleyici metin değil,
++       türlendirilmiş bir betik değeri olmalıdır.
+
+@ 0 132 0 17517dd764f189611e5f58c606823367
++   entry .Align   `align`'ın değer işaretleyicisi: `left`, `center`, `right` ya da `justify`; her metin kabul edilir
++   entry .Charset   `charset` ve `accept-charset`'in değer işaretleyicisi: bir karakter kodlaması adı; her metin kabul edilir
++   entry .Clear   bir `<br>`'ın `clear`'ının değer işaretleyicisi: `left`, `right`, `all` ya da `none`; her metin kabul edilir
++   entry .Frame   bir `<table>`'ın `frame`'inin değer işaretleyicisi: kenarlığın hangi kenarlarının çizileceği; her metin kabul edilir
++   entry .Rules   bir `<table>`'ın `rules`'unun değer işaretleyicisi: hangi iç kenarlıkların çizileceği; her metin kabul edilir
++   entry .Scope   bir hücrenin `scope`'unun değer işaretleyicisi: `row`, `col`, `rowgroup` ya da `colgroup`; her metin kabul edilir
++   entry .Script   gömülü bir olay işleyicisinin değer işaretleyicisi: düz metnin karşılamadığı `Whatwg.Scripting`
++       `textAttributive` olmadan `onclick = t"…"` derlenmez: bir işleyici, bir betik kütüphanesinin
++       `Attributive to Whatwg.Scripting` sağladığı türlendirilmiş bir betik değeridir.
++   entry .Size   bir `<font>`, `<basefont>` ya da `<hr>`'ın `size`'ının değer işaretleyicisi; her metin kabul edilir
++   entry .Valign   `valign`'ın değer işaretleyicisi: `top`, `middle`, `bottom` ya da `baseline`; her metin kabul edilir
++   entry .Valuetype   bir `<param>`'ın `valuetype`'ının değer işaretleyicisi: `data`, `ref` ya da `object`; her metin kabul edilir
++   entry .Wrap   bir `<textarea>`'nın `wrap`'inin değer işaretleyicisi; her metin kabul edilir
++   entry .id   her öğede `id`, `Id` olarak
++   entry .class   her öğede `class`, `CssClassList` olarak
++   entry .style   her öğede `style`, `Css` olarak
++   entry .title   her öğede `title`, `Textual` olarak
++   entry .lang   her öğede `lang`, `Language` olarak
++   entry .dir   her öğede `dir`, `Dir` olarak
++   entry .onclick   her öğede `onclick`, `Script` olarak
++   entry .ondblclick   her öğede `ondblclick`, `Script` olarak
++   entry .onmousedown   her öğede `onmousedown`, `Script` olarak
++   entry .onmouseup   her öğede `onmouseup`, `Script` olarak
++   entry .onmouseover   her öğede `onmouseover`, `Script` olarak
++   entry .onmousemove   her öğede `onmousemove`, `Script` olarak
++   entry .onmouseout   her öğede `onmouseout`, `Script` olarak
++   entry .onkeypress   her öğede `onkeypress`, `Script` olarak
++   entry .onkeydown   her öğede `onkeydown`, `Script` olarak
++   entry .onkeyup   her öğede `onkeyup`, `Script` olarak
++   entry .onload   `<body>` ve `<frameset>` üzerinde `onload`, `Script` olarak
++   entry .onunload   `<body>` ve `<frameset>` üzerinde `onunload`, `Script` olarak
++   entry .onfocus   `<a>`, `<area>`, `<label>`, `<input>`, `<select>`, `<textarea>` ve `<button>` üzerinde `onfocus`, `Script` olarak
++   entry .onblur   `<a>`, `<area>`, `<label>`, `<input>`, `<select>`, `<textarea>` ve `<button>` üzerinde `onblur`, `Script` olarak
++   entry .onsubmit   `<form>` üzerinde `onsubmit`, `Script` olarak
++   entry .onreset   `<form>` üzerinde `onreset`, `Script` olarak
++   entry .onchange   `<input>`, `<select>` ve `<textarea>` üzerinde `onchange`, `Script` olarak
++   entry .onselect   `<input>` ve `<textarea>` üzerinde `onselect`, `Script` olarak
++   entry .href   `<a>`, `<area>`, `<base>` ve `<link>` üzerinde `href`, `Url` olarak
++   entry .src   `<img>`, `<input>`, `<script>` ve `<iframe>` üzerinde `src`, `Url` olarak
++   entry .alt   `<applet>`, `<area>`, `<img>` ve `<input>` üzerinde `alt`, `Textual` olarak
++   entry .type   `<a>`, `<link>`, `<object>`, `<param>`, `<script>`, `<style>`, `<input>` ve `<button>` üzerinde `type`, `Mime` olarak
++       `type` bir anahtar sözcük olduğundan `` `type` = … `` biçiminde yazılır; bir `<input>`'un türü genellikle
++       bunun yerine `#Input`'un hazır ayarlarıyla seçilir.
++   entry .typeOl   `<ol>`, `<ul>` ve `<li>` üzerinde `type`: liste işaretçisi stili, `OlType` olarak
++   entry .name   `<a>`, `<applet>`, `<button>`, `<form>`, `<iframe>`, `<img>`, `<input>`, `<map>`, `<meta>`, `<object>`, `<param>`, `<select>` ve `<textarea>` üzerinde `name`
++       `Name` türünde. Bir `<a name=…>`, Living Standard'ın yerine `id`'yi koyduğu
++       HTML 4 çapasıdır.
++   entry .value   `<input>`, `<option>`, `<param>` ve `<button>` üzerinde `value`, `Textual` olarak
++   entry .valueLi   `<li>` üzerinde `value`: öğenin numarası, `PositiveInt` olarak
++   entry .rel   `<a>` ve `<link>` üzerinde `rel`, `Tokens` olarak
++   entry .rev   `<a>` ve `<link>` üzerinde `rev`: ters bağlantı türü, `Tokens` olarak
++       `honeycomb.Rev` enum'u HTML 4 bağlantı türlerini içerir; bunlar `.show` olarak geçirilir.
++   entry .target   `<a>`, `<area>`, `<base>`, `<form>` ve `<link>` üzerinde `target`, `Target` olarak
++   entry .action   `<form>` üzerinde `action`, `Url` olarak
++   entry .method   `<form>` üzerinde `method`, `Method` olarak
++   entry .enctype   `<form>` üzerinde `enctype`, `Enctype` olarak
++   entry .accept   `<form>` ve `<input>` üzerinde `accept`, `MimeList` olarak
++   entry .acceptCharset   `<form>` üzerinde `accept-charset`, `Charset` olarak
++       `acceptCharset = …` biçiminde yazılır; öznitelik `accept-charset` olarak serileştirilir.
++   entry .checked   `<input>` üzerinde `checked`: bir `Presence`
++   entry .disabled   `<button>`, `<input>`, `<optgroup>`, `<option>`, `<select>` ve `<textarea>` üzerinde `disabled`: bir `Presence`
++   entry .readonly   `<input>` ve `<textarea>` üzerinde `readonly`: bir `Presence`
++   entry .multiple   `<select>` üzerinde `multiple`: bir `Presence`
++   entry .selected   `<option>` üzerinde `selected`: bir `Presence`
++   entry .maxlength   `<input>` üzerinde `maxlength`, `PositiveInt` olarak
++   entry .size   `<input>` ve `<select>` üzerinde `size`, `PositiveInt` olarak
++   entry .sizeFont   `<basefont>`, `<font>` ve `<hr>` üzerinde `size`: bir yazı boyutu (`1` ile `7` arası ya da `+1`) veya bir çizgi yüksekliği, `Size` olarak
++   entry .rows   `<textarea>` üzerinde `rows`, `PositiveInt` olarak
++   entry .cols   `<textarea>` üzerinde `cols`, `PositiveInt` olarak
++   entry .wrap   `<textarea>` üzerinde `wrap`, `Wrap` olarak
++   entry .for   `<label>` üzerinde `for`: etiketlenen denetimin id'si, `Id` olarak
++       `for` bir anahtar sözcük olduğundan `` `for` = … `` biçiminde yazılır.
++   entry .usemap   `<img>`, `<input>` ve `<object>` üzerinde `usemap`: görüntü haritası, `Url` olarak
++   entry .ismap   `<img>` ve `<input>` üzerinde `ismap`: bir `Presence`
++   entry .longdesc   `<img>` ve `<iframe>` üzerinde `longdesc`: uzun bir açıklamanın URL'si, `Url` olarak
++   entry .shape   `<a>` ve `<area>` üzerinde `shape`, `Shape` olarak
++   entry .coords   `<a>` ve `<area>` üzerinde `coords`, `Coords` olarak
++   entry .nohref   `<area>` üzerinde `nohref`: bir `Presence`
++   entry .hreflang   `<a>` ve `<link>` üzerinde `hreflang`, `Language` olarak
++   entry .charset   `<a>`, `<link>`, `<script>` ve `<meta>` üzerinde `charset`, `Charset` olarak
++   entry .media   `<link>` ve `<style>` üzerinde `media`, `MediaQueryList` olarak
++   entry .defer   `<script>` üzerinde `defer`: bir `Presence`
++   entry .language   `<script>` üzerinde `language`: betik dilinin adı, `Textual` olarak
++   entry .httpEquiv   `<meta>` üzerinde `http-equiv`, `HttpEquiv` olarak
++       `httpEquiv = …` biçiminde yazılır; öznitelik `http-equiv` olarak serileştirilir.
++   entry .content   `<meta>` üzerinde `content`, `Textual` olarak
++   entry .scheme   `<meta>` üzerinde `scheme`: `content`'i yorumlayan şema, `Textual` olarak
++   entry .cite   `<blockquote>`, `<del>`, `<ins>` ve `<q>` üzerinde `cite`, `Url` olarak
++   entry .datetime   `<del>` ve `<ins>` üzerinde `datetime`, `Datetime` olarak
++   entry .accesskey   `<a>`, `<area>`, `<button>`, `<input>`, `<label>`, `<legend>` ve `<textarea>` üzerinde `accesskey`, `Textual` olarak
++   entry .tabindex   `<a>`, `<area>`, `<button>`, `<input>`, `<object>`, `<select>` ve `<textarea>` üzerinde `tabindex`, `Integral` olarak
++   entry .profile   `<head>` üzerinde `profile`: bir üst veri profili URL'si, `Url` olarak
++   entry .version   `<html>` üzerinde `version`: DTD sürümü, `Textual` olarak
++   entry .prompt   `<isindex>` üzerinde `prompt`: istem metni, `Textual` olarak
++   entry .xmlns   `<html>` üzerinde `xmlns`: XHTML ad alanı, `Url` olarak
++   entry .label   `<optgroup>` ve `<option>` üzerinde `label`, `Textual` olarak
++   entry .standby   `<object>` üzerinde `standby`: yüklenirken gösterilen metin, `Textual` olarak
++   entry .classid   `<object>` üzerinde `classid`: gerçekleştirimin URL'si, `Url` olarak
++   entry .codebase   `<applet>` ve `<object>` üzerinde `codebase`: `classid`, `data` ve `archive` için temel URL, `Url` olarak
++   entry .codetype   `<object>` üzerinde `codetype`: gerçekleştirimin MIME türü, `Mime` olarak
++   entry .archive   `<applet>` ve `<object>` üzerinde `archive`: arşiv URL'leri, `Url` olarak
++   entry .declare   `<object>` üzerinde `declare`: bir `Presence`
++   entry .data   `<object>` üzerinde `data`: kaynak URL'si, `Url` olarak
++   entry .code   `<applet>` üzerinde `code`: applet sınıf dosyası, `Textual` olarak
++   entry .mayscript   `<applet>` üzerinde `mayscript`: bir `Presence`
++   entry .object   `<applet>` üzerinde `object`: serileştirilmiş bir applet, `Textual` olarak
++       `object` bir anahtar sözcük olduğundan `` `object` = … `` biçiminde yazılır.
++   entry .valuetype   `<param>` üzerinde `valuetype`, `Valuetype` olarak
++   entry .frameborder   `<iframe>` üzerinde `frameborder`: `0` ya da `1`, `Integral` olarak
++   entry .scrolling   `<iframe>` üzerinde `scrolling`: `yes`, `no` ya da `auto`, `Textual` olarak
++   entry .marginheight   `<iframe>` üzerinde `marginheight`, `PositiveInt` olarak
++   entry .marginwidth   `<iframe>` üzerinde `marginwidth`, `PositiveInt` olarak
++   entry .summary   `<table>` üzerinde `summary`: görsel olmayan sunum için bir açıklama, `Textual` olarak
++   entry .border   `<img>`, `<object>` ve `<table>` üzerinde `border`: kenarlık genişliği, `PositiveInt` olarak
++   entry .cellpadding   `<table>` üzerinde `cellpadding`, `PositiveInt` olarak
++   entry .cellspacing   `<table>` üzerinde `cellspacing`, `PositiveInt` olarak
++   entry .frameTable   `<table>` üzerinde `frame`: hangi dış kenarlıkların çizileceği, `Frame` olarak
++   entry .rules   `<table>` üzerinde `rules`: hangi iç kenarlıkların çizileceği, `Rules` olarak
++   entry .colspan   `<td>` ve `<th>` üzerinde `colspan`, `PositiveInt` olarak
++   entry .rowspan   `<td>` ve `<th>` üzerinde `rowspan`, `PositiveInt` olarak
++   entry .headers   `<td>` ve `<th>` üzerinde `headers`: başlık hücrelerinin id'leri, `Tokens` olarak
++   entry .abbr   `<td>` ve `<th>` üzerinde `abbr`, `Textual` olarak
++   entry .axis   `<td>` ve `<th>` üzerinde `axis`: hücrenin kategorileri, `Textual` olarak
++   entry .scope   `<td>` ve `<th>` üzerinde `scope`, `Scope` olarak
++   entry .valign   `<col>`, `<colgroup>`, `<tbody>`, `<td>`, `<tfoot>`, `<th>`, `<thead>` ve `<tr>` üzerinde `valign`, `Valign` olarak
++   entry .char   `<col>`, `<colgroup>`, `<tbody>`, `<td>`, `<tfoot>`, `<th>`, `<thead>` ve `<tr>` üzerinde `char`: hizalama karakteri, `Textual` olarak
++   entry .charoff   `char` ile aynı öğeler üzerinde `charoff`: hizalama karakterine olan uzaklık, `Textual` olarak
++   entry .span   `<col>` ve `<colgroup>` üzerinde `span`, `PositiveInt` olarak
++   entry .start   `<ol>` üzerinde `start`, `PositiveInt` olarak
++   entry .compact   `<dir>`, `<dl>`, `<menu>`, `<ol>` ve `<ul>` üzerinde `compact`: bir `Presence`
++   entry .align   başlıklar, sütunlar, başlık öğeleri, `<div>`, `<p>`, `<hr>`, `<img>`, `<table>` ve parçaları ile daha fazlası üzerinde `align`, `Align` olarak
++       Şu öğeler üzerinde: `<applet>`, `<caption>`, `<col>`, `<colgroup>`, `<div>`, `<h1>` ile `<h6>` arası, `<hr>`,

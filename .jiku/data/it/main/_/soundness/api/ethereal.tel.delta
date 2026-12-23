@@ -1,11 +1,10 @@
 jiku 2 language
 
-% 0 1 0 127992ababecaa18090e7da03d12d53f
-
-@ 0 5 0 130d0a45c558aac41f7794496e005583
-+           `accept` è vero quando una trap ha risposto `Signal.Response.Accept`; falso — una trap
-+           che lo ha rifiutato o rimandato, nessuna trap, o una trap troppo lenta a rispondere —
-+           permette al launcher di ripiegare sul comportamento predefinito del sistema operativo
-+           per il segnale.
-+       entry #accept   se l'invocazione ha accettato il segnale
-+     entry .Mode   chiede al launcher di mettere il terminale del client in modalità canonica o raw
+@ 0 6 0 0ffa1a4d447db0f61c68b43f2a1f348c
++           Inviato dal demone quando l'invocazione apre `/dev/fd/N`: come documenti `Data` dal
++           client se il descrittore è stato aperto in lettura, o scrivendo i documenti `Data` che
++           il demone invia se aperto in scrittura. Non riceve risposta; lo stream semplicemente
++           inizia. Un descrittore che il client non ha annunciato, o che apre di nuovo mentre è
++           aperto, viene ignorato.
++       entry #stream   il numero del descrittore
++     entry .Signal   un segnale che il client ha ricevuto, o un evento di controllo della console Windows

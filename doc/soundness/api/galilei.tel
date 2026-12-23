@@ -1527,7 +1527,7 @@ entry .Directory   a directory, as an entry kind and as the form opened for scop
       ```
 
       Opening verifies that the entry exists and is a directory (`Io.Error` with
-      `IsNotDirectory` otherwise) and enrollsthe scope in the `AccessRegister`: any number of
+      `IsNotDirectory` otherwise) and enrolls the scope in the `AccessRegister`: any number of
       overlapping `Read` and `Write` scopes may coexist, but an `Exclusive` scope conflicts
       with any other open of an overlapping subtree, in either direction, and the second
       open raises `Io.Error` with `Busy`.
@@ -1791,7 +1791,7 @@ entry .FileOpenable   the `Openable` instance behind `path.open[File](mode, flag
       backend, a `Tactic[Io.Error]`, a `Umask` and an `Every[Fdtable]`. The mode's atoms
       become `OpenFlag`s — `Read`, `Write` — and the block receives a `Handle` refined with
       the mode's grants. `Exclusive` is not translated to `OpenFlag.Exclusive` (POSIX
-      `O_EXCL` governs exclusive *creation*): instead it enrollsthe open in the
+      `O_EXCL` governs exclusive *creation*): instead it enrolls the open in the
       `AccessRegister`, so file opens participate in the same in-process arbitration as
       directory scopes, and adds `OpenFlag.Lock` so the backend takes an OS advisory lock
       for the cross-process case. `Shared` does the same with `OpenFlag.LockShared`. A
@@ -2001,7 +2001,7 @@ entry .Slice   a byte range of a file, opened as a windowed view and optionally 
       the window's, reads are relative to its start and clamped to it, and writes store as
       much as fits and return the count, in the manner of `pwrite`, so a write cannot stray
       outside its range. An `Exclusive` or `Shared` mode takes an OS advisory lock over
-      exactly that range and enrollsthe range in the `AccessRegister`, where it conflicts
+      exactly that range and enrolls the range in the `AccessRegister`, where it conflicts
       only with overlapping ranges — a whole-file open overlaps every range. Opened without a
       locking mode, a slice is simply a windowed view, which even lockless backends (WASI)
       support.

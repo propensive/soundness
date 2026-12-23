@@ -1,0 +1,14 @@
+jiku 2 language
+
+% 0 1 0 0d0e9147dd3a2e6008f91f2194915c48
+
+@ 0 4 0 1b45ed5ee25b1aed018ae73f5ec8581a
++     이 라이브러리에는 JVM용 소스 세트 `surveillance.core` 하나가 있으며, parasite의 감독되는
++     작업과 turbulence의 `Relay` 위에 만들어져 있습니다. 이벤트 케이스 별칭을 제외한 모든 것이
++     `soundness` 우산 패키지로
++     내보내지며, `watchers` 객체는 패키지로 그대로 비춰집니다. `import watchers.*`는 given을
++     임포트하지 않으므로 그 `javaBaseWatcher` given은 이름으로 임포트합니다.
+
+% 0 1 0 15baee6ecf20948f18ab6bbc07aca6d7
+
+% 0 1 0 180de82d34accf901e671479cb4555c5

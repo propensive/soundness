@@ -1,13 +1,39 @@
 jiku 2 language
 
-@ 0 1 0 02e116ef9bbd83db1e32c2988562cc51
-+       `Encoding.Sanitizer` no âmbito onde o codepage é convocado decide. Codificar um stream é
+@ 0 4 0 19c1f9c041044d7b14cdf47d828b1913
++     - **largura de exibição** — `metrics` mede um `Char` ou um `Text` por meio do given `Measurable`
++       no âmbito, escolhido em `textMetrics`: `uniformMetric` conta cada carácter como uma coluna,
++       `eastAsianScriptsMetric` dá duas aos ideogramas largos, e `wideCharacterWidthMetric` também dá
++       nenhuma às marcas combinantes e aos caracteres de controlo;
 
-@ 0 2 0 1b51f2b0f74a1de50cb162d26e448782
-+   entry #sanitizer   o `Encoding.Sanitizer` consultado a cada carácter que não pode ser codificado
-+   entry #sanitized   o mesmo codepage sob outro `Encoding.Sanitizer`
+@ 0 2 0 1f7526c74335d1b711f94a6d641253c7
++       construídos `collations.unicodeCollation` e `Writing`, do gossamer. O nível de uma regra
++       é acedido como `hieroglyph.CollationLevel`, que o guarda-chuva `soundness` não exporta.
 
-@ 0 3 0 14080bffd2f3c47718bcd2ad6f09fcbd
-+       Um `Codepage` consulta o `Encoding.Sanitizer` no âmbito onde ele é convocado para cada
-+       carácter que a sua codificação não consegue representar. Diferentemente de um
-+       `TextSanitizer`, sempre há um disponível: o predefinido, no objeto companheiro de
+@ 0 6 0 022310e5f4ee4c190a811c1a46bf6f78
++     A biblioteca é um único conjunto de fontes, `hieroglyph.core`, que compila para a JVM e para o
++     Scala Native. Os dados Unicode de que ela precisa (`UnicodeData.txt`, `EastAsianWidth.txt`,
++     `GraphemeBreakProperty.txt`, `emoji-data.txt`, `IndicConjunctBreak.txt` e `allkeys.txt`, todos
++     na versão 16.0.0) são lidos do classpath em `/hieroglyph/` no primeiro uso; na JVM, uma tabela
++     ausente do classpath é descarregada de unicode.org, enquanto no Scala Native as tabelas precisam
++     estar embutidas no binário, e uma que falte causa um pânico quando é usada pela primeira vez.
+
+@ 0 5 0 033b3a13bdb65d64182e54a7612c5216
++     Tudo é exportado para o guarda-chuva `soundness`, exceto `CollationLevel`, e os
++     cinco pacotes de escolhas — `charsets`, `codepages`, `textSanitizers`,
++     `textMetrics` e `communication` — fundem-se com os pacotes de mesmo nome do próprio
++     guarda-chuva. Como `import soundness.*` não importa givens, um programa nomeia a
++     codificação, o sanitizador e a métrica que quer: `import codepages.utf8Codepage`,
+
+@ 0 2 0 0416676ff6da306f08fa6c90aca9ded8
++       texto é o seu comprimento, sem consultar nenhuma tabela; sob `eastAsianScriptsMetric`
++       ou `wideCharacterWidthMetric`, cada carácter é procurado e somado.
+
+@ 0 4 0 1d5cd1d7ddf6e48f07787e0129b65ea6
++       A maioria dos programas encontra a tabela por meio de `collations.unicodeCollation`,
++       do gossamer, que ordena `Text` com `.root`. Carregar `.root` analisa `allkeys.txt` a
++       partir do classpath (`/hieroglyph/allkeys.txt`, ou unicode.org na JVM, se estiver
++       ausente) no primeiro uso, o que leva um instante; a tabela é então partilhada.
+
+@ 0 1 0 0764550c246dfce41e893b620202430f
++       como o `ó` polaco é distinto de `o`; `Secondary` para um acento; `Tertiary` para

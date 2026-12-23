@@ -1,11 +1,17 @@
 jiku 2 language
 
-@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
-+ Bir derleyici eklentisiyle çalışır ve kabaca nasıl çalıştığını bilmek, sorun çıkardığında işe yarar.
-+ Eklenti ayrıştırmadan sonra, tür denetiminden önce çalışır. Türlendirilmemiş kodda bir
-+ `demilitarize` bloğu bulduğunda, aynı dosyanın aynı sınıf yolu üzerinde ama eklenti olmadan
-+ *ayrı* bir derlemesini başlatır ve başarısız olmasını bekler. Bloğun içine düşen hatalar
-+ yakalanır. Ana derlemede bunların yerini, karşılık gelen `Subcompiler.Diagnostic` değerlerini oluşturan kod
-+ alır. Tür denetimi bundan sonra yalnızca bu oluşturmaları görür, hatalı kodu hiç görmez; böylece
-+ bir `demilitarize` bloğunun dışındaki hiçbir şey yanlış olmadığı sürece derleme
-+ başarılı olur.
+@ 0 7 0 072995e57ba8f3350961a62c27dd7c6b
++ Karşılaştırma tek başına yalnızca *aynı* ya da *farklı* diyebilir. Bu yüzden iki dizinin ham farkı,
++ değişmiş bir öğeyi ilgisiz bir eklemenin yanında bir silme olarak raporlar ve orada durur.
++ Rapor daha ileri gider. Her fark bölgesinde, kaldırılan bir öğe ile eklenen bir öğenin
++ *benzer* olup olmadığını sorar: aynı role ama farklı bir ada sahip bir oyuncu ya da
++ aynı tanımlayıcıya ve değişmiş bir alana sahip bir kayıt. Benzer olduklarında
++ ikisi, okurun eşleştirmesi gereken iki ilgisiz girdi olarak değil, değişen alana kadar ayrıştırılmış
++ tek bir yer değiştirme olarak gösterilir.
+
+@ 0 5 0 1a314be4ce4834040d32ed50cab5fbc8
++ Derleyicinin erken bir aşamasındaki bir hata, sonraki aşamaların
++ çalışmasını engelleyebilir; bu yüzden o aşamalardan gelecek hatalar ilk geçişte yakalanmaz.
++ Eklenti, her seferinde sorunlu kodun daha fazlasını kaldırarak, sonraki aşamalara ulaşılana kadar
++ derlemeyi gerektiği kadar yeniden çalıştırır. Birkaç `demilitarize` bloğu içeren bir dosyanın
++ boyutunun düşündürdüğünden daha yavaş derlenmesinin nedeni budur.

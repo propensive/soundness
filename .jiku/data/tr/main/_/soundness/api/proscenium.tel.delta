@@ -1,5 +1,34 @@
 jiku 2 language
 
+@ 0 15 0 0ea96aedf0812e2d19f9a3aa7ed0397e
++     **Koleksiyonlar.** `List`, `Sequence`, `Set`, `Map`, `Ledger` ve `Array`,
++     stdlib'in hiçbir üyesini açığa çıkarmayan *opak* türlerdir. Bir `Array`'in altında
++     bir JVM dizisi bulunur; sarmalanması hiçbir maliyet getirmez. Bir `Sequence`, Proscenium'un kendi ağacıdır;
++     bir `List`, Proscenium'un kendi hücrelerinden oluşan bir bağlı listedir;
++     `Set`, `Map` ve `Ledger` ise onun kendi tablolarıdır. Bir `Buffer` ve bir `Queue` değişebilirdir ve
++     münhasıran tutulur: yerinde büyüyen bir dizi ve iki uçlu bir kuyruk. `Chain`, Proscenium'un kendi
++     tembel dizisidir; türü, değerlendirilmemiş kısmının neyi tuttuğunu söyler. Companion nesneleri
++     oluşturmayı (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), örüntü
++     desteğini, makro yükseltmesini ve grep ile bulunabilen `stdlib` köprüsünü barındırır; diğer her işlem —
++     `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` — yukarıdaki kütüphanelerde
++     (`murmuration`, `denominative`, `concordance`, `rudiments`) tanımlanan, tür sınıfı güdümlü
++     bir genişletmedir ve `import soundness.*` ile erişilir. Kısmi bir sözcük dağarcığının yerini
++     tam bir sözcük dağarcığı alır: alıcının `Populated` olduğu kanıtlanmadıkça `head` bir `Optional`
++     döndürür ve maliyeti adıyla çelişen işlemler (bir `List`'in `size`'ı, bir
++     `Chain`'inki) `dysasymptotics`'ten adıyla yapılan bir içe aktarmanın arkasına kapatılmıştır.
+
+@ 0 10 0 038cde5646ee32e40195b01c4bbe4403
++     Opak bir koleksiyon ile stdlib biçimi arasında hiçbir yönde bilinçli olarak örtük
++     dönüşüm yoktur: bir dönüşüm üye seçiminde de uygulanır ve kısmi API'nin tamamını sessizce
++     geri getirirdi. Bir stdlib ya da Java API'sine geçiş `xs.stdlib` olarak yazılır — her dikiş
++     yerinin grep ile bulunabilen bir işaretçisidir; bir `List`'i kopyalar, bir `Sequence`'in, bir `Set`'in, bir `Map`'in
++     ya da bir `Ledger`'ın ise bir görünümüdür — ve geri dönüş
++     companion nesnesinin `from`'u ya da `.to(List)` ile yapılır. Bir varargs aktarımı, `f(xs*)`, opak bir
++     koleksiyon üzerinde doğrudan, her koleksiyonun yanındaki `Spreadable` given'ları sayesinde çalışır. Bir maliyet
++     kapısından kaçmak için `stdlib` kullanılmamalıdır: `xs.stdlib.length`, tam da
++     `dysasymptotics.linearSize`'ın kabul etmek için var olduğu maliyeti gizler; kapıyı, maliyetin neden
++     kabul edilebilir olduğunu söyleyen bir yorumla açın ya da kodu yeniden yapılandırın.
+
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: argümanlarından oluşan bir liste, on ikiye kadar `Populated` ile damgalı
 +       Birden on ikiye kadar her argüman sayısı için bir sabit sayılı aşırı yükleme `List[element] &
@@ -54,34 +83,77 @@ jiku 2 language
 +   entry .slice   iki `Int` indeksi arasındaki öğeler: `excerpt` için bir ilkel
 +   entry .iterator   liste üzerinde bir stdlib yineleyicisi: `Traversable` için bir ilkel
 
-!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
-!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
-!   entry .from   a sequence copied from any `IterableOnce`
-!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
-!       conversion for `.to(Sequence)`.
-!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
-!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
-!       The greppable bridge to a stdlib or Java API.
+@ 0 1 0 1f9ece848229d24007cceb9f49d4c4a9
++ entry .Sequence   Proscenium'un kendi ağacı olan değişmez, indeksli bir dizi
+
+@ 0 6 0 14cf01bc380402f40dd6a01ee6a829da
++       Bir `Sequence[element]`'in herhangi bir konumunu okumak ve sonuna eklemek ucuzdur; bu yüzden
++       indeksleme (`at`, `sec`, `ter`) ve `size`, bir `List`'tekinin aksine maliyet kabulü
++       gerektirmez. `List` ile aynı tasarıma sahip, Proscenium'un kendi ağacıdır; standart
++       kütüphanenin bir `Vector`'ü değildir:
++       üyeler görünmez, sözcük dağarcığı yukarıdaki tür sınıfı genişletmelerinden gelir,
++       oluşturma ve `stdlib` köprüsü companion nesnesindedir ve `Vector`'e ya da ondan örtük
++       dönüşüm yoktur.
+
 @ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
 +   entry .apply   `Sequence(a, b, c)`: argümanlarından oluşan bir dizi, on ikiye kadar `Populated` ile damgalı
 +   entry .empty   türü belirtilmiş boş dizi: `Sequence.empty[Int]`
 +   entry .from   herhangi bir `IterableOnce`'tan kopyalanmış bir dizi
 +       stdlib'den geri dönüş yolu ve tek yoludur: `Sequence`'in `.to(Sequence)` için
 +       `factory` dönüşümü yoktur.
++   entry .build   `Sequence.build[Int] { buffer => … }`: bir bloğun bir `Buffer`'a eklediklerinden oluşan bir dizi
++       Bloğa münhasır bir `Buffer` ödünç verilir ve yazdıkları kopyalanmadan bir
++       `Sequence` olarak geri gelir.
++   entry .freeze   bir `Buffer`'ı tüketir ve öğelerini kopyalamadan bir `Sequence` olarak verir
++   entry .thaw   bir diziyi kopyalamadan, o dizi olarak başlayan bir `Buffer`
++       Arabellek dizinin ağacını paylaşır ve her parçasını yalnızca oraya ilk yazdığında
++       kopyalar; böylece dizinin kendisi asla değişmez.
++   entry .Shape   bir dizinin öğelerini nasıl tuttuğu: başvurular olarak ya da ilkel bir türün dizilerinde kutulanmamış olarak
++       `apply`, `empty`, `from`, `build` ve `map`'in bağlamsal bir değeri. Satır içi given `Shape.shape`
++       sayesinde her zaman bir tane bulunur: öğe türünün bilindiği yerde `Int`, `Long`, `Double`, `Float`,
++       `Short`, `Char`, `Byte` ve `Boolean` için kutulanmamış depolama, yalnızca bir tür parametresi
++       olduğu yerde ise başvurular. Bir dizi, hangisine sahip olursa olsun aynı biçimde okunur.
++   entry .unboxed   her öğenin kendi ilkel türünün bir dizisinde tutulup tutulmadığı
++   entry .gathering   bir `Sequence` kuran bir stdlib `Factory`'si
 +   entry .unapplySeq   `case Sequence(a, b)`: örüntü desteği
-+   entry .stdlib   kopyasız olarak altta yatan `scala.collection.immutable.Vector`
-+       Bir stdlib ya da Java API'sine grep ile bulunabilen köprü.
++   entry .stdlib   hiçbir şey kopyalamayan bir görünüm olarak, bir `scala.collection.immutable.IndexedSeq` biçiminde dizi
++       Bir stdlib ya da Java API'sine grep ile bulunabilen köprü. Bir `Vector` gerektiren bir kullanım,
++       kopyalayan `sequence.stdlib.toVector`'ü yazar.
 
-!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
-!   entry .empty   the empty set, typed: `Set.empty[Int]`
-!   entry .from   a set built from any `IterableOnce`, duplicates discarded
-!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
-!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 17 0 1caf419f4f58791f196315ea7f3c867a
++ entry .Buffer   yerinde büyüyen, münhasıran tutulan değişebilir bir dizi
++     Bir `Sequence`'in değişebilir biçimi: `Buffer[element]()` boş bir tane oluşturur, `Sequence.build`
++     bir bloğa bir tane ödünç verir ve `Sequence.thaw` bir diziden bir tane oluşturur. `add` bir öğeyi
++     sona, `prepend` ise başa koyar; `read(index)` ve `buffer(index) = element` bir `Int` indeksiyle okur
++     ve değiştirir, aralığın dışında ise fırlatır; orada `probe(index, absent)`
++     tamdır; `insert`, `remove`, `pull`, `truncate` ve `clear` yerinde düzenler. Yalnızca
++     münhasır bir başvuru, `Buffer[element]^`, yazabilir. `Sequence.freeze` bir arabelleği tüketir,
++     `snapshot()` ise onu kullanılabilir bırakır; ikisi de öğeleri kopyalamadan bir `Sequence` verir.
++
++ entry .Queue   iki uçlu, münhasıran tutulan değişebilir bir kuyruk
++     `Queue[element]()` boş bir tane oluşturur. `add` bir öğeyi arkaya koyar, `take()` ise
++     öndekini çıkarır; `prepend` bir öğeyi öne koyar, `pull()` ise arkadakini
++     aynı maliyetle çıkarır. `take` ve `pull`, boş bir kuyrukta `NoSuchElementException`
++     fırlatır. `queue(index)`, önün `index` konum gerisindeki öğeyi okur;
++     `probe(index, absent)` ise bunun tam biçimidir.
++
++ entry .Set   Proscenium'un kendi tablosu olan değişmez bir küme
+
+@ 0 7 0 18c71b6940f904e81c9b3e4e9790924e
++       Bir `Set[element]` her öğeyi bir kez ve sırasız tutar, bu yüzden sıralanamaz,
++       kesit alınamaz ya da indekslenemez: bu işlemler keyfî değil, hiç yoktur. Yukarıdaki
++       tür sınıfı genişletmeleri aracılığıyla üyeliği (`has`), eklemeyi (`:+`), birleşimi (`concat`),
++       `intersect` ve `except`'i
++       destekler ve stdlib'inki gibi öğesinde değişmez varyanslıdır.
++       `List` ile aynı tasarıma sahip, Proscenium'un kendi tablosudur; standart kütüphanenin bir `Set`'i değildir:
++       üyeler görünmez, oluşturma ve `stdlib` köprüsü companion nesnesindedir, örtük
++       dönüşüm yoktur.
+
 @ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: argümanlarından oluşan bir küme, yinelenenler atılır
 +   entry .empty   türü belirtilmiş boş küme: `Set.empty[Int]`
 +   entry .from   herhangi bir `IterableOnce`'tan oluşturulan bir küme, yinelenenler atılır
-+   entry .stdlib   kopyasız olarak altta yatan `scala.collection.immutable.Set`
++   entry .stdlib   hiçbir şey kopyalamayan bir görünüm olarak, bir `scala.collection.immutable.Set` biçiminde küme
 +   entry .factory   bir stdlib koleksiyonunda `.to(Set)` bir `Set` oluşturur
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
@@ -97,81 +169,92 @@ jiku 2 language
 +   entry .map   öğeler üzerinde bir fonksiyonun sonuçlarından oluşan küme: `Mappable` için bir ilkel
 +   entry .iterator   öğeler üzerinde bir stdlib yineleyicisi: `Traversable` için bir ilkel
 
-@ 2 10 0 0bd3b876435c80bc1292938b8e483de6
-+ entry .switch   `value.switch { case … => … }`: durumlarına mükemmel bir karmayla ulaşılan bir `match`
-+     Bir `match`'in durumlarını alır ve kod derlenirken bu durumların belirlediği sabit
-+     değerlerin mükemmel karmasını bulur; böylece eşleştirilen değer, diğerleriyle sınanmadan,
-+     uyabileceği tek duruma gider. Her durum kendi örüntüsünü, bağlamalarını ve koruma koşulunu
-+     korur; ulaştığı duruma uymayan bir değer, son durum her şeyle eşleşiyorsa ona gider.
-+     Değişmez değerler, `t"…"` metinleri ve numaralandırma durumları, tek başlarına ya da
-+     demetlerin ve case class'ların içinde, sabit değerdir. Karmalanamayan durumlar bir derleme
-+     hatasıdır; bir karmaya değmeyecek kadar az olan durumlar ise sırayla eşleştirilir. Her
-+     değer üzerinde bir genişletme olduğundan, sözcüksel kapsamda bulunmayan `switch` adlı
-+     diğer her genişletmeyi gizler; bu adı taşıyan bir üye ise ona tercih edilir.
+@ 0 1 0 00936fb4d8a2f47a1c6cf8915b62892d
++ entry .Map   Proscenium'un kendi tablosu olan, anahtarlardan değerlere değişmez bir eşlem
 
-@ 13 1 0 0aeb60549f7de37d0709b4c6e0b96007
-+ entry .Solvable   bir tür için, onun hiçbir given'ı bulunamadığında ne yapılacağını söyler
+@ 0 8 0 11f2bc118dd43f36029ba3596d5054ed
++       Bir `Map[key, value]`, anahtarları değerlerle hiçbir yineleme sırası vaat etmeden eşleştirir (bir
++       `Ledger` ekleme sırasını vaat eder). Yukarıdaki tür sınıfı genişletmeleri aracılığıyla bir
++       değeri anahtarla `at` ile okur — anahtar bulunmayabileceğinden bir `Optional` olarak; bir anahtarı
++       `defines` ile sınar; `define` ile ekler ya da değiştirir; `omit` ile kaldırır; `keys` (bir
++       `Set`) ve `values`'u açığa çıkarır; ve anahtarlarını koruyarak değerlerini `map`'ler; `remap` ise
++       girdileri çiftler olarak dönüştürür. Proscenium'un kendi tablosudur, standart kütüphanenin bir `Map`'i değildir;
++       değerinde kovaryanttır, oluşturma ve `stdlib` köprüsü companion nesnesindedir
++       ve örtük dönüşüm yoktur.
 
-% 14 1 0 0970be5d26d358661e3a45d0c80e0e11
+@ 0 21 0 0018d1b76a9ff55e151d220a0d82f895
++   entry .apply   `Map(k1 -> v1, k2 -> v2)`: çiftlerinden oluşan bir eşlem; bir anahtar için sonraki çift kazanır
++   entry .empty   türü belirtilmiş boş eşlem: `Map.empty[Text, Int]`
++   entry .from   herhangi bir çift `IterableOnce`'ından oluşturulan bir eşlem
++   entry .stdlib   hiçbir şey kopyalamayan bir görünüm olarak, bir `scala.collection.immutable.Map` biçiminde eşlem
++   entry .factory   bir stdlib çift koleksiyonunda `.to(Map)` bir `Map` oluşturur
++   entry .size   sabit zamanlı girdi sayısı: `Countable` için bir ilkel
++       Companion nesnesinin ilkel işlemleri yukarıdaki tür sınıfı örnekleri için düz metotlardır;
++       çağrı noktasındaki kod genişletme sözcük dağarcığını kullanır. `.read`, bulunmayan bir anahtar için
++       `null` verir; `Optional` döndüren `at` ise yukarıda,
++       `vacuous`'u bilen kütüphanelerde katmanlanır.
++   entry .nil   eşlemin boş olup olmadığı: bir ilkel
++   entry .defines   bir anahtarın bulunup bulunmadığı: `Applicable` için bir ilkel
++   entry .at   bir anahtarın değeri, kısmi: bir ilkel
++   entry .read   bir anahtarın değeri ya da anahtar yoksa `null`: bir ilkel
++   entry .define   bir anahtarı bir değere ayarlanmış bir eşlem: `Definable` için bir ilkel
++   entry .omit   bir anahtarı olmayan bir eşlem: `Omissible` için bir ilkel
++   entry .keys   bir `Set` olarak anahtarlar: bir ilkel
++   entry .values   bir `List` olarak değerler: bir ilkel
++   entry .concat   birleştirilmiş iki eşlem, sağdakinin girdileri kazanır: bir ilkel
++   entry .map   her değere bir fonksiyon uygulanmış, anahtarları değişmemiş eşlem: `Mappable` için bir ilkel
++   entry .iterator   girdiler üzerinde çiftler olarak bir stdlib yineleyicisi: `Traversable` için bir ilkel
 
-@ 15 3 0 18e0648b03aa37380fa41ad19344e896
-+       Bağlamsal değer olarak istenen ve çoğu kez yazarının bildiği bir nedenle orada olmayan
-+       bir tür, bu konuda ne yapılacağını companion nesnesinde kendisi için bir `Solvable`
-+       örneğiyle söyler:
+@ 0 1 0 0c41a5fc19f926e60119b58f1c7be762
++ entry .Ledger   Proscenium'un kendi tablosu olan, ekleme sıralı değişmez bir eşlem
 
-% 19 1 0 06484b0d5b01cc52136d22bb1ea0fec4
+@ 0 8 0 0c86fffc6142847d060fe477b6a52e4c
++       Bir `Ledger[key, value]`, tam olarak girdilerini ilk eklendikleri sırayla yinelemeyi
++       vaat eden bir `Map`'tir; `Map` bunu bilinçli olarak vaat etmez. Proscenium'un kendi
++       tablosudur: girdileri o sırayla bir satırda, her anahtarın nerede olduğunu gösteren bir dizinin
++       yanında durur; böylece ledger kaç girdi tutarsa tutsun bir arama sabit zaman alır ve bir
++       düzenleme, bir `Map`'te olduğu gibi ledger'ı kopyalar.
++       Sözcük dağarcığı `Map`'inkidir: `at`, `defines`, `define`, `omit`, `keys`, `values`,
++       sırayı koruyarak değerler üzerinde `map`. Bir `Ledger` bir `Map` değildir ve
++       ona dönüşmez.
 
-% 20 1 0 08769bb6065cd42c17e71f9bc321a3fe
+@ 0 19 0 1a02fee0355897da03b6bfd3abf65ea7
++   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: çiftlerinden sırasıyla oluşan bir ledger
++   entry .empty   türü belirtilmiş boş ledger: `Ledger.empty[Text, Int]`
++   entry .from   herhangi bir çift `IterableOnce`'ından, onların sırasıyla oluşturulan bir ledger
++   entry .stdlib   hiçbir şey kopyalamayan bir görünüm olarak, bir `scala.collection.immutable.SeqMap` biçiminde ledger
++   entry .factory   bir stdlib çift koleksiyonunda `.to(Ledger)` bir `Ledger` oluşturur
++   entry .size   girdi sayısı: `Countable` için bir ilkel
++       Companion nesnesinin ilkel işlemleri yukarıdaki tür sınıfı örnekleri için düz metotlardır;
++       çağrı noktasındaki kod genişletme sözcük dağarcığını kullanır.
++   entry .nil   ledger'ın boş olup olmadığı: bir ilkel
++   entry .defines   bir anahtarın bulunup bulunmadığı: bir ilkel
++   entry .at   bir anahtarın değeri, kısmi: bir ilkel
++   entry .read   bir anahtarın değeri ya da anahtar yoksa `null`: bir ilkel
++   entry .define   bir anahtarı bir değere ayarlanmış, varsa konumunu koruyan bir ledger: bir ilkel
++   entry .omit   bir anahtarı olmayan bir ledger: bir ilkel
++   entry .keys   ekleme sırasıyla bir `List` olarak anahtarlar: bir ilkel
++   entry .values   ekleme sırasıyla bir `List` olarak değerler: bir ilkel
++   entry .concat   birleştirilmiş iki ledger, sağdakinin girdileri sona eklenir ya da üzerine yazar: bir ilkel
++   entry .map   her değere bir fonksiyon uygulanmış, sırası korunmuş ledger: bir ilkel
++   entry .iterator   girdiler üzerinde ekleme sırasıyla bir stdlib yineleyicisi: bir ilkel
 
-% 22 1 0 16cceb25909e0b0f09a18816a3a067ec
+@ 0 11 0 087a538a168f14fc1c8b04c2ec9c74a9
++ entry .Sized   bir değerin türünde uzunluk kanıtı: `Array[Byte]^{} & Sized[512]`
++     Sabit yerleşimli veriler için `Populated`'ın karşılığı — 512 baytlık bir tar başlığı,
++     sekiz yönlü bir pusula gülü. `Sized[length]`, `Any { type Length =
++     length }` inceltmesidir ve üç şekilde üretilir: *değişmez* bir sayıyla çağrılan `Array.fill` ve `Array.tabulate` (ve `Data.fill`)
++     sonuçlarını oluşturma gereği damgalar; bir yerleşimi sabitleyen bir üretici
++     damgayı sonucunda bildirir; concordance'ın `sized[n]`'i ise bir değerin uzunluğunu
++     bir kez denetler ve kaydeder; tıpkı `occupied`'ın boş olmamayı kaydetmesi gibi. Uzunluğun
++     altındaki değişmez bir ordinal bu durumda oluşturma gereği sınırlandırılmıştır: `Sized[n]` alıcısında
++     değişmez bir ordinal ile yapılan `apply`, sınırı derleme zamanında belirler; bu yüzden okuma tamdır ve
++     aralık dışındaki bir değişmez değer derleme hatasıdır. Uzunluk tür düzeyinde bir `Int`'tir, bu yüzden
++     `scala.compiletime.ops.int` kanıtları birleştirir: boyutu kanıtlanmış iki dizinin `Array.concat`'i şudur:
 
-% 24 1 0 0f32608160c63e9d1ae9edcc6892ee0b
-
-% 25 1 0 1969682e38dc8ad61b2800d7bcab8bb6
-
-% 26 1 0 08a86c6d1948d8e8046cd7423cfe72d7
-
-% 27 1 0 1aeab248c86031361747f3a4ca6d670e
-
-@ 29 12 0 1af2d074fcf95db7059972ef7b70a248
-+       Örnek, türün kendisi için yapılan bir aramada hiçbir zaman aday değildir; bu yüzden neyin
-+       çözümlendiği konusunda hiçbir şeyi değiştirmez. Onu yalnızca başarısız olmuş bir aramayı
-+       açıklayan şey okur: Frontier'ın hepsini yakalayan given'ı `explainMissingContext`, arananın
-+       ve adaylarının karşılanmamış bıraktığı her gereksinimin `Solvable`'ını arar ve iletisine
-+       o metinle başlar. Bir `@implicitNotFound` iletisinin aksine metin kurulabilir: değeri
-+       bulunmayan kod derlenirken given'dan okunur ve onu hesaplamak için hiçbir şey çalıştırılmaz;
-+       bu yüzden given `transparent inline` olmalı, metni de inline edildikten sonra bir sabit
-+       olmalıdır. Bu, açıkça yazılmış, sabitlerden ve `.name`'den bir araya getirilmiş
-+       ya da bir makronun hesapladığı bir metindir.
-+   entry .apply   `Solvable[self](text)`: açıklaması bir metin olan bir örnek
-+   entry .name   `Solvable.name[subject]`: bir türün yazılacağı biçimdeki adı, bir sabit olarak
-+       Hakkında olduğu türü, örneğin given'ın bir tür parametresini adlandıran bir metin için:
-
-% 41 1 0 13cc0921c5c0415105316a32f5d93b31
-
-@ 42 3 0 1a1c8cdcedb1af0b0a3fa0489dd3c97b
-+   entry .named   `.name` arkasındaki makro
-+   entry #Self   örneğin yokluğunu açıkladığı tür
-+   entry #text   yokluk konusunda ne yapılacağı
-
-@ 46 9 0 14d5d9593b4348dc067ad1bdc2653a3c
-+ entry .Switchable   bir türün hangi örüntülerinin bir `switch`'in karmalayabileceği sabit değerler olduğunu söyler
-+     `T is Switchable` örneğine, `switch` makrosu genişlerken, durumlardaki `T` türünden her konum
-+     için başvurulur: `constant` bir örüntünün ağacını okur ve örüntü bir sabit değerse belirlediği
-+     sözcüğü verir; `word` aynı sözcüğü çalışma anındaki bir değerden hesaplayan kodu verir; `cost`
-+     ise böyle bir sabit değerin tek bir sınamasının bir `match`'e neye mal olduğunu söyler; burada
-+     iki tamsayıyı karşılaştırmanın maliyeti birdir. İki sözcük eşit değerler için aynı olmalıdır.
-+     Bir örnek derleyici tarafından yüklenip çalıştırılır; bu yüzden türü üzerinde `switch` kullanan
-+     koddan önce derlenmiş bir nesne olmalıdır. Companion nesnesinde tamsayı türlerinin, `Char`,
-+     `Boolean`, `String` ve numaralandırmaların örnekleri bulunur; `Text`'in kendi örneği vardır.
-
-@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
-+ entry .tailrec   yeniden dışa aktarılmış `scala.annotation.tailrec`
-+ entry .targetName   yeniden dışa aktarılmış `scala.annotation.targetName`
-+ entry .StaticAnnotation   yeniden dışa aktarılmış `scala.annotation.StaticAnnotation`: kullanıcı ek açıklamasının tabanı
-+ entry .missingContext   yeniden adlandırılmış `scala.annotation.implicitNotFound`: eksik bir given için ileti
-+     Bir tür sınıfı ya da bir given'ın türü üzerindeki `@missingContext("…")`, hiçbir örnek bulunamadığında
-+     bildirilen hatayı belirler.
-+ entry .uncheckedVariance   yeniden dışa aktarılmış `scala.annotation.unchecked.uncheckedVariance`
-+ entry .uncheckedCaptures   yeniden dışa aktarılmış `scala.annotation.unchecked.uncheckedCaptures`
-+ entry .uncheckedStable   yeniden dışa aktarılmış `scala.annotation.unchecked.uncheckedStable`
+@ 0 5 0 0443d6200b646b2e10b1be9efbca1eaf
++ entry .unexported   bilinçli olarak `soundness` şemsiye paketinin dışında bırakılan üst düzey bir tanımı işaretler
++     Basit adı şemsiye pakette başka bir kütüphaneninkiyle çakışacak bir modül, genişletme metodu ya da yardımcı
++     için, veya kendi kütüphanesinin içe aktarmasıyla erişilen bir derleme zamanı ya da iç
++     yardımcı için bir ek açıklama. Dışa aktarma üreten araçlar onu okur
++     ve ek açıklamalı tanımı atlar.

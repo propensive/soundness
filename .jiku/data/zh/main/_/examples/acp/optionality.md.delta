@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f71888223dc85b00f2af207b5cfd725
++   label 在未提供该选项时取消请求
++   highlight lay(Acp.Cancelled)  不存在这样的选项时的答案
++   highlight Acp.Selected(option.optionId)  以及存在时的答案

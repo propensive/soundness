@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 11 0 15595e139e962b0e1117d4e7a21ae88b
++     - **在编译时**，`externalize` 包装应用程序的入口点；它的宏对构建类路径上的每个依赖 JAR 计算哈希，将其逐一硬链接到 Burdock 缓存中，并把哈希列表作为资源 META-INF/burdock.deps 嵌入编译输出；
++     - **在构建之后**，`soundness.repackage` 入口点（即这里的 `repackage` 方法）就地重写 JAR：每个能解析到公开 URL 的哈希——通过提示的 GitHub 仓库的发布资产（`GitHub`）或通过 deps.dev（`DepsDev`）——都变为一条 `Burdock-Require` 引用，其余的则从缓存中内联；
++     - **在启动时**，`Bootstrap` 作为重新打包后的 JAR 唯一添加的类，下载每个尚未缓存的依赖需求，按其哈希逐一校验，然后在按清单顺序排列的类路径上启动应用程序。
+
+@ 0 4 0 02430dde49d660fd14d767dd9e42644d
++       不供直接使用：Burdock 的编译时部分，由于它在编译器的 JVM 中运行，因此只依赖 JDK 编写。
++   entry .ResourcePath   持有依赖哈希的资源：`META-INF/burdock.deps`
++   entry .externalize   该宏：为类路径的 JAR 计算哈希并缓存，写入资源，返回代码块

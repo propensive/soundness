@@ -1,9 +1,35 @@
 jiku 2 language
 
-@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
-+ column  명령
-+ column  검사 내용
-+ row  `make fuelcheck`  각 튜토리얼을 fuel로 `main` 자체의 테스트 어셈블리에 대해 컴파일함 (`.pyrocosm/fuel/config.tel`)
-+ row  `make doccheck`  각 펜스를 flame REPL로 최신 릴리스에 대해 평가하고(`etc/doccheck.py`), 쓰인 이름을 소스와 대조함(`etc/doccheck-names.py`)
-+ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  같은 것을 튜토리얼 하나에 대해; 영어만 검사하려면 `FUELCHECK='--language en'`
-+ row  `make doccheck DOC=json`  같은 것을 튜토리얼 하나에 대해
+@ 0 13 0 004b2625296a99e9099e8c08d7bab7fe
++ - 예제는 자신이 쓰는 모든 이름을 같은 튜토리얼의 펜스 안에서 도입해야 하며, 그래서 펜스들이 하나의
++   연속된 세션을 이룹니다. 존재해야 하는 경로나 실행 중인 서비스처럼 튜토리얼이 본문에서 합리적으로
++   생성할 수 없는 값이 필요하면, 그 바인딩을 `etc/fixtures/<tutorial>.scala`에 두십시오. 두 검사기 모두
++   첫 펜스 전에 이 파일을 컴파일합니다.
++ - 컴파일되지 않도록 의도한 줄에는 끝에 `// does not compile` 주석을 답니다(콜론 뒤에 선택적으로 설명을
++   붙임). 두 검사기 모두 그 줄을 따로 컴파일하고, 결국 컴파일되면 보고합니다. fuel은 그 오류를 줄에 붙은
++   메모로 보여 줍니다. 새 예제는 "알리지 말고 보여 주기"에서 설명한 이유로 대신 `errors show` 펜스를
++   씁니다.
++ - REPL 검사기가 평가해서는 안 되는 평범한 펜스는 `<!-- doccheck: skip -->`이 있는 줄 뒤에 오며,
++   예제가 REPL에서 언어 기능을 필요로 하는 튜토리얼은 `<!-- doccheck: language captureChecking -->`이
++   있는 줄로 그것을 한 번 요청합니다.
++ - 코드 이상을 말하는 펜스는 TEL 서두에서 그렇게 합니다. 펜스는 ` ```scala fuel `로 열리고, 서두는 `##`이
++   있는 줄에서 끝납니다. 그 지시어는 아래와 같습니다.
+
+@ 0 17 0 13a5aaaefab14f91157923fcc0bfe4b7
++ column  지시어
++ column  용도
++ column  의미
++ row  `typecheck`  REPL 세션에서 실행할 수 없는 펜스: 브라우저를 열거나, 소켓을 바인딩하거나, 터미널을 읽거나, JVM을 띄우는 펜스  fuel은 컴파일하고, REPL 검사기는 건드리지 않음
++ row  `compile`  코드가 매크로나 inline given의 전개에 의존하거나, 의도적으로 컴파일에 실패하는 펜스  `typecheck`는 전개 전에 멈추지만 fuel이 끝까지 컴파일함. REPL 검사기는 건드리지 않음
++ row  `errors show`  오류가 요점인 펜스  오류가 그 아래에 렌더링됨
++ row  `run`  출력하는 내용이나 던지는 오류가 요점인 펜스  fuel이 컴파일하고 실행해 그 아래에 출력을 보여 줌. REPL 검사기는 건드리지 않음
++ row  `highlight`  본문이 다루는 펜스의 부분  범위에 밑줄이 그어지고, 옆에 캡션이 붙음
++ row  `error`, `caution`  의도적으로 잘못되었거나 위험한 펜스의 부분  범위가 컴파일러가 표시하듯 표시되고, 주어진 캡션이 붙음
++ row  `parse`  애초에 컴파일하려는 것이 아닌 스케치  파싱만 함
++ row  `feature experimental.captureChecking`  언어 기능이 필요한 첫 펜스  그 지점부터 기능이 활성화됨
++ row  `restart`  앞의 펜스들에 이어지면 안 되는 펜스  세션이 새로 시작됨
++ row  `frame`  애니메이션  각 `frame`에는 `code`(그리고 경우에 따라 `label`)가 있음. 이후 펜스는 마지막 프레임을 이어받음
++ row  `alternative`  같은 코드의 여러 버전, 탭마다 하나씩  각각 `code`(또는 `frame`들)가 있음. 이후 펜스는 첫 번째를 이어받음
++ row  `substitute`  컴파일하려면 있어야 하지만 독자에게는 잡음인 코드  범위가 `...` 또는 주어진 텍스트로 표시됨
++ row  `focus`  본문이 다루는, 긴 조각이나 한 프레임 안의 한 영역  블록의 나머지가 흐려짐
++ row  `path`  파일 내용을 담은 펜스  파일 이름이 위에 표시되고, `run` 펜스가 그 파일을 읽을 수 있음

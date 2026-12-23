@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
++         label 嵌套在其中的彩色跨度
+
+@ 0 5 0 08299928e90086cf0a325a6ea528572b
++         一个 `anticipation.Builder[Teletype]`，即 `Teletype.textual.builder` 返回的东西，
++         也是 teletype 的 `Text.build` 式构造所用的东西：在 `Teletype.Builder().build` 中，
++         `append` 添加一个 `Teletype`、一个 `Text`（无样式）或一个 `Char`，结果会在有益时压缩为游程。
++         随着各部分被追加，超链接和插入会移到它们的新位置。
+
+@ 0 3 0 0d00f2b0ab537ae113ca508b80c49fff
++     该插值器是一个宏：它在编译时对字面部分运行同一个 `Ansi.Runtime` 状态机以发现括号错误，并生成一系列 `Ansi.Runtime.parse` 和 `insert` 调用，在运行时构建 `Teletype`。
+
+@ 0 3 0 0584ef4ada5766c401aa8467591d5aef
++ entry .Bold   使跨度变为粗体的标记：`e"$Bold(text)"`（SGR 1）
++     一个 object，其 `Stylize[Bold.type]` 实例（`Ansi.bold`）在当前 `TextStyle` 中设置 `bold`。
++     在纯文本 `Termcap` 上它不渲染任何内容。
+
+@ 0 36 0 10c18ea6fb886102031affe724ee2032
++   entry .Transform   `TextStyle -> TextStyle` 函数：`Stylize` 实例所产生的东西
++   entry .strip   移除了所有 ANSI 转义序列的文本
++       匹配 `\e[` 后跟参数以及 `@`–`~` 范围内的结束字节，并删除每处匹配，留下本会被打印出来的字符。
++       通常更宜使用 `unstyled` 扩展方法：它只匹配完整的 CSI 序列（`csi.pattern`）。
++   entry .escape   `Escape` 的 `Stylize` 实例：在跨度两侧插入原始序列对
++   entry .chromatic   任何 `Chromatic` 颜色的 `Stylize` 实例：跨度的前景色
++       `e"${WebColors.Red}(text)"` 无需 `Fg` 包装即可把文本着为红色；`rgb"…"` 字面量或 `Chroma` 也同样适用。
++   entry .bg   `Bg` 的 `Stylize` 实例：跨度的背景色
++   entry .fg   `Fg` 的 `Stylize` 实例：跨度的前景色
++   entry .bold   `Bold` 的 `Stylize` 实例
++   entry .italic   `Italic` 的 `Stylize` 实例
++   entry .underline   `Underline` 的 `Stylize` 实例
++   entry .strike   `Strike` 的 `Stylize` 实例
++   entry .conceal   `Conceal` 的 `Stylize` 实例
++   entry .reverse   `Reverse` 的 `Stylize` 实例
++   entry .faint   `Faint` 的 `Stylize` 实例
++   entry .doubleUnderline   `DoubleUnderline` 的 `Stylize` 实例
++   entry .blinkSlow   `BlinkSlow` 的 `Stylize` 实例
++   entry .blinkFast   `BlinkFast` 的 `Stylize` 实例
++   entry .overline   `Overline` 的 `Stylize` 实例
++   entry .hyperlink   `Hyperlink` 的代入：跨度成为 OSC 8 链接
++       与 `Stylize` 一样标注为 `esc`，因此其后的括号会打开一个跨度，但该跨度是链接帧而非样式帧。
++   entry .Input   代入 `e"…"` 的值所变成的东西：文本、标记、原始转义序列对或超链接
++       一个有四个分支的枚举。
++       `TextInput(text: Teletype)` 是作为文本显示的值，追加时其样式与当前样式组合；`Markup(transform: Transform)` 是 `Stylize` 值，等待下一个字符决定它是否打开一个跨度；`Escape(on: Text, off: Text)`（即包别名 `Escape` 所指的类型）是原始序列对；`Hyperlink(url: Text)` 打开一个链接。
++       `Runtime.insert` 把其中之一送入 `State`。
++   entry .Pending   标记、链接或转义代入，正等待查看其后是否跟有括号
++       解析器的单个词法单元前瞻，是一个枚举：`Style(transform)`、`Link(url)` 或 `Escape(on, off)`。
++       由下一个字符来决定：开括号压入一个帧，反斜杠取消它，其他任何字符则把它应用于外围跨度的剩余部分。
++   entry .Frame   解析器栈上一个打开的跨度，连同将闭合它的括号
+
+@ 0 3 0 1934e57a30138063146af9984b82884a
++         `e"…"` 宏生成对这些函数的调用，它也在编译时对字面部分运行这些函数以发现括号错误。
++         每个函数都接受 `State`，修改它并返回它，因此调用可以串联。
+
+@ 0 5 0 0dce573a45da18421ae11885cb89595f
++         一个 `Exception`，其消息是 `#detail`。
++         `e"…"` 宏在编译时运行解析器，并把同样的细节报告为编译错误，因此在运行时它只会因直接驱动 `Runtime` 而出现。
++     entry #detail   出了什么问题，作为 `Message`
++   entry .Escapes   每个样式属性如何拼写为转义序列：该特质，以及 `Standard` SGR 拼写
+
+% 0 1 0 1e63c14820b387401f1ea643d6c0587b
+
+% 0 3 0 1ac3688bb829290f146de90f719a8c4a
+
+% 0 1 0 0c0684e088166f7909a1032941fa3289
+
+% 0 2 0 09c156ca2cefd3bf1b7d94fad5d3e3bb
+
+@ 0 9 0 040696ef7ef377370baafb2332e3de30
++       不供直接使用：这个对象的存在是为了让宏和不透明类型有一个稳定的归属。
++       `CharSpan` 和 `StyleWord` 从这里导出到 `escapade` 包，它们在那里的页面有完整的说明。
++   entry .eMacro   `e"…"` 背后的宏：在编译时检查括号，并输出运行时解析
++       读取字面量各部分，为每个代入的类型召唤一个 `Insertion[Ansi.Input, T]`，在编译时对各部分运行 `Ansi.Runtime`，使未闭合的跨度成为编译错误，并拼接出等价的 `parse` 和 `insert` 调用链，以 `complete` 结束。
++       标记代入之前的 `\\` 会被消费，该标记则被跳过。
++   entry .CharSpan   一个 `Long` 中的半开位置范围；参见 `escapade.CharSpan`

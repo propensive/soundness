@@ -1,88 +1,16 @@
 jiku 2 language
 
-@ 0 18 0 125af143e54b271618d66e352e8f4806
-+       Dla skanera miękkie słowa kluczowe są identyfikatorami, więc akcent nadaje się im na
-+       podstawie drzewa parsowania, tak jak odczytał je parser: miękkie modyfikatory (`inline`,
-+       `opaque`, `open`, `transparent`, `infix`, `into`, `erased`, `tracked`, `update`,
-+       `consume`) i `using` są `Modifier` tam, gdzie modyfikują definicję, parametr lub klauzulę,
-+       a `extension`, `derives`, `as` i `end` są `Keyword` tam, gdzie są słowami kluczowymi;
-+       każde z nich jest `Term` tam, gdzie jest tylko nazwą (`val extension = 1`). Parser
-+       otrzymuje funkcje języka z `Highlight#features`, od których zależą `consume`, `update`,
-+       `erased` i `tracked`. W źródle, którego nie da się sparsować, miękki modyfikator przed
-+       twardym słowem kluczowym nadal ma akcent `Modifier`.
-+
-+       Tokenizujące parsowanie nie potrzebuje ścieżki klas, z jednym wyjątkiem: dla zbioru
-+       przechwyceń z dwiema referencjami lub więcej albo bez żadnej parser potrzebuje definicji
-+       kompilatora, a te są odczytywane stamtąd, skąd załadowano bibliotekę Scali. Kosztuje to
-+       kilka milisekund dla takiego źródła. Jeśli nie da się ustalić położenia biblioteki, źródło
-+       jest parsowane bez funkcji języka, a jego zbiory przechwyceń nie są oznaczane.
-+       Niezakończony literał napisowy lub znakowy na końcu wejścia, który skaner dzieli na
-+       token błędu i wyrzucony ostatni znak, jest scalany z powrotem w jeden token `Error`,
-+       więc literał w trakcie pisania podświetla się jako całość.
+@ 0 1 0 05dbbbe44bb8adef01beb97c89bcdc1f
++     `Lexis` również nie jest eksportowany i importuje się go z `harlequin`.
 
-@ 0 22 0 0ba79cc45809266703dcc1738e2e346d
-+       entry #elaboration   to, co typer dodał w tym miejscu wywołania, jeśli cokolwiek
-+           Obecne na tokenie wywoływanego, którego wywołanie typer rozwinął poza jego tekst
-+           źródłowy: `prophesy.Elaboration` wymieniająca wywnioskowane argumenty typów
-+           i zsyntetyzowane argumenty `using`, każdy z nazwą rozwiązanego givena. Argumenty
-+           zapisane jawnie nigdy nie są rejestrowane.
-+     entry #text   tekst tokenu, nigdy niezawierający znaku nowego wiersza
-+     entry #accent   kategoria koloru: słowo kluczowe, term, typ, liczba, napis, symbol, …
-+     entry #meta   wiedza typera o tokenie lub `Unset` na głębokości tokenizacji
-+     entry #span   gdzie jest token: `Span` w trybie wierszy, z wierszem, kolumną i długością liczonymi od 0
-+         `Span.empty` dla tokenu utworzonego ręcznie; token w `SourceCode` ma swój wiersz
-+         i kolumnę, odczytywane jako `span.startLine`, `span.startColumn` i `span.endColumn`,
-+         każde jako `Ordinal`.
-+     entry #role   `Role.Binding`, `Role.Usage` lub `Role.Capture` dla identyfikatora termu lub typu, w przeciwnym razie `Unset`
-+         Ustalana na podstawie drzewa parsowania, więc jest obecna na każdej głębokości: nazwa
-+         definicji `val`, `def`, parametru, wzorca lub typu jest wiązaniem, identyfikator
-+         odwołujący się do niej jest użyciem, a referencja w zbiorze przechwyceń jest
-+         przechwyceniem. Słowa kluczowe, literały i interpunkcja nie mają roli.
-+     entry #length   długość tekstu tokenu
-+     entry #snip   token rozcięty na dwa przy przesunięciu znakowym
-+         `token.snip(point)` to para tokenów z tekstem przed `point` i od `point`, z których
-+         każdy zachowuje akcent, meta, span i rolę oryginału.
-+     entry .Role   czy token termu lub typu wiąże nazwę, odwołuje się do niej, czy nazywa przechwycenie
+% 0 1 0 1b397b27240847441a6e0dc1edc47389
 
-@ 0 12 0 1c91093cacb0eace117d896f4c5fcc65
-+           `Binding` to definiowana nazwa – nazwa `val`, `var`, `def` lub parametru, zmienna
-+           wzorca (w tym każda nazwa we wzorcu krotki, w binderze `case` lub w generatorze
-+           wyrażenia `for`) albo nazwa klasy, traitu, obiektu, typu lub parametru typu –
-+           a `Usage` to identyfikator odwołujący się do nazwy związanej gdzie indziej. `Capture`
-+           to referencja w zbiorze przechwyceń, taka jak `lights` i `curtain` w
-+           `Scene^{lights, curtain}` albo `prompter` w `Actor -> {prompter} Line`: nazywa
-+           zdolność, którą typ zachowuje, i nie jest obliczana. W referencji z selekcją
-+           (`stage.lights`) przechwyceniem jest ostatnia nazwa. Parser odczytuje każdą referencję
-+           zbioru przechwyceń jako term, także zmienną zbioru przechwyceń, więc każda ma
-+           `Accent.Term`. Zbiory przechwyceń są odczytywane tylko przy sprawdzaniu
-+           przechwytywania, które należy do domyślnych `Highlight#features`. Rolę ustala się na
-+           podstawie samego drzewa parsowania, więc jest obecna na głębokości tokenizacji, a dla
-+           tokenu, który nie jest ani termem, ani typem, wynosi `Unset`.
+% 0 1 0 17e00fe97ebfeb9407261308eeb07bd3
 
-@ 2 6 0 061b458507ba5f9b1e08722c9beb2272
-+       Jego `#features` to funkcje języka, w których napisane jest źródło; decydują one o tym,
-+       co parser odczytuje jako modyfikator: `consume` i `update` są modyfikatorami tylko przy
-+       sprawdzaniu przechwytywania, `erased` przy `erasedDefinitions`, a `tracked` przy
-+       `modularity`. Te trzy funkcje są domyślne; narzędzie, które zna ustawienia budowania,
-+       nadpisuje nimi `features`. Gdy istnieje `#compilation`, funkcje są zamiast tego
-+       odczytywane z opcji `-language:` wśród jej argumentów.
+% 0 2 0 0b53cdd4e06d0cdc19a0b9f4317b773e
 
-@ 1 8 0 017a3e2ea7111e9d19a978d5a161fe7b
-+   entry .features   funkcje języka, w których domyślnie uznaje się źródło za napisane
-+       `experimental.captureChecking`, `experimental.erasedDefinitions` i
-+       `experimental.modularity`, tak jak nazywa je `-language:`: wartość `Highlight#features`,
-+       o ile nie zostanie nadpisana.
-+   entry #features   funkcje języka, o których informowany jest parser, tak jak nazywa je `-language:`
-+       Decydują, które miękkie modyfikatory parser odczytuje jako modyfikatory. Domyślnie
-+       `Highlight.features`; nie są sprawdzane, gdy istnieje `#compilation`, której opcje
-+       `-language:` są używane.
+@ 0 1 0 105b2ed4568cda2e0a0a203299004c69
++       label Paleta iridescence z dwoma kolorami, które ma każda paleta
 
-@ 0 7 0 1e4d7382f01120c20f41690a22740ba0
-+   entry #lineClass   given, który dopuszcza `class="line"` i `class="amok"` na elementach
-+   entry #classes   klasy CSS tokenu: jego akcent oraz rola, jeśli ją ma
-+       `classes(accent, role)` to `ClassList` z nazwą akcentu zapisaną małymi literami
-+       (`keyword`, `term`, `typal`, …) oraz, dla identyfikatora termu lub typu, `binding`,
-+       `usage` lub `capture`.
-+   entry #element   token jako `<code class="…">text</code>`
-+       `element(accent, role, text)` to element `code` z `#classes` jako atrybutem class
-+       i tekstem tokenu jako zawartością.
+@ 0 1 0 00b2ffb0b7986b001954e5889bd9062f
++       label Jeden kolor na akcent

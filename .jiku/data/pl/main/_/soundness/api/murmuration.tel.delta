@@ -1,95 +1,86 @@
 jiku 2 language
 
-% 0 1 0 132eba1d1d0303f105891c4544b44726
+@ 0 10 0 01b59e861649632402d55240cd57c99c
++     _Murmuration_ to słownictwo kolekcji Soundness: klasy typów, które mówią, co kolekcja
++     *potrafi* – być przechodzona, być odbudowana we własnym kształcie, być mapowana, być
++     odwrócona, być przekształcona w inny kształt, być sprawdzana pod kątem przynależności – oraz
++     operacje napisane raz nad tymi klasami typów, tak że `map`, `filter`, `bind`, `fold`,
++     `group`, `sweep` i pozostałe czyta się tak samo, niezależnie od tego, czy odbiorcą jest
++     `List`, `Set`, `Map`, `Chain`, zamrożona `Array`, `Text` (przechodzony jako jego znaki) czy
++     kolekcja Javy. Same *typy* kolekcji – `List`, `Sequence`, `Set`, `Map`, `Ledger`, leniwy
++     `Chain` i zamrożona `Array[element]^{}` (z `Data` jako `Array[Byte]^{}`) – to
++     własne typy proscenium, które nie ujawniają żadnej ze składowych biblioteki standardowej;
++     murmuration dostarcza instancje, które dają każdemu z nich to słownictwo, oraz samo
++     słownictwo.
 
-@ 0 6 0 05814a3e42b46eae11859b5c573cb32b
-+       `reshape` przyjmuje iterator *przechwytujący* (`Iterator[Operand]^`), ponieważ iteratory
-+       wytwarzane przez operacje przechwytują lambdę wywołującego. Każda instancja opróżnia go
-+       zachłannie, więc nic nie ucieka. `Chain` nie ma instancji: odbudowany leniwie łańcuch
-+       zatrzymywałby iterator i każdą lambdę, którą ten trzyma, czego ustalony `Result` nie potrafi
-+       wyrazić, więc operacje przekształcające łańcuch są składowymi `Chain`. Własna instancja
-+       opróżnia iterator do budowniczego, takiego, jaki daje `List.build`:
+@ 0 37 0 0a85698dc2d9d10e118b1d2e1758495e
++     - **Nazwy.** `bind` to monadyczne wiązanie; `flatMap` to ta sama operacja i istnieje tylko
++       dlatego, że wyrażenia `for` są do niej rozwijane. `each` (w rudiments) to pętla, a
++       `foreach` istnieje z tego samego powodu związanego z rozwijaniem. `fold` to `foldLeft` z
++       biblioteki standardowej, `trace` jej `scanLeft`, `sweep` jej `collect`, `group` jej
++       `groupBy`, `batched` jej `grouped`, `excerpt` jej `slice`, `deduplicate` jej
++       `distinctBy`, `has` jej `contains`, `flat` jej `flatten`, `keep`/`skip` (rudiments) jej
++       `take`/`drop`, `order` jej `sortBy`, a `except` jej `diff`. Nie ma `filterNot`: zapisuje
++       się to jako `filter(!predicate(_))`.
++     - **Przeciążenia według wartości i według predykatu.** Tam, gdzie metoda mogłaby przyjmować
++       wartość do porównania albo predykat do zastosowania, oba warianty są oferowane pod jedną
++       nazwą wszędzie, gdzie pozwala na to typ elementu. Wyjątkiem są `count` i `where`: przy
++       typie elementu zależnym od ścieżki przeciążenie przyjmujące wartość jest niejednoznaczne
++       z każdą lambdą, więc idiomem liczenia jednego elementu jest `count(_ == value)`.
++     - **Koszt jest jawny, a nie ukryty.** Operacje, których koszt jest gorszy, niż sugeruje ich
++       nazwa – `size` i `last` na `List`, `size` na `Chain`, pozycyjne `at` na `List` – są
++       zablokowane za nazwanym givenem z pakietu `dysasymptotics` z proscenium
++       (`import dysasymptotics.linearSize`, `linearAccess`, `unboundedSize`), importowanym *po
++       nazwie* w pliku lub bloku, który akceptuje ten koszt. `nil` (pustość) ma koszt O(1)
++       wszędzie i nigdy nie jest blokowane. Nie należy omijać bramki przez `.stdlib`: należy ją
++       otworzyć tam, gdzie koszt jest właściwy.
++     - **Konwersja** to `xs.to[List]`, `xs.to[Set]`, `pairs.to[Map]`, `chars.to[Text]`,
++       `xs.to[Array]` (`to` z rudiments, nad `Convertible`): forma z *nawiasami kwadratowymi*,
++       która nazywa kształt jako typ. Forma `xs.to(List)` z nawiasami okrągłymi z biblioteki
++       standardowej przetrwała tylko na odbiorcach z biblioteki standardowej, które mają własną
++       składową `to`. (Wcześniejsze `transmute[T]` było tą operacją pod tymczasową nazwą; teraz
++       jest to `to[T]`.)
++     - **Sortowanie nazywa swój algorytm.** `sort` i `order` (rudiments) wymagają givena
++       `SortAlgorithm` w zasięgu, wybieranego przez zaimportowanie po nazwie jednego z
++       `sortingAlgorithms` – nie ma wartości domyślnej, a dwa importy dają niejednoznaczność –
++       oraz `Comparable` dla elementu lub klucza.
++     - **Biblioteka standardowa jest granicą.** `xs.stdlib` na dowolnej nieprzezroczystej
++       kolekcji daje jej postać stdlib (kopię `List`, widok każdej innej), a `List.from(…)`,
++       `Set.from(…)`, … prowadzą z powrotem. Każde takie przejście da się wyszukać grepem, i
++       właśnie to pozwala reszcie programu pozostać w obrębie totalnego słownictwa. Instancja
++       `Traversable` istnieje też dla `java.lang.Iterable`, `java.util.Iterator`, `java.util.Map`
++       i `java.util.Enumeration`, więc `javaList.to[List]` w ogóle nie wymaga konwersji.
++     - **Tablice nie są kolekcjami.** Zamrożona `Array[e]^{}` jest `Traversable`, `Reshapable` i
++       `Convertible`, więc można ją czytać, mapować i konwertować, ale edytuje się ją przez
++       kopiowanie (`define`, `omit`, `Array.concat`, `Array.thaw`/`Array.freeze`, w proscenium i
++       denominative), a nie przez interfejs podobny do `List`; mutowalna `Array[e]^` sortuje się
++       w miejscu przez `sort()`.
 
-@ 0 27 0 1bb92eb20469e88a12e2b6b7c790be59
-+   entry #reshape   buduje `Result` z iteratora nowych elementów
-+       Iterator jest na wyłączność i może przechwytywać lambdę, która wytworzyła jego elementy;
-+       ścisła instancja zużywa go w całości wewnątrz wywołania.
-+   entry .Stable   podtrait instancji, których kształt zachowuje kolejność elementów
-+       Rozszerzany przez instancje dla `List`, `Sequence`, `IndexedSeq`, zamrożonej tablicy,
-+       `Ledger` i (do `Ledger` lub `List`) `Map`, a nie przez `.set` ani `.map`. Operacja,
-+       która żąda `self is Reshapable.Stable by e to r`, jest przez to niedostępna na
-+       nieuporządkowanym odbiorcy, i dlatego `Set(3, 1, 2).sort` się nie kompiluje, zamiast
-+       zwracać zbiór w żadnej konkretnej kolejności. Nazwa dotyczy *kształtu* zachowującego
-+       kolejność, a nie stabilności algorytmu sortowania; o tym drugim zob. `SortAlgorithm`.
-+   entry .list   `List` odbudowuje się jako `List` nowego typu elementu (stabilna)
-+       Parametryczna względem podtypu w źródle (`list <: List[element]`), więc odbiorca
-+       `List[e] & Populated` także zmienia kształt; wynikiem jest zwykła `List[element2]`,
-+       ponieważ przekształcenie może ją opróżnić.
-+   entry .set   `Set` odbudowuje się jako `Set` (nieuporządkowany, niestabilny)
-+   entry .sequence   `Sequence` odbudowuje się jako `Sequence` (stabilna)
-+   entry .indexedSeq   `IndexedSeq` z biblioteki standardowej odbudowuje się jako `IndexedSeq` (stabilna)
-+   entry .frozenArray   zamrożona `Array[e]^{}` odbudowuje się jako świeża zamrożona `Array[e2]^{}`
-+       Wymaga `ClassTag` dla nowego typu elementu. Odbudowana tablica jest świeża, więc jej
-+       zamrożenie jest spełnione z konstrukcji.
-+   entry .map   `Map` odbudowana z par `(key2, value2)` to `Map[key2, value2]`
-+       Instancja `Map` o najwyższym priorytecie: `remap` i `bind` na parach z wynikami będącymi parami
-+       pozostają `Map`. Nie jest `Stable`; stabilna odbudowa z par przechodzi do `mapToLedger` z `.Fallback`.
-+   entry .ledger   `Ledger` odbudowany z par to `Ledger`, i to zasadnie stabilny
-+       Kolejność wstawiania stanowi tożsamość `Ledger`, więc ma on cały interfejs wrażliwy na
-+       kolejność: `ledger.order(…)`, `distinct`, `trace`, `zip`.
-+   entry .Fallback   środkowy szczebel drabiny priorytetów `Map`/`Ledger`
+@ 0 8 0 00fe0cbfd8ef022c03e0f6ebe6c6da32
++     `murmuration.core` to jeden zestaw źródeł, kompilowany dla JVM, Scala.js i Scala Native.
++     Leży *poniżej* denominative i vacuous, więc nic tutaj nie wie o `Ordinal` ani `Optional`:
++     operacje, które zwracają `Optional` (`head`, `last`, `find`, `where`, `reap`) lub przyjmują
++     `Ordinal` (`each`, `at`, `indexed`), są zdefiniowane w rudiments nad tymi samymi klasami
++     typów. Wszystko oprócz `subsumes` jest eksportowane do modułu zbiorczego `soundness`, a rudiments również to
++     reeksportuje, więc `import soundness.*` (lub `import rudiments.*`, nigdy oba naraz –
++     reeksporty uczyniłyby każdą operację niejednoznaczną) to wszystko, co pisze użytkownik;
++     pakiet wyboru `sortingAlgorithms` łączy się z odpowiednim pakietem modułu zbiorczego.
 
-@ 2 3 0 00e1fcd4d3dcc93d15188f35f8b0cc65
-+       `Set` i `Chain` nie mają instancji. `map` zbioru jest jego własnym rozszerzeniem obok
-+       ogólnego, ponieważ potrzebuje instancji `Discernible` dla nowych elementów; `map` łańcucha
-+       jest składową `Chain`, której wynik mówi, co zatrzymuje.
+@ 0 2 0 1414bdc63eca5a5301e02eaa09a9d573
++       `List`, `Sequence` i `Chain` też mają instancje, jako wielozbiory zachowujące kolejność.
++       Żaden wynik nie zachowuje marki `& Populated`: przecięcie może opróżnić niepustego
++       odbiorcę.
 
-@ 0 7 0 081e407414f499a61e9be4626a49b00e
-+   entry #Result   konstruktor zmapowanego kontenera, zastosowany do nowego typu elementu
-+   entry #map   mapuje każdy `Operand` przez lambdę do `Result[element2]`
-+   entry .list   `List` mapuje się do `List` wyników lambdy
-+   entry .sequence   `Sequence` mapuje się do `Sequence`
-+   entry .map   `Map` mapuje swoje wartości, zachowując klucze: `Operand` to wartość, `Result[v2] = Map[key, v2]`
-+   entry .ledger   `Ledger` mapuje swoje wartości w kolejności wstawiania, zachowując klucze
-+   entry .Fallback   instancja o niższym priorytecie dla surowych kolekcji biblioteki standardowej
+@ 0 3 0 12eba9d74f6ec69203ff13220c2f422e
++   entry .list   `List` z inną `List`: każdy element operandu odpowiada za jeden równy element
++   entry .sequence   `Sequence` z inną `Sequence`, tak jak `List`
++   entry .chain   `Chain` z innym `Chain`, który jest odczytywany w całości, więc musi być skończony
 
-@ 2 8 0 0e03d91d85002a1a157a505f3b99f97f
-+ entry .to   przekształca kolekcję do żądanego kształtu: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
-+     `xs.to[Form]` przechodzi przez instancję `Convertible` z odbiorcy do postaci, która może być
-+     właściwym typem lub niezastosowanym konstruktorem; każdy `Traversable` ma instancje dla
-+     kolekcji, a `Text` przekształca się w kolekcję `Char`. Drugie przeciążenie przekształca
-+     krotkę w klasę case: `(t"Hamlet", 30).to[Person]`, przez `Mirror.ProductOf`.
-+     Transparentne, więc wynik jest w pełni zastosowany w miejscu wywołania; tam, gdzie żaden
-+     oczekiwany typ go nie przypina, sam konstruktor może pozostać niezastosowany, a postać
-+     fabryki w nawiasach `xs.to(List)` jest tam ścieżką rezerwową.
-
-% 11 1 0 148be283db1e588518d08cc688356113
-
-% 12 1 0 13927be2aba24ad409221f0b5cc64adf
-
-% 14 1 0 1a03d3bc93fd35f01a8d460ae980b505
-
-% 15 1 0 061b7d165d7e58cc093c4761f490fe98
-
-% 16 1 0 177dc35adc9ea8441dbc13242d3f7f6a
-
-@ 0 5 0 012381f31654c4361d14758994ce92e1
-+ entry .starts   `value.starts(prefix)`: czy wartość zaczyna się od prefiksu, dla dowolnego `Affixable`
-+     `t"hello".starts(t"he")` to `true`. `List`, `Sequence` i zamrożona tablica bajtów mają tu
-+     instancje, z których każda przyjmuje prefiks własnego kształtu; każdy typ tekstowy ma swoją w
-+     gossamer, która przyjmuje `Text` i porównuje zwykły tekst, a której `chomp` usuwa prefiks,
-+     jeśli występuje.
-
-@ 0 3 0 013d28c7ec71216215b6c16c4686628a
-+ entry .ends   `value.ends(suffix)`: czy wartość kończy się sufiksem, dla dowolnego `Affixable`
-+     `t"hello".ends(t"lo")` to `true`. Na wartości tekstowej porównywane na zwykłym tekście, a
-+     `chomp(suffix, Rtl)` usuwa sufiks, jeśli występuje.
-
-@ 0 7 0 058beaa433f2f1d311c1fc7fa57a3add
-+   entry .Exhausted   wartownik oznaczający „brak kolejnych elementów”, jako typ i jako wartość
-+       Czysty `case object` i typ jego singletonu, dzięki czemu dopasowanie z przypadkiem
-+       dla niego i przypadkiem dla typu elementów jest uznawane za wyczerpujące i nie wymaga
-+       `@unchecked`. Unia `element | Iterator.Exhausted` jest czysta zawsze, gdy czysty jest
-+       `element`, a `.nn` jej nie usuwa, bo nie jest to `null`. Dopasowywany jako pierwszy –
-+       `case Iterator.Exhausted =>` – w pętli `#next` lub w dopasowaniu `#pull`.
-+   entry .Cursor   liniowy token nad obecnym elementem, właściciel iteratora, z którego pochodzi
+@ 0 6 0 0827184de1c6159c195a38fdf8f0c321
++       `Iterator[element]` to wewnętrzna waluta warstwy kolekcji – `Traversable.traverse` go
++       wytwarza, a każda operacja go konsumuje – oraz uczciwy typ wszystkiego, co odczytuje się
++       ze świata zewnętrznego dokładnie raz: ramek gniazda, wierszy wyjścia procesu, naciśnięć
++       klawiszy w terminalu, wpisów archiwum w miarę otwierania każdego ładunku. Zastępuje
++       `scala.Iterator` w całym Soundness: przy `import soundness.*` (lub `import rudiments.*`)
++       sama nazwa `Iterator` oznacza ten typ, a iterator z stdlib zapisuje się jako
++       `scala.collection.Iterator`.

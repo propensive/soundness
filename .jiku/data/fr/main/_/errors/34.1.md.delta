@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 10381cd0a4e431a4053daddd607f2958
++ L'interpolateur de regex `r"…"` analyse le motif à la compilation. Lorsque
++ l'analyseur ne peut pas accepter l'entrée, il lance une `Regex.Error` portant
++ l'`index` du caractère auquel le problème a été détecté et une `Reason`
++ expliquant ce qui était attendu. Le message construit est `the regular

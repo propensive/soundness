@@ -1,64 +1,67 @@
 jiku 2 language
 
-@ 2 1 0 0ac8782df9dc44440048060c3a01a370
-+   entry .Sanitizer   che cosa fa un `Codepage` con un carattere che la sua codifica non sa rappresentare
+@ 0 15 0 0fc1041cfc603e4601e0b06e7d34bb9e
++     - **larghezza di visualizzazione** — `metrics` misura un `Char` o un `Text` tramite il
++       given `Measurable` nell'ambito, scelto da `textMetrics`: `uniformMetric` conta ogni
++       carattere come una colonna, `eastAsianScriptsMetric` ne assegna due agli ideogrammi
++       larghi, e `wideCharacterWidthMetric` inoltre non ne assegna nessuna ai segni combinanti
++       e ai caratteri di controllo;
++     - **proprietà Unicode** — le estensioni `letter`, `digit`, `whitespace`, `control`,
++       `printable`, `majuscular`, `minuscular`, `description`, `superscript` e `subscript` su
++       `Char`, l'interpolatore `ucs"…"` per un carattere dato il suo nome Unicode, e le tabelle
++       di nomi e larghezze est-asiatiche di `Unicode`;
++     - **cluster di grafemi** — `GraphemeBreak.boundaries` trova dove finisce un carattere
++       percepito dall'utente e inizia il successivo, secondo le regole di UAX #29;
++     - **normalizzazione e collazione** — `Normalization.decompose` dà la decomposizione
++       canonica di un testo (NFD), e `CollationTable` ordina il testo secondo l'Unicode
++       Collation Algorithm (UTS #10), con `tailor` per le personalizzazioni europee comuni. Su
++       queste si basano `collations.unicodeCollation` e `Writing` di gossamer. Il livello di
++       una regola si raggiunge come `hieroglyph.CollationLevel`, che l'ombrello `soundness` non esporta.
 
-% 3 1 0 081b061830352bba1bcea8fab4f50853
+@ 0 6 0 1580ba580ee188cf0a1064936fea363d
++     La libreria è un unico source set, `hieroglyph.core`, che compila per la JVM e per Scala
++     Native. I dati Unicode di cui ha bisogno (`UnicodeData.txt`, `EastAsianWidth.txt`,
++     `GraphemeBreakProperty.txt`, `emoji-data.txt`, `IndicConjunctBreak.txt` e `allkeys.txt`,
++     tutti alla versione 16.0.0) vengono letti dal classpath sotto `/hieroglyph/` al primo
++     uso; sulla JVM, una tabella assente dal classpath viene scaricata da unicode.org, mentre su
++     Scala Native le tabelle devono essere incorporate nel binario e una mancante provoca
++     un panic al primo uso.
 
-@ 4 5 0 0805ce73b584cb8005c81d7dad97247c
-+         La controparte di `TextSanitizer` per la codifica. Il codepage chiama `#unmappable` con
-+         ogni carattere che non sa codificare; se la chiamata ritorna, al posto del carattere
-+         viene scritto il sostituto della codifica. Un'istanza il cui `#substitutes` è `true` non
-+         viene mai chiamata, e la sostituzione è lasciata all'encoder del JDK, che è la via rapida
-+         seguita dal default.
+@ 0 6 0 13b857b1d2cbdd30072dd36d35f720c7
++     Tutto è esportato nell'ombrello `soundness` tranne `CollationLevel`, e i cinque
++     package di scelta — `charsets`, `codepages`, `textSanitizers`, `textMetrics` e
++     `communication` — si fondono con i package omonimi dell'ombrello. Poiché
++     `import soundness.*` non importa alcun given, un programma nomina la codifica, il
++     sanitizzatore e la metrica che vuole: `import codepages.utf8Codepage`,
++     `import textSanitizers.strictSanitizer`, `import textMetrics.uniformMetric`.
 
-% 9 1 0 1697c9e2ae6ea4f9089e1a04a5af56c9
+@ 0 2 0 13b2ce6398bfa3db18b16f08b0ef1c4b
++       Una codifica si rende come testo con il suo nome (`.textualizable`), e allo stesso modo
++       come messaggio (`.communicable`).
 
-@ 10 3 0 13ee075480a4923000618ae66aa1ca17
-+     entry .substitute   il default: sostituire in silenzio
-+     entry #substitutes   se i caratteri non codificabili vengono sostituiti senza che `#unmappable` sia chiamato
-+     entry #unmappable   chiamato con ogni carattere che non può essere codificato, e con la codifica
+@ 0 4 0 084182a96989dba918d7df86687b55d4
++       Per impostazione predefinita nessuna metrica è nell'ambito: se ne importa una per nome
++       dal package `textMetrics`, poiché la scelta riguarda anche il costo. Con `uniformMetric`
++       la larghezza di un testo è la sua lunghezza, senza consultare alcuna tabella; con
++       `eastAsianScriptsMetric` o `wideCharacterWidthMetric` ogni carattere viene cercato e
++       sommato.
 
-@ 0 6 0 1705e0c4415a78321bba27f26afcdf28
-+       Un carattere che la codifica non sa rappresentare viene sostituito (con il sostituto
-+       della codifica, `?` per ASCII) per impostazione predefinita. Con
-+       `encodingSanitizers.strictEncodingSanitizer` solleva invece `Codepage.Error`; decide
-+       l'`Encoding.Sanitizer` nell'ambito dove il codepage viene evocato. La codifica di uno
-+       stream è incrementale e passa i caratteri per un buffer, così una coppia surrogata divisa
-+       tra due chunk viene codificata come un unico carattere astrale, dove codificare ogni chunk
-+       da solo la corromperebbe.
+@ 0 4 0 1a85f4842345ac710f6eb86698f3a3f1
++     L'interpolatore non accetta sostituzioni `$`: il nome deve essere un letterale, poiché
++     viene verificato in fase di compilazione. La verifica in fase di compilazione consulta la
++     JVM del compilatore, quindi una codifica presente lì e assente a runtime fallisce quando
++     il `charset` della codifica viene risolto per la prima volta.
 
-@ 0 20 0 0d231fc6d48da00709a7539bd1678da5
-+         Errore `↯/s.35.1`: _character `char` cannot be encoded with the encoding `encoding`_.
-+         Il tipo di errore per un carattere fuori dal repertorio di una codifica.
-+         `Codepage#encoded` lo solleva con `encodingSanitizers.strictEncodingSanitizer`; per
-+         impostazione predefinita un carattere non mappabile viene sostituito, come lo
-+         sostituisce `String#getBytes`.
-+     entry #char   il carattere che non è stato possibile codificare
-+     entry #encoding   la codifica che non è riuscita a codificarlo
-+   entry #encoding   la codifica con cui questo codepage codifica, nota per saper codificare
-+       Di tipo `Encoding { type CanEncode = true }`.
-+   entry #sanitizer   l'`Encoding.Sanitizer` consultato a ogni carattere che non può essere codificato
-+   entry #sanitized   lo stesso codepage con un altro `Encoding.Sanitizer`
-+   entry #Self   ciò che questo codepage consuma: `Text`
-+   entry #Form   ciò che questo codepage produce: `Data`
-+   entry #encoded   i byte di un testo, o uno stream di byte da uno stream di testo
-+       `encoded(text)` codifica un intero `Text` come un unico `Data`, tramite
-+       `String#getBytes` con il charset risolto. `encoded(stream)` prende una `Chain[Text]` e
-+       dà una `Chain[Data]`, codificando un carico di buffer alla volta: una coppia surrogata le
-+       cui metà cadono in chunk diversi viene portata oltre e codificata intera, una codifica
-+       con stato viene svuotata una volta alla fine, e i chunk vuoti vengono scartati
-+       dall'output. L'input malformato o non mappabile viene sostituito, oppure segnalato
-+       all'`Encoding.Sanitizer` del codepage, che quello rigoroso solleva come `Codepage.Error`.
+@ 0 4 0 01d72dbdef6b6ed003d748c4251682e7
++       La maggior parte dei programmi incontra la tabella tramite
++       `collations.unicodeCollation` di gossamer, che ordina `Text` con `.root`. Il
++       caricamento di `.root` analizza `allkeys.txt` dal classpath (`/hieroglyph/allkeys.txt`,
++       o unicode.org sulla JVM se è assente) al primo uso, il che richiede un momento; la
++       tabella viene poi condivisa.
 
-@ 0 1 0 1ba2a3251b47a1a2067d2b96d40a69bd
-+ entry .encodingSanitizers   le politiche per i caratteri non codificabili, ciascuna un given `Encoding.Sanitizer` da importare per nome
-
-@ 0 4 0 0dedfe2103f394711b1d65ef4f0c0fcc
-+       Un `Codepage` consulta l'`Encoding.Sanitizer` nell'ambito dove viene evocato per ogni
-+       carattere che la sua codifica non sa rappresentare. A differenza di un `TextSanitizer`,
-+       ce n'è sempre uno disponibile: quello predefinito, nell'oggetto compagno di
-+       `Encoding.Sanitizer`, sostituisce in silenzio, quindi importare da qui serve solo per
-+       essere rigorosi.
-
-% 0 1 0 0b9491a8a51a26591eada53a293c3d1a
+@ 0 4 0 0fd530d7bac1cf2116682a641fbd96fb
++       `CollationRule(base, target, level)`: nella tabella personalizzata, `target` si ordina
++       subito dopo `base`, con la differenza contata a `level` — `Primary` per una lettera
++       distinta, come in polacco `ó` lo è da `o`; `Secondary` per un accento; `Tertiary` per una
++       variante di maiuscola o minuscola. Le regole vengono applicate in ordine da
++       `CollationTable#tailor`.

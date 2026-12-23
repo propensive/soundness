@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 0ccd0a552f093a08147bef5c618d0041
++ Sollevato in fase di compilazione dalla macro `probe` di Rudiments, che
++ interrompe deliberatamente la compilazione per segnalare il tipo, senza alias e
++ allargato, di un'espressione.
+
+@ 0 2 0 1770af8246e6f2e21c31f23db16f5984
++ `probe[target]` esiste per il debug dell'inferenza di tipo; non ha mai
++ successo: il suo scopo è stampare il tipo in fase di compilazione.

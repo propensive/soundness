@@ -27,16 +27,16 @@ jiku 2 release
 +     the host has no execute bit (Windows), it says whether the file can be run, and setting it does nothing.
 
 @ 0 1 0 140cc0f683deed5b12e4badf18124ee9
-+       `IsNotDirectory` otherwise) and enrollsthe scope in the `AccessRegister`: any number of
++       `IsNotDirectory` otherwise) and enrolls the scope in the `AccessRegister`: any number of
 
 @ 0 1 0 13f887bb131c8cf603cdebe06281a9c4
 +   entry .Executable   the execute flag of a path on any platform
 
 @ 0 1 0 0e49315c26d5f77a0805d9c9f299030a
-+       `O_EXCL` governs exclusive *creation*): instead it enrollsthe open in the
++       `O_EXCL` governs exclusive *creation*): instead it enrolls the open in the
 
 @ 0 1 0 1e52bfbb1fcd6b391f3c6920486b16c2
-+       exactly that range and enrollsthe range in the `AccessRegister`, where it conflicts
++       exactly that range and enrolls the range in the `AccessRegister`, where it conflicts
 
 @ 0 1 0 0630e39a45e383051eae51d5f5657a05
 +       growth with `ram.grow(size)`; both go through a mapped `MemorySegment`, so the OS pages

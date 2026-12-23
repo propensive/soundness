@@ -1,11 +1,18 @@
 jiku 2 language
 
-@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
-+ Es funktioniert über ein Compiler-Plugin, und ungefähr zu wissen, wie, ist nützlich, wenn es sich
-+ falsch verhält. Das Plugin läuft nach dem Parsen, aber vor der Typprüfung. Findet es im
-+ untypisierten Code einen `demilitarize`-Block, startet es eine *separate* Kompilierung derselben
-+ Datei, auf demselben Klassenpfad, aber ohne das Plugin, und erwartet, dass sie fehlschlägt. Die
-+ Fehler, die in den Block fallen, werden erfasst. In der Hauptkompilierung werden sie durch Code
-+ ersetzt, der die entsprechenden `Subcompiler.Diagnostic`-Werte konstruiert. Die Typprüfung sieht dann nur
-+ diese Konstruktionen und nie den fehlerhaften Code, sodass der Build gelingt, solange außerhalb
-+ eines `demilitarize`-Blocks nichts falsch ist.
+@ 0 7 0 072995e57ba8f3350961a62c27dd7c6b
++ Ein Vergleich allein kann nur *gleich* oder *verschieden* sagen. Ein rohes Diff zweier Sequenzen
++ meldet ein geändertes Element daher als Löschung neben einer unabhängigen Einfügung und hört dort
++ auf. Der Bericht geht weiter. Innerhalb jedes Bereichs von Unterschieden fragt er, ob ein entferntes
++ und ein hinzugefügtes Element *ähnlich* sind: ein Darsteller mit derselben Rolle, aber einem
++ anderen Namen, oder ein Datensatz mit demselben Bezeichner und einem geänderten Feld. Wo das der
++ Fall ist, werden die beiden als eine einzige Ersetzung gezeigt, aufgeschlüsselt bis zu dem Feld,
++ das sich geändert hat, und nicht als zwei unabhängige Einträge, die der Leser einander zuordnen
++ muss.
+
+@ 0 5 0 1a314be4ce4834040d32ed50cab5fbc8
++ Ein Fehler in einer frühen Phase des Compilers kann verhindern, dass
++ spätere Phasen laufen, sodass Fehler, die aus diesen Phasen gekommen wären, im ersten Durchgang
++ unerfasst bleiben. Das Plugin führt die Kompilierung so oft wie nötig erneut aus und entfernt dabei
++ jedes Mal mehr vom fehlerhaften Code, bis die späteren Phasen erreicht sind. Deshalb kompiliert
++ eine Datei mit mehreren `demilitarize`-Blöcken langsamer, als ihre Größe vermuten lässt.

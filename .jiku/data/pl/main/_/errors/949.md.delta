@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 138e781af41010e7171b1d8e3635b835
++ Moduł `cellulose`, który implementował CoDL, został usunięty. Jego rolę pełni
++ [TEL](../soundness/modules/tel.md), język danych tego samego rodzaju, typowany schematem i oparty na
++ wcięciach.

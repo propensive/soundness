@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 084b6c0e3c6cf6ad0d04fdee63ad8ce5
++ Dimunculkan pada waktu kompilasi oleh makro `simd` milik Phalanx ketika lambda sebuah loop
++ memberikan lane sebagai hasilnya.

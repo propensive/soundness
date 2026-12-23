@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 01ee3d8586e54e2e13be3498d945da7c
++ Hypotenuse의 `u8` 매크로에서 값이 `255`를 초과할 때 컴파일 타임에
++ 발생합니다.

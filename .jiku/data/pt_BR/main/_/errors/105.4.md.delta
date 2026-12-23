@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0339ec95b7d7905019835d4ea6701330
++ - Código-fonte: `lib/enigmatic/src/asn1/enigmatic.Asn1.scala`
++ - `↯/s.105.1` — `Pem.Error`, lançado quando a armadura PEM em torno do conteúdo
++   DER não pode ser analisada

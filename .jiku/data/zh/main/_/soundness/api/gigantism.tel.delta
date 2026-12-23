@@ -1,102 +1,16 @@
 jiku 2 language
 
-% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
+@ 0 10 0 1a4af703b21363591530a96095cd4535
++     这套词汇和 `metaprogramming` 深入编译器的内部 API（`dotty.tools.dotc`），
++     因此与构建 Soundness 所用的编译器版本绑定。
++     只在签名中指名 `Term`、`Type` 或 `Position` 的库，不需要把编译器放在类路径上。
++     本库有两个源集：`gigantism.core`，以及 `gigantism.derivation`，
++     后者包含 `Quotable` 和 `Spliceable` 的 `derived`。
++     `Term`、`Type`、`Symbol`、`Kind`、`Lucid`、`Macro`、`Quotable`、`Spliceable`、`derived`、
++     `Every`、`every`、`term`、`untyped`、`Metaprogramming` 和 `metaprogramming` 导出到 `soundness`
++     总括包；`Pattern`、`Definition`、`Statement`、`Tree` 和 `Position` 则以 `gigantism.Pattern`
++     等形式访问，或者通过 `import gigantism.*` 访问。
 
-% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
-
-@ 0 67 0 1ba2aeab0416459a0a88864967acadf1
-+   entry .apply   宏运行时即已知的值所对应的项：`Term(42)`
-+       该值的类型必须是 `Quotable` 的。
-+       项的静态类型可以是该值类型的任何超类型，因此它采用上下文所期望的类型。
-+   entry .termIsExpr   把 `Term of topic`，或以 `topic` 为上界的项，转换为 `Expr[topic]`
-+       正因为它，项被拼接进引用时无需写出任何转换。
-+   entry .exprIsTerm   把 `Expr[topic]` 转换为 `Term of topic`
-+       正因为它，引用可以出现在任何需要 `Term` 的地方。
-+   entry .summon   在宏展开处的作用域中某个类型的 given 实例，或者 `Unset`
-+       `Term.summon[topic]` 给出 `Optional[Term of (? <: topic)]`：找到的是该类型的一个实例，而它自身的类型往往更窄。
-+       `Term.summon(tpe, ignoring*)` 以值的形式接受类型，并给出 `Optional[Term]`，所用的搜索会跳过被告知要忽略的 given 定义。
-+   entry .summonAll   作用域中某个类型的每个 given 实例，按编译器偏好的顺序排列
-+       每次搜索都忽略已经找到的实例。
-+       彼此有歧义的两个实例都会被找到。
-+       `every` 就是由它构成的。
-+   entry .search   以值的形式持有的某个类型的 given 实例，没有时则为 `Term.Failure`
-+       与 `.summon(tpe, ignoring*)` 相同，但失败的搜索会留下编译器在放弃时已经拼凑出的东西，即一个 `Term.Failure`，其 `explanation` 是编译器对失败的说明。
-+   entry .unavailable   编译器对搜索为何找不到 given 实例的说明，找到时则为 `Unset`
-+   entry .assuming   假如某些其他类型的实例在作用域中，搜索将会找到的 given 实例
-+       `Term.assuming(givens*)(tpe)` 在原有 API 中没有对应物。
-+       找到的项可能引用这些假定的实例，因此只能被检查，不能被拼接。
-+   entry .list   由若干项组成的 `List` 所对应的项
-+       `Term.list[element](terms)` 接受 `List[Term of (? <: element)]`，并且是一个 `Term of
-+       List[element]`。
-+       元素类型无法从一组有上界的项推断出来，因此需要写出。
-+   entry .array   由若干项组成的冻结数组所对应的项
-+       `Term.array[element](terms*)` 逐个接受各项，或者用 `*` 接受它们组成的列表或数组，并且是一个 `Term of (Array[element]^{})`。
-+       元素的 `ClassTag` 在宏展开处查找，如果没有，展开就会失败。
-+   entry .variadic   作为重复参数的一组项
-+       `Term.variadic[element](terms)` 是一个 `Term of scala.Seq[element]`，以 `${…}*` 的形式拼接。
-+       第二种形式 `Term.variadic(element, terms)` 以 `Type` 的形式接受元素类型，用于宏查找到的某个方法的参数。
-+   entry .tuple   由若干项按顺序组成的元组所对应的项，无论每一项的类型是什么
-+   entry .lambda   一个单参数或双参数函数所对应的项，每个参数都是一个名称和一个类型
-+       函数体由引用这些参数的项构成。
-+       `Term.Lambda` 可以构造任意数量参数的函数。
-+   entry .classOf   一个类型的值所属的类，如同 `classOf` 所给出的
-+   entry .construct   用构造器的参数创建某个类的新实例的项
-+       `Term.construct(tpe, arguments*)` 使用主构造器；`Term.construct(tpe, constructor, arguments*)` 使用该类的 `constructors` 之一，这是 Java 类所要求的。
-+   entry .expr   把 `Term of topic` 作为 `Expr[topic]`
-+   entry .value   常量项的值，或者 `Unset`
-+       该项的类型必须是 `Spliceable` 的。
-+       需要这个值的宏会在没有值时说明哪里出了问题：`count.value.or(halt(m"the count must be a
-+       literal"))`。
-+   entry .narrow   同一个项，处于经过检查确认它具有的某个静态类型：`term.narrow[Int]`
-+       不具有该类型的项是宏中的错误，在宏展开处报告。
-+       宏所构造的项，例如一个 `Term.Block`，正是借此成为可返回的 `Term of Int`。
-+   entry .tpe   项的类型，作为一个 `Type`
-+   entry .show   以源码文本表示的项
-+   entry .symbol   项所引用的定义，如果它引用了一个定义的话
-+   entry .position   项被写下的位置，作为一个 `Position`
-+   entry .underlying   参数所代表的项，其中每个局部名称都被替换为它的定义
-+   entry .uninlined   内联方法的参数到来时所带的 `Inlined` 包装之下的项
-+       对项的静态类型所知的信息会保留，其形状则不会。
-+   entry .select   选择此项某个成员的项，按成员的符号或名称选择
-+       按名称选择时，项的类型必须恰好有一个该名称的成员；几个重载中的一个要按其符号选择，或者用 `.call` 根据参数来解析。
-+   entry .call   对给定名称的成员的应用，根据参数解析重载
-+   entry .betaReduce   同一个项，其中在写下之处即被应用的函数字面量被替换为其函数体
-+   entry .parts   插值字符串的字面量部分，每一部分都是带有自身位置的 `Term.Literal of String`
-+   entry .Variadic   匹配一个逐个写出的重复参数，以 `List` 的形式给出其各项
-
-@ 0 4 0 03d3918ac0a1b11c116b28c8745da167
-+         `Term.variadic` 的对应物：`case Term.Variadic(elements) =>` 匹配以字面参数写出的 `Term
-+         of scala.Seq[element]`。
-+     entry .unapply   重复参数的各项，如果它们是逐个写出的话
-+   entry .Apply   把函数应用于一个参数子句的项的形状
-
-@ 0 16 0 0873f11c9169fd45039b2ecb174b4f43
-+         `Term.Case(pattern, guard, body)`，或者用 `Term.Case(pattern, body)` 构造一个没有守卫的分支。
-+         它是一个 `Tree`，本身并不是项。
-+     entry .pattern   值与之匹配的 `Pattern`
-+     entry .guard   `if` 之后的条件，如果有的话
-+     entry .body   作为该分支值的项
-+   entry #If   条件表达式的形状：`Term.If(condition, affirmative, negative)`
-+   entry #While   循环的形状：`Term.While(condition, body)`
-+   entry #Assign   给 `var` 赋新值的项的形状：`Term.Assign(target, value)`
-+   entry #This   作为 `this` 的项的形状，属于它所指名的类
-+   entry #New   对某个类型执行 `new`、尚未应用其构造器的项的形状
-+       只用于匹配：新实例用 `Term.construct` 创建。
-+   entry #Repeated   逐个写出的重复参数的各元素
-+       出现在 `Term.Typed` 之下。
-+       `Term.Variadic` 把两者一起匹配，`Term.variadic` 则构造它们。
-+   entry #Closure   由方法构造函数值的项的形状
-+   entry #Lambda   函数字面量的形状：`Term.Lambda(parameters, body)`
-
-! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
-!   detail
-!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
-!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
-!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
-!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
-!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
-!       elements or keys in scope where the macro is expanded. The standard library's `List` and
-!       `Seq` have instances too, for a macro whose generated code still works in them.
 @ 0 8 0 0d330db72715d29c0a3ba0067c286310
 + entry .Quotable   宏能够把其值写成项的类型：`value is Quotable`
 +   detail
@@ -106,30 +20,3 @@ jiku 2 language
 +       和冻结的 `Array` 都有实例，集合的每个元素都必须是 `Quotable` 的。
 +       集合被写成它自己的字面量，即 `List(1, 2, 3)`；`Set`、`Map` 或
 +       `Ledger` 还需要在宏展开处的作用域中有其元素或键的 `Discernible` 实例。
-+       标准库的 `List` 和 `Seq` 也有实例，供生成的代码仍然使用它们的宏使用。
-
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
-+       case class、枚举或密封类型在导入了
-+       `gigantism.derived` 的地方声明为 `derives Quotable`，
-+       并被写成应用于各字段之项的构造器，或者写成对某个对象的引用。
-+       每个字段的类型都必须有自己的实例。接受类型参数的类则要写出它的实
-+       例：`given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`。
-+   entry #quote   在宏展开处作为某个值的项
-
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
-+ entry .Spliceable   宏能够把其项读作值的类型：`value is Spliceable`
-+   detail
-+       `term.value` 要求它；对于不是常量、也不是仅由常量构成的项，它是 `Unset`。
-+       基本类型、`String` 和 `Text`、`StringContext`、`Option`、
-+       二元组，以及集合 `List`、`Sequence`、`Set`、`Map`
-+       和 `Ledger` 都有实例；`Chain` 没有，因为它是惰性的。
-+       集合从它自己的字面量读取，无论其元素是逐个写出的，即 `List(1, 2, 3)`，
-+       还是作为重复参数写出的，也可以从它的 `empty` 读取；`Set`、`Map`
-+       或 `Ledger` 需要在编译宏的地方有其元素或键的 `Discernible` 实例。
-
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
-+       case class、枚举或密封类型在导入了 `gigantism.derived`
-+       的地方声明为 `derives Spliceable`：把其构造器或其伴生对象的
-+       `apply` 应用于各自都是值的项的项，会被读作它们构造出的值。
-+       没有任何实例要求该类型是 `Lucid` 的：值仅从树中读取。
-+   entry #splice   项所表示的值，或者 `Unset`

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0a47f338b9bf8a3b1e5e6e0cd03f3862
++ Um documento malformado lança um `Parse.Error`. A sua posição é um intervalo, e não um número de
++ linha: o deslocamento e o comprimento do texto com problema. Uma ferramenta pode, portanto,
++ sublinhar exatamente a tag de fechamento que não corresponde ou o atributo não terminado, e não a
++ linha inteira.

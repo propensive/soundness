@@ -1,9 +1,37 @@
 jiku 2 language
 
-@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
-+ column  Comando
-+ column  Verifica
-+ row  `make fuelcheck`  compila cada tutorial com o fuel contra o próprio assembly de testes de `main` (`.pyrocosm/fuel/config.tel`)
-+ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  o mesmo, para um único tutorial; `FUELCHECK='--language en'` apenas para o inglês
-+ row  `make doccheck`  avalia cada bloco pelo REPL do flame (`etc/doccheck.py`) contra o último release, e confere os nomes usados contra o código-fonte (`etc/doccheck-names.py`)
-+ row  `make doccheck DOC=json`  o mesmo, para um único tutorial
+@ 0 13 0 004b2625296a99e9099e8c08d7bab7fe
++ - Um exemplo deve introduzir todos os nomes que usa, num bloco do mesmo tutorial, de modo que os
++   blocos formem uma sessão contínua. Quando um tutorial precisa de um valor que não pode ser
++   construído de modo sensato na prosa — um caminho que precisa existir, um serviço em execução
++   —, ponha o vínculo em `etc/fixtures/<tutorial>.scala`, que ambos os verificadores compilam
++   antes do primeiro bloco.
++ - Uma linha que não deve compilar leva um comentário final `// does not compile` (com uma
++   explicação opcional depois de dois-pontos). Ambos os verificadores a compilam isoladamente e
++   a relatam se ela acabar compilando; o fuel mostra o erro como uma nota na linha. Exemplos
++   novos usam em vez disso um bloco `errors show`, pelo motivo dado em “Mostrar, não dizer”.
++ - Um bloco simples que o verificador do REPL não deve avaliar vem depois de uma linha que contém
++   `<!-- doccheck: skip -->`, e um tutorial cujos exemplos precisam de um recurso da linguagem no
++   REPL o pede uma vez com uma linha que contém `<!-- doccheck: language captureChecking -->`.
++ - Um bloco que diz mais do que o seu código o faz num preâmbulo TEL: abre com
++   ` ```scala fuel `, e o preâmbulo termina numa linha que contém `##`. Suas diretivas estão
++   abaixo.
+
+@ 0 17 0 13a5aaaefab14f91157923fcc0bfe4b7
++ column  Diretiva
++ column  Use-a para
++ column  Significado
++ row  `typecheck`  um bloco que não pode ser executado numa sessão de REPL: um que abre um navegador, vincula um socket, lê um terminal, despacha uma JVM  o fuel o compila, e o verificador do REPL o deixa de lado
++ row  `compile`  um bloco cujo código depende da expansão de uma macro ou de um given inline, ou que deixa de compilar de propósito  o fuel o compila por inteiro, onde `typecheck` para antes da expansão; o verificador do REPL o deixa de lado
++ row  `errors show`  um bloco cujo propósito é o seu erro  o erro é renderizado abaixo dele
++ row  `run`  um bloco cujo propósito é o que ele imprime, ou o erro que lança  o fuel o compila e o executa, e mostra a saída abaixo dele; o verificador do REPL o deixa de lado
++ row  `highlight`  a parte de um bloco de que a prosa trata  o intervalo é sublinhado, com uma legenda ao lado
++ row  `error`, `caution`  uma parte de um bloco que está errada, ou é arriscada, de propósito  o intervalo é marcado como o compilador o marcaria, com a legenda dada
++ row  `parse`  um esboço que não deve compilar de forma alguma  ele é apenas analisado
++ row  `feature experimental.captureChecking`  o primeiro bloco que precisa de um recurso da linguagem  o recurso fica habilitado dali em diante
++ row  `restart`  um bloco que não deve seguir os anteriores  a sessão recomeça do zero
++ row  `frame`  uma animação  cada `frame` tem seu `code` (e talvez um `label`); os blocos seguintes continuam a partir do último
++ row  `alternative`  versões do mesmo código, uma em cada aba  cada uma tem seu `code` (ou seus `frame`s); os blocos seguintes continuam a partir da primeira
++ row  `substitute`  código que precisa estar lá para compilar, mas é ruído para o leitor  o intervalo é mostrado como `...`, ou como o texto dado
++ row  `focus`  uma região de um fragmento longo, ou de um quadro, de que a prosa trata  todo o resto do bloco esmaece
++ row  `path`  um bloco com o conteúdo de um arquivo  o nome do arquivo é mostrado acima dele, e um bloco `run` pode lê-lo

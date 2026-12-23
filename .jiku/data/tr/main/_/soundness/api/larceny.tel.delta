@@ -1,100 +1,15 @@
 jiku 2 language
 
-@ 0 6 0 0f690672c90e2e350e0e72f8b5dbd793
-+     _Larceny_, derlenememeyi test edilebilir kılar. `demilitarize` içine sarılan kod ayrıca
-+     derlenir ve içine düşen hatalar ile uyarılar, derlemeyi başarısız kılmak yerine programa
-+     bir `List[Subcompiler.Diagnostic]` olarak teslim edilir. Böylece bir test, geçersiz bir literalin,
-+     yanlış para birimli bir toplamanın ya da bildirilmemiş bir ilişkinin gerçekten derlenmediğini
-+     doğrulayabilir: değişmezler türlerde yaşadığında imkânsızlığın kendisi özelliktir ve bu da
-+     onun test edilme biçimidir.
-
-% 1 1 0 069eb2e239cbafe504b32f588e0cc286
-
-@ 0 7 0 049b286f48b6301a1a2332d14a5cc8b8
-+     Kütüphane bir derleyici eklentisidir ve `demilitarize` onsuz hiçbir şey yapmaz: eklenti,
-+     kaynakları onu kullanan her derlemede etkinleştirilmelidir; bunun için jar dosyası derleyiciye
-+     `-Xplugin:<path to the larceny plugin jar>` olarak verilir (jar'ın `plugin.properties` dosyası
-+     `larceny.LarcenyPlugin` adını taşır). Eklenti, bir Soundness paketi içinde değil, bağımsız bir
-+     yapıt olarak yayımlanır, çünkü bir `-Xplugin` jar'ı tam olarak bir eklenti bildirmelidir;
-+     ayrıca derleme sınıf yolunda da bulunmalıdır, çünkü `demilitarize` ve `Subcompiler.Diagnostic` sıradan
-+     sembollerdir. Soundness'ın kendi test modülleri ikisini de ekler.
-
-@ 0 10 0 1442b17ae31edbb006fef5640bd210f8
-+     Eklenti ayrıştırmadan sonra ve tür denetiminden önce çalışır. Bir `demilitarize` bloğu
-+     içeren her derleme birimi için aynı kaynağı bir alt derlemede yeniden derler; aynı sınıf
-+     yolu ve aynı dil ayarları, başlangıç içe aktarımları (`-Yimports`, `-Yno-predef`),
-+     `-Ycc-new`, `-Z` özellikleri, `-preview`, uyarı bayrakları (`-deprecation`, `-feature`,
-+     `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`) ve diğer eklentilerle, ama kendisi olmadan. Noktası
-+     her bloğun içine düşen tanılamalar yakalanır ve ana derlemede, karşılık gelen `Subcompiler.Diagnostic`
-+     değerlerini oluşturan kodla değiştirilir; tür denetimi bundan sonra yalnızca bu oluşturmaları
-+     görür, dolayısıyla bir `demilitarize` bloğunun dışında hiçbir şey hatalı olmadığı sürece
-+     derleme başarılı olur. `-Werror` bilerek aktarılmaz; böylece uyarılar
-+     uyarı olarak yakalanır.
-
-!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
-!     compiler and nothing of Soundness's. `Subcompiler` and `demilitarize` are exported to the
-!     `soundness` umbrella.
 @ 0 3 0 0d876bc48f92ffa6075875d28c769e78
-+     Kütüphane, Scala derleyicisine bağımlı olan ve Soundness'tan hiçbir şeye bağımlı olmayan,
-+     yalnızca JVM'e özgü tek kaynak kümesi `larceny.plugin`'den oluşur. `Subcompiler` ve `demilitarize`,
-+     `soundness` çatı modülüne dışa aktarılır.
++     Kütüphane, Scala derleyicisine ve Soundness'tan yalnızca `proscenium` prelude'una bağımlı olan,
++     yalnızca JVM'e özgü tek kaynak kümesi `larceny.plugin`'den oluşur. `Subcompiler`, `demilitarize`,
++     `procrastinate` ve iki eklenti sınıfı `soundness` çatı modülüne dışa aktarılır.
 
-% 0 1 0 0b55163e95ae438f1a3ca4f2defdd772
-
-@ 0 5 0 17a9f7939260c2f6148a16a987551332
-+ entry .demilitarize   bir bloğu ayrıca derler ve derleme hatalarını ve uyarılarını değer olarak döndürür
-+     `demilitarize(code)`, tür denetiminden önce larceny eklentisi tarafından, noktası `code` içinde
-+     bulunan her tanılamanın `List[Subcompiler.Diagnostic]` listesine, derleyicinin bildirdiği sırayla
-+     yeniden yazılır. Temiz derlenen kod boş bir liste verir. Bloğun kendisi ana derlemede hiçbir
-+     zaman tür denetiminden geçmez, bu yüzden ayrıştırılabilen her şeyi içerebilir.
-
-% 1 1 0 02e1f56fd1a86b38093ae380033b91fe
-
-@ 0 8 0 1bc49df4610e92ea11b60a03bd0693f3
-+       Doğrudan kullanım için değildir. `parser`'dan sonra ve `typer`'dan önce çalışan, `errorcap`
-+       adlı bir aşama; bir birimdeki her `demilitarize` bloğunun bölgelerini toplar, birimin
-+       kaynağı üzerinde `Subcompiler`'ı çalıştırır ve her bloğu, yakalanan `Subcompiler.Diagnostic`'lerinin
-+       oluşturulmasına yeniden yazar.
-+   entry .isLarceny   bir `-Xplugin` yolunun (jar ya da dizin) larceny eklentisinin kendisi olup olmadığı
-+       Yolun `plugin.properties` dosyasından okunur; eklenti kendini, aksi halde özyinelemeye
-+       girecek olan kendi alt derlemelerinin dışında bu şekilde tutar.
-+   entry #phaseName   aşamanın adı, `errorcap`
-
-@ 0 1 0 0bfa71df05ad5a2310231cf67eabd928
-+ entry .Subcompiler   bir kaynağı derleyen alt derleme ve onun topladığı tanılamalar
-
-@ 0 6 0 1a80a7afc5d3669c1c8dec2ee0dfee69
-+       `demilitarize`'ın yakalanan her tanılama için döndürdüğü değer olan `Diagnostic`'i tutar.
-+       Geri kalanı doğrudan kullanım için değildir: `.compile`, bir kaynağı yeni bir derleyiciyle derler ve
-+       her tanılamayı bir `Diagnostic` olarak toplar; bölgeler verildiğinde, hata içeren her
-+       birini boşaltır ve yeni hata çıkmayana dek yeniden derler; böylece bir bloğun hatası
-+       bir başkasının tanılamalarını gizleyemez.
-+   entry .Diagnostic   `demilitarize`'ın yakaladığı tek bir tanılama: nedeni, iletisi, konumu ve önem derecesi
-
-@ 2 5 0 1e27b546d9305f1703cabafe7a72cd72
-+         Bir `demilitarize` bloğunun içinden gelen tek bir derleyici hatasını, uyarısını ya da bilgi
-+         iletisini tanımlayan bir case class. `#reason`, derleyicinin kendi ileti tanımlayıcısıdır; bir
-+         `Diagnostic.Reason` olarak verilir ve üzerinde doğrulama yapılacak en sağlam şeydir; `#message` iletinin
-+         tam metnidir; `#focus` tanılamanın kapsadığı kaynak metindir; `#importance` ise
-+         bunun bir hata mı, bir uyarı mı, yoksa bilgi mi olduğunu söyler.
-
-% 8 1 0 056621ad569363d100b68447b5322d3c
-
-% 9 1 0 1f596b2a402b07051e0f6f864ba2faf7
-
-% 10 1 0 169181bf272231a81329f1eefab1d25f
-
-% 11 1 0 1cd0f3f3479b1bea06a101518ce91ee5
-
-% 13 1 0 1843b47299d0ebb8003ffee9d71326c1
-
-% 14 1 0 136558b0aac610600ce29261fbb71221
-
-% 16 1 0 0b0bda972c2344510dcff6685740f8b5
-
-% 17 1 0 02ce87dd7ccecd9c0c307bf0ab18874f
-
-% 18 1 0 1071eb53657be8600461026d7eeb88b5
+@ 0 4 0 0bacf9026ae27458116e675682751583
++ entry .procrastinate   bir kaynak bloğunun derlenmesini `Subcompiler` aracılığıyla çalışma zamanına erteler
++     Eklenti `procrastinate(code)` ifadesini, bloğun kaynak metnini ve sınıf yolunu taşıyan bir
++     `Subcompiler` çağrısına yeniden yazar; böylece kod, program derlenirken değil çalışırken
++     derlenir. Eklenti olmadan argümanını döndürür.
 
 @ 19 0 0 1071eb53657be8600461026d7eeb88b5
 +           . map(_.message)
@@ -102,97 +17,9 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-% 21 1 0 0feb42fe85f8db02122e804f769db021
-
-@ 23 4 0 0d8183719f828c5b08152e5cbfacf99c
-+         Konumlar, inline ya da makro genişletmesi içinde ortaya çıkan bir tanılama için bile
-+         kullanıcının kaynağından alınır: eklenti, derleme biriminde çağrı yerinin içinde kalan
-+         en dar konumu alır; böylece `#focus`, örneğin literalin tamamı değil, bir
-+         interpolatördeki hatalı yerleştirmedir.
-
-% 27 1 0 0321dbb7af29b6bc0db4ed74f021c3bf
-
-% 28 1 0 111df1a787302934069e0da6ec39cd09
-
-@ 29 5 0 0a2a6214d92a32360a5527826caf3db3
-+     entry .apply   bir neden sıra sayısından, iletiden, odaktan, başlangıçtan, konumdan ve önem düzeyinden bir `Diagnostic`
-+         Eklentinin ürettiği biçim. `Subcompiler.Diagnostic.Reason`'ın bildiğinden daha yeni bir sıra sayısı
-+         `NoExplanation` olur, bilinen aralığın dışındaki bir düzey ise `Error`; böylece daha yeni bir
-+         derleyiciden gelen bir tanılama sessizce atılmak yerine yine de yakalanır.
-+     entry .Importance   yakalanan bir tanılamanın önem düzeyi: `Info`, `Warning` ya da `Error`
-
-% 34 1 0 1fc10daf7dbff3140f254db7aac0a980
-
-!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
-!           nothing of Soundness's.
-!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
-!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
 @ 0 5 0 0d80958c3d33bcfc1d6b8118ae08da45
 +           Durumları Scala derleyicisinin tanılama düzeylerini yansıtan ve
 +           `anthology.Compiler.Importance`'ınkiler gibi adlandırılan bir enum. Eklenti Soundness'ın
-+           hiçbir şeyine bağımlı olmadığı için burada yeniden tanımlanır.
++           `proscenium` prelude'unun üstündeki hiçbir şeyine bağımlı olmadığı için burada yeniden tanımlanır.
 +       entry .apply   bir derleyici tanılama düzeyine karşılık gelen önem; bilinmeyen bir düzeyi `Error` sayar
 +     entry .Reason   bir tanılamanın türü için derleyicinin tanımlayıcısı; örneğin `TypeMismatch`
-
-% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
-
-@ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
-+           Scala 3 derleyicisinin her `ErrorMessageID`'si için aynı sırada birer durumu olan bir enum;
-+           böylece yakalanan bir tanılama, iletisinin ifadesine göre değil türüne göre
-+           eşleştirilebilir: `TypeMismatch`, `NotAMember`, `MissingImplicitArgument`,
-+           `AmbiguousOverload`, `PatternMatchExhaustivity`, `MatchCaseUnreachable` vb.
-+           `NoExplanation`, belirli bir tanımlayıcısı olmayan bir tanılamanın nedenidir; buna bir
-+           makronun `halt` ile bildirdiği her hata ve her `compiletime.error` dahildir. Kaynakta
-+           _old_ olarak işaretlenen durumlar, konumları için tutulan emekliye ayrılmış tanımlayıcılardır.
-
-% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
-
-% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
-
-% 0 1 0 06d7630252786fc7146a6e450199213b
-
-% 0 1 0 16c0b404a7d26af80d6112a507e67420
-
-% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
-
-% 0 1 0 0b831f2572662b9907064a1383282edf
-
-% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
-
-% 0 1 0 1d3078fc3612740011c697739689b491
-
-% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
-
-% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
-
-@ 0 14 0 10aef4cb595515c01e2c72abedecb228
-+     entry .Id   bir `Diagnostic`'i `Diagnostic.Reason`'ına göre eşleyen bir çıkarıcı
-+         `case Subcompiler.Diagnostic.Id(reason) =>` hatanın nedenini bağlar; her zaman
-+         eşleşir. Önceden `CompileError.Id`, ondan önce de ayrı bir tür olan
-+         `CompileErrorId` idi.
-+     entry #reason   tanılamanın türü için derleyicinin tanımlayıcısı, bir `Diagnostic.Reason` olarak
-+     entry #message   tanılamanın, derleyicinin yazdığı biçimiyle tam metni
-+     entry #focus   tanılamanın konumunun kapsadığı kaynak metin
-+     entry #start   kaynak dosyada tanılamanın kapsamının başladığı konum
-+     entry #offset   tanılamanın noktasının kapsamının başlangıcına uzaklığı
-+     entry #importance   tanılamanın bir hata mı, bir uyarı mı, yoksa bilgi mi olduğu
-+     entry #point   kaynak dosyada tanılamanın noktasının konumu: `#start` artı `#offset`
-+     entry #warning   tanılamanın bir uyarı olup olmadığı
-+     entry #error   tanılamanın bir hata olup olmadığı
-+   entry .compile   bir kaynağı derler ve tanılamalarını `Diagnostic` değerleri olarak döndürür
-
-% 1 1 0 094352418e46a75e15b429e2ff02aa88
-
-@ 0 1 0 108af211bab083e21f28b75f16de80cc
-+   entry .CustomReporter   tanılamaları `Diagnostic` olarak kaydeden derleyici raporlayıcısı
-
-% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
-
-% 1 1 0 02a2f799681a6c9808fd96975d2255e2
-
-@ 0 4 0 1f5b28c0d608cc2e1a656c6c1c415412
-+         Her tanılamayı, derleme biriminin kendi kaynağında kullanıcının çağrı yerinin içinde
-+         kalan en dar konuma yerleştirir.
-+     entry #errors   şimdiye kadar kaydedilen tanılamalar
-+     entry #doReport   bir tanılamayı `Diagnostic` olarak kaydeder

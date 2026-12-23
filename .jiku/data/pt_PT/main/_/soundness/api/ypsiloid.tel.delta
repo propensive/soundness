@@ -1,8 +1,24 @@
 jiku 2 language
 
-@ 0 1 0 1223e5822db86e52166ee5b22dfaeff7
-+         Um laço de caminho quente para descodificadores de coleções, sem iterador e sem boxing do índice.
+@ 0 3 0 1f2ed78581d8216216fa327d464e0df4
++     - `ypsiloid.http` — os givens `postables`, `servables` e `construables`,
++       que permitem que um `Yaml` viaje como corpo de pedido ou de
++       resposta `application/yaml`, e `detectables`, que reconhece um.
 
-@ 0 2 0 00d380947f995a7b08c9612aceaaaa7b
-+           O `Parse.Format.Position` de uma análise de YAML, carregado por cada `Parse.Error` e
-+           devolvido por `locate`. `line` e `column` começam em 1, como um editor os mostra;
+@ 0 3 0 05f246452d8d45a604346554361062ac
++       Um documento é um valor: cada atualização (`#update`, `#updateDynamic`, uma `lens`) constrói um
++       novo `Yaml` e deixa o antigo como estava. Dois documentos são iguais quando os seus valores o são,
++       qualquer que seja a ordem das entradas de um mapeamento e quaisquer que sejam as suas posições.
+
+@ 0 6 0 18f8e3f8d49aa8fa13b1ff684485ecb2
++       Uma chave ausente é lida como `None`, a menos que `strictYamlAbsence` esteja no âmbito (então,
++       `Yaml.Error(Absent)`); um `null` do YAML é lido como `None`, a menos que `strictYamlNulls` esteja
++       no âmbito (então o descodificador interno recebe-o, e falha para qualquer coisa que não seja
++       `Unit`); e um valor que o descodificador interno rejeita é um erro, a menos que `lenientYamlFaults`
++       esteja no âmbito (então, `None`). As três políticas são `Decodable.Absence`, `Nullity` e `Fault`
++       `in Yaml`, com as predefinições de ausência tolerante, null tolerante e falha estrita no distillate.
+
+@ 0 3 0 1843eaab52340baa02b6d84eff5bf396
++         Duas análises do mesmo texto são instâncias de array diferentes; isto compara-as pelo conteúdo, com
++         as entradas de um mapeamento em ordem, ao passo que `==` sobre um `Yaml` ignora a ordem delas. Os
++         números são comparados por tipo e valor, de modo que `Integer(1)` e `Decimal(1.0)` não são iguais.

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 127c0465e6c8a74207024bbe82bb4b6c
++ In un programma costruito su Soundness, con i nomi del
++ modulo pertinente nell'ambito per ciascuna riga qui sotto, i casi seguenti sono errori di
++ compilazione anziché possibilità:
+
+@ 0 4 0 0231ea2a3068b9550d03c855bbd4801e
++ **Non è priva di giudizio.** Ogni controllo spostato al tempo di compilazione è un vincolo su ciò
++ che si può scrivere, e un vincolo che esclude più errori di quanti programmi legittimi escluda è un
++ buon vincolo. Questo scambio si fa caso per caso, e si può sbagliare in entrambe le direzioni.

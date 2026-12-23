@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 10 0 09e45eb341693e7713d33e4369a4152b
++ column  Frase
++ column  Para
++ column  Exemplo
++ row  *is not a valid X*  um valor que não pode ser analisado como X  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  um valor que é analisado mas não está no conjunto
++ row  *could not* + verbo  uma operação que falhou no ambiente (rede, sistema de arquivos, processo)  `could not list the releases of $repository`
++ row  *cannot* + verbo  um pedido que a biblioteca recusa por construção  `a command cannot end with an escape character`
++ row  *has no X*  uma parte ausente  `the JAR has no manifest`
++ row  *already has X*  uma parte conflitante
++ row  *must*  apenas uma regra que o leitor pode satisfazer mudando sua entrada  `a hexadecimal value must have an even number of digits`
+
+@ 0 13 0 1bbb5ef2e42ab185190902507fa1ac20
++ - Interpole o valor tipado, não sua renderização: `m"…$path…"`, e não `m"…${path.show}…"`.
++   A instância para `Path` decide como um caminho é lido na prosa, e todas as mensagens sobre
++   caminhos concordam.
++ - Dê a um tipo que aparece em mensagens uma instância de `Communicable` em seu objeto
++   companheiro, geralmente derivada de sua instância de `Textualizable` ou de `Showable`; não
++   renderize à mão no ponto de chamada.
++ - Texto que pode estar vazio ou com preenchimento é posto entre aspas pela instância para
++   `Text` (`“ ”`), de modo que um valor ausente ou só de espaços fica visível; nunca acrescente
++   aspas suas em volta de um `Text` interpolado.
++ - Uma lista de mensagens é uma lista, não uma string unida: `List[Message]` é renderizada como
++   itens, um por linha. Não una mensagens com vírgulas usando `join`.
++ - Os diagnósticos de tempo de compilação lançados por uma macro trazem seu código bolt no
++   prefixo padrão (`m"${bolt.label} $message"`); o corpo da mensagem segue este padrão sem
++   alterações.

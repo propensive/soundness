@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19826cea1cc7a12f1200f442743cf2b9
++ **Alcune forme familiari vengono rifiutate.** Una `var` non può contenere un buffer esclusivo, una
++ closure che ne cattura uno diventa essa stessa esclusiva, e due viste di una stessa struttura
++ mutabile non possono scrivere entrambe. Il codice che è corretto ma si appoggia all'aliasing va
++ rimodellato prima che compili, e per questa ragione una trentina di moduli di test e di benchmark non è ancora
++ sottoposta al controllo di separazione.

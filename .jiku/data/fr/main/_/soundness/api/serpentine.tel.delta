@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 5 0 103cf8dd573b077e0c81891d1876bc4b
++     detail
++         L'enfant peut être une chaîne littérale, un `Text`, un `Name`, ou toute valeur dotée d'une
++         instance `Navigable` (un `Uuid`, un `Ordinal` sur un pointeur JSON). Si l'enfant est
++         `Admissible` sur le plan du chemin, le résultat reste sur ce plan, et le nom est vérifié —
++         à la compilation pour un littéral, par une `Tactic[Path.Error]` pour un texte connu à
++         l'exécution. Sinon, le résultat est indépendant de la plateforme, et le type singleton de
++         l'enfant est ajouté au `Topic`.
+
+@ 0 6 0 09c8bd3f49f980c41530863c5c1c1ed3
++   detail
++       `value is Admissible on plane` vérifie un texte sur le point de devenir un nom dans un
++       chemin sur `plane`, lorsque `Path#/`, `Path#peer` et `on` l'ajoutent. Une chaîne littérale
++       est vérifiée à la compilation par rapport aux règles `Nominative` du plan (`.admissible`),
++       de sorte que `% / "fo/o"` sous Linux ne compile pas ; un `Text` connu à l'exécution est
++       vérifié lors de son ajout, en levant `Path.Error` par la `Tactic[Path.Error]` dans la portée
++       (`.text`), sauf s'il est déjà un `Name` du plan.
+
+@ 0 3 0 13b48218f43359b200afc221c77e6e1a
++   detail
++       Non destiné à un usage direct : l'objet contient l'arithmétique de chemins à la compilation
++       qu'insèrent par splice les extensions `toward` et `conjunction` du compagnon de `Path`.

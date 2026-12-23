@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0d74723ded239cca07c61a35b9693d26
++ Mercator의 `identity` 매크로에서 대상 타입의 컴패니언 객체에 쓸 수
++ 있는 `apply` 메서드가 없을 때 컴파일 타임에 발생합니다.

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 00868971a7e1333a1cae782cd8c65405
++       O `Ranking` no escopo decide os níveis: por padrão, um nó fica um nível abaixo da sua
++       dependência mais profunda, de modo que todo nó que não depende de nada compartilha a
++       primeira linha; `import rankings.balancedRanking` puxa cada nó que tem dependentes para
++       baixo, até o nível acima do seu dependente mais raso, o que encurta uma aresta longa de uma
++       origem que só alimenta algo profundo. As linhas renderizadas de um grafo dado, portanto,
++       dependem do ranking e da minimização de cruzamentos, de modo que uma expectativa
++       armazenada precisa ser regenerada quando qualquer um deles muda. Ele é renderizado por meio
++       do `LaneDagDiagram.Style` no escopo, como `LaneDagDiagram`, e é `Printable` com um
++       `LaneDagDiagram.Style[Text]` e um nó `Showable`, com cada nó mostrado como `● node`.

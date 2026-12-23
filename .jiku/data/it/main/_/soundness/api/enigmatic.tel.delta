@@ -1,105 +1,139 @@
 jiku 2 language
 
-% 3 1 0 11a8c82b007f55e31278078abf763cf2
+@ 0 8 0 169565f3dff81242126e63b842fafc63
++     Quasi tutto è esportato nell'ombrello `soundness`, dove i package di scelta `cloaks`,
++     `providers`, `blockCipherModes`, `blockCipherPaddings` e `signatureDigests` si fondono con
++     quelli dell'ombrello stesso. `import soundness.*` non importa alcun given, quindi un cloak,
++     un provider e (per un cifrario a blocchi il cui tipo non li nomina) una modalità e un
++     padding si importano ciascuno per nome. Due given sono di proposito assenti da quei
++     package: `BlockCipher.Ecb.mode` e `BlockCipher.NoPadding.padding` si raggiungono solo
++     nominandoli nel tipo (`over BlockCipher.Ecb`, `against NoPadding`), poiché ciascuno
++     accetta un parametro contestuale — rispettivamente un'autorizzazione e una
++     `Tactic[Crypto.Error]` — che un given riesportato non può portare.
 
-% 0 2 0 0406e1181253f825106db0ec478c5edf
+@ 0 1 0 17bf26ed554fe15e12d3d860ecde436e
++     `Secret`, `Weakness`, `Authentication` e `CoseVerify` non sono esportati.
 
-@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
-+   entry .apply   una password da `Text`, o da un `Array[Char]` mutabile che viene azzerato
-+       L'overload con `Text` ha già fissato il testo in chiaro nello heap come `String`
-+       immutabile, dove non si può azzerare, quindi il cloak protegge solo la copia che
-+       conserva. Si preferisca l'overload con `scala.Array[Char]` quando la password proviene da
-+       un input mutabile, come una lettura dalla console: codifica i char in UTF-8, poi azzera
-+       sia l'array di input sia il buffer della codifica, lasciando la copia nel cloak come
-+       unico testo in chiaro.
-+   entry .showable   rende ogni password come `Password(•••)`
-+   entry .inspectable   rende ogni password come `Password(•••)`, così un debugger o un rapporto di test non vede nulla
-+   entry #uncloak   esegue un blocco con il testo in chiaro prestato come capability `Cleartext`
-+       Il blocco è una funzione di contesto su `Cleartext^`, raggiunta come `cleartext`;
-+       restituire la capability, o una closure su di essa, è un errore di compilazione. I char
-+       vengono azzerati quando il blocco termina.
+@ 0 6 0 14cd38fe728641c80aa29264934cdddf
++       Ogni provider implementa la base obbligatoria — `#random`, `#aes`, `#rsa`, `#hmac` e
++       `#rsaSignature` — e offre qualsiasi altra cosa (DES, Blowfish, RC2, DSA, ECDSA, Ed25519,
++       ML-DSA, X25519, ECDH, AES-GCM, ChaCha20) come membri *aggiuntivi*, che i given dei
++       cifrari raggiungono tramite un raffinamento strutturale come
++       `Crypto { def ecdsa(digest: Text): Crypto.SignatureScheme }`. Un algoritmo che un
++       provider non offre è quindi un errore di compilazione nel punto d'uso, non un
++       fallimento a runtime.
 
-@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
-+       Una capability condivisa su un array di char mutabile, liberamente condivisibile dentro
-+       il blocco `uncloak` ma non oltre. Di proposito non esiste un accessor `Text`: una copia
-+       `String` immutabile non potrebbe essere né confinata nel blocco né azzerata dopo di esso.
-+       Si raggiunge come `cleartext`.
-+   entry #length   il numero di char nel testo in chiaro
-+   entry #apply   il char a un indice del testo in chiaro
-+   entry #unsafeChars   il testo in chiaro come `scala.Array[Char]` mutabile, azzerato quando il blocco termina
-+       Nessun tipo di array può essere confinato nel blocco, quindi l'array si può conservare
-+       dopo di esso, e allora vi si leggono zeri. Serve per un metodo a cui si deve passare un
-+       `char[]` e che non ne conserva alcun riferimento, come `KeyStore.load`, e richiede
-+       `Unsafe`.
+@ 0 1 0 1eea9ccce8d47f091e23ff17856be8f0
++         row  `BadWrap`  7  _the wrapped key did not pass its integrity check_  da `unwrap` su una `SymmetricKey` di un cifrario `Wrapping`
 
-@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
-+ entry .cleartext   il `Cleartext` prestato dal `Password#uncloak` che lo racchiude, raggiunto in modo contestuale
-+     `cleartext.length` anziché `summon[Cleartext].length`, alla maniera di `monitor` di
-+     parasite. Ha senso solo dentro un blocco `Password#uncloak`.
+@ 0 18 0 00dbc0bb9e8600081fa85390a9ba1100
++       `mode Permits padding` è la verifica a tempo di compilazione che
++       `Aes[256] over mode against padding` sia una combinazione che i provider supportano: le
++       modalità strutturate a blocchi e quelle a retroazione (ECB, CBC, CFB, OFB) accettano
++       tutti e tre i padding, e la modalità a contatore accetta solo `BlockCipher.NoPadding`,
++       quindi `Aes[128] over BlockCipher.Ctr against BlockCipher.Pkcs7` non ha alcun given e non
++       compila. I tredici given stanno nell'oggetto compagno e si risolvono senza alcun import.
++   entry .ecbNoPadding   ECB senza padding
++   entry .ecbPkcs7   ECB con padding PKCS#7
++   entry .ecbIso10126   ECB con padding ISO 10126
++   entry .cbcNoPadding   CBC senza padding
++   entry .cbcPkcs7   CBC con padding PKCS#7
++   entry .cbcIso10126   CBC con padding ISO 10126
++   entry .cfbNoPadding   CFB senza padding
++   entry .cfbPkcs7   CFB con padding PKCS#7
++   entry .cfbIso10126   CFB con padding ISO 10126
++   entry .ofbNoPadding   OFB senza padding
++   entry .ofbPkcs7   OFB con padding PKCS#7
++   entry .ofbIso10126   OFB con padding ISO 10126
++   entry .ctrNoPadding   CTR senza padding: l'unico padding che una modalità a contatore ammette
 
-@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
-+     `encrypt` e `sign` richiedono un `Permit[Weakness[cipher]]`; `decrypt` e `verify` il più
-+     debole `Permit.Processing`, quindi `cryptoPermits.permitLegacyCrypto` permette di leggere
-+     vecchi dati senza scriverne altri.
+@ 0 5 0 125173230372316210d37387c2a6aba3
++         La modalità strutturata a blocchi che usa la maggior parte dei formati legacy: richiede
++         un IV, è allineata ai blocchi e accetta uno qualsiasi dei tre padding. Lo stesso testo in
++         chiaro si cifra ogni volta in modo diverso sotto `InitializationVector.random`, e in
++         modo identico sotto un IV fisso.
++     entry .mode   la prova `Cbc is BlockCipher.Mode`; nell'ambito implicito, e `blockCipherModes.cbc`
++   entry .Ecb   electronic codebook: ogni blocco cifrato in modo indipendente; subordinato come non consentito
 
-@ 0 14 0 01315374b34da3670ba80757901ac51f
-+   entry .generate   una nuova chiave casuale per un cifrario `Symmetric`, dal provider nell'ambito
-+       Richiede il given del cifrario (e quindi un `Crypto`, e per un cifrario a blocchi una
-+       modalità e un padding) e un `Cloak^`. Il risultato cattura il cloak.
-+   entry .apply   adotta materiale di chiave esistente — una chiave derivata, un vettore di test — come chiave simmetrica
-+       Accetta `Data`, o uno `scala.Array[Byte]` mutabile che viene azzerato mentre viene messo
-+       nel cloak, lasciando la copia nel cloak come unico materiale di chiave; si preferisca
-+       l'overload con l'array dove il materiale è mutabile. I byte devono avere una lunghezza di
-+       chiave valida per il cifrario — una lunghezza non valida emerge quando la chiave viene
-+       usata, come `Crypto.Error` con motivo `InvalidKey` — e il tipo è un'affermazione del
-+       chiamante: `SymmetricKey[AesGcm[128]](bytes)`.
-+   entry #verify   verifica una firma fatta con questa chiave, per un cifrario simmetrico `Signing` come `HmacCipher`
-+       `key.public.verify(value, signature)`; richiede un `Permit.Processing[Weakness[cipher]]`.
-+   entry #data   i byte grezzi della chiave, dietro presentazione del token `Divulgence`
-+       I `Data` immutabili sopravvivono all'azzeramento del cloak, ed è per questo che
-+       ottenerli richiede l'argomento esplicito `Divulgence`.
+@ 0 8 0 1bae92f30fe898bc00836b42b04c4aa0
++         ECB rivela la struttura del testo in chiaro — blocchi uguali danno testo cifrato uguale —
++         quindi è subordinato: evocare la prova della sua modalità, per l'una o l'altra
++         direzione o anche per generare una chiave, richiede `Permit[Concession.Ecb]`, fornita da
++         `cryptoPermits.permitDisallowedCrypto`. Non usa IV (l'`InitializationVector` viene
++         ignorato), è allineata ai blocchi e accetta qualsiasi padding. `Ecb.mode` non viene
++         riesportato da `blockCipherModes`, perché un given con un parametro contestuale non si
++         può riesportare; scrivi la modalità nel tipo, `Aes[256] over Ecb`.
++     entry .mode   la prova `Ecb is BlockCipher.Mode`, che richiede una `Permit[Concession.Ecb]` cancellata
++   entry .Ctr   modalità a contatore: un keystream da un blocco contatore che si incrementa, di qualsiasi lunghezza
 
-@ 0 10 0 084612e252e5a37111c6cbaa49f88267
-+     entry #reason   perché il documento è stato rifiutato
-+   entry #bytes   il `SubjectPublicKeyInfo` X.509, codificato in DER
-+   entry #verify   se una firma è valida su un valore, per un cifrario `Signing`
-+       Richiede il given del cifrario e una `Permit.Processing[Weakness[cipher]]`. `false` per una
-+       firma su un contenuto diverso, da una chiave diversa, sotto un `Signature.Digest` diverso
-+       da quello nell'ambito, o troppo corrotta per essere decodificata. Il valore viene
-+       codificato con il suo `Encodable in Data`, come lo ha codificato `PrivateKey#sign`.
-+   entry #pem   la chiave come blocco PEM `PUBLIC KEY`
-+   entry #raw   la chiave grezza, il contenuto della stringa di bit, o `Unset` se i byte non sono un `SubjectPublicKeyInfo`
-+       32 byte per X25519 o Ed25519, un punto non compresso per una chiave EC; l'inverso di
+@ 0 5 0 179f1655aa7847cc11a94da9d216d2f3
++         Una modalità in stile stream: richiede un IV, non è allineata ai blocchi e accetta solo
++         `NoPadding` (`Permits.ctrNoPadding` è il suo unico abbinamento). Il contatore si
++         incrementa sull'intero blocco di 128 bit, come fa il JDK.
++     entry .mode   la prova `Ctr is BlockCipher.Mode`; nell'ambito implicito, e `blockCipherModes.ctr`
++   entry .Cfb   cipher feedback: una modalità in stile stream nella sua variante a blocco intero
 
-@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
-+       Due estensioni che condividono un nome. Su `Data`, `data.decrypt[T]` decifra l'intero
-+       valore (leggendo l'IV iniziale quando la modalità ne usa uno) e decodifica il testo in
-+       chiaro come qualsiasi tipo `Decodable in Data` — `decrypt.as[Text]`, con un decoder di
-+       `Text` nell'ambito — per qualsiasi cifrario `Encryption`. Su un
-+       `(Stream[Data] over Credit)^` è la decifratura lazy del framing IV-poi-testo-cifrato per
-+       un `BlockCipher`, che produce testo in chiaro man mano che diventa disponibile; richiede
-+       un `Buffering`. Ciascuna prende il `Decryptor[cipher]` dall'`uncloak` che la racchiude, il
-+       given del cifrario e una `Permit.Processing` per la `Weakness` e l'`Authentication` del
-+       cifrario, quindi leggere dati vecchi richiede solo `cryptoPermits.permitLegacyCrypto` per
-+       l'algoritmo e l'autorizzazione per crittografia non autenticata per la modalità.
+@ 0 4 0 02e7a737244c9cfc03f04f1c8a180809
++         Richiede un IV, non è allineata ai blocchi e accetta qualsiasi padding. Il feedback è
++         l'intero blocco (128 bit per AES), come nel `CFB` del JDK.
++     entry .mode   la prova `Cfb is BlockCipher.Mode`; nell'ambito implicito, e `blockCipherModes.cfb`
++   entry .Ofb   output feedback: una modalità in stile stream nella sua variante a blocco intero
 
-@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
-+     entry .communicable   rende ogni motivo come messaggio
-+     entry .Reason   `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber` o `BadValidity`, numerati da 1 a 4
-+     entry #reason   il `Certificate.Error.Reason` del fallimento
-+   entry #asn1   il certificato come valore `Asn1`: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
-+       Ogni campo è raggiungibile facendo il match su questa struttura; il primo elemento è il
-+       `TBSCertificate` coperto dalla firma, e si ricodifica esattamente nei byte firmati.
-+   entry #pem   il certificato con armatura PEM, sotto l'etichetta `CERTIFICATE`
-+       `Pem(Pem.Label.Certificate, asn1.in[Der])`; `pem.serialize` è il testo che mostra la
-+       configurazione di un server o un `cat` di un file `.crt`.
-+   entry #verify   se la firma è stata fatta su questo certificato dalla metà privata di una chiave pubblica
-+       `certificate.verify(issuer)` ricodifica il `TBSCertificate` e controlla la stringa di bit
-+       della firma rispetto a `issuer` con il `verify` del cifrario; per un certificato
-+       autofirmato l'emittente è la sua stessa chiave. Ha bisogno del given `cipher & Signing` e
-+       di un `Permit.Processing[Weakness[cipher]]`. Per uno schema che prende un digest (RSA,
-+       ECDSA) il digest usato è il `Signature.Digest` nell'ambito, non quello nominato
-+       dall'identificatore dell'algoritmo del certificato, quindi i due devono coincidere; ML-DSA
-+       ed Ed25519 non hanno un digest su cui coincidere. Un certificato che non è la struttura a
-+       tre elementi di un certificato firmato, uno manomesso, o uno firmato da un'altra chiave,
-+       dà `false`.
+@ 0 4 0 11bc62b933fbd8420d02233c23c97ac5
++         Richiede un IV, non è allineata ai blocchi e accetta qualsiasi padding. Il feedback è
++         l'intero blocco, come nell'`OFB` del JDK.
++     entry .mode   la prova `Ofb is BlockCipher.Mode`; nell'ambito implicito, e `blockCipherModes.ofb`
++   entry .Pkcs7   padding PKCS#7: l'ultimo blocco riempito con il numero di byte di padding
+
+@ 0 5 0 10dd18a8b47fc2af0f6d8de6458ab6a1
++         Il padding consueto, deterministico, quindi un IV fisso dà un testo cifrato identico
++         byte per byte. Il JDK lo chiama `PKCS5Padding` per ragioni storiche. Un padding corrotto
++         in decifratura — una chiave sbagliata — è un `Crypto.Error` con motivo `BadPadding`.
++     entry .padding   la prova `Pkcs7 is BlockCipher.Padding`; nell'ambito implicito, e `blockCipherPaddings.pkcs7`
++   entry .Iso10126   padding ISO 10126: byte casuali con il conteggio per ultimo
+
+@ 0 4 0 1336a5f80a6d880212961cd1d0066e54
++         Byte di padding casuali, quindi lo stesso testo in chiaro sotto un IV fisso differisce
++         comunque nel blocco finale. Uno schema solo JCE: `OpensslCrypto` non lo offre.
++     entry .padding   la prova `Iso10126 is BlockCipher.Padding`; nell'ambito implicito, e `blockCipherPaddings.iso10126`
++   entry .NoPadding   nessun padding: l'input deve già adattarsi alla modalità
+
+@ 0 8 0 0ccbf59876eb414a1ecc8de85198b690
++         Con una modalità allineata ai blocchi (ECB, CBC) la lunghezza dell'input deve essere un
++         multiplo della dimensione del blocco, verificato come `Crypto.Error` con motivo
++         `IllegalBlockSize` — prima di cifrare un valore intero, e a fine stream per uno stream;
++         con una modalità in stile stream (CTR, CFB, OFB) qualsiasi lunghezza è accettata. Il
++         given cattura una `Tactic[Crypto.Error]`, ed è per questo che costruire un cifrario
++         `NoPadding` — e quindi generare o usare una chiave per esso — richiede quella tattica
++         nell'ambito mentre ogni altro padding è totale, ed è per questo che
++         `NoPadding.padding` non viene riesportato da `blockCipherPaddings`: scrivilo nel tipo,
++         `against NoPadding`.
++     entry .padding   la prova `NoPadding is BlockCipher.Padding`, che cattura una `Tactic[Crypto.Error]`
+
+@ 0 7 0 1c0c1d52704e510d17db87817ae6e040
++       L'AEAD di `aes256-gcm@openssh.com` di SSH, delle suite `AES_*_GCM` di TLS e di gran parte
++       dell'internet moderno, come `AesGcm[128]`, `AesGcm[192]` o `AesGcm[256]`. È una primitiva diversa da
++       `Aes over BlockCipher.Cbc` e dalle altre modalità di cifrario a blocchi — autentica,
++       accetta dati associati e prende un nonce che il chiamante non deve mai ripetere — quindi
++       è un proprio `Cipher & Symmetric & Authenticated` anziché una `BlockCipher.Mode`, non
++       richiede alcuna autorizzazione e si usa attraverso `seal` e `unseal` anziché `encrypt` e
++       `decrypt`. Si raggiunge attraverso il membro strutturale `aesGcm` del provider, che ogni
++       provider incluso possiede.
+
+@ 0 4 0 12f1129335505609019e1423d259bff8
++   entry .value   il given `AesGcm[bits]`, da un `Crypto { def aesGcm: Crypto.Aead }`
++   entry #keySize   128, 192 o 256
++   entry #genKey   nuovo materiale di chiave dal provider
++   entry #privateToPublic   la chiave stessa
+
+% 0 1 0 1ef7598a4fa89f8d10443f93fd4a7da9
+
+@ 0 8 0 1e7ef612e187d6c316af30e4b8103fc0
++       Si codifica (`.encodable`, `name.in[Der]`) come una `SEQUENCE OF RelativeDistinguishedName`
++       con ogni attributo nel proprio `SET` a un solo membro, nell'ordine convenzionale, dal più
++       generale — paese, stato, località, organizzazione, unità organizzativa, nome comune,
++       email — che è anche l'ordine in cui stampa `openssl x509`, quindi il JDK legge l'esempio
++       qui sopra come `CN=example.com,O=Example,C=GB`. Il paese è una `PrintableString` e l'email
++       una `IA5String`, come richiedono le loro definizioni; tutto il resto è una `UTF8String`.
++       `Distinguished.read` rilegge un nome dalla sua forma `Asn1`, ed è `Unset` per un valore
++       che non è un nome.

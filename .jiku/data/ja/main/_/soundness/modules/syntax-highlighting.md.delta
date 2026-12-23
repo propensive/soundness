@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 0a8115d4333ce9960cb888b2c995719d
++ column  深さ
++ column  given
++ column  必要なもの
++ column  得られるもの
++ row  トークン化  `tokenizedScala`（デフォルト）  テキストのみ  分類されたトークン
++ row  型検査  `typecheckedScala`  コンパイラとクラスパス  フロントエンドから得られる型と診断
++ row  型検査  `sessionScala`  ウォームなコンパイラのセッション  同じものを、セッションの中で
++ row  コンパイル  `compiledScala`  コンパイラとクラスパス  後のフェーズだけが生成する診断

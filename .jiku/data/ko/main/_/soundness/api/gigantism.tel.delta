@@ -1,110 +1,17 @@
 jiku 2 language
 
-% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
+@ 0 10 0 1a4af703b21363591530a96095cd4535
++     어휘와 `metaprogramming`은 컴파일러의 내부 API(`dotty.tools.dotc`)에 접근하므로,
++     Soundness를 빌드하는 컴파일러 버전에 묶여 있습니다. 시그니처에서 `Term`, `Type`,
++     `Position`을 명명하기만 하는 라이브러리는 클래스패스에 컴파일러가 필요 없습니다. 이
++     라이브러리에는 소스 세트가 둘 있습니다. `gigantism.core`와, `Quotable`과 `Spliceable`의
++     `derived`를 담는 `gigantism.derivation`입니다. `Term`, `Type`, `Symbol`, `Kind`, `Lucid`,
++     `Macro`, `Quotable`, `Spliceable`, `derived`, `Every`, `every`, `term`, `untyped`,
++     `Metaprogramming`,
++     `metaprogramming`은 `soundness` 우산 패키지로 내보내지며, `Pattern`, `Definition`,
++     `Statement`, `Tree`, `Position`은 `gigantism.Pattern` 등으로, 또는 `import gigantism.*`로
++     접근합니다.
 
-% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
-
-@ 0 48 0 1e30e3227a805bae199ce5bf4860329a
-+   entry .apply   매크로가 실행될 때 알려진 값에 대한 항: `Term(42)`
-+       값의 타입은 `Quotable`이어야 합니다. 항의 정적 타입은 값의 타입의 어떤 상위 타입이든
-+       될 수 있으므로, 컨텍스트가 기대하는 타입을 취합니다.
-+   entry .termIsExpr   `Term of topic`, 또는 `topic`을 상한으로 하는 항을 `Expr[topic]`으로 바꾸는 변환
-+       항을 아무 변환도 쓰지 않고 인용에 스플라이스할 수 있는 이유입니다.
-+   entry .exprIsTerm   `Expr[topic]`을 `Term of topic`으로 바꾸는 변환
-+       `Term`이 기대되는 곳 어디에나 인용이 올 수 있는 이유입니다.
-+   entry .summon   매크로가 전개되는 곳의 스코프에 있는 타입의 given 인스턴스, 또는 `Unset`
-+       `Term.summon[topic]`은 `Optional[Term of (? <: topic)]`을 줍니다. 찾은 것은 그 타입의
-+       인스턴스이며, 그 자신의 타입은 흔히 더 좁습니다. `Term.summon(tpe, ignoring*)`은 타입을
-+       값으로 받아 `Optional[Term]`을 주며, 무시하라고 지시받은 given 정의를 건너뛰는 검색을
-+       합니다.
-+   entry .summonAll   스코프에 있는 타입의 모든 given 인스턴스, 컴파일러가 선호하는 순서로
-+       각 검색은 이미 찾은 인스턴스를 무시합니다. 서로 모호한 두 인스턴스는 둘 다 찾습니다.
-+       `every`는 이것으로 만들어집니다.
-+   entry .search   값으로 보유한 타입의 given 인스턴스, 또는 없을 때는 `Term.Failure`
-+       `.summon(tpe, ignoring*)`과 같지만, 실패한 검색은 컴파일러가 포기할 때까지 조립해 둔
-+       것, 곧 `Term.Failure`를 남기며, 그 `explanation`은 실패에 대한 컴파일러의 설명입니다.
-+   entry .unavailable   검색이 given 인스턴스를 찾지 못하는 이유에 대한 컴파일러의 설명, 또는 찾을 때는 `Unset`
-+   entry .assuming   다른 몇몇 타입의 인스턴스가 스코프에 있다면 검색이 찾을 given 인스턴스
-+       `Term.assuming(givens*)(tpe)`에는 기본 API에 대응하는 것이 없습니다. 찾은 항은 가정된
-+       인스턴스를 참조할 수 있으며, 그러면 검사만 할 수 있고 스플라이스할 수는 없습니다.
-+   entry .list   항들로 된 `List`에 대한 항
-+       `Term.list[element](terms)`는 `List[Term of (? <: element)]`를 받으며 `Term of
-+       List[element]`입니다. 상한이 있는 항들의 리스트로부터 요소 타입이 추론되지 않으므로,
-+       요소 타입을 명시합니다.
-+   entry .array   항들로 된 동결된 배열에 대한 항
-+       `Term.array[element](terms*)`는 항들을 하나씩, 또는 그 리스트나 배열을 `*`와 함께
-+       받으며 `Term of (Array[element]^{})`입니다. 요소의 `ClassTag`는 매크로가 전개되는
-+       곳에서 찾으며, 없으면 전개가 실패합니다.
-+   entry .variadic   반복 인자로서의 항 리스트
-+       `Term.variadic[element](terms)`는 `Term of scala.Seq[element]`이며, `${…}*`로
-+       스플라이스됩니다. 두 번째 형태인 `Term.variadic(element, terms)`는 요소 타입을 `Type`으로
-+       받으며, 매크로가 찾아본 메서드의 매개변수를 위한 것입니다.
-+   entry .tuple   항들의 튜플에 대한 항, 순서대로, 각 항의 타입에 관계없이
-+   entry .lambda   매개변수가 하나나 둘이고 각각 이름과 타입을 가진 함수에 대한 항
-+       본문은 매개변수를 참조하는 항들로부터 만들어집니다. `Term.Lambda`는 매개변수 개수에
-+       관계없이 함수를 만듭니다.
-+   entry .classOf   `classOf`가 주는 것과 같은, 타입의 값들의 클래스
-+   entry .construct   생성자의 인자로부터 클래스의 새 인스턴스를 만드는 항
-+       `Term.construct(tpe, arguments*)`는 주 생성자를 사용하고,
-+       `Term.construct(tpe, constructor, arguments*)`는 Java 클래스가 요구하는 대로 클래스의
-+       `constructors` 중 하나를 사용합니다.
-+   entry .expr   `Expr[topic]`으로서의 `Term of topic`
-+   entry .value   상수인 항의 값, 또는 `Unset`
-+       항의 타입은 `Spliceable`이어야 합니다. 값이 필요한 매크로는 값이 없을 때
-+       무엇이 잘못되었는지 말합니다: `count.value.or(halt(m"the count must be a
-
-@ 0 18 0 143f540f3af94e33101fa7a3ca5d8697
-+   entry .narrow   검사를 거쳐 확인된 정적 타입으로 본 같은 항: `term.narrow[Int]`
-+       그 타입을 갖지 않는 항은 매크로의 오류이며, 전개되는 곳에서 보고됩니다. 매크로가 만든
-+       `Term.Block` 같은 항이 반환할 `Term of Int`가 되는 방법입니다.
-+   entry .tpe   `Type`으로서의 항의 타입
-+   entry .show   소스 텍스트로서의 항
-+   entry .symbol   항이 참조하는 정의, 참조하는 것이 있다면
-+   entry .position   항이 작성된 곳, `Position`으로
-+   entry .underlying   인자가 나타내는 항, 각 지역 이름을 그것이 정의된 내용으로 바꾼 것
-+   entry .uninlined   인라인 메서드의 인자를 감싸 도착하는 `Inlined` 래퍼 아래의 항
-+       항의 정적 타입에 대해 알려진 것은 유지되고, 형태는 유지되지 않습니다.
-+   entry .select   이 항의 멤버를 심볼이나 이름으로 선택하는 항
-+       이름으로 선택할 때는 항의 타입에 그 이름의 멤버가 하나 있어야 합니다. 여러 오버로드 중
-+       하나는 그 심볼로 선택하거나, `.call`로 인자로부터 해석합니다.
-+   entry .call   주어진 이름의 멤버를 적용한 것, 오버로드는 인자로부터 해석됨
-+   entry .betaReduce   같은 항이되, 작성된 자리에서 적용된 함수 리터럴을 그 본문으로 바꾼 것
-+   entry .parts   보간된 문자열의 리터럴 부분들, 각각 자신의 위치를 가진 `Term.Literal of String`
-+   entry .Variadic   작성된 반복 인자에 매칭되어 그 항들을 `List`로 줌
-
-@ 0 4 0 03d3918ac0a1b11c116b28c8745da167
-+         `Term.variadic`의 짝입니다. `case Term.Variadic(elements) =>`는 리터럴 인자로 작성된
-+         `Term of scala.Seq[element]`에 매칭됩니다.
-+     entry .unapply   반복 인자의 항들, 하나씩 작성되었다면
-+   entry .Apply   함수를 인자 절 하나에 적용하는 항의 형태
-
-@ 0 16 0 0873f11c9169fd45039b2ecb174b4f43
-+         `Term.Case(pattern, guard, body)`이며, 가드 없는 케이스를 만들려면
-+         `Term.Case(pattern, body)`를 씁니다. 이것은 `Tree`이며, 그 자체로는 항이 아닙니다.
-+     entry .pattern   값을 매칭할 `Pattern`
-+     entry .guard   `if` 뒤의 조건, 있다면
-+     entry .body   케이스의 값이 되는 항
-+   entry #If   조건문의 형태: `Term.If(condition, affirmative, negative)`
-+   entry #While   루프의 형태: `Term.While(condition, body)`
-+   entry #Assign   `var`에 새 값을 주는 항의 형태: `Term.Assign(target, value)`
-+   entry #This   자신이 명명하는 클래스의 `this`인 항의 형태
-+   entry #New   생성자가 적용되기 전의, 타입에 대한 `new`인 항의 형태
-+       매칭에만 쓰입니다. 새 인스턴스는 `Term.construct`로 만듭니다.
-+   entry #Repeated   작성된 반복 인자의 요소들
-+       `Term.Typed` 아래에서 발견됩니다. `Term.Variadic`은 이 둘을 함께 매칭하고,
-+       `Term.variadic`은 이 둘을 만듭니다.
-+   entry #Closure   메서드로부터 함수 값을 만드는 항의 형태
-+   entry #Lambda   함수 리터럴의 형태: `Term.Lambda(parameters, body)`
-
-! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
-!   detail
-!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
-!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
-!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
-!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
-!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
-!       elements or keys in scope where the macro is expanded. The standard library's `List` and
-!       `Seq` have instances too, for a macro whose generated code still works in them.
 @ 0 8 0 0d330db72715d29c0a3ba0067c286310
 + entry .Quotable   매크로가 항으로 써낼 수 있는 값을 가진 타입: `value is Quotable`
 +   detail
@@ -113,31 +20,4 @@ jiku 2 language
 +       `Chain`, `Set`, `Map`, `Ledger`와 동결된 `Array`에 대한 인스턴스가 있으며, 컬렉션의
 +       각 요소는 `Quotable`이어야 합니다. 컬렉션은 그 자신의 리터럴 `List(1, 2, 3)`으로
 +       써냅니다. `Set`, `Map`, `Ledger`는 매크로가 전개되는 곳의 스코프에 요소나 키에 대한
-+       `Discernible` 인스턴스도 필요합니다. 표준 라이브러리의 `List`와 `Seq`에도 인스턴스가
-+       있는데, 생성된 코드가 여전히 그것들로 동작하는 매크로를 위한 것입니다.
-
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
-+       case 클래스, 열거형, 봉인된 타입은 `gigantism.derived`를 임포트한 곳에서
-+       `derives Quotable`로 선언하며, 각 필드의 항에 생성자를 적용한 것으로, 또는 객체에 대한
-+       참조로 써냅니다. 각 필드의 타입에는 그 자신의 인스턴스가 있어야 합니다. 타입을 받는
-+       클래스는 대신 그 인스턴스를 직접 써 줍니다: `given
-+       [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
-+   entry #quote   매크로가 전개되는 곳에서 값이 되는 항
-
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
-+ entry .Spliceable   매크로가 값으로 읽을 수 있는 항을 가진 타입: `value is Spliceable`
-+   detail
-+       `term.value`가 이를 요구하며, 상수가 아니거나 상수만으로 이루어지지 않은 항에 대해서는
-+       `Unset`입니다. 기본 타입, `String`과 `Text`, `StringContext`, `Option`, 쌍, 그리고
-+       컬렉션 `List`, `Sequence`, `Set`, `Map`, `Ledger`에 대한 인스턴스가 있으며, 지연되는
-+       `Chain`에는 없습니다. 컬렉션은 요소를 `List(1, 2, 3)`처럼 하나씩 썼든
-+       반복 인자로 썼든 그 자신의 리터럴에서 읽으며, 그 `empty`에서도 읽습니다.
-+       `Set`, `Map`, `Ledger`는 매크로가 컴파일되는 곳에 요소나 키에 대한
-+       `Discernible` 인스턴스가 필요합니다.
-
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
-+       case 클래스, 열거형, 봉인된 타입은 `gigantism.derived`를 임포트한 곳에서
-+       `derives Spliceable`로 선언합니다. 생성자나 컴패니언의 `apply`를 각각 값인 항들에
-+       적용하는 항은 그것들이 만드는 값으로 읽힙니다. 어떤 인스턴스도 타입이 `Lucid`일 필요가
-+       없습니다. 값은 트리만으로 읽힙니다.
-+   entry #splice   항이 나타내는 값, 또는 `Unset`
++       `Discernible` 인스턴스도 필요합니다.

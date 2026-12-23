@@ -1,5 +1,34 @@
 jiku 2 language
 
+@ 0 15 0 0ea96aedf0812e2d19f9a3aa7ed0397e
++     **As coleções.** `List`, `Sequence`, `Set`, `Map`, `Ledger` e `Array` são tipos *opacos* que
++     não expõem nenhum dos membros da stdlib. Um `Array` é, por baixo, um array da JVM, que não
++     custa nada para envolver; uma `Sequence` é uma árvore do próprio Proscenium; uma `List` é uma
++     lista ligada de células do próprio Proscenium; e um `Set`, um `Map` e um `Ledger` são tabelas
++     do próprio Proscenium. Um `Buffer` e uma `Queue` são mutáveis e mantidos com exclusividade:
++     uma sequência que cresce no lugar, e uma fila com duas pontas. `Chain` é uma sequência
++     preguiçosa do próprio Proscenium, cujo tipo diz o que a sua parte não avaliada retém. Seus
++     objetos companheiros contêm a construção (`apply`, `empty`, `from`, `fill`, `tabulate`,
++     `range`), o suporte a padrões, a elevação por macro e a ponte `stdlib`, fácil de encontrar
++     com grep; todas as outras operações — `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` —
++     são extensões guiadas por classes de tipos definidas nas bibliotecas acima (`murmuration`,
++     `denominative`, `concordance`, `rudiments`), alcançadas com `import soundness.*`. Um
++     vocabulário total substitui o parcial: `head` retorna um `Optional`, a menos que o receptor
++     seja comprovadamente `Populated`, e as operações cujo custo desmente o nome (o `size` de uma
++     `List`, o de uma `Chain`) ficam restritas a um import nomeado de `dysasymptotics`.
+
+@ 0 10 0 038cde5646ee32e40195b01c4bbe4403
++     Não existe, deliberadamente, nenhuma conversão implícita entre uma coleção opaca e sua forma
++     da stdlib, em nenhuma das direções: uma conversão também se aplica na seleção de membros e
++     restauraria silenciosamente toda a API parcial. A passagem para uma API da stdlib ou do Java é
++     escrita como `xs.stdlib` — um marcador de cada costura fácil de encontrar com grep, que copia
++     uma `List` e é uma visão de uma `Sequence`, de um `Set`, de um `Map` ou de um `Ledger` — e a
++     volta com o `from` do objeto companheiro ou com `.to(List)`. Um splice de varargs, `f(xs*)`,
++     funciona diretamente sobre uma coleção opaca, através dos givens `Spreadable` ao lado de cada
++     coleção. Não use `stdlib` para fugir de uma restrição de custo: `xs.stdlib.length` esconde
++     exatamente o custo que `dysasymptotics.linearSize` existe para reconhecer; abra a restrição
++     com um comentário explicando por que o custo é aceitável, ou reestruture o código.
+
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: uma lista dos seus argumentos, com a marca `Populated` até doze
 +       Uma sobrecarga de aridade fixa para cada aridade de um a doze retorna
@@ -54,34 +83,75 @@ jiku 2 language
 +   entry .slice   os elementos entre dois índices `Int`: uma primitiva para `excerpt`
 +   entry .iterator   um iterador da stdlib sobre a lista: uma primitiva para `Traversable`
 
-!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
-!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
-!   entry .from   a sequence copied from any `IterableOnce`
-!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
-!       conversion for `.to(Sequence)`.
-!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
-!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
-!       The greppable bridge to a stdlib or Java API.
+@ 0 1 0 1f9ece848229d24007cceb9f49d4c4a9
++ entry .Sequence   uma sequência indexada imutável, uma árvore do próprio Proscenium
+
+@ 0 6 0 14cf01bc380402f40dd6a01ee6a829da
++       Uma `Sequence[element]` é barata de ler em qualquer posição e de estender ao final,
++       então a indexação (`at`, `sec`, `ter`) e `size` não precisam de reconhecimento de
++       custo, ao contrário de uma `List`. É uma árvore do próprio Proscenium, e não um
++       `Vector` da biblioteca padrão, com o mesmo projeto de `List`: membros invisíveis, o
++       vocabulário vindo das extensões de classes de tipos acima, a construção e a ponte
++       `stdlib` no objeto companheiro, e nenhuma conversão implícita de ou para `Vector`.
+
 @ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
 +   entry .apply   `Sequence(a, b, c)`: uma sequência dos seus argumentos, com a marca `Populated` até doze
 +   entry .empty   a sequência vazia, tipada: `Sequence.empty[Int]`
 +   entry .from   uma sequência copiada de qualquer `IterableOnce`
 +       O caminho de volta da stdlib, e o único: `Sequence` não tem conversão `factory` para
 +       `.to(Sequence)`.
++   entry .build   `Sequence.build[Int] { buffer => … }`: uma sequência do que um bloco acrescenta a um `Buffer`
++       O bloco recebe emprestado um `Buffer` exclusivo, e o que
++       ele escreveu volta como uma `Sequence` sem ser copiado.
++   entry .freeze   consome um `Buffer` e produz os seus elementos como uma `Sequence`, sem copiar
++   entry .thaw   um `Buffer` que começa como uma sequência, sem copiá-la
++       O buffer compartilha a árvore da sequência, e copia cada parte dela só quando
++       escreve ali pela primeira vez, de modo que a própria sequência nunca muda.
++   entry .Shape   como uma sequência guarda os seus elementos: como referências, ou sem boxing em arrays de um tipo primitivo
++       Um valor contextual de `apply`, `empty`, `from`, `build` e `map`. Sempre se encontra um, pelo
++       given inline `Shape.shape`: armazenamento sem boxing para `Int`, `Long`, `Double`, `Float`,
++       `Short`, `Char`, `Byte` e `Boolean` onde o tipo do elemento é conhecido, e referências onde ele é
++       apenas um parâmetro de tipo. Uma sequência é lida da mesma forma, tenha ela uma forma ou a outra.
++   entry .unboxed   se todo elemento é guardado em um array do seu próprio tipo primitivo
++   entry .gathering   uma `Factory` da stdlib que constrói uma `Sequence`
 +   entry .unapplySeq   `case Sequence(a, b)`: suporte a padrões
-+   entry .stdlib   o `scala.collection.immutable.Vector` subjacente, sem cópia
-+       A ponte, fácil de encontrar com grep, para uma API da stdlib ou do Java.
++   entry .stdlib   a sequência como um `scala.collection.immutable.IndexedSeq`, uma visão que não copia nada
++       A ponte, fácil de encontrar com grep, para uma API da stdlib ou do Java. Um
++       uso que precisa de um `Vector` escreve `sequence.stdlib.toVector`, que copia.
 
-!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
-!   entry .empty   the empty set, typed: `Set.empty[Int]`
-!   entry .from   a set built from any `IterableOnce`, duplicates discarded
-!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
-!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 17 0 1caf419f4f58791f196315ea7f3c867a
++ entry .Buffer   uma sequência mutável que cresce no lugar, mantida com exclusividade
++     A forma mutável de uma `Sequence`: `Buffer[element]()` cria um vazio, `Sequence.build` empresta
++     um a um bloco, e `Sequence.thaw` cria um a partir de uma sequência. `add` põe um elemento no
++     fim e `prepend` no início; `read(index)` e `buffer(index) = element` leem e substituem por um
++     índice `Int`, e lançam exceção fora do intervalo, onde `probe(index, absent)` é total;
++     `insert`, `remove`, `pull`, `truncate` e `clear` editam no lugar. Só uma referência exclusiva,
++     `Buffer[element]^`, pode escrever. `Sequence.freeze` consome um buffer e `snapshot()` o deixa
++     utilizável; ambos dão uma `Sequence` sem copiar os elementos.
++
++ entry .Queue   uma fila mutável com duas pontas, mantida com exclusividade
++     `Queue[element]()` cria uma vazia. `add` põe um elemento no fim e
++     `take()` remove o da frente; `prepend` põe um na frente e `pull()` remove
++     o do fim, ao mesmo custo. `take` e `pull` lançam `NoSuchElementException`
++     em uma fila vazia. `queue(index)` lê o elemento que está `index` posições
++     atrás da frente, e `probe(index, absent)` é a sua forma total.
++
++ entry .Set   um conjunto imutável, uma tabela do próprio Proscenium
+
+@ 0 7 0 18c71b6940f904e81c9b3e4e9790924e
++       Um `Set[element]` contém cada elemento uma vez, sem ordem, então não pode ser
++       ordenado, recortado nem indexado: essas operações estão ausentes, em vez de
++       arbitrárias. Ele suporta pertinência (`has`), inserção (`:+`), união (`concat`),
++       `intersect` e `except` através das extensões de classes de tipos acima, e é
++       invariante no seu elemento, como o da stdlib. Uma tabela do próprio Proscenium, e não
++       um `Set` da biblioteca padrão, com o mesmo projeto de `List`: membros invisíveis, a
++       construção e a ponte `stdlib` no objeto companheiro, nenhuma conversão implícita.
+
 @ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: um conjunto dos seus argumentos, com duplicatas descartadas
 +   entry .empty   o conjunto vazio, tipado: `Set.empty[Int]`
 +   entry .from   um conjunto construído a partir de qualquer `IterableOnce`, com duplicatas descartadas
-+   entry .stdlib   o `scala.collection.immutable.Set` subjacente, sem cópia
++   entry .stdlib   o conjunto como um `scala.collection.immutable.Set`, uma visão que não copia nada
 +   entry .factory   `.to(Set)` sobre uma coleção da stdlib constrói um `Set`
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
@@ -98,78 +168,93 @@ jiku 2 language
 +   entry .map   o conjunto dos resultados de uma função sobre os elementos: uma primitiva para `Mappable`
 +   entry .iterator   um iterador da stdlib sobre os elementos: uma primitiva para `Traversable`
 
-@ 2 10 0 0bd3b876435c80bc1292938b8e483de6
-+ entry .switch   `value.switch { case … => … }`: um `match` cujos casos são alcançados por um hash perfeito
-+     Recebe os casos de um `match` e, enquanto o código é compilado, encontra um hash perfeito
-+     das constantes que eles fixam, de modo que um sujeito vai ao único caso com que poderia
-+     casar sem ser testado contra os outros. Cada caso mantém seu próprio padrão, vinculações
-+     e guarda; um sujeito que não casa com o caso que alcança vai para o último caso, se esse
-+     casa com tudo. Literais, textos `t"…"` e casos de enumeração são constantes, sozinhos ou
-+     dentro de tuplas e case classes. Casos que não podem entrar no hash são um erro de
-+     compilação, e casos poucos demais para valer um hash são casados um a um. Como é uma
-+     extensão sobre todo valor, ele oculta qualquer outra extensão chamada `switch` que não
-+     esteja no escopo léxico; um membro com esse nome é preferido a ele.
+@ 0 1 0 00936fb4d8a2f47a1c6cf8915b62892d
++ entry .Map   um mapa imutável de chaves para valores, uma tabela do próprio Proscenium
 
-@ 13 1 0 0aeb60549f7de37d0709b4c6e0b96007
-+ entry .Solvable   diz, para um tipo, o que fazer quando nenhum given dele é encontrado
+@ 0 8 0 11f2bc118dd43f36029ba3596d5054ed
++       Um `Map[key, value]` associa chaves a valores sem nenhuma ordem de iteração prometida
++       (um `Ledger` promete a ordem de inserção). Através das extensões de classes de tipos
++       acima, ele lê um valor por chave com `at`, como um `Optional`, já que a chave pode
++       estar ausente; testa uma chave com `defines`; acrescenta ou substitui com `define`;
++       remove com `omit`; expõe `keys` (um `Set`) e `values`; e aplica `map` aos seus valores,
++       mantendo as chaves, enquanto `remap` transforma as entradas como pares. Uma tabela do
++       próprio Proscenium, e não um `Map` da biblioteca padrão, covariante no seu valor, com a
++       construção e a ponte `stdlib` no objeto companheiro e nenhuma conversão implícita.
 
-% 14 1 0 0970be5d26d358661e3a45d0c80e0e11
+@ 0 21 0 0018d1b76a9ff55e151d220a0d82f895
++   entry .apply   `Map(k1 -> v1, k2 -> v2)`: um mapa dos seus pares; um par posterior para uma chave prevalece
++   entry .empty   o mapa vazio, tipado: `Map.empty[Text, Int]`
++   entry .from   um mapa construído a partir de qualquer `IterableOnce` de pares
++   entry .stdlib   o mapa como um `scala.collection.immutable.Map`, uma visão que não copia nada
++   entry .factory   `.to(Map)` sobre uma coleção de pares da stdlib constrói um `Map`
++   entry .size   o número de entradas, em tempo constante: uma primitiva para `Countable`
++       As operações primitivas do objeto companheiro são métodos simples para as
++       instâncias de classes de tipos acima; o código nos pontos de chamada usa o
++       vocabulário de extensões. `.read` dá `null` para uma chave ausente; o `at`, que
++       retorna `Optional`, fica numa camada acima, nas bibliotecas que conhecem `vacuous`.
++   entry .nil   se o mapa está vazio: uma primitiva
++   entry .defines   se uma chave está presente: uma primitiva para `Applicable`
++   entry .at   o valor de uma chave, parcial: uma primitiva
++   entry .read   o valor de uma chave, ou `null` se ela estiver ausente: uma primitiva
++   entry .define   um mapa com uma chave associada a um valor: uma primitiva para `Definable`
++   entry .omit   um mapa sem uma chave: uma primitiva para `Omissible`
++   entry .keys   as chaves, como um `Set`: uma primitiva
++   entry .values   os valores, como uma `List`: uma primitiva
++   entry .concat   dois mapas mesclados, com as entradas da direita prevalecendo: uma primitiva
++   entry .map   o mapa com uma função aplicada a cada valor, chaves inalteradas: uma primitiva para `Mappable`
++   entry .iterator   um iterador da stdlib sobre as entradas como pares: uma primitiva para `Traversable`
 
-@ 15 3 0 18e0648b03aa37380fa41ad19344e896
-+       Um tipo que é pedido como valor contextual, e que muitas vezes não está
-+       lá por um motivo que seu autor conhece, diz o que fazer a respeito com
-+       uma instância de `Solvable` para si mesmo, em seu objeto companheiro:
+@ 0 1 0 0c41a5fc19f926e60119b58f1c7be762
++ entry .Ledger   um mapa imutável ordenado por inserção, uma tabela do próprio Proscenium
 
-% 19 1 0 06484b0d5b01cc52136d22bb1ea0fec4
+@ 0 8 0 0c86fffc6142847d060fe477b6a52e4c
++       Um `Ledger[key, value]` é exatamente um `Map` que promete iterar suas
++       entradas na ordem em que foram acrescentadas pela primeira vez, o que `Map`
++       deliberadamente não faz. É uma tabela do próprio Proscenium: as suas entradas
++       ficam enfileiradas nessa ordem, ao lado de um índice de onde está cada chave,
++       de modo que uma busca leva tempo constante, quantas entradas o ledger tiver,
++       e uma edição copia o ledger, como copia um `Map`. O vocabulário é o do `Map`:
++       `at`, `defines`, `define`, `omit`, `keys`, `values`, `map` sobre os valores
++       preservando a ordem. Um `Ledger` não é um `Map` e não se converte em um.
 
-% 20 1 0 08769bb6065cd42c17e71f9bc321a3fe
+@ 0 19 0 1a02fee0355897da03b6bfd3abf65ea7
++   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: um ledger dos seus pares, em ordem
++   entry .empty   o ledger vazio, tipado: `Ledger.empty[Text, Int]`
++   entry .from   um ledger construído a partir de qualquer `IterableOnce` de pares, na sua ordem
++   entry .stdlib   o ledger como um `scala.collection.immutable.SeqMap`, uma visão que não copia nada
++   entry .factory   `.to(Ledger)` sobre uma coleção de pares da stdlib constrói um `Ledger`
++   entry .size   o número de entradas: uma primitiva para `Countable`
++       As operações primitivas do objeto companheiro são métodos simples para as instâncias de
++       classes de tipos acima; o código nos pontos de chamada usa o vocabulário de extensões.
++   entry .nil   se o ledger está vazio: uma primitiva
++   entry .defines   se uma chave está presente: uma primitiva
++   entry .at   o valor de uma chave, parcial: uma primitiva
++   entry .read   o valor de uma chave, ou `null` se ela estiver ausente: uma primitiva
++   entry .define   um ledger com uma chave associada a um valor, mantendo sua posição se já presente: uma primitiva
++   entry .omit   um ledger sem uma chave: uma primitiva
++   entry .keys   as chaves como uma `List`, na ordem de inserção: uma primitiva
++   entry .values   os valores como uma `List`, na ordem de inserção: uma primitiva
++   entry .concat   dois ledgers mesclados, com as entradas da direita acrescentadas ou sobrepostas: uma primitiva
++   entry .map   o ledger com uma função aplicada a cada valor, ordem preservada: uma primitiva
++   entry .iterator   um iterador da stdlib sobre as entradas, na ordem de inserção: uma primitiva
 
-% 22 1 0 16cceb25909e0b0f09a18816a3a067ec
+@ 0 12 0 16bf1140e673d04f130977070b116e65
++ entry .Sized   uma prova de comprimento no tipo de um valor: `Array[Byte]^{} & Sized[512]`
++     A contraparte de `Populated` para dados de layout fixo — um cabeçalho tar de 512 bytes, uma
++     rosa dos ventos de oito pontos. `Sized[length]` é o refinamento
++     `Any { type Length = length }`, emitido de três formas: `Array.fill` e `Array.tabulate` (e
++     `Data.fill`) com uma contagem *literal* marcam o seu resultado por construção; um produtor
++     que fixa um layout declara a marca no seu resultado; e o `sized[n]` de concordance verifica
++     o comprimento de um valor uma vez e o registra, como `occupied` registra o não vazio. Um
++     ordinal literal abaixo do comprimento é então confinado por construção: um `apply` em um
++     receptor `Sized[n]` com um ordinal literal decide o limite em tempo de compilação, então a
++     leitura é total e um literal fora do intervalo é um erro de compilação. O comprimento é um
++     `Int` no nível de tipos, então `scala.compiletime.ops.int` combina provas: `Array.concat` de
++     dois arrays com tamanho é `Sized[left + right]`.
 
-% 24 1 0 0f32608160c63e9d1ae9edcc6892ee0b
-
-% 25 1 0 1969682e38dc8ad61b2800d7bcab8bb6
-
-% 26 1 0 08a86c6d1948d8e8046cd7423cfe72d7
-
-% 27 1 0 1aeab248c86031361747f3a4ca6d670e
-
-@ 29 16 0 1a1c8cdcedb1af0b0a3fa0489dd3c97b
-+       A instância nunca é candidata em uma busca pelo próprio tipo, então não muda nada no que
-+       é resolvido. Ela é lida apenas por aquilo que explica uma busca que falhou: o catch-all
-+       do Frontier, `explainMissingContext`, procura o `Solvable` do que era buscado, e de cada
-+       exigência que seus candidatos deixaram sem atender, e começa sua mensagem com o texto.
-+       Ao contrário de uma mensagem de `@implicitNotFound`, o texto pode ser construído: ele é
-+       lido do given enquanto o código ao qual falta o valor é compilado, e nada é executado
-+       para calculá-lo, então o given precisa ser `transparent inline`, e seu texto um literal
-+       depois de expandido inline. Isto é, um escrito por extenso, um montado a partir de
-+       literais e de `.name`, ou um que uma macro calculou.
-+   entry .apply   `Solvable[self](text)`: uma instância cujo relato é um texto
-+   entry .name   `Solvable.name[subject]`: o nome de um tipo como seria escrito, como um literal
-+       Para um texto que nomeia o tipo de que trata, como um parâmetro de tipo
-+       do given: `Solvable("there is no verse in "+Solvable.name[metre])`.
-+   entry .named   a macro por trás de `.name`
-+   entry #Self   o tipo cuja ausência a instância explica
-+   entry #text   o que fazer a respeito da ausência
-
-@ 46 9 0 14d5d9593b4348dc067ad1bdc2653a3c
-+ entry .Switchable   diz quais padrões de um tipo são constantes que um `switch` pode incluir no hash
-+     `T is Switchable` é consultado pela macro `switch` enquanto ela se expande, para cada
-+     posição de tipo `T` nos casos: `constant` lê a árvore de um padrão e dá a palavra que
-+     ele fixa, se for uma constante; `word` dá o código que calcula a mesma palavra a partir
-+     de um valor em execução; e `cost` diz quanto um teste de tal constante custa a um
-+     `match`, onde comparar dois inteiros custa um. As duas palavras precisam coincidir para
-+     valores iguais. Uma instância é carregada e executada pelo compilador, então precisa ser
-+     um objeto compilado antes do código que faz o switch sobre o seu tipo. O objeto companheiro
-+     tem as dos tipos integrais, `Char`, `Boolean`, `String` e enumerações; `Text` tem a sua.
-
-@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
-+ entry .tailrec   `scala.annotation.tailrec`, reexportado
-+ entry .targetName   `scala.annotation.targetName`, reexportado
-+ entry .StaticAnnotation   `scala.annotation.StaticAnnotation`, reexportado: a base de uma anotação de usuário
-+ entry .missingContext   `scala.annotation.implicitNotFound`, renomeado: a mensagem para um given ausente
-+     `@missingContext("…")` em uma classe de tipos ou no tipo de um given define o erro
-+     reportado quando nenhuma instância é encontrada.
-+ entry .uncheckedVariance   `scala.annotation.unchecked.uncheckedVariance`, reexportado
-+ entry .uncheckedCaptures   `scala.annotation.unchecked.uncheckedCaptures`, reexportado
-+ entry .uncheckedStable   `scala.annotation.unchecked.uncheckedStable`, reexportado
+@ 0 5 0 0443d6200b646b2e10b1be9efbca1eaf
++ entry .unexported   marca uma definição de nível superior deliberadamente ausente do guarda-chuva `soundness`
++     Uma anotação para um módulo, método de extensão ou auxiliar cujo nome simples colidiria
++     com o de outra biblioteca no pacote guarda-chuva, ou que é um auxiliar de tempo de
++     compilação ou interno alcançado por meio do import da sua própria biblioteca. As
++     ferramentas que geram os exports a leem e pulam a definição anotada.

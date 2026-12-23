@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 055f937758472af016474a2069da30d2
++ La macro applique un filtrage par motif sur `Literal(DoubleConstant(_))` ; tout le reste (une
++ variable, un appel de méthode, un littéral entier) ne peut pas être examiné à la compilation.

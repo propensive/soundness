@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 084b6c0e3c6cf6ad0d04fdee63ad8ce5
++ 当循环的 lambda 以一个通道作为结果时，
++ 由 Phalanx 的 `simd` 宏在编译时抛出。

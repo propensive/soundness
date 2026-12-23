@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 4 0 06e03b2d9233f08a189278c38a30a029
++ Konstruuje wartość z wejść o dynamicznych nazwach i odpowiada implementacji
++ `applyDynamicNamed`. Choć inne metody fabryczne mogą używać parametrów o dynamicznych
++ nazwach, `make` stosuje się tam, gdzie istnieje już inna, niedynamiczna metoda `apply`.
+
+@ 0 3 0 159b22ee240943d305653be01912ae10
++ Zarezerwowana wyłącznie dla `wisteria.ProductDerivation.construct`. To celowy przypadek
++ szczególny, używany w derywacji klas typów w czasie kompilacji, który nie
++ podlega ogólnemu schematowi nazewnictwa metod fabrycznych.
+
+@ 0 2 0 1b83ff4c693ffb10033ffaec630d0601
++ Przedrostek jest znacznikiem, a nie licencją. Mówi, że w tym miejscu kończy się
++ gwarancja, co jest początkiem uzasadnienia, dlaczego jest to poprawne, a nie jego
++ końcem.

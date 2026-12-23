@@ -1,91 +1,27 @@
 jiku 2 language
 
-@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
-+         `Dialect` がメンバーの型を記述するのに使う `enum` である。`Named(name)` は普通の型
-+         （`int`、`string`、`Play`）である。`Union(members)` は選択肢のユニオンである（オプショナルな
-+         WIT の値は `Union(List(Named("string"), Named("none")))`）。`Applied(constructor, arguments)` は
-+         ジェネリックの適用であり、TypeScript の `Map<number, string>`、WebIDL の `sequence<T>`、
-+         WIT の `list<T>`、`option<T>`、`result<ok, err>`、`tuple<…>`、C の方言の `ptr<T>`、`const<T>`、
-+         `array<T, n>`、`fn<result, params…>` などがある。マクロはこれらを型に写す。
-+         `Named` はそのリテラル型に、`Union` はリテラル型のユニオンに、
-+         `Applied` は `constructor over arguments` に写る。
-+     entry #text   ソースとして描画した型：`Map<number, string>`、`string|undefined`
-+   entry #expr   このナビゲーションが組み立てた式
-+       `Foreign.Expression` の木である。ルートには `Reference`、メンバーには `Select`、
-+       適用には `Apply`、要素には `Index` がある。テストが調べるのはこれであり、
-+       エコシステムの実行時が描画または実行するのもこれである。
-+   entry #selectDynamic   `foreign.member`：宣言されたフィールドまたは引数のないメソッドを選択する
-+       `Dynamic` を通じて到達する transparent inline マクロである。メンバーはレシーバの外部の型の中で
-+       探され、結果はメンバーの宣言された型の `Foreign` であり、`Origin` と `Locus` が引き継がれる。
-+       フィールドと引数のないメソッドはどちらもそのまま選択できる。`` `get-random-u64` `` のような
-+       引数のない WIT の関数は、選択してから空の引数リストなしで `call` する。しかし、パラメーターを持つ
-+       メソッドは適用しなければならない。
-+       _xenophile: greet is a method of Play and must be called with arguments_ となる。
-+       未知の名前は _xenophile: the foreign type Play has no member nonexistent_ である。
-+   entry #applyDynamic   `foreign.method(args…)`：宣言されたメソッドを外部の型の引数に適用する
-+       `Dynamic` を通じて到達する transparent inline マクロである。各引数は `Foreign from Origin`、
-+       すなわち同じエコシステムからのナビゲーションか、`.converter` で変換された Scala の値であり、
-+       その `Topic` は宣言されたパラメーターの型に照らして包含関係で検査される。引数の数は
-+       一致しなければならず（_xenophile: greet expects 1 arguments, not 2_）、引数はシーケンスから
-+       展開するのではなく直接書かなければならず、結果はメソッドの宣言された結果で型付けされる。
-+       フィールドをメソッドであるかのように選択すると
-+       _xenophile: scene is not a method of Play_ となる。
-+   entry #apply   `foreign(index)`：配列型の外部の値の要素
-+       本物の `apply` であり、`Dynamic` より優先されるので、`tags(0)` はここで解決される。
-+       レシーバのトピックは、配列のコンストラクター（WebIDL の `sequence` と `FrozenArray`、
-+       TypeScript の `Array` と `ReadonlyArray`、WIT の `list`）のいずれかを一つの要素型に適用したもので
-+       なければならず、結果はその要素型の `Foreign` である。添字は `Int` または `Ordinal` なので、
-+       `tags(Prim)` は最初の要素である。それ以外のレシーバは
-+       _xenophile: this foreign type is not an indexable array type_ となる。配列は `length` も持ち、
-+       その型が何であるかは `Dialect#length` が述べる。それ以外のメンバーは持たず、選択すると
-+       _a foreign sequence has a length, and is indexed, but has no member …_ となる。
+@ 0 26 0 05f9934c0a5756fa0b7a11df67f73d23
++     - `xenophile.core`：`Foreign`、`Interface`、`Ecosystem`、`Dialect`、`Prototype`、`Interoperable`、`Constructible`、`Materializer`、`call`。プラットフォーム中立であり、JVM、Scala.js、Scala Native 向けにコンパイルでき、どのエコシステムにもどのバックエンドにも依存しない（どちらも、`Ecosystem` が記録する名前によって、コンパイル時にリフレクションで到達される）。
++     - `xenophile.cffi`：C のフロントエンド。`Interoperable` のマーカーを持つ `Native` エコシステム、`CHeader` のパーサーと方言、そして不透明な生のポインターである `Address`。プラットフォーム中立である。
++     - `xenophile.native`：C のための JVM バックエンド。`PanamaInvoke` と、Panama に裏付けられた `ForeignLibrary`（ライブラリの読み込みとシンボルの解決）と `ForeignBuffer`（手動で管理する外部のメモリー）。
++     - `xenophile.scalanative`：C のための Scala Native バックエンドである `Native.Invoke` と、`dlopen`/`dlsym` と `malloc` の上に同じ表面を提示する `ForeignLibrary` と `ForeignBuffer` の Scala Native 版。ビルドは `xenophile.native` *または* `xenophile.scalanative` に依存し、両方に依存することはない。C のエコシステムは両方を指し、`call` は見つかった方を使う。
++     - `xenophile.wit` と `xenophile.wasm`：`Wit` エコシステムと `Wit.Dialect`、そして Wasm バックエンド。`Wasm.Invoke`、コーデックを持つ `Wasm` のマーシャリング形式、そして WIT のリソース、バリアント、結果のための `Wasm.Handle`、`Wasm.Case`、`Wasm.Variant`、`Wasm.Error` である。
++     - `xenophile.typescript`、`xenophile.webidl`、`xenophile.js`：方言を持つ `Typescript` と `WebIdl` のエコシステム、そして両者が共有する Scala.js バックエンドである、`Js` 形式を伴う `Js.Invoke`。
++     - `xenophile.kotlin`：`Kotlin` エコシステム。その `Kotlin.Dialect` はファイルからではなくコンパイルのクラスパス上のクラスファイルから宣言を読む。そして `Kotlin.Invoke` と、生きた Kotlin や Java の値を包む `Facade`。これによって `make[kotlin.text.Regex](t"[0-9]+")` は静的に型付けされた JVM の直接の呼び出しでナビゲートされる。`companion`、`singleton`、`enumEntry` は Kotlin の他の種類の宣言に到達する。
 
-@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
-+   entry #updateDynamic   `foreign.member = value`：外部の値の属性に代入する
-+       呼び出されたときに行われるナビゲーションとは違って、代入はただちに行われる。
-+       メンバーは、定義が読み取り専用にしていない属性でなければならず、値は、
-+       引数と同じように、その型に照らして検査される。
-+   entry #narrow   `foreign.narrow["HTMLElement"]`：その値を、それがそうであるかもしれない、より特定の型として
-+       その型は、レシーバの型の選択肢の一つか、その一つを継承する型でなければならない。
-+       プログラムが実行されるときに、値がその型であることを検査するものは何もない。
-+       存在しないかもしれない値は、依然として存在しないかもしれない。
-+   entry #present   存在しないかもしれない値が存在するかどうか。外部の真偽値として
-+   entry #absent   存在しないかもしれない値が存在しないかどうか。外部の真偽値として
-+   entry #or   存在しないかもしれない値、またはその代わりの別の値
-+       定義が null 許容とする型の値は、存在するときの型の `Optional[…]` というトピックを持ち、
-+       存在しないときに何をするかを `or`、`let`、`lay` が述べるまで、その型のメンバーを持たない。
-+       決して存在しないことのないレシーバは、コンパイルエラーになる。
-+       引数の中で待たれるプロミスもそうである：_a promise which is waited for in what `or`
-+       gives in place of an absent value is waited for whether or not the value is absent_。
-+       プロミスそのものを与えるか、値を `call` で読んで条件式で選ぶ。
-+   entry #let   存在しないかもしれない値が存在する場合に、関数がその値から作るもの
-+       関数のパラメーターはその型とともに書かれる。それは、値が存在するときの
-+       外部の型である。結果そのものも存在しないかもしれない。
-+   entry #lay   存在しないかもしれない値から関数が作るもの、または存在しない場合の別の値
-+       `#or` の引数の中で待てないのと同じように、最初の引数の中でプロミスを
-+       待つことはできない。
-+   entry #await   外部のプロミスが決着した値。外部の値として保持される
-+       プラットフォームが待つことのできる場所にだけ書ける。JavaScript ではそれは `promise`
-+       ブロックであり、その中の関数ではない。
-+   entry #map   プロミスが決着した値から関数が作るもののプロミス
-+       JavaScript の `then` である。関数そのものがプロミスを生み出す場合、結果は
-+       そのプロミスが決着した値のプロミスである。
-+   entry #recover   プロミスが決着した値のプロミス、または関数がその失敗から作るもののプロミス
+@ 0 5 0 153f71ceaee400b51cd0400641e4034e
++       `Interface in Typescript at "/xenophile/definitions.ts"` は、エコシステム（`Form`）とその定義のクラスパス上のパス（文字列リテラル型の `Locus`）を型が記録する値である。
++       ナビゲーションのマクロは、レシーバの `Origin` に対する `Interface` を召喚し、その `Locus` から定義を読む。ファイルはコンパイル時に読まれてパースされるので、プログラムのクラスパスだけでなく、コンパイラのクラスパス上になければならない。
 
-@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
-+       関数そのものがプロミスを生み出す場合、結果は `#map` と同じく、
-+       そのプロミスが決着した値のプロミスである。
+@ 0 12 0 09984391294e412b07be6be6a7950961
++   entry #Grammar   この言語の定義をパースする `Dialect` オブジェクトのシングルトン型
++       `Dialect` を上限とする。
++       コンパイル時に、マクロ自身のクラスローダーを通じてオブジェクトの `MODULE$` フィールドを読み込んで解決される。読み込めない文法は _xenophile: could not load the grammar for the foreign source language_ となる。
++   entry #Emission   呼び出しを生成できる `Materializer` オブジェクトの完全修飾名。リテラル型として
++       一つの名前、または言語に複数のバックエンドがある場合は名前のユニオンである。C のエコシステムのものは `"xenophile.PanamaInvoke" | "xenophile.NativeInvoke"` であり、対象プラットフォームごとに一つある。
++       `call` はクラスパス上にある最初の候補を読み込む。実際のクラスパスが両方の C のバックエンドを持つことはないので、ビルドの依存関係が決め、同じソースがどちらに対してもコンパイルできる。
++       リテラルの名前でないメンバーは _xenophile: the source language's `Emission` is not a materializer's name_ となり、どれも読み込めなければ _xenophile: no materializer for this foreign source language is on the classpath_ となる。
 
-!   entry #parse   the definitions in a source, as a map from type name to member prototypes
-!   entry #length   the foreign type an array's `length` is read as, or `Unset` if its arrays have none to read
-!       `"u32"` in WebIDL and `"number"` in TypeScript; `Unset` unless a dialect overrides it.
-!   entry #resolves   whether this dialect answers `resolve` per type, instead of parsing a file
-!       `false` by default. A dialect whose definitions live in compiled artefacts on the
-!       classpath — `Kotlin.Dialect`, reading `@Metadata` from classfiles — returns `true`, needs
-!       no `Interface` (there is no `Locus`), and records no `Locus` on the types it produces.
-!   entry #resolve   the members of one named type, for a self-resolving dialect; `Unset` if unknown
-!       `Unset` by default, and for a self-resolving dialect when the type is not on the compile
-!       classpath: _xenophile: the foreign type Play is not defined on the compile classpath_.
 @ 0 10 0 132b26036883e79d06f38ed9c1a202bb
 +   entry #parse   ソースの中の定義。型の名前からメンバーのプロトタイプへのマップとして
 +   entry #length   配列の `length` が読まれる外部の型。その配列に読むべきものがなければ `Unset`
@@ -98,47 +34,88 @@ jiku 2 language
 +       デフォルトでは `Unset` であり、自己解決型の方言でも型がコンパイルのクラスパス上にないときは `Unset` である。
 +       _xenophile: the foreign type Play is not defined on the compile classpath_ となる。
 
-@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
-+     型引数は呼び出しが生み出すものであり、推論できない。型引数なしで書かれた `call()` は
-+     コンパイルエラー _the type of what `call` yields is not known here_ になる。
-+     `call[Text]()` と書くか、効果だけのために行う呼び出しには `call[Unit]()` と書く。
+@ 0 6 0 0219e9d515210c511f39fbbf9420c922
++       `Native` エコシステムの `Emission` が最初に挙げる `Materializer` であり、`xenophile.native` にある。
++       `library.abs(-5)` のような完全に適用されたナビゲーションが与えられると、スコープ内の `Interface` が示すヘッダーから関数のプロトタイプを読み、ヘッダー自身の型からコンパイル時に `FunctionDescriptor` を構築し、`ForeignLibrary.downcall` を通した呼び出しを生成する。
++       `ForeignLibrary.downcall` は、実行時に登録されたライブラリとデフォルトの検索からシンボルを解決し、束縛された `MethodHandle` をキャッシュする。
 
-@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
-+   entry .apply   キャリアの値を `Js` として包む
-+   entry .as   包まれた値をそのキャリア型で：`js.as[String]`
-+       `Js` に対する拡張であり、検査されないキャストなので、キャリアはコーデックが示すものでなければならない。
-+   entry .s8Encodable   `S8` は `Byte` として越える
-+   entry .s8Decodable   `Byte` から読まれる `S8`
-+   entry .s16Encodable   `S16` は `Short` として越える
-+   entry .s16Decodable   `Short` から読まれる `S16`
-+   entry .s32Encodable   `S32` は `Int` として越える
-+   entry .s32Decodable   `Int` から読まれる `S32`
-+   entry .u8Encodable   `U8` はそのビットによって `Byte` として越える
-+   entry .u8Decodable   `Byte` のビットから読まれる `U8`
-+   entry .u16Encodable   `U16` はそのビットによって `Short` として越える
-+   entry .u16Decodable   `Short` のビットから読まれる `U16`
-+   entry .u32Encodable   `U32` はそのビットによって `Int` として越える
-+   entry .u32Decodable   `Int` のビットから読まれる `U32`
-+   entry .intEncodable   `Int` はそのまま越える
-+   entry .intDecodable   そのまま読まれる `Int`
-+   entry .doubleEncodable   `Double` はそのまま越える
-+   entry .doubleDecodable   そのまま読まれる `Double`
-+   entry .boolEncodable   `Boolean` はそのまま越える
-+   entry .boolDecodable   そのまま読まれる `Boolean`
-+   entry .textEncodable   `Text` は `String` として越える
-+   entry .textDecodable   `String` から読まれる `Text`
-+   entry .unitDecodable   何からでも読まれる `Unit`：効果のために行われた呼び出しの結果
-+   entry .foreignEncodable   `Foreign` は、それが保持する JavaScript の値として越える
-+   entry .foreignDecodable   JavaScript の値そのものとして読まれる `Foreign`
-+   entry .optionalEncodable   `Optional` はその値として、`Unset` の場合は `null` として越える
-+   entry .optionalDecodable   `null` または `undefined` かもしれない値から読まれる `Optional`
-+   entry .listDecodable   JavaScript の配列から要素ごとに読まれる `List`
-+       それ自体が `Decodable in Js` であるどの要素型にも使えるので、外部の配列を `call` の
-+       型引数にできる：`window.navigator.languages.call[List[Text]]()`。
-+   entry .sequenceDecodable   JavaScript の配列から要素ごとに読まれる `Sequence`
-+   entry .urlEncodable   アドレスはそのテキストとして越える
-+   entry .urlDecodable   `URL` のような JavaScript の値のテキストから読まれるアドレス
-+   entry #value   包まれたキャリアの値。型なし
+@ 0 6 0 10dde0e5a9daf9ae06b65bf26ae1d5b8
++       マーシャリング：C のプリミティブは `invokeWithArguments` のためにボックス化される。`string` の引数（`Text`）は、呼び出しのために開かれ `finally` で閉じられる限定された `Arena` にコピーされる。その他のポインターは、その `Address` の `MemorySegment.ofAddress` として渡される。
++       `string` の結果は `ForeignLibrary.text` で `Text` として読み戻され、ポインターの結果は `Address` になり、プリミティブはアンボックス化され、`void` は `Unit` を返す。
++       引数の個数はプロトタイプと照合される：_xenophile: wrong number of arguments for library.abs_。
+
+@ 0 5 0 1b5008933709a3531a049f395992bdf4
++       マーシャリングは `PanamaInvoke` と同じである。`Text` の引数は、いずれかのパラメーターが必要とするときにだけ開かれる `Zone.acquire` の中で `toCString` によって変換される。`Address` は `Ptr[Byte]` になる。`string` の結果は `fromCString` で読まれる。ポインターの結果は、その生のアドレスに落とされて `Address` になる。
++       値渡しの構造体は _xenophile: library.f uses a struct type, unsupported on native_ となる。
+
+@ 0 5 0 18cd7b0f9870259c0c0f87ebb0c6ffc7
++       コーデックは `Text`、`Boolean`、そして 32 ビットまでの `hypotenuse` の整数（`S8`、
++       `S16`、`S32`、`U8`、`U16`、`U32`）を扱い、これらは `Byte`、`Short`、`Int` に正規化される。
++       JavaScript の唯一の数値型は IEEE-754 の倍精度浮動小数点数なので、`S64` と `U64` には `BigInt` なしでは
++       忠実なキャリアがなく、提供されていない。`Int` と `Double` はそのまま越え、
++       `Optional`、`Foreign`、URL、そして読み取られる `List` や `Sequence` にもコーデックがある。
+
+@ 0 6 0 1bf452c1dfa02a6412d28c9d4b63faeb
++         ナビゲーションのすべてのステップが生成され、メソッドの各引数はその
++         `Encodable in Js` コーデックによって越えるか、それ自体がナビゲーションである。直接使うためのものではない。
++         `call` が名前でこれに到達する。
++     refer xenophile.Js
++     refer xenophile.call
++     entry .materialize   たどられた JavaScript のメソッドに対する `js.Dynamic` の呼び出しを生成する
+
+@ 0 8 0 16eadb6632ac550301f8d9f00f4ad416
++         要求された結果の型がデコードを決め、WIT の結果に従って再帰的に行われる。
++         `result<…>` は検査され、その `err` は `Wasm.Error` として投げられる。`option<T>` は `Optional` になる。`Wasm.Handle of "name"` として要求されたリソースは包まれる。Scala のタプルとして要求された `tuple<…>` やレコードは要素ごとにデコードされる。`List[T]` として要求された `list<T>` も同様である。`Wasm.Case of "name"` として要求されたバリアントはケースの名前を与える。`Unit` として要求された `unit` の関数は何もデコードしない。そして末端はその型の `Decodable in Wasm` を使う。
++         `result` または void の関数以外に対して `Unit` を要求すると _xenophile: `invoke[Unit]` requires a WIT `result<…>` or void function_ となる。
+
+@ 0 8 0 19bdcb47c2105b9219485720894e4737
++       `Kotlin` は、定義がテキストファイルではなく、Kotlin コンパイラがすべてのクラスファイルに書き込む `@Metadata` アノテーションである `Ecosystem` である。
++       その `#Grammar` は `Kotlin.Dialect` であり、型を名前によってコンパイルのクラスパスから必要に応じて解決するので、`Interface` は必要ない。`Foreign` の値は Kotlin のクラスを直接指し（`Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`）、`call` はナビゲーションを `Kotlin.Invoke` を通して直接の JVM の呼び出しとして実体化する。
++       Kotlin のコードに入るには即時的な `Facade` のほうが普通の方法である。`Foreign` の経路は、Kotlin の世界を他のすべてのエコシステムと同じように扱えるようにするために存在する。
+
+@ 0 34 0 160c3ad715b744f10ebef46a41023b60
++         中立なプロトタイプのほかに、方言は各メンバーの JVM 上の同一性（`JvmMember`）の補助テーブルを保持しており、マテリアライザーである `Kotlin.Invoke` と `Kotlin.Facade` はそこから直接の呼び出しを生成する。
++         これらの検索はライブラリの内部のものである。
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .parse   常に空：この方言がテキストのリソースをパースすることはない
++         `Dialect` の契約が要求するものである。Kotlin の定義はクラスファイルの中にあるので、`parse` は空の `Map` を返し、`#resolve` が仕事をする。
++     entry .resolves   `true`：方言は型の名前ごとに、必要に応じて `resolve` に答える
++     entry .resolve   完全修飾名による Kotlin または Java のクラスのメンバー。読み込めるものがなければ `Unset`
++         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` はメンバーの名前から `Prototype` への `Map` であり（名前がオーバーロードされている場合は最初の宣言が優先される）、その名前のクラスがコンパイルのクラスパスになければ `Unset` である。
++     entry .JvmMember   メンバーの JVM レベルの同一性：所有者、名前、記述子、種類、デフォルト値
++       detail
++           マテリアライザーが生成の元にする補助テーブルのエントリーである。
++           宣言しているクラス（`#owner`。マルチファイルのファサードでは部分クラス）、JVM の `#jvmName` と `#descriptor`、メンバーが `#static` か、`#property` か、`#field` として直接到達されるか、その `#arity`、どのパラメーターが `#defaults` を宣言しているか、パラメーター名（`#parameters`。名前付き引数のため）、そして `#vararg` かどうかを記録する。
++           値クラスのメンバーは `-` を含むマングルされた名前を持ち、ファサードはそれによってそれらを認識して拒否する。
++       entry #owner   宣言しているクラスの名前
++       entry #jvmName   クラスファイルにおけるメンバーの名前
++       entry #descriptor   メンバーの JVM 記述子、`(Ljava/lang/String;)Z`
++       entry #static   メンバーが静的（トップレベルまたは `@JvmStatic` の関数）かどうか
++       entry #property   メンバーが関数ではなくプロパティかどうか
++       entry #field   プロパティがフィールドとして直接読まれるか（`const`、`@JvmField`）どうか
++       entry #arity   宣言されたパラメーターの数
++       entry #defaults   各パラメーターについて、デフォルト値を宣言しているかどうか
++       entry #parameters   宣言されたパラメーター名。順に
++       entry #vararg   最後のパラメーターが `vararg` かどうか
++
++   entry .Invoke   Kotlin の `Foreign` のナビゲーションを直接の JVM 呼び出しに変えるマテリアライザー
+
+@ 0 14 0 0fe9aacadfe9854b1dc27f2d3eded9ff
++         `Kotlin` エコシステムの終端の `Materializer` であり、`Kotlin` の `Emission` がこれを名指す。
++         完全に適用された `Foreign … from Kotlin` のナビゲーションに対する `call[T]()` は、
++         `Kotlin.Dialect` を通して JVM のオーナー、メソッド、記述子を解決し、
++         引数の Scala の型が満たす記述子を持つオーバーロードを選び（プリミティブは厳密に一致しなければならないので、
++         `Int` の引数は `(JJJ)J` ではなく `(III)I` を選ぶ）、実行時のリフレクションなしに
++         静的な呼び出しを生成する。実体化するのはトップレベル（静的）の関数の呼び出しである。
++         インスタンスメンバーやオーバーロードされた名前はコンパイルエラー
++         （_xenophile: kotlin.text.StringsKt.trim is an instance member, which is not yet supported_）になり、
++         それらには eager な `Facade` を使う。マルチファイルファサードのパートクラスは kotlin-stdlib の中でパッケージプライベートなので、
++         そのクラスに解決された呼び出しは、JVM が公開のファサードを通してなら到達できるとしても、
++         アクセスできないことがある。
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .materialize   ナビゲーションに対する静的な JVM 呼び出しを生成し、要求された結果の型にキャストする
 
 @ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
 +   entry .Facade   `Facade` の背後にあるマクロエンジン
@@ -149,3 +126,20 @@ jiku 2 language
 +         直接使うためのものではない。
 +         `Facade` の `selectDynamic`、`applyDynamic`、`applyDynamicNamed`、`updateDynamic`、`tuple`、`scala`、`apply`、`update`、`k`、およびトップレベルの `make`、`companion`、`singleton`、`enumEntry` の実装であり、各アクセスを `Kotlin.Dialect` のメタデータに照らして解決し、直接の JVM 呼び出しとして実体化する。
 +         公開メンバーの `select`、`applied`、`appliedNamed`、`update`、`discarded`、`construct`、`companion`、`singleton`、`enumEntry`、`tuple`、`scalaCollection`、`unwrapped` は、それらのインラインメソッドが埋め込むマクロのエントリーポイントである。
+
+@ 0 10 0 0700f01a3ecbd85709bb5bda5cb61dc9
++         宣言ファイルが含みうる六つの宣言の形の列挙型で、どれもその `name`、名前空間の `scope`、`exported` かどうかを持つ。
++         `Interface` は型パラメーター、`extends` 節、メンバーを記録する。
++         `Class` は型パラメーター、基底クラス、`implements` 節、メンバー、抽象かどうかを記録する。
++         `Alias` は型パラメーターと対象の型を記録する。
++         `Enumeration` はメンバー（名前と、オプショナルな値）と、`const enum` かどうかを記録する。`const enum` は利用者のコンパイル時にインライン化されるので、保証が実質的に異なる。
++         `Function` はシグネチャを記録する（オーバーロードされていれば複数で、宣言順に並ぶ）。
++         `Variable` は型と、`const` かどうかを記録する。
++         共通の三つのメンバーは `Typescript.Declared` から継承され、そちらで説明している。
+
+@ 0 11 0 0de5d005b455395f07646ba806c1e302
++       `Wit` は、定義が WIT（WebAssembly Interface Types）ファイルである `Ecosystem` である。WIT は Component Model のインターフェース言語である。
++       `Interface in Wit at "/path.wit"` の given がクラスパスからファイルを読み込み、`Foreign["api", Wit]` の値がそれをナビゲートする。
++       インターフェースの関数はそのインターフェースにちなんだ名前の型のメンバーであり、`record` のフィールドはそのレコードにちなんだ名前の型のメンバーであり、`resource` のメソッドはそのリソースのメンバーである。
++       各適用は `#Grammar` である `Wit.Dialect` によって宣言に照らして検査され、`call` はそれを `#Emission` が名指す Wasm バックエンド（`xenophile.wasm` コンポーネントの `xenophile.Wasm.Invoke`）を通して、インターフェースの Component Model のモジュール ID（`wasi:random/random@0.2.0`）で指定されるコンポーネントのインポートへの呼び出しとして実体化する。
++       ファイルシステム、クロック、乱数、環境、標準入出力、HTTP の各ライブラリの WASI バックエンドは、このようにしてホストに到達する。

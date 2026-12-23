@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 03f0b0eb5355048d1d9a035d18c4105e
++ Sollevato in fase di compilazione dalla macro `s16` di Hypotenuse quando il valore è inferiore a
++ `-32768`.

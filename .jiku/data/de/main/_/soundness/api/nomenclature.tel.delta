@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 4 0 0e1d2c6c3a970397136888b093dd63d7
++       Die Regeln werden in der Reihenfolge geprüft, in der der Schnitt der Ebene sie aufführt,
++       und die erste verletzte wird gemeldet, sodass ein Fehler einen einzigen konkreten Mangel
++       nennt. Die Prüfung läuft für ein Literal zur Kompilierzeit und für Text zur Laufzeit, durch
++       dieselben `Rule.check`-Prädikate, sodass beide nie voneinander abweichen.
+
+@ 0 7 0 1b1f343dce6fac971ef5a9b27d08b6ce
++       Das given wird als `inline given … = !!` deklariert: Nur sein Typ wird je gelesen, daher
++       wird keine Instanz konstruiert, und `!!` steht für den Wert. Es gehört in das Begleitobjekt
++       der Ebene, wo der implizite Geltungsbereich es ohne Import findet; eine Ebene mit einem
++       `Rules`-Alias, wie ihn die Dateisystemebenen haben, erlaubt es, dieselben Regeln für den
++       Elementtyp eines `Path` wiederzuverwenden. Eine Regel, deren Parameter kein
++       String-Literaltyp ist, kann nicht zur Kompilierzeit ausgewertet werden: `n"…"` überspringt
++       eine solche Ebene, und `Name[plane](text)` sowie `Name.verify` melden sie als fehlerhaften
++       Typ.
+
+@ 0 7 0 0e2f2792f2873b401b404e4d4c76ca48
++       Jeder Constraint, `MustStart`, `MustNotContain`, `CssIdentifier` und die übrigen, ist ein
++       Objekt, das `Rule` erweitert und zweierlei enthält: `#check`, ein Prädikat über den Namen
++       und den Parameter der Regel, und `#describe`, das den Parameter in die Formulierung
++       umwandelt, die der Fehler verwendet, _must start with x-_. Neben dem Objekt steht ein
++       versiegelter Trait gleichen Namens, der `Check[parameter]` erweitert; er ist der Typ, der in
++       den Regeln einer Ebene geschrieben wird. Die Makros finden das Objekt als Begleitobjekt des
++       Traits und rufen `check` darauf auf, zur Kompilierzeit für ein Literal und zur Laufzeit für
++       Text.
+
+@ 0 7 0 0de6abc1a971a1e00737673ddcc90ba7
++   entry #describe   die Formulierung, mit der eine Verletzung gemeldet wird, aus dem Parameter der Regel
++       Eine Funktion `Text => Message`: für `MustNotStart` und den Parameter `0` _must not start
++       with 0_. Die Meldung von `Name.Error` lautet _the name … is not valid because it_, gefolgt
++       von dieser Formulierung.
++   entry #check   ob ein Name die Regel erfüllt: `(name, parameter) => Boolean`
++       Das Prädikat, das den Kandidatentext und den Parameter der Regel nimmt. Es wird zur
++       Laufzeit von `Name[plane](text)` aufgerufen und zur Kompilierzeit vom Makro für ein
++       `n"…"`-Literal.
+
+@ 0 4 0 0840f10784b06800198e16980043b9ed
++       Ein Markertyp mit der einzigen Regel `CssIdentifier["a valid CSS identifier"]`, sodass ein
++       `Name[CssClass]` Text ist, der in einem Selektor auf `.` folgen kann. Die HTML-Elemente von
++       honeycomb nehmen ihre Klassen als `Name[CssClass]`s entgegen; dadurch lässt sich ein
++       falsch geschriebenes Klassenliteral nicht kompilieren.

@@ -1,26 +1,17 @@
 jiku 2 language
 
-@ 0 6 0 005118516223a713083934f4e4619d25
-+     Ein `String` wird implizit umgewandelt, wo ein `Text` erwartet wird (`Text.conversion`),
-+     und `tt` und `s` wandeln explizit um. Sein Begleitobjekt liefert `+` mit `Text` und mit
-+     `String`, `*` mit einem `Int`, den leeren Text als `Zeroic`, die Collection-Typklassen
-+     (`Traversable by
-+     Char`, `Reshapable`, `Inclusive`, `Reversible`), Gleichheit mit sich selbst und mit
-+     `String` sowie ein `Typeable`, sodass `case text: Text` auf einen `String` passt. Alle sind
-+     im impliziten Geltungsbereich; keines braucht einen Import.
+@ 0 6 0 1d102001bd1f2b1800be92bdbea7b0b6
++     Die Bibliothek ist in viele kleine, plattformneutrale Komponenten aufgeteilt, sodass eine
++     Bibliothek nur von den Konzepten abhängt, die sie austauscht: `anticipation.generic`
++     (`Abstractable`, `Instantiable`, `Representative`), `text`, `opaque`, `codec`, `color`,
++     `gfx`, `focus`, `http`, `log`, `net`, `path`, `print`, `time`, `url` und `uuid`. Alles wird
++     in das Umbrella `soundness` exportiert, und die Auswahlpakete
++     verschmelzen mit den gleichnamigen Blöcken des Umbrella.
 
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
 + entry .Builder   ein veränderlicher Akkumulator, der aus angehängten Teilen einen textuellen Wert aufbaut
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
-
-@ 0 6 0 1161a3c4efaade530f1af83de383b353
-+       `Builder[textual]` ist die abstrakte Klasse hinter `TextBuilder` und hinter Gossamers
-+       `Ascii.Builder`, `Writing.Builder` und den Buildern anderer textueller Typen, die jeweils
-+       über ihr `Textual#builder` bezogen werden. Stücke werden mit `#append` hinzugefügt (ein
-+       Wert des Typs oder ein einzelnes `Char`), und das Ergebnis wird mit `#apply` gelesen.
-+       Gossamers `build` führt einen Block aus, in dem die `append` und `appendln` auf
-+       Paketebene als kontextueller Wert in den Builder schreiben.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
@@ -41,28 +32,6 @@ jiku 2 language
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-@ 0 5 0 11f40bf655cd88561068909eb533ec9e
-+       `TextBuilder(size)` reserviert anfangs Platz für `size` Zeichen, `TextBuilder()` für
-+       16. Gossamers `Textual.text.builder` gibt einen zurück, und `Text.build` beschränkt einen
-+       auf einen Block.
-+   entry #put   hängt ein Zeichen an
-+   entry #length   die Anzahl der bisher angehängten Zeichen
-
-@ 0 17 0 027b0034a788f5710fd8dd308da0b345
-+         Der opake Typ `Text <: Matchable & caps.Pure`, zur Laufzeit ein `String`. Sein
-+         Begleitobjekt enthält die Instanzen, die ihn zu einem vollwertigen Texttyp machen.
-+     entry .apply   erzeugt `Text` aus einem `String`, einem Array von Zeichen oder einem Array von ASCII-Bytes
-+         Bytes werden als US-ASCII dekodiert; für einen anderen Zeichensatz verwenden Sie einen Dekodierer.
-+     entry .s   der `Text` als `String`: `text.s`
-+     entry .zeroic   der leere Text als Null von `Text`
-+     entry .concatenable   `text+text`, verkettet zwei `Text`s
-+     entry .addableString   `text+string`, hängt einen `String` an einen `Text` an
-+     entry .multiplicable   `text*n`, wiederholt einen `Text` `n`-mal; eine negative Anzahl ergibt den leeren Text
-+     entry .fromString   lässt eine `@main`-Methode `Text`-Parameter von der Kommandozeile annehmen
-+     entry .traversable   traversiert einen `Text` als seine `Char`s
-+     entry .reshapable   baut einen `Text` aus einer Traversierung von `Char`s neu
-+     entry .inclusive   ob ein `Text` ein `Char` enthält
-+     entry .convertible   sammelt eine beliebige Traversierung von `Char`s in einen `Text`
-+     entry .reversible   kehrt einen `Text` um und lässt Surrogatpaare intakt
-+     entry .conversion   wandelt einen `String` überall in `Text` um, wo ein `Text` erwartet wird
-+     entry .typeable   lässt ein Pattern `case text: Text` auf einen beliebigen `String` passen
+@ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
++       `Channel` wird in das `soundness`-Umbrella exportiert, und die Kanalfamilien `Red`,
++       `Green`, `Blue` und die übrigen sind seine Member, als `Channel.Red[5]`.

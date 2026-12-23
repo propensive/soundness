@@ -1,101 +1,59 @@
 jiku 2 language
 
-@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
-+       Werte, die ohne eigene Instanz streambar sind: `Data` und `Text` (`.bytes`, `.text` und
-+       `.textData`, um Text über den `Codepage` im Geltungsbereich als Bytes zu streamen), eine
-+       `Chain[Data]` oder `Chain[Text]` von Chunks, ein `HttpStreams.Body`, eine zephyrine-
-+       `Stream.Source[Data]` sowie `InputStream`, `ReadableByteChannel` und `Reader` des JDK. Ein aus
-+       einer JDK-Quelle geöffneter Stream löst über die vom Given eingefangene `Tactic`
-+       `Truncation.Error` aus, wenn die Quelle mitten im Lesen versagt, und schließt die Quelle,
-+       wenn er endet.
+@ 0 5 0 153a7c1c155d9b640ea63c6bc543a066
++     Alles außer `httpBody` und `stream` wird in den Umbrella `soundness` exportiert; die Auswahlpakete `lineSeparation`,
++     `stdios` und `wasiApis` verschmelzen mit den gleichnamigen des Umbrella. Ihre Givens werden
++     mit Namen importiert, da `import soundness.*` keine Givens importiert; die Givens der
++     Begleitobjekte (`Streamable.bytes`, `Readable.dataText`, `Writable.outputStreamData`, …)
++     werden ohne Import über den impliziten Geltungsbereich aufgelöst.
 
-@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
-+   entry #Transport   der Bedarfstyp, mit dem der Stream gezogen wird: `Credit` für jede Instanz hier
-+   entry #stream   öffnet den Wert als frischen Pull-Endpunkt
-+       Jeder Aufruf erzeugt einen neuen `(Stream[Operand] over Transport)^`; der Stream ist eine
-+       exklusive Capability, die von einem Verbraucher geleert wird. `value.source[element]` ist
-+       die flüssige Form.
-+   entry #contramap   eine Instanz für `self2`, indem es zuerst in ein `Self` verwandelt wird
-+       `streamable.contramap(lambda)` ist `self2 is Streamable by Operand over Transport` und
-+       streamt `lambda(value)`. Das Ergebnis fängt sowohl die ursprüngliche Instanz als auch das
-+       Lambda ein.
-+   entry .bytes   ein `Data` streamt als es selbst, in einem Fenster
-+       `Data is Streamable by Data over Credit`: `Stream(data)`, ein bereichsstabiler Stream,
-+       dessen einziges Fenster das Array selbst ist, per Referenz geteilt und nie kopiert.
-+   entry .sizedBytes   ein `Data & Sized[length]` streamt als seine Bytes
-+       Ein Block fester Größe ist eine Verfeinerung von `Data`, auf die die Instanz `.bytes` mit
-+       exaktem `Self` nicht passt, daher hat er eine eigene Instanz mit demselben Verhalten.
-+   entry .transported   mit einem Format getaggte Bytes, `Data over transport`, streamen als schlichte Bytes
-+       Was `value.in[Data over Protobuf]` schreibt, wird über die gewöhnliche Byte-Pipeline
-+       zurückgelesen: Der Tag ist ein Phantom, und der Stream ist `Stream(data)`.
-+   entry .text   ein `Text` (oder jeder Subtyp) streamt als er selbst, in einem Fenster
-+       `textual is Streamable by Text over Credit` für jedes `textual <: Text`, sodass ein
-+       verfeinerter oder markierter Text keine eigene Instanz braucht.
-+   entry .textData   ein `Text` streamt als Bytes, kodiert über den `Codepage` im Geltungsbereich
-+       Braucht einen `Codepage` und ein `Buffering`. Der Text wird schrittweise über den
-+       Encoder-Duct kodiert, sodass `text.source[Data]` und `text.read[Data]` nie die ganze
-+       Kodierung auf einmal halten. Mit einem `Codepage` im Geltungsbereich bevorzugt `load` für
-+       eine `Text`-Quelle diesen Byte-Weg, wie es `read` tut.
-+   entry .chainData   eine lazy `Chain[Data]` von Chunks ist eine Byte-Quelle
-+       Jeder Chunk wird zu einem Fenster. Die Erzeugung der Chain liegt außerhalb der
-+       Bedarfssteuerung des Streams — eine `Chain` wird von dem erzeugt, der sie gebaut hat —,
-+       sodass Kredit nur begrenzt, wie viel von jedem Chunk auf einmal sichtbar gemacht wird.
-+   entry .chainText   eine lazy `Chain[Text]` von Chunks ist eine Text-Quelle
-+   entry .httpBody   ein `HttpStreams.Body` (das Austauschprotokoll für HTTP-Bodys) ist eine Byte-Quelle
-+       Braucht ein `Buffering`. Jedes Nachfüllen fordert vom Body einen Chunk von Blockgröße an,
-+       sodass ein Request- oder Response-Body direkt mit `read` gelesen wird, ohne zuvor
-+       materialisiert zu werden.
-+   entry .spring   eine zephyrine-`Stream.Source[Data]` ist eine Byte-Quelle, die pro Pull einen frischen Endpunkt erzeugt
-+       Braucht eine `Tactic[Truncation.Error]`, die die Instanz einfängt: Das `apply()` einer
-+       Spring löst sie aus, wenn die Quelle abgeschnitten wird, sodass ein Request-Body oder ein
-+       Multipart-Teil so, wie er ist, mit `read` gelesen oder an einen Parser übergeben werden
-+       kann.
-+   entry .inputStream   jeder `java.io.InputStream` ist eine Byte-Quelle
-+       Braucht eine `Tactic[Truncation.Error]` und ein `Buffering`. Gelesen wird über einen Kanal
-+       über dem Stream, direkt in den eigenen Speicher des Streams, höchstens ein gewährter Block
-+       (`buffering.capacity(Substrate.Bytes)`) auf einmal. Das Ende der Eingabe schließt den
-+       `InputStream`; eine `IOException` mitten im Lesen schließt ihn und bricht mit einem
-+       `Truncation.Error` ab, der die bis dahin gelieferten Bytes trägt.
+@ 0 7 0 093052c8fce2006c004e57463b6f7972
++       Ein Typ mit nur einer Instanz `Streamable by Data` lässt sich also als `Text` lesen, und
++       einer mit nur `Streamable by Text` als `Data`, sofern eine Kodierung gegeben ist; ein Typ
++       mit beiden bevorzugt den direkten Weg. Da es Givens und kein Makro sind, ist eine fehlende
++       Instanz eine gewöhnliche gescheiterte implizite Suche: Die Meldung lautet _the
++       source cannot be read as the target type; this needs a `Source` instance for the source
++       and an `Aggregable` instance for the target, plus a `Charset` or `Codepage` if their
++       operands (Data/Text) differ_.
 
-@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
-+       `Truncation.Error(total)` ist der Fehler `↯/s.60.1`, _the stream was cut prematurely after
-+       `total`_, wobei `total` die vor dem Abschneiden gelieferten `Memory` sind. Der Pull einer
-+       `Stream.Source` und die `Streamable`-Givens für JDK-Quellen brechen damit über eine `Tactic` ab;
-+       die `Writable`- und `Sink`-Givens für JDK-Ziele lösen ihn mit `raise` über ein `Emit` aus,
-+       da ein Schreiber ein Abschneiden nur meldet und nie abbricht. Der Typ lebt in Zephyrine,
-+       neben `Stream` und `Stream.Source`; dieser Export sorgt dafür, dass `import turbulence.*` für
-+       Module ausreicht, die ihn benennen.
+@ 0 15 0 006aa3ebeb1fb4410794971149d09535
++   entry #Self   der Dokumenttyp, ein `Documentary`
++   entry #Operand   das Medium, das der Lader liest: `Data` oder `Text`
++   entry #load   parst den Stream zu einem `Document[Self]`
++   entry .fromData   lädt ein Dokument aus einem Byte-Stream und dekodiert über ein `Charset`, wenn der Lader Text will
++       `Loadable.fromData[result](stream)` verbraucht den Stream. Es bevorzugt ein `result is
++       Loadable by Data`; fehlt dies, verwendet es ein `Loadable by Text` über das `Charset` und
++       das `Buffering` im Geltungsbereich; und ohne beides kompiliert es nicht, mit _the result
++       type has no `Loadable` instance_.
++   entry .fromText   lädt ein Dokument aus einem Text-Stream und kodiert über einen `Codepage`, wenn der Lader Bytes will
++       Der Text-Zwilling von `.fromData`: zuerst ein `Loadable by Text`, sonst `Loadable by Data`
++       über den `Codepage` und das `Buffering` im Geltungsbereich.
++   entry .whole   die Bytes einer Ganzwert-Quelle als Stream mit einem Fenster
++       `Loadable.whole(source)` liest die Quelle mit ihrer Instanz `Readable to Data` und umhüllt
++       das Ergebnis als `Stream[Data]`: der Weg, den `load` für eine Quelle nimmt, die nicht
++       streambar ist, sich aber als Ganzes lesen lässt, etwa ein Pfad im Dateisystem.
 
-@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
-+   entry #termcap   was das Terminal am anderen Ende darstellen kann
-+   entry #out   die Standardausgabe, als `PrintStream`
-+   entry #err   die Standardfehlerausgabe, als `PrintStream`
-+   entry #in   die Standardeingabe, als `InputStream`
-+   entry #ready   ob ein Zeichen aus `in` gelesen werden kann, ohne zu blockieren
-+       Befragt den gemeinsamen Zeichenleser über `in`, sodass bereits in seinem Decoder
-+       gepufferte Zeichen zählen, die eine `available()`-Prüfung auf dem rohen Stream übersähe.
-+   entry #readChar   liest ein Zeichen aus dem gemeinsamen Leser, oder `-1` am Ende der Eingabe
-+       Das Gegenstück zu `#ready`, für zeichenweise Verbraucher wie ein Terminal. Der Leser wird
-+       mit der Überladung `read(array: Array[Char])` geteilt.
-+   entry #readLine   liest eine Zeile aus dem gemeinsamen Leser, ohne ihren Zeilenumbruch, oder `Unset` am Ende der Eingabe
-+       Liest nicht über den Zeilenumbruch hinaus, sodass das Folgende für das nächste Lesen, einer
-+       Zeile oder eines Zeichens, noch vorhanden ist. Ein Wagenrücklauf vor dem Zeilenvorschub
-+       gehört nicht zur Zeile, und eine letzte Zeile ohne Zeilenumbruch ist dennoch eine Zeile.
-+       Eine Eingabe, die während des Lesens geschlossen wird, ist zu Ende.
-+   entry #write   schreibt Bytes in die Standardausgabe
-+   entry #print   schreibt Text in die Standardausgabe, wie `out.print`
-+   entry #writeErr   schreibt Bytes in die Standardfehlerausgabe
-+   entry #printErr   schreibt Text in die Standardfehlerausgabe
-+   entry #read   füllt ein Byte-Array aus `in` oder ein Char-Array aus dem gemeinsamen Leser und gibt die Anzahl zurück
-+   entry #platform   ob dies die eigenen `System.out`, `System.in` und `System.err` der JVM sind
+@ 0 17 0 132d0fc2d3f5be350c8ed5207cff9c5b
++   entry .adaptiveLinefeedLineSeparation   jedes von CR, LF, CRLF oder LFCR beendet eine Zeile; schreibt LF
++       Jede Sequenz ist ein Zeilenumbruch, sodass `a\n\nb` drei Zeilen sind (`a`, eine leere Zeile,
++       `b`) und `a\r\nb` zwei.
++   entry .linefeedLineSeparation   LF beendet eine Zeile; ein einzelnes CR wird verworfen; CRLF und LFCR sind ein Umbruch; schreibt LF
++       `a\rb` ist die eine Zeile `ab`.
++   entry .strictLinefeedsLineSeparation   ein einzelnes LF beendet eine Zeile, und ein CR bleibt im Text; schreibt LF
++       `a\rb` ist die eine Zeile `a\rb`, und `a\r\nb` sind die zwei Zeilen `a\r` und `b`.
++   entry .carriageReturnLineSeparation   CR beendet eine Zeile; ein einzelnes LF wird verworfen; CRLF und LFCR sind ein Umbruch; schreibt CR
++       `a\nb` ist die eine Zeile `ab`.
++   entry .strictCarriageReturnLineSeparation   nur CR beendet eine Zeile; ein LF bleibt im Text; schreibt CR
++       `a\r\nb` sind die zwei Zeilen `a` und `\nb`.
++   entry .carriageReturnLinefeedLineSeparation   nur CRLF beendet eine Zeile; ein einzelnes CR wird verworfen und ein einzelnes LF behalten; schreibt CRLF
++       `a\nb` ist die eine Zeile `a\nb`, `a\rb` ist `ab`, und `a\n\rb` ist `a\n` und `b`.
++   entry .javaBaseLineSeparation   die Richtlinie, die zu `System.lineSeparator` der JVM passt
++       `carriageReturnLinefeedLineSeparation` unter Windows, `linefeedLineSeparation`, wo das
++       Trennzeichen LF ist, `carriageReturnLineSeparation` für CR und sonst die adaptive
++       Richtlinie.
 
-@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
-+       `In.read(array)` füllt ein Byte-Array aus dem `in` des `Stdio` und gibt die Anzahl der
-+       gelesenen Bytes zurück (oder `-1` am Ende der Eingabe), und `In.close()` schließt es.
-+       `In.readLine()` ist die nächste Zeile, ohne ihren Zeilenumbruch, oder `Unset` am Ende der
-+       Eingabe. Zeichenweises Lesen geht über `Stdio#readChar` und `Stdio#ready`.
-
-% 1 1 0 126e2438ea5010020c3190b0243bc689
-
-@ 1 1 0 0888a576eea0c9e5192856a08ce77a90
-+   entry .readLine   die nächste Zeile der Standardeingabe, ohne ihren Zeilenumbruch, oder `Unset` am Ende
+@ 0 4 0 0acbfee5d214709e11619e3eb85e4897
++   entry .wasiCliApi   die Schnittstelle `WasiCliApi`, geladen aus der Klassenpfad-Ressource `/turbulence/cli.wit`
++       `Interface[Wit](cp"/turbulence/cli.wit")`: Die Ressource wird zur Kompilierzeit
++       geprüft, und das darin enthaltene WIT definiert die Importe `stdout`, `stderr` und
++       `stdin` mit ihren Ressourcen `output-stream` und `input-stream`.

@@ -1,121 +1,13 @@
 jiku 2 language
 
-@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
-+     containerd の protobuf のレコード — `Containerd.Container`、`Containerd.Mount`、`Containerd.Timestamp`、そしてサービスのリクエストと応答 — は `Containerd` の中に入れ子になっているので、`soundness` アンブレラの中で他のライブラリの名前と競合しない。
-+     ライブラリ自身が必要とする given（`providers.javaBaseProvider`、`alphabets.hexLowerCase`、`formatting.compactJsonFormatting`、`codepages.utf8Codepage`）はライブラリの内部でインポートされているので、プログラムは自分のコードが使うものだけをインポートすればよい。
-+     openable（`Oci.Image.dataOpenable`、`Workload.openable`）はそれぞれのコンパニオンにあり、インポートなしに解決される。一方 `imagePathOpenable` はトップレベルの given であり、`import soundness.*` を通じて得られる。
-+     containerd の呼び出しには `Monitor`（`supervise` から得る）と、`Containerd.Error` の戦術が必要である。
-+     また、行う変更ごとに `Containerd.Event` をログに記録するので、`logging.silentLogging` のような `Containerd.Event is Loggable` がスコープになければならない。
+@ 0 13 0 04819d4dd45573010c967d8fe30b5ddf
++     `Oci.Image` はメモリ上で `Oci.Layer`（それぞれが gzip で圧縮された `Tarfile` であり、二度ハッシュされる。一度は `diffId` のために非圧縮のまま、もう一度は `digest` のために格納された形で）と、何を実行するかを `Oci.ContainerConfig` で示す `Oci.Image.Config` から組み立てられる。
++     ライブラリは構成の blob、構成とレイヤーをダイジェストで結びつける `Oci.Manifest`、そして単一の項目を持つ `Oci.Index` を計算する。
++     `Oci.Image#archive` はその全体を OCI のイメージレイアウトの tar（「oci-archive」）として描画し、それは `docker load`、`ctr images import`、`podman load`、`skopeo` が受け付ける。
++     `Oci.Image.wasm` は同じレイアウトを Wasm OCI Artifact として構築する。その唯一のレイヤーは `application/wasm` のコンポーネントであり、構成は WASI の世代と、コンポーネントがインポートおよびエクスポートする Component Model のインターフェースを示す `Oci.WasmConfig` である。
++     既存のアーカイブは `data.open[Oci.Image]()` または `path.open[Oci.Image]()` で開いて読み取る。
++     これはブロックのスコープの間 `Oci.Image.Handle` を与え、その `index`、`manifest`、`config`、そして各 `layer` はマニフェストが宣言するダイジェストに照らして検証される。欠けているもの、壊れているもの、サポートされていないものに対しては `Oci.Error` が発生する。
 
-@ 0 10 0 153a61696264da5318f0332d957fc4be
-+         エラー `↯/s.113.1`：_the OCI image archive could not be read because `reason`_。
-+         `Image.Handle` のメソッドと openable が、何が問題だったかを示す `.Reason` とともに発生させる。
-+         理由は次のとおりである。
-+         `MissingLayout`（`oci-layout` マーカーがない）、`UnsupportedLayout (version)`（`1.` で始まらないレイアウトのバージョン）、`MissingIndex`（`index.json` がない）、`MissingBlob(digest)`、`DigestMismatch(expected, actual)`（バイトのハッシュが参照に使われるダイジェストと一致しない blob）、`InvalidBlob(blob, detail)`（パースできないドキュメント、またはサイズが記述子と一致しない blob）、`UnsupportedDigest(algorithm)`（`sha256:` で始まらないダイジェスト）、`NoManifest`（マニフェストを一つも挙げていないインデックス）、`WriteUnsupported`（`Write` で開かれたアーカイブ）、`MalformedDigest(text)`（`Oci.Digest` としてデコードされたが、ダイジェストでないテキスト）。
-
-% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
-
-% 1 1 0 17f076bb4f6569b5122e3fe41df35960
-
-@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
-+         インターフェースは通常、手で書くのではなく、コンポーネントがリンクされた WIT のワールドから読み取る。
-+         xenophile の `Wit.Dialect.worlds(wit)(name)` は、その `exports` と `imports` をそのまま渡せるワールドを与える。
-+         anthology の OCI の境界と、リポジトリ自身の Wasm のエンドツーエンドのパッケージャー（`tests/wasm/packager`）は、こうして wasmtime と `wasmtime serve` のもとで実行するアーティファクトを構築している。
-+         バイトは決してパースされない。
-+         任意のペイロードも、本物のコンポーネントとまったく同じようにパッケージされる。
-+     entry .dataOpenable   `data.open[Image]()` の背後にある given：メモリ上のバイトを OCI アーカイブとして開く
-+         コンパニオンにある given なので、インポートなしに解決される。
-+         `Image.DataOpenable` を提供し、スコープに `Tactic[Oci.Error]`、`Tactic[Tar.Error]`、`Tactic[Truncation.Error]` を必要とし、それらをキャプチャする。
-+         ファイルシステムの*パス*を開くのは、JVM のソースセットにある `imagePathOpenable` である。
-+     entry .Config   OCI のイメージ構成のドキュメント：プラットフォーム、rootfs の diff_id の連鎖、実行の構成、履歴
-
-@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
-+       各メソッドは、共有されたチャンネル上の一回の単項 gRPC 呼び出しであり、`containerd` コンポーネントの型付きのメッセージのレコードをやりとりする。
-+       `#version`、コンテナーサービスの `#containers`、`#container`、`#createContainer`、`#deleteContainer`、名前空間の `#namespaces`、`#createNamespace`、`#deleteNamespace`、イメージの `#images`、`#image`、`#deleteImage`、そしてコンテナー内で実行されるタスクのための `#createTask`、`#startTask`、`#killTask`、`#waitTask`、`#deleteTask`、`#task`、`#tasks` である。
-+       どの呼び出しも `Monitor` と、何が失敗したかを理由が示す `Containerd.Error` の戦術を必要とする。
-+       デーモンを変更する呼び出しはそれぞれ `info` で `Containerd.Event` をログに記録するので、`Containerd.Event is Loggable` がスコープになければならない。
-
-@ 0 69 0 116d1f3a2564b31f09b6190220c25f9c
-+   entry .apply   containerd のエンドポイントに接続し、すべての呼び出しを名前空間に結びつける
-+       `Containerd(endpoint, namespace)` は、任意の `Connectable` かつ `Showable` なエンドポイントの型に対する `Http2.Endpoint` と名前空間の名前を受け取り、デフォルトのメタデータに `containerd-namespace: <namespace>` を持つ `Grpc.Channel` を開き、クライアントを返す。
-+       `Monitor` と `Probate`（`supervise` と `probates` の given から得る）、そして `Containerd.Error` の戦術を必要とする。これはソケットに接続できないとき、理由 `Unreachable` を伴って発生する。
-+       結果はモニターをキャプチャする。
-+   entry #channel   すべての呼び出しが行われる `Grpc.Channel`。デフォルトのメタデータに名前空間を持つ
-+   entry #version   デーモンのバージョンとビルドのリビジョン。`VersionResponse` として返す
-+       `Empty` のリクエストによる `containerd.services.version.v1.Version` の呼び出しである。
-+   entry #containers   結びつけられた名前空間にあるコンテナー。containerd のフィルターで絞り込める
-+       `client.containers()` または `client.containers(filters)` であり、コンテナーサービスの `List` 呼び出しである。
-+       フィルターは `labels."tier"==db` のような containerd のフィルター式である。
-+       空のリストはすべてを返す。
-+   entry #createContainer   コンテナーを登録し、デーモンが格納したとおりに返す
-+       コンテナーサービスの `Create` 呼び出しである。
-+       `Container` の `spec` は OCI のランタイム仕様を `AnyMessage` として持ち、そのまま渡される。その `runtime` はランタイムのプラグイン（`io.containerd.runc.v2`）を示す。
-+       `Containerd.Event.ContainerCreated` をログに記録する。
-+   entry #container   id で示す一つのコンテナー。`Container` として返す
-+       コンテナーサービスの `Get` 呼び出しである。
-+       デーモンが持たないコンテナーは、理由 `Rejected(Grpc.Status.NotFound, detail)` を持つ `Containerd.Error` になる。
-+   entry #deleteContainer   id で示すコンテナーを削除する
-+       コンテナーサービスの `Delete` 呼び出しである。
-+       `Containerd.Event.ContainerDeleted` をログに記録する。
-+       動作中のタスクを持つコンテナーは削除できないので、先にタスクを削除する。
-+   entry #namespaces   デーモン上の名前空間。フィルターで絞り込める
-+       `client.namespaces()` または `client.namespaces(filter)` であり、名前空間サービスの `List` 呼び出しである。これ自体は結びつけられた名前空間に限定されない。
-+   entry #createNamespace   名前空間を作り、格納されたとおりに返す
-+       名前とラベルを持つ `Namespace` による、名前空間サービスの `Create` 呼び出しである。
-+   entry #deleteNamespace   名前で示す名前空間を削除する
-+       名前空間サービスの `Delete` 呼び出しである。
-+   entry #images   結びつけられた名前空間にあるイメージ。フィルターで絞り込める。`ImageRecord` として返す
-+       `client.images()` または `client.images(filters)` であり、イメージサービスの `List` 呼び出しである。
-+       `ImageRecord` はデーモンのメタデータ — 名前、ラベル、マニフェストの `ContentDescriptor` — であり、イメージの内容ではない。
-+       コンテンツストアはこのクライアントに含まれないので、イメージは `Oci.Image#archive` から `ctr images import` で読み込む。
-+   entry #image   参照で示す一つのイメージ。`ImageRecord` として返す
-+       `docker.io/library/alpine:latest` のような参照による、イメージサービスの `Get` 呼び出しである。
-+   entry #deleteImage   参照で示すイメージを削除する。その内容が回収されるのを待つこともできる
-+       `client.deleteImage(name)` または `client.deleteImage(name, sync = true)` であり、イメージサービスの `Delete` 呼び出しである。
-+       `sync` を指定すると、呼び出しはガベージコレクションの後でのみ戻る。
-+       `Containerd.Event.ImageDeleted` をログに記録する。
-+   entry #createTask   コンテナーのタスクをルートファイルシステムのマウントとともに作り、タスクの pid を返す
-+       `client.createTask(containerId, rootfs, options)` であり、タスクサービスの `Create` 呼び出しである。
-+       `rootfs` はルートファイルシステムの `Mount`（通常は展開したスナップショットのオーバーレイ）であり、`options` はランタイムのオプションの `AnyMessage` で、デフォルトでは空である。
-+       結果は、コンテナーの id と、まだ開始していない新しいタスクのホスト上の pid からなる `CreateTaskResponse` である。
-+       `Containerd.Event.TaskCreated` をログに記録する。
-+   entry #startTask   作られたタスクを開始し、そのホスト上の pid を返す
-+       `client.startTask(containerId)`、または exec プロセスに対する `client.startTask(containerId, execId)` であり、タスクサービスの `Start` 呼び出しである。
-+       `Containerd.Event.TaskStarted` をログに記録する。
-+   entry #killTask   タスク、またはそのコンテナー内のすべてのプロセスにシグナルを送る
-+       `client.killTask(containerId, signal, execId, all)` であり、タスクサービスの `Kill` 呼び出しである。シグナルは番号（`SIGTERM` なら `15`、`SIGKILL` なら `9`）で示す。
-+       `all` はコンテナー内のすべてのプロセスを対象にする。
-+       `Containerd.Event.TaskKilled` をログに記録する。
-+   entry #waitTask   タスクの終了を待ち、その終了ステータスと時刻を返す
-+       `client.waitTask(containerId)` または `client.waitTask(containerId, execId)` であり、タスクサービスの `Wait` 呼び出しである。プロセスが終了するまでブロックし、`WaitResponse` を返す。
-+       開始したタスクは、削除する前に待機しなければならない。
-+   entry #deleteTask   タスクを削除し、その最終的な終了ステータスを返す
-+       `client.deleteTask(containerId)` または `client.deleteTask(containerId, execId)` であり、タスクサービスの `Delete` 呼び出しで、`DeleteTaskResponse` を返す。
-+       `Containerd.Event.TaskDeleted` をログに記録する。
-+   entry #task   一つのタスクの状態。`Workload` として返す
-+       `client.task(containerId)` または `client.task(containerId, execId)` であり、タスクサービスの `Get` 呼び出しである。
-+       `Workload#state` は `ProcessStatus` である。
-+   entry #tasks   デーモンが知っているすべてのタスク。フィルターで絞り込める
-+       `client.tasks()` または `client.tasks(filter)` であり、タスクサービスの `List` 呼び出しである。
-
-@ 2 1 0 07686ff4b419fd4b0c4d6031c00c7c72
-+   entry .Error   containerd の呼び出しが失敗したときに発生する。失敗した層を理由として持つ
-
-% 3 1 0 1a4111263b7a25051b805c8634d5b055
-
-!         Error `↯/s.113.2`: _the containerd operation failed because `reason`_. The one error of
-!         the client: `Containerd(…)`, every method of a `Containerd` and every operation on a
-!         `Workload` raise it and no other. A call crosses several layers, each with an error of
-!         its own, and the `.Reason` says which failed, carrying that layer's own reason:
-!         `Rejected(status, detail)` (1), when the daemon answered with a gRPC status which is
-!         not `Ok`, as for a container it does not have; `Transport(cause)` (2), an
-!         `Http2.Error.Reason`, when the HTTP/2 connection failed; `Interrupted(cause)` (3), an
-!         `Async.Error.Reason`, when the call was cancelled or timed out; `Malformed(cause)`
-!         (4), a `Protobuf.Error.Reason`, when a message could not be decoded; and
-!         `Unreachable(cause)` (5), a `Socket.Error.Reason`, when the daemon's socket could not
-!         be connected.
-!     entry #reason   which layer failed, and why
-!     entry .Reason   why a containerd call failed: rejected, transport, interrupted, malformed or unreachable
 @ 0 13 0 1c718d2d2555fcb70295650fd8359caf
 +         エラー `↯/s.113.2`：_the containerd operation failed because `reason`_。
 +         クライアントの唯一のエラーである。`Containerd(…)`、`Containerd` のすべてのメソッド、`Workload` に対するすべての操作がこれを発生させ、他のエラーは発生させない。
@@ -124,27 +16,18 @@ jiku 2 language
 +     entry #reason   どの層が失敗したか、そしてその理由
 +     entry .Reason   containerd の呼び出しが失敗した理由：rejected、transport、interrupted、malformed、unreachable のいずれか
 
-@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
-+   entry .openable   `container.open[Workload](…)` の背後にある given。スコープ内の `Containerd^` の上の `Workload.Openable`
-+       コンパニオンにある given なので、インポートなしで解決される。
-+       `Containerd^` の given と `Monitor^`、そして `Containerd.Error` に対する戦術を必要とし、それらをすべてキャプチャする。
-+   entry .Grant   ワークロードに特有の権限。`Launch`（タスクが開始される）と `Signal`（シグナルを送ってよい）
+@ 0 8 0 11af16cde9ef961f1d3513f22d20e992
++         containerd のレコードが持つタイムスタンプ（`Container#createdAt`、`Workload#exitedAt`、…）であり、整数の `#seconds` と端数の `#nanos` からなる。
++         aviation の `Timestamp` が `soundness` アンブレラでその名前を保持しているので、これは `Containerd` の中にネストされている。
++         `Containerd.Timestamp` と書く。
++         anticipation の汎用的な時刻の抽象を通じて任意の時点の型と相互に変換できるので、二つのライブラリの間に依存関係がなくても aviation の `Instant` をミリ秒の精度で扱える。
++         汎用的な表現はエポックからのミリ秒なので、protobuf のミリ秒未満のナノ秒は運ばれない。
 
-@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
-+         `Workload.openable` が提供するクラスであり、結果の型が正確に示されるように名前が付けられている。
-+         `Containerd.Container`（`Self`）を `Workload`（`Form`）として開き、ルートファイルシステムの `Containerd.Mount` をフラグ（`Operand`）として取り、`Workload.Handle`（`Result`）を与える。
-+         `Containerd^` と `Monitor^`、そして containerd の呼び出しに必要な `Containerd.Error` の戦術の上に構築される。
-+     entry #Self   `Container`。開かれるもの
-+     entry #Form   `Workload`。開くときの形式
-+     entry #Operand   `Mount`。フラグはルートファイルシステムのマウントである
-+     entry #Result   `Workload.Handle`。ブロックが受け取るもの
-+     entry #open   コンテナーとそのタスクを作成し、`Launch` の下ではそれを開始し、ブロックを実行し、すべてを破棄する
-+         手順は `createContainer`、フラグを `rootfs` とする `createTask`、モードが `Launch` を含むなら `startTask`、ブロック、そして `finally` の中で、開始されていれば `killTask(9, all = true)` と `waitTask`、`deleteTask`、`deleteContainer` である。
-+         後片付けの各段階は `safely` で包まれているので、そこでの失敗がブロックの結果を覆い隠すことはない。
-+   entry #containerId   タスクが属するコンテナー
-+   entry #id   コンテナー内の exec の id。コンテナーのメインタスクでは空
-+   entry #pid   タスクのホスト上の pid
-+   entry #status   containerd の生の状態コード。`#state` がそれをデコードする
-+   entry #exitStatus   タスクが停止した後の終了ステータス
-+   entry #exitedAt   タスクが終了した時刻。`Timestamp` として
-+   entry #state   `#status` コードを `ProcessStatus` にしたもの。列挙型が知らないコードは `Unknown`
+% 0 1 0 0486071af813066e10dbf45b7122d090
+
+@ 0 6 0 19fc46b2f517ec4b0f23a3d3be510981
++         `Container.Runtime` メッセージである。
++         `#name` はプラグイン（ファイルシステムのイメージなら `io.containerd.runc.v2`、wasmtime のシムのもとの Wasm アーティファクトなら `io.containerd.wasmtime.v1`）であり、`#options` はそのオプションの `AnyMessage` である。
++         これは `Containerd` の中にネストされており、`soundness` アンブレラでは独立した名前ではない。
++     entry #name   ランタイムのプラグインの名前
++     entry #options   不透明な `AnyMessage` としての、プラグインのオプション

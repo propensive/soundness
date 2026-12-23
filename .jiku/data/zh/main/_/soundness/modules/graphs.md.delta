@@ -1,25 +1,22 @@
 jiku 2 language
 
-@ 0 12 0 0afe35841ad64a751e29b27a4a8f0409
-+ column  编辑
-+ column  返回
-+ column  确认
-+ row  `add(a, b)`  一个 `Dag`，或抛出 `Dag.Error`  `linearEdit`
-+ row  `remove(a, b)`  一个 `Dag`  `linearEdit`
-+ row  `- n`  一个 `Dag`  `linearScan`
-+ row  `bypass(n)`  一个 `Dag`  `linearScan`
-+ row  `bypassAll(nodes)`  一个 `Dag`  `linearScan`
-+ row  `subgraph(nodes)`  一个 `Dag`  `linearSize`
-+ row  `+ (a -> b)`  一个 `Digraph`  `linearEdit`
-+ row  `++ other`  一个 `Digraph`
-+ row  `map(f)`  一个 `Digraph`
+@ 0 14 0 0b10afec95346bab153a7c3dd73e1f2b
++ column  查询
++ column  回答
++ column  在 `Dag` 上
++ row  `sources`  不依赖任何节点的节点，即构建的起点
++ row  `sinks`  没有任何节点依赖的节点
++ row  `successors(n)`  `n` 的依赖
++ row  `predecessors(n)`  `n` 的依赖者  需要 `linearScan`
++ row  `reachable(n)`  `n` 及其传递地依赖的一切
++ row  `descendants(n)`  `n` 之下的子图
++ row  `ancestors(n)`  依赖于 `n` 的子图  需要 `linearScan`
++ row  `lineage(n)`  祖先和后代合在一起  需要 `linearScan`
++ row  `linearized`  一个拓扑排序
++ row  `invert`  每条边都反转后的图
++ row  `reaches(a, b)`  `a` 是否传递地依赖于 `b`  仅限冻结的 `Topology`
 
-@ 0 3 0 13529cd16b05936e0e93583108681cb8
-+ `add` 添加一个依赖，`remove` 去掉一个依赖。
-+ 每一项都会复制图的边表来修改其中一条边，这由 `linearEdit` 加以确认；需要多次编辑的图应解冻为 `Topology` 并就地编辑：
-
-% 2 1 0 13a9c8758fd4fef71d126a8bf74b551c
-
-% 3 1 0 097f69bce6b5258416904a73e75943df
-
-% 4 1 0 05d9d50d5f12caee17ca7f8bae73ac1f
+@ 0 2 0 191c8261610bba6b0dd793ae7b426f68
++ `bypass` 去掉一个节点，并把它的每个依赖者重新连接到它的每个依赖。
++ 经过该节点的每条路径都得以保留。
++ `-` 去掉节点及其边，路径也随之消失：

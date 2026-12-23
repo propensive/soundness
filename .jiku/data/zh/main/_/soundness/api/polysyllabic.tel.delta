@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 115e29b565c941210e4703e06158cfe2
++   entry .englishHyphenation   美式英语，来自 CTAN hyph-utf8 模式和 TeX 的例外列表
++       在首次使用该 given 时，从 `polysyllabic/hyph-en-us.tex` 解析；该文件附带在类路径上，
++       并按其文件头中 FSF 全许可许可证原样再分发。
++       它带有 TeX 随附的例外，因此 `associate` 断为 `as-so-ciate`，`table` 断为 `ta-ble`，
++       而单靠模式做不到这一点。
++       如果类路径上缺少附带的文件，该 given 会 panic。

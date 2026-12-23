@@ -1,147 +1,23 @@
 jiku 2 language
 
-% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
+@ 0 10 0 1a4af703b21363591530a96095cd4535
++     El vocabulario y `metaprogramming` acceden a la API interna del compilador
++     (`dotty.tools.dotc`), así que están ligados a la versión del compilador con la que
++     se construye Soundness. Una biblioteca que solo nombra `Term`, `Type` o `Position`
++     en una signatura no necesita el compilador en su classpath. La biblioteca tiene
++     dos conjuntos de fuentes: `gigantism.core`, y `gigantism.derivation`, que contiene
++     el `derived` de `Quotable` y `Spliceable`. `Term`, `Type`, `Symbol`, `Kind`,
++     `Lucid`, `Macro`, `Quotable`, `Spliceable`, `derived`, `Every`, `every`, `term`,
++     `untyped`, `Metaprogramming` y `metaprogramming` se exportan al paraguas
++     `soundness`; a `Pattern`, `Definition`, `Statement`, `Tree` y `Position` se llega
++     como `gigantism.Pattern`, etcétera, o con `import gigantism.*`.
 
-% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
-
-@ 0 48 0 1e30e3227a805bae199ce5bf4860329a
-+   entry .apply   el término de un valor que se conoce cuando se ejecuta la macro: `Term(42)`
-+       El tipo del valor debe ser `Quotable`. El tipo estático del término puede ser
-+       cualquier supertipo del tipo del valor, así que toma el tipo que espera el contexto.
-+   entry .termIsExpr   la conversión de un `Term of topic`, o de uno acotado por `topic`, en un `Expr[topic]`
-+       Es la razón de que un término se inserte en una cita sin escribir ninguna conversión.
-+   entry .exprIsTerm   la conversión de un `Expr[topic]` en un `Term of topic`
-+       Es la razón de que una cita sirva allí donde se espera un `Term`.
-+   entry .summon   la instancia given de un tipo en el ámbito donde se expande la macro, o `Unset`
-+       `Term.summon[topic]` da un `Optional[Term of (? <: topic)]`: lo que se encuentra es una
-+       instancia del tipo, cuyo propio tipo suele ser más estrecho. `Term.summon(tpe,
-+       ignoring*)` toma el tipo como un valor y da un `Optional[Term]`, a partir de una búsqueda
-+       que pasa por alto las definiciones given que se le indica que ignore.
-+   entry .summonAll   todas las instancias given de un tipo en el ámbito, en el orden en que las prefiere el compilador
-+       Cada búsqueda ignora las instancias ya encontradas. Si dos son ambiguas entre sí, se
-+       encuentran las dos. Es de lo que está hecho `every`.
-+   entry .search   la instancia given de un tipo representado como un valor, o un `Term.Failure` donde no la hay
-+       Como `.summon(tpe, ignoring*)`, pero una búsqueda que falla deja lo que el compilador
-+       había ensamblado cuando se rindió, un `Term.Failure`, cuya `explanation` es la
-+       explicación del fallo que da el compilador.
-+   entry .unavailable   la explicación del compilador de por qué una búsqueda no encuentra ninguna instancia given, o `Unset` donde encuentra una
-+   entry .assuming   la instancia given que encontraría una búsqueda si hubiera en el ámbito instancias de otros tipos
-+       `Term.assuming(givens*)(tpe)` no tiene equivalente en la API estándar. El término que se
-+       encuentra puede hacer referencia a las instancias supuestas, y entonces solo puede
-+       examinarse, no insertarse.
-+   entry .list   el término de una `List` de términos
-+       `Term.list[element](terms)` toma una `List[Term of (? <: element)]` y es un `Term of
-+       List[element]`. El tipo de los elementos no se infiere a partir de una lista de términos
-+       acotados, así que se escribe.
-+   entry .array   el término de un array congelado de términos
-+       `Term.array[element](terms*)` toma los términos uno a uno, o una lista o un array de ellos
-+       con `*`, y es un `Term of (Array[element]^{})`. El `ClassTag` de los elementos se busca
-+       donde se expande la macro, y la expansión falla si no lo hay.
-+   entry .variadic   una lista de términos como argumento repetido
-+       `Term.variadic[element](terms)` es un `Term of scala.Seq[element]`, que se inserta como
-+       `${…}*`. Una segunda forma, `Term.variadic(element, terms)`, toma el tipo de los elementos
-+       como un `Type`, para un parámetro de un método que la macro ha buscado.
-+   entry .tuple   el término de una tupla de términos, en orden, sea cual sea el tipo de cada uno
-+   entry .lambda   el término de una función de uno o de dos parámetros, cada uno un nombre y un tipo
-+       El cuerpo se construye a partir de los términos que hacen referencia a los parámetros.
-+       `Term.Lambda` construye una función de cualquier número de parámetros.
-+   entry .classOf   la clase de los valores de un tipo, tal como la da `classOf`
-+   entry .construct   el término que crea una nueva instancia de una clase a partir de los argumentos de su constructor
-+       `Term.construct(tpe, arguments*)` usa el constructor primario;
-+       `Term.construct(tpe, constructor, arguments*)` usa uno de los `constructors` de la clase,
-+       como exige una clase de Java.
-+   entry .expr   un `Term of topic` como un `Expr[topic]`
-+   entry .value   el valor de un término que es una constante, o `Unset`
-+       El tipo del término debe ser `Spliceable`. Una macro que necesita el
-+       valor dice qué está mal allí donde no lo hay: `count.value.or(halt(m"the count must be a
-
-@ 0 18 0 143f540f3af94e33101fa7a3ca5d8697
-+   entry .narrow   el mismo término con un tipo estático que se comprueba que tiene: `term.narrow[Int]`
-+       Un término que no tiene el tipo es un error en la macro, del que se informa donde se
-+       expande. Así es como un término que ha construido una macro, como un `Term.Block`, se
-+       convierte en un `Term of Int` que devolver.
-+   entry .tpe   el tipo de un término, como un `Type`
-+   entry .show   el término como texto fuente
-+   entry .symbol   la definición a la que hace referencia un término, si hace referencia a una
-+   entry .position   dónde se escribió el término, como una `Position`
-+   entry .underlying   el término que representa un argumento, con cada nombre local sustituido por aquello con lo que está definido
-+   entry .uninlined   el término que hay bajo los envoltorios `Inlined` en los que llega el argumento de un método inline
-+       Se conserva lo que se sabe del tipo estático del término; su forma no.
-+   entry .select   el término que selecciona un miembro de este, por su símbolo o por su nombre
-+       Por nombre, el tipo del término debe tener un solo miembro con ese nombre; una de varias
-+       sobrecargas se selecciona por su símbolo, o se resuelve a partir de sus argumentos con
-+       `.call`.
-+   entry .call   la aplicación de un miembro con un nombre dado, con la sobrecarga resuelta a partir de los argumentos
-+   entry .betaReduce   el mismo término, con una función literal aplicada allí donde está escrita sustituida por su cuerpo
-+   entry .parts   las partes literales de una cadena interpolada, cada una un `Term.Literal of String` con su propia posición
-+   entry .Variadic   reconoce un argumento repetido que se escribió explícitamente, y da sus términos como una `List`
-
-@ 0 4 0 03d3918ac0a1b11c116b28c8745da167
-+         La contrapartida de `Term.variadic`: `case Term.Variadic(elements) =>` coincide con un
-+         `Term of scala.Seq[element]` escrito como argumentos literales.
-+     entry .unapply   los términos de un argumento repetido, si se escribieron uno a uno
-+   entry .Apply   la forma de un término que aplica una función a una lista de argumentos
-
-@ 0 16 0 0873f11c9169fd45039b2ecb174b4f43
-+         `Term.Case(pattern, guard, body)`, o `Term.Case(pattern, body)` para construir uno sin
-+         guarda. Es un `Tree`, y no un término en sí.
-+     entry .pattern   el `Pattern` con el que se compara el valor
-+     entry .guard   la condición que sigue a `if`, si la hay
-+     entry .body   el término que es el valor del caso
-+   entry #If   la forma de una condicional: `Term.If(condition, affirmative, negative)`
-+   entry #While   la forma de un bucle: `Term.While(condition, body)`
-+   entry #Assign   la forma de un término que da un nuevo valor a una `var`: `Term.Assign(target, value)`
-+   entry #This   la forma de un término que es `this`, de la clase que nombra
-+   entry #New   la forma de un término que es `new` de un tipo, antes de que se aplique su constructor
-+       Solo se reconoce con patrones: una nueva instancia se crea con `Term.construct`.
-+   entry #Repeated   los elementos de un argumento repetido, escritos uno a uno
-+       Se encuentra bajo un `Term.Typed`. `Term.Variadic` reconoce los dos juntos, y
-+       `Term.variadic` los construye.
-+   entry #Closure   la forma de un término que crea un valor función a partir de un método
-+   entry #Lambda   la forma de una función literal: `Term.Lambda(parameters, body)`
-
-! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
-!   detail
-!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
-!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
-!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
-!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
-!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
-!       elements or keys in scope where the macro is expanded. The standard library's `List` and
-!       `Seq` have instances too, for a macro whose generated code still works in them.
 @ 0 8 0 0d330db72715d29c0a3ba0067c286310
 + entry .Quotable   un tipo cuyos valores puede escribir una macro como términos: `value is Quotable`
 +   detail
 +       `Term(value)` la pide. Hay instancias para los tipos primitivos, `String` y `Text`,
 +       `StringContext`, `BigInt`, `BigDecimal`, una `Class`, un `Option`, un par, y las colecciones
 +       `List`, `Sequence`, `Chain`, `Set`, `Map` y `Ledger` y un `Array` congelado, cada uno de cuyos
-+       elementos debe ser `Quotable`. Una colección se escribe como su propio literal, `List(1, 2, 3)`;
-+       un `Set`, un `Map` o un `Ledger` necesita además una instancia de `Discernible` para sus
-+       elementos o claves en el ámbito donde se expande la macro. La `List` y la `Seq` de la biblioteca
-+       estándar también tienen instancias, para una macro cuyo código generado aún trabaja con ellas.
-
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
-+       Una case class, una enumeración o un tipo sellado se declara `derives Quotable`, donde se
-+       importa `gigantism.derived`, y se escribe como su constructor aplicado al término de cada
-+       campo, o como la referencia a un objeto. El tipo de cada campo debe tener una instancia
-+       propia. Una clase que toma un tipo tiene en cambio su instancia escrita explícitamente: `given
-+       [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
-+   entry #quote   el término que es un valor, donde se expande la macro
-
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
-+ entry .Spliceable   un tipo cuyos términos puede leer una macro como valores: `value is Spliceable`
-+   detail
-+       `term.value` la pide, y es `Unset` para un término que no es una constante ni está construido
-+       solo a partir de constantes. Hay instancias para los tipos primitivos, `String` y `Text`,
-+       `StringContext`, un `Option`, un par, y las colecciones `List`, `Sequence`, `Set`, `Map` y
-+       `Ledger`; no para una `Chain`, que es perezosa. Una colección se lee a partir de su propio
-+       literal, tanto si sus elementos se escribieron uno a uno, `List(1, 2, 3)`, como si se pasaron
-+       como argumento repetido, y a partir de su `empty`; un `Set`, un `Map` o un `Ledger` necesita
-+       una instancia de `Discernible` para sus elementos o claves donde se compila la macro.
-
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
-+       Una case class, una enumeración o un tipo sellado se declara `derives Spliceable`, donde se
-+       importa `gigantism.derived`: un término que aplica su constructor, o el `apply` de su objeto
-+       compañero, a términos que son cada uno un valor se lee como el valor que construyen. Ninguna
-+       instancia necesita que el tipo sea `Lucid`: un valor se lee solo a partir del árbol.
-+   entry #splice   el valor que es un término, o `Unset`
++       elementos debe ser `Quotable`. Una colección se escribe como su propio literal,
++       `List(1, 2, 3)`; un `Set`, un `Map` o un `Ledger` necesita además una instancia de
++       `Discernible` para sus elementos o claves en el ámbito donde se expande la macro.

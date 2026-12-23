@@ -1,0 +1,61 @@
+jiku 2 language
+
+% 0 1 0 18ffa0d978ce739a1f61d9c5f48c449d
+
+@ 0 1 0 02e2695e2bc57bef164bf7c8c494135e
++ 11 Aralık 2026'da, 0.81.0'dan bu yana 14 pull request ile yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.82.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 7 0 05cf5e89bad14c25039d94b64f93849e
++ - Soundness, Proscala 1.6.6 ile derlenir ve ona karşı derlenen bir proje aynı derleyiciyi kullanır. ([#2758](https://github.com/propensive/soundness/pull/2758))
++ - Soundness dört parça hâlinde yayımlanır: JVM, Scala.js ve Scala Native bileşenleri ile derlenmiş belgeler; her biri kendi işiyle hazırlanır ve hepsi birlikte yayımlanır. ([#2761](https://github.com/propensive/soundness/pull/2761))
++ - Bir sürüm, belgeleri Fuel 0.17.4 ile derler ve `soundness-docs` jar'ını yeniden yayımlar; derleme de Flare, Fume, Flame ve Jiku'nun en son sürümlerini çalıştırır. ([#2754](https://github.com/propensive/soundness/pull/2754))
++ - Belgelerin Fuel ile tam bir derlemesi, 82 yerine bir kusur bildirir. ([#2741](https://github.com/propensive/soundness/pull/2741))
++ - Yakalama denetiminin ya da ayrılık denetiminin reddettiği bir çerçeveyi gösteren 21 örnek, o çerçevenin altında yeniden derleyicinin kendi iletisini taşır. ([#2731](https://github.com/propensive/soundness/pull/2731))
++ - API belgeleri, `Flag.Error.Reason.Missing` ve `Ratel.Cell.Absent` üyelerini yeniden kendi başlarına girdiler olarak belgeler. ([#2737](https://github.com/propensive/soundness/pull/2737))
++ - [SIMD](../soundness/modules/simd.md) eğitimi, Phalanx API belgeleri ile hata sayfaları ve BLAKE3'ün vektörlerinin anlatımı her dile çevrilir. ([#2753](https://github.com/propensive/soundness/pull/2753))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 6 0 064be7a308500e15052a3a812229c004
++ - Gigantism'in `Type`'ı, [metaprogramlama](../soundness/modules/metaprogramming.md) için, bir türün yeni `Kind`'ını veren `kind` ile verilen türlerin bir kurucunun argümanları olup olamayacağını denetleyen `applicable` üyelerini kazanır. ([#2646](https://github.com/propensive/soundness/pull/2646))
++ - Standart kütüphanenin `List`'inin yaptığı gibi, varyantı kendi tür parametresini `@uncheckedVariance` altında adlandıran jenerik mühürlü bir tür için bir tür sınıfı [türetilir](../soundness/modules/derivation.md); 0.81.0'dan beri bu, `Recursion limit exceeded` ile başarısız oluyordu. ([#2742](https://github.com/propensive/soundness/pull/2742))
++ - Standart kütüphanenin `List`, `::` ve `Nil` türlerinin, bir listeyi onu oluşturan ifade olarak gösteren `Inspectable` örnekleri vardır. ([#2742](https://github.com/propensive/soundness/pull/2742))
++ - `readWordUnchecked`, okunabilir herhangi bir `Array[Byte]`'ın sekiz baytını tek bir little-endian `Long` olarak okur ve `writeWord`, dışlayıcı bir diziye hiçbir dönüştürme olmadan bir tane yazar. ([#2747](https://github.com/propensive/soundness/pull/2747))
++ - `Cursor#scan`, uzakta olabilecek bir hedef için `seek` ile aynı aramayı her seferinde bir sözcük olarak yapar ve `seek` üç kat hızlıdır. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - CRC-32 ve Adler-32 sağlama toplamları dört ve on kat hızlıdır ve XZ ile Brotli sürenin yaklaşık üçte ikisinde sıkıştırır. ([#2745](https://github.com/propensive/soundness/pull/2745))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## Komut satırı ve sistem
+
+@ 0 1 0 1e1ef9fbad3261701c2490bf754f45a7
++ - `..` içeren bir yol üzerinden başlatılan bir araç [daemon'ını](../soundness/modules/daemons.md) başlatır; eskiden macOS'ta `the path .. was invalid` ile başarısız oluyordu. ([#2754](https://github.com/propensive/soundness/pull/2754))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Veri
+
+@ 0 8 0 0d0df87e6216b5350b7fe9fd7d8a6e4f
++ - [JSON](../soundness/modules/json.md) ayrıştırıcısı ASCII olmayan ve kaçışlı dizgileri tek geçişte çözer, girintiyi her seferinde bir sözcük olarak atlar ve yalın sayıları tek geçişte okur; bu tür belgelerde iki kata kadar hızlıdır. ([#2728](https://github.com/propensive/soundness/pull/2728))
++ - Emoji gibi temel düzlemin ötesinde bir karakter içeren bir JSON dizgisi bir vekil çifti olarak okunur; eskiden tek bir yanlış karakter olarak okunuyordu. ([#2728](https://github.com/propensive/soundness/pull/2728))
++ - Bir JSON kaydını çözmek, sonraki anahtarın sonuncudan sonra bildirilen alan olduğunu tahmin eder, bir XML adını okumak daha önce okuduğu bir adı tanır ve uzun [TEL](../soundness/modules/tel.md) metni tek bir parça olarak, iki kat hızlı okunur. ([#2734](https://github.com/propensive/soundness/pull/2734))
++ - `Json.Reader#keyIndex`, sırada beklediği dizini alır ve doğru bir tahmini anahtarı taramadan tanır. ([#2734](https://github.com/propensive/soundness/pull/2734))
++ - Vektörler her algoritma için `performanceTuning` içinden bir içe aktarmayla etkinleştirilir: eskiden onları koşulsuz kullanan JSON dizgi taramaları için `simdJsonParsing` ve 512 bayt ya da daha uzun hex için `simdHexEncoding`. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - `numberModes` içinden bir içe aktarma `read[Json]` üzerinden etkili olur; eskiden her okuma, ne içe aktarılmış olursa olsun tam sayı kipini kullanıyordu. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - [Taban kodlamalarında](../soundness/modules/base-encoding.md) hex altı kata kadar, Base64 ise dört kat hızlı çözülür. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - `import performanceTuning.simdBlake3Hashing` ile BLAKE3, bir girdinin on altı ya da daha fazla tam öbeğini vektörlerde sıkıştırır; bu, uzun bir girdinin [karmalanma](../soundness/modules/hashing.md) hızını kabaca iki katına çıkarır. ([#2750](https://github.com/propensive/soundness/pull/2750))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Bilim
+
+@ 0 1 0 12841d520be7c8910172b6390c8c26cf
++ - Bir Phalanx şeridi döndürme, `min`, `max`, `abs`, doygun toplama ve çıkarma, bit düzeyinde indirgemeler ve 64 girdiye kadar tablolarda aramalar kazanır ve her [SIMD](../soundness/modules/simd.md) döngüsü adlandırılmış her değeri bir kez bağlar. ([#2750](https://github.com/propensive/soundness/pull/2750))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 0473cd9c82486551001ad2f9ea17d8b5
++ - Honeycomb'un öznitelik numaralandırmalarından yedisi, `Track.Kind`, `Area.Shape` ve `Form.Method` gibi, özniteliğini tanımladıkları [HTML](../soundness/modules/html.md) etiketinin üyeleridir. ([#2646](https://github.com/propensive/soundness/pull/2646))
++ - Bir `Price`, kapsamdaki `Currency.Style` aracılığıyla alıcının ödediği tutar olarak gösterilir ve negatif bir [para](../soundness/modules/money.md) tutarı önce işaretiyle gösterilir. ([#2754](https://github.com/propensive/soundness/pull/2754))
++ - Bir WebSocket çerçevesinin maskesi her seferinde bir sözcük olarak kaldırılır; bu, 4 KiB'lik bir çerçeve için yaklaşık on kat hızlıdır. ([#2745](https://github.com/propensive/soundness/pull/2745))

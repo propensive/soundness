@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 127c0465e6c8a74207024bbe82bb4b6c
++ In einem Programm, das auf Soundness gebaut
++ ist — jede der folgenden Zeilen mit den Namen des jeweiligen Moduls im Geltungsbereich —, sind die
++ folgenden Dinge Kompilierfehler statt Möglichkeiten:
+
+@ 0 4 0 0231ea2a3068b9550d03c855bbd4801e
++ **Sie ist nicht frei von Ermessen.** Jede in die Kompilierzeit verlegte Prüfung ist eine
++ Einschränkung dessen, was geschrieben werden kann, und eine Einschränkung, die mehr Fehler
++ ausschließt als legitime Programme, ist eine gute. Dieser Tausch wird von Fall zu Fall gemacht,
++ und man kann ihn in beide Richtungen falsch machen.

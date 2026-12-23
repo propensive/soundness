@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 1f71c649eaafdb11055cb140ce58a314
++ 在 `codecs.direct` 下，派生了 `Protobuf.Direct` 的类型使用它一次性生成的实例，而不是在每次使用时重新生成，后者会拖慢编译。
++ 两种路线的结果相同。
++ 只有速度不同，以及错误中报告的位置不同。
+
+@ 0 4 0 110bc7f43e03c74e07496d4ad7440160
++ `codecs.strict` 是供不得回退的代码使用的 `codecs.direct`。
++ 对没有直接编解码器的类型使用 `read[Person in Protobuf]` 或 `in[Data over Protobuf]` 是一个编译错误，错误中会指出该类型。
++ `in[Protobuf]` 指的是线上值本身，不受限制。

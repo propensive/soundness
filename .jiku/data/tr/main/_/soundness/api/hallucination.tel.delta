@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 11 0 0f94398b6f18ebc811c165d8a54b5e33
++       Tanıyan aşırı yüklemenin sonucu, biçim hayalet türü olmayan düz bir `Raster`'dır:
++       biçim çalışma zamanına ait bir olgudur; bu nedenle raster yazılmadan önce ona `to[Png]` ile
++       bir biçim verilmelidir.
++   entry .streamable   bir `Raster in <format>` değerini biçimin baytları olarak, `raster.read[Data]` şeklinde yazar
++       Biçim hayalet türü olan bir rasteri `Streamable by Data` yapan given: bir
++       `Raster in Png` değerini `Data` olarak okumak onu `Png` kodeğiyle kodlar; aynı raster
++       `to[Jpeg]` üzerinden okunduğunda JPEG olarak kodlanır. Kapsamda bir `<format> is Rasterizable` gerektirir;
++       bunu her biçimin companion nesnesi sağladığından içe aktarma gerekmez; biçim hayalet türü
++       olmayan bir raster, `to[Format]` ona bir tane verene kadar yazılamaz. Kodlanmış biçim 8 bit
++       gerçek renktir; hem rasterin yerleşimi hem de biçim (`Rasterizable#alpha`) alfa taşıyorsa
++       alfa içerir; JPEG ve BMP alfayı atar, GIF ise 256 renklik bir palete nicemler.
+
+@ 0 25 0 1cd1dfc13482d79b02c20525d99d9745
++   entry #name   biçimin `javax.imageio`'nun bildiği adı: `PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`
++       `Raster.Error` iletisinde ve JVM'de `javax.imageio` okuyucusunu ve yazıcısını
++       seçmek için kullanılır.
++   entry #mediaType   biçimin medya türü: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/bmp`
++       Bir `Raster in <format>` HTTP gövdesi olduğunda bununla sunulur.
++   entry #alpha   kodlanmış biçimin bir alfa kanalı taşıyıp taşıyamayacağı
++       PNG, GIF ve WebP için `true`; kodlayıcıları rasterin alfasını atan JPEG ve BMP için
++       `false`. Alfa taşıyabilen bir biçim onu yalnızca rasterin yerleşiminde de bir
++       alfa kanalı varsa yazar.
++   entry #decode   bu biçimdeki baytları bir `Raster`'a çözer; başarısızlıkta `Raster.Error` bildirir
++       Ham kodek girişi: görüntünün tüm baytlarından, sekiz bitlik `Rgb` ya da
++       `Rgba` yerleşimli bir rastere. Bir `Tactic[Raster.Error]` gerektirir. Ona ulaşmanın olağan yolu
++       `data.read[Raster in Png]`'dir; `#read` herhangi bir akışa dönüştürülebilir kaynak için aynısıdır.
++   entry #encode   yerleşimi ne olursa olsun bir rasteri bu biçimin baytları olarak kodlar
++       Her raster çıkışta sekiz bitlik gerçek renge yeniden ölçeklenir; biçim ve yerleşim
++       alfaya sahipse alfa da içerir. Ona ulaşmanın olağan yolu `raster.to[Png].read[Data]`
++       ifadesidir.
++   entry #sniff   verinin bu biçimin sihirli baytlarıyla başlayıp başlamadığı
++       Yalnızca ilk birkaç baytı okur ve kod çözmez: `Png().sniff(jpegBytes)`
++       `false`'tur ve `Png().sniff(truncatedPng)` `true` olabilir. `Raster.Formats#recognise` her
++       adaya sırayla sorar.
++   entry #read   herhangi bir akışa dönüştürülebilir kaynağı bir `Raster in <this format>` olarak okur
++       `Png().read(file)`, `Streamable by Data` olan herhangi bir kaynak için, onu tümüyle okur ve
++       `#decode` ile çözer; sonucun türü `Raster in Png` olur. Bir `Tactic[Raster.Error]` gerektirir.
++       `Raster.aggregable` given'ı bunu `source.read[Raster in Png]` için çağırır.
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       JVM'de `hallucination.png`, `javax.imageio` üzerinden kod çözer ve kodlar.
++       Scala.js ve WASI'de pneumatic'in `Zlib` yapısı üzerinde saf Scala kodeğini kullanır: kod çözme
++       her kritik öbeği ve renk türünü (gri tonlama, gerçek renk, palet; alfalı ve
++       alfasız), 1 ile 16 arasındaki bit derinliklerini (on altı bitlik örnekler yüksek
++       baytlarına indirgenir), beş filtrenin tümünü, `tRNS` saydamlığını ve Adam7 iç içe geçirmesini kapsar ve her
++       öbeğin CRC değerini doğrular; uyuşmazlıkta `BadCrc` nedeniyle `Raster.Error` bildirir; kodlama
++       sekiz bitlik gerçek renk yazar (rasterin yerleşiminde varsa alfayla), her
++       tarama satırının filtresini mutlak farkların en küçük toplamına göre seçer. İki gerçekleştirme
++       piksel piksel uyuşur.

@@ -1,98 +1,16 @@
 jiku 2 language
 
-@ 0 18 0 125af143e54b271618d66e352e8f4806
-+       Para el escáner, las palabras clave blandas son identificadores, así que se acentúan a
-+       partir del árbol sintáctico, tal como las leyó el analizador: los modificadores blandos
-+       (`inline`, `opaque`, `open`, `transparent`, `infix`, `into`, `erased`, `tracked`,
-+       `update`, `consume`) y `using` son `Modifier` donde modifican una definición, un parámetro
-+       o una cláusula, y `extension`, `derives`, `as` y `end` son `Keyword` donde son palabras
-+       clave; cada uno es un `Term` donde es solo un nombre (`val extension = 1`). Al analizador
-+       se le indican las características del lenguaje de `Highlight#features`, de las que
-+       dependen `consume`, `update`, `erased` y `tracked`. En un código fuente que no se puede
-+       analizar, un modificador blando delante de una palabra clave dura sigue acentuándose como
-+       `Modifier`.
+@ 0 1 0 05dbbbe44bb8adef01beb97c89bcdc1f
++     `Lexis` tampoco se exporta, y se importa desde `harlequin`.
 
-@ 2 0 0 1bb975450eaebc9b0e4e02a56332f16a
-+       El análisis tokenizado no necesita ningún classpath, con una excepción: para un conjunto
-+       de capturas de dos referencias o más, o de ninguna, el analizador necesita las
-+       definiciones del compilador, y estas se leen de dondequiera que se haya cargado la
-+       biblioteca de Scala. Eso cuesta algunos milisegundos para ese código fuente. Si no puede
-+       saberse dónde está la biblioteca, el código fuente se analiza sin las características del
-+       lenguaje, y sus conjuntos de capturas no se marcan. Un literal de cadena o de carácter sin
-+       terminar al final de la entrada, que el escáner divide en un token de error y un último
-+       carácter derramado, se vuelve a plegar en un único token `Error`, de modo que un literal a
-+       medio escribir se resalta como una unidad.
-+
+% 0 1 0 1b397b27240847441a6e0dc1edc47389
 
-@ 0 25 0 0c8561d0f8f1905809890ffabedd04ed
-+       entry #tpe   el tipo del token, como `Syntax` de stenography
-+           Se representa con `Syntax#text` (abreviado respecto a un `Syntax.Imports` en el ámbito) o
-+           con `Syntax#qualified`.
-+       entry #elaboration   lo que el typer añadió en este punto de llamada, si es que añadió algo
-+           Presente en el token del destinatario de una llamada que el typer elaboró más allá de
-+           su texto fuente: una `prophesy.Elaboration` que enumera los argumentos de tipo
-+           inferidos y los argumentos `using` sintetizados, cada uno con el nombre del given
-+           resuelto. Los argumentos escritos explícitamente nunca se registran.
-+     entry #text   el texto del token, que nunca contiene un salto de línea
-+     entry #accent   la categoría de color: palabra clave, término, tipo, número, cadena, símbolo, …
-+     entry #meta   lo que el typer sabe del token, o `Unset` a profundidad tokenizada
-+     entry #span   dónde está el token: un `Span` en modo línea con línea, columna y longitud contadas desde 0
-+         `Span.empty` para un token hecho a mano; un token de un `SourceCode` tiene su línea y
-+         su columna, que se leen como `span.startLine`, `span.startColumn` y `span.endColumn`,
-+         cada una un `Ordinal`.
-+     entry #role   `Role.Binding`, `Role.Usage` o `Role.Capture` para un identificador de término o de tipo; si no, `Unset`
-+         Se decide a partir del árbol sintáctico, así que está presente a cualquier
-+         profundidad: el nombre de un `val`, `def`, parámetro, patrón o definición de tipo es
-+         una ligadura, un identificador que se refiere a uno de ellos es un uso, y una
-+         referencia en un conjunto de capturas es una captura. Las palabras clave, los literales y
-+         la puntuación no tienen papel.
-+     entry #length   la longitud del texto del token
-+     entry #snip   el token partido en dos en un desplazamiento de carácter
-+         `token.snip(point)` es el par de tokens con el texto anterior a `point` y el que
-+         empieza en él, cada uno con el acento, el meta, el tramo y el papel del original.
-+     entry .Role   si un token de término o de tipo liga un nombre, se refiere a uno o nombra una captura
+% 0 1 0 17e00fe97ebfeb9407261308eeb07bd3
 
-@ 0 12 0 1c91093cacb0eace117d896f4c5fcc65
-+           `Binding` es el nombre que se está definiendo —el nombre de un `val`, `var`, `def` o
-+           parámetro, una variable de patrón (incluido cada nombre de un patrón de tupla, un
-+           ligador de `case` o un generador de comprensión `for`), o el nombre de una clase,
-+           trait, objeto, tipo o parámetro de tipo— y `Usage` es un identificador que se refiere
-+           a un nombre ligado en otra parte. `Capture` es una referencia en un conjunto de
-+           capturas, como `lights` y `curtain` en `Scene^{lights, curtain}` o `prompter` en
-+           `Actor -> {prompter} Line`: nombra una capacidad que un tipo retiene, y no se evalúa.
-+           De una referencia seleccionada (`stage.lights`), la captura es el último nombre. El
-+           analizador lee cada referencia de un conjunto de capturas como un término, también una
-+           variable de conjunto de capturas, así que cada una tiene `Accent.Term`. Los conjuntos de
-+           capturas solo se leen con la comprobación de capturas, que está entre las
-+           `Highlight#features` predeterminadas. Un papel se decide solo a partir del árbol
-+           sintáctico, así que está presente a profundidad tokenizada, y es `Unset` en un token
-+           que no es ni un término ni un tipo.
+% 0 2 0 0b53cdd4e06d0cdc19a0b9f4317b773e
 
-@ 2 6 0 061b458507ba5f9b1e08722c9beb2272
-+       Sus `#features` son las características del lenguaje bajo las que está escrito el código
-+       fuente, que deciden qué lee el analizador como modificador: `consume` y `update` son
-+       modificadores solo con la comprobación de capturas, `erased` con `erasedDefinitions` y
-+       `tracked` con `modularity`. Esas tres características son las predeterminadas; una
-+       herramienta que conoce la configuración de una compilación sobrescribe `features` con
-+       ella. Cuando hay una `#compilation`, las características se leen en su lugar de las
-+       opciones `-language:` que hay entre sus argumentos.
+@ 0 1 0 105b2ed4568cda2e0a0a203299004c69
++       label Una paleta de iridescence, con los dos colores que tiene toda paleta
 
-@ 1 8 0 017a3e2ea7111e9d19a978d5a161fe7b
-+   entry .features   las características del lenguaje bajo las que se considera escrito el código fuente de forma predeterminada
-+       `experimental.captureChecking`, `experimental.erasedDefinitions` y
-+       `experimental.modularity`, tal como las nombra `-language:`: el valor de
-+       `Highlight#features` a menos que se sobrescriba.
-+   entry #features   las características del lenguaje que se le indican al analizador, tal como las nombra `-language:`
-+       Deciden qué modificadores blandos lee el analizador como modificadores.
-+       `Highlight.features` de forma predeterminada; no se consulta cuando hay una
-+       `#compilation`, cuyas opciones `-language:` son las que se usan.
-
-@ 0 7 0 1e4d7382f01120c20f41690a22740ba0
-+   entry #lineClass   el given que permite `class="line"` y `class="amok"` en los elementos
-+   entry #classes   las clases CSS de un token: su acento, y su papel si lo tiene
-+       `classes(accent, role)` es una `ClassList` con el nombre en minúsculas del acento
-+       (`keyword`, `term`, `typal`, …) y, para un identificador de término o de tipo,
-+       `binding`, `usage` o `capture`.
-+   entry #element   un token como `<code class="…">text</code>`
-+       `element(accent, role, text)` es el elemento `code` con `#classes` como atributo de
-+       clase y el texto del token como contenido.
+@ 0 1 0 00b2ffb0b7986b001954e5889bd9062f
++       label Un color por acento

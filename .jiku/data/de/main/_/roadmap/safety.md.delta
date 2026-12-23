@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 10388129bce90b1a079f5439ab01ace7
++ Jede Bibliothek wird mit Separation-Checking geprüft, und etwa dreißig Tests und Benchmarks steigen
++ aus, jeweils mit einem genannten Grund. Jeder Notausgang in den Bibliotheken trägt ein Tag, das seine
++ Ursache nennt, und der Build weist in jeder Datei einen neuen zurück. Fehler-Handler sind geteilte
++ Capabilities, was die größte einzelne Ursache von Notausgängen beseitigt hat, und keine Testsuite
++ braucht einen, um ihren Harness zu steuern. Flare zählt jedes unsichere Konstrukt in den Quellen und
++ verzeichnet die Zahl mit jedem Commit, sodass der Trend Teil der Geschichte des Repositorys ist.

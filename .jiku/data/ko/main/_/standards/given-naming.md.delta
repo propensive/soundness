@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 1bb66559b0e5080001fe24f7d428b6c5
++ 선택 패키지는 그 멤버가 채우는 역할을 따라 이름을 짓습니다. 복수형 가산 명사(`strategies`,
++ `stdios`, `filesystemBackends`, `probates`)나 불가산 명사(`formatting`, `highlighting`, `logging`)입니다.
++ 단수형 가산 명사는 결코 쓰지 않습니다. `blockCipherMode`가 아니라 `blockCipherModes`입니다. 계열
++ 이름은 전역적입니다. 서로 다른 라이브러리의 같은 이름 블록이 `soundness` 우산 패키지에서 합쳐지므로,
++ 한 계열은 어디서나 하나의 역할을 뜻해야 합니다.
+
+@ 0 1 0 01041941986fef6b0ea0871cd677f35f
++ row  `dateEndianness`  전부

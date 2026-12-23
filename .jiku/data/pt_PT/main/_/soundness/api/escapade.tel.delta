@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0f774635b5168b6010ba25553754a8c0
++         `Teletype.Builder().build`, `append` acrescenta um `Teletype`, um `Text` (sem estilo) ou um
++         `Char`, e o resultado é comprimido em sequências onde isso ajuda. Hyperlinks e inserções
++         são deslocados para as suas novas posições à medida que os pedaços são acrescentados.

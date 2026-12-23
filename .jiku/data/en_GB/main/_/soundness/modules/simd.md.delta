@@ -1,30 +1,5 @@
 jiku 2 language
 
-@ 0 1 0 1f41fe5805325b6c1b0ec06ab137323b
-+ that type gives. So the bytes of a text can be totalled as ints, and the total does not wrap at
-
-@ 0 1 0 08819c849fda1a981543a784a1fdad0d
-+ Those are the only conversions: of an element, a neighbour or an index as it is loaded, and of
-
-@ 0 1 0 18368a483264e55b017ff5c3b8de02f9
-+ `earlier` and `later` give the neighbours of an element: the element of the same collection
-
-! Where there is no neighbor, because it would be before the first element of the loop or
-! after its last, the neighbor is nought. So the first of the `steps` is the first reading
 @ 0 2 0 042a1cb8a879975f1d37867220735c88
 + Where there is no neighbour, because it would be before the first element of the loop or
-+ after its last, the neighbour is nought. So the first of the `steps` is the first reading
-
-@ 0 3 0 082784e02837936204e9e31ac4cc8e0c
-+ Only an element of a collection has neighbours, so `x.earlier(1) + 1` is written, and not
-+ `(x + 1).earlier(1)`. A collection whose neighbours are read cannot be stored into by the
-+ same loop, since a neighbour which had already been written over would no longer be the
-
-@ 0 1 0 1122954ed286eb691e933b0387434a01
-+ element is converted as it is loaded, as any other is, so the shorts above are totalled as
-
-@ 0 1 0 063673a1beb7fc870c351ba697a337da
-+ elements have no neighbours to read and are not taken in groups.
-
-@ 0 1 0 02e3f6abbf18d6ba027b9c3d70929399
-+ row  `earlier`, `later`  an element and a distance  the lane of its neighbours
++ after its last, the neighbour is zero. So the first of the `steps` is the first reading

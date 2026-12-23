@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 115e29b565c941210e4703e06158cfe2
++   entry .englishHyphenation   bahasa Inggris Amerika, dari pola hyph-utf8 CTAN dan daftar pengecualian TeX
++       Diurai dari `polysyllabic/hyph-en-us.tex`, yang dibundel di classpath dan didistribusikan
++       ulang apa adanya di bawah lisensi FSF all-permissive yang tercantum di header-nya, saat given
++       itu pertama kali digunakan. Ia membawa pengecualian yang disertakan TeX, sehingga `associate`
++       dipenggal sebagai `as-so-ciate` dan `table` sebagai `ta-ble`, padahal pola saja tidak akan
++       melakukannya. Jika berkas bundel itu tidak ada di classpath, given itu memicu panic.

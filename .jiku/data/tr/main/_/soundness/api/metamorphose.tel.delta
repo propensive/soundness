@@ -1,3 +1,8 @@
 jiku 2 language
 
-% 2 1 0 07ae66b157a39faa1e977c8bcb3139f9
+@ 0 5 0 0afe3806cf041b70098ab8f3254a487b
++       Case class yapıcısı `Permutation(factoradic)`, denetim yapmadan sayısından bir permütasyon oluşturur,
++       çünkü negatif olmayan her faktoradik bir permütasyondur.
++   entry .bySize   `n` öğenin her permütasyonu, faktoradik sayılarının sırasıyla
++       Birim permütasyondan (`Factoradic(0)`) tersine çevirmeye (`Factoradic(n! - 1)`) kadar tüm `n!`
++       permütasyonun bir `Chain`'i. Tembeldir, ancak yalnızca küçük bir `n` için sonuna kadar okunabilir.

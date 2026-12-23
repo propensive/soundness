@@ -1,0 +1,6 @@
+jiku 2 language
+
+% 0 1 0 1cd51e62859cd51e14d77485a7ee9cca
+
+@ 0 2 0 05819e01179ac786024dd3ddaaf10280
++ Cari setiap galat menurut kuncinya (`errors(key)`) untuk menangani setiap galat secara tersendiri.

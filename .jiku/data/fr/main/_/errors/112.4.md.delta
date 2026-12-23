@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0f8ec1c522bad53a0083ed3a490a8cc0
++ Levée à la compilation par la macro `rpc` d'Obligatory lorsqu'aucune instance contextuelle de
++ `Monitor` n'est disponible.

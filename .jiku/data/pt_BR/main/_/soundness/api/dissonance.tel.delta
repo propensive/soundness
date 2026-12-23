@@ -1,38 +1,23 @@
 jiku 2 language
 
-% 0 2 0 07c59ad16b99028d10439249a7a8a7d3
+@ 0 3 0 14acbd2ae32c8077152c3f25c281c114
++     Cada edição que o algoritmo faz contém seu elemento, então o resultado é um `Diff[element] & Retained`:
++     ele pode ser renderizado como um `Redraft`, e `kept` lê diretamente os valores de suas edições. Os
++     elementos precisam ser `Discernible`, ou de qualquer tipo quando a comparação é dada.
 
-% 0 2 0 0f469184f8912c5f00f8065155b983f2
+@ 0 6 0 12cee67aee99deed1fcd739fd8c26369
++ entry .Retained   a prova em nível de tipo de que cada edição de um diff carrega seu elemento
++     `Retained` é um refinamento, `Any { type Retain = true }`, que marca um `Diff.Edit` ou um
++     `Diff` cujos valores se sabe estarem presentes. `diff` e `Redraft#resolve` retornam um
++     `Diff[element] & Retained`; um diff lido do formato do unix, ou construído à mão, não. Por
++     ser um refinamento e não um trait, a marca não custa nada em tempo de execução: um
++     `Diff.Edit[Text] & Retained` é um `Diff.Edit` como qualquer outro.
 
-@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
-+         Erro `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Lançado por
-+         `Diff.aggregable` (`read[Diff[Text]]`) para uma linha de comando cujos intervalos não são
-+         números, ou que nem sequer é um comando. Um intervalo malformado aborta a leitura; uma
-+         linha de comando não reconhecida é lançada e depois ignorada, então, sob uma tática que
-+         se recupera, o restante do diff ainda é lido.
-+     entry #lineNo   o número da linha, contando a partir de 1, da linha que não pôde ser lida
-+     entry #line     o texto da linha que não pôde ser lida
-+   entry #edits     as edições, na ordem em que se aplicam
-+   entry #size      o número de inserções e remoções, sem contar os elementos inalterados
-+       Zero exatamente quando as duas sequências eram iguais.
-+   entry .flip      o diff inverso, que transforma a sequência da direita de volta na da esquerda
-+       Cada `Ins` se torna um `Del` e cada `Del` um `Ins`, e as posições de cada `Par` são
-+       trocadas. É um par de extensões. Em um `Diff[element] & Retained`, como o resultado de
-+       `diff`, cada edição carrega o seu valor, de modo que o resultado é um
-+       `Diff[element] & Retained` que leva a sequência da direita de volta à da esquerda. Em
-+       qualquer outro `Diff[element]`, uma remoção pode não ter valor, e então o tipo do elemento
-+       se torna `Optional[element]`.
-+   entry #map       aplica uma função ao elemento de cada edição
-+       As posições são mantidas; uma edição sem valor continua sem valor. O resultado é um `Diff`
-+       simples, e não um `Retained`: marque-o de novo com `retained` se cada edição ainda carrega
-+       seu valor.
-+   entry #patch     aplica o diff à sequência original, dando o destino
-
-@ 0 5 0 05316e6bb98708b8019a1da760134319
-+         `diff.patch(original)` percorre as edições sobre uma `Sequence` dos elementos originais: as
-+         inserções são tiradas do diff, as remoções pulam um elemento, e os elementos inalterados
-+         são mantidos. Retorna uma `Chain`. Para um `Par` com valor, um segundo argumento opcional
-+         `update(fromDiff, fromOriginal)` escolhe o que é emitido; por padrão, é o próprio valor
-+         do diff, e, para um `Par` sem valor, como em um diff analisado, é o do original.
-
-% 0 2 0 1c83d9d8575230c81dd3d0c06d93f7fb
+@ 0 7 0 026352edecc72e231f86c07e4392c67d
++ entry .evolve   acompanha elementos ao longo de uma série de versões, identificando cada um em todas elas
++     `evolve(versions)` calcula o diff de cada versão contra a seguinte e funde os resultados em uma
++     única `Evolution`: uma única sequência de átomos, cada um um elemento com o conjunto de versões
++     em que está presente. Um elemento que desaparece e depois retorna é reconhecido como o mesmo
++     átomo onde os diffs o permitem. A comparação opcional `similar` faz de cada passo um diff
++     alinhado (`Diff#rdiff`), de modo que um elemento modificado continua seu átomo em vez de começar
++     um novo. O tipo do elemento precisa de uma `ClassTag` e de uma instância de `Discernible`.

@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 27 0 0246d321a74a9f3d01117ffcf7713463
++   entry #options   sınıfların Soundness'ın kendi seçeneklerinin ötesinde derlendiği derleyici seçenekleri
++       Yeniden derleme tüm sınıf yolu için tek bir seçenek kümesiyle çalışır: Soundness'ın
++       kendisinin derlendiği, yerleşik olan seçenekler ve ardından bunlar. Bir birimin
++       yakalama denetiminden geçip geçmediği TASTy'sinden okunur ve belirtilmesi gerekmez.
++   entry #keep   yansıtmanın ulaştığı, bütün olarak tutulacak sınıfların kalıpları
++       Eşleşen bir sınıf örneklenmiş kabul edilir ve onun her üyesi, bu üyelerin
++       ulaştığı her şeyle birlikte tutulur. Çalışma zamanında adıyla bulunan bir sınıfın ihtiyacı budur: argümanı
++       sabit olmayan bir `Class.forName` ile yüklenen ya da bir kaynak olarak okunan bir sınıf.
++   entry #pin   birimleri olduğu gibi kopyalanan üst düzey sınıfların kalıpları
++       Eşleşen bir birim yeniden derlenmez. Sınıfları bütün olarak kopyalanır ve
++       bayt kodlarının yeniden derlenen sınıflarda adlandırdığı her şey tutulur. Çözümlemenin yanlış anladığı
++       bir birimi aşmanın yolu budur ve küçültücünün yeniden derlenemeyen bir birimle
++       kendiliğinden yaptığı da budur.
++   entry #services   bir `META-INF/services` dosyasının adlandırdığı her gerçekleştirimin bir giriş noktası olup olmadığı
++       Değiştirilmedikçe `true`'dur. Dosyalar sınıf yolu boyunca birleştirilir ve
++       tutulan gerçekleştirimlerle yazılır; `false` ile bir gerçekleştirim yalnızca
++       başka bir şey ona ulaşıyorsa tutulur.
++   entry #fine   TASTy'si olmayan bir kütüphanenin sınıf sınıf alınıp alınmadığı
++       Scala'dan bir kütüphane her zaman sınıf sınıf alınır. Java ya da Kotlin'den, TASTy'si olmayan bir kütüphane
++       ise bir sınıfına ulaşılır ulaşılmaz bütün olarak alınır, çünkü böyle bir kütüphane
++       kendi sınıflarını adıyla yükleyebilir; `fine` ile o da sınıf sınıf alınır.
++   entry #apply   bir sınıf yolunun kapalı dünyasını bir dizine yazar ve yapılanları bildirir
++       Tutulan herhangi bir şey kaldırılmış bir şeye başvuruyorsa ya da bir birim ne yeniden
++       derlenebiliyor ne de sabitlenebiliyorsa `Unsound` nedeniyle, küçültücünün kendisi başarısız olursa
++       `Failed` nedeniyle `Shrink.Error` bildirir. Sınıf yolunun bir sınıfı olmayan bir giriş noktası
++       boş bir sonuç değil, bir sorundur.
++   entry .Report   bir sınıf yolunu küçültmenin yaptıkları, sayılarla

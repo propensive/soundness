@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 4 0 10381cd0a4e431a4053daddd607f2958
++ Interpolator regex `r"…"` mengurai pola pada waktu kompilasi. Ketika parser tidak dapat menerima
++ input, ia melempar `Regex.Error` yang membawa `index` karakter tempat masalah terdeteksi dan
++ sebuah `Reason` yang menjelaskan apa yang diharapkan. Pesan yang dikonstruksi adalah `the regular

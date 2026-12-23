@@ -1,0 +1,9 @@
+jiku 2 language
+
+% 0 1 0 035b00de3f7f360d1034608b0490cff8
+
+@ 0 4 0 06ea75ee1f8d21a005865c4844d22a41
++   entry .showable   복소수를 `1 + 3ℐ`로 보임, 0인 부분은 생략
++       `Showable`, `Zeroic`, `Discernible`, 자기 자신과 `Commensurable`, `Negatable`인 모든 구성 요소에 대한
++       인라인 given입니다. 허수부가 0이면 실수부만 보이고, 실수부가 0이면 `3ℐ`를 보이며,
++       음의 허수부는 빼기로 씁니다: `1 - 3ℐ`.

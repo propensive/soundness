@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 3 0 061f4b5db43f26620f8bb2e80f35d5ad
++     Pustaka ini adalah satu set sumber `monotonous.core`, yang dikompilasi untuk JVM, Scala.js,
++     dan Scala Native. Semuanya diekspor ke payung `soundness`, dan paket `alphabets` serta
++     `performanceTuning`-nya bergabung dengan paket milik payung itu sendiri.
+
+@ 0 23 0 1010c495b574fb4b08a0ac628624c26b
++   entry .serialization     mengalirkan byte melalui sebuah alfabet sebagai tahap, menghasilkan teks
++       Given `Ductile` yang memungkinkan `via(alphabet)` menserialisasi `Stream[Data] over Credit`
++       menjadi `Stream[Text] over Credit`. Permintaan diterjemahkan dengan aritmetika basis yang
++       eksak, sehingga permintaan hilir untuk 1024 karakter heksadesimal meminta 512 byte ke
++       hulu; padding, jika alfabet memilikinya, ditulis ketika stream berakhir.
++   entry .deserialization   mengalirkan teks melalui sebuah alfabet sebagai tahap, menghasilkan byte
++       Given `Ductile` yang memungkinkan `via(alphabet)` mendeserialisasi
++       `Stream[Text] over Credit` menjadi `Stream[Data] over Credit`. Ia memerlukan
++       `Tactic[Serialization.Error]`, yang dimunculkan untuk karakter yang tidak ada di alfabet,
++       dan instans itu menangkap taktik tersebut. Grup dan padding yang terbelah di antara chunk
++       dibawa ke chunk berikutnya.
++   entry .apply        `Alphabet("…", padding)`: alfabet dari literal string, dengan ukuran dan karakternya diperiksa pada waktu kompilasi
++       Argumen ketiga memberikan `#tolerance`. Pengodean diambil dari tipe yang diharapkan, atau
++       ditulis sebagai `Alphabet[Hex]("…", false)`.
++   entry #chars        karakter pengodean dalam urutan nilai, lalu karakter padding jika ada
++   entry #bits         bit yang dibawa setiap karakter, dari pengodeannya: 4 untuk `Hex`, 6 untuk `Base64`
++   entry #padding      apakah output dilengkapi hingga satu grup utuh dengan karakter terakhir dari `#chars`
++   entry #tolerance    karakter tambahan yang diterima saat deserialisasi, dipetakan ke nilai yang diwakilinya
++       Kosong untuk alfabet yang ketat. Untuk alfabet yang toleran, biasanya invers dari alfabet
++       ketat dengan huruf besar-kecil yang lain, seperti milik `hexUpperCase` adalah
++       `hexStrictLowerCase.inverse`.
++   entry #apply        karakter untuk sebuah nilai, dimulai dari nol
++   entry #invert       nilai sebuah karakter, atau `Serialization.Error` pada posisi yang diberikan
++       `alphabet.invert(position, char)` mencari karakter itu di `#inversions`; karakter tanpa
++       nilai memunculkan `Serialization.Error(position, char)`, sehingga ia memerlukan
+
+@ 0 32 0 1dd4a0833c594f5811ba2668c198589a
++   entry .binaryStandard               biner: `0` dan `1`
++   entry .quaternaryStandard           basis empat: `0123`
++   entry .quaternaryDnaNucleotide      basis empat sebagai nukleotida DNA: `ATCG`
++   entry .octalStandard                oktal: digit `0` hingga `7`, tanpa padding
++   entry .hexStrictUpperCase           heksadesimal dalam huruf besar, hanya membaca huruf besar
++   entry .hexStrictLowerCase           heksadesimal dalam huruf kecil, hanya membaca huruf kecil
++   entry .hexUpperCase                 heksadesimal dalam huruf besar, membaca huruf besar maupun kecil
++   entry .hexLowerCase                 heksadesimal dalam huruf kecil, membaca huruf besar maupun kecil
++   entry .hexBioctal                   heksadesimal "bioctal", dengan digit `01234567` dan huruf `cjzwfsbv`
++   entry .base32StrictUpperCase        Base32 RFC 4648 dalam huruf besar, dengan padding, hanya membaca huruf besar
++   entry .base32StrictLowerCase        Base32 RFC 4648 dalam huruf kecil, dengan padding, hanya membaca huruf kecil
++   entry .base32UpperCase              Base32 RFC 4648 dalam huruf besar, dengan padding, membaca huruf besar maupun kecil
++   entry .base32LowerCase              Base32 RFC 4648 dalam huruf kecil, dengan padding, membaca huruf besar maupun kecil
++   entry .base32ExtendedHexUpperCase   "base32hex" RFC 4648 (`0`–`9`, `A`–`V`) dalam huruf besar, dengan padding
++       Menulis huruf besar, dan membaca huruf besar maupun kecil.
++   entry .base32ExtendedHexLowerCase   "base32hex" RFC 4648 (`0`–`9`, `a`–`v`) dalam huruf kecil, dengan padding
++       Menulis huruf kecil, dan membaca huruf besar maupun kecil.
++   entry .base32ZBase32                z-base-32, urutan yang berorientasi pada manusia, dengan padding
++   entry .base32ZBase32Unpadded        z-base-32, tanpa padding
++   entry .base32Geohash                alfabet Geohash, tanpa padding
++   entry .base32WordSafe               alfabet word-safe, yang menghindari terbentuknya kata, tanpa padding
++   entry .base32Crockford              Base32 milik Crockford, tanpa padding, membaca `O` sebagai `0`, `I` dan `L` sebagai `1`, serta huruf besar maupun kecil
++   entry .base64Standard               Base64 RFC 4648, dengan `+` dan `/`, diberi padding `=`
++   entry .base64Unpadded               Base64 RFC 4648, dengan `+` dan `/`, tanpa padding
++   entry .base64Url                    Base64 yang aman untuk URL dan nama berkas, dengan `-` dan `_`, tanpa padding
++   entry .base64Xml                    Base64 untuk nama XML, dengan `+` dan `-`, diberi padding `.`
++   entry .base64Imap                   Base64 termodifikasi untuk nama kotak surat IMAP, dengan `+` dan `,`, tanpa padding
++   entry .base64Yui                    Base64 milik pustaka YUI, dengan `.` dan `_`, tanpa padding
++   entry .base64Radix64                Radix-64 milik OpenPGP, alfabet standar, diberi padding `=`
++   entry .base64Bcrypt                 Base64 milik bcrypt, dengan `.` dan `/` di depan, tanpa padding
++   entry .base64Sasl                   Base64 milik SASL, dengan `+` dan `,`, tanpa padding
++   entry .base64Uuencoding             karakter uuencoding, sebuah backtick lalu `!` hingga `_`, tanpa padding

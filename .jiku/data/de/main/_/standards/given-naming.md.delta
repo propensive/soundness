@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 1bb66559b0e5080001fe24f7d428b6c5
++ Ein Auswahlpaket wird nach der Rolle benannt, die seine Member ausfüllen: ein zählbares
++ Substantiv im Plural (`strategies`, `stdios`, `filesystemBackends`, `probates`) oder ein
++ Massennomen (`formatting`, `highlighting`, `logging`). Nie ein zählbares Substantiv im Singular:
++ `blockCipherModes`, nicht `blockCipherMode`. Familiennamen sind global — gleichnamige Blöcke
++ aus verschiedenen Bibliotheken verschmelzen im Umbrella `soundness` —, also muss eine Familie
++ überall dieselbe Rolle bedeuten.
+
+@ 0 1 0 01041941986fef6b0ea0871cd677f35f
++ row  `dateEndianness`  alle

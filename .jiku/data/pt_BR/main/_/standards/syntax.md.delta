@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 7 0 0abbde18157828940eb9d60fe20a734b
++ Nada nas convenções mudou com a mudança; o documento foi
++ generalizado para reger qualquer projeto que o adote, e não
++ especificamente o Soundness. Um projeto fixa dois parâmetros — o texto exato do
++ seu cabeçalho de licença (e, portanto, seu comprimento em linhas) e, opcionalmente, o nome
++ do seu pacote guarda-chuva de reexportação — e todas as outras convenções se aplicam
++ sem alteração. Ambos são fornecidos ao verificador como opções; veja o
++ [README do Consequent](https://github.com/propensive/consequent#options).
+
+@ 0 6 0 0bc09a512bed20af14b9ea2016bc6939
++ column  Antes
++ column  Agora
++ row  `SN-799`  `F1` — comentário de bloco do cabeçalho de licença
++ row  `SN-230`  `F4` — comprimento de linha
++ row  `SN-302`  `L1` — regras de import de nível superior
++ row  `SN-742`  `L4` — reexportações do guarda-chuva
+
+@ 0 3 0 19f352427582abfd0617ee5f59f8674a
++ O plugin que aplica este padrão era `lib/decorum` neste repositório.
++ Agora ele é publicado separadamente como `dev.propensive:flare-plugin`
++ e aplicado por meio de `flareToolchain` em `build.mill`.

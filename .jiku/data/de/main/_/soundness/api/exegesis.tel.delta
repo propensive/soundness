@@ -1,126 +1,23 @@
 jiku 2 language
 
-@ 0 8 0 062f4e0bcaa65c6208cd34d65369f575
-+     Das Vokabular des Protokolls ist als gewöhnliche Case-Klassen und Enums in `object Lsp`
-+     modelliert – `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`, `Lsp.CompletionList`,
-+     `Lsp.ServerCapabilities` und die übrigen –, jede mit einem abgeleiteten JSON-Codec, sodass
-+     ein Handler typisierte Werte entgegennimmt und typisierte Werte zurückgibt und nie JSON von
-+     Hand zusammensetzt. Die Übertragungsschnittstelle selbst besteht aus sieben `@rpc`-Traits in
-+     `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace`
-+     und `Resolve`), vereinigt im Trait `Lsp`; `Lsp.Dispatch` macht aus jeder Implementierung
-+     davon einen JSON-RPC-Dispatcher, und `Lsp.Connection` hält für jedes den generierten
-+     Client-Proxy.
+@ 0 7 0 1d8f2af822f651a410839a378c951a52
++         Die Hälfte des Protokolls vom Server zum Client, wie der Server sie aufruft: Ein Handler
++         erreicht sie als `client` und sendet `publishDiagnostics`, `showMessage`, `logMessage`,
++         `telemetry`, `logTrace`, `progress` oder `cancelRequest`. Nur Benachrichtigungen sind
++         zugänglich, nie Anfragen: Ein Handler läuft auf dem Thread, der die Nachrichten des Editors
++         liest, sodass ein darin abgewarteter Hin- und Rückweg auf eine Antwort warten würde, die dieser
++         Thread lesen muss, und blockierte. Ein Server, der die Antwort des Editors auf etwas braucht,
++         fragt in `ready` und liest das Ergebnis, wenn die Benachrichtigung des Editors eintrifft.
 
-@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
-+     - `exegesis.core` – alles oben Genannte: `Lsp`, die sieben Übertragungs-Traits,
-+       `Lsp.Sessional`, `rewrite` und `upstream`. Nur JVM (sie hängt von `obligatory.json` ab, das
-+       keinen Scala.js-Build hat).
-+     - `exegesis.demo` – `DemoLspServer` und `DemoLspProxy`, zwei vollständige Programme im
-+       Idiom des residenten Daemons (`cli`/`execute` von ethereal), das eine ein minimaler
-+       Language Server, das andere ein Proxy, der den durch seine Argumente benannten Server
-+       startet.
+@ 0 7 0 07a48bec06ffdfe41098917feac1c38e
++         Fehler `↯/s.114.1`: _the LSP operation failed because `reason`_, nach Grund nummeriert
++         (114.1.1 für `Parse` bis 114.1.11 für `Unstarted`). Jeder `Reason` trägt den
++         JSON-RPC-Übertragungscode, den das Protokoll ihm zuweist: `Parse` −32700,
++         `InvalidRequest` −32600, `MethodNotFound` −32601, `InvalidParams` −32602, `Internal`
++         −32603, `ServerNotInitialized` −32002, `RequestCancelled` −32800, `ContentModified`
++         −32801, `ServerCancelled` −32802, `RequestFailed` −32803 und `Unstarted` −32000, der
++         eigene dieser Bibliothek, für einen Server-Unterprozess, der nicht starten konnte.
 
-@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
-+     `Lsp`, `rewrite` und `upstream` werden in das `soundness`-Umbrella
-+     exportiert. Die Übertragungs-Traits und die Demos nicht; sie werden mit `import exegesis.*`
-+     erreicht. Die givens, die eine Sitzung braucht – `Lsp.Listener.quiet`, `Lsp.Observer.silent`
-+     und `Lsp.Server.sessional` –, liegen in den Begleitobjekten ihrer Subjekte, sodass keines davon
-+     namentlich importiert wird; ein eigener Listener oder Observer wird als lokales `given`
-+     gebunden und hat Vorrang vor ihnen.
-
-% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
-
-@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
-+       `Lsp` sind zwei Dinge, die sich einen Namen teilen. Als **Trait** ist es die vollständige
-+       Übertragungsschnittstelle des Language Server Protocol – die Vereinigung der sieben Traits
-+       von `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`,
-+       `Workspace` und `Resolve`), gemischt mit dem `JsonRpc` von obligatory und mit `#Origin`
-+       auf `Lsp.Client` festgelegt –, die die Sitzung von `Lsp.listen` implementiert und
-+       `Lsp.Dispatch` bedient. Eine eigene Implementierung ist möglich (`dispatcher` leitet sie
-+       weiter), doch die Registrierungs-API ist der vorgesehene Weg, einen Server zu bauen.
-
-@ 0 7 0 19161085497950a9168c58ec73603692
-+         Die Standardausgabe eines Servers ist die Leitung, daher kann er kein Protokoll dessen
-+         ausgeben, was er austauscht; ein Observer sieht stattdessen jede Nachricht, als den
-+         JSON-Rumpf, in dem sie transportiert wurde – eingehend vor dem Parsen, sodass auch eine
-+         Nachricht beobachtet wird, deren Dekodierung scheitert, und ausgehend vor dem Framing,
-+         sodass sich beide Richtungen gleich lesen. `listen`, `proxy` und `Lsp.Sessional` nehmen
-+         einen entgegen. Beide Methoden sind abstrakt, und der Observer wird gleichzeitig aus
-+         der Schreib- und der Leseaufgabe aufgerufen, daher muss eine Implementierung aus zwei
-+         Threads sicher aufrufbar sein.
-
-@ 0 7 0 175ed90b003d164707c91c3bb3a7676d
-+         `Observer.Silent` ist die Vorgabe, und `Observer.silent` stellt ihn einer Sitzung als
-+         Kontextwert bereit.
-+     entry .Silent   der Observer, der nichts tut, als reiner Wert
-+     entry .silent   das Given, das `Silent` einem `Lsp.Sessional` bereitstellt; im impliziten Geltungsbereich
-+     entry #received   wird mit jeder von der Leitung gelesenen Nachricht aufgerufen, vor dem Parsen
-+     entry #sent   wird mit jeder geschriebenen Nachricht als ihrem kodierten Rumpf aufgerufen, vor dem Framing
-+   entry .Listener   was ein Client mit den Nachrichten tut, die ein Server unaufgefordert sendet
-
-% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
-
-@ 0 12 0 1e7543d04ba595e50150d02b6105926f
-+     entry .apply   ein als Unterprozess gestarteter Server: `Lsp.Server(command)`
-+     entry .streams   ein Server, der bereits hinter einem Eingabe- und einem Ausgabe-Stream läuft
-+         Welcher Stream welcher ist, gilt aus Sicht dieses Prozesses: `input` ist, was der
-+         Server schreibt, `output`, was er liest.
-+     entry .sessional   das Given, das eine Sitzung mit einem `Server` öffnet; im impliziten Geltungsbereich
-+         Ein `Lsp.Sessional`, aus dem Kontext gebaut: Es braucht einen `Monitor`, eine `Probate`,
-+         `Diagnostics`, ein `WorkingDirectory` und ein `Environment` (zum Starten eines
-+         Unterprozesses), eine `Tactic[Lsp.Error]` sowie einen `Listener^` und einen
-+         `Observer^` – den stillen und den schweigsamen, sofern kein eigenes Given im Geltungsbereich ist.
-+         Ein Listener oder Observer wird bereitgestellt, indem man ihn als Given bindet, nie
-+         indem man ihn übergibt: Eine Instanz, die den Monitor der Sitzung erfasst, ließe sich an
-+         der Verwendungsstelle nicht an einen Namen binden.
-+   entry .proxy   bedient einen Editor über stdio und leitet dabei alles an einen Upstream-Server weiter
-
-@ 0 6 0 1e5b1865a9f9f76d0a424715531a3d50
-+         Die Übertragungsmethoden – `` `textDocument/publishDiagnostics` ``,
-+         `` `window/showMessage` ``, `` `window/logMessage` ``, `` `telemetry/event` ``,
-+         `` `$/logTrace` ``, `` `$/progress` `` und `` `$/cancelRequest` `` – sind die
-+         `@rpc`-Schnittstelle, die der generierte Proxy implementiert; die benannten Methoden
-+         umhüllen sie mit den üblichen Vorgaben (keine Version, Stufen `Info` und `Log`, kein
-+         ausführlicher Trace). Ein Client, der diese Nachrichten *empfängt* – der Leser von
-+         `Lsp.Sessional` –, verteilt denselben Trait an einen `Lsp.Listener`.
-
-@ 0 20 0 082983f3e1fb9bc40805c2d9b820d337
-+     entry #Origin   das entfernte Ende der Verbindung: `Lsp`
-+     entry #lifecycle   der generierte Client für `Lsp.Protocol.Lifecycle`: initialize, shutdown und Dokumentsynchronisation
-+     entry #language   der generierte Client für `Lsp.Protocol.Language`: completion, hover, definition und die übrigen
-+     entry #navigation   der generierte Client für `Lsp.Protocol.Navigation`: declaration, folding, links, colours
-+     entry #editing   der generierte Client für `Lsp.Protocol.Editing`: Bereichs- und On-Type-Formatierung, Hierarchien
-+     entry #advanced   der generierte Client für `Lsp.Protocol.Advanced`: semantische Tokens, Inlay-Hinweise, Diagnosen
-+     entry #workspace   der generierte Client für `Lsp.Protocol.Workspace`: Symbole, Befehle, Dateioperationen
-+     entry #resolve   der generierte Client für `Lsp.Protocol.Resolve`: die `*/resolve`-Anfragen
-+     entry #send   sendet eine Nachricht genau wie angegeben, ohne eine Id zu erzeugen oder auf eine Antwort zu warten
-+         Die rohe Nahtstelle, über die ein Proxy weiterleitet, sodass die eigenen Ids des
-+         Editors und die Methoden, die diese Bibliothek nicht modelliert, unverändert passieren.
-+     entry #initialize   der Handshake: sendet `initialize` und gibt die Capabilities des Servers zurück
-+         `initialize(root, name, version, folders, capabilities)`: alle optional; der Client
-+         meldet sich als `soundness` ohne Version und ohne Capabilities, sofern nicht anders
-+         angegeben, und die Antwort des Servers ist ein `InitializeResult`. Lassen Sie
-+         `#initialized` folgen.
-+     entry #initialized   teilt dem Server mit, dass der Handshake abgeschlossen ist
-+     entry #shutdown   bittet den Server, sich herunterzufahren, und wartet auf seine Bestätigung
-+     entry #exit   weist den Server an, sich zu beenden; die Benachrichtigung, die einen wohlerzogenen Server beendet
-+     entry #open   teilt dem Server mit, dass ein Dokument geöffnet ist, mit seiner Sprache, seinem Text und seiner Version
-
-!         On the client side, `Connection`'s requests raise one for an error response, with the
-!         reason `.reason` recovers from the wire code, and `Lsp.Sessional` raises `Unstarted`
-!         when the server's command cannot be forked. Constructing one needs `Diagnostics` in
-!         scope, as every fulminate error does.
-!     entry .Reason   why the operation failed, each with its JSON-RPC wire `code` and its `number`
-!         The eleven reasons above. `code` is the wire code, `number` the sub-number of error
-!         147.
-!     entry .reason   the reason a wire code names, or `Unset` for a code outside the standard set
-!         The inverse of `Reason#code`, for a client reading an error response; a server may
-!         answer with an implementation-defined code, which `Connection` reports as `Internal`.
-!     entry .communicable   renders a reason as its message, _the request failed_ and the like
-!     entry #reason   why the operation failed
-!     entry #details   the message given when the error was raised, if any
-!     entry #response   the message sent in the error response: the details, or the reason's description
-!   entry .Registry   where a server's handlers are recorded, lent to the block given to `listen`
 @ 0 15 0 1457503de182ef9e18beb7f095bce76a
 +         Auf der Client-Seite lösen die Anfragen von `Connection` bei einer Fehlerantwort einen
 +         aus, mit dem Grund, den `.reason` aus dem Übertragungscode gewinnt, und `Lsp.Sessional`
@@ -129,7 +26,7 @@ jiku 2 language
 +         fulminate-Fehler.
 +     entry .Reason   warum die Operation fehlschlug, jeweils mit seinem JSON-RPC-Übertragungs-`code` und seiner `number`
 +         Die elf obigen Gründe. `code` ist der Übertragungscode, `number` die Unternummer von
-+         Fehler 147.
++         Fehler 114.1.
 +     entry .reason   der Grund, den ein Übertragungscode benennt, oder `Unset` für einen Code außerhalb der Standardmenge
 +         Die Umkehrung von `Reason#code`, für einen Client, der eine Fehlerantwort liest; ein
 +         Server darf mit einem implementierungsdefinierten Code antworten, den `Connection` als
@@ -153,19 +50,6 @@ jiku 2 language
 +         dem Block eine `Lsp.Connection^` und bricht danach beide Aufgaben ab, wobei sie einen
 +         Unterprozess abbricht, statt auf ihn zu warten. Ihr `Self` ist `Lsp.Server` und ihr
 +         `Result` ist `Lsp.Connection^`.
-
-@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
-+         Die Leseaufgabe verteilt, was der Server sendet, an den `Lsp.Listener`, mit dem die
-+         Instanz gebaut wurde: Eine Benachrichtigung, die der Trait `Lsp.Client` modelliert,
-+         erreicht die benannte Methode des Listeners; jede andere Methode ist eine Anfrage, die
-+         der Server an seinen Client richtet, beantwortet von `Listener#request`; eine Antwort
-+         wird der Anfrage zugeordnet, die auf sie wartet. Der Observer sieht jede Nachricht in
-+         beiden Richtungen.
-
-@ 0 3 0 133be69f765669f5011e56bbdc853bfd
-+         Die ambiente Instanz ist das Given `Lsp.Server.sessional`, gebaut aus den Listener- und
-+         Observer-Givens im Geltungsbereich; konstruieren Sie eine explizit nur, um einen
-+         Listener oder Observer als Wert zu übergeben, und binden Sie sie als lokales Given:
 
 % 2 3 0 09c1a470351cf73305dd7bccccc89df3
 
@@ -214,51 +98,3 @@ jiku 2 language
 +     entry #Self   das Subjekt: `Lsp.Server`
 +     entry #Result   was die Sitzung leiht: `Lsp.Connection^`
 +     entry #session   öffnet den Kanal zu einem Server, leiht dem Block eine Verbindung und schließt sie danach
-
-@ 0 44 0 1cd277d2484528701b7410d99573a1ba
-+   entry .Protocol   die Wire-Traits des Protokolls, einer pro JSON-RPC-Dispatcher-Klasse
-+     entry .Lifecycle   der Wire-Trait für die Methoden des Lebenszyklus und der Dokumentsynchronisation
-+         Einer der sieben `@rpc`-Traits, die, in `Lsp` vereinigt, die Übertragungsschnittstelle
-+         bilden; abgetrennt, damit `JsonRpc.serve` und `JsonRpc.proxy` von obligatory pro Trait
-+         eine Klasse handhabbarer Größe generieren. Er deklariert `initialize`, `initialized`,
-+         `shutdown`, `exit`, `textDocument/didOpen`, `textDocument/didChange`,
-+         `textDocument/didSave` und `textDocument/didClose`, jeweils mit den eigenen
-+         Parameternamen und -typen des Protokolls (`textDocument: Lsp.TextDocumentIdentifier` und
-+         so weiter). `Lsp.Connection#lifecycle` ist der dafür generierte Client, und die Sitzung
-+         von `Lsp.listen` implementiert ihn. Nicht in das `soundness`-Umbrella exportiert:
-+         erreichbar mit `import exegesis.*` und nur nötig für einen Server, der von Hand als `Lsp`
-+         geschrieben ist, oder für einen Client, der eine Übertragungsmethode direkt aufruft.
-+     entry .Language   der Wire-Trait für die zentralen Sprachfunktionen
-+         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
-+         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
-+         `textDocument/rename`, `textDocument/codeAction` und `textDocument/signatureHelp`. Siehe
-+         `Lifecycle` dazu, warum die Schnittstelle aufgeteilt ist; `Lsp.Connection#language`
-+         ist sein Client.
-+     entry .Navigation   der Wire-Trait für Navigation, Faltung, Links, Lenses und Farben
-+         `textDocument/declaration`, `textDocument/typeDefinition`,
-+         `textDocument/implementation`, `textDocument/documentHighlight`,
-+         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
-+         `textDocument/codeLens`, `textDocument/documentColor` und
-+         `textDocument/colorPresentation`. `Lsp.Connection#navigation` ist sein Client.
-+     entry .Editing   der Wire-Trait für Bereichs- und On-Type-Formatierung, Vorbereitung des Umbenennens, Speichervorgänge und Hierarchien
-+         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
-+         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
-+         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
-+         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
-+         `typeHierarchy/supertypes` und `typeHierarchy/subtypes`. `Lsp.Connection#editing` ist
-+         sein Client.
-+     entry .Advanced   der Wire-Trait für semantische Tokens, Inlay-Hinweise, Inline-Werte, Moniker und Pull-Diagnosen
-+         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
-+         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
-+         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
-+         und `textDocument/diagnostic`. `Lsp.Connection#advanced` ist sein Client.
-+     entry .Workspace   der Wire-Trait für Workspace-Symbole, Befehle, Konfiguration und Dateioperationen
-+         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
-+         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, die sechs
-+         Methoden `workspace/willCreateFiles`…`workspace/didDeleteFiles` und `$/setTrace`.
-+         `Lsp.Connection#workspace` ist sein Client.
-+     entry .Resolve   der Wire-Trait für die `*/resolve`-Anfragen
-+         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
-+         `documentLink/resolve`, `inlayHint/resolve` und `workspaceSymbol/resolve`. Jede nimmt
-+         das Element selbst als ihre `params` entgegen, kein Objekt mit benannten Feldern, daher
-+         ist der Parameter mit `@bare` markiert. `Lsp.Connection#resolve` ist sein Client.

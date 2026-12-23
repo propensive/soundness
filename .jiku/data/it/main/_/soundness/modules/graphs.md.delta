@@ -1,26 +1,22 @@
 jiku 2 language
 
-@ 0 12 0 0afe35841ad64a751e29b27a4a8f0409
-+ column  Modifica
-+ column  Restituisce
-+ column  Riconoscimento
-+ row  `add(a, b)`  un `Dag`, oppure solleva `Dag.Error`  `linearEdit`
-+ row  `remove(a, b)`  un `Dag`  `linearEdit`
-+ row  `- n`  un `Dag`  `linearScan`
-+ row  `bypass(n)`  un `Dag`  `linearScan`
-+ row  `bypassAll(nodes)`  un `Dag`  `linearScan`
-+ row  `subgraph(nodes)`  un `Dag`  `linearSize`
-+ row  `+ (a -> b)`  un `Digraph`  `linearEdit`
-+ row  `++ other`  un `Digraph`
-+ row  `map(f)`  un `Digraph`
+@ 0 14 0 0b10afec95346bab153a7c3dd73e1f2b
++ column  Interrogazione
++ column  Risponde
++ column  Su un `Dag`
++ row  `sources`  i nodi che non dipendono da nulla, da cui parte una build
++ row  `sinks`  i nodi da cui nulla dipende
++ row  `successors(n)`  le dipendenze di `n`
++ row  `predecessors(n)`  i nodi che dipendono da `n`  richiede `linearScan`
++ row  `reachable(n)`  `n` e tutto ciò da cui dipende, transitivamente
++ row  `descendants(n)`  il sottografo sotto `n`
++ row  `ancestors(n)`  il sottografo che dipende da `n`  richiede `linearScan`
++ row  `lineage(n)`  antenati e discendenti insieme  richiede `linearScan`
++ row  `linearized`  un ordine topologico
++ row  `invert`  il grafo con ogni arco invertito
++ row  `reaches(a, b)`  se `a` dipende da `b`, transitivamente  solo `Topology` congelata
 
-@ 0 3 0 13529cd16b05936e0e93583108681cb8
-+ `add` aggiunge una dipendenza, e `remove` ne toglie una. Ciascuno copia la tabella degli archi del
-+ grafo per modificarne uno, cosa che `linearEdit` riconosce; un grafo che subisce molte modifiche
-+ si scongela in una `Topology` e si modifica sul posto:
-
-% 2 1 0 13a9c8758fd4fef71d126a8bf74b551c
-
-% 3 1 0 097f69bce6b5258416904a73e75943df
-
-% 4 1 0 05d9d50d5f12caee17ca7f8bae73ac1f
+@ 0 2 0 191c8261610bba6b0dd793ae7b426f68
++ `bypass` elimina un nodo e reindirizza ciascuno dei nodi che dipendono da esso verso ciascuna
++ delle sue dipendenze. Ogni cammino attraverso il nodo sopravvive. `-` elimina il nodo e i suoi
++ archi, e con essi i cammini:

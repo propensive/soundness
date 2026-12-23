@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 078e0805fbaa6a451ba838274489fb4c
++ [错误](../../soundness/modules/errors.md)介绍了如何处理失败，[错误处理](../../philosophy/error-handling.md)则解释了为什么它体现在类型中。

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 060476f224d8afbc168c99dfa58db758
++ Correggere il nome della proprietà o il selettore. Gli errori si accumulano: una regola con più
++ difetti li segnala tutti, ed è per questo che il tipo di errore è plurale: `Css.Errors` porta
++ l'elenco.

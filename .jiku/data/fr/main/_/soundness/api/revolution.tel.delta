@@ -1,103 +1,13 @@
 jiku 2 language
 
-@ 0 3 0 144b552fe0e7981b02f7449a8b4705ff
-+     - `revolution.core` — `Manifest`, ses classes de types `Manifest.Encodable` et
-+       `Manifest.Decodable`, et le package `manifestAttributes` ;
-+     - `revolution.semver` — `Semver`, `Compatibility` et l'interpolateur `v"…"`.
+@ 0 4 0 1bf7de2598a98e901edefe5cfdf7ad06
++     `v"1.4.2"` est un `Semver`. Le littéral est analysé selon la même grammaire que
++     `Semver.decodable` pendant la compilation du code, et un littéral mal formé est une erreur de
++     compilation, _the version is not valid_, avec la raison. L'interpolateur n'accepte aucune
++     substitution `$` ; pour une version calculée à l'exécution, décodez un texte avec `as[Semver]`.
 
-% 0 2 0 1041ce2196b935d01673f5acd19743f7
-
-% 0 2 0 08ac1bd720753a770e2d69ee31655aeb
-
-@ 0 4 0 1e33c088238fb2da1a4b342d66d3ff5e
-+     entry #parse
-+       info
-+           décode un texte comme valeur de cet attribut, au moyen de son `Manifest.Decodable`
-+       detail
-+           `MainClass.parse(t"com.example.Main")` est un `Fqcn`. A besoin de l'instance
-+           `Manifest.Decodable` pour le type de la valeur, et de tout ce dont celle-ci a besoin (une
-+           `Tactic[Fqcn.Error]` pour un `Fqcn`).
-
-@ 0 2 0 0cfea9998d32952d1eb564e3da138261
-+     detail
-+         `manifest(MainClass)` est un `Optional[Fqcn]`. A besoin de l'instance `Manifest.Decodable`
-+         pour le type de la valeur.
-
-@ 0 17 0 0791440245f0eca11e5d1701cb286d5f
-+   entry .Encodable
-+     info
-+         une classe de types pour écrire sous forme de texte la valeur d'un attribut de manifeste,
-+         indexée par le nom de l'attribut
-+     detail
-+         Une instance s'écrit `"Main-Class" is Manifest.Encodable of Fqcn` : `Self` est le nom de
-+         l'attribut sous forme de type littéral, et `Topic` est le type de sa valeur.
-
-@ 0 4 0 0dc4e445e51015df1a9435cedfaa6e5e
-+         Le compagnon a une instance pour chaque nom d'attribut, pour chacun des types `Text`,
-+         `Fqcn`, `Semver`, `Boolean` et `List[Text]`, et une pour `Manifest-Version` seul (`Unit`,
-+         toujours écrit `1.0`). Elles couvrent tous les attributs de `manifestAttributes`.
-+     refer revolution.Manifest.Attribute
-+     refer revolution.Manifest.Decodable
-+     entry .manifestVersion
-+       info
-+           écrit `Manifest-Version`, toujours sous la forme `1.0`
-+     entry .text
-+       info
-+           écrit un attribut dont la valeur est un texte
-+     entry .fqcn
-+       info
-+           écrit un attribut dont la valeur est un `Fqcn`
-+     entry .texts
-+       info
-+           écrit un attribut dont la valeur est une liste de textes, avec une espace entre ses
-+           éléments
-+     entry .semver
-+       info
-+           écrit un attribut dont la valeur est un `Semver`, sous forme de son texte SemVer
-+     entry .boolean
-+       info
-+           écrit un attribut dont la valeur est un `Boolean`, sous la forme `true` ou `false`
-+     entry #encode
-+       info
-+           écrit une valeur sous forme du texte de l'attribut
-
-@ 0 12 0 01316baed792374e0aab94449d772210
-+   entry .Decodable
-+     info
-+         une classe de types pour lire le texte d'un attribut de manifeste sous forme de valeur
-+         typée, indexée par le nom de l'attribut
-+     detail
-+         Une instance s'écrit `"Main-Class" is Manifest.Decodable of Fqcn` : `Self` est le nom de
-+         l'attribut sous forme de type littéral, et `Topic` est le type vers lequel son texte se
-+         décode.
-
-@ 2 0 0 012b26de76e0949b03abadb06ea9cd92
-+         Le compagnon a une instance pour chaque nom d'attribut, pour chacun des types `Text`,
-+         `Fqcn` (qui exige une `Tactic[Fqcn.Error]`), `Semver` (qui exige une
-+         `Tactic[Semver.Error]`), `Boolean` et `List[Text]`. `Manifest-Version` n'en a pas ; le lire
-+         au moyen de `Manifest#apply` ne compile donc pas ; `Manifest#entries` contient son texte
-+         quoi qu'il en soit.
-+     refer revolution.Manifest.Attribute
-+     refer revolution.Manifest.Encodable
-+     entry .text
-+       info
-+           lit un attribut dont la valeur est un texte
-+     entry .fqcn
-+       info
-+           lit un attribut sous forme de `Fqcn`, en levant `Fqcn.Error` si ce n'est pas un nom de
-+           classe valide
-+     entry .semver
-+       info
-+           lit un attribut sous forme de `Semver`, en levant `Semver.Error` si ce n'est pas une
-+           version sémantique
-+     entry .boolean
-+       info
-+           lit un attribut sous forme de `Boolean` : `true`, quelle que soit la casse, et `false`
-+           sinon
-+     entry .texts
-+       info
-+           lit un attribut sous forme de liste de textes, découpée à ses espaces
-+     entry #decoded
-+       info
-+           décode le texte de l'attribut vers sa valeur
-+
+@ 0 4 0 1d40c15aa7264277019fea453f8b10a2
++   detail
++       Pas destiné à un usage direct : l'objet abrite la macro
++       qui valide un littéral de version à la compilation.
++   entry .semver   la macro derrière `v"…"` : décode le littéral pendant la compilation du code, et construit la version qu'elle a lue

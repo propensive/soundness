@@ -1,34 +1,37 @@
 jiku 2 language
 
-@ 2 1 0 122b56d77026db551fcf83592425b1d9
-+   entry .Builder   `Writing`용 `Builder`
+@ 0 5 0 1eae377eabd596c00ee5438188bdb302
++ entry .a   `a"…"` 보간자: 코드가 컴파일될 때 ASCII인지 검사되는 `Ascii` 바이트 문자열
++     `a"hello"`는 리터럴의 문자를 한 문자당 한 바이트씩 담은 동결된 바이트 배열인 `Ascii`입니다.
++     ASCII 밖의 문자는 컴파일 오류(`↯/s.42.2`, _`é` is not a valid ASCII character_)이며,
++     리터럴의 시작이 아니라 소스에서 그 문자 자신의 위치에 보고됩니다. 치환 자체도 `Ascii`
++     값이며, 이어 붙여집니다.
 
-% 3 1 0 1fbc0eccd70c51811bdeff88f0bd35ce
+@ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
++ entry .punch   서수에서 텍스트 값을 나누고, 그 자리의 요소는 버림
++     `t"key=value".punch(Quat)`는 `(t"key", t"value")`입니다. 서수 앞의 모든 것과 뒤의 모든
++     것이며, 서수 자리의 요소 자체는 제거됩니다. 요소 사이에서 나누고 모두 유지하는 `snip`과
++     비교해 보십시오.
 
-@ 4 4 0 1fe894c4e9a4a55d0006e938a6bc4535
-+         추가한 각 `Writing`의 텍스트를 누적하고, 결과를 읽을 때 전체의 자소 경계를 다시
-+         계산하므로, 빌드하는 동안 `#length`는 자소가 아니라 문자를 셉니다.
-+     entry #length   지금까지 추가한 문자의 수
+@ 0 8 0 1f23236516b4c53c0294bd590f53fb52
++ entry .fuzzy   `Text`를 동등성이 아니라 근접도로 리터럴 케이스에 매칭함
++     `text.fuzzy() { case t"hello" => … }`는 스코프에 있는 `Proximity by Double` 척도 아래에서
++     리터럴이 텍스트에 가장 가까운 케이스를 평가하는데, 이 척도는
++     `proximities.normalizedLevenshteinProximity` 같은 거리여야 하며,
++     동점이면 앞의 케이스가 이깁니다. `threshold`는 케이스가 선택될 수 있는
++     거리의 상한을 정합니다. 모든 리터럴에서 그보다 먼 텍스트는 와일드카드 케이스로 가는데, 이
++     케이스는 마지막에 있어야 하고 텍스트를 바인딩할 수 있으며, 없으면 `MatchError`를
++     던집니다. 와일드카드가 아닌 모든 케이스는 `"…"`나 `t"…"` 리터럴이어야 하며, 코드가
++     컴파일될 때 검사됩니다.
 
-@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
-+       컴패니언의 멤버들, 즉 `apply`, 그 `Builder`, `showable`, `inspectable`, `concatenable`,
-+       `textual` given, 그리고 `bytes` 확장은 타입을 내보내는 `internal.opaques.Ascii`에
-+       선언되어 있으며, 그곳에 문서화되어 있습니다.
+% 0 1 0 121c7e4b3169257c12e26a5d093590c1
 
-@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
-+           불투명 타입 `Ascii`의 컴패니언으로, 타입과 함께 `gossamer` 패키지로 내보내집니다.
-+       entry .Builder   바이트를 누적하는 `Ascii`용 `Builder`
-+         detail
-+             추가한 각 `Char`는 하위 바이트로 잘리고, 추가한 `Ascii`는 자신의 바이트를 보탭니다.
-+             `Ascii`의 `Textual` 인스턴스는 모든 빌드 연산에 이것을 씁니다.
-+         entry #put   문자 하나를 바이트로 추가함
-+         entry #length   지금까지 추가한 바이트의 수
-+       entry .apply   `Data`를 바이트 검사 없이 `Ascii`로 감쌈
-+       entry .showable   `Ascii`를 그 바이트가 인코딩하는 텍스트로 보여 줌
-+       entry .inspectable   `Ascii`를 `ascii"…"`로 나타낸 디버그 표현이며, 문자는 텍스트 리터럴처럼 이스케이프됨
-+       entry .concatenable   `Ascii` 값에 대한 `left + right`
-+       entry .bytes   기반 바이트, `Data`로
-+       entry .textual   `Byte` 요소를 가진, `Ascii`를 위한 `Textual` 인스턴스
-+           `apply(text)`는 텍스트를 시스템 코드 페이지로 인코딩하고, `segment`와 `concat`은
-+           바이트를 복사하며, 빌더는 `Ascii.Builder`입니다.
-+     entry .Grapheme   자소 클러스터 하나; `gossamer.Grapheme` 참조
+% 3 1 0 15290546c104983a1fc37e560251f6cf
+
+% 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 4 0 01e40db908ab868d16ad876504ca89e3
++       렉시콘은 각 용어를 값에 대응시킬 수 있으며(`Lexicon(Map(t"colour" -> Color.Blue))`),
++       이 경우 검색은 값들을 반환합니다. 렉시콘은 가변입니다. `#update`가 용어를 추가하고
++       (`lexicon(t"term") = value`), 구축하는 동안에는 스레드 사이에 공유해도 안전하지
++       않습니다.

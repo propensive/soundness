@@ -1,0 +1,9 @@
+jiku 2 language
+
+% 0 1 0 035b00de3f7f360d1034608b0490cff8
+
+@ 0 4 0 06ea75ee1f8d21a005865c4844d22a41
++   entry .showable   bir karmaşık sayıyı sıfır kısmı atlayarak `1 + 3ℐ` olarak gösterir
++       `Showable`, `Zeroic`, `Discernible`, kendisiyle `Commensurable` ve `Negatable` olan her bileşen için
++       inline bir given. Sıfır sanal kısım yalnızca gerçel kısmı gösterir, sıfır gerçel
++       kısım `3ℐ` gösterir ve negatif bir sanal kısım eksi işaretiyle yazılır: `1 - 3ℐ`.

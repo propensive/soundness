@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 1bb66559b0e5080001fe24f7d428b6c5
++ Pakiet wyboru nazywa się od roli, którą pełnią jego składowe: rzeczownikiem policzalnym w
++ liczbie mnogiej (`strategies`, `stdios`, `filesystemBackends`, `probates`) lub rzeczownikiem
++ niepoliczalnym (`formatting`, `highlighting`, `logging`). Nigdy rzeczownikiem policzalnym w liczbie
++ pojedynczej: `blockCipherModes`, nie `blockCipherMode`. Nazwy rodzin są globalne – bloki o tej
++ samej nazwie z różnych bibliotek scalają się w module zbiorczym `soundness` – więc rodzina musi
++ wszędzie oznaczać jedną rolę.
+
+@ 0 1 0 01041941986fef6b0ea0871cd677f35f
++ row  `dateEndianness`  wszystkie

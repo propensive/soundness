@@ -1,80 +1,37 @@
 jiku 2 language
 
-% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
-
-!     The figures are `Svg.Rectangle`, `Svg.Ellipse` (and `Svg.Circle`, which makes one), `Svg.Outline`,
-!     `Svg.Polyline`, `Svg.Lettering` and `Svg.Group`, all `Svg.Figure`s; every one may carry an `id` (an
-!     `Svg.Id`), a typed CSS `style` and a list of `transforms`. A `Svg.Lettering`'s `font` is a
-!     `Font in Web`, which exists only for a typeface with a provision in scope, so the `Svg`
-!     that carries the text also carries the `@font-face` that makes the typeface available.
-!     Definitions are `Svg.Def`s — a `Svg.LinearGradient` of `Svg.Stop`s — and an `Svg` assembles
-!     definitions and figures with a size, a `unit` and a `viewBox`.
 @ 0 7 0 0465415c16933a4b17d77796be3f3474
 +     図形は `Svg.Rectangle`、`Svg.Ellipse`（およびそれを作る `Svg.Circle`）、`Svg.Outline`、`Svg.Polyline`、`Svg.Lettering`、`Svg.Group` であり、いずれも `Svg.Figure` である。どの図形も `id`（`Svg.Id`）、型付きの CSS の `style`、そして `transforms` のリストを持てる。
 +     `Svg.Lettering` の `font` は `Font in Web` であり、これはプロビジョンがスコープ内にある書体についてのみ存在する。そのため、テキストを持つ `Svg` は、その書体を利用可能にする `@font-face` も持つ。
 +     定義は `Svg.Def` — `Svg.Stop` から成る `Svg.LinearGradient` — であり、`Svg` は定義と図形を、サイズ、`unit`、`viewBox` とともにまとめる。
 
-% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+@ 0 6 0 1d6774e8e34620000ab7652e45607366
++     座標は SVG の属性が書くとおり `Float` であり、数の組は `Point` が期待されるところで
++     `Point` に変換される。角度は geodesy の `Angle` である。このライブラリは 1 つのソースセット
++     `savagery.core` から成り、xylophone（XML）、cataclysm（CSS と `Web` フォント）、
++     phoenicia、mosquito（その `Affine` を再エクスポートする）、geodesy の角度、iridescence、
++     cardinality に依存する。`negatableTuple` 以外のすべては `soundness` アンブレラへエクスポートされ、
++     `construables` パッケージと `detectables` パッケージはアンブレラ自身のものと統合される。
 
-@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
-+         `Svg.LinearGradient(id, stops*)`。各 `Svg.Stop` は `[0, 1]` の中のオフセットと、任意の `Chromatic` な型の色である。
-+         パースしたグラデーションは `Color in Srgb` の停止点を持つ。
+@ 0 8 0 07a35a65dcc2093315f09d9b01992e71
++   entry .inspectable   ストロークをケース名とフィールドで描画する：`MoveTo(Point(x:0.0F ╱ y:0.0F))`
++       パスのデータの形（`A 3.0 4.0 0.0 1 0 …`）は、読み手がソースと照らし合わせるケース名を
++       落としてしまうので、導出ではなく明示的に書かれている。
++   entry .encodable   ストロークをパスのデータのテキストとして。`stroke.encode` として
++       `M x y`、`m dx dy`、`L x y`、`l dx dy`（変位が 1 つの軸に沿うときは `h dx` / `v dy`）、
++       `C c1, c2, p` / `S c2, p`、`Q c1, p` / `T p`、それらの小文字の相対形、
++       フラグを `1` または `0` とする `A rx ry angle large sweep p`、そして `Z`。
++       相対的な円弧は、ソースのとおり、`A` とその変位の成分で書かれる。
 
-% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+@ 0 6 0 08dcaf105aff85c70b5048b1a2837b2e
++       `Segment(symbol, parameters*)` は、記号、空白、そして空白で区切ったパラメーターとして描画され、
++       真偽値は `1` または `0` になる。低水準の補助であり、
++       型付きの形は `Stroke` である。
++   entry #symbol   コマンドの文字
++   entry #parameters   数とフラグ
++   entry #text   パスのデータのテキストとしてのコマンド
 
-% 0 1 0 19e587a7f1c6d8910b3282c007398da0
-
-@ 0 4 0 05d4032272422569038d770a94deb22e
-+         `Ellipse(center, xRadius, yRadius, angle, transforms = Nil, style = Unset, id = Unset)`。
-+         `angle` は値には保持されるが、まだ要素には書かれない。楕円は `cx`、`cy`、`rx`、`ry`（あるいは `#circle` が真なら `<circle>` として `r`）で描画される。
-+         `Svg.Circle` は半径が等しく角度が 0 のものを作り、パースした `<circle>` も `Ellipse` である。
-
-% 0 1 0 1e2e637ec21b47330c1f2af10273408f
-
-% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
-
-@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
-+   entry .Circle   半径の等しい `Ellipse`、すなわち `<circle>` を作る
-+     detail
-+         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` は、両方の半径がその半径で、角度が 0 の `Svg.Ellipse` である。
-+         `Svg.Circle` という型は存在しない。図形に対するマッチは、`circle` が真の `Svg.Ellipse` を見る。
-
-% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
-
-@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
-+         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
-+         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
-+         ```
-+     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`：その半径の楕円
-
-@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
-+   entry .Stop   グラデーションの色の停止点：`[0, 1]` の中のオフセットと、任意の `Chromatic` な型の色
-
-% 3 1 0 0fb50b2b20d888c0118a50c255375466
-
-@ 4 4 0 19bbd9448022a1b80713c5fac729762f
-+         `Svg.Stop(offset, color)`。オフセットは cardinality の `0.0 ~ 1.0` — 範囲付きの数なので、範囲外のオフセットはコンパイルされない — であり、色は `WebColors` の値や `Srgb` のような、`Chromatic` インスタンスを持つ任意の型である。
-+         `stop.in[Xml]` として描画すると、色は 6 桁の 16 進数になる。
-
-% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
-
-% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
-
-% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
-
-% 14 1 0 122f571b086ebcb5074032b8a63c5c50
-
-@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
-+     entry .encodable   色を `#rrggbb` とする `<stop>` 要素。`stop.in[Xml]` として
-+         裸のパラメーターではなく `stop <: Stop[color]` で上限が定められているので、xylophone の包括的な XML エンコーダーより特定的である。
-+     entry #offset   停止点がグラデーションのどこにあるか。`0.0` から `1.0` まで
-+     entry #color   色
-+     entry #chromatic   構築時にキャプチャした、色の型の `Chromatic` インスタンス
-
-% 0 1 0 031749472f72ae93052a180a7d46a2c3
-
-% 0 1 0 158513f4f1642e8501fc97d92efc7755
-
-@ 0 2 0 0fca1c8b7891541e1c5e252726916611
-+   entry .Sweep   円弧の向き：`Clockwise` または `Counterclockwise`
-+       `Stroke.ArcTo` と `Stroke.Arc` の sweep フラグ。`Clockwise` は SVG の sweep フラグ `1` である。
+@ 0 3 0 13abbc8f3d3444b01273909abe534bfe
++ entry .detectables   内容の始まり方から `image/svg+xml` と認識する。名前でインポートする given として
++   entry .svgDetectable   `"image/svg+xml" is Detectable`：空白のあと `<?xml` または `<svg` で始まる内容
++       XML 宣言はどの XML の前にも置けるので、合致は確実ではなく、もっともらしいというだけである。

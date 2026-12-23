@@ -1,31 +1,24 @@
 jiku 2 language
 
-! ## What is tracked
-!
-! The work that remains is a list of items. Each has a permanent identifier, which is never reused,
-! and a horizon. *Near* is the work in hand. *Mid* is what the near work makes possible. *Long*
-! approaches the theme's end state. A horizon is an order, not a date.
-!
-! Each item has a criterion that can be run or observed, a measured starting point, and a status.
-! These are recorded in
-! [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), together
-! with the items already finished. The tables below list only what is open.
-!
-! Total foundations:
-!
-! ```tabular
-! column  Item
-! column  Goal
-! column  Horizon
-! row  `core-7`  an indexed sequence of the platform's own, with a mutable form that is frozen without a copy  near
-! row  `core-1`  sorted collections of the platform's own  near
-! row  `core-8`  queues, bit sets, and tables keyed by identity or held weakly  near to mid
-! row  `core-9`  one cell shares any mutable collection between threads, and no concurrent collection of the standard libraries is used  near to mid
-! row  `core-10`  no collection is slower than the standard one it replaces  near to mid
-! row  `core-3`  no library uses a Scala or Java collection, except at a boundary  near to mid
-! row  `core-4`  an index into a collection cannot be out of range  mid
-! row  `core-5`  nothing shaped by Java appears in a trace, a value or a type name  mid to long
-! row  `core-6`  an audit proves that no exported operation is partial  long
+@ 0 17 0 1efa1a57dde7f0600b6089e08aeb5d05
++ column  Proyek
++ column  Peran
++ column  Saat ini
++ row  Soundness  pustaka-pustakanya: 149 pustaka, dari koleksi dan teks hingga HTTP, kriptografi, dan PDF  dirilis setiap satu atau dua minggu; setiap rilis ditandatangani dan beratestasi
++ row  Proscala  kompilernya: Scala 3 dengan sekitar seratus patch, sebagian besar untuk pemeriksaan capture  membangun setiap rilis Soundness, dan dirilis untuk setiap versi Scala sejak 3.9
++ row  TEL  bahasa konfigurasi dan data  terspesifikasi, dengan implementasi dalam Scala dan Rust; setiap perkakas dikonfigurasi dengannya
++ row  Pyrocosm  kerangka kerja yang dipakai bersama oleh perkakas: satu model antarmuka untuk terminal dan web, perintah bersama, kode galat  dipakai oleh setiap perkakas di bawah ini
++ row  Flare  linter, dan sensus konstruksi yang tidak aman  memeriksa setiap pustaka Soundness saat dikompilasi
++ row  Fume  runner tes dan benchmark  menjalankan setiap tes Soundness, dengan cakupan, dasbor web, dan eksekusi jarak jauh
++ row  Flame  REPL, di terminal dan di peramban  menjalankan setiap contoh dalam tutorial
++ row  Fuel  dokumentasi: tutorial, halaman API, presentasi  membangun situs web ini
++ row  Jiku  penyimpanan yang menyimpan sebuah dokumen dalam setiap bahasa dan pada setiap rilis  memuat dokumentasi ini dalam bahasa Inggris dan dua belas terjemahan
++ row  Xek  mengemas aplikasi sebagai executable tunggal untuk platform apa pun  mengirimkan setiap perkakas di sini
++ row  Crux  me-resolve pustaka yang dipublikasikan sebagai rilis bertanda tangan, tanpa repositori pusat  cara Soundness dan pustaka yang bergantung padanya di-resolve saat ini
++ row  Lira  arsip pustaka: satu berkas dengan setiap bentuk terkompilasi dari sebuah rilis, beserta aturan tentang apa yang kompatibel dengan apa  formatnya sudah diimplementasikan dan berkasnya dapat ditandatangani serta diverifikasi; publikasi belum berjalan
++ row  Fury  perkakas build  memvalidasi build dan mengoordinasikan mesin; belum dapat membangun
++ row  Fever  layanan kompiler untuk Fury dan untuk editor  menjalankan skrip; belum dapat mengompilasi proyek
+
 @ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
 + ## Apa yang dilacak
 +
@@ -47,28 +40,10 @@ jiku 2 language
 + column  Horizon
 + row  `core-7`  sekuens berindeks milik platform sendiri, dengan bentuk mutabel yang dibekukan tanpa salinan  dekat
 + row  `core-1`  koleksi terurut milik platform sendiri  dekat
-+ row  `core-8`  antrean, set bit, dan tabel yang dikunci berdasarkan identitas atau dipegang secara lemah  dekat hingga menengah
++ row  `core-8`  antrean, heap, set bit, dan tabel yang dipegang secara lemah  dekat hingga menengah
 + row  `core-9`  satu sel membagikan koleksi mutabel apa pun antar-thread, dan tidak ada koleksi konkuren pustaka standar yang dipakai  dekat hingga menengah
 + row  `core-10`  tidak ada koleksi yang lebih lambat daripada koleksi standar yang digantikannya  dekat hingga menengah
 + row  `core-3`  tidak ada pustaka yang memakai koleksi Scala atau Java, kecuali di sebuah batas  dekat hingga menengah
 + row  `core-4`  indeks ke dalam sebuah koleksi tidak mungkin berada di luar rentang  menengah
 + row  `core-5`  tidak ada yang berbentuk Java yang muncul dalam trace, nilai, atau nama tipe  menengah hingga jauh
 + row  `core-6`  audit membuktikan bahwa tidak ada operasi yang diekspor yang bersifat parsial  jauh
-
-@ 0 16 0 033d26f780f83b3d0a1775bf515d6198
-+ ```tabular
-+ column  Kondisi
-+ column  Butir
-+ row  Tidak ada pustaka yang memakai koleksi pustaka standar Scala atau Java, kecuali di sebuah batas, dan tidak ada koleksi milik platform sendiri yang lebih lambat daripada koleksi yang digantikannya  `core-3`, `core-10`
-+ row  Tidak ada pintu darurat dari pemeriksaan capture atau pemeriksaan separasi yang tersisa di pustaka mana pun  `safety-4`
-+ row  Tabel platform ditegakkan oleh build, setiap pengecualian di dalamnya memiliki alasan, dan aplikasi Android dibangun dan ditandatangani pada setiap rilis  `plat-2`, `plat-3`
-+ row  Inventaris nama yang perlu ditinjau ulang kosong  `api-5`
-+ row  Setiap galat memiliki kode dan halaman  `doc-1`
-+ row  Dokumentasi API dipublikasikan untuk setiap pustaka  `doc-5`
-+ row  Fury membangun Soundness, dan hasilnya identik dengan build saat ini  `tool-4`
-+ row  Server bahasa lolos dalam sesi penyuntingan yang diskrip  `tool-3`
-+ row  Setiap perubahan yang merusak dalam sepuluh rilis berturut-turut datang bersama instruksi migrasi yang dapat diterapkan agen  `dist-2`
-+ row  Setiap rilis dipublikasikan sebagai arsip Lira yang beratestasi  `dist-7`
-+ row  TOML didukung  `brd-2`
-+ row  Sebuah agen, hanya dengan membaca dokumentasi, membawa proyek baru dari nol menjadi aplikasi web yang sudah dites dan di-deploy untuk JVM dan peramban, hanya dengan perkakas milik ekosistem  `doc-8`
-+ ```

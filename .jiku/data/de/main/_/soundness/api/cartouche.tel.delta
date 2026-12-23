@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0000d6ff249225cb1f88c7d9a3fe3342
++ entry .avoid   deklariert innerhalb eines `arrange`-Rumpfs Hindernisse, über die keine Beschriftung gesetzt werden darf
++     Nimmt beliebig viele `Obstacle`s — ein `Obstacle.Box` für einen Balken oder eine Legende,
++     ein `Obstacle.Line` für jedes Segment einer gezeichneten Linie, ein `Obstacle.Disc` für
++     eine Markierung — und fügt sie der Anordnung hinzu. Braucht den `Arranger.Pass`, den
++     `arrange` bereitstellt; nur die Aufrufe des ersten Durchlaufs zählen.

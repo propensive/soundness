@@ -1,41 +1,16 @@
 jiku 2 language
 
-@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
-+         불투명한 `Long`으로, `Cursor#mark`가 호출된 지점의 절대 스트림 오프셋입니다. 마크는
-+         버퍼 인덱스가 아니라 스트림 위치이므로 컴팩션을 거쳐도 살아남지만, 그 영역을
-+         버퍼에 유지하는 `Cursor#hold` 안에서만 얻을 수 있습니다. 두 마크는 `grab`, `clone`,
-+         `slice`의 범위를 정하고, `cue`는 한 마크로 되돌아갑니다. `Mark.Initial`은 위치 0입니다.
-+         마크는 오프셋으로 비교됩니다. `Mark`는 패키지 수준에서도 `zephyrine.Mark`로
-+         내보내집니다.
-+     entry .Initial   스트림 시작의 마크: 오프셋 0
-+     entry .unsafeAt   어떤 `mark` 호출도 내주지 않은, 절대 스트림 오프셋에 놓인 마크
-+         `using Unsafe`를 받습니다. 마크로부터 계산한 위치가 홀드된 영역 안에 있다는 것은
-+         호출자의 말로만 보장됩니다.
-+     entry .comparable   마크는 절대 오프셋으로 비교되고 정렬됨
-+   entry .Offset   줄과 열을 하나의 `Long`에 담은 값으로, 줄 추적이 켜져 있을 때 마크마다 기록됨
-
-@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
-+         `Offset(line, column)`은 두 서수를 하나의 `Long`에 담습니다. `Cursor#offset(mark)`는
-+         마크를 얻을 때 기록된 오프셋을 찾아 주므로, `cue`는 위치와 함께 줄과 열도
-+         복원합니다. 오프셋은 담긴 값으로 비교됩니다. `Offset`은 패키지 수준에서도
-+         `zephyrine.Offset`으로 내보내집니다.
-+     entry .apply   줄과 열(둘 다 서수)로 만든 오프셋
-+     entry .comparable   오프셋은 담긴 값으로 비교됨
-+   entry .absolute   `Mark`의 절대 스트림 오프셋, `Long`으로
-+   entry .line   `Offset`의 줄, 서수로
-+   entry .column   `Offset`의 열, 서수로
-+   entry .Held   홀드가 열려 있다는 증거로, `mark`가 요구함
-+       상태가 없는 토큰입니다. `Cursor#mark`는 `using Cursor.Held`를 받는데, 이를 제공하는
-+       것은 `Cursor#hold`(와 `.lookahead`)뿐이므로, 컴팩션이 마크된 영역을 버릴 수 없는
-+       곳에서만 마크를 얻을 수 있습니다. 인스턴스 하나가 모든 홀드에 쓰이며, 공개되어
-+       있지 않습니다.
-+   entry .unsafeHeld   홀드 없이 얻는 `Cursor.Held` 토큰으로, 자신의 홀드를 열어 두는 파서를 위한 것
-+       `using Unsafe`를 받습니다. 홀드 하나를 열어 두고 자신의 메서드들에서 마크를 얻고,
-+       마크로 되돌아가고, 요소를 가져오는 파서는 토큰을 각 메서드에 매개변수로 넘길 수
-+       없습니다. 이것을 호출하는 쪽이, 토큰이 쓰이는 커서에 홀드가 열려 있음을
-+       보증합니다.
-+   entry .Loader   로더 썽크 타입: `() => Optional[data]`, 호출마다 청크 하나, 끝에서는 `Unset`
-+   entry .Filler   청크 프로토콜을 거치지 않고 커서의 버퍼에 직접 쓰는 리필 전략
+@ 0 10 0 04175b89fc9f1adc01f182d227b08290
++     커널은 JVM, Scala.js, Scala Native를 위한 컴포넌트 `zephyrine.core` 하나이며,
++     `Words.load` 뒤의 SWAR 워드 읽기는 플랫폼별로 제공됩니다. `core-jvm`은 바이트 배열
++     `VarHandle`을 통해, `core-portable`은 시프트와 OR로 워드를 읽습니다. 내보내기 목록에 있는
++     모든 것은 `soundness` 우산 패키지에 있으며, `lineation`과 `parsing` 선택 패키지는 우산
++     패키지 자신의 것과 합쳐집니다. `Region`과 `Slate`는 의도적으로 내보내지 *않으며*(그 의존
++     타입 인라인 확장 메서드가 내보내기 포워더를 거치면 살아남지 못함), 커널 내부의 `Utf8`,
++     `Words`, `WordLoad`, `Blockpool`, `Handoff`, `Freelist`도 마찬가지입니다. 이들은
++     `zephyrine.Region`, `zephyrine.Utf8` 등으로 접근합니다. 두 번째
++     컴포넌트 `zephyrine.layout`은 `Structural`, `ByteOrder`, 그리고 `byteOrders` 선택 패키지를
++     담습니다.
 
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   `lend`가 방금 보여 준 요소 중 몇 개를 소비하며, 줄과 열을 올바르게 유지함
@@ -45,148 +20,52 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
-+   entry #consume   리터럴 문자열을 요소 단위로 맞춰 보고, 첫 불일치에서 `otherwise`를 실행함
-+       매크로입니다. `cursor.consume(fail())("--")`는 상수여야 하는 리터럴의 문자마다
-+       `next()` 하나와 비교 하나로 전개됩니다. 각 문자는 `next()` *뒤에* 비교되므로,
-+       호출할 때 커서는 리터럴 바로 앞의 요소 위에 있어야 하고, 호출 뒤에는 리터럴의
-+       마지막 문자 위에 있습니다. 매 단계가 `next()`를 쓰므로, 라이브 스트림에서
-+       메시지의 마지막 바이트에는 안전하지 않습니다.
-+   entry #mark   홀드 안에서 얻는, 현재 위치를 나타내는 `Cursor.Mark`
-+       `Cursor.Held`가 필요하며, 이를 제공하는 것은 `#hold`와 `.lookahead`뿐입니다. 마크에는 그
-+       토큰이 새겨져 타입이 `Cursor.Mark in held.type`이 되고, `#cue`, `#grab`, `#slice`,
-+       `#clone`, `#offset`은 주어진 홀드의 마크만 받습니다. 한 홀드에서 보관해 둔 마크를 다른
-+       홀드에서 쓰면 타입 오류입니다. 줄 추적이 켜져 있으면 줄과 열이 박싱되지 않은 병렬 배열에
-+       마크와 나란히 기록되므로, `#cue`가 그것을 복원할 수 있습니다.
-+   entry #offset   마크를 얻을 때 기록된 줄과 열로, 홀드 안에서 읽음
-+   entry #cue   커서를 마크로 되돌리고 줄과 열을 복원함
-+       마크는 현재 홀드의 것이어야 하며, 그 사실은 타입이 말해 줍니다. 홀드된 영역만이 여전히
-+       버퍼에 있다고 보장되기 때문입니다. 마크를 전달받는 메서드는 그 앞에서 토큰을 받습니다:
-+       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
-+   entry #hold   현재 위치부터 버퍼를 고정한 채 동작을 실행하므로, 마크를 얻을 수 있음
-+       가장 바깥 홀드가 시작될 때부터 끝날 때까지 컴팩션은 홀드 시작 이후의 어떤 것도
-+       버릴 수 없으므로, 안에서 얻은 모든 마크는 여전히 버퍼에 있습니다. 중첩된 홀드는
-+       바깥의 고정을 공유합니다. 가장 바깥 홀드가 반환될 때 홀드가 닫히고 마크가
-+       해제됩니다. 매우 긴 영역에 걸친 홀드는 그 전부를 메모리에 유지합니다.
-
-@ 0 13 0 178dbc27712627a70781c767b66baa38
-+   entry #grab   두 마크 사이의 요소를 매체의 값 하나로 구체화한 것
-+       마크가 일치하거나 순서가 뒤바뀌었으면 빈 값입니다. 두 마크 모두 현재 홀드 안에
-+       있어야 합니다.
-+   entry #slice   두 마크 사이의 저장소, 오프셋, 길이를 복사 없이 람다에 빌려줌
-+       람다는 저장소 참조를 보관해서는 안 됩니다. 호출 뒤에 컴팩션이 그것을 무효로 만들
-+       수 있습니다. `#grab`과 마찬가지로 `Cursor.Held`가 필요합니다.
-+   entry #clone   두 마크 사이의 요소를 매체의 `Target` 타입 빌더에 복사함
-+       `Text`의 경우 대상은 `java.lang.StringBuilder`이고, `Data`의 경우
-+       `ByteArrayOutputStream`입니다. `#grab`과 마찬가지로 `Cursor.Held`가 필요합니다.
-+   entry #take   다음 `length`개의 요소를 값 하나로, 소스가 먼저 끝나면 `otherwise`
-+       각 요소를 소비하기 전에 그것이 있도록 만들고 마지막 요소 뒤에는 결코 리필하지
-+       않으므로, 라이브 스트림에서 메시지의 마지막 바이트(청크마다 한 바이트씩 도착하는
-+       WebSocket 프레임의 마스크와 페이로드)에도 안전합니다. 스트림이 일찍 끝나면
-+       `otherwise`를 내놓습니다.
-
-@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
-+       `internal`에서 내보내는 불투명한 `Int`입니다. 부호 없는 바이트(`0..255`), 문자의
-+       코드, 또는 바닥난 커서를 위한 센티널 `Datum.End`(`-1`)이며, 마지막 것은 바이트나
-+       문자에서 유도할 수 없는 유일한 데이텀입니다. 산술이나 바이트와 문자의 혼동이
-+       조용히 일어나지 않도록 원시 `Int`와 구별됩니다. `Int`의 하위 타입이므로 `Byte`나 `Char`와의
-+       비교는 정수 자체의 비교이며, `int == int` 하나로 컴파일됩니다.
-
-@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
-+       예를 들어 `Json is Positionable by JsonPointer to Json.Ast.Position`에서 `Operand`는
-+       경로 타입이고 `Result`는 구체적인 `Parse.Format.Position`입니다. 일관된 `locate`와
-+       `locateKey` 확장이 이를 통해 디스패치하므로, 추적을 인식하는 모든 형식은 위치
-+       조회를 같은 방식으로 드러냅니다. 범위 안에 `parsing.trackPositions` 없이 파싱된
-+       값은 위치를 갖지 않으며, 모든 조회가 `Unset`입니다.
-+   entry #Result   형식이 해석해 내는 위치 타입으로, `Parse.Format.Position`
-+   entry #locate   경로가 가리키는 노드의 위치, 또는 `Unset`
-+   entry #locateKey   경로의 마지막 세그먼트와 일치하는 키의 위치, 또는 `Unset`
-
-@ 2 1 0 1acfa25cbad7d3570f7b11788e2542c5
-+   entry .Format   파싱된 형식의 이름, 그리고 그 파싱 오류가 담는 위치와 문제의 타입
-
-% 3 1 0 1b58111a665654ca0b6ca2ea97d74bf9
-
-@ 4 3 0 0540dcf8766fa67f13f3a6159bd16c84
-+         각 형식 객체(jacinta의 `Json`, stratiform의 `Tel`, …)는 `Parse.Format`이며, 자신의
-+         `Position`(소스의 어디인지) 타입과 `Issue`(무엇이 잘못되었는지) 타입을 명시하므로
-+         `Parse.Error`가 `the JSON was not valid at line 3, column 7 because …`를 일관되게
-+         보고할 수 있습니다.
-
-% 7 1 0 1bd7be9794829aad16c17b441e216233
-
-@ 8 1 0 034556d1e87a25de008b959ed51d9ba3
-+     entry .Position   소스에서 오류가 발견된 곳
-
-% 9 1 0 0d54e64cc0be80f90d8b2ad3d6064b6d
-
-@ 10 12 0 03dfd5ff9fdbcb691eb949f96a036067
-+           `describe`는 위치를 렌더링합니다. `offset`과 `length`는 둘 다 기본값이 `Unset`이며
-+           문자 범위를 주고, `span`은 공개 오류 API가 드러내는 일관된 `Span`으로, 줄을
-+           추적하는 구현자가 재정의하지 않는 한 오프셋과 길이로 만들어집니다.
-+       entry #describe   텍스트로 렌더링한 위치
-+       entry #offset   알려져 있다면, 문자 오프셋
-+       entry #length   알려져 있다면, 영향받은 범위의 길이
-+       entry #span   `Span`으로 나타낸 위치
-+     entry .Issue   입력에서 무엇이 잘못되었는지
-+       entry #describe   메시지로 나타낸 문제
-+     entry #name   오류 메시지에 나타나는 형식의 이름
-+     entry #Position   형식의 위치 타입
-+     entry #Issue   형식의 문제 타입
-
-@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
-+       발생시키는 쪽이 아니라 데이터의 상태를 따라 이름 지었습니다. `Stream.Source`의 당기기와
-+       turbulence의 `Streamable`, `Writable`, `Sink`가 모두 이를 보고하므로, `Stream`,
-+       `Stream.Source`과 함께 있습니다. turbulence가 이를 다시 내보내므로, `Truncation`은
-+       `import soundness.*`와 `import turbulence.*` 어느 쪽으로도 해석됩니다.
-+   entry .Error   오류 `↯/s.60.1`: _the stream was cut prematurely after `total`_
-+     entry #total   스트림이 끊겼을 때까지 전달된 양
-
-@ 0 2 0 06f69d704bd490ce1aae212cede11c00
-+       JVM에서는 `java.lang.foreign.MemorySegment`입니다. Scala.js와 Scala Native에는 그런 타입이
-+       없으며, 값이 없습니다.
-
-@ 2 1 0 09743bd8e440baa20b66e8c9160e1aac
-+   entry .Source   다시 구체화할 수 있는 스트림 원천: 당길 때마다 같은 내용 위에 새롭고 배타적인 엔드포인트를 만듦
-
-% 3 1 0 172ec219ff6e47050adba664f4ed1892
-
-@ 4 8 0 034ff9d27122620c14e0c96e22ed04f2
-+         `Stream`은 한 번 읽히지만, `Stream.Source[medium]`은 몇 번이든 당길 수 있으며,
-+         `apply()`할 때마다 같은 내용 위의 새 스트림을 줍니다. 이것이 함수 타입이 아니라
-+         트레이트인 이유는, 메서드의 결과는 호출 지점마다 다시 수준이 매겨지는 반면 람다는
-+         새로운 스코프 한정 케이퍼빌리티를 결과로 만들어 낼 수 없기 때문입니다. 또한
-+         `apply`가 `Tactic[Truncation.Error]`를 받으므로(도중에 끊긴 원천은 당기는 시점에
-+         보고됨), 람다는 소스로 변환되지 않습니다. `Stream.Source(expression)`은
-+         `apply()`할 때마다 표현식을 새로 평가하는 소스를 만듭니다. 기대 타입만으로 타입
-+         인자가 정해지지 않는 곳에서는 `Stream.Source[Data](…)`처럼 타입 인자를 줍니다.
-+         익명 클래스도 됩니다.
-
-% 13 2 0 08f71af4f9c13bb11f846562ac37d715
-
-% 15 1 0 1372d76869ce26fa06e5acf2c568b6f1
-
-% 17 1 0 0272636fb110383811cfad8e168c2c0f
-
-% 19 1 0 05bcdb0c774f214a1300a7425e36c274
-
-% 20 1 0 19695866179e1091081830a78c21a006
+@ 0 41 0 09893bd6f81713c4042baf623247d108
++   entry .bytes   `Data is Addressable`: `scala.Array[Byte]`에 담기고 `ByteArrayOutputStream`으로 만들어지는 바이트
++       바탕 배열을 드러내므로(`#backing`), `Data` 청크는 복사되지 않고 참조로 커서,
++       스트림 또는 콘딧에 빌려지며, `assemble`은 조각을 한 번의 복사로 합칩니다.
++   entry .text   `Text is Addressable`: `scala.Array[Char]`에 담기고 `java.lang.StringBuilder`로 만들어지는 문자
++       `String`은 `char[]`가 아니므로, 텍스트 청크에는 드러낼 바탕 저장소가 없어 버퍼로
++       복사됩니다. `assemble`은 `String.join`으로 조각을 합치며 결과의 크기를 정확히
++       맞춥니다.
++   entry .boxed   `ClassTag`가 있는 모든 참조 요소 타입에 대한 `Array[element]^{} is Addressable`
++       레코드 매체입니다. 청크는 레코드의 동결된 배열이고, 작업 저장소는 소거된
++       `scala.Array[AnyRef]`이며, 크레딧은 레코드를 셉니다(`Substrate.Boxes`). 요소는
++       참조 타입으로 소거되어야 하고, `ClassTag` 덕분에 구체화된 청크는 진짜
++       `element[]`가 됩니다. `<: AnyRef`가 아닌 `Text`와 `Data` 요소에는 전용 인스턴스
++       `.texts`와 `.frames`가 있습니다.
++   entry .texts   `Array[Text]^{} is Addressable`: 텍스트 레코드(줄, 토큰)의 청크
++   entry .frames   `Array[Data]^{} is Addressable`: 바이트 레코드(프레임, 메시지)의 청크
++   entry #Storage   가변 버퍼 타입: `scala.Array[Byte]`, `scala.Array[Char]` 또는 `scala.Array[AnyRef]`
++   entry #empty   매체의 빈 값
++   entry #substrate   `Buffering`이 버퍼 크기를 정할 수 있도록, 저장소가 물리적으로 어떻게 표현되는지
++   entry #blank   힌트로 크기를 정한 새 빌더
++   entry #build   빌더가 담고 있는 값
++   entry #length   값에 담긴 요소의 개수
++   entry #address   값의 한 서수에 있는 요소
++   entry #clone   값에서 두 서수 사이(양 끝 포함)의 요소를 빌더에 복사함
++   entry #grab   값에서 두 서수 사이의 요소를 새 값으로
++   entry #allocate   `size`개 요소의 새로운 배타적 버퍼를 만들어 냄
++   entry #storageSize   버퍼의 용량
++   entry #storageAddress   버퍼의 한 인덱스에 있는 요소
++       인스턴스가 컴파일 타임에 해석되지 않으면 `Object`를 반환하는 인터페이스 호출과
++       언박싱으로 소거되므로, 핫 루프는 대신 버퍼를 한 번 캐스트합니다.
++   entry #storageUpdate   배타적 버퍼의 한 인덱스에 요소 하나를 씀
++   entry #append   빌더에 요소 하나를 덧붙임
++   entry #copyChunk   값의 한 오프셋부터 `len`개 요소를 버퍼의 한 오프셋에 복사함
++   entry #transfer   한 버퍼에서 다른 버퍼로 `len`개 요소를 복사함
++   entry #materialize   버퍼의 한 오프셋부터 복사한 `len`개 요소로 이루어진 새 값
++   entry #cloneStorage   버퍼의 한 오프셋부터 `len`개 요소를 빌더에 복사함
++   entry #assemble   정확한 크기의 조각들을 순서대로, 전체 길이의 값 하나로 합침
++       `memoize`의 종단입니다. 기본 구현은 새 저장소와 `materialize`를 거쳐 복사하며,
++       `Data`와 `Text`는 한 번만 복사하도록 이를 재정의합니다.
++   entry #backing   매체가 불변이고 그 표현이 `Storage`일 때, 값 자신의 저장소
++       `Data`는 자기 배열을 반환하고, `Text`는 `Unset`을 반환하므로 호출자가 복사합니다.
++       드러난 바탕 저장소를 통해 써서는 결코 안 됩니다. 그 위에 만든 커서는 정적이며,
++       그것을 빌려주는 스트림은 `regionStable`을 보고합니다.
 
 @ 21 0 0 19695866179e1091081830a78c21a006
 +     entry .apply   `Stream.Source(expression)`: 당길 때마다 표현식을 평가해 새 스트림을 얻는 소스
 
 @ 21 2 0 00467d176c4206001176e7e85581eaea
 +     entry #apply   내용 위의 새 스트림, 도중에 끊기면 `Truncation.Error`를 발생시킴
-
-@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
-+       직접 사용하기 위한 것이 아닙니다. `Credit`과 `Datum`은 여기서 `zephyrine` 패키지로
-+       익스포트되며, `consume`은 `Cursor#consume` 뒤에 있는 매크로입니다.
-+   entry .Credit   수요 타입; `zephyrine.Credit` 참조
-+     entry .apply   `count`개 요소의 크레딧
-+     entry .count   크레딧이 허락하는 요소의 수, `Long`으로
-+   entry .Datum   엿본 요소의 타입; `zephyrine.Datum` 참조
-+     entry .End   소진된 커서를 나타내는 센티널
-+     entry .apply   부호 없는 바이트나 문자를 `Datum`으로 끌어올림
-+     entry .asInt   내부의 `Int`; 이것이 새어 나가는 곳에서는 구별이 사라짐
-+     entry .isEnd   이 데이텀을 만든 커서가 소진되었는지 여부
-+   entry .consume   `Cursor#consume` 뒤의 매크로: 리터럴의 문자마다 `next()` 한 번과 비교 한 번

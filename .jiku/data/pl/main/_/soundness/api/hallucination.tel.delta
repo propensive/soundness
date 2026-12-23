@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 11 0 0f94398b6f18ebc811c165d8a54b5e33
++       Wynikiem rozpoznającego przeciążenia jest zwykły `Raster`, bez fantomu postaci: format
++       jest faktem czasu wykonania, więc przed zapisem trzeba go rastrowi nadać za pomocą
++       `to[Png]`.
++   entry .streamable   zapisuje `Raster in <format>` jako bajty formatu, jako `raster.read[Data]`
++       Given, który czyni raster z fantomem postaci `Streamable by Data`: odczyt
++       `Raster in Png` jako `Data` koduje go kodekiem `Png`, a ten sam raster odczytany przez
++       `to[Jpeg]` koduje się jako JPEG. Wymaga w zasięgu `<format> is Rasterizable`, które
++       dostarcza obiekt towarzyszący każdego formatu, więc import nie jest potrzebny; rastra bez
++       fantomu postaci nie da się zapisać, dopóki `to[Format]` mu go nie nada. Zakodowana
++       postać to 8-bitowy truecolor, z kanałem alfa tam, gdzie niosą go zarówno układ rastra,
++       jak i format (`Rasterizable#alpha`); JPEG i BMP odrzucają alfę, a GIF kwantyzuje do
++       palety 256 kolorów.
+
+@ 0 25 0 1cd1dfc13482d79b02c20525d99d9745
++   entry #name   nazwa formatu, tak jak zna ją `javax.imageio`: `PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`
++       Używana w komunikacie `Raster.Error` oraz na JVM do wyboru czytnika i pisarza
++       `javax.imageio`.
++   entry #mediaType   typ mediów formatu: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/bmp`
++       To, jako co serwowany jest `Raster in <format>`, gdy jest treścią HTTP.
++   entry #alpha   czy zakodowana postać może nieść kanał alfa
++       `true` dla PNG, GIF i WebP; `false` dla JPEG i BMP, których kodery odrzucają alfę
++       rastra. Format, który może nieść alfę, zapisuje ją tylko wtedy, gdy układ rastra
++       również ma kanał alfa.
++   entry #decode   dekoduje bajty w tym formacie do `Raster`, zgłaszając `Raster.Error` w razie niepowodzenia
++       Surowy punkt wejścia kodeka: bajty całego obrazu na raster z ośmiobitowym układem `Rgb`
++       lub `Rgba`. Wymaga `Tactic[Raster.Error]`. Zwykle dociera się do niego przez
++       `data.read[Raster in Png]`; `#read` robi to samo dla dowolnego źródła strumieniowego.
++   entry #encode   koduje raster, niezależnie od jego układu, jako bajty tego formatu
++       Każdy raster jest przy zapisie przeskalowywany do ośmiobitowego truecoloru, z alfą tam,
++       gdzie mają ją zarówno format, jak i układ. Zwykle dociera się do tego przez
++       `raster.to[Png].read[Data]`.
++   entry #sniff   czy dane zaczynają się od magicznych bajtów tego formatu
++       Odczytuje tylko kilka pierwszych bajtów i niczego nie dekoduje: `Png().sniff(jpegBytes)`
++       to `false`, a `Png().sniff(truncatedPng)` może być `true`. `Raster.Formats#recognise`
++       pyta kolejno każdego kandydata.
++   entry #read   odczytuje dowolne źródło strumieniowe jako `Raster in <this format>`
++       `Png().read(file)`, dla dowolnego źródła `Streamable by Data`, odczytuje je w całości
++       i dekoduje za pomocą `#decode`, nadając wynikowi typ `Raster in Png`. Wymaga
++       `Tactic[Raster.Error]`. Given `Raster.aggregable` wywołuje to dla
++       `source.read[Raster in Png]`.
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       Na JVM `hallucination.png` dekoduje i koduje przez `javax.imageio`. Na Scala.js i WASI
++       używa swojego kodeka w czystej Scali, opartego na `Zlib` z pneumatic: dekodowanie
++       obejmuje każdą krytyczną porcję i każdy typ koloru (skala szarości, truecolor, paleta,
++       z alfą i bez), głębie bitowe od 1 do 16 (szesnastobitowe próbki są redukowane do
++       starszego bajtu), wszystkie pięć filtrów, przezroczystość `tRNS` i przeplot Adam7,
++       a także weryfikuje CRC każdej porcji, zgłaszając przy niezgodności `Raster.Error`
++       z przyczyną `BadCrc`; kodowanie zapisuje ośmiobitowy truecolor, z alfą, gdy układ
++       rastra ją ma, wybierając filtr każdej linii skanowania według najmniejszej sumy
++       bezwzględnych różnic. Obie implementacje zgadzają się piksel w piksel.

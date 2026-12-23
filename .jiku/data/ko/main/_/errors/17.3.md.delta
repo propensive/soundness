@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 07feb3663d7b52a31aa6e9f7f1f8f113
++ Mercator의 `monad` 매크로에서 대상 타입에 `flatMap` 오버로드가 둘
++ 이상 있을 때 컴파일 타임에 발생합니다.

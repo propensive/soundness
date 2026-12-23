@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 5 0 0706d96ddca9ecde13dd36d18fbee037
++     _Orthodoxy_는 [OAuth 2](https://www.rfc-editor.org/rfc/rfc6749)를 구현합니다. OAuth 2는
++     클라이언트가 사용자를 대신하여 또는 스스로 API의 인가 서버에서 액세스 토큰을 얻고, 요청마다
++     그것을 제시하는 프로토콜입니다. 토큰은 문자열 이상의 것입니다. 특정 스코프를 부여하고,
++     만료되며, 리프레시 토큰과 함께 올 수도 있습니다. 그래서 토큰은 이 네 가지를 모두 담는
++     `Authorization`이며, `OAuth.Scope`를 이것에 대해 검사할 수 있습니다.
+
+@ 0 7 0 1edf2b892be9b5c813226294eb8ce9b4
++       모든 그랜트에는 `Online` 토큰, `Http.Event is Loggable`, `http`나 `https` 출처를 위한
++       `Http.Client`(`httpBackends.javaNetHttp` 같은 HTTP 백엔드), 그리고
++       `Tactic[OAuth.Error]`가 필요합니다. 토큰 엔드포인트의 `400`이나 `401`은
++       `OAuth.Error.Reason.Unauthorized`, 연결 실패는 `Connection`, 파싱되지 않는 응답은
++       `InvalidJsonResponse`, 그 밖의 상태는 `UnexpectedHttpStatus`입니다. `#init`이나
++       `#redirect`가 필요한 메서드는 발급자가 그것 없이 만들어졌을 때 `Misconfigured`를
++       발생시킵니다.
+
+@ 0 4 0 11470e8af5e5673b062aa2b7deb0df82
++       응답이 스코프를 명시하지 않은 토큰은 RFC 6749 §5.1에 따라 요청한 스코프를 정확히 부여하는
++       것으로 간주되므로, `#scopes`가 비어 있으면 `#grants`는 어떤 스코프에 대해서든 `true`입니다.
++       `Topic`의 세분화인 `Authorization of scope`는 `OAuth.Scope`를 부여한다고 알려진
++       인가입니다. `OAuth.Scope#apply`와 `Issuer#require`가 이것을 만듭니다.
+
+@ 0 10 0 03116ffd490d8c7e140087b2270995ca
++   entry #key   액세스 토큰 자체
++   entry #scopes   부여된 스코프, 또는 응답이 스코프를 명시하지 않았으면 `Nil`
++   entry #expiry   토큰이 만료되는 시점(에포크 이후 밀리초), 또는 수명이 명시되지 않았으면 `Unset`
++   entry #refresh   리프레시 토큰, 또는 발급되지 않았으면 `Unset`
++   entry #identityToken   도착한 그대로 검증되지 않은 OpenID Connect ID 토큰, 또는 전송되지 않았으면 `Unset`
++   entry #bearer   `Authorization` 헤더가 나르는 형태인 `Auth.Bearer`로서의 토큰
++   entry #expired   토큰의 만료 시점이 지났는지 여부: 수명이 명시되지 않은 토큰은 결코 만료되지 않음
++   entry #grants   토큰이 주어진 스코프를 모두 부여하는지 여부
++       `#scopes`가 그것들을 모두 포함할 때 `true`이며, `#scopes`가 비어 있을 때도 언제나
++       그렇습니다. 스코프를 명시하지 않은 응답은 요청한 스코프를 부여한 것이기 때문입니다.
+
+@ 0 1 0 067bc668aeb852b102a0f7587eac6528
++           row  `Identity(detail)`  8  _the ID token was not acceptable: `detail`_  `Oidc.discover`와 `Oidc.identify`가 발생시킴
+
+@ 0 6 0 073c7d238735de1a1682fa0965684099
++       `Http.Request`, `Online` 토큰, `Http.Event is Loggable`, `Authorizations` 저장소,
++       요청의 `Session`, `Tactic[OAuth.Error]`가 필요합니다. 일치하지 않는 `state`는 잘못된
++       리다이렉트와 마찬가지로 `OAuth.Error.Reason.Other`로 발생합니다. `#redirect`가 없는
++       발급자는 `Misconfigured`를 발생시킵니다. 토큰 요청은 스코프에 어떤 HTTP 백엔드가 있든
++       `java.net.http` 백엔드로 이루어집니다. 기록된 상태가 없는 세션에 대한 리다이렉트는
++       핸들러를 실행합니다.

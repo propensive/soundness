@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 06bcaf9df0db40ba186912ee9ea64083
++ Wird zur Kompilierzeit vom Makro von Nomenclature ausgelöst, wenn das referenzierte Begleitobjekt
++ nicht den Typ hat, den das Makro erwartet.

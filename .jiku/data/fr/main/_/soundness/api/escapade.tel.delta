@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
++         label Une étendue colorée, imbriquée dans la précédente
+
+@ 0 11 0 100579791313bc311d2e3761fbb4f800
++       Renvoie la paire `(styles, boundaries)` du texte : les tableaux inchangés avec des frontières vides
++       si les suites ne permettaient pas de gagner de la place (selon `.SparseThreshold`), ou sinon les
++       styles des suites avec leurs positions de début. Pour le code qui construit un teletype à partir
++       de son propre tableau de styles et veut la représentation qu'aurait choisie l'interpolateur.
++   entry .Builder   accumule des teletypes, des textes et des caractères en un seul `Teletype`
++     detail
++         Un `anticipation.Builder[Teletype]`, ce que renvoie `Teletype.textual.builder` et ce
++         qu'utilise pour les teletypes la construction à la manière de `Text.build` : à l'intérieur
++         de `Teletype.Builder().build`, `append` ajoute un `Teletype`, un `Text` (sans style) ou un
++         `Char`, et le résultat est compressé en suites lorsque c'est utile. Les hyperliens et les
++         insertions sont décalés vers leurs nouvelles positions à mesure que des morceaux sont ajoutés.
+
+@ 0 3 0 0d00f2b0ab537ae113ca508b80c49fff
++     L'interpolateur est une macro : il exécute à la compilation la même machine à états
++     `Ansi.Runtime` sur les parties littérales pour détecter les erreurs de crochets, et
++     émet une suite d'appels à `Ansi.Runtime.parse` et `insert` qui construisent le
++     `Teletype` à l'exécution.
+
+@ 0 3 0 0584ef4ada5766c401aa8467591d5aef
++ entry .Bold   le marqueur qui met une étendue en gras : `e"$Bold(text)"` (SGR 1)
++     Un objet dont l'instance de `Stylize[Bold.type]` (`Ansi.bold`) active `bold` dans le
++     `TextStyle` en vigueur. Avec un `Termcap` brut, il ne produit aucun rendu.
+
+@ 0 39 0 0c9c61487fde4d0907914ee3b3013118
++     detail
++         Une énumération : `Style(bracket)` pour une étendue stylée, `Link(bracket)` pour un
++         hyperlien et `Escape(bracket, off)` pour une paire d'échappement brute, qui mémorise la
++         séquence `off` à insérer à la fermeture de l'étendue. Chacun connaît le crochet fermant
++         qu'il attend ; un crochet fermant d'un autre type est donc du texte ordinaire.
+
+@ 0 4 0 13c9059eb1928c9e0dc792cf2350de3f
++     detail
++         Les fonctions vers lesquelles la macro `e"…"` émet des appels, et qu'elle exécute aussi
++         à la compilation sur les parties littérales pour détecter les erreurs de crochets.
++         Chacune prend le `State`, le modifie et le renvoie ; les appels s'enchaînent donc.
+
+@ 0 4 0 034639eb106971880b48ac40a6d659c1
++     detail
++         Une `Exception` dont le message est `#detail`. La macro `e"…"`
++         exécute l'analyseur à la compilation et signale le même détail comme erreur de
++         compilation ; à l'exécution, elle ne survient donc que lorsqu'on pilote `Runtime`
++         directement.
+
+% 0 1 0 1e63c14820b387401f1ea643d6c0587b
+
+% 0 3 0 1ac3688bb829290f146de90f719a8c4a
+
+% 0 1 0 0c0684e088166f7909a1032941fa3289
+
+% 0 2 0 09c156ca2cefd3bf1b7d94fad5d3e3bb
+
+@ 0 1 0 16498711c513eac20571c293c55ed715
++   entry .eMacro
++     info
++         la macro derrière `e"…"` : vérifie les crochets à la compilation et émet l'analyse à
++         l'exécution
+
+@ 0 4 0 1f3f1014f1603d731d789c4089d7f01f
++     detail
++         Lit les parties littérales, invoque une `Insertion[Ansi.Input, T]` pour le type de
++         chaque substitution, exécute `Ansi.Runtime` sur les parties à la compilation afin qu'une
++         étendue non fermée soit une erreur de compilation, et produit par splice la chaîne
++         équivalente d'appels à `parse` et `insert` se terminant par `complete`. Un `\\` placé
++         avant une substitution de balisage est consommé et le balisage ignoré.

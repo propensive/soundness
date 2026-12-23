@@ -1,0 +1,26 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     Todo salvo `markdownPrintable` se exporta al paraguas `soundness`. Los paquetes de elección
++     —`formatting`, `construables`, `teletypeFormattables` y `formattables`— contienen givens que se
++     importan por nombre, ya que `import soundness.*` (como cualquier importación con comodín) no importa
++     givens; los givens que un lector necesita sin importación, como `Markdown.Formatting.unbounded` y
++     `MarkdownPalette.default`, viven en objetos compañeros y se resuelven a través del ámbito implícito.
+
+% 0 1 0 0a078eed311825ab096dfe7617713b20
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 10 0 0eea715aa89d6e4413b67aa97072730e
++       column  Campo
++       column  Colorea
++       column  Por defecto
++       row  `#heading`  el texto de los encabezados, y los filetes bajo los encabezados de nivel 1 y 2  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  el texto de los enlaces  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  el primer plano de un tramo de código  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  el fondo de un tramo de código  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  la `▎` junto a una cita en bloque  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  un salto temático  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  los marcadores de lista, los prefijos de encabezado, los rótulos de imagen, el HTML en línea y de bloque, y los bloques de código sin resaltar  `Chroma(0x80, 0x80, 0x80)`

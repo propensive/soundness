@@ -1,39 +1,17 @@
 jiku 2 language
 
-@ 0 2 0 160ce135efc710af14c789cab4d5d34f
-+       Chaque vent s'affiche sous forme de son abréviation (`N`, `NE`, `NNE`), de même qu'un cap
-+       de n'importe quelle rose, quel que soit le point où il tombe.
+@ 0 6 0 03b75bb1adca91f50883e7beae2e2d36
++     - `geodesy.angle` — `Angle`, son arithmétique, `Degree`, `ArcMinute`,
++       `ArcSecond` et les extensions `deg` et `rad`. Il ne dépend que de hypotenuse
++       et spectacular ; les bibliothèques situées sous la pile textuelle (la teinte
++       d'une couleur, une rotation) peuvent donc utiliser un angle sans le reste.
++     - `geodesy.core` — `Location`, `Compass` et les vents, `Directional`,
++       `Locatable`, `Geolocation`, `angleShowable` et le package `compassBearings`.
 
-@ 0 2 0 180bb08d6cde775902d8133278f558ee
-+   entry .showable
-+     info
-+         rend un vent cardinal sous forme de son abréviation : `N`, `E`, `S` ou `W`
-+     detail
-+         Dans le compagnon ; il ne requiert donc aucun import : `North.show` vaut `t"N"`.
+% 0 1 0 14b398956d73a0ca105bacb5a5a9daa9
 
-@ 0 2 0 03ccca9766fc034915ae418283462419
-+   entry .showable
-+     info
-+         rend un vent intercardinal sous forme de son abréviation : `NE`, `SE`, `SW` ou `NW`
-+     detail
-+         Dans le compagnon ; il ne requiert donc aucun import : `Northeast.show` vaut `t"NE"`.
+% 0 1 0 11d014efda35dc8214b055f81197223a
 
-@ 0 5 0 0234bd463f1d03530a2b62f0a232f033
-+   detail
-+       Les points situés entre chaque vent cardinal et intercardinal, qu'une rose `Compass[16]`
-+       ajoute aux huit : `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
-+       `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` et `NorthNorthwest`. Les cas sont
-+       exportés dans le package `geodesy` et le package parapluie ; ils s'écrivent donc seuls.
-+       Un demi-vent s'affiche sous forme de son abréviation, comme les autres vents :
-+       `NorthNortheast.show` vaut `t"NNE"`.
-
-@ 0 1 0 1750b971ad713ac009ab18260f41538a
-+     entry .apply
-+       info
-+           une position à partir d'une latitude et d'une longitude, sous forme de deux angles
-
-@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
-+     entry .microdegrees   une position à partir d'une latitude et d'une longitude en millionièmes de degré
-+         Une forme compacte pour les tables de coordonnées : `Location.microdegrees(51500000, -130000)`
-+         vaut 51,5° N, 0,13° O. Elle est nommée, et n'est pas une surcharge de `apply`, afin que
-+         `Location(51, 0)` ne puisse pas être écrit et lu comme 51° N.
+@ 0 2 0 1fcd5dac0362ae490360058f06ca3367
++         Chaque `Reason` est numérotée comme un sous-code de `↯/s.46.1` ; les cas et
++         leurs messages sont présentés en tableau sous `Geolocation.Error.Reason`.

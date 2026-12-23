@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 093d4905339f6d8c1161ff24c25fbef6
++ Mercator의 `monad` 매크로에서 그 타입에 대한 `Functor` 인스턴스를
++ 소환할 수 없을 때 컴파일 타임에 발생합니다.

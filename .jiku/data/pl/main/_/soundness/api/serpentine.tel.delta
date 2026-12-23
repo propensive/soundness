@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 6 0 0fab8a7b130589d711a26ef28c7063b8
++   entry #/   dziecko tej ścieżki: jedna nazwa więcej, sprawdzona względem płaszczyzny, jeśli ścieżka ją ma
++       Dzieckiem może być literał napisowy, `Text`, `Name` lub dowolna wartość z instancją
++       `Navigable` (`Uuid`, `Ordinal` we wskaźniku JSON). Jeśli dziecko jest `Admissible` na
++       płaszczyźnie ścieżki, wynik pozostaje na tej płaszczyźnie, a nazwa jest sprawdzana – w
++       czasie kompilacji dla literału, przez `Tactic[Path.Error]` dla tekstu z czasu wykonania. W
++       przeciwnym razie wynik jest neutralny względem platformy, a typ singletonowy dziecka jest
++       dodawany do `Topic`.
+
+@ 0 5 0 1f5b2cb29355dc1609063028ab9585aa
++       `value is Admissible on plane` sprawdza tekst, który ma stać się nazwą w ścieżce na
++       `plane`, gdy dodają go `Path#/`, `Path#peer` i `on`. Literał napisowy jest sprawdzany w
++       czasie kompilacji według reguł `Nominative` płaszczyzny (`.admissible`), więc
++       `% / "fo/o"` na Linuksie się nie kompiluje; `Text` z czasu wykonania jest sprawdzany w
++       chwili dodania, zgłaszając `Path.Error` przez `Tactic[Path.Error]` w zasięgu (`.text`),
++       chyba że jest już `Name` tej płaszczyzny.
+
+@ 0 4 0 1e6e5539857be2e41b142c733ca23aff
++       Nie do bezpośredniego użytku: obiekt zawiera arytmetykę ścieżek czasu kompilacji, którą
++       wklejają rozszerzenia `toward` i `conjunction` w obiekcie towarzyszącym `Path`.
++   entry .toward   makro stojące za `Path.toward`: ścieżka względna między dwiema ścieżkami, statycznie, gdy to możliwe
++   entry .conjunction   makro stojące za `Path.conjunction`: wspólny przodek dwóch ścieżek, statycznie, gdy to możliwe

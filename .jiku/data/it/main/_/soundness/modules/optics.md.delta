@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 01647652fcb9e11d0b1e848367da3a59
++ column  Passo
++ column  Seleziona
++ row  il nome di un campo, come in `_.opening`  quel campo
++ row  `(Prim)`, o un qualsiasi ordinale  un elemento
++ row  `(Each)`  ogni elemento
++ row  `(key)`  il valore associato a una chiave, in una `Map`, che richiede `linearEdit`
++ row  `(Filter[T](predicate))`  gli elementi che soddisfano un predicato

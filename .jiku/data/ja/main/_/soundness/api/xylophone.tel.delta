@@ -1,84 +1,130 @@
 jiku 2 language
 
-@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
-+         `Span` がオフセットモードでかつ長さゼロである `Parse.Format.Position` である。XPath には行がないので式への文字の添字を用い、パーサーは範囲ではなく一点で誤りを検出するので長さはゼロである。
-+         `xp"…"` 補間子は、これをソースファイル内のキャレットに対応づけ直す。
-+     entry .at   文字オフセットの位置を、長さゼロのスパンとして表したもの
-+     entry #span   オフセットモードで長さゼロのスパン
-+     entry #describe   テキストとしての位置：`character 7`、または `an unknown position`
-+   entry .Axis   XPath 1.0 の十三の軸で、それぞれキーワードを持つ
+@ 0 20 0 00009c28f4d5d32a0c2a1a3054363453
++     - `Xml` はノード型であり、ほぼすべてのものの置き場所である。そのコンパニオンには、ノードのクラス、テキストやバイト列からの `read[Xml]`、`read[T in Xml]`、`load[Xml]` を可能にする `Aggregable`/`Readable`/`Loadable` の given、プリミティブとコレクションのコーデック、積と和のための Wisteria の導出、木を描画する `Showable` と `Formatting`、ストリーミングのシリアライザー `Xml.emit` と `Xml.lend`、名前空間の語彙（`Xml.Scope`、`Xml.Name`、`Xml.Namespacing`、`Xml.Namespaced`、および `@xmlns` と `@unqualified` アノテーション）、`@attribute` アノテーション、XPath の拡張 `select`、`selectText`、`evaluate`、位置の追跡（`Xml.Position`、`Xml.Focus`、`Xml.positionable`、`asTracked`）、直接（木を作らない）コーデックの API（`Xml.Parsable`、`Xml.Printable`、`Xml.Field`、`Xml.Reader`、`Xml.Out`、`Xml.Direct`）、そして XML Schema に基づく polyvinyl の型プロバイダー `Xml.Provider` がある。
++     - `x"…"` と `xp"…"` は XML リテラルと XPath 式の補間子で、どちらもコンパイル時に検査される。`x"…"` はパターンとしても使える。
++     - `XPath` と、パッケージプライベートなそのエンジンとパーサーは、`Xml` の木の上で XPath 1.0 を実装する。`Xsd` はパース済みの XML Schema であり、`XmlSchema` はパースが検証に用いる語彙である。`Namespace` は接頭辞を URI に given として束縛する。`Tag`、`Attributive`、`Renderable` は型付きタグの仕組みで、honeycomb や savagery といったライブラリはその上に語彙を築く。`Inlinable` と `inlining` はコンパイル時に直接パーサーとプリンターを生成する。`internal` にはパーサー、マクロ、そしてそこからエクスポートされる不透明型 `Attributes` と `Scope` がある。
 
-@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
-+         `UnexpectedCharacter`、`UnterminatedLiteral`、`UnknownAxis`（十三の軸のどれでもない）、`ExpectedNodeTest`、`ExpectedExpression`、`ExpectedCloseParen`、`ExpectedCloseBracket`、`UnexpectedEnd`、`UnexpectedToken` がある。
-+         いずれも `describe` メッセージを持つ `Parse.Format.Issue` であり、位置はパーサーがそれを検出した `XPath.Position` である。
-+     entry #describe   メッセージとしての問題、_the string literal is not terminated_ など
-+   entry #expression   式の木。何も与えられなければ空の絶対パス `/`
-+   entry #scope   パスの名前テストが使う接頭辞を束縛する `Xml.Scope`
-+       デフォルトは `Xml.Scope.xml` で、予約された `xml` 接頭辞だけを束縛する。
-+       接頭辞付きの名前テストは、その接頭辞がここで束縛されていれば解決された名前で、そうでなければ生のラベルで照合する。
-+   entry #in   接頭辞を別のスコープに束縛し直した同じパス
+@ 0 10 0 1c316e243ec64e771007428ba8ca3f11
++     - `xylophone.core` — 上記のすべて。パーサーは UTF-8 のバイト列を自ら読むので、バイトのソース
++       （ファイル、HTTP 本文、クラスパスのリソース）はスコープに `Charset` がなくても
++       届いたそばからパースされ、テキストのソースはまず UTF-8 にエンコードされる。
++     - `xylophone.http` — `construables`、`postables`、`servables`、`detectables` の選択パッケージ。
++       これにより `Xml` 値は `application/xml` メディアタイプの HTTP リクエストやレスポンスの本文となり、
++       本文は届いた時点で `Xml` にパースし直される。
++     - `xylophone.staged` — `InlinableStager`。マクロ内のステージングコンパイラで、
++       生成された直接パーサーが展開時にユーザーの書いた `Inlinable` インスタンスを評価できるようにする。
++       クラスパスにあれば `Inlinable.Stager` から名前で読み込まれ、
++       直接参照するものはない。
 
-@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
-+         凍結済みの交互配置の配列の上の不透明型で、`xylophone`
-+         パッケージにエクスポートされている。そのページに詳しい説明がある。
-+     entry .empty   属性なし
-+     entry .traversable   文書順の対。したがって `attributes.to[List]` は変換を必要としない
-+     entry .inspectable   属性を `xml{id="x", class="y"}` として描画する
-+     entry .indexable   `Applicable` given：`Optional` としての `attributes.at(key)`、および `contains`
-+     entry .apply   `Attributes(pairs*)` は対から組み立てる。`attributes(key)` は値であり、存在しなければ例外を投げる
-+         コンストラクターは対の順序を保つ。参照は存在しないキーに対して
-+         `NoSuchElementException` を投げる。`fetch` や `at` は代わりに `Unset` を与える。
-+     entry .from   `Map[Text, Text]` から、そのマップの反復順で組み立てる
-+     entry .countable   `Countable` の given：`attributes.size` は属性の数、`attributes.nil` は属性がないかどうか
-+     entry .fetch   キーに対する値、または `Unset`
-+         ステージングされたパーサーの `@attribute`
-+         の段階が使う参照で、`Applicable` を回り道しない `at` である。
-+     entry .declaresNamespace   いずれかの属性が `xmlns` または `xmlns:prefix` の宣言かどうか
-+     entry .contains   キーが存在するかどうか
-+     entry .keys   キー（文書順）
-+     entry .values   値（文書順）
-+     entry .iterator   `(key, value)` の対（文書順）
-+     entry .toMap   文書順で反復し続ける `Map[Text, Text]` としての属性
-+     entry .eachPair   各 `(key, value)` の対に順に動作を適用する
-+         `each` ではなく `eachPair` という名前である。そうしないと、
-+         汎用の一引数の `each` が解決で勝ち、二引数のラムダを拒否してしまう。
-+     entry .map   各 `(key, value)` の対を順に値に写す
-+     entry .removed   キーを除いた属性。キーが存在しなければ同じ値
-+     entry .-   `attributes - key`。`removed` と同じ
-+     entry .--   複数のキーをそれぞれ除いた属性
-+     entry .updated   キーを値に設定した属性。存在すればその場で、なければ末尾に追加される
-+     entry .++   別の `Attributes` または `Map` と統合した属性。右側が勝つ
-+         左側のキーは位置を保ち、両方にキーがあれば右側の値を取る。
-+         右側の新しいキーはその順序で後に続く。
-+   entry .Scope   要素で有効な名前空間の束縛。`xylophone.Scope` を参照
+@ 0 15 0 046766136d2cdab7154521e178dbc114
++     `import xylophone.*`（および `import soundness.*`）は given をインポートしないので、
++     選択パッケージは名前でインポートする given である。それは `xmlSchemas.freeformXmlSchema`、
++     `formatting.compactXmlFormatting` と `formatting.indentedXmlFormatting`、
++     `namespaceOptions.strictNamespaces` と `namespaceOptions.lenientNamespaces`、
++     `optionalityOptions.strictXmlAbsence`、`lenientXmlAbsence`、`strictXmlFaults`、
++     `lenientXmlFaults`、`dynamicAccess.dynamicXml`、`equalities.representationalXmlEquality`、
++     そして HTTP コンポーネントの `construables.xmlConstruable` と `textXmlConstruable`、
++     `postables.xmlPostable`、`servables.xmlServable`、`detectables.xmlDetectable` と
++     `textXmlDetectable` である。
++     各パッケージはアンブレラ自身の同名のパッケージと統合されるので、
++     `import soundness.*` の後で `import formatting.indentedXmlFormatting` が使える。コーデックのモード
++     `codecs.direct`、`codecs.derived`、`codecs.strict` は distillate から来るもので、
++     スコープ内のすべてのレコードについて、`read[T in Xml]` と `in[Text over Xml]` が
++     生成された木を作らないコーデックを使うか、導出された木のコーデックを使うか、あるいは生成されたものを使い、
++     生成できない場合はコンパイルエラーとするかを選ぶ。
 
-@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
-+         凍結済みの交互配置の配列の上の不透明型で、`xylophone` パッケージにエクスポートされ、
-+         `Xml.Scope` として再エクスポートされている。そのページに詳しい説明がある。
-+     entry .xmlNamespace   予約された `xml` 接頭辞の URI、`http://www.w3.org/XML/1998/namespace`
-+     entry .xmlnsNamespace   `xmlns` 接頭辞の URI、`http://www.w3.org/2000/xmlns/`
-+     entry .empty   束縛がまったくない。`xml` さえない
-+     entry .xml   予約された `xml` 接頭辞だけ：他が与えられない限り文書がパースされるスコープ
-+     entry .default   コンパニオンを通じて暗黙のスコープにある given のスコープ `xml`
-+     entry .inspectable   スコープを `xmlns{"" ="urn:d", p="urn:p"}` として描画する
-+     entry .apply   接頭辞と URI の対からの `Scope(pairs*)`。`Namespace` given からの `Scope[prefixes]`
-+         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")`
-+         は対を順に束縛し、空のテキストを既定の名前空間の接頭辞とする。
-+         型レベルの形は接頭辞のタプル型を取り、予約された `xml`
-+         の束縛の上に、それぞれをその `Namespace` given を通じて束縛する。
-+     entry .countable   `Countable` の given：`scope.size` は束縛の数、`scope.nil` は束縛がないかどうか
-+     entry .resolve   接頭辞に束縛された URI。既定の名前空間なら `Unset`。束縛されていないか宣言が取り消されていれば `Unset`
-+     entry .binds   接頭辞に束縛があるかどうか。宣言を取り消す束縛も数える
-+     entry .prefixOf   URI に対して最も最近束縛された接頭辞。それを束縛するものがなければ `Unset`
-+         結果は二重にオプショナルである。`Optional(Unset)` は URI
-+         が既定の名前空間であることを、`Unset` はそれに束縛された接頭辞がないことを意味する。
-+         シリアライザーは、名前空間の中の名前を書くためにこれを使う。
-+     entry .bind   束縛を一つ末尾に追加したスコープ。その接頭辞の以前の束縛を覆い隠す
-+     entry .++   このスコープの末尾に別のスコープの束縛を追加したもの。したがって別のスコープの束縛がこちらを覆い隠す
-+     entry .bindings   `(prefix, uri)` の対としての束縛（順に）。既定の名前空間は `Unset`
+@ 0 3 0 16153d23fb1d03360ab4b6f9789bb19d
++       **スキーマ。** `object Orders extends Xml.Provider(cp"/xsd/orders.xsd")` はコンパイル時に XML Schema を読み、`Orders.record(xml)` は、スキーマのルートの子要素と属性ごとに型付きのメンバーを一つずつ持つレコードとなる。
 
-@ 0 4 0 0400eac90bba528517f0210667e4bb3e
-+       二つの `Xml.Element` は、その属性がどの順序で書かれていても等しい。
-+       反復（`keys`、`values`、`iterator`、`eachPair`、
-+       `to[List]`）は文書順である。`Attributes` は、開始タグに現れるとおりに、
-+       `xml{id="x", class="y"}` として検査用に表示される。
+@ 0 42 0 0e587922219ce7cf03837e9f31a3d1e0
++     entry .apply   ラベル、属性、子、および省略可能なスコープから要素を作る
++         `Xml.Element(label, attributes, children)` のスコープは空である。書き出すときに接頭辞（またはデフォルト名前空間）を宣言すべき要素には、四つ目の引数として `Xml.Scope` を渡す。
++     entry .unapply   パターン `Xml.Element(label, attributes, children)`：三つのフィールドで、スコープは決して含まない
++     entry #label   書かれたとおりの要素の名前。接頭辞も含む
++     entry #attributes   要素の属性。文書順
++         `Attributes` であり、`xmlns` 宣言も含む。宣言は属性として保持されるので、文書は読んだとおりに書き戻される。
++         `attributes(t"id")` は値（存在しなければ例外を投げる）、`attributes.fetch(t"id")` は `Optional` である。
++     entry #children   子ノード。順序どおり
++     entry #scope   この要素で有効な名前空間の束縛。祖先と自身に由来する
++         パーサー、リテラル、またはエンコーダーが入れた `Xml.Scope` である。スコープを与えずに手で組み立てた要素では空である。
++         等価性には関与しない。
++     entry #bindings   スコープを、この要素自身の属性にある `xmlns` 宣言で拡張したもの
++         属性に宣言を持つがスコープを持たない手組みの要素では、宣言はここで効力を持つ。
++     entry #prefix   ラベルの接頭辞。ラベルにコロンがなければ `Unset`
++     entry #localName   接頭辞を取り除いたラベル
++     entry #resolve   この要素で接頭辞が束縛されている URI。束縛されていなければ `Unset`
++         `element.resolve(Unset)` はデフォルト名前空間である。
++         要素自身の属性で束縛された接頭辞も、祖先で束縛された接頭辞も解決される。
++     entry #namespace   この要素自身の名前の URI。名前空間に属さなければ `Unset`
++     entry #qualified   解決された名前：名前空間 URI とローカル部。`Xml.Name` として返す
++         型付きタグは要素であり、`Format` がすでにそれらに `name` を与えているので、アクセサーは `name` ではなく `qualified` である。
++         `qualified` の名前が等しい二つの要素は、どの接頭辞を使っていても同じ要素名であり、Clark 記法では `{urn:a}x` と表示される。
++     entry #attribute   解決された名前を持つ属性の値。なければ `Unset`
++         `element.attribute(Xml.Name(t"urn:a", t"id"))` は、接頭辞がその URI に解決され、ローカル部が一致する属性を見つける。`Xml.Name(t"id")` は接頭辞のない属性 `id` を見つける。
++         接頭辞のない属性は、デフォルト名前空間が何であれ、名前空間に属さない。
++     entry #selectDynamic   `element.attr`：属性の値。タグの属性の given に照らして検査される
++         型付きタグ用である。`element.href` は `href` 属性を読むが、それには `"href" is Xml.XmlAttribute on element.Topic in element.Form` がスコープになければならないので、綴りの誤った属性や適用できない属性はコンパイルエラーとなる。
++         結果は `Optional[Text]` である。
++     entry #updateDynamic   `element.attr = value`：属性を設定した要素のコピー
++         型付きタグ用である。`Topic`、`Transport`、`Form` が同じ新しい `Element` を、属性を更新して返す。これはタグの `Xml.XmlAttribute` given に照らして検査される。
++   entry .Text   文字データの並び
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         直積の導出が各フィールドに対して解決する型クラスである。
++         その代替の given（`Xml3` から継承される `field`）は `.decodable` の順序をなぞるので、フィールドのワイヤ形式は直接の経路と木の経路で同一になる。明示的な `Xml.Parsable`、`Decodable in Text` のコーデック、構造的な導出、残る任意の `Decodable in Xml` に対する橋渡しの順である。
++         `Xml.Field(parsing)` は任意の `Xml.Parsing` をフィールドパーサーとして使えるように適合させる。
++     entry .apply   `Xml.Parsing` をキャプチャを保ったままフィールドパーサーとして適合させる
++   entry .intParsable   `Int` の直接パーサー：バッファされたバイト列から内容を直接読む
++       直接プリミティブ（`.intParsable`、`.longParsable`、`.shortParsable`、`.byteParsable`、`.doubleParsable`、`.floatParsable`、`.booleanParsable`）の一つで、木のプリミティブと完全に一致する。要素が存在しないか形が誤っている場合や、値がパースできない場合は、（中断ではなく）`Xml.Error` を発生させてゼロの番兵で処理を続けるので、`validate[Xml.Focus]` の下での蓄積はどちらの経路でも同じように振る舞う。
++       `Int`、`Long`、`Double`、`Boolean` は `Text` を実体化せずにバイト列からパースされる。
++   entry .longParsable   `Long` の直接パーサー、`.intParsable` と同様
++   entry .shortParsable   `Short` の直接パーサー、`.intParsable` と同様
++   entry .byteParsable   `Byte` の直接パーサー、`.intParsable` と同様
++   entry .doubleParsable   `Double` の直接パーサー、`.intParsable` と同様
++   entry .floatParsable   `Float` の直接パーサー、`.intParsable` と同様
++   entry .booleanParsable   `Boolean` の直接パーサー、`.intParsable` と同様
++   entry .fieldCollection   任意の `Iterable` コレクションに対する `Xml.Field`：同じ名前の子をすべて収集する
++       代替より上に宣言されているので、コレクションが `Reflection` の場合に達することはない（`List` 自身のミラーはそれを直和型として導出してしまう）。
++       要素はその要素自身のフィールドパーサーでパースされる。
++   entry .fieldList   `List[T]` に対する `Xml.Field`、`.fieldCollection` と同様
++   entry .fieldSet   `Set[T]` に対する `Xml.Field`、`.fieldCollection` と同様
++   entry .fieldSequence   `Sequence[T]` に対する `Xml.Field`、`.fieldCollection` と同様
++   entry .ParsableDerivation   ケースクラスとシールされた型に対する `Xml.Field` の Wisteria による導出
+
+@ 0 2 0 14f56af80b70b55c0e6502cb8beb341f
++         プリンターは、`@name` や `@attribute` のアノテーションがなく名前空間もないレコードに対してコンパイル時に生成される。その他のレコードは木を通じてプリントされる。
+
+@ 0 13 0 1150bb8da7d8aa540945805798613cf9
++         直接使うものではない。`Reader` と、`dateTimeText`、`dateText`、`timeText`、`durationText`、`anyUriText` の given を宣言する。コンパニオンのインターフェース駆動のリーダーがこれらに優先する。
++     entry #Reader   組み込みリーダーの型：`Xml` から結果への `Intensional.Reading` で、`Xml.Provider.Error` で失敗する
++         `Reader[label, result]` は `Intensional.Reading[label, Xml.Provider, Xml, result, Xml.Provider.Error]` である。各組み込み型のリーダーはこの型の given で、プロバイダーのコンパニオンに、あるいは低優先度のテキストの代替であればここに宣言されている。
++     entry #dateTimeText   インスタントのインターフェースがスコープにないとき、`xs:dateTime` を `Text` として読む
++     entry #dateText   日付のインターフェースがスコープにないとき、`xs:date` を `Text` として読む
++     entry #timeText   時刻のインターフェースがスコープにないとき、`xs:time` を `Text` として読む
++     entry #durationText   期間のインターフェースがスコープにないとき、`xs:duration` を `Text` として読む
++     entry #anyUriText   URL のインターフェースがスコープにないとき、`xs:anyURI` を `Text` として読む
++   entry #Provider   XML Schema に対する型プロバイダー：一致する文書から型付きレコードを作り、コンパイル時に検査する
+
+% 0 1 0 05112ef37c611b61086e1f0b872da650
+
+@ 0 1 0 0d5585f21093ff881d1af93728da3c8d
++ entry .detectables   内容の始まり方から XML と認識する `Detectable` の given
+
+% 1 1 0 088b50680a274e9d13a20bf2c69836a9
+
+@ 0 4 0 1f4de044025b5a8f139994144c762357
++       `xylophone.http` にある。XML 宣言は省略できるので、合致は確実ではなく、もっともらしいというだけである。
++       名前でインポートする：`import detectables.xmlDetectable`。
++   entry .xmlDetectable   `"application/xml" is Detectable`：空白のあとの最初のバイトが `<` である内容
++   entry .textXmlDetectable   `"text/xml" is Detectable`：空白のあとの最初のバイトが `<` である内容
+
+@ 0 1 0 1c67cbf183ae251215a93018a10c28a0
++ entry .equalities   二つの `Xml` 値を比較するもう一つの方法。名前でインポートする given
+
+% 1 1 0 07518ee5ab0aa9920a16874b562793c2
+
+@ 0 3 0 143dbf6d867c0a1d16677e5f8e647591
++       インポートがなければ、二つの要素は属性が書かれた順序にかかわらず等しく、
++       一つのノードから成るフラグメントはそのノードと等しい。
++   entry .representationalXmlEquality   表現による `Xml is Discernible`：属性は順序どおり、要素のスコープも比べ、一つのノードから成るフラグメントはそのノードと区別される

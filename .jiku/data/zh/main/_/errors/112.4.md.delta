@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 0f8ec1c522bad53a0083ed3a490a8cc0
++ 当没有可用的上下文 `Monitor` 实例时，由 Obligatory 的 `rpc` 宏在编译时抛出。

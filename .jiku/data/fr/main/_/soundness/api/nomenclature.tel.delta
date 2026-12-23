@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 4 0 0e1d2c6c3a970397136888b093dd63d7
++       Les règles sont vérifiées dans l'ordre où les écrit l'intersection du plan, et la première
++       enfreinte est celle qui est signalée, de sorte qu'une erreur nomme un unique défaut concret.
++       La vérification s'exécute à la compilation pour un littéral et à l'exécution pour un texte,
++       avec les mêmes prédicats `Rule.check`, si bien que les deux ne divergent jamais.
+
+@ 0 7 0 1b1f343dce6fac971ef5a9b27d08b6ce
++       Le given est déclaré `inline given … = !!` : seul son type est jamais lu, si bien qu'aucune
++       instance n'est construite et que `!!` tient lieu de valeur. Il a sa place dans le compagnon
++       du plan, où la portée implicite le trouve sans import ; un plan doté d'un alias `Rules`,
++       comme les plans de système de fichiers, permet de réutiliser les mêmes règles pour le type
++       d'élément d'un `Path`. Une règle dont le paramètre n'est pas un type littéral de chaîne ne
++       peut pas être évaluée à la compilation : `n"…"` ignore un tel plan, et `Name[plane](text)`
++       et `Name.verify` le signalent comme un type invalide.
+
+@ 0 8 0 12af78f015bdcfa80bbf2294e4663e32
++   detail
++       Chaque contrainte, `MustStart`, `MustNotContain`, `CssIdentifier` et les autres, est un
++       objet qui étend `Rule` avec deux éléments : `#check`, un prédicat portant sur le nom et le
++       paramètre de la règle, et `#describe`, qui transforme le paramètre en la phrase qu'utilise
++       l'erreur, _must start with x-_. À côté de l'objet se trouve un trait scellé du même nom qui
++       étend `Check[parameter]`, et qui est le type écrit dans les règles d'un plan ; les macros
++       trouvent l'objet en tant que compagnon du trait et appellent `check` sur lui, à la
++       compilation pour un littéral et à l'exécution pour un texte.
+
+@ 0 2 0 068ca7484ce7047205149ed474401d55
++     detail
++         Le prédicat, qui prend le texte candidat et le paramètre de la règle. Il est appelé à
++         l'exécution par `Name[plane](text)` et à la compilation, par la macro, pour un littéral
++         `n"…"`.
+
+@ 0 5 0 0bfef104899e3aaa17419502238cc672
++   detail
++       Un type marqueur doté de l'unique règle `CssIdentifier["a valid CSS identifier"]`, de sorte
++       qu'un `Name[CssClass]` est un texte qui peut suivre `.` dans un sélecteur. Les éléments HTML
++       de honeycomb prennent leurs classes sous forme de `Name[CssClass]`, et c'est ainsi qu'un
++       littéral de classe mal orthographié échoue à la compilation.

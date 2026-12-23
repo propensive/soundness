@@ -1,65 +1,19 @@
 jiku 2 language
 
-% 0 1 0 08d04ccd26f0c0c51c140c1a544b30b0
-
 % 1 1 0 08c7af5a2d9dba1b128f99acb2731f6a
-
-@ 0 1 0 1add55d6e9a12fb204976088cf76b912
-+ Wird ausgelöst, wenn ein Aufruf an einen containerd-Daemon fehlschlägt.
 
 % 1 1 0 0fa67ad4d4a036ae0c4f15e7a3bf92b9
 
-@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
-+ ## Ursache
-
 % 1 1 0 16c5344252a642b802461c6fe3f2ff32
-
-@ 0 4 0 1f161b8ff85b21631013ee85f6657b7b
-+ Ein containerd-Client führt jeden Aufruf als gRPC-Anfrage in Protobuf über eine HTTP/2-Verbindung
-+ auf einem Socket aus. Jede dieser Schichten kann auf ihre eigene Weise fehlschlagen, und dieser eine
-+ Fehler deckt sie alle ab: Sein Grund benennt die Schicht und trägt den eigenen Grund dieser Schicht.
-+ Die Meldung lautet `the containerd operation failed because $reason`.
 
 % 1 1 0 0536dd4498835b2d16e8ce503b4b4601
 
-@ 0 1 0 0982d44e8aec0bbd176df78e68656684
-+ ## Varianten
-
 % 1 1 0 0aba9e033fca41de17f2827a1defd94e
-
-% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
-
-% 0 1 0 133607202c453f4d07e389cb8783100f
-
-@ 0 2 0 1db5f3bb22f47958123f6ac253b017e2
-+ column  Grund
-+ column  Meldung
-
-% 0 1 0 03ca8ec0929e139c1e71bbee71dc727e
-
-% 0 1 0 0b57ed9c3936db5c0a894b0b75aaf25b
-
-% 0 1 0 09db8917955a267e1ab776f5df1107b1
-
-% 0 1 0 0e3dce02495bda4214e0dac5b886a9ab
-
-% 0 1 0 0b65970d01cda7ca1116c219fad6504a
-
-% 0 1 0 16b5f0a657fd18400373b503dafccd37
 
 % 1 1 0 0c540eaa5ccd38a31d9cd2edb430c306
 
-@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
-+ ## Behebung
-
 % 1 1 0 0df66ffa860689ad14f93251c019b3c9
 
-! `Rejected` is the daemon's own answer: its status says what was wrong with the request, such
-! as `NotFound` for a container which does not exist, or `AlreadyExists` for one which does.
-! `Unreachable` means that the socket could not be connected: check its path, that the daemon
-! is running, and that the process may open it. `Transport` and `Malformed` mean that the two
-! ends disagree about the protocol, which a daemon of a much newer or older version may
-! cause. `Interrupted` means that the call was cancelled or timed out before a reply came.
 @ 0 6 0 1ab4bf2c33a549511f99ce5db7ed2c4a
 + `Rejected` ist die eigene Antwort des Daemons: Sein Status sagt, was an der Anfrage falsch war, etwa
 + `NotFound` für einen Container, den es nicht gibt, oder `AlreadyExists` für einen, den es schon
@@ -71,10 +25,4 @@ jiku 2 language
 
 % 1 1 0 04e883a430e4a29a1939886466227123
 
-@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
-+ ## Siehe auch
-
 % 1 1 0 03e7c823c3314de00f4f247330facaa4
-
-@ 0 1 0 08f00f965aac572914fc5e67bb394fbd
-+ - Quelle: `lib/embarcadero/src/containerd/embarcadero.Containerd.scala`

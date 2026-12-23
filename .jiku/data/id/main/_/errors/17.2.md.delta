@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 184bfc3e16dae1ea15b39423322c20bb
++ Dimunculkan pada waktu kompilasi oleh makro `functor` milik Mercator ketika tipe target memiliki
++ lebih dari satu overload `map`, dan makro tersebut tidak dapat memilih di antaranya.
