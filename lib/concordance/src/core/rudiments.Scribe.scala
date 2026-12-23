@@ -331,10 +331,9 @@ extension (companion: Array.type)
     // No copy when the buffer was filled exactly.
     if written == target.length then Universal.cast[Array[element]^{}](target)
     else
-      val exact: scala.Array[element]^ = new scala.Array[element](written)
-      System.arraycopy(target, 0, exact, 0, written)
-
-      Universal.cast[Array[element]^{}](exact)
+      val exact = Array.allocate[element](written)
+      System.arraycopy(target, 0, exact.raw, 0, written)
+      Array.freeze(exact)
 
   // Allocate, lend, freeze: `lambda` receives the scribe and its branded extent, and the
   // frozen result is returned once the only writer has been retired.
@@ -343,6 +342,6 @@ extension (companion: Array.type)
         (Interval in scribe.type) ->{scala.caps.any, scribe} Unit )
   :   Array[element]^{} =
 
-    val buffer: scala.Array[element]^ = new scala.Array[element](size.max(0))
-    Scribe.over[element, Unit](buffer)(lambda)
-    Universal.cast[Array[element]^{}](buffer)
+    val buffer = Array.allocate[element](size.max(0))
+    Scribe.over[element, Unit](buffer.raw)(lambda)
+    Array.freeze(buffer)

@@ -208,4 +208,7 @@ object Pike:
 
         if (anchoredStart || matched.present) && clist.size == 0 then done = true
 
-    matched.let: saved => Array.unsafeFrozen(saved.clone())
+    matched.let: saved =>
+      val copy = Array.allocate[Int](saved.length)
+      java.lang.System.arraycopy(saved, 0, copy.raw, 0, saved.length)
+      Array.freeze(copy)

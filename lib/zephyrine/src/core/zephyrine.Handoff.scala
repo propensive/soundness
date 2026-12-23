@@ -147,7 +147,7 @@ final class Handoff(depth: Int) extends anticipation.Durable:
   // publication and a single producer unpark for the whole burst, where a
   // `take` loop pays one of each per item. Returns the number of items moved:
   // zero only once the producer has finished and the ring is drained.
-  def drain(into: scala.Array[AnyRef | Null]): Int =
+  def drain(into: scala.Array[AnyRef | Null]^): Int =
     // See `offer` for the interruption contract.
     import unsafeExceptions.canThrowAny
     val position = head()
@@ -158,14 +158,11 @@ final class Handoff(depth: Int) extends anticipation.Durable:
 
       if position < limit then
         val count = (limit - position).toInt.min(into.length)
-        // The write view of the caller's buffer: single-consumer ownership is
-        // the caller's discipline, as with every consumer-side operation.
-        val burst = Universal.cast[scala.Array[AnyRef | Null]^](into)
         var moved = 0
 
         while moved < count do
           val index = ((position + moved) & mask).toInt
-          burst(moved) = slots.get(index)
+          into(moved) = slots.get(index)
           slots.lazySet(index, null)
           moved += 1
 

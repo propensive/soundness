@@ -735,16 +735,14 @@ extends caps.Mutable:
   // `owned` is the buffer this cursor allocates and writes; `buffer` is the storage it is
   // currently reading: `owned`, or — after a fill made while nothing of its own was live — a
   // region its source lent (a `Data` chunk's own array, a `Lender`'s region), read in place
-  // and never written, which `borrowed` records. Untracked, with cast-erased assignments:
+  // and never written, which `borrowed` records. Pure-typed, with cast-erased assignments:
   // both are reached only through this (exclusive) cursor.
   // [abstract-storage] abstract Storage owned buffer var
-  @caps.unsafe.untrackedCaptures
   private var owned:     addressable.Storage =
     preset.lay(Universal.cast[addressable.Storage](addressable.allocate(initialSize))): storage =>
       Universal.cast[addressable.Storage](storage)
 
   // [abstract-storage] abstract Storage current buffer var
-  @caps.unsafe.untrackedCaptures
   private var buffer:    addressable.Storage = owned
 
   private var borrowed:  Boolean = false
