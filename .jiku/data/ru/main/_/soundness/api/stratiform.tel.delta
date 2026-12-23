@@ -83,7 +83,80 @@ jiku 2 language
 +         `.aggregableParsed` и `.readableParsed` побеждают путь с построением дерева; иначе
 +         `Tel.aggregableIn` разбирает дерево и декодирует его, ровно как прежде.
 
-@ 0 40 0 07bcf7c04154387b112323fcfa9dafdc
+!         A field of a derived parser resolves through `Tel.Field`: its own `Parsable` if it has
+!         one, a text codec, structural derivation, or the bridge over any `Tel.Decodable`. A
+!         case class with both a `Reflection` and a hand-written `Tel.Decodable` is derived
+!         structurally on this path and so diverges from its decoder; the remedy is one line,
+!         `given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`. The three
+!         decode paths — the tree, the derived direct parser and the staged one — agree on
+!         keywords, positional atoms, defaults and error foci. The companion's remaining
+!         members (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) are the support
+!         points a staged parser's generated code calls; they are public only because that
+!         code is expanded into user modules, and are not for direct use.
+!     entry .apply   a parser from a shape and a function over the reader
+!         `Tel.Parsable(Morphology.Str)(reader => …)`; the function receives the `Tel.Reader`
+!         positioned just past the entry's keyword and must consume the entry.
+!     entry .derived   the one-line opt-in: `given MyType is Tel.Parsable = Tel.Parsable.derived`
+!         A Wisteria-derived direct parser for a product or a sum (a sum always goes through
+!         the tree bridge, since its variant keyword cannot be known before the entry is read),
+!         wrapped as a nominal `Parsable` so the read trigger finds it. A method rather than a
+!         given, so that a type parses directly only once it has said so.
+!     entry .staged   a macro-generated monomorphic parser for a case class, with no per-field boxing
+!         `given MyType is Tel.Parsable = Tel.Parsable.staged` generates a parser whose field
+!         values live in typed locals, whose keywords dispatch by packed-`Long` comparison and
+!         whose record is built by a direct constructor call. Its semantics match `.derived`
+!         exactly; its `shape()` is `Morphology.Any`. It requires a top-level or object-nested
+!         case class with a single parameter list; sums and method-local classes use
+!         `.derived`. The generator lives in `stratiform.staged`.
+!     entry .fromDecodable   bridges a `Tel.Decodable` to direct parsing by materializing each entry as a `Tel`
+!         The universal bridge: one entry (or, at the top level, the whole document) is built as
+!         a `Tel` and decoded. It keeps a repeatable decoder's gathering, decoding every
+!         occurrence together as a synthetic document, and is the escape hatch when a custom
+!         decoder must beat a derived direct parser.
+!     entry .fromField   a nominal `Parsable` delegating to any `Tel.Parsing` instance
+!     entry .iterable   the shared collection parser, for any `Iterable` with a `Factory`
+!         Repeatable: the derived product parser gathers every same-keyword occurrence, and a
+!         positional atom on the parent's line becomes an element too (§19.2). A single entry
+!         decoded as a collection is one element; a whole document is every top-level entry.
+!     entry .optionality   the shared `Optional` parser: `Unset` for a missing keyword or an empty entry
+!         Honors `optionalityOptions`: strict absence raises `Tel.Error(Absent)`. Only absence
+!         is policed on the direct path; a fault surfaces mid-stream, where the entry has been
+!         partly consumed, so it raises as the inner parser does.
+!     entry .Direct   the base class of a generated parser: the reader arrives as a neutral carrier
+!       detail
+!           Generated code is capture-erased, so `.staged` parsers extend `Direct` and implement
+!           the protected `parseEntry` and `parseWhole` over an `AnyRef` reader; the capability
+!           is asserted here at the rim. Not for direct use.
+!       entry #parse   reads an entry at an indent, or a whole document, through the protected hooks
+!       entry #shape   `Morphology.Any`
+!     entry .parseField   calls a field's parser with the reader as a neutral carrier (generated code)
+!     entry .absentField   calls a field's `absent()` through a neutral carrier (generated code)
+!     entry .assemble   constructs a product from a filled value buffer through its `ProductReflection`
+!     entry .wireKeywords   the wire keywords of a product's fields: `@name` renames, else camel-to-kebab
+!     entry .missing   raises `Absent` for a required primitive whose keyword never arrived, continuing with a sentinel
+!     entry .scalarFault   raises `Absent` or `NotScalar` for a present entry with no usable atom
+!     entry .focusing   wraps one field's read in a `Tel.Focus`, compiled away under the inert default `Foci`
+!     entry .focusingUnlocated   as `focusing`, for a field with no entry of its own in the source
+!     entry .keywordIndex   linear keyword dispatch over a product's wire keywords
+!     entry .repeats   whether a field parser gathers occurrences (is a repeatable collection parser)
+!     entry .parseElement   one element of a repeatable field, from the reader
+!     entry .parseAtomElement   one element of a repeatable field, from a positional atom
+!     entry .gathered   the collection built from a repeatable field's gathered elements
+!     entry .positionalTable   the per-field profiles a staged parser's atom phase uses, built once
+!     entry .positionalAssign   runs the §20.2 atom phase for one entry line over a profile table
+!     entry .positionalCount   how many atoms a positional slot received
+!     entry .positionalText   the text of one atom in a positional slot
+!     entry .duplicateFill   raises `NonRepeatableTooMany` (308): a field filled by an atom and again by a child
+!     entry .atomInt   an `Int` from a positional atom, or `NotScalar` with the offending text
+!     entry .atomLong   a `Long` from a positional atom, or `NotScalar`
+!     entry .atomBoolean   `true` or `false` from a positional atom, or `NotScalar`
+!     entry .product   the derived product parser's engine: keyword loop, positional pre-pass, defaults, foci
+!         Takes a thunk of the fields' wire keywords, parsers and defaults, and a constructor
+!         over the filled buffer. Every missing required field accrues under a
+!         `validate[Tel.Focus]` boundary, since absent keys are only known once the entry
+!         region is consumed.
+!   entry .Field   the typeclass the product derivation resolves per field: how a field reads from a `Tel.Reader`
+@ 0 64 0 0258fafca04271ad186b9096b03b1938
 +         Поле выведенного парсера разрешается через `Tel.Field`: собственный `Parsable`, если он
 +         есть, текстовый кодек, структурная деривация или мост поверх любого `Tel.Decodable`.
 +         Case-класс, у которого есть и `Reflection`, и написанный вручную `Tel.Decodable`, на этом
@@ -129,8 +202,12 @@ jiku 2 language
 +         данных, когда запись уже частично поглощена, поэтому он порождается так же, как это
 +         делает внутренний парсер.
 +     entry .Direct   базовый класс сгенерированного парсера: читатель приходит как нейтральный носитель
-
-@ 0 27 0 0d2b346660749f9c06caccc2f6fdd114
++       detail
++           Generated code is capture-erased, so `.staged` parsers extend `Direct` and implement
++           the protected `parseEntry` and `parseWhole` over an `AnyRef` reader; the capability
++           is asserted here at the rim. Not for direct use.
++       entry #parse   reads an entry at an indent, or a whole document, through the protected hooks
++       entry #shape   `Morphology.Any`
 +     entry .parseField   вызывает парсер поля, передавая читатель как нейтральный носитель (сгенерированный код)
 +     entry .absentField   вызывает `absent()` поля через нейтральный носитель (сгенерированный код)
 +     entry .assemble   конструирует произведение из заполненного буфера значений через его `ProductReflection`
@@ -212,7 +289,58 @@ jiku 2 language
 +         некорректный ввод прерывает чтение через окружающую тактику вызова чтения, а `#fault` и
 +         `#absentFault` так же отвергают содержимое корректной записи.
 
-@ 14 51 0 07d5193b0a7e99191db92c93a346a1ab
+!         It is an exclusive, stateful capability, like the parser it wraps: owned by one
+!         `parse` call for the duration of that call, and nothing of it may be retained
+!         afterwards. Only the library's read path constructs one. The packed-keyword methods
+!         (`#keywordWord`, `#keywordText`) and `.reveal` are public because staged parsers are
+!         generated into user modules, not because an instance should call them by hand.
+!     refer stratiform.Tel
+!     entry .KeywordEnd   `-1`: the `keywordWord` sentinel for the end of the entry region
+!     entry .KeywordOpaque   `-2`: the `keywordWord` sentinel for a keyword which cannot pack into eight bytes
+!     entry .reveal   the wrapped parser, for the inlined forwarders of generated parsers
+!         Not for use by hand: it exists so that a capture-erased reader spliced into a staged
+!         parser can reassert the parser's type at the rim.
+!     entry #keyword   the next entry's keyword at exactly `indent`, or `Unset` when the region ends
+!         The reader is left positioned right after the keyword. The region ends at a shallower
+!         line, a document separator or the end of the input.
+!     entry #keywordWord   the next keyword packed into a `Long`, for comparison against literal constants
+!         The keyword's bytes packed least-significant first (at most eight printable-ASCII
+!         bytes); `KeywordEnd` once the region ends, or `KeywordOpaque` for a keyword which cannot
+!         pack, which is still consumed and identified by `#keywordText`.
+!     entry #keywordText   the keyword most recently stepped to, as text
+!     entry #hasSubstance   whether the current entry has an inline atom or a child, without consuming it
+!         The test an optional wrapper uses to map a bare keyword to an absent value.
+!     entry #atom   consumes the entry and gives its primary atom's text, or `Unset` if the line carries none
+!         Mirrors `Tel#primaryAtom`; the primitive parsers are built on it.
+!     entry #int   consumes the entry and parses its primary atom as an `Int`, or `Unset`
+!         Parsed straight from the arena bytes, without materializing the text. After an `Unset`,
+!         `#primaryPresent` says whether an atom was there and `#primaryText` gives its text for
+!         the error, so a direct-path failure reports exactly what the tree path would.
+!     entry #long   consumes the entry and parses its primary atom as a `Long`, or `Unset`
+!     entry #boolean   consumes the entry and parses its primary atom as a `Boolean`, or `Unset`
+!     entry #primaryPresent   whether the last numeric or boolean read found an atom at all
+!     entry #primaryText   the text of the atom the last numeric or boolean read could not parse
+!     entry #finishLine   consumes the entry's own line, leaving its children for the caller
+!         Including any source or literal continuation: the step before a nested record's field
+!         loop one level deeper.
+!     entry #lineAtoms   as `#finishLine`, but returning the line's atoms in every presentation form
+!         For a derived record parser's positional pre-pass (§19.2).
+!     entry #skipEntry   skips the entry entirely: an unknown keyword, or a repeated non-repeatable field
+!     entry #value   materializes one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
+!     entry #entryOrdinal   the ordinal of the current entry, for telling spans apart
+!         A direct parse builds no tree, so a focus takes its span from the reader while the
+!         parser is still on the entry; the ordinal says whether the extent on record still
+!         belongs to the entry of interest.
+!     entry #keywordSpan   the span of the current entry's keyword
+!     entry #valueSpan   the inline-atom run of the entry with the given ordinal, or empty
+!     entry #fault   raises a `Tel.Error` for the current entry's content, located at its value
+!         For a leaf instance rejecting a well-formed entry: continues with a sentinel under an
+!         accruing boundary, exactly like the tree primitives, located at the entry's value or
+!         its keyword when it has none.
+!     entry #absentFault   raises a `Tel.Error` for a field whose keyword never arrived
+!         There is no entry to point at, so the error carries no span, as an unresolvable
+!         pointer does on the tree path.
+@ 0 48 0 0ffc37370e57fe440ef75d79a07c15f7
 +         Это исключительная возможность с состоянием, как и парсер, который она оборачивает:
 +         ею владеет один вызов `parse` на время этого вызова, и ничего из неё нельзя удерживать
 +         после. Создаёт её только путь чтения библиотеки. Методы упакованных ключевых слов

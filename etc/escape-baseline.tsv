@@ -12,7 +12,7 @@ lib/acyclicity/src/core/acyclicity.Dot.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0
 lib/acyclicity/src/core/acyclicity.Hasse.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
 lib/acyclicity/src/core/acyclicity.Layering.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	3
 lib/acyclicity/src/core/acyclicity.Search.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	2	0	0	1
-lib/acyclicity/src/core/acyclicity.Topology.scala	1	0	0	0	2	0	0	0	1	0	0	0	0	0	1	0	0	8
+lib/acyclicity/src/core/acyclicity.Topology.scala	1	0	0	0	1	0	0	0	1	0	0	0	0	0	1	0	0	8
 lib/acyclicity/src/test/acyclicity_test.scala	0	0	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0
 lib/adversaria/src/core/adversaria.Annotated.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/adversaria/src/core/adversaria.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
@@ -59,8 +59,8 @@ lib/bitumen/src/jvm/bitumen.TarBuilder.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/bitumen/src/jvm/bitumen.TarFilesystem.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/bitumen/src/test/bitumen_test.scala	0	0	0	0	1	0	0	0	0	0	29	9	0	0	0	0	0	3
 lib/breviloquence/src/bench/breviloquence.Benchmarks.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
-lib/breviloquence/src/core/breviloquence.Cbor.scala	0	0	0	0	1	0	0	0	4	13	0	0	0	0	2	0	0	0
-lib/breviloquence/src/core/breviloquence.CborParser.scala	1	0	0	0	0	1	0	0	5	2	0	0	0	0	0	0	0	0
+lib/breviloquence/src/core/breviloquence.Cbor.scala	0	0	0	0	1	0	0	0	3	12	0	0	0	0	2	0	0	0
+lib/breviloquence/src/core/breviloquence.CborParser.scala	1	0	0	0	0	1	0	0	4	1	0	0	0	0	0	0	0	0
 lib/breviloquence/src/core/breviloquence.dynamicAccess.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0
 lib/breviloquence/src/core/breviloquence.inlining.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	6
 lib/breviloquence/src/staged/breviloquence.InlinableStager.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
@@ -152,7 +152,6 @@ lib/diuretic/src/core/diuretic.JavaIoFile.scala	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	
 lib/diuretic/src/core/diuretic.JavaNioPath.scala	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/embarcadero/src/test/embarcadero_test.scala	0	0	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0
 lib/enigmatic/src/asn1/enigmatic.Asn1.scala	0	0	0	0	2	2	0	0	0	0	0	0	0	0	0	0	0	0
-lib/enigmatic/src/asn1/enigmatic.Pem.scala	0	0	0	0	0	0	0	0	4	4	0	0	0	0	0	0	0	0
 lib/enigmatic/src/core-jvm/enigmatic.JavaBaseCrypto.scala	0	0	0	0	7	12	0	0	0	0	0	0	0	0	0	0	0	0
 lib/enigmatic/src/core-jvm/enigmatic.Keystore.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/enigmatic/src/core-jvm/enigmatic.cloaks.scala	2	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0
@@ -330,7 +329,7 @@ lib/larceny/src/plugin/larceny.Subcompiler.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/legerdemain/src/query/legerdemain.Query.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	0	0	0	0
 lib/legerdemain/src/query/legerdemain.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/legerdemain/src/test/legerdemain_test.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/locomotion/src/core/locomotion.Protobuf.scala	0	0	0	0	1	3	0	0	1	13	4	0	0	0	1	0	0	1
+lib/locomotion/src/core/locomotion.Protobuf.scala	0	0	0	0	1	3	0	0	0	12	4	0	0	0	1	0	0	1
 lib/locomotion/src/core/locomotion.ProtobufParser.scala	0	0	0	0	0	1	0	0	2	0	0	0	0	0	0	0	0	0
 lib/locomotion/src/core/locomotion.ProtobufPrinter.scala	0	0	0	0	1	2	0	0	0	0	0	0	0	0	0	0	0	0
 lib/locomotion/src/core/locomotion.ProtobufSizes.scala	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	0	0
@@ -624,7 +623,7 @@ lib/xylophone/src/test/xylophone.DirectParsingTests.scala	0	0	0	0	1	0	0	0	0	0	0	
 lib/xylophone/src/test/xylophone.PositionTests.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/xylophone/src/test/xylophone_test.scala	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/yossarian/src/core/yossarian.internal.scala	0	0	3	0	1	0	0	0	0	3	0	0	0	0	0	0	0	0
-lib/ypsiloid/src/core/ypsiloid.Yaml.scala	0	0	0	0	0	0	0	0	19	38	7	3	0	0	3	0	0	0
+lib/ypsiloid/src/core/ypsiloid.Yaml.scala	0	0	0	0	0	0	0	0	14	33	7	3	0	0	3	0	0	0
 lib/ypsiloid/src/core/ypsiloid.dynamicAccess.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0
 lib/ypsiloid/src/core/ypsiloid.internal.scala	0	0	0	0	0	0	0	0	1	0	7	0	0	1	2	0	0	1
 lib/ypsiloid/src/test/ypsiloid_conformance.scala	0	0	0	0	0	0	0	0	1	0	2	0	0	0	1	0	0	0

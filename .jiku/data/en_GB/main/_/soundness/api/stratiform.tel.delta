@@ -4,10 +4,10 @@ jiku 2 language
 +         `Tel.Reader`, so `source.read[T in Tel]` never materialises a `Tel`. It is deliberately opt-in: there is no blanket given, so
 +         no read changes behaviour until a type declares one, by hand with `.apply`, derived
 
-@ 38 1 0 05d2e25a6c9f594f10dbaa33331eb24c
+@ 0 1 0 18b3cd38b8841c0014207f02b186f016
 +         Parsed straight from the arena bytes, without materialising the text. After an `Unset`,
 
-@ 51 1 0 1fe4e0116c2f4a8013c67bea4d43c618
+@ 0 1 0 0056e7f45db318ed1d96c4bca33e2692
 +     entry #value   materialises one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
 
 @ 29 1 0 0136d87f736924861d9bd5b8beb10b07

@@ -168,10 +168,7 @@ trait Yaml2:
 
       override def accept(consume stream: (Stream[Text] over Credit)^): value in Yaml =
         Universal.cast[value in Yaml]:
-          // See `aggregable` above.
-          fromStream
-            ( utf8Stream
-                ( Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)) ) )
+          fromStream(utf8Stream(stream))
 
           . as[value]
 
@@ -462,12 +459,8 @@ trait Yaml1 extends Yaml2:
 
       override def accept(consume stream: (Stream[Text] over Credit)^): value in Yaml =
         Universal.cast[value in Yaml]:
-          // See `aggregable`.
           parseDirect
-            ( fromStream
-                ( utf8Stream
-                    ( Universal.cast[(Stream[Text] over Credit)^]
-                        ( Universal.cast[AnyRef](stream) ) ) ),
+            ( fromStream(utf8Stream(stream)),
               parsable )
 
   // `in[Text over Yaml]`, printed directly wherever a `Printable` exists: above `Yaml2`'s
@@ -1959,12 +1952,7 @@ object Yaml extends Yaml1, Dynamic:
         fromText(summon[Text is Aggregable by Text].aggregate(stream))
 
       override def accept(consume stream: (Stream[Text] over Credit)^): Yaml =
-        // The non-consume `accept` crosses to the consuming transcode duct
-        // and cursor as a neutral reference; each accept delivers a
-        // single-use stream.
-        fromStream
-          ( utf8Stream
-              ( Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)) ) )
+        fromStream(utf8Stream(stream))
 
   // Byte sources (files, HTTP bodies) skip transcoding entirely: the parser
   // reads the bytes as delivered, and `skipBom()` already absorbs a UTF-8 BOM.
@@ -1977,8 +1965,7 @@ object Yaml extends Yaml1, Dynamic:
       def aggregate(stream: Chain[Data]): Yaml = fromStream(Stream(stream))
 
       override def accept(consume stream: (Stream[Data] over Credit)^): Yaml =
-        // See `aggregable` above.
-        fromStream(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)))
+        fromStream(stream)
 
   // Multi-document reads (`---`-separated YAML) through the uniform `.read`
   // API: `text.read[List[Yaml]]` yields one `Yaml` per document. Backed by
@@ -1993,9 +1980,8 @@ object Yaml extends Yaml1, Dynamic:
         parseAll(summon[Text is Aggregable by Text].aggregate(stream))
 
       override def accept(consume stream: (Stream[Text] over Credit)^): List[Yaml] =
-        // See `aggregable` above.
         fromStreamAll:
-          utf8Stream(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
+          utf8Stream(stream)
 
   // HTTP content-type integration. `Abstractable across HttpStreams` makes a
   // `Yaml` value usable as an HTTP request/response body (telekinesis derives

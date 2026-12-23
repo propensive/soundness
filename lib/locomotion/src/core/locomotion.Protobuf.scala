@@ -278,15 +278,9 @@ trait Protobuf1 extends Protobuf2:
           case _ =>
             Universal.cast[value in Protobuf](parseDirect(ProtobufParser(bytes), parsable))
 
-      // The parameter is not `consume`: `Aggregable.accept`'s signature is pinned
-      // non-consuming by overrides in modules outside separation checking, so the stream
-      // crosses to the consuming parser as a neutral reference — each accept call delivers
-      // a stream that is used exactly once, by construction.
       override def accept(consume stream: (Stream[Data] over Credit)^): value in Protobuf =
-        val moved: AnyRef = Universal.cast[AnyRef](stream)
-
         Universal.cast[value in Protobuf]:
-          parseDirect(ProtobufParser(Universal.cast[(Stream[Data] over Credit)^](moved)), parsable)
+          parseDirect(ProtobufParser(stream), parsable)
 
   // Whole-`Data` direct read: when the entire content is already in hand,
   // parse it in place rather than wrapping it in a one-element stream.

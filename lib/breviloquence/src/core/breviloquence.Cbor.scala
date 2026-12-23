@@ -358,10 +358,8 @@ trait Cbor1 extends Cbor2:
 
       // The stream crosses as a neutral reference (see `CborParser.aggregable`).
       override def accept(consume stream: (Stream[Data] over Credit)^): value in Cbor =
-        val moved: AnyRef = Universal.cast[AnyRef](stream)
-
         Universal.cast[value in Cbor]:
-          parseDirect(CborParser(Universal.cast[(Stream[Data] over Credit)^](moved)), parsable)
+          parseDirect(CborParser(stream), parsable)
 
   // Whole-`Data` direct read: when the entire content is already in hand,
   // parse it in place rather than wrapping it in a one-element stream.
