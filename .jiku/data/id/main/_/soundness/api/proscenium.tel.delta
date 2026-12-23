@@ -1,5 +1,36 @@
 jiku 2 language
 
+@ 0 15 0 0ea96aedf0812e2d19f9a3aa7ed0397e
++     **Koleksi.** `List`, `Sequence`, `Set`, `Map`, `Ledger`, dan `Array` adalah tipe
++     *opaque* yang tidak memaparkan satu pun anggota stdlib. Sebuah `Array` adalah array JVM
++     di baliknya, yang tidak memakan biaya untuk dibungkus; sebuah `Sequence` adalah pohon milik
++     Proscenium sendiri; sebuah `List` adalah linked list dari sel-sel milik Proscenium
++     sendiri; dan `Set`, `Map`, serta `Ledger` adalah tabel miliknya sendiri. `Buffer` dan
++     `Queue` bersifat mutabel dan dipegang secara eksklusif: urutan yang tumbuh di tempat, dan
++     antrean dengan dua ujung. `Chain` adalah
++     urutan malas milik Proscenium sendiri, yang tipenya menyatakan apa yang disimpan oleh bagiannya
++     yang belum dievaluasi. Objek
++     pendampingnya memuat konstruksi (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`),
++     dukungan pola, pengangkatan makro, dan jembatan `stdlib` yang mudah di-grep; setiap operasi
++     lainnya — `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` — adalah ekstensi berbasis
++     typeclass yang didefinisikan di pustaka-pustaka di atasnya (`murmuration`, `denominative`,
++     `concordance`, `rudiments`), yang dijangkau dengan `import soundness.*`. Kosakata total
++     menggantikan kosakata parsial: `head` mengembalikan `Optional` kecuali receiver terbukti
++     `Populated`, dan operasi yang biayanya tidak sesuai dengan namanya (`size` sebuah `List`,
++     atau sebuah `Chain`) digerbangi di balik impor bernama dari `dysasymptotics`.
+
+@ 0 10 0 038cde5646ee32e40195b01c4bbe4403
++     Dengan sengaja tidak ada konversi implisit antara koleksi opaque dan bentuk stdlib-nya ke
++     arah mana pun: konversi juga berlaku saat seleksi anggota dan akan diam-diam memulihkan
++     seluruh API parsial. Menyeberang ke API stdlib atau Java ditulis sebagai `xs.stdlib` —
++     penanda yang mudah di-grep untuk setiap sambungan, yang menyalin sebuah `List` dan
++     merupakan tampilan dari sebuah `Sequence`, `Set`, `Map`, atau `Ledger` — dan kembali
++     dengan `from` milik objek pendamping atau `.to(List)`. Splice varargs, `f(xs*)`, bekerja
++     langsung pada koleksi opaque, melalui given `Spreadable` di samping setiap koleksi. Jangan
++     gunakan `stdlib` untuk menghindari gerbang biaya: `xs.stdlib.length` menyembunyikan tepat
++     biaya yang ingin diakui oleh `dysasymptotics.linearSize`; bukalah gerbang dengan komentar
++     yang menjelaskan mengapa biayanya dapat diterima, atau ubah strukturnya.
+
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: list berisi argumen-argumennya, diberi brand `Populated` hingga dua belas
 +       Satu overload beraritas tetap untuk setiap aritas dari satu hingga dua belas mengembalikan
@@ -54,11 +85,78 @@ jiku 2 language
 +   entry .slice   elemen-elemen di antara dua indeks `Int`: primitif untuk `excerpt`
 +   entry .iterator   iterator stdlib atas list itu: primitif untuk `Traversable`
 
-@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
+@ 0 1 0 1f9ece848229d24007cceb9f49d4c4a9
++ entry .Sequence   urutan berindeks yang imutabel, sebuah pohon milik Proscenium sendiri
+
+@ 0 6 0 14cf01bc380402f40dd6a01ee6a829da
++       `Sequence[element]` murah untuk dibaca di posisi mana pun dan untuk ditambah di akhir,
++       sehingga pengindeksan (`at`, `sec`, `ter`) dan `size` tidak memerlukan pengakuan biaya,
++       tidak seperti `List`. Ia adalah pohon milik Proscenium sendiri, dan bukan `Vector` pustaka
++       standar, dengan desain yang sama seperti `List`: anggota tidak terlihat, kosakata berasal dari
++       ekstensi typeclass di atas, konstruksi dan jembatan `stdlib` ada di objek pendamping, dan
++       tidak ada konversi implisit ke atau dari `Vector`.
+
+@ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
++   entry .apply   `Sequence(a, b, c)`: urutan berisi argumen-argumennya, diberi brand `Populated` hingga dua belas
++   entry .empty   urutan kosong, bertipe: `Sequence.empty[Int]`
++   entry .from   urutan yang disalin dari `IterableOnce` apa pun
++       Jalan kembali dari stdlib, dan satu-satunya: `Sequence` tidak memiliki konversi
++       `factory` untuk `.to(Sequence)`.
++   entry .build   `Sequence.build[Int] { buffer => … }`: urutan berisi apa yang ditambahkan sebuah blok ke sebuah `Buffer`
++       Blok itu dipinjami sebuah `Buffer` eksklusif, dan apa yang telah ditulisnya kembali
++       sebagai `Sequence` tanpa disalin.
++   entry .freeze   mengonsumsi sebuah `Buffer` dan menghasilkan elemen-elemennya sebagai `Sequence`, tanpa menyalin
++   entry .thaw   sebuah `Buffer` yang berawal sebagai sebuah urutan, tanpa menyalinnya
++       Buffer itu berbagi pohon milik urutan tersebut, dan menyalin setiap bagiannya hanya
++       ketika pertama kali menulis di sana, sehingga urutan itu sendiri tidak pernah berubah.
++   entry .Shape   cara sebuah urutan menyimpan elemennya: sebagai referensi, atau tanpa boxing dalam array bertipe primitif
++       Nilai kontekstual bagi `apply`, `empty`, `from`, `build`, dan `map`. Satu selalu
++       ditemukan, oleh given inline `Shape.shape`: penyimpanan tanpa boxing untuk `Int`, `Long`,
++       `Double`, `Float`, `Short`, `Char`, `Byte`, dan `Boolean` bila tipe elemennya diketahui,
++       dan referensi bila tipe itu hanya sebuah parameter tipe. Sebuah urutan dibaca dengan cara
++       yang sama, yang mana pun yang dimilikinya.
++   entry .unboxed   apakah setiap elemen disimpan dalam array bertipe primitifnya sendiri
++   entry .gathering   sebuah `Factory` stdlib yang membangun `Sequence`
++   entry .unapplySeq   `case Sequence(a, b)`: dukungan pola
++   entry .stdlib   urutan itu sebagai `scala.collection.immutable.IndexedSeq`, tampilan yang tidak menyalin apa pun
++       Jembatan yang mudah di-grep ke API stdlib atau Java. Pemakaian yang membutuhkan `Vector`
++       menulis `sequence.stdlib.toVector`, yang menyalin.
+
+@ 0 17 0 1caf419f4f58791f196315ea7f3c867a
++ entry .Buffer   urutan mutabel yang tumbuh di tempat, dipegang secara eksklusif
++     Bentuk mutabel dari sebuah `Sequence`: `Buffer[element]()` membuat yang kosong,
++     `Sequence.build` meminjamkan satu kepada sebuah blok, dan `Sequence.thaw` membuat satu dari
++     sebuah urutan. `add` menaruh elemen di akhir dan `prepend` di depan; `read(index)` dan
++     `buffer(index) = element` membaca dan mengganti berdasarkan indeks `Int`, dan melempar di
++     luar rentangnya, sedangkan `probe(index, absent)` bersifat total; `insert`, `remove`,
++     `pull`, `truncate`, dan `clear` menyunting di tempat. Hanya referensi eksklusif,
++     `Buffer[element]^`, yang dapat menulis. `Sequence.freeze` mengonsumsi sebuah buffer dan
++     `snapshot()` membiarkannya tetap dapat dipakai; keduanya memberikan `Sequence` tanpa
++     menyalin elemen-elemennya.
++
++ entry .Queue   antrean mutabel dengan dua ujung, dipegang secara eksklusif
++     `Queue[element]()` membuat yang kosong. `add` menaruh elemen di belakang dan `take()`
++     mengambil elemen di depan; `prepend` menaruh elemen di depan dan `pull()` mengambil elemen
++     di belakang, dengan biaya yang sama. `take` dan `pull` melempar `NoSuchElementException`
++     pada antrean kosong. `queue(index)` membaca elemen yang berada `index` tempat di belakang
++     bagian depan, dan `probe(index, absent)` adalah bentuk totalnya.
++
++ entry .Set   set yang imutabel, sebuah tabel milik Proscenium sendiri
+
+@ 0 7 0 18c71b6940f904e81c9b3e4e9790924e
++       `Set[element]` memuat setiap elemen sekali, tanpa urutan, sehingga tidak dapat diurutkan,
++       dicuplik, atau diindeks: operasi-operasi itu tidak ada, alih-alih berperilaku sembarang.
++       Ia mendukung keanggotaan (`has`), penyisipan (`:+`), gabungan (`concat`), `intersect`,
++       dan `except` melalui ekstensi typeclass di atas, dan invarian terhadap elemennya, seperti
++       milik stdlib. Sebuah tabel milik Proscenium sendiri, dan bukan `Set` pustaka standar, dengan
++       desain yang sama seperti `List`: anggota tidak terlihat, konstruksi dan jembatan `stdlib` ada
++       di objek pendamping, tanpa konversi implisit.
+
+@ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: set berisi argumen-argumennya, dengan duplikat dibuang
 +   entry .empty   set kosong, bertipe: `Set.empty[Int]`
 +   entry .from   set yang dibangun dari `IterableOnce` apa pun, dengan duplikat dibuang
-+   entry .stdlib   `scala.collection.immutable.Set` yang mendasarinya, tanpa penyalinan
++   entry .stdlib   set itu sebagai `scala.collection.immutable.Set`, tampilan yang tidak menyalin apa pun
 +   entry .factory   `.to(Set)` pada koleksi stdlib membangun sebuah `Set`
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
@@ -74,78 +172,95 @@ jiku 2 language
 +   entry .map   set berisi hasil sebuah fungsi atas elemen-elemennya: primitif untuk `Mappable`
 +   entry .iterator   iterator stdlib atas elemen-elemennya: primitif untuk `Traversable`
 
-@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
-+ entry .switch   `value.switch { case … => … }`: sebuah `match` yang case-casenya dicapai melalui perfect hash
-+     Menerima case-case sebuah `match` dan, saat kode dikompilasi, menemukan perfect hash dari
-+     konstanta-konstanta yang ditetapkannya, sehingga sebuah subjek menuju satu-satunya case yang
-+     mungkin cocok dengannya tanpa diuji terhadap case-case lainnya. Setiap case mempertahankan pola,
-+     pengikatan, dan guard-nya sendiri; subjek yang tidak cocok dengan case yang dicapainya menuju case
-+     terakhir, jika case itu cocok dengan segalanya. Literal, teks `t"…"`, dan case enumerasi adalah
-+     konstanta, baik sendiri maupun di dalam tuple dan case class. Case yang tidak dapat di-hash
-+     merupakan galat kompilasi, dan case yang terlalu sedikit untuk layak di-hash dicocokkan secara
-+     bergiliran. Karena ia adalah ekstensi pada setiap nilai, ia menyembunyikan ekstensi lain bernama
-+     `switch` yang tidak berada dalam cakupan leksikal; anggota dengan nama itu lebih diutamakan daripadanya.
+@ 0 1 0 00936fb4d8a2f47a1c6cf8915b62892d
++ entry .Map   map imutabel dari kunci ke nilai, sebuah tabel milik Proscenium sendiri
 
-@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
-+ entry .Solvable   menyatakan, untuk sebuah tipe, apa yang harus dilakukan bila tidak ada given untuknya yang ditemukan
+@ 0 8 0 11f2bc118dd43f36029ba3596d5054ed
++       `Map[key, value]` memasangkan kunci dengan nilai tanpa menjanjikan urutan iterasi
++       (`Ledger` menjanjikan urutan penyisipan). Melalui ekstensi typeclass di atas, ia membaca
++       nilai berdasarkan kunci dengan `at`, sebagai `Optional` karena kuncinya mungkin tidak
++       ada; menguji kunci dengan `defines`; menambah atau mengganti dengan `define`; menghapus
++       dengan `omit`; mengekspos `keys` (sebuah `Set`) dan `values`; serta melakukan `map` pada
++       nilainya dengan mempertahankan kuncinya, sedangkan `remap` mentransformasi entri sebagai
++       pasangan. Sebuah tabel milik Proscenium sendiri, dan bukan `Map` pustaka standar, kovarian
++       terhadap nilainya, dengan konstruksi dan jembatan `stdlib` di objek pendamping dan tanpa
++       konversi implisit.
 
-% 1 1 0 14155c96b9b96ecd04436186b90f1544
+@ 0 21 0 0018d1b76a9ff55e151d220a0d82f895
++   entry .apply   `Map(k1 -> v1, k2 -> v2)`: map berisi pasangan-pasangannya; pasangan yang belakangan untuk suatu kunci menang
++   entry .empty   map kosong, bertipe: `Map.empty[Text, Int]`
++   entry .from   map yang dibangun dari `IterableOnce` apa pun berisi pasangan
++   entry .stdlib   map itu sebagai `scala.collection.immutable.Map`, tampilan yang tidak menyalin apa pun
++   entry .factory   `.to(Map)` pada koleksi stdlib berisi pasangan membangun sebuah `Map`
++   entry .size   jumlah entri, waktu konstan: primitif untuk `Countable`
++       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
++       kode di lokasi pemanggilan menggunakan kosakata ekstensi. `.read` memberikan `null` untuk
++       kunci yang tidak ada; `at` yang mengembalikan `Optional` dilapisi di atasnya, di
++       pustaka-pustaka yang mengenal `vacuous`.
++   entry .nil   apakah map itu kosong: sebuah primitif
++   entry .defines   apakah suatu kunci ada: primitif untuk `Applicable`
++   entry .at   nilai untuk suatu kunci, parsial: sebuah primitif
++   entry .read   nilai untuk suatu kunci, atau `null` bila kunci itu tidak ada: sebuah primitif
++   entry .define   map dengan suatu kunci diatur ke suatu nilai: primitif untuk `Definable`
++   entry .omit   map tanpa suatu kunci: primitif untuk `Omissible`
++   entry .keys   kunci-kuncinya, sebagai `Set`: sebuah primitif
++   entry .values   nilai-nilainya, sebagai `List`: sebuah primitif
++   entry .concat   dua map yang digabungkan, dengan entri map kanan yang menang: sebuah primitif
++   entry .map   map dengan sebuah fungsi diterapkan ke setiap nilai, kunci tidak berubah: primitif untuk `Mappable`
++   entry .iterator   iterator stdlib atas entri-entrinya sebagai pasangan: primitif untuk `Traversable`
 
-@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
-+       Tipe yang diminta sebagai nilai kontekstual, dan sering tidak ada karena
-+       alasan yang diketahui penulisnya, menyatakan apa yang harus dilakukan
-+       dengan instans `Solvable` untuk dirinya sendiri, di objek pendampingnya:
+@ 0 1 0 0c41a5fc19f926e60119b58f1c7be762
++ entry .Ledger   map imutabel berurutan menurut penyisipan, sebuah tabel milik Proscenium sendiri
 
-% 2 1 0 181324c5047b53960fe9075f213ceff9
+@ 0 8 0 0c86fffc6142847d060fe477b6a52e4c
++       `Ledger[key, value]` persis sebuah `Map` yang menjanjikan untuk mengiterasi entrinya
++       dalam urutan saat entri itu pertama kali ditambahkan, yang sengaja tidak dilakukan oleh
++       `Map`. Ia adalah tabel milik Proscenium sendiri: entri-entrinya terletak dalam satu
++       baris menurut urutan itu, di samping indeks tempat setiap kunci berada, sehingga
++       pencarian memakan waktu konstan berapa pun banyaknya entri yang dimuat ledger, dan sebuah
++       suntingan menyalin ledger itu, seperti halnya pada `Map`. Kosakatanya adalah milik `Map`:
++       `at`, `defines`, `define`, `omit`, `keys`, `values`, `map` atas nilai dengan
++       mempertahankan urutan. `Ledger` bukanlah `Map` dan tidak dapat dikonversi menjadi map semacam itu.
 
-% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+@ 0 19 0 1a02fee0355897da03b6bfd3abf65ea7
++   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: ledger berisi pasangan-pasangannya, sesuai urutan
++   entry .empty   ledger kosong, bertipe: `Ledger.empty[Text, Int]`
++   entry .from   ledger yang dibangun dari `IterableOnce` apa pun berisi pasangan, sesuai urutannya
++   entry .stdlib   ledger itu sebagai `scala.collection.immutable.SeqMap`, tampilan yang tidak menyalin apa pun
++   entry .factory   `.to(Ledger)` pada koleksi stdlib berisi pasangan membangun sebuah `Ledger`
++   entry .size   jumlah entri: primitif untuk `Countable`
++       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
++       kode di lokasi pemanggilan menggunakan kosakata ekstensi.
++   entry .nil   apakah ledger itu kosong: sebuah primitif
++   entry .defines   apakah suatu kunci ada: sebuah primitif
++   entry .at   nilai untuk suatu kunci, parsial: sebuah primitif
++   entry .read   nilai untuk suatu kunci, atau `null` bila kunci itu tidak ada: sebuah primitif
++   entry .define   ledger dengan suatu kunci diatur ke suatu nilai, mempertahankan posisinya jika sudah ada: sebuah primitif
++   entry .omit   ledger tanpa suatu kunci: sebuah primitif
++   entry .keys   kunci-kuncinya sebagai `List`, dalam urutan penyisipan: sebuah primitif
++   entry .values   nilai-nilainya sebagai `List`, dalam urutan penyisipan: sebuah primitif
++   entry .concat   dua ledger yang digabungkan, dengan entri ledger kanan ditambahkan di akhir atau menimpa: sebuah primitif
++   entry .map   ledger dengan sebuah fungsi diterapkan ke setiap nilai, urutan dipertahankan: sebuah primitif
++   entry .iterator   iterator stdlib atas entri-entrinya, dalam urutan penyisipan: sebuah primitif
 
-% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+@ 0 12 0 16bf1140e673d04f130977070b116e65
++ entry .Sized   bukti panjang di dalam tipe sebuah nilai: `Array[Byte]^{} & Sized[512]`
++     Padanan `Populated` untuk data bertata letak tetap — header tar sebesar 512 byte, mawar
++     kompas dengan delapan titik. `Sized[length]` adalah penghalusan `Any { type Length =
++     length }`, yang dicetak dengan tiga cara: `Array.fill` dan `Array.tabulate` (serta
++     `Data.fill`) dengan jumlah *literal* memberi brand pada hasilnya melalui konstruksi;
++     produsen yang menetapkan tata letak mendeklarasikan brand itu pada hasilnya; dan
++     `sized[n]` dari concordance memeriksa panjang sebuah nilai sekali dan mencatatnya,
++     sebagaimana `occupied` mencatat ketidakkosongan. Ordinal literal di bawah panjang itu
++     kemudian terkurung melalui konstruksi: `apply` pada receiver `Sized[n]` dengan ordinal
++     literal memutuskan batasnya pada waktu kompilasi, sehingga pembacaannya total dan literal
++     di luar rentang menjadi galat kompilasi. Panjangnya adalah `Int` tingkat tipe, sehingga
++     `scala.compiletime.ops.int` menggabungkan bukti: `Array.concat` dari dua array berukuran
++     adalah `Sized[left + right]`.
 
-% 0 1 0 08ce4265beb106e305b5b63bf611754e
-
-% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
-
-% 0 1 0 11de8b1b832278401a0f30b41a5ec659
-
-% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
-
-@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
-+       Instans itu tidak pernah menjadi kandidat dalam pencarian tipe itu sendiri, sehingga tidak
-+       mengubah apa pun tentang apa yang ter-resolve. Ia hanya dibaca oleh apa pun yang menjelaskan
-+       pencarian yang telah gagal: catch-all milik Frontier, `explainMissingContext`, mencari `Solvable`
-+       dari apa yang dicari, dan dari setiap persyaratan yang tidak dipenuhi kandidat-kandidatnya, lalu
-+       mengawali pesannya dengan teks itu. Tidak seperti pesan `@implicitNotFound`, teks itu boleh
-+       disusun: ia dibaca dari given saat kode yang kekurangan nilai itu dikompilasi, dan tidak ada yang
-+       dijalankan untuk menghitungnya, sehingga given itu harus `transparent inline`, dan teksnya berupa
-+       literal setelah di-inline. Artinya teks yang ditulis langsung, teks yang dirangkai dari literal
-+       dan `.name`, atau teks yang telah dihitung oleh makro.
-+   entry .apply   `Solvable[self](text)`: instans yang keterangannya berupa sebuah teks
-+   entry .name   `Solvable.name[subject]`: nama sebuah tipe sebagaimana akan dituliskan, sebagai literal
-+       Untuk teks yang menyebut tipe yang dibicarakannya, seperti parameter tipe
-+       dari given itu: `Solvable("there is no verse in "+Solvable.name[metre])`.
-+   entry .named   makro di balik `.name`
-+   entry #Self   tipe yang ketiadaannya dijelaskan oleh instans itu
-+   entry #text   apa yang harus dilakukan atas ketiadaan itu
-
-@ 0 9 0 11aa84703be4960419ce5bd212060698
-+ entry .Switchable   menyatakan pola mana dari sebuah tipe yang merupakan konstanta yang dapat di-hash oleh `switch`
-+     `T is Switchable` dirujuk oleh makro `switch` saat ia berekspansi, untuk setiap posisi bertipe `T`
-+     dalam case-casenya: `constant` membaca pohon sebuah pola dan memberikan word yang ditetapkannya, jika
-+     pola itu adalah konstanta; `word` memberikan kode yang menghitung word yang sama dari nilai saat program
-+     berjalan; dan `cost` menyatakan berapa biaya satu pengujian konstanta semacam itu bagi sebuah `match`,
-+     dengan perbandingan dua bilangan bulat berbiaya satu. Kedua word itu harus sama untuk nilai-nilai yang
-+     sama. Sebuah instans dimuat dan dijalankan oleh kompiler, sehingga ia harus berupa objek yang dikompilasi
-+     sebelum kode yang melakukan switch pada tipenya. Objek pendampingnya memuat instans untuk tipe-tipe
-+     bilangan bulat, `Char`, `Boolean`, `String`, dan enumerasi; `Text` memiliki instansnya sendiri.
-
-@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
-+ entry .tailrec   `scala.annotation.tailrec`, diekspor ulang
-+ entry .targetName   `scala.annotation.targetName`, diekspor ulang
-+ entry .StaticAnnotation   `scala.annotation.StaticAnnotation`, diekspor ulang: dasar dari anotasi pengguna
-+ entry .missingContext   `scala.annotation.implicitNotFound`, diganti namanya: pesan untuk given yang tidak ada
-+     `@missingContext("…")` pada sebuah typeclass atau tipe sebuah given menetapkan galat yang
-+     dilaporkan ketika tidak ada instans yang ditemukan.
-+ entry .uncheckedVariance   `scala.annotation.unchecked.uncheckedVariance`, diekspor ulang
-+ entry .uncheckedCaptures   `scala.annotation.unchecked.uncheckedCaptures`, diekspor ulang
-+ entry .uncheckedStable   `scala.annotation.unchecked.uncheckedStable`, diekspor ulang
+@ 0 5 0 0443d6200b646b2e10b1be9efbca1eaf
++ entry .unexported   menandai definisi tingkat teratas yang sengaja tidak ada di payung `soundness`
++     Anotasi untuk modul, metode ekstensi, atau helper yang nama sederhananya akan berbenturan
++     dengan nama milik pustaka lain di paket payung, atau yang merupakan helper waktu kompilasi
++     atau internal yang dicapai melalui impor pustakanya sendiri. Perkakas yang membangkitkan
++     export membacanya dan melewati definisi yang dianotasi.

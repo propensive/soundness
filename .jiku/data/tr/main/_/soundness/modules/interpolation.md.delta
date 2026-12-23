@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1991869ed420ff1d1ed7f94457002c07
++ Aynı mekanizma tersine de çalışır. Bir `Extrapolable` örneği, interpolasyonlu bir değişmezin bir
++ `match` içinde örüntü olarak hizmet etmesini, bir değeri parçalarına ayırıp yerine koymalarını bağlamasını sağlar.
++ [`j"…"`](json.md#matching-json) ve [`h"…"`](html.md) örüntüleri böyle çalışır. Tek bir
++ tanım hem kuruluşu hem de eşlemeyi verir.

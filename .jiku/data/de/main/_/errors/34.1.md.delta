@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 10381cd0a4e431a4053daddd607f2958
++ Der Regex-Interpolator `r"…"` parst das Muster zur Kompilierzeit. Wenn
++ der Parser die Eingabe nicht akzeptieren kann, wirft er einen
++ `Regex.Error`, der den Zeichen-`index` trägt, an dem das Problem erkannt
++ wurde, und einen `Reason`, der erklärt, was erwartet wurde. Die erzeugte
++ Meldung lautet `the regular

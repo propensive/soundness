@@ -6,7 +6,7 @@ import soundness
 info   email composed from typed parts and sent through a courier chosen by what is in scope
 detail
     _Caduceus_ composes an email from typed parts — a body of text, HTML or both, inline
-    content and attachments — and sends it through a `Email.Courier`, the delivery service, which
+    content and attachments — and sends it through an `Email.Courier`, the delivery service, which
     is a contextual value. The MIME structure follows from the content (`multipart/alternative`
     for text with HTML, `multipart/related` with inlines, `multipart/mixed` with
     attachments), and the addresses are urticose's `EmailAddress`es, checked as the code
@@ -14,7 +14,7 @@ detail
 
     Anything `Sendable` — `Text`, a document with a media type such as an HTML page, or a
     composed `Email` — is sent with `send`, which takes the subject and recipients and needs
-    a `Email.Courier` and a `Email.Sender` in scope:
+    an `Email.Courier` and an `Email.Sender` in scope:
 
     ```scala fuel
     typecheck
@@ -179,7 +179,7 @@ entry .Email   an email message: headers, a body of text or HTML or both, inline
 
   entry .Courier   a delivery service for email, chosen as a contextual value
     detail
-        A `Email.Courier` sends a `Document[Email]` — the email and its `Email.Envelope` — and returns a
+        An `Email.Courier` sends a `Document[Email]` — the email and its `Email.Envelope` — and returns a
         `Result` of its own choosing. None is provided; a delivery service plugs
         in by implementing the one method:
 
@@ -209,7 +209,7 @@ entry .Email   an email message: headers, a body of text or HTML or both, inline
     detail
         The metadata of a `Document[Email]`: the sender, the `to`, `cc`, `bcc` and `replyTo`
         recipients, and the subject. `send` builds it from its arguments and the `Email.Sender` in
-        scope; a `Email.Courier` reads it from the document's `metadata`.
+        scope; an `Email.Courier` reads it from the document's `metadata`.
     entry .many   one value or a list of them, as a list
         `Email.Envelope.many(address)` is `List(address)`, and `Email.Envelope.many(addresses)` is the list
         itself. It is how `send` accepts either form for each recipient field.

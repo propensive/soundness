@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 4 0 0ecf54c6b0b69b4e048c1c1722197504
++           Cada alternativa é indexada pela categoria (`Specification#kind`) de valor que a seleciona,
++           e o campo é lido como a união dos tipos das alternativas (`Text | List[Text]`). Um valor
++           cuja categoria nenhuma alternativa oferece é passado para `Specification#unoffered`. Numa
++           tupla, uma alternativa registo torna-se uma tupla nomeada aninhada.
+
+@ 0 8 0 19a480abd8cf94ae033d8907a56e4760
++   entry .Multiplicity   quantos valores um campo carrega: um, no máximo um, qualquer número, qualquer número por nome, ou uma série
++       `One` lê exatamente um valor, por meio de `Specification#access` e `Specification#required`;
++       `Optional` lê no máximo um, como um `Optional` que é `Unset` onde `Specification#absent` é
++       verdadeiro; `Many` lê qualquer número, como uma `List`, por meio de
++       `Specification#repeated`; e `Keyed` lê qualquer número, cada um sob um nome, como um
++       `Map[Text, _]`, por meio de `Specification#entries`. `Series` lê qualquer número como uma
++       coleção própria da especificação, o seu `#Series`, feita por `Specification#series`, que só
++       lê um elemento quando um lhe é pedido; destina-se a uma especificação lida num `#Context`.

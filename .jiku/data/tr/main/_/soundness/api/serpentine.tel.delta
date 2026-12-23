@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 0fab8a7b130589d711a26ef28c7063b8
++   entry #/   bu yolun bir çocuğu: bir ad daha; yolun bir düzlemi varsa ona karşı denetlenir
++       Çocuk bir değişmez dize, `Text`, bir `Name` ya da `Navigable` örneği olan herhangi bir değer
++       (bir `Uuid`, bir JSON işaretçisinde bir `Ordinal`) olabilir. Çocuk yolun düzleminde `Admissible` ise
++       sonuç düzlemde kalır ve ad denetlenir —
++       literalde derleme zamanında, çalışma zamanı metninde bir `Tactic[Path.Error]` ile. Aksi hâlde sonuç
++       platformdan bağımsızdır ve çocuğun tekil türü `Topic` değerine eklenir.
+
+@ 0 5 0 1f5b2cb29355dc1609063028ab9585aa
++       `value is Admissible on plane`, `plane` üzerindeki bir yolda ad olmak üzere olan metni,
++       `Path#/`, `Path#peer` ve `on` onu eklerken denetler. Değişmez bir dize derleme zamanında
++       düzlemin `Nominative` kurallarına karşı denetlenir (`.admissible`); bu nedenle Linux'ta `% / "fo/o"`
++       derlenmez; çalışma zamanı `Text` değeri eklendiğinde denetlenir ve `Path.Error` hatasını
++       kapsamdaki `Tactic[Path.Error]` aracılığıyla bildirir (`.text`); zaten düzlemin bir `Name` değeriyse denetlenmez.
+
+@ 0 4 0 1e6e5539857be2e41b142c733ca23aff
++       Doğrudan kullanım için değildir: nesne, `Path` companion nesnesindeki `toward` ve `conjunction`
++       genişletmelerinin eklediği derleme zamanı yol aritmetiğini barındırır.
++   entry .toward   `Path.toward` arkasındaki makro: mümkün olduğunda statik olarak, iki yol arasındaki göreli yol
++   entry .conjunction   `Path.conjunction` arkasındaki makro: mümkün olduğunda statik olarak, iki yolun ortak atası

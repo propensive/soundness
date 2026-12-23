@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 095ae34f0c73b8c4099e7d1aa024c007
++ Po to należy sięgnąć, gdy komunikat nie jest taki, jaki powinien być. Notacja mówi, co znaczą
++ bajty, we własnym słowniku formatu. [Dane binarne](binary-data.md#reading) pokazują literały
++ `hex"…"`.
+
+@ 0 2 0 08a0b3aabb82d56c04bc9b010daa61b6
++ Przy `codecs.strict` `read[Person in Cbor]` i `in[Data over Cbor]` nigdy nie wracają do drzewa.
++ Tryby są alternatywami, więc importuje się jeden naraz.

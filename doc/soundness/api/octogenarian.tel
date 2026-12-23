@@ -26,7 +26,7 @@ detail
     two forms. `Git.Repo` is the object database and its refs, which a bare repository has;
     `Git.Worktree` is a checked-out tree, with an index and working files, over its repository.
     The mode names the grants the handle carries: a handle opened with `Read` alone cannot be
-    used to write, which is a compile-time error rather than a runtime one.
+    used to write, which is a compiletime error rather than a runtime one.
 
     ```scala
     import soundness.*
@@ -43,7 +43,7 @@ detail
     import temporaryDirectories.javaBaseTemporaryDirectory
     import workingDirectories.javaBaseWorkingDirectory
 
-    val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+    val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
     directory.create[Directory]()
     Git.init(directory, initialBranch = Git.Branch(t"main"))
 
@@ -138,7 +138,8 @@ detail
     - `octogenarian.sshNative` — `SshNative`, remote repositories over the native SSH client,
       as `gitTransports.soundnessSsh`.
 
-    None of it compiles for Scala.js, which has no filesystem. Everything is exported to the
+    None of it compiles for Scala.js, which has no filesystem. Everything but `Commandline`,
+    `Native`, `RefUpdate` and `Channel` (written `octogenarian.Native`) is exported to the
     `soundness` umbrella, and the `gitBackends`, `gitCommands` and `gitTransports` choice
     packages merge with the umbrella's own; their givens are imported by name, since
     `import soundness.*` does not import givens. The `NoteRef` extensions `target`,
@@ -184,7 +185,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = p"/tmp/repo"
+      val directory: Path on Local = p"/tmp/repo"
       Git.init(directory, initialBranch = Git.Branch(t"main"))
 
       directory.open[Git.Repo](): repo ?=>
@@ -208,7 +209,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     detail
         Error `↯/s.123.1`: _the Git operation could not be completed because `reason`_. The one error
         every repository operation raises, through a `Tactic[Git.Error]` in scope; its
-        `#reason` is a `Git.Error.Reason`, numbered so that the full code is `685.<n>`, and its
+        `#reason` is a `Git.Error.Reason`, numbered so that the full code is `123.1.<n>`, and its
         `#detail` is what git itself said, when a backend has it: the trimmed standard error of
         the `git` process under `Commandline`, or a filesystem or network failure's own message
         under `Native`.
@@ -222,7 +223,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           val seen = worktree.head()
@@ -233,8 +234,8 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
 
         The reason which matters most is `Moved`: a write which was conditional on a `Stale`
         reading found the ref elsewhere, and did nothing.
-    entry .Reason   why an operation failed: one of thirty-four numbered cases
-        A `Clarification` enum, so every case carries its number (`685.<n>`) and renders through
+    entry .Reason   why an operation failed: one of thirty-five numbered cases
+        A `Clarification` enum, so every case carries its number (`123.1.<n>`) and renders through
         `.communicable` as its message. The cases, in number order:
 
         ```tabular
@@ -435,7 +436,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           val hash = worktree.commit(t"Release", worktree.head(), allowEmpty = true)
@@ -579,7 +580,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Repo](): repo ?=>
           val tip = repo.head().value.commit.or(Git.Hash.zero)
@@ -632,7 +633,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Repo](): repo ?=>
           repo.head().value match
@@ -686,7 +687,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import threads.virtualThreads
         import probates.cancelProbate
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
         val activity: Git.Activity^ = Git.Activity()
 
         supervise:
@@ -750,7 +751,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
         val key = Git.Config.Key.parse(t"octogenarian.answer")
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
@@ -806,7 +807,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       entry #Form   the form opened in: `Git.Config`
       entry #Operand   the flag type: none
       entry #Result   what is lent: a `Git.Config.Handle`
-    entry .openable   the given which lets any `Path on Linux` open as `Git.Config`
+    entry .openable   the given which lets any `Path on Local` open as `Git.Config`
         In implicit scope; it needs a `Git.Backend^` (from `gitBackends`) and a
         `Tactic[Git.Error]`.
   entry .Operation   an operation stopped part-way, waiting for conflicts to be resolved
@@ -835,7 +836,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           worktree.rebase(Git.Branch(t"main"), worktree.head()) match
@@ -878,7 +879,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
         val main = Git.Refs.heads(t"main")
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
@@ -1064,7 +1065,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Repo](Read & Write): repo ?=>
           val tip = repo.head().value.commit.or(Git.Hash.zero)
@@ -1076,7 +1077,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         anything derived from it. Every operation is an extension on the handle gated by a
         grant — the reads on `Git.Repo.Handle & Granting[Grant.Read]`, the writes on `…
         & Granting[Grant.Write]` — so a write on a handle opened without `Write` is a
-        compile-time error. A `Git.Worktree.Handle` is a `Git.Repo.Handle`, so all of this is
+        compiletime error. A `Git.Worktree.Handle` is a `Git.Repo.Handle`, so all of this is
         available on a worktree too.
     refer octogenarian.Git.Worktree
     refer octogenarian.Git.Backend
@@ -1105,7 +1106,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           import logging.silentLogging
           import strategies.throwUnsafely
 
-          val directory: Path on Linux = p"/tmp/repo"
+          val directory: Path on Local = p"/tmp/repo"
           ```
 
           ```scala fuel
@@ -1166,7 +1167,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           import logging.silentLogging
           import strategies.throwUnsafely
 
-          val directory: Path on Linux = p"/tmp/repo"
+          val directory: Path on Local = p"/tmp/repo"
 
           directory.open[Git.Repo](): repo ?=>
             repo.log(limit = 10).value.map(_.message)
@@ -1193,7 +1194,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           annotation.
       entry .config   lends the repository's own configuration for a block, read-only
           `repo.config { config ?=> config.get[Text](key).value }`. Global and system
-          configuration are opened on their files instead: with `gitconfig: Path on Linux`
+          configuration are opened on their files instead: with `gitconfig: Path on Local`
           the user's own file, `gitconfig.open[Git.Config](Read) { config ?=> … }`.
       entry .effectiveConfig   lends every scope git would consult for this repository, read-only
           System, global, local and worktree configuration together, the last setting winning,
@@ -1249,7 +1250,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           import logging.silentLogging
           import strategies.throwUnsafely
 
-          val directory: Path on Linux = p"/tmp/repo"
+          val directory: Path on Local = p"/tmp/repo"
 
           directory.open[Git.Worktree](Read & Write): worktree ?=>
             val hash = worktree.head().value.commit.or(Git.Hash.zero)
@@ -1302,9 +1303,9 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       entry #Form   the form opened in: `Git.Repo`
       entry #Operand   the flag type: `Git.OpenFlag`
       entry #Result   what is lent: a `Git.Repo.Handle`
-    entry .openable   the given which lets any `Path on Linux` open as `Git.Repo`
+    entry .openable   the given which lets any `Path on Local` open as `Git.Repo`
         In implicit scope; it needs a `Git.Backend^` (import one from `gitBackends`) and a
-        `Tactic[Git.Error]`. Since every `Path on Linux` has it, and `Git.Worktree.openable`
+        `Tactic[Git.Error]`. Since every `Path on Local` has it, and `Git.Worktree.openable`
         too, the form is always named: `open[Git.Repo]` or `open[Git.Worktree]`.
   entry .Worktree   the form a path opens in as a checked-out tree: the index and working files over a repository
     detail
@@ -1325,7 +1326,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           val head = worktree.head()
@@ -1437,7 +1438,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           is restored too. A conflict is a `Stopped` outcome.
       entry .applyStash   applies a stash entry without dropping it, conditional on the entry still being as listed
       entry .dropStash   deletes a stash entry, conditional on the entry still being as listed
-      entry #Under   the platform the worktree's paths are under: `Linux`
+      entry #Under   the platform the worktree's paths are under: `Local`
     entry .Openable   how a path opens as a `Git.Worktree`: locates the repository and its tree, and lends a `Handle`
       detail
           The `aperture.Openable` behind `path.open[Git.Worktree](mode, flags) { worktree ?=>
@@ -1449,7 +1450,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       entry #Form   the form opened in: `Git.Worktree`
       entry #Operand   the flag type: `Git.OpenFlag`
       entry #Result   what is lent: a `Git.Worktree.Handle`
-    entry .openable   the given which lets any `Path on Linux` open as `Git.Worktree`
+    entry .openable   the given which lets any `Path on Local` open as `Git.Worktree`
         In implicit scope; it needs a `Git.Backend^` (import one from `gitBackends`) and a
         `Tactic[Git.Error]`.
   entry .init   creates a repository at a path, with an initial branch, bare or not
@@ -1466,7 +1467,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = p"/tmp/repo"
+      val directory: Path on Local = p"/tmp/repo"
       Git.init(directory, initialBranch = Git.Branch(t"main"))
       Git.init(directory / "mirror.git", bare = true)
       ```
@@ -1489,7 +1490,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = p"/tmp/repo"
+      val directory: Path on Local = p"/tmp/repo"
       val target = directory / "clone"
       Git.clone(directory, target)
 
@@ -1567,7 +1568,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Worktree](Read & Write): worktree ?=>
           (worktree / "notes.txt").overwrite(t"Remember the milk and the eggs")
@@ -1626,7 +1627,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        val directory: Path on Linux = p"/tmp/repo"
+        val directory: Path on Local = p"/tmp/repo"
 
         directory.open[Git.Repo](): repo ?=>
           repo.log(limit = 1).value.map: commit =>
@@ -1687,7 +1688,7 @@ entry .NoteRef   the address of a note: `Path on Notes under Git.Hash`, a commit
     import logging.silentLogging
     import strategies.throwUnsafely
 
-    val directory: Path on Linux = p"/tmp/repo"
+    val directory: Path on Local = p"/tmp/repo"
 
     directory.open[Git.Worktree](Read & Write): worktree ?=>
       val hash = worktree.head().value.commit.or(Git.Hash.zero)
@@ -1745,6 +1746,7 @@ entry .Commandline   the backend which runs the `git` command, as `gitBackends.c
       import environments.javaBaseEnvironment
       import workingDirectories.javaBaseWorkingDirectory
       import logging.silentLogging
+      import octogenarian.Commandline
 
       val backend: Git.Backend^ = Commandline(Commandline.Command(t"/usr/bin/git"))
       ```
@@ -1801,7 +1803,7 @@ entry .Gpg   signing and verifying with OpenPGP keys through `gpg`, as git does
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = p"/tmp/repo"
+      val directory: Path on Local = p"/tmp/repo"
       given Git.Verifier = Gpg.Verifier()
 
       directory.open[Git.Worktree](Read & Write): worktree ?=>
@@ -1833,9 +1835,9 @@ entry .SmartHttp   remote repositories over HTTP(S) by git's smart protocol, as 
       import internetAccess.online
       import strategies.throwUnsafely
 
-      given Git.Backend = Native(List(SmartHttp()))
+      given Git.Backend = octogenarian.Native(List(SmartHttp()))
 
-      val directory: Path on Linux = p"/tmp/soundness"
+      val directory: Path on Local = p"/tmp/soundness"
       Git.clone(t"https://github.com/propensive/soundness", directory, depth = 1)
       ```
 
@@ -1878,9 +1880,9 @@ entry .SshCommand   remote repositories through a spawned `ssh`, as `gitTranspor
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      given Git.Backend = Native(List(SshCommand()))
+      given Git.Backend = octogenarian.Native(List(SshCommand()))
 
-      val directory: Path on Linux = p"/tmp/soundness"
+      val directory: Path on Local = p"/tmp/soundness"
       Git.clone(t"git@github.com:propensive/soundness.git", directory, depth = 1)
       ```
   refer octogenarian.gitTransports
@@ -1920,9 +1922,9 @@ entry .SshKeygen   signing and verifying with OpenSSH keys through `ssh-keygen -
       import logging.silentLogging
       import strategies.throwUnsafely
 
-      val directory: Path on Linux = p"/tmp/repo"
-      val key: Path on Linux = p"/home/hamlet/.ssh/id_ed25519"
-      val allowed: Path on Linux = p"/home/hamlet/.ssh/allowed_signers"
+      val directory: Path on Local = p"/tmp/repo"
+      val key: Path on Local = p"/home/hamlet/.ssh/id_ed25519"
+      val allowed: Path on Local = p"/home/hamlet/.ssh/allowed_signers"
       given Git.Verifier = SshKeygen.Verifier(allowed)
 
       directory.open[Git.Worktree](Read & Write): worktree ?=>
@@ -1959,9 +1961,9 @@ entry .SshNative   remote repositories over the native SSH client, with no `ssh`
       import internetAccess.online
       import strategies.throwUnsafely
 
-      given Git.Backend = Native(List(soundnessSsh))
+      given Git.Backend = octogenarian.Native(List(soundnessSsh))
 
-      val directory: Path on Linux = p"/tmp/soundness"
+      val directory: Path on Local = p"/tmp/soundness"
       Git.clone(t"ssh://git@github.com/propensive/soundness.git", directory, depth = 1)
       ```
 
@@ -1999,7 +2001,7 @@ entry .gitCommands   where the `git` executable is, each a given to import by na
       Resolved when the given is first used, in the `WorkingDirectory` and `Environment` in
       scope, and logged as a `Commandline.Event`. It needs a `Tactic[Exec.Error]`,
       `Tactic[Path.Error]` and `Tactic[Io.Error]` in scope — which
-      `strategies.throwUnsafely` covers — and a `Path on Linux` instantiable from text.
+      `strategies.throwUnsafely` covers — and a `Path on Local` instantiable from text.
 
 entry .gitBackends   the two implementations of `Git.Backend`, each a given to import by name
   detail
@@ -2049,7 +2051,7 @@ entry .gitBackends   the two implementations of `Git.Backend`, each a given to i
       import filesystemOptions.createParents
       import filesystemBackends.javaBaseFilesystem
 
-      val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+      val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
       directory.create[Directory]()
       Git.init(directory, initialBranch = Git.Branch(t"main"))
       directory.open[Git.Repo]() { repo ?=> repo.head().value }
@@ -2106,7 +2108,7 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       import filesystemOptions.createParents
       import filesystemBackends.javaBaseFilesystem
 
-      val directory = temporaryDirectory[Path on Linux] / "git" / Uuid()(using Random.global).show
+      val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
       directory.create[Directory]()
       Git.init(directory, initialBranch = Git.Branch(t"main"))
 
@@ -2158,12 +2160,12 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       ```scala fuel
       alternative Local only
         code
-            given Git.Backend = Native()
+            given Git.Backend = octogenarian.Native()
       alternative Smart HTTP
         code
             import httpBackends.javaNetHttp
 
-            given Git.Backend = Native(List(SmartHttp()))
+            given Git.Backend = octogenarian.Native(List(SmartHttp()))
       alternative Smart HTTP and ssh
         code
             import httpBackends.javaNetHttp
@@ -2171,7 +2173,7 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
             import environments.javaBaseEnvironment
             import logging.silentLogging
 
-            given Git.Backend = Native(List(SmartHttp(), SshCommand()))
+            given Git.Backend = octogenarian.Native(List(SmartHttp(), SshCommand()))
       ##
       ```
 
@@ -2187,8 +2189,8 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       is reported as `Git.Error(Unexpected)` with the failure's own message as its detail.
 
       `Native` is available on the JVM (`native-jvm`, over galilei's `java.nio.file` backend)
-      and on Scala Native (`native-native`, over the javalib filesystem). It is exported to the
-      `soundness` umbrella, as are `Transport`, `Peer` and `SshAddress`.
+      and on Scala Native (`native-native`, over the javalib filesystem). It is not exported to the
+      `soundness` umbrella: write `octogenarian.Native`. `Transport`, `Peer` and `SshAddress` are.
   refer octogenarian.gitBackends
   refer octogenarian.Transport
   refer octogenarian.Peer
@@ -2386,7 +2388,7 @@ entry .Transport   a way of reaching remote repositories at some kind of URL, fo
       import soundness.*
       import httpBackends.javaNetHttp
 
-      val backend: Git.Backend = Native(List(SmartHttp()))
+      val backend: Git.Backend = octogenarian.Native(List(SmartHttp()))
       ```
 
       A transport is asked in list order, and the first to accept the URL connects to it: the

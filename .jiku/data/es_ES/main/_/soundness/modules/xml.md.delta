@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0a47f338b9bf8a3b1e5e6e0cd03f3862
++ Un documento mal formado lanza un `Parse.Error`. Su posición es un rango, y no un número de
++ línea: el desplazamiento y la longitud del texto erróneo. Por tanto, una herramienta
++ puede subrayar exactamente la etiqueta de cierre que no coincide o el atributo sin terminar, y
++ no la línea entera.

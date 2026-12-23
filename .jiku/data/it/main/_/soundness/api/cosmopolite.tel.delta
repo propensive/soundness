@@ -10,7 +10,7 @@ jiku 2 language
 +     di compilazione anziché un ripiego a runtime davanti all'unico utente che aveva scelto quella
 +     lingua.
 
-% 0 1 0 08726bd2ae0e5f3e08574bc0ba5db2f9
+% 1 1 0 138a45a717c3f97f072454b59d6aad1f
 
 @ 0 5 0 1c91e3f68e70302a0d8cc6347487158a
 +     Di solito un `Locale` arriva a runtime, da un'intestazione o da un'impostazione: un codice di
@@ -27,9 +27,9 @@ jiku 2 language
 +     primo livello, si importa per nome (`import soundness.localeCollation`), insieme a
 +     `soundness.collationComparable` per ordinare `Text` secondo una collazione.
 
-% 0 1 0 0ee57cc65a7cec3817e2e6c55500f64a
+% 1 1 0 02e85c9bd33e593f16f7ab202f48d983
 
-% 0 1 0 06f964e808b58a5e17c9788e4e53bbff
+% 1 1 0 0925e16f63a0d6c11bfde34e66717aef
 
 @ 0 4 0 0bda720f44002ac10261909b85e1a319
 +       `Language` è il tipo di ogni lingua in `languages`. Ciascuna ha un `#code` di due lettere, il
@@ -45,7 +45,7 @@ jiku 2 language
 +       del chiamante. Una nuova lingua è un oggetto che estende `Language(code, name)` con un
 +       `type Code` e una `collation`, accanto a un tipo con lo stesso nome che la rappresenta.
 
-@ 0 1 0 0af65d541813abbf1f587386d6b12a18
+@ 1 1 0 0119e695bf2ff7b419fe017bf5253c71
 
 @ 0 8 0 0ace32adc6e8cf7410738cb43621504b
 +   entry #code   il codice ISO 639-1 della lingua, come `t"fr"`
@@ -92,7 +92,7 @@ jiku 2 language
 +       collazione radice. Una lingua si crea con la sua istanza, e `localeCollation` fornisce la
 +       collazione della lingua del `Locale` nell'ambito.
 
-@ 0 2 0 031fffee4730c1831b7ee7aacdf748e4
+@ 1 2 0 0ffe88546b529eff08944eacdc4d3235
 +   entry .apply   l'ordinamento di una lingua, a partire da una collazione
 +   entry .root   l'ordinamento della collazione radice, per una lingua che non ne ha uno proprio
 

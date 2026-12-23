@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 6 0 1f727263ac7a2bd30de4d28ed3c1b832
+@ 0 6 0 09629ccfc6fdbe4d1969878ef0b1e17e
 +     _Caduceus_ compone un'email da parti tipizzate — un corpo di testo, di HTML o di entrambi,
 +     contenuto inline e allegati — e la invia tramite un `Email.Courier`, il servizio di consegna, che
 +     è un valore contestuale. La struttura MIME discende dal contenuto
@@ -9,114 +9,17 @@ jiku 2 language
 +     verificati durante la compilazione del codice quando sono scritti come letterali
 +     `email"…"`.
 
-@ 0 3 0 186bfbe6be58ac6e0f7852b7a656b2fd
+@ 0 3 0 11233804d642914406d8ac42c6e1cad5
 +     Qualsiasi cosa sia `Sendable` — `Text`, un documento con un tipo di media come una pagina
 +     HTML, o un'`Email` composta — si invia con `send`, che accetta l'oggetto e i destinatari e
 +     richiede nell'ambito un `Email.Courier` e un `Email.Sender`:
 
-% 8 7 0 055225db7833883d15da289f499e193d
-
-% 0 1 0 0a542794ff250848142365e4974178f7
-
-@ 0 4 0 0491553493881d961fecd3367ab9df8c
-+     La libreria ha un solo insieme di sorgenti, `caduceus.core`: `Email`, `Email.Envelope`, `Email.Sender`,
-+     `Email.Courier`, le typeclass `Sendable` e `Attachable` e l'estensione `send`, tutti esportati
-+     nell'ombrello `soundness`. Non fornisce alcun corriere: un programma ne fornisce uno, come
-+     given, per il servizio di consegna che usa.
-
-% 0 1 0 182be68f26ddaae91c6ae484b105b606
-
-@ 0 5 0 0f37065faf5f17ed0d5bf5198f08fe5e
-+ entry .send   invia come email qualsiasi valore `Sendable`, con un oggetto e dei destinatari, tramite il `Email.Courier` nell'ambito
-+     `value.send(subject, to, cc, bcc, replyTo)` trasforma il valore in un'`Email` con il suo
-+     `Sendable`, costruisce un `Email.Envelope` dal `Email.Sender` nell'ambito e dagli argomenti, e
-+     consegna entrambi al `Email.Courier` nell'ambito. Ciascuno tra `to`, `cc`, `bcc` e `replyTo`
-+     accetta un solo `EmailAddress` o una `List` di essi; tutti tranne `to` hanno come valore
-+     predefinito nessuno.
-
-% 8 7 0 08815abf20859439055651348ce32792
-
-% 0 1 0 1337494b6fe7f2a91187dfdacb518c6a
-
-@ 0 2 0 159d9c5d1f7525f119edddd9a8ee0534
-+     Il tipo del risultato è il `Result` del corriere, e segnalare i fallimenti spetta al corriere:
-+     uno che non riesce a consegnare può sollevare `Email.Courier.Error`.
-
-@ 0 5 0 173c7a96e3d2ceb70afbcb9e52cd38e1
-+       Un'`Email` è una mappa di intestazioni aggiuntive e un `Email.Message`, che annida un
-+       `Email.Content` (un `Email.Body` ed eventuali `Email.Inline`) dentro una lista di
-+       allegati, ciascuno un `Asset`. Ogni strato riporta il proprio tipo di contenuto MIME,
-+       derivato da ciò che contiene. Un'email è `Documentary` con un `Email.Envelope` come metadati,
-+       quindi un corriere riceve un `Document[Email]`.
-
-% 0 1 0 04e5f5a4860a091c10df6e4641b7055b
-
-@ 0 18 0 119158200ee8cc2710f282c8859da959
-+     entry #body   il corpo di testo o HTML
-+     entry #inlines   le parti inline a cui il corpo fa riferimento
-+     entry #contentType   `multipart/related` se ci sono contenuti inline, altrimenti il tipo del corpo
-+   entry .Message   il contenuto di un'email con i suoi allegati
-+     entry #content   il corpo e le sue parti inline
-+     entry #attachments   i file allegati, in ordine
-+     entry #contentType   `multipart/mixed` se ci sono allegati, altrimenti il tipo del contenuto
-+   entry #headers   intestazioni aggiuntive, per nome
-+   entry #message   il corpo, il contenuto inline e gli allegati
-+   entry #Self   il tipo documentario, `Email` stesso
-+   entry #Metadata   i metadati di un documento email: un `Email.Envelope`
-+   entry #html   la versione HTML del corpo, o `Unset` se non ce n'è
-+   entry #text   la versione di testo del corpo, o `Unset` se non ce n'è
-+   entry #inlines   le parti inline del contenuto
-+   entry #attachments   i file allegati, nell'ordine in cui sono stati allegati
-+   entry #attach   l'email con un allegato aggiunto in fondo
-+       Accetta qualsiasi valore `Attachable`: un `Asset`, o qualsiasi cosa con un nome, un tipo
-+       di media e uno stream di byte. L'email è immutabile, quindi `attach` ne restituisce una
-+       nuova.
-
-@ 2 1 0 01a599023ef4a80d082b150d38abc534
-+   entry .Courier   un servizio di consegna delle email, scelto come valore contestuale
-
-% 3 1 0 19f160e226d16c6508f25733250d5460
-
-@ 4 3 0 0eeb744aae2d305c073f367fd13d8826
+@ 0 3 0 1c179bc9afa6e7fe085bdf9b9d6345ce
 +         Un `Email.Courier` invia un `Document[Email]` — l'email e il suo `Email.Envelope` — e restituisce un
 +         `Result` di sua scelta. Non ne è fornito alcuno; un servizio di consegna si collega
 +         implementando l'unico metodo:
 
-% 8 2 0 0417660df9bc118711f5bc86da052f44
-
-% 11 1 0 1645935e918827a70bb48b81f600f0f8
-
-% 12 1 0 1d50cdef2bdeaa8b05b7e8483e104340
-
-% 14 1 0 17ac40a68af38e391b93110092dc9ee7
-
-% 15 1 0 062fcd89e34bc37c0745ed18e36d5e29
-
-% 16 1 0 0042e1ed72d4034b10cd4d7d56e84523
-
-@ 18 3 0 14a4721ad83a58020219930de38ec7aa
-+         Un corriere è una capability: è costruito da altre capability (un client HTTP, una
-+         `Tactic`) e le trattiene.
-+     entry .Error   sollevato quando un corriere non riesce a consegnare un'email
-
-% 21 1 0 177a254404bc7e2a1c722238fa6f49a8
-
-@ 22 7 0 1c518d0bc2baca1112e4c655fee46122
-+           Errore `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_.
-+           Spetta a un corriere sollevarlo, per una mancata connessione al proprio servizio o una
-+           risposta che non riesce a leggere. Nomina un solo destinatario, ad esempio il primo dei `to`
-+           della busta.
-+       entry #from   l'indirizzo del mittente
-+       entry #to   l'indirizzo del primo destinatario principale
-+       entry #subject   l'oggetto dell'email
-+     entry #send   consegna un'email con la sua busta, restituendo il `Result` del corriere
-
-@ 30 1 0 106b8a4748bec7570ef4b0502e4c7f00
-+   entry .Envelope   chi invia un'email e a chi, e il suo oggetto: ciò che serve a un corriere oltre al messaggio
-
-% 31 1 0 0d8d6af8bc624d6a127196d07d00308e
-
-@ 32 12 0 12c89f49c09d2c0611ed7f7874880514
+@ 0 12 0 0f93eec1ecf0905313a45370f9730799
 +         I metadati di un `Document[Email]`: il mittente, i destinatari `to`, `cc`, `bcc` e
 +         `replyTo`, e l'oggetto. `send` la costruisce dai suoi argomenti e dal `Email.Sender`
 +         nell'ambito; un `Email.Courier` la legge dai `metadata` del documento.
@@ -130,14 +33,3 @@ jiku 2 language
 +     entry #bcc   i destinatari di una copia nascosta, non mostrati agli altri
 +     entry #replyTo   gli indirizzi a cui deve andare una risposta, se diversi dal mittente
 +     entry #subject   la riga dell'oggetto
-
-@ 45 1 0 075cb172d53ea48a1807937bf3c8ff0c
-+   entry .Sender   l'indirizzo da cui si inviano le email, come valore contestuale
-
-% 46 1 0 1a8e63b1ba1707ec123a5ca8321758ef
-
-@ 47 4 0 168d91d22579bc4113bfd7defc9a69b0
-+         `given Email.Sender = Email.Sender(email"noreply@example.com")`: `send` prende l'indirizzo `from`
-+         della busta dal `Email.Sender` nell'ambito, quindi lo si sceglie una volta per un programma o
-+         per un ambito anziché ripeterlo a ogni invio.
-+     entry #email   l'indirizzo del mittente

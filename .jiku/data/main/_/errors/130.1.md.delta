@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 1 0 0 1b98725bcb5748231d9258af41e038f2
++ row  `↯/s.130.1.4`  `MalformedLength`  `↯/s.130.1.4 the length <length> is not a number with a unit`
++ row  `↯/s.130.1.5`  `MismatchedUnits`  `↯/s.130.1.5 the width <width> and height <height> have different units`
++ row  `↯/s.130.1.6`  `MalformedViewBox`  `↯/s.130.1.6 the viewBox <viewBox> is not four numbers`
+
+@ 0 1 0 17a1e795d24cf6e50744f689df678261
++ [XML](../soundness/modules/xml.md) is the fallback.

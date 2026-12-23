@@ -1,14 +1,23 @@
 jiku 2 language
 
-@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
-+     Satu nama sengaja *tidak* diekspor: `Variable`, kata yang terlalu umum untuk `soundness`.
-+     Variabel debugger dicapai sebagai `vivisection.Variable`.
+@ 0 14 0 0cb968ec497c33750376b08aedb15104
++ entry .ObjectId   identifier objek JDWP: `Jdwp.Ref[Jdwp.Ref.Object]`
++     Setiap identifier yang diberikan VM adalah sebuah `Jdwp.Ref` yang diberi tag dengan jenis
++     phantom, sehingga kesembilan alias berbeda pada waktu kompilasi dan tanpa biaya pada waktu
++     eksekusi. `ThreadId`, `ThreadGroupId`, `StringId`, dan `ClassLoaderId` melebar menjadi
++     `ObjectId`, karena dalam JDWP thread, grup thread, string, dan class loader semuanya *adalah*
++     objek; `ReferenceTypeId`, `MethodId`, `FieldId`, dan `FrameId` tidak. Objek null adalah
++     `Jdwp.Ref.empty`, diuji dengan ekstensi `empty`.
++ entry .ThreadId   identifier sebuah thread: `Jdwp.Ref[Jdwp.Ref.Thread]`, yang melebar menjadi `ObjectId`
++ entry .ThreadGroupId   identifier sebuah grup thread: `Jdwp.Ref[Jdwp.Ref.Group]`, yang melebar menjadi `ObjectId`
++ entry .StringId   identifier sebuah objek string: `Jdwp.Ref[Jdwp.Ref.Str]`, yang melebar menjadi `ObjectId`
++ entry .ClassLoaderId   identifier sebuah class loader: `Jdwp.Ref[Jdwp.Ref.Loader]`, yang melebar menjadi `ObjectId`
++ entry .ReferenceTypeId   identifier tipe kelas, antarmuka, atau array: `Jdwp.Ref[Jdwp.Ref.Type]`
++ entry .MethodId   identifier sebuah metode, dalam cakupan tipe referensinya: `Jdwp.Ref[Jdwp.Ref.Method]`
++ entry .FieldId   identifier sebuah field, dalam cakupan tipe referensinya: `Jdwp.Ref[Jdwp.Ref.Field]`
++ entry .FrameId   identifier sebuah stack frame, berlaku selama thread-nya ditangguhkan: `Jdwp.Ref[Jdwp.Ref.Frame]`
 
-@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
-+       `Variable` tidak diekspor ke `soundness`, karena katanya terlalu umum untuknya: tulis
-+       `vivisection.Variable`.
-
-@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
+@ 0 22 0 0c9a17ccca024fb6069e350b911c9afe
 +         `Ref[kind]` adalah `Long` saat waktu eksekusi dan tipe tersendiri per `Ref.Kind` saat waktu
 +         kompilasi, sehingga `ThreadId` tidak pernah dapat diberikan di tempat `FieldId` diharapkan,
 +         sementara kovariansi pada jenisnya memungkinkan `ThreadId` diperlebar menjadi `ObjectId`.
@@ -31,3 +40,14 @@ jiku 2 language
 +   entry .long   identifier yang dibungkus sebuah referensi, sebagai `Long`; ekstensi pada `Ref` apa pun
 +   entry .empty   apakah sebuah referensi adalah objek null (identifier nol); ekstensi pada `Ref` apa pun
 +   entry .IdSizes   lima lebar identifier hasil negosiasi, dalam byte, masing-masing 1 sampai 8
+
+@ 0 8 0 16ff3c8c24c11d6e0a2a3ba113bd9a23
++         Primitif didekode secara eager sebagai `OfByte`, `OfChar`, `OfDouble`, `OfFloat`,
++         `OfInt`, `OfLong`, `OfShort` dan `OfBoolean`; `Void` adalah hasil void; dan
++         `Reference(tag, id)` tetap sebagai identifier dengan tag waktu eksekusinya, untuk
++         ditafsirkan oleh `Halt` dan `Variable.Snapshot`. `Halt#assign` menerima `Value` bertipe
++         ter-erase variabel tersebut.
++     entry .inspectable   menampilkan primitif menurut notasinya sendiri, referensi sebagai `tag＠id`, dan null sebagai `null`
++         Diparameterisasi atas tipe-tipe case enumerasi, karena `Inspectable` bersifat invarian:
++         instans untuk `Value` saja tidak akan mencakup `OfInt` atau `Reference`.
++   entry .Modifier   batasan-batasan pada permintaan peristiwa, masing-masing dengan modkind JDWP-nya

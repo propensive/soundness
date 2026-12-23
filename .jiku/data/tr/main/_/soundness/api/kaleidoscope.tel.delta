@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 10 0 04a7a8ef51171eb307dcdf233c45eeb1
++     Bir düzenli ifade, **motoruyla** bir `Regex in JavaBaseRegex` ya da bir
++     `Regex in Re2` türünün `Form` üyesi olarak etiketlenir ve eşlemeyi o biçim için `Regex.Engine` tür sınıfı yapar.
++     Varsayılan `JavaBaseRegex`, yani platformun `java.util.regex` motorudur; geri izlemesi sözdiziminin
++     her yapısını kabul eder ama patolojik bir örüntü ve girdide üstel zaman alabilir.
++     `Re2`, praxinoscope'un otomat motorudur; girdiyle doğrusal zamanda eşler
++     ve bir otomatın ifade edemediği yapıları (geri başvurular, çevreye bakma, sahiplenici niceleyiciler,
++     atomik gruplar) bir değişmez için derleme zamanında reddeder. Bir değişmezin motoru,
++     `regexBackends` paketinden bir `Regex.Backend` given'ı adıyla içe aktarılarak seçilir,
++     çünkü `import soundness.*` hiçbir given içe aktarmaz; çalışma zamanında kurulan bir `Regex`
++     `Regex#re2` ile yeniden etiketlenir.
+
+@ 0 8 0 015732e6ebb8e9ca0d0c9c77e90593db
++     `r"…"` içinde ters eğik çizgi bir ters eğik çizgidir — yalnızca düzenli ifadenin kendi kaçış kuralları
++     geçerlidir; bu yüzden değişmez bir parantez `r"\("` olarak yazılır — ve `$` kendisini ifade etmek için `$$` olarak yazılır.
++     Ayrıştırılamayan bir örüntü, nedeni adlandıran ve sorunlu karakteri gösteren bir derleme
++     hatasıdır: _↯/s.34.1.1 the regular expression could not be parsed because a
++     capturing group was not closed_; ardından grup gelmeyen bir `$name` ise
++     _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_ verir.
++     `regexBackends.re2` altında örüntü ayrıca RE2 alt kümesine karşı denetlenir; böylece bir
++     geri başvuru ya da çevreye bakma ilk kullanımında değil, derleme zamanında reddedilir.
+
+@ 0 7 0 05003d65a1417e86079619438d5a6a48
++       İki motor, her ikisinin de kabul ettiği her örüntü için hangi girdilerin eşleştiği, bir eşlemenin nerede başlayıp
++       bittiği ve her yakalama grubunun neyi bağladığı konusunda hemfikirdir. Neyi kabul ettikleri konusunda
++       ayrılırlar: `java.util.regex` geri başvuruları, çevreye bakmayı, sahiplenici niceleyicileri ve
++       atomik grupları kabul eder ve patolojik bir örüntüde üstel zaman alabilir; RE2 ise
++       bu yapıları derleme zamanında reddeder ve girdide doğrusaldır; ayrıca bir `Regex in Re2` üzerinde
++       `subsumes` ve `intersects` çözümlemelerini sunar. İçe aktarma diğer her içe aktarma gibi
++       kapsamlıdır; böylece bir dosyanın bir bloğu RE2 kullanırken geri kalanı varsayılanı koruyabilir.
+
+@ 0 5 0 114367b99347102915e6556d8e77c64f
++   entry .apply   tek bir metni `java.util.regex` motoru için düzenli ifade olarak ayrıştırır
++       `Regex(text)`, `Regex.parse(List(text))` demektir: yakalanmış grubu olmayan bir `Regex in JavaBaseRegex`
++       ya da metin ayrıştırılamadığında bir `Tactic[Regex.Error]` aracılığıyla bildirilen `Regex.Error`.
++       Kod yazılırken bilinen bir örüntü için `r"…"` onu bunun yerine derleme zamanında
++       denetler.
+
+@ 0 17 0 1fff1750d09822de10b3125de4c167b7
++       Ayrıştırıcı kapanmamış bir grubu, başıboş bir `)` karakterini, boş bir karakter sınıfı `[]`,
++       hatalı biçimli bir `{n,m}` yinelemesini, en küçüğün altında ya da sıfıra eşit bir en büyüğü ve
++       yinelenen bir grubun içindeki yakalanmış bir grubu (`Uncapturable`) reddeder; sonuncusu sabit bir
++       değişken kümesini bağlayamaz. Ardından `r"…"` makrosu bütünü `java.util.regex.Pattern` ile denetler ve diğer
++       her reddi `InvalidPattern` olarak bildirir; `parse`'ın kendisi böyle bir denetim yapmaz.
++   entry .unsafeFrom   ayrıştırılabildiği zaten bilinen parçalardan, hata kanalı olmadan bir düzenli ifade kurar
++       `Regex.unsafeFrom(parts)(using Unsafe)`, `Regex.Error` hatası atılmış `parse` demektir;
++       bir makronun zaten doğruladığı parçalar içindir: `r"…"` çıkarıcıları onu her eşlemede çağırır.
++       Silinmiş `Unsafe` belirteci, parçaların geçerli olduğunu tür sisteminin değil çağıranın öne sürdüğünü
++       işaretler; ayrıştırılamayan bir parça istisna fırlatır.
++   entry .makePattern   bir grup ağacını, gruplarını adlandırarak ya da düz parantezle sararak
++   yeniden örüntü metnine dönüştürür
++       `#capturePattern` ardındaki işleme metodu: `todo` (`pattern` örüntüsünün `last` konumundan
++       `end` konumuna kadarki
++       grupları) üzerinde dolaşır, her birini parantez içine alır — `named` doğruyken `index` artarak
++       adlandırılmış `(?<gN>…)`, yanlışken düz `(…)` — ve nicelenmiş bir grubu
++       ikinci bir iç çifte alır. Bir sonraki grup indisini ve işlenmiş metni döndürür. Motorların kullanımı için
++       açıktır; bir program bunun yerine `#capturePattern` okur.
++   entry .Engine   belirli bir `Form` türündeki bir `Regex` değerini eşleyen tür sınıfı: `java.util.regex` ya da RE2

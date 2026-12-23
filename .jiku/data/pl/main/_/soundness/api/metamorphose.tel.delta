@@ -1,3 +1,8 @@
 jiku 2 language
 
-% 2 1 0 07ae66b157a39faa1e977c8bcb3139f9
+@ 0 5 0 0afe3806cf041b70098ab8f3254a487b
++       Konstruktor klasy case `Permutation(factoradic)` tworzy permutację z jej numeru, bez
++       sprawdzania, ponieważ każda nieujemna liczba silniowa jest permutacją.
++   entry .bySize   wszystkie permutacje `n` elementów, w kolejności ich numerów silniowych
++       `Chain` wszystkich `n!` permutacji, od identyczności (`Factoradic(0)`) do odwrócenia
++       (`Factoradic(n! - 1)`). Jest leniwy, ale tylko dla małego `n` da się go odczytać do końca.

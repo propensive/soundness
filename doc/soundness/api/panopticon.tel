@@ -98,7 +98,7 @@ entry .lens   applies updates written as path assignments to a value, returning 
     ```
 
     A field step needs a `Lens` for that name and type: for a case class, `Optic.deref`
-    generates one, and a format supplies one in its `optics` package. A step in parentheses
+    generates one, and a format supplies one of its own. A step in parentheses
     needs an `Optical` for the traversal and the collection: `Ordinal`s over `List` and
     `Sequence`, a key or a key `Filter` over a `Map`, `Each` and an element `Filter` over a
     `List`, and whatever a format defines. Within an assignment, `prior` is the value being
@@ -108,7 +108,7 @@ entry .lens   applies updates written as path assignments to a value, returning 
     The macro groups updates which share a path prefix, so the structure along that prefix is
     rebuilt once however many fields beneath it change; where a step is not a field or a
     singleton traversal (a `Filter`), it applies each update in turn instead. A path naming a
-    field the type does not have is a compile error, _`Type` has no field called `name`_.
+    field the type does not have is a compile error, _`Type` has no field `name`; its fields are …_.
 
 entry .compose   composes two lenses, or two optics, into one which reaches through both
     `left.compose(right)` joins a lens from `A` onto `B` with one from `B` onto `C`, giving a
@@ -276,17 +276,18 @@ entry .Optical   turns a traversal value, such as `Each` or an ordinal, into an 
       a `lens` path: `_.players(Each)` uses the `Optical` for `Each.type` over the type of
       `players`. The companion provides:
 
-      - `ordinalList` and `ordinalSeries`: an `Ordinal` picks one element of a `List` or a
+      - `ordinalList` and `ordinalSequence`: an `Ordinal` picks one element of a `List` or a
         `Sequence`, which is unchanged if the ordinal is past its end;
-      - `at`: a key picks one value of a `Map`, which is unchanged if the key is absent;
+      - `at`: a key picks one value of a `Map`, unchanged if absent, behind `dysasymptotics.linearEdit`;
       - `filter`: a `Filter` over keys picks every value of a `Map` whose key matches;
       - `filter2`: a `Filter` over elements picks every element of a `List` which matches.
 
-      `Each` has its own in its companion, and a format provides its opticals in its `optics`
-      package, to import by name.
+      `Each` has its own in its companion, and a format provides its opticals in its companion,
+      or in its `optics` package, to import by name.
 
       ```scala
       import soundness.*
+      import dysasymptotics.linearEdit
 
       case class Person(name: Text, age: Int)
       case class Play(title: Text, cast: Map[Text, Person])
@@ -299,8 +300,8 @@ entry .Optical   turns a traversal value, such as `Each` or an ordinal, into an 
   refer panopticon.Each
   refer panopticon.Filter
   entry .ordinalList     an `Ordinal` as the optic onto one element of a `List`
-  entry .ordinalSeries   an `Ordinal` as the optic onto one element of a `Sequence`
-  entry .at              a key as the optic onto its value in a `Map`; an absent key leaves the map unchanged
+  entry .ordinalSequence   an `Ordinal` as the optic onto one element of a `Sequence`
+  entry .at              a key as the optic onto its value in a `Map`; an absent key leaves the map unchanged; needs `dysasymptotics.linearEdit`
   entry .filter          a `Filter` over keys as the optic onto every value of a `Map` whose key matches
   entry .filter2         a `Filter` over elements as the optic onto every element of a `List` which matches
   entry #Self     the traversal type

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 078e0805fbaa6a451ba838274489fb4c
++ [Les erreurs](../../soundness/modules/errors.md) décrit comment un échec est
++ traité, et [la gestion des erreurs](../../philosophy/error-handling.md) pourquoi il figure dans
++ le type.

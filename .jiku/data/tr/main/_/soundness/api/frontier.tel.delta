@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 5 0 1bfaeecd284c527110316d7474955bd0
+@ 2 5 0 19637635cf6521cf00a780fee48c27c4
 +     Bir tür, companion nesnesindeki bir `Solvable` örneğiyle kendi yokluğunun açıklamasını
 +     kendisi verebilir. Arananın ya da adaylarının karşılanmamış bıraktığı bir gereksinimin
 +     böyle bir örneği varsa ileti onun metniyle başlar, ağaç ardından gelir. Kapısı olmadan

@@ -1,0 +1,131 @@
+jiku 2 language
+
+@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
++         `Dialect`가 멤버 타입을 기술하는 데 쓰는 `enum`입니다. `Named(name)`은 평범한
++         타입(`int`, `string`, `Play`)이고, `Union(members)`는 대안들의 유니언이며(선택적인
++         WIT 값은 `Union(List(Named("string"), Named("none")))`입니다), `Applied(constructor,
++         arguments)`는 TypeScript의 `Map<number, string>`, WebIDL의 `sequence<T>`, WIT의
++         `list<T>`, `option<T>`, `result<ok, err>`, `tuple<…>`, 그리고 C 방언의 `ptr<T>`,
++         `const<T>`, `array<T, n>`, `fn<result, params…>` 같은 제네릭 적용입니다. 매크로는
++         이것들을 타입에 대응시킵니다. `Named`는 그 리터럴 타입으로, `Union`은 리터럴 타입들의
++         유니언으로, `Applied`는 `constructor over arguments`로 대응합니다.
++     entry #text   소스로 렌더링한 타입: `Map<number, string>`, `string|undefined`
++   entry #expr   이 탐색이 구성한 표현식
++       `Foreign.Expression` 트리입니다. 루트에 대해서는 `Reference`, 멤버에 대해서는
++       `Select`, 적용에 대해서는 `Apply`, 요소에 대해서는 `Index`입니다. 테스트가 검사하는
++       것이 이것이며, 생태계의 런타임이 렌더링하거나 실행하는 것도 이것입니다.
++   entry #selectDynamic   `foreign.member`: 선언된 필드나 매개변수 없는 메서드를 선택함
++       `Dynamic`을 통해 도달하는 transparent inline 매크로입니다. 멤버는 수신자의 외부
++       타입에서 찾으며, 결과는 멤버의 선언된 타입의 `Foreign`이고 `Origin`과 `Locus`가
++       이어집니다. 필드와 매개변수 없는 메서드는 둘 다 그대로 선택할 수 있습니다.
++       `` `get-random-u64` `` 같은 인자 없는 WIT 함수는 선택한 뒤 빈 인자 목록 없이
++       `call`합니다. 그러나 매개변수가 있는 메서드는 적용해야 합니다: _xenophile: greet is a
++       method of Play and must be called with arguments_. 알 수 없는 이름은 _xenophile: the
++       foreign type Play has no member nonexistent_입니다.
++   entry #applyDynamic   `foreign.method(args…)`: 선언된 메서드를 외부 타입의 인자들에 적용함
++       `Dynamic`을 통해 도달하는 transparent inline 매크로입니다. 각 인자는 `Foreign from
++       Origin`, 즉 같은 생태계의 탐색이거나 `.converter`가 변환한 Scala 값이며, 그
++       `Topic`은 선언된 매개변수 타입과 포섭 관계로 검사됩니다. 인자 수가 맞아야 하고
++       (_xenophile: greet expects 1 arguments, not 2_), 인자는 시퀀스에서 펼치지 않고 직접
++       작성해야 하며, 결과의 타입은 메서드의 선언된 결과 타입입니다. 필드를 메서드인 것처럼
++       선택하면
++       _xenophile: scene is not a method of Play_입니다.
++   entry #apply   `foreign(index)`: 배열 타입 외부 값의 요소
++       `Dynamic`보다 우선하는 실제 `apply`이므로, `tags(0)`은 여기서 해석됩니다. 수신자의
++       토픽은 배열 생성자 가운데 하나(WebIDL `sequence`와 `FrozenArray`, TypeScript `Array`와
++       `ReadonlyArray`, WIT `list`)를 요소 타입 하나에 적용한 것이어야 하며, 결과는 그 요소
++       타입의 `Foreign`입니다. 인덱스는 `Int`나 `Ordinal`이므로 `tags(Prim)`은 첫 번째
++       요소입니다. 그 밖의 수신자는 _xenophile: this foreign type is not an indexable array
++       type_입니다. 그 `Dialect#length`가 어떤 타입인지 알려 주는 곳에서는 배열에 `length`도
++       있으며, 그 밖의 멤버는 없습니다. 멤버를 선택하면 _a foreign sequence has a length,
++       and is indexed, but has no member …_입니다.
+
+@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
++   entry #updateDynamic   `foreign.member = value`: 외부 값의 속성에 대입함
++       호출될 때 수행되는 탐색과 달리, 대입은 즉시 수행됩니다. 멤버는 정의가 읽기 전용으로
++       만들지 않은 속성이어야 하며, 값은 인자처럼 그 타입에 대해
++       검사됩니다.
++   entry #narrow   `foreign.narrow["HTMLElement"]`: 값을, 그것이 될 수 있는 더 구체적인 타입으로
++       그 타입은 수신자 타입의 대안 중 하나이거나, 그중 하나를 상속하는 타입이어야 합니다.
++       프로그램이 실행될 때 값이 그 타입인지는 아무것도 검사하지 않습니다.
++       없을 수도 있는 값은 여전히 없을 수 있습니다.
++   entry #present   없을 수도 있는 값이 있는지 여부, 외부 불리언으로
++   entry #absent   없을 수도 있는 값이 없는지 여부, 외부 불리언으로
++   entry #or   없을 수도 있는 값, 또는 그 자리를 대신하는 다른 값
++       정의가 nullable로 만든 타입의 값은 토픽이 값이 있을 때의 타입에 대한 `Optional[…]`이며,
++       `or`, `let` 또는 `lay`가 값이 없을 때 무엇을 할지 알려 주기 전까지는 그 타입의 멤버가
++       없습니다. 결코 없을 수 없는 수신자는 컴파일 오류입니다.
++       인자 안에서 기다린 프로미스도 그렇습니다: _a promise which is waited for in what `or`
++       gives in place of an absent value is waited for whether or not the value is absent_.
++       프로미스 자체를 주거나, `call`로 값을 읽고 조건식에서 고르십시오.
++   entry #let   없을 수도 있는 값이 있을 때, 함수가 그 값으로 만드는 것
++       함수의 매개변수는 그 타입, 즉 값이 있을 때의 외부 타입과 함께 작성합니다.
++       결과 자체도 없을 수 있습니다.
++   entry #lay   함수가 없을 수도 있는 값으로 만드는 것, 또는 값이 없을 때의 다른 값
++       `#or`의 인자에서 그럴 수 없듯이, 첫 번째 인자 안에서는 프로미스를 기다릴 수
++       없습니다.
++   entry #await   외부 프로미스가 확정되는 값, 외부 값으로 보관됨
++       플랫폼이 기다릴 수 있는 곳에서만 쓸 수 있으며, JavaScript에서 그곳은 `promise` 블록이고,
++       그 안의 함수는 아닙니다.
++   entry #map   프로미스가 확정되는 값으로 함수가 만드는 것의 프로미스
++       JavaScript의 `then`입니다. 함수가 스스로 프로미스를 돌려주는 곳에서, 결과는 그 프로미스가
++       확정되는 값의 프로미스입니다.
++   entry #recover   프로미스가 확정되는 값의 프로미스, 또는 함수가 그 실패로 만드는 것의 프로미스
+
+@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
++       함수가 스스로 프로미스를 돌려주는 곳에서, 결과는 `#map`에서와 같이 그 프로미스가
++       확정되는 값의 프로미스입니다.
+
+@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
++   entry #parse   소스 안의 정의, 타입 이름에서 멤버 프로토타입으로 가는 맵으로
++   entry #length   배열의 `length`를 읽을 때의 외부 타입, 그 배열에 읽을 길이가 없으면 `Unset`
++       WebIDL에서는 `"u32"`, TypeScript에서는 `"number"`입니다. 방언이 재정의하지 않으면 `Unset`입니다.
++   entry #resolves   이 방언이 파일을 파싱하는 대신 타입마다 `resolve`에 답하는지 여부
++       기본값은 `false`입니다. 정의가 클래스패스의 컴파일된 산출물에 있는 방언, 즉 클래스
++       파일에서 `@Metadata`를 읽는 `Kotlin.Dialect`는 `true`를 반환하고, `Interface`가 필요
++       없으며(`Locus`가 없습니다), 자신이 만드는 타입에 `Locus`를 기록하지 않습니다.
++   entry #resolve   스스로 해석하는 방언에서, 이름이 지정된 타입 하나의 멤버들. 모르면 `Unset`
++       기본값은 `Unset`이며, 스스로 해석하는 방언에서 타입이 컴파일 클래스패스에 없을 때도
++       그렇습니다: _xenophile: the foreign type Play is not defined on the compile classpath_.
+
+@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
++     타입 인자는 호출이 내놓는 것이며, 추론될 수 없습니다. 타입 인자 없이 쓴 `call()`은
++     컴파일 오류 _the type of what `call` yields is not known here_입니다.
++     `call[Text]()`를 쓰거나, 효과만을 위한 호출에는 `call[Unit]()`을 쓰십시오.
+
+@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
++   entry .apply   캐리어 값을 `Js`로 감쌈
++   entry .as   감싼 값을 그 캐리어 타입으로: `js.as[String]`
++       `Js`에 대한 확장 메서드입니다. 검사하지 않는 캐스트이므로, 캐리어는 코덱이 지정한 것이어야 합니다.
++   entry .s8Encodable   `S8`은 `Byte`로 건넘
++   entry .s8Decodable   `Byte`에서 읽은 `S8`
++   entry .s16Encodable   `S16`은 `Short`로 건넘
++   entry .s16Decodable   `Short`에서 읽은 `S16`
++   entry .s32Encodable   `S32`는 `Int`로 건넘
++   entry .s32Decodable   `Int`에서 읽은 `S32`
++   entry .u8Encodable   `U8`은 비트 그대로 `Byte`로 건넘
++   entry .u8Decodable   `Byte`의 비트에서 읽은 `U8`
++   entry .u16Encodable   `U16`은 비트 그대로 `Short`로 건넘
++   entry .u16Decodable   `Short`의 비트에서 읽은 `U16`
++   entry .u32Encodable   `U32`는 비트 그대로 `Int`로 건넘
++   entry .u32Decodable   `Int`의 비트에서 읽은 `U32`
++   entry .intEncodable   `Int`는 그 자체로 건넘
++   entry .intDecodable   그 자체로 읽은 `Int`
++   entry .doubleEncodable   `Double`은 그 자체로 건넘
++   entry .doubleDecodable   그 자체로 읽은 `Double`
++   entry .boolEncodable   `Boolean`은 그 자체로 건넘
++   entry .boolDecodable   그 자체로 읽은 `Boolean`
++   entry .textEncodable   `Text`는 `String`으로 건넘
++   entry .textDecodable   `String`에서 읽은 `Text`
++   entry .unitDecodable   무엇에서든 읽은 `Unit`: 효과를 위해 수행한 호출의 결과
++   entry .foreignEncodable   `Foreign`은 그것이 보관한 JavaScript 값으로 건넘
++   entry .foreignDecodable   JavaScript 값 자체로 읽은 `Foreign`
++   entry .optionalEncodable   `Optional`은 그 값으로, `Unset`이면 `null`로 건넘
++   entry .optionalDecodable   `null`이나 `undefined`일 수 있는 값에서 읽은 `Optional`
++   entry .listDecodable   JavaScript 배열에서 요소별로 읽은 `List`
++       그 자체가 `Decodable in Js`인 모든 요소 타입에 대한 것이므로, 외부 배열이 `call`의
++       타입 인자가 될 수 있습니다: `window.navigator.languages.call[List[Text]]()`.
++   entry .sequenceDecodable   JavaScript 배열에서 요소별로 읽은 `Sequence`
++   entry .urlEncodable   주소는 그 텍스트로 건넘
++   entry .urlDecodable   `URL` 같은 JavaScript 값의 텍스트에서 읽은 주소
++   entry #value   감싼 캐리어 값, 타입 없음

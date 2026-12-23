@@ -1,0 +1,78 @@
+jiku 2 language
+
+% 0 1 0 066a27d66a118f501e33cbc904a8a98f
+
+@ 0 1 0 163a9d36e27ebdf4005841ee56958220
++ 2026년 12월 19일에 릴리스되었으며, 0.83.0 이후 9개의 풀 리퀘스트가 포함되었습니다. 코드를 수정해야 하는 변경 사항은 [마이그레이션 노트](https://github.com/propensive/soundness/blob/main/etc/migration/0.84.0.md)에 나열되어 있습니다.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 일반
+
+@ 0 8 0 1d1673bf7ef476640f5a74b3d15a4deb
++ - Soundness는 Proscala 1.8.0으로 옮겨 가며, 그 캡처 검사는 모든 시그니처를 인라인하기 전에 쓰인 그대로 읽으므로, 일부 시그니처는 전보다 더 많은 것을 말합니다. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Soundness는 Proscala 1.8.1로 컴파일되며, 이를 대상으로 컴파일하는 프로젝트도 같은 컴파일러를 사용합니다. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Soundness에서 링크한 Scala.js 프로그램이 훨씬 작아졌습니다. JSON을 파싱하고 디코딩하는 프로그램은 전의 절반쯤 크기이며, 프로그램이 기록된 것보다 표준 라이브러리에 더 많이 닿으면 `make sizes`가 실패합니다. ([#2850](https://github.com/propensive/soundness/pull/2850))
++ - 매크로가 보고하는 오류는 언제나 한 번만 쓰인 볼트 코드로 시작하며, 매크로는 오류를 `halt`에 넘기고 `halt`가 그 코드를 씁니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - 릴리스는 문서 없이 만들어지며, 그 릴리스의 컴파일러로 빌드된 Fuel이 생기면 손으로 실행하는 워크플로가 문서를 컴파일해 게시된 릴리스에 추가합니다. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - 빌드 생성기 다섯 개가 제거됩니다. 각 생성기가 쓰던 것은 클래스패스 리소스이거나, 손으로 쓴 소스 파일이거나, 모듈이 컴파일될 때 매크로가 계산해 냅니다. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - 문서의 번역은 릴리스 때 이루어집니다. 문서의 변경은 영어만 바꾸고, 태그 전의 풀 리퀘스트 하나가 모든 언어를 최신으로 맞춥니다. ([#2857](https://github.com/propensive/soundness/pull/2857))
++ - 문서의 모든 번역이 0.84.0에 맞추어 최신으로 갱신되었습니다. ([#2860](https://github.com/propensive/soundness/pull/2860))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 코어
+
+@ 0 10 0 12ab2506be0d363a1f065fdd1e05d0dc
++ - [컬렉션](../soundness/modules/collections.md)에서, `switch`는 `match`의 케이스들을 받아 그 상수들의 완전 해시에 대한 한 번의 점프로 케이스에 닿으며, 타입은 `Switchable` 인스턴스로 자신의 상수를 제공합니다. ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - `PerfectHash.dispatch`는 거의 가득 찬 테이블만이 아니라 모든 테이블에 대해 테이블 점프로 컴파일됩니다. ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - 여섯 개나 일곱 개의 `t"…"` 텍스트 사이의 `switch`는 그 대상의 해시에 대한 점프입니다. 전에는 차례로 매칭되었습니다. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - 타입은 컴패니언의 `Solvable` 인스턴스로, 왜 자신의 given이 발견되지 않았는지와 그 해결책을 스스로 설명하며, Frontier는 [오류](../soundness/modules/errors.md)의 설명을 이것으로 시작합니다. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - [시간](../soundness/modules/time.md)에서, 시간대는 `java.time`에 아무것도 요구하지 않고 `Tzdb`가 IANA Time Zone Database에서 계산해 냅니다. `Tzdb.Zone`은 코드로 쓸 수 있고, `tz"…"` 리터럴은 그 시간대를 생성하는 코드로 전개됩니다. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - `Motif`는 자체 테이블에서 유니코드 스크립트를 가져오므로, Scala.js에서 링크됩니다. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - [동시성](../soundness/modules/concurrency.md)에서, `concurrently`는 결과가 `Optional`인 작업을 받아들입니다. 전에는 그중 하나라도 `Unset`을 내놓으면 예외를 던졌습니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `In.readLine()`은 표준 입력의 다음 줄을 줄 바꿈 없이 내놓거나, 입력의 끝에서는 `Unset`을 내놓습니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - 스코프에 `Affirmation`이 없는 채로 `t"…"`에 치환된 `Boolean`은 그 사실이, 하나를 제공하는 임포트와 함께 보고되며, 표시할 수 없는 그 밖의 값은 선언된 타입으로 지칭됩니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Contextual의 `Embeddable`은 `Insertable`로 이름이 바뀌므로, `url"…"` 리터럴에 치환되는 값은 `Insertable by Url.Fragment`가 필요합니다. ([#2859](https://github.com/propensive/soundness/pull/2859))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI와 시스템
+
+@ 0 1 0 18f2900608adae63183e099efaa62c30
++ - `interactive` 블록은 [데몬](../soundness/modules/daemons.md)의 런처 아래에서 실행되는 애플리케이션에서 본문이 끝나면 반환합니다. 전에는 명령이 멈춘 채 모든 키를 무시했습니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 데이터
+
+@ 0 3 0 0abbeadcc18b3abf031bd99c91764c84
++ - 텍스트에서 [TEL](../soundness/modules/tel.md)을 읽는 데 코드 페이지가 필요 없으며, 표로 정렬된 행은 명세가 말하는 대로 문자 단위로 정렬됩니다. 전에는 UTF-8 바이트 단위로 정렬되었습니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - 차이가 많은 [diff](../soundness/modules/diffing.md)의 계산이 다시 선형 시간에 행을 거슬러 올라갑니다. 0.83.0부터는 이차 시간이었습니다. ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - 스테이징된 코덱 파생은 불투명 타입을 런타임 경로에 맡기므로, 그런 코덱을 파생하는 코드를 컴파일할 때 더 이상 근거 없는 타입 오류가 출력되지 않습니다. ([#2835](https://github.com/propensive/soundness/pull/2835))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## 테스트
+
+@ 0 1 0 008f9b3bf2bb9bf11232c83655630bca
++ - 스테이징된 벤치마크의 입력은 임시 파일로 측정 JVM에 도달하므로 어떤 크기든 될 수 있으며, `Bench.Error`는 측정을 실행할 수 없었던 사유를 내놓습니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 도구
+
+@ 0 6 0 1c6094c0709c43c40a0533425ffbe29f
++ - `Scalac`는 [컴파일러](../soundness/modules/compiler.md)를 자체 클래스로더에서 실행하므로, 한 Soundness 릴리스로 빌드된 도구가 다른 릴리스를 컴파일할 수 있으며, `Scalac.Loading` given은 다른 컴파일러의 클래스로더를 제공하거나 공유 클래스로더를 되돌립니다. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - [구문 강조](../soundness/modules/syntax-highlighting.md)는 `extension`, `as`, `using` 같은 소프트 키워드를 컴파일러가 키워드로 읽는 곳에서만 강조하며, 캡처 집합 안의 참조는 새 역할 `Token.Role.Capture`를 가집니다. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - [클래스패스](../soundness/modules/classpath.md)에서, `Classloader#transplant`는 지정한 패키지들을 다른 부모 아래에서 새로 정의하는 클래스로더를 만듭니다. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - `Optional` 값과 `Data`를 `Pojo`로 인코딩하고 디코딩할 수 있습니다. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - 컴파일 [클래스패스](../soundness/modules/classpath.md)에 있는 문서는 새 `Embeddable` 타입클래스를 통해, `cp"/plays.json".embed[List[Play] in Json]`처럼 그것이 기술하는 값으로 임베드되며, JSON, YAML, XML, TEL, DSV에 대해 그렇습니다. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - [Git](../soundness/modules/git.md) 워크트리의 `switch`는 `Git.Worktree.Handle`의 멤버이며, 전과 같이 호출합니다. ([#2836](https://github.com/propensive/soundness/pull/2836))
+
+@ 0 1 0 099806cd5fa802f10055c6483b64678d
++ ## 웹
+
+@ 0 8 0 1a141b80f0cf3f7e0fd7b95723aef956
++ - [컨테이너](../soundness/modules/docker.md)에서, `Containerd`의 모든 메서드와 `Workload`에 대한 모든 연산은 하나의 오류 `Containerd.Error`를 발생시키며, 그 사유가 어느 계층이 실패했는지 말해 줍니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [HTTP](../soundness/modules/http-client.md) 세션은 `session.fetch(url)`과 `session.submit(url, payload)`처럼 URL을 직접 가져오고, URL에 페이로드를 제출합니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [국제화](../soundness/modules/internationalization.md)에서, 두 글자 코드를 가진 모든 언어 184개가 정의되어 `languages`에서 이름으로 임포트되며, 그 언어들의 어떤 집합에 대한 `Locale`도 디코딩할 수 있고, 그중에 없는 코드에 대해서는 `Locale.Error`를 발생시킵니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [네트워크 주소](../soundness/modules/network-addresses.md)에서, `Ipv4.Subnet`과 `Ipv6.Subnet`은 호스트 비트가 설정되었거나 접두사 길이가 범위를 벗어난 채로 만들 수 없으며, 리터럴 길이는 코드가 컴파일될 때 검사됩니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [SSH](../soundness/modules/ssh.md) 엔드포인트의 호스트는 `Host`이고 포트는 `Tcp.Port`이며, 키의 타입은 새 `Ssh.KeyType` 열거형입니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - 스코프의 어떤 것도 해석해 내지 못하는 값으로 타입이 정해진 [OpenAPI](../soundness/modules/openapi.md) `call()`은 빠진 `construables` 임포트를 밝힙니다. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [브라우저 DOM](../soundness/modules/dom.md)을 위해, `Pwa`는 페이지, 애셋, 각 경로에 대한 캐싱 전략을 `Pwa.Strategy`로 가지고, 이전 버전의 캐시를 삭제하며, 기본적으로 페이지를 네트워크에서 먼저 가져옵니다. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - 외부 배열은 `length`를 가지고 인덱싱되며, `List`와 `Sequence`는 JavaScript에서 디코딩할 수 있고, `localStorage.getItem` 같은 이름 붙은 WebIDL 특수 연산은 멤버이며, 타입을 말해 주는 것이 없는 `call()`은 컴파일 오류입니다. ([#2851](https://github.com/propensive/soundness/pull/2851))

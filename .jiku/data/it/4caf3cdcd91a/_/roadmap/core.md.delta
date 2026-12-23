@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
++ La lista concatenata, la lista lazy, la sequenza indicizzata, la mappa, il set e la mappa ordinata
++ per inserimento sono strutture proprie della piattaforma, e lo sono anche la mappa, il set e la
++ mappa ordinata mutabili da cui ciascuna delle ultime tre viene congelata. Una mappa costruita in un
++ solo passo è una tabella piatta, con forme senza boxing per chiavi e valori primitivi, e una mappa
++ le cui chiavi sono note in anticipo si legge tramite un hash perfetto. Una mappa o un set mutabile
++ si può condividere tra thread in una cella che lo presta sotto un lock. La sequenza indicizzata è
++ un vettore relaxed-radix, che mantiene gli elementi primitivi senza boxing. La sua forma mutabile,
++ detenuta in modo esclusivo, scrive sul posto a entrambe le estremità e in qualsiasi posizione, e
++ viene congelata in quella immutabile, o scongelata da essa, in tempo costante. Nessuna delle
++ collezioni della piattaforma è, sotto, una collezione standard.
+
+@ 0 10 0 0975e37e532c66bd190d1221b0ebff07
++ Vengono per prime le strutture che mancano, perché ogni nuova libreria che ne ha bisogno aggiunge
++ al debito. La forma mutabile della sequenza indicizzata è il buffer espandibile, e sostituisce i
++ buffer standard, che sono i più numerosi tra gli usi rimanenti (`core-7`). Seguono la mappa e il
++ set ordinati (`core-1`), e poi la coda, lo heap, il set di bit e la tabella detenuta in modo debole
++ (`core-8`). Una tabella indicizzata per identità non è tra queste: un `Registry` o un `Pool` lo è
++ quando gli viene data `identityEquality`. La coda c'è già: `Queue` è un anello dello stesso genere
++ dei suoi elementi, quindi ha due estremità senza alcun costo in più, anche se nessuna libreria ha
++ ancora bisogno della seconda. Una classe esclusiva ne tiene una in un campo, come la macchina
++ HTTP/2 tiene gli id dei suoi stream, senza boxing. Le code che restano sono condivise tra thread e
++ aspettano il canale (`core-9`), oppure si trovano in classi che non sono esclusive.

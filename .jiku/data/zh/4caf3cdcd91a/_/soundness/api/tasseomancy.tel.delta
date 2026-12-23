@@ -1,0 +1,131 @@
+jiku 2 language
+
+@ 0 16 0 18029df77cea84441b826084ef6f2057
++     - 形状由类型表达。
++       `Dataset[x, y]` 是一组具名的点序列；它的横轴类型决定坐标轴：`Text`、枚举或 `Chart.Category` 是 `Categorical`，数字、`Duration`、`Instant` 或任何 `Quantity` 是 `Continuous`。
++       `Samples[y]` 是原始测量值，`Chart.Estimate` 是带有区间的值，`Noted` 是带有注释的值，而由 `Weighted`、`Progressive` 节点组成的 `Dag` 是依赖图。
++     - 种类是一个值——`Bars()`、`StackedBars()`、`Lines()`、`Scatter()`、`Pie()`、`Histogram()`、`Boxes()` 或 `Annulus()`——而 `data.chart(kind)` 只有在某个 `Plottable` 实例表明该种类能够绘制数据的形状时才能编译：由三个序列组成的饼图，或穿过类别标注的折线，都是编译错误。
++     - 适配——每条坐标轴的范围、变换和分度——由按坐标轴值类型选取的 `Calibration` 决定，可以被作用域内的 given、从 `calibrations` 导入的 given 或传给种类的参数覆盖。
++       结果是 `Scale` 或 `Bands`：普通的数据，正因如此，图表才能判断新数据是否仍然适合它的坐标轴。
++     - 样式是一个 `Chart.Style` 值——默认为 `Chart.Standard`——它为所绘制的每个组件提供一个方法，有一个按角色命名颜色的 `ChartPalette`，还有一个为布局测量文本的 `FontMetric`。
+
+% 0 2 0 09252c876ddce330045a7516883e7838
+
+% 0 1 0 16fba37a04c698c01559e090089a43ec
+
+% 0 2 0 11430c7257e402501970b46b25bbc337
+
+% 0 1 0 050639b15d7f83cf1f9e00dfafe59cb2
+
+% 7 2 0 072019965b56a82a144320deeb405a51
+
+% 2 1 0 09c96c37bd5b7d6a0df5a77e1fb790fa
+
+% 2 1 0 1f2509b2805ea9ae17734b0ae7cb0b04
+
+% 2 1 0 0e7a62faa1a688f91d5e9f884b9626e9
+
+% 0 1 0 1b721669193d352d03a6515f230f3bdc
+
+% 0 1 0 0cd9bfaef8d1e5f4013fe774430bca07
+
+@ 0 22 0 1cdb8ed2fc2befa60dd0df991f435542
++         由 `Chart#revise` 返回。
++         `Redraw(svg)` 携带整个新绘图，因为坐标轴为适配新数据而移动了；`Replace(id, figure)` 指名渲染结果不同的一个部分——`series-0`、`legend`、`rank-1`——以及替换它的图形。
++         承载该 SVG 的页面只需要按标识符替换一个元素，或替换整个元素，因此可以通过 WebSocket 发送每次修订，使图表保持最新。
++         数据未变时产出空列表。
++   entry #data   构造图表所用的数据
++   entry #form   图表种类：`Bars()`、`Lines()`……值，带有任何显式的校准
++   entry #fit   数据到种类的适配：该种类自己的适配类型，其坐标轴可见
++       折线图上的 `chart.fit.ordinate.transform`，柱状图上的 `chart.fit.bands.categories`，直方图上的 `chart.fit.edges`，饼图上的 `chart.fit.total`。
++   entry #plottable   把数据与种类配对的 `Plottable` 实例
++   entry #drawing   把图表渲染为 `Chart.Drawing`：各部分位于其标识符之下
++       与 `.encodable` 一样，需要该种类的样式、一个 `ChartPalette`、一个 `FontMetric` 和一个 `Arranger`。
++       每次调用都会重新计算绘图。
++   entry #revise   针对新数据的下一个图表，以及页面上发生变化的内容列表
++       如果 `Plottable` 的 `accommodates` 表明当前适配仍能容纳新数据，就保留适配——坐标轴保持不动——每个渲染结果不同的部分都成为一个 `Chart.Revision.Replace`；否则对数据重新适配，唯一的修订是新 SVG 的 `Chart.Revision.Redraw`。
++       新数据必须具有相同的类型：`Dataset[Double, Double]` 的图表要用另一个这样的序列来修订，通常是 `chart.data.add(point)`。
+
+% 5 1 0 1e86365dacd21435126e72f9a2dbbc8f
+
+@ 0 10 0 1ce98519a1e51ad91ca952943188e66f
++         `Dataset#categorical` 由数值横轴构造出的东西，或者手动包装的任何东西：`Category(42)` 的标注是 `t"42"`。
++         `Category` 凭其 `#label` 成为 `Categorical`。
++     entry .apply   `Category(value)`：以任何可显示的值为标注的类别
++     entry #label   标注，以文本表示
++   entry .Estimate   带有它被认为所在区间的值，用误差线或带状区域绘制
++       `Estimate(value, lower, upper)`：带有置信区间的均值，或带有四分位数的中位数。
++       它凭其 `value` 成为 `Continuous`，其 `bounds` 为 `(lower, upper)`，因此散点图或柱状图会为每个估计值画一条误差线（`Chart.Cartesian#errorBar`），而折线图会在上下界之间填充一条半透明的带状区域（`Lines.Style#band`）；上下界也计入坐标轴的范围，因此整个区间都在坐标轴上。
+
+% 0 1 0 0732fda340b21f921b6eadb34019c6ba
+
+@ 0 1 0 0d8ab66aacd3cd1b1245ef370b680f38
++ entry .Dataset   一组具名的点序列：图表种类所兼容的数据单位
+
+@ 0 7 0 03054e86691295ab15b174a777bd7a3c
++       `Dataset[x, y]` 是一个名称加上一个由 `(x, y)` 对组成的 `Sequence`。
++       横轴类型决定坐标轴：`Text`、枚举或 `Chart.Category` 是 `Categorical`，适用于 `Bars`、`StackedBars` 和 `Pie`；数字、`Duration`、`Instant` 或 `Quantity` 是 `Continuous`，适用于 `Lines` 和 `Scatter`。
++       纵轴总是 `Continuous`，可以是 `Chart.Estimate`（用误差线或带状区域绘制）或 `Noted` 值（在其标记旁边标注）。
++       多个序列就是它们组成的任何集合——`List`、`Set` 或 `Sequence`——因为各种类的 `traversable` 实例涵盖任何可按序列遍历的东西。
+
+% 0 4 0 0468fc65d6c16afb1413d41b2a9d7cf0
+
+@ 0 11 0 16dc463267435e050292961b9b169ca9
++   entry .apply   `Dataset(name)(points*)`：以任何可显示的值命名、带有其各点的序列
++       名称在构造时显示一次：`Dataset(t"north")(…)`、`Dataset(2024)(…)` 或 `Dataset(Quarter.Q1)(…)` 都得到一个 `Text` 名称。
++   entry #name   序列的名称，以文本表示：即它的图例条目
++   entry #points   各点，按给定的顺序
++       折线图在绘制前按横轴对它们排序；散点图和柱状图保持原顺序，对柱状图而言，这就是各类别首次出现的顺序。
++   entry #add   多了一个点的序列，以均摊常数时间追加
++   entry #categorical   同样的点，但每个横轴值都是 `Category`，用于基于数值坐标轴的柱状图
++       需要 `x is Showable`。
++       基于输入规模的序列会变成每个规模一根柱子，而不是一条贯穿各规模的折线：`timings.categorical.chart(Bars())`。
+
+% 0 1 0 10724eaa06a520f41bcb51ecbdb99448
+
+@ 0 5 0 15172dad17afc02b000d0b8f3ad74cc6
++       一个图表种类，适用于一个 `Dataset[x, y]` 或由它们组成的任何集合，其中 `x` 是 `Categorical`，`y` 是带有 `Calibration` 的 `Continuous`。
++       每个类别是横轴上的一个条带，按所有序列中首次出现的顺序排列；在条带内，每个序列一根柱子，从零升到（或降到）该值，值为 `Chart.Estimate` 时还带有误差线。
++       纵轴锚定在零，因为柱子的长度就是它的含义。
+
+% 7 2 0 11d03da4d125173a0e4f96c5066ed7ec
+
+% 7 2 0 02bdd1230d287ebe06ba7974c2fcdf1a
+
+@ 0 6 0 0a5ee9b647a321a11b5a48aa71521175
++       一个图表种类，适用于一个 `Dataset[x, y]` 或由它们组成的任何集合，其中 `x` 和 `y` 都是带有 `Calibration` 的 `Continuous`。
++       每个序列是一条按横轴排序、穿过其各点的折线；当值为 `Chart.Estimate` 时，在其上下界之间填充一条半透明的带状区域；如果样式设置了 `markers`，会在各点处绘制标记；`Noted` 值的注释会放在其标记旁边。
++       两条坐标轴都不锚定在零：折线展示的是变化，而不是大小。
++       适配与 `Scatter` 相同。
+
+% 0 2 0 1a43a64ab588f2fa187a1fb53ba8ab0a
+
+% 0 1 0 05e39146f8bda4021253f920c395228e
+
+@ 0 5 0 000630150f361d4a038f21738143f6c7
++       一个图表种类，适用于一个 `Dataset[x, y]` 或由它们组成的任何集合，其中 `x` 和 `y` 都是带有 `Calibration` 的 `Continuous`。
++       每个点是一个标记（`Chart.Cartesian#marker`），`Chart.Estimate` 会添加一条误差线，`Noted` 值会在标记旁添加一个标注，由 cartouche 放置，使同一点上的多个注释分处不同的方位。
++       适配与折线图完全相同；只有绘制方式不同。
+
+% 1 1 0 1d46d07d814be62411342a4b4361b4aa
+
+@ 0 6 0 017a30d7dbaccb9703b2d0cac5646a84
++       一个图表种类，只适用于恰好一个 `Dataset[x, y]`，其中 `x` 是 `Categorical`，`y` 是 `Continuous`；序列的集合不能绘制为饼图。
++       扇形从顶部开始顺时针排列，每个扇形扫过它在所有非负值总和中所占的份额；当份额至少为样式的 `labelThreshold` 时，其百分比写在扇形内部（如果邻近扇形的标注挡路，则带一条引线移到外侧）。
++       饼图没有坐标轴，也不需要 `Calibration`。
+
+% 0 1 0 1e47634c6ff518ac02062eb2d3bded2b
+
+% 0 1 0 1a7ac1784f365e9107292157aa64fc61
+
+% 0 1 0 157ee698e2ccbd390c3b99bb4308eac3
+
+% 2 1 0 16f9f7802c3d66371dc8d8e3d4efa95a
+
+% 1 1 0 1e073357278870391c71cb3312374a26
+
+% 1 1 0 1c49b7c17c509615000360d94ef46e31
+
+% 1 1 0 01d546f95e09c7b61325c03bc7a877aa
+
+% 1 1 0 089c3e499d73453c177744047b2b80b6

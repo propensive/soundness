@@ -22,34 +22,34 @@ jiku 2 language
 @ 0 1 0 1eebd3e465cabcd5133add98bdfc44f1
 + **Exemple.** `↯/s.10.1.1 unable to run benchmarks because the staged input could not be written to a file: the entry is not a directory`
 
-@ 0 2 0 0bf8d88701b64fc81a0d821a9d817423
+@ 2 2 0 01d3b0a85a313c960becc21766ba4c78
 + **Résolution.** Vérifiez que le répertoire temporaire de la JVM (`java.io.tmpdir`) existe, qu'il est
 + accessible en écriture et qu'il dispose d'espace libre.
 
-% 0 1 0 090645a8a8e071680df534930b74f6ec
+% 5 1 0 07d812dbcbab5a360c43b4711a5c4a17
 
-@ 0 1 0 13a527d8e8323ee41e070d74b9380678
+@ 7 1 0 0b7b115c69cb246f099b64affd77f180
 + `java`, `ssh` ou `scp` n'a pas pu être démarré.
 
-@ 0 1 0 11c048326ed2d084010767b63a31f8ec
+@ 9 1 0 1db03fb804794c29198fc437a88d6f5e
 + **Exemple.** `↯/s.10.1.2 unable to run benchmarks because java could not be started: Cannot run program "java": error=2, No such file or directory`
 
-@ 0 1 0 0f9e7f65aa33fcb4193435e16370f7b8
+@ 11 1 0 1b7c98fb8f107afd1298c84818cf0513
 + **Résolution.** Placez la commande dans le chemin de recherche du processus qui exécute les
 
-% 0 1 0 03345c61f584f5d8049106399f4e41df
+% 12 1 0 05547a131f13c3f315b417a3b59c58bc
 
-% 0 1 0 14d198447078c25606803d87c9179cf3
+% 14 1 0 14bfa63222fbf30d0854915d9f415af8
 
-@ 0 3 0 00f5d6c8eab032f11c723a00f3d71633
+@ 16 3 0 193c7b74b567cbc9159a8dc67ff8a227
 + La commande a démarré, puis s'est terminée avec un statut non nul. Le message se termine par la fin
 + de ce qu'elle a écrit, si elle a écrit quelque chose. La sortie d'erreur standard de la JVM de
 + mesure n'y figure pas : elle est affichée au fur et à mesure de son écriture.
 
-@ 0 1 0 04f40d48235986320153ffab07998a47
+@ 20 1 0 1946638991d98d6b0a7a197329f00255
 + **Exemple.** `↯/s.10.1.3 unable to run benchmarks because java exited with status 1`
 
-@ 0 4 0 0da7f4c34bd7a28b03b50118e3d62d1e
+@ 22 4 0 0ffcdb5a798d1f281494b5728e89353b
 + **Résolution.** Lisez la sortie propre à la JVM de mesure, qui précède l'erreur : une exception dans
 + le code mis en étapes, ou un tas trop petit pour lui. Pour `ssh` et `scp`, vérifiez que l'hôte est
 + joignable et que l'authentification s'y fait sans invite.

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 1bb66559b0e5080001fe24f7d428b6c5
++ Bir seçim paketi, üyelerinin doldurduğu role göre adlandırılır: çoğul bir sayılabilir ad
++ (`strategies`, `stdios`, `filesystemBackends`, `probates`) ya da bir topluluk adı
++ (`formatting`, `highlighting`, `logging`). Asla tekil sayılabilir bir ad değil: `blockCipherMode` değil,
++ `blockCipherModes`. Aile adları geneldir — farklı kütüphanelerden gelen aynı adlı bloklar
++ `soundness` şemsiye modülünde birleşir — bu yüzden bir aile her yerde tek bir
++ rol anlamına gelmelidir.
+
+@ 0 1 0 01041941986fef6b0ea0871cd677f35f
++ row  `dateEndianness`  tümü

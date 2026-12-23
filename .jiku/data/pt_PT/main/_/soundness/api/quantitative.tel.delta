@@ -1,9 +1,47 @@
 jiku 2 language
 
-@ 0 2 0 174051c0f47565e7020c022e4c32a665
-+         O `Map[Text, Int]` dos símbolos de unidade de uma medida e das suas potências, calculado em tempo
-+         de compilação a partir dos givens `Designation`; `expressUnits` renderiza-o como texto.
+@ 0 11 0 050776d41e64e7391f8ac604749fbdc8
++     O vocabulário tem quatro camadas. Uma `Dimension` é o que se mede (`Distance`, `Mass`, `Time`, `Heat`,
++     `Current`, `Luminosity`, `AmountOfSubstance`, `Information`); um tipo `Units[power, dimension]` é uma
++     unidade dessa dimensão elevada a uma potência (`Metres[1]`, `Seconds[-2]`), e uma interseção deles é
++     um `Measure`, o argumento de tipo de um `Quantity`; um *valor* de unidade como `Metre`, `Newton` ou
++     `Foot` é a grandeza de exatamente um; e um `MetricUnit` é um valor de unidade ao qual se aplicam os
++     prefixos métricos (`Kilo`, `Milli`, `Kibi`, …). A conversão entre duas unidades de uma dimensão
++     precisa de um given `Ratio` apagado, encontrado pelo âmbito implícito, e a unidade `Principal` de cada
++     dimensão decide qual unidade um resultado de unidades mistas recebe. Um `Amount` dá a uma combinação
++     de dimensões o seu nome físico (`velocity`, `chemical potential`), que `dimension` e os erros de
++     compilação usam; uma `Designation` dá a uma unidade o seu símbolo para `show`; uma `Redesignation` dá a
++     uma medida derivada um único símbolo (`J`, `N`).
 
-@ 0 2 0 1871f1d83ba541c4056ea67298dade11
-+     entry .showable   renderiza uma temperatura na `Temperature.Scale` em âmbito: `30.0 °C`
-+         Precisa de um given `Temperature.Scale` — um dos `temperatureScales` — e de um
+@ 0 5 0 14ed4a75b239daa01527789b179f69e0
++     - `quantitative.core` — `Quantity`, `MetricUnit`, `Temperature` e a sua aritmética,
++       as oito dimensões e os seus tipos `Units` principais, `Amount`, `Ratio`,
++       `Principal`, `Designation`, `Normalizable`, os prefixos métricos, `Prefixes`
++       para exibição em escala de prefixo, as quatro escalas de temperatura e o pacote
++       de escolhas `temperatureScales`. Compila para a JVM, Scala.js e Scala Native.
+
+@ 0 7 0 0e40e8dae2de1e890e29591e59ba3a24
++     O trait que cada dimensão estende, cada uma um trait selado sem membros: um tipo
++     `Units[power, dimension]` nomeia uma, e a análise dimensional compara grandezas pelas suas
++     dimensões e potências, e não pelas suas unidades. As sete dimensões de base do SI são declaradas
++     aqui, cada uma com uma unidade `Principal`, e também `Information`, medida em `Bytes`;
++     `Typometry` (o em tipográfico) é uma nona em `quantitative.units`. Uma dimensão própria é um
++     trait que estende `Dimension`, com um tipo `Units` e, se as suas grandezas tiverem de ter nome,
++     um given `Amount`. Uma `Dimension` é pura, então nunca carrega um conjunto de captura.
+
+@ 0 8 0 125ffa2a91a2c3130fcb4de7ec2b9f74
++       normaliza quando duas unidades se encontram: `2*Metre + 2*Foot` e `2*Foot + 2*Metre` estão
++       ambos em metros, e `(2*Metre)*(3*Foot)` está em metros quadrados, porque
++       `Principal.distance` nomeia `Metres`. Também serve de intermediário na conversão: um `Ratio`
++       entre duas unidades não principais não precisa de existir, já que cada uma pode ser convertida
++       pela principal. Os oito givens são as unidades de base do SI e `Bytes`; uma dimensão própria
++       com mais de uma unidade precisa de um given `Principal[MyDimension, MyUnits]()` no âmbito,
++       ou a aritmética entre as suas unidades falha com _the operands both represent the physical
++       quantity …, but there is no principal unit specified for this dimension_.
+
+@ 0 5 0 1f78d8b7df8e9a2e0eee1f01e3207943
++       `Designation[Units[1]]` é a classe de tipos que `show` consulta para cada unidade da medida
++       de uma grandeza; `name()` é o símbolo e `siPrefix` o prefixo com que é escrito, `NoPrefix`
++       para cada unidade exceto o quilograma. `text` são os dois juntos. Os givens das sete unidades
++       de base do SI estão aqui, com o de `Bytes`, e cada unidade em `quantitative.units` traz o seu
++       no seu companheiro. Uma unidade sem `Designation` é renderizada pelo nome do seu tipo.

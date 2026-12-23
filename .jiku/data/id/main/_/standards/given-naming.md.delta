@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 1bb66559b0e5080001fe24f7d428b6c5
++ Paket pilihan dinamai menurut peran yang diisi oleh anggota-anggotanya: kata benda terbilang
++ dalam bentuk jamak (`strategies`, `stdios`, `filesystemBackends`, `probates`) atau kata benda tak
++ terbilang (`formatting`, `highlighting`, `logging`). Tidak pernah kata benda terbilang dalam bentuk
++ tunggal: `blockCipherModes`, bukan `blockCipherMode`. Nama keluarga bersifat global — blok-blok
++ bernama sama dari pustaka berbeda bergabung di payung `soundness` — sehingga sebuah keluarga harus
++ berarti satu peran di mana pun.
+
+@ 0 1 0 01041941986fef6b0ea0871cd677f35f
++ row  `dateEndianness`  semua

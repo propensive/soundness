@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 12 0 0173bb5275a1c4a40ab68039428b69c6
++       `decompose` 背后的类型类，也是 `Harness#capture` 和断言宏用来渲染失败两侧的类型类。
++       它的 `derived` given 按以下顺序解析：该类型的 `Decomposable.Base`（`Text`、`Int`、`String`、`Decomposition`）；case class 派生，得到由具名字段组成的 `Product`；枚举派生，得到 `Sum`；`Any`、`AnyRef` 和 `Matchable` 作为 `Any` 叶节点；`Optional` 作为名为 `Optional` 的 `Sum`，包装其值或显示为 `∅` 的 `Unset` 叶节点；其余每个叶节点都通过 `Inspectable`，其派生总会成功，因此 `Char` 渲染为 `'a'`，`Double` 不会被作用域中的 `Decimalizer` 舍入，两者都没有的类型会落到 `Inspectable` 带标记的 `toString`。
++       伴生对象的 `.list`、`.series` 和 `.frozenArray` 逐元素分解集合。
++       伴生对象从 `Decomposable2` 继承 `derived`、`primitive`、`any` 和 `Derivation`，从 `Decomposable3` 继承 `fallback`。

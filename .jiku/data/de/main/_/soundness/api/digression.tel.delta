@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 5 0 1465390364b9ce6e1f98030c4da88210
++ entry .fqcn   der Interpolator `fqcn"…"`: ein vollqualifizierter Klassenname, validiert beim Kompilieren des Codes
++     `fqcn"com.example.Main"` ist ein `Fqcn`, das zur Kompilierzeit nach denselben Regeln geprüft
++     wird wie `Fqcn(text)`: Jedes Segment ist nicht leer, besteht aus ASCII-Buchstaben, Ziffern,
++     `_` und `$`, beginnt nicht mit einer Ziffer und ist kein Java-Schlüsselwort. Ein Name, der
++     eine Regel verletzt, ist ein Kompilierfehler, der den Grund nennt. Das Literal nimmt keine
++     Einsetzungen an.
+
+@ 0 5 0 0e8d1d0fe7e9f390102989dbdc0af5f3
++       Ein `Fqcn` ist ein Klassenname, der zumindest eine Klasse benennen könnte: Seine `#parts`
++       sind jeweils nicht leer, bestehen aus ASCII-Buchstaben, Ziffern, `_` und `$`, beginnen
++       nicht mit einer Ziffer und sind kein Java-Schlüsselwort, und es gibt mindestens eines — der
++       Typ sagt es, und das macht `#className` und `#packageName` total. Er wird mit
++       `Fqcn(text)` erzeugt, das `Fqcn.Error` auslöst, mit `fqcn"…"` zur Kompilierzeit, oder mit
++       `as[Fqcn]` aus Text dekodiert.

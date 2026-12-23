@@ -1,57 +1,66 @@
 jiku 2 language
 
-@ 2 1 0 0ac8782df9dc44440048060c3a01a370
-+   entry .Sanitizer   ce que fait une `Codepage` d'un caractère que son encodage ne peut représenter
+@ 0 15 0 0fc1041cfc603e4601e0b06e7d34bb9e
++     - **largeur d'affichage** — `metrics` mesure un `Char` ou un `Text` par le given `Measurable` dans
++       la portée, choisi dans `textMetrics` : `uniformMetric` compte chaque caractère pour une colonne,
++       `eastAsianScriptsMetric` en donne deux aux idéogrammes larges, et `wideCharacterWidthMetric`
++       n'en donne en outre aucune aux marques combinantes et aux caractères de contrôle ;
++     - **propriétés Unicode** — les extensions `letter`, `digit`, `whitespace`, `control`,
++       `printable`, `majuscular`, `minuscular`, `description`, `superscript` et
++       `subscript` sur `Char`, l'interpolateur `ucs"…"` pour un caractère désigné par son
++       nom Unicode, et les tables de noms et de largeurs est-asiatiques de `Unicode` ;
++     - **grappes de graphèmes** — `GraphemeBreak.boundaries` trouve où un caractère perçu par
++       l'utilisateur se termine et où le suivant commence, selon les règles de l'UAX #29 ;
++     - **normalisation et collation** — `Normalization.decompose` donne la décomposition canonique
++       d'un texte (NFD), et `CollationTable` ordonne le texte selon l'algorithme de collation Unicode
++       (UTS #10), avec `tailor` pour les adaptations européennes courantes. C'est sur eux que
++       reposent `collations.unicodeCollation` et `Writing` de gossamer. Le niveau d'une règle
++       s'atteint par `hieroglyph.CollationLevel`, que le package parapluie `soundness` n'exporte pas.
 
-% 3 1 0 081b061830352bba1bcea8fab4f50853
+@ 0 6 0 1580ba580ee188cf0a1064936fea363d
++     La bibliothèque est un seul ensemble de sources, `hieroglyph.core`, qui compile pour la JVM et Scala
++     Native. Les données Unicode dont elle a besoin (`UnicodeData.txt`, `EastAsianWidth.txt`,
++     `GraphemeBreakProperty.txt`, `emoji-data.txt`, `IndicConjunctBreak.txt` et `allkeys.txt`, toutes en version
++     16.0.0) sont lues depuis le classpath sous `/hieroglyph/` lors de leur première utilisation ; sur la JVM,
++     une table absente du classpath est récupérée sur unicode.org, tandis que sur Scala Native les tables
++     doivent être embarquées dans le binaire et une table manquante est une panique à sa première utilisation.
 
-@ 4 5 0 0805ce73b584cb8005c81d7dad97247c
-+         Le pendant, pour l'encodage, de `TextSanitizer`. La page de codes appelle `#unmappable`
-+         avec chaque caractère qu'elle ne peut encoder ; si l'appel retourne, le caractère de
-+         substitution de l'encodage est écrit à la place du caractère. Une instance dont
-+         `#substitutes` vaut `true` n'est jamais appelée, et la substitution est laissée à
-+         l'encodeur du JDK : c'est la voie rapide qu'emprunte le défaut.
+@ 0 6 0 13b857b1d2cbdd30072dd36d35f720c7
++     Tout est exporté vers le package parapluie `soundness` sauf `CollationLevel`, et les
++     cinq packages de choix — `charsets`, `codepages`, `textSanitizers`, `textMetrics` et
++     `communication` — fusionnent avec les packages homonymes du parapluie. Puisque
++     `import soundness.*` n'importe aucun given, un programme nomme l'encodage,
++     l'assainisseur et la métrique qu'il veut : `import codepages.utf8Codepage`,
++     `import textSanitizers.strictSanitizer`, `import textMetrics.uniformMetric`.
 
-% 9 1 0 1697c9e2ae6ea4f9089e1a04a5af56c9
+@ 0 2 0 13b2ce6398bfa3db18b16f08b0ef1c4b
++       Un encodage se rend en texte par son nom (`.textualizable`),
++       et en message de la même manière (`.communicable`).
 
-@ 10 3 0 13ee075480a4923000618ae66aa1ca17
-+     entry .substitute   le défaut : substituer sans rien dire
-+     entry #substitutes   si les caractères non encodables sont remplacés sans que `#unmappable` soit appelé
-+     entry #unmappable   appelé avec chaque caractère qui ne peut être encodé, et l'encodage
+@ 0 4 0 084182a96989dba918d7df86687b55d4
++       Aucune métrique n'est dans la portée par défaut : on en importe une par son nom depuis le package
++       `textMetrics`, puisque le choix est aussi une question de coût. Sous `uniformMetric`, la largeur
++       d'un texte est sa longueur, sans qu'aucune table soit consultée ; sous `eastAsianScriptsMetric`
++       ou `wideCharacterWidthMetric`, chaque caractère est recherché et additionné.
 
-@ 0 6 0 1705e0c4415a78321bba27f26afcdf28
-+       Un caractère que l'encodage ne peut représenter est remplacé (par le caractère de
-+       substitution de l'encodage, `?` pour ASCII) par défaut. Sous
-+       `encodingSanitizers.strictEncodingSanitizer`, il lève plutôt `Codepage.Error` ; c'est
-+       l'`Encoding.Sanitizer` dans la portée là où la page de codes est invoquée qui en décide.
-+       L'encodage d'un flux est incrémental et fait transiter les caractères par un
-+       tampon ; une paire de substitution coupée entre deux morceaux est donc encodée comme un seul
-+       caractère astral, là où encoder chaque morceau isolément la corromprait.
+@ 0 4 0 1a85f4842345ac710f6eb86698f3a3f1
++     L'interpolateur n'accepte aucune substitution `$` : le nom doit être un littéral, puisqu'il
++     est vérifié à la compilation. La vérification à la compilation consulte la JVM du
++     compilateur ; un encodage présent là et absent à l'exécution échoue donc lorsque le
++     `charset` de l'encodage est résolu pour la première fois.
 
-@ 0 28 0 184122e7f4e4b7df142d4185bd54897a
-+     detail
-+         Erreur `↯/s.35.1` : _character `char` cannot be encoded with the encoding `encoding`_. Le
-+         type d'erreur d'un caractère hors du répertoire d'un encodage. `Codepage#encoded` la
-+         lève sous `encodingSanitizers.strictEncodingSanitizer` ; par défaut, un caractère non
-+         représentable est remplacé, comme le remplace `String#getBytes`.
-+     entry #char   le caractère qui n'a pas pu être encodé
-+     entry #encoding   l'encodage qui n'a pas pu l'encoder
-+   entry #encoding   l'encodage avec lequel encode cette page de codes, dont on sait qu'il sait encoder
-+       Typé `Encoding { type CanEncode = true }`.
-+   entry #sanitizer   l'`Encoding.Sanitizer` consulté à chaque caractère qui ne peut être encodé
-+   entry #sanitized   la même page de codes sous un autre `Encoding.Sanitizer`
-+   entry #Self   ce que consomme cette page de codes : `Text`
-+   entry #Form   ce que produit cette page de codes : `Data`
-+   entry #encoded   les octets d'un texte, ou un flux d'octets à partir d'un flux de texte
-+       `encoded(text)` encode un `Text` entier en des `Data` uniques, par `String#getBytes` avec
-+       le charset résolu. `encoded(stream)` prend une `Chain[Text]` et donne une `Chain[Data]`,
-+       en encodant tampon par tampon : une paire de substitution dont les moitiés tombent dans
-+       des morceaux différents est reportée et encodée en entier, un encodage à état est vidé une
-+       fois à la fin, et les morceaux vides sont retirés de la sortie. Une entrée malformée ou
-+       non représentable est remplacée, ou signalée à l'`Encoding.Sanitizer` de la page de codes,
-+       que l'assainisseur strict lève sous forme de `Codepage.Error`.
+@ 0 4 0 01d72dbdef6b6ed003d748c4251682e7
++       La plupart des programmes rencontrent la table par `collations.unicodeCollation` de
++       gossamer, qui trie du `Text` avec `.root`. Charger `.root` analyse `allkeys.txt` depuis
++       le classpath (`/hieroglyph/allkeys.txt`, ou unicode.org sur la JVM s'il est absent) à
++       la première utilisation, ce qui prend un moment ; la table est ensuite partagée.
 
-@ 0 2 0 0deb70bf90a03458086dd247014176d4
+@ 0 5 0 139330d4bfafa1cb141ba8ce4306a380
++   detail
++       `CollationRule(base, target, level)` : dans la table adaptée, `target` se trie juste après
++       `base`, la différence comptant au niveau `level` — `Primary` pour une lettre distincte,
++       comme l'est le `ó` polonais par rapport à `o` ; `Secondary` pour un accent ; `Tertiary` pour
++       une variante de casse. Les règles sont appliquées dans l'ordre par `CollationTable#tailor`.
 
 @ 0 26 0 077a2214471ab70b1fecdbe8fc16873f
 +   entry .utf8Codepage   UTF-8
@@ -64,31 +73,3 @@ jiku 2 language
 @ 0 1 0 0f4b3c8fe332f2750e6d85394810fdd5
 +
 + entry .encodingSanitizers   les politiques pour les caractères non encodables, chacune un given `Encoding.Sanitizer` à importer par son nom
-
-@ 0 6 0 03b17857fd7970fd1ce98ab9847ee81a
-+   detail
-+       Une `Codepage` consulte, pour chaque caractère que son encodage ne peut représenter,
-+       l'`Encoding.Sanitizer` dans la portée là où elle est invoquée. Contrairement à un
-+       `TextSanitizer`, il y en a toujours un de disponible : celui par défaut, dans le compagnon
-+       d'`Encoding.Sanitizer`, substitue sans rien dire ; on n'importe donc d'ici que pour être
-+       strict.
-+
-+       ```scala
-+       import soundness.*
-+       import strategies.throwUnsafely
-+       import encodingSanitizers.strictEncodingSanitizer
-+
-+       codepages.asciiCodepage.encoded(t"café")   // raises Codepage.Error('é', ASCII)
-+       ```
-+   refer hieroglyph.Encoding.Sanitizer
-+   refer hieroglyph.Codepage
-+   entry .strictEncodingSanitizer   un caractère non encodable lève `Codepage.Error` ; nécessite une `Tactic[Codepage.Error]`
-+   entry .substituteEncodingSanitizer   un caractère non encodable s'écrit comme le caractère de substitution de l'encodage : le défaut, par son nom
-+
-+ entry .textSanitizers   les politiques pour les octets indécodables, chacune un given `TextSanitizer` à importer par son nom
-+   detail
-+       Un `Charset` consulte le `TextSanitizer` dans la portée à chaque séquence d'octets que son
-+       encodage ne peut décoder, et `import soundness.*` n'en amène aucun : le code qui décode dit
-+       lequel il veut, à son import. La rigueur convient à une entrée à laquelle on doit pouvoir se
-+       fier absolument ; la tolérance convient à un texte récupéré d'une source avec pertes ;
-+       l'accumulation donne à la fois le texte et la liste des endroits où il était fautif.

@@ -1,95 +1,79 @@
 jiku 2 language
 
-% 0 1 0 132eba1d1d0303f105891c4544b44726
+@ 0 10 0 01b59e861649632402d55240cd57c99c
++     _Murmuration_ は Soundness のコレクションの語彙である。
++     コレクションが *何をできるか*（走査される、自分の形で再構築される、マップされる、反転される、
++     別の形に変換される、要素の所属を検査される）を述べる型クラスと、それらの型クラスの上に一度だけ書かれた操作から成る。
++     そのため `map`、`filter`、`bind`、`fold`、`group`、`sweep` などは、
++     レシーバが `List`、`Set`、`Map`、`Chain`、凍結済みの `Array`、
++     `Text`（文字として走査される）、Java のコレクションのどれであっても同じように読める。
++     コレクションの *型* そのもの（`List`、`Sequence`、`Set`、`Map`、`Ledger`、
++     遅延的な `Chain`、凍結済みの `Array[element]^{}`（`Data` は `Array[Byte]^{}`））
++     は proscenium 独自のものであり、標準ライブラリのメンバーを一切公開しない。
++     murmuration は、それぞれにこの語彙を与えるインスタンスと、語彙そのものを提供する。
 
-@ 0 6 0 05814a3e42b46eae11859b5c573cb32b
-+       `reshape` は *キャプチャする* イテレーター（`Iterator[Operand]^`）を取る。
-+       操作が生み出すイテレーターは呼び出し側のラムダをキャプチャするからである。すべてのインスタンスはそれを先行的に消費し尽くすので、
-+       何も逃げ出さない。`Chain` にはインスタンスがない。
-+       遅延的に再構築されたチェーンはイテレーターと、それが保持するあらゆるラムダを保持することになり、固定された
-+       `Result` はそれを表せないので、チェーンを変換する操作は `Chain` のメンバーになっている。
-+       自分で書くインスタンスは、`List.build` が与えるようなビルダーにイテレーターを消費し尽くす。
+@ 0 37 0 0a85698dc2d9d10e118b1d2e1758495e
++     - **名前。** `bind` はモナドの bind である。`flatMap` は同じ操作であり、`for` 内包表記がそれに脱糖されるという理由だけで存在する。
++       `each`（rudiments）はループであり、`foreach` は同じ脱糖の理由で存在する。
++       `fold` は標準ライブラリの `foldLeft`、`trace` は `scanLeft`、`sweep` は `collect`、
++       `group` は `groupBy`、`batched` は `grouped`、`excerpt` は `slice`、
++       `deduplicate` は `distinctBy`、`has` は `contains`、`flat` は `flatten`、
++       `keep`/`skip`（rudiments）は `take`/`drop`、`order` は `sortBy`、
++       `except` は `diff` に当たる。`filterNot` はない。`filter(!predicate(_))` と書く。
++     - **値による多重定義と述語による多重定義。
++       ** メソッドが比較する値と適用する述語のどちらも取りうる場合、要素型が許す限り、両方がひとつの名前で提供される。
++       `count` と `where` は例外である。
++       要素型がパス依存だと、値の多重定義があらゆるラムダと曖昧になるので、
++       ひとつの要素を数えるには `count(_ == value)` と書くのが定石である。
++     - **コストは隠さず、承認する。** 名前から想像されるよりコストが悪い操作（`List` の `size` と `last`、
++       `Chain` の `size`、`List` の位置による `at`）は、
++       proscenium の `dysasymptotics` パッケージの名前付き given（`import dysasymptotics.linearSize`、
++       `linearAccess`、`unboundedSize`）の背後に門で閉ざされており、コストを受け入れるファイルやブロックで *名前で* インポートする。
++       `nil`（空かどうか）はどこでも O(1) であり、決して門で閉ざされない。
++       `.stdlib` で門をすり抜けてはならない。コストが妥当な場所で門を開く。
++     - **変換** は `xs.to[List]`、`xs.to[Set]`、`pairs.to[Map]`、
++       `chars.to[Text]`、`xs.to[Array]`（`Convertible` の上の rudiments の `to`）であり、
++       形を型として名指す *角括弧* の形式である。標準ライブラリの丸括弧の `xs.to(List)` は、
++       独自のメンバー `to` を持つ標準ライブラリのレシーバにだけ残っている。
++       （以前の `transmute[T]` は、この操作の一時的な名前であった。今は `to[T]` である。）
++     - **ソートはアルゴリズムを名指す。** `sort` と `order`（rudiments）は、スコープに `SortAlgorithm` の given を必要とする。
++       これは `sortingAlgorithms` のひとつを名前でインポートして選ぶ（デフォルトはなく、二つインポートすると曖昧になる）。
++       さらに要素またはキーの `Comparable` を必要とする。
++     - **標準ライブラリは境界である。** 任意の不透明なコレクションに対する `xs.stdlib` はその stdlib の形（`List` ならコピー、
++       それ以外ならビュー）を与え、`List.from(…)`、`Set.from(…)` などで戻ってくる。
++       そのような越境はどれも grep で探せるので、プログラムの残りは全域的な語彙の内側にとどまれる。
++       `Traversable` のインスタンスは `java.lang.Iterable`、
++       `java.util.Iterator`、`java.util.Map`、
++       `java.util.Enumeration` にもあるので、`javaList.to[List]` に変換はまったく要らない。
++     - **配列はコレクションではない。** 凍結済みの `Array[e]^{}` は `Traversable`、`Reshapable`、
++       `Convertible` なので、読み、マップし、変換できるが、編集は `List` のような表面を通じてではなく、
++       コピーによって行う（proscenium と denominative の `define`、
++       `omit`、`Array.concat`、`Array.thaw`/`Array.freeze`）。
++       可変の `Array[e]^` は `sort()` でその場でソートされる。
 
-@ 0 27 0 1bb92eb20469e88a12e2b6b7c790be59
-+   entry #reshape   新しい要素のイテレーターから `Result` を構築する
-+       イテレーターは排他的であり、その要素を生み出したラムダをキャプチャしていることがある。
-+       正格なインスタンスは呼び出しの中でそれを完全に消費する。
-+   entry .Stable   形が要素の順序を保つインスタンスのサブトレイト
-+       `List`、`Sequence`、`IndexedSeq`、凍結済み配列、`Ledger`、そして（`Ledger` または
-+       `List` への）`Map` のインスタンスが継承し、`.set` と `.map` は継承しない。
-+       `self is Reshapable.Stable by e to r` を要求する操作は、それによって順序のないレシーバでは使えなくなる。
-+       だから `Set(3, 1, 2).sort` は、特に順序のない集合を返すのではなく、
-+       コンパイルに失敗する。この名前は *形* が順序を保つことについてであって、
-+       ソートアルゴリズムが安定であることについてではない。後者については `SortAlgorithm` を参照のこと。
-+   entry .list   `List` は新しい要素型の `List` として再構築される（安定）
-+       元について部分型パラメトリック（`list <: List[element]`）なので、
-+       `List[e] & Populated` のレシーバも再構築される。
-+       変換で空になることがあるので、結果は普通の `List[element2]` である。
-+   entry .set   `Set` は `Set` として再構築される（順序なし、安定でない）
-+   entry .sequence   `Sequence` は `Sequence` として再構築される（安定）
-+   entry .indexedSeq   標準ライブラリの `IndexedSeq` は `IndexedSeq` として再構築される（安定）
-+   entry .frozenArray   凍結済みの `Array[e]^{}` は新しい凍結済みの `Array[e2]^{}` として再構築される
-+       新しい要素型の `ClassTag` が必要である。
-+       再構築された配列は新しいものなので、凍結は構築によって果たされる。
-+   entry .map   `(key2, value2)` の対から再構築された `Map` は `Map[key2, value2]` である
-+       最も優先度の高い `Map` インスタンスである。対の結果を持つ `remap` と対ごとの `bind` は `Map`
-+       のままである。`Stable` ではない。安定な対の再構築は `.Fallback` の `mapToLedger` に落ちる。
-+   entry .ledger   対から再構築された `Ledger` は `Ledger` であり、正当に安定である
-+       挿入順は `Ledger` の本質なので、順序に依存する表面全体（`ledger.order(…)`、
-+       `distinct`、`trace`、`zip`）を持つ。
-+   entry .Fallback   `Map`/`Ledger` の優先度の梯子の中段
+@ 0 8 0 00fe0cbfd8ef022c03e0f6ebe6c6da32
++     `murmuration.core` は単一のソースセットであり、JVM、Scala.js、Scala Native 向けにコンパイルされる。
++     これは denominative と vacuous の *下* にあるので、ここにあるものは `Ordinal` も `Optional` も知らない。
++     `Optional` を返す操作（`head`、`last`、`find`、`where`、`reap`）や `Ordinal` を取る操作（`each`、
++     `at`、`indexed`）は、これらと同じ型クラスの上に rudiments で定義されている。
++     `subsumes` を除くすべては `soundness` アンブレラにエクスポートされ、rudiments もそれを再エクスポートするので、
++     ユーザーが書くのは `import soundness.*`（または `import rudiments.*`。
++     両方は決して書かない。再エクスポートによってすべての操作が曖昧になる）だけである。
++     `sortingAlgorithms` 選択パッケージはアンブレラ自身のものと統合される。
 
-@ 2 3 0 00e1fcd4d3dcc93d15188f35f8b0cc65
-+       `Set` と `Chain` にはインスタンスがない。集合の `map` は汎用のものと並ぶ独自の拡張である。
-+       新しい要素に対する `Discernible` インスタンスが必要だからである。
-+       チェーンの `map` は `Chain` のメンバーであり、その結果は何を保持するかを述べる。
+@ 0 2 0 1414bdc63eca5a5301e02eaa09a9d573
++       `List`、`Sequence`、`Chain` にも、順序を保つ多重集合としてのインスタンスがある。
++       どの結果も `& Populated` のブランドを保たない。積集合は空でないレシーバを空にしうるからである。
 
-@ 0 7 0 081e407414f499a61e9be4626a49b00e
-+   entry #Result   新しい要素型に適用された、マップ後のコンテナーの構築子
-+   entry #map   すべての `Operand` をラムダでマップして `Result[element2]` にする
-+   entry .list   `List` はラムダの結果の `List` にマップされる
-+   entry .sequence   `Sequence` は `Sequence` にマップされる
-+   entry .map   `Map` はキーを保ったまま値をマップする：`Operand` は値、`Result[v2] = Map[key, v2]`
-+   entry .ledger   `Ledger` はキーを保ったまま、挿入順に値をマップする
-+   entry .Fallback   生の標準ライブラリのコレクションのための低い優先度のインスタンス
+@ 0 3 0 12eba9d74f6ec69203ff13220c2f422e
++   entry .list   `List` と別の `List`：オペランドの各要素は、等しい要素一つに対応する
++   entry .sequence   `Sequence` と別の `Sequence`。`List` と同様
++   entry .chain   `Chain` と別の `Chain`。全体が読まれるので、有限でなければならない
 
-@ 2 8 0 0e03d91d85002a1a157a505f3b99f97f
-+ entry .to   コレクションを要求された形に変換する。`xs.to[List]`、`text.to[Set]`、`pairs.to[Map]`
-+     `xs.to[Form]` は、レシーバからその形への `Convertible` のインスタンスを通じて行われる。
-+     形は適切な型でも、適用されていないコンストラクターでもよい。任意の `Traversable`
-+     はコレクションへのインスタンスを持ち、`Text` は `Char` のコレクションに変換される。
-+     二つ目のオーバーロードは、`Mirror.ProductOf` を通じてタプルをケースクラスに変換する（`(t"Hamlet", 30).to[Person]`）。
-+     transparent なので、結果は呼び出し箇所で完全に適用される。
-+     期待される型がそれを固定しない場所では、素のコンストラクターが適用されないまま残ることがあり、
-+     そこでは括弧で囲んだファクトリーの形 `xs.to(List)` が代わりになる。
-
-% 11 1 0 148be283db1e588518d08cc688356113
-
-% 12 1 0 13927be2aba24ad409221f0b5cc64adf
-
-% 14 1 0 1a03d3bc93fd35f01a8d460ae980b505
-
-% 15 1 0 061b7d165d7e58cc093c4761f490fe98
-
-% 16 1 0 177dc35adc9ea8441dbc13242d3f7f6a
-
-@ 0 5 0 012381f31654c4361d14758994ce92e1
-+ entry .starts   `value.starts(prefix)`：値が接頭辞で始まるかどうか。任意の `Affixable` について
-+     `t"hello".starts(t"he")` は `true` である。ここでは `List`、`Sequence`、
-+     凍結済みのバイト配列がインスタンスを持ち、それぞれ自身の形の接頭辞を取る。
-+     すべてのテキスト型は gossamer にインスタンスを持ち、それは `Text`
-+     を取って素のテキストで比較し、その `chomp` は接頭辞があればそれを取り除く。
-
-@ 0 3 0 013d28c7ec71216215b6c16c4686628a
-+ entry .ends   `value.ends(suffix)`：値が接尾辞で終わるかどうか。任意の `Affixable` について
-+     `t"hello".ends(t"lo")` は `true` である。テキストの値では素のテキストで比較し、
-+     `chomp(suffix, Rtl)` は接尾辞があればそれを取り除く。
-
-@ 0 7 0 058beaa433f2f1d311c1fc7fa57a3add
-+   entry .Exhausted   「これ以上要素はない」ことを表す番兵で、型と値の両方
-+       純粋な `case object` であり、そのシングルトンの型でもある。そのため、
-+       これに対するケースと要素型に対するケースを持つマッチは網羅的と判定され、`@unchecked`
-+       は要らない。ユニオン `element | Iterator.Exhausted` は `element`
-+       が純粋であれば常に純粋であり、`null` ではないので `.nn` はそれを取り除かない。`#next` のループや
-+       `#pull` のマッチでは、最初に `case Iterator.Exhausted =>` でマッチする。
-+   entry .Cursor   存在する要素の上の線形なトークンで、それが来たイテレーターを所有する
+@ 0 6 0 0827184de1c6159c195a38fdf8f0c321
++       `Iterator[element]` はコレクション層の内部の通貨である。`Traversable.traverse` がそれを生み、
++       すべての操作がそれを消費する。そして外界からちょうど一度だけ読まれるあらゆるものの正直な型でもある。
++       ソケットのフレーム、プロセスの出力行、端末のキー押下、各ペイロードが開かれるときのアーカイブのエントリーがその例である。
++       これは Soundness 全体で `scala.Iterator` を置き換える。
++       `import soundness.*`（または `import rudiments.*`）のもとでは素の名前 `Iterator` がこの型であり、
++       標準ライブラリのイテレーターは `scala.collection.Iterator` と綴られる。

@@ -1,0 +1,94 @@
+jiku 2 language
+
+@ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
++         label Um trecho colorido, aninhado dentro dele
+
+@ 0 5 0 08299928e90086cf0a325a6ea528572b
++         Um `anticipation.Builder[Teletype]`, que é o que `Teletype.textual.builder` devolve e o que
++         a construção no estilo de `Text.build` usa para teletypes: dentro de
++         `Teletype.Builder().build`, `append` acrescenta um `Teletype`, um `Text` (sem estilo) ou um
++         `Char`, e o resultado é comprimido em sequências onde isso ajuda. Hyperlinks e inserções
++         são deslocados para suas novas posições à medida que os pedaços são acrescentados.
+
+@ 0 3 0 0d00f2b0ab537ae113ca508b80c49fff
++     O interpolador é uma macro: executa a mesma máquina de estados `Ansi.Runtime` sobre as
++     partes literais em tempo de compilação para encontrar erros de delimitadores, e emite uma
++     sequência de chamadas a `Ansi.Runtime.parse` e `insert` que constroem o `Teletype` em
++     tempo de execução.
+
+@ 0 3 0 0584ef4ada5766c401aa8467591d5aef
++ entry .Bold   o marcador que põe um trecho em negrito: `e"$Bold(text)"` (SGR 1)
++     Um objeto cuja instância `Stylize[Bold.type]` (`Ansi.bold`) define `bold` no
++     `TextStyle` vigente. Em um `Termcap` simples, não renderiza nada.
+
+@ 0 36 0 10c18ea6fb886102031affe724ee2032
++   entry .Transform   uma função `TextStyle -> TextStyle`: o que uma instância de `Stylize` produz
++   entry .strip   o texto com toda sequência de escape ANSI removida
++       Casa `\e[` seguido de parâmetros e de um byte final em `@`–`~`, e apaga cada casamento,
++       deixando os caracteres que teriam sido impressos. A extensão `unstyled` costuma ser
++       preferível: casa apenas sequências CSI completas (`csi.pattern`).
++   entry .escape   a instância de `Stylize` para `Escape`: o par cru é inserido em volta do trecho
++   entry .chromatic   a instância de `Stylize` para qualquer cor `Chromatic`: a cor de frente do trecho
++       `e"${WebColors.Red}(text)"` colore o texto de vermelho sem envoltório `Fg`; um literal
++       `rgb"…"` ou um `Chroma` funciona do mesmo modo.
++   entry .bg   a instância de `Stylize` para `Bg`: a cor de fundo do trecho
++   entry .fg   a instância de `Stylize` para `Fg`: a cor de frente do trecho
++   entry .bold   a instância de `Stylize` para `Bold`
++   entry .italic   a instância de `Stylize` para `Italic`
++   entry .underline   a instância de `Stylize` para `Underline`
++   entry .strike   a instância de `Stylize` para `Strike`
++   entry .conceal   a instância de `Stylize` para `Conceal`
++   entry .reverse   a instância de `Stylize` para `Reverse`
++   entry .faint   a instância de `Stylize` para `Faint`
++   entry .doubleUnderline   a instância de `Stylize` para `DoubleUnderline`
++   entry .blinkSlow   a instância de `Stylize` para `BlinkSlow`
++   entry .blinkFast   a instância de `Stylize` para `BlinkFast`
++   entry .overline   a instância de `Stylize` para `Overline`
++   entry .hyperlink   a substituição para `Hyperlink`: o trecho se torna um link OSC 8
++       Tem o rótulo `esc`, como um `Stylize`, então um delimitador depois dele abre um trecho,
++       mas o trecho é um frame de link, e não um frame de estilo.
++   entry .Input   aquilo em que uma substituição em `e"…"` se transforma: texto, marcação, um par de escape cru ou um hyperlink
++       Um enum de quatro casos. `TextInput(text: Teletype)` é um valor mostrado como texto,
++       acrescentado com seu estilo combinado sob o estilo vigente; `Markup(transform: Transform)`
++       é um valor `Stylize`, pendente até que o próximo caractere decida se ele abre um trecho;
++       `Escape(on: Text, off: Text)` — o tipo que o alias de pacote `Escape` nomeia — é um par
++       cru; `Hyperlink(url: Text)` abre um link. `Runtime.insert` entrega um deles a um `State`.
++   entry .Pending   uma substituição de marcação, link ou escape esperando para ver se um delimitador a segue
++       O lookahead de um token do parser, como um enum: `Style(transform)`, `Link(url)` ou
++       `Escape(on, off)`. O próximo caractere o resolve — um delimitador de abertura empilha um
++       frame, uma barra invertida o cancela, e qualquer outra coisa o aplica ao resto do trecho
++       que o contém.
++   entry .Frame   um trecho aberto na pilha do parser, com o delimitador que o fechará
+
+@ 0 3 0 1934e57a30138063146af9984b82884a
++         As funções para as quais a macro `e"…"` emite chamadas, e que ela também executa em
++         tempo de compilação sobre as partes literais para encontrar erros de delimitadores.
++         Cada uma recebe o `State`, o modifica e o devolve, de modo que as chamadas se
++         encadeiam.
+
+@ 0 5 0 0dce573a45da18421ae11885cb89595f
++         Uma `Exception` cuja mensagem é `#detail`. A macro `e"…"`
++         executa o parser em tempo de compilação e relata o mesmo detalhe como erro de
++         compilação, então em tempo de execução ela só surge ao conduzir `Runtime` diretamente.
++     entry #detail   o que estava errado, como uma `Message`
++   entry .Escapes   como cada atributo de estilo se escreve como sequência de escape: o trait, e a grafia SGR `Standard`
+
+% 0 1 0 1e63c14820b387401f1ea643d6c0587b
+
+% 0 3 0 1ac3688bb829290f146de90f719a8c4a
+
+% 0 1 0 0c0684e088166f7909a1032941fa3289
+
+% 0 2 0 09c156ca2cefd3bf1b7d94fad5d3e3bb
+
+@ 0 9 0 040696ef7ef377370baafb2332e3de30
++       Não é para uso direto: o objeto existe para que a macro e os tipos opacos tenham uma
++       morada estável. `CharSpan` e `StyleWord` são exportados daqui para o pacote `escapade`, e
++       suas páginas lá trazem a descrição completa.
++   entry .eMacro   a macro por trás de `e"…"`: verifica os colchetes em tempo de compilação e emite a análise em tempo de execução
++       Lê as partes literais, convoca uma `Insertion[Ansi.Input, T]` para o tipo de cada
++       substituição, executa `Ansi.Runtime` sobre as partes em tempo de compilação, de modo que
++       um trecho não fechado seja um erro de compilação, e insere a cadeia equivalente de
++       chamadas a `parse` e `insert` terminando em `complete`. Um `\\` antes de uma
++       substituição de marcação é consumido e a marcação, pulada.
++   entry .CharSpan   um intervalo semiaberto de posições em um `Long`; veja `escapade.CharSpan`

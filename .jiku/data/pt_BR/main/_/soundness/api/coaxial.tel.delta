@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 4 0 0131b0924bf4a0901de7a0d0ce322111
++     Quase tudo é exportado para o guarda-chuva `soundness`, e os pacotes de escolhas `socketBackends`,
++     `socketOptions` e `wasiApis` se fundem com os do próprio guarda-chuva, de modo que o usuário
++     escreve `import soundness.*` e depois importa por nome um backend e quaisquer opções.
++     `listenOn`, `listenConnections` e os `Tls` e `SecureEndpoint` do Scala Native não são exportados.
+
+@ 0 14 0 1f7e875ae115ef5d1b76dc771a7cb868
++         As operações são estruturadas pelos sete papéis que as classes de tipos desempenham,
++         porque cada um tem sua própria disciplina de transferência de bytes: um *servidor* de
++         stream (`#listenTcp`/`#listenDomain`, `#accept`, `#shutdown`) vincula, aceita e escreve
++         uma resposta inteira em cada conexão; um *servidor* de datagramas (`#listenUdp`,
++         `#receive`, `#reply`, `#unbind`) recebe um `Packet` e responde ao seu remetente; uma
++         *troca* de uso único (`#exchangeUdp`) envia um datagrama e espera uma resposta; uma
++         participação *multicast* (`#joinMulticast`, `#receiveMulticast`, `#sendGroup`, `#sendTo`,
++         `#leaveMulticast`); uma *troca* de requisição/resposta (`#dialTcp`, `#dialTcpPort`,
++         `#dialDomain`, `#request`, `#response`, `#hangUp`) envia uma requisição em stream fazendo
++         half-close e depois lê até o half-close do par; um *duplex* persistente (`#duplexTcp`,
++         `#duplexDomain`) devolve um `Duplex` que nunca faz half-close; e um *mensageiro* de
++         datagramas (`#routeUdp`, `#routeUdpPort`, `#dispatch`) envia um datagrama. Cada papel tem
++         um tipo de handle opaco (`#ServerSocket`, `#DatagramSocket`, `#MulticastSocket`,
++         `#Exchange`, `#Courier`), que é repassado de volta ao backend e nunca inspecionado.
+
+@ 0 13 0 04398e08d22b88df0759aed492676caa
++   entry .bytes   `Data is Transmissible`: os próprios bytes, como um único chunk
++       Vinculado exatamente a `Data`: um parâmetro de subtipo instanciaria o array congelado
++       em uma captura curinga que não consegue fluir de volta, de modo que um `Data` com marca
++       precisa de `.sizedBytes`.
++   entry .sizedBytes   `(Data & Sized[length]) is Transmissible`: um bloco com marca de tamanho é transmitido como o simples
++   entry .stream   `Chain[Data] is Transmissible`: uma cadeia de chunks é transmitida sem alteração
++   entry .text   `Text is Transmissible`, por meio do `Codepage` no escopo
++       É necessário `import codepages.utf8Codepage` (ou outro).
++   entry .encoder   qualquer valor `Encodable in Text`, codificado em texto e então passado pelo `Codepage`
++       Uma `Port`, por exemplo, é transmitida como seu texto decimal.
++   entry #serialize   a forma de transmissão de uma mensagem, como um stream pull novo
++   entry #contramap   uma instância para outro tipo, mapeando-o primeiro para este
++       `summon[Text is Transmissible].contramap[Int](_.show)` é um `Int is Transmissible`. A função
++       precisa ser pura (`->`).
+
+@ 0 3 0 06d3fc7480ae6da7134d67cf6179a9db
++       Os três backends implementam as mesmas operações e diferem no que a plataforma
++       oferece: a JVM tem tudo; o Scala Native não tem sockets de domínio Unix; o WASI tem TCP
++       apenas para literais IPv4. Um backend de terceiros é qualquer given de `Socket.Backend`.
+
+@ 0 6 0 0616fe7cb4aca89102d105c047825145
++       O `Tls` da JVM tem seis campos: `#context` (um `SSLContext`, ou `Unset` para o padrão da JVM),
++       `#verify`, `#protocols`, `#versions`, `#mutual` e `identities`. O `Tls` do Scala Native tem
++       um, `#verify`: o contexto do OpenSSL é construído a cada conexão a partir do repositório de
++       certificados do sistema, então não há mais nada a configurar, nem ALPN, restrição de versão ou
++       TLS do lado do servidor. `.keyed`, `.certificate` e `.fingerprint` — os auxiliares de material
++       de chave de que precisam um servidor e um cliente que faz fixação — existem apenas na JVM.
+
+% 0 1 0 052f0144aff1f08e07e7076e2b5ab6eb

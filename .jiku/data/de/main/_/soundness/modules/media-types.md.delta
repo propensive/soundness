@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 2 0 1102977823cc15f41ff9a35e804354b7
++ Inhalte kommen oft ohne vertrauenswürdige Kennzeichnung an und müssen an ihren Bytes erkannt werden.
++ Ein `Media["…"]`-Pattern tut das für einen Stream, gelesen über einen `Cursor`, und bindet eine
++ `Detection`:
+
+@ 0 3 0 0699d64681fcad4a13dd596086a6a18f
++ Jede Stufe ist ein Subtyp der vorherigen — `Certain <: Likely <: Plausible` —, daher ist die
++ Forderung nach mindestens einer Gewissheit eine Schranke. Ein zweites Typargument des Patterns
++ stellt diese Forderung an den Detektor, und eine Methode stellt sie an eine `Detection`, die sie
++ erhält:
+
+@ 0 5 0 1dc5d87fb3e4c4ab13c53cb639c4211b
++ Manche Formate werden an etwas erkannt, das ein Vorwärtslesen nicht erreicht — eine ZIP-Datei an
++ dem Index an ihrem Ende. Dieselben Patterns gleichen Inhalt mit wahlfreiem Zugriff ab, ein
++ `Expanse` oder `Data` im Speicher, und dort darf ein Detektor überall hinsehen. Ein Detektor
++ deklariert, welchen Zugriff er braucht, und ein Medientyp kann beide Arten haben, die
++ unterschiedlich viel feststellen. ZIP hat beide: `zipDetectable` liest einen Stream und kann nur
++ sehen, ob er so beginnt wie die meisten Archive, während `zipIndexDetectable` den Index findet:
+
+@ 0 4 0 0c76af671c7a56241bc4cd29ca282372
++ Der Typ gibt die Gewissheit an, und der Detektor muss sie sich verdienen: `Likely` nur für die
++ Struktur, die die Spezifikation des Formats als identifizierend festlegt, und `Certain` nur für
++ einen, der alles liest und validiert — was bei einem Stream bedeutet, ihn vollständig im Speicher
++ zu halten, bis der Detektor zurückkehrt.

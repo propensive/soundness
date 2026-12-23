@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 01e1aef20f5f245c05300a1f819c1b0f
++ Zgłaszany w czasie kompilacji przez makro literału `bin"…"` z Hypotenuse, gdy jego treść
++ zawiera znak inny niż `0` lub `1`.

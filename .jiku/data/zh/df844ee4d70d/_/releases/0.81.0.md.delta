@@ -1,0 +1,98 @@
+jiku 2 language
+
+% 0 1 0 024a5d5b002ce5c01ff8e0c46c7e1224
+
+@ 0 1 0 088ae45bd8ad790e170e60fe3073ea52
++ 于 2026年12月8日发布，自 0.80.0 以来共合并 26 个拉取请求。需要更新代码的变更列在[迁移说明](https://github.com/propensive/soundness/blob/main/etc/migration/0.81.0.md)中。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 综合
+
+@ 0 16 0 060d4bc1760f4b301fc39db08f1b1d7e
++ - Soundness 迁移到 Proscala 1.6.1，导入 `soundness.*` 的项目要在 `-Zdiagnostic-givens` 之外再加上 `-Zexplanation-givens`。([#2636](https://github.com/propensive/soundness/pull/2636))
++ - Soundness 使用 Proscala 1.6.3 和 `-Zbare-any` 编译，在此之下，`toString`、`equals`、`asInstanceOf` 以及 `Any` 和 `AnyRef` 的其他通用成员不再是任何类型的成员：值的文本来自它的 `Showable` 或 `Inspectable`，类型转换写作 `Universal.cast[T](value)`。([#2632](https://github.com/propensive/soundness/pull/2632))
++ - 自 0.76.0 起的每个版本都有一页发布说明，每项变更对应一个条目，按捆绑包分组，并链接到教程。([#2617](https://github.com/propensive/soundness/pull/2617))
++ - 文档存储由 Orthant 更名为 Jiku，并新增英式英语和欧洲葡萄牙语两种方言，每种方言只存储它所改动的行。([#2622](https://github.com/propensive/soundness/pull/2622))
++ - 英文文档通篇采用美式拼写，其中出现英式拼写时构建会失败。([#2622](https://github.com/propensive/soundness/pull/2622))
++ - 文档已翻译成土耳其语。([#2624](https://github.com/propensive/soundness/pull/2624))
++ - 文档已翻译成印度尼西亚语和韩语。([#2625](https://github.com/propensive/soundness/pull/2625))
++ - 术语表和 API 覆盖层在每种语言下都能用 Fuel 0.16.0 编译，[编译器](../soundness/modules/compiler.md)、[自动 HTTPS](../soundness/modules/automatic-https.md)、[二进制数据](../soundness/modules/binary-data.md)和 [git](../soundness/modules/git.md) 教程中的示例得到更正。([#2626](https://github.com/propensive/soundness/pull/2626))
++ - Fuel 0.16.0 在任何文档中都不再报告错误：另外三篇教程和九个示例中的代码得到更正，21 个捕获检查示例只展示被拒绝的帧，而不带编译器的消息。([#2628](https://github.com/propensive/soundness/pull/2628))
++ - [路线图](../roadmap/index.md)为公开发布而重写，九个主题各有一页，除各个库之外还涵盖生态系统中的工具。([#2631](https://github.com/propensive/soundness/pull/2631))
++ - 理念中对不可变性的论述分为两篇文章：[不可变性](../philosophy/immutability.md)讲被共享的值，[受检的可变性](../philosophy/checked-mutation.md)讲由唯一所有者就地修改的值。([#2637](https://github.com/propensive/soundness/pull/2637))
++ - 十八篇理念文章得到更正，涉及已被嵌套的名称、已改变的签名和已演进的设计。([#2638](https://github.com/propensive/soundness/pull/2638))
++ - 理念部分有了开篇[为什么选择 Soundness](../philosophy/index.md)，以及关于[规模](../philosophy/scale.md)、[持续迁移](../philosophy/continuous-migration.md)和[生成的代码](../philosophy/generated-code.md)的文章。([#2639](https://github.com/propensive/soundness/pull/2639))
++ - 每篇理念文章都先讲读者能得到什么，再讲其机制。([#2640](https://github.com/propensive/soundness/pull/2640))
++ - 兼容性表 `etc/compatibility.tel` 为 108 项特性记录各项是否能在 JVM、Scala Native、Scala.js、WebAssembly 和 Android 上工作，构建会对照为每个平台编译的内容检查它。([#2643](https://github.com/propensive/soundness/pull/2643))
++ - 受检字面量的演示文稿题为 *Proof by Construction*，除标题页和最后一页外每张幻灯片都展示代码，并附有一段约二十秒、供竖屏观看的短片。([#2599](https://github.com/propensive/soundness/pull/2599))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 核心
+
+@ 0 20 0 1ae6ef0618b8c531136933d8f3213853
++ - `Discernible` 从相同的组成部分派生出类型的相等性和哈希，因此二者不可能不一致；它取代了 `Hashable`，映射和集合从上下文中取得它。([#2644](https://github.com/propensive/soundness/pull/2644))
++ - 新增 `Set.build`、`Map.allocate` 和 `Set.allocate`，键为基本类型的映射或集合保存在不装箱的表中，见[集合](../soundness/modules/collections.md)。([#2644](https://github.com/propensive/soundness/pull/2644))
++ - Gigantism 用单一的 `Term` 和单一的 `Type` 来编写宏，取代了 `Expr` 与 `quotes.reflect` 各类型之间的割裂，Soundness 中几乎每个宏都用它们编写，用于[元编程](../soundness/modules/metaprogramming.md)。([#2633](https://github.com/propensive/soundness/pull/2633))
++ - 五个直接编解码器的 `Inlinable` 类型类接受并返回 `Term`，`halt` 和 `warn` 接受 Gigantism 的 `Position`，`beneficence.givens` 被移除。([#2633](https://github.com/propensive/soundness/pull/2633))
++ - 在 `import soundness.*` 之下，经由一连串伴生 given 找到的上下文值约三秒即可解析，此前需要三十多秒。([#2630](https://github.com/propensive/soundness/pull/2630))
++ - Frontier 的兜底项只在解释一次失败的搜索时才展开，因此成功的搜索与没有 Frontier 时一样快。([#2636](https://github.com/propensive/soundness/pull/2636))
++ - `Text(…)` 可由任何基本类型的值构造文本，`Builder` 和 `TextBuilder` 从 Gossamer 移到 Anticipation，`Mutex` 新增 `condition()`，它的 `Mutex.Condition` 取代了 `wait` 和 `notifyAll`。([#2632](https://github.com/propensive/soundness/pull/2632))
++ - `recover` 的一个分支可以只匹配某个[错误](../soundness/modules/errors.md)的部分值，由另一个分支匹配其余的值，`capture` 无需为它导入任何东西即可编译。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `instant.over[Tai]` 通过新的 `Transferable` 类型类在时间线之间转换时刻，而此前在 `import soundness.*` 之下它只是给时刻打上标签；缺失的计时方式或月末策略会以专门的措辞报告，用于[时间](../soundness/modules/time.md)。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `Cielab` 的字段是 `lightness`、`greenRed` 和 `blueYellow`，每个轴各有自己的名称，`rgb"…".color` 是一个 `Srgb`，用于[颜色](../soundness/modules/colors.md)。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `Uuid()` 接受一个 `Random`，因此在带种子的随机源下可以重现，`random[T]()` 被移除。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - 作为对象或包的成员的 `Specific` given，其覆盖会在[派生](../soundness/modules/derivation.md)中生效，此前它被忽略。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `disintersect` 按书写的顺序给出交集类型的成员，处理函数的战术遵循其分支的顺序，因此相同的代码每次都编译出相同的输出。([#2614](https://github.com/propensive/soundness/pull/2614))
++ - `java.lang.Character` 中每个接受 `Char` 的成员都是 `Char` 上的扩展方法，`Unicode.Category` 是三十个通用类别的枚举，用于[字符](../soundness/modules/characters.md)。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `Iterator.Exhausted` 是一个 `case object`，因此对 `iterator.next()` 的匹配会被认定为穷尽的。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - 带有含默认参数的泛型 case class 变体的和类型，或者带有本身是密封特质的变体的和类型，都可以[派生](../soundness/modules/derivation.md)。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `Dereferenceable` 按声明顺序给出字段，对类型所没有的字段使用 `Annotated on` 无法编译，用于[标注](../soundness/modules/annotations.md)。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - 规则 `MustNotBeReserved` 拒绝任何大小写形式的保留[名称](../soundness/modules/names.md)，无论是否带扩展名，针对 `aux.txt` 这类 Windows 设备名的错误会指出该设备名。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - 布局派生错误按书写的样子给出类型的名称，`Fqcn.Error` 的措辞是“a segment of the name”。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - Zephyrine 的 `Terrain` 更名为 `Offheap`，`Offheap#memory` 在 JVM 上给出它的 `MemorySegment`。([#2645](https://github.com/propensive/soundness/pull/2645))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 数据
+
+@ 0 7 0 1cea9ea09be0c82702efeda3dc21b6cf
++ - [TEL](../soundness/modules/tel.md) 文档可以在其 pragma 之下携带自己的模式，pragma 被读作一个设定文档边距的普通复合行，解析器的恢复行为与规范一致。([#2616](https://github.com/propensive/soundness/pull/2616))
++ - [RaTEL](../soundness/modules/tel.md) 映像的所有者可以做规范允许的每一种修改：填入和清除可以缺席的记录，选择 select 的变体，以及逐个修改可重复的值。([#2619](https://github.com/propensive/soundness/pull/2619))
++ - `seal` 和 `repack` 从一个映射的 RaTEL 映像写入另一个，两者都不保存在堆上；路径在共享锁之下读取；`Ratel.Flag.Verify` 会报告不为零的填充。([#2619](https://github.com/propensive/soundness/pull/2619))
++ - 指向 `Json` 或 `Xml` 内部的[透镜](../soundness/modules/optics.md)除动态访问的许可外不需要任何导入，错误的路径会连同该类型所具有的字段一起报告。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `text.as[Char]` 对空文本和多于一个字符的文本引发新的 `Character.Error`。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - [布隆过滤器](../soundness/modules/bloom-filters.md)按元素的 `Discernible` 对其进行哈希，除非指定了哈希算法。([#2644](https://github.com/propensive/soundness/pull/2644))
++ - `Tar.Entry` 和 `Cache` 从上下文中的 `Timekeeper` 取得时间，它默认为系统时钟。([#2618](https://github.com/propensive/soundness/pull/2618))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 5 0 035ae85d14ee2da50b1b8d54dab9da4a
++ - 新库 Phalanx 把写成 lambda 的循环（lambda 作用于每个集合的一个元素）编译为 JVM 的 Vector API，在没有向量的地方则由同一个 lambda 生成顺序循环，用于 [SIMD](../soundness/modules/simd.md)。([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `hypotenuse.F16` 是 IEEE binary16 数，Hypotenuse 的不透明类型以 `AnyVal` 为界。([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `Week`、`Day`、`Hour` 和 `Minute`，以及任何不含月或年的 `Timespan`，都可以与[量](../soundness/modules/quantities.md)相乘和相除。([#2601](https://github.com/propensive/soundness/pull/2601))
++ - 把一个量转换为它所不具有的量纲的单位，例如 `(3*Metre).convert[Seconds]`，是编译错误，而此前会原样返回该量。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Dag`、`Digraph` 和 `Topology` 为其节点接受一个 `Map.Shape`，它们的搜索在这种表中进行，用于[图](../soundness/modules/graphs.md)。([#2644](https://github.com/propensive/soundness/pull/2644))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## 测试
+
+@ 0 1 0 1b706c3568ed234f041a02d2003c00dd
++ - 枚举的 `Randomizable` 实例无需错误策略即可派生，用于[随机性](../soundness/modules/randomness.md)。([#2623](https://github.com/propensive/soundness/pull/2623))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 工具
+
+@ 0 3 0 064d4bf151995eb61b70c074c90001a6
++ - `Semver` 无法构造成无效的值，清单属性指明其值的类型，因此全部十五个标准属性都可以写入和读取，用于[版本管理](../soundness/modules/versioning.md)。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - 原生 [git](../soundness/modules/git.md) 后端接受在召唤它之处给出的每一种传输方式，对同一仓库的第二次独占打开会引发原因为 `Busy` 的 `Git.Error`。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - 原生 git 后端遵循 `core.fileMode` 和 `core.symlinks`，并能读取 git 在 Windows 上写入的以盘符为根的路径。([#2621](https://github.com/propensive/soundness/pull/2621))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 6 0 0df4fe39f19af11d03f72e7fbf329e7d
++ - `Multipart.parse` 接受在 `Content-Type` 头中声明的边界，当正文不是由它分隔时引发原因为 `NoBoundary` 的 `Multipart.Error`。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - 端口字面量显示为它的数字，其上的端点可以连接、提供服务和绑定，用于[套接字](../soundness/modules/sockets.md)。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Ipv4Subnet#has` 和 `Ipv6Subnet#has` 回答一个[网络地址](../soundness/modules/network-addresses.md)是否落在子网之内，`ip.subnet(0)` 是 `0.0.0.0/0`。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Memory` 从十进制的字节数解码，因此 [HTTP](../soundness/modules/http-client.md) 响应的 `contentLength` 头可以按名称读取。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Transform.Rotate` 和 `Skew` 在 [SVG](../soundness/modules/svg.md) 中以 `Float` 精度写出它们的度数。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Url#resolve` 按 RFC 3986 解析引用。([#2632](https://github.com/propensive/soundness/pull/2632))

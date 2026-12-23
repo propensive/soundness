@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 9 0 120cc9606fa2919a0e0f8d929950a74e
+@ 0 9 0 06a86ad5f725d5ba1d9e2bbcea1674b4
 +     _Graffiti_ składa stronę internetową z części wielokrotnego użytku. Strona to klasa
 +     rozszerzająca `Archetype`, która wmiesza potrzebne jej funkcje – `Masthead`, baner `Hero`,
 +     `Breadcrumbs`, `VersoPanel` obok treści, `Colophon` u dołu, `Archetype.Keywords` i `Archetype.Favicon` w
@@ -11,72 +11,4 @@ jiku 2 language
 +     kompletny dokument HTML, typowany słownictwem elementów z honeycomb, który przedstawia się
 +     jako tekst za pomocą `html`, strumieniuje i obsługuje bezpośrednio jako odpowiedź HTTP.
 
-% 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
-
-@ 2 4 0 02f8be7fe31722ae0030a7cdb82c26de
-+   entry .StandardMetadata   metadane, których potrzebuje niemal każda strona: opis i responsywny viewport
-+       `Archetype.StandardMetadata(description)` rozszerza `Archetype.Viewport` i dodaje `<meta name="description">`
-+       ze swojego parametru, więc strona wmiesza jeden trait zamiast podłączać każdy element.
-+       W razie potrzeby dodaje się obok niego `Archetype.Keywords`, `Archetype.Author`, `Archetype.Favicon`, `Archetype.Canonical` i
-+       `Archetype.ThemeColor`.
-
-% 7 2 0 112f81f999c59d6b12429ad8aa99209a
-
-% 9 1 0 1a22ba9549dd47bd17d17d9af072dfb6
-
-% 11 1 0 068d4ae253455edf13026dec35ed0296
-
-% 12 3 0 1136bae33c11e53c11da79c12f43a44f
-
-% 15 1 0 1741ae37c6e1f64c1b8bd24db2b652fe
-
-% 16 1 0 05449bef4f8052c9191cc4704019c07e
-
-% 18 1 0 1cfe915adc9be5881b4bf84a76eaff93
-
-% 19 1 0 11ea21396a894197120c5509cfcd3b8f
-
-@ 21 3 0 1758ffa7bb9c80a31efc3554c53655bb
-+   entry .Favicon   dodaje do nagłówka dokumentu `<link rel="icon">`
-+       `Archetype.Favicon(href)` przyjmuje adres ikony jako `Text` – ścieżkę taką jak `t"/icon.png"` równie
-+       chętnie jak URL – przez given `urlText`.
-
-@ 25 2 0 1208181d391e0fad1e9e2aa8acb50e86
-+   entry .ThemeColor   dodaje do nagłówka dokumentu `<meta name="theme-color">`
-+       `Archetype.ThemeColor(color)` przyjmuje kolor jako tekst koloru CSS, na przykład `t"#336699"`.
-
-@ 28 1 0 03a374c72c85de86131705269c49b071
-+   entry .Viewport   dodaje do nagłówka dokumentu responsywny `<meta name="viewport">`
-
-% 29 1 0 185573b4fc601a600750bcb8eeec4391
-
-@ 30 3 0 07a32cd65c7ef3da0f711bca9ab409c9
-+         Dyrektywą jest `#viewport`, `width=device-width, initial-scale=1`, chyba że zostanie
-+         nadpisana. `Archetype.StandardMetadata` rozszerza ten trait.
-+     entry #viewport   dyrektywa viewportu, domyślnie `width=device-width, initial-scale=1`
-
-@ 34 2 0 1dd50830644e423410c68264b6bf357c
-+   entry .Canonical   dodaje do nagłówka dokumentu `<link rel="canonical">`
-+       `Archetype.Canonical(href)` przyjmuje adres kanoniczny jako `Text`, przez given `urlText`.
-
-@ 37 2 0 18bd6707752accc71321cea0c9d83ee3
-+   entry .Keywords   dodaje do nagłówka dokumentu `<meta name="keywords">`, z parametrów traitu
-+       `Archetype.Keywords(words*)` łączy słowa przez `, ` jako zawartość elementu.
-
-@ 40 3 0 0c4a4c32f93c057b1059fd9eed1502a6
-+   entry .Description   dodaje do nagłówka dokumentu `<meta name="description">`
-+       `Archetype.Description(text)` wnosi element opisu i nic do treści strony. `Archetype.StandardMetadata`
-+       dostarcza to samo wraz z viewportem.
-
-@ 44 2 0 1a2d6d871add34e904252bd8d09eec74
-+   entry .Author   dodaje do nagłówka dokumentu `<meta name="author">`
-+       `Archetype.Author(name)` wnosi element autora i nic do treści strony.
-
-@ 0 7 0 0ab3fd49d11a680313c27e11b04ff951
-+ entry .urlText   pozwala podać `Text` tam, gdzie honeycomb oczekuje atrybutu URL, takiego jak `href`
-+     Given `Text is Attributive to Whatwg.Url`, na najwyższym poziomie pakietu i eksportowany
-+     do modułu zbiorczego `soundness`. honeycomb typuje `href` jako atrybut URL i akceptuje
-+     `HttpUrl` lub cokolwiek, co da się do niego abstrahować, ale adres favikony lub adres
-+     kanoniczny to naturalnie dowolna ścieżka, taka jak `/icon.png`, więc `Archetype.Favicon` i
-+     `Archetype.Canonical` przyjmują `Text`, a ten given przekazuje go bez zmian. Jest w zasięgu po
-+     `import soundness.*`; poza modułem zbiorczym importuje się go po nazwie.
+% 0 1 0 1810bfb626c59e0811b151fd827c560c

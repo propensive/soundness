@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0689fa68d402133d0b08f24e28f42c21
++ Le mot « encodage » sert à deux tâches différentes. Ce qui se passe ici est une *sérialisation*.
++ Des octets deviennent du texte, et rien du sens de ces octets n'est consulté ni préservé : les
++ mêmes octets se sérialisent à l'identique, qu'ils aient été une image ou une signature.
++ Transformer une *valeur* en JSON ou en XML est l'autre tâche. C'est l'[encodage](json.md), et il
++ a besoin de savoir ce qu'est la valeur. Les opérations sont nommées en conséquence : `serialize`
++ et `deserialize`.

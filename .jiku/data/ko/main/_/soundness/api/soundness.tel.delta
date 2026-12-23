@@ -1,41 +1,65 @@
 jiku 2 language
 
-@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
-+ entry .Chain   불투명 지연 시퀀스 `proscenium.Chain`, 그 컴패니언은 안정적인 값으로
-+     `type Chain[+element] = proscenium.Chain[element]`와 `val Chain = proscenium.Chain`:
-+     Proscenium 자체의 지연 시퀀스이며, `List`와 같은 이유로 별칭과 안정적인 `val`로
-+     전달됩니다. 그 지연 `keep`과 `skip`은 컴패니언에 있으며, 우산 패키지 자신의
-+     `keep`과 `skip`은 `Chain` 수신자가 여전히 그것들에 닿도록 짜여 있습니다.
+@ 0 15 0 0d1238971079bbc6056f44c3efdb1897
++     column  이름
++     column  우산 패키지에 있는 것
++     column  다른 쪽에 접근하는 방법
++     row  `Channel`  anticipation의 것(픽셀 채널)  `perihelion.Websocket.Channel`(WebSocket의 것)
++     row  `Completion`, `Completions`  exoskeleton의 것  `harlequin.Completion`, `prophesy.Completion`
++     row  `Fragment`  honeycomb의 것  `harlequin.Fragment`
++     row  `Descriptor`  embarcadero의 OCI  `hallucination.Descriptor`
++     row  `Diagnostic`  harlequin의 것  `frontier.Diagnostic`
++     row  `Message`  fulminate의 것  `perihelion.Websocket.Message`(WebSocket 프레임)
++     row  `Tag`  honeycomb의 HTML 태그  `probably.Tag`, `xylophone.Tag`
++     row  `Attributive`, `Renderable`  honeycomb의 것  `xylophone.Attributive`, `xylophone.Renderable`
++     row  `Classfile`  mandible의 것  `degustation.Classfile`
++     row  `as`  distillate의 디코딩  `scintillate.as`(요청 본문)
++     row  `teletype`  escapade의 렌더링  `delicious.teletype`
++     row  `apply`로서의 `Kelvin(…)`  rudiments의 역인덱싱 `apply`  `import quantitative.*`
 
-@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
-+ entry .dispose   `handle.dispose()`: Wasm으로 컴파일된 코드에서 WIT 리소스 핸들을 해제함
-+     xenophile의 `wasm` 컴포넌트에만 있는, `xenophile.Wasm.Handle`에 대한 인라인
-+     확장입니다. `Wasm.Invoke.dispose`로 전개되며, 이는 리소스의 `[resource-drop]`
-+     Component Model 임포트를 내보냅니다. `invoke`처럼 평범한 `inline`이므로, 임포트는
-+     하류의 Wasm 링크 호출 지점에서 구체화됩니다. 프로그램은 얻은 핸들을 다 쓰고 나면,
-+     보통 `finally`에서, 모두 해제해야 합니다.
+@ 0 15 0 054a302c2f194bf40956bb8236965f2e
++     - *오버로드된* 확장을 `export`하면 오버로드 하나만 전달되므로, `thru`, `till`,
++       `tabulate`, 그리고 구간의 `each`는 모든 오버로드를 한 컴파일 단위에 담아 여기서
++       선언합니다.
++     - 타입클래스 증거가 의존적인 선행 `using` 절인 확장, 즉 역인덱싱 그룹인 `apply`, `at`,
++       `defines`, `confine`, `pick`, `unsafeAttested`와 `define`, `omit`, `keep`, `skip`은
++       소환이 실패하면 후보를 버리도록 그 절이 필요한데, 포워더는 그 절을 지닐 수
++       없습니다.
++     - 포워더는 캡처 애너테이션이 붙은 세분화를 잃으므로, zephyrine의 `via`와
++       `accepting`, contingency의 `throwUnsafely`, scintillate의 `httpServers` given 네
++       개는 캡처 집합과 함께 직접 써 둡니다.
++     - 객체의 `export`는 `def`, 즉 불투명 타입이 투명하게 보이는 불안정한 접두사이므로,
++       컬렉션 컴패니언은 매개변수화된 타입 별칭(`List`, `Sequence`, `Set`, `Map`,
++       `Chain`, `Ledger`, `Array`) 옆에 안정적인 `val`로 전달합니다.
++     - case 클래스의 `export`는 항인 생성자 프록시를 함께 가져오므로, `assign`과
++       `attribute`는 타입 별칭만으로 두고 항 이름은 anamnesis와 galilei에 남겨 둡니다.
 
-@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
-+ entry .supervisors   parasite의 전역 수퍼바이저, 이름으로 임포트할 given으로
-+     `parasite.supervisors.globalSupervisor`, 즉 `Supervisor.Platform`를 `Supervisor`
-+     given으로 전달하는 객체로, `Threading`이 아니라 수퍼바이저 자체가 필요한 코드를 위한
-+     것입니다.
+@ 0 5 0 1a9345b1bc3aac3218e70b161a8e9efc
++ entry .Sequence   불투명 인덱스 시퀀스 `proscenium.Sequence`, 그 컴패니언은 안정적인 값으로
++     `type Sequence[+element] = proscenium.Sequence[element]`와 `val Sequence =
++     proscenium.Sequence`: proscenium의 페이지가 설명하듯 불투명 타입 뒤에 있는 불변
++     트리입니다. `List`와 같은 이유로 매개변수화된 별칭과 안정적인 `val`로
++     전달됩니다.
 
-@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
-+   entry .throwUnsafely   모든 오류를 평범한 예외로 던짐, 케이퍼빌리티가 필요 없음
-+       `contingency.strategies.throwUnsafely`에 위임하는 순수한 `Tactic.Throw[Hazard]^{}`이므로,
-+       반공변성에 의해 모든 `Tactic[error]`를 한꺼번에 충족합니다. 익스포트 포워더가 아니라
-+       위임하는 given입니다. 포워더는 메서드이며, 값 given의 우산 패키지 이름은 그것을 통해
-+       소환된 모든 `^{tactic}` 인스턴스의 캡처 집합에 들어가게 되는데, 메서드는 합법적인
-+       캡처 참조가 아니기 때문입니다. 스크립트와 프로그램의 가장 바깥 계층에
-+       알맞습니다. 라이브러리는 대신 무엇을 발생시키는지 밝혀야 합니다.
+@ 0 6 0 09353f13d26b864702ac4c136ab6f7cc
++ entry .define   `xs.define(index, value)`: 위치나 키 하나를 설정한 컨테이너의 사본
++     수신자의 `Definable` 인스턴스를 통합니다: `Sequence`에서 `xs.define(Sec, 9)`, `Map`에서
++     `map.define(key, value)`. 범위를 벗어난 서수는 컨테이너를 바꾸지 않고, 없는 키는
++     항목을 추가합니다. 증거가 의존적인 선행 `using` 절이므로 우산 패키지에 다시
++     선언되어 있습니다. `Map`은 통째로 복사되므로, 그 키를 정의하려면
++     `dysasymptotics.linearEdit`가 필요합니다.
 
-@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
-+       우산 패키지의 `httpServers` 선택 패키지입니다. 어느 서버가
-+       `tcp"8080".serve[Http]`에 응답할지는 이 중 하나를 이름으로 임포트해서 고릅니다.
-+       합성된 익스포트 포워더는 given의 캡처 애너테이션이 붙은 세분화 타입을 잃으므로, 네
-+       개 모두 `scintillate.httpServers`로 가는 손으로 쓴 포워더로서 여기 선언되어
-+       있습니다. 각각은 포트 80, 443, 8080, 8000에 대해
-+       `scintillate.httpServers.HttpdFor[port]` 타입이며, 주어진 `Tactic[Httpd.Error]`와
-+       `Monitor`를 캡처하고, 스코프에 `Probate`, `Httpd.Event is Loggable`,
-+       `Httpd.ErrorPage`가 필요합니다.
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 4 0 0b0f8f76566d470f00da7c1ce0d7229d
++ entry .omit   `xs.omit(index)`: 키나 위치 하나를 뺀 컨테이너의 사본
++     수신자의 `Omissible` 인스턴스를 통합니다. `map.omit(key)`는 항목 하나를 제거하며, 없는
++     키는 맵을 그대로 둡니다. 증거가 의존적인 선행 `using` 절이므로 우산 패키지에 다시
++     선언되어 있습니다. `dysasymptotics.linearEdit`가 필요합니다.
+
+@ 0 5 0 1a45b52b3a9c9fb613259d7ace7c0226
++ entry .threads   parasite의 스레딩 모델들, 각각 이름으로 임포트할 `Threading` given
++     `parasite.threads`로 가는 포워더들의 객체입니다: `platformThreads`,
++     `virtualThreads`, `adaptiveThreads`, `pooledThreads`, `stackThreads`, `javascriptThreads`이며,
++     parasite의 페이지에 문서화되어 있습니다. parasite 자신의 것처럼 패키지가 아니라
++     객체입니다. 그 given들은 케이퍼빌리티이며, 케이퍼빌리티는 객체 안에 살아야 합니다.

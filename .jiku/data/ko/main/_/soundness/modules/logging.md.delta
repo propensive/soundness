@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0973b2811386d5bc05cf1cf4af6a4423
++ - [오류](errors.md#defining-an-error)는 이벤트가 쓰이는 형태인 메시지를 설명합니다.
++ - [터미널](terminal.md#styled-text)은 터미널 로거가 쓰는 스타일이 적용된 텍스트를 설명합니다.
++ - [동시성](concurrency.md)은 로거가 그 아래에서 실행되는 `supervise`를 설명합니다.
++ - [스택 트레이스](stack-traces.md)는 로그로 남은 오류의 트레이스를 보여 줍니다.
++ - [HTTP 서버](http-server.md), [서비스 탐색](service-discovery.md),
++   [메타프로그래밍](metaprogramming.md)은 스코프에 있는 로거를 통해 이벤트를 로그로 남깁니다.

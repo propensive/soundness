@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }` : un `match` dont les cas sont atteints par un hachage parfait
++     Prend les cas d'un `match` et, pendant la compilation du code, trouve un hachage parfait des
++     constantes qu'ils fixent, de sorte qu'un sujet va au seul cas auquel il pourrait convenir
++     sans être testé contre les autres. Chaque cas conserve son propre motif, ses liaisons et
++     sa garde ; un sujet qui ne convient pas au cas qu'il atteint va au dernier cas, si celui-ci
++     accepte tout. Les littéraux, les textes `t"…"` et les cas d'énumération sont des constantes,
++     seuls ou à l'intérieur de tuples et de case classes. Les cas qui ne peuvent pas être hachés
++     sont une erreur de compilation, et des cas trop peu nombreux pour valoir un hachage sont
++     testés tour à tour. Comme c'est une extension sur toute valeur, il masque toute autre extension
++     appelée `switch` qui n'est pas dans la portée lexicale ; un membre de ce nom lui est préféré.
+
+@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
++ entry .Solvable   dit, pour un type, que faire lorsqu'aucun given de ce type n'est trouvé
+
+% 1 1 0 14155c96b9b96ecd04436186b90f1544
+
+@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
++       Un type qui est demandé comme valeur contextuelle, et qui est souvent
++       absent pour une raison que son auteur connaît, dit ce qu'il faut y faire
++       par une instance de `Solvable` pour lui-même, dans son compagnon :
+
+% 2 1 0 181324c5047b53960fe9075f213ceff9
+
+% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+
+% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+
+% 0 1 0 08ce4265beb106e305b5b63bf611754e
+
+% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+
+% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+
+% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+
+@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
++       L'instance n'est jamais candidate dans une recherche du type lui-même ; elle ne change donc
++       rien à ce qui est résolu. Elle n'est lue que par ce qui explique une recherche qui a échoué :
++       le fourre-tout de Frontier, `explainMissingContext`, cherche le `Solvable` de ce qui était
++       recherché, et de chaque exigence que ses candidats ont laissée insatisfaite, et commence son
++       message par le texte. Contrairement à un message `@implicitNotFound`, le texte peut être
++       construit : il est lu depuis le given au moment où le code auquel la valeur manque est compilé,
++       et rien n'est exécuté pour le calculer ; le given doit donc être `transparent inline`, et son
++       texte un littéral une fois qu'il a été inliné. C'est-à-dire un texte écrit en toutes lettres,
++       un texte assemblé à partir de littéraux et de `.name`, ou un texte qu'une macro a calculé.
++   entry .apply   `Solvable[self](text)` : une instance dont l'explication est un texte
++   entry .name   `Solvable.name[subject]` : le nom d'un type tel qu'il s'écrirait, sous forme de littéral
++       Pour un texte qui nomme le type dont il traite, tel qu'un paramètre de
++       type du given : `Solvable("there is no verse in "+Solvable.name[metre])`.
++   entry .named   la macro derrière `.name`
++   entry #Self   le type dont l'instance explique l'absence
++   entry #text   ce qu'il faut faire face à l'absence
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   dit quels motifs d'un type sont des constantes qu'un `switch` peut hacher
++     `T is Switchable` est consulté par la macro `switch` pendant son expansion, pour chaque
++     position de type `T` dans les cas : `constant` lit l'arbre d'un motif et donne le mot qu'il
++     fixe, s'il s'agit d'une constante ; `word` donne le code qui calcule le même mot à partir
++     d'une valeur à l'exécution ; et `cost` dit ce qu'un test d'une telle constante coûte à un
++     `match`, où comparer deux entiers coûte un. Les deux mots doivent concorder pour des valeurs
++     égales. Une instance est chargée et exécutée par le compilateur ; elle doit donc être un objet
++     compilé avant le code qui fait un `switch` sur son type. Le compagnon contient celles des
++     types entiers, de `Char`, de `Boolean`, de `String` et des énumérations ; `Text` a la sienne.

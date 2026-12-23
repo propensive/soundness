@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 2 0 07e233a5d0458a1406d8f1f1babb4c8a
++         W module zbiorczym `soundness` ten typ to `Mathml.Cell`; komórka tabeli z probably
++         to `Tally`.
+
+@ 0 14 0 0fee966d63884066156247c6411c7ffe
++       Zgłasza `Ergo.Error` dla pustego wejścia, wejścia, które nie zaczyna się od jednego
++       z czterech nawiasów grupujących, grupy, która nie została zamknięta, wejścia kończącego
++       się w połowie lub wprowadzenia (`⋱`, `⋯`, `⋮`), po którym nie następuje grupa. `offset`
++       błędu to znak, na którym zatrzymało się parsowanie.
++   entry .interpolate   parsuje części interpolowanego literału, z węzłem wstawionym w każdą lukę
++       Połowa interpolatora `ergo"…"` działająca w czasie wykonania: części tekstowe są łączone
++       z symbolem zastępczym w miejscu każdego podstawienia, a każdy symbol zastępczy parsuje
++       się jako odpowiadający mu, już zakodowany atom `Mathml`, w kolejności. Wymaga
++       `Tactic[Ergo.Error]`; sam interpolator wywołuje `.unsafeInterpolate`, sprawdziwszy
++       literał w czasie kompilacji.
++   entry .unsafeInterpolate   `.interpolate` bez taktyki, dla literału sprawdzonego już w czasie kompilacji
++       Przyjmuje `(using Unsafe)`: wywołuje ją kod generowany przez makro `ergo"…"`, ponieważ
++       poprawność literału została ustalona podczas jego kompilacji. Kod, który parsuje
++       niesprawdzony tekst, powinien wywoływać `.parse` lub `.interpolate` i obsługiwać
++       `Ergo.Error`.
++   entry .serialize   zapisuje `Math` z powrotem jako tekst Ergo, z `(` jako nawiasem grupującym
+
+@ 0 7 0 1b6210a0bcb9343f1b643eb2f2b5968f
++ entry .ergo   interpolator `ergo"…"`: wyrażenie Ergo parsowane podczas kompilacji kodu
++     `ergo"(x↗2)"` jest wartością `Math` parsowaną w czasie kompilacji, więc niepoprawny literał
++     jest błędem kompilacji umiejscowionym na znaku, na którym zatrzymało się parsowanie:
++     _the ergo expression could not be parsed because a group was not closed with )_.
++     Podstawieniem `$` może być dowolna wartość, która jest `Encodable in Math` – liczba,
++     tekst, węzeł `Mathml`, inne `Math`, wektor – i jest ono wstawiane jako pojedynczy atom,
++     więc dyrektywa lub indeks wiąże się z nim w całości; wartość, której nie da się
++     zakodować, jest błędem kompilacji wskazującym jej typ.
+
+@ 0 6 0 0deb9bde45ffc19b1554d6f6272c1ec0
++       Nie do bezpośredniego użytku: obiekt istnieje po to, by makro miało stałe miejsce.
++   entry .ergoInterpolator   makro stojące za `ergo"…"`: sprawdza literał w czasie kompilacji i wstawia `Ergo.unsafeInterpolate`
++       Odtwarza części literału, zamienia każde podstawienie w atom `Mathml` przez jego
++       `Encodable in Math` (błąd kompilacji, jeśli go brak), parsuje całość z atomami
++       zastępczymi, tak by usterka była zgłaszana w swoim miejscu, a następnie emituje kod,
++       który w czasie wykonania parsuje ponownie z wplecionymi prawdziwymi atomami.

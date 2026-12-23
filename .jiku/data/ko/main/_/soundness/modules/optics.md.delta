@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 01647652fcb9e11d0b1e848367da3a59
++ column  단계
++ column  선택하는 것
++ row  `_.opening`처럼 필드 이름  그 필드
++ row  `(Prim)` 또는 임의의 서수  요소 하나
++ row  `(Each)`  모든 요소
++ row  `(key)`  `Map`에서 키에 해당하는 값, `linearEdit`가 필요함
++ row  `(Filter[T](predicate))`  술어를 만족하는 요소

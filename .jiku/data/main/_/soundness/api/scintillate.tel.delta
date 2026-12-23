@@ -1,5 +1,11 @@
 jiku 2 release
 
+@ 0 1 0 03150b228620304a1949202ab83688c5
++     The two components:
+
+@ 0 1 0 0ddcea2caad44714057ada45070b9403
++     Everything is exported to the `soundness` umbrella except `Http2Session`, `Http2Serve` and the `as`
+
 @ 2 0 0 125fcb0cd983deef0dc211d5ccbf6619
 +   entry .ErrorPage   how a handler's exception becomes a response
 +     detail

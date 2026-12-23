@@ -1,121 +1,12 @@
 jiku 2 language
 
-@ 0 9 0 01013528350ac8441fa09b9840605676
-+     每个来源都是一个小特质：`Environment` 根据变量名给出其可选文本，`System` 根据属性名给出其值，`WorkingDirectory` 和 `TemporaryDirectory` 各自指明一个目录。
-+     读取其中之一的方法将它作为 `using` 参数接收，因此方法对周遭环境的依赖在其签名中可见，而测试、沙箱或服务多个 shell 的守护进程都可以提供另一个。
-+     读取是带类型的：变量作为 `Environment` 的成员读取（`Environment.editor[Text]`，其中驼峰式名称变为 `EDITOR`），属性作为 `System.properties` 的点分成员路径读取（`System.properties.user.home[Text]()`），每次读取都解码为所请求的类型，值未设置时抛出 `Environment.Error` 或 `System.Property.Error`。
-
-% 0 1 0 164e1479f60a83a10dbb550e509843b4
-
-@ 0 8 0 1a3d60359dc266bc0ea0bea2ecae3fd5
+@ 0 8 0 0781dbe1f198c7951f1b5eacaa6fae8d
 +       伴生对象是读取变量的途径。
 +       `Environment.editor[Text]` 读取 `EDITOR`：驼峰式的成员名变为约定的大写蛇形变量名（`xdgConfigHome` 即 `XDG_CONFIG_HOME`），而类型参数指明值应解码成什么类型，这通过该名称和类型对应的 `Environment.Variable` 实例完成。
 +       `Environment.Variable` 的伴生对象为知名变量（`home`、`path`、`shell`、XDG 系列变量）提供了以路径为类型的实例，为 `columns` 提供了 `Int` 实例，还为任意名称提供了以 `Text` 或任何 `Decodable in Text` 类型读取的通用回退实例。
 +       不是合法标识符的名称，或者只在运行时才知道的名称，用 `Environment[Text](t"NAME")` 读取。
 
-% 0 1 0 140a588921c01bed09f9bfec5f17f867
-
-@ 0 20 0 073b5c58d21ae31313848e2fd32dd248
-+   entry .apply   按运行时名称读取变量，并解码为所请求的类型
-+       `Environment[Text](t"HOME")` 读取由该文本命名的变量，通过该类型（`Text`，或任何 `Decodable in Text` 的类型）的 `Environment.Variable[Label, T]` 实例完成，若变量未定义则抛出 `Environment.Error`。
-+       它需要作用域中有一个 `Environment`。
-+       这种形式用于直到运行时才知道的名称，或不是标识符的名称；知名变量用成员访问更简单，即 `Environment.home[Text]`。
-+   entry .selectDynamic   成员访问形式：`Environment.xdgConfigHome[Text]` 读取 `XDG_CONFIG_HOME`
-+       任何标识符都是 `Environment` 的成员：驼峰式名称由 `Environment.Variable` 实例的 `defaultName` 转换为大写蛇形（`xdgConfigHome` 转为 `XDG_CONFIG_HOME`，`term` 转为 `TERM`），然后从作用域中的 `Environment` 读取变量，其文本由对应名称和类型参数的实例解码。
-+       变量未定义时，通过作用域中的 `Tactic` 抛出 `Environment.Error`。
-+       类型参数通常是必需的：`Environment.home[Text]`，或 `Environment.home[Path on Linux]`，其中 `Environment.Variable.home` 实例可读取任何 `Instantiable across Paths from Text` 类型的路径。
-+   entry .provided   来自作用域中任意 `Environment.Provider` 的 `Environment`
-+       这是伴生对象中的 given，因此无需导入：只要某个 `Provider`——例如携带其被调用时所处环境的 CLI 调用——是 given，就可以直接召唤 `Environment`。
-+   entry .Provider   携带规范环境的事物，例如 CLI 调用
-
-@ 0 6 0 19ac3cbb7eec910d156f48dc9dd5c104
-+   entry .Variable   一个环境变量如何按其驼峰式标注命名和解码
-+     detail
-+         `Environment.Variable[alias, T]` 是 `Environment.alias[T]` 背后的类型类：对于 `"xdgConfigHome"` 这样的标注，它知道变量的真实名称（`#defaultName`：若实例覆盖了 `#name` 则为 `#name`，否则为大写蛇形的标注），也知道如何将其文本 `#read` 为 `T`。
-
-@ 0 9 0 0234ef1dfb87adc3028e2f190fafd7a7
-+         伴生对象为知名变量提供了实例，每个实例以其标注为键：`home`、`mail`、`shell`、`oldpwd`、`windowid`、`editor`、`pager`、`manpager`、`sshAuthSock`、`xdgDataHome`、`xdgConfigHome`、`xdgBinHome`、`xdgStateHome`、`xdgCacheHome` 和 `xdgRuntimeDir` 读取任何 `Instantiable across Paths from Text` 类型的单个路径；`path`、`xdgDataDirs` 和 `xdgConfigDirs` 读取路径列表，按作用域中 `System` 的 `path.separator` 属性（没有该属性时按 `:`）拆分；`columns` 读取 `Int`；`lang`、`display` 和 `term` 读取 `Text`。
-+         父特质 `Environment.Protovariable` 提供了适用于任意标注的两个回退实例：`generic` 原样读取文本，`decoder` 将其读取为任何 `Decodable in Text` 的类型。
-
-% 0 5 0 18c678740a82e9820c62b2f36a004254
-
-% 0 4 0 0bb1b08e15791a6803b878ce6755885f
-
-@ 0 31 0 08863e8ecdfe5b590fc97a26c89bcca0
-+         程序可以为某个变量声明自己的实例，即一个 given `Environment.Variable["myVar", MyType]`，然后用 `Environment.myVar[MyType]` 读取它。
-+     refer ambience.Environment
-+     refer ambience.Environment.Protovariable
-+     entry .path   `PATH`，作为按平台路径分隔符拆分的路径列表
-+         需要一个 `System` 以取得 `path.separator` 属性，回退为 `:`。
-+     entry .xdgDataDirs   `XDG_DATA_DIRS`，作为路径列表
-+     entry .xdgConfigDirs   `XDG_CONFIG_DIRS`，作为路径列表
-+     entry .xdgDataHome   `XDG_DATA_HOME`，作为路径
-+     entry .xdgConfigHome   `XDG_CONFIG_HOME`，作为路径
-+     entry .xdgBinHome   `XDG_BIN_HOME`，作为路径
-+     entry .xdgStateHome   `XDG_STATE_HOME`，作为路径
-+     entry .xdgCacheHome   `XDG_CACHE_HOME`，作为路径
-+     entry .xdgRuntimeDir   `XDG_RUNTIME_DIR`，作为路径
-+     entry .home   `HOME`，作为路径
-+     entry .mail   `MAIL`，作为路径
-+     entry .shell   `SHELL`，作为路径
-+     entry .oldpwd   `OLDPWD`，作为路径
-+     entry .windowid   `WINDOWID`，作为路径
-+     entry .editor   `EDITOR`，作为路径
-+     entry .pager   `PAGER`，作为路径
-+     entry .manpager   `MANPAGER`，作为路径
-+     entry .sshAuthSock   `SSH_AUTH_SOCK`，作为路径
-+     entry .columns   `COLUMNS`，作为 `Int`
-+     entry .lang   `LANG`，作为文本
-+     entry .display   `DISPLAY`，作为文本
-+     entry .term   `TERM`，作为文本
-+     entry #defaultName   变量的真实名称：若设置了 `#name` 则为它，否则为大写蛇形的标注
-+         `"xdgDataHome"` 变为 `XDG_DATA_HOME`，`"term"` 变为 `TERM`。
-+     entry #name   覆盖推导名称的显式变量名；默认为 `Unset`
-+     entry #read   将变量的文本解码为实例的类型
-
-@ 0 9 0 166cf7c7ba39a533010ede4c52e3e312
-+   entry .Protovariable   适用于任意标注的回退 `Environment.Variable` 实例：作为文本，或作为任何可解码的类型
-+     detail
-+         `Environment.Variable` 伴生对象的父特质，持有适用于每个标注的两个实例，其优先级低于 `Environment.Variable` 自身中的具名实例：因此 `Environment.anything[Text]` 将任意变量读取为文本，而 `Environment.anything[Int]` 用 `Int is Decodable in Text` 实例对其解码。
-+         通常不直接引用。
-+     entry #generic   任意变量，作为其原始文本
-+     entry #decoder   任意变量，解码为 `Decodable in Text` 的类型
-
-@ 0 7 0 0a1a20614b4d5286191f5fcf7a224c06
-+       属性通过 `.properties` 读取，点分名称写成成员路径，末尾是一次应用，其类型参数指明值解码成的类型：`System.properties.user.home[Text]()`、`System.properties.file.separator[Char]()`。
-+       伴生对象的 `System.Property` 实例知道标准属性的类型（`java.home` 和 `user.home` 为路径，`os.arch` 为 `Architecture`，`java.class.version` 为 `Int`），任何其他属性读取为 `Text` 或任何 `Decodable in Text` 的类型。
-+       未定义的属性会抛出 `System.Property.Error`。
-
-% 0 1 0 177527058cccd7cb1ffcc1302e3b247a
-
-@ 0 4 0 0070470d4ca239110f0f1ffe9c302a1e
-+         `System.properties.a.b.c[T]()` 读取属性 `a.b.c`：每次成员访问都给 `System.Property.Access` 增加一段，最后的应用通过该名称和类型对应的 `System.Property` 实例，从作用域中的 `System` 读取属性。
-+         `System.properties[T](t"a.b.c")` 按运行时名称读取属性。
-
-@ 0 6 0 1894e886231bcdd703b36f0643d8df10
-+     entry .apply   按运行时名称读取属性，并解码为所请求的类型
-+         需要一个 `System`，以及该类型的 `System.Property` 实例：`Text`，或任何 `Decodable in Text` 的类型。
-+         若属性未定义则抛出 `System.Property.Error`。
-+     entry .selectDynamic   开始一个点分属性名：`System.properties.user` 是一个 `System.Property.Access["user"]`
-+   entry #apply   按名称取得的属性值，若未定义则为 `Unset`
-+       唯一的抽象方法，给出原始文本。
-+       带类型的读取调用它并解码结果。
-
-@ 0 13 0 17d15028cf7cf92713aa77270414d22d
-+   entry .Property   一个系统属性如何按其点分名称解码为某个类型
-+     detail
-+         `name is System.Property of T` 是 `System.properties.<name>[T]()` 背后的类型类：对于字面量属性名，它知道如何将可选文本 `#read` 为 `T`，也知道属性缺失时该怎么做。
-+         伴生对象为标准 JVM 属性提供了实例，因此每个属性都读取为其自然类型：`java.home`、`user.home` 和 `user.dir` 读取为任何 `Instantiable across Paths from Text` 类型的路径；`file.separator` 和 `path.separator` 读取为 `Char`；`os.arch` 读取为 `Architecture`；`java.class.version` 读取为 `Int`（Java 21 为 `65`）；`java.version`、`java.vendor`、`java.vendor.url`、`java.runtime.version`、`line.separator`、`user.name`、`os.name` 和 `os.version` 读取为 `Text`。
-+         任何其他属性读取为 `Text`（`.generic`）或任何 `Decodable in Text` 的类型（`.decoder`），未定义时各自通过作用域中的 `Tactic` 抛出 `System.Property.Error`。
-
-@ 0 3 0 1b5d4232256739a200f1798d8125573b
-+         具有固定类型的标准实例在属性缺失时会 panic 而不是抛出错误，因为 JVM 总会定义它们；通用实例，以及 `javaRuntimeVersion` 和 `javaClassVersion`，需要一个 `Tactic[System.Property.Error]`。
-
-% 0 5 0 09dde1dd796deddd1ee27c5619d60faa
-
-% 0 4 0 002d7f567c2f732b1eb5f19cb0c83f14
-
-@ 0 44 0 0cf27626a2313f7e0c7046b11d69aa3c
+@ 0 44 0 1a3ba82970a78d291a0424d91c6c36c0
 +         属性名中是 Scala 关键字的部分，例如 `java.class.path` 中的 `class`，要写在反引号中。
 +     refer ambience.System
 +     entry .apply   由作用于属性文本的函数构造 `System.Property` 实例
@@ -155,7 +46,10 @@ jiku 2 language
 +     entry #read   根据属性名，将属性的可选文本解码为实例的类型
 +     entry #Self   属性的名称，作为字面量字符串类型
 
-@ 0 5 0 17f6b139d2c8f20105a427726baf27f9
-+   entry .javaBaseSystem   JVM 的属性，来自 `java.lang.System.getProperty`
-+   entry .emptySystem   不定义任何属性的系统
-+       用于不得依赖其所运行的 JVM 的测试：每次读取都是 `Unset`，因此每次带类型的读取都会抛出 `System.Property.Error`，对于固定类型的标准属性则会 panic。
+@ 0 7 0 139f049c5aaa05470b2098b31b2d8305
++       `TemporaryDirectory` 以 `#directory()` 文本指明一个目录，`#path[T]` 将其实例化为任意路径类型。
++       需要按名称导入的临时目录位于 `temporaryDirectories` 包中：
++       `javaBaseTemporaryDirectory` 读取 JVM 的 `java.io.tmpdir`，`systemTemporaryDirectory` 读取同一属性，
++       但要求作用域中有 `System`，
++       `environmentTemporaryDirectory` 从作用域中的 `Environment` 读取 `TMPDIR`、`TMP` 和 `TEMP` 中的第一个。
++       顶层的 `temporaryDirectory[Path on Linux]` 将作用域中的临时目录解析为某个路径类型。

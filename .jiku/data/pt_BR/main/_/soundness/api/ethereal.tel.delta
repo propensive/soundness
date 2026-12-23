@@ -1,11 +1,9 @@
 jiku 2 language
 
-% 0 1 0 127992ababecaa18090e7da03d12d53f
-
-@ 0 5 0 130d0a45c558aac41f7794496e005583
-+           `accept` é verdadeiro quando um trap respondeu `Signal.Response.Accept`; falso — um
-+           trap que o rejeitou ou adiou, nenhum trap, ou um trap lento demais para responder —
-+           permite que o launcher recorra ao comportamento padrão do sistema operacional para o
-+           sinal.
-+       entry #accept   se a invocação aceitou o sinal
-+     entry .Mode   pede ao launcher que coloque o terminal do cliente em modo canônico ou raw
+@ 0 6 0 0ffa1a4d447db0f61c68b43f2a1f348c
++           Enviado pelo daemon quando a invocação abre `/dev/fd/N`: como documentos `Data` vindos do
++           cliente se o descritor foi aberto para leitura, ou escrevendo os documentos `Data` que o daemon
++           envia se foi aberto para escrita. Não recebe resposta; o stream simplesmente começa. Um
++           descritor que o cliente não anunciou, ou que é aberto de novo enquanto está aberto, é ignorado.
++       entry #stream   o número do descritor
++     entry .Signal   um sinal que o cliente recebeu, ou um evento de controle do console do Windows

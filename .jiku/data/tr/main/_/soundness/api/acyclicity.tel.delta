@@ -1,37 +1,88 @@
 jiku 2 language
 
-@ 0 29 0 0cdafe98d90bd4891815728287b592fe
-+     entry .Reason   işlemin başarısız olma nedeni: `Cyclic` ya da `NodeMissing(node)`
-+         `number` (`NodeMissing` için 1, `Cyclic` için 2) içeren bir enum; her durum, hatanın
-+         iletisinin alıntıladığı bir `Clarification`'dır.
-+     entry .communicable   bir nedeni iletisi olarak gösterir
-+     entry #reason   `Dag.Error.Reason`: `Cyclic` ya da `NodeMissing(node)`
-+   entry .nodal   `Nodal` örneği: bir `Dag`'in düğümleri ve her düğümün ardılları
-+       Companion aracılığıyla örtük kapsamdadır. `nodes`, düğümlerin verildikleri sıradaki halidir;
-+       `successors(n)`, `n`'nin gösterdiği düğümlerdir (çizgenin sahip olmadığı bir düğüm için boş) ve
-+       `has` bir tarama değil, bir eşleme aramasıdır.
-+   entry .bidirectional   `Dysasymptotic.LinearScan` ile kısıtlanan `Bidirectional` örneği
-+       Bir `Dag` yalnızca ileri yönü saklar; bu yüzden öncülleri, her kenarı tarayarak değer başına
-+       bir kez hesaplanan bir devrikten gelir. Bu nedenle örnek, `import dysasymptotics.linearScan` ile onaylanan
-+       bir `Dysasymptotic.LinearScan` alır; genel `predecessors` genişletmesinin bir `Dag` üzerinde
-+       ihtiyaç duyduğu da budur. Dondurulmuş bir `Topology` aynı soruyu bu kısıtlama olmadan
-+       yanıtlar.
-+   entry .topological   bir `Dag`'in döngü barındırmadığını onaylayan işaretleyici
-+       Örtük kapsamdaki `Topological` örneği. Bir `Dag`'i genel genişletmeler aracılığıyla `linearized`,
-+       `reduction`, `traversal` ve `layered` işlemlerine ve
-+       `dendrology` diyagramlarına kabul eden budur.
-+   entry .traversable   düğümlerinin topolojik sıradaki bir koleksiyonu olarak bir `Dag`
-+       `Traversable` örneği; böylece `dag.each`, `dag.fold`, `dag.to[List]` ve koleksiyon sözcük dağarcığının
-+       geri kalanı, düğümleri her düğüm bağımlılıklarından sonra gelecek şekilde görür.
-+   entry .inclusive   `dag.has(node)`: düğümün çizgede olup olmadığı
-+   entry .countable   `dag.size` ve `dag.nil`: kaç düğüm olduğu ve hiç olmayıp olmadığı
-+   entry #map   `dag.map(lambda)`: düğümleri yeniden adlandırır ve bir `Digraph` döndürür
-+       Bir metottur, `Mappable` örneği değildir; çünkü yeni düğümler, çağrının yazıldığı yerde onlar
-+       için bulunan `Discernible` örneğiyle birbirinden ayrılır. İki düğüm tek bir düğüme eşlenebilir;
-+       bu, kenarlarını birleştirir ve bir döngüyü kapatabilir; bu yüzden sonuç,
-+       `acyclic` onu denetleyene kadar bir `Dag` değildir.
+@ 0 4 0 1b34432b7d165acf0c81648966ac171e
++     Her kenar bir **bağımlılık** olarak okunur: `a -> b`, `a`'nın `b`'ye bağımlı olduğu anlamına gelir; dolayısıyla bir düğümün
++     `successors`'ı onun bağımlılıkları, `predecessors`'ı ona bağımlı olanlar, `sources` ise
++     hiçbir şeye bağımlı olmayan düğümler (bir derlemenin başladığı yer), `sinks` de hiçbir şeyin
++     bağımlı olmadığı düğümlerdir. Topolojik bir sıralama her düğümü bağımlılıklarından *sonra* listeler.
 
-@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 8 0 1e24884446f89e5b1dc82c916e01b72b
++     Bir `Dag` ya da `Digraph` yalnızca ileri yönü saklar; bu nedenle bir düğümün öncüllerini bulmak
++     her kenarın taranmasını gerektirir. Buna ihtiyaç duyan işlemler — `predecessors`, `ancestors`, `lineage`,
++     `bypass`, `bypassAll` ve `-` — `Dysasymptotic.LinearScan` ile kısıtlanmıştır ve
++     `import dysasymptotics.linearScan` ile onaylanır; sınırlı bir düğüm seçimi için tüm eşlemeyi yeniden kuran `subgraph`
++     ise `Dysasymptotic.LinearSize` ile kısıtlanmıştır (`import dysasymptotics.linearSize`).
++     Tek bir kenarın ya da düğümün düzenlemeleri (`add`, `+`, `including` ve `remove`) çizgeyi kopyalar ve
++     `Dysasymptotic.LinearEdit` ile kısıtlanmıştır (`import dysasymptotics.linearEdit`). Bir `Topology`
++     yerinde düzenlenir ve dondurulduğunda her iki yönü de saklar; bu yüzden hiçbirine ihtiyaç duymaz.
+
+% 5 1 0 15e17d61666907f811b3e11b1b13bd95
+
+@ 0 8 0 045b2c7485cb6ad019e3796b8db46e08
++         `↯/s.72.1` hatası, _DAG işlemi `reason` nedeniyle başarısız oldu_; neden, bunun içinde
++         numaralandırılır. `Reason.Cyclic` (`↯/s.72.1.2`, _çizge bir döngü içeriyor_) denetimli
++         `Dag(…)` fabrikaları, herhangi bir çizgede `acyclic`, hedefi kaynağına zaten erişen bir kenar için `Dag#add`
++         ve aynı şekilde `Topology#add` tarafından bildirilir; düzenlenen çizge
++         değişmeden kalır. `Reason.NodeMissing(node)` (`↯/s.72.1.1`, _`node` düğümü çizgede
++         bulunmuyor_), çizgenin sahip olmadığı bir düğüm için `reachable`, `descendants`, `ancestors` ve `lineage`
++         tarafından bildirilir — bir `Dag`, bir `Digraph` üzerinde ve genel genişletme aracılığıyla aynı şekilde —
++         ve düğüm `toString` ile gösterilir.
+
+@ 0 13 0 0d1c95d82b2744f01fecc447cdd7e0d7
++   entry #thaw   bu çizgenin düğümlerini ve kenarlarını tutan, düzenlenebilir bir `Topology[node]^`
++       `Topology(dag)` ile aynıdır: `add`, `remove` ve `bypass` ile yerinde düzenlenen,
++       `Dag(topology)` ya da `Topology.freeze` ile bir `Dag` olarak geri verilen, yeni ve münhasıran sahip olunan bir
++       topoloji. Çok sayıda düzenleme için doğru biçimdir; orada her biri yaklaşık bir mikrosaniye tutar,
++       `Dag#add`'in erişim boyutundaki denetimine karşılık.
++   entry #including   yoksa, kenarsız bir düğüm eklenmiş çizge
++       `Dysasymptotic.LinearEdit` gerektirir.
++   entry #add   `from -> to` kenarı eklenmiş çizge; bir döngüyü kapatacaksa `Dag.Error` bildirir
++       `from`, `to`'ya bağımlıdır. Bir kenarın döngü kapatmasının tek yolu `to`'nun zaten
++       `from`'a erişmesidir (ya da `from == to`); bu, `to`'nun erişim alanında bir aramayla denetlenir — yani maliyet
++       o erişim alanının boyutudur. Ardından çizge kopyalanır; bu, `Dysasymptotic.LinearEdit`
++       (`import dysasymptotics.linearEdit`) gerektirir. Yeni bir hedef düğüm olur. Sonuç bir `Dag`'dir;
++       `+`, bir `Digraph` döndüren denetimsiz biçimdir.
+
+% 5 1 0 155b5a866342eeaa05e1b6b66b516605
+
+@ 0 17 0 0be8cec8f78634200978856a80feb2e1
++   entry #+   `dag + (from -> to)`: denetimsiz olarak eklenen kenar, bir `Digraph` olarak
++       Sonuç bir döngü içerebilir; bu yüzden bir `Digraph`'tır; `acyclic` onu denetleyerek yeniden bir `Dag`'e dönüştürür
++       ve varsa `cycle` tanığı gösterir. `add` denetimli biçimdir.
++       `Dysasymptotic.LinearEdit` gerektirir.
++   entry #++   `dag ++ other`: iki çizgenin düğümlerinin ve kenarlarının birleşimi, bir `Digraph` olarak
++       İki döngüsüz çizge birleşerek döngülü bir çizge oluşturabilir; bu yüzden sonuç bir `Digraph`'tır.
++   entry #remove   `from -> to` kenarı kaldırılmış, her iki düğümü korunmuş çizge
++       Kenar yoksa çizge değişmez. Bir kenarı kaldırmak döngü oluşturamaz; bu yüzden
++       sonuç bir `Dag`'dir. `Dysasymptotic.LinearEdit` gerektirir.
++   entry #-   `dag - node`: düğüm ve her iki ucundaki her kenar atılır
++       `Dysasymptotic.LinearScan` (`import dysasymptotics.linearScan`) gerektirir, çünkü düğümü
++       gösteren kenarlar devrik aracılığıyla bulunur. Düğüme bağımlı olanlar
++       bu bağımlılığı kaybeder ve başka bir bağımlılık kazanmaz; onları yeniden yönlendiren biçim `bypass`'tır.
++   entry #bypass   düğüm atılır; ona bağımlı olanların her biri onun bağımlılıklarının her birine yeniden yönlendirilir
++       Düğümden geçen her yol korunur: her öncül, her ardılı doğrudan bir
++       bağımlılık olarak kazanır. Bu bir döngü oluşturamaz, çünkü her öncül her ardıla
++       zaten düğüm aracılığıyla erişiyordu. `Dysasymptotic.LinearScan` gerektirir.
+
+@ 0 14 0 17ce89a9811243651e78c4e8e7799cde
++   entry #layered   çizim için katmanlara yerleştirilmiş çizge, bir `Layering` olarak
++       Her düğüm bir katmana atanır; bağımlılıklar bağımlılarının üstünde yer alır ve her katman,
++       onu komşularına bağlayan bağlantılar arasındaki kesişimleri azaltacak şekilde sıralanır — GraphViz'in `dot`'unun çizdiği gibi,
++       Sugiyama'nın katmanlı yaklaşımı. Katmanı kapsamdaki `Ranking` belirler:
++       companion varsayılanı `Ranking.LongestPath`, her düğümü en derin bağımlılığının bir katman
++       altına yerleştirir; `import rankings.balancedRanking`, bağımlısı olan her düğümü en sığ bağımlısının
++       hemen üstündeki katmana çeker. `dendrology`'nin `LayeredDagDiagram`'ı sonucu
++       çizer.
++   entry #traversal   her düğüm için, bağımlılıklarının değerlerinden hesaplanan bir değer
++       `dag.traversal[result]((dependencyValues, node) => …)` düğümleri topolojik sırada
++       ziyaret eder; böylece her lambda çağrısı, düğümün ardıllarının önceden hesaplanmış değerlerini bir
++       `Set` olarak görür ve her düğümden değerine bir `Map` döndürür. Bir bağımlılık çizgesi üzerindeki
++       işlerin çoğunun biçimi budur — bir derlemenin maliyetleri, yayılan bir kısıt, biriken
++       geçişli bir küme — elle yazılmış özyineleme ya da ziyaret kümesi muhasebesi olmadan.
+
+@ 0 55 0 167fb3b3a887be45087051f9ab6f9daf
 +   entry .apply   kenarlardan, ardıllarıyla birlikte düğümlerden, bir düğüm kümesi ve bir fonksiyondan ya da bir `Map`'ten bir `Digraph`
 +       `Dag.apply` ile aynı dört biçim, döngü denetimi ve hata olmadan: kenarlardan `Digraph(a -> b,
 +       …)` (her iki uç da ilk görünme sırasıyla düğüm olur), her düğümden ardıllarıyla birlikte `Digraph(a ->
@@ -57,11 +108,14 @@ jiku 2 language
 +   entry #digraph   bu çizgenin kendisi
 +       Böylece `Dag`/`Digraph` yüzeyine karşı yazılmış kod, ikisinden de `Digraph`'ını isteyebilir.
 +   entry #including   yoksa, kenarsız bir düğüm eklenmiş çizge
++       `Dysasymptotic.LinearEdit` gerektirir.
 +   entry #add   `from -> to` kenarı denetimsiz olarak eklenmiş çizge
-+       Yeni bir hedef düğüm olur. `+` kenarı bir çift olarak alır.
++       Yeni bir hedef düğüm olur. `+` kenarı bir çift olarak alır. `Dysasymptotic.LinearEdit` gerektirir.
 +   entry #+   `graph + (from -> to)`: eklenen kenar
++       `Dysasymptotic.LinearEdit` gerektirir.
 +   entry #++   `graph ++ other`: iki çizgenin düğümlerinin ve kenarlarının birleşimi
 +   entry #remove   `from -> to` kenarı kaldırılmış, her iki düğümü korunmuş çizge
++       `Dysasymptotic.LinearEdit` gerektirir.
 +   entry #-   `graph - node`: düğüm ve her iki ucundaki her kenar atılır
 +       `Dysasymptotic.LinearScan` gerektirir.
 +   entry #bypass   düğüm atılır; öncüllerinin her biri ardıllarının her birine yeniden yönlendirilir
@@ -85,7 +139,7 @@ jiku 2 language
 +   entry #acyclic   tek denetimden sonra bir `Dag` olarak çizge; bir döngü varsa `Dag.Error` bildirir
 +       O(n + e), bir kez: döndürdüğü `Dag` bir daha asla denetlemez.
 
-@ 0 48 0 17e4593843e884310e7c30eb8e74e332
+@ 0 48 0 036d264b845a79a01a1be94fa750db37
 +   entry .countable   `frozen.size` ve `frozen.nil`
 +   entry .grown   daha büyük bir diziye kopyalanan bir `Int` dizisi; gerçekleştirimin bir yardımcısı
 +       Doğrudan kullanım için değildir. Büyütme yardımcıları sınıfta değil companion'da yer alır; böylece
@@ -134,3 +188,38 @@ jiku 2 language
 +       Ters çevrilmiş sıra, ters çevrilmiş kenarlar için geçerli bir sıradır; bu yüzden kopya yeniden
 +       sıralama gerektirmez; `frozen.invert.linearized`, `frozen.linearized.reverse`'tür.
 +   entry #snapshot   tanıtıcıdan vazgeçmeden, geçerli çizgenin kalıcı bir `Dag`'i
+
+@ 0 7 0 102d97f531338e2c11ff450bf964fe07
++       `graph is Bidirectional by node`, çizgenin bir düğümü *gösteren* düğümleri — bağımlılık okumasıyla
++       ona bağımlı olanları — her kenarı taramadan yanıtlayabildiğini söyler. Dondurulmuş bir
++       `Topology` ve bir `Hasse` her iki yönü de saklar ve kısıtlamasız örneklere sahiptir. Bir `Dag` ya da
++       `Digraph` yalnızca ileri yönü saklar ve örneği
++       `Dysasymptotic.LinearScan` ile kısıtlanmıştır: orada tek bir düğümün öncüllerini bulmak her kenarın
++       devriğini almak demektir; bu, sorunun kapsamı dışında bir maliyettir ve `import dysasymptotics.linearScan`
++       bir programı bunu onaylamaya zorlar. Paket düzeyindeki `predecessors` genişletmesi bu örneğe ihtiyaç duyar.
+
+@ 0 10 0 17b70428c7fa6a7a1b42ff3669b27ed4
++       `Dag#layered`'ın (ve herhangi bir `Topological` çizgedeki `layered` genişletmesinin) sonucu.
++       Her düğüm bir katmana atanır — `Ranking.LongestPath` ile en derin bağımlılığının bir katman
++       altına, böylece kaynaklar 0. katmanı paylaşır; ya da `import
++       rankings.balancedRanking` ile en sığ bağımlısının hemen üstündeki katmana çekilerek — ve
++       birden fazla katmana yayılan bir kenar aradaki her katmanda bir `Layering.Vertex.Virtual`'dan
++       geçer; böylece sonuçtaki her bağlantı bitişik katmanları birleştirir. Ardından her
++       katmanın köşeleri, onu komşularına bağlayan bağlantılar arasındaki kesişimleri azaltacak
++       şekilde, ağırlıklı medyan taramaları ile bitişik yer değiştirmeler dönüşümlü uygulanarak, en fazla
++       yirmi dört tarama boyunca ya da çizim düzlemsel olana kadar sıralanır — GraphViz'in
++       `dot`'unun çizdiği gibi, Sugiyama yöntemi.
+
+@ 0 7 0 16adf391857b685e00ebbd640ecf0a26
++       `Dag#layered`, `layered` genişletmesi ve `dendrology`'nin `LayeredDagDiagram`'ı tarafından
++       bağlamsal değer olarak alınan bir enum. `LongestPath` her düğümü en derin bağımlılığının bir katman
++       altına yerleştirir; böylece hiçbir şeye bağımlı olmayan her düğüm 0. katmanı paylaşır. `Balanced` bundan
++       başlar ve ardından bağımlısı olan her düğümü en sığ bağımlısının hemen üstündeki katmana
++       çeker; bu da yalnızca derindeki bir şeyi besleyen bir kaynaktan çıkan uzun kenarı kısaltır.
++       Companion'ın `default`'u `LongestPath`'tir; `import
++       rankings.balancedRanking` ona üstün gelir.
+
+@ 0 3 0 09cee5138aa42778002f813ddadb925f
++       İçe aktarma olmadan `deep.layered.rank(5)` 0'dır.
++   entry .longestPathRanking   `Ranking.LongestPath`: her düğüm en derin bağımlılığının bir katman altında
++   entry .balancedRanking   `Ranking.Balanced`: bağımlısı olan her düğüm en sığ bağımlısının hemen üstündeki katmana çekilir

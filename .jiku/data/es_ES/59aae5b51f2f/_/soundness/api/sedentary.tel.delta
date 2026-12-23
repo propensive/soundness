@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
++         Error `↯/s.10.1`: _unable to run benchmarks because `reason`_. Lo lanza un `BenchmarkDevice`
++         cuando falla la copia del JAR preparado al dispositivo, el arranque de la JVM de medición o
++         la eliminación del JAR, o cuando la JVM de medición termina con un estado distinto de cero.
++         `Bench`, `Stress` y `Profile` lo convierten en el `Rig.Error` de superlunary, con el motivo
++         `Staging` o `Invocation` y el mensaje de este error como su `detail`, así que una suite ve
++         un `Rig.Error` que dice qué falló.
+
+@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
++         El `reason` es un `Bench.Error.Reason`, cuyo número completa el código de error:
++         `Input(detail)` (1), cuando la entrada preparada no pudo escribirse en su archivo;
++         `Launch(command, detail)` (2), cuando `java`, `ssh` o `scp` no pudo arrancarse, con el
++         motivo que da el sistema operativo; y `Exit(command, status, output)` (3), cuando terminó
++         con un estado distinto de cero, con el final de lo que escribió. La salida de error estándar
++         de la JVM de medición no está en `output`: se hereda, y aparece a medida que se escribe.
++   entry #heap   el tamaño fijo del heap de la JVM de medición, como texto de `-Xmx`, o `Unset` para `1g`
++   entry #cpus   cuántos procesadores puede usar la JVM de medición, o `Unset` para todos
++   entry #gc   el recolector de la JVM de medición, como en `-XX:+Use<gc>GC`, o `Unset` para `Serial`
++   entry #Result   el tipo de resultado de una invocación preparada: la propia salida
++   entry #Form   la forma en que viajan las entradas y salidas preparadas: `Text`
++   entry #Target   lo que produce la preparación: la `Path on Linux` del JAR desplegado
++   entry #Transport   cómo se codifican los valores insertados para la JVM de medición: `Json`
++   entry #apply   nombra y configura un benchmark, devolviendo un `Bench.Plan` que aplicar a un cuerpo
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       La entrada preparada llega a la JVM en un archivo temporal, que se borra cuando la JVM
++       termina, y no en su línea de comandos, así que un cuerpo puede insertar un valor de cualquier
++       tamaño. Un `NetworkDevice` copia ese archivo al host con `scp` y lo elimina después. Un límite
++       de `cpus` es orientativo en macOS, que no tiene equivalente de `taskset`.

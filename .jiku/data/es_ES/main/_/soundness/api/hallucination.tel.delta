@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 11 0 0f94398b6f18ebc811c165d8a54b5e33
++       El resultado de la sobrecarga que reconoce es un `Raster` simple, sin fantasma de forma: el
++       formato es un hecho de tiempo de ejecución, así que hay que darle uno al ráster con
++       `to[Png]` antes de escribirlo.
++   entry .streamable   escribe un `Raster in <format>` como los bytes del formato, con `raster.read[Data]`
++       El given que hace `Streamable by Data` a un ráster con fantasma de forma: leer un `Raster in Png`
++       como `Data` lo codifica mediante el códec de `Png`, y el mismo ráster leído mediante `to[Jpeg]`
++       se codifica como JPEG. Necesita un `<format> is Rasterizable` en el ámbito, que proporciona el
++       compañero de cada formato, así que no hace falta ninguna importación; un ráster sin fantasma de
++       forma no se puede escribir hasta que `to[Format]` le da uno. La forma codificada es de color
++       verdadero de 8 bits, con alfa donde lo llevan tanto la disposición del ráster como el formato
++       (`Rasterizable#alpha`); JPEG y BMP descartan el alfa, y GIF cuantiza a una paleta de 256 colores.
+
+@ 0 25 0 1cd1dfc13482d79b02c20525d99d9745
++   entry #name   el nombre del formato, tal como lo conoce `javax.imageio`: `PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`
++       Se usa en el mensaje de `Raster.Error` y, en la JVM, para seleccionar el lector y el
++       escritor de `javax.imageio`.
++   entry #mediaType   el tipo de medio del formato: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/bmp`
++       Aquello como lo que se sirve un `Raster in <format>` cuando es un cuerpo HTTP.
++   entry #alpha   si la forma codificada puede llevar un canal alfa
++       `true` para PNG, GIF y WebP; `false` para JPEG y BMP, cuyos codificadores descartan el alfa
++       de un ráster. Un formato que puede llevar alfa solo lo escribe cuando la disposición del
++       ráster también tiene un canal alfa.
++   entry #decode   decodifica bytes de este formato a un `Raster`, lanzando `Raster.Error` si falla
++       La entrada directa al códec: los bytes de la imagen entera a un ráster con una disposición `Rgb` o
++       `Rgba` de ocho bits. Necesita una `Tactic[Raster.Error]`. `data.read[Raster in Png]` es la manera
++       habitual de llegar a él; `#read` es lo mismo para cualquier fuente que se pueda transmitir como flujo.
++   entry #encode   codifica un ráster, sea cual sea su disposición, como los bytes de este formato
++       Todo ráster se reescala a color verdadero de ocho bits al salir, con alfa donde lo tienen
++       tanto el formato como la disposición. `raster.to[Png].read[Data]` es la manera habitual de
++       llegar a él.
++   entry #sniff   si los datos empiezan con los bytes mágicos de este formato
++       Lee solo los primeros bytes, y no decodifica: `Png().sniff(jpegBytes)` es `false` y
++       `Png().sniff(truncatedPng)` puede ser `true`. `Raster.Formats#recognise` pregunta a cada
++       candidato por turno.
++   entry #read   lee cualquier fuente que se pueda transmitir como flujo como un `Raster in <this format>`
++       `Png().read(file)`, para cualquier fuente `Streamable by Data`, la lee entera y la decodifica
++       con `#decode`, tipando el resultado como `Raster in Png`. Necesita una `Tactic[Raster.Error]`.
++       El given `Raster.aggregable` llama a este método para `source.read[Raster in Png]`.
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       En la JVM, `hallucination.png` decodifica y codifica mediante `javax.imageio`. En Scala.js
++       y WASI usa su códec en Scala puro, sobre el `Zlib` de pneumatic: la decodificación cubre
++       todos los fragmentos críticos y tipos de color (escala de grises, color verdadero, paleta,
++       con y sin alfa), profundidades de bits de 1 a 16 (las muestras de dieciséis bits se reducen
++       a su byte alto), los cinco filtros, la transparencia `tRNS` y el entrelazado Adam7, y
++       verifica el CRC de cada fragmento, lanzando `Raster.Error` con el motivo `BadCrc` si no
++       coincide; la codificación escribe color verdadero de ocho bits, con alfa cuando la
++       disposición del ráster lo tiene, eligiendo el filtro de cada línea de barrido por la menor
++       suma de diferencias absolutas. Las dos implementaciones coinciden píxel a píxel.

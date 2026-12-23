@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 18f8f0734d40b4fc17f80569f7782d46
++ Dimunculkan pada waktu kompilasi oleh makro `functor` milik Mercator ketika tidak ada instans
++ `Identity` yang dapat di-summon untuk tipe tersebut.

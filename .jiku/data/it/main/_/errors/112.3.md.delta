@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 049930c92a1d72e002c221a428192958
++ Sollevato a tempo di compilazione dalla macro `rpc` di Obligatory quando non è disponibile alcuna
++ istanza contestuale di `Probate`.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 02d4ffeec48f4f99071a13d83c9dd265
++ Dimunculkan pada waktu kompilasi oleh makro `simd` milik Phalanx ketika elemen koleksi-koleksi
++ sebuah loop bertipe yang tidak memiliki instruksi vektor, tidak semuanya bertipe sama, atau
++ dikenai operasi yang tidak dimiliki tipenya.

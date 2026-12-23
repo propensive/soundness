@@ -1,38 +1,30 @@
 jiku 2 language
 
-! ## What is tracked
-!
-! The work that remains is a list of items. Each has a permanent identifier, which is never reused,
-! and a horizon. *Near* is the work in hand. *Mid* is what the near work makes possible. *Long*
-! approaches the theme's end state. A horizon is an order, not a date.
-!
-! Each item has a criterion that can be run or observed, a measured starting point, and a status.
-! These are recorded in
-! [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), together
-! with the items already finished. The tables below list only what is open.
-!
-! Total foundations:
-!
-! ```tabular
-! column  Item
-! column  Goal
-! column  Horizon
-! row  `core-7`  an indexed sequence of the platform's own, with a mutable form that is frozen without a copy  near
-! row  `core-1`  sorted collections of the platform's own  near
-! row  `core-8`  queues, bit sets, and tables keyed by identity or held weakly  near to mid
-! row  `core-9`  one cell shares any mutable collection between threads, and no concurrent collection of the standard libraries is used  near to mid
-! row  `core-10`  no collection is slower than the standard one it replaces  near to mid
-! row  `core-3`  no library uses a Scala or Java collection, except at a boundary  near to mid
-! row  `core-4`  an index into a collection cannot be out of range  mid
-! row  `core-5`  nothing shaped by Java appears in a trace, a value or a type name  mid to long
-! row  `core-6`  an audit proves that no exported operation is partial  long
+@ 0 17 0 1efa1a57dde7f0600b6089e08aeb5d05
++ column  Projekt
++ column  Rolle
++ column  Heute
++ row  Soundness  die Bibliotheken: 149 an der Zahl, von Collections und Text bis zu HTTP, Kryptografie und PDF  alle ein bis zwei Wochen veröffentlicht; jedes Release ist signiert und attestiert
++ row  Proscala  der Compiler: Scala 3 mit etwa hundert Patches, die meisten davon für das Capture-Checking  baut jedes Soundness-Release und wird für jede Scala-Version ab 3.9 veröffentlicht
++ row  TEL  die Konfigurations- und Datensprache  spezifiziert, mit Implementierungen in Scala und Rust; jedes Werkzeug wird damit konfiguriert
++ row  Pyrocosm  das Framework, das die Werkzeuge teilen: ein Oberflächenmodell für Terminal und Web, gemeinsame Befehle, Fehlercodes  von jedem der unten genannten Werkzeuge verwendet
++ row  Flare  der Linter und der Zensus unsicherer Konstrukte  prüft jede Soundness-Bibliothek beim Kompilieren
++ row  Fume  der Test- und Benchmark-Runner  führt jeden Soundness-Test aus, mit Abdeckung, einem Web-Dashboard und entfernten Läufen
++ row  Flame  die REPL, im Terminal und im Browser  führt jedes Beispiel in den Tutorials aus
++ row  Fuel  Dokumentation: Tutorials, API-Seiten, Präsentationen  baut diese Website
++ row  Jiku  der Speicher, der ein Dokument in jeder Sprache und bei jedem Release vorhält  hält diese Dokumentation auf Englisch und in zwölf Übersetzungen
++ row  Xek  verpackt eine Anwendung als einzelne ausführbare Datei für jede Plattform  liefert jedes Werkzeug hier aus
++ row  Crux  löst Bibliotheken auf, die als signierte Releases veröffentlicht sind, ohne zentrales Repository  so werden Soundness und die davon abhängigen Projekte heute aufgelöst
++ row  Lira  das Bibliotheksarchiv: eine Datei mit jeder kompilierten Form eines Release und die Regeln dafür, was womit kompatibel ist  das Format ist implementiert, und seine Dateien lassen sich signieren und überprüfen; die Veröffentlichung läuft noch nicht
++ row  Fury  das Build-Werkzeug  validiert einen Build und koordiniert Maschinen; bauen kann es noch nicht
++ row  Fever  der Compiler-Dienst für Fury und für Editoren  führt Skripte aus; ein Projekt kompilieren kann es noch nicht
+
 @ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
 + ## Was verfolgt wird
 +
-+ Die verbleibende Arbeit ist eine Liste von Punkten. Jeder hat einen dauerhaften Bezeichner, der nie
-+ wiederverwendet wird, und einen Horizont. *Nah* ist die Arbeit, die gerade läuft. *Mittel* ist,
-+ was die nahe Arbeit möglich macht. *Fern* nähert sich dem Endzustand des Themas. Ein Horizont ist
-+ eine Reihenfolge, kein Termin.
++ Die verbleibende Arbeit ist eine Liste von Punkten. Jeder hat einen dauerhaften Bezeichner, der nie wiederverwendet
++ wird, und einen Horizont. *Nah* ist die Arbeit, die gerade läuft. *Mittel* ist, was die nahe Arbeit möglich
++ macht. *Fern* nähert sich dem Endzustand des Themas. Ein Horizont ist eine Reihenfolge, kein Termin.
 +
 + Jeder Punkt hat ein Kriterium, das sich ausführen oder beobachten lässt, einen gemessenen
 + Ausgangswert und einen Status. Diese sind in
@@ -47,28 +39,10 @@ jiku 2 language
 + column  Horizont
 + row  `core-7`  eine indizierte Sequenz der Plattform selbst, mit einer veränderlichen Form, die ohne Kopie eingefroren wird  nah
 + row  `core-1`  sortierte Collections der Plattform selbst  nah
-+ row  `core-8`  Warteschlangen, Bitmengen und Tabellen, die nach Identität geschlüsselt oder schwach gehalten sind  nah bis mittel
++ row  `core-8`  die Warteschlange, der Heap, Bitmengen und schwach gehaltene Tabellen  nah bis mittel
 + row  `core-9`  eine Zelle teilt jede veränderliche Collection zwischen Threads, und keine nebenläufige Collection der Standardbibliotheken wird verwendet  nah bis mittel
 + row  `core-10`  keine Collection ist langsamer als die Standard-Collection, die sie ersetzt  nah bis mittel
 + row  `core-3`  keine Bibliothek verwendet eine Scala- oder Java-Collection, außer an einer Grenze  nah bis mittel
 + row  `core-4`  ein Index in eine Collection kann nicht außerhalb des Bereichs liegen  mittel
 + row  `core-5`  nichts Java-Förmiges erscheint in einem Trace, einem Wert oder einem Typnamen  mittel bis fern
 + row  `core-6`  ein Audit beweist, dass keine exportierte Operation partiell ist  fern
-
-@ 0 16 0 033d26f780f83b3d0a1775bf515d6198
-+ ```tabular
-+ column  Bedingung
-+ column  Punkte
-+ row  Keine Bibliothek verwendet eine Collection der Standardbibliotheken von Scala oder Java, außer an einer Grenze, und keine der Plattform selbst ist langsamer als die, die sie ersetzt  `core-3`, `core-10`
-+ row  In keiner Bibliothek bleibt ein Notausgang aus dem Capture- oder Separation-Checking  `safety-4`
-+ row  Die Plattformtabelle wird vom Build durchgesetzt, jeder Ausschluss darin hat einen Grund, und mit jedem Release wird eine Android-Anwendung gebaut und signiert  `plat-2`, `plat-3`
-+ row  Das Inventar der zu überdenkenden Namen ist leer  `api-5`
-+ row  Jeder Fehler hat einen Code und eine Seite  `doc-1`
-+ row  API-Dokumentation wird für jede Bibliothek veröffentlicht  `doc-5`
-+ row  Fury baut Soundness, und das Ergebnis ist identisch mit dem heutigen Build  `tool-4`
-+ row  Der Language Server besteht eine geskriptete Bearbeitungssitzung  `tool-3`
-+ row  Jede inkompatible Änderung in zehn aufeinanderfolgenden Releases kam mit Migrationsanweisungen, die ein Agent anwenden kann  `dist-2`
-+ row  Jedes Release wird als attestierte Lira-Archive veröffentlicht  `dist-7`
-+ row  TOML wird unterstützt  `brd-2`
-+ row  Ein Agent, der nur die Dokumentation liest, bringt ein neues Projekt von nichts zu einer getesteten und bereitgestellten Webanwendung für die JVM und den Browser, nur mit den Werkzeugen des Ökosystems  `doc-8`
-+ ```

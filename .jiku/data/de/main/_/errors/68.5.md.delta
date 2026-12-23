@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 002ed1a80aa81e4b1214621031edcd59
++ Wird zur Kompilierzeit vom Makro `parse` von Nomenclature ausgelöst, wenn auf die Einschränkung
++ auf Typebene nicht zugegriffen werden kann.
+
+@ 0 2 0 04a6b2215126614e1741f7c8238a6f8f
++ Die Meldung ist absichtlich allgemein gehalten: Das Makro konnte den Einschränkungsausdruck zur
++ Kompilierzeit nicht lesen.

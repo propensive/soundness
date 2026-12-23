@@ -1,6 +1,11 @@
 jiku 2 language
 
-@ 0 3 0 09459bea050a67880e45d003b9d2f664
-+ valores `Subcompiler.Diagnostic` correspondentes. A verificação de tipos então vê apenas essas
-+ construções, e nunca o código erróneo, então o build tem sucesso, desde que nada fora de um bloco
-+ `demilitarize` esteja errado.
+@ 0 4 0 1069580c569484240ba8ad5c9efc4a40
++ removido e um elemento que foi acrescentado são *semelhantes*: um ator com o mesmo papel mas um nome
++ diferente, ou um registo com o mesmo identificador e um campo alterado. Quando são, os dois são
++ mostrados como uma única substituição, decomposta até ao campo que mudou, e não como duas entradas
++ sem relação que o leitor precisa de emparelhar.
+
+@ 0 2 0 0b962ece0763a424002861592995dbde
++ Um erro numa fase inicial do compilador pode impedir que as
++ fases posteriores sejam executadas, então erros que teriam vindo dessas fases ficam sem captura na primeira

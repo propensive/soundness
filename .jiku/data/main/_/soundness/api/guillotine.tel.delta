@@ -1,3 +1,27 @@
 jiku 2 release
 
-% 0 1 0 0b59b9617adac9e40cb39641d1728443
+@ 0 1 0 0703e3a070cd7bc01df54db665f0e019
++ info   external processes as typed values: commands checked at compiletime, run, piped and read as types
+
+@ 0 3 0 1c9584625b607dec095d200164333152
++     (a `Path`, a URL) as its encoding — and a type with none is a compile error, _a `T` cannot be
++     substituted into a command: its type needs an instance of `Parameterizable`_. The selection of a
++     `val` member of an enclosing class (`$config.host`) cannot be substituted; bind it to a local first.
+
+@ 0 1 0 0ee5b3b3dd806631087f4926fc62b8b6
++             val todos: Int = (sh"cat $file" | sh"grep -c TODO").exec[Text]().trim.as[Int]
+
+@ 0 1 0 1533e498b359e04e0ef34dfe9462c6bb
++       type the caller asks for. All are `erased`: no instance exists at runtime, and the
+
+@ 0 1 0 0195a344c033f77e05d11b9d6249e7a2
++       compiletime, to check the literal, and the generated code runs at runtime, to
+
+@ 0 1 0 12b2125462ee34ab187745dba6e48935
++         immediately before a substitution_. At runtime, the literal having already been
+
+@ 0 1 0 17e52b46fa3cc7da149664ce1af63540
++     entry .skip   advances past a substitution at compiletime, when its value is not yet known
+
+@ 0 1 0 07a713764b50b7361aab1ec9e150d940
++   entry .sh   the macro: parses the literal parts at compiletime, positions errors, and splices the runtime parse

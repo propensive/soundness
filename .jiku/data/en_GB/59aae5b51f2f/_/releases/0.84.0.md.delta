@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0e4112fd6a54ed6d0f881c4ce691e4a7
++ - Every language with a two-letter code is defined, 184 of them, imported by name from `languages`, and a `Locale` of any set of them is decodable, raising `Locale.Error` for a code which is not among them, in [internationalisation](../soundness/modules/internationalization.md). ([#2831](https://github.com/propensive/soundness/pull/2831))

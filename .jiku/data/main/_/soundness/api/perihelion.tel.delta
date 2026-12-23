@@ -1,5 +1,18 @@
 jiku 2 release
 
+@ 0 1 0 022a7d1420b1f537071f6efceee7cbc6
++     and `Reader` are members of `Websocket`: `Websocket.Channel` and `Websocket.Reader`.
+
+@ 0 1 0 1b690c6cc421d9670e5a0b33d26eb32b
++         Under `import soundness.*` it is written `Websocket.Channel`.
+
+@ 0 2 0 1caa2198458d32bf0001c9477ff7432a
++         client its first frame before any read blocks. Under `import soundness.*` it is
++         written `Websocket.Reader`.
+
+@ 0 1 0 041a200e1ecb3a9f0a6982a48233ab5e
++         Websocket.Reader(spring, Websocket.Channel()).messages.to[List]
+
 @ 2 0 0 0b4f6671c2d632db0ae8cd24d25f77f1
 +   entry .Sessional   lends a connected `Websocket.Connection` to a scope: `url.session { connection ?=> … }`
 +     detail

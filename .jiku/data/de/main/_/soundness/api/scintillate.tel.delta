@@ -1,95 +1,13 @@
 jiku 2 language
 
-@ 0 8 0 0f5bdfdff041791a11b7d9771af320ca
-+     `handle` bindet den Port und gibt einen `Service` zurück, dessen `cancel()` den Server
-+     stoppt und dessen `port` der gebundene ist (die Wahl des Systems, wenn `0` angefordert
-+     wurde). Der Server läuft auf Aufgaben des umschließenden `supervise`, sodass der Block so
-+     lange dauert wie der Server, und er benötigt einen `Monitor`, ein `Probate`, ein
-+     `Httpd.Event is Loggable` (etwa `logging.silentLogging`), einen `Tactic[Httpd.Error]` für
-+     einen Port, der nicht gebunden werden kann, und eine `Httpd.ErrorPage` für einen
-+     Handler, der eine Ausnahme wirft. Innerhalb eines Handlers ist `request` die gerade
-+     bediente `Http.Connection` — ihre Methode, ihr Ziel, ihre Header, Cookies und ihr Body —,
-+     und `cookie`, `basicAuth` und `as[Multipart]` lesen aus ihr.
+@ 0 1 0 1fe9dff7fb35afd70c19f43d5d9d03da
++     Die zwei Komponenten:
 
-@ 0 6 0 0f778a9e296ae0c912a45a1394d49520
-+       `Http2Session`, die Response-Hüllen `Redirect`, `NotFound`, `NoCache` und
-+       `Unfulfilled`, `Acceptable`, `Httpd.ErrorPage`, die Handler-Helfer `request`,
-+       `cookie`, `basicAuth` und `as` sowie die Auswahlpakete `frontends`, `httpServers`
-+       und `webserverErrorPages`.
-+     - `scintillate.servlet` (JVM) — `JavaServlet` und die Annotation `@servlet`, für einen
-+       Servlet-Container.
-
-% 0 1 0 104a37fecb2f33f5040d68578e8fdd1c
-
-@ 0 7 0 000c1917201d1e300b738d1dc6a88fc5
-+       `SocketServer(port, local, tls)` ist ein HTTP-Server über einem `java.net.ServerSocket`,
-+       unabhängig vom `httpserver` des JDK. `port` ist der zu bindende Port, oder `0` für einen
-+       freien Port, den das System wählt; `local` (Vorgabe `true`) bindet nur `localhost`, und
-+       `false` bindet jede Schnittstelle; `tls` ist ein `Optional[Tls]`,
-+       das, wenn vorhanden, TLS bereitstellt und per ALPN `h2` und dann `http/1.1` anbietet,
-+       sodass ein Client, der HTTP/2 spricht, es während des Handshakes aushandelt. Er benötigt
-+       ein `Httpd.ErrorPage`-Given, das einen Handler, der eine Ausnahme wirft, in eine
-+       Response verwandelt.
-
-% 0 1 0 192caaf4be7a4c8811c6c6bc6d1ac158
-
-@ 2 1 0 17a2b6c8cfc97e5f0d7b59d4f54df296
-+   entry .ErrorPage   wie die Ausnahme eines Handlers zu einer Response wird
-
-% 3 1 0 14a0fed46f4b6a270e40e94cfafcd1ad
-
-@ 4 5 0 192ebb4cbe2051e40328c19c1492358a
-+         Eine `Httpd.ErrorPage` ist eine Funktion von dem `Throwable`, das ein Handler geworfen
-+         hat, und dem `Http.Request`, den er bediente, zu der `Http.Response`, die der Client
-+         erhält. Jedes Backend braucht eine als Given, wenn es konstruiert wird (`SocketServer`,
-+         `Httpd`, `Reactor`), und die drei in `webserverErrorPages` — minimal, gestaltet und mit
-+         einem Stacktrace — werden beim Namen importiert; eine eigene eines Programms ist ein
-+         Lambda:
-
-% 10 2 0 0ad943b6f73221e801c5b0864625f41a
-
-% 13 1 0 0034e230ef8a7e2b181db263fc5e261e
-
-% 14 1 0 0dfe913f8a09f10002d3cef5fbfaaab6
-
-% 15 1 0 1b15b3afa94f84ca07de481d8f69fd5f
-
-@ 17 3 0 17922291f01ad155138be3cb1688fe15
-+         Die Ausnahme eines Handlers erreicht die Fehlerseite nur, wenn sie als geworfene
-+         Ausnahme aus dem Handler entkommt; ein über einen vom Handler bereitgestellten `Tactic`
-+         ausgelöster Fehler ist Sache des Handlers selbst.
-
-% 20 1 0 14602f105c40e7311ea73146bd1ed774
-
-% 21 1 0 12c129525e67bb8d07d3ffff714ec632
-
-@ 22 1 0 023362b795d22b0817ef0581baf082af
-+     entry #handle   die Response für ein Throwable und den Request, den es unterbrochen hat
-
-@ 0 4 0 08e4e96f02d7f3400d15da5d3a53a82d
-+       `SocketServer.handle` konstruiert einen, wenn `frontends.reactiveFrontend` im
-+       Geltungsbereich ist; er kann auch direkt verwendet werden, als Wert mit einem `#port` und
-+       einem `#stop()`, und so übt ein Test ihn ohne `Monitor` aus. Er benötigt eine
-+       `Httpd.ErrorPage` und ein `Httpd.Event is Loggable`.
-
-@ 0 6 0 066ea86a6863b12517c30e57c83cd7f4
-+       Jeder Server benötigt eine `Httpd.ErrorPage`; keine wird standardmäßig gewählt.
-+       `minimalErrorPage` ist eine einzeilige Text-Response ohne Abhängigkeiten.
-+       `styledErrorPage` und `stackTracesErrorPage` sind HTML-Seiten, gebaut aus Vorlagen, die
-+       im Jar von scintillate mitgeliefert und über das `Classloader`-Given im Geltungsbereich
-+       gelesen werden (etwa `classloaders.threadContextClassloader`), und letztere enthält den
-+       Stacktrace der Ausnahme, was zur Entwicklung passt und nicht zur Produktion.
-
-% 0 1 0 00213aaa070f8f080cc52bc4cfb423d4
-
-@ 0 9 0 1c96810512698900190cf0cc84769acf
-+       `port.serve[protocol](handler)` von urticose stellt ein Protokoll auf einem Port über ein
-+       Given `protocol is Protocolic over port` bereit, und diese vier Givens machen `Http` zu
-+       einem solchen Protokoll über den `Tcp.Port`s `80`, `443`, `8080` und `8000`:
-+       `jdkHttpserver` und `jdkHttpserverPublic` stellen über `Httpd` bereit, `soundnessHttpd`
-+       und `soundnessHttpdPublic` über `SocketServer`, wobei die `Public`-Varianten jede
-+       Schnittstelle binden statt nur `localhost`. Eines wird beim Namen importiert, und der
-+       Handler ist dieselbe Kontextfunktion, die `handle` nimmt. Jedes Given behält den
-+       `Tactic[Httpd.Error]`, den `Monitor`, das `Probate`, das `Httpd.Event is Loggable` und die
-+       `Httpd.ErrorPage`, aus denen es gebaut ist, sodass dieselben Kontextwerte nötig sind
-+       wie für `SocketServer#handle`.
+@ 0 7 0 09e52c4b33dc4eaf0856a499119f5714
++     Alles wird in das `soundness`-Umbrella exportiert, außer `Http2Session`, `Http2Serve` und
++     der Erweiterung `as`, die mit `as` aus distillate kollidiert und als `scintillate.as` erreicht
++     wird. Die Auswahlpakete werden im Umbrella gespiegelt (`soundness.frontends`,
++     `soundness.httpServers`, `soundness.webserverErrorPages`); ihre Givens werden beim Namen
++     importiert, da `import soundness.*` keine Givens importiert. Die `httpServers`-Givens im
++     Umbrella sind handgeschriebene Weiterleiter statt eines `export`, weil ein synthetisierter
++     Export-Weiterleiter den mit Captures annotierten Verfeinerungstyp eines Givens verliert.

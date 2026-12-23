@@ -1,14 +1,23 @@
 jiku 2 language
 
-@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
-+     Un nome *non* viene esportato di proposito: `Variable`, una parola troppo generica per
-+     `soundness`. Una variabile del debugger si raggiunge come `vivisection.Variable`.
+@ 0 14 0 0cb968ec497c33750376b08aedb15104
++ entry .ObjectId   un identificatore di oggetto JDWP: `Jdwp.Ref[Jdwp.Ref.Object]`
++     Ogni identificatore che la VM distribuisce è un `Jdwp.Ref` con il tag di un tipo fantasma,
++     quindi i nove alias sono distinti a tempo di compilazione e gratuiti a runtime. `ThreadId`,
++     `ThreadGroupId`, `StringId` e `ClassLoaderId` si allargano a `ObjectId`, perché in JDWP un
++     thread, un gruppo di thread, una stringa e un class loader *sono* tutti oggetti;
++     `ReferenceTypeId`, `MethodId`, `FieldId` e `FrameId` no. L'oggetto nullo è
++     `Jdwp.Ref.empty`, verificato con l'estensione `empty`.
++ entry .ThreadId   l'identificatore di un thread: `Jdwp.Ref[Jdwp.Ref.Thread]`, che si allarga a `ObjectId`
++ entry .ThreadGroupId   l'identificatore di un gruppo di thread: `Jdwp.Ref[Jdwp.Ref.Group]`, che si allarga a `ObjectId`
++ entry .StringId   l'identificatore di un oggetto stringa: `Jdwp.Ref[Jdwp.Ref.Str]`, che si allarga a `ObjectId`
++ entry .ClassLoaderId   l'identificatore di un class loader: `Jdwp.Ref[Jdwp.Ref.Loader]`, che si allarga a `ObjectId`
++ entry .ReferenceTypeId   l'identificatore di una classe, di un'interfaccia o di un tipo array: `Jdwp.Ref[Jdwp.Ref.Type]`
++ entry .MethodId   l'identificatore di un metodo, relativo al suo tipo riferimento: `Jdwp.Ref[Jdwp.Ref.Method]`
++ entry .FieldId   l'identificatore di un campo, relativo al suo tipo riferimento: `Jdwp.Ref[Jdwp.Ref.Field]`
++ entry .FrameId   l'identificatore di uno stack frame, valido finché il suo thread è sospeso: `Jdwp.Ref[Jdwp.Ref.Frame]`
 
-@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
-+       `Variable` non è esportata in `soundness`, essendo una parola troppo generica per esso: si
-+       scriva `vivisection.Variable`.
-
-@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
+@ 0 22 0 0c9a17ccca024fb6069e350b911c9afe
 +         `Ref[kind]` è un `Long` a runtime e un tipo distinto per ogni `Ref.Kind` a tempo di compilazione,
 +         quindi un `ThreadId` non può mai essere passato dove si vuole un `FieldId`, mentre la covarianza
 +         nel tipo fantasma consente a un `ThreadId` di allargarsi a un `ObjectId`. `Ref(long)` ne crea uno
@@ -31,3 +40,14 @@ jiku 2 language
 +   entry .long   l'identificatore che un riferimento avvolge, come `Long`; un'estensione su qualsiasi `Ref`
 +   entry .empty   se un riferimento è l'oggetto nullo (identificatore zero); un'estensione su qualsiasi `Ref`
 +   entry .IdSizes   le cinque larghezze negoziate degli identificatori, in byte, ciascuna da 1 a 8
+
+@ 0 8 0 16ff3c8c24c11d6e0a2a3ba113bd9a23
++         I primitivi si decodificano subito come `OfByte`, `OfChar`, `OfDouble`, `OfFloat`,
++         `OfInt`, `OfLong`, `OfShort` e `OfBoolean`; `Void` è un risultato void; e
++         `Reference(tag, id)` resta un identificatore con il suo tag a runtime, che `Halt` e
++         `Variable.Snapshot` interpretano. `Halt#assign` riceve un `Value` del tipo cancellato
++         della variabile.
++     entry .inspectable   rappresenta un primitivo con la sua notazione, un riferimento come `tag＠id`, e il null come `null`
++         Parametrizzato sui tipi dei casi dell'enumerazione, perché `Inspectable` è invariante:
++         un'istanza per il solo `Value` non coprirebbe `OfInt` o `Reference`.
++   entry .Modifier   i vincoli su una richiesta di evento, ciascuno con il suo modkind JDWP

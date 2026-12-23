@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 028c37001cbc996e1a340bf27cfe8642
++ O exemplo é compilado, e não é executado, já que precisa da rede.
++ [Erros](../../soundness/modules/http-client.md#errors) descreve os três erros, e
++ [Escolhendo uma estratégia](../../soundness/modules/errors.md#choosing-a-strategy) as maneiras de
++ lidar com eles.

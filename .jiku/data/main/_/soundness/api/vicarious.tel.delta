@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1c512d48a8f747e81db84ebb3f7b85c8
++ info   values indexed by the field paths of a type, addressed through a compiletime-checked proxy

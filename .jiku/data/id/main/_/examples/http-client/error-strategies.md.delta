@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 4 0 028c37001cbc996e1a340bf27cfe8642
++ Contoh ini dikompilasi, dan tidak dijalankan, karena memerlukan jaringan.
++ [Galat](../../soundness/modules/http-client.md#errors) menjelaskan ketiga galat itu, dan
++ [Memilih strategi](../../soundness/modules/errors.md#choosing-a-strategy) cara-cara menghadapinya.

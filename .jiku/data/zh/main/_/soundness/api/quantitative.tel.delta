@@ -1,164 +1,90 @@
 jiku 2 language
 
-@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
-+     温度是唯一从任意零点开始测量的量，因此它有自己的不透明类型 `Temperature`，在某个温标上创建（`Celsius(30)`、`Fahrenheit(86)`、`Kelvin(303.15)`），并按照从 `temperatureScales` 导入的那个 `Temperature.Scale` given 显示。
+% 0 1 0 047dd8570d264c4a08939f95589d8b48
 
-@ 0 7 0 053747106aa556a9113765f69ba1eab1
-+       温度从任意零点开始测量，因此三十度加三十度并不是任何意义上的六十度：它是一种*偏移*量。`Temperature`（不透明类型 `quantitative.internal.Temperature`，一个以开尔文计的 `Double`）把它与度量温度*差*的 `Quantity[Kelvins[1]]` 区分开。
-+       温度在某个温标上创建：`Celsius(30)`、`Fahrenheit(86)`、`Kelvin(303.15)`（最后一个需要 `import quantitative.*`，因为它的 `apply` 不在总括包上）或 `Temperature(303.15)`，并按从 `temperatureScales` 导入的那个 `Temperature.Scale` 显示：
+@ 0 11 0 08dadabbf36aa0d20bff0a8e9776d45a
++     这套词汇分为四层。
++     `Dimension` 是被测量的东西（`Distance`、`Mass`、`Time`、`Heat`、`Current`、`Luminosity`、
++     `AmountOfSubstance`、`Information`）；`Units[power, dimension]`
++     类型是该量纲的一个单位乘以某个幂（`Metres[1]`、`Seconds[-2]`），它们的交集是一个 `Measure`，
++     即 `Quantity` 的类型参数；`Metre`、`Newton` 或 `Foot` 这样的单位*值*是恰好为一的量；
++     而 `MetricUnit` 是可以应用公制词头（`Kilo`、`Milli`、`Kibi`……）的单位值。
++     同一量纲的两个单位之间的转换需要一个经由隐式作用域找到的擦除 `Ratio` given，
++     而每个量纲的 `Principal` 单位决定混合单位的结果采用哪个单位。
++     `Amount` 为量纲组合赋予物理名称（`velocity`、`chemical potential`），
++     供 `dimension` 和编译错误使用；`Designation` 为单位赋予用于 `show` 的符号；
++     `Redesignation` 为派生度量赋予单个符号（`J`、`N`）。
 
-% 0 1 0 06ee670aaa26965709e3b0ebe3791684
+@ 0 10 0 10c14e293e38729709360f5d44b4b25d
++     - `quantitative.core`：`Quantity`、`MetricUnit`、`Temperature` 及其算术运算，
++       八个量纲及其主单位的 `Units` 类型，`Amount`、`Ratio`、`Principal`、`Designation`、
++       `Normalizable`，公制词头，用于按词头缩放显示的 `Prefixes`，
++       四种温标以及 `temperatureScales` 选择包。它可编译到 JVM、Scala.js 和 Scala Native。
++     - `quantitative.units`：单位*值*，包括 SI 基本单位和导出单位（`Metre`、`Newton`、`Volt`……）、
++       CGS 单位（`Dyne`、`Erg`、`Gauss`……）、英制单位及其 `Units` 类型（`Foot`/`Feet`、
++       `Pound`/`Pounds`……）、时间单位（`Hours`、`Minutes`、`Days`）、排版单位（`Points`、`Picas`、
++       `Ems`），以及物理常数包 `constants`。
 
-@ 0 6 0 018a20cee47043801730090664b42ea3
-+       符号 `°R`；一开尔文等于 1.8 兰氏度（`.ratio`）。
-+       它与开尔文一样从绝对零度开始测量，因此 `Quantity[Rankines[1]]` 既是温度差，也是 `Temperature` 可以加减的量；`Rankine` 是对应的 `Temperature.Scale`。
-+   entry .designation   符号 `°R`
-+   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`：一开尔文等于 1.8 兰氏度
+@ 0 16 0 06a5bcf24a7684af04c58cf33f84a699
++ entry .Dimension   单位所测量的东西：`Distance`、`Mass`、`Time`、`Heat`、`Current`、`Luminosity`、
++ `AmountOfSubstance`、`Information`
++     每个量纲都扩展的特质，每个量纲都是一个没有成员的密封特质：
++     `Units[power, dimension]` 类型指明其中一个，量纲分析按量纲和幂而不是按单位来比较量。
++     七个 SI 基本量纲在此声明，各有一个 `Principal` 单位，
++     以 `Bytes` 测量的 `Information` 也在此声明；`Typometry`（排版用的 em）
++     是 `quantitative.units` 中的第九个。
++     自定义量纲是一个扩展 `Dimension` 的特质，配有一个 `Units` 类型；若要为其量命名，
++     还需一个 `Amount` given。
++     `Dimension` 是纯的，因此从不携带捕获集。
++ entry .Distance   长度的量纲；主单位 `Metres`
++ entry .Mass   质量的量纲；主单位 `Kilograms`
++ entry .Time   时间的量纲；主单位 `Seconds`
++ entry .Heat   温度的量纲；主单位 `Kelvins`
++ entry .Current   电流的量纲；主单位 `Amperes`
++ entry .Luminosity   发光强度的量纲；主单位 `Candelas`
++ entry .AmountOfSubstance   物质的量的量纲；主单位 `Moles`
++ entry .Information   信息的量纲；主单位 `Bytes`，不是 SI 基本量纲
 
-@ 0 4 0 17463164a9de7397116c738db9155252
-+       `Temperature.showable` 按作用域中的 `Temperature.Scale` 渲染温度，而这一选择从不隐式发生：`import soundness.*` 不会引入其中任何一个，需要按名称导入一个。
-+       同一个温度在每种温标下读数不同，无需手写任何转换：
+@ 0 17 0 02abdd45804a1b2e00a5b79b8b28a2e3
++       `Principal[dimension, unit]` 指明两个单位相遇时该量纲的量规范化为哪个单位：
++       `2*Metre + 2*Foot` 和 `2*Foot + 2*Metre` 都以米计，`(2*Metre)*(3*Foot)` 以平方米计，
++       因为 `Principal.distance` 指定的是 `Metres`。
++       它也是转换的中介：两个非主单位之间不必存在 `Ratio`，因为每个都可以经由主单位转换。
++       八个 given 是 SI 基本单位和 `Bytes`；拥有多个单位的自定义量纲需要在作用域中有一个 given
++       `Principal[MyDimension, MyUnits]()`，否则其单位之间的算术运算会失败，
++       报告
++       _the operands both represent the physical quantity …, but there is no principal unit specified for this dimension_。
++   entry .distance   `Metres` 是 `Distance` 的主单位
++   entry .mass   `Kilograms` 是 `Mass` 的主单位
++   entry .time   `Seconds` 是 `Time` 的主单位
++   entry .current   `Amperes` 是 `Current` 的主单位
++   entry .luminosity   `Candelas` 是 `Luminosity` 的主单位
++   entry .heat   `Kelvins` 是 `Heat` 的主单位
++   entry .amountOfSubstance   `Moles` 是 `AmountOfSubstance` 的主单位
++   entry .information   `Bytes` 是 `Information` 的主单位
 
-@ 0 102 0 0cb93b06cd4603271b877b7898d30f7c
-+         不透明类型 `Quantity` 的伴生对象，
-+         与它一起导出到 `quantitative` 包。
-+     entry .apply   `Quantity[units](value)`：由 `Double` 构造给定单位的量
-+         这是由裸数字构造量的唯一途径，因为 `Double`
-+         不会隐式转换：`Quantity[Metres[1]](5.0)` 是五米，而 `Quantity(1)/(2*Metre/Second)`
-+         用一个无量纲的量除以一个速度。它是内联的，因此没有开销。
-+     entry .units   度量的单位符号，作为文本：`Quantity.units[units]`
-+         `Quantity.units[Metres[1] & Seconds[-2]]` 是文本 `m·s¯²`，
-+         这些符号通过每个单位的 `Designation` given 找到（或者通过整个度量的
-+         `Redesignation`，因此 `Kilograms[1] & Metres[2] & Seconds[-2]` 为 `J`）。
-+         它是一个宏，在代码编译时解析。实例上的 `quantity.units`，
-+         即符号到幂次的映射，是扩展方法 `internal2.Protoquantity#units`。
-+     entry .unitsMap   度量的符号到幂次的映射，`Quantity.unitsMap[units]`
-+         度量的单位符号及其幂次组成的 `Map[Text, Int]`，在编译时根据
-+         `Designation` given 计算；`expressUnits` 把它渲染为文本。
-+     entry .expressUnits   把符号到幂次的映射渲染为 `m·s¯²`
-+         用 `·` 连接各符号，把不为 `1`
-+         的幂次写成上标数字，并以 `¯` 作为负号。
-+     entry .dimension   度量的物理名称：`velocity`、`area`、`chemical potential`
-+         `Quantity.dimension[units]` 是一个 `Optional[Text]`，
-+         当没有 `Amount` given 为这一量纲组合命名时为 `Unset`。它是一个宏，
-+         在 `Amount` given 中查找度量的量纲组成，因此要为自己的量纲命名，只需声明一个这样的 given。
-+         实例上的 `quantity.dimension` 是扩展方法 `internal2.Protoquantity#dimension`。
-+     entry .zeroic   `zero[Quantity[units]]`：任意单位的零量
-+     entry .underlying   让量可以代替 `Double` 使用的 `Underlying` given
-+         把 `Quantity[units]` 标记为底层是 `Double`，
-+         供那些接受任何具有这种表示的值的 API 使用。
-+     entry .numeric   一个 `Numeric[Quantity[units]]`，即标准库的那个，供针对它编写的代码使用
-+     entry .addable   同一量纲的量之间的 `+`，转换为主单位
-+         一个透明内联 given，由一个宏展开，
-+         该宏检查量纲并计算结果类型：`2*Metre + 2*Foot` 和 `2*Foot + 2*Metre`
-+         都是 2.61 m，英尺被转换为 SI 单位。两个不同的量纲会导致编译错误，
-+         错误信息用文字说出两者。`quantityAddOp` 是作为 `AddOp` 的同一运算，
-+         symbolism 的 `+` 会把这种形式内联为一条 `dadd`。
-+     entry .subtractable   同一量纲的量之间的 `-`，转换为主单位
-+         与 `.addable` 相同，只是用于减法：`2*Metre - 2*Foot` 为 1.39 m。
-+         `quantitySubOp` 是它的 `SubOp` 形式。
-+     entry .multiplicable   两个量之间的 `*`：单位相乘，或者相消为 `Double`
-+         一个透明内联 given：`2*Second*3*Metre` 是一个 `Quantity[Metres[1] & Seconds[1]]`，
-+         两边用不同单位度量的任何量纲都会先转换为主单位，
-+         因此 `2*Metre*3*Foot` 为 1.83 m²。当所有幂次都相消时，
-+         结果是一个普通的 `Double`。`multiplicable2` 到 `multiplicable5` 分别是
-+         `quantity*Double`、`Double*quantity`、`Int*quantity` 和 `quantity*Int`，
-+         结果都是单位相同的 `Quantity`，而 `quantityMulOp` 是 `MulOp` 形式。
-+     entry .multiplicable2   `quantity*Double`，单位相同的量
-+     entry .multiplicable3   `Double*quantity`，单位相同的量
-+     entry .multiplicable4   `Int*quantity`，单位相同的量
-+     entry .multiplicable5   `quantity*Int`，单位相同的量
-+     entry .divisible   两个量之间的 `/`：单位相除，或者相消为 `Double`
-+         与 `.multiplicable` 相同，只是幂次相减：`(2*Metre*Metre)/(3*Foot)` 为 2.19 m，
-+         而 `(20*Metre*Second)/(Metre*Second)` 是 `Double` 值 20.0。`divisible2` 和
-+         `divisible3` 用 `Double` 或 `Int` 除以一个量，把它的单位取倒数；`divisibleDouble`
-+         和 `divisibleInt` 用普通数字除一个量；`quantityDivOp` 是 `DivOp` 形式。
-+     entry .divisible2   `Double/quantity`，量的单位取倒数
-+     entry .divisible3   `Int/quantity`，量的单位取倒数
-+     entry .divisibleDouble   `quantity/Double`，单位相同的量
-+     entry .divisibleInt   `quantity/Int`，单位相同的量
-+     entry .negatable   量上的一元 `-`，结果是单位相同的量
-+         内联为一条 `dneg`。
-+     entry .squareRoot   `Rootable[2]`：量的平方根，每个幂次减半
-+         `sqrt` 背后的透明内联 given；当某个幂次为奇数时产生编译错误 _only
-+         quantities with units in even powers can have square roots calculated_。
-+     entry .cubeRoot   `Rootable[3]`：量的立方根，每个幂次除以三
-+     entry .commensurable   同一量纲的量之间的 `<`、`>`、`<=`、`>=`，像算术一样进行转换
-+         `6*Foot < 2*Metre` 和 `9*Foot*Foot < Metre*Metre` 都为真。
-+         比较两个不同的量纲，或同一量纲的两个不同幂次，会产生说出两者的编译错误：
-+         _the left operand represents distance, but the right operand
-+         represents area; these are incompatible physical quantities_。
-+     entry .checkable   同一量纲的量之间的 `===`：它们度量的是否是同一个量？
-+         `Mile === 1760*Yard` 为真，`Mile === Inch`
-+         为假；`Mile === Joule` 无法编译。比较会进行转换并且是精确的，
-+         因此如果转换引入了舍入误差，两个纸面上相等的量就会不相等。
-+     entry .quantityAddOp   `.addable` 的 `AddOp` 形式，symbolism 的 `+` 会把它内联为一条 `dadd`
-+         一个透明内联 given，其展开结果是一个 `QuantityAddOp` 实例；
-+         不兼容的量纲会使搜索落到 `.addable`，由它报告一次错误。
-+     entry .quantitySubOp   `.subtractable` 的 `SubOp` 形式
-+     entry .quantityMulOp   `.multiplicable` 的 `MulOp` 形式，一个 `QuantityMulOp`，或在单位相消时为 `QuantityMulOpDouble`
-+     entry .quantityDivOp   `.divisible` 的 `DivOp` 形式，一个 `QuantityDivOp`，或在单位相消时为 `QuantityDivOpDouble`
-+     entry .QuantityAddOp   `+` 背后的 `AddOp` 类，带有一个内联 `op`，它就是一条 `dadd`
-+         透明的 `quantityAddOp` given 展开成的类；
-+         给它命名是为了让调用处的静态类型带上内联的 `op`，而不是供手工构造的。
-+     entry .QuantitySubOp   `-` 背后的 `SubOp` 类
-+     entry .QuantityMulOp   乘积带有单位时 `*` 背后的 `MulOp` 类
-+     entry .QuantityMulOpDouble   单位相消为 `Double` 时 `*` 背后的 `MulOp` 类
-+     entry .QuantityDivOp   商带有单位时 `/` 背后的 `DivOp` 类
-+     entry .QuantityDivOpDouble   单位相消为 `Double` 时 `/` 背后的 `DivOp` 类
-+     entry .showable   把量渲染为 `value units`，需要一个 `Decimalizer`
-+         在 `Decimalizer(3)` 下，`(7.567*Metre).show` 为
-+         `7.57 m`，`(1.4*Metre*Metre).show` 为 `1.40 m²`，`(45*Joule).show` 为 `45.0 J`。
-+         当作用域中有 `Prefixes` given 时，会缩放到某个词头；参见 `express`。
-+     entry .inspectable   量的调试渲染，与 `show` 相同
-+     entry .ShowableQuantity   `showable` given 所实例化的 `Showable` 类
-+     entry .InspectableQuantity   `inspectable` given 所实例化的 `Inspectable` 类
-+     entry .genericDuration   把时间量当作以纳秒计的时长，供接受时长的 API 使用
-+         任何单位为 `Normalizable to Seconds[1]` 的 `Quantity`——秒、
-+         分钟、小时、毫秒——都是 `Abstractable across Durations to Long`，
-+         因此可以传给任何接受通用时长的地方，例如休眠或超时。
-+     entry .specificDuration   由以纳秒计的时长构造的时间量
-+         `.genericDuration` 的逆操作：`Instantiable across Durations from Long`，
-+         给出所请求时间单位的 `Quantity`。
-+   entry .MetricUnit   不透明的 `MetricUnit[units] <: Quantity[units]`；参见 `quantitative.MetricUnit`
-+   entry .Temperature   以开尔文计的不透明 `Temperature = Double`；参见 `quantitative.Temperature`
+@ 0 5 0 14596daf0daa1fc60ddce11a0b2fe98a
++       `Designation[Units[1]]` 是 `show` 为量的度量中每个单位查询的类型类；`name()` 是符号，
++       `siPrefix` 是书写它时带的词头，除千克外的每个单位都是 `NoPrefix`。
++       `text` 是两者合起来。
++       七个 SI 基本单位的 given 与 `Bytes` 的 given 都在此，
++       `quantitative.units` 中的每个单位都在自己的伴生对象中带有自己的 given。
++       没有 `Designation` 的单位按其类型名渲染。
 
-@ 0 38 0 03a839b49473def51acd693ad486b4dd
-+         不透明类型 `Temperature` 的伴生对象，
-+         与它一起导出到 `quantitative` 包。
-+     entry .Scale   读取 `Temperature` 所用的温标：它的后缀和读数
-+       detail
-+           四种温标（`Celsius`、`Fahrenheit`、`Rankine`，以及 `temperatureScales`
-+           中的开尔文温标 given）所实现的特质，也是 `Temperature.showable`
-+           需要在作用域中找到的 given：`suffix` 写在读数之后（`°C`），`reading(temperature)`
-+           是温度*在此温标上*的读数（`Celsius.reading(Celsius(30))` 是 30.0），
-+           而 `unapply` 让温标可以用作提取器，`case Celsius(reading) =>`。
-+           每个温标对象还有一个 `apply`，从该温标上的读数创建 `Temperature`。
-+       refer quantitative.temperatureScales
-+       entry #suffix   写在读数之后的文本：`K`、`°C`、`°F`、`°R`
-+       entry #reading   温度在此温标上的读数，以 `Double` 表示
-+       entry #unapply   提取此温标上的读数：`case Celsius(degrees) =>`
-+     entry .apply   `Temperature(kelvins)`：由以开尔文计的读数构造温度
-+     entry .showable   在作用域中的 `Temperature.Scale` 上渲染温度：`30.0 °C`
-+         需要一个 `Temperature.Scale` given（`temperatureScales` 之一）
-+         和一个 `Decimalizer`；写出该温标上的读数，后跟其后缀。
-+     entry .zeroic   `zero[Temperature]`：绝对零度
-+     entry .addable   `temperature + kelvins`：把温度升高一个 `Quantity[Kelvins[1]]`
-+     entry .addable2   `temperature + rankines`：把温度升高一个 `Quantity[Rankines[1]]`
-+     entry .subtractable   `temperature - kelvins`：把温度降低一个 `Quantity[Kelvins[1]]`
-+     entry .subtractable2   `temperature - rankines`：把温度降低一个 `Quantity[Rankines[1]]`
-+     entry .subtractable3   `temperature - temperature`：两者之差，一个 `Quantity[Kelvins[1]]`
-+   entry .kelvin   温度以开尔文计的读数
-+       `Celsius(30).kelvin` 为 303.15：即存储的值。
-+   entry .celsius   温度以摄氏度计的读数：开尔文值减去 273.15
-+   entry .fahrenheit   温度以华氏度计的读数
-+   entry .rankine   温度以兰氏度计的读数：开尔文值乘以五分之九
-+   entry .underlying   量所包装的 `Double`，作为方法
-+       `quantity.underlying` 是去掉单位的裸数字，
-+       宏用它来构建算术运算；`value` 是其内联形式。
-+   entry .value   量所包装的 `Double`，内联
-+       `(5*Metre).value` 为 5.0，不带单位；这是取出数字的唯一途径。
-+       它是内联的，因此没有开销。
-+   entry .amount   `quantity.amount[name]`：量的度量的物理名称，作为宏
-+       与 `Amount[units]` 相同：来自 `Amount` given 的名称，
-+       或者编译错误 _the name of this amount is not known_。
+@ 0 13 0 14d7ecd8aa5ba5e307b1b7cfcb76399b
++       基本量纲是 `distance`、`mass`、`time`、`current`、`temperature`、`information`、
++       `luminosity` 和 `amount of substance`；派生名称遵循物理量列表，
++       `quantitative.units` 中的 `Typometry.quantity` 添加了 `em`。
++   entry .apply   `Amount[units]`：以文本表示的度量名称；没有名称时是编译错误
++   entry .distance   `distance`，`Units[1, Distance]`
++   entry .mass   `mass`，`Units[1, Mass]`
++   entry .time   `time`，`Units[1, Time]`
++   entry .current   `current`，`Units[1, Current]`
++   entry .heat   `temperature`，`Units[1, Heat]`
++   entry .luminosity   `luminosity`，`Units[1, Luminosity]`
++   entry .information   `information`，`Units[1, Information]`
++   entry .substance   `amount of substance`，`Units[1, AmountOfSubstance]`
++   entry .Absement   距离·时间
+
+@ 0 1 0 009e94a86cff7d001361cfa698351c56
++ entry .protointernal   每个量运算背后的编译时单位代数

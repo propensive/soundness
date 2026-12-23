@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 087c8669f643c5d804f89b1e3cb2b726
++ Raised at compiletime by Legerdemain's `query` macro when no

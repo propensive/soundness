@@ -1,17 +1,78 @@
 jiku 2 language
 
-@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
-+ entry .Populated   bir koleksiyonun boş olmadığının türdeki kanıtı
-+     `Populated`, `proscenium.Populated`'dır — `Any { type Occupied =
-+     true }` yapısal inceltmesi — burada önceki kodun kullandığı adla yeniden bildirilmiş ve
-+     `concordance` kütüphanesinde gelir. `List[Int] & Populated` türündeki bir değerin bir öğesi olduğu bilinir;
-+     bu nedenle `head`, `last`, `lead`, `tail` ve `reduce` onun üzerinde toplamdır. Kanıtı
-+     koleksiyon companion nesnelerinin boş olmayan sabit kurucuları (`List(1, 2, 3)` taşır; `List()`
-+     ve `List(xs*)` taşımaz), `occupied` ve boş olmadığı bilinen bir şey döndüren API'ler,
-+     örneğin `Text#cut`, üretir. Yapısal olduğundan hiçbir şeye silinir: bir `Text & Populated`
-+     çalışma zamanında hâlâ bir `String`'dir.
+@ 0 27 0 1ce7cdbe6ebb931f000548d71045402e
++       `where`, `total`, `mean` ve diğerleri bir `List`, bir `Sequence`, bir
++       `Set`, bir `Map`, dondurulmuş bir `Array`, bir `Text` ve örneği olan her türde aynı anlama gelir.
++       Tür sınıflarının kendileri `murmuration` (`Traversable`, `Reshapable`, `Mappable`,
++       `Convertible`, …) ve `denominative` (`Countable`, `Applicable`, `Definable`, …) içinde bulunur ve
++       burada yeniden dışa aktarılır; böylece `import rudiments.*` tek bir yüzey sunar.
++     - **Türlerde kanıtlar.** Yalnızca bazı girdilerde güvenli olan bir işlem kısmi yapılmaz:
++       kanıtı talep eden bir tür verilir. `head`, `last`, `lead`, `tail` ve `reduce`,
++       `& Populated` türündeki bir alıcıda (boş olmayan bir sabit değer ya da
++       `occupied` sonucu) toplamdır, aksi halde `Optional` döndürür; `confine`, `pick`, `iterate` ya da bir
++       `Surveyor` tarafından bir koleksiyona karşı denetlenmiş bir sıra sayısı `Ordinal in xs.type` türündedir ve
++       böyle bir indisle `xs(i)` öğeyi doğrudan okur; başka herhangi bir indis ise bir `Optional` okur;
++       uzunluğu bir sabit değer olan dondurulmuş bir dizi `& Sized[n]` türündedir ve `n` ötesindeki
++       sabit bir sıra sayısı derlenmez. Bağlı bir listenin `size` ya da konumsal erişim maliyeti de
++       aynı şekilde bir kanıttır — `dysasymptotics.linearSize` ya da `linearAccess` içe aktarımı —
++       sessiz bir dolaşma değil.
++     - Ayrıştırıcıların ve kodeklerin sıcak döngüleri için **oluşturucular ve tarayıcılar**: `Array.scribe` ve
++       `Array.collect` bir `Scribe` ödünç verir (her indisinin aralıkta olduğu kanıtlanmış bir yazma tanıtıcısı),
++       `survey` bir `Surveyor` ödünç verir (koşuları damgalı aralıklar olarak dönen, adım tutan bir imleç),
++       `lattice` iki boyutlu bir düzlemi adresler, `pairs`/`triples`/`quads` bir koleksiyonu
++       gruplar halinde dolaşır ve `Scroll` kutulanmamış, büyüyebilen bir dizidir.
++     - **Eşzamanlılık temel öğeleri**: JDK atomikleri üzerinde `Atomic` hücreleri; `cell()` olarak okunur,
++       `cell() = v` olarak yazılır ve `_ + 1` gibi bir lambda sabitini JDK intrinsic'ine derleyen
++       `ere` ve `since` ile geçiş yapılır; `Mutex`; iş parçacığına bağlı `Scoped` değerleri; ve
++       arka plan görevi için durdurulabilir bir yineleme olan `Loop`.
++     - **Küçük değerler**: `Exit` ve `Termination` (bir komutun döndürdüğü), `Memory` (`kib`/`mib`/`gib`
++       sabitleriyle bir bayt sayısı), `Digit` ve derleme zamanı yardımcıları `typeName`,
++       `reflectClass`, `probe` ve `!!`.
 
-@ 0 12 0 041d59261c2f78281c34399b80fa2c72
+% 0 1 0 0a9a9911e7e424b7060d47bb8aa1bb82
+
+@ 0 4 0 07aad7f9cee18bd11b2ff3247bd62f05
++ entry .typeName   `typeName[T]`: bir türün adı, metin olarak, derleme zamanında
++     `typeName[List[Int]]`, `t"List[Int]"` demektir; kod derlenirken derleyicinin kendi yazıcısı tarafından,
++     yakalama denetimi ek açıklamaları çıkarılarak üretilir. İletiler ve
++     örneklendiği türü adlandıran genel kod için yararlıdır.
+
+@ 0 6 0 14df3a0b2d2f599a1e87c560bb07b690
++ entry .!!   `!![T]`: silinmiş bir kanıt parametresi için herhangi bir türde silinmiş bir değer
++     `!![T]` olarak yazılan bu, derleyicinin silinmiş değer çağırıcısıdır: yalnızca derleme zamanında var olan ve
++     çalışma zamanı temsili bulunmayan bir `T` verir; bu nedenle o türde bir `erased` parametresinin
++     gerektiği yere geçirilebilir — `lambda(using !![data is Dynamical])`, `dynamically`'nin
++     iznini bu yolla verir — başka hiçbir yere geçirilemez. Değeri herhangi bir zamanda değerlendirilen bir kullanım
++     derleme hatasıdır.
+
+@ 0 1 0 0c1e36196b01604d18f4b9c8364691d2
++     Bir `Buffer` da `where` ve `seek` ile aranır.
+
+@ 0 6 0 15d66aeb58030701069109f1ad0a5fba
++ entry .last   son öğe: `Populated` bir alıcıda doğrudan, aksi halde `Optional`
++     `xs.last` alıcının `Terminable` örneği üzerinden geçer; böylece her kap kendi
++     maliyetiyle yanıt verir: bir `Sequence` ya da dizi için O(1), bir `List` için bir dolaşma (bu nedenle
++     `dysasymptotics.linearSize` gerektirir) ve bir `Chain` için zorlama (`unboundedSize`). `head` gibi
++     uyum sağlar: `Populated` bir alıcıda bir öğe, aksi halde `Optional`. Bir `Buffer` ile bir
++     `Queue`'nun kendi `last`'ı vardır ve her zaman bir `Optional`'dır; bir `Queue`'nun ayrıca bir `head`'i, yani önü vardır.
+
+@ 0 1 0 0a625249292b4a1802247f1db9316d70
++     Bir `List` ya da dondurulmuş bir dizi için bir kopyadır ve `dysasymptotics.linearEdit` gerektirir.
+
+@ 0 6 0 19f7981b091cd6aa01b07d86fd5e2612
++ entry .define   bir konumu ya da anahtarı ayarlanmış bir kap kopyası: `at`'in yazma ikizi
++     Bir `Sequence` üzerinde `xs.define(Sec, 9)`, bir `Map` üzerinde `map.define(key, value)`; alıcının
++     `Definable` örneği aracılığıyla. Toplamdır: aralık dışındaki bir sıra sayısı kabı
++     değiştirmeden döndürür, olmayan bir anahtar yeni bir girdi tanımlar. Bir `List` üzerinde konumsal tanımlama
++     listeyi dolaşır ve `dysasymptotics.linearAccess` gerektirir; bir `Map`, bir `Ledger` ya da dondurulmuş bir dizi
++     kopyalanır ve `dysasymptotics.linearEdit` gerektirir.
+
+@ 0 3 0 1a7096de4b4a8ab805348250a1ec8016
++ entry .omit   bir anahtar ya da bir konum olmadan bir kap kopyası
++     `map.omit(key)` bir girdiyi kaldırır (olmayan bir anahtar eşlemi olduğu gibi bırakır); dondurulmuş bir dizi
++     bir konumu `omit` eder. Alıcının `Omissible` örneği aracılığıyla. `dysasymptotics.linearEdit` gerektirir.
+
+@ 0 13 0 0467bf90224ce12400879d1a252140a8
 + entry .sort   öğeler kendi sıralarında; öğe türü için bir `Comparable` ve kapsamdaki algoritma ile
 +     `xs.sort`, bir `Reshapable.Stable` alıcıyı — bir `List`, bir `Sequence`, bir `Chain`,
 +     dondurulmuş bir dizi; bir `Map` çiftlerini bir `Ledger` içine sıralar — öğe türünün `Comparable`'ı
@@ -23,4 +84,124 @@ jiku 2 language
 +     İlkel bir türün dizisi, standart sırasında, kapsamdaki algoritma hangisi olursa olsun,
 +     kutulama yapılmadan JDK'nın o ilkel tür için sıralamasıyla sıralanır.
 +     Geçici dizi, dosya kapıyı açmışsa (bir `List` için `linearSize`) alıcının `Countable` örneğinden
-+     boyutlandırılır, aksi halde bir yineleyiciden büyütülür.
++     boyutlandırılır, aksi halde bir yineleyiciden büyütülür. Bir `Buffer` da aynı biçimde,
++     `buffer.sort()` ve `buffer.order(lambda)` ile yerinde sıralanır.
+
+@ 0 4 0 1b279746bed5394d07521f05c9d2c932
++ entry .upsert   bir anahtarı, var olsun ya da olmasın, geçerli değerinin bir fonksiyonundan ayarlanmış bir eşlem
++     `map.upsert(key, _.or(0) + 1)` geçerli değeri bir `Optional` olarak geçirir ve sonucu
++     saklar: anahtar yoksa bir ekleme, aksi halde bir güncelleme. Eşlem kopyalanır, bu yüzden
++     `dysasymptotics.linearEdit` gerektirir.
+
+@ 0 3 0 12e15e76cabaaf5c18012a4adb397036
++ entry .plus   bir `Map[key, List[value]]`'nun bir anahtarındaki listeye bir öğe ekler
++     `map.plus(key, value)`, `value`'yu `key` altındaki listenin başına ekler; anahtar yoksa
++     yeni bir liste başlatır: bir çoklu eşlemin eklemesi. `dysasymptotics.linearEdit` gerektirir.
+
+@ 0 3 0 18de1315ab59d4ce01ce589f6a158ee7
++ entry .contains   `tuple.contains[T]`: bir demet türünün bir türden bileşeni olup olmadığı, derleme zamanında
++     Bir `Tuple` üzerinde inline, silinmiş bir genişletme: `(erasedValue[(Int, Text)]).contains[Text]`
++     türlerden hesaplanarak `true`'dur. `soundness` şemsiye modülüne dışa aktarılmaz.
+
+@ 0 2 0 04c41bee4495b97503c7618e2defbffb
++ entry .indexOf   `tuple.indexOf[T]`: bir bileşen türünün bir demet türündeki konumu ya da `-1`
++     Derleme zamanında türlerden hesaplanır; şemsiye modüle dışa aktarılmaz.
+
+@ 0 6 0 04e32f833de8fd971104f985399a9741
++         `Atomic.Int(initial)` (ya da sıfırdan başlayan `Atomic.Int()`) bir tane oluşturur. Okumalar
++         `count()`, yazmalar `count() = n` şeklindedir. `ere` ve `since` geçişleri lambdanın
++         biçimini derleme zamanında tanır: `_ + 1`, `getAndIncrement`/`incrementAndGet` olur, `_ + n`
++         `getAndAdd`/`addAndGet` olur, `_ - 1` ve `_ - n` bunların azaltan ikizleri, bir sabit
++         `getAndSet` olur ve diğer her biçim, geçişin gövdesinin içine inline edildiği bir
++         karşılaştır-ve-ayarla yeniden deneme döngüsü olur. Hiçbir durumda hiçbir şey ayrılmaz.
+
+@ 0 19 0 1c5731d76d452c011456028166866c3b
++     entry .apply   `Atomic.Int(initial)` varsayılan olarak sıfırdan başlayan bir hücre oluşturur; `count()` bir hücreyi okur
++         Adı paylaşan iki aşırı yükleme. Companion nesnesinde `Atomic.Int(initial)` (ya da
++         `Atomic.Int()`) taze bir `AtomicInteger` üzerinde bir hücre oluşturur. Bir hücre üzerinde genişletme olarak
++         `count()` volatile bir okuma, `get`'tir.
++     entry .update   `count() = n`: volatile bir depolama
++     entry .publish   `count.publish(n)`: sonraki depolamalardan önce sıralanan ama `update`'ten ucuz bir serbest bırakma deposu
++         Bir `lazySet`: tek üreticili bir halka bir yuva yazmasını yayımlayabilir ve yazmadan sonra yayımlanan
++         indisi gören bir okuyucunun yazmayı da gördüğünü bilir. Depolamanın kendisinin yayım noktası olduğu
++         yerde `update`'in yerini tutmaz.
++     entry .swap   `count.swap(n)`: `n`'yi depolar ve yerinden edilen değeri döndürür
++     entry .replace   `count.replace(expected, updated)`: karşılaştır-ve-ayarla, gerçekleştiyse true
++     entry .ere   `count.ere(transition)` ya da `count.ere(n)`: bir geçiş uygular ve yerinden ettiği değeri döndürür
++         Geçiş, biçimi derleme zamanında incelenen bir lambda sabitidir; bir değerle `ere(n)`,
++         `getAndSet`'tir. `since(n)` yoktur: kendi argümanını döndürürdü
++         ve eski değeri istemeden ayarlamak `count() = n` demektir.
++     entry .since   `count.since(transition)`: bir geçiş uygular ve yerleştirdiği değeri döndürür
++         `_ + 1`, `incrementAndGet`'e, `_ + n`, `addAndGet`'e, `_ - 1` ve `_ - n`
++         bunların azaltan ikizlerine, diğer her biçim ise bir karşılaştır-ve-ayarla döngüsüne derlenir.
++   entry .Long   `AtomicLong` üzerinde atomik 64 bitlik bir tamsayı
+
+@ 0 13 0 073299538026e6b709336bc3fabf94c5
++         Bir `Long` için `Atomic.Int` gibidir: `Atomic.Long(initial)` ya da `Atomic.Long()`;
++         aynı işlemler ve geçiş biçimlerinin aynı derleme zamanı tanınmasıyla
++         (`AtomicLong`'un intrinsic'lerine ulaşarak).
++     entry .apply   `Atomic.Long(initial)` varsayılan olarak sıfırdan başlayan bir hücre oluşturur; `tally()` bir hücreyi okur
++         Adı paylaşan iki aşırı yükleme: companion nesnesinin taze bir `AtomicLong` üzerindeki
++         kurucusu ve volatile bir okuma olan `tally()` genişletmesi.
++     entry .update   `tally() = n`: bir `Atomic.Long`'a volatile bir depolama
++     entry .publish   `tally.publish(n)`: bir `Atomic.Long`'a bir serbest bırakma deposu (`lazySet`)
++     entry .swap   `tally.swap(n)`: bir `Atomic.Long` içine bir değer depolar ve yerinden edileni döndürür
++     entry .replace   `tally.replace(expected, updated)`: bir `Atomic.Long` üzerinde karşılaştır-ve-ayarla, gerçekleştiyse true
++     entry .ere   bir `Atomic.Long`'a bir geçiş uygular (ya da bir değer depolar) ve yerinden edilen değeri döndürür
++     entry .since   bir `Atomic.Long`'a bir geçiş uygular ve yerleştirilen değeri döndürür
++   entry .Bool   `AtomicBoolean` üzerinde atomik bir bayrak
+
+@ 0 8 0 1fafcfe6041fdea60effefb4cb238c3d
++ entry .apply   `xs(index)`: sınırlı bir indisle bir öğeyi doğrudan, başka herhangi bir indisle bir `Optional` olarak okur
++     `concordance` kütüphanesinde gelen evrensel indisten okuma işlemi; bir `Applicable` örneği olan
++     her değer için — koleksiyonlar `Ordinal` ile, bir `Map` anahtarla, bir `Text`
++     `Ordinal` ile, bir `Bijection` anahtarla. Derleme zamanında indisin türüne göre dağıtım yapar:
++     `Operand in xs.type` türündeki bir indis — `confine`, `pick`, `iterate`, `within`, bir
++     `Surveyor` ya da bir `Lattice`'in *bu* değere karşı zaten denetlediği bir indis — öğeye
++     doğrudan ulaşır ve sonuç doğrudan öğedir; başka her indis sınır denetiminden geçer ve
++     sonuç `Optional`'dır. İstisna fırlatabilen kısmi bir okuma yoktur.
+
+@ 0 8 0 0360609029260698134b417c93f36483
++       `self is Appendable by element` bir öğe ekler: sıralı biçimler için sona
++       (`List`, `Sequence`, `Chain`, dondurulmuş bir dizi) ve uçları olmayan bir `Set` için
++       üyelik eklemesi olarak. Koleksiyonun koleksiyonla birleştirilmesi symbolism'in
++       `Concatenable`'ıdır, `xs + ys`. Eklemesi tüm koleksiyonu yeniden kuran bir örnek —
++       `List`, `Set` ve dondurulmuş dizi, hepsi O(n) — `Dysasymptotic.LinearEdit` işaretçisini talep eder;
++       böylece bir listeye ekleme yapan bir dosya `dysasymptotics.linearEdit` içe aktarır ve bunu açıkça söyler; bir
++       `Sequence` ya da bir `Chain` kapısız ekler. Alıcıda alt tür parametriktir; bu nedenle
++       damgalı, boş olmayan bir sabit damgasını korur. `concordance` kütüphanesinde gelir.
+
+% 0 1 0 0f2b97b8fc46a41e17655f8256f01d91
+
+% 0 1 0 143fa05aa52cd84e1d550dba0480f5d7
+
+@ 0 6 0 107d7c31211c107218c79b38000f2267
++   entry .list   bir `List`'i kopyalayarak ona ekler: `linearEdit` kapısına bağlıdır
++   entry .sequence   bir `Sequence`'a ekler
++   entry .chain   bir `Chain`'e tembel olarak ekler
++   entry .set   bir `Set`'e tablosunu kopyalayarak bir öğe ekler: `linearEdit` kapısına bağlıdır
++   entry .frozenArray   dondurulmuş bir diziyi yeniden kurarak ona ekler: `linearEdit` kapısına bağlıdır
++   entry #append   bir öğe eklenmiş koleksiyon
+
+@ 0 5 0 04eb46d4b8c115d7108aeb4786e2ccd0
++ entry .:+   `xs :+ element`: `Appendable` aracılığıyla bir öğe eklenmiş bir koleksiyon
++     `concordance` kütüphanesinde gelir. Bir `List`, bir `Set` ya da dondurulmuş dizi üzerinde kapsamda
++     `dysasymptotics.linearEdit` gerektirir, çünkü ekleme doğrusaldır. Bir örüntüde
++     `case most :+ last`, boş olmayan bir `Sequence` ile, son öğesi dışındaki her şey
++     ve son öğesi olarak eşleşir.
+
+@ 0 8 0 1e6e28148b89001f166f9971441dace1
++       `Appendable`'ın başa ekleyen karşılığı. Başa ekleme bir `List` ve bir `Chain` için O(1)'dir;
++       bu nedenle yalnızca dondurulmuş dizinin yeniden kurulması `Dysasymptotic.LinearEdit` kapısına bağlıdır; bir
++       `Sequence` kapısız başa ekler. `concordance` kütüphanesinde gelir.
++   entry .list   `::` gibi bir `List`'in başına ekler
++   entry .sequence   bir `Sequence`'ın başına ekler
++   entry .chain   bir `Chain`'in başına tembel olarak ekler
++   entry .frozenArray   dondurulmuş bir diziyi yeniden kurarak başına ekler: `linearEdit` kapısına bağlıdır
++   entry #prepend   önüne bir öğe konmuş koleksiyon
+
+@ 0 4 0 05b05d54dfbc68a5090f17fa1ab6bf2b
++ entry .+:   `element +: xs`: `Prependable` aracılığıyla başına bir öğe eklenmiş bir koleksiyon
++     Sağa birleşmelidir; bu nedenle alıcı öğedir, koleksiyon ise argümandır.
++     `concordance` kütüphanesinde gelir. Bir örüntüde `case first +: rest`, boş olmayan bir
++     `Sequence` ile, ilk öğesi ve geri kalanı olarak eşleşir.

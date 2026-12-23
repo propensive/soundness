@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 18571d4eb30fa5c113198bc5b3f7fd32
++ row  `↯/s.89.1.2`  `UnknownFormat`  A table was located but its content does not match any version of the format Phoenicia knows how to read.  `↯/s.89.1.2 the font could not be used because the table contains data in unknown format 3`  Use a font that conforms to a supported version of the OpenType/TrueType specification.
+
+@ 0 1 0 17193f2ed01fc8a40b5149de68f6bc0c
++ row  `↯/s.89.1.4`  `MissingEncoding`  The font declares no character-to-glyph mapping this reader can use.  `↯/s.89.1.4 the font could not be used because the font contains no usable character encoding`  Use a font with a Unicode `cmap` subtable. A font carrying only a legacy Macintosh or symbol encoding cannot map characters to glyphs.

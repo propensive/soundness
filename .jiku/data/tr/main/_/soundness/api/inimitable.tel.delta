@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 5 0 0b6320ada27ffadf089147a53e4951b7
++ entry .uuid   `uuid"…"` interpolatörü: kod derlenirken denetlenen bir UUID literali
++     Literali derleme zamanında ayrıştıran ve iki yarısı sabit olarak verilmiş `Uuid(msb, lsb)` ifadesine
++     genişleyen bir makro; böylece çalışma zamanında hiç ayrıştırma yapılmaz. Bozuk bir literal,
++     nasıl bozuk olduğunu hatalı karakterde söyleyen bir derleme hatasıdır: _not-a-uuid is not a
++     valid UUID: n is not a hexadecimal digit_. İnterpolatör hiçbir yerine koyma kabul etmez.
+
+@ 0 2 0 0f3cf999c982a67b0a92e6f99bf21d8a
++       Doğrudan kullanım için değildir.
++   entry .uuid   bir `uuid"…"` sabitini derleme zamanında ayrıştırır

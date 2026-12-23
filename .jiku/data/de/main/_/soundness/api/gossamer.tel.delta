@@ -1,35 +1,36 @@
 jiku 2 language
 
-@ 2 1 0 122b56d77026db551fcf83592425b1d9
-+   entry .Builder   der `Builder` für `Writing`
+@ 0 5 0 1eae377eabd596c00ee5438188bdb302
++ entry .a   der Interpolator `a"…"`: ein `Ascii`-Bytestring, beim Kompilieren als ASCII geprüft
++     `a"hello"` ist ein `Ascii`, ein eingefrorenes Byte-Array, das die Zeichen des Literals enthält,
++     ein Byte je Zeichen. Ein Zeichen außerhalb von ASCII ist ein Kompilierfehler (`↯/s.42.2`, _`é`
++     is not a valid ASCII character_), gemeldet an der Position dieses Zeichens im Quelltext, nicht
++     am Anfang des Literals. Ersetzungen sind selbst `Ascii`-Werte und werden angehängt.
 
-% 3 1 0 1fbc0eccd70c51811bdeff88f0bd35ce
+@ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
++ entry .punch   teilt einen textuellen Wert an einem Ordinal und lässt das Element dort weg
++     `t"key=value".punch(Quat)` ist `(t"key", t"value")`: alles vor dem Ordinal und alles
++     danach, wobei das Element am Ordinal selbst entfernt ist. Vergleichen Sie `snip`, das
++     zwischen Elementen teilt und alle behält.
 
-@ 4 4 0 1fe894c4e9a4a55d0006e938a6bc4535
-+         Akkumuliert den Text jedes angehängten `Writing` und berechnet die Graphemgrenzen des
-+         Ganzen neu, wenn das Ergebnis gelesen wird; daher zählt `#length` beim Bauen Zeichen,
-+         nicht Grapheme.
-+     entry #length   die Anzahl der bisher angehängten Zeichen
+@ 0 8 0 1f23236516b4c53c0294bd590f53fb52
++ entry .fuzzy   gleicht einen `Text` nach Ähnlichkeit statt nach Gleichheit mit literalen Fällen ab
++     `text.fuzzy() { case t"hello" => … }` wertet den Fall aus, dessen Literal dem Text unter dem
++     `Proximity by Double`-Maß im Geltungsbereich am nächsten ist, das ein Abstand wie
++     `proximities.normalizedLevenshteinProximity` sein muss, wobei bei Gleichstand der frühere Fall
++     gewinnt. Ein `threshold` begrenzt den Abstand, bei dem ein Fall noch gewählt werden darf; ein Text,
++     der weiter als dieser von jedem Literal entfernt ist, fällt in den Wildcard-Fall, der der letzte
++     sein muss und den Text binden darf, und wirft `MatchError`, wenn es keinen gibt. Jeder Fall außer
++     dem Wildcard-Fall muss ein `"…"`- oder `t"…"`-Literal sein, was beim Kompilieren geprüft wird.
 
-@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
-+       Die Member seines Begleitobjekts – `apply`, sein `Builder`, die Givens `showable`,
-+       `inspectable`, `concatenable` und `textual` sowie die Erweiterung `bytes` – sind in
-+       `internal.opaques.Ascii` deklariert, von wo der Typ exportiert wird, und dort dokumentiert.
+% 0 1 0 121c7e4b3169257c12e26a5d093590c1
 
-@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
-+           Das Begleitobjekt des opaken Typs `Ascii`, mit ihm in das Paket `gossamer` exportiert.
-+       entry .Builder   der `Builder` für `Ascii`, der Bytes akkumuliert
-+         detail
-+             Jedes angehängte `Char` wird auf sein niedriges Byte gekürzt; ein angehängtes `Ascii` steuert
-+             seine Bytes bei. Die `Textual`-Instanz von `Ascii` verwendet ihn für jede Bauoperation.
-+         entry #put   hängt ein Zeichen als Byte an
-+         entry #length   die Anzahl der bisher angehängten Bytes
-+       entry .apply   umhüllt ein `Data` als `Ascii`, ohne seine Bytes zu prüfen
-+       entry .showable   zeigt ein `Ascii` als den Text, den seine Bytes kodieren
-+       entry .inspectable   inspiziert ein `Ascii` als `ascii"…"`, mit den Zeichen maskiert wie in einem Textliteral
-+       entry .concatenable   `left + right` auf `Ascii`-Werten
-+       entry .bytes   die zugrunde liegenden Bytes, als `Data`
-+       entry .textual   die `Textual`-Instanz für `Ascii`, mit `Byte`-Elementen
-+           `apply(text)` kodiert Text in der Codepage des Systems, `segment` und `concat`
-+           kopieren Bytes, und der Builder ist ein `Ascii.Builder`.
-+     entry .Grapheme   ein Graphem-Cluster; siehe `gossamer.Grapheme`
+% 3 1 0 15290546c104983a1fc37e560251f6cf
+
+% 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 4 0 01e40db908ab868d16ad876504ca89e3
++       Ein Lexikon kann jeden Begriff auf einen Wert abbilden
++       (`Lexicon(Map(t"colour" -> Color.Blue))`); dann liefert eine Suche die Werte. Es ist
++       veränderlich: `#update` fügt einen Begriff hinzu, `lexicon(t"term") = value`, und die
++       Struktur darf während des Aufbaus nicht zwischen Threads geteilt werden.

@@ -1,10 +1,7 @@
 jiku 2 release
 
-@ 2 1 0 189c5e2a36505b0f15be6dcb3c495122
-+       val audience = Dataset(t"Globe")((1.0, 1200.0), (3.0, 1900.0)).chart(Lines())
+% 2 1 0 1dcd39669837844f085787a4d1796feb
 
-@ 2 1 0 010a1253b80ab7d413edbaa3572392bd
-+       val audience = Dataset(t"Globe")((1.0, 1200.0), (3.0, 1900.0)).chart(Lines())
+% 2 1 0 063aed9019f1e1140686d47cec53b186
 
-@ 2 1 0 1160e9f8ca98593f15cd34dc9c0101bd
-+       val audience = Dataset(t"Globe")((1.0, 1200.0), (3.0, 1900.0)).chart(Lines())
+% 2 1 0 1691c5352c7f827f08664eb631312086

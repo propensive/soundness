@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 19f2966551fe76e30724324611267ebf
++       `Person is Encodable in Json`, `Path on Linux`, `Text raises Parse.Error`처럼 구절로
++       읽히는 타입입니다. `is`, `in`, `on`, `of`, `by`, `raises`라는 똑같은 몇 단어를 모든
++       라이브러리가 사용합니다.
+
+@ 0 3 0 005f0a77a1e66ec10f5118eddb440e1a
++       무엇에 적용하든 연산 하나에 이름 하나입니다. `read`, `as`, `serialize`, `in`,
++       `digest`는 원하는 타입을 매개변수로 받으며, 구현은 타입클래스가
++       제공합니다.

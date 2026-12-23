@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 084b6c0e3c6cf6ad0d04fdee63ad8ce5
++ 루프의 람다가 결과로 레인을 내놓을 때 Phalanx의 `simd` 매크로가 컴파일 타임에
++ 발생시킵니다.

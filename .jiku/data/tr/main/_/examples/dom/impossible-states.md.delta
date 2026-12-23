@@ -1,15 +1,7 @@
 jiku 2 language
 
-@ 0 4 0 0b55d20df7dc56a20aca873c55520ac4
+@ 0 4 0 122467dd6d3ebcbe084634af9fa49c75
 + Bir sayfanın betiği, `document` üzerinde DOM arayüzleri Scala türleriymiş gibi gezinilerek yazılır.
 + Bunlar tarayıcının kendi tanımlarına karşı denetlenir; böylece yanlış yazılmış bir metot, birinin
 + tarayıcısında `undefined is not a function` değil, bir derleme hatası olur. Bulunamayabilecek
 + bir öğenin, betik onsuz ne yapılacağını söyleyene kadar hiçbir üyesi yoktur.
-
-@ 0 2 0 040a5aff95d017dd046f1e5e22afcd53
-+   label Ve sonucunun bildirdiği bir metot, bir öğe bulunursa
-+   highlight remove()  `Element`'in bir üyesi
-
-% 0 1 0 180289df68d288e2113d71fb700d7cdb
-
-% 0 1 0 076467a3619dff260f29331cc8368502

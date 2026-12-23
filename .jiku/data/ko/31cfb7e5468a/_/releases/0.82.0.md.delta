@@ -1,0 +1,62 @@
+jiku 2 language
+
+% 0 1 0 18ffa0d978ce739a1f61d9c5f48c449d
+
+@ 0 1 0 02e2695e2bc57bef164bf7c8c494135e
++ 2026년 12월 11일에 릴리스되었으며, 0.81.0 이후 14개의 풀 리퀘스트가 포함되었습니다. 코드를 수정해야 하는 변경 사항은 [마이그레이션 노트](https://github.com/propensive/soundness/blob/main/etc/migration/0.82.0.md)에 나열되어 있습니다.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 일반
+
+@ 0 7 0 05cf5e89bad14c25039d94b64f93849e
++ - Soundness는 Proscala 1.6.6으로 컴파일되며, 이를 대상으로 컴파일하는 프로젝트도 같은 컴파일러를 사용합니다. ([#2758](https://github.com/propensive/soundness/pull/2758))
++ - Soundness는 JVM, Scala.js, Scala Native 컴포넌트와 컴파일된 문서의 네 부분으로 릴리스되며, 각 부분은 저마다의 작업으로 스테이징되어 모두 함께 게시됩니다. ([#2761](https://github.com/propensive/soundness/pull/2761))
++ - 릴리스는 Fuel 0.17.4로 문서를 컴파일하고 `soundness-docs` jar를 다시 게시하며, 빌드는 Flare, Fume, Flame, Jiku의 최신 릴리스를 실행합니다. ([#2754](https://github.com/propensive/soundness/pull/2754))
++ - Fuel로 문서 전체를 컴파일하면 82개를 보고하던 결함을 이제 하나 보고합니다. ([#2741](https://github.com/propensive/soundness/pull/2741))
++ - 캡처 검사나 분리 검사가 거부하는 프레임을 보여 주는 예제 21개가 그 프레임 아래에 컴파일러 자신의 메시지를 다시 싣습니다. ([#2731](https://github.com/propensive/soundness/pull/2731))
++ - API 레퍼런스가 `Flag.Error.Reason.Missing`과 `Ratel.Cell.Absent`를 다시 독립된 항목으로 문서화합니다. ([#2737](https://github.com/propensive/soundness/pull/2737))
++ - [SIMD](../soundness/modules/simd.md) 튜토리얼, Phalanx API 레퍼런스와 오류 페이지, 그리고 BLAKE3의 벡터에 관한 설명이 모든 언어로 번역됩니다. ([#2753](https://github.com/propensive/soundness/pull/2753))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 코어
+
+@ 0 6 0 064be7a308500e15052a3a812229c004
++ - [메타프로그래밍](../soundness/modules/metaprogramming.md)을 위해, Gigantism의 `Type`에 타입의 새 `Kind`를 내놓는 `kind`와, 주어진 타입들이 생성자의 인자가 될 수 있는지 검사하는 `applicable`이 추가됩니다. ([#2646](https://github.com/propensive/soundness/pull/2646))
++ - 표준 라이브러리의 `List`처럼 변형이 `@uncheckedVariance` 아래에서 자신의 타입 매개변수를 지칭하는 제네릭 sealed 타입에 대해 타입클래스가 [파생](../soundness/modules/derivation.md)됩니다. 0.81.0부터는 `Recursion limit exceeded`로 실패했습니다. ([#2742](https://github.com/propensive/soundness/pull/2742))
++ - 표준 라이브러리의 `List`, `::`, `Nil`에 `Inspectable` 인스턴스가 있어, 리스트를 그것을 만드는 표현식으로 보여 줍니다. ([#2742](https://github.com/propensive/soundness/pull/2742))
++ - `readWordUnchecked`는 읽을 수 있는 임의의 `Array[Byte]`의 여덟 바이트를 리틀 엔디언 `Long` 하나로 읽고, `writeWord`는 배타적 배열에 하나를 쓰며, 캐스트는 없습니다. ([#2747](https://github.com/propensive/soundness/pull/2747))
++ - `Cursor#scan`은 멀리 있을 수 있는 대상에 대해 `seek`과 같은 탐색을 한 번에 한 워드씩 하며, `seek`은 세 배 빨라졌습니다. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - CRC-32와 Adler-32 체크섬은 각각 네 배와 열 배 빨라졌고, XZ와 Brotli는 약 3분의 2의 시간에 압축합니다. ([#2745](https://github.com/propensive/soundness/pull/2745))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI와 시스템
+
+@ 0 1 0 1e1ef9fbad3261701c2490bf754f45a7
++ - `..`을 포함한 경로로 시작된 도구가 자신의 [데몬](../soundness/modules/daemons.md)을 시작합니다. macOS에서는 `the path .. was invalid`로 실패했습니다. ([#2754](https://github.com/propensive/soundness/pull/2754))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 데이터
+
+@ 0 8 0 0d0df87e6216b5350b7fe9fd7d8a6e4f
++ - [JSON](../soundness/modules/json.md) 파서는 비ASCII 문자열과 이스케이프된 문자열을 한 번의 패스로 디코딩하고, 들여쓰기를 한 번에 한 워드씩 건너뛰며, 평범한 수를 단일 패스로 읽어, 그런 문서에서 최대 두 배 빠릅니다. ([#2728](https://github.com/propensive/soundness/pull/2728))
++ - 이모지처럼 기본 평면 밖의 문자를 담은 JSON 문자열은 서로게이트 쌍으로 읽힙니다. 전에는 잘못된 문자 하나로 읽혔습니다. ([#2728](https://github.com/propensive/soundness/pull/2728))
++ - JSON 레코드의 디코딩은 다음 키가 마지막 필드 다음에 선언된 필드일 것이라고 추측하고, XML 이름의 읽기는 전에 읽은 이름을 알아보며, 긴 [TEL](../soundness/modules/tel.md) 텍스트는 하나의 연속으로 읽혀, 두 배 빠릅니다. ([#2734](https://github.com/propensive/soundness/pull/2734))
++ - `Json.Reader#keyIndex`는 다음에 올 것으로 기대하는 인덱스를 받으며, 맞는 추측은 키를 훑지 않고 알아봅니다. ([#2734](https://github.com/propensive/soundness/pull/2734))
++ - 벡터는 알고리즘마다 `performanceTuning`에서의 임포트로 선택해 켭니다. 무조건 벡터를 쓰던 JSON의 문자열 탐색에는 `simdJsonParsing`을, 512바이트 이상의 16진수에는 `simdHexEncoding`을 씁니다. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - `numberModes`에서의 임포트가 `read[Json]`을 통해 효력을 가집니다. 전에는 무엇을 임포트하든 모든 읽기가 전체 수 모드를 썼습니다. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - [기수 인코딩](../soundness/modules/base-encoding.md)에서 16진수는 최대 여섯 배, Base64는 네 배 빠르게 디코딩됩니다. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - `import performanceTuning.simdBlake3Hashing`이 있으면 BLAKE3는 입력의 온전한 청크 열여섯 개 이상을 벡터로 압축하며, 이는 긴 입력의 [해싱](../soundness/modules/hashing.md) 속도를 대략 두 배로 높입니다. ([#2750](https://github.com/propensive/soundness/pull/2750))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 과학
+
+@ 0 1 0 12841d520be7c8910172b6390c8c26cf
++ - Phalanx 레인에 회전, `min`, `max`, `abs`, 포화 덧셈과 뺄셈, 비트 단위 축약, 그리고 최대 64개 항목의 테이블 조회가 추가되며, 모든 [SIMD](../soundness/modules/simd.md) 반복문은 이름 붙은 각 값을 한 번만 바인딩합니다. ([#2750](https://github.com/propensive/soundness/pull/2750))
+
+@ 0 1 0 099806cd5fa802f10055c6483b64678d
++ ## 웹
+
+@ 0 3 0 0473cd9c82486551001ad2f9ea17d8b5
++ - Honeycomb의 속성 열거형 일곱 개가, `Track.Kind`, `Area.Shape`, `Form.Method`처럼 자신이 기술하는 속성을 가진 [HTML](../soundness/modules/html.md) 태그의 멤버입니다. ([#2646](https://github.com/propensive/soundness/pull/2646))
++ - `Price`는 스코프 안의 `Currency.Style`을 통해 구매자가 지불하는 금액으로 표시되며, 음수 금액의 [화폐](../soundness/modules/money.md)는 부호를 먼저 써서 표시됩니다. ([#2754](https://github.com/propensive/soundness/pull/2754))
++ - WebSocket 프레임의 마스크는 한 번에 한 워드씩 풀리며, 4 KiB 프레임에서 약 열 배 빠릅니다. ([#2745](https://github.com/propensive/soundness/pull/2745))

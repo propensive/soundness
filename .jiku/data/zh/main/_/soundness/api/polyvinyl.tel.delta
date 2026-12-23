@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 10 0 0ae96ee212e52e8f1f1e12618610a6cd
++     - `Specification` 以 `Specification.Member` 的有序列表形式提供 schema，
++       并提供少量作用于底层数据的原语：`access`、`absent` 和 `repeated`，
++       对于更丰富的格式还有 `entries`、`kind`、`elements` 和 `pairs`；
++     - 每个 `Specification.Member` 是一个 `Specification.Member.Value`（标量，以类型标签命名）、
++       一个由更多成员组成的 `Specification.Member.Record`，
++       或一个由备选项组成的 `Specification.Member.Union`，并带有一个 `Specification.Multiplicity`：
++       `One`、`Optional`、`Many`、`Keyed` 或 `Series`；
++     - 每个类型标签的 `Intensional` 实例说明标量变成什么 Scala 类型，以及如何读取它的一个值；
++       `Intensional.Fallible` 的读取可能失败；
++     - `record` 和 `tuple` 宏把这些组合起来，生成 `Record` 的结构化细化类型（惰性读取）
++       或具名元组（及早读取）。
+
+@ 0 20 0 16e4c82b1e279651135d0719499a7f26
++           每个备选项都以选择它的值的种类（`Specification#kind`）为键，
++           字段读取为各备选项类型的联合（`Text | List[Text]`）。
++           种类不属于任何备选项的值会传给 `Specification#unoffered`。
++           在元组中，记录备选项变成嵌套的具名元组。
++       entry #alternatives   各个备选项，每个都以选择它的值的种类为键
++       entry #multiplicity   字段携带多少个值
++     entry #multiplicity   字段携带多少个值
++     entry #of   具有另一种多重性的此成员
++     entry #optional   按 `Optional` 读取的此成员，值缺失时为 `Unset`
++     entry #many   按任意数量值的 `List` 读取的此成员
++     entry #keyed   按 `Map[Text, _]` 读取的此成员，其中每个值都对应一个名称
++     entry #series   按规范自有集合逐个元素读取的此成员
++   entry .Multiplicity   字段携带多少个值：一个、至多一个、任意数量、按名称的任意数量，或一个系列
++       `One` 通过 `Specification#access` 和 `Specification#required` 恰好读取一个值；
++       `Optional` 读取至多一个值，形式为 `Optional`，在 `Specification#absent` 为真时为 `Unset`；
++       `Many` 通过 `Specification#repeated` 读取任意数量的值，形式为 `List`；
++       `Keyed` 通过 `Specification#entries` 读取任意数量、各对应一个名称的值，形式为 `Map[Text, _]`。
++       `Series` 读取任意数量的值，形式为规范自有的集合，即其 `#Series`，
++       由 `Specification#series` 生成，只在被请求元素时才读取该元素；
++       它用于在 `#Context` 中读取的规范。

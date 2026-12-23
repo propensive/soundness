@@ -1,12 +1,5 @@
 jiku 2 language
 
-@ 0 2 0 10717f1e18327d330180ee9b9a164568
+@ 0 2 0 145b36944790ae430f8b27a67643390d
 + Lançado em tempo de compilação pela macro `simd` do Phalanx quando o `Simd.Backend` em escopo não é
 + um que possa decidir o código do laço.
-
-@ 0 5 0 0a2d679557e1d8931beb3f0f6c3ca41d
-+ Um laço é compilado onde é escrito, para o backend que está em escopo ali, então o
-+ backend precisa ser um dos três de `simdBackends`, pelo seu tipo: um parâmetro `using` do tipo
-+ `Simd.Backend` só é conhecido quando o laço é executado. E `simdBackends.jdkIncubatorVector`
-+ gera apenas as instruções vetoriais da JVM, então não pode ser o backend de um laço
-+ compilado para Scala.js ou Scala Native.

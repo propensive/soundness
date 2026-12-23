@@ -1,0 +1,29 @@
+jiku 2 release
+
+@ 1 0 0 14f9c325451410601fe228db57704df4
++     import strategies.throwUnsafely
+
+@ 5 0 0 14432af05c71252402d39ae53a3497b3
++       import strategies.throwUnsafely
+
+@ 1 0 0 066c7de4214f31cd1db1c856202b68b2
++         import strategies.throwUnsafely
+
+@ 4 0 0 12aa4bc1a48157c800d3608ac1610637
++             import strategies.throwUnsafely
+
+@ 4 0 0 12775983f52b2bd21c8746192aa01c7e
++             import strategies.throwUnsafely
+
+@ 4 0 0 04dfad0fb1623cfc09bd218c252f4b1d
++             import strategies.throwUnsafely
+
+@ 4 0 0 1ca8cfaa15f99cf2110c0d21c246c698
++             import strategies.throwUnsafely
+
+@ 0 1 0 109c21ceac6fe8f605c362077d98874c
++       source file and line (in the palette's `bytecode` and `sourceCode` colors) where the
+
+@ 0 2 0 17af2d07eb0461731ea9424954b19886
++         `ClassfileMissing` (1, _the generated classfile could not be opened_) when the
++         staging compiler left no class file to read, and `ClassfileUnreadable` (2, _the

@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 3 0 061f4b5db43f26620f8bb2e80f35d5ad
++     本库是单一源集 `monotonous.core`，可编译到 JVM、Scala.js 和 Scala Native。
++     一切都导出到 `soundness` 总括包，它的 `alphabets` 和 `performanceTuning`
++     包与总括包自己的同名包合并。
+
+@ 0 30 0 1da90595bf59183f1a8609fd600f995c
++   entry .serialization     把字节作为流阶段通过字母表，得到文本
++       让 `via(alphabet)` 把 `Stream[Data] over Credit` 序列化为 `Stream[Text] over Credit` 的 `Ductile` given。
++       需求按该基数的精确算术换算，因此下游请求 1024 个十六进制字符时，会向上游请求 512 个字节；如果字母表带填充，填充在流结束时写出。
++   entry .deserialization   把文本作为流阶段通过字母表，得到字节
++       让 `via(alphabet)` 把 `Stream[Text] over Credit` 反序列化为 `Stream[Data] over Credit` 的 `Ductile` given。
++       它需要一个 `Tactic[Serialization.Error]`，用于不在字母表中的字符，且该实例会捕获这个战术。
++       在数据块之间拆分的组和填充会被携带过去。
++   entry .apply        `Alphabet("…", padding)`：由字符串字面量得到的字母表，其大小和字符在编译时检查
++       第三个参数给出 `#tolerance`。
++       编码取自预期类型，或写作 `Alphabet[Hex]("…", false)`。
++   entry #chars        按值的顺序排列的编码字符，若有填充字符则随后是填充字符
++   entry #bits         每个字符所承载的位数，取决于编码：`Hex` 为 4，`Base64` 为 6
++   entry #padding      输出是否用 `#chars` 的最后一个字符填充到完整的一组
++   entry #tolerance    反序列化时额外接受的字符，映射到它们所代表的值
++       严格字母表的这一项为空。
++       对包容字母表而言，它通常是另一种大小写的严格字母表的逆，例如 `hexUpperCase` 的就是 `hexStrictLowerCase.inverse`。
++   entry #apply        某个值对应的字符，从零开始
++   entry #invert       某个字符的值，或在给定位置的 `Serialization.Error`
++       `alphabet.invert(position, char)` 在 `#inversions` 中查找该字符；没有值的字符会抛出 `Serialization.Error(position, char)`，因此它需要一个 `Tactic[Serialization.Error]`。
++   entry #inverse      字母表接受的每个字符，映射到其值
++       字母表自身的字符（若有填充字符，则其值排在最后一个之后）以及它的 `#tolerance`，合为一个 `Map`。
++   entry #inversions   以字符码为索引的稠密表形式的 `#inverse`，无值处为 `-1`
++       惰性地只计算一次，使得反序列化对每个字符读取数组而不是 `Map`。
+
+@ 0 32 0 1dd4a0833c594f5811ba2668c198589a
++   entry .binaryStandard               二进制：`0` 和 `1`
++   entry .quaternaryStandard           四进制：`0123`
++   entry .quaternaryDnaNucleotide      以 DNA 核苷酸表示的四进制：`ATCG`
++   entry .octalStandard                八进制：数字 `0` 到 `7`，不带填充
++   entry .hexStrictUpperCase           大写十六进制，只读取大写
++   entry .hexStrictLowerCase           小写十六进制，只读取小写
++   entry .hexUpperCase                 大写十六进制，读取两种大小写
++   entry .hexLowerCase                 小写十六进制，读取两种大小写
++   entry .hexBioctal                   “bioctal”十六进制，使用数字 `01234567` 和字母 `cjzwfsbv`
++   entry .base32StrictUpperCase        大写的 RFC 4648 Base32，带填充，只读取大写
++   entry .base32StrictLowerCase        小写的 RFC 4648 Base32，带填充，只读取小写
++   entry .base32UpperCase              大写的 RFC 4648 Base32，带填充，读取两种大小写
++   entry .base32LowerCase              小写的 RFC 4648 Base32，带填充，读取两种大小写
++   entry .base32ExtendedHexUpperCase   大写的 RFC 4648“base32hex”（`0`–`9`、`A`–`V`），带填充
++       写出大写，读取时大小写均可。
++   entry .base32ExtendedHexLowerCase   小写的 RFC 4648“base32hex”（`0`–`9`、`a`–`v`），带填充
++       写出小写，读取时大小写均可。
++   entry .base32ZBase32                z-base-32，面向人类的排列顺序，带填充
++   entry .base32ZBase32Unpadded        z-base-32，不带填充
++   entry .base32Geohash                Geohash 字母表，不带填充
++   entry .base32WordSafe               词安全字母表，避免拼出单词，不带填充
++   entry .base32Crockford              Crockford 的 Base32，不带填充，把 `O` 读作 `0`，
++   把 `I` 和 `L` 读作 `1`，读取两种大小写
++   entry .base64Standard               RFC 4648 Base64，使用 `+` 和 `/`，以 `=` 填充
++   entry .base64Unpadded               RFC 4648 Base64，使用 `+` 和 `/`，不带填充
++   entry .base64Url                    URL 和文件名安全的 Base64，使用 `-` 和 `_`，不带填充
++   entry .base64Xml                    用于 XML 名称的 Base64，使用 `+` 和 `-`，以 `.` 填充
++   entry .base64Imap                   IMAP 邮箱名称的修改版 Base64，使用 `+` 和 `,`，不带填充
++   entry .base64Yui                    YUI 库的 Base64，使用 `.` 和 `_`，不带填充
++   entry .base64Radix64                OpenPGP 的 Radix-64，标准字母表，以 `=` 填充
++   entry .base64Bcrypt                 bcrypt 的 Base64，以 `.` 和 `/` 开头，不带填充
++   entry .base64Sasl                   SASL 的 Base64，使用 `+` 和 `,`，不带填充
++   entry .base64Uuencoding             uuencoding 字符，先是反引号，然后从 `!` 到 `_`，不带填充

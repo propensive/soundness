@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 4 0 18a085e2e1bf015a172b2a189b206cd7
++ Um fuso horário nomeia as regras de um lugar para o tempo civil. O interpolador `tz` verifica, em
++ tempo de compilação, que o nome existe na
++ [base de dados de fusos horários](https://en.wikipedia.org/wiki/Tz_database), da qual uma versão
++ faz parte da biblioteca. Um fuso mal escrito, portanto, nunca chega a um programa em execução:
+
+@ 0 2 0 067c64060410a3a20581883dee29c8d6
++ O literal expande-se em código que constrói as regras do fuso. Nada é lido, e nada é
++ analisado, quando o programa corre, e um programa carrega apenas os fusos que nomeia.
+
+@ 0 5 0 03d87d94353ef93c03065341cca702ef
++ As regras por trás de tudo isso vêm da [base de dados tz](https://www.iana.org/time-zones), e
++ não da plataforma. Os seus ficheiros-fonte são lidos diretamente, no vocabulário próprio do formato:
++ linhas `Rule`, com especificações de dia como `Sun>=8`, linhas `Zone`, com os seus deslocamentos e
++ formatos, e aliases `Link`. Um fuso tem, portanto, as mesmas regras na JVM, num navegador e num
++ componente WebAssembly, qualquer que seja a versão que a própria plataforma tenha.
+
+@ 0 2 0 1094c1e1cdcdda1518f5a6c2d3389697
++ A especificação de um fuso é um valor comum, uma `Tzdb.Zone`, e cada fuso horário tem uma como
++ o seu `zone`. Ela responde o que vale num instante, contado em segundos desde o início de 1970:
+
+@ 0 5 0 172468f2551ecd271e68fe11efdf8736
++ Um fuso pode ser escrito em código, sem base de dados alguma. É uma lista de eras, a mais
++ antiga primeiro, cada uma com o seu deslocamento em relação a UT em segundos, o formato de
++ a sua abreviação e as regras pelas quais os seus relógios mudam. Illyria mantém a sua hora uma
++ hora à frente de UT. Desde 1601, os seus relógios adiantam-se às 02:00 do último domingo de
++ março, e atrasam-se às 03:00 do primeiro domingo em 25 de outubro ou depois dele:
+
+@ 0 1 0 1d200be0ea6dda131308aefa3c149719
++ `Timezone` faz dele um fuso horário, que serve onde quer que um da base de dados serviria:
+
+@ 0 1 0 1cb1e8c773fde0260b22147d81ca7e56
++ Inspecionar um fuso, ou um fuso horário, escreve a sua definição como a própria base de dados faria:
+
+@ 0 1 0 11a80cdeec27402c0cd62e27bd27ce6a
++ escrito, já que um fuso não guarda os nomes que os autores da base de dados lhes deram.
+
+@ 0 2 0 1521f02285e051c11297268b87e90553
++ Um nome que só é conhecido em tempo de execução é procurado num `Tzdb.Database`. O que está no
++ âmbito por predefinição é a versão com que a biblioteca foi construída, pelo que nada precisa de ser importado:
+
+@ 0 1 0 1edbf1c47759043a1d5d39ef21ceb5ca
++ Um nome que a base de dados não tem lança um `Timezone.Error`.
+
+@ 0 3 0 03b113823ba829c9047d0d382ff18200
++ Uma versão mais nova pode ser lida dos seus próprios ficheiros, o que importa quando um
++ governo muda as suas regras à última hora. `Tzdb.Database.parse` recebe o texto de cada
++ ficheiro, e uma base de dados dada no âmbito é aquela em que os nomes são então encontrados:
+
+@ 0 1 0 1d545daebfbb8e600d3011878afe8406
++ e a sua linha. Ele nunca produz silenciosamente um fuso com as regras erradas.
+
+@ 0 3 0 0b270d622e89804b199aac1597bf4f3d
++ Um programa compilado para JavaScript não tem recursos para ler, pelo que a sua base de dados predefinida não
++ tem fusos. Um literal `tz` não é afetado, já que constrói o seu próprio fuso. Um programa que precise
++ encontrar fusos pelo nome ali torna a versão inteira parte de si próprio, ao custo de cerca de 155 kB:

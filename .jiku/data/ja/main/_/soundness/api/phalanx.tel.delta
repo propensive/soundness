@@ -1,28 +1,11 @@
 jiku 2 language
 
-@ 0 5 0 00f9a29a4aef4cea07427392442c06e3
-+     ループがこの二つのどちらになるかは `Simd.Backend` が決める。これはループを書く場所で
-+     `simdBackends` から import する。`adaptiveSimd` は両方を生成し、各ループは
-+     Vector API が見つかればベクトル命令を実行する。`jdkIncubatorVector` は
-+     ベクトル命令だけを、`soundnessSimd` は逐次ループだけを生成する。
-+     既定はないので、どれかがスコープに入るまでループはコンパイルされない。
-
-@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
-+     このライブラリのコンポーネントは `phalanx.core` 一つだけであり、そのベクトルカーネルは
-+     JVM 専用のソースセットにある。`simd`、`Mask`、`Vectorizable`、`Updatable`、
-+     `Broadcastable`、`Simd`（その `Backend` を含む）、`Reassociation` は、
-+     選択パッケージ `simdBackends` と `simdPermits`、そして JVM では `Offheap` とともに、
+@ 0 5 0 002483d73c2fa503153f70da38a9bddd
++     このライブラリのコンポーネントは `phalanx.core` 一つだけであり、そのベクトルカーネルはJVM 専用のソースセットにある。
++     `simd`、`Mask`、`Vectorizable`、`Updatable`、`Broadcastable`、`Simd`（その `Backend` を含む）、
++     `Reassociation` は、選択パッケージ `simdBackends` と `simdPermits` とともに、
 +     `soundness` アンブレラにエクスポートされる。`Lane` はエクスポートされない。
-+     parasite が独自の `Lane` をエクスポートしており、
-+     ループがこの型を名指す必要はめったにないからである。
-
-% 0 1 0 1f89174abfae714016ad25e9784a068d
-
-@ 0 2 0 108f8147ab22591419e2dc77b8a2d581
-+       ループはスコープにある `Simd.Backend` に向けてコンパイルされ、
-+       それがない場所ではコンパイルされない。
-
-% 0 1 0 0badaa6554319c9201db1f449b345e0a
++     parasite が独自の `Lane` をエクスポートしており、ループがこの型を名指す必要はめったにないからである。
 
 @ 2 0 0 14358f25c866a0581ecde6dffb1983bc
 + entry .Simd   `simd` 拡張と並ぶ SIMD の語彙：バックエンドの選択
@@ -35,21 +18,3 @@ jiku 2 language
 +         `simdBackends` のメンバーを import して選ぶ。そしてここにある三つの型のいずれかでなければならない。
 +         `Simd.Backend` 型の `using` パラメーターのように、ループの実行時にしかわからないバックエンドは
 +         コンパイルエラーになる。
-
-% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
-
-% 0 1 0 0fbc741e9b94df740aef0e8488755670
-
-@ 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
-+         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
-+         ```
-+     refer phalanx.simdBackends
-+     entry .Adaptive   ループがベクトル命令と逐次ループの両方を持ち、実行時に選ぶバックエンド
-+         ループは、`jdk.incubator.vector` が見つかり、少なくともレジスター一杯分の処理が
-+         あればベクトル命令を、そうでなければ逐次ループを実行する。フィルターしたレーンの
-+         スイープは、累計を保持するループと同じく、常に逐次実行される。
-+         Scala.js と Scala Native では、すべてのループが逐次ループになる。
-+     entry .JdkIncubatorVector   ループが `jdk.incubator.vector` のベクトル命令だけからなるバックエンド
-+         そのループは `--add-modules jdk.incubator.vector` なしで起動した JVM ではリンクに失敗し、
-+         Scala.js と Scala Native ではコンパイルエラーになる。
-+     entry .Soundness   ループが逐次的で、Vector API を一切名指さないバックエンド

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f71888223dc85b00f2af207b5cfd725
++   label A requisição é cancelada onde a opção não foi oferecida
++   highlight lay(Acp.Cancelled)  a resposta quando não existe tal opção
++   highlight Acp.Selected(option.optionId)  e quando existe

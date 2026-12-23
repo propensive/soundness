@@ -1,11 +1,7 @@
 jiku 2 language
 
-@ 0 3 0 16ca28162c18212b1ed62cc83a2f417d
-+         O given `S8 is Orderable`, no âmbito implícito por meio
-+         do objeto companheiro; é a contraparte do given `orderable`
-+         de todos os outros tipos numéricos, com outro nome.
-
-@ 0 3 0 1ce11605b2be53851fc359f17cc8a12e
-+         Transparente, com um tipo de refinamento simples em vez de um dependente, para que a busca fixe
-+         `right` a partir do operando esperado antes de procurar o `Widening`; a instância convocada
-+         continua a ter o tipo singleton do objeto, por meio do qual `add` é expandido inline.
+@ 0 4 0 0e1877fa5172ac4e1937c57acbcbf7d6
++     Tudo, exceto `Bcd`, é exportado para o guarda-chuva `soundness`, e `arithmeticOptions`
++     funde-se com o pacote de mesmo nome do próprio guarda-chuva, então o utilizador escreve
++     `import soundness.*` e depois importa uma política pelo nome: `import p.*` não importa givens,
++     e é por isso que `arithmeticOptions.*` sozinho não traz nenhuma política para o âmbito.

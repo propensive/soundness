@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 8 0 15480b494779bb56035be71f9fd15b83
++         `Mcp.Interface#prompts/get` превращает сообщение `Discourse.Human` в `TextContent` с ролью
++         `User`, а сообщение `Discourse.Agent` — в сообщение с ролью `Assistant`.
++     entry #role   кто говорит, в виде `Role`
++     entry #content   что сказано, в виде `ContentBlock`
++   entry .GetPrompt   ответ на `prompts/get`: описание и сообщения
++     entry #description   описание промпта, если указано
++     entry #messages   сообщения в виде списка `PromptMessage`
++   entry .CallTool   ответ на `tools/call`: содержимое, структурированное содержимое и является ли он ошибкой
+
+% 0 1 0 060ecc7916f3810e161a922ba829a96e
+
+@ 0 5 0 03eeb29fec9773b01cb295a922aa9eeb
++         `User` и `Assistant`, кодируемые как `user` и `assistant`; `Mcp.Interface` делает
++         сообщение промпта `Discourse.Human` сообщением `User`, а сообщение `Discourse.Agent` —
++         сообщением `Assistant`.
++     entry .encodable   записывает `user` или `assistant`
++     entry .decodable   читает `user` или `assistant`, порождая `Json.Error` для всего остального
++   entry .ContentBlock   блок содержимого: текст, изображение, аудио, ссылка на ресурс или встроенный ресурс
+
+% 0 1 0 0d302fe6596c44601a1b3fdb0514d7fd
+
+@ 0 2 0 18fd9afa871543bb035cea7d04408be4
++ entry .agent   интерполятор `agent"…"`: сообщение `Agent`, где подстановки показаны как текст
++     Как `human"…"`, но создаёт `Discourse.Agent`: сторону ассистента в беседе промпта.
+
+@ 0 8 0 08738e51e5d74e34117b99d883844827
++       Не для прямого использования: объект существует, чтобы у макросов был стабильный дом.
++   entry .prompt   макрос, стоящий за `human"…"` и `agent"…"`
++       Конкатенирует литеральные части с отображением каждой подстановки через `Showable` и
++       вклеивает `Discourse.Human` или `Discourse.Agent`.
++   entry .spec   макрос, стоящий за `Mcp.Specification.mcpSpecification`
++       Читает методы `@tool`, `@resource` и `@prompt` типа сервера (включая аннотации на
++       переопределённых методах), выводит их схемы и вклеивает `Mcp.Specification` с
++       перечнями и диспетчеризацией.

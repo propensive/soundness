@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 57 0 0950de26297a342c13aac6844cf0bb5f
++         `Fullscreen`, `Standalone`, `MinimalUi` ya da `Browser`; manifestte
++         `fullscreen`, `standalone`, `minimal-ui` ve `browser` olarak yazılır.
++     entry .showable   bir `Display`'i manifestin yazdığı biçimde gösterir
++   entry .Strategy   çalışanın bir isteği nasıl yanıtladığı: önbelleğinden, ağdan ya da her ikisinden
++     detail
++         Dört durumlu bir enum:
++
++         ```tabular
++         column  Durum
++         column  Yanıt
++         row  `CacheFirst`  varsa önbellekten; yoksa ağdan
++         row  `NetworkFirst`  ağdan; ağa ulaşılamıyorsa önbellekten
++         row  `Refreshing`  varsa hemen önbellekten, bu sırada ağın yanıtı getirilir ve bir sonraki sefer için saklanır; önbellekte hiçbir şey yoksa ağdan
++         row  `NetworkOnly`  hiçbir şey: çalışan isteği tarayıcıya bırakır ve hiçbir şey saklamaz
++         ```
++
++         Ağdan gelen bir yanıt yalnızca başarılıysa önbellekte saklanır. Bir strateji
++         yalnızca uygulamanın kendi kökenine yapılan bir `GET` isteğine uygulanır; diğer her
++         istek tarayıcıya bırakılır.
++     entry .showable   bir `Strategy`'yi `cache-first`, `network-first`, `refreshing` ya da `network-only` olarak gösterir
++   entry .manifestPath   manifestin sunulduğu yer: `/manifest.webmanifest`
++   entry .workerPath   hizmet çalışanının sunulduğu yer: `/worker.js`
++       Köktür, çünkü bir çalışan yalnızca yüklendiği yolun altındaki sayfaları yönetir.
++   entry .registrationPath   çalışanı kaydeden betiğin sunulduğu yer: `/register.js`
++   entry .iconPath   bir simgenin sunulduğu yer: `/icon-<width>.png`
++   entry #name   uygulamanın adı
++   entry #short   yerin dar olduğu durumlar için daha kısa bir ad
++   entry #description   uygulamanın ne işe yaradığı
++   entry #start   kurulmuş uygulamanın açıldığı sayfa
++   entry #display   tarayıcının arayüzünün ne kadarının gösterildiği; verilmedikçe `Standalone`
++   entry #theme   uygulamanın çevresindeki tarayıcı arayüzünün rengi
++   entry #background   uygulama yüklenirken gösterilen renk
++   entry #icons   uygulamanın simgeleri; her biri bir PNG görüntüsüdür ve genişliğiyle ayırt edilir
++   entry #offline   çalışanın, ağ olmadığında yanıt olarak vermek üzere kurulurken sakladığı yollar
++       Her biri ayrı ayrı getirilip saklanır: getirilemeyen biri çalışanın konsolunda
++       bildirilir, geri kalanlar saklanır.
++   entry #version   uygulamanın sürümü: yeni bir sürümün yeni bir önbelleği olur ve eskilerini siler
++       Önbelleğin adı `<name>-<version>`'dır. Yeni bir sürümün çalışanı denetimi devraldığında,
++       uygulamanın ve başka bir sürümün adını taşıyan her önbelleği siler, başka hiçbirini silmez.
++   entry #pages   gidilen bir sayfa için strateji; verilmedikçe `NetworkFirst`
++   entry #assets   diğer her istek için strateji; verilmedikçe `CacheFirst`
++   entry #strategies   kendi stratejisi olan yollar
++       Bir strateji kendi yoluna ve onun altındaki her yola uygulanır. Birkaçı uygulandığında
++       en uzun yola sahip olan belirleyicidir.
++   entry #manifest   tarayıcının okuduğu JSON olarak web uygulaması manifesti
++   entry #registration   bir sayfanın hizmet çalışanını kaydetmek için çalıştırdığı betik
++   entry #worker   hizmet çalışanı
++       Kurulduğunda manifesti, simgeleri ve `#offline` yollarını, uygulamanın ve sürümünün
++       adını taşıyan bir önbellekte saklar; denetimi devraldığında ise önceki sürümlerin
++       önbelleklerini siler. Sonrasında uygulamanın kendi kökenine yapılan her `GET` isteğini
++       yolunun `Pwa.Strategy`'sine göre yanıtlar: `#strategies` içindeki biri, yoksa
++       bir gezinme için `#pages`, başka her şey için `#assets`.
++   entry #head   bir sayfanın uygulamaya katılmak için kendi head bölümüne eklediği şey
++       Manifeste bir bağlantı ve kayıt betiği.
++   entry #serve   uygulamanın bir parçası için gelen bir isteği yanıtlar, diğerlerini argümanına bırakır
++       Manifest `application/manifest+json` olarak, iki betik
++       `text/javascript` olarak ve her simge `image/png` olarak sunulur.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 120e7635c98715ae036ea21de6696405
++ Tür parametresi bir `Optional` olmadığında, Vacuous'un `check` makrosu tarafından
++ derleme zamanında bildirilir.

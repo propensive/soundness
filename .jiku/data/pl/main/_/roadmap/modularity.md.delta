@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0e49ff54ee4d56ad035862068c121f7e
++ Każda ze 149 bibliotek ma mieć jeden cel, który da się nazwać. Użytkownik, który potrzebuje JSON,
++ powinien dostać JSON, a nie framework testowy czy czytnik PDF przez jakąś zapomnianą zależność.
++ Ostre granice utrzymują aplikacje małymi, kompilacje szybkimi, a każdą bibliotekę na tyle małą,
++ by dało się ją ogarnąć umysłem.

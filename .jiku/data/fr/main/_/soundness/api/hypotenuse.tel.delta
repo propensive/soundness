@@ -1,44 +1,105 @@
 jiku 2 language
 
-@ 0 1 0 1edbfcae6901c9e01d01f37e305e33c1
-+ entry .F16
-+   info
-+       un nombre à virgule flottante IEEE sur 16 bits, conservé sous forme de ses bits, à
-+       l'arithmétique arrondie comme le prescrit IEEE 754
+@ 0 6 0 1a7e9b39cf256b5010060a101d5f7fcb
++     La comparaison est une classe de types résolue à la compilation, `Commensurable`, dont les
++     `<`, `<=`, `>` et `>=` sont inline et s'enchaînent comme en mathématiques :
++     `1.2 < x < 1.4` est un seul test d'intervalle. Les fonctions mathématiques que Java
++     disperse dans `java.lang.Math` sont des méthodes d'extension sur chaque type numérique
++     (`abs`, `floor`, `round`, `**`, le modulo plancher `%%`, `gcd`), les fonctions
++     trigonométriques et logarithmiques sont de simples fonctions sur `F64`, et `median`,
++     `minimum` et `maximum` réduisent des collections.
 
-@ 0 35 0 1e3f6f06d950229a135df28244a0f6d9
-+         Le compagnon du type opaque `F16`, exporté avec lui vers le package `hypotenuse`.
-+     entry .Min   -65504, la valeur finie la plus négative
-+     entry .Max   65504, la plus grande valeur finie
-+     entry .widen   le flottant qu'est un `F16`, exactement
-+     entry .narrow   le `F16` le plus proche d'un flottant ou d'un double, le pair des deux s'ils sont également proches
-+     entry .after   le `F16` suivant au-dessus d'un autre
-+     entry .before   le `F16` suivant au-dessous d'un autre
-+     entry .unit   la distance d'un `F16` au suivant de plus grande magnitude
-+     entry .Addition   l'instance `F16 + F16`, un objet singleton
-+     entry .Subtraction   l'instance `F16 - F16`, un objet singleton
-+     entry .Multiplication   l'instance `F16 * F16`, un objet singleton
-+     entry .Division   l'instance `F16 / F16`, un objet singleton
-+     entry .Negation   l'instance du `-` préfixe pour `F16`, qui inverse le bit de signe
-+     entry .addable   `F16 + F16`, l'objet `Addition` par son type singleton
-+     entry .subtractable   `F16 - F16`, l'objet `Subtraction` par son type singleton
-+     entry .multiplicable   `F16 * F16`, l'objet `Multiplication` par son type singleton
-+     entry .divisible   `F16 / F16`, l'objet `Division` par son type singleton
-+     entry .negatable   le `-` préfixe sur un `F16`, l'objet `Negation` par son type singleton
-+     entry .Widening   une conversion vers `F16` qui porte aussi l'arithmétique d'un `F16` avec cet opérande
-+       entry #Addition   `F16 + right`, en convertissant d'abord l'opérande de droite
-+       entry #Subtraction   `F16 - right`
-+       entry #Multiplication   `F16 * right`
-+       entry #Division   `F16 / right`
-+     entry .addableWidening   `F16 + right` pour tout `right` ayant un `Widening`
-+     entry .subtractableWidening   `F16 - right` pour tout `right` ayant un `Widening`
-+     entry .multiplicableWidening   `F16 * right` pour tout `right` ayant un `Widening`
-+     entry .divisibleWidening   `F16 / right` pour tout `right` ayant un `Widening`
-+     entry .orderable   comparaison IEEE de deux `F16` pour `<`, `<=`, `>`, `>=`, `min` et `max`
-+     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)`, ou `F16(sign, exponent: B8, mantissa: B16)`
-+     entry .ByteConversion   le `Widening[Byte]`
-+     entry .byteConversion   le given qui convertit un `Byte` en `F16`, exactement
-+     entry .U8Conversion   le `Widening[U8]`, par la valeur non signée
-+     entry .u8Conversion   le given qui convertit un `U8` en `F16`
-+     entry .S8Conversion   le `Widening[S8]`
-+     entry .s8Conversion   le given qui convertit un `S8` en `F16`
+@ 0 4 0 056f2b227df80c1e04d00515e27e93f2
++     Tout sauf `Bcd` est exporté vers le package parapluie `soundness`, et `arithmeticOptions` fusionne
++     avec le package du même nom du package parapluie ; un utilisateur écrit donc `import soundness.*`
++     puis importe une politique par son nom : `import p.*` n'importe pas les givens, ce qui explique
++     que `arithmeticOptions.*` seul n'introduise aucune politique dans la portée.
+
+@ 0 5 0 1923a5eade92f213124203590d123249
++   detail
++       `U64` est un type opaque sur `Long` dont les bits sont lus comme un entier non signé. On le
++       crée à partir d'un motif de bits, `U64(42L.bits)`, ou à partir d'un littéral là où
++       `genericNumberLiterals` est activé, `val count: U64 = 123`, que le compilateur analyse avec
++       `Long.parseUnsignedLong` et rejette à la compilation s'il est hors limites.
+
+@ 0 6 0 1a007438a68534330fa1fcd41bf78ee4
++   detail
++       `U32` est un type opaque sur `Int` lu comme non signé. On le crée à partir d'un motif de
++       bits, `U32(0x80000000.bits)`, ou à partir d'un littéral entier sous
++       `genericNumberLiterals`, dont l'appartenance à l'intervalle est vérifiée à la compilation.
++       `+`, `-` et `*` prennent la politique `CheckOverflow` présente dans la portée et `/` la
++       politique `DivisionByZero`, comme pour tout type entier ; `/` divise en non signé.
+
+@ 0 4 0 1b5df4ccb255ecb9031a25cd8fb59c31
++       `<`, `<=`, `>` et `>=` ordonnent deux `F16` selon les nombres qu'ils sont. `==` compare
++       leurs bits, puisqu'un `F16` est conservé sous forme de ses bits : zéro n'est pas égal à
++       zéro négatif, et un NaN est égal à un NaN aux mêmes bits. Quel NaN donne une conversion,
++       c'est au processeur d'en décider.
+
+@ 0 1 0 0b9a292c2686cf82093def0a1bd5d2fc
++ entry .Commensurable
++   info
++       la classe de types de comparaison résolue à la compilation derrière `<`, `<=`, `>` et `>=`
+
+@ 0 8 0 1b438ca41b4408db107b0e5f48523565
++   detail
++       Un `left is Commensurable against right` indique comment un `left` se compare à un
++       `right`, via une unique méthode inline, `#compare`, dont les indicateurs `strict` et
++       `greaterThan` sont des constantes inline, de sorte que chacun des quatre opérateurs se
++       réduit à la compilation à l'unique comparaison primitive qu'il signifie. Les opérateurs
++       `<`, `<=`, `>` et `>=` sont des méthodes d'extension sur toute valeur ayant une telle
++       instance dans la portée ; `Orderable` est le cas particulier d'un type comparé à lui-même,
++       dont ont besoin `min` et `max` ainsi que les réductions de collections `minimum` et
++       `maximum`.
+
+@ 0 3 0 15f9ff52369fc0c9084451d86ddfe8ef
++     detail
++         `[value: Comparable] => value is Orderable` : le `compare` à trois issues à l'exécution
++         confère les quatre opérateurs résolus à la compilation. Les types dont l'ordre est
++         encore un `Ordering` de la bibliothèque standard y parviennent via la passerelle de
++         basse priorité propre à `Comparable`, si bien que cette unique instance couvre les deux.
+
+@ 0 2 0 15afcb2a2f42b3ce158c2d99bd46d62c
++     detail
++         `strict` distingue `<` de `<=`, et `greaterThan` la famille `>` de la famille `<` ; tous
++         deux sont inline, si bien qu'une implémentation branche sur eux à la compilation.
+
+@ 0 6 0 1387bcb664fe198a1516d27dcd778b1f
++   detail
++       Pas destiné à un usage direct : `U8`…`U64`, `S8`…`S64`, `F16`, `F32`, `F64` et `B8`…`B64`
++       sont des types opaques déclarés ici, afin que leurs représentations soient cachées même
++       au reste du package, et exportés vers `hypotenuse` sous leur propre nom, où chacun a sa
++       page. Les méthodes d'extension qui s'y appliquent sont également déclarées ici, et sont
++       listées par nom comme ses entrées ; la page de chaque type indique lesquelles il possède.
+
+@ 0 2 0 1f4889255d62007b012ed0a2f780cfe5
++       detail
++           Analysé comme non signé ; un littéral qui n'est pas un entier non signé valide sur 64
++           bits échoue à la compilation.
+
+@ 0 2 0 01c6586435f1f8d802b54b0240bb7dad
++       detail
++           L'erreur `↯/s.27.12`, _un U16 ne peut pas être inférieur à 0_, et l'erreur `↯/s.27.14`,
++           _un U16 ne peut pas être supérieur à 65535_, sont signalées à la compilation pour un
++           littéral hors limites.
+
+@ 0 2 0 0a0e5e4f940d2bb00d778e097f1f838d
++       detail
++           L'erreur `↯/s.27.8`, _un U8 ne peut pas être inférieur à 0_, et l'erreur `↯/s.27.9`,
++           pour un littéral supérieur à la borne supérieure, sont signalées à la compilation.
+
+@ 0 2 0 1c9ad0beeed984f90c77ac82e0aa0871
++       detail
++           L'erreur `↯/s.27.1`, _un S16 ne peut pas être inférieur à -32768_, et l'erreur
++           `↯/s.27.7`, _un S16 ne peut pas être supérieur à 32767_, sont signalées à la
++           compilation.
+
+@ 0 2 0 0f42d4b1aca2c5f502b9e2d28c8c4da7
++       detail
++           L'erreur `↯/s.27.6`, _un S8 ne peut pas être inférieur à -128_, et l'erreur `↯/s.27.13`,
++           _un S8 ne peut pas être supérieur à 127_, sont signalées à la compilation.
+
+@ 0 1 0 078de29016fadf211c322a8451942da4
++   entry .parseU64
++     info
++         analyse les chiffres d'un littéral `U64` à la compilation, via `FromDigits`

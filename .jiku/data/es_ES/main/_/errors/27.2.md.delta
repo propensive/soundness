@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 01e1aef20f5f245c05300a1f819c1b0f
++ Lo lanza en tiempo de compilación la macro del literal `bin"…"` de Hypotenuse cuando el cuerpo
++ contiene un carácter que no es `0` ni `1`.

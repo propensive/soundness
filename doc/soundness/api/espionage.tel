@@ -889,8 +889,8 @@ entry .Acp   the Agent Client Protocol: its message types, the handler registry,
 
   entry .Error   a fault in an ACP exchange, or one the agent reported, by its JSON-RPC reason
     detail
-        Error `↯/s.125.1`: _the ACP operation failed because `reason`_, numbered by reason (148.1 for
-        `Parse` through 148.7 for `Incompatible`). Each `Reason` carries the JSON-RPC wire
+        Error `↯/s.125.1`: _the ACP operation failed because `reason`_, numbered by reason (125.1.1 for
+        `Parse` through 125.1.7 for `Incompatible`). Each `Reason` carries the JSON-RPC wire
         code the protocol assigns it: `Parse` −32700, `InvalidRequest` −32600,
         `MethodNotFound` −32601, `InvalidParams` −32602, `Internal` −32603 and `AuthRequired`
         −32000; `Incompatible` is this library's own, raised by `Acp.connect` when the agent

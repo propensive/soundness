@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0f6d9d28ffc93f080a7e766b8fbf06be
++   baseline  13 ficheiros usam coleções classificadas da stdlib (2026-12-21, quando o critério deixou de contar o TreeMap do próprio compilador, um transformador de árvores que oito ficheiros nomeiam e que nenhuma coleção nossa poderia substituir; 21 com eles em 2026-12-21, 19 em 2026-12-15, quando o critério passou TrieMap para core-9; com ele, 22 em 2026-12-15, 32 em 2026-12-06, 31 em 2026-10-21, 32 em 2026-09-25, 16 em 2026-08-01). Dos 13, cinco precisam da chave mais próxima ou de um intervalo de chaves, um da entrada mais antiga, e os demais apenas das suas chaves em ordem
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0

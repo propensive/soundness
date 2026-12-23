@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 39 0 1ae0b1ab92f710c1081a40a1ee91b3eb
+@ 0 39 0 177a1cce59c29a8519ea9445d0181052
 + column  Código
 + column  Motivo
 + column  Significado
@@ -31,7 +31,7 @@ jiku 2 language
 + row  `↯/s.123.1.23`  `LeaseFailed`  Un push con `Push.Force.Lease` ha encontrado la referencia del remoto con un valor distinto del esperado.  `↯/s.123.1.23 the Git operation could not be completed because the remote's refs/heads/main was expected to be 3f2a… but is 9c1d…`  Haz fetch, reconsidéralo y haz push con una expectativa nueva.
 + row  `↯/s.123.1.24`  `NoteNotFound`  Se ha llamado a `content` sobre una referencia de nota, y no hay ninguna nota adjunta al commit en ese espacio de nombres.  `↯/s.123.1.24 the Git operation could not be completed because no note was attached to the given object`  Usa `note`, que devuelve `Unset` en lugar de lanzar un error.
 + row  `↯/s.123.1.25`  `NoSuchConfig`  Una clave de configuración que necesita la operación no está definida en ningún sitio donde git buscaría; normalmente `user.name` o `user.email` para un commit.  `↯/s.123.1.25 the Git operation could not be completed because the configuration key user.email is not set`  Defínela con `configure`, o en la configuración global.
-+ row  `↯/s.123.1.26`  `InvalidConfig`  Una clave o un valor de configuración está mal formado: por ejemplo, una clave sin sección.  `↯/s.123.1.26 the Git operation could not be completed because nosection is not a valid value for `  Usa una clave `section.name` o `section.subsection.name`.
++ row  `↯/s.123.1.26`  `InvalidConfig`  Una clave o un valor de configuración está mal formado: por ejemplo, una clave sin sección.  `↯/s.123.1.26 the Git operation could not be completed because is not a valid value for nosection`  Usa una clave `section.name` o `section.subsection.name`.
 + row  `↯/s.123.1.27`  `BadSignature`  No se ha podido verificar una firma de un commit o de una etiqueta.  `↯/s.123.1.27 the Git operation could not be completed because the signature could not be verified: …`  Comprueba que la clave del firmante es de confianza, y que el objeto no se ha alterado.
 + row  `↯/s.123.1.28`  `SigningFailed`  El firmante no ha podido producir una firma.  `↯/s.123.1.28 the Git operation could not be completed because the object could not be signed: …`  Comprueba la clave de firma y el programa de firma.
 + row  `↯/s.123.1.29`  `Unsupported`  El backend en uso no implementa la operación.  `↯/s.123.1.29 the Git operation could not be completed because skipping is not supported by this backend`  Usa el otro backend, u otra operación.

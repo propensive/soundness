@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 4 0 1e5419a836eb38e01e2f537ac87e274d
++     Kütüphanenin, döngülerinin bir JVM biçimi ve bir taşınabilir biçimi olan tek bir kaynak kümesi,
++     `corpuscular.core`, vardır; sağlama toplamları JVM, Scala.js, Scala Native ve WebAssembly üzerinde aynı
++     değerleri hesaplar.
++     `Adler32`, `Algorithm`, `Crc32`, `Crc64` ve `Digestion` `soundness`
++     şemsiyesine dışa aktarılır.
+
+@ 0 9 0 1aad0984ca6f7b3c0e1d73a3192d0b6e
++   entry .table   CRC-32'nin tek bir diziye düzleştirilmiş, 256 girdili sekiz dilimleme tablosu
++       2048 girdili dondurulmuş bir `Array[Int]`: 256'dan küçük `n` için `table(n)` klasik bayt bazlı
++       tablodur, `table(k*256 + n)` ise sekiz baytlık bir sözcüğün `k` konum daha ilerisindeki bir baytı katlar.
++   entry .checksum   tek bir akış olarak alınan bir bayt bölütleri dizisinin `Int` olarak CRC-32 değeri
++       PNG öbeklerinin ve ZIP girdilerinin gerektirdiği gibi: `Crc32.checksum(a, b)`, `a` ve ardından gelen
++       `b` değerinin sağlama toplamına eşittir. Hiç bölüt yoksa ya da boş bir bölüt varsa sonuç 0'dır.
++   entry .apply   yeni bir çalışan CRC-32, bir `Crc32.Accumulator`
++       Münhasır bir `Accumulator^` döndürür; her sağlama toplamı kendi örneğini gerektirir.
++   entry .Accumulator   bir CRC-32'nin artımlı olarak beslenen çalışan durumu, bir `Digestion` olarak

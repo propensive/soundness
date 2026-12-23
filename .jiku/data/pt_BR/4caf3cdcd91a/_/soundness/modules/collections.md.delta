@@ -1,0 +1,188 @@
+jiku 2 language
+
+@ 0 1 0 115a436d51de90071f9d24993849e3a1
++ ### Uma sequência escrita no lugar
+
+@ 0 3 0 0a76a49c34f691e31458b9a7e0f18f23
++ Uma `Sequence` é imutável, e uma que é feita por muitas alterações é melhor preenchida no lugar. A
++ forma mutável de uma `Sequence` é um `Buffer`. `Sequence.build` empresta um a um bloco e devolve uma
++ `Sequence` comum quando o bloco termina:
+
+% 2 1 0 18e4f0e1048741810a5571cd0f2985fa
+
+% 3 1 0 1f3a643bcc4bc6fa072d14d565ee3577
+
+% 4 1 0 1ab94cc11947015d195c06684f3d4c1c
+
+% 0 1 0 0a738a63a917e967093023e708cc971a
+
+% 0 1 0 0be69ad4b3da15b71035ce359bd0cc08
+
+% 0 1 0 1af2d90df0ca7098104fcb5dab76db19
+
+% 0 1 0 14a5cd8b785ea75c077555b06f1a7028
+
+% 0 1 0 0152006e5b21163b106b10a663546e00
+
+% 0 1 0 0f5078f62521a8b0037f400d97c80d28
+
+% 1 1 0 179029a9e0e90efb17593579b0f26744
+
+@ 0 5 0 05ad2a0470bc44820ebfaf503fdcf8de
++ Um `Buffer` acrescenta e remove em qualquer das pontas, e escreve em qualquer posição, sem copiar:
++ `add` e `pull` trabalham no fim, `prepend` no início, `insert` e `remove` em qualquer lugar, e
++ `truncate` e `clear` o encurtam. Ele é lido com `size`, com `each` e com `at`, que recebe um ordinal
++ e dá um `Optional`, já que nada vincula uma posição a um buffer que pode encolher.
+
+@ 0 5 0 10b97d2c66f2ce9f08685ca27ae8d0d8
++ Um `Buffer` faz aquilo para que um buffer expansível é usado. `extend` acrescenta uma `Sequence`
++ inteira, ou um trecho de um array, de uma vez. `has` diz se ele contém um elemento, `where` dá o
++ lugar do primeiro para o qual um predicado vale, `seek` esse elemento, e `last` o seu último, cada
++ um como um `Optional` onde pode não haver nenhum. `sort()` e `order` o rearranjam onde ele está,
++ pelo algoritmo de ordenação em escopo, e não retornam nada:
+
+% 2 1 0 08b08f0555cc6a870557230bf4d60126
+
+% 3 1 0 0ad5ee3a8e749c5d1e13a6410a558235
+
+% 4 1 0 12d8e0d122ef535108baf48a1d07f155
+
+% 0 1 0 14ac2fc932cf207717facc07ca731df9
+
+% 0 1 0 037c559260991d991c577a0e8f9dae4b
+
+% 0 1 0 0eb7c1ae4a95fd8b1b93569bf3fb1a37
+
+% 0 1 0 10c9c9aad7eaf6d9186626c7c4e170ed
+
+% 0 1 0 0f21fb3182ae62c316f1ccc1e0468b95
+
+% 0 1 0 137f3e64f64db25c0b7d6a9f0952b386
+
+% 0 1 0 1c4ab4cb703f31cb1693f907430368f2
+
+% 1 1 0 0a561eda4bc273a70775616cf4257dbe
+
+@ 0 4 0 13516b3770e4754b13edffa1643d568e
++ `array()` dá seus elementos como um novo array, e `copy` os escreve em um que já existe. Um buffer
++ que é esvaziado com `clear` mantém os arrays que tinha preenchido e os preenche de novo, de modo que
++ um que é usado repetidas vezes, como um buffer mantido entre as linhas de uma tabela, não cria mais
++ deles do que precisou da primeira vez.
+
+@ 0 5 0 04e29060dff68fe41512c101884708ae
++ Um `Buffer` também pode ser criado por si só e mantido pelo tempo que for necessário. Ele é mantido
++ de forma *exclusiva*: só uma referência pode escrever nele, o que o compilador verifica, como
++ [mutação verificada](../../philosophy/checked-mutation.md) descreve. `Sequence.freeze` consome essa
++ referência e dá a `Sequence`, de modo que não resta nada que possa alterá-la; leva o mesmo tempo
++ qualquer que seja o tamanho, porque a árvore do buffer simplesmente se torna a sequência:
+
+% 2 1 0 1f5452d1e6b9dce907832c0a51734c5f
+
+% 3 1 0 087ed63ce4e339dc1bf7851f59e1456d
+
+% 4 1 0 0c195e7453bb1aea0dea8fa0dbab2160
+
+% 0 1 0 19e3c895a3cdee430478b019885342cd
+
+% 0 1 0 16765461db43d0161c4ff5f5feaaec35
+
+% 0 1 0 015dde44f6d1e73e1b15bd000bfab6ad
+
+% 0 1 0 08be2340cc37afc1112361bf71097b75
+
+% 0 1 0 0bcada82a524bac00c77286a0e181b76
+
+% 0 1 0 19d2e5d93efcdc6e05fb1e1771fc2e99
+
+% 0 1 0 1cd2cc5fafea76a3026cb7079b4ddbf1
+
+% 0 1 0 14003e97a4fc599b1c3b6fc2047c326f
+
+% 1 1 0 1e964f16838735c11dd0e072c47c433a
+
+@ 0 5 0 0801f43989f5091808b888efb4f617f2
++ `snapshot` dá os elementos como estão, também em tempo constante, e o buffer pode continuar mudando
++ depois sem que o snapshot perceba. `Sequence.thaw` faz o caminho inverso e dá um `Buffer` que começa
++ com os elementos de uma `Sequence`, que por sua vez fica como estava. Nenhum dos três copia um
++ elemento: as duas formas compartilham uma única árvore, e uma parte dela só é copiada quando o
++ buffer escreve nela pela primeira vez.
+
+@ 0 9 0 0dbca7ba10575be702e041d843eaabf3
++ Uma `Sequence` de `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte` ou `Boolean` mantém seus
++ elementos sem boxing, em arrays desse tipo, quando é criada onde o tipo de elemento é conhecido:
++ `Sequence(1, 2, 3)`, `Sequence.build[Double]` e o resultado de um `map` para `Int` são todos assim.
++ Nada precisa ser escrito para isso, e uma sequência assim é igual a uma que contém os mesmos números
++ com boxing. Ela ocupa um quarto da memória para um `Int`, e um elemento lido ou escrito onde o tipo
++ é conhecido nunca sofre boxing. O código que conhece seus elementos apenas como um parâmetro de tipo
++ ainda lê uma sequência assim, e paga por um box a cada vez que o faz. Uma sequência ainda pode ser
++ alargada, já que `Sequence[Int]` é uma `Sequence[Any]`, e mantém sem boxing o que tem quando um
++ valor de outro tipo é acrescentado a ela.
+
+@ 0 2 0 0f181b7bc43209fd09944c8482853558
++ Uma sequência recebe acréscimos em qualquer das pontas com `:+` e `+:`, e os mesmos dois nomes
++ desmontam uma em um padrão, que casa com uma sequência que tem um elemento:
+
+% 2 1 0 0b4942d6e9818ad216085c78550b9a9a
+
+% 3 1 0 0d3b6d641418c59e07a70858cea4a738
+
+% 4 1 0 144283fa4e75216a142414ded1fb9c24
+
+% 0 1 0 09a8f11cd3be83a10e53a48ce7b671df
+
+% 0 1 0 0d3982b81975c38509a3109059956bc2
+
+% 2 1 0 0bc5d00c3b60532b0f2332c9d0edb2ad
+
+% 0 1 0 15abaaec0de0574216514e4297f2bb6e
+
+% 0 1 0 12e0e97ac7306e670a86aafc81a05e2f
+
+% 2 1 0 19e085a877f1e9721c94cd75eb52ea87
+
+% 0 1 0 0f5ec04804bbdfdc1fb0b135b439d90b
+
+% 0 1 0 004ce0c04abf576016d38d79b5c781fe
+
+% 1 1 0 0a88ba05729db4861de4b381b41ab82b
+
+@ 0 1 0 1aff0317f1419916154ad2de5d22a411
++ ### Uma fila
+
+@ 0 4 0 031b23b57946aca61d03288fc6b13092
++ Uma `Queue` guarda elementos na ordem em que chegam: `add` põe um no fim, e `take` dá o que está na
++ frente, o mais antigo, e o remove. Como um `Buffer`, ela é mutável e mantida de forma exclusiva, e
++ mantém `Int` e os outros tipos primitivos sem boxing quando é criada onde seu tipo de elemento é
++ conhecido.
+
+% 2 1 0 1c2fc3788a05daf4028638700a0dae81
+
+% 3 1 0 0ca88684d792ff8817558b8cbf21ef69
+
+% 4 1 0 1d6c8a1971fb316f1b1c576872f56439
+
+% 0 1 0 162b644fbf0a3c401debca554ea851de
+
+% 0 1 0 0297c07c18bca7990b61e717f9c7842c
+
+% 0 1 0 1eb19e84828cb5dd05b701f8e452ae72
+
+% 0 1 0 0355a230aadc901b166827fc92325ba1
+
+% 0 1 0 08fd7250d2541b630f95ded669fe9eb4
+
+% 0 1 0 1d3c1c20a54a80f20f3bf7292e6afcea
+
+% 0 1 0 03893e9941fc708309e0076b52674f59
+
+% 0 1 0 117fb05a7acd4c7e148cabb7cefeeda3
+
+% 1 1 0 07b66bd12689ee9d0bfad74dd6c98090
+
+@ 0 6 0 0b8be9d7c4f3ee48135bdca226db66eb
++ `head` e `last` leem a frente e o fim sem retirá-los, e são `Unset` quando a fila está vazia; `take`
++ em uma fila vazia é um erro, então um laço que esvazia uma pergunta antes por seu `size`. Uma fila é
++ igualmente barata de usar pela outra ponta: `prepend` põe um elemento na frente, para ser retirado
++ em seguida, e `pull` retira o mais novo do fim. `each` visita cada elemento a partir da frente,
++ `queue(index)` lê o que está `index` posições atrás da frente, e `clear` esvazia a fila, que mantém
++ o array que tinha.

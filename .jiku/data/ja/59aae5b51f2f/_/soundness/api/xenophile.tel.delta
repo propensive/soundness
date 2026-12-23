@@ -1,0 +1,131 @@
+jiku 2 language
+
+@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
++         `Dialect` がメンバーの型を記述するのに使う `enum` である。`Named(name)` は普通の型
++         （`int`、`string`、`Play`）である。`Union(members)` は選択肢のユニオンである（オプショナルな
++         WIT の値は `Union(List(Named("string"), Named("none")))`）。`Applied(constructor, arguments)` は
++         ジェネリックの適用であり、TypeScript の `Map<number, string>`、WebIDL の `sequence<T>`、
++         WIT の `list<T>`、`option<T>`、`result<ok, err>`、`tuple<…>`、C の方言の `ptr<T>`、`const<T>`、
++         `array<T, n>`、`fn<result, params…>` などがある。マクロはこれらを型に写す。
++         `Named` はそのリテラル型に、`Union` はリテラル型のユニオンに、
++         `Applied` は `constructor over arguments` に写る。
++     entry #text   ソースとして描画した型：`Map<number, string>`、`string|undefined`
++   entry #expr   このナビゲーションが組み立てた式
++       `Foreign.Expression` の木である。ルートには `Reference`、メンバーには `Select`、
++       適用には `Apply`、要素には `Index` がある。テストが調べるのはこれであり、
++       エコシステムの実行時が描画または実行するのもこれである。
++   entry #selectDynamic   `foreign.member`：宣言されたフィールドまたは引数のないメソッドを選択する
++       `Dynamic` を通じて到達する transparent inline マクロである。メンバーはレシーバの外部の型の中で
++       探され、結果はメンバーの宣言された型の `Foreign` であり、`Origin` と `Locus` が引き継がれる。
++       フィールドと引数のないメソッドはどちらもそのまま選択できる。`` `get-random-u64` `` のような
++       引数のない WIT の関数は、選択してから空の引数リストなしで `call` する。しかし、パラメーターを持つ
++       メソッドは適用しなければならない。
++       _xenophile: greet is a method of Play and must be called with arguments_ となる。
++       未知の名前は _xenophile: the foreign type Play has no member nonexistent_ である。
++   entry #applyDynamic   `foreign.method(args…)`：宣言されたメソッドを外部の型の引数に適用する
++       `Dynamic` を通じて到達する transparent inline マクロである。各引数は `Foreign from Origin`、
++       すなわち同じエコシステムからのナビゲーションか、`.converter` で変換された Scala の値であり、
++       その `Topic` は宣言されたパラメーターの型に照らして包含関係で検査される。引数の数は
++       一致しなければならず（_xenophile: greet expects 1 arguments, not 2_）、引数はシーケンスから
++       展開するのではなく直接書かなければならず、結果はメソッドの宣言された結果で型付けされる。
++       フィールドをメソッドであるかのように選択すると
++       _xenophile: scene is not a method of Play_ となる。
++   entry #apply   `foreign(index)`：配列型の外部の値の要素
++       本物の `apply` であり、`Dynamic` より優先されるので、`tags(0)` はここで解決される。
++       レシーバのトピックは、配列のコンストラクター（WebIDL の `sequence` と `FrozenArray`、
++       TypeScript の `Array` と `ReadonlyArray`、WIT の `list`）のいずれかを一つの要素型に適用したもので
++       なければならず、結果はその要素型の `Foreign` である。添字は `Int` または `Ordinal` なので、
++       `tags(Prim)` は最初の要素である。それ以外のレシーバは
++       _xenophile: this foreign type is not an indexable array type_ となる。配列は `length` も持ち、
++       その型が何であるかは `Dialect#length` が述べる。それ以外のメンバーは持たず、選択すると
++       _a foreign sequence has a length, and is indexed, but has no member …_ となる。
+
+@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
++   entry #updateDynamic   `foreign.member = value`：外部の値の属性に代入する
++       呼び出されたときに行われるナビゲーションとは違って、代入はただちに行われる。
++       メンバーは、定義が読み取り専用にしていない属性でなければならず、値は、
++       引数と同じように、その型に照らして検査される。
++   entry #narrow   `foreign.narrow["HTMLElement"]`：その値を、それがそうであるかもしれない、より特定の型として
++       その型は、レシーバの型の選択肢の一つか、その一つを継承する型でなければならない。
++       プログラムが実行されるときに、値がその型であることを検査するものは何もない。
++       存在しないかもしれない値は、依然として存在しないかもしれない。
++   entry #present   存在しないかもしれない値が存在するかどうか。外部の真偽値として
++   entry #absent   存在しないかもしれない値が存在しないかどうか。外部の真偽値として
++   entry #or   存在しないかもしれない値、またはその代わりの別の値
++       定義が null 許容とする型の値は、存在するときの型の `Optional[…]` というトピックを持ち、
++       存在しないときに何をするかを `or`、`let`、`lay` が述べるまで、その型のメンバーを持たない。
++       決して存在しないことのないレシーバは、コンパイルエラーになる。
++       引数の中で待たれるプロミスもそうである：_a promise which is waited for in what `or`
++       gives in place of an absent value is waited for whether or not the value is absent_。
++       プロミスそのものを与えるか、値を `call` で読んで条件式で選ぶ。
++   entry #let   存在しないかもしれない値が存在する場合に、関数がその値から作るもの
++       関数のパラメーターはその型とともに書かれる。それは、値が存在するときの
++       外部の型である。結果そのものも存在しないかもしれない。
++   entry #lay   存在しないかもしれない値から関数が作るもの、または存在しない場合の別の値
++       `#or` の引数の中で待てないのと同じように、最初の引数の中でプロミスを
++       待つことはできない。
++   entry #await   外部のプロミスが決着した値。外部の値として保持される
++       プラットフォームが待つことのできる場所にだけ書ける。JavaScript ではそれは `promise`
++       ブロックであり、その中の関数ではない。
++   entry #map   プロミスが決着した値から関数が作るもののプロミス
++       JavaScript の `then` である。関数そのものがプロミスを生み出す場合、結果は
++       そのプロミスが決着した値のプロミスである。
++   entry #recover   プロミスが決着した値のプロミス、または関数がその失敗から作るもののプロミス
+
+@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
++       関数そのものがプロミスを生み出す場合、結果は `#map` と同じく、
++       そのプロミスが決着した値のプロミスである。
+
+@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
++   entry #parse   ソースの中の定義。型の名前からメンバーのプロトタイプへのマップとして
++   entry #length   配列の `length` が読まれる外部の型。その配列に読むべきものがなければ `Unset`
++       WebIDL では `"u32"`、TypeScript では `"number"` である。方言が上書きしない限り `Unset` である。
++   entry #resolves   この方言が、ファイルをパースする代わりに型ごとに `resolve` に答えるかどうか
++       デフォルトでは `false` である。定義がクラスパス上のコンパイル済みの成果物にある方言
++       （クラスファイルから `@Metadata` を読む `Kotlin.Dialect`）は `true` を返し、`Interface` を
++       必要とせず（`Locus` がない）、生成する型に `Locus` を記録しない。
++   entry #resolve   自己解決型の方言のための、名前を指定した一つの型のメンバー。未知なら `Unset`
++       デフォルトでは `Unset` であり、自己解決型の方言でも型がコンパイルのクラスパス上にないときは `Unset` である。
++       _xenophile: the foreign type Play is not defined on the compile classpath_ となる。
+
+@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
++     型引数は呼び出しが生み出すものであり、推論できない。型引数なしで書かれた `call()` は
++     コンパイルエラー _the type of what `call` yields is not known here_ になる。
++     `call[Text]()` と書くか、効果だけのために行う呼び出しには `call[Unit]()` と書く。
+
+@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
++   entry .apply   キャリアの値を `Js` として包む
++   entry .as   包まれた値をそのキャリア型で：`js.as[String]`
++       `Js` に対する拡張であり、検査されないキャストなので、キャリアはコーデックが示すものでなければならない。
++   entry .s8Encodable   `S8` は `Byte` として越える
++   entry .s8Decodable   `Byte` から読まれる `S8`
++   entry .s16Encodable   `S16` は `Short` として越える
++   entry .s16Decodable   `Short` から読まれる `S16`
++   entry .s32Encodable   `S32` は `Int` として越える
++   entry .s32Decodable   `Int` から読まれる `S32`
++   entry .u8Encodable   `U8` はそのビットによって `Byte` として越える
++   entry .u8Decodable   `Byte` のビットから読まれる `U8`
++   entry .u16Encodable   `U16` はそのビットによって `Short` として越える
++   entry .u16Decodable   `Short` のビットから読まれる `U16`
++   entry .u32Encodable   `U32` はそのビットによって `Int` として越える
++   entry .u32Decodable   `Int` のビットから読まれる `U32`
++   entry .intEncodable   `Int` はそのまま越える
++   entry .intDecodable   そのまま読まれる `Int`
++   entry .doubleEncodable   `Double` はそのまま越える
++   entry .doubleDecodable   そのまま読まれる `Double`
++   entry .boolEncodable   `Boolean` はそのまま越える
++   entry .boolDecodable   そのまま読まれる `Boolean`
++   entry .textEncodable   `Text` は `String` として越える
++   entry .textDecodable   `String` から読まれる `Text`
++   entry .unitDecodable   何からでも読まれる `Unit`：効果のために行われた呼び出しの結果
++   entry .foreignEncodable   `Foreign` は、それが保持する JavaScript の値として越える
++   entry .foreignDecodable   JavaScript の値そのものとして読まれる `Foreign`
++   entry .optionalEncodable   `Optional` はその値として、`Unset` の場合は `null` として越える
++   entry .optionalDecodable   `null` または `undefined` かもしれない値から読まれる `Optional`
++   entry .listDecodable   JavaScript の配列から要素ごとに読まれる `List`
++       それ自体が `Decodable in Js` であるどの要素型にも使えるので、外部の配列を `call` の
++       型引数にできる：`window.navigator.languages.call[List[Text]]()`。
++   entry .sequenceDecodable   JavaScript の配列から要素ごとに読まれる `Sequence`
++   entry .urlEncodable   アドレスはそのテキストとして越える
++   entry .urlDecodable   `URL` のような JavaScript の値のテキストから読まれるアドレス
++   entry #value   包まれたキャリアの値。型なし

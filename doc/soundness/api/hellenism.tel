@@ -40,7 +40,7 @@ detail
     - `hellenism.jvm` — `LocalClasspath` and everything backed by the filesystem:
       `classpathSubstantiable`, `Classloader#classpath` and `Classpath.of`.
 
-    Everything is exported to the `soundness` umbrella, and the `classloaders` choice
+    Everything but `ClassRef` is exported to the `soundness` umbrella, and the `classloaders` choice
     package merges with the umbrella's own, so a user writes `import soundness.*` and then
     imports one classloader by name.
 
@@ -186,8 +186,8 @@ entry .Classpath   the root of the classpath plane, and a classpath as a list of
       ```
 
       A path on the classpath encodes as `/`-separated text with no root prefix, each segment
-      held to `.Rules`: no `/`, not beginning with a digit, and only letters, digits, `_`,
-      `$` and `.`. The path is read through the `Classloader` given in scope (`.streamable`),
+      held to `.Rules`: no `/`, and not the empty text, `.` or `..`, so `META-INF` is a segment
+      too. The path is read through the `Classloader` given in scope (`.streamable`),
       and raises `Classpath.Error` if that loader does not have it.
 
       On the JVM, the extensions `classloader` and `services` build a classloader over a
@@ -198,8 +198,8 @@ entry .Classpath   the root of the classpath plane, and a classpath as a list of
   refer hellenism.Resource
   entry .Plane   the plane type of classpath paths: `Classpath` itself
   entry .Rules   what a segment of a classpath path may be
-      A segment must not contain `/`, must not begin with a digit, and must match
-      `[a-zA-Z0-9_$.]+`: the characters a class file or package directory name may use. A
+      A segment must not contain `/`, and must not be the empty text, `.` or `..`: any other
+      text between separators is a resource's name, as `META-INF` and `3rd-party.txt` are. A
       path which breaks a rule fails to decode with a `Path.Error`.
   entry .nominative   the given which holds classpath paths to `.Rules`
   entry .radical   how the classpath root is read from and written to text
@@ -217,7 +217,7 @@ entry .Classpath   the root of the classpath plane, and a classpath as a list of
   entry .streamable   reads a `Path on Classpath` as bytes, through the `Classloader` in scope
       The given which lets a classpath path be `read[Data]` (or `read[Text]`, or as any type
       decodable from a stream). It needs a `Classloader` given and a `Tactic[Classpath.Error]`,
-      which is raised when the classloader does not have the resource.
+      which is raised when the classloader does not have the resource, and a `Tactic[Truncation.Error]`.
   entry .source   reads a `Path on Classpath` as a stream metered by `Credit`
       As `.streamable`, with a `Buffering` in scope, for reading the resource lazily as a
       stream rather than all at once.
@@ -264,7 +264,7 @@ entry .Classpath   the root of the classpath plane, and a classpath as a list of
     detail
         Error `↯/s.67.1`: _the resource `path` was not on the classpath_. Raised by the `Streamable`
         givens for `Resource` and `Path on Classpath` when the `Classloader` in scope does
-        not have the resource. A `cp"…"` resource is checked at compile time against the
+        not have the resource. A `cp"…"` resource is checked at compiletime against the
         compiler's classpath, so this error at runtime means the program was launched with a
         different one.
     entry #resource   the path which was asked for
@@ -290,7 +290,7 @@ entry .OnlineClasspath   a classpath whose entries may be fetched over the netwo
   refer hellenism.LocalClasspath
   entry #entries   the entries, in search order
 
-entry .Resource   a resource on the classpath, named by `cp"…"` and checked at compile time
+entry .Resource   a resource on the classpath, named by `cp"…"` and checked at compiletime
   detail
       A `Resource` is a `Path on Classpath` which the compiler has confirmed exists: the only
       way to make one is the `cp"…"` interpolator, whose macro looks the path up on the
@@ -312,9 +312,9 @@ entry .Resource   a resource on the classpath, named by `cp"…"` and checked at
   refer hellenism.cp
   entry .streamable   reads a `Resource` as bytes, through the `Classloader` in scope
       The given which lets a resource be `read[Data]`, `read[Text]`, or read as any type
-      decodable from a stream. The `Classpath.Error` for a missing resource is thrown
-      unscoped rather than raised through a tactic, since a `cp"…"` resource has been checked
-      at compile time.
+      decodable from a stream. It needs a `Classloader` given and a
+      `Tactic[Truncation.Error | Classpath.Error]`: a `cp"…"` resource has been checked at
+      compiletime, but the classloader of the running program may still lack it.
   entry .source   reads a `Resource` as a stream metered by `Credit`
       As `.streamable`, with a `Buffering` in scope, for reading the resource lazily.
   entry .nominable   a resource's name: the last segment of its path, or `/` for the root
@@ -340,7 +340,7 @@ entry .cp   the `cp"…"` interpolator: a classpath resource, checked as the cod
     The path should begin with `/`, as a classpath path is always absolute; the macro
     tolerates one without, but the `Classpath` plane does not decode such text. The
     interpolator takes no `$`-substitutions: the path must be a literal, since it is checked
-    at compile time.
+    at compiletime.
 
 entry .classloaders   the standard classloaders, each a given to import by name
   detail
@@ -612,8 +612,9 @@ entry .LocalClasspath   a classpath of local entries alone: directories, JARs an
       ```
   entry .paths   `classpath + path`: adds a directory or JAR, by what is on disk
       The `Addable` given which extends a classpath with any path type. The path is read as a
-      `Path on Linux` and checked on disk: a directory becomes a `Directory` entry, anything
-      else a `Jar`, and an entry already present leaves the classpath as it was. It needs a
+      `Path on Local` and classified by what is on disk: a directory, or a path which does not
+      exist, is a `Directory`, a ZIP archive is a `Jar`, and any other file is an `Io.Error`.
+      An entry already present leaves the classpath as it was. It needs a
       `Tactic[Path.Error]`, a `Tactic[Io.Error]` and a `DereferenceSymlinks` policy in scope.
   entry #entries   the entries, in search order, typed to exclude URLs
   entry #entrySet   the entries as a set, for the membership check `+ path` makes

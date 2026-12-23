@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19cbc4e56bb8470e13b4af6fa4002327
++ Zgłaszany w czasie kompilacji przez makro `simd` z Phalanx, gdy `earlier` lub `later` wywołano na
++ czymś, co nie ma sąsiadów, albo dla odległości, która nie jest taka sama dla każdego elementu.

@@ -1,3 +1,21 @@
 jiku 2 release
 
-% 0 1 0 097e48206aa1712e1e35289c7bc93717
+@ 0 1 0 1f6021fbc9bd48051edcdebb75500957
++     The archive types are in one source set, `zeppelin.core`, which compiles wherever galilei's
+
+@ 0 1 0 048c054f2fbe4daf086568dd10997bc7
++     umbrella. A second source set, `zeppelin.media`, holds the `detectables` choice package,
++     whose givens `zipDetectable` and `zipIndexDetectable` recognize an archive by its bytes.
+
+@ 1 0 0 08ddc378dd6c19620325c22475382e03
++   entry .compliant3   says that a path segment of the host's filesystem is a valid ZIP entry segment
++       The `Local is Compliant on Zip` given, as `.compliant` is for Linux.
+
+@ 2 0 0 0d6d72e8a1b9de7f0b6d64670fdcf889
++ entry .detectables   recognizes content as `application/zip`, for the `zeppelin.media` source set
++   detail
++       A ZIP archive is identified by the index at its end, which a stream cannot reach, so there
++       is a given for each kind of access. Imported by name: `import detectables.zipDetectable`.
++   entry .zipDetectable   `"application/zip" is Detectable`, plausibly: a stream which opens with a local entry's signature
++   entry .zipIndexDetectable   `"application/zip" is Detectable`, likely: content with random access which has the index at its end
++

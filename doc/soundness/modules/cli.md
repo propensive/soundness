@@ -30,8 +30,7 @@ Every parameter, and how it is parsed, is declared where the command is defined,
 the [declarative context](../../philosophy/declarative-context.md) style, applied to the
 command line.
 
-The sections below start with a minimal entry point, and build up through subcommands and
-flags to completions, help and manpages. Everything comes from the `soundness` package,
+Everything comes from the `soundness` package,
 together with a few choices which the entry point needs:
 
 ```scala

@@ -1,9 +1,25 @@
 jiku 2 language
 
-@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
-+ Opsi socket dari platform yang mendasarinya, seperti `SO_REUSEADDR`, keep-alive, ukuran buffer,
-+ dan batas waktu, adalah nilai bertipe, yang dikumpulkan dari cakupan. Masing-masing hanya valid
-+ untuk transport yang mendukungnya, dan sebuah socket hanya mengumpulkan opsi transportnya sendiri.
-+ Karena itu, opsi khusus TCP dalam cakupan tempat socket UDP dibuka bukanlah kesalahan: opsi itu
-+ tidak dikumpulkan, dan tidak berpengaruh pada socket tersebut. Sebuah flag adalah given, yang
-+ diimpor berdasarkan nama:
+@ 0 3 0 012635e66f0a662204a5edb1c691e3fb
++ Sebagian protokol di atas UDP mengirim satu datagram keluar, dan mendapatkan satu kembali: kueri
++ DNS, atau permintaan NTP. `exchangeUdp` milik backend melakukan persis itu, dari port efemeral,
++ dibatasi oleh `Socket.Option.Timeout` dalam cakupan. Sebuah klien DNS bertipe dibangun di
++ atasnya.
+
+@ 0 16 0 00615b266f9056c904bd694632205984
++ column  Opsi
++ column  Dalam cakupan dengan
++ column  Transport
++ column  Untuk
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP, UDP, domain  server yang harus dimulai ulang tanpa menunggu `TIME_WAIT` habis
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  beberapa socket pada satu port (bergantung pada OS)
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  protokol yang tidak boleh menunggu algoritma Nagle
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  probe keep-alive pada koneksi yang menganggur
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  mengirim ke alamat broadcast
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  menerima datagram multicast milik program itu sendiri
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, domain  ukuran buffer penerimaan
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP, UDP, domain  ukuran buffer pengiriman
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP, UDP, domain  membatasi penantian yang memblokir
++ row  `SO_LINGER`  `linger(seconds)`  TCP, domain  berapa lama penutupan menunggu data yang belum terkirim
++ row  `IP_TOS`  `trafficClass(value)`  TCP, UDP  kelas lalu lintas
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  berapa banyak hop yang ditempuh datagram multicast

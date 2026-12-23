@@ -1,0 +1,122 @@
+jiku 2 language
+
+@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
++     entry #flags   seçeneğin katkıda bulunduğu komut satırı argümanları, sırasıyla
++   entry .refresh   bir çökmeden sonra olduğu gibi, paylaşılan derleyici örneğini değiştirir
++       Durumsuz derlemeler tek bir `dotty.tools.dotc.Compiler` paylaşır; bir çökme onu
++       otomatik olarak değiştirir, `refresh()` ise bunu istek üzerine yapar.
++   entry .compiler   durumsuz derlemelerin üzerinde çalıştığı paylaşılan derleyici örneği
++   entry .version   gömülü derleyicinin, kendisini bildirdiği biçimdeki sürümü
++       `dotty.tools.dotc.config.Properties.versionNumberString`: çalışma zamanı sınıf yolundaki
++       `scala3-compiler`'ın sürümü; her `Scalac`'ın `#version`'ı
++       ve her sürecin `version`'ı bunu bildirir.
++   entry .Loading   derleyicinin hangi sınıf yükleyicide çalıştığı: kendine ait birinde, kendisine verilen birinde ya da aracınkinde
++     detail
++         Derleyici bir derlemenin makrolarını ve eklentilerini, ebeveyni kendi sınıf yükleyicisi
++         olan bir sınıf yükleyici aracılığıyla bulur; bu yüzden hem derleyicinin sınıf
++         yükleyicisinde hem de derlenen sınıf yolunda bulunan bir sınıf ilkinden alınır. Bu
++         nedenle derlediği kütüphanelerden oluşturulmuş bir araç, az önce derlediği makroyu değil,
++         makronun kendi kopyasını çalıştırırdı; bu yüzden derleyici, araçtan hiçbir şey
++         içermeyen bir sınıf yükleyicide çalışır.
++
++         Bir `Loading` bağlamsaldır: `#apply`, `#version`, `Setup.sessional` ve `scalacEdges`
++         her biri bir tane alır ve bu eşlikçideki given, `.own`, içe aktarma gerektirmez.
++         Kaynaklar, seçenekler, işaretlemeleri ve bolt kodlarıyla birlikte bildirimler, ilerleme
++         ve iptal derleyiciye JDK değerleri olarak geçer; böylece iki sınıf yükleyici hiçbir
++         sınıfı paylaşmaz.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   bu sınıf yükleyicideki derleyicinin, kendisini bildirdiği biçimdeki sürümü
++     entry .own   varsayılan given: `Own`
++     entry .apply   verilen bir sınıf yükleyicideki derleyici; sürücüsü onun altında tanımlanır
++         `Scalac.Loading(classloader)`, derleyiciyi ve onun gerektirdiği Scala kütüphanesini
++         içeren bir sınıf yükleyici alır; başka hiçbir şey içermesi gerekmez: platformun sınıf
++         yükleyicisi üzerindeki derleyicinin kendi jar'ları yeterlidir. Derleyici, Anthology'nin
++         karşısında derlendiği derleyici ya da aynı iç yapıya sahip bir derleyici olmalıdır,
++         çünkü onu sürmekte olan Anthology'nin kendi sürücüsüdür. Sürücünün bağlanamadığı bir
++         sınıf yükleyici, seçildiği yer olan burada `Compiler.Error` bildirir. Her derleyici
++         için bir tane oluşturun ve saklayın: her biri derleyicinin sınıflarını yeniden yükler.
++     entry .Own   Anthology'nin bağlandığı derleyicinin, kendine ait bir sınıf yükleyicideki kopyası
++         Derleyicinin, Scala kütüphanesinin ve sürücünün sınıfları, aracın tuttuğu baytlardan,
++         platformun sınıf yükleyicisinin altında yeniden tanımlanır. Paket bazında seçilirler,
++         bu yüzden aracın çok sayıda jar ya da tek bir jar olması fark etmez. Bir derleme ona
++         ilk ihtiyaç duyduğunda bir kez oluşturulur.
++     entry .Shared   Anthology'nin bağlandığı derleyici, Anthology'nin sınıf yükleyicisinde
++         Makroları ve eklentileri, sınıf yolunda bulunmadan önce araçta bulunur. Yalnızca bunun
++         altında açılan bir oturumun `Session#frontend`'i vardır.
++   entry .apply   `Scalac[version](options)`: sınıf dosyası evreni için bir derleyici
++       Evreni `Toolchain.Universe.Classfile` olarak sabitleyen tek tür argümanlı biçim;
++       `#targeting` onu değiştirir. Her seçeneğin sürümleri adı verilen sürümü içermelidir.
++   entry .Setup   bir sınıf yoluna bağlanmış bir derleyici: sıcak bir oturumun öznesi
+
+@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
++         `scalac.on(classpath)` bir tane oluşturur ve onun üzerindeki `.session`, aperture'ın `Sessional`'ı
++         aracılığıyla — buradaki `.sessional` given'ı — bir `Scalac.Session` açar; bu oturumda
++         sınıf yolunun bir kez yüklenen sembol tablosu derlemeler arasında korunur. Bir `Setup` yalnızca
++         çifttir; durum oturumda yaşar.
++     entry .sessional   bir `Setup`'tan bir `Scalac.Session` açan `Sessional` given'ı
++         Eşlikçide bulunur, bu yüzden içe aktarma gerekmez. Bir `System`,
++         kurulumun evreni için `Toolchain.Universe.Emission`, bir `Tactic[Compiler.Error]`, bir
++         `Compiler.Event is Loggable` ve bir `Scalac.Loading` gerektirir; `setup.session: …` buna
++         çözümlenir.
++     entry #scalac   seçenekleri ve evreniyle birlikte derleyici
++     entry #classpath   oturumun karşısında derleme yaptığı sınıf yolu
++   entry .Session   sıcak bir derleyici oturumu: birkaç derleme boyunca korunan tek bir sembol tablosu
+
+@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
++           Kaynakları derlemeden oturum içinde türlendiren bir araç için — harlequin'in
++           `highlighting.sessionScala` given'ı bir tane alır — böylece araç oturumun
++           derlemelerinin tanımladıklarını görür ve yüklemenin hiçbirini yeniden ödemez. Bunlar
++           derleyicinin kendi değerleridir: yalnızca oturumun iş parçacığında ve yalnızca bir sonraki
++           çökmeye kadar (çökme onları değiştirir) geçerlidir; bu yüzden bir çağıran her kullanım için
++           `Session#frontend`'i yeniden alır, bir tane saklamaz. Bunlar Anthology'nin bağlandığı
++           sınıfların değerleridir, bu yüzden oturum `Scalac.Loading.Shared` altında açılmadıysa
++           `Session#frontend` `Compiler.Error` bildirir.
++       entry #compiler   oturumun `dotty.tools.dotc.Compiler`'ı
++       entry #context   oturumun yüklediği ve genişlettiği sembol tablosuna sahip temel bağlam
++       entry #classpath   oturumun açıldığı sınıf yolu, metin olarak
++       entry #options   oturumun açıldığı derleyici argümanları
++     entry .Process   bir oturum içindeki tek bir derlemenin süreci, çıktısı bellekte tutularak
+
+@ 0 18 0 14b86d0dbf35dfd518f658cf5ea6300b
++         `Scalac.Setup.sessional`'ın arkasındaki adlandırılmış sınıf; bir kullanıcı ona yalnızca
++         `setup.session: …` aracılığıyla ulaşır. `#Self`'i `Scalac.Setup[version, universe]`, `#Result`'ı ise
++         her `session` çağrısının kendi bloğuna hapsettiği taze `Scalac.Session^` tanıtıcısıdır.
++     entry #Self   özne: `Scalac.Setup[version, universe]`
++     entry #Result   bir oturum bloğunun aldığı tanıtıcı: taze bir `Scalac.Session^`
++     entry #session   bir bloğu, bağlamsal tanıtıcısı olarak yeni bir oturumla çalıştırır
++         Blok bittiğinde işletim sistemi düzeyinde hiçbir şey sökülmez: sıcak bağlam yalnızca bellektir
++         ve tanıtıcıyla birlikte geri kazanılır.
++   entry #options   derleyicinin seçenekleri, sırasıyla
++   entry #commandLineArguments   her seçeneğin bayrakları, sırayla birleştirilmiş olarak
++       Seçeneklerin katkısı; evrenin üretim bayrakları, `-d`, `-classpath` ve
++       kaynaklar çağrı sırasında eklenir.
++   entry #version   bağlamsal `Scalac.Loading`'in seçtiği derleyicinin sürümü
++   entry #targeting   başka bir evrene yeniden hedeflenmiş aynı derleyici: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       Seçenekler korunur; yalnızca evren ve onunla birlikte derlemenin eklediği
++       üretim bayrakları değişir (`-scalajs` ya da Native için, çağrıda bir `NirPlugin`
++       given'ı gerektiren `-Xplugin:`).
++   entry #on   derleyiciyi, bir oturum açmaya hazır bir `Scalac.Setup` olarak bir sınıf yoluna bağlar
+
+@ 0 12 0 0b7265ef3b146abc17a577f54bd7a913
++   entry #apply   adlandırılmış kaynakları bir sınıf yoluna karşı bir dizine, kendi görevinde derler
++       `scalac(classpath)(sources, out)`: derleyicinin argümanları evrenin üretim
++       bayrakları, `-d out`, `-classpath` ve ardından `#commandLineArguments`'tır; bunları
++       `Compiler.Event.Running` olarak günlüğe yazar, derlemeyi paylaşılan derleyici üzerinde çalıştıran `scalac` adlı
++       bir görev başlatır ve `Compiler.Process`'i hemen döndürür. Bir `System`, bir
++       `Monitor`, bir `Probate`, derleyicinin evreni için `Toolchain.Universe.Emission`, bir
++       `Tactic[Compiler.Error]`, bir `Compiler.Event is Loggable` ve derleyicinin çalıştığı sınıf
++       yükleyiciyi seçen bir `Scalac.Loading` gerektirir. Derleyicinin kabul etmeyeceği argümanlar
++       çağrının kendisinden `Compiler.Error` bildirir. Çıktı dizini önceden
++       var olmalıdır: derleyici bulamadığı bir `-d`'yi reddeder ve doğrudan bir çağrı onu
++       oluşturmaz (`scalacEdges` araçları oluşturur). Bir çökme `Compiler.Result.Crash`'e dönüşür ve
++       paylaşılan derleyiciyi değiştirir.

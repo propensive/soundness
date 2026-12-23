@@ -188,7 +188,7 @@ entry .Decomposable   how a value is taken apart into a `Decomposition` for disp
       named `Optional` of the value or an `Unset` leaf shown as `∅`; and every remaining
       leaf through `Inspectable`, whose own derivation always succeeds, so a `Char` renders
       `'a'`, a `Double` is not rounded by a `Decimalizer` in scope, and a type with neither
-      falls to `Inspectable`'s marked `toString`. The companion's `.list`, `.series` and
+      falls to `Inspectable`'s marked `toString`. The companion's `.list`, `.sequence` and
       `.frozenArray` decompose collections element by element. The companion inherits
       `derived`, `primitive`, `any` and `Derivation` from `Decomposable2`, and `fallback` from
       `Decomposable3`.

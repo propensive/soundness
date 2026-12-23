@@ -60,11 +60,11 @@ is a phantom refinement, `Any { type Length = n }`, minted three ways:
 
 - **by construction**: `Array.fill(512)(…)`, `Array.tabulate(8)(…)` and `Data.fill(16)(…)` with
   a literal length return `… & Sized[n]`, as `List(a, b)` returns `& Populated`; a `val` or
-  an expression length does not brand (only a compile-time constant is a proof the macro can
+  an expression length does not brand (only a compiletime constant is a proof the macro can
   read). The brand is a refinement of the value's type: the collection instances for the
   frozen array (`Traversable`, `Encodable`, `Streamable`, `Countable`, `Applicable`,
   `Terminable`, and downstream `Postable`, `Servable`, `Transmissible`, `Readable`,
-  `Encodable in Protobuf`) have a `Sized` instance — spelt with the brand in the `Self`, since a type
+  `Encodable in Protobuf`) have a `Sized` instance — spelled with the brand in the `Self`, since a type
   variable bounded by a capturing type acquires `any.rd` — but a *medium* typeclass (`Addressable`, behind `stream`, `Cursor(…)` and
   `Stream(…)`) names the medium a stream is over, where a brand is meaningless, so a `Data`
   meant as a medium names its type: `val payload: Data = Data.fill(100)(_.toByte)`. The rule
@@ -170,10 +170,10 @@ row  a lazy first-match scan  `fuse` with a by-name `or`
 
 ## Proof comments
 
-`attested` and `readUnchecked` are the two places a bound cannot follow the program. Each call
+`unsafeAttested` and `readUnchecked` are the two places a bound cannot follow the program. Each call
 site carries a comment, on the line or the one above it, naming the construction that proves
 the bound — "`n = min(a.length, b.length)`, checked at :117". The comment is the proof, and
-the ratchet rejects an `attested` without one. Prefer the block form, `xs.attested(i): i => …`,
+the ratchet rejects an `unsafeAttested` without one. Prefer the block form, `xs.unsafeAttested(i): i => …`,
 so the attestation's extent is visible.
 
 ## Traps

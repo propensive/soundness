@@ -1,21 +1,21 @@
 jiku 2 language
 
-@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
-+       値が追跡されるケイパビリティである型は `Monad` ではない。`Monad` の中には、それらが何をキャプチャするかを記録できるものがないからである。
-+       そのような型は、`parasite` の `Task` がそうするように、コンパニオンに `.Tracked` を与え、それについてはインスタンスが導出されない。
-+       `Monad` は `Findable` である。
-+       `sequence` と `traverse` は、すべての `Monad` がコレクションに対して利用可能にする操作である。
+@ 0 5 0 166dec8d18bc0dde1bef34603cae461a
++     _Mercator_ はコンテナー（`Option`、`Try`、`Either`、標準のコレクション）を抽象化する。
++     これらの `map` と `flatMap` は名前は共通だが共通の型を持たないので、
++     Mercator によって操作をそれらすべてに対して一度だけ書けるようになる。その三つの型クラスは段階をなす。
++     `Identity` は値をコンテナーに持ち上げ（`point`）、`Functor` は写像を加え、`Monad` は `bind` を加える。
++     `bind` は、コンテナーがまだ持っていない名前での `flatMap` である。
 
-@ 1 4 0 0649dcfc904cb8171ef5b83f890a38f2
-+   entry .Tracked   型コンストラクターの値がケイパビリティであり、したがって `Monad` を持たないことの証拠
-+       型のコンパニオンにある `given tracked: Monad.Tracked[Task] = Monad.Tracked()` は、その `Monad` の探索をインスタンスの欠落として失敗させるので、`sequence` や `traverse` の代わりにその型自身の拡張が試される。
+% 0 1 0 13f053261198ad1a12d82bdd754c6751
 
-@ 0 11 0 0495733f48634ec0031e66ad87c1e260
-+   entry .monad   単一の `flatMap` メソッドと `Functor[F]` を持つ任意の型について `Monad[F]` を導出する
-+       暗黙のスコープにある `inline given` マクロであり、`.Tracked` を持たない任意の型を対象とする。
-+       `#bind` はその型自身の `flatMap` を呼び、`point` と写像は見つけた `Functor` から来る。
-+       `Functor` がなければコンパイルエラー _could not find Functor value for `Play`_（↯/s.17.5）になる。`flatMap` を持たない型は別のエラー _the type `Play` has no flatMap methods_（↯/s.17.1）になり、`flatMap` のオーバーロードを複数持つ型は三つ目のエラー _the type `Play` has more than one possible flatMap method_（↯/s.17.3）になる。
-+   entry #bind   コンテナーを返す関数をコンテナーの内容に適用し、平らにする
-+       `monad.bind(value)(lambda)`：別の名前での `flatMap` である。
-+   entry #flatMap   `#bind` の拡張の形。`for` 内包表記が `Monad` を通じて働くようにする
-+       この `Monad[F]` が値としてレキシカルスコープにある場所なら、`F[value]` に対して使える。
+@ 0 5 0 10aa5edabce69c0b0edf24847c096a58
++     すぐに二つの操作が得られ、それこそがこれらの型クラスを持つ理由である。
++     `sequence` はコンテナーのコレクションを裏返し、
++     `traverse` は失敗しうる関数をコレクションに対して写像し、結果をひとつのコンテナーに集める。
++     「これらをすべてパースし、どれかが失敗すれば失敗する」である。どちらも、`List`、`Set`、
++     `Sequence` のように `Reshapable` である任意の `Traversable` コレクションに対して働き、結果をそのコレクション自身の形で返す。
+
+@ 0 3 0 1cefd03d90f327670cb1a3a99cb00259
++     どちらも `soundness` アンブレラにはエクスポートされない。そこでは `bind` は `murmuration` のコレクションのメソッドである。`import mercator.bind` としてインポートする。
++     `mercator.*` と `rudiments.*` の両方をインポートするファイルでは、`Text` に対する `bind` が曖昧になる。

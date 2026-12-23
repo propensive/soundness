@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 3 0 02ac315e3c9e3ee2014a9559713ad66f
++   definition
++       Ramener un nom tel que la JVM le voit, encodé par le compilateur Scala, comme `Play$` ou
++       `$anonfun$1`, au nom qui était écrit dans le code source.
+
+@ 0 3 0 1d7ba7eec9d3d9e00c1b33a3a4bbf1be
++   definition
++       Le type infixe d'un type de retour, comme dans `Text raises Parse.Error`, qui déclare qu'une
++       méthode peut échouer avec cette erreur. Il exige de l'appelant une [tactique] pour l'erreur.
+
+@ 0 4 0 0178db5913818ef203d52f75e57c707e
++   definition
++       L'unité d'exécution sous-jacente à une tâche : une abstraction de thread dotée des trois opérations
++       dont la suspension a besoin, à savoir interrompre, joindre et réveiller. Un superviseur fournit
++       les brins, si bien qu'un ordonnanceur qui ne repose pas sur des threads peut y être branché.

@@ -1,35 +1,47 @@
 jiku 2 language
 
-@ 0 1 0 031563bfeee205a707f287798210c46f
-+       cada chamada para que um `Stream.Source` de corpo de pedido que o devolve possa ser
+@ 0 3 0 0a44fc0526b3b9b8018d59eb79e29b61
++         Erro `↯/s.103.5`: _the TCP connection failed because `reason`_, lançado por cada
++         `Http.Backend` e cada `Http.Client`, de modo que um `fetch` ou um `submit` precisa de uma
++         `Tactic[Connect.Error]` no âmbito. Os motivos, numerados de `↯/s.103.5.1` a `↯/s.103.5.5`, estão
 
-@ 0 5 0 1555034e7a31253e049be8a1f84a57f8
+@ 0 2 0 1b4cd536da7a0bda061f952f5ae70585
++       O codec é uma capability com estado e exclusiva: `Hpack()` devolve `Hpack^`, e
++       `#decode` é um método de atualização. Guarde-o numa variável local ou passe-o como
+
+@ 0 6 0 02f9f272cdebdeab195e48440289092a
++       O codificador é simples de propósito e não mantém estado: um campo que a tabela estática
++       contém por inteiro sai como o seu índice de um byte, e qualquer outro como um literal sem
++       indexação, com o seu nome como um índice onde a tabela estática o tem e em minúsculas onde
++       não. As strings não são codificadas com Huffman e a tabela dinâmica nunca é usada, de modo
++       que um bloco fica maior do que um codificador ajustado o faria. Os pseudocabeçalhos devem
++       ser ordenados antes dos campos comuns por quem chama, como `PseudoHeaders` organiza.
+
+@ 0 6 0 033159c81fbe5a4c0c2e57515777e2bf
++   entry #encode   codifica campos como um bloco de cabeçalhos, cada um um índice estático ou um literal sem indexação
++       O inverso de `#decode`: um campo que a tabela estática contém por inteiro é escrito
++       como o seu índice, e qualquer outro como um literal sem indexação, com as suas strings
++       cruas, de modo que nenhuma tabela dinâmica é usada nem alterada, nem a do codec nem
++       a do descodificador. Os campos são escritos na ordem dada, então os pseudocabeçalhos
++       devem vir primeiro. Ele não lê nenhum estado, então não é um método de atualização.
+
+@ 0 5 0 1657fcebc534ba6d1b0e2895a88b8c25
 +   entry .Huffman   o código de Huffman do HPACK: comprime e descomprime as strings de um bloco de cabeçalhos
 +     detail
 +         O código canónico do Apêndice B da RFC 7541, sobre os 256 valores de byte e um símbolo de
-+         fim de string. `Hpack` usa-o para cada nome e valor em que ele for mais curto do que os
-+         bytes crus; um programa só precisa dele diretamente para falar HPACK à mão.
++         fim de string. `Hpack` descodifica com ele as strings que um par codificou, e não codifica
++         nenhuma das suas; um programa só precisa dele diretamente para falar HPACK à mão.
 
-@ 0 14 0 0fabf4fb1b8b16a30246e023c21545e2
-+         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
-+         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
+@ 0 12 0 1f115015913fc88609a07c47f6758d1f
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
 +         ```
 +     refer telekinesis.Hpack
 +     entry .encode   codifica bytes com Huffman, preenchendo o último byte com bits um
 +         O bit mais significativo primeiro, com o último byte parcial preenchido com os bits
 +         iniciais do símbolo de fim de string, como a RFC exige. Nunca falha.
 +     entry .decode   descodifica uma string codificada com Huffman de volta nos seus bytes
-+         Percorre os bits comparando-os com a tabela de códigos, aceitando e descartando o
-+         preenchimento final. Precisa de uma `Tactic[Http2.Error]`, lançada com o motivo
-+         `BadHuffman` para uma sequência de mais de 30 bits que não corresponde a nenhum símbolo,
-+         ou para um preenchimento de oito bits ou mais ou que não seja todo de uns. O
-+         descodificador faz uma varredura linear da tabela a cada bit, então é correto, e não
-+         rápido.
-
-@ 0 6 0 13d076f9f0389c211ae953838b0be259
-+   entry .requestOf   uma `Http.Request` a partir de um bloco de pedido descodificado e de um spring de corpo
-+       `PseudoHeaders.requestOf(headerBlock, body)`: `:method` e `:path` tornam-se o método e o
-+       alvo, `:authority` torna-se o host (sem qualquer porta, como para um cabeçalho `Host` do
-+       HTTP/1.1), os outros pseudocabeçalhos são descartados, e os campos restantes tornam-se os
-+       cabeçalhos do pedido; a versão é 2.0. O corpo é um `Stream.Source[Data]` cuja posse o
-+       pedido assume, tipicamente um sobre os quadros `DATA` recebidos do stream. Precisa de
++         Percorre os bits comparando-os com a tabela de códigos, aceitando e descartando o preenchimento final.
++         Precisa de uma `Tactic[Http2.Error]`, lançada com o motivo `BadHuffman` para uma sequência de mais de
++         30 bits que não corresponde a nenhum símbolo, ou para um preenchimento de oito bits ou mais ou que não
++         seja todo de uns. O descodificador é uma máquina de estados que consome a sua entrada meio byte de cada vez.

@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 7 0 0cc8ea4b2e58902b0c98b7ada93c5fdb
++     Krok przez pole wymaga `Lens` dla tej nazwy i typu: dla klasy case generuje ją
++     `Optic.deref`, a format dostarcza własną. Krok w nawiasach wymaga
++     `Optical` dla przejścia i kolekcji: `Ordinal` nad `List` i `Sequence`, klucz lub
++     `Filter` kluczy nad `Map`, `Each` i `Filter` elementów nad `List` oraz cokolwiek
++     zdefiniuje format. Wewnątrz przypisania `prior` to zastępowana wartość. Prawa strona może
++     mieć dowolny typ, który jest `Coercible` do typu docelowego: jego własny typ lub podtyp
++     albo typ z `Conversion` w zasięgu.
+
+@ 0 4 0 027ac3f129234e9010564a0f149c9be2
++     Makro grupuje aktualizacje o wspólnym prefiksie ścieżki, więc struktura wzdłuż tego
++     prefiksu jest odbudowywana raz, niezależnie od tego, ile pól pod nim się zmienia; tam,
++     gdzie krok nie jest polem ani przejściem singletonowym (`Filter`), stosuje zamiast tego
++     każdą aktualizację po kolei. Ścieżka nazywająca pole, którego typ nie ma, jest błędem
++     kompilacji, _`Type` has no field `name`; its fields are …_.
+
+@ 0 5 0 0107224d152145b50aaeaab6746cfac7
++       - `ordinalList` i `ordinalSequence`: `Ordinal` wybiera jeden element `List` lub
++         `Sequence`, która pozostaje bez zmian, jeśli liczba porządkowa wypada za jej końcem;
++       - `at`: klucz wybiera jedną wartość `Map`, bez zmian, jeśli klucza brak, za `dysasymptotics.linearEdit`;
++       - `filter`: `Filter` kluczy wybiera każdą wartość `Map`, której klucz pasuje;
++       - `filter2`: `Filter` elementów wybiera każdy pasujący element `List`.
+
+@ 0 2 0 0c33db55687d971a0d27d343f8503aeb
++       `Each` ma własny w swoim obiekcie towarzyszącym, a format zapewnia swoje obiekty
++       `Optical` w swoim obiekcie towarzyszącym albo w pakiecie `optics`, do zaimportowania po
++       nazwie.
+
+% 0 1 0 0f2b97b8fc46a41e17655f8256f01d91
+
+@ 0 9 0 1d94ce473da3086f073ae9512b5ed2cc
++   entry .ordinalList     `Ordinal` jako optyka na jeden element `List`
++   entry .ordinalSequence   `Ordinal` jako optyka na jeden element `Sequence`
++   entry .at              klucz jako optyka na jego wartość w `Map`; nieobecny klucz pozostawia mapę bez zmian; wymaga `dysasymptotics.linearEdit`
++   entry .filter          `Filter` kluczy jako optyka na każdą wartość `Map`, której klucz pasuje
++   entry .filter2         `Filter` elementów jako optyka na każdy pasujący element `List`
++   entry #Self     typ przejścia
++   entry #Target   typ części, na których skupia się optyka
++   entry #Origin   typ kolekcji, którą optyka modyfikuje
++   entry #optic    optyka dla wartości typu przejścia

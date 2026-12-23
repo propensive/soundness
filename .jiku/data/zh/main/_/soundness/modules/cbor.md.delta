@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 095ae34f0c73b8c4099e7d1aa024c007
++ 当一条消息不符合预期时，就应该求助于它。
++ 这种表示法用格式自己的词汇说明字节的含义。
++ [二进制数据](binary-data.md#reading)展示了 `hex"…"` 字面量。
+
+@ 0 2 0 08a0b3aabb82d56c04bc9b010daa61b6
++ 在 `codecs.strict` 下，`read[Person in Cbor]` 和 `in[Data over Cbor]` 永远不会回退到树。
++ 这些模式是互斥的选择，因此一次只导入一个。

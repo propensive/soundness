@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1bfaeecd284c527110316d7474955bd0
++     타입은 컴패니언에 `Solvable` 인스턴스를 두어, 자신이 없는 것에 대해 스스로 설명할 수
++     있습니다. 찾던 것에 그 인스턴스가 있거나, 후보들이 충족하지 못한 요구 사항에 있으면,
++     메시지는 그 텍스트를 앞세우고 트리가 뒤따릅니다. 게이트 없는 `List#size`는 이렇게
++     설명됩니다: _this counts the elements of a linked list by walking all of
++     them_, 그리고 이를 받아들이는 임포트가 함께 나옵니다.

@@ -110,7 +110,7 @@ entry .Motif   a parsed RE2 regular expression: its pattern, its node tree, its 
 
       Any input type with a `Symbolizer` can be matched; `Text` is the one provided. A motif
       made from an `r"…"` literal under `regexBackends.re2` is staged into the program at
-      compile time through `.staged`, so its `#node` is `Node.Empty`: only the program takes
+      compiletime through `.staged`, so its `#node` is `Node.Empty`: only the program takes
       part in matching.
   refer praxinoscope.Motif.Program
   refer praxinoscope.Motif.Ranges
@@ -144,7 +144,7 @@ entry .Motif   a parsed RE2 regular expression: its pattern, its node tree, its 
       A `{` not followed by a digit is a literal, as RE2 reads it, so `a{x}` matches those
       four characters.
   entry .apply   `Motif(text)`: the same as `.parse`
-  entry .staged   rebuilds a motif compiled at compile time, at most once per pattern
+  entry .staged   rebuilds a motif compiled at compiletime, at most once per pattern
       `Motif.staged(pattern, captures, program)` is what a staged motif expands to: the
       program is by-name and is materialized only on the first call for a pattern, then
       served from a cache keyed by the pattern text. A `case r"…" =>` under
@@ -239,7 +239,7 @@ entry .Motif   a parsed RE2 regular expression: its pattern, its node tree, its 
     entry #index   the offset in the pattern at which the fault was found; 0 for an analysis failure
     entry #reason   the `Motif.Error.Reason`
   entry #pattern   the pattern as parsed
-  entry #node   the structural tree, a `Motif.Node`; `Node.Empty` for a motif staged at compile time
+  entry #node   the structural tree, a `Motif.Node`; `Node.Empty` for a motif staged at compiletime
   entry #captures   the number of capturing groups
   entry #program   the compiled `Program` the Pike VM runs
   entry #matches   whether the whole input matches
@@ -333,7 +333,7 @@ entry .Motif   a parsed RE2 regular expression: its pattern, its node tree, its 
         A `Program` is the `#ops` of a pattern as an array of `Program.Op`, with capture group
         `n` recording its bounds in slots `2n` and `2n + 1` and the whole match in slots 0 and
         1, so `#slots` is `2 × (captures + 1)`. `.compile` builds one from a `Motif.Node`, and
-        `Motif#program` holds it; `Pike.run` executes it and `Subsumption` analyses it. The
+        `Motif#program` holds it; `Pike.run` executes it and `Subsumption` analyzes it. The
         lazily computed `#nullable`, `#firstBounds` and `#prefix` are what let an unanchored
         seek skip positions at which no match can begin.
     refer praxinoscope.Motif

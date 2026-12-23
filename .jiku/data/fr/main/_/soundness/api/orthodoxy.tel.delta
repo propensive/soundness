@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 6 0 178f0bbbf9a815af029670d465a35c74
++ detail
++     _Orthodoxy_ implémente [OAuth 2](https://www.rfc-editor.org/rfc/rfc6749), le protocole par
++     lequel un client obtient un jeton d'accès auprès du serveur d'autorisation d'une API et le
++     présente avec chaque requête, au nom d'un utilisateur ou pour son propre compte. Un jeton est
++     plus qu'une chaîne — il accorde des portées particulières, il expire, et il peut être
++     accompagné d'un jeton de rafraîchissement — c'est donc une `Authorization` qui porte ces
++     quatre éléments, et sur laquelle on peut vérifier un `OAuth.Scope`.
+
+@ 0 7 0 1edf2b892be9b5c813226294eb8ce9b4
++       Chaque autorisation requiert un jeton `Online`, un `Http.Event is Loggable`, un
++       `Http.Client` pour les origines `http` ou `https` (un backend HTTP tel que
++       `httpBackends.javaNetHttp`), et une `Tactic[OAuth.Error]`. Un `400` ou un `401` de
++       l'endpoint de jetons donne `OAuth.Error.Reason.Unauthorized`, un échec de connexion
++       `Connection`, une réponse qui ne s'analyse pas `InvalidJsonResponse`, et tout autre statut
++       `UnexpectedHttpStatus`. Une méthode qui requiert `#init` ou `#redirect` alors que l'émetteur
++       a été construit sans lève `Misconfigured`.
+
+@ 0 4 0 11470e8af5e5673b062aa2b7deb0df82
++       Un jeton dont la réponse ne nommait aucune portée est considéré comme accordant exactement
++       celles qui étaient demandées, comme le prévoit la RFC 6749 §5.1, si bien que `#grants` vaut
++       `true` pour toutes les portées lorsque `#scopes` est vide. `Authorization of scope`, un
++       raffinement de son `Topic`, est une autorisation dont on sait qu'elle accorde un
++       `OAuth.Scope` : `OAuth.Scope#apply` et `Issuer#require` en produisent une.
+
+@ 0 13 0 070667efa3bbc99507c82cbc53db8cec
++       val json = t"""{"access_token": "tok", "expires_in": 3600, "scope": "read write"}""".as[Json]
++       Authorization.parse(json).scopes   // List(t"read", t"write")
++       ```
++   entry #key   le jeton d'accès lui-même
++   entry #scopes   les portées accordées, ou `Nil` si la réponse ne les nommait pas
++   entry #expiry   le moment où le jeton expire, en millisecondes depuis l'epoch, ou `Unset` si aucune durée de vie n'était indiquée
++   entry #refresh   le jeton de rafraîchissement, ou `Unset` si aucun n'a été émis
++   entry #identityToken   le jeton d'identité OpenID Connect, non vérifié, tel que reçu, ou `Unset` si aucun n'a été envoyé
++   entry #bearer   le jeton sous forme d'`Auth.Bearer`, tel que le porte l'en-tête `Authorization`
++   entry #expired   si l'expiration du jeton est passée ; un jeton sans durée de vie indiquée n'expire jamais
++   entry #grants   si le jeton accorde chacune des portées données
++       `true` lorsque `#scopes` les contient toutes, et aussi chaque fois que `#scopes` est vide,
++       puisqu'une réponse qui ne nommait aucune portée accordait celles qui étaient demandées.
+
+@ 0 1 0 067bc668aeb852b102a0f7587eac6528
++           row  `Identity(detail)`  8  _the ID token was not acceptable: `detail`_  levée par `Oidc.discover` et `Oidc.identify`
+
+@ 0 6 0 073c7d238735de1a1682fa0965684099
++       Il requiert la `Http.Request`, un jeton `Online`, un `Http.Event is Loggable`, le stockage
++       `Authorizations`, la `Session` de la requête et une `Tactic[OAuth.Error]`. Un `state` qui ne
++       correspond pas est levé comme `OAuth.Error.Reason.Other`, de même qu'une redirection
++       malformée ; un émetteur sans `#redirect` lève `Misconfigured`. La requête de jeton est faite
++       avec le backend `java.net.http` quel que soit le backend HTTP dans la portée. Une
++       redirection pour une session sans état enregistré exécute le gestionnaire.

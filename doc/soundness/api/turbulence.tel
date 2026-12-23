@@ -61,7 +61,7 @@ detail
     - `turbulence.wasi` — `stdios.wasiStdio`, a `Stdio` over the WASI CLI stream resources,
       and `wasiApis.wasiCliApi`, the WIT interface it is typechecked against.
 
-    Everything is exported to the `soundness` umbrella, and the `lineSeparation`, `stdios`
+    All but `httpBody` and `stream` is exported to the `soundness` umbrella; the `lineSeparation`, `stdios`
     and `wasiApis` choice packages merge with the umbrella's own. Their givens are imported
     by name, since `import soundness.*` does not import givens; the companion givens
     (`Streamable.bytes`, `Readable.dataText`, `Writable.outputStreamData`, …) resolve
@@ -198,7 +198,7 @@ entry .Readable   a source which can be read whole as a result type: the composi
       So a type with only a `Streamable by Data` instance reads as `Text`, and one with only
       `Streamable by Text` reads as `Data`, given an encoding; a type with both prefers the
       direct route. Because they are givens rather than a macro, a missing instance is an
-      ordinary failed implicit search: the message is _turbulence: the source cannot be read
+      ordinary failed implicit search: the message is _the source cannot be read
       as the target type; this needs a `Source` instance for the source and an `Aggregable`
       instance for the target, plus a `Charset` or `Codepage` if their operands (Data/Text)
       differ_.
@@ -464,7 +464,7 @@ entry .Loadable   a document type which parses from a stream of `Data` or `Text`
   entry .fromData   loads a document from a byte stream, decoding through a `Charset` if the loader wants text
       `Loadable.fromData[result](stream)` consumes the stream. It prefers a `result is
       Loadable by Data`; failing that it uses a `Loadable by Text` through the `Charset` and
-      `Buffering` in scope; and with neither it fails to compile with _turbulence: the result
+      `Buffering` in scope; and with neither it fails to compile with _the result
       type has no `Loadable` instance_.
   entry .fromText   loads a document from a text stream, encoding through a `Codepage` if the loader wants bytes
       The text twin of `.fromData`: a `Loadable by Text` first, else `Loadable by Data`
@@ -624,9 +624,7 @@ entry .lineSeparation   the standard line-ending policies, each a given to impor
   entry .linefeedLineSeparation   LF ends a line; a bare CR is dropped; CRLF and LFCR are one break; writes LF
       `a\rb` is the one line `ab`.
   entry .strictLinefeedsLineSeparation   a bare LF ends a line and a CR stays in the text; writes LF
-      The action table as it stands is `cr = Nl, lf = Lf, crlf = NlLf, lfcr = LfNl` — the
-      same as `strictCarriageReturnLineSeparation` — so `a\nb` is the one line `a\nb` and
-      `a\rb` is two; only the written newline (LF) differs.
+      `a\rb` is the one line `a\rb`, and `a\r\nb` is the two lines `a\r` and `b`.
   entry .carriageReturnLineSeparation   CR ends a line; a bare LF is dropped; CRLF and LFCR are one break; writes CR
       `a\nb` is the one line `ab`.
   entry .strictCarriageReturnLineSeparation   only CR ends a line; an LF stays in the text; writes CR
@@ -1297,6 +1295,6 @@ entry .wasiApis   the WASI interface definitions turbulence links against, each 
       import termcapDefinitions.basicTermcap
       ```
   entry .wasiCliApi   the `WasiCliApi` interface, loaded from the `/turbulence/cli.wit` classpath resource
-      `Interface[Wit](cp"/turbulence/cli.wit")`: the resource is checked at compile time, and
+      `Interface[Wit](cp"/turbulence/cli.wit")`: the resource is checked at compiletime, and
       the WIT it holds defines the `stdout`, `stderr` and `stdin` imports with their
       `output-stream` and `input-stream` resources.

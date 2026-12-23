@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 4 0 03c97ff283f9e57e02afc703c3b7cb84
++     Quase tudo é exportado para o guarda-chuva `soundness`, e os pacotes de escolhas `socketBackends`,
++     `socketOptions` e `wasiApis` fundem-se com os do próprio guarda-chuva, de modo que o utilizador
++     escreve `import soundness.*` e depois importa por nome um backend e quaisquer opções.
++     `listenOn`, `listenConnections` e os `Tls` e `SecureEndpoint` do Scala Native não são exportados.
+
+@ 0 8 0 1ad5ebccf92d572400fac9aff71cce0f
++         participação *multicast* (`#joinMulticast`, `#receiveMulticast`, `#sendGroup`, `#sendTo`,
++         `#leaveMulticast`); uma *troca* de pedido/resposta (`#dialTcp`, `#dialTcpPort`,
++         `#dialDomain`, `#request`, `#response`, `#hangUp`) envia um pedido em stream fazendo
++         half-close e depois lê até ao half-close do par; um *duplex* persistente (`#duplexTcp`,
++         `#duplexDomain`) devolve um `Duplex` que nunca faz half-close; e um *mensageiro* de
++         datagramas (`#routeUdp`, `#routeUdpPort`, `#dispatch`) envia um datagrama. Cada papel tem
++         um tipo de handle opaco (`#ServerSocket`, `#DatagramSocket`, `#MulticastSocket`,
++         `#Exchange`, `#Courier`), que é repassado de volta ao backend e nunca inspecionado.
+
+@ 0 6 0 1308e80be5204f9018694d0dee65f48c
++       O `Tls` da JVM tem seis campos: `#context` (um `SSLContext`, ou `Unset` para o predefinido da JVM),
++       `#verify`, `#protocols`, `#versions`, `#mutual` e `identities`. O `Tls` do Scala Native tem
++       um, `#verify`: o contexto do OpenSSL é construído a cada ligação a partir do repositório de
++       certificados do sistema, então não há mais nada a configurar, nem ALPN, restrição de versão ou
++       TLS do lado do servidor. `.keyed`, `.certificate` e `.fingerprint` — os auxiliares de material
++       de chave de que precisam um servidor e um cliente que faz fixação — existem apenas na JVM.

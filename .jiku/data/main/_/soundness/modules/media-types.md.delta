@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 14199dc2a2da4b191cf37568ec5f1955
++ `Media["…"]` pattern does that for a stream, read through a `Cursor`, and binds a `Detection`:
+
+@ 0 1 0 1d3ff030ab4517831e32a72287d1c592
++ Each level is a subtype of the one before it, `Certain <: Likely <: Plausible`, so a demand for
+
+@ 0 1 0 0fef8a261f3ac9721f41cb6863ffd09f
++ Some formats are identified by something a forward read cannot reach: a ZIP file by the index
+
+@ 0 1 0 05f3d9ab6a4901cb1999129bc0eeb315
++ validates everything, which, on a stream, means holding all of it in memory until the detector

@@ -1,27 +1,12 @@
 jiku 2 language
 
-@ 0 5 0 00f9a29a4aef4cea07427392442c06e3
-+     Quale dei due sia un ciclo è la scelta di un `Simd.Backend`, importato da
-+     `simdBackends` dove il ciclo è scritto: `adaptiveSimd` li genera entrambi, e ogni ciclo
-+     esegue le sue istruzioni vettoriali dove trova la Vector API; `jdkIncubatorVector`
-+     genera soltanto le istruzioni vettoriali; e `soundnessSimd` soltanto il ciclo sequenziale.
-+     Non c'è un default, quindi un ciclo non compila finché uno non è nell'ambito.
-
-@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
+@ 0 5 0 002483d73c2fa503153f70da38a9bddd
 +     La libreria ha un solo componente, `phalanx.core`, i cui kernel vettoriali stanno in un
 +     source set solo per la JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
 +     `Simd` (con il suo `Backend`) e `Reassociation` sono esportati nell'umbrella `soundness`,
-+     insieme ai package di scelta `simdBackends` e `simdPermits`, e sulla JVM `Offheap`. `Lane`
++     insieme ai package di scelta `simdBackends` e `simdPermits`. `Lane`
 +     no, poiché parasite esporta una propria `Lane`, e raramente un ciclo ha bisogno di nominarne
 +     il tipo.
-
-% 0 1 0 1f89174abfae714016ad25e9784a068d
-
-@ 0 2 0 108f8147ab22591419e2dc77b8a2d581
-+       Il ciclo viene compilato per il `Simd.Backend` che è nell'ambito, e non compila
-+       dove non ce n'è nessuno.
-
-% 0 1 0 0badaa6554319c9201db1f449b345e0a
 
 @ 2 0 0 14358f25c866a0581ecde6dffb1983bc
 + entry .Simd   il vocabolario SIMD accanto all'estensione `simd`: la scelta di un backend
@@ -34,21 +19,3 @@ jiku 2 language
 +         un membro di `simdBackends`, e deve essere uno dei tre tipi qui: un backend che
 +         è noto solo quando il ciclo viene eseguito, come un parametro `using` di tipo `Simd.Backend`,
 +         è un errore di compilazione.
-
-% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
-
-% 0 1 0 0fbc741e9b94df740aef0e8488755670
-
-@ 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
-+         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
-+         ```
-+     refer phalanx.simdBackends
-+     entry .Adaptive   il backend i cui cicli contengono sia istruzioni vettoriali sia un ciclo sequenziale, e scelgono durante l'esecuzione
-+         Un ciclo esegue le sue istruzioni vettoriali dove è stato trovato `jdk.incubator.vector` e c'è
-+         almeno un registro di lavoro da fare, e altrimenti il suo ciclo sequenziale. Lo `sweep` di
-+         una corsia filtrata gira sempre in modo sequenziale, come un ciclo che tiene un totale progressivo.
-+         Su Scala.js e Scala Native ogni ciclo è quello sequenziale.
-+     entry .JdkIncubatorVector   il backend i cui cicli sono soltanto le istruzioni vettoriali di `jdk.incubator.vector`
-+         I suoi cicli non riescono a fare il link su una JVM avviata senza `--add-modules jdk.incubator.vector`,
-+         ed è un errore di compilazione su Scala.js e Scala Native.
-+     entry .Soundness   il backend i cui cicli sono sequenziali, e non nominano nulla della Vector API

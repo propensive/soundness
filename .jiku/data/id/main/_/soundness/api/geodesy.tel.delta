@@ -1,35 +1,17 @@
 jiku 2 language
 
-@ 0 2 0 160ce135efc710af14c789cab4d5d34f
-+       Setiap arah mata angin ditampilkan sebagai singkatannya (`N`, `NE`, `NNE`), demikian pula
-+       arah dari mawar mana pun, di titik mana pun ia jatuh.
+@ 0 6 0 03b75bb1adca91f50883e7beae2e2d36
++     - `geodesy.angle` — `Angle`, aritmetikanya, `Degree`, `ArcMinute`, `ArcSecond`, serta ekstensi
++       `deg` dan `rad`. Ia hanya bergantung pada hypotenuse dan spectacular, sehingga pustaka di
++       bawah tumpukan teks (hue sebuah warna, sebuah rotasi) dapat memakai sudut tanpa sisanya.
++     - `geodesy.core` — `Location`, `Compass` dan arah-arah mata angin, `Directional`, `Locatable`,
++       `Geolocation`, `angleShowable`, dan paket `compassBearings`.
 
-@ 0 2 0 180bb08d6cde775902d8133278f558ee
-+   entry .showable   menampilkan arah utama sebagai singkatannya: `N`, `E`, `S` atau `W`
-+       Ada di objek pendamping, sehingga tidak memerlukan impor: `North.show` adalah `t"N"`.
+% 0 1 0 14b398956d73a0ca105bacb5a5a9daa9
 
-@ 0 2 0 03ccca9766fc034915ae418283462419
-+   entry .showable   menampilkan arah antara sebagai singkatannya: `NE`, `SE`, `SW` atau `NW`
-+       Ada di objek pendamping, sehingga tidak memerlukan impor: `Northeast.show` adalah `t"NE"`.
+% 0 1 0 11d014efda35dc8214b055f81197223a
 
-@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
-+ entry .HalfWind   delapan arah setengah dari mawar 16 titik, dari `NorthNortheast` hingga `NorthNorthwest`
-+     Titik-titik di antara setiap arah utama dan arah antara, yang ditambahkan mawar `Compass[16]`
-+     ke delapan arah itu: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
-+     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` dan `NorthNorthwest`. Case-nya diekspor ke
-+     paket `geodesy` dan payung, sehingga ditulis polos. Arah setengah ditampilkan sebagai
-+     singkatannya, seperti arah-arah lainnya: `NorthNortheast.show` adalah `t"NNE"`.
-
-@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
-+         Tipe opaque `Location = Long`, dengan konstruktor dan codec-nya. Halamannya di bawah paket
-+         `geodesy` memuat penjelasan lengkapnya.
-+     entry .apply   lokasi dari lintang dan bujur, sebagai dua sudut
-+         `Location(51.5.deg, Angle.degrees(-0.13))` menerima lintang lebih dahulu. Sudut apa pun
-+         diterima: bujur direduksi ke `[−180°, 180°)`, dan rentang lintang tidak diperiksa, sehingga
-+         lintang di luar ±90° memberikan posisi yang tidak bermakna alih-alih galat.
-
-@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
-+     entry .microdegrees   lokasi dari lintang dan bujur dalam sepersejuta derajat
-+         Bentuk ringkas untuk tabel koordinat: `Location.microdegrees(51500000, -130000)`
-+         adalah 51,5° LU, 0,13° BB. Ia diberi nama, dan bukan overload dari `apply`, sehingga
-+         `Location(51, 0)` tidak dapat ditulis lalu dibaca sebagai 51° LU.
+@ 0 3 0 1b652a52bda472f00fa67256e50c7bad
++         Setiap `Reason` diberi nomor sebagai subkode dari `↯/s.46.1`; case-case dan pesannya ditabulasikan
++         di bawah `Geolocation.Error.Reason`.
++     entry .Reason   mengapa sebuah URI `geo:` gagal didekode, diberi nomor sebagai subkode galat `↯/s.46.1`

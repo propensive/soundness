@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 115e29b565c941210e4703e06158cfe2
++   entry .englishHyphenation   l'inglese americano, dai pattern hyph-utf8 di CTAN e dall'elenco delle eccezioni di TeX
++       Analizzato da `polysyllabic/hyph-en-us.tex`, incluso nel classpath e ridistribuito
++       testualmente secondo la licenza FSF all-permissive presente nella sua intestazione, la
++       prima volta che il given viene usato. Porta con sé le eccezioni distribuite con TeX, così
++       `associate` si divide come `as-so-ciate` e `table` come `ta-ble`, dove i soli pattern non
++       lo farebbero. Se il file incluso manca dal classpath, il given va in panic.

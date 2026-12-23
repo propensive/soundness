@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0a28c9139f8944d1135e47ddd104f531
++ `r"…"` 정규식 보간자는 컴파일 타임에 패턴을 파싱합니다. 파서가 입력을
++ 받아들일 수 없으면, 문제를 발견한 문자 위치 `index`와 무엇이
++ 기대되었는지 설명하는 `Reason`을 담은 `Regex.Error`를 던집니다.
++ 구성되는 메시지는 `the regular
++ expression could not be parsed because $reason at $index`입니다.

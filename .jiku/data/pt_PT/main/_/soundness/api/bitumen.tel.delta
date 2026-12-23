@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1e3512961b96cd460b7bd6211b442fa9
++       mágico `ustar` do seu primeiro cabeçalho, como o tipo de média `application/x-tar`.
+
+@ 0 6 0 187e584f1e12cafa174b916fd7f8a9bd
++     Tudo, exceto `TarEntryWriter`, é exportado para o guarda-chuva `soundness`. Os três givens da JVM
++     ficam no nível superior (o seu sujeito, um tipo de caminho, pertence a outra biblioteca) e são
++     exportados pelo nome, então `import soundness.*` trá-los; um programa que importa apenas `bitumen.*`
++     precisa de nomeá-los (`import bitumen.tarPathOpenable`), já que uma importação curinga não importa
++     givens. A política de links simbólicos de `archive[Tar]` é a do galilei, escolhida importando
++     `filesystemOptions.preserveSymlinks` ou `filesystemOptions.dereferenceSymlinks` pelo nome.
+
+@ 0 5 0 10e1acf1c61c7f750016b6ddc3cad15e
++         Cada API de leitura precisa de uma `Tactic[Tar.Error]` no âmbito; `strategies.throwUnsafely`
++         lança-o, e `safely` ou `mitigate` trata-o. Uma leitura que consegue recuperar-se — um
++         checksum inválido, uma flag de tipo desconhecida, um registo pax malformado — lança o erro
++         em vez de abortar, de modo que uma tática acumulativa recolhe cada falha de um arquivo.
++     entry .Reason   por que um arquivo não pôde ser lido ou escrito: um enum de catorze casos
+
+@ 0 1 0 1cff6ca880cda3d308cb6cb530c21ffa
++       Apenas os onze bits nomeados são lidos; o sticky bit e os bits de tipo de ficheiro são ignorados.

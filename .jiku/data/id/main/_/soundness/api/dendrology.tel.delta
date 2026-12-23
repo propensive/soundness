@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 8 0 00868971a7e1333a1cae782cd8c65405
++       `Ranking` dalam cakupan menentukan tingkat-tingkatnya: secara bawaan sebuah node berada satu
++       tingkat di bawah dependensinya yang terdalam, sehingga setiap node yang tidak bergantung
++       pada apa pun berbagi baris pertama; `import rankings.balancedRanking` menarik setiap node
++       yang memiliki dependen turun ke tingkat tepat di atas dependennya yang paling dangkal, yang
++       memperpendek sisi panjang dari sumber yang hanya mengumpan sesuatu yang dalam. Karena itu,
++       baris-baris tampilan dari suatu graf bergantung pada ranking dan pada minimalisasi
++       persilangan, sehingga ekspektasi yang tersimpan harus dibuat ulang bila salah satunya
++       berubah. Ia ditampilkan melalui `LaneDagDiagram.Style` dalam cakupan, seperti
++       `LaneDagDiagram`, dan bersifat `Printable` bila ada `LaneDagDiagram.Style[Text]` dan node
++       yang `Showable`, dengan setiap node ditampilkan sebagai `● node`.

@@ -1,8 +1,6 @@
 jiku 2 language
 
-% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
-
-@ 0 7 0 19348d214a9ab58b183e0739500bd495
+@ 0 7 0 0465415c16933a4b17d77796be3f3474
 +     As figuras são `Svg.Rectangle`, `Svg.Ellipse` (e `Svg.Circle`, que cria uma), `Svg.Outline`,
 +     `Svg.Polyline`, `Svg.Lettering` e `Svg.Group`, todas `Svg.Figure`s; cada uma pode levar um
 +     `id` (um `Svg.Id`), um `style` CSS tipado e uma lista de `transforms`. O `font` de um
@@ -12,73 +10,33 @@ jiku 2 language
 +     `Svg.LinearGradient` de `Svg.Stop`s — e um `Svg` reúne definições e figuras com um tamanho, uma
 +     `unit` e uma `viewBox`.
 
-% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+@ 0 6 0 1d6774e8e34620000ab7652e45607366
++     As coordenadas são `Float`s, como os atributos SVG as escrevem, e um par de números se converte
++     em um `Point` onde se espera um. Os ângulos são o `Angle` de geodesy. A biblioteca é um único
++     source set, `savagery.core`, que depende de xylophone (XML), cataclysm (CSS e fontes `Web`),
++     phoenicia, mosquito (cujo `Affine` ela reexporta), dos ângulos de geodesy, de iridescence e de
++     cardinality. Tudo, exceto `negatableTuple`, é exportado para o guarda-chuva `soundness`, e os
++     pacotes `construables` e `detectables` se fundem com os do próprio guarda-chuva.
 
-@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
-+         `Svg.LinearGradient(id, stops*)`, onde cada `Svg.Stop` é um deslocamento em `[0, 1]` e uma
-+         cor de qualquer tipo `Chromatic`. Os gradientes analisados têm paradas `Color in Srgb`.
+@ 0 8 0 07a35a65dcc2093315f09d9b01992e71
++   entry .inspectable   renderiza um traço pelo nome do caso com seus campos, `MoveTo(Point(x:0.0F ╱ y:0.0F))`
++       Escrito por extenso em vez de derivado, já que a forma de dados de caminho
++       (`A 3.0 4.0 0.0 1 0 …`) descarta os nomes de caso que um leitor procura no código-fonte.
++   entry .encodable   um traço como seu texto de dados de caminho, como `stroke.encode`
++       `M x y`, `m dx dy`, `L x y`, `l dx dy` (ou `h dx` / `v dy` quando o deslocamento vai ao
++       longo de um eixo), `C c1, c2, p` / `S c2, p`, `Q c1, p` / `T p`, suas formas relativas em
++       minúscula, `A rx ry angle large sweep p` com as flags como `1` ou `0`, e `Z`. O arco
++       relativo é escrito com `A` e os componentes de seu deslocamento, como o código-fonte o tem.
 
-% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+@ 0 6 0 08dcaf105aff85c70b5048b1a2837b2e
++       `Segment(symbol, parameters*)` se renderiza como o símbolo, um
++       espaço e os parâmetros separados por espaços, com um booleano como
++       `1` ou `0`. Um auxiliar de baixo nível; `Stroke` é a forma tipada.
++   entry #symbol   a letra do comando
++   entry #parameters   os números e as flags
++   entry #text   o comando como texto de dados de caminho
 
-% 0 1 0 19e587a7f1c6d8910b3282c007398da0
-
-@ 0 3 0 0fd063b6c5c69a490d0631b040725757
-+         O `angle` é mantido no valor, mas ainda não é escrito no elemento: uma elipse se
-+         renderiza com `cx`, `cy`, `rx` e `ry` (ou `r`, como `<circle>`, quando `#circle` é
-+         verdadeiro). `Svg.Circle` cria uma com raios iguais e ângulo zero, e um `<circle>` analisado
-+         também é um `Ellipse`.
-
-% 0 1 0 1e2e637ec21b47330c1f2af10273408f
-
-% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
-
-@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
-+   entry .Circle   cria um `Ellipse` com raios iguais: um `<circle>`
-+     detail
-+         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` é um `Svg.Ellipse`
-+         com os dois raios iguais ao raio e ângulo zero. Não existe tipo `Svg.Circle`: um casamento
-+         sobre figuras vê um `Svg.Ellipse` cujo `circle` é verdadeiro.
-
-% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
-
-@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
-+         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
-+         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
-+         ```
-+     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: a elipse com esse raio
-
-@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
-+   entry .Stop   uma parada de cor de um gradiente: um deslocamento em `[0, 1]` e uma cor de qualquer tipo `Chromatic`
-
-% 3 1 0 0fb50b2b20d888c0118a50c255375466
-
-@ 4 4 0 19bbd9448022a1b80713c5fac729762f
-+         `Svg.Stop(offset, color)`, onde o deslocamento é um `0.0 ~ 1.0` de cardinality — um número
-+         limitado, de modo que um deslocamento fora do intervalo não compila — e a cor é
-+         qualquer tipo com uma instância de `Chromatic`, como um valor de `WebColors` ou um
-+         `Srgb`. Renderizado como `stop.in[Xml]`, a cor fica em seis dígitos hexadecimais.
-
-% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
-
-% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
-
-% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
-
-% 14 1 0 122f571b086ebcb5074032b8a63c5c50
-
-@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
-+     entry .encodable   um elemento `<stop>` com sua cor como `#rrggbb`, como `stop.in[Xml]`
-+         Limitado como `stop <: Stop[color]` em vez de sobre um parâmetro solto, de modo que é
-+         mais específico que o codificador XML genérico de xylophone.
-+     entry #offset   onde, ao longo do gradiente, fica a parada, de `0.0` a `1.0`
-+     entry #color   a cor
-+     entry #chromatic   a instância de `Chromatic` do tipo da cor, capturada na construção
-
-% 0 1 0 031749472f72ae93052a180a7d46a2c3
-
-% 0 1 0 158513f4f1642e8501fc97d92efc7755
-
-@ 0 2 0 0fca1c8b7891541e1c5e252726916611
-+   entry .Sweep   o sentido de um arco: `Clockwise` ou `Counterclockwise`
-+       A flag de varredura de `Stroke.ArcTo` e `Stroke.Arc`: `Clockwise` é a flag de varredura
-+       `1` do SVG.
+@ 0 3 0 13abbc8f3d3444b01273909abe534bfe
++ entry .detectables   reconhece conteúdo como `image/svg+xml` pela forma como ele começa, como um given a importar pelo nome
++   entry .svgDetectable   `"image/svg+xml" is Detectable`: conteúdo que começa, após espaços em branco, com `<?xml` ou `<svg`
++       Uma declaração XML pode preceder qualquer XML, então uma correspondência é plausível, e não certa.

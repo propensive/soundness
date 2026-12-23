@@ -1,0 +1,12 @@
+jiku 2 release
+
+@ 0 2 0 0d46a739b5e7142a08a536f580478131
++ This is a failure of the call rather than of the specification: a status which is not a
++ success, whether it is one the specification declared or not.
+
+@ 0 2 0 01e075886da0ff1a070fe8d29938b89d
++ row  `↯/s.135.2.1`  `Api.Error`  `↯/s.135.2.1 the server responded with an unsuccessful status, <code>`
++ row  `↯/s.135.2.2`  `Api.Violation`  `↯/s.135.2.2 the server responded with an undeclared status, <code>`
+
+@ 0 1 0 0dffec8f2544b8aa09418cd02c2a96e1
++ one. A status which the specification does not declare means the service and its specification

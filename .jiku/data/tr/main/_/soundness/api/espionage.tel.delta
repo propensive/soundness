@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 1340449fa66a576a19d3e41aa5896ed6
++         `↯/s.125.1` hatası: _the ACP operation failed because `reason`_; nedene göre numaralandırılır
++         (`Parse` için 125.1.1'den `Incompatible` için 125.1.7'ye kadar).
++         Her `Reason`, protokolün ona atadığı JSON-RPC aktarım
++         kodunu taşır: `Parse` −32700, `InvalidRequest` −32600,
++         `MethodNotFound` −32601, `InvalidParams` −32602, `Internal` −32603 ve `AuthRequired`
++         −32000; `Incompatible` ise bu kütüphanenin kendine özgüdür ve ajan `initialize`'a başka bir protokol
++         sürümüyle yanıt verdiğinde `Acp.connect` tarafından bildirilir.

@@ -1,0 +1,13 @@
+jiku 2 language
+
+% 2 1 0 173fabacde72c1e50b03947d8e01d8e1
+
+% 2 1 0 1555bd328587bda01f81973e987f2c44
+
+% 0 1 0 123e73e67c7c488a0aefe02983e82a3f
+
+@ 0 3 0 01e24b55aae034fc08c45e6798a42c3b
++ Последний код не входит в эти пять, а это ошибка, и программа читает его как английский. [Локаль из
++ данных времени
++ выполнения](../../soundness/modules/internationalization.md#a-locale-from-runtime-data) описывает
++ эту ошибку.

@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 61 0 06e2c0067dcb07f50c0c6f9b858cc4a7
++       entry .diff   pliki robocze względem indeksu, jako `Stale[List[Delta]]`
++       entry .diffStaged   indeks względem HEAD, jako `Stale[List[Delta]]`
++       entry .diffAgainst   pliki robocze względem rewizji, jako `Stale[List[Delta]]`
++       entry .diffBetween   drzewa dwóch commitów względem siebie, jako zwykła `List[Delta]`
++           Kluczowane skrótami, więc nie `Stale`.
++       entry .tracked   każda ścieżka śledzona przez indeks, na płaszczyźnie uchwytu, jako lista `Stale`
++       entry .conflicts   każda ścieżka w konflikcie, na płaszczyźnie uchwytu, jako lista `Stale`
++       entry .currentBranch   wyewidencjonowana gałąź lub `Unset`, gdy HEAD jest odłączony, jako `Stale`
++       entry .stashes   wpisy stasha, od najnowszego, jako `Stale[List[Git.Stash.Entry]]`
++       entry .add   przygotowuje ścieżki do commitu
++           Przyjmuje dowolną liczbę `Path on worktree.Plane`, tworzonych jako `worktree / "name"`.
++       entry .addAll   przygotowuje każdą zmianę, jak `git add --all`
++       entry .rm   usuwa ścieżki z indeksu i, chyba że `cached`, z drzewa roboczego
++           `rm(paths*)(cached, force)`: `force` usuwa ścieżkę z lokalnymi zmianami.
++       entry .mv   zmienia nazwę ścieżki w indeksie i drzewie roboczym
++       entry .unstage   usuwa ścieżki z indeksu, pozostawiając pliki robocze bez zmian
++       entry .restore   przywraca ścieżki w drzewie roboczym (lub, przy `staged`, w indeksie) z rewizji
++           `restore(paths*)(source, staged)`: z indeksu, chyba że podano `source`.
++       entry .clean   usuwa pliki nieśledzone, a na żądanie katalogi lub pliki ignorowane, zwracając usunięte ścieżki
++       entry .commit   commituje indeks, warunkowo względem odczytu HEAD, zwracając skrót nowego commitu
++           `commit(message, head, author, signer, allowEmpty)`: drzewo jest zapisywane, obiekt
++           commitu składany tutaj – ze skonfigurowaną tożsamością jako commitującym (ze
++           zgłoszeniem `NoSuchConfig`, jeśli `user.name` lub `user.email` nie są ustawione) i
++           także jako autorem, chyba że podano `author` – podpisywany przez `Git.Signer`, jeśli
++           go podano, zapisywany, a HEAD przesuwany przez compare-and-swap. Drzewo niezmienione
++           względem rodzica zgłasza `NothingToCommit`, chyba że `allowEmpty`. Obiekt jest
++           składany, a nie tworzony przez `git commit`, więc podpisywanie nigdy nie opuszcza
++           procesu, a ten sam kod obsługuje oba backendy; hooki nie są uruchamiane, a
++           `commit.gpgsign` nie jest sprawdzane.
++       entry .amend   przepisuje commit końcowy z nowym komunikatem lub podpisem, zachowując jego rodziców i autora
++           `amend(message, head, signer)`: drzewem jest indeks w obecnym stanie. Zgłasza
++           `NoSuchRef(HEAD)` na nienarodzonej gałęzi.
++       entry .reset   przesuwa HEAD na rewizję zgodnie z `Git.Reset.Mode`, warunkowo względem odczytu HEAD
++           `Soft` przesuwa tylko HEAD; `Mixed` resetuje także indeks; `Hard` resetuje również
++           pliki robocze; `Merge` i `Keep` to bezpieczniejsze warianty gita. Zwraca commit, na
++           który przesunięto; zgłasza `NoSuchRef`, jeśli rewizja się nie rozwiązuje.
++       entry .checkout   wyewidencjonowuje rewizję, odłączając HEAD, warunkowo względem odczytu HEAD; zwraca nowy odczyt
++       entry #switch   przełącza na gałąź, najpierw tworząc ją na HEAD, jeśli `create`, warunkowo względem odczytu HEAD
++           Zwraca nowy `Stale[Git.Head]`. Zgłasza `Dirty(paths)`, jeśli lokalne zmiany zostałyby
++           nadpisane, oraz `RefExists`, jeśli `create` wskazuje istniejącą gałąź.
++       entry .merge   scala rewizję z HEAD, warunkowo względem odczytu HEAD, zgodnie z polityką fast-forward
++           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto` wykonuje fast-forward,
++           gdy może, `Only` odmawia wszystkiego innego (`NotFastForward`), `Never` zawsze tworzy
++           commit scalający. Wynik to `FastForwarded`, `Merged`, `UpToDate` lub
++           `Stopped(operation)` przy konflikcie.
++       entry .cherryPick   stosuje commity na HEAD, warunkowo względem odczytu HEAD; z `noCommit` tylko do indeksu
++       entry .revert   stosuje odwrotność commitów na HEAD, warunkowo względem odczytu HEAD
++       entry .rebase   przenosi HEAD (rebase) na rewizję, warunkowo względem odczytu HEAD, z opcjami
++           `rebase(onto, head, upstream, options)`: `upstream` ogranicza odtwarzane commity, tak
++           jak przyjmuje go `git rebase --onto`. `Stopped(operation)` przy konflikcie niesie
++           liczbę commitów wykonanych i pozostałych.
++       entry .pull   pobiera gałąź ze zdalnego repozytorium i scala ją lub wykonuje rebase, warunkowo względem odczytu HEAD
++           `pull(remote, head, branch, mode, activity)`: bieżąca gałąź, chyba że podano `branch`
++           (ze zgłoszeniem `Detached`, jeśli HEAD nie jest na żadnej); `Git.Pull.Mode.Merge`,
++           chyba że `mode` mówi inaczej. Wymaga `Internet`.
++       entry .continue   kończy trwającą operację, gdy jej konflikty zostaną rozwiązane i dodane
++           Zgłasza `NoOperationInProgress`, jeśli żadna nie trwa.
++       entry .skip   pomija bieżący commit trwającej operacji
++       entry .abandon   porzuca trwającą operację, przywracając HEAD, indeks i pliki robocze do stanu z jej początku
++           `--abort` gita. Zwraca przywrócony `Stale[Git.Head]`.
++       entry .quit   opuszcza trwającą operację bez przywracania czegokolwiek, jak `--quit` gita
++       entry .stash   zapisuje niezatwierdzony stan jako wpis stasha, zwracając jego commit, lub `Unset`, jeśli nic nie było

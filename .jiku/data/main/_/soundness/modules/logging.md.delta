@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 19341f2a11a62b06142a93a8ded30a02
++ - [HTTP server](http-server.md), [service discovery](service-discovery.md) and [metaprogramming](metaprogramming.md) log their events through the loggers in scope.

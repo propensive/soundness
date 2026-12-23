@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 07ae5c28acf1b60815a524eaff63b3c8
++ The word "encoding" is used for two different jobs.
++ What happens here is *serialization*. Bytes become text, and nothing about the

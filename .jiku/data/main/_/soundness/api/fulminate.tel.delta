@@ -1,16 +1,29 @@
 jiku 2 release
 
-% 0 1 0 0a7e2711574bf2fd09dca66161defa9c
+@ 0 1 0 15e0d275ed3ff6400dd1654f8419c734
++       label With a number, for the catalog
 
-@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
-+     A macro which has an `Error` reports it through the overloads which take one, and does
-+     not write the code into a message itself: `halt(error)` and `halt(error, position)` report
-+     the error's code and its message, and `halt(error, message)` and `halt(error, message,
-+     position)` report its code before another message, for a literal whose fault the position
-+     marks. The code is written once, in color when the message is, and not at all for an error
-+     which has none.
+@ 0 1 0 088c25bf9f47780b1f1c761b11bfe03e
++     For macros, `halt` and `warn` report a `Message` as a compiletime diagnostic, with the
 
-@ 2 0 0 06d3c9b7330e148a15f8792a61f808fe
+@ 0 2 0 17c81558264b972710f1a2e5c56aeb0e
++       `Error(module, number, variant)(message, cause)(using Diagnostics)`, with two shorter forms:
++       `Error(module, number, variant)(message)` and `Error(message, cause = null)`, the last without a number.
+
+@ 0 1 0 099e441244c50bb90df1378b6b1290af
++       message of a compiletime `halt`.
+
+@ 0 1 0 0f6992edca184f7c0881bc1543033568
++     `\e`, `\\`, `\"`, `\'` and `\uXXXX` are decoded at compiletime, and any other escape is
+
+@ 2 0 0 145255a53ef4a69d1259c225e9b3d499
 +     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
-+     which raises at run time reports the same error at compile time.
++     which raises at runtime reports the same error at compiletime.
 +
+
+@ 0 3 0 13c3de7fb6d94d5f1173a307a7aad150
+
+@ 0 3 0 163de027a565e3980c84e68917c652d5
++     For macro implementations, with `Quotes` in scope. The overloads of `halt` which take no
++     `Error` — `warn(message)`, `warn(message, position)`, `warn(module, number, message)` and
++     `warn(module, number, reason, message)`, the last two also with a `position` — with

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1b732cb8f3a78c4119726cde6355243c
++ **Çözüm.** Eksiksiz bir ISO-8601 süresi verin; örneğin bir yıl, iki ay, üç gün,
++ dört saat, beş dakika ve altı saniye için `P1Y2M3DT4H5M6S`. Bir `dur"…"` değişmezi
++ derleme zamanında denetlenir ve bu hatayı bildiremez.

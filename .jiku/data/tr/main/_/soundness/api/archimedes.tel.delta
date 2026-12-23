@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 2 0 07e233a5d0458a1406d8f1f1babb4c8a
++         `soundness` şemsiyesinde bu tür `Mathml.Cell`'dir; probably'nin tablo hücresi
++         `Tally`'dir.
+
+@ 0 14 0 0fee966d63884066156247c6411c7ffe
++       Boş bir girdi, dört gruplama parantezinden biriyle başlamayan bir girdi, kapatılmamış bir grup,
++       yarıda biten bir girdi ya da ardından bir grup gelmeyen bir başlatıcı (`⋱`, `⋯`, `⋮`)
++       için `Ergo.Error` bildirir. Hatanın `offset`'i
++       ayrıştırmanın durduğu karakterdir.
++   entry .interpolate   interpolasyonlu bir sabitin parçalarını, her boşluğa bir düğüm yerleştirerek ayrıştırır
++       `ergo"…"` interpolatörünün çalışma zamanı yarısı: metin parçaları her yerleştirmede
++       bir yer tutucuyla birleştirilir ve her yer tutucu, karşılık gelen önceden kodlanmış
++       `Mathml` atomu olarak, sırayla ayrıştırılır. Bir `Tactic[Ergo.Error]` gerektirir; interpolatörün
++       kendisi, sabiti derleme zamanında denetlemiş olduğundan `.unsafeInterpolate`'i çağırır.
++   entry .unsafeInterpolate   taktiksiz `.interpolate`, derleme zamanında zaten denetlenmiş bir sabit için
++       `(using Unsafe)` alır: `ergo"…"` makrosunun ürettiği kod onu çağırır, çünkü
++       sabitin iyi biçimliliği derlenirken kanıtlanmıştır. Denetlenmemiş metni ayrıştıran
++       kod `.parse` ya da `.interpolate` çağırmalı ve `Ergo.Error`'u ele almalıdır.
++   entry .serialize   bir `Math`'i gruplama parantezi olarak `(` kullanarak Ergo metni olarak geri yazar
+
+@ 0 7 0 1b6210a0bcb9343f1b643eb2f2b5968f
++ entry .ergo   `ergo"…"` interpolatörü: kod derlenirken ayrıştırılan bir Ergo ifadesi
++     `ergo"(x↗2)"` derleme zamanında ayrıştırılan bir `Math`'tir, bu yüzden bozuk bir sabit, ayrıştırmanın durduğu
++     karakterde konumlanan bir derleme hatasıdır: _ergo ifadesi şu nedenle ayrıştırılamadı: bir grup
++     ) ile kapatılmadı_. Bir `$` yerleştirmesi `Encodable in Math` olan herhangi bir değer
++     olabilir — bir sayı, metin, bir `Mathml` düğümü, başka bir `Math`, bir vektör — ve tek bir atom
++     olarak yerleştirilir, bu yüzden bir yönerge ya da betik onun tamamına bağlanır;
++     kodlanamayan bir değer, türünü adlandıran bir derleme hatasıdır.
+
+@ 0 6 0 0deb9bde45ffc19b1554d6f6272c1ec0
++       Doğrudan kullanım için değildir: object, makronun sabit bir yuvası olsun diye vardır.
++   entry .ergoInterpolator   `ergo"…"`'nun arkasındaki makro: sabiti derleme zamanında denetler ve `Ergo.unsafeInterpolate`'i yerleştirir
++       Sabit parçaları geri alır, her yerleştirmeyi kendi `Encodable in Math`'i aracılığıyla bir `Mathml` atomuna
++       dönüştürür (yoksa derleme hatası), bütünü yer tutucu atomlarla ayrıştırır,
++       böylece bir kusur kendi konumunda bildirilir, ardından çalışma zamanında
++       gerçek atomlar örülerek yeniden ayrıştıran kod üretir.

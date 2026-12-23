@@ -1,40 +1,40 @@
 jiku 2 language
 
-@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
-+       Birleştiriciler — `or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`,
-+       `presume`, `option`, `javaOptional`, `letGiven`, `layGiven` — paket düzeyindeki
-+       genişletmelerdir; her biri, alıcının türünün bir `Optional` olduğuna dair bir `Optionality`
-+       kanıtıyla korunur; `Optional.check[value]` aynı denetimi açıkça yapar. Nesnede,
-+       boş olabilen bir Java sonucunu bir `Optional`'a çeviren `.apply` bulunur.
+% 0 2 0 1794161da14922300531cdb2c8120f98
 
-@ 0 30 0 1ef274ea5be82ad01607a10752f9d98c
-+ entry .Absence   `Unset`'i ve onun, türünün tek değeri olduğunu söyleyen given'ı tutan nesne
-+   detail
-+       `Unset` ve türü burada, `vacuous.optional` bileşeninde tanımlanır; bu bileşen kütüphanenin
-+       geri kalanının altında yer alır, böylece daha az bağımlılığı olan bir kütüphane bir değerin
-+       bulunmayabileceğini söyleyebilir. Hiçbir şey `Absence`'a adıyla başvurmaz: `Unset` paket
-+       düzeyinde ve `Optional`'dan dışa aktarılır ve given, hem `Optional[Int]` için hem de
-+       açıkça `Unset | Int` olarak yazılmış birleşim için içe aktarma olmadan bulunur. `Absence`
-+       `soundness` şemsiye modülüne aktarılmaz.
-+   refer vacuous.Unset
-+   refer vacuous.Optional
-+   entry .Unset   tek yok değer; türü opak `Unset`'tir
-+       `Unset` hem opak tür `Unset <: Matchable & caps.Pure` hem de onun tek değeridir.
-+       Altta yatan temsil `null`'dır; böylece mevcut bir değer asla kutulanmaz ve
-+       bir yokluğun maliyeti yoktur, ancak tür opaktır: `Unset`, `Null`'ın bir alt türü değildir,
-+       bu yüzden `nn` onu ayıklamaz ve `Unset | value` given çözümlemesinde öngörülebilir
-+       biçimde normalleşir. Saftır; dolayısıyla `value` saf olduğunda `Optional[value]` da saftır. Ad
-+       paket düzeyinde ve `Optional`'dan `Optional.Unset` olarak dışa aktarılır, böylece `Unset`'e
-+       yalnızca `import soundness.*` ile ulaşılır. Derleyici türü `vacuous.Absence.Unset` olarak
-+       yazdırır.
-+   entry .sole   `Unset is Discernible.Sole`: `Unset`'in tek bir değeri olduğunun kanıtı
-+       Bir `Optional`, diğer türünün `Discernible` örneğiyle karşılaştırılır ve karması alınır;
-+       `Unset` yalnızca kendisine eşittir; bunu söyleyen bu given'dır, hem `Optional[Int]` için hem de
-+       açıkça `Unset | Int` olarak yazılmış birleşim için.
-+
-+ entry .Unset   tek yok değer, `Absence.Unset`'ten dışa aktarılır
-+     Her `Optional`'ın bulunmadığında tuttuğu değer ve o değerin türü. Bu,
-+     `Unset`'in bir anahtar sözcük gibi okunması için paket düzeyinde dışa aktarılan `Absence.Unset`'tir.
-+     `absent` ve `present` ile sınayın,
-+     `case Unset =>` ile eşleyin ve bulunmayan bir `Optional[Text]`'i tür argümanı olmadan `Unset`
-+     olarak oluşturun, çünkü `Unset` her `Optional`'a uyar.
+% 0 1 0 023f32410ef5b3dc01ad7185578109ac
+
+@ 0 9 0 14299e17c1a9a3981c20e0621e4e6087
++   entry .check   bir türün bir `Optional` olduğuna dair derleme zamanı denetimi
++       `Optional.check[value]`, `Unset` `value`'nun bir alt türüyse hiçbir şeye açılmaz,
++       aksi hâlde `↯/s.20.3` hatasıyla, _the type `value` is not an `Optional`_, derlenemez.
++       `Optionality` given'ının yaptığı şey budur; özelliği doğrudan doğrulamak isteyen kod
++       için açığa çıkarılmıştır.
++   entry .Error   değer bulunmadığında `assume` tarafından bildirilir
++       Hata `↯/s.20.4`: _the value was not set_. `assume` tarafından fırlatılır; bu metot kapsamda bir
++       `CanThrow[Optional.Error]` gerektirir (`import unsafeExceptions.canThrowAny` ya da onu
++       çevreleyen bir `unsafely`), tam da varlığın denetlenmemiş bir iddiası olduğu için.
+
+@ 0 7 0 18d0a1da9d3a1c6f0afdd01caf40fce6
++ entry .or   mevcutsa değer, değilse bir yedek değer
++     `optional.or(fallback)`, değer mevcut olduğunda değerin kendisi, aksi hâlde `fallback`'tir;
++     yedek değer adla geçirilir ve yalnızca gerektiğinde değerlendirilir. Sonucu düz bir `value`'dur, bu yüzden
++     `or`, bir `let` zincirinin olağan son adımıdır. Bir makrodur: `optimizable` bir blok olan
++     alıcı, yedek değer bloğa doğrudan, ara bir `Optional` olmadan sağlanacak biçimde
++     yeniden yazılır; türü bir `Optional` olmayan bir alıcı ise
++     bir derleme hatasıdır (`↯/s.20.3`, _the type `T` is not an `Optional`_).
+
+% 0 2 0 147fa48db936f63711a3a98134cc746e
+
+% 0 1 0 0a218052f5cc870a0f9aebd566abe041
+
+@ 0 7 0 03d52635c087f7121bfc112f2ff3a86b
++ entry .optimizable   yedek değerini `or`'un doğrudan sağlayabileceği bir bloğu işaretler
++     `optimizable[optional](present)(value)`, `Boolean` olan `present` doğruysa `value`,
++     değilse `Unset`'tir ve iki argüman da satır içine alınır. Sonuç
++     hemen `or(fallback)` tarafından tüketildiğinde, `or` makrosu uygulamayı, `Unset`'in
++     olduğu yerde `fallback` duracak ve ara bir `Optional` oluşturulmayacak biçimde
++     yeniden yazar: concordance'ın indeksli `apply`'ı bunu kullanır; böylece `xs(index).or(fallback)`
++     yuvayı yedek değer elde hazırken okur. Kütüphane kodudur; bir programın buna pek ihtiyacı olmaz.
+
+% 0 1 0 13b4a5606f4224510e46f4e3c7ef794a

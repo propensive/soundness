@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 08e84cbb5a23e814000e6416d237e9d4
++ Zgłaszany, gdy przydomek, czyli nazwa w postaci przymiotnik-zwierzę oznaczająca liczbę, jest niepoprawny.
+
+@ 0 3 0 0f47f0d1a902fc4d12694e918eae08f6
++ Przydomek to jedna z nazw, które `Vocabulary` nadaje liczbom, jakie potrafi reprezentować:
++ przymiotnik i zwierzę połączone łącznikiem. Ten błąd zgłasza liczbę, która nie ma nazwy,
++ albo nazwę, której słownik nie potrafi zamienić z powrotem na liczbę.
+
+@ 0 2 0 0d524f1805cf8bf809106d0be6e32f2a
++ Należy użyć nazwy złożonej z przymiotnika i zwierzęcia, które oba są w słowniku, albo liczby
++ od zera do o jeden mniejszej niż `size` słownika. Przyczyna nazywa regułę, która została złamana.

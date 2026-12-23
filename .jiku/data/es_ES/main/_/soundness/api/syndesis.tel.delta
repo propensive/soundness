@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 18ee8ef2bce53dd30233e174a61dd74c
++         Una instancia es una única etiqueta DNS de UTF-8 (RFC 6763 §4.1.1), con espacios y
++         puntos incluidos, sin escapes y de hasta 63 bytes, antepuesta al nombre de su servicio,
++         así que `Instance(t"Hamlet's Printer. Upstairs", fury)` tiene las etiquetas
++         `Hamlet's Printer. Upstairs`, `_fury`, `_tcp`, `local`. Se muestra en la forma de
++         presentación de §4.3, con los puntos de la etiqueta escapados:
++         `Hamlet's Printer\. Upstairs._fury._tcp.local`.
+
+@ 0 10 0 1508020dfe77db990759e362e6d73ce4
++     entry #advertise   sondea, reclama y anuncia una instancia, como `Discovery.Backend#advertise`
++         Publica el PTR desde el tipo de servicio (y desde el metatipo de enumeración, y desde cada subtipo),
++         los registros SRV y TXT y los registros de dirección del host; los tres últimos son exclusivos de la
++         instancia, así que llevan el bit de vaciado de caché. Los registros PTR y TXT viven 75 minutos, y el
++         resto dos minutos. Un nombre que este respondedor ya tiene se cambia sin sondear.
++     entry #withdraw   envía la despedida de un anuncio y libera el préstamo
++     entry #browse   inicia una búsqueda, comunicando de inmediato las instancias conocidas y volviendo a consultar a intervalos que se duplican
++     entry #dismiss   detiene el bucle de reconsulta y el relé de una búsqueda, y libera el préstamo
++     entry #resolve   resuelve una instancia desde la caché, o consulta sus registros y espera hasta el tiempo de espera
++   entry .Error   se lanza cuando el respondedor no puede arrancar: ninguna interfaz, o un grupo al que no puede unirse

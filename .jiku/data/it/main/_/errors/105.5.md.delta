@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 1dff244ce4822e4b1c2ff50ce90d74c1
++ - Sorgente: `lib/enigmatic/src/x509/enigmatic.Certificate.scala`
++ - `↯/s.105.4` — `Asn1.Error`, sollevato quando il DER del certificato non può essere riletto

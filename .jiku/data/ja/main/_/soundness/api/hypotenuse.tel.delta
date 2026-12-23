@@ -1,39 +1,66 @@
 jiku 2 language
 
-@ 0 20 0 11285cbb37751773151361e486900f1c
-+     entry .underlying   `Q64` の実体が `Long` であるという証拠
-+     entry .classTag   `Array[Q64]` をプリミティブの `long[]` にする `ClassTag`
-+     entry .apply   `Int` または `Long` から、分子と分母から、あるいは `Double` から作る `Q64`
-+         `Q64(numerator, denominator)` は既約分数に約分し、負の符号を分子に移す。
-+         分母がゼロなら `Nar` となり、表現範囲を超える値は最良近似に丸められる。
-+         `Q64(double)` は有限の `Double` を表現可能な範囲で最もよく近似したもの（`Q64(0.375)`
-+         はちょうど `3/8`）であり、`NaN` や無限大に対しては `Nar` となる。
-+     entry .parse   `7`、`-5/3`、`NaR` から読み取る `Q64`、または `Rational.Error`
-+     entry .comparison   符号付きの三方比較で、`NaR` は何よりも小さい
-+         関係演算子そのものは `NaR` を順序付けられないものとして扱う。
-+         こちらはソートに必要な全順序である。
-+     entry .orderable   有理数に対する `<`、`<=`、`>`、`>=`、`min`、`max`。`NaR` との比較はすべて偽となる
-+     entry .fromDigits   `genericNumberLiterals` のもとで、整数リテラルまたは小数リテラルから作る `Q64`
-+         `val ratio: Q64 = 0.35` はちょうど `7/20` である。
-+         小数リテラルは、その分数がペイロードに収まる限り正確に変換される。
-+     entry .textualizable   有理数を `7`、`-5/3`、`NaR` の形で描画する
-+     entry .addable   `Q64 + Q64`。正確に、あるいは収まる範囲での最良近似で計算する
-+         インラインで、`add` もインラインなので、型そのものでの使用はインスタンス呼び出しもボックス化もなしに
-+         `Long` の算術を行う。型は `[self <: Q64]` とされており、
-+         統計的な集約が作るようなスコーレム化された要素型でもこれを見つけられる。
+@ 0 6 0 1a7e9b39cf256b5010060a101d5f7fcb
++     比較はコンパイル時の型クラス `Commensurable` であり、その `<`、`<=`、`>`、`>=` はインラインで、数学と同じように連鎖する。
++     `1.2 < x < 1.4` は一回の範囲判定である。
++     Java が `java.lang.Math` にばらばらに置いている数学関数は、すべての数値型の拡張メソッド（`abs`、`floor`、`round`、`**`、床剰余の `%%`、`gcd`）である。
++     三角関数と対数関数は `F64` 上の普通の関数であり、`median`、`minimum`、`maximum` はコレクションを集約する。
 
-@ 0 9 0 1601d5a61a8b960e182d2cdc2fd25168
-+     entry .underlying   `Q32` の実体が `Int` であるという証拠
-+     entry .classTag   `Array[Q32]` をプリミティブの `int[]` にする `ClassTag`
-+     entry .apply   `Int` または `Long` から、分子と分母から、あるいは `Double` から作る `Q32`
-+     entry .parse   `7`、`-5/3`、`NaR` から読み取る `Q32`、または `Rational.Error`
-+     entry .comparison   符号付きの三方比較で、`NaR` は何よりも小さい
-+     entry .orderable   `Q32` に対する `<`、`<=`、`>`、`>=`、`min`、`max`。`NaR` との比較はすべて偽となる
-+     entry .fromDigits   `genericNumberLiterals` のもとで、整数リテラルまたは小数リテラルから作る `Q32`
-+     entry .textualizable   `Q32` を `7`、`-5/3`、`NaR` の形で描画する
-+     entry .addable   `Q32 + Q32`。インラインで、アロケーションを行わない
+@ 0 4 0 056f2b227df80c1e04d00515e27e93f2
++     `Bcd` を除くすべては `soundness` アンブレラにエクスポートされ、
++     `arithmeticOptions` はアンブレラ自身の同名のパッケージと統合される。
++     そのため利用者は `import soundness.*` と書き、その後でポリシーを名前でインポートする。
++     `import p.*` は given をインポートしないので、`arithmeticOptions.*` だけではスコープにポリシーは一つも入らない。
 
-@ 0 28 0 18069c75983dc8b31db65906347b7c72
+@ 0 4 0 1565a5edd9a51f69148e84eee9c925c4
++       `U64` は `Long` の上の不透明型で、そのビットは符号なし整数として読まれる。
++       ビットパターンから `U64(42L.bits)` として作るか、`genericNumberLiterals` が有効な場所ではリテラルから `val count: U64 = 123` として作る。
++       リテラルはコンパイラが `Long.parseUnsignedLong` でパースし、範囲外ならコンパイル時に拒否する。
+
+@ 0 5 0 0f92e3abefe18f860377a6c06b70f5bb
++       `U32` は符号なしとして読まれる `Int` の上の不透明型である。
++       ビットパターンから `U32(0x80000000.bits)` として作るか、`genericNumberLiterals` のもとで整数リテラルから作り、リテラルは範囲内にあることがコンパイル時に検査される。
++       すべての整数型と同じく、`+`、`-`、`*` はスコープ内の `CheckOverflow` ポリシーを、`/` は `DivisionByZero` ポリシーを取る。
++       `/` は符号なしとして除算する。
+
+@ 0 4 0 1b5df4ccb255ecb9031a25cd8fb59c31
++       `<`、`<=`、`>`、`>=` は二つの `F16` を、それが表す数として順序付ける。
++       `==` はそのビット列を比較する。`F16` はビット列として保持されるからである。ゼロは負のゼロと等しくなく、NaN は同じビット列の NaN と等しい。
++       変換がどの NaN を与えるかは、プロセッサーが決めることである。
+
+@ 0 1 0 0b9a292c2686cf82093def0a1bd5d2fc
++ entry .Commensurable   `<`、`<=`、`>`、`>=` の背後にあるコンパイル時の比較の型クラス
+
+@ 0 7 0 16c33b46f80d74731ffc3a17b062c17b
++       `left is Commensurable against right` は、`left` を `right` とどう比較するかを、一つのインラインメソッド `#compare` を通じて示す。
++       その `strict` と `greaterThan` のフラグはインラインの定数なので、四つの演算子はそれぞれ、コンパイル時に、それが意味する一つのプリミティブの比較に簡約される。
++       演算子 `<`、`<=`、`>`、`>=` は、スコープにそうしたインスタンスを持つ任意の値の拡張メソッドである。
++       `Orderable` は型をそれ自身と比較する特別な場合であり、`min` と `max`、そしてコレクションの集約 `minimum` と `maximum` がそれを必要とする。
+
+@ 0 13 0 11d678c933345b8305f1f1389e70570e
++   entry .numeric   `(a < x) < b`：プリミティブに対する連鎖した比較を、一つの範囲判定に書き換える
++       `Boolean is Commensurable against Int | Long | Double | Float | Char | Byte | Short` である。
++       その `compare` はマクロであり、`Boolean` の中に同じプリミティブ型の比較があるかを調べ、式がそうでなければエラー `↯/s.27.16` で停止する。
++   entry .memory   `Memory is Orderable`：メモリサイズはバイト数で比較される
++   entry .ordinal   `Ordinal is Orderable`：`Prim < Sec`
++   entry .orderable   任意の `Comparable` な型は `Orderable` であり、`<` や `max` が使える
++       `[value: Comparable] => value is Orderable` である。
++       実行時の三方向の `compare` が、四つのコンパイル時の演算子を与える。
++       順序がまだ stdlib の `Ordering` である型は、`Comparable` 自身の優先度の低い橋渡しを通じてここに至るので、一つのインスタンスで両方をまかなえる。
++   entry #compare   `compare(left, right, strict, greaterThan)`：四つの演算子が簡約される一つの比較
++       `strict` は `<` と `<=` を区別し、`greaterThan` は `>` の系統と `<` の系統を区別する。
++       どちらもインラインなので、実装はコンパイル時にそれらで分岐する。
+
+@ 0 7 0 062dc9fb000f83971bb5e77882c3fd0f
++       直接使うためのものではない。`U8`…`U64`、`S8`…`S64`、`F16`、`F32`、`F64`、
++       `B8`…`B64` はここで宣言された不透明型であり、その表現はパッケージの他の部分からも隠される。
++       それらはそれぞれの名前で `hypotenuse` にエクスポートされ、そこにそれぞれのページがある。
++       それらに対する拡張メソッドもここで宣言されており、名前ごとにこのオブジェクトの項目として列挙されている。
++       各型のページに、その型がどれを持つかが書かれている。
++   entry .Bits   `Bits[8 | 16 | 32 | 64]`：与えられた幅の `B*` 型を表すマッチ型
++   entry .U64   符号なし 64 ビット整数。`0` から `18446744073709551615` まで。`hypotenuse.U64` を参照
+
+@ 0 28 0 06620489d6dde86905956d44f6506fb0
 +         不透明型 `U64` のコンパニオンで、型とともに `hypotenuse` パッケージにエクスポートされる。
 +     entry .Min   ゼロ
 +     entry .Max   `18446744073709551615`。すべてのビットが立っている
@@ -63,30 +90,7 @@ jiku 2 language
 +         コンパニオンを通じて暗黙のスコープにあり、`Long.compareUnsigned` で比較する。
 +   entry .U32   符号なし 32 ビット整数。`0` から `4294967295` まで。`hypotenuse.U32` を参照
 
-@ 0 21 0 097d0efb8c974acd12a0ca24be07ffc3
-+         不透明型 `U32` のコンパニオンで、型とともに `hypotenuse` パッケージにエクスポートされる。
-+     entry .Min   ゼロ
-+     entry .Max   `4294967295`。すべてのビットが立っている
-+     entry .underlying   `U32` の実体が `Int` であるという証拠
-+     entry .addable   `U32 + U32`。スコープ内の `CheckOverflow` ポリシーによる
-+         `overflow.addU32` である。`checkedOverflow` のもとでは、和が
-+         `4294967295` を超えると `Arithmetic.Error` を発生させる。
-+     entry .subtractable   `U32 - U32`。スコープ内の `CheckOverflow` ポリシーによる
-+         `overflow.subtractU32` である。`checkedOverflow` のもとでは、
-+         結果が負になるときに `Arithmetic.Error` を発生させる。
-+     entry .multiplicable   `U32 * U32`。スコープ内の `CheckOverflow` ポリシーによる
-+         `overflow.multiplyU32` である。積は `Long` で計算され、
-+         `checkedOverflow` のもとでは 32 ビットの範囲に対して検査される。
-+     entry .divisible   `U32 / U32`。符号なしで、スコープ内の `DivisionByZero` ポリシーによる
-+         `division.divideU32` であり、`Integer.divideUnsigned` を用いる。ゼロの除数は、`checkedDivision`
-+         のもとでは `Arithmetic.Error` を発生させ、`uncheckedDivision` のもとでは例外を投げる。
-+     entry .fromDigits   `genericNumberLiterals` のもとで、整数リテラルから作る `U32`
-+     entry .textualizable   符号なしの十進値を `Text` として描画する
-+     entry .apply   `U32(bits: B32)`：ビットパターンを符号なし整数として読む
-+     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための符号なし比較
-+   entry .U16   符号なし 16 ビット整数。`0` から `65535` まで。`hypotenuse.U16` を参照
-
-@ 0 20 0 19e8efa0c665181a1c5f61eb07d6927c
+@ 0 20 0 169264838cf50be3051402996d13d338
 +         不透明型 `U16` のコンパニオンで、型とともに `hypotenuse` パッケージにエクスポートされる。
 +     entry .Min   ゼロ
 +     entry .Max   `65535`。すべてのビットが立っている
@@ -108,7 +112,7 @@ jiku 2 language
 +     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための符号なし比較
 +   entry .U8   符号なし 8 ビット整数。`0` から `255` まで。`hypotenuse.U8` を参照
 
-@ 0 17 0 10a7ce648b5b15e104a86beccbdc26d5
+@ 0 17 0 066f62ac71563d690e359d7a471db157
 +         不透明型 `U8` のコンパニオンで、型とともに `hypotenuse` パッケージにエクスポートされる。
 +     entry .Min   ゼロ
 +     entry .Max   `255`。すべてのビットが立っている
@@ -127,43 +131,7 @@ jiku 2 language
 +     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための符号なし比較
 +   entry .S64   符号付き 64 ビット整数。2 の補数で、`S64.Min` から `S64.Max` まで。`hypotenuse.S64` を参照
 
-@ 0 18 0 1f8de6b0e4ba61460f562c90247bf6ef
-+     entry .underlying   `S64` の実体が `Long` であるという証拠
-+     entry .addable   `S64 + S64`。スコープ内の `CheckOverflow` ポリシーによる
-+         `overflow.addS64` である。`uncheckedOverflow` のもとでは一つの `ladd`
-+         となり、`checkedOverflow` のもとでは結果は `S64 raises Arithmetic.Error`
-+         となって、両方のオペランドが和にない符号を持つときにエラーが発生する。
-+     entry .subtractable   `S64 - S64`。スコープ内の `CheckOverflow` ポリシーによる
-+     entry .multiplicable   `S64 * S64`。スコープ内の `CheckOverflow` ポリシーによる
-+         `checkedOverflow` のもとでは、`S64.Min*S64(-1)` は
-+         `Arithmetic.Error` を発生させる。
-+         上位ワード（`Math.multiplyHigh`）が下位ワードの符号拡張でない積も同様である。
-+     entry .divisible   `S64 / S64`。切り捨てで、スコープ内の `DivisionByZero` ポリシーによる
-+         `Long` の除算がゼロ方向に切り捨てるのと同じく、
-+         `S64((-7L).bits)/S64(2L.bits)` は `-3` である。床除算は `/-` である。
-+     entry .fromDigits   `genericNumberLiterals` のもとで、整数リテラルから作る `S64`
-+     entry .textualizable   符号付きの十進値を `Text` として描画する
-+     entry .apply   `S64(bits: B64)`：ビットパターンを符号付き整数として読む
-+     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための符号付き比較
-+   entry .S32   符号付き 32 ビット整数。2 の補数で、`S32.Min` から `S32.Max` まで。`hypotenuse.S32` を参照
-
-@ 0 14 0 039cdc0de986e5dc059d592af771f719
-+     entry .underlying   `S32` の実体が `Int` であるという証拠
-+     entry .addable   `S32 + S32`。スコープ内の `CheckOverflow` ポリシーによる
-+         `overflow.addS32` である。`checkedOverflow` のもとでは、`S32.Max + S32(1)`
-+         と `S32.Min + S32(-1)` は `Arithmetic.Error` を発生させる。
-+     entry .subtractable   `S32 - S32`。スコープ内の `CheckOverflow` ポリシーによる
-+     entry .multiplicable   `S32 * S32`。スコープ内の `CheckOverflow` ポリシーによる
-+         積は `Long` で計算され、`checkedOverflow`
-+         のもとでは `Int` に収まるかが検査される。
-+     entry .divisible   `S32 / S32`。切り捨てで、スコープ内の `DivisionByZero` ポリシーによる
-+     entry .fromDigits   `genericNumberLiterals` のもとで、整数リテラルから作る `S32`
-+     entry .textualizable   符号付きの十進値を `Text` として描画する
-+     entry .apply   `S32(bits: B32)`：ビットパターンを符号付き整数として読む
-+     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための符号付き比較
-+   entry .S16   符号付き 16 ビット整数。2 の補数で、`-32768` から `32767` まで。`hypotenuse.S16` を参照
-
-@ 0 12 0 101626815565f4800389608c1af8f03f
+@ 0 12 0 072cfddd19d82557134580e8c2ddd339
 +     entry .underlying   `S16` の実体が `Short` であるという証拠
 +     entry .addable   `S16 + S16`。スコープ内の `CheckOverflow` ポリシーによる
 +     entry .subtractable   `S16 - S16`。スコープ内の `CheckOverflow` ポリシーによる
@@ -177,7 +145,7 @@ jiku 2 language
 +     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための符号付き比較
 +   entry .S8   符号付き 8 ビット整数。2 の補数で、`-128` から `127` まで。`hypotenuse.S8` を参照
 
-@ 0 15 0 1e4ccc56e0debddc1c02b3ef3732375d
+@ 0 15 0 0d4132991e37912d03e7af0cdbc4a7ad
 +     entry .underlying   `S8` の実体が `Byte` であるという証拠
 +     entry .addable   `S8 + S8`。スコープ内の `CheckOverflow` ポリシーによる
 +     entry .subtractable   `S8 - S8`。スコープ内の `CheckOverflow` ポリシーによる
@@ -194,101 +162,16 @@ jiku 2 language
 +         の given に対応するもので、名前だけが異なる。
 +   entry .F64   64 ビットの IEEE 浮動小数点数。それに拡大できる任意のものとの混合算術を持つ。`hypotenuse.F64` を参照
 
-@ 0 37 0 1be1912348b25f971745ac7eec02d4e0
-+     entry .addableWidening   `Widening` を持つ任意の `right` に対する `F64 + right`。`F64 is Addable by right to F64` として
-+         透過的（transparent）で、依存型ではなく単純な詳細化型を持つので、探索は `Widening`
-+         を探す前に、期待されるオペランドから `right` を確定させる。
-+         召喚されたインスタンスは依然としてオブジェクトのシングルトン型を持ち、それを通じて `add` がインライン化される。
-+     entry .subtractableWidening   `Widening` を持つ任意の `right` に対する `F64 - right`
-+     entry .multiplicableWidening   `Widening` を持つ任意の `right` に対する `F64 * right`
-+     entry .divisibleWidening   `Widening` を持つ任意の `right` に対する `F64 / right`
-+     entry .apply   `F64(double)`、`F64(bits: B64)`、または `F64(sign, exponent: B16, mantissa: B64)`
-+         `F64(bits)` は `Double.longBitsToDouble` である。三引数の形は、符号ビット、
-+         バイアス付きの指数、52 ビットの仮数から IEEE のパターンを組み立てる。
-+     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための二つの `F64` の比較
-+         IEEE の比較なので、`NaN` との比較はすべて偽となる。
-+     entry .commensurableInt   `f64 < 2`：`F64` と `Int` の比較
-+     entry .commensurable   `f64 < 2.5`：`F64` と `Double` の比較
-+     entry .DoubleConversion   `Widening[Double]`：`Double` はすでに `F64` である
-+     entry .doubleConversion   `F64` が求められる場所に `Double` を置き、そのオペランドにすることを可能にする given
-+     entry .FloatConversion   `Widening[Float]`
-+     entry .floatConversion   `Float` を `F64` に変換する given
-+     entry .IntConversion   `Widening[Int]`
-+     entry .intConversion   `Int` を `F64` に正確に変換する given
-+     entry .ShortConversion   `Widening[Short]`
-+     entry .shortConversion   `Short` を `F64` に変換する given
-+     entry .ByteConversion   `Widening[Byte]`
-+     entry .byteConversion   `Byte` を `F64` に変換する given
-+     entry .U32Conversion   `Widening[U32]`。符号なしの値による
-+     entry .u32Conversion   `U32` を `F64` に正確に変換する given
-+     entry .S32Conversion   `Widening[S32]`
-+     entry .s32Conversion   `S32` を `F64` に正確に変換する given
-+     entry .U16Conversion   `Widening[U16]`。符号なしの値による
-+     entry .u16Conversion   `U16` を `F64` に変換する given
-+     entry .U8Conversion   `Widening[U8]`。符号なしの値によるので、`U8(200)` は `200.0` である
-+     entry .u8Conversion   `U8` を `F64` に変換する given
-+     entry .S16Conversion   `Widening[S16]`
-+     entry .s16Conversion   `S16` を `F64` に変換する given
-+     entry .S8Conversion   `Widening[S8]`
-+     entry .s8Conversion   `S8` を `F64` に変換する given
-+   entry .F32   32 ビットの IEEE 浮動小数点数。それに拡大できる任意のものとの混合算術を持つ。`hypotenuse.F32` を参照
-
-@ 0 58 0 18f32bbc78220b9f04489bf2918973df
-+     entry .addableWidening   `Widening` を持つ任意の `right` に対する `F32 + right`
-+     entry .subtractableWidening   `Widening` を持つ任意の `right` に対する `F32 - right`
-+     entry .multiplicableWidening   `Widening` を持つ任意の `right` に対する `F32 * right`
-+     entry .divisibleWidening   `Widening` を持つ任意の `right` に対する `F32 / right`
-+     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための二つの `F32` の IEEE 比較
-+     entry .apply   `F32(float)`、`F32(bits: B32)`、または `F32(sign, exponent: B16, mantissa: B32)`
-+     entry .FloatConversion   `Widening[Float]`：`Float` はすでに `F32` である
-+     entry .floatConversion   `F32` が求められる場所に `Float` を置き、そのオペランドにすることを可能にする given
-+     entry .ShortConversion   `Widening[Short]`
-+     entry .shortConversion   `Short` を `F32` に正確に変換する given
-+     entry .ByteConversion   `Widening[Byte]`
-+     entry .byteConversion   `Byte` を `F32` に変換する given
-+     entry .U16Conversion   `Widening[U16]`。符号なしの値による
-+     entry .u16Conversion   `U16` を `F32` に変換する given
-+     entry .U8Conversion   `Widening[U8]`。符号なしの値による
-+     entry .u8Conversion   `U8` を `F32` に変換する given
-+     entry .S16Conversion   `Widening[S16]`
-+     entry .s16Conversion   `S16` を `F32` に変換する given
-+     entry .S8Conversion   `Widening[S8]`
-+     entry .s8Conversion   `S8` を `F32` に変換する given
-+   entry .F16   16 ビットの IEEE 浮動小数点数。ビット列として保持される。`hypotenuse.F16` を参照
-+     detail
-+         不透明型 `F16` のコンパニオンで、型とともに `hypotenuse` パッケージにエクスポートされる。
-+     entry .Min   -65504。最も小さい（負の方向に最大の）有限値
-+     entry .Max   65504。最大の有限値
-+     entry .widen   `F16` が表す float。正確
-+     entry .narrow   float または double に最も近い `F16`。等しく近いものが二つあれば偶数のほう
-+     entry .after   ある `F16` の次に大きい `F16`
-+     entry .before   ある `F16` の次に小さい `F16`
-+     entry .unit   ある `F16` から、絶対値がより大きい次の値までの距離
-+     entry .Addition   `F16 + F16` のインスタンス。シングルトンオブジェクト
-+     entry .Subtraction   `F16 - F16` のインスタンス。シングルトンオブジェクト
-+     entry .Multiplication   `F16 * F16` のインスタンス。シングルトンオブジェクト
-+     entry .Division   `F16 / F16` のインスタンス。シングルトンオブジェクト
-+     entry .Negation   `F16` に対する前置の `-` のインスタンス。符号ビットを反転する
-+     entry .addable   `F16 + F16`。そのシングルトン型による `Addition` オブジェクト
-+     entry .subtractable   `F16 - F16`。そのシングルトン型による `Subtraction` オブジェクト
-+     entry .multiplicable   `F16 * F16`。そのシングルトン型による `Multiplication` オブジェクト
-+     entry .divisible   `F16 / F16`。そのシングルトン型による `Division` オブジェクト
-+     entry .negatable   `F16` に対する前置の `-`。そのシングルトン型による `Negation` オブジェクト
-+     entry .Widening   `F16` への変換で、そのオペランドとの `F16` の算術も運ぶもの
-+       entry #Addition   `F16 + right`。右のオペランドをまず変換する
-+       entry #Subtraction   `F16 - right`
-+       entry #Multiplication   `F16 * right`
-+       entry #Division   `F16 / right`
-+     entry .addableWidening   `Widening` を持つ任意の `right` に対する `F16 + right`
-+     entry .subtractableWidening   `Widening` を持つ任意の `right` に対する `F16 - right`
-+     entry .multiplicableWidening   `Widening` を持つ任意の `right` に対する `F16 * right`
-+     entry .divisibleWidening   `Widening` を持つ任意の `right` に対する `F16 / right`
-+     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための二つの `F16` の IEEE 比較
-+     entry .apply   `F16(float)`、`F16(double)`、`F16(bits: B16)`、または `F16(sign, exponent: B8, mantissa: B16)`
-+     entry .ByteConversion   `Widening[Byte]`
-+     entry .byteConversion   `Byte` を `F16` に正確に変換する given
-+     entry .U8Conversion   `Widening[U8]`。符号なしの値による
-+     entry .u8Conversion   `U8` を `F16` に変換する given
-+     entry .S8Conversion   `Widening[S8]`
-+     entry .s8Conversion   `S8` を `F16` に変換する given
-+   entry .B64   64 ビットのパターン：シフト、回転、マスク、ビット単位のアクセスを持つが、算術は持たない。`hypotenuse.B64` を参照
+@ 0 12 0 108f51c96cf33e470739fe9ec144d60a
++       直接使うためのものではない。このオブジェクトは、マクロに安定した置き場所を与えるために存在する。
++   entry .bin   `bin"…"` の背後にあるマクロ：数字を検証し、`Byte`、`Short`、`Int`、`Long` のいずれかをスプライスする
++   entry .hex   `hex"…"` の背後にあるマクロ：数字を検証し、凍結済みのバイト配列をスプライスする
++   entry .parseU64   `U64` リテラルの数字を、`FromDigits` を通じてコンパイル時にパースする
++   entry .parseS64   `S64` リテラルの数字をパースする
++   entry .parseU32   `U32` リテラルの数字をパースする
++   entry .parseS32   `S32` リテラルの数字をパースする
++   entry .parseU16   `U16` リテラルの数字をパースし、範囲外なら停止する
++   entry .parseS16   `S16` リテラルの数字をパースし、範囲外なら停止する
++   entry .parseU8   `U8` リテラルの数字をパースし、範囲外なら停止する
++   entry .parseS8   `S8` リテラルの数字をパースし、範囲外なら停止する
++   entry .commensurable   `Commensurable.numeric` の背後にあるマクロ：`(a < x) < b` を `a < x && x < b` に書き換える

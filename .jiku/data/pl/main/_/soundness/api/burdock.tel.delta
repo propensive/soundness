@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 11 0 15595e139e962b0e1117d4e7a21ae88b
++     - **w czasie kompilacji** `externalize` opakowuje punkt wejścia aplikacji; jego makro
++       haszuje każdy plik JAR zależności ze ścieżki klas kompilacji, tworzy dla każdego
++       dowiązanie twarde w pamięci podręcznej Burdocka i osadza listę haszy w skompilowanym
++       wyniku jako zasób META-INF/burdock.deps;
++     - **po kompilacji** punkt wejścia `soundness.repackage` (tutaj metoda `repackage`)
++       przepisuje plik JAR w miejscu: każdy hasz, który rozwiązuje się do publicznego URL-a –
++       poprzez zasoby wydań wskazanych repozytoriów GitHub (`GitHub`) lub poprzez deps.dev
++       (`DepsDev`) – staje się odwołaniem `Burdock-Require`, a wszystko inne jest wstawiane
++       z pamięci podręcznej;
++     - **przy uruchomieniu** `Bootstrap`, jedyna klasa dodawana przez przepakowany JAR, pobiera
++       każde wymaganie, którego nie ma jeszcze w pamięci podręcznej, sprawdza każde względem
++       jego hasza i uruchamia aplikację na ścieżce klas w kolejności z manifestu.
+
+@ 0 4 0 02430dde49d660fd14d767dd9e42644d
++       Nie do bezpośredniego użytku: część Burdocka działająca w czasie kompilacji, napisana
++       wyłącznie z użyciem JDK, ponieważ działa w JVM kompilatora.
++   entry .ResourcePath   zasób zawierający hasze zależności: `META-INF/burdock.deps`
++   entry .externalize   makro: haszuje i buforuje pliki JAR ze ścieżki klas, zapisuje zasób, zwraca blok

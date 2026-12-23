@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 1e84a61f5d34c38402de766056de820e
++     The core source set, `querencia.core`, is for the JVM and Scala.js (not
+
 @ 2 0 0 1c15cbabe0cda81408b7f9254d31308d
 +     A whole script is written as a quoted block of Scala, which `Javascript.script` compiles
 +     with Scala.js while the code around it is compiled. In it a navigation is code which runs
@@ -181,4 +184,4 @@ jiku 2 release
 +           case _    => Http.Response(Http.NotFound)(t"No such page")
 +       ```
 
-@ 0 68 0 0f254eef6b67f64a04805f08db119e48
+@ 0 96 0 0bbdc66c50bfe08d066b9801aecd8687

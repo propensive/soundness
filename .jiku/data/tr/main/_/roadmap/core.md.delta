@@ -1,99 +1,31 @@
 jiku 2 language
 
-@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
-+ Bu nedenle standart kütüphaneler tek bir sınırın arkasında tutulur. Tek bir kütüphane veri yapılarını
-+ total API'lerle sağlar, bir dizinin değiştirilmesini derleyicinin denetlediği bir şey
-+ yapar ve bu özenle seçilmiş yüzeyi, olağan varsayılanların yerine her yerde kapsama koyar. Diğer
-+ her kütüphane ona karşı yazılır. Standart kütüphaneler başka her yerde gözden kaybolduğunda izlek
-+ tamamlanır: imzalarda, yığın izlerinde ve yazdırılan değerlerde.
-
-@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
-+ ## Platformun kendi koleksiyonları
-
-@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
-+ Soundness, bir sınır dışında Java ya da Scala standart kütüphanelerinin hiçbir koleksiyonuna
-+ dayanmaz. Sınır, bir değerin Soundness'ın sahibi olmadığı koda verildiği ya da ondan alındığı
-+ yerdir: JDK'nın ya da derleyicinin bir API'si, üçüncü taraf bir kütüphane, bir kıyaslamadaki bir
-+ rakip. Bir koleksiyon oradan, adıyla bulunabilen tek bir köprü aracılığıyla geçer ve başka hiçbir
-+ yerde bir kütüphane, ne imzalarında ne de çalışma belleğinde, standart bir koleksiyon tutmaz,
-+ kurmaz ya da döndürmez.
-
-@ 11 1 0 093461fba4b162980dc6ea38875553dc
-+ Buradan üç koşul çıkar ve her biri bu izleğin bir taahhüdüdür.
-
-@ 13 16 0 14be1be11865f5bd0977c8213916c428
-+ - **Her kullanım karşılanır.** Platformda bulunmayan bir yapıya ihtiyaç duyan bir kütüphanenin
-+   standart olandan başka kullanacağı bir şey yoktur; bu yüzden platform, kütüphanelerinin ihtiyaç
-+   duyduğu her türü sağlar: bağlı ve tembel listeler, dizinli diziler, büyütülebilir arabellekler,
-+   karma tabanlı, ekleme sırasına göre düzenli ya da sıralı map'ler ve kümeler, kuyruklar ve
-+   bunların altındaki özelleşmiş tablolar.
-+ - **Hızdan hiçbir şey kaybedilmez.** Platformun kendi koleksiyonu, bir kütüphanenin dayandığı her
-+   işlemde, yerini aldığı standart koleksiyon kadar hızlıdır ve o koleksiyona karşı bir kıyaslama
-+   bunu gösterir. Daha yavaş olan bir yapı bitmiş sayılmaz ve öyle olmayı bırakana kadar hiçbir
-+   şeyin yerini almaz.
-+ - **En yüksek güvenlik standardı, her şeyden önce eşzamanlı kodda.** Değişmez bir koleksiyon,
-+   istenen sayıda iş parçacığının okuyabileceği saf bir değerdir. Değişebilir bir koleksiyon ise
-+   özel olarak tutulur ve derleyici bunu denetler: tek bir sahip tarafından doldurulur, bütün
-+   olarak devredilir ya da kopyalanmadan değişmez biçimine dondurulur. Birkaç iş parçacığının
-+   yazdığı bir koleksiyon farklı bir koleksiyon değildir. Aynı özel koleksiyondur; onu bir seferde
-+   bir iş parçacığına ödünç veren bir hücrenin içindedir ve yakalama denetimi, ödünç verildiği
-+   bloktan çıkmasını engeller. Bu nedenle platformun her yapının eşzamanlı bir türevine ihtiyacı
-+   yoktur ve hiçbir kütüphaneye, başka bir iş parçacığının hâlâ yazdığı değişebilir bir koleksiyon
-+   verilemez.
-
-@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
-+ Sınır mevcuttur ve her kütüphane ona karşı derlenir. Geçiş sırasında eski kodun derlenmeye devam
-+ etmesini sağlayan yönlendirici metotlar katmanı boşaltılmış ve silinmiştir.
-
-! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
-! platform's own structures, and so are the mutable map, set and ordered map that each of the
-! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
-! primitive keys and values, and a map whose keys are known in advance is read through a perfect
-! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
-! The indexed sequence is the last of the platform's collections that is a standard one
-! underneath.
 @ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
-+ Bağlı liste, tembel liste, map, küme ve ekleme sırasına göre düzenli map platformun kendi
-+ yapılarıdır; son üçünün her birinin dondurularak elde edildiği değişebilir map, küme ve düzenli
-+ map de öyledir. Tek adımda oluşturulan bir map düz bir tablodur; ilkel anahtarlar ve değerler için
++ Bağlı liste, tembel liste, dizinli dizi, map, küme ve ekleme sırasına göre düzenli map platformun
++ kendi yapılarıdır; son üçünün her birinin dondurularak elde edildiği değişebilir map, küme ve
++ düzenli map de öyledir. Tek adımda oluşturulan bir map düz bir tablodur; ilkel anahtarlar ve değerler için
 + kutulanmamış biçimleri vardır ve anahtarları önceden bilinen bir map mükemmel bir karma
 + aracılığıyla okunur. Değişebilir bir map ya da küme, onu bir kilit altında ödünç veren bir hücre
-+ içinde iş parçacıkları arasında paylaşılabilir. Dizinli dizi, platformun koleksiyonları arasında
-+ altında hâlâ standart bir koleksiyon bulunan sonuncusudur.
++ içinde iş parçacıkları arasında paylaşılabilir. Dizinli dizi, ilkel öğeleri kutulanmamış tutan
++ gevşek tabanlı (relaxed-radix) bir vektördür. Dışlayıcı olarak tutulan değişebilir biçimi, her iki
++ uçta ve herhangi bir konumda yerinde yazar ve sabit zamanda değişmez olana dondurulur ya da ondan
++ geri çözülür. Platformun koleksiyonlarının hiçbirinin altında standart bir koleksiyon yoktur.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + Kütüphanelerin içinde standart koleksiyonlar çalışma belleği olarak hâlâ yaygındır. Yaklaşık iki
-+ yüz kaynak dosyası bir Scala koleksiyonunu doğrudan içe aktarır, yaklaşık yüz elli tanesi Scala
++ yüz kaynak dosyası bir Scala koleksiyonunu doğrudan içe aktarır, yaklaşık doksan tanesi Scala
 + ya da Java kütüphanelerinin büyütülebilir bir arabelleğini kullanır, elli kadarı bir Java
-+ koleksiyonunu adlandırır ve kırka yakını eşzamanlı bir koleksiyonu. Bir tamsayı indeksini sayan
++ koleksiyonunu adlandırır ve yaklaşık kırkı eşzamanlı bir koleksiyonu. Bir tamsayı indeksini sayan
 + döngüler, hızın en çok önemli olduğu en alt katmanlarda hâlâ yaygındır.
 
-! The structures that are missing come first, because each new library that needs one adds to the
-! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
-! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
-! immutable sequence in constant time; that form is the growable buffer, and it replaces the
-! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
-! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
-! keyed by identity or held weakly (`core-8`).
 @ 0 10 0 0975e37e532c66bd190d1221b0ebff07
 + Eksik yapılar önce gelir, çünkü birine ihtiyaç duyan her yeni kütüphane borca eklenir. Dizinli
-+ dizi, platformun kendi gevşek tabanlı (relaxed-radix) vektörü olur (`core-7`). Bunun özel olarak
-+ tutulan, yerinde ekleme ve güncelleme yapan ve sabit zamanda değişmez diziye dondurulan
-+ değişebilir bir biçimi vardır; bu biçim büyütülebilir arabellektir ve kalan kullanımların en
-+ çoğunu oluşturan standart arabelleklerin yerini alır. Ardından sıralı map ve küme gelir
-+ (`core-1`), sonra da kuyruk, çift uçlu kuyruk, bit kümesi ve kimliğe göre anahtarlanan ya da
-+ zayıf tutulan tablolar (`core-8`).
-
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
-+ Sırada eşzamanlı kod var (`core-9`). Değişebilir bir map'i ya da kümeyi bir seferde bir iş
-+ parçacığına ödünç veren hücre, her özel koleksiyon için tek bir hücre olur ve bugün bir engelleyici
-+ kuyruğun yaptığı yerde görevler arasında değerleri bir kanal taşır. Bunlarla birlikte standart
-+ kütüphanelerin eşzamanlı koleksiyonlarına yapacak bir şey kalmaz ve platformun kendi kilitsiz
-+ tablosu yalnızca bir kıyaslamanın kilidi sınır olarak gösterdiği yerde yazılır.
-
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
-+ Her değiştirme yapıldığı anda ölçülür (`core-10`): her koleksiyonun, yerini aldığı standart
-+ koleksiyona karşı her commit ile saklanan bir kıyaslaması vardır ve hiçbiri daha yavaş değildir.
-+ Yapılar yerine oturup ölçüldüğünde, standart bir koleksiyon yalnızca bir sınırda görünene kadar
-+ kalan kullanımlar kaldırılır (`core-3`). Değişebilir olanlar için yanıt, derleyicinin denetlediği
-+ güvenli değişebilirliktir; ne pahasına olursa olsun değişmez yapılara geri çekilmek değil.
++ dizinin değişebilir biçimi büyütülebilir arabellektir ve kalan kullanımların en çoğunu oluşturan
++ standart arabelleklerin yerini alır (`core-7`). Ardından sıralı map ve küme gelir (`core-1`), sonra
++ da kuyruk, yığın (heap), bit kümesi ve zayıf tutulan tablo (`core-8`). Kimliğe göre anahtarlanan
++ bir tablo bunların arasında değildir: bir `Registry` ya da bir `Pool`, kendisine `identityEquality`
++ verildiğinde öyle bir tablodur. Kuyruk artık vardır: `Queue`, öğelerin kendi türünden bir halkadır,
++ bu yüzden ek hiçbir şey gerektirmeden iki ucu vardır; gerçi henüz hiçbir kütüphane ikincisine
++ ihtiyaç duymaz. Dışlayıcı bir sınıf, HTTP/2 makinesinin akışlarının kimliklerini kutulanmamış olarak
++ tuttuğu gibi, bir kuyruğu bir alanda tutar. Kalan kuyruklar iş parçacıkları arasında paylaşılır ve
++ kanalı bekler (`core-9`) ya da dışlayıcı olmayan sınıflardadır.

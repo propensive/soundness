@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 4 0 0e1d2c6c3a970397136888b093dd63d7
++       Le regole si verificano nell'ordine in cui le scrive l'intersezione del piano, e la prima
++       violata è quella riferita, per cui un errore nomina un unico difetto concreto. La verifica
++       viene eseguita in fase di compilazione per un letterale e a runtime per un testo, dagli
++       stessi predicati `Rule.check`, per cui le due non sono mai in disaccordo.
+
+@ 0 7 0 1b1f343dce6fac971ef5a9b27d08b6ce
++       Il given si dichiara `inline given … = !!`: se ne legge sempre e solo il tipo, per cui
++       nessuna istanza viene costruita e `!!` fa le veci del valore. Va collocato nell'oggetto
++       compagno del piano, dove l'ambito implicito lo trova senza import; un piano con un alias
++       `Rules`, come hanno i piani di filesystem, permette di riusare le stesse regole per il
++       tipo degli elementi di un `Path`. Una regola il cui parametro non è un tipo letterale
++       stringa non può essere valutata in fase di compilazione: `n"…"` salta un piano del genere,
++       e `Name[plane](text)` e `Name.verify` lo riferiscono come tipo errato.
+
+@ 0 7 0 0e2f2792f2873b401b404e4d4c76ca48
++       Ogni vincolo, `MustStart`, `MustNotContain`, `CssIdentifier` e gli altri, è un oggetto che
++       estende `Rule` con due cose: `#check`, un predicato del nome e del parametro della regola,
++       e `#describe`, che trasforma il parametro nella frase usata dall'errore, _must start with
++       x-_. Accanto all'oggetto c'è un sealed trait con lo stesso nome che estende
++       `Check[parameter]`, ed è il tipo scritto nelle regole di un piano; le macro trovano
++       l'oggetto come compagno del trait e ne chiamano `check`, in fase di compilazione per un
++       letterale e a runtime per un testo.
+
+@ 0 7 0 0de6abc1a971a1e00737673ddcc90ba7
++   entry #describe   la frase con cui si riferisce una violazione, a partire dal parametro della regola
++       Una funzione `Text => Message`: per `MustNotStart` e il parametro `0`, _must not start
++       with 0_. Il messaggio di `Name.Error` è _the name … is not valid because it_ seguito da
++       questa frase.
++   entry #check   se un nome soddisfa la regola: `(name, parameter) => Boolean`
++       Il predicato, che accetta il testo candidato e il parametro della regola. Viene chiamato a
++       runtime da `Name[plane](text)` e in fase di compilazione, dalla macro, per un letterale
++       `n"…"`.
+
+@ 0 4 0 0840f10784b06800198e16980043b9ed
++       Un tipo marcatore con l'unica regola `CssIdentifier["a valid CSS identifier"]`, per cui un
++       `Name[CssClass]` è un testo che può seguire `.` in un selettore. Gli elementi HTML di
++       honeycomb accettano le loro classi come `Name[CssClass]`, ed è così che un letterale di
++       classe scritto male non compila.

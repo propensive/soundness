@@ -1,68 +1,13 @@
 jiku 2 language
 
-@ 0 3 0 144b552fe0e7981b02f7449a8b4705ff
-+     - `revolution.core` — `Manifest`, его классы типов `Manifest.Encodable` и `Manifest.Decodable` и
-+       пакет `manifestAttributes`;
-+     - `revolution.semver` — `Semver`, `Compatibility` и интерполятор `v"…"`.
+@ 0 5 0 03ee793d8a6ed4e315f5967fb11df136
++ entry .v   интерполятор `v"…"`: семантическая версия, проверяемая при компиляции кода
++     `v"1.4.2"` — это `Semver`. Литерал разбирается по той же грамматике, что и в
++     `Semver.decodable`, во время компиляции кода, а некорректный литерал — ошибка компиляции,
++     _the version is not valid_, с указанием причины. Интерполятор не принимает подстановок
++     `$`; для версии, вычисляемой во время выполнения, декодируйте текст через `as[Semver]`.
 
-% 0 2 0 1041ce2196b935d01673f5acd19743f7
-
-% 0 2 0 08ac1bd720753a770e2d69ee31655aeb
-
-@ 0 5 0 1b999ba36c0fa3f6065aa6899c315239
-+     entry #key   имя атрибута в том виде, в каком оно появляется в манифесте
-+     entry #parse   декодирует текст как значение этого атрибута через его `Manifest.Decodable`
-+         `MainClass.parse(t"com.example.Main")` — это `Fqcn`. Требует экземпляр
-+         `Manifest.Decodable` для типа значения и всё, что нужно ему (`Tactic[Fqcn.Error]` для
-+         `Fqcn`).
-
-@ 0 9 0 1d7444a4ea0f27bd00b205e86f66b62f
-+         Создаётся `Manifest.Attribute#apply`, как `MainClass(fqcn"com.example.Main")`, и
-+         собирается в `Manifest(entries*)` или добавляется через `+`.
-+     entry #key     имя атрибута
-+     entry #value   значение атрибута, закодированное как текст
-+   entry #entries   имя и текст каждого атрибута в виде отображения
-+   entry #apply   значение атрибута, декодированное в его тип, или `Unset`, если в манифесте его нет
-+       `manifest(MainClass)` — это `Optional[Fqcn]`. Требует экземпляр `Manifest.Decodable` для
-+       типа значения.
-+   entry #serialize   манифест как байты файла `MANIFEST.MF` с переносом строк, которого требует формат
-
-@ 0 4 0 0efffa75817a9c0a120373c98b372266
-+   entry .Encodable   класс типов для записи значения атрибута манифеста как текста, с ключом по имени атрибута
-+     detail
-+         Экземпляр записывается как `"Main-Class" is Manifest.Encodable of Fqcn`: `Self` — имя
-+         атрибута как литеральный тип, а `Topic` — тип его значения.
-
-@ 0 12 0 0d6a324634f17ef1113e912cc78de703
-+         В компаньоне есть экземпляр для каждого имени атрибута для каждого из типов `Text`,
-+         `Fqcn`, `Semver`, `Boolean` и `List[Text]` и ещё один — только для `Manifest-Version`
-+         (`Unit`, всегда записывается как `1.0`). Они покрывают все атрибуты `manifestAttributes`.
-+     refer revolution.Manifest.Attribute
-+     refer revolution.Manifest.Decodable
-+     entry .manifestVersion   записывает `Manifest-Version`, всегда как `1.0`
-+     entry .text   записывает атрибут, значение которого — текст
-+     entry .fqcn   записывает атрибут, значение которого — `Fqcn`
-+     entry .texts   записывает атрибут, значение которого — список текста, с пробелом между элементами
-+     entry .semver   записывает атрибут, значение которого — `Semver`, как его текст SemVer
-+     entry .boolean   записывает атрибут, значение которого — `Boolean`, как `true` или `false`
-+     entry #encode   записывает значение как текст атрибута
-
-@ 0 4 0 0dc4e445e51015df1a9435cedfaa6e5e
-+   entry .Decodable   класс типов для чтения текста атрибута манифеста как типизированного значения, с ключом по имени атрибута
-+     detail
-+         Экземпляр записывается как `"Main-Class" is Manifest.Decodable of Fqcn`: `Self` — имя
-+         атрибута как литеральный тип, а `Topic` — тип, в который декодируется его текст.
-
-@ 0 12 0 01316baed792374e0aab94449d772210
-+         В компаньоне есть экземпляр для каждого имени атрибута для каждого из типов `Text`,
-+         `Fqcn` (требующий `Tactic[Fqcn.Error]`), `Semver` (требующий `Tactic[Semver.Error]`),
-+         `Boolean` и `List[Text]`. У `Manifest-Version` его нет, поэтому его чтение через
-+         `Manifest#apply` не компилируется; `Manifest#entries` в любом случае хранит его текст.
-+     refer revolution.Manifest.Attribute
-+     refer revolution.Manifest.Encodable
-+     entry .text   читает атрибут, значение которого — текст
-+     entry .fqcn   читает атрибут как `Fqcn`, порождая `Fqcn.Error`, если это некорректное имя класса
-+     entry .semver   читает атрибут как `Semver`, порождая `Semver.Error`, если это не семантическая версия
-+     entry .boolean   читает атрибут как `Boolean`: `true` в любом регистре, иначе `false`
-+     entry .texts   читает атрибут как список текста, разбитый по пробелам
-+     entry #decoded   декодирует текст атрибута в его значение
+@ 0 3 0 0605240cc16487a21e4c146aad4a7831
++       Не для прямого использования: объект содержит макрос,
++       который проверяет литерал версии во время компиляции.
++   entry .semver   макрос, стоящий за `v"…"`: декодирует литерал при компиляции кода и конструирует прочитанную версию

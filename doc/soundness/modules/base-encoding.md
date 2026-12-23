@@ -30,8 +30,8 @@ Here the encoding is a type, and the alphabet is an explicit value:
 Naming the alphabet by import, instead of passing a flag, is the
 [declarative context](../../philosophy/declarative-context.md) style used throughout.
 
-The word "encoding" is used for two different jobs, and it is worth being precise about which
-this is. What happens here is *serialization*. Bytes become text, and nothing about the
+The word "encoding" is used for two different jobs.
+What happens here is *serialization*. Bytes become text, and nothing about the
 meaning of the bytes is consulted or preserved: the same bytes serialize identically, whether
 they were an image or a signature. Turning a *value* into JSON or XML is the other job. It is
 [encoding](json.md), and it needs to know what the value is. The operations here are named

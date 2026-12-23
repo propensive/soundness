@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 2 0 0786641a439b743e1144752a6866e9d3
++ 当 Sedentary 的基准测试设备无法部署、运行或移除一次测量时抛出。
+
+@ 0 5 0 0a27d67c93cacb7b144f3c37025140ef
++ `BenchmarkDevice` 在各自独立的 JVM 中运行每一次测量，该 JVM 位于本地机器上，或位于通过 SSH 访问的远程主机上。
++ 此错误会说明哪一步失败了，以及操作系统或失败的命令对此给出的说法。
++ 消息为 `unable to run benchmarks because $reason`。
++ `Bench`、`Stress` 和 `Profile` 会把它报告为携带此消息的 `Rig.Error`（`↯/s.121.1`）。
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## 变体
+
+% 0 1 0 09c89f2c6508da0614288b33e64bb212
+
+@ 0 1 0 047ecaae08beca5c1727590b30ca36fe
++ 分阶段执行的输入无法写入其临时文件。
+
+@ 0 1 0 1eebd3e465cabcd5133add98bdfc44f1
++ **示例。** `↯/s.10.1.1 unable to run benchmarks because the staged input could not be written to a file: the entry is not a directory`
+
+@ 0 2 0 0bf8d88701b64fc81a0d821a9d817423
++ **解决方法。** 检查 JVM 的临时目录（`java.io.tmpdir`）是否存在、可写并且有可用空间。
+
+% 0 1 0 090645a8a8e071680df534930b74f6ec
+
+@ 0 1 0 13a527d8e8323ee41e070d74b9380678
++ `java`、`ssh` 或 `scp` 无法启动。
+
+@ 0 1 0 11c048326ed2d084010767b63a31f8ec
++ **示例。** `↯/s.10.1.2 unable to run benchmarks because java could not be started: Cannot run program "java": error=2, No such file or directory`
+
+@ 0 2 0 01409e2190752741011435babd3f3d42
++ **解决方法。** 把该命令放到运行基准测试的进程的路径上。
+
+% 0 1 0 14d198447078c25606803d87c9179cf3
+
+@ 0 3 0 00f5d6c8eab032f11c723a00f3d71633
++ 命令已启动，并以非零状态退出。
++ 如果它写出过内容，消息会以其最后写出的那部分内容结尾。
++ 测量 JVM 的标准错误不在其中：它在写出的同时就被打印出来。
+
+@ 0 1 0 04f40d48235986320153ffab07998a47
++ **示例。** `↯/s.10.1.3 unable to run benchmarks because java exited with status 1`
+
+@ 0 4 0 0da7f4c34bd7a28b03b50118e3d62d1e
++ **解决方法。** 阅读测量 JVM 自身的输出，它出现在此错误之前：可能是分阶段执行的代码中的异常，或是对它来说太小的堆。
++ 对于 `ssh` 和 `scp`，检查主机是否可达，并且无需提示即可完成认证。

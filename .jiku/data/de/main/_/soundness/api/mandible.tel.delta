@@ -1,0 +1,64 @@
+jiku 2 language
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 5 1 0 168191762533feab1a70bc68d9da5137
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 4 1 0 17d7ab82414dd9fa079ef730a91e0b98
+
+% 4 1 0 11f443a363825e2c133553a7426d97f9
+
+% 4 1 0 0f7933ab43d2860805ef7209b49a662c
+
+% 4 1 0 0e44240b612ac74e0d760af93d6ce428
+
+@ 0 13 0 1ce4f3b6d72897800e8719a6f0a997c7
++   entry .teletypeable   stellt Bytecode als farbige Tabelle dar: Quellzeile, Offset, Opcode und Stack
++       Das `Teletypeable`-Given, das eine `BytecodePalette` benötigt. Eine Zeile pro
++       Instruktion: die Quelldatei und -zeile (in den Farben `bytecode` und `sourceCode` der
++       Palette), wo die Instruktion eine Zeile beginnt, der Byte-Offset als Tiefstellung, der
++       Opcode nach seinem `Opcode#cost` eingefärbt und der simulierte Stack, umrissen in der
++       Farbe `outline` der Palette. Die Tabelle ist für 160 Spalten ausgelegt.
++   entry .printable   gibt ein Bytecode-Listing aus, als `Printable`
++       Stellt die Tabelle von `.teletypeable` für das Terminal dar, auf dem sie ausgegeben wird;
++       benötigt eine `BytecodePalette`.
++   entry .stack   stellt einen simulierten Operandenstack, eine `List[Bytecode.Frame]`, in einer Zeile dar
++       Das `Teletypeable`-Given für einen Stack, das eine `BytecodePalette` benötigt: Frames
++       werden von unten beginnend angezeigt, durch `┊` getrennt und mit `┃` in der Farbe
++       `outline` der Palette umrissen.
++   entry .Frame   ein Slot des Operandenstacks oder ein Verifikationstyp: ein Primitiv, eine Referenz oder ein Array
+
+@ 0 27 0 02e624c2ee7ff271064cb484d287aa79
++         Fehler `↯/s.88.3`, _the bytecode could not be extracted because …_, mit einem
++         `#reason`: `ClassfileMissing` (1, _the generated classfile could not be opened_),
++         wenn der Staging-Compiler kein lesbares Classfile hinterlassen hat, und
++         `ClassfileUnreadable` (2, _the generated classfile could not be read_), wenn die
++         Datei abgeschnitten war oder die generierte Methode darin nicht gefunden wurde.
++         `disassemble` benötigt eine `Tactic[Bytecode.Error]` im Geltungsbereich.
++     entry .Reason   warum die Extraktion fehlschlug: `ClassfileMissing` oder `ClassfileUnreadable`
++         Eine `Clarification`, deren `number` die Unternummer des Fehlers ist:
++         `ClassfileMissing` ist `1` und `ClassfileUnreadable` ist `2`.
++     entry .communicable   stellt einen `Reason` als die Meldung dar, die der Fehler einbettet
++     entry #reason   der Grund
++   entry #sourceFile   der Name der Quelldatei, aus der die Klasse der Methode kompiliert wurde, falls festgehalten
++   entry #instructions   die Instruktionen der Methode, in Code-Reihenfolge
++   entry #maxStack   die maximale Tiefe des Operandenstacks, die die Methode deklariert
++   entry #maxLocals   die Anzahl der Slots für lokale Variablen, die die Methode deklariert
++   entry #embed   verschiebt die Zeilennummern des Listings auf einen `Codepoint`, als wäre der Code dort geschrieben
++       `bytecode.embed(codepoint)` addiert die Zeile des Codepoints (minus eins) zur `line`
++       jeder Instruktion und ersetzt `sourceFile` durch das letzte Segment des Quellpfads des
++       Codepoints. `disassemble` verwendet es, damit der Bytecode eines in einer temporären
++       Datei kompilierten Blocks gegen die Datei und Zeile gemeldet wird, an der der Block
++       geschrieben wurde.
++   entry #linearize   folgt Aufrufen in den Bytecode der Aufgerufenen, bis zu einer begrenzten Tiefe und Länge
++       `bytecode.linearize(resolver, maxDepth, maxInstructions)` durchläuft die Instruktionen
++       und fragt bei jedem `Invokestatic` und bei jedem `Invokevirtual` oder `Invokeinterface`,
++       von dem `#effectivelyStaticCalls` gezeigt hat, dass er an eine bekannte Klasse verteilt,
++       `resolver(owner, method, descriptor)` nach dem `Bytecode` der aufgerufenen Methode und
++       listet deren Instruktionen an Ort und Stelle auf, eine Ebene tiefer, nach der
++       Aufrufinstruktion. Der Resolver gibt `Unset` für eine Methode zurück, die er nicht
++       finden kann, und der Aufruf wird dann allein aufgelistet. `maxDepth` (Standard `3`)
++       begrenzt die Verschachtelung und `maxInstructions` (Standard `1000`) die Gesamtlänge des
++       Listings.

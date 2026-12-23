@@ -1,3 +1,199 @@
 jiku 2 language
 
-% 0 1 0 159d3bcd7eec6f73047d9e6450397216
+@ 0 16 0 18029df77cea84441b826084ef6f2057
++     - 형태는 타입에 있습니다. `Dataset[x, y]`는 이름 붙은 점들의 나열이며, 그 가로축 타입이
++       축을 결정합니다. `Text`, 열거형, `Chart.Category`는 `Categorical`이고, 수,
++       `Duration`, `Instant`, 모든 `Quantity`는 `Continuous`입니다. `Samples[y]`는 원시
++       측정값, `Chart.Estimate`는 구간을 가진 값, `Noted`는 메모를 가진 값이며, `Weighted`이고
++       `Progressive`인 노드들의 `Dag`는 의존성 그래프입니다.
++     - 종류는 값(`Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()`, `Annulus()`)이며, `data.chart(kind)`는 그 종류가 데이터의
++       형태를 그릴 수 있다고 `Plottable` 인스턴스가 말하는 곳에서만 컴파일됩니다. 세 계열의
++       원 그래프나 범주 레이블을 지나는 선은 컴파일 오류입니다.
++     - 맞춤, 즉 각 축의 범위, 변환, 눈금은 축의 값 타입을 키로 삼는 `Calibration`이 고르며,
++       스코프 given, `calibrations`에서의 임포트, 또는 종류에 넘기는 인자가 이를
++       재정의합니다. 결과는 `Scale`이나 `Bands`로, 평범한 데이터이며, 그래서 차트는 새
++       데이터가 여전히 축에 맞는지를 판단할 수 있습니다.
++     - 스타일은 `Chart.Style` 값(기본값은 `Chart.Standard`)으로, 그려지는 모든 구성 요소에
++       대한 메서드, 역할로 이름 붙인 색들의 `ChartPalette`, 그리고 레이아웃을 위해 텍스트를
++       측정하는 `FontMetric`을 가집니다.
+
+% 0 2 0 09252c876ddce330045a7516883e7838
+
+% 0 1 0 16fba37a04c698c01559e090089a43ec
+
+% 0 2 0 11430c7257e402501970b46b25bbc337
+
+% 0 1 0 050639b15d7f83cf1f9e00dfafe59cb2
+
+% 7 2 0 072019965b56a82a144320deeb405a51
+
+% 2 1 0 09c96c37bd5b7d6a0df5a77e1fb790fa
+
+% 2 1 0 1f2509b2805ea9ae17734b0ae7cb0b04
+
+% 2 1 0 0e7a62faa1a688f91d5e9f884b9626e9
+
+% 0 1 0 1b721669193d352d03a6515f230f3bdc
+
+% 0 1 0 0cd9bfaef8d1e5f4013fe774430bca07
+
+@ 0 22 0 1cdb8ed2fc2befa60dd0df991f435542
++         `Chart#revise`가 반환합니다. `Redraw(svg)`는 새 데이터에 맞추려고 축이 움직였기
++         때문에 새 그림 전체를 담습니다. `Replace(id, figure)`는 렌더링이 달라진 부분 하나
++         (`series-0`, `legend`, `rank-1`)를 가리키며, 그것을 대체할 도형을 함께 담습니다.
++         SVG를 담은 페이지는 식별자로 요소 하나만, 또는 요소 전체를 교체하기만 하면 되므로,
++         개정마다 보내어 WebSocket을 통해 차트를 최신 상태로 유지할 수 있습니다. 데이터가
++         바뀌지 않으면 빈 리스트가 나옵니다.
++   entry #data   차트를 만든 데이터
++   entry #form   차트 종류: 명시적 보정을 포함한 `Bars()`, `Lines()`, … 값
++   entry #fit   데이터와 종류 사이의 맞춤: 축이 보이는, 종류 고유의 맞춤 타입
++       선 차트에서는 `chart.fit.ordinate.transform`, 막대 차트에서는
++       `chart.fit.bands.categories`, 히스토그램에서는 `chart.fit.edges`, 원 그래프에서는
++       `chart.fit.total`입니다.
++   entry #plottable   데이터와 종류를 짝짓는 `Plottable` 인스턴스
++   entry #drawing   차트를 `Chart.Drawing`으로 렌더링함: 식별자 아래의 부분들
++       `.encodable`처럼 종류의 스타일, `ChartPalette`, `FontMetric`, `Arranger`가 필요합니다.
++       그림은 호출할 때마다 새로 계산됩니다.
++   entry #revise   새 데이터에 대한 다음 차트와, 페이지에서 바뀐 것의 리스트
++       `Plottable`의 `accommodates`가 현재 맞춤이 새 데이터를 여전히 담는다고 하면 맞춤이
++       유지되어 축은 고정되고, 렌더링이 달라진 각 부분이 `Chart.Revision.Replace`가 됩니다.
++       그렇지 않으면 데이터에 다시 맞추고, 유일한 개정은 새 SVG의 `Chart.Revision.Redraw`
++       입니다. 새 데이터는 같은 타입이어야 합니다. `Dataset[Double, Double]`의 차트는 그런
++       계열로 개정되며, 보통 `chart.data.add(point)`입니다.
+
+% 5 1 0 1e86365dacd21435126e72f9a2dbbc8f
+
+@ 0 10 0 1ce98519a1e51ad91ca952943188e66f
++         `Dataset#categorical`이 수치형 가로축으로부터 만드는 것, 또는 손으로 감싼 무엇이든
++         입니다. `Category(42)`의 레이블은 `t"42"`입니다. `Category`는 그 `#label`에 의해
++         `Categorical`입니다.
++     entry .apply   `Category(value)`: 보여 줄 수 있는 임의의 값으로 레이블을 붙인 범주
++     entry #label   레이블, 텍스트로 나타냄
++   entry .Estimate   놓여 있다고 믿어지는 구간을 가진 값으로, 오차 막대나 띠로 그려짐
++       `Estimate(value, lower, upper)`: 신뢰 구간을 가진 평균, 사분위수를 가진 중앙값입니다.
++       `value`에 의해 `Continuous`이고 `bounds`는 `(lower, upper)`이므로, 산점도나 막대
++       차트는 각 값마다 오차 막대를 그리고(`Chart.Cartesian#errorBar`), 선 차트는 경계 사이를
++       반투명한 띠로 채웁니다(`Lines.Style#band`). 경계도 축의 범위에 포함되므로, 구간 전체가
++       축 위에 놓입니다.
+
+% 0 1 0 0732fda340b21f921b6eadb34019c6ba
+
+@ 0 1 0 0d8ab66aacd3cd1b1245ef370b680f38
++ entry .Dataset   이름 붙은 점들의 나열 하나: 차트 종류와 호환되는 데이터의 단위
+
+@ 0 7 0 1eb9478b3b18d9b210e3ea385e8b7df4
++       `Dataset[x, y]`는 이름과 `(x, y)` 쌍들의 `Sequence`입니다. 가로축 타입이 축을
++       결정합니다. `Text`, 열거형, `Chart.Category`는 `Categorical`이며 `Bars`, `StackedBars`,
++       `Pie`에 알맞고, 수, `Duration`, `Instant`, `Quantity`는 `Continuous`이며 `Lines`와
++       `Scatter`에 알맞습니다. 세로축은 언제나 `Continuous`이며, `Chart.Estimate`(오차 막대나
++       띠와 함께 그려짐)나 `Noted` 값(마커 옆에 레이블이 붙음)일 수 있습니다. 여러 계열은
++       그 임의의 컬렉션(`List`, `Set`, `Sequence`)이며, 종류들의 `traversable` 인스턴스가
++       계열로 순회할 수 있는 모든 것을 다루기 때문입니다.
+
+% 0 4 0 0468fc65d6c16afb1413d41b2a9d7cf0
+
+@ 0 11 0 16dc463267435e050292961b9b169ca9
++   entry .apply   `Dataset(name)(points*)`: 보여 줄 수 있는 임의의 값으로 이름 붙인, 점들을 가진 계열
++       이름은 생성할 때 한 번 보여집니다. `Dataset(t"north")(…)`, `Dataset(2024)(…)`,
++       `Dataset(Quarter.Q1)(…)`는 모두 `Text` 이름을 줍니다.
++   entry #name   계열의 이름, 텍스트로 나타냄: 그 범례 항목
++   entry #points   주어진 순서대로의 점들
++       선 차트는 그리기 전에 점들을 가로축 값으로 정렬하며, 산점도와 막대 차트는 순서를
++       유지합니다. 막대에서 그 순서는 범주가 처음 나타나는 순서입니다.
++   entry #add   점 하나를 분할 상환 상수 시간에 덧붙인 계열
++   entry #categorical   각 가로축 값을 `Category`로 바꾼 같은 점들로, 수치형 축 위의 막대 차트를 위한 것
++       `x is Showable`이 필요합니다. 입력 크기에 걸친 계열은 크기에 걸친 선이 아니라 크기마다
++       막대 하나가 됩니다: `timings.categorical.chart(Bars())`.
+
+% 0 1 0 10724eaa06a520f41bcb51ecbdb99448
+
+@ 0 6 0 0e79e551eb2a29a5161fc913736a7f4b
++       모든 수치형 축에 대한 타입클래스입니다. `#position`은 그리는 기준이 되는 수이고,
++       `#bounds`는 선택적인 구간(`Chart.Estimate`에 있음), `#annotation`은 선택적인 메모(`Noted`
++       값에 있음)이며, `#notation`은 이 타입의 축에 어떻게 눈금을 매기고, 쓰고, 제목을 붙이는지를
++       말합니다. 초는 개수와 다르게 읽히고 물리량은 단위로 측정되기 때문입니다. 컴패니언은
++       `Int`, `Long`, `Double`, `Float`, `F64`, 모든 `Quantity`, `Duration`, `Instant`,
++       `Chart.Estimate`, `Noted`를 다루며, 직접 만든 타입에는 위치만 있으면 됩니다.
+
+@ 0 5 0 15172dad17afc02b000d0b8f3ad74cc6
++       `Dataset[x, y]` 하나나 그 임의의 컬렉션을 위한 차트 종류로, `x`는 `Categorical`이고 `y`는
++       `Calibration`을 가진 `Continuous`입니다. 각 범주는 모든 계열에 걸쳐 처음 나타나는
++       순서를 따르는 가로축의 띠이며, 그 안에서 계열마다 막대 하나가 0에서 값까지 올라가고
++       (또는 내려가고), 값이 `Chart.Estimate`인 곳에는 오차 막대가 붙습니다. 막대의 길이가
++       곧 그 의미이므로, 세로축은 0에 고정됩니다.
+
+% 7 2 0 11d03da4d125173a0e4f96c5066ed7ec
+
+% 7 2 0 02bdd1230d287ebe06ba7974c2fcdf1a
+
+@ 0 6 0 0a5ee9b647a321a11b5a48aa71521175
++       `Dataset[x, y]` 하나나 그 임의의 컬렉션을 위한 차트 종류로, `x`와 `y`는 모두
++       `Calibration`을 가진 `Continuous`입니다. 각 계열은 가로축 값으로 정렬된 점들을 지나는
++       꺾은선입니다. 값이 `Chart.Estimate`인 곳에는 그 경계 사이에 반투명한 띠가 채워지고,
++       스타일의 `markers`가 설정되어 있으면 점들에 마커가 그려지며, `Noted` 값의 메모는 그
++       마커 옆에 배치됩니다. 어느 축도 0에 고정되지 않습니다. 선은 크기가 아니라 변화를
++       보여 줍니다. 맞춤은 `Scatter`와 같습니다.
+
+% 0 2 0 1a43a64ab588f2fa187a1fb53ba8ab0a
+
+% 0 1 0 05e39146f8bda4021253f920c395228e
+
+@ 0 5 0 0a934e9c946ccba11ce71edcbb1f2aa0
++       `Dataset[x, y]` 하나나 그 임의의 컬렉션을 위한 차트 종류로, `x`와 `y`는 모두
++       `Calibration`을 가진 `Continuous`입니다. 모든 점은 마커(`Chart.Cartesian#marker`)이고,
++       `Chart.Estimate`는 오차 막대를, `Noted` 값은 마커 옆의 레이블을 더합니다. 레이블은
++       cartouche가 배치하며, 같은 점의 메모들은 서로 다른 쪽에 놓입니다. 맞춤은 선 차트의
++       맞춤과 정확히 같고, 그림만 다릅니다.
+
+% 1 1 0 1d46d07d814be62411342a4b4361b4aa
+
+@ 0 6 0 017a30d7dbaccb9703b2d0cac5646a84
++       정확히 하나의 `Dataset[x, y]`를 위한 차트 종류이며, `x`는 `Categorical`, `y`는
++       `Continuous`입니다. 계열의 컬렉션은 원 그래프로 그릴 수 없습니다. 쐐기는 꼭대기에서부터
++       시계 방향으로 이어지며, 각각 음이 아닌 값들의 합계 중 자기 몫만큼의 각을 차지합니다. 그
++       몫이 스타일의 `labelThreshold` 이상이면 쐐기 안에 백분율이 놓입니다(이웃의 레이블이
++       방해가 되는 곳에서는 지시선과 함께 바깥쪽으로 옮겨집니다). 원 그래프에는 축이 없으며
++       `Calibration`도 필요하지 않습니다.
+
+% 0 1 0 1e47634c6ff518ac02062eb2d3bded2b
+
+@ 0 6 0 09046396cd2535201641f0b2b0e0a757
++         `#inner`와 `#outer`는 구멍과 테두리 사이 거리에 대한 비율입니다.
++     entry #rank   순위, 가운데가 `0`
++     entry #inner   안쪽 가장자리, 사용 가능한 반지름에 대한 비율
++     entry #outer   바깥쪽 가장자리, 사용 가능한 반지름에 대한 비율
++     entry #sectors   순위의 부채꼴들, 그리는 순서대로
++   entry .Fit   개정을 거쳐도 고정되는 모든 것: `#bands`와 그래프의 `#edges`
+
+@ 0 6 0 0ed33bd77255407d09bdb77b37b8a137
++         완료도는 여기에 없으며, 그릴 때마다 노드에서 읽습니다.
++     entry #bands   띠들, 가장 안쪽부터
++     entry #edges   맞춤이 배치된 대상 그래프의 간선들, 손으로 만든 맞춤에서는 `Unset`
++         노드 타입의 `Discernible`로 보아 같은 노드들이 각각 같은 크기와 같은 간선을 가진
++         `Dag`는, 다시 배치하지 않고 그 맞춤으로부터 그려집니다.
++   entry .Style   고리 차트의 구성 요소: 각 부채꼴의 완료된 부분과 나머지, 그리고 줄눈
+
+% 0 1 0 1a7ac1784f365e9107292157aa64fc61
+
+% 0 1 0 157ee698e2ccbd390c3b99bb4308eac3
+
+% 2 1 0 16f9f7802c3d66371dc8d8e3d4efa95a
+
+% 1 1 0 1e073357278870391c71cb3312374a26
+
+% 1 1 0 1c49b7c17c509615000360d94ef46e31
+
+% 1 1 0 01d546f95e09c7b61325c03bc7a877aa
+
+% 1 1 0 089c3e499d73453c177744047b2b80b6
+
+@ 0 8 0 19346fa8602838af110a9cd6dfcf68cc
++   entry .linearCalibration   눈금 간격 단위로 바깥쪽으로 덧댄 선형 위치: 기본값과 같음
++   entry .logarithmicCalibration   10의 거듭제곱 단위에 걸친 로그 위치, 범위가 0 이하에 닿으면 선형
++   entry .adaptiveCalibration   범위의 비가 천 이상이면 로그, 그렇지 않으면 선형
++   entry .exponentialCalibration   선형 척도의 범위에 걸친, 기본 곡률 `3.0`의 지수 위치
++       다른 것들처럼 `calibrations` 패키지에서 이름으로 임포트합니다:
++       `import calibrations.exponentialCalibration`. `Calibration[Double]
++       (Calibration.Policy.Exponential(2.0))`은 다른 곡률을 가진 보정을 만듭니다.
++   entry .tightCalibration   덧대지 않고 데이터의 범위에 정확히 맞춘 선형 위치

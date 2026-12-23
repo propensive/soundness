@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 11f4f3f4b8f3964304dcba21142c9a5b
++ Levée à la compilation par la macro de littéraux ASCII de Gossamer lorsque le caractère n'est
++ pas dans la plage ASCII.

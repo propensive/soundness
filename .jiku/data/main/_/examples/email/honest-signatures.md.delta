@@ -1,7 +1,5 @@
 jiku 2 release
 
-% 0 2 0 08c44b511119415f0c2c8411ff022aab
-
-% 0 1 0 1b9debccb1f849a9162e61d5fffbb36f
-
-% 0 1 0 115c86af6cabd0af0a3bb3b7f14c6885
+@ 0 2 0 08c44b511119415f0c2c8411ff022aab
++ `send` does not reach for a mail server of its own. It takes an `Email.Courier`, which delivers the
++ message, and an `Email.Sender`, which is who it is from, out of its context. A method which sends

@@ -1,0 +1,123 @@
+jiku 2 language
+
+@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
++     Rekaman protobuf containerd — `Containerd.Container`, `Containerd.Mount`,
++     `Containerd.Timestamp`, serta permintaan dan balasan layanan — bersarang di dalam
++     `Containerd`, sehingga tidak bersaing dengan nama milik pustaka lain di payung `soundness`.
++     Given yang dibutuhkan pustaka ini sendiri (`providers.javaBaseProvider`,
++     `alphabets.hexLowerCase`, `formatting.compactJsonFormatting`, `codepages.utf8Codepage`)
++     diimpor di dalamnya, sehingga sebuah program hanya mengimpor apa yang digunakan kodenya
++     sendiri; openable-openable-nya (`Oci.Image.dataOpenable`, `Workload.openable`) berada di
++     objek pendampingnya dan ter-resolve tanpa impor, sedangkan `imagePathOpenable` adalah given
++     tingkat atas yang dijangkau melalui `import soundness.*`. Panggilan containerd memerlukan
++     `Monitor` (dari `supervise`) dan taktik untuk `Containerd.Error`, serta mencatat sebuah
++     `Containerd.Event` untuk setiap perubahan yang dibuatnya, sehingga sebuah
++     `Containerd.Event is Loggable` seperti `logging.silentLogging` harus berada dalam cakupan.
+
+@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
++       Setiap metode adalah satu panggilan gRPC unary pada channel bersama, yang mempertukarkan
++       rekaman pesan bertipe dari komponen `containerd`: `#version`; `#containers`, `#container`,
++       `#createContainer`, dan `#deleteContainer` pada layanan kontainer; `#namespaces`,
++       `#createNamespace`, dan `#deleteNamespace`; `#images`, `#image`, dan `#deleteImage`; serta,
++       untuk tugas-tugas yang berjalan di dalam kontainer, `#createTask`, `#startTask`,
++       `#killTask`, `#waitTask`, `#deleteTask`, `#task`, dan `#tasks`. Setiap panggilan
++       memerlukan `Monitor` dan taktik untuk `Containerd.Error`, yang alasannya menyatakan apa yang
++       gagal, dan setiap panggilan yang mengubah daemon mencatat sebuah `Containerd.Event` pada
++       tingkat `info`, sehingga sebuah `Containerd.Event is Loggable` harus berada dalam cakupan.
+
+@ 0 38 0 08c899df2bc02d56016184b15aa60336
++   entry .apply   terhubung ke sebuah endpoint containerd, dengan mengikat setiap panggilan ke sebuah namespace
++       `Containerd(endpoint, namespace)` menerima sebuah `Http2.Endpoint` atas tipe endpoint
++       apa pun yang `Connectable` dan `Showable` serta nama namespace, membuka sebuah
++       `Grpc.Channel` yang metadata bawaannya membawa `containerd-namespace: <namespace>`, lalu
++       mengembalikan klien. Fungsi ini membutuhkan sebuah `Monitor` dan sebuah `Probate` (dari
++       `supervise`, dengan given `probates`) serta taktik untuk `Containerd.Error`, yang dimunculkan
++       dengan alasan `Unreachable` jika socket tidak dapat dihubungkan. Hasilnya meng-capture monitor
++       tersebut.
++   entry #channel   `Grpc.Channel` tempat setiap panggilan dilakukan, yang membawa namespace dalam metadata bawaannya
++   entry #version   versi dan revisi build daemon, sebagai sebuah `VersionResponse`
++       Panggilan `containerd.services.version.v1.Version`, dengan permintaan `Empty`.
++   entry #containers   container-container dalam namespace yang terikat, secara opsional dipersempit oleh filter containerd
++       `client.containers()` atau `client.containers(filters)`, panggilan `List` dari layanan
++       containers. Filter-filternya adalah ekspresi filter containerd, seperti
++       `labels."tier"==db`; list kosong mengembalikan semuanya.
++   entry #createContainer   mendaftarkan sebuah container, lalu mengembalikannya sebagaimana disimpan oleh daemon
++       Panggilan `Create` dari layanan containers. `spec` milik `Container` membawa spesifikasi
++       runtime OCI sebagai sebuah `AnyMessage`, yang diteruskan apa adanya, dan `runtime`-nya
++       menamai plugin runtime (`io.containerd.runc.v2`). Mencatat
++       `Containerd.Event.ContainerCreated` ke log.
++   entry #container   satu container berdasarkan id, sebagai sebuah `Container`
++       Panggilan `Get` dari layanan containers; container yang tidak dimiliki daemon menjadi
++       sebuah `Containerd.Error` dengan alasan `Rejected(Grpc.Status.NotFound, detail)`.
++   entry #deleteContainer   menghapus sebuah container berdasarkan id
++       Panggilan `Delete` dari layanan containers. Mencatat `Containerd.Event.ContainerDeleted`
++       ke log. Container yang memiliki task hidup tidak dapat dihapus: hapus task-nya lebih dulu.
++   entry #namespaces   namespace-namespace pada daemon, secara opsional difilter
++       `client.namespaces()` atau `client.namespaces(filter)`, panggilan `List` dari layanan
++       namespaces, yang tidak dibatasi oleh namespace yang terikat.
++   entry #createNamespace   membuat sebuah namespace, lalu mengembalikannya sebagaimana disimpan
++       Panggilan `Create` dari layanan namespaces, dengan sebuah `Namespace` berisi nama dan
++       label.
++   entry #deleteNamespace   menghapus sebuah namespace berdasarkan nama
++       Panggilan `Delete` dari layanan namespaces.
++   entry #images   image-image dalam namespace yang terikat, secara opsional difilter, sebagai `ImageRecord`
++       `client.images()` atau `client.images(filters)`, panggilan `List` dari layanan images.
++       Sebuah `ImageRecord` adalah metadata milik daemon — nama, label, dan sebuah
++       `ContentDescriptor` dari manifest — bukan konten image; sebuah image dimuat dari sebuah
++       `Oci.Image#archive` dengan `ctr images import`, karena penyimpanan konten bukan bagian dari
++       klien ini.
++   entry #image   satu image berdasarkan referensi, sebagai sebuah `ImageRecord`
++       Panggilan `Get` dari layanan images, berdasarkan referensi seperti
+
+@ 0 1 0 02cf3efbca736efc0620f912b9cc7295
++   entry .Error   dimunculkan ketika sebuah panggilan containerd gagal, dengan lapisan yang gagal sebagai alasannya
+
+% 1 1 0 0ec92f2e972f14c51e134e81b6c560a8
+
+@ 0 13 0 1bd9ec05452584c10869da658cfd516f
++         Galat `↯/s.113.2`: _the containerd operation failed because `reason`_. Satu-satunya galat
++         klien ini: `Containerd(…)`, setiap metode sebuah `Containerd`, dan setiap operasi pada
++         sebuah `Workload` memunculkannya dan tidak memunculkan galat lain. Sebuah panggilan
++         melintasi beberapa lapisan, masing-masing dengan galatnya sendiri, dan `.Reason` menyatakan
++         lapisan mana yang gagal, dengan membawa alasan milik lapisan itu sendiri:
++         `Rejected(status, detail)` (1), ketika daemon menjawab dengan status gRPC yang bukan `Ok`,
++         seperti untuk container yang tidak dimilikinya; `Transport(cause)` (2), sebuah
++         `Http2.Error.Reason`, ketika koneksi HTTP/2 gagal; `Interrupted(cause)` (3), sebuah
++         `Async.Error.Reason`, ketika panggilan dibatalkan atau kehabisan waktu; `Malformed(cause)`
++         (4), sebuah `Protobuf.Error.Reason`, ketika sebuah pesan tidak dapat didekode; dan
++         `Unreachable(cause)` (5), sebuah `Socket.Error.Reason`, ketika socket daemon tidak dapat
++         dihubungkan.
++     entry #reason   lapisan mana yang gagal, dan mengapa
++     entry .Reason   mengapa sebuah panggilan containerd gagal: ditolak, transport, terputus, cacat, atau tidak terjangkau
+
+@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
++   entry .openable   given di balik `container.open[Workload](…)`: sebuah `Workload.Openable` atas `Containerd^` dalam cakupan
++       Sebuah given di objek pendamping, sehingga di-resolve tanpa impor. Given ini membutuhkan
++       given `Containerd^` dan sebuah `Monitor^`, serta taktik untuk `Containerd.Error`, yang
++       semuanya di-capture olehnya.
++   entry .Grant   hak akses khusus untuk workload: `Launch` (task dijalankan) dan `Signal` (task boleh diberi sinyal)
+
+@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
++         Kelas yang disediakan `Workload.openable`, dinamai agar tipe hasilnya dinyatakan secara
++         eksak. Kelas ini membuka sebuah `Containerd.Container` (`Self`) sebagai sebuah `Workload`
++         (`Form`), dengan menerima deretan `Containerd.Mount` dari sistem berkas root
++         sebagai flag (`Operand`), dan memberikan sebuah `Workload.Handle` (`Result`). Kelas ini
++         dibangun atas sebuah `Containerd^` dan sebuah `Monitor^` serta taktik untuk
++         `Containerd.Error` yang dibutuhkan sebuah panggilan containerd.
++     entry #Self   `Container`: apa yang dibuka
++     entry #Form   `Workload`: bentuk yang dihasilkan saat dibuka
++     entry #Operand   `Mount`: flag-flagnya adalah mount sistem berkas root
++     entry #Result   `Workload.Handle`: apa yang diterima blok
++     entry #open   membuat container dan task-nya, menjalankannya di bawah `Launch`, menjalankan blok, lalu membongkar semuanya
++         Urutannya adalah `createContainer`, `createTask` dengan flag sebagai `rootfs`,
++         `startTask` jika mode menyertakan `Launch`, blok, lalu — dalam sebuah `finally` —
++         `killTask(9, all = true)` dan `waitTask` jika task telah dijalankan, `deleteTask`, dan
++         `deleteContainer`. Setiap langkah pembongkaran dibungkus dalam `safely`, sehingga
++         kegagalan di sana tidak dapat menutupi hasil blok.
++   entry #containerId   container tempat task ini berada
++   entry #id   id exec di dalam container; kosong untuk task utama container
++   entry #pid   pid host task
++   entry #status   kode status containerd mentah; `#state` mendekodenya
++   entry #exitStatus   status keluar, setelah task berhenti
++   entry #exitedAt   kapan task keluar, sebagai sebuah `Timestamp`
++   entry #state   kode `#status` sebagai `ProcessStatus`, `Unknown` untuk kode yang tidak dikenal oleh enum

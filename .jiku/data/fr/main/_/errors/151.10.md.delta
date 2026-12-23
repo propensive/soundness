@@ -1,12 +1,5 @@
 jiku 2 language
 
-@ 0 2 0 10717f1e18327d330180ee9b9a164568
+@ 0 2 0 145b36944790ae430f8b27a67643390d
 + Levée à la compilation par la macro `simd` de Phalanx lorsque le `Simd.Backend` dans la portée
 + n'est pas l'un de ceux qui peuvent déterminer le code de la boucle.
-
-@ 0 5 0 0a2d679557e1d8931beb3f0f6c3ca41d
-+ Une boucle est compilée là où elle est écrite, pour le backend qui y est dans la portée ; le
-+ backend doit donc être l'un des trois de `simdBackends`, par son type : un paramètre `using` de type
-+ `Simd.Backend` n'est connu qu'à l'exécution de la boucle. Et `simdBackends.jdkIncubatorVector`
-+ ne génère que les instructions vectorielles de la JVM ; il ne peut donc pas être le backend d'une
-+ boucle compilée pour Scala.js ou Scala Native.

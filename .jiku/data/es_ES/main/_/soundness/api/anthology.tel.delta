@@ -1,125 +1,105 @@
 jiku 2 language
 
-@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
-+     entry #flags   los argumentos de línea de comandos que aporta la opción, en orden
-+   entry .refresh   sustituye la instancia compartida del compilador, como ocurre tras un fallo grave
-+       Las compilaciones sin estado comparten un único `dotty.tools.dotc.Compiler`; un fallo grave
-+       lo sustituye automáticamente, y `refresh()` lo hace a petición.
-+   entry .compiler   la instancia compartida del compilador sobre la que se ejecutan las compilaciones sin estado
-+   entry .version   la versión del compilador incrustado, tal como la informa él mismo
-+       `dotty.tools.dotc.config.Properties.versionNumberString`: la versión del
-+       `scala3-compiler` que hay en el classpath de tiempo de ejecución, que es la que informan
-+       el `#version` de cada `Scalac` y el `version` de cada proceso.
-+   entry .Loading   en qué cargador de clases se ejecuta el compilador: uno propio, uno que se le da, o el de la herramienta
-+     detail
-+         El compilador encuentra las macros y los plugins de una compilación a través de un
-+         cargador de clases cuyo padre es el suyo propio, así que una clase que está tanto en el
-+         cargador de clases del compilador como en el classpath que se compila se toma del
-+         primero. Una herramienta construida a partir de las bibliotecas que compila ejecutaría,
-+         por tanto, su propia copia de una macro, y no la que acaba de compilar, así que el
-+         compilador se ejecuta en un cargador de clases que no contiene nada de la herramienta.
-+
-+         Un `Loading` es contextual: `#apply`, `#version`, `Setup.sessional` y los
-+         `scalacEdges` toman uno cada uno, y el given de este objeto compañero, `.own`, no
-+         necesita ninguna importación. Los ficheros fuente, las opciones, los avisos con su
-+         marcado y sus códigos bolt, el progreso y la cancelación pasan al compilador como valores
-+         del JDK, así que los dos cargadores de clases no comparten ninguna clase.
-+
-+         ```scala fuel
-+         typecheck
-+         ##
-+         import soundness.*
-+         import strategies.throwUnsafely
-+
-+         val jars: LocalClasspath = Bundler.applicationClasspath
-+         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
-+         Scalac[3.8](Nil).version
-+         ```
-+     entry #version   la versión del compilador en este cargador de clases, tal como la informa él mismo
-+     entry .own   el given predeterminado: `Own`
-+     entry .apply   el compilador en un cargador de clases que se le da, bajo el cual se define su controlador
-+         `Scalac.Loading(classloader)` toma un cargador de clases que contiene el compilador y la
-+         biblioteca de Scala que necesita, y no necesita contener nada más: bastan los propios jars
-+         del compilador sobre el cargador de clases de la plataforma. El compilador debe ser aquel
-+         contra el que se compiló Anthology, o uno con los mismos elementos internos, ya que lo
-+         que lo controla es el propio controlador de Anthology. Un cargador de clases en el que no
-+         puede enlazarse el controlador lanza `Compiler.Error` aquí, donde se elige. Crea uno por
-+         compilador y consérvalo: cada uno vuelve a cargar las clases del compilador.
-+     entry .Own   una copia del compilador contra el que está enlazado Anthology, en un cargador de clases propio
-+         Las clases del compilador, las de la biblioteca de Scala y las del controlador se
-+         definen de nuevo, a partir de los bytes que contiene la herramienta, bajo el cargador de
-+         clases de la plataforma. Se eligen por paquete, así que da igual que la herramienta sean
-+         muchos jars o uno solo. Se crea una vez, cuando una compilación lo necesita por primera
-+         vez.
-+     entry .Shared   el compilador contra el que está enlazado Anthology, en el cargador de clases de Anthology
-+         Sus macros y plugins se encuentran en la herramienta antes que en el classpath. Solo una
-+         sesión abierta bajo él tiene un `Session#frontend`.
-+   entry .apply   `Scalac[version](options)`: un compilador para el universo de los classfiles
-+       La forma con un solo argumento de tipo, que fija el universo a
-+       `Toolchain.Universe.Classfile`; `#targeting` lo cambia. Las versiones de cada opción deben
-+       incluir la nombrada.
-+   entry .Setup   un compilador ligado a un classpath: el sujeto de una sesión caliente
+% 0 1 0 0c5758f05507b33b1af2da7b6863b8f1
 
-@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
-+         `scalac.on(classpath)` crea uno, y `.session` sobre él abre una `Scalac.Session` a través
-+         del `Sessional` de aperture —el given `.sessional` de aquí—, en la que la tabla de
-+         símbolos del classpath, cargada una sola vez, se conserva entre compilaciones. Un
-+         `Setup` es solo el par; la sesión es donde vive el estado.
-+     entry .sessional   el given `Sessional` que abre una `Scalac.Session` a partir de un `Setup`
-+         Está en el objeto compañero, así que no hace falta ninguna importación. Necesita un
-+         `System`, la `Toolchain.Universe.Emission` del universo del setup, una
-+         `Tactic[Compiler.Error]`, un `Compiler.Event is Loggable` y un `Scalac.Loading`, y es
-+         aquello a lo que se resuelve `setup.session: …`.
-+     entry #scalac   el compilador, con sus opciones y su universo
-+     entry #classpath   el classpath contra el que compila la sesión
-+   entry .Session   una sesión caliente del compilador: una única tabla de símbolos conservada a lo largo de varias compilaciones
+@ 0 28 0 0137574016526bce1374dedd8eac085a
++     - `anthology.core`: el vocabulario: `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Compiler.Importance`,
++       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`,
++       `Toolchain.Tool`, `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` y los
++       dos nodos sin aristas `Component` y `WasmObject`. Solo para la JVM (necesita el classpath de hellenism).
++     - `anthology.scala`: `Scalac`, sus `scalacOptions`, las `Scalac.Session`s en caliente y las
++       aristas de compilación `scalacEdges`. El compilador de Scala (`scala3-compiler`) es una
++       dependencia *solo de compilación*: el programa que lo maneja pone el compilador que
++       quiere en su propio classpath de ejecución, y `Scalac.version` informa de cuál era.
++     - `anthology.driver`: lo que maneja el compilador de Scala para `Scalac`, escrito solo contra
++       el compilador y el JDK, de modo que pueda definirse en el cargador de clases del compilador.
++     - `anthology.java`: `Javac` y `javacEdges`, sobre el propio compilador del JDK en ejecución.
++     - `anthology.kotlin`: `Kotlinc`, `kotlincOptions` y `kotlincEdges`, sobre
++       `kotlin-compiler-embeddable`, de nuevo solo de compilación: el llamante aporta el compilador.
++     - `anthology.linker`: `jarEdges`, `jarOptions`, `Library` y `Bundler`: el empaquetado en
++       JAR, que no necesita ninguna herramienta externa.
++     - `anthology.link`: `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (y los nodos no exportados
++       `anthology.Js` y `anthology.Wasm`), que manejan el enlazador de Scala.js, una biblioteca de la
++       JVM incluida en el componente. Enlazar un componente WASI recurre además a `wasm-tools` y a la
++       bifurcación scala-wasm de `wit-bindgen`, cuya presencia sondea `WasiToolchain()`.
++     - `anthology.nir`: `nativeEdges` y `nativeOptions`, que manejan la compilación de Scala
++       Native (`tools_3`, incluido) mediante `clang` y `clang++`, cuya presencia en el `PATH`
++       sondea `nativeEdges()`. Compilar *hacia* `Toolchain.Universe.Nir` necesita el plugin de
++       compilador de Scala Native, nombrado por un given `NirPlugin`.
++     - `anthology.dex`: `Dex`, `dexEdges` y `dexOptions`, que manejan el dexer D8 de R8 (incluido).
++     - `anthology.apk`: `Apk`, `apkEdges`, `apkOptions` y `Axml`: un paquete de Android completo, firmado y
++       alineado con zipalign, sin ninguna herramienta de compilación del SDK de Android; solo un almacén de claves.
++     - `anthology.oci`: `OciImage`, `ociEdges`, `ociOptions` y `OciConfiguration`: un
++       componente WASI envuelto como artefacto OCI de Wasm.
 
-@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
-+           Para una herramienta que tipa ficheros fuente en la sesión sin compilarlos —el given
-+           `highlighting.sessionScala` de harlequin toma uno— y que así ve lo que han definido las
-+           compilaciones de la sesión, sin volver a pagar nada de la carga. Son los propios
-+           valores del compilador: válidos solo en el hilo de la sesión, y solo hasta su siguiente
-+           fallo grave (que los sustituye), así que quien llama toma `Session#frontend` de nuevo
-+           para cada uso en lugar de guardar uno. Son de las clases contra las que está enlazado
-+           Anthology, así que `Session#frontend` lanza `Compiler.Error` a menos que la sesión se
-+           haya abierto bajo `Scalac.Loading.Shared`.
-+       entry #compiler   el `dotty.tools.dotc.Compiler` de la sesión
-+       entry #context   el contexto base cuya tabla de símbolos ha cargado y ampliado la sesión
-+       entry #classpath   el classpath con el que se abrió la sesión, como texto
-+       entry #options   los argumentos del compilador con los que se abrió la sesión
-+     entry .Process   el proceso de una compilación dentro de una sesión, con su salida guardada en memoria
+% 13 1 0 1be51a0e36f4c6e40182d39aba93910e
 
-@ 0 18 0 14b86d0dbf35dfd518f658cf5ea6300b
-+         La clase con nombre que hay detrás de `Scalac.Setup.sessional`; un usuario solo llega a
-+         ella mediante `setup.session: …`. Su `#Self` es `Scalac.Setup[version, universe]` y su
-+         `#Result`, el descriptor nuevo `Scalac.Session^` que cada llamada a `session` confina a
-+         su bloque.
-+     entry #Self   el sujeto: `Scalac.Setup[version, universe]`
-+     entry #Result   el descriptor que recibe un bloque de sesión: una `Scalac.Session^` nueva
-+     entry #session   ejecuta un bloque con una sesión nueva como su descriptor contextual
-+         No se desmonta nada a nivel del sistema operativo cuando termina el bloque: el contexto
-+         caliente es solo memoria, que se recupera junto con el descriptor.
-+   entry #options   las opciones del compilador, en orden
-+   entry #commandLineArguments   los indicadores de todas las opciones, concatenados en orden
-+       Lo que aportan las opciones; los indicadores de emisión del universo, `-d`, `-classpath`
-+       y los ficheros fuente se añaden en la llamada.
-+   entry #version   la versión del compilador que elige el `Scalac.Loading` contextual
-+   entry #targeting   el mismo compilador con otro universo de destino: `scalac.targeting[Toolchain.Universe.Sjsir]`
-+       Las opciones se conservan; solo cambia el universo, y con él los indicadores de emisión
-+       que añade la compilación (`-scalajs`, o `-Xplugin:` para Native, que entonces necesita un
-+       given `NirPlugin` en la llamada).
-+   entry #on   liga el compilador a un classpath, como un `Scalac.Setup`, listo para abrir una sesión
+% 13 1 0 037cd831960998250675de85fd3c2afa
 
-@ 0 12 0 0b7265ef3b146abc17a577f54bd7a913
-+   entry #apply   compila ficheros fuente con nombre contra un classpath en un directorio, en una tarea propia
-+       `scalac(classpath)(sources, out)`: los argumentos del compilador son los indicadores de
-+       emisión del universo, `-d out`, `-classpath` y después `#commandLineArguments`; los
-+       registra como `Compiler.Event.Running`, inicia una tarea llamada `scalac` que ejecuta la
-+       compilación en el compilador compartido, y devuelve el `Compiler.Process` al instante.
-+       Necesita un `System`, un `Monitor`, una `Probate`, la `Toolchain.Universe.Emission` del
-+       universo del compilador, una `Tactic[Compiler.Error]`, un `Compiler.Event is Loggable` y un
-+       `Scalac.Loading`, que elige el cargador de clases en el que se ejecuta el compilador. Los
-+       argumentos que el compilador no acepta lanzan `Compiler.Error` desde la llamada. El
-+       directorio de salida ya debe existir: el compilador rechaza un `-d` que no encuentra, y
-+       una llamada directa no lo crea (las herramientas de `scalacEdges` sí). Un fallo grave se
-+       convierte en `Compiler.Result.Crash` y sustituye al compilador compartido.
+% 13 1 0 056861491697de740778c945e30b85e9
+
+@ 0 4 0 1f40cf98bc8481fa09ffa60c1bd9af91
++   entry .Importance   el nivel de un diagnóstico: `Info`, `Warning` o `Error`
++       Ordenados como los niveles del propio compilador de Scala (su ordinal es el del compilador),
++       de modo que un aviso cuenta como error cuando su importancia es `Compiler.Importance.Error`.
++       `Link.Error.Reason .CompilationFailed` cuenta sus errores de la misma manera.
+
+@ 0 5 0 031b357f683b3e4119b82d13f71e235f
++       El conjunto de nodos es abierto. Un formato se puede declarar como datos, por su tipo y
++       su nombre, con `.apply`, `.source`, `.ir` y `.application`, igual que un registro leído en
++       tiempo de ejecución declara las formas que ninguna versión de Soundness conoce; y un
++       formato declarado es el *mismo nodo* que el formato integrado de su tipo y su nombre, así
++       que `Artifact.ir(t"classfile")` llega a todas las aristas registradas para
++       `Toolchain.Universe.Classfile`.
+
+% 3 1 0 019417d0d35f7a3d1ebea37b7fc6a8ae
+
+% 14 2 0 17a93358c4e80a1103ce792271a997d9
+
+% 0 1 0 1dd128505ad0a5eb1f72ae622a5a42f6
+
+@ 0 2 0 14c3216c7bd4cece0bce4cd5b77be1b0
++           Cada caso lleva su número como `#number`, que es la parte de detalle del código del
++           error (`↯/s.137.1.5` para `NoPath`):
+
+% 13 1 0 02cec257be0093af021d636dd5d32bf1
+
+@ 0 6 0 1272880868ced5e611d9b382cd461ef2
++       El parámetro de versión es un *destino de lenguaje declarado* que restringe las opciones
++       estáticamente: una opción cuyas versiones no incluyen la del compilador es un error de
++       compilación en la herramienta, no una queja del compilador en tiempo de ejecución. No
++       selecciona un compilador. El compilador que se ejecuta realmente es el `scala3-compiler`
++       que haya en el classpath de tiempo de ejecución del programa —una dependencia solo de
++       compilación de `anthology.scala`, de modo que lo elige el programa que lo maneja— y
++       `.version` informa de cuál es.
+
+% 1 1 0 17acb60a930dee1d1a11a3b6211df755
+
+% 13 1 0 037533bfe1f4ba7d05895b8ecae89747
+
+% 13 1 0 1eabad0cdc40cfc91f071a56ee30e856
+
+% 14 2 0 1eb8ba8a506445f305a9374e7ffdb99c
+
+% 14 2 0 1c8e026905743c8c06a231eacfee2089
+
+% 0 1 0 18930e881b40658f1c0377cd7e0de567
+
+% 14 2 0 08c6e9b9db7826e917c0a8b3605b559b
+
+% 14 2 0 1a0a3c6f103aa64611de8ea5644a1af8
+
+% 0 1 0 186286f202013a101467081cdd638896
+
+% 14 2 0 18fd306e427b768c14746fb407d7ab63
+
+@ 0 5 0 0f98a6fb682acdd51fd8addb45ba2807
++       La emisión debe haberse compilado a `Toolchain.Universe.Nir` (un `Scalac` redirigido con un
++       given `NirPlugin`) contra los JAR de tiempo de ejecución de Scala Native. Los JAR del propio
++       compilador son solo del classpath de compilación e inaccesibles en tiempo de ejecución
++       nativo, y por eso el código que usa el compilador solo dentro de macros sigue enlazando. Una
++       compilación que lanza una excepción lanza `Link.Error` con el motivo `Failed`.
+
+% 14 2 0 1d6db1e36218c57e14b3b2f7f2b9d5de
+
+% 14 2 0 094fca33628d3e2707deb1193922ad39

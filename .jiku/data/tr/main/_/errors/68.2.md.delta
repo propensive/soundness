@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 08e84cbb5a23e814000e6416d237e9d4
++ Bir lakap — bir sayının yerine geçen, sıfat-hayvan biçiminde bir ad — geçerli olmadığında bildirilir.
+
+@ 0 3 0 0f47f0d1a902fc4d12694e918eae08f6
++ Bir lakap, bir `Vocabulary`'nin temsil edebildiği sayılara verdiği adlardan biridir: bir tireyle
++ birleştirilmiş bir sıfat ve bir hayvan. Bu hata, adı olmayan bir sayıyı ya da sözcük dağarcığının
++ yeniden bir sayıya dönüştüremediği bir adı bildirir.
+
+@ 0 2 0 0d524f1805cf8bf809106d0be6e32f2a
++ İkisi de sözcük dağarcığında bulunan bir sıfat ile bir hayvandan oluşan bir ad ya da sıfırdan
++ sözcük dağarcığının `size` değerinin bir eksiğine kadar bir sayı kullanın. Gerekçe, ihlal edilen kuralı adlandırır.

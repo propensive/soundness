@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1f6f18de4dc61fb1171ced1d29b5e5ad
++     detail
++         Une `Relabelling[target]` est une fonction `#relabelling()` des noms de champs vers les
++         titres voulus à leur place, consultée par le `Tabulable` dérivé pour `target` : un champ
++         nommé dans la map prend le titre associé, et tout autre son nom décamélisé et capitalisé. Un
++         given dans la portée au point de dérivation suffit ; le trait est covariant dans sa cible,
++         de sorte qu'un réétiquetage pour un sous-type s'applique à ses supertypes.

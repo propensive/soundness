@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 17f9d3749146848510ee81f7a89ebf39
++       `Resolvable(store)` exige que le type d'entité ait exactement un champ annoté `@primary` (afin qu'il soit
++       `Annotated by primary`), que ce champ puisse être sélectionné en tant que `Dereferenceable to Operand`,
++       et que le type du champ soit `Encodable in Text` (pour le message d'erreur) et `Discernible`. Le type de
++       la clé et le champ sont tous deux inférés à partir de l'annotation.

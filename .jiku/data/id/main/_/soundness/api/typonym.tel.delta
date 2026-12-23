@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 1 0 08f1cb1e0a05b61c1b50a7372180f93c
++ info   list, set dan map tingkat tipe berisi tipe literal, direifikasi menjadi nilai waktu eksekusi pada waktu kompilasi
+
+@ 0 5 0 18f18ff94950c8ad1f05328175a721cb
++     `reify` bersifat transparent, sehingga hasilnya memiliki tipe presisi yang dibangun makro;
++     `reifyAs` menetapkan tipe hasil di tempat inferensi memerlukan bantuan, dan typeclass
++     `Reifiable` memungkinkan sebuah metode menuntut parameter tipe yang dapat direifikasi
++     sebagai nilai kontekstual. Dari dalam implementasi makro, tempat tipe hanya dipegang
++     sebagai `Lucid[T]`, overload `reify(Lucid)` memberikan hasil reifikasi sebagai `Macro[Any]`.
+
+@ 0 2 0 0c755181125ed4661e890668a06bf625
++     Pustaka ini memiliki satu set sumber, `typonym.core`, yang dikompilasi untuk setiap
++     platform, karena seluruh kerjanya terjadi pada waktu kompilasi. Semuanya diekspor ke payung
++     `soundness`.
+
+@ 0 4 0 0a1fc5d2bdbb434112121f3fcfba1811
++     List itu bertipe menurut elemen-elemennya: literal-literal sejenis memberikan `List` dengan
++     tipe primitif jenis itu, di sini `List[Boolean]` dan `List[Double]`, dan elemen-elemen yang
++     berbeda jenis memberikan `List[Any]`. `TypeSet` direifikasi pada tipe elemen union-nya, dan
++     itulah yang dilalui `Reifiable.listUnion`.
+
+@ 0 2 0 0e8aaf09df04764205adbf44808130a8
++     `TypeList` yang elemen-elemennya berbeda jenis direifikasi sebagai `List[Any]`, sehingga
++     `reifyAs` pada tipe list yang lebih sempit gagal untuknya.
+
+@ 0 1 0 00c94a828879c8e20c54743dd42294b8
++ entry .Reifiable   typeclass untuk tipe yang nilainya dapat dipulihkan pada waktu kompilasi

@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`: 완전 해시로 케이스에 도달하는 `match`
++     `match`의 케이스들을 받아, 코드가 컴파일되는 동안 그것들이 고정하는 상수의 완전 해시를
++     찾으므로, 대상은 다른 케이스와 대조되지 않고 자신이 맞을 수 있는 단 하나의 케이스로
++     갑니다. 각 케이스는 자신의 패턴, 바인딩, 가드를 그대로 유지하며, 도달한 케이스에 맞지
++     않는 대상은 마지막 케이스가 모든 것에 매칭되면 그 케이스로 갑니다. 리터럴, `t"…"`
++     텍스트, 열거형 케이스는 홀로 있든 튜플과 케이스 클래스 안에 있든 상수입니다. 해시할 수
++     없는 케이스는 컴파일 오류이고, 해시할 가치가 없을 만큼 적은 케이스는 차례로
++     매칭됩니다. 모든 값에 대한 확장이므로, 렉시컬 스코프에 있지 않은 `switch`라는 다른
++     확장은 모두 가립니다. 그 이름의 멤버는 이것보다
++     우선합니다.
+
+@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
++ entry .Solvable   어떤 타입에 대해, 그 given을 찾지 못했을 때 무엇을 해야 하는지 알려 줌
+
+% 1 1 0 14155c96b9b96ecd04436186b90f1544
+
+@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
++       컨텍스트 값으로 요청되는데, 작성자가 아는 이유로 종종 그 자리에 없는 타입은, 자신의
++       컴패니언에 자신에 대한 `Solvable` 인스턴스를 두어 그럴 때 무엇을 해야 하는지
++       알려 줍니다:
+
+% 2 1 0 181324c5047b53960fe9075f213ceff9
+
+% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+
+% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+
+% 0 1 0 08ce4265beb106e305b5b63bf611754e
+
+% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+
+% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+
+% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+
+@ 0 12 0 17b42aa928f834031e0e8440a8a2d138
++       이 인스턴스는 그 타입 자체에 대한 탐색에서 결코 후보가 되지 않으므로, 무엇이 해석되는지는
++       전혀 바꾸지 않습니다. 이를 읽는 것은 실패한 탐색을 설명하는 쪽뿐입니다. Frontier의 포괄
++       given `explainMissingContext`는 찾던 것과, 후보들이 충족하지 못한 각 요구 사항의
++       `Solvable`을 찾아, 그 텍스트를 메시지의 맨 앞에 둡니다. `@implicitNotFound`
++       메시지와 달리 이 텍스트는 구성될 수 있습니다. 값이 없는 코드가 컴파일될 때 given에서
++       읽히며, 이를 계산하려고 실행되는 것은 없으므로, given은 `transparent inline`이어야 하고
++       그 텍스트는 인라인된 뒤에 리터럴이어야 합니다. 곧 그대로 적은 것이거나, 리터럴과
++       `.name`으로 조합한 것이거나, 매크로가 계산한
++       것입니다.
++   entry .apply   `Solvable[self](text)`: 설명이 텍스트 하나인 인스턴스
++   entry .name   `Solvable.name[subject]`: 타입을 적는 대로의 이름, 리터럴로
++       given의 타입 매개변수처럼, 자신이 다루는 타입의 이름을 드는 텍스트를 위한 것입니다:
+
+% 0 1 0 0efb9ed80a2d61420b192e1fe4e41997
+
+@ 0 3 0 1117b3516a03ffc61914418ad85bc410
++   entry .named   `.name` 뒤의 매크로
++   entry #Self   인스턴스가 그 부재를 설명하는 타입
++   entry #text   그 부재에 대해 무엇을 해야 하는지
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   타입의 어떤 패턴이 `switch`가 해시할 수 있는 상수인지 말해 줌
++     `T is Switchable`은 `switch` 매크로가 전개되는 동안, 케이스들에서 타입 `T`의 위치마다
++     참조됩니다. `constant`는 패턴의 트리를 읽어, 그것이 상수이면 그것이 고정하는 단어를
++     줍니다. `word`는 실행 중의 값에서 같은 단어를 계산하는 코드를 줍니다. 그리고 `cost`는
++     두 정수의 비교 비용을 하나로 볼 때, 그런 상수의 검사 한 번이 `match`에 얼마의 비용을
++     지우는지 말해 줍니다. 두 단어는 같은 값에 대해 일치해야 합니다. 인스턴스는 컴파일러가
++     로드하여 실행하므로, 그 타입에 `switch`를 쓰는 코드보다 먼저 컴파일된 객체여야 합니다.
++     컴패니언에는 정수 타입, `Char`, `Boolean`, `String`, 열거형의 인스턴스가 있고,
++     `Text`에는 자체 인스턴스가 있습니다.
+
+@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
++ entry .tailrec   다시 익스포트한 `scala.annotation.tailrec`
++ entry .targetName   다시 익스포트한 `scala.annotation.targetName`
++ entry .StaticAnnotation   다시 익스포트한 `scala.annotation.StaticAnnotation`: 사용자 애너테이션의 기반
++ entry .missingContext   이름을 바꾼 `scala.annotation.implicitNotFound`: 누락된 given에 대한 메시지
++     타입클래스나 given의 타입에 붙인 `@missingContext("…")`는 인스턴스를 찾지 못했을 때 보고되는
++     오류를 정합니다.
++ entry .uncheckedVariance   다시 익스포트한 `scala.annotation.unchecked.uncheckedVariance`
++ entry .uncheckedCaptures   다시 익스포트한 `scala.annotation.unchecked.uncheckedCaptures`
++ entry .uncheckedStable   다시 익스포트한 `scala.annotation.unchecked.uncheckedStable`

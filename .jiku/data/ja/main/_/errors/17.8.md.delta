@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 18f8f0734d40b4fc17f80569f7782d46
++ その型について `Identity` インスタンスを召喚できないときに、Mercator の `functor` マクロがコンパイル時に発生させる。

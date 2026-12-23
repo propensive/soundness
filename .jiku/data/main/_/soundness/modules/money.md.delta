@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 02fe1c13ff718ff910dd146552c9fca8
++ Tax is rounded to the nearest minor unit, with a half rounded up. Twenty percent of £2.94 is

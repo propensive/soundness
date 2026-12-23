@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 27 0 0246d321a74a9f3d01117ffcf7713463
++   entry #options   die Compileroptionen, mit denen die Klassen kompiliert wurden, über die von Soundness selbst hinaus
++       Die Neukompilierung läuft mit einem einzigen Satz Optionen für den ganzen Klassenpfad:
++       den Optionen, mit denen Soundness selbst kompiliert wird und die eingebaut sind, gefolgt
++       von diesen. Ob eine Einheit dem Capture-Checking unterzogen wurde, wird aus ihrem TASTy
++       gelesen und muss nicht angegeben werden.
++   entry #keep   Patterns von Klassen, die ganz behalten werden, weil Reflection sie erreicht
++       Eine passende Klasse wird als instanziiert behandelt, und jedes ihrer Member wird
++       behalten, mit allem, was diese Member erreichen. Das braucht eine Klasse, die zur Laufzeit
++       über ihren Namen gefunden wird: eine, die mit einem `Class.forName` geladen wird, dessen
++       Argument kein Literal ist, oder als Ressource gelesen wird.
++   entry #pin   Patterns von Klassen der obersten Ebene, deren Einheiten unverändert kopiert werden
++       Eine passende Einheit wird nicht neu kompiliert. Ihre Klassen werden ganz kopiert, und
++       alles, was ihr Bytecode in den neu kompilierten Klassen nennt, wird behalten. Es ist der
++       Ausweg bei einer Einheit, bei der sich die Analyse irrt, und es ist das, was der Shrinker
++       von sich aus mit einer Einheit tut, die nicht neu kompiliert werden kann.
++   entry #services   ob jede Implementierung, die eine `META-INF/services`-Datei nennt, ein Einstiegspunkt ist
++       `true`, sofern nicht geändert. Die Dateien werden über den Klassenpfad hinweg
++       zusammengeführt und mit den behaltenen Implementierungen geschrieben; bei `false` wird
++       eine Implementierung nur behalten, wenn etwas anderes sie erreicht.
++   entry #fine   ob eine Bibliothek ohne TASTy klassenweise übernommen wird
++       Eine Scala-Bibliothek wird stets klassenweise übernommen. Eine ohne TASTy, aus Java oder
++       Kotlin, wird ganz übernommen, sobald eine ihrer Klassen erreicht wird, da eine solche
++       Bibliothek ihre eigenen Klassen über den Namen laden kann; mit `fine` wird auch sie
++       klassenweise übernommen.
++   entry #apply   schreibt die geschlossene Welt eines Klassenpfads in ein Verzeichnis und berichtet, was getan wurde
++       Löst `Shrink.Error` mit dem Grund `Unsound` aus, wenn etwas Behaltenes auf etwas
++       Entferntes verweist oder wenn eine Einheit weder neu kompiliert noch gepinnt werden kann,
++       und mit dem Grund `Failed`, wenn der Shrinker selbst scheitert. Ein Einstiegspunkt, der
++       keine Klasse des Klassenpfads ist, ist ein Problem, kein leeres Ergebnis.
++   entry .Report   was das Verkleinern eines Klassenpfads getan hat, in Zahlen

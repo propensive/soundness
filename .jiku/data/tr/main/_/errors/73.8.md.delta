@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 055f937758472af016474a2069da30d2
++ Makro `Literal(DoubleConstant(_))` üzerinde örüntü eşleme yapar; başka
++ herhangi bir şey (bir değişken, bir metot çağrısı, bir tamsayı değişmezi) derleme
++ zamanında incelenemez.

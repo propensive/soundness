@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 054e0a53ebbcd02519ee1bd51343a5f3
++       알고리즘은 두 번째의 선택적 타입 매개변수 목록이며, 생략하면 `Discernible`입니다.
++       이름을 지정한 알고리즘에는 `Hash in algorithm`과 소거된 `Permit[HashWeakness[algorithm]]`이 필요합니다.
++       BLAKE3과 SHA-2에는 허가가 필요 없지만, `Murmur3`(BLAKE3 비용의 약 5분의 1이며, 블룸
++       필터에는 공격자가 없으므로 충분함)와 체크섬들에는
++       `cryptoPermits.permitNonCryptographicHashes`가 필요합니다.

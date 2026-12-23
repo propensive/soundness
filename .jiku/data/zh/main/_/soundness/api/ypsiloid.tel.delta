@@ -1,6 +1,46 @@
 jiku 2 language
 
-@ 0 73 0 0e71067a851e0fe5165a141077bff691
+@ 0 7 0 0b660b6d6e8875dd1ce02d556a8d1f8f
++     - `ypsiloid.core`：`Yaml` 及其内部的一切、`YamlPath`、`y"…"` 和 `yp"…"` 插值器，
++       以及选择包 `formatting`、`optionalityOptions`、`discriminables`、`dynamicAccess`、`conversions` 和 `equalities`。
++       可编译到 JVM、Scala.js 和 Scala Native。
++     - `ypsiloid.http`：`postables`、`servables` 和 `construables` given，
++       它们让 `Yaml` 作为 `application/yaml` 请求体或响应体传输，以及识别它的 `detectables`。
+
+@ 0 3 0 0adcf53ded8c13fe02289b721ed18c79
++       文档是一个值：每次更新（`#update`、`#updateDynamic`、`lens`）都构建一个新的 `Yaml`，并让旧的保持原样。
++       两个文档的值相等时，它们就相等，无论映射条目的顺序如何，也无论位置如何。
+
+@ 0 34 0 160ff860c6eed7e8096bd940bbfae74e
++   entry .option   `Option[T] is Decodable in Yaml`，遵从 `optionalityOptions` 方针
++       缺失的键读作 `None`，除非作用域内有 `strictYamlAbsence`（此时为 `Yaml.Error(Absent)`）；YAML `null` 读作 `None`，
++       除非作用域内有 `strictYamlNulls`（此时内层解码器会看到它，并且除 `Unit` 外对任何类型都会失败）；内层解码器拒绝的值是一个错误，
++       除非作用域内有 `lenientYamlFaults`（此时为 `None`）。
++       这三项方针是 `in Yaml` 的 `Decodable.Absence`、`Nullity` 和 `Fault`，distillate 中的默认值是宽松的缺失、宽松的 null 和严格的错误。
++   entry .optionEncodable   `Option[T] is Encodable in Yaml`：`None` 编码为缺失
++   entry .intEncodable   `Int is Encodable in Yaml`：整数标量
++   entry .longEncodable   `Long is Encodable in Yaml`：整数标量
++   entry .integralEncodable   任何 `Integral` 类型都通过 `toLong` 编码为整数标量
++   entry .doubleEncodable   `Double is Encodable in Yaml`：小数标量，`.inf` 和 `.nan` 按 YAML 的写法拼写
++   entry .floatEncodable   `Float is Encodable in Yaml`：小数标量
++   entry .booleanEncodable   `Boolean is Encodable in Yaml`：`true` 或 `false`
++   entry .textEncodable   `Text is Encodable in Yaml`：字符串标量，在渲染需要时加引号
++       树按原样保存文本；由 `show` 决定它能否作为纯标量，还是必须加双引号，因此 `t"42"` 往返后是字符串 `"42"`，而不是数字。
++   entry .stringEncodable   `String is Encodable in Yaml`：字符串标量
++   entry .unitEncodable   `Unit is Encodable in Yaml`：`null` 标量
++   entry .listEncodable   `List[T] is Encodable in Yaml`：由各元素的编码组成的序列
++   entry .setAliasEncodable   `Set[T] is Encodable in Yaml`：一个序列，按集合的迭代顺序排列
++   entry .seriesAliasEncodable   `Sequence[T] is Encodable in Yaml`：一个序列
++   entry .iterableEncodable   任何标准库 `Iterable` 都编码为序列
++   entry .mapEncodable   对于任何具有 `Encodable in Text` 的键，`Map[K, V] is Encodable in Yaml`
++       键通过它们的 `Encodable in Text` 渲染为文本，成为字符串标量；值通过它们的 `Encodable in Yaml` 编码。
++       条目遵循映射的迭代顺序。
++   entry .discriminatedUnion   以任意名称的映射字段为键的 `Discriminable in Yaml`
++       `Yaml.discriminatedUnion[Shape](t"kind")` 就是和类型的变体在线上被命名的方式：`discriminate` 读取 `kind` 下的字符串，
++       `rewrite` 在编码时添加或替换该字段，填入变体的名称，`variant` 则在变体自身的解码器运行之前把它剥离。
++       `discriminables` 包把两个常见的选择 `type` 和 `kind` 作为可导入的 given 提供；对于其他任何字段名，请调用它，并把结果绑定为一个局部 given。
+
+@ 0 73 0 09d12fa8bc2135dd1f0a9e279fb8deea
 +     entry .name   格式的名称 `YAML`，`Parse.Error` 消息就是这样报告它的
 +     entry .showable   在给定 `Yaml.Formatting` 时，把节点渲染为块样式的 YAML 文本
 +         与 `Yaml` 的 `showable` 是同一个发射器，作用于裸节点。
@@ -37,7 +77,7 @@ jiku 2 language
 +     entry .foreachEntry   对映射数组的每个键和值应用一个内联主体
 +     entry .deepEquals   两个节点的结构相等性，会遍历序列和映射
 +         对同一文本的两次解析得到的是不同的数组实例；
-+         它按内容比较它们，`Yaml#equals` 使用的就是它。
++         它按内容比较它们，映射的条目按顺序比较，而 `Yaml` 上的 `==` 忽略其顺序。
 +         数字按种类和值比较，因此 `Integer(1)` 与 `Decimal(1.0)` 不相等。
 +     entry .isAbsent   节点是否为缺失哨兵值：缺失的字段，或对缺失的键调用 `Yaml#apply` 的结果
 +     entry .isNull   节点是否为 YAML `null`
@@ -75,18 +115,57 @@ jiku 2 language
 +     entry .primitive   节点的 `Yaml.Primitive` 种类
 +     entry .Position   源码位置：行和列（从 1 开始），以及节点的偏移量和长度
 
-@ 0 10 0 07719abe4f055010008b5c04db354da4
-+           YAML 解析的 `Parse.Format.Position`，由每个 `Parse.Error` 携带，也由 `locate` 返回。
-+           `line` 和 `column` 像编辑器显示的那样从 1 开始；`span` 是诊断所高亮的、从 0 开始的范围。
-+           `describe` 渲染为 `line 2, column 10`。
-+       entry #line   从 1 开始的行
-+       entry #column   从 1 开始的列
-+       entry #offset   从源码开头起算的字符偏移量，如果已知
-+       entry #length   节点源码文本的长度，如果已知
-+       entry #describe   作为文本的位置：`line 2, column 10`
-+       entry #span   作为从 0 开始、长度为 `length` 个字符的 `Span` 的位置
-+     entry .Issue   解析可能发现的问题，每种都有其消息
+@ 0 7 0 1e08873b134c7f0418002a3fbe7def73
++           `NotType(found: Yaml.Primitive, expected: Yaml.Primitive)`（编号 1）是种类错误的节点，例如在应为整数的地方出现了字符串；`Absent`（编号 2）是映射中没有的字段，或在严格的可选性方针下的 `null` 或缺失值。
++           两者都是 `Clarification`，因此错误的编号是 `134.1.1` 或 `134.1.2`。
++       entry .communicable   把原因渲染为它的消息
++   entry .Primitive   节点的七个种类，错误用它们说明发现了什么、期望的是什么
 
-@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
-+           YAML 解析的 `Parse.Format.Issue`：`Parse.Error` 的 `issue` 就是其中之一，`describe` 给出它的消息。
-+           这些分支涵盖文档结构（文档之间缺少 `---`、`...` 之后还有内容、指令位置不当或格式错误、`%YAML` 重复或没有 `major.minor` 版本、`%TAG` 缺少句柄和前缀），节点属性（一个节点上有两个锚点或两个标签、别名上有锚点、未终止的逐字标签、`UndefinedTagHandle(handle)`、`UnknownAlias(name)`、节点开头出现保留指示符），块结构（缩进中有制表符、映射从 `---` 那一行开始、序列位于键所在的行、键缺少 `:`、多行的隐式键、一行上的链式值、续行缩进不足），带引号的标量（未终止的单引号或双引号、未终止、无效或被截断的转义、错误的十六进制数字、闭合引号之后的多余内容、多行标量中的文档标记），流集合（未终止的 `[` 或 `{`、空条目、应有 `,` 或闭合符、键和它的 `:` 不在同一行、内容缩进不足、流上下文中的文档标记），块标量（无效的头部、超出 1–9 或重复的缩进指示符、重复的截断指示符、缩进过度的开头空行、前面没有空白的头部注释），以及前面没有空白的注释。
+@ 0 7 0 1876da4b7cad0f440fce908058e00f70
++     entry #Transport   读取字段所依据的格式：`Yaml`
++     entry #Reader   读取字段时所经由的读取器：`Yaml.Reader`
++     entry #parse   从节点读取值；只传入读取器调用时，从缺失节点读取
++     entry .lookup   映射节点中某个字符串键下的值，或 `null`
++         对于不是映射的节点，结果也是 `null`。
++         与树解码器的查找一样，只匹配字符串键。
++     entry .int   `Int is Yaml.Field`：整数或小数节点
+
+@ 0 2 0 16be2eae49debbae09a37a91f11906bf
++     entry #absent   值是否从映射中略去：`Unset` 或 `None` 字段
++     entry #write   把值写入 `Yaml.Out`，作为标记之后应写的值，或作为文档
+
+@ 0 4 0 147eae379a7f80ae089f93c1aeaf0bcd
++         不供直接使用：由 `Yaml.Field.product` 和 `Yaml.Parsable.derived` 触及。
++     entry .conjunction   积类型的字段解析器：从映射的节点上读取每个字段
++     entry .FieldProductParser   派生的解析器最终成为的 `Field`，基于一个接收独占读取器的 lambda
++   entry .WritableDerivation   积类型 `Yaml.Writable` 的派生，是直接打印的幕后机制
+
+@ 0 4 0 0e93b01f19081d2d169f03c163779491
++         不供直接使用：由 `Yaml.Writable.product` 和 `Yaml.Printable.derived` 触及。
++     entry .conjunction   积类型的字段写入器：每个存在的字段写在它的 `key:` 标记之后
++     entry .WritableProductPrinter   派生的打印器最终成为的 `Writable`，基于一个接收独占写入器的 lambda
++   entry .Field1   持有 `Yaml.Field.product` 的优先级层
+
+@ 0 5 0 175e1d5b1abad87b0f8208d9a94d0695
++       `Yaml#selectDynamic`、`#applyDynamic`、`#update`、`#updateDynamic` 和 `Yaml.lens` given 都以 `Yaml is Dynamical` 为门控，因此拼错的成员名是编译错误，而不是一次无声的字段查找。
++       导入 `dynamicYaml` 可将其授予某个作用域，或把代码块包裹在 `dynamically[Yaml]:`（或针对所有格式的 `dynamically:`）中，仅在该处授予它。
+
+@ 0 1 0 09a65e1ca6cb0dd21e5eeeed7204b006
++ entry .detectables   根据内容的开头将其识别为 `application/yaml`，用于 `ypsiloid.http` 源集
+
+% 1 1 0 1eb0585e04bbab0e03b071a0560063d8
+
+@ 0 3 0 08ac0540b925b21808ade319289c6234
++       `%YAML` 指令和文档起始标记都是可选的，因此匹配只是可能，而非确定。
++       按名称导入：`import detectables.yamlDetectable`。
++   entry .yamlDetectable   `"application/yaml" is Detectable`：在空白之后以 `%YAML` 或 `---` 开头的内容
+
+@ 0 1 0 03f953b2ac644a2a06c18416051d043c
++ entry .equalities   比较两个 `Yaml` 值的另一种方式，是一个按名称导入的 given
+
+% 1 1 0 141a9dee69dfcc6b15af5792a4486eeb
+
+@ 0 4 0 19ced9c9b45a274310839e2ea78b3e56
++       不导入时，两个文档的值相等时它们就相等，无论映射条目的顺序如何，以 `Bcd` 保存的数字与以 `Long`
++       或 `Double` 保存的同一数字相等。
++   entry .representationalYamlEquality   按表示的 `Yaml is Discernible`：数字按其保存方式，映射的条目按顺序

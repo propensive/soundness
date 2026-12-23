@@ -1,98 +1,15 @@
 jiku 2 language
 
-@ 0 6 0 0f690672c90e2e350e0e72f8b5dbd793
-+     _Larceny_ czyni niepowodzenie kompilacji testowalnym. Kod opakowany w `demilitarize` jest
-+     kompilowany osobno, a błędy i ostrzeżenia, które w nim wystąpią, trafiają do programu jako
-+     `List[Subcompiler.Diagnostic]`, zamiast przerywać kompilację projektu. Test może wtedy sprawdzić, że
-+     niepoprawny literał, dodawanie kwot w różnych walutach albo niezadeklarowana relacja
-+     rzeczywiście się nie kompilują: gdy niezmienniki żyją w typach, niemożliwość jest funkcją,
-+     i właśnie tak się ją testuje.
-
-% 1 1 0 069eb2e239cbafe504b32f588e0cc286
-
-@ 0 7 0 049b286f48b6301a1a2332d14a5cc8b8
-+     Biblioteka jest wtyczką kompilatora i bez niej `demilitarize` nic nie robi: wtyczkę trzeba
-+     włączyć dla każdej kompilacji, której źródła jej używają, przekazując jej jar kompilatorowi
-+     jako `-Xplugin:<path to the larceny plugin jar>` (plik `plugin.properties` w jarze wskazuje
-+     `larceny.LarcenyPlugin`). Wtyczka jest publikowana jako samodzielny artefakt, a nie
-+     w zestawie Soundness, ponieważ jar `-Xplugin` musi deklarować dokładnie jedną wtyczkę; musi
-+     się ona też znaleźć na ścieżce klas kompilacji, gdyż `demilitarize` i `Subcompiler.Diagnostic` są
-+     zwykłymi symbolami. Własne moduły testowe Soundness dodają jedno i drugie.
-
-@ 0 10 0 1442b17ae31edbb006fef5640bd210f8
-+     Wtyczka działa po parsowaniu, a przed typowaniem. Dla każdej jednostki kompilacji
-+     zawierającej blok `demilitarize` kompiluje to samo źródło ponownie w podkompilacji, na tej
-+     samej ścieżce klas i z tymi samymi ustawieniami języka, prologiem (`-Yimports`,
-+     `-Yno-predef`), `-Ycc-new`, funkcjami `-Z`, `-preview`, flagami ostrzeżeń (`-deprecation`,
-+     `-feature`, `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`) i innymi wtyczkami, ale bez siebie
-+     samej. Komunikaty diagnostyczne, których punkt leży wewnątrz danego bloku, są przechwytywane
-+     i w głównej kompilacji zastępowane kodem konstruującym odpowiadające im wartości
-+     `Subcompiler.Diagnostic`; typowanie widzi wtedy tylko te konstrukcje, więc kompilacja się udaje,
-+     dopóki nic poza blokiem `demilitarize` nie jest błędne. `-Werror` celowo nie jest
-+     przekazywane dalej, więc ostrzeżenia są przechwytywane jako ostrzeżenia.
-
-@ 0 3 0 03a3795ef7632c5a0f30462ea7047b29
+@ 0 3 0 0d876bc48f92ffa6075875d28c769e78
 +     Biblioteka to jeden zbiór źródeł tylko dla JVM, `larceny.plugin`, zależny od kompilatora
-+     Scali i od niczego z Soundness. `Subcompiler` i `demilitarize` są eksportowane do modułu
-+     zbiorczego `soundness`.
++     Scali, a z Soundness – tylko od preludium `proscenium`. `Subcompiler`, `demilitarize`,
++     `procrastinate` i dwie klasy wtyczki są eksportowane do modułu zbiorczego `soundness`.
 
-% 0 1 0 0b55163e95ae438f1a3ca4f2defdd772
-
-@ 0 5 0 17a9f7939260c2f6148a16a987551332
-+ entry .demilitarize   kompiluje blok osobno i zwraca jego błędy i ostrzeżenia kompilacji jako wartości
-+     Wtyczka larceny przepisuje, przed typowaniem, `demilitarize(code)` na `List[Subcompiler.Diagnostic]`
-+     wszystkich komunikatów diagnostycznych, których punkt leży wewnątrz `code`, w kolejności,
-+     w jakiej zgłosił je kompilator. Kod kompilujący się bez problemów daje pustą listę. Sam blok
-+     nigdy nie jest typowany w głównej kompilacji, więc może zawierać wszystko, co da się
-+     sparsować.
-
-% 1 1 0 02e1f56fd1a86b38093ae380033b91fe
-
-@ 0 8 0 1bc49df4610e92ea11b60a03bd0693f3
-+       Nie do bezpośredniego użytku. Faza o nazwie `errorcap`, działająca po `parser`, a przed
-+       `typer`, która zbiera regiony wszystkich bloków `demilitarize` w jednostce, uruchamia
-+       `Subcompiler` na źródle jednostki i przepisuje każdy blok na konstrukcję przechwyconych
-+       w nim wartości `Subcompiler.Diagnostic`.
-+   entry .isLarceny   czy ścieżka `-Xplugin` (jar lub katalog) jest samą wtyczką larceny
-+       Odczytywane z pliku `plugin.properties` ścieżki; w ten sposób wtyczka wyłącza się z
-+       własnych podkompilacji, które w przeciwnym razie wywoływałyby się rekurencyjnie.
-+   entry #phaseName   nazwa fazy, `errorcap`
-
-@ 0 1 0 0bfa71df05ad5a2310231cf67eabd928
-+ entry .Subcompiler   podkompilacja, która kompiluje źródło, oraz komunikaty diagnostyczne, które zbiera
-
-@ 0 6 0 1a80a7afc5d3669c1c8dec2ee0dfee69
-+       Zawiera `Diagnostic`, wartość, którą `demilitarize` zwraca dla każdego przechwyconego
-+       komunikatu diagnostycznego. Reszta nie jest do bezpośredniego użytku: `.compile` kompiluje
-+       źródło świeżym kompilatorem, zbierając każdy komunikat diagnostyczny jako `Diagnostic`; gdy
-+       podano regiony, wymazuje każdy zawierający błąd i kompiluje ponownie, dopóki nie pojawią
-+       się nowe błędy, tak aby błąd jednego bloku nie mógł ukryć komunikatów innego.
-+   entry .Diagnostic   jeden komunikat diagnostyczny przechwycony przez `demilitarize`: jego przyczyna, treść, pozycja i waga
-
-@ 2 5 0 1e27b546d9305f1703cabafe7a72cd72
-+         Klasa case opisująca pojedynczy błąd, ostrzeżenie lub komunikat informacyjny kompilatora
-+         z wnętrza bloku `demilitarize`. `#reason` to własny identyfikator komunikatu kompilatora,
-+         jako `Diagnostic.Reason`, i to on jest najpewniejszym przedmiotem asercji; `#message` to
-+         jego pełna treść; `#focus` to tekst źródłowy, który obejmuje komunikat; a `#importance`
-+         mówi, czy jest to błąd, ostrzeżenie czy informacja.
-
-% 8 1 0 056621ad569363d100b68447b5322d3c
-
-% 9 1 0 1f596b2a402b07051e0f6f864ba2faf7
-
-% 10 1 0 169181bf272231a81329f1eefab1d25f
-
-% 11 1 0 1cd0f3f3479b1bea06a101518ce91ee5
-
-% 13 1 0 1843b47299d0ebb8003ffee9d71326c1
-
-% 14 1 0 136558b0aac610600ce29261fbb71221
-
-% 16 1 0 0b0bda972c2344510dcff6685740f8b5
-
-% 17 1 0 02ce87dd7ccecd9c0c307bf0ab18874f
-
-% 18 1 0 1071eb53657be8600461026d7eeb88b5
+@ 0 4 0 0bacf9026ae27458116e675682751583
++ entry .procrastinate   odracza kompilację bloku źródła do czasu wykonania, przez `Subcompiler`
++     Wtyczka przepisuje `procrastinate(code)` na wywołanie na `Subcompiler` niosące tekst
++     źródłowy bloku i ścieżkę klas, tak aby kod był kompilowany podczas działania programu,
++     a nie podczas jego budowania. Bez wtyczki zwraca swój argument.
 
 @ 19 0 0 1071eb53657be8600461026d7eeb88b5
 +           . map(_.message)
@@ -100,67 +17,15 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-% 21 1 0 0feb42fe85f8db02122e804f769db021
-
-@ 23 4 0 0d8183719f828c5b08152e5cbfacf99c
-+         Pozycje są brane ze źródła użytkownika nawet dla komunikatu diagnostycznego zgłoszonego
-+         wewnątrz rozwinięcia inline lub makra: wtyczka bierze najwęższą pozycję w jednostce
-+         kompilacji, która leży w obrębie miejsca wywołania, więc `#focus` to na przykład błędna
-+         wstawka w interpolatorze, a nie cały literał.
-
-% 27 1 0 0321dbb7af29b6bc0db4ed74f021c3bf
-
-% 28 1 0 111df1a787302934069e0da6ec39cd09
-
-@ 29 5 0 0a2a6214d92a32360a5527826caf3db3
-+     entry .apply   `Diagnostic` z liczby porządkowej przyczyny, treści, fokusu, początku, przesunięcia i poziomu wagi
-+         Postać, którą generuje wtyczka. Liczba porządkowa nowsza niż te, które zna
-+         `Subcompiler.Diagnostic.Reason`, staje się `NoExplanation`, a poziom spoza znanego
-+         zakresu staje się `Error`, tak aby komunikat diagnostyczny z nowszego kompilatora był
-+         nadal przechwytywany, a nie po cichu pomijany.
-+     entry .Importance   waga przechwyconego komunikatu diagnostycznego: `Info`, `Warning` lub `Error`
-
-% 34 1 0 1fc10daf7dbff3140f254db7aac0a980
-
-@ 35 5 0 08d8f1beddd3c7220b73f7cdfe3d58fa
+@ 0 5 0 0d80958c3d33bcfc1d6b8118ae08da45
 +           Wyliczenie, którego przypadki odzwierciedlają poziomy komunikatów diagnostycznych
 +           kompilatora Scali i są nazwane tak jak przypadki `anthology.Compiler.Importance`.
-+           Powtórzono je tutaj, ponieważ wtyczka nie zależy od niczego z Soundness.
++           Powtórzono je tutaj, ponieważ wtyczka nie zależy od niczego z Soundness powyżej
++           preludium `proscenium`.
 +       entry .apply   waga dla poziomu komunikatu diagnostycznego kompilatora, przy czym nieznany poziom jest traktowany jako `Error`
 +     entry .Reason   identyfikator kompilatora dla rodzaju komunikatu diagnostycznego, taki jak `TypeMismatch`
 
-% 40 1 0 0fa838fac32fe7501bc6e34eade7c0c7
-
-@ 41 7 0 061c1172ea3da8e500545cc859a3f4c9
-+           Wyliczenie z jednym przypadkiem dla każdego `ErrorMessageID` kompilatora Scali 3, w tej
-+           samej kolejności, tak aby przechwycony komunikat można było dopasować po rodzaju, a nie
-+           po brzmieniu jego treści: `TypeMismatch`, `NotAMember`, `MissingImplicitArgument`,
-+           `AmbiguousOverload`, `PatternMatchExhaustivity`, `MatchCaseUnreachable` i tak dalej.
-+           `NoExplanation` to przyczyna komunikatu bez konkretnego identyfikatora, co obejmuje
-+           każdy błąd zgłaszany przez makro przez `halt` i każde `compiletime.error`. Przypadki
-+           oznaczone w źródle jako _old_ to wycofane identyfikatory zachowane ze względu na pozycję.
-
-% 49 1 0 164c873aca61ddf80a6c3a3cd8030e8f
-
-% 50 1 0 024309ad0d0e93d70f6f112853a5274f
-
-% 51 1 0 06da836e0f8d77c61814466a76198462
-
-% 52 1 0 0f1d61abe8a701900171e6c2fc12891a
-
-% 54 1 0 1249594a461062ab051219301a3dd0b5
-
-% 55 1 0 15a0f976756d9f530185b09df155c158
-
-% 56 1 0 08f2c0fe50815671169c4db9ad205b90
-
-% 57 1 0 1d66cb4d9ac7c67914ac5bcedc305b73
-
-% 58 1 0 12d19a6d122aac8e17b5926fedba03ac
-
-% 59 1 0 087023a809411fe614989da0d3295907
-
-@ 60 0 0 087023a809411fe614989da0d3295907
+@ 1 0 0 1325124b3afc2ca70063c3f620bd5dcc
 +     entry .Id   ekstraktor dopasowujący `Diagnostic` po jego `Diagnostic.Reason`
 +         `case Subcompiler.Diagnostic.Id(reason) =>` wiąże przyczynę błędu; dopasowuje się
 +         zawsze. Wcześniej był to `CompileError.Id`, a jeszcze wcześniej osobny typ
@@ -176,19 +41,4 @@ jiku 2 language
 +     entry #error   czy komunikat diagnostyczny jest błędem
 +   entry .compile   kompiluje źródło i zwraca jego komunikaty diagnostyczne jako wartości `Diagnostic`
 
-@ 60 14 0 07efe97ab61536f81691c84297aa2124
-
-% 74 1 0 08f6157672dd9ed81983d5c8ed9a9b45
-
-@ 75 1 0 127694aec8aae49d0783ce1fd432f508
-+   entry .CustomReporter   reporter kompilatora, który zapisuje komunikaty diagnostyczne jako wartości `Diagnostic`
-
-% 76 1 0 0f75b0c20a8c2a6f0201c2996519b3de
-
-% 77 1 0 0d1fd868cec286e415079424fb08ba44
-
-@ 0 4 0 1f5b28c0d608cc2e1a656c6c1c415412
-+         Umieszcza każdy komunikat na najwęższej pozycji we własnym źródle jednostki kompilacji,
-+         która leży w obrębie miejsca wywołania użytkownika.
-+     entry #errors   komunikaty diagnostyczne zapisane do tej pory
-+     entry #doReport   zapisuje jeden komunikat diagnostyczny jako `Diagnostic`
+@ 0 14 0 10aef4cb595515c01e2c72abedecb228

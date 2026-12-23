@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 39 0 1ae0b1ab92f710c1081a40a1ee91b3eb
+@ 0 39 0 177a1cce59c29a8519ea9445d0181052
 + column  コード
 + column  理由
 + column  意味
@@ -31,7 +31,7 @@ jiku 2 language
 + row  `↯/s.123.1.23`  `LeaseFailed`  `Push.Force.Lease` によるプッシュで、リモートの参照が期待したものとは異なる値だった。  `↯/s.123.1.23 the Git operation could not be completed because the remote's refs/heads/main was expected to be 3f2a… but is 9c1d…`  フェッチし、考え直し、新しい期待値でプッシュする。
 + row  `↯/s.123.1.24`  `NoteNotFound`  ノートの参照に対して `content` が呼ばれたが、その名前空間ではコミットにノートが付いていない。  `↯/s.123.1.24 the Git operation could not be completed because no note was attached to the given object`  発生させる代わりに `Unset` を返す `note` を使う。
 + row  `↯/s.123.1.25`  `NoSuchConfig`  操作が必要とする設定キーが、git が探すどこにも設定されていない。典型的にはコミットのための `user.name` や `user.email` である。  `↯/s.123.1.25 the Git operation could not be completed because the configuration key user.email is not set`  `configure` で、あるいはグローバルな設定で設定する。
-+ row  `↯/s.123.1.26`  `InvalidConfig`  設定のキーまたは値が不正な形式である。たとえばセクションのないキーである。  `↯/s.123.1.26 the Git operation could not be completed because nosection is not a valid value for `  `section.name` または `section.subsection.name` の形のキーを使う。
++ row  `↯/s.123.1.26`  `InvalidConfig`  設定のキーまたは値が不正な形式である。たとえばセクションのないキーである。  `↯/s.123.1.26 the Git operation could not be completed because is not a valid value for nosection`  `section.name` または `section.subsection.name` の形のキーを使う。
 + row  `↯/s.123.1.27`  `BadSignature`  コミットまたはタグの署名が検証されなかった。  `↯/s.123.1.27 the Git operation could not be completed because the signature could not be verified: …`  署名者の鍵が信頼されていること、そしてオブジェクトが改変されていないことを確認する。
 + row  `↯/s.123.1.28`  `SigningFailed`  署名者が署名を生成できなかった。  `↯/s.123.1.28 the Git operation could not be completed because the object could not be signed: …`  署名の鍵と署名プログラムを確認する。
 + row  `↯/s.123.1.29`  `Unsupported`  使用中のバックエンドがその操作を実装していない。  `↯/s.123.1.29 the Git operation could not be completed because skipping is not supported by this backend`  もう一方のバックエンドか、別の操作を使う。

@@ -1,6 +1,6 @@
-# The dependants of a node
+# The dependents of a node
 
-A `Dag` stores each node's dependencies, and not its dependants. Finding what depends on a
+A `Dag` stores each node's dependencies, and not its dependents. Finding what depends on a
 node means reading every edge, and a query which costs that much does not compile until the
 cost is acknowledged, or the graph is put into a form which has the answer ready.
 
@@ -27,7 +27,7 @@ frame
       val dependants = dag.predecessors(2)
 frame
   label Or a frozen graph, which keeps both directions
-  highlight freeze  dependants are stored, so nothing is scanned
+  highlight freeze  dependents are stored, so nothing is scanned
   code
       import strategies.throwUnsafely
 

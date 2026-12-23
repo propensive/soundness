@@ -64,7 +64,7 @@ and completes with a result:
 ```scala
 supervise:
   val process = compiler(classpath)(Map(t"hello.scala" -> source), outputPath)
-  val result = process.complete()   // Compiler.Result.Success, Failure, or Crash
+  val result = process.complete()
 
   process.notices.each: notice =>
     report(notice.importance, notice.file, notice.message)
@@ -390,7 +390,7 @@ writes and another reads should be given one with `@SerialVersionUID`; within on
 serialization is unaffected. The classes and methods which reflection lists are those which
 were kept, and a generic signature may name a class which was not.
 
-Two things are beyond it. Code which is compiled at run time, by a staging compiler, needs the
+Two things are beyond it. Code which is compiled at runtime, by a staging compiler, needs the
 TASTy of everything it refers to, which a closed world does not hold, so the classes it uses
 must be pinned and their TASTy supplied apart. And the recompilation runs with one set of
 options for the whole classpath: Soundness's own, with those of the `Scalac` added, though

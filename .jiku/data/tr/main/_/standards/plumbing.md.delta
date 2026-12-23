@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 9 0 1e166b07c82aec1c025eb0f37427d165
++ column  Elle yazılan
++ column  Bunun yerine kullanın
++ row  `x.toString.tt`, bir `render(x): Text` ya da `name(x): Text` yardımcısı  `x.show` (`Showable`) ya da `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  çağrı noktasında `.tt`
++ row  `text.s.replace(…).nn.tt`, her `.s … .tt` gidiş dönüşü  gossamer'dan bir `Text` işlemi ya da yenisini ekleyin
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]` ya da `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  kapsamda bir `Codepage` ile `text.in[Data]`
++ row  bir kap üzerinde elle yazılmış bir `toList`/`toMap`  bir `Convertible` örneği, ardından `.to[List]`/`.to[Map]`
++ row  bir enum'un her yapıcısını başka bir enum'un bir yapıcısına eşleyen bir `match`  `Enumerable`/`Extractable` ya da kaynak türde bir metot
+
+@ 0 4 0 0ecccc65bc2502cc0ca15b334c25eb61
++ Model belirlenimci değildir. Sayım, savunulacak bir sayı değil, üzerinde çalışılacak bir sıralamadır;
++ boolean değerler, şaşırtıcı bir puan koda göre denetlenebilsin diye kaydedilir ve bir karar
++ tanımın özetiyle tutulur; böylece yeniden çalıştırma modele yalnızca değişmiş tanımları sorar
++ — ya da yönerge değiştikten sonra bir kez hepsini.

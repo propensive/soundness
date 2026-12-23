@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 5 0 0b4ffa7fbe9e204700650027392e5958
++ column  宣言されたレスポンス
++ column  エラー型
++ row  `404`、`400`、`429` のように名前を持つステータス  それにちなんで名付けられたもの。`Api.NotFound`、`Api.BadRequest`、`Api.TooManyRequests`
++ row  `4XX` の範囲  `Api.ClientError`
++ row  `5XX` の範囲  `Api.ServerError`
+
+@ 0 4 0 1d95c4e424af53051564d9139f79c022
++ これらの操作に対する `Api.Conflict` のように、仕様が宣言しないステータスのケースはコンパイルされない。
++ `call()` 自体は、宣言されたエラーを[型付きのエラー](errors.md)として発生させ、宣言された型ごとに一つの [戦術] を使う。それは `recover` や `mitigate` がケースごとに供給する。
++ 一つでも漏らしたハンドラは、それを名指しするコンパイルエラーになる。
+
+@ 0 3 0 156fd7e1292ea41910fe67e62801dc14
++ クッキーパラメーター、`callbacks`、`links`、`webhooks`、他の文書への参照は、モデルにその場所がある場合にはモデルに読み込まれるが、クライアントはそれに基づいて動作しない。
++ `multipart/form-data` の本文はまだ解釈されない。

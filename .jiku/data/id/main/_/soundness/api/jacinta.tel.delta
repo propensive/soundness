@@ -1,194 +1,274 @@
 jiku 2 language
 
-@ 0 7 0 084abd69a0e99f850c31206832f463d7
-+     Di luar konversi, pustaka ini menawarkan `JsonPointer` (path RFC 6901, ditulis dengan
-+     `jp"…"`), posisi sumber untuk setiap nilai ketika `parsing.trackPositions` berada dalam
-+     cakupan (`locate` dan `locateKey`), akses field dinamis (`json.name`) yang diizinkan oleh
-+     `dynamicAccess.dynamicJson` atau blok `dynamically[Json]`, lensa dan optik atas dokumen
-+     (`json.lens(_.a.b = …)`, dengan `Each` dan `Filter` dari paket `optics`), `Json.NumberMode` yang
-+     menentukan nasib angka yang terlalu panjang untuk `Long` atau `Double`, dan `Json.Provider`,
-+     yang membaca dokumen JSON Schema selagi kode dikompilasi dan menghasilkan rekaman bertipe
-+     dari JSON yang cocok.
-
-@ 0 14 0 18ae128b9efe969b15649a859c2527bd
+@ 0 16 0 0460dede459c78b11156ac82c2fb2ca1
 +     - `jacinta.core` — `Json` dan semua yang di atas; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
 +       interpolator `j"…"` dan `jp"…"`, serta paket-paket pilihan `formatting`, `numberModes`,
-+       `optionalityOptions`, `discriminables`, `dynamicAccess`, dan `conversions`. Dikompilasi
-+       untuk JVM, Scala.js, dan Scala Native.
++       `optionalityOptions`, `discriminables`, `dynamicAccess`, `conversions`,
++       `performanceTuning`, dan `equalities`.
++       Dikompilasi untuk JVM, Scala.js, dan Scala Native.
 +     - `jacinta.schema` — `JsonSchema`, dokumen JSON Schema yang diderivasi dari tipe Scala atau
 +       dibaca dari JSON; `verify`, yang memeriksa sebuah `Json` terhadap skema sebuah tipe dan
 +       mengembalikannya dengan tipe sehingga field-field-nya dapat ditelusuri dengan pemeriksaan
 +       waktu kompilasi; dan anotasi `@memo`.
-+     - `jacinta.http` — khusus JVM: paket `postables`, `servables`, dan `construables`, yang
++       Khusus JVM.
++     - `jacinta.http` — paket `postables`, `servables`, dan `construables`, yang
 +       mengirim `Json` sebagai body permintaan `application/json`, menyajikannya sebagai respons,
-+       dan membaca body JSON sebuah API sebagai `Json`.
++       dan membaca body JSON sebuah API sebagai `Json`, serta `detectables`, yang mengenalinya.
 +     - `jacinta.time` — paket `encodables`, `decodables`, dan `parsables`, yang membawa
 +       `Instant` dan `Duration` milik aviation sebagai bilangan bulat milidetik.
 +     - `jacinta.staged` — `InlinableStager`, mesin waktu kompilasi yang memungkinkan `Inlinable`
 +       tulisan pengguna dievaluasi saat parser hasil generasi di-splice; tidak ada isinya yang
 +       dipanggil secara manual.
 
-% 0 1 0 1c174a06f50eb4071ac26f5283fbc0a3
+@ 0 3 0 0cbcea99fca57cd4015c5dd8e10296d8
++     Hampir semuanya diekspor ke payung `soundness`, dan setiap paket pilihan di sini bergabung
++     dengan paket bernama sama di payung. Paket-paket pilihan memuat *given*, dan
++     `import soundness.*` tidak mengimpor given, sehingga masing-masing diimpor berdasarkan nama:
 
-@ 0 26 0 1257e4ec217f5de413a83b3f6931338d
-+     entry .apply   pemformatan dengan unit indentasi dan pilihan baris baru akhir yang diberikan
-+     entry #indent   unit spasi putih per tingkat penyarangan, atau `Unset` untuk output satu baris
-+     entry #trailingNewline   apakah baris baru mengikuti karakter penutup
-+   entry .JsonString   representasi pohon untuk string JSON: sebuah `String`
-+   entry .JsonNumber   representasi pohon untuk angka JSON: `Long`, `Double`, `Bcd` atau `Int` yang dikemas
-+       Angka hingga sekitar lima belas digit diurai menjadi `Long` atau `Double`; angka yang lebih
-+       panjang menjadi `Bcd` (setiap digit dipertahankan) di bawah `Json.NumberMode` bawaan. Bentuk
-+       `Int` adalah desimal berkode biner kecil yang *dikemas* hingga tujuh nibble, bukan
-+       bilangan bulat, dan itulah sebabnya `Json(int)` memperlebar `Int` menjadi `Long` alih-alih
-+       menyimpannya mentah.
-+   entry .JsonBoolean   representasi pohon untuk boolean JSON: sebuah `Boolean`
-+   entry .JsonNull   sentinel yang merepresentasikan `null` JSON di dalam pohon, beserta tipenya
-+       Objek tersendiri, bukan `null` JVM, sehingga `null` eksplisit dalam dokumen tetap terpisah
-+       dari nilai yang *tidak ada* (`Unset`), yaitu hasil dari kunci yang hilang;
-+       `Json.Ast.isNull` mengujinya.
-+   entry .JsonObject   representasi pohon untuk objek: `Array[Any]` beku berisi kunci dan nilai yang berselang-seling
-+   entry .JsonArray   representasi pohon untuk array: `Array[Any]`, `Array[Long]` atau `Array[Int]` yang beku
-+       Array heterogen adalah `Array[Any]`, diberi padding hingga panjangnya ganjil agar dapat
-+       dibedakan dari objek (yang selalu genap); array yang hanya berisi angka disimpan tanpa
-+       boxing sebagai `Long` atau `Int` BCD yang dikemas.
-+   entry .aggregable   membaca `Json` dari stream `Data`: given di balik `source.read[Json]`
-+       Instans `Aggregable by Data` yang mengurai sumber apa pun yang dialirkan — `Text`, `Data`,
-+       sebuah berkas, body respons — menjadi `Json`. Instans ini memerlukan `Tactic[Parse.Error]`,
-+       yang dimunculkan untuk input yang cacat dengan baris dan kolom kesalahannya, dan
-+       `PositionTracking`: dengan `parsing.trackPositions` dalam cakupan, posisi setiap nilai
-+       dicatat untuk `locate`; bawaannya tidak mencatat apa pun dan tidak membayar apa pun. Satu
-+       blok dalam memori diurai di tempat; sebuah stream diurai selagi tiba.
+@ 0 1 0 0b7c3862a3ab8cf10e35ce75e717f699
++     `Bcd`, `Inlinable`, `jsonSchematics`, dan `Parser` tidak diekspor, dan diimpor dari `jacinta`.
 
-@ 0 7 0 11deb900111295530d229cbf1567433d
-+         Predikat-predikatnya lebih halus daripada primitif-primitifnya: `.isLong` dan `.isDouble`
-+         membedakan dua representasi numerik, `.isBcd` dan `.isSmallBcd` dua representasi yang
-+         dikemas, dan `.isNumber` mencakup keempatnya. Accessor memunculkan
-+         `Json.Error(NotType(found, expected))` untuk node berjenis salah, dan `Absent` untuk node
-+         yang tidak ada. `Json.Ast` juga merupakan `Parse.Format` zephyrine, yang memberinya tipe
-+         `Position` dan `Issue` yang dibawa setiap galat penguraian. Parser tingkat rendah dalam
-+         `.parse` membangun pohon dari byte; pembacaan biasa melalui `read[Json]`.
+@ 0 6 0 090dcddbbee5f6a015d1abfb8f782494
++       **Menelusuri dan memperbarui.** `json(t"key")` dan `json(index)` memilih sebuah field atau
++       elemen (`#apply`). Dengan `dynamicAccess.dynamicJson` diimpor, sebuah field dibaca sebagai
++       anggota, `json.name`, dan diatur dengan `json.name = value` atau dihapus dengan
++       `json.name = Unset` (`#selectDynamic`, `#updateDynamic`); dokumen yang telah di-`verify`
++       terhadap sebuah tipe menelusuri field-field-nya dengan pemeriksaan waktu kompilasi dan
++       tidak memerlukan impor semacam itu. Pembaruan yang lebih dalam ditulis dengan
++       `json.lens(_.a.b = …)` dari paket `optics`.
 
-@ 0 24 0 0e20afccdb1e5606069605c813290281
-+     entry .name   nama format itu, `JSON`
-+     entry .apply   membungkus nilai mentah yang sudah berada dalam representasi pohon sebagai `Ast`
-+     entry .obj   node objek dari array kunci dan nilai yang paralel, atau kunci dan nilai sebuah node objek
-+         Dua overload. `Json.Ast.obj(keys, values)` membangun node objek dari array-array yang
-+         paralel; ekstensi `node.obj` mengembalikan kunci dan nilai sebuah objek sebagai dua array
-+         paralel, dengan memunculkan `Json.Error` untuk jenis lain apa pun. Ekstensi itu
-+         mematerialisasi dua array baru; pilihlah `.objectKey` dan `.objectValue` untuk beberapa
-+         entri saja.
-+     entry .arr   node array dari elemen-elemennya
-+     entry .bcdArr   array angka dalam bentuk BCD `Long` yang dikemas
-+     entry .smallBcdArr   array angka dalam bentuk BCD `Int` yang dikemas
-+     entry .arrayPad   sentinel yang memberi padding pada array berpanjang genap agar dapat dibedakan dari objek
-+         Tidak pernah menjadi bagian dari isi array yang terlihat; `.arrayLength` mengecualikannya.
-+     entry .parse   mengurai pohon dari `Data` atau dari iterator berisi blok-blok `Data`
-+         Empat overload, masing-masing menerima `Json.NumberMode` dalam cakupan dan memunculkan
-+         `Parse.Error`: atas satu `Data` atau `Iterator[Data]` yang dikonsumsi, masing-masing
-+         dengan atau tanpa `holes`, yang menerima penanda lubang interpolator `j"…"`. Mesin di
-+         balik `read[Json]`; pembacaan publik melalui instans-instans `Aggregable`.
-+     entry .parserAggregable   membaca `Json.Ast` polos dari stream `Data`, memunculkan `Parse.Error`
-+     entry .showable   menampilkan node sebagai teks JSON dalam `Json.Formatting` dalam cakupan
-+         Serializer tunggal: `Json.showable` dan `Json.emit` keduanya melaluinya. Angka ditulis
-+         langsung dari nibble-nibble BCD-nya, sehingga setiap digit yang dilihat parser
-+         dipertahankan.
-+     entry .inspectable   tampilan debug sebuah node: teks ringkasnya, ditandai `ᵃˢᵗ`
-+         Membedakan node polos dari dokumen `Json` yang membungkusnya.
-+     entry .Out   penulis tempat `Json.Printable` atau serializer menulis: teks, atau byte UTF-8
+@ 0 20 0 10a245f6a9e4cf5e06e44c6e494d0299
++   entry .interpolator   makro di balik `j"…"`: literal JSON yang diperiksa saat dikompilasi, dengan lubang bertipe
++       Instans `Interpolable` untuk `Json`. Literal diurai pada waktu kompilasi, dan galat
++       sintaksis dilaporkan pada karakter yang bermasalah. Lubang `$x` menyubstitusikan nilai apa
++       pun yang `Encodable in Json`; `$xs*` di dalam array men-splice setiap elemen sebuah koleksi
++       (sebuah `Iterable`, atau literal `List(…)` ber-brand); lubang `$map` di antara field-field
++       sebuah objek menggabungkan `Map[Text, Json]` ke dalam objek itu. Lihat `jacinta.j`.
++   entry .extrapolator   makro di balik `case j"…" =>`: pola JSON yang mengikat lubang-lubangnya
++       Instans `Extrapolable` untuk `Json`. Dalam sebuah `match`, `case j"""{"a": $a}"""` cocok
++       dengan objek yang memiliki kunci-kunci literal itu dan mengikat setiap lubang ke `Json`
++       yang ditemukan di sana; pola array dicocokkan berdasarkan panjang, dan `$rest*` di akhir
++       mengikat elemen-elemen sisanya sebagai array `Json`. Dokumen berbentuk lain menolak case
++       itu.
++   entry .jsonEncodableInText   dokumen sebagai `Text` ringkas, apa pun pemformatan dalam cakupan
++       Instans `Encodable in Text`, `json.encode`: selalu ringkas, sehingga field `Json` yang
++       ditulis di dalam format lain tetap satu baris.
++   entry .embeddable   sumber daya JSON yang disematkan sebagai kode yang membangun nilainya: `resource.embed[T in Json]`
++   entry .discriminatedUnion   `Discriminable` yang memberi tag pada varian dengan sebuah field bernama tertentu
++       `Json.discriminatedUnion[Shape](t"type")` adalah `Json.DiscriminantField` di bawah kunci
++       `type`: bentuk `{"radius":1.0,"type":"Circle"}`. `jsonByTypeDiscriminable` dan
++       `jsonByKindDiscriminable` dari paket `discriminables` adalah ini untuk `type` dan `kind`.
++   entry .Encodable   typeclass yang mengubah nilai menjadi `Json`, dengan membawa bentuk yang dihasilkannya
 
-@ 0 11 0 198d071688edc9d713a2c537e205c3fb
-+           `Parse.Format.Position` milik JSON: `#line` dan `#column` berbasis 1; `#span` adalah rentang
-+           berbasis 0. `Parse.Error` membawa satu posisi untuk kesalahannya, dan
-+           `json.locate(pointer)` mengembalikan satu posisi untuk nilai dalam dokumen yang
-+           dilacak, yang mencakup seluruh nilai.
-+       entry #line   baris berbasis 1
-+       entry #column   kolom berbasis 1
-+       entry #offset   offset karakter dari awal input, jika diketahui
-+       entry #length   panjang teks nilai itu, jika diketahui
-+       entry #describe   posisi sebagai teks: `line 2, column 3`
-+       entry #span   rentang berbasis 0 dari nilai itu
-+     entry .Issue   apa yang dapat salah pada teks JSON: alasan-alasan yang dibawa `Parse.Error`
-+         Setiap case memiliki pesan, melalui `#describe`: `EmptyInput` (_the input was empty_),
+@ 0 53 0 010925502bb959f208a6d220b57b6b0c
++     entry .apply   parser dari sebuah bentuk dan fungsi atas `Json.Reader`
++         `Json.Parsable(Morphology.Str)(reader => Celsius(reader.string()))`. Reader membawa
++         `Tactic[Parse.Error]`-nya sendiri, sehingga body tidak memerlukan kosakata galat: token
++         yang cacat atau salah tipe membatalkan pembacaan melalui taktik ambien pemanggilan baca.
++     entry .derived   parser langsung hasil derivasi wisteria untuk case class atau sum, sebagai opt-in satu baris
++         `given T is Json.Parsable = Json.Parsable.derived`. Field dibaca melalui rantai cadangan
++         `Json.Field`, sehingga rekaman bersarang juga diurai secara langsung; `Discriminable in
++         Json` milik sebuah sum memilih dispatch tingkat token.
++     entry .staged   parser monomorfik yang dibangkitkan pada waktu kompilasi, tanpa mesin interpretatif pada waktu eksekusi
++         Padanan staged dari `.derived`, dengan semantik yang identik: case class diurai melalui
++         slot lokal bertipe dan dispatch kunci berbasis literal yang dikemas, dan sum sealed
++         men-dispatch tag-nya melalui rantai perbandingan ke parser per varian. Sum staged
++         memerlukan `Discriminable` yang didiskriminasi oleh field (`jsonByKindDiscriminable` atau
++         `DiscriminantField` lain); bentuk lain gagal saat konstruksi instans. Kelas lokal metode,
++         case class ber-currying, varian singleton dan sum generik tetap memakai `.derived`.
++     entry .fromDecodable   parser yang mematerialisasi satu nilai dan menyerahkannya ke `Json.Decodable`
++         Jembatan universal dari pohon: tipe field yang hanya memiliki `Json.Decodable` diurai
++         melalui ini, dan inilah pintu darurat satu baris ketika decoder kustom harus mengalahkan
++         parser langsung turunan: `given T is Json.Parsable = Json.Parsable.fromDecodable(…)`.
++     entry .fromField   `Json.Parsable` nominal di atas `Json.Parsing` apa pun
++     entry .declared   parser yang dibangkitkan sebuah tipe dengan `derives Json.Direct`
++         Given yang membaca `Json.Direct[T]` dalam cakupan — anggota objek pendamping yang
++         dibangkitkan `derives Json.Direct` — sebagai `Json.Parsable` milik `T`.
++     entry .Direct   kelas dasar parser yang dibangkitkan
++         Kode yang dibangkitkan menerima reader sebagai pembawa netral dan kapabilitasnya
++         ditegaskan di tepi ini; parser yang dibangkitkan mengimplementasikan `parseCarrier`.
++         Bukan untuk kode tulisan tangan.
++     entry .parseField   memanggil parser sebuah field dari kode yang dibangkitkan
++         Titik dukungan untuk parser yang dibangkitkan, yang di-splice ke modul pengguna dan
++         hanya boleh merujuk anggota publik; bukan untuk kode tulisan tangan.
++     entry .absentField   nilai tidak ada sebuah field, dari kode yang dibangkitkan
++     entry .optionality   parser `Optional[T]` di atas parser `T`, dengan menerapkan kebijakan `optionalityOptions`
++         `null` dalam transmisi dan kunci yang tidak ada sama-sama dibaca sebagai `Unset` kecuali
++         kebijakan `Nullity` atau `Absence` dalam cakupan bersifat ketat; di bawah `Fault` yang
++         longgar, nilai berjenis salah dilewati secara utuh dan dibaca sebagai `Unset`.
++     entry .boxed   parser `Option[T]` di atas parser `T`, seperti `.optionality` dengan hasil `None`
++     entry .iterable   parser untuk koleksi `Iterable` apa pun di atas parser elemen
++         Setiap elemen diurai pada `Json.Focus`-nya sendiri ketika sebuah `Foci` aktif, sehingga
++         setiap elemen yang buruk terakumulasi; bawaan yang inert tidak membayar apa pun.
++     entry .dictionary   parser `Map[K, V]` di atas parser nilai, dengan mendekode setiap kunci dari teks
++     entry .discriminantField   field tag dari sum yang didiskriminasi oleh field, untuk parser staged
++         Panik untuk `Discriminable` yang bukan `Json.DiscriminantField`, karena sum staged tidak
++         memiliki satu langkah pemindaian-ke-depan untuk bentuk-bentuk lainnya.
++     entry .wireKeys   kunci-kunci transmisi sebuah product, dengan penggantian nama `@name` diterapkan
++         Titik dukungan untuk parser staged.
++     entry .missing   memunculkan `Json.Error(Absent)` untuk field wajib yang kuncinya tidak ada dalam transmisi
++     entry .focusing   menjalankan pembacaan field pada `Json.Focus`-nya, dihilangkan saat kompilasi ketika tidak ada `Foci` yang aktif
++     entry .assemble   mengonstruksi product secara posisional dari buffer nilai yang terisi, melalui `Mirror`-nya
++     entry .product   mesin parser product turunan: loop penguraian yang men-dispatch kunci ke parser-parser field
++         Menerima thunk berisi tripel `(wire key, parser, declared default)` dan konstruktor atas
++         buffer yang terisi, lalu membaca objek melalui dispatch `Json.KeyTable`, melewati kunci
++         yang tidak dikenal, mengisi kunci yang tidak ada dari nilai bawaan, dan mengakumulasi
++         setiap field wajib yang hilang pada fokusnya begitu objek selesai dikonsumsi.
++   entry .Parsing   apa yang dimiliki bersama oleh `Json.Parsable` dan `Json.Field`: parser token dengan sebuah bentuk
 
-@ 2 1 0 01809f8c7ab21c4e027f79ed78853e49
-+   entry .NumberMode   apa yang terjadi pada angka JSON yang terlalu panjang untuk jalur cepat parser
+@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
++         Typeclass yang di-resolve derivasi product per field: `Json.Field(parsing)` mengadaptasi
++         `Json.Parsing` apa pun (`.apply`). Instans-instansnya adalah `.fieldOptional`,
++         `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` dan `.fieldMap`
++         untuk kasus per elemen, dan `.field`, cadangan universal, sehingga product bersarang
++         diurai secara langsung bahkan ketika hanya tipe terluar yang memilih opt-in. Sengaja
++         tidak dibuat sebagai subtipe `Json.Parsable`, dan tidak untuk dipakai di luar penulisan
++         parser field.
++     entry .apply   mengadaptasi `Json.Parsing` sebagai parser field
++   entry .booleanParsable   membaca boolean JSON secara langsung
++   entry .doubleParsable   membaca angka JSON secara langsung sebagai `Double`
++   entry .floatParsable   membaca angka JSON secara langsung sebagai `Float`
++   entry .longParsable   membaca angka JSON secara langsung sebagai `Long`
++   entry .intParsable   membaca angka JSON secara langsung sebagai `Int`
++   entry .textParsable   membaca string JSON secara langsung sebagai `Text`
++   entry .stringParsable   membaca string JSON secara langsung sebagai `String`
++   entry .jsonParsable   membaca satu nilai utuh sebagai `Json`, hanya mematerialisasi nilai itu
++   entry .optionParsable   `Option[T]` diurai secara langsung ketika `T` telah memilih opt-in
++   entry .arrayParsable   koleksi `Iterable` apa pun diurai secara langsung ketika elemennya telah memilih opt-in
++   entry .listParsable   `List[T]` diurai secara langsung ketika `T` telah memilih opt-in
++   entry .setParsable   `Set[T]` diurai secara langsung ketika `T` telah memilih opt-in
++   entry .seriesParsable   `Sequence[T]` diurai secara langsung ketika `T` telah memilih opt-in
++   entry .mapParsable   `Map[K, V]` diurai secara langsung ketika `V` telah memilih opt-in
++   entry .aggregableDerived   `import codecs.derived`: membaca melalui pohon bahkan ketika parser langsung tersedia
++   entry .readableDerived   `import codecs.derived`: pembacaan seluruh `Data` melalui pohon
++   entry .encodableOverDerived   `import codecs.derived`: menulis melalui pohon bahkan ketika pencetak tersedia
++   entry .aggregableStrict   `import codecs.strict`: membaca secara langsung, atau gagal dikompilasi
++       Bersama `.aggregableStrictFailure`, sepasang: tipe yang memiliki `Json.Parsable` dibaca
++       secara langsung, dan tipe yang tidak memilikinya merupakan galat kompilasi yang menyebutkan
++       tipe itu, sedangkan `codecs.direct` akan kembali ke pohon.
++   entry .encodableOverStrict   `import codecs.strict`: menulis secara langsung, atau gagal dikompilasi
++   entry .Printable   typeclass yang menulis teks JSON ringkas sebuah nilai langsung ke penulis, tanpa pohon
 
-% 3 1 0 166f97b7d3b091e1038c0aa09d53c1f3
+@ 0 1 0 1577b821f246487b1d3c37777ca4fd11
++   entry .Tuning   apakah parser menelusuri sisa string panjang dengan vektor: `Scalar` atau `Simd`
 
-@ 4 3 0 0f1cfd4216240b7e14640f3f383605c6
-+         Angka hingga sekitar lima belas digit didekode secara identik apa pun modenya, sebagai
-+         `Long` atau `Double`. Mode menentukan sisanya, dan merupakan given yang dipilih dengan
-+         mengimpor salah satu dari paket `numberModes` berdasarkan nama; `.default` adalah `Full`.
+% 1 1 0 1f5586b851ffd50b104d3f9bfde724b2
 
-@ 8 8 0 106572d0b53ec5ac08f15afd55292a4a
-+         `Full` mempertahankan setiap digit, mengakumulasinya sebagai desimal berkode biner
-+         (`Bcd`) dengan biaya satu alokasi untuk angka itu: inilah bawaannya, karena kehilangan
-+         digit tanpa suara adalah hal yang salah untuk dilakukan secara bawaan. `Double` membuang
-+         kelebihannya dan menghitung `Double` IEEE-754 dari digit-digit awal — seperti yang
-+         dilakukan Jawn, Circe, Jsoniter, dan Jackson — untuk perbandingan throughput yang setara,
-+         atau data yang diketahui berada dalam jangkauan double. `Bcd` juga membuang kelebihannya
-+         tetapi mengeluarkan akumulator terkemas mentah sebagai `Long` tanpa alokasi sama sekali:
-+         `Long` itu membawa nibble BCD alih-alih nilai angkanya, sehingga angka-angka tersebut harus
-+         diperlakukan sebagai opaque.
+@ 0 6 0 06dedcb713d3e58501248354804bd82e
++         64 byte pertama sebuah string selalu ditelusuri satu word demi satu word. Di bawah
++         `Simd`, sisa string yang lebih panjang ditelusuri dengan instruksi vektor, yang lebih
++         cepat bila string mencapai ratusan byte dan sedikit lebih lambat bila tidak; hasilnya
++         sama saja dengan cara mana pun. `.default` adalah `Scalar`, dan
++         `performanceTuning.simdJsonParsing` memilih `Simd`.
++     entry .default   tuning dalam cakupan bila tidak ada yang diimpor: `Scalar`
 
-% 17 1 0 0c91f08959419621012ec6ba64f070f6
+! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
+@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
++ entry .Json1   mixin yang memuat given jalur langsung dari objek pendamping `Json`
 
-% 18 1 0 00f04535b878ffe500e12bc7492a0a2b
+@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
++       Tidak untuk digunakan secara langsung: satu lapisan dari rantai prioritas given milik
++       `object Json`, di atas `Json3`. Memuat `decodable`, `encodable`, `optional`,
++       `optionalEncodable`, `bytes`, instans-instans `field…`, `optionalParsable`,
++       `encodableOver`, `encodableOverData`, `aggregableDirect`, dan ketiga objek derivasi, yang
++       didokumentasikan di bawah; `object Json` mewarisinya.
++   entry #optionalEncodable   mengodekan `Optional[T]`: `Unset` dikodekan sebagai tidak ada, sehingga objek menghilangkan field itu
++   entry #optional   mendekode field `Optional[T]`: tidak ada atau `null` terbaca sebagai `Unset`, menurut kebijakan dalam cakupan
++       Kunci yang tidak ada terbaca sebagai `Unset`, `null` eksplisit terbaca sebagai `Unset`, dan
++       nilai yang ditolak dekoder di dalamnya memunculkan galat. Masing-masing adalah kebijakan,
++       dibaca dari sebuah given saat resolusi: `Decodable.Absence in Json`,
++       `Decodable.Nullity in Json`, dan `Decodable.Fault in Json`, yang bawaannya adalah ketiga
++       perilaku itu, dan yang alternatifnya adalah `strictJsonAbsence` (ketiadaan memunculkan
++       `Absent`), `strictJsonNulls` (`null` diserahkan kepada dekoder di dalamnya), dan
++       `lenientJsonFaults` (nilai yang ditolak terbaca sebagai `Unset`, di bawah `tolerate` milik
++       taktik ambien, sehingga tidak ada yang terakumulasi) dari paket `optionalityOptions`.
++   entry #memory   mendekode angka JSON menjadi `Memory`, sebuah jumlah byte
++   entry #fieldOptional   membaca field `Optional[T]` secara langsung, menurut kebijakan `optionalityOptions` dalam cakupan
++   entry #fieldOption   membaca field `Option[T]` secara langsung
++   entry #fieldArray   membaca field koleksi `Iterable` apa pun secara langsung, dengan `Factory` dalam cakupan
++   entry #fieldList   membaca field `List[T]` secara langsung
++   entry #fieldSet   membaca field `Set[T]` secara langsung
++   entry #fieldSequence   membaca field `Sequence[T]` secara langsung
++   entry #fieldMap   membaca field `Map[K, V]` secara langsung, mendekode setiap kunci dari teks
++   entry #optionalParsable   `Optional[T]` diurai secara langsung jika `T` telah memilih ikut serta
++   entry #encodableOver   `value.in[Text over Json]`: teks JSON dari sebuah nilai, melalui pohon
++       Cerminan sisi tulis dari `read[T in Json]`: mengodekan ke `Json` dan menampilkannya dalam
++       `Json.Formatting` dalam cakupan, seperti yang dilakukan `show`. Dikalahkan oleh
++       `.encodableOverPrinted` di mana pun `Json.Printable` ada dan formatnya ringkas.
++   entry #encodableOverData   `value.in[Data over Json]`: teks yang sama sebagai byte, dalam `Codepage` dalam cakupan
++   entry #aggregableDirect   `read[T in Json]` melalui pohon: urai seluruh input, lalu dekode
++       Jalur baca untuk tipe yang memiliki `Json.Decodable` tetapi tidak memiliki
++       `Json.Parsable`: input diurai menjadi `Json` dan didekode dengan `as[T]`. Memerlukan
++       `Tactic[Parse.Error]`, `Tactic[Json.Error]`, dan `PositionTracking`.
++       `.aggregableParsed` menang kapan pun tipe itu memiliki `Json.Parsable`.
++   entry #decodable   `Json.Decodable` universal: `Json` itu sendiri, codec teks, atau derivasi dari bentuk tipe
++       `[value] => value is Json.Decodable`: sebuah nilai adalah `Json` itu sendiri; atau memiliki
++       `Decodable in Text`, dalam hal itu string JSON didekode melaluinya; atau merupakan case
++       class, enumerasi, atau hierarki sealed, yang diderivasi oleh `.DecodableDerivation`.
++       `Json.Decodable` yang ditulis tangan di objek pendamping tipe itu mengalahkannya.
++   entry #encodable   `Json.Encodable` universal: codec teks, atau derivasi dari bentuk tipe
++       `[value] => value is Json.Encodable`. Tipe yang memiliki `Encodable in Text` dikodekan
++       sebagai string JSON; case class dikodekan sebagai objek berisi field-field-nya (diganti
++       namanya oleh `@name` atau `@name[Json]`, field `Optional`/`Option` dihilangkan jika tidak
++       ada); enumerasi atau hierarki sealed dikodekan sebagai variannya, diberi tag oleh
++       `Discriminable in Json` dalam cakupan. Instans yang ditulis tangan di objek pendamping
++       tipe itu mengalahkannya.
++   entry #DecodableDerivation   menderivasi `Json.Decodable` untuk case class atau tipe sum, melalui wisteria
 
-% 19 1 0 05855192b29249981374ec2de4ef0f41
+@ 0 1 0 1965baa1c6409e5e128be5a7a96db53d
++ entry .performanceTuning   kedua `Json.Tuning`, masing-masing given yang diimpor berdasarkan nama
 
-% 20 1 0 1166fddcb0d3d9a70082f73104222e09
+% 1 1 0 1fbda552a2f63e5119f76dd69584b113
 
-% 21 1 0 10709448be7f3f6408012e5cc2248257
+@ 0 4 0 10b468d63ea928d81e40732bb1ede8ef
++       Apakah parser menelusuri sisa string panjang dengan vektor: lihat `Json.Tuning`. Tanpa
++       impor, bawaannya adalah `Scalar`.
++   entry .simdJsonParsing   `Json.Tuning.Simd`: sisa string panjang ditelusuri dengan vektor
++   entry .scalarJsonParsing   `Json.Tuning.Scalar`, bawaannya: memulihkannya di tempat `simdJsonParsing` diimpor
 
-% 22 1 0 0118f225439e42fe1b1acc63036c2783
+@ 0 1 0 051faaa658b949e9015affafcc566003
++ entry .equalities   cara lain membandingkan dua nilai `Json`, sebuah given yang diimpor berdasarkan nama
 
-% 24 1 0 1101cc5f7903719201b25fc5585dbe86
+% 1 1 0 16ef6cb05efce6a9008a366544fc6c0d
 
-% 25 1 0 1b6fdaf46b16a0fe0110a0d11f7ae6e6
+@ 0 3 0 08544941b1cd23880d1432048c2588c7
++       Tanpa impor, dua dokumen sama bila nilainya sama, apa pun urutan kuncinya dan bagaimana
++       pun sebuah bilangan dituliskan.
++   entry .representationalJsonEquality   `Json is Discernible` berdasarkan representasi: bilangan sebagaimana disimpan, kunci objek sesuai urutannya
 
-% 26 1 0 0a4a1dcf920c059e06045cf1b12d9b49
+@ 0 1 0 1a44eb1b735f3f96025b09c76ca22f74
++ entry .postables   mengirim `Json` sebagai body permintaan `application/json`
 
-% 27 1 0 1a1a23dbd8393cf80eade42d32b5f8a0
+@ 0 1 0 08a91109adea52ee14e20b466a0a5516
++ entry .servables   menyajikan `Json` sebagai body respons `application/json`
 
-% 28 1 0 0f30ce2b3208e78c07141c51bcd4ae72
+@ 0 1 0 0534e318e121d21400ffdfff372e3177
++ entry .construables   membaca body API bertipe media `application/json` sebagai `Json`
 
-% 29 1 0 174708881f1597f2011ae43999130312
+@ 0 1 0 044ee82af415b40a1cb09f90ac78c41e
++ entry .detectables   mengenali konten sebagai `application/json` dari cara konten itu dibuka
 
-% 31 1 0 1c5578ab4f4122671108a9ac643dec57
+@ 0 3 0 016bec06be1bf3d61aa9d836a64f42df
++       `jacinta.http`. JSON tidak mencadangkan signature apa pun, sehingga sebuah kecocokan
++       bersifat masuk akal alih-alih pasti.
++   entry .jsonDetectable   `"application/json" is Detectable`: konten yang byte pertamanya setelah whitespace adalah `{` atau `[`
++       Dokumen yang berupa string, bilangan, atau literal polos tidak dikenali.
 
-% 32 1 0 0582cdea25e759721cfeb83781878f29
+@ 0 1 0 1b1184b415bfd3831b6d71e749d9c5dd
++ entry .InlinableStager   kompiler staging waktu kompilasi di balik `Inlinable.parsable`
 
-% 33 1 0 1c41cf6a8e19f65a0a6c6b41122e6ac3
+@ 0 1 0 1f61abe94157ad5a1e28de95b37c1843
++ entry .Inlinable   generator kode waktu kompilasi untuk parser dan printer JSON satu tipe, yang disusun menjadi satu parser datar
 
-% 34 1 0 082e4dafc9b080e7046b724fe54f13c5
+% 0 1 0 19e2fbf3bc6634f70c5c5ed51d56cd44
 
-@ 35 1 0 0ed6811fa57ce48b1173dcf5183bfc25
-+     entry .default   mode dalam cakupan jika tidak ada yang diimpor: `Full`
-
-@ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5
-+ entry .Bcd   desimal berkode biner milik hypotenuse, diekspor di sini: bentuk eksak dari angka JSON yang panjang
-+     `export hypotenuse.Bcd`. Angka dengan digit lebih banyak daripada yang dapat ditampung
-+     `Long` atau `Double` diurai menjadi `Bcd` di bawah `Json.NumberMode` bawaan, dan `Json.Ast.bcd`
-+     membaca angka apa pun dalam bentuk itu. Halamannya sendiri ada di paket `hypotenuse`.
-
-@ 0 1 0 1765879ee665c91f14ec2d98769f6625
-+ entry .numberModes   ketiga `Json.NumberMode`, masing-masing sebuah given yang diimpor berdasarkan nama
-
-@ 0 5 0 16a9482e1f6cf6a807d7574fcc70f5ea
-+       Cara angka yang terlalu panjang untuk `Long` atau `Double` diurai: lihat `Json.NumberMode`.
-+       Tanpa impor, bawaannya adalah `fullNumberMode`.
-+   entry .fullNumberMode   setiap digit dipertahankan sebagai `Bcd`; bawaannya
-+   entry .doubleNumberMode   digit-digit awal sebagai `Double`, seperti yang dilakukan Jackson dan Circe
-+   entry .bcdNumberMode   akumulator terkemas mentah sebagai `Long` opaque, tanpa alokasi
-
-@ 0 7 0 09cee1f4520e46681bc769fdcdea1850
-+       Apa yang dihasilkannya adalah `Json.Ast`: sebuah `String`, `Long`, `Double`, `Bcd` (untuk
-+       angka lebih dari lima belas digit, sebagaimana ditentukan `Json.NumberMode` dalam cakupan),
-+       `true`/`false`, `Json.JsonNull`, `Array[Any]` untuk objek atau array campuran, dan
-+       `Array[Int]` atau `Array[Long]` terkemas untuk array yang hanya berisi angka kecil, yang
-+       didekode menjadi nilai yang sama dengan bentuk boxed tetapi hanya berbiaya satu alokasi.
-+       Kunci objek hingga enam belas byte ASCII di-intern melalui cache per thread, sehingga
-+       bentuk rekaman yang berulang di berbagai dokumen menggunakan ulang string kuncinya.
-
-% 0 1 0 1efa772a329f60af05dcc3c855f4b29f
+@ 0 9 0 0bfb991658d941f0061b2a3d466ac790
++ entry .verify   memeriksa dokumen terhadap skema sebuah tipe dan memberinya tipe ulang, agar field-nya dapat ditelusuri dengan pemeriksaan saat kompilasi
++     Ekstensi pada `Json`. `json.verify[T]` mereifikasi skema yang dideklarasikan oleh
++     `Json.Decodable` milik `T` (melalui `JsonSchema.reify` dari `shape()`-nya), menelusuri
++     dokumen terhadapnya, dan jika berhasil mengembalikan dokumen yang sama dengan tipe
++     `Json of T from T`: sebuah `Json` yang `Topic` phantom-nya adalah posisi di dalam skema dan
++     yang `Origin`-nya adalah akar. Pada ketidakcocokan pertama ia memunculkan `Json.Error` —
++     `Reason.NotType` untuk nilai berjenis salah, `Reason.Absent` untuk field wajib yang tidak
++     dimiliki dokumen — sehingga ia memerlukan `Tactic[Json.Error]`, dan
++     `safely(json.verify[T])` adalah `Unset` untuk dokumen yang tidak sesuai.

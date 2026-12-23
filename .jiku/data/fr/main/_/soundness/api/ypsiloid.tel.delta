@@ -1,30 +1,72 @@
 jiku 2 language
 
-@ 0 4 0 16795fe196f0eaf01abdc4155063c57c
-+       detail
-+           La `Parse.Format.Position` d'une analyse YAML, portée par chaque `Parse.Error` et renvoyée par
-+           `locate`. `line` et `column` sont numérotées à partir de 1 comme les affiche un
-+           éditeur ; `span` est l'intervalle, numéroté à partir de 0, que met en évidence un
-+           diagnostic. `describe` rend `line 2, column 10`.
+@ 0 7 0 0b660b6d6e8875dd1ce02d556a8d1f8f
++     - `ypsiloid.core` — `Yaml` et tout ce qu'il contient, `YamlPath`, les interpolateurs `y"…"`
++       et `yp"…"`, et les packages de choix `formatting`, `optionalityOptions`,
++       `discriminables`, `dynamicAccess`, `conversions` et `equalities`. Se compile pour la JVM,
++       Scala.js et Scala Native.
++     - `ypsiloid.http` — les givens `postables`, `servables` et `construables` qui permettent à
++       un `Yaml` de circuler comme corps de requête ou de réponse `application/yaml`, et
++       `detectables`, qui en reconnaît un.
 
-@ 0 19 0 04bc3fe8cfb3ef8112ede5372c6423e7
+@ 0 3 0 0adcf53ded8c13fe02289b721ed18c79
++       Un document est une valeur : chaque mise à jour (`#update`, `#updateDynamic`, une `lens`) construit
++       un nouveau `Yaml` et laisse l'ancien tel qu'il était. Deux documents sont égaux lorsque leurs valeurs
++       le sont, quel que soit l'ordre des entrées d'un mapping et quelles que soient leurs positions.
+
+@ 0 1 0 042318ac665beadf0c2ac1adeb1a991a
++   entry .doubleEncodable   `Double is Encodable in Yaml` : un scalaire décimal, avec `.inf` et `.nan` écrits comme le fait YAML
+
+@ 0 3 0 0c242367ce1fea5b1d1da7f842c151d4
++         Deux analyses du même texte sont des instances de tableau différentes ; cette méthode les compare
++         par leur contenu, les entrées d'un mapping dans l'ordre, là où `==` sur un `Yaml` ignore leur ordre.
++         Les nombres se comparent par sorte et par valeur, si bien que `Integer(1)` et `Decimal(1.0)` ne sont pas égaux.
+
+@ 0 6 0 0d477d2780fff84f0b6228c5d27f70ba
 +       detail
-+           Le `Parse.Format.Issue` d'une analyse YAML : l'`issue` d'une `Parse.Error` est l'un de ces
-+           cas, et `describe` donne son message. Les cas couvrent la structure du document (un
-+           `---` manquant entre deux documents, du contenu après `...`, une directive mal placée ou
-+           mal formée, `%YAML` répété ou sans version `major.minor`, `%TAG` sans handle et
-+           préfixe), les propriétés des nœuds (deux ancres ou deux tags sur un nœud, une ancre sur
-+           un alias, un tag verbatim non terminé, `UndefinedTagHandle(handle)`,
-+           `UnknownAlias(name)`, un indicateur réservé au début d'un nœud), la structure en blocs
-+           (une tabulation dans l'indentation, un mapping commençant sur la ligne `---`, une
-+           séquence sur la ligne d'une clé, une clé sans son `:`, une clé implicite sur plusieurs
-+           lignes, une valeur enchaînée sur une ligne, une continuation insuffisamment indentée),
-+           les scalaires entre guillemets (guillemets simples ou doubles non fermés, un échappement
-+           non terminé, invalide ou tronqué, un chiffre hexadécimal incorrect, du contenu après le
-+           guillemet fermant, un marqueur de document dans un scalaire sur plusieurs lignes), les
-+           collections de flux (`[` ou `{` non fermé, une entrée vide, `,` ou le délimiteur fermant
-+           attendu, une clé et son `:` sur des lignes différentes, un contenu insuffisamment
-+           indenté, un marqueur de document en contexte de flux), les scalaires de bloc (un en-tête
-+           invalide, un indicateur d'indentation hors de 1–9 ou répété, un indicateur de troncature
-+           finale répété, des lignes vides initiales trop indentées, un commentaire d'en-tête sans
-+           espace avant lui), et un commentaire non précédé d'un espace.
++           `NotType(found: Yaml.Primitive, expected: Yaml.Primitive)` (numéro 1) est un nœud de la
++           mauvaise sorte, comme une chaîne là où un entier était attendu ; `Absent` (numéro 2) est
++           un champ que le mapping n'a pas, ou une valeur `null` ou manquante sous une politique
++           d'optionnalité stricte. Les deux sont des `Clarification`, si bien que le numéro d'une
++           erreur est `134.1.1` ou `134.1.2`.
+
+@ 0 1 0 1ad158a307d48a5a13a92d01d8ec19e4
++     entry .FieldProductParser
++       info
++           le `Field` que devient un analyseur dérivé, sur une lambda qui prend le lecteur
++           exclusif
+
+@ 0 1 0 054e4f492e3857c302f17241114de409
++     entry .WritableProductPrinter
++       info
++           le `Writable` que devient un afficheur dérivé, sur une lambda qui prend l'écrivain
++           exclusif
+
+@ 0 6 0 01cbade7d15e7d291bac5eed59d39fbe
++   detail
++       `Yaml#selectDynamic`, `#applyDynamic`, `#update`, `#updateDynamic` et le given `Yaml.lens`
++       sont tous conditionnés par un `Yaml is Dynamical`, afin qu'un nom de membre mal orthographié
++       soit une erreur de compilation plutôt qu'une recherche de champ silencieuse. Importez
++       `dynamicYaml` pour l'accorder à une portée, ou enveloppez un bloc dans `dynamically[Yaml]:`
++       (ou `dynamically:` pour tous les formats) pour l'accorder à ce seul bloc.
+
+@ 0 1 0 09a65e1ca6cb0dd21e5eeeed7204b006
++ entry .detectables   reconnaît un contenu comme `application/yaml` d'après son début, pour l'ensemble de sources `ypsiloid.http`
+
+% 1 1 0 1eb0585e04bbab0e03b071a0560063d8
+
+@ 0 3 0 08ac0540b925b21808ade319289c6234
++       Une directive `%YAML` et un marqueur de début de document sont tous deux facultatifs ; une correspondance
++       est donc plausible plutôt que certaine. S'importe par son nom : `import detectables.yamlDetectable`.
++   entry .yamlDetectable   `"application/yaml" is Detectable` : un contenu qui s'ouvre, après les blancs, par `%YAML` ou `---`
+
+@ 0 1 0 03f953b2ac644a2a06c18416051d043c
++ entry .equalities   une autre manière de comparer deux valeurs `Yaml`, un given à importer par son nom
+
+% 1 1 0 141a9dee69dfcc6b15af5792a4486eeb
+
+@ 0 4 0 19ced9c9b45a274310839e2ea78b3e56
++       Sans import, deux documents sont égaux lorsque leurs valeurs le sont, quel que soit l'ordre des
++       entrées d'un mapping, et un nombre détenu sous forme de `Bcd` est égal au même nombre détenu sous
++       forme de `Long` ou de `Double`.
++   entry .representationalYamlEquality   `Yaml is Discernible` par représentation : un nombre tel qu'il est détenu, les entrées d'un mapping dans l'ordre

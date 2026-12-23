@@ -1,8 +1,20 @@
 jiku 2 language
 
-@ 0 4 0 1499814d37b32bc40c4cfb0b34f9b755
-+         `Api.Body` é um enum de dois casos. `Empty` é uma requisição sem corpo, o padrão de
-+         `Api.Request`. `Content(mediaType, spring)` é um corpo do `MediaType` que a especificação
-+         declara para ele e de um `Stream.Source[Data]`, que fornece os bytes de novo a cada vez que a
-+         requisição é enviada, de modo que uma requisição repetida não é enviada a partir de um
-+         stream esgotado.
+@ 0 13 0 12c037e027bc1a7b0e4f9073cd305027
++     Como o corpo de uma resposta se torna um valor é decidido pelo seu **tipo de mídia**. A
++     especificação nomeia o tipo de mídia de cada corpo, e um given `gesticulate.Construable` —
++     `("application/json" is Construable to Json)`, `("image/png" is Construable to (Raster in
++     Png))` — nomeia o tipo de Soundness que o carrega. Todo mapeamento desse tipo é um given da
++     família `construables`, declarado pela própria biblioteca do formato (`jacinta.http` para
++     JSON, `xylophone.http` para XML, `hallucination` para os formatos raster, `gesticulate` para
++     texto puro e streams de octetos, …) e **importado por nome**, pois `import soundness.*` não
++     importa givens: nada é interpretado sem uma escolha deliberada, e uma resposta cujo tipo de
++     mídia nada no escopo interpreta é lida como a `Http.Response` crua, com um aviso em tempo de
++     compilação. Um corpo de requisição é escrito pelo `telekinesis.Postable` do portador,
++     também importado por nome de `postables`. A classe de tipos `Conformant` une os dois:
++     `call[T]()` lê o portador e decodifica `T` a partir dele, de modo que qualquer `T` com um
++     `Decodable in Json` pode ser pedido de uma resposta JSON.
+
+@ 0 2 0 08f00b6baab0fc44048a4bf8e8449b4d
++         Erro `↯/s.135.1`: _the OpenAPI document was not valid because `reason`_, com um de cinco
++         motivos, numerados de `↯/s.135.1.1` a `↯/s.135.1.5`:

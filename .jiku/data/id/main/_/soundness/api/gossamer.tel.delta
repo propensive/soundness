@@ -1,35 +1,39 @@
 jiku 2 language
 
-@ 2 1 0 122b56d77026db551fcf83592425b1d9
-+   entry .Builder   `Builder` untuk `Writing`
+@ 0 5 0 1eae377eabd596c00ee5438188bdb302
++ entry .a   interpolator `a"…"`: string byte `Ascii`, diperiksa sebagai ASCII sewaktu kode dikompilasi
++     `a"hello"` adalah sebuah `Ascii`, array byte beku yang memegang karakter-karakter literal
++     itu, satu byte per karakter. Karakter di luar ASCII adalah galat kompilasi (`↯/s.42.2`,
++     _`é` is not a valid ASCII character_) yang dilaporkan pada posisi karakter itu sendiri dalam
++     sumber, bukan pada awal literal. Substitusinya sendiri berupa nilai `Ascii`, yang
++     disambungkan ke dalamnya.
 
-% 3 1 0 1fbc0eccd70c51811bdeff88f0bd35ce
+@ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
++ entry .punch   memecah nilai tekstual pada sebuah ordinal, dengan membuang elemen di sana
++     `t"key=value".punch(Quat)` adalah `(t"key", t"value")`: segala sesuatu sebelum ordinal itu,
++     dan segala sesuatu sesudahnya, dengan elemen pada ordinal itu sendiri dihapus. Bandingkan
++     dengan `snip`, yang memecah di antara elemen dan mempertahankan semuanya.
 
-@ 4 4 0 1fe894c4e9a4a55d0006e938a6bc4535
-+         Mengakumulasi teks dari setiap `Writing` yang ditambahkan dan menghitung ulang batas-batas
-+         grafem dari keseluruhannya ketika hasilnya dibaca, sehingga `#length` menghitung karakter
-+         selama pembangunan, bukan grafem.
-+     entry #length   jumlah karakter yang ditambahkan sejauh ini
+@ 0 8 0 1f23236516b4c53c0294bd590f53fb52
++ entry .fuzzy   mencocokkan sebuah `Text` dengan case-case literal berdasarkan kedekatan alih-alih kesamaan
++     `text.fuzzy() { case t"hello" => … }` mengevaluasi case yang literalnya paling dekat dengan
++     teks itu menurut ukuran `Proximity by Double` dalam cakupan, yang harus berupa jarak seperti
++     `proximities.normalizedLevenshteinProximity`, dengan hasil seri dimenangkan case yang
++     lebih awal. Sebuah `threshold` membatasi jarak maksimum sebuah case dapat dipilih; teks
++     yang lebih jauh dari batas itu terhadap setiap literal jatuh ke case wildcard, yang harus
++     berada paling akhir dan boleh mengikat teks itu, dan melempar `MatchError` jika tidak ada.
++     Setiap case non-wildcard harus berupa literal `"…"` atau `t"…"`, yang diperiksa sewaktu
++     kode dikompilasi.
 
-@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
-+       Anggota objek pendampingnya — `apply`, `Builder`-nya, given `showable`, `inspectable`,
-+       `concatenable` dan `textual`, serta ekstensi `bytes` — dideklarasikan di
-+       `internal.opaques.Ascii`, tempat tipe ini diekspor, dan didokumentasikan di sana.
+% 0 1 0 121c7e4b3169257c12e26a5d093590c1
 
-@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
-+           Objek pendamping tipe opaque `Ascii`, diekspor bersamanya ke paket `gossamer`.
-+       entry .Builder   `Builder` untuk `Ascii`, yang mengakumulasi byte
-+         detail
-+             Setiap `Char` yang ditambahkan dipotong menjadi byte rendahnya; `Ascii` yang ditambahkan menyumbangkan
-+             byte-byte-nya. Instans `Textual` milik `Ascii` menggunakannya untuk setiap operasi pembangunan.
-+         entry #put   menambahkan satu karakter sebagai byte
-+         entry #length   jumlah byte yang ditambahkan sejauh ini
-+       entry .apply   membungkus `Data` sebagai `Ascii`, tanpa memeriksa byte-nya
-+       entry .showable   menampilkan `Ascii` sebagai teks yang dikodekan oleh byte-nya
-+       entry .inspectable   menginspeksi `Ascii` sebagai `ascii"…"`, dengan karakter di-escape seperti pada literal teks
-+       entry .concatenable   `left + right` pada nilai-nilai `Ascii`
-+       entry .bytes   byte yang mendasarinya, sebagai `Data`
-+       entry .textual   instans `Textual` untuk `Ascii`, dengan elemen `Byte`
-+           `apply(text)` mengodekan teks dalam code page sistem, `segment` dan `concat` menyalin
-+           byte, dan pembangunnya adalah `Ascii.Builder`.
-+     entry .Grapheme   satu kluster grafem; lihat `gossamer.Grapheme`
+% 3 1 0 15290546c104983a1fc37e560251f6cf
+
+% 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 4 0 01e40db908ab868d16ad876504ca89e3
++       Sebuah leksikon dapat memetakan setiap istilah ke sebuah nilai
++       (`Lexicon(Map(t"colour" -> Color.Blue))`), dan dalam hal itu pencarian mengembalikan
++       nilai-nilai tersebut. Leksikon bersifat mutabel: `#update` menambahkan istilah,
++       `lexicon(t"term") = value`, dan strukturnya tidak aman dibagikan antar-thread selama
++       sedang dibangun.

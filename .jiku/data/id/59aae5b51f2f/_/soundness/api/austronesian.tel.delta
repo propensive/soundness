@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 54 0 1baa3357183c5aed04d737888bad7142
++         Tipe opaque `Pojo <: Object`, beserta objek pendamping yang memuat konstruksinya, instans
++         `Encodable` dan `Decodable` untuk tipe primitif dan koleksi, ekstensi dekode `as`, serta
++         `Pojo.Error`. Instans terderivasi untuk produk dan sum, serta instans `Checkable`,
++         diwarisi dari `Pojo2`.
++     entry .apply   membungkus string, primitif boxed, array byte, atau array objek sebagai `Pojo`
++         Menerima nilai dari salah satu tipe JDK yang diizinkan oleh `Pojo`, dan
++         mengembalikannya tanpa perubahan sebagai `Pojo`. Metode ini tidak memeriksa elemen
++         array, yang semestinya juga berupa `Pojo`.
++     entry .text      mengodekan `Text` sebagai `String`-nya
++     entry .string    mengodekan `String` sebagai dirinya sendiri
++     entry .int       mengodekan `Int` sebagai `java.lang.Integer`
++     entry .long      mengodekan `Long` sebagai `java.lang.Long`
++     entry .float     mengodekan `Float` sebagai `java.lang.Float`
++     entry .double    mengodekan `Double` sebagai `java.lang.Double`
++     entry .char      mengodekan `Char` sebagai `java.lang.Character`
++     entry .boolean   mengodekan `Boolean` sebagai `java.lang.Boolean`
++     entry .byte      mengodekan `Byte` sebagai `java.lang.Byte`
++     entry .dataEncodable       mengodekan `Data` sebagai `byte[]`, yang merupakan daun
++     entry .optionalEncodable   mengodekan `Optional` sebagai array berisi satu nilainya, atau array kosong
++         `Unset` adalah array kosong: tidak ada daun `Pojo` yang dapat mewakili ketiadaan.
++     entry .list   mengodekan koleksi `Iterable` apa pun berisi elemen yang dapat dikodekan sebagai array objek
++         Untuk `collection[element]` apa pun yang `collection`-nya merupakan subtipe dari
++         `Iterable` milik pustaka standar dan yang elemennya `Encodable in Pojo`.
++     entry .listEncodable     mengodekan `List` Soundness berisi elemen yang dapat dikodekan sebagai array objek
++     entry .setEncodable      mengodekan `Set` Soundness berisi elemen yang dapat dikodekan sebagai array objek
++     entry .seriesEncodable   mengodekan `Sequence` Soundness berisi elemen yang dapat dikodekan sebagai array objek
++         Koleksi milik Soundness sendiri bersifat opaque dan tidak sesuai dengan `Iterable`,
++         sehingga masing-masing memiliki instansnya sendiri, yang berbagi implementasi `.list`.
++     entry .text2      mendekode `Text` dari `Pojo` yang memuat `String`
++     entry .string2    mendekode `String` dari `Pojo`
++     entry .int2       mendekode `Int` dari `Pojo` yang memuat `java.lang.Integer`
++     entry .long2      mendekode `Long` dari `Pojo` yang memuat `java.lang.Long`
++     entry .float2     mendekode `Float` dari `Pojo` yang memuat `java.lang.Float`
++     entry .double2    mendekode `Double` dari `Pojo` yang memuat `java.lang.Double`
++     entry .char2      mendekode `Char` dari `Pojo` yang memuat `java.lang.Character`
++     entry .boolean2   mendekode `Boolean` dari `Pojo` yang memuat `java.lang.Boolean`
++         Dekoder ini, seperti dekoder primitif lainnya, melakukan cast tanpa pemeriksaan, sehingga
++         `Pojo` bertipe lain gagal dengan `ClassCastException`, bukan `Pojo.Error`; hanya bentuk
++         array yang diperiksa.
++     entry .collection   mendekode koleksi `Iterable` dari array objek, elemen demi elemen
++         Untuk `collection[element]` standar apa pun yang memiliki `Factory`, dan memerlukan
++         `Tactic[Pojo.Error]` saat instansnya di-resolve; `Pojo` yang bukan array memunculkan
++         `Pojo.Error`. Dekoder elemen diterima secara by-name, sehingga tipe yang rekursif
++         melalui sebuah koleksi, seperti `case class Tree(value: Text, children: List[Tree])`,
++         dapat diderivasi.
++     entry .listDecodable     mendekode `List` Soundness dari array objek, dan memunculkan `Pojo.Error` bila bukan
++     entry .setDecodable      mendekode `Set` Soundness dari array objek, dan memunculkan `Pojo.Error` bila bukan
++     entry .seriesDecodable   mendekode `Sequence` Soundness dari array objek, dan memunculkan `Pojo.Error` bila bukan
++         Memerlukan `Tactic[Pojo.Error]` dalam cakupan saat di-resolve, dan menerima dekoder
++         elemen secara by-name, seperti `.collection`, sehingga tipe rekursif dapat diderivasi.
++     entry .dataDecodable       mendekode `Data` dari `byte[]`, dan memunculkan `Pojo.Error` bila bukan
++     entry .optionalDecodable   mendekode `Optional` dari array berisi satu nilai atau kosong, dan memunculkan `Pojo.Error` bila bukan
++     entry .as   mendekode `Pojo` sebagai tipe pilihan pemanggil
++         Ekstensi inline pada `Pojo`, untuk tipe apa pun yang `Decodable in Pojo`. Dekoder
++         produk atau sum memunculkan `Pojo.Error` bila bentuknya tidak cocok, dan label varian
++         yang tidak dikenal memunculkan `Variant.Error` milik distillate; diperlukan
++         `Tactic[Pojo.Error]` dalam cakupan.

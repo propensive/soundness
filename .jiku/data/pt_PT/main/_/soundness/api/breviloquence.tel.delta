@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 2 0 1ebceeea04e6947b00480d6eba09df34
++       entry #number   o número do motivo, de 1 a 11, que o erro informa como o seu subnúmero
++       entry .communicable   renderiza cada motivo como a sua mensagem
+
+@ 0 2 0 1a81877d23953bf603c3faeb1517b93b
++         O produtor é um `Producer.Bytes` exclusivo, como em cada método `write…`; o código
++         escrito à mão usa `Cbor.Ast.encodable` ou `Cbor.emit`.
+
+@ 0 5 0 0d402849416af9fe158ae1aa8d24c429
++       O produtor viaja como um `Term of (? <: Producer.Bytes)`, que os métodos `write…` de
++       `Cbor.Printable` recebem. O comportamento predefinido relata um erro de compilação,
++       _the Inlinable for `T` generates no printer_; uma instância que o sobrescreve também
++       sobrescreve `#prints`.
++   entry #absent   gera o que um campo de `Self` produz quando a sua chave está ausente do mapa

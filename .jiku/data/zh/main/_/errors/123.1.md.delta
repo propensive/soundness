@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 39 0 1ae0b1ab92f710c1081a40a1ee91b3eb
+@ 0 39 0 177a1cce59c29a8519ea9445d0181052
 + column  代码
 + column  原因
 + column  含义
@@ -31,7 +31,7 @@ jiku 2 language
 + row  `↯/s.123.1.23`  `LeaseFailed`  使用 `Push.Force.Lease` 的推送发现远程仓库的引用的值与预期的不同。  `↯/s.123.1.23 the Git operation could not be completed because the remote's refs/heads/main was expected to be 3f2a… but is 9c1d…`  获取，重新考虑，然后以新的预期值推送。
 + row  `↯/s.123.1.24`  `NoteNotFound`  在一个注记引用上调用了 `content`，而该命名空间中没有附加到该提交的注记。  `↯/s.123.1.24 the Git operation could not be completed because no note was attached to the given object`  使用 `note`，它返回 `Unset` 而不是抛出错误。
 + row  `↯/s.123.1.25`  `NoSuchConfig`  操作所需的某个配置键在 git 会查找的任何地方都没有设置；对于提交，通常是 `user.name` 或 `user.email`。  `↯/s.123.1.25 the Git operation could not be completed because the configuration key user.email is not set`  用 `configure` 设置它，或者在全局配置中设置。
-+ row  `↯/s.123.1.26`  `InvalidConfig`  配置键或值格式错误：例如没有节的键。  `↯/s.123.1.26 the Git operation could not be completed because nosection is not a valid value for `  使用 `section.name` 或 `section.subsection.name` 形式的键。
++ row  `↯/s.123.1.26`  `InvalidConfig`  配置键或值格式错误：例如没有节的键。  `↯/s.123.1.26 the Git operation could not be completed because is not a valid value for nosection`  使用 `section.name` 或 `section.subsection.name` 形式的键。
 + row  `↯/s.123.1.27`  `BadSignature`  提交或标签上的签名未通过验证。  `↯/s.123.1.27 the Git operation could not be completed because the signature could not be verified: …`  检查签名者的密钥是否受信任，以及对象是否未被篡改。
 + row  `↯/s.123.1.28`  `SigningFailed`  签名者无法生成签名。  `↯/s.123.1.28 the Git operation could not be completed because the object could not be signed: …`  检查签名密钥和签名程序。
 + row  `↯/s.123.1.29`  `Unsupported`  正在使用的后端没有实现该操作。  `↯/s.123.1.29 the Git operation could not be completed because skipping is not supported by this backend`  使用另一个后端，或者另一个操作。

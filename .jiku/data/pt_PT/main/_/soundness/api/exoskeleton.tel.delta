@@ -1,16 +1,11 @@
 jiku 2 language
 
-% 0 1 0 07b6149c76e1cfb402a584862b5f6031
+@ 0 5 0 1bd58d3593241c0c16cbf1d488caf57b
++     Quase tudo é exportado para o módulo guarda-chuva `soundness`, e os pacotes de escolhas `backstops`,
++     `executives` e `interpreters` fundem-se com os do próprio módulo guarda-chuva. Um `Cli` no âmbito
++     também fornece um `Environment`, um `WorkingDirectory` e um `Stdio`, de modo que o corpo de uma
++     aplicação não precisa de mais imports para ler uma variável, resolver um caminho ou imprimir.
++     `helpTree`, `Probe` e `rig` não são exportados, e são alcançados por meio de `exoskeleton`.
 
-@ 0 11 0 02261abb2c61753118482573f36cd76f
-+   entry .Screenshot   o ecrã de um painel: as suas linhas, o seu tamanho e o cursor
-+     detail
-+         `#screen` é um `Text` por linha, com os espaços finais removidos, `#size` é `(columns,
-+         rows)` e `#cursor` é `(column, row)` como ordinais. `apply()` une as linhas com quebras de
-+         linha.
-+     entry #screen   as linhas
-+     entry #size   as colunas e as linhas
-+     entry #cursor   a coluna e a linha do cursor
-+     entry #apply   o ecrã como um único texto, com as linhas unidas por quebras de linha
-+     entry #currentLine   a linha em que o cursor está, aparada, com o carácter sob o cursor decorado
-+         `screenshot.currentLine(_ => t"^")` é o que `Pane.progress` lê.
+@ 0 1 0 0e58a62744b33eca04cca780f31c2c4e
++   entry .exceptionMessageBackstop   imprime a própria mensagem da exceção, ou o nome da sua classe se ela não tiver nenhuma

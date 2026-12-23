@@ -1,18 +1,30 @@
 jiku 2 language
 
-@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
-+         Uma `Part` é o que `Multipart.parse` produz para cada seção do corpo: a `#disposition` e
-+         os parâmetros `#name` e `#filename` do seu cabeçalho `Content-Disposition`, todos os seus
-+         `#headers` pelo nome, e o seu `#body`, um `Stream.Source[Data]` emprestado da entrada. Uma parte
-+         `is Streamable by Data over Credit` (`.streamable`), de modo que o seu corpo é lido com os
-+         verbos de costume — `part.read[Data]`, `part.read[Text]` com um `Charset` no escopo, ou
-+         `part.body()` para o próprio stream.
+@ 0 4 0 0cd8dbd6525b65b301fb7f48a099ca63
++         Erro `↯/s.81.1`: _the value `value` is not a valid media type; `reason`_. Lançado por
++         meio de uma `Tactic[MediaType.Error]` por `Media.parse`, e portanto por `as[MediaType]`,
++         e relatado como erro de compilação por `media"…"`. O `.Reason` diz o que estava errado,
++         e o seu número é o subnúmero do erro (`↯/s.81.1.1` a `↯/s.81.1.5`).
 
-@ 0 14 0 05db1547903b180d1925b70d48e80fb8
+@ 0 4 0 04b2302db904e16a09df1164669f15c2
++     O registro é uma cópia da lista publicada pela IANA, compilada dentro da biblioteca no
++     momento do build, de modo que a verificação não precisa de rede. O interpolador não aceita
++     substituições com `$`, já que o literal é verificado em tempo de compilação; um tipo de
++     mídia conhecido só em tempo de execução é analisado com `as[MediaType]`, que não consulta o
++     registro.
+
+@ 0 5 0 13e01a3605b6d8a40969dd8db4abf5b9
++         Erro `↯/s.81.2`: _multipart data could not be read because `reason`_. Lançado por meio de
++         uma `Tactic[Multipart.Error]` por `Multipart.parse` quando chega à falha, o que, como as
++         partes são lidas de forma preguiçosa, pode acontecer quando uma parte posterior é
++         forçada, e não na chamada. O número do `.Reason` é o subnúmero do erro (`↯/s.81.2.1` a `↯/s.81.2.7`).
++     entry .Reason   por que um corpo multipart não pôde ser lido
+
+@ 0 14 0 191f0e4092b2f56d14c1737c8b517221
 +     entry .streamable   `Part is Streamable by Data over Credit`: o corpo de uma parte, para `read[Data]` e os outros verbos de stream
 +         No escopo implícito. Precisa de uma `Tactic[Truncation.Error]`, que a instância retém,
 +         para um corpo cuja entrada termina antes do boundary de fechamento.
-+     entry #disposition   `Inline`, `Attachment` ou `FormData`, ou `Unset` se a parte não tinha `Content-Disposition`
++     entry #disposition   `Inline`, `Attachment` ou `FormData`; uma parte analisada sem `Content-Disposition` é `FormData`
 +     entry #headers   todos os cabeçalhos da parte, pelo nome tal como escrito
 +         Os nomes de cabeçalho são casados exatamente como aparecem no corpo, `Content-Type` e
 +         não `content-type`.
@@ -23,3 +35,15 @@ jiku 2 language
 +         Um `Stream.Source[Data]`: `body()` dá o `Stream[Data] over Credit` a partir de onde a leitura
 +         anterior parou, e precisa de uma `Tactic[Truncation.Error]`. É lido como vazio depois
 +         que a parte seguinte foi forçada.
+
+@ 0 10 0 1dae2bd80a63de000cd11f96caf8f06b
++       Não é para uso direto: o objeto existe para que a macro tenha uma sede estável, e é mantido
++       autocontido para poder ser executado no momento da expansão.
++   entry .validateLiteral   verifica o grupo, os caracteres do subtipo e o registro de um literal de tipo de mídia, como uma mensagem ou `Unset`
++       A verificação em tempo de compilação: o grupo precisa ser um dos onze, os segmentos do
++       subtipo não podem conter nenhum caractere proibido, e um subtipo da árvore padrão precisa
++       estar no registro; caso contrário, uma mensagem que nomeia o tipo registrado mais próximo
++       pela distância de Levenshtein. Sufixos e parâmetros ficam a cargo do parser.
++   entry .mediaInterpolator   a macro: valida a única parte literal e insere o tipo de mídia analisado
++       Interrompe para um literal com substituições, para uma mensagem de `validateLiteral` ou
++       para um `MediaType.Error` do parser.

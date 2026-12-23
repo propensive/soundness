@@ -1,9 +1,6 @@
 jiku 2 release
 
-@ 0 6 0 0a97962fac83a8c516cf2f825b604311
-+ row  `core-7`  an indexed sequence of the platform's own, with a mutable form that is frozen without a copy  near
-+ row  `core-1`  sorted collections of the platform's own  near
-+ row  `core-8`  the queue, the heap, bit sets, and tables held weakly  near to mid
-+ row  `core-9`  one cell shares any mutable collection between threads, and no concurrent collection of the standard libraries is used  near to mid
-+ row  `core-10`  no collection is slower than the standard one it replaces  near to mid
-+ row  `core-3`  no library uses a Scala or Java collection, except at a boundary  near to mid
+@ 0 1 0 18a152a8fa1c8d3f0603d6c08a39fe24
++ row  Soundness  the libraries: 149 of them, from collections and text to HTTP, cryptography and PDF  released every week or two; each release is signed and attested
+
+% 0 6 0 0199ef07bf1bde010b30f24614681b00

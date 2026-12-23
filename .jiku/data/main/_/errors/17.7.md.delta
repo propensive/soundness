@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1e13a365bc16e42817f2d939c9b86637
++ Raised at compiletime by Mercator's `functor` macro when the

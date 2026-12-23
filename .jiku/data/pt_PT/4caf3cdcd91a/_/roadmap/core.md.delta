@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 0e2892c5c21fe4e01377983476ad93e3
++ partilhado entre threads numa célula que o empresta sob um lock. A sequência indexada é um vetor
+
+@ 0 10 0 16ab316e7f70a0df090201df6de6d34d
++ As estruturas que faltam vêm primeiro, porque cada nova biblioteca que precisa de uma delas
++ aumenta a dívida. A forma mutável da sequência indexada é o buffer que cresce, e substitui os
++ buffers padrão, que são os mais numerosos dos usos restantes (`core-7`). O mapa e o conjunto
++ classificados vêm a seguir (`core-1`), e depois a fila, o heap, o conjunto de bits e a tabela
++ mantida de forma fraca (`core-8`). Uma tabela indexada por identidade não está entre elas: um
++ `Registry` ou um `Pool` é uma quando recebe `identityEquality`. A fila já existe: `Queue` é um
++ anel do próprio tipo dos elementos, de modo que tem duas pontas sem custo adicional, embora nenhuma
++ biblioteca precise ainda da segunda. Uma classe exclusiva mantém uma num campo, como a máquina de
++ HTTP/2 mantém os ids dos seus streams, sem boxing. As filas que restam são partilhadas entre
++ threads e esperam pelo canal (`core-9`), ou estão em classes que não são exclusivas.

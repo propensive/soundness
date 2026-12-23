@@ -1,89 +1,173 @@
 jiku 2 language
 
-@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
-+         `Span`'i konum kipinde olan bir `Parse.Format.Position` — bir XPath'in satırları olmadığından
-+         ifade içinde bir karakter indeksi — ve sıfır uzunlukludur, çünkü ayrıştırıcı bir hatayı
-+         bir aralık üzerinde değil bir noktada saptar. `xp"…"` interpolatörü onu kaynak dosyada
-+         bir imlece geri eşler.
-+     entry .at   bir karakter konumundaki nokta, sıfır uzunluklu bir aralık olarak
-+     entry #span   aralık; konum kipinde ve sıfır uzunlukta
-+     entry #describe   konum metin olarak: `character 7` ya da `an unknown position`
-+   entry .Axis   on üç XPath 1.0 ekseni, her biri anahtar sözcüğüyle
+@ 0 20 0 00009c28f4d5d32a0c2a1a3054363453
++     - `Xml` düğüm türüdür ve neredeyse her şeyin evidir: companion nesnesi düğüm
++       sınıflarını, `read[Xml]`, `read[T in Xml]` ve `load[Xml]` işlemlerini metin ya da baytlardan
++       çalıştıran `Aggregable`/`Readable`/`Loadable` given'larını, ilkel ve koleksiyon
++       kodeklerini, çarpımlar ve toplamlar için Wisteria türetmelerini, bir ağacı görüntüleyen
++       `Showable` ve `Formatting` örneklerini, akış serileştiricileri `Xml.emit` ve `Xml.lend`'i,
++       ad alanı sözlüğünü (`Xml.Scope`, `Xml.Name`, `Xml.Namespacing`, `Xml.Namespaced` ve
++       `@xmlns` ile `@unqualified` ek açıklamaları), `@attribute` ek açıklamasını, XPath
++       genişletmeleri `select`, `selectText` ve `evaluate`'i, konum izlemeyi (`Xml.Position`,
++       `Xml.Focus`, `Xml.positionable`, `asTracked`), doğrudan (ağaçsız) kodek yüzeyini
++       (`Xml.Parsable`, `Xml.Printable`, `Xml.Field`, `Xml.Reader`, `Xml.Out`, `Xml.Direct`)
++       ve bir XML Schema üzerinde polyvinyl tür sağlayıcısı olan `Xml.Provider`'ı barındırır.
++     - `x"…"` ve `xp"…"`, XML literalleri ve XPath ifadeleri için interpolatörlerdir; her biri
++       derleme zamanında denetlenir; `x"…"` aynı zamanda bir örüntüdür.
++     - `XPath` ile paket içi motoru ve ayrıştırıcısı, bir `Xml` ağacı üzerinde XPath 1.0'ı
++       uygular; `Xsd` ayrıştırılmış bir XML Schema'dır, `XmlSchema` ise bir ayrıştırmanın
++       doğrulandığı sözlüktür; `Namespace` bir öneki bir URI'ye given olarak bağlar; `Tag`, `Attributive` ve
++       `Renderable`, honeycomb ve savagery gibi kütüphanelerin sözlüklerini üzerine kurduğu
++       tür güvenli etiket mekanizmasıdır; `Inlinable` ve `inlining` derleme zamanında doğrudan
++       ayrıştırıcılar ve yazıcılar üretir; `internal` ayrıştırıcıyı, makroları ve oradan dışa aktarılan
++       opak `Attributes` ve `Scope` türlerini barındırır.
 
-@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
-+         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (on üç eksenden
-+         biri değil), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
-+         `ExpectedCloseBracket`, `UnexpectedEnd` ve `UnexpectedToken`. Her biri bir `describe`
-+         iletisi olan bir `Parse.Format.Issue`'dur; konum, ayrıştırıcının onu saptadığı
-+         `XPath.Position`'dır.
-+     entry #describe   sorun bir ileti olarak, örneğin _the string literal is not terminated_
-+   entry #expression   ifade ağacı; hiçbiri verilmediğinde boş bir mutlak yol, `/`
-+   entry #scope   yolun ad testlerinin kullandığı önekleri bağlayan `Xml.Scope`
-+       Varsayılanı, yalnızca ayrılmış `xml` önekini bağlayan `Xml.Scope.xml`'dir. Önekli bir ad
-+       testi, öneki burada bağlıysa çözümlenmiş ada göre, aksi hâlde ham etikete göre eşleşir.
-+   entry #in   öneki başka bir kapsama yeniden bağlanmış aynı yol
+@ 0 10 0 1c316e243ec64e771007428ba8ca3f11
++     - `xylophone.core` — yukarıdaki her şey; ayrıştırıcı UTF-8 baytlarını kendisi okur, bu nedenle bir bayt
++       kaynağı (bir dosya, bir HTTP gövdesi, bir sınıf yolu kaynağı) kapsamda hiçbir
++       `Charset` olmadan geldiği anda ayrıştırılır; bir metin kaynağı ise önce UTF-8'e kodlanır.
++     - `xylophone.http` — `construables`, `postables`, `servables` ve `detectables` seçim paketleri; böylece
++       bir `Xml` değeri `application/xml` medya türüyle bir HTTP istek ya da yanıt gövdesi
++       olur ve bir gövde geldiğinde yeniden `Xml`'e ayrıştırılır.
++     - `xylophone.staged` — `InlinableStager`, üretilmiş bir doğrudan ayrıştırıcının kullanıcının yazdığı bir
++       `Inlinable` örneğini genişletme anında değerlendirmesini sağlayan makro içi aşamalama derleyicisi.
++       Sınıf yolunda bulunduğunda `Inlinable.Stager` tarafından adıyla yüklenir ve hiçbir şey
++       ona doğrudan başvurmaz.
 
-@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
-+         Dondurulmuş, iç içe geçmiş bir dizi üzerindeki opak tür; `xylophone` paketine dışa aktarılır,
-+         ayrıntılı açıklama onun sayfasındadır.
-+     entry .empty   hiç öznitelik yok
-+     entry .traversable   belge sırasındaki çiftler, böylece `attributes.to[List]` dönüşüm gerektirmez
-+     entry .inspectable   öznitelikleri `xml{id="x", class="y"}` olarak işler
-+     entry .indexable   `Applicable` given örneği: bir `Optional` olarak `attributes.at(key)` ve `contains`
-+     entry .apply   `Attributes(pairs*)` çiftlerden kurar; `attributes(key)` bir değerdir, yoksa istisna fırlatır
-+         Kurucu çiftlerin sırasını korur. Arama, mevcut olmayan bir anahtar için
-+         `NoSuchElementException` fırlatır; `fetch` ya da `at` bunun yerine `Unset` verir.
-+     entry .from   bir `Map[Text, Text]`'ten, eşlemin yineleme sırasında kurar
-+     entry .countable   `Countable` given'ı: `attributes.size` özniteliklerin sayısıdır, `attributes.nil` ise hiç öznitelik olup olmadığı
-+     entry .fetch   bir anahtarın değeri ya da `Unset`
-+         Aşamalı ayrıştırıcıların `@attribute` adımlarının kullandığı arama: `Applicable`
-+         dolambacı olmadan `at`.
-+     entry .declaresNamespace   herhangi bir özniteliğin bir `xmlns` ya da `xmlns:prefix` bildirimi olup olmadığı
-+     entry .contains   bir anahtarın mevcut olup olmadığı
-+     entry .keys   anahtarlar, belge sırasında
-+     entry .values   değerler, belge sırasında
-+     entry .iterator   `(key, value)` çiftleri, belge sırasında
-+     entry .toMap   hâlâ belge sırasında yinelenen bir `Map[Text, Text]` olarak öznitelikler
-+     entry .eachPair   her `(key, value)` çiftine sırayla bir eylem uygular
-+         `each` yerine `eachPair` adını taşır: aksi hâlde genel, tek parametreli `each`
-+         çözümlemeyi kazanır ve iki parametreli lambdayı reddederdi.
-+     entry .map   her `(key, value)` çiftini sırayla bir değere eşler
-+     entry .removed   bir anahtar çıkarılmış öznitelikler; anahtar yoksa aynı değer
-+     entry .-   `attributes - key`, `removed` ile aynı
-+     entry .--   birkaç anahtarın her biri çıkarılmış öznitelikler
-+     entry .updated   bir anahtarı bir değere ayarlanmış öznitelikler; varsa yerinde, yoksa sona eklenmiş
-+     entry .++   başka bir `Attributes` ya da bir `Map` ile birleştirilmiş öznitelikler; sağ taraf kazanır
-+         Soldaki anahtarlar konumlarını korur; ikisinde de bulunan anahtarlarda sağın değerleri geçerlidir
-+         ve sağdaki yeni anahtarlar onun sırasıyla ardından gelir.
-+   entry .Scope   bir öğede geçerli olan ad alanı bağlamaları; bkz. `xylophone.Scope`
+@ 0 15 0 046766136d2cdab7154521e178dbc114
++     Seçim paketleri adıyla içe aktarılacak given'lardır, çünkü `import xylophone.*` (ve
++     `import soundness.*`) given'ları içe aktarmaz: `xmlSchemas.freeformXmlSchema`;
++     `formatting.compactXmlFormatting` ve `formatting.indentedXmlFormatting`;
++     `namespaceOptions.strictNamespaces` ve `namespaceOptions.lenientNamespaces`;
++     `optionalityOptions.strictXmlAbsence`, `lenientXmlAbsence`, `strictXmlFaults` ve
++     `lenientXmlFaults`; `dynamicAccess.dynamicXml`; `equalities.representationalXmlEquality`;
++     ve HTTP bileşeninden `construables.xmlConstruable` ile `textXmlConstruable`,
++     `postables.xmlPostable`, `servables.xmlServable` ve `detectables.xmlDetectable` ile
++     `textXmlDetectable`.
++     Her paket şemsiye modülün aynı adlı kendi paketiyle birleşir, bu nedenle
++     `import formatting.indentedXmlFormatting`, `import soundness.*` sonrasında çalışır. Kodek
++     kipleri `codecs.direct`, `codecs.derived` ve `codecs.strict` distillate'ten gelir ve
++     kapsamdaki her kayıt için `read[T in Xml]` ile `in[Text over Xml]` işlemlerinin
++     üretilmiş ağaçsız bir kodek mi, türetilmiş ağaç kodeği mi, yoksa üretilemediği yerde derleme
++     hatası veren üretilmiş kodek mi kullanacağını seçer.
 
-@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
-+         Dondurulmuş, iç içe geçmiş bir dizi üzerindeki opak tür; `xylophone` paketine dışa aktarılır
-+         ve `Xml.Scope` olarak yeniden dışa aktarılır; ayrıntılı açıklama onun sayfasındadır.
-+     entry .xmlNamespace   `http://www.w3.org/XML/1998/namespace`, ayrılmış `xml` önekinin URI'si
-+     entry .xmlnsNamespace   `http://www.w3.org/2000/xmlns/`, `xmlns` önekinin URI'si
-+     entry .empty   hiç bağlama yok, `xml` bile
-+     entry .xml   yalnızca ayrılmış `xml` öneki: başka biri verilmedikçe bir belgenin ayrıştırıldığı kapsam
-+     entry .default   companion nesnesi aracılığıyla örtük kapsamdaki given kapsam, `xml`
-+     entry .inspectable   bir kapsamı `xmlns{"" ="urn:d", p="urn:p"}` olarak işler
-+     entry .apply   önek–URI çiftlerinden `Scope(pairs*)`; `Namespace` given örneklerinden `Scope[prefixes]`
-+         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")` çiftleri sırayla bağlar;
-+         boş metin, varsayılan ad alanının önekidir. Tür düzeyindeki biçim, öneklerden oluşan bir demet
-+         türü alır ve her birini kendisi için olan `Namespace` given örneğiyle, ayrılmış
-+         `xml` bağlamasının üzerine bağlar.
-+     entry .countable   `Countable` given'ı: `scope.size` bağlamaların sayısıdır, `scope.nil` ise kapsamın hiç bağlaması olup olmadığı
-+     entry .resolve   bir öneke bağlı URI; varsayılan ad alanı için `Unset`; bağlı değilse ya da bildirimi kaldırılmışsa `Unset`
-+     entry .binds   bir önekin bağlaması olup olmadığı; bildirim kaldıran bir bağlama da sayılır
-+     entry .prefixOf   bir URI için en son bağlanan önek ya da hiçbiri bağlamıyorsa `Unset`
-+         Sonuç iki kat isteğe bağlıdır: `Optional(Unset)`, URI'nin varsayılan ad alanı olduğu,
-+         `Unset` ise ona hiçbir önekin bağlı olmadığı anlamına gelir. Serileştirici onu bir ad alanındaki
-+         bir adı yazmak için kullanır.
-+     entry .bind   bir bağlama daha eklenmiş kapsam; önekin daha önceki bağlamalarını gölgeler
-+     entry .++   diğerinin bağlamaları eklenmiş bu kapsam; böylece diğerininkiler bunun bağlamalarını gölgeler
-+     entry .bindings   sıralı bağlamalar, `(prefix, uri)` çiftleri olarak; varsayılan ad alanı için `Unset`
+@ 0 3 0 16153d23fb1d03360ab4b6f9789bb19d
++       **Şemalar.** `object Orders extends Xml.Provider(cp"/xsd/orders.xsd")` derleme zamanında bir XML
++       Schema okur ve `Orders.record(xml)`, şemanın kökünün her çocuk öğesi ve özniteliği için
++       tür güvenli bir üyeye sahip bir kayıttır.
 
-@ 0 4 0 0400eac90bba528517f0210667e4bb3e
-+       İki `Xml.Element`, öznitelikleri hangi sırayla yazılmış olursa olsun eşittir;
-+       yineleme (`keys`, `values`, `iterator`, `eachPair`, `to[List]`) ise belge sırasındadır.
-+       Bir `Attributes`, öznitelikler bir başlangıç etiketinde nasıl görünecekse öyle, `xml{id="x", class="y"}`
-+       olarak incelenir.
+@ 0 42 0 0e587922219ce7cf03837e9f31a3d1e0
++     entry .apply   bir etiket, öznitelikler, çocuklar ve isteğe bağlı bir kapsamdan bir öğe oluşturur
++         `Xml.Element(label, attributes, children)` boş bir kapsama sahiptir; önekleri (ya da varsayılan ad alanı)
++         yazılırken bildirilmesi gereken bir öğe için dördüncü argüman olarak bir `Xml.Scope`
++         verin.
++     entry .unapply   `Xml.Element(label, attributes, children)` örüntüsü: üç alan, asla kapsam değil
++     entry #label   öğenin yazıldığı biçimdeki adı, önekiyle birlikte
++     entry #attributes   öğenin öznitelikleri, belge sırasıyla
++         Belge okunduğu gibi geri yazılsın diye öznitelik olarak tutulan tüm `xmlns` bildirimlerini
++         de içeren bir `Attributes`. `attributes(t"id")` bir değerdir (yoksa
++         istisna fırlatır), `attributes.fetch(t"id")` ise bir `Optional`.
++     entry #children   çocuk düğümler, sırasıyla
++     entry #scope   bu öğede, atalarından ve kendisinden gelen, geçerli ad alanı bağlamaları
++         Ayrıştırıcının, literalin ya da kodlayıcının doldurduğu `Xml.Scope`; kapsam verilmeden elle
++         oluşturulmuş bir öğe için boştur. Eşitliğin bir parçası değildir.
++     entry #bindings   bu öğenin kendi öznitelikleri arasındaki `xmlns` bildirimleriyle genişletilmiş kapsam
++         Özniteliklerinde bildirimler olan ama kapsamı olmayan elle oluşturulmuş bir öğe için
++         bildirimler burada etkili olur.
++     entry #prefix   etiketin öneki ya da etikette iki nokta yoksa `Unset`
++     entry #localName   öneki kaldırılmış etiket
++     entry #resolve   bir önekin bu öğede bağlı olduğu URI ya da bağlı değilse `Unset`
++         `element.resolve(Unset)` varsayılan ad alanıdır. Öğenin kendi
++         öznitelikleriyle bağlanmış bir önek de, bir ata tarafından bağlanmış bir önek de çözümlenir.
++     entry #namespace   bu öğenin kendi adının URI'si ya da hiçbir ad alanında değilse `Unset`
++     entry #qualified   çözümlenmiş ad: ad alanı URI'si ve yerel kısım, bir `Xml.Name` olarak
++         Erişimcinin adı `name` değil `qualified`'dır, çünkü tür güvenli etiketler öğedir ve
++         `Format` onlara zaten bir `name` verir. `qualified` adları eşit olan iki öğe,
++         hangi önekleri kullanırlarsa kullansınlar aynı öğe adına sahiptir; Clark gösteriminde
++         `{urn:a}x` biçiminde gösterilir.
++     entry #attribute   çözümlenmiş bir ada sahip özniteliğin değeri ya da `Unset`
++         `element.attribute(Xml.Name(t"urn:a", t"id"))`, öneki URI'ye çözümlenen ve yerel
++         kısmı eşleşen bir özniteliği bulur; `Xml.Name(t"id")` öneksiz `id` özniteliğini
++         bulur. Öneksiz bir öznitelik, varsayılan ad alanı ne olursa olsun hiçbir ad alanında
++         değildir.
++     entry #selectDynamic   `element.attr`: etiketin öznitelik given'larına göre denetlenen bir öznitelik değeri
++         Tür güvenli etiketler için: `element.href`, kapsamda bir
++         `"href" is Xml.XmlAttribute on element.Topic in element.Form` bulunması koşuluyla `href` özniteliğini okur; böylece
++         yanlış yazılmış ya da uygulanamayan bir öznitelik derleme hatasıdır. Sonuç bir
++         `Optional[Text]`'tir.
++     entry #updateDynamic   `element.attr = value`: özniteliği ayarlanmış öğenin bir kopyası
++         Tür güvenli etiketler için: aynı `Topic`, `Transport` ve `Form`'a sahip, özniteliği
++         güncellenmiş yeni bir `Element` döndürür; etiketin `Xml.XmlAttribute` given'larına göre denetlenir.
++   entry .Text   bir karakter verisi parçası
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         Çarpım türetmesinin her alan için çözümlediği tür sınıfı. Yedek given'ı
++         (`Xml3`'ten devralınan `field`), bir alanın aktarım biçimi doğrudan ve ağaç yollarında
++         aynı olsun diye `.decodable`'ın sırasını yansıtır: açık bir `Xml.Parsable`, bir
++         `Decodable in Text` kodeği, yapısal türetme ya da kalan herhangi bir
++         `Decodable in Xml` üzerinden köprü. `Xml.Field(parsing)` herhangi bir `Xml.Parsing`'i
++         alan ayrıştırıcısı olarak kullanıma uyarlar.
++     entry .apply   bir `Xml.Parsing`'i yakalamasını koruyarak alan ayrıştırıcısı olarak uyarlar
++   entry .intParsable   doğrudan `Int` ayrıştırıcısı: içeriği doğrudan tamponlanmış baytlardan okur
++       Doğrudan ilkellerden biri (`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`); ağaç
++       ilkellerini tam olarak yansıtır: eksik ya da yanlış biçimli bir öğe ve ayrıştırılamayan bir
++       değer `Xml.Error` bildirir (durdurmaz) ve sıfır işaret değeriyle devam eder, böylece
++       `validate[Xml.Focus]` altında biriktirme her iki yolda aynı davranır. `Int`, `Long`,
++       `Double` ve `Boolean` bir `Text` somutlaştırılmadan baytlardan ayrıştırılır.
++   entry .longParsable   doğrudan `Long` ayrıştırıcısı, `.intParsable` gibi
++   entry .shortParsable   doğrudan `Short` ayrıştırıcısı, `.intParsable` gibi
++   entry .byteParsable   doğrudan `Byte` ayrıştırıcısı, `.intParsable` gibi
++   entry .doubleParsable   doğrudan `Double` ayrıştırıcısı, `.intParsable` gibi
++   entry .floatParsable   doğrudan `Float` ayrıştırıcısı, `.intParsable` gibi
++   entry .booleanParsable   doğrudan `Boolean` ayrıştırıcısı, `.intParsable` gibi
++   entry .fieldCollection   herhangi bir `Iterable` koleksiyonu için `Xml.Field`: aynı adlı her çocuğu toplar
++       Yedeğin üstünde bildirilir, böylece bir koleksiyon asla `Reflection` durumuna ulaşmaz (bir
++       `List`'in kendi aynası onu bir toplam olarak türetirdi). Öğeler, öğe türünün kendi
++       alan ayrıştırıcısıyla ayrıştırılır.
++   entry .fieldList   bir `List[T]` için `Xml.Field`, `.fieldCollection` gibi
++   entry .fieldSet   bir `Set[T]` için `Xml.Field`, `.fieldCollection` gibi
++   entry .fieldSequence   bir `Sequence[T]` için `Xml.Field`, `.fieldCollection` gibi
++   entry .ParsableDerivation   case class'lar ve mühürlü türler için `Xml.Field`'ın Wisteria türetmesi
+
+@ 0 2 0 14f56af80b70b55c0e6502cb8beb341f
++         Yazıcı, hiçbir `@name` ya da
++         `@attribute` ek açıklaması ve ad alanı olmayan bir kayıt için derleme zamanında üretilir; diğer kayıtlar ağaç üzerinden yazdırılır.
+
+@ 0 13 0 1150bb8da7d8aa540945805798613cf9
++         Doğrudan kullanım için değildir: `Reader`'ı ve `dateTimeText`, `dateText`,
++         `timeText`, `durationText` ve `anyUriText` given'larını bildirir; companion nesnesinin
++         arayüz güdümlü okuyucuları bunlardan önceliklidir.
++     entry #Reader   yerleşik bir okuyucunun türü: `Xml`'den bir sonuca giden, `Xml.Provider.Error` ile başarısız olan bir `Intensional.Reading`
++         `Reader[label, result]`, `Intensional.Reading[label, Xml.Provider, Xml, result,
++         Xml.Provider.Error]`'dır; her yerleşik türün okuyucusu bunun bir given'ıdır ve
++         sağlayıcının companion nesnesinde ya da düşük öncelikli metin yedekleri için burada bildirilir.
++     entry #dateTimeText   kapsamda hiçbir an arayüzü yokken `xs:dateTime`'ı `Text` olarak okur
++     entry #dateText   kapsamda hiçbir tarih arayüzü yokken `xs:date`'i `Text` olarak okur
++     entry #timeText   kapsamda hiçbir zaman arayüzü yokken `xs:time`'ı `Text` olarak okur
++     entry #durationText   kapsamda hiçbir süre arayüzü yokken `xs:duration`'ı `Text` olarak okur
++     entry #anyUriText   kapsamda hiçbir URL arayüzü yokken `xs:anyURI`'yi `Text` olarak okur
++   entry #Provider   bir XML Schema üzerinde tür sağlayıcısı: eşleşen belgelerden, derleme zamanında denetlenen tür güvenli kayıtlar
+
+% 0 1 0 05112ef37c611b61086e1f0b872da650
+
+@ 0 1 0 0d5585f21093ff881d1af93728da3c8d
++ entry .detectables   içeriği nasıl açıldığına bakarak XML olarak tanıyan `Detectable` given'ları
+
+% 1 1 0 088b50680a274e9d13a20bf2c69836a9
+
+@ 0 4 0 1f4de044025b5a8f139994144c762357
++       `xylophone.http` içindedir. Bir XML bildirimi isteğe bağlıdır, bu yüzden bir eşleşme kesin değil,
++       olasıdır. Adıyla içe aktarılır: `import detectables.xmlDetectable`.
++   entry .xmlDetectable   `"application/xml" is Detectable`: boşluklardan sonraki ilk baytı `<` olan içerik
++   entry .textXmlDetectable   `"text/xml" is Detectable`: boşluklardan sonraki ilk baytı `<` olan içerik
+
+@ 0 1 0 1c67cbf183ae251215a93018a10c28a0
++ entry .equalities   iki `Xml` değerini karşılaştırmanın başka bir yolu; adıyla içe aktarılacak bir given
+
+% 1 1 0 07518ee5ab0aa9920a16874b562793c2
+
+@ 0 3 0 143dbf6d867c0a1d16677e5f8e647591
++       İçe aktarma olmadan iki öğe, öznitelikleri hangi sırayla yazılmış olursa olsun eşittir
++       ve tek düğümlü bir parça o düğüme eşittir.
++   entry .representationalXmlEquality   gösterime göre `Xml is Discernible`: öznitelikler sırasıyla, bir öğenin kapsamı ve tek düğümlü bir parça düğümden ayrı

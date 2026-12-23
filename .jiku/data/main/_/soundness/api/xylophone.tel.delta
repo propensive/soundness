@@ -1,0 +1,49 @@
+jiku 2 release
+
+@ 0 1 0 0261ac9c3875fc48041fe8f31700b90e
++       checked at compiletime; `x"…"` is also a pattern.
+
+@ 0 1 0 0c41ebb66f76104c1fa7a2cd086ab700
++       printers at compiletime; `internal` holds the parser, the macros and the opaque
+
+@ 0 1 0 1c77bfe7e2c177b0093317e1063a1aa4
++     - `xylophone.http` — the `construables`, `postables`, `servables` and `detectables` choice packages, so
+
+@ 0 2 0 08dd717fea6fb13b08a56f20208f111d
++     `lenientXmlFaults`; `dynamicAccess.dynamicXml`; `equalities.representationalXmlEquality`;
++     and, from the HTTP component, `construables.xmlConstruable` and `textXmlConstruable`,
++     `postables.xmlPostable`, `servables.xmlServable`, and `detectables.xmlDetectable` and
++     `textXmlDetectable`.
+
+@ 0 1 0 0ea55de95ce3bd1011c906bee05d7512
++       Schema at compiletime and `Orders.record(xml)` is a record with one typed member per
+
+@ 0 1 0 0346460eddda2c841b47dc670e875fa9
++         misspelled or inapplicable attribute is a compile error. The result is an
+
+@ 0 1 0 0747e8b82626c6490dae0619fec483d4
++   entry .fieldSequence   the `Xml.Field` for a `Sequence[T]`, as `.fieldCollection`
+
+@ 0 1 0 135f005fd3ad6c4b1bfd63294c7e52d4
++         The printer is generated at compiletime for a record with no `@name` or
+
+@ 0 1 0 03c0e4700f494dcb16ddb823e540d198
++   entry #Provider   a type provider over an XML Schema: typed records from matching documents, checked at compiletime
+
+@ 0 1 0 1c8c2c9ae83f79c31c1d41b8410ef652
++     xp"/root/child".encode         // t"/root/child"
+
+@ 2 0 0 167286f00524db2e048a5bd9e5a8fbe2
++ entry .detectables   the `Detectable` givens which recognize content as XML by how it opens
++   detail
++       In `xylophone.http`. An XML declaration is optional, so a match is plausible rather than
++       certain. Imported by name: `import detectables.xmlDetectable`.
++   entry .xmlDetectable   `"application/xml" is Detectable`: content whose first byte after whitespace is `<`
++   entry .textXmlDetectable   `"text/xml" is Detectable`: content whose first byte after whitespace is `<`
++
++ entry .equalities   another way to compare two `Xml` values, a given to import by name
++   detail
++       Without an import two elements are equal whatever order their attributes were written
++       in, and a fragment of one node equals that node.
++   entry .representationalXmlEquality   `Xml is Discernible` by representation: attributes in order, an element's scope, and a fragment of one node distinct from the node
++

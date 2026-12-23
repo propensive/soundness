@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 10 0 0ae96ee212e52e8f1f1e12618610a6cd
++     - sebuah `Specification` menyediakan skema sebagai list berurutan berisi
++       `Specification.Member`, dan sejumlah kecil primitif atas data yang mendasarinya: `access`,
++       `absent`, dan `repeated`, dan untuk format yang lebih kaya `entries`, `kind`, `elements`, dan
++       `pairs`;
++     - setiap `Specification.Member` adalah `Specification.Member.Value` (sebuah skalar, yang
++       disebut dengan label tipe), `Specification.Member.Record` berisi anggota-anggota lebih
++       lanjut, atau `Specification.Member.Union` berisi alternatif-alternatif, dan membawa sebuah
++       `Specification.Multiplicity`: `One`, `Optional`, `Many`, `Keyed`, atau `Series`;
++     - instans `Intensional` untuk setiap label tipe menyatakan tipe Scala apa yang menjadi wujud
++       sebuah skalar dan bagaimana satu nilainya dibaca; pembacaan `Intensional.Fallible` dapat
++       gagal;
++     - makro `record` dan `tuple` menyatukan semua ini menjadi penghalusan struktural dari
++       `Record`, yang dibaca secara malas, atau menjadi named tuple, yang dibaca secara segera.
+
+@ 0 20 0 16e4c82b1e279651135d0719499a7f26
++           Setiap alternatif berkunci jenis (`Specification#kind`) nilai yang memilihnya, dan field
++           itu dibaca sebagai union dari tipe-tipe alternatifnya (`Text | List[Text]`). Nilai yang
++           jenisnya tidak ditawarkan alternatif mana pun diteruskan ke
++           `Specification#unoffered`. Dalam sebuah tuple, alternatif rekaman menjadi named tuple
++           bersarang.
++       entry #alternatives   setiap alternatif, berkunci jenis nilai yang memilihnya
++       entry #multiplicity   berapa banyak nilai yang dibawa field itu
++     entry #multiplicity   berapa banyak nilai yang dibawa field itu
++     entry #of   anggota ini dengan multiplisitas lain
++     entry #optional   anggota ini dibaca sebagai `Optional`, `Unset` di mana nilainya tidak ada
++     entry #many   anggota ini dibaca sebagai `List` berisi berapa pun banyaknya nilai
++     entry #keyed   anggota ini dibaca sebagai `Map[Text, _]` berisi nilai-nilai yang masing-masing bernama
++     entry #series   anggota ini dibaca sebagai koleksi milik spesifikasi itu sendiri, elemen demi elemen
++   entry .Multiplicity   berapa banyak nilai yang dibawa sebuah field: satu, paling banyak satu, berapa pun, berapa pun berdasarkan nama, atau sebuah deret
++       `One` membaca tepat satu nilai, melalui `Specification#access` dan `Specification#required`;
++       `Optional` membaca paling banyak satu, sebagai `Optional` yang bernilai `Unset` di mana
++       `Specification#absent` bernilai benar; `Many` membaca berapa pun banyaknya, sebagai `List`,
++       melalui `Specification#repeated`; dan `Keyed` membaca berapa pun banyaknya yang
++       masing-masing bernama, sebagai `Map[Text, _]`, melalui `Specification#entries`. `Series`
++       membaca berapa pun banyaknya sebagai koleksi milik spesifikasi itu sendiri, yaitu
++       `#Series`-nya, yang dibuat oleh `Specification#series`, yang membaca sebuah elemen hanya
++       ketika diminta; ia ditujukan bagi spesifikasi yang dibaca dalam sebuah `#Context`.

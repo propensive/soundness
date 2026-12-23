@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 17e0c394eccd67b90d72a3c6cf3f4387
++ Kompiler melakukan ini untuk seluruh proyek pada setiap build, dan tidak lelah seiring proyek
++ itu tumbuh. Ke-149 pustaka Soundness berbagi satu namespace yang di dalamnya setiap nama publik
++ bermakna satu hal, dan setiap [signature jujur](honest-signatures.md) tentang apa yang
++ dibutuhkannya. Itu adalah sifat dari keseluruhan, dan hanya sesuatu yang membaca keseluruhan
++ yang dapat memeliharanya.
+
+@ 0 3 0 18ca874e7c4f73701a9505f5c1375daf
++ **Waktu kompilasi tumbuh bersama program.** Memeriksa semuanya memakan waktu lebih lama
++ daripada tidak memeriksa apa pun, dan proyek besar harus menunggunya. Build inkremental
++ membatasi biaya itu, tetapi tidak menghilangkannya.

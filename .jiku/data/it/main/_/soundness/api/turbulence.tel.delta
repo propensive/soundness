@@ -1,98 +1,49 @@
 jiku 2 language
 
-@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
-+       Valori che sono streamable senza un'istanza propria: `Data` e `Text` (`.bytes`, `.text`, e
-+       `.textData` per trasmettere il testo come byte attraverso il `Codepage` nell'ambito), una
-+       `Chain[Data]` o `Chain[Text]` di chunk, un `HttpStreams.Body`, uno `Stream.Source[Data]` di
-+       zephyrine, e `InputStream`, `ReadableByteChannel` e `Reader` del JDK. Uno stream aperto da una
-+       sorgente del JDK solleva `Truncation.Error` attraverso la `Tactic` catturata dal given se la
-+       sorgente fallisce durante la lettura, e chiude la sorgente quando termina.
+@ 0 5 0 153a7c1c155d9b640ea63c6bc543a066
++     Tutto tranne `httpBody` e `stream` è esportato nel modulo ombrello `soundness`; i package di
++     scelta `lineSeparation`, `stdios` e `wasiApis` si fondono con quelli dell'ombrello. I loro
++     given si importano per nome, perché `import soundness.*` non importa i given; i given dei
++     compagni (`Streamable.bytes`, `Readable.dataText`, `Writable.outputStreamData`, …) si
++     risolvono attraverso l'ambito implicito senza alcun import.
 
-@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
-+   entry #Transport   il tipo di domanda con cui si legge lo stream: `Credit` per ogni istanza qui
-+   entry #stream   apre il valore come nuovo endpoint pull
-+       Ogni chiamata conia un nuovo `(Stream[Operand] over Transport)^`; lo stream è una capability
-+       esclusiva, svuotata da un solo consumatore. `value.source[element]` è la forma fluente.
-+   entry #contramap   un'istanza per `self2`, trasformandolo prima in un `Self`
-+       `streamable.contramap(lambda)` è `self2 is Streamable by Operand over Transport`, che
-+       trasmette `lambda(value)`. Il risultato cattura sia l'istanza originale sia la lambda.
-+   entry .bytes   un `Data` si trasmette come se stesso, in una sola finestra
-+       `Data is Streamable by Data over Credit`: `Stream(data)`, uno stream stabile nella regione la
-+       cui unica finestra è l'array stesso, condiviso per riferimento e mai copiato.
-+   entry .sizedBytes   un `Data & Sized[length]` si trasmette come i suoi byte
-+       Un blocco dimensionato è un raffinamento di `Data` a cui l'istanza `.bytes` con `Self` esatto
-+       non corrisponde, quindi ha un'istanza propria con lo stesso comportamento.
-+   entry .transported   byte etichettati con un formato, `Data over transport`, si trasmettono come byte semplici
-+       Ciò che `value.in[Data over Protobuf]` scrive si rilegge attraverso la normale pipeline dei
-+       byte: l'etichetta è un fantasma e lo stream è `Stream(data)`.
-+   entry .text   un `Text` (o qualsiasi sottotipo) si trasmette come se stesso, in una sola finestra
-+       `textual is Streamable by Text over Credit` per ogni `textual <: Text`, così un testo
-+       raffinato o con marchio non ha bisogno di un'istanza propria.
-+   entry .textData   un `Text` si trasmette come byte, codificati attraverso il `Codepage` nell'ambito
-+       Richiede un `Codepage` e un `Buffering`. Il testo è codificato in modo incrementale attraverso
-+       il duct del codificatore, così `text.source[Data]` e `text.read[Data]` non tengono mai l'intera
-+       codifica in una volta. Con un `Codepage` nell'ambito, `load` preferisce questa via dei byte per
-+       una sorgente `Text`, come fa `read`.
-+   entry .chainData   una `Chain[Data]` pigra di chunk è una sorgente di byte
-+       Ogni chunk diventa una finestra. La produzione della catena sfugge al controllo della domanda
-+       dello stream — una `Chain` è prodotta da chi l'ha costruita — quindi il credito limita solo
-+       quanta parte di ciascun chunk è esposta alla volta.
-+   entry .chainText   una `Chain[Text]` pigra di chunk è una sorgente di testo
-+   entry .httpBody   un `HttpStreams.Body` (il protocollo di interscambio dei corpi HTTP) è una sorgente di byte
-+       Richiede un `Buffering`. Ogni refill chiede al corpo un chunk della dimensione di un blocco,
-+       così il corpo di una richiesta o di una risposta si legge con `read` direttamente, senza prima
-+       materializzarlo.
-+   entry .spring   uno `Stream.Source[Data]` di zephyrine è una sorgente di byte, che conia un nuovo endpoint per ogni lettura
-+       Richiede una `Tactic[Truncation.Error]`, che l'istanza cattura: `apply()` di uno spring la
-+       solleva quando la sorgente viene interrotta, così il corpo di una richiesta o una parte
-+       multipart si possono leggere con `read` o passare a un parser così come sono.
-+   entry .inputStream   qualsiasi `java.io.InputStream` è una sorgente di byte
-+       Richiede una `Tactic[Truncation.Error]` e un `Buffering`. Le letture passano per un channel
-+       sullo stream, direttamente nella memoria dello stream stesso, al più un blocco concesso
-+       (`buffering.capacity(Substrate.Bytes)`) alla volta. La fine dell'input chiude l'`InputStream`;
-+       una `IOException` durante la lettura lo chiude e interrompe con `Truncation.Error`, che porta
-+       i byte consegnati fino a quel momento.
+@ 0 7 0 093052c8fce2006c004e57463b6f7972
++       Così un tipo con la sola istanza `Streamable by Data` si legge come `Text`, e uno con la sola
++       `Streamable by Text` si legge come `Data`, data una codifica; un tipo con entrambe preferisce la
++       via diretta. Poiché sono given e non una macro, un'istanza mancante è una normale ricerca
++       implicita fallita: il messaggio è _the source cannot be read as the target type;
++       this needs a `Source` instance for the source and an `Aggregable` instance for the target,
++       plus a `Charset` or `Codepage` if their operands (Data/Text) differ_.
 
-@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
-+       `Truncation.Error(total)` è l'errore `↯/s.60.1`, _the stream was cut prematurely after
-+       `total`_, dove `total` sono i `Memory` consegnati prima dell'interruzione. Il pull di uno
-+       `Stream.Source` e i given `Streamable` per le sorgenti JDK interrompono con esso tramite una
-+       `Tactic`; i given `Writable` e `Sink` per le destinazioni JDK lo sollevano con `raise`
-+       tramite un `Emit`, poiché uno scrittore si limita a riportare un'interruzione e non
-+       interrompe mai. Il tipo vive in zephyrine, accanto a `Stream` e `Stream.Source`; questo export fa
-+       sì che `import turbulence.*` basti ai moduli che lo nominano.
+@ 0 7 0 057bcd024834c618195b1cccee6dd0aa
++   entry #Self   il tipo di documento, un `Documentary`
++   entry #Operand   il mezzo che il loader legge: `Data` o `Text`
++   entry #load   analizza lo stream in un `Document[Self]`
++   entry .fromData   carica un documento da uno stream di byte, decodificando attraverso un `Charset` se il loader vuole testo
++       `Loadable.fromData[result](stream)` consuma lo stream. Preferisce un `result is
++       Loadable by Data`; in mancanza usa un `Loadable by Text` attraverso il `Charset` e il
++       `Buffering` nell'ambito; e senza nessuno dei due non compila, con _the result
 
-@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
-+   entry #termcap   ciò che il terminale all'altro capo sa visualizzare
-+   entry #out   l'output standard, come `PrintStream`
-+   entry #err   l'errore standard, come `PrintStream`
-+   entry #in   l'input standard, come `InputStream`
-+   entry #ready   se si può leggere un carattere da `in` senza bloccarsi
-+       Consulta il lettore di caratteri condiviso su `in`, quindi contano anche i caratteri già
-+       bufferizzati nel suo decodificatore, che un controllo `available()` sullo stream grezzo
-+       non vedrebbe.
-+   entry #readChar   legge un carattere dal lettore condiviso, oppure `-1` alla fine dell'input
-+       Il complemento di `#ready`, per i consumatori che leggono un carattere alla volta, come un
-+       terminale. Il lettore è condiviso con l'overload `read(array: Array[Char])`.
-+   entry #readLine   legge una riga dal lettore condiviso, senza la sua interruzione di riga, oppure `Unset` alla fine dell'input
-+       Non legge oltre l'interruzione di riga, quindi ciò che segue resta disponibile per la lettura
-+       successiva, di una riga o di un carattere. Un ritorno a capo prima dell'avanzamento di riga
-+       non fa parte della riga, e un'ultima riga senza interruzione di riga è comunque una riga. Un
-+       input chiuso durante la lettura è terminato.
-+   entry #write   scrive byte sull'output standard
-+   entry #print   scrive testo sull'output standard, come `out.print`
-+   entry #writeErr   scrive byte sull'errore standard
-+   entry #printErr   scrive testo sull'errore standard
-+   entry #read   riempie un array di byte da `in`, oppure un array di caratteri dal lettore condiviso, restituendo il conteggio
-+   entry #platform   se questi sono `System.out`, `System.in` e `System.err` propri della JVM
+@ 0 17 0 132d0fc2d3f5be350c8ed5207cff9c5b
++   entry .adaptiveLinefeedLineSeparation   uno qualsiasi tra CR, LF, CRLF o LFCR termina una riga; scrive LF
++       Ogni sequenza è un'interruzione di riga, così `a\n\nb` è tre righe (`a`, una riga vuota, `b`)
++       e `a\r\nb` due.
++   entry .linefeedLineSeparation   LF termina una riga; un CR isolato è scartato; CRLF e LFCR sono un'interruzione sola; scrive LF
++       `a\rb` è l'unica riga `ab`.
++   entry .strictLinefeedsLineSeparation   un LF isolato termina una riga e un CR resta nel testo; scrive LF
++       `a\rb` è l'unica riga `a\rb`, e `a\r\nb` è le due righe `a\r` e `b`.
++   entry .carriageReturnLineSeparation   CR termina una riga; un LF isolato è scartato; CRLF e LFCR sono un'interruzione sola; scrive CR
++       `a\nb` è l'unica riga `ab`.
++   entry .strictCarriageReturnLineSeparation   solo CR termina una riga; un LF resta nel testo; scrive CR
++       `a\r\nb` è le due righe `a` e `\nb`.
++   entry .carriageReturnLinefeedLineSeparation   solo CRLF termina una riga; un CR isolato è scartato e un LF isolato conservato; scrive CRLF
++       `a\nb` è l'unica riga `a\nb`, `a\rb` è `ab`, e `a\n\rb` è `a\n` e `b`.
++   entry .javaBaseLineSeparation   la politica che corrisponde a `System.lineSeparator` della JVM
++       `carriageReturnLinefeedLineSeparation` su Windows, `linefeedLineSeparation` dove il separatore
++       è LF, `carriageReturnLineSeparation` per CR, e altrimenti la politica adattiva.
 
-@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
-+       `In.read(array)` riempie un array di byte dall'`in` dello `Stdio` e restituisce il
-+       conteggio letto (oppure `-1` alla fine dell'input), e `In.close()` lo chiude. `In.readLine()`
-+       è la riga successiva, senza la sua interruzione di riga, oppure `Unset` alla fine dell'input.
-+       La lettura a livello di caratteri passa per `Stdio#readChar` e `Stdio#ready`.
-
-% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
-
-@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
-+   entry .readLine   la riga successiva dell'input standard, senza la sua interruzione di riga, oppure `Unset` alla fine
+@ 0 4 0 0acbfee5d214709e11619e3eb85e4897
++   entry .wasiCliApi   l'interfaccia `WasiCliApi`, caricata dalla risorsa del classpath `/turbulence/cli.wit`
++       `Interface[Wit](cp"/turbulence/cli.wit")`: la risorsa viene verificata in fase di
++       compilazione, e il WIT che contiene definisce gli import `stdout`, `stderr` e `stdin` con
++       le loro risorse `output-stream` e `input-stream`.

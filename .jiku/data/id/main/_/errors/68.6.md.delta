@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 06bcaf9df0db40ba186912ee9ea64083
++ Dimunculkan pada waktu kompilasi oleh makro Nomenclature ketika objek pendamping (companion) yang
++ dirujuk tidak memiliki tipe yang diharapkan makro itu.

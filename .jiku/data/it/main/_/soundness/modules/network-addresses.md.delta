@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 3 0 08b44d8ab32c3958100ba4721a7f7569
+@ 2 3 0 03b0b3d09e3e860b0efc5117f65fa57a
 + Una lunghezza di prefisso scritta come letterale viene verificata in fase di compilazione, perciò
 + `ip"10.0.16.0".subnet(33)` non compila. Una che è nota solo quando il programma è in esecuzione
 + viene verificata in quel momento, e `subnet` richiede una `Tactic` per l'`IpAddress.Error` che può

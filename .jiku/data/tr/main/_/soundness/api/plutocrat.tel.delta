@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 4 0 0580b036d8277bc6065b160c5a2f7229
++     Kütüphane finansın tanımlayıcılarını da denetler: bir menkul kıymetin uluslararası
++     tanımlayıcısı olan bir `Isin`, denetim basamağıyla birlikte derleme zamanında
++     `isin"…"` ile ya da çalışma zamanında `Isin(…)` ile doğrulanır; `Luhn` ise kart numaralarının
++     kullandığı Luhn basamağını hesaplar ve denetler.
+
+@ 0 2 0 13418bd4492656cc144695ddfbb76247
++     `isin"…"` bir değişmezi derleme zamanında denetler; `Isin(text)` ise çalışma zamanında denetler ve
++     `Isin.Error` bildirir. Bir `Isin`, onu üretecek interpolatör olarak incelenir:
+
+@ 0 5 0 015bbc0282b6710e017599ecb46544bf
++       Vergi, ana tutar çarpı orandır ve en yakın alt birime (yarım yukarı) yuvarlanır; böylece
++       2,94 £'un yüzde yirmisi olan 0,588 £, 0,59 £ olur. Aynı para birimindeki fiyatlar bileşen
++       bileşen toplanır, çıkarılır ve negatiflenir ve bir `Double`'a bölünür (companion
++       nesnesindeki anonim bir given). Bir fiyat, kapsamdaki `Currency.Style` ile `#inclusive`
++       tutarı olarak gösterilir; vergi hariç tutar ya da yalnızca vergi için `#principal` ya da
++       `#tax` gösterilir.

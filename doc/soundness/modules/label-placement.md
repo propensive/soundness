@@ -6,7 +6,7 @@ Text on a picture is set beside the thing it names: a label by a point, a name b
 percentage in a wedge. When two things are close, their labels collide, and the picture is worse
 than it would be with one of them moved a little.
 
-Cartouche decides where each piece of text goes. It takes every label with its measured size,
+The placement engine decides where each piece of text goes. It takes every label with its measured size,
 the point it describes and the sides it may lie on, together with everything else on the page
 which text must not cover, and finds a position for each one. [Charts](charts.md) use it for
 their labels. A map would use it for its place names.
@@ -14,7 +14,7 @@ their labels. A map would use it for its place names.
 ### On placement
 
 The code which builds a picture knows what each label says and what it describes, but not where
-the other labels will end up, and so it cannot avoid them. Cartouche resolves this by running
+the other labels will end up, and so it cannot avoid them. The engine resolves this by running
 the code which builds the picture twice. The first run describes the labels. The engine arranges
 them. The second run builds the picture with the answers.
 

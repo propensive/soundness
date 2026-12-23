@@ -1,20 +1,23 @@
 jiku 2 language
 
-@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
-+ Um backend precisa ser conhecido onde seu laço é escrito, já que ele decide o código que é
-+ gerado. Um método que recebe um `Simd.Backend` como parâmetro `using` não pode repassar a escolha
-+ a um laço no seu corpo.
+@ 0 3 0 0be6b12953686e4b04fb50de38ab8841
++ Onde não há vizinho, porque ele estaria antes do primeiro elemento do laço ou
++ depois do último, o vizinho é zero. Assim, o primeiro dos `steps` é a própria primeira
++ leitura. A distância é avaliada uma vez, antes do laço, e é a mesma para todo elemento.
 
-@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
-+ Há dois laços que `adaptiveSimd` normalmente executa como laço comum. Um é o `sweep` de
-+ uma lane filtrada. Juntar os elementos de um registrador que são mantidos é uma única
-+ instrução em alguns processadores e uma imitação lenta de uma em outros, e o laço comum
-+ é mais rápido que a imitação.
-+ Onde um registrador tem 128 bits de largura, os elementos mantidos podem ser movidos, em
-+ vez disso, por uma permutação consultada pelo padrão dos que são mantidos, e
-+ `adaptiveSimd` faz isso para o `sweep` de elementos de 8 ou 16 bits, em que é mais rápido
-+ que o laço comum.
-+ O outro é um laço que mantém um total acumulado: cada total
-+ depende do anterior, então um registrador deles leva várias instruções para ser montado, e
-+ um elemento por vez é mais rápido. `jdkIncubatorVector` usa a Vector API para os dois
-+ mesmo assim.
+@ 0 5 0 145a9702c1af2144191ab1ec649f09b0
++ Os bits de cada elemento de uma lane de números inteiros são deslocados por `<<`, `>>` e `>>>`, como
++ os de um `Int`: para cima; para baixo, mantendo o sinal; e para baixo, preenchendo com zeros.
++ `rotateLeft` e `rotateRight` os fazem girar, com os bits que saem por uma ponta voltando pela outra,
++ como precisam as etapas de mistura dos hashes. O número de posições é escrito no laço, e é menor que
++ a largura de um elemento; um byte ou um short é rotacionado dentro da sua própria largura.
+
+@ 0 2 0 1e0216a078e220f3049916a144279ec9
++ Uma tabela com menos de dezesseis entradas é zero além do seu fim, e só uma lane de bytes pode
++ ser consultada em uma tabela. A tabela é a mesma para todo elemento.
+
+@ 0 4 0 00d90a430d0f17140d6a86a6f5ab3abd
++ Os arrays de primitivos são `Vectorizable` e `Updatable`. Cursores e streams de bytes são apenas
++ `Vectorizable`: o que foi lido deles já se foi, então não há onde gravar, e um laço
++ que tente não compila. A segunda instância só é pedida onde um laço grava, de modo que um
++ tipo que só pode ser lido precisa apenas da primeira.

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 109b9f9685f469cd187de8ff1ccdaab0
++     `fqcn"com.example.Main"` is an `Fqcn`, checked at compiletime by the same rules as
+
+@ 0 1 0 0da01083daf36e6c0798771a61bf5003
++       `Fqcn.Error`, by `fqcn"…"` at compiletime, or decoded from text with `as[Fqcn]`.

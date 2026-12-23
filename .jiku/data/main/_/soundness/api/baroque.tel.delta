@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0b9646b8535197551d667cf73ed71d37
++       Complex(1*Metre, 3*Metre)*Complex(2*Second, 4*Second)   // a complex of meter-seconds
+
+@ 0 1 0 174cae7579b0863c082e30596dde2ba2
++       An inline given for any component which is `Showable`, `Zeroic`, `Discernible`, `Commensurable` with

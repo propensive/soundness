@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 0b6320ada27ffadf089147a53e4951b7
++ entry .uuid   el interpolador `uuid"…"`: un literal UUID, comprobado al compilar el código
++     Una macro que analiza el literal en tiempo de compilación y se expande a `Uuid(msb, lsb)` con
++     las dos mitades como constantes, de modo que no se analiza nada en tiempo de ejecución. Un
++     literal mal formado es un error de compilación: _not-a-uuid is not a valid UUID: n is not a
++     hexadecimal digit_. El mensaje dice en qué está mal formado el literal, en el carácter erróneo.
++     El interpolador no admite sustituciones.
+
+@ 0 2 0 0f3cf999c982a67b0a92e6f99bf21d8a
++       No es para uso directo.
++   entry .uuid   analiza un literal `uuid"…"` en tiempo de compilación

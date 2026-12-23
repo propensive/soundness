@@ -1,0 +1,56 @@
+jiku 2 language
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 5 1 0 168191762533feab1a70bc68d9da5137
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 4 1 0 17d7ab82414dd9fa079ef730a91e0b98
+
+% 4 1 0 11f443a363825e2c133553a7426d97f9
+
+% 4 1 0 0f7933ab43d2860805ef7209b49a662c
+
+% 4 1 0 0e44240b612ac74e0d760af93d6ce428
+
+@ 0 8 0 0122969b841e1095056814d075d335f2
++   entry .teletypeable   menampilkan bytecode sebagai tabel berwarna: baris sumber, offset, opcode, dan stack
++       Given `Teletypeable`, yang memerlukan `BytecodePalette`. Satu baris per instruksi: berkas
++       dan baris sumber (dalam warna `bytecode` dan `sourceCode` palet) di tempat instruksi itu
++       memulai sebuah baris, offset byte sebagai subskrip, opcode yang diwarnai menurut
++       `Opcode#cost`-nya, dan stack hasil simulasi, diberi garis tepi dalam warna `outline`
++       palet. Tabel itu ditata untuk 160 kolom.
++   entry .printable   mencetak listing bytecode, sebagai `Printable`
++       Menampilkan tabel `.teletypeable` untuk terminal tempat ia dicetak; memerlukan
+
+@ 0 27 0 02e624c2ee7ff271064cb484d287aa79
++         Galat `↯/s.88.3`, _the bytecode could not be extracted because …_, dengan `#reason`:
++         `ClassfileMissing` (1, _the generated classfile could not be opened_) ketika
++         kompiler staging tidak meninggalkan berkas kelas untuk dibaca, dan
++         `ClassfileUnreadable` (2, _the generated classfile could not be read_) ketika
++         berkas itu terpotong atau metode yang dihasilkan tidak ditemukan di dalamnya.
++         `disassemble` memerlukan `Tactic[Bytecode.Error]` dalam cakupan.
++     entry .Reason   mengapa ekstraksi gagal: `ClassfileMissing` atau `ClassfileUnreadable`
++         Sebuah `Clarification` yang `number`-nya adalah sub-nomor galat: `ClassfileMissing`
++         adalah `1` dan `ClassfileUnreadable` adalah `2`.
++     entry .communicable   menampilkan `Reason` sebagai pesan yang disematkan galat
++     entry #reason   alasannya
++   entry #sourceFile   nama berkas sumber tempat kelas metode itu dikompilasi, jika dicatat
++   entry #instructions   instruksi-instruksi metode, dalam urutan kode
++   entry #maxStack   kedalaman maksimum stack operand yang dideklarasikan metode
++   entry #maxLocals   jumlah slot variabel lokal yang dideklarasikan metode
++   entry #embed   menggeser nomor baris listing ke sebuah `Codepoint`, seolah-olah kodenya ditulis di sana
++       `bytecode.embed(codepoint)` menambahkan baris codepoint (dikurangi satu) ke `line` setiap
++       instruksi, dan mengganti `sourceFile` dengan segmen terakhir path sumber codepoint itu.
++       `disassemble` memakainya agar bytecode blok yang dikompilasi di berkas sementara
++       dilaporkan terhadap berkas dan baris tempat blok itu ditulis.
++   entry #linearize   mengikuti panggilan ke dalam bytecode pihak yang dipanggil, hingga kedalaman dan panjang terbatas
++       `bytecode.linearize(resolver, maxDepth, maxInstructions)` menelusuri instruksi-instruksi
++       dan, pada setiap `Invokestatic` serta pada setiap `Invokevirtual` atau `Invokeinterface`
++       yang telah ditunjukkan `#effectivelyStaticCalls` mendispatch ke kelas yang diketahui,
++       meminta `resolver(owner, method, descriptor)` untuk `Bytecode` pihak yang dipanggil dan
++       mencantumkan instruksi-instruksinya di tempat, satu tingkat lebih dalam, setelah
++       instruksi panggilan. Resolver mengembalikan `Unset` untuk metode yang tidak dapat
++       ditemukannya, dan panggilan itu lalu dicantumkan sendirian. `maxDepth` (default `3`)
++       membatasi kedalaman sarang dan `maxInstructions` (default `1000`) panjang total listing.

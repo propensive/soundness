@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 123b38d0a9dae5130f964683fa247d13
++     - `pneumatic.media`——`detectables.gzipDetectable` 和 `detectables.xzDetectable`，
++       它们根据流开头的字节识别 gzip 或 XZ 流。
+
+% 0 1 0 013d97f764393dd81d3b147f41e5d171

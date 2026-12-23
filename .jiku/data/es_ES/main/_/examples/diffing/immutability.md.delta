@@ -1,11 +1,14 @@
 jiku 2 language
 
-% 2 2 0 0323785e798fa2b902a7ebb5d244ff9a
+@ 0 2 0 1d1113bcf9c1df810dc9ecf529685bc0
++   label La diferencia entre ellos
++   highlight diff  ninguna de las dos secuencias cambia
 
-% 2 2 0 155f235ef713fc040e39aecb3f143954
+@ 0 2 0 145445dee29fade71a96ece8be568eaa
++   label Aplicada al primero, da el segundo
++   highlight succession.patch(before)  una cadena nueva
 
-% 5 1 0 08464cc89989a1d90df8d5fb3b41079a
-
-% 2 2 0 18d7e88e5764a6901f57afdc1e37f3b5
-
-% 5 1 0 0b89e31e3d9a3c6a11b9644721e21afb
+@ 0 2 0 1ec0d45437e8f94f056b622296dc0f43
++ La secuencia original queda como estaba.
++ [Aplicar un parche](../../soundness/modules/diffing.md#applying-a-patch) trata más, y
++ [inmutabilidad](../../philosophy/immutability.md), los motivos.

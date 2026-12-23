@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 5 0 0000d6ff249225cb1f88c7d9a3fe3342
++ entry .avoid   `arrange` 본문 안에서 레이블이 위에 놓일 수 없는 장애물을 선언함
++     `Obstacle`을 몇 개든 받아(막대나 범례에는 `Obstacle.Box`, 그려진 선의 각 선분에는
++     `Obstacle.Line`, 마커에는 `Obstacle.Disc`) 배치에 더합니다. `arrange`가 제공하는
++     `Arranger.Pass`가 필요하며, 첫 번째 실행의 호출만 반영됩니다.

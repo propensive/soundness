@@ -1,14 +1,42 @@
 jiku 2 release
 
+@ 0 1 0 182e5a146de471671ed109e2dac10ae1
++     val out: Path on Local = p"/tmp/out"
+
+@ 1 0 0 1fbaad3bbfaca58a1251e684526a6ffa
++     - `anthology.driver` — what drives the Scala compiler for `Scalac`, written against the
++       compiler and the JDK alone, so that it can be defined in the classloader of the compiler.
+
+@ 13 1 0 07bc1b324fd18511056103022cf0e2fe
++       val out: Path on Local = p"/tmp/out"
+
+@ 13 1 0 0f53d955aee656510a540ded6f997cea
++         val out: Path on Local = p"/tmp/out"
+
+@ 13 1 0 113f626d2f749ca00b56f8ad5568d7d9
++         val out: Path on Local = p"/tmp/out"
+
 @ 2 0 0 167b1430b9306b0e00adf66f13c695cd
 +   entry .Importance   the level of a diagnostic: `Info`, `Warning` or `Error`
 +       Ordered as the Scala compiler's own levels (its ordinal is the compiler's), so a notice
 +       counts as an error when its importance is `Compiler.Importance.Error`. `Link.Error.Reason
-+       .CompilationFailed` counts its errors the same way:
-+       `notices.filter(_.importance == Compiler.Importance.Error).length`.
++       .CompilationFailed` counts its errors the same way.
 +
 
 @ 0 6 0 165f54c0ebbfa557045eb6df61e576bb
+
+@ 0 1 0 0adc040d2fc4835a047b77e94730d192
++       `.apply`, `.source`, `.ir` and `.application`, as a registry read at runtime declares
+
+@ 3 1 0 0d6b18f4ec3c3869029cd2e2f223fa9f
++       val out: Path on Local = p"/tmp/out"
+
+@ 14 2 0 0380bb90ef40167f158502e1499f20a3
++       val out: Path on Local = p"/tmp/out"
++       val staged: Path on Local = p"/tmp/staged"
+
+@ 0 1 0 1bcd247f1820b7f4052609718236776c
++               out:         Path on Local )
 
 @ 2 0 0 1dea4fba1527c99b0de11e4f478ef20d
 +   entry .Edge   one edge of a toolchain: a tool producing the `target` format from the `source` format
@@ -37,6 +65,15 @@ jiku 2 release
 +
 
 @ 0 24 0 1daa96db32a0b0bb08fb29c20eb8e837
+
+@ 0 1 0 1a463b6d384af80c09691fd5001428b2
++           code (`↯/s.137.1.5` for `NoPath`):
+
+@ 13 1 0 0ea5c37bd6dd51db05fb92d548307de1
++       val out: Path on Local = p"/tmp/out"
+
+@ 0 1 0 0252cbff1636a0da0087f8637b19afc3
++       in the tool, not a complaint from the compiler at runtime. It does not select a
 
 @ 1 0 0 17deb7019e68b4b515e25363e48c06f4
 +   entry .Loading   which classloader the compiler runs in: one of its own, one given to it, or the tool's
@@ -81,20 +118,50 @@ jiku 2 release
 +         Its macros and plugins are found in the tool before they are found on the classpath.
 +         Only a session opened under it has a `Session#frontend`.
 
-@ 0 2 0 1b500b67ad78468501467188c6be5cfa
-+         `Toolchain.Universe.Emission` for the setup's universe, a `Tactic[Compiler.Error]`, a
-+         `Compiler.Event is Loggable` and a `Scalac.Loading`, and it is what `setup.session: …`
-+         resolves to.
+@ 0 41 0 02f2bc275c76e2881262df6964de1e78
 
-@ 0 1 0 1fd6d785321e31b905760404d417a8ea
-+           use rather than keeping one. They are of the classes Anthology is linked against,
-+           so `Session#frontend` raises `Compiler.Error` unless the session was opened under
-+           `Scalac.Loading.Shared`.
+@ 1 1 0 083f71636537b2e10b640ad8dfdc3ae9
++       val staged: Path on Local = p"/tmp/staged"
 
-@ 0 1 0 1361f6cb2499e0fc0abfba0797110e68
-+   entry #version   the version of the compiler the contextual `Scalac.Loading` chooses
+@ 13 1 0 0f4c34e3fad178a909678af63d45e937
++       val out: Path on Local = p"/tmp/out"
 
-@ 0 1 0 042c42f1683c7269128185740f87eacb
-+       `Tactic[Compiler.Error]`, a `Compiler.Event is Loggable` and a `Scalac.Loading`, which
-+       chooses the classloader the compiler runs in. Arguments the compiler will not accept
-+       raise `Compiler.Error` from the call. The output directory must
+@ 13 1 0 0a82ae30f51d8df602e549be608e3a47
++       val out: Path on Local = p"/tmp/out"
+
+@ 14 2 0 0a9042c27abc5261175fc10d57f34266
++       val out: Path on Local = p"/tmp/out"
++       val linked: Path on Local = p"/tmp/linked"
+
+@ 14 2 0 08658aa12fcc48fa1858bba9a7e3a953
++       val out: Path on Local = p"/tmp/out"
++       val linked: Path on Local = p"/tmp/linked"
+
+@ 0 1 0 07b49c87e2f5febb021c779dfd9946ec
++       def stage(out: Path on Local, executor: Fqcn)(using Monitor): Path on Local =
+
+@ 14 2 0 149e71f205d03356097732723850de66
++       val out: Path on Local = p"/tmp/out"
++       val linked: Path on Local = p"/tmp/linked"
+
+@ 14 2 0 05e1c4a73a92b2b4039518643c3fa3c3
++       val out: Path on Local = p"/tmp/out"
++       val linked: Path on Local = p"/tmp/linked"
+
+@ 0 1 0 165e8320bf514c191a1a632c353fbd0b
++         val jar: Path on Local =
+
+@ 14 2 0 04d4b8a66cd382fa062af972dfcd342e
++       val out: Path on Local = p"/tmp/out"
++       val linked: Path on Local = p"/tmp/linked"
+
+@ 0 1 0 1d78c143b66d4f211a2fce0d6a24132e
++       are compile-classpath only and unreachable at native runtime, which is why code
+
+@ 14 2 0 09453a1b8c70d1ec066a3cb6caaf5ea9
++       val out: Path on Local = p"/tmp/out"
++       val linked: Path on Local = p"/tmp/linked"
+
+@ 14 2 0 1527526b8ce54a9419953ad811183603
++       val out: Path on Local = p"/tmp/out"
++       val staged: Path on Local = p"/tmp/staged"

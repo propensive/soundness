@@ -1,3 +1,59 @@
 jiku 2 language
 
-% 0 1 0 097e48206aa1712e1e35289c7bc93717
+@ 0 5 0 02ca797f9d0b108a18f97b46f736bea1
++     Typy archiwów są w jednym zestawie źródeł, `zeppelin.core`, który kompiluje się wszędzie tam, gdzie
++     `FilesystemBackend` z galilei, ponieważ każdy plik jest czytany przez backend w zasięgu.
++     Archiwa otwierają się na razie tylko do odczytu: tryb `Write` jest odrzucany. Wszystko jest
++     eksportowane do modułu zbiorczego `soundness`. Drugi zestaw źródeł, `zeppelin.media`, zawiera
++     pakiet wyboru `detectables`, którego giveny `zipDetectable` i `zipIndexDetectable`
++     rozpoznają archiwum po jego bajtach.
+
+@ 0 35 0 1bb0f609aa7ab1121708f813b9643827
++   entry .Rules   czym może być segment ścieżki wewnątrz archiwum ZIP
++       Segment nie może zawierać `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>` ani `|` i nie może być
++       `.` ani `..`. Reguły są stosowane do każdej nazwy wpisu, z którą archiwum jest czytane,
++       więc nazwa przechodząca poza katalog (Zip Slip) zgłasza `Zip.Error` z przyczyną
++       `InvalidName`, zamiast wytworzyć ścieżkę wychodzącą poza archiwum.
++   entry .compliant   stwierdza, że segment ścieżki linuksowej jest poprawnym segmentem wpisu ZIP
++       Given `Linux is Compliant on Zip`, który pozwala zinterpretować ścieżkę w linuksowym
++       systemie plików jako ścieżkę wewnątrz archiwum.
++   entry .compliant2   stwierdza, że segment ścieżki macOS jest poprawnym segmentem wpisu ZIP
++       Given `MacOs is Compliant on Zip`, tak jak `.compliant` dla Linuksa.
++   entry .compliant3   stwierdza, że segment ścieżki systemu plików hosta jest poprawnym segmentem wpisu ZIP
++       Given `Local is Compliant on Zip`, tak jak `.compliant` dla Linuksa.
++   entry .nominative   given, który poddaje segmenty ścieżek ZIP regułom `.Rules`
++   entry .submissible   akceptuje korzeń `%` dowolnej ścieżki przeniesionej na płaszczyznę ZIP przez `path.on[Zip]`
++       Korzeń ścieżki jest sprawdzany przy przenoszeniu ścieżki na inną płaszczyznę; korzeń
++       archiwum jest niejawny, więc sprawdzenie zawsze przechodzi.
++   entry .filesystem   płaszczyzna ZIP jako `Filesystem`: rozdzielana znakiem `/`, bez jednoznacznego korzenia
++       Nazwana `ZIP`, z `/` jako separatorem oraz `.` i `..` jako segmentami bieżącym i
++       nadrzędnym.
++   entry .radical   zapisuje korzeń archiwum jako pusty tekst, więc ścieżka koduje się jako `a/b.txt`
++   entry .eradicable   odczytuje korzeń archiwum z tekstu, co nie może się nie udać
++       Korzeń archiwum jest niejawny w nazwie każdego wpisu, więc nie zajmuje żadnych znaków, a
++       dowolny tekst dekoduje się do korzenia `%`.
++   entry .openable   otwiera archiwum pod ścieżką jako `Zip`: `path.open[Zip]()`
++       Given `Openable` dla dowolnego typu ścieżki na płaszczyźnie z `FilesystemBackend` w
++       zasięgu. Wymaga tego backendu, `Tactic[Zip.Error]` i `Tactic[Io.Error]`, a znajduje się
++       w obiekcie towarzyszącym `Zip`, więc nie wymaga importu. Jego wynikiem jest
++       `Zip.Handle`, dostępny w bloku jako `zipfile`.
++   entry .dataOpenable   otwiera archiwum w pamięci jako `Zip`: `data.open[Zip]()`
++       Given `Openable` dla `Data`, wymagający `Tactic[Zip.Error]`. Nie bierze w tym udziału
++       żaden kanał, ale dostęp i tak jest ograniczony do zasięgu, dla spójności z archiwum
++       otwartym ze ścieżki.
++   entry .archivable   archiwizuje drzewo katalogów jako `Zipfile`: `directory.archive[Zip]()`
++       W obiekcie towarzyszącym `Zip`, więc nie wymaga importu. Wymaga `FilesystemBackend`,
++       `Tactic[Io.Error]`, `Tactic[Zip.Error]` i `Zip.Compression` (domyślna deflacja jest w
++       zasięgu niejawnym). Co jest archiwizowane, opisuje `Zip.Archivable`.
++   entry .Archivable   archiwizator stojący za `directory.archive[Zip]()`: każdy potomek, w ustalonej kolejności
+
+@ 0 1 0 07cd91499b259855173ecf1c88a7dfde
++ entry .detectables   rozpoznaje treść jako `application/zip`, dla zestawu źródeł `zeppelin.media`
+
+% 1 1 0 081637a9892a682001e5788502e7d464
+
+@ 0 4 0 1a5913e975f8202b1e00bcb7b0c99e32
++       Archiwum ZIP identyfikuje indeks na jego końcu, do którego strumień nie może sięgnąć, więc
++       dla każdego rodzaju dostępu jest osobny given. Importowane z nazwy: `import detectables.zipDetectable`.
++   entry .zipDetectable   `"application/zip" is Detectable`, prawdopodobnie: strumień, który zaczyna się od sygnatury lokalnego wpisu
++   entry .zipIndexDetectable   `"application/zip" is Detectable`, najpewniej: treść o dostępie swobodnym, która ma indeks na końcu

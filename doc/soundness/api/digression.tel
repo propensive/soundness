@@ -74,7 +74,7 @@ entry .stackTrace   the stack trace of a `Throwable`, as a `StackTrace` value, r
     ```
 
 entry .fqcn   the `fqcn"…"` interpolator: a fully-qualified class name, validated as the code compiles
-    `fqcn"com.example.Main"` is an `Fqcn`, checked at compile time by the same rules as
+    `fqcn"com.example.Main"` is an `Fqcn`, checked at compiletime by the same rules as
     `Fqcn(text)`: each segment non-empty, made of ASCII letters, digits, `_` and `$`, not
     beginning with a digit, and not a Java keyword. A name which breaks a rule is a compile
     error naming the reason. The literal takes no substitutions.
@@ -131,7 +131,7 @@ entry .Fqcn   a fully-qualified JVM class name: dot-separated segments, each val
       non-empty, made of ASCII letters, digits, `_` and `$`, not beginning with a digit, and
       not a Java keyword, and there is at least one — the type says so, which is what makes
       `#className` and `#packageName` total. It is made by `Fqcn(text)`, which raises
-      `Fqcn.Error`, by `fqcn"…"` at compile time, or decoded from text with `as[Fqcn]`.
+      `Fqcn.Error`, by `fqcn"…"` at compiletime, or decoded from text with `as[Fqcn]`.
 
       ```scala
       import soundness.*

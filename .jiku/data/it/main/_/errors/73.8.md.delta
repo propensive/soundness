@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 055f937758472af016474a2069da30d2
++ La macro effettua un pattern matching su `Literal(DoubleConstant(_))`; qualsiasi
++ altra cosa (una variabile, una chiamata di metodo, un letterale intero) non può essere
++ esaminata a tempo di compilazione.

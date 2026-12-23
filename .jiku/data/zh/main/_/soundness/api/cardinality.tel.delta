@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 10 0 0b023bf52c897304001a7b0ff5e1e262
++           `.cardinality` given 的类；它自身的 `fromDigits` 不做检查地转换，given 用编译时检查覆盖它。
++       entry #fromDigits   把数字解析为有界数
++     entry .cardinality   在代码编译时根据有界类型检查数值字面量
++         使 `val x: 0.0 ~ 1.0 = 0.2` 通过类型检查的 `FromDigits` given；它需要 `scala.language.experimental.genericNumberLiterals`。
++         低于下界的字面量是错误 `↯/s.16.4`，_the value `v` is less than the lower bound for this value, `min`_，高于上界的是错误 `↯/s.16.3`，_the value `v` is greater than the upper bound for this value, `max`_；不是 `Double` 字面量类型的边界是错误 `↯/s.16.1` 和 `↯/s.16.2`。
++         两个边界都包含在内。

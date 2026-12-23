@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 093d4905339f6d8c1161ff24c25fbef6
++ Tür için hiçbir `Functor` örneği celbedilemediğinde, Mercator'ın `monad` makrosu
++ tarafından derleme zamanında bildirilir.

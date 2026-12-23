@@ -1,69 +1,33 @@
 jiku 2 language
 
-@ 0 2 0 064f4d1891009e4b000fda7b461d903c
-+       plataforma, já que o Native não tem Loom: `Supervisor.Virtual` e `Supervisor.Adaptive`
-+       fazem fork de threads de plataforma, e `Supervisor.Pooled` reúne-as num pool, que é onde o
+@ 0 4 0 0e3c2513d48ae04c1e24fc4b4ea33940
++     `unsupervised` e os pacotes `probates` e `retryTenacities` fundem-se com os do próprio
++     guarda-chuva, então um utilizador escreve `import soundness.*` e depois importa, pelo
++     nome, um modelo de threads e uma sucessão. Uma classe ou um objeto público que alcança
++     um supervisor global através de um desses givens declara-o com uma cláusula `uses`,
 
-@ 0 1 0 0adf63b1bc29a8dc00605bc7849f8a41
-+   entry #relent   um ponto de cancelamento: regressa imediatamente, ou lança `InterruptedException` se o worker for cancelado
+@ 0 6 0 07916932a384b7270cfeb39b5a83bde8
++       Cada forma pela qual um fio pode *suspender* passa pelo seu supervisor, então um supervisor é toda
++       a costura de plataforma: um backend para um modelo de execução diferente — um laço de eventos
++       sobre conjuntos aguardáveis do WASI, digamos — é uma implementação de `Supervisor` selecionada por
++       um given `Threading`, e nada mais em parasite toca a plataforma. As implementações fornecidas são
++       `Supervisor.Platform`, `Supervisor.Stack`, `Supervisor.Virtual`, `Supervisor.Adaptive`,
++       `Supervisor.Pooled` e `Supervisor.Javascript`, cada uma o valor que um given `threads` entrega.
 
-@ 0 1 0 19fad06d13a4adbd0f474e41a3bd4069
-+       e o `Supervisor.Virtual` nunca o avalia; o `Supervisor.Platform` define-o como o nome da
+@ 0 7 0 1c12b411ebb42cea1e865838d40a251c
++       A superfície mínima que a supervisão (`Worker#cancel`) e o despertar (`Promise`) exigem.
++       Na JVM e no Scala Native, um fio envolve uma `Thread` (`.Threaded`); um supervisor
++       ansioso usa o único `.Eager`; e os fios do supervisor com pool são as suas portadoras e
++       entradas de tarefa. `unpark` fica aqui, e não em `Supervisor`, porque o lado de
++       despertar de uma `Promise` executa sem nenhum `Monitor` no âmbito, possivelmente num fio
++       alheio: um fio precisa de poder ser acordado por si só. `Promise` guarda os seus aguardantes
++       pelos seus números `serial`, e dois handles da mesma thread partilham um.
 
-@ 0 8 0 057b21228c0f6f231b7709a9bba05f05
-+   entry .Pooling   um supervisor que entrega tarefas a threads portadoras ociosas, em vez de iniciar uma por tarefa
-+     detail
-+         `fork` entrega a tarefa a uma portadora ociosa quando há uma esperando, e só inicia uma
-+         portadora nova quando não há nenhuma; uma portadora que termina uma tarefa estaciona-se
-+         na lista de ociosas à espera da próxima. A entrega custa algumas centenas de
-+         nanossegundos, onde o início e o join de uma thread custam alguns microssegundos, então o
-+         fan-out de granularidade fina — uma tarefa por elemento, um criar-e-fazer-join num laço —
-+         deixa de ser dominado pela criação de threads.
+% 0 3 0 11fcc3b1395c16cd1cf4f59b8926b471
 
-@ 0 6 0 0649f63191e0a3760784d38616c3febf
-+         O pool nunca passa fome: uma tarefa que bloqueia, por `park` ou de qualquer outra forma
-+         (E/S do JDK, `Thread.sleep`, um bloco `synchronized`), fica com a sua portadora e o
-+         próximo `fork` inicia outra, então o pior caso é exatamente uma thread por tarefa, sem
-+         tamanho fixo, sem fila na qual as tarefas esperam e sem lógica de compensação.
-+         Portadoras ociosas acima de `idleLimit` (256 por omissão) aposentam-se, o que limita a
-+         memória do pool depois de um pico.
-
-@ 0 9 0 0f8bd2c9662c57a217bbadf1f1c3e627
-+         O cancelamento é um aperto de mão: cada entrada de tarefa executa uma pequena máquina de
-+         estados, então uma interrupção dirigida a uma tarefa é entregue enquanto ela está montada
-+         ou adiada até à sua montagem, e nunca vaza para a tarefa que executa em seguida na mesma
-+         portadora. Os custos são que uma tarefa não tem thread própria — as thread-locals
-+         persistem entre as tarefas que uma portadora executa, e um dump de threads mostra
-+         portadoras onde `Monitor#stack` mostra tarefas — e que um classloader de contexto de
-+         thread definido numa tarefa pode ser visto pela seguinte, então código que carrega
-+         classes ou recursos deve partir de um classloader conhecido, e não do da thread. O
-+         `Thread.currentThread` de uma tarefa é estável durante toda a sua duração.
-
-@ 0 2 0 032398a5017af4811c24232163036c9b
-+ entry .PlatformSupervisors   os supervisores que diferem por plataforma, incorporados no companheiro de `Supervisor`
-+   hidden
-
-@ 0 5 0 04a187b08877f3a00c3ddbd46478ef39
-+       Não é referido pelo nome: `object Supervisor` estende este trait, de modo que os seus três
-+       objetos são `Supervisor.Virtual`, `Supervisor.Adaptive` e `Supervisor.Pooled` em todas as plataformas.
-+       O da JVM declara-os sobre as threads virtuais do Loom; o Scala Native compila um gémeo cujos
-+       objetos têm os mesmos nomes e fazem fork de threads de plataforma, já que lá não há Loom.
-+   refer parasite.Supervisor
-
-@ 0 1 0 0637ba8529d3d23d18c9d2faf4640da3
-+   entry .Eager   o fio de uma tarefa que executou até ao fim no seu fork, sob o `Supervisor.Javascript`
-
-@ 0 4 0 1290dbdaf505b22c13fc5601a66493d4
-+       `race()` de uma coleção é o primeiro resultado, com as demais canceladas. O handle de uma
-+       tarefa é uma capability partilhada que captura o seu monitor, de modo que ele não pode
-+       sair do bloco `supervise` em que foi criado. É por isso que `Task` não é uma
-+       `mercator.Monad`, cujo construtor de tipos é puro: `Task.tracked` di-lo.
-
-@ 0 4 0 16feded252b023790ee51cf904b58af0
-+   entry .tracked   o `Monad.Tracked[Task]`: o handle de uma tarefa é uma capability, de modo que `Task` não tem `Monad`
-+       Uma `mercator.Monad` não poderia registar o que uma tarefa captura, e uma tarefa composta
-+       por meio de uma poderia sair do seu supervisor. Com isto no âmbito, `tasks.sequence` é o
-+       `.sequence` abaixo, e não o do mercator.
-
-@ 0 1 0 07d19a1a5b4928ff0f07e99c41ed9e8a
-+   entry .orphanMonitor   um `Monitor` raiz sem âmbito, sobre `Supervisor.Platform`
+@ 0 5 0 131bb01fd080853a004b2fad63ac4838
++       execução quando o corpo do seu pai termina, pelo que faz com `Monitor#delegate`: as
++       três do pacote `probates` aguardam-no, cancelam-no ou entram em pânico. `trap` decide o
++       destino de um erro que escapou de um worker fire-and-forget — um `daemon`, ou uma
++       tarefa que o seu pai abandonou — e, por omissão, escala-o, para que nada seja descartado;
++       `contain { … }.protect { … }` substitui-o perto de onde o trabalho é criado.

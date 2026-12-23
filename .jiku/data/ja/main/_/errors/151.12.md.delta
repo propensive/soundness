@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0857df3ab654cd76123741e9a3da90a0
++ ループが与えられないものを `every`、`littleEndian`、`bigEndian` に求めたときに、
++ Phalanx の `simd` マクロがコンパイル時に発生させる。

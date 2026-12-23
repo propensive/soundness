@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12433291ab32842309d6622a8b3bcd10
++ - [블룸 필터](bloom-filters.md)는 무언가를 본 적이 있는지만 기억합니다.
++ - [파일 시스템](filesystem.md#content-addressed-storage)은 내용의 다이제스트를 키로 하는 디스크
++   위의 캐시를 설명합니다.
++ - [시간](time.md)은 수명을 표현하는 지속 시간을 설명합니다.

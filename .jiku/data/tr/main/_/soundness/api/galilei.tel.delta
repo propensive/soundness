@@ -1,39 +1,195 @@
 jiku 2 language
 
-@ 0 4 0 1bf108e678b89de10ffca3c11d99bf73
-+       `Drive('C')`, `C:\` köküdür. Düzlemi `Windows` olan bir serpentine `Root`'udur, bu yüzden
-+       `Drive('C') / "Windows"` bir Windows yoludur ve `Windows.eradicable`'ın `C:\…` metninin başından
-+       çözdüğü şey budur. İki sürücü, harfleri eşitse eşittir. Companion nesnesi,
-+       en yaygın iki sürücü olarak `Drive.C` ve `Drive.D`'yi tanımlar.
+@ 0 8 0 0edb1a0daccfb8050ed26863caab8c57
++     `AccessRegister`, `javaPath` ve `javaFile` dışında her şey `soundness`'a dışa aktarılır; `filesystemOptions`,
++     `filesystemTraversal`, `filesystemBackends` ve `wasiApis` seçim paketleri şemsiyenin kendi
++     paketleriyle birleşir; böylece kullanıcı `import soundness.*` yazar, ardından her politikayı ve
++     arka ucu adıyla içe aktarır — `import pkg.*` given'ları içe aktarmaz. Bir yol türünün beklendiği
++     her yerde (`pathOnLinux`, `pathOnWindows`, `pathOnMacOs`, `pathOnLocal`, `pathOnPosix`)
++     bir `Path on Linux` istenebilmesini sağlayan `pathInterfaces` given'ları
++     (`temporaryDirectory[Path on Linux]`, `Home[Path on Linux]()`)
++     `anticipation` paketinde tanımlanır ve orada belgelenir.
 
-% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+@ 0 6 0 1eeea48966f937060b171e4410b0ac20
++       Herhangi bir POSIX sistemindeki yolun düzlemi ve `Linux` ile `MacOs`'un üst türü. Kökü
++       `/` olarak kodlanan `%`'dir; `.Rules`'u bir adda `/` ve `:` karakterlerini, ayrıca
++       `.`, `..`, boş ad ve `Icon\r` (macOS klasör simgesi dosyası) adlarını yasaklar; böylece
++       `Posix` üzerinde geçerli bir yol her iki inceltmede de geçerlidir. `p"/home/user"` bir `Path on Posix`'tir.
++       Yalnızca POSIX'e özgü işlem, `hardLinks()`, herhangi bir
++       `Path on <plane <: Posix>` üzerinde kullanılabilir.
 
-@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
-+   entry .apply   `Drive(letter)`: o harfe sahip sürücü
-+   entry .unapply   bir sürücüyü eşler ve harfini çıkarır
-+   entry .C   `Drive('C')` olarak `C:\` sürücüsü
-+       Olağan sistem sürücüsü; böylece `Drive.C / "Windows"` bir Windows yolu gibi okunur.
-+   entry .D   `Drive('D')` olarak `D:\` sürücüsü
-+   entry .submissible   bir `Drive`'ın `/` ile kurulan bir `Path on Windows`'un kökü olmasını sağlar
-+   entry #letter   sürücünün harfi
-+   entry #Plane   bir sürücünün köklediği düzlem: `Windows`
+@ 0 8 0 0bb8342dcd3ec77a1a668b0ef300ebdb
++       Her arka uç kendi yerel hatalarını (istisnalar, WASI hata kodları) ortak
++       `Io.Error.Reason` sözcük dağarcığına olabildiğince bilgilendirici biçimde eşler ve bir arka ucun
++       destekleyemediği bir işlem, yaklaşık bir karşılık sunmak yerine `Reason.Unsupported` ile
++       `Io.Error` bildirir: WASI'de kilitler, `realpath`, genişletilmiş öznitelikler, birimler ve FIFO'lar yoktur.
++       Birçok temel işlemin aldığı `dereference` argümanı, son bileşendeki bir sembolik
++       bağlantının izlenip izlenmeyeceğini söyler. Kendi arka ucunu gerçekleştiren bir program — uzak bir
++       dosya sistemi, bir arşiv ya da bir test ikizi üzerinde — bu trait'i gerçekleştirir; `mapping`, `sharing` ve
++       `holding` en son eklenenlerdir.
 
-% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+@ 0 79 0 1e8c6e82aefce46f10b75ec3427d6333
++   entry .Attribute   bir arka ucun okuduğu ve ayarladığı kaba izin bayrakları: `Readable`, `Writable`, `Executable`
++       `Files.isReadable` ve `File#setReadable`'ın gördüğü gibi, geçerli kullanıcının
++       bakış açısından. `FilesystemAttribute` türlendirilmiş, yol düzeyindeki görünümdür.
++   entry #stat   girdinin türü, boyutu, zaman damgaları ve inode alanları, tek bir okumada
++       Bir `Stat` döndürür. Oluşturma zamanlarını kaydetmeyen dosya sistemlerinde `created`, platformun
++       Unix inode'u olmadığı yerlerde ise inode alanları (`mode`, `user`, `group`, `device`)
++       `Unset`'tir. `Operation.Metadata` ile `Io.Error` bildirir: eksik bir girdi için
++       `Nonexistent`.
++   entry #linkTarget   bir sembolik bağlantının işaret ettiği metin, tam olarak saklandığı gibi
++       Göreli bir bağlantı göreli kalır. Girdi bir bağlantı değilse `Io.Error` bildirir.
++   entry #realPath   yolun dosya sisteminin bildiği hâli: mutlak, normalleştirilmiş, her sembolik bağlantı çözülmüş
++       `realpath(3)`. Girdi var olmalıdır (aksi hâlde `Nonexistent`). `Path#canonical()` bunun
++       üzerine kuruludur; WASI `Unsupported` bildirir.
++   entry #exists   girdinin var olup olmadığı; `dereference` true ise son sembolik bağlantıyı izleyerek
++       Toplamdır: okunamayan ya da bulunmayan bir girdi basitçe `false`'tur.
++   entry #children   bir dizinin doğrudan çocuklarının adları (yolları değil)
++       Katıdır — liste, dönmeden önce somutlaştırılır, böylece dizinin tanımlayıcısı
++       serbest bırakılır — ve çağıranın `Tactic[Io.Error]`'ı üzerinden bildirilir. JVM'de dizin olmayan bir şey
++       boş olarak listelenir.
++   entry #createDirectory   varsa verilen izin bitleriyle tek bir dizin oluşturur
++       `mode`, yeni girdinin sahip olması gereken tam izin bitleridir — bir çağrının
++       `Umask`'i `Umask.directoryBits`'e zaten uygulanmıştır — ve platformunda izin bitleri bulunan
++       bir arka uç bunları oluşturma sırasında ayarlar; `Unset`, sürecin kendi maskesinin uygulanmasına bırakır,
++       POSIX izinleri olmayan bir platform ise isteği yok sayar. `AlreadyExists` ya da
++       `Nonexistent` (üst dizin yok) bildirir.
++   entry #createFile   varsa verilen izin bitleriyle tek bir boş dosya oluşturur
++   entry #createFifo   varsa verilen izin bitleriyle adlandırılmış bir boru oluşturur
++       JVM'de, başarısızlığı `Unsupported` olarak bildirilen `mkfifo` komutu aracılığıyla;
++       WASI doğrudan `Unsupported` bildirir.
++   entry #delete   tek bir girdiyi siler; yoksa `Nonexistent`, dolu bir dizinse `DirectoryNotEmpty` bildirir
++   entry #deleteIfExists   tek bir girdiyi varsa siler, yoksa hiçbir şey yapmaz
++   entry #symlink   `link` konumunda `target`'a işaret eden bir sembolik bağlantı oluşturur
++   entry #hardLink   `link` konumunda `target`'taki girdiye bir sabit bağlantı oluşturur
++   entry #copy   tek bir girdiyi bir hedefe kopyalar; `dereference` ise son sembolik bağlantıyı izler
++       Hedef varsa `AlreadyExists` bildirir: yol API'sindeki `OverwritePreexisting` politikası,
++       istendiğinde önce onu temizler.
++   entry #move   tek bir girdiyi taşır; istenirse atomik olarak, `dereference` ise son sembolik bağlantıyı izleyerek
++       Platformun yapamadığı atomik bir taşıma (örneğin birimler arası) `Unsupported`'tır;
++       `NotSameVolume`, birimler arası başarısız olan sade bir taşımanın nedenidir.
++   entry #touch   girdinin değişiklik zamanını şu ana ayarlar
++   entry #hidden   girdinin platformun geleneğine göre gizli olup olmadığı
++       POSIX'te baştaki bir `.`; Windows'ta gizli özniteliği.
++   entry #volume   girdinin saklandığı `Volume`: adı ve dosya sistemi türü
++       `Btrfs`, `Ext4`, `Apfs` ve `Ntfs`'in yokladığı şey budur. WASI `Unsupported` bildirir.
++   entry #hardLinkCount   girdiye kaç sabit bağlantının işaret ettiği
++   entry #attribute   kaba bir izin bayrağını okur ya da genişletilmiş bir özniteliği okur veya yazar
++       Üç aşırı yükleme. `attribute(path, Attribute.Readable)` geçerli kullanıcının
++       iznidir, toplamdır. `attribute(path, name)` o addaki genişletilmiş özniteliktir,
++       `Data` ya da `Unset` olarak; `attribute(path, name, value)` onu ayarlar. Genişletilmiş öznitelikler
++       depolama dosya sistemine bağlıdır, bu yüzden türlendirilmiş yol erişimcileri `Attributed`
++       eksenine bağlanmıştır; bu dikiş yerinde, bunlara sahip olmayan bir dosya sistemi `Unsupported` bildirir.
++   entry #update   kaba bir izin bayrağını açar ya da kapatır
++       Platform değişikliği reddederse `PermissionDenied` bildirir.
++   entry #attributes   girdinin genişletilmiş özniteliklerinin adları
++   entry #identity   girdinin aygıt ve inode numaraları ya da platformda bunlar yoksa `Unset`
++       Toplamdır ve `stat`'ten ayrıdır, çünkü bunu yanıtlayamayan iki platform (WASI
++       ve POSIX dışındaki JVM), diğer her `Stat` alanının ucuz olduğu platformların ta kendisidir.
++       `Path#entryIdentity` yol düzeyindeki erişimcidir.
++   entry #expanse   girdiyi kapsamlı konumsal okuma için açar ve görünüme bir lambda uygular
++       Bir `zephyrine.Expanse` — `size` artı `pread` tarzı `read(offset, length)`, her okuma
++       herhangi bir sıralı konumdan bağımsız — çağrının kapsamı boyunca geçerlidir ve ardından
++       kapatılır. Dosyanın tamamı eşlenmez ve 2 GiB'ı aşan dosyalar adreslenebilir.
++       Dosyanın sonuyla örtüşen bir okuma
++       var olan baytları döndürür.
++   entry #slice   girdinin bir bayt aralığını pencereli bir görünüm olarak açar; bayraklar isterse onu kilitler
++       `#expanse` gibidir, ancak görünüm `[offset, offset +
++       extent)` aralığıyla sınırlı bir `Slice.Window`'dur: `size`'ı pencereninkidir, okumalar pencerenin başına göre
++       görelidir ve
++       ona kırpılır, yazmalar sığabildiği kadarını saklar ve sayısını döndürür. `OpenFlag.Lock`
++       ya da `OpenFlag.LockShared`, kapsam boyunca tam olarak o aralık üzerinde işletim sisteminin tavsiye
++       niteliğindeki bir kilidini alır; bir yazma yalnızca `OpenFlag.Write` ile anlamlıdır. WASI pencereyi sunar, ancak
++       kilitleyen bir açmayı `Unsupported` olarak reddeder.
++   entry #open   girdinin içeriğini akış için açar, `Handle`'a bir lambda uygular ve kapatır
++       `flags`, `OpenFlag`'lerdir (`Read`, `Write`, `Append`, `Create`, `Truncate`, …),
++       `mode` ise açmanın oluşturduğu bir dosyanın (`Create` ya da `Exclusive`) izin bitleridir;
++       `#createFile`'daki gibi. Tanıtıcı, sonuç ne olursa olsun kapatılır. JVM'de `Lock` ve
++       `LockShared` açtıktan sonra tavsiye niteliğinde bir kilit alır; salt okunur bir kanal
++       özel kilit alamaz, bu yüzden onun yerine paylaşımlı bir kilit alınır (süreç içi dışlayıcılık zaten
++       `AccessRegister` tarafından düzenlenir) ve `Await`, `Busy` ile başarısız olmak yerine
++       kilit için bloke olur.
 
-@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
-+       `path.create[Ram](Ram.Flag.Size(n))` tam o boyutta yeni bir dosya oluşturur; dosya kapsam
-+       boyunca okuma-yazma için eşlenir ve kapsam başarısız olursa kaldırılır; boyut zorunludur,
-+       çünkü boş bir eşleme işe yaramaz.
+@ 0 3 0 0c5bcedcef83f2cd020957046aeaeb2c
++ entry .executable   `path.executable()` ve `path.executable = true`: girdinin çalıştırma izni
++     Herhangi bir `Path on <platform>` üzerinde bir genişletme; bir `FilesystemAttribute.Executable`
++     döndürür. Ana makinede çalıştırma biti yoksa (Windows), dosyanın çalıştırılıp çalıştırılamayacağını
++     söyler ve onu ayarlamak hiçbir şey yapmaz.
 
-% 0 1 0 1c876974c2af61841657bde06dcd5443
+@ 0 5 0 0aca502ba4ccbd4a12eb340027359120
++       Açma, girdinin var olduğunu ve bir dizin olduğunu doğrular (aksi hâlde
++       `IsNotDirectory` ile `Io.Error`) ve kapsamı `AccessRegister`'a kaydeder: herhangi bir sayıda
++       örtüşen `Read` ve `Write` kapsamı bir arada bulunabilir, ancak bir `Exclusive` kapsam
++       örtüşen bir alt ağacın başka herhangi bir açılışıyla, her iki yönde de çakışır ve ikinci
++       açma `Busy` ile `Io.Error` bildirir.
 
-@ 0 6 0 035b9acfded0dd5213900a822a0f2fd9
-+         `.openable` tarafından örneklenen adlandırılmış bir sınıf. Bir `Exclusive` kip yazılabilir bir
-+         kanal (işletim sisteminin özel kilitleri bunu gerektirir) ve kapsam boyunca tutulan bir kilit
-+         anlamına gelir; bir çakışma `Busy` ile `Io.Error` hatasını bildirir.
-+     entry #open   dosyayı kapsam için eşler ve bloğu bir `RamHandle` ile çalıştırır
-+   entry .openable   herhangi bir platform yolu için `path.open[Ram](…)`; bir `Tactic[Io.Error]` gerektirir
-+   entry .RamCreatable   `path.create[Ram](Ram.Flag.Size(n), flags*)` arkasındaki `Creatable` örneği
+@ 0 9 0 1a06b6552d8263e419443758e79a83cd
++   entry .Readable   herhangi bir platformdaki bir yolun okuma bayrağı
++     entry #apply   geçerli kullanıcının girdiyi okuyup okuyamayacağı
++     entry #update   okuma bayrağını ayarlar; reddedilirse `Io.Error` bildirir
++   entry .Writable   herhangi bir platformdaki bir yolun yazma bayrağı
++     entry #apply   geçerli kullanıcının girdiye yazıp yazamayacağı
++     entry #update   yazma bayrağını ayarlar; reddedilirse `Io.Error` bildirir
++   entry .Executable   herhangi bir platformdaki bir yolun çalıştırma bayrağı
++     entry #apply   geçerli kullanıcının girdiyi çalıştırıp çalıştıramayacağı
++     entry #update   çalıştırma bayrağını ayarlar; reddedilirse `Io.Error` bildirir
+
+@ 0 9 0 1ffa12d7d6f4abb605f4a2bb46dc8981
++       Herhangi bir platform yolu için `Platform.openable` tarafından örneklenen adlandırılmış bir sınıf; bir
++       arka uç, bir `Tactic[Io.Error]`, bir `Umask` ve bir `Every[Fdtable]` gerektirir. Kipin atomları
++       `OpenFlag`'lere — `Read`, `Write` — dönüşür ve blok, kipin yetkileriyle inceltilmiş bir `Handle`
++       alır. `Exclusive`, `OpenFlag.Exclusive`'e çevrilmez (POSIX
++       `O_EXCL` dışlayıcı *oluşturmayı* yönetir): bunun yerine açmayı
++       `AccessRegister`'a kaydeder, böylece dosya açmaları dizin kapsamlarıyla aynı süreç içi
++       düzenlemeye katılır, ve arka ucun süreçler arası durum için işletim sisteminin tavsiye
++       niteliğindeki bir kilidini alması için
++       `OpenFlag.Lock` ekler. `Shared` aynısını `OpenFlag.LockShared` ile yapar.
++       Çakışan bir açma, `OpenFlag.Await` beklemesini istemedikçe `Busy` ile `Io.Error` bildirir.
+
+@ 0 10 0 0ec9de33842cbc1d1c2ceacf82f4c78d
++       `Slice(path, offset, extent)`, `open` için bir öznedir: `Slice(path, 0L,
++       1024L).open[File](Read & Write & Exclusive): window ?=> …` dosyayı açar ve bloğa
++       `[offset, offset + extent)` ile sınırlı bir `Slice.Window` verir. Pencerenin `size` değeri
++       pencereye aittir; okumalar pencerenin başına görelidir ve ona kırpılır; yazmalar ise
++       `pwrite` gibi sığdığı kadarını saklayıp sayıyı döndürür, böylece bir yazma aralığının
++       dışına taşamaz. Bir `Exclusive` ya da `Shared` kip tam olarak o aralık üzerinde bir işletim
++       sistemi tavsiye kilidi alır ve aralığı `AccessRegister`'a kaydeder; orada aralık yalnızca
++       örtüşen aralıklarla çakışır — dosyanın tamamını açmak her aralıkla örtüşür. Kilitleyen bir
++       kip olmadan açılan bir dilim yalnızca pencereli bir görünümdür; bunu kilitsiz arka uçlar
++       (WASI) bile destekler.
+
+@ 0 8 0 191693b6a77c07561007911847e4914e
++       `galilei.jvm` içindedir. Tanıtıcı `ram(offset, length)` ile konumsal okumalara ve `Write`
++       yetkisi seçildiğinde `ram(offset) = data` ile konumsal yazmalara ve `ram.grow(size)` ile
++       büyütmeye hizmet eder; her ikisi de eşlenmiş bir `MemorySegment` üzerinden geçer, böylece işletim sistemi
++       veriyi istek üzerine belleğe alır ve çıkarır. Bir `Exclusive` kip ayrıca kapsam için bir işletim sistemi
++       dosya kilidi edinir, böylece özel erişim diğer süreçlere karşı da geçerli olur. Eşleme `Long` ile
++       adresler, dolayısıyla her boyutta bir dosya eşlenebilir; okumalar
++       için platformdan bağımsız alternatif `path.expanse`'tir. Yazmalar kapsam
++       bittiğinde diske aktarılır.
+
+@ 0 13 0 142ce6a7888c6470110bc0a461793021
++         Özel bir yetenek. Yetkiyle denetlenen işlemler `.apply`, `.update` ve `.grow`
++         genişletmeleridir; `#readFrom`, `#writeTo` ve `#growTo` bunların denetlenmeyen
++         işlevsel biçimleridir.
++     entry #size   bayt cinsinden eşlenmiş boyut
++     entry #readFrom   bir konumdan `length` bayt okur
++     entry #writeTo   mevcut boyut içinde bir konuma veri yazar
++     entry #growTo   dosyayı genişletir ve daha büyük bir boyuta yeniden eşler; daha küçük bir boyut etkisizdir
++     entry #flush   eşlemenin değişikliklerini dosyaya yazmaya zorlar
++     entry #expanse   zephyrine'in `Expanse`'ine göre yazılmış tüketiciler için paylaşımlı konumsal bir görünüm
++   entry .apply   `ram(offset, length)`: `Read` yetkisi veren bir tanıtıcıda konumsal okuma
++   entry .update   `ram(offset) = data`: `Write` yetkisi veren bir tanıtıcıda konumsal yazma
++   entry .grow   `ram.grow(size)`: eski sonun ötesindeki yazmaların adreslenebilmesi için eşlemeyi genişletir; `Write` yetkisi veren bir tanıtıcıda
++   entry .RamOpenable   `path.open[Ram](mode)` arkasındaki `Openable` örneği
+
+@ 0 6 0 1e5cd88e3a93ce2604143add8a6a04e7
++         Adlandırılan dosyayı oluşturur, boyuta genişletir, kapsam boyunca okuma-yazma için eşler
++         ve kapsam başarısız olursa siler. `CreateFlag.Parents` ve `CreateFlag.Replace` dikkate
++         alınır; eksik bir `Size` ya da pozitif olmayan bir boyut
++         `Unsupported`, `Replace` olmadan var olan bir dosya ise `AlreadyExists` olur.
++     entry #create   dosyayı oluşturur, boyutlandırır ve eşler, ardından bloğu bir `RamHandle` ile çalıştırır
++   entry .creatable   herhangi bir platform yolu için `path.create[Ram](…)`; bir arka uç ve bir `Tactic[Io.Error]` gerektirir
 
 @ 2 0 0 02b218ae7b6f526e108076f3b0e98821
 +   entry .Flag   `create[Ram]` bayrakları: eşlenen dosyanın boyutu olan ve zorunlu olan `Size(bytes)`

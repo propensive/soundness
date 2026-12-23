@@ -1,138 +1,37 @@
 jiku 2 language
 
-@ 0 12 0 13cde2651fdc6eb717e7afd8f050bda6
-+     - `urticose.core`——`Hostname`、`DnsLabel`、`Ipv4`、`Ipv6`、`Ipv4.Subnet`、`Ipv6.Subnet`、`MacAddress`、`EmailAddress`、带有 `Tcp`、`Udp` 和 `Quic` 的 `Port`、`Endpoint` 和 `on` 扩展方法、`NetworkInterface`、`Internet`/`Online` 和 `internetAccess` 包，以及 `ip"…"`、`subnet"…"`、`mac"…"`、`tcp"…"` 和 `udp"…"` 插值器。
-+     - `urticose.url`——带有 `HttpUrl` 的 `Url`、`Scheme`、`Authority`、`Origin`、URL 路径所在的 `Www` 平面，以及 `url"…"`、`host"…"` 和 `email"…"` 插值器。
-+     - `urticose.ansi`——given `teletypeables.urlTeletype`，它在终端中把 URL 渲染为带下划线和颜色的形式，并用 `UrlPalette` 提供颜色；单独分开是为了让解析 URL 时不会引入 ANSI 栈。
-+     - `urticose.dns`——`Dns`：RFC 1035 中关于名称、查询、记录和消息的词汇、它们的线上编解码器、通过平台解析器进行的 `Dns.resolve`、`dns"…"` 插值器，以及 `dnsName` 和 `reverseName` 扩展方法。
+@ 0 8 0 0973e77d4a34dd2e09737732f2b65763
++ entry .url   `url"…"` 插值器：在代码编译时检查的 URL，带有类型化的替换
++     `url"https://example.com/path"` 是一个 `Url["https"]`（因而是一个 `HttpUrl`），字面量在代码编译时解析，所以格式错误的字面量是编译错误。
++     每个 `$value` 由一个 `Substitution[Url.Fragment, …]` given 拼接进来：`:` 之后的 `Int` 成为端口，`Text` 或任何 `Encodable in Text` 的值会被 URL 编码（`t"Hello world!"` 变为 `Hello+world%21`）。
++     字面量在编译时用占位值检查，在运行时再用真实值解析一次；若运行时的值使 URL 无效，则抛出异常，因为已检查过的字面量无法作为带类型的错误报告。
 
-@ 0 8 0 100b41e76decd9250ab1c872f5b8e803
-+   entry .showable   把主机名渲染为以点连接的各个标签
-+   entry .inspectable   调试渲染，与显示形式相同
-+       以点分隔的标签一眼就能认出是主机名，因此检视时无需修饰。
-+   entry .decodable   从文本读取主机名，若无效则抛出 `Hostname.Error`
-+       需要一个 `Tactic[Hostname.Error]`；该 given 会捕获它。
-+   entry .encodable   把主机名编码为文本，与显示形式相同
-+   entry .quotable   把主机名写成项，供构建主机名的宏使用
-+   entry .Error   当文本不是有效主机名时抛出
+@ 0 1 0 1c45051b522eee5707c231917ac8c500
++         它的 `Discernible` 与比较时一样，在折叠大小写后计算哈希，因此名称可以作为 `Map` 的键。
 
-@ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
-+       扩展方法 `byte0`、`byte1`、`byte2` 和 `byte3` 读取各个八位组，`int` 读取打包的整数，`subnet(size)` 根据前缀长度构造 `Ipv4.Subnet`（屏蔽主机位），`bytes` 则以网络字节序给出四个八位组构成的 `Data`；它们声明在不透明类型的所在地 `urticose.internal` 中。
-+       地址也可以与 `Data` 相互编码（`in[Data]`、`data.as[Ipv4]`），就像解析器或 DNS `A` 记录承载它的方式那样。
-+       `ip"…"` 插值器同时服务于两个地址族，并根据字面量确定结果类型。
+@ 0 4 0 01e6fae8fdfda5190fcc33f7a9196204
++         一个基于 urticose 自身地址和名称的密封族。
++         `Srv` 的端口是裸数字，因为传输协议是所有者名称（`_tcp`/`_udp`）的约定，数据本身看不到它。
++         携带八位组的分支（`Txt`、`Opt`、`Unknown`）通过它们的 `Discernible` 实例按结构比较其字节。
 
-% 0 1 0 1813ee1bc8d9311714facd10dc8dff5c
-
-@ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
-+       `subnet(size)` 扩展方法根据前缀长度构造 `Ipv6.Subnet`，`bytes` 则以网络字节序给出十六个八位组；二者都声明在 `urticose.internal` 中。
-+       地址可以与 `Data` 相互编码（`in[Data]`、`data.as[Ipv6]`），就像 DNS `AAAA` 记录承载它的方式那样。
-+       伴生对象还持有 `Host` 联合类型的 given `hostShowable` 和 `hostDecodable`，因为联合类型没有自己的伴生对象。
-
-% 0 1 0 0913dc8c6a3a8fd605974e11acd21b04
-
-@ 0 5 0 14d23d5127f588701421abcc5ca1a58b
-+         错误 `↯/s.100.2`：_the IP address is not valid because `reason`_。
-+         由 `as[Ipv4]`、`as[Ipv6]`、`as[Ipv4.Subnet]` 和 `as[Ipv6.Subnet]` 抛出，由 `Data` 解码器抛出，也由 `ip"…"` 和 `subnet"…"` 作为编译错误报告；当 `EmailAddress.Error` 或 `Url.Error` 的地址部分有问题时，它还会被包装为其原因。
-+     entry .Reason   地址或子网被拒绝的原因
-
-@ 0 6 0 013e71ca74ddc8c80cae1df56dc53977
-+ entry .subnet   `subnet"…"` 插值器：在代码编译时检查的 IPv4 或 IPv6 子网
-+     `subnet"192.168.0.0/24"` 是 `Ipv4.Subnet`，`subnet"2001:db8::/32"` 是 `Ipv6.Subnet`：该插值器是透明的，根据地址是否包含点来确定地址族。
-+     前缀会对照该地址族的范围（0–32 或 0–128）进行检查，因此不可能的掩码是编译错误（`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`），前缀以下的主机位则被屏蔽掉。
-+     它不接受替换值。
-
-@ 0 26 0 0f9d1121d999c70a113c873c3ea14635
-+     entry .Root   根名称，不含标签，显示为 `.`
-+     entry .local   名称 `local`，即 mDNS 域
-+     entry .apply   由按原样接受的标签构造名称，或由 `Hostname` 构造
-+         `Dns.Name(labels*)` 遇到空标签（`EmptyLabel`）、超过 63 个八位组的标签（`LongLabel`）或超过 255 个八位组的名称（`LongName`）时抛出 `Dns.Error`；`Dns.Name(hostname)` 不会失败，因为主机名的标签已经满足这些限制。
-+     entry .quotable   把名称写成项，供构造名称的宏使用
-+     entry .fold   把标签中的 ASCII 字母折叠为小写，与 DNS 比较标签的方式一致
-+         只有 ASCII 字母会折叠（RFC 4343）；其他所有字符都按原样比较。
-+         DNS-SD 对 TXT 键也采用这种比较方式。
-+     entry .parse   从表示形式读取名称，抛出 `Dns.Error`
-+         `.` 或空文本是根；否则是以点分隔的标签，带有转义 `\.`、`\\` 和 `\DDD`；格式错误的转义是 `BadEscape`，并且各项限制同样适用。
-+     entry .showable   以表示形式渲染名称，对标签中的点和反斜杠重新转义
-+         根渲染为 `.`；其他名称不带结尾的点。
-+     entry .inspectable   调试渲染，与显示形式相同
-+     entry .encodable   把名称编码为其表示形式
-+     entry .decodable   从表示形式读取名称，抛出 `Dns.Error`
-+         需要一个 `Tactic[Dns.Error]`；该 given 会捕获它。
-+     entry #labels   各标签，最左边的在前，保留书写时的大小写
-+     entry #+   `name + suffix`：两者的标签，若结果超过 255 个八位组则抛出 `Dns.Error`
-+     entry #prefix   在前面多加一个标签的名称，过长时抛出 `Dns.Error`
-+     entry #parent   去掉第一个标签后的名称，对根则为 `Unset`
-+     entry #endsWith   一个名称是否以另一个名称的标签结尾，比较时折叠大小写
-+     entry #octets   线上的未压缩长度：每个标签加上其长度字节，再加上终止符
-+   entry .Type   按编号表示的记录类型，常见类型以值的形式提供
-
-@ 0 7 0 1a21996494667289143f8d03b05230c3
-+       不供直接使用：这个对象之所以存在，是为了让不透明类型 `Ipv4`、`MacAddress`、`DnsLabel` 和 `Port`（位于 `Opaques` 中）、case class `Ipv6`、`Ipv4.Subnet` 和 `Ipv6.Subnet` 及其扩展方法有一个稳定的所在，在那里不透明类型的表示是可见的，同时也让宏有一个所在。
-+       这些类型被导出到 `urticose` 包，它们的页面就在那里；在此声明的扩展方法通过其前缀的隐式作用域在这些类型上解析。
-+   entry .Opaques   不透明类型 `Ipv4`、`MacAddress`、`DnsLabel` 和 `Port`，及其扩展方法
-
-@ 0 64 0 0840b808c93f0ffc0e05f8abb3337dba
-+           不透明类型 `Ipv4` 的伴生对象，与它一起导出到 `urticose` 包。
+@ 0 21 0 0815312ea13edfa812b2b18208a8cf5e
++           不透明类型 `Port` 的伴生对象，与它一起导出到 `urticose` 包。
 +       entry .underlying   为泛型机制声明该不透明类型的表示 `Int`
-+       entry .showable   以点分四段形式渲染地址，`192.168.0.1`
-+       entry .inspectable   调试渲染，采用点分四段形式
-+           点分四段记法让人一眼就能认出 IPv4 地址；
-+           没有这个实例，地址会被检视为它擦除后的 `Int`。
-+       entry .encodable   把地址编码为其点分四段文本
-+       entry .decodable   从点分四段文本读取地址，抛出 `IpAddress.Error`
-+           需要一个 `Tactic[IpAddress.Error]`；该 given 会捕获它。
-+           要求恰好有四个以点分隔的组（`Ipv4WrongNumberOfGroups`），
-+           每组是一个数字（`Ipv4ByteNotNumeric`），范围在 0–255 之间（`Ipv4ByteOutOfRange`）。
-+       entry .dataEncodable   把地址编码为按网络字节序排列的四个八位组
-+       entry .dataDecodable   从四个八位组读取地址，否则抛出 `IpAddress.Error`
-+           对任何长度不为 4 的 `Data` 为 `Ipv4WrongNumberOfBytes`。
-+       entry .Localhost   环回地址 `127.0.0.1`
-+       entry .apply   由四个八位组或其打包的 `Int` 构造地址
-+           `Ipv4(192, 168, 0, 1)` 打包四个八位组（每个都掩码到低八位）；`Ipv4(int)`
-+           重新解释一个打包的整数，即 `Ipv4#int` 产生的值。
-+       entry .parse   从点分四段文本读取地址，与 `.decodable` 相同
-+       entry .Subnet   IPv4 网络：一个地址和一个前缀长度，如 `192.168.0.0/24`
-+         detail
-+             通过对 `Ipv4` 调用 `address.subnet(size)` 或用 `Ipv4.Subnet(address, size)` 构造，写作
-+             `subnet"192.168.0.0/24"`，或用 `as[Ipv4.Subnet]` 从文本解码。
-+             前缀以下的主机位在构造时被屏蔽掉，因此随手写出的子网会被纠正，而不会被误解：`subnet"255.123.143.0/12"` 显示为 `255.112.0.0/12`。
-+
-+             构造器是私有的，因此每个子网的前缀长度都在 0 到 32 之间，且没有主机位。写成字面量的 `size`
-+             在代码编译时检查：在范围内时不需要 `Tactic`，超出范围时代码无法编译。其他任何 `size`
-+             都在程序运行时检查，并且在构造子网的地方需要一个 `Tactic[IpAddress.Error]`。
-+
-+             ```scala
-+             import soundness.*
-+             import strategies.throwUnsafely
-+
-+             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
-+             ip"192.168.0.0".subnet(33)           // does not compile
-+             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
-+             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
-+             ```
-+
-+             该 case class 及其伴生对象声明在这里，位于 `Ipv4` 自身的伴生对象之中，
-+             并通过把 `Ipv4` 导出到 `urticose` 包而以 `Ipv4.Subnet` 的名称访问。
-+         refer urticose.Ipv4
-+         refer urticose.subnet
-+         entry .showable   把子网渲染为 `address/prefix`
-+         entry .inspectable   调试渲染，与显示形式相同
-+         entry .encodable   把子网编码为 `address/prefix` 文本
-+         entry .decodable   从 `address/prefix` 文本读取子网，抛出 `IpAddress.Error`
-+             需要一个 `Tactic[IpAddress.Error]`：不是恰好一个 `/`
-+             时为 `SubnetWrongFormat`，还有 `SubnetPrefixNotNumeric`、
-+             超过 32 时的 `Ipv4SubnetPrefixOutOfRange`，以及地址自身的各种原因。
-+         entry .parse   从文本读取子网，与 `.decodable` 相同
-+         entry .apply   `Ipv4.Subnet(address, size)`：给定前缀长度的子网，与 `ipv4.subnet(size)` 构造的相同
-+         entry .checked   给定前缀长度的子网，该长度在程序运行时检查，抛出 `IpAddress.Error`
-+         entry .masked   给定前缀长度的子网，该长度已知在范围内，主机位被掩码
-+             它对 `urticose` 私有，宏和解析器在检查过长度之后调用的就是它。
-+         entry #ipv4   网络地址，其主机位被掩码为零
-+         entry #size   前缀长度，0–32
-+         entry #has   地址是否落在该子网内，例如 `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
-+     entry .MacAddress   基于 `Long` 的 MAC 地址；参见 `urticose.MacAddress`
++       entry .showable   把任何细化的端口渲染为其编号，因此 `tcp"docker".show` 是 `t"2375"`
++       entry .encodable   把端口编码为其编号的文本
++       entry .inspectable   调试渲染 `⌗8080`，适用于任何细化的端口
++           它对 `Port` 的每个子类型参数化，因为端口经常被细化不止一次（`Port over Tcp of 25`），而类型类的 `Self` 是不变的。
++       entry .decodable   从端口编号的文本读取端口，抛出 `Number.Error` 或 `Port.Error`
++           对不是数字的文本需要一个 `Tactic[Number.Error]`，对超出 1–65535 的数字需要一个 `Tactic[Port.Error]`。
++           结果是未细化的 `Port`。
++       entry .unsafe   把数字强制转换为 `Port over transport`，不检查范围
++           供已经检查过数字的插值器宏使用；`.apply` 是带检查的形式。
++       entry .apply   `Port[Tcp](8080)` 为经检查的端口号；`Port[Tcp]()` 为系统报告未被使用的端口
++           `Port[transport](number)` 在数字不在 1–65535 之间时抛出 `Port.Error`；传输协议可以显式给出，也可以从期望类型推断（`val p: Udp.Port = Port(53)`）。
++           `Port[transport]()` 需要一个 `transport is Allocatable`——`Tcp.allocatable` 或 `Udp.allocatable`；`Quic` 目前还没有——它绑定并随即释放一个该类型的探测套接字来找到一个临时端口，因此结果片刻之前是空闲的，但并未被保留。
++       entry .Error   在端口号超出 1–65535 时抛出
 
-@ 0 17 0 1dfbb8e0ae97405b165c97b8bb00f1ad
+@ 0 17 0 11ada626068994f31ad647f4b3a56c3e
 +             一个带有两个类型成员的密封特质，`Port over Tcp of 25`
 +             通过 `prepositional` 的 `over` 和 `of` 细化来设置它们。
 +         entry #Transport   协议：`Tcp`、`Udp`、`Quic` 等
@@ -151,84 +50,10 @@ jiku 2 language
 +   entry .subnetPrefix   从文本读取子网前缀并检查其范围，供子网解析器使用
 +   entry .Ipv6   IPv6 地址；参见 `urticose.Ipv6`
 
-@ 0 32 0 1163b518b249b7a01f8f75d4226867d4
-+         case class `Ipv6` 及其伴生对象，导出到 `urticose` 包。
-+     entry .Localhost   环回地址 `::1`
-+     entry .dataEncodable   把地址编码为按网络字节序排列的十六个八位组
-+         高八个八位组是 `#highBits`，即 `Ipv6.apply` 打包前四个组的方式。
-+     entry .dataDecodable   从十六个八位组读取地址，否则抛出 `IpAddress.Error`
-+         对任何长度不为 16 的 `Data` 为 `Ipv6WrongNumberOfBytes`。
-+     entry .hostShowable   渲染 `Host`：主机名或 IPv4 地址按原样渲染，IPv6 地址加方括号
-+         联合类型 `Hostname | Ipv4 | Ipv6` 的 `Showable`，
-+         放在这里是因为联合类型没有伴生对象。
-+         IPv6 地址渲染为 `[2001:db8::1]`，即 URL 授权部分中的形式。
-+     entry .hostDecodable   从文本读取 `Host`：先试 IPv6 地址，再试 IPv4，最后试主机名
-+         依次尝试每一种，文本都不符合时抛出 `Hostname.Error`；
-+         需要一个 `Tactic[Hostname.Error]`。
-+     entry .decodable   从以冒号分隔的十六进制文本读取地址，抛出 `IpAddress.Error`
-+         需要一个 `Tactic[IpAddress.Error]`。各种原因：完整地址不是八个组时为
-+         `Ipv6WrongNumberOfGroups`，带 `::` 的地址超过七个组时为
-+         `Ipv6TooManyNonzeroGroups`，还有 `Ipv6MultipleDoubleColons`，
-+         组超过四位数字时为 `Ipv6GroupWrongLength`，以及 `Ipv6GroupNotHex`。
-+     entry .showable   以最短形式渲染地址，最长的零组序列用 `::` 表示
-+         每组是不带前导零的小写十六进制；两个或更多零组构成的最长序列折叠为
-+         `::`，因此 `::1`、`8::` 和 `::` 分别是环回地址、
-+         只设置了第一组的地址，以及未指定地址。
-+     entry .inspectable   调试渲染，采用相同的最短形式
-+     entry .apply   由八个 16 位组构造地址
-+         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`，每组掩码到 16 位；
-+         case class 构造器 `Ipv6(highBits, lowBits)` 接受打包后的两半。
-+     entry .parseGroup   读取一个由一到四位十六进制数字组成的组，抛出 `IpAddress.Error`
-+     entry .pack   把一串 16 位组打包为一个 `Long`，高位组在前
-+     entry .parse   从文本读取地址，与 `.decodable` 相同
-+     entry #highBits   打包为一个 `Long` 的前四个组
-+     entry #lowBits   打包为一个 `Long` 的后四个组
-+   entry .Ipv6.Subnet   IPv6 网络：一个地址和一个前缀长度，如 `2001:db8::/32`
-
-@ 0 46 0 04432cb939b80e8c09970fa4f89483ce
-+         通过对 `Ipv6` 调用 `address.subnet(size)` 或用 `Ipv6.Subnet(address, size)` 构造，写作
-+         `subnet"2001:db8::/32"`，或用 `as[Ipv6.Subnet]` 从文本解码。
-+         前缀以下的主机位在构造时被屏蔽掉。
-+         构造器是私有的，`size` 按 0 到 128 的范围检查，与 `Ipv4.Subnet` 相同：
-+         字面量在代码编译时检查，其他任何值在程序运行时检查，后者需要一个 `Tactic[IpAddress.Error]`。
-+
-+         ```scala
-+         import soundness.*
-+         import strategies.throwUnsafely
-+
-+         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
-+         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
-+         ```
-+
-+         该 case class 及其伴生对象声明在这里，
-+         并与 `Ipv6` 一起导出到 `urticose` 包。
-+     refer urticose.Ipv6
-+     refer urticose.subnet
-+     entry .showable   把子网渲染为 `address/prefix`，地址采用最短形式
-+     entry .inspectable   调试渲染，与显示形式相同
-+     entry .encodable   把子网编码为 `address/prefix` 文本
-+     entry .decodable   从 `address/prefix` 文本读取子网，抛出 `IpAddress.Error`
-+         需要一个 `Tactic[IpAddress.Error]`：`SubnetWrongFormat`、`SubnetPrefixNotNumeric`、
-+         超过 128 时的 `Ipv6SubnetPrefixOutOfRange`，以及地址自身的各种原因。
-+     entry .parse   从文本读取子网，与 `.decodable` 相同
-+     entry .apply   `Ipv6.Subnet(address, size)`：给定前缀长度的子网，与 `ipv6.subnet(size)` 构造的相同
-+     entry .checked   给定前缀长度的子网，该长度在程序运行时检查，抛出 `IpAddress.Error`
-+     entry .masked   给定前缀长度的子网，该长度已知在范围内，主机位被掩码
-+     entry #ipv6   网络地址，其主机位被掩码为零
-+     entry #size   前缀长度，0–128
-+     entry #has   地址是否落在该子网内，例如 `subnet"2001:db8::/32".has(ip"2001:db8::1")`
-+   entry .bytes   `Ipv4 | Ipv6` 按网络字节序排列的八位组，四个或十六个，作为 `Data`
-+       对联合类型的单个扩展方法，因为 given 不能以联合类型为目标；
-+       因此它对两种地址中的任一种以及类似 `Host` 的联合类型都能解析。
-+   entry .subnet   `address.subnet(size)`：给定前缀长度的子网；也是 `subnet"…"` 背后的宏
-+       对 `Ipv4` 和 `Ipv6` 的内联扩展方法。字面量 `size` 在代码编译时检查；其他任何值都需要一个
-+       `Tactic[IpAddress.Error]`。
-+   entry .ipv4Subnet   `ipv4.subnet(size)` 和 `Ipv4.Subnet(address, size)` 背后的宏
-+   entry .ipv6Subnet   `ipv6.subnet(size)` 和 `Ipv6.Subnet(address, size)` 背后的宏
-+   entry .emailAddress   `email"…"` 背后的宏
-+   entry .hostname   `host"…"` 背后的宏
-+   entry .portService   `tcp"…"` 和 `udp"…"` 背后的宏：把数字或 IANA 服务名映射为端口
-+       在作为类路径资源捆绑的服务名称表中查找名称（若缺少该资源，
-+       则从 IANA 获取），针对所请求的传输协议。
-+   entry .ip   `ip"…"` 背后的宏
-+   entry .mac   `mac"…"` 背后的宏
+@ 0 8 0 1c3eb7775b76abf9104751e63d487f21
++       不供直接使用。
++       `refined` 是宏：它在编译时用占位替换检查字面量，并拼接一段使用真实值的运行时解析，其类型为字面量所指明的方案。
++       `Runtime` 包含被拼接代码调用的方法，`UrlInterpolatorError` 是替换值使 URL 无效时它们抛出的异常。
++   entry .UrlInterpolatorError   在运行时替换使 URL 无效时抛出
++     entry #detail   消息
++   entry .Runtime   `url"…"` 字面量的代码为每个替换值调用的内容

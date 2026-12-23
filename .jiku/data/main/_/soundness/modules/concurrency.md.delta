@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1c27427fa37094bc14ed1dc09f9e0dde
++ which is the distinction [Pausing](#pausing) explains. The last `relent()` is the one
+
+@ 0 1 0 081ea2380a29bfb2005f33454fa220da
++ with the three operations which suspension needs: interrupt, join and unpark. A

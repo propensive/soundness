@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 0b9487bbaa7eb18510efba6fb1001864
++ Un task annullato al `relent()` nel ciclo non raggiunge mai l'incremento sulla riga successiva.
++ Attende comunque prima la fine della pausa, perché `sleep` non può essere interrotto, ed è
++ questa la distinzione che spiega [Mettersi in pausa](#pausing). L'ultimo `relent()` è quello che
++ rende il task `Cancellable`. Quelli del ciclo sono quelli che gli permettono di fermarsi in
++ tempo.
+
+@ 0 5 0 17c7e4a81e5c544012f693dd94b0c1a1
++ Sotto, l'unità di esecuzione è un `Strand`, non un thread. Un trefolo è un'astrazione con le
++ tre operazioni di cui la sospensione ha bisogno: interrompere, attendere e riprendere. Un
++ supervisore fornisce i trefoli, e un supervisore è un valore. Uno scheduler che
++ non è affatto costruito sui thread, come un event loop sui waitable set di WebAssembly, si
++ inserisce quindi come supervisore, senza alcuna modifica al codice che genera e attende.

@@ -1,19 +1,4 @@
 jiku 2 release
 
-% 0 1 0 0fcd8199a89a38740d760a8641694886
-
-% 0 1 0 1c235ee67e89040d0a40a30ea656a27a
-
-% 0 1 0 1f89174abfae714016ad25e9784a068d
-
-% 0 1 0 162b50c14aa7bbaa1b474adbac603a48
-
-% 0 1 0 0badaa6554319c9201db1f449b345e0a
-
-% 0 8 0 1a049c44715cc1250d9feac7ebd21fc7
-
-% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
-
-% 0 1 0 0fbc741e9b94df740aef0e8488755670
-
-% 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
+@ 0 1 0 04fa6812fadd55aa029513541f246b55
++     choice packages `simdBackends` and `simdPermits`. `Lane` is not, since parasite exports a `Lane` of its

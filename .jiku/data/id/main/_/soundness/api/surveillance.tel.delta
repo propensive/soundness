@@ -1,0 +1,14 @@
+jiku 2 language
+
+% 0 1 0 0d0e9147dd3a2e6008f91f2194915c48
+
+@ 0 4 0 1b45ed5ee25b1aed018ae73f5ec8581a
++     Pustaka ini memiliki satu set sumber, `surveillance.core`, untuk JVM, yang dibangun di atas
++     tugas-tugas terawasi milik parasite dan `Relay` milik turbulence. Semuanya kecuali alias-alias case peristiwa diekspor ke
++     payung `soundness`, dengan objek `watchers` dicerminkan sebagai paket; given
++     `javaBaseWatcher`-nya diimpor berdasarkan nama, karena `import watchers.*` tidak mengimpor
++     given.
+
+% 0 1 0 15baee6ecf20948f18ab6bbc07aca6d7
+
+% 0 1 0 180de82d34accf901e671479cb4555c5

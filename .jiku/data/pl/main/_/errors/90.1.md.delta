@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 060476f224d8afbc168c99dfa58db758
++ Poprawić nazwę właściwości lub selektor. Błędy się akumulują: reguła z kilkoma usterkami
++ zgłasza je wszystkie, dlatego typ błędu jest w liczbie mnogiej – `Css.Errors` niesie ich listę.

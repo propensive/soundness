@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0fe01fc1cff080511dbfae04cccc0156
++ Nomenclature'ın `parse` makrosu tarafından, tür kısıtı beklenen biçimde
++ olmadığında derleme zamanında bildirilir.

@@ -1,0 +1,60 @@
+jiku 2 language
+
+% 0 1 0 18ffa0d978ce739a1f61d9c5f48c449d
+
+@ 0 1 0 02e2695e2bc57bef164bf7c8c494135e
++ Publicada el 11 de diciembre de 2026, con 14 pull requests desde la 0.81.0. Los cambios que obligan a actualizar el código se enumeran en las [notas de migración](https://github.com/propensive/soundness/blob/main/etc/migration/0.82.0.md).
+
+% 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
+
+@ 0 7 0 05cf5e89bad14c25039d94b64f93849e
++ - Soundness se compila con Proscala 1.6.6, y un proyecto que compila contra ella usa el mismo compilador. ([#2758](https://github.com/propensive/soundness/pull/2758))
++ - Soundness se publica en cuatro partes, los componentes de la JVM, de Scala.js y de Scala Native y la documentación compilada, cada una preparada por un trabajo propio y todas publicadas juntas. ([#2761](https://github.com/propensive/soundness/pull/2761))
++ - Una versión compila la documentación con Fuel 0.17.4 y vuelve a publicar el jar `soundness-docs`, y el build ejecuta las últimas versiones de Flare, Fume, Flame y Jiku. ([#2754](https://github.com/propensive/soundness/pull/2754))
++ - Una compilación completa de la documentación con Fuel notifica un fallo, donde antes notificaba 82. ([#2741](https://github.com/propensive/soundness/pull/2741))
++ - Los 21 ejemplos que muestran un fotograma que la comprobación de capturas o la comprobación de separación rechaza vuelven a llevar el mensaje del propio compilador bajo ese fotograma. ([#2731](https://github.com/propensive/soundness/pull/2731))
++ - La referencia de la API vuelve a documentar `Flag.Error.Reason.Missing` y `Ratel.Cell.Absent` como entradas propias. ([#2737](https://github.com/propensive/soundness/pull/2737))
++ - El tutorial de [SIMD](../soundness/modules/simd.md), la referencia de la API y las páginas de errores de Phalanx, y la explicación de los vectores de BLAKE3 se traducen a todos los idiomas. ([#2753](https://github.com/propensive/soundness/pull/2753))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Núcleo
+
+@ 0 6 0 064be7a308500e15052a3a812229c004
++ - `Type` de Gigantism incorpora `kind`, que da el nuevo `Kind` de un tipo, y `applicable`, que comprueba si unos tipos dados pueden ser los argumentos de un constructor, para la [metaprogramación](../soundness/modules/metaprogramming.md). ([#2646](https://github.com/propensive/soundness/pull/2646))
++ - Se [deriva](../soundness/modules/derivation.md) una clase de tipos para un tipo sellado genérico cuya variante nombra su propio parámetro de tipo bajo `@uncheckedVariance`, como hace `List` de la biblioteca estándar, donde desde la 0.81.0 fallaba con `Recursion limit exceeded`. ([#2742](https://github.com/propensive/soundness/pull/2742))
++ - `List`, `::` y `Nil` de la biblioteca estándar tienen instancias de `Inspectable`, que muestran una lista como la expresión que la construye. ([#2742](https://github.com/propensive/soundness/pull/2742))
++ - `readWordUnchecked` lee ocho bytes de cualquier `Array[Byte]` legible como un `Long` little-endian, y `writeWord` escribe uno en un array exclusivo, sin ninguna conversión de tipo. ([#2747](https://github.com/propensive/soundness/pull/2747))
++ - `Cursor#scan` hace la misma búsqueda que `seek`, palabra a palabra, para un objetivo que puede estar lejos, y `seek` es tres veces más rápido. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - Las sumas de verificación CRC-32 y Adler-32 son cuatro y diez veces más rápidas, y XZ y Brotli comprimen en unos dos tercios del tiempo. ([#2745](https://github.com/propensive/soundness/pull/2745))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI y sistema
+
+@ 0 1 0 1e1ef9fbad3261701c2490bf754f45a7
++ - Una herramienta iniciada a través de una ruta que contiene `..` arranca su [demonio](../soundness/modules/daemons.md), donde antes, en macOS, fallaba con `the path .. was invalid`. ([#2754](https://github.com/propensive/soundness/pull/2754))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Datos
+
+@ 0 8 0 0d0df87e6216b5350b7fe9fd7d8a6e4f
++ - El analizador de [JSON](../soundness/modules/json.md) decodifica las cadenas no ASCII y las escapadas en una sola pasada, salta la sangría palabra a palabra y lee los números sencillos en una única pasada, y es hasta el doble de rápido con esos documentos. ([#2728](https://github.com/propensive/soundness/pull/2728))
++ - Una cadena JSON que contiene un carácter más allá del plano básico, como un emoji, se lee como un par sustituto, donde antes se leía como un único carácter erróneo. ([#2728](https://github.com/propensive/soundness/pull/2728))
++ - Al decodificar un registro JSON se supone que la clave siguiente es el campo declarado después del último, al leer un nombre XML se reconoce uno ya leído, y un texto [TEL](../soundness/modules/tel.md) largo se lee de un tirón, el doble de rápido. ([#2734](https://github.com/propensive/soundness/pull/2734))
++ - `Json.Reader#keyIndex` recibe el índice que espera a continuación, y reconoce una suposición acertada sin recorrer la clave. ([#2734](https://github.com/propensive/soundness/pull/2734))
++ - Los vectores se activan para cada algoritmo con una importación de `performanceTuning`: `simdJsonParsing` para los recorridos de cadenas de JSON, que los usaban incondicionalmente, y `simdHexEncoding` para hexadecimal de 512 bytes o más. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - Una importación de `numberModes` surte efecto a través de `read[Json]`, donde antes toda lectura usaba el modo numérico completo fuera cual fuera la importación. ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - El hexadecimal se decodifica hasta seis veces más rápido, y Base64 cuatro veces más rápido, en las [codificaciones en base](../soundness/modules/base-encoding.md). ([#2745](https://github.com/propensive/soundness/pull/2745))
++ - Con `import performanceTuning.simdBlake3Hashing`, BLAKE3 comprime dieciséis o más chunks completos de una entrada en vectores, lo que más o menos duplica la velocidad del [hashing](../soundness/modules/hashing.md) de una entrada larga. ([#2750](https://github.com/propensive/soundness/pull/2750))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Ciencia
+
+@ 0 1 0 12841d520be7c8910172b6390c8c26cf
++ - Un carril de Phalanx incorpora la rotación, `min`, `max`, `abs`, la suma y la resta saturadas, las reducciones bit a bit y las búsquedas en tablas de hasta 64 entradas, y todo bucle [SIMD](../soundness/modules/simd.md) vincula cada valor con nombre una sola vez. ([#2750](https://github.com/propensive/soundness/pull/2750))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 3 0 0473cd9c82486551001ad2f9ea17d8b5
++ - Siete de las enumeraciones de atributos de Honeycomb son miembros de la etiqueta [HTML](../soundness/modules/html.md) cuyo atributo describen, como `Track.Kind`, `Area.Shape` y `Form.Method`. ([#2646](https://github.com/propensive/soundness/pull/2646))
++ - Un `Price` se muestra como el importe que paga el comprador, mediante el `Currency.Style` en el ámbito, y un importe negativo de [dinero](../soundness/modules/money.md) se muestra con su signo delante. ([#2754](https://github.com/propensive/soundness/pull/2754))
++ - Una trama de WebSocket se desenmascara palabra a palabra, unas diez veces más rápido para una trama de 4 KiB. ([#2745](https://github.com/propensive/soundness/pull/2745))

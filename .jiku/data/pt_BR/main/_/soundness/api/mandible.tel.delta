@@ -1,0 +1,56 @@
+jiku 2 language
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 5 1 0 168191762533feab1a70bc68d9da5137
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 4 1 0 17d7ab82414dd9fa079ef730a91e0b98
+
+% 4 1 0 11f443a363825e2c133553a7426d97f9
+
+% 4 1 0 0f7933ab43d2860805ef7209b49a662c
+
+% 4 1 0 0e44240b612ac74e0d760af93d6ce428
+
+@ 0 8 0 0122969b841e1095056814d075d335f2
++   entry .teletypeable   renderiza bytecode como uma tabela colorida: linha do código-fonte, deslocamento, opcode e pilha
++       O given `Teletypeable`, que precisa de um `BytecodePalette`. Uma linha por instrução: o
++       arquivo e a linha do código-fonte (nas cores `bytecode` e `sourceCode` da paleta) onde a
++       instrução inicia uma linha, o deslocamento em bytes como subscritos, o opcode colorido
++       por seu `Opcode#cost`, e a pilha simulada, contornada na cor `outline` da paleta. A
++       tabela é diagramada para 160 colunas.
++   entry .printable   imprime uma listagem de bytecode, como `Printable`
++       Renderiza a tabela de `.teletypeable` para o terminal em que é impressa; precisa de um
+
+@ 0 27 0 02e624c2ee7ff271064cb484d287aa79
++         Erro `↯/s.88.3`, _the bytecode could not be extracted because …_, com um `#reason`:
++         `ClassfileMissing` (1, _the generated classfile could not be opened_) quando o
++         compilador de execução em estágios não deixou arquivo de classe para ler, e
++         `ClassfileUnreadable` (2, _the generated classfile could not be read_) quando o
++         arquivo estava truncado ou o método gerado não foi encontrado nele. `disassemble`
++         precisa de uma `Tactic[Bytecode.Error]` no escopo.
++     entry .Reason   por que a extração falhou: `ClassfileMissing` ou `ClassfileUnreadable`
++         Uma `Clarification` cujo `number` é o subnúmero do erro: `ClassfileMissing` é `1` e
++         `ClassfileUnreadable` é `2`.
++     entry .communicable   renderiza um `Reason` como a mensagem que o erro incorpora
++     entry #reason   o motivo
++   entry #sourceFile   o nome do arquivo de código-fonte a partir do qual a classe do método foi compilada, se registrado
++   entry #instructions   as instruções do método, na ordem do código
++   entry #maxStack   a profundidade máxima da pilha de operandos que o método declara
++   entry #maxLocals   o número de slots de variáveis locais que o método declara
++   entry #embed   desloca os números de linha da listagem para um `Codepoint`, como se o código tivesse sido escrito ali
++       `bytecode.embed(codepoint)` soma a linha do codepoint (menos um) à `line` de cada
++       instrução, e substitui `sourceFile` pelo último segmento do caminho do código-fonte do
++       codepoint. `disassemble` o usa para que o bytecode de um bloco compilado em um arquivo
++       temporário seja relatado em relação ao arquivo e à linha em que o bloco foi escrito.
++   entry #linearize   segue chamadas para dentro do bytecode dos métodos chamados, até uma profundidade e um comprimento limitados
++       `bytecode.linearize(resolver, maxDepth, maxInstructions)` percorre as instruções e, em
++       cada `Invokestatic` e em cada `Invokevirtual` ou `Invokeinterface` que
++       `#effectivelyStaticCalls` mostrou despachar para uma classe conhecida, pede a
++       `resolver(owner, method, descriptor)` o `Bytecode` do método chamado e lista suas
++       instruções no lugar, um nível mais fundo, depois da instrução de chamada. O resolvedor
++       devolve `Unset` para um método que não consegue encontrar, e a chamada é então listada
++       sozinha. `maxDepth` (padrão `3`) limita o aninhamento e `maxInstructions` (padrão
++       `1000`), o comprimento total da listagem.

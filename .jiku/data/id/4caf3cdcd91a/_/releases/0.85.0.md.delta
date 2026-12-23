@@ -1,0 +1,69 @@
+jiku 2 language
+
+% 0 1 0 1d1f6b54e2b31d2a1d9cc4ca8cb6dc08
+
+@ 0 1 0 1aab4efe6a575ee017e3fa47806c084d
++ Dirilis pada 23 Desember 2026, dengan 19 pull request sejak 0.84.0. Perubahan yang mengharuskan kode diperbarui dicantumkan dalam [catatan migrasi](https://github.com/propensive/soundness/blob/main/etc/migration/0.85.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Umum
+
+@ 0 5 0 11fcc26ded6345ea16aa27c9a47b9356
++ - Buffer, tabel hash, dan vektor yang dipakai sebagai penyimpanan kerja di empat puluh pustaka adalah koleksi milik Soundness sendiri, padahal sebelumnya milik pustaka standar Java dan Scala, tanpa perubahan pada satu pun signature publik. ([#2874](https://github.com/propensive/soundness/pull/2874))
++ - Mengompilasi Soundness memunculkan sekitar 300 peringatan yang berbeda, padahal sebelumnya beberapa ribu, dan `-Zdistinct-unions` tidak lagi diteruskan ke kompiler. ([#2866](https://github.com/propensive/soundness/pull/2866))
++ - `soundness` juga mengekspor `Bolt`, `CollationRule`, `CollationTable`, `grouped`, `JavaIdentifier`, `Kalman`, dan `Ruler`, yang sebelumnya hanya dapat dijangkau melalui package masing-masing. ([#2866](https://github.com/propensive/soundness/pull/2866))
++ - Dokumentasi 0.84.0 dapat dikompilasi, setelah dua kesalahan di dalamnya diperbaiki, dan `etc/release-docs.sh` mengambil dokumentasi dari commit yang lebih baru yang disebutkan dalam `RELEASE_DOCS_REF`, sehingga dapat dijalankan secara manual dalam checkout tag itu. ([#2862](https://github.com/propensive/soundness/pull/2862))
++ - Build mematok Fuel 0.21.0, yang dibangun dengan Proscala 1.8.1, dan sebuah rilis tidak lagi membuka pull request di setiap proyek yang memakainya. ([#2863](https://github.com/propensive/soundness/pull/2863))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Inti
+
+@ 0 10 0 1548fa502c760df1158b80e4a95a8ffe
++ - `Sequence` adalah pohon milik Proscenium sendiri, padahal sebelumnya di bawahnya adalah `Vector` pustaka standar, sehingga tidak ada koleksi prelude yang berasal dari pustaka standar: `sequence.stdlib` adalah view `IndexedSeq` berwaktu konstan, dan cast antara `Sequence` dan `Vector` melempar, dalam [koleksi](../soundness/modules/collections.md). ([#2868](https://github.com/propensive/soundness/pull/2868))
++ - Sebuah `Sequence` dari `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte`, atau `Boolean` menyimpan elemen-elemennya tanpa boxing, dipilih oleh sebuah `Sequence.Shape` yang selalu ditemukan, dan menggabungkan dua sequence, atau menyisipkan atau menghapus di tengah salah satunya, memakan waktu logaritmik, padahal sebelumnya linear. ([#2868](https://github.com/propensive/soundness/pull/2868))
++ - `Buffer` adalah bentuk mutabel dari `Sequence`, ditulis di tempat melalui referensi eksklusif: `Sequence.freeze` membuat sequence dari buffer dan `Sequence.thaw` membuat buffer dari sequence, masing-masing dalam waktu konstan, dan `Buffer` menggantikan `Sequence.Builder` dalam blok `Sequence.build`. ([#2868](https://github.com/propensive/soundness/pull/2868), [#2882](https://github.com/propensive/soundness/pull/2882))
++ - Sebuah `Buffer` disalin ke array dengan `copy` dan `array()`, diisi dari array atau `Sequence` dengan `extend`, dicari dengan `has`, `where`, dan `seek`, diurutkan di tempat dengan `sort()` dan `order`, dan dikosongkan dengan `clear()` tanpa melepaskan penyimpanannya. ([#2872](https://github.com/propensive/soundness/pull/2872))
++ - Sebuah `Buffer` dimulai dengan ekor berisi delapan elemen, sehingga buffer berisi delapan string dibuat dan diisi dalam sekitar satu setengah kali waktu sebuah `ArrayBuffer`, padahal sebelumnya memakan hampir tiga kali lebih lama. ([#2878](https://github.com/propensive/soundness/pull/2878))
++ - Membaca sebuah `Sequence` menurut indeks kira-kira setara dengan `Vector` pada 1.024 elemen, padahal sebelumnya hingga sepertiga lebih lambat, dan menambahkan di akhir, menambahkan di awal, serta menyisipkan mengalokasikan lebih sedikit. ([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `+:` dan `:+` adalah pola untuk `Sequence`, sehingga `case first +: rest` dan `case most :+ last` menguraikannya di salah satu ujung. ([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `Queue` adalah antrean mutabel dan eksklusif dengan dua ujung, disimpan dalam satu array cincin yang menyimpan `Int` atau `Long` tanpa boxing: `add` dan `take` mengerjakannya secara masuk pertama, keluar pertama, `prepend` dan `pull` mengerjakan ujung yang lain, dan `head` serta `last` membaca sebuah ujung atau memberikan `Unset`. ([#2873](https://github.com/propensive/soundness/pull/2873))
++ - Sebuah `Scroll` menyimpan referensi maupun primitif: `pull()` menghapus dan mengembalikan elemen terakhirnya, `copy` menuliskan elemen-elemennya ke dalam array, dan `clear` melepaskan referensi yang dipegangnya. ([#2877](https://github.com/propensive/soundness/pull/2877))
++ - Sebuah `Scroll` diurutkan di tempat dengan `sort()`, menurut `SortAlgorithm` dalam cakupan dan `Comparable` elemennya, seperti halnya array. ([#2881](https://github.com/propensive/soundness/pull/2881))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI dan sistem
+
+@ 0 1 0 1403483fbbf1fc7e1f157c3a52a3c136
++ - Hyperlink yang mengakhiri sebuah `Teletype` ditutup di tempat ia berakhir ketika teks itu disisipkan ke dalam teks lain, ditambahi di akhir, atau digabungkan dengan teks-teks lain, padahal sebelumnya tautan itu berlanjut ke apa pun yang mengikutinya, dalam [terminal](../soundness/modules/terminal.md). ([#2880](https://github.com/propensive/soundness/pull/2880))
+
+% 0 1 0 05b414a1afc56e3b04af9457409734df
+
+@ 0 4 0 124669440db1a6e8186eae5f5ad1cda8
++ - Empat parser menyimpan buffer pool-nya dalam `Scroll`, yang membuat penguraian DSV 3,5% lebih cepat, [TEL](../soundness/modules/tel.md) 3%, dan [JSON](../soundness/modules/json.md) 1,5%. ([#2877](https://github.com/propensive/soundness/pull/2877))
++ - Penulis, pembaca, tata letak, dan transfer RaTEL menyimpan daftar kerjanya dalam `Scroll`, padahal sebelumnya menyimpannya dalam `java.util.ArrayList`, dan sama cepatnya dengan sebelumnya. ([#2881](https://github.com/propensive/soundness/pull/2881))
++ - Given codec yang dinamai untuk `Sequence` kembali memakai namanya: `Json.fieldSequence`, `Tel.fieldSequence`, `Xml.fieldSequence`, `Optical.ordinalSequence`, dan empat dalam `Protobuf`, yang masing-masing sebelumnya dinamai dengan `Series`. ([#2882](https://github.com/propensive/soundness/pull/2882))
++ - Mengenkode GIF dengan banyak warna 16–25% lebih cepat, enkoder WebP lossy 11% lebih cepat dan mengalokasikan seperdelapannya, untuk [citra](../soundness/modules/images.md), dan dekode LZW 6% lebih cepat. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Sains
+
+@ 0 1 0 0fd9d5f4025c6ada118a2403a2710f29
++ - `DagDiagram` dan `LaneDagDiagram` menerima dan mengembalikan `List` milik Soundness dalam `lines`, `nodes`, `tiles`, dan `render`, dan membandingkan node-nodenya hanya dengan `Discernible`, untuk [pohon](../soundness/modules/trees.md). ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Alat
+
+@ 0 5 0 0e33a74e834a9d281e79cead764984b1
++ - Degustation mengatomisasi setiap modul Soundness, padahal sebelumnya pembaca TASTy-nya menolak dua puluh di antaranya, sehingga masing-masing dapat diberi berkas LIRA dengan atom. ([#2883](https://github.com/propensive/soundness/pull/2883))
++ - Kunci sebuah term yang `@targetName`-nya berbeda dari namanya membawa target itu dalam kurung siku, seperti `phalanx.Lane.+[add](java.lang.Object)phalanx.Lane`, sehingga overload yang ter-erase menjadi sama memiliki kunci yang berbeda. ([#2883](https://github.com/propensive/soundness/pull/2883))
++ - Pembaca Degustation sepakat dengan kompiler pada setiap atom dari 101 modul yang dapat dibaca keduanya, kunci demi kunci dan byte demi byte: sebuah atom tidak mengatakan apa pun tentang capture set, dan tidak ada atom yang dibuat untuk proxy konstruktor atau companion sebuah context bound. ([#2884](https://github.com/propensive/soundness/pull/2884))
++ - Atom yang dibuat oleh rilis sebelumnya tidak dapat dibandingkan dengan atom rilis ini, sehingga apa pun yang dikunci atau di-cache berdasarkan atom harus dibuat ulang. ([#2883](https://github.com/propensive/soundness/pull/2883), [#2884](https://github.com/propensive/soundness/pull/2884))
++ - Degustation melempar `UnpickleException` untuk referensi nama di luar tabel nama TASTy, padahal sebelumnya melempar `IndexOutOfBoundsException`. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 4 0 03f4e6e3c9cb0d7f0f3d89cc1a0b352d
++ - Tipe [grafik](../soundness/modules/charts.md) `Series` diganti namanya menjadi `Dataset`, dengan anggota-anggotanya dan SVG yang digambarnya tidak berubah. ([#2867](https://github.com/propensive/soundness/pull/2867))
++ - Sebuah `Annulus` digambar dari fit-nya, yang mencatat edge-edge graf yang menjadi dasar tata letaknya dalam field baru `edges` pada `Annulus.Fit`, sehingga graf dengan node, ukuran, dan edge yang sama tidak ditata ulang. ([#2879](https://github.com/propensive/soundness/pull/2879))
++ - `Http2.Machine#flush` menerima sebuah `Queue[ByteBuffer]`, padahal sebelumnya menerima `java.util.ArrayDeque`, dan pengenal stream sebuah koneksi HTTP/2 disimpan tanpa boxing. ([#2873](https://github.com/propensive/soundness/pull/2873))
++ - Tutorial [klien HTTP](../soundness/modules/http-client.md) menjelaskan `Truncation.Error` yang dimunculkan `receive` ketika koneksi gagal saat body respons sedang dibaca. ([#2853](https://github.com/propensive/soundness/pull/2853))

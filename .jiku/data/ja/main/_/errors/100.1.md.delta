@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 4 0 1d9dba120048f78e16cdfcae186511bc
++ Urticose の `Dns` の語彙は、RFC 1035 のワイヤ上のメッセージをデコードし（`data.as[Dns.Message]`）、名前をそのプレゼンテーション形式からパースし（`Dns.Name.parse`）、メッセージをバイトにエンコードし直し、プラットフォームのリゾルバーを通して名前を解決し（`Dns.resolve`）、coaxial ではネームサーバーとクエリをやり取りする。
++ メッセージは `the DNS message is not valid because $reason` である。

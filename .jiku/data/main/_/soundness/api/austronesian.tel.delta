@@ -1,13 +1,20 @@
 jiku 2 release
 
-@ 0 1 0 11ec28da85ef19a909c348776ea91c03
-+     entry .apply   wraps a string, a boxed primitive, a byte array or an object array as a `Pojo`
+@ 0 1 0 0c438d72216c9fe3040cc2425286f1c1
++     `Object` whose underlying type is the union of `Array[Object]`, `Array[Byte]`, `String`,
+
+@ 0 1 0 111908d2a19eb97c09d8a6a3953dfed3
++     - `Text` and `String` are the `String`, and `Int`, `Long`, `Short`, `Float`, `Double`, `Char`,
 
 @ 1 0 0 128f4d1f6975243a0e79420ac4f99924
 +     entry .dataEncodable       encodes `Data` as a `byte[]`, which is a leaf
 +     entry .optionalEncodable   encodes an `Optional` as an array of its one value, or of none
 +         `Unset` is the empty array: no leaf of a `Pojo` can stand for absence.
 
+@ 0 3 0 0a690dec0115c4db0e5f2a98f084edfd
+
 @ 1 0 0 08777a3eaa06041c1ebb1ec1e8cb42ae
 +     entry .dataDecodable       decodes `Data` from a `byte[]`, raising `Pojo.Error` otherwise
 +     entry .optionalDecodable   decodes an `Optional` from an array of one value or of none, raising `Pojo.Error` otherwise
+
+@ 0 2 0 0f04713d8a48b386197a270ed8c0e605

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 192dc1d682b366c018175a83e4486566
++ **Pembatalan menjangkau seluruh subpohon.** Membatalkan sebuah cakupan membatalkan anak-anaknya, yang
++ lalu membatalkan anak-anak mereka. Tidak ada kumpulan referensi thread yang harus dipelihara dan
++ tidak ada kemungkinan terlewat satu pun, karena pohon kepemilikannya sudah ada.

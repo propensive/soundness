@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 0ccd0a552f093a08147bef5c618d0041
++ Wird zur Kompilierzeit vom Makro `probe` aus Rudiments ausgelöst, das die Kompilierung absichtlich
++ anhält, um den aufgelösten und erweiterten Typ eines Ausdrucks zu melden.
+
+@ 0 2 0 1770af8246e6f2e21c31f23db16f5984
++ `probe[target]` dient der Fehlersuche bei der Typinferenz; es gelingt nie – sein Zweck ist, den
++ Typ zur Kompilierzeit auszugeben.

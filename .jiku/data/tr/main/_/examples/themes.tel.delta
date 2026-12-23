@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 19f2966551fe76e30724324611267ebf
++       Söz öbekleri gibi okunan türler: `Person is Encodable in Json`, `Path on Linux`,
++       `Text raises Parse.Error`. Aynı birkaç sözcük, `is`, `in`, `on`, `of`, `by` ve `raises`,
++       her kütüphanede kullanılır.
+
+@ 0 3 0 005f0a77a1e66ec10f5118eddb440e1a
++       Neye uygulanırsa uygulansın, tek bir işlem için tek bir ad. `read`, `as`, `serialize`, `in`
++       ve `digest`, istenen türü parametre olarak alır ve gerçekleştirimi bir tür sınıfı
++       sağlar.

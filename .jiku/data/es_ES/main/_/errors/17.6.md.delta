@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 16c3dc17f1286b6715c3e9dd02219ba1
++ Lo lanza en tiempo de compilación la macro `identity` de Mercator cuando el objeto compañero tiene
++ más de un método `apply` aplicable.

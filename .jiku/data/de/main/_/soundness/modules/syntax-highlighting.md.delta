@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0659013230f53b75050fbfcc89d5a8f6
++ column  Benötigt
++ column  Liefert
++ row  tokenisiert  `tokenizedScala`, die Vorgabe  nur den Text  klassifizierte Tokens
++ row  typgeprüft  `typecheckedScala`  einen Compiler und einen Klassenpfad  Typen und Diagnosen aus dem Frontend
++ row  typgeprüft  `sessionScala`  eine warme Compiler-Sitzung  dasselbe, innerhalb der Sitzung
++ row  kompiliert  `compiledScala`  einen Compiler und einen Klassenpfad  die Diagnosen, die erst spätere Phasen erzeugen

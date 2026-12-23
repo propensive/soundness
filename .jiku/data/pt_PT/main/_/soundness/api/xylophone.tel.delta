@@ -1,12 +1,27 @@
 jiku 2 language
 
-@ 0 1 0 118deb97bcf46a2503b24f4664922d15
-+         Uma `Parse.Format.Position` cujo `Span` está no modo de deslocamento — um índice de carácter
+@ 0 6 0 02fd2254032807a909cfdc71177efaf2
++     - `xylophone.core` — tudo o que foi descrito acima; o parser lê os próprios bytes UTF-8, então
++       uma origem de bytes (um ficheiro, um corpo HTTP, um recurso do classpath) é analisada à medida
++       que chega, sem `Charset` no âmbito, e uma origem de texto é codificada em UTF-8 primeiro.
++     - `xylophone.http` — os pacotes de escolhas `construables`, `postables`, `servables` e
++       `detectables`, para que um valor `Xml` seja o corpo de um pedido ou resposta HTTP com
++       o tipo de média `application/xml`, e um corpo seja analisado de volta para `Xml` ao chegar.
 
-% 0 1 0 19374ed3e43a2597178d39269fccc094
+@ 0 10 0 1429c2190d4e7ca41ce1f09b9383abfe
++     `lenientXmlFaults`; `dynamicAccess.dynamicXml`;
++     `equalities.representationalXmlEquality`; e, do componente HTTP,
++     `construables.xmlConstruable` e `textXmlConstruable`, `postables.xmlPostable`,
++     `servables.xmlServable`, e `detectables.xmlDetectable` e `textXmlDetectable`. Cada
++     pacote funde-se com o pacote de mesmo nome do próprio guarda-chuva, então
++     `import formatting.indentedXmlFormatting` funciona depois de `import soundness.*`.
++     Os modos de codec `codecs.direct`, `codecs.derived` e `codecs.strict` vêm do
++     distillate e selecionam, para cada registo no âmbito, se `read[T in Xml]` e
++     `in[Text over Xml]` usam um codec gerado sem árvore, o codec de árvore derivado ou
++     o gerado, com um erro de compilação onde nenhum puder ser gerado.
 
-@ 0 4 0 1728e4a2a866b6fe015bd23059f216b6
-+       Dois `Xml.Element`s são iguais qualquer que seja a ordem em que os seus atributos foram
-+       escritos; a iteração (`keys`, `values`, `iterator`, `eachPair`, `to[List]`) segue a ordem do
-+       documento. Um `Attributes` é inspecionado como `xml{id="x", class="y"}`, como os atributos
-+       apareceriam numa tag de abertura.
+@ 0 1 0 16ff7d9ea9f0c9420fae5f2b6026a8a2
++       Sem um import, dois elementos são iguais qualquer que seja a ordem em que os seus
+
+@ 0 1 0 196fec5a6cb03a86043ae413e729b748
++   entry .representationalXmlEquality   `Xml is Discernible` por representação: atributos em ordem, o âmbito de um elemento, e um fragmento de um único nó distinto do nó

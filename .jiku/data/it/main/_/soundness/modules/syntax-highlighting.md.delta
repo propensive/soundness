@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0659013230f53b75050fbfcc89d5a8f6
++ column  Richiede
++ column  Fornisce
++ row  tokenizzata  `tokenizedScala`, quella predefinita  solo il testo  token classificati
++ row  con controllo dei tipi  `typecheckedScala`  un compilatore e un classpath  tipi e diagnostici, dal frontend
++ row  con controllo dei tipi  `sessionScala`  una sessione calda del compilatore  lo stesso, all'interno della sessione
++ row  compilata  `compiledScala`  un compilatore e un classpath  i diagnostici prodotti solo dalle fasi successive

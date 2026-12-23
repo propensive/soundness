@@ -97,7 +97,7 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
             val line = e"$Bold(Warning): disk full"
             line.render(xtermTrueColorTermcap)   // t"\e[1mWarning\e[22m: disk full"
       frame
-        label A coloured span, nested inside it
+        label A colored span, nested inside it
         code
             import soundness.*
             import termcapDefinitions.xtermTrueColorTermcap
@@ -193,7 +193,7 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
       style array and wants the representation the interpolator would have chosen.
   entry .Builder   accumulates teletypes, texts and characters into one `Teletype`
     detail
-        A `gossamer.Builder[Teletype]`, which is what `Teletype.textual.builder` returns and
+        An `anticipation.Builder[Teletype]`, which is what `Teletype.textual.builder` returns and
         what `Text.build`-style construction uses for teletypes: inside `Teletype.Builder().build`,
         `append` adds a `Teletype`, a `Text` (unstyled) or a `Char`, and the result is
         compressed to runs where that helps. Hyperlinks and insertions are shifted to their
@@ -307,11 +307,11 @@ entry .e   the `e"…"` interpolator: styled text as a `Teletype`, with its brac
     apply as in `t"…"`.
 
     The interpolator is a macro: it runs the same `Ansi.Runtime` state machine over the
-    literal parts at compile time to find bracket errors, and emits a sequence of
+    literal parts at compiletime to find bracket errors, and emits a sequence of
     `Ansi.Runtime.parse` and `insert` calls which build the `Teletype` at runtime.
 
 entry .Bold   the marker which emboldens a span: `e"$Bold(text)"` (SGR 1)
-    A case object whose `Stylize[Bold.type]` instance (`Ansi.bold`) sets `bold` in the
+    An object whose `Stylize[Bold.type]` instance (`Ansi.bold`) sets `bold` in the
     prevailing `TextStyle`. On a plain `Termcap` it renders as nothing.
 
 entry .Italic   the marker which italicizes a span: `e"$Italic(text)"` (SGR 3)
@@ -551,7 +551,7 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
   entry .blinkFast   the `Stylize` instance for `BlinkFast`
   entry .overline   the `Stylize` instance for `Overline`
   entry .hyperlink   the substitution for `Hyperlink`: the span becomes an OSC 8 link
-      Labelled `esc` like a `Stylize`, so a bracket after it opens a span, but the span is a
+      Labeled `esc` like a `Stylize`, so a bracket after it opens a span, but the span is a
       link frame rather than a style frame.
   entry .Input   what a substitution into `e"…"` becomes: text, markup, a raw escape pair or a hyperlink
       An enum of four cases. `TextInput(text: Teletype)` is a value shown as text, appended
@@ -599,7 +599,7 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
     entry #applyOnce   applies a transformation to the current style with no span to close it
   entry .Runtime   the parser: feeds literal parts and substitutions to a `State`, and completes it
     detail
-        The functions the `e"…"` macro emits calls to, and which it also runs at compile time
+        The functions the `e"…"` macro emits calls to, and which it also runs at compiletime
         over the literal parts to find bracket errors. Each takes the `State`, mutates it and
         returns it, so calls chain.
 
@@ -632,7 +632,7 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
   entry .Error   the exception for a malformed interpolation: an unclosed span or a bad text escape
     detail
         An `Exception` whose message is `#detail`. The `e"…"` macro
-        runs the parser at compile time and reports the same detail as a compile error, so
+        runs the parser at compiletime and reports the same detail as a compile error, so
         at runtime it arises only from driving `Runtime` directly.
     entry #detail   what was wrong, as a `Message`
   entry .Escapes   how each style attribute is spelled as an escape sequence: the trait, and the `Standard` SGR spelling
@@ -745,11 +745,11 @@ entry .Colorable   the typeclass which assigns a value a foreground color, so it
 
       enum Level:
         case Info, Warn
-      given Log.Level is Showable = _.toString.tt
+      given Level is Showable = _.toString.tt
 
-      given Log.Level is Colorable = Colorable[Log.Level]: level => level match
-          case Log.Level.Info => WebColors.SteelBlue
-          case Log.Level.Warn => WebColors.Orange
+      given Level is Colorable = Colorable[Level]: level => level match
+          case Level.Info => WebColors.SteelBlue
+          case Level.Warn => WebColors.Orange
       ```
   refer escapade.Teletypeable
   refer escapade.Fg
@@ -771,7 +771,7 @@ entry .Imprintable   the typeclass of content which decomposes into grapheme cel
       ```scala
       import soundness.*
 
-      var cells: List[(Grapheme, StyleWord)] = Nil
+      var cells: List[(Grapheme, escapade.StyleWord)] = Nil
 
       summon[Teletype is Imprintable].cells(e"a$Bold(b)c"): (grapheme, style) =>
         cells = (grapheme, style) :: cells
@@ -1036,8 +1036,8 @@ entry .StyleWord   the style of one character packed into a `Long`: two 24-bit c
     import soundness.*
 
     val word = e"$Bold(abc)def".styleAt(0)
-    (word & StyleWord.Bold) != 0          // true
-    StyleWord(word).isBold                // true
+    (word & escapade.StyleWord.Bold) != 0 // true
+    escapade.StyleWord(word).isBold       // true
     ```
 
     Reached as `escapade.StyleWord`: it is not among the umbrella's exports.
@@ -1057,9 +1057,9 @@ entry .internal   the `e"…"` macro and the packed representations behind `Tele
       Not for direct use: the object exists so that the macro and the opaque types have a
       stable home. `CharSpan` and `StyleWord` are exported from here to the `escapade`
       package, and their pages there have the full account.
-  entry .eMacro   the macro behind `e"…"`: checks the brackets at compile time and emits the runtime parse
+  entry .eMacro   the macro behind `e"…"`: checks the brackets at compiletime and emits the runtime parse
       Reads the literal parts, summons an `Insertion[Ansi.Input, T]` for each substitution's
-      type, runs `Ansi.Runtime` over the parts at compile time so that an unclosed span is a
+      type, runs `Ansi.Runtime` over the parts at compiletime so that an unclosed span is a
       compile error, and splices the equivalent chain of `parse` and `insert` calls ending in
       `complete`. A `\\` before a markup substitution is consumed and the markup skipped.
   entry .CharSpan   a half-open range of positions in a `Long`; see `escapade.CharSpan`

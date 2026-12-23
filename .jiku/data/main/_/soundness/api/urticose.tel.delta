@@ -1,5 +1,14 @@
 jiku 2 release
 
+@ 0 1 0 04e9c0f3933e9b3a0d7241e531736651
++     becomes `Hello+world%21`). The literal is checked with placeholder values at compiletime
+
+@ 0 1 0 0b121afab5fa45661d076a30ea3a8012
++         Its `Discernible` hashes with case folded, as it compares, so names may key a `Map`.
+
+@ 0 1 0 01b848044cdec8ae1d4f27d6ec5f1a83
++         compare their bytes structurally, through their `Discernible` instances.
+
 @ 1 0 0 0787319d67c64daa122d9ed57c65a1ce
 +       entry .Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
 +         detail
@@ -46,38 +55,20 @@ jiku 2 release
 +         entry #size   the prefix length, 0–32
 +         entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 
-@ 0 31 0 0abbe58b999e82b918cb74284dd7c5dd
+@ 0 44 0 1ef291d0007163f61180bed6d7adf25f
 
-@ 0 1 0 1aed1b38b37274f305424c1626a30b8c
+@ 0 1 0 0812496e0927c2551600e1075efc7c8b
++           Parameterized over every subtype of `Port`, since a port is routinely refined more than
 
-@ 0 16 0 0b97fb66f963bb9e024e8b5d608ad3ae
-+         Made with `address.subnet(size)` on an `Ipv6` or `Ipv6.Subnet(address, size)`, written
-+         `subnet"2001:db8::/32"` or decoded from text with `as[Ipv6.Subnet]`. The host bits below
-+         the prefix are masked away on construction. The constructor is private, and `size` is
-+         checked against the range 0 to 128 as it is for an `Ipv4.Subnet`: a literal as the code
-+         compiles, and any other when the program runs, which needs a `Tactic[IpAddress.Error]`.
-+
-+         ```scala
-+         import soundness.*
-+         import strategies.throwUnsafely
-+
-+         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
-+         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
-+         ```
-+
-+         The case class and its companion are declared here, and exported to the `urticose`
-+         package with `Ipv6`.
-+     refer urticose.Ipv6
-+     refer urticose.subnet
+@ 0 1 0 0c9fc21f0b2a291608846048fadb409b
++         entry #Topic   the literal port number, for a port whose number is known at compiletime
 
 @ 2 0 0 1f14b7b920fc390c1ea3cea1ae78f4d2
 +     entry .apply   `Ipv6.Subnet(address, size)`: the subnet of a prefix length, as `ipv6.subnet(size)` makes it
 +     entry .checked   the subnet of a prefix length which is checked when the program runs, raising `IpAddress.Error`
 +     entry .masked   the subnet of a prefix length which is known to be in range, host bits masked
 
-@ 0 1 0 1218460cfe58e92c188121324612f513
-+   entry .subnet   `address.subnet(size)`: the subnet of a prefix length; and the macro behind `subnet"…"`
-+       An inline extension on an `Ipv4` and on an `Ipv6`. A literal `size` is checked as the
-+       code compiles; any other needs a `Tactic[IpAddress.Error]`.
-+   entry .ipv4Subnet   the macro behind `ipv4.subnet(size)` and `Ipv4.Subnet(address, size)`
-+   entry .ipv6Subnet   the macro behind `ipv6.subnet(size)` and `Ipv6.Subnet(address, size)`
+@ 0 3 0 08d92429bcbf1c320523c406e7628ead
+
+@ 0 1 0 14e5c6624d637db30cd5b7ffc50c8e52
++       Not for direct use. `refined` is the macro: it checks the literal at compiletime with

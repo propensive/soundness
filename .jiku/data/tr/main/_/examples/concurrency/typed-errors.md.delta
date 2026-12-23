@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 078e0805fbaa6a451ba838274489fb4c
++ [Hatalar](../../soundness/modules/errors.md) bir başarısızlığın nasıl işlendiğini,
++ [hata işleme](../../philosophy/error-handling.md) ise neden türde yer aldığını anlatır.

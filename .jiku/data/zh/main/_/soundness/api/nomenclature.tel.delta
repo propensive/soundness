@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 4 0 0e1d2c6c3a970397136888b093dd63d7
++       规则按平面的交集中书写的顺序检查，报告的是第一条被违反的规则，因此错误只指明一个具体的缺陷。
++       对字面量在编译时、对文本在运行时，用的是同样的 `Rule.check` 谓词，因此二者从不会有分歧。
+
+@ 0 7 0 1b1f343dce6fac971ef5a9b27d08b6ce
++       该 given 声明为 `inline given … = !!`：只有它的类型会被读取，因此不会构造实例，`!!` 代替了值。
++       它应放在平面的伴生对象中，隐式作用域无需导入即可在那里找到它；像文件系统平面那样带有 `Rules` 别名的平面，可以让 `Path` 的元素类型复用同样的规则。
++       参数不是字符串字面量类型的规则无法在编译时求值：`n"…"` 会跳过这样的平面，而 `Name[plane](text)` 和 `Name.verify` 会将其报告为错误的类型。
+
+@ 0 7 0 0e2f2792f2873b401b404e4d4c76ca48
++       每条约束——`MustStart`、`MustNotContain`、`CssIdentifier` 等——都是一个扩展 `Rule` 的对象，带有两样东西：`#check`，名称和规则参数的谓词；以及 `#describe`，它把参数变成错误所用的短语，如 _must start with x-_。
++       与该对象并列的是一个同名的密封特质，它扩展 `Check[parameter]`，是写在平面规则中的类型；宏把该对象作为特质的伴生对象找到并调用它的 `check`，对字面量在编译时调用，对文本在运行时调用。
+
+@ 0 7 0 0de6abc1a971a1e00737673ddcc90ba7
++   entry #describe   报告违规所用的短语，由规则的参数得出
++       一个 `Text => Message` 函数：对于 `MustNotStart` 和参数 `0`，结果是 _must not start with 0_。
++       `Name.Error` 的消息是 _the name … is not valid because it_，后接这个短语。
++   entry #check   名称是否满足该规则：`(name, parameter) => Boolean`
++       该谓词接收候选文本和规则的参数。
++       它在运行时由 `Name[plane](text)` 调用，在编译时由宏针对 `n"…"` 字面量调用。
+
+@ 0 4 0 0840f10784b06800198e16980043b9ed
++       一个只有一条规则 `CssIdentifier["a valid CSS identifier"]` 的标记类型，因此 `Name[CssClass]` 是可以跟在选择器中的 `.` 之后的文本。
++       honeycomb 的 HTML 元素以 `Name[CssClass]` 接收它们的类，拼错的类字面量正是因此无法编译。

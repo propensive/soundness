@@ -1,6 +1,19 @@
 jiku 2 release
 
-@ 0 1 0 122635e2b4492f5d087d159fc503eec6
-+ `failed to perform a remote operation because $reason`, followed by a
-+ colon and the rig's own detail when it has one: why a process could not be
-+ started, or what it wrote before it failed.
+@ 2 0 0 057921124eb9a0b41a183b8cc546001b
++ ### `↯/s.121.1.4` — `Staging`
++
++ The staged code could not be compiled, packaged or placed where the rig runs it.
++
++ **Example.** `↯/s.121.1.4 failed to perform a remote operation because the staged code could not be built or deployed`
++
++ **Resolution.** Read the detail which follows the message, when there is one; it says which step failed.
++
++ ### `↯/s.121.1.5` — `Invocation`
++
++ The staged code was built, but the process which runs it could not be started or did not complete.
++
++ **Example.** `↯/s.121.1.5 failed to perform a remote operation because the staged code could not be invoked`
++
++ **Resolution.** Read the detail which follows the message; it carries what the process wrote before it failed.
++

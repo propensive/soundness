@@ -1,17 +1,83 @@
 jiku 2 language
 
-@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
-+ entry .Populated   컬렉션이 비어 있지 않다는, 타입 안의 증명
-+     `Populated`는 `proscenium.Populated`, 즉 구조적 세분화 `Any { type Occupied =
-+     true }`를 이전 코드가 쓰던 이름으로 여기에 다시 선언한 것이며, `concordance` 라이브러리에
-+     들어 있습니다. `List[Int] & Populated`로 타입이 매겨진 값은 요소가 있음이 알려져 있으므로,
-+     그 위에서 `head`, `last`, `lead`, `tail`, `reduce`는 항상 성공합니다. 이 증명은 컬렉션
-+     컴패니언의 비어 있지 않은 리터럴 생성자(`List(1, 2, 3)`에는 있고, `List()`와
-+     `List(xs*)`에는 없습니다), `occupied`, 그리고 `Text#cut`처럼 비어 있지 않다고 알려진
-+     것을 반환하는 API가 발행합니다. 구조적이므로 소거되면 아무것도 남지 않습니다.
-+     `Text & Populated`는 런타임에 여전히 `String`입니다.
+@ 0 33 0 10645ffeeb89d1a916e6cb3893f3e252
++     - **일상적인 조합자**: 모든 값에 대한 `pipe`, `tap`, `also`, `when`, `give`, `twin`,
++       `yet`, `upon`, 그리고 접기와 반복 연산이 람다에 건네는 컨텍스트 접근자 `state`, `next`,
++       `prior`, `ordinal`.
++     - **컬렉션 연산**: 타입클래스 `Traversable`, `Countable`, `Applicable`, `Segmentable`과
++       그 친족들 위에 한 번만 작성되어, `head`, `last`, `tail`, `keep`, `skip`, `snip`,
++       `before`, `after`, `sort`, `order`, `fuse`, `each`, `indexed`, `seek`, `where`, `total`,
++       `mean` 등이 `List`, `Sequence`, `Set`, `Map`, 동결된 `Array`, `Text`, 그리고 인스턴스가
++       있는 다른 모든 타입에서 같은 의미를 가집니다. 타입클래스 자체는 `murmuration`
++       (`Traversable`, `Reshapable`, `Mappable`, `Convertible`, …)과 `denominative`
++       (`Countable`, `Applicable`, `Definable`, …)에 있으며 여기서 다시 내보내지므로,
++       `import rudiments.*`가 하나의 표면을 제공합니다.
++     - **타입 속의 증명.** 일부 입력에서만 안전한 연산은 부분 함수로 만들지 않고, 증명을
++       요구하는 타입을 줍니다. `head`, `last`, `lead`, `tail`, `reduce`는 `& Populated`로
++       타입이 붙은 수신자(비어 있지 않은 리터럴, 또는 `occupied`의 결과)에서 항상 성공하고,
++       그 밖에서는 `Optional`입니다. `confine`, `pick`, `iterate`, 또는 `Surveyor`가 컬렉션에
++       대해 검사한 서수는 `Ordinal in xs.type`으로 타입이 붙으며, 그런 인덱스로 `xs(i)`를 하면
++       요소를 그대로 읽고, 다른 인덱스로는 `Optional`을 읽습니다. 길이가 리터럴인 동결된
++       배열은 `& Sized[n]`으로 타입이 붙고, `n`을 넘는 리터럴 서수는 컴파일되지 않습니다.
++       연결 리스트의 `size`나 위치 접근의 비용도 마찬가지로 조용한 순회가 아니라 하나의
++       증명, 즉 `dysasymptotics.linearSize`나 `linearAccess`의 임포트입니다.
++     - **빌더와 스캐너**: 파서와 코덱의 핫 루프를 위한 것입니다. `Array.scribe`와
++       `Array.collect`는 `Scribe`(모든 인덱스가 범위 안임이 증명된 쓰기 핸들)를 빌려주고,
++       `survey`는 `Surveyor`(런이 브랜드가 붙은 구간으로 돌아오는, 나아가는 커서)를
++       빌려주며, `lattice`는 2차원 평면의 주소를 지정하고, `pairs`/`triples`/`quads`는
++       컬렉션을 묶음으로 걷고, `Scroll`은 박싱되지 않고 늘어날 수 있는 배열입니다.
++     - **동시성 기본 요소**: JDK의 원자 타입 위에 놓인 `Atomic` 셀로, `cell()`로 읽고
++       `cell() = v`로 쓰며, `ere`와 `since`로 전이시킵니다. 이 둘은 `_ + 1` 같은 람다
++       리터럴을 JDK 인트린식으로 컴파일합니다. 그리고 `Mutex`, 스레드에 묶인 `Scoped` 값,
++       백그라운드 작업을 위한 멈출 수 있는 반복인 `Loop`가 있습니다.
++     - **작은 값**: `Exit`과 `Termination`(명령이 반환하는 것), `Memory`(`kib`/`mib`/`gib`
++       리터럴이 있는 바이트 수), `Digit`, 그리고 컴파일 타임 도우미 `typeName`,
++       `reflectClass`, `probe`, `!!`.
 
-@ 0 12 0 041d59261c2f78281c34399b80fa2c72
+% 0 1 0 0a9a9911e7e424b7060d47bb8aa1bb82
+
+@ 0 4 0 07aad7f9cee18bd11b2ff3247bd62f05
++ entry .typeName   `typeName[T]`: 타입의 이름을 컴파일 타임에 텍스트로
++     `typeName[List[Int]]`는 `t"List[Int]"`이며, 코드가 컴파일될 때 컴파일러 자신의 프린터로
++     렌더링되고 캡처 검사 애너테이션은 모두 제거됩니다. 메시지에, 그리고 자신이 인스턴스화된
++     타입을 이름으로 말하는 제네릭 코드에 유용합니다.
+
+@ 0 6 0 14df3a0b2d2f599a1e87c560bb07b690
++ entry .!!   `!![T]`: 소거된 증명이나 증거 매개변수를 위한, 아무 타입의 소거된 값
++     `!![T]`로 쓰며, 컴파일러의 소거된 값 소환자입니다. 컴파일 타임에만 존재하고 런타임
++     표현이 없는 `T`를 내놓으므로, 그 타입의 `erased` 매개변수가 필요한 곳에 건넬 수 있고
++     그 밖의 곳에는 건넬 수 없습니다. `dynamically`가 허가를 주는 방식이
++     `lambda(using !![data is Dynamical])`입니다. 값이 한 번이라도 평가되는 사용은 컴파일
++     오류입니다.
+
+@ 0 1 0 0c1e36196b01604d18f4b9c8364691d2
++     `Buffer`도 `where`와 `seek`로 검색합니다.
+
+@ 0 6 0 15d66aeb58030701069109f1ad0a5fba
++ entry .last   마지막 요소: `Populated` 수신자에서는 그대로, 그 밖에는 `Optional`
++     `xs.last`는 수신자의 `Terminable` 인스턴스를 거치므로, 각 컨테이너는 자기 비용으로
++     답합니다. `Sequence`나 배열은 O(1), `List`는 순회(그래서 `dysasymptotics.linearSize`가
++     필요합니다), `Chain`은 강제 평가(`unboundedSize`)입니다. `head`처럼 맞춰집니다.
++     `Populated` 수신자에서는 요소, 그 밖에는 `Optional`입니다. `Buffer`와 `Queue`에는 언제나
++     `Optional`인 자체 `last`가 있고, `Queue`에는 그 앞쪽 끝인 `head`가 있습니다.
+
+@ 0 1 0 0a625249292b4a1802247f1db9316d70
++     `List`나 동결된 배열에서는 사본이며, `dysasymptotics.linearEdit`가 필요합니다.
+
+@ 0 6 0 19f7981b091cd6aa01b07d86fd5e2612
++ entry .define   위치 하나나 키 하나를 설정한 컨테이너의 사본: `at`의 쓰기 쌍둥이
++     `Sequence`에서는 `xs.define(Sec, 9)`, `Map`에서는 `map.define(key, value)`이며, 수신자의
++     `Definable` 인스턴스를 거칩니다. 항상 성공합니다. 범위를 벗어난 서수는 컨테이너를 바꾸지
++     않고 반환하며, 없는 키는 새 항목을 정의합니다. `List`에서 위치 정의는 리스트를 걸어야
++     하므로 `dysasymptotics.linearAccess`가 필요합니다. `Map`, `Ledger`, 동결된 배열은
++     복사되므로 `dysasymptotics.linearEdit`가 필요합니다.
+
+@ 0 3 0 1a7096de4b4a8ab805348250a1ec8016
++ entry .omit   키 하나나 위치 하나를 뺀 컨테이너의 사본
++     `map.omit(key)`는 항목을 제거하며(없는 키는 맵을 그대로 둡니다), 동결된 배열은 위치를
++     `omit`합니다. 수신자의 `Omissible` 인스턴스를 거칩니다. `dysasymptotics.linearEdit`가 필요합니다.
+
+@ 0 13 0 0467bf90224ce12400879d1a252140a8
 + entry .sort   요소 타입의 `Comparable`과 스코프에 있는 알고리즘에 따라, 요소들을 그 자체의 순서로
 +     `xs.sort`는 `Reshapable.Stable` 수신자(`List`, `Sequence`, `Chain`, 동결된 배열이며,
 +     `Map`은 그 쌍들을 `Ledger`로 정렬합니다)를 요소 타입의 `Comparable`(숫자에는 있고,
@@ -23,4 +89,124 @@ jiku 2 language
 +     표준 순서를 따르는 원시 타입의 배열은 스코프에 어떤 알고리즘이 있든 박싱 없이 JDK의 해당 원시
 +     타입 정렬로 정렬됩니다.
 +     임시 배열은 파일이 그 게이트를 열어 두었으면(`List`라면 `linearSize`) 수신자의
-+     `Countable` 인스턴스로 크기를 정하고, 그렇지 않으면 이터레이터로부터 키워 갑니다.
++     `Countable` 인스턴스로 크기를 정하고, 그렇지 않으면 이터레이터로부터 키워 갑니다. `Buffer`도
++     마찬가지로 `buffer.sort()`와 `buffer.order(lambda)`로 제자리에서 정렬됩니다.
+
+@ 0 4 0 1b279746bed5394d07521f05c9d2c932
++ entry .upsert   현재 값이 있든 없든, 그 값의 함수로 키 하나를 설정한 맵
++     `map.upsert(key, _.or(0) + 1)`은 현재 값을 `Optional`로 건네고 결과를 저장합니다. 키가
++     없었으면 삽입이고, 그렇지 않으면 갱신입니다. 맵이 복사되므로
++     `dysasymptotics.linearEdit`가 필요합니다.
+
+@ 0 3 0 12e15e76cabaaf5c18012a4adb397036
++ entry .plus   `Map[key, List[value]]`의 키에 있는 리스트에 요소를 더함
++     `map.plus(key, value)`는 `key` 아래의 리스트 앞에 `value`를 붙이며, 키가 없으면 새 리스트를
++     시작합니다. 멀티맵의 삽입입니다. `dysasymptotics.linearEdit`가 필요합니다.
+
+@ 0 3 0 18de1315ab59d4ce01ce589f6a158ee7
++ entry .contains   `tuple.contains[T]`: 튜플 타입에 어떤 타입의 구성 요소가 있는지 여부, 컴파일 타임에
++     `Tuple`에 대한 인라인 소거 확장입니다. `(erasedValue[(Int, Text)]).contains[Text]`는
++     타입들로부터 계산되어 `true`입니다. `soundness` 우산 패키지로 내보내지지 않습니다.
+
+@ 0 2 0 04c41bee4495b97503c7618e2defbffb
++ entry .indexOf   `tuple.indexOf[T]`: 튜플 타입에서 구성 요소 타입의 위치, 또는 `-1`
++     타입들로부터 컴파일 타임에 계산됩니다. 우산 패키지로 내보내지지 않습니다.
+
+@ 0 6 0 04e32f833de8fd971104f985399a9741
++         `Atomic.Int(initial)`(또는 0에서 시작하는 `Atomic.Int()`)로 만듭니다. 읽기는
++         `count()`, 쓰기는 `count() = n`입니다. 전이 `ere`와 `since`는 컴파일 타임에 람다의
++         형태를 알아봅니다. `_ + 1`은 `getAndIncrement`/`incrementAndGet`이 되고, `_ + n`은
++         `getAndAdd`/`addAndGet`이 되며, `_ - 1`과 `_ - n`은 그 감소 쌍둥이가 되고, 상수는
++         `getAndSet`이 되며, 그 밖의 형태는 전이의 본문이 인라인된 비교 후 설정 재시도 루프가
++         됩니다. 어느 경우에도 할당은 일어나지 않습니다.
+
+@ 0 19 0 1c5731d76d452c011456028166866c3b
++     entry .apply   `Atomic.Int(initial)`은 셀을 만들며 기본값은 0에서 시작함; `count()`는 셀을 읽음
++         이름을 공유하는 두 오버로드입니다. 컴패니언에서 `Atomic.Int(initial)`(또는
++         `Atomic.Int()`)은 새 `AtomicInteger` 위에 셀을 만듭니다. 셀에 대한 확장으로서
++         `count()`는 휘발성 읽기, 즉 `get`입니다.
++     entry .update   `count() = n`: 휘발성 저장
++     entry .publish   `count.publish(n)`: 릴리스 저장, 이후의 저장보다 앞서 순서가 정해지지만 `update`보다 저렴함
++         `lazySet`입니다. 단일 생산자 링은 슬롯 쓰기를 게시하고, 그 뒤에 게시된 인덱스를 보는
++         읽는 쪽이 그 쓰기도 본다는 것을 알 수 있습니다. 저장 자체가 게시 지점인 곳에서는
++         `update`를 대신하지 못합니다.
++     entry .swap   `count.swap(n)`: `n`을 저장하고 밀려난 값을 반환함
++     entry .replace   `count.replace(expected, updated)`: 비교 후 설정, 성공하면 참
++     entry .ere   `count.ere(transition)` 또는 `count.ere(n)`: 전이를 적용하고 그것이 밀어낸 값을 반환함
++         전이는 람다 리터럴이며, 컴파일 타임에 그 모양을 살핍니다. 값을 주는 `ere(n)`은
++         `getAndSet`입니다. `since(n)`은 없습니다. 자기 인자를 반환할 뿐일 것이고, 이전 값이
++         필요 없는 설정은 `count() = n`이기 때문입니다.
++     entry .since   `count.since(transition)`: 전이를 적용하고 그것이 설치한 값을 반환함
++         `_ + 1`은 `incrementAndGet`으로, `_ + n`은 `addAndGet`으로, `_ - 1`과 `_ - n`은 그
++         감소 쌍둥이로, 그 밖의 모양은 비교 후 설정 루프로 컴파일됩니다.
++   entry .Long   `AtomicLong` 위의 원자적 64비트 정수
+
+@ 0 13 0 073299538026e6b709336bc3fabf94c5
++         `Long`을 위한 `Atomic.Int`입니다. `Atomic.Long(initial)` 또는 `Atomic.Long()`으로
++         만들며, 같은 연산과 같은 컴파일 타임 전이 모양 인식을 가집니다(`AtomicLong`의
++         인트린식에 이릅니다).
++     entry .apply   `Atomic.Long(initial)`은 셀을 만들며 기본값은 0에서 시작함; `tally()`는 셀을 읽음
++         이름을 공유하는 두 오버로드입니다. 새 `AtomicLong` 위의 컴패니언 생성자와, 휘발성
++         읽기인 확장 `tally()`입니다.
++     entry .update   `tally() = n`: `Atomic.Long`에 대한 휘발성 저장
++     entry .publish   `tally.publish(n)`: `Atomic.Long`에 대한 릴리스 저장(`lazySet`)
++     entry .swap   `tally.swap(n)`: `Atomic.Long`에 값을 저장하고 밀려난 값을 반환함
++     entry .replace   `tally.replace(expected, updated)`: `Atomic.Long`에 대한 비교 후 설정, 성공하면 참
++     entry .ere   `Atomic.Long`에 전이를 적용하고(또는 값을 저장하고) 밀려난 값을 반환함
++     entry .since   `Atomic.Long`에 전이를 적용하고 설치된 값을 반환함
++   entry .Bool   `AtomicBoolean` 위의 원자적 플래그
+
+@ 0 8 0 1fafcfe6041fdea60effefb4cb238c3d
++ entry .apply   `xs(index)`: 한정된 인덱스로는 요소를 그대로, 그 밖의 인덱스로는 `Optional`로 읽음
++     `concordance` 라이브러리에 들어 있는 보편적인 인덱스 읽기 연산으로, `Applicable` 인스턴스를
++     가진 모든 값에 씁니다. 컬렉션은 `Ordinal`로, `Map`은 키로, `Text`는 `Ordinal`로,
++     `Bijection`은 키로 읽습니다. 컴파일 타임에 인덱스의 타입에 따라 분기합니다.
++     `Operand in xs.type`으로 타입이 매겨진 인덱스, 즉 `confine`, `pick`, `iterate`, `within`,
++     `Surveyor` 또는 `Lattice`가 *바로 이* 값에 대해 이미 검사한 인덱스는 요소에 곧바로 닿고
++     결과는 요소 그대로입니다. 그 밖의 인덱스는 경계 검사를 거치고 결과는 `Optional`입니다.
++     예외를 던질 수 있는 부분적인 읽기는 없습니다.
+
+@ 0 8 0 0360609029260698134b417c93f36483
++       `self is Appendable by element`는 요소 하나를 덧붙입니다. 순서 있는 모양(`List`,
++       `Sequence`, `Chain`, 동결된 배열)에서는 끝에, 끝이 없는 `Set`에서는 원소 추가로
++       덧붙입니다. 컬렉션과 컬렉션의 연결은 symbolism의 `Concatenable`, 즉 `xs + ys`입니다.
++       덧붙이기가 컬렉션 전체를 다시 만드는 인스턴스(`List`, `Set`, 동결된 배열, 모두 O(n))는
++       `Dysasymptotic.LinearEdit` 표지를 요구하므로, 리스트에 덧붙이는 파일은
++       `dysasymptotics.linearEdit`를 임포트하여 그 사실을 밝힙니다. `Sequence`와 `Chain`은
++       게이트 없이 덧붙입니다. 수신자에 대해 하위 타입 매개변수적이므로, 브랜드된
++       비어 있지 않은 리터럴은 브랜드를 유지합니다. `concordance` 라이브러리에 들어 있습니다.
+
+% 0 1 0 0f2b97b8fc46a41e17655f8256f01d91
+
+% 0 1 0 143fa05aa52cd84e1d550dba0480f5d7
+
+@ 0 6 0 107d7c31211c107218c79b38000f2267
++   entry .list   `List`를 복사하여 덧붙임: `linearEdit`로 게이트됨
++   entry .sequence   `Sequence`에 덧붙임
++   entry .chain   `Chain`에 지연하여 덧붙임
++   entry .set   테이블을 복사하여 `Set`에 요소를 추가함: `linearEdit`로 게이트됨
++   entry .frozenArray   동결된 배열을 다시 만들어 덧붙임: `linearEdit`로 게이트됨
++   entry #append   요소 하나를 더한 컬렉션
+
+@ 0 5 0 04eb46d4b8c115d7108aeb4786e2ccd0
++ entry .:+   `xs :+ element`: `Appendable`을 거쳐 요소 하나를 덧붙인 컬렉션
++     `concordance` 라이브러리에 들어 있습니다. `List`, `Set`, 동결된 배열에서는 덧붙이기가
++     선형이므로 스코프에 `dysasymptotics.linearEdit`가 필요합니다. 패턴에서
++     `case most :+ last`는 비어 있지 않은 `Sequence`에, 마지막 요소를 뺀 나머지와 마지막
++     요소로 매칭됩니다.
+
+@ 0 8 0 1e6e28148b89001f166f9971441dace1
++       `Appendable`의 앞에 붙이기 대응물입니다. 앞에 붙이기는 `List`와 `Chain`에서 O(1)이므로,
++       동결된 배열의 재구성만 `Dysasymptotic.LinearEdit`로 게이트됩니다. `Sequence`는 게이트
++       없이 앞에 붙입니다. `concordance` 라이브러리에 들어 있습니다.
++   entry .list   `List` 앞에 붙임, `::`처럼
++   entry .sequence   `Sequence` 앞에 붙임
++   entry .chain   `Chain` 앞에 지연하여 붙임
++   entry .frozenArray   동결된 배열을 다시 만들어 앞에 붙임: `linearEdit`로 게이트됨
++   entry #prepend   요소 하나를 앞에 둔 컬렉션
+
+@ 0 4 0 05b05d54dfbc68a5090f17fa1ab6bf2b
++ entry .+:   `element +: xs`: `Prependable`을 거쳐 요소 하나를 앞에 붙인 컬렉션
++     오른쪽 결합이므로 수신자는 요소이고 컬렉션은 인자입니다. `concordance` 라이브러리에
++     들어 있습니다. 패턴에서 `case first +: rest`는 비어 있지 않은 `Sequence`에, 첫 요소와
++     나머지로 매칭됩니다.

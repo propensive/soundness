@@ -1,6 +1,12 @@
 jiku 2 language
 
-@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
+@ 0 4 0 19a4777bf66a70f8087626b20bddd07a
++       `Symbolizer`를 가진 어떤 입력 타입이든 매칭할 수 있으며, 제공되는 것은 `Text`입니다.
++       `regexBackends.re2` 아래에서 `r"…"` 리터럴로 만든 모티프는 `.staged`를 통해 컴파일
++       타임에 프로그램으로 스테이징되므로, 그 `#node`는 `Node.Empty`입니다. 매칭에는
++       프로그램만 참여합니다.
+
+@ 0 20 0 0b61370838cde78b11c86a25ff97f5f4
 +       거부되는 것과 그 이유는 다음과 같습니다. 역참조 `\1` 또는 `\k<name>`
 +       (`Backreference`), 전후방 탐색 `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`),
 +       소유 수량자 `*+` (`PossessiveQuantifier`), 원자 그룹 `(?>…)` (`AtomicGroup`), `i`,
@@ -22,17 +28,30 @@ jiku 2 language
 +       `Motif.Error.Reason.RepetitionTooLarge`입니다.
 +   entry .Node   파싱된 패턴의 구조적 형태
 
-@ 0 1 0 05508330437cf8b71ad04456e445ab86
-+ entry .internal   정적 매처 생성기, 코드가 컴파일될 때 프로그램을 `Fsa`로 컴파일함
+@ 0 17 0 1687978271ce3d1314df35b8a904624a
++       entry .communicable   각 이유를 메시지로 렌더링함: _backreferences are not part of RE2 syntax_, …
++       entry #number   이유의 번호, 1부터 21까지, 그 `Motif.Error`의 하위 번호임
++     entry #index   결함이 발견된 패턴 안의 오프셋, 분석 실패의 경우 0
++     entry #reason   `Motif.Error.Reason`
++   entry #pattern   파싱된 패턴
++   entry #node   구조적 트리인 `Motif.Node`, 컴파일 타임에 스테이징된 모티프의 경우 `Node.Empty`
++   entry #captures   캡처 그룹의 수
++   entry #program   Pike VM이 실행하는 컴파일된 `Program`
++   entry #matches   입력 전체가 일치하는지 여부
++       양 끝에 고정된, 입력 전체에 대한 검사입니다. `Motif.parse(t"abc").matches(t"xabcx")`는
++       거짓입니다. `Symbolizer`를 가진 어떤 입력이든 받으며, `Text`가 제공됩니다. 입력에
++       대해 선형입니다.
++   entry #seek   `start` 또는 그 뒤에서 가장 왼쪽 일치의 구간, 또는 `Unset`
++       가장 왼쪽 우선입니다. 즉 백트래킹 엔진이 먼저 찾을 일치입니다. `start`는 `Ordinal`로
++       기본값은 `Prim`이며, `Interval`은 UTF-16 단위 위에서 0부터 셉니다. 리터럴로 시작해야
++       하는 패턴은 그 리터럴이 나타나는 곳 사이를 건너뛰며 찾고(`Program#prefix`), 어떤
++       심볼 클래스로 시작해야 하는 패턴은 그런 심볼을 훑어 찾습니다. 빈 일치가 가능한 패턴은
++       `start`에서 빈 문자열로 일치합니다.
 
-@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
-+       직접 사용하기 위한 것이 아닙니다. 캡처 없는 리터럴이 쓰는 `Fsa`로 프로그램을 부분 집합
-+       구성으로 컴파일하는 `matcher`를 담습니다. kaleidoscope의 `r"…"` 매크로가 `Motif`를
-+       자신이 내보내는 추출자에 스플라이스하게 하는 `Quotable` 인스턴스들은 컴패니언에 있습니다.
-+       `Motif.quotable`, 그리고 `Motif.Program`, `Motif.Program.Op`, `Motif.Node.Anchor`가
-+       파생하는 인스턴스들입니다.
-+   entry .maxStates   생성된 오토마톤의 상한: 512개 상태, 넘으면 `.matcher`가 거절함
-+   entry .matcher   프로그램에 대한 `Fsa` 표현식을 생성함, 또는 `Unset`
-+       알파벳의 동치 클래스들 위의 조밀한 테이블로 가는 부분 집합 구성이며, ASCII에는 직접
-+       인덱싱되는 클래스 맵을, 그 위로는 이진 탐색을 씁니다. 단어 경계나 줄 경계를 가진
-+       프로그램, 또는 상태 수가 `.maxStates`를 넘는 프로그램에 대해서는 `Unset`입니다.
+@ 0 6 0 06c6316f66b7b58b0beb26fcbef07314
++         `Program`은 패턴의 `#ops`를 `Program.Op`의 배열로 담으며, 캡처 그룹 `n`은 슬롯
++         `2n`과 `2n + 1`에, 일치 전체는 슬롯 0과 1에 경계를 기록하므로 `#slots`는
++         `2 × (captures + 1)`입니다. `.compile`이 `Motif.Node`로부터 이것을 만들고
++         `Motif#program`이 이것을 담으며, `Pike.run`이 실행하고 `Subsumption`이 분석합니다.
++         지연 계산되는 `#nullable`, `#firstBounds`, `#prefix` 덕분에 고정되지 않은 탐색이
++         일치가 시작될 수 없는 위치를 건너뛸 수 있습니다.

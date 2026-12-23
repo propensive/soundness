@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 176cf5d5c38508491c53ef1076cdae59
++ Dimunculkan pada waktu kompilasi oleh makro `simd` milik Phalanx ketika nilai dari luar loop
++ tidak dapat menjadi elemen lane loop tersebut.

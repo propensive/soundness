@@ -143,7 +143,7 @@ column  On a `Dag`
 row  `sources`  the nodes depending on nothing, where a build starts
 row  `sinks`  the nodes nothing depends on
 row  `successors(n)`  the dependencies of `n`
-row  `predecessors(n)`  the dependants of `n`  needs `linearScan`
+row  `predecessors(n)`  the dependents of `n`  needs `linearScan`
 row  `reachable(n)`  `n` and everything it depends on, transitively
 row  `descendants(n)`  the sub-graph beneath `n`
 row  `ancestors(n)`  the sub-graph that depends on `n`  needs `linearScan`
@@ -301,7 +301,7 @@ run
 Out.println((dag + (2 -> 8)).cycle.inspect)
 ```
 
-`bypass` drops a node, and reroutes each of its dependants to each of its dependencies. Every
+`bypass` drops a node, and reroutes each of its dependents to each of its dependencies. Every
 path through the node survives. `-` drops the node and its edges, and the paths with them:
 
 ```scala fuel

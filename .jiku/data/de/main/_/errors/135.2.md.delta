@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 0ea69381abc4526114c4a99053a40cf2
++ Dies ist ein Fehlschlag des Aufrufs, nicht der Spezifikation: ein Status, der keinen Erfolg
++ anzeigt, ob die Spezifikation ihn deklariert hat oder nicht.
+
+% 0 2 0 0e9eae4d21428d140e709a7d48322b3f
+
+@ 0 3 0 18269453508f70b10206080f173bf827
++ Ein Status-Fehlschlag trägt den Status, sodass ein Aufrufer einen Fehler des Clients von einem
++ des Servers unterscheiden kann. Ein Status, den die Spezifikation nicht deklariert,
++ bedeutet, dass der Dienst und seine Spezifikation auseinandergelaufen sind.

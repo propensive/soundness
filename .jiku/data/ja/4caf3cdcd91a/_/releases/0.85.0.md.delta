@@ -1,0 +1,70 @@
+jiku 2 language
+
+% 0 1 0 1d1f6b54e2b31d2a1d9cc4ca8cb6dc08
+
+@ 0 1 0 1aab4efe6a575ee017e3fa47806c084d
++ 2026年12月23日リリース。0.84.0 以降の 19 件のプルリクエストを含む。コードの更新が必要な変更は[移行ノート](https://github.com/propensive/soundness/blob/main/etc/migration/0.85.0.md)に挙げられている。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 一般
+
+@ 0 5 0 11fcc26ded6345ea16aa27c9a47b9356
++ - 四十のライブラリで作業用の記憶域として使われるバッファー、ハッシュ表、ベクトルは、Java や Scala の標準ライブラリのものであったところで、Soundness 独自のコレクションになり、公開シグネチャには変更がない。([#2874](https://github.com/propensive/soundness/pull/2874))
++ - Soundness のコンパイルは、数千件の警告を出していたところで、約 300 件の異なる警告を出し、`-Zdistinct-unions` はもはやコンパイラに渡されない。([#2866](https://github.com/propensive/soundness/pull/2866))
++ - `soundness` は、それぞれのパッケージを通してしか到達できなかった `Bolt`、`CollationRule`、`CollationTable`、`grouped`、`JavaIdentifier`、`Kalman`、`Ruler` もエクスポートする。([#2866](https://github.com/propensive/soundness/pull/2866))
++ - 0.84.0 のドキュメントは、その中の二つの不具合が修正されてコンパイルでき、`etc/release-docs.sh` は `RELEASE_DOCS_REF` で指定された後のコミットからドキュメントを取るので、タグのチェックアウトの中で手動で実行できる。([#2862](https://github.com/propensive/soundness/pull/2862))
++ - ビルドは Proscala 1.8.1 でビルドされた Fuel 0.21.0 を固定し、リリースはもはや、それを利用する各プロジェクトでプルリクエストを開かない。([#2863](https://github.com/propensive/soundness/pull/2863))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## コア
+
+@ 0 10 0 1548fa502c760df1158b80e4a95a8ffe
++ - [コレクション](../soundness/modules/collections.md)において、`Sequence` は、内部が標準ライブラリの `Vector` であったところで、Proscenium 独自の木になったので、プレリュードのコレクションに標準ライブラリのものは一つもない。`sequence.stdlib` は定数時間の `IndexedSeq` ビューであり、`Sequence` と `Vector` の間のキャストは例外を投げる。([#2868](https://github.com/propensive/soundness/pull/2868))
++ - `Int`、`Long`、`Double`、`Float`、`Short`、`Char`、`Byte`、または `Boolean` の `Sequence` は、常に見つかる `Sequence.Shape` によって選ばれて、要素をボックス化せずに保持し、二つのシーケンスの連結や、シーケンスの途中への挿入や削除は、線形時間であったところで、対数時間になる。([#2868](https://github.com/propensive/soundness/pull/2868))
++ - `Buffer` は `Sequence` の可変な形であり、排他的な参照を通してその場で書き込まれる。`Sequence.freeze` はバッファーからシーケンスを、`Sequence.thaw` はシーケンスからバッファーを、それぞれ定数時間で作り、`Sequence.build` ブロックでは `Buffer` が `Sequence.Builder` に取って代わる。([#2868](https://github.com/propensive/soundness/pull/2868), [#2882](https://github.com/propensive/soundness/pull/2882))
++ - `Buffer` は、`copy` と `array()` で配列にコピーされ、`extend` で配列または `Sequence` から満たされ、`has`、`where`、`seek` で検索され、`sort()` と `order` でその場でソートされ、`clear()` で記憶域を手放すことなく空にされる。([#2872](https://github.com/propensive/soundness/pull/2872))
++ - `Buffer` は八要素の末尾部から始まるので、八つの文字列のバッファーは、ほぼ三倍の時間がかかっていたところで、`ArrayBuffer` の約一倍半の時間で作られて満たされる。([#2878](https://github.com/propensive/soundness/pull/2878))
++ - インデックスによる `Sequence` の読み取りは、最大で三分の一遅かったところで、1,024 要素では `Vector` とほぼ同等になり、末尾への追加、先頭への追加、挿入は割り当てが少なくなる。([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `+:` と `:+` は `Sequence` のパターンであるので、`case first +: rest` と `case most :+ last` はどちらの端でもそれを分解する。([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `Queue` は両端を持つ可変で排他的なキューであり、`Int` や `Long` をボックス化せずに保持する一つのリング配列に保持される。`add` と `take` は先入れ先出しでそれを操作し、`prepend` と `pull` はもう一方の端を操作し、`head` と `last` は端を読むか `Unset` を与える。([#2873](https://github.com/propensive/soundness/pull/2873))
++ - `Scroll` はプリミティブだけでなく参照も保持する。`pull()` は最後の要素を取り除いて返し、`copy` は要素を配列に書き込み、`clear` は保持していた参照を手放す。([#2877](https://github.com/propensive/soundness/pull/2877))
++ - `Scroll` は、配列と同じように、スコープ内の `SortAlgorithm` とその要素の `Comparable` によって、`sort()` でその場でソートされる。([#2881](https://github.com/propensive/soundness/pull/2881))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI とシステム
+
+@ 0 1 0 1403483fbbf1fc7e1f157c3a52a3c136
++ - [端末](../soundness/modules/terminal.md)において、`Teletype` の終わりにあるハイパーリンクは、そのテキストが別のテキストの中に置かれたり、追加を受けたり、他のテキストと連結されたりするとき、リンクが後に続くものすべてに及んでいたところで、それが終わる場所で閉じられる。([#2880](https://github.com/propensive/soundness/pull/2880))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## データ
+
+@ 0 4 0 124669440db1a6e8186eae5f5ad1cda8
++ - 四つのパーサーはプールされたバッファーを `Scroll` に保持し、これによって DSV のパースは 3.5%、[TEL](../soundness/modules/tel.md) は 3%、[JSON](../soundness/modules/json.md) は 1.5% 速くなる。([#2877](https://github.com/propensive/soundness/pull/2877))
++ - RaTEL のライター、リーダー、レイアウト、転送は、作業用のリストを `java.util.ArrayList` に保持していたところで `Scroll` に保持し、以前と同じ速さである。([#2881](https://github.com/propensive/soundness/pull/2881))
++ - `Sequence` にちなんで名付けられたコーデックの given は、再びその名前を持つ。`Json.fieldSequence`、`Tel.fieldSequence`、`Xml.fieldSequence`、`Optical.ordinalSequence`、および `Protobuf` の四つは、それぞれ `Series` を使って名付けられていた。([#2882](https://github.com/propensive/soundness/pull/2882))
++ - [画像](../soundness/modules/images.md)のために、多くの色を持つ GIF のエンコードは 16–25% 速くなり、非可逆 WebP エンコーダーは 11% 速くなって割り当ては八分の一になり、LZW のデコードは 6% 速くなる。([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 1 0 0fd9d5f4025c6ada118a2403a2710f29
++ - [木](../soundness/modules/trees.md)のために、`DagDiagram` と `LaneDagDiagram` は `lines`、`nodes`、`tiles`、`render` で Soundness の `List` を受け取って返し、ノードを `Discernible` だけで比較する。([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## ツール
+
+@ 0 5 0 0e33a74e834a9d281e79cead764984b1
++ - Degustation は、その TASTy リーダーが二十個を拒否していたところで、Soundness のすべてのモジュールをアトム化するので、それぞれにアトム付きの LIRA ファイルを与えることができる。([#2883](https://github.com/propensive/soundness/pull/2883))
++ - `@targetName` が名前と異なる項のキーは、`phalanx.Lane.+[add](java.lang.Object)phalanx.Lane` のように、ターゲットを角括弧に入れて持つので、同じように消去されるオーバーロードは異なるキーを持つ。([#2883](https://github.com/propensive/soundness/pull/2883))
++ - Degustation のリーダーは、両者が読める 101 個のモジュールのすべてのアトムについて、キーごとに、バイトごとに、コンパイラと一致する。アトムはキャプチャ集合について何も述べず、コンストラクタプロキシやコンテキスト境界のコンパニオンに対しては作られない。([#2884](https://github.com/propensive/soundness/pull/2884))
++ - 以前のリリースで作られたアトムはこのリリースのものと比較できないので、アトムをキーとするものやアトムによってキャッシュされるものはすべて作り直さなければならない。([#2883](https://github.com/propensive/soundness/pull/2883), [#2884](https://github.com/propensive/soundness/pull/2884))
++ - Degustation は、TASTy の名前表の外への名前参照に対して、`IndexOutOfBoundsException` を投げていたところで、`UnpickleException` を投げる。([#2876](https://github.com/propensive/soundness/pull/2876))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 4 0 03f4e6e3c9cb0d7f0f3d89cc1a0b352d
++ - [チャート](../soundness/modules/charts.md)の型 `Series` は `Dataset` に改名され、そのメンバーとそれが描く SVG は変わらない。([#2867](https://github.com/propensive/soundness/pull/2867))
++ - `Annulus` はその適合から描かれ、適合は、レイアウトの対象となったグラフの辺を `Annulus.Fit` の新しいフィールド `edges` に記録するので、ノード、サイズ、辺が同じグラフは改めてレイアウトされない。([#2879](https://github.com/propensive/soundness/pull/2879))
++ - `Http2.Machine#flush` は、`java.util.ArrayDeque` を取っていたところで、`Queue[ByteBuffer]` を取り、HTTP/2 接続のストリーム識別子はボックス化されない。([#2873](https://github.com/propensive/soundness/pull/2873))
++ - [HTTP クライアント](../soundness/modules/http-client.md)のチュートリアルは、レスポンスボディの読み取り中に接続が失敗したときに `receive` が発生させる `Truncation.Error` を説明する。([#2853](https://github.com/propensive/soundness/pull/2853))

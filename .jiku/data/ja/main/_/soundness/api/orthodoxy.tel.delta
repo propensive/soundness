@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 5 0 0706d96ddca9ecde13dd36d18fbee037
++     _Orthodoxy_ は [OAuth 2](https://www.rfc-editor.org/rfc/rfc6749) を実装する。これは、クライアントが API の認可サーバーからアクセストークンを取得し、ユーザーに代わって、あるいは自分自身として、各リクエストにそれを提示するためのプロトコルである。
++     トークンは単なる文字列以上のものである。特定のスコープを許し、期限が切れ、リフレッシュトークンを伴うことがある。そのためトークンはこの四つすべてを持つ `Authorization` であり、それに対して `OAuth.Scope` を検査できる。
+
+@ 0 7 0 1edf2b892be9b5c813226294eb8ce9b4
++       どのグラントも、`Online` トークン、`Http.Event is Loggable`、`http` または `https` のオリジンに対する `Http.Client`（`httpBackends.javaNetHttp` のような HTTP のバックエンド）、そして `Tactic[OAuth.Error]` を必要とする。
++       トークンエンドポイントからの `400` や `401` は `OAuth.Error.Reason.Unauthorized`、接続の失敗は `Connection`、解析できないレスポンスは `InvalidJsonResponse`、その他のステータスは `UnexpectedHttpStatus` となる。
++       `#init` や `#redirect` を必要とするメソッドは、issuer がそれなしで作られていれば `Misconfigured` を発生させる。
+
+@ 0 4 0 11470e8af5e5673b062aa2b7deb0df82
++       レスポンスがスコープを何も挙げなかったトークンは、RFC 6749 §5.1 にあるとおり、ちょうど要求されたスコープを許すものとみなされるので、`#scopes` が空のとき `#grants` はどのスコープに対しても `true` である。
++       `Topic` の細分化である `Authorization of scope` は、`OAuth.Scope` を許すことが分かっている認可である。`OAuth.Scope#apply` と `Issuer#require` がこれを生み出す。
+
+@ 0 10 0 03116ffd490d8c7e140087b2270995ca
++   entry #key   アクセストークンそのもの
++   entry #scopes   許されたスコープ。レスポンスがそれを挙げなければ `Nil`
++   entry #expiry   トークンの期限が切れる時刻。エポックからのミリ秒で、有効期間が示されなければ `Unset`
++   entry #refresh   リフレッシュトークン。発行されなければ `Unset`
++   entry #identityToken   OpenID Connect の ID トークン。届いたままで未検証。送られなければ `Unset`
++   entry #bearer   トークンを、`Authorization` ヘッダーが運ぶとおりの `Auth.Bearer` として表したもの
++   entry #expired   トークンの期限が過ぎたかどうか。有効期間が示されていないトークンは決して期限切れにならない
++   entry #grants   トークンが与えられたスコープのすべてを許すかどうか
++       `#scopes` がそれらをすべて含むときに `true` であり、`#scopes` が空のときも常に `true` である。
++       スコープを挙げなかったレスポンスは、要求されたものを許したからである。
+
+@ 0 1 0 067bc668aeb852b102a0f7587eac6528
++           row  `Identity(detail)`  8  _the ID token was not acceptable: `detail`_  `Oidc.discover` と `Oidc.identify` が発生させる
+
+@ 0 6 0 073c7d238735de1a1682fa0965684099
++       `Http.Request`、`Online` トークン、`Http.Event is Loggable`、`Authorizations` のストア、リクエストの `Session`、そして `Tactic[OAuth.Error]` を必要とする。
++       一致しない `state` は、不正な形式のリダイレクトと同じく `OAuth.Error.Reason.Other` として発生する。`#redirect` のない issuer は `Misconfigured` を発生させる。
++       トークンリクエストは、スコープにどの HTTP のバックエンドがあっても `java.net.http` のバックエンドで行われる。
++       状態が記録されていないセッションに対するリダイレクトは、ハンドラを実行する。

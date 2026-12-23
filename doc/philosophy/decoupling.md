@@ -3,7 +3,7 @@
 A library can be adopted on its own, and can change without disturbing the others.
 Unrelated Soundness modules do not depend on one another directly, even when they need
 to work together. Small shared abstractions, which are typeclasses describing only what
-is needed, let two modules cooperate without either knowing of the other. The seamless
+is needed, let two modules cooperate without either knowing of the other. The
 integration that users experience comes from these common interfaces, not from a web of
 hard dependencies between components that ought to remain separate.
 

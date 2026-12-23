@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 0fab8a7b130589d711a26ef28c7063b8
++   entry #/   un hijo de esta ruta: un nombre más, comprobado contra el plano si la ruta tiene uno
++       El hijo puede ser una cadena literal, un `Text`, un `Name` o cualquier valor con una
++       instancia de `Navigable` (un `Uuid`, un `Ordinal` en un puntero JSON). Si el hijo es
++       `Admissible` en el plano de la ruta, el resultado permanece en el plano y el nombre se
++       comprueba: en tiempo de compilación para un literal, mediante una `Tactic[Path.Error]`
++       para el texto de tiempo de ejecución. Si no, el resultado es neutral respecto a la
++       plataforma, con el tipo singleton del hijo añadido al `Topic`.
+
+@ 0 5 0 1f5b2cb29355dc1609063028ab9585aa
++       `value is Admissible on plane` comprueba el texto que está a punto de convertirse en un
++       nombre de una ruta sobre `plane`, cuando `Path#/`, `Path#peer` y `on` lo añaden. Una
++       cadena literal se comprueba en tiempo de compilación contra las reglas `Nominative` del
++       plano (`.admissible`), así que `% / "fo/o"` en Linux no compila; el `Text` de tiempo de
++       ejecución se comprueba cuando se añade, y lanza `Path.Error` a través de la
++       `Tactic[Path.Error]` del ámbito (`.text`), a menos que ya sea un `Name` del plano.
+
+@ 0 4 0 1e6e5539857be2e41b142c733ca23aff
++       No es para uso directo: el objeto contiene la aritmética de rutas en tiempo de
++       compilación que insertan las extensiones `toward` y `conjunction` del objeto compañero de
++       `Path`.
++   entry .toward   la macro tras `Path.toward`: la ruta relativa entre dos rutas, estáticamente donde es posible
++   entry .conjunction   la macro tras `Path.conjunction`: el ancestro común de dos rutas, estáticamente donde es posible

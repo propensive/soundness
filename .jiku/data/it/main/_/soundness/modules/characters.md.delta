@@ -1,3 +1,5 @@
 jiku 2 language
 
-% 0 1 0 0726c8518459dc581371d5e77a730f03
+@ 0 2 0 07c26e80399b9db60b861a9bacb0f812
++ Tutti tranne il secondo sono valori [opzionali](optional-values.md). `inspect` mostra un valore presente
++ tra parentesi ad angolo, e uno assente, come l'apice di `é`, come `○`.

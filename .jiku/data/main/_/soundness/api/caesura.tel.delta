@@ -1,5 +1,14 @@
 jiku 2 release
 
+@ 0 1 0 0afa6f586f2013990ea4b6e3c37b01cc
++     depends on `gesticulate`. All but `DsvReader` is exported to the `soundness` umbrella, and the
+
+@ 0 1 0 0e22d5d0b3c31a961696d9761b7e7814
++       exactly as the field is spelled, and a field whose column is absent receives an empty
+
+@ 0 1 0 1b995a52e0243a1f034788c8f6bbaf8a
++       entry #number   the reason's subcode, which follows the error number `83.1`
+
 @ 2 0 0 1581f242ae3e96391f53fbaa241b3907
 +   entry .Cell   the position of a cell being decoded: the focus each accrued `Dsv.Error` is recorded with
 +     detail
@@ -34,3 +43,10 @@ jiku 2 release
 +
 
 @ 0 31 0 0515fee0fb005fe90e82db03d64e266c
+
+@ 0 6 0 1c2a4701bcda71f70ca5f6bb639ca589
++   entry .lowerDottedRedesignation   lower-case words separated by dots: `targetPerson` matches `target.person`
++   entry .lowerSlashedRedesignation   lower-case words separated by slashes: `targetPerson` matches `target/person`
+
+@ 0 1 0 11e8232960b733d10be05043181b7988
++       Dynamic member access is off unless `Dsv is Dynamical` is in scope, so a misspelled member

@@ -3,7 +3,7 @@ tel 1.0
 base adversaria
 import soundness
 
-info   static annotations read back as typeclass instances, and fields reached by name, all resolved at compile time
+info   static annotations read back as typeclass instances, and fields reached by name, all resolved at compiletime
 detail
     _Adversaria_ reads Scala's static annotations without the consumer writing a macro.
     Summoning `Annotated` for a type yields the annotations on the type itself, on its fields,
@@ -30,9 +30,10 @@ detail
     compiles, each one a panopticon `Lens`.
 
     The library has a single source set, `adversaria.core`, for every platform; the
-    `adversaria.examples` component holds test fixtures and is not published. Everything is
+    `adversaria.examples` component holds test fixtures and is not published. Nearly everything is
     exported to the `soundness` umbrella, and the instances are given in the typeclasses'
     companions, so no import beyond `soundness.*` is needed.
+    `annotatedFields` and `typeAnnotation` are not exported, and are imported from `adversaria`.
 
 refer adversaria.Annotated
 refer adversaria.Dereferenceable
@@ -232,7 +233,7 @@ entry .Dereferenceable   a typeclass for reaching a record's fields by name, as 
       `update(entity, name, value)` is `lens(name)` applied, so it is `Unset` in the same
       cases as `#lens`.
   entry #modify   a copy of the record with a function applied to the field named, or `Unset`
-      `modify(entity, name)(lambda)`: `numbers.modify(letters, t"gamma")(_*10)`. `Unset` in
+      `modify(entity, name)(lambda)`: `fields.modify(letters, t"gamma")(_*10)`. `Unset` in
       the same cases as `#lens`.
   entry #members   every such field, as a map from its name to its value
       ```scala
@@ -343,6 +344,7 @@ entry .annotatedFields   the names of the fields of a type which carry one annot
 
     ```scala
     import soundness.*
+    import adversaria.annotatedFields
 
     case class Book(title: Text, @Xml.attribute isbn: Text)
 
@@ -356,6 +358,7 @@ entry .typeAnnotation   the annotation of one type on a type itself, if it has o
 
     ```scala
     import soundness.*
+    import adversaria.typeAnnotation
 
     @Xml.xmlns(t"urn:example") case class Order(id: Int)
 

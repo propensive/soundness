@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0129e2bc9aaf89ad1791a5e4375e5cf6
++ Nomenclature'ın `parse` makrosu tarafından, istenen sistem için kapsamda hiçbir
++ `Nominative` örneği olmadığında derleme zamanında bildirilir.

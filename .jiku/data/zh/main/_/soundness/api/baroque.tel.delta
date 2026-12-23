@@ -1,0 +1,8 @@
+jiku 2 language
+
+% 0 1 0 035b00de3f7f360d1034608b0490cff8
+
+@ 0 4 0 06ea75ee1f8d21a005865c4844d22a41
++   entry .showable   将复数显示为 `1 + 3ℐ`，省略为零的部分
++       适用于任何 `Showable`、`Zeroic`、`Discernible`、与自身 `Commensurable` 且 `Negatable` 的分量的内联 given。
++       虚部为零时只显示实部，实部为零时显示 `3ℐ`，虚部为负时以减号书写：`1 - 3ℐ`。

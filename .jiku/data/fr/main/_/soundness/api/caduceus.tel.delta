@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 7 0 0902e9269b7127df151226266509f193
+@ 0 7 0 12f31392b5f4ba580096db2681fa1ae0
 + detail
 +     _Caduceus_ compose un e-mail à partir de parties typées — un corps en texte, en HTML ou les
 +     deux, du contenu en ligne et des pièces jointes — et l'envoie par un `Email.Courier`, le service
@@ -10,126 +10,17 @@ jiku 2 language
 +     `EmailAddress` d'urticose, vérifiées à la compilation du code lorsqu'elles sont écrites sous
 +     forme de littéraux `email"…"`.
 
-@ 0 3 0 186bfbe6be58ac6e0f7852b7a656b2fd
+@ 0 3 0 11233804d642914406d8ac42c6e1cad5
 +     Tout ce qui est `Sendable` — un `Text`, un document doté d'un type de média, comme une page
 +     HTML, ou un `Email` composé — s'envoie avec `send`, qui prend l'objet et les destinataires
 +     et nécessite un `Email.Courier` et un `Email.Sender` dans la portée :
 
-% 8 1 0 030073d4295c9f2806b1cd35e84011b0
-
-% 0 1 0 0a542794ff250848142365e4974178f7
-
-@ 0 4 0 0491553493881d961fecd3367ab9df8c
-+     La bibliothèque compte un seul ensemble de sources, `caduceus.core` : `Email`, `Email.Envelope`,
-+     `Email.Sender`, `Email.Courier`, les classes de types `Sendable` et `Attachable` et l'extension `send`, tous
-+     exportés vers l'ombrelle `soundness`. Elle ne fournit aucun transporteur : un programme en
-+     fournit un, sous forme de given, pour le service de distribution qu'il utilise.
-
-% 0 1 0 182be68f26ddaae91c6ae484b105b606
-
-@ 0 1 0 100b8078ae124c8a000d7330f3bd277a
-+ entry .send
-+   info
-+       envoie toute valeur `Sendable` comme e-mail, avec un objet et des destinataires, par le
-+       `Email.Courier` dans la portée
-
-@ 0 4 0 137144b58b3cd68013d75b018cee4dcd
-+   detail
-+       `value.send(subject, to, cc, bcc, replyTo)` transforme la valeur en `Email` grâce à son
-+       `Sendable`, construit une `Email.Envelope` à partir du `Email.Sender` dans la portée et des arguments,
-+       et confie les deux au `Email.Courier` dans la portée. Chacun de `to`, `cc`, `bcc` et `replyTo`
-+       prend soit une `EmailAddress`, soit une `List` d'adresses ; tous sauf `to` valent par défaut
-+       aucune.
-
-@ 0 8 0 131ff28cd7bc7fed1b66a5f4112fac53
-+       class Herald() extends Email.Courier:
-+         type Result = Text
-+
-+         def send(message: Document[Email]): Text =
-+           t"delivered: ${message.metadata.subject}"
-+
-+       given () => Herald = Herald()
-+       given Email.Sender = Email.Sender(email"reports@example.com")
-
-@ 0 2 0 159d9c5d1f7525f119edddd9a8ee0534
-+         Le type du résultat est le `Result` du transporteur, et c'est à lui de signaler les échecs :
-+         celui qui ne parvient pas à distribuer peut lever une `Email.Courier.Error`.
-
-@ 0 6 0 01aa0b239a767365172621b20353d20a
-+   detail
-+       Un `Email` est une map d'en-têtes supplémentaires et un `Email.Message`, qui imbrique un
-+       `Email.Content` (un `Email.Body` et d'éventuels `Email.Inline`) dans une liste de pièces
-+       jointes, chacune étant un `Asset`. Chaque couche indique son propre type de contenu MIME,
-+       dérivé de ce qu'elle contient. Un e-mail est `Documentary` avec une `Email.Envelope` comme
-+       métadonnées, si bien qu'un transporteur reçoit un `Document[Email]`.
-
-% 0 1 0 04e5f5a4860a091c10df6e4641b7055b
-
-@ 0 1 0 1749ece8e35c07c41eb9352ec13e12be
-+   entry #Metadata
-+     info
-+         les métadonnées d'un document e-mail : une `Email.Envelope`
-
-@ 2 1 0 01a599023ef4a80d082b150d38abc534
-+   entry .Courier
-+     info
-+         un service de distribution d'e-mails, choisi comme valeur contextuelle
-
-% 3 1 0 19f160e226d16c6508f25733250d5460
-
-@ 4 3 0 0eeb744aae2d305c073f367fd13d8826
+@ 0 3 0 1c179bc9afa6e7fe085bdf9b9d6345ce
 +         Un `Email.Courier` envoie un `Document[Email]` — l'e-mail et son `Email.Envelope` — et renvoie un `Result`
 +         de son choix. Aucun n'est fourni ; un service de distribution se branche en implémentant
 +         l'unique méthode :
 
-% 8 2 0 0417660df9bc118711f5bc86da052f44
-
-% 11 1 0 1645935e918827a70bb48b81f600f0f8
-
-% 12 1 0 1d50cdef2bdeaa8b05b7e8483e104340
-
-% 14 1 0 17ac40a68af38e391b93110092dc9ee7
-
-% 15 1 0 062fcd89e34bc37c0745ed18e36d5e29
-
-% 16 1 0 0042e1ed72d4034b10cd4d7d56e84523
-
-@ 18 3 0 14a4721ad83a58020219930de38ec7aa
-+         Un transporteur est une capacité : il est construit à partir d'autres capacités (un client
-+         HTTP, une `Tactic`) et les conserve.
-+     entry .Error
-+       info
-+           levée lorsqu'un transporteur ne peut pas distribuer un e-mail
-
-% 21 1 0 177a254404bc7e2a1c722238fa6f49a8
-
-@ 22 7 0 1c518d0bc2baca1112e4c655fee46122
-+           Erreur `↯/s.107.1` : _unable to send email from `from` to `to` with subject `subject`_.
-+           C'est au transporteur de la lever, pour un échec de connexion à son service ou une réponse
-+           qu'il ne sait pas lire. Elle nomme un seul destinataire, par exemple le premier des `to` de
-+           l'enveloppe.
-+       entry #from
-+         info
-+             l'adresse de l'expéditeur
-+       entry #to
-+         info
-+             l'adresse du premier destinataire principal
-+       entry #subject
-+         info
-+             l'objet de l'e-mail
-+     entry #send
-+       info
-+           distribue un e-mail avec son enveloppe, en renvoyant le `Result` du transporteur
-
-@ 30 1 0 106b8a4748bec7570ef4b0502e4c7f00
-+   entry .Envelope
-+     info
-+         de qui provient un e-mail et à qui il s'adresse, et son objet : ce dont a besoin un
-+         transporteur à côté du message
-
-% 31 1 0 0d8d6af8bc624d6a127196d07d00308e
-
-@ 32 12 0 12c89f49c09d2c0611ed7f7874880514
+@ 0 12 0 0f93eec1ecf0905313a45370f9730799
 +         Les métadonnées d'un `Document[Email]` : l'expéditeur, les destinataires `to`, `cc`, `bcc`
 +         et `replyTo`, et l'objet. `send` les construit à partir de ses arguments et du `Email.Sender`
 +         dans la portée ; un `Email.Courier` les lit dans les `metadata` du document.
@@ -158,18 +49,3 @@ jiku 2 language
 +     entry #subject
 +       info
 +           la ligne d'objet
-
-@ 45 1 0 075cb172d53ea48a1807937bf3c8ff0c
-+   entry .Sender
-+     info
-+         l'adresse depuis laquelle les e-mails sont envoyés, comme valeur contextuelle
-
-% 46 1 0 1a8e63b1ba1707ec123a5ca8321758ef
-
-@ 47 4 0 168d91d22579bc4113bfd7defc9a69b0
-+         `given Email.Sender = Email.Sender(email"noreply@example.com")` : `send` prend l'adresse `from` de
-+         l'enveloppe dans le `Email.Sender` dans la portée, si bien qu'elle se choisit une fois pour un
-+         programme ou une portée plutôt que d'être répétée à chaque envoi.
-+     entry #email
-+       info
-+           l'adresse de l'expéditeur

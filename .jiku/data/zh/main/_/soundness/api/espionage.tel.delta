@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1340449fa66a576a19d3e41aa5896ed6
++         错误 `↯/s.125.1`：_the ACP operation failed because `reason`_，
++         按原因编号（从 `Parse` 的 125.1.1 到 `Incompatible` 的 125.1.7）。
++         每个 `Reason` 都带有协议为它分配的 JSON-RPC 线上代码：
++         `Parse` −32700、`InvalidRequest` −32600、`MethodNotFound` −32601、`InvalidParams` −32602、
++         `Internal` −32603 和 `AuthRequired` −32000；
++         `Incompatible` 是这个库自己的，当智能体以另一个协议版本回答 `initialize` 时由 `Acp.connect` 抛出。

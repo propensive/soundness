@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0964e737e9c6ca961938c69ae6fb5817
++ Vérifiez le chemin de la ressource (relatif à la racine du classpath) et
++ que la ressource est bien incluse dans l'artefact de build.

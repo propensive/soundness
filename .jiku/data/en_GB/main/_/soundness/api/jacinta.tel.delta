@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 11ac7e638b83b8f90c71c37e4c173883
++       API's JSON body as a `Json`, and `detectables`, which recognises one.
+
+@ 0 1 0 044ee82af415b40a1cb09f90ac78c41e
++ entry .detectables   recognises content as `application/json` by how it opens
+
+@ 0 1 0 0c07622b5d0ae35d0d6dcfefc6999b36
++       A document which is a bare string, number or literal is not recognised.

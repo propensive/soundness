@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 6 0 0643501ef6c4bee0028b358548af3e21
++     _Umbrageous_ merelokasi (melakukan "shading" pada) paket pada waktu kompilasi. Dengan pemetaan
++     dari sebuah paket ke prefiks baru, setiap deklarasi paket itu, dan subpaketnya, dikompilasi
++     seolah-olah ditulis di bawah prefiks tersebut, sehingga dua versi sebuah pustaka, atau sebuah
++     pustaka dan salinannya yang di-vendor ke pustaka lain, dapat hidup dalam satu classpath tanpa
++     kelas-kelasnya bertabrakan. Tidak seperti alat shading bytecode, plugin ini bekerja pada kode
++     sumber saat diurai, sehingga nama hasil shading itulah yang dilihat typer, TASTy, dan setiap
++     fase berikutnya.
+
+@ 0 4 0 145de1ec5377b20d11397ba2ec3d1d30
++     Pustaka ini adalah satu set sumber khusus JVM, `umbrageous.plugin`, yang bergantung pada
++     kompiler Scala dan tidak pada bagian Soundness mana pun. Ia diterbitkan sebagai artefak
++     mandiri, bukan dalam bundel Soundness, karena jar `-Xplugin` harus mendeklarasikan tepat satu
++     plugin. Kedua kelasnya diekspor ke payung `soundness`, meskipun tidak ada program yang
++     memerlukannya saat waktu eksekusi.

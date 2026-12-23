@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 09b606e3cb52c94e0afbd92ad697e44b
++     Każde pole otrzymuje etykietę z nazwy, podzielonej przy wielkich literach i zaczynającej się
++     wielką literą (`firstName` staje się _First name_), a zagnieżdżona klasa case staje się
++     `<fieldset>` z etykietą pola jako legendą. Widżet pola nosi nazwę jego kropkowanej ścieżki,
++     `speaker.name`, która jest kluczem, pod jakim jest przesyłany.

@@ -106,7 +106,7 @@ entry .MediaType   a media type as a value: its group, subtype, suffixes and par
         Error `↯/s.81.1`: _the value `value` is not a valid media type; `reason`_. Raised through a
         `Tactic[MediaType.Error]` by `Media.parse`, and so by `as[MediaType]`, and reported as
         a compile error by `media"…"`. The `.Reason` says what was wrong, and its number is the
-        error's sub-number (353.1 to 353.5).
+        error's sub-number (`↯/s.81.1.1` to `↯/s.81.1.5`).
 
         ```scala
         import soundness.*
@@ -181,7 +181,7 @@ entry .media   the `media"…"` interpolator: a media type literal, checked agai
 
     The registry is a copy of IANA's published list compiled into the library at build time,
     so the check needs no network. The interpolator takes no `$`-substitutions, since the
-    literal is checked at compile time; a media type known only at runtime is parsed with
+    literal is checked at compiletime; a media type known only at runtime is parsed with
     `as[MediaType]`, which does not consult the registry.
 
 entry .Media   a type's own media type, and the grammar of media types: groups, subtypes, suffixes
@@ -428,7 +428,7 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
         Error `↯/s.81.2`: _multipart data could not be read because `reason`_. Raised through a
         `Tactic[Multipart.Error]` by `Multipart.parse` as it reaches the fault, which, since
         the parts are read lazily, may be while a later part is forced rather than at the
-        call. The `.Reason`'s number is the error's sub-number (937.1 to 937.7).
+        call. The `.Reason`'s number is the error's sub-number (`↯/s.81.2.1` to `↯/s.81.2.7`).
     entry .Reason   why a multipart body could not be read
       detail
           ```tabular
@@ -493,7 +493,7 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
     entry .streamable   `Part is Streamable by Data over Credit`: a part's body, for `read[Data]` and the other stream verbs
         In implicit scope. It needs a `Tactic[Truncation.Error]`, which the instance retains,
         for a body whose input ends before the closing boundary.
-    entry #disposition   `Inline`, `Attachment` or `FormData`, or `Unset` if the part had no `Content-Disposition`
+    entry #disposition   `Inline`, `Attachment` or `FormData`; a parsed part with no `Content-Disposition` is `FormData`
     entry #headers   every header of the part, by name as written
         Header names are matched exactly as they appear in the body, `Content-Type` and not
         `content-type`.
@@ -565,7 +565,7 @@ entry .internal   the macro behind `media"…"` and its registry check
       Not for direct use: the object exists so that the macro has a stable home, and is kept
       self-contained so that it can run at expansion time.
   entry .validateLiteral   checks a media type literal's group, subtype characters and registration, as a message or `Unset`
-      The compile-time check: the group must be one of the eleven, the subtype's segments
+      The compiletime check: the group must be one of the eleven, the subtype's segments
       must contain no forbidden character, and a standard-tree subtype must be in the
       registry, else a message naming the nearest registered type by Levenshtein distance.
       Suffixes and parameters are left to the parser.

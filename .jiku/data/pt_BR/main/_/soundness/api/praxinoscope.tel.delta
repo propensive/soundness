@@ -1,6 +1,12 @@
 jiku 2 language
 
-@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
+@ 0 4 0 19a4777bf66a70f8087626b20bddd07a
++       Qualquer tipo de entrada com um `Symbolizer` pode ser casado; `Text` é o fornecido. Um motif
++       feito a partir de um literal `r"…"` sob `regexBackends.re2` é embutido no programa em tempo
++       de compilação por meio de `.staged`, de modo que seu `#node` é `Node.Empty`: só o programa
++       participa do casamento.
+
+@ 0 20 0 0b61370838cde78b11c86a25ff97f5f4
 +       O que é rejeitado, e por quê: uma referência retroativa `\1` ou `\k<name>`
 +       (`Backreference`), lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), um
 +       possessivo `*+` (`PossessiveQuantifier`), um grupo atômico `(?>…)` (`AtomicGroup`), uma
@@ -22,17 +28,29 @@ jiku 2 language
 +       programa; excedê-lo é `Motif.Error.Reason.RepetitionTooLarge`.
 +   entry .Node   a forma estrutural de um padrão analisado
 
-@ 0 1 0 05508330437cf8b71ad04456e445ab86
-+ entry .internal   o gerador de casadores estáticos, que compila um programa para um `Fsa` enquanto o código compila
+@ 0 17 0 1687978271ce3d1314df35b8a904624a
++       entry .communicable   renderiza cada motivo como uma mensagem: _backreferences are not part of RE2 syntax_, …
++       entry #number   o número do motivo, de 1 a 21, que é o subnúmero de seu `Motif.Error`
++     entry #index   o offset no padrão em que a falha foi encontrada; 0 para uma falha de análise
++     entry #reason   o `Motif.Error.Reason`
++   entry #pattern   o padrão como foi analisado
++   entry #node   a árvore estrutural, um `Motif.Node`; `Node.Empty` para um motif embutido em estágios em tempo de compilação
++   entry #captures   o número de grupos de captura
++   entry #program   o `Program` compilado que a VM de Pike executa
++   entry #matches   se a entrada inteira casa
++       Um teste da entrada inteira, ancorado nas duas extremidades: `Motif.parse(t"abc").matches(t"xabcx")`
++       é falso. Recebe qualquer entrada com um `Symbolizer`; `Text` é fornecido. Linear na entrada.
++   entry #seek   o intervalo do casamento mais à esquerda em `start` ou depois dele, ou `Unset`
++       Primeiro-mais-à-esquerda: o casamento que um motor de backtracking encontraria primeiro.
++       `start` é um `Ordinal`, `Prim` por padrão, e o `Interval` é baseado em zero sobre unidades
++       UTF-16. Um padrão que precisa começar com um literal é buscado saltando entre as ocorrências
++       desse literal (`Program#prefix`), e um que precisa começar com alguma classe de símbolos
++       varrendo em busca de um; um padrão anulável casa vazio em `start`.
 
-@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
-+       Não é para uso direto: `matcher`, que compila um programa por construção de subconjuntos para
-+       o `Fsa` que um literal sem capturas usa. As instâncias `Quotable` que permitem à macro
-+       `r"…"` do kaleidoscope inserir um `Motif` no extrator que ela emite estão nos companheiros:
-+       `Motif.quotable`, e as que `Motif.Program`, `Motif.Program.Op` e
-+       `Motif.Node.Anchor` derivam.
-+   entry .maxStates   o teto de um autômato gerado: 512 estados, acima do qual `.matcher` desiste
-+   entry .matcher   gera uma expressão `Fsa` para um programa, ou `Unset`
-+       Construção de subconjuntos para uma tabela densa sobre as classes de equivalência do alfabeto, com um
-+       mapa de classes de indexação direta para ASCII e uma busca binária acima disso; `Unset` para um programa
-+       com fronteira de palavra ou de linha, ou para um cujo número de estados exceda `.maxStates`.
+@ 0 6 0 06c6316f66b7b58b0beb26fcbef07314
++         Um `Program` é o `#ops` de um padrão como um array de `Program.Op`, com o grupo de captura
++         `n` registrando seus limites nos slots `2n` e `2n + 1` e o casamento inteiro nos slots 0 e
++         1, de modo que `#slots` é `2 × (captures + 1)`. `.compile` constrói um a partir de um
++         `Motif.Node`, e `Motif#program` o guarda; `Pike.run` o executa e `Subsumption` o analisa.
++         Os `#nullable`, `#firstBounds` e `#prefix`, calculados de forma preguiçosa, são o que
++         permite a uma busca sem âncora pular as posições em que nenhum casamento pode começar.

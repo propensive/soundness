@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 2 0 1a6fbf1376d4553e030927222824de3d
++     The library has one source set, `corpuscular.core`, whose loops have a JVM form and a portable
++     one; the checksums compute the same values on the JVM, Scala.js, Scala Native and WebAssembly.
+
+@ 0 3 0 0017805651874984052c63bc65f14eae
++   entry .table   the eight 256-entry slicing tables of CRC-32, flattened into one array
++       A frozen `Array[Int]` of 2048 entries: `table(n)` for `n` under 256 is the classic bytewise
++       table, and `table(k*256 + n)` folds a byte `k` positions further into an eight-byte word.

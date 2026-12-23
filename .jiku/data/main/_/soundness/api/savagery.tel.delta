@@ -1,5 +1,15 @@
 jiku 2 release
 
+@ 0 1 0 1f1c7595c032ed70003be575e088bc1a
++     `Svg.Id`), a typed CSS `style` and a list of `transforms`. An `Svg.Lettering`'s `font` is a
+
+@ 0 1 0 114b689824936c3716ac5f1bec1b5719
++     Definitions are `Svg.Def`s — an `Svg.LinearGradient` of `Svg.Stop`s — and an `Svg` assembles
+
+@ 0 2 0 00add9beb33d41da0b9594ed69dbd234
++     cardinality. Everything but `negatableTuple` is exported to the `soundness` umbrella, and the
++     `construables` and `detectables` packages merge with the umbrella's own.
+
 @ 2 0 0 0a8cebfed51c47cd0eed8b61b2cc91cb
 +   entry .Stop   a color stop of a gradient: an offset in `[0, 1]` and a color of any `Chromatic` type
 +     detail
@@ -23,3 +33,16 @@ jiku 2 release
 +
 
 @ 0 20 0 0970b6919838fcca083a4f1a68a62aea
+
+@ 0 1 0 1e5f0baddd2f73b10208a4eca03d5248
++       Spelled out rather than derived, since the path-data form (`A 3.0 4.0 0.0 1 0 …`) drops
+
+@ 0 2 0 1470528a2448628817140ff5356b1236
++       separated by spaces, with a boolean as `1` or `0`. A low-level helper; `Stroke` is the
++       typed form.
+
+@ 1 0 0 0facdffa2452c1c00c6ee58846a5047a
++
++ entry .detectables   recognizes content as `image/svg+xml` by how it opens, as a given to import by name
++   entry .svgDetectable   `"image/svg+xml" is Detectable`: content which opens, after whitespace, with `<?xml` or `<svg`
++       An XML declaration may precede any XML, so a match is plausible rather than certain.

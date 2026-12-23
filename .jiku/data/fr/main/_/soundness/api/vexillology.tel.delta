@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 5 0 0252db89746621541267833b8b2e6fab
++   detail
++       `Flags[Enumeration]` est le type opaque `vexillology.internal.Flags`, exporté ici : un
++       `Long` dans lequel le bit *n* est positionné quand le cas d'ordinal *n* de l'énumération est
++       dans l'ensemble. `Flags[Color]()` est l'ensemble vide, et quatre méthodes d'extension, dans
++       la portée implicite sans aucun import, l'utilisent :
+
+@ 0 5 0 07b26ec56a0831331f40d6a60375bdca
++       - `flags(case)` teste si un cas est positionné ;
++       - `flags(case) = enabled` (c'est-à-dire `flags.update(case, enabled)`) crée une nouvelle
++         valeur avec le cas positionné ou effacé ;
++       - `flags.set` lit les indicateurs sous forme d'un `Set` ordinaire des cas ;
++       - `flags.bits` donne les bits sous-jacents, sous forme de `B64`.

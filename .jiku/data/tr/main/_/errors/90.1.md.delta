@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 060476f224d8afbc168c99dfa58db758
++ Özellik adını ya da seçiciyi düzeltin. Hatalar birikir: birkaç kusuru olan bir kural
++ hepsini bildirir; hata türünün çoğul olmasının nedeni budur — `Css.Errors` listeyi taşır.

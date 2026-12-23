@@ -1,11 +1,35 @@
 jiku 2 release
 
-% 0 1 0 06a3685d50e2ad8315cefb9232b57394
+@ 1 0 0 06ec4d36bf899ce308b0c6d8b50303ec
++     - `detectables` — `htmlDetectable`, which recognizes a `text/html` document by how it
++       opens.
++     - `equalities` — `representationalHtmlEquality`, which compares two values as they are
++       represented.
 
-% 0 1 0 0a2b0f5086740e9f02335c7635922ea8
+@ 0 1 0 086f9d991c5413fc0506bed7fe3a523b
++     Everything but `Attributes` is exported to the `soundness` umbrella, and each choice package merges with
 
-% 0 1 0 0a81bffa460e685d1d0a4b36fa0e75b9
+@ 0 1 0 17a238bec34efa700223b3d747338cc3
++       `width = t"64"` and `colspan = t"2"` all compile; without it, each needs a value of the
 
-% 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
+@ 2 0 0 025d3e918dc75cf8181868c781926316
++ entry .detectables   recognizes content as `text/html` by how it opens, as a given to import by name
++   entry .htmlDetectable   `"text/html" is Detectable`: content which opens, in any case, with `<!doctype html` or `<html`
++       Leading whitespace is skipped. Neither opening is required of HTML, so a match is
++       plausible rather than certain.
++
++ entry .equalities   another way to compare two `Html` values, a given to import by name
++   detail
++       Without an import two elements are equal whatever order their attributes were written
++       in, and a fragment of one node equals that node.
++   entry .representationalHtmlEquality   `Html is Discernible` by representation: attributes in order, and a fragment of one node distinct from the node
++
 
-% 0 1 0 1cc5eadfe152001f1bc3463137995ec1
+@ 0 1 0 05d12fc1dcbc9b2f1339d1bd55a66be8
++       No `Attributive` for `Text` exists for it without `textAttributive`: a handler is supplied as a
+
+@ 0 1 0 0d0ec21f33b91549051694bdbfadf3f5
++       scripting value rather than text, unless `textAttributive` is imported.
+
+@ 0 1 0 0786e6490b6a610512c0465a18960202
++       Without `textAttributive`, `onclick = t"…"` does not compile: a handler is a typed scripting value

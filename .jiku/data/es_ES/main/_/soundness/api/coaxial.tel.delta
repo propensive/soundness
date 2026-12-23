@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 4 0 0131b0924bf4a0901de7a0d0ce322111
++     Casi todo se exporta al paraguas `soundness`, y los paquetes de elección `socketBackends`,
++     `socketOptions` y `wasiApis` se fusionan con los propios del paraguas, así que el usuario
++     escribe `import soundness.*` y después importa por nombre un backend y las opciones que quiera.
++     `listenOn`, `listenConnections` y los `Tls` y `SecureEndpoint` de Scala Native no se exportan.
+
+@ 0 14 0 1f7e875ae115ef5d1b76dc771a7cb868
++         Las operaciones se estructuran según los siete papeles que desempeñan las clases de tipos,
++         porque cada uno tiene su propia disciplina de transferencia de bytes: un *servidor* de flujo
++         (`#listenTcp`/`#listenDomain`, `#accept`, `#shutdown`) liga, acepta y escribe una respuesta
++         entera en cada conexión; un *servidor* de datagramas (`#listenUdp`, `#receive`, `#reply`,
++         `#unbind`) recibe un `Packet` y responde a su remitente; un *intercambio* de un solo uso
++         (`#exchangeUdp`) envía un datagrama y espera una respuesta; una pertenencia *multicast*
++         (`#joinMulticast`, `#receiveMulticast`, `#sendGroup`, `#sendTo`, `#leaveMulticast`); un
++         *intercambio* de petición/respuesta (`#dialTcp`, `#dialTcpPort`, `#dialDomain`, `#request`,
++         `#response`, `#hangUp`) envía como flujo una petición mientras cierra a medias, y después
++         lee hasta el semicierre del otro extremo; un *duplex* persistente (`#duplexTcp`,
++         `#duplexDomain`) devuelve un `Duplex` que nunca se cierra a medias; y un *mensajero* de
++         datagramas (`#routeUdp`, `#routeUdpPort`, `#dispatch`) envía un datagrama. Cada papel tiene
++         un tipo de descriptor opaco (`#ServerSocket`, `#DatagramSocket`, `#MulticastSocket`,
++         `#Exchange`, `#Courier`) que se devuelve al backend y nunca se inspecciona.
+
+@ 0 13 0 04398e08d22b88df0759aed492676caa
++   entry .bytes   `Data is Transmissible`: los propios bytes, como un solo fragmento
++       Acotado exactamente en `Data`: un parámetro de subtipo instanciaría el array congelado en
++       una captura comodín que no puede volver, así que un `Data` con marca necesita
++       `.sizedBytes`.
++   entry .sizedBytes   `(Data & Sized[length]) is Transmissible`: un bloque con la marca de tamaño se transmite como el corriente
++   entry .stream   `Chain[Data] is Transmissible`: una cadena de fragmentos se transmite sin cambios
++   entry .text   `Text is Transmissible`, a través del `Codepage` del ámbito
++       Se necesita `import codepages.utf8Codepage` (u otro).
++   entry .encoder   cualquier valor `Encodable in Text`, codificado a texto y después a través del `Codepage`
++       Un `Port`, por ejemplo, se transmite como su texto decimal.
++   entry #serialize   la forma de transmisión de un mensaje, como un flujo de extracción nuevo
++   entry #contramap   una instancia para otro tipo, transformándolo antes en este
++       `summon[Text is Transmissible].contramap[Int](_.show)` es un `Int is Transmissible`. La función debe
++       ser pura (`->`).
+
+@ 0 3 0 06d3fc7480ae6da7134d67cf6179a9db
++       Los tres backends implementan las mismas operaciones y difieren en lo que ofrece la
++       plataforma: la JVM lo tiene todo; Scala Native no tiene sockets de dominio Unix; WASI solo
++       tiene TCP hacia literales IPv4. Un backend de terceros es cualquier given de `Socket.Backend`.
+
+@ 0 6 0 0616fe7cb4aca89102d105c047825145
++       El `Tls` de la JVM tiene seis campos: `#context` (un `SSLContext`, o `Unset` para el predeterminado de
++       la JVM), `#verify`, `#protocols`, `#versions`, `#mutual` e `identities`. El `Tls` de Scala Native tiene
++       uno, `#verify`: el contexto de OpenSSL se construye por conexión a partir del almacén de certificados
++       del sistema, así que no hay nada más que configurar, ni ALPN, ni restricción de versiones, ni TLS en el
++       lado del servidor. `.keyed`, `.certificate` y `.fingerprint`, las utilidades de material de claves que
++       necesitan un servidor y un cliente que fija certificados, solo existen en la JVM.
+
+% 0 1 0 052f0144aff1f08e07e7076e2b5ab6eb

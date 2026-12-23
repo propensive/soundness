@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 114504a8d1db4e5216d56a999878b2b7
++     Tudo, exceto `deleteOnShutdown`, é exportado para o guarda-chuva `soundness`, e o pacote de escolhas
++     `embeddings` funde-se com o do próprio guarda-chuva. `apoplexy.Executor` deliberadamente não é
++     exportado, já que colidiria ali com `superlunary.Executor`; o `Executor` do guarda-chuva é este.

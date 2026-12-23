@@ -1,0 +1,99 @@
+jiku 2 language
+
+% 0 1 0 024a5d5b002ce5c01ff8e0c46c7e1224
+
+@ 0 1 0 088ae45bd8ad790e170e60fe3073ea52
++ 2026년 12월 8일에 릴리스되었으며, 0.80.0 이후 26개의 풀 리퀘스트가 포함되었습니다. 코드를 수정해야 하는 변경 사항은 [마이그레이션 노트](https://github.com/propensive/soundness/blob/main/etc/migration/0.81.0.md)에 나열되어 있습니다.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 일반
+
+@ 0 16 0 060d4bc1760f4b301fc39db08f1b1d7e
++ - Soundness는 Proscala 1.6.1로 옮겨 가며, `soundness.*`를 임포트하는 프로젝트는 `-Zdiagnostic-givens` 옆에 `-Zexplanation-givens`를 추가합니다. ([#2636](https://github.com/propensive/soundness/pull/2636))
++ - Soundness는 Proscala 1.6.3과 `-Zbare-any`로 컴파일되며, 그 아래에서 `toString`, `equals`, `asInstanceOf`를 비롯한 `Any`와 `AnyRef`의 보편 멤버는 어떤 타입의 멤버도 아닙니다. 값의 텍스트는 그 값의 `Showable`이나 `Inspectable`에서 나오고, 캐스트는 `Universal.cast[T](value)`로 씁니다. ([#2632](https://github.com/propensive/soundness/pull/2632))
++ - 0.76.0부터의 각 릴리스에 릴리스 노트 페이지가 있으며, 변경마다 항목이 하나씩 있고, 번들별로 묶여 튜토리얼에 연결됩니다. ([#2617](https://github.com/propensive/soundness/pull/2617))
++ - 문서 저장소의 이름이 Orthant에서 Jiku로 바뀌고, 영국 영어와 유럽 포르투갈어가 방언으로 추가됩니다. 각 방언은 자신이 바꾸는 줄만 저장합니다. ([#2622](https://github.com/propensive/soundness/pull/2622))
++ - 영어 문서는 전체에 걸쳐 미국식 철자를 따르며, 문서에 영국식 철자가 있으면 빌드가 실패합니다. ([#2622](https://github.com/propensive/soundness/pull/2622))
++ - 문서가 튀르키예어로 번역됩니다. ([#2624](https://github.com/propensive/soundness/pull/2624))
++ - 문서가 인도네시아어와 한국어로 번역됩니다. ([#2625](https://github.com/propensive/soundness/pull/2625))
++ - 용어집과 API 오버레이가 모든 언어에서 Fuel 0.16.0으로 컴파일되며, [컴파일러](../soundness/modules/compiler.md), [자동 HTTPS](../soundness/modules/automatic-https.md), [바이너리 데이터](../soundness/modules/binary-data.md), [Git](../soundness/modules/git.md) 튜토리얼의 예제가 바로잡혔습니다. ([#2626](https://github.com/propensive/soundness/pull/2626))
++ - Fuel 0.16.0이 어떤 문서에서도 오류를 보고하지 않습니다. 튜토리얼 세 개와 예제 아홉 개의 코드가 더 바로잡혔고, 캡처 검사 예제 21개는 거부되는 프레임을 컴파일러의 메시지 없이 보여 줍니다. ([#2628](https://github.com/propensive/soundness/pull/2628))
++ - [로드맵](../roadmap/index.md)이 공개를 위해 다시 쓰였으며, 아홉 가지 주제마다 페이지가 하나씩 있고, 라이브러리뿐 아니라 생태계의 도구도 다룹니다. ([#2631](https://github.com/propensive/soundness/pull/2631))
++ - 철학의 불변성 설명이 두 에세이로 나뉩니다. 공유되는 값을 다루는 [불변성](../philosophy/immutability.md)과, 단일 소유자가 제자리에서 바꾸는 값을 다루는 [검사되는 변경](../philosophy/checked-mutation.md)입니다. ([#2637](https://github.com/propensive/soundness/pull/2637))
++ - 철학 에세이 열여덟 편이, 중첩된 이름과 바뀐 시그니처, 그리고 달라진 설계에 맞게 바로잡혔습니다. ([#2638](https://github.com/propensive/soundness/pull/2638))
++ - 철학에 도입부인 [왜 Soundness인가](../philosophy/index.md)와, [규모](../philosophy/scale.md), [지속적인 마이그레이션](../philosophy/continuous-migration.md), [생성된 코드](../philosophy/generated-code.md)에 관한 에세이가 생겼습니다. ([#2639](https://github.com/propensive/soundness/pull/2639))
++ - 각 철학 에세이는 독자가 얻는 것으로 시작하고, 그 뒤에 메커니즘을 설명합니다. ([#2640](https://github.com/propensive/soundness/pull/2640))
++ - 호환성 표 `etc/compatibility.tel`이 108개 기능 각각이 JVM, Scala Native, Scala.js, WebAssembly, Android에서 동작하는지를 기록하며, 빌드는 이를 각 플랫폼용으로 컴파일되는 것과 대조해 검사합니다. ([#2643](https://github.com/propensive/soundness/pull/2643))
++ - 검사되는 리터럴에 관한 발표 자료의 제목은 *Proof by Construction*이고, 제목과 마지막을 뺀 모든 슬라이드에서 코드를 보여 주며, 세로로 든 화면을 위한 약 20초짜리 짧은 영상이 있습니다. ([#2599](https://github.com/propensive/soundness/pull/2599))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 코어
+
+@ 0 20 0 1ae6ef0618b8c531136933d8f3213853
++ - `Discernible`은 타입의 동등성과 해시를 같은 부분들에서 파생하므로, 둘이 어긋날 수 없습니다. 이는 `Hashable`을 대체하며, 맵과 집합은 이를 컨텍스트에서 받습니다. ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - [컬렉션](../soundness/modules/collections.md)에 `Set.build`, `Map.allocate`, `Set.allocate`가 추가되고, 키가 원시 타입인 맵이나 집합은 박싱되지 않은 테이블에 보관됩니다. ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - [메타프로그래밍](../soundness/modules/metaprogramming.md)을 위해, Gigantism은 `Expr`와 `quotes.reflect`의 타입들로 나뉘어 있던 것 대신 매크로를 쓰기 위한 단일한 `Term`과 단일한 `Type`을 갖추었으며, Soundness의 거의 모든 매크로가 이것으로 쓰였습니다. ([#2633](https://github.com/propensive/soundness/pull/2633))
++ - 다섯 가지 직접 코덱의 `Inlinable` 타입클래스는 `Term`을 받고 반환하며, `halt`와 `warn`은 Gigantism의 `Position`을 받고, `beneficence.givens`는 제거됩니다. ([#2633](https://github.com/propensive/soundness/pull/2633))
++ - 컴패니언 given의 사슬을 거쳐 찾는 컨텍스트 값이, 30초 넘게 걸리던 `import soundness.*` 아래에서 약 3초 만에 해소됩니다. ([#2630](https://github.com/propensive/soundness/pull/2630))
++ - Frontier의 포괄 given은 실패한 탐색을 설명할 때에만 전개되므로, 성공하는 탐색은 Frontier가 없을 때만큼 빠릅니다. ([#2636](https://github.com/propensive/soundness/pull/2636))
++ - `Text(…)`는 어떤 원시 값으로도 텍스트를 만들고, `Builder`와 `TextBuilder`는 Gossamer에서 Anticipation으로 옮겨 가며, `Mutex`에는 `condition()`이 추가되어 그 `Mutex.Condition`이 `wait`와 `notifyAll`을 대체합니다. ([#2632](https://github.com/propensive/soundness/pull/2632))
++ - `recover`의 한 케이스가 [오류](../soundness/modules/errors.md)의 일부 값만 매칭하고 다른 케이스가 나머지를 매칭할 수 있으며, `capture`는 이를 위해 아무것도 임포트하지 않아도 컴파일됩니다. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - [시간](../soundness/modules/time.md)에서, `instant.over[Tai]`는 `import soundness.*` 아래에서 태그만 붙이던 것과 달리 새 `Transferable` 타입클래스를 통해 시점을 타임라인 사이에서 변환하며, 빠진 크로노메트리나 월말 정책은 그 자체의 말로 보고됩니다. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - [색](../soundness/modules/colors.md)에서, `Cielab`의 필드는 `lightness`, `greenRed`, `blueYellow`로 각 축이 제 이름을 가지며, `rgb"…".color`는 `Srgb`입니다. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `Uuid()`는 `Random`을 받으므로 시드가 주어진 소스 아래에서 재현할 수 있으며, `random[T]()`는 제거됩니다. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - 객체나 패키지의 멤버인 `Specific` given은, 무시되던 전과 달리 [파생](../soundness/modules/derivation.md)에서 자신의 재정의를 적용합니다. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `disintersect`는 교차 타입의 멤버를 쓰인 순서대로 내놓고, 핸들러의 전술은 그 케이스의 순서를 따르므로, 같은 코드는 매번 같은 출력으로 컴파일됩니다. ([#2614](https://github.com/propensive/soundness/pull/2614))
++ - [문자](../soundness/modules/characters.md)에서, `Char`를 받는 `java.lang.Character`의 모든 멤버가 `Char`의 확장 메서드이며, `Unicode.Category`는 서른 가지 일반 범주의 열거형입니다. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `Iterator.Exhausted`는 `case object`이므로, `iterator.next()`에 대한 매칭이 빠짐없음을 컴파일러가 알 수 있습니다. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - 기본 인자가 있는 제네릭 케이스 클래스 변형을 가진 합 타입이나, 변형 자체가 sealed 트레이트인 합 타입을 [파생](../soundness/modules/derivation.md)할 수 있습니다. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - [애너테이션](../soundness/modules/annotations.md)에서, `Dereferenceable`은 필드를 선언 순서대로 내놓으며, 타입에 없는 필드에 대한 `Annotated on`은 컴파일되지 않습니다. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - 규칙 `MustNotBeReserved`는 예약된 [이름](../soundness/modules/names.md)을 대소문자와 확장자 유무에 관계없이 거부하며, `aux.txt` 같은 Windows 장치 이름에 대한 오류는 그 이름을 밝힙니다. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - 레이아웃 파생 오류는 타입을 쓰인 그대로 밝히며, `Fqcn.Error`는 "a segment of the name"이라고 말합니다. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - Zephyrine의 `Terrain`은 `Offheap`으로 이름이 바뀌며, `Offheap#memory`는 JVM에서 그 `MemorySegment`를 내놓습니다. ([#2645](https://github.com/propensive/soundness/pull/2645))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 데이터
+
+@ 0 7 0 1cea9ea09be0c82702efeda3dc21b6cf
++ - [TEL](../soundness/modules/tel.md) 문서는 프라그마 아래에 자신의 스키마를 실을 수 있으며, 이는 문서의 여백을 정하는 평범한 복합 줄로 읽히고, 파서의 복구는 명세와 일치합니다. ([#2616](https://github.com/propensive/soundness/pull/2616))
++ - [RaTEL](../soundness/modules/tel.md) 이미지의 소유자는 명세가 허용하는 모든 변경을 합니다. 없을 수 있는 레코드를 채우고 비우며, 선택의 변형을 고르고, 반복 가능한 값을 한 번에 하나씩 바꿉니다. ([#2619](https://github.com/propensive/soundness/pull/2619))
++ - `seal`과 `repack`은 매핑된 RaTEL 이미지 하나에서 다른 하나로, 어느 쪽도 힙에 올리지 않고 쓰며, 경로는 공유 잠금 아래에서 읽히고, `Ratel.Flag.Verify`는 0이 아닌 패딩을 보고합니다. ([#2619](https://github.com/propensive/soundness/pull/2619))
++ - `Json`이나 `Xml` 안으로 들어가는 [렌즈](../soundness/modules/optics.md)는 동적 접근의 허가 외에는 임포트가 필요 없으며, 잘못된 경로는 그 타입이 가진 필드와 함께 보고됩니다. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `text.as[Char]`는 빈 텍스트와 두 문자 이상의 텍스트에 대해 새 `Character.Error`를 발생시킵니다. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - [블룸 필터](../soundness/modules/bloom-filters.md)는 해시 알고리즘을 지정하지 않으면 원소를 그 `Discernible`로 해싱합니다. ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - `Tar.Entry`와 `Cache`는 컨텍스트의 `Timekeeper`에서 시간을 받으며, 그 기본값은 시스템 시계입니다. ([#2618](https://github.com/propensive/soundness/pull/2618))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 과학
+
+@ 0 5 0 035ae85d14ee2da50b1b8d54dab9da4a
++ - [SIMD](../soundness/modules/simd.md)를 위한 새 라이브러리 Phalanx는, 각 컬렉션의 원소 하나에 대한 람다로 쓴 반복문을 JVM의 Vector API로 컴파일하며, 벡터가 없는 곳에서는 같은 람다에서 순차 반복문을 만듭니다. ([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `hypotenuse.F16`은 IEEE binary16 수이며, Hypotenuse의 불투명 타입은 `AnyVal`을 상한으로 가집니다. ([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `Week`, `Day`, `Hour`, `Minute`, 그리고 월이나 연이 없는 모든 `Timespan`을 [물리량](../soundness/modules/quantities.md)과 곱하고 나눌 수 있습니다. ([#2601](https://github.com/propensive/soundness/pull/2601))
++ - `(3*Metre).convert[Seconds]`처럼 물리량을 그것에 없는 차원의 단위로 변환하는 것은, 물리량을 그대로 반환하던 전과 달리 컴파일 오류입니다. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - [그래프](../soundness/modules/graphs.md)에서, `Dag`, `Digraph`, `Topology`는 노드에 대한 `Map.Shape`를 받으며, 그 탐색은 그런 종류의 테이블에서 실행됩니다. ([#2644](https://github.com/propensive/soundness/pull/2644))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## 테스트
+
+@ 0 1 0 1b706c3568ed234f041a02d2003c00dd
++ - [무작위성](../soundness/modules/randomness.md)에서, 열거형의 `Randomizable` 인스턴스는 오류 전략 없이 파생됩니다. ([#2623](https://github.com/propensive/soundness/pull/2623))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 도구
+
+@ 0 3 0 064d4bf151995eb61b70c074c90001a6
++ - [버전 관리](../soundness/modules/versioning.md)에서, `Semver`는 유효하지 않게 생성될 수 없고, 매니페스트 속성은 그 값의 타입을 밝히므로, 열다섯 가지 표준 속성을 모두 쓰고 읽을 수 있습니다. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - 네이티브 [Git](../soundness/modules/git.md) 백엔드는 소환되는 곳에서 주어진 모든 전송 수단을 받으며, 저장소를 두 번째로 배타적으로 열면 사유 `Busy`와 함께 `Git.Error`가 발생합니다. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - 네이티브 Git 백엔드는 `core.fileMode`와 `core.symlinks`를 존중하며, Git이 Windows에서 쓰는 드라이브 루트 경로를 읽습니다. ([#2621](https://github.com/propensive/soundness/pull/2621))
+
+@ 0 1 0 099806cd5fa802f10055c6483b64678d
++ ## 웹
+
+@ 0 6 0 0df4fe39f19af11d03f72e7fbf329e7d
++ - `Multipart.parse`는 `Content-Type` 헤더에 선언된 경계를 받으며, 본문이 그 경계로 구분되어 있지 않으면 사유 `NoBoundary`와 함께 `Multipart.Error`를 발생시킵니다. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - [소켓](../soundness/modules/sockets.md)에서, 포트 리터럴은 그 번호로 표시되며, 포트 위의 엔드포인트는 연결하고, 서비스하고, 바인딩합니다. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Ipv4Subnet#has`와 `Ipv6Subnet#has`는 [네트워크 주소](../soundness/modules/network-addresses.md)가 서브넷 안에 드는지를 답하며, `ip.subnet(0)`은 `0.0.0.0/0`입니다. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Memory`는 십진수 바이트 수에서 디코딩되므로, [HTTP](../soundness/modules/http-client.md) 응답의 `contentLength` 헤더를 이름으로 읽을 수 있습니다. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Transform.Rotate`와 `Skew`는 [SVG](../soundness/modules/svg.md)에서 각도를 `Float` 정밀도로 씁니다. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Url#resolve`는 RFC 3986에 따라 참조를 해석합니다. ([#2632](https://github.com/propensive/soundness/pull/2632))

@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
++     Ein Makro, das einen `Error` hat, meldet ihn über die Überladungen, die einen nehmen, und
++     schreibt den Code nicht selbst in eine Meldung: `halt(error)` und `halt(error, position)`
++     melden den Code des Fehlers und seine Meldung, und `halt(error, message)` und
++     `halt(error, message, position)` melden seinen Code vor einer anderen Meldung, für ein
++     Literal, dessen Fehler die Position markiert. Der Code wird einmal geschrieben, farbig, wenn
++     die Meldung es ist, und gar nicht bei einem Fehler, der keinen hat.
+
+@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
++     `Tactic.Halt` aus `contingency` verwandelt einen ausgelösten `Error` in ein `halt` dieses
++     Fehlers, sodass ein Parser, der zur Laufzeit auslöst, denselben Fehler zur Kompilierzeit
++     meldet.

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 1 0 0 05d5bcedcfb7d9580755c5fd712bd0b2
++ abscission: tree-shaking classpath tasty dead-code-elimination jar executable-jar
+
+@ 1 0 0 050d6963a5cfafa31706cb3692ae7aaa
++ phalanx: simd vector-api vectorization data-parallelism loops
+
+@ 0 1 0 090215b88d97a9c8019d8a72e00fc7c6
++ proscenium: collections list map set sequence buffer array immutable

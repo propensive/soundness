@@ -1,6 +1,56 @@
 jiku 2 language
 
-@ 0 73 0 0e71067a851e0fe5165a141077bff691
+@ 0 7 0 0b660b6d6e8875dd1ce02d556a8d1f8f
++     - `ypsiloid.core` — `Yaml` とその内部のすべて、`YamlPath`、`y"…"` と `yp"…"` の
++       補間子、そして選択パッケージ `formatting`、`optionalityOptions`、
++       `discriminables`、`dynamicAccess`、`conversions`、`equalities`。JVM、Scala.js、
++       Scala Native 向けにコンパイルされる。
++     - `ypsiloid.http` — `Yaml` を `application/yaml` のリクエストまたはレスポンスの本文として
++       運べるようにする `postables`、`servables`、`construables` の given と、
++       それを認識する `detectables`。
+
+@ 0 3 0 0adcf53ded8c13fe02289b721ed18c79
++       ドキュメントは値である。すべての更新（`#update`、`#updateDynamic`、`lens`）は
++       新しい `Yaml` を構築し、古いものはそのままにする。二つのドキュメントは、
++       マッピングの項目の順序にも位置にもかかわらず、値が等しいときに等しい。
+
+@ 0 34 0 160ff860c6eed7e8096bd940bbfae74e
++   entry .option   `optionalityOptions` のポリシーのもとでの `Option[T] is Decodable in Yaml`
++       存在しないキーは、`strictYamlAbsence` がスコープ内になければ `None` として読まれる
++       （あれば `Yaml.Error(Absent)`）。YAML の `null` は、`strictYamlNulls` がスコープ内になければ `None` として
++       読まれる（あれば内側のデコーダーがそれを受け取り、`Unit` 以外では失敗する）。
++       内側のデコーダーが拒否する値は、`lenientYamlFaults` がスコープ内になければエラーとなる（あれば `None`）。
++       三つのポリシーは `Decodable.Absence`、`Nullity`、`Fault` の `in Yaml` であり、
++       存在しないことに寛容、null に寛容、誤りに厳格という既定値が distillate にある。
++   entry .optionEncodable   `Option[T] is Encodable in Yaml`：`None` は存在しないものとしてエンコードされる
++   entry .intEncodable   `Int is Encodable in Yaml`：整数のスカラー
++   entry .longEncodable   `Long is Encodable in Yaml`：整数のスカラー
++   entry .integralEncodable   任意の `Integral` 型は、`toLong` を通じて整数のスカラーとしてエンコードされる
++   entry .doubleEncodable   `Double is Encodable in Yaml`：小数のスカラー。`.inf` と `.nan` は YAML の綴りで書く
++   entry .floatEncodable   `Float is Encodable in Yaml`：小数のスカラー
++   entry .booleanEncodable   `Boolean is Encodable in Yaml`：`true` または `false`
++   entry .textEncodable   `Text is Encodable in Yaml`：文字列のスカラー。描画上必要なときはクォートされる
++       木はテキストをそのまま保持する。プレーンスカラーにできるか、ダブルクォートで囲まなければならないかは
++       `show` が決めるので、`t"42"` は数値ではなく文字列 `"42"` として往復する。
++   entry .stringEncodable   `String is Encodable in Yaml`：文字列のスカラー
++   entry .unitEncodable   `Unit is Encodable in Yaml`：`null` のスカラー
++   entry .listEncodable   `List[T] is Encodable in Yaml`：要素のエンコード結果のシーケンス
++   entry .setAliasEncodable   `Set[T] is Encodable in Yaml`：集合の反復順でのシーケンス
++   entry .seriesAliasEncodable   `Sequence[T] is Encodable in Yaml`：シーケンス
++   entry .iterableEncodable   任意の標準ライブラリの `Iterable` はシーケンスとしてエンコードされる
++   entry .mapEncodable   `Encodable in Text` を持つ任意のキーに対する `Map[K, V] is Encodable in Yaml`
++       キーは `Encodable in Text` を通じてテキストに描画され、文字列のスカラーとなる。
++       値は `Encodable in Yaml` を通じてエンコードされる。
++       項目はマップの反復順に従う。
++   entry .discriminatedUnion   任意の名前のマッピングのフィールドをキーとする `Discriminable in Yaml`
++       `Yaml.discriminatedUnion[Shape](t"kind")` は、直和型のバリアントをワイヤ上でどう名付けるかを定める。
++       `discriminate` は `kind` の下の文字列を読み、`rewrite` はエンコード時にバリアントの名前で
++       フィールドを追加または置き換え、`variant` はバリアント自身のデコーダーが動く前に
++       それを取り除く。`discriminables` パッケージは、よく使われる二つの選択である `type` と
++       `kind` を、インポートできる given として持つ。それ以外のフィールド名にはこれを呼び出し、
++       結果をローカルな given として束縛する。
+
+@ 0 73 0 09d12fa8bc2135dd1f0a9e279fb8deea
 +     entry .name   形式の名前 `YAML`。`Parse.Error` のメッセージが報告するもの
 +     entry .showable   `Yaml.Formatting` があるとき、ノードをブロックスタイルの YAML テキストとして描画する
 +         `Yaml` の `showable` と同じエミッターを、裸のノードに対して用いる。
@@ -36,8 +86,8 @@ jiku 2 language
 +         コレクションのデコーダーのためのホットパスのループで、イテレーターもインデックスのボックス化もない。
 +     entry .foreachEntry   マッピングの配列の各キーと値にインラインの本体を適用する
 +     entry .deepEquals   シーケンスとマッピングをたどる、二つのノードの構造的な等価性
-+         同じテキストを二回パースすると、異なる配列のインスタンスとなる。
-+         これはそれらを内容で比較するもので、`Yaml#equals` が用いる。
++         同じテキストを二回パースすると、異なる配列のインスタンスとなる。これはそれらを内容で比較し、
++         マッピングの項目は順序どおりに比べる。`Yaml` に対する `==` はその順序を無視する。
 +         数値は種類と値で比較されるので、`Integer(1)` と `Decimal(1.0)` は等しくない。
 +     entry .isAbsent   ノードが存在しないことを表す番兵かどうか：存在しないフィールド、または存在しないキーに対する `Yaml#apply`
 +     entry .isNull   ノードが YAML の `null` かどうか
@@ -75,20 +125,61 @@ jiku 2 language
 +     entry .primitive   ノードの `Yaml.Primitive` の種類
 +     entry .Position   ソース上の位置：行と列（1 から数える）、およびノードのオフセットと長さ
 
-@ 0 10 0 07719abe4f055010008b5c04db354da4
-+           YAML のパースの `Parse.Format.Position` であり、すべての `Parse.Error` が運び、`locate` が返す。
-+           `line` と `column` はエディターが表示するとおり 1 から数え、`span` は診断が強調する 0 から数える範囲である。
-+           `describe` は `line 2, column 10` と描画する。
-+       entry #line   1 から数える行
-+       entry #column   1 から数える列
-+       entry #offset   ソースの先頭からの文字オフセット（分かっている場合）
-+       entry #length   ノードのソーステキストの長さ（分かっている場合）
-+       entry #describe   位置をテキストとして返す：`line 2, column 10`
-+       entry #span   位置を、`length` 文字の 0 から数える `Span` として返す
-+     entry .Issue   パースが見つけうる誤りで、それぞれメッセージを持つ
+@ 0 7 0 1e08873b134c7f0418002a3fbe7def73
++           `NotType(found: Yaml.Primitive, expected: Yaml.Primitive)`（番号 1）は、整数が来るべきところにある文字列のような、種類の間違ったノードである。
++           `Absent`（番号 2）は、マッピングが持たないフィールド、または厳格なオプショナル性のポリシーのもとでの `null` や存在しない値である。
++           どちらも `Clarification` なので、エラーの番号は `134.1.1` または `134.1.2` となる。
++       entry .communicable   理由をそのメッセージとして描画する
++   entry .Primitive   ノードの七つの種類。エラーが見つけたものと期待したものを名指すときに使う
 
-@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
-+           YAML のパースの `Parse.Format.Issue` である。
-+           `Parse.Error` の `issue` はこれらのいずれかであり、`describe` はそのメッセージを返す。
-+           ケースは次のものをカバーする。
-+           ドキュメントの構造（ドキュメントの間に `---` がない、`...` の後に内容がある、ディレクティブの位置や形式が不正、`%YAML` が繰り返されているか `major.minor` のバージョンがない、`%TAG` にハンドルとプレフィックスがない）、ノードのプロパティ（一つのノードに二つのアンカーや二つのタグがある、エイリアスにアンカーがある、終端されていない逐語タグ、`UndefinedTagHandle(handle)`、`UnknownAlias(name)`、ノードの先頭にある予約済みの指示子）、ブロック構造（インデントの中のタブ、`---` の行で始まるマッピング、キーの行にあるシーケンス、`:` のないキー、複数行にわたる暗黙のキー、一行の中で連鎖した値、インデントの足りない継続行）、クォートされたスカラー（終端されていないシングルクォートやダブルクォート、終端されていない、不正な、あるいは途中で切れたエスケープ、不正な十六進数字、閉じクォートの後に続く内容、複数行のスカラーの中のドキュメントマーカー）、フローコレクション（終端されていない `[` や `{`、空の項目、`,` や閉じ記号が期待される、キーとその `:` が別の行にある、インデントの足りない内容、フローの文脈の中のドキュメントマーカー）、ブロックスカラー（不正なヘッダー、1–9 の範囲外または繰り返されたインデント指示子、繰り返されたチョンピング指示子、インデントが深すぎる先頭の空行、前に空白のないヘッダーコメント）、そして前に空白のないコメントである。
+@ 0 7 0 1876da4b7cad0f440fce908058e00f70
++     entry #Transport   フィールドを読む元の形式：`Yaml`
++     entry #Reader   フィールドが読むときに通すリーダー：`Yaml.Reader`
++     entry #parse   ノードから値を読む。リーダーだけを渡して呼ぶと、存在しないノードから読む
++     entry .lookup   マッピングのノードで、文字列のキーの下にある値、または `null`
++         マッピングでないノードでも `null` となる。
++         木のデコーダーの検索と同じく、文字列のキーだけがマッチする。
++     entry .int   `Int is Yaml.Field`：整数または小数のノード
+
+@ 0 2 0 16be2eae49debbae09a37a91f11906bf
++     entry #absent   値をマッピングから省くかどうか：`Unset` または `None` のフィールド
++     entry #write   値を `Yaml.Out` に、マーカーの後に来るべき値として、またはドキュメントとして書き込む
+
+@ 0 4 0 147eae379a7f80ae089f93c1aeaf0bcd
++         直接使うためのものではない。
++         `Yaml.Field.product` と `Yaml.Parsable.derived` がこれに到達する。
++     entry .conjunction   積のフィールドのパーサー：各フィールドをマッピングのノードから読む
++     entry .FieldProductParser   導出されたパーサーがなる `Field`。排他的なリーダーを受け取るラムダの上に作られる
++   entry .WritableDerivation   直接の描画の背後にある、積の `Yaml.Writable` の導出
+
+@ 0 4 0 0e93b01f19081d2d169f03c163779491
++         直接使うためのものではない。
++         `Yaml.Writable.product` と `Yaml.Printable.derived` がこれに到達する。
++     entry .conjunction   積のフィールドのライター：存在する各フィールドを `key:` マーカーの後に書く
++     entry .WritableProductPrinter   導出されたプリンターがなる `Writable`。排他的なライターを受け取るラムダの上に作られる
++   entry .Field1   `Yaml.Field.product` を保持する優先度の層
+
+@ 0 5 0 175e1d5b1abad87b0f8208d9a94d0695
++       `Yaml#selectDynamic`、`#applyDynamic`、`#update`、`#updateDynamic`、そして `Yaml.lens` の given は、すべて `Yaml is Dynamical` を条件としているので、メンバー名の綴り間違いは、黙ってフィールドを探すのではなくコンパイルエラーとなる。
++       スコープにそれを与えるには `dynamicYaml` をインポートするか、そこだけに与えるにはブロックを `dynamically[Yaml]:`（すべての形式に対しては `dynamically:`）で包む。
+
+@ 0 1 0 09a65e1ca6cb0dd21e5eeeed7204b006
++ entry .detectables   内容の始まり方から `application/yaml` と認識する。`ypsiloid.http` ソースセット用
+
+% 1 1 0 1eb0585e04bbab0e03b071a0560063d8
+
+@ 0 3 0 08ac0540b925b21808ade319289c6234
++       `%YAML` ディレクティブもドキュメント開始のマーカーも省略できるので、合致は確実ではなく、
++       もっともらしいというだけである。名前でインポートする：`import detectables.yamlDetectable`。
++   entry .yamlDetectable   `"application/yaml" is Detectable`：空白のあと `%YAML` または `---` で始まる内容
+
+@ 0 1 0 03f953b2ac644a2a06c18416051d043c
++ entry .equalities   二つの `Yaml` 値を比較するもう一つの方法。名前でインポートする given
+
+% 1 1 0 141a9dee69dfcc6b15af5792a4486eeb
+
+@ 0 4 0 19ced9c9b45a274310839e2ea78b3e56
++       インポートがなければ、二つのドキュメントは、マッピングの項目の順序にかかわらず、
++       値が等しいときに等しく、`Bcd` として保持された数は、`Long` や `Double` として保持された
++       同じ数と等しい。
++   entry .representationalYamlEquality   表現による `Yaml is Discernible`：数は保持されたとおり、マッピングの項目は順序どおり

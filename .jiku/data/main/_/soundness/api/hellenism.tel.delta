@@ -1,5 +1,33 @@
 jiku 2 release
 
+@ 0 1 0 103539345f03600309834da46f35b2e8
++     Everything but `ClassRef` is exported to the `soundness` umbrella, and the `classloaders` choice
+
+@ 0 2 0 1a1752c3729fe92d1642fd6330af11ae
++       held to `.Rules`: no `/`, and not the empty text, `.` or `..`, so `META-INF` is a segment
++       too. The path is read through the `Classloader` given in scope (`.streamable`),
+
+@ 0 2 0 04e7c8e9c610075f0cd2fa4901ce5384
++       A segment must not contain `/`, and must not be the empty text, `.` or `..`: any other
++       text between separators is a resource's name, as `META-INF` and `3rd-party.txt` are. A
+
+@ 0 1 0 0b71683e80cb80c711005e0564bd615f
++       which is raised when the classloader does not have the resource, and a `Tactic[Truncation.Error]`.
+
+@ 0 1 0 1b2065b76ae1d5171b4d0752b6e66651
++         not have the resource. A `cp"…"` resource is checked at compiletime against the
+
+@ 0 1 0 1466f2c2e872930716a15cd30f567fad
++ entry .Resource   a resource on the classpath, named by `cp"…"` and checked at compiletime
+
+@ 0 3 0 055b4570f1267d0716e15d7be9b51cd1
++       decodable from a stream. It needs a `Classloader` given and a
++       `Tactic[Truncation.Error | Classpath.Error]`: a `cp"…"` resource has been checked at
++       compiletime, but the classloader of the running program may still lack it.
+
+@ 0 1 0 052e7ac71e22eeb00240bc353333fe23
++     at compiletime.
+
 @ 2 0 0 1730de1e9df956ac0824ede302ccd192
 + entry .transplant   builds a classloader which defines some packages' classes afresh, beneath another parent
 +   detail
@@ -16,3 +44,10 @@ jiku 2 release
 +       a part of a program a copy of its own, apart from the rest, when the program is a single
 +       JAR. Anthology runs the Scala compiler apart from the tool which calls it this way.
 +
+
+@ 0 15 0 0a7f58ee2dc083081acc07aa72158383
+
+@ 0 2 0 141af8348c559b601cfe352f6824f0bd
++       `Path on Local` and classified by what is on disk: a directory, or a path which does not
++       exist, is a `Directory`, a ZIP archive is a `Jar`, and any other file is an `Io.Error`.
++       An entry already present leaves the classpath as it was. It needs a

@@ -80,8 +80,6 @@ to know, not because the design leaked.
 
 ## Where the prose breaks down
 
-Being honest about this is more useful than the principle stated alone.
-
 **Type ascriptions intrude.** Where inference cannot reach, a type must be written, and a
 long infix type in the middle of an expression stops the sentence dead.
 

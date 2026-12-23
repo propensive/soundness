@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 1 0 133a7332bf405bb1077e96ff42cc0b47
++ ### Datensätze
+
+@ 0 1 0 0059bab829916ebe1d6db6fb2842a78d
++ Eine `Dataset` ist eine benannte Reihe von Punkten, jeder eine Abszisse gepaart mit einer Ordinate:
+
+% 0 2 0 06c3f3b89a8ff3f307f88e87a39dbc90
+
+% 0 1 0 135008d7dadbff2505da0e0ecbcbfe6a
+
+% 0 1 0 04233d4d77c38f7c1d313850efe179f0
+
+% 0 1 0 1ca2e2cffe5c56a31faeeb46121a588e
+
+% 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
+
+@ 0 8 0 1bf54537a1e658c816c643125199388b
++ Einen Graphen anzuordnen macht den größten Teil dessen aus, was das Zeichnen kostet, und wächst
++ schnell mit dem Graphen. Eine Anpassung hält in `edges` die Kanten des Graphen fest, für den sie
++ angeordnet wurde, und ein Graph mit denselben Knoten, jeder von derselben Größe, und denselben
++ Kanten wird aus der Anpassung gezeichnet, ohne erneut angeordnet zu werden. Zwei Knoten sind
++ dieselben nach dem `Discernible` des Knotentyps. Ein `Step` oben wird auch nach seinem
++ Fortschritt unterschieden, sodass ein Schritt, der fortgeschritten ist, ein anderer Knoten ist und
++ sein Graph erneut angeordnet wird, nur um festzustellen, dass die Anpassung ihn noch aufnimmt.
++ Wo der Graph groß ist oder oft überarbeitet wird, halten Sie den Fortschritt aus dem heraus, was
++ einen Knoten unterscheidet, und lassen Sie `Progressive` ihn anderswo finden: Der Graph wird dann
++ einmal angeordnet, wie oft er auch gezeichnet wird.

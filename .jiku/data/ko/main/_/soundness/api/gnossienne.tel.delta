@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1e37e9328c06dc1003d508d5d0a81235
++   entry .apply   값의 집합을 `@primary` 필드로 검색하는 `Resolvable`
++       `Resolvable(store)`에는 엔터티 타입에 `@primary` 애너테이션이 붙은 필드가 정확히 하나
++       있어야 하고(그래서 `Annotated by primary`이고), 그 필드를 `Dereferenceable to
++       Operand`로 선택할 수 있어야 하며, 필드의 타입이 (오류 메시지를 위해) `Encodable in
++       Text`이고 `Discernible`이어야 합니다. 키의 타입과 필드는 모두 애너테이션에서 추론됩니다.

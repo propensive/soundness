@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 4 0 0131b0924bf4a0901de7a0d0ce322111
++     几乎一切都导出到 `soundness` 总括包，`socketBackends`、`socketOptions` 和 `wasiApis` 选择包与总括包自身的选择包合并，
++     因此用户写 `import soundness.*`，然后按名称导入一个后端和所需的选项。
++     `listenOn`、`listenConnections` 以及 Scala Native 的 `Tls` 和 `SecureEndpoint` 没有导出。
+
+@ 0 14 0 1f7e875ae115ef5d1b76dc771a7cb868
++         这些操作按类型类所扮演的七种角色组织，因为每种角色都有自己的字节传输规则：
++         流*服务器*（`#listenTcp`/`#listenDomain`、`#accept`、`#shutdown`）绑定、接受连接，并向每个连接写出完整的响应；
++         数据报*服务器*（`#listenUdp`、`#receive`、`#reply`、`#unbind`）接收一个 `Packet` 并回复其发送者；
++         一次性*交换*（`#exchangeUdp`）发送一个数据报并等待一个回复；*多播*成员关系（`#joinMulticast`、`#receiveMulticast`、
++         `#sendGroup`、`#sendTo`、`#leaveMulticast`）；
++         请求/响应*交换*（`#dialTcp`、`#dialTcpPort`、`#dialDomain`、`#request`、`#response`、`#hangUp`）以流的方式发送请求并半关闭，
++         然后一直读到对端半关闭；持久*双工*（`#duplexTcp`、`#duplexDomain`）交回一个从不半关闭的 `Duplex`；
++         数据报*投递器*（`#routeUdp`、`#routeUdpPort`、`#dispatch`）发送一个数据报。
++         每种角色都有一个不透明的句柄类型（`#ServerSocket`、`#DatagramSocket`、`#MulticastSocket`、`#Exchange`、`#Courier`），
++         它被传回后端，从不被检视。
+
+@ 0 13 0 04398e08d22b88df0759aed492676caa
++   entry .bytes   `Data is Transmissible`：字节本身，作为单个数据块
++       恰好绑定在 `Data` 上：子类型参数会在一个无法回流的通配捕获处实例化冻结数组，因此带品牌的 `Data` 需要 `.sizedBytes`。
++   entry .sizedBytes   `(Data & Sized[length]) is Transmissible`：带大小品牌的块按普通块发送
++   entry .stream   `Chain[Data] is Transmissible`：数据块链原样发送
++   entry .text   `Text is Transmissible`，通过作用域中的 `Codepage`
++       需要 `import codepages.utf8Codepage`（或其他代码页）。
++   entry .encoder   任何 `Encodable in Text` 的值，先编码为文本，再通过 `Codepage`
++       例如，`Port` 以其十进制文本发送。
++   entry #serialize   一条消息的传输形式，作为一个新的拉取流
++   entry #contramap   通过先把另一种类型映射到这一种，得到另一种类型的实例
++       `summon[Text is Transmissible].contramap[Int](_.show)` 是一个 `Int is Transmissible`。
++       函数必须是纯的（`->`）。
+
+@ 0 3 0 06d3fc7480ae6da7134d67cf6179a9db
++       三个后端实现相同的操作，差别在于平台所提供的功能：JVM 一应俱全；Scala Native 没有 Unix 域套接字；WASI 只有连接 IPv4 字面量的 TCP。
++       第三方后端就是任何 `Socket.Backend` given。
+
+@ 0 6 0 0616fe7cb4aca89102d105c047825145
++       JVM 上的 `Tls` 有六个字段：`#context`（一个 `SSLContext`，
++       或以 `Unset` 表示 JVM 默认值）、`#verify`、`#protocols`、`#versions`、`#mutual` 和 `identities`。
++       Scala Native 上的 `Tls` 只有一个字段 `#verify`：OpenSSL 的上下文按连接从系统证书库构建，因此没有别的可配置，也没有 ALPN、版本限制或服务器端 TLS。
++       `.keyed`、`.certificate` 和 `.fingerprint`——服务器和固定证书的客户端所需的密钥材料辅助方法——只存在于 JVM 上。
+
+% 0 1 0 052f0144aff1f08e07e7076e2b5ab6eb

@@ -80,8 +80,8 @@ detail
           val document = Parser.parse(source)
 
           document.terminal(width = 40)
-          // a bold, coloured "Title" over a ━━━ rule; "word" in italics; "link" underlined,
-          // coloured and wrapped in an OSC 8 hyperlink; "• one" and "• two"
+          // a bold, colored "Title" over a ━━━ rule; "word" in italics; "link" underlined,
+          // colored and wrapped in an OSC 8 hyperlink; "• one" and "• two"
     ##
     ```
 
@@ -101,7 +101,7 @@ detail
       to this package: `scalaFormattable` and `javaFormattable` syntax-highlight fenced
       `scala` and `java` code blocks when a document is rendered to HTML.
 
-    Everything is exported to the `soundness` umbrella. The choice packages — `formatting`,
+    All but `markdownPrintable` is exported to the `soundness` umbrella. The choice packages — `formatting`,
     `construables`, `teletypeFormattables` and `formattables` — hold givens which are imported
     by name, since `import soundness.*` (like any wildcard import) does not import givens; the
     givens a reader needs without an import, such as `Markdown.Formatting.unbounded` and
@@ -558,13 +558,13 @@ entry .markdownPrintable   prints a document to a terminal at the width its `Ter
 
       It is a top-level given rather than a companion member because its subject,
       `Printable`, and its topic are both owned elsewhere, so it is imported by name:
-      `import soundness.markdownPrintable`.
+      `import punctuation.markdownPrintable`.
 
       ```scala fuel
       typecheck
       ##
       import soundness.*
-      import soundness.markdownPrintable
+      import punctuation.markdownPrintable
       import hyphenations.englishHyphenation
       import termcapDefinitions.xtermTrueColorTermcap
 
@@ -580,7 +580,7 @@ entry .MarkdownPalette   the colors the terminal renderer uses, as a case class 
 
       ```tabular
       column  Field
-      column  Colours
+      column  Colors
       column  Default
       row  `#heading`  heading text, and the rules under level-1 and level-2 headings  `Chroma(0x82, 0xaa, 0xff)`
       row  `#link`  link text  `Chroma(0x80, 0xcb, 0xc4)`

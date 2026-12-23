@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 5 0 1bfaeecd284c527110316d7474955bd0
+@ 2 5 0 19637635cf6521cf00a780fee48c27c4
 +     Un type peut rendre compte lui-même de son absence, par une instance de `Solvable`
 +     dans son compagnon. Lorsque ce qui était recherché en a une, ou qu'une exigence que
 +     ses candidats ont laissée insatisfaite en a une, le message commence par son texte,

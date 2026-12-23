@@ -1,8 +1,13 @@
 jiku 2 language
 
-@ 0 5 0 1868812e84eb598416b5121d3182beb3
-+ La garantie couvre ce que le type consigne, si bien qu'un type paresseux doit consigner ce qu'il
-+ attend d'exécuter. Un `Chain` est une liste paresseuse, et une chaîne construite dans un bloc par
-+ `map` ou `filter`, avec une fonction qui utilise la capacité du bloc, a un type qui le dit : c'est
-+ un `Chain[element]^{…}`, et elle ne peut pas quitter le bloc. Évaluez une telle chaîne dans le
-+ bloc, avec `to[List]` ou `strict`, et ce qui en sort ne retient rien.
+@ 0 5 0 062f0e2acf6ba02b0fd9b59f1f801e0b
++ Le contrôle de séparation est activé pour toutes les bibliothèques, et les tests et les benchmarks
++ qui s'en dispensent en donnent chacun la raison, si bien que la garantie est vérifiée
++ plutôt que documentée. C'est ce qui permet de proposer une conception sans copie comme
++ une API ordinaire, plutôt que comme une API non sûre assortie d'un avertissement. La même
++ analyse permet à un tableau, à un builder de map ou à un graphe d'être modifié sur place par
++ son unique propriétaire : c'est la [mutation contrôlée](checked-mutation.md).
+
+@ 0 2 0 0127316383f36db90b6e1f90547d8bbb
++ Le contrôle des captures n'est pas gratuit, et les
++ coûts retombent sur la personne qui écrit le code, non sur celle qui le lit.

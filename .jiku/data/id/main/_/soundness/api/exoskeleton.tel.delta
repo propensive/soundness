@@ -1,211 +1,22 @@
 jiku 2 language
 
-@ 0 12 0 13cf3800980747580f7214dbe4253647
-+       `Interpretable`, `Discoverable`, `Suggestible`, `Suggestion`, paket `interpreters`, dan
-+       penanda `Effectful`/`Speculative`. Netral platform.
-+     - `exoskeleton.core` — titik-titik masuk dan model executive: `application`,
-+       `Application`, `Executive`, `Invocation`, `Entrypoint`, `Backstop` serta paket
-+       `backstops` dan `executives` (`directExecutive`), `Help` dan `Install`.
-+     - `exoskeleton.completions` — hanya JVM dan Native: `Completion`, `Completions` (skrip-skrip
-+       shell dan instalasinya), `execute`, `Execution`, `explain`, `helpTree`, `Pathname`,
-+       `pathnameDiscoverable`, `CliEvent` dan `executives.completionsExecutive`.
-+     - `exoskeleton.manpage` — `Manpages`, dengan `Manual`-nya, dan ekstensi `roff` pada `Help`.
-+     - `exoskeleton.rig` — rig tes, bukan bagian dari permukaan biasa payung: `Enclave` mengemas
-+       aplikasi sebagai executable yang didukung daemon dan `Pane` mengendalikan shell sungguhan
-+       dalam pseudo-terminal atau sesi tmux untuk membuat asersi atas apa yang ditampilkan
-+       completion tab.
+@ 0 4 0 0b6e195c967500540189afad2df5f7f0
++     Hampir semuanya diekspor ke payung `soundness`, dan paket pilihan `backstops`, `executives` dan
++     `interpreters` bergabung dengan milik payung sendiri. `Cli` dalam cakupan juga menyediakan
++     `Environment`, `WorkingDirectory` dan `Stdio`, sehingga badan sebuah aplikasi tidak
++     membutuhkan impor lebih lanjut untuk membaca variabel, me-resolve path, atau mencetak.
 
-@ 0 69 0 18a2db147257c00b08925b2ede0ba451
-+   entry .prepare   mengatur ulang kotak surat `{admin} await`: menghapus pesan yang tercatat dan menyiapkan pemicu baru
-+       Dipanggil oleh eksekutif pelengkapan sebelum ia menunggu; kotak surat itu bersifat global
-+       bagi proses, sehingga hanya satu `await` yang dilayani pada satu waktu.
-+   entry .log   menambahkan sebuah pesan ke kotak surat `{admin} await`
-+       Aplikasi yang berjalan sebagai daemon dapat mencatat baris diagnostik di sini; invokasi
-+       `{admin} await` berikutnya mencetaknya ketika `done` dipicu.
-+   entry .done   melepaskan `{admin} await` yang tertunda
-+   entry .await   menunggu hingga sepuluh detik untuk `done`, lalu mengembalikan pesan-pesan yang tercatat secara berurutan
-+       Memerlukan `Monitor` dalam cakupan. Habisnya waktu tunggu bukan galat: apa pun yang sudah
-+       tercatat dikembalikan.
-+   entry #arguments   argumen invokasi ini, masing-masing sebuah `Argument` beserta posisinya
-+       Untuk sebuah `Completion`, ini adalah argumen setelah nama perintah, sebagaimana
-+       ditokenisasi oleh shell; `Completion#fullArguments` menyimpan permintaan `{completions}`
-+       mentah.
-+   entry #environment   variabel lingkungan invokasi
-+       Di bawah daemon, ini adalah lingkungan milik *klien*, bukan milik JVM yang menetap, itulah
-+       sebabnya `Completions.install` dan `Manpages.install` mengambil `Environment`-nya dari
-+       `Cli` alih-alih dari `environments.javaBaseEnvironment`.
-+   entry #workingDirectory   direktori tempat perintah dijalankan
-+   entry #proceed   apakah body aplikasi itu sendiri perlu dijalankan sama sekali
-+       `false` ketika eksekutif sudah menangani invokasi itu sendiri — subperintah `{admin}`
-+       dari eksekutif pelengkapan — dan `true` untuk eksekusi biasa.
-+   entry #login   pengguna yang menjalankan perintah: sebuah `Login` berisi nama pengguna dan, jika diketahui, `UserId`
-+   entry #register   mencatat bahwa kode memeriksa sebuah flag, beserta `Discoverable` dan placeholder operand-nya
-+       Setiap pembacaan `Flag` atau `Setting` memanggil ini, sehingga flag yang diperiksa program
-+       adalah flag yang ditawarkan sebuah `Completion`. Flag yang dideklarasikan
-+       `secret = true` diperiksa tetapi tidak pernah dicatat. Tidak melakukan apa pun pada
-+       `Invocation`.
-+   entry #record   mencatat status keluar yang dapat dikembalikan blok `execute`
-+       Dipanggil oleh `execute` dengan list `Status.Admissible` yang direifikasi dari tipe hasil
-+       blok, sehingga `Completion` dan probe `Help` mengetahui status-status itu tanpa
-+       menjalankan blok.
-+   entry #present   mencatat bahwa sebuah flag dinyatakan pada baris perintah
-+       Sebuah `Completion` menggunakan ini untuk berhenti menawarkan flag yang tidak dapat diulang
-+       dan sudah ada.
-+   entry #demand   mencatat bahwa sebuah flag wajib, dan apakah flag itu diberikan
-+       Persyaratan diakumulasi, tidak pernah gagal seketika: sebuah `Invocation` mengumpulkan
-+       flag-flag yang hilang agar `execute` melaporkannya sekaligus, dan sebuah `Completion`
-+       mencatat kewajibannya untuk bantuan sambil tetap menawarkan saran, karena melengkapi
-+       perintah yang flag wajibnya belum semuanya ada adalah kasus yang umum.
-+   entry #fault   mencatat bahwa sebuah flag diberikan tetapi operand-nya tidak dapat didekode, beserta alasannya
-+       Seperti `#demand`, kesalahan-kesalahan ini diakumulasi agar `execute` melaporkannya
-+       sekaligus, dan tidak pernah menghalangi pelengkapan. `Flag#validate` adalah yang
-+       memanggilnya.
-+   entry #locate   argumen operand mentah sebuah flag, atau `Unset` jika flag itu sama sekali tidak diberikan
-+       Membedakan flag yang ada dengan operand cacat dari flag yang hilang, yang dibutuhkan
-+       `Flag#validate`; bawaannya `Unset` pada trait, dan kedua implementasinya mendelegasikan
-+       kepada `Interpreter`.
-+   entry #explain   melampirkan satu paragraf bantuan pada bagian subperintah saat ini
-+       Fungsi `update` menerima penjelasan sebelumnya sebagai nilai kontekstual bernama
-+       (`prior`) dan mengembalikan yang baru; `explain` tingkat atas adalah cara yang lazim untuk
-+       memanggilnya. Hanya dicatat oleh `Completion`, untuk header pelengkapan zsh dan untuk
-+       bantuan.
-+   entry #matched   mencatat bahwa sebuah `Subcommand` cocok dengan sebuah argumen selama dispatch
-+   entry #matches   nama-nama subperintah yang cocok sejauh ini, sebagai deretan bersambung dari argumen pertama
-+       Pada `Invocation`, kecocokan yang tercatat dideduplikasi dan dipotong pada celah pertama,
-+       sehingga kecocokan dengan argumen yang lebih belakang saja tidak dapat memalsukan
-+       awalan; hasilnya adalah path yang diambil `Help#local` untuk menemukan bagian
-+       subperintah saat ini.
-+   entry #trap   memasang handler sinyal untuk sisa invokasi
-+       Menerima `PartialFunction[Signal, Signal.Response]`; handler-handler diperiksa mulai dari
-+       yang terbaru oleh `#dispatchSignal`, dan handler yang menjawab `Signal.Response.Defer`
-+       meneruskan sinyal ke handler berikutnya. Sebuah handler mencocokkan `Signal`, sehingga
-+       sebuah case berbunyi `case Signal(Interrupt.Int, _, _, _) => …`. `trap` tingkat atas
-+       adalah panggilan yang sama pada `Cli` dalam cakupan.
-+   entry #dispatchSignal   meneruskan sinyal melalui handler-handler yang terpasang, mulai dari yang terbaru
-+       Mengembalikan `Signal.Response` pertama yang sudah diputuskan, atau
-+       `Signal.Response.Reject` ketika tidak ada handler yang mengklaim sinyal itu. `application`
-+       menghubungkan setiap `UnixSignal` yang diminta ke sini.
-+   entry #parameter   membaca operand sebuah flag melalui `Interpreter`, sebagai `Optional` dari tipe operand
-+       Abstrak: `Invocation` dan `Completion` sama-sama me-resolve-nya melalui `read` milik
-+       interpreter, yang mendaftarkan flag sambil berjalan. `Flag#apply` dan kawan-kawannya
-+       adalah muka bertipe untuk ini.
-+   entry #suggest   menawarkan saran untuk sebuah argumen pada kursor
-+       Tidak melakukan apa pun kecuali pada `Completion`, tempat ia mencatat kandidat jika
-+       argumen itu adalah yang sedang dilengkapi. `Argument#suggest` menghitung awalan dan
-+       akhiran untuk format argumen itu lalu memanggil ini.
+@ 0 1 0 189804a1d35b4dcf0ef547fec9e805b6
++     `helpTree`, `Probe`, dan `rig` tidak diekspor, dan dicapai melalui `exoskeleton`.
 
-@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
-+ entry .trap   memasang handler sinyal pada `Cli` dalam cakupan
-+     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` adalah
-+     `summon[Cli].trap(handler)`: lihat `Cli#trap`. Hanya sinyal yang dinamai dalam list
-+     `signals` milik `application` yang dikirimkan.
+@ 0 6 0 156a5fe4cc1bfefe0c52a511e65f7a51
++       Keempatnya keluar dengan status 1 untuk `Exception` dan 2 untuk `Throwable` lainnya;
++       mereka hanya berbeda dalam apa yang dicetak ke output standar terlebih dahulu.
++   entry .silentBackstop   tidak mencetak apa pun
++   entry .exceptionMessageBackstop   mencetak pesan eksepsi itu sendiri, atau nama kelasnya jika tidak ada pesan
++   entry .stackTraceBackstop   mencetak stack trace lengkap, dirender melalui `StackTrace` milik digression
++   entry .genericErrorMessageBackstop   mencetak `An unexpected error occurred.`
 
-% 1 1 0 04e51facc491166c00d178688352a55f
+% 0 1 0 0e553ea8d842464d12d0e6166ed97057
 
-@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
-+ entry .roff   merender pohon `Help` sebagai manpage, dengan metadata sebuah `Manpages.Manual`
-
-@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
-+       Sebuah ekstensi pada `Help`: `help.roff` (atau `help.roff(using manual)`, dengan bawaan
-+       `Manpages.Manual` kosong) adalah halaman `Roff` milik virility, yang `serialize`-nya adalah teks
-+       troff. Strukturnya — NAME, SYNOPSIS, DESCRIPTION, OPTIONS (GLOBAL OPTIONS dan OPTIONS untuk
-+       alat yang memiliki subperintah), COMMANDS dengan satu subbagian per `CommandGroup`,
-+       EXAMPLES, EXIT STATUS, ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO — berasal dari pohon dan
-+       manual, dengan setiap bagian hanya hadir ketika memiliki isi, sehingga `--help` dan `man`
-+       tidak mungkin berbeda. Status dan variabel dikumpulkan dari setiap perintah di pohon.
-+       Gaya dalam deskripsi dihapus.
-
-% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
-
-% 1 1 0 07b141e18f87de37109719681db02091
-
-@ 2 1 0 0d5416b6513342db13999c4c51308a2a
-+   entry .Manual   metadata statis yang dibutuhkan manpage di luar apa yang ditemukan pohon `Help`
-
-% 3 1 0 106f22ffcac1f43a1648cc9e65057901
-
-@ 4 6 0 1608fd9638df614b0c8a9bcd326df837
-+         Dideklarasikan sekali, sebagai `given Manpages.Manual` atau diteruskan ke `roff`; setiap field
-+         bersifat opsional, sehingga aplikasi tanpanya tetap merender halaman yang lengkap,
-+         meskipun sederhana. Deskripsi per perintah dan per flag tidak berada di sini — deskripsi
-+         itu tetap pada deklarasi `Subcommand`, `Flag`, dan `CommandGroup` yang sudah dibawa pohon.
-+         Sebuah `Manpages.Manual` menambahkan apa yang tidak dapat disediakan oleh penemuan: arti sebuah
-+         variabel lingkungan, contoh invokasi, para penulis, berkas-berkas, bug-bug, serta
-+         bagian, versi, dan tanggal halaman.
-
-% 11 2 0 0eb3beafac88215817f89174e4b4db86
-
-% 14 1 0 15894795e94e593e0949224fd8ec215d
-
-% 15 1 0 03912ac425565eb71ee6e2ab7f9ce028
-
-% 16 1 0 11ae3f259ccbfcbc0b974f3312d38daf
-
-% 17 1 0 077914f3be36e024150ffa0a435d27e6
-
-% 18 1 0 1fc24d66b917e9e51e5aa139cfce9d82
-
-% 19 1 0 0899463725c734280450d93f6d40e7b3
-
-@ 21 3 0 1c90200bc1fd2a7f1bf17ac73dd5374b
-+         Status yang dideklarasikan dalam `exitStatuses` dan status yang ditemukan dari blok
-+         `execute` boleh berbagi kode; deskripsi yang ditulis manual yang menang. Variabel yang
-+         dideskripsikan di sini dan variabel yang ditemukan digabungkan menurut nama.
-
-% 24 1 0 162b72ec0ccc443c06e7e14a2a899869
-
-% 25 1 0 09c1119926054a371ef149a68b1dfa43
-
-@ 26 1 0 08e46d8855dbb4bc1d43606f538f89b5
-+     entry .Section   bagian manual tempat halaman berada: perintah pengguna, panggilan sistem, …
-
-% 27 1 0 017bdfdc2f4f36370a45426b7bce9db4
-
-@ 28 32 0 01900c3d32f243480631b463c2e3a180
-+           Sebuah enum dari delapan bagian standar, `UserCommands` hingga `SystemAdministration`,
-+           masing-masing mengetahui `#number` (1 hingga 8) dan `#title`-nya.
-+       entry #number   nomor bagian, mulai dari 1 untuk `UserCommands`
-+       entry #title   judul bagian, seperti `User Commands`
-+     entry .Reference   entri `SEE ALSO`: nama halaman dan bagiannya, 1 secara bawaan
-+       entry #name   halaman yang dirujuk
-+       entry #section   nomor bagiannya
-+     entry .ExitStatus   status keluar yang ditulis manual: kode beserta deskripsinya
-+       entry #code   kode keluar
-+       entry #description   artinya
-+     entry .EnvironmentVariable   variabel lingkungan yang dideskripsikan, untuk bagian `ENVIRONMENT`
-+       entry #name   nama variabel
-+       entry #description   apa yang dikendalikannya
-+     entry .ManFile   berkas yang digunakan program, untuk bagian `FILES`
-+       entry #path   path berkas, ditampilkan dalam huruf miring
-+       entry #description   apa yang dimuatnya
-+     entry .Example   contoh invokasi, dengan keterangan opsional
-+       entry #caption   kalimat yang memperkenalkan contoh, jika ada
-+       entry #command   baris perintah yang ditampilkan
-+     entry #synopsisName   ringkasan satu baris setelah nama; deskripsi pohon secara bawaan
-+     entry #section   bagian manual; `UserCommands` secara bawaan
-+     entry #version   versi program, ditampilkan di footer halaman sebagai `command version`
-+     entry #date   tanggal halaman, ditampilkan dalam ISO-8601
-+     entry #prose   paragraf untuk bagian `DESCRIPTION`, setelah deskripsi pohon
-+     entry #authors   masing-masing satu paragraf di `AUTHORS`
-+     entry #examples   bagian `EXAMPLES`
-+     entry #exitStatuses   status yang ditulis manual, digabungkan dengan yang ditemukan menurut kode
-+     entry #environment   variabel yang dideskripsikan, digabungkan dengan yang ditemukan menurut nama
-+     entry #files   bagian `FILES`
-+     entry #seeAlso   rujukan-rujukan `SEE ALSO`
-+     entry #bugs   bagian `BUGS`
-+     entry #homepage   sebuah URL, ditampilkan sebagai `Homepage: …` setelah rujukan-rujukan
-
-% 0 1 0 16902b79724bd3061c037693285aa049
-
-@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
-+   entry .Screenshot   layar sebuah panel: baris-barisnya, ukurannya, dan kursornya
-+     detail
-+         `#screen` adalah satu `Text` per baris dengan spasi di akhir dipangkas, `#size` adalah
-+         `(columns, rows)`, dan `#cursor` adalah `(column, row)` sebagai ordinal. `apply()`
-+         menggabungkan baris-baris dengan baris baru.
-+     entry #screen   baris-baris
-+     entry #size   kolom dan baris
-+     entry #cursor   kolom dan baris kursor
-+     entry #apply   layar sebagai satu teks, baris-baris digabungkan dengan baris baru
-+     entry #currentLine   baris tempat kursor berada, dipangkas, dengan karakter di bawah kursor diberi tanda
-+         `screenshot.currentLine(_ => t"^")` adalah yang dibaca `Pane.progress`.
+% 0 1 0 0bc9802856930ec216eeb6ca5515d808

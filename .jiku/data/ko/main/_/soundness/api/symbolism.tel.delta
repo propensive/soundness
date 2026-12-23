@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 152a818ffd679c0c0632ba4f44880742
++       `Comparable` 인스턴스는 자기 타입의 두 값을 비교해 `Comparison.Less`, `Same`, `More`를
++       반환합니다. 컬렉션은 자신에게 추상적인 요소 타입을 통해 이것으로 정렬하고(`sort`,
++       `order`), 극값을 찾고, 범위의 경계를 정합니다. 각 `<`나 `>`에서 정적으로 결정되는
++       hypotenuse의 `Commensurable`과 달리, 이것은 런타임에 디스패치합니다.

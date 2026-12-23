@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0129e2bc9aaf89ad1791a5e4375e5cf6
++ Sollevato in fase di compilazione dalla macro `parse` di Nomenclature quando nell'ambito non c'è
++ alcuna istanza di `Nominative` per il sistema richiesto.

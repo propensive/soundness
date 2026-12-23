@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 1942bed704d0007f195864c22d4baf39
++ SSE-Nachrichten sind als `field: value`-Zeilen gerahmt, wobei `field`
++ auf `event`, `data`, `id` oder `retry` beschränkt ist. Die Klasse
++ `Sse.Source` erzwingt außerdem eine Kapazität des Replay-Puffers. Wird
++ eine dieser Erwartungen verletzt, wird dieser Fehler ausgelöst. Der
++ Konstruktor nimmt einen `reason: Reason`; die dargestellte Meldung lautet `the
+
+@ 0 3 0 037dae37565def120455e2f51d023b7a
++ Der von `Sse.Source.stream(start)` angeforderte Replay-Bereich war
++ größer als die Kapazität des Ringpuffers der Quelle, sodass ältere
++ Ereignisse überschrieben wurden.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f71888223dc85b00f2af207b5cfd725
++   label Żądanie zostaje anulowane, gdy opcji nie zaoferowano
++   highlight lay(Acp.Cancelled)  odpowiedź, gdy takiej opcji nie ma
++   highlight Acp.Selected(option.optionId)  i gdy jest

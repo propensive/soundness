@@ -35,7 +35,7 @@ detail
     The library is one source set, `iridescence.core`, which depends on anticipation's
     `Chroma`, `Chromatic` and `Channel` types, hypotenuse and geodesy's `Angle`, and compiles
     for the JVM, Scala.js and Scala Native (`Palette#selectDynamic` uses reflection, which
-    Native lacks; the named roles are ordinary methods). Everything is exported to the
+    Native lacks; the named roles are ordinary methods). All but the `palettes` traits is exported to the
     `soundness` umbrella, and the `colorimetry`, `luminosity`, `mixing` and `themes` choice
     packages merge with the umbrella's own: their givens are imported by name, since
     `import soundness.*` does not import givens, and each selects a policy — an illuminant,
@@ -67,7 +67,7 @@ entry .Color   a color in some model, converted to another with `to[Model]`
 
       ```scala fuel
       frame
-        label A colour in sRGB
+        label A color in sRGB
         code
             import soundness.*
             import colorimetry.daylightColorimetry
@@ -125,8 +125,8 @@ entry .Color   a color in some model, converted to another with `to[Model]`
       `5*WebColors.Red` is five parts red. The parts matter only when daubs are added.
   entry #Form   the color's own model: `Srgb` for an `Srgb`, and so on
   entry #to   the color converted to another model: `color.to[Cielab]`
-      Needs a `Form is Perceptual in Model` instance, which the companions supply for every
-      pair, and for `Srgb`, `Xyz` or `Cielab` as source or target (other than
+      Needs a `Form is Perceptual in Model` instance, which the companions supply for the
+      pairs listed under `Color`, and for `Xyz` or `Cielab` as source or target (other than
       `Xyz` to `Srgb`) a `Colorimetry` in scope. Converting a color to its own model is the
       identity. The result is the target's concrete type, so `to[Hsl].rotate(…)` chains.
 
@@ -143,7 +143,7 @@ entry .Srgb   a color as red, green and blue fractions of full intensity, the sc
       val mauve: Srgb = Srgb(0.878, 0.690, 1.0)
       mauve.mix(WebColors.White.to[Srgb], 0.25)   // a quarter of the way to white
       mauve.to[Hsl].hue.degrees                   // 276.4
-      rgb"#e0b0ff".color                          // the same colour, as an Srgb
+      rgb"#e0b0ff".color                          // the same color, as an Srgb
       ```
   refer iridescence.Color
   refer iridescence.WebColors
@@ -174,9 +174,9 @@ entry .Hsl   a color as hue, saturation and lightness: the model for adjusting a
       import soundness.*
 
       val tomato: Hsl = WebColors.Tomato.to[Hsl]
-      tomato.rotate(180.deg).to[Srgb]          // the complementary colour
+      tomato.rotate(180.deg).to[Srgb]          // the complementary color
       tomato.lighten(0.2).to[Srgb]             // a fifth of the way toward white
-      tomato.desaturate.to[Srgb]               // the same lightness, no colour
+      tomato.desaturate.to[Srgb]               // the same lightness, no color
       tomato.rotate((-30).deg).hue.degrees     // 339.1: the hue wraps, never negative
       ```
 
@@ -653,8 +653,8 @@ entry .Solarized   the Solarized theme's sixteen colors, as a `Theme` in `Srgb`
       Ethan Schoonover's palette: eight accents (`red`, `yellow`, `blue`, `green`, `orange`,
       `cyan`, `magenta`, `violet`) and eight monotones from `base03`, the darkest, to `base3`,
       the lightest. The trait leaves `luminosity`, `background` and `foreground` abstract;
-      `themes.solarizedTheme` completes it from the `Brightness` in scope, with `base03` on
-      `base3` for the dark variant and the reverse for the light one.
+      `themes.solarizedTheme` completes it from the `Brightness` in scope, with `base3` on
+      `base03` for the dark variant and the reverse for the light one.
   refer iridescence.themes
   entry #red   `Srgb(0.863, 0.196, 0.184)`
   entry #yellow   `Srgb(0.710, 0.537, 0)`
@@ -685,7 +685,7 @@ entry .themes   the built-in themes, each a `Theme` given to import by name
       ```
   entry .solarizedTheme   Solarized, in the dark or light variant the `Brightness` in scope selects
       Needs a `Brightness` given — `luminosity.darkBrightness` or `luminosity.lightBrightness`
-      — and is a `Solarized`, so its sixteen colors are reachable by name.
+      — and its type is `Theme`, so the sixteen named colors are not reachable through it.
 
 entry .Spectrum   a theme's accents assigned to the eight primary color roles
   detail
@@ -721,7 +721,7 @@ entry .Palette   a set of colors by role, with `subdue` and `accent` to push one
       ```scala
       import soundness.*
 
-      object Report extends Palette with palettes.Reporting:
+      object Report extends Palette with iridescence.palettes.Reporting:
         type Form = Srgb
         val background = rgb"#1e1e2e".color
         val foreground = rgb"#cdd6f4".color
@@ -729,8 +729,8 @@ entry .Palette   a set of colors by role, with `subdue` and `accent` to push one
         val error = rgb"#f38ba8".color
         val warning = rgb"#f9e2af".color
 
-      Report.subdue(Report.error)        // the error colour, half faded into the background
-      Report.accent(Report.success, 0.2) // the success colour, a fifth of the way to the foreground
+      Report.subdue(Report.error)        // the error color, half faded into the background
+      Report.accent(Report.success, 0.2) // the success color, a fifth of the way to the foreground
       ```
 
       A palette written from hex literals gives each role a `rgb"…".color`, since the roles
@@ -972,7 +972,7 @@ entry .rgb   the `rgb"…"` interpolator: a hexadecimal color as a `Chroma`, che
     rgb"#abcdef"           // Chroma(171, 205, 239)
     rgb"FFFFFF"            // Chroma(255, 255, 255)
     rgb"#abcdef".color     // Srgb(0.671, 0.804, 0.937)
-    rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
+    rgb"#abcdef".packed    // the same color as a Pixel[Rgb]
     rgb"#abc"              // does not compile
     ```
 
@@ -1061,7 +1061,7 @@ entry .Pixel   one color packed into an integer in a channel layout: `Pixel[Rgb]
 
     val pixel: Pixel[Rgb565] = Pixel[Rgb565](WebColors.Tomato)
     (pixel.red, pixel.green, pixel.blue)   // five, six and five bits
-    pixel.chroma                           // rescaled to 24-bit colour, rounding
+    pixel.chroma                           // rescaled to 24-bit color, rounding
     pixel.color                            // an Srgb, exact at this depth
     Pixel[Rgb](WebColors.Tomato).alpha     // does not compile
     ```

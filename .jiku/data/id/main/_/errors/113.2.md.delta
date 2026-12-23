@@ -1,59 +1,20 @@
 jiku 2 language
 
-% 0 1 0 08d04ccd26f0c0c51c140c1a544b30b0
-
 % 1 1 0 08c7af5a2d9dba1b128f99acb2731f6a
-
-@ 0 1 0 1add55d6e9a12fb204976088cf76b912
-+ Dimunculkan ketika sebuah panggilan ke daemon containerd gagal.
 
 % 1 1 0 0fa67ad4d4a036ae0c4f15e7a3bf92b9
 
-@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
-+ ## Penyebab
-
 % 1 1 0 16c5344252a642b802461c6fe3f2ff32
-
-@ 0 4 0 1f161b8ff85b21631013ee85f6657b7b
-+ Klien containerd melakukan setiap panggilan sebagai permintaan gRPC, dalam protobuf, melalui koneksi
-+ HTTP/2 pada sebuah socket. Masing-masing lapisan itu dapat gagal dengan caranya sendiri, dan satu
-+ galat ini mencakup semuanya: alasannya menamai lapisan itu dan membawa alasan milik lapisan itu
-+ sendiri. Pesannya adalah `the containerd operation failed because $reason`.
 
 % 1 1 0 0536dd4498835b2d16e8ce503b4b4601
 
-@ 0 1 0 0982d44e8aec0bbd176df78e68656684
-+ ## Varian
-
 % 1 1 0 0aba9e033fca41de17f2827a1defd94e
-
-% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
-
-@ 0 3 0 17c5dabcf166ec4616e8785a29a4a26d
-+ column  Kode
-+ column  Alasan
-+ column  Pesan
-
-% 0 1 0 03ca8ec0929e139c1e71bbee71dc727e
-
-% 0 1 0 0b57ed9c3936db5c0a894b0b75aaf25b
-
-% 0 1 0 09db8917955a267e1ab776f5df1107b1
-
-% 0 1 0 0e3dce02495bda4214e0dac5b886a9ab
-
-% 0 1 0 0b65970d01cda7ca1116c219fad6504a
-
-% 0 1 0 16b5f0a657fd18400373b503dafccd37
 
 % 1 1 0 0c540eaa5ccd38a31d9cd2edb430c306
 
-@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
-+ ## Penyelesaian
-
 % 1 1 0 0df66ffa860689ad14f93251c019b3c9
 
-@ 0 6 0 0cc18df7663529b416399e8579e85b82
+@ 0 6 0 1ab4bf2c33a549511f99ce5db7ed2c4a
 + `Rejected` adalah jawaban daemon itu sendiri: statusnya menyatakan apa yang salah pada permintaan,
 + seperti `NotFound` untuk kontainer yang tidak ada, atau `AlreadyExists` untuk kontainer yang sudah
 + ada. `Unreachable` berarti socket tidak dapat dihubungkan: periksa jalurnya, bahwa daemon sedang
@@ -62,12 +23,6 @@ jiku 2 language
 + atau lebih lama. `Interrupted` berarti panggilan dibatalkan atau kehabisan waktu sebelum balasan
 + datang.
 
-% 1 1 0 1c1ce9d81d0d6dcf066c472a1646f835
-
-@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
-+ ## Lihat juga
+% 1 1 0 04e883a430e4a29a1939886466227123
 
 % 1 1 0 03e7c823c3314de00f4f247330facaa4
-
-@ 0 1 0 08f00f965aac572914fc5e67bb394fbd
-+ - Sumber: `lib/embarcadero/src/containerd/embarcadero.Containerd.scala`

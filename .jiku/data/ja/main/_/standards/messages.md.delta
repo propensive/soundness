@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 10 0 09e45eb341693e7713d33e4369a4152b
++ column  言い回し
++ column  用途
++ column  例
++ row  *is not a valid X*  X としてのパースに失敗する値  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  パースはできるが集合に含まれない値
++ row  *could not* + 動詞  環境（ネットワーク、ファイルシステム、プロセス）の中で失敗した操作  `could not list the releases of $repository`
++ row  *cannot* + 動詞  ライブラリが構造上拒む要求  `a command cannot end with an escape character`
++ row  *has no X*  欠けている部分  `the JAR has no manifest`
++ row  *already has X*  衝突する部分
++ row  *must*  読者が入力を変えることで満たせる規則に限る  `a hexadecimal value must have an even number of digits`
+
+@ 0 13 0 1bbb5ef2e42ab185190902507fa1ac20
++ - 描画したものではなく、型付きの値を埋め込む。`m"…${path.show}…"` ではなく `m"…$path…"` である。`Path` のインスタンスがパスを文章の中でどう読ませるかを決め、パスについてのすべてのメッセージがそれに従う。
++ - メッセージに現れる型には、そのコンパニオンに `Communicable` インスタンスを与える。ふつうは `Textualizable` か `Showable` のインスタンスから導出する。呼び出し箇所で手で描画してはならない。
++ - 空であるかもしれないテキストやパディングされているかもしれないテキストは、`Text` のインスタンスによって引用符（`“ ”`）で囲まれるので、存在しない値や空白の値も目に見える。埋め込まれた `Text` の周りに自分で引用符を付けてはならない。
++ - メッセージのリストは、つなげた文字列ではなくリストである。`List[Message]` は一行に一つずつの箇条書きとして描画される。メッセージをコンマで `join` してはならない。
++ - マクロが発生させるコンパイル時の診断は、標準の接頭辞にその bolt コードを持つ（`m"${bolt.label} $message"`）。メッセージの本文はこの標準にそのまま従う。

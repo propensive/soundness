@@ -174,7 +174,7 @@ entry .Raster   an immutable raster image: pixels in a known layout, with its fo
       through `to[Jpeg]` encodes as a JPEG. It needs a `<format> is Rasterizable` in scope,
       which each format's companion supplies, so no import is needed; a raster with no form
       phantom cannot be written until `to[Format]` gives it one. The encoded form is 8-bit
-      truecolour, with alpha where both the raster's layout and the format (`Rasterizable#alpha`)
+      truecolor, with alpha where both the raster's layout and the format (`Rasterizable#alpha`)
       carry it; JPEG and BMP drop alpha, and GIF quantizes to a 256-color palette.
 
       ```scala
@@ -398,7 +398,7 @@ entry .Rasterizable   a raster image format and its codec: name, media type, dec
       `Rgba` layout. Needs a `Tactic[Raster.Error]`. `data.read[Raster in Png]` is the usual
       way to reach it; `#read` is the same for any streamable source.
   entry #encode   encodes a raster, whatever its layout, as this format's bytes
-      Every raster is rescaled to eight-bit truecolour on the way out, with alpha where the
+      Every raster is rescaled to eight-bit truecolor on the way out, with alpha where the
       format and the layout both have it. `raster.to[Png].read[Data]` is the usual way to
       reach it.
   entry #sniff   whether the data opens with this format's magic bytes
@@ -703,11 +703,11 @@ entry .Png   the PNG format: lossless, with alpha; `Raster in Png`
 
       On the JVM, `hallucination.png` decodes and encodes through `javax.imageio`. On
       Scala.js and WASI it uses its pure-Scala codec, over pneumatic's `Zlib`: decoding
-      covers every critical chunk and color type (grayscale, truecolour, palette, with and
+      covers every critical chunk and color type (grayscale, truecolor, palette, with and
       without alpha), bit depths 1 to 16 (sixteen-bit samples are reduced to their high
       byte), all five filters, `tRNS` transparency and Adam7 interlacing, and verifies each
       chunk's CRC, raising `Raster.Error` with reason `BadCrc` on a mismatch; encoding writes
-      eight-bit truecolour, with alpha when the raster's layout has it, choosing each
+      eight-bit truecolor, with alpha when the raster's layout has it, choosing each
       scanline's filter by the least sum of absolute differences. The two implementations
       agree pixel for pixel.
   refer hallucination.Rasterizable

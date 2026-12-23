@@ -20,6 +20,7 @@ detail
     import stdios.javaLangSystemStdio
     import strategies.throwUnsafely
     import temporaryDirectories.systemTemporaryDirectory
+    import surveillance.{NewFile, Modify, Delete}
 
     val directory: Path on Local = temporaryDirectory[Path on Local] / "watched"
 
@@ -42,7 +43,7 @@ detail
     together share one event stream.
 
     The library has one source set, `surveillance.core`, for the JVM, built on parasite's
-    supervised tasks and turbulence's `Relay`. Everything is exported to the `soundness`
+    supervised tasks and turbulence's `Relay`. All but the event-case aliases is exported to the `soundness`
     umbrella, with the `watchers` object mirrored as a package; its `javaBaseWatcher` given is
     imported by name, since `import watchers.*` does not import givens.
 
@@ -147,6 +148,7 @@ entry .Watch   a registration of watched paths, its events, and the `open[Watch]
 
         ```scala
         import soundness.*
+        import surveillance.{NewFile, NewDirectory, Modify, Delete}
 
         val event: Watch.Event = Watch.Event.NewFile(t"/x", t"a.txt")
 
@@ -184,6 +186,7 @@ entry .Watch   a registration of watched paths, its events, and the `open[Watch]
 
         ```scala
         import soundness.*
+        import surveillance.{NewFile, Modify}
 
         val batch = Watch.Batch(List(NewFile(t"/x", t"a"), Modify(t"/x", t"a"), NewFile(t"/x", t"b")))
         batch.paths[Path on Local]   // List(/x/a, /x/b)

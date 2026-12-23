@@ -1,9 +1,13 @@
 jiku 2 language
 
-@ 0 5 0 1868812e84eb598416b5121d3182beb3
-+ Die Garantie deckt ab, was der Typ festhält, also muss ein lazy Typ festhalten, was er noch
-+ auszuführen hat. Eine `Chain` ist eine lazy Liste, und eine Chain, die innerhalb eines Blocks mit
-+ `map` oder `filter` und einer Funktion gebaut wird, die die Capability des Blocks benutzt, hat
-+ einen Typ, der das sagt: Sie ist eine `Chain[element]^{…}` und kann den Block nicht verlassen.
-+ Eine solche Chain wird innerhalb des Blocks mit `to[List]` oder `strict` ausgewertet, und was
-+ dabei herauskommt, behält nichts zurück.
+@ 0 5 0 062f0e2acf6ba02b0fd9b59f1f801e0b
++ Separation-Checking ist für jede Bibliothek aktiviert, und die Tests und Benchmarks, die darauf
++ verzichten, nennen jeweils einen Grund, sodass die Garantie geprüft statt nur
++ dokumentiert wird. Das erlaubt es, ein Zero-Copy-Design als gewöhnliche API anzubieten statt
++ als unsichere mit beigefügter Warnung. Dieselbe Analyse lässt ein Array, einen Map-Builder oder
++ einen Graphen von seinem einzigen Besitzer an Ort und Stelle ändern: Das ist die
++ [geprüfte Veränderung](checked-mutation.md).
+
+@ 0 2 0 0127316383f36db90b6e1f90547d8bbb
++ Capture-Checking ist nicht umsonst, und die Kosten trägt
++ die Person, die den Code schreibt, nicht die, die ihn liest.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 152a818ffd679c0c0632ba4f44880742
++       Bir `Comparable` örneği kendi türünden iki değeri karşılaştırır ve `Comparison.Less`,
++       `Same` ya da `More` döndürür. Koleksiyonlar sıralamayı (`sort`, `order`), uç değer bulmayı ve
++       aralıkları sınırlamayı, kendileri için soyut olan bir öğe türü üzerinden bununla yapar; dağıtım çalışma
++       zamanında yapılır, her `<` ya da `>` noktasında statik olarak çözümlenen hypotenuse'un `Commensurable` tür sınıfından farklı olarak.

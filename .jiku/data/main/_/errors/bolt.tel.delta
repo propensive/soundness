@@ -5,15 +5,288 @@ jiku 2 release
 +       variant 2 launch
 +       variant 3 exit
 
-@ 0 1 0 109074a2378886a41cd19d3594913d64
-+       source lib/hypotenuse/src/core/hypotenuse.decimalInternal.scala
+@ 0 3 0 0aeab173758ab2fa04524b8c917bdc99
+
+@ 0 1 0 1cd9cee4ce26d5801a61377997755d24
++       summary  Unrecognized pattern type
+
+@ 0 1 0 074d829e35861ed3164e2c6f5a10b9c0
++       summary  Unrecognized `Unapply`
+
+@ 1 0 0 0dcdfdcde1294f721357a463670ebe08
++       variant 1 unparseable
++       variant 2 out-of-range
+
+@ 1 0 0 1412314d9e1ce2660580c4a736c30920
++       variant 1 unknown-reference
+
+% 0 1 0 1b7564803c6cb31b04e92cd33242afbe
+
+@ 1 0 0 08c084dc045ba8f0118adb355f3fa0c5
++       variant 1 division-by-zero
++       variant 2 overflow
+
+@ 1 0 0 0bf587a78342136c0112208ba8c1b420
++       variant 1 base-range
++       variant 2 duplicate-index
++       variant 3 invalid-index
++       variant 4 too-short
+
+@ 1 0 0 1484151c52e15e5519056120fa57f928
++       variant 1 not-found
 
 @ 1 0 0 00b3d8e5cd8050df1adae7a3feac47d8
 +     error 1 locale
 +       symbol Locale.Error
 +       source lib/cosmopolite/src/core/cosmopolite.Locale.scala
 
+@ 0 3 0 024dd0fec34c7b8e04a5db39a5545b9a
+
+@ 1 0 0 0b44a0f678d8de3103baf6a693f37f7c
++       variant 1 invalid-character
++       variant 2 bad-country-code
++       variant 3 wrong-length
++       variant 4 luhn-check
+
+@ 1 0 0 15e8bef042959a081427578df93049cc
++       variant 1 syntax
++       variant 2 unsupported
++       variant 3 duplicate
+
+@ 1 0 0 1392356edd9abb161246c8cdbc111af3
++       variant 1 syntax
++       variant 2 unsupported
++       variant 3 duplicate
+
+@ 1 0 0 1d5eb3ee02ca3cc31843b7f8c1f6eb05
++       variant 1 syntax
++       variant 2 unsupported
++       variant 3 duplicate
++       variant 4 unresolved
+
+@ 1 0 0 02d419dd9794fa390bb56839d37ba265
++       variant 1 syntax
++       variant 2 unsupported
+
+@ 1 0 0 0a9312859425735a04d7b17ce01203c5
++       variant 1 invalid-char
++       variant 2 invalid-start
++       variant 3 empty-name
++       variant 4 java-keyword
+
+@ 0 1 0 1e99b7661937b2a70db86c20db586cb6
++       summary  Name fails rule validation at compiletime
+
+@ 1 0 0 199b1f01b0142619054ebedbb66df89f
++       variant 1 root-parent
++       variant 2 invalid-root
++       variant 3 different-roots
++       variant 4 invalid-name
+
+@ 1 0 0 1682b89da6110ba419d4a01088bb713f
++       variant 1 format
++       variant 2 invalid
++       variant 3 unknown
++       variant 4 gap
+
+@ 1 0 0 0b075333feb77abc097522ab08ac6fc7
++       variant 9 bad-number
++       variant 10 unknown-rules
+
+@ 1 0 0 0aef8d1c775c7bc5155c1b36aa2bc070
++       variant 1 bad-format
++       variant 2 bad-number
++       variant 3 bad-time
+
+@ 1 0 0 120b4f1bbf28e48c19a0216630d41ee3
++       variant 1 not-one-slash
++       variant 2 missing-param
++       variant 3 invalid-group
++       variant 4 invalid-char
++       variant 5 invalid-suffix
+
+@ 1 0 0 0807d464ca9c2a4910ee921a07fd560f
++       variant 1 expected
++       variant 2 stream-continues
++       variant 3 bad-boundary-ending
++       variant 4 media-type
++       variant 5 bad-disposition
++       variant 6 truncated
++       variant 7 no-boundary
+
+@ 2 0 0 10ca25e08c416e8b00090aa959923ac7
++       variant 1 unavailable
++       variant 2 unsupported-configuration
++       variant 3 closed
+
+@ 1 0 0 16d67e59098a8a6105827729738848a8
++       variant 1 misplaced-quote
++       variant 2 absent
++       variant 3 unparseable
+
+@ 1 0 0 165b709bc5fedf290ca1fc7766a6ee4e
++       variant 1 missing
+
+@ 2 0 0 0de71b82d94bc22a1df88b5a01890e5c
++       retired
+
+@ 0 1 0 040409e1b041509b137cb24566e9447c
+
+@ 1 1 0 028dcfcd889c7db2155fb5fe739d70d2
++       summary `Classfile.Error`
+
+@ 1 1 0 0d2049dc60abe9ec1ae1648202770534
++       summary `Bytecode.Error`
+
+@ 1 0 0 1b676eac22e00d4f1e79b041844d73e9
++       variant 11 truncated-table
+
+@ 1 0 0 00086aa2c470dfa007965335c8dbf687
++       variant 14 bad-compression
+
+@ 1 0 0 1a028dacb5515a630b167edd66579b8e
++       variant 1 bad-format
++       variant 2 empty-identifier
++       variant 3 leading-zero
++       variant 4 invalid-character
++       variant 5 negative
+
+@ 1 0 0 1319100a0c4eb6c11e2b9354db85f81c
++       variant 1 limit-exceeded
++       variant 2 nonexistent
++       variant 3 not-directory
++       variant 4 permission-denied
+
+@ 2 0 0 080e314ccdf9c3790f98a2f5d93d38d3
++       variant 1 wrong-group-count
++       variant 2 wrong-group-length
++       variant 3 not-hex
+
+@ 1 0 0 11c499030f0db36b1bfda88058916af2
++       variant 1 expected
++       variant 2 bad-hostname
++       variant 3 bad-ipv6
+
+@ 1 0 0 1295000b4148523713d0fe5699ee1950
++       variant 1 long-dns-label
++       variant 2 long-hostname
++       variant 3 invalid-char
++       variant 4 empty-dns-label
++       variant 5 initial-dash
+
+@ 1 0 0 09613106815a975905aa4c62737ea26b
++       variant 1 port-in-use
++       variant 2 permission-denied
++       variant 3 address-unavailable
++       variant 4 unsupported
+
+@ 1 0 0 1d110286bade22c71c1a559302cdd809
++       variant 1 accept
++       variant 2 transmit
++       variant 3 close
++       variant 4 handshake
++       variant 5 timeout
++       variant 6 connect
++       variant 7 refused
++       variant 8 dns
++       variant 9 unsupported
+
+@ 1 0 0 0c98fd7edbb4b1e2075c1a3bf6bcbdcf
++       variant 1 join
++       variant 2 no-interface
+
+@ 2 0 0 05912da5cd5804181c65b0496fde05ac
++       variant 1 expectation
++       variant 2 status
+
+@ 1 0 0 04354a360e91db341d1fc96d70dc7061
++       variant 1 dns
++       variant 2 refused
++       variant 3 ssl
++       variant 4 timeout
++       variant 5 unknown
+
+@ 1 0 0 0a4e6480279ae4f211c6f791cc2a7971
++       variant 1 begin-missing
++       variant 2 end-missing
++       variant 3 bad-base64
++       variant 4 empty-file
+
+@ 1 0 0 1687c6001c497830050e8789d610a172
++       variant 1 bad-padding
++       variant 2 illegal-block-size
++       variant 3 invalid-key
++       variant 4 invalid-algorithm
++       variant 5 io-failure
++       variant 6 bad-tag
++       variant 7 bad-wrap
+
+@ 2 0 0 163f2e1bf9c6b33f10ae275caa518b7c
++       variant 1 unknown-algorithm
++       variant 2 bad-public-key
++       variant 3 bad-serial-number
++       variant 4 bad-validity
+
+@ 1 0 0 0060c0329426d5890905ef5f25e242af
++       variant 1 malformed
++       variant 2 mismatch
++       variant 3 encrypted
++       variant 4 unsupported
++       variant 5 public-key-absent
+
+@ 1 0 0 04a42a86c71ed72b07c5ac1c6cde13a9
++       variant 1 malformed
++       variant 2 mismatch
++       variant 3 unsupported
+
+@ 1 0 0 14471a5fc7f31db912a2375bf4926cfa
++       variant 1 out-of-range
++       variant 2 not-type
++       variant 3 absent
+
+@ 1 0 0 17cc31aad7d174a414097309f1479ab0
++       variant 1 unknown-document retired
++       variant 2 expected-hash
++       variant 3 expected-slash
++       variant 4 bad-escape
+
+@ 0 1 0 0e5f582d2d04e2141fbebffc0d13255d
++       summary `Pane.Error`
+
+@ 1 0 0 18ef6b5eaa204fb91305063581526b2c
++       variant 1 shell-not-installed
++       variant 2 session-died
++       variant 3 exec-failed
++       variant 4 unrendered
++       variant 5 not-ready
++       variant 6 unconfigured
+
+@ 1 0 0 14897786577ecac8008837e1f82cb045
++       variant 1 environment
++       variant 2 io
+
+@ 1 0 0 0ab5a0768a6027b41482bffdf3073195
++       variant 18 missing-page
+
+@ 1 0 0 026354f9baa1e99a140e2f1a904d0a80
++       variant 1 short-read
++       variant 2 missing-line-feed
++       variant 3 malformed-length
++       variant 4 unknown-header
+
+@ 1 0 0 15e7e2ebdd229d210af9c61d3f2ad6a9
++       variant 1 malformed-field
++       variant 2 unknown-field
++       variant 3 bad-retry-value
++       variant 4 capacity-exceeded
+
+@ 1 0 0 10f7a606cf7878db04b93f2626a49a39
++       variant 1 unknown-method
++       variant 2 failed
++       variant 3 abandoned
+
 @ 2 0 0 14805a853f48a06a131819c2d477f974
++       variant 10 malformed-digest
 +     error 2 containerd
 +       symbol Containerd.Error
 +       source lib/embarcadero/src/containerd/embarcadero.Containerd.scala
@@ -22,3 +295,223 @@ jiku 2 release
 +       variant 3 interrupted
 +       variant 4 malformed
 +       variant 5 unreachable
+
+@ 0 8 0 17f2d3cacda65d1b003bef93ba66c4e9
+
+@ 0 1 0 16d6c0d6ebd1e22f0b694a08ff1cf083
++       summary `Lsp.Error`
+
+@ 1 0 0 185962efbe83ee580fef6cf01353d753
++       variant 11 unstarted
+
+@ 1 0 0 0b0a5d32659475261f750b51822aee5a
++       variant 11 truncated
+
+@ 1 0 0 008e42ab75f5aacf108b8fd3f40ac8ae
++       variant 7 misconfigured
++       variant 8 identity
+
+@ 1 0 0 0458f6f74b9ef3781a292c391b87f4cb
++       variant 501 nesting-limit-exceeded
+
+@ 0 3 0 0bff9f2ae86a1e0e0657cba8b07493ad
++       variant 3 flag-already-set
++       variant 4 tabulation-overflow
++       variant 5 write-unsupported
+
+@ 2 0 0 12d18896f777ad1f08873f81cee9ea2e
++       variant 1 malformed-signature
++       variant 2 component-length
++       variant 3 wrong-schema
++       variant 4 malformed
++       variant 5 unread
+
+@ 2 0 0 0bed064ba56b21190e91810072a8bb63
++       variant 1 inline-struct
++       variant 2 inline-scalar
+
+@ 1 0 0 13206d247ae557300109b0aa3e5af7c4
++       variant 1 absent
++       variant 2 not-sigil
+
+@ 1 0 0 139e82d33ca6321212687938fe407ab2
++       variant 1 bad-magic
++       variant 2 unsupported-version
++       variant 3 reserved-set
++       variant 4 bad-length
++       variant 5 bad-directory
++       variant 6 extents-overlap
++       variant 7 digest-mismatch
++       variant 8 bad-signature
++       variant 9 schema-undecodable
++       variant 10 signature-mismatch
++       variant 11 schema-unlayoutable
++       variant 12 bad-table-directory
++       variant 13 bad-root-table
++       variant 14 bad-ref
++       variant 15 bad-record-index
++       variant 16 row-revisited
++       variant 17 bad-tag
++       variant 18 bad-utf8
++       variant 19 codec-unresolved
++       variant 20 codec-decode-failed
++       variant 21 codec-noncanonical
++       variant 22 width-mismatch
++       variant 23 bad-index
++       variant 24 bad-tree
++       variant 25 index-disagrees
++       variant 26 nonzero-padding
++       variant 27 value-hash-mismatch
++       variant 28 invalid-state
++       variant 29 dirty
++       variant 30 bad-row-header
++       variant 31 nesting-limit-exceeded
++       variant 32 unencodable
++       variant 33 oversized
++       variant 34 unindexed
++       variant 35 unknown
++       variant 36 inapplicable
++       variant 37 absent
++       variant 38 unwritable
++       variant 39 mismatched
+
+@ 1 0 0 048186948243cbf114a0b2dfba0cfb18
++       variant 1 serialization
++       variant 2 deserialization
++       variant 3 unknown
++       variant 4 staging
++       variant 5 invocation
+
+@ 1 0 0 0c305ce88d1b80001f6721e832bf090c
++       variant 1 truncated
++       variant 2 oversized
++       variant 3 trailing
++       variant 4 negative
+
+@ 1 0 0 0b5521892a284f9500fb344d37f5810a
++       variant 1 malformed
++       variant 2 unexpected
++       variant 3 no-common-algorithm
++       variant 4 host-key-rejected
++       variant 5 bad-signature
++       variant 6 disconnected
++       variant 7 closed-connection
++       variant 8 integrity
++       variant 9 service-refused
++       variant 10 unauthenticated
++       variant 11 agent
++       variant 12 channel-refused
++       variant 13 request-refused
++       variant 14 unreachable
+
+@ 1 0 0 176be3c6fce6e82307d65a7a293b5dfe
++       variant 35 busy
+
+@ 1 0 0 02804fa33d0b8d0e18ddd74b63529297
++       variant 1 unknown-method
++       variant 2 unknown-resource
++       variant 3 missing-parameter
+
+@ 1 0 0 1d44a3911b4a9d9b10def5d845a08658
++       variant 1 parse
++       variant 2 invalid-request
++       variant 3 method-not-found
++       variant 4 invalid-params
++       variant 5 internal
++       variant 6 auth-required
++       variant 7 incompatible
+
+@ 1 0 0 0e9bf29c34b155b312485d0b4cc70d29
++       variant 1 unreachable
++       variant 2 unauthorized
++       variant 3 invalid
++       variant 4 not-found
++       variant 5 too-large
++       variant 6 rate-limited
++       variant 7 overloaded
++       variant 8 malformed
++       variant 9 interrupted
++       variant 10 tool-loop-exceeded
++       variant 11 provider
+
+@ 2 0 0 1fb2058835d5dd48058fe39da5defe8f
++       variant 2 untextual
++       variant 3 absent
++       variant 4 absent-product
++       variant 5 absent-variant
+
+@ 1 0 0 0923ff1835fa156f0c2c11334c91bac5
++       variant 7 empty
++       variant 8 missing
+
+@ 1 0 0 04b89cf82f10e1e817a58a7011aace38
++       variant 1 unknown-function
++       variant 2 bad-arity
++       variant 3 unbound-variable
++       variant 4 not-node-set
++       variant 5 unsupported
++       variant 6 unresolved
+
+@ 1 0 0 020a0787dc663d8b0bdbfd8ba2c5c48b
++       variant 4 malformed-length
++       variant 5 mismatched-units
++       variant 6 malformed-view-box
+
+@ 1 0 0 09485d199f28a82c09f3004802b39829
++       variant 1 unknown-document retired
+
+@ 1 1 0 0b7e7d72a5cbd45b1d24b10f92403cde
++       variant 2 violation
+
+@ 1 0 0 0b620b74441059f31384039f573fb608
++       variant 12 corrupt-entry
+
+@ 1 0 0 014120783f1ea98315342463837fb1dc
++       variant 1 failed
++       variant 3 no-entry-point
++       variant 4 many-entry-points
++       variant 5 no-path
++       variant 6 ambiguous-path
++       variant 7 inapplicable-setting
++       variant 8 duplicate-edge
++       variant 9 cyclic-toolchain
++       variant 10 unexpected-input
++       variant 11 compilation-failed
++       variant 12 missing-setting
++       variant 13 packaging
++       variant 14 compiler-crash
++       variant 15 compiler-unusable
+
+@ 1 0 0 0cf83ea14e48808f154a2f888d4e9b42
++       variant 1 inspection-failed
++       variant 2 unencodable
++       variant 3 duplicate-key
+
+@ 0 1 0 1ef3cc22eeabbf5a10dabcca369477a9
++       summary `Debugger.Error`
+
+@ 1 0 0 1a83072377488bcc07eb9254c4e0b63c
++       variant 10 invalid-thread
++       variant 11 invalid-thread-group
++       variant 13 thread-not-suspended
++       variant 14 thread-suspended
++       variant 20 invalid-object
++       variant 21 invalid-class
++       variant 22 class-not-prepared
++       variant 23 invalid-method
++       variant 24 invalid-location
++       variant 25 invalid-field
++       variant 30 invalid-frame
++       variant 31 no-more-frames
++       variant 32 opaque-frame
++       variant 34 type-mismatch
++       variant 35 invalid-slot
++       variant 41 not-found
++       variant 99 not-implemented
++       variant 100 null-pointer
++       variant 101 absent-information
++       variant 102 invalid-event-type
++       variant 103 illegal-argument
++       variant 112 vm-dead
++       variant 113 internal
++       variant 502 already-invoking

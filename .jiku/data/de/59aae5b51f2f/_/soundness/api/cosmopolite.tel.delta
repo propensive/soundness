@@ -1,0 +1,155 @@
+jiku 2 language
+
+@ 0 7 0 0896aab95af56251055f0ac433530da2
++     _Cosmopolite_ legt die Übersetzungen eines Programms in seinen Code und die Menge der Sprachen
++     in den Typ. Jede Sprache — `en`, `fr`, `de` und die übrigen, namentlich aus `languages`
++     importiert — ist ein Wert, der eine Übersetzung in einen einsprachigen `Polyglot` hebt;
++     Alternativen werden mit `|` kombiniert, und der kombinierte Typ ist der Schnitt der
++     bereitgestellten Sprachen, sodass ein `Polyglot[Text, en & fr]` einen englischen und einen
++     französischen Text hat. Zum Lesen eines solchen Werts ist ein `Locale` einer Sprache nötig, die
++     er trägt, und eine Übersetzungsmenge, der eine benötigte Sprache fehlt, ergibt einen
++     Kompilierfehler statt eines Rückfalls zur Laufzeit vor genau dem einen Benutzer, der diese
++     Sprache gewählt hat.
+
+% 0 1 0 08726bd2ae0e5f3e08574bc0ba5db2f9
+
+@ 0 5 0 1c91e3f68e70302a0d8cc6347487158a
++     Ein `Locale` kommt meist zur Laufzeit an, aus einem Header oder einer Einstellung: Ein
++     Sprachcode wird zu einem `Locale` derjenigen Sprachen dekodiert, die das Programm unterstützt,
++     und ein Code, der keine von ihnen nennt, ist ein `Locale.Error`. Ein `Polyglot` kann jeden Typ
++     tragen, nicht nur Text — ein Datumsformat, eine Währungskonvention, eine ganze Seite.
+
+@ 0 6 0 1833f882d48d54c80e6f38bc533e5427
++     Jede Sprache hat außerdem eine Sortierreihenfolge, ihre `Collatable`-Instanz, nach CLDR:
++     Polnisch und Spanisch passen die Unicode-Kollation an (ó nach o, ñ nach n), während jede andere
++     Sprache die Wurzeltabelle verwendet. Das Given `localeCollation` auf oberster Ebene macht aus
++     dem `Locale` im Geltungsbereich die `Collation`, die der Textvergleich von gossamer verwendet;
++     als Given auf oberster Ebene wird es namentlich importiert (`import soundness.localeCollation`),
++     zusammen mit `soundness.collationComparable`, um `Text` nach einer Kollation zu ordnen.
+
+% 0 1 0 0ee57cc65a7cec3817e2e6c55500f64a
+
+% 0 1 0 06f964e808b58a5e17c9788e4e53bbff
+
+@ 0 4 0 0bda720f44002ac10261909b85e1a319
++       `Language` ist der Typ jeder Sprache in `languages`. Jede hat einen zweibuchstabigen `#code`,
++       ihren `#name` auf Englisch und einen Typ-Member `#Code`, der den Typ benennt, der für sie
++       steht (den gleichnamigen Typ), sodass `en.Code` gleich `en` ist. Wird eine Sprache auf einen
++       Wert angewendet, entsteht der `Polyglot`, der diesen Wert in dieser Sprache trägt:
+
+% 4 1 0 0795c472389380100456f365b157a642
+
+@ 0 4 0 0248aa6009171b1409360113b1adc8dd
++       Die Übersetzung ist eine Kontextfunktion eines `Locale` der Sprache, sodass Code, der sie
++       berechnet — Sortieren, Formatieren —, das Locale dieser Sprache sieht, welches Locale der
++       Aufrufer auch hat. Eine neue Sprache ist ein Objekt, das `Language(code, name)` mit einem
++       `type Code` und einer `collation` erweitert, neben einem gleichnamigen Typ, der für sie steht.
+
+@ 0 1 0 0af65d541813abbf1f587386d6b12a18
+
+@ 0 8 0 0ace32adc6e8cf7410738cb43621504b
++   entry #code   der ISO-639-1-Code der Sprache, etwa `t"fr"`
++   entry #name   der Name der Sprache auf Englisch, etwa `t"French"`
++   entry #Code   der Typ, der für diese Sprache steht, etwa `fr`
++   entry #collation   wie die Sprache Text sortiert
++   entry #apply   eine Übersetzung in dieser Sprache, als einsprachiger `Polyglot`
++       `fr(t"Bonjour")` ist ein `Polyglot[Text, fr]`. Das Argument wird mit einem `Locale` dieser
++       Sprache im Geltungsbereich ausgewertet, sodass eine Übersetzung, die Text sortiert oder
++       formatiert, dies in ihrer eigenen Sprache tut.
+
+% 4 1 0 130ddeb72c3221bc0c176785d1989d8a
+
+% 4 1 0 01d6111f70db3f271c9ad03488ee442b
+
+% 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
+
+@ 0 18 0 006181bf6ccade731e48a8514e41acfa
++   entry .encodable   schreibt ein Locale als Code seiner Sprache, etwa `t"fr"`
++   entry .inspectable   eine Debug-Darstellung eines Locales, als `Locale(fr)`
++       Die Konstruktorform, damit sie nicht mit dem bloßen Code verwechselt wird, den `.encodable`
++       schreibt.
++   entry .decodable   liest ein Locale einer beliebigen Menge von Sprachen aus einem Sprachcode
++       Dekodiert zu einem `Locale` beliebiger Sprachen, jede geschrieben als ein Typ in `languages`
++       oder als ein beliebiger Typ, neben dem eine gleichnamige Sprache steht; die Sprachen werden
++       beim Kompilieren des Codes aus dem Typ ermittelt. Der Text wird in beliebiger Groß- und
++       Kleinschreibung und unter Ignorieren eines Regions-Subtags gelesen, sodass `t"FR"`, `t"fr-CA"`
++       und `t"fr_CA"` alle Französisch sind. Ein Code, der keine der Sprachen ist, löst einen
++       `Locale.Error` aus, sodass das Dekodieren eine `Tactic` dafür benötigt.
++   entry .decoder   der Decoder für eine erste Sprache und eine Liste weiterer
++       Das, was `.decodable` bildet, aus den Sprachen, die es im Typ findet. Ein Code, der keine von
++       ihnen ist, wird als `Locale.Error` ausgelöst und dann als die erste gelesen.
++   entry .Error   der Text nennt eine Sprache, die nicht zu den unterstützten gehört
++       Wird ausgelöst, wenn ein `Locale` aus einem Sprachcode dekodiert wird, der keine der Sprachen
++       in seinem Typ ist. Seine Meldung nennt den Code und die Codes, die unterstützt werden.
++     entry #code   der Sprachcode, der gelesen wurde
++     entry #supported   die Codes der Sprachen, die das Locale sein darf
++   entry #language   die Sprache, die dieses Locale spricht
+
+@ 0 5 0 1e60748e7ac79a17050297587dab66de
++       `pl is Collatable` stellt die `Collation` bereit, nach der polnischer Text sortiert wird; das
++       Subjekt ist der Typ, der für die Sprache steht. Die Instanzen liegen in `languages` und damit
++       im impliziten Geltungsbereich: Polnisch und Spanisch haben ihre eigene, und jede andere
++       Sprache hat die der Wurzelkollation. Eine Sprache wird mit ihrer Instanz gebildet, und
++       `localeCollation` liefert die Kollation der Sprache des `Locale` im Geltungsbereich.
+
+@ 0 2 0 031fffee4730c1831b7ee7aacdf748e4
++   entry .apply   die Sortierreihenfolge einer Sprache, aus einer Kollation
++   entry .root   die Sortierreihenfolge der Wurzelkollation, für eine Sprache ohne eigene
+
+@ 0 1 0 0dc3dc28c18259190fa16e67273b9afe
++ entry .languages   jede Sprache, die einen zweibuchstabigen Code hat, jeweils ein Wert und ein Typ
+
+@ 0 5 0 1708de7b1280edff0287c2891b79e65d
++       Die 184 Sprachen, die einen zweibuchstabigen Code in der IANA Language Subtag Registry haben,
++       aus der die Sprach-Tags von BCP 47 gebildet werden; ein Code, den die Registry als veraltet
++       markiert, wird ausgelassen. Jede ist ein Wert, eine `Language` mit ihrem `code` und ihrem
++       `name` auf Englisch, und ein gleichnamiger Typ, der im Typ eines `Polyglot` oder eines
++       `Locale` für die Sprache steht.
+
+@ 0 3 0 1a98e0823f63a42715258ce985de9569
++       Eine Sprache wird namentlich importiert. Viele der Codes sind Wörter, die anderswo verwendet
++       werden — `is`, `as`, `to`, `or` —, sodass `import languages.*` sie verdecken würde, und eine
++       solche Sprache wird unter einem anderen Namen importiert:
+
+% 0 4 0 0c767b4667f02d26166ff01270d7e98e
+
+% 0 2 0 1550c938eab3213c15574c1b15a9016e
+
+@ 0 24 0 0c731661f5d5aade08099898201e708e
++       cy.name   // t"Welsh"
++       ```
++   refer cosmopolite.Language
++   entry .collatable   die Unicode-Wurzelkollation, für eine Sprache ohne eigene Sortierreihenfolge
++   entry .esCollatable   spanische Kollation: die von CLDR, mit ñ als Buchstabe zwischen n und o
++   entry .plCollatable   polnische Kollation: die von CLDR, mit neun akzentuierten Buchstaben nach ihren Grundbuchstaben sortiert
++   entry .en   Englisch, die Sprache mit dem Code `en`, und der Typ, der für sie steht
++       Englisch sortiert nach der Unicode-Wurzelkollation, die akzentuierte Buchstaben bei ihren
++       Grundbuchstaben hält (`cafe < café < caff`, `año < anzuelo`).
++   entry .fr   Französisch, die Sprache mit dem Code `fr`, und der Typ, der für sie steht
++       Französisch sortiert nach der Unicode-Wurzelkollation mit vorwärts gewerteten sekundären
++       Akzenten (`cote < coté < côte < côté`), wie das `fr` von CLDR; die rückwärts gewerteten
++       Akzente des traditionellen, heute kanadischen Französisch werden nicht verwendet.
++   entry .de   Deutsch, die Sprache mit dem Code `de`, und der Typ, der für sie steht
++       Deutsch sortiert nach der Unicode-Wurzelkollation, in der sich Umlaute nur auf der sekundären
++       Ebene von ihren Grundbuchstaben unterscheiden (`ab < äb`, `äa < ab`), wie das Standarddeutsch
++       von CLDR; die DIN-Telefonbuchsortierung wird nicht bereitgestellt.
++   entry .es   Spanisch, die Sprache mit dem Code `es`, und der Typ, der für sie steht
++       Spanisch sortiert ñ als eigenen Buchstaben zwischen n und o, sodass `ano < anzuelo < año`
++       gilt, mit Ñ als tertiärer Variante (Groß- und Kleinschreibung) von ñ.
++   entry .pl   Polnisch, die Sprache mit dem Code `pl`, und der Typ, der für sie steht
++       Polnisch sortiert seine neun akzentuierten Buchstaben — ą ć ę ł ń ó ś ź ż — als eigenständige
++       Buchstaben, jeden nach seinem Grundbuchstaben, mit ż nach ź (`z < ź < ż`) und jedem
++       Großbuchstaben als tertiärer Variante seines Kleinbuchstabens.
+
+% 1 1 0 17275211919cd18600ac2d153b51bd1d
+
+@ 0 7 0 0bf4c95fa82edee61d19d8ae278c2075
++ entry .localeCollation   die `Collation` der Sprache des `Locale` im Geltungsbereich, zum Sortieren und Vergleichen von Text
++     Ein Given auf oberster Ebene, das ein `Locale[L]` benötigt: Es stellt die `Collation` der
++     Sprache bereit, die das Locale hält, welche seiner Sprachen das auch ist, und diese verwendet
++     die Textordnung von gossamer, sodass `sort`, `<` und `minimum` auf `Text` der Sprache des
++     Locales folgen. Es steht auf Paketebene, weil keines der beiden Begleitobjekte es aufnehmen kann
++     — `Collation` gehört zu gossamer, die Sprachen zu cosmopolite —, daher muss es namentlich
++     importiert werden, `import soundness.localeCollation`, neben `soundness.collationComparable`.
+
+% 1 1 0 11a1f079913fba4a09109b1a551dcd6f

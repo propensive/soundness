@@ -1,13 +1,13 @@
 jiku 2 language
 
-@ 0 5 0 0e8d0048e9cd190e0a0fa63f3e8cebb9
+@ 0 5 0 1de0b3da2d0c4567015b739e410bd99d
 +     Pustaka ini adalah satu set sumber, `contingency.core`, yang dibangun di atas `fulminate`
 +     (untuk `Error`, `Message` dan `Diagnostics`) dan `vacuous` (untuk `Optional`), dan
-+     dikompilasi untuk JVM, Scala.js dan Scala Native sekaligus. Semuanya kecuali `raising` dan
-+     `Tactic.Fatal` diekspor ke payung `soundness`, dan `strategies` bergabung dengan paket payung
++     dikompilasi untuk JVM, Scala.js dan Scala Native sekaligus. Semuanya kecuali `raising`
++     diekspor ke payung `soundness`, dan `strategies` bergabung dengan paket payung
 +     yang bernama sama.
 
-@ 0 6 0 1f2bb69661e0a8fe0936b39957c087f7
+@ 0 6 0 09d6b388b29bc84e1a95d31cb8e37285
 +       Sebuah `Tactic[error]` adalah `Emit[error]` yang juga dapat melakukan `abort`: keluar
 +       secara tidak normal dengan mengganti nilai. `success raises error` adalah
 +       `Tactic[error]^ ?=> success`, sehingga setiap metode yang dapat gagal menerima taktik
@@ -16,312 +16,20 @@ jiku 2 language
 +       melempar, `Tactic.Optional` keluar dari `safely` dengan `Unset`, `AccrueTactic` memasukkan
 +       galat ke dalam akumulasi dan melanjutkan.
 
-@ 0 5 0 0a1980aac96bbdf8195cf65639d75bfc
-+       Tipe ini kontravarian dalam `error`, dan itulah yang memungkinkan `Tactic.Throw[Hazard]`
-+       ambien memenuhi `Tactic[PortError]`. Taktik jarang dibangun dengan tangan: handler
-+       (`safely`, `attempt`, `recover`…) dan given `strategies` menyediakannya, dan
-+       `summon[Tactic[PortError]]` menjangkau taktik dalam cakupan, seperti yang dilakukan badan
-+       metode ketika memanggil `#tolerate`.
-
-@ 0 29 0 12cacd28f957dd4e1e8afcecc79c2ef7
-+   entry #abort   melaporkan galat dan tidak kembali
-+       Jalan keluar yang mengganti nilai. Di bawah taktik gagal-cepat, galat langsung lolos; di
-+       bawah taktik akumulatif, galat dimasukkan dan cakupan agregasi yang melingkupinya
-+       diserahkan; di bawah `Tactic.Venture`, hanya venture itu yang ditinggalkan.
-+   entry #certify   titik flush sebuah cakupan agregasi: menyerahkannya jika ada sesuatu yang tercatat
-+       Jika taktiknya `#tainted`, `certify` tidak kembali — cakupan lolos dengan galat-galat yang
-+       terakumulasi; jika tidak, ia tidak melakukan apa pun. Pada setiap taktik gagal-cepat ia
-+       selalu tidak melakukan apa pun, karena galat yang tercatat pasti sudah lolos. `guard`
-+       memanggilnya untuk melewati sebuah blok di bawah taktik yang ternoda, dan
-+       `certify[error]()` tingkat paket memanggilnya pada taktik dalam cakupan.
-+   entry #tainted   apakah ada galat yang telah dicatat dalam cakupan agregasi taktik ini
-+       Bernilai `false` dengan jujur pada setiap taktik gagal-cepat, tempat `record` tidak pernah
-+       kembali, dan diteruskan melalui `#contramap`, sehingga noda melintasi batas pustaka yang
-+       di-`mitigate`: sebuah `guard` di dalam pustaka dilewati ketika cakupan pemanggil sudah
-+       ternoda.
-+   entry #tolerate   menjalankan sebuah blok dan membuang apa pun yang dimunculkannya: nilainya, atau `Unset`
-+       Hasil blok, atau `Unset` setelah sebuah galat tercatat atau blok membatalkan — di dalam
-+       taktik ambien, bukan di bawah taktik baru seperti yang akan dipasang oleh `safely`.
-+       Bawaannya menangkap pelarian yang dilakukan taktik gagal-cepat; taktik akumulatif
-+       (`AccrueTactic`, `Tactic.Track`, `Tactic.Venture`) juga mengembalikan akumulasinya ke keadaan
-+       sebelum blok, sehingga kesalahan yang ditoleransi tidak meninggalkan jejak. Inilah tuas
-+       bagi codec yang mendekode field opsional secara longgar: dekoder field itu terikat pada
-+       taktik ambien ketika di-resolve, sehingga taktik adalah satu-satunya tempat kesalahannya
-+       dapat dicegat.
-+   entry #contramap   taktik untuk tipe galat lain, dengan menerjemahkan setiap galat menjadi galat ini
-+       `tactic.contramap(lambda)` adalah `Tactic[error2]^{tactic}` yang `record`, `abort`,
-+       `certify`, `tainted` dan `tolerate`-nya semuanya diteruskan ke `tactic`, dengan setiap galat
-+       dilewatkan melalui `lambda` terlebih dahulu. Lambda itu adalah fungsi `->` yang murni:
-+       kapabilitas yang dibagi hanya boleh mempertahankan kapabilitas yang dibagi dan nilai murni,
-+       dan pengubah galat tidak punya urusan menangkap hal lain. `strategies.mitigation` dan
-+       `mitigate` dibangun di atasnya.
-
-@ 2 1 0 1f804189a0387bc40a67803bcfbed939
-+   entry .Track   taktik yang disuntikkan `track` dan `validate`: mendaftarkan setiap galat pada foci lalu berlanjut
-
-% 3 1 0 030a93c4cf6cf48a0a5021432dd54260
-
-@ 4 12 0 0a58539ef7b76c0618cc07af2edc99f8
-+         Sebuah `Tactic[error]` atas label `boundary`, akumulasi awal, dan `Foci` tempat mendaftar,
-+         beserta `Diagnostics` yang dipakainya untuk membangun galat. `record` mendaftarkan galat
-+         lalu kembali; `abort` mendaftarkannya lalu keluar dari blok; `certify` keluar jika foci
-+         tercemar; `tolerate` memangkas foci kembali ke keadaan sebelum bloknya.
-+     entry #diagnostics   `Diagnostics` yang dipakai untuk membangun galat
-+     entry #record   mendaftarkan galat pada foci lalu kembali
-+     entry #finish   no-op, dipertahankan demi bentuk taktik
-+     entry #certify   keluar dari blok yang dilacak jika ada galat yang telah didaftarkan
-+     entry #tainted   apakah foci menyimpan galat
-+     entry #tolerate   nilai sebuah blok, atau `Unset` dengan galat yang didaftarkannya dibuang dari foci
-+     entry #abort   mendaftarkan galat lalu keluar dari blok yang dilacak
-
-@ 17 1 0 1ab0615fb383b6d31774b50d5d45eaef
-+   entry .Venture   taktik yang disisipkan `venture`: mencatat ke cakupan ambien, hanya membatalkan venture
-
-% 18 1 0 131e34a5c360d1e71084270df069226b
-
-@ 19 16 0 18ba4391c33ac59d1ed7c218f6a947ba
-+         Sebuah `Tactic[error]` dan `Guard` atas taktik ambien dan label `boundary` milik venture.
-+         `record` menghitung galat dan meneruskannya ke taktik ambien; `abort` melakukan hal yang
-+         sama lalu keluar dari venture dengan `Venture.failed`; `certify` menggagalkan venture jika
-+         venture itu telah mencatat sesuatu; `tolerate` mendelegasikan ke `tolerate` milik taktik
-+         ambien dan memulihkan hitungan milik venture sendiri; `escape` menggagalkan venture. Di
-+         bawah taktik ambien fail-fast, `record` yang diteruskan tidak pernah kembali.
-+     entry #diagnostics   `Diagnostics` milik taktik ambien
-+     entry #failed   apakah sebuah galat dicatat selama evaluasi venture ini
-+         Berbeda dari `tainted`, yang juga mencerminkan cakupan ambien: kegagalan venture
-+         sebelumnya tidak boleh menggagalkan venture ini.
-+     entry #tainted   apakah venture ini, atau cakupan ambien, telah mencatat galat
-+     entry #record   menghitung galat dan meneruskannya ke taktik ambien
-+     entry #abort   menghitung dan meneruskan galat, lalu meninggalkan venture
-+     entry #certify   meninggalkan venture jika venture itu telah mencatat sesuatu
-+     entry #tolerate   `tolerate` milik taktik ambien, dengan hitungan venture ini dipulihkan sesudahnya
-+     entry #escape   meninggalkan venture, tanpa mencatat apa pun lagi
-
-@ 36 1 0 117b1ebf9555bfce0aa29297d9787efa
-+   entry .Throw   taktik yang melempar: di balik `throwUnsafely`, `throwSafely`, `unsafely` dan `throwErrors`
-
-% 37 1 0 0b551b8a6eade1c30983e3e52161404c
-
-@ 38 7 0 0dc670cfdcae7a531ee0cb42d644e95e
-+         Sebuah `Tactic[error]` yang `record` dan `abort`-nya sama-sama melempar galat sebagai
-+         eksepsi unchecked, dibangun dengan `Diagnostics.capture` sehingga membawa stack trace.
-+         Taktik yang melempar tidak meng-capture apa pun (`CanThrow` di-erase), sehingga ia menjadi
-+         strategi ambien yang alami: `.ambient` adalah instans murni yang disediakan
-+         `strategies.throwUnsafely`, dan bentuk-bentuk bercakupan membuat instansnya sendiri.
-+         Kontravarian dalam `error`, sehingga satu `Tactic.Throw[Hazard]` memenuhi setiap
-+         `Tactic[error]`. Given lokal `given tactic: Tactic[Json.Error] = Tactic.Throw()` adalah cara
-+         menyediakan taktik yang melempar untuk satu metode tanpa mengimpor strategi.
-
-% 45 1 0 0c41a9d4233f27540e4643e28cf3e250
-
-@ 46 8 0 02b39fc99b9d71e90e6a6d1c93e9d440
-+     entry .ambient   `Tactic.Throw[Hazard]^{}` murni di balik `strategies.throwUnsafely`
-+         Sebuah nilai murni, sebagaimana `unsafeExceptions.canThrowAny`: lemparan tanpa cakupan
-+         tidak menyimpan titik kembali, dan taktik ambien yang dilacak tidak dapat memenuhi thunk
-+         sintetis sebuah derivasi maupun lambda yang memunculkan galat melaluinya.
-+     entry #diagnostics   `Diagnostics.capture`: galat yang dilempar membawa stack trace-nya
-+     entry #record   melempar galat
-+     entry #abort   melempar galat
-+     entry #certify   no-op: galat yang dilempar sudah lolos keluar
-
-@ 55 1 0 079086aa51cf73520a1e9887b054dfe7
-+   entry .Optional   taktik yang dipasang `safely` dan `dare`: keluar dengan `Unset`
-
-% 56 1 0 1e6a8ed2f12f84fc1a801ed710966a55
-
-@ 57 3 0 0f9b3a0869f418f8185a246ccba23f12
-+         Sebuah `Tactic[error]` atas `boundary.Label[Optional[success]]`: `record` dan `abort`
-+         sama-sama keluar dari blok dengan `Unset`, dan galatnya tidak pernah diwujudkan, sehingga
-+         dibangun dengan `Diagnostics.omit`.
-
-% 60 1 0 1111077c64bec7bf12d1ca5cdcc60ee0
-
-% 61 1 0 061912b01e1d92c1161420b29392ad94
-
-% 62 1 0 10cf960b4502cf7b120c395aba5c3589
-
-@ 63 4 0 0bd0b1672661fbf01445f7a924c11492
-+     entry #diagnostics   `Diagnostics.omit`: galat dibuang, sehingga tidak ada trace yang direkam
-+     entry #record   keluar dari blok dengan `Unset`
-+     entry #abort   keluar dari blok dengan `Unset`
-+     entry #certify   no-op
-
-@ 68 1 0 18df43ef056788731935c41964bfa062
-+   entry .Attempt   taktik yang dipasang `attempt`: keluar dengan `Attempt.Failure(error)`
-
-% 69 1 0 12373e687874d62d1e4fa34de0d47c52
-
-@ 70 3 0 0bd8ad3a3d1b4c761717b85cb358da22
-+         Sebuah `Tactic[error]` atas `boundary.Label[Attempt[success, error]]`, dengan
-+         `Diagnostics` yang ada dalam cakupan pada `attempt`: `record` dan `abort` keluar dengan
-+         galat yang dibungkus sebagai `Failure`.
-
-% 73 1 0 02cf61017121823501ec32f990e2b89a
-
-% 74 1 0 11d61adebe2dbe44086b6d72f4cafdc7
-
-% 75 1 0 0b151bc3d863f5fc0dd6713901ec0a6f
-
-@ 76 4 0 0e70b3c378962c7d08c7ee409e738976
-+     entry #diagnostics   `Diagnostics` yang diberikan pada `attempt`
-+     entry #record   keluar dengan `Attempt.Failure(error)`
-+     entry #abort   keluar dengan `Attempt.Failure(error)`
-+     entry #certify   no-op
-
-@ 81 1 0 19f962090799e6de0492433fa58badf1
-+   entry .Either   taktik yang dipasang `capture`: keluar dengan `Left(error)`
-
-% 82 1 0 00f2a39e465c639e1aa832d0f0d09fae
-
-@ 83 4 0 1efdd7002cbb66aa0cf23b40c17ee1aa
-+         Sebuah `Tactic[error]` atas `boundary.Label[Either[error, success]]`, dengan
-+         `Diagnostics` dalam cakupan: `record` dan `abort` keluar dengan `Left(error)`. `capture`
-+         membuka `Either` untuk mengembalikan galatnya, atau membatalkan dengan `Expectation.Error`
-+         pada `Right`.
-
-% 87 1 0 017497099d8390c104726f3fb0d0c7c3
-
-@ 88 4 0 1af846bafdec637f06b30752cac0bbe1
-+     entry #diagnostics   `Diagnostics` yang diberikan pada `capture`
-+     entry #record   keluar dengan `Left(error)`
-+     entry #abort   keluar dengan `Left(error)`
-+     entry #certify   no-op
-
-@ 93 1 0 0d7e21d9b501b9e50068f0e8d2a05d29
-+   entry .Amalgamate   taktik yang dipasang `amalgamate`: keluar dengan galat itu sendiri
-
-% 94 1 0 178650fd3f4feafe034d97e1060b9fe2
-
-@ 95 3 0 0aa7c76f8d5c573f055cd31c345f4f39
-+         Sebuah `Tactic[error]` atas `boundary.Label[success | error]`, dengan `Diagnostics` dalam
-+         cakupan: `record` dan `abort` keluar dengan galat apa adanya, yang dibedakan pemanggil
-+         dari sebuah nilai melalui pencocokan tipe.
-
-% 98 1 0 0c73ff0275d842e90d88603e243209c3
-
-% 99 1 0 1395804bda13af471b8fa3bb53c0da8a
-
-% 100 1 0 0ac70988adcbd6ee1316cee2a0c5bfe9
-
-@ 101 4 0 18b3ef4367a040e2042d28f2fad427b8
-+     entry #diagnostics   `Diagnostics` yang diberikan pada `amalgamate`
-+     entry #record   keluar dengan galat
-+     entry #abort   keluar dengan galat
-+     entry #certify   no-op
-
-@ 106 1 0 0828c886e0fe4bec0d6683b24372bdf3
-+   entry .Halt   taktik untuk makro: galat menghentikan kompilasi dengan pesan berlabelnya
-
-% 107 1 0 02be60c59e171b1e055da57b59f65990
-
-@ 108 5 0 0352bef617220d541b645612dbc755ef
-+         Sebuah `open class` yang menerima `Quotes`, untuk `error <: Error`: `record` dan `abort`
-+         sama-sama memanggil `halt` dengan pesan `labelled` milik galat (kode bolt dan teksnya),
-+         sehingga parse yang gagal saat ekspansi dilaporkan sebagai galat kompilasi. `abortive`
-+         memasang satu; makro yang ingin galatnya diposisikan pada tree tertentu membuat subkelasnya
-+         dan meng-override `record`/`abort` untuk meneruskan posisi itu.
-
-% 113 1 0 1eca071211476b441813cf88186c826b
-
-@ 114 4 0 1299a5c75bedd09a11c9bbeaee68f158
+@ 0 4 0 14f570d333038a351ade58252a0e1f95
 +     entry #diagnostics   `Diagnostics.omit`, sebagai given: galat waktu kompilasi tidak memerlukan stack trace
 +     entry #record   menghentikan kompilasi dengan pesan galat
 +     entry #abort   menghentikan kompilasi dengan pesan galat
 +     entry #certify   no-op
 
-@ 119 1 0 0245bb83b1482d0c01aee62d013ccbb4
-+   entry .Unchecked   taktik yang melempar galat yang diklasifikasikan `Unchecked`
-
-% 120 1 0 0998376e428d5d291117c2fc08424878
-
-@ 121 4 0 16759c269c94ec6d13cb992b20bcf64c
-+         Sebuah `Tactic[error]` yang `record` dan `abort`-nya melempar, dibangun dengan
-+         `errorDiagnostics.stackTracesDiagnostics`. Bukti `error is Unchecked` diperiksa di lokasi
-+         summon oleh `strategies.uncheckedErrors`, yang menyediakan instans `.ambient` yang murni,
-+         alih-alih disimpan oleh taktik.
-
-% 125 1 0 0749ce47c158cdff1b3ba06865c0ec8f
-
-@ 126 5 0 05595d21608af1fb0c6574529273d1d7
-+     entry .ambient   `Tactic.Unchecked[Hazard]^{}` murni di balik `strategies.uncheckedErrors`
-+     entry #diagnostics   stack trace direkam, sebagai given
-+     entry #record   melempar galat
-+     entry #abort   melempar galat
-+     entry #certify   no-op
-
-@ 132 1 0 0fbf4a1fbb13f6da16b92fd4da5b33a9
-+   entry .Fatal   taktik yang mengakhiri proses dengan status `Exit` milik galat
-
-% 133 1 0 044a9dfd480f5bb10ef29df259459973
-
-@ 134 4 0 1dc0e7e363f4dea30b9150776ef6131b
+@ 0 4 0 0287acf2ba52247510c40074fea74f7a
 +         Sebuah `Tactic[exception]` untuk tipe galat yang memiliki given `is Fatal`: `record` dan
 +         `abort` sama-sama meminta instans `Fatal` memberikan status `Exit` milik galat lalu
 +         mengakhiri proses dengannya melalui `terminate()`. `strategies.fatalErrors` menyediakan
-+         instans murninya. Tidak diekspor ke payung `soundness`: taktik ini dicapai melalui
-+         strateginya, bukan dinamai secara langsung.
++         instans murninya, dan taktik ini biasanya dicapai melalui strategi itu, bukan dinamai
++         secara langsung.
 
-% 138 1 0 0e283b7f49a3de3a1c98d31653e875f5
-
-@ 139 4 0 09b8e31ea3e735411e59f3d51286658f
-+     entry #diagnostics   stack trace direkam, sebagai given
-+     entry #record   mengakhiri proses dengan status milik galat
-+     entry #abort   mengakhiri proses dengan status milik galat
-+     entry #certify   no-op
-
-@ 0 15 0 1ee09d05cb21be5407a62469f399c029
-+   entry .apply   emitter yang menjalankan handler di titik emit
-+       `Emit(handler)` (dengan `Diagnostics` dalam cakupan) adalah `Emit[error]^` yang `record`-nya
-+       memanggil `handler` pada galat lalu kembali. Handler-nya adalah fungsi yang di-`consume`
-+       yang hanya boleh menangkap kapabilitas `caps.Control` — taktik luar tempat ia memunculkan
-+       galat — karena emitter yang terbentuk darinya sendiri merupakan kapabilitas yang
-+       terklasifikasi. Inilah yang dipasang `handle { … }.protect` untuk setiap tipe galat yang
-+       dicakup.
-+   entry #diagnostics   `Diagnostics` yang digunakan untuk membangun galat yang dilaporkan melalui emitter ini
-+       Setiap `record` dan `abort` menerima galatnya sebagai thunk `Diagnostics ?=> error` dan
-+       mengevaluasinya dengan ini, sehingga taktik — bukan kode yang memunculkan galat — yang
-+       menentukan apakah stack trace ditangkap. `Tactic.Throw` menangkapnya; `Tactic.Optional`
-+       menghilangkannya, karena galatnya dibuang.
-+   entry #record   melaporkan galat; apakah kendali berlanjut adalah pilihan implementasi
-+   entry #contramap   emitter untuk tipe galat lain, dengan menerjemahkan setiap galat menjadi galat ini
-+       `emit.contramap(lambda)` adalah `Emit[error2]^{emit}` yang meneruskan setiap pencatatan
-+       melalui `lambda` yang murni.
-
-% 0 1 0 15733694b8ec8e281774c9c9ce30234f
-
-@ 0 17 0 06e6028a50cf6eb513aa908af82d10bd
-+   entry .throwUnsafely   melempar setiap galat sebagai eksepsi biasa, tanpa memerlukan kapabilitas
-+       Sebuah `Tactic.Throw[Hazard]^{}` murni, sehingga melalui kontravarians ia memenuhi setiap
-+       `Tactic[error]` sekaligus. Galatnya dibangun dengan `Diagnostics.capture`, sehingga
-+       membawa stack trace. Cocok untuk skrip, prototipe, dan lapisan terluar sebuah program;
-+       pustaka sebaiknya menyatakan apa yang dilakukannya, dengan `unsafely` dan alasan di
-+       sampingnya di tempat sebuah kewajiban tidak mungkin terpicu.
-+   entry .throwSafely   melempar, tetapi hanya di tempat kapabilitas `CanThrow[error]` ada dalam cakupan
-+       `throwSafely[error]` adalah sebuah `Tactic.Throw[error]^{canThrow}`: ia melempar persis
-+       seperti `throwUnsafely`, tetapi memerlukan given `CanThrow[error]` (yang di-erase),
-+       sehingga kemungkinan lemparan itu tetap terlihat dalam tipe di bawah `saferExceptions`.
-+       Himpunan capture-nya adalah bukti `CanThrow`, sebuah kapabilitas `caps.Control`, yang
-+       menjauhkannya dari body yang berjalan di thread lain.
-+   entry .mitigation   taktik untuk galat apa pun yang `Mitigable to` galat yang sudah ditangani
-+       Dengan `Tactic[error]^` dalam cakupan dan sebuah `error2 is Mitigable to error`,
-+       menyediakan `Tactic[error2]^` yang menerjemahkan setiap `error2` dengan `mitigate` dan
-+       melaporkannya ke taktik luar. Dengan begitu kegagalan tingkat rendah mencapai batas API
-+       dalam keadaan sudah diterjemahkan ke kosakata batas itu, tanpa setiap lokasi pemanggilan
-+       menyatakan ulang terjemahannya.
-
-@ 0 9 0 130cb923e1abc54306704901b3e98dbc
-+   entry .fatalErrors   mengakhiri proses dengan status `Exit` milik galat, untuk galat yang ditandai `Fatal`
-+       Sebuah `Tactic.Fatal[exception]^{}` murni untuk tipe galat apa pun yang memiliki given
-+       `is Fatal`, yang menyatakan status apa yang dipakai untuk keluar. Cocok untuk kegagalan
-+       selama inisialisasi, ketika tidak ada cara bermakna untuk melanjutkan.
-+   entry .uncheckedErrors   melempar, tanpa ditangani, galat apa pun yang ditandai `Unchecked`
-+       Sebuah `Tactic.Unchecked[error]^{}` murni untuk galat apa pun yang memiliki given
-+       `error is Unchecked` yang di-erase. Galatnya dilempar dengan stack trace
-+       (`Diagnostics.capture`). Ini memungkinkan tipe yang galatnya tidak layak ditangani —
-+       kegagalan yang dalam praktik mustahil — dimunculkan tanpa handler di setiap lokasi,
-+       sementara tetap dideklarasikan.
-
-@ 0 6 0 112070c6f8323a1905f30daf5969e537
+@ 0 6 0 1573cf258f86414818b0869213c71c04
 + entry .safely   menjalankan sebuah blok dan membuat kegagalannya absen: nilainya, atau `Unset`
 +     `safely(block)` mengevaluasi blok dengan `Tactic.Optional` dalam cakupan dan mengembalikan
 +     `Optional[success]`: nilai blok, atau `Unset` pada galat pertama yang dicatat atau
@@ -329,24 +37,7 @@ jiku 2 language
 +     stack trace yang ditangkap — dan `safely` tidak membutuhkan `Diagnostics` sendiri. Eksepsi
 +     yang dilempar oleh blok (blok juga menerima `CanThrow[Exception]`) juga ditangkap dan menjadi
 
-@ 0 8 0 0bee6c991c29e2170a78907e2a06ec4e
-+ entry .unsafely   menjalankan sebuah blok yang galatnya dinyatakan tidak akan terjadi: nilainya, atau lemparan
-+     `unsafely(block)` mengevaluasi blok di bawah `Tactic.Throw`, sehingga galat yang memang
-+     terjadi dilempar sebagai eksepsi biasa yang tidak diperiksa, dengan stack trace. Ia
-+     menunaikan kewajiban tanpa menanganinya — sah di batas sebuah program, dalam tes yang sudah
-+     memastikan bahwa nilainya baik, atau di samping pemeriksaan yang baru saja membuktikan galat
-+     itu mustahil — dan merupakan penanda yang dapat dicari untuk tempat-tempat di mana jaminan
-+     berhenti. Blok juga menerima token `Unsafe`, sehingga metode yang dijaga dengan
-+     `(using Unsafe)` dapat dipanggil di dalamnya.
-
-@ 0 5 0 14f43e5174ab0386018d06203d2540e1
-+ entry .throwErrors   menjalankan sebuah blok di bawah `Tactic.Throw`, dengan adanya `CanThrow[error]`
-+     `throwErrors[error](block)` menyediakan `Tactic.Throw[error]` kepada blok, sehingga galat
-+     dilempar; tidak seperti `unsafely`, ia mensyaratkan kapabilitas `CanThrow[error]` dalam
-+     cakupan, sehingga lemparan tetap diperiksa di bawah `saferExceptions`. Ini adalah bentuk blok
-+     dari `strategies.throwSafely`.
-
-@ 0 8 0 10b2c07e9ac220dd1bb4a47cc20bb14c
+@ 0 8 0 19e048e29a7fd68d058ad3dbd346cd52
 + entry .capture   menjalankan blok yang diharapkan gagal, dan mengembalikan galat yang dimunculkannya
 +     `capture[error](block)` mengevaluasi blok dengan `Tactic.Either` dan mengembalikan `error`
 +     yang dicatat atau yang menyebabkan pembatalannya. Blok yang berhasil justru merupakan
@@ -357,109 +48,54 @@ jiku 2 language
 +     trace. Eksepsi bertipe yang di-capture, yang dilempar alih-alih dimunculkan, juga ikut
 +     di-capture; eksepsi lain merambat.
 
-@ 0 5 0 127d8fbd7538d0731b86927ce9fd13fa
+@ 0 5 0 11bea66880a4b33e001d3011ada41c99
 + entry .attempt   menjalankan sebuah blok dan mengembalikan `Attempt`: nilainya, atau galat yang menyebabkan kegagalannya
 +     `attempt[error](block)` mengevaluasi blok dengan `Tactic.Attempt` dan mengembalikan
 +     `Attempt.Success(value)` atau `Attempt.Failure(error)` pada galat pertama yang dicatat atau
 +     dibatalkan, untuk kode yang harus bercabang pada kedua hasil. Membutuhkan `Diagnostics` dalam
 +     cakupan, karena galatnya disimpan.
 
-@ 0 4 0 117244f9b12ac0aa1f5be6eb32d8ddbf
+@ 0 4 0 1f6fb4d34054b6680d81ddb1a8a41aab
 + entry .amalgamate   menjalankan sebuah blok dan mengembalikan nilainya atau galatnya, sebagai union
 +     `amalgamate[error](block)` mengevaluasi blok dengan `Tactic.Amalgamate` dan mengembalikan
 +     `success | error`: nilainya, atau galat pertama yang dicatat atau dibatalkan. Pencocokan pada
 +     hasilnya memisahkan keduanya, tanpa pembungkus. Membutuhkan `Diagnostics`.
 
-@ 0 6 0 16ef49cb534a1d870036f5cb721346e0
-+ entry .abortive   menjalankan blok makro di bawah `Tactic.Halt`: galat menjadi galat kompilasi
-+     Untuk implementasi makro, dengan `Quotes` dalam cakupan. `abortive[error](block)` menyediakan
-+     `Tactic.Halt[error, success]` dan `Diagnostics.omit`, sehingga galat yang dicatat atau
-+     dibatalkan di dalam blok menghentikan kompilasi dengan pesan `labelled` milik galat itu
-+     (kode bolt dan teksnya) sebagai diagnostik. Makro yang mengurai literal pada waktu ekspansi
-+     membungkus penguraiannya dengan `abortive` untuk melaporkan literal yang cacat di tempat ia
-+     ditulis.
+@ 0 7 0 066646591397df03053b6bc929560804
++ entry .recover   menangani galat-galat pilihan dengan menyediakan nilai pengganti, dengan `protect`
++     `recover { cases }.protect(block)` menjalankan blok dengan sebuah taktik untuk setiap tipe
++     galat yang dicakup oleh case-case itu; pada galat pertama yang dicakup, blok ditinggalkan dan
++     nilai badan case yang cocok dikembalikan sebagai gantinya. Handler ditulis sebagai case
++     pencocokan, dan harus ditulis inline — makro membaca case-case itu pada waktu kompilasi untuk
++     menemukan tipe galat mana yang dicakupnya, dan begitulah `protect` mengetahui taktik mana
++     yang harus disuntikkan. Galat yang tidak dicakup oleh case-case itu tidak ditangani:
++     kewajiban `raises`-nya merambat keluar seperti biasa.
 
-@ 0 9 0 0d407726ebfe5af51d9b65ee53948a8b
-+ entry .track   mengumpulkan galat yang dipilih, masing-masing dengan fokus tempat galat itu dimunculkan, menjadi satu galat akumulasi
-+     `track[focus](initial) { cases }.protect(block)` adalah `accrue` dengan posisi. Blok
-+     berjalan dengan sebuah `Foci[focus]` dan sebuah `Tactic.Track` untuk setiap tipe galat yang
-+     dicakup case-case tersebut; setiap galat yang dicakup didaftarkan pada foci, bersama fokus
-+     yang berlaku saat itu (ditetapkan oleh `focus`), dan blok berlanjut. Ketika blok selesai,
-+     jika ada yang terdaftar, galat-galat itu dilipat — setiap case menerima galat, dengan
-+     `prior` (`Optional[focus]` tempat galat itu dimunculkan) dan `accrual` (akumulasi sejauh
-+     ini) sebagai nilai kontekstual bernama — dan hasilnya dibatalkan terhadap `Tactic[accrual]`
-+     yang melingkupinya. Setiap case mengembalikan akumulasi yang baru.
+@ 0 4 0 11d6227a9f2992bd02b7eaae8eb046a6
++ entry .survive   hasil lambda yang dapat gagal atas sebuah koleksi, dengan kegagalannya dibuang
++     Sebuah ekstensi pada receiver apa pun yang `Traversable by element`:
++     `collection.survive[result][error](element => …)` menerapkan lambda pada setiap elemen di bawah
++     `safely`, hanya menyimpan hasil yang tidak memunculkan galat, dan mengembalikannya sebagai
 
-@ 0 6 0 1281a59336a716d11f6bd564c792f0f8
-+       `track[focus](initial) { cases }` adalah sebuah `Tracking[accrual, lambda, focus]` yang
-+       menyimpan akumulasi awal dan pelipatannya; `.protect(block)` menjalankan blok dengan
-+       `TrackFoci` baru dan satu `Tactic.Track` per tipe galat yang dicakup, dan memerlukan
-+       `Tactic[accrual]^` serta `Diagnostics` dalam cakupan. Hanya dipakai sebagai
-+       `track[…](…) { … }.protect { … }`. Sebuah *nilai* fungsi bertipe `… raises E tracks F`
-+       tidak dapat ditulis di bawah pemeriksaan capture, sehingga helper yang membungkus
-+       `track` sebaiknya berupa `inline def` yang body-nya di-splice ke dalam `protect`.
-
-@ 0 7 0 1cf8a1ba5b22f4e81af5db42b63c2aa5
-+ entry .validate   mengumpulkan galat yang dipilih beserta fokinya menjadi sebuah nilai yang dikembalikan, bukan dimunculkan
-+     `validate[focus](initial) { cases }.protect(block)` adalah `track` yang hasilnya berupa
-+     akumulasi itu sendiri: blok berjalan dengan sebuah `Foci[focus]` dan satu `Tactic.Track`
-+     per tipe galat yang dicakup, dan apa pun yang dikembalikan blok dibuang; pelipatan atas
-+     galat-galat yang terdaftar (setiap case dengan `prior` dan `accrual` dalam cakupan) adalah
-+     nilai dari seluruh ekspresi. Akumulasinya tidak harus berupa galat — `validate` yang
-+     mengumpulkan sebuah `Count`, atau list pesan, hanya pernah dikembalikan. Memerlukan
-+     `Diagnostics`.
-
-@ 0 5 0 143eea7019082a971b143f701ece4398
-+       `validate[focus](initial) { cases }` adalah sebuah `Validate[accrual, lambda, focus]`;
-+       `.protect (block)` menjalankan blok dengan `TrackFoci` baru dan satu `Tactic.Track` per
-+       tipe yang dicakup, lalu mengembalikan hasil pelipatan. Handler ini dapat dibangun langsung
-+       — `Validate[Tally, [r] =>> r raises CErrorA, Pointer](initial, cases)` — ketika sebuah
-+       helper perlu menamai sendiri tipe-tipe yang dicakup.
-
-@ 0 6 0 1cf8d335036dc37a06e53c6947656ac4
-+       Sebuah `Foci[focus]` adalah register mutabel tempat `Tactic.Track` melapor: setiap galat,
-+       dengan `Optional[focus]` yang menyatakan di bagian mana dalam struktur galat itu muncul,
-+       yang diisi oleh `focus` saat penelusuran kembali ke atas. `TrackFoci` adalah implementasi
-+       pencatat yang dipasang `track` dan `validate`; `Foci.default` adalah implementasi inert
-+       dalam cakupan implisit di semua tempat lain, sehingga metode yang dideklarasikan `tracks
-+       focus` selalu dapat dipanggil, dan hanya `track` atau `validate` yang melingkupinya yang
-+       mengamati posisi-posisi itu.
-
-@ 0 19 0 19b565d5b1f4a8d21f18e57ce7150f09
-+   entry .default   `Foci` yang inert, dalam cakupan implisit: tidak mendaftarkan apa pun, tidak melaporkan keberhasilan
-+       `active`-nya `false`, `length`-nya 0, `register` dan `supplement` membuang segalanya,
-+       `fold` mengembalikan nilai awal dan `success` bernilai `false` (tidak ada galat yang
-+       dicatat, tetapi tidak ada pula yang dilacak).
-+   entry #active   apakah galat yang didaftarkan disimpan; `false` hanya untuk `Foci.default`
-+       Loop dekode yang sibuk memeriksa ini untuk melewati pembungkusan `focus` per field, beserta
-+       closure yang dialokasikan setiap pembungkusan, ketika tidak ada fokus yang akan pernah
-+       diamati.
-+   entry #length   berapa banyak galat yang telah didaftarkan
-+   entry #success   apakah pelacakan berjalan dan tidak ada galat yang didaftarkan
-+   entry #register   mencatat sebuah galat, belum dengan fokus
-+   entry #fold   melipat galat-galat yang terdaftar, masing-masing dengan fokusnya, menjadi sebuah akumulasi
-+       `fold(initial)((focus, accumulation) => { case error => … })`: lambda menerima fokus dan
-+       akumulasi lalu mengembalikan fungsi parsial atas galat.
-+   entry #supplement   menerapkan transformasi pada fokus dari `count` galat terakhir yang didaftarkan
-+       Cara `focus` melampirkan posisi: transformasi menerima `Optional[focus]` yang sudah ada
-+       dan mengembalikan yang baru.
-+   entry #truncate   membuang setiap galat yang didaftarkan setelah `length` yang pertama
-+       Cara `Tactic.Track#tolerate` membatalkan apa yang dicatat bloknya.
-+   entry #tainted   apakah ada galat yang telah didaftarkan
-
-@ 0 8 0 125231af6071e3fb1c4ba8ab2b1998ab
-+ entry .venture   mengevaluasi blok secara eager, sambil mengingat apakah blok itu mencatat galat
-+     `venture(block)` langsung menjalankan blok, di bawah `Tactic.Venture` yang disisipkan di depan
-+     `Tactic[error]` ambien: setiap galat yang dimunculkannya dicatat ke cakupan ambien persis
-+     seperti di luar, tetapi hasilnya adalah `Venture[value]` — nilainya jika blok tidak mencatat
-+     apa pun, atau penanda `Failed` jika mencatat. `abort` di dalam sebuah venture bersifat
-+     *terbatas*: ia mencatat galatnya dan hanya meninggalkan venture itu, sehingga setiap venture
-+     yang bersebelahan menyumbangkan seluruh himpunan galatnya, dan kode yang kemudian memaksa
-+     venture yang gagal dengan `venture()` dilewati alih-alih diberi nilai pengganti.
-
-@ 0 4 0 0a9c45607d909c7b0ae10da0b37eb644
-+ entry .dare   `optional.dare(block)`: menerapkan blok yang dapat gagal pada nilai yang ada, tidak ada jika gagal
-+     Sebuah ekstensi pada `Optional[value]`: `optional.dare[error](value => …)` adalah `Unset`
-+     jika optional-nya tidak ada, selain itu hasil blok, atau `Unset` jika blok memunculkan galat
-+     — `let` yang disusun dengan `safely`, dengan `Tactic.Optional` yang sama dan tanpa stack
-+     trace yang direkam.
+@ 0 20 0 1803e7759e85ee221fe390eed7fb5a10
++       Bukan untuk dipakai langsung. Objek ini membaca case-case pencocokan sebuah handler pada
++       waktu kompilasi untuk menemukan tipe-tipe galat yang dicakupnya, membangun type lambda
++       `[result] =>> (Tactic[E1], …, Tactic[En]) ?=> result` yang dibawa oleh nilai-nilai
++       handler, dan men-splice taktik-taktik itu ke dalam blok yang di-`protect`. Pola yang
++       diterimanya: pola bertipe (sebuah union mencakup setiap anggotanya), binding, alternatif,
++       atau extractor case class yang lengkap; wildcard atau pola yang tidak lengkap adalah
++       galat kompilasi.
++   entry .unwrap   melepaskan `Inlined` dan blok berdefinisi tunggal dari sebuah term
++   entry .unpack   anggota-anggota sebuah tipe union, setelah di-dealias, sebagai list
++   entry .track   membangun `Tracking` dari handler `track`
++   entry .validate   membangun `Validate` dari handler `validate`
++   entry .trackWithin   body dari `Tracking.protect`
++   entry .validateWithin   body dari `Validate.protect`
++   entry .recoverBuild   membangun `Recovery` dari handler `recover`
++   entry .mitigateBuild   membangun `Mitigation` dari handler `mitigate`
++   entry .accrueBuild   membangun `Accrual` dari handler `accrue`
++   entry .handleBuild   membangun `Handler` dari handler `handle`
++   entry .protectBody   body dari `Handler.protect`
++   entry .mitigateBody   body dari `Mitigation.protect`
++   entry .recoverBody   body dari `Recovery.protect`
++   entry .accrueBody   body dari `Accrual.protect`

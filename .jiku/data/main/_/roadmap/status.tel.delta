@@ -1,15 +1,16 @@
 jiku 2 release
 
-@ 0 2 0 02a73ed7d81564011b9f0f48f6de03b7
-+   baseline  13 files use sorted stdlib collections (2026-12-21, when the criterion stopped counting the compiler's own TreeMap, a tree transformer which eight files name and no collection of ours could replace; 21 with those on 2026-12-21, 19 on 2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01). Of the 13, five need the nearest key or a range of keys, one the oldest entry, and the rest only their keys in order
-+   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+% 0 2 0 0bb252b38a9408640a132ffb538d23f1
+
+@ 0 1 0 024e69fca8204ae014e30eec0c1b85a0
++   baseline  1921 while loops, 1014 readUnchecked, 524 charAt in lib core (2026-12-23; 1727, 993, 524 on 2026-12-06; 1669, 993, 514 on 2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
 
 @ 3 0 0 1af7dfe14089e48b0ef5b16e39d88bd9
 +   id core-7
 +   track core
 +   horizon near
 +   status open
-+   baseline  Sequence is a relaxed-radix vector of proscenium's own, and Buffer its exclusive mutable form, frozen and thawed in constant time; 152 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder (2026-12-21, when Sequence was given what a buffer is used for: copying out to an array, adding many elements at once, searching, sorting in place, taking from its end, and keeping its arrays when it is emptied; 153 on 2026-12-20; Sequence, named Sequence until 0.85.0, was an opaque alias of scala.collection.immutable.Vector on 2026-12-15, with the same 153 files)
++   baseline  Sequence is a relaxed-radix vector of proscenium's own, and Buffer its exclusive mutable form, frozen and thawed in constant time; 92 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder (2026-12-23; 152 on 2026-12-21, when Buffer was given what a buffer is used for: copying out to an array, adding many elements at once, searching, sorting in place, taking from its end, and keeping its arrays when it is emptied; 153 on 2026-12-20; Sequence was an opaque alias of scala.collection.immutable.Vector on 2026-12-15, with the same 153 files)
 +   criterion  Sequence is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 +
 + item
@@ -17,7 +18,7 @@ jiku 2 release
 +   track core
 +   horizon near-mid
 +   status open
-+   baseline  28 files use a stdlib or Java queue, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-21; 27 on 2026-12-15). A table keyed by identity is already a Registry or a Pool with identityEquality, and a LongMap a Map of its shape, so the three files which name IdentityHashMap and the one which names LongMap have only to change; proscenium has had a Queue since 2026-12-21, which acyclicity, telekinesis's HTTP/2 machine and scintillate's reactor use; the queues which are left are shared between threads, are searched as well as taken from, or are in classes which are not exclusive
++   baseline  25 files use a stdlib or Java queue, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-23; 28 on 2026-12-21; 27 on 2026-12-15). A table keyed by identity is already a Registry or a Pool with identityEquality, and a LongMap a Map of its shape, so the two files which name IdentityHashMap and the one which names LongMap have only to change; proscenium has had a Queue since 2026-12-21, which acyclicity, telekinesis's HTTP/2 machine and scintillate's reactor use; the queues which are left are shared between threads, are searched as well as taken from, or are in classes which are not exclusive
 +   criterion  proscenium provides a queue, a heap, a set of bits and a table held weakly; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
 +
 + item
@@ -26,7 +27,7 @@ jiku 2 release
 +   horizon near-mid
 +   status open
 +   needs core-7
-+   baseline  38 files use a concurrent collection of the Scala or Java libraries; Registry.Shared, Pool.Shared and Register.Shared are three copies of one cell (2026-12-15)
++   baseline  41 files use a concurrent collection of the Scala or Java libraries; Registry.Shared, Pool.Shared and Register.Shared are three copies of one cell (2026-12-23; 38 files on 2026-12-15)
 +   criterion  one cell lends any exclusive collection to one thread at a time, and a channel replaces the blocking queues; git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
 +
 + item
@@ -34,9 +35,21 @@ jiku 2 release
 +   track core
 +   horizon near-mid
 +   status open
-+   baseline  proscenium's benchmarks cover Map and Set against the stdlib's, and Sequence and Buffer against Vector and ArrayBuffer; List, Chain, Ledger and the other mutable collections have none (2026-12-20; Sequence and Sequence had none on 2026-12-15)
++   baseline  proscenium's benchmarks cover Map and Set against the stdlib's, and Sequence and Buffer against Vector and ArrayBuffer; List, Chain, Ledger and the other mutable collections have none (2026-12-20; Sequence had none on 2026-12-15)
 +   criterion  every proscenium collection has a benchmark of each operation its users rely on against the stdlib or Java collection it replaces, recorded with each commit, and none is slower beyond the noise of the run
 +
 + item
 
-@ 0 33 0 04f655f0cf9a2a5700f9b3f323b24115
+@ 0 33 0 1ed498fe0d9db96c11ed14637b8e76de
+
+@ 0 1 0 02002b56f377481b0474718007ea7ef9
++   baseline  351 untrackedCaptures occurrences (2026-12-23; 337 on 2026-12-06; 385 on 2026-10-21; 484 on 2026-10-08; 507 on 2026-10-07; 468 on 2026-09-25; 288 on 2026-08-01)
+
+@ 0 1 0 1ba794b2c891c93409ed024881183e08
++   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
+
+@ 0 1 0 065cb04bb58b4b6c1edd4eb0c54aeb67
++   baseline  31 modules opt down from settings.sep, the default for every module since #2202: 19 test suites and 12 benchmark modules, 30 to plain options and 1 to settings.cc, each with a reason comment (2026-12-23; 12 of 447, 11 to plain options and 1 to settings.cc, on 2026-10-21; 81 of 464 on 2026-10-07; 87 of 424 on 2026-09-25)
+
+@ 0 1 0 0903638046e69904010a1b138165e277
++   criterion  the census is recorded per release and one per-file gate replaces check-while-count.py and check-escape-count.py

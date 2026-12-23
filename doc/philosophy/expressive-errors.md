@@ -51,7 +51,7 @@ object IpAddress:
         case Ipv6MultipleDoubleColons       => m":: appears more than once"
 ```
 
-Note that a reason may carry data of its own — the byte that was out of range, the number
+A reason may carry data of its own — the byte that was out of range, the number
 of groups actually found — so the diagnosis is specific rather than categorical.
 
 The numbers are the error's identity. An error type has a bolt code — the number

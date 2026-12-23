@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19c81681b50918421d1f1f9edc87e69c
++ row  `↯/s.73.6.9`  `BadNumber`  Satırdaki sayısal bir alan bir sayı değildi.  `↯/s.73.6.9 the timezone could not be parsed at line 42: 2x is not a number`  Sorunlu satırı onarın.
++ row  `↯/s.73.6.10`  `UnknownRules`  Bir bölge, veritabanının tanımlamadığı bir kurallar kümesini adlandırıyor.  `↯/s.73.6.10 the timezone could not be parsed at line 0: no rules are called Verona`  Kuralları tanımlayan dosyayı ekleyin ya da adı düzeltin.

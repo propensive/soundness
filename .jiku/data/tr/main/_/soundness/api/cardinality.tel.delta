@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 0b023bf52c897304001a7b0ff5e1e262
++           `.cardinality` given'ının sınıfı; kendi `fromDigits`'i denetlemeden dönüştürür
++           ve given bunu derleme zamanı denetimiyle geçersiz kılar.
++       entry #fromDigits   rakamları sınırlı bir sayı olarak ayrıştırır
++     entry .cardinality   kod derlenirken sayısal bir değişmezi sınırlı türüne karşı denetler
++         `val x: 0.0 ~ 1.0 = 0.2` ifadesinin tür denetiminden geçmesini sağlayan `FromDigits` given'ı;
++         `scala.language.experimental.genericNumberLiterals` gerektirir. Alt sınırın altındaki bir değişmez
++         `↯/s.16.4` hatasıdır: _`v` değeri bu değerin alt sınırı `min`'den küçük_; ve
++         üst sınırın üstündeki bir değişmez `↯/s.16.3` hatasıdır: _`v` değeri bu değerin üst sınırı
++         `max`'tan büyük_; `Double` değişmez türleri olmayan sınırlar `↯/s.16.1` ve `↯/s.16.2` hatalarıdır.
++         Her iki sınır da kapsayıcıdır.

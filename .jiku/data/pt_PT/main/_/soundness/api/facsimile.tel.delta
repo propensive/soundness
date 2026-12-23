@@ -1,31 +1,14 @@
 jiku 2 language
 
-@ 0 5 0 0daab083579fe6740c401721ce356fc7
-+     estão disponíveis, e as edições são registadas como uma *atualização incremental* quando
-+     o âmbito se fecha: os bytes originais ficam onde estavam, e os objetos alterados são
-+     acrescentados com uma nova secção de referências cruzadas, de modo que um leitor que só
-+     entende o ficheiro original ainda vê um documento válido. `create[Pdf^{}]` cria um documento
-+     novo com a mesma superfície e escreve-o inteiro, num irmão temporário movido atomicamente
+@ 0 1 0 15e2056b7c910b12185715a891a18d2d
++       abre o seu cabeçalho, como o tipo de média `application/pdf`.
 
-@ 0 2 0 1dac30e73c09790d15b7560dd379f08e
-+     import (o seu `Openable` está no objeto companheiro de `PdfFile`), mas `path.open[Pdf^{}]()`,
-+     `data.open[Pdf^{}]()` e `path.create[Pdf^{}]()` são resolvidos através de givens de nível
+@ 0 6 0 13c25266d878e4541f7c6d4c08f86e05
++   entry .Annotation   uma anotação de página: um link, uma nota, um widget de formulário ou qualquer outro subtipo com o seu dicionário
++     detail
++         Um enum do que o array `/Annots` de uma página contém (ISO 32000-2 §12.5), lido por
++         `Pdf.Page#annotations`. Três subtipos são tipados, e os outros vinte e poucos são mantidos como
++         `Other`; cada caso carrega seu retângulo em pontos e seu dicionário bruto como válvula de
++         escape.
 
-@ 0 2 0 0e9223c68666b2da1bcdebb9883e360b
-+       Ele só existe dentro de um âmbito aberto por `PdfFile#open`, `path.open[Pdf^{}]()`,
-+       `data.open[Pdf^{}]()` ou `path.create[Pdf^{}]()`, onde é o valor contextual que o acessor `pdf`
-
-@ 0 1 0 06adaebfd715fd2f1fc4288d9f1e2069
-+       que um âmbito aberto com `Read & Write` (ou `create[Pdf^{}]`) fornece: `set`, `allocate`,
-
-@ 0 3 0 0a261e51edaaeffd15dd51919f42bb59
-+ entry .pdf   o documento contextual dentro de um âmbito aberto: `pdf.pageCount`, e não `summon[Pdf]`
-+     Um acessor transparent inline para o `Pdf^` em âmbito, seguindo o `monitor` do parasite.
-+     Cada âmbito aberto com `PdfFile#open`, `path.open[Pdf^{}]()` ou `data.open[Pdf^{}]()` torna o
-
-@ 0 2 0 0fb6dd16a13591ba03b40cb4660e0625
-+     dentro de um âmbito aberto com `Read & Write` ou `create[Pdf^{}]`. `doc.set(ref, value)` regista
-+     `value` como o objeto que `ref` nomeia, na sobreposição que cada leitura consulta primeiro, de
-
-@ 0 1 0 1ed51bc9386e8c460a22e33a81156512
-+         `Operand = Password`: `path.open[Pdf^{}]()` é `PdfFile(path).open()`. A forma precisa de ser
+% 0 9 0 025e08b7e917144906a4e9c27accff82

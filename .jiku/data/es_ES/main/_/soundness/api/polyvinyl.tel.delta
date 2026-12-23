@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 10 0 0ae96ee212e52e8f1f1e12618610a6cd
++     - una `Specification` proporciona el esquema como una lista ordenada de
++       `Specification.Member`, y unas cuantas primitivas sobre los datos subyacentes: `access`,
++       `absent` y `repeated`, y, para formatos más ricos, `entries`, `kind`, `elements` y `pairs`;
++     - cada `Specification.Member` es un `Specification.Member.Value` (un escalar, nombrado por una etiqueta
++       de tipo), un `Specification.Member.Record` de más miembros, o un `Specification.Member.Union` de
++       alternativas, y lleva una `Specification.Multiplicity`: `One`, `Optional`, `Many`, `Keyed` o `Series`;
++     - una instancia de `Intensional` para cada etiqueta de tipo dice en qué tipo de Scala se convierte
++       un escalar y cómo se lee un valor suyo; una lectura `Intensional.Fallible` puede fallar;
++     - las macros `record` y `tuple` lo combinan todo en un refinamiento estructural de
++       `Record`, leído de forma perezosa, o en una tupla con nombre, leída de forma inmediata.
+
+@ 0 20 0 16e4c82b1e279651135d0719499a7f26
++           Cada alternativa se indexa por la clase (`Specification#kind`) de valor que la selecciona,
++           y el campo se lee como la unión de los tipos de las alternativas (`Text | List[Text]`). Un
++           valor cuya clase no ofrece ninguna alternativa se pasa a `Specification#unoffered`. En una
++           tupla, una alternativa de registro se convierte en una tupla con nombre anidada.
++       entry #alternatives   cada alternativa, indexada por la clase de valor que la selecciona
++       entry #multiplicity   cuántos valores lleva el campo
++     entry #multiplicity   cuántos valores lleva el campo
++     entry #of   este miembro con otra multiplicidad
++     entry #optional   este miembro leído como `Optional`, `Unset` donde el valor está ausente
++     entry #many   este miembro leído como una `List` de cualquier número de valores
++     entry #keyed   este miembro leído como un `Map[Text, _]` de valores, cada uno bajo un nombre
++     entry #series   este miembro leído como la colección propia de la especificación, elemento a elemento
++   entry .Multiplicity   cuántos valores lleva un campo: uno, como mucho uno, cualquier número, cualquier número por nombre, o una serie
++       `One` lee exactamente un valor, mediante `Specification#access` y `Specification#required`;
++       `Optional` lee como mucho uno, como un `Optional` que es `Unset` donde `Specification#absent`
++       es verdadero; `Many` lee cualquier número, como una `List`, mediante `Specification#repeated`;
++       y `Keyed` lee cualquier número, cada uno bajo un nombre, como un `Map[Text, _]`, mediante
++       `Specification#entries`. `Series` lee cualquier número como una colección propia de la
++       especificación, su `#Series`, creada por `Specification#series`, que lee un elemento solo
++       cuando se le pide; es para una especificación que se lee en un `#Context`.

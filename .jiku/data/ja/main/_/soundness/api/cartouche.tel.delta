@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 0000d6ff249225cb1f88c7d9a3fe3342
++ entry .avoid   `arrange` の本体の中で、ラベルを重ねてはならない障害物を宣言する
++     任意の数の `Obstacle`（棒や凡例には `Obstacle.Box`、描かれた線の各線分には `Obstacle.Line`、マーカーには `Obstacle.Disc`）を取り、配置に加える。
++     `arrange` が与える `Arranger.Pass` を必要とする。数に入るのは一回目の実行の呼び出しだけである。

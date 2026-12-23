@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 0b9487bbaa7eb18510efba6fb1001864
++ Eine Aufgabe, die am `relent()` in der Schleife abgebrochen wird, erreicht die Erhöhung in der
++ nächsten Zeile nie. Sie wartet aber zuerst die Pause ab, weil `sleep` nicht unterbrochen werden
++ kann; diese Unterscheidung erklärt [Innehalten](#pausing). Das letzte `relent()` ist das, was
++ die Aufgabe `Cancellable` macht. Die der Schleife sind die, die sie rechtzeitig anhalten lassen.
+
+@ 0 5 0 17c7e4a81e5c544012f693dd94b0c1a1
++ Darunter ist die Ausführungseinheit ein `Strand`, kein Thread. Ein Strang ist eine Abstraktion
++ mit den drei Operationen, die Suspendierung braucht: unterbrechen, warten und entparken.
++ Ein Supervisor liefert Stränge, und ein Supervisor ist ein Wert. Ein Scheduler, der überhaupt
++ nicht auf Threads aufbaut, etwa eine Event-Loop über den Waitable Sets von WebAssembly, wird
++ daher als Supervisor eingesteckt, ohne jede Änderung am Code, der startet und wartet.

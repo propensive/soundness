@@ -1,1 +1,49 @@
 jiku 2 release
+
+@ 0 1 0 03bd261b3e71f02d105d3390a9df4b31
++     Comparison is a compiletime typeclass, `Commensurable`, whose `<`, `<=`, `>` and `>=`
+
+@ 0 1 0 189d23b7e8ec3aa41e4b1ac680293275
++     Everything but `Bcd` is exported to the `soundness` umbrella, and `arithmeticOptions` merges with
+
+@ 0 1 0 163175461bda1f2c117118c84c69e2b6
++       with `Long.parseUnsignedLong` and rejects at compiletime if it is out of range.
+
+@ 0 1 0 1e18359264d113881a4cde664f46818c
++       checked at compiletime to be in range. `+`, `-` and `*` take the `CheckOverflow`
+
+@ 0 1 0 052890b8d7f7c2e401f4e3759f1b1101
++       bits, since an `F16` is held as its bits: zero is not equal to negative zero, and
+
+@ 0 1 0 1bce4239c166644b0e1759df79e43aac
++ entry .Commensurable   the compiletime comparison typeclass behind `<`, `<=`, `>` and `>=`
+
+@ 0 1 0 0f59e32f726f83bf1ab07d37f6f70b1f
++       inline constants, so that each of the four operators reduces at compiletime to the
+
+@ 0 1 0 04b6e8ee72ade5d9176e6babe97b26dd
++       the four compiletime operators. Types whose order is still a stdlib `Ordering` reach
+
+@ 0 1 0 11fc7720159e9c310d387ed5dd2c9ced
++       family; both are inline, so an implementation branches on them at compiletime.
+
+@ 0 1 0 02673338e2b9ec971f1c00331b27577c
++       Not for direct use: `U8`…`U64`, `S8`…`S64`, `F16`, `F32`, `F64` and `B8`…`B64` are opaque
+
+@ 0 1 0 1347fc965c73d7af02b3cb6590606737
++         compiletime.
+
+@ 0 1 0 15a0ef9891973bba189f3435d2d2c3f7
++         than 65535_, are reported at compiletime for a literal out of range.
+
+@ 0 1 0 0f55d0ef2193818d1a52543398179782
++         bound, are reported at compiletime.
+
+@ 0 1 0 1261c9fa96fc07e7050371ef28910b6b
++         greater than 32767_, are reported at compiletime.
+
+@ 0 1 0 18b8dfd4546228d3039acc127ec5b18f
++         greater than 127_, are reported at compiletime.
+
+@ 0 1 0 0e9dc32a8d25bafa1b31aee7d03c48a5
++   entry .parseU64   parses the digits of a `U64` literal at compiletime, through `FromDigits`

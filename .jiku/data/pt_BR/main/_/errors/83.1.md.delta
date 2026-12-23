@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 2 0 09d0f1736e3de2ad1fa9d41d8edccb1d
++ O Caesura analisa CSV/TSV/DSV segundo um `Dsv.Format`. O parser lança este erro diante de uma
++ entrada malformada. A mensagem é `could not parse row
+
+% 0 1 0 0d034cf56ad856e218939962308354d1
+
+@ 0 1 0 159a8d8761de23ac1c26ed18e1159c71
++ **Exemplo.** `↯/s.83.1.1 could not parse row data at row 3, column 2 because a quote was found after the start of a cell`

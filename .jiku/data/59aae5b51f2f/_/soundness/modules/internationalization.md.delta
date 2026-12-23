@@ -1,0 +1,28 @@
+jiku 2 release
+
+@ 0 2 0 0912bef352deaa6311e67b789081c2f6
++ Everything comes from the `soundness` package. The languages are imported by name, and the
++ last import lets the samples print their results:
+
+@ 1 0 0 1bca28db88d8e18d0fbcefeaacfc679c
++ import languages.{de, en, es, fr, pl}
+
+@ 0 2 0 084b74c08db6b9b6136b48482f08ed7f
++ Each language is a value which wraps a translation, and is named by its two-letter code:
++ `en`, `fr`, `de` and so on, for every language which has such a code in the IANA registry of
++ language tags. Each has its `code`, and its `name` in English. They are in `languages`, and
++ are imported by name, since many of the codes are words which are used elsewhere: Icelandic
++ is `is`, and is imported under another name, `import languages.is as icelandic`.
+
+@ 2 0 0 083d616cac77ee791e2d26d34ad3149b
++ Translations are combined with `|`, and the type records what has been provided:
++
+
+@ 0 2 0 1370ae656b05b7d4007f95592cd6b8c4
++ [decoded](decoding.md#decoding-a-value) to a `Locale` of the languages which the program
++ supports, whichever they are. Only the language of a tag such as `fr-CA` is read. A code
++ which names none of them is an error, a `Locale.Error` which names those which are supported,
++ so the program chooses what a reader of another language sees:
+
+@ 0 1 0 1063f305708e9ac514a630171461fe50
++ val locale: Locale[en & fr] = safely(t"fr-CA".as[Locale[en & fr]]).or(Locale(en))

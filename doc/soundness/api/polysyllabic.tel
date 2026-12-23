@@ -229,7 +229,7 @@ entry .hyphenations   the bundled hyphenation languages, each a given to import 
       ```
   entry .englishHyphenation   American English, from the CTAN hyph-utf8 patterns and TeX's exception list
       Parsed from `polysyllabic/hyph-en-us.tex`, bundled on the classpath and redistributed
-      verbatim under the FSF all-permissive licence in its header, the first time the given
+      verbatim under the FSF all-permissive license in its header, the first time the given
       is used. It carries the exceptions TeX ships, so `associate` breaks as `as-so-ciate`
       and `table` as `ta-ble`, where the patterns alone would not. If the bundled file is
       missing from the classpath, the given panics.

@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 5 0 0b4ffa7fbe9e204700650027392e5958
++ column  Respons yang dideklarasikan
++ column  Tipe galat
++ row  status yang memiliki nama, seperti `404`, `400` atau `429`  tipe yang dinamai menurutnya: `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`
++ row  rentang `4XX`  `Api.ClientError`
++ row  rentang `5XX`  `Api.ServerError`
+
+@ 0 4 0 1d95c4e424af53051564d9139f79c022
++ Case untuk status yang tidak dideklarasikan spesifikasi, seperti `Api.Conflict` untuk
++ operasi-operasi ini, tidak dapat dikompilasi. `call()` sendiri memunculkan galat-galat yang
++ dideklarasikan sebagai [galat bertipe](errors.md), dengan satu [taktik][tactic] untuk setiap tipe
++ yang dideklarasikan, yang disediakan `recover` atau `mitigate` case demi case. Handler yang
++ melewatkan salah satunya adalah galat kompilasi yang menyebutkan namanya.
+
+@ 0 3 0 156fd7e1292ea41910fe67e62801dc14
++ Parameter cookie, `callbacks`, `links`, `webhooks` dan referensi ke
++ dokumen lain dibaca ke dalam model jika model memiliki tempat untuknya, tetapi klien tidak
++ menindaklanjutinya. Body `multipart/form-data` belum ditafsirkan.

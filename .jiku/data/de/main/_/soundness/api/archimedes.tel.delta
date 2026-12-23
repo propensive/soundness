@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 2 0 07e233a5d0458a1406d8f1f1babb4c8a
++         Im Umbrella `soundness` ist dieser Typ `Mathml.Cell`; die Tabellenzelle von Probably
++         ist `Tally`.
+
+@ 0 14 0 0fee966d63884066156247c6411c7ffe
++       Löst `Ergo.Error` aus bei einer leeren Eingabe, einer Eingabe, die nicht mit einer der
++       vier Gruppierungsklammern beginnt, einer Gruppe, die nicht geschlossen wird, einer
++       Eingabe, die mittendrin endet, oder einem Einleitungszeichen (`⋱`, `⋯`, `⋮`), dem keine
++       Gruppe folgt. Der `offset` des Fehlers ist das Zeichen, an dem das Parsen anhielt.
++   entry .interpolate   parst die Teile eines interpolierten Literals, mit einem an jeder Lücke eingesetzten Knoten
++       Die Laufzeithälfte des Interpolators `ergo"…"`: Die Textteile werden mit einem
++       Platzhalter an jeder Einsetzung verbunden, und jeder Platzhalter wird der Reihe nach als
++       das entsprechende, bereits kodierte `Mathml`-Atom geparst. Braucht eine
++       `Tactic[Ergo.Error]`; der Interpolator selbst ruft `.unsafeInterpolate` auf, nachdem er
++       das Literal zur Kompilierzeit geprüft hat.
++   entry .unsafeInterpolate   `.interpolate` ohne Taktik, für ein Literal, das bereits zur Kompilierzeit geprüft wurde
++       Nimmt `(using Unsafe)`: Der vom Makro `ergo"…"` erzeugte Code ruft es auf, da die
++       Wohlgeformtheit des Literals beim Kompilieren festgestellt wurde. Code, der Text parst,
++       den er nicht geprüft hat, sollte `.parse` oder `.interpolate` aufrufen und `Ergo.Error`
++       behandeln.
++   entry .serialize   schreibt ein `Math` wieder als Ergo-Text aus, mit `(` als Gruppierungsklammer
+
+@ 0 7 0 1b6210a0bcb9343f1b643eb2f2b5968f
++ entry .ergo   der Interpolator `ergo"…"`: ein Ergo-Ausdruck, geparst, während der Code kompiliert
++     `ergo"(x↗2)"` ist ein `Math`, zur Kompilierzeit geparst, sodass ein fehlerhaftes Literal
++     ein Kompilierfehler ist, positioniert an dem Zeichen, an dem das Parsen anhielt: _the ergo
++     expression could not be parsed because a group was not closed with )_. Eine
++     `$`-Einsetzung darf jeder Wert sein, der `Encodable in Math` ist — eine Zahl, Text, ein
++     `Mathml`-Knoten, ein anderes `Math`, ein Vektor —, und wird als einzelnes Atom eingesetzt,
++     sodass eine Direktive oder ein Skript an das Ganze bindet; ein Wert, der nicht kodierbar
++     ist, ist ein Kompilierfehler, der seinen Typ nennt.
+
+@ 0 6 0 0deb9bde45ffc19b1554d6f6272c1ec0
++       Nicht zur direkten Verwendung: Das Objekt existiert, damit das Makro ein stabiles
++       Zuhause hat.
++   entry .ergoInterpolator   das Makro hinter `ergo"…"`: prüft das Literal zur Kompilierzeit und setzt `Ergo.unsafeInterpolate` ein
++       Gewinnt die Literalteile zurück, macht jede Einsetzung über ihr `Encodable in Math` zu
++       einem `Mathml`-Atom (ein Kompilierfehler, wenn es keines gibt), parst das Ganze mit
++       Platzhalteratomen, sodass ein Fehler an seiner Position gemeldet wird, und erzeugt dann
++       Code, der zur Laufzeit mit den echten eingewobenen Atomen erneut parst.

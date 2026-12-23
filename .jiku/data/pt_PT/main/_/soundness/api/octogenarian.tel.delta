@@ -1,10 +1,70 @@
 jiku 2 language
 
-@ 0 4 0 0c7b10c7ff464cb31a798574bb5afb1f
-+     entry #clean   apaga ficheiros não rastreados, devolvendo os caminhos removidos
-+     entry #writeTree   escreve o índice como um objeto tree, devolvendo o seu hash
-+     entry #readTree   alinha o índice (e, para `Hard`, os ficheiros de trabalho) com o HEAD, conforme diz um `Git.Reset.Mode`
-+     entry #diffWorktree   os ficheiros de trabalho ou o índice comparados com o HEAD ou com uma revisão
+@ 0 6 0 02e286cbec333ab816ccc76cd3e25202
++     Nada disso compila para Scala.js, que não tem sistema de ficheiros. Tudo, exceto
++     `Commandline`, `Native`, `RefUpdate` e `Channel` (escrito `octogenarian.Native`), é exportado
++     para o módulo guarda-chuva `soundness`, e os pacotes de escolhas `gitBackends`, `gitCommands`
++     e `gitTransports` fundem-se com os do próprio módulo guarda-chuva; os seus givens são importados
++     pelo nome, já que `import soundness.*` não importa givens. As extensões `target`, `namespace`
++     e `content` de `NoteRef` também são exportadas, mas `content` é melhor importada pelo nome
 
-@ 0 1 0 1666c054fab663540ed303e6d871b625
-+   entry #readTree   redefine o índice, e, para `Git.Reset.Mode.Hard`, os ficheiros de trabalho, para o `HEAD`
+@ 0 3 0 1fb23a98c36574ae05f6d1172ec3cb97
++         erro que cada operação de repositório lança, por meio de uma `Tactic[Git.Error]` em
++         âmbito; o seu `#reason` é um `Git.Error.Reason`, numerado de modo que o código completo
++         seja `123.1.<n>`, e o seu `#detail` é o que o próprio git disse, quando um backend tem essa
+
+@ 0 3 0 1ffa683de6f2e3f90f5252ff1c922350
++     entry .Reason   por que uma operação falhou: um de trinta e cinco casos numerados
++         Um enum `Clarification`, de modo que cada caso carrega o seu número (`123.1.<n>`) e
++         é renderizado por `.communicable` como a sua mensagem. Os casos, em ordem numérica:
+
+@ 0 3 0 0b536d6fca3d6bf91cf395a82d68588e
++           sistema são abertas a partir dos seus ficheiros: com `gitconfig: Path on Local`, o
++           próprio ficheiro do utilizador, `gitconfig.open[Git.Config](Read) { config ?=> … }`.
++       entry .effectiveConfig   empresta todos os âmbitos que o git consultaria para este repositório, somente para leitura
+
+@ 0 7 0 0ceae34ca378a52a188ee1430b7948c2
++         O `Channel` que o protocolo conduz: `#advertise` busca `info/refs` e salta a linha
++         `# service=…` que a forma HTTP acrescenta no início, e `#exchange` envia um pedido
++         ao serviço e empresta a sua resposta em packet-lines a um bloco. Nada é mantido entre as
++         trocas.
++     entry #advertise   empresta a um bloco o anúncio de capacidades de um serviço, como um leitor de packet-lines
++     entry #exchange   envia um pedido a um serviço e empresta a um bloco a sua resposta, como um leitor de packet-lines
++     entry #close   nada a fechar: cada troca é o seu próprio pedido
+
+@ 0 3 0 0cdda18bd76b2906117394ef49a45288
++         O `Channel` que o protocolo conduz. O servidor começa cada ligação fazendo o anúncio,
++         que `#advertise` empresta ao seu bloco e `#exchange` salta antes de emprestar a resposta
++         ao pedido que escreveu. Uma falha ao iniciar o `ssh`, ou uma resposta interrompida, é
+
+@ 0 2 0 0984cef889e91eaf01e3aabc9211fe7c
++     entry #advertise   inicia um serviço e empresta a um bloco o seu anúncio, como um leitor de packet-lines
++     entry #exchange   inicia um serviço, escreve um pedido para ele e empresta a um bloco a sua resposta, depois do anúncio
+
+@ 0 6 0 12a18b256ee60d470d5da0f59740035a
++         O `Channel` que o protocolo conduz. Cada troca tem um canal SSH próprio, que é fechado
++         quando o bloco ao qual ela empresta a resposta retorna; a própria ligação permanece
++         aberta até `#close`.
++     entry #advertise   abre um canal para um serviço e empresta a um bloco o seu anúncio, como um leitor de pkt-lines
++     entry #exchange   abre um canal para um serviço, escreve um pedido e empresta a um bloco a sua resposta, após o anúncio
++     entry #close   fecha a sessão e o socket
+
+@ 0 4 0 01ec059829d6b86c17490cfd74419580
++       Resolvido quando o given é usado pela primeira vez, no `WorkingDirectory` e no `Environment`
++       em âmbito, e registado no log como um `Commandline.Event`. Precisa de um
++       `Tactic[Exec.Error]`, `Tactic[Path.Error]` e `Tactic[Io.Error]` em âmbito — que
++       `strategies.throwUnsafely` cobre — e de um `Path on Local` instanciável a partir de texto.
+
+@ 0 3 0 1ed2172206a5b3901b5d613fd63e83f6
++       `Native` está disponível na JVM (`native-jvm`, sobre o backend `java.nio.file` do galilei) e no
++       Scala Native (`native-native`, sobre o sistema de ficheiros da javalib). Ele não é exportado para o
++       guarda-chuva `soundness`: escreva `octogenarian.Native`. `Transport`, `Peer` e `SshAddress` são.
+
+@ 0 3 0 0223750b8a22303c1c8d96b18d20fb11
++       pedidos HTTP com o cabeçalho `Git-Protocol: version=2`, `SshCommand.Channel` sobre um
++       processo `ssh` por troca, e `SshNative.Channel` sobre uma ligação SSH com um canal por
++       troca — e um transporte próprio também definiria. Os leitores que ele empresta são os
+
+@ 0 2 0 0b8f85a4f27266021314ed26b394b1c7
++   entry #exchange   envia um pedido a um serviço e empresta a um bloco um leitor sobre a resposta
++   entry #close   libera o que quer que o canal detenha: um processo, uma ligação

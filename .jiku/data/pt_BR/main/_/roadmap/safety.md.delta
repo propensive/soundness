@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 10388129bce90b1a079f5439ab01ace7
++ Toda biblioteca passa pela verificação de separação, e cerca de trinta testes e benchmarks abrem
++ mão dela, cada um com um motivo declarado. Toda válvula de escape nas bibliotecas traz uma tag que
++ nomeia a sua causa, e o build recusa uma nova em qualquer arquivo. Os handlers de erro são
++ capabilities compartilhadas, o que removeu a maior causa isolada de válvulas de escape, e nenhuma
++ suíte de testes precisa de uma para conduzir o seu harness. O Flare conta todas as construções
++ inseguras nos fontes e registra a contagem a cada commit, de modo que a tendência faz parte da
++ história do repositório.

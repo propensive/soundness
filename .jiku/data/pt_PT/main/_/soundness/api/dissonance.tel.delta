@@ -1,9 +1,14 @@
 jiku 2 language
 
-@ 0 6 0 0fb4e837a7cabb450715d09ebcef89e2
-+       Cada `Ins` torna-se um `Del` e cada `Del` um `Ins`, e as posições de cada `Par` são
-+       trocadas. É um par de extensões. Num `Diff[element] & Retained`, como o resultado de
-+       `diff`, cada edição carrega o seu valor, de modo que o resultado é um
-+       `Diff[element] & Retained` que leva a sequência da direita de volta à da esquerda. Em
-+       qualquer outro `Diff[element]`, uma remoção pode não ter valor, e então o tipo do elemento
-+       torna-se `Optional[element]`.
+@ 0 3 0 12c46cbe4c7e02a20ec4d5c8450af567
++     Cada edição que o algoritmo faz contém o seu elemento, então o resultado é um `Diff[element] & Retained`:
++     ele pode ser renderizado como um `Redraft`, e `kept` lê diretamente os valores das suas edições. Os
++     elementos precisam de ser `Discernible`, ou de qualquer tipo quando a comparação é dada.
+
+@ 0 6 0 1b268d6d470950851c29c21d8f3c51a2
++     `evolve(versions)` calcula o diff de cada versão contra a seguinte e funde os resultados numa
++     única `Evolution`: uma única sequência de átomos, cada um um elemento com o conjunto de versões
++     em que está presente. Um elemento que desaparece e depois retorna é reconhecido como o mesmo
++     átomo onde os diffs o permitem. A comparação opcional `similar` faz de cada passo um diff
++     alinhado (`Diff#rdiff`), de modo que um elemento modificado continua o seu átomo em vez de começar
++     um novo. O tipo do elemento precisa de uma `ClassTag` e de uma instância de `Discernible`.

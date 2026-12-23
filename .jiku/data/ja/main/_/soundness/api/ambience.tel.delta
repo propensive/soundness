@@ -1,130 +1,12 @@
 jiku 2 language
 
-@ 0 9 0 01013528350ac8441fa09b9840605676
-+     各ソースは小さなトレイトである。
-+     `Environment` は変数の名前に対してオプショナルなテキストを答え、`System` はプロパティの名前に答え、`WorkingDirectory` と `TemporaryDirectory` はそれぞれ一つのディレクトリを示す。
-+     これらの一つから読むメソッドはそれを `using` パラメーターとして取るので、周囲への依存がシグネチャに現れ、テストやサンドボックスや多くのシェルに応えるデーモンは別のものを与えられる。
-+     読み取りは型付きである。
-+     変数は `Environment` のメンバーとして（`Environment.editor[Text]`。キャメルケースの名前は `EDITOR` になる）、プロパティは `System.properties` のドット区切りのメンバーパスとして（`System.properties.user.home[Text]()`）読まれ、それぞれ求められた型にデコードされる。値が設定されていなければ `Environment.Error` または `System.Property.Error` を発生させる。
-
-% 0 1 0 164e1479f60a83a10dbb550e509843b4
-
-@ 0 8 0 1a3d60359dc266bc0ea0bea2ecae3fd5
+@ 0 8 0 0781dbe1f198c7951f1b5eacaa6fae8d
 +       変数を読む手段はコンパニオンである。
 +       `Environment.editor[Text]` は `EDITOR` を読む。キャメルケースのメンバー名は慣習的な大文字スネークケースの変数名になり（`xdgConfigHome` は `XDG_CONFIG_HOME`）、型引数は、その名前と型に対する `Environment.Variable` インスタンスを通じて、値を何にデコードすべきかを示す。
 +       `Environment.Variable` のコンパニオンには、よく知られた変数（`home`、`path`、`shell`、XDG の変数）をパスとして型付けするインスタンス、`columns` を `Int` とするインスタンス、そして任意の名前を `Text` として、あるいは `Decodable in Text` である任意の型として読む汎用の代替がある。
 +       有効な識別子でない名前や、実行時にしか分からない名前は `Environment[Text](t"NAME")` で読む。
 
-% 0 1 0 140a588921c01bed09f9bfec5f17f867
-
-@ 0 20 0 073b5c58d21ae31313848e2fd32dd248
-+   entry .apply   実行時の名前で変数を読み、求められた型にデコードする
-+       `Environment[Text](t"HOME")` はテキストが示す変数を、その型（`Text`、または `Decodable in Text` である任意の型）に対する `Environment.Variable[Label, T]` インスタンスを通じて読み、定義されていなければ `Environment.Error` を発生させる。
-+       スコープ内に `Environment` が必要である。
-+       これは実行時まで分からない名前や識別子でない名前のための形式である。よく知られた変数は、メンバーアクセス `Environment.home[Text]` のほうが簡単である。
-+   entry .selectDynamic   メンバーアクセスの形式：`Environment.xdgConfigHome[Text]` は `XDG_CONFIG_HOME` を読む
-+       任意の識別子が `Environment` のメンバーである。
-+       キャメルケースの名前は `Environment.Variable` インスタンスの `defaultName` によって大文字スネークケースに変換され（`xdgConfigHome` は `XDG_CONFIG_HOME` に、`term` は `TERM` に）、変数はスコープ内の `Environment` から読まれ、そのテキストは名前と型引数に対するインスタンスによってデコードされる。
-+       変数が定義されていなければ、スコープ内の `Tactic` を通じて `Environment.Error` が発生する。
-+       型引数はたいてい必要である。`Environment.home[Text]`、あるいは `Environment.home[Path on Linux]` のように書く。後者では `Environment.Variable.home` インスタンスが `Instantiable across Paths from Text` である任意の型のパスを読む。
-+   entry .provided   スコープ内の任意の `Environment.Provider` から得る `Environment`
-+       コンパニオンにある given なので、インポートは要らない。`Provider`（呼び出し元の環境を運ぶ CLI の呼び出しなど）が given であるところではどこでも、`Environment` を直接召喚できる。
-+   entry .Provider   CLI の呼び出しなど、正規の環境を運ぶもの
-
-@ 0 6 0 19ac3cbb7eec910d156f48dc9dd5c104
-+   entry .Variable   一つの環境変数をキャメルケースのラベルによってどう名付け、どうデコードするか
-+     detail
-+         `Environment.Variable[alias, T]` は `Environment.alias[T]` の背後にある型クラスである。
-+         `"xdgConfigHome"` のようなラベルに対して、変数の本当の名前（`#defaultName`。インスタンスが `#name` を上書きしていればそれ、そうでなければ大文字スネークケースにしたラベル）と、そのテキストを `T` として `#read` する方法を知っている。
-
-@ 0 9 0 0234ef1dfb87adc3028e2f190fafd7a7
-+         コンパニオンには、よく知られた変数に対するインスタンスがあり、それぞれラベルをキーとする。
-+         `home`、`mail`、`shell`、`oldpwd`、`windowid`、`editor`、`pager`、`manpager`、`sshAuthSock`、`xdgDataHome`、`xdgConfigHome`、`xdgBinHome`、`xdgStateHome`、`xdgCacheHome`、`xdgRuntimeDir` は、`Instantiable across Paths from Text` である任意の型のパスを一つ読む。`path`、`xdgDataDirs`、`xdgConfigDirs` は、スコープ内の `System` の `path.separator` プロパティ（なければ `:`）で分割したパスのリストを読む。`columns` は `Int` を読み、`lang`、`display`、`term` は `Text` を読む。
-+         親の `Environment.Protovariable` からは、任意のラベルに対する二つの代替が来る。`generic` はテキストをそのまま読み、`decoder` は `Decodable in Text` である任意の型として読む。
-
-% 0 5 0 18c678740a82e9820c62b2f36a004254
-
-% 0 4 0 0bb1b08e15791a6803b878ce6755885f
-
-@ 0 31 0 08863e8ecdfe5b590fc97a26c89bcca0
-+         プログラムは変数に対する独自のインスタンスを given `Environment.Variable["myVar", MyType]` として宣言でき、`Environment.myVar[MyType]` がそれを読む。
-+     refer ambience.Environment
-+     refer ambience.Environment.Protovariable
-+     entry .path   `PATH` を、プラットフォームのパス区切り文字で分割したパスのリストとして
-+         `path.separator` プロパティのために `System` が必要で、なければ `:` を使う。
-+     entry .xdgDataDirs   `XDG_DATA_DIRS` を、パスのリストとして
-+     entry .xdgConfigDirs   `XDG_CONFIG_DIRS` を、パスのリストとして
-+     entry .xdgDataHome   `XDG_DATA_HOME` を、パスとして
-+     entry .xdgConfigHome   `XDG_CONFIG_HOME` を、パスとして
-+     entry .xdgBinHome   `XDG_BIN_HOME` を、パスとして
-+     entry .xdgStateHome   `XDG_STATE_HOME` を、パスとして
-+     entry .xdgCacheHome   `XDG_CACHE_HOME` を、パスとして
-+     entry .xdgRuntimeDir   `XDG_RUNTIME_DIR` を、パスとして
-+     entry .home   `HOME` を、パスとして
-+     entry .mail   `MAIL` を、パスとして
-+     entry .shell   `SHELL` を、パスとして
-+     entry .oldpwd   `OLDPWD` を、パスとして
-+     entry .windowid   `WINDOWID` を、パスとして
-+     entry .editor   `EDITOR` を、パスとして
-+     entry .pager   `PAGER` を、パスとして
-+     entry .manpager   `MANPAGER` を、パスとして
-+     entry .sshAuthSock   `SSH_AUTH_SOCK` を、パスとして
-+     entry .columns   `COLUMNS` を、`Int` として
-+     entry .lang   `LANG` を、テキストとして
-+     entry .display   `DISPLAY` を、テキストとして
-+     entry .term   `TERM` を、テキストとして
-+     entry #defaultName   変数の本当の名前：設定されていれば `#name`、そうでなければ大文字スネークケースにしたラベル
-+         `"xdgDataHome"` は `XDG_DATA_HOME` に、`"term"` は `TERM` になる。
-+     entry #name   導出された名前を上書きする明示的な変数名。既定では `Unset`
-+     entry #read   変数のテキストをインスタンスの型にデコードする
-
-@ 0 9 0 166cf7c7ba39a533010ede4c52e3e312
-+   entry .Protovariable   任意のラベルに対する代替の `Environment.Variable` インスタンス：テキストとして、または任意のデコード可能な型として
-+     detail
-+         `Environment.Variable` のコンパニオンの親で、すべてのラベルに適用される二つのインスタンスを、`Environment.Variable` 自身にある名前付きのものより低い優先度で持つ。
-+         そのため `Environment.anything[Text]` は任意の変数をテキストとして読み、`Environment.anything[Int]` は `Int is Decodable in Text` インスタンスでそれをデコードする。
-+         通常は直接参照しない。
-+     entry #generic   任意の変数を、生のテキストとして
-+     entry #decoder   任意の変数を、`Decodable in Text` である型にデコードしたもの
-
-@ 0 7 0 0a1a20614b4d5286191f5fcf7a224c06
-+       プロパティは `.properties` を通じて読む。ドット区切りの名前をメンバーのパスとして書き、最後に適用を置く。その型引数が値のデコード先を示す。
-+       `System.properties.user.home[Text]()`、`System.properties.file.separator[Char]()` のように書く。
-+       コンパニオンの `System.Property` インスタンスは標準のプロパティの型を知っている（`java.home` と `user.home` はパス、`os.arch` は `Architecture`、`java.class.version` は `Int`）。それ以外のプロパティは `Text` として、または `Decodable in Text` である任意の型として読む。
-+       定義されていないプロパティは `System.Property.Error` を発生させる。
-
-% 0 1 0 177527058cccd7cb1ffcc1302e3b247a
-
-@ 0 4 0 0070470d4ca239110f0f1ffe9c302a1e
-+         `System.properties.a.b.c[T]()` はプロパティ `a.b.c` を読む。
-+         各メンバーアクセスは `System.Property.Access` をセグメント一つ分延ばし、最後の適用が、その名前と型に対する `System.Property` インスタンスを通じて、スコープ内の `System` からプロパティを読む。
-+         `System.properties[T](t"a.b.c")` は実行時の名前でプロパティを読む。
-
-@ 0 6 0 1894e886231bcdd703b36f0643d8df10
-+     entry .apply   実行時の名前でプロパティを読み、求められた型にデコードする
-+         `System` と、その型（`Text`、または `Decodable in Text` である任意の型）に対する `System.Property` インスタンスが必要である。
-+         プロパティが定義されていなければ `System.Property.Error` を発生させる。
-+     entry .selectDynamic   ドット区切りのプロパティ名を始める：`System.properties.user` は `System.Property.Access["user"]` である
-+   entry #apply   名前によるプロパティの値。定義されていなければ `Unset`
-+       唯一の抽象メソッドで、生のテキストを返す。
-+       型付きの読み取りはこれを呼び、結果をデコードする。
-
-@ 0 13 0 17d15028cf7cf92713aa77270414d22d
-+   entry .Property   一つのシステムプロパティを、ドット区切りの名前によって型にどうデコードするか
-+     detail
-+         `name is System.Property of T` は `System.properties.<name>[T]()` の背後にある型クラスである。
-+         リテラルのプロパティ名に対して、オプショナルなテキストを `T` として `#read` する方法と、プロパティが存在しないときにどうするかを知っている。
-+         コンパニオンには標準の JVM プロパティに対するインスタンスがあるので、それぞれ自然な型として読める。`java.home`、`user.home`、`user.dir` は `Instantiable across Paths from Text` である任意の型のパスとして、`file.separator` と `path.separator` は `Char` として、`os.arch` は `Architecture` として、`java.class.version` は `Int`（Java 21 では `65`）として、`java.version`、`java.vendor`、`java.vendor.url`、`java.runtime.version`、`line.separator`、`user.name`、`os.name`、`os.version` は `Text` として読む。
-+         それ以外のプロパティは `Text`（`.generic`）として、または `Decodable in Text` である任意の型（`.decoder`）として読み、どちらも定義されていなければスコープ内の `Tactic` を通じて `System.Property.Error` を発生させる。
-
-@ 0 3 0 1b5d4232256739a200f1798d8125573b
-+         型が固定された標準のインスタンスは、JVM が常にそれらを定義するので、プロパティが存在しなければエラーを発生させるのではなくパニックする。汎用のインスタンスと、`javaRuntimeVersion` および `javaClassVersion` は `Tactic[System.Property.Error]` を必要とする。
-
-% 0 5 0 09dde1dd796deddd1ee27c5619d60faa
-
-% 0 4 0 002d7f567c2f732b1eb5f19cb0c83f14
-
-@ 0 44 0 0cf27626a2313f7e0c7046b11d69aa3c
+@ 0 44 0 1a3ba82970a78d291a0424d91c6c36c0
 +         `java.class.path` の `class` のように Scala のキーワードであるプロパティ名は、バッククォートで囲んで書く。
 +     refer ambience.System
 +     entry .apply   プロパティのテキストに対する関数から `System.Property` インスタンスを作る
@@ -165,7 +47,7 @@ jiku 2 language
 +     entry #read   名前を与えられて、プロパティのオプショナルなテキストをインスタンスの型にデコードする
 +     entry #Self   プロパティの名前を、リテラルの文字列型として
 
-@ 0 5 0 17f6b139d2c8f20105a427726baf27f9
-+   entry .javaBaseSystem   JVM のプロパティで、`java.lang.System.getProperty` から得る
-+   entry .emptySystem   プロパティを何も定義しないシステム
-+       実行される JVM に依存してはならないテストのためのものである。すべての読み取りは `Unset` なので、すべての型付きの読み取りは `System.Property.Error` を発生させるか、型が固定された標準のプロパティではパニックする。
+@ 0 7 0 139f049c5aaa05470b2098b31b2d8305
++       `TemporaryDirectory` は一つのディレクトリを `#directory()` のテキストとして示し、`#path[T]` はそれを任意のパスの型としてインスタンス化する。
++       名前でインポートするものは `temporaryDirectories` パッケージにある。`javaBaseTemporaryDirectory` は JVM の `java.io.tmpdir` を読み、`systemTemporaryDirectory` は同じプロパティを読むがスコープ内に `System` を必要とし、`environmentTemporaryDirectory` はスコープ内の `Environment` から `TMPDIR`、`TMP`、`TEMP` のうち最初のものを読む。
++       トップレベルの `temporaryDirectory[Path on Linux]` はスコープ内のものをパスの型へ解決する。

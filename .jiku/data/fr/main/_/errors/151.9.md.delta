@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1869054947669cdb1e8096ec9082a0e8
++ Levée à la compilation par la macro `simd` de Phalanx lorsqu'une boucle calcule le `total` de voies de
++ floats ou de doubles, ou tient leurs `totals` cumulés, et que `simdPermits.permitReassociation`
++ n'est pas dans la portée.

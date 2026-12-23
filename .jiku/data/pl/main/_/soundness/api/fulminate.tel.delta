@@ -1,24 +1,48 @@
 jiku 2 language
 
-@ 0 11 0 018a5680e45f939d1349dd19e337c6d0
-+   entry #fullClass   w pełni kwalifikowana nazwa klasy błędu, jako jej segmenty
-+   entry #className   prosta nazwa klasy błędu
-+   entry #component   pierwszy segment nazwy klasy: biblioteka, która ją definiuje
-+       Pierwszy segment w pełni kwalifikowanej nazwy klasy, czyli pakiet najwyższego poziomu w
-+       przypadku błędu Soundness. Ślad stosu podaje go wraz z klasą błędu, aby powiedzieć, skąd pochodzi błąd; żaden komunikat nie jest nim poprzedzany.
-+   entry #errorCode   kod jako tekst, `↯/s.25.1` lub `↯/s.25.1.2`; pusty dla błędu bez numeru
-+   entry #colourCode   kod jako `↯/s.25.1.2`, z kolorami ANSI; pusty dla błędu bez numeru
-+   entry #labelled   komunikat poprzedzony kodem: `↯/s.25.1.2 message`
-+       Sam komunikat, gdy błąd nie ma numeru. To właśnie zgłasza `Tactic.Halt`, gdy błąd staje się
-+       błędem kompilacji.
+@ 0 1 0 10a88415255d4d4a1a74cff857396446
++       label Z numerem, do katalogu
 
-@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
-+     Makro, które ma `Error`, zgłasza go przez przeciążenia, które go przyjmują, i samo nie wpisuje
-+     kodu do komunikatu: `halt(error)` i `halt(error, position)` zgłaszają kod błędu i jego
-+     komunikat, a `halt(error, message)` i `halt(error, message, position)` zgłaszają jego kod
-+     przed innym komunikatem, dla literału, którego usterkę wskazuje pozycja. Kod jest zapisywany
-+     raz, w kolorze, gdy komunikat jest pokolorowany, i wcale dla błędu, który go nie ma.
+@ 0 4 0 13f8b4b1361a3d531c9bb1317b93431d
++     W makrach `halt` i `warn` zgłaszają `Message` jako diagnostykę czasu kompilacji, z tym samym
++     kodem bolt jako prefiksem, a obcy `Throwable` jest owijany jako `Error.Unchecked`, by stał
++     się `Hazard`. To, jak *zgłaszać* i *obsługiwać* błąd – `raises`, `Tactic`, `safely`,
++     `recover`… – należy do `contingency`, która opiera się na tej bibliotece.
 
-@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
+@ 0 5 0 136cc4a3d067345e085aaccb405da295
++       Błąd to klasa case rozszerzająca `Error`, niosąca jako pola wartości, które go wyjaśniają,
++       z komunikatem zapisanym przez `m"…"` z tych samych pól, dzięki czemu komunikat nigdy nie
++       może opisywać stanu, w którym wartość się nie znajduje. Konstruktor główny to
++       `Error(module, number, variant)(message, cause)(using Diagnostics)`, z dwiema krótszymi postaciami:
++       `Error(module, number, variant)(message)` i `Error(message, cause = null)`, ta ostatnia bez numeru.
+
+@ 0 11 0 0be1334257970eeb04e7209c43edeb72
++       Błąd jest identyfikowany trzema liczbami, które tworzą jego kod bolt. `module` to numer
++       biblioteki, w której znajduje się błąd, zapisany w `s.tel` rejestru `bolt`; `number` to
++       własny numer błędu w tej bibliotece, kolejny wolny w chwili pisania typu błędu, nigdy nie
++       używany ponownie (wycofany numer pozostaje w rejestrze, odpowiednio oznaczony); a `variant`
++       to numer przyczyny błędu – `number` przypadku jego `Reason`, enuma rozszerzającego
++       `Clarification` – lub 0, gdy błąd nie ma przyczyn. Błąd jest opisany w
++       `doc/work/errors/<module>.<number>.md` wraz z jego przyczyną i typowymi rozwiązaniami, dzięki
++       czemu `↯/s.25.1` w zgłoszeniu użytkownika można sprawdzić, zamiast zgadywać. Błąd zapisany
++       jako `Error(message)` ma `module = 0`: nie ma kodu, a `getMessage` to sam jego komunikat. Kod to `↯/s.25.1.2`, od którego zaczynają się `#labelled`, `getMessage` oraz komunikat `halt` czasu kompilacji.
+
+@ 0 7 0 0e7e8b44ca1d9d0b0f7cbabf5e7fd79f
++     Tekst między parą grawisów staje się osadzoną częścią – własnym komunikatem, który sam może
++     zawierać podstawienia – więc identyfikator lub fragment literału w prozie daje się odróżnić
++     od otaczających go słów i jest przedstawiany kursywą w terminalu lub jako kod w Markdown.
++     Grawis bez pary to błąd kompilacji, _the m"" interpolator has an unmatched backtick_.
++     Sekwencje `\n`, `\r`, `\t`, `\f`, `\b`, `\e`, `\\`, `\"`, `\'` i `\uXXXX` są dekodowane w
++     czasie kompilacji, a każda inna sekwencja to błąd kompilacji. Potrójnie cytowany `m"""…"""`
++     może obejmować wiele wierszy; `Message#text` je rozwija.
+
+@ 0 2 0 023136a661e167f214cb645da5332b2d
 +     `Tactic.Halt` z `contingency` zamienia zgłoszony `Error` w `halt` tego błędu, więc parser,
 +     który zgłasza błąd w czasie działania, zgłasza ten sam błąd w czasie kompilacji.
+
+@ 0 5 0 0f0fcac50c4a095b10447be00372a794
++ entry .warn   zgłasza ostrzeżenie kompilacji z makra
++     Dla implementacji makr, z `Quotes` w zasięgu. Przeciążenia `halt`, które nie przyjmują
++     `Error` – `warn(message)`, `warn(message, position)`, `warn(module, number, message)` i
++     `warn(module, number, reason, message)`, dwa ostatnie także z `position` – z
++     `report.warning` zamiast `report.errorAndAbort`, więc rozwijanie trwa dalej.

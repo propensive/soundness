@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 176cf5d5c38508491c53ef1076cdae59
++ Phalanx'ın `simd` makrosu tarafından, döngünün dışından gelen bir değer döngünün şeritlerinin
++ bir öğesi olamadığında derleme zamanında bildirilir.

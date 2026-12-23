@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 08435cb7eb1faca90b5f0f4e1c540db3
++ # Węzły zależne od węzła
+
+@ 0 3 0 01f52c5877fbfe9d1cba71d4fa49305f
++ `Dag` przechowuje zależności każdego węzła, ale nie węzły od niego zależne. Znalezienie tego, co
++ zależy od węzła, oznacza odczytanie każdej krawędzi, a zapytanie, które tyle kosztuje, nie
++ kompiluje się, dopóki koszt nie zostanie uznany albo graf nie zostanie przekształcony do postaci,
++ która ma gotową odpowiedź.
+
+@ 0 2 0 0993bdcad8896e9a0947a785c8b6341e
++   label Albo zamrożony graf, który zachowuje oba kierunki
++   highlight freeze  węzły zależne są przechowywane, więc nic nie jest przeglądane

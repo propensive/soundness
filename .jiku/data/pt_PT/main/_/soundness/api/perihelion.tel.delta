@@ -1,19 +1,38 @@
 jiku 2 language
 
-@ 0 14 0 1f69fdd5358128790f98b909be3926cb
+@ 0 19 0 0c5e585e8ac6336613134021fae49d49
++   entry .Channel   o lado de saída de uma ligação: uma fila thread-safe de quadros bombeados para o socket
++     detail
++         Um `Channel` é um conduto limitado de quadros codificados. O leitor (respondendo a `Ping`s e
++         `Close`s), o laço do handler (`Reply` e `Conclude`) e o próprio `#send` de um programa
++         enfileiram todos aqui, sob um lock, e uma única bomba — o escritor de respostas do servidor
++         ou o daemon do cliente — esgota-o para o socket, de modo que uma fila cheia aplica
++         contrapressão a todos os produtores. Cada quadro é mascarado uma vez nessa fronteira pelo
++         `Websocket.Masking` no âmbito: passado adiante por `Websocket.Masking.Server`, mascarado com
++         uma chave nova por `Websocket.Masking.Client`. Ele é construído com um `Websocket.Masking` e
++         um `Buffering`; `Websocket#channel` e a ligação do cliente contêm o da sua ligação, e um
++         programa alcança-o por meio deles. Sob `import soundness.*`, escreve-se `Websocket.Channel`.
++     refer perihelion.Websocket
++     refer perihelion.Websocket.Masking
++     entry #send   enfileira uma mensagem como um único quadro completo, registando `Websocket.Event.Sent`
++         Recebe uma `Message`; o quadro é descarregado de imediato, já que um protocolo interativo
++         precisa de entregar cada quadro prontamente em vez de encher um bloco. Precisa de um
++         `Websocket.Event is Loggable`.
++     entry #stop   encerra o stream de saída, para que a bomba termine e o corpo da ligação acabe
++     entry #close   enfileira um quadro de fecho com um código (por omissão `1000`), regista `Websocket.Event.Closed` e para
+
+@ 0 14 0 1c866d56b82b0b301f397f94a9becbab
 +   entry .Reader   lê os quadros de um par como mensagens: remontagem, `Ping`/`Pong`, `Close`, validação de UTF-8
 +     detail
 +         `Reader(body, channel)` é a metade de entrada partilhada pelo servidor e pelo cliente.
 +         O seu `#messages` é uma `Chain[Message]` preguiçosa sobre os quadros analisados de `body`
-+         (uma `Stream.Source[Data]`, emprestada de novo cada vez que a cadeia é forçada): os quadros de
-+         dados são acumulados até ao que tem FIN, uma mensagem de texto é validada como UTF-8 de
-+         forma incremental para que bytes inválidos derrubem a ligação de imediato, um `Ping` é
-+         respondido com um `Pong` pelo canal, um `Pong` é descartado, e um `Close` é ecoado (com
-+         `1000` para um código ausente), o canal é parado e a cadeia termina. Uma violação lança
-+         `Websocket.Error`, com `Truncated` para um corpo interrompido antes do tempo. Ele precisa
-+         de uma `Tactic[Websocket.Error]` e do `Websocket.Masking` do seu lado. O cursor sobre o
-+         corpo só é criado quando a primeira mensagem é forçada, de modo que um servidor pode
-+         enviar o seu `101`, e um cliente o seu primeiro quadro, antes que qualquer leitura bloqueie.
-+         Público no pacote, não exportado para `soundness`.
-
-% 0 1 0 1f1a44ada658c6231937b867333e3bb1
++         (uma `Stream.Source[Data]`, emprestada de novo cada vez que a cadeia é forçada): os
++         quadros de dados são acumulados até ao que tem FIN, uma mensagem de texto é validada como
++         UTF-8 de forma incremental para que bytes inválidos derrubem a ligação de imediato, um
++         `Ping` é respondido com um `Pong` pelo canal, um `Pong` é descartado, e um `Close` é
++         ecoado (com `1000` para um código ausente), o canal é parado e a cadeia termina. Uma
++         violação lança `Websocket.Error`, com `Truncated` para um corpo interrompido antes do
++         tempo. Ele precisa de uma `Tactic[Websocket.Error]` e do `Websocket.Masking` do seu lado.
++         O cursor sobre o corpo só é criado quando a primeira mensagem é forçada, de modo que um
++         servidor pode enviar o seu `101`, e um cliente o seu primeiro quadro, antes que qualquer
++         leitura bloqueie. Sob `import soundness.*`, escreve-se `Websocket.Reader`.

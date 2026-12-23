@@ -1,11 +1,17 @@
 jiku 2 language
 
-@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
-+ Działa to za pośrednictwem wtyczki kompilatora, a ogólna wiedza o tym, jak, przydaje się,
-+ gdy coś idzie nie tak. Wtyczka działa po parsowaniu, ale przed sprawdzaniem typów. Gdy w
-+ nieotypowanym kodzie znajdzie blok `demilitarize`, rozpoczyna *osobną* kompilację tego samego
-+ pliku, na tej samej ścieżce klas, ale bez wtyczki, i oczekuje, że ta się nie powiedzie. Błędy
-+ mieszczące się w bloku zostają przechwycone. W głównej kompilacji zastępuje się je kodem, który
-+ konstruuje odpowiadające im wartości `Subcompiler.Diagnostic`. Sprawdzanie typów widzi wtedy tylko te
-+ konstrukcje, nigdy błędnego kodu, więc kompilacja się udaje, o ile nic poza blokiem
-+ `demilitarize` nie jest błędne.
+@ 0 7 0 072995e57ba8f3350961a62c27dd7c6b
++ Samo porównanie może powiedzieć tylko *takie same* albo *różne*. Surowa różnica dwóch sekwencji
++ zgłasza więc zmieniony element jako usunięcie obok niezwiązanego wstawienia i na tym poprzestaje.
++ Raport idzie dalej. W każdym obszarze różnic sprawdza, czy element usunięty i element dodany są
++ *podobne*: aktor z tą samą rolą, ale innym imieniem, albo rekord z tym samym
++ identyfikatorem i zmienionym polem. Jeśli tak, oba są pokazywane jako jedno podstawienie,
++ rozbite aż do pola, które się zmieniło, a nie jako dwa niezwiązane wpisy, które czytelnik musi
++ sam połączyć w parę.
+
+@ 0 5 0 1a314be4ce4834040d32ed50cab5fbc8
++ Błąd we wczesnej fazie kompilatora może powstrzymać późniejsze
++ fazy przed uruchomieniem, więc błędy, które pochodziłyby z tych faz, przy pierwszym przebiegu
++ nie zostają przechwycone. Wtyczka uruchamia kompilację ponownie tyle razy, ile trzeba, za
++ każdym razem usuwając więcej błędnego kodu, aż do osiągnięcia późniejszych faz. Dlatego plik
++ z kilkoma blokami `demilitarize` kompiluje się wolniej, niż sugerowałby jego rozmiar.

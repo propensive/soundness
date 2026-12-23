@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 021a6301834bf3d61be3aa6b393b2554
++ Eine Bibliothek lässt sich für sich allein übernehmen und kann sich ändern, ohne die anderen zu
++ stören. Voneinander unabhängige Module von Soundness hängen nicht direkt voneinander ab, selbst
++ wenn sie zusammenarbeiten müssen. Kleine gemeinsame Abstraktionen, nämlich Typklassen, die nur
++ beschreiben, was nötig ist, lassen zwei Module kooperieren, ohne dass eines vom anderen weiß.
++ Die Integration, die Benutzer erleben, entsteht aus diesen gemeinsamen
++ Schnittstellen, nicht aus einem Geflecht harter Abhängigkeiten zwischen Komponenten, die getrennt
++ bleiben sollten.

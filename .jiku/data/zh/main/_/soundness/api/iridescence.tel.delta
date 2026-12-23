@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 8 0 1d2c9b59d8f2a6b60e6f82ba124afd82
++     这个库只有一个源码集 `iridescence.core`，它依赖 anticipation 的 `Chroma`、
++     `Chromatic` 和 `Channel` 类型，以及 hypotenuse 和 geodesy 的 `Angle`，可编译到 JVM、
++     Scala.js 和 Scala Native（`Palette#selectDynamic` 使用反射，而 Native 不支持反射；
++     具名角色则是普通方法）。
++     除 `palettes` 的各个特质外，一切都导出到 `soundness` 总括包，`colorimetry`、`luminosity`、
++     `mixing` 和 `themes` 这几个选择包与总括包自身的同名包合并：它们的 given 要按名称导入，
++     因为 `import soundness.*` 不会导入 given，而且每个 given 都选择一种方针——光源、亮色或暗色变体、
++     混合模式、主题——这些都不应是隐式的。
+
+@ 0 1 0 02c3594ef2cdad5d0b822259a231de67
++         label sRGB 中的颜色
+
+@ 0 18 0 05fb10dea22ea4871404ab4c2c3d70ee
++   entry .chromatic   任何可转换为 `Srgb` 的颜色都是 `Chromatic` 的：
++   一个供终端和图像使用的 24 位 `Chroma`
++       转换为 `Srgb`，并把每个通道缩放到 `0`–`255`，截断取整（`0.5` 为 `127`）。
++       正因如此，`e"${WebColors.Red}(text)"` 才能为终端文本着色，
++       `Fg(WebColors.Red)` 才能直接接受颜色。
++       `Pixel#chroma` 则是四舍五入，因此一个颜色打包再解包后，可能在某个通道上与此相差一。
++   entry .multiplicable   用于 `Double` 的 `parts*color`：由该颜色的这么多份组成的 `Daub`
++       `Multiplicable` 实例放在这里，而不是 `Daub` 的伴生对象中，因为 `Daub` 只出现在结果中：
++       `0.5*WebColors.Red` 的隐式作用域由 `Double` 和颜色的类型构成。
++       `Color in Srgb` 和普通的 `Srgb` 都提升为同一个 `Daub[Srgb]`，因此二者可以相加。
++   entry .wholeMultiplicable   用于 `Int` 的 `parts*color`：由该颜色的这么多份组成的 `Daub`
++       `5*WebColors.Red` 是五份红色。
++       份数只在 daub 相加时才有意义。
++   entry #Form   颜色自身的模型：`Srgb` 的为 `Srgb`，依此类推
++   entry #to   转换到另一个模型的颜色：`color.to[Cielab]`
++       需要一个 `Form is Perceptual in Model` 实例，伴生对象为 `Color` 下列出的各对模型提供了该实例；
++       当 `Xyz` 或 `Cielab` 作为源或目标时（`Xyz` 到 `Srgb` 除外），
++       还需要作用域中有一个 `Colorimetry`。
++       把颜色转换到它自身的模型是恒等转换。
++       结果是目标的具体类型，因此 `to[Hsl].rotate(…)` 可以链式调用。
+
+% 0 1 0 13e9d51f872cc51e0ab25a948659a833
+
+% 0 1 0 119131425a3b54da125752bf50e6c728
+
+% 0 1 0 0fe467ac745293850655a0810727fe72
+
+@ 0 5 0 186e0236ba6db9ac0fc32f3f2b29d1e0
++       Ethan Schoonover 的调色板：八种强调色（`red`、`yellow`、`blue`、`green`、`orange`、`cyan`、
++       `magenta`、`violet`）和八种单色调，从最暗的 `base03` 到最亮的 `base3`。
++       这个特质把 `luminosity`、`background` 和 `foreground` 留为抽象；
++       `themes.solarizedTheme` 根据作用域中的 `Brightness` 补全它，
++       暗色变体是 `base03` 底上的 `base3`，亮色变体则相反。
+
+@ 0 3 0 1c105200f2dd8bc01fd0564e3903d770
++   entry .solarizedTheme   Solarized，取作用域中 `Brightness` 所选择的暗色或亮色变体
++       需要一个 `Brightness` given——`luminosity.darkBrightness` 或
++       `luminosity.lightBrightness`——并且它的类型是 `Theme`，因此那十六种具名颜色无法通过它访问。
+
+% 0 1 0 0e105bf90a426fa60d8de8d3d8195357
+
+% 0 2 0 14d92c2e11f9c8c3008d791296439534
+
+% 0 1 0 12865a1017cc09891c77b1812defc797
+
+% 0 1 0 06001475530f07700cba1d663b748e3e

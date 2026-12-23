@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 4 0 0b9487bbaa7eb18510efba6fb1001864
++ Une tâche annulée au `relent()` de la boucle n'atteint jamais l'incrément de la ligne
++ suivante. Elle attend tout de même la fin de la pause d'abord, car `sleep` ne peut pas être
++ interrompu, et c'est cette distinction qu'explique [Pauses](#pausing). Le dernier
++ `relent()` est celui qui rend la tâche `Cancellable`. Ceux de la boucle sont ceux qui lui
++ permettent de s'arrêter à temps.
+
+@ 0 5 0 17c7e4a81e5c544012f693dd94b0c1a1
++ En dessous, l'unité d'exécution est un `Strand`, et non un thread. Un brin est une abstraction
++ dotée des trois opérations dont la suspension a besoin : interrompre, joindre et réveiller. Un
++ superviseur fournit les brins, et un superviseur est une valeur. Un ordonnanceur
++ qui n'est pas du tout construit sur des threads, comme une boucle d'événements sur les ensembles
++ attendables de WebAssembly, se branche donc comme un superviseur, sans aucune modification du code
++ qui lance et attend.

@@ -1,39 +1,195 @@
 jiku 2 language
 
-@ 0 4 0 1bf108e678b89de10ffca3c11d99bf73
-+       `Drive('C')` to korzeń `C:\`. Jest to `Root` z serpentine, którego płaszczyzną jest
-+       `Windows`, więc `Drive('C') / "Windows"` to ścieżka Windows, i to właśnie on jest
-+       dekodowany przez `Windows.eradicable` z początku `C:\…`. Dwa napędy są równe, gdy równe
-+       są ich litery. Obiekt towarzyszący definiuje `Drive.C` i `Drive.D` jako dwa najczęstsze napędy.
+@ 0 8 0 0edb1a0daccfb8050ed26863caab8c57
++     Wszystko poza `AccessRegister`, `javaPath` i `javaFile` jest eksportowane do `soundness`; pakiety wyboru
++     `filesystemOptions`, `filesystemTraversal`, `filesystemBackends` i `wasiApis` łączą się z
++     własnymi pakietami modułu zbiorczego, więc użytkownik pisze `import soundness.*`, a potem
++     importuje każdą politykę i backend po nazwie – `import pkg.*` nie importuje givenów. Giveny
++     `pathInterfaces` (`pathOnLinux`, `pathOnWindows`, `pathOnMacOs`, `pathOnLocal`,
++     `pathOnPosix`), dzięki którym `Path on Linux` można zażądać wszędzie, gdzie oczekiwany jest
++     typ ścieżki (`temporaryDirectory[Path on Linux]`, `Home[Path on Linux]()`), są
++     zadeklarowane w pakiecie `anticipation` i tam opisane.
 
-% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+@ 0 5 0 0fd8bb9381f783591386b30f824a9f97
++       Płaszczyzna ścieżki w dowolnym systemie POSIX i nadtyp `Linux` i `MacOs`. Jej korzeń to
++       `%`, kodowany jako `/`; jej `.Rules` zabraniają `/` i `:` w nazwie oraz nazw `.`, `..`,
++       nazwy pustej i `Icon\r` (pliku ikony folderu w macOS), więc ścieżka poprawna na `Posix`
++       jest poprawna na obu doprecyzowaniach. `p"/home/user"` to `Path on Posix`. Operacja
++       dostępna tylko w POSIX, `hardLinks()`, jest dostępna na dowolnym
 
-@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
-+   entry .apply   `Drive(letter)`: napęd o tej literze
-+   entry .unapply   dopasowuje napęd, wydobywając jego literę
-+   entry .C   napęd `C:\`, jako `Drive('C')`
-+       Typowy napęd systemowy, dzięki czemu `Drive.C / "Windows"` czyta się jak ścieżkę Windows.
-+   entry .D   napęd `D:\`, jako `Drive('D')`
-+   entry .submissible   pozwala `Drive` być korzeniem `Path on Windows` budowanej przez `/`
-+   entry #letter   litera napędu
-+   entry #Plane   płaszczyzna, której korzeniem jest napęd: `Windows`
+@ 0 8 0 0bb8342dcd3ec77a1a668b0ef300ebdb
++       Każdy backend odwzorowuje swoje natywne niepowodzenia (wyjątki, kody błędów WASI) na
++       wspólny słownik `Io.Error.Reason` tak informatywnie, jak potrafi, a operacja, której
++       backend nie może obsłużyć, zgłasza `Io.Error` z `Reason.Unsupported`, zamiast ją
++       przybliżać: WASI nie ma blokad, `realpath`, atrybutów rozszerzonych, woluminów ani FIFO.
++       Argument `dereference`, który przyjmuje kilka prymitywów, mówi, czy podążać za
++       dowiązaniem symbolicznym w ostatnim komponencie. Program implementujący własny backend –
++       nad zdalnym systemem plików, archiwum, dublerem testowym – implementuje ten trait;
++       `mapping`, `sharing` i `holding` dodano najpóźniej.
 
-% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+@ 0 79 0 1e8c6e82aefce46f10b75ec3427d6333
++   entry .Attribute   zgrubne flagi uprawnień, które backend odczytuje i ustawia: `Readable`, `Writable`, `Executable`
++       Z perspektywy bieżącego użytkownika, tak jak widzą je `Files.isReadable` i
++       `File#setReadable`. `FilesystemAttribute` to typowany widok na poziomie ścieżki.
++   entry #stat   typ wpisu, rozmiar, znaczniki czasu i pola i-węzła, w jednym odczycie
++       Zwraca `Stat`. `created` to `Unset` w systemach plików, które nie zapisują czasów
++       utworzenia, a pola i-węzła (`mode`, `user`, `group`, `device`) – tam, gdzie platforma nie
++       ma uniksowego i-węzła. Zgłasza `Io.Error` z `Operation.Metadata`: `Nonexistent` dla
++       brakującego wpisu.
++   entry #linkTarget   tekst, na który wskazuje dowiązanie symboliczne, dokładnie w zapisanej postaci
++       Dowiązanie względne pozostaje względne. Zgłasza `Io.Error`, jeśli wpis nie jest
++       dowiązaniem.
++   entry #realPath   ścieżka taka, jaką zna system plików: bezwzględna, znormalizowana, z rozwiązanym każdym dowiązaniem symbolicznym
++       `realpath(3)`. Wpis musi istnieć (w przeciwnym razie `Nonexistent`). Na tym zbudowane
++       jest `Path#canonical()`; WASI zgłasza `Unsupported`.
++   entry #exists   czy wpis istnieje, z podążaniem za końcowym dowiązaniem symbolicznym, jeśli `dereference` jest prawdą
++       Totalna: wpis nieczytelny lub nieobecny to po prostu `false`.
++   entry #children   nazwy (nie ścieżki) bezpośrednich dzieci katalogu
++       Ścisła – listing jest materializowany przed zwróceniem, więc deskryptor katalogu zostaje
++       zwolniony – i zgłaszająca przez `Tactic[Io.Error]` wywołującego. Na JVM wpis niebędący
++       katalogiem listuje się jako pusty.
++   entry #createDirectory   tworzy jeden katalog, z podanymi bitami uprawnień, jeśli je podano
++       `mode` to dokładne bity uprawnień, które ma mieć nowy wpis – z już nałożoną `Umask`
++       wywołania na `Umask.directoryBits` – a backend, którego platforma ma bity uprawnień,
++       ustawia je przy tworzeniu; `Unset` pozostawia nałożenie własnej maski procesu, a
++       platforma bez uprawnień POSIX ignoruje żądanie. Zgłasza `AlreadyExists` lub
++       `Nonexistent` (brak katalogu nadrzędnego).
++   entry #createFile   tworzy jeden pusty plik, z podanymi bitami uprawnień, jeśli je podano
++   entry #createFifo   tworzy potok nazwany, z podanymi bitami uprawnień, jeśli je podano
++       Na JVM przez polecenie `mkfifo`, którego niepowodzenie jest zgłaszane jako
++       `Unsupported`; WASI od razu zgłasza `Unsupported`.
++   entry #delete   usuwa jeden wpis, zgłaszając `Nonexistent`, jeśli go nie ma, lub `DirectoryNotEmpty`, jeśli to niepusty katalog
++   entry #deleteIfExists   usuwa jeden wpis, jeśli istnieje, a w przeciwnym razie nic nie robi
++   entry #symlink   tworzy w `link` dowiązanie symboliczne wskazujące na `target`
++   entry #hardLink   tworzy w `link` dowiązanie twarde do wpisu w `target`
++   entry #copy   kopiuje jeden wpis do miejsca docelowego, z podążaniem za końcowym dowiązaniem symbolicznym, jeśli `dereference`
++       Zgłasza `AlreadyExists`, jeśli miejsce docelowe istnieje: polityka
++       `OverwritePreexisting` w API ścieżek najpierw je czyści, jeśli się tego zażąda.
++   entry #move   przenosi jeden wpis, atomowo, jeśli się tego zażąda, z podążaniem za końcowym dowiązaniem symbolicznym, jeśli `dereference`
++       Atomowe przeniesienie, którego platforma nie potrafi wykonać (na przykład między
++       woluminami), to `Unsupported`; `NotSameVolume` to przyczyna dla zwykłego przeniesienia
++       między woluminami, które się nie powiodło.
++   entry #touch   ustawia czas modyfikacji wpisu na chwilę bieżącą
++   entry #hidden   czy wpis jest ukryty według konwencji platformy
++       Początkowa `.` w POSIX; atrybut ukrycia w Windows.
++   entry #volume   `Volume`, na którym przechowywany jest wpis: jego nazwa i typ systemu plików
++       To, co badają `Btrfs`, `Ext4`, `Apfs` i `Ntfs`. WASI zgłasza `Unsupported`.
++   entry #hardLinkCount   ile dowiązań twardych wskazuje na wpis
++   entry #attribute   odczytuje zgrubną flagę uprawnień albo odczytuje lub zapisuje atrybut rozszerzony
++       Trzy przeciążenia. `attribute(path, Attribute.Readable)` to uprawnienie bieżącego
++       użytkownika, totalne. `attribute(path, name)` to atrybut rozszerzony o tej nazwie jako
++       `Data` albo `Unset`; `attribute(path, name, value)` go ustawia. Atrybuty rozszerzone
++       zależą od systemu plików przechowywania, więc typowane akcesory ścieżek są bramkowane
++       osią `Attributed`; na tej spoinie system plików, który ich nie ma, zgłasza
++       `Unsupported`.
++   entry #update   włącza lub wyłącza zgrubną flagę uprawnień
++       Zgłasza `PermissionDenied`, jeśli platforma odmawia zmiany.
++   entry #attributes   nazwy atrybutów rozszerzonych wpisu
++   entry #identity   numery urządzenia i i-węzła wpisu albo `Unset`, gdzie platforma ich nie ma
++       Totalna i oddzielona od `stat`, ponieważ dwie platformy, które nie potrafią na to
++       odpowiedzieć (WASI i JVM poza POSIX), to dokładnie te, dla których każde inne pole
++       `Stat` jest tanie. `Path#entryIdentity` to akcesor na poziomie ścieżki.
++   entry #expanse   otwiera wpis do pozycyjnego odczytu w zasięgu i stosuje lambdę do widoku
++       `zephyrine.Expanse` – `size` plus `read(offset, length)` w stylu `pread`, każdy odczyt
++       niezależny od jakiejkolwiek pozycji sekwencyjnej – ważny w zasięgu wywołania i zamykany
++       potem. Nie jest tworzone mapowanie całego pliku, a pliki większe niż 2 GiB są
++       adresowalne. Odczyt zachodzący na koniec pliku zwraca bajty, które istnieją.
++   entry #slice   otwiera zakres bajtów wpisu jako widok okienkowy, blokując go, jeśli żądają tego flagi
++       Jak `#expanse`, ale widok to `Slice.Window` ograniczony do `[offset, offset +
++       extent)`: jego `size` to rozmiar okna, odczyty są względne wobec początku okna i do niego
++       przycinane, a zapisy zapisują tyle, ile się mieści, i zwracają liczbę. `OpenFlag.Lock`
++       lub `OpenFlag.LockShared` zakłada doradczą blokadę systemu operacyjnego dokładnie na ten
++       zakres na czas zasięgu; zapis ma sens tylko z `OpenFlag.Write`. WASI obsługuje okno, ale
++       odrzuca otwarcie z blokadą jako `Unsupported`.
++   entry #open   otwiera zawartość wpisu do strumieniowania, stosuje lambdę do `Handle` i go zamyka
++       `flags` to flagi `OpenFlag` (`Read`, `Write`, `Append`, `Create`, `Truncate`, …), a
++       `mode` to bity uprawnień dla pliku tworzonego przez otwarcie (`Create` lub `Exclusive`),
++       jak dla `#createFile`. Uchwyt jest zamykany bez względu na wynik. Na JVM `Lock` i
++       `LockShared` zakładają blokadę doradczą po otwarciu; kanał tylko do odczytu nie może
++       założyć blokady wyłącznej, więc zamiast niej zakładana jest współdzielona (wyłączność
++       wewnątrz procesu rozstrzyga już `AccessRegister`), a `Await` czeka na blokadę, zamiast
++       zawieść z `Busy`.
 
-@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
-+       `path.create[Ram](Ram.Flag.Size(n))` tworzy nowy plik o dokładnie takim rozmiarze,
-+       zmapowany do odczytu i zapisu na czas zasięgu i usuwany, jeśli zasięg zakończy się
-+       niepowodzeniem; rozmiar jest obowiązkowy, ponieważ puste mapowanie jest bezużyteczne.
+@ 0 3 0 0c5bcedcef83f2cd020957046aeaeb2c
++ entry .executable   `path.executable()` i `path.executable = true`: uprawnienie wykonywania wpisu
++     Rozszerzenie dla dowolnej `Path on <platform>`, zwracające `FilesystemAttribute.Executable`.
++     Tam, gdzie host nie ma bitu wykonywania (Windows), mówi, czy plik da się uruchomić, a jego
++     ustawienie nic nie robi.
 
-% 0 1 0 1c876974c2af61841657bde06dcd5443
+@ 0 5 0 0aca502ba4ccbd4a12eb340027359120
++       Otwarcie sprawdza, czy wpis istnieje i jest katalogiem (w przeciwnym razie `Io.Error`
++       z `IsNotDirectory`), i rejestruje zasięg w `AccessRegister`: może współistnieć dowolna
++       liczba nakładających się zasięgów `Read` i `Write`, ale zasięg `Exclusive` koliduje z
++       każdym innym otwarciem nakładającego się poddrzewa, w dowolnym kierunku, i drugie
++       otwarcie zgłasza `Io.Error` z `Busy`.
 
-@ 0 6 0 035b9acfded0dd5213900a822a0f2fd9
-+         Nazwana klasa instancjonowana przez `.openable`. Tryb `Exclusive` implikuje kanał
-+         zapisywalny (wymagają go wyłączne blokady systemu operacyjnego) i blokadę utrzymywaną
-+         przez czas zasięgu; kolizja zgłasza `Io.Error` z `Busy`.
-+     entry #open   mapuje plik na czas zasięgu i wykonuje blok z `RamHandle`
-+   entry .openable   `path.open[Ram](…)` dla dowolnej ścieżki platformy, wymagające `Tactic[Io.Error]`
-+   entry .RamCreatable   instancja `Creatable` stojąca za `path.create[Ram](Ram.Flag.Size(n), flags*)`
+@ 0 9 0 1a06b6552d8263e419443758e79a83cd
++   entry .Readable   flaga odczytu ścieżki na dowolnej platformie
++     entry #apply   czy bieżący użytkownik może odczytać wpis
++     entry #update   ustawia flagę odczytu, zgłaszając `Io.Error` w razie odmowy
++   entry .Writable   flaga zapisu ścieżki na dowolnej platformie
++     entry #apply   czy bieżący użytkownik może zapisywać wpis
++     entry #update   ustawia flagę zapisu, zgłaszając `Io.Error` w razie odmowy
++   entry .Executable   flaga wykonywania ścieżki na dowolnej platformie
++     entry #apply   czy bieżący użytkownik może wykonać wpis
++     entry #update   ustawia flagę wykonywania, zgłaszając `Io.Error` w razie odmowy
+
+@ 0 9 0 1ffa12d7d6f4abb605f4a2bb46dc8981
++       Nazwana klasa, instancjonowana przez `Platform.openable` dla dowolnej ścieżki
++       platformy; wymaga backendu, `Tactic[Io.Error]`, `Umask` i `Every[Fdtable]`. Atomy trybu
++       stają się flagami `OpenFlag` – `Read`, `Write` – a blok otrzymuje `Handle`
++       doprecyzowany uprawnieniami trybu. `Exclusive` nie jest tłumaczony na
++       `OpenFlag.Exclusive` (POSIX-owe `O_EXCL` dotyczy *tworzenia* na wyłączność): zamiast
++       tego rejestruje otwarcie w `AccessRegister`, więc otwarcia plików uczestniczą w tym
++       samym wewnątrzprocesowym arbitrażu co zasięgi katalogów, i dodaje `OpenFlag.Lock`, aby
++       backend założył doradczą blokadę systemu operacyjnego na potrzeby przypadku
++       międzyprocesowego. `Shared` robi to samo z `OpenFlag.LockShared`. Kolidujące otwarcie
++       zgłasza `Io.Error` z `Busy`, chyba że `OpenFlag.Await` każe mu czekać.
+
+@ 0 10 0 0ec9de33842cbc1d1c2ceacf82f4c78d
++       `Slice(path, offset, extent)` jest przedmiotem dla `open`:
++       `Slice(path, 0L, 1024L).open[File](Read & Write & Exclusive): window ?=> …` otwiera
++       plik i przekazuje blokowi `Slice.Window` ograniczone do `[offset, offset + extent)`.
++       `size` okna to rozmiar okna, odczyty są względne wobec jego początku i do niego
++       przycięte, a zapisy zapisują tyle, ile się zmieści, i zwracają liczbę bajtów, na wzór
++       `pwrite`, więc zapis nie może wyjść poza swój zakres. Tryb `Exclusive` lub `Shared`
++       zakłada doradczą blokadę systemu operacyjnego dokładnie na tym zakresie i rejestruje
++       zakres w `AccessRegister`, gdzie koliduje on tylko z nakładającymi się zakresami –
++       otwarcie całego pliku nakłada się na każdy zakres. Otwarty bez trybu blokującego wycinek
++       jest po prostu widokiem okienkowym, który obsługują nawet backendy bez blokad (WASI).
+
+@ 0 8 0 191693b6a77c07561007911847e4914e
++       W `galilei.jvm`. Uchwyt obsługuje odczyty pozycyjne przez `ram(offset, length)`, a gdy
++       wybrano uprawnienie `Write`, także zapisy pozycyjne przez `ram(offset) = data`
++       i powiększanie przez `ram.grow(size)`; jedno i drugie przechodzi przez zmapowany
++       `MemorySegment`, więc system operacyjny wczytuje i zrzuca strony danych na żądanie.
++       Tryb `Exclusive` dodatkowo zakłada na czas zasięgu blokadę pliku systemu operacyjnego,
++       więc wyłączność obowiązuje także wobec innych procesów. Mapowanie adresuje typem `Long`,
++       więc można zmapować plik dowolnego rozmiaru; `path.expanse` to niezależna od platformy
++       alternatywa dla odczytów. Zapisy są utrwalane, gdy zasięg się kończy.
+
+@ 0 13 0 142ce6a7888c6470110bc0a461793021
++         Zdolność na wyłączność. Operacje bramkowane uprawnieniami to rozszerzenia `.apply`,
++         `.update` i `.grow`; `#readFrom`, `#writeTo` i `#growTo` to ich niebramkowane postacie
++         operacyjne.
++     entry #size   zmapowany rozmiar w bajtach
++     entry #readFrom   odczytuje `length` bajtów od przesunięcia
++     entry #writeTo   zapisuje dane od przesunięcia, w obrębie bieżącego rozmiaru
++     entry #growTo   powiększa plik i mapuje go ponownie z większym rozmiarem; mniejszy rozmiar nic nie zmienia
++     entry #flush   wymusza zapisanie zmian mapowania do pliku
++     entry #expanse   współdzielony widok pozycyjny, dla odbiorców napisanych pod `Expanse` z zephyrine
++   entry .apply   `ram(offset, length)`: odczyt pozycyjny, na uchwycie nadającym `Read`
++   entry .update   `ram(offset) = data`: zapis pozycyjny, na uchwycie nadającym `Write`
++   entry .grow   `ram.grow(size)`: powiększa mapowanie, aby dało się adresować zapisy za dawnym końcem, na uchwycie nadającym `Write`
++   entry .RamOpenable   instancja `Openable` stojąca za `path.open[Ram](mode)`
+
+@ 0 6 0 1e5cd88e3a93ce2604143add8a6a04e7
++         Tworzy plik o podanej nazwie, powiększa go do rozmiaru, mapuje do odczytu i zapisu
++         na czas zasięgu i usuwa go, jeśli zasięg zakończy się niepowodzeniem.
++         `CreateFlag.Parents` i `CreateFlag.Replace` są uwzględniane; brak `Size` lub rozmiar
++         niedodatni daje `Unsupported`, a istniejący plik bez `Replace` daje `AlreadyExists`.
++     entry #create   tworzy plik, ustala jego rozmiar, mapuje go i wykonuje blok z `RamHandle`
++   entry .creatable   `path.create[Ram](…)` dla dowolnej ścieżki platformy, wymagające backendu i `Tactic[Io.Error]`
 
 @ 2 0 0 02b218ae7b6f526e108076f3b0e98821
 +   entry .Flag   flagi `create[Ram]`: `Size(bytes)`, rozmiar mapowanego pliku, który jest obowiązkowy

@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 154933a03033b0711b3dad581ac2aaa0
++ its license header (and hence its length in lines) and, optionally, the name
+
+@ 0 1 0 06b6444c92d1f5250d5364c1d5c75fcd
++ row  `SN-799`  `F1` — license-header block comment
+
+@ 0 2 0 1f5c840b867509a905646e39378fffea
++ It is now published separately as `dev.propensive:flare-plugin`
++ and applied through `flareToolchain` in `build.mill`.

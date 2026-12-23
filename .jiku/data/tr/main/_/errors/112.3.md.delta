@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 049930c92a1d72e002c221a428192958
++ Bağlamsal bir `Probate` örneği mevcut olmadığında Obligatory'nin `rpc` makrosu
++ tarafından derleme zamanında bildirilir.

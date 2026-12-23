@@ -1,10 +1,7 @@
 jiku 2 release
 
-@ 0 1 0 065fc58b3112e3471f3d81bc39f3637a
-+       val plays = Dataset(t"plays")((t"Comedy", 14.0), (t"History", 10.0), (t"Tragedy", 12.0))
+% 0 1 0 047aca3cf5163220063743695ecee3f4
 
-@ 0 1 0 0d629b7f16e9948f0da91b23f005b0e5
-+       val plays = Dataset(t"plays")
+% 0 1 0 13a4d855f6cfcb9a0e854f650b6c67af
 
-@ 0 1 0 00c52564dbb14bbd0b4061cdbd3fc75f
-+ [Dataset](../../soundness/modules/charts.md#dataset) says which types are categorical and which
+% 0 1 0 18591bfefb87e42006aae854e91badc8

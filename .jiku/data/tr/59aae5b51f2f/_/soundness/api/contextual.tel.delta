@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
++   refer contextual.Insertable
++   entry .insertable   örtük kapsamda, `"x"` etiketli, her `Insertable` tür için bir `Substitution`
++       `Insertable` olan bir `value` için bu, `Insertable#embed` üzerinden gömen
++       `Substitution[value.Operand, value, "x"]` verir; böylece yerleştirme isteyen bir interpolatör
++       kendine ait bir örnek olmadan her eklenebilir tür için bir tane bulur.
++   entry #embed   yerleştirilen bir değeri interpolatörün girdi türüne dönüştürür
+
+@ 0 1 0 1660a165dea865fb196847847ee5afa9
++ entry .Insertable   bir değeri, hedefi `Form` olan bir interpolatörün `Operand` değeri olarak gömen tür sınıfı
+
+@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
++       `T is Insertable by Operand in Form`, bir `T` değerinin `Form` hedefli bir interpolatöre
++       bir `Operand` olarak girerek yerleştirilebileceğini söyler. Bu,
++       `Insertion` tür sınıfının tür sınıfı tarzındaki biçimidir: yerleştirilen türün eşlik eden nesnesinde tek bir örnek; `Insertion.insertable`
++       karşılık gelen `Substitution` örneğini ondan türetir.
+
+% 0 1 0 140cadb1d13167c20ab628acbd5564a3
+
+% 0 1 0 0ef879188d46b86b0a987fea701018dc
+
+@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
++   entry #embed   bir değeri interpolatörün işlenen türüne dönüştürür
++   entry #contramap   bu türe giden bir fonksiyon üzerinden başka bir tür için bir gömme
++       `insertable.contramap[Int](count => Tag(count.show))`, bir `Int` değerini önce ondan bir `Tag` yaparak gömen
++       bir `Int is Insertable by Text in Slug` örneğidir. Sonuç hem bu
++       örneği hem de fonksiyonu yakalar.

@@ -1,74 +1,6 @@
 jiku 2 language
 
-@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
-+     - um `Bench` mede **velocidade**: quanto tempo uma operação leva quando é repetida em
-+       série, com sua dispersão, seu intervalo de confiança, sua alocação por operação e, dado
-+       um `OperationSize`, sua vazão em bytes ou caracteres por segundo;
-+     - um `Stress` mede o **comportamento sob carga**: a operação executada simultaneamente em
-+       muitos workers durante uma janela de tempo de relógio de parede, relatando alocação, pico
-+       de heap, o conjunto vivo retido, coleta de lixo e percentis de latência como um `Strain`,
-+       e, opcionalmente, varrendo ou buscando o número de workers com a melhor vazão sustentada
-+       (`Stress.Search`);
-+     - um `Profile` mede **para onde vai o tempo**: a operação executada sob uma gravação JFR
-+       no próprio processo, com seus métodos mais quentes relatados como `Hotspots`.
-
-@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
-+           O que `Plan#sized` retorna para uma função de um valor. Seu `#over` mede cada valor
-+           definido de um eixo, dimensionando cada célula por `#size`; uma célula para a qual a
-+           função responde `Unset` recorre ao próprio `operationSize` do plano.
-+       entry #plan   o plano cujas configurações cada célula adota
-+       entry #size   o tamanho da célula para um valor do eixo, ou `Unset` para o do próprio plano
-+       entry #over   uma medição por valor definido de um eixo, cada uma dimensionada por `#size`
-+           Como `Bench.Plan#over` para um eixo. O corpo é uma função parcial do valor do eixo
-+           para um corpo citado: um valor para o qual ela não está definida é um buraco na
-+           linha, sondado sem executar nada em estágios. Se o plano tiver um `baseline` entre os
-+           valores do eixo, essa célula é relatada como a âncora com a qual as outras são
-+           comparadas: ela é encontrada pela instância `Discernible` do tipo de valor do eixo, e
-+           um `baseline` que não seja desse tipo não compila.
-+     entry .Biaxial   um plano cujas células da tabela cruzada recebem, cada uma, seu próprio `OperationSize`
-
-@ 0 29 0 0f042262493a02e2162cb780c52766eb
-+           O que `Plan#sized` retorna para uma função de dois valores. Seu `#over` mede cada
-+           combinação definida de dois eixos, dimensionando cada célula por `#size`, com o
-+           próprio `operationSize` do plano onde quer que a função responda `Unset`.
-+       entry #plan   o plano cujas configurações cada célula adota
-+       entry #size   o tamanho da célula para um par de valores dos eixos, ou `Unset` para o do próprio plano
-+       entry #over   uma medição por combinação definida de dois eixos, cada uma dimensionada por `#size`
-+           Como `Bench.Plan#over` para dois eixos. O corpo é uma função parcial de um par de
-+           valores dos eixos para um corpo citado, de modo que uma combinação sem sentido fica
-+           como um buraco. Um `baseline` é procurado entre os valores do primeiro eixo, e depois
-+           entre os do segundo, se for do tipo deles; um que não seja do tipo de valor de nenhum
-+           dos eixos não compila.
-+     entry #bench   o `Bench` que executa em estágios e roda as medições do plano
-+     entry #name   o nome do benchmark, como uma `Message`
-+     entry #tags   as tags que rotulam o benchmark para seleção e exclusão, como `slow`
-+     entry #target   o tempo de medição alvo, como uma contagem `Long` de nanossegundos
-+         O `target` passado a `Bench#apply`, como a duração genérica. É dividido entre os lotes
-+         cronometrados, e escalado pelo multiplicador de duração do executor antes de ser usado.
-+     entry #operationSize   o tamanho de uma operação, para uma taxa de vazão, ou `Unset`
-+     entry #iterations   quantos lotes cronometrados cada célula roda: cinco, se não for definido
-+     entry #warmups   quantos lotes completos de calibração precedem os cronometrados: tantos quanto `#iterations`, se não for definido
-+     entry #confidence   o percentil do intervalo de confiança relatado: 95, se não for definido
-+     entry #anchor   o valor do eixo cuja célula serve de comparação para as outras, ou `Unset`
-+     entry #comparison   como as outras células são comparadas com a âncora: um `Baseline` do probably
-+         Qual estatística é comparada (`Min`, `Mean` ou `Max`), como taxa ou como tempo, e se a
-+         comparação é geométrica ou aritmética; `Baseline()` compara taxas médias geométricas.
-+     entry #apply   uma única medição de um corpo citado
-+         `plan('{ … })` executa o corpo em estágios, roda-o no dispositivo do plano e inclui um
-+         `Benchmark` no relatório, a menos que o executor não o tenha selecionado, caso em que
-+         nada é executado em estágios. O corpo é uma expressão citada de qualquer tipo,
-+         construída com as `References` do superlunary e as `Quotes` da execução em estágios no
-+         contexto.
-
-@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
-+         Erro `↯/s.10.1`: _unable to run benchmarks because `reason`_. Lançado por um
-+         `BenchmarkDevice` quando falha a cópia do JAR em estágios para o dispositivo, o lançamento
-+         da JVM de medição ou a remoção do JAR, ou quando a JVM de medição termina com um status
-+         diferente de zero. `Bench`, `Stress` e `Profile` o convertem no `Rig.Error` do superlunary,
-+         com o motivo `Staging` ou `Invocation` e a mensagem deste erro como seu `detail`, de modo
-+         que uma suíte vê um `Rig.Error` que diz o que falhou.
-
-@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
+@ 0 14 0 17b6abae597d86831b70e8ec529021de
 +         O `reason` é um `Bench.Error.Reason`, cujo número completa o código de erro: `Input(detail)`
 +         (1), quando a entrada em estágios não pôde ser escrita no seu arquivo;
 +         `Launch(command, detail)` (2), quando `java`, `ssh` ou `scp` não pôde ser iniciado, com o
@@ -81,101 +13,29 @@ jiku 2 language
 +   entry #gc   o coletor da JVM de medição, como em `-XX:+Use<gc>GC`, ou `Unset` para `Serial`
 +   entry #Result   o tipo de resultado de uma invocação em estágios: a própria saída
 +   entry #Form   a forma em que entradas e saídas em estágios viajam: `Text`
-+   entry #Target   o que a execução em estágios produz: o `Path on Linux` do JAR implantado
++   entry #Target   o que a execução em estágios produz: o `Path on Local` do JAR implantado
 +   entry #Transport   como os valores inseridos são codificados para a JVM de medição: `Json`
 +   entry #apply   nomeia e configura um benchmark, retornando um `Bench.Plan` a ser aplicado a um corpo
 
-@ 0 19 0 0f054be118667cd51130bf071527c4fe
-+       - `name` é uma `Message`, `m"…"`, e `tags` rotulam o benchmark para seleção (`n"slow"`,
-+         o que exige o `Nominative` do plano de tags importado por nome: `import
-+         soundness.{nominative, taggingNominative}`);
-+       - `target` é o tempo de medição, qualquer duração (`1*Second`, `50*Milli(Second)`);
-+       - `operationSize`, o tamanho de uma operação, geralmente uma grandeza como `4096*Byte`,
-+         convertida por `OperationSize.conversion`, para um número de vazão;
-+       - `iterations`, o número de lotes cronometrados (cinco por padrão), e `warmups`, o
-+         número de lotes de calibração (tantos quanto `iterations` por padrão);
-+       - `confidence`, o percentil do intervalo de confiança: 80, 85, 90, 95 (o padrão), 96,
-+         97, 98 ou 99;
-+       - `baseline`, um valor do eixo cuja célula ancora uma comparação, para um plano
-+         distribuído `over` um eixo, e `comparison`, como a comparação é feita, um `Baseline`
-+         do probably. O plano é tipado pelo tipo do baseline, `Bench.Plan[anchor]`, ou é um
-+         `Bench.Plan[Nothing]` sem ele.
-+   entry #stage   compila o código sob medição num JAR e o implanta no dispositivo
-+       Empacota o código em estágios com o executor do superlunary como ponto de entrada, nomeia
-+       o JAR por um UUID novo e chama o `deploy` do dispositivo. Uma falha ao compilar ou
-+       implantar é lançada como um `Rig.Error` com o motivo `Staging`. `Bench`, `Stress` e
-+       `Profile` executam em estágios todos da mesma forma; uma suíte nunca chama isto ela
-+       mesma.
+@ 0 8 0 1789ac7d310e8fb51652239c1bc7ccae
++   entry #heap   o tamanho fixo do heap da JVM de medição, como texto de `-Xmx`, ou `Unset` para `1g`
++   entry #cpus   quantos processadores a JVM de medição pode usar, ou `Unset` para todos
++   entry #gc   o coletor da JVM de medição, como em `-XX:+Use<gc>GC`, ou `Unset` para `Serial`
++   entry #Result   o tipo de resultado de uma invocação em estágios: a própria saída
++   entry #Form   a forma em que entradas e saídas em estágios viajam: `Text`
++   entry #Target   o que a execução em estágios produz: o `Path on Local` do JAR implantado
++   entry #Transport   como os valores inseridos são codificados para a JVM de medição: `Json`
++   entry #apply   roda um teste de estresse de um corpo citado: uma janela, uma varredura, uma busca de capacidade ou um refinamento
 
-@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
-+       Uma única janela é uma medição. Três configurações de `#apply` a transformam numa busca
-+       sobre o número de workers, com o número de cada janela escolhido por um `Stress.Search` a
-+       partir do resultado das janelas anteriores, e cada janela relatada como uma célula no
-+       eixo `N` do teste, de modo que uma busca se lê como uma curva em função de `N` num único
-+       teste, e não como muitos testes:
-
-% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
-
-@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
-+   entry .Search   escolhe o número de workers de cada janela de uma busca de `Stress`, a partir das janelas anteriores
-+     detail
-+         A busca que um `Stress` com `sweep`, `threshold` e `compliance`, ou `refine`, realiza. Ela
-+         roda dentro da JVM de medição, chamada a partir do laço em estágios, mas é uma classe
-+         comum, de modo que uma busca pode ser testada contra uma carga de trabalho simulada sem
-+         executar nada em estágios:
-
-% 0 2 0 11621829530a7bef0191b6af5796467c
-
-% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
-
-% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
-
-% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
-
-@ 0 3 0 04409a9f472994d60df621d8dba74026
-+         O construtor recebe o primeiro número de workers, o maior, se há um objetivo de latência
-+         (um SLO) e se deve refinar. Toda busca começa com uma **subida**, dobrando o número e
-+         chegando exatamente ao teto mesmo quando ele não é uma potência de dois:
-
-@ 0 36 0 161544dc3cb36a0d09333103d6955485
-+         - Sem um SLO, a subida é toda a varredura simples, parando no teto ou numa janela que
-+           esgotou a memória ou entrou em thrashing. Uma varredura simples não tem vencedor.
-+         - Com um SLO, a subida para na primeira janela que não cumpre o objetivo, e a fronteira
-+           entre o maior número conforme e o menor não conforme é buscada binariamente até cerca
-+           de 12%. O maior número conforme é confirmado numa janela estendida, descendo cerca de
-+           12% de cada vez, até três vezes, se a confirmação falhar. Se até a primeira janela não
-+           cumprir o objetivo, a busca para ali, sem vencedor.
-+         - Com `refine`, após a subida (e qualquer busca de fronteira) ela sonda a meio caminho
-+           dos intervalos em torno do número viável mais rápido até que fiquem dentro de cerca de
-+           6% — primeiro o **pico**, depois o **joelho**, o menor número dentro de `.Plateau` do
-+           mais rápido — e mede de novo o joelho, o número abaixo dele e o pico em janelas
-+           estendidas. O menor deles dentro de 5% da nova medição mais rápida vence. Se a nova
-+           medição do pico ficar mais de 5% abaixo, o pico foi uma janela de sorte: as novas
-+           medições substituem as primeiras e a busca recomeça, até `.Restarts` vezes. Uma janela
-+           que falhou ou não cumpriu o SLO delimita a sondagem, mas nunca é candidata.
-+     refer sedentary.Stress
-+     entry .MaxProbes   o máximo de janelas gastas sondando em torno do pico, e de novo em torno do joelho: 12
-+     entry .Plateau   a fração da melhor vazão dentro da qual um número é tão bom quanto o melhor: 0.05
-+     entry .Restarts   quantas vezes uma busca refinada recomeça depois de encontrar um pico de sorte: 2
-+     entry .Phase   o estágio em que uma busca está, da subida até o fim
-+         `Ascent` dobra o número; `Boundary` faz a busca binária da fronteira do SLO; `Peak` e
-+         `Knee` sondam o ótimo numa busca refinada; `Confirmation` mede de novo os candidatos em
-+         janelas estendidas; `StepDown` recua cerca de 12% de cada vez a partir de uma confirmação
-+         que falhou; e `Done` encerra a busca.
-+     entry #done   se a busca terminou, de modo que nenhuma outra janela deve rodar
-+     entry #current   o número de workers com que a próxima janela deve rodar
-+     entry #extended   se a próxima janela é uma confirmação, executada por três vezes o alvo
-+     entry #winner   o ordinal da janela vencedora, contando cada janela registrada a partir de zero, ou -1
-+         Uma varredura simples, e uma busca em que nenhuma confirmação se manteve, não têm
-+         vencedor. Um `Stress` marca a linha da janela vencedora como `sustained`.
-+     entry #record   registra o resultado da janela que acabou de rodar com `#current` workers
-+         `record(throughput, ok, exhausted)`: a vazão da janela em operações por nanossegundo; se
-+         ela foi viável — sem falha, sem esgotamento de memória, sem thrashing e dentro do SLO, se
-+         houver um; e se ficou sem memória ou entrou em thrashing, o que encerra a subida de uma
-+         varredura simples. A busca então escolhe o próximo `#current`, ou termina.
-
-@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
-+       A entrada em estágios chega à JVM num arquivo temporário, que é apagado quando a JVM termina,
-+       e não na sua linha de comando, de modo que um corpo pode inserir um valor de qualquer tamanho.
-+       Um `NetworkDevice` copia esse arquivo para o host com `scp` e o remove depois. Um limite de
-+       `cpus` é apenas consultivo no macOS, que não tem equivalente a `taskset`.
+@ 0 11 0 1ba869288bec70610f6bfc4decbf1b7c
++   entry #heap   o tamanho fixo do heap da JVM de medição, como texto de `-Xmx`, ou `Unset` para `1g`
++   entry #cpus   quantos processadores a JVM de medição pode usar, ou `Unset` para todos
++   entry #Result   o tipo de resultado de uma invocação em estágios: a própria saída
++   entry #Form   a forma em que entradas e saídas em estágios viajam: `Text`
++   entry #Target   o que a execução em estágios produz: o `Path on Local` do JAR implantado
++   entry #Transport   como os valores inseridos são codificados para a JVM de medição: `Json`
++   entry #apply   perfila um corpo citado durante uma duração alvo, relatando seus métodos mais quentes
++       `profile(name, tags*)(target, frames, inclusive)(body)`: `target` é por quanto tempo
++       gravar, qualquer duração, escalada pelo multiplicador de duração do executor; `frames`
++       limita quantos métodos são relatados (25 por padrão); e `inclusive` conta uma amostra
++       para cada método distinto na sua pilha, em vez de apenas para o stack frame do topo.

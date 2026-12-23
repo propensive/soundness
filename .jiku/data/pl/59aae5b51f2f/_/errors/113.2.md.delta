@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 1 0 08d04ccd26f0c0c51c140c1a544b30b0
++ # `↯/s.113.2` – `Containerd.Error`
+
+@ 0 1 0 1add55d6e9a12fb204976088cf76b912
++ Zgłaszany, gdy wywołanie demona containerd kończy się niepowodzeniem.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Przyczyna
+
+@ 0 4 0 1f161b8ff85b21631013ee85f6657b7b
++ Klient containerd wykonuje każde wywołanie jako żądanie gRPC, w protobuf, przez połączenie HTTP/2 na
++ gnieździe. Każda z tych warstw może zawieść na swój sposób, a ten jeden błąd obejmuje je wszystkie:
++ jego przyczyna wskazuje warstwę i niesie własną przyczynę tej warstwy. Komunikat to
++ `the containerd operation failed because $reason`.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Warianty
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+@ 0 3 0 17c5dabcf166ec4616e8785a29a4a26d
++ column  Kod
++ column  Przyczyna
++ column  Komunikat
+
+% 0 1 0 03ca8ec0929e139c1e71bbee71dc727e
+
+% 0 1 0 0b57ed9c3936db5c0a894b0b75aaf25b
+
+% 0 1 0 09db8917955a267e1ab776f5df1107b1
+
+% 0 1 0 0e3dce02495bda4214e0dac5b886a9ab
+
+% 0 1 0 0b65970d01cda7ca1116c219fad6504a
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Rozwiązanie
+
+@ 0 6 0 0cc18df7663529b416399e8579e85b82
++ `Rejected` to odpowiedź samego demona: jego status mówi, co było nie tak z żądaniem, na przykład
++ `NotFound` dla kontenera, który nie istnieje, albo `AlreadyExists` dla takiego, który istnieje.
++ `Unreachable` oznacza, że nie można było połączyć się z gniazdem: należy sprawdzić jego ścieżkę, to,
++ czy demon działa, oraz to, czy proces może je otworzyć. `Transport` i `Malformed` oznaczają, że obie
++ strony nie zgadzają się co do protokołu, co może spowodować demon w znacznie nowszej lub starszej
++ wersji. `Interrupted` oznacza, że wywołanie zostało anulowane lub przekroczyło limit czasu, zanim
++ nadeszła odpowiedź.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Zobacz też
+
+@ 0 1 0 08f00f965aac572914fc5e67bb394fbd
++ - Źródło: `lib/embarcadero/src/containerd/embarcadero.Containerd.scala`

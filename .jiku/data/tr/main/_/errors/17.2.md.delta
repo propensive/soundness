@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 184bfc3e16dae1ea15b39423322c20bb
++ Hedef türün birden fazla `map` aşırı yüklemesi olduğunda ve makro
++ bunlar arasında seçim yapamadığında, Mercator'ın `functor` makrosu tarafından
++ derleme zamanında bildirilir.

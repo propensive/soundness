@@ -1,8 +1,13 @@
 jiku 2 language
 
-@ 0 5 0 1868812e84eb598416b5121d3182beb3
-+ La garanzia copre ciò che il tipo registra, per cui un tipo pigro deve registrare ciò che attende
-+ di eseguire. Una `Chain` è una lista pigra, e una catena costruita dentro un blocco con `map` o
-+ `filter`, con una funzione che usa la capability del blocco, ha un tipo che lo dice: è una
-+ `Chain[element]^{…}`, e non può uscire dal blocco. Si valuti una tale catena dentro il blocco, con
-+ `to[List]` o `strict`, e ciò che ne esce non trattiene nulla.
+@ 0 5 0 062f0e2acf6ba02b0fd9b59f1f801e0b
++ Il controllo di separazione è abilitato per tutte le librerie, e i test e i benchmark che vi
++ rinunciano ne dichiarano ciascuno il motivo, quindi la garanzia è verificata invece che
++ documentata. È questo che permette di offrire un design a copia zero come un'API ordinaria invece
++ che come un'API non sicura con un avvertimento allegato. La stessa analisi permette che un array,
++ il builder di una mappa o un grafo sia modificato sul posto dal suo unico proprietario, cioè la
++ [mutazione verificata](checked-mutation.md).
+
+@ 0 2 0 0127316383f36db90b6e1f90547d8bbb
++ Il capture checking non è gratuito, e i costi ricadono su chi
++ scrive il codice, non su chi lo legge.

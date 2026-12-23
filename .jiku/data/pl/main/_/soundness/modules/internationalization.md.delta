@@ -4,7 +4,7 @@ jiku 2 language
 + Wszystko pochodzi z pakietu `soundness`. Języki importuje się po nazwie, a ostatni import pozwala
 + przykładom wypisać wyniki:
 
-% 0 1 0 009d02877e2180e10467193e7cb71082
+% 1 1 0 1390085c3e6236750bce16adc1a51530
 
 @ 0 5 0 19998646a8211fa706cdc0cfeb396fa8
 + Każdy język to wartość opakowująca tłumaczenie, nazwana swoim dwuliterowym kodem: `en`, `fr`, `de` i
@@ -15,7 +15,7 @@ jiku 2 language
 +
 + Tłumaczenia łączy się za pomocą `|`, a typ zapisuje, co zostało dostarczone:
 
-@ 0 2 0 1b7cef16805ad51f09a647da27e6c21e
+@ 2 2 0 01e056838f76626817bb2d7284c700ef
 
 @ 0 6 0 007095e9f914ef201c78d697bae51303
 + Język użytkownika zwykle przychodzi w czasie wykonania, z nagłówka HTTP,

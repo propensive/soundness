@@ -1,97 +1,19 @@
 jiku 2 language
 
-@ 0 2 0 05a350484173f3141ba5c541e6153ae9
-+     - `xenophile.wit` and `xenophile.wasm` — the `Wit` ecosystem and `Wit.Dialect`, and the Wasm
-+       backend: `Wasm.Invoke`, the `Wasm` marshalling form with its codecs, and `Wasm.Handle`,
+@ 0 1 0 1663d885246bb2d406611002436ddd19
++       Marshalling: a C primitive is boxed for `invokeWithArguments`; a `string` argument
 
-@ 0 4 0 0c329c4f1ba0c2961faf3494856f60fe
-+         The `js.Dynamic` entry points are looked up in the downstream classpath by name, so the
-+         module needs no dependency on the Scala.js library and the macro runs on the JVM; the
-+         call is lowered by Scala.js at link time, so `call` on a JavaScript navigation only
-+         materialises in a `.js` compilation.
+@ 0 1 0 00f71e8a7b704fd6006f6a9b62936196
++       Marshalling matches `PanamaInvoke`: a `Text` argument is converted with `toCString`
 
-@ 0 6 0 18ee6f76d75ccbbf0b8641132f333836
-+         This backend materialises nullary calls, `receiver.method()`; marshalling arguments
-+         through `Encodable in Js` is not yet provided. Not for direct use: `call` reaches it by
-+         name.
-+     refer xenophile.Js
-+     refer xenophile.call
-+     entry .materialize   emits the `js.Dynamic` call for a navigated JavaScript method
+% 0 6 0 1bf452c1dfa02a6412d28c9d4b63faeb
 
-@ 0 11 0 139acf4b6b4772d21a67de514bdd7373
-+         Every scala-wasm symbol is looked up in the downstream classpath by name, so the module
-+         compiles on the JVM, where the macro runs, and the call materialises only at a
-+         Wasm-linked call site. Not for direct use: `call` reaches it by name.
-+     refer xenophile.Wasm
-+     refer xenophile.call
-+     entry .materialize   emits the Component Model import call for a navigated WIT function
-+     entry .dispose   the macro behind `handle.dispose()`: emits a resource's `[resource-drop]` import
-+         Reads the resource type from the `Wasm.Handle`'s `Topic`, finds its module in the WIT
-+         definitions the `Interface in Wit` in scope names, and emits `[resource-drop]name` with
-+         the handle as its only parameter. The `dispose()` extension on `Wasm.Handle` which calls
-+         it is declared in the `soundness` package, so it is available after `import soundness.*`.
+@ 0 1 0 1dc90ffea4a011441f6e2c48c4c037d4
++       `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, and `call` materialises the
 
-@ 0 1 0 1e3ea491925474c918d30412b22a4860
-+       classfile (through `Kotlin.Dialect`), and materialises immediately as a direct, statically
-
-@ 0 2 0 1d8d74e5f20345cd18c9fcb420e21405
-+   entry #Grammar   `Kotlin.Dialect`, the self-resolving grammar over classfile metadata
-+   entry #Emission   the materialiser's name, `xenophile.Kotlin.Invoke`
-
-@ 0 13 0 1b7b8993b270629f1c755fa65a3963e1
-+   entry .Dialect   the Kotlin grammar: a type's members, read on demand from `@Metadata` on the compile classpath
-+     detail
-+         `Kotlin.Dialect` is the `Dialect` which gives the `Kotlin` ecosystem its definitions. It
-+         is self-resolving (`#resolves` is true): rather than parsing a text resource, `#resolve`
-+         loads the named class through the macro classloader — without running its static
-+         initialisers — reads its `kotlin.Metadata` annotation with kotlin-metadata-jvm, and
-+         returns the members as ecosystem-neutral `Prototype`s: functions, `val` and `var`
-+         properties (through their getters, or as bare fields for `const` and `@JvmField`) and
-+         constructors (under the name `<init>`). A multi-file facade's members are gathered from
-+         its part classes; a nested class may be named with dots (`Regex.Companion`), and the
-+         `$`-separated binary name is derived. Suspending functions are omitted, since their JVM
-+         shape takes a hidden continuation parameter, so the diagnostic for one is `no member`.
-+         Resolutions are cached per type name for the lifetime of a compilation.
-
-@ 0 34 0 160c3ad715b744f10ebef46a41023b60
-+         Beside the neutral prototypes, the dialect keeps a side-table of each member's JVM
-+         identity (`JvmMember`) for the materialisers `Kotlin.Invoke` and `Kotlin.Facade` to emit
-+         direct calls from; those lookups are internal to the library.
-+     refer xenophile.Kotlin
-+     refer xenophile.Facade
-+     entry .parse   always empty: this dialect never parses a text resource
-+         The `Dialect` contract requires it; a Kotlin definition lives in classfiles, so `parse`
-+         returns an empty `Map` and `#resolve` does the work.
-+     entry .resolves   `true`: the dialect answers `resolve` on demand, per type name
-+     entry .resolve   the members of a Kotlin or Java class by its fully-qualified name, or `Unset` if none is loadable
-+         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` is a `Map` from member name to
-+         `Prototype` (the first declaration wins where a name is overloaded), or `Unset` when no
-+         class of that name is on the compile classpath.
-+     entry .JvmMember   a member's JVM-level identity: owner, name, descriptor, kind and defaults
-+       detail
-+           The side-table entry the materialisers emit from. It records the declaring class
-+           (`#owner`, which for a multi-file facade is the part class), the JVM `#jvmName` and
-+           `#descriptor`, whether the member is `#static`, a `#property`, reached directly as a
-+           `#field`, its `#arity`, which parameters declare `#defaults`, the parameter names
-+           (`#parameters`, for named arguments) and whether it is `#vararg`. A value class's
-+           members carry mangled names containing `-`, which is how the facade recognises and
-+           rejects them.
-+       entry #owner   the declaring class's name
-+       entry #jvmName   the member's name in the classfile
-+       entry #descriptor   the member's JVM descriptor, `(Ljava/lang/String;)Z`
-+       entry #static   whether the member is static (a top-level or `@JvmStatic` function)
-+       entry #property   whether the member is a property rather than a function
-+       entry #field   whether the property is read directly as a field (`const`, `@JvmField`)
-+       entry #arity   the number of declared parameters
-+       entry #defaults   for each parameter, whether it declares a default value
-+       entry #parameters   the declared parameter names, in order
-+       entry #vararg   whether the last parameter is a `vararg`
-+
-+   entry .Invoke   the materialiser which turns a Kotlin `Foreign` navigation into a direct JVM call
-
-@ 0 14 0 17af588344a0fa5f094b4716fd8654ed
+@ 0 14 0 0fe9aacadfe9854b1dc27f2d3eded9ff
 +         The terminal `Materializer` for the `Kotlin` ecosystem, named by `Kotlin`'s `Emission`:
-+         `invoke` (or `call[T]()`) on a fully-applied `Foreign … from Kotlin` navigation resolves
++         `call[T]()` on a fully-applied `Foreign … from Kotlin` navigation resolves
 +         the JVM owner, method and descriptor through `Kotlin.Dialect`, selects the overload whose
 +         descriptor the arguments' Scala types satisfy (primitives must match exactly, so `Int`
 +         arguments pick `(III)I` over `(JJJ)J`), and emits the static call with no runtime
@@ -105,61 +27,6 @@ jiku 2 language
 +     refer xenophile.Facade
 +     entry .materialize   emits a static JVM call for a navigation, cast to the requested result type
 
-@ 0 10 0 1822d52cd15d92fa0574b3e593bd886d
-+   entry .Facade   the macro engine behind `Facade`
-+     hidden
-+     detail
-+         Not for direct use: the implementations of `Facade`'s `selectDynamic`, `applyDynamic`,
-+         `applyDynamicNamed`, `updateDynamic`, `tuple`, `scala`, `apply`, `update` and `k`, and
-+         of the top-level `make`, `companion`, `singleton` and `enumEntry`, which resolve each
-+         access against `Kotlin.Dialect`'s metadata and materialise it as a direct JVM call. The
-+         public members `select`, `applied`, `appliedNamed`, `update`, `discarded`, `construct`,
-+         `companion`, `singleton`, `enumEntry`, `tuple`, `scalaCollection` and `unwrapped` are the
-+         macro entry points those inline methods splice.
-
-@ 0 2 0 0127ac17bc9976d10664f53bd39a70a0
-+       `Typescript.Dialect`, the `#Grammar`, and a navigation materialises through the JS backend
-+       named by `#Emission` (`xenophile.Js.Invoke`, in the `xenophile.js` component).
-
-@ 0 2 0 1d86b52a1b25bab2015b71fbae0e62b8
-+   entry #Grammar   `Typescript.Dialect`, the grammar which projects declarations onto the foreign model
-+   entry #Emission   the materialiser's name, `xenophile.Js.Invoke`
-
-@ 0 2 0 103ac05235b2dd240ff53e3697e71287
-+       partials are resolved by `WebIdl.Dialect`, the `#Grammar`. A navigation materialises
-+       through the JS backend named by `#Emission` (`xenophile.Js.Invoke`).
-
-@ 0 2 0 176441d682e83bdc02a9ceda8741be76
-+         scopes. Every other extended attribute is recognised structure and dropped. Types are
-+         canonicalised exactly as `WebIdl.Dialect` canonicalises them — numerics to
-
-@ 0 2 0 1d4f5bb0ddc4a575144d90b7ffcbe463
-+   entry #Grammar   `WebIdl.Dialect`, the grammar which flattens the declarations for navigation
-+   entry #Emission   the materialiser's name, `xenophile.Js.Invoke`
-
-@ 0 2 0 1da6f6091d535b4917298211ae4f8d2b
-+       `Wit.Dialect`, the `#Grammar`, and `invoke` materialises it through the Wasm backend
+@ 0 2 0 058f61314a3f3e390c8ed77e283ac88b
++       `Wit.Dialect`, the `#Grammar`, and `call` materialises it through the Wasm backend
 +       named by `#Emission` (`xenophile.Wasm.Invoke`, in the `xenophile.wasm` component) as a
-
-@ 0 2 0 0b1e2f02a236092a1c188d6b93c3315d
-+   entry #Grammar   `Wit.Dialect`, the grammar which projects declarations onto the marshalling vocabulary
-+   entry #Emission   the materialiser's name, `xenophile.Wasm.Invoke`
-
-@ 0 17 0 1778a7426d98f466004ee62486b4a201
-+   entry .Dialect   the WIT grammar for foreign navigation: declarations projected onto the marshalling vocabulary, and worlds
-+     detail
-+         The `Dialect` over `Wit.Parser`, and the `Grammar` of the `Wit` ecosystem. `#parse`
-+         reads a source and projects it onto the flat form the Wasm backend marshals against: a
-+         `Map` from each type's name to its members' `Prototype`s. An interface's functions
-+         become members of a type named after the interface, each qualified with the interface's
-+         Component Model module id — package `wasi:random@0.2.0` and interface `random` give
-+         `wasi:random/random@0.2.0` — which is how the backend addresses the component's import;
-+         a `record`'s fields become the members of a type named after the record; a
-+         `resource`'s methods become its members, recording the resource and whether each is
-+         `static` or a constructor, so an invocation can thread the receiver's handle. An `enum`
-+         collapses to the unsigned discriminant that holds its cases (`u8` up to 256, `u16` up
-+         to 65536, `u32` beyond), `flags` to the bit-vector that holds its members (`b8`, `b16`,
-+         `b32` or `b64`), `option<T>` to the union `T | none`, a `result` always carries exactly
-+         two arms (missing ones padded with `_`), and `type` aliases resolve transitively. A
-+         variant or bodyless resource has no navigable members but still records the module
-+         which defines it, so a function elsewhere which mentions it resolves.

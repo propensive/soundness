@@ -1,165 +1,250 @@
 jiku 2 language
 
-@ 0 7 0 084abd69a0e99f850c31206832f463d7
-+     変換以外にも、このライブラリは次のものを提供する。
-+     `JsonPointer`（RFC 6901 のパス、`jp"…"` で記述する）、`parsing.trackPositions` がスコープにあるときのすべての値のソース位置（`locate` と `locateKey`）、`dynamicAccess.dynamicJson` または `dynamically[Json]` ブロックで許可される動的なフィールドアクセス（`json.name`）、ドキュメントに対するレンズとオプティクス（`json.lens(_.a.b = …)`、`optics` パッケージの `Each` と `Filter` を使う）、`Long` や `Double` に収まらないほど長い数値をどう扱うかを決める `Json.NumberMode`、そして `Json.Provider` である。
-+     `Json.Provider` はコンパイル時に JSON Schema ドキュメントを読み、それに合う JSON から型付きのレコードを得る。
+@ 0 16 0 0460dede459c78b11156ac82c2fb2ca1
++     - `jacinta.core` — `Json` と上記のすべて。`JsonPointer`、`Json.NumberMode`、
++       `Inlinable`、`j"…"` と `jp"…"` の補間子、そして選択パッケージ `formatting`、
++       `numberModes`、`optionalityOptions`、`discriminables`、
++       `dynamicAccess`、`conversions`、`performanceTuning`、`equalities`。
++       JVM、Scala.js、Scala Native 向けにコンパイルできる。
++     - `jacinta.schema` — `JsonSchema`（Scala の型から導出されるか JSON から読み取られる JSON Schema ドキュメント）、
++       `verify`（ある型のスキーマに照らして `Json` を検査し、
++       フィールドをコンパイル時の検査つきでナビゲートできるよう型付きで返す）、
++       そして `@memo` アノテーション。JVM のみ。
++     - `jacinta.http` — `postables`、`servables`、`construables` パッケージ。
++       `Json` を `application/json` のリクエスト本文として送り、レスポンスとして返し、
++       API の JSON 本文を `Json` として読み取る。そして、それを認識する `detectables`。
++     - `jacinta.time` — `encodables`、`decodables`、`parsables` パッケージ。
++       aviation の `Instant` と `Duration` をミリ秒単位の整数として扱う。
++     - `jacinta.staged` — `InlinableStager`。ユーザーが書いた `Inlinable` を、
++       生成されたパーサーが埋め込まれる際に評価できるようにするコンパイル時の仕組みであり、その中のものを手で呼び出すことはない。
 
-@ 0 14 0 18ae128b9efe969b15649a859c2527bd
-+     - `jacinta.core` — `Json` と上記のすべて。`JsonPointer`、`Json.NumberMode`、`Inlinable`、`j"…"` と `jp"…"` の補間子、そして選択パッケージ `formatting`、`numberModes`、`optionalityOptions`、`discriminables`、`dynamicAccess`、`conversions`。JVM、Scala.js、Scala Native 向けにコンパイルできる。
-+     - `jacinta.schema` — `JsonSchema`（Scala の型から導出されるか JSON から読み取られる JSON Schema ドキュメント）、`verify`（ある型のスキーマに照らして `Json` を検査し、フィールドをコンパイル時の検査つきでナビゲートできるよう型付きで返す）、そして `@memo` アノテーション。
-+     - `jacinta.http` — JVM のみ。`postables`、`servables`、`construables` パッケージ。`Json` を `application/json` のリクエスト本文として送り、レスポンスとして返し、API の JSON 本文を `Json` として読み取る。
-+     - `jacinta.time` — `encodables`、`decodables`、`parsables` パッケージ。aviation の `Instant` と `Duration` をミリ秒単位の整数として扱う。
-+     - `jacinta.staged` — `InlinableStager`。ユーザーが書いた `Inlinable` を、生成されたパーサーが埋め込まれる際に評価できるようにするコンパイル時の仕組みであり、その中のものを手で呼び出すことはない。
+@ 0 7 0 119245b0f39e19fb1aeee3ff92e9c6cc
++     ほぼすべては `soundness` アンブレラにエクスポートされ、ここにある選択パッケージはそれぞれアンブレラの同名のパッケージと統合される。
++     選択パッケージが保持するのは *given* であり、`import soundness.*` は given をインポートしないので、それぞれを名前でインポートする。
++     `import formatting.indentedJsonFormatting`、`import numberModes.doubleNumberMode`、
++     `import discriminables.jsonByKindDiscriminable`、
++     `import dynamicAccess.dynamicJson` などである。
++     ほとんどのコードが選ばなければならない given は `Json.Formatting` である。
++     `show`、`emit`、HTTP の given のすべてがそれを必要とするからだ。
 
-% 0 1 0 1c174a06f50eb4071ac26f5283fbc0a3
+@ 0 1 0 0b7c3862a3ab8cf10e35ce75e717f699
++     `Bcd`、`Inlinable`、`jsonSchematics`、`Parser` はエクスポートされず、`jacinta` からインポートする。
 
-@ 0 26 0 1257e4ec217f5de413a83b3f6931338d
-+     entry .apply   与えられたインデントの単位と末尾改行の選択による書式
-+     entry #indent   入れ子の一段ごとの空白の単位。一行の出力なら `Unset`
-+     entry #trailingNewline   閉じる文字の後に改行を続けるかどうか
-+   entry .JsonString   ツリーにおける JSON 文字列の表現：`String`
-+   entry .JsonNumber   ツリーにおける JSON 数値の表現：`Long`、`Double`、`Bcd`、またはパックされた `Int`
-+       およそ十五桁までの数値は `Long` または `Double` にパースされる。
-+       それより長いものは、デフォルトの `Json.NumberMode` のもとでは `Bcd`（すべての桁を保持する）になる。
-+       `Int` の形式は整数ではなく、最大七ニブルの*パックされた*小さな二進化十進数である。
-+       `Json(int)` が `Int` をそのまま格納せずに `Long` へ拡大するのはこのためである。
-+   entry .JsonBoolean   ツリーにおける JSON 真偽値の表現：`Boolean`
-+   entry .JsonNull   ツリーにおいて JSON の `null` を表す番兵と、その型
-+       JVM の `null` ではなく別のオブジェクトである。
-+       そのため、ドキュメント中の明示的な `null` は、存在しないキーが返す*存在しない*値（`Unset`）と区別される。
-+       `Json.Ast.isNull` がこれを判定する。
-+   entry .JsonObject   ツリーにおけるオブジェクトの表現：キーと値が交互に並ぶ凍結済みの `Array[Any]`
-+   entry .JsonArray   ツリーにおける配列の表現：凍結済みの `Array[Any]`、`Array[Long]`、または `Array[Int]`
-+       異種の要素を持つ配列は `Array[Any]` であり、オブジェクト（常に偶数長）と区別できるよう奇数長にパディングされる。
-+       数値だけの配列は、パックされた BCD の `Long` または `Int` としてボックス化せずに格納される。
-+   entry .aggregable   `Data` のストリームから `Json` を読み取る：`source.read[Json]` の背後にある given
-+       ストリームされる任意のソース — `Text`、`Data`、ファイル、レスポンス本文 — を `Json` にパースする `Aggregable by Data` インスタンスである。
-+       これは `Tactic[Parse.Error]` と `PositionTracking` を必要とする。
-+       `Parse.Error` は不正な入力に対して、誤りのある行と列とともに発生する。
-+       `parsing.trackPositions` がスコープにあれば、すべての値の位置が `locate` のために記録される。
-+       デフォルトでは何も記録せず、何のコストもかからない。
-+       メモリ上の単一のブロックはその場でパースされ、ストリームは届くにつれてパースされる。
+@ 0 6 0 090dcddbbee5f6a015d1abfb8f782494
++       **ナビゲーションと更新。**
++       `json(t"key")` と `json(index)` はフィールドまたは要素を選択する（`#apply`）。
++       `dynamicAccess.dynamicJson` をインポートすると、フィールドはメンバー `json.name` として読め、`json.name = value` で設定し、`json.name = Unset` で削除できる（`#selectDynamic`、`#updateDynamic`）。
++       ある型に対して `verify` されたドキュメントは、そのようなインポートなしにコンパイル時の検査つきでフィールドをナビゲートできる。
++       より深い更新は `optics` パッケージの `json.lens(_.a.b = …)` で書く。
 
-@ 0 7 0 11deb900111295530d229cbf1567433d
-+         述語はプリミティブよりも細かい。
-+         `.isLong` と `.isDouble` は二つの数値表現を、`.isBcd` と `.isSmallBcd` は二つのパックされた表現を区別し、`.isNumber` はその四つすべてを含む。
-+         アクセサーは、種類の違うノードに対しては `Json.Error(NotType(found, expected))` を、存在しないノードに対しては `Absent` を発生させる。
-+         `Json.Ast` は zephyrine の `Parse.Format` でもあり、それによってすべてのパースエラーが持つ `Position` 型と `Issue` 型を得る。
-+         `.parse` の低レベルのパーサーはバイトからツリーを構築する。
-+         通常の読み取りは `read[Json]` を通じて行う。
+@ 0 20 0 10a245f6a9e4cf5e06e44c6e494d0299
++   entry .interpolator   `j"…"` の背後にあるマクロ：コンパイル時に検査され、型付きの穴を持つ JSON リテラル
++       `Json` の `Interpolable` インスタンスである。
++       リテラルはコンパイル時にパースされ、構文エラーは問題のある文字の位置で報告される。
++       穴 `$x` には `Encodable in Json` である任意の値を代入できる。
++       配列の中の `$xs*` はコレクション（`Iterable`、またはブランドつきの `List(…)` リテラル）のすべての要素を埋め込む。
++       オブジェクトのフィールドの間に置いた `$map` の穴は、`Map[Text, Json]` をそのオブジェクトに統合する。`jacinta.j` を参照のこと。
++   entry .extrapolator   `case j"…" =>` の背後にあるマクロ：穴を束縛する JSON パターン
++       `Json` の `Extrapolable` インスタンスである。
++       `match` の中で、`case j"""{"a": $a}"""` はリテラルのキーを持つオブジェクトに一致し、各穴をそこにある `Json` に束縛する。
++       配列のパターンは長さで一致し、末尾の `$rest*` は残りの要素を `Json` の配列として束縛する。
++       形の異なるドキュメントはその case に一致しない。
++   entry .jsonEncodableInText   スコープ内の書式にかかわらず、簡潔な `Text` としてのドキュメント
++       `Encodable in Text` インスタンス `json.encode` である。
++       常に簡潔なので、別の形式の中に書かれた `Json` フィールドは一行になる。
++   entry .embeddable   値を構築するコードとして埋め込まれる JSON リソース：`resource.embed[T in Json]`
++   entry .discriminatedUnion   与えられた名前のフィールドでバリアントにタグを付ける `Discriminable`
++       `Json.discriminatedUnion[Shape](t"type")` は、キー `type` のもとの `Json.DiscriminantField` であり、
++       形は `{"radius":1.0,"type":"Circle"}` となる。`discriminables` パッケージの
++       `jsonByTypeDiscriminable` と `jsonByKindDiscriminable` は、これを `type` と `kind` に対して用いたものである。
++   entry .Encodable   値を `Json` に変換し、生成する形を保持する型クラス
 
-@ 0 24 0 0e20afccdb1e5606069605c813290281
-+     entry .name   形式の名前、`JSON`
-+     entry .apply   すでにツリーの表現になっている生の値を `Ast` としてラップする
-+     entry .obj   キーと値の並行する配列から作るオブジェクトノード、またはオブジェクトノードのキーと値
-+         オーバーロードは二つある。
-+         `Json.Ast.obj(keys, values)` は並行する配列からオブジェクトノードを構築する。
-+         拡張メソッドの `node.obj` はオブジェクトのキーと値を二つの並行する配列として返し、それ以外の種類に対しては `Json.Error` を発生させる。
-+         この拡張メソッドは新しい配列を二つ実体化するので、少数の項目には `.objectKey` と `.objectValue` を使うほうがよい。
-+     entry .arr   要素から作る配列ノード
-+     entry .bcdArr   パックされた `Long` の BCD 形式による数値の配列
-+     entry .smallBcdArr   パックされた `Int` の BCD 形式による数値の配列
-+     entry .arrayPad   偶数長の配列をオブジェクトと区別できるようにパディングする番兵
-+         配列の見える内容には決して含まれず、`.arrayLength` はこれを除外する。
-+     entry .parse   `Data` から、または `Data` のブロックのイテレーターからツリーをパースする
-+         オーバーロードは四つあり、どれもスコープ内の `Json.NumberMode` を受け取り、`Parse.Error` を発生させる。
-+         単一の `Data` または消費される `Iterator[Data]` に対するもので、それぞれ `holes` の有無がある。`holes` は `j"…"` 補間子の穴のマーカーを受け付ける。
-+         `read[Json]` の基盤となるエンジンであり、公開された読み取りは `Aggregable` インスタンスを通じて行う。
-+     entry .parserAggregable   `Data` のストリームから素の `Json.Ast` を読み取り、`Parse.Error` を発生させる
-+     entry .showable   スコープ内の `Json.Formatting` でノードを JSON テキストとして描画する
-+         唯一のシリアライザーであり、`Json.showable` と `Json.emit` はどちらもこれを通る。
-+         数値は BCD のニブルから直接書き出されるので、パーサーが読んだすべての桁が保たれる。
-+     entry .inspectable   ノードのデバッグ用の描画：`ᵃˢᵗ` の印をつけた簡潔なテキスト
-+         素のノードを、それをラップする `Json` ドキュメントと区別する。
-+     entry .Out   `Json.Printable` やシリアライザーが書き込むライター：テキストまたは UTF-8 のバイト
+@ 0 53 0 010925502bb959f208a6d220b57b6b0c
++     entry .apply   形と `Json.Reader` の関数から作るパーサー
++         `Json.Parsable(Morphology.Str)(reader => Celsius(reader.string()))` である。
++         リーダーは自分の `Tactic[Parse.Error]` を持つので、本体にはエラーの語彙が要らない。
++         不正な、あるいは型の違うトークンは、読み取り呼び出しの周囲の戦術を通じて中断する。
++     entry .derived   ケースクラスや直和型に対する、wisteria で導出された直接パーサー。一行でオプトインする
++         `given T is Json.Parsable = Json.Parsable.derived` である。
++         フィールドは `Json.Field` のフォールバックの連鎖を通じて読み取られるので、入れ子のレコードも直接パースされる。
++         直和型の `Discriminable in Json` が、トークンレベルのディスパッチを選ぶ。
++     entry .staged   コンパイル時に生成される単相のパーサー。実行時に解釈の仕組みを持たない
++         `.derived` のステージング版であり、意味はまったく同じである。
++         ケースクラスは型付きのローカルなスロットとパックされたリテラルによるキーのディスパッチを通じてパースされ、シールされた直和型はそのタグを比較の連鎖でバリアントごとのパーサーへディスパッチする。
++         ステージングされた直和型には、フィールドで判別する `Discriminable`（`jsonByKindDiscriminable` または別の `DiscriminantField`）が必要であり、それ以外の形はインスタンスの構築時に失敗する。
++         メソッドローカルなクラス、カリー化されたケースクラス、シングルトンのバリアント、ジェネリックな直和型は `.derived` のままにする。
++     entry .fromDecodable   一つの値を実体化して `Json.Decodable` に渡すパーサー
++         ツリーからの汎用の橋渡しである。
++         `Json.Decodable` しか持たないフィールドの型はこれを通じてパースされ、独自のデコーダーが導出された直接パーサーに勝たなければならないときの一行の逃げ道でもある。
++         `given T is Json.Parsable = Json.Parsable.fromDecodable(…)` と書く。
++     entry .fromField   任意の `Json.Parsing` に対する名目的な `Json.Parsable`
++     entry .declared   `derives Json.Direct` で型が生成したパーサー
++         スコープ内の `Json.Direct[T]` — `derives Json.Direct` が生成するコンパニオンのメンバー — を `T` の `Json.Parsable` として読み出す given である。
++     entry .Direct   生成されたパーサーの基底クラス
++         生成されたコードはリーダーを中立なキャリアとして受け取り、ケイパビリティはこの縁で表明される。
++         生成されたパーサーは `parseCarrier` を実装する。
++         手書きのコードのためのものではない。
++     entry .parseField   生成されたコードからフィールドのパーサーを呼び出す
++         生成されたパーサーのための補助点である。
++         生成されたパーサーはユーザーのモジュールに埋め込まれ、公開メンバーしか参照できない。
++         手書きのコードのためのものではない。
++     entry .absentField   生成されたコードから得る、フィールドの存在しない値
++     entry .optionality   `T` のパーサーに対する `Optional[T]` のパーサー。`optionalityOptions` のポリシーを適用する
++         ワイヤ上の `null` と存在しないキーは、スコープ内の `Nullity` または `Absence` のポリシーが厳格でない限り、どちらも `Unset` として読まれる。
++         寛容な `Fault` のもとでは、種類の違う値は丸ごと読み飛ばされて `Unset` として読まれる。
++     entry .boxed   `T` のパーサーに対する `Option[T]` のパーサー。`.optionality` と同様に `None` を返す
++     entry .iterable   要素のパーサーに対する、任意の `Iterable` コレクションのパーサー
++         `Foci` が有効なときは各要素がそれ自身の `Json.Focus` でパースされるので、不正な要素はすべて蓄積される。
++         不活性なデフォルトでは何のコストもかからない。
++     entry .dictionary   値のパーサーに対する `Map[K, V]` のパーサー。各キーをテキストからデコードする
++     entry .discriminantField   ステージングされたパーサーのための、フィールドで判別する直和型のタグフィールド
++         `Json.DiscriminantField` でない `Discriminable` に対してはパニックする。
++         ステージングされた直和型には、それ以外の形に対する単一の先読みの手順がないからである。
++     entry .wireKeys   `@name` による名前の変更を適用した、直積型のワイヤ上のキー
++         ステージングされたパーサーのための補助点である。
++     entry .missing   キーがワイヤ上になかった必須フィールドに対して `Json.Error(Absent)` を発生させる
++     entry .focusing   フィールドの読み取りをその `Json.Focus` で実行する。`Foci` が有効でなければコンパイル時に取り除かれる
++     entry .assemble   埋められた値のバッファから、`Mirror` を通じて位置順に直積型を構築する
++     entry .product   導出された直積型パーサーのエンジン：フィールドのパーサーに対してキーでディスパッチするパースのループ
++         `(wire key, parser, declared default)`（ワイヤ上のキー、パーサー、宣言されたデフォルト）の三つ組のサンクと、埋められたバッファに対するコンストラクターを受け取る。
++         そして `Json.KeyTable` によるディスパッチでオブジェクトを読み取り、未知のキーを読み飛ばし、存在しないキーをデフォルトで埋め、オブジェクトを完全に消費した後で、欠けているすべての必須フィールドをそのフォーカスで蓄積する。
++   entry .Parsing   `Json.Parsable` と `Json.Field` が共有するもの：形を持つトークンパーサー
 
-@ 0 19 0 0dec0475578d5c3b1aabd0d10af78d49
-+           JSON の `Parse.Format.Position` である。
-+           `#line` と `#column` は 1 始まりで、`#span` は 0 始まりの範囲である。
-+           `Parse.Error` は誤りの位置としてこれを一つ持ち、`json.locate(pointer)` は追跡されたドキュメントの値に対して、値全体にわたるこれを一つ返す。
-+       entry #line   1 始まりの行
-+       entry #column   1 始まりの列
-+       entry #offset   入力の先頭からの文字オフセット（わかっていれば）
-+       entry #length   値のテキストの長さ（わかっていれば）
-+       entry #describe   テキストとしての位置：`line 2, column 3`
-+       entry #span   値の 0 始まりのスパン
-+     entry .Issue   JSON テキストの何が誤りうるか：`Parse.Error` が持つ理由
-+         各 case は `#describe` を通じてメッセージを持つ。
-+         `EmptyInput`（_the input was empty_）、`UnexpectedChar`、`ExpectedTrue`、`ExpectedFalse`、`ExpectedNull`、`ExpectedSomeValue`、`ExpectedColon`、`InvalidWhitespace`、`ExpectedString`、`ExpectedHexDigit`、`PrematureEnd`（_the content ended prematurely_）、`NumberHasLeadingZero`、`SpuriousContent`（値全体の後に何かがある）、`LeadingDecimalPoint`、`NotEscaped`、`IncorrectEscape`、`MultipleDecimalPoints`、`ExpectedDigit` である。
-+         四つは、型付きのリーダーが何を期待しているかを知っている直接パースの経路でのみ生じる。
-+         `ExpectedNumber`、`ExpectedBoolean`、`ExpectedObject`、`ExpectedArray` である。
-+     entry .AsciiByte   トークナイザが照合するバイト定数
+@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
++         直積型の導出がフィールドごとに解決する型クラスである。
++         `Json.Field(parsing)` は任意の `Json.Parsing` を適合させる（`.apply`）。
++         そのインスタンスは、要素ごとの場合のための `.fieldOptional`、`.fieldOption`、`.fieldArray`、`.fieldList`、`.fieldSet`、`.fieldSequence`、`.fieldMap` と、汎用のフォールバックである `.field` である。
++         そのため、外側の型だけがオプトインしている場合でも、入れ子の直積型は直接パースされる。
++         意図的に `Json.Parsable` のサブタイプにしておらず、フィールドのパーサーを書く以外の用途のためのものではない。
++     entry .apply   `Json.Parsing` をフィールドのパーサーとして適合させる
++   entry .booleanParsable   JSON の真偽値を直接読み取る
++   entry .doubleParsable   JSON の数値を `Double` として直接読み取る
++   entry .floatParsable   JSON の数値を `Float` として直接読み取る
++   entry .longParsable   JSON の数値を `Long` として直接読み取る
++   entry .intParsable   JSON の数値を `Int` として直接読み取る
++   entry .textParsable   JSON の文字列を `Text` として直接読み取る
++   entry .stringParsable   JSON の文字列を `String` として直接読み取る
++   entry .jsonParsable   一つの値全体を `Json` として読み取り、その値だけを実体化する
++   entry .optionParsable   `T` がオプトインしていれば、`Option[T]` は直接パースされる
++   entry .arrayParsable   要素がオプトインしていれば、任意の `Iterable` コレクションは直接パースされる
++   entry .listParsable   `T` がオプトインしていれば、`List[T]` は直接パースされる
++   entry .setParsable   `T` がオプトインしていれば、`Set[T]` は直接パースされる
++   entry .seriesParsable   `T` がオプトインしていれば、`Sequence[T]` は直接パースされる
++   entry .mapParsable   `V` がオプトインしていれば、`Map[K, V]` は直接パースされる
++   entry .aggregableDerived   `import codecs.derived`：直接パーサーがあってもツリーを経由して読み取る
++   entry .readableDerived   `import codecs.derived`：`Data` 全体をツリーを経由して読み取る
++   entry .encodableOverDerived   `import codecs.derived`：プリンターがあってもツリーを経由して書き出す
++   entry .aggregableStrict   `import codecs.strict`：直接読み取るか、さもなければコンパイルに失敗する
++       `.aggregableStrictFailure` と対になる。
++       `Json.Parsable` を持つ型は直接読み取られ、持たない型は、`codecs.direct` ならツリーにフォールバックするところを、その型を示すコンパイルエラーになる。
++   entry .encodableOverStrict   `import codecs.strict`：直接書き出すか、さもなければコンパイルに失敗する
++   entry .Printable   ツリーを使わずに、値の簡潔な JSON テキストをライターへ直接書き出す型クラス
 
-@ 2 1 0 01809f8c7ab21c4e027f79ed78853e49
-+   entry .NumberMode   パーサーの高速経路には長すぎる JSON の数値がどうなるか
+@ 0 1 0 1577b821f246487b1d3c37777ca4fd11
++   entry .Tuning   パーサーが長い文字列の残りをベクトルで探索するかどうか：`Scalar` または `Simd`
 
-% 3 1 0 166f97b7d3b091e1038c0aa09d53c1f3
+% 1 1 0 1f5586b851ffd50b104d3f9bfde724b2
 
-@ 4 3 0 0f1cfd4216240b7e14640f3f383605c6
-+         約 15 桁までの数値は、モードにかかわらず同じように `Long` または `Double` としてデコードされる。
-+         それ以外はモードが決める。モードは given であり、`numberModes` パッケージのものを一つ名前でインポートして選ぶ。`.default` は `Full` である。
+@ 0 6 0 06dedcb713d3e58501248354804bd82e
++         文字列の最初の 64 バイトは常に一ワードずつ探索される。
++         `Simd` のもとでは、それより長い文字列の残りがベクトル命令で探索される。
++         文字列が数百バイトに及ぶところでは速く、そうでないところでは少し遅い。
++         結果はどちらでも同じである。`.default` は `Scalar` であり、
++         `performanceTuning.simdJsonParsing` が `Simd` を選ぶ。
++     entry .default   何もインポートしないときにスコープにあるチューニング：`Scalar`
 
-@ 8 8 0 106572d0b53ec5ac08f15afd55292a4a
-+         `Full` はすべての桁を保持し、その数値について一回のアロケーションと引き換えに、桁を二進化十進数（`Bcd`）として蓄える。
-+         黙って桁を失うのは既定の動作として誤っているので、これが既定である。
-+         `Double` はあふれた桁を捨て、先頭の桁から IEEE-754 の `Double` を計算する。これは Jawn、Circe、Jsoniter、Jackson が行うことであり、同じ条件でのスループットの比較や、double の範囲に収まると分かっているデータのためのものである。
-+         `Bcd` もあふれた桁を捨てるが、パックされた生のアキュムレーターを、アロケーションを一切行わずに `Long` として出力する。
-+         この `Long` は数値の値ではなく BCD のニブルを持つので、そうした数値は不透明なものとして扱わなければならない。
+! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
+@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
++ entry .Json1   `Json` のコンパニオンの、直接経路の given を保持するミックスイン
 
-% 17 1 0 0c91f08959419621012ec6ba64f070f6
+@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
++       直接使うものではない。`object Json` の given の優先順位の連鎖のうち、`Json3` の上にある層である。
++       以下で説明する `decodable`、`encodable`、`optional`、`optionalEncodable`、`bytes`、`field…` の各インスタンス、`optionalParsable`、`encodableOver`、`encodableOverData`、`aggregableDirect`、および三つの導出オブジェクトを保持し、`object Json` がこれらを継承する。
++   entry #optionalEncodable   `Optional[T]` をエンコードする。`Unset` は存在しないものとしてエンコードされるので、オブジェクトはそのフィールドを省く
++   entry #optional   `Optional[T]` のフィールドをデコードする。スコープ内のポリシーに従い、存在しない値や `null` は `Unset` として読まれる
++       存在しないキーは `Unset` として読まれ、明示的な `null` も `Unset` として読まれ、内側のデコーダーが拒否した値はエラーを発生させる。
++       それぞれがポリシーであり、解決時に given から読み取られる。
++       `Decodable.Absence in Json`、`Decodable.Nullity in Json`、`Decodable.Fault in Json` がそれで、既定値は上の三つである。
++       代わりのものは `optionalityOptions` パッケージの `strictJsonAbsence`（存在しない値は `Absent` を発生させる）、`strictJsonNulls`（`null` は内側のデコーダーに渡される）、`lenientJsonFaults`（拒否された値は、周囲の戦術の `tolerate` のもとで `Unset` として読まれるので、何も蓄積されない）である。
++   entry #memory   JSON の数値を、バイト数である `Memory` にデコードする
++   entry #fieldOptional   スコープ内の `optionalityOptions` のポリシーに従い、`Optional[T]` のフィールドを直接読み取る
++   entry #fieldOption   `Option[T]` のフィールドを直接読み取る
++   entry #fieldArray   スコープ内に `Factory` がある場合に、任意の `Iterable` コレクションのフィールドを直接読み取る
++   entry #fieldList   `List[T]` のフィールドを直接読み取る
++   entry #fieldSet   `Set[T]` のフィールドを直接読み取る
++   entry #fieldSequence   `Sequence[T]` のフィールドを直接読み取る
++   entry #fieldMap   各キーをテキストからデコードして、`Map[K, V]` のフィールドを直接読み取る
++   entry #optionalParsable   `T` がオプトインしているとき、`Optional[T]` は直接パースされる
++   entry #encodableOver   `value.in[Text over Json]`：ツリーを経由した、値の JSON テキスト
++       `read[T in Json]` に対応する書き込み側である。
++       `Json` にエンコードし、`show` と同じように、スコープ内の `Json.Formatting` で描画する。
++       `Json.Printable` が存在し書式がコンパクトである場合には、`.encodableOverPrinted` が優先される。
++   entry #encodableOverData   `value.in[Data over Json]`：同じテキストを、スコープ内の `Codepage` でバイトにしたもの
++   entry #aggregableDirect   ツリーを経由した `read[T in Json]`：入力全体をパースしてからデコードする
++       `Json.Decodable` を持ち `Json.Parsable` を持たない型のための読み取り経路である。
++       入力は `Json` にパースされ、`as[T]` でデコードされる。
++       `Tactic[Parse.Error]`、`Tactic[Json.Error]`、`PositionTracking` を必要とする。
++       型が `Json.Parsable` を持つ場合には、常に `.aggregableParsed` が優先される。
++   entry #decodable   汎用の `Json.Decodable`：`Json` そのもの、テキストのコーデック、または型の形からの導出
++       `[value] => value is Json.Decodable` である。
++       値は `Json` そのものであるか、`Decodable in Text` を持つか（この場合、JSON の文字列がそれを通じてデコードされる）、ケースクラス、列挙型、シールされた階層のいずれかであり、最後の場合は `.DecodableDerivation` によって導出される。
++       型のコンパニオンにある手書きの `Json.Decodable` は、これより優先される。
++   entry #encodable   汎用の `Json.Encodable`：テキストのコーデック、または型の形からの導出
++       `[value] => value is Json.Encodable` である。
++       `Encodable in Text` を持つ型は JSON の文字列としてエンコードされる。
++       ケースクラスはそのフィールドのオブジェクトとしてエンコードされる（名前は `@name` または `@name[Json]` で変更され、`Optional`/`Option` のフィールドは存在しない場合に省かれる）。
++       列挙型やシールされた階層は、そのバリアントとしてエンコードされ、スコープ内の `Discriminable in Json` によってタグ付けされる。
++       型のコンパニオンにある手書きのインスタンスは、これより優先される。
++   entry #DecodableDerivation   wisteria を通じて、ケースクラスまたは直和型の `Json.Decodable` を導出する
 
-% 18 1 0 00f04535b878ffe500e12bc7492a0a2b
+@ 0 1 0 1965baa1c6409e5e128be5a7a96db53d
++ entry .performanceTuning   二つの `Json.Tuning`。それぞれ名前でインポートする given である
 
-% 19 1 0 05855192b29249981374ec2de4ef0f41
+% 1 1 0 1fbda552a2f63e5119f76dd69584b113
 
-% 20 1 0 1166fddcb0d3d9a70082f73104222e09
+@ 0 4 0 10b468d63ea928d81e40732bb1ede8ef
++       パーサーが長い文字列の残りをベクトルで探索するかどうか：`Json.Tuning` を参照のこと。
++       インポートがなければ、既定は `Scalar` である。
++   entry .simdJsonParsing   `Json.Tuning.Simd`：長い文字列の残りをベクトルで探索する
++   entry .scalarJsonParsing   既定の `Json.Tuning.Scalar`：`simdJsonParsing` がインポートされているところでそれを元に戻す
 
-% 21 1 0 10709448be7f3f6408012e5cc2248257
+@ 0 1 0 051faaa658b949e9015affafcc566003
++ entry .equalities   二つの `Json` の値を比較するもう一つの方法。名前でインポートする given
 
-% 22 1 0 0118f225439e42fe1b1acc63036c2783
+% 1 1 0 16ef6cb05efce6a9008a366544fc6c0d
 
-% 24 1 0 1101cc5f7903719201b25fc5585dbe86
+@ 0 3 0 08544941b1cd23880d1432048c2588c7
++       インポートがなければ、二つのドキュメントは、
++       キーの順序や数の書き方にかかわらず、値が等しいときに等しい。
++   entry .representationalJsonEquality   表現による `Json is Discernible`：数は保持されているとおり、オブジェクトのキーは順序どおり
 
-% 25 1 0 1b6fdaf46b16a0fe0110a0d11f7ae6e6
+@ 0 1 0 1a44eb1b735f3f96025b09c76ca22f74
++ entry .postables   `Json` を `application/json` のリクエストの本文として送る
 
-% 26 1 0 0a4a1dcf920c059e06045cf1b12d9b49
+@ 0 1 0 08a91109adea52ee14e20b466a0a5516
++ entry .servables   `Json` を `application/json` のレスポンスの本文として提供する
 
-% 27 1 0 1a1a23dbd8393cf80eade42d32b5f8a0
+@ 0 1 0 0534e318e121d21400ffdfff372e3177
++ entry .construables   メディアタイプ `application/json` の API の本文を `Json` として読む
 
-% 28 1 0 0f30ce2b3208e78c07141c51bcd4ae72
+@ 0 1 0 044ee82af415b40a1cb09f90ac78c41e
++ entry .detectables   内容を、その始まり方で `application/json` と認識する
 
-% 29 1 0 174708881f1597f2011ae43999130312
+@ 0 3 0 016bec06be1bf3d61aa9d836a64f42df
++       `jacinta.http` である。JSON は決まったシグネチャを持たないので、一致は確実ではなく、もっともらしいというだけである。
++   entry .jsonDetectable   `"application/json" is Detectable`：空白の後の最初のバイトが `{` または `[` である内容
++       裸の文字列、数、リテラルであるドキュメントは認識されない。
 
-% 31 1 0 1c5578ab4f4122671108a9ac643dec57
+@ 0 1 0 1b1184b415bfd3831b6d71e749d9c5dd
++ entry .InlinableStager   `Inlinable.parsable` の背後にある、コンパイル時のステージングのコンパイラ
 
-% 32 1 0 0582cdea25e759721cfeb83781878f29
+@ 0 1 0 1f61abe94157ad5a1e28de95b37c1843
++ entry .Inlinable   一つの型の JSON パーサーとプリンターを生成するコンパイル時のコードジェネレーター。一つの平坦なパーサーに合成される
 
-% 33 1 0 1c41cf6a8e19f65a0a6c6b41122e6ac3
+% 0 1 0 19e2fbf3bc6634f70c5c5ed51d56cd44
 
-% 34 1 0 082e4dafc9b080e7046b724fe54f13c5
-
-@ 35 1 0 0ed6811fa57ce48b1173dcf5183bfc25
-+     entry .default   何もインポートしないときにスコープにあるモード：`Full`
-
-@ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5
-+ entry .Bcd   ここでエクスポートされる hypotenuse の二進化十進数：長い JSON の数値の正確な形
-+     `export hypotenuse.Bcd` である。
-+     `Long` や `Double` が保持できるより多くの桁を持つ数値は、既定の `Json.NumberMode` のもとで `Bcd` にパースされ、`Json.Ast.bcd` は任意の数値をこれとして読む。
-+     これ自体のページは `hypotenuse` パッケージにある。
-
-@ 0 1 0 1765879ee665c91f14ec2d98769f6625
-+ entry .numberModes   三つの `Json.NumberMode`。それぞれ名前でインポートする given である
-
-@ 0 5 0 16a9482e1f6cf6a807d7574fcc70f5ea
-+       `Long` や `Double` には長すぎる数値をどうパースするか：`Json.NumberMode` を参照。
-+       インポートしない場合の既定は `fullNumberMode` である。
-+   entry .fullNumberMode   すべての桁を `Bcd` として保持する。既定
-+   entry .doubleNumberMode   Jackson や Circe と同じく、先頭の桁を `Double` として
-+   entry .bcdNumberMode   アロケーションなしで、パックされた生のアキュムレーターを不透明な `Long` として
-
-@ 0 7 0 09cee1f4520e46681bc769fdcdea1850
-+       生成されるのは `Json.Ast` である。`String`、`Long`、`Double`、`Bcd`（スコープにある `Json.NumberMode` に従い、15 桁を超える数に対して）、`true`/`false`、`Json.JsonNull`、オブジェクトや混在した配列に対する `Array[Any]`、そして小さな数だけからなる配列に対するパックされた `Array[Int]` または `Array[Long]` である。後者はボックス化された形と同じ値にデコードされるが、アロケーションは一回で済む。
-+       16 ASCII バイトまでのオブジェクトのキーはスレッドごとのキャッシュを通してインターン化されるので、文書をまたいで繰り返されるレコードの形はキーの文字列を再利用する。
-
-% 0 1 0 1efa772a329f60af05dcc3c855f4b29f
+@ 0 9 0 0bfb991658d941f0061b2a3d466ac790
++ entry .verify   文書を型のスキーマに照らして検査して型付けし直し、そのフィールドをコンパイル時の検査付きでナビゲートできるようにする
++     `Json` に対する拡張である。
++     `json.verify[T]` は、`T` の `Json.Decodable` が宣言するスキーマを（その `shape()` の `JsonSchema.reify` を通して）実体化し、文書をそれに照らしてたどり、成功すれば同じ文書を `Json of T from T` と型付けして返す。これは、幻の型 `Topic` がスキーマの中での位置であり、`Origin` がルートである `Json` である。
++     最初の不一致で `Json.Error` を発生させる（誤った種類の値には `Reason.NotType`、文書にない必須のフィールドには `Reason.Absent`）ので、`Tactic[Json.Error]` が必要であり、適合しない文書に対する `safely(json.verify[T])` は `Unset` である。

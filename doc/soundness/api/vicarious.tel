@@ -3,7 +3,7 @@ tel 1.0
 base vicarious
 import soundness
 
-info   values indexed by the field paths of a type, addressed through a compile-time-checked proxy
+info   values indexed by the field paths of a type, addressed through a compiletime-checked proxy
 detail
     _Vicarious_ treats the structure of a case class — every field reachable from it, at any
     depth, and the whole value itself — as a fixed set of **paths**, `opponent.name` rather than

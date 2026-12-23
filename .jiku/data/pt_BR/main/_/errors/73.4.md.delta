@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1b732cb8f3a78c4119726cde6355243c
++ **Resolução.** Forneça uma duração ISO-8601 completa, como `P1Y2M3DT4H5M6S` para um ano, dois
++ meses, três dias, quatro horas, cinco minutos e seis segundos. Um literal `dur"…"` é verificado
++ em tempo de compilação e não pode lançar este erro.

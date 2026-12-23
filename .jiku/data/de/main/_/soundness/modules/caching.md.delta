@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12433291ab32842309d6622a8b3bcd10
++ - [Bloom-Filter](bloom-filters.md) merken sich nur, ob etwas gesehen wurde.
++ - [Dateisystem](filesystem.md#content-addressed-storage) beschreibt einen Cache auf dem
++   Datenträger, geschlüsselt nach dem Hashwert seines Inhalts.
++ - [Zeit](time.md) beschreibt die Zeitdauern, in denen eine Lebensdauer angegeben wird.

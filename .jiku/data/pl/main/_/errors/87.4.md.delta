@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0d0655d05bddc77202158ab6daa60dcb
++ Zgłaszany w czasie kompilacji przez makro `query` z Legerdemain, gdy dla
++ wywnioskowanego typu klucza nie jest dostępna kontekstowa instancja
++ `Parametric`.

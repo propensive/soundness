@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 15fb64c8863bb76c0d4976585a452570
++ # `↯/s.68.7` – Nazwa nie przechodzi walidacji reguł w czasie kompilacji
+
+@ 0 3 0 0b4babc3071a15b705dcaa43b124752e
++ Zgłaszany w czasie kompilacji przez makro `parse` z Nomenclature, gdy wartość literału nie
++ spełnia reguły systemu, względem którego jest parsowana.

@@ -1,22 +1,16 @@
 jiku 2 release
 
-@ 0 2 0 1f58e6be5dd259dd1efa72a863a30a71
-+ [time-zone database](https://en.wikipedia.org/wiki/Tz_database), a release of which is part of
-+ the library. A misspelled zone therefore never reaches a running program:
+@ 0 1 0 0b841d7ce675c910154a8cb917bf106d
++ The types, from the everyday to the rare:
 
 @ 3 0 0 004a4c531b6bad200266a39c965a9be5
 + The literal expands to code which constructs the zone's rules. Nothing is read, and nothing is
 + parsed, when the program runs, and a program carries only the zones which it names.
 +
 
-@ 0 6 0 0284c64188d8fe6903360e8cbdf9c341
-+ The rules behind all of this come from the [tz database](https://www.iana.org/time-zones), and
-+ not from the platform. Its source files are read directly, in the format's own vocabulary:
-+ `Rule` lines, with day specifications such as `Sun>=8`, `Zone` lines, with their offsets and
-+ formats, and `Link` aliases. A zone therefore has the same rules on the JVM, in a browser and
-+ in a WebAssembly component, whatever release the platform itself has.
+@ 0 3 0 1dd2dea530a76d3719fe90801b5a2cd7
 
-@ 2 0 0 13f07a1cd47883ae0ec8d628c4ea1b79
+@ 2 0 0 15da9ced1aaaa3950d934f3310c2ade4
 + #### A zone as a value
 +
 + A zone's specification is an ordinary value, a `Tzdb.Zone`, and every time zone has one as its
@@ -36,20 +30,9 @@ jiku 2 release
 + after 25 October:
 +
 
-@ 0 2 0 1d6e45e65924627b11e5b68cad772e57
-+ val illyria =
-+   import Tzdb.*
-+
-+   val forward = Rule(1601, Forever, Mar, Day.Last(Sun), 7200, save = 3600, daylight = true)
-+   val back = Rule(1601, Forever, Oct, Day.After(Sun, 25), 10800)
-+   val eras = List(Era(4520, t"LMT", until = Until(1601)), Era(3600, t"IT/IST", List(forward, back)))
-+
-+   Zone(t"Illyria/Orsino", eras)
+@ 0 18 0 03b2301f8678c3530e3e26e74770c47f
 
-@ 0 2 0 1de66352106c1502073a913a67ab0ef0
-+ `Timezone` makes a time zone of it, which serves wherever one from the database would:
-
-@ 2 0 0 133a107d0559ee891a66d7c1a337abb6
+@ 2 0 0 035454a3747250ae015428019c5c9259
 + ```scala fuel
 + run
 + ##
@@ -117,11 +100,19 @@ jiku 2 release
 + ```
 +
 
+@ 0 66 0 1f0c921c9f030e690a3c3bb26de1a5d3
+
 @ 1 0 0 095eb669bfc8ca50123212d0144f482b
 +   import languages.en
+
+@ 1 1 0 1f269e9ec53da09a0ae756588ea3d88d
 
 @ 1 0 0 1f8b308c6cb4738311c301e80d78cb4a
 +   import languages.fr
 
+@ 0 1 0 073766e94b9117cc0337ad3568b8a741
+
 @ 1 0 0 1110cb7626b1e1270bc6c811075867e6
 +   import languages.en
+
+@ 1 1 0 1789e297f2f0efc4122768826c03b959

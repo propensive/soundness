@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0659013230f53b75050fbfcc89d5a8f6
++ column  Wymaga
++ column  Daje
++ row  tokenizacja  `tokenizedScala`, domyślny  samego tekstu  sklasyfikowane tokeny
++ row  sprawdzenie typów  `typecheckedScala`  kompilatora i ścieżki klas  typy i diagnostykę z frontendu
++ row  sprawdzenie typów  `sessionScala`  rozgrzanej sesji kompilatora  to samo, w obrębie sesji
++ row  kompilacja  `compiledScala`  kompilatora i ścieżki klas  diagnostykę, którą wytwarzają dopiero późniejsze fazy

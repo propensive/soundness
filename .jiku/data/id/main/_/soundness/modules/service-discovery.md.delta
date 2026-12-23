@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0eb82b6a3c9dc7d403c09fe6629725be
++ Apa yang dilakukan responder untuk sebuah pinjaman, yaitu mem-probe, mengalah, konflik,
++ mengklaim, menarik, menjelajah, dan me-resolve, dicatat sebagai peristiwa `Discovery.Activity`
++ melalui `Loggable` dalam cakupan pada pinjaman itu. Pencatatan itu senyap kecuali ada
++ [logger](logging.md) dalam cakupan. Pekerjaan latar belakangnya di antara pinjaman tidak dicatat.

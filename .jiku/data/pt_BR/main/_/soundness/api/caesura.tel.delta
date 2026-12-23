@@ -1,26 +1,12 @@
 jiku 2 language
 
-@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
-+     Há dois caminhos do texto até um valor. O **decodificador de linhas** constrói um `Dsv` para
-+     cada linha e o decodifica com um `Decodable in Dsv`, que todo tipo produto deriva; sob uma
-+     estratégia acumulativa, ele relata cada célula ruim, cada uma com o foco em um `Sheet.Cell`. O
-+     **parser direto** lê um tipo que tem um `Dsv.Parsable` diretamente do buffer de linha
-+     reutilizável do parser, sem construir `Dsv` nenhum, que é o caminho rápido para arquivos
-+     grandes. Os modos de `codecs` (`codecs.direct`, `codecs.derived`, `codecs.strict`) escolhem
-+     entre os dois como fazem para todos os outros formatos. Um arquivo grande demais para ser
-+     mantido é lido com `rows` ou `rowsOf` sobre um stream de caracteres, que produz uma linha
-+     por vez.
+@ 0 4 0 1e66946d1a87fadc06eaf29fad067f57
++     A biblioteca tem dois componentes. `caesura.core` tem tudo, exceto os mapeamentos de tipos
++     de mídia, e é independente de plataforma. `caesura.http` acrescenta o pacote `construables`,
++     e depende da `gesticulate`. Tudo, exceto `DsvReader`, é exportado para o guarda-chuva `soundness`, e os
++     pacotes de escolhas se fundem com os pacotes de mesmo nome do próprio guarda-chuva.
 
-@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
-+       Os decodificadores de célula primitivos não abortam diante de uma célula ruim: eles lançam
-+       um `Dsv.Error` e continuam com um valor provisório, de modo que, quando uma linha é
-+       decodificada em um produto sob uma estratégia acumulativa (`Validate[…, Sheet.Cell]`), toda
-+       célula malformada ou ausente é relatada, cada uma com o foco no `Sheet.Cell` de sua coluna, e
-+       não apenas a primeira.
-
-% 0 1 0 15d95f305756d2db055618a7d945de9b
-
-@ 0 34 0 0c8f7988eb6e51660724f5f3c513267f
+@ 0 34 0 03f320e495d18b3214b15b80abd09213
 +   entry .apply   cria uma linha a partir de suas células, dadas como argumentos ou como um `Iterable[Text]`
 +       `Dsv(t"a", t"b")` e `Dsv(cells)` criam uma linha sem nomes de coluna. Uma linha com nomes
 +       de coluna vem da análise sob um formato com cabeçalho, ou do construtor da case class,
@@ -35,11 +21,10 @@ jiku 2 language
 +       ausência tolerante e falhas estritas. Exige um `Dsv.Format` e uma `Tactic[Dsv.Error]`.
 +   entry .encoder   escreve qualquer tipo que seja `Encodable in Text` como uma linha de uma célula
 +   entry .int   decodifica a primeira célula de uma linha como um `Int`, lançando `Dsv.Error` e continuando se não conseguir
-+       Como todo decodificador de célula primitivo: uma célula ausente lança
-+       `Dsv.Error.Reason.Absent` e uma que não pode ser analisada
-+       `Dsv.Error.Reason.Unparseable(cell, t"Int")`, cada uma por meio de `raise`, de modo que
-+       uma estratégia acumulativa coleta o erro e a decodificação prossegue com `0`. Exige um
-+       `Dsv.Format` e uma `Tactic[Dsv.Error]`.
++       Como todo decodificador de célula primitivo: uma célula ausente lança `Dsv.Error.Reason.Absent`
++       e uma que não pode ser analisada `Dsv.Error.Reason.Unparseable(cell, t"Int")`, cada uma por
++       meio de `raise`, de modo que uma estratégia acumulativa coleta o erro e a decodificação
++       prossegue com `0`. Exige um `Dsv.Format` e uma `Tactic[Dsv.Error]`.
 +   entry .long   decodifica a primeira célula de uma linha como um `Long`, lançando `Dsv.Error` e continuando se não conseguir
 +   entry .double   decodifica a primeira célula de uma linha como um `Double`, lançando `Dsv.Error` e continuando se não conseguir
 +   entry .float   decodifica a primeira célula de uma linha como um `Float`, lançando `Dsv.Error` e continuando se não conseguir
@@ -57,35 +42,13 @@ jiku 2 language
 +       acumulativa, cada campo é decodificado dentro de um `focus(Sheet.Cell(…))`, e o registro só é
 +       construído quando todos os campos foram decodificados sem erro.
 
-@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
-+         Não é para uso direto: o given `Dsv.decodableDerivation` a chama. Ela percorre os campos
-+         uma vez, decodificando cada um a partir de seu trecho (ou, sob um cabeçalho, de sua
-+         coluna nomeada), e sob uma estratégia acumulativa põe o foco de cada um em um `Sheet.Cell` e
-+         só constrói o registro quando todos os campos tiveram sucesso.
-+     entry .DsvProductDecoder   o `Decodable in Dsv` que uma derivação produz, envolvendo sua função de decodificação
-+       entry #Self   o tipo produto decodificado
-+       entry #Form   a forma da qual se decodifica: `Dsv`
-+       entry #decoded   decodifica uma linha no produto
-+     entry .conjunction   a macro que deriva um decodificador de linha para um produto
-+   entry .EncodableDerivation   a derivação de produtos de `Encodable in Dsv`, por trás de `Dsv.encodableDerivation`
-
-@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
-+         Erro `↯/s.83.1`, com um subcódigo vindo de seu `#reason`. Uma falha de **análise**, uma
-+         aspa encontrada depois do início de uma célula sem aspas, diz _could not parse row data
-+         at row `row`, column `column` because a quote was found after the start of a cell_, e
-+         carrega a linha e a coluna, contadas a partir de 1, e o deslocamento em caracteres na
-+         entrada. Uma falha de **decodificação** diz _could not decode the cell because the cell
-+         was absent_, ou _because the value `value` could not be parsed as `expected`_; sua
-+         posição não está no próprio erro (`#row` e `#column` são `Prim`, `#offset` é `0`), mas
-+         no foco `Sheet.Cell` que uma estratégia acumulativa registra com ele.
-
-@ 0 16 0 186e6081f1fe9f8f087105129b83330d
+@ 0 16 0 1dd8d8aae6589c4a0d85aaa8d3d0c9e5
 +           `MisplacedQuote` (subcódigo 1) é uma falha de análise: um caractere de aspas
 +           encontrado depois do início de uma célula sem aspas. `Absent` (2) é uma falha de
 +           decodificação para uma célula que a linha não tem. `Unparseable(value, expected)` (3)
 +           é uma falha de decodificação para uma célula cujo texto, `value`, não pôde ser lido
 +           como o tipo nomeado por `expected`.
-+       entry #number   o subcódigo do motivo, que segue o número de erro 364
++       entry #number   o subcódigo do motivo, que segue o número de erro `83.1`
 +     entry .apply   cria um erro da fase de decodificação a partir de um formato e de um motivo, sem posição
 +         A posição é preenchida com valores provisórios (`Prim`, `Prim`, `0`), já que a posição
 +         de um decodificador é carregada pelo `Sheet.Cell` em que ele tem o foco.
@@ -98,91 +61,15 @@ jiku 2 language
 +         a partir de bytes.
 +   entry .Format   as convenções de um formato delimitado: linha de cabeçalho, delimitador, caracteres de aspas e de escape
 
-@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
-+     entry #transform   mapeia um nome de membro no texto de cabeçalho com que ele deve casar
-+   entry #data   as células da linha, em ordem
-+   entry #columns   o índice de cada coluna pelo seu nome, quando os dados tinham um cabeçalho; `Unset` caso contrário
-+   entry #as   decodifica a linha como um tipo que é `Decodable in Dsv`, como qualquer case class
-+       Exige uma `Tactic[Dsv.Error]`, e acumula por meio do `Foci[Sheet.Cell]` no escopo, que é o
-+       padrão a menos que uma estratégia acumulativa como `Validate[…, Sheet.Cell]` forneça um.
+@ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
++   entry .unchangedRedesignation   o nome do membro tal como é: `targetPerson` casa com o cabeçalho `targetPerson`
++   entry .capitalizedWordsRedesignation   palavras com inicial maiúscula separadas por espaços: `targetPerson` casa com `Target Person`
++   entry .lowerWordsRedesignation   palavras em minúsculas separadas por espaços: `targetPerson` casa com `target person`
++   entry .lowerDottedRedesignation   palavras em minúsculas separadas por pontos: `targetPerson` casa com `target.person`
++   entry .lowerSlashedRedesignation   palavras em minúsculas separadas por barras: `targetPerson` casa com `target/person`
 
-@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
-+   entry .aggregable   lê texto como um `Sheet`, no `Dsv.Format` no escopo
-+       O given por trás de `read[Sheet]`. As células entre aspas podem conter o delimitador,
-+       quebras de linha e aspas duplicadas, e podem se estender por vários chunks de um stream.
-+       Sob um formato com cabeçalho, a primeira linha é tomada como os nomes das colunas: ela não
-+       é uma das `#rows`, o `Dsv#columns` de cada linha mapeia os nomes em índices, e as
-+       `#columns` da planilha os listam. Exige uma `Tactic[Dsv.Error]`, pela qual uma aspa
-+       encontrada depois do início de uma célula sem aspas é lançada como
-+       `Dsv.Error.Reason.MisplacedQuote`.
-+   entry .showable   renderiza uma planilha como texto delimitado no `Dsv.Format` no escopo, uma linha de texto por linha da planilha
-+       As linhas são unidas com um line feed, sem um no final; cada linha é renderizada como
-+       `Dsv.showable` a renderiza, pondo entre aspas apenas as células que precisam. Nenhum
-+       cabeçalho é escrito: as `#columns` da planilha não são renderizadas.
-+   entry .streamable   renderiza uma planilha como um stream de texto, uma linha e um line feed por chunk
-+       Exige um `Dsv.Format`. É o que permite escrever uma planilha em qualquer sink que receba
-+       um stream de `Text`.
-+   entry .inspectable   uma renderização de depuração do formato, dos nomes de coluna e das células de uma planilha, sem exigir formato
-+       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: cada célula inspecionada
-+       como `Text`, de modo que uma célula que contém um delimitador não pode ser tomada por
-+       duas, como poderia na renderização de `show`.
-+   entry .tabular   renderiza uma planilha como uma tabela da `escritoire`, com uma coluna por nome de cabeçalho ou por posição
-+       As colunas são as `#columns` da planilha, quando ela as tem, e caso contrário os números
-+       `1`, `2`, … até a largura da primeira linha; cada coluna pode ser recolhida, e uma célula
-+       que falta na linha fica vazia.
-+   entry .abstractable   envia uma planilha como corpo HTTP, como `text/csv`, ou `text/tab-separated-values` para um delimitador de tabulação
-+       Exige um `Codepage` para codificar o texto e um `Dsv.Format`; o tipo de mídia é escolhido
-+       a partir do delimitador do próprio `#format` da planilha.
-+   entry #rows   as linhas, em ordem, cada uma um `Dsv`; a linha de cabeçalho não está entre elas
-+   entry #format   o `Dsv.Format` sob o qual a planilha foi analisada, ou `Unset` para uma construída à mão
-+   entry #columns   os nomes das colunas tirados da linha de cabeçalho, em ordem; `Unset` se os dados não tinham cabeçalho
-+   entry #as   decodifica todas as linhas como um tipo que é `Decodable in Dsv`, em uma `List`
-+       Exige uma `Tactic[Dsv.Error]` e um `Foci[Sheet.Cell]`, que é o padrão a menos que uma
-+       estratégia acumulativa forneça um.
-
-@ 2 1 0 0f4dc1eda84d06280618b3332bbee4a5
-+   entry .Cell   a posição de uma célula sendo decodificada: o foco com que cada `Dsv.Error` acumulado é registrado
-
-% 3 1 0 0f7ba03a39d191a9054f0ed95c3810fd
-
-@ 4 4 0 0100ccaa4c4dae621952aca61b882f48
-+         Quando uma linha é decodificada em um produto sob uma estratégia acumulativa, cada campo é
-+         decodificado dentro de um `focus(Sheet.Cell(…))`, de modo que cada erro que a estratégia
-+         coleta vem com o `Sheet.Cell` da coluna em que foi encontrado. `Validate[…, Sheet.Cell]` o
-+         nomeia como o tipo do foco, e seu handler o lê como `prior`.
-
-% 9 2 0 10be8835db296d370c944260455c97c5
-
-% 11 1 0 0a529356eeb2194a1b02eed4ba9f7191
-
-% 12 1 0 0dee3dd3ec3c0c7c0f59757d008445d4
-
-% 13 1 0 07f36ca1c08370320d15b3209ae18e37
-
-% 15 1 0 181ca897fe598d3d1247befcaa5b8914
-
-% 16 1 0 1112e6c025600908157d00e265f25dfa
-
-% 17 1 0 010a7ba1fcfe7dc70840e80e7bb48380
-
-% 19 1 0 1d082364de0c2cc90191972aceebf570
-
-% 21 1 0 057fc2b0c603457f0b4dc0e015f0e6ef
-
-% 23 1 0 15caad55550d3e520b043b0ff99f5807
-
-% 24 1 0 1f427f5068140c281241ab0bebd78ff4
-
-% 25 1 0 02c56f76137ecc77003bb7f27d102711
-
-% 26 1 0 14f07533784b708911d15e5239fff256
-
-% 27 1 0 0b69d5d80ad2893e070fc6def0188af9
-
-% 28 1 0 1f832faa7f96bce0066ff1bc3f3dd2cd
-
-% 29 1 0 197adf6c8e0b52b4005a6395babe16fa
-
-@ 30 2 0 0951eedbe0be12520b898e6354970df5
-+     entry #ordinal   a linha da célula; o decodificador derivado, que vê uma só linha, sempre registra `Prim`
-+     entry #column   o nome do campo sendo decodificado, que é o nome da coluna sob um cabeçalho
+@ 0 3 0 0a2f8babde71f4850d010228dc49c757
++       O acesso dinâmico a membros fica desligado a menos que `Dsv is Dynamical` esteja no
++       escopo, de modo que um membro escrito errado não vira silenciosamente uma consulta de
++       coluna. `import dynamicAccess.dynamicDsv` o concede pelo resto do escopo;
++       `dynamically[Dsv]:` o concede para um bloco.

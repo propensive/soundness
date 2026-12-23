@@ -21,8 +21,8 @@ detail
 
     name.or(t"anonymous")          // t"Hamlet"
     nickname.or(t"anonymous")      // t"anonymous"
-    name.let(_.upper)              // Optional[Text]: t"ADA"
-    name.lay(0)(_.length)          // Int: 3
+    name.let(_.upper)              // Optional[Text]: t"HAMLET"
+    name.lay(0)(_.length)          // Int: 6
     name.present                   // true
     ```
 
@@ -105,7 +105,7 @@ entry .Optional   a value which may be absent, as the flat union `Unset | value`
       val name: Optional[Text] = t"Hamlet"
       val missing: Optional[Text] = Unset
 
-      name.let(_.upper).or(t"ANONYMOUS")   // t"ADA"
+      name.let(_.upper).or(t"ANONYMOUS")   // t"HAMLET"
       missing.lay(t"nobody")(_.upper)      // t"nobody"
       missing.absent                       // true
       ```
@@ -141,7 +141,7 @@ entry .Optional   a value which may be absent, as the flat union `Unset | value`
 
       val home: Optional[Text] = Optional(java.lang.System.getProperty("user.home")).let(_.tt)
       ```
-  entry .check   a compile-time check that a type is an `Optional`
+  entry .check   a compiletime check that a type is an `Optional`
       `Optional.check[value]` expands to nothing if `Unset` is a subtype of `value`, and
       otherwise fails to compile with error `↯/s.20.3`, _the type `value` is not an `Optional`_.
       It is what the `Optionality` given does, exposed for code which wants to assert the
@@ -188,7 +188,7 @@ entry .or   the value if present, or a fallback
     `or` is the usual last step of a chain of `let`s. It is a macro: a receiver which is an
     `optimizable` block is rewritten so that the fallback is supplied to the block
     directly, with no intermediate `Optional`, and a receiver whose type is not an
-    `Optional` is a compile error (465, _the type `T` is not an `Optional`_).
+    `Optional` is a compile error (`↯/s.20.3`, _the type `T` is not an `Optional`_).
 
     ```scala
     import soundness.*
@@ -208,8 +208,8 @@ entry .let   transforms a present value; passes `Unset` through
     def initial(text: Text): Optional[Char] = text.chars.head
     val name: Optional[Text] = t"Hamlet"
 
-    name.let(_.upper)                 // Optional[Text]: t"ADA"
-    name.let(_.keep(1)).let(initial)  // Optional[Char]: 'A', with no nesting
+    name.let(_.upper)                 // Optional[Text]: t"HAMLET"
+    name.let(_.keep(1)).let(initial)  // Optional[Char]: 'H', with no nesting
     ```
 
     Needs an `Optionality` proof for the receiver's type, which is in implicit scope for
@@ -224,7 +224,7 @@ entry .lay   a fallback for absence and a function for presence, giving a plain 
     import soundness.*
 
     val name: Optional[Text] = t"Hamlet"
-    name.lay(0)(_.length)   // 3
+    name.lay(0)(_.length)   // 6
     ```
 
 entry .letGiven   `let` with the present value supplied as a contextual value
@@ -368,10 +368,10 @@ entry .default   the `Default` value of a type, summoned: `default[Text]` is `t"
     `presume` uses the same instance for an absent `Optional`.
 
 entry .optimizable   marks a block whose fallback `or` can supply directly
-    `optimizable[value] { default => body }` builds an `Optional[value]` from a lambda
-    which receives the fallback, and is at first applied to `Unset`. When the result is
+    `optimizable[optional](present)(value)` is `value` when the `Boolean` `present` is true
+    and `Unset` otherwise, and both arguments are inlined. When the result is
     immediately consumed by `or(fallback)`, the `or` macro rewrites the application so
-    that `fallback` is passed to the lambda instead and no intermediate `Optional` is
+    that `fallback` stands where the `Unset` was and no intermediate `Optional` is
     built: concordance's indexed `apply` uses it so that `xs(index).or(fallback)` reads
     the slot with the fallback in hand. Library code; a program has little call for it.
 
@@ -449,7 +449,7 @@ entry .Concrete   the proof that a type is definite, not abstract
       import soundness.*
 
       def firstOrElse[value: Concrete](values: List[Optional[value]], fallback: value): value =
-        values.compact.to(List).head.or(fallback)
+        values.compact.head.or(fallback)
 
       summon[String is Concrete]
       ```

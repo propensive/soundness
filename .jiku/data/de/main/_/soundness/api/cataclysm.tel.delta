@@ -1,93 +1,82 @@
 jiku 2 language
 
-@ 0 13 0 0fd545003e0002400e4fd751921d8070
-+     - `cataclysm.core` — `Css` und seine Knoten, Fehler, Schlüsselwörter und `Css.Convertible`;
-+       das Selektormodell (`SelectorList`, `Selector`, `Selector.Compound`, `Selector.Simple`, …);
-+       der Eigenschaftsdatensatz (`Css.Property`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`,
-+       `Css.Outcome`); die Einheiten (`Px`, `Rem`, `Vw`, `Pct`, `Deg`, `Fr`, …); der
-+       `css"…"`-Interpolator; die Erweiterungen `classes` und `ids`; und die Pakete `formatting`
-+       und `construables`. Kompiliert für die JVM, Scala.js und Scala Native.
-+     - `cataclysm.fonts` — das Medium `Web` und seine Bereitstellungen von Schriftarten
-+       (`Web.linked`, `Web.imported`, `Web.local`, die generischen Familien), `FontFace`,
-+       `Css.fontFace` und `Css.fontFaces` sowie die Erweiterung `style`, die einen `Face` oder
-+       `Font` aus phoenicia in den `Css.Style` umwandelt, der ihn auswählt.
-+     - `cataclysm.html` — die Anbindungen an honeycomb: `inlineStyle` lässt einen `Css.Style` ein
-+       `style`-Attribut sein, und `Styles` prüft mit `cssBindings.checkedBinding` beim Kompilieren
-+       jeden Klassen- und ID-Namen in einem Template gegen ein Stylesheet im Classpath.
+@ 0 6 0 01a9fb3993aae82d1dc0a665671965c7
++     Fast alles wird in das `soundness`-Umbrella exportiert. Die Pakete `formatting`, `construables`
++     und `cssBindings` verschmelzen mit den gleichnamigen des Umbrellas, und ihre Givens werden über
++     ihren Namen importiert, da `import soundness.*` keine Givens importiert: Ein Programm schreibt
++     `import formatting.indentedCssFormatting` (oder `compactCssFormatting`), bevor es ein Stylesheet
++     darstellt, und `import cssBindings.checkedBinding`, um geprüfte Klassennamen einzuschalten.
++     `SyntaxMatching`, `attributeFor` und die Dimensionen `CssPixel` bis `CssFlex` werden nicht exportiert.
 
-% 0 1 0 1fbf8f5ed1c9f70c03c8d7bf7e1749cd
+@ 0 7 0 0c9a9636d3c834e90dca082070e75a55
++         Eine Eigenschaft, die der Datensatz nicht kennt, ist ein Kompilierfehler, _cataclysm:
++         `name` is not a known CSS property_, und ein Wert der falschen Art ist ein weiterer,
++         _cataclysm: a `length` value is not valid for the `color` property_. Ein `css"…"`-Literal
++         aus bloßen Deklarationen (`css"color: red; width: 4px"`) ist ebenfalls ein `Css.Style`,
++         und zwei Styles werden mit `+` verbunden. Mit `cataclysm.html` wird ein `Css.Style`
++         direkt als `style`-Attribut von honeycomb akzeptiert (`inlineStyle`); die Erweiterung
++         `style` aus `cataclysm.fonts` erzeugt einen, der einen `Face` aus phoenicia auswählt.
 
-% 0 1 0 0107cd16a484ffd314ed180941184e54
+@ 0 1 0 18b533cb3608bef204f7818abfd85e38
++       label Eine Farbe und eine Länge, in Werte eingesetzt
 
-@ 0 4 0 150b511839fd85171d3cb4541b793ef4
-+         Die geparste Form eines Strings in Wertdefinitionssyntax wie `<line-width> ||
-+         <line-style> || <color>` — der Notation, in der die zulässigen Werte jeder Eigenschaft im
-+         MDN-Datensatz beschrieben sind —, gegen die `Css.Syntax.Matcher` einen konkreten Wert
-+         abgleicht. `Css.Property#grammar` ist die `Css.Syntax` einer Eigenschaft.
+@ 0 7 0 1ef81ded9e3b356f04ae83bbc6c9c4da
++         Die acht Arten einfacher Selektoren, als Enum. `Universal(namespace)` ist `*`, mit einem optionalen
++         Namensraum-`Prefix`; `Type(namespace, name)` ein Elementname wie `div` oder `svg|rect`; `Id(name)`
++         ein ID-Selektor (Raute und Name), typisiert als `Name[DomId]`; `Class(name)` ein Klassenselektor
++         (Punkt und Name), typisiert als `Name[CssClass]`; `Nesting` das `&` einer verschachtelten
++         Regel; `Attribute(namespace, name, test)` ein `[name]` mit einem optionalen `AttributeTest`
++         wie `^="https" i`; `PseudoClass(name, argument)` ein `:hover` oder `:nth-child(2n+1)`,
++         mit einem optionalen `PseudoArgument`; und `PseudoElement(name, argument)` ein `::before`.
 
-% 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
+@ 0 26 0 15402a6f272e8221042c22236f5e8554
++ entry .Rem   eine Schriftgröße des Wurzelelements, `Quantity[Rems[1]]`: `2.0*Rem` wird als `2rem` dargestellt
++ entry .Ex   eine x-Höhe der Schrift des Elements, `Quantity[Exs[1]]`: wird als `ex` dargestellt
++ entry .Ch   eine Vorschubbreite der `0` in der Schrift des Elements, `Quantity[Chs[1]]`: wird als `ch` dargestellt
++ entry .Vw   ein Prozent der Breite des Viewports, `Quantity[ViewportWidths[1]]`: wird als `vw` dargestellt
++ entry .Vh   ein Prozent der Höhe des Viewports, `Quantity[ViewportHeights[1]]`: wird als `vh` dargestellt
++ entry .Vmin   ein Prozent der kürzeren Seite des Viewports, `Quantity[ViewportMins[1]]`: wird als `vmin` dargestellt
++ entry .Vmax   ein Prozent der längeren Seite des Viewports, `Quantity[ViewportMaxes[1]]`: wird als `vmax` dargestellt
++ entry .Cm   ein Zentimeter, als `Metres` aus quantitative: `3.0*Cm` wird als `30mm` dargestellt
++     Eine bequeme Größenordnung von `Metres`, kein neuer Typ: `3.0*Cm == 0.03*Metre`, und jede
++     physische Länge wird über `Css.Convertible.metres` in Millimetern dargestellt.
++ entry .Mm   ein Millimeter, als `Metres` aus quantitative: `10.0*Mm` wird als `10mm` dargestellt
++ entry .Pt   ein typografischer Punkt, `Quantity[Points[1]]`: wird als `pt` dargestellt
++     Die `Points` aus quantitative, daher lässt er sich in Zoll, Picas und Meter umrechnen.
++ entry .Pc   eine Pica, `Quantity[Picas[1]]`: wird als `pc` dargestellt
++ entry .Pct   ein Prozent, `Quantity[Percents[1]]`: `50.0*Pct` wird als `50%` dargestellt
++     Eine neue Dimension, keine Zahl: Ein Prozentwert kann nicht zu einer Länge oder einem `Double`
++     addiert werden, und `Css.Convertible.percents` stellt ihn mit dem Topic `"percentage"` dar.
++ entry .S   eine Sekunde, als `Seconds` aus quantitative: `1.5*S` wird als `1500ms` dargestellt
++     Zeiten werden in Millisekunden dargestellt, gleich in welcher Größenordnung sie geschrieben wurden.
++ entry .Ms   eine Millisekunde, als `Seconds` aus quantitative: `200.0*Ms` wird als `200ms` dargestellt
++ entry .Deg   ein Grad, `Quantity[Degrees[1]]`: `90.0*Deg` wird als `90deg` dargestellt
++     Winkel sind neue, untereinander nicht umrechenbare Dimensionen: `1.0*Deg + 1.0*Rad`
++     kompiliert nicht.
++ entry .Rad   ein Radiant, `Quantity[Radians[1]]`: wird als `rad` dargestellt
++ entry .Turn   eine volle Umdrehung, `Quantity[Turns[1]]`: `0.5*Turn` wird als `0.5turn` dargestellt
++ entry .Fr   ein Bruchteil des freien Raums einer Grid-Spur, `Quantity[Flexes[1]]`: `2.0*Fr` wird als `2fr` dargestellt
 
-% 0 1 0 0950430f7dc0174f0b2f31da7ba65daa
+@ 0 15 0 0f6ede2a26e40f690fdf5691fcfa7d20
++       Nicht zur direkten Verwendung: Das Objekt existiert, damit die Makros ein stabiles Zuhause haben.
++   entry .expand   das Makro hinter `css"…"`: parst das Literal bei der Expansion und baut es als `Css` oder `Css.Style` neu auf
++       Verbindet die Teile des Literals mit einem Sentinel an jeder Einsetzung, parst und
++       validiert das Ganze zur Kompilierzeit (ein Fehler wird an seiner Zeile und Spalte
++       gemeldet) und spleißt die Knoten als Ausdruck zurück: Ein Deklarationswert, der eine
++       einzelne Einsetzung ist, wird zum typisierten Wert, über `propertyIssue` gegen die
++       Eigenschaft geprüft; eine Einsetzung in einem Selektor muss ein `Name[CssClass]` oder ein
++       `Name[DomId]` sein.
++   entry .style   das Makro hinter `Css.Style(property = value, …)`
++       Wandelt jeden literalen Namen aus Camel Case in seine Eigenschaft um, ruft das
++       `Css.Convertible` des Werts herbei, prüft, dass die Eigenschaft das Topic des
++       Convertible akzeptiert, und erzeugt `Css.Style.of`.
++   entry .topicOf   das Topic der Wertdefinition, das der Typ einer `Css.Convertible`-Instanz trägt, oder leer
++   entry .propertyIssue   `Unset`, wenn eine Eigenschaft einen Wert eines Topics akzeptiert; sonst die Meldung, die sagt, warum nicht
++       Eine unbekannte Eigenschaft oder ein Beispiel des Topics (`1px` für `"length"`,
++       `#000000` für `"color"`, …), das die Grammatik der Eigenschaft zurückweist. Das Topic
++       `"*"` wird für jede bekannte Eigenschaft akzeptiert, und ein Topic ohne Beispiel wird
++       nicht geprüft.
 
-@ 2 1 0 12982995d308d5221b6669f29f66e9c2
-+   entry .Property   die Definition einer CSS-Eigenschaft aus dem MDN-Datensatz: ihr Name und ihre Wertgrammatik
-
-% 3 1 0 1b7e14b261ad36921b5cd174f06e6ab9
-
-@ 4 5 0 0047ccc0e65ae17d06b3e470d0a2193e
-+         Jede bekannte CSS-Eigenschaft — über sechshundert, aus dem MDN-Datensatz
-+         `css/properties.json` (CC0), beim Build in die Bibliothek kompiliert — ist eine
-+         `Css.Property` aus ihrem `#name` und ihrer `#syntax`, dem rohen String in
-+         Wertdefinitionssyntax, den `#grammar` bei Bedarf zu einer `Css.Syntax` parst.
-+         `Css.Property.of(name)` schlägt eine nach; `.all` ist die ganze Tabelle und `.list` dieselbe
-+         in der Reihenfolge des Datensatzes.
-
-% 10 3 0 006244b2ab91f0b11b9c20447ca7d82e
-
-% 13 1 0 1802bce63d24ecab1d6151fd664b9512
-
-% 15 1 0 053bcf0037026308105ba6403d2303e8
-
-% 16 1 0 0e22b9e94c0bbc241080299a24ac7fb8
-
-% 17 1 0 0be93fbdfd8c5d831f15930a552e91e6
-
-% 18 1 0 17afd4104d2d812211bd13d5d4964fd5
-
-% 19 1 0 1642c12286ef0884137e4671255e2416
-
-% 20 1 0 1063b8c4ba63402e1a49651e1dba94a9
-
-@ 22 2 0 1bbc563b52ede8ce0a034e1ba2ea3195
-+         Benutzerdefinierte Eigenschaften (`--name`) sind ohne Definition gültig und liegen in der
-+         Verantwortung des Aufrufers: `of` gibt für sie `Unset` zurück.
-
-% 24 1 0 1aefd1a078ddd9e0186aa6b2e09872f9
-
-% 25 1 0 1bbfbe7252c2e68b12176065e25ee4d1
-
-@ 26 9 0 1b3f8f47d58baa88109a48edaf781d6e
-+     entry .list   jede bekannte Eigenschaft, in der Reihenfolge des Datensatzes
-+     entry .all   jede bekannte Eigenschaft, nach Namen in einem `Dictionary` abgelegt
-+     entry .descriptors   jeder bekannte Deskriptor einer At-Regel, als `rule/descriptor` in einem `Dictionary` indiziert
-+     entry .descriptor   die Definition eines Deskriptors einer At-Regel, etwa `src` in `font-face`, oder `Unset`
-+     entry .descriptive   ob eine At-Regel zu denen gehört, deren Block Deskriptoren enthält, die der Datensatz definiert
-+     entry .of   die Definition einer benannten Eigenschaft, oder `Unset`, wenn sie keine anerkannte Eigenschaft ist
-+     entry #name   der Name der Eigenschaft, in kebab-case
-+     entry #syntax   die Wertgrammatik, wie der Datensatz sie schreibt, `<length> | auto`
-+     entry #grammar   die zu einer `Css.Syntax` geparste Wertgrammatik, bei der ersten Verwendung berechnet
-
-@ 0 5 0 16d37f7abcb025d71e17d6f704e35492
-+   entry #check   ein Wert gegen die Grammatik einer Eigenschaft oder direkt gegen eine `Css.Syntax`
-+       Zwei Überladungen: `check(property: Css.Property, value)` verwendet die geparste
-+       Grammatik der Eigenschaft und `check(grammar: Css.Syntax, value)` eine beliebige
-+       Grammatik. Beide brauchen eine `Tactic[Css.Error]`, die nur ausgelöst wird, wenn der Text
-+       des Werts nicht tokenisiert werden kann (ein nicht abgeschlossener String).
-
-% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
-
-% 10 1 0 08f79e7e489536700295b441ed93ec1a
-
-% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
-
-% 0 1 0 11359972151d51731cbec51fb9d81074
+@ 0 2 0 0347767ff5bd39730618f47153a22bba
++     Das Ergebnis ist ein `Css.Style`, sodass es sich mit `+` mit einem anderen verbindet und über
++     `inlineStyle` als `style`-Attribut von Honeycomb dient.

@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
++ ## Neler izlenir
++
++ Kalan iş bir maddeler listesidir. Her maddenin asla yeniden kullanılmayan kalıcı bir tanımlayıcısı ve
++ bir ufku vardır. *Yakın* eldeki iştir. *Orta*, yakın işin mümkün kıldığıdır. *Uzak*, izleğin son
++ durumuna yaklaşır. Ufuk bir tarih değil, bir sıradır.
++
++ Her maddenin çalıştırılabilen ya da gözlemlenebilen bir ölçütü, ölçülmüş bir başlangıç noktası ve
++ bir durumu vardır. Bunlar, zaten tamamlanmış maddelerle birlikte
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel) dosyasında
++ kaydedilir. Aşağıdaki tablolar yalnızca açık olanları listeler.
++
++ Total temeller:
++
++ ```tabular
++ column  Madde
++ column  Hedef
++ column  Ufuk
++ row  `core-7`  platformun kendine ait, kopyalanmadan dondurulan değişebilir bir biçimi olan dizinli bir dizi  yakın
++ row  `core-1`  platformun kendine ait sıralı koleksiyonlar  yakın
++ row  `core-8`  kuyruk, yığın (heap), bit kümeleri ve zayıf tutulan tablolar  yakın–orta
++ row  `core-9`  tek bir hücre her değişebilir koleksiyonu iş parçacıkları arasında paylaştırır ve standart kütüphanelerin hiçbir eşzamanlı koleksiyonu kullanılmaz  yakın–orta
++ row  `core-10`  hiçbir koleksiyon yerini aldığı standart koleksiyondan daha yavaş değildir  yakın–orta
++ row  `core-3`  hiçbir kütüphane, bir sınır dışında, bir Scala ya da Java koleksiyonu kullanmaz  yakın–orta
++ row  `core-4`  bir koleksiyona ait bir indeks aralık dışında olamaz  orta
++ row  `core-5`  Java'nın biçimlendirdiği hiçbir şey bir izde, bir değerde ya da bir tür adında görünmez  orta–uzak
++ row  `core-6`  bir denetim, dışa aktarılan hiçbir işlemin kısmi olmadığını kanıtlar  uzak

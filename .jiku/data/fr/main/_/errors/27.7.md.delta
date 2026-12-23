@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1bca7533e0a22b83097043cd2f572485
++ Levée à la compilation par la macro `s16` d'Hypotenuse lorsque la valeur dépasse
++ `32767`.

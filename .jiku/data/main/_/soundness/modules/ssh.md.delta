@@ -1,17 +1,11 @@
 jiku 2 release
 
-@ 0 2 0 06d9bf0756f9477b098222b885c6c0cb
-+ Out.println(hosts.verify(host"github.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, key).inspect)
-+ Out.println(hosts.verify(host"gitlab.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, key).inspect)
+% 0 2 0 0d4b7e6ae01f01d00c71856f0a500beb
 
-@ 3 1 0 05c9efbe1b2f57271db49ab16997483b
-+   val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
+% 3 1 0 128425b5cd5743f70c39958f6a4426bb
 
-@ 0 1 0 006c2130064976ea0d8ee1b50209d6aa
-+ val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+% 0 1 0 100f79550f20aec51a2de2731c0f9d7f
 
-@ 0 1 0 0538543a0877c6711be09c238f688d4c
-+ val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", Nil)
+% 0 1 0 01ba55d499ad7d9119789025d9cf5c57
 
-@ 3 1 0 04a637e357169786010f0d7d9efab20b
-+   val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
+% 3 1 0 11606ddb093e84560f94085b9fa7908a

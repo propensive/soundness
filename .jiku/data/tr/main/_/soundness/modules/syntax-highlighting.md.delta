@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0659013230f53b75050fbfcc89d5a8f6
++ column  Gerektirdiği
++ column  Verdiği
++ row  belirteçlenmiş  `tokenizedScala`, varsayılan  yalnızca metin  sınıflandırılmış belirteçler
++ row  tür denetlenmiş  `typecheckedScala`  bir derleyici ve bir sınıf yolu  ön uçtan türler ve tanılamalar
++ row  tür denetlenmiş  `sessionScala`  sıcak bir derleyici oturumu  aynısı, oturum içinde
++ row  derlenmiş  `compiledScala`  bir derleyici ve bir sınıf yolu  yalnızca sonraki evrelerin ürettiği tanılamalar

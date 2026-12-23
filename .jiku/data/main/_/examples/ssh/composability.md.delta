@@ -1,7 +1,5 @@
 jiku 2 release
 
-@ 7 1 0 0f54b6841f09491c0d9f18d0cae60362
-+       val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
+% 7 1 0 09cf2ad09ea71746100235de7d64f4ee
 
-@ 7 1 0 0abf0e7b856dd2ae08b6780834149968
-+       val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
+% 7 1 0 053982c8050ba0d80b199515e6938af4

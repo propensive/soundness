@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
++   entry .apply   avvolge un valore portatore come `Js`
++   entry .as   il valore avvolto al suo tipo portatore: `js.as[String]`
++       Estensione su `Js`; cast non verificato: il portatore deve essere quello che il codec nomina.
++   entry .s8Encodable   `S8` attraversa come `Byte`
++   entry .s8Decodable   un `S8` letto da un `Byte`
++   entry .s16Encodable   `S16` attraversa come `Short`
++   entry .s16Decodable   un `S16` letto da uno `Short`
++   entry .s32Encodable   `S32` attraversa come `Int`
++   entry .s32Decodable   un `S32` letto da un `Int`
++   entry .u8Encodable   `U8` attraversa come `Byte`, tramite i suoi bit
++   entry .u8Decodable   un `U8` letto dai bit di un `Byte`
++   entry .u16Encodable   `U16` attraversa come `Short`, tramite i suoi bit
++   entry .u16Decodable   un `U16` letto dai bit di uno `Short`
++   entry .u32Encodable   `U32` attraversa come `Int`, tramite i suoi bit
++   entry .u32Decodable   un `U32` letto dai bit di un `Int`
++   entry .intEncodable   `Int` attraversa come se stesso
++   entry .intDecodable   un `Int` letto come se stesso
++   entry .doubleEncodable   `Double` attraversa come se stesso
++   entry .doubleDecodable   un `Double` letto come se stesso
++   entry .boolEncodable   `Boolean` attraversa come se stesso
++   entry .boolDecodable   un `Boolean` letto come se stesso
++   entry .textEncodable   `Text` attraversa come `String`
++   entry .textDecodable   un `Text` letto da una `String`
++   entry .unitDecodable   un `Unit` letto da qualsiasi cosa: il risultato di una chiamata fatta per il suo effetto
++   entry .foreignEncodable   un `Foreign` attraversa come il valore JavaScript che contiene
++   entry .foreignDecodable   un `Foreign` letto come il valore JavaScript stesso
++   entry .optionalEncodable   un `Optional` attraversa come il suo valore, o come `null` dove è `Unset`
++   entry .optionalDecodable   un `Optional` letto da un valore che può essere `null` o `undefined`
++   entry .listDecodable   una `List` letta da un array JavaScript, elemento per elemento
++       Per ogni tipo di elemento che sia a sua volta `Decodable in Js`, così un array straniero
++       può essere l'argomento di tipo di `call`: `window.navigator.languages.call[List[Text]]()`.
++   entry .seriesDecodable   una `Sequence` letta da un array JavaScript, elemento per elemento
++   entry .urlEncodable   un indirizzo attraversa come il suo testo
++   entry .urlDecodable   un indirizzo letto dal testo di un valore JavaScript, come uno `URL`
++   entry #value   il valore portatore avvolto, non tipizzato

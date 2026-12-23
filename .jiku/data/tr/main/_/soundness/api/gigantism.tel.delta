@@ -1,104 +1,17 @@
 jiku 2 language
 
-% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
+@ 0 10 0 1a4af703b21363591530a96095cd4535
++     Sözcük dağarcığı ve `metaprogramming` derleyicinin iç API'sine uzanır (`dotty.tools.dotc`), bu
++     yüzden Soundness'ın derlendiği derleyici sürümüne bağlıdırlar. Bir imzada yalnızca `Term`, `Type`
++     ya da `Position` adını geçiren bir kütüphanenin sınıf yolunda derleyiciye ihtiyacı yoktur.
++     Kütüphanenin iki kaynak kümesi vardır: `gigantism.core` ve `Quotable` ile `Spliceable`'ın
++     `derived`'ını barındıran `gigantism.derivation`. `Term`, `Type`, `Symbol`, `Kind`, `Lucid`, `Macro`,
++     `Quotable`, `Spliceable`, `derived`, `Every`, `every`, `term`, `untyped`, `Metaprogramming` ve
++     `metaprogramming`, `soundness`
++     şemsiye modülüne dışa aktarılır; `Pattern`, `Definition`, `Statement`, `Tree` ve `Position`'a ise
++     `gigantism.Pattern` vb. biçiminde ya da `import gigantism.*` ile ulaşılır.
 
-% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
-
-@ 0 48 0 1e30e3227a805bae199ce5bf4860329a
-+   entry .apply   makro çalışırken bilinen bir değerin terimi: `Term(42)`
-+       Değerin türü `Quotable` olmalıdır. Terimin statik türü, değerin türünün herhangi
-+       bir üst türü olabilir; böylece bağlamın beklediği türü alır.
-+   entry .termIsExpr   bir `Term of topic`'in ya da `topic` ile sınırlanmış bir terimin bir `Expr[topic]`'e dönüşümü
-+       Bir terimin hiçbir dönüşüm yazılmadan bir alıntıya yerleştirilmesinin nedeni budur.
-+   entry .exprIsTerm   bir `Expr[topic]`'in bir `Term of topic`'e dönüşümü
-+       Bir alıntının bir `Term` beklenen her yerde durabilmesinin nedeni budur.
-+   entry .summon   makronun genişletildiği yerde kapsamdaki bir türün given örneği ya da `Unset`
-+       `Term.summon[topic]` bir `Optional[Term of (? <: topic)]` verir: bulunan şey türün bir
-+       örneğidir ve kendi türü çoğu zaman daha dardır. `Term.summon(tpe, ignoring*)` türü bir değer
-+       olarak alır ve yok sayması söylenen given tanımlarını atlayan bir aramadan bir
-+       `Optional[Term]` verir.
-+   entry .summonAll   kapsamdaki bir türün her given örneği, derleyicinin onları tercih ettiği sırayla
-+       Her arama zaten bulunmuş örnekleri yok sayar. Birbiriyle belirsiz olan iki örneğin ikisi de
-+       bulunur. `every` bundan yapılır.
-+   entry .search   değer olarak tutulan bir türün given örneği ya da hiç yoksa bir `Term.Failure`
-+       `.summon(tpe, ignoring*)` gibidir, ancak başarısız olan bir arama, derleyicinin vazgeçtiğinde
-+       bir araya getirmiş olduğunu, bir `Term.Failure` olarak bırakır; bunun `explanation`'ı
-+       derleyicinin başarısızlığa dair dökümüdür.
-+   entry .unavailable   derleyicinin bir aramanın neden hiçbir given örneği bulamadığına dair dökümü ya da bir örnek bulduğunda `Unset`
-+   entry .assuming   başka bazı türlerin örnekleri kapsamda olsaydı bir aramanın bulacağı given örneği
-+       `Term.assuming(givens*)(tpe)`'nin standart API'de karşılığı yoktur. Bulunan terim varsayılan
-+       örneklere başvurabilir ve bu durumda yalnızca incelenebilir, yerleştirilemez.
-+   entry .list   terimlerden oluşan bir `List`'in terimi
-+       `Term.list[element](terms)` bir `List[Term of (? <: element)]` alır ve bir `Term of
-+       List[element]`'tir. Öğe türü sınırlanmış terimlerden oluşan bir listeden çıkarsanmaz, bu
-+       yüzden yazılır.
-+   entry .array   terimlerden oluşan dondurulmuş bir dizinin terimi
-+       `Term.array[element](terms*)` terimleri tek tek ya da `*` ile bir liste veya dizi olarak
-+       alır ve bir `Term of (Array[element]^{})`'dir. Öğelerin `ClassTag`'i makronun
-+       genişletildiği yerde bulunur; yoksa genişletme başarısız olur.
-+   entry .variadic   tekrarlanan bir argüman olarak terimlerden oluşan bir liste
-+       `Term.variadic[element](terms)` bir `Term of scala.Seq[element]`'tir ve `${…}*` olarak
-+       yerleştirilir. İkinci bir biçim, `Term.variadic(element, terms)`, makronun aradığı bir
-+       metodun parametresi için öğe türünü bir `Type` olarak alır.
-+   entry .tuple   her birinin türü ne olursa olsun, sırasıyla terimlerden oluşan bir demetin terimi
-+   entry .lambda   her biri bir ad ve bir tür olan bir ya da iki parametreli bir fonksiyonun terimi
-+       Gövde, parametrelere başvuran terimlerden yapılır. `Term.Lambda` herhangi sayıda parametreli
-+       bir fonksiyon yapar.
-+   entry .classOf   `classOf`'un verdiği şekliyle bir türün değerlerinin sınıfı
-+   entry .construct   bir sınıfın yeni bir örneğini yapıcısının argümanlarından yapan terim
-+       `Term.construct(tpe, arguments*)` birincil yapıcıyı kullanır;
-+       `Term.construct(tpe, constructor, arguments*)` ise bir Java sınıfının gerektirdiği gibi
-+       sınıfın `constructors`'larından birini kullanır.
-+   entry .expr   bir `Expr[topic]` olarak bir `Term of topic`
-+   entry .value   sabit olan bir terimin değeri ya da `Unset`
-+       Terimin türü `Spliceable` olmalıdır. Değere ihtiyaç duyan bir makro,
-+       değer olmadığında neyin yanlış olduğunu söyler: `count.value.or(halt(m"the count must be a
-
-@ 0 18 0 143f540f3af94e33101fa7a3ca5d8697
-+   entry .narrow   sahip olduğu denetlenen bir statik türde aynı terim: `term.narrow[Int]`
-+       Bu türe sahip olmayan bir terim makroda bir hatadır ve genişletildiği yerde bildirilir. Bir
-+       makronun yaptığı bir terim, örneğin bir `Term.Block`, döndürülecek bir `Term of Int` hâline
-+       bu yolla gelir.
-+   entry .tpe   bir `Type` olarak bir terimin türü
-+   entry .show   kaynak metin olarak terim
-+   entry .symbol   bir terim bir tanıma başvuruyorsa, başvurduğu tanım
-+   entry .position   terimin yazıldığı yer, bir `Position` olarak
-+   entry .underlying   bir argümanın temsil ettiği terim, her yerel ad tanımlandığı şeyle değiştirilmiş olarak
-+   entry .uninlined   bir inline metodun argümanının içinde geldiği `Inlined` sarmalayıcılarının altındaki terim
-+       Terimin statik türü hakkında bilinen korunur; biçimi korunmaz.
-+   entry .select   bu terimin bir üyesini, sembolüyle ya da adıyla seçen terim
-+       Adla seçildiğinde terimin türünün o adda tek bir üyesi olmalıdır; birkaç aşırı yüklemeden biri
-+       sembolüyle seçilir ya da `.call` ile argümanlarından çözülür.
-+   entry .call   verilen addaki bir üyenin uygulanması, aşırı yükleme argümanlardan çözülerek
-+   entry .betaReduce   aynı terim, yazıldığı yerde uygulanan bir fonksiyon sabiti gövdesiyle değiştirilmiş olarak
-+   entry .parts   ara değerli bir dizenin sabit parçaları, her biri kendi konumuyla bir `Term.Literal of String`
-+   entry .Variadic   açıkça yazılmış tekrarlanan bir argümanla eşleşir ve terimlerini bir `List` olarak verir
-
-@ 0 4 0 03d3918ac0a1b11c116b28c8745da167
-+         `Term.variadic`'in karşılığı: `case Term.Variadic(elements) =>`, sabit argümanlar olarak
-+         yazılmış bir `Term of scala.Seq[element]` ile eşleşir.
-+     entry .unapply   tek tek yazılmışlarsa, tekrarlanan bir argümanın terimleri
-+   entry .Apply   bir fonksiyonu tek bir argüman listesine uygulayan bir terimin biçimi
-
-@ 0 16 0 0873f11c9169fd45039b2ecb174b4f43
-+         `Term.Case(pattern, guard, body)` ya da korumasız bir durum yapmak için
-+         `Term.Case(pattern, body)`. Bir `Tree`'dir, kendisi bir terim değildir.
-+     entry .pattern   değerin eşleştirildiği `Pattern`
-+     entry .guard   varsa, `if`'ten sonraki koşul
-+     entry .body   durumun değeri olan terim
-+   entry #If   bir koşullunun biçimi: `Term.If(condition, affirmative, negative)`
-+   entry #While   bir döngünün biçimi: `Term.While(condition, body)`
-+   entry #Assign   bir `var`'a yeni bir değer veren bir terimin biçimi: `Term.Assign(target, value)`
-+   entry #This   adlandırdığı sınıfın `this`'i olan bir terimin biçimi
-+   entry #New   yapıcısı uygulanmadan önce bir türün `new`'i olan bir terimin biçimi
-+       Yalnızca eşleştirilir: yeni bir örnek `Term.construct` ile yapılır.
-+   entry #Repeated   açıkça yazılmış, tekrarlanan bir argümanın öğeleri
-+       Bir `Term.Typed`'ın altında bulunur. `Term.Variadic` ikisiyle birlikte eşleşir ve
-+       `Term.variadic` onları yapar.
-+   entry #Closure   bir metottan bir fonksiyon değeri yapan bir terimin biçimi
-+   entry #Lambda   bir fonksiyon sabitinin biçimi: `Term.Lambda(parameters, body)`
-
-@ 0 9 0 1d39d771078ab8080f42d24276647098
+@ 0 8 0 0d330db72715d29c0a3ba0067c286310
 + entry .Quotable   bir makronun değerlerini terim olarak yazabildiği bir tür: `value is Quotable`
 +   detail
 +       `Term(value)` bunu ister. İlkel türler, `String` ve `Text`, `StringContext`, `BigInt`,
@@ -106,31 +19,4 @@ jiku 2 language
 +       `List`, `Sequence`, `Chain`, `Set`, `Map` ve `Ledger` koleksiyonları ile dondurulmuş bir `Array`
 +       için örnekler vardır. Bir koleksiyon kendi sabiti olarak yazılır,
 +       `List(1, 2, 3)`; bir `Set`, bir `Map` ya da bir `Ledger`, makronun genişletildiği yerde kapsamda
-+       öğeleri ya da anahtarları için bir `Discernible` örneğine de ihtiyaç duyar. Standart kütüphanenin `List` ve
-+       `Seq` türlerinin de örnekleri vardır; ürettiği kod hâlâ onlarla çalışan bir makro için.
-
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
-+       Bir case class, bir numaralandırma ya da mühürlü bir tür, `gigantism.derived` içe aktarılmışken
-+       `derives Quotable` olarak bildirilir ve her alanın terimine uygulanmış yapıcısı ya da bir nesneye
-+       başvuru olarak yazılır. Her alanın türünün kendine ait bir örneği olmalıdır. Bir tür alan bir
-+       sınıfın örneği ise açıkça yazılır: `given
-+       [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
-+   entry #quote   makronun genişletildiği yerde bir değer olan terim
-
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
-+ entry .Spliceable   bir makronun terimlerini değer olarak okuyabildiği bir tür: `value is Spliceable`
-+   detail
-+       `term.value` bunu ister ve sabit olmayan ya da yalnızca sabitlerden kurulmamış bir terim için `Unset`'tir.
-+       İlkel türler, `String` ve `Text`,
-+       `StringContext`, bir `Option`, bir çift ve `List`, `Sequence`, `Set`, `Map`
-+       ve `Ledger` koleksiyonları için örnekler vardır; tembel olan `Chain` için yoktur. Bir koleksiyon, öğeleri
-+       tek tek, `List(1, 2, 3)` biçiminde, ya da tekrarlanan bir argüman olarak yazılmış olsun, kendi sabitinden ve `empty`'sinden okunur;
-+       bir `Set`, bir `Map` ya da bir `Ledger`, makronun derlendiği yerde öğeleri ya da anahtarları için
-+       bir `Discernible` örneğine ihtiyaç duyar.
-
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
-+       Bir case class, bir numaralandırma ya da mühürlü bir tür, `gigantism.derived` içe aktarılmışken
-+       `derives Spliceable` olarak bildirilir: yapıcısını ya da companion nesnesinin `apply`'ını her biri
-+       bir değer olan terimlere uygulayan bir terim, onların oluşturduğu değer olarak okunur. Hiçbir
-+       örnek türün `Lucid` olmasını gerektirmez: bir değer yalnızca ağaçtan okunur.
-+   entry #splice   bir terimin karşılık geldiği değer ya da `Unset`
++       öğeleri ya da anahtarları için bir `Discernible` örneğine de ihtiyaç duyar.

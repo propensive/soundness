@@ -1,36 +1,165 @@
 jiku 2 language
 
-@ 0 4 0 1bf108e678b89de10ffca3c11d99bf73
-+       `Drive('C')` はルート `C:\` である。
-+       これはプレーンが `Windows` である serpentine の `Root` なので、`Drive('C') / "Windows"` は Windows のパスである。また、`Windows.eradicable` が `C:\…` の先頭からデコードするのもこれである。
-+       二つのドライブは文字が等しいときに等しい。
-+       コンパニオンは、最もよく使われる二つのドライブとして `Drive.C` と `Drive.D` を定義している。
+@ 0 8 0 0edb1a0daccfb8050ed26863caab8c57
++     `AccessRegister`、`javaPath`、`javaFile` を除くすべてが `soundness` にエクスポートされ、`filesystemOptions`、`filesystemTraversal`、`filesystemBackends`、`wasiApis` の選択パッケージはアンブレラ自身のものと統合される。
++     そのため利用者は `import soundness.*` と書き、各ポリシーとバックエンドを名前でインポートする。`import pkg.*` は given をインポートしない。
++     `pathInterfaces` の given（`pathOnLinux`、`pathOnWindows`、`pathOnMacOs`、`pathOnLocal`、`pathOnPosix`）は、パスの型が求められるところならどこでも `Path on Linux` を要求できるようにするもの（`temporaryDirectory[Path on Linux]`、`Home[Path on Linux]()`）で、`anticipation` パッケージで宣言され、そこで説明されている。
 
-% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+@ 0 6 0 1eeea48966f937060b171e4410b0ac20
++       あらゆる POSIX システム上のパスのプレーンで、`Linux` と `MacOs` の上位型である。
++       ルートは `%` で、`/` としてエンコードされる。
++       その `.Rules` は名前の中の `/` と `:` を禁じ、さらに `.`、`..`、空の名前、`Icon\r`（macOS のフォルダアイコンのファイル）という名前も禁じるので、`Posix` で有効なパスは両方の細分化でも有効である。
++       `p"/home/user"` は `Path on Posix` である。
++       POSIX 専用の操作 `hardLinks()` は、任意の `Path on <plane <: Posix>` で使える。
 
-@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
-+   entry .apply   `Drive(letter)`：その文字のドライブ
-+   entry .unapply   ドライブに一致し、その文字を取り出す
-+   entry .C   ドライブ `C:\`、`Drive('C')` として
-+       通常のシステムドライブであり、`Drive.C / "Windows"` が Windows のパスとして読めるようにする。
-+   entry .D   ドライブ `D:\`、`Drive('D')` として
-+   entry .submissible   `/` で組み立てる `Path on Windows` のルートとして `Drive` を使えるようにする
-+   entry #letter   ドライブの文字
-+   entry #Plane   ドライブがルートとなるプレーン：`Windows`
+@ 0 8 0 0bb8342dcd3ec77a1a668b0ef300ebdb
++       各バックエンドは、ネイティブの失敗（例外、WASI のエラーコード）をできるだけ情報を失わずに共通の `Io.Error.Reason` の語彙へ対応付ける。バックエンドが対応できない操作は、近似せずに `Reason.Unsupported` を伴う `Io.Error` を発生させる。WASI にはロックも `realpath` も拡張属性もボリュームも FIFO もない。
++       いくつかの基本操作が取る `dereference` 引数は、最後の構成要素であるシンボリックリンクをたどるかどうかを示す。
++       独自のバックエンド（リモートのファイルシステム、アーカイブ、テストダブルの上のもの）を実装するプログラムは、このトレイトを実装する。`mapping`、`sharing`、`holding` は最も新しく追加されたものである。
 
-% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+@ 0 79 0 1e8c6e82aefce46f10b75ec3427d6333
++   entry .Attribute   バックエンドが読み書きする粗いパーミッションフラグ：`Readable`、`Writable`、`Executable`
++       `Files.isReadable` や `File#setReadable` が見るとおり、現在のユーザーの観点から見たものである。
++       `FilesystemAttribute` は型付きのパス単位の見方である。
++   entry #stat   エントリーの種類、サイズ、タイムスタンプ、inode のフィールドを一度に読む
++       `Stat` を返す。
++       作成時刻を記録しないファイルシステムでは `created` が `Unset` になり、Unix の inode を持たないプラットフォームでは inode のフィールド（`mode`、`user`、`group`、`device`）が `Unset` になる。
++       `Operation.Metadata` を伴う `Io.Error` を発生させる。存在しないエントリーでは `Nonexistent` である。
++   entry #linkTarget   シンボリックリンクが指すテキストを、格納されたとおりに返す
++       相対リンクは相対のままである。
++       エントリーがリンクでなければ `Io.Error` を発生させる。
++   entry #realPath   ファイルシステムが知るとおりのパス：絶対で、正規化され、シンボリックリンクはすべて解決される
++       `realpath(3)` である。
++       エントリーは存在していなければならない（そうでなければ `Nonexistent`）。
++       `Path#canonical()` はこの上に築かれている。WASI は `Unsupported` を発生させる。
++   entry #exists   エントリーが存在するかどうか。`dereference` が真なら最後のシンボリックリンクをたどる
++       全域的である。読めないエントリーや存在しないエントリーは単に `false` になる。
++   entry #children   ディレクトリの直下の子の名前（パスではない）
++       正格である。一覧は返す前に実体化されるので、ディレクトリの記述子は解放される。失敗は呼び出し側の `Tactic[Io.Error]` を通じて発生させる。
++       JVM では、ディレクトリでないものは空として一覧される。
++   entry #createDirectory   ディレクトリを一つ作成する。パーミッションビットが与えられればそれを付ける
++       `mode` は新しいエントリーが持つべき正確なパーミッションビットであり（呼び出しの `Umask` は `Umask.directoryBits` にすでに適用済み）、パーミッションビットを持つプラットフォームのバックエンドは作成時にそれを設定する。`Unset` ならプロセス自身のマスクが適用され、POSIX のパーミッションを持たないプラットフォームはこの要求を無視する。
++       `AlreadyExists` または `Nonexistent`（親がない）を発生させる。
++   entry #createFile   空のファイルを一つ作成する。パーミッションビットが与えられればそれを付ける
++   entry #createFifo   名前付きパイプを作成する。パーミッションビットが与えられればそれを付ける
++       JVM では `mkfifo` コマンドを通じて作成し、その失敗は `Unsupported` として報告される。WASI はそのまま `Unsupported` を発生させる。
++   entry #delete   エントリーを一つ削除する。存在しなければ `Nonexistent`、空でないディレクトリなら `DirectoryNotEmpty` を発生させる
++   entry #deleteIfExists   エントリーが存在すれば一つ削除し、そうでなければ何もしない
++   entry #symlink   `target` を指すシンボリックリンクを `link` に作成する
++   entry #hardLink   `target` のエントリーへのハードリンクを `link` に作成する
++   entry #copy   エントリーを一つコピー先へコピーする。`dereference` なら最後のシンボリックリンクをたどる
++       コピー先が存在すれば `AlreadyExists` を発生させる。パスの API の `OverwritePreexisting` ポリシーは、求められれば先にそれを片付ける。
++   entry #move   エントリーを一つ移動する。求められればアトミックに行い、`dereference` なら最後のシンボリックリンクをたどる
++       プラットフォームが行えないアトミックな移動（たとえばボリュームをまたぐもの）は `Unsupported` である。ボリュームをまたぐ通常の移動が失敗したときの理由は `NotSameVolume` である。
++   entry #touch   エントリーの変更時刻を現在の時刻に設定する
++   entry #hidden   エントリーがプラットフォームの慣習で隠されているかどうか
++       POSIX では先頭の `.`、Windows では隠し属性である。
++   entry #volume   エントリーが格納されている `Volume`：その名前とファイルシステムの種類
++       `Btrfs`、`Ext4`、`Apfs`、`Ntfs` が調べるのはこれである。
++       WASI は `Unsupported` を発生させる。
++   entry #hardLinkCount   エントリーを指すハードリンクの数
++   entry #attribute   粗いパーミッションフラグを読む、または拡張属性を読み書きする
++       三つのオーバーロードがある。
++       `attribute(path, Attribute.Readable)` は現在のユーザーのパーミッションで、全域的である。
++       `attribute(path, name)` はその名前の拡張属性を `Data` として返すか、`Unset` を返す。`attribute(path, name, value)` はそれを設定する。
++       拡張属性はストレージファイルシステムに依存するので、型付きのパスのアクセサーは `Attributed` の軸で制限されている。この継ぎ目では、拡張属性を持たないファイルシステムは `Unsupported` を発生させる。
++   entry #update   粗いパーミッションフラグをオンまたはオフにする
++       プラットフォームが変更を拒めば `PermissionDenied` を発生させる。
++   entry #attributes   エントリーの拡張属性の名前
++   entry #identity   エントリーのデバイス番号と inode 番号。プラットフォームが持たなければ `Unset`
++       全域的である。`stat` と別になっているのは、これに答えられない二つのプラットフォーム（WASI と、POSIX 以外の JVM）が、まさに `Stat` の他のすべてのフィールドが安価なものだからである。
++       `Path#entryIdentity` がパス単位のアクセサーである。
++   entry #expanse   エントリーをスコープ付きの位置指定読み取りのために開き、そのビューにラムダを適用する
++       `zephyrine.Expanse`（`size` と、`pread` 式の `read(offset, length)`。各読み取りは順次の位置から独立している）で、呼び出しのスコープの間だけ有効であり、その後で閉じられる。
++       ファイル全体のマッピングは取らず、2 GiB を超えるファイルもアドレス指定できる。
++       ファイルの末尾にかかる読み取りは、存在するバイト列を返す。
++   entry #slice   エントリーのバイト範囲を窓付きのビューとして開き、フラグが求めればそれをロックする
++       `#expanse` と同様だが、ビューは `[offset, offset + extent)` に限られた `Slice.Window` である。その `size` は窓のもので、読み取りは窓の先頭からの相対位置でその範囲に切り詰められ、書き込みは収まるだけ格納してその数を返す。
++       `OpenFlag.Lock` または `OpenFlag.LockShared` は、スコープの間、まさにその範囲に OS の勧告ロックを取る。書き込みは `OpenFlag.Write` があるときにだけ意味を持つ。
++       WASI は窓を提供するが、ロックを伴うオープンは `Unsupported` として拒否する。
++   entry #open   エントリーの内容をストリーミングのために開き、`Handle` にラムダを適用し、閉じる
++       `flags` は `OpenFlag`（`Read`、`Write`、`Append`、`Create`、`Truncate`、…）であり、`mode` は、`#createFile` と同様、オープンが作成するファイル（`Create` または `Exclusive`）のパーミッションビットである。
++       ハンドルは結果がどうであれ閉じられる。
++       JVM では、`Lock` と `LockShared` は開いた後に勧告ロックを取る。読み取り専用のチャンネルは排他ロックを取れないので、代わりに共有ロックが取られ（プロセス内の排他性はすでに `AccessRegister` が調停している）、`Await` は `Busy` で失敗する代わりにロックを待ってブロックする。
 
-@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
-+       `path.create[Ram](Ram.Flag.Size(n))` は、ちょうどその大きさの新しいファイルを作り、スコープの間読み書き可能としてマップし、スコープが失敗すれば取り除く。空のマッピングは役に立たないので、大きさは必須である。
+@ 0 3 0 0c5bcedcef83f2cd020957046aeaeb2c
++ entry .executable   `path.executable()` と `path.executable = true`：エントリーの実行パーミッション
++     任意の `Path on <platform>` に対する拡張であり、`FilesystemAttribute.Executable` を返す。
++     ホストに実行ビットがない場合（Windows）は、ファイルを実行できるかどうかを示し、設定しても何も起こらない。
 
-% 0 1 0 1c876974c2af61841657bde06dcd5443
+@ 0 5 0 0aca502ba4ccbd4a12eb340027359120
++       開くときには、エントリーが存在してディレクトリであることを確かめ（そうでなければ `IsNotDirectory` の `Io.Error`）、
++       スコープを `AccessRegister` に登録する。
++       重なり合う `Read` と `Write` のスコープはいくつでも共存できるが、
++       `Exclusive` のスコープは、重なり合うサブツリーの他のどの open ともどちらの向きでも衝突し、
++       二つ目の open は `Busy` の `Io.Error` を発生させる。
 
-@ 0 6 0 035b9acfded0dd5213900a822a0f2fd9
-+         `.openable` がインスタンス化する名前付きのクラスである。
-+         `Exclusive` のモードは、書き込み可能なチャンネル（OS の排他ロックはそれを必要とする）と、スコープの間保持されるロックを含意する。競合は `Busy` を伴う `Io.Error` を発生させる。
-+     entry #open   スコープの間ファイルをマップし、`RamHandle` でブロックを実行する
-+   entry .openable   任意のプラットフォームのパスに対する `path.open[Ram](…)`。`Tactic[Io.Error]` を必要とする
-+   entry .RamCreatable   `path.create[Ram](Ram.Flag.Size(n), flags*)` の背後にある `Creatable` インスタンス
+@ 0 9 0 1a06b6552d8263e419443758e79a83cd
++   entry .Readable   任意のプラットフォームのパスの読み取りフラグ
++     entry #apply   現在のユーザーがエントリーを読めるかどうか
++     entry #update   読み取りフラグを設定し、拒否されれば `Io.Error` を発生させる
++   entry .Writable   任意のプラットフォームのパスの書き込みフラグ
++     entry #apply   現在のユーザーがエントリーに書き込めるかどうか
++     entry #update   書き込みフラグを設定し、拒否されれば `Io.Error` を発生させる
++   entry .Executable   任意のプラットフォームのパスの実行フラグ
++     entry #apply   現在のユーザーがエントリーを実行できるかどうか
++     entry #update   実行フラグを設定し、拒否されれば `Io.Error` を発生させる
+
+@ 0 9 0 1ffa12d7d6f4abb605f4a2bb46dc8981
++       任意のプラットフォームのパスに対して `Platform.openable` がインスタンス化する名前付きのクラスであり、
++       バックエンド、`Tactic[Io.Error]`、`Umask`、`Every[Fdtable]` を必要とする。
++       モードのアトムは `OpenFlag`（`Read`、`Write`）になり、
++       ブロックはモードの権限で細分化された `Handle` を受け取る。
++       `Exclusive` は `OpenFlag.Exclusive` には変換されない（POSIX の `O_EXCL` が扱うのは排他的な*作成*である）：代わりに、
++       オープンを `AccessRegister` に登録するので、ファイルのオープンはディレクトリのスコープと同じプロセス内の調停に参加する。
++       そして `OpenFlag.Lock` を加えるので、バックエンドはプロセスをまたぐ場合のために OS の勧告ロックを取る。
++       `Shared` は `OpenFlag.LockShared` で同じことをする。
++       競合するオープンは、`OpenFlag.Await` が待つように求めない限り、`Busy` を伴う `Io.Error` を発生させる。
+
+@ 0 10 0 0ec9de33842cbc1d1c2ceacf82f4c78d
++       `Slice(path, offset, extent)` は `open` の対象である：
++       `Slice(path, 0L, 1024L).open[File](Read & Write & Exclusive): window ?=> …` はファイルを開き、
++       `[offset, offset + extent)` に限定された `Slice.Window` をブロックに渡す。
++       ウィンドウの `size` はウィンドウのものであり、読み取りはその始まりからの相対位置で行われてその範囲に切り詰められ、
++       書き込みは収まるだけ格納してその数を返す（`pwrite` のやり方である）ので、書き込みがその範囲の外へはみ出すことはない。
++       `Exclusive` または `Shared` のモードは、
++       ちょうどその範囲に OS の勧告ロックを取り、その範囲を `AccessRegister` に登録する。
++       そこでは重なる範囲とだけ競合する（ファイル全体のオープンはすべての範囲と重なる）。
++       ロックするモードなしで開いたスライスは、単に窓の付いたビューであり、
++       ロックのないバックエンド（WASI）でさえこれをサポートする。
+
+@ 0 8 0 191693b6a77c07561007911847e4914e
++       `galilei.jvm` にある。
++       ハンドルは `ram(offset, length)` で位置を指定した読み取りを行い、`Write` の権限が選ばれていれば、
++       `ram(offset) = data` で位置を指定した書き込みを、`ram.grow(size)` で拡張を行う。
++       どちらも マップされた `MemorySegment` を通すので、OS が必要に応じてデータをページインおよびページアウトする。
++       `Exclusive` のモードは、さらにスコープの間 OS のファイルロックを取得するので、排他性は他のプロセスに対しても保たれる。
++       マッピングは `Long` でアドレス指定するので、どんな大きさのファイルもマップできる。
++       読み取りについては、`path.expanse` がプラットフォームに依存しない代替手段である。
++       書き込みはスコープが終わるとフラッシュされる。
+
+@ 0 13 0 142ce6a7888c6470110bc0a461793021
++         排他的なケイパビリティである。権限で制限される操作は拡張 `.apply`、
++         `.update`、`.grow` であり、`#readFrom`、
++         `#writeTo`、`#growTo` はその制限のない操作の形式である。
++     entry #size   マップした大きさ。バイト単位
++     entry #readFrom   オフセットで `length` バイトを読む
++     entry #writeTo   現在の大きさの範囲内で、オフセットにデータを書く
++     entry #growTo   ファイルを拡張し、より大きな大きさでマップし直す。より小さな大きさでは何もしない
++     entry #flush   マッピングの変更をファイルに強制的に書き出す
++     entry #expanse   zephyrine の `Expanse` に対して書かれた利用者のための、共有の位置を指定するビュー
++   entry .apply   `ram(offset, length)`：`Read` を与えるハンドルでの、位置を指定した読み取り
++   entry .update   `ram(offset) = data`：`Write` を与えるハンドルでの、位置を指定した書き込み
++   entry .grow   `ram.grow(size)`：古い終わりを越えた書き込みをアドレス指定できるようにマッピングを拡張する。`Write` を与えるハンドルで使う
++   entry .RamOpenable   `path.open[Ram](mode)` の背後にある `Openable` インスタンス
+
+@ 0 6 0 1e5cd88e3a93ce2604143add8a6a04e7
++         名前の付いたファイルを作り、その大きさまで拡張し、スコープの間読み書き可能としてマップし、スコープが失敗すれば削除する。
++         `CreateFlag.Parents` と `CreateFlag.Replace` に従う。
++         `Size` がない、あるいは正でない場合は `Unsupported` であり、
++         `Replace` なしの既存のファイルは `AlreadyExists` である。
++     entry #create   ファイルを作り、大きさを決めてマップし、`RamHandle` でブロックを実行する
++   entry .creatable   任意のプラットフォームのパスに対する `path.create[Ram](…)`。バックエンドと `Tactic[Io.Error]` を必要とする
 
 @ 2 0 0 02b218ae7b6f526e108076f3b0e98821
 +   entry .Flag   `create[Ram]` のフラグ：マップするファイルの大きさである `Size(bytes)`。これは必須である

@@ -1,41 +1,11 @@
 jiku 2 language
 
-@ 0 1 0 1c3dbf6dbe38cf51118524ee6f72a407
-+ ### El cargador de clases del compilador
+% 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
-@ 0 5 0 036bc3dde86541821411da85b8d188cd
-+ El compilador encuentra las macros que expande, y los plugins que se le dan, a través de un
-+ cargador de clases cuyo padre es el suyo propio. Por tanto, una clase que está tanto en el
-+ cargador de clases del compilador como en el classpath que se compila se toma del primero. Una
-+ herramienta construida a partir de las bibliotecas que compila ejecutaría su propia copia de una
-+ macro, y no la que compiló hace un momento.
-
-@ 0 4 0 1c2810f6edebcaef13020b9d04114f8b
-+ Por eso `Scalac` ejecuta el compilador en un cargador de clases propio, que contiene el
-+ compilador y la biblioteca de Scala y nada más de la herramienta. Para ello no hace falta
-+ importar nada. Las opciones, los avisos con su marcado semántico, el progreso y las sesiones
-+ calientes son iguales dondequiera que se ejecute el compilador.
-
-@ 0 2 0 183978a0f57ff88e125c10be01f2814c
-+ La elección es un `Scalac.Loading` contextual. Una herramienta que tiene los jars del
-+ compilador puede darle un cargador de clases creado a partir de ellos, una sola vez, y
-+ conservarlo:
-
-% 2 1 0 0542a7bbad932c8d16a3afebd86580f9
-
-% 0 1 0 1ff1c0128ca8c35b188b1a39d8b72339
-
-% 0 1 0 1876f3a1e066aea31e8105a1505ba8e2
-
-% 1 1 0 15df16b7f55a744e0220efffbb8ffe20
-
-% 0 1 0 04d202b636466f7d1e7ed50cd962ff33
-
-% 0 1 0 0d8fa40d834d32fe081866c946dc03fe
-
-% 1 1 0 0049ee4dd4cb2dde1ac472525d8f780d
-
-@ 0 3 0 124b347afba5ddae143b9c260a06ccc3
-+ `Scalac.Loading.Shared` es el compilador en el propio cargador de clases de la herramienta, para
-+ una herramienta que trabaja con los propios valores del compilador, como hace el [resaltado con
-+ comprobación de tipos](syntax-highlighting.md) con el frontend de una sesión.
+@ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
++ Dos cosas quedan fuera de su alcance. El código que se compila en tiempo de ejecución, por un
++ compilador de ejecución por etapas, necesita el TASTy de todo aquello a lo que hace referencia, que
++ un mundo cerrado no contiene, así que las clases que usa deben fijarse y su TASTy debe
++ proporcionarse aparte. Y la recompilación se ejecuta con un único conjunto de opciones para todo el
++ classpath: las de Soundness, con las del `Scalac` añadidas, aunque si cada unidad pasó la
++ comprobación de capturas se lee de su TASTy.

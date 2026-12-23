@@ -1,47 +1,16 @@
 jiku 2 language
 
-@ 0 54 0 1baa3357183c5aed04d737888bad7142
-+         不透明类型 `Pojo <: Object`，以及持有其构造方法、针对原始类型和集合的 `Encodable` 和 `Decodable` 实例、解码扩展方法 `as` 和 `Pojo.Error` 的伴生对象。
-+         针对积类型和和类型的派生实例以及 `Checkable` 实例继承自 `Pojo2`。
-+     entry .apply   把字符串、装箱的原始值、字节数组或对象数组包装为 `Pojo`
-+         接收一个属于 `Pojo` 所允许的 JDK 类型之一的值，并原样作为 `Pojo` 返回。
-+         它不检查数组的元素，这些元素本身应当是 `Pojo`。
-+     entry .text      把 `Text` 编码为它的 `String`
-+     entry .string    把 `String` 编码为它自身
-+     entry .int       把 `Int` 编码为 `java.lang.Integer`
-+     entry .long      把 `Long` 编码为 `java.lang.Long`
-+     entry .float     把 `Float` 编码为 `java.lang.Float`
-+     entry .double    把 `Double` 编码为 `java.lang.Double`
-+     entry .char      把 `Char` 编码为 `java.lang.Character`
-+     entry .boolean   把 `Boolean` 编码为 `java.lang.Boolean`
-+     entry .byte      把 `Byte` 编码为 `java.lang.Byte`
-+     entry .dataEncodable       把 `Data` 编码为 `byte[]`，它是一个叶子
-+     entry .optionalEncodable   把 `Optional` 编码为包含其唯一值的数组，或空数组
-+         `Unset` 是空数组：`Pojo` 的任何叶子都无法表示缺失。
-+     entry .list   把由可编码元素组成的任何 `Iterable` 集合编码为对象数组
-+         适用于任何 `collection[element]`，其 `collection` 是标准库 `Iterable` 的子类型，其元素是 `Encodable in Pojo` 的。
-+     entry .listEncodable     把由可编码元素组成的 Soundness `List` 编码为对象数组
-+     entry .setEncodable      把由可编码元素组成的 Soundness `Set` 编码为对象数组
-+     entry .seriesEncodable   把由可编码元素组成的 Soundness `Sequence` 编码为对象数组
-+         Soundness 自己的集合是不透明的，不符合 `Iterable`，因此每种集合都有自己的实例，共用 `.list` 的实现。
-+     entry .text2      从持有 `String` 的 `Pojo` 解码 `Text`
-+     entry .string2    从 `Pojo` 解码 `String`
-+     entry .int2       从持有 `java.lang.Integer` 的 `Pojo` 解码 `Int`
-+     entry .long2      从持有 `java.lang.Long` 的 `Pojo` 解码 `Long`
-+     entry .float2     从持有 `java.lang.Float` 的 `Pojo` 解码 `Float`
-+     entry .double2    从持有 `java.lang.Double` 的 `Pojo` 解码 `Double`
-+     entry .char2      从持有 `java.lang.Character` 的 `Pojo` 解码 `Char`
-+     entry .boolean2   从持有 `java.lang.Boolean` 的 `Pojo` 解码 `Boolean`
-+         这个解码器与其他原始类型解码器一样，不加检查地进行强制转换，因此其他类型的 `Pojo` 会以 `ClassCastException` 而不是 `Pojo.Error` 失败；只有数组的形状会被检查。
-+     entry .collection   从对象数组逐个元素地解码 `Iterable` 集合
-+         适用于任何带有 `Factory` 的标准 `collection[element]`，在实例被解析时需要一个 `Tactic[Pojo.Error]`；不是数组的 `Pojo` 会抛出 `Pojo.Error`。
-+         元素的解码器按名称传递，因此通过集合递归的类型，例如 `case class Tree(value: Text, children: List[Tree])`，也能派生。
-+     entry .listDecodable     从对象数组解码 Soundness `List`，否则抛出 `Pojo.Error`
-+     entry .setDecodable      从对象数组解码 Soundness `Set`，否则抛出 `Pojo.Error`
-+     entry .seriesDecodable   从对象数组解码 Soundness `Sequence`，否则抛出 `Pojo.Error`
-+         在被解析时需要作用域内有一个 `Tactic[Pojo.Error]`，并像 `.collection` 那样按名称接收元素的解码器，因此递归类型也能派生。
-+     entry .dataDecodable       从 `byte[]` 解码 `Data`，否则抛出 `Pojo.Error`
-+     entry .optionalDecodable   从包含一个值的数组或空数组解码 `Optional`，否则抛出 `Pojo.Error`
-+     entry .as   把 `Pojo` 解码为调用方选择的类型
-+         `Pojo` 上的内联扩展方法，适用于任何 `Decodable in Pojo` 的类型。
-+         积类型或和类型的解码器在形状不匹配时抛出 `Pojo.Error`，未知的变体标注会抛出 distillate 的 `Variant.Error`；作用域内需要一个 `Tactic[Pojo.Error]`。
+@ 0 7 0 1c5eee2a668392580577c0ae0f0d40bd
++ entry .Pojo   仅由 JDK 类型构成的树形式的值：字符串、装箱的原始类型和对象数组
++     `Pojo` 是不透明类型 `austronesian.internal.Pojo`，在此导出。
++     它是 `Object` 的子类型，
++     底层类型是 `Array[Object]`、`Array[Byte]`、`String`、`java.lang.Boolean`、`java.lang.Byte`、
++     `java.lang.Character`、`java.lang.Short`、`java.lang.Integer`、`java.lang.Long`、
++     `java.lang.Float` 和 `java.lang.Double` 的联合，
++     因此 `Pojo` 不会与任意对象混淆，并且对任何类加载器都有意义，因为所有这些类都来自 JDK。
+
+@ 0 8 0 1de09fca91e70e3e0648e4f04d60c859
++     - `Text` 和 `String` 编码为 `String`，`Int`、`Long`、`Short`、`Float`、`Double`、`Char`、`Boolean` 和 `Byte` 编码为它们的装箱形式。
++     - 集合（任何 `Iterable`，或 `List`、`Set`、`Sequence`）编码为由其元素的编码组成的 `Array[Object]`。
++     - 积类型（case class）编码为由其字段的编码按声明顺序组成的 `Array[Object]`。
++     - 和类型（密封特质或枚举）编码为一个二元素数组，由变体的标注和变体自身的编码组成：无参数的枚举分支为 `Array("Green", Array())`。

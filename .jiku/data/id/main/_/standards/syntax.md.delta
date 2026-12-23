@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 7 0 0abbde18157828940eb9d60fe20a734b
++ Tidak ada konvensi yang berubah akibat pemindahan ini; dokumennya digeneralisasi agar berlaku
++ bagi proyek apa pun yang mengadopsinya, bukan khusus Soundness. Sebuah proyek menetapkan dua
++ parameter — teks persis header lisensinya (dan dengan demikian panjangnya dalam baris) dan,
++ secara opsional, nama paket ekspor ulang payungnya — dan semua konvensi lain berlaku tanpa
++ perubahan. Keduanya diberikan kepada pemeriksa sebagai opsi; lihat
++ [README Consequent](https://github.com/propensive/consequent#options).
+
+@ 0 6 0 0bc09a512bed20af14b9ea2016bc6939
++ column  Dulu
++ column  Sekarang
++ row  `SN-799`  `F1` — komentar blok header lisensi
++ row  `SN-230`  `F4` — panjang baris
++ row  `SN-302`  `L1` — aturan impor tingkat atas
++ row  `SN-742`  `L4` — ekspor ulang payung
+
+@ 0 3 0 19f352427582abfd0617ee5f59f8674a
++ Plugin yang menegakkan standar ini dulunya adalah `lib/decorum` di repositori ini. Kini plugin itu
++ diterbitkan secara terpisah sebagai `dev.propensive:flare-plugin` dan diterapkan
++ melalui `flareToolchain` di `build.mill`.

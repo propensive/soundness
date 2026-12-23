@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 1aed8162545650e01206631da131b7a8
++ column  Réponse déclarée
++ column  Type d'erreur
++ row  un statut qui a un nom, comme `404`, `400` ou `429`  un type nommé d'après lui : `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`
++ row  la plage `4XX`  `Api.ClientError`
++ row  la plage `5XX`  `Api.ServerError`
++ row  `default`  `Api.OtherError`
+
+@ 0 4 0 1d95c4e424af53051564d9139f79c022
++ Un cas pour un statut que la spécification ne déclare pas, comme `Api.Conflict` pour ces
++ opérations, ne compile pas. `call()` lui-même lève les erreurs déclarées sous forme
++ d'[erreurs typées](errors.md), avec une [tactique] pour chaque type déclaré, qu'un `recover` ou un
++ `mitigate` fournit cas par cas. Un gestionnaire qui en oublie une est une erreur de compilation
++ qui la nomme.
+
+@ 0 3 0 156fd7e1292ea41910fe67e62801dc14
++ Les paramètres de cookie, les `callbacks`, les `links`, les `webhooks`
++ et les références vers d'autres documents sont lus dans le modèle là où le modèle leur a une
++ place, mais le client n'en tient pas compte. Un corps `multipart/form-data` n'est pas encore
++ interprété.

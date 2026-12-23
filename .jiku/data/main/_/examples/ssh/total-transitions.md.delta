@@ -1,16 +1,9 @@
 jiku 2 release
 
-@ 7 2 0 14cf2484f002ff65056a3e80706ed1a8
-+       def verdict(host: Host): KnownHosts.Verdict =
-+         hosts.verify(host, Ssh.defaultPort, Ssh.KeyType.Ed25519, blob.deserialize[Base64])
+% 7 2 0 10354bedb596add41307b84be4d2f146
 
-@ 7 2 0 04ea4fd6ad941a82036e2718b646b267
-+       def verdict(host: Host): KnownHosts.Verdict =
-+         hosts.verify(host, Ssh.defaultPort, Ssh.KeyType.Ed25519, blob.deserialize[Base64])
+% 7 2 0 0050773f7327c8f1110ba0e42aaad205
 
-@ 0 1 0 119540f881ec4a2b1fa7d3b21c0bc4ed
-+       def advice(host: Host): Text = verdict(host) match
+% 0 1 0 1c49eb8d15b2d3600b84968574b741c0
 
-@ 0 2 0 0df9f499b25ba3bf1e8f665eb97522f3
-+ Out.println(advice(host"elsinore.example.com"))
-+ Out.println(advice(host"dunsinane.example.com"))
+% 0 2 0 0db756f4cec539c7120cd86b814dd998

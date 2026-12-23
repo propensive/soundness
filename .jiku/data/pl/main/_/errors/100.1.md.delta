@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 1d9dba120048f78e16cdfcae186511bc
++ Słownik `Dns` biblioteki Urticose dekoduje komunikaty RFC 1035 w postaci przesyłowej
++ (`data.as[Dns.Message]`), parsuje nazwy z ich postaci prezentacyjnej (`Dns.Name.parse`),
++ koduje komunikaty z powrotem do bajtów, rozwiązuje nazwy przez resolver platformy
++ (`Dns.resolve`), a w coaxial wymienia zapytania z serwerem nazw. Komunikat to
++ `the DNS message is not valid because $reason`.

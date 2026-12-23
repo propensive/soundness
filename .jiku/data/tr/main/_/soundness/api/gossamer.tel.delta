@@ -1,35 +1,36 @@
 jiku 2 language
 
-@ 2 1 0 122b56d77026db551fcf83592425b1d9
-+   entry .Builder   `Writing` için `Builder`
+@ 0 5 0 1eae377eabd596c00ee5438188bdb302
++ entry .a   `a"…"` interpolatörü: kod derlenirken ASCII olduğu denetlenen bir `Ascii` bayt dizesi
++     `a"hello"` bir `Ascii`'dir: değişmezin karakterlerini her biri bir bayt olarak tutan
++     dondurulmuş bir bayt dizisi. ASCII dışında bir karakter bir derleme hatasıdır (`↯/s.42.2`, _`é` is not a valid ASCII
++     character_) ve değişmezin başında değil, o karakterin kaynaktaki kendi konumunda
++     bildirilir. Yerine koymaların kendileri de `Ascii` değerleridir ve araya eklenir.
 
-% 3 1 0 1fbc0eccd70c51811bdeff88f0bd35ce
+@ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
++ entry .punch   metinsel bir değeri bir sıra konumunda böler ve oradaki öğeyi atar
++     `t"key=value".punch(Quat)`, `(t"key", t"value")` olur: sıra konumundan önceki her şey ve
++     sonraki her şey; sıra konumundaki öğenin kendisi çıkarılır. Öğeler arasında bölen ve
++     hepsini koruyan `snip` ile karşılaştırılabilir.
 
-@ 4 4 0 1fe894c4e9a4a55d0006e938a6bc4535
-+         Eklenen her `Writing`'in metnini biriktirir ve sonuç okunduğunda bütünün grafem
-+         sınırlarını yeniden hesaplar; bu yüzden `#length` oluşturma sırasında grafemleri değil,
-+         karakterleri sayar.
-+     entry #length   o ana kadar eklenen karakter sayısı
+@ 0 8 0 1f23236516b4c53c0294bd590f53fb52
++ entry .fuzzy   bir `Text`'i değişmez durumlarla eşitlik yerine yakınlığa göre eşleştirir
++     `text.fuzzy() { case t"hello" => … }`, değişmezi kapsamdaki `Proximity by Double` ölçüsüne göre metne en yakın
++     olan durumu değerlendirir; bu ölçü `proximities.normalizedLevenshteinProximity` gibi bir uzaklık
++     olmalıdır; eşitlikte önceki durum kazanır. Bir
++     `threshold`, bir durumun seçilebileceği uzaklığı sınırlar; her değişmeze bundan daha uzak
++     olan bir metin, son sırada olması gereken ve metni bağlayabilen joker duruma düşer; joker
++     durum yoksa `MatchError` fırlatılır. Joker olmayan her durum bir `"…"` ya da `t"…"`
++     değişmezi olmalıdır; bu, kod derlenirken denetlenir.
 
-@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
-+       Companion nesnesinin üyeleri — `apply`, `Builder`'ı, `showable`, `inspectable`,
-+       `concatenable` ve `textual` given'ları ile `bytes` genişletmesi — türün dışa aktarıldığı
-+       `internal.opaques.Ascii` içinde bildirilir ve orada belgelenir.
+% 0 1 0 121c7e4b3169257c12e26a5d093590c1
 
-@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
-+           Opak `Ascii` türünün companion nesnesi; türle birlikte `gossamer` paketine dışa aktarılır.
-+       entry .Builder   bayt biriktiren, `Ascii` için `Builder`
-+         detail
-+             Eklenen her `Char` düşük baytına kırpılır; eklenen bir `Ascii` kendi baytlarını katar.
-+             `Ascii`'nin `Textual` örneği her oluşturma işlemi için bunu kullanır.
-+         entry #put   bir karakteri bayt olarak ekler
-+         entry #length   o ana kadar eklenen bayt sayısı
-+       entry .apply   bir `Data`'yı baytlarını denetlemeden `Ascii` olarak sarar
-+       entry .showable   bir `Ascii`'yi baytlarının kodladığı metin olarak gösterir
-+       entry .inspectable   bir `Ascii`'yi, karakterleri bir metin değişmezininki gibi kaçışlanmış biçimde `ascii"…"` olarak inceler
-+       entry .concatenable   `Ascii` değerleri üzerinde `left + right`
-+       entry .bytes   alttaki baytlar, `Data` olarak
-+       entry .textual   `Ascii` için, öğeleri `Byte` olan `Textual` örneği
-+           `apply(text)` metni sistem kod sayfasında kodlar, `segment` ve `concat` baytları kopyalar,
-+           oluşturucu ise bir `Ascii.Builder`'dır.
-+     entry .Grapheme   tek bir grafem kümesi; bkz. `gossamer.Grapheme`
+% 3 1 0 15290546c104983a1fc37e560251f6cf
+
+% 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 4 0 01e40db908ab868d16ad876504ca89e3
++       Bir sözlükçe her terimi bir değere eşleyebilir (`Lexicon(Map(t"colour" -> Color.Blue))`);
++       bu durumda bir arama değerleri döndürür. Değişebilirdir: `#update` bir terim ekler,
++       `lexicon(t"term") = value`, ve yapı oluşturulurken iş parçacıkları arasında paylaşılması
++       güvenli değildir.

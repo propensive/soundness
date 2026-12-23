@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
++ ## Qué se sigue
++
++ El trabajo que queda es una lista de elementos. Cada uno tiene un identificador permanente, que nunca se
++ reutiliza, y un horizonte. El *cercano* es el trabajo en curso. El *medio* es lo que el trabajo cercano
++ hace posible. El *lejano* se aproxima al estado final del tema. Un horizonte es un orden, no una fecha.
++
++ Cada elemento tiene un criterio que puede ejecutarse u observarse, un punto de partida medido y
++ un estado. Se registran en
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), junto
++ con los elementos ya terminados. Las tablas de abajo enumeran solo lo que está abierto.
++
++ Fundamentos totales:
++
++ ```tabular
++ column  Elemento
++ column  Objetivo
++ column  Horizonte
++ row  `core-7`  una secuencia indexada propia de la plataforma, con una forma mutable que se congela sin copia  cercano
++ row  `core-1`  colecciones ordenadas propias de la plataforma  cercano
++ row  `core-8`  la cola, el montículo, los conjuntos de bits y las tablas mantenidas de forma débil  cercano a medio
++ row  `core-9`  una sola celda comparte cualquier colección mutable entre hilos, y no se usa ninguna colección concurrente de las bibliotecas estándar  cercano a medio
++ row  `core-10`  ninguna colección es más lenta que la estándar que sustituye  cercano a medio
++ row  `core-3`  ninguna biblioteca usa una colección de Scala o de Java, salvo en una frontera  cercano a medio
++ row  `core-4`  un índice de una colección no puede estar fuera de rango  medio
++ row  `core-5`  nada con forma de Java aparece en una traza, un valor o un nombre de tipo  medio a lejano
++ row  `core-6`  una auditoría demuestra que ninguna operación exportada es parcial  lejano

@@ -10,7 +10,7 @@ to be bolted on later.
 
 ## What "a great deal" amounts to
 
-The claim is worth making concrete. In a program built on Soundness — each line below
+In a program built on Soundness — each line below
 with the relevant module's names in scope — the following are compile errors rather than
 possibilities:
 
@@ -75,7 +75,7 @@ whether it resolves is not a static question. The discipline is to encode what i
 genuinely determined by the value and to report the rest as typed failures, rather than
 to invent a type that promises more than it can deliver.
 
-**It is not free of judgement.** Every check moved to compiletime is a constraint on what
+**It is not free of judgment.** Every check moved to compiletime is a constraint on what
 can be written, and a constraint that rules out more mistakes than it rules out
 legitimate programs is a good one. That trade is made case by case, and it is possible to
 get wrong in both directions.

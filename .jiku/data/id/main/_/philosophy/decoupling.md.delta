@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 021a6301834bf3d61be3aa6b393b2554
++ Sebuah pustaka dapat diadopsi secara tersendiri, dan dapat berubah tanpa mengganggu pustaka lainnya.
++ Modul-modul Soundness yang tidak berhubungan tidak saling bergantung secara langsung, bahkan ketika
++ perlu bekerja bersama. Abstraksi bersama yang kecil, yaitu typeclass yang hanya mendeskripsikan apa
++ yang dibutuhkan, memungkinkan dua modul bekerja sama tanpa salah satunya mengetahui yang lain.
++ Integrasi yang dirasakan pengguna berasal dari antarmuka bersama ini, bukan dari jaringan
++ dependensi keras antara komponen-komponen yang seharusnya tetap terpisah.

@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
++   entry .encodable   menulis locale sebagai kode bahasanya, seperti `t"fr"`
++   entry .inspectable   tampilan debug sebuah locale, sebagai `Locale(fr)`
++       Bentuk konstruktor, agar tidak tertukar dengan kode polos yang ditulis `.encodable`.
++   entry .decodable   membaca locale dari himpunan bahasa apa pun dari sebuah kode bahasa
++       Didekode menjadi `Locale` dari bahasa apa pun, masing-masing ditulis sebagai tipe dalam
++       `languages`, atau sebagai tipe apa pun yang memiliki bahasa bernama sama di sampingnya;
++       bahasa-bahasa itu ditemukan dari tipenya saat kode dikompilasi. Teks dibaca dalam huruf besar
++       maupun kecil dan dengan subtag wilayah apa pun diabaikan, sehingga `t"FR"`, `t"fr-CA"` dan
++       `t"fr_CA"` semuanya bahasa Prancis. Kode yang bukan salah satu bahasa itu memunculkan
++       `Locale.Error`, sehingga pendekodean memerlukan sebuah `Tactic` untuknya.
++   entry .decoder   dekoder untuk satu bahasa pertama dan daftar bahasa lainnya
++       Yang dibuat `.decodable`, dari bahasa-bahasa yang ditemukannya dalam tipe. Kode yang bukan
++       salah satu di antaranya dimunculkan sebagai `Locale.Error`, lalu dibaca sebagai bahasa
++       pertama.
++   entry .Error   teks menyebut bahasa yang bukan salah satu dari yang didukung
++     detail
++         Dimunculkan ketika sebuah `Locale` didekode dari kode bahasa yang bukan salah satu bahasa
++         dalam tipenya. Pesannya menyebut kode itu dan kode-kode yang didukung.
++     entry #code   kode bahasa yang dibaca
++     entry #supported   kode bahasa-bahasa yang boleh dimiliki locale itu
++   entry #language   bahasa yang dipakai locale ini

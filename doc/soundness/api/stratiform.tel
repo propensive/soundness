@@ -35,7 +35,7 @@ detail
       checks a document against, producing a typed `Tel.Element` tree and reporting each
       failure as a `Tel.Error` with a `Telp` path to the offending compound. A schema derives
       from a Scala type (`Tels.tels[T]`), composes in *layers*, and a `Tel.Provider` turns one
-      into typed records at compile time.
+      into typed records at compiletime.
     - **BinTEL.** A typed document encodes to a compact binary form guided by its schema
       (`bintel`, `Bintel`), identified by a `SchemaSignature` or carried self-contained, and
       hashed by content with `valueHash`; a `Tel.Acceptance` lets a reader tell a writer which
@@ -73,14 +73,14 @@ detail
     The library is split into components:
 
     - `stratiform.core` — everything above: `Tel`, `Tels`, `Telp`, `Tel.Provider`, `Tel.Mutation`,
-      `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`, `SchemaSignature`,
+      `Tel.Revision`, `Patterns`, `Tel.Reader`, `Bintel`, `Ratel`, `SchemaSignature`,
       `SchemaResolver`, `Varint`, the `@assign` and `@retract` layer annotations, and the
       `dynamicAccess`, `optionalityOptions` and `conversions` choice packages.
     - `stratiform.base256` — `Base256`, the binary-to-text alphabet BinTEL signatures and
       acceptances travel in as a single word.
     - `stratiform.staged` and `stratiform.binaryStaged` — `Inlinable` and `BintelInlinable`,
       the macro-time code generators behind `Tel.Parsable.staged` and the staged BinTEL
-      parsers, which compile a monomorphic parser for a case class.
+      parsers, which compile a monomorphic parser for a case class; neither is in the umbrella.
     - `stratiform.optics` — `telLens`, `telOrdinalOptical` and `telEachOptical`, panopticon
       lenses over a `Tel`, in the `optics` package.
     - `stratiform.time` — `Instant` and `Duration` codecs, in the `encodables` and
@@ -89,7 +89,7 @@ detail
       serving TEL as `application/vnd.tel`.
     - `stratiform.duplex` — `Framed`, length-prefixed BinTEL messages over a `Duplex`.
 
-    Everything is exported to the `soundness` umbrella, and the choice packages merge with
+    All else but `Patterns`, `BintelReader` and `telSchematics` is exported; the choice packages merge with
     the umbrella's own. A given which selects a policy is imported by name — `import p.*` does
     not import givens — so a program writes `import soundness.*` and then, as it needs them,
     `import dynamicAccess.dynamicTel`, `import optionalityOptions.strictTelAbsence`, `import
@@ -293,7 +293,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
   entry .Layer   the class a schema layer object extends: `object verse extends Tel.Layer("verse")`
       A layer (TEL §20.3) is declared once, at the top level or in an object, as a singleton
       whose name is part of its type, so that `@assign(verse)` and `@retract(verse)` refer to it
-      by its object and a misspelt layer is a compile error rather than a second layer. The
+      by its object and a misspelled layer is a compile error rather than a second layer. The
       name is read from the type by `Tel.Name[verse.type]`. In a derived schema
       (`Tels.tels[T]`), the fields assigned to a layer form its overlay, and the enum cases
       retracted from it are excluded under it, which is what `Tel.Acceptance` and `fulfil`
@@ -594,7 +594,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         The operational face of direct parsing. `Tel.Field` is a `Tel.Parsing` with its own
         resolution chain, which `Tel.Parsable` is kept out of so that a type's nominal
         `Parsable` never competes with the field fallback: `Tel.fieldCollection`, `Tel.fieldList`,
-        `Tel.fieldSet`, `Tel.fieldSeries` and `Tel.fieldOptional` resolve the element-wise wrappers
+        `Tel.fieldSet`, `Tel.fieldSequence` and `Tel.fieldOptional` resolve the element-wise wrappers
         first, and `Tel.field` is the universal fallback — a `Parsable` if the type has one,
         then a `Decodable in Text`, then structural derivation, then the bridge over a
         `Tel.Decodable`. A user writes a `Tel.Parsable`, not a `Tel.Field`.
@@ -680,7 +680,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         the scalar as the codec's bytes rather than its UTF-8 text. A `Tel.Codec` pairs
         `#encode`, from accepted texts to bytes, with `#decode`, succeeding on exactly the
         encoder's image. Codecs are application-defined and reached by name through a
-        `Codec.Bindings`; the library defines two, `.base256` and `.schemaSignature`, which
+        `Codec.Bindings`; beside the standard codecs it defines `.base256` and `.schemaSignature`, which
         BinTEL's acceptance schema uses and `Bindings.builtins` binds. Validation with
         bindings (`Tel.Type.assign(tel, schema, validators, codecs)`) rejects a value the
         codec refuses (E312) and an encoding name which does not resolve (E313); with no
@@ -708,6 +708,8 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
           encoding checks entirely. A `Bindings` is a single-method trait, so a lambda is one.
       entry .none   bindings under which no name resolves, so every declared encoding is an error
       entry .builtins   `base-256` and `schema-signature`, the two codecs BinTEL's acceptances need
+      entry .standard   the standard codecs: `u8` to `u64`, `i8` to `i64`, `f64`, `uuid` and `blake3-256`
+      entry .all   every codec the library defines: the standard codecs and the two of `.builtins`
       entry .orElse   `first.orElse(second)`: bindings resolving through the first, then the second
       entry #apply   the codec bound to a name, or `Unset`
     entry .Resolver   a resolve-once cache over a `Bindings`: each name is looked up at most once per run
@@ -1958,7 +1960,7 @@ entry .Tel2   the trait holding `Tel`'s derived codecs, primitive and collection
       gathers them.
   entry #fieldList   the field parser for a `List`
   entry #fieldSet   the field parser for a `Set`
-  entry #fieldSeries   the field parser for a `Sequence`
+  entry #fieldSequence   the field parser for a `Sequence`
   entry #fieldOptional   the field parser for an `Optional`: `Unset` for a missing keyword or an empty entry
       Honors `optionalityOptions`. The inner parser comes from the field chain by name, so
       a type recursive through `Optional` resolves.
@@ -2479,7 +2481,7 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
         reader resolves it through five steps in order: `Embedded` (the frame carries it),
         `Builtin` (`Tels.Axiom`), `Cache` and `Library` (a content-addressed `.Store`), and
         `Lira` (a `.Delegate` which fetches a published release). The engine which runs the
-        steps is `SchemaResolver`, in the binary component; this object holds the vocabulary:
+        steps is `SchemaResolver`; this object holds the vocabulary:
         the `.Step` taxonomy, the `.Store` abstraction with its in-memory `Memory`, the
         step-4 `.Delegate` SPI, the `.Body` wrapper for a resolved schema's bytes, and
         `.Error`, which sits outside the E-code taxonomy and names the failing step.
@@ -2930,7 +2932,7 @@ entry .telSchematics   fused codec-plus-schema instances built from a type's `Te
       import soundness.*
 
       case class Person(name: Text, age: Int)
-      val fused = telSchematics.encodable[Person]
+      val fused = stratiform.telSchematics.encodable[Person]
       fused.schema()   // a Tels.Struct of `name` and `age`
       ```
   entry .encodable   `T is Encodable & Schematic in Tel over Tels.Type`, from `T is Tel.Encodable`
@@ -3038,7 +3040,7 @@ entry .Telp   a TEL path: a delimiter-first sequence of keywords and selectors o
   entry .parse   parses a path's text, raising `Telp.Error` with `Syntax` at the failing component
       The first character selects the delimiter; the rest splits at every further occurrence.
       The delimiter alone is `.Root`. Text-to-path decoding, `text.as[Telp]`, goes through
-      `.decodable`, and the compile-time `telp"…"` literal through `.interpolable`.
+      `.decodable`, and the compiletime `telp"…"` literal through `.interpolable`.
   entry .unsafeParse   parses a literal the `telp"…"` macro has already checked
       Takes an `Unsafe` token: the gate asserts that the text was parsed at expansion, so the
       runtime re-parse cannot fail. Not for text of unknown provenance.
@@ -3349,6 +3351,7 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
       ```scala
       import soundness.*
       import strategies.throwUnsafely
+      import stratiform.BintelInlinable
 
       case class Person(name: Text, age: Int)
       given (Person is Bintel.Parsable) = BintelInlinable.parsable[Person]
@@ -4128,7 +4131,7 @@ entry .SchemaResolver   resolves a pragma's schema identification to a composed,
       `ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ`: a golden value, recomputed from the canonical
       `tels.tel` by the test suite. A pragma claiming it resolves at the built-in step.
   entry .acceptanceSignature   the pinned signature of the built-in `acceptance` schema, `Tel.Acceptance.signature`
-      Recognised at the built-in step alongside `tels`, so a peer can parse an acceptance
+      Recognized at the built-in step alongside `tels`, so a peer can parse an acceptance
       before any schema has been exchanged.
   entry .builtins   the built-in table: each schema's pinned reference, its signature and the `Tels` which answers for it
       Two rows, `tels` and `acceptance`, each matched by coordinate (with or without its
@@ -4169,10 +4172,10 @@ entry .internal   the macro implementations behind `tel"…"`, `telp"…"`, the 
       Tel.Layer("name")`; anything else is a compile error at the argument.
   entry .retractions   reads a sum's `@retract(layer)` annotations as `(case, layer)` pairs
   entry .telp   the macro behind `telp"…"`: parses the literal with `Telp.parse` and points the caret at a bad component
-  entry .interpolator   the macro behind `tel"…"`: parses the static parts at compile time and splices the holes
+  entry .interpolator   the macro behind `tel"…"`: parses the static parts at compiletime and splices the holes
       Substitution is supported at the atom position of a compound (`tel"name $percy"`); a
       parse failure's span is mapped back into the literal.
-  entry .extractor   the macro behind the `tel"…"` pattern: a compile-time pattern with holes as capture sites
+  entry .extractor   the macro behind the `tel"…"` pattern: a compiletime pattern with holes as capture sites
   entry .matchDocument   the runtime matcher the extractor splices: the captures, in document order, if the input matches
   entry .stagedParsable   the macro behind `Tel.Parsable.staged`: a monomorphic parser for a case class
       Requires a top-level or object-nested case class with a single parameter list; keywords
@@ -4234,9 +4237,9 @@ entry .Base256   the BASE-256 binary-to-text codec: one Unicode character per by
       entry .communicable   renders the reason with each offender's character, code point and position
     entry #reason   the offenders, as `NotInAlphabet`
 
-entry .BintelInlinable   compile-time generation of a `Bintel.Parsable`: a flat parser over body bytes, with no tree
+entry .BintelInlinable   compiletime generation of a `Bintel.Parsable`: a flat parser over body bytes, with no tree
   detail
-      `BintelInlinable.parsable[T]` generates, at compile time, a monomorphic
+      `BintelInlinable.parsable[T]` generates, at compiletime, a monomorphic
       `T is Bintel.Parsable` for a case class or a sealed sum: nested records, repeated-field
       gathering, variant dispatch and leaf parsers all inline into one parser over the body
       bytes, so `Bintel.parse[T](bytes)` materializes neither the `Tel.Element` tree, nor its
@@ -4247,6 +4250,7 @@ entry .BintelInlinable   compile-time generation of a `Bintel.Parsable`: a flat 
       ```scala
       import soundness.*
       import strategies.throwUnsafely
+      import stratiform.BintelInlinable
 
       case class Person(name: Text, age: Int)
       case class Troupe(name: Text, players: List[Person])
@@ -4281,7 +4285,7 @@ entry .BintelInlinable   compile-time generation of a `Bintel.Parsable`: a flat 
   refer stratiform.Bintel
   refer stratiform.BintelReader
   refer stratiform.Inlinable
-  entry .parsable   generates a `T is Bintel.Parsable` for a case class or a top-level sealed sum, at compile time
+  entry .parsable   generates a `T is Bintel.Parsable` for a case class or a top-level sealed sum, at compiletime
       `BintelInlinable.parsable[T]`, bound as a given so that `Bintel.parse[T]` finds it. A
       type the generator cannot plan — a sum in field position, a `Map`, a field with no
       instance in reach — is a compile error naming the shape.
@@ -4313,9 +4317,9 @@ entry .BintelInlinable   compile-time generation of a `Bintel.Parsable`: a flat 
       An abort with `Tel.Error(Absent)` unless overridden; the primitive instances raise and
       continue with a sentinel (`0`, `false`, `t""`), as the runtime instances do.
 
-entry .Inlinable   compile-time generation of a `Tel.Parsable`: a flat text-format parser composed from instances
+entry .Inlinable   compiletime generation of a `Tel.Parsable`: a flat text-format parser composed from instances
   detail
-      `Inlinable.parsable[T]` generates, at compile time, a monomorphic `T is Tel.Parsable`
+      `Inlinable.parsable[T]` generates, at compiletime, a monomorphic `T is Tel.Parsable`
       for a case class or a sealed sum, like `Tel.Parsable.staged` but composed through
       `Inlinable` instances: nested records, collection gathering and custom leaf parsers all
       inline into one flat parser over the `Tel.Reader`, with no runtime dispatch, no instance
@@ -4324,6 +4328,7 @@ entry .Inlinable   compile-time generation of a `Tel.Parsable`: a flat text-form
       ```scala
       import soundness.*
       import strategies.throwUnsafely
+      import stratiform.Inlinable
 
       case class Tree(value: Text, children: List[Tree])
       given (Tree is Tel.Parsable) = Inlinable.parsable[Tree]
@@ -4349,7 +4354,7 @@ entry .Inlinable   compile-time generation of a `Tel.Parsable`: a flat text-form
       component; `BintelInlinable` is its counterpart for the binary form.
   refer stratiform.BintelInlinable
   refer stratiform.Tel.Reader
-  entry .parsable   generates a `T is Tel.Parsable` for a case class or sealed sum, at compile time
+  entry .parsable   generates a `T is Tel.Parsable` for a case class or sealed sum, at compiletime
   entry .derived   the structural instance for a case class, reflected when invoked
       A record field's value is its children, one level deeper than its own entry line, which
       is the derived engine's reading.

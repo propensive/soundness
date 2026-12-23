@@ -61,6 +61,7 @@ entry .Database   an in-memory store of interned values and the typed relations 
 
       ```scala
       import soundness.*
+      import anamnesis.Ref
       import strategies.throwUnsafely
 
       case class Shelf(name: Text)
@@ -80,9 +81,8 @@ entry .Database   an in-memory store of interned values and the typed relations 
       `unassign`, `lookup`) with the database as a given. A reference is only meaningful to the
       database which allocated it.
 
-      `#store` is guarded by a mutex, so concurrent stores intern consistently; the relating
-      methods are not, and a database whose relations are changed from several threads needs
-      its own synchronization.
+      `#store` is guarded by a mutex, so concurrent stores intern consistently, and `#assign`
+      and `#unassign` hold the same mutex, so relations may be changed from several threads.
   refer anamnesis.-<
   refer anamnesis.Ref
   refer anamnesis.store
@@ -174,6 +174,7 @@ entry .store   interns a value in the database in scope, returning its typed ref
 
     ```scala
     import soundness.*
+    import anamnesis.Ref
 
     case class Box(name: Text)
     given db: Database of Tuple1[Box -< Text] = Database()

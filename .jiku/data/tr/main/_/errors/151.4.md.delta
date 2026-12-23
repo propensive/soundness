@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 02d4ffeec48f4f99071a13d83c9dd265
++ Phalanx'ın `simd` makrosu tarafından, bir döngünün koleksiyonlarının öğeleri vektör komutları
++ olmayan bir türden olduğunda, hepsi aynı türden olmadığında ya da türlerinde olmayan bir işleme
++ tabi tutulduğunda derleme zamanında bildirilir.

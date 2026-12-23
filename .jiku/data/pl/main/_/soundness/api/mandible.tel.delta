@@ -1,0 +1,55 @@
+jiku 2 language
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 5 1 0 168191762533feab1a70bc68d9da5137
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 4 1 0 17d7ab82414dd9fa079ef730a91e0b98
+
+% 4 1 0 11f443a363825e2c133553a7426d97f9
+
+% 4 1 0 0f7933ab43d2860805ef7209b49a662c
+
+% 4 1 0 0e44240b612ac74e0d760af93d6ce428
+
+@ 0 8 0 0122969b841e1095056814d075d335f2
++   entry .teletypeable   renderuje bajtkod jako kolorową tabelę: wiersz źródła, przesunięcie, kod operacji i stos
++       Given `Teletypeable`, wymagający `BytecodePalette`. Jeden wiersz na instrukcję: plik i
++       wiersz źródła (w kolorach `bytecode` i `sourceCode` palety) tam, gdzie instrukcja
++       rozpoczyna wiersz, przesunięcie bajtowe w indeksach dolnych, kod operacji kolorowany
++       według `Opcode#cost` oraz symulowany stos, obramowany kolorem `outline` palety. Tabela jest
++       ułożona na 160 kolumn.
++   entry .printable   drukuje listing bajtkodu, jako `Printable`
++       Renderuje tabelę z `.teletypeable` dla terminala, na którym jest drukowana; wymaga
+
+@ 0 27 0 02e624c2ee7ff271064cb484d287aa79
++         Błąd `↯/s.88.3`, _the bytecode could not be extracted because …_, z `#reason`:
++         `ClassfileMissing` (1, _the generated classfile could not be opened_), gdy
++         kompilator etapowania nie zostawił pliku klasy do odczytania, oraz `ClassfileUnreadable`
++         (2, _the generated classfile could not be read_), gdy plik został obcięty albo nie
++         znaleziono w nim wygenerowanej metody. `disassemble` wymaga `Tactic[Bytecode.Error]` w
++         zasięgu.
++     entry .Reason   powód niepowodzenia wydobycia: `ClassfileMissing` lub `ClassfileUnreadable`
++         `Clarification`, którego `number` jest podnumerem błędu: `ClassfileMissing` to `1`, a
++         `ClassfileUnreadable` to `2`.
++     entry .communicable   przedstawia `Reason` jako komunikat, który osadza błąd
++     entry #reason   przyczyna
++   entry #sourceFile   nazwa pliku źródłowego, z którego skompilowano klasę metody, jeśli została zapisana
++   entry #instructions   instrukcje metody, w kolejności kodu
++   entry #maxStack   maksymalna głębokość stosu operandów deklarowana przez metodę
++   entry #maxLocals   liczba miejsc na zmienne lokalne deklarowana przez metodę
++   entry #embed   przesuwa numery wierszy listingu do `Codepoint`, jakby kod został napisany tam
++       `bytecode.embed(codepoint)` dodaje wiersz punktu kodu (pomniejszony o jeden) do `line`
++       każdej instrukcji i zastępuje `sourceFile` ostatnim segmentem ścieżki źródłowej punktu
++       kodu. `disassemble` używa go, by bajtkod bloku skompilowanego w pliku tymczasowym był
++       raportowany względem pliku i wiersza, w którym blok napisano.
++   entry #linearize   podąża za wywołaniami do bajtkodu wywoływanych, do ograniczonej głębokości i długości
++       `bytecode.linearize(resolver, maxDepth, maxInstructions)` przechodzi instrukcje i przy
++       każdym `Invokestatic` oraz każdym `Invokevirtual` lub `Invokeinterface`, o którym
++       `#effectivelyStaticCalls` wykazało, że trafia do znanej klasy, prosi `resolver(owner,
++       method, descriptor)` o `Bytecode` wywoływanej i listuje jej instrukcje na miejscu, o
++       poziom głębiej, po instrukcji wywołania. Resolver zwraca `Unset` dla metody, której nie
++       może znaleźć, i wtedy wywołanie jest listowane samo. `maxDepth` (domyślnie `3`) ogranicza
++       zagnieżdżenie, a `maxInstructions` (domyślnie `1000`) całkowitą długość listingu.

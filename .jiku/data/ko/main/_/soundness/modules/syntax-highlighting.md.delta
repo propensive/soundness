@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 0a8115d4333ce9960cb888b2c995719d
++ column  깊이
++ column  given
++ column  필요한 것
++ column  주는 것
++ row  토큰화  `tokenizedScala`, 기본값  텍스트만  분류된 토큰
++ row  타입 검사  `typecheckedScala`  컴파일러와 클래스패스  프런트엔드에서 얻은 타입과 진단
++ row  타입 검사  `sessionScala`  예열된 컴파일러 세션  같은 것, 세션 안에서
++ row  컴파일  `compiledScala`  컴파일러와 클래스패스  이후 단계만 만들어 내는 진단

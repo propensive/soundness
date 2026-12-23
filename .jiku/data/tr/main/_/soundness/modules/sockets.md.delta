@@ -1,9 +1,23 @@
 jiku 2 language
 
-@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
-+ Alttaki platformun `SO_REUSEADDR`, keep-alive, tampon boyutları ve zaman aşımları gibi soket
-+ seçenekleri, kapsamdan toplanan türlendirilmiş değerlerdir. Her biri yalnızca onu destekleyen
-+ aktarımlar için geçerlidir ve bir soket yalnızca kendi aktarımının seçeneklerini toplar. Bu yüzden
-+ bir UDP soketinin açıldığı kapsamda yalnızca TCP'ye özgü bir seçeneğin bulunması hata değildir:
-+ seçenek toplanmaz ve o soket üzerinde hiçbir etkisi olmaz. Bir bayrak, adıyla içe aktarılan bir
-+ given'dır:
+@ 0 3 0 012635e66f0a662204a5edb1c691e3fb
++ UDP üzerindeki bazı protokoller bir datagram gönderir ve bir tane geri alır: bir DNS sorgusu ya da bir
++ NTP isteği. Arka ucun `exchangeUdp` metodu tam olarak bunu, geçici bir porttan, kapsamdaki bir
++ `Socket.Option.Timeout` ile sınırlanmış olarak yapar. Bunun üzerine türlendirilmiş bir DNS istemcisi kurulur.
+
+@ 0 15 0 1f866ed9ed7cb5b61760325f3a236d8b
++ column  Kapsama getiren
++ column  Aktarımlar
++ column  Amaç
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP, UDP, alan  `TIME_WAIT` süresini beklemeden yeniden başlaması gereken bir sunucu
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  tek bir portta birkaç soket (işletim sistemine bağlı)
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  Nagle algoritmasını beklememesi gereken bir protokol
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  boştaki bir bağlantıda keep-alive yoklamaları
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  bir yayın adresine gönderim
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  programın kendi çoklu yayın datagramlarını alma
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, alan  alma tamponunun boyutu
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP, UDP, alan  gönderme tamponunun boyutu
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP, UDP, alan  engelleyici bir beklemeyi sınırlama
++ row  `SO_LINGER`  `linger(seconds)`  TCP, alan  bir kapatmanın gönderilmemiş veriyi ne kadar beklediği
++ row  `IP_TOS`  `trafficClass(value)`  TCP, UDP  trafik sınıfı
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  bir çoklu yayın datagramının kaç atlama gittiği

@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 1 0 035b00de3f7f360d1034608b0490cff8
+
+@ 0 4 0 06ea75ee1f8d21a005865c4844d22a41
++   entry .showable   pokazuje liczbę zespoloną jako `1 + 3ℐ`, pomijając część zerową
++       Given inline dla każdej składowej, która jest `Showable`, `Zeroic`, `Discernible`, `Commensurable` z samą
++       sobą i `Negatable`. Przy zerowej części urojonej pokazywana jest sama część
++       rzeczywista, przy zerowej części rzeczywistej – `3ℐ`, a ujemna część urojona jest
++       zapisywana z minusem: `1 - 3ℐ`.

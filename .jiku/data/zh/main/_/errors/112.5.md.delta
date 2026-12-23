@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 057794609509978307c91c3d6773d189
++ SSE 消息以 `field: value` 行分帧，其中 `field` 限于 `event`、`data`、`id` 或 `retry`。
++ `Sse.Source` 类还强制执行重放缓冲区的容量限制。
++ 当这些预期中的任何一项被违反时，就抛出此错误。
++ 构造器接收一个 `reason: Reason`；渲染出的消息为 `the server-sent event was not valid because $reason`。
+
+@ 0 3 0 037dae37565def120455e2f51d023b7a
++ 向 `Sse.Source.stream(start)` 请求的重放范围大于该来源的环形缓冲区容量，因此较早的事件已被覆盖。

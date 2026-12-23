@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
++ ## Ce qui est suivi
++
++ Le travail qui reste est une liste d'éléments. Chacun a un identifiant permanent, jamais réutilisé,
++ et un horizon. *Proche* désigne le travail en cours. *Moyen* désigne ce que le travail proche rend
++ possible. *Lointain* s'approche de l'état final du chantier. Un horizon est un ordre, et non une
++ date.
++
++ Chaque élément a un critère qui peut être exécuté ou observé, un point de départ mesuré et un état.
++ Ils sont consignés dans
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), avec les
++ éléments déjà terminés. Les tableaux ci-dessous ne listent que ce qui est ouvert.
++
++ Des fondations totales :
++
++ ```tabular
++ column  Élément
++ column  Objectif
++ column  Horizon
++ row  `core-7`  une séquence indexée propre à la plateforme, avec une forme mutable qui se gèle sans copie  proche
++ row  `core-1`  des collections triées propres à la plateforme  proche
++ row  `core-8`  la file, le tas, des ensembles de bits, et des tables détenues faiblement  proche à moyen
++ row  `core-9`  une cellule unique partage toute collection mutable entre threads, et aucune collection concurrente des bibliothèques standard n'est utilisée  proche à moyen
++ row  `core-10`  aucune collection n'est plus lente que la collection standard qu'elle remplace  proche à moyen
++ row  `core-3`  aucune bibliothèque n'utilise de collection Scala ou Java, sauf à une frontière  proche à moyen
++ row  `core-4`  un indice dans une collection ne peut pas être hors limites  moyen
++ row  `core-5`  rien de façonné par Java n'apparaît dans une trace, une valeur ou un nom de type  moyen à lointain
++ row  `core-6`  un audit prouve qu'aucune opération exportée n'est partielle  lointain

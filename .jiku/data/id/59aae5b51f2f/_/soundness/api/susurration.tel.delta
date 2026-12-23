@@ -1,0 +1,126 @@
+jiku 2 language
+
+% 0 1 0 0ab3746926c56af501fc774792d9e421
+
+% 3 1 0 0805dcbb8616129a07585224d7571733
+
+% 3 1 0 1859a9471f80f3de08cea4d95c2eedf4
+
+% 3 1 0 0bf8f7f2f8b108b2099140f71e31fc14
+
+% 0 1 0 04c2ca9d18035a7907cf98644288452c
+
+% 3 1 0 09df6707c37079280f2b83422bb36eb5
+
+@ 0 30 0 12f3d0cc5e9c76ce0600dbd45b50cde2
++         Field-field-nya: `kex`, metode pertukaran kunci (`curve25519-sha256`,
++         `curve25519-sha256@libssh.org`, `ecdh-sha2-nistp256`); `hostKey`, algoritma kunci host
++         (`ssh-ed25519`, `ecdsa-sha2-nistp256`, `rsa-sha2-512`, `rsa-sha2-256`); `cipher`,
++         ditawarkan di kedua arah (`chacha20-poly1305@openssh.com`, `aes256-gcm@openssh.com`,
++         `aes128-gcm@openssh.com`); `mac` (`hmac-sha2-256`), yang tidak pernah digunakan cipher
++         AEAD tetapi wajib disebutkan menurut protokol; dan `compression` (`none`). Nama yang
++         tidak termasuk dalam nilai-nilai bawaan ini dikirim ke server sebagaimana tertulis
++         tetapi tidak diimplementasikan oleh transport, sehingga
++         `Ssh.Algorithms(cipher = List(t"none"))` ditolak oleh setiap server, bukan disepakati.
++     entry .default   given yang menawarkan daftar-daftar bawaan: Curve25519, Ed25519, dan ChaCha20-Poly1305 lebih dulu
++         Dalam cakupan implisit melalui objek pendamping, sehingga sebuah `Transport` tidak
++         memerlukan impor untuk menggunakan nilai-nilai bawaan; `given Ssh.Algorithms` lokal
++         mengunggulinya.
++     entry #kex   metode-metode pertukaran kunci, yang paling disukai lebih dulu
++     entry #hostKey   algoritma-algoritma kunci host, yang paling disukai lebih dulu
++     entry #cipher   cipher-cipher, yang paling disukai lebih dulu, ditawarkan di kedua arah
++     entry #mac   algoritma-algoritma MAC, disebutkan demi protokol; cipher AEAD membawa integritasnya sendiri
++     entry #compression   metode-metode kompresi: `none`
++   entry .defaultPort   port 22, tempat sebuah server SSH mendengarkan kecuali diberi tahu port lain
++   entry .KeyType   tipe sebuah kunci publik, dengan nama yang diberikan OpenSSH kepadanya
++     entry .apply   tipe yang memiliki suatu nama, atau `Unset` jika OpenSSH tidak memiliki tipe tersebut
++     entry #name   nama, yang mengawali blob kunci itu sendiri dan mengikuti host pada sebuah baris `known_hosts`
++     entry .Ed25519   `ssh-ed25519`
++     entry .Rsa   `ssh-rsa`
++     entry .EcdsaP256   `ecdsa-sha2-nistp256`
++     entry .EcdsaP384   `ecdsa-sha2-nistp384`
++     entry .EcdsaP521   `ecdsa-sha2-nistp521`
++     entry .Dsa   `ssh-dss`
++     entry .SecurityKeyEd25519   `sk-ssh-ed25519@openssh.com`
++     entry .SecurityKeyEcdsaP256   `sk-ecdsa-sha2-nistp256@openssh.com`
++   entry .HostKeys   kebijakan atas kunci host sebuah server: apakah melanjutkan, berdasarkan kunci yang diajukannya
+
+% 0 1 0 1b3fe4f787e431ef01dd3b842c6d344c
+
+% 0 1 0 113e88c4b11e69aa02f616b1486f85c9
+
+% 0 2 0 0f50b5971cf4d001000a049b3b248b4b
+
+@ 0 8 0 03cdc5027eb24ab515cbb19330af2de0
++       `Transport(duplex, host, port)` membungkus `Duplex` coaxial yang sudah terhubung ke
++       sebuah server. `#connect` melakukan pertukaran identifikasi dan pertukaran kunci pertama
++       (RFC 4253 §4 dan §7: `KEXINIT` di kedua arah, satu round trip ECDH, hash pertukaran,
++       tanda tangan kunci host atasnya, dan `NEWKEYS`), memeriksa kunci server terhadap
++       kebijakan `Ssh.HostKeys` dalam cakupan sebelum mempercayai apa pun; sejak itu `#send` dan
++       `#receive` memindahkan payload satu paket setiap kali, terenkripsi dengan cipher AEAD yang
++       disepakati. `#authenticate` adalah autentikasi kunci publik RFC 4252 di atas keduanya, dan
++       `Session` adalah protokol koneksi di atasnya.
+
+% 3 1 0 1eb3a94fc5d5260f0c757fd02f1fca2c
+
+@ 0 5 0 12a4c533776d32b90e3984049f385493
++       Konstruktornya menerima `Ssh.Provider`, `Ssh.Algorithms`, `Ssh.HostKeys`, dan sebuah
++       `Hash in Sha2[256]` sebagai nilai kontekstual; setiap operasi menerima
++       `Tactic[Ssh.Error]` dan `Diagnostics`. `host` dan `port` adalah hal yang ditanyakan
++       kepada kebijakan kunci host, sehingga keduanya sebaiknya berupa nama yang digunakan
++       pengguna untuk mengenal server itu (seperti dalam `known_hosts`), bukan alamat yang telah
++       di-resolve.
+
+% 3 1 0 1a730ab33f203844092110f71f101ee1
+
+% 16 1 0 00e9dff41e15cd491361b122436a7798
+
+% 16 1 0 05724476ad7ccfb30ac53d6800620a65
+
+% 16 1 0 0ec18bdb59218e660293e81ce96a788c
+
+% 16 1 0 0c761c95eb9616a1026ca31c1f5c9984
+
+% 0 5 0 1c6de4f9efcc0cc10dd0d07ebe85bf18
+
+@ 0 23 0 183209c9f81bcd240d97e0aa9fd3521f
++         Kunci disimpan sebagai blob milik OpenSSH sendiri, sehingga dapat dibandingkan dengan
++         kunci yang disajikan dengan tipe apa pun dan dikodekan ulang persis seperti saat dibaca.
++     entry #marker   `@revoked`, `@cert-authority`, atau `Unset` untuk entri biasa
++     entry #host   pola atau hash yang menyebutkan host
++     entry #keyType   tipe kunci sebagaimana disebutkan baris: `ssh-ed25519`, `ecdsa-sha2-nistp256`, `ssh-rsa`
++     entry #key   blob kunci, didekode dari base64; blob ini diawali tipenya sendiri, yang harus sama dengan tipe pada baris
++     entry #comment   sisa baris setelah kunci, atau `Unset`
++     entry #revoked   apakah penandanya `@revoked`
++     entry #authority   apakah penandanya `@cert-authority`
++   entry .apply   mengurai teks seluruh berkas, dengan melewati komentar dan baris yang bukan kunci
++       Satu `Entry` untuk setiap baris yang dapat diurai, menurut urutan berkas. Baris yang
++       base64-nya tidak dapat didekode, atau yang blob-nya tidak diawali tipe yang disebutkan
++       baris, bukanlah kunci dan dilewati, sebagaimana OpenSSH melewatinya.
++   entry .entry   mengurai satu baris, atau `Unset` jika baris kosong, berupa komentar, atau bukan kunci
++       Field dipisahkan pada spasi; kata `@…` di awal adalah penanda; host, tipe, dan base64
++       menyusul, dan apa pun sesudahnya adalah komentar. Host ber-hash dengan salt atau hash
++       yang tidak dapat didekode menghasilkan `Unset`.
++   entry .glob   glob bergaya shell dengan `*` dan `?`, dicocokkan tanpa membedakan huruf besar-kecil sebagaimana OpenSSH mencocokkan nama host
++       `KnownHosts.glob(t"*.example.com", t"Git.Example.COM")` bernilai `true`. Pencocok yang
++       sama melayani pola `Host` milik `SshConfig`.
++   entry .line   baris `known_hosts` untuk sebuah host dan kuncinya, sebagaimana ditulis `ssh-keyscan`
++       `KnownHosts.line(host, port, keyType, key)`: host polos untuk port 22 dan berkurung
++       siku dengan port-nya untuk port lain, lalu tipe, lalu blob kunci dalam base64.
+
+% 0 1 0 184d87dabd6debcc0b9f04f6d7bc5dda
+
+@ 0 9 0 13035ea3f26d5e1613604603c8c5d147
++   entry #entries   entri-entri berkas, menurut urutan berkas
++   entry #lookup   entri-entri yang menyebutkan sebuah host dan port (22 secara default), dicabut atau tidak, menurut urutan berkas
++       Memerlukan `Crypto` untuk entri ber-hash. Entri otoritas disertakan; `#verify`
++       menyaringnya keluar.
++   entry #verify   putusan atas kunci yang disajikan host, sebagai blob milik OpenSSH
++       `verify(host, port, keyType, key)`: `Revoked` jika ada entri cocok bertanda
++       `@revoked` yang memuat kunci itu; jika tidak, `Known` jika ada entri yang tidak dicabut
++       dan bukan otoritas yang memuatnya; jika tidak, `Changed` jika host memiliki entri dengan
++       tipe kunci tersebut; jika tidak, `Unknown`. Memerlukan `Crypto` untuk entri ber-hash.
+
+% 0 1 0 1148f54fc8b1fab20d7780425abf29f8
+
+% 0 1 0 0b96d937f7f4696c175f943fb3b9bb04

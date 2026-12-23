@@ -1,8 +1,6 @@
 jiku 2 language
 
-% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
-
-@ 0 7 0 19348d214a9ab58b183e0739500bd495
+@ 0 7 0 0465415c16933a4b17d77796be3f3474
 +     Şekiller `Svg.Rectangle`, `Svg.Ellipse` (ve bir tane oluşturan `Svg.Circle`), `Svg.Outline`,
 +     `Svg.Polyline`, `Svg.Lettering` ve `Svg.Group`'tur; hepsi birer `Svg.Figure`'dır; her biri bir `id`
 +     (bir `Svg.Id`), türlendirilmiş bir CSS `style` ve bir `transforms` listesi taşıyabilir. Bir `Svg.Lettering`'in `font`'u bir
@@ -11,71 +9,33 @@ jiku 2 language
 +     Tanımlar `Svg.Def`'lerdir — `Svg.Stop`'lardan oluşan bir `Svg.LinearGradient` — ve bir `Svg`, tanımları
 +     ve şekilleri bir boyut, bir `unit` ve bir `viewBox` ile bir araya getirir.
 
-% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+@ 0 6 0 1d6774e8e34620000ab7652e45607366
++     Koordinatlar, SVG özniteliklerinin yazdığı gibi `Float`'tur ve beklenen yerde bir sayı çifti
++     bir `Point`'e dönüşür. Açılar geodesy'nin `Angle`'ıdır. Kütüphane tek bir kaynak kümesidir,
++     `savagery.core`; xylophone'a (XML), cataclysm'e (CSS ve `Web` yazı tipleri),
++     phoenicia'ya, mosquito'ya (`Affine`'ını yeniden dışa aktarır), geodesy'nin açılarına, iridescence'a ve
++     cardinality'ye bağlıdır. `negatableTuple` dışındaki her şey `soundness` şemsiye modülüne dışa aktarılır ve
++     `construables` ve `detectables` paketleri şemsiye modülün kendi paketleriyle birleşir.
 
-@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
-+         `Svg.LinearGradient(id, stops*)`; burada her `Svg.Stop`, `[0, 1]` aralığında bir konum ve
-+         herhangi bir `Chromatic` türünde bir renktir. Ayrıştırılan gradyanların durakları `Color in Srgb`'dir.
+@ 0 8 0 07a35a65dcc2093315f09d9b01992e71
++   entry .inspectable   bir çizgiyi durum adı ve alanlarıyla işler, `MoveTo(Point(x:0.0F ╱ y:0.0F))`
++       Türetilmek yerine açıkça yazılmıştır, çünkü yol verisi biçimi (`A 3.0 4.0 0.0 1 0 …`), okuyucunun
++       kaynakla eşleştirdiği durum adlarını düşürür.
++   entry .encodable   bir çizgi, yol verisi metni olarak, `stroke.encode` biçiminde
++       `M x y`, `m dx dy`, `L x y`, `l dx dy` (ya da kayma tek eksen boyuncaysa `h dx` / `v dy`),
++       `C c1, c2, p` / `S c2, p`, `Q c1, p` / `T p`, bunların küçük harfli göreli biçimleri,
++       bayrakları `1` ya da `0` olarak `A rx ry angle large sweep p` ve `Z`. Göreli yay,
++       kaynakta olduğu gibi `A` ve kaymasının bileşenleriyle yazılır.
 
-% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+@ 0 6 0 08dcaf105aff85c70b5048b1a2837b2e
++       `Segment(symbol, parameters*)`, simge, bir boşluk ve boşluklarla ayrılmış parametreler
++       olarak işlenir; mantıksal değer `1` ya da `0` olarak yazılır. Alt düzey bir
++       yardımcı; türlendirilmiş biçim `Stroke`'tur.
++   entry #symbol   komut harfi
++   entry #parameters   sayılar ve bayraklar
++   entry #text   yol verisi metni olarak komut
 
-% 0 1 0 19e587a7f1c6d8910b3282c007398da0
-
-@ 0 3 0 0fd063b6c5c69a490d0631b040725757
-+         `angle` değer üzerinde tutulur ama henüz öğeye yazılmaz: bir elips
-+         `cx`, `cy`, `rx` ve `ry` ile (ya da `#circle` doğru olduğunda bir `<circle>` olarak `r` ile) işlenir. `Svg.Circle`
-+         eşit yarıçaplı ve sıfır açılı bir tane oluşturur; ayrıştırılan bir `<circle>` da bir `Ellipse`'tir.
-
-% 0 1 0 1e2e637ec21b47330c1f2af10273408f
-
-% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
-
-@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
-+   entry .Circle   yarıçapları eşit bir `Ellipse` oluşturur: bir `<circle>`
-+     detail
-+         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)`, her iki yarıçapı da
-+         verilen yarıçap olan ve açısı sıfır olan bir `Svg.Ellipse`'tir. `Svg.Circle` türü yoktur: şekiller üzerindeki
-+         bir eşleme, `circle` değeri doğru olan bir `Svg.Ellipse` görür.
-
-% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
-
-@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
-+         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
-+         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
-+         ```
-+     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: o yarıçaptaki elips
-
-@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
-+   entry .Stop   bir gradyanın renk durağı: `[0, 1]` aralığında bir konum ve herhangi bir `Chromatic` türünde bir renk
-
-% 3 1 0 0fb50b2b20d888c0118a50c255375466
-
-@ 4 4 0 19bbd9448022a1b80713c5fac729762f
-+         `Svg.Stop(offset, color)`; burada konum bir cardinality `0.0 ~ 1.0`'dır — sınırlı bir sayı,
-+         bu yüzden aralık dışındaki bir konum derlenmez — ve renk, `WebColors` değeri ya da bir `Srgb` gibi
-+         `Chromatic` örneği olan herhangi bir türdür. `stop.in[Xml]` olarak işlendiğinde
-+         renk altı onaltılık basamaktır.
-
-% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
-
-% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
-
-% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
-
-% 14 1 0 122f571b086ebcb5074032b8a63c5c50
-
-@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
-+     entry .encodable   rengi `#rrggbb` olan bir `<stop>` öğesi, `stop.in[Xml]` olarak
-+         Çıplak bir parametre üzerinden değil `stop <: Stop[color]` olarak sınırlandırılmıştır, bu yüzden
-+         xylophone'un her şeyi yakalayan XML kodlayıcısından daha özgüldür.
-+     entry #offset   durağın gradyan boyunca bulunduğu yer, `0.0`'dan `1.0`'a
-+     entry #color   renk
-+     entry #chromatic   oluşturma sırasında yakalanan, renk türünün `Chromatic` örneği
-
-% 0 1 0 031749472f72ae93052a180a7d46a2c3
-
-% 0 1 0 158513f4f1642e8501fc97d92efc7755
-
-@ 0 2 0 0fca1c8b7891541e1c5e252726916611
-+   entry .Sweep   bir yayın yönü: `Clockwise` ya da `Counterclockwise`
-+       `Stroke.ArcTo` ve `Stroke.Arc`'ın tarama bayrağı: `Clockwise`, SVG'nin tarama bayrağı `1`'dir.
+@ 0 3 0 13abbc8f3d3444b01273909abe534bfe
++ entry .detectables   içeriği nasıl açıldığına bakarak `image/svg+xml` olarak tanır; adıyla içe aktarılacak bir given olarak
++   entry .svgDetectable   `"image/svg+xml" is Detectable`: boşluklardan sonra `<?xml` ya da `<svg` ile açılan içerik
++       Bir XML bildirimi herhangi bir XML'in önünde yer alabilir, bu yüzden bir eşleşme kesin değil, olasıdır.

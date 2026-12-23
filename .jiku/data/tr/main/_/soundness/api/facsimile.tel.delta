@@ -1,115 +1,18 @@
 jiku 2 language
 
-% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
+@ 0 1 0 1c948d45ba03373419b271c209842386
++     Kütüphanenin üç kaynak kümesi vardır:
 
-@ 0 6 0 0a3b57a15281f81203d1bb1d12a540a6
-+     `embedFont`, `useFont` ve alt düzeydeki `set`, `allocate`, `newStream` ve `free` —
-+     kullanılabildiği bir tanıtıcı verir ve düzenlemeler kapsam kapandığında bir *artımlı güncelleme*
-+     olarak işlenir: özgün baytlar oldukları yerde kalır ve değişen nesneler
-+     yeni bir çapraz başvuru bölümüyle sona eklenir; böylece yalnızca özgün dosyayı anlayan bir okuyucu
-+     da geçerli bir belge görür. `create[Pdf^{}]`, aynı yüzeyle yeni bir belge
-+     oluşturur ve onu bütün olarak, hedefin üzerine atomik olarak taşınan geçici bir kardeş dosyaya yazar.
+@ 0 2 0 1d65e55df2fa76ce1a45ecfdd375c113
++     - `facsimile.media` — bir PDF'i başlığını açan `%PDF-` ile, `application/pdf` medya türü
++       olarak tanıyan `detectables.pdfDetectable`.
 
-@ 0 7 0 006a11d7e7ed4e6f069d081e40dd7e9f
-+     Her şey `soundness` şemsiyesine dışa aktarılır. `PdfFile(…).open(…)` hiçbir içe aktarma gerektirmez
-+     (`Openable`'ı `PdfFile`'ın companion nesnesindedir), ancak `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()`
-+     ve `path.create[Pdf^{}]()`, adıyla içe aktarılan üst düzey given'lar üzerinden çözümlenir
-+     (`import soundness.pdfCreatable`), çünkü `import soundness.*` given'ları içe aktarmaz.
-+     Bir kapsam içinde `pdf` bağlamsal belgedir; `doc ?=>` ile açılan bir blok ise ona bir ad
-+     verir; düzenleme genişletmeleri yazma yetkisi verilmiş tanıtıcı üzerinde türlendirildiğinden
-+     buna ihtiyaç duyar.
+@ 0 1 0 070e3d3c07fed0de01d0d09c76d23d35
++         - **Renk** (§8.6.8): `StrokeSpace(name)` (`CS`), `FillSpace(name)` (`cs`),
 
-@ 0 6 0 15ffa5db4fb9f7380d6452d1af115e13
-+       Bir `Pdf` açık bir belgedir: bayt kaynağının ve çözümlenmiş nesnelerin bir önbelleğinin sahibidir
-+       ve hiçbir akışın yükü onun dışında hiçbir zaman çözümlenmez. Yalnızca `PdfFile#open`,
-+       `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()` ya da `path.create[Pdf^{}]()` ile açılan bir kapsamın içinde
-+       vardır; orada paket düzeyindeki `pdf` erişimcisinin döndürdüğü bağlamsal değerdir
-+       ve bir yetenektir: derleyici onu ve hâlâ onun üzerinden çözümlenen her değeri
-+       kapsama hapseder.
-
-@ 0 2 0 19e09a4d49e33440064d34d77eab6f15
-+       Düzenleme, `(Pdf & Granting[Grant.Write])^` üzerinde bir genişletme yüzeyidir; bu, `Read & Write`
-+       ile (ya da `create[Pdf^{}]` ile) açılan bir kapsamın sağladığı tanıtıcıdır: `set`, `allocate`, `newStream`,
-
-@ 0 6 0 0c83242ef707257e1b9547c7e567ff09
-+         İki `Int`'ten oluşan bir case class. Başlık başka hiçbir şeye güvenilmeden önce okunur ve
-+         başlığı olmayan bir dosya `NotPdf` ile `Pdf.Error` bildirir. `create[Pdf^{}]` ile oluşturulan
-+         bir belge 1.7 sürümündedir.
-+     entry #major   ana sürüm; ISO 32000-1'in kapsadığı her belge için `1`
-+     entry #minor   alt sürüm
-+   entry .Attachment   belgenin `/EmbeddedFiles` ad ağacından gömülü bir dosya
-
-@ 0 5 0 13c6962586b29c4009313d83f997b5a5
-+ entry .pdf   açık bir kapsam içindeki bağlamsal belge: `summon[Pdf]` değil, `pdf.pageCount`
-+     parasite'in `monitor`'ünü izleyen, kapsamdaki `Pdf^` için transparent inline bir erişimci.
-+     `PdfFile#open`, `path.open[Pdf^{}]()` ya da `data.open[Pdf^{}]()` ile açılan her kapsam
-+     belgeyi bağlamsal kılar; bu yüzden onu adlandırmayan bir blok `pdf.page(Prim)` yazar;
-+     adlandıran bir blok — `open(Read & Write): doc ?=>` — ikisini de kullanabilir.
-
-@ 0 7 0 17ce3250fce15d061adc46961dd487a1
-+ entry .set   bir nesneyi başvuruyla değiştirir ya da tanımlar
-+     Yazma yetkisi verilmiş `(Pdf & Granting[Grant.Write])^` tanıtıcısı üzerinde, `Read & Write`
-+     ya da `create[Pdf^{}]` ile açılan bir kapsam içinde kullanılabilen bir genişletme. `doc.set(ref, value)`,
-+     `value`'yu `ref`'in adlandırdığı nesne olarak her okumanın önce başvurduğu katmana kaydeder; böylece
-+     değişiklik `Pdf#apply` tarafından hemen görülür; kapsam kapandığında artımlı
-+     güncellemenin parçası olarak yazılır. Önceden serbest bırakılmış bir nesnenin serbestliği kaldırılır. (Atama
-+     sözdizimi başka `update`'lerle çakışan `update` yerine `set`'tir.)
-
-@ 0 3 0 07549d277e7c6086126f7b375141763c
-+       Aynı kapsamlara `PdfFile` adlandırılmadan, her biri adıyla içe aktarılan üst düzey given'lar
-+       `pdfPathOpenable` (`path.open[Pdf^{}]()`), `pdfDataOpenable` (`data.open[Pdf^{}]()`) ve
-+       `pdfCreatable` (`path.create[Pdf^{}]()`) aracılığıyla da ulaşılabilir.
-
-@ 0 6 0 04ee11509feb0a5c0968294fa8386c43
-+         `Self = PdfFile`, `Form = Pdf`, `Operand = Password`, `Result = Pdf`: bir
-+         `PdfFile`'ı bir kipte, isteğe bağlı bir `Password` bayrağıyla açar ve bloğu kipin
-+         verdiği yetkiye sahip bir `Pdf` ile çalıştırır. `.openable` onun örneğidir; sınıf,
-+         given'ın türüyle adlandırılabilmesi için açıktır.
-+     entry #open   dosyayı blok için, kipte, parola bayraklarıyla açar
-+   entry .PdfPathOpenable   `path.open[Pdf^{}]()`'ın arkasındaki `Openable` sınıfı
-
-@ 0 6 0 011a2a53dacce10604e385c2162cd0f1
-+         `Self`, `Abstractable across Paths to Text` olan herhangi bir yol türüdür, `Form = Pdf`,
-+         `Operand = Password`: `path.open[Pdf^{}]()`, `PdfFile(path).open()`'dır. Biçim
-+         yazılmalıdır, çünkü bir yol birkaç biçimde açılabilir. Üst düzey given
-+         `pdfPathOpenable` onun örneğidir.
-+     entry #open   yolu blok için, kipte, parola bayraklarıyla bir PDF olarak açar
-+   entry .PdfDataOpenable   `data.open[Pdf^{}]()`'ın arkasındaki `Openable` sınıfı
-
-@ 0 5 0 181f3ed9a34669851d0b85271ce3cfc5
-+         `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf^{}]()`,
-+         yalnızca okuyan `PdfFile(data).open()`'dır. Üst düzey given `pdfDataOpenable` onun
-+         örneğidir.
-+     entry #open   baytları blok için, kipte, parola bayraklarıyla bir PDF olarak açar
-+   entry .PdfCreatable   `path.create[Pdf^{}]()`'ın arkasındaki `Creatable` sınıfı
-
-@ 0 7 0 1b8f4caa626073fd18fcc121acbd46f6
-+ entry .pdfPathOpenable   bir yolun `Pdf` olarak açılmasını sağlar: `path.open[Pdf^{}]()`
-+     `facsimile.file` içinde, adıyla içe aktarılan üst düzey bir given — `import
-+     soundness.pdfPathOpenable` —, çünkü `import soundness.*` given'ları içe aktarmaz ve
-+     `Openable`'ın genel bir geri dönüş seçeneği yoktur; bu yüzden onu unutan bir çağrı yeri derlenemez.
-+     Herhangi bir `Abstractable across
-+     Paths to Text` yol türü için bir `PdfFile.PdfPathOpenable` örneğidir ve bir `Tactic[Pdf.Error]` gerektirir. `PdfFile(path).open()`
-+     içe aktarma gerektirmeyen aynı kapsamdır.
-
-% 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
-
-@ 0 5 0 0f2d74af2ded21b00fc7f63fae14e72c
-+ entry .pdfDataOpenable   bellekteki baytların `Pdf` olarak açılmasını sağlar: `data.open[Pdf^{}]()`
-+     `facsimile.file` içinde, `import
-+     soundness.pdfDataOpenable` olarak adıyla içe aktarılan üst düzey bir given. Bir
-+     `Tactic[Pdf.Error]` gerektiren bir `PdfFile.PdfDataOpenable` örneği; yalnızca okuma içindir, çünkü bellekteki baytların
-+     geri yazılabileceği bir yer yoktur. `PdfFile(data).open()` içe aktarma gerektirmeyen aynı kapsamdır.
-
-% 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
-
-@ 0 7 0 0a3c74c5e0020aa108aea0f6e14c5bd5
-+ entry .pdfCreatable   bir yolun `Pdf` olarak oluşturulmasını sağlar: `path.create[Pdf^{}](): doc ?=> …`
-+     `facsimile.file` içinde, `import
-+     soundness.pdfCreatable` olarak adıyla içe aktarılan üst düzey bir given. `Abstractable across Paths to Text`
-+     olan herhangi bir yol türü için, bir `Tactic[Pdf.Error]` gerektiren bir `PdfFile.PdfCreatable` örneği. Blok,
-+     okuma ve yazma yetkisiyle yeni bir belge alır ve sonuç, blok döndüğünde
-+     bütün olarak, atomik biçimde yazılır; `CreateFlag.Replace` ve `CreateFlag.Parents`
-+     önceden var olan bir hedefi ve dizinlerini yönetir.
-
-% 0 1 0 06f709bca5de5bac1c81f492924e6740
+@ 0 5 0 13ae6e11320640220d10617c1e51c249
++       `.font`, bir yüzden bir `Font in Print` oluşturur ve derleme zamanında
++       (tedarikin kapsamı bilindiğinde) yazı tipinin baskı için bir tedariki olduğunu ve
++       istediği yüzün — bir ağırlık, bir eğim — kapsandığını denetler; ardından `useFont` yazı tipini
++       bir sayfada adlandırır; tedarik gömülü bir tedarikse programını gömer, standartsa onu
++       adıyla bildirir; böylece bir belge hiçbir zaman okuyucusunun gösteremeyeceği bir yazı tipini adlandırmaz.

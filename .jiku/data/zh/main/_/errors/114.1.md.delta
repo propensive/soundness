@@ -1,0 +1,15 @@
+jiku 2 language
+
+% 0 1 0 02f0f11b9782e918066d3cfb5d145cbf
+
+@ 0 4 0 09fdded82ed3896915139435a7aaa85d
++ Exegesis 实现了 LSP 线上协议。
++ 此错误涵盖格式错误的消息、服务器无法满足的请求，以及处理函数选择抛出的任何故障：抛出的 `Lsp.Error` 会取代处理函数的结果，对请求而言成为错误响应，否则成为 `window/logMessage` 通知。
+
+% 0 1 0 0aceb29b1a54e3a60c86e386e5930ebc
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 另请参阅
+
+@ 0 1 0 0982aa9a3bbd92c50b82cc4e07ce3e8e
++ - 源代码：`lib/exegesis/src/core/exegesis.Lsp.scala`

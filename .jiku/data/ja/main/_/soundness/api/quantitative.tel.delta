@@ -1,168 +1,90 @@
 jiku 2 language
 
-@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
-+     温度は任意のゼロから測られる唯一の量なので、独自の不透明型 `Temperature` を持つ。
-+     温度は温度スケール（`Celsius(30)`、`Fahrenheit(86)`、`Kelvin(303.15)`）の上で作られ、`temperatureScales` からインポートされた `Temperature.Scale` の given の温度スケールで表示される。
+% 0 1 0 047dd8570d264c4a08939f95589d8b48
 
-@ 0 7 0 053747106aa556a9113765f69ba1eab1
-+       温度は任意のゼロから測られるので、30 度に 30 度を足しても何かの 60 度にはならない。
-+       温度は*オフセット*量であり、`Temperature`（ケルビン単位の `Double` である不透明型 `quantitative.internal.Temperature`）は、温度の*差*を測る `Quantity[Kelvins[1]]` とこれを区別する。
-+       温度は温度スケールの上で、`Celsius(30)`、`Fahrenheit(86)`、`Kelvin(303.15)`（最後のものは、その `apply` がアンブレラにないため `import quantitative.*` が必要である）、または `Temperature(303.15)` として作られ、`temperatureScales` からインポートされた `Temperature.Scale` の温度スケールで表示される。
+@ 0 11 0 08dadabbf36aa0d20bff0a8e9776d45a
++     語彙は四つの層からなる。`Dimension` は測られるもの（`Distance`、`Mass`、`Time`、`Heat`、
++     `Current`、`Luminosity`、`AmountOfSubstance`、`Information`）である。
++     `Units[power, dimension]` 型はその次元の一つの単位をある冪に上げたもの（`Metres[1]`、
++     `Seconds[-2]`）であり、それらの交差が `Measure`、すなわち `Quantity` の型引数である。
++     `Metre`、`Newton`、`Foot` のような単位の*値*は、ちょうど 1 の量である。
++     `MetricUnit` は、メートル法の接頭辞（`Kilo`、`Milli`、`Kibi`、…）が適用される単位の値である。
++     一つの次元の二つの単位の間の変換には、暗黙のスコープで見つかる消去された `Ratio` の given が必要であり、
++     各次元の `Principal` 単位が、単位の混ざった結果がどの単位をとるかを決める。
++     `Amount` は次元の組み合わせにその物理的な名前（`velocity`、
++     `chemical potential`）を与え、`dimension` とコンパイルエラーがそれを使う。
++     `Designation` は `show` のために単位に記号を与え、`Redesignation` は導出された測度に単一の記号（`J`、`N`）を与える。
 
-% 0 1 0 06ee670aaa26965709e3b0ebe3791684
+@ 0 10 0 10c14e293e38729709360f5d44b4b25d
++     - `quantitative.core` — `Quantity`、`MetricUnit`、
++       `Temperature` とその算術、八つの次元とその主たる `Units` 型、`Amount`、
++       `Ratio`、`Principal`、`Designation`、`Normalizable`、メートル法の接頭辞、
++       接頭辞で桁を変えて表示するための `Prefixes`、四つの温度スケール、そして `temperatureScales` 選択パッケージ。
++       JVM、Scala.js、Scala Native 向けにコンパイルされる。
++     - `quantitative.units` — 単位の*値*。
++       SI の基本単位と組立単位（`Metre`、`Newton`、`Volt`、…）、CGS 単位（`Dyne`、
++       `Erg`、`Gauss`、…）、`Units` 型を伴うヤード・ポンド法の単位（`Foot`/`Feet`、
++       `Pound`/`Pounds`、…）、時間の単位（`Hours`、`Minutes`、`Days`）、
++       組版の単位（`Points`、`Picas`、`Ems`）、そして物理定数の `constants` パッケージ。
 
-@ 0 6 0 018a20cee47043801730090664b42ea3
-+       記号は `°R`。1 ケルビンは 1.8 ランキン度である（`.ratio`）。
-+       ケルビンと同様に絶対零度から測られるので、`Quantity[Rankines[1]]` は温度差であると同時に、`Temperature` に足し引きできる量でもある。
-+       対応する `Temperature.Scale` は `Rankine` である。
-+   entry .designation   記号 `°R`
-+   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`。1 ケルビンは 1.8 ランキン度
+@ 0 16 0 06a5bcf24a7684af04c58cf33f84a699
++ entry .Dimension   単位が測るもの。`Distance`、`Mass`、`Time`、`Heat`、`Current`、`Luminosity`、`AmountOfSubstance`、`Information`
++     すべての次元が継承するトレイトであり、各次元はメンバーを持たないシールされたトレイトである。
++     `Units[power, dimension]` 型が次元を一つ指定し、次元解析は量を単位ではなく次元と冪によって比較する。
++     七つの SI 基本次元はここで宣言され、それぞれが `Principal` 単位を持つ。
++     `Bytes` で測られる `Information` もここで宣言され、
++     `Typometry`（組版の em）が九つ目として `quantitative.units` にある。
++     独自の次元は `Dimension` を継承するトレイトであり、`Units` 型と、その量に名前を付けるなら `Amount` の given を伴う。
++     `Dimension` は純粋であり、キャプチャ集合を持つことはない。
++ entry .Distance   長さの次元。主たる単位は `Metres`
++ entry .Mass   質量の次元。主たる単位は `Kilograms`
++ entry .Time   時間の次元。主たる単位は `Seconds`
++ entry .Heat   温度の次元。主たる単位は `Kelvins`
++ entry .Current   電流の次元。主たる単位は `Amperes`
++ entry .Luminosity   光度の次元。主たる単位は `Candelas`
++ entry .AmountOfSubstance   物質量の次元。主たる単位は `Moles`
++ entry .Information   情報の次元。主たる単位は `Bytes` であり、SI 基本次元ではない
 
-@ 0 4 0 17463164a9de7397116c738db9155252
-+       `Temperature.showable` はスコープにある `Temperature.Scale` で温度を描画し、その選択が暗黙に行われることはない。
-+       `import soundness.*` はこれらのどれも持ち込まないので、一つを名前でインポートする。
-+       同じ温度でも、手で変換を書くことなく、それぞれのもとで異なる読みになる。
+@ 0 17 0 02abdd45804a1b2e00a5b79b8b28a2e3
++       `Principal[dimension, unit]` は、二つの単位が出会ったときにその次元の量が正規化される単位を指定する。
++       `Principal.distance` が `Metres` を指定するので、
++       `2*Metre + 2*Foot` も `2*Foot + 2*Metre` もメートルで表され、
++       `(2*Metre)*(3*Foot)` は平方メートルで表される。これは変換の仲立ちもする。
++       それぞれを主たる単位を通じて変換できるので、主たる単位でない二つの単位の間に `Ratio` が存在する必要はない。
++       八つの given は SI 基本単位と `Bytes` である。複数の単位を持つ独自の次元には、
++       スコープに given `Principal[MyDimension, MyUnits]()` が必要であり、
++       それがなければその単位間の算術は _the operands both represent the physical quantity
++       …, but there is no principal unit specified for this dimension_ で失敗する。
++   entry .distance   `Distance` の主たる単位は `Metres`
++   entry .mass   `Mass` の主たる単位は `Kilograms`
++   entry .time   `Time` の主たる単位は `Seconds`
++   entry .current   `Current` の主たる単位は `Amperes`
++   entry .luminosity   `Luminosity` の主たる単位は `Candelas`
++   entry .heat   `Heat` の主たる単位は `Kelvins`
++   entry .amountOfSubstance   `AmountOfSubstance` の主たる単位は `Moles`
++   entry .information   `Information` の主たる単位は `Bytes`
 
-@ 0 102 0 0cb93b06cd4603271b877b7898d30f7c
-+         不透明型 `Quantity` のコンパニオンであり、型とともに
-+         `quantitative` パッケージへエクスポートされる。
-+     entry .apply   `Quantity[units](value)`。`Double` から指定した単位の量を作る
-+         `Double` は暗黙に変換されないので、裸の数から量を作る唯一の方法である。
-+         `Quantity[Metres[1]](5.0)` は 5 メートルであり、`Quantity(1)/(2*Metre/Second)`
-+         は無次元の量を速さで割る。インラインなので、コストはかからない。
-+     entry .units   測度の単位記号をテキストとして返す。`Quantity.units[units]` と書く
-+         `Quantity.units[Metres[1] & Seconds[-2]]` はテキスト `m·s¯²` である。
-+         記号はそれぞれの単位の `Designation` の given（あるいは測度全体に対する `Redesignation`。
-+         そのため `Kilograms[1] & Metres[2] & Seconds[-2]` は `J` になる）から得られる。
-+         マクロであり、コードのコンパイル時に解決される。インスタンスに対する `quantity.units`、
-+         つまり記号から冪への写像は、拡張メソッド `internal2.Protoquantity#units` である。
-+     entry .unitsMap   測度の記号から冪への写像。`Quantity.unitsMap[units]` と書く
-+         測度の単位記号とその冪からなる `Map[Text, Int]` であり、`Designation` の given
-+         からコンパイル時に計算される。`expressUnits` はこれをテキストとして描画する。
-+     entry .expressUnits   記号から冪への写像を `m·s¯²` のように描画する
-+         記号を `·` でつなぎ、`1`
-+         以外の冪は上付きの数字で書き、負号には `¯` を使う。
-+     entry .dimension   測度の物理的な名前。`velocity`、`area`、`chemical potential` など
-+         `Quantity.dimension[units]` は `Optional[Text]` であり、次元の組み合わせを名付ける
-+         `Amount` の given がなければ `Unset` である。測度の次元構成を `Amount` の given
-+         の中から探すマクロなので、独自の次元は given を一つ宣言すれば名前が付く。インスタンスに対する
-+         `quantity.dimension` は拡張メソッド `internal2.Protoquantity#dimension` である。
-+     entry .zeroic   `zero[Quantity[units]]`。任意の単位のゼロの量
-+     entry .underlying   量を `Double` の代わりに使えるようにする `Underlying` の given
-+         その表現を持つものなら何でも受け付ける API のために、
-+         `Quantity[units]` の中身が `Double` であることを示す。
-+     entry .numeric   標準ライブラリの `Numeric[Quantity[units]]`。それを前提に書かれたコードのためのもの
-+     entry .addable   同じ次元の量どうしの `+`。主たる単位に変換する
-+         transparent inline の given であり、次元を検査して結果の型を計算するマクロによって展開される。
-+         `2*Metre + 2*Foot` と `2*Foot + 2*Metre` はどちらも 2.61 m
-+         であり、フィートは SI 単位に変換される。二つの異なる次元はコンパイルエラーになり、
-+         エラーは両方を言葉で名指しする。`quantityAddOp` は同じ演算を `AddOp`
-+         として表したもので、symbolism の `+` はこの形式で一つの `dadd` にインライン化される。
-+     entry .subtractable   同じ次元の量どうしの `-`。主たる単位に変換する
-+         減算について `.addable` と同じである。`2*Metre - 2*Foot` は
-+         1.39 m である。`quantitySubOp` はその `SubOp` 形式である。
-+     entry .multiplicable   二つの量の間の `*`。単位は掛け合わされるか、打ち消し合って `Double` になる
-+         transparent inline の given である。`2*Second*3*Metre` は `Quantity[Metres[1] & Seconds[1]]`
-+         であり、両辺が異なる単位で測っている次元はまず主たる単位に変換されるので、
-+         `2*Metre*3*Foot` は 1.83 m² である。すべての冪が打ち消し合うと、
-+         結果はただの `Double` になる。`multiplicable2` から `multiplicable5` は
-+         `quantity*Double`、`Double*quantity`、`Int*quantity`、`quantity*Int` であり、
-+         いずれも同じ単位の `Quantity` になる。`quantityMulOp` は `MulOp` 形式である。
-+     entry .multiplicable2   `quantity*Double`。同じ単位の量になる
-+     entry .multiplicable3   `Double*quantity`。同じ単位の量になる
-+     entry .multiplicable4   `Int*quantity`。同じ単位の量になる
-+     entry .multiplicable5   `quantity*Int`。同じ単位の量になる
-+     entry .divisible   二つの量の間の `/`。単位は割られるか、打ち消し合って `Double` になる
-+         `.multiplicable` と同じで、冪を引き算する。`(2*Metre*Metre)/(3*Foot)` は 2.19 m
-+         であり、`(20*Metre*Second)/(Metre*Second)` は `Double` の 20.0 である。`divisible2` と
-+         `divisible3` は `Double` または `Int` を量で割り、その単位を反転する。`divisibleDouble`
-+         と `divisibleInt` は量をただの数で割る。`quantityDivOp` は `DivOp` 形式である。
-+     entry .divisible2   `Double/quantity`。量の単位は反転する
-+     entry .divisible3   `Int/quantity`。量の単位は反転する
-+     entry .divisibleDouble   `quantity/Double`。同じ単位の量になる
-+     entry .divisibleInt   `quantity/Int`。同じ単位の量になる
-+     entry .negatable   量に対する単項の `-`。同じ単位の量になる
-+         一つの `dneg` にインライン化される。
-+     entry .squareRoot   `Rootable[2]`。量の平方根で、すべての冪を半分にする
-+         `sqrt` の背後にある transparent inline の given である。冪が奇数のときはコンパイルエラー
-+         _only quantities with units in even powers can have square roots calculated_ になる。
-+     entry .cubeRoot   `Rootable[3]`。量の立方根で、すべての冪を 3 で割る
-+     entry .commensurable   同じ次元の量どうしの `<`、`>`、`<=`、`>=`。算術と同じように変換する
-+         `6*Foot < 2*Metre` と `9*Foot*Foot < Metre*Metre` はどちらも真である。
-+         二つの異なる次元、または一つの次元の二つの冪を比べると、両方を名指しするコンパイルエラーになる。
-+         _the left operand represents distance, but the right
-+         operand represents area; these are incompatible physical quantities_
-+     entry .checkable   同じ次元の量どうしの `===`。同じ量を測っているかを調べる
-+         `Mile === 1760*Yard` は真で、`Mile === Inch` は偽である。
-+         `Mile === Joule` はコンパイルできない。比較は変換を行い、厳密なので、
-+         丸めの差が生じる変換をすると、計算上は等しい二つの量が等しくなくなる。
-+     entry .quantityAddOp   `.addable` の `AddOp` 形式。symbolism の `+` はこれを `dadd` にインライン化する
-+         展開すると `QuantityAddOp` のインスタンスになる transparent inline の given である。
-+         次元が両立しないと探索は `.addable` へと抜け、そこでエラーが一度だけ報告される。
-+     entry .quantitySubOp   `.subtractable` の `SubOp` 形式
-+     entry .quantityMulOp   `.multiplicable` の `MulOp` 形式。`QuantityMulOp` か、単位が打ち消し合うなら `QuantityMulOpDouble`
-+     entry .quantityDivOp   `.divisible` の `DivOp` 形式。`QuantityDivOp` か、単位が打ち消し合うなら `QuantityDivOpDouble`
-+     entry .QuantityAddOp   `+` の背後にある `AddOp` クラス。インラインの `op` は一つの `dadd` である
-+         transparent な `quantityAddOp` の given が展開されるクラスであり、
-+         呼び出し箇所の静的型がインラインの `op` を運べるように名前が付いている。手で構築するものではない。
-+     entry .QuantitySubOp   `-` の背後にある `SubOp` クラス
-+     entry .QuantityMulOp   積が単位を持つときの `*` の背後にある `MulOp` クラス
-+     entry .QuantityMulOpDouble   単位が打ち消し合って `Double` になるときの `*` の背後にある `MulOp` クラス
-+     entry .QuantityDivOp   商が単位を持つときの `/` の背後にある `DivOp` クラス
-+     entry .QuantityDivOpDouble   単位が打ち消し合って `Double` になるときの `/` の背後にある `DivOp` クラス
-+     entry .showable   量を `value units` として描画する。`Decimalizer` が必要
-+         `Decimalizer(3)` のもとで、`(7.567*Metre).show` は `7.57 m`、`(1.4*Metre*Metre).show`
-+         は `1.40 m²`、`(45*Joule).show` は `45.0 J` である。`Prefixes` の
-+         given がスコープ内にあると接頭辞に合わせて桁を調整する。`express` を参照。
-+     entry .inspectable   量のデバッグ用の描画。`show` と同じ
-+     entry .ShowableQuantity   `showable` の given がインスタンス化する `Showable` クラス
-+     entry .InspectableQuantity   `inspectable` の given がインスタンス化する `Inspectable` クラス
-+     entry .genericDuration   時間の量をナノ秒単位の継続時間として扱う。継続時間を取る API のためのもの
-+         単位が `Normalizable to Seconds[1]` である `Quantity`（秒、分、時間、
-+         ミリ秒）はすべて `Abstractable across Durations to Long` なので、
-+         スリープやタイムアウトのように汎用の継続時間を受け付ける場所ならどこにでも渡せる。
-+     entry .specificDuration   ナノ秒単位の継続時間から作る時間の量
-+         `.genericDuration` の逆である。`Instantiable across Durations from Long`
-+         であり、求められた時間の単位の `Quantity` を与える。
-+   entry .MetricUnit   不透明型 `MetricUnit[units] <: Quantity[units]`。`quantitative.MetricUnit` を参照
-+   entry .Temperature   ケルビンで表す不透明型 `Temperature = Double`。`quantitative.Temperature` を参照
+@ 0 5 0 14596daf0daa1fc60ddce11a0b2fe98a
++       `Designation[Units[1]]` は、`show` が量の測度の各単位について参照する型クラスである。
++       `name()` は記号であり、`siPrefix` はそれとともに書かれる接頭辞で、キログラム以外のすべての単位では `NoPrefix` である。
++       `text` はその二つを合わせたものである。七つの SI 基本単位の given は `Bytes` のものとともにここにあり、
++       `quantitative.units` のすべての単位はそのコンパニオンに自身の given を持つ。
++       `Designation` のない単位は、その型の名前で描画される。
 
-@ 0 38 0 03a839b49473def51acd693ad486b4dd
-+         不透明型 `Temperature` のコンパニオンであり、型とともに
-+         `quantitative` パッケージへエクスポートされる。
-+     entry .Scale   `Temperature` を読む温度スケール。その接尾辞と読み
-+       detail
-+           四つの温度スケール（`Celsius`、`Fahrenheit`、`Rankine`、そして `temperatureScales`
-+           で与えられるケルビンの温度スケール）が実装するトレイトであり、`Temperature.showable` がスコープに必要とする
-+           given である。`suffix` は読みの後に書かれる（`°C`）。`reading(temperature)` は、
-+           温度の*この温度スケールでの*読みである（`Celsius.reading(Celsius(30))` は 30.0）。
-+           `unapply` によって温度スケールを抽出子として `case Celsius(reading) =>` のように使える。
-+           各温度スケールのオブジェクトは、その温度スケールでの読みから `Temperature` を作る `apply` も持つ。
-+       refer quantitative.temperatureScales
-+       entry #suffix   読みの後に書かれるテキスト。`K`、`°C`、`°F`、`°R`
-+       entry #reading   この温度スケールでの温度の読み。`Double` として返す
-+       entry #unapply   この温度スケールでの読みを取り出す。`case Celsius(degrees) =>`
-+     entry .apply   `Temperature(kelvins)`。ケルビンでの読みから温度を作る
-+     entry .showable   温度をスコープ内の `Temperature.Scale` で描画する。`30.0 °C` など
-+         `Temperature.Scale` の given（`temperatureScales` の一つ）と `Decimalizer`
-+         が必要である。その温度スケールでの読みを書き、その後に接尾辞を付ける。
-+     entry .zeroic   `zero[Temperature]`。絶対零度
-+     entry .addable   `temperature + kelvins`。温度を `Quantity[Kelvins[1]]` だけ上げる
-+     entry .addable2   `temperature + rankines`。温度を `Quantity[Rankines[1]]` だけ上げる
-+     entry .subtractable   `temperature - kelvins`。温度を `Quantity[Kelvins[1]]` だけ下げる
-+     entry .subtractable2   `temperature - rankines`。温度を `Quantity[Rankines[1]]` だけ下げる
-+     entry .subtractable3   `temperature - temperature`。差であり、`Quantity[Kelvins[1]]` になる
-+   entry .kelvin   温度のケルビンでの読み
-+       `Celsius(30).kelvin` は 303.15 であり、格納されている値そのものである。
-+   entry .celsius   温度のセルシウス度での読み。ケルビンから 273.15 を引いたもの
-+   entry .fahrenheit   温度のファーレンハイト度での読み
-+   entry .rankine   温度のランキン度での読み。ケルビンに 5 分の 9 を掛けたもの
-+   entry .underlying   量が包む `Double`。メソッドとして
-+       `quantity.underlying` は単位を忘れた裸の数であり、
-+       マクロが算術を組み立てるのに使う。`value` はそのインライン版である。
-+   entry .value   量が包む `Double`。インライン
-+       `(5*Metre).value` は単位のない 5.0 である。
-+       数を取り出す唯一の方法である。インラインなので、コストはかからない。
-+   entry .amount   `quantity.amount[name]`。量の測度の物理的な名前を返すマクロ
-+       `Amount[units]` と同じで、`Amount` の given から得た名前か、
-+       コンパイルエラー _the name of this amount is not known_ になる。
+@ 0 13 0 14d7ecd8aa5ba5e307b1b7cfcb76399b
++       基本次元は `distance`、`mass`、`time`、`current`、`temperature`、
++       `information`、`luminosity`、`amount of substance` である。
++       導出された名前は物理量の一覧に従い、`quantitative.units` では `Typometry.quantity` が `em` を加える。
++   entry .apply   `Amount[units]`。測度の名前をテキストとして返す。名前がなければコンパイルエラー
++   entry .distance   `distance`、`Units[1, Distance]`
++   entry .mass   `mass`、`Units[1, Mass]`
++   entry .time   `time`、`Units[1, Time]`
++   entry .current   `current`、`Units[1, Current]`
++   entry .heat   `temperature`、`Units[1, Heat]`
++   entry .luminosity   `luminosity`、`Units[1, Luminosity]`
++   entry .information   `information`、`Units[1, Information]`
++   entry .substance   `amount of substance`、`Units[1, AmountOfSubstance]`
++   entry .Absement   距離·時間
+
+@ 0 1 0 009e94a86cff7d001361cfa698351c56
++ entry .protointernal   すべての量の演算の背後にある、コンパイル時の単位の代数

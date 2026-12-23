@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 193d60d7a57a274c1c750ff893ade1ce
++ La *taille attendue* peut être fausse. Un filtre
++ qui reçoit bien plus d'éléments que prévu continue de fonctionner, mais son taux de faux
++ positifs dépasse le taux demandé. Le taux est une promesse concernant un filtre utilisé comme
++ prévu, et non une garantie valable quelle que soit la manière dont le filtre est rempli.

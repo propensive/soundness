@@ -426,7 +426,7 @@ every[Plugin].values.each(plugin => Out.println(plugin.name))
 
 This inverts the usual flow of configuration. Instead of one value which names all the options,
 each option is declared as a given where it applies, and the consumer collects whatever is in
-scope. It is how [socket options](sockets.md) accumulate, how every [log sink](logging.md)
+scope. It is how [socket options](sockets.md) accumulate, how every [logger](logging.md)
 receives events, and how [terminal features](terminal.md) are switched on.
 
 ### Type-level values

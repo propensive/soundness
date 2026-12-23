@@ -84,7 +84,7 @@ entry .Permutation   a reversible rearrangement of a sequence, stored as its fac
       check, since every non-negative factoradic is a permutation.
   entry .bySize   every permutation of `n` elements, in order of their factoradic numbers
       A `Chain` of all `n!` permutations, from the identity (`Factoradic(0)`) to the reversal
-      (`Factoradic(n! - 1)`). It is computed eagerly, so it is practical only for small `n`.
+      (`Factoradic(n! - 1)`). It is lazy, but only for a small `n` can it be read to its end.
 
       ```scala
       import soundness.*

@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 11 0 15595e139e962b0e1117d4e7a21ae88b
++     - **pada waktu kompilasi**, `externalize` membungkus entry point aplikasi; makronya menghitung
++       hash setiap JAR dependensi di classpath build, membuat hard link untuk masing-masing ke
++       dalam cache Burdock, dan menanamkan daftar hash ke dalam output terkompilasi sebagai sumber
++       daya META-INF/burdock.deps;
++     - **setelah build**, entry point `soundness.repackage` (metode `repackage` di sini) menulis
++       ulang JAR di tempat: setiap hash yang ter-resolve ke URL publik — melalui aset rilis dari
++       repositori GitHub yang diberi petunjuk (`GitHub`) atau melalui deps.dev (`DepsDev`) —
++       menjadi referensi `Burdock-Require`, dan selebihnya di-inline dari cache;
++     - **saat peluncuran**, `Bootstrap`, satu-satunya kelas yang ditambahkan JAR yang dikemas ulang,
++       mengunduh setiap persyaratan yang belum di-cache, memeriksa masing-masing terhadap hash-nya,
++       dan memulai aplikasi pada classpath sesuai urutan manifest.
+
+@ 0 4 0 02430dde49d660fd14d767dd9e42644d
++       Tidak untuk penggunaan langsung: separuh Burdock pada waktu kompilasi, yang ditulis hanya
++       terhadap JDK karena ia berjalan di JVM kompiler.
++   entry .ResourcePath   sumber daya yang memuat hash dependensi: `META-INF/burdock.deps`
++   entry .externalize   makronya: menghitung hash dan meng-cache JAR di classpath, menulis sumber daya, mengembalikan blok

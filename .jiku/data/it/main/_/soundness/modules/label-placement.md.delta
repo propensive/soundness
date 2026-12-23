@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 05a6dc26fc01916a079b6edc622293fd
++ The placement engine decide dove va ogni pezzo di testo. Prende ogni etichetta con la sua dimensione misurata,
++ il punto che descrive e i lati su cui può stare, insieme a tutto il resto della pagina che il testo
++ non deve coprire, e trova una posizione per ciascuna. I [grafici](charts.md) la usano per le loro
++ etichette. Una mappa la userebbe per i suoi toponimi.
+
+@ 0 4 0 1c328a9adc919b591f493b8e11d38926
++ Il codice che costruisce un'immagine sa che cosa dice ogni etichetta e che cosa descrive, ma non
++ dove finiranno le altre etichette, e quindi non può evitarle. The engine risolve il problema
++ eseguendo due volte il codice che costruisce l'immagine. La prima esecuzione descrive le etichette.
++ Il motore le dispone. La seconda esecuzione costruisce l'immagine con le risposte.

@@ -1,78 +1,21 @@
 jiku 2 language
 
-@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
-+     Bu onay üçüncü fikirdir. Bir işlem, maliyeti öznesinin dışındaki verilerle büyüdüğünde
-+     *disasimptotik*tir: `size` bir `Sequence` üzerinde bedavadır ama bir `List` üzerinde bir dolaşmadır;
-+     bir `List` üzerinde `last` sonuna kadar yürür, bir `List` üzerinde `at` başından yürür ve bir
-+     `Chain` üzerinde `size` tüm akışı zorlar ve hiç dönmeyebilir. Bu tür örnekler `using` konumunda düz bir işaretleyici
-+     tür alır — `Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`,
-+     `UnboundedSize`, `LinearScan` — ve bir dosya, eşleşen given'ı
-+     `dysasymptotics` paketinden *adıyla* içe aktararak buna katılır (`import dysasymptotics.linearSize`; joker içe aktarma
-+     given'ları kapsama getirmez); ideal olarak maliyeti kabul eden blokta, bunun neden kabul edilebilir
-+     olduğunu söyleyen bir yorumla. Her onay grep ile bulunabilir ve `nil` asla
-+     kapıya bağlanmaz. Kapıdan kaçan bir `.stdlib.length` maliyeti gizler; bunun yerine kapıyı açın.
+@ 0 1 0 10211531a32a3af31a173c2d40d4afeb
++       label Konumsal erişim ayrı bir onaydır
 
-% 0 1 0 132eba1d1d0303f105891c4544b44726
-
-@ 0 15 0 0726ad8c53eab7a717e73f1747f58379
-+         `denominative.Span`'in dışa aktardığı tür, kurucuları içeren companion nesnesiyle birlikte. Her
-+         kurucu alanlarını genişliklerine göre maskeler, bu yüzden aralık dışındaki bir satır ya da sütun
-+         reddedilmez, kesilir.
-+     entry .Mode   bir `Span`'in hangi alanları taşıdığı: `Empty`, `Offset`, `Line`, `Lines` ya da `Area`
-+         `==` ile karşılaştırılabilen bir enum. `Empty` yokluktur; `Offset` bir karakter konumu ve
-+         bir uzunluk; `Line` bir satır, bir sütun ve bir uzunluk; `Lines` bir başlangıç satırı ve satır sayısı;
-+         `Area` bir başlangıç satırı ve sütunu ile bir bitiş satırı ve sütunu.
-+     entry .empty   hiçbir konum kaydetmeyen, tüm bitleri sıfır olan aralık
-+     entry .offset   `Span.offset(start, length)`: `start` konumundan itibaren `length` karakter; satırsız bir kaynak için
-+     entry .line   `Span.line(line, column, length)`: tek bir satır içinde `length` karakter
-+     entry .lines   `Span.lines(startLine, lineCount)`: ardışık tam satırlar
-+     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`: satırlar boyunca bir bölge
-+         Bitiş satırı başlangıca göre bir fark olarak saklanır, bu yüzden başlangıçtan önceki bir bitiş satırı
-+         başlangıç satırı olarak ele alınır.
-+   entry .Coextent   ortak boyutla temsil edilen opak aynı-boyut belirteci
-
-@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
-+       Örnekler `Sequence` ve standart kütüphanenin `IndexedSeq`'i için kapısız olarak; `List` için,
-+       önekini yeniden kurduğundan `dysasymptotics.linearAccess` ardında; ve dondurulmuş dizi, `Map` ve
-+       `Ledger` için, her düzenleme tüm koleksiyonu kopyaladığından `dysasymptotics.linearEdit` ardında
-+       vardır.
-
-@ 0 8 0 10295d0542f8762d15f06f247eaefc78
-+   entry #define   `index`'te `result` bulunan değer
-+   entry .sequence   bir konumu değiştirilmiş bir `Sequence`; sıra sayısı aralık dışındaysa değişmez
-+   entry .frozenArray   bir konumu değiştirilmiş taze bir dondurulmuş dizi; `dysasymptotics.linearEdit` gerektirir
-+       Öğe için bir `ClassTag` gerektirir. Kopya tazedir, bu yüzden onu dondurmak kanıt gerektirmez.
-+   entry .list   bir konumu değiştirilmiş, öneki yeniden kurulmuş bir `List`; `dysasymptotics.linearAccess` gerektirir
-+   entry .indexedSeq   bir konumu değiştirilmiş, standart kütüphanenin bir `IndexedSeq`'i
-+   entry .map   bir anahtarı bir değere ayarlanmış bir `Map`; yoksa eklenir; `dysasymptotics.linearEdit` gerektirir
-+   entry .ledger   bir anahtarı bir değere ayarlanmış bir `Ledger`, yeni bir anahtar sona gider; `dysasymptotics.linearEdit` gerektirir
-
-@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
-+       `define`'ın tersi; rudiments'in `xs.omit(index)`'inin ardındadır. Kendi başına bir tür sınıfıdır,
-+       çünkü bağlı ve ardışık biçimler bunu dürüstçe sunamaz: bir konumu kaldırmak
-+       sonraki her indisi kaydırır, bu yüzden `List` ve `Sequence`'in örneği yoktur ve `omit` onlar üzerinde
-+       derlenmez. Dondurulmuş dizi istisnadır, çünkü onun her düzenlemesi zaten tüm diziyi
-+       kopyalar, bu yüzden bir yuvayı kaldırmanın maliyeti `define`'ınkiyle aynıdır; aynı
-+       `dysasymptotics.linearEdit`'e bağlıdır, tıpkı `Map` ve `Ledger` örnekleri gibi. Aralık dışındaki bir sıra sayısı ya da bulunmayan bir anahtar, değeri
-+       değişmeden döndürür.
-
-@ 0 4 0 18f3c9b6a3c1ae5a0b1907904386f8a9
-+   entry #omit   `index`'teki öğe olmadan değer
-+   entry .frozenArray   bir yuva kısaltılmış taze bir dondurulmuş dizi; `dysasymptotics.linearEdit` ve bir `ClassTag` gerektirir
-+   entry .map   bir anahtarı çıkarılmış bir `Map`; `dysasymptotics.linearEdit` gerektirir
-+   entry .ledger   bir anahtarı çıkarılmış, kalan sırası korunmuş bir `Ledger`; `dysasymptotics.linearEdit` gerektirir
-
-@ 0 3 0 0b6c107c7afb450210658f5f1e098024
-+       Örnekler: `Sequence` (amortize O(1)), `Text` ve standart kütüphanenin `IndexedSeq`'i, kapısız;
-+       `List` ve dondurulmuş dizi, her biri tüm yapısını kopyaladığından `dysasymptotics.linearEdit`
-+       ardında; ve `Chain`, `dysasymptotics.unboundedSize` ardında.
-
-@ 0 8 0 10a735976da352f310efc5645b660277
-+   entry #lead   son öğesi olmadan değer
-+   entry .sequence   son öğesi olmadan bir `Sequence`, amortize O(1)'de
-+   entry .text   son `Char`'ı olmadan bir `Text`
-+   entry .indexedSeq   son öğesi olmadan standart kütüphanenin bir `IndexedSeq`'i
-+   entry .list   son öğesi olmadan bir `List`, omurgasını kopyalayarak; `dysasymptotics.linearEdit` gerektirir
-+   entry .frozenArray   bir yuva kısaltılmış taze bir dondurulmuş dizi; `dysasymptotics.linearEdit` ve bir `ClassTag` gerektirir
-+       Boş bir dizi boş bir diziye kısaltılır.
-+   entry .chain   son öğesi olmadan bir `Chain`; `dysasymptotics.unboundedSize` gerektirir
+@ 0 15 0 0bb281dacdf51f2002966e5592050719
++   entry #contains   indisin değer için geçerli olup olmadığı: aralık içinde ya da mevcut bir anahtar
++   entry #access   geçerli olduğu zaten bilinen bir indisteki öğe
++       Denetimsizdir: geçersiz bir indiste çağrılırsa istisna fırlatabilir. Ona, indisi önce denetleyen ya da kanıtlayan
++       rudiments'in `apply`, `at` ya da `pick`'i üzerinden ulaşın.
++   entry .frozenArray   dondurulmuş bir `Array[e]^{}`, bir sıra sayısında sınır denetimi ve denetimsiz bir okumayla okunur
++   entry .sizedFrozenArray   `Sized[length]` dondurulmuş bir dizi, değişken bir sıra sayısında okunur
++       `Sized` bir diziye değişmez bir indis derleme zamanında denetlenir ve bu örneğe hiç
++       ulaşmaz; değişken bir sıra sayısı ise yine sınır denetimli, `Optional` bir okumadır.
++   entry .indexedSeq   standart kütüphanenin bir `IndexedSeq`'i, bir sıra sayısında okunur
++   entry .sequence   bir `Sequence`, bir sıra sayısında fiilen sabit zamanda okunur
++   entry .list   bir `List`, bir sıra sayısında başından yürüyerek okunur; `dysasymptotics.linearAccess` gerektirir
++   entry .text   bir `Text`, bir sıra sayısında okunur ve bir `Char` (bir UTF-16 kod birimi) verir
++   entry .map   bir `Map`, bir anahtarda okunur ve değerini verir
++   entry .ledger   bir `Ledger`, bir anahtarda okunur ve değerini verir
++   entry .hashMap   değişebilir bir `HashMap`, bir anahtarda okunur ve değerini verir

@@ -41,7 +41,7 @@ detail
 
     The library is the single source set `monotonous.core`, which compiles for the JVM,
     Scala.js and Scala Native. Everything is exported to the `soundness` umbrella, and its
-    `alphabets` package merges with the umbrella's own.
+    `alphabets` and `performanceTuning` packages merge with the umbrella's own.
 
 refer monotonous.serialize
 refer monotonous.deserialize
@@ -273,7 +273,7 @@ entry .Alphabet   the characters a base encoding uses, its padding, and the alte
       into a `Stream[Data] over Credit`. It needs a `Tactic[Serialization.Error]`, raised for
       a character not in the alphabet, and the instance captures that tactic. Groups and
       padding split between chunks are carried across.
-  entry .apply        `Alphabet("…", padding)`: an alphabet from a string literal, its size and characters checked at compile time
+  entry .apply        `Alphabet("…", padding)`: an alphabet from a string literal, its size and characters checked at compiletime
       A third argument gives the `#tolerance`. The encoding is taken from the expected type,
       or written as `Alphabet[Hex]("…", false)`.
   entry #chars        the encoding's characters in order of value, then the padding character if any
@@ -391,11 +391,9 @@ entry .alphabets   the standard alphabets of every encoding, each a given to imp
   entry .base32UpperCase              RFC 4648 Base32 in upper case, padded, reading either case
   entry .base32LowerCase              RFC 4648 Base32 in lower case, padded, reading either case
   entry .base32ExtendedHexUpperCase   RFC 4648 "base32hex" (`0`–`9`, `A`–`V`) in upper case, padded
-      Writes upper case. Its tolerance is the lower-case standard Base32 alphabet's, not the
-      lower-case extended-hex one.
+      Writes upper case, and reads either case.
   entry .base32ExtendedHexLowerCase   RFC 4648 "base32hex" (`0`–`9`, `a`–`v`) in lower case, padded
-      Writes lower case. Its tolerance is the upper-case standard Base32 alphabet's, not the
-      upper-case extended-hex one.
+      Writes lower case, and reads either case.
   entry .base32ZBase32                z-base-32, the human-oriented ordering, padded
   entry .base32ZBase32Unpadded        z-base-32, unpadded
   entry .base32Geohash                the Geohash alphabet, unpadded
@@ -410,4 +408,4 @@ entry .alphabets   the standard alphabets of every encoding, each a given to imp
   entry .base64Radix64                OpenPGP's Radix-64, the standard alphabet, padded with `=`
   entry .base64Bcrypt                 bcrypt's Base64, with `.` and `/` first, unpadded
   entry .base64Sasl                   SASL's Base64, with `+` and `,`, unpadded
-  entry .base64Uuencoding             the uuencoding characters, from `!` to `_`, unpadded
+  entry .base64Uuencoding             the uuencoding characters, a backtick then `!` to `_`, unpadded

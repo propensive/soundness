@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
++     entry #flags   该选项所贡献的命令行参数，按顺序
++   entry .refresh   替换共享的编译器实例，就像崩溃后发生的那样
++       无状态编译共享一个 `dotty.tools.dotc.Compiler`；崩溃会自动替换它，而 `refresh()` 按需进行替换。
++   entry .compiler   无状态编译所运行的共享编译器实例
++   entry .version   内嵌编译器的版本，即它自己报告的版本
++       `dotty.tools.dotc.config.Properties.versionNumberString`：运行时类路径上的 `scala3-compiler` 的版本，也就是每个 `Scalac` 的 `#version` 和每个进程的 `version` 所报告的版本。
++   entry .Loading   编译器在哪个类加载器中运行：它自己的、交给它的，或工具的
++     detail
++         编译器通过一个以它自己的类加载器为父加载器的类加载器来查找一次编译的宏和插件，因此一个既在编译器的类加载器中、又在被编译的类路径上的类，会从前者中取得。
++         于是，一个由它所编译的库构建而成的工具，会运行它自己的那份宏，而不是它刚刚编译出来的那份；所以编译器运行在一个不包含工具任何内容的类加载器中。
++
++         `Loading` 是上下文值：`#apply`、`#version`、`Setup.sessional` 和 `scalacEdges` 各自接受一个，而这个伴生对象中的 given `.own` 无需导入。
++         源码、选项、带有标记和 bolt 代码的通知、进度和取消都以 JDK 值的形式传递给编译器，因此两个类加载器不共享任何类。
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   此类加载器中编译器的版本，即它自己报告的版本
++     entry .own   默认的 given：`Own`
++     entry .apply   位于给定类加载器中的编译器，其驱动程序定义在该类加载器之下
++         `Scalac.Loading(classloader)` 接受一个包含编译器及其所需 Scala 库的类加载器，它不必包含其他任何东西：位于平台类加载器之上的编译器自己的 jar 就足够了。
++         编译器必须是 Anthology 编译时所依照的那个，或者内部结构与之相同的编译器，因为驱动它的是 Anthology 自己的驱动程序。
++         无法链接驱动程序的类加载器会在选择它的这里引发 `Compiler.Error`。为每个编译器创建一个并保留它：每创建一个都会再次加载编译器的类。
++     entry .Own   Anthology 所链接的编译器的一份副本，位于它自己的类加载器中
++         编译器的类、Scala 库的类和驱动程序的类，都在平台类加载器之下，从工具所持有的字节重新定义。
++         它们按包选择，因此工具是多个 jar 还是一个 jar 都没有区别。它只创建一次，在一次编译首次需要它时创建。
++     entry .Shared   Anthology 所链接的编译器，位于 Anthology 的类加载器中
++         它的宏和插件会先在工具中找到，然后才在类路径上找到。
++         只有在它之下打开的会话才有 `Session#frontend`。
++   entry .apply   `Scalac[version](options)`：面向 classfile universe 的编译器
++       单类型参数形式，它将 universe 固定为 `Toolchain.Universe.Classfile`；`#targeting` 可以改变它。
++       每个选项的版本都必须包含所指定的版本。
++   entry .Setup   绑定到类路径的编译器：热会话的主体
+
+@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
++         `scalac.on(classpath)` 创建一个 `Setup`，在它上面调用 `.session` 会通过 aperture 的 `Sessional`——即这里的 `.sessional` given——打开一个 `Scalac.Session`，在其中类路径的符号表只加载一次，并在多次编译之间保留。
++         `Setup` 只是这一对值；状态存在于会话中。
++     entry .sessional   从 `Setup` 打开 `Scalac.Session` 的 `Sessional` given
++         位于伴生对象中，因此无需导入。
++         它需要一个 `System`、该 setup 的 universe 对应的 `Toolchain.Universe.Emission`、一个 `Tactic[Compiler.Error]`、一个 `Compiler.Event is Loggable` 和一个 `Scalac.Loading`，`setup.session: …` 解析到的就是它。
++     entry #scalac   编译器，带有其选项和 universe
++     entry #classpath   会话编译所依照的类路径
++   entry .Session   热编译器会话：在多次编译之间保留同一个符号表
+
+@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
++           供在会话中对源码进行类型检查而不编译的工具使用——harlequin 的 `highlighting.sessionScala` given 就接受一个——从而能看到会话的编译所定义的内容，而无需再为加载付出任何代价。
++           这些是编译器自己的值：只在会话的线程上有效，并且只在其下一次崩溃（会替换它们）之前有效，因此调用者每次使用时都应重新获取 `Session#frontend`，而不是保留一个。
++           它们属于 Anthology 所链接的那些类，因此除非会话是在 `Scalac.Loading.Shared` 之下打开的，否则 `Session#frontend` 会引发 `Compiler.Error`。
++       entry #compiler   会话的 `dotty.tools.dotc.Compiler`
++       entry #context   基础上下文，会话已加载其符号表并在其中添加了内容
++       entry #classpath   打开会话时所用的类路径，以文本形式
++       entry #options   打开会话时所用的编译器参数
++     entry .Process   会话中一次编译的过程，其输出保存在内存中
+
+@ 0 31 0 0f5d72d6153bd2ea011af8046bce42d6
++         `Scalac.Setup.sessional` 背后的具名类；用户只能通过 `setup.session: …` 访问它。
++         它的 `#Self` 是 `Scalac.Setup[version, universe]`，其 `#Result` 是每次 `session` 调用限制在其代码块内的新鲜 `Scalac.Session^` 句柄。
++     entry #Self   主体：`Scalac.Setup[version, universe]`
++     entry #Result   会话代码块所接收的句柄：一个新鲜的 `Scalac.Session^`
++     entry #session   以一个新会话作为上下文句柄运行代码块
++         代码块结束时不会拆除任何操作系统层面的东西：热上下文只是内存，随句柄一起回收。
++   entry #options   编译器的选项，按顺序
++   entry #commandLineArguments   所有选项的标志，按顺序连接
++       即选项所贡献的内容；universe 的产出标志、`-d`、`-classpath` 和源码在调用时添加。
++   entry #version   上下文中的 `Scalac.Loading` 所选择的编译器的版本
++   entry #targeting   以另一个 universe 为目标的同一编译器：`scalac.targeting[Toolchain.Universe.Sjsir]`
++       选项被保留；只有 universe 改变，随之改变的还有编译所添加的产出标志（`-scalajs`，或对于 Native 为 `-Xplugin:`，此时调用处需要一个 `NirPlugin` given）。
++   entry #on   将编译器绑定到类路径，作为一个 `Scalac.Setup`，准备打开会话
++       `scalac.on(classpath).session: …`。
++   entry #apply   依照类路径将具名源码编译到某个目录中，在自己的任务中进行
++       `scalac(classpath)(sources, out)`：编译器的参数依次是 universe 的产出标志、`-d out`、`-classpath`，然后是 `#commandLineArguments`；它将这些参数记录为 `Compiler.Event.Running`，启动一个名为 `scalac` 的任务在共享编译器上运行编译，并立即返回 `Compiler.Process`。
++       它需要一个 `System`、一个 `Monitor`、一个 `Probate`、编译器 universe 对应的 `Toolchain.Universe.Emission`、一个 `Tactic[Compiler.Error]`、一个 `Compiler.Event is Loggable`，以及一个选择编译器所运行的类加载器的 `Scalac.Loading`。
++       编译器不接受的参数会在调用时引发 `Compiler.Error`。
++       输出目录必须已经存在：编译器会拒绝找不到的 `-d`，而直接调用不会创建它（`scalacEdges` 的工具会创建）。
++       崩溃会成为 `Compiler.Result.Crash`，并替换共享编译器。

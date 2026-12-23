@@ -1,5 +1,26 @@
 jiku 2 release
 
+@ 0 1 0 1de2fe73f95716591738009185e87bf4
++     The library has two components, and an application takes only the ones it needs:
+
+@ 0 2 0 1e9ad49f0d4952d11fa45cd5e5c20c9e
++       `aviation` and `quantitative` for durations and byte quantities, so the core component
++       depends on them too.
+
+@ 0 2 0 1e58bceb50b13b4e12a3dd08f13bae1d
++     the umbrella's own. The interactive drivers run inside
+
+@ 0 1 0 0538b9eeb6555361012bd2975d023563
++     `Showable` and `Discernible` values and `current` the one initially selected. Up and Down move the
+
+@ 0 3 0 0d7ad7e63242965c16ab8f06f1d04482
+
+@ 0 1 0 10cdbd2e231ac10a06f35eeffaa95812
++         val rect = Tui.Region(2, 1, 3, 1)
+
+@ 0 1 0 1663efc3cc64e0e91ebf6177e51b155a
++     entry .percentage   a fraction as a percentage four cells wide: `  0%` to `100%`
+
 @ 2 0 0 178ba38b39c317e1143f33508c192e5c
 +   entry .Fixture   a live element the layout can host: it keeps state, renders itself and reports its size
 +     detail
@@ -274,3 +295,23 @@ jiku 2 release
 +
 
 @ 0 60 0 0c36997e0a724d4803be9184e3b08191
+
+@ 0 1 0 0438585879bd7a1e1ad4a83743aeeda2
++       such as `textMetrics.uniformMetric` or `textMetrics.eastAsianScriptsMetric`).
+
+@ 0 2 0 1b9c5d627c11af721951ff7f3a33d4c6
++       exported into the `Tui` object, and documented under `ultimatum.Tui.Fraction` and
++       `ultimatum.Tui.Countdown`. Each is bounded by `caps.Pure`, so a status is data and may be
+
+@ 0 1 0 12e1f89653cc9dc807b7e99c8c6c570e
++   entry .Fraction   a proportion in `[0, 1]`, clamped; see `ultimatum.Tui.Fraction`
+
+@ 0 2 0 04316e22d0c35b4f15a69539b10e97f4
++         companion's constructors, default design and reading extensions. Its page under
++         `ultimatum.Tui` has the full account.
+
+@ 0 1 0 0956ac212a460f21021cddc76e620a40
++   entry .Countdown   time left, clamped at zero; see `ultimatum.Tui.Countdown`
+
+@ 0 1 0 0c2b0c103680fc161102d8de2455cd1a
++         `ultimatum.Tui` has the full account.

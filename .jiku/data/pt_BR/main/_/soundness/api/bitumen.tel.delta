@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     A biblioteca é dividida em três source sets:
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media` — `detectables.tarDetectable`, que reconhece um arquivo tar pelo número
++       mágico `ustar` de seu primeiro cabeçalho, como o tipo de mídia `application/x-tar`.
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     Tudo, exceto `TarEntryWriter`, é exportado para o guarda-chuva `soundness`. Os três givens da JVM
++     ficam no nível superior (seu sujeito, um tipo de caminho, pertence a outra biblioteca) e são
++     exportados pelo nome, então `import soundness.*` os traz; um programa que importa apenas `bitumen.*`
++     precisa nomeá-los (`import bitumen.tarPathOpenable`), já que uma importação curinga não importa
++     givens. A política de links simbólicos de `archive[Tar]` é a do galilei, escolhida importando
++     `filesystemOptions.preserveSymlinks` ou `filesystemOptions.dereferenceSymlinks` pelo nome.
+
+@ 0 5 0 118431075f268673058819e1ae241339
++         Toda API de leitura precisa de uma `Tactic[Tar.Error]` no escopo; `strategies.throwUnsafely`
++         o lança, e `safely` ou `mitigate` o trata. Uma leitura que consegue se recuperar — um
++         checksum inválido, uma flag de tipo desconhecida, um registro pax malformado — lança o erro
++         em vez de abortar, de modo que uma tática acumulativa coleta cada falha de um arquivo.
++     entry .Reason   por que um arquivo não pôde ser lido ou escrito: um enum de catorze casos
+
+@ 0 15 0 03e47c9b9e54434e05f48314743d1ae4
++           Cada caso está listado na página de `Tar.Error` com seu número e mensagem. Um `Reason` é
++           uma `Clarification`, então se lê como o final da mensagem do erro.
++       entry #number   o número do motivo, de `1` a `14`, que se torna o subnúmero do erro
++     entry .communicable   renderiza cada motivo como sua mensagem
++     entry #reason   por que o arquivo não pôde ser lido ou escrito
++   entry .Compression   um objeto vazio reservado para a camada de compressão; `Tar.Flag` nomeia as compressões
++       O objeto não tem membros. A compressão que envolve um arquivo é declarada com uma
++       `Tar.Flag` (`Gzip`, `Zlib` ou `Deflate`) quando ele é aberto ou criado, e produzida com
++       `Tarfile#gzip`, `#zlib` ou `#deflate`.
++   entry .Flag   a compressão em que um arquivo está embrulhado: `Gzip`, `Zlib` ou `Deflate`
++       O tipo das flags de `path.open[Tar](flags*)`, `data.open[Tar](flags*)` e
++       `path.create[Tar](flags*)`. O tar não tem um magic que identifique sua camada de
++       compressão, então quem chama a declara — `path.open[Tar](Tar.Flag.Gzip)` lê um `.tar.gz` —
++       e um arquivo aberto sem flag é lido como tar simples. Na criação, uma flag faz o builder
++       comprimir o arquivo terminado; veja `TarBuilder` para saber quanto isso custa em
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   um modo de permissões Unix como onze bits nomeados
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   um modo a partir dos seus bits inteiros: `UnixMode.from(493)` é `rwxr-xr-x`
++       Apenas os onze bits nomeados são lidos; o sticky bit e os bits de tipo de arquivo são ignorados.
++   entry #setUid   o bit set-user-id, `04000`
++   entry #setGid   o bit set-group-id, `02000`
++   entry #ownerRead   o proprietário pode ler, `0400`; `true` por padrão
++   entry #ownerWrite   o proprietário pode escrever, `0200`; `true` por padrão
++   entry #ownerExec   o proprietário pode executar, `0100`
++   entry #groupRead   o grupo pode ler, `040`; `true` por padrão
++   entry #groupWrite   o grupo pode escrever, `020`
++   entry #groupExec   o grupo pode executar, `010`
++   entry #otherRead   qualquer um pode ler, `04`; `true` por padrão
++   entry #otherWrite   qualquer um pode escrever, `02`
++   entry #otherExec   qualquer um pode executar, `01`
++   entry #int   o modo como um inteiro: a soma dos seus bits

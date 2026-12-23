@@ -1,82 +1,42 @@
 jiku 2 language
 
-!   baseline  19 files use sorted stdlib collections (2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01)
-!   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 @ 0 2 0 0bb252b38a9408640a132ffb538d23f1
-+   baseline  19개 파일이 정렬된 stdlib 컬렉션을 사용함 (2026-12-15, 기준이 TrieMap을 core-9로 넘겼을 때; TrieMap을 포함하면 2026-12-15에 22개, 2026-12-06에 32개, 2026-10-21에 31개, 2026-09-25에 32개, 2026-08-01에 16개)
-+   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
++   baseline  13개 파일이 정렬된 stdlib 컬렉션을 사용함 (2026-12-21, 기준이 컴파일러 자체의 TreeMap을 더는 세지 않게 되었을 때. 이 TreeMap은 여덟 개 파일이 언급하는 트리 변환기로, 우리의 어떤 컬렉션도 대체할 수 없음; 이를 포함하면 2026-12-21에 21개, 2026-12-15에 19개, 기준이 TrieMap을 core-9로 넘겼을 때; TrieMap을 포함하면 2026-12-15에 22개, 2026-12-06에 32개, 2026-10-21에 31개, 2026-09-25에 32개, 2026-08-01에 16개). 13개 가운데 다섯 개는 가장 가까운 키나 키의 범위가, 하나는 가장 오래된 항목이 필요하고, 나머지는 순서대로 된 키만 필요함
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
 
-@ 0 6 0 1f76064c6d88b3f817124db741ab67b5
-+   needs core-7
-+   needs core-8
-+   needs core-9
-+   needs core-10
-+   baseline  193개 파일이 scala.collection을 임포트하고, 51개가 java.util 컬렉션을 언급함 (2026-12-15, Java 컬렉션이 기준에 포함되었을 때; scala.collection만 보면 2026-12-06에 232개, 그중 가변 116개; 2026-10-21에 239개와 115개; 2026-09-25에 228개와 106개; 2026-08-01에 219개와 170개)
-+   criterion  lib/proscenium 밖에서는 경계를 제외하고 어떤 파일도 scala.collection을 임포트하거나 java.util 컬렉션을 언급하지 않음: python3 etc/check-escape-count.py --totals가 collectionImport를 경계 파일의 개수로 보고하며, 각 파일에는 그것이 서비스하는 외부 API가 태그로 붙음
+@ 0 2 0 1ae0d1a990a6e6520b02c9a5657764b0
++   baseline  lib 코어에 while 루프 1921개, readUnchecked 1014개, charAt 524개 (2026-12-23; 2026-12-06에 1727, 993, 524; 2026-10-21에 1669, 993, 514, #2274가 동결된 Array를 유일한 불변 배열로 만든 뒤; 2026-09-25에 1606, 476, 507)
++   criterion  어떤 컬렉션도 부분적인 인덱스 apply를 노출하지 않음 (issue #1666); 남은 모든 while은 doc/standards/loops.md가 허가하는 형태이며, 그 불변식을 밝히는 주석이 달려 있음
 
-% 3 1 0 0f918fcdac5e02a70e9cf8c95378cc9f
-
-% 4 1 0 017954083e830f681a54c062181b2cbd
-
-% 5 1 0 06e2a1f2ad97be9b1ce584eed924ace8
-
-% 6 1 0 067388338f4509820281976da9cbc826
-
-!   baseline  Sequence is an opaque alias of scala.collection.immutable.Vector; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder, and 34 name Vector (2026-12-15)
-!   criterion  Sequence is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
-@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
-+   baseline  Sequence는 scala.collection.immutable.Vector의 불투명 별칭임; proscenium 밖의 153개 파일이 ArrayBuffer, ListBuffer, ArrayList, VectorBuilder를 사용하고, 34개가 Vector를 언급함 (2026-12-15)
+@ 0 2 0 1cbebdc81f4626cc19c60b060ffd0c60
++   baseline  Sequence는 proscenium 자체의 완화된 기수(relaxed-radix) 벡터이고, Buffer는 그 배타적 가변 형태로, 상수 시간에 동결되고 해동됨; proscenium 밖의 92개 파일이 ArrayBuffer, ListBuffer, ArrayList, VectorBuilder를 사용함 (2026-12-23; 2026-12-21에 152개, Buffer가 버퍼의 쓰임새를 갖추었을 때: 배열로 복사해 내기, 여러 원소를 한 번에 추가하기, 검색, 제자리 정렬, 끝에서 꺼내기, 비워질 때 배열을 유지하기; 2026-12-20에 153개; 2026-12-15에 Sequence는 scala.collection.immutable.Vector의 불투명 별칭이었고, 같은 153개 파일이 있었음)
 +   criterion  Sequence는 proscenium 자체의 완화된 기수(relaxed-radix) 벡터이며, 상수 시간에 동결되는 배타적 가변 형태를 가짐; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l이 경계 파일만 셈
 
-% 2 1 0 0066c2967632ca7d1eb3f8424d3dd912
+@ 0 2 0 1d1947d0701ab2f715654494d97af352
++   baseline  25개 파일이 stdlib나 Java의 큐, 우선순위 큐, 비트 집합, LongMap, 또는 약한 맵이나 정체성을 키로 하는 맵을 사용함 (2026-12-23; 2026-12-21에 28개; 2026-12-15에 27개). 정체성을 키로 하는 테이블은 이미 identityEquality가 주어진 Registry나 Pool이고, LongMap은 그 모양의 Map이므로, IdentityHashMap을 언급하는 두 파일과 LongMap을 언급하는 한 파일은 바꾸기만 하면 됨; proscenium에는 2026-12-21부터 Queue가 있으며, acyclicity, telekinesis의 HTTP/2 머신, scintillate의 리액터가 이를 사용함; 남은 큐는 스레드 사이에 공유되거나, 꺼내는 것뿐 아니라 검색도 되거나, 배타적이지 않은 클래스 안에 있음
++   criterion  proscenium이 큐, 힙, 비트 집합, 약하게 보유하는 테이블을 제공함; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l이 경계 파일만 셈
 
-% 0 1 0 1f7bdcb7f09982a41b66edf4c6de8996
-
-% 1 1 0 1ccbc8eb04272a84160ee8ef40f79e1f
-
-% 2 1 0 13aae2e4d735fdcb1b1cc87d1e194454
-
-% 3 1 0 1bcc7391391d01291d8bd4415a5637c5
-
-!   baseline  27 files use a stdlib or Java queue, deque, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-15)
-!   criterion  proscenium provides each; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
-@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
-+   baseline  27개 파일이 stdlib나 Java의 큐, 양방향 큐, 우선순위 큐, 비트 집합, LongMap, 또는 약한 맵이나 정체성을 키로 하는 맵을 사용함 (2026-12-15)
-+   criterion  proscenium이 각각을 제공함; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l이 경계 파일만 셈
-
-% 2 1 0 0ce958b34e87a55418b0f4296a44db67
-
-% 0 1 0 1f7bdcb7f09982a51b66edf4c6de8997
-
-% 1 1 0 00d5010d2dc65c551e3de3882d460aa8
-
-% 2 1 0 0fa5cfc8e15e32f111adb1949fe00477
-
-% 3 1 0 0112e67539e69c1a05bfe3c06f587a0d
-
-% 1 1 0 188b267cbdfb24a01fa82bcf4cfb6f16
-
-@ 0 1 0 0ddc055a89960e551773f7b658bf5cb9
-+   baseline  38개 파일이 Scala나 Java 라이브러리의 동시성 컬렉션을 사용함; Registry.Shared, Pool.Shared, Register.Shared는 한 셀의 사본 세 개임 (2026-12-15)
+@ 0 1 0 18e38b885be2d204055ea37026093afe
++   baseline  41개 파일이 Scala나 Java 라이브러리의 동시성 컬렉션을 사용함; Registry.Shared, Pool.Shared, Register.Shared는 한 셀의 사본 세 개임 (2026-12-23; 2026-12-15에 38개 파일)
 
 @ 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
 +   criterion  하나의 셀이 어떤 배타적 컬렉션이든 한 번에 한 스레드에 빌려주고, 채널이 블로킹 큐를 대체함; git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
 
-% 2 1 0 173dd3c6ab3cb0f808d59f71587c963b
-
-% 0 1 0 054e78db752af505190406de296e6e33
-
-% 1 1 0 048a45851dfecd0a19e736982b993f4a
-
-% 2 1 0 0bfaed6747375ef5027780afb9b78d69
-
-% 3 1 0 18bda052b10a679f16817c8370e46df7
-
-!   baseline  proscenium's benchmarks cover Map and Set against the stdlib's; List, Chain, Sequence, Ledger and the mutable collections have none (2026-12-15)
-@ 0 1 0 007fbd9caf5835c31aa1884b5354c1a7
-+   baseline  proscenium의 벤치마크는 Map과 Set을 stdlib의 것과 비교함; List, Chain, Sequence, Ledger와 가변 컬렉션에는 벤치마크가 없음 (2026-12-15)
+@ 0 1 0 03beaf2b2ffd6a5418c69a431c159d1a
++   baseline  proscenium의 벤치마크는 Map과 Set을 stdlib의 것과 비교하고, Sequence와 Buffer를 Vector 및 ArrayBuffer와 비교함; List, Chain, Ledger와 그 밖의 가변 컬렉션에는 벤치마크가 없음 (2026-12-20; 2026-12-15에는 Sequence에 벤치마크가 없었음)
 
 @ 0 1 0 11273760a4cec417139c8401ae2f5693
 +   criterion  모든 proscenium 컬렉션에는 사용자가 의존하는 각 연산에 대해 그것이 대체하는 stdlib나 Java 컬렉션과 비교하는 벤치마크가 있고, 커밋마다 기록되며, 어느 것도 실행의 잡음을 넘어서 더 느리지 않음
 
-% 2 1 0 00ff16ca3d37a1450c0f912817ac9e89
+@ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
++   baseline  untrackedCaptures 사용처 351개 (2026-12-23; 351 on 2026-12-06; 2026-10-21에 385개; 2026-10-08에 484개; 2026-10-07에 507개; 2026-09-25에 468개; 2026-08-01에 288개)
+
+@ 0 1 0 15aa06deb8b7f5b91751416cfbf6bd78
++   baseline  caps.unsafe 사용처 총 802개: unsafeAssumeSeparate 97개, unsafeAssumePure 318개, unsafeErasedValue 36개, untrackedCaptures 351개; 태그 없는 것 0개 (2026-12-23; 864 on 2026-12-06; 2026-10-21에 928개; 2026-10-07에 1485개; 2026-09-25에 1436개; 2026-08-01에 929개)
+
+@ 0 2 0 04b694e3a925306a152b963eaccd76f5
++   baseline  31개 모듈이 #2202 이후 모든 모듈의 기본값인 settings.sep보다 약한 설정을 택함: 테스트 스위트 19개와 벤치마크 모듈 12개이며, 30개는 일반 옵션, 1개는 settings.cc, 각각 사유 주석이 있음 (2026-12-23; 2026-10-21에 447개 중 12개, 11개는 일반 옵션, 1개는 settings.cc; 2026-10-07에 464개 중 81개; 2026-09-25에 424개 중 87개)
++   criterion  build.mill의 어떤 컴포넌트도 settings.sep보다 약한 설정으로 컴파일되지 않음
+
+@ 0 1 0 189d59a6036babb6022759e790b8ff47
++   criterion  집계가 릴리스마다 기록되고, 파일별 게이트 하나가 check-while-count.py와 check-escape-count.py를 대체함

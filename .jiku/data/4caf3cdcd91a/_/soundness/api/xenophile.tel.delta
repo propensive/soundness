@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0de5fef4fd91576e120621040c80d966
++   entry .seriesDecodable   a `Sequence` read from a JavaScript array, element by element

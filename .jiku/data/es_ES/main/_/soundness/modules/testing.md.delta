@@ -1,12 +1,19 @@
 jiku 2 language
 
-@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
-+ Funciona mediante un plugin del compilador, y saber más o menos cómo resulta útil cuando se
-+ comporta mal. El plugin se ejecuta después del análisis sintáctico, pero antes de la
-+ comprobación de tipos. Cuando encuentra un bloque `demilitarize` en el código sin tipar,
-+ inicia una compilación *separada* del mismo fichero, con el mismo classpath, pero sin el
-+ plugin, y espera que falle. Se capturan los errores que caen dentro del bloque. En la
-+ compilación principal, se sustituyen por código que construye los valores `Subcompiler.Diagnostic`
-+ correspondientes. La comprobación de tipos ve entonces solo esas construcciones, y nunca el
-+ código erróneo, así que la compilación tiene éxito, siempre que no haya nada incorrecto fuera
-+ de un bloque `demilitarize`.
+@ 0 7 0 072995e57ba8f3350961a62c27dd7c6b
++ La comparación por sí sola solo puede decir *igual* o *distinto*. Por eso, un diff en bruto de
++ dos secuencias notifica un elemento cambiado como una eliminación junto a una inserción sin
++ relación, y se queda ahí. El informe va más allá. Dentro de cada región de diferencias,
++ pregunta si un elemento que se eliminó y un elemento que se añadió son *similares*: un
++ actor con el mismo papel pero otro nombre, o un registro con el mismo
++ identificador y un campo cambiado. Cuando lo son, los dos se muestran como una sola
++ sustitución, desglosada hasta el campo que cambió, y no como dos entradas sin relación que el
++ lector deba emparejar.
+
+@ 0 5 0 1a314be4ce4834040d32ed50cab5fbc8
++ Un error en una fase temprana del compilador puede impedir
++ que se ejecuten fases posteriores, de modo que los errores que habrían venido de esas fases
++ quedan sin capturar en la primera pasada. El plugin vuelve a ejecutar la compilación tantas
++ veces como haga falta, eliminando cada vez más código problemático, hasta llegar a las fases
++ posteriores. Por eso un fichero con varios bloques `demilitarize` compila más despacio de lo
++ que sugiere su tamaño.

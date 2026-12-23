@@ -1,11 +1,9 @@
 jiku 2 language
 
-@ 0 5 0 1258cf8e46fdfe060bed4c7b38219411
-+     `type Chain[+element] = proscenium.Chain[element]` e `val Chain = proscenium.Chain`: a
-+     sequência preguiçosa do próprio Proscenium, encaminhada como um alias e um `val` estável
-+     pelos mesmos motivos de `List`. Os seus `keep` e `skip` preguiçosos ficam no seu objeto
-+     companheiro, e os próprios `keep` e `skip` do guarda-chuva têm uma forma tal que um
-+     recetor `Chain` ainda os alcança.
-
-@ 0 1 0 17447e4263fa7c911ea209dc18befb94
-+     xenophile. Ela expande-se em `Wasm.Invoke.dispose`, que emite o import `[resource-drop]` do
+@ 0 6 0 13b6e073ad3c2ef21b5ea8bd0c5e9bb5
++ entry .define   `xs.define(index, value)`: uma cópia de um contentor com uma posição ou chave definida
++     Por meio da instância de `Definable` do receptor: `xs.define(Sec, 9)` sobre uma
++     `Sequence`, `map.define(key, value)` sobre um `Map`. Ordinais fora do intervalo deixam o
++     contentor inalterado, e uma chave ausente acrescenta uma entrada. Declarado de novo no
++     guarda-chuva porque a sua evidência é uma cláusula `using` inicial dependente. Um `Map` é
++     copiado por inteiro, então definir uma chave de um exige `dysasymptotics.linearEdit`.

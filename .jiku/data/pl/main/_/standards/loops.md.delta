@@ -1,7 +1,28 @@
 jiku 2 language
 
-@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
-+ Do zamrożonej tablicy (`Array[e]^{}`) nigdy się nie zapisuje; edycja jest kopią, a
-+ kształt kopii nazywa edycję. Edycje jednego miejsca, przez `:+`, `+:` i `lead`, są bramkowane
-+ przez `dysasymptotics.linearEdit`, importowane tam, gdzie pojedyncza kopia jest akceptowana; w
-+ pętli należy użyć ostatniego wiersza:
+@ 0 16 0 15c8c96d98e8e65c0ff772163456f402
++ - **przez konstrukcję**: `Array.fill(512)(…)`, `Array.tabulate(8)(…)` i `Data.fill(16)(…)` z
++   długością literałową zwracają `… & Sized[n]`, tak jak `List(a, b)` zwraca `& Populated`;
++   długość będąca `val` lub wyrażeniem nie nadaje marki (tylko stała czasu kompilacji jest
++   dowodem, który makro potrafi odczytać). Marka jest rafinacją typu wartości: instancje
++   kolekcji dla zamrożonej tablicy (`Traversable`, `Encodable`, `Streamable`, `Countable`,
++   `Applicable`, `Terminable` oraz dalej `Postable`, `Servable`, `Transmissible`, `Readable`,
++   `Encodable in Protobuf`) mają instancję `Sized` – zapisaną z marką w `Self`, ponieważ
++   zmienna typowa ograniczona typem przechwytującym nabywa `any.rd` – lecz klasa typów
++   *medium* (`Addressable`, stojąca za `stream`, `Cursor(…)` i `Stream(…)`) nazywa medium, po
++   którym biegnie strumień, a tam marka nie ma znaczenia, więc `Data` przeznaczone na medium
++   nazywa swój typ: `val payload: Data = Data.fill(100)(_.toByte)`. Reguła dla nowego givena
++   `Data is X`: jeśli `Self` występuje tylko w pozycji argumentu, dodaje się obok bliźniaka
++   `sized…` (`[length <: Int] => (Data & Sized[length]) is X`), tak by blok o udowodnionej
++   długości był akceptowany wszędzie tam, gdzie zwykły; jeśli `Self` jest wynikiem lub
++   elementem strumienia (medium), nie dodaje się go;
++ - **przez deklarację**: producent, który ustala układ – 512-bajtowy nagłówek tar, 8-bajtowy
++   nagłówek porcji – deklaruje `Sized[n]` na swoim wyniku i rozlicza to raz, na granicy;
++ - **przez sprawdzenie**: `xs.sized[512]` daje `Optional[xs.type & Sized[512]]`, odpowiednik
+
+@ 0 5 0 089ddbc9147cba1b1ab2e01cfbfd09c8
++ `unsafeAttested` i `readUnchecked` to dwa miejsca, w których ograniczenie nie może podążać za
++ programem. Każde miejsce wywołania ma komentarz, w tym samym wierszu lub w wierszu powyżej,
++ nazywający konstrukcję, która dowodzi ograniczenia – „`n = min(a.length, b.length)`,
++ sprawdzone w :117”. Komentarz jest dowodem, a zapadka odrzuca `unsafeAttested` bez niego. Należy
++ przedkładać postać blokową, `xs.unsafeAttested(i): i => …`, aby zasięg poświadczenia był widoczny.

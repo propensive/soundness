@@ -1,0 +1,194 @@
+jiku 2 language
+
+@ 0 1 0 115a436d51de90071f9d24993849e3a1
++ ### Sequence yang ditulis di tempat
+
+@ 0 3 0 0a76a49c34f691e31458b9a7e0f18f23
++ Sebuah `Sequence` bersifat imutabel, dan yang dibuat melalui banyak perubahan lebih baik diisi di
++ tempat. Bentuk mutabel dari `Sequence` adalah `Buffer`. `Sequence.build` meminjamkan satu kepada
++ sebuah blok, dan mengembalikan `Sequence` biasa ketika blok itu berakhir:
+
+% 2 1 0 18e4f0e1048741810a5571cd0f2985fa
+
+% 3 1 0 1f3a643bcc4bc6fa072d14d565ee3577
+
+% 4 1 0 1ab94cc11947015d195c06684f3d4c1c
+
+% 0 1 0 0a738a63a917e967093023e708cc971a
+
+% 0 1 0 0be69ad4b3da15b71035ce359bd0cc08
+
+% 0 1 0 1af2d90df0ca7098104fcb5dab76db19
+
+% 0 1 0 14a5cd8b785ea75c077555b06f1a7028
+
+% 0 1 0 0152006e5b21163b106b10a663546e00
+
+% 0 1 0 0f5078f62521a8b0037f400d97c80d28
+
+% 1 1 0 179029a9e0e90efb17593579b0f26744
+
+@ 0 5 0 05ad2a0470bc44820ebfaf503fdcf8de
++ Sebuah `Buffer` menambah dan menghapus di kedua ujungnya, dan menulis di posisi mana pun, tanpa
++ menyalin: `add` dan `pull` bekerja di akhir, `prepend` di awal, `insert` dan `remove` di mana
++ saja, dan `truncate` serta `clear` memendekkannya. Ia dibaca dengan `size`, dengan `each`, dan
++ dengan `at`, yang menerima sebuah ordinal dan memberikan `Optional`, karena tidak ada yang
++ mengikat sebuah posisi pada buffer yang mungkin menyusut.
+
+@ 0 5 0 10b97d2c66f2ce9f08685ca27ae8d0d8
++ Sebuah `Buffer` melakukan apa yang biasa dilakukan dengan buffer yang dapat tumbuh. `extend`
++ menambahkan seluruh `Sequence`, atau satu rentang dari sebuah array, sekaligus. `has` menyatakan
++ apakah ia memuat sebuah elemen, `where` memberikan tempat elemen pertama yang memenuhi sebuah
++ predikat, `seek` memberikan elemen itu, dan `last` elemen terakhirnya, masing-masing sebagai
++ `Optional` bila mungkin tidak ada. `sort()` dan `order` menyusun ulang buffer di tempatnya, dengan
++ algoritme pengurutan dalam cakupan, dan tidak mengembalikan apa pun:
+
+% 2 1 0 08b08f0555cc6a870557230bf4d60126
+
+% 3 1 0 0ad5ee3a8e749c5d1e13a6410a558235
+
+% 4 1 0 12d8e0d122ef535108baf48a1d07f155
+
+% 0 1 0 14ac2fc932cf207717facc07ca731df9
+
+% 0 1 0 037c559260991d991c577a0e8f9dae4b
+
+% 0 1 0 0eb7c1ae4a95fd8b1b93569bf3fb1a37
+
+% 0 1 0 10c9c9aad7eaf6d9186626c7c4e170ed
+
+% 0 1 0 0f21fb3182ae62c316f1ccc1e0468b95
+
+% 0 1 0 137f3e64f64db25c0b7d6a9f0952b386
+
+% 0 1 0 1c4ab4cb703f31cb1693f907430368f2
+
+% 1 1 0 0a561eda4bc273a70775616cf4257dbe
+
+@ 0 4 0 13516b3770e4754b13edffa1643d568e
++ `array()` memberikan elemen-elemennya sebagai array baru, dan `copy` menuliskannya ke dalam array
++ yang sudah ada. Buffer yang dikosongkan dengan `clear` mempertahankan array-array yang telah
++ diisinya, dan mengisinya lagi, sehingga buffer yang dipakai berulang-ulang, seperti buffer yang
++ disimpan di antara baris-baris sebuah tabel, tidak membuat array lebih banyak daripada yang
++ dibutuhkannya pertama kali.
+
+@ 0 5 0 04e29060dff68fe41512c101884708ae
++ Sebuah `Buffer` juga dapat dibuat tersendiri, dan disimpan selama diperlukan. Ia dipegang secara
++ *eksklusif*: hanya satu referensi yang boleh menulis kepadanya, dan hal itu diperiksa kompiler,
++ sebagaimana dijelaskan [mutasi yang diperiksa](../../philosophy/checked-mutation.md).
++ `Sequence.freeze` mengonsumsi referensi itu dan memberikan `Sequence`-nya, sehingga tidak ada lagi
++ yang tersisa yang dapat mengubahnya; waktunya sama berapa pun ukurannya, karena pohon milik buffer
++ langsung menjadi sequence itu:
+
+% 2 1 0 1f5452d1e6b9dce907832c0a51734c5f
+
+% 3 1 0 087ed63ce4e339dc1bf7851f59e1456d
+
+% 4 1 0 0c195e7453bb1aea0dea8fa0dbab2160
+
+% 0 1 0 19e3c895a3cdee430478b019885342cd
+
+% 0 1 0 16765461db43d0161c4ff5f5feaaec35
+
+% 0 1 0 015dde44f6d1e73e1b15bd000bfab6ad
+
+% 0 1 0 08be2340cc37afc1112361bf71097b75
+
+% 0 1 0 0bcada82a524bac00c77286a0e181b76
+
+% 0 1 0 19d2e5d93efcdc6e05fb1e1771fc2e99
+
+% 0 1 0 1cd2cc5fafea76a3026cb7079b4ddbf1
+
+% 0 1 0 14003e97a4fc599b1c3b6fc2047c326f
+
+% 1 1 0 1e964f16838735c11dd0e072c47c433a
+
+@ 0 5 0 0801f43989f5091808b888efb4f617f2
++ `snapshot` memberikan elemen-elemen sebagaimana adanya saat itu, juga dalam waktu konstan, dan
++ buffer boleh terus berubah sesudahnya tanpa terlihat oleh snapshot itu. `Sequence.thaw` bekerja ke
++ arah sebaliknya, dan memberikan `Buffer` yang berawal dengan elemen-elemen sebuah `Sequence`, yang
++ dibiarkan seperti semula. Tak satu pun dari ketiganya menyalin elemen: kedua bentuk itu berbagi
++ satu pohon, dan sebagian darinya baru disalin ketika buffer pertama kali menulis ke bagian itu.
+
+@ 0 9 0 0dbca7ba10575be702e041d843eaabf3
++ Sebuah `Sequence` berisi `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte`, atau `Boolean`
++ menyimpan elemen-elemennya tanpa boxing, dalam array bertipe itu, bila dibuat di tempat tipe
++ elemennya diketahui: `Sequence(1, 2, 3)`, `Sequence.build[Double]`, dan hasil sebuah `map` ke
++ `Int` semuanya demikian. Tidak ada yang perlu ditulis untuk itu, dan sequence semacam itu sama
++ dengan sequence yang menyimpan angka-angka yang sama dalam bentuk boxed. Ia memakai seperempat
++ memori untuk `Int`, dan elemen yang dibaca atau ditulis di tempat tipenya diketahui tidak pernah
++ di-boxing. Kode yang mengenal elemen-elemennya hanya sebagai parameter tipe tetap dapat membaca
++ sequence semacam itu, dan membayar satu box setiap kali melakukannya.
++ Sequence tetap dapat diperlebar, karena `Sequence[Int]` adalah `Sequence[Any]`, dan mempertahankan
++ apa yang dimilikinya tanpa boxing ketika nilai bertipe lain ditambahkan kepadanya.
+
+@ 0 2 0 0f181b7bc43209fd09944c8482853558
++ Sebuah sequence ditambahi di kedua ujungnya dengan `:+` dan `+:`, dan kedua nama yang sama
++ membongkarnya dalam sebuah pola, yang cocok dengan sequence yang memiliki elemen:
+
+% 2 1 0 0b4942d6e9818ad216085c78550b9a9a
+
+% 3 1 0 0d3b6d641418c59e07a70858cea4a738
+
+% 4 1 0 144283fa4e75216a142414ded1fb9c24
+
+% 0 1 0 09a8f11cd3be83a10e53a48ce7b671df
+
+% 0 1 0 0d3982b81975c38509a3109059956bc2
+
+% 2 1 0 0bc5d00c3b60532b0f2332c9d0edb2ad
+
+% 0 1 0 15abaaec0de0574216514e4297f2bb6e
+
+% 0 1 0 12e0e97ac7306e670a86aafc81a05e2f
+
+% 2 1 0 19e085a877f1e9721c94cd75eb52ea87
+
+% 0 1 0 0f5ec04804bbdfdc1fb0b135b439d90b
+
+% 0 1 0 004ce0c04abf576016d38d79b5c781fe
+
+% 1 1 0 0a88ba05729db4861de4b381b41ab82b
+
+@ 0 1 0 1aff0317f1419916154ad2de5d22a411
++ ### Antrean
+
+@ 0 4 0 031b23b57946aca61d03288fc6b13092
++ Sebuah `Queue` menyimpan elemen menurut urutan kedatangannya: `add` menaruh satu di belakang, dan
++ `take` memberikan yang ada di depan, yang tertua, dan menghapusnya. Seperti `Buffer`, ia mutabel
++ dan dipegang secara eksklusif, dan ia menyimpan `Int` serta tipe primitif lain tanpa boxing bila
++ dibuat di tempat tipe elemennya diketahui.
+
+% 2 1 0 1c2fc3788a05daf4028638700a0dae81
+
+% 3 1 0 0ca88684d792ff8817558b8cbf21ef69
+
+% 4 1 0 1d6c8a1971fb316f1b1c576872f56439
+
+% 0 1 0 162b644fbf0a3c401debca554ea851de
+
+% 0 1 0 0297c07c18bca7990b61e717f9c7842c
+
+% 0 1 0 1eb19e84828cb5dd05b701f8e452ae72
+
+% 0 1 0 0355a230aadc901b166827fc92325ba1
+
+% 0 1 0 08fd7250d2541b630f95ded669fe9eb4
+
+% 0 1 0 1d3c1c20a54a80f20f3bf7292e6afcea
+
+% 0 1 0 03893e9941fc708309e0076b52674f59
+
+% 0 1 0 117fb05a7acd4c7e148cabb7cefeeda3
+
+% 1 1 0 07b66bd12689ee9d0bfad74dd6c98090
+
+@ 0 6 0 0b8be9d7c4f3ee48135bdca226db66eb
++ `head` dan `last` membaca bagian depan dan belakang tanpa mengambilnya, dan bernilai `Unset`
++ ketika antrean kosong; `take` pada antrean kosong adalah galat, sehingga loop yang mengosongkan
++ antrean menanyakan `size`-nya lebih dulu. Antrean sama murahnya dipakai dari ujung yang lain:
++ `prepend` menaruh elemen di depan, untuk diambil berikutnya, dan `pull` mengambil yang terbaru
++ dari belakang. `each` mengunjungi setiap elemen dari depan, `queue(index)` membaca elemen yang
++ berada `index` tempat di belakang bagian depan, dan `clear` mengosongkan antrean, yang
++ mempertahankan array yang dimilikinya.

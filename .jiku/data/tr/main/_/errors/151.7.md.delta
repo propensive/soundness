@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1cd73209c522651e0396b9575eac9689
++ Phalanx'ın `simd` makrosu tarafından, bir imleç ya da akış üzerindeki bir döngü öğelerinin
++ hepsinin birden orada olmasını gerektirdiğinde derleme zamanında bildirilir.

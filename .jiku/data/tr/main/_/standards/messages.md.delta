@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 10 0 09e45eb341693e7713d33e4369a4152b
++ column  İfade
++ column  Kullanım
++ column  Örnek
++ row  *is not a valid X*  X olarak ayrıştırılamayan bir değer  `the value $value is not a valid ISO 8601 repeating interval`
++ row  *is not a known X*  ayrıştırılan ama kümede bulunmayan bir değer
++ row  *could not* + fiil  ortamda (ağ, dosya sistemi, süreç) başarısız olan bir işlem  `could not list the releases of $repository`
++ row  *cannot* + fiil  kütüphanenin yapısı gereği reddettiği bir istek  `a command cannot end with an escape character`
++ row  *has no X*  eksik bir parça  `the JAR has no manifest`
++ row  *already has X*  çakışan bir parça
++ row  *must*  yalnızca okurun girdisini değiştirerek karşılayabileceği bir kural  `a hexadecimal value must have an even number of digits`
+
+@ 0 13 0 1bbb5ef2e42ab185190902507fa1ac20
++ - İşlenmiş biçimini değil, türlü değeri yerleştirin: `m"…${path.show}…"` değil, `m"…$path…"`.
++   Bir yolun düz yazıda nasıl okunacağına `Path` örneği karar verir ve yollarla ilgili her ileti
++   bu konuda uyuşur.
++ - İletilerde görünen bir türe, companion nesnesinde, genellikle `Textualizable` ya da `Showable`
++   örneğinden türetilen bir `Communicable` örneği verin; çağrı noktasında elle
++   işlemeyin.
++ - Boş ya da dolgulu olabilecek metin `Text` örneği tarafından tırnak içine alınır (`“ ”`); böylece
++   olmayan ya da yalnızca boşluktan oluşan bir değer görünür olur; içine yerleştirilen bir `Text`
++   çevresine asla kendi tırnak işaretlerinizi eklemeyin.
++ - Bir ileti listesi birleştirilmiş bir dize değil, bir listedir: `List[Message]` her satıra bir tane
++   olmak üzere madde işaretleri olarak işlenir. İletileri virgüllerle `join` etmeyin.
++ - Bir makronun bildirdiği derleme zamanı tanıları bolt kodlarını standart önekte taşır
++   (`m"${bolt.label} $message"`); ileti gövdesi bu standarda değişmeden uyar.

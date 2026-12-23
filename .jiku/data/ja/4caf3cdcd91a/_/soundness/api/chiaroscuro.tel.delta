@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 12 0 0173bb5275a1c4a40ab68039428b69c6
++       `decompose` の背後にある型クラスであり、`Harness#capture` とアサーションのマクロが失敗の両側を描画するのに使うものである。
++       その `derived` の given は次の順に解決される。その型に対する `Decomposable.Base`（`Text`、`Int`、`String`、`Decomposition`）。名前付きフィールドの `Product` へのケースクラスの導出。`Sum` への列挙型の導出。`Any` の葉としての `Any`、`AnyRef`、`Matchable`。値の、または `∅` と示される `Unset` の葉の、`Optional` という名前の `Sum` としての `Optional`。そして残りのすべての葉は `Inspectable` を通じる。`Inspectable` 自身の導出は常に成功するので、`Char` は `'a'` と描画され、`Double` はスコープ内の `Decimalizer` によって丸められず、どちらも持たない型は `Inspectable` の印付きの `toString` に落ちる。
++       コンパニオンの `.list`、`.series`、`.frozenArray` はコレクションを要素ごとに分解する。
++       コンパニオンは `derived`、`primitive`、`any`、`Derivation` を `Decomposable2` から、`fallback` を `Decomposable3` から継承する。

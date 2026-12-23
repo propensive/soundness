@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 2 0 1792139847b3954c04d1b387bef079e4
++       lá por um motivo que o seu autor conhece, diz o que fazer a respeito com
++       uma instância de `Solvable` para si próprio, no seu objeto companheiro:
+
+@ 0 4 0 0e31125501574b97187c50cf1a50678c
++       A instância nunca é candidata numa procura pelo próprio tipo, pelo que não muda nada no que
++       é resolvido. Ela é lida apenas por aquilo que explica uma procura que falhou: o catch-all
++       do Frontier, `explainMissingContext`, procura o `Solvable` do que era procurado, e de cada
++       exigência que os seus candidatos deixaram por satisfazer, e começa a sua mensagem com o texto.
+
+@ 0 1 0 03a270f763330a68001b215917348134
++       para calculá-lo, pelo que o given precisa de ser `transparent inline`, e o seu texto um literal

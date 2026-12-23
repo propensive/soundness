@@ -4,7 +4,7 @@ jiku 2 language
 + Her şey `soundness` paketinden gelir. Diller adlarıyla içe aktarılır ve son içe aktarma örneklerin
 + sonuçlarını yazdırmasını sağlar:
 
-% 0 1 0 009d02877e2180e10467193e7cb71082
+% 1 1 0 1390085c3e6236750bce16adc1a51530
 
 @ 0 5 0 19998646a8211fa706cdc0cfeb396fa8
 + Her dil bir çeviriyi saran bir değerdir ve iki harfli koduyla adlandırılır: IANA dil etiketleri
@@ -13,7 +13,7 @@ jiku 2 language
 + aktarılır, çünkü kodların birçoğu başka yerlerde kullanılan sözcüklerdir: İzlandaca `is` kodudur ve
 + başka bir adla içe aktarılır, `import languages.is as icelandic`.
 
-@ 0 1 0 1565409fafae553a0895b25a0f9b426b
+@ 2 1 0 0e69881815146f1a1ea1080748c9f361
 + Çeviriler `|` ile birleştirilir ve tür neyin sağlandığını kaydeder:
 
 @ 0 6 0 007095e9f914ef201c78d697bae51303

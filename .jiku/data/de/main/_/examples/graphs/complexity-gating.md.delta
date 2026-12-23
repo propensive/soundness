@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 08435cb7eb1faca90b5f0f4e1c540db3
++ # Die von einem Knoten Abhängigen
+
+@ 0 3 0 01f52c5877fbfe9d1cba71d4fa49305f
++ Ein `Dag` speichert die Abhängigkeiten jedes Knotens, nicht die von ihm Abhängigen. Um zu finden,
++ was von einem Knoten abhängt, muss jede Kante gelesen werden, und eine so teure Abfrage kompiliert
++ erst, wenn die Kosten anerkannt sind oder der Graph in eine Form gebracht ist, die die Antwort
++ bereithält.
+
+@ 0 2 0 0993bdcad8896e9a0947a785c8b6341e
++   label Oder ein eingefrorener Graph, der beide Richtungen festhält
++   highlight freeze  die Abhängigen sind gespeichert, also wird nichts durchlaufen

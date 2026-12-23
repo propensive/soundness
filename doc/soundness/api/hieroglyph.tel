@@ -48,18 +48,17 @@ detail
     - **normalization and collation** — `Normalization.decompose` gives a text's canonical
       decomposition (NFD), and `CollationTable` orders text by the Unicode Collation Algorithm
       (UTS #10), with `tailor` for the common European tailorings. These are what
-      gossamer's `collations.unicodeCollation` and `Writing` are built on. The collation types
-      are reached as `hieroglyph.CollationTable`, `hieroglyph.CollationRule` and
-      `hieroglyph.CollationLevel`, which the `soundness` umbrella does not export.
+      gossamer's `collations.unicodeCollation` and `Writing` are built on. A rule's level
+      is reached as `hieroglyph.CollationLevel`, which the `soundness` umbrella does not export.
 
     The library is one source set, `hieroglyph.core`, which compiles for the JVM and Scala
     Native. The Unicode data it needs (`UnicodeData.txt`, `EastAsianWidth.txt`,
     `GraphemeBreakProperty.txt`, `emoji-data.txt`, `IndicConjunctBreak.txt` and `allkeys.txt`,
     all version 16.0.0) is read from the classpath under `/hieroglyph/` when first used; on the
     JVM, a table missing from the classpath is fetched from unicode.org, while on Scala Native
-    the tables must be embedded in the binary and a missing one is simply absent.
+    the tables must be embedded in the binary and a missing one is a panic when it is first used.
 
-    Everything is exported to the `soundness` umbrella except the collation types, and the
+    Everything is exported to the `soundness` umbrella except `CollationLevel`, and the
     five choice packages — `charsets`, `codepages`, `textSanitizers`, `textMetrics` and
     `communication` — merge with the umbrella's own packages of those names. Since
     `import soundness.*` imports no givens, a program names the encoding, sanitizer and metric
@@ -101,8 +100,7 @@ entry .Encoding   a named character encoding the platform supports, from which a
       asked for by, and `#charset` is the `java.nio.charset.Charset` behind it, resolved once.
 
       An encoding renders as text as its name (`.textualizable`), and as a message the same
-      way (`.communicable`); its `toString` is the source which would make it,
-      `enc"UTF-8"`.
+      way (`.communicable`).
   refer hieroglyph.enc
   refer hieroglyph.Charset
   refer hieroglyph.Codepage
@@ -394,7 +392,7 @@ entry .Measurable   how wide a character or a text is in columns of a monospaced
 
       No metric is in scope by default: one is imported by name from the `textMetrics`
       package, since the choice is also one of cost. Under `uniformMetric` a text's width is
-      its length, in constant time; under `eastAsianScriptsMetric` or
+      its length, with no table consulted; under `eastAsianScriptsMetric` or
       `wideCharacterWidthMetric` every character is looked up and summed.
 
       ```scala
@@ -749,7 +747,7 @@ entry .enc   the `enc"…"` interpolator: an encoding by name, checked as the co
     ```
 
     The interpolator takes no `$`-substitutions: the name must be a literal, since it is
-    checked at compile time. The compile-time check consults the compiler's JVM, so an
+    checked at compiletime. The compiletime check consults the compiler's JVM, so an
     encoding present there and absent at runtime fails when the encoding's `charset` is first
     resolved.
 
@@ -855,8 +853,7 @@ entry .CollationTable   the Unicode Collation Algorithm (UTS #10): sort keys and
       root.compare(t"ó", t"oz") < 0         // true: in the root, ó is an accented o
       ```
 
-      The table is not exported to the `soundness` umbrella: it is reached as
-      `hieroglyph.CollationTable`, and most programs meet it through gossamer's
+      Most programs meet the table through gossamer's
       `collations.unicodeCollation`, which sorts `Text` with `.root`. Loading `.root` parses
       `allkeys.txt` from the classpath (`/hieroglyph/allkeys.txt`, or unicode.org on the JVM
       if it is absent) on first use, which takes a moment; the table is then shared.
@@ -889,8 +886,7 @@ entry .CollationRule   one tailoring: a target sorts immediately after a base, d
       `CollationRule(base, target, level)`: in the tailored table, `target` sorts just after
       `base`, with the difference counted at `level` — `Primary` for a distinct letter, as
       Polish `ó` is from `o`; `Secondary` for an accent; `Tertiary` for a case variant. Rules
-      are applied in order by `CollationTable#tailor`. Not exported to the `soundness`
-      umbrella: `hieroglyph.CollationRule`.
+      are applied in order by `CollationTable#tailor`.
   refer hieroglyph.CollationTable
   refer hieroglyph.CollationLevel
   entry #base   the text, already in the table, after which the target sorts

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 3 0 149072f524c230310ba45a2ab1f8dc5f
++ Uma tabela registra, para cada uma das 149 bibliotecas, para quais plataformas ela é construída e
++ o motivo de cada exclusão. O build regenera a tabela e falha se ela mudou, de modo que o suporte a
++ uma plataforma não pode ser perdido sem que se perceba.
+
+@ 0 7 0 170a869e1f89914201391be10c3c0590
++ column  Alvo
++ column  Hoje
++ row  JVM  todas as bibliotecas
++ row  JavaScript  106 bibliotecas
++ row  Native  116 bibliotecas
++ row  WebAssembly  sete backends no modelo de componentes: o ambiente, os relógios, a aleatoriedade, os fluxos padrão, os arquivos, HTTP e sockets TCP
++ row  Android  as aplicações são compiladas, empacotadas e assinadas sem o Android SDK, mas ainda não como parte de todo build

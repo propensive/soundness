@@ -1,8 +1,23 @@
 jiku 2 language
 
-@ 0 6 0 02a8fa5d708fc27e0cfc694269994149
-+ Superlunary는 원격 프로세스에 대한 호출을 마셜링하고 결과를 다시 읽습니다. 호출을 직렬화하거나,
-+ 결과를 역직렬화하거나, 그 밖에 전송하는 과정에서 실패하면 이 오류가 발생합니다. 메시지는
-+ `failed to perform a remote operation because $reason`이며, 리그가 자체 세부 정보를 가지고 있으면 그
-+ 뒤에 콜론과 그 세부 정보가 이어집니다. 곧 프로세스를 시작할 수 없었던 이유이거나, 프로세스가
-+ 실패하기 전에 쓴 내용입니다.
+% 0 1 0 1bebe4667ec94ff5129135fc2c0bff98
+
+@ 0 1 0 0a26424f3b48aa79156d3920417a05d6
++ 스테이징된 코드를 컴파일하거나 패키징하거나 리그가 실행하는 곳에 놓을 수 없었습니다.
+
+@ 0 1 0 1fe29d03bbeb48870428f1a193602635
++ **예시.** `↯/s.121.1.4 failed to perform a remote operation because the staged code could not be built or deployed`
+
+@ 0 1 0 0c343b2a989c37f7102637e3957549fd
++ **해결 방법.** 메시지 뒤에 세부 사항이 있으면 읽으십시오. 어느 단계가 실패했는지 알려 줍니다.
+
+% 0 1 0 0408772fb016aeeb12374527d8297230
+
+@ 0 1 0 0e3fc3f03e54437a19c87374c6783034
++ 스테이징된 코드는 빌드되었지만, 그것을 실행하는 프로세스를 시작할 수 없었거나 프로세스가 완료되지 않았습니다.
+
+@ 0 1 0 191e4cdb4f49210d04e05dc0cafb9620
++ **예시.** `↯/s.121.1.5 failed to perform a remote operation because the staged code could not be invoked`
+
+@ 0 1 0 14ab7341bf8cc37d16a6337a84024eef
++ **해결 방법.** 메시지 뒤의 세부 사항을 읽으십시오. 프로세스가 실패하기 전에 쓴 내용이 담겨 있습니다.

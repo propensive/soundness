@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 192dc1d682b366c018175a83e4486566
++ **La cancelación llega a todo el subárbol.** Cancelar un ámbito cancela sus hijas, que cancelan las
++ suyas. No hay ningún conjunto de referencias a hilos que mantener ni posibilidad de olvidarse de
++ una, porque el árbol de propiedad ya existe.

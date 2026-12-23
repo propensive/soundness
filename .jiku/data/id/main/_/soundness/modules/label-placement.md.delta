@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 05a6dc26fc01916a079b6edc622293fd
++ The placement engine memutuskan ke mana setiap potong teks diletakkan. Ia menerima setiap label beserta
++ ukurannya yang telah diukur, titik yang digambarkannya, dan sisi-sisi tempat ia boleh berada,
++ bersama segala hal lain di halaman yang tidak boleh ditutupi teks, lalu menemukan posisi untuk
++ masing-masing. [Grafik](charts.md) memakainya untuk label-labelnya. Sebuah peta akan memakainya
++ untuk nama-nama tempatnya.
+
+@ 0 4 0 1c328a9adc919b591f493b8e11d38926
++ Kode yang membangun sebuah gambar mengetahui apa yang dikatakan setiap label dan apa yang
++ digambarkannya, tetapi tidak mengetahui di mana label-label lain akan berakhir, sehingga ia tidak
++ dapat menghindarinya. The engine menyelesaikan hal ini dengan menjalankan kode yang membangun
++ gambar itu dua kali. Eksekusi pertama mendeskripsikan label-label. Mesinnya menata mereka.
++ Eksekusi kedua membangun gambar dengan jawaban-jawabannya.

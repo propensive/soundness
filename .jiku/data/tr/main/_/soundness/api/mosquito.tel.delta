@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 10 0 117691451c0bc2fb02964d32de5f5976
++     - `Vector` — oluşturma, eleman erişimi, `map`, `norm`, `unitary`, `dot`, `cross` (üç
++       ve yedi boyutta) ve `+`, `-`, tekli `-`, bir skalerle ya da aynı boyuttaki bir vektörle
++       eleman eleman `*` ve `/` aritmetiği.
++     - `Matrix` — satır satır oluşturma, `identity`, `zero`, eleman, satır ve sütun
++       erişimi, `transpose`, `submatrix`, `+`, `-`, tekli `-`, bir skalerle `*` ve `/`
++       aritmetiği, matris ve matris-vektör çarpımları, `rank`, `frobeniusNorm` ve kare matris için
++       `determinant`, `trace`, `minor`, `cofactor`, `adjugate`, `inverse`, `solve`
++       ve (`Double` elemanlar için) `eigenvalues`.
++     - `Affine` — SVG ve PDF'in altı sayılık sırasında, 3×3 matris olarak bir 2B afin dönüşüm;
++       `transform` ve `andThen` ile.
+
+@ 0 2 0 178aa7514590694a1b59a7f1d0f555d9
++       İki vektör, elemanın `Discernible` örneğine göre bileşenleri eşitse eşittir;
++       vektörün kendi örneği de ondan kurulur.
+
+@ 0 2 0 0b9d368e6052748f1f433ca9067d1a06
++       İki matris, elemanın `Discernible` örneğine göre şekilleri ve elemanları eşitse
++       eşittir.
+
+@ 0 4 0 1696469ceb4dcb511d882a3cb2171ca3
++       ve sütun vektörleri üzerinde işler. `transform` onu bir noktaya uygular, `andThen` ise ikisini birleştirir;
++       genel matris çarpımının yirmi yedi çarpması yerine sırasıyla dört ve on iki
++       çarpmayla, eleman aritmetiği satır içine alınarak. Birleştirme sırası, SVG ve PDF
++       kurallarının ayrıştığı tek yerdir; bu yüzden `*` yerine adlandırılmış bir işlemdir.
+
+@ 0 14 0 18442ad587cfddd30285bbeb369832ba
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: altı girdisinden bir dönüşüm
++       Sabit alt satır için elemanın `Zeroic` ve `Unital` örneklerini ve bir `ClassTag` gerektirir.
++       `Matrix` oluşturucularının aksine inline değildir; böylece sonucu çağrı noktasında
++       bir `Affine` olarak görülür.
++   entry .identity   `Affine.identity[Double]`: birim dönüşüm
++   entry .a   ilk girdi: x ölçeği
++   entry .b   ikinci girdi: y eğikliği
++   entry .c   üçüncü girdi: x eğikliği
++   entry .d   dördüncü girdi: y ölçeği
++   entry .e   beşinci girdi: x ötelemesi
++   entry .f   altıncı girdi: y ötelemesi
++   entry .transform   `affine.transform(x, y)`: `(a·x + c·y + e, b·x + d·y + f)` noktası
++       Inline'dır; elemanın kendi türünde `Multiplicable` ve `Addable` örneklerini gerektirir; bir
++       `Affine[Double]` bir noktayı dört `dmul` ve dört `dadd` ile dönüştürür. Adıyla içe aktarılır:

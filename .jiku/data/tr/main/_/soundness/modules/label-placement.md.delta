@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 05a6dc26fc01916a079b6edc622293fd
++ The placement engine, her metin parçasının nereye gideceğine karar verir. Her etiketi ölçülmüş boyutuyla,
++ betimlediği noktayla ve üzerinde durabileceği kenarlarla, sayfada metnin örtmemesi gereken
++ diğer her şeyle birlikte alır ve her biri için bir konum bulur. [Grafikler](charts.md) bunu
++ etiketleri için kullanır. Bir harita da yer adları için kullanırdı.
+
+@ 0 4 0 1c328a9adc919b591f493b8e11d38926
++ Bir resmi oluşturan kod, her etiketin ne söylediğini ve neyi betimlediğini bilir, ancak diğer
++ etiketlerin nereye düşeceğini bilmez ve bu yüzden onlardan kaçınamaz. The engine bunu, resmi
++ oluşturan kodu iki kez çalıştırarak çözer. İlk çalıştırma etiketleri betimler. Motor onları
++ düzenler. İkinci çalıştırma resmi bu yanıtlarla oluşturur.

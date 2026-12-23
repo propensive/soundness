@@ -8,7 +8,7 @@ jiku 2 language
 +     담은 언어의 `Locale`이 필요하며, 필요한 언어가 빠진 번역 집합은 그 언어를 고른 단 한 명의 사용자
 +     앞에서 런타임 대체 동작으로 드러나는 대신 컴파일 오류가 됩니다.
 
-% 0 1 0 08726bd2ae0e5f3e08574bc0ba5db2f9
+% 1 1 0 138a45a717c3f97f072454b59d6aad1f
 
 @ 0 5 0 1c91e3f68e70302a0d8cc6347487158a
 +     `Locale`은 보통 헤더나 설정에서 런타임에 들어옵니다. 언어 코드는 프로그램이 지원하는 언어가
@@ -24,9 +24,9 @@ jiku 2 language
 +     `soundness.collationComparable`과 함께 이름으로
 +     임포트합니다(`import soundness.localeCollation`).
 
-% 0 1 0 0ee57cc65a7cec3817e2e6c55500f64a
+% 1 1 0 02e85c9bd33e593f16f7ab202f48d983
 
-% 0 1 0 06f964e808b58a5e17c9788e4e53bbff
+% 1 1 0 0925e16f63a0d6c11bfde34e66717aef
 
 @ 0 4 0 0bda720f44002ac10261909b85e1a319
 +       `Language`는 `languages`에 있는 각 언어의 타입입니다. 각 언어에는 두 글자 `#code`와 영어로 된
@@ -42,7 +42,7 @@ jiku 2 language
 +       `Language(code, name)`을 확장하는 객체이며, 그 곁에 그 언어를 나타낼 같은 이름의 타입을
 +       둡니다.
 
-@ 0 1 0 0af65d541813abbf1f587386d6b12a18
+@ 1 1 0 0119e695bf2ff7b419fe017bf5253c71
 
 @ 0 8 0 0ace32adc6e8cf7410738cb43621504b
 +   entry #code   `t"fr"` 같은 언어의 ISO 639-1 코드
@@ -87,7 +87,7 @@ jiku 2 language
 +       있습니다. 언어는 자기 인스턴스와 함께 만들어지며, `localeCollation`은 스코프 안의 `Locale`이
 +       가진 언어의 콜레이션을 제공합니다.
 
-@ 0 2 0 031fffee4730c1831b7ee7aacdf748e4
+@ 1 2 0 0ffe88546b529eff08944eacdc4d3235
 +   entry .apply   콜레이션으로 만드는, 한 언어의 정렬 순서
 +   entry .root   고유한 정렬 순서가 없는 언어를 위한, 루트 콜레이션의 정렬 순서
 

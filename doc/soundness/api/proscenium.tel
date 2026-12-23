@@ -16,10 +16,11 @@ detail
     The package has three kinds of content.
 
     **The collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger` and `Array`
-    are *opaque* types which expose none of the stdlib's members. A `Sequence` is the
-    standard library's `Vector` underneath and an `Array` a JVM array, which cost nothing to
-    wrap; a `List` is a linked list of Proscenium's own cells, and a `Set`, a `Map` and a
-    `Ledger` are tables of its own. `Chain` is a lazy
+    are *opaque* types which expose none of the stdlib's members. An `Array` is a JVM
+    array underneath, which costs nothing to wrap; a `Sequence` is a tree of Proscenium's own;
+    a `List` is a linked list of Proscenium's own cells; and a `Set`, a `Map` and a
+    `Ledger` are tables of its own. A `Buffer` and a `Queue` are mutable and held
+    exclusively: a sequence which grows in place, and a queue with two ends. `Chain` is a lazy
     sequence of Proscenium's own, whose type says what its unevaluated part retains. Their companions
     hold construction (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), pattern
     support, macro lifting, and the greppable `stdlib` bridge; every other operation —
@@ -45,7 +46,7 @@ detail
     stdlib form in either direction: a conversion applies at member selection too and would
     silently restore the whole partial API. Crossing to a stdlib or Java API is written as
     `xs.stdlib` — a greppable marker of every seam, which copies a `List` and is a view of a
-    `Set`, a `Map` or a `Ledger` — and back with the
+    `Sequence`, a `Set`, a `Map` or a `Ledger` — and back with the
     companion's `from` or `.to(List)`. A varargs splice, `f(xs*)`, works on an opaque
     collection directly, through the `Spreadable` givens beside each collection. Do not use
     `stdlib` to dodge a cost gate: `xs.stdlib.length` hides exactly the cost
@@ -421,11 +422,11 @@ entry .::   the extractor for `case head :: tail =>` on the opaque `List`
     entry #_2   the tail, as a `List`
   entry .unapply   `case head :: tail`: the view over a list
 
-entry .Sequence   an immutable indexed sequence, as an opaque alias of the stdlib's `Vector`
+entry .Sequence   an immutable indexed sequence, a tree of Proscenium's own
   detail
       A `Sequence[element]` is cheap to read at any position and to append to, so
       indexing (`at`, `sec`, `ter`) and `size` need no cost acknowledgment, unlike a
-      `List`. It is an opaque alias of `scala.collection.immutable.Vector` with the same
+      `List`. It is a tree of Proscenium's own, and not a standard-library `Vector`, with the same
       design as `List`: members invisible, the vocabulary from the typeclass extensions
       above, construction and the `stdlib` bridge in the companion, and no implicit
       conversion to or from `Vector`.
@@ -451,9 +452,24 @@ entry .Sequence   an immutable indexed sequence, as an opaque alias of the stdli
   entry .from   a sequence copied from any `IterableOnce`
       The way back from the stdlib, and the only one: `Sequence` has no `factory`
       conversion for `.to(Sequence)`.
+  entry .build   `Sequence.build[Int] { buffer => … }`: a sequence of what a block adds to a `Buffer`
+      The block is lent an exclusive `Buffer`, and what it has written comes back as a
+      `Sequence` without being copied.
+  entry .freeze   consumes a `Buffer` and yields its elements as a `Sequence`, without copying
+  entry .thaw   a `Buffer` which begins as a sequence, without copying it
+      The buffer shares the sequence's tree, and copies each part of it only when it first
+      writes there, so the sequence itself never changes.
+  entry .Shape   how a sequence keeps its elements: as references, or unboxed in arrays of a primitive type
+      A contextual value of `apply`, `empty`, `from`, `build` and `map`. One is always found,
+      by the inline given `Shape.shape`: unboxed storage for `Int`, `Long`, `Double`, `Float`,
+      `Short`, `Char`, `Byte` and `Boolean` where the element type is known, and references
+      where it is only a type parameter. A sequence is read the same way whichever it has.
+  entry .unboxed   whether every element is kept in an array of its own primitive type
+  entry .gathering   a stdlib `Factory` which builds a `Sequence`
   entry .unapplySeq   `case Sequence(a, b)`: pattern support
-  entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
-      The greppable bridge to a stdlib or Java API.
+  entry .stdlib   the sequence as a `scala.collection.immutable.IndexedSeq`, a view which copies nothing
+      The greppable bridge to a stdlib or Java API. A use which needs a `Vector` writes
+      `sequence.stdlib.toVector`, which copies.
   entry .sequenceIsSpreadable   lets a sequence be spliced into varargs: `f(sequence*)`
       Subtype-parametric, so a branded `Sequence[a] & Populated` splices too.
   entry .size   the length, constant time: a primitive for `Countable`
@@ -476,13 +492,29 @@ entry .Sequence   an immutable indexed sequence, as an opaque alias of the stdli
   entry .slice   the elements between two `Int` indices: a primitive
   entry .iterator   a stdlib iterator over the sequence: a primitive for `Traversable`
 
-entry .Set   an immutable set, as an opaque alias of the stdlib's `Set`
+entry .Buffer   a mutable sequence which grows in place, held exclusively
+    The mutable form of a `Sequence`: `Buffer[element]()` makes an empty one, `Sequence.build`
+    lends one to a block, and `Sequence.thaw` makes one of a sequence. `add` puts an element
+    at the end and `prepend` at the front; `read(index)` and `buffer(index) = element` read
+    and replace by an `Int` index, and throw outside the range, where `probe(index, absent)`
+    is total; `insert`, `remove`, `pull`, `truncate` and `clear` edit in place. Only an
+    exclusive reference, `Buffer[element]^`, can write. `Sequence.freeze` consumes a buffer
+    and `snapshot()` leaves it usable; both give a `Sequence` without copying the elements.
+
+entry .Queue   a mutable queue with two ends, held exclusively
+    `Queue[element]()` makes an empty one. `add` puts an element at the back and `take()`
+    removes the one at the front; `prepend` puts one at the front and `pull()` removes the
+    one at the back, at the same cost. `take` and `pull` throw `NoSuchElementException` on
+    an empty queue. `queue(index)` reads the element `index` places behind the front, and
+    `probe(index, absent)` is its total form.
+
+entry .Set   an immutable set, a table of Proscenium's own
   detail
       A `Set[element]` holds each element once, with no order, so it cannot be sorted,
       excerpted or indexed: those operations are absent rather than arbitrary. It supports
       membership (`has`), insertion (`:+`), union (`concat`), `intersect` and `except`
       through the typeclass extensions above, and is invariant in its element, like the
-      stdlib's. An opaque alias of `scala.collection.immutable.Set` with the same design as
+      stdlib's. A table of Proscenium's own, and not a standard-library `Set`, with the same design as
       `List`: members invisible, construction and the `stdlib` bridge in the companion, no
       implicit conversion.
 
@@ -502,7 +534,7 @@ entry .Set   an immutable set, as an opaque alias of the stdlib's `Set`
   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
   entry .empty   the empty set, typed: `Set.empty[Int]`
   entry .from   a set built from any `IterableOnce`, duplicates discarded
-  entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+  entry .stdlib   the set as a `scala.collection.immutable.Set`, a view which copies nothing
   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
   entry .size   the number of elements, constant time: a primitive for `Countable`
       The companion's primitive operations are plain methods for the typeclass instances
@@ -516,14 +548,14 @@ entry .Set   an immutable set, as an opaque alias of the stdlib's `Set`
   entry .map   the set of a function's results over the elements: a primitive for `Mappable`
   entry .iterator   a stdlib iterator over the elements: a primitive for `Traversable`
 
-entry .Map   an immutable map from keys to values, as an opaque alias of the stdlib's `Map`
+entry .Map   an immutable map from keys to values, a table of Proscenium's own
   detail
       A `Map[key, value]` pairs keys with values with no promised iteration order (a
       `Ledger` promises insertion order). Through the typeclass extensions above it reads a
       value by key with `at`, as an `Optional` since the key may be absent; tests a key with
       `defines`; adds or replaces with `define`; removes with `omit`; exposes `keys` (a
       `Set`) and `values`; and `map`s its values, keeping its keys, where `remap`
-      transforms entries as pairs. An opaque alias of `scala.collection.immutable.Map`,
+      transforms entries as pairs. A table of Proscenium's own, and not a standard-library `Map`,
       covariant in its value, with construction and the `stdlib` bridge in the companion
       and no implicit conversion.
 
@@ -541,17 +573,17 @@ entry .Map   an immutable map from keys to values, as an opaque alias of the std
   entry .apply   `Map(k1 -> v1, k2 -> v2)`: a map of its pairs; a later pair for a key wins
   entry .empty   the empty map, typed: `Map.empty[Text, Int]`
   entry .from   a map built from any `IterableOnce` of pairs
-  entry .stdlib   the underlying `scala.collection.immutable.Map`, with no copy
+  entry .stdlib   the map as a `scala.collection.immutable.Map`, a view which copies nothing
   entry .factory   `.to(Map)` on a stdlib collection of pairs builds a `Map`
   entry .size   the number of entries, constant time: a primitive for `Countable`
       The companion's primitive operations are plain methods for the typeclass instances
-      above; call-site code uses the extension vocabulary. `.read` mirrors the stdlib's
-      `Option`-returning `get`; the `Optional`-returning `at` is layered above, in the
+      above; call-site code uses the extension vocabulary. `.read` gives `null` for an
+      absent key; the `Optional`-returning `at` is layered above, in the
       libraries which know `vacuous`.
   entry .nil   whether the map is empty: a primitive
   entry .defines   whether a key is present: a primitive for `Applicable`
   entry .at   the value for a key, partial: a primitive
-  entry .read   the value for a key as an `Option`: a primitive, mirroring the stdlib's `get`
+  entry .read   the value for a key, or `null` if it is absent: a primitive
   entry .define   a map with a key set to a value: a primitive for `Definable`
   entry .omit   a map without a key: a primitive for `Omissible`
   entry .keys   the keys, as a `Set`: a primitive
@@ -560,13 +592,13 @@ entry .Map   an immutable map from keys to values, as an opaque alias of the std
   entry .map   the map with a function applied to each value, keys unchanged: a primitive for `Mappable`
   entry .iterator   a stdlib iterator over the entries as pairs: a primitive for `Traversable`
 
-entry .Ledger   an insertion-ordered immutable map, as an opaque alias of `VectorMap`
+entry .Ledger   an insertion-ordered immutable map, a table of Proscenium's own
   detail
       A `Ledger[key, value]` is exactly a `Map` which promises to iterate its entries in
-      the order they were first added, which `Map` deliberately does not. It is backed by
-      `scala.collection.immutable.VectorMap` — insertion-ordered like `ListMap`, but with
-      effectively constant-time lookup and append, since the registries kept in ledgers
-      (dialect member tables, attribute lists, test reports) grow into the hundreds. The
+      the order they were first added, which `Map` deliberately does not. It is a table of
+      Proscenium's own: its entries lie in a row in that order, beside an index of where each
+      key is, so a lookup takes constant time however many entries the ledger holds, and an
+      edit copies the ledger, as it does a `Map`. The
       vocabulary is the `Map`'s: `at`, `defines`, `define`, `omit`, `keys`, `values`,
       `map` over values preserving order. A `Ledger` is not a `Map` and does not convert to
       one.
@@ -583,7 +615,7 @@ entry .Ledger   an insertion-ordered immutable map, as an opaque alias of `Vecto
   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: a ledger of its pairs, in order
   entry .empty   the empty ledger, typed: `Ledger.empty[Text, Int]`
   entry .from   a ledger built from any `IterableOnce` of pairs, in their order
-  entry .stdlib   the underlying `scala.collection.immutable.VectorMap`, with no copy
+  entry .stdlib   the ledger as a `scala.collection.immutable.SeqMap`, a view which copies nothing
   entry .factory   `.to(Ledger)` on a stdlib collection of pairs builds a `Ledger`
   entry .size   the number of entries: a primitive for `Countable`
       The companion's primitive operations are plain methods for the typeclass instances
@@ -591,7 +623,7 @@ entry .Ledger   an insertion-ordered immutable map, as an opaque alias of `Vecto
   entry .nil   whether the ledger is empty: a primitive
   entry .defines   whether a key is present: a primitive
   entry .at   the value for a key, partial: a primitive
-  entry .read   the value for a key as an `Option`: a primitive, mirroring the stdlib's `get`
+  entry .read   the value for a key, or `null` if it is absent: a primitive
   entry .define   a ledger with a key set to a value, keeping its position if present: a primitive
   entry .omit   a ledger without a key: a primitive
   entry .keys   the keys as a `List`, in insertion order: a primitive
@@ -831,7 +863,7 @@ entry .Sized   a proof of length in a value's type: `Array[Byte]^{} & Sized[512]
     declares the brand on its result; and concordance's `sized[n]` checks a value's length
     once and records it, as `occupied` records non-emptiness. A literal ordinal below the
     length is then confined by construction: an `apply` on a `Sized[n]` receiver with a
-    literal ordinal decides the bound at compile time, so the read is total and an
+    literal ordinal decides the bound at compiletime, so the read is total and an
     out-of-range literal is a compile error. The length is a type-level `Int`, so
     `scala.compiletime.ops.int` combines proofs: `Array.concat` of two sized arrays is
     `Sized[left + right]`.
@@ -1027,7 +1059,7 @@ entry .Switchable   says which patterns of a type are constants a `switch` can h
 
 entry .unexported   marks a top-level definition deliberately absent from the `soundness` umbrella
     An annotation for a module, extension method or helper whose simple name would clash
-    with another library's in the umbrella package, or which is a compile-time or internal
+    with another library's in the umbrella package, or which is a compiletime or internal
     helper reached through its own library's import. The export-generating tooling reads
     it and skips the annotated definition.
 

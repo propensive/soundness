@@ -59,7 +59,7 @@ entry .diff   the minimal edit script turning one sequence into another, by Myer
 
     Every edit the algorithm makes holds its element, so the result is a `Diff[element] &
     Retained`: it can be rendered as a `Redraft`, and `kept` reads its edits' values directly.
-    The elements may be of any type.
+    The elements must be `Discernible`, or of any type when the comparison is given.
 
 entry .Diff   an edit script: the insertions, deletions and unchanged elements between two sequences
   detail
@@ -337,11 +337,11 @@ entry .Tract   a run of a diff: either a changed region or a stretch of unchange
     entry #retentions   the `Par`s of the run, in order
 
 entry .Retained   the type-level proof that every edit of a diff carries its element
-    `Retained` is a refinement, `Any { type Retain = true }`, which marks an `Diff.Edit` or a
+    `Retained` is a refinement, `Any { type Retain = true }`, which marks a `Diff.Edit` or a
     `Diff` whose values are known to be present. `diff` and `Redraft#resolve` return a
     `Diff[element] & Retained`; a diff read from the unix format, or built by hand, does
     not. Being a refinement rather than a trait, the mark costs nothing at runtime: an
-    `Diff.Edit[Text] & Retained` is an `Diff.Edit` like any other.
+    `Diff.Edit[Text] & Retained` is a `Diff.Edit` like any other.
 
     Two operations need the proof. `kept` reads an edit's value as a bare element instead of
     an `Optional`, and `Diff.redraft` renders a diff as a `Redraft`, which must reproduce every
@@ -535,7 +535,7 @@ entry .evolve   tracks elements through a series of versions, identifying each a
     present in. An element which disappears and later returns is recognized as the same atom
     where the diffs allow it. The optional `similar` comparison makes each step an aligned
     diff (`Diff#rdiff`), so that a modified element continues its atom rather than starting a
-    new one. The element type needs a `ClassTag`.
+    new one. The element type needs a `ClassTag` and a `Discernible` instance.
 
     ```scala
     import soundness.*

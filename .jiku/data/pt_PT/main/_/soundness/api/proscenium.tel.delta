@@ -1,14 +1,61 @@
 jiku 2 language
 
-@ 0 2 0 1792139847b3954c04d1b387bef079e4
-+       lá por um motivo que o seu autor conhece, diz o que fazer a respeito com
-+       uma instância de `Solvable` para si próprio, no seu objeto companheiro:
+@ 0 15 0 14e51689d8d941de1c3e01014e365ce1
++     **As coleções.** `List`, `Sequence`, `Set`, `Map`, `Ledger` e `Array` são tipos *opacos* que
++     não expõem nenhum dos membros da stdlib. Um `Array` é, por baixo, um array da JVM, que não
++     custa nada para envolver; uma `Sequence` é uma árvore do próprio Proscenium; uma `List` é uma
++     lista ligada de células do próprio Proscenium; e um `Set`, um `Map` e um `Ledger` são tabelas
++     do próprio Proscenium. Um `Buffer` e uma `Queue` são mutáveis e mantidos com exclusividade:
++     uma sequência que cresce no lugar, e uma fila com duas pontas. `Chain` é uma sequência
++     preguiçosa do próprio Proscenium, cujo tipo diz o que a sua parte não avaliada retém. Os seus
++     objetos companheiros contêm a construção (`apply`, `empty`, `from`, `fill`, `tabulate`,
++     `range`), o suporte a padrões, a elevação por macro e a ponte `stdlib`, fácil de encontrar
++     com grep; todas as outras operações — `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` —
++     são extensões guiadas por classes de tipos definidas nas bibliotecas acima (`murmuration`,
++     `denominative`, `concordance`, `rudiments`), alcançadas com `import soundness.*`. Um
++     vocabulário total substitui o parcial: `head` devolve um `Optional`, a menos que o recetor
++     seja comprovadamente `Populated`, e as operações cujo custo desmente o nome (o `size` de uma
++     `List`, o de uma `Chain`) ficam restritas a um import nomeado de `dysasymptotics`.
 
-@ 0 4 0 0e31125501574b97187c50cf1a50678c
-+       A instância nunca é candidata numa procura pelo próprio tipo, pelo que não muda nada no que
-+       é resolvido. Ela é lida apenas por aquilo que explica uma procura que falhou: o catch-all
-+       do Frontier, `explainMissingContext`, procura o `Solvable` do que era procurado, e de cada
-+       exigência que os seus candidatos deixaram por satisfazer, e começa a sua mensagem com o texto.
+@ 0 10 0 12a914a4676f263306279273f9d9d3fb
++     Não existe, deliberadamente, nenhuma conversão implícita entre uma coleção opaca e a sua forma
++     da stdlib, em nenhuma das direções: uma conversão também se aplica na seleção de membros e
++     restauraria silenciosamente toda a API parcial. A passagem para uma API da stdlib ou do Java é
++     escrita como `xs.stdlib` — um marcador de cada costura fácil de encontrar com grep, que copia
++     uma `List` e é uma visão de uma `Sequence`, de um `Set`, de um `Map` ou de um `Ledger` — e a
++     volta com o `from` do objeto companheiro ou com `.to(List)`. Um splice de varargs, `f(xs*)`,
++     funciona diretamente sobre uma coleção opaca, através dos givens `Spreadable` ao lado de cada
++     coleção. Não use `stdlib` para fugir de uma restrição de custo: `xs.stdlib.length` esconde
++     exatamente o custo que `dysasymptotics.linearSize` existe para reconhecer; abra a restrição
++     com um comentário explicando por que o custo é aceitável, ou reestruture o código.
 
-@ 0 1 0 03a270f763330a68001b215917348134
-+       para calculá-lo, pelo que o given precisa de ser `transparent inline`, e o seu texto um literal
+@ 0 1 0 02440c7a83e3a5b1077a65f72d6f9fef
++       O buffer partilha a árvore da sequência, e copia cada parte dela só quando
+
+@ 0 1 0 05f9639fbbaded4c17c40b697f4d10c4
++       Um valor contextual de `apply`, `empty`, `from`, `build` e `map`. Encontra-se sempre um, pelo
+
+@ 0 1 0 1e77bb0bcdce83c01d994bfd40418200
++   entry .unboxed   se cada elemento é guardado num array do seu próprio tipo primitivo
+
+@ 0 1 0 086ef814d673c8e50ddf6ab77edda16e
++     `Buffer[element]^`, pode escrever. `Sequence.freeze` consome um buffer e `snapshot()` deixa-o
+
+@ 0 1 0 06ef785185ed282d1d8c1bb61c170a34
++     numa fila vazia. `queue(index)` lê o elemento que está `index` posições
+
+@ 0 4 0 0033b9f87624f17a1e3b1f51e496be42
++       As operações primitivas do objeto companheiro são métodos simples para as
++       instâncias de classes de tipos acima; o código nos pontos de chamada usa o
++       vocabulário de extensões. `.read` dá `null` para uma chave ausente; o `at`, que
++       devolve `Optional`, fica numa camada acima, nas bibliotecas que conhecem `vacuous`.
+
+@ 0 8 0 0af56dc0ca35177b1022d63c7aecf640
++       Um `Ledger[key, value]` é exatamente um `Map` que promete iterar as suas
++       entradas na ordem em que foram acrescentadas pela primeira vez, o que `Map`
++       deliberadamente não faz. É uma tabela do próprio Proscenium: as suas entradas
++       ficam enfileiradas nessa ordem, ao lado de um índice de onde está cada chave,
++       de modo que uma busca leva tempo constante, quantas entradas o ledger tiver,
++       e uma edição copia o ledger, como copia um `Map`. O vocabulário é o do `Map`:
++       `at`, `defines`, `define`, `omit`, `keys`, `values`, `map` sobre os valores
++       preservando a ordem. Um `Ledger` não é um `Map` e não se converte num.

@@ -1,20 +1,23 @@
 jiku 2 language
 
-@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
-+ Un backend debe conocerse allí donde se escribe su bucle, ya que decide el código que se
-+ genera. Un método que toma un `Simd.Backend` como parámetro `using` no puede transmitir la elección
-+ a un bucle de su cuerpo.
+@ 0 3 0 0be6b12953686e4b04fb50de38ab8841
++ Donde no hay vecino, porque estaría antes del primer elemento del bucle o
++ después del último, el vecino es cero. Así, el primero de los `steps` es la propia primera
++ lectura. La distancia se evalúa una sola vez, antes del bucle, y es la misma para todos los elementos.
 
-@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
-+ Hay dos bucles que `adaptiveSimd` ejecuta normalmente como bucle corriente. Uno es el barrido de
-+ un carril filtrado. Reunir los elementos de un registro que se conservan es una sola
-+ instrucción en algunos procesadores y una imitación lenta de una en otros, y el bucle corriente
-+ es más rápido que la imitación.
-+ Donde un registro tiene 128 bits de ancho, los elementos conservados pueden moverse en
-+ cambio con una permutación buscada según el patrón de los que se conservan, y
-+ `adaptiveSimd` lo hace para el barrido de elementos de 8 o 16 bits, donde es más rápido
-+ que el bucle corriente.
-+ El otro es un bucle que lleva un total acumulado: cada total
-+ depende del anterior, así que construir un registro de ellos requiere varias instrucciones, y
-+ un elemento cada vez es más rápido. `jdkIncubatorVector` usa la Vector API para ambos de todos
-+ modos.
+@ 0 5 0 145a9702c1af2144191ab1ec649f09b0
++ Los bits de cada elemento de un carril de números enteros se desplazan con `<<`, `>>` y `>>>`, como
++ los de un `Int`: hacia arriba; hacia abajo, conservando el signo; y hacia abajo, rellenando con ceros. `rotateLeft` y
++ `rotateRight` los hacen girar: los bits que salen por un extremo vuelven a entrar por el otro, como
++ necesitan los pasos de mezcla de los hashes. El número de posiciones se escribe en el bucle, y es menor
++ que el ancho de un elemento; un byte o un short se rota dentro de su propio ancho.
+
+@ 0 2 0 1e0216a078e220f3049916a144279ec9
++ Una tabla con menos de dieciséis entradas vale cero más allá de su final, y solo se busca con un carril de
++ bytes. La tabla es la misma para todos los elementos.
+
+@ 0 4 0 00d90a430d0f17140d6a86a6f5ab3abd
++ Los arrays de primitivos son `Vectorizable` y `Updatable`. Los cursores y flujos de bytes son solo `Vectorizable`:
++ lo que se ha leído de uno ya no está, así que no hay nada en lo que almacenar, y un bucle
++ que lo intente no compila. La segunda instancia solo se pide donde un bucle almacena, así que a un
++ tipo que solo puede leerse le basta con la primera.

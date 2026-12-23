@@ -3,7 +3,7 @@ tel 1.0
 base typonym
 import soundness
 
-info   type-level lists, sets and maps of literal types, reified to runtime values at compile time
+info   type-level lists, sets and maps of literal types, reified to runtime values at compiletime
 detail
     _Typonym_ carries static data in types and turns it back into values. A macro parameterized by
     a list of names, a set of options or a mapping cannot take them as ordinary parameters, since
@@ -28,11 +28,11 @@ detail
     `reify` is transparent, so its result has the precise type the macro builds; `reifyAs` fixes
     the result type where inference needs the help, and the `Reifiable` typeclass lets a method
     demand a reifiable type parameter as a contextual value. From inside a macro implementation,
-    where the type is held only as a `Type[T]`, the `reify(Type)` overload gives the reification
-    as an `Expr`.
+    where the type is held only as a `Lucid[T]`, the `reify(Lucid)` overload gives the reification
+    as a `Macro[Any]`.
 
     The library has a single source set, `typonym.core`, which compiles for every platform, since
-    all of its work happens at compile time. Everything is exported to the `soundness` umbrella.
+    all of its work happens at compiletime. Everything is exported to the `soundness` umbrella.
 
 refer typonym.reify
 refer typonym.TypeList
@@ -53,10 +53,10 @@ entry .TypeList   a phantom type carrying an ordered list of literal types as a 
     reify[TypeList[(1.5, 2.5)]]            // List(1.5, 2.5)
     ```
 
-    Each element is reified on its own, so the list's element type is not inferred from the
-    tuple: `reify` gives a `List` whose static element type is `Any`, and `reifyAs` at a narrower
-    element type such as `List[String]` fails its check. A `TypeSet` reifies at its element type,
-    which is why `Reifiable.listUnion` goes through one.
+    The list is typed by its elements: literals of one kind give a `List` of that kind's
+    primitive type, here `List[Boolean]` and `List[Double]`, and elements of differing kinds
+    give a `List[Any]`. A `TypeSet` reifies at its union's element type, and is what
+    `Reifiable.listUnion` goes through.
 
 entry .TypeSet   a phantom type carrying a set of literal types as a union
     `TypeSet["one" | "two" | "three"]` describes the members of the union. It reifies to a `List`
@@ -132,10 +132,10 @@ entry .reifyAs   reifies a type-level value, checking it against an explicitly s
     reifyAs[TypeSet["a" | "b"], List[Int]]   // does not compile
     ```
 
-    A `TypeList` reifies its elements independently, at `Any`, so `reifyAs` at a narrower list
-    type fails for one; state the elements as a `TypeSet` where the element type matters.
+    A `TypeList` whose elements are of differing kinds reifies as a `List[Any]`, so `reifyAs` at
+    a narrower list type fails for one.
 
-entry .Reifiable   a typeclass for a type whose value can be recovered at compile time
+entry .Reifiable   a typeclass for a type whose value can be recovered at compiletime
   detail
       `T is Reifiable to R` is evidence that the type `T` describes a value of type `R`, which
       `#reify` returns. It lets a method demand, as a contextual value, that its type parameter

@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1d39595e3a803d6e19ec7e140c412a07
++ Raised at compiletime by Phalanx's `simd` macro when a store, `x() = value`, cannot be

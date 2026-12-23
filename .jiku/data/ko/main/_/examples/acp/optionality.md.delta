@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f71888223dc85b00f2af207b5cfd725
++   label 제시되지 않은 경우 요청을 취소함
++   highlight lay(Acp.Cancelled)  그런 선택지가 없을 때의 답
++   highlight Acp.Selected(option.optionId)  있을 때의 답

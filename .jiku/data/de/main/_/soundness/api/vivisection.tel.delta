@@ -1,14 +1,23 @@
 jiku 2 language
 
-@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
-+     Ein Name wird absichtlich *nicht* exportiert: `Variable`, ein für `soundness` zu allgemeines
-+     Wort. Eine Debugger-Variable wird als `vivisection.Variable` erreicht.
+@ 0 14 0 0cb968ec497c33750376b08aedb15104
++ entry .ObjectId   ein JDWP-Objektbezeichner: `Jdwp.Ref[Jdwp.Ref.Object]`
++     Jeder Bezeichner, den die VM ausgibt, ist ein `Jdwp.Ref`, markiert durch eine Phantomart,
++     sodass die neun Aliase zur Kompilierzeit verschieden und zur Laufzeit kostenlos sind.
++     `ThreadId`, `ThreadGroupId`, `StringId` und `ClassLoaderId` werden zu `ObjectId`
++     erweitert, da in JDWP ein Thread, eine Thread-Gruppe, ein String und ein Classloader
++     allesamt Objekte *sind*; `ReferenceTypeId`, `MethodId`, `FieldId` und `FrameId` nicht. Das
++     Null-Objekt ist `Jdwp.Ref.empty`, geprüft mit der Erweiterung `empty`.
++ entry .ThreadId   der Bezeichner eines Threads: `Jdwp.Ref[Jdwp.Ref.Thread]`, der zu `ObjectId` erweitert wird
++ entry .ThreadGroupId   der Bezeichner einer Thread-Gruppe: `Jdwp.Ref[Jdwp.Ref.Group]`, der zu `ObjectId` erweitert wird
++ entry .StringId   der Bezeichner eines String-Objekts: `Jdwp.Ref[Jdwp.Ref.Str]`, der zu `ObjectId` erweitert wird
++ entry .ClassLoaderId   der Bezeichner eines Classloaders: `Jdwp.Ref[Jdwp.Ref.Loader]`, der zu `ObjectId` erweitert wird
++ entry .ReferenceTypeId   der Bezeichner einer Klasse, eines Interfaces oder eines Array-Typs: `Jdwp.Ref[Jdwp.Ref.Type]`
++ entry .MethodId   der Bezeichner einer Methode, gültig im Rahmen ihres Referenztyps: `Jdwp.Ref[Jdwp.Ref.Method]`
++ entry .FieldId   der Bezeichner eines Felds, gültig im Rahmen seines Referenztyps: `Jdwp.Ref[Jdwp.Ref.Field]`
++ entry .FrameId   der Bezeichner eines Stackframes, gültig, solange sein Thread angehalten ist: `Jdwp.Ref[Jdwp.Ref.Frame]`
 
-@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
-+       `Variable` wird nicht nach `soundness` exportiert, da das Wort dafür zu allgemein ist:
-+       Schreiben Sie `vivisection.Variable`.
-
-@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
+@ 0 22 0 0c9a17ccca024fb6069e350b911c9afe
 +         `Ref[kind]` ist zur Laufzeit ein `Long` und zur Kompilierzeit ein eigener Typ pro `Ref.Kind`,
 +         sodass eine `ThreadId` nie übergeben werden kann, wo eine `FieldId` verlangt ist, während
 +         die Kovarianz in der Art eine `ThreadId` zu einer `ObjectId` erweitern lässt. `Ref(long)`
@@ -31,3 +40,14 @@ jiku 2 language
 +   entry .long   der Bezeichner, den eine Referenz umhüllt, als `Long`; eine Erweiterung auf jedem `Ref`
 +   entry .empty   ob eine Referenz das Null-Objekt ist (Bezeichner null); eine Erweiterung auf jedem `Ref`
 +   entry .IdSizes   die fünf ausgehandelten Bezeichnerbreiten in Bytes, jeweils 1 bis 8
+
+@ 0 8 0 16ff3c8c24c11d6e0a2a3ba113bd9a23
++         Primitive werden sofort als `OfByte`, `OfChar`, `OfDouble`, `OfFloat`, `OfInt`,
++         `OfLong`, `OfShort` und `OfBoolean` dekodiert; `Void` ist ein void-Ergebnis; und
++         `Reference(tag, id)` bleibt ein Bezeichner mit seinem Laufzeit-Tag, den `Halt` und
++         `Variable.Snapshot` deuten. `Halt#assign` nimmt einen `Value` des gelöschten Typs der
++         Variablen.
++     entry .inspectable   stellt ein Primitiv in seiner eigenen Notation dar, eine Referenz als `tag＠id` und null als `null`
++         Parametrisiert über die Case-Typen der Aufzählung, da `Inspectable` invariant ist: eine
++         Instanz allein für `Value` würde `OfInt` oder `Reference` nicht abdecken.
++   entry .Modifier   die Einschränkungen einer Ereignisanforderung, jede mit ihrer JDWP-Modkind

@@ -1,6 +1,6 @@
 # A map with one more entry
 
-Every collection is immutable. `define` does not change a map: it gives a new one, and the
+A `Map` is immutable. `define` does not change a map: it gives a new one, and the
 map it was called on is as it was for everything else which holds it.
 
 ```scala fuel

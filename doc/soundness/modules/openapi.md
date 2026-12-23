@@ -176,7 +176,7 @@ named for its status:
 ```tabular
 column  Declared response
 column  Error type
-row  a status telekinesis names, such as `404`, `400` or `429`  one named for it: `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`
+row  a status which has a name, such as `404`, `400` or `429`  one named for it: `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`
 row  the `4XX` range  `Api.ClientError`
 row  the `5XX` range  `Api.ServerError`
 row  `default`  `Api.OtherError`
@@ -215,8 +215,8 @@ stripe.v1.customers(t"cus_1").get.attempt[Json]() match
 ```
 
 A case for a status which the specification does not declare, such as `Api.Conflict` for these
-operations, does not compile. `call()` itself raises the declared errors through
-[contingency](errors.md), with one [tactic] for each declared type, which a `recover` or
+operations, does not compile. `call()` itself raises the declared errors as
+[typed errors](errors.md), with one [tactic] for each declared type, which a `recover` or
 `mitigate` supplies case by case. A handler which misses one is a compile error which names it.
 
 Servers do not always keep to their specifications. A response with an undeclared status raises
@@ -333,7 +333,7 @@ and Stripe. They are checked in under `lib/apoplexy/res/test/openapi` with their
 
 ### Limitations
 
-Cookie parameters, `callbacks`, `links`, `security` requirements, `webhooks` and references into
+Cookie parameters, `callbacks`, `links`, `webhooks` and references into
 other documents are read into the model where the model has a place for them, but the client
 does not act on them. A `multipart/form-data` body is not yet construed.
 

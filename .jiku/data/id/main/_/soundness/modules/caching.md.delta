@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12433291ab32842309d6622a8b3bcd10
++ - [Bloom filter](bloom-filters.md) hanya mengingat apakah sesuatu sudah pernah dilihat.
++ - [Sistem berkas](filesystem.md#content-addressed-storage) menjelaskan cache di disk, yang dikunci
++   menurut digest isinya.
++ - [Waktu](time.md) menjelaskan durasi yang dipakai untuk menyatakan masa hidup.

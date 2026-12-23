@@ -1,31 +1,24 @@
 jiku 2 language
 
-! ## What is tracked
-!
-! The work that remains is a list of items. Each has a permanent identifier, which is never reused,
-! and a horizon. *Near* is the work in hand. *Mid* is what the near work makes possible. *Long*
-! approaches the theme's end state. A horizon is an order, not a date.
-!
-! Each item has a criterion that can be run or observed, a measured starting point, and a status.
-! These are recorded in
-! [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), together
-! with the items already finished. The tables below list only what is open.
-!
-! Total foundations:
-!
-! ```tabular
-! column  Item
-! column  Goal
-! column  Horizon
-! row  `core-7`  an indexed sequence of the platform's own, with a mutable form that is frozen without a copy  near
-! row  `core-1`  sorted collections of the platform's own  near
-! row  `core-8`  queues, bit sets, and tables keyed by identity or held weakly  near to mid
-! row  `core-9`  one cell shares any mutable collection between threads, and no concurrent collection of the standard libraries is used  near to mid
-! row  `core-10`  no collection is slower than the standard one it replaces  near to mid
-! row  `core-3`  no library uses a Scala or Java collection, except at a boundary  near to mid
-! row  `core-4`  an index into a collection cannot be out of range  mid
-! row  `core-5`  nothing shaped by Java appears in a trace, a value or a type name  mid to long
-! row  `core-6`  an audit proves that no exported operation is partial  long
+@ 0 17 0 1efa1a57dde7f0600b6089e08aeb5d05
++ column  Projet
++ column  Rôle
++ column  Aujourd'hui
++ row  Soundness  les bibliothèques : 149, des collections et du texte jusqu'à HTTP, la cryptographie et PDF  publié toutes les une ou deux semaines ; chaque version est signée et attestée
++ row  Proscala  le compilateur : Scala 3 avec une centaine de correctifs, la plupart pour le contrôle des captures  construit chaque version de Soundness, et est publié pour chaque version de Scala depuis la 3.9
++ row  TEL  le langage de configuration et de données  spécifié, avec des implémentations en Scala et en Rust ; chaque outil est configuré avec lui
++ row  Pyrocosm  le framework que partagent les outils : un seul modèle d'interface pour le terminal et le web, des commandes communes, des codes d'erreur  utilisé par chacun des outils ci-dessous
++ row  Flare  le linter, et le recensement des constructions non sûres  vérifie chaque bibliothèque Soundness pendant sa compilation
++ row  Fume  l'exécuteur de tests et de benchmarks  exécute chaque test de Soundness, avec la couverture, un tableau de bord web et des exécutions à distance
++ row  Flame  le REPL, dans le terminal et dans le navigateur  exécute chaque exemple des tutoriels
++ row  Fuel  la documentation : tutoriels, pages d'API, présentations  construit ce site web
++ row  Jiku  le dépôt qui conserve un document dans chaque langue et à chaque version  contient cette documentation en anglais et en douze traductions
++ row  Xek  empaquette une application en un seul exécutable pour n'importe quelle plateforme  livre chacun des outils présentés ici
++ row  Crux  résout les bibliothèques publiées sous forme de versions signées, sans dépôt central  la manière dont Soundness et ses dépendants sont résolus aujourd'hui
++ row  Lira  l'archive de bibliothèque : un seul fichier avec chaque forme compilée d'une version, et les règles de ce qui est compatible avec quoi  le format est implémenté et ses fichiers peuvent être signés et vérifiés ; la publication n'est pas encore active
++ row  Fury  l'outil de build  valide un build et coordonne des machines ; il ne sait pas encore construire
++ row  Fever  le service de compilation pour Fury et pour les éditeurs  exécute des scripts ; il ne sait pas encore compiler un projet
+
 @ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
 + ## Ce qui est suivi
 +
@@ -47,28 +40,10 @@ jiku 2 language
 + column  Horizon
 + row  `core-7`  une séquence indexée propre à la plateforme, avec une forme mutable qui se gèle sans copie  proche
 + row  `core-1`  des collections triées propres à la plateforme  proche
-+ row  `core-8`  des files, des ensembles de bits, et des tables indexées par identité ou détenues faiblement  proche à moyen
++ row  `core-8`  la file, le tas, des ensembles de bits, et des tables détenues faiblement  proche à moyen
 + row  `core-9`  une cellule unique partage toute collection mutable entre threads, et aucune collection concurrente des bibliothèques standard n'est utilisée  proche à moyen
 + row  `core-10`  aucune collection n'est plus lente que la collection standard qu'elle remplace  proche à moyen
 + row  `core-3`  aucune bibliothèque n'utilise de collection Scala ou Java, sauf à une frontière  proche à moyen
 + row  `core-4`  un indice dans une collection ne peut pas être hors limites  moyen
 + row  `core-5`  rien de façonné par Java n'apparaît dans une trace, une valeur ou un nom de type  moyen à lointain
 + row  `core-6`  un audit prouve qu'aucune opération exportée n'est partielle  lointain
-
-@ 0 16 0 033d26f780f83b3d0a1775bf515d6198
-+ ```tabular
-+ column  Condition
-+ column  Éléments
-+ row  Aucune bibliothèque n'utilise de collection des bibliothèques standard de Scala ou de Java, sauf à une frontière, et aucune collection propre à la plateforme n'est plus lente que celle qu'elle remplace  `core-3`, `core-10`
-+ row  Aucune échappatoire au contrôle des captures ou de séparation ne subsiste dans aucune bibliothèque  `safety-4`
-+ row  Le tableau des plateformes est imposé par le build, chacune de ses exclusions a une raison, et une application Android est construite et signée à chaque version  `plat-2`, `plat-3`
-+ row  L'inventaire des noms à reconsidérer est vide  `api-5`
-+ row  Chaque erreur a un code et une page  `doc-1`
-+ row  La documentation d'API est publiée pour chaque bibliothèque  `doc-5`
-+ row  Fury construit Soundness, et le résultat est identique au build actuel  `tool-4`
-+ row  Le serveur de langage réussit une session d'édition scriptée  `tool-3`
-+ row  Chaque changement incompatible de dix versions consécutives est venu avec des instructions de migration qu'un agent peut appliquer  `dist-2`
-+ row  Chaque version est publiée sous forme d'archives Lira attestées  `dist-7`
-+ row  TOML est pris en charge  `brd-2`
-+ row  Un agent, en ne lisant que la documentation, mène un nouveau projet de rien jusqu'à une application web testée et déployée pour la JVM et le navigateur, avec les seuls outils de l'écosystème  `doc-8`
-+ ```

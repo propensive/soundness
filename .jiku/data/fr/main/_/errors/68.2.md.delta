@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 08e84cbb5a23e814000e6416d237e9d4
++ Levée lorsqu'un moniker, un nom de la forme adjectif-animal qui tient lieu de nombre, n'est pas
++ valide.
+
+@ 0 3 0 0f47f0d1a902fc4d12694e918eae08f6
++ Un moniker est l'un des noms qu'un `Vocabulary` donne aux nombres qu'il peut représenter : un
++ adjectif et un animal, joints par un trait d'union. Cette erreur signale un nombre qui n'a pas de
++ nom, ou un nom que le vocabulaire ne peut pas reconvertir en nombre.
+
+@ 0 2 0 0d524f1805cf8bf809106d0be6e32f2a
++ Utilisez un nom composé d'un adjectif et d'un animal qui sont tous deux dans le vocabulaire, ou
++ un nombre de zéro à un de moins que la `size` du vocabulaire. La raison nomme la règle qui a été
++ enfreinte.

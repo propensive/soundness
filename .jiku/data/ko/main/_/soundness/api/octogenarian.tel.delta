@@ -1,74 +1,211 @@
 jiku 2 language
 
-@ 0 67 0 1d9d2c2d736c101804fd2d31338c358c
-+           충돌은 오류가 아닙니다. `merge`, `cherryPick`, `revert`, `rebase`, stash 적용은
-+           충돌 상태인 경로를 가리키는 `Stopped(operation)` 결과를 반환하며, 그 경로를 해결하고
-+           추가하고 나면 `continue()`가 작업을 마칩니다.
-+       entry .status   바뀐 모든 경로의 상태, `Stale[List[Git.PathStatus[worktree.Plane]]]`로
-+           추적되지 않는 파일은 `untracked = false`가 아니면 포함되고, 무시되는 파일은
-+           `ignored = true`일 때만 포함됩니다.
-+       entry .diff   인덱스에 대한 작업 파일의 차이, `Stale[List[Delta]]`로
-+       entry .diffStaged   HEAD에 대한 인덱스의 차이, `Stale[List[Delta]]`로
-+       entry .diffAgainst   리비전에 대한 작업 파일의 차이, `Stale[List[Delta]]`로
-+       entry .diffBetween   두 커밋의 트리를 서로 비교한 차이, 평범한 `List[Delta]`로
-+           해시를 키로 하므로 `Stale`이 아닙니다.
-+       entry .tracked   인덱스가 추적하는 모든 경로, 핸들의 플레인에서, `Stale` 리스트로
-+       entry .conflicts   충돌 상태인 모든 경로, 핸들의 플레인에서, `Stale` 리스트로
-+       entry .currentBranch   체크아웃된 브랜치, HEAD가 분리되어 있으면 `Unset`, `Stale`로
-+       entry .stashes   stash의 항목, 가장 최근 것부터, `Stale[List[Git.Stash.Entry]]`로
-+       entry .add   경로를 스테이징함
-+           `worktree / "name"`으로 만든 `Path on worktree.Plane`을 몇 개든 받습니다.
-+       entry .addAll   `git add --all`처럼 모든 변경을 스테이징함
-+       entry .rm   인덱스에서, 그리고 `cached`가 아니면 작업 트리에서도 경로를 제거함
-+           `rm(paths*)(cached, force)`: `force`는 로컬 변경이 있는 경로도 제거합니다.
-+       entry .mv   인덱스와 작업 트리에서 경로의 이름을 바꿈
-+       entry .unstage   작업 파일은 그대로 둔 채 인덱스에서 경로를 제거함
-+       entry .restore   리비전으로부터 작업 트리(또는 `staged`이면 인덱스)의 경로를 복원함
-+           `restore(paths*)(source, staged)`: `source`가 주어지지 않으면 인덱스로부터
-+           복원합니다.
-+       entry .clean   추적되지 않는 파일과, 요청하면 디렉터리나 무시되는 파일도 삭제하고, 제거한 경로를 반환함
-+       entry .commit   HEAD를 읽은 값을 전제로 인덱스를 커밋하고, 새 커밋의 해시를 반환함
-+           `commit(message, head, author, signer, allowEmpty)`: 트리를 쓰고, 커밋 객체를
-+           여기서 조립하며(설정된 신원을 커미터로 하고, `user.name`이나 `user.email`이
-+           설정되지 않았으면 `NoSuchConfig`를 발생시키며, `author`가 주어지지 않으면 저자로도
-+           씀), `Git.Signer`가 주어지면 그것으로 서명하고, 저장한 뒤, 비교 후 교환으로 HEAD를
-+           옮깁니다. 부모의 트리와 바뀌지 않은 트리는 `allowEmpty`가 아니면
-+           `NothingToCommit`을 발생시킵니다. 객체는 `git commit`으로 만들지 않고 조립하므로
-+           서명이 프로세스를 결코 벗어나지 않으며 같은 코드가 두 백엔드 모두에 쓰입니다.
-+           훅은 실행되지 않고 `commit.gpgsign`은 참조되지 않습니다.
-+       entry .amend   부모와 저자는 유지한 채 끝 커밋을 새 메시지나 서명으로 다시 씀
-+           `amend(message, head, signer)`: 트리는 지금 상태의 인덱스입니다. 아직 커밋이 없는
-+           브랜치에서는 `NoSuchRef(HEAD)`를 발생시킵니다.
-+       entry .reset   HEAD를 읽은 값을 전제로 `Git.Reset.Mode`에 따라 HEAD를 리비전으로 옮김
-+           `Soft`는 HEAD만 옮기고, `Mixed`는 인덱스도 재설정하며, `Hard`는 작업 파일까지
-+           재설정합니다. `Merge`와 `Keep`은 git의 더 안전한 변형입니다. 옮겨 간 커밋을
-+           반환하며, 리비전이 해석되지 않으면 `NoSuchRef`를 발생시킵니다.
-+       entry .checkout   HEAD를 읽은 값을 전제로 리비전을 체크아웃하며 HEAD를 분리함, 새로 읽은 값을 반환함
-+       entry #switch   HEAD를 읽은 값을 전제로 브랜치로 전환함, `create`이면 먼저 HEAD에 브랜치를 만듦
-+           새 `Stale[Git.Head]`를 반환합니다. 로컬 변경이 덮어쓰일 상황이면
-+           `Dirty(paths)`를, `create`가 기존 브랜치를 지정하면 `RefExists`를 발생시킵니다.
-+       entry .merge   HEAD를 읽은 값을 전제로, fast-forward 정책에 따라 리비전을 HEAD로 병합함
-+           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto`는 가능하면
-+           fast-forward하고, `Only`는 그 밖의 것을 거부하며(`NotFastForward`), `Never`는 항상
-+           병합 커밋을 만듭니다. 결과는 `FastForwarded`, `Merged`, `UpToDate`, 또는 충돌 시
-+           `Stopped(operation)`입니다.
-+       entry .cherryPick   HEAD를 읽은 값을 전제로 커밋들을 HEAD 위에 적용함, `noCommit`이면 인덱스에만 적용함
-+       entry .revert   HEAD를 읽은 값을 전제로 커밋들의 역을 HEAD 위에 적용함
-+       entry .rebase   HEAD를 읽은 값을 전제로, 옵션과 함께 HEAD를 리비전 위로 리베이스함
-+           `rebase(onto, head, upstream, options)`: `upstream`은 `git rebase --onto`가 받는
-+           것처럼 다시 적용할 커밋의 범위를 정합니다. 충돌 시의 `Stopped(operation)`은 커밋이
-+           몇 개 끝났고 몇 개 남았는지 담고 있습니다.
-+       entry .pull   HEAD를 읽은 값을 전제로, 리모트에서 브랜치를 fetch하여 병합하거나 리베이스함
-+           `pull(remote, head, branch, mode, activity)`: `branch`가 주어지지 않으면 현재
-+           브랜치이고(HEAD가 어느 브랜치에도 없으면 `Detached`를 발생시킴), `mode`가 달리
-+           말하지 않으면 `Git.Pull.Mode.Merge`입니다. `Internet`이 필요합니다.
-+       entry .continue   충돌을 해결하고 추가한 뒤, 진행 중인 작업을 마침
-+           진행 중인 작업이 없으면 `NoOperationInProgress`를 발생시킵니다.
-+       entry .skip   진행 중인 작업의 현재 커밋을 건너뜀
-+       entry .abandon   진행 중인 작업을 포기하고, HEAD, 인덱스, 작업 파일을 시작한 상태로 되돌림
-+           git의 `--abort`입니다. 복원된 `Stale[Git.Head]`를 반환합니다.
-+       entry .quit   git의 `--quit`처럼, 아무것도 복원하지 않고 진행 중인 작업에서 빠져나옴
-+       entry .stash   커밋되지 않은 상태를 stash 항목으로 저장하고 그 커밋을 반환함, 저장할 것이 없으면 `Unset`
+@ 0 5 0 18ff445c4c0cef03090358e17d385a7a
++     저장소는 `Git.init`으로 만들고, 블록이 실행되는 동안 두 형태 중 하나로 엽니다.
++     `Git.Repo`는 객체 데이터베이스와 그 ref들로, 베어 저장소가 가진 것입니다.
++     `Git.Worktree`는 저장소 위의 체크아웃된 트리로, 인덱스와 작업 파일을 가집니다. 모드는
++     핸들이 지니는 접근 권한의 이름을 정합니다. `Read`만으로 연 핸들은 쓰는 데 쓸 수
++     없으며, 이는 런타임 오류가 아니라 컴파일 타임 오류입니다.
+
+% 0 1 0 16e6d9baf73974241561e851d7e33b5d
+
+@ 0 7 0 07274c9a6ef07a420e294907371c53af
++     파일 시스템이 없는 Scala.js용으로는 어느 것도 컴파일되지 않습니다. `Commandline`,
++     `Native`, `RefUpdate`, `Channel`(`octogenarian.Native`로 씀)을 뺀 모든 것은
++     `soundness` 우산 패키지로 익스포트되며, `gitBackends`, `gitCommands`,
++     `gitTransports` 선택 패키지는 우산 패키지의 같은 이름의 패키지와 합쳐집니다.
++     `import soundness.*`는 given을 임포트하지 않으므로, 이 패키지들의 given은 이름으로
++     임포트합니다. `NoteRef` 확장 `target`, `namespace`, `content`도 익스포트되지만,
++     `content`는 경로에 대한 제네릭 `read`를 이기도록 이름으로 임포트하는 것이
++     좋습니다(`import octogenarian.content`).
+
+% 11 1 0 03618b899bb208c308dd263daa76999e
+
+@ 0 6 0 026af5ebd7e075661d5ded2c5ce1e68f
++         오류 `↯/s.123.1`: _the Git operation could not be completed because `reason`_. 모든
++         저장소 작업이 스코프 안의 `Tactic[Git.Error]`를 통해 발생시키는 단 하나의 오류입니다.
++         그 `#reason`은 전체 코드가 `123.1.<n>`이 되도록 번호가 붙은 `Git.Error.Reason`이고, 그
++         `#detail`은 백엔드가 가지고 있을 때 git 자신이 한 말입니다. `Commandline`에서는 `git`
++         프로세스의 표준 오류를 다듬은 것이고, `Native`에서는 파일 시스템이나 네트워크 실패의
++         고유 메시지입니다.
+
+% 11 1 0 1b1391c0a16bc866187ad4d0f2d497c1
+
+@ 0 5 0 121fc25e146bfe611f350cd25c7b6231
++         가장 중요한 사유는 `Moved`입니다. `Stale` 읽기 값을 전제로 한 쓰기가 ref가 다른
++         곳에 있음을 발견하고 아무것도 하지 않았다는 뜻입니다.
++     entry .Reason   작업이 실패한 이유: 번호가 매겨진 서른다섯 가지 케이스 중 하나
++         `Clarification` 열거형이므로, 모든 케이스는 번호(`123.1.<n>`)를 지니고
++         `.communicable`을 통해 메시지로 렌더링됩니다. 케이스들을 번호 순서로 나열하면
++         다음과 같습니다:
+
+% 11 1 0 054607c824db731a1bcd467af96f0bb1
+
+% 11 1 0 1ff3c343325e95ab134f15b5ff102126
+
+% 11 1 0 13c98a0440192a2b0ef03959407de7af
+
+% 2 1 0 096806c919d465ac142426660e612714
+
+% 11 1 0 01ad3ae768d4a5a0191b00d8f5b93775
+
+@ 0 12 0 058d3c2bdbab210b077e5a79df22f417
++           `path.open[Git.Config](mode) { config ?=> … }`를 뒷받침하는 `aperture.Openable`로,
++           핸들의 소스는 `Git.Config.Source.File(path)`입니다. 만들 때 `Git.Backend^`와
++           `Tactic[Git.Error]`가 필요하며, `.openable`이 스코프에서 이를 제공합니다.
++       entry #open   경로를 열고, 모드의 접근 권한을 가진 핸들을 블록에 빌려줌
++       entry #Self   여는 경로 타입
++       entry #Form   여는 형태: `Git.Config`
++       entry #Operand   플래그 타입: 없음
++       entry #Result   빌려주는 것: `Git.Config.Handle`
++     entry .openable   모든 `Path on Local`를 `Git.Config`로 열 수 있게 하는 given
++         암시적 스코프에 있으며, `Git.Backend^`(`gitBackends`에서)와 `Tactic[Git.Error]`가
++         필요합니다.
++   entry .Operation   도중에 멈추어 충돌이 해결되기를 기다리는 작업
+
+% 11 1 0 1e161825228740531d9422b1b7a7b11f
+
+% 4 1 0 059828778771d4d014a5729392c7fbf1
+
+% 11 1 0 02292928c1197a4e0a1f12525aa2120b
+
+@ 0 6 0 027ca7a39a6992d112485d7881849b55
++         핸들은 배타적 케이퍼빌리티입니다. 핸들도, 핸들에서 파생된 어떤 것도 블록을 넘어
++         보관할 수 없습니다. 모든 작업은 접근 권한으로 게이트된 핸들의 확장입니다. 읽기는
++         `Git.Repo.Handle & Granting[Grant.Read]`에, 쓰기는 `… & Granting[Grant.Write]`에
++         있으므로, `Write` 없이 연 핸들에 대한 쓰기는 컴파일 타임 오류입니다.
++         `Git.Worktree.Handle`은 `Git.Repo.Handle`이므로, 이 모든 것을 워크트리에서도 쓸 수
++         있습니다.
+
+% 11 1 0 19e8fdab8f62a9a10707ea6a01228e3a
+
+% 11 1 0 1c63ae86dee16cd5086e600b881d4da4
+
+@ 0 68 0 150452f9599c85d014df9c34a736be30
++       entry .revList   리비전에서 도달할 수 있는 해시들, 최신순, 선택적으로 `until`에서 멈춤, `Stale` 목록으로
++       entry .reflog   ref가 가리켜 온 곳의 로컬 히스토리, 최신순, `Stale[List[Git.Reflog.Entry]]`로
++           `ref`가 주어지지 않으면 `HEAD`의 것입니다. 실수로 한 reset을 복구할 수 있게 해 주는
++           기록입니다.
++       entry .mergeBase   두 커밋의 가장 좋은 공통 조상, 공유하는 것이 없으면 `Unset`
++       entry .isAncestor   한 커밋이 다른 커밋에서 도달 가능한지 여부
++       entry .exists   해시를 가진 객체가 데이터베이스에 있는지 여부
++       entry .show   해시로 찾은 임의의 객체, `Git.Object`로; 없으면 `NoSuchObject`를 발생시킴
++       entry .commitAt   해시를 가진 커밋, `Git.Commit`으로; 다른 객체에 대해서는 `NoSuchObject`를 발생시킴
++           `commit`이 아니라 `commitAt`이라는 이름인 것은 `commit`이 워크트리의 쓰기 동작이고,
++           접근 권한으로 게이트된 핸들은 오버로드할 수 없기 때문입니다.
++       entry .treeAt   해시를 가진 트리의 항목들; 다른 객체에 대해서는 `NoSuchObject`를 발생시킴
++       entry .blobAt   해시를 가진 블롭의 내용, `Data`로; 다른 객체에 대해서는 `NoSuchObject`를 발생시킴
++       entry .annotationAt   해시를 가진 주석 태그 객체; 다른 객체에 대해서는 `NoSuchObject`를 발생시킴
++       entry .verifyCommit   스코프 안의 `Git.Verifier`로 커밋의 서명을 검사함
++           서명되지 않은 커밋에는 `Unknown("the commit is not signed")`, 그 밖에는
++           `Good(signer)`나 `Bad(detail)`입니다. `SshKeygen.Verifier(allowedSigners)`나
++           `Gpg.Verifier()` 같은 `Git.Verifier` given이 필요합니다.
++       entry .verifyTag   스코프 안의 `Git.Verifier`로 태그의 서명을 검사함, `Stale[Git.Verification]`으로
++           태그 이름은 ref이므로 `Stale`입니다. 경량 태그나 서명되지 않은 주석에는 `Unknown`입니다.
++       entry .config   블록에 저장소 자신의 설정을 읽기 전용으로 대여함
++           `repo.config { config ?=> config.get[Text](key).value }`. 전역 설정과 시스템 설정은
++           대신 그 파일에서 엽니다. `gitconfig: Path on Local`가 사용자 자신의 파일이라면
++           `gitconfig.open[Git.Config](Read) { config ?=> … }`입니다.
++       entry .effectiveConfig   git이 이 저장소에 대해 참조할 모든 스코프를 읽기 전용으로 대여함
++           시스템, 전역, 로컬, 워크트리 설정을 git이 읽는 대로 함께 묶으며, 마지막 설정이
++           이깁니다. 쓸 수 없습니다.
++       entry .note   노트 ref에서 커밋에 붙은 노트, `Stale[Optional[Text]]`로
++           `ref`가 주어지지 않으면 `Git.Refs.defaultNotes`(`refs/notes/commits`)에서 찾습니다.
++           노트가 없으면 `Unset`입니다.
++       entry .notes   노트 ref의 모든 노트, 주석이 달린 커밋에서 노트 블롭으로의 `Stale` 맵으로
++       entry .remotes   저장소의 설정에서 읽은 모든 리모트, `Stale[List[Remote]]`로
++       entry .remote   이름으로 찾은 리모트 하나, `Stale[Optional[Remote]]`로
++       entry .remoteRefs   리모트가 알리는 모든 ref와 그 해시, `Stale` 맵으로
++           `Internet`이 필요합니다. 읽은 값들은 `Git.Push.Force.Lease`가 지니는 것입니다.
++       entry .upstream   설정되어 있다면 브랜치가 추적하는 리모트와 브랜치, `Stale` 쌍으로
++       entry .worktrees   모든 연결된 워크트리, `Stale[List[Git.Worktree.Entry]]`로
++           각 항목은 워크트리 쓰기(`.removeWorktree`, `.lockWorktree`, `.unlockWorktree`,
++           `.moveWorktree`)가 받는 읽은 값입니다.
++       entry .operation   진행 중인 merge, rebase, cherry-pick, revert, bisection, 있다면, `Stale`로
++       entry .updateRef   ref를 읽은 `Stale` 값을 조건으로 ref를 옮기거나 삭제함
++           `updateRef(ref, to, from, message)`: `ref`가 여전히 `from.value`를 가지고 있으면
++           `to`로 설정하고(`Unset`이면 삭제), 그렇지 않으면 `Moved`를 발생시킵니다. `message`는
++           reflog 줄입니다. `Grant.Write`가 필요합니다.
++       entry .forceRef   ref를 무조건 옮기거나 삭제함, 무엇을 가지고 있든 덮어씀
++       entry .updateSymbolicRef   `HEAD` 같은 심볼릭 ref가 `Git.Ref`를 가리키게 함
++       entry .writeObject   원시 내용을 특정 종류의 객체로 저장하고 그 해시를 반환함
++       entry .makeBranch   체크아웃하지 않고 커밋에 브랜치를 만듦; 존재하면 `Moved`를 발생시킴
++           생성은 브랜치가 없음을 조건으로 하므로 읽은 값을 받지 않습니다. 한 번에 만들고
++           체크아웃하려면 워크트리에서 `switch(branch, head, create = true)`를 씁니다.
++       entry .deleteBranch   끝 커밋을 읽은 값을 조건으로 브랜치를 삭제함; 강제하지 않으면 병합되지 않은 브랜치는 거부함
++           끝 커밋이 HEAD의 조상이 아니고 `force`가 false이면 `Unmerged(branch, tip)`를,
++           브랜치가 더 이상 `at.value`를 가지고 있지 않으면 `Moved`를 발생시킵니다.
++       entry .renameBranch   끝 커밋을 읽은 값을 조건으로 브랜치의 이름을 바꿈; 붙어 있던 HEAD는 따라감
++       entry .makeTag   커밋에 경량 태그를 만듦; 존재하면 `Moved`를 발생시킴
++       entry .annotatedTag   메시지와 함께, 선택적으로 서명하여 주석 태그 객체를 쓰고 그 해시를 반환함
++           `annotatedTag(tag, at, message, tagger, signer)`: 태거는 주어지지 않으면 설정된
++           신원이며 현재 시각이 찍힙니다. `Git.Signer`는 `git tag -v`가 받아들이는 아머링된 서명을
++           덧붙입니다. 태그 ref는 그것이 없음을 조건으로 만들어집니다.
++       entry .deleteTag   태그의 객체(`tags()`가 보고하는 대로 주석 태그이든 아니든)를 읽은 값을 조건으로 태그를 삭제함
++       entry .configure   블록에 저장소 자신의 설정을 읽기와 쓰기용으로 대여함
++           `repo.configure { config ?=> config.set(key, value) }`. `Grant.Write`가 필요합니다.
++       entry .addNote   노트 ref를 읽은 값을 조건으로 커밋에 노트를 붙임; 노트 커밋을 반환함
++           `addNote(target, body, from, ref, force)`: `from`은 `repo.ref(ref)`, 즉 노트
++           ref(`ref`가 주어지지 않으면 `Git.Refs.defaultNotes`)를 읽은 값입니다. 노트가 이미
++           붙어 있고 `force`가 false이면 `NoteExists`를, `from`을 읽은 뒤 노트 ref가 옮겨졌으면
++           `Moved`를 발생시킵니다. 빌드 증명과 그 밖의 대역 외 메타데이터가 한 작성자가 다른
++           작성자의 것을 덮어쓰지 않으면서 저장소와 함께 이동하는 방식이 이것입니다.
+
+% 11 1 0 0062247f14f218b8074e0ef75a72998e
+
+@ 0 15 0 14f6b7f64b54be5016f55b092742b09d
++           `path.open[Git.Repo](mode, flags) { repo ?=> … }`를 뒷받침하는
++           `aperture.Openable`입니다. 백엔드에 저장소를 찾게 하고(`NoRepository`를 발생시킬
++           수 있음), 모드가 `Exclusive`이면 열기를 등록하며, 모드의 접근 권한을 가진
++           `Git.Repo.Handle`을 빌려줍니다. `.openable`은 스코프의 `Git.Backend^`와
++           `Tactic[Git.Error]`로 이를 만듭니다.
++       entry #open   경로를 열고, 모드의 접근 권한을 가진 핸들을 블록에 빌려줌
++       entry #Self   여는 경로 타입
++       entry #Form   여는 형태: `Git.Repo`
++       entry #Operand   플래그 타입: `Git.OpenFlag`
++       entry #Result   빌려주는 것: `Git.Repo.Handle`
++     entry .openable   모든 `Path on Local`를 `Git.Repo`로 열 수 있게 하는 given
++         암시적 스코프에 있으며, `Git.Backend^`(`gitBackends`에서 하나를 임포트)와
++         `Tactic[Git.Error]`가 필요합니다. 모든 `Path on Local`에 이것이 있고
++         `Git.Worktree.openable`도 있으므로, 형태는 항상 이름으로 지정합니다:
++         `open[Git.Repo]` 또는 `open[Git.Worktree]`.
++   entry .Worktree   경로를 체크아웃된 트리로 여는 형태: 저장소 위의 인덱스와 작업 파일
+
+% 4 1 0 057dea2af05b1614173c871180dda9cb
+
+@ 0 7 0 1b136f49b423e5880886e87b5844c48d
++       entry .popStash   항목이 나열된 그대로임을 전제로 stash 항목을 적용하고 버림
++           항목이 사라졌거나 바뀌었으면 `NoSuchStash`를 발생시킵니다. `index = true`이면
++           인덱스도 복원됩니다. 충돌은 `Stopped` 결과입니다.
++       entry .applyStash   항목이 나열된 그대로임을 전제로, 버리지 않고 stash 항목을 적용함
++       entry .dropStash   항목이 나열된 그대로임을 전제로 stash 항목을 삭제함
++       entry #Under   워크트리의 경로가 속한 플랫폼: `Local`
++     entry .Openable   경로를 `Git.Worktree`로 여는 방법: 저장소와 그 트리를 찾아 `Handle`을 빌려줌
+
+@ 0 16 0 138e74253d4202f81f2d70eb94e08679
++           `path.open[Git.Worktree](mode, flags) { worktree ?=> … }`를 뒷받침하는
++           `aperture.Openable`입니다. 저장소를 찾고(`NoRepository`를 발생시킬 수 있음), 작업
++           트리를 요구하며(`NoWorktree`를 발생시킬 수 있음), 모드가 `Exclusive`이면 공통
++           디렉터리와 트리를 모두 등록하고, 모드의 접근 권한을 가진 `Git.Worktree.Handle`을
++           빌려줍니다.
++       entry #open   경로를 열고, 모드의 접근 권한을 가진 핸들을 블록에 빌려줌
++       entry #Self   여는 경로 타입
++       entry #Form   여는 형태: `Git.Worktree`
++       entry #Operand   플래그 타입: `Git.OpenFlag`
++       entry #Result   빌려주는 것: `Git.Worktree.Handle`
++     entry .openable   모든 `Path on Local`를 `Git.Worktree`로 열 수 있게 하는 given
++         암시적 스코프에 있으며, `Git.Backend^`(`gitBackends`에서 하나를 임포트)와
++         `Tactic[Git.Error]`가 필요합니다.
++   entry .init   경로에 초기 브랜치를 가진, 베어이거나 베어가 아닌 저장소를 만듦
++       `Git.init(target, initialBranch, bare)`는 어떤 경로 타입이든 받습니다. 초기 브랜치는
++       주어지지 않으면 git의 기본값(설정에 따라 다름)이므로, `main`에 의존할 프로그램은 이를
++       명시해야 합니다. `Git.Backend^`와 `Tactic[Git.Error]`가 필요합니다.
+
+% 11 1 0 0430c0bb2a4123300b61cd5f4b0be6f0
+
+% 4 1 0 1ce191ec1a78d7d917b500d5686b2ad8
+
+% 11 1 0 02da03f7d486e6800b1a99597efe6b5f
 
 @ 2 0 0 17e35377a2a720a41a7273e1ac214aab
 +   entry .Reset   `reset`의 모드들의 네임스페이스
@@ -81,3 +218,97 @@ jiku 2 language
 +           `Keep`은 커밋되지 않은 변경을 버리기를 거부하는 git의 변형입니다. `#flag`는 명령줄
 +           표기입니다.
 +       entry #flag   git이 그 모드를 부르는 플래그: `--soft`, `--mixed`, `--hard`, `--merge`, `--keep`
+
+% 11 1 0 02e333e7431319040f7d4efe50bc89c7
+
+% 0 1 0 11286d361550a1a00a17765d9d12fecd
+
+% 0 1 0 14b7b24fe2eb06af04f9e724dc6436df
+
+% 13 1 0 0be7ca94b0ff06ed0a5182d3aba38a78
+
+% 0 1 0 10a6b41b4c6747160e48133142f98a4a
+
+% 2 1 0 1af320045875a5900dfbbbbc6d875385
+
+@ 0 8 0 19a81931751c00ca04fef902dbc58531
++         프로토콜이 구동하는 `Channel`입니다. `#advertise`는 `info/refs`를 가져와 HTTP
++         형식이 앞에 붙이는 `# service=…` 줄을 건너뛰고, `#exchange`는 서비스로 요청을
++         보내고 그 packet-line 응답을 블록에 빌려줍니다. 교환 사이에 유지되는 것은 없습니다.
++     entry #advertise   서비스의 기능 알림을 packet-line 리더로 블록에 빌려줌
++     entry #exchange   서비스로 요청을 보내고 응답을 packet-line 리더로 블록에 빌려줌
++     entry #close   닫을 것이 없음: 각 교환이 독립된 요청임
++   entry #accepts   URL이 `http://` 또는 `https://`로 시작하는지 여부
++   entry #connect   URL에 대한 `Peer`, 서버가 거부하거나 닿을 수 없으면 `Git.Error`를 발생시킴
+
+% 0 1 0 05a23087b0eea664107e128515d0eb0b
+
+% 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+@ 0 9 0 16e7890667d72bb01ba2d8435e79f0e4
++         프로토콜이 구동하는 `Channel`입니다. 서버는 모든 연결을 알림으로 시작하며, `#advertise`는
++         이를 자신의 블록에 빌려주고 `#exchange`는 이를 읽어 넘긴 뒤 자신이 쓴 요청에 대한 응답을 빌려줍니다.
++         `ssh`를 시작하지 못하거나 응답이 도중에 끊기면 `Git.Error(Unreachable(host))`입니다.
++     entry #advertise   서비스를 시작하고 그 알림을 패킷 줄 리더로 블록에 빌려줌
++     entry #exchange   서비스를 시작하고 요청을 쓴 뒤, 알림을 지나 그 응답을 블록에 빌려줌
++     entry #close   닫을 것이 없음: 각 교환이 별도의 프로세스임
++   entry #accepts   URL이 두 형태 중 어느 것으로든 SSH 주소인지 여부
++   entry #connect   주소에 대한 `Peer`, SSH 주소가 아닌 URL에는 `Git.Error(Unsupported)`를 발생시킴
+
+% 0 3 0 08adfb895957202d07b897a79a55caa0
+
+% 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
+
+% 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 8 0 048a167e84016e5607ba6e4d8cf03e35
++         프로토콜이 구동하는 `Channel`입니다. 교환마다 자체 SSH 채널이 있으며, 그 채널은 응답을
++         빌려준 블록이 반환될 때 닫힙니다. 연결 자체는 `#close`까지 열려
++         있습니다.
++     entry #advertise   서비스용 채널을 열고 그 알림을 packet-line 리더로 블록에 빌려줌
++     entry #exchange   서비스용 채널을 열고, 요청을 쓰고, 알림 다음의 응답을 블록에 빌려줌
++     entry #close   세션과 소켓을 닫음
++   entry #accepts   URL이 두 형식 중 하나의 SSH 주소인지 여부
++   entry #connect   연결하고 인증한 뒤 `Peer`를 반환함, 실패하면 `Git.Error(Unreachable)`를 발생시킴
+
+@ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
++   entry .searchpathGitCommand   `which git`으로 검색 경로에서 찾은 `git`
++       given이 처음 쓰일 때 스코프 안의 `WorkingDirectory`와 `Environment`에서 해석되며,
++       `Commandline.Event`로 로그에 남습니다. 스코프에 `Tactic[Exec.Error]`,
++       `Tactic[Path.Error]`, `Tactic[Io.Error]`(`strategies.throwUnsafely`가 모두 충족함)와,
++       텍스트에서 인스턴스화할 수 있는 `Path on Local`가 필요합니다.
+
+% 10 1 0 049a441a777a2e591f0e91501cdffb0c
+
+% 10 1 0 02bf00dcdaaffccd1a2b0c7f8a4eb8c7
+
+% 0 1 0 13f668afcc2b87ce15126cdefde35ef0
+
+% 0 1 0 13a16bb9eb1ea00c08209642aaf03fcf
+
+% 0 1 0 0b5164410df18995095adaf02340c28f
+
+@ 0 3 0 182098ae20f3af3909af5210cfd52906
++       `Native`는 JVM(`native-jvm`, galilei의 `java.nio.file` 백엔드 기반)과 Scala Native
++       (`native-native`, javalib 파일 시스템 기반)에서 쓸 수 있습니다. `soundness` 우산 패키지로
++       익스포트되지 않으므로 `octogenarian.Native`로 씁니다. `Transport`, `Peer`,
++       `SshAddress`는 익스포트됩니다.
+
+% 0 1 0 1e0283fe73b8780019b58356a4977917
+
+@ 0 9 0 145f8d4e99304ac7119a9c561769cab0
++       `Transport`와 전송 프로토콜 사이의 이음매입니다. 채널은 서비스에 대한 서버의 첫 알림과,
++       요청 하나를 보내고 돌아오는 것을 pkt-line 프레이밍으로 읽는 방법을 제공하며, 그 위에
++       만든 프로토콜 클라이언트가 나머지를 합니다. 제공되는 세 전송 계층은 각각 하나씩
++       정의합니다. `SmartHttp.Channel`은 `Git-Protocol: version=2` 헤더를 단 HTTP 요청 위에서,
++       `SshCommand.Channel`은 교환마다 `ssh` 프로세스 하나 위에서, `SshNative.Channel`은 교환마다
++       채널 하나를 쓰는 SSH 연결 하나 위에서 동작하며, 직접 만드는 전송 계층도 그렇게 할
++       것입니다. 채널이 빌려주는 리더는 공개 API에 속하지 않는 라이브러리 고유의 pkt-line
++       리더이므로, 현재로서는 `Channel`을 라이브러리 안에서만 작성할 수 있습니다.
+
+@ 0 5 0 15880934ca5ff4d6077d913f445cc786
++   entry #advertise   서비스에 대한 서버의 첫 알림을 pkt-line 리더로 블록에 빌려줌
++       서비스는 `git-upload-pack`이나 `git-receive-pack`이며, 프로토콜 클라이언트는 여기에서 버전
++       줄과 기능을 읽습니다.
++   entry #exchange   서비스에 요청 하나를 보내고 응답에 대한 리더를 블록에 빌려줌
++   entry #close   채널이 쥐고 있는 것을 해제함: 프로세스, 연결

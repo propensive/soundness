@@ -1,0 +1,54 @@
+jiku 2 language
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 5 1 0 168191762533feab1a70bc68d9da5137
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 4 1 0 17d7ab82414dd9fa079ef730a91e0b98
+
+% 4 1 0 11f443a363825e2c133553a7426d97f9
+
+% 4 1 0 0f7933ab43d2860805ef7209b49a662c
+
+% 4 1 0 0e44240b612ac74e0d760af93d6ce428
+
+@ 0 13 0 1ce4f3b6d72897800e8719a6f0a997c7
++   entry .teletypeable   将字节码渲染为彩色表格：源代码行、偏移量、操作码和栈
++       即 `Teletypeable` given，需要一个 `BytecodePalette`。
++       每条指令一行：在指令开始一行之处显示源文件和行号（使用调色板的 `bytecode` 和 `sourceCode` 颜色），以下标形式显示字节偏移量，按 `Opcode#cost` 着色的操作码，以及用调色板的 `outline` 颜色勾出轮廓的模拟栈。
++       表格按 160 列排版。
++   entry .printable   打印字节码列表，作为 `Printable`
++       为打印到的终端渲染 `.teletypeable` 的表格；需要一个 `BytecodePalette`。
++   entry .stack   将模拟的操作数栈（一个 `List[Bytecode.Frame]`）渲染为一行
++       栈的 `Teletypeable` given，需要一个 `BytecodePalette`：各栈项从底部开始显示，用 `┊` 分隔，并用调色板 `outline` 颜色的 `┃` 勾出轮廓。
++   entry .Frame   操作数栈中的一个槽位或一个校验类型：基本类型、引用或数组
+
+@ 0 27 0 02e624c2ee7ff271064cb484d287aa79
++         错误 `↯/s.88.3`，_the bytecode could not be extracted because …_，带有一个 `#reason`：
++         当分阶段执行编译器没有留下可读取的类文件时为 `ClassfileMissing`（1，
++         _the generated classfile could not be opened_），
++         当文件被截断或其中找不到生成的方法时为 `ClassfileUnreadable`（2，
++         _the generated classfile could not be read_）。
++         `disassemble` 需要作用域中有 `Tactic[Bytecode.Error]`。
++     entry .Reason   提取失败的原因：`ClassfileMissing` 或 `ClassfileUnreadable`
++         一个 `Clarification`，其 `number` 是错误的子编号：`ClassfileMissing` 为 `1`，
++         `ClassfileUnreadable` 为 `2`。
++     entry .communicable   将 `Reason` 渲染为错误中嵌入的消息
++     entry #reason   原因
++   entry #sourceFile   编译出该方法所属类的源文件名称（如果有记录）
++   entry #instructions   方法的指令，按代码顺序排列
++   entry #maxStack   方法声明的最大操作数栈深度
++   entry #maxLocals   方法声明的局部变量槽位数
++   entry #embed   将列表的行号平移到某个 `Codepoint`，如同代码写在那里
++       `bytecode.embed(codepoint)` 将该代码点所在的行（减一）加到每条指令的 `line` 上，
++       并用代码点源路径的最后一段替换 `sourceFile`。
++       `disassemble` 用它使在临时文件中编译的代码块的字节码，按该代码块书写时所在的文件和行来报告。
++   entry #linearize   跟随调用进入被调用方的字节码，深度和长度都有限制
++       `bytecode.linearize(resolver, maxDepth, maxInstructions)` 遍历指令，在每个 `Invokestatic` 处，
++       以及每个经 `#effectivelyStaticCalls` 表明分派到已知类的 `Invokevirtual` 或 `Invokeinterface`
++       处，向 `resolver(owner, method, descriptor)` 请求被调用方的 `Bytecode`，并在调用指令之后、
++       深一层的位置就地列出其指令。
++       对于找不到的方法，解析器返回 `Unset`，此时只列出调用本身。
++       `maxDepth`（默认为 `3`）限制嵌套层数，`maxInstructions`（默认为 `1000`）限制列表的总长度。

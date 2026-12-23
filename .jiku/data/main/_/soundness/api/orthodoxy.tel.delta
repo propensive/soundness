@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 1 0 0d58e208b674eacc055c223475476d03
++     `Authorization` carrying all four, against which an `OAuth.Scope` can be checked.
+
+@ 0 1 0 1f5707dc5170647903578f8028577dc1
++       Every grant needs an `Online` token, an `Http.Event is Loggable`, an `Http.Client` for
+
+@ 0 1 0 0e18d7d0eae163341b40dc41c7ff8426
++       grant an `OAuth.Scope`: `OAuth.Scope#apply` and `Issuer#require` produce one.
+
+@ 1 0 0 1e40a85323666ed1183b339a918d6eec
++   entry #identityToken   the OpenID Connect ID token, unverified as it arrived, or `Unset` if none was sent
+
+@ 1 0 0 137b025898eeb5260f08e70de4566bb8
++           row  `Identity(detail)`  8  _the ID token was not acceptable: `detail`_  raised by `Oidc.discover` and `Oidc.identify`
+
+@ 0 1 0 1a8ebe49ee74ec131786d363ddc0d824
++       It needs the `Http.Request`, an `Online` token, an `Http.Event is Loggable`, the

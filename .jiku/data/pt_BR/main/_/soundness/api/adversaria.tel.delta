@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 1 0 1f51ebc091e08b2814e823f8c903b9ab
++ info   anotações estáticas lidas como instâncias de classes de tipos, e campos alcançados pelo nome, tudo resolvido em tempo de compilação
+
+@ 0 5 0 0549df9ca20bb05006ef1e417642d0f8
++     A biblioteca tem um único source set, `adversaria.core`, para todas as plataformas; o
++     componente `adversaria.examples` contém fixtures de teste e não é publicado. Quase tudo é
++     exportado para o guarda-chuva `soundness`, e as instâncias são dadas nos objetos companheiros
++     das classes de tipos, de modo que nenhum import além de `soundness.*` é necessário.
++     `annotatedFields` e `typeAnnotation` não são exportados, e são importados de `adversaria`.
+
+@ 0 17 0 035181d7723b41a2020cd9688622596e
++   entry #names   os nomes dos campos cujo tipo se conforma ao `Result` da instância, na ordem de declaração
++   entry #select   o valor do campo nomeado
++       `select(entity, name)` lê o campo por meio de seu acessor gerado. O nome deve ser um dos
++       `#names`; qualquer outro falha em tempo de execução com uma chave ausente, então verifique
++       `#names` (ou use `#members`) para um nome vindo de fora do programa.
++   entry #values   os valores de todos esses campos, na ordem de declaração
++   entry #lens   uma `Lens` do panopticon sobre o campo nomeado, ou `Unset` se ele não pode ser escrito
++       `Unset` quando o nome não é um campo, não é um parâmetro do construtor primário, ou tem um
++       tipo mais estreito que `Result`. A lente reconstrói o registro com o construtor primário,
++       substituindo um campo. Por ser uma ótica, ela se compõe com qualquer outra.
++   entry #update   uma cópia do registro com o campo nomeado substituído, ou `Unset` se ele não pode ser escrito
++       `update(entity, name, value)` é `lens(name)` aplicada, então é `Unset` nos mesmos casos
++       que `#lens`.
++   entry #modify   uma cópia do registro com uma função aplicada ao campo nomeado, ou `Unset`
++       `modify(entity, name)(lambda)`: `fields.modify(letters, t"gamma")(_*10)`. `Unset` nos
++       mesmos casos que `#lens`.
++   entry #members   todos esses campos, como um mapa de seu nome para seu valor
+
+% 0 1 0 0d5ebdac028c558e1badb181235b31fc
+
+% 0 1 0 0b78020fddf1ed8d1c9dff67b41b118c

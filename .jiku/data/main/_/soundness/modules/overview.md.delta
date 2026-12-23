@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 1 0 0 076a7cbc7c892973065c61c8526692bf
++ - [JOSE](jose.md) — signed and encrypted tokens: JWS, JWE, JWK and JWT
++ - [WebAuthn](webauthn.md) — passwordless sign-in with passkeys and security keys

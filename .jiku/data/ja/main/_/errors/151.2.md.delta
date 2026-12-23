@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 084b6c0e3c6cf6ad0d04fdee63ad8ce5
++ ループのラムダが結果としてレーンを返すときに、Phalanx の `simd` マクロが
++ コンパイル時に発生させる。

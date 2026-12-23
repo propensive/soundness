@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1b3d15761506c43e13a878815e96b441
++     Tudo, exceto `markdownPrintable`, é exportado para o guarda-chuva `soundness`. Os pacotes de
++     escolhas — `formatting`, `construables`, `teletypeFormattables` e `formattables` — contêm givens
++     que são importados pelo nome, já que `import soundness.*` (como qualquer import curinga) não
++     importa givens; os givens de que um leitor precisa sem import, como `Markdown.Formatting.unbounded`
++     e `MarkdownPalette.default`, ficam em objetos companheiros e são resolvidos pelo âmbito implícito.

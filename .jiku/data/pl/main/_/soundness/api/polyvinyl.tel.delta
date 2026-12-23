@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 10 0 0ae96ee212e52e8f1f1e12618610a6cd
++     - `Specification` dostarcza schemat jako uporządkowaną listę wartości `Specification.Member`
++       oraz garść prymitywów działających na danych źródłowych: `access`, `absent` i `repeated`,
++       a dla bogatszych formatów `entries`, `kind`, `elements` i `pairs`;
++     - każdy `Specification.Member` jest wartością `Specification.Member.Value` (skalarem
++       nazwanym etykietą typu), `Specification.Member.Record` złożonym z dalszych składowych albo
++       `Specification.Member.Union` złożonym z alternatyw, i niesie `Specification.Multiplicity`:
++       `One`, `Optional`, `Many`, `Keyed` lub `Series`;
++     - instancja `Intensional` dla każdej etykiety typu mówi, jakim typem Scali staje się skalar i
++       jak odczytuje się jedną jego wartość; odczyt `Intensional.Fallible` może się nie powieść;
++     - makra `record` i `tuple` łączą to wszystko w strukturalną rafinację typu `Record`,
++       odczytywaną leniwie, albo w krotkę nazwaną, odczytywaną zachłannie.
+
+@ 0 20 0 16e4c82b1e279651135d0719499a7f26
++           Każda alternatywa jest kluczowana rodzajem (`Specification#kind`) wartości, który ją
++           wybiera, a pole odczytuje się jako unię typów alternatyw (`Text | List[Text]`).
++           Wartość, której rodzaju nie oferuje żadna alternatywa, jest przekazywana do
++           `Specification#unoffered`. W krotce alternatywa rekordowa staje się zagnieżdżoną
++           krotką nazwaną.
++       entry #alternatives   każda alternatywa, kluczowana rodzajem wartości, który ją wybiera
++       entry #multiplicity   ile wartości niesie pole
++     entry #multiplicity   ile wartości niesie pole
++     entry #of   ta składowa z inną krotnością
++     entry #optional   ta składowa odczytywana jako `Optional`, `Unset` tam, gdzie brak wartości
++     entry #many   ta składowa odczytywana jako `List` dowolnej liczby wartości
++     entry #keyed   ta składowa odczytywana jako `Map[Text, _]` wartości, każdej pod nazwą
++     entry #series   ta składowa odczytywana jako własna kolekcja specyfikacji, element po elemencie
++   entry .Multiplicity   ile wartości niesie pole: jedną, najwyżej jedną, dowolną liczbę, dowolną liczbę według nazw albo serię
++       `One` odczytuje dokładnie jedną wartość, przez `Specification#access` i
++       `Specification#required`; `Optional` odczytuje najwyżej jedną, jako `Optional`, które jest
++       `Unset` tam, gdzie `Specification#absent` jest prawdziwe; `Many` odczytuje dowolną liczbę,
++       jako `List`, przez `Specification#repeated`; a `Keyed` odczytuje dowolną liczbę, każdą pod
++       nazwą, jako `Map[Text, _]`, przez `Specification#entries`. `Series` odczytuje dowolną
++       liczbę jako własną kolekcję specyfikacji, jej `#Series`, tworzoną przez
++       `Specification#series`, która odczytuje element dopiero wtedy, gdy zostanie o niego
++       poproszona; jest przeznaczona dla specyfikacji odczytywanej w `#Context`.

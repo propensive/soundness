@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19826cea1cc7a12f1200f442743cf2b9
++ **Algunas formas conocidas se rechazan.** Un `var` no puede contener un búfer exclusivo, una
++ clausura que captura uno se vuelve ella misma exclusiva, y dos vistas de una misma estructura
++ mutable no pueden escribir ambas. El código que es correcto pero se apoya en los alias debe
++ rehacerse antes de que compile, y por esa razón hay unos treinta módulos de pruebas y de benchmarks
++ que aún no pasan por la comprobación de separación.

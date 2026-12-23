@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 18 0 125af143e54b271618d66e352e8f4806
++       ソフトキーワードはスキャナーにとっては識別子なので、パーサーが読んだとおりに、構文木からアクセントが付けられる。ソフト修飾子（`inline`、`opaque`、`open`、`transparent`、`infix`、`into`、`erased`、`tracked`、`update`、`consume`）と `using` は、定義、パラメーター、節を修飾する場所では `Modifier` になり、`extension`、`derives`、`as`、`end` はキーワードである場所では `Keyword` になる。いずれも、単なる名前である場所（`val extension = 1`）では `Term` になる。
++       パーサーには `Highlight#features` の言語機能が伝えられ、`consume`、`update`、`erased`、`tracked` はそれに依存する。
++       構文解析できないソースでは、ハードキーワードの前のソフト修飾子はやはり `Modifier` のアクセントを受ける。
++
++       トークン化の構文解析にはクラスパスが要らないが、一つだけ例外がある。参照が二つ以上の、または一つもないキャプチャ集合では、パーサーはコンパイラの定義を必要とし、それらは Scala ライブラリがロードされた場所から読まれる。そのようなソースでは数ミリ秒かかる。
++       ライブラリの場所がわからなければ、ソースは言語機能なしで構文解析され、そのキャプチャ集合には印が付かない。
++       入力の末尾にある閉じられていない文字列や文字のリテラルは、スキャナーがエラートークンとはみ出した最後の文字に分割するが、一つの `Error` トークンにまとめ直されるので、書きかけのリテラルは一つの単位として強調表示される。
+
+@ 0 25 0 0c8561d0f8f1905809890ffabedd04ed
++       entry #tpe   トークンの型。stenography の `Syntax` として表す
++           `Syntax#text`（スコープ内の `Syntax.Imports` に対して省略される）または `Syntax#qualified` で描画する。
++       entry #elaboration   型付け器がこの呼び出し箇所で補ったもの（あれば）
++           型付け器がソースのテキストを超えて呼び出しを補った、呼び出される側のトークンに存在する。
++           推論された型引数と合成された `using` 引数を列挙する `prophesy.Elaboration` であり、それぞれ解決された given を示す。
++           明示的に書かれた引数が記録されることはない。
++     entry #text   トークンのテキスト。改行を決して含まない
++     entry #accent   色の分類：キーワード、項、型、数値、文字列、記号など
++     entry #meta   型付け器のトークンについての知識。トークン化の深さでは `Unset`
++     entry #span   トークンの位置：0 始まりの行、列、長さからなる行モードの `Span`
++         手で作ったトークンでは `Span.empty` である。`SourceCode` 中のトークンは行と列を持ち、それぞれ `Ordinal` である `span.startLine`、`span.startColumn`、`span.endColumn` として読む。
++     entry #role   項や型の識別子では `Role.Binding`、`Role.Usage`、`Role.Capture` のいずれか、それ以外では `Unset`
++         構文木から決まるので、どの深さでも存在する。
++         `val`、`def`、パラメーター、パターン、型定義の名前は束縛であり、それを指す識別子は参照であり、キャプチャ集合の中の参照はキャプチャである。
++         キーワード、リテラル、句読記号は役割を持たない。
++     entry #length   トークンのテキストの長さ
++     entry #snip   文字のオフセットで二つに分割したトークン
++         `token.snip(point)` は、`point` より前のテキストと `point` からのテキストを持つトークンの組であり、どちらも元のトークンのアクセント、メタ、スパン、役割を保つ。
++     entry .Role   項や型のトークンが名前を束縛するか、それを参照するか、キャプチャを名指すか
+
+@ 0 12 0 1c91093cacb0eace117d896f4c5fcc65
++           `Binding` は定義される名前である。`val`、`var`、`def`、パラメーターの名前、パターン変数（タプルパターン、`case` の束縛子、`for` 内包表記のジェネレーターの各名前を含む）、あるいはクラス、トレイト、オブジェクト、型、型パラメーターの名前がこれにあたる。
++           `Usage` は、他の場所で束縛された名前を指す識別子である。
++           `Capture` はキャプチャ集合の中の参照で、たとえば `Scene^{lights, curtain}` の `lights` と `curtain`、`Actor -> {prompter} Line` の `prompter` がそうである。これは型が保持するケイパビリティを名指すもので、評価されない。
++           選択された参照（`stage.lights`）では、最後の名前がキャプチャである。
++           パーサーはキャプチャ集合のすべての参照を、キャプチャ集合変数も含めて項として読むので、それぞれが `Accent.Term` を持つ。
++           キャプチャ集合が読まれるのはキャプチャ検査のもとでだけであり、キャプチャ検査はデフォルトの `Highlight#features` に含まれる。
++           役割は構文木だけから決まるので、トークン化の深さでも存在し、項でも型でもないトークンでは `Unset` である。
+
+@ 0 6 0 1d8b478f3007634616103035cdea951b
++       その `#features` は、ソースが書かれている前提の言語機能であり、パーサーが何を修飾子として読むかを決める。`consume` と `update` はキャプチャ検査のもとでだけ修飾子であり、`erased` は `erasedDefinitions` のもとで、`tracked` は `modularity` のもとで修飾子になる。
++       この三つの機能がデフォルトである。ビルドの設定を知っているツールは、それで `features` を上書きする。
++       `#compilation` があるときは、代わりにその引数の中の `-language:` オプションから機能が読まれる。
+
+@ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
++   entry .features   ソースが書かれている前提とデフォルトで見なされる言語機能
++       `-language:` での名前で、`experimental.captureChecking`、`experimental.erasedDefinitions`、`experimental.modularity`。上書きされない限り、これが `Highlight#features` の値である。
++   entry #features   パーサーに伝えられる言語機能。`-language:` での名前で
++       パーサーがどのソフト修飾子を修飾子として読むかを決める。デフォルトでは `Highlight.features` である。
++       `#compilation` があるときは参照されず、その `-language:` オプションが使われる。
+
+@ 0 7 0 1e4d7382f01120c20f41690a22740ba0
++   entry #lineClass   要素に `class="line"` と `class="amok"` を許す given
++   entry #classes   トークンの CSS クラス：そのアクセントと、あれば役割
++       `classes(accent, role)` は、アクセントの小文字の名前（`keyword`、`term`、`typal` など）と、項や型の識別子では `binding`、`usage`、`capture` のいずれかからなる `ClassList` である。
++   entry #element   トークンを `<code class="…">text</code>` として表したもの
++       `element(accent, role, text)` は、`#classes` をクラス属性に、トークンのテキストを内容に持つ `code` 要素である。

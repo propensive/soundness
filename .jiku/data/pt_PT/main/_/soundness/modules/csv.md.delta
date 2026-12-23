@@ -1,4 +1,5 @@
 jiku 2 language
 
-@ 0 1 0 0764bf4246dd8dd2198d4bd5350e815b
-+ `Sheet.Cell` que o descodificador estava a ler:
+@ 0 2 0 0c57216ded7dd12706e209df8ed3ddf2
++ Os modos são alternativos, então importe um de cada vez. Ler uma `List[Person] in Dsv` é direto em
++ todos os modos, já que o descodificador de linhas não tem contraparte para uma sheet inteira.

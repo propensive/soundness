@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 2 0 1102977823cc15f41ff9a35e804354b7
++ Konten sering tiba tanpa label yang dapat dipercaya, dan harus dikenali dari byte-nya. Pola
++ `Media["…"]` melakukan itu untuk sebuah stream, yang dibaca melalui sebuah `Cursor`, dan mengikat sebuah
++ `Detection`:
+
+@ 0 3 0 0699d64681fcad4a13dd596086a6a18f
++ Setiap tingkat adalah subtipe dari tingkat sebelumnya — `Certain <: Likely <: Plausible` —
++ sehingga tuntutan akan kepastian minimal merupakan sebuah batas. Argumen tipe kedua pada pola
++ mengajukan tuntutan itu kepada detektor, dan sebuah metode mengajukannya kepada `Detection` yang
++ diberikan kepadanya:
+
+@ 0 5 0 1dc5d87fb3e4c4ab13c53cb639c4211b
++ Sebagian format dikenali dari sesuatu yang tidak dapat dijangkau pembacaan maju — berkas ZIP dari
++ indeks di akhirnya. Pola-pola yang sama mencocokkan konten dengan akses acak, sebuah `Expanse` atau
++ `Data` di memori, dan di sana detektor boleh melihat ke mana saja. Sebuah detektor menyatakan
++ akses mana yang dibutuhkannya, dan satu tipe media dapat memiliki kedua jenis, yang memastikan
++ tingkat yang berbeda. ZIP memilikinya: `zipDetectable` membaca sebuah stream, dan hanya dapat
++ melihat apakah stream itu dibuka seperti kebanyakan arsip, sedangkan `zipIndexDetectable`
++ menemukan indeksnya:
+
+@ 0 4 0 0c76af671c7a56241bc4cd29ca282372
++ Tipenya menyatakan kepastian, dan detektor harus layak mendapatkannya: `Likely` hanya untuk
++ struktur yang ditetapkan spesifikasi format sebagai pengenal, dan `Certain` hanya untuk detektor
++ yang membaca dan memvalidasi semuanya — yang, pada sebuah stream, berarti menahan seluruhnya di
++ memori sampai detektor kembali.

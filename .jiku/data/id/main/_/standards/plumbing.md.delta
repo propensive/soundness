@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 9 0 1e166b07c82aec1c025eb0f37427d165
++ column  Buatan tangan
++ column  Gunakan sebagai gantinya
++ row  `x.toString.tt`, helper `render(x): Text` atau `name(x): Text`  `x.show` (`Showable`), atau `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  `.tt` di lokasi pemanggilan
++ row  `text.s.replace(…).nn.tt`, round trip `.s … .tt` apa pun  operasi `Text` dari gossamer, atau tambahkan satu
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`, atau `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` dengan `Codepage` dalam cakupan
++ row  `toList`/`toMap` yang ditulis tangan pada sebuah container  instans `Convertible`, lalu `.to[List]`/`.to[Map]`
++ row  `match` yang memetakan setiap konstruktor satu enum ke konstruktor enum lain  `Enumerable`/`Extractable`, atau metode pada tipe sumber
+
+@ 0 4 0 0ecccc65bc2502cc0ca15b334c25eb61
++ Model bersifat nondeterministik. Sensus adalah peringkat untuk dijadikan titik kerja, bukan hitungan
++ untuk dibela; nilai-nilai boolean dicatat agar skor yang mengejutkan dapat diaudit terhadap kodenya,
++ dan sebuah penilaian disimpan berdasarkan digest definisinya, sehingga eksekusi ulang hanya
++ menanyakan kepada model tentang definisi yang telah berubah — atau semuanya, sekali, setelah
++ rubriknya berubah.

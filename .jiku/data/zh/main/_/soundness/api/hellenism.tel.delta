@@ -1,16 +1,76 @@
 jiku 2 language
 
-@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
-+ entry .transplant   构建一个类加载器，在另一个父加载器之下重新定义某些包的类
+@ 0 3 0 15bdc288e929bf4303561adbf668b2f6
++     除 `ClassRef` 外，所有内容都导出到 `soundness` 总括包，
++     `classloaders` 选择包与总括包自身的同名包合并，因此用户写 `import soundness.*`，
++     再按名称导入一个类加载器。
 
-% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+@ 0 4 0 128c543262f06c8e0647bbc27cbf8958
++       类路径上的路径编码为以 `/` 分隔、没有根前缀的文本，每个路径段都受 `.Rules` 约束：不含 `/`，
++       且不是空文本、`.` 或 `..`，因此 `META-INF` 也是一个路径段。
++       路径通过作用域中给定的 `Classloader` 读取（`.streamable`），如果该加载器没有这个路径，
++       则抛出 `Classpath.Error`。
 
-@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
-+       `Classloader` 上的仅限 JVM 的扩展方法。`loader.transplant(List(t"verona"), parent)` 给出一个类加载器，它从 `loader` 作为资源提供的字节定义包 `verona` 及其子包中的每个类，并从 `parent` 获取其他所有类。
-+       这些包的类优先于 `parent` 中同名的任何类，并且每个类在首次需要时才被读取。
-+       位于这些包之一中的资源会随包一起转移，`resources` 中指明的资源也是如此；`loader` 的其他资源均不可见。
+@ 0 26 0 0deb104982c140200d145ecae1f0a61e
++   entry .Plane   类路径路径的平面类型：`Classpath` 本身
++   entry .Rules   类路径路径中的一个路径段可以是什么
++       路径段不得包含 `/`，且不得是空文本、`.` 或 `..`：分隔符之间的任何其他文本都是资源的名称，
++       `META-INF` 和 `3rd-party.txt` 就是如此。
++       违反规则的路径解码失败，抛出 `Path.Error`。
++   entry .nominative   使类路径路径受 `.Rules` 约束的 given
++   entry .radical   类路径根如何从文本读取和写入文本
++       根编码为空文本，因此路径读作 `/scala/Option.class`；解码只接受以 `/` 开头的文本，
++       否则以 `Path.Error(InvalidRoot)` 失败。
++   entry .filesystem   作为 `Filesystem` 的类路径：以 `/` 分隔，只有一个根
++       名为 `Java classpath`，以 `/` 作为分隔符，以 `.` 和 `..` 作为自身和父级路径段，且只有一个根，
++       因此类路径上的路径总是绝对路径。
++   entry .Directory   从任意路径类型构造一个 `Classpath.Entry.Directory`
++       `Classpath.Directory(path)` 接收任何 `Abstractable across Paths to Text` 的值——galilei 的
++       `Path` 或文本——并为其构造目录条目。
++   entry .Jar   从任意路径类型构造一个 `Classpath.Entry.Jar`
++       `Classpath.Jar(path)` 接收任何 `Abstractable across Paths to Text` 的值，并为其构造 JAR 条目。
++   entry .streamable   通过作用域中的 `Classloader` 将 `Path on Classpath` 读取为字节
++       使类路径路径可以被 `read[Data]`（或 `read[Text]`，或读取为任何可从流解码的类型）的 given。
++       它需要一个 `Classloader` given、一个 `Tactic[Classpath.Error]`（在类加载器没有该资源时被抛出）
++       和一个 `Tactic[Truncation.Error]`。
++   entry .source   将 `Path on Classpath` 读取为按 `Credit` 计量的流
++       与 `.streamable` 相同，但作用域中有 `Buffering`，用于将资源作为流惰性读取，
++       而不是一次全部读取。
++   entry .Entry   类路径的一个条目：目录、JAR、URL 或 Java 运行时
 
-@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
-+       它把代码移到必须链接的地方：被移植的包中的类引用的是 `parent` 所持有的内容，而不是 `loader` 中同名的内容。
-+       当程序是单个 JAR 时，它还能为程序的一部分提供一份与其余部分隔离的独立副本。
-+       Anthology 就是以这种方式，将 Scala 编译器与调用它的工具隔离开来运行的。
+@ 0 7 0 1c5502d4228246320cb902cf8a4efe2e
++         错误 `↯/s.67.1`：_the resource `path` was not on the classpath_。
++         当作用域中的 `Classloader` 没有该资源时，由 `Resource` 和 `Path on Classpath` 的 `Streamable` given 抛出。
++         `cp"…"` 资源在编译时已对照编译器的类路径检查过，因此运行时出现此错误意味着程序是以另一个类路径启动的。
++     entry #resource   所请求的路径
++   entry .Event   类加载器在读取资源时记录的内容
+
+@ 0 1 0 1322e4f6dcefb4760732ce35e591decd
++ entry .Resource   类路径上的资源，由 `cp"…"` 命名并在编译时检查
+
+@ 0 9 0 02a08ff7d9f24e7d142b612db3c22468
++   entry .streamable   通过作用域中的 `Classloader` 将 `Resource` 读取为字节
++       使资源可以被 `read[Data]`、`read[Text]` 或读取为任何可从流解码的类型的 given。
++       它需要一个 `Classloader` given 和一个 `Tactic[Truncation.Error | Classpath.Error]`：
++       `cp"…"` 资源已在编译时检查过，但运行中的程序的类加载器仍可能没有它。
++   entry .source   将 `Resource` 读取为按 `Credit` 计量的流
++       与 `.streamable` 相同，但作用域中有 `Buffering`，用于惰性读取资源。
++   entry .nominable   资源的名称：其路径的最后一段；对于根则为 `/`
++   entry #path   资源在类路径平面上的路径
+
+@ 0 4 0 1be4ec564584f0c202db9b2c5614ac37
++     路径应以 `/` 开头，因为类路径路径总是绝对路径；宏可以容忍没有 `/` 的路径，但 `Classpath` 平面不会解码这样的文本。
++     该插值器不接受 `$` 替换：路径必须是字面量，因为它要在编译时检查。
+
+@ 0 12 0 16dc7a3295ad1e720ba6f17e1272b0b2
++   entry .paths   `classpath + path`：根据磁盘上的内容添加目录或 JAR
++       用任意路径类型扩展类路径的 `Addable` given。
++       路径被读取为 `Path on Local`，并按磁盘上的内容分类：目录或不存在的路径是 `Directory`，
++       ZIP 归档是 `Jar`，其他任何文件则是 `Io.Error`。
++       已存在的条目使类路径保持不变。
++       它需要作用域中有 `Tactic[Path.Error]`、`Tactic[Io.Error]` 和一个 `DereferenceSymlinks` 方针。
++   entry #entries   条目，按搜索顺序排列，其类型排除了 URL
++   entry #entrySet   作为集合的条目，用于 `+ path` 所做的成员检查
++   entry #apply   将类路径表示为使用平台分隔符的 `java.class.path` 文本
++       需要作用域中有 `System`，以读取 `path.separator` 属性。
++       `Directory` 和 `Jar` 条目按顺序连接；`JavaRuntime` 会被丢弃，因为该属性无法表示它。

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 06e03b2d9233f08a189278c38a30a029
++ Costruisce un valore da input con nomi dinamici, e corrisponde a un'implementazione di
++ `applyDynamicNamed`. Anche se altre factory possono usare parametri con nomi dinamici, `make` si
++ usa dove esiste già un altro metodo `apply` non dinamico.
+
+@ 0 3 0 159b22ee240943d305653be01912ae10
++ Riservato esclusivamente a `wisteria.ProductDerivation.construct`. È un caso speciale
++ deliberato, usato nella derivazione di typeclass a tempo di compilazione, e non segue lo schema
++ generale di denominazione delle factory.
+
+@ 0 2 0 1b83ff4c693ffb10033ffaec630d0601
++ Il prefisso è un marcatore, non una licenza. Dice che una garanzia si ferma qui, il che è l'inizio
++ di un argomento sul perché ciò sia solido, non la sua fine.

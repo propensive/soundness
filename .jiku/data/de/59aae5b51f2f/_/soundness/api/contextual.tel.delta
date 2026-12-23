@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
++   refer contextual.Insertable
++   entry .insertable   eine `Substitution` für jeden `Insertable`-Typ, mit der Kennung `"x"`, im impliziten Geltungsbereich
++       Für einen `value`, der `Insertable` ist, liefert dies `Substitution[value.Operand, value, "x"]`
++       und bettet über `Insertable#embed` ein, sodass ein Interpolator, der nach Einsetzungen
++       fragt, für jeden einfügbaren Typ eine findet, ohne eigene Instanz.
++   entry #embed   wandelt einen eingesetzten Wert in den Eingabetyp des Interpolators um
+
+@ 0 1 0 1660a165dea865fb196847847ee5afa9
++ entry .Insertable   eine Typklasse, die einen Wert als `Operand` eines Interpolators mit dem Ziel `Form` einbettet
+
+@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
++       `T is Insertable by Operand in Form` besagt, dass ein `T` in einen Interpolator mit dem
++       Ziel `Form` eingesetzt werden darf und dabei als `Operand` hineingelangt. Es ist die
++       typklassenartige Form von `Insertion`: eine Instanz im Begleitobjekt des eingesetzten
++       Typs, und `Insertion.insertable` leitet daraus die entsprechende `Substitution` ab.
+
+% 0 1 0 140cadb1d13167c20ab628acbd5564a3
+
+% 0 1 0 0ef879188d46b86b0a987fea701018dc
+
+@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
++   entry #embed   wandelt einen Wert in den Operandentyp des Interpolators um
++   entry #contramap   eine Einbettung für einen anderen Typ, über eine Funktion in diesen
++       `insertable.contramap[Int](count => Tag(count.show))` ist ein `Int is Insertable by Text in
++       Slug`, das ein `Int` einbettet, indem es zuerst einen `Tag` daraus macht. Das Ergebnis
++       erfasst sowohl diese Instanz als auch die Funktion.

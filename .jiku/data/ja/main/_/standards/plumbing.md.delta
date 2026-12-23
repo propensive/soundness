@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 9 0 1e166b07c82aec1c025eb0f37427d165
++ column  手作り
++ column  代わりに使うもの
++ row  `x.toString.tt`、`render(x): Text` や `name(x): Text` のヘルパー  `x.show`（`Showable`）、または `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  呼び出し箇所での `.tt`
++ row  `text.s.replace(…).nn.tt`、あらゆる `.s … .tt` の往復  gossamer の `Text` の操作。なければ追加する
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`、または `text.as[Int]`（`Decodable`）
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  スコープに `Codepage` を置いた `text.in[Data]`
++ row  コンテナーに手書きされた `toList`/`toMap`  `Convertible` インスタンス、そして `.to[List]`/`.to[Map]`
++ row  ある列挙型の各コンストラクターを別の列挙型のものに対応させる `match`  `Enumerable`/`Extractable`、または元の型のメソッド
+
+@ 0 4 0 0ecccc65bc2502cc0ca15b334c25eb61
++ モデルは非決定的である。
++ 集計は作業の出発点となる順位であり、守るべき数ではない。驚くような点数をコードに照らして監査できるように真偽値が記録され、
++ 判定は定義のダイジェストによって保持されるので、再実行では変更された定義についてだけモデルに尋ねる。
++ ルーブリックが変わった後は、すべての定義について一度だけ尋ねる。

@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 57 0 0950de26297a342c13aac6844cf0bb5f
++         `Fullscreen`, `Standalone`, `MinimalUi` 또는 `Browser`이며, 매니페스트에는
++         `fullscreen`, `standalone`, `minimal-ui`, `browser`로 기록됩니다.
++     entry .showable   `Display`를 매니페스트에 쓰이는 대로 표시함
++   entry .Strategy   워커가 요청에 어떻게 응답하는지: 캐시에서, 네트워크에서, 또는 둘 다에서
++     detail
++         네 케이스의 열거형입니다:
++
++         ```tabular
++         column  케이스
++         column  응답
++         row  `CacheFirst`  캐시에 있으면 캐시에서, 없으면 네트워크에서
++         row  `NetworkFirst`  네트워크에서, 네트워크에 닿을 수 없으면 캐시에서
++         row  `Refreshing`  캐시에 있으면 즉시 캐시에서 응답하고, 그동안 네트워크의 응답을 가져와 다음번을 위해 보관함. 캐시에 아무것도 없으면 네트워크에서
++         row  `NetworkOnly`  응답하지 않음: 워커는 요청을 브라우저에 맡기고 아무것도 보관하지 않음
++         ```
++
++         네트워크의 응답은 성공일 때만 캐시에 보관됩니다. 전략은 애플리케이션 자신의 출처에 대한
++         `GET` 요청에만 적용되며, 그 밖의 요청은 브라우저에
++         맡깁니다.
++     entry .showable   `Strategy`를 `cache-first`, `network-first`, `refreshing` 또는 `network-only`로 표시함
++   entry .manifestPath   매니페스트가 제공되는 경로: `/manifest.webmanifest`
++   entry .workerPath   서비스 워커가 제공되는 경로: `/worker.js`
++       루트입니다. 워커는 자신이 로드된 경로 아래의 페이지만 제어하기 때문입니다.
++   entry .registrationPath   워커를 등록하는 스크립트가 제공되는 경로: `/register.js`
++   entry .iconPath   아이콘이 제공되는 경로: `/icon-<width>.png`
++   entry #name   애플리케이션의 이름
++   entry #short   공간이 좁은 곳을 위한 더 짧은 이름
++   entry #description   애플리케이션의 용도
++   entry #start   설치된 애플리케이션이 처음 여는 페이지
++   entry #display   브라우저의 인터페이스가 얼마나 표시되는지. 지정하지 않으면 `Standalone`
++   entry #theme   애플리케이션 주위 브라우저 인터페이스의 색
++   entry #background   애플리케이션이 로드되는 동안 표시되는 색
++   entry #icons   애플리케이션의 아이콘들. 각각 PNG 이미지이며 너비로 구별됨
++   entry #offline   네트워크가 없을 때 응답에 쓰도록, 워커가 설치될 때 저장하는 경로들
++       각각은 따로 가져와 저장합니다. 가져올 수 없는 것은 워커의 콘솔에 보고되고,
++       나머지는 보관됩니다.
++   entry #version   애플리케이션의 버전: 새 버전에는 새 캐시가 있으며, 이전 캐시들을 삭제함
++       캐시의 이름은 `<name>-<version>`입니다. 새 버전의 워커가 제어를 넘겨받으면, 애플리케이션의
++       이름과 다른 버전으로 이름 붙은 캐시를 각각 삭제하며, 그 밖의 캐시는 삭제하지 않습니다.
++   entry #pages   이동해 들어가는 페이지에 대한 전략. 지정하지 않으면 `NetworkFirst`
++   entry #assets   그 밖의 모든 요청에 대한 전략. 지정하지 않으면 `CacheFirst`
++   entry #strategies   자체 전략을 가진 경로들
++       전략은 그 경로와 그 아래의 모든 경로에 적용됩니다. 여러 전략이 적용되는 곳에서는
++       경로가 가장 긴 것이 결정합니다.
++   entry #manifest   브라우저가 읽는 JSON으로서의 웹 애플리케이션 매니페스트
++   entry #registration   서비스 워커를 등록하려고 페이지가 실행하는 스크립트
++   entry #worker   서비스 워커
++       설치될 때 매니페스트, 아이콘, `#offline` 경로를 애플리케이션과 그 버전의 이름을 딴
++       캐시에 저장하고, 제어를 넘겨받을 때 이전 버전들의 캐시를 삭제합니다. 그 뒤로는
++       애플리케이션 자신의 출처에 대한 각 `GET` 요청에 그 경로의 `Pwa.Strategy`에 따라
++       응답합니다. `#strategies`에 있는 전략이거나, 그렇지 않으면 페이지 이동에는 `#pages`,
++       그 밖의 것에는 `#assets`입니다.
++   entry #head   애플리케이션에 합류하려고 페이지가 head에 포함하는 것
++       매니페스트에 대한 링크와 등록 스크립트입니다.
++   entry #serve   애플리케이션의 한 부분에 대한 요청에 응답하고, 그 밖의 요청은 인자에 맡김
++       매니페스트는 `application/manifest+json`으로, 두 스크립트는
++       `text/javascript`로, 각 아이콘은 `image/png`로 제공됩니다.

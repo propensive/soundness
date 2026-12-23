@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 078e0805fbaa6a451ba838274489fb4c
++ [Błędy](../../soundness/modules/errors.md) opisują, jak obsługuje się niepowodzenie,
++ a [obsługa błędów](../../philosophy/error-handling.md) – dlaczego jest ono w typie.

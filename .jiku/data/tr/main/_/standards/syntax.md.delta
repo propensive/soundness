@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 6 0 1de5474e4022809b150403f4abc3acad
++ Taşınma sırasında kurallarla ilgili hiçbir şey değişmedi; belge, özellikle
++ Soundness'ı değil, onu benimseyen herhangi bir projeyi yönetecek biçimde
++ genelleştirildi. Bir proje iki parametreyi sabitler — lisans başlığının
++ tam metni (ve dolayısıyla satır cinsinden uzunluğu) ve isteğe bağlı olarak
++ şemsiye yeniden dışa aktarma paketinin adı — ve diğer her kural
++ değişmeden uygulanır. Her ikisi de denetleyiciye seçenek olarak verilir; bkz.
+
+@ 0 6 0 0bc09a512bed20af14b9ea2016bc6939
++ column  Eski
++ column  Yeni
++ row  `SN-799`  `F1` — lisans başlığı blok yorumu
++ row  `SN-230`  `F4` — satır uzunluğu
++ row  `SN-302`  `L1` — üst düzey içe aktarma kuralları
++ row  `SN-742`  `L4` — şemsiye yeniden dışa aktarmalar
+
+@ 0 3 0 19f352427582abfd0617ee5f59f8674a
++ Bu standardı uygulayan eklenti, bu depoda `lib/decorum` idi.
++ Artık `dev.propensive:flare-plugin` olarak ayrıca yayımlanmaktadır
++ ve `build.mill` içindeki `flareToolchain` aracılığıyla uygulanır.

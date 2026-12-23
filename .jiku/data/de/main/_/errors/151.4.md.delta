@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 02d4ffeec48f4f99071a13d83c9dd265
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn die Elemente der Collections einer
++ Schleife einen Typ ohne Vektorinstruktionen haben, nicht alle denselben Typ haben oder eine Operation
++ erhalten, die ihr Typ nicht hat.

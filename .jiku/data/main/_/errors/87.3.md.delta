@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0dac87f4f1bc86d2101c7dd21df3ee18
++ ↯/s.87.3 there is no contextual Encodable in Query instance for values of <type>

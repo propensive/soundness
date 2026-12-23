@@ -1,80 +1,16 @@
 jiku 2 language
 
-@ 0 18 0 125af143e54b271618d66e352e8f4806
-+       Para o scanner, as palavras-chave contextuais são identificadores, então elas recebem o
-+       acento a partir da árvore sintática, tal como o parser as leu: os modificadores
-+       contextuais (`inline`, `opaque`, `open`, `transparent`, `infix`, `into`, `erased`,
-+       `tracked`, `update`, `consume`) e `using` são `Modifier` onde modificam uma definição, um
-+       parâmetro ou uma cláusula, e `extension`, `derives`, `as` e `end` são `Keyword` onde são
-+       palavras-chave; cada um é um `Term` onde é apenas um nome (`val extension = 1`). O parser
-+       é informado dos recursos da linguagem de `Highlight#features`, dos quais dependem
-+       `consume`, `update`, `erased` e `tracked`. Em código-fonte que não passa pelo parser, um
-+       modificador contextual antes de uma palavra-chave reservada continua recebendo o acento
-+       `Modifier`.
+@ 0 1 0 05dbbbe44bb8adef01beb97c89bcdc1f
++     `Lexis` também não é exportado, e é importado de `harlequin`.
 
-@ 2 0 0 1bb975450eaebc9b0e4e02a56332f16a
-+       A análise tokenizada não precisa de classpath, com uma exceção: para um conjunto de
-+       captura de duas referências ou mais, ou de nenhuma, o parser precisa das definições do
-+       compilador, e elas são lidas de onde quer que a biblioteca de Scala tenha sido carregada.
-+       Isso custa alguns milissegundos para esse código-fonte. Se não for possível saber onde
-+       está a biblioteca, o código-fonte é analisado sem os recursos da linguagem, e seus
-+       conjuntos de captura não são marcados. Um literal de string ou de caractere não terminado
-+       no fim da entrada, que o scanner divide em um token de erro e um último caractere avulso,
-+       é reunido de volta em um único token `Error`, de modo que um literal em andamento é
-+       realçado como uma unidade.
-+
+% 0 1 0 1b397b27240847441a6e0dc1edc47389
 
-@ 0 10 0 0548b027c7e26f841bb7446ac791950c
-+     entry #role   `Role.Binding`, `Role.Usage` ou `Role.Capture` para um identificador de termo ou de tipo, e `Unset` caso contrário
-+         Decidido a partir da árvore sintática, de modo que está presente em toda profundidade: o
-+         nome de um `val`, `def`, parâmetro, padrão ou definição de tipo é uma vinculação, um
-+         identificador que se refere a um deles é um uso, e uma referência em um conjunto de
-+         captura é uma captura. Palavras-chave, literais e pontuação não têm papel.
-+     entry #length   o comprimento do texto do token
-+     entry #snip   o token dividido em dois em um offset de caractere
-+         `token.snip(point)` é o par de tokens com o texto antes de `point` e a partir dele, cada
-+         um mantendo o acento, o meta, o trecho e o papel do original.
-+     entry .Role   se um token de termo ou de tipo vincula um nome, se refere a um ou nomeia uma captura
+% 0 1 0 17e00fe97ebfeb9407261308eeb07bd3
 
-@ 0 12 0 1c91093cacb0eace117d896f4c5fcc65
-+           `Binding` é o nome que está sendo definido — um nome de `val`, `var`, `def` ou
-+           parâmetro, uma variável de padrão (incluindo cada nome em um padrão de tupla, um
-+           vinculador de `case` ou um gerador de compreensão `for`), ou um nome de classe, trait,
-+           objeto, tipo ou parâmetro de tipo — e `Usage` é um identificador que se refere a um
-+           nome vinculado em outro lugar. `Capture` é uma referência em um conjunto de captura,
-+           como `lights` e `curtain` em `Scene^{lights, curtain}` ou `prompter` em
-+           `Actor -> {prompter} Line`: ela nomeia uma capacidade que um tipo retém, e não é
-+           avaliada. De uma referência selecionada (`stage.lights`), a captura é o último nome. O
-+           parser lê toda referência de um conjunto de captura como um termo, inclusive uma
-+           variável de conjunto de captura, de modo que cada uma tem `Accent.Term`. Os conjuntos de
-+           captura só são lidos sob verificação de capturas, que está entre as
-+           `Highlight#features` padrão. Um papel é decidido apenas a partir da árvore sintática,
-+           de modo que está presente na profundidade tokenizada, e é `Unset` em um token que não é
-+           nem um termo nem um tipo.
+% 0 2 0 0b53cdd4e06d0cdc19a0b9f4317b773e
 
-@ 0 6 0 1d8b478f3007634616103035cdea951b
-+       Seus `#features` são os recursos da linguagem sob os quais o código-fonte está escrito,
-+       que decidem o que o parser lê como modificador: `consume` e `update` são modificadores
-+       apenas sob verificação de capturas, `erased` sob `erasedDefinitions` e `tracked` sob
-+       `modularity`. Esses três recursos são o padrão; uma ferramenta que conhece as
-+       configurações de um build sobrescreve `features` com elas. Quando há uma `#compilation`,
-+       os recursos são lidos, em vez disso, das opções `-language:` entre os seus argumentos.
+@ 0 1 0 105b2ed4568cda2e0a0a203299004c69
++       label Uma paleta do iridescence, com as duas cores que toda paleta tem
 
-@ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
-+   entry .features   os recursos da linguagem sob os quais o código-fonte é considerado escrito por padrão
-+       `experimental.captureChecking`, `experimental.erasedDefinitions` e
-+       `experimental.modularity`, como `-language:` os nomeia: o valor de `Highlight#features`,
-+       a menos que seja sobrescrito.
-+   entry #features   os recursos da linguagem de que o parser é informado, como `-language:` os nomeia
-+       Eles decidem quais modificadores contextuais o parser lê como modificadores.
-+       `Highlight.features` por padrão; não são consultados quando há uma `#compilation`, cujas
-+       opções `-language:` são usadas.
-
-@ 0 7 0 1e4d7382f01120c20f41690a22740ba0
-+   entry #lineClass   o given que permite `class="line"` e `class="amok"` nos elementos
-+   entry #classes   as classes CSS de um token: seu acento, e seu papel se ele tiver um
-+       `classes(accent, role)` é uma `ClassList` com o nome do acento em minúsculas (`keyword`,
-+       `term`, `typal`, …) e, para um identificador de termo ou de tipo, `binding`, `usage` ou `capture`.
-+   entry #element   um token como `<code class="…">text</code>`
-+       `element(accent, role, text)` é o elemento `code` com `#classes` como seu atributo de
-+       classe e o texto do token como seu conteúdo.
+@ 0 1 0 00b2ffb0b7986b001954e5889bd9062f
++       label Uma cor por acento

@@ -1,0 +1,40 @@
+jiku 2 release
+
+@ 1 0 0 0d6f9c04eddcc832148809d4d2104fdf
++   entry .Strategy   how the worker answers a request: from its cache, from the network, or both
++     detail
++         An enum of four cases:
++
++         ```tabular
++         column  Case
++         column  Answers
++         row  `CacheFirst`  from the cache, if it is there; otherwise from the network
++         row  `NetworkFirst`  from the network; from the cache if the network cannot be reached
++         row  `Refreshing`  from the cache at once, if it is there, while the network's answer is fetched and kept for the next time; from the network if the cache has nothing
++         row  `NetworkOnly`  nothing: the worker leaves the request to the browser, and keeps nothing
++         ```
++
++         An answer from the network is kept in the cache only if it is a success. A strategy
++         applies only to a `GET` request for the application's own origin; any other is left
++         to the browser.
++     entry .showable   shows a `Strategy` as `cache-first`, `network-first`, `refreshing` or `network-only`
+
+@ 0 2 0 1201e5f564182c4215863fde04160ae1
++   entry #offline   the paths the worker stores as it is installed, to answer with when there is no network
++       Each is fetched and stored on its own: one which cannot be fetched is reported on the
++       worker's console, and the rest are kept.
++   entry #version   the application's version: a new version has a new cache, and deletes the old ones
++       The cache is named `<name>-<version>`. When a new version's worker takes over, it
++       deletes each cache named for the application and another version, and no other.
++   entry #pages   the strategy for a page which is navigated to; `NetworkFirst` unless given
++   entry #assets   the strategy for any other request; `CacheFirst` unless given
++   entry #strategies   the paths which have a strategy of their own
++       A strategy applies to its path and to every path beneath it. Where several apply, the
++       one with the longest path decides.
+
+@ 0 3 0 11298ab07d93552813fa21a3d73d11d7
++       When it is installed, it stores the manifest, the icons and the `#offline` paths in a
++       cache named for the application and its version, and when it takes over, it deletes
++       the caches of earlier versions. Afterwards it answers each `GET` request for the
++       application's own origin by the `Pwa.Strategy` of its path: one in `#strategies`, or
++       else `#pages` for a navigation and `#assets` for anything else.

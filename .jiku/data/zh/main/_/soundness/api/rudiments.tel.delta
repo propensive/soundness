@@ -1,20 +1,169 @@
 jiku 2 language
 
-@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
-+ entry .Populated   集合非空的证明，以类型表示
-+     `Populated` 即 `proscenium.Populated`——结构化细化
-+     `Any { type Occupied = true }`——在此以早期代码所用的名称重新声明，
-+     随 `concordance` 库提供。类型为 `List[Int] & Populated` 的值已知含有元素，
-+     因此 `head`、`last`、`lead`、`tail` 和 `reduce` 在它上面都是全函数。
-+     这一证明由集合伴生对象的非空字面量构造器（`List(1, 2, 3)`
-+     带有它；`List()` 和 `List(xs*)` 则没有）、由 `occupied`，
-+     以及由返回已知非空内容的 API（如 `Text#cut`）生成。由于它是结构化的，
-+     擦除后什么也不剩：`Text & Populated` 在运行时仍是 `String`。
+@ 0 33 0 10645ffeeb89d1a916e6cb3893f3e252
++     - **日常组合子**，适用于任何值：`pipe`、`tap`、`also`、`when`、`give`、`twin`、`yet`、`upon`，以及折叠和迭代操作交给其 lambda 的上下文访问器 `state`、`next`、`prior` 和 `ordinal`。
++     - **集合操作**，在类型类 `Traversable`、`Countable`、`Applicable`、`Segmentable` 及其同类之上只编写一次，因此 `head`、`last`、`tail`、`keep`、`skip`、`snip`、`before`、`after`、`sort`、`order`、`fuse`、`each`、`indexed`、`seek`、`where`、`total`、`mean` 等在 `List`、`Sequence`、`Set`、`Map`、冻结的 `Array`、`Text` 以及其他每个具有实例的类型上含义都相同。类型类本身位于 `murmuration`（`Traversable`、`Reshapable`、`Mappable`、`Convertible`、…）和 `denominative`（`Countable`、`Applicable`、`Definable`、…）中，并在此重新导出，因此 `import rudiments.*` 呈现的是同一个接口面。
++     - **类型中的证明。** 只对某些输入安全的操作不会被做成部分函数，而是被赋予一个要求证明的类型。`head`、`last`、`lead`、`tail` 和 `reduce` 在类型为 `& Populated` 的接收者（非空字面量，或 `occupied` 的结果）上是全函数，否则返回 `Optional`；经 `confine`、`pick`、`iterate` 或 `Surveyor` 针对某个集合检查过的序数，类型为 `Ordinal in xs.type`，用这样的索引执行 `xs(i)` 读取的是裸元素，而用其他索引读取的是 `Optional`；长度为字面量的冻结数组，类型为 `& Sized[n]`，超出 `n` 的字面量序数无法编译。链表的 `size` 或按位置访问的开销同样是一种证明——导入 `dysasymptotics.linearSize` 或 `linearAccess`——而不是悄无声息的遍历。
++     - **构建器和扫描器**，用于解析器和编解码器的热循环：`Array.scribe` 和 `Array.collect` 借出一个 `Scribe`（一个每个索引都被证明在范围内的写句柄），`survey` 借出一个 `Surveyor`（一个按步推进的游标，其匹配段以带品牌的区间返回），`lattice` 对二维平面寻址，`pairs`/`triples`/`quads` 成组地遍历集合，`Scroll` 是不装箱的可增长数组。
++     - **并发原语**：基于 JDK 原子量的 `Atomic` 单元，以 `cell()` 读取，以 `cell() = v` 写入，并以 `ere` 和 `since` 进行转换，它们会把 `_ + 1` 这样的 lambda 字面量编译为 JDK 内建函数；`Mutex`；绑定到线程的 `Scoped` 值；以及 `Loop`，一种供后台任务使用的可停止迭代。
++     - **小型值**：`Exit` 和 `Termination`（命令的返回值），`Memory`（带有 `kib`/`mib`/`gib` 字面量的字节计数），`Digit`，以及编译时辅助工具 `typeName`、`reflectClass`、`probe` 和 `!!`。
 
-@ 0 12 0 041d59261c2f78281c34399b80fa2c72
+% 0 1 0 0a9a9911e7e424b7060d47bb8aa1bb82
+
+@ 0 4 0 07aad7f9cee18bd11b2ff3247bd62f05
++ entry .typeName   `typeName[T]`：类型的名称，作为文本，在编译时得出
++     `typeName[List[Int]]` 是 `t"List[Int]"`，在代码编译时由编译器自己的打印器渲染，并去除所有捕获检查注解。
++     适用于消息，以及需要说出其实例化类型的泛型代码。
+
+@ 0 6 0 14df3a0b2d2f599a1e87c560bb07b690
++ entry .!!   `!![T]`：任意类型的擦除值，用于擦除的证明或证据参数
++     写作 `!![T]`，这是编译器的擦除值召唤器：它产生一个只存在于编译时、没有运行时表示的 `T`，因此可以传到需要该类型 `erased` 参数的地方——`lambda(using !![data is Dynamical])` 就是 `dynamically` 授予其许可的方式——除此之外别无他用。
++     其值一旦会被求值，就是编译错误。
+
+@ 0 1 0 0c1e36196b01604d18f4b9c8364691d2
++     `Buffer` 也用 `where` 和 `seek` 搜索。
+
+@ 0 6 0 15d66aeb58030701069109f1ad0a5fba
++ entry .last   最后一个元素：在 `Populated` 接收者上为裸值，否则为 `Optional`
++     `xs.last` 通过接收者的 `Terminable` 实例实现，因此每种容器以各自的开销作答：
++     `Sequence` 或数组为 O(1)，`List` 需要遍历（因此需要 `dysasymptotics.linearSize`），
++     `Chain` 需要强制求值（`unboundedSize`）。
++     它与 `head` 一样会适应：在 `Populated` 接收者上为元素，否则为 `Optional`。
++     `Buffer` 和 `Queue` 有它们自己的 `last`，总是 `Optional`；`Queue` 还有 `head`，即它的队首。
+
+@ 0 1 0 0a625249292b4a1802247f1db9316d70
++     对于 `List` 或冻结的数组，它是一个副本，因此需要 `dysasymptotics.linearEdit`。
+
+@ 0 6 0 19f7981b091cd6aa01b07d86fd5e2612
++ entry .define   设置了某个位置或键的容器副本：`at` 的写操作孪生版本
++     在 `Sequence` 上为 `xs.define(Sec, 9)`，在 `Map` 上为 `map.define(key, value)`，
++     通过接收者的 `Definable` 实例实现。
++     它是全函数：超出范围的序数会原样返回容器，不存在的键会定义一个新条目。
++     在 `List` 上，按位置定义需要遍历列表，因此需要 `dysasymptotics.linearAccess`；`Map`、
++     `Ledger` 或冻结的数组会被拷贝，因此需要 `dysasymptotics.linearEdit`。
+
+@ 0 3 0 1a7096de4b4a8ab805348250a1ec8016
++ entry .omit   去掉一个键或一个位置的容器副本
++     `map.omit(key)` 移除一个条目（不存在的键使映射保持原样）；冻结数组则 `omit` 一个位置。
++     通过接收者的 `Omissible` 实例实现。需要 `dysasymptotics.linearEdit`。
+
+@ 0 13 0 0467bf90224ce12400879d1a252140a8
 + entry .sort   按元素自身的顺序排列的元素，依据元素类型的 `Comparable` 和作用域中的算法
-+     `xs.sort` 对 `Reshapable.Stable` 接收者——`List`、`Sequence`、`Chain`、冻结数组；`Map` 将其键值对排序为一个 `Ledger`——进行排序，依据元素类型的 `Comparable`（数值类型都有；`Text` 需要一种排序规则，例如 `collations.codepointCollation` 配合 `collationComparable`），以及作用域中的 `SortAlgorithm` given，该 given 从 `sortingAlgorithms` 中按名称选择。
++     `xs.sort` 对 `Reshapable.Stable` 接收者——`List`、`Sequence`、`Chain`、冻结数组；`Map` 将其键值对排序为一个 `Ledger`——进行排序，
++     依据元素类型的 `Comparable`（数值类型都有；`Text` 需要一种排序规则，例如 `collations.codepointCollation` 配合
++     `collationComparable`），以及作用域中的 `SortAlgorithm` given，该 given 从 `sortingAlgorithms` 中按名称选择。
 +     `Set` 没有稳定实例，因此无法排序：这是一种诚实的拒绝，而不是悄悄丢弃顺序。
 +     第二个重载 `array.sort()` 就地对可变的 `Array^` 排序，不返回任何东西。
 +     基本类型的数组若按其标准顺序排序，则无论作用域中是哪种算法，都由 JDK 针对该基本类型的排序完成，不进行装箱。
 +     若文件已为接收者的 `Countable` 实例打开门控（`List` 为 `linearSize`），则按该实例确定临时数组的大小，否则从迭代器逐步扩充。
++     `Buffer` 同样就地排序，使用 `buffer.sort()` 和 `buffer.order(lambda)`。
+
+@ 0 4 0 1b279746bed5394d07521f05c9d2c932
++ entry .upsert   将某个键设为其当前值（无论存在与否）的函数结果的映射
++     `map.upsert(key, _.or(0) + 1)` 以 `Optional` 的形式传入当前值并存储结果：键不存在时为插入，否则为更新。
+
+@ 1 0 0 1659ae73b2bf1bc80700290593a740f7
++     映射会被复制，因此它需要 `dysasymptotics.linearEdit`。
+
+@ 0 3 0 12e15e76cabaaf5c18012a4adb397036
++ entry .plus   向 `Map[key, List[value]]` 中某个键对应的列表添加一个元素
++     `map.plus(key, value)` 将 `value` 前置到 `key` 下的列表中，键不存在时开始一个新列表：即多重映射的插入操作。
+
+@ 1 0 0 120d47a2cb82870901eb7f716e1722db
++     需要 `dysasymptotics.linearEdit`。
+
+@ 0 3 0 18de1315ab59d4ce01ce589f6a158ee7
++ entry .contains   `tuple.contains[T]`：在编译时判断元组类型是否有某个类型的分量
++     `Tuple` 上的一个内联、擦除的扩展方法：`(erasedValue[(Int, Text)]).contains[Text]` 为 `true`，由类型计算得出。
++     不导出到 `soundness` 总括包。
+
+@ 0 2 0 04c41bee4495b97503c7618e2defbffb
++ entry .indexOf   `tuple.indexOf[T]`：某个分量类型在元组类型中的位置，或 `-1`
++     在编译时由类型计算得出；不导出到总括包。
+
+@ 0 6 0 04e32f833de8fd971104f985399a9741
++         `Atomic.Int(initial)`（或从零开始的 `Atomic.Int()`）构造一个单元。
++         读取写作 `count()`，写入写作 `count() = n`。
++         转换方法 `ere` 和 `since` 在编译时识别 lambda 的形状：`_ + 1` 变成 `getAndIncrement`/`incrementAndGet`，`_ + n` 变成 `getAndAdd`/`addAndGet`，`_ - 1` 和 `_ - n` 变成对应的递减版本，常量变成 `getAndSet`，其他任何形状则变成一个比较并设置的重试循环，并把转换的主体内联进去。
++         无论哪种情况都不分配任何对象。
+
+@ 0 19 0 1c5731d76d452c011456028166866c3b
++     entry .apply   `Atomic.Int(initial)` 构造一个单元，默认从零开始；`count()` 读取单元
++         两个同名的重载。
++         在伴生对象上，`Atomic.Int(initial)`（或 `Atomic.Int()`）基于一个新的 `AtomicInteger` 构造单元。
++         作为单元上的扩展方法，`count()` 是一次 volatile 读取，即 `get`。
++     entry .update   `count() = n`：一次 volatile 存储
++     entry .publish   `count.publish(n)`：一次释放存储，排在之后的存储之前，但比 `update` 开销更小
++         即 `lazySet`：单生产者环形缓冲区可以发布对某个槽位的写入，并确信读者在看到之后发布的索引时也能看到这次写入。
++         在存储本身就是发布点的地方，它不能替代 `update`。
++     entry .swap   `count.swap(n)`：存入 `n` 并返回被替换的值
++     entry .replace   `count.replace(expected, updated)`：比较并设置，成功则为 true
++     entry .ere   `count.ere(transition)` 或 `count.ere(n)`：应用一个转换，并返回它替换掉的值
++         转换是一个 lambda 字面量，在编译时检查其形状；以值调用的 `ere(n)` 就是 `getAndSet`。
++         没有 `since(n)`：它只会返回自己的参数，而不关心旧值的设置就是 `count() = n`。
++     entry .since   `count.since(transition)`：应用一个转换，并返回它装入的值
++         `_ + 1` 编译为 `incrementAndGet`，`_ + n` 编译为 `addAndGet`，`_ - 1` 和 `_ - n` 编译为对应的递减版本，其他任何形状编译为比较并设置循环。
++   entry .Long   基于 `AtomicLong` 的原子 64 位整数
+
+@ 0 13 0 073299538026e6b709336bc3fabf94c5
++         与 `Atomic.Int` 相同，只是针对 `Long`：`Atomic.Long(initial)` 或 `Atomic.Long()`，具有相同的操作，在编译时以相同的方式识别转换的形状（落到 `AtomicLong` 的内建函数上）。
++     entry .apply   `Atomic.Long(initial)` 构造一个单元，默认从零开始；`tally()` 读取单元
++         两个同名的重载：伴生对象上基于新的 `AtomicLong` 的构造器，以及扩展方法 `tally()`，一次 volatile 读取。
++     entry .update   `tally() = n`：对 `Atomic.Long` 的一次 volatile 存储
++     entry .publish   `tally.publish(n)`：对 `Atomic.Long` 的一次释放存储（`lazySet`）
++     entry .swap   `tally.swap(n)`：把一个值存入 `Atomic.Long` 并返回被替换的值
++     entry .replace   `tally.replace(expected, updated)`：对 `Atomic.Long` 的比较并设置，成功则为 true
++     entry .ere   对 `Atomic.Long` 应用一个转换（或存入一个值），并返回被替换的值
++     entry .since   对 `Atomic.Long` 应用一个转换，并返回装入的值
++   entry .Bool   基于 `AtomicBoolean` 的原子标志
+
+@ 0 8 0 1fafcfe6041fdea60effefb4cb238c3d
++ entry .apply   `xs(index)`：用受限索引直接读出元素，用其他索引则读出 `Optional`
++     通用的按索引读取操作，位于 `concordance` 库中，适用于任何具有 `Applicable` 实例的值——集合按 `Ordinal`，`Map` 按键，`Text` 按 `Ordinal`，`Bijection` 按键。
++     它在编译时按索引的类型分派：类型为 `Operand in xs.type` 的索引——即 `confine`、`pick`、`iterate`、`within`、`Surveyor` 或 `Lattice` 已经针对*这个*值检查过的索引——直接取到元素，结果是裸元素；其他任何索引都要做边界检查，结果是 `Optional`。
++     不存在可能抛出异常的部分读取。
+
+@ 0 8 0 0360609029260698134b417c93f36483
++       `self is Appendable by element` 追加一个元素：对有序的形状（`List`、`Sequence`、`Chain`、冻结数组）追加在末尾，
++       对没有两端的 `Set` 则作为成员添加。
++       集合与集合的拼接是 symbolism 的 `Concatenable`，即 `xs + ys`。
++       追加时需要重建整个集合的实例——`List`、`Set` 和冻结数组，全都是 O(n)——要求 `Dysasymptotic.LinearEdit` 标记，
++       因此向列表追加元素的文件要导入 `dysasymptotics.linearEdit`，明确表明这一点；`Sequence` 或 `Chain` 的追加不受门控。
++       它在接收者上按子类型参数化，因此带品牌的非空字面量会保留其品牌。
++       位于 `concordance` 库中。
+
+% 0 1 0 0f2b97b8fc46a41e17655f8256f01d91
+
+% 0 1 0 143fa05aa52cd84e1d550dba0480f5d7
+
+@ 0 6 0 107d7c31211c107218c79b38000f2267
++   entry .list   通过复制向 `List` 追加：受 `linearEdit` 门控
++   entry .sequence   向 `Sequence` 追加
++   entry .chain   惰性地向 `Chain` 追加
++   entry .set   通过复制其表向 `Set` 添加一个元素：受 `linearEdit` 门控
++   entry .frozenArray   通过重建向冻结数组追加：受 `linearEdit` 门控
++   entry #append   添加了一个元素的集合
+
+@ 0 5 0 04eb46d4b8c115d7108aeb4786e2ccd0
++ entry .:+   `xs :+ element`：通过 `Appendable` 在末尾追加一个元素后的集合
++     位于 `concordance` 库中。
++     在 `List`、`Set` 或冻结数组上，它需要作用域中有 `dysasymptotics.linearEdit`，因为这种追加是线性的。
++     在模式中，`case most :+ last` 匹配非空的 `Sequence`，将其分为除最后一个元素之外的部分和最后一个元素。
+
+@ 0 8 0 1e6e28148b89001f166f9971441dace1
++       `Appendable` 在前置方面的对应物。
++       对 `List` 和 `Chain` 而言，前置是 O(1) 的，因此只有冻结数组的重建受 `Dysasymptotic.LinearEdit` 门控；`Sequence` 的前置不受门控。
++       位于 `concordance` 库中。
++   entry .list   向 `List` 前置，与 `::` 相同
++   entry .sequence   向 `Sequence` 前置
++   entry .chain   惰性地向 `Chain` 前置
++   entry .frozenArray   通过重建向冻结数组前置：受 `linearEdit` 门控
++   entry #prepend   在前面加了一个元素的集合
+
+@ 0 4 0 05b05d54dfbc68a5090f17fa1ab6bf2b
++ entry .+:   `element +: xs`：通过 `Prependable` 在前面加上一个元素后的集合
++     右结合，因此接收者是元素，参数是集合。
++     位于 `concordance` 库中。
+
+@ 1 0 0 0a8488392a515b86010966831e02671b
++     在模式中，`case first +: rest` 匹配非空的 `Sequence`，将其分为第一个元素和其余部分。

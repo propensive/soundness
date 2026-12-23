@@ -1,33 +1,4 @@
 jiku 2 language
 
-@ 0 1 0 1e50d173a11816140f4ce62e24a356a1
-+   entry .Loading   em que classloader o compilador é executado: um próprio, um que lhe é dado, ou o da ferramenta
-
-@ 0 1 0 1c4aca64f9920f000db543428122c04b
-+         classloader do compilador como no classpath que está a ser compilado é obtida do primeiro. Uma
-
-@ 0 1 0 10b752b090fb5c630de4ccefc054dc58
-+         executado num classloader que não contém nada da ferramenta.
-
-@ 0 1 0 01f1e4e0587188881559e5b7b26e5e0a
-+         de import. Fontes, opções, avisos com a sua marcação e os seus códigos bolt, progresso e
-
-@ 0 1 0 0b2076a41d29ca4c0d0298e182769de8
-+         classloaders não partilham nenhuma classe.
-
-@ 0 1 0 01050645a79b4e9407374da6f03e32cf
-+     entry .apply   o compilador num classloader que lhe é dado, sob o qual o seu driver é definido
-
-@ 0 1 0 0f7f245b49132d7e07e0ac23137c25ce
-+     entry .Own   uma cópia do compilador com o qual o Anthology está vinculado, num classloader próprio
-
-@ 0 1 0 128f8ff8aaf09e980ad0f6d7539a96d6
-+         As suas macros e plugins são encontrados na ferramenta antes de serem encontrados no
-
-@ 0 6 0 190cb20c11127459176494743c323549
-+       `Tactic[Compiler.Error]`, de um `Compiler.Event is Loggable` e de um `Scalac.Loading`,
-+       que escolhe o classloader em que o compilador é executado. Argumentos que o compilador
-+       não aceita lançam `Compiler.Error` a partir da chamada. O diretório de saída já tem de
-+       existir: o compilador recusa um `-d` que não encontra, e uma chamada direta não o cria
-+       (as ferramentas de `scalacEdges` criam). Um crash torna-se `Compiler.Result.Crash` e
-+       substitui o compilador partilhado.
+@ 0 1 0 1751865f2bda254c1a804bf7043775da
++       `Link.Error.Reason .CompilationFailed` conta os seus erros da mesma forma.

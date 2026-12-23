@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 35 0 0ec7c7b63947b5f81b8ba4153fbb0099
+@ 0 35 0 0b6132d900133fbc0d5bf7b921415d01
 + column  Résolution
 + row  `↯/s.123.1.1`  `CannotExecuteGit`  La commande `git` elle-même n'a pas pu être exécutée : aucun binaire `git` n'a été trouvé dans le chemin de recherche, ou il n'a pas pu être démarré.  `` ↯/s.123.1.1 the Git operation could not be completed because the `git` command could not be executed ``  Installez Git, ou fournissez à `Commandline.Command` le chemin du binaire.
 + row  `↯/s.123.1.2`  `NoRepository`  Le chemin ouvert comme dépôt n'en est pas un : ce n'est ni un dépôt nu, ni un répertoire `.git/`, ni un arbre de travail qui en contient un, ni le fichier `<worktree>/.git` d'un worktree lié.  `↯/s.123.1.2 the Git operation could not be completed because /tmp/x is not a Git repository`  Ouvrez un chemin que `git rev-parse --git-dir` accepterait, ou initialisez-en un avec `Git.init`.
@@ -27,7 +27,7 @@ jiku 2 language
 + row  `↯/s.123.1.23`  `LeaseFailed`  Un push avec `Push.Force.Lease` a trouvé la ref du dépôt distant à une valeur différente de celle attendue.  `↯/s.123.1.23 the Git operation could not be completed because the remote's refs/heads/main was expected to be 3f2a… but is 9c1d…`  Récupérez, réexaminez, et poussez avec une attente actualisée.
 + row  `↯/s.123.1.24`  `NoteNotFound`  `content` a été appelé sur une référence de note, et aucune note n'est attachée au commit dans cet espace de noms.  `↯/s.123.1.24 the Git operation could not be completed because no note was attached to the given object`  Utilisez `note`, qui renvoie `Unset` au lieu de lever une erreur.
 + row  `↯/s.123.1.25`  `NoSuchConfig`  Une clé de configuration dont l'opération a besoin n'est définie nulle part où git chercherait ; typiquement `user.name` ou `user.email` pour un commit.  `↯/s.123.1.25 the Git operation could not be completed because the configuration key user.email is not set`  Définissez-la avec `configure`, ou dans la configuration globale.
-+ row  `↯/s.123.1.26`  `InvalidConfig`  Une clé ou une valeur de configuration est malformée : une clé sans section, par exemple.  `↯/s.123.1.26 the Git operation could not be completed because nosection is not a valid value for `  Utilisez une clé `section.name` ou `section.subsection.name`.
++ row  `↯/s.123.1.26`  `InvalidConfig`  Une clé ou une valeur de configuration est malformée : une clé sans section, par exemple.  `↯/s.123.1.26 the Git operation could not be completed because is not a valid value for nosection`  Utilisez une clé `section.name` ou `section.subsection.name`.
 + row  `↯/s.123.1.27`  `BadSignature`  Une signature sur un commit ou un tag n'a pas été vérifiée.  `↯/s.123.1.27 the Git operation could not be completed because the signature could not be verified: …`  Vérifiez que la clé du signataire est de confiance, et que l'objet n'a pas été altéré.
 + row  `↯/s.123.1.28`  `SigningFailed`  Le signataire n'a pas pu produire de signature.  `↯/s.123.1.28 the Git operation could not be completed because the object could not be signed: …`  Vérifiez la clé de signature et le programme de signature.
 + row  `↯/s.123.1.29`  `Unsupported`  Le backend utilisé n'implémente pas l'opération.  `↯/s.123.1.29 the Git operation could not be completed because skipping is not supported by this backend`  Utilisez l'autre backend, ou une autre opération.

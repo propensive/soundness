@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 2 0 0786641a439b743e1144752a6866e9d3
++ Levée lorsqu'un appareil de benchmark de Sedentary ne peut pas déployer, exécuter ou supprimer une
++ mesure.
+
+@ 0 5 0 0a27d67c93cacb7b144f3c37025140ef
++ Un `BenchmarkDevice` exécute chaque mesure dans une JVM qui lui est propre, sur la machine locale ou
++ sur un hôte distant via SSH. L'erreur indique quelle étape a échoué et ce que le système
++ d'exploitation ou la commande en échec en a dit. Le message est
++ `unable to run benchmarks because $reason`. `Bench`, `Stress` et `Profile` la signalent sous la
++ forme d'une `Rig.Error` (`↯/s.121.1`) qui porte ce message.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Variantes
+
+% 0 1 0 09c89f2c6508da0614288b33e64bb212
+
+@ 0 1 0 047ecaae08beca5c1727590b30ca36fe
++ L'entrée mise en étapes n'a pas pu être écrite dans son fichier temporaire.
+
+@ 0 1 0 1eebd3e465cabcd5133add98bdfc44f1
++ **Exemple.** `↯/s.10.1.1 unable to run benchmarks because the staged input could not be written to a file: the entry is not a directory`
+
+@ 0 2 0 0bf8d88701b64fc81a0d821a9d817423
++ **Résolution.** Vérifiez que le répertoire temporaire de la JVM (`java.io.tmpdir`) existe, qu'il est
++ accessible en écriture et qu'il dispose d'espace libre.
+
+% 0 1 0 090645a8a8e071680df534930b74f6ec
+
+@ 0 1 0 13a527d8e8323ee41e070d74b9380678
++ `java`, `ssh` ou `scp` n'a pas pu être démarré.
+
+@ 0 1 0 11c048326ed2d084010767b63a31f8ec
++ **Exemple.** `↯/s.10.1.2 unable to run benchmarks because java could not be started: Cannot run program "java": error=2, No such file or directory`
+
+@ 0 1 0 0f9e7f65aa33fcb4193435e16370f7b8
++ **Résolution.** Placez la commande dans le chemin de recherche du processus qui exécute les
+
+% 0 1 0 03345c61f584f5d8049106399f4e41df
+
+% 0 1 0 14d198447078c25606803d87c9179cf3
+
+@ 0 3 0 00f5d6c8eab032f11c723a00f3d71633
++ La commande a démarré, puis s'est terminée avec un statut non nul. Le message se termine par la fin
++ de ce qu'elle a écrit, si elle a écrit quelque chose. La sortie d'erreur standard de la JVM de
++ mesure n'y figure pas : elle est affichée au fur et à mesure de son écriture.
+
+@ 0 1 0 04f40d48235986320153ffab07998a47
++ **Exemple.** `↯/s.10.1.3 unable to run benchmarks because java exited with status 1`
+
+@ 0 4 0 0da7f4c34bd7a28b03b50118e3d62d1e
++ **Résolution.** Lisez la sortie propre à la JVM de mesure, qui précède l'erreur : une exception dans
++ le code mis en étapes, ou un tas trop petit pour lui. Pour `ssh` et `scp`, vérifiez que l'hôte est
++ joignable et que l'authentification s'y fait sans invite.

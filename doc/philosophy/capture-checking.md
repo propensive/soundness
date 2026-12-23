@@ -78,7 +78,7 @@ code enables both `scala.language.experimental.captureChecking` and
 `scala.language.experimental.separationChecking`; with the first alone, the second `memoize`
 compiles.
 
-Separation checking is enabled for almost every library, and the dozen which opt out each
+Separation checking is enabled for every library, and the tests and benchmarks which opt out each
 state a reason, so the guarantee is checked rather than documented. This is what allows a
 zero-copy design to be offered as an ordinary API instead of as an unsafe one with a
 warning attached. The same analysis lets an array, a map builder or a graph be changed in
@@ -86,7 +86,7 @@ place by its single owner, which is [checked mutation](checked-mutation.md).
 
 ## What the compiler asks of you
 
-The honest part of this document. Capture checking is not free, and the costs fall on the
+Capture checking is not free, and the costs fall on the
 person writing the code, not the person reading it.
 
 **Annotations appear in signatures.** A method returning a value that captures something

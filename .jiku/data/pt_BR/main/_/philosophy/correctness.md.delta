@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 127c0465e6c8a74207024bbe82bb4b6c
++ Em um programa construído sobre o Soundness — cada
++ linha abaixo com os nomes do módulo relevante no escopo —, os seguintes casos são erros de
++ compilação, e não possibilidades:
+
+@ 0 4 0 0231ea2a3068b9550d03c855bbd4801e
++ **Não é isenta de julgamento.** Cada verificação levada para o tempo de compilação é uma
++ restrição sobre o que pode ser escrito, e uma restrição que elimina mais erros do que programas
++ legítimos é uma boa restrição. Essa troca é feita caso a caso, e é possível errar nas duas
++ direções.

@@ -1,0 +1,123 @@
+jiku 2 language
+
+@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
++     entry #flags   argumenty wiersza poleceń, które opcja wnosi, w kolejności
++   entry .refresh   zastępuje współdzieloną instancję kompilatora, tak jak dzieje się to po awarii
++       Bezstanowe kompilacje współdzielą jeden `dotty.tools.dotc.Compiler`; awaria zastępuje go
++       automatycznie, a `refresh()` robi to na żądanie.
++   entry .compiler   współdzielona instancja kompilatora, na której działają bezstanowe kompilacje
++   entry .version   wersja osadzonego kompilatora, tak jak sam ją podaje
++       `dotty.tools.dotc.config.Properties.versionNumberString`: wersja `scala3-compiler` na
++       ścieżce klas w czasie wykonania, którą podaje `#version` każdego `Scalac` i `version`
++       każdego procesu.
++   entry .Loading   w którym classloaderze działa kompilator: we własnym, w podanym mu albo w classloaderze narzędzia
++     detail
++         Kompilator znajduje makra i wtyczki kompilacji przez classloader, którego rodzicem jest
++         jego własny classloader, więc klasa, która jest zarówno w classloaderze kompilatora, jak
++         i na kompilowanej ścieżce klas, jest brana z tego pierwszego. Narzędzie zbudowane z
++         bibliotek, które kompiluje, uruchamiałoby zatem własną kopię makra, a nie tę, którą
++         właśnie skompilowało, dlatego kompilator działa w classloaderze, który nie zawiera
++         niczego z narzędzia.
++
++         `Loading` jest kontekstowy: `#apply`, `#version`, `Setup.sessional` i `scalacEdges`
++         przyjmują go każdy z osobna, a given w tym obiekcie towarzyszącym, `.own`, nie wymaga
++         importu. Źródła, opcje, komunikaty wraz z ich znacznikami i kodami bolt, postęp oraz
++         anulowanie przechodzą do kompilatora jako wartości JDK, więc oba classloadery nie
++         współdzielą żadnej klasy.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   wersja kompilatora w tym classloaderze, tak jak sam ją podaje
++     entry .own   domyślny given: `Own`
++     entry .apply   kompilator w podanym classloaderze, pod którym definiowany jest jego sterownik
++         `Scalac.Loading(classloader)` przyjmuje classloader, który zawiera kompilator i
++         potrzebną mu bibliotekę Scali, i nie musi zawierać niczego więcej: wystarczą własne
++         jary kompilatora nad classloaderem platformy. Kompilator musi być tym, względem którego
++         skompilowano Anthology, albo takim o tych samych elementach wewnętrznych, ponieważ steruje
++         nim własny sterownik Anthology. Classloader, w którym nie da się zlinkować sterownika,
++         zgłasza `Compiler.Error` tutaj, w miejscu wyboru. Utwórz jeden dla każdego kompilatora
++         i zachowaj go: każdy ładuje klasy kompilatora od nowa.
++     entry .Own   kopia kompilatora, z którym zlinkowane jest Anthology, we własnym classloaderze
++         Klasy kompilatora, biblioteki Scali i sterownika są definiowane od nowa, z bajtów
++         zawartych w narzędziu, pod classloaderem platformy. Wybiera się je według pakietu, więc
++         nie ma znaczenia, czy narzędzie to wiele jarów, czy jeden. Jest tworzony raz, gdy
++         kompilacja po raz pierwszy go potrzebuje.
++     entry .Shared   kompilator, z którym zlinkowane jest Anthology, w classloaderze Anthology
++         Jego makra i wtyczki są znajdowane w narzędziu, zanim zostaną znalezione na ścieżce klas.
++         Tylko sesja otwarta pod nim ma `Session#frontend`.
++   entry .apply   `Scalac[version](options)`: kompilator dla uniwersum plików klas
++       Postać z jednym argumentem typu, ustalająca uniwersum na `Toolchain.Universe.Classfile`;
++       `#targeting` je zmienia. Wersje każdej opcji muszą obejmować podaną.
++   entry .Setup   kompilator powiązany ze ścieżką klas: podmiot rozgrzanej sesji
+
+@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
++         Tworzy go `scalac.on(classpath)`, a `.session` na nim otwiera `Scalac.Session` przez
++         `Sessional` z aperture – tutejszy given `.sessional` – w której tablica symboli ścieżki
++         klas, ładowana raz, jest zachowywana między kompilacjami. `Setup` to tylko para; stan
++         żyje w sesji.
++     entry .sessional   given `Sessional`, który otwiera `Scalac.Session` z `Setup`
++         W obiekcie towarzyszącym, więc import nie jest potrzebny. Potrzebuje `System`,
++         `Toolchain.Universe.Emission` dla uniwersum danego setupu, `Tactic[Compiler.Error]`,
++         `Compiler.Event is Loggable` i `Scalac.Loading`; to do niego rozwiązuje się
++         `setup.session: …`.
++     entry #scalac   kompilator wraz z opcjami i uniwersum
++     entry #classpath   ścieżka klas, względem której kompiluje sesja
++   entry .Session   rozgrzana sesja kompilatora: jedna zachowana tablica symboli dla kilku kompilacji
+
+@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
++           Dla narzędzia, które typuje źródła w sesji bez ich kompilowania – przyjmuje go given
++           `highlighting.sessionScala` z harlequin – i dzięki temu widzi to, co zdefiniowały
++           kompilacje sesji, nie płacąc ponownie za ładowanie. Są to własne wartości kompilatora:
++           ważne tylko w wątku sesji i tylko do jej następnej awarii (która je zastępuje), więc
++           wywołujący pobiera `Session#frontend` od nowa przy każdym użyciu, zamiast go
++           przechowywać. Są to klasy, z którymi zlinkowane jest Anthology, więc
++           `Session#frontend` zgłasza `Compiler.Error`, chyba że sesję otwarto pod
++           `Scalac.Loading.Shared`.
++       entry #compiler   `dotty.tools.dotc.Compiler` sesji
++       entry #context   kontekst bazowy, którego tablicę symboli sesja załadowała i uzupełniła
++       entry #classpath   ścieżka klas, z którą otwarto sesję, jako tekst
++       entry #options   argumenty kompilatora, z którymi otwarto sesję
++     entry .Process   proces jednej kompilacji w sesji, z wynikiem trzymanym w pamięci
+
+@ 0 18 0 14b86d0dbf35dfd518f658cf5ea6300b
++         Nazwana klasa stojąca za `Scalac.Setup.sessional`; użytkownik dociera do niej tylko
++         przez `setup.session: …`. Jej `#Self` to `Scalac.Setup[version, universe]`, a jej
++         `#Result` to świeży uchwyt `Scalac.Session^`, który każde wywołanie `session` ogranicza
++         do swojego bloku.
++     entry #Self   podmiot: `Scalac.Setup[version, universe]`
++     entry #Result   uchwyt otrzymywany przez blok sesji: świeży `Scalac.Session^`
++     entry #session   uruchamia blok z nową sesją jako jego kontekstowym uchwytem
++         Po zakończeniu bloku nic nie jest likwidowane na poziomie systemu operacyjnego:
++         rozgrzany kontekst to tylko pamięć, odzyskiwana wraz z uchwytem.
++   entry #options   opcje kompilatora, w kolejności
++   entry #commandLineArguments   flagi wszystkich opcji, połączone w kolejności
++       To, co wnoszą opcje; flagi emisji uniwersum, `-d`, `-classpath` i źródła są dodawane
++       przy wywołaniu.
++   entry #version   wersja kompilatora wybranego przez kontekstowy `Scalac.Loading`
++   entry #targeting   ten sam kompilator przekierowany na inne uniwersum: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       Opcje są zachowywane; zmienia się tylko uniwersum, a wraz z nim flagi emisji, które
++       dodaje kompilacja (`-scalajs` albo `-Xplugin:` dla Native, który wymaga wtedy givena
++       `NirPlugin` przy wywołaniu).
++   entry #on   wiąże kompilator ze ścieżką klas jako `Scalac.Setup`, gotowy do otwarcia sesji
+
+@ 0 12 0 0b7265ef3b146abc17a577f54bd7a913
++   entry #apply   kompiluje nazwane źródła względem ścieżki klas do katalogu, we własnym zadaniu
++       `scalac(classpath)(sources, out)`: argumentami kompilatora są flagi emisji uniwersum,
++       `-d out`, `-classpath`, a następnie `#commandLineArguments`; loguje je jako
++       `Compiler.Event.Running`, uruchamia zadanie o nazwie `scalac`, które wykonuje kompilację
++       na współdzielonym kompilatorze, i natychmiast zwraca `Compiler.Process`. Potrzebuje
++       `System`, `Monitor`, `Probate`, `Toolchain.Universe.Emission` dla uniwersum kompilatora,
++       `Tactic[Compiler.Error]`, `Compiler.Event is Loggable` i `Scalac.Loading`, który wybiera
++       classloader, w którym działa kompilator. Argumenty, których kompilator nie przyjmuje,
++       zgłaszają `Compiler.Error` z wywołania. Katalog wyjściowy musi już istnieć: kompilator
++       odrzuca `-d`, którego nie może znaleźć, a bezpośrednie wywołanie go nie tworzy (robią to
++       narzędzia `scalacEdges`). Awaria staje się `Compiler.Result.Crash` i zastępuje
++       współdzielony kompilator.

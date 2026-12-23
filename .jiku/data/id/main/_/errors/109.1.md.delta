@@ -1,0 +1,70 @@
+jiku 2 language
+
+% 0 1 0 0a9f437bbadcd4171f85332b7a5ae94e
+
+@ 0 1 0 1407038cfd0090e8066511079f6f4a66
++ Dimunculkan ketika Exoskeleton tidak dapat mengendalikan panel terminal tempat sebuah shell
++ berjalan untuk sebuah tes.
+
+@ 0 3 0 17ab02f8116be7df1008dc249f036510
++ Sebuah `Pane` menjalankan shell pada pseudo-terminal atau dalam sesi `tmux`. Jika shell atau sesi
++ itu tidak dapat dimulai, atau berhenti merespons, galat ini dimunculkan.
+
+% 0 1 0 04c0937b2e91cc1508db579f0bda87cd
+
+@ 0 1 0 088d459836cc205604c8b463ea46b24c
++ Pasang shell-nya, dan `tmux` jika panel memakainya, dan pastikan masing-masing ada di `PATH` proses.
+
+@ 0 1 0 0e7f48755a8bc715128fac538f3bad25
++ Shell yang diminta untuk dijalankan oleh panel tidak ada di `PATH`.
+
+@ 0 1 0 0312d77dd4492f8d12aa90eb64ecca39
++ **Contoh.** `` ↯/s.109.1.1 can't drive the terminal: the shell binary `fish` is not installed ``
+
+@ 0 1 0 1be9daad25e525b61b5bcb4fadd39024
++ Sesi terminal berakhir saat program sedang mengendalikannya.
+
+@ 0 1 0 07e2b7157532b8da0fa73e16d64dae0a
++ **Contoh.** `↯/s.109.1.2 can't drive the terminal: the terminal session terminated unexpectedly`
+
+@ 0 1 0 12a173a1fa01c07700a6f496b849d7fc
++ Sesi terminal sama sekali tidak dapat dimulai.
+
+@ 0 1 0 1871f85ef650e0c11ec67de6d7b9aed9
++ **Contoh.** `↯/s.109.1.3 can't drive the terminal: could not start the terminal session`
+
+% 0 1 0 1dcc1ac79eca1fed1c3cfb88057fde8a
+
+@ 0 1 0 02f7745810c73bbc05b5e46245e68b23
++ Output terminal tidak dapat dirender sebagai layar.
+
+@ 0 1 0 0b2909d86bacb3ba027edaf89a0c8483
++ **Contoh.** `↯/s.109.1.4 can't drive the terminal: the terminal could not render its output: <problem>`
+
+@ 0 1 0 0a71fe993a7e97dd112d0fc427583489
++ **Penyelesaian.** Pesannya menyebutkan masalahnya; biasanya masalah itu terletak pada output yang ditulis shell.
+
+% 0 1 0 02ecf1e6abeadb7d0603f291ace43028
+
+@ 0 1 0 1369cde546803b391a3e9afa578d93ef
++ Shell berhasil dimulai, tetapi tidak menampilkan prompt tepat waktu.
+
+@ 0 1 0 11c90f89e0b637281143a7c20c5ac3ec
++ **Contoh.** `` ↯/s.109.1.5 can't drive the terminal: the shell `fish` did not become ready ``
+
+@ 0 1 0 008675a809f99b120e60f75039ba935f
++ **Penyelesaian.** Periksa bahwa shell dimulai tanpa menunggu input.
+
+% 0 1 0 0e00c2e45174d6541554ac1fffe66a80
+
+@ 0 1 0 174df473891be664143ccb0277b20238
++ Berkas konfigurasi yang dibutuhkan shell untuk tes tidak dapat ditulis.
+
+@ 0 1 0 1580abe1560653de1c1bc3dfcc791a51
++ **Contoh.** `↯/s.109.1.6 can't drive the terminal: the shell could not be configured: <problem>`
+
+@ 0 1 0 1dcba9961465dcf40ae02390891996fe
++ **Penyelesaian.** Pesannya menyebutkan masalahnya, yaitu dalam penulisan ke direktori home sementara milik tes.
+
+@ 0 1 0 1af99926dd4b3b980c070f29a686a93d
++ - Sumber: `lib/exoskeleton/src/rig/exoskeleton.Pane.scala`

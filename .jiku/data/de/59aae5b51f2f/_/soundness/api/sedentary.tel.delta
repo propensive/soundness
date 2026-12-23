@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
++         Fehler `↯/s.10.1`: _unable to run benchmarks because `reason`_. Ausgelöst von einem
++         `BenchmarkDevice`, wenn das Kopieren des gestagten JARs auf das Gerät, das Starten der
++         Mess-JVM oder das Entfernen des JARs fehlschlägt, oder wenn die Mess-JVM mit einem Status
++         ungleich null endet. `Bench`, `Stress` und `Profile` wandeln ihn in superlunarys `Rig.Error`
++         um, mit dem Grund `Staging` oder `Invocation` und der Meldung dieses Fehlers als dessen
++         `detail`, sodass eine Suite einen `Rig.Error` sieht, der sagt, was fehlgeschlagen ist.
+
+@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
++         Der `reason` ist ein `Bench.Error.Reason`, dessen Nummer den Fehlercode vervollständigt:
++         `Input(detail)` (1), wenn die gestagte Eingabe nicht in ihre Datei geschrieben werden
++         konnte; `Launch(command, detail)` (2), wenn `java`, `ssh` oder `scp` nicht gestartet werden
++         konnte, mit dem Grund des Betriebssystems; und `Exit(command, status, output)` (3), wenn der
++         Befehl mit einem Status ungleich null endete, mit dem Ende dessen, was er geschrieben hat.
++         Die Standardfehlerausgabe der Mess-JVM steht nicht in `output`: Sie wird vererbt und
++         erscheint, während sie geschrieben wird.
++   entry #heap   die feste Heap-Größe der Mess-JVM, als `-Xmx`-Text, oder `Unset` für `1g`
++   entry #cpus   wie viele Prozessoren die Mess-JVM verwenden darf, oder `Unset` für alle
++   entry #gc   der Collector der Mess-JVM, wie in `-XX:+Use<gc>GC`, oder `Unset` für `Serial`
++   entry #Result   der Ergebnistyp eines gestagten Aufrufs: die Ausgabe selbst
++   entry #Form   die Form, in der gestagte Ein- und Ausgaben übertragen werden: `Text`
++   entry #Target   was das Staging erzeugt: den `Path on Linux` des verteilten JARs
++   entry #Transport   wie eingespleißte Werte für die Mess-JVM kodiert werden: `Json`
++   entry #apply   benennt und konfiguriert einen Benchmark und gibt einen `Bench.Plan` zurück, der auf einen Rumpf angewandt wird
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       Die gestagte Eingabe erreicht die JVM in einer temporären Datei, die gelöscht wird, wenn die
++       JVM endet, und nicht auf ihrer Kommandozeile, sodass ein Rumpf einen Wert beliebiger Größe
++       einspleißen kann. Ein `NetworkDevice` kopiert diese Datei mit `scp` auf den Host und entfernt
++       sie anschließend. Eine `cpus`-Grenze ist unter macOS, das kein Gegenstück zu `taskset` hat,
++       nur empfehlend.

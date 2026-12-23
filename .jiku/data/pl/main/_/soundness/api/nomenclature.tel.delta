@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 4 0 0e1d2c6c3a970397136888b093dd63d7
++       Reguły są sprawdzane w kolejności, w jakiej zapisuje je przecięcie płaszczyzny, a
++       zgłaszana jest pierwsza naruszona, więc błąd wskazuje jedną konkretną usterkę.
++       Sprawdzenie wykonują dla literału w czasie kompilacji, a dla tekstu w czasie wykonania,
++       te same predykaty `Rule.check`, więc oba nigdy się nie różnią.
+
+@ 0 7 0 1b1f343dce6fac971ef5a9b27d08b6ce
++       Given deklaruje się jako `inline given … = !!`: odczytywany jest tylko jego typ, więc
++       żadna instancja nie jest konstruowana, a `!!` zastępuje wartość. Należy on do obiektu
++       towarzyszącego płaszczyzny, gdzie zasięg niejawny znajduje go bez importu; płaszczyzna z
++       aliasem `Rules`, jak płaszczyzny systemu plików, pozwala ponownie użyć tych samych reguł
++       w typie elementu `Path`. Reguły, której parametr nie jest typem literału napisowego, nie
++       da się obliczyć w czasie kompilacji: `n"…"` pomija taką płaszczyznę, a
++       `Name[plane](text)` i `Name.verify` zgłaszają ją jako zły typ.
+
+@ 0 7 0 0e2f2792f2873b401b404e4d4c76ca48
++       Każde ograniczenie, `MustStart`, `MustNotContain`, `CssIdentifier` i pozostałe, to
++       obiekt rozszerzający `Rule` o dwie rzeczy: `#check`, predykat nazwy i parametru reguły,
++       oraz `#describe`, który zamienia parametr we frazę używaną przez błąd, _must start with
++       x-_. Obok obiektu jest zapieczętowany trait o tej samej nazwie rozszerzający
++       `Check[parameter]`, który jest typem zapisywanym w regułach płaszczyzny; makra znajdują
++       obiekt jako obiekt towarzyszący traitu i wywołują na nim `check`, w czasie kompilacji dla
++       literału i w czasie wykonania dla tekstu.
+
+@ 0 7 0 0de6abc1a971a1e00737673ddcc90ba7
++   entry #describe   fraza, z którą zgłaszane jest naruszenie, utworzona z parametru reguły
++       Funkcja `Text => Message`: dla `MustNotStart` i parametru `0` – _must not start with 0_.
++       Komunikat `Name.Error` to _the name … is not valid because it_, a po nim ta fraza.
++   entry #check   czy nazwa spełnia regułę: `(name, parameter) => Boolean`
++       Predykat przyjmujący tekst kandydata i parametr reguły. Wywołuje go w czasie wykonania
++       `Name[plane](text)`, a w czasie kompilacji makro dla literału `n"…"`.
+
+@ 0 4 0 0840f10784b06800198e16980043b9ed
++       Typ znacznikowy z jedyną regułą `CssIdentifier["a valid CSS identifier"]`, więc
++       `Name[CssClass]` to tekst, który może następować po `.` w selektorze. Elementy HTML z
++       honeycomb przyjmują swoje klasy jako `Name[CssClass]`, dzięki czemu literał klasy z
++       literówką się nie kompiluje.

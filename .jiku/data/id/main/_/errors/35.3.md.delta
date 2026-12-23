@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 049f466d9bc41c92157822a5f6d6ffb8
++ Dimunculkan pada waktu kompilasi oleh makro `char"…"` milik Hieroglyph ketika karakter Unicode
++ yang disebutkan tidak dapat di-resolve.

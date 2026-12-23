@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
++ Bağlı liste, tembel liste, dizinli dizi, map, küme ve ekleme sırasına göre düzenli map platformun
++ kendi yapılarıdır; son üçünün her birinin dondurularak elde edildiği değişebilir map, küme ve
++ düzenli map de öyledir. Tek adımda oluşturulan bir map düz bir tablodur; ilkel anahtarlar ve değerler için
++ kutulanmamış biçimleri vardır ve anahtarları önceden bilinen bir map mükemmel bir karma
++ aracılığıyla okunur. Değişebilir bir map ya da küme, onu bir kilit altında ödünç veren bir hücre
++ içinde iş parçacıkları arasında paylaşılabilir. Dizinli dizi, ilkel öğeleri kutulanmamış tutan
++ gevşek tabanlı (relaxed-radix) bir vektördür. Dışlayıcı olarak tutulan değişebilir biçimi, her iki
++ uçta ve herhangi bir konumda yerinde yazar ve sabit zamanda değişmez olana dondurulur ya da ondan
++ geri çözülür. Platformun koleksiyonlarının hiçbirinin altında standart bir koleksiyon yoktur.
+
+@ 0 10 0 0975e37e532c66bd190d1221b0ebff07
++ Eksik yapılar önce gelir, çünkü birine ihtiyaç duyan her yeni kütüphane borca eklenir. Dizinli
++ dizinin değişebilir biçimi büyütülebilir arabellektir ve kalan kullanımların en çoğunu oluşturan
++ standart arabelleklerin yerini alır (`core-7`). Ardından sıralı map ve küme gelir (`core-1`), sonra
++ da kuyruk, yığın (heap), bit kümesi ve zayıf tutulan tablo (`core-8`). Kimliğe göre anahtarlanan
++ bir tablo bunların arasında değildir: bir `Registry` ya da bir `Pool`, kendisine `identityEquality`
++ verildiğinde öyle bir tablodur. Kuyruk artık vardır: `Queue`, öğelerin kendi türünden bir halkadır,
++ bu yüzden ek hiçbir şey gerektirmeden iki ucu vardır; gerçi henüz hiçbir kütüphane ikincisine
++ ihtiyaç duymaz. Dışlayıcı bir sınıf, HTTP/2 makinesinin akışlarının kimliklerini kutulanmamış olarak
++ tuttuğu gibi, bir kuyruğu bir alanda tutar. Kalan kuyruklar iş parçacıkları arasında paylaşılır ve
++ kanalı bekler (`core-9`) ya da dışlayıcı olmayan sınıflardadır.

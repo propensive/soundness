@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 115e29b565c941210e4703e06158cfe2
++   entry .englishHyphenation   CTAN hyph-utf8 desenlerinden ve TeX'in istisna listesinden Amerikan İngilizcesi
++       Sınıf yolunda paketlenmiş ve başlığındaki FSF tümüyle serbest lisansı altında aynen yeniden
++       dağıtılan `polysyllabic/hyph-en-us.tex`'ten, given ilk kullanıldığında
++       ayrıştırılır. TeX'in birlikte gelen istisnalarını taşır, bu yüzden `associate` `as-so-ciate` olarak,
++       `table` da `ta-ble` olarak bölünür; desenler tek başına böyle yapmazdı. Paketlenmiş dosya
++       sınıf yolunda yoksa given panic'e yol açar.

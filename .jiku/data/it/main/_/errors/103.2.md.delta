@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0a588d6156feca4010758c7c43d55927
++ Sollevato quando una richiesta HTTP che è stata ricevuta non può essere analizzata.
+
+@ 0 3 0 0c6d6269e1580c1f1de2e93995ea4543
++ Copre i difetti di una richiesta così come la legge un server: una riga di richiesta malformata,
++ un host mancante o non valido, una riga di richiesta o delle intestazioni oltre il loro limite.
++ Una risposta fallita è invece un `Http.Error`, e una connessione fallita un `Connect.Error`.
+
+@ 0 2 0 0ff59d8698fada8011b3326b16737b94
++ Il motivo nomina la parte della richiesta che è in difetto. La richiesta è stata scritta dal suo
++ client, quindi il rimedio è lì: un server non può fare altro che rifiutarla.

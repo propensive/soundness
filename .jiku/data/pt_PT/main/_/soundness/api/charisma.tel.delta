@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 025ca3f853d9cd76106092627ef10791
++       Constrói o nome provisório a partir dos dígitos do número — `nil`, `un`,
++       `bi`, `tri`, `quad`, `pent`, `hex`, `sept`, `oct`, `enn` — e `ium`, com
++       `ii` e `nnn` encurtados numa letra: 119 é `Ununennium` (`Uue`), 120
++       `Unbinilium` (`Ubn`) e 122 `Unbibium` (`Ubb`). Ele dá um elemento
++       sistemático para cada número, inclusive os que têm um nome real na tabela.
++   entry .H   hidrogénio, elemento 1

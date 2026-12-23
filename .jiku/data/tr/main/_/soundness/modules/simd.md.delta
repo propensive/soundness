@@ -1,19 +1,23 @@
 jiku 2 language
 
-@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
-+ Bir arka uç, döngüsünün yazıldığı yerde bilinmelidir, çünkü üretilen kodu o
-+ belirler. Bir `Simd.Backend`'i `using` parametresi olarak alan bir metot, bu seçimi
-+ gövdesindeki bir döngüye aktaramaz.
+@ 0 3 0 0be6b12953686e4b04fb50de38ab8841
++ Komşu, döngünün ilk öğesinden önce ya da son öğesinden sonra düşeceği için bulunmadığında
++ sıfırdır. Bu yüzden `steps`'in ilki, ilk okumanın
++ kendisidir. Uzaklık döngüden önce bir kez değerlendirilir ve her öğe için aynıdır.
 
-@ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
-+ `adaptiveSimd`'in çoğunlukla sıradan döngü olarak çalıştırdığı iki döngü vardır. Biri, süzülmüş bir şeridin
-+ süpürülmesidir. Bir yazmacın tutulan öğelerini bir araya getirmek, bazı işlemcilerde tek bir
-+ komut, bazılarında ise bunun yavaş bir taklididir ve sıradan döngü bu taklitten
-+ daha hızlıdır.
-+ Bir yazmacın 128 bit genişliğinde olduğu yerde, tutulan öğeler bunun yerine, tutulanların
-+ örüntüsüne göre bulunan bir karıştırmayla taşınabilir ve `adaptiveSimd`, 8 ya da 16 bitlik
-+ öğelerin süpürülmesinde bunu yapar; orada sıradan döngüden daha hızlıdır.
-+ Diğeri birikimli toplam tutan bir döngüdür: her toplam bir öncekine
-+ bağlıdır, bu yüzden bunlarla dolu bir yazmacı oluşturmak birkaç komut gerektirir ve
-+ öğeleri tek tek almak daha hızlıdır. `jdkIncubatorVector` ise ikisi için de yine de
-+ Vector API'yi kullanır.
+@ 0 5 0 145a9702c1af2144191ab1ec649f09b0
++ Bir tam sayı şeridinin her öğesinin bitleri, bir `Int`'inkiler gibi `<<`, `>>` ve `>>>` ile
++ kaydırılır: yukarı; işareti koruyarak aşağı; ve sıfırlarla doldurarak aşağı. `rotateLeft` ve
++ `rotateRight` onları döndürür: bir uçtan dışarı çıkan bitler öbür uçtan geri girer; karmaların
++ karıştırma adımlarının gerektirdiği de budur. Basamak sayısı döngüde yazılıdır ve bir öğenin
++ genişliğinden küçüktür; bir byte ya da short kendi genişliği içinde döndürülür.
+
+@ 0 2 0 1e0216a078e220f3049916a144279ec9
++ On altıdan az girdisi olan bir tablo sonunun ötesinde sıfırdır ve yalnızca bir bayt şeridi tabloda
++ aranır. Tablo her öğe için aynıdır.
+
+@ 0 4 0 00d90a430d0f17140d6a86a6f5ab3abd
++ İlkel türlerin dizileri `Vectorizable` ve `Updatable`'dır. Bayt imleçleri ve akışları yalnızca
++ `Vectorizable`'dır: birinden okunan şey gitmiştir, bu yüzden yazılacak bir şey yoktur ve buna kalkışan bir
++ döngü derlenmez. İkinci örnek yalnızca bir döngünün yazdığı yerde istenir; bu yüzden yalnızca okunabilen
++ bir türün yalnızca ilkine ihtiyacı vardır.

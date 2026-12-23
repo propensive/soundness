@@ -8,7 +8,7 @@ should be no harder than building for the JVM.
 
 ## Where it stands
 
-A table records, for each of the 148 libraries, which platforms it builds for and the reason for
+A table records, for each of the 149 libraries, which platforms it builds for and the reason for
 each exclusion. The build regenerates the table and fails if it has changed, so support for a
 platform cannot be lost unnoticed.
 
@@ -16,8 +16,8 @@ platform cannot be lost unnoticed.
 column  Target
 column  Today
 row  JVM  every library
-row  JavaScript  105 libraries
-row  Native  115 libraries
+row  JavaScript  106 libraries
+row  Native  116 libraries
 row  WebAssembly  seven backends on the component model: the environment, clocks, randomness, standard streams, files, HTTP and TCP sockets
 row  Android  applications are compiled, packaged and signed without the Android SDK, but not yet as part of every build
 ```

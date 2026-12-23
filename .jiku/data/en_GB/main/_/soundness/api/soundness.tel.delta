@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 04abd5bcdf5ada3d157b1ff4d4b297f3
++       parameterised type aliases (`List`, `Sequence`, `Set`, `Map`, `Chain`, `Ledger`, `Array`);

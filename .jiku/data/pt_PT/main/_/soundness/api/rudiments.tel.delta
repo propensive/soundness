@@ -1,11 +1,56 @@
 jiku 2 language
 
-@ 0 8 0 0d758b668be30c8b169c20cbb9842b00
-+     `Populated` é `proscenium.Populated` — o refinamento estrutural `Any { type Occupied = true }`
-+     — redeclarado aqui sob o nome que o código anterior usava, e distribuído na biblioteca
-+     `concordance`. Sabe-se que um valor tipado `List[Int] & Populated` tem um elemento,
-+     de modo que `head`, `last`, `lead`, `tail` e `reduce` são totais sobre ele. A prova
-+     é cunhada pelos construtores de literais não vazios dos objetos companheiros das coleções
-+     (`List(1, 2, 3)` a tem; `List()` e `List(xs*)` não), por `occupied` e por APIs que devolvem
-+     algo sabidamente não vazio, como `Text#cut`. Por ser estrutural, ela é apagada sem
-+     deixar nada: um `Text & Populated` continua a ser uma `String` em tempo de execução.
+@ 0 1 0 1ce3d2f0870515f4011fd90fc1de8995
++     Num `Buffer` também se busca com `where` e `seek`.
+
+@ 0 6 0 14846abadc1d582c1ec94ec594707e48
++ entry .last   o elemento final: sem envoltório num recetor `Populated`, `Optional` caso contrário
++     `xs.last` passa pela instância `Terminable` do recetor, de modo que cada contentor responde com o seu
++     próprio custo: O(1) para uma `Sequence` ou um array, um percurso para uma `List` (que por isso
++     precisa de `dysasymptotics.linearSize`) e uma avaliação forçada para uma `Chain` (`unboundedSize`).
++     Adapta-se como `head`: um elemento num recetor `Populated`, `Optional` caso contrário. Um `Buffer`
++     e uma `Queue` têm um `last` próprio, sempre um `Optional`, e uma `Queue` tem um `head`, a sua frente.
+
+@ 0 6 0 134a0f920b27356a08762543a35f4f40
++ entry .define   uma cópia de um contentor com uma posição ou chave definida: o gémeo de escrita de `at`
++     `xs.define(Sec, 9)` numa `Sequence`, `map.define(key, value)` num `Map`, por meio da
++     instância `Definable` do recetor. Total: um ordinal fora do intervalo devolve o contentor
++     inalterado, e uma chave ausente define uma nova entrada. Numa `List`, a definição
++     posicional percorre a lista e precisa de `dysasymptotics.linearAccess`; um `Map`, um
++     `Ledger` ou um array congelado é copiado, e precisa de `dysasymptotics.linearEdit`.
+
+@ 0 2 0 066d4cd14afe309c07ab66b59079110f
++     `map.omit(key)` remove uma entrada (uma chave ausente deixa o mapa como estava); um array congelado faz
++     `omit` de uma posição. Por meio da instância `Omissible` do recetor. Precisa de `dysasymptotics.linearEdit`.
+
+@ 0 13 0 0aeceb88bcb09cd91293c3838f1d70ca
++ entry .sort   os elementos na sua própria ordem, por um `Comparable` para o tipo de elemento e pelo algoritmo no âmbito
++     `xs.sort` ordena um recetor `Reshapable.Stable` — uma `List`, uma `Sequence`, uma `Chain`, um
++     array congelado; um `Map` ordena os seus pares num `Ledger` — pelo `Comparable` do tipo de
++     elemento (os números têm um; um `Text` precisa de uma collation, como
++     `collations.codepointCollation` com `collationComparable`) e pelo `SortAlgorithm` given no
++     âmbito, escolhido pelo nome em `sortingAlgorithms`. Um `Set` não tem instância estável, por
++     isso não é ordenado: é uma recusa honesta, e não um descarte silencioso da ordem. A segunda
++     sobrecarga, `array.sort()`, ordena um `Array^` mutável no próprio lugar e não devolve nada; um
++     array de um primitivo na sua ordem predefinida é ordenado pela ordenação do JDK para esse primitivo,
++     sem boxing, qualquer que seja o algoritmo no âmbito. O array temporário é dimensionado a partir
++     da instância `Countable` do recetor quando o ficheiro abriu a restrição para isso (`linearSize`
++     para uma `List`), e expandido a partir de um iterador caso contrário. Um `Buffer` é ordenado no
++     próprio lugar da mesma forma, por `buffer.sort()` e `buffer.order(lambda)`.
+
+@ 0 6 0 15697e85cec30abb021f5f606e5f9570
++       `Set`, que não tem extremidades. A concatenação de coleção com coleção é o `Concatenable` do
++       symbolism, `xs + ys`. Uma instância cujo acréscimo reconstrói a coleção inteira — `List`, um
++       `Set` e o array congelado, todos O(n) — exige o marcador `Dysasymptotic.LinearEdit`, então um
++       ficheiro que acrescenta a uma lista importa `dysasymptotics.linearEdit` e declara-o; uma
++       `Sequence` ou uma `Chain` acrescentam sem restrição. É paramétrica em subtipos no recetor,
++       então um literal não vazio com marca mantém a marca. Distribuído na biblioteca `concordance`.
+
+@ 0 4 0 04c0af1311f77e0e0f1ca3d54b930ae0
++     Distribuído na biblioteca `concordance`. Numa `List`, num `Set` ou num array
++     congelado, requer `dysasymptotics.linearEdit` no âmbito, já que o acréscimo
++     é linear. Num padrão, `case most :+ last` casa com uma `Sequence` que não
++     está vazia, como todos os seus elementos menos o último, e o último.
+
+@ 0 1 0 131e1bf55d2e989d0b6b3faa3b96d23b
++     Distribuído na biblioteca `concordance`. Num padrão, `case first +: rest` casa

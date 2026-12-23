@@ -630,7 +630,7 @@ entry .Typeface   a font family by its name, which is also its type: `Typeface["
 
       A typeface's faces are reached fluently. `#face` (or `#regular`) is its regular upright
       face, and `#bold`, `#light`, `#italic` and the rest choose from there; every one is a
-      `Face of "Inter"`, which carries its request in its type for the compile-time check.
+      `Face of "Inter"`, which carries its request in its type for the compiletime check.
 
       ```scala
       import soundness.*
@@ -735,7 +735,7 @@ entry .Face   how a typeface is to be set: weight, slant, stretch, variation axe
   refer phoenicia.Face.Variation
   entry .Runtime   the marker type for a part of a request decided at runtime
       A sealed trait used only as a type: `Weights = Face.Runtime` says the weight was computed
-      rather than chosen by name, so the compile-time check leaves it to the runtime check.
+      rather than chosen by name, so the compiletime check leaves it to the runtime check.
   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: a face with its whole request in its type
       The refinement `Face { type Topic = family; type Weights = weights; type Slanting =
       slanting; type Enabled = enabled }`, which every fluent method returns.
@@ -768,7 +768,7 @@ entry .Face   how a typeface is to be set: weight, slant, stretch, variation axe
         ```
     entry .apply   `Face.Feature(tag)`: a feature by any tag, known at runtime only
         The result is a `Feature of Runtime`, so enabling it adds `Face.Runtime` to a face's
-        `Enabled` type rather than the tag, and the compile-time check skips it.
+        `Enabled` type rather than the tag, and the compiletime check skips it.
     entry .Ligatures   standard ligatures, `liga`
     entry .DiscretionaryLigatures   discretionary ligatures, `dlig`
     entry .HistoricalLigatures   historical ligatures, `hlig`
@@ -843,7 +843,7 @@ entry .Face   how a typeface is to be set: weight, slant, stretch, variation axe
       the font is made.
   entry #featuring   the face with a feature setting made at runtime
       Adds a `Face.Feature.Setting`. The setting may enable anything, so `Enabled` gains
-      `Face.Runtime`, and the compile-time check skips what it cannot see.
+      `Face.Runtime`, and the compiletime check skips what it cannot see.
   entry #enabling   the face with a feature enabled, its tag recorded in the type
       `enabling(Face.Feature.OldstyleNumerals)` adds `"onum"` to `Enabled`, so a provision
       whose file lacks the feature refuses the font as the code compiles.
@@ -1199,7 +1199,7 @@ entry .Font   a face paired with the provision for its typeface in a medium: wha
     entry #complaint   why a face cannot be set from this coverage, or `Unset` if it can
         Two overloads. `complaint(face)` checks a whole face. `complaint(name, weight, slant,
         stretch, variations, features)` checks only what is given: a part passed as `Unset` is
-        not checked, which is the form the compile-time check uses when a face's weight or slant
+        not checked, which is the form the compiletime check uses when a face's weight or slant
         is decided at runtime. `Unknown` coverage never complains.
   entry .apply   `Font(face)`: pairs a face with the provision in scope, in the medium the expected type names
       An inline method whose medium is inferred from the expected type: `Font in Web`, or
@@ -1219,7 +1219,7 @@ entry .Font   a face paired with the provision for its typeface in a medium: wha
   entry .paired   the runtime pairing the inline forms expand to: the coverage check, then the font
       `Font.paired[family, medium](face)` checks `provision.coverage.complaint(face)`, raises
       `Font.Error` with the reason if there is one, and otherwise makes the `Font in medium`.
-      The inline `.apply` and `.of` add the compile-time check in front of it; code which
+      The inline `.apply` and `.of` add the compiletime check in front of it; code which
       needs no static check, or has a face whose request is not in its type, may call this
       directly.
   entry .showable   shows a font as its face: `Inter 700 italic`

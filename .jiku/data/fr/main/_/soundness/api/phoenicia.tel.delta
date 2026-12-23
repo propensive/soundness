@@ -1,109 +1,12 @@
 jiku 2 language
 
-@ 0 9 0 1512d4b15abb10ba002e96f592719027
-+     La couche supérieure est la **demande typographique**. Un `Typeface` est une famille
-+     désignée par son nom, qui est aussi son type (`Typeface["Inter"]` est un
-+     `Typeface of "Inter"`) ; un `Face` indique comment la composer — une `Face.Weight`, une
-+     `Face.Slant`, un `Face.Stretch`, des positions sur d'éventuels autres axes de `Face.Variation`, et les
-+     `Face.Feature` à activer ou désactiver — et rien sur la provenance de la police. Une
-+     fourniture `Typesettable` indique comment un `Medium` (le web, l'impression, ou tout
-+     support que définit un moteur de rendu) obtient la famille et quels styles il peut alors
-+     composer, sous forme de `Font.Coverage`. Une `Font` associe un style à la fourniture dans
-+     la portée pour sa famille dans un support, et c'est la seule forme sous laquelle un moteur
-+     de rendu accepte une police ; ainsi un document ne peut ni nommer une famille qu'il ne
-+     transporte pas, ni demander à une fourniture un style qu'elle ne peut pas composer.
+@ 0 3 0 0165f5c5508d5f8118854726c924ff28
++       On atteint les styles d'une famille de manière fluide. `#face` (ou `#regular`) est son
++       style droit normal, et `#bold`, `#light`, `#italic` et les autres choisissent à partir
++       de là ; chacun est un `Face of "Inter"`, qui porte sa demande dans son type pour la
++       vérification à la compilation.
 
-@ 0 3 0 0643abe975dc97871979944af814fc83
-+     Tout est exporté vers le package parapluie `soundness` : `Face`, `Font` (avec
-+     `Font.Coverage`), `Glyph`, `Medium`, `Opentype`, `Sfnt`, `Face.Slant`, `Face.Stretch`, `Truetype`,
-+     `Typeface`, `Typesettable`, `Face.Variation` et `Face.Weight`.
-
-@ 0 7 0 126514be43a7c06e0352d18bf23fea01
-+     detail
-+         La table `OS/2`, lue champ par champ aux positions que définit sa version. La classe de
-+         graisse (1–1000, l'échelle qu'utilise `Face.Weight`) et la classe de largeur (1–9, que nomme
-+         `Face.Stretch.widthClass`) sont ce qu'enregistre `Font.Coverage.of` pour une police statique ;
-+         les bits de sélection indiquent si le style est italique ; le jambage supérieur, le jambage
-+         inférieur et l'interligne typographiques, l'ascendance et la descendance Windows, la hauteur
-+         d'x et la hauteur des capitales sont ce dont a besoin un descripteur de police PDF. Les
-+         champs plus récents que la version d'une table valent `Unset`.
-
-@ 0 20 0 00213ee0ee72adb1174cc7b2531ccb6a
-+     entry #offset   la position de la table dans le fichier
-+     entry #version   la version de la table, qui détermine quels champs plus récents sont présents
-+     entry #weightClass   la graisse sur l'échelle 1–1000 ; `Face.Weight(weightClass)` est la `Face.Weight`
-+     entry #widthClass   la classe de largeur, de 1 à 9 ; `Face.Stretch.widthClass` la nomme
-+     entry #fsType   les bits des droits d'incorporation
-+     entry #familyClass   la classe et la sous-classe de police IBM
-+     entry #selection   les bits `fsSelection` : italique, souligné, négatif, contour, barré, gras, …
-+     entry #typoAscender   le jambage supérieur typographique
-+     entry #typoDescender   le jambage inférieur typographique
-+     entry #typoLineGap   l'interligne typographique
-+     entry #winAscent   l'ascendance Windows : le haut de la zone de découpage
-+     entry #winDescent   la descendance Windows : le bas de la zone de découpage
-+     entry #xHeight   la hauteur d'x, à partir de la version 2 de la table ; `Unset` auparavant
-+     entry #capHeight   la hauteur des capitales, à partir de la version 2 de la table ; `Unset` auparavant
-+     entry #embeddable   si la police peut être incorporée dans un document
-+         L'incorporation installable vaut 0, et parmi les bits de restriction seul `0x0002`
-+         interdit purement et simplement l'incorporation ; ainsi les polices en
-+         aperçu-et-impression et modifiables comptent comme incorporables.
-+     entry #italic   si les bits de sélection marquent le style comme italique ou oblique
-+         Le bit 0 de `fsSelection` marque un style italique et le bit 9 un style oblique ; l'un
-+         comme l'autre est incliné.
-+   entry #NameTable   la table des noms : des chaînes localisées et propres à chaque plateforme, comme les noms de famille et PostScript
-
-% 0 1 0 069b739c53a35e9c1d7a674b8f33b589
-
-@ 0 25 0 1b5a6235ccaba1c00d77124c4f506a7c
-+   entry .apply   `Typeface["Inter"]` : une famille de polices, à partir de son nom comme type littéral
-+       Une méthode inline dont l'argument de type est le nom de la famille, sous forme de
-+       `Label` : le nom est lu depuis le type avec `constValue` ; il doit donc être un littéral.
-+       Le résultat est `Typeface of
-+       family`, avec le nom à la fois comme valeur et comme type.
-+   entry .SansSerif   la famille générique CSS `sans-serif`, un `Typeface of "sans-serif"`
-+   entry .Serif   la famille générique CSS `serif`, un `Typeface of "serif"`
-+   entry .Monospace   la famille générique CSS `monospace`, un `Typeface of "monospace"`
-+   entry .Cursive   la famille générique CSS `cursive`, un `Typeface of "cursive"`
-+   entry .Fantasy   la famille générique CSS `fantasy`, un `Typeface of "fantasy"`
-+   entry .SystemUi   la famille générique CSS `system-ui`, un `Typeface of "system-ui"`
-+   entry .showable   affiche une famille comme son nom de famille
-+   entry .inspectable   inspecte une famille sous la forme `Typeface["Inter"]`
-+   entry #name   le nom de famille, sous forme de texte
-+   entry #Topic   le nom de famille comme type littéral : `"Inter"` pour `Typeface["Inter"]`
-+   entry #face   le style droit normal de la famille, à partir duquel les autres sont choisis
-+       Un `Face of Topic` en `Face.Weight.Regular`, `Face.Slant.Upright` et `Face.Stretch.Normal`, sans
-+       variations ni fonctionnalités, dont le type enregistre `Weights = 400`,
-+       `Slanting = "upright"` et `Enabled = Nothing`. `#regular` est le même style.
-+   entry #regular   le style droit normal ; identique à `#face`
-+   entry #light   le style droit maigre (300)
-+   entry #medium   le style droit medium (500)
-+   entry #semibold   le style droit demi-gras (600)
-+   entry #bold   le style droit gras (700)
-+   entry #black   le style droit extra-gras (900)
-+   entry #italic   le style italique normal
-
-% 0 1 0 1e9b940ee706118511919d6cc80d7a19
-
-% 0 4 0 13b3372f7defb4910c6975cbdc53f661
-
-@ 0 1 0 0e440d83d33dd0130f58f93d81b3552e
-+   entry .Runtime   le type marqueur d'une partie d'une demande décidée à l'exécution
-+       Un trait scellé utilisé uniquement comme type : `Weights = Face.Runtime` indique que la
-+       graisse a été calculée plutôt que choisie par son nom ; la vérification à la compilation
-+       la laisse donc à la vérification à l'exécution.
-+   entry .Shape   `Face.Shape[family, weights, slanting, enabled]` : un style dont toute la demande est dans son type
-+       Le raffinement `Face { type Topic = family; type Weights = weights; type Slanting =
-+       slanting; type Enabled = enabled }`, que renvoie chaque méthode fluide.
-+   entry .apply   un style à partir de valeurs d'exécution : `Face(typeface, weight, slant, stretch, variations, features)`
-+       Chaque paramètre après la famille a une valeur par défaut — normale, droite, normale,
-+       aucune, aucune — et le résultat est `Face.Shape[family, Runtime, Runtime, Runtime]` ;
-+       ainsi une police créée à partir de lui n'est vérifiée qu'à l'exécution.
-+   entry .showable   affiche un style comme sa famille, sa graisse et son inclinaison : `Inter 700 italic`
-+       L'inclinaison est omise pour un style droit : `Inter 400`.
-+   entry .inspectable   inspecte un style sous la forme `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
-+   entry .Feature   une fonctionnalité de mise en page OpenType désignée par son tag de quatre caractères, qui est aussi son type
-
-@ 0 19 0 1bc491411a6afd23171bea8237c77e09
+@ 0 19 0 090dcafeb2f331040f65dc9365754fd2
 +     detail
 +         `Face.Feature.OldstyleNumerals` est une `Feature of "onum"` : le tag est le `Topic`
 +         de la fonctionnalité ; ainsi un style qui l'active enregistre `"onum"` dans son type
@@ -112,7 +15,13 @@ jiku 2 language
 +         `ss03`) ; et `Face.Feature(t"…")` admet tout autre tag, connu seulement à
 +         l'exécution comme `Feature of Runtime`.
 
-@ 0 56 0 00de4e2a71ddb4890c2d7f03391ca630
+@ 0 27 0 073c4f1c179ad65102a60c067e1cfa25
++       detail
++           Ce qu'un style contient dans sa liste `features`. La plupart des fonctionnalités sont
++           activées ou désactivées ; les variantes de caractères et quelques autres choisissent
++           parmi des variantes au moyen de valeurs supérieures.
+
+@ 0 56 0 064fcfa314ac2f6f14591edadeea32c8
 +       entry #feature   la fonctionnalité
 +       entry #value   la valeur : 0 désactivée, 1 activée, ou le numéro d'une variante
 +     entry .showable   affiche une fonctionnalité comme son tag
@@ -174,98 +83,7 @@ jiku 2 language
 +       Désactiver une fonctionnalité dont la police est dépourvue ne change rien ; cela
 +       n'ajoute donc aucune exigence et le type est inchangé.
 
-@ 0 8 0 05a5480e13dd3936113092f7f3743938
-+   entry .Weight   une graisse sur l'échelle 1–1000 que partagent CSS et OpenType, avec les noms habituels
-+     detail
-+         Un `Int` opaque (`phoenicia.internal.Weight`, exporté ici). `Face.Weight(value)` ramène une
-+         valeur hors de l'échelle à l'extrémité la plus proche plutôt que de la rejeter. Les neuf
-+         graisses nommées sont `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular`
-+         (400), `.Medium` (500), `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800) et `.Black`
-+         (900). Une `.Range` est un intervalle inclusif, tel qu'en propose l'axe `wght` d'une
-+         police variable ou une déclaration `@font-face`, créé avec `lower to upper` ou
-+         `weight.range`.
-
-% 2 2 0 14a342133c08a1e200440271d892b70e
-
-% 0 3 0 0681e3ab8061f62513ecb51dbeb5c66c
-
-@ 0 4 0 0a3cadd0d0ceef020c9e2dca48c45012
-+         Les membres de son compagnon sont déclarés dans `internal.Weight`, d'où le type est
-+         exporté, et documentés là.
-+     refer phoenicia.Face
-+     refer phoenicia.Font.Coverage
-
-@ 0 8 0 12074c409a33b06205e119c386979227
-+   entry .Slant   si un style est incliné : droit, véritable italique, ou oblique selon un angle
-+     detail
-+         `Upright` et `Italic` sont les deux styles dessinés ; `Oblique(angle)` est un style droit
-+         incliné selon un angle en degrés, penché vers la droite quand il est positif. Pour la
-+         couverture, un oblique compte comme italique. Une inclinaison s'affiche sous la forme
-+         `upright`, `italic` ou `oblique 11.5°`.
-+     entry .showable   affiche une inclinaison sous la forme `upright`, `italic` ou `oblique 11.5°`
-+     entry .inspectable   inspecte une inclinaison sous la forme `Face.Slant.Upright`, `Face.Slant.Italic` ou `Face.Slant.Oblique(11.5)`
-+     entry #upright   si l'inclinaison est `Upright`
-
-@ 0 7 0 049822e5ebbe5bb4170e36dcfccbb1c9
-+   entry .Stretch   la chasse d'un style en pourcentage de sa chasse normale, de 50 % à 200 %
-+     detail
-+         Un `Double` opaque (`phoenicia.internal.Stretch`, exporté ici), tel que le mesure la
-+         propriété CSS `font-stretch`. `Face.Stretch(percentage)` ramène la valeur dans l'intervalle
-+         50–200. Les neuf chasses nommées, de `.UltraCondensed` (50 %) à `.UltraExpanded` (200 %)
-+         en passant par `.Normal` (100 %), sont celles que numérote de 1 à 9 le `usWidthClass` de
-+         la table OS/2, auquel les associe `.widthClass`. Une `.Range` est un intervalle
-+         inclusif, tel qu'en propose l'axe `wdth` d'une police variable.
-
-@ 0 3 0 10e749ea46aea56f15a9d42543fc5640
-+         Les membres de son compagnon sont déclarés dans `internal.Stretch`, d'où le type est
-+         exporté, et documentés là.
-+     refer phoenicia.Face
-
-@ 0 7 0 0a6b5cd0122835100ccf43a0777d40eb
-+   entry .Variation   une position sur un axe d'une police variable
-+     detail
-+         `Face.Variation(axis, value)` est ce que `Face#varying` ajoute à un style. Les axes
-+         enregistrés de graisse, de chasse, d'italique et d'inclinaison se règlent au moyen des
-+         `Face.Weight`, `Face.Stretch` et `Face.Slant` d'un style ; une `Face.Variation` sert donc pour la taille
-+         optique et les axes propres à une police. Une fourniture vérifie chaque variation par
-+         rapport aux plages `fvar` de la police : un axe dont la police est dépourvue est refusé
-+         avec `Font.Error.Reason.UnknownAxis`, une valeur hors de la plage avec
-+         `AxisOutOfRange`.
-
-% 2 2 0 15e0a60892a795a11e2ce42be79bba08
-
-@ 0 25 0 0909532205cac28a1abc5317cf53316a
-+         val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
-+         ```
-+     refer phoenicia.Face
-+     refer phoenicia.Font.Coverage
-+     entry .Axis   un axe de variation désigné par son tag de quatre caractères
-+       detail
-+           Un `Text` opaque. Les cinq axes enregistrés ont des noms — `.Weight` (`wght`), `.Width`
-+           (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`) et `.OpticalSize` (`opsz`) — et les axes
-+           propres à une police se créent à partir de leurs tags avec `Face.Variation.Axis(tag)`.
-+       entry .apply   un axe à partir de son tag
-+       entry .Weight   l'axe `wght`
-+       entry .Width   l'axe `wdth`
-+       entry .Italic   l'axe `ital`
-+       entry .Slant   l'axe `slnt`
-+       entry .OpticalSize   l'axe `opsz`
-+       entry .showable   affiche un axe comme son tag
-+       entry .inspectable   inspecte un axe sous la forme `Face.Variation.Axis("opsz")`
-+       entry .tag   le tag de quatre caractères
-+     entry .Range   les valeurs qu'admet une police sur un axe, d'après sa table `fvar`
-+       entry #axis   l'axe
-+       entry #lower   la plus petite valeur admise
-+       entry #upper   la plus grande valeur admise
-+       entry #contains   si une valeur se trouve dans la plage
-+     entry #axis   l'axe
-+     entry #value   la position sur cet axe
-
-% 0 1 0 0756fa753eb4d81a0abd63bd3cd5f0c6
-
-% 0 1 0 10c25b5aeada6fa11a6046d2f36b2f18
-
-@ 0 30 0 1ff29539b12bcba117946e75b2ac21dd
+@ 0 30 0 06e5498561e8c15a137be135552aa547
 +       entry #weights   l'intervalle des graisses
 +       entry #upright   si un style droit est offert
 +       entry #italic   si un style italique est offert
@@ -312,7 +130,7 @@ jiku 2 language
 +       Cataclysm est `Font.of[Web](face)`.
 +   entry .Of   l'auxiliaire que renvoie `.of`, dont l'`apply` prend le style
 
-@ 0 25 0 0aeed17930558769094e1159f1e202f7
+@ 0 25 0 1f71c545d70016500d4392a45ed0a301
 +     detail
 +         `Font.of[medium]` est un `Of[medium]` ; `Font.of[medium](face)` est son `apply`. Les
 +         deux clauses sont séparées afin que le support puisse être nommé sans la famille.
@@ -328,76 +146,3 @@ jiku 2 language
 +   entry #face   le style
 +   entry #provision   la fourniture qui rend la famille disponible dans le support
 +   entry #typeface   la famille du style
-
-@ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
-+ entry .internal   les types opaques `Glyph`, `Face.Weight` et `Face.Stretch`, et la macro derrière `Font(…)`
-
-@ 0 6 0 01c9010c8c82752804cdb5de733d26ef
-+   detail
-+       Pas pour un usage direct. `Glyph`, `Weight` et `Stretch` sont déclarés ici comme types
-+       opaques, avec leurs compagnons ; `Glyph` est exporté vers le paquetage `phoenicia`, et
-+       `Weight` et `Stretch` vers `Face`, où se trouvent leurs pages. L'objet existe afin que les
-+       types opaques et la macro `Font` aient un foyer stable.
-+   entry .Glyph   un glyphe d'une police ; voir `phoenicia.Glyph`
-
-@ 0 4 0 01de910c713e600a03b69e8b660b2c52
-+     detail
-+         Le compagnon du type opaque `Glyph`, exporté avec lui vers le paquetage `phoenicia`.
-+     entry .apply   `Glyph(font, id)` : enveloppe un identifiant de glyphe comme glyphe de cette police
-+   entry .Weight   une graisse sur l'échelle 1–1000 ; voir `phoenicia.Face.Weight`
-
-@ 0 22 0 116a5a6b279e4c2e05fe913be1090e77
-+     detail
-+         Le compagnon du type opaque `Weight`, exporté avec lui vers `Face`.
-+     entry .apply   une graisse à partir d'un entier, ramené dans l'intervalle 1–1000
-+     entry .Thin   graisse 100
-+     entry .ExtraLight   graisse 200
-+     entry .Light   graisse 300
-+     entry .Regular   graisse 400
-+     entry .Medium   graisse 500
-+     entry .Semibold   graisse 600
-+     entry .Bold   graisse 700
-+     entry .ExtraBold   graisse 800
-+     entry .Black   graisse 900
-+     entry .Range   un intervalle inclusif de graisses
-+       entry #lower   la graisse la plus légère de l'intervalle
-+       entry #upper   la graisse la plus lourde de l'intervalle
-+       entry #contains   si une graisse se trouve dans l'intervalle
-+     entry .showable   affiche une graisse comme son nombre : `700`
-+     entry .inspectable   inspecte une graisse sous la forme `Face.Weight(700)`
-+     entry .value   la graisse sous forme d'entier
-+     entry .to   `lower to upper` : l'intervalle inclusif entre deux graisses
-+     entry .range   l'intervalle de cette seule graisse
-+   entry .Stretch   une chasse en pourcentage ; voir `phoenicia.Face.Stretch`
-
-@ 0 29 0 1cc58b33922778ba0b696cde2a448e5d
-+     detail
-+         Le compagnon du type opaque `Stretch`, exporté avec lui vers `Face`.
-+     entry .apply   une chasse à partir d'un pourcentage, ramené dans l'intervalle 50–200
-+     entry .UltraCondensed   50 %
-+     entry .ExtraCondensed   62,5 %
-+     entry .Condensed   75 %
-+     entry .SemiCondensed   87,5 %
-+     entry .Normal   100 %
-+     entry .SemiExpanded   112,5 %
-+     entry .Expanded   125 %
-+     entry .ExtraExpanded   150 %
-+     entry .UltraExpanded   200 %
-+     entry .widthClass   la chasse que nomme une classe de chasse OS/2 de 1 à 9 ; `Normal` pour 5 ou une valeur inconnue
-+     entry .Range   un intervalle inclusif de chasses
-+       entry #lower   la chasse la plus étroite de l'intervalle
-+       entry #upper   la chasse la plus large de l'intervalle
-+       entry #contains   si une chasse se trouve dans l'intervalle
-+     entry .showable   affiche une chasse sous forme de pourcentage : `100.0%`
-+     entry .inspectable   inspecte une chasse sous la forme `Face.Stretch(100.0)`
-+     entry .percentage   la chasse en pourcentage de la chasse normale
-+     entry .to   `lower to upper` : l'intervalle inclusif entre deux chasses
-+     entry .range   l'intervalle de cette seule chasse
-+   entry .id   l'identifiant du glyphe dans sa police ; 0 est le glyphe manquant
-+   entry .font   la macro derrière `Font(face)` et `Font.of[medium](face)`
-+       Lit le `Locus` de la fourniture depuis son type ; s'il s'agit d'un littéral de chaîne
-+       nommant une ressource dans le classpath du compilateur, lit la police (une fois par
-+       chemin), en dérive la `Font.Coverage` et vérifie par rapport à elle les membres de type
-+       `Weights`, `Slanting` et `Enabled` du style, en s'arrêtant avec
-+       _phoenicia: the font at `path` cannot set this face: …_ en cas de refus. S'expanse
-+       ensuite en `Font.paired`.

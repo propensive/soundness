@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 4 0 0580b036d8277bc6065b160c5a2f7229
++     La biblioteca también comprueba los identificadores del mundo financiero: un `Isin`, el
++     identificador internacional de un valor, se valida con su dígito de control en tiempo de
++     compilación mediante `isin"…"` o en tiempo de ejecución mediante `Isin(…)`, y `Luhn` calcula
++     y comprueba el dígito de Luhn que usan los números de tarjeta.
+
+@ 0 3 0 1b5f3a7c7a681c2607d91e64975c22e2
++     `isin"…"` comprueba un literal en tiempo de compilación; `Isin(text)` lo comprueba en
++     tiempo de ejecución, y lanza `Isin.Error`. Un `Isin` se inspecciona como el interpolador
++     que lo produciría, `isin"US0378331005"`.
+
+@ 0 5 0 015bbc0282b6710e017599ecb46544bf
++       El impuesto es el principal por el tipo impositivo, redondeado a la unidad menor más próxima (la mitad
++       hacia arriba), así que el veinte por ciento de 2,94 £, 0,588 £, es 0,59 £. Los precios de una misma
++       divisa se suman, se restan y se niegan, componente a componente, y se dividen por un `Double` (un given
++       anónimo del objeto compañero). Un precio se muestra como su cantidad `#inclusive`, en el `Currency.Style`
++       del ámbito; se muestra `#principal` o `#tax` para la cantidad sin impuestos, o solo el impuesto.

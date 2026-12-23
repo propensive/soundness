@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 1e5b21d202ec33df17d96255cab60d39
++ 当值超过 `127` 时，由 Hypotenuse 的 `s8` 宏在编译时抛出。

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 054e0a53ebbcd02519ee1bd51343a5f3
++       El algoritmo es la segunda lista de parámetros de tipo, opcional, y es `Discernible` cuando se
++       omite. Uno que se nombra requiere un `Hash in algorithm` y un `Permit[HashWeakness[algorithm]]`
++       borrado: BLAKE3 y SHA-2 no necesitan permiso, mientras que `Murmur3` (alrededor de una quinta
++       parte del coste de BLAKE3, y suficiente, puesto que un filtro de Bloom no tiene adversario) y
++       las sumas de verificación requieren `cryptoPermits.permitNonCryptographicHashes`.

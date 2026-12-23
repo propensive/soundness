@@ -1,10 +1,5 @@
 jiku 2 language
 
-@ 0 3 0 021a3ecf3512cc76195895b8b4991dbd
-+ Akumulacja jest wartością wybraną przez wywołującego, tutaj błędem, który zbiera każdą usterkę
-+ wraz z kolumną, w której ją znaleziono. `Validate` mówi, jak każda usterka do niej dołącza, i
-+ jest skupiony na `Sheet.Cell`, który odczytywał dekoder:
-
-% 0 1 0 0726c8518459dc581371d5e77a730f03
-
-% 0 1 0 0af98877738445aa1ed9c3dacbf3e32d
+@ 0 2 0 0eccf9933b8fe7f1124d7af4fe3be188
++ Tryby są alternatywami, więc importuje się jeden naraz. Odczyt `List[Person] in Dsv` jest
++ bezpośredni w każdym trybie, ponieważ dekoder wierszy nie ma odpowiednika dla całego arkusza.

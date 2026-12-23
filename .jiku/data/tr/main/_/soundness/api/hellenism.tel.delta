@@ -1,21 +1,83 @@
 jiku 2 language
 
-@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
-+ entry .transplant   bazı paketlerin sınıflarını başka bir üst yükleyicinin altında yeniden tanımlayan bir sınıf yükleyici oluşturur
+@ 0 3 0 15bdc288e929bf4303561adbf668b2f6
++     `ClassRef` dışında her şey `soundness` şemsiye modülüne dışa aktarılır ve `classloaders` seçim
++     paketi şemsiyenin kendi paketiyle birleşir; böylece kullanıcı `import soundness.*` yazar ve ardından
++     bir sınıf yükleyiciyi adıyla içe aktarır.
 
-% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+@ 0 4 0 128c543262f06c8e0647bbc27cbf8958
++       Sınıf yolu üzerindeki bir yol, kök öneki olmayan, `/` ile ayrılmış metin olarak kodlanır; her parça
++       `.Rules`'a tabidir: `/` içeremez ve boş metin, `.` ya da `..` olamaz; dolayısıyla `META-INF` de
++       bir parçadır. Yol, kapsamdaki `Classloader` given'ı aracılığıyla okunur (`.streamable`)
++       ve o yükleyicide yoksa `Classpath.Error` hatasını bildirir.
 
-@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
-+       `Classloader` üzerinde yalnızca JVM'de bulunan bir genişletme. `loader.transplant(List(t"verona"), parent)`,
-+       `verona` paketinin ve alt paketlerinin her sınıfını `loader`'ın kaynak olarak sunduğu
-+       baytlardan tanımlayan ve diğer her sınıfı `parent`'tan alan bir sınıf yükleyici verir.
-+       Paketlerin sınıfları, `parent`'ın aynı adlar altında sahip olduğu sınıflara tercih edilir
-+       ve her biri ilk gerektiğinde okunur. Paketlerden birindeki bir kaynak onunla birlikte
-+       gelir, `resources` içinde adlandırılanlar da öyle; `loader`'ın başka hiçbir kaynağı
-+       görünmez.
+@ 0 26 0 0deb104982c140200d145ecae1f0a61e
++   entry .Plane   sınıf yolu yollarının düzlem türü: `Classpath`'in kendisi
++   entry .Rules   bir sınıf yolu yolunun parçasının ne olabileceği
++       Bir parça `/` içermemeli ve boş metin, `.` ya da `..` olmamalıdır: ayırıcılar arasındaki başka
++       her metin bir kaynağın adıdır; `META-INF` ve `3rd-party.txt` gibi.
++       Bir kuralı çiğneyen yolun kodu, bir `Path.Error` ile çözülemez.
++   entry .nominative   sınıf yolu yollarını `.Rules`'a tabi kılan given
++   entry .radical   sınıf yolu kökünün metinden nasıl okunduğu ve metne nasıl yazıldığı
++       Kök boş metin olarak kodlanır, böylece bir yol `/scala/Option.class` biçiminde okunur; kod çözme
++       yalnızca `/` ile başlayan metni kabul eder, aksi halde `Path.Error(InvalidRoot)` ile başarısız olur.
++   entry .filesystem   bir `Filesystem` olarak sınıf yolu: `/` ile ayrılmış, tek köklü
++       Adı `Java classpath`'tir; ayırıcısı `/`, kendini ve üst dizini gösteren parçaları `.` ve `..`'dır ve
++       tek bir kökü vardır; dolayısıyla sınıf yolu üzerindeki bir yol her zaman mutlaktır.
++   entry .Directory   herhangi bir yol türünden bir `Classpath.Entry.Directory` oluşturur
++       `Classpath.Directory(path)`, `Abstractable across Paths to
++       Text` olan herhangi bir değeri — bir galilei `Path`'i ya da metni — alır ve onun için dizin girdisini oluşturur.
++   entry .Jar   herhangi bir yol türünden bir `Classpath.Entry.Jar` oluşturur
++       `Classpath.Jar(path)`, `Abstractable across Paths to Text` olan herhangi bir değeri alır ve
++       onun için JAR girdisini oluşturur.
++   entry .streamable   bir `Path on Classpath`'i kapsamdaki `Classloader` aracılığıyla bayt olarak okur
++       Bir sınıf yolu yolunun `read[Data]` (ya da `read[Text]`, ya da bir akıştan kodu çözülebilen herhangi
++       bir tür olarak) okunmasını sağlayan given. Bir `Classloader` given'ı ve bir `Tactic[Classpath.Error]` gerektirir;
++       sınıf yükleyicide kaynak bulunmadığında bu hata bildirilir; ayrıca bir `Tactic[Truncation.Error]` gerektirir.
++   entry .source   bir `Path on Classpath`'i `Credit` ile ölçülen bir akış olarak okur
++       `.streamable` gibidir, kapsamda bir `Buffering` ile; kaynağı tek seferde değil, tembel olarak
++       bir akış halinde okumak içindir.
++   entry .Entry   sınıf yolunun bir girdisi: bir dizin, bir JAR, bir URL ya da Java çalışma zamanı
 
-@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
-+       Kodu bağlanması gereken yere taşır: aktarılmış bir paketin sınıfı, `loader`'ın aynı adlar
-+       altında tuttuğuna değil, `parent`'ın tuttuğuna başvurur. Ayrıca program tek bir JAR
-+       olduğunda, programın bir parçasına geri kalanından ayrı, kendine ait bir kopya verir.
-+       Anthology, Scala derleyicisini onu çağıran araçtan ayrı olarak bu şekilde çalıştırır.
+@ 0 7 0 1c5502d4228246320cb902cf8a4efe2e
++         Hata `↯/s.67.1`: _the resource `path` was not on the classpath_. Kapsamdaki `Classloader`'da kaynak
++         bulunmadığında `Resource` ve `Path on Classpath` için `Streamable` given'ları tarafından
++         bildirilir. Bir `cp"…"` kaynağı derleme zamanında derleyicinin sınıf yoluna karşı
++         denetlenir; dolayısıyla çalışma zamanındaki bu hata, programın farklı bir sınıf yoluyla
++         başlatıldığı anlamına gelir.
++     entry #resource   istenen yol
++   entry .Event   bir sınıf yükleyicinin kaynakları okurken günlüğe kaydettikleri
+
+@ 0 1 0 1322e4f6dcefb4760732ce35e591decd
++ entry .Resource   sınıf yolundaki bir kaynak; `cp"…"` ile adlandırılır ve derleme zamanında denetlenir
+
+@ 0 9 0 02a08ff7d9f24e7d142b612db3c22468
++   entry .streamable   bir `Resource`'u kapsamdaki `Classloader` aracılığıyla bayt olarak okur
++       Bir kaynağın `read[Data]`, `read[Text]` ya da bir akıştan kodu çözülebilen herhangi bir tür olarak
++       okunmasını sağlayan given. Bir `Classloader` given'ı ve bir
++       `Tactic[Truncation.Error | Classpath.Error]` gerektirir: bir `cp"…"` kaynağı derleme zamanında
++       denetlenmiştir, ancak çalışan programın sınıf yükleyicisinde yine de bulunmayabilir.
++   entry .source   bir `Resource`'u `Credit` ile ölçülen bir akış olarak okur
++       `.streamable` gibidir, kapsamda bir `Buffering` ile; kaynağı tembel olarak okumak içindir.
++   entry .nominable   bir kaynağın adı: yolunun son parçası ya da kök için `/`
++   entry #path   kaynağın sınıf yolu düzlemindeki yolu
+
+@ 0 4 0 1be4ec564584f0c202db9b2c5614ac37
++     Yol `/` ile başlamalıdır, çünkü bir sınıf yolu yolu her zaman mutlaktır; makro
++     başı eğik çizgisiz bir yola göz yumar, ancak `Classpath` düzlemi böyle bir metnin kodunu çözmez.
++     İnterpolatör `$` ikameleri almaz: yol bir literal olmalıdır, çünkü derleme zamanında
++     denetlenir.
+
+@ 0 12 0 16dc7a3295ad1e720ba6f17e1272b0b2
++   entry .paths   `classpath + path`: diskte ne olduğuna göre bir dizin ya da JAR ekler
++       Bir sınıf yolunu herhangi bir yol türüyle genişleten `Addable` given'ı. Yol bir
++       `Path on Local` olarak okunur ve diskte ne olduğuna göre sınıflandırılır: bir dizin ya da var
++       olmayan bir yol `Directory`, bir ZIP arşivi `Jar` olur; başka her dosya bir `Io.Error`'dır.
++       Zaten mevcut olan bir girdi sınıf yolunu olduğu gibi bırakır. Kapsamda bir
++       `Tactic[Path.Error]`, bir `Tactic[Io.Error]` ve bir `DereferenceSymlinks` ilkesi gerektirir.
++   entry #entries   girdiler, arama sırasıyla, URL'leri dışlayacak biçimde türlendirilmiş
++   entry #entrySet   girdiler bir küme olarak; `+ path`'in yaptığı üyelik denetimi için
++   entry #apply   sınıf yolu, platform ayırıcısıyla `java.class.path` metni olarak
++       `path.separator` özelliği için kapsamda bir `System` gerektirir. `Directory` ve `Jar`
++       girdileri sırasıyla birleştirilir; `JavaRuntime` atılır, çünkü özelliğin onun için bir
++       yazımı yoktur.

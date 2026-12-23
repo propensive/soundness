@@ -1,0 +1,127 @@
+jiku 2 language
+
+% 0 1 0 0ab3746926c56af501fc774792d9e421
+
+% 3 1 0 0805dcbb8616129a07585224d7571733
+
+% 3 1 0 1859a9471f80f3de08cea4d95c2eedf4
+
+% 3 1 0 0bf8f7f2f8b108b2099140f71e31fc14
+
+% 0 1 0 04c2ca9d18035a7907cf98644288452c
+
+% 3 1 0 09df6707c37079280f2b83422bb36eb5
+
+@ 0 30 0 12f3d0cc5e9c76ce0600dbd45b50cde2
++         Die Felder: `kex`, die Schlüsselaustauschverfahren (`curve25519-sha256`,
++         `curve25519-sha256@libssh.org`, `ecdh-sha2-nistp256`); `hostKey`, die Algorithmen für
++         Host-Schlüssel (`ssh-ed25519`, `ecdsa-sha2-nistp256`, `rsa-sha2-512`, `rsa-sha2-256`);
++         `cipher`, in beide Richtungen angeboten (`chacha20-poly1305@openssh.com`,
++         `aes256-gcm@openssh.com`, `aes128-gcm@openssh.com`); `mac` (`hmac-sha2-256`), das die
++         AEAD-Chiffren nie verwenden, das Protokoll aber benannt verlangt; und `compression`
++         (`none`). Ein Name, der nicht unter diesen Voreinstellungen ist, wird so, wie er
++         geschrieben ist, an den Server gesendet, vom Transport aber nicht implementiert, daher wird
++         `Ssh.Algorithms(cipher = List(t"none"))` von jedem Server abgelehnt statt vereinbart.
++     entry .default   das Given, das die voreingestellten Listen anbietet: Curve25519, Ed25519 und ChaCha20-Poly1305 zuerst
++         Über das Begleitobjekt im impliziten Geltungsbereich, daher braucht ein `Transport` keinen
++         Import, um die Voreinstellungen zu verwenden; ein lokales `given Ssh.Algorithms` hat
++         Vorrang davor.
++     entry #kex   die Schlüsselaustauschverfahren, das bevorzugte zuerst
++     entry #hostKey   die Algorithmen für Host-Schlüssel, der bevorzugte zuerst
++     entry #cipher   die Chiffren, die bevorzugte zuerst, in beide Richtungen angeboten
++     entry #mac   die MAC-Algorithmen, um des Protokolls willen benannt; eine AEAD-Chiffre trägt ihre eigene Integrität
++     entry #compression   die Kompressionsverfahren: `none`
++   entry .defaultPort   Port 22, auf dem ein SSH-Server lauscht, sofern ihm kein anderer genannt wird
++   entry .KeyType   der Typ eines öffentlichen Schlüssels, unter dem Namen, den OpenSSH ihm gibt
++     entry .apply   der Typ, der einen Namen trägt, oder `Unset`, wenn OpenSSH keinen solchen Typ kennt
++     entry #name   der Name, mit dem der Blob des Schlüssels selbst beginnt und der in einer `known_hosts`-Zeile auf den Host folgt
++     entry .Ed25519   `ssh-ed25519`
++     entry .Rsa   `ssh-rsa`
++     entry .EcdsaP256   `ecdsa-sha2-nistp256`
++     entry .EcdsaP384   `ecdsa-sha2-nistp384`
++     entry .EcdsaP521   `ecdsa-sha2-nistp521`
++     entry .Dsa   `ssh-dss`
++     entry .SecurityKeyEd25519   `sk-ssh-ed25519@openssh.com`
++     entry .SecurityKeyEcdsaP256   `sk-ecdsa-sha2-nistp256@openssh.com`
++   entry .HostKeys   die Richtlinie für den Host-Schlüssel eines Servers: ob angesichts des vorgelegten Schlüssels fortgefahren wird
+
+% 0 1 0 1b3fe4f787e431ef01dd3b842c6d344c
+
+% 0 1 0 113e88c4b11e69aa02f616b1486f85c9
+
+% 0 2 0 0f50b5971cf4d001000a049b3b248b4b
+
+@ 0 8 0 03cdc5027eb24ab515cbb19330af2de0
++       `Transport(duplex, host, port)` umhüllt einen koaxialen `Duplex`, der bereits mit einem
++       Server verbunden ist. `#connect` führt den Austausch der Identifikation und den ersten
++       Schlüsselaustausch durch (RFC 4253 §4 und §7: `KEXINIT` in beide Richtungen, ein
++       ECDH-Hin- und Rückweg, der Austausch-Hash, die Signatur des Host-Schlüssels darüber und
++       `NEWKEYS`) und prüft den Schlüssel des Servers gegen die `Ssh.HostKeys`-Richtlinie im
++       Geltungsbereich, bevor irgendetwas vertraut wird; von da an bewegen `#send` und `#receive`
++       jeweils die Nutzdaten eines Pakets, verschlüsselt unter der vereinbarten AEAD-Chiffre.
++       `#authenticate` ist die Public-Key-Authentifizierung von RFC 4252 darauf, und `Session` ist
++       das Verbindungsprotokoll darüber.
+
+% 3 1 0 1eb3a94fc5d5260f0c757fd02f1fca2c
+
+@ 0 5 0 12a4c533776d32b90e3984049f385493
++       Der Konstruktor nimmt einen `Ssh.Provider`, `Ssh.Algorithms`, `Ssh.HostKeys` und einen `Hash
++       in Sha2[256]` als Kontextwerte; jede Operation nimmt eine `Tactic[Ssh.Error]` und
++       `Diagnostics`. Nach `host` und `port` wird die Host-Schlüssel-Richtlinie gefragt, daher
++       sollten sie die Namen sein, unter denen der Benutzer den Server kennt (wie in
++       `known_hosts`), keine aufgelöste Adresse.
+
+% 3 1 0 1a730ab33f203844092110f71f101ee1
+
+% 16 1 0 00e9dff41e15cd491361b122436a7798
+
+% 16 1 0 05724476ad7ccfb30ac53d6800620a65
+
+% 16 1 0 0ec18bdb59218e660293e81ce96a788c
+
+% 16 1 0 0c761c95eb9616a1026ca31c1f5c9984
+
+% 0 5 0 1c6de4f9efcc0cc10dd0d07ebe85bf18
+
+@ 0 23 0 183209c9f81bcd240d97e0aa9fd3521f
++         Der Schlüssel wird als OpenSSHs eigener Blob gehalten, sodass er mit einem vorgelegten
++         Schlüssel jedes Typs verglichen und genau so neu kodiert werden kann, wie er gelesen wurde.
++     entry #marker   `@revoked`, `@cert-authority` oder `Unset` für einen einfachen Eintrag
++     entry #host   die Patterns oder der Hash, die den Host benennen
++     entry #keyType   der Typ des Schlüssels, wie die Zeile ihn nennt: `ssh-ed25519`, `ecdsa-sha2-nistp256`, `ssh-rsa`
++     entry #key   der Schlüssel-Blob, aus Base64 dekodiert; er beginnt mit seinem eigenen Typ, der der Typ der Zeile sein muss
++     entry #comment   der Rest der Zeile nach dem Schlüssel oder `Unset`
++     entry #revoked   ob der Marker `@revoked` ist
++     entry #authority   ob der Marker `@cert-authority` ist
++   entry .apply   parst den Text einer ganzen Datei und überspringt Kommentare und Zeilen, die keine Schlüssel sind
++       Ein `Entry` je parsebarer Zeile, in der Reihenfolge der Datei. Eine Zeile, deren Base64
++       sich nicht dekodieren lässt oder deren Blob nicht mit dem Typ beginnt, den die Zeile nennt,
++       ist kein Schlüssel und wird übersprungen, wie OpenSSH sie überspringt.
++   entry .entry   parst eine Zeile, oder `Unset`, wenn sie leer, ein Kommentar oder kein Schlüssel ist
++       Felder werden an Leerzeichen getrennt; ein führendes `@…`-Wort ist der Marker; Host, Typ
++       und Base64 folgen, und alles danach ist der Kommentar. Ein gehashter Host mit einem Salt
++       oder Hash, der sich nicht dekodieren lässt, ist `Unset`.
++   entry .glob   ein Glob im Shell-Stil mit `*` und `?`, ohne Rücksicht auf Groß-/Kleinschreibung abgeglichen, wie OpenSSH Hostnamen abgleicht
++       `KnownHosts.glob(t"*.example.com", t"Git.Example.COM")` ist `true`. Derselbe Abgleicher
++       dient den `Host`-Patterns von `SshConfig`.
++   entry .line   eine `known_hosts`-Zeile für einen Host und seinen Schlüssel, wie `ssh-keyscan` sie schreibt
++       `KnownHosts.line(host, port, keyType, key)`: der Host bloß für Port 22 und sonst in
++       eckigen Klammern mit seinem Port, dann der Typ, dann der Schlüssel-Blob in Base64.
+
+% 0 1 0 184d87dabd6debcc0b9f04f6d7bc5dda
+
+@ 0 9 0 13035ea3f26d5e1613604603c8c5d147
++   entry #entries   die Einträge der Datei, in der Reihenfolge der Datei
++   entry #lookup   die Einträge, die einen Host und Port (standardmäßig 22) benennen, widerrufen oder nicht, in der Reihenfolge der Datei
++       Benötigt ein `Crypto` für gehashte Einträge. Einträge von Zertifizierungsstellen sind
++       eingeschlossen; `#verify` filtert sie heraus.
++   entry #verify   das Urteil über einen Schlüssel, den der Host vorgelegt hat, als OpenSSHs Blob
++       `verify(host, port, keyType, key)`: `Revoked`, wenn irgendein passender, mit
++       `@revoked` markierter Eintrag den Schlüssel trägt; sonst `Known`, wenn irgendein nicht
++       widerrufener Eintrag, der keine Zertifizierungsstelle ist, ihn trägt; sonst `Changed`, wenn
++       der Host einen Eintrag vom Typ des Schlüssels hat; sonst `Unknown`. Benötigt ein `Crypto`
++       für gehashte Einträge.
+
+% 0 1 0 1148f54fc8b1fab20d7780425abf29f8
+
+% 0 1 0 0b96d937f7f4696c175f943fb3b9bb04

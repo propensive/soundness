@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 8 0 15480b494779bb56035be71f9fd15b83
++         `Mcp.Interface#prompts/get`은 `Discourse.Human` 메시지를 `User` `TextContent`로,
++         `Discourse.Agent` 메시지를 `Assistant` 메시지로 만듭니다.
++     entry #role   `Role`로 된 화자
++     entry #content   `ContentBlock`으로 된 발화 내용
++   entry .GetPrompt   `prompts/get`에 대한 응답: 설명과 메시지들
++     entry #description   프롬프트의 설명, 주어진 경우
++     entry #messages   `PromptMessage`의 목록으로 된 메시지들
++   entry .CallTool   `tools/call`에 대한 응답: 콘텐츠, 구조화된 콘텐츠, 오류 여부
+
+% 0 1 0 060ecc7916f3810e161a922ba829a96e
+
+@ 0 5 0 03eeb29fec9773b01cb295a922aa9eeb
++         `User`와 `Assistant`이며, `user`와 `assistant`로 인코딩됩니다. `Mcp.Interface`는
++         `Discourse.Human` 프롬프트 메시지를 `User` 메시지로, `Discourse.Agent` 메시지를
++         `Assistant` 메시지로 만듭니다.
++     entry .encodable   `user` 또는 `assistant`를 씀
++     entry .decodable   `user` 또는 `assistant`를 읽고, 그 밖의 것에는 `Json.Error`를 발생시킴
++   entry .ContentBlock   콘텐츠 블록: 텍스트, 이미지, 오디오, 리소스 링크 또는 내장 리소스
+
+% 0 1 0 0d302fe6596c44601a1b3fdb0514d7fd
+
+@ 0 2 0 18fd9afa871543bb035cea7d04408be4
++ entry .agent   `agent"…"` 보간자: 치환이 텍스트로 표시되는 `Agent` 메시지
++     `human"…"`과 같지만 `Discourse.Agent`를 만듭니다. 프롬프트 대화에서 어시스턴트 쪽입니다.
+
+@ 0 8 0 08738e51e5d74e34117b99d883844827
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로들이 안정된 거처를 갖도록 존재합니다.
++   entry .prompt   `human"…"`과 `agent"…"` 뒤의 매크로
++       리터럴 부분들을 각 치환의 `Showable` 렌더링과 이어 붙이고, `Discourse.Human` 또는
++       `Discourse.Agent`를 스플라이스합니다.
++   entry .spec   `Mcp.Specification.mcpSpecification` 뒤의 매크로
++       서버 타입의 `@tool`, `@resource`, `@prompt` 메서드를 읽고(오버라이드된 메서드의
++       애너테이션 포함), 그 스키마를 파생하며, 목록과 디스패치를 갖춘 `Mcp.Specification`을
++       스플라이스합니다.

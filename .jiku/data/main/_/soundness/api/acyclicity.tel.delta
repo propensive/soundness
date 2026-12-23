@@ -1,0 +1,80 @@
+jiku 2 release
+
+@ 0 1 0 04a23521d2777e850f1a71e5860cbcce
++     `successors` are its dependencies, its `predecessors` are its dependents, the `sources` are
+
+@ 5 0 0 0fa0866463feaebf1387532d08ee92d3
++     import dysasymptotics.linearEdit
+
+@ 0 1 0 14bfb25555670a7816e238690a356436
++     The edits of one edge or node (`add`, `+`, `including` and `remove`) copy the graph, and are
++     gated on `Dysasymptotic.LinearEdit` (`import dysasymptotics.linearEdit`). A `Topology` is
++     edited in place and, frozen, keeps both directions, so it needs none of them.
+
+@ 5 0 0 0c8b4ec5b809754c1c959b71d069dcb3
++       import dysasymptotics.linearEdit
+
+@ 0 1 0 067784682c665c4e0a65fce5adb1d3bb
++         it. `Reason.Cyclic` (`↯/s.72.1.2`, _the graph contains a cycle_) is raised by the checking
+
+@ 0 1 0 098a20dbcd70c7f9016223b2de91d987
++         unchanged. `Reason.NodeMissing(node)` (`↯/s.72.1.1`, _the node `node` is not present in the
+
+@ 2 0 0 03acff12c8c4dc93089c1a83c71172d4
++       Needs `Dysasymptotic.LinearEdit`.
+
+@ 0 1 0 12ab45611525f5bc0973949ff8b87e09
++       size of that reach. The graph is then copied, which needs `Dysasymptotic.LinearEdit`
++       (`import dysasymptotics.linearEdit`). A new target becomes a node. The result is a `Dag`;
+
+@ 5 0 0 0d3e5c9946ef1c821b11fdacaa83f696
++       import dysasymptotics.linearEdit
+
+@ 1 0 0 1de5dd5071abcd2b14b00a168166b9f0
++       Needs `Dysasymptotic.LinearEdit`.
+
+@ 0 1 0 12e900161306e53d1c9b70b5e0faabbc
++       result is a `Dag`. Needs `Dysasymptotic.LinearEdit`.
+
+@ 0 1 0 1a4d91aeb452fbd30ea7d703e52f1b59
++       pointing at the node are found through the transpose. The dependents of the node lose
+
+@ 0 1 0 1178239a10b8eae809d60a3cdab367ce
++   entry #bypass   the node dropped, with each of its dependents rerouted to each of its dependencies
+
+@ 0 2 0 1984e513f394d7ad029cac3b8d943bf5
++       dependency; `import rankings.balancedRanking` pulls each node with dependents down to the
++       layer above its shallowest dependent. `dendrology`'s `LayeredDagDiagram` renders the
+
+@ 2 0 0 10edfa75f02527510f2fb58ffd89b654
++       Needs `Dysasymptotic.LinearEdit`.
+
+@ 0 1 0 05a617f97898e0670f866104c0d52a05
++       A new target becomes a node. `+` takes the edge as a pair. Needs `Dysasymptotic.LinearEdit`.
+
+@ 1 0 0 1d46e3602db1175d12f1c2d1d6cff4c7
++       Needs `Dysasymptotic.LinearEdit`.
+
+@ 2 0 0 06ff28198ff9e95509961390a06f9ae0
++       Needs `Dysasymptotic.LinearEdit`.
+
+@ 0 2 0 1e4db63f6b1dea200b44eda118a5b5c7
++       dependents of `from` and the dependencies of `to` which lie between the two are reordered
++       — and if that search meets `to` among `from`'s dependents, the edge would close a cycle:
+
+@ 0 2 0 0b649d6efc49444a0baed80c3beeb22b
++   entry #bypass   drops a node, rerouting each of its dependents to each of its dependencies
++       On an editable handle only. No reordering can be needed, since every dependent already
+
+@ 0 1 0 07c9887c412ea2541d24c40df1e49170
++       its dependents, under the dependency reading — without scanning every edge. A frozen
+
+@ 0 1 0 0114d7e2bbc26ed61e2f18e42171c880
++       rankings.balancedRanking`, pulled down to the layer above its shallowest dependent — and
+
+@ 0 2 0 0b1a82620e5ee023130917e9e350de18
++       from that and then pulls every node which has dependents down to the layer above its
++       shallowest dependent, which shortens the long edge from a source that only feeds
+
+@ 0 1 0 0bd4b1e12783572c1cf711ed28eea2ff
++   entry .balancedRanking   `Ranking.Balanced`: every node with dependents pulled down to the layer above its shallowest dependent

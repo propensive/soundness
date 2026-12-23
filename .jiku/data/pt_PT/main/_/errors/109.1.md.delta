@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 1c7fbfb35878c7af0a40a95c126d20c0
++ Lançado quando o Exoskeleton não consegue controlar o painel de terminal em que um shell corre para
+
+@ 0 1 0 12568126978b1895082ad90867a2abf5
++ Um `Pane` executa um shell num pseudoterminal ou numa sessão do `tmux`. Se o shell ou a sessão
+
+@ 0 1 0 0c7b919d5409901b1c3cb278de8c77fa
++ A saída do terminal não pôde ser renderizada como um ecrã.
+
+@ 0 1 0 11103cc056571d6708c62f985170cd6e
++ Um ficheiro de configuração de que o shell precisa para o teste não pôde ser escrito.

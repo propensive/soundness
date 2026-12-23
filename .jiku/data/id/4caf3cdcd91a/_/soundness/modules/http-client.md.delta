@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 4 0 13285c7cab89fd101ca7b8e4f7d3af72
++ Kegagalan juga bertipe. Status di luar rentang sukses, koneksi yang tidak dapat dibuat, dan body
++ respons yang berakhir sebelum waktunya adalah galat-galat yang berbeda. Metode yang membuat
++ permintaan mendeklarasikan galat yang dapat dimunculkannya. Permintaan
++ juga memerlukan [kapabilitas][capability] `Online` dalam cakupan, sehingga metode yang
++ menjangkau jaringan menyatakannya dalam signature-nya, dan metode yang tidak semestinya
++ menjangkaunya tidak dapat melakukannya.
+
+@ 0 10 0 1e920e1f8cc9485a0c195d534dbcde04
++ column  Bagian permintaan
++ column  Cara pemeriksaannya
++ row  URL  [interpolator][interpolator] `url"…"` memvalidasinya di tempat ia ditulis
++ row  header  argumen bernama, yang nilainya bertipe sesuai yang diterima header itu
++ row  body permintaan  nilai bertipe yang menyediakan `Content-Type`-nya sendiri
++ row  body respons  dibaca dengan `receive`, sebagai tipe yang disebutkan
++ row  status gagal  `Http.Error`, dideklarasikan oleh metode yang dapat memunculkannya
++ row  koneksi gagal  `Connect.Error`, dideklarasikan dengan cara yang sama
++ row  body respons yang terpotong  `Truncation.Error`, dimunculkan jika koneksi gagal saat body dibaca
++ row  akses ke jaringan  kapabilitas `Online`, wajib ada dalam cakupan
+
+% 0 1 0 1be1c54bef3e2b6119bc54e6caba85a7
+
+% 0 1 0 14a660641f9f99e4112040e1604a4f4e
+
+% 0 1 0 07409f6e2c2b5135059ab23e0e20b71f
+
+@ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
++ Permintaan gagal dengan salah satu dari tiga cara, dan masing-masing adalah galat dengan tipenya
++ sendiri:
+
+@ 0 1 0 023aaed691add21f09e4d3251af58a12
++ row  `Truncation.Error`  koneksi gagal saat body sedang dibaca  jumlah yang terbaca sebelum kegagalan, sebagai `Memory`
+
+@ 0 2 0 11a99bf5175eddab0df486235785ccbe
++ Backend `java.net.http` melaporkan body respons yang terpotong sebagai `Truncation.Error`.
++ Backend socket, HTTP/2, dan WASI melaporkannya sebagai `Connect.Error`.
++
++ Di bawah [strategi][strategy] `throwUnsafely` yang diimpor di atas, mana pun di antaranya dilempar
++ sebagai eksepsi. Metode yang tidak semestinya melempar sebagai gantinya mendeklarasikan galat-galat
++ itu, dengan [`raises`][raises], dan pemanggilnya memilih apa yang dilakukan terhadapnya;
++ [Galat](errors.md) membahas pilihan-pilihannya.
+
+@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8

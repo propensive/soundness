@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1ed4f52c5226e27801d8da0f3ab00ea0
++ Raised at compiletime by Phalanx's `simd` macro when a loop over a cursor or a stream

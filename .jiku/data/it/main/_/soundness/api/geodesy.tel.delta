@@ -1,36 +1,18 @@
 jiku 2 language
 
-@ 0 2 0 160ce135efc710af14c789cab4d5d34f
-+       Ogni vento si mostra con la sua abbreviazione (`N`, `NE`, `NNE`), e così fa un rilevamento
-+       di una rosa qualsiasi, in qualunque punta cada.
+@ 0 6 0 03b75bb1adca91f50883e7beae2e2d36
++     - `geodesy.angle` — `Angle`, la sua aritmetica, `Degree`, `ArcMinute`, `ArcSecond` e le
++       estensioni `deg` e `rad`. Non dipende da nient'altro che hypotenuse e spectacular, così le
++       librerie al di sotto dello stack del testo (la tinta di un colore, una rotazione) possono
++       usare un angolo senza il resto.
++     - `geodesy.core` — `Location`, `Compass` e i venti, `Directional`, `Locatable`,
++       `Geolocation`, `angleShowable` e il package `compassBearings`.
 
-@ 0 2 0 180bb08d6cde775902d8133278f558ee
-+   entry .showable   rende un vento cardinale come abbreviazione: `N`, `E`, `S` o `W`
-+       Nel compagno, quindi non richiede import: `North.show` è `t"N"`.
+% 0 1 0 14b398956d73a0ca105bacb5a5a9daa9
 
-@ 0 2 0 03ccca9766fc034915ae418283462419
-+   entry .showable   rende un vento intercardinale come abbreviazione: `NE`, `SE`, `SW` o `NW`
-+       Nel compagno, quindi non richiede import: `Northeast.show` è `t"NE"`.
+% 0 1 0 11d014efda35dc8214b055f81197223a
 
-@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
-+ entry .HalfWind   gli otto mezzi venti di una rosa a 16 punte, da `NorthNortheast` a `NorthNorthwest`
-+     I punti tra ogni vento cardinale e intercardinale, che una rosa `Compass[16]` aggiunge agli
-+     otto: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
-+     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` e `NorthNorthwest`. I casi sono esportati
-+     nel package `geodesy` e nel modulo ombrello, quindi si scrivono nudi. Un mezzo
-+     vento si mostra con la sua abbreviazione, come gli altri venti: `NorthNortheast.show` è `t"NNE"`.
-
-@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
-+         Il tipo opaco `Location = Long`, con i suoi costruttori e i suoi codec. La sua pagina nel
-+         package `geodesy` ha la descrizione completa.
-+     entry .apply   una posizione da una latitudine e una longitudine, come due angoli
-+         `Location(51.5.deg, Angle.degrees(-0.13))` prende prima la latitudine. Si accetta
-+         qualsiasi angolo: la longitudine viene ridotta a `[−180°, 180°)`, e di una latitudine non
-+         si controlla l'intervallo, quindi una latitudine oltre ±90° dà una posizione priva di
-+         senso anziché un errore.
-
-@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
-+     entry .microdegrees   una posizione da una latitudine e una longitudine in milionesimi di grado
-+         Una forma compatta per tabelle di coordinate: `Location.microdegrees(51500000, -130000)`
-+         è 51,5° N, 0,13° O. È nominata, e non è un overload di `apply`, così che
-+         `Location(51, 0)` non si possa scrivere e leggere come 51° N.
+@ 0 3 0 1b652a52bda472f00fa67256e50c7bad
++         Ogni `Reason` è numerato come sottocodice di `↯/s.46.1`; i casi e i loro messaggi sono
++         tabulati sotto `Geolocation.Error.Reason`.
++     entry .Reason   perché un URI `geo:` non è stato decodificato, numerato come sottocodice dell'errore `↯/s.46.1`

@@ -1,9 +1,35 @@
 jiku 2 language
 
-@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
-+ column  Komut
-+ column  Denetledikleri
-+ row  `make fuelcheck`  her eğitimi fuel ile `main`'in kendi test derlemesine karşı derler (`.pyrocosm/fuel/config.tel`)
-+ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  aynısı, tek bir eğitim için; yalnızca İngilizce için `FUELCHECK='--language en'`
-+ row  `make doccheck`  her çiti flame REPL (`etc/doccheck.py`) üzerinden son sürüme karşı değerlendirir ve kullanılan adları kaynağa karşı denetler (`etc/doccheck-names.py`)
-+ row  `make doccheck DOC=json`  aynısı, tek bir eğitim için
+@ 0 13 0 004b2625296a99e9099e8c08d7bab7fe
++ - Bir örnek, kullandığı her adı aynı eğitimin bir çitinde tanıtmalıdır; böylece çitler
++   kesintisiz tek bir oturum oluşturur. Bir eğitimin düzyazı içinde makul biçimde oluşturamayacağı
++   bir değere ihtiyaç duyduğu yerde — var olması gereken bir yol, çalışan bir servis — bağlama,
++   her iki denetleyicinin ilk çitten önce derlediği `etc/fixtures/<tutorial>.scala` dosyasına konur.
++ - Derlenmemesi amaçlanan bir satır sonunda bir `// does not compile` yorumu taşır (iki noktadan
++   sonra isteğe bağlı bir açıklamayla). Her iki denetleyici onu tek başına derler ve
++   yine de derlenirse bunu bildirir; fuel hatasını satırın üzerinde bir not olarak gösterir. Yeni örnekler
++   bunun yerine, "Anlatmak değil, göstermek" başlığı altında verilen nedenle bir `errors show` çiti kullanır.
++ - REPL denetleyicisinin değerlendirmemesi gereken düz bir çit, `<!-- doccheck: skip -->` içeren
++   bir satırı izler; örnekleri REPL'de bir dil özelliğine ihtiyaç duyan bir eğitim ise bunu
++   `<!-- doccheck: language captureChecking -->` içeren bir satırla bir kez ister.
++ - Kodundan fazlasını söyleyen bir çit bunu bir TEL girişiyle yapar: çit
++   ` ```scala fuel ` ile açılır ve giriş, `##` içeren bir satırda sona erer. Yönergeleri aşağıdadır.
+
+@ 0 17 0 13a5aaaefab14f91157923fcc0bfe4b7
++ column  Yönerge
++ column  Kullanım yeri
++ column  Anlamı
++ row  `typecheck`  bir REPL oturumunda çalıştırılamayan bir çit: tarayıcı açan, soket bağlayan, terminal okuyan, bir JVM başlatan  fuel onu derler, REPL denetleyicisi ise ona dokunmaz
++ row  `compile`  kodu bir makronun ya da bir inline given'ın genişletilmesine bağlı olan ya da tasarım gereği derlenemeyen bir çit  fuel onu tümüyle derler; `typecheck` ise genişletmeden önce durur; REPL denetleyicisi ona dokunmaz
++ row  `errors show`  asıl amacı hatası olan bir çit  hata altında gösterilir
++ row  `run`  asıl amacı yazdırdığı şey ya da fırlattığı hata olan bir çit  fuel onu derler, çalıştırır ve çıktısını altında gösterir; REPL denetleyicisi ona dokunmaz
++ row  `highlight`  bir çitin düzyazının sözünü ettiği kısmı  aralığın altı çizilir, yanında bir açıklama yer alır
++ row  `error`, `caution`  bir çitin tasarım gereği yanlış ya da riskli olan kısmı  aralık, derleyicinin işaretleyeceği gibi, verilen açıklamayla işaretlenir
++ row  `parse`  hiç derlenmesi amaçlanmayan bir taslak  yalnızca ayrıştırılır
++ row  `feature experimental.captureChecking`  bir dil özelliğine ihtiyaç duyan ilk çit  özellik oradan itibaren etkinleştirilir
++ row  `restart`  kendisinden öncekileri izlememesi gereken bir çit  oturum yeniden başlar
++ row  `frame`  bir animasyon  her `frame` kendi `code` değerine (ve belki bir `label` değerine) sahiptir; sonraki çitler sonuncuyu izler
++ row  `alternative`  aynı kodun, her biri bir sekme altında olan sürümleri  her biri kendi `code` değerine (ya da `frame` değerlerine) sahiptir; sonraki çitler ilkini izler
++ row  `substitute`  derlenmek için orada olması gereken ama okur için gürültü olan kod  aralık `...` ya da verilen metin olarak gösterilir
++ row  `focus`  uzun bir parçanın ya da tek bir çerçevenin düzyazının sözünü ettiği bir bölgesi  bloktaki diğer her şey soluklaşır
++ row  `path`  bir dosyanın içeriğini tutan bir çit  dosyanın adı üstünde gösterilir ve bir `run` çiti onu okuyabilir

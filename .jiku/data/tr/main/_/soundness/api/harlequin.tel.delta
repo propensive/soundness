@@ -1,93 +1,16 @@
 jiku 2 language
 
-@ 0 18 0 125af143e54b271618d66e352e8f4806
-+       Yumuşak anahtar sözcükler tarayıcı için tanımlayıcıdır; bu yüzden ayrıştırma ağacından,
-+       ayrıştırıcının onları okuduğu gibi vurgulanırlar: yumuşak değiştiriciler (`inline`,
-+       `opaque`, `open`, `transparent`, `infix`, `into`, `erased`, `tracked`, `update`,
-+       `consume`) ve `using` bir tanımı, bir parametreyi ya da bir yan tümceyi değiştirdikleri
-+       yerde `Modifier`, `extension`, `derives`, `as` ve `end` ise anahtar sözcük oldukları
-+       yerde `Keyword` olur; her biri yalnızca bir ad olduğu yerde (`val extension = 1`) bir
-+       `Term`'dir. Ayrıştırıcıya, `consume`, `update`, `erased` ve `tracked`'in bağlı olduğu
-+       `Highlight#features` dil özellikleri bildirilir. Ayrıştırılamayan kaynakta, bir sert
-+       anahtar sözcükten önceki yumuşak bir değiştirici yine `Modifier` olarak vurgulanır.
+@ 0 1 0 05dbbbe44bb8adef01beb97c89bcdc1f
++     `Lexis` de dışa aktarılmaz; `harlequin`'den içe aktarılır.
 
-@ 2 0 0 1bb975450eaebc9b0e4e02a56332f16a
-+       Belirteç düzeyindeki ayrıştırma, bir istisna dışında sınıf yolu gerektirmez: iki ya da
-+       daha fazla başvurudan oluşan ya da hiç başvuru içermeyen bir yakalama kümesi için
-+       ayrıştırıcı derleyicinin tanımlarına ihtiyaç duyar ve bunlar Scala kütüphanesinin
-+       yüklendiği yerden okunur. Bu, böyle bir kaynak için birkaç milisaniyeye mal olur.
-+       Kütüphanenin konumu belirlenemezse kaynak dil özellikleri olmadan ayrıştırılır ve
-+       yakalama kümeleri işaretlenmez. Girdinin sonunda kapanmamış bir dize ya da karakter
-+       sabiti, tarayıcının bir hata belirteci ve taşan son bir karaktere böldüğü, yeniden tek
-+       bir `Error` belirtecine katlanır; böylece yazılmakta olan bir sabit bir bütün olarak
-+       vurgulanır.
-+
+% 0 1 0 1b397b27240847441a6e0dc1edc47389
 
-@ 0 25 0 0c8561d0f8f1905809890ffabedd04ed
-+       entry #tpe   belirtecin türü, bir stenography `Syntax` olarak
-+           `Syntax#text` (kapsamdaki bir `Syntax.Imports` değerine göre kısaltılmış) ya da
-+           `Syntax#qualified` ile işlenir.
-+       entry #elaboration   tür denetleyicinin bu çağrı noktasında eklediği şey, varsa
-+           Tür denetleyicinin çağrısını kaynak metninin ötesinde ayrıntılandırdığı bir çağrılan belirtecinde bulunur:
-+           çıkarsanan tür argümanlarını ve her biri çözülen given'ı adlandıran sentezlenmiş `using`
-+           argümanlarını listeleyen bir `prophesy.Elaboration`. Açıkça yazılmış argümanlar hiçbir zaman
-+           kaydedilmez.
-+     entry #text   belirtecin hiçbir zaman yeni satır içermeyen metni
-+     entry #accent   renk kategorisi: anahtar sözcük, terim, tür, sayı, dize, sembol, …
-+     entry #meta   tür denetleyicinin belirteç hakkındaki bilgisi ya da belirteç düzeyinde `Unset`
-+     entry #span   belirtecin konumu: 0 tabanlı satır, sütun ve uzunluktan oluşan satır kipinde bir `Span`
-+         Elle oluşturulmuş bir belirteç için `Span.empty`; bir `SourceCode` içindeki bir belirtecin satırı ve
-+         sütunu vardır; bunlar her biri bir `Ordinal` olan `span.startLine`, `span.startColumn` ve `span.endColumn`
-+         ile okunur.
-+     entry #role   bir terim ya da tür tanımlayıcısı için `Role.Binding`, `Role.Usage` ya da `Role.Capture`, aksi halde `Unset`
-+         Ayrıştırma ağacından belirlenir; bu nedenle her derinlikte bulunur: bir `val`, `def`,
-+         parametre, örüntü ya da tür tanımının adı bir bağlamadır, bunlardan birine başvuran bir
-+         tanımlayıcı bir kullanımdır, bir yakalama kümesindeki bir başvuru ise bir yakalamadır.
-+         Anahtar sözcüklerin, sabitlerin ve noktalama işaretlerinin rolü yoktur.
-+     entry #length   belirtecin metninin uzunluğu
-+     entry #snip   bir karakter ofsetinde ikiye bölünmüş belirteç
-+         `token.snip(point)`, metnin `point` öncesini ve sonrasını içeren belirteç çiftidir; her biri
-+         özgün belirtecin vurgusunu, meta değerini, aralığını ve rolünü korur.
-+     entry .Role   bir terim ya da tür belirtecinin bir ad mı bağladığı, bir ada mı başvurduğu yoksa bir yakalamayı mı adlandırdığı
+% 0 1 0 17e00fe97ebfeb9407261308eeb07bd3
 
-@ 0 12 0 1c91093cacb0eace117d896f4c5fcc65
-+           `Binding`, tanımlanmakta olan addır — bir `val`, `var`, `def` ya da parametre adı, bir
-+           örüntü değişkeni (bir demet örüntüsündeki her ad, bir `case` bağlayıcısı ya da bir
-+           `for` kavrayışı üreteci dahil) ya da bir class, trait, object, tür ya da tür parametresi
-+           adı — `Usage` ise başka bir yerde bağlanmış bir ada başvuran bir tanımlayıcıdır.
-+           `Capture` bir yakalama kümesindeki bir başvurudur; örneğin `Scene^{lights, curtain}`
-+           içindeki `lights` ve `curtain` ya da `Actor -> {prompter} Line` içindeki `prompter`:
-+           bir türün tuttuğu bir yeteneği adlandırır ve değerlendirilmez. Seçilmiş bir başvurunun
-+           (`stage.lights`) son adı yakalamadır. Ayrıştırıcı bir yakalama kümesinin her
-+           başvurusunu, bir yakalama kümesi değişkenini de, terim olarak okur; bu yüzden her biri
-+           `Accent.Term` taşır. Yakalama kümeleri yalnızca, varsayılan `Highlight#features`
-+           arasında bulunan yakalama denetimi altında okunur. Rol yalnızca ayrıştırma ağacından
-+           belirlenir; bu nedenle belirteç düzeyinde de bulunur ve ne terim ne de tür olan bir
-+           belirteçte `Unset`'tir.
+% 0 2 0 0b53cdd4e06d0cdc19a0b9f4317b773e
 
-@ 0 6 0 1d8b478f3007634616103035cdea951b
-+       `#features`'ı, kaynağın altında yazıldığı dil özellikleridir ve ayrıştırıcının neyi
-+       değiştirici olarak okuyacağını belirler: `consume` ve `update` yalnızca yakalama denetimi
-+       altında, `erased` `erasedDefinitions` altında ve `tracked` `modularity` altında
-+       değiştiricidir. Bu üç özellik varsayılandır; bir derlemenin ayarlarını bilen bir araç
-+       `features`'ı onlarla geçersiz kılar. Bir `#compilation` olduğunda özellikler bunun yerine
-+       onun argümanları arasındaki `-language:` seçeneklerinden okunur.
+@ 0 1 0 105b2ed4568cda2e0a0a203299004c69
++       label Her paletin sahip olduğu iki renkle bir iridescence paleti
 
-@ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
-+   entry .features   kaynağın varsayılan olarak altında yazıldığı kabul edilen dil özellikleri
-+       `-language:`'ın adlandırdığı biçimde `experimental.captureChecking`,
-+       `experimental.erasedDefinitions` ve `experimental.modularity`: geçersiz kılınmadıkça
-+       `Highlight#features`'ın değeri.
-+   entry #features   ayrıştırıcıya bildirilen dil özellikleri, `-language:`'ın adlandırdığı biçimde
-+       Ayrıştırıcının hangi yumuşak değiştiricileri değiştirici olarak okuyacağını belirler.
-+       Varsayılan olarak `Highlight.features`; bir `#compilation` olduğunda dikkate alınmaz, onun
-+       `-language:` seçenekleri kullanılır.
-
-@ 0 7 0 1e4d7382f01120c20f41690a22740ba0
-+   entry #lineClass   öğelerde `class="line"` ve `class="amok"` kullanımına izin veren given
-+   entry #classes   bir belirtecin CSS sınıfları: vurgusu ve varsa rolü
-+       `classes(accent, role)`, vurgunun küçük harfli adından (`keyword`,
-+       `term`, `typal`, …) ve bir terim ya da tür tanımlayıcısı için `binding`, `usage` ya da `capture` değerinden oluşan bir `ClassList`'tir.
-+   entry #element   `<code class="…">text</code>` olarak bir belirteç
-+       `element(accent, role, text)`, sınıf özniteliği için `#classes` ve içeriği olarak belirtecin metnini
-+       içeren `code` öğesidir.
+@ 0 1 0 00b2ffb0b7986b001954e5889bd9062f
++       label Vurgu başına bir renk

@@ -1,9 +1,29 @@
 jiku 2 language
 
-@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
-+ column  命令
-+ column  检查内容
-+ row  `make fuelcheck`  用 fuel 针对 `main` 自身的测试程序集（`.pyrocosm/fuel/config.tel`）编译每篇教程
-+ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  同上，仅针对一篇教程；`FUELCHECK='--language en'` 则仅针对英文
-+ row  `make doccheck`  针对最新发布版本，通过 flame REPL（`etc/doccheck.py`）求值每个代码围栏，并对照源代码检查所用的名称（`etc/doccheck-names.py`）
-+ row  `make doccheck DOC=json`  同上，仅针对一篇教程
+@ 0 13 0 004b2625296a99e9099e8c08d7bab7fe
++ - 示例必须在同一篇教程的代码围栏中引入它所使用的每个名称，使各代码围栏构成一个连续的会话。如果教程需要一个无法在行文中合理构造的值——一个必须存在的路径、一个正在运行的服务——就把绑定放在
++   `etc/fixtures/<tutorial>.scala` 中，两个检查器都会在第一个代码围栏之前编译它。
++ - 本就不应通过编译的行带有尾随注释 `// does not compile`（冒号后可附说明）。两个检查器都会单独编译这一行，如果它竟然通过了编译就报告出来；fuel 将其错误显示为该行上的注记。
++   新示例则改用 `errors show` 代码围栏，原因见“展示，而非陈述”一节。
++ - REPL 检查器不得求值的普通代码围栏，跟在仅含 `<!-- doccheck: skip -->` 的一行之后；示例在 REPL 中需要某种语言特性的教程，
++   用仅含 `<!-- doccheck: language captureChecking -->` 的一行请求一次。
++ - 需要表达超出其代码之外内容的代码围栏，通过 TEL 前导部分来表达：它以 ` ```scala fuel ` 开头，前导部分在仅含 `##` 的一行处结束。其指令如下。
+
+@ 0 17 0 13a5aaaefab14f91157923fcc0bfe4b7
++ column  指令
++ column  用途
++ column  含义
++ row  `typecheck`  无法在 REPL 会话中运行的代码围栏：会打开浏览器、绑定套接字、读取终端、分派 JVM 的代码围栏  fuel 编译它，REPL 检查器则不处理它
++ row  `compile`  其代码依赖于宏或内联 given 被展开的代码围栏，或者有意不能通过编译的代码围栏  fuel 完整地编译它，而 `typecheck` 在展开之前就停止；REPL 检查器不处理它
++ row  `errors show`  要点在于其错误的代码围栏  错误渲染在其下方
++ row  `run`  要点在于其打印内容或其抛出的错误的代码围栏  fuel 编译并运行它，并在其下方显示输出；REPL 检查器不处理它
++ row  `highlight`  代码围栏中行文所讨论的部分  该范围加下划线，旁边附有说明文字
++ row  `error`, `caution`  代码围栏中刻意写错或有风险的部分  该范围按编译器的方式标记，并附上给定的说明文字
++ row  `parse`  根本不打算编译的草图  只做解析
++ row  `feature experimental.captureChecking`  第一个需要某种语言特性的代码围栏  从此处起启用该特性
++ row  `restart`  不得接续前面代码围栏的代码围栏  会话重新开始
++ row  `frame`  动画  每个 `frame` 都有自己的 `code`（也可能有 `label`）；之后的代码围栏接续最后一帧
++ row  `alternative`  同一代码的不同版本，每个位于一个标签页下  每个都有自己的 `code`（或自己的 `frame`）；之后的代码围栏接续第一个
++ row  `substitute`  为编译必须存在、但对读者而言是干扰的代码  该范围显示为 `...`，或显示给定的文本
++ row  `focus`  长片段或某一帧中行文所讨论的一个区域  代码块中其余部分淡化
++ row  `path`  存放某个文件内容的代码围栏  文件名显示在其上方，`run` 代码围栏可以读取该文件

@@ -1,13 +1,20 @@
 jiku 2 language
 
-@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
-+     一つの名前は意図的にエクスポート*されない*。`Variable` である。`soundness` には一般的すぎる語だからだ。
-+     デバッガーの変数には `vivisection.Variable` として到達する。
+@ 0 14 0 0cb968ec497c33750376b08aedb15104
++ entry .ObjectId   JDWP のオブジェクト識別子。`Jdwp.Ref[Jdwp.Ref.Object]`
++     VM が渡す識別子はどれも、幽霊型の種類でタグ付けされた `Jdwp.Ref` である。したがって九つのエイリアスはコンパイル時には区別され、実行時にはコストがかからない。
++     JDWP ではスレッド、スレッドグループ、文字列、クラスローダーはどれもオブジェクト*そのもの*なので、`ThreadId`、`ThreadGroupId`、`StringId`、`ClassLoaderId` は `ObjectId` に拡大される。`ReferenceTypeId`、`MethodId`、`FieldId`、`FrameId` は拡大されない。
++     null オブジェクトは `Jdwp.Ref.empty` であり、拡張メソッド `empty` で判定する。
++ entry .ThreadId   スレッドの識別子。`Jdwp.Ref[Jdwp.Ref.Thread]` であり、`ObjectId` に拡大される
++ entry .ThreadGroupId   スレッドグループの識別子。`Jdwp.Ref[Jdwp.Ref.Group]` であり、`ObjectId` に拡大される
++ entry .StringId   文字列オブジェクトの識別子。`Jdwp.Ref[Jdwp.Ref.Str]` であり、`ObjectId` に拡大される
++ entry .ClassLoaderId   クラスローダーの識別子。`Jdwp.Ref[Jdwp.Ref.Loader]` であり、`ObjectId` に拡大される
++ entry .ReferenceTypeId   クラス、インターフェース、配列型の識別子。`Jdwp.Ref[Jdwp.Ref.Type]`
++ entry .MethodId   メソッドの識別子。その参照型をスコープとする。`Jdwp.Ref[Jdwp.Ref.Method]`
++ entry .FieldId   フィールドの識別子。その参照型をスコープとする。`Jdwp.Ref[Jdwp.Ref.Field]`
++ entry .FrameId   スタックフレームの識別子。そのスレッドが中断している間だけ有効である。`Jdwp.Ref[Jdwp.Ref.Frame]`
 
-@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
-+       `Variable` は `soundness` にエクスポートされない。そこには一般的すぎる語だからである。`vivisection.Variable` と書く。
-
-@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
+@ 0 22 0 0c9a17ccca024fb6069e350b911c9afe
 +         `Ref[kind]` は実行時には `Long` であり、コンパイル時には `Ref.Kind` ごとに別の型である。
 +         したがって `FieldId` が求められる場所に `ThreadId` を渡すことはできず、
 +         一方で種類の共変性によって `ThreadId` は `ObjectId` に拡大される。
@@ -30,3 +37,10 @@ jiku 2 language
 +   entry .long   参照が包む識別子を `Long` として返す。任意の `Ref` に対する拡張メソッド
 +   entry .empty   参照が null オブジェクト（識別子ゼロ）かどうか。任意の `Ref` に対する拡張メソッド
 +   entry .IdSizes   取り決められた五つの識別子の幅。バイト単位で、それぞれ 1 から 8
+
+@ 0 8 0 16ff3c8c24c11d6e0a2a3ba113bd9a23
++         プリミティブは `OfByte`、`OfChar`、`OfDouble`、`OfFloat`、`OfInt`、`OfLong`、`OfShort`、`OfBoolean` として先行して復号される。`Void` は void の結果である。`Reference(tag, id)` は実行時のタグを伴う識別子のまま残り、`Halt` と `Variable.Snapshot` が解釈する。
++         `Halt#assign` は、変数の消去された型の `Value` を取る。
++     entry .inspectable   プリミティブはそれ自身の表記で、参照は `tag＠id` として、null は `null` として描画する
++         `Inspectable` は非変なので、列挙型のケースの型でパラメーター化されている。`Value` だけに対するインスタンスでは、`OfInt` や `Reference` をカバーできない。
++   entry .Modifier   イベントリクエストに対する制約。それぞれ JDWP の modkind をもつ

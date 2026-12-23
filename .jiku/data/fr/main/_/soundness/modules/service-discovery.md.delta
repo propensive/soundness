@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 0eb82b6a3c9dc7d403c09fe6629725be
++ Ce que fait le répondeur pour un prêt, c'est-à-dire sonder, céder, un conflit, revendiquer, se
++ retirer, rechercher et résoudre, est journalisé sous forme d'événements `Discovery.Activity` par
++ le `Loggable` dans la portée au moment du prêt. C'est silencieux à moins qu'un
++ [logger](logging.md) ne soit présent. Son travail en arrière-plan entre les
++ prêts n'est pas journalisé.

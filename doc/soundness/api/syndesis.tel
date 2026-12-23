@@ -141,7 +141,7 @@ entry .Discovery   the vocabulary of DNS-SD: services, instances, TXT records, a
         included, no escaping, up to 63 bytes — prefixed to its service's name, so
         `Instance(t"Hamlet's Printer. Upstairs", fury)` has the labels `Hamlet's Printer. Upstairs`,
         `_fury`, `_tcp`, `local`. It shows in the presentation form of §4.3, with the label's
-        dots escaped: `Hamlet\.Printer._fury._tcp.local`.
+        dots escaped: `Hamlet's Printer\. Upstairs._fury._tcp.local`.
 
         ```scala
         import soundness.*
@@ -719,8 +719,8 @@ entry .Mdns   the multicast DNS responder (RFC 6762) and its parts: transport, c
     entry #advertise   probes for, claims and announces an instance, as `Discovery.Backend#advertise`
         Publishes the PTR from the service type (and from the enumeration meta-type, and from
         each subtype), the SRV and TXT records, and the host's address records; the last three
-        are unique to the instance, so they carry the cache-flush bit. PTRs live 75 minutes,
-        the rest two minutes. A name this responder already holds is renamed without probing.
+        are unique to the instance, so they carry the cache-flush bit. PTR and TXT records live
+        75 minutes, the rest two minutes. A name this responder already holds is renamed without probing.
     entry #withdraw   sends the goodbye for an advertisement and releases the loan
     entry #browse   starts a browse, reporting known instances at once and re-querying at doubling intervals
     entry #dismiss   stops a browse's re-query loop and its relay, and releases the loan

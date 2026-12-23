@@ -99,6 +99,8 @@ of the related tutorials, and most link to the philosophy behind their design:
 - [RPC](rpc.md) — interfaces over JSON-RPC, gRPC and server-sent events
 - [Email](email.md) — composing and sending
 - [OAuth 2](oauth.md) — tokens and credentials
+- [JOSE](jose.md) — signed and encrypted tokens: JWS, JWE, JWK and JWT
+- [WebAuthn](webauthn.md) — passwordless sign-in with passkeys and security keys
 - [OpenAPI](openapi.md) — typed clients from a document
 - [Service Discovery](service-discovery.md) — advertising and browsing services
 - [Web Automation](web-automation.md) — driving a browser

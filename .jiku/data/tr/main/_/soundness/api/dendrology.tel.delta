@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 00868971a7e1333a1cae782cd8c65405
++       Düzeylere kapsamdaki `Ranking` karar verir: varsayılan olarak bir düğüm, en derin bağımlılığının
++       bir düzey altında yer alır, böylece hiçbir şeye bağlı olmayan her düğüm ilk satırı paylaşır;
++       `import rankings.balancedRanking`, bağımlıları olan her düğümü en sığ bağımlısının bir üst
++       düzeyine çeker; bu, yalnızca derindeki bir şeyi besleyen bir kaynaktan gelen uzun bir kenarı kısaltır. Bu nedenle
++       belirli bir çizgenin işlenmiş satırları sıralamaya ve kesişme en aza indirgemesine bağlıdır; dolayısıyla
++       bunlardan biri değiştiğinde saklanmış bir beklenti yeniden üretilmelidir. `LaneDagDiagram` gibi kapsamdaki
++       `LaneDagDiagram.Style` aracılığıyla işlenir ve
++       bir `LaneDagDiagram.Style[Text]` ve `Showable` bir düğümle `Printable`'dır; her düğüm `● node` olarak gösterilir.

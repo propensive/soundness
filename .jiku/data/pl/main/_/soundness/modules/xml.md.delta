@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0a47f338b9bf8a3b1e5e6e0cd03f3862
++ Niepoprawny dokument zgłasza `Parse.Error`. Jego pozycja to zakres, a nie numer wiersza:
++ przesunięcie i długość wadliwego tekstu. Narzędzie może więc podkreślić dokładnie
++ niepasujący tag zamykający albo niezakończony atrybut, a nie cały wiersz.

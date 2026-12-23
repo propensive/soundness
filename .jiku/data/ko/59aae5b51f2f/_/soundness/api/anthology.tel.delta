@@ -1,0 +1,118 @@
+jiku 2 language
+
+@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
++     entry #flags   옵션이 기여하는 명령줄 인자, 순서대로
++   entry .refresh   크래시 뒤에 일어나듯 공유 컴파일러 인스턴스를 교체함
++       상태 없는 컴파일들은 `dotty.tools.dotc.Compiler` 하나를 공유합니다. 크래시가 나면 이것이
++       자동으로 교체되며, `refresh()`는 필요할 때 교체합니다.
++   entry .compiler   상태 없는 컴파일들이 실행되는 공유 컴파일러 인스턴스
++   entry .version   내장된 컴파일러가 스스로 보고하는 버전
++       `dotty.tools.dotc.config.Properties.versionNumberString`: 런타임 클래스패스에 있는
++       `scala3-compiler`의 버전이며, 모든 `Scalac`의 `#version`과 모든 프로세스의 `version`이
++       보고하는 것입니다.
++   entry .Loading   컴파일러가 실행되는 클래스로더: 컴파일러 전용의 것, 주어진 것, 또는 도구의 것
++     detail
++         컴파일러는 컴파일의 매크로와 플러그인을, 자신의 클래스로더를 부모로 하는 클래스로더를
++         통해 찾습니다. 그래서 컴파일러의 클래스로더에도 있고 컴파일되는 클래스패스에도 있는
++         클래스는 앞의 것에서 가져옵니다. 따라서 자신이 컴파일하는 라이브러리로 만든 도구는 방금
++         컴파일한 매크로가 아니라 자기가 가진 매크로 사본을 실행하게 되므로, 컴파일러는 도구의
++         어떤 것도 담지 않은 클래스로더에서 실행됩니다.
++
++         `Loading`은 컨텍스트 값입니다. `#apply`, `#version`, `Setup.sessional`, `scalacEdges`가
++         각각 하나를 받으며, 이 컴패니언에 있는 given인 `.own`은 임포트가 필요 없습니다. 소스,
++         옵션, 마크업과 볼트 코드가 붙은 알림, 진행 상황, 취소는 JDK 값으로 컴파일러에 건너가므로,
++         두 클래스로더는 어떤 클래스도 공유하지 않습니다.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   이 클래스로더에 있는 컴파일러가 스스로 보고하는 버전
++     entry .own   기본 given: `Own`
++     entry .apply   주어진 클래스로더 안의 컴파일러로, 그 아래에 드라이버가 정의됨
++         `Scalac.Loading(classloader)`는 컴파일러와 그것이 필요로 하는 Scala 라이브러리를 담은
++         클래스로더를 받으며, 그 밖의 것은 담지 않아도 됩니다. 플랫폼 클래스로더 위에 컴파일러
++         자체의 jar만 있으면 충분합니다. 컴파일러는 Anthology가 컴파일될 때 대상으로 삼은 것이거나
++         내부 구조가 같은 것이어야 합니다. 그것을 구동하는 것은 Anthology 자체의 드라이버이기
++         때문입니다. 드라이버를 링크할 수 없는 클래스로더는 그것이 선택되는 이곳에서
++         `Compiler.Error`를 일으킵니다. 컴파일러마다 하나를 만들어 보관하십시오. 만들 때마다
++         컴파일러의 클래스를 다시 로드합니다.
++     entry .Own   Anthology가 링크된 컴파일러의 사본으로, 전용 클래스로더 안에 있음
++         컴파일러의 클래스, Scala 라이브러리의 클래스, 드라이버의 클래스가 도구가 가진 바이트로부터
++         플랫폼 클래스로더 아래에서 새로 정의됩니다. 이 클래스들은 패키지 단위로 선택되므로 도구가
++         여러 jar이든 하나의 jar이든 차이가 없습니다. 컴파일이 처음 필요로 할 때 한 번 만들어집니다.
++     entry .Shared   Anthology가 링크된 컴파일러로, Anthology의 클래스로더 안에 있음
++         매크로와 플러그인은 클래스패스에서보다 도구 안에서 먼저 찾아집니다. `Session#frontend`를
++         가지는 것은 이것 아래에서 열린 세션뿐입니다.
++   entry .apply   `Scalac[version](options)`: 클래스 파일 유니버스용 컴파일러
++       유니버스를 `Toolchain.Universe.Classfile`로 고정하는 타입 인자 하나짜리 형태이며,
++       `#targeting`이 이를 바꿉니다. 각 옵션의 버전에는 지정한 버전이 포함되어야 합니다.
++   entry .Setup   클래스패스에 묶인 컴파일러: 웜 세션의 대상
+
+@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
++         `scalac.on(classpath)`가 이것을 만들며, 여기에 `.session`을 쓰면 aperture의
++         `Sessional`(여기 있는 `.sessional` given)을 통해 `Scalac.Session`이 열립니다. 그 안에서
++         한 번 로드된 클래스패스의 심벌 테이블이 여러 컴파일에 걸쳐 유지됩니다. `Setup`은
++         한 쌍일 뿐이며, 상태는 세션에 있습니다.
++     entry .sessional   `Setup`에서 `Scalac.Session`을 여는 `Sessional` given
++         컴패니언에 있으므로 임포트가 필요 없습니다. `System`, 설정의 유니버스에 대한
++         `Toolchain.Universe.Emission`, `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`,
++         `Scalac.Loading`이 필요하며, `setup.session: …`이 이것으로 해석됩니다.
++     entry #scalac   옵션과 유니버스를 가진 컴파일러
++     entry #classpath   세션이 컴파일할 때 쓰는 클래스패스
++   entry .Session   웜 컴파일러 세션: 여러 컴파일에 걸쳐 유지되는 심벌 테이블 하나
+
+@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
++           세션 안에서 소스를 컴파일하지 않고 타입 검사하는 도구를 위한 것입니다(harlequin의
++           `highlighting.sessionScala` given이 하나를 받습니다). 그래서 이 도구는 세션의
++           컴파일들이 정의한 것을 보면서도 로딩 비용을 다시 치르지 않습니다. 이것들은 컴파일러
++           자체의 값이므로 세션의 스레드에서만, 그리고 다음 크래시(이 값들을 교체함) 전까지만
++           유효합니다. 그래서 호출자는 하나를 보관하지 말고 쓸 때마다 `Session#frontend`를 새로
++           가져옵니다. 이 값들은 Anthology가 링크된 클래스의 것이므로, 세션이
++           `Scalac.Loading.Shared` 아래에서 열리지 않았다면 `Session#frontend`는
++           `Compiler.Error`를 일으킵니다.
++       entry #compiler   세션의 `dotty.tools.dotc.Compiler`
++       entry #context   세션이 심볼 테이블을 로드하고 덧붙여 온 기본 컨텍스트
++       entry #classpath   세션을 열 때 쓴 클래스패스, 텍스트로
++       entry #options   세션을 열 때 쓴 컴파일러 인자
++     entry .Process   세션 안에서 이루어진 컴파일 하나의 프로세스, 출력을 메모리에 담음
+
+@ 0 18 0 14b86d0dbf35dfd518f658cf5ea6300b
++         `Scalac.Setup.sessional` 뒤에 있는 이름 붙은 클래스이며, 사용자는
++         `setup.session: …`을 통해서만 이것에 닿습니다. `#Self`는
++         `Scalac.Setup[version, universe]`이고 `#Result`는 각 `session` 호출이 자신의 블록에
++         가두는 새 `Scalac.Session^` 핸들입니다.
++     entry #Self   대상: `Scalac.Setup[version, universe]`
++     entry #Result   세션 블록이 받는 핸들: 새 `Scalac.Session^`
++     entry #session   새 세션을 컨텍스트 핸들로 삼아 블록을 실행함
++         블록이 끝날 때 OS 수준에서 해체되는 것은 없습니다. 준비된 컨텍스트는 메모리일 뿐이며,
++         핸들과 함께 회수됩니다.
++   entry #options   컴파일러의 옵션, 순서대로
++   entry #commandLineArguments   모든 옵션의 플래그를 순서대로 이어 붙인 것
++       옵션들이 기여하는 부분입니다. 유니버스의 방출 플래그, `-d`, `-classpath`, 소스는 호출할 때
++       추가됩니다.
++   entry #version   컨텍스트의 `Scalac.Loading`이 선택하는 컴파일러의 버전
++   entry #targeting   다른 유니버스로 다시 겨냥한 같은 컴파일러: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       옵션은 유지되며 유니버스만 바뀝니다. 그와 함께 컴파일이 추가하는 방출 플래그(`-scalajs`,
++       또는 Native의 경우 `-Xplugin:`이며, 이때는 호출 시점에 `NirPlugin` given이 필요함)도
++       바뀝니다.
++   entry #on   컴파일러를 클래스패스에 묶어 세션을 열 준비가 된 `Scalac.Setup`으로 만듦
+
+@ 0 12 0 0b7265ef3b146abc17a577f54bd7a913
++   entry #apply   이름 붙은 소스를 클래스패스를 대상으로 디렉터리에 컴파일하며, 자체 작업 안에서 실행함
++       `scalac(classpath)(sources, out)`: 컴파일러의 인자는 유니버스의 방출 플래그, `-d out`,
++       `-classpath`, 그리고 `#commandLineArguments`입니다. 이 인자들을
++       `Compiler.Event.Running`으로 로깅하고, 공유 컴파일러에서 컴파일을 실행하는 `scalac`라는
++       이름의 작업을 시작한 뒤, `Compiler.Process`를 즉시 반환합니다. `System`, `Monitor`,
++       `Probate`, 컴파일러 유니버스의 `Toolchain.Universe.Emission`,
++       `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`, 그리고 컴파일러가 실행될
++       클래스로더를 선택하는 `Scalac.Loading`이 필요합니다. 컴파일러가 받아들이지 않는 인자는
++       호출에서 `Compiler.Error`를 일으킵니다. 출력 디렉터리는 미리 존재해야 합니다. 컴파일러는
++       찾을 수 없는 `-d`를 거부하며, 직접 호출은 디렉터리를 만들지 않습니다(`scalacEdges` 도구는
++       만듭니다). 크래시는 `Compiler.Result.Crash`가 되고 공유 컴파일러를 교체합니다.

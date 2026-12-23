@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 095ae34f0c73b8c4099e7d1aa024c007
++ C'est l'outil à utiliser quand un message n'est pas ce qu'il devrait être. La notation dit ce que
++ signifient les octets, dans le vocabulaire propre au format. [Données binaires](binary-data.md#reading)
++ montre les littéraux `hex"…"`.
+
+@ 0 2 0 08a0b3aabb82d56c04bc9b010daa61b6
++ Avec `codecs.strict`, `read[Person in Cbor]` et `in[Data over Cbor]` ne se rabattent jamais sur
++ l'arbre. Les modes sont des alternatives : importez-en un seul à la fois.

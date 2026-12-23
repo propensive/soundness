@@ -1,160 +1,54 @@
 jiku 2 language
 
-% 0 1 0 00acea5360d884181e22d79f8394abae
+@ 0 8 0 0973e77d4a34dd2e09737732f2b65763
++ entry .url   interpolator `url"…"`: URL yang diperiksa saat kode dikompilasi, dengan substitusi bertipe
++     `url"https://example.com/path"` adalah `Url["https"]` (jadi sebuah `HttpUrl`), dan literal
++     itu diurai saat kode dikompilasi, sehingga literal yang cacat adalah galat kompilasi. Setiap
++     `$value` di-splice oleh given `Substitution[Url.Fragment, …]`: `Int` setelah `:` menjadi
++     port, dan `Text` atau nilai `Encodable in Text` apa pun di-URL-encode (`t"Hello world!"`
++     menjadi `Hello+world%21`). Literal diperiksa dengan nilai placeholder saat kompilasi dan
++     diurai lagi dengan nilai sebenarnya pada waktu eksekusi; nilai waktu eksekusi yang membuat
++     URL tidak valid melempar eksepsi, karena literal yang sudah diperiksa tidak dapat
++     dilaporkan sebagai galat bertipe.
 
-@ 0 8 0 100b41e76decd9250ab1c872f5b8e803
-+   entry .showable   menampilkan hostname sebagai label-labelnya yang digabung dengan titik
-+   entry .inspectable   tampilan debug, sama dengan bentuk yang ditampilkan
-+       Label-label bertitik langsung menandai sebuah hostname, sehingga inspeksi tidak memerlukan
-+       hiasan.
-+   entry .decodable   membaca hostname dari teks, dengan memunculkan `Hostname.Error` jika tidak valid
-+       Membutuhkan `Tactic[Hostname.Error]`; given itu meng-capture-nya.
-+   entry .encodable   mengodekan hostname sebagai teks, sama dengan bentuk yang ditampilkan
-+   entry .quotable   menuliskan hostname sebagai term, untuk makro yang membangunnya
-+   entry .Error   dimunculkan ketika teks bukan hostname yang valid
+@ 0 1 0 1c45051b522eee5707c231917ac8c500
++         `Discernible`-nya melakukan hash dengan huruf besar-kecil dilipat, sebagaimana ia
++         membandingkan, sehingga nama dapat menjadi kunci sebuah `Map`.
 
-@ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
-+       Ekstensi `byte0`, `byte1`, `byte2`, dan `byte3` membaca oktet-oktetnya, `int` integer
-+       ter-pack, `subnet(size)` membuat `Ipv4.Subnet` dari sebuah panjang prefiks (dengan
-+       me-mask bit host), dan `bytes` keempat oktet dalam urutan jaringan sebagai `Data`;
-+       ekstensi-ekstensi itu dideklarasikan di `urticose.internal`, rumah tipe opaque itu. Sebuah
-+       alamat juga dikodekan ke dan dari `Data` (`in[Data]`, `data.as[Ipv4]`), sebagaimana
-+       sebuah resolver atau rekaman DNS `A` membawanya. Interpolator `ip"…"` melayani kedua
-+       keluarga dan mengambil tipe hasilnya dari literal.
+@ 0 4 0 01e6fae8fdfda5190fcc33f7a9196204
++         Keluarga sealed atas alamat dan nama milik urticose sendiri. Port pada `Srv` adalah
++         angka polos, karena transport adalah konvensi dari nama pemilik (`_tcp`/`_udp`) yang
++         tidak terlihat oleh data. Case-case yang membawa oktet (`Txt`, `Opt`, `Unknown`)
++         membandingkan byte-nya secara struktural, melalui instans `Discernible`
++         masing-masing.
 
-% 0 1 0 1813ee1bc8d9311714facd10dc8dff5c
-
-@ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
-+       Ekstensi `subnet(size)` membuat `Ipv6.Subnet` dari sebuah panjang prefiks, dan `bytes`
-+       keenam belas oktet dalam urutan jaringan; keduanya dideklarasikan di `urticose.internal`.
-+       Sebuah alamat dikodekan ke dan dari `Data` (`in[Data]`, `data.as[Ipv6]`), sebagaimana
-+       rekaman DNS `AAAA` membawanya. Objek pendamping juga memuat given untuk union `Host`,
-+       `hostShowable` dan `hostDecodable`, karena sebuah union tidak memiliki objek pendamping
-+       sendiri.
-
-% 0 1 0 0913dc8c6a3a8fd605974e11acd21b04
-
-@ 0 5 0 14d23d5127f588701421abcc5ca1a58b
-+         Galat `↯/s.100.2`: _the IP address is not valid because `reason`_. Dimunculkan oleh
-+         `as[Ipv4]`, `as[Ipv6]`, `as[Ipv4.Subnet]`, dan `as[Ipv6.Subnet]`, oleh decoder `Data`,
-+         dan sebagai galat kompilasi oleh `ip"…"` dan `subnet"…"`; galat ini juga dibungkus
-+         sebagai alasan dari `EmailAddress.Error` atau `Url.Error` yang bagian alamatnya salah.
-+     entry .Reason   alasan sebuah alamat atau subnet ditolak
-
-@ 0 6 0 013e71ca74ddc8c80cae1df56dc53977
-+ entry .subnet   interpolator `subnet"…"`: subnet IPv4 atau IPv6, diperiksa saat kode dikompilasi
-+     `subnet"192.168.0.0/24"` adalah `Ipv4.Subnet` dan `subnet"2001:db8::/32"` adalah
-+     `Ipv6.Subnet`: interpolator ini transparan dan mengambil keluarganya dari apakah alamat
-+     memuat titik. Prefiks diperiksa terhadap rentang keluarganya (0–32 atau 0–128), sehingga
-+     mask yang mustahil adalah galat kompilasi (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
-+     dan bit host di bawah prefiks di-mask. Interpolator ini tidak menerima substitusi.
-
-@ 0 26 0 0f9d1121d999c70a113c873c3ea14635
-+     entry .Root   nama root, tanpa label, ditampilkan sebagai `.`
-+     entry .local   nama `local`, domain mDNS
-+     entry .apply   nama dari label-label yang diambil apa adanya, atau dari sebuah `Hostname`
-+         `Dns.Name(labels*)` memunculkan `Dns.Error` untuk label kosong (`EmptyLabel`), label
-+         lebih dari 63 oktet (`LongLabel`), atau nama lebih dari 255 (`LongName`);
-+         `Dns.Name(hostname)` tidak dapat gagal, karena label-label sebuah hostname sudah
-+         memenuhi batas-batas itu.
-+     entry .quotable   menuliskan nama sebagai term, untuk makro yang membangunnya
-+     entry .fold   melipat huruf ASCII sebuah label menjadi huruf kecil, sebagaimana DNS membandingkannya
-+         Hanya huruf ASCII yang dilipat (RFC 4343); setiap karakter lain dibandingkan persis.
-+         Ini juga perbandingan yang diterapkan DNS-SD pada kunci TXT.
-+     entry .parse   membaca nama dari bentuk presentasi, dengan memunculkan `Dns.Error`
-+         `.` atau teks kosong adalah root; selain itu label-label yang dipisahkan titik, dengan
-+         escape `\.`, `\\`, dan `\DDD`; escape yang cacat adalah `BadEscape`, dan batas-batasnya
-+         berlaku.
-+     entry .showable   menampilkan nama dalam bentuk presentasi, dengan meng-escape ulang titik dan garis miring terbalik dalam label
-+         Root ditampilkan sebagai `.`; nama lain tanpa titik di akhir.
-+     entry .inspectable   tampilan debug, sama dengan bentuk tampilan
-+     entry .encodable   mengodekan nama sebagai bentuk presentasinya
-+     entry .decodable   membaca nama dari bentuk presentasi, dengan memunculkan `Dns.Error`
-+         Memerlukan `Tactic[Dns.Error]`; given ini meng-capture-nya.
-+     entry #labels   label-label, dari yang paling kiri, dengan huruf besar-kecil sebagaimana ditulis
-+     entry #+   `name + suffix`: label-label keduanya, dengan memunculkan `Dns.Error` jika hasilnya melebihi 255 oktet
-+     entry #prefix   nama dengan satu label tambahan di depan, dengan memunculkan `Dns.Error` jika terlalu panjang
-+     entry #parent   nama dengan label pertamanya dibuang, atau `Unset` untuk root
-+     entry #endsWith   apakah sebuah nama diakhiri label-label nama lain, dengan huruf besar-kecil dilipat
-+     entry #octets   panjang dalam transmisi, tanpa kompresi: setiap label ditambah byte panjangnya, ditambah terminator
-+   entry .Type   tipe rekaman berdasarkan nomor, dengan tipe-tipe yang terkenal sebagai nilai
-
-@ 0 7 0 1a21996494667289143f8d03b05230c3
-+       Bukan untuk penggunaan langsung: objek ini ada agar tipe-tipe opaque `Ipv4`, `MacAddress`,
-+       `DnsLabel`, dan `Port` (dalam `Opaques`), case class `Ipv6`, `Ipv4.Subnet`, dan
-+       `Ipv6.Subnet`, beserta metode-metode ekstensinya memiliki rumah yang stabil tempat
-+       representasi tipe-tipe opaque itu terlihat, dan agar makro-makro memiliki rumah. Tipe-tipe
-+       itu diekspor ke paket `urticose`, tempat halaman-halamannya berada; metode ekstensi yang
-+       dideklarasikan di sini di-resolve pada tipe-tipe itu melalui cakupan implisit prefiksnya.
-+   entry .Opaques   tipe-tipe opaque `Ipv4`, `MacAddress`, `DnsLabel`, dan `Port`, beserta ekstensinya
-
-@ 0 64 0 0840b808c93f0ffc0e05f8abb3337dba
-+           Objek pendamping tipe opaque `Ipv4`, diekspor bersamanya ke paket `urticose`.
+@ 0 21 0 0815312ea13edfa812b2b18208a8cf5e
++           Objek pendamping tipe opaque `Port`, diekspor bersamanya ke paket `urticose`.
 +       entry .underlying   mendeklarasikan representasi tipe opaque, `Int`, untuk mesin generik
-+       entry .showable   menampilkan alamat dalam bentuk dotted-quad, `192.168.0.1`
-+       entry .inspectable   tampilan debug, bentuk dotted-quad
-+           Notasi dotted-quad langsung mengidentifikasi alamat IPv4 begitu dilihat; tanpa
-+           instans ini, sebuah alamat akan diinspeksi sebagai `Int` tempat ia di-erase.
-+       entry .encodable   mengodekan alamat sebagai teks dotted-quad-nya
-+       entry .decodable   membaca alamat dari teks dotted-quad, dengan memunculkan `IpAddress.Error`
-+           Memerlukan `Tactic[IpAddress.Error]`; given ini meng-capture-nya. Empat grup yang
-+           dipisahkan titik diwajibkan (`Ipv4WrongNumberOfGroups`), masing-masing berupa angka
-+           (`Ipv4ByteNotNumeric`) dalam rentang 0–255 (`Ipv4ByteOutOfRange`).
-+       entry .dataEncodable   mengodekan alamat sebagai empat oktetnya dalam urutan jaringan
-+       entry .dataDecodable   membaca alamat dari empat oktet, dan memunculkan `IpAddress.Error` jika tidak
-+           `Ipv4WrongNumberOfBytes` untuk `Data` apa pun yang panjangnya bukan 4.
-+       entry .Localhost   alamat loopback `127.0.0.1`
-+       entry .apply   alamat dari empat oktet, atau dari `Int` terkemasnya
-+           `Ipv4(192, 168, 0, 1)` mengemas empat oktet (masing-masing di-mask ke delapan bit terbawahnya);
-+           `Ipv4(int)` menafsirkan ulang bilangan bulat terkemas, seperti yang dihasilkan `Ipv4#int`.
-+       entry .parse   membaca alamat dari teks dotted-quad, seperti yang dilakukan `.decodable`
-+       entry .Subnet   jaringan IPv4: sebuah alamat dan panjang prefiks, seperti `192.168.0.0/24`
-+         detail
-+             Dibuat dengan `address.subnet(size)` pada sebuah `Ipv4` atau dengan
-+             `Ipv4.Subnet(address, size)`, ditulis `subnet"192.168.0.0/24"`, atau didekode dari teks
-+             dengan `as[Ipv4.Subnet]`. Bit host di bawah prefiks di-mask saat konstruksi, sehingga subnet
-+             yang ditulis secara ceroboh dikoreksi alih-alih disalahartikan: `subnet"255.123.143.0/12"`
-+             ditampilkan sebagai `255.112.0.0/12`.
-+
-+             Konstruktornya privat, sehingga setiap subnet memiliki panjang prefiks dari 0 sampai 32 dan
-+             tidak memiliki bit host. `size` yang ditulis sebagai literal diperiksa saat kode
-+             dikompilasi: di dalam rentang, ia tidak memerlukan `Tactic`, dan di luar rentang, kodenya
-+             tidak dapat dikompilasi. `size` lainnya diperiksa saat program berjalan, dan memerlukan
-+             `Tactic[IpAddress.Error]` di tempat subnet itu dibuat.
-+
-+             ```scala
-+             import soundness.*
-+             import strategies.throwUnsafely
-+
-+             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24) t"10.0.0.0/8".as[Ipv4.Subnet].show
-+             ip"192.168.0.0".subnet(33)           // does not compile
-+             // t"10.0.0.0/8" t"10.0.0.0/40".as[Ipv4.Subnet] // raises IpAddress.Error
-+             (Ipv4SubnetPrefixOutOfRange(40))
-+             ```
-+
-+             Case class dan objek pendampingnya dideklarasikan di sini, di dalam objek pendamping milik
-+             `Ipv4` sendiri, dan dicapai sebagai `Ipv4.Subnet` melalui ekspor `Ipv4` ke paket `urticose`.
-+         refer urticose.Ipv4
-+         refer urticose.subnet
-+         entry .showable   menampilkan subnet sebagai `address/prefix`
-+         entry .inspectable   tampilan debug, sama dengan bentuk tampilan
-+         entry .encodable   mengodekan subnet sebagai teks `address/prefix`
-+         entry .decodable   membaca subnet dari teks `address/prefix`, dengan memunculkan `IpAddress.Error`
-+             Memerlukan `Tactic[IpAddress.Error]`: `SubnetWrongFormat` tanpa tepat satu `/`,
-+             `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` di atas 32, dan alasan-alasan
-+             milik alamat itu sendiri.
-+         entry .parse   membaca subnet dari teks, seperti yang dilakukan `.decodable`
-+         entry .apply   `Ipv4.Subnet(address, size)`: subnet dari sebuah panjang prefiks, seperti yang dibuat `ipv4.subnet(size)`
-+         entry .checked   subnet dari sebuah panjang prefiks yang diperiksa saat program berjalan, dengan memunculkan `IpAddress.Error`
-+         entry .masked   subnet dari sebuah panjang prefiks yang diketahui berada dalam rentang, dengan bit host di-mask
-+             Bersifat privat bagi `urticose`, dan inilah yang dipanggil makro dan parser setelah
-+             panjangnya diperiksa.
-+         entry #ipv4   alamat jaringan, dengan bit host di-mask menjadi nol
-+         entry #size   panjang prefiks, 0–32
-+         entry #has   apakah sebuah alamat berada di dalam subnet, seperti `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
-+     entry .MacAddress   alamat MAC di atas `Long`; lihat `urticose.MacAddress`
++       entry .showable   menampilkan port dengan penghalusan apa pun sebagai nomornya, sehingga `tcp"docker".show` bernilai `t"2375"`
++       entry .encodable   mengodekan port sebagai teks nomornya
++       entry .inspectable   tampilan debug, `⌗8080`, untuk port dengan penghalusan apa pun
++           Diparameterisasi atas setiap subtipe `Port`, karena sebuah port lazimnya diperhalus
++           lebih dari sekali (`Port over Tcp of 25`) dan `Self` sebuah typeclass bersifat
++           invarian.
++       entry .decodable   membaca port dari teks nomornya, dengan memunculkan `Number.Error` atau `Port.Error`
++           Memerlukan `Tactic[Number.Error]` untuk teks yang bukan angka dan
++           `Tactic[Port.Error]` untuk angka di luar 1–65535. Hasilnya adalah `Port` tanpa
++           penghalusan.
++       entry .unsafe   melakukan cast angka menjadi `Port over transport` tanpa pemeriksaan rentang
++           Untuk makro-makro interpolator, yang sudah memeriksa angkanya; `.apply` adalah bentuk
++           yang diperiksa.
++       entry .apply   `Port[Tcp](8080)`, nomor port yang diperiksa; `Port[Tcp]()`, port yang dilaporkan sistem tidak terpakai
++           `Port[transport](number)` memunculkan `Port.Error` kecuali angkanya berada dalam
++           1–65535; transport diberikan secara eksplisit atau disimpulkan dari tipe yang
++           diharapkan (`val p: Udp.Port =
++           Port(53)`). `Port[transport]()` memerlukan `transport is Allocatable` —
++           `Tcp.allocatable` atau `Udp.allocatable`; belum ada untuk `Quic` — dan melakukan
++           bind lalu melepaskan socket probe jenis itu untuk menemukan port efemeral, sehingga
++           hasilnya bebas sesaat sebelumnya tetapi tidak dipesan.
++       entry .Error   dimunculkan ketika nomor port berada di luar 1–65535
 
-@ 0 17 0 1dfbb8e0ae97405b165c97b8bb00f1ad
+@ 0 17 0 11ada626068994f31ad647f4b3a56c3e
 +             Trait sealed dengan dua anggota tipe, yang ditetapkan `Port over Tcp of 25` melalui
 +             penghalusan `over` dan `of` dari `prepositional`.
 +         entry #Transport   protokolnya: `Tcp`, `Udp`, `Quic`, …
@@ -173,85 +67,12 @@ jiku 2 language
 +   entry .subnetPrefix   membaca prefiks subnet dari teks dan memeriksa rentangnya, untuk parser subnet
 +   entry .Ipv6   alamat IPv6; lihat `urticose.Ipv6`
 
-@ 0 32 0 1163b518b249b7a01f8f75d4226867d4
-+         Case class `Ipv6` dan objek pendampingnya, diekspor ke paket `urticose`.
-+     entry .Localhost   alamat loopback `::1`
-+     entry .dataEncodable   mengodekan alamat sebagai enam belas oktetnya dalam urutan jaringan
-+         Delapan oktet teratas adalah `#highBits`, sebagaimana `Ipv6.apply` mengemas empat grup pertama.
-+     entry .dataDecodable   membaca alamat dari enam belas oktet, dan memunculkan `IpAddress.Error` jika tidak
-+         `Ipv6WrongNumberOfBytes` untuk `Data` apa pun yang panjangnya bukan 16.
-+     entry .hostShowable   menampilkan sebuah `Host`: hostname atau alamat IPv4 apa adanya, alamat IPv6 dalam kurung siku
-+         `Showable` untuk union `Hostname | Ipv4 | Ipv6`, ditempatkan di sini karena union tidak
-+         memiliki objek pendamping. Alamat IPv6 ditampilkan sebagai `[2001:db8::1]`, bentuk
-+         yang diambil authority sebuah URL.
-+     entry .hostDecodable   membaca sebuah `Host` dari teks: alamat IPv6, jika bukan maka IPv4, jika bukan maka hostname
-+         Mencoba masing-masing secara bergiliran dan memunculkan `Hostname.Error` ketika teks
-+         bukan salah satunya; memerlukan `Tactic[Hostname.Error]`.
-+     entry .decodable   membaca alamat dari teks heksadesimal yang dipisahkan titik dua, dengan memunculkan `IpAddress.Error`
-+         Memerlukan `Tactic[IpAddress.Error]`. Alasan-alasannya: `Ipv6WrongNumberOfGroups`
-+         untuk alamat lengkap tanpa delapan grup, `Ipv6TooManyNonzeroGroups` untuk alamat `::`
-+         dengan lebih dari tujuh, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` untuk grup
-+         lebih dari empat digit, dan `Ipv6GroupNotHex`.
-+     entry .showable   menampilkan alamat dalam bentuk terpendeknya, dengan `::` untuk deretan nol terpanjang
-+         Setiap grup berupa heksadesimal huruf kecil tanpa nol di depan; deretan terpanjang dari
-+         dua atau lebih grup nol diringkas menjadi `::`, sehingga `::1`, `8::`, dan `::` adalah
-+         loopback, alamat yang hanya grup pertamanya diset, dan alamat tak tertentu.
-+     entry .inspectable   tampilan debug, bentuk terpendek yang sama
-+     entry .apply   alamat dari delapan grup 16-bit
-+         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`, masing-masing grup di-mask ke 16 bit;
-+         konstruktor case class `Ipv6(highBits, lowBits)` menerima kedua paruh terkemas.
-+     entry .parseGroup   membaca satu grup berisi satu sampai empat digit heksadesimal, dengan memunculkan `IpAddress.Error`
-+     entry .pack   mengemas list grup 16-bit menjadi sebuah `Long`, grup teratas lebih dulu
-+     entry .parse   membaca alamat dari teks, seperti yang dilakukan `.decodable`
-+     entry #highBits   empat grup pertama, dikemas menjadi sebuah `Long`
-+     entry #lowBits   empat grup terakhir, dikemas menjadi sebuah `Long`
-+   entry .Ipv6.Subnet   jaringan IPv6: sebuah alamat dan panjang prefiks, seperti `2001:db8::/32`
-
-@ 0 46 0 04432cb939b80e8c09970fa4f89483ce
-+         Dibuat dengan `address.subnet(size)` pada sebuah `Ipv6` atau dengan
-+         `Ipv6.Subnet(address, size)`, ditulis `subnet"2001:db8::/32"`, atau didekode dari teks
-+         dengan `as[Ipv6.Subnet]`. Bit host di bawah prefiks di-mask saat konstruksi. Konstruktornya
-+         privat, dan `size` diperiksa terhadap rentang 0 sampai 128 seperti halnya untuk
-+         `Ipv4.Subnet`: literal diperiksa saat kode dikompilasi, dan yang lainnya saat program
-+         berjalan, yang memerlukan `Tactic[IpAddress.Error]`.
-+
-+         ```scala
-+         import soundness.*
-+         import strategies.throwUnsafely
-+
-+         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
-+         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
-+         ```
-+
-+         Case class dan objek pendampingnya dideklarasikan di sini, dan diekspor ke paket `urticose`
-+         bersama `Ipv6`.
-+     refer urticose.Ipv6
-+     refer urticose.subnet
-+     entry .showable   menampilkan subnet sebagai `address/prefix`, dengan alamat dalam bentuk terpendeknya
-+     entry .inspectable   tampilan debug, sama dengan bentuk tampilan
-+     entry .encodable   mengodekan subnet sebagai teks `address/prefix`
-+     entry .decodable   membaca subnet dari teks `address/prefix`, dengan memunculkan `IpAddress.Error`
-+         Memerlukan `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
-+         `Ipv6SubnetPrefixOutOfRange` di atas 128, dan alasan-alasan milik alamat itu sendiri.
-+     entry .parse   membaca subnet dari teks, seperti yang dilakukan `.decodable`
-+     entry .apply   `Ipv6.Subnet(address, size)`: subnet dari sebuah panjang prefiks, seperti yang dibuat `ipv6.subnet(size)`
-+     entry .checked   subnet dari sebuah panjang prefiks yang diperiksa saat program berjalan, dengan memunculkan `IpAddress.Error`
-+     entry .masked   subnet dari sebuah panjang prefiks yang diketahui berada dalam rentang, dengan bit host di-mask
-+     entry #ipv6   alamat jaringan, dengan bit host di-mask menjadi nol
-+     entry #size   panjang prefiks, 0–128
-+     entry #has   apakah sebuah alamat berada di dalam subnet, seperti `subnet"2001:db8::/32".has(ip"2001:db8::1")`
-+   entry .bytes   oktet-oktet sebuah `Ipv4 | Ipv6` dalam urutan jaringan, empat atau enam belas, sebagai `Data`
-+       Satu ekstensi atas union, karena given tidak dapat menyasar union, sehingga ekstensi ini
-+       di-resolve untuk masing-masing alamat saja maupun untuk union yang serupa `Host`.
-+   entry .subnet   `address.subnet(size)`: subnet dari sebuah panjang prefiks; dan makro di balik `subnet"…"`
-+       Ekstensi inline pada `Ipv4` dan pada `Ipv6`. `size` literal diperiksa saat kode dikompilasi;
-+       yang lainnya memerlukan `Tactic[IpAddress.Error]`.
-+   entry .ipv4Subnet   makro di balik `ipv4.subnet(size)` dan `Ipv4.Subnet(address, size)`
-+   entry .ipv6Subnet   makro di balik `ipv6.subnet(size)` dan `Ipv6.Subnet(address, size)`
-+   entry .emailAddress   makro di balik `email"…"`
-+   entry .hostname   makro di balik `host"…"`
-+   entry .portService   makro di balik `tcp"…"` dan `udp"…"`: nomor atau nama layanan IANA menjadi port
-+       Mencari nama dalam tabel nama layanan yang dibundel sebagai sumber daya classpath (atau
-+       diambil dari IANA jika sumber daya itu tidak ada), untuk transport yang diminta.
-+   entry .ip   makro di balik `ip"…"`
-+   entry .mac   makro di balik `mac"…"`
+@ 0 8 0 1c3eb7775b76abf9104751e63d487f21
++       Tidak untuk dipakai langsung. `refined` adalah makronya: ia memeriksa literal saat
++       kompilasi dengan substitusi placeholder, dan men-splice penguraian waktu eksekusi dengan
++       nilai sebenarnya, bertipe sesuai skema yang disebut literal itu. `Runtime` memuat metode-metode
++       yang dipanggil kode yang di-splice, dan `UrlInterpolatorError` adalah
++       yang dilemparnya ketika nilai yang disubstitusikan membuat URL tidak valid.
++   entry .UrlInterpolatorError   dilempar ketika substitusi pada waktu eksekusi membuat URL tidak valid
++     entry #detail   pesannya
++   entry .Runtime   yang dipanggil kode literal `url"…"` untuk setiap nilai yang disubstitusikan

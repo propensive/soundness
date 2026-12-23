@@ -1,0 +1,9 @@
+jiku 2 language
+
+% 0 1 0 035b00de3f7f360d1034608b0490cff8
+
+@ 0 4 0 06ea75ee1f8d21a005865c4844d22a41
++   entry .showable   mostra un numero complesso come `1 + 3ℐ`, omettendo una parte nulla
++       Un given inline per qualunque componente che sia `Showable`, `Zeroic`, `Discernible`, `Commensurable` con sé
++       stessa e `Negatable`. Una parte immaginaria nulla mostra soltanto la parte reale, una parte
++       reale nulla mostra `3ℐ`, e una parte immaginaria negativa si scrive con un meno: `1 - 3ℐ`.

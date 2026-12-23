@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19cbc4e56bb8470e13b4af6fa4002327
++ Levée à la compilation par la macro `simd` de Phalanx lorsque `earlier` ou `later` est demandé à
++ quelque chose qui n'a pas de voisins, ou pour une distance qui n'est pas la même pour chaque élément.

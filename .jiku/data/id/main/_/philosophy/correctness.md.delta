@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 127c0465e6c8a74207024bbe82bb4b6c
++ Dalam program yang dibangun di atas Soundness — setiap baris di
++ bawah ini dengan nama-nama dari modul yang relevan dalam cakupan — hal-hal berikut merupakan
++ galat kompilasi, bukan kemungkinan:
+
+@ 0 4 0 0231ea2a3068b9550d03c855bbd4801e
++ **Ini tidak lepas dari pertimbangan.** Setiap pemeriksaan yang dipindahkan ke waktu kompilasi
++ adalah batasan atas apa yang dapat ditulis, dan batasan yang menyingkirkan lebih banyak kesalahan
++ daripada program yang sah adalah batasan yang baik. Pertukaran itu dibuat kasus demi kasus, dan
++ dapat keliru ke kedua arah.

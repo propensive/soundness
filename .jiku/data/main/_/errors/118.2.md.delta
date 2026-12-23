@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 3 0 1a827bdf34acf3dd1b0eed350ba5e0d0
++ row  `↯/s.118.2.3`  `FlagAlreadySet`  `↯/s.118.2.3 the flag is already set on the target compound`
++ row  `↯/s.118.2.4`  `TabulationOverflow`  `↯/s.118.2.4 the tabulation has insufficient column capacity for the row`
++ row  `↯/s.118.2.5`  `WriteUnsupported`  `↯/s.118.2.5 the source of the document does not support writing`
+
+@ 0 1 0 11c541c90d66c3cf16d1db70727ce5aa
++ - Source: `lib/stratiform/src/core/stratiform.TelMutation.scala`

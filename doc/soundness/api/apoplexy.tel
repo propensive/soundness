@@ -60,7 +60,7 @@ detail
     for XML, `hallucination` for the raster formats, `gesticulate` for plain text and octet
     streams, …) and **imported by name**, since `import soundness.*` does not import givens:
     nothing is construed without a deliberate choice, and a response whose media type nothing
-    in scope construes is read as the raw `Http.Response`, with a compile-time warning. A
+    in scope construes is read as the raw `Http.Response`, with a compiletime warning. A
     request body is written by the carrier's `telekinesis.Postable`, likewise imported by name
     from `postables`. The `Conformant` typeclass joins the two: `call[T]()` reads the carrier
     and decodes `T` from it, so any `T` with a `Decodable in Json` can be asked for from a JSON
@@ -925,7 +925,7 @@ entry .OpenApi   an OpenAPI 3.x document as a value: info, servers, paths, compo
   entry .Error   raised when a document is not valid OpenAPI 3, or a reference cannot be followed
     detail
         Error `↯/s.135.1`: _the OpenAPI document was not valid because `reason`_, with one of five
-        reasons, numbered as `846.1` to `846.5`:
+        reasons, numbered as `↯/s.135.1.1` to `↯/s.135.1.5`:
 
         ```tabular
         column  Case

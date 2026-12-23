@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 10 0 0b023bf52c897304001a7b0ff5e1e262
++           `.cardinality` の given のクラスである。それ自身の `fromDigits` は検査なしに変換し、given はそれをコンパイル時の検査でオーバーライドする。
++       entry #fromDigits   数字を有界な数としてパースする
++     entry .cardinality   数値リテラルを、その有界な型に照らしてコードのコンパイル時に検査する
++         `val x: 0.0 ~ 1.0 = 0.2` を型検査に通す `FromDigits` の given であり、`scala.language.experimental.genericNumberLiterals` を必要とする。
++         下限より小さいリテラルはエラー `↯/s.16.4`、_the value `v` is less than the lower bound for this value, `min`_ であり、上限より大きいものはエラー `↯/s.16.3`、_the value `v` is greater than the upper bound for this value, `max`_ である。`Double` のリテラル型でない境界はエラー `↯/s.16.1` と `↯/s.16.2` になる。
++         どちらの境界も含まれる。

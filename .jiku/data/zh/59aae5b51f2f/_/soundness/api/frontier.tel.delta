@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1bfaeecd284c527110316d7474955bd0
++     类型可以自己说明它为何缺失，办法是在其伴生对象中放一个 `Solvable` 实例。
++     所寻找的类型有这样的实例时，或者其候选项未能满足的某个要求有这样的实例时，
++     消息以它的文本开头，树跟在后面。没有其门控的 `List#size` 就是这样解释的：
++     _this counts the elements of a linked list by walking all of them_，
++     并附上接受这一点的 import。

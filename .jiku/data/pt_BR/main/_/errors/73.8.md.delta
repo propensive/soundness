@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 055f937758472af016474a2069da30d2
++ A macro faz casamento de padrões sobre `Literal(DoubleConstant(_))`; qualquer outra coisa (uma
++ variável, uma chamada de método, um literal inteiro) não pode ser inspecionada em tempo de
++ compilação.

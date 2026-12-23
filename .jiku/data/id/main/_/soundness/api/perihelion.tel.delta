@@ -1,90 +1,57 @@
 jiku 2 language
 
-@ 0 8 0 196f9e83dc71131d144cb9776894eb44
+@ 0 8 0 0fcad3e0e876a1c606b0ef63d84eba0c
 +     Pustaka ini adalah satu komponen, `perihelion.core` (JVM), di atas server milik scintillate dan
 +     socket milik coaxial. `Websocket.Masking`, `over`, `overIngressive`, `overTransmissible`,
-+     `Websocket`, `webSocket`, dan `Websocket.Sessional` diekspor ke payung `soundness`. Tiga nama tidak
-+     diekspor: `Message`, karena `Message` milik fulminate sudah memegang nama itu di payung (`import
-+     perihelion.Websocket.Message`), serta given klien `wsClient` dan `wsSessional`, yang tipe
-+     refinement beranotasi capture-nya akan hilang oleh penerus ekspor hasil sintesis (`import
-+     perihelion.wsClient`, `import perihelion.wsSessional`). `Channel` dan `Reader` bersifat publik
-+     di dalam paket tetapi tidak diekspor.
++     `Websocket`, `webSocket`, dan `Websocket.Sessional` diekspor ke payung `soundness`. Tiga nama
++     tidak diekspor: `Message`, karena `Message` milik fulminate sudah memegang nama itu di payung
++     (`import perihelion.Websocket.Message`), serta given klien `wsClient` dan `wsSessional`, yang
++     tipe refinement beranotasi capture-nya akan hilang oleh penerus ekspor hasil sintesis
++     (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel` dan `Reader` adalah
++     anggota `Websocket`: `Websocket.Channel` dan `Websocket.Reader`.
 
-@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
+@ 0 19 0 1f34c16e9c98412a0561f66ab8243497
++   entry .Channel   sisi keluar sebuah koneksi: antrean frame yang thread-safe, dipompa ke socket
++     detail
++         Sebuah `Channel` adalah saluran terbatas untuk frame yang telah dikodekan. Reader (yang
++         menjawab `Ping` dan `Close`), loop handler (`Reply` dan `Conclude`), dan `#send` milik
++         program sendiri semuanya memasukkan ke antrean di sini, di bawah sebuah lock, dan satu pompa
++         — penulis respons milik server atau daemon milik klien — mengurasnya ke socket, sehingga
++         antrean yang penuh memberi tekanan balik kepada setiap produsen. Setiap frame di-mask satu
++         kali di batas ini oleh `Websocket.Masking` dalam cakupan: diteruskan apa adanya oleh
++         `Websocket.Masking.Server`, di-mask dengan kunci baru oleh `Websocket.Masking.Client`.
++         Channel ini dikonstruksi dengan sebuah `Websocket.Masking` dan sebuah `Buffering`;
++         `Websocket#channel` dan koneksi klien memegang channel untuk koneksi mereka, dan sebuah
++         program menjangkaunya melalui keduanya. Di bawah `import soundness.*` ia ditulis
++         `Websocket.Channel`.
++     refer perihelion.Websocket
++     refer perihelion.Websocket.Masking
++     entry #send   memasukkan satu pesan ke antrean sebagai satu frame lengkap, sambil mencatat `Websocket.Event.Sent` ke log
++         Menerima sebuah `Message`; frame itu segera di-flush, karena protokol interaktif harus
++         mengirimkan setiap frame dengan segera alih-alih mengisi sebuah blok. Memerlukan
++         `Websocket.Event is Loggable`.
++     entry #stop   mengakhiri stream keluar, sehingga pompa selesai dan body koneksi berakhir
++     entry #close   memasukkan frame close dengan sebuah kode (bawaan `1000`) ke antrean, mencatat `Websocket.Event.Closed` ke log, lalu berhenti
+
+@ 0 14 0 1218b516b3361b341e9a8d232186e994
 +   entry .Reader   membaca frame dari pihak lawan menjadi pesan: perakitan ulang, `Ping`/`Pong`, `Close`, validasi UTF-8
 +     detail
-+         `Reader(body, channel)` adalah separuh sisi masuk yang dipakai bersama oleh server dan klien.
-+         `#messages`-nya adalah `Chain[Message]` malas atas frame-frame yang di-parse dari `body`
-+         (sebuah `Stream.Source[Data]`, yang dipinjamkan ulang setiap kali chain itu dipaksa): frame data
-+         diakumulasikan sampai frame yang membawa FIN, pesan teks divalidasi sebagai UTF-8 secara
-+         inkremental sehingga byte yang buruk langsung menggagalkan koneksi, `Ping` dijawab dengan
-+         `Pong` melalui channel, `Pong` dibuang, dan `Close` dipantulkan kembali (dengan `1000` untuk
-+         kode yang tidak ada), channel dihentikan, dan chain diakhiri. Pelanggaran memunculkan
-+         `Websocket.Error`, dengan `Truncated` untuk body yang terpotong. Reader memerlukan
-+         `Tactic[Websocket.Error]` dan `Websocket.Masking` dari sisinya. Kursor atas body baru dibuat
-+         ketika pesan pertama dipaksa, sehingga server dapat mengirim `101`-nya dan klien frame
-+         pertamanya sebelum pembacaan apa pun memblokir. Publik di dalam paket, tidak diekspor ke
-+         `soundness`.
++         `Reader(body, channel)` adalah separuh sisi masuk yang dipakai bersama oleh server dan
++         klien. `#messages`-nya adalah `Chain[Message]` malas atas frame-frame yang di-parse dari
++         `body` (sebuah `Stream.Source[Data]`, yang dipinjamkan ulang setiap kali chain itu dipaksa):
++         frame data diakumulasikan sampai frame yang membawa FIN, pesan teks divalidasi sebagai UTF-8
++         secara inkremental sehingga byte yang buruk langsung menggagalkan koneksi, `Ping` dijawab
++         dengan `Pong` melalui channel, `Pong` dibuang, dan `Close` dipantulkan kembali (dengan
++         `1000` untuk kode yang tidak ada), channel dihentikan, dan chain diakhiri. Pelanggaran
++         memunculkan `Websocket.Error`, dengan `Truncated` untuk body yang terpotong. Reader
++         memerlukan `Tactic[Websocket.Error]` dan `Websocket.Masking` dari sisinya. Kursor atas body
++         baru dibuat ketika pesan pertama dipaksa, sehingga server dapat mengirim `101`-nya dan klien
++         frame pertamanya sebelum pembacaan apa pun memblokir. Di bawah `import soundness.*` ia
++         ditulis `Websocket.Reader`.
 
-% 0 4 0 13b3264492a729a400455702b3810774
-
-@ 2 1 0 037895c3ab609008113f8afd97dddb1c
-+   entry .Sessional   meminjamkan `Websocket.Connection` yang terhubung kepada sebuah cakupan: `url.session { connection ?=> … }`
-
-% 3 1 0 0361006f9e9c60f50eca0e34a3c18ef5
-
-@ 4 7 0 102aa313fed86495035be8d669496cba
-+         Instans `Sessional` untuk `Websocket.Url`, di balik given `wsSessional`. `#session`
-+         terhubung melalui `wsClient`, meminjamkan `Websocket.Connection` — handshake selesai, pompa
-+         berjalan — kepada lambda, dan menutupnya dengan frame close `1000` ketika lambda berakhir,
-+         baik lambda itu mengembalikan nilai maupun melempar eksepsi. Koneksi itu adalah kapabilitas
-+         baru, sehingga baik koneksi itu maupun stream yang dipinjam darinya tidak dapat keluar dari
-+         blok. Untuk konsumsi sebagai mesin keadaan, `url.react` dan `url.exchange` adalah bentuk yang
-+         wajar; sebuah sesi melayani interaksi yang tidak cocok dengan handler per pesan.
-
-% 12 1 0 101a3fc82d61dc750d301f7c63236ed9
-
-% 13 1 0 0b74fe9ff341a40b09be1e9dd4c5e3b8
-
-% 14 1 0 1a0994f0af4223f70a9e0ef4231bb962
-
-% 15 1 0 171429a591a28fd60bab3a614e9f1dc8
-
-% 16 1 0 0f9223b1961c225009dd7aa033e296e3
-
-% 17 1 0 141bafae0186d25806568982f9598f72
-
-% 18 1 0 14c0b7b2f6613285020f924513d4bfd0
-
-% 19 1 0 1b197faa3922e340164bf2f1ecbff95a
-
-% 20 1 0 018e66e088aec241116c21a4f76fa73e
-
-% 21 1 0 1e096a5060317ef616a244ca497a99a3
-
-% 23 1 0 0545c70dc82e88531f2d6c50cef7f87e
-
-% 24 1 0 1ba46651f4ad635019b2199a70cea298
-
-% 25 1 0 1d2ed378502e0ba70cff63af2661533c
-
-% 26 1 0 0c60b31b401f7c4f07a54ac49910b323
-
-@ 28 2 0 15137659607206d21e8e94dd62896396
-+         Instans ini memerlukan given `wsClient` (sebagai parameter yang meng-capture), sebuah
-+         `Monitor`, dan `Tactic[Socket.Error]` untuk kegagalan koneksi.
-
-% 30 1 0 1745f8b74b8cbad518ee7d2b300ed3aa
-
-% 31 1 0 1b18b413eb696b5709468f5e85018cce
-
-@ 32 3 0 07440768b9274c7f1515b41e1b73e9ce
-+     entry #session   terhubung ke URL, meminjamkan koneksi kepada lambda, dan menutupnya sesudahnya
-+     entry #Result   handle yang dipinjamkan: sebuah `Websocket.Connection^` yang baru
-+     entry #Self   subjeknya: `Websocket.Url`
-
-@ 0 4 0 11c046050d1faf22076ade5c03d02978
-+ entry .wsSessional   given `Websocket.Sessional`: diimpor berdasarkan nama, `import perihelion.wsSessional`
-+     Dibangun dari given `wsClient`, sebuah `Monitor`, dan `Tactic[Socket.Error]`, yang semuanya
-+     disimpannya. Tidak diekspor ke `soundness`, karena penerus yang disintesis akan kehilangan
-+     tipe beranotasi capture-nya.
+@ 0 5 0 045bda498cb47bd91f954b183f412898
++         Websocket.Reader(spring, Websocket.Channel()).messages.to[List]
++         ```
++     refer perihelion.Websocket.Channel
++     refer perihelion.Websocket.Message
++     entry #messages   pesan-pesan yang telah dirakit ulang, secara malas, sampai pihak lawan menutup atau body berakhir

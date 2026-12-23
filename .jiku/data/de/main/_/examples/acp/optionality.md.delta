@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f71888223dc85b00f2af207b5cfd725
++   label Die Anfrage wird abgebrochen, wo sie nicht angeboten wurde
++   highlight lay(Acp.Cancelled)  die Antwort, wenn keine solche Option existiert
++   highlight Acp.Selected(option.optionId)  und wenn eine existiert

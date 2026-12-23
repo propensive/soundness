@@ -1,29 +1,45 @@
 jiku 2 language
 
-@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
-+   refer contextual.Insertable
-+   entry .insertable   örtük kapsamda, `"x"` etiketli, her `Insertable` tür için bir `Substitution`
-+       `Insertable` olan bir `value` için bu, `Insertable#embed` üzerinden gömen
-+       `Substitution[value.Operand, value, "x"]` verir; böylece yerleştirme isteyen bir interpolatör
-+       kendine ait bir örnek olmadan her eklenebilir tür için bir tane bulur.
-+   entry #embed   yerleştirilen bir değeri interpolatörün girdi türüne dönüştürür
+@ 0 28 0 01a0cfd658a512700ed308fb9e889461
++   entry .apply   `interpolation` metodunun makro gerçekleştirimi: bir sabit için `Interpolation` kurar
++       Doğrudan çağrılmaz: `interpolation[topic](context)` onu yerleştirir. `StringContext` parçalarını
++       okur, her parçanın kaynak dosyadaki başlangıç ve bitişini bulur ve ikisini de yeni bir `Interpolation`
++       üzerinde demet türleri olarak kodlar.
++   entry .decodeParts   bir makro içinde, bir `Transport` türünün kodladığı sabit parçaları, kaynak sırasıyla
++       `Interpolation.decodeParts[parts]` bir `Quotes` ve bir `Lucid[parts]` gerektirir ve tür düzeyindeki
++       demeti yeniden kaynak sırasına çevirir. Dize sabiti türü olmayan bir demet öğesi
++       açılımı durdurur.
++   entry .decodeOrigins   bir makro içinde, bir `Origins` türünün kodladığı her sabit parçanın kaynaktaki `(start, end)` konumu
++       `Interpolation.decodeOrigins[origins]` çiftleri kaynak sırasıyla döndürür; okuyamadığı bir öğe
++       bilinmeyen bir konumun işareti olan `(0, 0)` olarak çözülür.
++   entry .literalOrigins   bir `StringContext` ağacındaki her dize sabitinin kaynaktaki `(start, end)` konumu
++       `Interpolation.literalOrigins(context, count)`, sabitin her parçasının konumunu
++       ağacından okur. Bulunan sayı beklenen sayıdan
++       farklıysa her parça `(0, 0)` olur; böylece hatalar yanlış bir karakter yerine
++       ifadenin tamamına düşer.
++   entry .sourcePosition   bir sabitin birleştirilmiş metnindeki bir ayrıştırıcı ofsetinin kaynak dosyadaki konumu
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)`, bir interpolatörün
++       ayrıştırıcısının "birleştirilmiş" girdide — her boşluğun yerine `substitutionWidth` karakter konarak birleştirilmiş
++       parçalarda — bildirdiği ofseti alır ve hatalı karakterin kaynak dosyadaki `Position` değerini,
++       en az bir karakter uzunluğunda, `halt` ile bildirilmek üzere döndürür. Kaynakta değerdekinden
++       daha uzun olan kaçış dizileri (`$$` ve `\uHHHH`) hesaba katılır. Bir boşluğa ya da
++       konumu bilinmeyen bir parçaya düşen ofset
++       ifadenin tamamının konumunu verir.
++   entry .buildMapping   bir sabit parçanın değerindeki her karakter indeksini kaynak metindeki indeksine eşler
++       `Interpolation.buildMapping(source, value)`, `$$` (bir `$` için iki kaynak karakteri) ve
++       `\uHHHH` (bir için altı) durumlarını hesaba katar; sıfırın altındaki bir indeks `0` değerine, sonun ötesindeki
++       bir indeks ise son konuma eşlenir.
 
-@ 0 1 0 1660a165dea865fb196847847ee5afa9
-+ entry .Insertable   bir değeri, hedefi `Form` olan bir interpolatörün `Operand` değeri olarak gömen tür sınıfı
+@ 0 2 0 1c3fb2153faa0c680b934c335e0244cd
++       Üretim düzeyindeki bir interpolatör ayrıştırmayı bir makroya koyar; böylece aynı ayrıştırıcı
++       derleme zamanında sabite, çalışma zamanında da dinamik metne hizmet eder:
 
-@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
-+       `T is Insertable by Operand in Form`, bir `T` değerinin `Form` hedefli bir interpolatöre
-+       bir `Operand` olarak girerek yerleştirilebileceğini söyler. Bu,
-+       `Insertion` tür sınıfının tür sınıfı tarzındaki biçimidir: yerleştirilen türün eşlik eden nesnesinde tek bir örnek; `Insertion.insertable`
-+       karşılık gelen `Substitution` örneğini ondan türetir.
-
-% 0 1 0 140cadb1d13167c20ab628acbd5564a3
-
-% 0 1 0 0ef879188d46b86b0a987fea701018dc
-
-@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
-+   entry #embed   bir değeri interpolatörün işlenen türüne dönüştürür
-+   entry #contramap   bu türe giden bir fonksiyon üzerinden başka bir tür için bir gömme
-+       `insertable.contramap[Int](count => Tag(count.show))`, bir `Int` değerini önce ondan bir `Tag` yaparak gömen
-+       bir `Int is Insertable by Text in Slug` örneğidir. Sonuç hem bu
-+       örneği hem de fonksiyonu yakalar.
+@ 0 8 0 16d0fd73a106a290131319ccaf03a863
++ entry .Substitution   ayrıştırıcıya boşluğun yerini tutan bir etiket de veren bir `Insertion`
++     `Substitution[input, value, label]` çalışma zamanında tam olarak `Insertion[input, value]` gibi
++     davranır. Derleme zamanında ise tekil `Label`, interpolatörün ayrıştırıcısına boşluğun ne
++     içerdiğini söyler; böylece ayrıştırıcı, oraya yerleştirilen türün temsilî bir belirteci
++     yazılmış gibi — bir sayı için `"0"`, bir dize için `""""` — ilerleyebilir ve boşluklu bir sabitin *biçimini*
++     ilk boşlukta vazgeçmek yerine denetleyebilir. Farklı boşlukların farklı şeyler kabul ettiği
++     yerlerde (bir URL'nin portu bir sayı, yolu ise metin alır), onları birbirinden ayıran
++     etikettir.

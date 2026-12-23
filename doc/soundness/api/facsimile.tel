@@ -70,7 +70,7 @@ detail
     RC4, AES-128 and AES-256; a password is a `Password`, so a `Cloak` (such as
     `cloaks.heapCloak`) must be in scope to open an encrypted file.
 
-    The library has two source sets:
+    The library has three source sets:
 
     - `facsimile.core` — everything about a document in memory: `Pdf`, `Pdf.Page`, `Cos`,
       `Pdf.Operator`, `Pdf.Font`, `Print` and the standard fourteen fonts, the editing
@@ -80,6 +80,8 @@ detail
       document is opened from, and the givens `pdfPathOpenable`, `pdfDataOpenable` and
       `pdfCreatable` which let a path or `Data` be opened as `Pdf` and a path be created as
       `Pdf`. JVM only, since on-disk documents are read through a memory-mapped `Ram`.
+    - `facsimile.media` — `detectables.pdfDetectable`, which recognizes a PDF by the `%PDF-`
+      which opens its header, as the media type `application/pdf`.
 
     Everything is exported to the `soundness` umbrella. `PdfFile(…).open(…)` needs no import
     (its `Openable` is in `PdfFile`'s companion), but `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()`
@@ -463,7 +465,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
           (`Tj`), `ShowTexts(elements)` (`TJ`, whose elements are `Data` strings and `Double`
           adjustments), `NextLineShow(string)` (`'`), `NextLineShowSpaced(word, char,
           string)` (`"`).
-        - **Colour** (§8.6.8): `StrokeSpace(name)` (`CS`), `FillSpace(name)` (`cs`),
+        - **Color** (§8.6.8): `StrokeSpace(name)` (`CS`), `FillSpace(name)` (`cs`),
           `StrokeColor(components, pattern)` (`SC`, `SCN`), `FillColor(components, pattern)`
           (`sc`, `scn`), `StrokeGray(gray)` (`G`), `FillGray(gray)` (`g`), `StrokeRgb(color)`
           (`RG`, an `Srgb`), `FillRgb(color)` (`rg`), `StrokeCmyk(color)` (`K`, a `Cmyk`),
@@ -933,7 +935,7 @@ entry .Print   the print medium: fonts a PDF reader can show, including the stan
       in Print` given for each, in the implicit scope of `(Typeface of "Helvetica") is
       Typesettable in Print`, so no import is needed.
 
-      `.font` makes a `Font in Print` from a face, checking at compile time (when the
+      `.font` makes a `Font in Print` from a face, checking at compiletime (when the
       provision's coverage is known) that the typeface has a provision for print and that
       the face it asks for — a weight, a slant — is covered; `useFont` then names the font
       on a page, embedding its program if the provision is an embedded one and declaring it

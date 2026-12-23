@@ -1,61 +1,62 @@
 jiku 2 language
 
-@ 2 1 0 0ac8782df9dc44440048060c3a01a370
-+   entry .Sanitizer   bir `Codepage` örneğinin, kodlamasının temsil edemediği bir karakterle ne yaptığı
+@ 0 15 0 0fc1041cfc603e4601e0b06e7d34bb9e
++     - **görüntü genişliği** — `metrics`, bir `Char` ya da `Text`'i kapsamdaki `Measurable` given'ı
++       aracılığıyla ölçer; bu given `textMetrics`'ten seçilir: `uniformMetric` her karakteri bir
++       sütun sayar, `eastAsianScriptsMetric` geniş ideogramlara iki sütun verir ve
++       `wideCharacterWidthMetric` buna ek olarak birleşen işaretlere ve denetim karakterlerine hiç sütun vermez;
++     - **Unicode özellikleri** — `Char` üzerindeki `letter`, `digit`, `whitespace`, `control`,
++       `printable`, `majuscular`, `minuscular`, `description`, `superscript` ve `subscript`
++       genişletmeleri, bir karakteri Unicode adıyla veren `ucs"…"` interpolatörü ve `Unicode`'un
++       ad ve Doğu Asya genişlik tabloları;
++     - **grafem kümeleri** — `GraphemeBreak.boundaries`, kullanıcının algıladığı bir karakterin nerede bitip
++       sonrakinin nerede başladığını UAX #29 kurallarına göre bulur;
++     - **normalleştirme ve harmanlama** — `Normalization.decompose` bir metnin kanonik
++       ayrışımını (NFD) verir ve `CollationTable`, metni Unicode Harmanlama Algoritması'na (UTS #10) göre
++       sıralar; yaygın Avrupa uyarlamaları için `tailor` ile birlikte. gossamer'in
++       `collations.unicodeCollation` ve `Writing` yapıları bunların üzerine kuruludur. Bir kuralın düzeyine
++       `hieroglyph.CollationLevel` olarak ulaşılır; `soundness` şemsiye modülü bunu dışa aktarmaz.
 
-% 3 1 0 081b061830352bba1bcea8fab4f50853
+@ 0 6 0 1580ba580ee188cf0a1064936fea363d
++     Kütüphane, JVM ve Scala Native için derlenen tek bir kaynak kümesidir: `hieroglyph.core`.
++     İhtiyaç duyduğu Unicode verileri (`UnicodeData.txt`, `EastAsianWidth.txt`,
++     `GraphemeBreakProperty.txt`, `emoji-data.txt`, `IndicConjunctBreak.txt` ve `allkeys.txt`,
++     hepsi 16.0.0 sürümü) ilk kullanıldığında sınıf yolunda `/hieroglyph/` altından okunur; JVM'de
++     sınıf yolunda eksik bir tablo unicode.org'dan getirilir; Scala Native'de ise tabloların
++     ikili dosyaya gömülmesi gerekir ve eksik bir tablo ilk kullanıldığında bir paniktir.
 
-@ 4 5 0 0805ce73b584cb8005c81d7dad97247c
-+         `TextSanitizer` türünün kodlamadaki karşılığı. Kod sayfası kodlayamadığı her karakterle `#unmappable`
-+         metodunu çağırır; bu metot dönerse, karakterin yerine kodlamanın yedek karakteri
-+         yazılır. `#substitutes` değeri `true` olan bir örnek hiç çağrılmaz ve
-+         yerine koyma JDK'nın kodlayıcısına bırakılır; varsayılanın izlediği hızlı yol
-+         budur.
+@ 0 6 0 13b857b1d2cbdd30072dd36d35f720c7
++     `CollationLevel` dışında her şey `soundness` şemsiye modülüne dışa aktarılır ve
++     beş seçim paketi — `charsets`, `codepages`, `textSanitizers`, `textMetrics` ve
++     `communication` — şemsiyenin aynı adlı kendi paketleriyle birleşir.
++     `import soundness.*` hiçbir given içe aktarmadığından, bir program istediği kodlamayı, temizleyiciyi ve ölçütü
++     adlandırır: `import codepages.utf8Codepage`, `import textSanitizers.strictSanitizer`,
++     `import textMetrics.uniformMetric`.
 
-% 9 1 0 1697c9e2ae6ea4f9089e1a04a5af56c9
+@ 0 2 0 13b2ce6398bfa3db18b16f08b0ef1c4b
++       Bir kodlama metin olarak adıyla işlenir (`.textualizable`), ileti olarak da aynı
++       biçimde (`.communicable`).
 
-@ 10 3 0 13ee075480a4923000618ae66aa1ca17
-+     entry .substitute   varsayılan: sessizce yerine koy
-+     entry #substitutes   kodlanamayan karakterlerin `#unmappable` çağrılmadan değiştirilip değiştirilmediği
-+     entry #unmappable   kodlanamayan her karakterle ve kodlamayla çağrılır
+@ 0 4 0 084182a96989dba918d7df86687b55d4
++       Varsayılan olarak kapsamda hiçbir ölçüt yoktur: `textMetrics` paketinden biri adıyla içe
++       aktarılır, çünkü seçim aynı zamanda bir maliyet seçimidir. `uniformMetric` altında bir metnin genişliği,
++       hiçbir tabloya bakılmadan, uzunluğudur; `eastAsianScriptsMetric` ya da
++       `wideCharacterWidthMetric` altında her karakter aranır ve toplanır.
 
-@ 0 6 0 1705e0c4415a78321bba27f26afcdf28
-+       Kodlamanın temsil edemediği bir karakter varsayılan olarak (kodlamanın yedek karakteriyle,
-+       ASCII için `?`) değiştirilir. `encodingSanitizers.strictEncodingSanitizer` altında ise bunun yerine
-+       `Codepage.Error` bildirir; kod sayfasının celbedildiği yerde kapsamda olan `Encoding.Sanitizer`
-+       karar verir. Bir akışı kodlamak artımlıdır
-+       ve karakterleri bir arabellek üzerinden aşamalandırır; böylece iki öbeğe bölünmüş bir vekil çifti
-+       tek bir astral karakter olarak kodlanır; her öbeği ayrı ayrı kodlamak ise onu bozardı.
+@ 0 4 0 1a85f4842345ac710f6eb86698f3a3f1
++     İnterpolatör `$` ikameleri almaz: ad bir literal olmalıdır, çünkü
++     derleme zamanında denetlenir. Derleme zamanı denetimi derleyicinin JVM'ine başvurur; bu yüzden
++     orada bulunup çalışma zamanında bulunmayan bir kodlama, kodlamanın `charset`'i ilk kez
++     çözümlendiğinde başarısız olur.
 
-@ 0 20 0 0d231fc6d48da00709a7539bd1678da5
-+         Hata `↯/s.35.1`: _character `char` cannot be encoded with the encoding `encoding`_. Bir kodlamanın
-+         Bir kodlamanın dağarcığı dışındaki bir karakter için hata türü. `Codepage#encoded`
-+         bunu `encodingSanitizers.strictEncodingSanitizer` altında bildirir; varsayılan olarak eşlenemeyen bir
-+         karakter, `String#getBytes` nasıl değiştiriyorsa öyle değiştirilir.
-+     entry #char   kodlanamayan karakter
-+     entry #encoding   onu kodlayamayan kodlama
-+   entry #encoding   bu codepage'in kodlamada kullandığı, kodlama yapabildiği bilinen kodlama
-+       `Encoding { type CanEncode = true }` olarak türlendirilmiştir.
-+   entry #sanitizer   kodlanamayan her karakterde başvurulan `Encoding.Sanitizer`
-+   entry #sanitized   başka bir `Encoding.Sanitizer` altında aynı kod sayfası
-+   entry #Self   bu codepage'in tükettiği: `Text`
-+   entry #Form   bu codepage'in ürettiği: `Data`
-+   entry #encoded   bir metnin baytları ya da bir metin akışından bir bayt akışı
-+       `encoded(text)`, bir `Text`'in tamamını, çözümlenmiş charset ile `String#getBytes` aracılığıyla
-+       tek bir `Data` olarak kodlar. `encoded(stream)` bir `Chain[Text]` alır ve bir `Chain[Data]` verir;
-+       arabellek dolusu arabellek dolusu kodlar: yarıları farklı öbeklere düşen bir vekil çifti
-+       taşınır ve bütün olarak kodlanır, durum tutan bir kodlama sonda bir kez boşaltılır
-+       ve boş öbekler çıktıdan atılır. Bozuk ya da eşlenemeyen girdi
-+       değiştirilir ya da kod sayfasının `Encoding.Sanitizer` örneğine bildirilir; katı olanı bunu
-+       `Codepage.Error` olarak bildirir.
+@ 0 4 0 01d72dbdef6b6ed003d748c4251682e7
++       Çoğu program tabloyla, `Text`'i `.root` ile sıralayan
++       gossamer'in `collations.unicodeCollation`'ı aracılığıyla karşılaşır. `.root`'u yüklemek, ilk
++       kullanımda `allkeys.txt`'i sınıf yolundan (`/hieroglyph/allkeys.txt`, ya da yoksa JVM'de
++       unicode.org'dan) ayrıştırır ve bu biraz zaman alır; tablo ardından paylaşılır.
 
-@ 0 1 0 1ba2a3251b47a1a2067d2b96d40a69bd
-+ entry .encodingSanitizers   kodlanamayan karakterler için politikalar; her biri ada göre içe aktarılacak bir `Encoding.Sanitizer` given'ı
-
-@ 0 4 0 0dedfe2103f394711b1d65ef4f0c0fcc
-+       Bir `Codepage`, kodlamasının temsil edemediği her karakter için celbedildiği yerde kapsamda olan
-+       `Encoding.Sanitizer` örneğine başvurur. Bir `TextSanitizer` aksine, her zaman bir tane
-+       bulunur: `Encoding.Sanitizer` companion nesnesindeki varsayılan sessizce yerine koyar; bu nedenle
-+       buradan içe aktarmak yalnızca katı olmak için gerekir.
-
-% 0 1 0 0b9491a8a51a26591eada53a293c3d1a
+@ 0 4 0 0fd530d7bac1cf2116682a641fbd96fb
++       `CollationRule(base, target, level)`: uyarlanmış tabloda `target`, `base`'in hemen ardından
++       sıralanır ve fark `level` düzeyinde sayılır — ayrı bir harf için `Primary`, tıpkı
++       Lehçe `ó`'nun `o`'dan ayrı olması gibi; bir aksan için `Secondary`; büyük/küçük harf varyantı için `Tertiary`. Kurallar
++       `CollationTable#tailor` tarafından sırayla uygulanır.

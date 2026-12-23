@@ -1,9 +1,20 @@
 jiku 2 release
 
+@ 0 1 0 115a9c67fe8de49f12659f03c1b0ae76
++     The kernel is one component, `zephyrine.core`, for the JVM, Scala.js and Scala Native,
+
+@ 0 1 0 0d17eddae7dc07d21fad5b647e0d3f04
++     `Freelist`: these are reached as `zephyrine.Region`, `zephyrine.Utf8` and so on. A second
++     component, `zephyrine.layout`, holds `Structural`, `ByteOrder` and the `byteOrders` choice
++     package.
+
 @ 1 0 0 093b00637ac46fa31b7bcb240c5584d3
 +       Needs a `Cursor.Held`, as `#grab` does.
 
 @ 0 1 0 165b8c1120e025cc11a4709862b033e9
+
+@ 0 1 0 17c608a93c77caef159d179a146154b4
++       resolved at compiletime, which is why hot loops cast the buffer once instead.
 
 @ 2 0 0 0f67618a6edca4c518cf33b289a6eb21
 +   entry .Format   a parsed format's name and the position and issue types its parse errors carry

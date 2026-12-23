@@ -1,9 +1,15 @@
 jiku 2 release
 
+@ 0 1 0 0145bf23cbba940c1ce1a2d94ad5a7a4
++     content and attachments — and sends it through an `Email.Courier`, the delivery service, which
+
+@ 0 1 0 111557e59ed4efa40f79ddb36a087074
++     an `Email.Courier` and an `Email.Sender` in scope:
+
 @ 3 0 0 12e533ebbac956390d33706319da0fe5
 +   entry .Courier   a delivery service for email, chosen as a contextual value
 +     detail
-+         A `Email.Courier` sends a `Document[Email]` — the email and its `Email.Envelope` — and returns a
++         An `Email.Courier` sends a `Document[Email]` — the email and its `Email.Envelope` — and returns a
 +         `Result` of its own choosing. None is provided; a delivery service plugs
 +         in by implementing the one method:
 +
@@ -33,7 +39,7 @@ jiku 2 release
 +     detail
 +         The metadata of a `Document[Email]`: the sender, the `to`, `cc`, `bcc` and `replyTo`
 +         recipients, and the subject. `send` builds it from its arguments and the `Email.Sender` in
-+         scope; a `Email.Courier` reads it from the document's `metadata`.
++         scope; an `Email.Courier` reads it from the document's `metadata`.
 +     entry .many   one value or a list of them, as a list
 +         `Email.Envelope.many(address)` is `List(address)`, and `Email.Envelope.many(addresses)` is the list
 +         itself. It is how `send` accepts either form for each recipient field.

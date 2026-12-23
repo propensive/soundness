@@ -1,85 +1,11 @@
 jiku 2 language
 
-@ 0 9 0 1512d4b15abb10ba002e96f592719027
-+     상위 계층은 **타이포그래피 요청**입니다. `Typeface`는 이름으로 나타낸 패밀리이며, 그
-+     이름이 곧 타입이기도 합니다(`Typeface["Inter"]`는 `Typeface of "Inter"`입니다).
-+     `Face`는 그것을 어떻게 조판할지, 곧 `Face.Weight`, `Face.Slant`, `Face.Stretch`, 그 밖의 `Face.Variation`
-+     축 위의 위치, 켜거나 끌 `Face.Feature`를 말할 뿐, 폰트가 어디서 오는지는 전혀 말하지
-+     않습니다. `Typesettable` 프로비전은 `Medium`(웹, 인쇄, 또는 렌더러가 정의하는 무엇이든)이
-+     서체를 어떻게 얻고 그다음 어떤 페이스를 조판할 수 있는지를 `Font.Coverage`로 말합니다.
-+     `Font`는 페이스를 매체 안에서 그 서체에 대해 스코프에 있는 프로비전과 짝지으며,
-+     렌더러가 폰트를 받아들이는 유일한 형태이므로, 문서는 지니지 않은 서체를 지명할 수 없고
-+     프로비전에 조판할 수 없는 페이스를 요청할 수도 없습니다.
+@ 0 3 0 0165f5c5508d5f8118854726c924ff28
++       서체의 페이스에는 유창한 방식으로 닿습니다. `#face`(또는 `#regular`)는 보통의 똑바로 선
++       페이스이며, `#bold`, `#light`, `#italic` 등은 거기서 고릅니다. 모두 `Face of "Inter"`이며,
++       컴파일 타임 검사를 위해 자신의 요청을 타입에 지닙니다.
 
-@ 0 3 0 0643abe975dc97871979944af814fc83
-+     모든 것이 `soundness` 우산 패키지로 익스포트됩니다: `Face`, `Font`(`Font.Coverage`
-+     포함), `Glyph`, `Medium`, `Opentype`, `Sfnt`, `Face.Slant`, `Face.Stretch`, `Truetype`, `Typeface`,
-+     `Typesettable`, `Face.Variation`, `Face.Weight`.
-
-@ 0 6 0 08b0efbcbf01c1b1068c39ee66ea90de
-+         `OS/2` 테이블로, 그 버전이 정의하는 오프셋에서 필드별로 읽습니다. 굵기 클래스(1–1000,
-+         `Face.Weight`가 쓰는 척도)와 너비 클래스(1–9, `Face.Stretch.widthClass`가 이름을 붙이는 값)는
-+         `Font.Coverage.of`가 정적 폰트에 대해 기록하는 것이고, 선택 비트는 페이스가
-+         이탤릭인지 알려 주며, 타이포그래피 어센더, 디센더, 줄 간격, Windows 어센트와 디센트,
-+         x-높이, 대문자 높이는 PDF 폰트 서술자에 필요한 것입니다. 테이블의 버전보다 나중에
-+         생긴 필드는 `Unset`입니다.
-
-@ 0 20 0 00213ee0ee72adb1174cc7b2531ccb6a
-+     entry #offset   파일 안에서 테이블의 오프셋
-+     entry #version   테이블의 버전. 뒤쪽 필드 중 어느 것이 있는지를 정함
-+     entry #weightClass   1–1000 척도의 굵기. `Face.Weight(weightClass)`가 그 `Face.Weight`
-+     entry #widthClass   너비 클래스, 1부터 9. `Face.Stretch.widthClass`가 그 이름을 붙임
-+     entry #fsType   임베딩 권한 비트
-+     entry #familyClass   IBM 폰트 클래스와 하위 클래스
-+     entry #selection   `fsSelection` 비트: 이탤릭, 밑줄, 반전, 외곽선, 취소선, 굵게, …
-+     entry #typoAscender   타이포그래피 어센더
-+     entry #typoDescender   타이포그래피 디센더
-+     entry #typoLineGap   타이포그래피 줄 간격
-+     entry #winAscent   Windows 어센트: 클리핑 영역의 위쪽
-+     entry #winDescent   Windows 디센트: 클리핑 영역의 아래쪽
-+     entry #xHeight   x-높이, 테이블 버전 2부터 있음. 그 전에는 `Unset`
-+     entry #capHeight   대문자 높이, 테이블 버전 2부터 있음. 그 전에는 `Unset`
-+     entry #embeddable   폰트를 문서에 임베드할 수 있는지 여부
-+         설치 가능 임베딩은 0이고, 제한 비트 중 `0x0002`만이 임베딩을 완전히 금지하므로,
-+         미리 보기 및 인쇄용 폰트와 편집 가능 폰트는 임베드할 수 있는 것으로 칩니다.
-+     entry #italic   선택 비트가 페이스를 이탤릭이나 오블리크로 표시하는지 여부
-+         `fsSelection`의 비트 0은 이탤릭 페이스를, 비트 9는 오블리크 페이스를 표시하며,
-+         어느 쪽이든 기울어진 것입니다.
-+   entry #NameTable   이름 테이블: 패밀리 이름이나 PostScript 이름 같은, 현지화된 플랫폼별 문자열
-
-% 0 1 0 069b739c53a35e9c1d7a674b8f33b589
-
-@ 0 25 0 1b5a6235ccaba1c00d77124c4f506a7c
-+   entry .apply   `Typeface["Inter"]`: 리터럴 타입으로 된 이름으로부터 얻는 패밀리의 서체
-+       타입 인자가 `Label`로서의 패밀리 이름인 인라인 메서드입니다. 이름은 `constValue`로 타입에서
-+       읽으므로 리터럴이어야 합니다. 결과는 이름이 값이자 타입인 `Typeface of family`입니다.
-+   entry .SansSerif   CSS 일반 `sans-serif` 패밀리, `Typeface of "sans-serif"`
-+   entry .Serif   CSS 일반 `serif` 패밀리, `Typeface of "serif"`
-+   entry .Monospace   CSS 일반 `monospace` 패밀리, `Typeface of "monospace"`
-+   entry .Cursive   CSS 일반 `cursive` 패밀리, `Typeface of "cursive"`
-+   entry .Fantasy   CSS 일반 `fantasy` 패밀리, `Typeface of "fantasy"`
-+   entry .SystemUi   CSS 일반 `system-ui` 패밀리, `Typeface of "system-ui"`
-+   entry .showable   서체를 그 패밀리 이름으로 표시함
-+   entry .inspectable   서체를 `Typeface["Inter"]`로 나타낸 디버그 표현
-+   entry #name   패밀리 이름, 텍스트로
-+   entry #Topic   리터럴 타입으로서의 패밀리 이름: `Typeface["Inter"]`이면 `"Inter"`
-+   entry #face   서체의 보통의 똑바로 선 페이스, 다른 페이스는 여기서 고름
-+       `Face.Weight.Regular`, `Face.Slant.Upright`, `Face.Stretch.Normal`이고 변형도 기능도 없는
-+       `Face of Topic`으로, 그 타입은 `Weights = 400`, `Slanting = "upright"`,
-+       `Enabled = Nothing`을 기록합니다. `#regular`도 같은 페이스입니다.
-+   entry #regular   보통의 똑바로 선 페이스, `#face`와 같음
-+   entry #light   라이트(300) 똑바로 선 페이스
-+   entry #medium   미디엄(500) 똑바로 선 페이스
-+   entry #semibold   세미볼드(600) 똑바로 선 페이스
-+   entry #bold   볼드(700) 똑바로 선 페이스
-+   entry #black   블랙(900) 똑바로 선 페이스
-+   entry #italic   보통 굵기의 이탤릭 페이스
-
-% 0 1 0 1e9b940ee706118511919d6cc80d7a19
-
-% 0 4 0 13b3372f7defb4910c6975cbdc53f661
-
-@ 0 14 0 175567414c66e22009bf03d8448c6368
+@ 0 14 0 0944ef09203a8e4a0538c0fa77f76fad
 +   entry .Runtime   요청 가운데 런타임에 정해지는 부분을 나타내는 표지 타입
 +       타입으로만 쓰이는 봉인된 트레이트입니다. `Weights = Face.Runtime`은 굵기가 이름으로
 +       골라진 것이 아니라 계산된 것임을 말하므로, 컴파일 타임 검사는 이를 런타임 검사에
@@ -96,7 +22,34 @@ jiku 2 language
 +   entry .inspectable   페이스를 `Face("Inter", Face.Weight(700), Face.Slant.Italic)`로 나타낸 디버그 표현
 +   entry .Feature   네 문자 태그로 지정하는 OpenType 레이아웃 기능, 그 태그가 곧 타입이기도 함
 
-@ 0 58 0 095450906176dbf90b86591e6e28c316
+@ 0 25 0 03480782541f711d03b857e365c753c5
++     entry .apply   `Face.Feature(tag)`: 임의의 태그로 지정한 기능, 런타임에만 알려짐
++         결과는 `Feature of Runtime`이므로, 이를 켜면 페이스의 `Enabled` 타입에 태그가 아니라
++         `Face.Runtime`이 추가되며, 컴파일 타임 검사는 이를 건너뜁니다.
++     entry .Ligatures   표준 합자, `liga`
++     entry .DiscretionaryLigatures   임의 합자, `dlig`
++     entry .HistoricalLigatures   역사적 합자, `hlig`
++     entry .ContextualAlternates   문맥 대체 글리프, `calt`
++     entry .Kerning   커닝, `kern`
++     entry .OldstyleNumerals   옛날식 숫자, `onum`
++     entry .LiningNumerals   라이닝 숫자, `lnum`
++     entry .TabularNumerals   표 형식 숫자, `tnum`
++     entry .ProportionalNumerals   비례 숫자, `pnum`
++     entry .SlashedZero   빗금 친 0, `zero`
++     entry .Fractions   분수, `frac`
++     entry .Ordinals   서수 표시, `ordn`
++     entry .SmallCapitals   소문자로부터의 작은 대문자, `smcp`
++     entry .CapitalSmallCapitals   대문자로부터의 작은 대문자, `c2sc`
++     entry .Swashes   스워시 형태, `swsh`
++     entry .Superscript   위 첨자 형태, `sups`
++     entry .Subscript   아래 첨자 형태, `subs`
++     entry .stylisticSet   스타일 세트 _n_, `ss01`부터 `ss20`까지, 런타임 기능으로
++         번호는 두 자리로 0을 채웁니다. 태그가 런타임에 만들어지므로 결과는
++         `Feature of Runtime`입니다.
++     entry .characterVariant   문자 변형 _n_, `cv01`부터 `cv99`까지, 런타임 기능으로
++     entry .Setting   기능과 그것이 설정된 값: 0은 끄고, 1은 켜며, 그보다 크면 대체 글리프를 고름
+
+@ 0 58 0 0ec5d209044556df13b1f8f613f64fae
 +           페이스가 `features` 리스트에 담는 것입니다. 대부분의 기능은 켜거나 끄는 것이고, 문자
 +           변형과 몇몇 다른 기능은 더 큰 값으로 대체 글리프 가운데 하나를 고릅니다.
 +       entry #feature   기능
@@ -154,89 +107,7 @@ jiku 2 language
 +       글꼴에 없는 기능을 끄는 것은 아무것도 바꾸지 않으므로, 아무 요건도 더하지 않고 타입도
 +       바뀌지 않습니다.
 
-@ 0 8 0 05a5480e13dd3936113092f7f3743938
-+   entry .Weight   CSS와 OpenType이 공유하는 1–1000 척도의 굵기, 흔히 쓰는 이름과 함께
-+     detail
-+         불투명 `Int`(`phoenicia.internal.Weight`, 여기서 내보내짐)입니다. `Face.Weight(value)`는 척도
-+         밖의 값을 거부하지 않고 더 가까운 끝으로 가져옵니다. 이름 있는 아홉 굵기는 `.Thin`(100),
-+         `.ExtraLight`(200), `.Light`(300), `.Regular`(400), `.Medium`(500), `.Semibold`(600),
-+         `.Bold`(700), `.ExtraBold`(800), `.Black`(900)입니다. `.Range`는 가변 글꼴의 `wght` 축이나
-+         `@font-face` 선언이 제공하는 것과 같은 양 끝을 포함하는 구간으로, `lower to upper`나
-+         `weight.range`로 만듭니다.
-
-% 2 2 0 14a342133c08a1e200440271d892b70e
-
-% 0 3 0 0681e3ab8061f62513ecb51dbeb5c66c
-
-@ 0 4 0 0a3cadd0d0ceef020c9e2dca48c45012
-+         그 컴패니언의 멤버는 타입을 익스포트하는 `internal.Weight`에 선언되어 있으며, 문서도
-+         그곳에 있습니다.
-+     refer phoenicia.Face
-+     refer phoenicia.Font.Coverage
-
-@ 0 8 0 12074c409a33b06205e119c386979227
-+   entry .Slant   페이스가 기우는지 여부: 똑바로, 진짜 이탤릭, 또는 어떤 각도의 오블리크
-+     detail
-+         `Upright`와 `Italic`은 그려진 두 페이스이고, `Oblique(angle)`은 도 단위의 각도로 기울인
-+         똑바로 선 페이스로, 양수이면 오른쪽으로 기웁니다. 지원 범위에서 오블리크는 이탤릭으로
-+         칩니다. 기울기는 `upright`, `italic`, `oblique 11.5°`로 표시됩니다.
-+     entry .showable   기울기를 `upright`, `italic`, `oblique 11.5°`로 표시함
-+     entry .inspectable   기울기를 `Face.Slant.Upright`, `Face.Slant.Italic`, `Face.Slant.Oblique(11.5)`로 나타낸 디버그 표현
-+     entry #upright   기울기가 `Upright`인지 여부
-
-@ 0 7 0 049822e5ebbe5bb4170e36dcfccbb1c9
-+   entry .Stretch   보통 너비에 대한 백분율로 나타낸 페이스의 너비, 50%에서 200%까지
-+     detail
-+         CSS `font-stretch`가 측정하는 대로의 불투명 `Double`(`phoenicia.internal.Stretch`, 여기서
-+         내보내짐)입니다. `Face.Stretch(percentage)`는 50–200으로 제한합니다. `.UltraCondensed`(50%)부터
-+         `.Normal`(100%)을 거쳐 `.UltraExpanded`(200%)까지의 이름 있는 아홉 너비는 OS/2 테이블의
-+         `usWidthClass`가 1~9로 번호를 매기는 것들이며, `.widthClass`가 이를 대응시킵니다.
-+         `.Range`는 가변 글꼴의 `wdth` 축이 제공하는 것과 같은 양 끝을 포함하는 구간입니다.
-
-@ 0 3 0 10e749ea46aea56f15a9d42543fc5640
-+         컴패니언의 멤버는 타입을 내보내는 원래 위치인 `internal.Stretch`에 선언되어 있으며, 문서도
-+         그곳에 있습니다.
-+     refer phoenicia.Face
-
-@ 0 7 0 0a6b5cd0122835100ccf43a0777d40eb
-+   entry .Variation   가변 글꼴의 한 축 위의 위치
-+     detail
-+         `Face.Variation(axis, value)`는 `Face#varying`이 페이스에 추가하는 것입니다. 등록된 굵기,
-+         너비, 이탤릭, 기울기 축은 페이스의 `Face.Weight`, `Face.Stretch`, `Face.Slant`를 통해 설정되므로,
-+         `Face.Variation`은 광학 크기와 글꼴 자체의 축을 위한 것입니다. 프로비전은 각 변형을 글꼴의
-+         `fvar` 범위에 대해 검사합니다. 글꼴에 없는 축은 `Font.Error.Reason.UnknownAxis`로, 범위
-+         밖의 값은 `AxisOutOfRange`로 거부됩니다.
-
-% 2 2 0 15e0a60892a795a11e2ce42be79bba08
-
-@ 0 25 0 0909532205cac28a1abc5317cf53316a
-+         val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
-+         ```
-+     refer phoenicia.Face
-+     refer phoenicia.Font.Coverage
-+     entry .Axis   네 글자 태그로 나타낸 변형 축
-+       detail
-+           불투명 `Text`입니다. 등록된 다섯 축에는 이름이 있습니다. `.Weight`(`wght`),
-+           `.Width`(`wdth`), `.Italic`(`ital`), `.Slant`(`slnt`), `.OpticalSize`(`opsz`)이며,
-+           폰트 고유의 축은 `Face.Variation.Axis(tag)`로 태그에서 만듭니다.
-+       entry .apply   태그로 만든 축
-+       entry .Weight   `wght` 축
-+       entry .Width   `wdth` 축
-+       entry .Italic   `ital` 축
-+       entry .Slant   `slnt` 축
-+       entry .OpticalSize   `opsz` 축
-+       entry .showable   축을 그 태그로 표시
-+       entry .inspectable   축을 `Face.Variation.Axis("opsz")`로 나타낸 디버그 표현
-+       entry .tag   네 글자 태그
-+     entry .Range   폰트가 한 축에서 허용하는 값, `fvar` 테이블에서 읽음
-+       entry #axis   축
-+       entry #lower   허용되는 가장 작은 값
-+       entry #upper   허용되는 가장 큰 값
-+       entry #contains   값이 범위 안에 있는지 여부
-+     entry #axis   축
-+     entry #value   축 위의 위치
-
-@ 0 88 0 1f5345dae34d784a09adcd27c872a4e7
+@ 0 88 0 0db30c14c6c49b0d0af6b6149e00ae1c
 +       entry #number   사유의 번호, 1부터 10까지이며 오류의 하위 코드
 +     entry .communicable   각 사유를 그 메시지로 렌더링
 +     entry #reason   사유
@@ -327,7 +198,7 @@ jiku 2 language
 +       페이스에서 추론됩니다. Cataclysm의 `Web.font(face)`는 `Font.of[Web](face)`입니다.
 +   entry .Of   `.of`가 반환하는 도우미로, 그 `apply`가 페이스를 받음
 
-@ 0 14 0 1123bb0c588c77190bbec06787bc2479
+@ 0 14 0 05a6aed8ff3706010fb441b1f4aac483
 +         `Font.of[medium]`은 `Of[medium]`이고, `Font.of[medium](face)`는 그 `apply`입니다. 두
 +         절이 분리되어 있으므로 패밀리 없이 매체를 명시할 수 있습니다.
 +     entry #apply   이름 붙인 매체 안에서, 페이스를 그 서체에 대해 스코프에 있는 프로비전과 짝지음
@@ -343,9 +214,6 @@ jiku 2 language
 +   entry #provision   매체에서 서체를 쓸 수 있게 하는 프로비전
 +   entry #typeface   페이스의 서체
 
-@ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
-+ entry .internal   불투명 타입 `Glyph`, `Face.Weight`, `Face.Stretch`와 `Font(…)` 뒤의 매크로
-
 @ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
 +       직접 사용하기 위한 것이 아닙니다. `Glyph`, `Weight`, `Stretch`는 여기에서 그 컴패니언과 함께
 +       불투명 타입으로 선언됩니다. `Glyph`는 `phoenicia` 패키지로, `Weight`와 `Stretch`는 `Face`로
@@ -354,11 +222,6 @@ jiku 2 language
 
 @ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
 +   entry .Glyph   한 폰트의 글리프. `phoenicia.Glyph` 참고
-
-@ 0 3 0 074a70e7efbf53cf0a5a05548e3cd65d
-+         불투명 타입 `Glyph`의 컴패니언으로, 그 타입과 함께 `phoenicia` 패키지로 익스포트됩니다.
-+     entry .apply   `Glyph(font, id)`: 글리프 id를 그 폰트의 글리프로 감쌈
-+   entry .Weight   1–1000 척도의 굵기. `phoenicia.Face.Weight` 참고
 
 @ 2 0 0 1c05809df1d8469e176592e907692c8b
 +         불투명 타입 `Weight`의 컴패니언으로, 그 타입과 함께 `Face`로 익스포트됩니다.
@@ -390,22 +253,3 @@ jiku 2 language
 
 @ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
 +     entry .apply   백분율로 만든 너비, 50–200으로 제한됨
-
-@ 0 17 0 1f9b53c998ac3c2a0130b605d64fa2d4
-+     entry .widthClass   OS/2 너비 클래스 1부터 9가 가리키는 너비. 5이거나 알 수 없는 값이면 `Normal`
-+     entry .Range   양 끝을 포함하는 너비 범위
-+       entry #lower   범위에서 가장 좁은 너비
-+       entry #upper   범위에서 가장 넓은 너비
-+       entry #contains   너비가 범위 안에 있는지 여부
-+     entry .showable   너비를 백분율로 표시: `100.0%`
-+     entry .inspectable   너비를 `Face.Stretch(100.0)`으로 나타낸 디버그 표현
-+     entry .percentage   보통 너비에 대한 백분율로 나타낸 너비
-+     entry .to   `lower to upper`: 두 너비 사이의 양 끝을 포함하는 범위
-+     entry .range   이 너비 하나만의 범위
-+   entry .id   폰트 안에서 글리프의 id. 0은 누락 글리프
-+   entry .font   `Font(face)`와 `Font.of[medium](face)` 뒤의 매크로
-+       프로비전의 타입에서 `Locus`를 읽습니다. 그것이 컴파일러의 클래스패스에 있는 리소스를
-+       가리키는 문자열 리터럴이면, 폰트를 (경로마다 한 번) 읽고, 그 `Font.Coverage`를
-+       도출하고, 페이스의 `Weights`, `Slanting`, `Enabled` 타입 멤버를 그것과 대조하며,
-+       거부할 때는 _phoenicia: the font at `path` cannot set this face: …_와 함께 중단합니다.
-+       그런 다음 `Font.paired`로 확장됩니다.

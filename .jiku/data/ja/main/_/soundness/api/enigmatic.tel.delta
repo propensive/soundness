@@ -1,83 +1,117 @@
 jiku 2 language
 
-% 3 1 0 11a8c82b007f55e31278078abf763cf2
+@ 0 8 0 169565f3dff81242126e63b842fafc63
++     ほぼすべては `soundness` アンブレラにエクスポートされ、そこで選択パッケージ `cloaks`、`providers`、`blockCipherModes`、`blockCipherPaddings`、`signatureDigests` はアンブレラ自身のものとマージされる。
++     `import soundness.*` は given をインポートしないので、クローク、プロバイダー、そして（型がそれらを名指さないブロック暗号では）モードとパディングは、それぞれ名前でインポートする。
++     二つの given は、意図してそれらのパッケージから外してある。
++     `BlockCipher.Ecb.mode` と `BlockCipher.NoPadding.padding` には、型の中で名指すこと（`over BlockCipher.Ecb`、`against NoPadding`）でしか到達できない。それぞれが、再エクスポートされた given では運べないコンテキストパラメーター（それぞれ許可と `Tactic[Crypto.Error]`）を取るからである。
 
-% 0 2 0 0406e1181253f825106db0ec478c5edf
+@ 0 1 0 17bf26ed554fe15e12d3d860ecde436e
++     `Secret`、`Weakness`、`Authentication`、`CoseVerify` はエクスポートされない。
 
-@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
-+   entry .apply   `Text`、またはゼロで埋められる可変の `Array[Char]` から作るパスワード
-+       `Text` のオーバーロードでは、平文はすでに不変の `String` としてヒープ上に固定されていて、ゼロで埋めることができないので、クロークが保護するのはそれが保存するコピーだけである。
-+       パスワードがコンソールからの読み込みのような可変の入力から来る場合は、`scala.Array[Char]` のオーバーロードを使うべきである。これは文字を UTF-8 にエンコードし、入力の配列とエンコード用のバッファーの両方をゼロで埋めるので、クロークされたコピーが唯一の平文として残る。
-+   entry .showable   どのパスワードも `Password(•••)` として描画する
-+   entry .inspectable   どのパスワードも `Password(•••)` として描画するので、デバッガーやテストのレポートには何も見えない
-+   entry #uncloak   平文を `Cleartext` ケイパビリティとして貸し出してブロックを実行する
-+       ブロックは `Cleartext^` の上のコンテキスト関数で、`cleartext` として到達する。
-+       ケイパビリティやそれをキャプチャするクロージャーを返すとコンパイルエラーになる。文字はブロックを抜けるときにゼロで埋められる。
+@ 0 6 0 14cd38fe728641c80aa29264934cdddf
++       どのプロバイダーも必須の基本部分、すなわち `#random`、`#aes`、`#rsa`、`#hmac`、`#rsaSignature` を実装し、それ以外のもの（DES、Blowfish、RC2、DSA、ECDSA、Ed25519、ML-DSA、X25519、ECDH、AES-GCM、ChaCha20）は*追加の*メンバーとして提供する。暗号方式の given は、`Crypto { def ecdsa(digest: Text): Crypto.SignatureScheme }` のような構造的な細分化を通してそれらに到達する。
++       したがって、プロバイダーが提供しないアルゴリズムは、実行時の失敗ではなく、使用箇所でのコンパイルエラーになる。
 
-@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
-+       可変の char 配列の上の共有ケイパビリティで、`uncloak` ブロックの中では自由にエイリアスできるが、その外ではできない。
-+       `Text` のアクセサーは意図して用意していない。不変の `String` のコピーは、ブロックに閉じ込めることも、その後でゼロで埋めることもできないからである。
-+       `cleartext` として到達する。
-+   entry #length   平文の文字数
-+   entry #apply   平文のあるインデックスにある文字
-+   entry #unsafeChars   平文を可変の `scala.Array[Char]` として。ブロックを抜けるときにゼロで埋められる
-+       どの配列型もブロックに閉じ込めることはできないので、配列はブロックの後も保持でき、そのときはゼロが読まれる。
-+       これは `KeyStore.load` のように、`char[]` を渡さなければならず、それへの参照を保持しないメソッドのためのものであり、`Unsafe` を取る。
+@ 0 1 0 1eea9ccce8d47f091e23ff17856be8f0
++         row  `BadWrap`  7  _the wrapped key did not pass its integrity check_  `Wrapping` 暗号の `SymmetricKey` に対する `unwrap` から
 
-@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
-+ entry .cleartext   囲んでいる `Password#uncloak` が貸し出す `Cleartext`。コンテキストから到達する
-+     parasite の `monitor` と同じやり方で、`summon[Cleartext].length` ではなく `cleartext.length` と書く。
-+     `Password#uncloak` ブロックの中でのみ意味を持つ。
+@ 0 18 0 00dbc0bb9e8600081fa85390a9ba1100
++       `mode Permits padding` は、`Aes[256] over mode against padding` がプロバイダーの対応する組み合わせであることを確かめるコンパイル時の検査である。
++       ブロック構造のモードとフィードバックのモード（ECB、CBC、CFB、OFB）は三つのパディングすべてを取り、カウンターモードは `BlockCipher.NoPadding` しか取らないので、`Aes[128] over BlockCipher.Ctr against BlockCipher.Pkcs7` には given がなく、コンパイルされない。
++       十三の given はコンパニオンにあり、インポートなしに解決される。
++   entry .ecbNoPadding   パディングなしの ECB
++   entry .ecbPkcs7   PKCS#7 パディングの ECB
++   entry .ecbIso10126   ISO 10126 パディングの ECB
++   entry .cbcNoPadding   パディングなしの CBC
++   entry .cbcPkcs7   PKCS#7 パディングの CBC
++   entry .cbcIso10126   ISO 10126 パディングの CBC
++   entry .cfbNoPadding   パディングなしの CFB
++   entry .cfbPkcs7   PKCS#7 パディングの CFB
++   entry .cfbIso10126   ISO 10126 パディングの CFB
++   entry .ofbNoPadding   パディングなしの OFB
++   entry .ofbPkcs7   PKCS#7 パディングの OFB
++   entry .ofbIso10126   ISO 10126 パディングの OFB
++   entry .ctrNoPadding   パディングなしの CTR。カウンターモードが許す唯一のパディング
 
-@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
-+     `encrypt` と `sign` は `Permit[Weakness[cipher]]` を要求し、`decrypt` と `verify` はより弱い `Permit.Processing` を要求するので、`cryptoPermits.permitLegacyCrypto` は古いデータの読み込みを許しつつ、そうしたデータをさらに書くことは許さない。
+@ 0 5 0 125173230372316210d37387c2a6aba3
++         多くの古い形式が使うブロック構造のモードである。
++         IV を必要とし、ブロックに整列し、三つのパディングのどれでもとる。
++         同じ平文は、`InitializationVector.random` のもとでは毎回異なる暗号文になり、固定の IV のもとでは同一の暗号文になる。
++     entry .mode   `Cbc is BlockCipher.Mode` の証拠。暗黙のスコープにあり、`blockCipherModes.cbc` でもある
++   entry .Ecb   電子符号表。各ブロックを独立に暗号化する。不許可として制限されている
 
-@ 0 14 0 01315374b34da3670ba80757901ac51f
-+   entry .generate   スコープ内のプロバイダーから得る、`Symmetric` な暗号方式の新しいランダムな鍵
-+       暗号方式の given（したがって `Crypto`、そしてブロック暗号ではモードとパディング）と `Cloak^` が必要である。
-+       結果はクロークをキャプチャする。
-+   entry .apply   既存の鍵の素材（導出した鍵、テストベクトル）を共通鍵として取り込む
-+       `Data`、またはクロークされるときにゼロで埋められる可変の `scala.Array[Byte]` を取る。後者ではクロークされたコピーが唯一の鍵の素材として残るので、素材が可変であれば配列のオーバーロードを使うべきである。
-+       バイトは暗号方式にとって正当な鍵長でなければならない（不正な長さは、鍵を使うときに理由 `InvalidKey` の `Crypto.Error` として表面化する）。型は呼び出し側の主張である。`SymmetricKey[AesGcm[128]](bytes)`。
-+   entry #verify   この鍵で作られた署名を検査する。`HmacCipher` のような `Signing` な共通鍵暗号方式のため
-+       `key.public.verify(value, signature)`。`Permit.Processing[Weakness[cipher]]` が必要である。
-+   entry #data   `Divulgence` トークンの提示と引き換えに得る生の鍵のバイト
-+       不変の `Data` はクロークがゼロで埋めた後も生き延びる。それを得るのに明示的な `Divulgence` 引数が必要なのはそのためである。
+@ 0 8 0 1bae92f30fe898bc00836b42b04c4aa0
++         ECB は平文の構造を露呈する（等しいブロックは等しい暗号文になる）ので、制限されている。
++         そのモードの証拠を召喚するには、どちらの方向でも、鍵の生成でさえ、`Permit[Concession.Ecb]` が必要であり、`cryptoPermits.permitDisallowedCrypto` がそれを提供する。
++         IV を使わず（`InitializationVector` は無視される）、ブロックに整列し、任意のパディングをとる。
++         コンテキスト引数を持つ given は再エクスポートできないので、`Ecb.mode` は `blockCipherModes` で再エクスポートされない。
++         モードは型に `Aes[256] over Ecb` と書く。
++     entry .mode   `Ecb is BlockCipher.Mode` の証拠。消去された `Permit[Concession.Ecb]` を必要とする
++   entry .Ctr   カウンターモード。増加するカウンターブロックからのキーストリームで、任意の長さを扱う
 
-@ 0 11 0 1b421a9ce95b95cf19d5ff7e703fd673
-+     entry #reason   文書が拒否された理由
-+   entry #bytes   DER でエンコードされた X.509 の `SubjectPublicKeyInfo`
-+   entry #verify   `Signing` の暗号方式について、署名が値に対して有効かどうか
-+       その暗号方式の given と `Permit.Processing[Weakness[cipher]]` が必要である。
-+       異なる内容に対する署名、異なる鍵による署名、スコープにあるものと異なる `Signature.Digest` のもとでの署名、またはデコードできないほど壊れた署名では `false` になる。
-+       値は `PrivateKey#sign` がエンコードしたのと同じく、その `Encodable in Data` でエンコードされる。
-+   entry #pem   `PUBLIC KEY` の PEM ブロックとしての鍵
-+   entry #raw   生の鍵、すなわちビット列の中身。バイト列が `SubjectPublicKeyInfo` でなければ `Unset`
-+       X25519 や Ed25519 では 32 バイト、EC 鍵では非圧縮の点である。
-+       `.raw` の逆である。
+@ 0 5 0 179f1655aa7847cc11a94da9d216d2f3
++         ストリーム型のモードである。
++         IV を必要とし、ブロックに整列せず、`NoPadding` だけを受け入れる（`Permits.ctrNoPadding` が唯一の組み合わせである）。
++         カウンターは JDK と同じく 128 ビットのブロック全体にわたって増加する。
++     entry .mode   `Ctr is BlockCipher.Mode` の証拠。暗黙のスコープにあり、`blockCipherModes.ctr` でもある
++   entry .Cfb   暗号フィードバック。全ブロック版のストリーム型モード
 
-@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
-+       名前を共有する二つの拡張である。
-+       `Data` に対しては、`data.decrypt[T]` は値全体を復号し（モードが IV を使う場合は先頭の IV を読み）、平文を `Decodable in Data` である任意の型としてデコードする。たとえばスコープに `Text` のデコーダーがあれば `decrypt.as[Text]` であり、任意の `Encryption` の暗号方式について使える。
-+       `(Stream[Data] over Credit)^` に対しては、`BlockCipher` について IV に暗号文が続くフレーミングを遅延して復号し、平文を得られた順に生成する。
-+       `Buffering` が必要である。
-+       それぞれ、外側の `uncloak` からの `Decryptor[cipher]`、暗号方式の given、暗号方式の `Weakness` と `Authentication` に対する `Permit.Processing` をとる。
-+       そのため古いデータを読むには、アルゴリズムについては `cryptoPermits.permitLegacyCrypto`、モードについては認証なしの許可だけがあればよい。
+@ 0 4 0 02e7a737244c9cfc03f04f1c8a180809
++         IV を必要とし、ブロックに整列せず、任意のパディングをとる。
++         フィードバックは JDK の `CFB` と同じくブロック全体（AES では 128 ビット）である。
++     entry .mode   `Cfb is BlockCipher.Mode` の証拠。暗黙のスコープにあり、`blockCipherModes.cfb` でもある
++   entry .Ofb   出力フィードバック。全ブロック版のストリーム型モード
 
-@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
-+     entry .communicable   各理由をメッセージとして描画する
-+     entry .Reason   `UnknownAlgorithm(digest)`、`BadPublicKey`、`BadSerialNumber`、`BadValidity`。1 から 4 の番号が付く
-+     entry #reason   失敗の `Certificate.Error.Reason`
-+   entry #asn1   `Asn1` の値としての証明書：`Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
-+       すべてのフィールドにはこの構造に合致させることで到達できる。
-+       最初の要素は署名が覆う `TBSCertificate` であり、署名されたバイトとちょうど同じに再エンコードされる。
-+   entry #pem   ラベル `CERTIFICATE` のもとで PEM のアーマー形式にした証明書
-+       `Pem(Pem.Label.Certificate, asn1.in[Der])` である。
-+       `pem.serialize` は、サーバーの設定や `.crt` ファイルの `cat` が示すテキストである。
-+   entry #verify   署名が公開鍵の秘密の半分によってこの証明書に対して行われたかどうか
-+       `certificate.verify(issuer)` は `TBSCertificate` を再エンコードし、暗号方式の `verify` で署名のビット列を `issuer` と照合する。
-+       自己署名の証明書では、発行者は自身の鍵である。
-+       `cipher & Signing` の given と `Permit.Processing[Weakness[cipher]]` が必要である。
-+       ダイジェストを取る方式（RSA、ECDSA）では、使われるダイジェストは証明書のアルゴリズム識別子が名指すものではなくスコープにある `Signature.Digest` なので、両者は一致しなければならない。
-+       ML-DSA と Ed25519 には一致させるべきダイジェストがない。
-+       署名された証明書の形である三要素の構造でない証明書、改竄された証明書、別の鍵で署名された証明書は `false` である。
+@ 0 4 0 11bc62b933fbd8420d02233c23c97ac5
++         IV を必要とし、ブロックに整列せず、任意のパディングをとる。
++         フィードバックは JDK の `OFB` と同じくブロック全体である。
++     entry .mode   `Ofb is BlockCipher.Mode` の証拠。暗黙のスコープにあり、`blockCipherModes.ofb` でもある
++   entry .Pkcs7   PKCS#7 パディング。最後のブロックをパディングのバイト数で埋める
+
+@ 0 5 0 10dd18a8b47fc2af0f6d8de6458ab6a1
++         通常のパディングであり、決定的なので、固定の IV のもとではバイト単位で同一の暗号文になる。
++         JDK は歴史的な理由からこれを `PKCS5Padding` と呼ぶ。
++         復号時の壊れたパディング（誤った鍵）は、理由 `BadPadding` を持つ `Crypto.Error` になる。
++     entry .padding   `Pkcs7 is BlockCipher.Padding` の証拠。暗黙のスコープにあり、`blockCipherPaddings.pkcs7` でもある
++   entry .Iso10126   ISO 10126 パディング。ランダムなバイト列で、最後にバイト数を置く
+
+@ 0 4 0 1336a5f80a6d880212961cd1d0066e54
++         パディングのバイト列はランダムなので、固定の IV のもとでも同じ平文の最後のブロックは異なる。
++         JCE だけの方式であり、`OpensslCrypto` は提供しない。
++     entry .padding   `Iso10126 is BlockCipher.Padding` の証拠。暗黙のスコープにあり、`blockCipherPaddings.iso10126` でもある
++   entry .NoPadding   パディングなし。入力はすでにモードに合っていなければならない
+
+@ 0 8 0 0ccbf59876eb414a1ecc8de85198b690
++         ブロックに整列するモード（ECB、CBC）では、入力の長さはブロックの大きさの倍数でなければならず、それは理由 `IllegalBlockSize` を持つ `Crypto.Error` として検査される。値全体では暗号化の前に、ストリームではストリームの終わりで検査される。
++         ストリーム型のモード（CTR、CFB、OFB）では任意の長さが受け入れられる。
++         この given は `Tactic[Crypto.Error]` を取り込む。
++         そのため、ほかのすべてのパディングが全域的であるのに対し、`NoPadding` の暗号方式を構築するには（したがってその鍵を生成したり使ったりするには）スコープにその戦術が必要であり、また `NoPadding.padding` は `blockCipherPaddings` で再エクスポートされない。
++         型に `against NoPadding` と書くこと。
++     entry .padding   `NoPadding is BlockCipher.Padding` の証拠。`Tactic[Crypto.Error]` を取り込む
+
+@ 0 7 0 1c0c1d52704e510d17db87817ae6e040
++       SSH の `aes256-gcm@openssh.com`、TLS の `AES_*_GCM` スイート、そして現代のインターネットの大部分が使う AEAD であり、`AesGcm[128]`、`AesGcm[192]`、または `AesGcm[256]` として表す。
++       これは `Aes over BlockCipher.Cbc` やほかのブロック暗号のモードとは異なるプリミティブである。
++       認証を行い、関連データをとり、呼び出し側が決して繰り返してはならないノンスをとる。
++       そのため `BlockCipher.Mode` ではなく独自の `Cipher & Symmetric & Authenticated` であり、許可を必要とせず、`encrypt` と `decrypt` ではなく `seal` と `unseal` を通じて使う。
++       プロバイダーの構造的な `aesGcm` メンバーを通じて得られ、同梱のすべてのプロバイダーがそれを持つ。
+
+@ 0 4 0 12f1129335505609019e1423d259bff8
++   entry .value   `Crypto { def aesGcm: Crypto.Aead }` からの、given `AesGcm[bits]`
++   entry #keySize   128, 192 または 256
++   entry #genKey   プロバイダーからの新しい鍵の素材
++   entry #privateToPublic   鍵そのもの
+
+@ 0 9 0 15f64d0becebd0110e2565b387800ef1
++         PEM ブロックが実際に持つラベルの列挙型である。
++         それぞれワイヤ上では、名前を大文字の単語に分けて綴られる。
++         `Certificate`（`CERTIFICATE`）、`CertificateRequest`、`NewCertificateRequest`、`PrivateKey`（`PRIVATE KEY`、PKCS#8）、`RsaPrivateKey`（`RSA PRIVATE KEY`、PKCS#1）、`DsaPrivateKey`、`EcPrivateKey`（`EC PRIVATE KEY`、SEC1）、`EncryptedPrivateKey`、`PublicKey`（`PUBLIC KEY`）、`Pkcs7`、`Cms`、`DhParameters`、`X509Crl`、`AttributeCertificate`、`EncryptedMessage`、`SignedMessage`、`RsaPublicKey`、`DsaPublicKey`、`OpensshPrivateKey`（`OPENSSH PRIVATE KEY`）である。
++         その他のラベルは、書かれたとおりのテキストを保持する `Proprietary(label: Text)` としてパースされる。
+
+@ 0 8 0 1e7ef612e187d6c316af30e4b8103fc0
++       これは（`.encodable`、`name.in[Der]`）`SEQUENCE OF RelativeDistinguishedName` としてエンコードされ、各属性はそれぞれ単一メンバーの `SET` に入り、慣例の順序、すなわち最も一般的なものから順に、国、州、地域、組織、組織単位、共通名、メールの順に並ぶ。
++       これは `openssl x509` が表示する順序でもあるので、JDK は上の例を `CN=example.com,O=Example,C=GB` と読む。
++       国は `PrintableString`、メールは `IA5String` であり、それぞれの定義が要求するとおりである。
++       それ以外はすべて `UTF8String` である。
++       `Distinguished.read` は名前をその `Asn1` の形から読み戻し、名前でない値に対しては `Unset` である。

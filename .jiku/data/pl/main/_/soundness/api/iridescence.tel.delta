@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 8 0 1d2c9b59d8f2a6b60e6f82ba124afd82
++     Biblioteka ma jeden zbiór źródeł, `iridescence.core`, który zależy od typów `Chroma`,
++     `Chromatic` i `Channel` z anticipation oraz od `Angle` z hypotenuse i geodesy,
++     i kompiluje się dla JVM, Scala.js i Scala Native (`Palette#selectDynamic` używa
++     refleksji, której brakuje w Native; nazwane role są zwykłymi metodami). Wszystko oprócz
++     traitów `palettes` jest eksportowane do modułu zbiorczego `soundness`, a pakiety wyboru
++     `colorimetry`, `luminosity`, `mixing` i `themes` łączą się z pakietami modułu
++     zbiorczego: ich givens importuje się po nazwie, ponieważ `import soundness.*` nie
++     importuje givens, a każdy z nich wybiera politykę – iluminant, wariant jasny lub ciemny,
++     tryb mieszania, motyw – która nigdy nie powinna być niejawna.
+
+@ 0 1 0 02c3594ef2cdad5d0b822259a231de67
++         label Kolor w sRGB
+
+@ 0 18 0 05fb10dea22ea4871404ab4c2c3d70ee
++   entry .chromatic   każdy kolor z konwersją do `Srgb` jest `Chromatic`: 24-bitowe `Chroma` dla terminali i obrazów
++       Konwertuje do `Srgb` i skaluje każdy kanał do `0`–`255`, z obcięciem (`0.5` daje
++       `127`). Dzięki temu `e"${WebColors.Red}(text)"` koloruje tekst terminala,
++       a `Fg(WebColors.Red)` przyjmuje kolor bezpośrednio. `Pixel#chroma` natomiast zaokrągla,
++       więc kolor spakowany i rozpakowany może różnić się od tego wyniku o jeden w kanale.
++   entry .multiplicable   `parts*color` dla `Double`: `Daub` z tyloma częściami koloru
++       Instancja `Multiplicable` znajduje się tutaj, a nie w obiekcie towarzyszącym `Daub`,
++       ponieważ `Daub` występuje tylko w wyniku: zasięg niejawny `0.5*WebColors.Red` jest
++       budowany z `Double` i typu koloru. `Color in Srgb` i zwykłe `Srgb` podnoszą się do tego
++       samego `Daub[Srgb]`, więc można je do siebie dodawać.
++   entry .wholeMultiplicable   `parts*color` dla `Int`: `Daub` z tyloma częściami koloru
++       `5*WebColors.Red` to pięć części czerwieni. Części mają znaczenie tylko przy dodawaniu
++       plam farby.
++   entry #Form   własny model koloru: `Srgb` dla `Srgb` i tak dalej
++   entry #to   kolor skonwertowany do innego modelu: `color.to[Cielab]`
++       Wymaga instancji `Form is Perceptual in Model`, którą obiekty towarzyszące dostarczają
++       dla par wymienionych pod `Color`, a dla `Xyz` lub `Cielab` jako źródła lub celu (poza
++       `Xyz` do `Srgb`) – `Colorimetry` w zasięgu. Konwersja koloru do jego własnego modelu jest
++       tożsamością. Wynik ma konkretny typ celu, więc `to[Hsl].rotate(…)` można łączyć
++       w łańcuch.
+
+% 0 1 0 13e9d51f872cc51e0ab25a948659a833
+
+% 0 1 0 119131425a3b54da125752bf50e6c728
+
+% 0 1 0 0fe467ac745293850655a0810727fe72
+
+@ 0 5 0 186e0236ba6db9ac0fc32f3f2b29d1e0
++       Paleta Ethana Schoonovera: osiem akcentów (`red`, `yellow`, `blue`, `green`, `orange`,
++       `cyan`, `magenta`, `violet`) i osiem monochromatycznych odcieni od `base03`,
++       najciemniejszego, do `base3`, najjaśniejszego. Trait pozostawia `luminosity`,
++       `background` i `foreground` abstrakcyjne; `themes.solarizedTheme` uzupełnia je na
++       podstawie `Brightness` w zasięgu, z `base3` na `base03` dla wariantu ciemnego
++       i odwrotnie dla jasnego.
+
+@ 0 3 0 1c105200f2dd8bc01fd0564e3903d770
++   entry .solarizedTheme   Solarized, w wariancie ciemnym lub jasnym wybranym przez `Brightness` w zasięgu
++       Wymaga givena `Brightness` – `luminosity.darkBrightness` lub
++       `luminosity.lightBrightness` – a jego typem jest `Theme`, więc szesnaście nazwanych
++       kolorów nie jest przez niego dostępnych.
+
+% 0 1 0 0e105bf90a426fa60d8de8d3d8195357
+
+% 0 2 0 14d92c2e11f9c8c3008d791296439534
+
+% 0 1 0 12865a1017cc09891c77b1812defc797
+
+% 0 1 0 06001475530f07700cba1d663b748e3e

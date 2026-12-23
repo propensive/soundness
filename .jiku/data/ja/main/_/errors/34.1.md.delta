@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 0a28c9139f8944d1135e47ddd104f531
++ `r"…"` 正規表現補間子は、コンパイル時にパターンをパースする。
++ パーサーが入力を受け付けられないとき、問題が検出された文字の `index` と、何が期待されていたかを説明する `Reason` を持つ `Regex.Error` を投げる。
++ 組み立てられるメッセージは `the regular expression could not be parsed because $reason at $index` である。

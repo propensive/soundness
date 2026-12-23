@@ -36,7 +36,7 @@ detail
     given changes how a cascade shows, so that a height can read `5' 9"`.
 
     The library has one source set, `abacist.core`, for every platform, and depends on
-    quantitative for its units. Everything is exported to the `soundness` umbrella. The
+    quantitative for its units. All but the bounds `AnyUnit` and `Divisions` is exported to `soundness`. The
     `Quanta` type is declared in `abacist.protointernal`, whose extension methods apply to
     every `Quanta` without an import, and the macros in `abacist.internal`; neither is for
     direct use.
@@ -298,7 +298,7 @@ entry .protointernal   the home of the opaque `Quanta` type, and of the extensio
   entry .apply   the component of a `Quanta` in one of its units, as `value[Minutes]`
       An extension on every `Quanta`, taking the unit's type constructor (`Feet`, not
       `Feet[1]`). A unit which is not in the cascade is a compile error, _the Quanta does not
-      include this unit_ (557).
+      include this unit_ (`↯/s.54.1`).
 
       ```scala
       import soundness.*

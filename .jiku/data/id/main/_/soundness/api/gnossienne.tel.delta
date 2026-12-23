@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1e37e9328c06dc1003d508d5d0a81235
++   entry .apply   sebuah `Resolvable` yang mencari sekumpulan nilai berdasarkan field `@primary`-nya
++       `Resolvable(store)` mensyaratkan tipe entitas memiliki tepat satu field yang dianotasi
++       `@primary` (sehingga ia `Annotated by primary`), field itu dapat dipilih sebagai
++       `Dereferenceable to Operand`, dan tipe field itu `Encodable in Text` (untuk pesan galat) serta
++       `Discernible`. Tipe kunci maupun field-nya diinferensi dari anotasi itu.

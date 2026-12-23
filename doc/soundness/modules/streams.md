@@ -195,8 +195,6 @@ def forward(stream: Stream[Data] over Credit, intake: Intake[Data] over Credit):
   stream.pump(intake)
 ```
 
-In summary:
-
 ```tabular
 column  Operation
 column  Drains the stream

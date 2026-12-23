@@ -1,95 +1,70 @@
 jiku 2 language
 
-% 0 1 0 132eba1d1d0303f105891c4544b44726
+@ 0 10 0 01b59e861649632402d55240cd57c99c
++     _Murmuration_ 是 Soundness 集合的词汇：一组类型类说明集合*能做什么*——被遍历、按自身形状重建、
++     被映射、被反转、被转换为另一种形状、被检测成员——再加上针对这些类型类只编写一次的操作，
++     因此无论接收者是 `List`、`Set`、`Map`、`Chain`、冻结的 `Array`、`Text`（按其字符遍历）
++     还是 Java 集合，`map`、`filter`、`bind`、`fold`、`group`、`sweep` 等操作的读法都相同。
++     集合*类型*本身——`List`、`Sequence`、`Set`、`Map`、`Ledger`、
++     惰性的 `Chain` 以及冻结的 `Array[element]^{}`（其中 `Data` 即 `Array[Byte]^{}`）——是 proscenium
++     自己的类型，不暴露标准库的任何成员；murmuration 提供赋予它们各自这套词汇的实例，以及词汇本身。
 
-@ 0 6 0 05814a3e42b46eae11859b5c573cb32b
-+       `reshape` 接受一个*捕获*迭代器（`Iterator[Operand]^`），
-+       因为操作产生的迭代器会捕获调用者的 lambda。
-+       每个实例都会急切地将其排空，因此没有任何东西逃逸。`Chain` 没有实例：
-+       惰性重建的链会保留该迭代器及其持有的任何 lambda，
-+       而固定的 `Result` 无法表达这一点，因此链的变换操作是 `Chain` 的成员。
-+       自己编写的实例把迭代器排空到一个构建器中，正如 `List.build` 所给出的那样：
+@ 0 37 0 0a85698dc2d9d10e118b1d2e1758495e
++     - **名称。** `bind` 是单子绑定；`flatMap` 是同一个操作，
++       之所以存在只是因为 `for` 推导式会脱糖为它。`each`（在 rudiments 中）是循环，
++       `foreach` 出于同样的脱糖原因而存在。`fold` 即标准库的 `foldLeft`，`trace` 即其 `scanLeft`，
++       `sweep` 即其 `collect`，`group` 即其 `groupBy`，`batched` 即其 `grouped`，
++       `excerpt` 即其 `slice`，`deduplicate` 即其 `distinctBy`，`has` 即其 `contains`，
++       `flat` 即其 `flatten`，`keep`/`skip`（rudiments）即其 `take`/`drop`，`order` 即其 `sortBy`，
++       `except` 即其 `diff`。没有 `filterNot`：写作 `filter(!predicate(_))`。
++     - **按值和按谓词重载。** 若一个方法既可以接受用于比较的值，也可以接受要应用的谓词，
++       则只要元素类型允许，两者都以同一个名称提供。`count` 和 `where` 是例外：元素类型是路径依赖的，
++       值重载会与每个 lambda 产生歧义，因此统计某个元素的惯用写法是 `count(_ == value)`。
++     - **代价要确认，而不是隐藏。** 代价比其名称所暗示的更高的操作——`List` 上的 `size` 和 `last`、
++       `Chain` 上的 `size`、`List` 上按位置的 `at`——以 proscenium 的 `dysasymptotics` 包中一个具名
++       given 为门控（`import dysasymptotics.linearSize`、`linearAccess`、`unboundedSize`），
++       在接受该代价的文件或代码块中*按名称*导入。`nil`（是否为空）在任何地方都是 O(1)，从不设门控。
++       不要用 `.stdlib` 绕过门控：在代价合适的地方打开它。
++     - **转换**写作 `xs.to[List]`、`xs.to[Set]`、`pairs.to[Map]`、`chars.to[Text]`、
++       `xs.to[Array]`（rudiments 的 `to`，基于 `Convertible`）：即*方括号*形式，以类型来命名形状。
++       标准库带圆括号的 `xs.to(List)` 只在标准库接收者上保留，因为它们自身有一个成员 `to`。
++       （早先的 `transmute[T]` 就是这个操作的临时名称；现在它是 `to[T]`。）
++     - **排序要指明其算法。** `sort` 和 `order`（rudiments）
++       需要作用域中有一个 `SortAlgorithm` given，通过按名称导入 `sortingAlgorithms`
++       中的某一个来选择——没有默认值，导入两个则产生歧义——还需要元素或键的 `Comparable`。
++     - **标准库是一道边界。** 对任何不透明集合调用 `xs.stdlib` 会给出它的标准库形式（`List` 是副本，
++       其他任何集合是视图），而 `List.from(…)`、`Set.from(…)` 等则用于返回。
++       每一次这样的跨越都可以用 grep 找到，这让程序的其余部分得以留在全函数词汇之内。
++       `java.lang.Iterable`、`java.util.Iterator`、`java.util.Map` 和 `java.util.Enumeration` 也有
++       `Traversable` 实例，因此 `javaList.to[List]` 根本不需要转换。
++     - **数组不是集合。** 冻结的 `Array[e]^{}` 是 `Traversable`、`Reshapable` 和 `Convertible`，
++       因此可以被读取、映射和转换，但它通过复制来编辑（`define`、`omit`、`Array.concat`、
++       `Array.thaw`/`Array.freeze`，位于 proscenium 和 denominative 中），
++       而不是通过类似 `List` 的接口；可变的 `Array[e]^` 用 `sort()` 就地排序。
 
-@ 0 27 0 1bb92eb20469e88a12e2b6b7c790be59
-+   entry #reshape   从新元素的迭代器构建 `Result`
-+       该迭代器是独占的，并可能捕获产生其元素的 lambda；
-+       严格实例会在调用内部将其完全消耗。
-+   entry .Stable   其形状保持元素顺序的实例的子特质
-+       由 `List`、`Sequence`、`IndexedSeq`、冻结数组、`Ledger`
-+       以及（重建为 `Ledger` 或 `List` 的）`Map` 实例继承，
-+       而 `.set` 和 `.map` 不继承它。要求 `self is Reshapable.Stable by e to r`
-+       的操作因此在无序接收者上不可用，这就是 `Set(3, 1, 2).sort` 无法编译、
-+       而不是返回一个顺序任意的集合的原因。这个名称说的是*形状*保持顺序，
-+       而不是排序算法是稳定的；后者请参阅 `SortAlgorithm`。
-+   entry .list   `List` 重建为新元素类型的 `List`（稳定）
-+       在源上子类型参数化（`list <: List[element]`），
-+       因此 `List[e] & Populated` 接收者也能重建；
-+       结果是普通的 `List[element2]`，因为变换可能使其变空。
-+   entry .set   `Set` 重建为 `Set`（无序，不稳定）
-+   entry .sequence   `Sequence` 重建为 `Sequence`（稳定）
-+   entry .indexedSeq   标准库 `IndexedSeq` 重建为 `IndexedSeq`（稳定）
-+   entry .frozenArray   冻结的 `Array[e]^{}` 重建为全新的冻结 `Array[e2]^{}`
-+       需要新元素类型的 `ClassTag`。
-+       重建的数组是全新的，因此冻结它在构造上即已满足。
-+   entry .map   由 `(key2, value2)` 对重建的 `Map` 是 `Map[key2, value2]`
-+       优先级最高的 `Map` 实例：结果为对的 `remap` 和成对 `bind` 仍保持为 `Map`。
-+       不是 `Stable` 的；稳定的对重建会落到 `.Fallback` 的 `mapToLedger`。
-+   entry .ledger   由对重建的 `Ledger` 是 `Ledger`，且理所当然是稳定的
-+       插入顺序是 `Ledger` 的身份，
-+       因此它具备全部对顺序敏感的接口：`ledger.order(…)`、`distinct`、`trace`、`zip`。
-+   entry .Fallback   `Map`/`Ledger` 优先级阶梯的中间一级
+@ 0 8 0 00fe0cbfd8ef022c03e0f6ebe6c6da32
++     `murmuration.core` 是单个源集，可编译到 JVM、Scala.js 和 Scala Native。
++     它位于 denominative 和 vacuous *之下*，因此这里的任何东西都不了解 `Ordinal` 或 `Optional`：
++     返回 `Optional` 的操作（`head`、`last`、`find`、`where`、`reap`）
++     或接受 `Ordinal` 的操作（`each`、`at`、`indexed`）都在 rudiments 中基于这些相同的类型类定义。
++     除 `subsumes` 外，所有内容都导出到 `soundness` 总括包，rudiments 也会重新导出它们，
++     因此用户只需写 `import soundness.*`（或 `import rudiments.*`，
++     切勿同时写两者——重复导出会使每个操作都产生歧义）；`sortingAlgorithms`
++     选择包与总括包自身的同名包合并。
 
-@ 2 3 0 00e1fcd4d3dcc93d15188f35f8b0cc65
-+       `Set` 和 `Chain` 没有实例。集合的 `map` 是它自己的扩展方法，
-+       与泛型的扩展方法并存，因为它需要新元素的 `Discernible` 实例；
-+       链的 `map` 是 `Chain` 的成员，其结果表明它保留了什么。
+@ 0 2 0 1414bdc63eca5a5301e02eaa09a9d573
++       `List`、`Sequence` 和 `Chain` 也有实例，作为保持顺序的多重集。
++       任何结果都不保留 `& Populated` 品牌：交集可能使非空接收者变空。
 
-@ 0 7 0 081e407414f499a61e9be4626a49b00e
-+   entry #Result   映射后容器的构造器，应用于新的元素类型
-+   entry #map   通过 lambda 将每个 `Operand` 映射到 `Result[element2]` 中
-+   entry .list   `List` 映射为 lambda 结果的 `List`
-+   entry .sequence   `Sequence` 映射为 `Sequence`
-+   entry .map   `Map` 映射其值并保留键：`Operand` 是值，`Result[v2] = Map[key, v2]`
-+   entry .ledger   `Ledger` 按插入顺序映射其值并保留键
-+   entry .Fallback   针对原始标准库集合的低优先级实例
+@ 0 3 0 12eba9d74f6ec69203ff13220c2f422e
++   entry .list   `List` 与另一个 `List`：操作数的每个元素对应一个相等的元素
++   entry .sequence   `Sequence` 与另一个 `Sequence`，与 `List` 相同
++   entry .chain   `Chain` 与另一个 `Chain`，后者被完整读取，因此必须是有限的
 
-@ 2 8 0 0e03d91d85002a1a157a505f3b99f97f
-+ entry .to   将集合转换为所要求的形状：`xs.to[List]`、`text.to[Set]`、`pairs.to[Map]`
-+     `xs.to[Form]` 通过一个从接收者到该形式的 `Convertible` 实例进行转换，
-+     形式可以是真正的类型，也可以是未应用的构造器；
-+     任何 `Traversable` 都有到各种集合的实例，`Text` 则转换为 `Char` 的集合。
-+     第二个重载将元组转换为 case 类：`(t"Hamlet", 30).to[Person]`，
-+     通过 `Mirror.ProductOf`。它是透明的，因此结果在调用处被完全应用；
-+     在没有期望类型确定它的地方，裸构造器可能保持未应用，
-+     此时以带括号的工厂形式 `xs.to(List)` 作为回退。
-
-% 11 1 0 148be283db1e588518d08cc688356113
-
-% 12 1 0 13927be2aba24ad409221f0b5cc64adf
-
-% 14 1 0 1a03d3bc93fd35f01a8d460ae980b505
-
-% 15 1 0 061b7d165d7e58cc093c4761f490fe98
-
-% 16 1 0 177dc35adc9ea8441dbc13242d3f7f6a
-
-@ 0 5 0 012381f31654c4361d14758994ce92e1
-+ entry .starts   `value.starts(prefix)`：值是否以某个前缀开头，适用于任何 `Affixable`
-+     `t"hello".starts(t"he")` 是 `true`。`List`、`Sequence`
-+     和字节的冻结数组在这里有实例，各自接受与自身形状相同的前缀；
-+     每种文本类型在 gossamer 中都有一个实例，它接受 `Text`
-+     并在普通文本上比较，其 `chomp` 会在前缀存在时将其移除。
-
-@ 0 3 0 013d28c7ec71216215b6c16c4686628a
-+ entry .ends   `value.ends(suffix)`：值是否以某个后缀结尾，适用于任何 `Affixable`
-+     `t"hello".ends(t"lo")` 是 `true`。
-+     对文本值在普通文本上比较；`chomp(suffix, Rtl)` 会在后缀存在时将其移除。
-
-@ 0 7 0 058beaa433f2f1d311c1fc7fa57a3add
-+   entry .Exhausted   表示“没有更多元素”的哨兵值，既是类型也是值
-+       一个纯的 `case object`，同时也是其单例的类型，
-+       因此一个含有它的分支和元素类型分支的匹配会被判定为穷尽的，不需要 `@unchecked`。
-+       只要 `element` 是纯的，联合类型 `element | Iterator.Exhausted` 就是纯的；
-+       它不是 `null`，所以 `.nn` 不会去掉它。在 `#next` 循环或
-+       `#pull` 匹配中首先匹配它——`case Iterator.Exhausted =>`。
-+   entry .Cursor   位于一个存在的元素之上的线性令牌，拥有它所来自的迭代器
+@ 0 6 0 0827184de1c6159c195a38fdf8f0c321
++       `Iterator[element]` 是集合层的内部通货——`Traversable.traverse` 产生它，
++       每个操作都消费它——也是从外部世界恰好读取一次的任何东西的诚实类型：套接字的帧、进程的输出行、
++       终端的按键、随着每个载荷打开而读出的归档条目。
++       在整个 Soundness 中它取代了 `scala.Iterator`：在 `import soundness.*`（或
++       `import rudiments.*`）之下，裸名 `Iterator` 就是这个类型，
++       标准库的迭代器写作 `scala.collection.Iterator`。

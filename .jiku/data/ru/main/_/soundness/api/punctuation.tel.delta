@@ -1,0 +1,26 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     Всё, кроме `markdownPrintable`, экспортируется в зонтичный модуль `soundness`. Пакеты выбора —
++     `formatting`, `construables`, `teletypeFormattables` и `formattables` — содержат given, которые
++     импортируются по имени, поскольку `import soundness.*` (как и любой импорт со звёздочкой) не импортирует
++     given-экземпляры; given, нужные читателю без импорта, такие как `Markdown.Formatting.unbounded` и
++     `MarkdownPalette.default`, находятся в компаньонах и разрешаются через неявную область видимости.
+
+% 0 1 0 0a078eed311825ab096dfe7617713b20
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 10 0 0eea715aa89d6e4413b67aa97072730e
++       column  Поле
++       column  Что окрашивает
++       column  По умолчанию
++       row  `#heading`  текст заголовков и линии под заголовками уровней 1 и 2  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  текст ссылок  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  передний план фрагмента кода  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  фон фрагмента кода  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  `▎` рядом с цитатой  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  тематический разрыв  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  маркеры списков, префиксы заголовков, подписи изображений, строчный и блочный HTML и неподсвеченные блоки кода  `Chroma(0x80, 0x80, 0x80)`

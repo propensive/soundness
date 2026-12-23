@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 9 0 120cc9606fa2919a0e0f8d929950a74e
+@ 0 9 0 06a86ad5f725d5ba1d9e2bbcea1674b4
 +     _Graffiti_는 재사용 가능한 부품으로 웹 페이지를 조립합니다. 페이지는 `Archetype`을 확장하는
 +     클래스로, 원하는 기능들, 즉 `Masthead`, `Hero` 배너, `Breadcrumbs`, 본문 옆의
 +     `VersoPanel`, 아래쪽의 `Colophon`, head 안의 `Archetype.Keywords`와 `Archetype.Favicon`을 믹스인하고, 유일한
@@ -10,71 +10,4 @@ jiku 2 language
 +     않습니다. 결과는 honeycomb의 요소 어휘로 타입이 매겨진 완전한 HTML 문서이며, `html`로
 +     텍스트로 렌더링되고, 스트리밍되며, HTTP 응답으로 바로 제공됩니다.
 
-% 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
-
-@ 2 4 0 02f8be7fe31722ae0030a7cdb82c26de
-+   entry .StandardMetadata   거의 모든 페이지가 원하는 메타데이터: 설명과 반응형 뷰포트
-+       `Archetype.StandardMetadata(description)`는 `Archetype.Viewport`를 확장하고 매개변수로부터
-+       `<meta name="description">`을 추가하므로, 페이지는 요소마다 연결하지 않고 트레이트 하나를
-+       믹스인합니다. 필요에 따라 `Archetype.Keywords`, `Archetype.Author`, `Archetype.Favicon`, `Archetype.Canonical`, `Archetype.ThemeColor`를 함께
-+       추가합니다.
-
-% 7 2 0 112f81f999c59d6b12429ad8aa99209a
-
-% 9 1 0 1a22ba9549dd47bd17d17d9af072dfb6
-
-% 11 1 0 068d4ae253455edf13026dec35ed0296
-
-% 12 3 0 1136bae33c11e53c11da79c12f43a44f
-
-% 15 1 0 1741ae37c6e1f64c1b8bd24db2b652fe
-
-% 16 1 0 05449bef4f8052c9191cc4704019c07e
-
-% 18 1 0 1cfe915adc9be5881b4bf84a76eaff93
-
-% 19 1 0 11ea21396a894197120c5509cfcd3b8f
-
-@ 21 3 0 1758ffa7bb9c80a31efc3554c53655bb
-+   entry .Favicon   head에 `<link rel="icon">`을 추가함
-+       `Archetype.Favicon(href)`는 `urlText` given을 통해 아이콘의 주소를 `Text`로 받으며, URL만큼이나
-+       `t"/icon.png"` 같은 경로도 쉽게 받습니다.
-
-@ 25 2 0 1208181d391e0fad1e9e2aa8acb50e86
-+   entry .ThemeColor   head에 `<meta name="theme-color">`를 추가함
-+       `Archetype.ThemeColor(color)`는 색을 `t"#336699"` 같은 CSS 색 텍스트로 받습니다.
-
-@ 28 1 0 03a374c72c85de86131705269c49b071
-+   entry .Viewport   head에 반응형 `<meta name="viewport">`를 추가함
-
-% 29 1 0 185573b4fc601a600750bcb8eeec4391
-
-@ 30 3 0 07a32cd65c7ef3da0f711bca9ab409c9
-+         지시문은 `#viewport`이며, 오버라이드하지 않으면 `width=device-width, initial-scale=1`입니다.
-+         `Archetype.StandardMetadata`가 이 트레이트를 확장합니다.
-+     entry #viewport   뷰포트 지시문, 기본값은 `width=device-width, initial-scale=1`
-
-@ 34 2 0 1dd50830644e423410c68264b6bf357c
-+   entry .Canonical   head에 `<link rel="canonical">`을 추가함
-+       `Archetype.Canonical(href)`는 `urlText` given을 통해 정규 주소를 `Text`로 받습니다.
-
-@ 37 2 0 18bd6707752accc71321cea0c9d83ee3
-+   entry .Keywords   트레이트 매개변수로부터 head에 `<meta name="keywords">`를 추가함
-+       `Archetype.Keywords(words*)`는 단어들을 `, `로 이어 요소의 내용으로 삼습니다.
-
-@ 40 3 0 0c4a4c32f93c057b1059fd9eed1502a6
-+   entry .Description   head에 `<meta name="description">`을 추가함
-+       `Archetype.Description(text)`는 설명 요소를 기여하고 본문에는 아무것도 기여하지 않습니다.
-+       `Archetype.StandardMetadata`는 이것을 뷰포트와 함께 제공합니다.
-
-@ 44 2 0 1a2d6d871add34e904252bd8d09eec74
-+   entry .Author   head에 `<meta name="author">`를 추가함
-+       `Archetype.Author(name)`은 저자 요소를 기여하고 본문에는 아무것도 기여하지 않습니다.
-
-@ 0 7 0 0ab3fd49d11a680313c27e11b04ff951
-+ entry .urlText   honeycomb가 `href` 같은 URL 속성을 원하는 곳에 `Text`를 줄 수 있게 함
-+     패키지 최상위에 있고 `soundness` 우산 패키지로 내보내지는 `Text is Attributive to Whatwg.Url`
-+     given입니다. honeycomb는 `href`를 URL 속성으로 타입을 매기고 `HttpUrl`이나 그것으로
-+     추상화할 수 있는 모든 것을 받지만, 파비콘이나 정규 주소는 당연히 `/icon.png` 같은 임의의
-+     경로이므로, `Archetype.Favicon`과 `Archetype.Canonical`은 `Text`를 받고 이 given이 이를 그대로 전달합니다.
-+     `import soundness.*`로 스코프에 들어옵니다. 우산 패키지 밖에서는 이름으로 임포트합니다.
+% 0 1 0 1810bfb626c59e0811b151fd827c560c

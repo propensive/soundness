@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1869054947669cdb1e8096ec9082a0e8
++ 当循环对 float 或 double 的通道求 `total`，或维护它们的累计和 `totals`，
++ 而作用域中没有 `simdPermits.permitReassociation` 时，
++ 由 Phalanx 的 `simd` 宏在编译时抛出。

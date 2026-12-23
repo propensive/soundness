@@ -1,5 +1,9 @@
 jiku 2 release
 
+@ 0 4 0 0a189001f2cdbdd1154f02ba1065422b
++       A derived instance draws every field, and its choice of a variant, from the `Random` it
++       is given, so derived values are as reproducible under a seed as any other.
+
 @ 2 0 0 157319c61af0ef6f1ce6ded82aa294c2
 +   entry .Uniform   the flat distribution between a start and an end
 +     detail

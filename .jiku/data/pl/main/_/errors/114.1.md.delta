@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 1 0 02f0f11b9782e918066d3cfb5d145cbf
++ # `↯/s.114.1` – `Lsp.Error`
+
+@ 0 4 0 09fdded82ed3896915139435a7aaa85d
++ Exegesis implementuje protokół przesyłowy LSP. Ten błąd obejmuje niepoprawny komunikat,
++ żądanie, którego serwer nie może spełnić, oraz każdą usterkę, którą handler zdecyduje się
++ zgłosić: zgłoszony `Lsp.Error` uprzedza wynik handlera i staje się odpowiedzią błędu dla żądania,
++ a w przeciwnym razie powiadomieniem `window/logMessage`.
+
+% 0 1 0 0aceb29b1a54e3a60c86e386e5930ebc
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Zobacz też
+
+@ 0 1 0 0982aa9a3bbd92c50b82cc4e07ce3e8e
++ - Źródło: `lib/exegesis/src/core/exegesis.Lsp.scala`

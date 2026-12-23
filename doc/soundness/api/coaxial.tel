@@ -103,9 +103,10 @@ detail
     `probates.awaitProbate`) and a `Socket.Event is Loggable` (`logging.silentLogging`
     discards the events).
 
-    Everything is exported to the `soundness` umbrella, and the `socketBackends`,
+    Nearly everything is exported to the `soundness` umbrella, and the `socketBackends`,
     `socketOptions` and `wasiApis` choice packages merge with the umbrella's own, so a user
     writes `import soundness.*` and then imports one backend and any options by name.
+    `listenOn`, `listenConnections` and Scala Native's `Tls` and `SecureEndpoint` are not exported.
 
 refer coaxial.Duplex
 refer coaxial.Uds
@@ -421,7 +422,7 @@ entry .Socket   the socket vocabulary: the platform backend, the options, the ev
         every member; the higher-level loops (`listen`, `react`, `exchange`, `duplex`,
         `subscribe`) then run over it unchanged.
 
-        The operations are structured by the six roles the typeclasses play, because each has
+        The operations are structured by the seven roles the typeclasses play, because each has
         its own byte-transfer discipline: a stream *server* (`#listenTcp`/`#listenDomain`,
         `#accept`, `#shutdown`) binds, accepts and writes a whole response to each connection;
         a datagram *server* (`#listenUdp`, `#receive`, `#reply`, `#unbind`) receives a `Packet`
@@ -1055,7 +1056,7 @@ entry .Transmissible   how a message becomes bytes on the way out: `serialize` t
       A `Port`, say, transmits as its decimal text.
   entry #serialize   the wire form of one message, as a fresh pull stream
   entry #contramap   an instance for another type, by mapping it to this one first
-      `textTransmissible.contramap[Int](_.show)` is an `Int is Transmissible`. The function
+      `summon[Text is Transmissible].contramap[Int](_.show)` is an `Int is Transmissible`. The function
       must be pure (`->`).
 
 entry .Ingressive   how bytes become a message on the way in: `deserialize` one framed message
@@ -1272,7 +1273,7 @@ entry .socketBackends   the `Socket.Backend` of each platform, each a given to i
 
       The three backends implement the same operations and differ in what the platform
       offers: the JVM has everything; Scala Native has no Unix-domain sockets; WASI has TCP to
-      IPv4 literals only. A fourth-party backend is any `Socket.Backend` given.
+      IPv4 literals only. A third-party backend is any `Socket.Backend` given.
   refer coaxial.Socket.Backend
   entry .javaBaseSockets   the JVM backend, over `java.net` and `java.nio.channels`; in `coaxial.jvm`
       TCP, UDP, multicast and Unix-domain sockets. Each handle preserves the Java
@@ -1351,8 +1352,8 @@ entry .Tls   the configuration of a TLS connection: trust and keys, verification
       val modern: Tls = Tls(versions = List(t"TLSv1.3"))
       ```
 
-      The JVM `Tls` has five fields: `#context` (an `SSLContext`, or `Unset` for the JVM
-      default), `#verify`, `#protocols`, `#versions` and `#mutual`. The Scala Native `Tls` has
+      The JVM `Tls` has six fields: `#context` (an `SSLContext`, or `Unset` for the JVM
+      default), `#verify`, `#protocols`, `#versions`, `#mutual` and `identities`. The Scala Native `Tls` has
       one, `#verify`: OpenSSL's context is built per connection from the system certificate
       store, so there is nothing else to configure, and no ALPN, version restriction or
       server-side TLS. `.keyed`, `.certificate` and `.fingerprint` — the key-material helpers
@@ -1681,6 +1682,7 @@ entry .listenConnections   serves a Unix-domain socket with raw `Connection`s, f
       import threads.platformThreads
       import probates.awaitProbate
       import logging.silentLogging
+      import coaxial.listenConnections
 
       supervise:
         Uds(t"/tmp/daemon.sock").listenConnections(_.close(), ownerOnly = true):

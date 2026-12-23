@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 055f937758472af016474a2069da30d2
++ La macro hace una coincidencia de patrones con `Literal(DoubleConstant(_))`; cualquier otra cosa (una
++ variable, una llamada a método, un literal entero) no puede inspeccionarse en tiempo de compilación.

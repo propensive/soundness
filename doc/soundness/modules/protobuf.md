@@ -298,11 +298,11 @@ row  `codecs.strict`  a generated parser and printer  a compile error
 The modes are alternatives, so import one at a time.
 
 Under `codecs.direct`, a type which derives `Protobuf.Direct` uses the instances it generated
-once, instead of generating them again at each use, which would cost compile time. The results
+once, instead of generating them again at each use, which would slow compilation. The results
 are the same by either route. Only the speed differs, and the positions reported in errors.
 
 `codecs.strict` is `codecs.direct` for code which must not fall back. A
-`read[Play in Protobuf]` or an `in[Data over Protobuf]` on a type with no direct codec is a
+`read[Person in Protobuf]` or an `in[Data over Protobuf]` on a type with no direct codec is a
 compile error which names the type. `in[Protobuf]` names the wire value itself, and is not
 restricted.
 

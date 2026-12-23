@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 3 0 061f4b5db43f26620f8bb2e80f35d5ad
++     La bibliothèque est l'unique ensemble de sources `monotonous.core`, qui compile pour la
++     JVM, Scala.js et Scala Native. Tout est exporté dans le package parapluie `soundness`, et
++     ses packages `alphabets` et `performanceTuning` fusionnent avec ceux du package parapluie.
+
+@ 0 30 0 1da90595bf59183f1a8609fd600f995c
++   entry .serialization     fait passer des octets en flux à travers un alphabet comme étape, ce qui donne du texte
++       Le given `Ductile` qui permet à `via(alphabet)` de sérialiser un
++       `Stream[Data] over Credit` en un `Stream[Text] over Credit`. La demande est convertie par
++       l'arithmétique exacte de la base, si bien qu'une requête en aval de 1024 caractères
++       hexadécimaux demande 512 octets en amont ; le remplissage, si l'alphabet en a un, est
++       écrit à la fin du flux.
++   entry .deserialization   fait passer du texte en flux à travers un alphabet comme étape, ce qui donne des octets
++       Le given `Ductile` qui permet à `via(alphabet)` de désérialiser un
++       `Stream[Text] over Credit` en un `Stream[Data] over Credit`. Il requiert une
++       `Tactic[Serialization.Error]`, levée pour un caractère absent de l'alphabet, et l'instance
++       capture cette tactique. Les groupes et le remplissage répartis entre plusieurs morceaux
++       sont reportés.
++   entry .apply        `Alphabet("…", padding)` : un alphabet à partir d'un littéral de chaîne, dont la taille et les caractères sont vérifiés à la compilation
++       Un troisième argument donne la `#tolerance`. L'encodage est tiré du type attendu, ou
++       s'écrit `Alphabet[Hex]("…", false)`.
++   entry #chars        les caractères de l'encodage dans l'ordre de leur valeur, puis le caractère de remplissage s'il y en a un
++   entry #bits         les bits que porte chaque caractère, selon l'encodage : 4 pour `Hex`, 6 pour `Base64`
++   entry #padding      si la sortie est complétée jusqu'à un groupe entier avec le dernier caractère de `#chars`
++   entry #tolerance    d'autres caractères acceptés lors de la désérialisation, associés aux valeurs qu'ils représentent
++       Vide pour un alphabet strict. Pour un alphabet tolérant, généralement l'inverse de
++       l'alphabet strict de l'autre casse, comme celle de `hexUpperCase` est
++       `hexStrictLowerCase.inverse`.
++   entry #apply        le caractère correspondant à une valeur, à partir de zéro
++   entry #invert       la valeur d'un caractère, ou une `Serialization.Error` à la position donnée
++       `alphabet.invert(position, char)` cherche le caractère dans `#inversions` ; un caractère
++       sans valeur lève `Serialization.Error(position, char)`, elle requiert donc une
++       `Tactic[Serialization.Error]`.
++   entry #inverse      chaque caractère que l'alphabet accepte, associé à sa valeur
++       Les caractères propres de l'alphabet (avec le caractère de remplissage, s'il y en a un,
++       comme valeur suivant la dernière) et sa `#tolerance`, en une seule `Map`.
++   entry #inversions   `#inverse` sous forme de table dense indexée par code de caractère, avec `-1` pour l'absence de valeur
++       Calculée une seule fois, paresseusement, afin que la désérialisation lise un tableau
++       plutôt qu'une `Map` pour chaque caractère.
+
+@ 0 32 0 1dd4a0833c594f5811ba2668c198589a
++   entry .binaryStandard               binaire : `0` et `1`
++   entry .quaternaryStandard           base quatre : `0123`
++   entry .quaternaryDnaNucleotide      base quatre sous forme de nucléotides d'ADN : `ATCG`
++   entry .octalStandard                octal : les chiffres de `0` à `7`, sans remplissage
++   entry .hexStrictUpperCase           hexadécimal en majuscules, qui ne lit que les majuscules
++   entry .hexStrictLowerCase           hexadécimal en minuscules, qui ne lit que les minuscules
++   entry .hexUpperCase                 hexadécimal en majuscules, qui lit les deux casses
++   entry .hexLowerCase                 hexadécimal en minuscules, qui lit les deux casses
++   entry .hexBioctal                   hexadécimal « bioctal », avec les chiffres `01234567` et les lettres `cjzwfsbv`
++   entry .base32StrictUpperCase        Base32 de la RFC 4648 en majuscules, avec remplissage, qui ne lit que les majuscules
++   entry .base32StrictLowerCase        Base32 de la RFC 4648 en minuscules, avec remplissage, qui ne lit que les minuscules
++   entry .base32UpperCase              Base32 de la RFC 4648 en majuscules, avec remplissage, qui lit les deux casses
++   entry .base32LowerCase              Base32 de la RFC 4648 en minuscules, avec remplissage, qui lit les deux casses
++   entry .base32ExtendedHexUpperCase   « base32hex » de la RFC 4648 (`0`–`9`, `A`–`V`) en majuscules, avec remplissage
++       Écrit en majuscules, et lit les deux casses.
++   entry .base32ExtendedHexLowerCase   « base32hex » de la RFC 4648 (`0`–`9`, `a`–`v`) en minuscules, avec remplissage
++       Écrit en minuscules, et lit les deux casses.
++   entry .base32ZBase32                z-base-32, l'ordre conçu pour les humains, avec remplissage
++   entry .base32ZBase32Unpadded        z-base-32, sans remplissage
++   entry .base32Geohash                l'alphabet Geohash, sans remplissage
++   entry .base32WordSafe               l'alphabet word-safe, qui évite d'épeler des mots, sans remplissage
++   entry .base32Crockford              Base32 de Crockford, sans remplissage, qui lit `O` comme `0`, `I` et `L` comme `1`, et les deux casses
++   entry .base64Standard               Base64 de la RFC 4648, avec `+` et `/`, avec remplissage par `=`
++   entry .base64Unpadded               Base64 de la RFC 4648, avec `+` et `/`, sans remplissage
++   entry .base64Url                    Base64 sûr pour les URL et les noms de fichiers, avec `-` et `_`, sans remplissage
++   entry .base64Xml                    Base64 pour les noms XML, avec `+` et `-`, avec remplissage par `.`
++   entry .base64Imap                   Base64 modifié des noms de boîtes aux lettres IMAP, avec `+` et `,`, sans remplissage
++   entry .base64Yui                    le Base64 de la bibliothèque YUI, avec `.` et `_`, sans remplissage
++   entry .base64Radix64                le Radix-64 d'OpenPGP, l'alphabet standard, avec remplissage par `=`
++   entry .base64Bcrypt                 le Base64 de bcrypt, avec `.` et `/` en premier, sans remplissage
++   entry .base64Sasl                   le Base64 de SASL, avec `+` et `,`, sans remplissage
++   entry .base64Uuencoding             les caractères d'uuencoding, un accent grave puis de `!` à `_`, sans remplissage

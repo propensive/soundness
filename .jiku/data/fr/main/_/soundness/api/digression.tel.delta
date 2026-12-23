@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 4 0 1975b7a889b77ead030da475ffcaa383
++   detail
++       `fqcn"com.example.Main"` est un `Fqcn`, vérifié à la compilation selon les mêmes règles que
++       `Fqcn(text)` : chaque segment non vide, composé de lettres ASCII, de chiffres, de `_` et de
++       `$`, ne commençant pas par un chiffre, et n'étant pas un mot-clé Java. Un nom qui enfreint
++       une règle est une erreur de compilation qui en nomme la raison. Le littéral n'accepte pas
++       de substitutions.
+
+@ 0 6 0 18faad9c9e8d983d1c53dfef8c918f1c
++   detail
++       Un `Fqcn` est un nom de classe qui pourrait au moins nommer une classe : chacune de ses
++       `#parts` est non vide, composée de lettres ASCII, de chiffres, de `_` et de `$`, ne
++       commence pas par un chiffre et n'est pas un mot-clé Java, et il y en a au moins une — le
++       type le dit, ce qui rend `#className` et `#packageName` totales. Il se crée par
++       `Fqcn(text)`, qui lève une `Fqcn.Error`, par `fqcn"…"` à la compilation, ou se décode à
++       partir d'un texte avec `as[Fqcn]`.

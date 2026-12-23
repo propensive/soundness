@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0659013230f53b75050fbfcc89d5a8f6
++ column  Membutuhkan
++ column  Memberikan
++ row  tokenisasi  `tokenizedScala`, default  teks saja  token yang terklasifikasi
++ row  pemeriksaan tipe  `typecheckedScala`  kompiler dan classpath  tipe dan diagnostik, dari frontend
++ row  pemeriksaan tipe  `sessionScala`  sesi kompiler yang sudah hangat  hal yang sama, di dalam sesi
++ row  kompilasi  `compiledScala`  kompiler dan classpath  diagnostik yang hanya dihasilkan fase-fase selanjutnya

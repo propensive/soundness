@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 2 0 0993a22e886cede817779395d8fd88de
++ Semuanya berasal dari paket `soundness`. Bahasa-bahasa diimpor berdasarkan nama, dan impor terakhir
++ memungkinkan contoh-contoh mencetak hasilnya:
+
+% 0 1 0 009d02877e2180e10467193e7cb71082
+
+@ 0 5 0 19998646a8211fa706cdc0cfeb396fa8
++ Setiap bahasa adalah nilai yang membungkus terjemahan, dan dinamai dengan kode dua hurufnya: `en`,
++ `fr`, `de` dan seterusnya, untuk setiap bahasa yang memiliki kode semacam itu dalam registri tag
++ bahasa IANA. Masing-masing memiliki `code`-nya, dan `name`-nya dalam bahasa Inggris. Semuanya ada
++ dalam `languages`, dan diimpor berdasarkan nama, karena banyak dari kode itu adalah kata yang
++ dipakai di tempat lain: bahasa Islandia adalah `is`, dan diimpor dengan nama lain,
++ `import languages.is as icelandic`.
+
+@ 0 1 0 1565409fafae553a0895b25a0f9b426b
++ Terjemahan digabungkan dengan `|`, dan tipenya mencatat apa yang sudah disediakan:
+
+@ 0 6 0 007095e9f914ef201c78d697bae51303
++ Bahasa pengguna biasanya datang pada waktu eksekusi, dari header HTTP,
++ [variabel lingkungan](environment.md), atau sebuah pengaturan. Kode bahasa
++ [didekode](decoding.md#decoding-a-value) menjadi `Locale` dari bahasa-bahasa yang didukung program,
++ apa pun bahasa itu. Dari tag seperti `fr-CA`, hanya bahasanya yang dibaca. Kode yang tidak menyebut
++ satu pun di antaranya adalah galat, yaitu `Locale.Error` yang menyebut bahasa-bahasa yang didukung,
++ sehingga program memilih apa yang dilihat pembaca berbahasa lain:
+
+% 0 1 0 0e23c97a88a8b77b0507ddf7488d0f4e

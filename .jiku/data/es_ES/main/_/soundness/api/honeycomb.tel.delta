@@ -1,113 +1,223 @@
 jiku 2 language
 
-@ 0 33 0 05a71eecc698268e06e2d1be3acc15a6
-+         Un elemento transparente —`<a>`, `<ins>`, `<del>`, `<map>`, `<object>` y similares—
-+         toma su modelo de contenido de su padre, así que `A(Li("x"))` no se puede colocar en
-+         un `<div>` donde no podría ir un `<li>`. `Html.Transparent#apply` registra los
-+         rótulos de los hijos como `Topic` del resultado, de modo que `A(Li("x"))` es un
-+         `Html.Element of "li"`, admitido exactamente donde lo es un `<li>`.
-+     entry #apply   el elemento con los hijos dados, cuyo tema pasa a ser sus rótulos
-+   entry .name   el nombre del formato, `HTML`, tal como lo indica `Parse.Error`
-+       `Html` es un `zephyrine.Parse.Format`, así que un fallo de análisis dice _the HTML was not
-+       valid at line 1, column 23 because the content ended while the tag `<ul>` was left
-+       open_.
-+   entry .text   convierte un `Text` en un `Html of "#text"`, dondequiera que se admita contenido de texto
-+       La `Conversion` que permite que `P(t"Hello")` y `h"<p>$name</p>"` reciban un `Text`
-+       donde se espera un hijo de un elemento de contenido de frase: el resultado es un
-+       `Html.Text` cuyo tema `"#text"` es miembro de `Phrasing`. Un `<ul>`, cuyo contenido
-+       excluye `"#text"`, lo rechaza.
-+   entry .string   convierte un `String` en un `Html of "#text"`, dondequiera que se admita contenido de texto
-+       Como `Html.text`, para literales de cadena: `P("Hello world")`.
-+   entry .conversion3   ensancha un `Html of label` a un `Html of content` cuando `content` incluye el rótulo
-+       La `Conversion` que permite que un `Html of "li"` ocupe el lugar donde se espera un
-+       `Html of "li" | "#text"` o un `Html of Flow`: el rótulo debe ser miembro de la unión
-+       más amplia.
-+   entry .comment   convierte un `Html.Comment` en HTML de cualquier tipo de contenido
-+       Un comentario puede aparecer en cualquier parte, así que se convierte en
-+       `Html of content` para cualquier tipo de contenido.
-+   entry .string2   convierte un `String` en texto foráneo, `Html of "#foreign"`
-+       Datos de caracteres dentro de contenido foráneo (SVG, MathML), tal como los construye
-+       `Html.Element.foreign`: `Html.Element.foreign(t"mi", attributes, "π")`.
-+   entry .renderable   convierte cualquier valor `Renderable in content` en el HTML que representa
-+       Con un `List[Text] is Renderable in "li"` en el ámbito, una `List[Text]` se convierte
-+       en un `Html of "li"` dondequiera que se admita uno —`Ul(items)`, `h"<ol>$items</ol>"`—
-+       y no donde no se admite.
-+   entry .sequences   eleva una conversión a HTML sobre una `List`: de `List[nodal]` a `List[html]`
-+       Dada una `Conversion[nodal, html]`, convierte cada elemento de una `List[nodal]`, de
-+       modo que una lista de texto o de valores representables es una lista de HTML donde se
-+       espera una.
-+   entry .Issue   lo que el analizador encontró mal: el motivo dentro de un `Parse.Error` de HTML
+@ 0 4 0 023ff9ef4596fbc703385bc86f1cb7d3
++     - `detectables`: `htmlDetectable`, que reconoce
++       un documento `text/html` por cómo empieza.
++     - `equalities`: `representationalHtmlEquality`, que
++       compara dos valores tal como están representados.
 
-@ 0 10 0 1cf11db298d9496e102c9906cf2d5fb2
-+         Un enum de `zephyrine.Parse.Format.Issue`s, cada uno con un mensaje `describe`, que viaja en
-+         el `Parse.Error(Html, position, issue)` que lanza una lectura estricta, junto con un
-+         `Html.Position`. Los casos: `BadInsertion` (_a value cannot be inserted into HTML at
-+         this point_, una sustitución de `h"…"` en una posición en la que no cabe ningún valor);
-+         `ExpectedMore` (_the content ended prematurely_); `UnexpectedDoctype`; `BadDocument`
-+         (_the document did not contain a single root tag_, desde `load[Html]`); `InvalidCdata`
-+         (_CDATA content is only permitted in foreign namespaces_); `InvalidTag(name)`
-+         (_`<name>` is not a valid tag_); `InvalidTagStart(prefix)`;
-+         `DuplicateAttribute(name)`; `InadmissibleTag(name, parent)` (_`<name>` cannot be a
-+         child of `<parent>`_); `OnlyWhitespace(char)` (un carácter donde un elemento en modo
-+         de espacios en blanco solo admite espacios en blanco); `Unexpected(char)`;
+@ 0 4 0 01ca02245d7f62250802f0fa74d9c900
++     Todo salvo `Attributes` se exporta al paraguas `soundness`, y cada paquete de elección se
++     fusiona con el paquete del mismo nombre del paraguas. A los tipos de nodo se llega como
++     `Html.Element`, `Html.Fragment`, etc.: se desaconseja `import Html.*`, puesto que ocultaría
++     `anticipation.Text` con `Html.Text`.
 
-@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
-+         La `zephyrine.Parse.Format.Position` de un análisis de HTML: `line` y `column` son
-+         `Ordinal`s (así que `line.n1` es el número contado desde 1), y `offset` y `length`
-+         —presentes en un error de extensión conocida, y en toda posición que devuelve
-+         `document.locate`— cuentan chars desde el principio del código fuente. Las líneas y
-+         las columnas cuentan puntos de código, así que un carácter no ASCII ocupa una columna;
-+         las longitudes cuentan chars. La columna que se indica con un error es la del
-+         siguiente carácter por leer.
-+     entry #line   la línea, como `Ordinal`
-+     entry #column   la columna dentro de la línea, como `Ordinal`, contando puntos de código
-+     entry #offset   el desplazamiento en chars desde el principio del código fuente, si se conoce
-+     entry #length   la extensión en chars, si se conoce
-+     entry #describe   `line 2, column 8`, tal como lo indica `Parse.Error`
-+     entry #span   la posición como un `Span` en modo línea
-+   entry .PositionIndex   el registro de posiciones en el código fuente que un `load[Html]` con seguimiento guarda en el documento
-+       Un tipo opaco sobre un array congelado de descriptores, uno por elemento y atributo,
-+       construido tras el análisis recorriendo el árbol terminado: la construcción del árbol
-+       HTML reordena los nodos al inferir ancestros, acoger contenido de tabla mal colocado y
-+       reconstruir elementos de formato, así que las posiciones no se pueden emitir en el
-+       orden del código fuente. Solo se produce bajo `parsing.trackPositions`, se guarda en
-+       `Html.Provenance#positionIndex` y lo lee `document.locate(path)` mediante
-+       `Html.positionable`; no tiene miembros públicos propios. Un elemento que infirió el
-+       analizador empieza en el token que lo provocó y no lleva posiciones de atributos.
-+   entry .Provenance   los metadatos de un `Document[Html]`: el DOM contra el que se analizó y su índice de posiciones
+@ 0 5 0 1aebe885da696ad5066753cd2fd80e62
++   entry .textAttributive   un `Text` es aceptable como valor de cualquier atributo, escrito tal cual
++       `[target] => Text is Attributive to target`: el texto se convierte en el valor del
++       atributo sin cambios, sea cual sea el tipo declarado del atributo. Con él en el ámbito,
++       `src = t"x.jpg"`, `width = t"64"` y `colspan = t"2"` compilan todos; sin él, cada uno
++       necesita un valor del tipo propio del atributo.
 
-@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
-+       Dos `Html.Element` son iguales sea cual sea el orden en que se escribieron sus atributos;
-+       la iteración (`keys`, `iterator`, `each`, `to[List]`, `toMap`) sigue el orden del documento.
-+       Un `Attributes` se inspecciona como `html{class="a", hidden}`, tal como aparecerían los
-+       atributos en una etiqueta de apertura.
+@ 0 4 0 0d73d3ed7a18b26e0d55a3e97634f06b
++ entry .detectables   reconoce contenido como `text/html` por cómo empieza, como un given que se importa por nombre
++   entry .htmlDetectable   `"text/html" is Detectable`: contenido que empieza, en mayúsculas o minúsculas, por `<!doctype html` o `<html`
++       Los espacios en blanco iniciales se saltan. HTML no exige ninguno de los dos comienzos, así
++       que una coincidencia es plausible más que segura.
 
-@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
-+         El tipo opaco sobre un array congelado de claves y valores opcionales intercalados, con
-+         sus constructores, givens y extensiones. Su página bajo el paquete `honeycomb` tiene la
-+         descripción completa.
-+     entry .empty   ningún atributo
-+     entry .inspectable   representa los atributos como `html{class="a", hidden}`
-+     entry .traversable   los pares en orden de documento, así que `attributes.to[List]` no necesita conversión
-+     entry .apply   `Attributes(pairs*)` construye a partir de pares; `attributes(key)` es el valor, o `Unset`
-+         El constructor conserva el orden de los pares; el valor de un par es `Unset` para un
-+         atributo de presencia. La consulta da `Unset` tanto para una clave ausente como para una
-+         presente sin valor; `contains` las distingue.
-+     entry .from   construye a partir de un `Map[Text, Optional[Text]]`, en el orden de iteración del mapa
-+     entry .countable   el given `Countable`: `attributes.size` es el número de atributos, y `attributes.nil` si no hay ninguno
-+     entry .contains   si una clave está presente, con o sin valor
-+     entry .keys   las claves, en orden de documento, como `Iterator`
-+     entry .iterator   los pares `(key, value)`, en orden de documento, como `Iterator`
-+     entry .toMap   los atributos como un `Map[Text, Optional[Text]]` que sigue iterando en orden de documento
-+     entry .removed   los atributos sin una clave; el mismo valor si la clave no está
-+     entry .-   `attributes - key`, igual que `removed`
-+     entry .--   los atributos sin cada una de varias claves
-+     entry .updated   los atributos con una clave fijada a un valor, en su sitio si está presente, añadida al final si no
-+         El valor es `Optional`: `updated(t"disabled", Unset)` fija un atributo de presencia.
-+     entry .++   los atributos fusionados con otros `Attributes` o un `Map`, ganando el lado derecho
-+         Las claves de la izquierda conservan sus posiciones, con los valores de la derecha donde
-+         ambos tienen una clave, y las claves nuevas de la derecha siguen en su orden.
-+     entry .showAttributes   una representación para depuración, `Attributes(class -> a, hidden -> Unset)`, como `String`
+@ 0 1 0 0ef48aa72b0ca80e19ffeea5ca693839
++ entry .equalities   otra manera de comparar dos valores `Html`, un given que se importa por nombre
+
+% 1 1 0 052c9b80bf3825ea0d212e2d2a2c8374
+
+@ 0 3 0 0dbc030323dedbcd058a6e9c87a24d65
++       Sin una importación, dos elementos son iguales sea cual sea el orden en que se escribieron sus
++       atributos, y un fragmento de un solo nodo es igual a ese nodo.
++   entry .representationalHtmlEquality   `Html is Discernible` por representación: los atributos en orden, y un fragmento de un solo nodo distinto del nodo
+
+@ 0 182 0 15351c152210586904eaefdb128e67b9
++   entry .globalAttribute   crea el given de un atributo válido en todos los elementos
++       `globalAttribute["title", Textual]()` construye un `"title" is Attribute of Textual in
++       Whatwg` sin conjunto de elementos y con `global` a true, de modo que `targets` todos los
++       elementos. Los atributos globales de la especificación (`id`, `class`, `style`, `title`,
++       `lang`, `dir`, `hidden`, `tabindex`, `accesskey` y los demás) se definen todos con él.
++   entry .AccessKeys   el marcador de valor de `accesskey`: un conjunto ordenado de nombres de teclas
++   entry .Affirmation   el marcador de valor de `translate`: `yes` o `no`
++   entry .Autocapitalization   el marcador de valor de `autocapitalize`: `off`, `none`, `on`, `sentences`, `words` o `characters`
++   entry .ButtonType   el marcador de valor del `type` de un `<button>`: `submit`, `reset` o `button`
++   entry .Closedby   el marcador de valor del `closedby` de un `<dialog>`: `any`, `closerequest` o `none`
++   entry .Color   el marcador de valor de un color CSS, como el que admite `<link color>`
++   entry .Colorspace   el marcador de valor del `colorspace` de un `<input type="color">`
++   entry .Command   el marcador de valor del `command` de un `<button>`: un nombre de orden predefinido o un `--name` personalizado
++   entry .ContentEditable   el marcador de valor de `contenteditable`: `true`, `false`, `plaintext-only` o vacío
++   entry .Coords   el marcador de valor del `coords` de un `<area>`: una lista de números separados por comas
++   entry .Crossorigin   el marcador de valor de `crossorigin`: `anonymous` o `use-credentials`
++       Solo el marcador; el enum `honeycomb.Crossorigin` tiene los dos valores, pero no tiene
++       `Attributive` propio, así que se pasa como `.show` con `attributives.textAttributive` en
++       el ámbito.
++   entry .CustomElementName   el marcador de valor de `is`: un nombre de elemento personalizado, que contiene un guion
++   entry .Css   el marcador de valor de `style`: declaraciones CSS en línea
++       `Attributive.style` acepta un `Text` para él.
++   entry .CssClassList   el marcador de valor de `class`: nombres de clases CSS separados por espacios
++       Acepta un `Name[CssClass]`, una `List[Name[CssClass]]` o una `ClassList`
++       (`Attributive.cssClass`, `.cssClassList` y `.classList`); una lista vacía omite el
++       atributo por completo.
++   entry .Datetime   el marcador de valor del `datetime` de un `<del>` o un `<ins>`: una fecha, o una fecha y una hora
++   entry .Decimal   el marcador de valor de un atributo de coma flotante: `step`, `min`, `max` y `value` de `<meter>`, `high`, `low`, `optimum`
++       `Attributive.double` acepta un `Double` para él.
++   entry .Decoding   el marcador de valor del `decoding` de un `<img>`: `sync`, `async` o `auto`
++   entry .Dir   el marcador de valor de `dir`: `ltr`, `rtl` o `auto`
++       `HDir` es el enum de sus valores, y lleva su propio `Attributive`, de modo que
++       `Body(dir = HDir.Rtl)` compila sin ninguna otra importación.
++   entry .Enctype   el marcador de valor de `enctype` y `formenctype`: un tipo MIME de codificación de formularios
++   entry .EnterKeyHint   el marcador de valor de `enterkeyhint`: `enter`, `done`, `go`, `next`, `previous`, `search` o `send`
++   entry .FetchPriority   el marcador de valor de `fetchpriority`: `high`, `low` o `auto`
++   entry .HashName   el marcador de valor de `usemap`: una referencia con prefijo `#` al nombre de un `<map>`
++   entry .Hidden   el marcador de valor de `hidden`: presente, o `until-found`
++   entry .HttpEquiv   el marcador de valor del `http-equiv` de un `<meta>`: el nombre de una directiva pragma
++       El enum `Meta.HttpEquiv` tiene las cuatro directivas, que se pasan como `.show`.
++   entry .Id   el marcador de valor de `id`, y de los atributos que nombran un elemento por su id
++       `for`, `form`, `list`, `commandfor` y `popovertarget` admiten todos un `Id`.
++       `Attributive.domId` acepta un `Name[DomId]` para él.
++   entry .Ids   el marcador de valor de una lista de ids separados por espacios: `headers`, `itemref`, el `for` de un `<output>`
++       `Attributive.domIds` acepta una `List[Name[DomId]]`, y omite el atributo cuando la lista
++       está vacía.
++   entry .ImageSizes   el marcador de valor del `imagesizes` de un `<link>`: una lista de tamaños de origen para una imagen precargada
++   entry .ImageSrcSet   el marcador de valor del `imagesrcset` de un `<link>`: un srcset para una imagen precargada
++   entry .InputMode   el marcador de valor de `inputmode`: `none`, `text`, `tel`, `url`, `email`, `numeric`, `decimal` o `search`
++   entry .InputType   el marcador de valor del `type` de un `<input>`
++       El objeto `#Input` ofrece cada tipo como etiqueta predefinida (`Input.Email`,
++       `Input.Checkbox`, …), así que el atributo rara vez se escribe directamente.
++   entry .InputValue   el marcador de valor del `value` de un `<input>`, cuya forma depende del tipo de la entrada
++   entry .Integral   el marcador de valor de un atributo entero con signo: `tabindex`, `start`, el `value` de un `<li>`
++       `Attributive.int` acepta un `Int` para él.
++   entry .ItemProp   el marcador de valor de `itemprop`: nombres de propiedades de microdatos
++   entry .Kind   el marcador de valor del `kind` de un `<track>`: `subtitles`, `captions`, `descriptions`, `chapters` o `metadata`
++       El objeto `#Track` ofrece cada clase como etiqueta predefinida; su enum `Kind` tiene los valores.
++   entry .Language   el marcador de valor de `lang`, `hreflang` y `srclang`: una etiqueta de idioma BCP 47
++   entry .Laziness   el marcador de valor de `loading`: `lazy` o `eager`
++   entry .MediaQueryList   el marcador de valor de `media`: una lista de consultas de medios CSS
++   entry .Method   el marcador de valor de `method` y `formmethod`: `get`, `post` o `dialog`
++       El enum `Form.Method` tiene los tres valores, que se pasan como `.show`.
++   entry .Minmax   el marcador de valor del `min` y el `max` de un `<input>`, cuya forma depende del tipo de la entrada
++   entry .MimeList   el marcador de valor de `accept`: una lista de tipos MIME y extensiones separados por comas
++   entry .Mime   el marcador de valor de un único tipo MIME: `type` en `<a>`, `<link>`, `<embed>`, `<object>` y `<source>`
++   entry .Name   el marcador de valor de `name`: el nombre de un control de formulario, un formulario, un mapa, un meta o un slot
++   entry .OlType   el marcador de valor del `type` de un `<ol>`: `1`, `a`, `A`, `i` o `I`
++   entry .Openness   el marcador de valor del `shadowrootmode` de un `<template>`: `open` o `closed`
++   entry .PermissionsPolicy   el marcador de valor del `allow` de un `<iframe>`: una política de permisos
++   entry .Popover   el marcador de valor de `popover`: `auto`, `manual` o `hint`
++   entry .PopoverAction   el marcador de valor de `popovertargetaction`: `toggle`, `show` o `hide`
++   entry .PositiveInt   el marcador de valor de un atributo entero no negativo: `width`, `height`, `rows`, `cols`, `colspan`, `span`, `size`, …
++       `Attributive.posInt` acepta un `Int` para él; no se comprueba el signo del valor.
++   entry .Presence   el marcador de valor de un atributo booleano: presente o ausente, sin valor
++       `disabled`, `checked`, la forma simple de `hidden`, `required`, `autofocus`, `controls`,
++       `open` y cualquier otro atributo cuya presencia es su significado. `Attributive.boolean`
++       acepta un `Boolean`: `true` escribe el atributo sin valor (`<input disabled>`) y `false`
++       lo omite.
++   entry .Preload   el marcador de valor de `preload`: `none`, `metadata` o `auto`
++       El enum `honeycomb.Preload` tiene los valores, que se pasan como `.show`.
++   entry .ReferrerPolicy   el marcador de valor de `referrerpolicy`: el nombre de una política de referente
++   entry .Regex   el marcador de valor del `pattern` de un `<input>`: una expresión regular de JavaScript
++   entry .Sandbox   el marcador de valor del `sandbox` de un `<iframe>`: tokens `allow-…` separados por espacios
++       El enum `Iframe.Sandbox` tiene los tokens, que se pasan como `.show`.
++   entry .ScriptType   el marcador de valor del `type` de un `<script>`: `module`, `importmap`, un tipo MIME o un tipo de bloque de datos
++   entry .Scripting   el marcador de valor de un atributo manejador de eventos, que admite un script en lugar de texto
++       Sin `textAttributive` no existe ningún `Attributive` para `Text` en este caso: un manejador se
++       suministra como un valor de scripting con tipo, como una expresión de DOM foráneo de querencia, para
++       la que la biblioteca de scripting proporciona el `Attributive to Whatwg.Scripting`. El vocabulario
++       de WHATWG no declara por sí mismo ningún given de atributo `on…`; `Html4Transitional`, sí.
++   entry .Shape   el marcador de valor del `shape` de un `<area>`: `circle`, `default`, `poly` o `rect`
++   entry .Sizes   el marcador de valor del `sizes` de un `<link rel="icon">`: `any` o tokens `WxH`
++   entry .Softness   el marcador de valor del `wrap` de un `<textarea>`: `soft` o `hard`
++       El enum `Textarea.Wrap` tiene los dos valores, que se pasan como `.show`.
++   entry .SourceSizeList   el marcador de valor del `sizes` de un `<img>` o un `<source>`
++   entry .Srcdoc   el marcador de valor del `srcdoc` de un `<iframe>`: un documento HTML completo, como texto
++   entry .SrcSet   el marcador de valor de `srcset`: fuentes de imagen candidatas con sus descriptores
++   entry .Switch   el marcador de valor de `autocomplete`: `on` u `off`
++       `Attributive.switch` acepta un `Boolean`, escrito como `on` u `off`; el enum
++       `honeycomb.Autocomplete` tiene los mismos dos valores.
++   entry .Target   el marcador de valor de `target` y `formtarget`: el nombre o la palabra clave de un contexto de navegación
++       El enum `honeycomb.Target` tiene `_self`, `_blank`, `_parent`, `_top` y un contexto con
++       nombre, que se pasan como `.show`.
++   entry .Temporal   el marcador de valor del `datetime` de un `<time>`: cualquiera de las formas de fecha, hora y duración de la especificación
++   entry .Textual   el marcador de valor de un atributo que admite cualquier texto
++       `alt`, `title`, `placeholder`, `content`, `label`, `slot`, `nonce`, `integrity` y los
++       demás. `Attributive.textTextual` y `.stringTextual` aceptan un `Text` o un `String` para
++       él, sin ninguna importación; el given de elección `attributives.textAttributive` extiende
++       la misma aceptación a todos los demás marcadores.
++   entry .ThScope   el marcador de valor del `scope` de un `<th>`: `row`, `col`, `rowgroup` o `colgroup`
++   entry .Tokens   el marcador de valor de una lista de tokens separados por espacios: `rel`, `blocking`
++       El enum `honeycomb.Rel` tiene los tipos de enlace, que se pasan como `.show`.
++   entry .Truth   el marcador de valor de un atributo que se escribe `true` o `false`: `draggable`, `spellcheck`, `writingsuggestions`
++       `Attributive.truth` acepta un `Boolean`, escrito como la palabra `true` o `false`, a
++       diferencia de un atributo `Presence`, que se escribe o se omite.
++   entry .Upto8   el marcador de valor de `headingoffset`: un entero de 0 a 8
++   entry .Url   el marcador de valor de un atributo cuyo valor es una URL: `href`, `src`, `action`, `cite`, `poster`, `data`, `itemid`, …
++       `Attributive.url` acepta cualquier valor que sea `Abstractable across Urls to Text` —una
++       `HttpUrl`, o cualquier URL con tipo— y un `Text` en cuanto
++       `attributives.textAttributive` está en el ámbito.
++   entry .Urls   el marcador de valor de una lista de URL separadas por espacios: `ping`, `itemtype`
++   entry .Utf8   el marcador de valor de `charset` y `accept-charset`, cuyo único valor válido es `utf-8`
++   entry .abbr   `abbr` en `<th>`: un encabezado abreviado, como `Textual`
++   entry .accept   `accept` en `<input>`: los tipos de fichero aceptados, como `MimeList`
++   entry .acceptCharset   `accept-charset` en `<form>`: la codificación aceptada por el formulario, como `Utf8`
++       El given se llama `acceptCharset`; el atributo que registra es `accept-charset`.
++   entry .accesskey   `accesskey` en todos los elementos: nombres de atajos de teclado, como `AccessKeys`
++   entry .action   `action` en `<form>`: la URL a la que se envía el formulario, como `Url`
++   entry .allow   `allow` en `<iframe>`: la política de permisos del marco, como `PermissionsPolicy`
++   entry .allowfullscreen   `allowfullscreen` en `<iframe>`: un `Presence`
++   entry .alpha   `alpha` en `<input>`: si una entrada de color tiene canal alfa, como `Presence`
++   entry .alt   `alt` en `<area>`, `<img>` y `<input>`: texto alternativo, como `Textual`
++   entry .as   `as` en `<link>`: el tipo de destino de una precarga, como `Textual`
++   entry .async   `async` en `<script>`: un `Presence`
++   entry .autocapitalize   `autocapitalize` en todos los elementos, como `Autocapitalization`
++   entry .autocomplete   `autocomplete` en `<form>`: `on` u `off`, como `Switch`
++   entry .autocomplete2   `autocomplete` en `<input>`, `<select>` y `<textarea>`, como `Switch`
++   entry .autocorrect   `autocorrect` en todos los elementos, como `Textual`
++   entry .autofocus   `autofocus` en todos los elementos: un `Presence`
++   entry .autoplay   `autoplay` en `<audio>` y `<video>`: un `Presence`
++   entry .blocking   `blocking` en `<link>`, `<script>` y `<style>`: tokens que bloquean el renderizado, como `Tokens`
++   entry .charset   `charset` en `<meta>`: la codificación del documento, como `Utf8`
++   entry .checked   `checked` en `<input>`: un `Presence`
++   entry .cite   `cite` en `<blockquote>`, `<del>`, `<ins>` y `<q>`: la URL de la fuente, como `Url`
++   entry .class   `class` en todos los elementos: nombres de clases CSS, como `CssClassList`
++       Se escribe como `` `class` = … `` porque `class` es una palabra clave; la forma habitual
++       es `Tag.name(children)` (`Div.panel(…)`), que permite una `Attribution` en el ámbito.
++   entry .closedby   `closedby` en `<dialog>`, como `Closedby`
++   entry .color   `color` en `<link>`: el color de un icono de máscara, como `Color`
++   entry .colorspace   `colorspace` en `<input>`, como `Colorspace`
++   entry .cols   `cols` en `<textarea>`: la anchura visible en caracteres, como `PositiveInt`
++   entry .colspan   `colspan` en `<td>` y `<th>`, como `PositiveInt`
++   entry .command   `command` en `<button>`: la orden que se invoca, como `Command`
++   entry .commandfor   `commandfor` en `<button>`: el id del elemento de destino, como `Id`
++   entry .content   `content` en `<meta>`: el valor de los metadatos, como `Textual`
++   entry .contenteditable   `contenteditable` en todos los elementos, como `ContentEditable`
++   entry .controls   `controls` en `<audio>` y `<video>`: un `Presence`
++   entry .coords   `coords` en `<area>`, como `Coords`
++   entry .crossorigin   `crossorigin` en `<audio>`, `<img>`, `<link>`, `<script>` y `<video>`, como `Crossorigin`
++   entry .data   `data` en `<object>`: la URL del recurso, como `Url`
++   entry .datetime   `datetime` en `<del>` e `<ins>`: cuándo se hizo el cambio, como `Datetime`
++   entry .datetime2   `datetime` en `<time>`: la forma legible por máquina, como `Temporal`
++   entry .decoding   `decoding` en `<img>`, como `Decoding`
++   entry .default   `default` en `<track>`: un `Presence`
++   entry .defer   `defer` en `<script>`: un `Presence`
++   entry .dir   `dir` en todos los elementos: la dirección del texto, como `Dir`
++       `Body(dir = HDir.Rtl)` compila sin importación, mediante `HDir.attributive`.
++   entry .dirname   `dirname` en `<input>` y `<textarea>`: el nombre del campo para la dirección, como `Textual`
++   entry .disabled   `disabled` en `<button>`, `<input>`, `<optgroup>`, `<option>`, `<select>` y `<textarea>`: un `Presence`
++   entry .disabled2   `disabled` en `<fieldset>`: un `Presence`
++   entry .disabled3   `disabled` en `<link>`: un `Presence`
++   entry .download4   `download` en `<a>` y `<area>`: el nombre de fichero sugerido, como `Textual`
++   entry .draggable   `draggable` en todos los elementos: `true` o `false`, como `Truth`
++   entry .enctype   `enctype` en `<form>`, como `Enctype`
++   entry .enterkeyhint   `enterkeyhint` en todos los elementos, como `EnterKeyHint`
++   entry .fetchpriority   `fetchpriority` en `<img>`, `<link>` y `<script>`, como `FetchPriority`
++   entry .for   `for` en `<label>`: el id del control rotulado, como `Id`
++       Se escribe como `` `for` = … `` porque `for` es una palabra clave.
++   entry .for2   `for` en `<output>`: los ids de los controles que contribuyen, como `Ids`
++   entry .form   `form` en un control de formulario: el id del formulario al que pertenece, como `Id`
++       En `<button>`, `<fieldset>`, `<input>`, `<object>`, `<output>`, `<select>` y
 
 @ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
 +     entry .Capture   los valores del atributo `capture` de un `<input type="file">`: `Environment` o `User`
@@ -120,3 +230,61 @@ jiku 2 language
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a
 +       entry .showable   representa un valor con su nombre en minúsculas
+
+@ 0 8 0 131bddd0446b8a50180d181d8aa4b9fa
++       Sus marcadores de valor de atributo son los de `Whatwg` (`Textual`, `Url`, `Presence`,
++       `Color`, …), reexportados como alias, de modo que se aplican los mismos givens `Attributive`:
++       un `Boolean` para `checked`, un `Int` para `colspan`, un `Text` para cualquier cosa con
++       `attributives.textAttributive`. Los marcadores propios del dialecto (`Align`, `Charset`,
++       `Clear`, `Frame`, `Rules`, `Scope`, `Size`, `Valign`, `Valuetype`, `Wrap`) son alias de
++       `Whatwg.Textual`. Los atributos de eventos intrínsecos (`onclick`, `onload`, …) tienen el tipo
++       `of Script`, un alias de `Whatwg.Scripting`, así que un manejador debe ser un valor de
++       scripting tipado y no texto, a menos que se importe `textAttributive`.
+
+@ 0 46 0 0609bc8385d0c58c0bd4ddb4b5710d82
++   entry .Align   el marcador de valor de `align`: `left`, `center`, `right` o `justify`; se acepta cualquier texto
++   entry .Charset   el marcador de valor de `charset` y `accept-charset`: el nombre de una codificación de caracteres; se acepta cualquier texto
++   entry .Clear   el marcador de valor del `clear` de un `<br>`: `left`, `right`, `all` o `none`; se acepta cualquier texto
++   entry .Frame   el marcador de valor del `frame` de una `<table>`: qué lados del borde se dibujan; se acepta cualquier texto
++   entry .Rules   el marcador de valor del `rules` de una `<table>`: qué bordes interiores se dibujan; se acepta cualquier texto
++   entry .Scope   el marcador de valor del `scope` de una celda: `row`, `col`, `rowgroup` o `colgroup`; se acepta cualquier texto
++   entry .Script   el marcador de valor de un manejador de eventos intrínseco: `Whatwg.Scripting`, que el texto simple no satisface
++       Sin `textAttributive`, `onclick = t"…"` no compila: un manejador es un valor de scripting tipado
++       para el que una biblioteca de scripting proporciona el `Attributive to Whatwg.Scripting`.
++   entry .Size   el marcador de valor del `size` de un `<font>`, un `<basefont>` o un `<hr>`; se acepta cualquier texto
++   entry .Valign   el marcador de valor de `valign`: `top`, `middle`, `bottom` o `baseline`; se acepta cualquier texto
++   entry .Valuetype   el marcador de valor del `valuetype` de un `<param>`: `data`, `ref` u `object`; se acepta cualquier texto
++   entry .Wrap   el marcador de valor del `wrap` de un `<textarea>`; se acepta cualquier texto
++   entry .id   `id` en todos los elementos, como `Id`
++   entry .class   `class` en todos los elementos, como `CssClassList`
++   entry .style   `style` en todos los elementos, como `Css`
++   entry .title   `title` en todos los elementos, como `Textual`
++   entry .lang   `lang` en todos los elementos, como `Language`
++   entry .dir   `dir` en todos los elementos, como `Dir`
++   entry .onclick   `onclick` en todos los elementos, como `Script`
++   entry .ondblclick   `ondblclick` en todos los elementos, como `Script`
++   entry .onmousedown   `onmousedown` en todos los elementos, como `Script`
++   entry .onmouseup   `onmouseup` en todos los elementos, como `Script`
++   entry .onmouseover   `onmouseover` en todos los elementos, como `Script`
++   entry .onmousemove   `onmousemove` en todos los elementos, como `Script`
++   entry .onmouseout   `onmouseout` en todos los elementos, como `Script`
++   entry .onkeypress   `onkeypress` en todos los elementos, como `Script`
++   entry .onkeydown   `onkeydown` en todos los elementos, como `Script`
++   entry .onkeyup   `onkeyup` en todos los elementos, como `Script`
++   entry .onload   `onload` en `<body>` y `<frameset>`, como `Script`
++   entry .onunload   `onunload` en `<body>` y `<frameset>`, como `Script`
++   entry .onfocus   `onfocus` en `<a>`, `<area>`, `<label>`, `<input>`, `<select>`, `<textarea>` y `<button>`, como `Script`
++   entry .onblur   `onblur` en `<a>`, `<area>`, `<label>`, `<input>`, `<select>`, `<textarea>` y `<button>`, como `Script`
++   entry .onsubmit   `onsubmit` en `<form>`, como `Script`
++   entry .onreset   `onreset` en `<form>`, como `Script`
++   entry .onchange   `onchange` en `<input>`, `<select>` y `<textarea>`, como `Script`
++   entry .onselect   `onselect` en `<input>` y `<textarea>`, como `Script`
++   entry .href   `href` en `<a>`, `<area>`, `<base>` y `<link>`, como `Url`
++   entry .src   `src` en `<img>`, `<input>`, `<script>` e `<iframe>`, como `Url`
++   entry .alt   `alt` en `<applet>`, `<area>`, `<img>` e `<input>`, como `Textual`
++   entry .type   `type` en `<a>`, `<link>`, `<object>`, `<param>`, `<script>`, `<style>`, `<input>` y `<button>`, como `Mime`
++       Se escribe `` `type` = … `` porque `type` es una palabra clave; el tipo de un `<input>`
++       suele elegirse más bien mediante los preajustes de `#Input`.
++   entry .typeOl   `type` en `<ol>`, `<ul>` y `<li>`: el estilo del marcador de lista, como `OlType`
++   entry .name   `name` en `<a>`, `<applet>`, `<button>`, `<form>`, `<iframe>`, `<img>`, `<input>`, `<map>`, `<meta>`, `<object>`, `<param>`, `<select>` y `<textarea>`
++       De tipo `Name`. Un `<a name=…>` es el ancla de HTML 4, que el Living Standard sustituyó por

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0a47f338b9bf8a3b1e5e6e0cd03f3862
++ Dokumen yang cacat memunculkan `Parse.Error`. Posisinya adalah sebuah rentang, bukan nomor baris:
++  offset dan panjang teks yang bermasalah. Karena itu, sebuah alat dapat menggarisbawahi
++ dengan tepat tag penutup yang tidak cocok atau atribut yang tidak diakhiri, bukan seluruh baris.

@@ -64,8 +64,12 @@ detail
     - `recoveries` — `permissiveRecovery`, which selects the recovering parser.
     - `construables` — `htmlConstruable`, which construes a `text/html` body as a
       `Document[Html]`.
+    - `detectables` — `htmlDetectable`, which recognizes a `text/html` document by how it
+      opens.
+    - `equalities` — `representationalHtmlEquality`, which compares two values as they are
+      represented.
 
-    Everything is exported to the `soundness` umbrella, and each choice package merges with
+    Everything but `Attributes` is exported to the `soundness` umbrella, and each choice package merges with
     the umbrella's package of the same name. The node types are reached as `Html.Element`,
     `Html.Fragment` and so on: `import Html.*` is discouraged, since it would shadow
     `anticipation.Text` with `Html.Text`.
@@ -855,7 +859,7 @@ entry .attributives   `Attributive` givens which widen what an attribute accepts
   entry .textAttributive   a `Text` is acceptable as the value of any attribute, written as it is
       `[target] => Text is Attributive to target`: the text becomes the attribute's value
       unchanged, whatever the attribute's declared type. With it in scope, `src = t"x.jpg"`,
-      `width = t"64"` and `onclick = t"…"` all compile; without it, each needs a value of the
+      `width = t"64"` and `colspan = t"2"` all compile; without it, each needs a value of the
       attribute's own type.
 
       ```scala
@@ -925,6 +929,17 @@ entry .construables   construes a `text/html` body as a `Document[Html]`, as a g
       `Document[Html]`; it is imported by name, and the document is then parsed through the
       `Dom` and `Html.Loadable` given in scope.
   entry .htmlConstruable   `"text/html" is Construable to Document[Html]`
+
+entry .detectables   recognizes content as `text/html` by how it opens, as a given to import by name
+  entry .htmlDetectable   `"text/html" is Detectable`: content which opens, in any case, with `<!doctype html` or `<html`
+      Leading whitespace is skipped. Neither opening is required of HTML, so a match is
+      plausible rather than certain.
+
+entry .equalities   another way to compare two `Html` values, a given to import by name
+  detail
+      Without an import two elements are equal whatever order their attributes were written
+      in, and a fragment of one node equals that node.
+  entry .representationalHtmlEquality   `Html is Discernible` by representation: attributes in order, and a fragment of one node distinct from the node
 
 entry .internal   the macros behind `h"…"`, tag application and `ClassList`, and the home of `Attributes`
   hidden
@@ -1160,7 +1175,7 @@ entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and 
       The `Iframe.Sandbox` enum has the tokens, passed as `.show`.
   entry .ScriptType   the value marker of a `<script>`'s `type`: `module`, `importmap`, a MIME type, or a data block type
   entry .Scripting   the value marker of an event-handler attribute, which takes a script rather than text
-      No `Attributive` for `Text` exists for it, deliberately: a handler is supplied as a
+      No `Attributive` for `Text` exists for it without `textAttributive`: a handler is supplied as a
       typed scripting value, such as a querencia foreign DOM expression, for which the
       scripting library provides the `Attributive to Whatwg.Scripting`. The WHATWG vocabulary
       declares no `on…` attribute givens itself; `Html4Transitional` does.
@@ -1844,7 +1859,7 @@ entry .Html4Transitional   the HTML 4.01 Transitional dialect: its tags as a `Do
       `Clear`, `Frame`, `Rules`, `Scope`, `Size`, `Valign`, `Valuetype`, `Wrap`) are
       aliases of `Whatwg.Textual`. The intrinsic event attributes (`onclick`, `onload`, …)
       are typed `of Script`, an alias of `Whatwg.Scripting`, so a handler must be a typed
-      scripting value rather than text.
+      scripting value rather than text, unless `textAttributive` is imported.
 
       An attribute of this dialect is an `Attribute in Html4Transitional`, distinct from
       the WHATWG one, so a tag of one vocabulary never takes the other's attributes. The
@@ -1892,7 +1907,7 @@ entry .Html4Transitional   the HTML 4.01 Transitional dialect: its tags as a `Do
   entry .Rules   the value marker of a `<table>`'s `rules`: which inner borders to draw; any text is accepted
   entry .Scope   the value marker of a cell's `scope`: `row`, `col`, `rowgroup` or `colgroup`; any text is accepted
   entry .Script   the value marker of an intrinsic event handler: `Whatwg.Scripting`, which plain text does not satisfy
-      `onclick = t"…"` does not compile, deliberately: a handler is a typed scripting value
+      Without `textAttributive`, `onclick = t"…"` does not compile: a handler is a typed scripting value
       for which a scripting library supplies the `Attributive to Whatwg.Scripting`.
   entry .Size   the value marker of a `<font>`, `<basefont>` or `<hr>`'s `size`; any text is accepted
   entry .Valign   the value marker of `valign`: `top`, `middle`, `bottom` or `baseline`; any text is accepted

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 9 0 1e166b07c82aec1c025eb0f37427d165
++ column  Écrit à la main
++ column  À utiliser à la place
++ row  `x.toString.tt`, un auxiliaire `render(x): Text` ou `name(x): Text`  `x.show` (`Showable`), ou `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  `.tt` au site d'appel
++ row  `text.s.replace(…).nn.tt`, tout aller-retour `.s … .tt`  une opération sur `Text` de gossamer, ou en ajouter une
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`, ou `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` avec un `Codepage` dans la portée
++ row  un `toList`/`toMap` écrit à la main sur un conteneur  une instance de `Convertible`, puis `.to[List]`/`.to[Map]`
++ row  un `match` qui associe chaque constructeur d'une énumération à un constructeur d'une autre  `Enumerable`/`Extractable`, ou une méthode sur le type source
+
+@ 0 4 0 0ecccc65bc2502cc0ca15b334c25eb61
++ Le modèle est non déterministe. Le recensement est un classement à partir duquel travailler, et
++ non un compte à défendre ; les booléens sont enregistrés pour qu'un score surprenant puisse être
++ vérifié par rapport au code, et un jugement est conservé d'après le condensé de la définition, de
++ sorte qu'une nouvelle exécution n'interroge le modèle que sur les définitions qui ont changé — ou
++ sur toutes, une fois, après un changement de la grille.

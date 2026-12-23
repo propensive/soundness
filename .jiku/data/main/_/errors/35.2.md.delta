@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0f5df9dd2dc7fdf31eff20c8fe3939db
++ Raised at compiletime by Hieroglyph's `enc"…"` macro when the

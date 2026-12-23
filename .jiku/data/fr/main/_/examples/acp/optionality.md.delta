@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1f71888223dc85b00f2af207b5cfd725
++   label La requête est annulée là où l'option n'était pas proposée
++   highlight lay(Acp.Cancelled)  la réponse quand aucune option de ce type n'existe
++   highlight Acp.Selected(option.optionId)  et quand il en existe une

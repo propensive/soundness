@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 3 0 1380e80237e4e13a004857d19b2afb77
++ Bir tür, eksik olduğunda ne yapılması gerektiğini kendisi söyleyebilir. Companion nesnesindeki
++ bir `Solvable` örneği öneriyi tutar ve kanca, tür ister aranan tür ister bir adayın
++ gerektirdiği tür olsun, iletisine onunla başlar:
+
+% 2 1 0 1e9f4725ce46e58406a759a27f3393e7
+
+% 0 1 0 178ee95ccdcb0efd17a2873cab700ba6
+
+% 0 1 0 07d20663f0b8bb1908ec8c14aabf82be
+
+% 0 1 0 1a4e8de1d5755c3b1bd58dfb2a328692
+
+% 0 1 0 063c0351764d58d21caa23063d59ec07
+
+% 1 1 0 09851fdddca463761436442f1393dc69
+
+@ 0 4 0 08cbedea3d72f81b05b62954cee974fe
++ Örnek yalnızca bir arama başarısız olduğunda okunur ve hiçbir aramada aday değildir. Öneri
++ kod derlenirken bilinmelidir; bu yüzden given `transparent inline`'dır. Sabitlerden ve bir
++ türün adını veren `Solvable.name`'den bir araya getirilebilir; böylece bir `Verse[metre]`
++ için öneri, eksik olan vezni adlandırabilir.

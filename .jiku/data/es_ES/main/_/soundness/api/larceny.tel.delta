@@ -1,101 +1,15 @@
 jiku 2 language
 
-@ 0 6 0 0f690672c90e2e350e0e72f8b5dbd793
-+     _Larceny_ hace que el fallo de compilación pueda probarse. El código envuelto en
-+     `demilitarize` se compila por separado, y los errores y advertencias que caen dentro de él se
-+     entregan al programa como una `List[Subcompiler.Diagnostic]` en lugar de hacer fallar la compilación.
-+     Una prueba puede entonces afirmar que un literal no válido, una suma con la divisa equivocada o
-+     una relación no declarada realmente no compila: donde los invariantes viven en los tipos, la
-+     imposibilidad es la funcionalidad, y así es como se prueba.
-
-% 1 1 0 069eb2e239cbafe504b32f588e0cc286
-
-@ 0 7 0 049b286f48b6301a1a2332d14a5cc8b8
-+     La biblioteca es un plugin del compilador, y `demilitarize` no hace nada sin él: el plugin
-+     debe activarse en toda compilación cuyos ficheros fuente lo usen, pasando su jar al compilador
-+     como `-Xplugin:<path to the larceny plugin jar>` (el `plugin.properties` del jar nombra
-+     `larceny.LarcenyPlugin`). El plugin se publica como un artefacto independiente en lugar de en
-+     una agrupación de Soundness, porque un jar de `-Xplugin` debe declarar exactamente un plugin;
-+     también debe estar en el classpath de compilación, ya que `demilitarize` y `Subcompiler.Diagnostic` son
-+     símbolos corrientes. Los propios módulos de prueba de Soundness añaden ambas cosas.
-
-@ 0 10 0 1442b17ae31edbb006fef5640bd210f8
-+     El plugin se ejecuta después del análisis sintáctico y antes del tipado. Para cada unidad de
-+     compilación que contiene un bloque `demilitarize`, vuelve a compilar el mismo fichero fuente en
-+     una subcompilación, con el mismo classpath y los mismos ajustes del lenguaje, preludio
-+     (`-Yimports`, `-Yno-predef`), `-Ycc-new`, características `-Z`, `-preview`, opciones de
-+     advertencia (`-deprecation`, `-feature`, `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`) y demás
-+     plugins, pero sin él mismo. Los diagnósticos cuyo punto cae dentro de cada bloque se capturan y
-+     se sustituyen, en la compilación principal, por código que construye los valores
-+     `Subcompiler.Diagnostic` correspondientes; el tipado solo ve entonces esas construcciones, así que la
-+     compilación tiene éxito siempre que no haya nada incorrecto fuera de un bloque `demilitarize`.
-+     `-Werror` no se propaga a propósito, de modo que las advertencias se capturan como
-+     advertencias.
-
-@ 0 3 0 03a3795ef7632c5a0f30462ea7047b29
+@ 0 3 0 0d876bc48f92ffa6075875d28c769e78
 +     La biblioteca es el conjunto de fuentes `larceny.plugin`, solo para la JVM, que depende del
-+     compilador de Scala y de nada de Soundness. `Subcompiler` y `demilitarize` se exportan al
-+     paraguas `soundness`.
++     compilador de Scala y, de Soundness, solo del preludio `proscenium`. `Subcompiler`,
++     `demilitarize`, `procrastinate` y las dos clases del plugin se exportan al paraguas `soundness`.
 
-% 0 1 0 0b55163e95ae438f1a3ca4f2defdd772
-
-@ 0 5 0 17a9f7939260c2f6148a16a987551332
-+ entry .demilitarize   compila un bloque por separado y devuelve sus errores y advertencias de compilación como valores
-+     El plugin larceny reescribe `demilitarize(code)`, antes del tipado, en la
-+     `List[Subcompiler.Diagnostic]` de todos los diagnósticos cuyo punto está dentro de `code`, en el orden en
-+     que los notificó el compilador. El código que compila limpiamente da una lista vacía. El bloque
-+     en sí nunca se tipa en la compilación principal, así que puede contener cualquier cosa que se
-+     pueda analizar.
-
-% 1 1 0 02e1f56fd1a86b38093ae380033b91fe
-
-@ 0 8 0 1bc49df4610e92ea11b60a03bd0693f3
-+       No es para uso directo. Una fase llamada `errorcap`, que se ejecuta después de `parser` y
-+       antes de `typer`, que recoge las regiones de todos los bloques `demilitarize` de una unidad,
-+       ejecuta el `Subcompiler` sobre el código fuente de la unidad y reescribe cada bloque en la
-+       construcción de sus `Subcompiler.Diagnostic` capturados.
-+   entry .isLarceny   si una ruta de `-Xplugin` (jar o directorio) es el propio plugin larceny
-+       Se lee del `plugin.properties` de la ruta; es como el plugin se mantiene fuera de sus propias
-+       subcompilaciones, que de otro modo serían recursivas.
-+   entry #phaseName   el nombre de la fase, `errorcap`
-
-@ 0 1 0 0bfa71df05ad5a2310231cf67eabd928
-+ entry .Subcompiler   la subcompilación que compila un código fuente, y los diagnósticos que recoge
-
-@ 0 6 0 1a80a7afc5d3669c1c8dec2ee0dfee69
-+       Contiene `Diagnostic`, el valor que devuelve `demilitarize` por cada diagnóstico
-+       capturado. El resto no es para uso directo: `.compile` compila un código fuente con un
-+       compilador nuevo, recogiendo cada diagnóstico como un `Diagnostic`; si se le dan
-+       regiones, deja en blanco cada una que contiene un error y vuelve a compilar hasta que no
-+       aparecen errores nuevos, de modo que el error de un bloque no pueda ocultar los
-+       diagnósticos de otro.
-+   entry .Diagnostic   un diagnóstico capturado por `demilitarize`: su motivo, su mensaje, su posición y su gravedad
-
-@ 2 5 0 1e27b546d9305f1703cabafe7a72cd72
-+         Una case class que describe un único error, advertencia o mensaje informativo del
-+         compilador procedente de un bloque `demilitarize`. `#reason` es el propio identificador
-+         de mensaje del compilador, como un `Diagnostic.Reason`, que es lo más robusto sobre lo
-+         que hacer aserciones; `#message` es su texto completo; `#focus` es el texto fuente que
-+         abarca el diagnóstico; y `#importance` dice si es un error, una advertencia o
-+         información.
-
-% 8 1 0 056621ad569363d100b68447b5322d3c
-
-% 9 1 0 1f596b2a402b07051e0f6f864ba2faf7
-
-% 10 1 0 169181bf272231a81329f1eefab1d25f
-
-% 11 1 0 1cd0f3f3479b1bea06a101518ce91ee5
-
-% 13 1 0 1843b47299d0ebb8003ffee9d71326c1
-
-% 14 1 0 136558b0aac610600ce29261fbb71221
-
-% 16 1 0 0b0bda972c2344510dcff6685740f8b5
-
-% 17 1 0 02ce87dd7ccecd9c0c307bf0ab18874f
-
-% 18 1 0 1071eb53657be8600461026d7eeb88b5
+@ 0 4 0 0bacf9026ae27458116e675682751583
++ entry .procrastinate   aplaza al tiempo de ejecución la compilación de un bloque de código fuente, mediante el `Subcompiler`
++     El plugin reescribe `procrastinate(code)` en una llamada a `Subcompiler` que lleva el texto
++     fuente del bloque y el classpath, de modo que el código se compila cuando se ejecuta el
++     programa y no cuando se construye. Sin el plugin, devuelve su argumento.
 
 @ 19 0 0 1071eb53657be8600461026d7eeb88b5
 +           . map(_.message)
@@ -103,67 +17,14 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-% 21 1 0 0feb42fe85f8db02122e804f769db021
-
-@ 23 4 0 0d8183719f828c5b08152e5cbfacf99c
-+         Las posiciones se toman del código fuente del usuario incluso para un diagnóstico que
-+         surge dentro de una expansión inline o de macro: el plugin toma la posición más estrecha
-+         de la unidad de compilación que está dentro del punto de llamada, así que `#focus` es,
-+         por ejemplo, la inserción incorrecta en un interpolador y no el literal entero.
-
-% 27 1 0 0321dbb7af29b6bc0db4ed74f021c3bf
-
-% 28 1 0 111df1a787302934069e0da6ec39cd09
-
-@ 29 5 0 0a2a6214d92a32360a5527826caf3db3
-+     entry .apply   un `Diagnostic` a partir de un ordinal de motivo, un mensaje, un foco, un inicio, un desplazamiento y un nivel de gravedad
-+         La forma que genera el plugin. Un ordinal más reciente de los que conoce `Subcompiler.Diagnostic.Reason`
-+         pasa a ser `NoExplanation`, y un nivel fuera del rango conocido un `Error`, de modo que un
-+         diagnóstico de un compilador más reciente se sigue capturando en lugar de descartarse en silencio.
-+     entry .Importance   la gravedad de un diagnóstico capturado: `Info`, `Warning` o `Error`
-
-% 34 1 0 1fc10daf7dbff3140f254db7aac0a980
-
-@ 35 5 0 08d8f1beddd3c7220b73f7cdfe3d58fa
-+           Un enum cuyos casos reflejan los niveles de diagnóstico del compilador de Scala y se llaman
-+           igual que los de `anthology.Compiler.Importance`. Se repite aquí porque el plugin no depende
-+           de nada de Soundness.
+@ 0 5 0 0d80958c3d33bcfc1d6b8118ae08da45
++           Un enum cuyos casos reflejan los niveles de diagnóstico del compilador de Scala y se
++           llaman igual que los de `anthology.Compiler.Importance`. Se repite aquí porque el plugin
++           no depende de nada de Soundness por encima del preludio `proscenium`.
 +       entry .apply   la importancia correspondiente a un nivel de diagnóstico del compilador, tratando un nivel desconocido como `Error`
 +     entry .Reason   el identificador del compilador para el tipo de un diagnóstico, como `TypeMismatch`
 
-% 40 1 0 0fa838fac32fe7501bc6e34eade7c0c7
-
-@ 41 7 0 061c1172ea3da8e500545cc859a3f4c9
-+           Un enum con un caso por cada uno de los `ErrorMessageID` del compilador de Scala 3, en
-+           el mismo orden, de modo que un diagnóstico capturado pueda reconocerse por su tipo y no
-+           por la redacción de su mensaje: `TypeMismatch`, `NotAMember`, `MissingImplicitArgument`,
-+           `AmbiguousOverload`, `PatternMatchExhaustivity`, `MatchCaseUnreachable`, etc.
-+           `NoExplanation` es el motivo de un diagnóstico sin identificador específico, lo que
-+           incluye todo error que lanza una macro con `halt` y todo `compiletime.error`. Los casos
-+           marcados como _old_ en el código fuente son identificadores retirados que se conservan
-+           por su posición.
-
-% 49 1 0 164c873aca61ddf80a6c3a3cd8030e8f
-
-% 50 1 0 024309ad0d0e93d70f6f112853a5274f
-
-% 51 1 0 06da836e0f8d77c61814466a76198462
-
-% 52 1 0 0f1d61abe8a701900171e6c2fc12891a
-
-% 54 1 0 1249594a461062ab051219301a3dd0b5
-
-% 55 1 0 15a0f976756d9f530185b09df155c158
-
-% 56 1 0 08f2c0fe50815671169c4db9ad205b90
-
-% 57 1 0 1d66cb4d9ac7c67914ac5bcedc305b73
-
-% 58 1 0 12d19a6d122aac8e17b5926fedba03ac
-
-% 59 1 0 087023a809411fe614989da0d3295907
-
-@ 60 0 0 087023a809411fe614989da0d3295907
+@ 1 0 0 1325124b3afc2ca70063c3f620bd5dcc
 +     entry .Id   un extractor que reconoce un `Diagnostic` por su `Diagnostic.Reason`
 +         `case Subcompiler.Diagnostic.Id(reason) =>` liga el motivo del error; siempre
 +         coincide. Antes era `CompileError.Id`, y antes aún el tipo independiente
@@ -179,19 +40,4 @@ jiku 2 language
 +     entry #error   si el diagnóstico es un error
 +   entry .compile   compila un código fuente y devuelve sus diagnósticos como `Diagnostic`
 
-@ 60 14 0 07efe97ab61536f81691c84297aa2124
-
-% 74 1 0 08f6157672dd9ed81983d5c8ed9a9b45
-
-@ 75 1 0 127694aec8aae49d0783ce1fd432f508
-+   entry .CustomReporter   el reporter del compilador que registra los diagnósticos como `Diagnostic`
-
-% 76 1 0 0f75b0c20a8c2a6f0201c2996519b3de
-
-% 77 1 0 0d1fd868cec286e415079424fb08ba44
-
-@ 0 4 0 1f5b28c0d608cc2e1a656c6c1c415412
-+         Sitúa cada diagnóstico en la posición más estrecha del propio código fuente de la unidad de
-+         compilación que está dentro del punto de llamada del usuario.
-+     entry #errors   los diagnósticos registrados hasta el momento
-+     entry #doReport   registra un diagnóstico como un `Diagnostic`
+@ 0 14 0 10aef4cb595515c01e2c72abedecb228

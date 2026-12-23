@@ -1,82 +1,56 @@
 jiku 2 language
 
-@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
-+         O `enum` que um `Dialect` usa para descrever os tipos dos membros. `Named(name)` é um tipo
-+         simples (`int`, `string`, `Play`); `Union(members)`, uma união de alternativas (um valor
-+         WIT opcional é `Union(List(Named("string"), Named("none")))`); e `Applied(constructor,
-+         arguments)`, uma aplicação genérica como `Map<number, string>` do TypeScript,
-+         `sequence<T>` do WebIDL, `list<T>`, `option<T>`, `result<ok, err>` e `tuple<…>` do WIT, e
-+         `ptr<T>`, `const<T>`, `array<T, n>` e `fn<result, params…>` do dialeto C. As macros
-+         mapeiam esses casos para tipos: um `Named` para seu tipo literal, uma `Union` para uma
-+         união de tipos literais e um `Applied` para `constructor over arguments`.
-+     entry #text   o tipo renderizado como código-fonte: `Map<number, string>`, `string|undefined`
-+   entry #expr   a expressão que esta navegação construiu
-+       A árvore `Foreign.Expression`: uma `Reference` para uma raiz, um `Select` para um membro, um
-+       `Apply` para uma aplicação, um `Index` para um elemento. É isso que um teste inspeciona, e o
-+       que o tempo de execução de um ecossistema renderiza ou executa.
-+   entry #selectDynamic   `foreign.member`: seleciona um campo declarado ou um método sem parâmetros
-+       Uma macro transparent inline, alcançada por meio de `Dynamic`. O membro é procurado no tipo
-+       estrangeiro do receptor; o resultado é um `Foreign` do tipo declarado do membro, com `Origin`
-+       e `Locus` mantidos. Um campo e um método sem parâmetros podem ambos ser selecionados sem
-+       argumentos — uma função WIT nulária como `` `get-random-u64` `` é selecionada e depois recebe
-+       `call`, sem lista de argumentos vazia —, mas um método com parâmetros deve ser aplicado:
-+       _xenophile: greet is a method of Play and must be called with arguments_. Um nome
-+       desconhecido é _xenophile: the foreign type Play has no member nonexistent_.
-+   entry #applyDynamic   `foreign.method(args…)`: aplica um método declarado a argumentos de tipos estrangeiros
-+       Uma macro transparent inline, alcançada por meio de `Dynamic`. Cada argumento é um `Foreign
-+       from Origin` — uma navegação do mesmo ecossistema, ou um valor Scala convertido por
-+       `.converter` — e seu `Topic` é verificado contra o tipo de parâmetro declarado por
-+       subsunção. A aridade deve coincidir (_xenophile: greet expects 1 arguments, not 2_), os
-+       argumentos devem ser escritos diretamente em vez de espalhados a partir de uma sequência, e
-+       o resultado é tipado pelo resultado declarado do método. Selecionar um campo como se fosse
-+       um método é _xenophile: scene is not a method of Play_.
-+   entry #apply   `foreign(index)`: um elemento de um valor estrangeiro de tipo array
-+       Um `apply` real, que tem precedência sobre `Dynamic`, de modo que `tags(0)` é resolvido
-+       aqui. O tópico do receptor deve ser um dos construtores de array — `sequence` e
-+       `FrozenArray` do WebIDL, `Array` e `ReadonlyArray` do TypeScript, `list` do WIT —
-+       aplicado a um tipo de elemento, e o resultado é um `Foreign` desse tipo de elemento. O
-+       índice é um `Int` ou um `Ordinal`, de modo que `tags(Prim)` é o primeiro. Qualquer outro
-+       receptor é _xenophile: this foreign type is not an indexable array type_. Um array também
-+       tem um `length`, onde seu `Dialect#length` diz que tipo é esse, e nenhum outro membro:
-+       selecionar um é _a foreign sequence has a length, and is indexed, but has no member …_.
+@ 0 25 0 12d88adc8b1a476d1044d755b3b67261
++       `Interoperable`, `Constructible`, `Materializer` e `call`. Neutro em relação à plataforma: compila para a
++       JVM, o Scala.js e o Scala Native, e não depende de nenhum ecossistema nem de nenhum backend
++       (ambos são alcançados por reflexão em tempo de compilação, pelos nomes que um `Ecosystem`
++       registra).
++     - `xenophile.cffi` — o front end C: o ecossistema `Native` com seus marcadores
++       `Interoperable`, o parser e o dialeto `CHeader`, e `Address`, o ponteiro bruto opaco.
++       Neutro em relação à plataforma.
++     - `xenophile.native` — o backend da JVM para C: `PanamaInvoke`, e as classes `ForeignLibrary`
++       (carregamento de bibliotecas e resolução de símbolos) e `ForeignBuffer` (memória estrangeira
++       gerenciada manualmente), apoiadas no Panama.
++     - `xenophile.scalanative` — `Native.Invoke`, o backend Scala Native para C, com os gêmeos
++       Scala Native de `ForeignLibrary` e `ForeignBuffer`, que apresentam a mesma superfície sobre
++       `dlopen`/`dlsym` e `malloc`. Um build depende de `xenophile.native` *ou* de
++       `xenophile.scalanative`, nunca de ambos; o ecossistema C nomeia os dois e `call` usa o que
++       encontrar.
++     - `xenophile.wit` e `xenophile.wasm` — o ecossistema `Wit` e `Wit.Dialect`, e o backend Wasm:
++       `Wasm.Invoke`, a forma de marshalling `Wasm` com seus codecs, e `Wasm.Handle`, `Wasm.Case`,
++       `Wasm.Variant` e `Wasm.Error` para recursos, variantes e resultados WIT.
++     - `xenophile.typescript`, `xenophile.webidl` e `xenophile.js` — os ecossistemas
++       `Typescript` e `WebIdl` com seus dialetos, e `Js.Invoke` com a forma `Js`, o backend
++       Scala.js compartilhado por ambos.
++     - `xenophile.kotlin` — o ecossistema `Kotlin`, cujo `Kotlin.Dialect` lê declarações de
++       classfiles no classpath de compilação em vez de um arquivo, `Kotlin.Invoke`, e a `Facade`
++       que envolve um valor Kotlin ou Java vivo para que `make[kotlin.text.Regex](t"[0-9]+")`
++       navegue com chamadas diretas e estaticamente tipadas da JVM: `companion`, `singleton` e
++       `enumEntry` alcançam as outras categorias de declaração Kotlin.
 
-@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
-+   entry #updateDynamic   `foreign.member = value`: atribui a um atributo de um valor estrangeiro
-+       Ao contrário de uma navegação, que é feita quando é chamada, uma atribuição é feita de
-+       imediato. O membro precisa ser um atributo que as definições não tornam somente leitura, e o
-+       valor é verificado contra seu tipo, como um argumento.
-+   entry #narrow   `foreign.narrow["HTMLElement"]`: o valor como um tipo mais específico que ele pode ser
-+       O tipo precisa ser uma das alternativas do tipo do receptor, ou um que herde de uma
-+       delas. Nada verifica que o valor é desse tipo quando o programa roda.
-+       Um valor que pode estar ausente pode continuar ausente.
-+   entry #present   se um valor que pode estar ausente está presente, como um booleano estrangeiro
-+   entry #absent   se um valor que pode estar ausente está ausente, como um booleano estrangeiro
-+   entry #or   um valor que pode estar ausente, ou outro em seu lugar
-+       Um valor cujo tipo as definições tornam anulável tem o tópico `Optional[…]` do tipo que
-+       ele é quando presente, e nenhum membro desse tipo até que `or`, `let` ou `lay` diga o que
-+       é feito quando ele está ausente. Um receptor que nunca está ausente é um erro de compilação.
-+       Também o é uma promise esperada no argumento, _a promise which is waited for in what `or`
-+       gives in place of an absent value is waited for whether or not the value is absent_: dê a
-+       própria promise, ou leia o valor com `call` e escolha em uma condicional.
-+   entry #let   o que uma função faz de um valor que pode estar ausente, onde ele está presente
-+       O parâmetro da função é escrito com seu tipo, o tipo estrangeiro do valor quando ele
-+       está presente. O próprio resultado pode estar ausente.
-+   entry #lay   o que uma função faz de um valor que pode estar ausente, ou outro valor onde ele está ausente
-+       Uma promise não pode ser esperada no primeiro
-+       argumento, assim como não pode no argumento de `#or`.
-+   entry #await   aquilo com que uma promise estrangeira se resolve, mantido como um valor estrangeiro
-+       Só pode ser escrito onde a plataforma pode esperar, o que em JavaScript é um bloco
-+       `promise`, e não uma função dentro de um.
-+   entry #map   uma promise do que uma função faz do valor com que uma promise se resolve
-+       O `then` do JavaScript: onde a função produz, ela mesma, uma promise, o resultado é uma
-+       promise daquilo com que esta se resolve.
-+   entry #recover   uma promise do valor com que uma promise se resolve, ou do que uma função faz de sua falha
+@ 0 5 0 153f71ceaee400b51cd0400641e4034e
++       Uma `Interface in Typescript at "/xenophile/definitions.ts"` é um valor cujo tipo registra
++       o ecossistema (`Form`) e o caminho no classpath de suas definições (`Locus`, um tipo
++       literal string). As macros de navegação convocam a `Interface` para o `Origin` do receptor
++       e leem as definições a partir de seu `Locus`; o arquivo é lido e analisado em tempo de
++       compilação, de modo que deve estar no classpath do compilador, não apenas no do programa.
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
-+       Onde a função produz, ela mesma, uma promise, o resultado é
-+       uma promise daquilo com que esta se resolve, como em `#map`.
+@ 0 12 0 09984391294e412b07be6be6a7950961
++   entry #Grammar   o tipo singleton do objeto `Dialect` que analisa as definições desta linguagem
++       Limitado por `Dialect`. Resolvido em tempo de compilação carregando o campo `MODULE$` do
++       objeto por meio do próprio classloader da macro; uma gramática que não pode ser carregada é
++       _xenophile: could not load the grammar for the foreign source language_.
++   entry #Emission   os nomes totalmente qualificados dos objetos `Materializer` capazes de emitir uma chamada, como tipos literais
++       Um único nome, ou uma união de nomes quando uma linguagem tem mais de um backend: o do
++       ecossistema C é `"xenophile.PanamaInvoke" | "xenophile.NativeInvoke"`, um por plataforma
++       de destino. `call` carrega o primeiro candidato presente no classpath; como nenhum
++       classpath real carrega os dois backends C, a dependência do build decide, e o mesmo
++       código-fonte compila para qualquer um deles. Um membro que não é um nome literal é
++       _xenophile: the source language's `Emission` is not a materializer's name_, e nenhum
++       carregável é _xenophile: no materializer for this foreign source language is on the
++       classpath_.
 
-@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
+@ 0 10 0 132b26036883e79d06f38ed9c1a202bb
 +   entry #parse   as definições em uma fonte, como um mapa do nome do tipo para os protótipos dos membros
 +   entry #length   o tipo estrangeiro como o qual o `length` de um array é lido, ou `Unset` se seus arrays não têm nenhum para ler
 +       `"u32"` no WebIDL e `"number"` no TypeScript; `Unset`, a menos que um dialeto o sobrescreva.
@@ -88,82 +62,117 @@ jiku 2 language
 +       `Unset` por padrão, e para um dialeto autorresolvido quando o tipo não está no classpath de
 +       compilação: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
-+     O argumento de tipo é o que a chamada produz, e não pode ser inferido. Um `call()` escrito
-+     sem ele é o erro de compilação _the type of what `call` yields is not known here_: escreva
-+     `call[Text]()`, ou `call[Unit]()` para uma chamada feita apenas por seu efeito.
+@ 0 6 0 0219e9d515210c511f39fbbf9420c922
++       O `Materializer` que a `Emission` do ecossistema `Native` nomeia primeiro, em
++       `xenophile.native`. Dada uma navegação totalmente aplicada como `library.abs(-5)`, ele lê o
++       protótipo da função a partir do header que a `Interface` no escopo nomeia, constrói o
++       `FunctionDescriptor` em tempo de compilação a partir dos próprios tipos do header e emite
++       uma chamada por meio de `ForeignLibrary.downcall`, que resolve o símbolo em tempo de
++       execução a partir das bibliotecas registradas e da busca padrão e põe em cache o
++       `MethodHandle` vinculado.
 
-!   entry .apply   wraps a carrier value as a `Js`
-!   entry .as   the wrapped value at its carrier type: `js.as[String]`
-!       An extension on `Js`; an unchecked cast, so the carrier must be the one the codec names.
-!   entry .s8Encodable   `S8` crosses as a `Byte`
-!   entry .s8Decodable   an `S8` read from a `Byte`
-!   entry .s16Encodable   `S16` crosses as a `Short`
-!   entry .s16Decodable   an `S16` read from a `Short`
-!   entry .s32Encodable   `S32` crosses as an `Int`
-!   entry .s32Decodable   an `S32` read from an `Int`
-!   entry .u8Encodable   `U8` crosses as a `Byte`, by its bits
-!   entry .u8Decodable   a `U8` read from a `Byte`'s bits
-!   entry .u16Encodable   `U16` crosses as a `Short`, by its bits
-!   entry .u16Decodable   a `U16` read from a `Short`'s bits
-!   entry .u32Encodable   `U32` crosses as an `Int`, by its bits
-!   entry .u32Decodable   a `U32` read from an `Int`'s bits
-!   entry .intEncodable   `Int` crosses as itself
-!   entry .intDecodable   an `Int` read as itself
-!   entry .doubleEncodable   `Double` crosses as itself
-!   entry .doubleDecodable   a `Double` read as itself
-!   entry .boolEncodable   `Boolean` crosses as itself
-!   entry .boolDecodable   a `Boolean` read as itself
-!   entry .textEncodable   `Text` crosses as a `String`
-!   entry .textDecodable   a `Text` read from a `String`
-!   entry .unitDecodable   a `Unit` read from anything: the result of a call made for its effect
-!   entry .foreignEncodable   a `Foreign` crosses as the JavaScript value it holds
-!   entry .foreignDecodable   a `Foreign` read as the JavaScript value itself
-!   entry .optionalEncodable   an `Optional` crosses as its value, or as `null` where it is `Unset`
-!   entry .optionalDecodable   an `Optional` read from a value which may be `null` or `undefined`
-!   entry .listDecodable   a `List` read from a JavaScript array, element by element
-!       For any element type which is `Decodable in Js` itself, so a foreign array can be the
-!       type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
-!   entry .sequenceDecodable   a `Sequence` read from a JavaScript array, element by element
-!   entry .urlEncodable   an address crosses as its text
-!   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
-!   entry #value   the wrapped carrier value, untyped
-@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
-+   entry .apply   embrulha um valor portador como um `Js`
-+   entry .as   o valor embrulhado no seu tipo portador: `js.as[String]`
-+       Uma extensão sobre `Js`; um cast não verificado: o portador deve ser o que o codec nomeia.
-+   entry .s8Encodable   `S8` cruza como um `Byte`
-+   entry .s8Decodable   um `S8` lido de um `Byte`
-+   entry .s16Encodable   `S16` cruza como um `Short`
-+   entry .s16Decodable   um `S16` lido de um `Short`
-+   entry .s32Encodable   `S32` cruza como um `Int`
-+   entry .s32Decodable   um `S32` lido de um `Int`
-+   entry .u8Encodable   `U8` cruza como um `Byte`, pelos seus bits
-+   entry .u8Decodable   um `U8` lido dos bits de um `Byte`
-+   entry .u16Encodable   `U16` cruza como um `Short`, pelos seus bits
-+   entry .u16Decodable   um `U16` lido dos bits de um `Short`
-+   entry .u32Encodable   `U32` cruza como um `Int`, pelos seus bits
-+   entry .u32Decodable   um `U32` lido dos bits de um `Int`
-+   entry .intEncodable   `Int` cruza como ele mesmo
-+   entry .intDecodable   um `Int` lido como ele mesmo
-+   entry .doubleEncodable   `Double` cruza como ele mesmo
-+   entry .doubleDecodable   um `Double` lido como ele mesmo
-+   entry .boolEncodable   `Boolean` cruza como ele mesmo
-+   entry .boolDecodable   um `Boolean` lido como ele mesmo
-+   entry .textEncodable   `Text` cruza como uma `String`
-+   entry .textDecodable   um `Text` lido de uma `String`
-+   entry .unitDecodable   um `Unit` lido de qualquer coisa: o resultado de uma chamada feita por seu efeito
-+   entry .foreignEncodable   um `Foreign` cruza como o valor JavaScript que ele mantém
-+   entry .foreignDecodable   um `Foreign` lido como o próprio valor JavaScript
-+   entry .optionalEncodable   um `Optional` cruza como seu valor, ou como `null` onde ele é `Unset`
-+   entry .optionalDecodable   um `Optional` lido de um valor que pode ser `null` ou `undefined`
-+   entry .listDecodable   uma `List` lida de um array JavaScript, elemento por elemento
-+       Para qualquer tipo de elemento que seja `Decodable in Js`, de modo que um array estrangeiro
-+       pode ser o argumento de tipo de `call`: `window.navigator.languages.call[List[Text]]()`.
-+   entry .sequenceDecodable   uma `Sequence` lida de um array JavaScript, elemento por elemento
-+   entry .urlEncodable   um endereço cruza como seu texto
-+   entry .urlDecodable   um endereço lido do texto de um valor JavaScript, como uma `URL`
-+   entry #value   o valor portador embrulhado, sem tipo
+@ 0 6 0 10dde0e5a9daf9ae06b65bf26ae1d5b8
++       Marshalling: um primitivo C recebe boxing para `invokeWithArguments`; um argumento `string`
++       (`Text`) é copiado para uma `Arena` confinada aberta para a chamada e fechada em um
++       `finally`; qualquer outro ponteiro trafega como `MemorySegment.ofAddress` do seu `Address`.
++       Um resultado `string` é lido de volta como `Text` com `ForeignLibrary.text`, um resultado
++       de ponteiro se torna um `Address`, um primitivo é desembrulhado e `void` dá `Unit`. A
++       aridade é verificada contra o protótipo: _xenophile: wrong number of arguments for
++       library.abs_.
+
+@ 0 5 0 1b5008933709a3531a049f395992bdf4
++       O marshalling corresponde ao de `PanamaInvoke`: um argumento `Text` é convertido com
++       `toCString` dentro de um `Zone.acquire` aberto apenas quando algum parâmetro precisa dele;
++       um `Address` se torna um `Ptr[Byte]`; um resultado `string` é lido com `fromCString`; um
++       resultado de ponteiro é rebaixado ao seu endereço bruto como um `Address`. Uma struct por
++       valor dá _xenophile: library.f uses a struct type, unsupported on native_.
+
+@ 0 5 0 18cd7b0f9870259c0c0f87ebb0c6ffc7
++       Os codecs cobrem `Text`, `Boolean` e os inteiros do `hypotenuse` de até 32 bits — `S8`, `S16`,
++       `S32`, `U8`, `U16`, `U32` —, que se canonicalizam em `Byte`, `Short` e `Int`. O único tipo
++       numérico do JavaScript é um double IEEE-754, de modo que `S64` e `U64` não têm um portador
++       fiel sem `BigInt` e não são fornecidos. `Int` e `Double` atravessam como eles mesmos, e um
++       `Optional`, um `Foreign`, uma URL e uma `List` ou `Sequence` que é lida também têm codecs.
+
+@ 0 6 0 1bf452c1dfa02a6412d28c9d4b63faeb
++         Cada passo da navegação é emitido, e cada argumento de um método
++         atravessa por seu codec `Encodable in Js`, ou é ele próprio uma
++         navegação. Não é para uso direto: `call` o alcança pelo nome.
++     refer xenophile.Js
++     refer xenophile.call
++     entry .materialize   emite a chamada `js.Dynamic` para um método JavaScript navegado
+
+@ 0 8 0 16eadb6632ac550301f8d9f00f4ad416
++         O tipo de resultado pedido conduz a decodificação, recursivamente pelo resultado WIT: um
++         `result<…>` é verificado e o seu `err` lançado como `Wasm.Error`; uma `option<T>` se torna
++         um `Optional`; um resource pedido como `Wasm.Handle of "name"` é embrulhado; um `tuple<…>`
++         ou um record pedido como uma tupla Scala é decodificado elemento a elemento; uma `list<T>`
++         pedida como uma `List[T]`, da mesma forma; uma variante pedida como `Wasm.Case of "name"` dá
++         o nome do caso; uma função `unit` pedida como `Unit` não decodifica nada; e uma folha usa o
++         `Decodable in Wasm` do tipo. Pedir `Unit` de qualquer coisa que não seja um `result` ou uma
++         função void dá _xenophile: `invoke[Unit]` requires a WIT `result<…>` or void function_.
+
+@ 0 8 0 19bdcb47c2105b9219485720894e4737
++       `Kotlin` é o `Ecosystem` cujas definições não são um arquivo de texto, mas a anotação
++       `@Metadata` que o compilador Kotlin escreve em todo classfile. A sua `#Grammar` é
++       `Kotlin.Dialect`, que resolve um tipo pelo nome a partir do classpath de compilação sob
++       demanda, de modo que nenhuma `Interface` é necessária: um valor `Foreign` nomeia a classe
++       Kotlin diretamente, `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, e `call`
++       materializa a navegação por meio de `Kotlin.Invoke` como uma chamada direta da JVM. A
++       `Facade` imediata é a forma mais habitual de entrar no código Kotlin; o caminho `Foreign`
++       existe para que o mundo Kotlin seja endereçável como qualquer outro ecossistema.
+
+@ 0 34 0 160c3ad715b744f10ebef46a41023b60
++         Além dos protótipos neutros, o dialeto mantém uma tabela auxiliar com a identidade na JVM de
++         cada membro (`JvmMember`), a partir da qual os materializadores `Kotlin.Invoke` e
++         `Kotlin.Facade` emitem chamadas diretas; essas buscas são internas à biblioteca.
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .parse   sempre vazio: este dialeto nunca analisa um recurso de texto
++         O contrato de `Dialect` o exige; uma definição Kotlin vive em classfiles, de modo que
++         `parse` retorna um `Map` vazio e `#resolve` faz o trabalho.
++     entry .resolves   `true`: o dialeto responde a `resolve` sob demanda, por nome de tipo
++     entry .resolve   os membros de uma classe Kotlin ou Java pelo seu nome totalmente qualificado, ou `Unset` se nenhuma puder ser carregada
++         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` é um `Map` de nome de membro para
++         `Prototype` (a primeira declaração vence onde um nome é sobrecarregado), ou `Unset` quando
++         nenhuma classe com esse nome está no classpath de compilação.
++     entry .JvmMember   a identidade de um membro no nível da JVM: proprietário, nome, descritor, categoria e valores padrão
++       detail
++           A entrada da tabela auxiliar a partir da qual os materializadores emitem. Ela registra a
++           classe declarante (`#owner`, que para uma facade multiarquivo é a classe parcial), o
++           `#jvmName` e o `#descriptor` da JVM, se o membro é `#static`, uma `#property`, alcançado
++           diretamente como um `#field`, a sua `#arity`, quais parâmetros declaram `#defaults`, os
++           nomes dos parâmetros (`#parameters`, para argumentos nomeados) e se ele é `#vararg`. Os
++           membros de uma value class carregam nomes mutilados que contêm `-`, que é como a facade
++           os reconhece e os rejeita.
++       entry #owner   o nome da classe declarante
++       entry #jvmName   o nome do membro no classfile
++       entry #descriptor   o descritor JVM do membro, `(Ljava/lang/String;)Z`
++       entry #static   se o membro é estático (uma função de nível superior ou `@JvmStatic`)
++       entry #property   se o membro é uma propriedade, e não uma função
++       entry #field   se a propriedade é lida diretamente como um campo (`const`, `@JvmField`)
++       entry #arity   o número de parâmetros declarados
++       entry #defaults   para cada parâmetro, se ele declara um valor padrão
++       entry #parameters   os nomes dos parâmetros declarados, em ordem
++       entry #vararg   se o último parâmetro é um `vararg`
++
++   entry .Invoke   o materializador que transforma uma navegação `Foreign` de Kotlin em uma chamada direta na JVM
+
+@ 0 14 0 0fe9aacadfe9854b1dc27f2d3eded9ff
++         O `Materializer` terminal do ecossistema `Kotlin`, nomeado pela `Emission` de `Kotlin`:
++         `call[T]()` sobre uma navegação `Foreign … from Kotlin` totalmente aplicada
++         resolve o proprietário, o método e o descritor na JVM por meio de `Kotlin.Dialect`, seleciona
++         a sobrecarga cujo descritor os tipos Scala dos argumentos satisfazem (os primitivos precisam
++         corresponder exatamente, então argumentos `Int` escolhem `(III)I` em vez de `(JJJ)J`), e
++         emite a chamada estática sem reflexão em tempo de execução. Ele materializa chamadas a
++         funções de nível superior (estáticas); um membro de instância, ou um nome sobrecarregado, é
++         um erro de compilação — _xenophile: kotlin.text.StringsKt.trim is an instance member, which
++         is not yet supported_ — e o `Facade` eager é o caminho para esses casos. As classes de parte
++         de uma facade multiarquivo são package-private na kotlin-stdlib, então uma chamada resolvida
++         para uma delas pode ser inacessível, mesmo que a JVM a alcançasse pela facade pública.
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .materialize   emite uma chamada estática na JVM para uma navegação, convertida para o tipo de resultado pedido
 
 @ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
 +   entry .Facade   o motor de macros por trás de `Facade`
@@ -178,3 +187,27 @@ jiku 2 language
 +         chamada direta na JVM. Os membros públicos `select`, `applied`, `appliedNamed`, `update`,
 +         `discarded`, `construct`, `companion`, `singleton`, `enumEntry`, `tuple`, `scalaCollection`
 +         e `unwrapped` são os pontos de entrada de macro que esses métodos inline inserem.
+
+@ 0 10 0 0700f01a3ecbd85709bb5bda5cb61dc9
++         Um enum das seis formas de declaração que um arquivo de declarações pode conter, cada uma
++         com seu `name`, seu `scope` de namespace e se é `exported`. `Interface` registra seus
++         parâmetros de tipo, a cláusula `extends` e os membros; `Class`, seus parâmetros de tipo, a
++         classe base, a cláusula `implements`, os membros e se é abstrata; `Alias`, seus parâmetros
++         de tipo e o tipo-alvo; `Enumeration`, seus membros (nome e valor opcional) e se é um
++         `const enum`, que é inlined nos consumidores em tempo de compilação deles e, portanto, é
++         uma garantia materialmente diferente; `Function`, suas assinaturas (várias quando é
++         sobrecarregada, na ordem de declaração); e `Variable`, seu tipo e se é um `const`. Os três
++         membros comuns são herdados de `Typescript.Declared`, que os documenta.
+
+@ 0 11 0 0de5d005b455395f07646ba806c1e302
++       `Wit` é o `Ecosystem` cujas definições são arquivos WIT (WebAssembly Interface Types), a
++       linguagem de interfaces do Component Model. Um given `Interface in Wit at "/path.wit"`
++       carrega um do classpath, e um valor `Foreign["api", Wit]` navega por ele: as funções de uma
++       interface são membros de um tipo com o nome da interface, os campos de um `record` são
++       membros de um tipo com o nome do record, e os métodos de um `resource` são membros do
++       resource. Cada aplicação é verificada contra a declaração por `Wit.Dialect`, a `#Grammar`, e
++       `call` a materializa pelo backend Wasm nomeado por `#Emission` (`xenophile.Wasm.Invoke`, no
++       componente `xenophile.wasm`) como uma chamada ao import do componente, endereçada pelo id de
++       módulo do Component Model da interface (`wasi:random/random@0.2.0`). É assim que os
++       backends WASI das bibliotecas de sistema de arquivos, relógio, aleatoriedade, ambiente,
++       stdio e HTTP alcançam o host.

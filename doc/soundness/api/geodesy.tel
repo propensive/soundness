@@ -45,7 +45,7 @@ detail
     The library is two source sets:
 
     - `geodesy.angle` — `Angle`, its arithmetic, `Degree`, `ArcMinute`, `ArcSecond` and the
-      `deg` and `rad` extensions. It depends on nothing but hypotenuse and symbolism, so
+      `deg` and `rad` extensions. It depends on nothing but hypotenuse and spectacular, so
       libraries below the text stack (a color's hue, a rotation) can use an angle without
       the rest.
     - `geodesy.core` — `Location`, `Compass` and the winds, `Directional`, `Locatable`,
@@ -351,9 +351,9 @@ entry .Locatable   a typeclass for a value which has a position on the Earth
       ```scala
       import soundness.*
 
-      case class City(name: Text, centre: Location)
+      case class City(name: Text, center: Location)
 
-      given City is Locatable = _.centre
+      given City is Locatable = _.center
 
       def near[place: Locatable](a: place, b: place): Boolean =
         place.location(a).surfaceDistance(place.location(b)).degrees < 1.0
@@ -419,7 +419,7 @@ entry .Geolocation   a location with optional altitude, uncertainty, reference s
         // Geolocation.Error.Reason.BadUncertainty
         ```
 
-        Each `Reason` is numbered as a sub-code of 420; the cases and their messages are
+        Each `Reason` is numbered as a sub-code of `↯/s.46.1`; the cases and their messages are
         tabulated under `Geolocation.Error.Reason`.
     entry .Reason   why a `geo:` URI failed to decode, numbered as a sub-code of error `↯/s.46.1`
       detail

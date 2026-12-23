@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 4 0 12433291ab32842309d6622a8b3bcd10
++ - [布隆过滤器](bloom-filters.md)只记住某个东西是否见过。
++ - [文件系统](filesystem.md#content-addressed-storage)介绍了一种磁盘上的缓存，以其内容的摘要为键。
++ - [时间](time.md)介绍了用来给出有效期的时长。

@@ -1,0 +1,290 @@
+jiku 2 language
+
+@ 0 7 0 044ce04b175bcd4b06780cad90327e0d
++     - `aviation.core` — tudo o que foi descrito acima, para a JVM, Scala.js e Scala Native. Os
++       givens `Clock.current` e `MonotonicClock.current` leem `System.currentTimeMillis` e
++       `System.nanoTime`; as regras de fuso horário vêm da versão do banco de dados da IANA que
++       está entre seus recursos, lida por `Tzdb`, e não da plataforma.
++     - `aviation.wasi` — `clocks.wasiClock` e `clocks.wasiMonotonicClock`, que leem as
++       interfaces `wasi:clocks` de um componente WebAssembly por meio de
++       `wasiApis.wasiClockApi`, para código compilado para um alvo Wasm.
+
+@ 0 7 0 04d2f78e49e3eaea10ada1ea042059eb
++ entry .tz   o interpolador `tz"…"`: um `Timezone`, verificado contra o banco de dados enquanto o código compila
++     `tz"Europe/London"` é um `Timezone` cujo nome o compilador confirmou ser um fuso do banco
++     de dados tz, então um fuso escrito errado é um erro de compilação, _`Europe/Lundon` is not
++     a valid timezone identifier_. Ele se expande em código que constrói as regras do fuso,
++     então nada é lido nem analisado em tempo de execução, e um programa carrega apenas os
++     fusos que nomeia. O interpolador não aceita substituições `$`; um nome conhecido apenas em
++     tempo de execução é `Timezone(name)` ou `text.as[Timezone]`, que lança `Timezone.Error`.
+
+@ 0 7 0 06b03a2f0aafbd160315dc4f3e3e0776
++     A data é validada contra o calendário gregoriano (`ts"2024-02-30"` é um erro de
++     compilação, _2024-2-30 is not a valid date in the Gregorian calendar_), a hora
++     contra o relógio (`25:00` falha), e o fuso como um deslocamento em relação a UT.
++     Segundos fracionários são mantidos até o nanossegundo, um espaço pode ficar no lugar
++     do `T`, e um segundo bissexto `23:59:60` só é aceito com um fuso (ele só existe em
++     relação ao UTC), dando um `Moment` cujo `leap` é `Leap.Inserted`. Um literal RFC
++     1123 sempre dá um `Moment` em GMT. O literal não aceita substituições `$`.
+
+% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+
+@ 0 41 0 04da93e7610dab4b00097474bf020baf
++           Uma política com um único método, `#round(year)`, a data a usar quando
++           `(Feb - 29)(year)` não existe. As três políticas padrão estão em
++           `nonexistentLeapDays`, e não há padrão.
++       entry #round   a data que substitui o 29 de fevereiro em um ano que não o tem
++     entry .apply   `Anniversary(month, day)`: um aniversário a partir das suas partes
++     entry .inspectable   a data sem ano da ISO 8601, `--03-14`, sem precisar de contexto
++     entry .showable   `14 March` ou `March 14`, a partir do `Date.Endianness`, dos `Months` e do `Date.Separation` em escopo
++   entry .day   o dia de um `Anniversary`
++   entry .month   o mês de um `Anniversary`
++   entry .apply   `year()`, `day()` e `days()` leem o número; `anniversary(year)` é a data naquele ano
++       Quatro extensões com o mesmo nome: em `Year` e em `Day` (com os nomes de destino
++       `yearValue` e `dayValue`), o `Int` subjacente; em `WorkingDays`, a contagem; e em
++       `Anniversary`, a data no ano dado, por meio do `RomanCalendar` e do
++       `Anniversary.NonexistentLeapDay` em escopo.
++   entry .tzInterpolator   a macro por trás de `tz"…"`: um `Timezone` cujo nome o banco de dados tz tem
++       Rejeita um literal com substituições, e um nome que não é um deslocamento nem
++       está na cópia do banco de dados do próprio compilador, como _`name` is not a
++       valid timezone identifier_. Sua expansão constrói a `Tzdb.Zone` que encontrou.
++   entry .tsInterpolator   a macro por trás de `ts"…"`: um ano, um mês, uma data, um timestamp ou um momento conforme a precisão do literal
++       Analisa a ISO 8601 canônica (um ano de quatro dígitos, seguido opcionalmente de mês, dia,
++       horário, fração e zona) ou a RFC 1123, valida a data contra o calendário gregoriano e o
++       horário contra o relógio, e insere o valor cujo tipo corresponde à precisão; um segundo
++       bissexto `:60` é inserido como um `Moment` em `:59` com `leap = Leap.Inserted`.
++   entry .durInterpolator   a macro por trás de `dur"…"`: uma duração ISO 8601 como um `Timespan`
++   entry .recInterpolator   a macro por trás de `rec"…"`: um intervalo com repetição da ISO 8601 como uma `Recurrence`
++       Divide o literal em `/` na contagem de repetições, no início (analisado como `ts"…"`) e
++       na periodicidade (analisada como `dur"…"`), sublinhando o segmento com falha, e insere uma
++       `Recurrence` cujo tipo de início segue a precisão do literal.
++   entry .parseDuration   o parser de durações ISO 8601 compartilhado por `dur"…"` e pelo decodificador de `Timespan`
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, com pelo menos um componente, como uma tupla de anos,
++       meses, semanas, dias, horas, minutos e segundos (fracionários), ou uma mensagem.
++   entry .monthstampMinus   a macro por trás de `2024-Jan-15`: uma data validada enquanto o código compila
++       Segue os operandos expandidos inline até seus literais, identifica o `RomanCalendar` em
++       escopo como um dos padrão (por meio de um alias local, se for preciso), valida a data e
++       insere `Date.julianDay(n)`. Um ano, mês ou dia não literal, ou um calendário não reconhecido,
++       interrompe a compilação com uma mensagem que diz isso e aponta para o `jdn` do calendário.
++   entry .validTime   a macro por trás de `7.25.am` e `7.25.pm`: um `Clockface` a partir de um literal
++       Exige exatamente dois dígitos de minutos, minutos abaixo de 60 e uma hora de no máximo 12,
++       cada um com seu próprio erro, e soma doze horas para `pm` (e para `12.xx.am`, nenhuma para
++       `12.xx.pm`, para que o meio-dia e a meia-noite saiam certos).
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: o sufixo que o `Vernacular` inglês usa
+
+@ 0 13 0 08012f82e86ce99a0446fe7636459ac4
++           Erro `↯/s.73.5`: _`text` is not a recognized duration_. Um número negativo, uma
++           palavra, uma unidade desconhecida ou um texto vazio.
++       entry #text   o texto que não era uma duração
++   entry .long   a contagem de ticks de um instante
++   entry .over   `instant.over[Tai]`: o mesmo instante em outra linha do tempo, por meio do TAI
++       Exige uma `Chronometry` para as duas linhas do tempo; um instante `Monotonic` não se converte.
++   entry .~   `start ~ finish`: um `Period` semiaberto de instantes
++   entry .in   `instant.in(timezone)`: o instante como um `Moment` em uma zona
++       Precisa de um `RomanCalendar` e da `Chronometry` da linha do tempo. A data é tomada no
++       calendário gregoriano proléptico, e um momento do lado posterior de uma sobreposição de atraso
++       do relógio é marcado como `Occurrence.Second`, para que ele se ancore de volta neste instante.
++   entry .timestamp   `instant.timestamp`: o instante como um `Timestamp` sem fuso no `Timezone` em escopo
++   entry .from   `duration.from(instant)`: o `Period` que começa em um instante e dura a duração
+
+% 1 1 0 05c388311963996a11e04c2b792d6a82
+
+@ 0 7 0 159fd4558e39088713336cd941bee1e0
++       Um `Timezone` são as regras de um lugar para a hora civil, nomeado como o banco de dados tz
++       da IANA o nomeia: `Europe/London`, `America/New_York`, `UTC`. É o que um `Moment` carrega e
++       o que `Instant#in` e `Timestamp#in` recebem, e é também o contexto que `today()` e
++       `Timestamp#instant` leem. Um nome é sempre verificado: pelo interpolador `tz"…"` enquanto o
++       código compila, e por `Timezone(name)` ou `text.as[Timezone]` em tempo de execução,
++       lançando `Timezone.Error` para um nome que o banco de dados não tem. Um deslocamento fixo
++       em relação a UT, escrito como `Z`, `+01:00`, `-0330` ou `UTC+2`, também é um nome.
+
+@ 0 6 0 00c7573a55c6d9d20c273f1479e1d109
++       As regras da zona são seu `#zone`, uma `Tzdb.Zone` da versão do banco de
++       dados tz que faz parte da biblioteca, e não da plataforma, de modo que são as
++       mesmas na JVM, sob Scala.js e em um componente Wasm. Um literal `tz"…"` se
++       expande em código que constrói sua zona, e assim não lê nem analisa nada
++       enquanto o programa roda; um nome procurado em tempo de execução é encontrado
++       no `Tzdb.Database` em escopo. Dois fusos horários de mesmo nome são iguais.
+
+@ 0 29 0 10250a9686b0a5f20be3566a6e393c6e
++   entry .apply   `Timezone(name)`: uma zona pelo nome; `Timezone(zone)`: um fuso horário de uma `Tzdb.Zone`
++       Pelo nome, a zona é procurada no `Tzdb.Database` em escopo, que é a versão
++       empacotada, a menos que outro seja dado; precisa de uma `Tactic[Timezone.Error]`,
++       e é o mesmo que `name.as[Timezone]`. De uma `Tzdb.Zone`, seja ela escrita em
++       código ou lida de outros dados, não pode falhar.
++   entry .system   a zona em que a plataforma está configurada
++       Lida a cada chamada, já que um programa pode mudar a zona da plataforma. Seu
++       nome é o da própria plataforma, como `Europe/London`, e suas regras são as
++       que o `Tzdb.Database` em escopo tem sob esse nome. Onde o banco de dados não
++       o tem, como o empacotado não tem nada sob Scala.js, a zona é o deslocamento
++       atual da plataforma em relação a UT, fixo, sob o nome da plataforma.
++   entry .unsafeFrom   um deslocamento fixo pelo nome, sem verificação; para as macros `tz"…"` e `ts"…"`
++       Recebe a capability `Unsafe`. As macros já verificaram na
++       expansão que o nome é o de um deslocamento, então o código
++       gerado não verifica nada de novo; o código comum usa `.apply`.
++   entry .unsafeEmbedded   uma zona pelo nome e pelo código que a constrói; para a macro `tz"…"`
++       Recebe a capability `Unsafe`, que atesta que a zona é a que o banco
++       de dados tem sob esse nome. A zona é construída na primeira vez que
++       algo lhe é perguntado, e uma vez para cada literal com seu nome.
++   entry .inspectable   `timezone.inspect`: a definição de sua zona, na notação do banco de dados tz
++       O mesmo texto que `timezone.zone.inspect`; veja `Tzdb.Zone.inspectable`.
++   entry .discernible   dois fusos horários são iguais quando seus nomes o são
++   entry .decodable   `text.as[Timezone]`, lançando `Timezone.Error` para um nome desconhecido
++       Lê um deslocamento fixo, ou encontra o nome no `Tzdb.Database`
++       em escopo; precisa de uma `Tactic[Timezone.Error]`.
++   entry .interpolable   o literal `tz"Europe/London"`, verificado contra o banco de dados de zonas enquanto o código compila
++       Alcançado pela extensão `tz` sobre `StringContext`; o nome precisa ser um literal sem
++       substituições, e um desconhecido é um erro de compilação.
++   entry .Error   lançado para um nome que não é uma zona do banco de dados
+
+@ 0 6 0 0016d6f7d2e0442a0216d7f1fb2f7500
++         Erro `↯/s.73.10`: _the name `name` does not refer to a known timezone_, lançado por
++         `Timezone(name)` e `text.as[Timezone]`.
++     entry #name   o nome que não era uma zona
++   entry #name   o nome da zona no banco de dados tz, como texto
++   entry #zone   a especificação da zona, uma `Tzdb.Zone`, calculada na primeira vez que é pedida
++   entry #stdlib   a zona como um `java.time.ZoneId`, para APIs Java que recebem um
+
+@ 0 1 0 11cb11e1a87da02a14536eca8ed4cad7
++ entry .Tzdb   o banco de dados tz: a especificação de uma zona como valor, o que ela dá, e um leitor dos arquivos do banco de dados
+
+@ 0 4 0 07953049fe223c8502961668057eb044
++       As regras por trás de cada `Timezone` vêm do banco de dados tz da IANA, e
++       `Tzdb` lê seus arquivos-fonte (`europe`, `northamerica`, …) diretamente, e não
++       por uma API da plataforma. Uma versão deles, a 2026f no momento em que isto é
++       escrito, está entre os recursos da biblioteca: `Tzdb.Database.bundled`.
+
+@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
++       Uma `Tzdb.Zone` é a especificação de uma zona, como valores comuns: `Era`s com um
++       deslocamento padrão e um formato de abreviação, cada uma seguindo uma lista de `Rule`s.
++       Ela pode ser encontrada em um `Database`, ou escrita em código sem arquivo algum:
+
+% 0 1 0 1a0dec43166e4ec70c9c7033046b064d
+
+% 0 9 0 0ad46e1a06bb860703bde22a9d90b18f
+
+@ 0 3 0 01c5b20e9a418ab000ff8b882b5110ba
++       Todo deslocamento e todo horário do dia está em segundos, e todo instante está em segundos
++       desde o início de 1970 em UT. O cálculo segue o compilador do próprio banco de dados,
++       `zic`, e é testado contra ele em cada transição de cada zona da versão, de 1800 a 2100.
+
+@ 0 26 0 0bc11c9bc1773d40184afa67ca29b096
++   entry .Reckoning   como um horário do dia no banco de dados é contado: `Wall`, `Standard` ou `Universal`
++       Pelo relógio de parede, com o horário de verão incluído, como o `2:00` do
++       banco de dados; pela hora padrão da zona, `2:00s`; ou por UT, `2:00u`.
++   entry .Day   o dia de um mês em que uma regra entra em vigor, ou em que uma era termina
++       Um enum das formas `ON` do banco de dados: `Exact(day)` para `15`; `Last(weekday)`
++       para `lastSun`; `After(weekday, day)` para `Sun>=8`, o primeiro domingo no dia 8
++       ou depois dele; e `Before(weekday, day)` para `Sun<=25`, o último domingo no dia
++       25 ou antes dele. Os dois últimos podem cair no mês seguinte, ou no anterior.
++   entry .Forever   o último ano de uma regra que não tem último ano: o `max` do banco de dados
++   entry .Rule   uma linha de um conjunto de regras: quando os relógios mudam em cada ano, e quanto
++     entry #from   o primeiro ano em que a regra se aplica
++     entry #to   o último ano, ou `Tzdb.Forever`
++     entry #month   o mês da mudança
++     entry #day   o dia da mudança, como um `Tzdb.Day`
++     entry #time   o horário do dia da mudança, em segundos após a meia-noite, que podem passar dos de um dia
++     entry #reckoning   como `time` é contado; `Wall`, a menos que seja dado
++     entry #save   os segundos que os relógios são adiantados em relação à hora padrão; 0, a menos que seja dado
++     entry #daylight   se o horário é horário de verão; false, a menos que seja dado
++     entry #letters   a parte variável da abreviação, que substitui `%s` no formato de uma era
++   entry .Until   quando uma era termina: o primeiro momento que não faz parte dela
++     entry #year   o ano
++     entry #month   o mês; janeiro, a menos que seja dado
++     entry #day   o dia, como um `Tzdb.Day`; o dia 1º, a menos que seja dado
++     entry #time   o horário do dia, em segundos após a meia-noite; 0, a menos que seja dado
++     entry #reckoning   como `time` é contado; `Wall`, a menos que seja dado
++   entry .Era   um trecho da história de uma zona: seu deslocamento padrão, suas regras e sua abreviação
+
+@ 0 62 0 1e4f5e9d7eb6894e019c1f6e2881c5f6
++         A hora padrão está `offset` segundos à frente de UT. Os relógios seguem `rules`
++         ou, se não houver nenhuma, ficam `save` segundos à frente da hora padrão. A
++         abreviação é feita a partir de `format`: `%s` são as letras de uma regra, `%z`
++         o deslocamento em algarismos, e de `GMT/BST` a primeira é para a hora padrão e
++         a segunda para o horário de verão. A última era de uma zona não tem `until`.
++     entry #offset   os segundos da hora padrão à frente de UT; negativo a oeste de Greenwich
++     entry #format   o formato da abreviação
++     entry #rules   as regras que os relógios seguem; nenhuma, a menos que sejam dadas
++     entry #save   sem regras, os segundos que os relógios ficam à frente da hora padrão
++     entry #daylight   sem regras, se o horário é horário de verão
++     entry #until   quando a era termina, ou `Unset` para a última
++   entry .State   o que vale em uma zona em certo momento: seu deslocamento, se é horário de verão, e seu nome
++     entry #offset   quanto os relógios estão à frente de UT, em segundos
++     entry #daylight   se o horário de verão está em vigor
++     entry #abbreviation   como a hora é chamada, como `BST`
++   entry .Transition   um instante, e o que vale em uma zona a partir dele
++     entry #instant   o instante, em segundos desde o início de 1970 em UT
++     entry #state   o `Tzdb.State` a partir desse instante
++   entry .Resolution   o que um horário no relógio representa em uma zona: um instante, nenhum, ou dois
++       Um enum: `Unique(offset)`; `Gap(before, after)` para um horário pulado quando os relógios
++       se adiantaram; e `Overlap(before, after)` para um que aconteceu duas vezes quando eles se
++       atrasaram, cada um com o deslocamento anterior à mudança e o deslocamento posterior a ela.
++   entry .Zone   a especificação de um fuso horário: seu nome, e suas eras, a mais antiga primeiro
++     entry .inspectable   `zone.inspect`: a definição da zona, na notação do próprio banco de dados tz
++         Linhas `Rule` para cada conjunto de regras que suas eras seguem, e depois uma linha
++         `Zone` com suas linhas de continuação, que `Tzdb.Database.zone(name, source)` lê de volta
++         como uma zona igual. Os conjuntos são nomeados `A`, `B`, … na ordem em que são usados
++         pela primeira vez, já que uma zona não guarda os nomes que o banco de dados lhes dá.
++
++         ```scala
++         tz"+05:30".inspect   // t"Zone +05:30 5:30 - +05:30"
++         ```
++     entry #name   o nome da zona
++     entry #eras   as eras da zona, a mais antiga primeiro
++     entry #at   `zone.at(instant)`: o `Tzdb.State` que vale em um instante
++     entry #resolve   `zone.resolve(local)`: o que um horário no relógio representa, como uma `Tzdb.Resolution`
++         `local` é o horário no relógio, em segundos desde o
++         início de 1970, contados como se o relógio mostrasse UT.
++     entry #transitions   `zone.transitions(from, until)`: o estado antes de `from`, e cada transição antes de `until`
++   entry .Database   os fusos horários de uma versão: cada zona pelo seu nome, e cada outro nome que representa uma
++     entry .files   os arquivos de uma versão que definem suas zonas e seus links: `africa` … `backward`
++     entry .bundled   a versão com que a biblioteca foi construída, lida dos recursos da plataforma
++         Uma plataforma que não guarda recursos, como o Scala.js não guarda, tem aqui um banco de
++         dados sem zonas; os literais `tz"…"` não precisam de nenhum, e `.embedded` fornece um.
++     entry .default   o `Tzdb.Database` em escopo quando nenhum é dado: `.bundled`
++     entry .embedded   todas as zonas da versão, tornadas parte do programa enquanto ele compila
++         Para uma plataforma sem recursos, onde uma zona precisa ser encontrada por um nome conhecido
++         apenas em tempo de execução: `given Tzdb.Database = Tzdb.Database.embedded`. São cerca de
++         155 kB de texto no programa, analisados quando o banco de dados é usado pela primeira vez.
++     entry .unsafeRead   um banco de dados a partir das próprias linhas de uma versão, sem verificação; para `.embedded`
++     entry .zone   `Tzdb.Database.zone(name, source)`: uma zona a partir das linhas que a definem, como `inspect` as escreve
++         Precisa de uma `Tactic[Tzdb.Error]`.
++     entry .parse   `Tzdb.Database.parse(sources)`: um banco de dados a partir do texto dos arquivos de uma versão
++         Comentários após `#` são descartados; uma linha `Rule` ou `Link` é lida sozinha, e uma
++         linha `Zone` com as linhas de continuação abaixo dela. Precisa de uma `Tactic[Tzdb.Error]`,
++         lançada para qualquer linha que o formato não permita. O banco de dados não tem `version`.
++     entry #version   a versão, como `2026f`, ou `Unset` se não for conhecida
++     entry #zones   cada zona, pelo seu nome
++     entry #links   cada outro nome, pelo nome que ele representa
++     entry #canonical   `database.canonical(name)`: o nome da zona que um nome representa, ou `Unset`
++     entry #zone   `database.zone(name)`: a zona que um nome representa, sob esse nome, ou `Unset`
++   entry .Error   lançado quando uma linha do banco de dados não pode ser analisada
+
+@ 0 6 0 15c9a8723be498e81c1105ca789253e8
++         column  Caso
++         column  Código
++         column  Mensagem
++         column  Nota
++         row  `CouldNotParseTime(time)`  1  _could not parse time `time`_  um `AT`, `STDOFF` ou `SAVE` malformado
++         row  `UnexpectedRule`  2  _unexpected rule_  uma linha `Rule` com os campos errados
+
+@ 0 7 0 197a12e8c91142a71fd9b40827eb1256
++         row  `UnexpectedZoneInfo`  4  _unexpected zone info_  uma linha de continuação sem um `Zone` acima dela
++         row  `UnparsableDate`  5  _the date could not be parsed_  um campo `ON` que não está em nenhuma das formas conhecidas
++         row  `BadZoneInfo(line)`  6  _bad zone information: `line`_  os campos da linha, entre colchetes
++         row  `BadName(name)`  7  _the name `name` is not valid_  um nome que a fonte não define
++         row  `NoTzdbFile(name)`  8  _the zonefile `name` could not be found on the classpath_
++         row  `BadNumber(text)`  9  _`text` is not a number_  um ano, ou uma parte de um horário
++         row  `UnknownRules(name)`  10  _no rules are called `name`_  uma linha `Zone` que nomeia um conjunto de regras que nenhuma `Rule` define
+
+@ 0 4 0 0d2ddc75b95ae12f1120e7112a8346c8
++     entry .communicable   renderiza cada motivo como sua mensagem
++     entry .Reason   por que uma linha falhou, numerado de 1 a 10
++     entry #reason   o `Tzdb.Error.Reason`
++     entry #line   o número da linha da falha, contado a partir de um
+
+@ 0 4 0 15bfa57baae9747d05c1a3cf520c3893
++       Um enum de `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat` e `Sun`, exportado para o pacote para
++       que os casos sejam usados sem qualificação. `Date#weekday` é o dia da semana de uma data,
++       `WeekdayOrdinal` associa um deles a um ordinal para uma regra de recorrência, e
++       `Tzdb.Day` os usa nas formas `lastSun` do banco de dados tz.

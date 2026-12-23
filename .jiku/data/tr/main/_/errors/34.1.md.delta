@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 10381cd0a4e431a4053daddd607f2958
++ `r"…"` düzenli ifade interpolatörü, örüntüyü derleme zamanında ayrıştırır.
++ Ayrıştırıcı girdiyi kabul edemediğinde, sorunun saptandığı karakter `index` değerini
++ ve neyin beklendiğini açıklayan bir `Reason` değerini taşıyan bir `Regex.Error`
++ fırlatır. Oluşturulan ileti şudur: `the regular

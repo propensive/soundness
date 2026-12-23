@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 192dc1d682b366c018175a83e4486566
++ **Der Abbruch erreicht den ganzen Teilbaum.** Das Abbrechen eines Geltungsbereichs bricht
++ seine Kinder ab, die ihrerseits ihre abbrechen. Es gibt keine Menge von Thread-Referenzen zu
++ pflegen und keine Möglichkeit, eine zu übersehen, weil der Besitzbaum bereits existiert.

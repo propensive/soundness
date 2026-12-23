@@ -1,39 +1,16 @@
 jiku 2 language
 
-@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
-+         Opak bir `Long`: `Cursor#mark` çağrıldığı andaki mutlak akış ofseti. İşaretler
-+         arabellek indeksleri değil akış konumları olduklarından kompaktlamadan sağ çıkar; ancak bir
-+         işaret yalnızca bölgesini arabellekte tutan `Cursor#hold` içinde alınabilir. İki
-+         işaret bir `grab`, `clone` ya da `slice` işlemini sınırlar ve `cue` birine geri döner. `Mark.Initial`
-+         sıfır konumudur. İşaretler ofsete göre karşılaştırılır.
-+         `Mark` ayrıca paket düzeyinde `zephyrine.Mark` olarak dışa aktarılır.
-+     entry .Initial   akışın başındaki işaret: sıfır ofseti
-+     entry .unsafeAt   hiçbir `mark` çağrısının vermediği, mutlak bir akış ofsetindeki işaret
-+         `using Unsafe` alır: bir işaretten hesaplanan bir konumun tutulan bölgenin içinde olduğu
-+         yalnızca çağıranın sözüne dayanır.
-+     entry .comparable   işaretler mutlak ofsetlerine göre karşılaştırılır ve sıralanır
-+   entry .Offset   satırlama etkinken her işaret için kaydedilen, tek bir `Long` içine paketlenmiş satır ve sütun
-
-@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
-+         `Offset(line, column)` iki sıra sayısını bir `Long` içine paketler; `Cursor#offset(mark)` bir işaret
-+         alındığında kaydedilen ofseti arar; böylece `cue`, konumla birlikte satırı ve
-+         sütunu da geri yükler. Ofsetler paketlenmiş değerlerine göre karşılaştırılır. `Offset`
-+         ayrıca paket düzeyinde `zephyrine.Offset` olarak dışa aktarılır.
-+     entry .apply   her ikisi de sıra sayısı olan bir satır ve bir sütundan oluşan ofset
-+     entry .comparable   ofsetler paketlenmiş değerlerine göre karşılaştırılır
-+   entry .absolute   bir `Mark`'ın mutlak akış ofseti, `Long` olarak
-+   entry .line   bir `Offset`'in satırı, sıra sayısı olarak
-+   entry .column   bir `Offset`'in sütunu, sıra sayısı olarak
-+   entry .Held   bir tutmanın açık olduğunun tanığı; `mark` için gereklidir
-+       Durumsuz bir belirteç: `Cursor#mark` bir `using Cursor.Held` alır ve bunu yalnızca `Cursor#hold`
-+       (ve `.lookahead`) sağlar; böylece bir işaret yalnızca kompaktlamanın işaretlenmiş bölgeyi atamayacağı
-+       yerde alınabilir. Tek bir örnek her tutmaya hizmet eder ve bu örnek herkese açık değildir.
-+   entry .unsafeHeld   tutma olmadan `Cursor.Held` belirteci; kendi tutmasını açık tutan bir ayrıştırıcı için
-+       `using Unsafe` alır. Tek bir tutma açan ve kendi yöntemlerinden işaret alan, işarete dönen ve
-+       aradaki öğeleri alan bir ayrıştırıcı, belirteci bunların her birine parametre olarak geçiremez;
-+       bunu çağıran, belirtecin kullanıldığı imleçte bir tutmanın açık olduğuna kefil olur.
-+   entry .Loader   yükleyici thunk türü: `() => Optional[data]`, her çağrıda bir öbek ve sonda `Unset`
-+   entry .Filler   öbek protokolünü atlayarak doğrudan imlecin arabelleğine yazan bir yeniden doldurma stratejisi
+@ 0 10 0 04175b89fc9f1adc01f182d227b08290
++     Çekirdek JVM, Scala.js ve Scala Native için tek bir bileşendir, `zephyrine.core`;
++     `Words.load` arkasındaki SWAR sözcük okuması her platform için ayrı sağlanır: `core-jvm` bir
++     sözcüğü bayt dizisi üzerinde bir `VarHandle` ile, `core-portable` ise kaydır-ve-veyala ile okur. Dışa
++     aktarma listesindeki her şey `soundness` şemsiye modülündedir; `lineation` ve `parsing` seçim
++     paketleri şemsiye modülün kendi paketleriyle birleşir. `Region` ve `Slate` bilinçli olarak dışa *aktarılmaz*
++     (bağımlı türlü inline genişletmeleri dışa aktarma yönlendiricilerinden sağ çıkamaz); çekirdeğin iç
++     parçaları `Utf8`, `Words`, `WordLoad`, `Blockpool`, `Handoff` ve
++     `Freelist` de aktarılmaz: bunlara `zephyrine.Region`, `zephyrine.Utf8` vb. olarak erişilir. İkinci bir
++     bileşen olan `zephyrine.layout`, `Structural`, `ByteOrder` ve `byteOrders` seçim
++     paketini tutar.
 
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip   `lend`'in az önce gösterdiği öğelerden belirli bir sayıda tüketir, satır ve sütunu doğru tutar
@@ -43,147 +20,51 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
-+   entry #consume   bir dize sabitini öğe öğe eşleştirir; ilk uyuşmazlıkta `otherwise` çalıştırır
-+       Bir makro: `cursor.consume(fail())("--")`, sabit olması gereken dizgedeki her karakter için
-+       tek bir `next()` ve karşılaştırmaya açılır. Her karakter bir `next()` *sonrasında*
-+       karşılaştırılır; bu yüzden çağrıldığında imleç sabitten önceki öğenin üzerinde durmalıdır
-+       ve sonrasında sabitin son karakterinin üzerinde durur. Her adım `next()` kullandığından
-+       canlı bir akışta bir iletinin son baytları için güvenli değildir.
-+   entry #mark   bir tutma içinde alınan, `Cursor.Mark` olarak geçerli konum
-+       Yalnızca `#hold` ve `.lookahead`'in sağladığı bir `Cursor.Held` gerektirir. İşaret bu
-+       belirteçle damgalanır, türü `Cursor.Mark in held.type` olur; `#cue`, `#grab`, `#slice`,
-+       `#clone` ve `#offset` yalnızca kendilerine verilen tutmanın işaretini kabul eder: bir
-+       tutmadan saklanan işaret, başka bir tutmada tür hatasıdır. Satırlama etkinken satır ve
-+       sütun, kutulanmamış paralel dizilerde işaretin yanına kaydedilir; böylece `#cue` onları geri
-+       yükleyebilir.
-+   entry #offset   bir işaret alındığında kaydedilen, bir tutma içinde okunan satır ve sütun
-+   entry #cue   imleci bir işarete döndürür, satırını ve sütununu geri yükler
-+       İşaret geçerli tutmanın işareti olmalıdır, türü de bunu söyler, çünkü yalnızca tutulan bir
-+       bölgenin hâlâ arabellekte olması güvence altındadır. Kendisine işaret verilen bir yöntem,
-+       belirteci ondan önce alır:
-+       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
-+   entry #hold   arabelleği geçerli konumdan itibaren sabitleyerek bir eylem çalıştırır; böylece işaret alınabilir
-+       En dıştaki tutmanın başlangıcından bitişine dek kompaktlama tutmanın başlangıcından sonraki hiçbir şeyi
-+       atamaz; böylece içeride alınan her işaret hâlâ arabellektedir; iç içe tutmalar
-+       dıştaki sabitlemeyi paylaşır. En dıştaki döndüğünde tutmalar kapatılır ve işaretler serbest bırakılır.
-+       Çok uzun bir bölgeyi kapsayan bir tutma, bölgenin tamamını bellekte tutar.
-
-@ 0 13 0 178dbc27712627a70781c767b66baa38
-+   entry #grab   iki işaret arasındaki öğeler, ortamın tek bir değeri olarak somutlaştırılmış biçimde
-+       İşaretler çakıştığında ya da ters sırada olduğunda boş bir değer. Her iki işaret de
-+       geçerli tutmanın içinde bulunmalıdır.
-+   entry #slice   iki işaret arasındaki depolamayı, ofseti ve uzunluğu kopyasız olarak bir lambdaya ödünç verir
-+       Lambda, kompaktlamanın çağrıdan sonra geçersiz kılabileceği depolama başvurusunu
-+       saklamamalıdır. `#grab` gibi bir `Cursor.Held` gerektirir.
-+   entry #clone   iki işaret arasındaki öğeleri ortamın `Target` türünden bir oluşturucuya kopyalar
-+       `Text` için hedef bir `java.lang.StringBuilder`, `Data` için bir `ByteArrayOutputStream`'dir.
-+       `#grab` gibi bir `Cursor.Held` gerektirir.
-+   entry #take   sonraki `length` öğe tek bir değer olarak; kaynak önce biterse `otherwise`
-+       Her öğeyi tüketmeden önce mevcut hale getirir ve sonuncudan sonra asla yeniden doldurmaz; bu yüzden
-+       canlı bir akışta bir iletinin son baytları için güvenlidir (bir WebSocket çerçevesinin maskesi
-+       ve ardından yükü, her öbekte bir bayt gelerek). Akış erken biterse `otherwise` verir.
-
-@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
-+       `internal`'dan dışa aktarılan opak bir `Int`: işaretsiz bir bayt (`0..255`), bir karakterin kodu
-+       ya da tükenmiş bir imleç için gözcü değer `Datum.End` (`-1`) — bir bayttan ya da karakterden
-+       türetilemeyen tek datum. Ham bir `Int`'ten ayrıdır; böylece aritmetik ya da
-+       bayt/karakter karışıklığı sessizce gerçekleşemez; `Int`'in bir alt türüdür, bu yüzden bir `Byte` ya da
-+       bir `Char` ile karşılaştırma tamsayıların kendi karşılaştırmasıdır ve tek bir `int == int` olarak derlenir.
-
-@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
-+       Örneğin `Json is Positionable by JsonPointer to Json.Ast.Position`: `Operand`
-+       yol türü, `Result` ise somut `Parse.Format.Position`'dır. Tek biçimli `locate` ve
-+       `locateKey` genişletmeleri bunun üzerinden gönderilir; böylece izleme farkında her biçim konum
-+       aramasını aynı şekilde sunar. Kapsamda `parsing.trackPositions` olmadan ayrıştırılmış bir değer
-+       hiçbir konum taşımaz ve her arama `Unset` olur.
-+   entry #Result   biçimin çözümlendiği konum türü, bir `Parse.Format.Position`
-+   entry #locate   bir yolun adreslediği düğümün konumu ya da `Unset`
-+   entry #locateKey   yolun son kesimiyle eşleşen anahtarın konumu ya da `Unset`
-
-@ 2 1 0 1acfa25cbad7d3570f7b11788e2542c5
-+   entry .Format   ayrıştırılmış bir biçimin adı ve ayrıştırma hatalarının taşıdığı konum ve sorun türleri
-
-% 3 1 0 1b58111a665654ca0b6ca2ea97d74bf9
-
-@ 4 3 0 0540dcf8766fa67f13f3a6159bd16c84
-+         Her biçim nesnesi (jacinta'nın `Json`'u, stratiform'un `Tel`'i, …) bir `Parse.Format`'tır ve
-+         `Position` (kaynağın neresinde) ve `Issue` (neyin yanlış olduğu) türlerini adlandırır; böylece `Parse.Error`
-+         `the JSON was not valid at line 3, column 7 because …` iletisini tek biçimli olarak bildirebilir.
-
-% 7 1 0 1bd7be9794829aad16c17b441e216233
-
-@ 8 1 0 034556d1e87a25de008b959ed51d9ba3
-+     entry .Position   kaynakta bir hatanın bulunduğu yer
-
-% 9 1 0 0d54e64cc0be80f90d8b2ad3d6064b6d
-
-@ 10 12 0 03dfd5ff9fdbcb691eb949f96a036067
-+           `describe` konumu işler; ikisi de varsayılan olarak `Unset` olan `offset` ve `length` bir
-+           karakter aralığı verir; `span` ise genel hata API'sinin sunduğu tek biçimli `Span`'dır; satır izleyen bir
-+           gerçekleştirici geçersiz kılmadıkça ofset ve uzunluktan oluşturulur.
-+       entry #describe   metin olarak işlenmiş konum
-+       entry #offset   biliniyorsa karakter ofseti
-+       entry #length   biliniyorsa etkilenen aralığın uzunluğu
-+       entry #span   bir `Span` olarak konum
-+     entry .Issue   girdide neyin yanlış olduğu
-+       entry #describe   bir ileti olarak sorun
-+     entry #name   biçimin bir hata iletisinde göründüğü biçimdeki adı
-+     entry #Position   biçimin konum türü
-+     entry #Issue   biçimin sorun türü
-
-@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
-+       Hatayı bildirenin değil verinin durumunun adını taşır: bir `Stream.Source`'in çekme işlemi ile
-+       turbulence'ın `Streamable`, `Writable` ve `Sink`'inin hepsi onu bildirir; bu yüzden
-+       `Stream` ve `Stream.Source` ile birlikte durur. turbulence onu yeniden dışa aktarır; böylece `Truncation`
-+       `import soundness.*` ve `import turbulence.*` ile eşit biçimde çözümlenir.
-+   entry .Error   `↯/s.60.1` hatası: _the stream was cut prematurely after `total`_
-+     entry #total   akış kesildiğinde ne kadarının teslim edilmiş olduğu
-
-@ 0 2 0 06f69d704bd490ce1aae212cede11c00
-+       JVM'de `java.lang.foreign.MemorySegment`'tir. Scala.js ve Scala Native'de böyle bir tür
-+       yoktur ve hiçbir değeri yoktur.
-
-@ 2 1 0 09743bd8e440baa20b66e8c9160e1aac
-+   entry .Source   yeniden somutlaştırılabilir bir akış kaynağı: her çekme aynı içerik üzerinde taze, dışlayıcı bir uç nokta üretir
-
-% 3 1 0 172ec219ff6e47050adba664f4ed1892
-
-@ 4 8 0 034ff9d27122620c14e0c96e22ed04f2
-+         Bir `Stream` bir kez okunur; bir `Stream.Source[medium]` ise istendiği kadar çekilebilir ve
-+         her `apply()` aynı içerik üzerinde yeni bir akış verir. Bir fonksiyon türü değil de trait
-+         olmasının nedeni, bir lambdanın sonucu olarak taze bir kapsamlı yetenek üretememesidir; oysa
-+         bir metodun sonucu her çağrı noktasında yeniden düzeylenir; ayrıca `apply` bir
-+         `Tactic[Truncation.Error]` aldığından (kısa kesilmiş bir kaynak çekme sırasında bildirilir),
-+         bir lambda ona dönüşmez. `Stream.Source(expression)`, her `apply()` çağrısında ifadeyi
-+         yeniden değerlendiren bir kaynak oluşturur; beklenen tür tek başına onu belirlemediğinde tür
-+         argümanını `Stream.Source[Data](…)` biçiminde verin. Anonim bir sınıf da işe yarar.
-
-% 13 2 0 08f71af4f9c13bb11f846562ac37d715
-
-% 15 1 0 1372d76869ce26fa06e5acf2c568b6f1
-
-% 17 1 0 0272636fb110383811cfad8e168c2c0f
-
-% 19 1 0 05bcdb0c774f214a1300a7425e36c274
-
-% 20 1 0 19695866179e1091081830a78c21a006
+@ 0 41 0 09893bd6f81713c4042baf623247d108
++   entry .bytes   `Data is Addressable`: bir `scala.Array[Byte]` içindeki baytlar, bir `ByteArrayOutputStream` ile oluşturulur
++       Arka dizisini açığa çıkarır (`#backing`); böylece bir `Data` öbeği bir imlece, bir akışa
++       ya da bir conduit'e başvuruyla ödünç verilir, asla kopyalanmaz; `assemble` de parçaları tek kopyayla birleştirir.
++   entry .text   `Text is Addressable`: bir `scala.Array[Char]` içindeki karakterler, bir `java.lang.StringBuilder` ile oluşturulur
++       Bir `String` bir `char[]` değildir; bu yüzden bir metin öbeğinin açığa çıkarılabilir bir arka depolaması yoktur ve
++       bir arabelleğe kopyalanır; `assemble` parçaları `String.join` ile birleştirir ve sonucu tam olarak boyutlandırır.
++   entry .boxed   `ClassTag`'i olan her başvuru öğe türü için `Array[element]^{} is Addressable`
++       Kayıt ortamı: bir öbek dondurulmuş bir kayıt dizisidir, çalışma depolaması silinmiş bir
++       `scala.Array[AnyRef]`'tir ve kredi kayıtları sayar (`Substrate.Boxes`). Öğe bir başvuru türüne
++       silinmelidir ve `ClassTag`, somutlaştırılan öbeklerin gerçek
++       `element[]` olmasını sağlar. `<: AnyRef` olmayan `Text` ve `Data` öğelerinin kendilerine özel
++       `.texts` ve `.frames` örnekleri vardır.
++   entry .texts   `Array[Text]^{} is Addressable`: metin kayıtlarından (satırlar, belirteçler) oluşan öbekler
++   entry .frames   `Array[Data]^{} is Addressable`: bayt kayıtlarından (çerçeveler, iletiler) oluşan öbekler
++   entry #Storage   değişebilir arabellek türü: `scala.Array[Byte]`, `scala.Array[Char]` ya da `scala.Array[AnyRef]`
++   entry #empty   ortamın boş değeri
++   entry #substrate   `Buffering`'in arabellekleri boyutlandırabilmesi için depolamanın fiziksel olarak nasıl temsil edildiği
++   entry #blank   bir ipucuyla boyutlandırılmış taze bir oluşturucu
++   entry #build   bir oluşturucunun tuttuğu değer
++   entry #length   bir değerdeki öğe sayısı
++   entry #address   bir değerin bir sıra sayısındaki öğesi
++   entry #clone   bir değerin iki sıra sayısı arasındaki (uçlar dahil) öğelerini bir oluşturucuya kopyalar
++   entry #grab   bir değerin iki sıra sayısı arasındaki öğeleri, yeni bir değer olarak
++   entry #allocate   `size` öğelik taze, dışlayıcı bir arabellek üretir
++   entry #storageSize   bir arabelleğin kapasitesi
++   entry #storageAddress   bir arabelleğin bir indeksteki öğesi
++       Örnek derleme zamanında çözümlenmediğinde `Object` döndüren bir arayüz çağrısına ve bir kutudan
++       çıkarmaya silinir; sıcak döngülerin bunun yerine arabelleği bir kez dönüştürmesinin nedeni budur.
++   entry #storageUpdate   dışlayıcı bir arabelleğe bir indekste tek bir öğe yazar
++   entry #append   bir oluşturucuya tek bir öğe ekler
++   entry #copyChunk   bir değerin bir ofsetten itibaren `len` öğesini bir arabelleğe bir ofsette kopyalar
++   entry #transfer   bir arabellekten diğerine `len` öğe kopyalar
++   entry #materialize   bir arabellekten bir ofsetten itibaren kopyalanan `len` öğelik yeni bir değer
++   entry #cloneStorage   bir arabelleğin bir ofsetten itibaren `len` öğesini bir oluşturucuya kopyalar
++   entry #assemble   tam boyutlu parçaları sırayla, toplam uzunluklarında tek bir değerde birleştirir
++       `memoize`'ın sonlandırıcısı: varsayılan, taze depolama ve `materialize` üzerinden kopyalar;
++       `Data` ve `Text` tek kopya yapmak için onu geçersiz kılar.
++   entry #backing   ortam değişmez olduğunda ve temsili kendi `Storage`'ı olduğunda değerin kendi depolaması
++       `Data` dizisini döndürür; `Text` ise `Unset` döndürür ve çağıranlar kopyalar. Açığa çıkmış bir arka
++       depolama üzerinden asla yazılmamalıdır: onun üzerinde kurulan bir imleç statiktir ve onu ödünç veren bir akış
++       `regionStable` bildirir.
 
 @ 21 0 0 19695866179e1091081830a78c21a006
 +     entry .apply   `Stream.Source(expression)`: her çekişte taze bir akış için ifadeyi değerlendiren bir kaynak
 
 @ 21 2 0 00467d176c4206001176e7e85581eaea
 +     entry #apply   içerik üzerinde taze bir akış; erken kesilirse `Truncation.Error` bildirir
-
-@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
-+       Doğrudan kullanım için değildir: `Credit` ve `Datum` buradan `zephyrine`
-+       paketine dışa aktarılır ve `consume`, `Cursor#consume`'ın arkasındaki makrodur.
-+   entry .Credit   talep türü; bkz. `zephyrine.Credit`
-+     entry .apply   `count` öğelik bir kredi
-+     entry .count   kredinin izin verdiği öğe sayısı, `Long` olarak
-+   entry .Datum   göz atılan öğe türü; bkz. `zephyrine.Datum`
-+     entry .End   tükenmiş bir imleç için gözcü değer
-+     entry .apply   işaretsiz bir baytı ya da bir char'ı bir `Datum`'a yükseltir
-+     entry .asInt   alttaki `Int`; nereye sızarsa ayrım orada kaybolur
-+     entry .isEnd   bu veriyi üreten imlecin tükenmiş olup olmadığı
-+   entry .consume   `Cursor#consume`'ın arkasındaki makro: literalin her karakteri için bir `next()` ve bir karşılaştırma

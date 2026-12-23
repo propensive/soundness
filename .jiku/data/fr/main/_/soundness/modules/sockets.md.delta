@@ -1,9 +1,30 @@
 jiku 2 language
 
-@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
-+ Les options de socket de la plateforme sous-jacente, comme `SO_REUSEADDR`, le keep-alive, les
-+ tailles de tampons et les délais d'expiration, sont des valeurs typées, rassemblées depuis la
-+ portée. Chacune n'est valide que pour les transports qui la prennent en charge, et un socket ne
-+ rassemble que les options de son propre transport. Une option propre à TCP, dans la portée où
-+ s'ouvre un socket UDP, n'est donc pas une erreur : elle n'est pas rassemblée, et n'a aucun effet
-+ sur ce socket. Un indicateur est un given, importé par son nom :
+@ 0 3 0 012635e66f0a662204a5edb1c691e3fb
++ Certains protocoles sur UDP envoient un datagramme et en reçoivent un en retour : une requête
++ DNS, ou une requête NTP. L'`exchangeUdp` du backend fait exactement cela, depuis un port
++ éphémère, borné par un `Socket.Option.Timeout` dans la portée. Un client DNS typé est construit
++ dessus.
+
+@ 0 21 0 06f446303c3857a510b87dc5db844e81
++ column  Option
++ column  Dans la portée avec
++ column  Transports
++ column  Pour
++ row  `SO_REUSEADDR`  `reuseAddressSocketOption`  TCP, UDP, domaine  un serveur qui doit redémarrer sans attendre la fin de `TIME_WAIT`
++ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  plusieurs sockets sur un même port (selon le système)
++ row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  un protocole qui ne doit pas attendre l'algorithme de Nagle
++ row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  des sondes keep-alive sur une connexion inactive
++ row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  l'envoi vers une adresse de diffusion
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  la réception des propres datagrammes multicast du programme
++ row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, domaine  la taille du tampon de réception
++ row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP, UDP, domaine  la taille du tampon d'envoi
++ row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP, UDP, domaine  borner une attente bloquante
++ row  `SO_LINGER`  `linger(seconds)`  TCP, domaine  combien de temps une fermeture attend les données non envoyées
++ row  `IP_TOS`  `trafficClass(value)`  TCP, UDP  la classe de trafic
++ row  `IP_MULTICAST_TTL`  `multicastHops(count)`  UDP  le nombre de sauts que parcourt un datagramme multicast
++ row
++   cell
++   cell  `datagramSize(bytes)`
++   cell  UDP
++   cell  le plus grand datagramme reçu en entier : 1472 octets sauf réglage contraire

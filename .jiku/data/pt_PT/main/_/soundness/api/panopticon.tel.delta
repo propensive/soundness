@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 0da2c481f05dc6941c8d35302a054f13
++     `Optic.deref` gera uma, e um formato fornece uma própria. Um passo entre parênteses precisa
++     de um `Optical` para a travessia e para a coleção: `Ordinal`s sobre `List` e `Sequence`,
++     uma chave ou um `Filter` de chaves sobre um `Map`, `Each` e um `Filter` de elementos sobre
++     uma `List`, e o que quer que um formato defina. Dentro de uma atribuição, `prior` é o valor
++     que está a ser substituído. O lado direito pode ser de qualquer tipo `Coercible` para o
++     alvo: o próprio tipo dele ou um subtipo, ou um tipo com uma `Conversion` no âmbito.
+
+@ 0 4 0 1dd42bed1d20b26d1376003ba16b7a1a
++     A macro agrupa as atualizações que partilham um prefixo de caminho, de modo que a estrutura ao longo
++     desse prefixo é reconstruída uma vez, quantos campos abaixo dele mudem; onde um passo não é um campo nem
++     uma travessia singleton (um `Filter`), ela aplica cada atualização por sua vez. Um caminho que nomeia um
++     campo que o tipo não tem é um erro de compilação, _`Type` has no field `name`; its fields are …_.
+
+@ 0 2 0 1f6654a44d90355f027e662ac727cfbc
++       `Each` tem o seu próprio no seu objeto companheiro, e um formato fornece os seus
++       opticals no seu companheiro, ou no seu pacote `optics`, a importar pelo nome.
+
+@ 0 4 0 1d38fa139afcae750bd32996161b4825
++   entry .ordinalSequence   um `Ordinal` como a ótica sobre um elemento de uma `Sequence`
++   entry .at              uma chave como a ótica sobre o seu valor num `Map`; uma chave ausente deixa o mapa inalterado; precisa de `dysasymptotics.linearEdit`
++   entry .filter          um `Filter` sobre chaves como a ótica sobre cada valor de um `Map` cuja chave casa
++   entry .filter2         um `Filter` sobre elementos como a ótica sobre cada elemento de uma `List` que casa

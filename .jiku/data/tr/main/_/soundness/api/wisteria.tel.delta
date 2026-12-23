@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 8 0 0af744a8ca4baa901b1040368a92ecad
++       Her iki kural da `inline` olarak tanımlanır: kullanım yerinde, türetilmiş çizgedeki her tür için
++       bir kez açılırlar; lambdanın `contextual` değerinin doğru alan türü için örnek olmasını ve
++       `inline if choice[derivation]` ifadesinin bir biçimi derleme zamanında
++       `scala.compiletime.error` ile (tam nitelenmiş yazılarak) reddedebilmesini sağlayan budur. İki hata, ad vermeye
++       değecek kadar yaygındır: _given instance derived in trait Derivation does not match
++       type…_ ile biten uzun bir hata neredeyse her zaman polimorfik bir lambdanın tür değişkeninde üst sınırın
++       eksik olduğu anlamına gelir (`[variant]` değil, `[variant <: derivation]`); `Product` ile bir uyuşmazlık ise
++       `conjunction` tür parametresinde `<: Product` sınırının eksik olduğu anlamına gelir.
+
+@ 0 22 0 00b64926e317464f018a0740a819592c
++         `choice[derivation]`, kod derlenirken her varyantın bir tekil olup olmadığını
++         (veri taşımayan, adlardan oluşan bir numaralandırma) bildirir ve `inline if
++         choice[derivation] then … else scala.compiletime.error("…")` biçiminde yazılır; böylece yalnızca
++         bu tür numaralandırmalar için anlamlı olan bir türetme geri kalanını kendi iletisiyle reddeder.
++     entry #disjunction   toplam kuralı: varyantların örneklerinden bir toplam için bir örnek
++         Soyuttur, türeten nesne tarafından gerçeklenir. `disjunction[derivation:
++         SumReflection]: typeclass[derivation]^` türetilmiş bir çizgedeki her toplam türü için bir kez,
++         ayna kapsamdayken çağrılır ve örneği döndürür; genellikle `variant` ya da `delegate` üzerinde
++         bir lambda olarak. `conjunction` gibi, yakalama denetimi altında tazedir (`^`).
++     entry #choice   toplamın her varyantının bir tekil olup olmadığı, kod derlenirken belirlenir
++         `transparent inline` olduğundan `inline if choice[derivation]` derleme zamanında çözülür
++         ve alınmayan dal elenir; aksi halde derlemeyi başarısız kılacak bir
++         `scala.compiletime.error` da buna dahildir. Yalın adlardan oluşan bir numaralandırma ve case object'lerden oluşan bir sealed
++         trait için doğrudur; bir varyant veri taşır taşımaz yanlıştır. Türün sembolü incelenerek
++         belirlenir; bu yüzden çizgenin inline açılımının derinliklerinde de güvenilirdir.
++   entry #derivedOne   tek bir toplam türü için bir örnek, bir düzey derinliğinde
++       Türe, aynası celbedilmiş olarak uygulanan `disjunction`; taze sonuç
++       `typeclass[derivation]` türüne daraltılır. Bir çarpım türü burada derleme hatasıdır.
++   entry #derived   her toplam türü için bir örnek türeten given
++       `Derivation#derived` gibi: erişilebilen türlerin çizgesini kurar ve kökün
++       örneğini döndürür. Erişilebilen türler arasındaki bir çarpım (örneğin alanları olan bir varyant)
++       kendi örneğine sahip olmalıdır, çünkü bu türetmenin `conjunction` kuralı yoktur.
+
+@ 0 9 0 0f47bceadbb64e241690c83752517eda
++         `Variant.Error[derivation](label)` bir toplam türü için hatayı kurar; toplamın
++         adını ve varyant etiketlerini derleme zamanında doldurur.
++     entry .apply   bir toplam türü için hatayı kurar: `Variant.Error[Sum](label)`
++         `sum` ve `validVariants` alanlarını türün sembolünden dolduran bir inline metot; böylece
++         çağıran yalnızca sorunlu etiketi sağlar.
++     entry #inputLabel   hiçbir varyantı adlandırmayan etiket
++     entry #sum   toplam türünün adı
++     entry #validVariants   toplamın varyantlarının etiketleri, bildirim sırasıyla
++   entry .Index   bir varyantın `index` değeri üzerindeki damga: `Int & Variant.Index[variant]`

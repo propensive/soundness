@@ -58,7 +58,7 @@ detail
     `Widening` object which carries the instances for that operand type, so `ratio*2` costs
     a conversion and a multiplication and no more.
 
-    Comparison is a compile-time typeclass, `Commensurable`, whose `<`, `<=`, `>` and `>=`
+    Comparison is a compiletime typeclass, `Commensurable`, whose `<`, `<=`, `>` and `>=`
     are inline and chain as they do in mathematics: `1.2 < x < 1.4` is one range test. The
     mathematical functions Java scatters across `java.lang.Math` are extension methods on
     every numeric type (`abs`, `floor`, `round`, `**`, the floor-modulus `%%`, `gcd`), the
@@ -74,7 +74,7 @@ detail
       and `Tolerance`, built with `+/-` (or `±`), for comparing values within a margin. It is
       what probably's assertions compare with.
 
-    Everything is exported to the `soundness` umbrella, and `arithmeticOptions` merges with
+    Everything but `Bcd` is exported to the `soundness` umbrella, and `arithmeticOptions` merges with
     the umbrella's own package of that name, so a user writes `import soundness.*` and then
     imports a policy by name: `import p.*` does not import givens, which is why
     `arithmeticOptions.*` on its own brings no policy into scope.
@@ -95,7 +95,7 @@ entry .U64   an unsigned 64-bit integer, from `0` to `18446744073709551615`
       `U64` is an opaque type over `Long` whose bits are read as an unsigned integer. It is
       made from a bit pattern, `U64(42L.bits)`, or from a literal where
       `genericNumberLiterals` is enabled, `val count: U64 = 123`, which the compiler parses
-      with `Long.parseUnsignedLong` and rejects at compile time if it is out of range.
+      with `Long.parseUnsignedLong` and rejects at compiletime if it is out of range.
 
       ```scala
       import soundness.*
@@ -133,7 +133,7 @@ entry .U32   an unsigned 32-bit integer, from `0` to `4294967295`
   detail
       `U32` is an opaque type over `Int` read as unsigned. It is made from a bit pattern,
       `U32(0x80000000.bits)`, or from an integer literal under `genericNumberLiterals`,
-      checked at compile time to be in range. `+`, `-` and `*` take the `CheckOverflow`
+      checked at compiletime to be in range. `+`, `-` and `*` take the `CheckOverflow`
       policy in scope and `/` the `DivisionByZero` policy, as for every integer type; `/`
       divides as unsigned.
 
@@ -395,7 +395,7 @@ entry .F16   a 16-bit IEEE floating-point number, held as its bits, with arithme
       ```
 
       `<`, `<=`, `>` and `>=` order two `F16`s as the numbers they are. `==` compares their
-      bits, since an `F16` is held as its bits: nought is not equal to negative nought, and
+      bits, since an `F16` is held as its bits: zero is not equal to negative zero, and
       a NaN is equal to a NaN of the same bits. Which NaN a conversion gives is the
       processor's to say.
 
@@ -717,11 +717,11 @@ entry .Arithmetic   the failure of an arithmetic operation, and the shapes of th
   entry .Multiplication   the shape of a policy's `*` instance: `number is Multiplicable by number to wrap[number]`
   entry .Division   the shape of a policy's `/` instance: `number is Divisible by number to wrap[number]`
 
-entry .Commensurable   the compile-time comparison typeclass behind `<`, `<=`, `>` and `>=`
+entry .Commensurable   the compiletime comparison typeclass behind `<`, `<=`, `>` and `>=`
   detail
       A `left is Commensurable against right` says how a `left` compares with a `right`,
       through one inline method, `#compare`, whose `strict` and `greaterThan` flags are
-      inline constants, so that each of the four operators reduces at compile time to the
+      inline constants, so that each of the four operators reduces at compiletime to the
       one primitive comparison it means. The operators `<`, `<=`, `>` and `>=` are
       extension methods on any value with such an instance in scope; `Orderable` is the
       special case of a type compared with itself, which `min` and `max` and the collection
@@ -756,11 +756,11 @@ entry .Commensurable   the compile-time comparison typeclass behind `<`, `<=`, `
   entry .ordinal   `Ordinal is Orderable`: `Prim < Sec`
   entry .orderable   any `Comparable` type is `Orderable`, so `<` and `max` work on it
       `[value: Comparable] => value is Orderable`: the runtime three-way `compare` confers
-      the four compile-time operators. Types whose order is still a stdlib `Ordering` reach
+      the four compiletime operators. Types whose order is still a stdlib `Ordering` reach
       this through `Comparable`'s own low-priority bridge, so the one instance covers both.
   entry #compare   `compare(left, right, strict, greaterThan)`: the one comparison the four operators reduce to
       `strict` distinguishes `<` from `<=`, and `greaterThan` the `>` family from the `<`
-      family; both are inline, so an implementation branches on them at compile time.
+      family; both are inline, so an implementation branches on them at compiletime.
 
 entry .Orderable   a type compared with itself: `Commensurable` with `Contrast = Self`
   detail
@@ -1488,7 +1488,7 @@ entry .max   `left max right`: the greater of two values of an `Orderable` type
 entry .internal   the opaque scope of the fixed-width types and their extension methods
   hidden
   detail
-      Not for direct use: `U8`…`U64`, `S8`…`S64`, `F32`, `F64` and `B8`…`B64` are opaque
+      Not for direct use: `U8`…`U64`, `S8`…`S64`, `F16`, `F32`, `F64` and `B8`…`B64` are opaque
       types declared here, so that their representations are hidden even from the rest of
       the package, and exported to `hypotenuse` under their own names, where each has its
       page. The extension methods on them are declared here too, and are listed as its entries by
@@ -1517,7 +1517,7 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
         `ArithmeticException`; under `checkedDivision` it raises `Arithmetic.Error`.
     entry .fromDigits   a `U64` from an integer literal, under `genericNumberLiterals`
         Parsed as unsigned; a literal that is not a valid unsigned 64-bit integer fails at
-        compile time.
+        compiletime.
     entry .textualizable   renders the unsigned decimal value as `Text`
     entry .apply   `U64(bits: B64)`: reads a bit pattern as an unsigned integer
         Free: the pattern is the value. `U64(Long.MinValue.bits)` is `9223372036854775808`.
@@ -1562,7 +1562,7 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .divisible   `U16 / U16`, from the `DivisionByZero` policy in scope
     entry .fromDigits   a `U16` from an integer literal, under `genericNumberLiterals`
         Error `↯/s.27.12`, _a U16 may not be less than 0_, and error `↯/s.27.14`, _a U16 may not be greater
-        than 65535_, are reported at compile time for a literal out of range.
+        than 65535_, are reported at compiletime for a literal out of range.
     entry .textualizable   renders the unsigned decimal value as `Text`
     entry .apply   `U16(bits: B16)`: reads a bit pattern as an unsigned integer
     entry .orderable   unsigned comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
@@ -1580,7 +1580,7 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .divisible   `U8 / U8`, from the `DivisionByZero` policy in scope
     entry .fromDigits   a `U8` from an integer literal, under `genericNumberLiterals`
         Error `↯/s.27.8`, _a U8 may not be less than 0_, and error `↯/s.27.9` for a literal above the upper
-        bound, are reported at compile time.
+        bound, are reported at compiletime.
     entry .textualizable   renders the unsigned decimal value as `Text`
     entry .apply   `U8(bits: B8)`: reads a bit pattern as an unsigned integer
     entry .orderable   unsigned comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
@@ -1636,7 +1636,7 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .divisible   `S16 / S16`, truncating, from the `DivisionByZero` policy in scope
     entry .fromDigits   an `S16` from an integer literal, under `genericNumberLiterals`
         Error `↯/s.27.1`, _an S16 may not be less than -32768_, and error `↯/s.27.7`, _an S16 may not be
-        greater than 32767_, are reported at compile time.
+        greater than 32767_, are reported at compiletime.
     entry .textualizable   renders the signed decimal value as `Text`
     entry .apply   `S16(bits: B16)`: reads a bit pattern as a signed integer
     entry .orderable   signed comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
@@ -1652,7 +1652,7 @@ entry .internal   the opaque scope of the fixed-width types and their extension 
     entry .divisible   `S8 / S8`, truncating, from the `DivisionByZero` policy in scope
     entry .fromDigits   an `S8` from an integer literal, under `genericNumberLiterals`
         Error `↯/s.27.6`, _an S8 may not be less than -128_, and error `↯/s.27.13`, _an S8 may not be
-        greater than 127_, are reported at compile time.
+        greater than 127_, are reported at compiletime.
     entry .textualizable   renders the signed decimal value as `Text`
     entry .apply   `S8(bits: B8)`: reads a bit pattern as a signed integer
     entry .inquality   signed comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
@@ -1912,7 +1912,7 @@ entry .protointernal   the macro implementations behind `bin"…"`, `hex"…"`, 
       Not for direct use: the object exists so that the macros have a stable home.
   entry .bin   the macro behind `bin"…"`: validates the digits and splices a `Byte`, `Short`, `Int` or `Long`
   entry .hex   the macro behind `hex"…"`: validates the digits and splices a frozen byte array
-  entry .parseU64   parses the digits of a `U64` literal at compile time, through `FromDigits`
+  entry .parseU64   parses the digits of a `U64` literal at compiletime, through `FromDigits`
   entry .parseS64   parses the digits of an `S64` literal
   entry .parseU32   parses the digits of a `U32` literal
   entry .parseS32   parses the digits of an `S32` literal

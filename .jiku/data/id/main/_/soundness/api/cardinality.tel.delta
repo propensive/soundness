@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 0b023bf52c897304001a7b0ff5e1e262
++           Kelas dari given `.cardinality`; `fromDigits` miliknya sendiri mengonversi tanpa
++           pemeriksaan, dan given tersebut meng-override-nya dengan pemeriksaan waktu kompilasi.
++       entry #fromDigits   mengurai digit-digit sebagai bilangan terbatas
++     entry .cardinality   memeriksa literal numerik terhadap tipe terbatasnya saat kode dikompilasi
++         Given `FromDigits` yang membuat `val x: 0.0 ~ 1.0 = 0.2` lolos pemeriksaan tipe; given ini
++         membutuhkan `scala.language.experimental.genericNumberLiterals`. Literal di bawah batas
++         bawah adalah galat `↯/s.16.4`, _the value `v` is less than the lower bound for this
++         value, `min`_, dan literal di atas batas atas adalah galat `↯/s.16.3`, _the value `v` is
++         greater than the upper bound for this value, `max`_; batas yang bukan tipe literal
++         `Double` adalah galat `↯/s.16.1` dan `↯/s.16.2`. Kedua batas bersifat inklusif.

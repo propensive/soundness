@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 152a818ffd679c0c0632ba4f44880742
++       Instans `Comparable` membandingkan dua nilai bertipe instans tersebut, dan mengembalikan
++       `Comparison.Less`, `Same`, atau `More`. Melalui instans inilah koleksi mengurutkan
++       (`sort`, `order`), mencari nilai ekstrem, dan membatasi rentang, atas tipe elemen yang
++       abstrak bagi koleksi itu, dan instans ini melakukan dispatch pada waktu eksekusi, tidak
++       seperti `Commensurable` milik hypotenuse, yang di-resolve secara statis pada setiap `<`
++       atau `>`.

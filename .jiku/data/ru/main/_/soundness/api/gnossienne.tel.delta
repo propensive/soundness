@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1e37e9328c06dc1003d508d5d0a81235
++   entry .apply   `Resolvable`, который ищет во множестве значений по их полю `@primary`
++       `Resolvable(store)` требует, чтобы у типа сущности было ровно одно поле с аннотацией
++       `@primary` (чтобы он был `Annotated by primary`), чтобы это поле можно было выбрать
++       как `Dereferenceable to Operand`, а тип поля был `Encodable in Text` (для сообщения
++       об ошибке) и `Discernible`. И тип ключа, и поле выводятся из аннотации.

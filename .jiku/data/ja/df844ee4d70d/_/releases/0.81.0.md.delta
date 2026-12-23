@@ -1,0 +1,98 @@
+jiku 2 language
+
+% 0 1 0 024a5d5b002ce5c01ff8e0c46c7e1224
+
+@ 0 1 0 088ae45bd8ad790e170e60fe3073ea52
++ 2026年12月8日リリース。0.80.0 以降の 26 件のプルリクエストを含む。コードの更新が必要な変更は[移行ノート](https://github.com/propensive/soundness/blob/main/etc/migration/0.81.0.md)に挙げられている。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 一般
+
+@ 0 16 0 060d4bc1760f4b301fc39db08f1b1d7e
++ - Soundness は Proscala 1.6.1 に移行し、`soundness.*` をインポートするプロジェクトは `-Zdiagnostic-givens` に加えて `-Zexplanation-givens` を指定する。([#2636](https://github.com/propensive/soundness/pull/2636))
++ - Soundness は Proscala 1.6.3 と `-Zbare-any` でコンパイルされる。その下では、`toString`、`equals`、`asInstanceOf` など `Any` と `AnyRef` の普遍的なメンバーはどの型のメンバーでもない。値のテキストはその `Showable` または `Inspectable` から得られ、キャストは `Universal.cast[T](value)` と書く。([#2632](https://github.com/propensive/soundness/pull/2632))
++ - 0.76.0 以降の各リリースにはリリースノートのページがあり、変更ごとに一つの項目が、バンドルごとにまとめられ、チュートリアルにリンクされている。([#2617](https://github.com/propensive/soundness/pull/2617))
++ - ドキュメントのストアは Orthant から Jiku に改名され、方言としてイギリス英語とヨーロッパポルトガル語を得た。それぞれは自分が変更する行だけを保存する。([#2622](https://github.com/propensive/soundness/pull/2622))
++ - 英語のドキュメントは全体を通してアメリカ式の綴りに従い、その中にイギリス式の綴りがあるとビルドは失敗する。([#2622](https://github.com/propensive/soundness/pull/2622))
++ - ドキュメントがトルコ語に翻訳された。([#2624](https://github.com/propensive/soundness/pull/2624))
++ - ドキュメントがインドネシア語と韓国語に翻訳された。([#2625](https://github.com/propensive/soundness/pull/2625))
++ - 用語集と API オーバーレイはすべての言語で Fuel 0.16.0 の下でコンパイルされ、[コンパイラ](../soundness/modules/compiler.md)、[自動 HTTPS](../soundness/modules/automatic-https.md)、[バイナリデータ](../soundness/modules/binary-data.md)、[git](../soundness/modules/git.md) のチュートリアルのサンプルが修正された。([#2626](https://github.com/propensive/soundness/pull/2626))
++ - Fuel 0.16.0 はどのドキュメントにもエラーを報告しない。さらに三つのチュートリアルのサンプルと九つの例が修正され、キャプチャ検査の 21 個の例は、拒否されるフレームをコンパイラのメッセージなしで示す。([#2628](https://github.com/propensive/soundness/pull/2628))
++ - [ロードマップ](../roadmap/index.md)は公開に向けて書き直され、九つのテーマそれぞれにページがあり、ライブラリだけでなくエコシステムのツールも扱う。([#2631](https://github.com/propensive/soundness/pull/2631))
++ - 哲学における不変性の説明は二つのエッセイになった。共有される値のための[不変性](../philosophy/immutability.md)と、単一の所有者がその場で変更する値のための[検査付きの変更](../philosophy/checked-mutation.md)である。([#2637](https://github.com/propensive/soundness/pull/2637))
++ - 哲学の十八のエッセイが、ネストされた名前、変更されたシグネチャ、先へ進んだ設計について修正された。([#2638](https://github.com/propensive/soundness/pull/2638))
++ - 哲学には導入の[なぜ Soundness か](../philosophy/index.md)と、[規模](../philosophy/scale.md)、[継続的な移行](../philosophy/continuous-migration.md)、[生成されたコード](../philosophy/generated-code.md)についてのエッセイがある。([#2639](https://github.com/propensive/soundness/pull/2639))
++ - 哲学の各エッセイは読者が得るものから始まり、その後に仕組みを述べる。([#2640](https://github.com/propensive/soundness/pull/2640))
++ - 互換性の表 `etc/compatibility.tel` は、108 の機能について、それぞれが JVM、Scala Native、Scala.js、WebAssembly、Android で動作するかどうかを記録し、ビルドはそれを各プラットフォーム向けにコンパイルされるものと照合する。([#2643](https://github.com/propensive/soundness/pull/2643))
++ - 検査付きリテラルのプレゼンテーションは *Proof by Construction* と題され、タイトルと最後を除くすべてのスライドでコードを示し、縦に持った画面のための約二十秒のショート動画がある。([#2599](https://github.com/propensive/soundness/pull/2599))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## コア
+
+@ 0 20 0 1ae6ef0618b8c531136933d8f3213853
++ - `Discernible` は型の等価性とハッシュを同じ部分から導出するので、両者が食い違うことはない。これは `Hashable` を置き換え、マップとセットはそれをコンテキストから受け取る。([#2644](https://github.com/propensive/soundness/pull/2644))
++ - [コレクション](../soundness/modules/collections.md)に `Set.build`、`Map.allocate`、`Set.allocate` が追加され、キーがプリミティブであるマップやセットはボックス化されない表に保持される。([#2644](https://github.com/propensive/soundness/pull/2644))
++ - [メタプログラミング](../soundness/modules/metaprogramming.md)のために、Gigantism は、`Expr` と `quotes.reflect` の型との分裂に代えて、マクロを書くための単一の `Term` と単一の `Type` を持ち、Soundness のほぼすべてのマクロがそれらで書かれている。([#2633](https://github.com/propensive/soundness/pull/2633))
++ - 五つの直接コーデックの型クラス `Inlinable` は `Term` を受け取って返し、`halt` と `warn` は Gigantism の `Position` を取り、`beneficence.givens` は削除された。([#2633](https://github.com/propensive/soundness/pull/2633))
++ - コンパニオンの given の連鎖を通して見つかるコンテキスト値は、`import soundness.*` の下で、三十秒以上かかっていたところで、約三秒で解決される。([#2630](https://github.com/propensive/soundness/pull/2630))
++ - Frontier のキャッチオールは失敗する探索を説明するためにだけ展開されるので、成功する探索は Frontier がない場合と同じ速さである。([#2636](https://github.com/propensive/soundness/pull/2636))
++ - `Text(…)` は任意のプリミティブからテキストを作り、`Builder` と `TextBuilder` は Gossamer から Anticipation へ移り、`Mutex` は `condition()` を得て、その `Mutex.Condition` が `wait` と `notifyAll` を置き換える。([#2632](https://github.com/propensive/soundness/pull/2632))
++ - `recover` のケースは、別のケースが残りにマッチするところで、[エラー](../soundness/modules/errors.md)の一部の値だけにマッチしてよく、`capture` はそのためのインポートなしでコンパイルできる。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - [時間](../soundness/modules/time.md)のために、`instant.over[Tai]` は、`import soundness.*` の下ではタグを付けるだけだったところで、新しい型クラス `Transferable` を通して瞬間をタイムライン間で変換する。また、欠けているクロノメトリーや月末ポリシーはそれ自身の言葉で報告される。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - [色](../soundness/modules/colors.md)のために、`Cielab` のフィールドは `lightness`、`greenRed`、`blueYellow` となり、各軸がそれ自身の名前を持つ。また `rgb"…".color` は `Srgb` である。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `Uuid()` は `Random` を取るので、シード付きのソースの下で再現可能であり、`random[T]()` は削除された。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - オブジェクトやパッケージのメンバーである `Specific` given は、無視されていたところで、[導出](../soundness/modules/derivation.md)においてそのオーバーライドを適用する。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `disintersect` は交差型のメンバーを書かれた順に与え、ハンドラの戦術はそのケースの順に従うので、同じコードは毎回同じ出力にコンパイルされる。([#2614](https://github.com/propensive/soundness/pull/2614))
++ - [文字](../soundness/modules/characters.md)のために、`java.lang.Character` のうち `Char` を取るすべてのメンバーは `Char` の拡張であり、`Unicode.Category` は三十の一般カテゴリーの列挙型である。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `Iterator.Exhausted` は `case object` なので、`iterator.next()` に対するマッチは網羅的であると見なされる。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - デフォルト引数を持つジェネリックなケースクラスのバリアントを持つ直和型や、それ自身がシールドトレイトであるバリアントを持つ直和型を[導出](../soundness/modules/derivation.md)できる。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - [アノテーション](../soundness/modules/annotations.md)のために、`Dereferenceable` はフィールドを宣言順に与え、型にないフィールドに対する `Annotated on` はコンパイルできない。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - 規則 `MustNotBeReserved` は、予約された[名前](../soundness/modules/names.md)を、大文字小文字を問わず、拡張子の有無にかかわらず拒否し、`aux.txt` のような Windows のデバイス名に対するエラーはその名前を挙げる。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - レイアウトの導出エラーは型を書かれたとおりに名指し、`Fqcn.Error` は "a segment of the name" と述べる。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - Zephyrine の `Terrain` は `Offheap` に改名され、`Offheap#memory` は JVM 上でその `MemorySegment` を与える。([#2645](https://github.com/propensive/soundness/pull/2645))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## データ
+
+@ 0 7 0 1cea9ea09be0c82702efeda3dc21b6cf
++ - [TEL](../soundness/modules/tel.md) ドキュメントはプラグマの下にスキーマを持つことができ、プラグマはドキュメントのマージンを設定する普通の複合行として読まれ、パーサーの回復は仕様と一致する。([#2616](https://github.com/propensive/soundness/pull/2616))
++ - [RaTEL](../soundness/modules/tel.md) イメージの所有者は、仕様が許すすべての変更を行う。存在しないかもしれないレコードを埋めたり消したりし、セレクトのバリアントを選び、繰り返し可能な値を一つずつ変更する。([#2619](https://github.com/propensive/soundness/pull/2619))
++ - `seal` と `repack` は、どちらもヒープ上に保持することなく、マップされた RaTEL イメージから別のイメージへ書き込み、パスは共有ロックの下で読まれ、`Ratel.Flag.Verify` はゼロでないパディングを報告する。([#2619](https://github.com/propensive/soundness/pull/2619))
++ - `Json` や `Xml` への[レンズ](../soundness/modules/optics.md)は、動的アクセスの許可のほかにインポートを必要とせず、誤ったパスはその型が持つフィールドとともに報告される。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `text.as[Char]` は、空のテキストと二文字以上のテキストに対して、新しい `Character.Error` を発生させる。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - [ブルームフィルター](../soundness/modules/bloom-filters.md)は、ハッシュアルゴリズムが指定されない限り、要素をその `Discernible` でハッシュする。([#2644](https://github.com/propensive/soundness/pull/2644))
++ - `Tar.Entry` と `Cache` は、コンテキストの `Timekeeper` から時刻を取り、そのデフォルトはシステムクロックである。([#2618](https://github.com/propensive/soundness/pull/2618))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 5 0 035ae85d14ee2da50b1b8d54dab9da4a
++ - 新しいライブラリ Phalanx は、[SIMD](../soundness/modules/simd.md) のために、各コレクションの一つの要素に対するラムダとして書かれたループを JVM の Vector API にコンパイルし、ベクトルのないところでは同じラムダから逐次ループを作る。([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `hypotenuse.F16` は IEEE binary16 の数であり、Hypotenuse の不透明型は `AnyVal` を上限とする。([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `Week`、`Day`、`Hour`、`Minute`、および月も年も持たない任意の `Timespan` は、[量](../soundness/modules/quantities.md)と乗算・除算できる。([#2601](https://github.com/propensive/soundness/pull/2601))
++ - `(3*Metre).convert[Seconds]` のように、量をそれが持たない次元の単位へ変換することは、量を変えずに返していたところで、コンパイルエラーになる。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - [グラフ](../soundness/modules/graphs.md)のために、`Dag`、`Digraph`、`Topology` はノードに対する `Map.Shape` を取り、その探索はその種類の表の中で行われる。([#2644](https://github.com/propensive/soundness/pull/2644))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## テスト
+
+@ 0 1 0 1b706c3568ed234f041a02d2003c00dd
++ - [ランダム性](../soundness/modules/randomness.md)のために、列挙型の `Randomizable` インスタンスはエラー戦略なしで導出される。([#2623](https://github.com/propensive/soundness/pull/2623))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## ツール
+
+@ 0 3 0 064d4bf151995eb61b70c074c90001a6
++ - [バージョン管理](../soundness/modules/versioning.md)のために、`Semver` は不正な状態では構築できず、マニフェストの属性はその値の型を名指すので、十五の標準属性すべてを書き込み、読み取ることができる。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - ネイティブの [git](../soundness/modules/git.md) バックエンドは、召喚される場所ですべてのトランスポートの given を受け取り、リポジトリの二度目の排他的なオープンは理由 `Busy` を持つ `Git.Error` を発生させる。([#2618](https://github.com/propensive/soundness/pull/2618))
++ - ネイティブの git バックエンドは `core.fileMode` と `core.symlinks` を尊重し、git が Windows 上で書き込むドライブをルートとするパスを読む。([#2621](https://github.com/propensive/soundness/pull/2621))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 6 0 0df4fe39f19af11d03f72e7fbf329e7d
++ - `Multipart.parse` は `Content-Type` ヘッダーで宣言された境界を取り、本文がそれで区切られていないときには、理由 `NoBoundary` を持つ `Multipart.Error` を発生させる。([#2621](https://github.com/propensive/soundness/pull/2621))
++ - [ソケット](../soundness/modules/sockets.md)のために、ポートのリテラルはその番号として表示され、ポート上のエンドポイントは接続し、サービスを提供し、バインドする。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Ipv4Subnet#has` と `Ipv6Subnet#has` は[ネットワークアドレス](../soundness/modules/network-addresses.md)がサブネットに含まれるかどうかを答え、`ip.subnet(0)` は `0.0.0.0/0` である。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Memory` は十進のバイト数から復号されるので、[HTTP](../soundness/modules/http-client.md) レスポンスの `contentLength` ヘッダーを名前で読める。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - [SVG](../soundness/modules/svg.md) において、`Transform.Rotate` と `Skew` はその角度を `Float` の精度で書く。([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Url#resolve` は RFC 3986 に従って参照を解決する。([#2632](https://github.com/propensive/soundness/pull/2632))

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0964e737e9c6ca961938c69ae6fb5817
++ Confirme o caminho do recurso (relativo à raiz do classpath) e que o recurso está incluído no
++ artefato do build.

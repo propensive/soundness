@@ -1,107 +1,148 @@
 jiku 2 language
 
-% 3 1 0 11a8c82b007f55e31278078abf763cf2
+@ 0 8 0 169565f3dff81242126e63b842fafc63
++     Hampir semuanya diekspor ke payung `soundness`, tempat paket pilihan `cloaks`, `providers`,
++     `blockCipherModes`, `blockCipherPaddings`, dan `signatureDigests` bergabung dengan milik
++     payung itu sendiri. `import soundness.*` tidak mengimpor given apa pun, sehingga sebuah
++     cloak, sebuah penyedia, dan (untuk block cipher yang tipenya tidak menyebutkannya) sebuah
++     mode dan sebuah padding masing-masing diimpor berdasarkan nama. Dua given sengaja tidak ada
++     dalam paket-paket itu: `BlockCipher.Ecb.mode` dan `BlockCipher.NoPadding.padding` hanya
++     dicapai dengan menyebutkannya dalam tipe (`over BlockCipher.Ecb`, `against NoPadding`),
++     karena masing-masing menerima parameter kontekstual — berturut-turut sebuah izin dan sebuah
++     `Tactic[Crypto.Error]` — yang tidak dapat dibawa oleh given yang diekspor ulang.
 
-% 0 2 0 0406e1181253f825106db0ec478c5edf
+@ 0 1 0 17bf26ed554fe15e12d3d860ecde436e
++     `Secret`, `Weakness`, `Authentication`, dan `CoseVerify` tidak diekspor.
 
-@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
-+   entry .apply   kata sandi dari `Text`, atau dari sebuah `Array[Char]` mutabel yang dinolkan
-+       Overload `Text` telah menyematkan cleartext di heap sebagai `String` imutabel, tempat ia
-+       tidak dapat dinolkan, sehingga cloak hanya melindungi salinan yang disimpannya. Utamakan
-+       overload `scala.Array[Char]` ketika kata sandi berasal dari input mutabel, seperti
-+       pembacaan dari konsol: overload itu mengodekan char ke UTF-8, lalu menolkan array input
-+       maupun buffer pengodean, sehingga salinan ber-cloak menjadi satu-satunya cleartext.
-+   entry .showable   menampilkan setiap kata sandi sebagai `Password(•••)`
-+   entry .inspectable   menampilkan setiap kata sandi sebagai `Password(•••)`, sehingga debugger atau laporan tes tidak melihat apa pun
-+   entry #uncloak   menjalankan sebuah blok dengan cleartext yang dipinjamkan sebagai kapabilitas `Cleartext`
-+       Blok itu adalah fungsi kontekstual atas `Cleartext^`, yang dijangkau sebagai `cleartext`;
-+       mengembalikan kapabilitas itu, atau closure atasnya, adalah galat kompilasi. Char-nya
-+       dinolkan ketika blok keluar.
+@ 0 6 0 14cd38fe728641c80aa29264934cdddf
++       Setiap penyedia mengimplementasikan garis dasar wajib — `#random`, `#aes`, `#rsa`, `#hmac`,
++       dan `#rsaSignature` — dan menawarkan hal lain (DES, Blowfish, RC2, DSA, ECDSA, Ed25519,
++       ML-DSA, X25519, ECDH, AES-GCM, ChaCha20) sebagai anggota *tambahan*, yang dicapai oleh given
++       cipher melalui refinement struktural seperti `Crypto { def ecdsa(digest: Text):
++       Crypto.SignatureScheme }`. Karena itu, algoritme yang tidak ditawarkan sebuah penyedia
++       menjadi galat kompilasi di tempat penggunaan, bukan kegagalan pada waktu eksekusi.
 
-@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
-+       Kapabilitas bersama atas array char mutabel, yang dapat di-alias dengan bebas di dalam
-+       blok `uncloak` tetapi tidak di luarnya. Sengaja tidak ada accessor `Text`: salinan `String`
-+       imutabel tidak dapat dikurung di dalam blok maupun dinolkan setelahnya. Dijangkau sebagai
-+       `cleartext`.
-+   entry #length   jumlah char di dalam cleartext
-+   entry #apply   char pada suatu indeks cleartext
-+   entry #unsafeChars   cleartext sebagai `scala.Array[Char]` mutabel, dinolkan ketika blok keluar
-+       Tidak ada tipe array yang dapat dikurung di dalam blok, sehingga array itu dapat disimpan
-+       setelahnya, dan kemudian terbaca sebagai nol. Ia ditujukan untuk metode yang harus diberi
-+       sebuah `char[]` dan tidak menyimpan referensi kepadanya, seperti `KeyStore.load`, dan
-+       menerima `Unsafe`.
+@ 0 1 0 1eea9ccce8d47f091e23ff17856be8f0
++         row  `BadWrap`  7  _the wrapped key did not pass its integrity check_  dari `unwrap` pada sebuah `SymmetricKey` dengan cipher `Wrapping`
 
-@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
-+ entry .cleartext   `Cleartext` yang dipinjamkan oleh `Password#uncloak` yang melingkupinya, dijangkau secara kontekstual
-+     `cleartext.length` alih-alih `summon[Cleartext].length`, seperti `monitor` milik parasite.
-+     Hanya bermakna di dalam blok `Password#uncloak`.
+@ 0 18 0 00dbc0bb9e8600081fa85390a9ba1100
++       `mode Permits padding` adalah pemeriksaan waktu kompilasi bahwa
++       `Aes[256] over mode against padding` adalah kombinasi yang didukung penyedia: mode
++       berstruktur blok dan mode umpan balik (ECB, CBC, CFB, OFB) menerima ketiga padding, dan
++       mode counter hanya menerima `BlockCipher.NoPadding`, sehingga
++       `Aes[128] over BlockCipher.Ctr against BlockCipher.Pkcs7` tidak memiliki given dan tidak
++       dapat dikompilasi. Ketiga belas given itu berada di objek pendamping dan di-resolve tanpa
++       impor apa pun.
++   entry .ecbNoPadding   ECB tanpa padding
++   entry .ecbPkcs7   ECB dengan padding PKCS#7
++   entry .ecbIso10126   ECB dengan padding ISO 10126
++   entry .cbcNoPadding   CBC tanpa padding
++   entry .cbcPkcs7   CBC dengan padding PKCS#7
++   entry .cbcIso10126   CBC dengan padding ISO 10126
++   entry .cfbNoPadding   CFB tanpa padding
++   entry .cfbPkcs7   CFB dengan padding PKCS#7
++   entry .cfbIso10126   CFB dengan padding ISO 10126
++   entry .ofbNoPadding   OFB tanpa padding
++   entry .ofbPkcs7   OFB dengan padding PKCS#7
++   entry .ofbIso10126   OFB dengan padding ISO 10126
++   entry .ctrNoPadding   CTR tanpa padding: satu-satunya padding yang diizinkan mode counter
 
-@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
-+     `encrypt` dan `sign` menuntut sebuah `Permit[Weakness[cipher]]`; `decrypt` dan `verify`
-+     menuntut `Permit.Processing` yang lebih lemah, sehingga `cryptoPermits.permitLegacyCrypto`
-+     mengizinkan pembacaan data lama tanpa menulis lebih banyak data seperti itu.
+@ 0 5 0 125173230372316210d37387c2a6aba3
++         Mode berstruktur blok yang dipakai sebagian besar format lawas: ia memerlukan IV, sejajar
++         blok, dan menerima ketiga padding mana pun. Plaintext yang sama terenkripsi secara
++         berbeda di bawah `InitializationVector.random` setiap kali, dan secara identik di bawah
++         IV yang tetap.
++     entry .mode   bukti `Cbc is BlockCipher.Mode`; dalam cakupan implisit, dan `blockCipherModes.cbc`
++   entry .Ecb   electronic codebook: setiap blok dienkripsi secara independen; digerbangi sebagai terlarang
 
-@ 0 14 0 01315374b34da3670ba80757901ac51f
-+   entry .generate   kunci acak baru untuk cipher `Symmetric`, dari penyedia dalam cakupan
-+       Memerlukan given milik cipher (dan karenanya sebuah `Crypto`, dan untuk block cipher
-+       sebuah mode dan padding) serta sebuah `Cloak^`. Hasilnya meng-capture cloak tersebut.
-+   entry .apply   mengadopsi materi kunci yang sudah ada — kunci turunan, vektor tes — sebagai kunci simetris
-+       Menerima `Data`, atau sebuah `scala.Array[Byte]` mutabel yang dinolkan saat di-cloak,
-+       sehingga salinan ber-cloak menjadi satu-satunya materi kunci; utamakan overload array
-+       ketika materinya mutabel. Byte-nya harus memiliki panjang kunci yang sah untuk cipher itu —
-+       panjang yang tidak sah baru muncul ketika kunci digunakan, sebagai `Crypto.Error` dengan
-+       alasan `InvalidKey` — dan tipenya adalah klaim pemanggil:
-+       `SymmetricKey[AesGcm[128]](bytes)`.
-+   entry #verify   memeriksa tanda tangan yang dibuat dengan kunci ini, untuk cipher simetris `Signing` seperti `HmacCipher`
-+       `key.public.verify(value, signature)`; memerlukan sebuah
-+       `Permit.Processing[Weakness[cipher]]`.
-+   entry #data   byte kunci mentah, dengan menunjukkan token `Divulgence`
-+       `Data` imutabel itu hidup lebih lama daripada penolan oleh cloak, dan karena itulah
-+       memperolehnya menuntut argumen `Divulgence` yang eksplisit.
+@ 0 8 0 1bae92f30fe898bc00836b42b04c4aa0
++         ECB membuka struktur plaintext — blok yang sama menghasilkan ciphertext yang sama —
++         sehingga ia digerbangi: men-summon bukti mode-nya, untuk arah mana pun atau bahkan
++         pembangkitan kunci, memerlukan `Permit[Concession.Ecb]`, yang disuplai oleh
++         `cryptoPermits.permitDisallowedCrypto`. Ia tidak menggunakan IV (`InitializationVector`
++         diabaikan), sejajar blok, dan menerima padding apa pun. `Ecb.mode` tidak diekspor ulang
++         oleh `blockCipherModes`, karena given dengan parameter kontekstual tidak dapat diekspor
++         ulang; tuliskan mode dalam tipe, `Aes[256] over Ecb`.
++     entry .mode   bukti `Ecb is BlockCipher.Mode`, yang mensyaratkan `Permit[Concession.Ecb]` yang di-erase
++   entry .Ctr   mode counter: keystream dari blok counter yang terus naik, panjang berapa pun
 
-@ 0 10 0 084612e252e5a37111c6cbaa49f88267
-+     entry #reason   mengapa dokumen ditolak
-+   entry #bytes   `SubjectPublicKeyInfo` X.509, terkodekan DER
-+   entry #verify   apakah sebuah tanda tangan sah atas sebuah nilai, untuk cipher `Signing`
-+       Memerlukan given milik cipher dan sebuah `Permit.Processing[Weakness[cipher]]`. Bernilai
-+       `false` untuk tanda tangan atas konten yang berbeda, dari kunci yang berbeda, di bawah
-+       `Signature.Digest` yang berbeda dari yang ada dalam cakupan, atau tanda tangan yang terlalu
-+       rusak untuk didekode. Nilai dikodekan dengan `Encodable in Data`-nya, sebagaimana
-+       `PrivateKey#sign` mengodekannya.
-+   entry #pem   kunci sebagai blok PEM `PUBLIC KEY`
-+   entry #raw   kunci mentah, yaitu isi bit string, atau `Unset` jika byte-nya bukan `SubjectPublicKeyInfo`
-+       32 byte untuk X25519 atau Ed25519, titik tak terkompresi untuk kunci EC; kebalikan dari
+@ 0 5 0 179f1655aa7847cc11a94da9d216d2f3
++         Mode bergaya stream: ia memerlukan IV, tidak sejajar blok, dan hanya menerima
++         `NoPadding` (`Permits.ctrNoPadding` adalah satu-satunya pasangannya). Counter naik atas
++         seluruh blok 128-bit, seperti yang dilakukan JDK.
++     entry .mode   bukti `Ctr is BlockCipher.Mode`; dalam cakupan implisit, dan `blockCipherModes.ctr`
++   entry .Cfb   cipher feedback: mode bergaya stream dalam varian blok penuhnya
 
-@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
-+       Dua ekstensi dengan nama yang sama. Pada `Data`, `data.decrypt[T]` mendekripsi seluruh
-+       nilai (membaca IV di depan bila mode itu memakainya) dan mendekode plaintext sebagai tipe
-+       apa pun yang `Decodable in Data` — `decrypt.as[Text]`, dengan decoder `Text` dalam
-+       cakupan — untuk cipher `Encryption` apa pun. Pada `(Stream[Data] over Credit)^`, ekstensi
-+       ini berupa dekripsi lazy atas framing IV-lalu-ciphertext untuk sebuah `BlockCipher`, yang
-+       menghasilkan plaintext begitu tersedia; ekstensi ini memerlukan sebuah `Buffering`.
-+       Masing-masing mengambil `Decryptor[cipher]` dari `uncloak` yang melingkupinya, given milik
-+       cipher, dan sebuah `Permit.Processing` untuk `Weakness` dan `Authentication` milik cipher,
-+       sehingga membaca data lama hanya memerlukan `cryptoPermits.permitLegacyCrypto` untuk
-+       algoritmanya dan izin tanpa autentikasi untuk modenya.
+@ 0 4 0 02e7a737244c9cfc03f04f1c8a180809
++         Memerlukan IV, tidak sejajar blok, dan menerima padding apa pun. Umpan baliknya adalah
++         blok penuh (128 bit untuk AES), seperti `CFB` milik JDK.
++     entry .mode   bukti `Cfb is BlockCipher.Mode`; dalam cakupan implisit, dan `blockCipherModes.cfb`
++   entry .Ofb   output feedback: mode bergaya stream dalam varian blok penuhnya
 
-@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
-+     entry .communicable   menampilkan setiap alasan sebagai pesan
-+     entry .Reason   `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber`, atau `BadValidity`, bernomor 1 sampai 4
-+     entry #reason   `Certificate.Error.Reason` untuk kegagalan itu
-+   entry #asn1   sertifikat sebagai nilai `Asn1`: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
-+       Setiap field dapat dijangkau dengan mencocokkan struktur ini; elemen pertama adalah
-+       `TBSCertificate` yang dicakup tanda tangan, dan dikodekan ulang menjadi persis byte yang
-+       ditandatangani.
-+   entry #pem   sertifikat yang di-armor sebagai PEM, di bawah label `CERTIFICATE`
-+       `Pem(Pem.Label.Certificate, asn1.in[Der])`; `pem.serialize` adalah teks yang ditampilkan
-+       oleh konfigurasi server atau `cat` atas berkas `.crt`.
-+   entry #verify   apakah tanda tangan dibuat atas sertifikat ini oleh separuh privat dari sebuah kunci publik
-+       `certificate.verify(issuer)` mengodekan ulang `TBSCertificate` dan memeriksa bit string
-+       tanda tangan terhadap `issuer` dengan `verify` milik cipher; untuk sertifikat
-+       bertanda tangan sendiri, penerbitnya adalah kuncinya sendiri. Ini memerlukan given
-+       `cipher & Signing` dan `Permit.Processing[Weakness[cipher]]`. Untuk skema yang menerima
-+       digest (RSA, ECDSA), digest yang dipakai adalah `Signature.Digest` dalam cakupan, bukan
-+       yang disebut oleh identifier algoritma sertifikat, sehingga keduanya harus sepakat;
-+       ML-DSA dan Ed25519 tidak memiliki digest yang perlu disepakati. Sertifikat yang bukan
-+       struktur tiga elemen sebagaimana sertifikat bertanda tangan, sertifikat yang
-+       diutak-atik, atau yang ditandatangani oleh kunci lain, bernilai `false`.
+@ 0 4 0 11bc62b933fbd8420d02233c23c97ac5
++         Memerlukan IV, tidak sejajar blok, dan menerima padding apa pun. Umpan baliknya adalah
++         blok penuh, seperti `OFB` milik JDK.
++     entry .mode   bukti `Ofb is BlockCipher.Mode`; dalam cakupan implisit, dan `blockCipherModes.ofb`
++   entry .Pkcs7   padding PKCS#7: blok terakhir diisi dengan jumlah byte padding
+
+@ 0 5 0 10dd18a8b47fc2af0f6d8de6458ab6a1
++         Padding yang lazim, deterministik, sehingga IV yang tetap menghasilkan ciphertext yang
++         identik byte demi byte. JDK menyebutnya `PKCS5Padding` karena alasan historis. Padding
++         yang rusak saat dekripsi — kunci yang salah — menjadi `Crypto.Error` dengan alasan
++         `BadPadding`.
++     entry .padding   bukti `Pkcs7 is BlockCipher.Padding`; dalam cakupan implisit, dan `blockCipherPaddings.pkcs7`
++   entry .Iso10126   padding ISO 10126: byte acak dengan jumlahnya di akhir
+
+@ 0 4 0 1336a5f80a6d880212961cd1d0066e54
++         Byte padding acak, sehingga plaintext yang sama di bawah IV yang tetap tetap berbeda pada
++         blok terakhirnya. Skema khusus JCE: `OpensslCrypto` tidak menawarkannya.
++     entry .padding   bukti `Iso10126 is BlockCipher.Padding`; dalam cakupan implisit, dan `blockCipherPaddings.iso10126`
++   entry .NoPadding   tanpa padding: input harus sudah sesuai dengan mode
+
+@ 0 8 0 0ccbf59876eb414a1ecc8de85198b690
++         Dengan mode yang sejajar blok (ECB, CBC), panjang input harus berupa kelipatan ukuran
++         blok, diperiksa sebagai `Crypto.Error` dengan alasan `IllegalBlockSize` — sebelum
++         mengenkripsi nilai utuh, dan di akhir stream untuk sebuah stream; dengan mode bergaya
++         stream (CTR, CFB, OFB), panjang berapa pun diterima. Given-nya meng-capture sebuah
++         `Tactic[Crypto.Error]`, dan karena itulah membangun cipher `NoPadding` — dan karenanya
++         membangkitkan atau menggunakan kunci untuknya — memerlukan taktik itu dalam cakupan,
++         sementara setiap padding lain bersifat total, dan karena itu pula `NoPadding.padding`
++         tidak diekspor ulang oleh `blockCipherPaddings`: tuliskan dalam tipe, `against NoPadding`.
++     entry .padding   bukti `NoPadding is BlockCipher.Padding`, yang meng-capture sebuah `Tactic[Crypto.Error]`
+
+@ 0 7 0 1c0c1d52704e510d17db87817ae6e040
++       AEAD dari `aes256-gcm@openssh.com` milik SSH, suite `AES_*_GCM` milik TLS, dan sebagian
++       besar internet modern, sebagai `AesGcm[128]`, `AesGcm[192]`, atau `AesGcm[256]`. Ia adalah primitif yang
++       berbeda dari `Aes over BlockCipher.Cbc` dan mode block cipher lainnya — ia mengautentikasi,
++       menerima data terkait, dan menerima nonce yang tidak boleh pernah diulang oleh pemanggil —
++       sehingga ia adalah `Cipher & Symmetric & Authenticated` tersendiri alih-alih sebuah
++       `BlockCipher.Mode`, tidak memerlukan izin, dan digunakan melalui `seal` dan `unseal`
++       alih-alih `encrypt` dan `decrypt`. Dijangkau melalui anggota struktural `aesGcm` milik
++       penyedia, yang dimiliki setiap penyedia bawaan.
+
+@ 0 4 0 12f1129335505609019e1423d259bff8
++   entry .value   given `AesGcm[bits]`, dari sebuah `Crypto { def aesGcm: Crypto.Aead }`
++   entry #keySize   128, 192 atau 256
++   entry #genKey   materi kunci baru dari penyedia
++   entry #privateToPublic   kunci itu sendiri
+
+@ 0 9 0 15f64d0becebd0110e2565b387800ef1
++         Enum label yang dibawa blok-blok PEM dalam praktik, masing-masing dieja dalam transmisi
++         sebagai namanya yang dipecah menjadi kata-kata huruf besar: `Certificate`
++         (`CERTIFICATE`), `CertificateRequest`, `NewCertificateRequest`, `PrivateKey`
++         (`PRIVATE KEY`, PKCS#8), `RsaPrivateKey` (`RSA PRIVATE KEY`, PKCS#1), `DsaPrivateKey`,
++         `EcPrivateKey` (`EC PRIVATE KEY`, SEC1), `EncryptedPrivateKey`, `PublicKey`
++         (`PUBLIC KEY`), `Pkcs7`, `Cms`, `DhParameters`, `X509Crl`,
++         `AttributeCertificate`, `EncryptedMessage`, `SignedMessage`, `RsaPublicKey`,
++         `DsaPublicKey`, dan `OpensshPrivateKey` (`OPENSSH PRIVATE KEY`). Label lain apa pun
++         diurai sebagai `Proprietary(label: Text)`, yang memuat teks sebagaimana ditulis.
+
+@ 0 8 0 1e7ef612e187d6c316af30e4b8103fc0
++       Nama ini dikodekan (`.encodable`, `name.in[Der]`) sebagai `SEQUENCE OF RelativeDistinguishedName`
++       dengan setiap atribut dalam `SET` beranggota tunggal miliknya sendiri, dalam urutan
++       konvensional, yang paling umum lebih dahulu — negara, provinsi, lokalitas, organisasi,
++       unit organisasi, common name, email — yang juga merupakan urutan yang dicetak
++       `openssl x509`, sehingga JDK membaca contoh di atas sebagai `CN=example.com,O=Example,C=GB`.
++       Negara berupa `PrintableString` dan email berupa `IA5String`, sebagaimana diwajibkan
++       definisinya; selebihnya berupa `UTF8String`. `Distinguished.read` membaca kembali sebuah nama
++       dari bentuk `Asn1`-nya, dan bernilai `Unset` untuk nilai yang bukan nama.

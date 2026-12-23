@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 3 0 09974b36a64257490526707e9ee7b875
++ Bağlama, bir derlemenin çıktısını çalıştırılabilir bir JAR'a, bir JavaScript paketine, yerel bir
++ ikili dosyaya ya da bir Android paketine dönüştürür. Bu hata, bağlayıcının olağandışı biçimde sonlanmasını
++ ve her yapıtın dayattığı giriş noktası gereksinimlerini, ayrıca hatalı bir araç zincirini, ayarı ya da derlemeyi kapsar.
+
+@ 0 1 0 1eaa3c0b896da9f818546790932931e9
++ **Örnek.** `↯/s.137.1.1 linking failed because the linker terminated abnormally`
+
+@ 0 1 0 1c709f5a0abc539712d20fd7d48c2515
++ **Örnek.** `↯/s.137.1.3 linking failed because the artifact requires exactly one entry point`
+
+@ 0 1 0 172d82c8676f015012224e992a6ea498
++ **Örnek.** `↯/s.137.1.4 linking failed because an executable JAR permits at most one entry point`
+
+% 0 1 0 12a19278f016f26f14635c3c043052ee
+
+@ 0 1 0 0ec3c90a9e60ce3e0dea13b60b89ddb6
++ **Örnek.** `↯/s.137.1.5 linking failed because the toolchain has no path from <source> to <target>`
+
+% 0 1 0 082888544c2002360074d87a943f53f3
+
+@ 0 1 0 10c107c25ab9bac3133512e74f0381df
++ **Örnek.** `↯/s.137.1.6 linking failed because the toolchain has several shortest paths from <source> to <target>, so an intermediate format must be produced explicitly`
+
+% 0 1 0 111b62d192fdc35e1916835f17aee537
+
+@ 0 1 0 1c2f0035ccaefca60f44217fffc457d2
++ **Örnek.** `↯/s.137.1.7 linking failed because a setting applies to no format produced on the path`
+
+% 0 1 0 1bbf3aa0c08bc056172fe5840150bc26
+
+@ 0 1 0 0cb9346b207ff42c0e5d3496b0ecad93
++ **Örnek.** `↯/s.137.1.8 linking failed because the toolchain declares more than one edge from <source> to <target>`
+
+% 0 1 0 07b91688cc90325401e497000979861c
+
+@ 0 1 0 0c0b07e868f8321917e01237d649c425
++ **Örnek.** `↯/s.137.1.9 linking failed because the toolchain's edges form a cycle`
+
+% 0 1 0 0fa6d235b366624003b44478ff91659d
+
+@ 0 1 0 11718f54469144a3070ddd5e3734954a
++ **Örnek.** `↯/s.137.1.10 linking failed because the tool producing <format> cannot consume the content it was given`
+
+@ 0 1 0 1db546a5e59cf5f80c0bb9df6c7de168
++ **Örnek.** `↯/s.137.1.11 linking failed because compilation failed with 2 errors`
+
+% 0 1 0 057a384012ee0fa210d7521dbd839f8b
+
+@ 0 1 0 100a21a0906e46ad03a04925ff9e254b
++ **Örnek.** `↯/s.137.1.12 linking failed because the setting <name> is required but unspecified`
+
+% 0 1 0 038086912b6541de0deaeee26790d9a0
+
+@ 0 1 0 0f0d5dc6aeaaa7061e82b87ffd1c41d8
++ **Örnek.** `↯/s.137.1.13 linking failed because packaging failed: <detail>`
+
+% 0 1 0 10105461fdf18c6e071a4cd491064389
+
+@ 0 1 0 1bd6cfb8586dead406fe0077128b4c85
++ **Örnek.** `↯/s.137.1.14 linking failed because the compiler crashed`
+
+% 0 1 0 1a5f6d90fe7c465f0e95ff3794086685
+
+@ 0 1 0 1da7713691bee0d011e0ffc4fe185ece
++ **Örnek.** `↯/s.137.1.15 linking failed because the compiler could not be run: <detail>`
+
+@ 0 1 0 0924d536c4c75c73186591be76678ec0
++ > Bu hata daha önce `Compiler.Error` ile çakışan `↯/s.137.3` kodunu kullanıyordu.

@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     Die Bibliothek ist in drei Source-Sets aufgeteilt:
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media` — `detectables.tarDetectable`, das ein tar-Archiv an der Magic `ustar`
++       seines ersten Headers erkennt, als den Medientyp `application/x-tar`.
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     Alles außer `TarEntryWriter` wird in den Umbrella `soundness` exportiert. Die drei JVM-Givens liegen
++     auf oberster Ebene (ihr Subjekt, ein Pfadtyp, gehört einer anderen Bibliothek) und werden namentlich
++     exportiert, sodass `import soundness.*` sie hereinholt; ein Programm, das nur `bitumen.*` importiert,
++     muss sie nennen (`import bitumen.tarPathOpenable`), da ein Wildcard-Import keine Givens importiert. Die
++     Richtlinie für symbolische Links von `archive[Tar]` ist die von galilei, gewählt durch den namentlichen
++     Import von `filesystemOptions.preserveSymlinks` oder `filesystemOptions.dereferenceSymlinks`.
+
+@ 0 5 0 118431075f268673058819e1ae241339
++         Jede lesende API braucht eine `Tactic[Tar.Error]` im Geltungsbereich; `strategies.throwUnsafely`
++         wirft ihn, und `safely` oder `mitigate` behandelt ihn. Ein Lesen, das sich erholen kann —
++         eine falsche Prüfsumme, ein unbekanntes Typ-Flag, ein fehlerhafter Pax-Datensatz —, löst
++         aus, statt abzubrechen, sodass eine sammelnde Taktik jeden Fehler in einem Archiv sammelt.
++     entry .Reason   warum ein Archiv nicht gelesen oder geschrieben werden konnte: ein Enum mit vierzehn Fällen
+
+@ 0 16 0 14b45c7c0e315a981cb416bd99a50b51
++           Jeder Fall ist auf der Seite von `Tar.Error` mit seiner Nummer und Meldung
++           aufgeführt. Ein `Reason` ist eine `Clarification` und liest sich daher als Ende der
++           Fehlermeldung.
++       entry #number   die Nummer des Grunds, `1` bis `14`, die zur Unternummer des Fehlers wird
++     entry .communicable   gibt jeden Grund als seine Meldung aus
++     entry #reason   warum das Archiv nicht gelesen oder geschrieben werden konnte
++   entry .Compression   ein leeres Objekt, reserviert für die Kompressionsschicht; `Tar.Flag` nennt die Kompressionen
++       Das Objekt hat keine Member. Die Kompression, die ein Archiv umhüllt, wird beim Öffnen
++       oder Erzeugen mit einem `Tar.Flag` (`Gzip`, `Zlib` oder `Deflate`) angegeben und mit
++       `Tarfile#gzip`, `#zlib` oder `#deflate` erzeugt.
++   entry .Flag   die Kompression, in die ein Archiv gehüllt ist: `Gzip`, `Zlib` oder `Deflate`
++       Der Flag-Typ von `path.open[Tar](flags*)`, `data.open[Tar](flags*)` und
++       `path.create[Tar](flags*)`. Tar hat keine selbstidentifizierenden Magic-Bytes für seine
++       Kompressionsschicht, daher gibt der Aufrufer sie an — `path.open[Tar](Tar.Flag.Gzip)`
++       liest ein `.tar.gz` —, und ein ohne Flag geöffnetes Archiv wird als einfaches Tar
++       gelesen. Beim Erzeugen lässt ein Flag den Builder das fertige Archiv komprimieren;
++       siehe `TarBuilder` dazu, was das beim Streaming kostet.
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   ein Unix-Berechtigungsmodus als elf benannte Bits
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   ein Modus aus seinen ganzzahligen Bits: `UnixMode.from(493)` ist `rwxr-xr-x`
++       Nur die elf benannten Bits werden gelesen; das Sticky-Bit und die Dateityp-Bits werden ignoriert.
++   entry #setUid   das Set-User-ID-Bit, `04000`
++   entry #setGid   das Set-Group-ID-Bit, `02000`
++   entry #ownerRead   der Eigentümer darf lesen, `0400`; standardmäßig `true`
++   entry #ownerWrite   der Eigentümer darf schreiben, `0200`; standardmäßig `true`
++   entry #ownerExec   der Eigentümer darf ausführen, `0100`
++   entry #groupRead   die Gruppe darf lesen, `040`; standardmäßig `true`
++   entry #groupWrite   die Gruppe darf schreiben, `020`
++   entry #groupExec   die Gruppe darf ausführen, `010`
++   entry #otherRead   jeder darf lesen, `04`; standardmäßig `true`
++   entry #otherWrite   jeder darf schreiben, `02`
++   entry #otherExec   jeder darf ausführen, `01`
++   entry #int   der Modus als Ganzzahl: die Summe seiner Bits

@@ -1,8 +1,6 @@
 jiku 2 language
 
-% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
-
-@ 0 7 0 19348d214a9ab58b183e0739500bd495
+@ 0 7 0 0465415c16933a4b17d77796be3f3474
 +     Figur-figurnya adalah `Svg.Rectangle`, `Svg.Ellipse` (dan `Svg.Circle`, yang membuat elips),
 +     `Svg.Outline`, `Svg.Polyline`, `Svg.Lettering` dan `Svg.Group`, semuanya `Svg.Figure`;
 +     masing-masing dapat membawa sebuah `id` (sebuah `Svg.Id`), `style` CSS yang bertipe, dan
@@ -12,74 +10,36 @@ jiku 2 language
 +     `Svg.LinearGradient` berisi `Svg.Stop` — dan sebuah `Svg` merangkai definisi dan figur dengan
 +     sebuah ukuran, `unit`, dan `viewBox`.
 
-% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+@ 0 6 0 1d6774e8e34620000ab7652e45607366
++     Koordinat berupa `Float`, sebagaimana atribut SVG menuliskannya, dan sepasang bilangan
++     dikonversi menjadi `Point` di tempat yang mengharapkannya. Sudut adalah `Angle` milik
++     geodesy. Pustaka ini adalah satu set sumber, `savagery.core`, yang bergantung pada
++     xylophone (XML), cataclysm (CSS dan fon `Web`), phoenicia, mosquito (yang `Affine`-nya
++     diekspor ulang), sudut dari geodesy, iridescence, dan cardinality. Semuanya kecuali
++     `negatableTuple` diekspor ke payung `soundness`, dan paket `construables` serta `detectables`
++     bergabung dengan paket payung yang bernama sama.
 
-@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
-+         `Svg.LinearGradient(id, stops*)`, dengan setiap `Svg.Stop` berupa offset dalam `[0, 1]` dan
-+         warna bertipe `Chromatic` apa pun. Gradien hasil urai memiliki stop `Color in Srgb`.
+@ 0 8 0 07a35a65dcc2093315f09d9b01992e71
++   entry .inspectable   menampilkan goresan menurut nama case-nya beserta field-fieldnya, `MoveTo(Point(x:0.0F ╱ y:0.0F))`
++       Ditulis secara eksplisit alih-alih diturunkan, karena bentuk data path
++       (`A 3.0 4.0 0.0 1 0 …`) menghilangkan nama-nama case yang dicocokkan pembaca dengan kode
++       sumber.
++   entry .encodable   goresan sebagai teks data path-nya, sebagai `stroke.encode`
++       `M x y`, `m dx dy`, `L x y`, `l dx dy` (atau `h dx` / `v dy` bila pergeserannya berada di
++       sepanjang satu sumbu), `C c1, c2, p` / `S c2, p`, `Q c1, p` / `T p`, bentuk relatifnya
++       dalam huruf kecil, `A rx ry angle large sweep p` dengan flag sebagai `1` atau `0`, dan
++       `Z`. Busur relatif ditulis dengan `A` dan komponen pergeserannya, sebagaimana dalam kode
++       sumber.
 
-% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+@ 0 6 0 08dcaf105aff85c70b5048b1a2837b2e
++       `Segment(symbol, parameters*)` ditampilkan sebagai simbol, sebuah spasi, dan
++       parameter-parameter yang dipisahkan spasi, dengan boolean sebagai `1` atau `0`. Helper
++       tingkat rendah; `Stroke` adalah bentuk yang bertipe.
++   entry #symbol   huruf perintah
++   entry #parameters   bilangan dan flag
++   entry #text   perintah itu sebagai teks data path
 
-% 0 1 0 19e587a7f1c6d8910b3282c007398da0
-
-@ 0 4 0 05d4032272422569038d770a94deb22e
-+         `Ellipse(center, xRadius, yRadius, angle, transforms = Nil, style = Unset, id =
-+         Unset)`. `angle` disimpan pada nilai itu tetapi belum ditulis ke elemen: elips
-+         ditampilkan dengan `cx`, `cy`, `rx` dan `ry` (atau `r`, sebagai `<circle>`, bila
-+         `#circle` bernilai true). `Svg.Circle` membuat elips dengan jari-jari yang sama dan sudut
-+         nol, dan `<circle>` hasil urai juga merupakan `Ellipse`.
-
-% 0 1 0 1e2e637ec21b47330c1f2af10273408f
-
-% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
-
-@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
-+   entry .Circle   membuat `Ellipse` dengan jari-jari yang sama: sebuah `<circle>`
-+     detail
-+         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` adalah
-+         `Svg.Ellipse` dengan kedua jari-jarinya sebesar radius itu dan sudut nol. Tidak ada tipe
-+         `Svg.Circle`: pencocokan atas figur-figur melihat `Svg.Ellipse` yang `circle`-nya bernilai
-+         true.
-
-% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
-
-@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
-+         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
-+         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
-+         ```
-+     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: elips dengan jari-jari itu
-
-@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
-+   entry .Stop   stop warna sebuah gradien: offset dalam `[0, 1]` dan warna bertipe `Chromatic` apa pun
-
-% 3 1 0 0fb50b2b20d888c0118a50c255375466
-
-@ 4 4 0 19bbd9448022a1b80713c5fac729762f
-+         `Svg.Stop(offset, color)`, dengan offset berupa cardinality `0.0 ~ 1.0` — bilangan terbatas,
-+         sehingga offset di luar jangkauan itu tidak dapat dikompilasi — dan warna berupa tipe
-+         apa pun yang memiliki instans `Chromatic`, seperti nilai `WebColors` atau `Srgb`. Saat
-+         ditampilkan sebagai `stop.in[Xml]`, warnanya berupa enam digit heksadesimal.
-
-% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
-
-% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
-
-% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
-
-% 14 1 0 122f571b086ebcb5074032b8a63c5c50
-
-@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
-+     entry .encodable   elemen `<stop>` dengan warnanya sebagai `#rrggbb`, sebagai `stop.in[Xml]`
-+         Dibatasi sebagai `stop <: Stop[color]` alih-alih atas parameter telanjang, sehingga lebih
-+         spesifik daripada encoder XML catch-all milik xylophone.
-+     entry #offset   letak stop di sepanjang gradien, dari `0.0` sampai `1.0`
-+     entry #color   warnanya
-+     entry #chromatic   instans `Chromatic` milik tipe warna itu, ditangkap saat konstruksi
-
-% 0 1 0 031749472f72ae93052a180a7d46a2c3
-
-% 0 1 0 158513f4f1642e8501fc97d92efc7755
-
-@ 0 2 0 0fca1c8b7891541e1c5e252726916611
-+   entry .Sweep   arah sebuah busur: `Clockwise` atau `Counterclockwise`
-+       Flag sweep dari `Stroke.ArcTo` dan `Stroke.Arc`: `Clockwise` adalah flag sweep `1` pada SVG.
+@ 0 3 0 13abbc8f3d3444b01273909abe534bfe
++ entry .detectables   mengenali konten sebagai `image/svg+xml` dari cara pembukaannya, sebagai given yang diimpor berdasarkan nama
++   entry .svgDetectable   `"image/svg+xml" is Detectable`: konten yang dibuka, setelah spasi putih, dengan `<?xml` atau `<svg`
++       Deklarasi XML dapat mendahului XML apa pun, sehingga kecocokan itu masuk akal, bukan pasti.

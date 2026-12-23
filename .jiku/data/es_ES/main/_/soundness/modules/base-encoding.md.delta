@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0689fa68d402133d0b08f24e28f42c21
++ La palabra «codificación» se usa para dos tareas distintas.
++ Lo que ocurre aquí es *serialización*. Los bytes se convierten en texto, y no se consulta
++ ni se conserva nada del significado de los bytes: los mismos bytes se serializan de forma
++ idéntica, tanto si eran una imagen como una firma. Convertir un *valor* en JSON o XML es la otra
++ tarea. Es [codificación](json.md), y necesita saber qué es el valor. Las operaciones de aquí se
++ nombran en consecuencia: `serialize` y `deserialize`.

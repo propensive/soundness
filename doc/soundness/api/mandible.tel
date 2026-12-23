@@ -24,6 +24,7 @@ detail
     ```scala
     import soundness.*
     import classloaders.threadContextClassloader
+    import strategies.throwUnsafely
 
     val classfile: Optional[Classfile] = Classfile[StackTrace]
     val bytecode: Optional[Bytecode] =
@@ -106,6 +107,7 @@ entry .Classfile   a parsed JVM class file: its methods, their bytecode and its 
       ```scala
       import soundness.*
       import classloaders.threadContextClassloader
+      import strategies.throwUnsafely
 
       Classfile[StackTrace].let(_.methods.size)
       Classfile(t"scala/Option.class").let(_.methods.size)
@@ -139,6 +141,7 @@ entry .Classfile   a parsed JVM class file: its methods, their bytecode and its 
         ```scala
         import soundness.*
         import classloaders.threadContextClassloader
+        import strategies.throwUnsafely
 
         Classfile[StackTrace].let(_.methods.seek(_.name == t"rewrite")).let(_.bytecode)
         ```
@@ -175,6 +178,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
         code
             import soundness.*
             import classloaders.threadContextClassloader
+            import strategies.throwUnsafely
 
             val classfile: Optional[Classfile] = Classfile[StackTrace]
       frame
@@ -182,6 +186,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
         code
             import soundness.*
             import classloaders.threadContextClassloader
+            import strategies.throwUnsafely
 
             val classfile: Optional[Classfile] = Classfile[StackTrace]
             val method: Optional[Classfile.Method] =
@@ -191,6 +196,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
         code
             import soundness.*
             import classloaders.threadContextClassloader
+            import strategies.throwUnsafely
 
             val classfile: Optional[Classfile] = Classfile[StackTrace]
             val method: Optional[Classfile.Method] =
@@ -203,6 +209,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
         code
             import soundness.*
             import classloaders.threadContextClassloader
+            import strategies.throwUnsafely
 
             val classfile: Optional[Classfile] = Classfile[StackTrace]
             val method: Optional[Classfile.Method] =
@@ -229,7 +236,7 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
   refer mandible.BytecodePalette
   entry .teletypeable   renders bytecode as a colored table: source line, offset, opcode and stack
       The `Teletypeable` given, needing a `BytecodePalette`. One row per instruction: the
-      source file and line (in the palette's `bytecode` and `sourceCode` colours) where the
+      source file and line (in the palette's `bytecode` and `sourceCode` colors) where the
       instruction begins a line, the byte offset as subscripts, the opcode colored by its
       `Opcode#cost`, and the simulated stack, outlined in the palette's `outline` color. The
       table is laid out for 160 columns.
@@ -379,8 +386,8 @@ entry .Bytecode   a method's instructions, each decoded, placed on its source li
   entry .Error   raised by `disassemble` when the compiled class file cannot be opened or read
     detail
         Error `↯/s.88.3`, _the bytecode could not be extracted because …_, with a `#reason`:
-        `ClassfileMissing` (295.1, _the generated classfile could not be opened_) when the
-        staging compiler left no class file to read, and `ClassfileUnreadable` (295.2, _the
+        `ClassfileMissing` (1, _the generated classfile could not be opened_) when the
+        staging compiler left no class file to read, and `ClassfileUnreadable` (2, _the
         generated classfile could not be read_) when the file was truncated or the generated
         method was not found in it. `disassemble` needs a `Tactic[Bytecode.Error]` in scope.
     entry .Reason   why extraction failed: `ClassfileMissing` or `ClassfileUnreadable`

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0f51d32eb650546b0f9d5bb4b6627ac6
++ Una llamada como `note(t"checkpoint")` da un texto como `app.scala:42: checkpoint`, con la
++ posición de la llamada y no la de la definición. Así es como los [logs](logging.md) y las
++ [pruebas](testing.md) saben desde dónde se les llamó, sin que ningún
++ llamador pase una ubicación a mano.

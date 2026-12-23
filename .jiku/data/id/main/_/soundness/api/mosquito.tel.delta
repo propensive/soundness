@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 10 0 117691451c0bc2fb02964d32de5f5976
++     - `Vector` — konstruksi, akses elemen, `map`, `norm`, `unitary`, `dot`, `cross` (dalam
++       tiga dan tujuh dimensi), serta aritmetika `+`, `-`, `-` unari, `*`, dan `/` dengan skalar
++       atau per elemen dengan vektor berukuran sama.
++     - `Matrix` — konstruksi baris demi baris, `identity`, `zero`, akses elemen, baris, dan
++       kolom, `transpose`, `submatrix`, aritmetika `+`, `-`, `-` unari, `*`, dan `/` dengan
++       skalar, perkalian matriks dan perkalian matriks-vektor, `rank`, `frobeniusNorm`, serta
++       untuk matriks persegi `determinant`, `trace`, `minor`, `cofactor`, `adjugate`, `inverse`,
++       `solve`, dan (untuk elemen `Double`) `eigenvalues`.
++     - `Affine` — transformasi afin 2D sebagai matriks 3×3, dalam urutan enam bilangan milik SVG
++       dan PDF, dengan `transform` dan `andThen`.
+
+@ 0 2 0 178aa7514590694a1b59a7f1d0f555d9
++       Dua vektor sama jika komponen-komponennya sama, menurut instans `Discernible` milik
++       elemen, yang darinya instans milik vektor itu sendiri dibuat.
+
+@ 0 2 0 0b9d368e6052748f1f433ca9067d1a06
++       Dua matriks sama bila bentuk dan elemen-elemennya sama, menurut instans `Discernible`
++       milik elemen.
+
+@ 0 4 0 1696469ceb4dcb511d882a3cb2171ca3
++       yang bekerja pada vektor kolom. `transform` menerapkannya pada sebuah titik dan `andThen`
++       menggabungkan dua transformasi, masing-masing dalam empat dan dua belas perkalian alih-alih
++       dua puluh tujuh pada hasil kali matriks umum, dengan aritmetika elemen di-inline. Urutan
++       komposisi adalah satu-satunya tempat konvensi SVG dan PDF berbeda, sehingga ia menjadi
++       operasi bernama alih-alih `*`.
+
+@ 0 19 0 10fcd1f457f0ee161479a971a74bfd41
++   entry .apply   `Affine[Double](a, b, c, d, e, f)`: transformasi dari keenam entrinya
++       Memerlukan `Zeroic` dan `Unital` milik elemen untuk baris bawah yang tetap, serta sebuah
++       `ClassTag`. Tidak inline, berbeda dengan konstruktor `Matrix`, agar hasilnya terlihat
++       sebagai `Affine` di lokasi pemanggilan.
++   entry .identity   `Affine.identity[Double]`: transformasi identitas
++   entry .a   entri pertama: skala x
++   entry .b   entri kedua: kemiringan y
++   entry .c   entri ketiga: kemiringan x
++   entry .d   entri keempat: skala y
++   entry .e   entri kelima: translasi x
++   entry .f   entri keenam: translasi y
++   entry .transform   `affine.transform(x, y)`: titik `(a·x + c·y + e, b·x + d·y + f)`
++       Inline, memerlukan `Multiplicable` dan `Addable` milik elemen pada tipenya sendiri;
++       sebuah `Affine[Double]` mentransformasi titik dalam empat `dmul` dan empat `dadd`.
++       Diimpor menurut nama: `import mosquito.Affine.transform`.
++   entry .andThen   `first.andThen(next)`: transformasi yang menerapkan `first` lalu `next`
++       Hasil kali vektor kolom `next*first`, yang setara dengan `first*next` vektor baris PDF,
++       dispesialisasi untuk keenam entri aktif. Memerlukan `Multiplicable`, `Addable`,
++       `Zeroic`, `Unital` milik elemen dan sebuah `ClassTag`. Diimpor menurut nama:
++       `import mosquito.Affine.andThen`.

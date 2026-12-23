@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 1bca7533e0a22b83097043cd2f572485
++ Lo lanza en tiempo de compilación la macro `s16` de Hypotenuse cuando el valor supera `32767`.

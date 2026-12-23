@@ -1,82 +1,53 @@
 jiku 2 language
 
-@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
-+         `Dialect`가 멤버 타입을 기술하는 데 쓰는 `enum`입니다. `Named(name)`은 평범한
-+         타입(`int`, `string`, `Play`)이고, `Union(members)`는 대안들의 유니언이며(선택적인
-+         WIT 값은 `Union(List(Named("string"), Named("none")))`입니다), `Applied(constructor,
-+         arguments)`는 TypeScript의 `Map<number, string>`, WebIDL의 `sequence<T>`, WIT의
-+         `list<T>`, `option<T>`, `result<ok, err>`, `tuple<…>`, 그리고 C 방언의 `ptr<T>`,
-+         `const<T>`, `array<T, n>`, `fn<result, params…>` 같은 제네릭 적용입니다. 매크로는
-+         이것들을 타입에 대응시킵니다. `Named`는 그 리터럴 타입으로, `Union`은 리터럴 타입들의
-+         유니언으로, `Applied`는 `constructor over arguments`로 대응합니다.
-+     entry #text   소스로 렌더링한 타입: `Map<number, string>`, `string|undefined`
-+   entry #expr   이 탐색이 구성한 표현식
-+       `Foreign.Expression` 트리입니다. 루트에 대해서는 `Reference`, 멤버에 대해서는
-+       `Select`, 적용에 대해서는 `Apply`, 요소에 대해서는 `Index`입니다. 테스트가 검사하는
-+       것이 이것이며, 생태계의 런타임이 렌더링하거나 실행하는 것도 이것입니다.
-+   entry #selectDynamic   `foreign.member`: 선언된 필드나 매개변수 없는 메서드를 선택함
-+       `Dynamic`을 통해 도달하는 transparent inline 매크로입니다. 멤버는 수신자의 외부
-+       타입에서 찾으며, 결과는 멤버의 선언된 타입의 `Foreign`이고 `Origin`과 `Locus`가
-+       이어집니다. 필드와 매개변수 없는 메서드는 둘 다 그대로 선택할 수 있습니다.
-+       `` `get-random-u64` `` 같은 인자 없는 WIT 함수는 선택한 뒤 빈 인자 목록 없이
-+       `call`합니다. 그러나 매개변수가 있는 메서드는 적용해야 합니다: _xenophile: greet is a
-+       method of Play and must be called with arguments_. 알 수 없는 이름은 _xenophile: the
-+       foreign type Play has no member nonexistent_입니다.
-+   entry #applyDynamic   `foreign.method(args…)`: 선언된 메서드를 외부 타입의 인자들에 적용함
-+       `Dynamic`을 통해 도달하는 transparent inline 매크로입니다. 각 인자는 `Foreign from
-+       Origin`, 즉 같은 생태계의 탐색이거나 `.converter`가 변환한 Scala 값이며, 그
-+       `Topic`은 선언된 매개변수 타입과 포섭 관계로 검사됩니다. 인자 수가 맞아야 하고
-+       (_xenophile: greet expects 1 arguments, not 2_), 인자는 시퀀스에서 펼치지 않고 직접
-+       작성해야 하며, 결과의 타입은 메서드의 선언된 결과 타입입니다. 필드를 메서드인 것처럼
-+       선택하면
-+       _xenophile: scene is not a method of Play_입니다.
-+   entry #apply   `foreign(index)`: 배열 타입 외부 값의 요소
-+       `Dynamic`보다 우선하는 실제 `apply`이므로, `tags(0)`은 여기서 해석됩니다. 수신자의
-+       토픽은 배열 생성자 가운데 하나(WebIDL `sequence`와 `FrozenArray`, TypeScript `Array`와
-+       `ReadonlyArray`, WIT `list`)를 요소 타입 하나에 적용한 것이어야 하며, 결과는 그 요소
-+       타입의 `Foreign`입니다. 인덱스는 `Int`나 `Ordinal`이므로 `tags(Prim)`은 첫 번째
-+       요소입니다. 그 밖의 수신자는 _xenophile: this foreign type is not an indexable array
-+       type_입니다. 그 `Dialect#length`가 어떤 타입인지 알려 주는 곳에서는 배열에 `length`도
-+       있으며, 그 밖의 멤버는 없습니다. 멤버를 선택하면 _a foreign sequence has a length,
-+       and is indexed, but has no member …_입니다.
+@ 0 26 0 05f9934c0a5756fa0b7a11df67f73d23
++     - `xenophile.core`: `Foreign`, `Interface`, `Ecosystem`, `Dialect`, `Prototype`,
++       `Interoperable`, `Constructible`, `Materializer`, `call`. 플랫폼 중립적입니다. JVM, Scala.js, Scala
++       Native용으로 컴파일되며, 어떤 생태계에도 어떤 백엔드에도 의존하지 않습니다(둘 다
++       컴파일 타임에 `Ecosystem`이 기록한 이름으로 리플렉션을 통해 도달함).
++     - `xenophile.cffi`: C 프런트엔드입니다. `Interoperable` 마커를 가진 `Native` 생태계,
++       `CHeader` 파서와 방언, 그리고 불투명한 원시 포인터인 `Address`. 플랫폼 중립적입니다.
++     - `xenophile.native`: C를 위한 JVM 백엔드입니다. `PanamaInvoke`, 그리고 Panama 기반의
++       `ForeignLibrary`(라이브러리 불러오기와 심볼 해석)와 `ForeignBuffer`(수동으로 관리하는
++       외부 메모리).
++     - `xenophile.scalanative`: C를 위한 Scala Native 백엔드인 `Native.Invoke`, 그리고
++       `dlopen`/`dlsym`과 `malloc` 위에서 같은 표면을 제공하는 `ForeignLibrary`와
++       `ForeignBuffer`의 Scala Native 쌍둥이. 빌드는 `xenophile.native` *또는*
++       `xenophile.scalanative`에 의존하며, 결코 둘 다에 의존하지 않습니다. C 생태계는 둘 다
++       이름으로 지정하며 `call`은 찾은 쪽을 씁니다.
++     - `xenophile.wit`와 `xenophile.wasm`: `Wit` 생태계와 `Wit.Dialect`, 그리고 Wasm 백엔드인
++       `Wasm.Invoke`, 코덱을 가진 `Wasm` 마셜링 형태, WIT 리소스, 변형, 결과를 위한
++       `Wasm.Handle`, `Wasm.Case`, `Wasm.Variant`, `Wasm.Error`.
++     - `xenophile.typescript`, `xenophile.webidl`, `xenophile.js`: 방언을 가진 `Typescript`와
++       `WebIdl` 생태계, 그리고 둘이 공유하는 Scala.js 백엔드인 `Js` 형태를 가진 `Js.Invoke`.
++     - `xenophile.kotlin`: 파일이 아니라 컴파일 클래스패스의 클래스 파일에서 선언을 읽는
++       `Kotlin.Dialect`를 가진 `Kotlin` 생태계, `Kotlin.Invoke`, 그리고 살아 있는 Kotlin 또는
++       Java 값을 감싸 `make[kotlin.text.Regex](t"[0-9]+")`가 정적으로 타입이 정해진 직접 JVM
++       호출로 탐색되게 하는 `Facade`. `companion`, `singleton`, `enumEntry`는 다른 종류의
++       Kotlin 선언에 도달합니다.
 
-@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
-+   entry #updateDynamic   `foreign.member = value`: 외부 값의 속성에 대입함
-+       호출될 때 수행되는 탐색과 달리, 대입은 즉시 수행됩니다. 멤버는 정의가 읽기 전용으로
-+       만들지 않은 속성이어야 하며, 값은 인자처럼 그 타입에 대해
-+       검사됩니다.
-+   entry #narrow   `foreign.narrow["HTMLElement"]`: 값을, 그것이 될 수 있는 더 구체적인 타입으로
-+       그 타입은 수신자 타입의 대안 중 하나이거나, 그중 하나를 상속하는 타입이어야 합니다.
-+       프로그램이 실행될 때 값이 그 타입인지는 아무것도 검사하지 않습니다.
-+       없을 수도 있는 값은 여전히 없을 수 있습니다.
-+   entry #present   없을 수도 있는 값이 있는지 여부, 외부 불리언으로
-+   entry #absent   없을 수도 있는 값이 없는지 여부, 외부 불리언으로
-+   entry #or   없을 수도 있는 값, 또는 그 자리를 대신하는 다른 값
-+       정의가 nullable로 만든 타입의 값은 토픽이 값이 있을 때의 타입에 대한 `Optional[…]`이며,
-+       `or`, `let` 또는 `lay`가 값이 없을 때 무엇을 할지 알려 주기 전까지는 그 타입의 멤버가
-+       없습니다. 결코 없을 수 없는 수신자는 컴파일 오류입니다.
-+       인자 안에서 기다린 프로미스도 그렇습니다: _a promise which is waited for in what `or`
-+       gives in place of an absent value is waited for whether or not the value is absent_.
-+       프로미스 자체를 주거나, `call`로 값을 읽고 조건식에서 고르십시오.
-+   entry #let   없을 수도 있는 값이 있을 때, 함수가 그 값으로 만드는 것
-+       함수의 매개변수는 그 타입, 즉 값이 있을 때의 외부 타입과 함께 작성합니다.
-+       결과 자체도 없을 수 있습니다.
-+   entry #lay   함수가 없을 수도 있는 값으로 만드는 것, 또는 값이 없을 때의 다른 값
-+       `#or`의 인자에서 그럴 수 없듯이, 첫 번째 인자 안에서는 프로미스를 기다릴 수
-+       없습니다.
-+   entry #await   외부 프로미스가 확정되는 값, 외부 값으로 보관됨
-+       플랫폼이 기다릴 수 있는 곳에서만 쓸 수 있으며, JavaScript에서 그곳은 `promise` 블록이고,
-+       그 안의 함수는 아닙니다.
-+   entry #map   프로미스가 확정되는 값으로 함수가 만드는 것의 프로미스
-+       JavaScript의 `then`입니다. 함수가 스스로 프로미스를 돌려주는 곳에서, 결과는 그 프로미스가
-+       확정되는 값의 프로미스입니다.
-+   entry #recover   프로미스가 확정되는 값의 프로미스, 또는 함수가 그 실패로 만드는 것의 프로미스
+@ 0 5 0 153f71ceaee400b51cd0400641e4034e
++       `Interface in Typescript at "/xenophile/definitions.ts"`는 생태계(`Form`)와 그 정의의
++       클래스패스 경로(`Locus`, 문자열 리터럴 타입)를 타입에 기록하는 값입니다. 탐색
++       매크로는 수신자의 `Origin`에 대한 `Interface`를 소환하고 그 `Locus`에서 정의를
++       읽습니다. 파일은 컴파일 타임에 읽고 파싱되므로, 프로그램의 클래스패스가 아니라
++       컴파일러의 클래스패스에 있어야 합니다.
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
-+       함수가 스스로 프로미스를 돌려주는 곳에서, 결과는 `#map`에서와 같이 그 프로미스가
-+       확정되는 값의 프로미스입니다.
+@ 0 12 0 09984391294e412b07be6be6a7950961
++   entry #Grammar   이 언어의 정의를 파싱하는 `Dialect` 객체의 싱글턴 타입
++       `Dialect`로 바운드됩니다. 컴파일 타임에 매크로 자신의 클래스로더를 통해 객체의
++       `MODULE$` 필드를 로드하여 해석하며, 로드할 수 없는 문법은 _xenophile: could not load
++       the grammar for the foreign source language_입니다.
++   entry #Emission   호출을 생성할 수 있는 `Materializer` 객체들의 정규화된 이름, 리터럴 타입으로
++       이름 하나이거나, 언어에 백엔드가 둘 이상이면 이름들의 유니언입니다. C 생태계의 것은
++       대상 플랫폼마다 하나씩인 `"xenophile.PanamaInvoke" | "xenophile.NativeInvoke"`입니다.
++       `call`은 클래스패스에 있는 첫 번째 후보를 로드합니다. 실제 클래스패스에 두 C 백엔드가
++       함께 있는 일은 없으므로 빌드의 의존성이 결정하며, 같은 소스가 어느 쪽으로든
++       컴파일됩니다. 리터럴 이름이 아닌 멤버는 _xenophile: the source language's
++       `Emission` is not a materializer's name_이고, 로드할 수 있는 것이 없으면 _xenophile: no
++       materializer for this foreign source language is on the classpath_입니다.
 
-@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
+@ 0 10 0 132b26036883e79d06f38ed9c1a202bb
 +   entry #parse   소스 안의 정의, 타입 이름에서 멤버 프로토타입으로 가는 맵으로
 +   entry #length   배열의 `length`를 읽을 때의 외부 타입, 그 배열에 읽을 길이가 없으면 `Unset`
 +       WebIDL에서는 `"u32"`, TypeScript에서는 `"number"`입니다. 방언이 재정의하지 않으면 `Unset`입니다.
@@ -88,82 +59,113 @@ jiku 2 language
 +       기본값은 `Unset`이며, 스스로 해석하는 방언에서 타입이 컴파일 클래스패스에 없을 때도
 +       그렇습니다: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
-+     타입 인자는 호출이 내놓는 것이며, 추론될 수 없습니다. 타입 인자 없이 쓴 `call()`은
-+     컴파일 오류 _the type of what `call` yields is not known here_입니다.
-+     `call[Text]()`를 쓰거나, 효과만을 위한 호출에는 `call[Unit]()`을 쓰십시오.
+@ 0 6 0 0219e9d515210c511f39fbbf9420c922
++       `Native` 생태계의 `Emission`이 첫 번째로 지정하는 `Materializer`이며,
++       `xenophile.native`에 있습니다. `library.abs(-5)` 같은 완전히 적용된 탐색이 주어지면,
++       스코프에 있는 `Interface`가 지정하는 헤더에서 함수의 프로토타입을 읽고, 헤더 자신의
++       타입들로부터 컴파일 타임에 `FunctionDescriptor`를 구성하며, `ForeignLibrary.downcall`을
++       거치는 호출을 생성합니다. 그 메서드는 런타임에 등록된 라이브러리와 기본 조회에서
++       심볼을 해석하고 바인딩된 `MethodHandle`을 캐시합니다.
 
-!   entry .apply   wraps a carrier value as a `Js`
-!   entry .as   the wrapped value at its carrier type: `js.as[String]`
-!       An extension on `Js`; an unchecked cast, so the carrier must be the one the codec names.
-!   entry .s8Encodable   `S8` crosses as a `Byte`
-!   entry .s8Decodable   an `S8` read from a `Byte`
-!   entry .s16Encodable   `S16` crosses as a `Short`
-!   entry .s16Decodable   an `S16` read from a `Short`
-!   entry .s32Encodable   `S32` crosses as an `Int`
-!   entry .s32Decodable   an `S32` read from an `Int`
-!   entry .u8Encodable   `U8` crosses as a `Byte`, by its bits
-!   entry .u8Decodable   a `U8` read from a `Byte`'s bits
-!   entry .u16Encodable   `U16` crosses as a `Short`, by its bits
-!   entry .u16Decodable   a `U16` read from a `Short`'s bits
-!   entry .u32Encodable   `U32` crosses as an `Int`, by its bits
-!   entry .u32Decodable   a `U32` read from an `Int`'s bits
-!   entry .intEncodable   `Int` crosses as itself
-!   entry .intDecodable   an `Int` read as itself
-!   entry .doubleEncodable   `Double` crosses as itself
-!   entry .doubleDecodable   a `Double` read as itself
-!   entry .boolEncodable   `Boolean` crosses as itself
-!   entry .boolDecodable   a `Boolean` read as itself
-!   entry .textEncodable   `Text` crosses as a `String`
-!   entry .textDecodable   a `Text` read from a `String`
-!   entry .unitDecodable   a `Unit` read from anything: the result of a call made for its effect
-!   entry .foreignEncodable   a `Foreign` crosses as the JavaScript value it holds
-!   entry .foreignDecodable   a `Foreign` read as the JavaScript value itself
-!   entry .optionalEncodable   an `Optional` crosses as its value, or as `null` where it is `Unset`
-!   entry .optionalDecodable   an `Optional` read from a value which may be `null` or `undefined`
-!   entry .listDecodable   a `List` read from a JavaScript array, element by element
-!       For any element type which is `Decodable in Js` itself, so a foreign array can be the
-!       type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
-!   entry .sequenceDecodable   a `Sequence` read from a JavaScript array, element by element
-!   entry .urlEncodable   an address crosses as its text
-!   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
-!   entry #value   the wrapped carrier value, untyped
-@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
-+   entry .apply   캐리어 값을 `Js`로 감쌈
-+   entry .as   감싼 값을 그 캐리어 타입으로: `js.as[String]`
-+       `Js`에 대한 확장 메서드입니다. 검사하지 않는 캐스트이므로, 캐리어는 코덱이 지정한 것이어야 합니다.
-+   entry .s8Encodable   `S8`은 `Byte`로 건넘
-+   entry .s8Decodable   `Byte`에서 읽은 `S8`
-+   entry .s16Encodable   `S16`은 `Short`로 건넘
-+   entry .s16Decodable   `Short`에서 읽은 `S16`
-+   entry .s32Encodable   `S32`는 `Int`로 건넘
-+   entry .s32Decodable   `Int`에서 읽은 `S32`
-+   entry .u8Encodable   `U8`은 비트 그대로 `Byte`로 건넘
-+   entry .u8Decodable   `Byte`의 비트에서 읽은 `U8`
-+   entry .u16Encodable   `U16`은 비트 그대로 `Short`로 건넘
-+   entry .u16Decodable   `Short`의 비트에서 읽은 `U16`
-+   entry .u32Encodable   `U32`는 비트 그대로 `Int`로 건넘
-+   entry .u32Decodable   `Int`의 비트에서 읽은 `U32`
-+   entry .intEncodable   `Int`는 그 자체로 건넘
-+   entry .intDecodable   그 자체로 읽은 `Int`
-+   entry .doubleEncodable   `Double`은 그 자체로 건넘
-+   entry .doubleDecodable   그 자체로 읽은 `Double`
-+   entry .boolEncodable   `Boolean`은 그 자체로 건넘
-+   entry .boolDecodable   그 자체로 읽은 `Boolean`
-+   entry .textEncodable   `Text`는 `String`으로 건넘
-+   entry .textDecodable   `String`에서 읽은 `Text`
-+   entry .unitDecodable   무엇에서든 읽은 `Unit`: 효과를 위해 수행한 호출의 결과
-+   entry .foreignEncodable   `Foreign`은 그것이 보관한 JavaScript 값으로 건넘
-+   entry .foreignDecodable   JavaScript 값 자체로 읽은 `Foreign`
-+   entry .optionalEncodable   `Optional`은 그 값으로, `Unset`이면 `null`로 건넘
-+   entry .optionalDecodable   `null`이나 `undefined`일 수 있는 값에서 읽은 `Optional`
-+   entry .listDecodable   JavaScript 배열에서 요소별로 읽은 `List`
-+       그 자체가 `Decodable in Js`인 모든 요소 타입에 대한 것이므로, 외부 배열이 `call`의
-+       타입 인자가 될 수 있습니다: `window.navigator.languages.call[List[Text]]()`.
-+   entry .sequenceDecodable   JavaScript 배열에서 요소별로 읽은 `Sequence`
-+   entry .urlEncodable   주소는 그 텍스트로 건넘
-+   entry .urlDecodable   `URL` 같은 JavaScript 값의 텍스트에서 읽은 주소
-+   entry #value   감싼 캐리어 값, 타입 없음
+@ 0 6 0 10dde0e5a9daf9ae06b65bf26ae1d5b8
++       마셜링: C 기본 타입은 `invokeWithArguments`를 위해 박싱됩니다. `string` 인자(`Text`)는
++       호출을 위해 열고 `finally`에서 닫는 한정된 `Arena`에 복사됩니다. 그 밖의 포인터는 그
++       `Address`의 `MemorySegment.ofAddress`로 전달됩니다. `string` 결과는
++       `ForeignLibrary.text`로 `Text`로 다시 읽히고, 포인터 결과는 `Address`가 되며, 기본 타입은
++       언박싱되고, `void`는 `Unit`을 산출합니다. 인자 수는 프로토타입과 대조해 검사합니다:
++       _xenophile: wrong number of arguments for library.abs_.
+
+@ 0 5 0 1b5008933709a3531a049f395992bdf4
++       마셜링은 `PanamaInvoke`와 같습니다. `Text` 인자는 어떤 매개변수가 필요로 할 때만 여는
++       `Zone.acquire` 안에서 `toCString`으로 변환되고, `Address`는 `Ptr[Byte]`가 되며,
++       `string` 결과는 `fromCString`으로 읽히고, 포인터 결과는 그 원시 주소로 낮춰져
++       `Address`가 됩니다. 값으로 전달되는 구조체는 _xenophile: library.f uses a struct
++       type, unsupported on native_입니다.
+
+@ 0 5 0 18cd7b0f9870259c0c0f87ebb0c6ffc7
++       코덱은 `Text`, `Boolean`, 그리고 32비트까지의 `hypotenuse` 정수(`S8`, `S16`, `S32`,
++       `U8`, `U16`, `U32`)를 다루며, 이들은 `Byte`, `Short`, `Int`로 정규화됩니다.
++       JavaScript의 유일한 숫자 타입은 IEEE-754 double이므로 `S64`와 `U64`는 `BigInt` 없이는
++       충실한 캐리어가 없어 제공되지 않습니다. `Int`와 `Double`은 그대로 넘어가며,
++       `Optional`, `Foreign`, URL, 그리고 읽어 들이는 `List`나 `Sequence`에도 코덱이 있습니다.
+
+@ 0 6 0 1bf452c1dfa02a6412d28c9d4b63faeb
++         탐색의 모든 단계가 내보내지며, 메서드의 각 인자는 자신의 `Encodable in Js` 코덱으로
++         넘어가거나 그 자체로 하나의 탐색입니다. 직접 사용하기 위한 것이 아니며, `call`이 이름으로
++         도달합니다.
++     refer xenophile.Js
++     refer xenophile.call
++     entry .materialize   탐색한 JavaScript 메서드에 대한 `js.Dynamic` 호출을 내보냄
+
+@ 0 8 0 16eadb6632ac550301f8d9f00f4ad416
++         요청된 결과 타입이 디코딩을 이끌며, WIT 결과를 따라 재귀적으로 진행합니다.
++         `result<…>`는 검사되고 그 `err`는 `Wasm.Error`로 던져집니다. `option<T>`는
++         `Optional`이 됩니다. `Wasm.Handle of "name"`으로 요청한 리소스는 감싸집니다. Scala
++         튜플로 요청한 `tuple<…>`이나 레코드는 요소별로 디코딩됩니다. `List[T]`로 요청한
++         `list<T>`도 마찬가지입니다. `Wasm.Case of "name"`으로 요청한 변형은 케이스의 이름을
++         줍니다. `Unit`으로 요청한 `unit` 함수는 아무것도 디코딩하지 않습니다. 말단은 그 타입의
++         `Decodable in Wasm`을 씁니다. `result`나 void 함수가 아닌 것에 `Unit`을 요청하면
++         _xenophile: `invoke[Unit]` requires a WIT `result<…>` or void function_입니다.
+
+@ 0 8 0 19bdcb47c2105b9219485720894e4737
++       `Kotlin`은 정의가 텍스트 파일이 아니라 Kotlin 컴파일러가 모든 클래스 파일에 쓰는
++       `@Metadata` 애너테이션인 `Ecosystem`입니다. 그 `#Grammar`는 `Kotlin.Dialect`이며, 이는
++       필요할 때 컴파일 클래스패스에서 이름으로 타입을 해석하므로 `Interface`가 필요 없습니다.
++       `Foreign` 값은 Kotlin 클래스를 직접 지정하며
++       (`Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`), `call`는 탐색을
++       `Kotlin.Invoke`를 통해 직접 JVM 호출로 구체화합니다. Kotlin 코드로 들어가는 더 일반적인
++       길은 즉시 평가되는 `Facade`이며, `Foreign` 경로는 Kotlin 세계도 다른 모든 생태계처럼
++       다룰 수 있도록 존재합니다.
+
+@ 0 34 0 160c3ad715b744f10ebef46a41023b60
++         중립적인 프로토타입 외에, 방언은 각 멤버의 JVM 신원(`JvmMember`)을 담은 보조 테이블을
++         유지하며, 구체화기인 `Kotlin.Invoke`와 `Kotlin.Facade`가 이를 바탕으로 직접 호출을
++         내보냅니다. 이 조회는 라이브러리 내부의 것입니다.
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .parse   항상 비어 있음: 이 방언은 텍스트 리소스를 결코 파싱하지 않음
++         `Dialect` 계약이 이를 요구합니다. Kotlin 정의는 클래스 파일에 있으므로 `parse`는 빈
++         `Map`을 반환하고 `#resolve`가 일을 합니다.
++     entry .resolves   `true`: 방언이 타입 이름마다 필요할 때 `resolve`에 답함
++     entry .resolve   정규화된 이름으로 찾은 Kotlin 또는 Java 클래스의 멤버, 불러올 수 있는 것이 없으면 `Unset`
++         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")`는 멤버 이름에서 `Prototype`으로 가는
++         `Map`이며(이름이 오버로드된 경우 첫 선언이 이김), 컴파일 클래스패스에 그 이름의
++         클래스가 없으면 `Unset`입니다.
++     entry .JvmMember   멤버의 JVM 수준 신원: 소유자, 이름, 디스크립터, 종류, 기본값
++       detail
++           구체화기가 호출을 내보낼 때 쓰는 보조 테이블 항목입니다. 선언한 클래스(`#owner`로,
++           다중 파일 파사드에서는 부분 클래스), JVM `#jvmName`과 `#descriptor`, 멤버가
++           `#static`인지, `#property`인지, `#field`로 직접 접근하는지, 그 `#arity`, 어느 매개변수가
++           `#defaults`를 선언하는지, 매개변수 이름(`#parameters`, 이름 있는 인자를 위해), 그리고
++           `#vararg`인지를 기록합니다. 값 클래스의 멤버는 `-`가 들어간 맹글링된 이름을 가지며,
++           파사드는 이것으로 그 멤버를 알아보고 거부합니다.
++       entry #owner   선언한 클래스의 이름
++       entry #jvmName   클래스 파일에서의 멤버 이름
++       entry #descriptor   멤버의 JVM 디스크립터, `(Ljava/lang/String;)Z`
++       entry #static   멤버가 정적인지 여부(최상위 함수 또는 `@JvmStatic` 함수)
++       entry #property   멤버가 함수가 아니라 프로퍼티인지 여부
++       entry #field   프로퍼티를 필드로 직접 읽는지 여부(`const`, `@JvmField`)
++       entry #arity   선언된 매개변수의 수
++       entry #defaults   각 매개변수가 기본값을 선언하는지 여부
++       entry #parameters   선언된 매개변수 이름, 순서대로
++       entry #vararg   마지막 매개변수가 `vararg`인지 여부
++
++   entry .Invoke   Kotlin `Foreign` 탐색을 직접 JVM 호출로 바꾸는 구체화기
+
+@ 0 14 0 0fe9aacadfe9854b1dc27f2d3eded9ff
++         `Kotlin` 생태계의 종단 `Materializer`로, `Kotlin`의 `Emission`이 이름을 지정합니다.
++         완전히 적용된 `Foreign … from Kotlin` 탐색에 대한 `call[T]()`는
++         `Kotlin.Dialect`를 통해 JVM 소유자, 메서드, 디스크립터를 해석하고, 인자의 Scala 타입이
++         충족하는 디스크립터를 가진 오버로드를 고르며(기본 타입은 정확히 일치해야 하므로 `Int`
++         인자는 `(JJJ)J`보다 `(III)I`를 고름), 런타임 리플렉션 없이 정적 호출을 내보냅니다.
++         최상위(정적) 함수에 대한 호출을 구체화합니다. 인스턴스 멤버나 오버로드된 이름은
++         컴파일 오류이며(_xenophile: kotlin.text.StringsKt.trim is an instance member, which is
++         not yet supported_), 그런 경우에는 즉시 동작하는 `Facade`가 길입니다. 다중 파일
++         파사드의 부분 클래스는 kotlin-stdlib에서 패키지 전용이므로, 그중 하나로 해석된 호출은
++         JVM이 공개 파사드를 통해 도달할 수 있더라도 접근할 수 없을 수 있습니다.
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .materialize   탐색에 대한 정적 JVM 호출을 내보내며, 요청된 결과 타입으로 캐스트함
 
 @ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
 +   entry .Facade   `Facade` 뒤에 있는 매크로 엔진
@@ -178,3 +180,25 @@ jiku 2 language
 +         `select`, `applied`, `appliedNamed`, `update`, `discarded`, `construct`,
 +         `companion`, `singleton`, `enumEntry`, `tuple`, `scalaCollection`, `unwrapped`는 그
 +         인라인 메서드들이 스플라이스하는 매크로 진입점입니다.
+
+@ 0 10 0 0700f01a3ecbd85709bb5bda5cb61dc9
++         선언 파일이 담을 수 있는 여섯 가지 선언 형태의 열거형으로, 각각 `name`, 네임스페이스
++         `scope`, `exported` 여부를 싣습니다. `Interface`는 타입 매개변수, `extends` 절,
++         멤버를 기록하고, `Class`는 타입 매개변수, 기반 클래스, `implements` 절, 멤버, 추상
++         여부를, `Alias`는 타입 매개변수와 대상 타입을, `Enumeration`은 멤버(이름과 선택적 값)와
++         `const enum`인지 여부를 기록합니다. const 열거형은 소비자의 컴파일 타임에 소비자 안으로
++         인라인되므로 실질적으로 다른 보장입니다. `Function`은 시그니처(오버로드된 경우 여럿이며
++         선언 순서대로)를, `Variable`은 타입과 `const`인지 여부를 기록합니다. 세 공통 멤버는
++         `Typescript.Declared`에서 상속되며, 설명은 그곳에 있습니다.
+
+@ 0 11 0 0de5d005b455395f07646ba806c1e302
++       `Wit`는 컴포넌트 모델의 인터페이스 언어인 WIT(WebAssembly Interface Types) 파일을 정의로
++       삼는 `Ecosystem`입니다. `Interface in Wit at "/path.wit"` given이 클래스패스에서
++       파일을 불러오면, `Foreign["api", Wit]` 값이 이를 탐색합니다. 인터페이스의 함수는
++       인터페이스 이름을 딴 타입의 멤버이고, `record`의 필드는 레코드 이름을 딴 타입의
++       멤버이며, `resource`의 메서드는 리소스의 멤버입니다. 각 적용은 `#Grammar`인
++       `Wit.Dialect`가 선언에 비추어 검사하며, `call`는 `#Emission`이 지정하는 Wasm
++       백엔드(`xenophile.wasm` 컴포넌트의 `xenophile.Wasm.Invoke`)를 통해 이를 컴포넌트의
++       임포트에 대한 호출로 구체화하는데, 그 임포트는 인터페이스의 컴포넌트 모델 모듈
++       id(`wasi:random/random@0.2.0`)로 지정됩니다. 파일 시스템, 시계, 난수, 환경, 표준
++       입출력, HTTP 라이브러리의 WASI 백엔드는 이렇게 호스트에 도달합니다.

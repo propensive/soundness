@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 1 0 1f51ebc091e08b2814e823f8c903b9ab
++ info   statyczne adnotacje odczytywane jako instancje klas typów oraz pola osiągane po nazwie, wszystko rozstrzygane w czasie kompilacji
+
+@ 0 4 0 0e80c75e7218f83910ddc50998d66476
++     Biblioteka ma jeden zbiór źródeł, `adversaria.core`, dla wszystkich platform; komponent
++     `adversaria.examples` zawiera fikstury testowe i nie jest publikowany. Prawie wszystko jest
++     eksportowane do modułu zbiorczego `soundness`, a instancje są zdefiniowane jako giveny w
++     obiektach towarzyszących klas typów, więc poza `soundness.*` żaden import nie jest
++     potrzebny.
+
+@ 0 1 0 051d3b9f206ea10b1063538203e02df7
++     `annotatedFields` i `typeAnnotation` nie są eksportowane i importuje się je z `adversaria`.
+
+@ 0 17 0 035181d7723b41a2020cd9688622596e
++   entry #names   nazwy pól, których typ jest zgodny z `Result` instancji, w kolejności deklaracji
++   entry #select   wartość wskazanego pola
++       `select(entity, name)` odczytuje pole przez jego wygenerowany akcesor. Nazwa musi być
++       jedną z `#names`; każda inna kończy się w czasie wykonania błędem brakującego klucza,
++       więc nazwę spoza programu należy sprawdzić w `#names` (lub użyć `#members`).
++   entry #values   wartości wszystkich takich pól, w kolejności deklaracji
++   entry #lens   `Lens` z panopticon na wskazane pole lub `Unset`, jeśli nie da się go zapisać
++       `Unset`, gdy nazwa nie jest polem, nie jest parametrem konstruktora głównego lub ma typ
++       węższy niż `Result`. Soczewka odbudowuje rekord konstruktorem głównym, zastępując jedno
++       pole. Jako element optyki składa się z każdą inną.
++   entry #update   kopia rekordu ze wskazanym polem zastąpionym lub `Unset`, jeśli nie da się go zapisać
++       `update(entity, name, value)` to zastosowane `lens(name)`, więc daje `Unset` w tych
++       samych przypadkach co `#lens`.
++   entry #modify   kopia rekordu z funkcją zastosowaną do wskazanego pola lub `Unset`
++       `modify(entity, name)(lambda)`: `fields.modify(letters, t"gamma")(_*10)`. `Unset` w tych
++       samych przypadkach co `#lens`.
++   entry #members   wszystkie takie pola, jako odwzorowanie z nazwy na wartość
+
+% 0 1 0 0d5ebdac028c558e1badb181235b31fc
+
+% 0 1 0 0b78020fddf1ed8d1c9dff67b41b118c

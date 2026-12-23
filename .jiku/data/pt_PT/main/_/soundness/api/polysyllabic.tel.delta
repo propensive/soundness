@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0ff451929eba91e80a5f032555c8ec91
++       Analisado a partir de `polysyllabic/hyph-en-us.tex`, empacotado no classpath e redistribuído
++       literalmente sob a licença totalmente permissiva da FSF que está no seu cabeçalho, na
++       primeira vez que o given é usado. Ele traz as exceções que o TeX distribui, de modo que
++       `associate` quebra-se como `as-so-ciate` e `table` como `ta-ble`, onde só os padrões não
++       fariam isso. Se o ficheiro empacotado estiver ausente do classpath, o given entra em pânico.

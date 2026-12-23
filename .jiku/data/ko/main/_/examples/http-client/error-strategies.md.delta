@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 028c37001cbc996e1a340bf27cfe8642
++ 이 예제는 네트워크가 필요하므로 컴파일만 되고 실행되지는 않습니다.
++ [오류](../../soundness/modules/http-client.md#errors)는 세 오류를 설명하고,
++ [전략 선택하기](../../soundness/modules/errors.md#choosing-a-strategy)는 그에 대처하는
++ 방법들을 설명합니다.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 3 0 095ae34f0c73b8c4099e7d1aa024c007
++ Dazu greift man, wenn eine Nachricht nicht ist, was sie sein sollte. Die Notation sagt, was die
++ Bytes bedeuten, im eigenen Vokabular des Formats. [Binärdaten](binary-data.md#reading) zeigt
++ die `hex"…"`-Literale.
+
+@ 0 2 0 08a0b3aabb82d56c04bc9b010daa61b6
++ Unter `codecs.strict` fallen `read[Person in Cbor]` und `in[Data over Cbor]` nie auf den Baum
++ zurück. Die Modi sind Alternativen, importieren Sie also jeweils nur einen.

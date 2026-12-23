@@ -1,91 +1,16 @@
 jiku 2 language
 
-@ 0 18 0 125af143e54b271618d66e352e8f4806
-+         Les mots-clés souples sont des identifiants pour le scanner ; ils reçoivent donc leur
-+         accent à partir de l'arbre syntaxique, tel que l'analyseur syntaxique l'a lu : les
-+         modificateurs souples (`inline`, `opaque`, `open`, `transparent`, `infix`, `into`,
-+         `erased`, `tracked`, `update`, `consume`) et `using` sont `Modifier` là où ils modifient
-+         une définition, un paramètre ou une clause, et `extension`, `derives`, `as` et `end` sont
-+         `Keyword` là où ce sont des mots-clés ; chacun est un `Term` là où il n'est qu'un nom
-+         (`val extension = 1`). L'analyseur syntaxique est informé des fonctionnalités du langage
-+         de `Highlight#features`, dont dépendent `consume`, `update`, `erased` et `tracked`. Dans
-+         un code source qui ne s'analyse pas, un modificateur souple placé avant un mot-clé
-+         réservé reçoit encore l'accent `Modifier`.
+@ 0 1 0 05dbbbe44bb8adef01beb97c89bcdc1f
++     `Lexis` n'est pas exporté non plus, et s'importe depuis `harlequin`.
 
-@ 2 0 0 1bb975450eaebc9b0e4e02a56332f16a
-+         L'analyse à la profondeur par jetons ne nécessite aucun classpath, à une exception près :
-+         pour un ensemble de captures de deux références ou plus, ou d'aucune, l'analyseur
-+         syntaxique a besoin des définitions du compilateur, qui sont lues là d'où la bibliothèque
-+         Scala a été chargée. Cela coûte quelques millisecondes pour un tel code source. Si
-+         l'emplacement de la bibliothèque ne peut être déterminé, le code source est analysé sans
-+         les fonctionnalités du langage, et ses ensembles de captures ne sont pas marqués. Un
-+         littéral de chaîne ou de caractère non terminé en fin d'entrée, que le scanner découpe en
-+         un jeton d'erreur et un dernier caractère débordant, est replié en un seul jeton `Error`,
-+         si bien qu'un littéral en cours de saisie est coloré comme un tout.
-+
+% 0 1 0 1b397b27240847441a6e0dc1edc47389
 
-@ 0 1 0 1a94634e181c90bf17b2342aebcf9c54
-+     entry #role
-+       info
-+           `Role.Binding`, `Role.Usage` ou `Role.Capture` pour un identifiant de terme ou de type, sinon `Unset`
+% 0 1 0 17e00fe97ebfeb9407261308eeb07bd3
 
-@ 0 4 0 014f4b2c986431c808f4cab79730f2ea
-+       detail
-+           Déterminé à partir de l'arbre syntaxique ; il est donc présent à toutes les
-+           profondeurs : le nom d'un `val`, d'un `def`, d'un paramètre, d'un motif ou d'une
-+           définition de type est une liaison, un identifiant qui y fait référence est une
-+           utilisation, et une référence dans un ensemble de captures est une capture. Les
-+           mots-clés, les littéraux et la ponctuation n'ont pas de rôle.
+% 0 2 0 0b53cdd4e06d0cdc19a0b9f4317b773e
 
-@ 0 1 0 1d689c0498692d3503b1632524c4e76e
-+     entry .Role
-+       info
-+           si un jeton de terme ou de type lie un nom, y fait référence ou nomme une capture
+@ 0 1 0 105b2ed4568cda2e0a0a203299004c69
++         label An iridescence palette, with the two colors every palette has
 
-@ 0 13 0 1a15300c1a065f0917bd3da42a2769cd
-+       detail
-+           `Binding` est le nom en cours de définition — un nom de `val`, de `var`, de `def` ou de
-+           paramètre, une variable de motif (y compris chaque nom d'un motif de tuple, d'un lieur
-+           de `case` ou d'un générateur de `for`-compréhension), ou un nom de classe, de trait,
-+           d'objet, de type ou de paramètre de type — et `Usage` est un identifiant qui fait
-+           référence à un nom lié ailleurs. `Capture` est une référence dans un ensemble de
-+           captures, comme `lights` et `curtain` dans `Scene^{lights, curtain}` ou `prompter` dans
-+           `Actor -> {prompter} Line` : elle nomme une capacité que retient un type, et n'est pas
-+           évaluée. D'une référence sélectionnée (`stage.lights`), c'est le dernier nom qui est la
-+           capture. L'analyseur syntaxique lit chaque référence d'un ensemble de captures comme un
-+           terme, une variable d'ensemble de captures aussi, si bien que chacune a `Accent.Term`.
-+           Les ensembles de captures ne sont lus que sous le contrôle des captures, qui fait partie
-+           des `Highlight#features` par défaut. Un rôle est déterminé à partir du seul arbre
-+           syntaxique ; il est donc présent à la profondeur par jetons, et vaut `Unset` sur un
-+           jeton qui n'est ni un terme ni un type.
-
-@ 0 6 0 1d8b478f3007634616103035cdea951b
-+       Ses `#features` sont les fonctionnalités du langage sous lesquelles le code source est
-+       écrit, qui décident de ce que l'analyseur syntaxique lit comme un modificateur : `consume`
-+       et `update` ne sont des modificateurs que sous le contrôle des captures, `erased` sous
-+       `erasedDefinitions` et `tracked` sous `modularity`. Ces trois fonctionnalités sont la
-+       valeur par défaut ; un outil qui connaît les réglages d'un build redéfinit `features` avec
-+       eux. Lorsqu'il y a une `#compilation`, les fonctionnalités sont lues plutôt dans les
-+       options `-language:` parmi ses arguments.
-
-@ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
-+   entry .features
-+     info
-+         les fonctionnalités du langage sous lesquelles le code source est réputé écrit par défaut
-+     detail
-+         `experimental.captureChecking`, `experimental.erasedDefinitions` et
-+         `experimental.modularity`, tels que `-language:` les nomme : la valeur de
-+         `Highlight#features`, à moins qu'elle ne soit redéfinie.
-+   entry #features
-+     info
-+         les fonctionnalités du langage dont l'analyseur syntaxique est informé, telles que `-language:` les nomme
-+     detail
-+         Elles décident quels modificateurs souples l'analyseur syntaxique lit comme des
-+         modificateurs. `Highlight.features` par défaut ; elles ne sont pas consultées lorsqu'il y
-+         a une `#compilation`, dont les options `-language:` sont utilisées.
-
-@ 0 2 0 191310ddf4b7434a1991eb99d1db1fbf
-+     detail
-+         `classes(accent, role)` est une `ClassList` du nom en minuscules de l'accent (`keyword`,
-+         `term`, `typal`, …) et, pour un identifiant de terme ou de type, de `binding`, `usage` ou
-+         `capture`.
+@ 0 1 0 00b2ffb0b7986b001954e5889bd9062f
++         label One color per accent

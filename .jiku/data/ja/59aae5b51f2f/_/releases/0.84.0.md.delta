@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 066a27d66a118f501e33cbc904a8a98f
+
+@ 0 1 0 163a9d36e27ebdf4005841ee56958220
++ 2026年12月19日リリース。0.83.0 以降の 9 件のプルリクエストを含む。コードの更新が必要な変更は[移行ノート](https://github.com/propensive/soundness/blob/main/etc/migration/0.84.0.md)に挙げられている。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 一般
+
+@ 0 8 0 1d1673bf7ef476640f5a74b3d15a4deb
++ - Soundness は Proscala 1.8.0 に移行した。そのキャプチャ検査は、インライン化の前に、すべてのシグネチャを書かれたとおりに読むので、いくつかのシグネチャは以前より多くを述べる。([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Soundness は Proscala 1.8.1 でコンパイルされ、これに対してコンパイルするプロジェクトも同じコンパイラを使う。([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Soundness からリンクされる Scala.js プログラムはずっと小さくなった。JSON をパースして復号するプログラムは以前の約半分の大きさであり、プログラムが記録されているより多くの標準ライブラリに到達すると `make sizes` は失敗する。([#2850](https://github.com/propensive/soundness/pull/2850))
++ - マクロが報告するエラーは常に、一度だけ書かれたボルトコードで始まり、マクロはエラーを `halt` に渡し、`halt` がそのコードを書く。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - このリリースはドキュメントなしで行われる。そのリリースのコンパイラでビルドされた Fuel ができた時点で、手動で実行するワークフローがドキュメントをコンパイルし、公開済みのリリースに追加する。([#2859](https://github.com/propensive/soundness/pull/2859))
++ - 五つのビルドジェネレーターが削除された。それぞれが書き出していたものは、クラスパスのリソースか、手で書かれたソースファイルになるか、そのモジュールがコンパイルされるときにマクロによって求められる。([#2859](https://github.com/propensive/soundness/pull/2859))
++ - ドキュメントの翻訳はリリース時に行われる。ドキュメントへの変更は英語だけを変更し、タグの前の一つのプルリクエストがすべての言語を最新にする。([#2857](https://github.com/propensive/soundness/pull/2857))
++ - ドキュメントのすべての翻訳が 0.84.0 に向けて最新にされた。([#2860](https://github.com/propensive/soundness/pull/2860))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## コア
+
+@ 0 10 0 12ab2506be0d363a1f065fdd1e05d0dc
++ - [コレクション](../soundness/modules/collections.md)において、`switch` は `match` のケースを取り、その定数の完全ハッシュに対する一回のジャンプでケースに到達する。型は `Switchable` インスタンスによって独自の定数を与える。([#2836](https://github.com/propensive/soundness/pull/2836))
++ - `PerfectHash.dispatch` は、ほぼ満杯の表だけでなく、すべての表に対してテーブルジャンプにコンパイルされる。([#2836](https://github.com/propensive/soundness/pull/2836))
++ - 六つか七つの `t"…"` テキストの間の `switch` は、順にマッチされていたところで、その対象のハッシュに対するジャンプになる。([#2851](https://github.com/propensive/soundness/pull/2851))
++ - 型は、コンパニオンの `Solvable` インスタンスによって、その型の given が見つからなかった理由と対処法について独自の説明を与え、Frontier は[エラー](../soundness/modules/errors.md)の説明をそれで始める。([#2851](https://github.com/propensive/soundness/pull/2851))
++ - [時間](../soundness/modules/time.md)のために、タイムゾーンは `java.time` に何も求めることなく、`Tzdb` によって IANA タイムゾーンデータベースから求められる。`Tzdb.Zone` はコードの中に書くことができ、`tz"…"` リテラルはそのゾーンを構築するコードに展開される。([#2851](https://github.com/propensive/soundness/pull/2851))
++ - `Motif` は Unicode のスクリプトを独自の表から取るので、Scala.js の下でリンクできる。([#2851](https://github.com/propensive/soundness/pull/2851))
++ - [並行処理](../soundness/modules/concurrency.md)において、`concurrently` は、どれかが `Unset` を返すと例外を投げていたところで、結果が `Optional` であるジョブを受け入れる。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `In.readLine()` は標準入力の次の行を改行なしで返し、入力の終わりでは `Unset` を返す。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - スコープに `Affirmation` がないまま `t"…"` に代入された `Boolean` は、それを与えるインポートとともに、そのとおりに報告され、表示できないその他の値は宣言された型で名指される。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Contextual の `Embeddable` は `Insertable` に改名されたので、`url"…"` リテラルに代入される値は `Insertable by Url.Fragment` を必要とする。([#2859](https://github.com/propensive/soundness/pull/2859))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI とシステム
+
+@ 0 1 0 18f2900608adae63183e099efaa62c30
++ - [デーモン](../soundness/modules/daemons.md)のランチャーの下で実行されるアプリケーションにおいて、`interactive` ブロックは、コマンドがハングしてすべてのキーを無視していたところで、本体が完了すると戻る。([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## データ
+
+@ 0 3 0 0abbeadcc18b3abf031bd99c91764c84
++ - テキストから [TEL](../soundness/modules/tel.md) を読むのにコードページは必要なく、表形式の行は、UTF-8 のバイトで揃えられていたところで、仕様が述べるとおり文字で揃えられる。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - 多くの違いを持つ[差分](../soundness/modules/diffing.md)の計算は、再び線形時間でその行をさかのぼる。これは 0.83.0 以降、二乗時間になっていた。([#2836](https://github.com/propensive/soundness/pull/2836))
++ - ステージングされたコーデックの導出は不透明型を実行時のパスに任せるので、それを導出するコードをコンパイルしても、もはや偽の型エラーは出力されない。([#2835](https://github.com/propensive/soundness/pull/2835))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## テスト
+
+@ 0 1 0 008f9b3bf2bb9bf11232c83655630bca
++ - ステージングされたベンチマークの入力は一時ファイルで測定用の JVM に届くので、どんな大きさでもよく、`Bench.Error` は測定を実行できなかった理由を与える。([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## ツール
+
+@ 0 6 0 1c6094c0709c43c40a0533425ffbe29f
++ - `Scalac` は[コンパイラ](../soundness/modules/compiler.md)を専用のクラスローダーの中で実行するので、ある Soundness のリリースの上に作られたツールが別のリリースをコンパイルでき、`Scalac.Loading` given は別のコンパイラのクラスローダーを与えるか、共有のクラスローダーを復元する。([#2858](https://github.com/propensive/soundness/pull/2858))
++ - [構文ハイライト](../soundness/modules/syntax-highlighting.md)は、`extension`、`as`、`using` などのソフトキーワードを、コンパイラがキーワードとして読む場所でだけ強調し、キャプチャ集合の中の参照は新しい役割 `Token.Role.Capture` を持つ。([#2858](https://github.com/propensive/soundness/pull/2858))
++ - [クラスパス](../soundness/modules/classpath.md)上で、`Classloader#transplant` は、指定されたパッケージを別の親の下で新たに定義するクラスローダーを作る。([#2858](https://github.com/propensive/soundness/pull/2858))
++ - `Optional` の値と `Data` は `Pojo` としてエンコードおよびデコードできる。([#2858](https://github.com/propensive/soundness/pull/2858))
++ - コンパイル時の[クラスパス](../soundness/modules/classpath.md)上のドキュメントは、新しい型クラス `Embeddable` を通して、`cp"/plays.json".embed[List[Play] in Json]` のように、それが記述する値として埋め込まれる。これは JSON、YAML、XML、TEL、DSV に対応する。([#2859](https://github.com/propensive/soundness/pull/2859))
++ - [git](../soundness/modules/git.md) のワークツリーの `switch` は `Git.Worktree.Handle` のメンバーであり、以前と同じように呼び出される。([#2836](https://github.com/propensive/soundness/pull/2836))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 8 0 1a141b80f0cf3f7e0fd7b95723aef956
++ - [Docker](../soundness/modules/docker.md) のために、`Containerd` のすべてのメソッドと `Workload` に対するすべての操作は一つのエラー `Containerd.Error` を発生させ、その理由はどの層が失敗したかを述べる。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [HTTP](../soundness/modules/http-client.md) セッションは、`session.fetch(url)` と `session.submit(url, payload)` のように、URL を直接取得し、URL にペイロードを送信する。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [国際化](../soundness/modules/internationalization.md)において、二文字のコードを持つすべての言語、184 個が定義され、`languages` から名前でインポートされる。それらの任意の集合の `Locale` は復号可能であり、その中にないコードに対しては `Locale.Error` を発生させる。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [ネットワークアドレス](../soundness/modules/network-addresses.md)のために、`Ipv4.Subnet` と `Ipv6.Subnet` は、ホストビットが立った状態や範囲外のプレフィックス長では作れず、リテラルの長さはコンパイル時に検査される。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [SSH](../soundness/modules/ssh.md) エンドポイントのホストは `Host`、ポートは `Tcp.Port` であり、鍵の種類は新しい列挙型 `Ssh.KeyType` である。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - スコープ内の何も解釈できない値として型付けされた [OpenAPI](../soundness/modules/openapi.md) の `call()` は、欠けている `construables` のインポートを名指す。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [DOM](../soundness/modules/dom.md) のために、`Pwa` は、そのページ、アセット、各パスに対するキャッシュ戦略を `Pwa.Strategy` として持ち、以前のバージョンのキャッシュを削除し、デフォルトではページをまずネットワークから取得する。([#2851](https://github.com/propensive/soundness/pull/2851))
++ - 外部の配列は `length` を持ってインデックスでアクセスでき、`List` と `Sequence` は JavaScript から復号可能であり、`localStorage.getItem` のような名前付きの WebIDL 特殊操作はメンバーであり、型を示すものが何もない `call()` はコンパイルエラーになる。([#2851](https://github.com/propensive/soundness/pull/2851))

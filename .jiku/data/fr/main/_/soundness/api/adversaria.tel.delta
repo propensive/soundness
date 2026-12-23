@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1f51ebc091e08b2814e823f8c903b9ab
++ info
++     des annotations statiques relues comme instances de classes de types, et des champs atteints
++     par leur nom, le tout résolu à la compilation
+
+@ 0 5 0 0549df9ca20bb05006ef1e417642d0f8
++     La bibliothèque a un seul ensemble de sources, `adversaria.core`, pour toutes les plateformes ;
++     le composant `adversaria.examples` contient des fixtures de test et n'est pas publié. Presque
++     tout est exporté vers le package parapluie `soundness`, et les instances sont données dans les
++     compagnons des classes de types ; aucun import au-delà de `soundness.*` n'est donc nécessaire.
++     `annotatedFields` et `typeAnnotation` ne sont pas exportés, et s'importent depuis `adversaria`.
+
+@ 0 2 0 15d89b656349593900651a2c0e31a2f2
++     detail
++         `modify(entity, name)(lambda)` : `fields.modify(letters, t"gamma")(_*10)`. `Unset` dans
++         les mêmes cas que `#lens`.
+
+% 0 1 0 0d5ebdac028c558e1badb181235b31fc
+
+% 0 1 0 0b78020fddf1ed8d1c9dff67b41b118c

@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 0c94e60c74c5b397029f8e656f85b3fb
++ 当目标类型没有 `map` 方法时，由 Mercator 的 `functor` 宏在编译时抛出。

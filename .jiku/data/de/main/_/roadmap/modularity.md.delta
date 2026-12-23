@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0e49ff54ee4d56ad035862068c121f7e
++ Jede der 149 Bibliotheken soll einen Zweck haben, der sich benennen lässt. Wer JSON braucht, sollte
++ JSON bekommen und nicht über irgendeine vergessene Abhängigkeit ein Test-Framework oder einen
++ PDF-Leser. Scharfe Grenzen halten Anwendungen klein, Builds schnell und jede Bibliothek klein
++ genug, um sie im Kopf zu behalten.

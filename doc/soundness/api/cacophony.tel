@@ -71,7 +71,7 @@ detail
     ```
 
     Devices are `Audio.Feed`s (inputs, listed by `Audio.Feed.list`) and `Audio.Outlet`s (outputs, listed by
-    `Audio.Outlet.list`), each a `Audio.Device` with a name, vendor, description and the
+    `Audio.Outlet.list`), each an `Audio.Device` with a name, vendor, description and the
     `configurations` it offers. `Audio.Feed#record` and `Audio.Outlet#play` hold a device for as long
     as the program wants it, returning a `Recording` or a `Playback`; for a device held for
     exactly one block, a line is *opened* as a file is, with the `Pcm` form —
@@ -83,8 +83,8 @@ detail
     `Audio.Feed.Error` and playback `Audio.Outlet.Error`. The library is one source set,
     `cacophony.core`, for the JVM, over `javax.sound.sampled`; on macOS the JVM must have
     been granted microphone permission or no feeds are listed. Everything is exported to the
-    `soundness` umbrella except `Audio.Device`, the shared parent of `Audio.Feed` and `Audio.Outlet`, which is
-    reached as `cacophony.Device`.
+    `soundness` umbrella; `Audio.Device`, the shared parent of `Audio.Feed` and `Audio.Outlet`, is
+    reached through `Audio`.
 
 refer cacophony.Audio
 refer cacophony.Audible
@@ -224,8 +224,8 @@ entry .Audio   an immutable block of PCM samples which knows its rate, channels,
         A `Device` wraps a `javax.sound.sampled.Mixer.Info`, giving its `#name`, `#vendor` and
         `#description`, the `#configurations` its lines of the right kind (target lines for a
         `Feed`, source lines for an `Outlet`) report, and `#supports` to ask about one before
-        committing to it. It is not exported to the `soundness` umbrella: a program names
-        `Feed` or `Outlet`, or `cacophony.Device` for code over both.
+        committing to it. Like them, it is nested in `Audio`: a program names `Audio.Feed` or
+        `Audio.Outlet`, or `Audio.Device` for code over both.
 
         ```scala
         import soundness.*
@@ -483,7 +483,7 @@ entry .Pcm   the form for scoped audio-line access: a feed opens as `Pcm across 
       Where `Audio.Feed#record` and `Audio.Outlet#play` hold a device for as long as the program wants
       it, a line may instead be *opened* for exactly one block, as a file is: the OS line
       lasts precisely as long as the scope and is released however it ends. `Pcm` is the
-      form named at the `open`: a `Audio.Feed` opens as `Pcm across layout` for capture, lending
+      form named at the `open`: an `Audio.Feed` opens as `Pcm across layout` for capture, lending
       a `.PcmInput` whose `stream` yields `Audio across layout` chunks; an `Audio.Outlet` opens as
       plain `Pcm` for playback, lending a `.PcmOutput` whose `.play` plays each `Audio`
       synchronously. The `Openable` instances, `.feedOpenable` and `.outletOpenable`, are
@@ -565,7 +565,7 @@ entry .Pcm   the form for scoped audio-line access: a feed opens as `Pcm across 
         no line: each `play` within the block opens one for its audio.
     entry #open   lends a `PcmOutput` with the flags' chunk size to the block
   entry .feedOpenable   the given which makes `feed.open[Pcm across layout](…)` available
-      Needs a `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
+      Needs an `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
       In implicit scope through the companion.
   entry .outletOpenable   the given which makes `outlet.open[Pcm](…)` available
       Needs a `Tactic[Audio.Outlet.Error]`, which it captures. In implicit scope through the

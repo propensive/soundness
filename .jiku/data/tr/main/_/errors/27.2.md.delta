@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 01e1aef20f5f245c05300a1f819c1b0f
++ Gövde `0` ya da `1` olmayan bir karakter içerdiğinde, Hypotenuse'un `bin"…"` değişmez değer makrosu
++ tarafından derleme zamanında bildirilir.

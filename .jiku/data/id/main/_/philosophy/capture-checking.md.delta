@@ -1,9 +1,13 @@
 jiku 2 language
 
-@ 0 5 0 1868812e84eb598416b5121d3182beb3
-+ Jaminan tersebut mencakup apa yang dicatat oleh tipe, sehingga tipe yang lazy harus mencatat apa
-+ yang sedang menunggu untuk dijalankannya. `Chain` adalah list lazy, dan chain yang dibangun di
-+ dalam sebuah blok dengan `map` atau `filter`, menggunakan fungsi yang memakai kapabilitas blok
-+ tersebut, memiliki tipe yang menyatakannya: ia adalah `Chain[element]^{…}`, dan tidak dapat keluar
-+ dari blok. Evaluasi chain semacam itu di dalam blok, dengan `to[List]` atau `strict`, dan apa yang
-+ dihasilkannya tidak menyimpan apa pun.
+@ 0 5 0 062f0e2acf6ba02b0fd9b59f1f801e0b
++ Pemeriksaan separasi diaktifkan untuk setiap pustaka, dan tes serta benchmark yang tidak
++ mengikutinya masing-masing menyatakan alasannya, sehingga jaminannya diperiksa, bukan sekadar
++ didokumentasikan. Inilah yang memungkinkan desain zero-copy ditawarkan sebagai API biasa, alih-alih
++ sebagai API tidak aman yang disertai peringatan. Analisis yang sama memungkinkan sebuah array,
++ builder map, atau graf diubah di tempat oleh pemilik tunggalnya, yaitu
++ [mutasi yang diperiksa](checked-mutation.md).
+
+@ 0 2 0 0127316383f36db90b6e1f90547d8bbb
++ Pemeriksaan capture tidak gratis, dan biayanya ditanggung
++ oleh orang yang menulis kode, bukan orang yang membacanya.

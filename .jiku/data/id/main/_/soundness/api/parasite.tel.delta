@@ -1,236 +1,63 @@
 jiku 2 language
 
-@ 0 13 0 141fe535de418745069afee1b3a0a40d
-+     - `parasite.core` — semua yang netral platform: `supervise`, `async`, `task`, `daemon`,
-+       `Task`, `Promise`, `Monitor`, `Worker`, `Probate`, `Timeout`, `Tenacity`, `retry`, given
-+       `threads`, `probates`, `retryTenacities`, `supervisors`, dan `unsupervised`,
-+       `Supervisor.Platform`, `Supervisor.Javascript`, dan `Supervisor.Pooling` yang abstrak, serta
-+       intersepsi `Vm` `Shutdown` dan `Fault` (yang membutuhkan JVM untuk terpicu).
-+     - `parasite.core` pada JVM menambahkan `Supervisor.Virtual` (thread virtual Loom),
-+       `Supervisor.Adaptive` (virtual jika JVM memilikinya, platform jika tidak), dan
-+       `Supervisor.Pooled` (pool pembawa thread virtual).
-+     - `parasite.core` pada Scala Native mendeklarasikan tiga nama yang sama di atas thread
-+       platform, karena Native tidak memiliki Loom: `Supervisor.Virtual` dan `Supervisor.Adaptive`
-+       mem-fork thread platform, dan `Supervisor.Pooled` menampungnya dalam pool, tempat pooling
-+       paling banyak menghemat.
-+     - `parasite.jvm` — `GarbageCollection` (`Vm.intercept[GarbageCollection]`) dan `Heap`, di
-+       atas management bean JVM.
+@ 0 8 0 1a81c97af08bc5bf16d844c2d961b329
++     Semuanya diekspor ke payung `soundness` kecuali `Root`, `Spawnable`, `ThreadSupervisor`, dan
++     alias tipe `emits`, yang dijangkau sebagai `parasite.Root`, `parasite.ThreadSupervisor`, dan
++     `parasite.emits`; objek `threads`, `supervisors`, dan `unsupervised` serta paket `probates` dan
++     `retryTenacities` digabungkan dengan milik payung sendiri, sehingga pengguna menulis
++     `import soundness.*` lalu mengimpor satu threading dan satu probate berdasarkan nama. Kelas atau
++     objek publik yang menjangkau supervisor global melalui salah satu given ini mendeklarasikannya
++     dengan klausa `uses`, `object Main uses parasite.threads`, karena supervisor adalah kapabilitas.
 
-@ 0 3 0 1e196af956eaf6af0e2f16394a83bfbd
-+     Di bawah `Supervisor.Javascript`, snooze langsung selesai, karena menunda tanpa memblokir
-+     event loop tidak mungkin dilakukan. *Snooze* adalah tombol tunda pada jam weker, yang dapat
-+     dipotong oleh alarm kedua; `sleep` adalah tidur yang dijalani hingga tuntas.
-
-@ 0 40 0 058a8a72e9f976bf084f3e388606cf4c
-+   entry #promise   promise yang dituntaskan dengan hasil body saat worker berakhir
-+   entry #chain   lokasi peluncuran worker ini diikuti codepoint milik leluhurnya
-+   entry #evaluate   body, dijalankan sekali pada strand milik worker dengan worker itu sebagai argumennya
-+   entry #supervisor   supervisor milik induk, bertipe `Supervisor^{this}`
-+   entry #apply   hasilnya, atau `Unset` jika worker belum selesai
-+       `worker()` membaca `#promise` tanpa menunggu.
-+   entry #relentlessness   milidetik yang berlalu sejak worker dimulai, dibagi jumlah panggilan `relent()`
-+       Ukuran kasar seberapa sering sebuah body menawarkan titik pembatalan: body yang berjalan lama
-+       dengan relentlessness tinggi adalah body yang tidak dapat dibatalkan dengan cepat.
-+   entry #stack   path worker melalui induk-induknya, sebagai `supervisor://name@site//name@site`
-+   entry #relent   titik pembatalan: langsung kembali, atau melempar `InterruptedException` jika worker dibatalkan
-+       Dihitung dalam `#relentlessness`; memicu panic jika dipanggil setelah worker selesai atau
-+       gagal, karena pada saat itu tidak boleh ada body yang masih berjalan.
-+   entry #snooze   berhenti sejenak selama suatu durasi, melempar `InterruptedException` sebelum atau sesudahnya jika worker dibatalkan
-+   entry #map   tugas yang menerapkan sebuah fungsi pada hasil worker ini
-+       `worker.map(f)` adalah `async(f(worker.join()))`: tugas baru, anak dari monitor dalam cakupan,
-+       yang melakukan join pada worker ini dan mentransformasi hasilnya. Fungsinya hanya boleh
-+       meng-capture apa yang boleh di-capture oleh body tugas. Membutuhkan `Monitor` dan
-+       `Probate.Shared`.
-+   entry #bind   tugas yang menjalankan fungsi penghasil tugas pada hasil worker ini lalu melakukan join padanya
-+       `worker.bind(f)` adalah `async(f(worker.join()).join())`, bind monadik atas tugas.
-+   entry #cancel   membatalkan worker: menginterupsi strand-nya, menandainya dibatalkan, dan menunggu strand itu berakhir
-+       Worker yang sudah selesai atau gagal tidak terpengaruh, dan membatalkan worker yang sudah
-+       dibatalkan hanya menunggunya. Efek pembatalan terpicu tepat satu kali, dan hanya setelah
-+       keadaan dibatalkan terlihat, sehingga pihak yang melakukan join dan dibangunkan oleh
-+       pembatalan tidak pernah melihat keadaan basi. Worker yang dibatalkan sebelum body-nya dimulai
-+       tidak pernah menjalankannya.
-+   entry #result   hasilnya jika worker sudah selesai, tanpa menunggu
-+       Memunculkan `Async.Error(Incomplete)` jika body belum selesai, `Async.Error(Cancelled)` jika
-+       ia dibatalkan, dan melempar ulang eksepsi aslinya jika ia gagal. Membutuhkan
-+       `Tactic[Async.Error]`.
-+   entry #join   join mentah tanpa tipe: menunggu worker dan mengembalikan hasilnya, melempar ulang kegagalan apa adanya
-+       `join()` menunggu tanpa batas; `join(duration)` memunculkan `Async.Error(Timeout)` jika
-+       tenggat lewat lebih dulu. Eksepsi dari body yang gagal dilempar ulang apa adanya, sehingga
-+       galat statisnya hanya `Async.Error`; join bertipe adalah `Task#await`, yang melalui
-+       `#deliver`. Membutuhkan `Monitor` dan `Tactic[Async.Error]`.
-+   entry #deliver   join bertipe: hasilnya, atau galat yang dimunculkan body melalui taktik milik pemanggil
-+       `deliver[error]()` dan `deliver[error](duration)` menunggu worker lalu mengembalikan hasilnya,
-+       melakukan abort melalui `Tactic[error | Async.Error]` dalam cakupan dengan galat yang
-+       dimunculkan body (direkonstruksi sebagai `error`, yang sahih untuk apa pun yang dimunculkan
-+       melalui `AsyncTactic` milik body), memunculkan `Async.Error(Cancelled)` atau
-+       `Async.Error(Timeout)`, atau melempar ulang throwable yang memang tidak terperiksa.
-+       `Task#await` adalah ini dengan tipe `Error` milik tugas itu sendiri.
-
-@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
+@ 0 6 0 0fb7ba2dccc76e37005b6c8aeefd7ddb
 +       Setiap cara strand dapat *ditangguhkan* dirutekan melalui supervisornya, sehingga
 +       supervisor adalah keseluruhan sambungan platform: backend untuk model eksekusi yang berbeda
 +       — misalnya event loop atas waitable set WASI — adalah implementasi `Supervisor` yang dipilih
 +       oleh given `Threading`, dan tidak ada bagian lain dari parasite yang menyentuh platform.
-+       Implementasi yang disediakan adalah `Supervisor.Platform`, `Supervisor.Virtual`,
-+       `Supervisor.Adaptive`, `Supervisor.Pooled`, dan `Supervisor.Javascript`, masing-masing nilai
-+       yang diserahkan oleh given `threads`.
++       Implementasi yang disediakan adalah `Supervisor.Platform`, `Supervisor.Stack`,
++       `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`, dan `Supervisor.Javascript`,
++       masing-masing nilai yang diserahkan oleh given `threads`.
 
-@ 0 11 0 03dd46c52e5775bc0efa1a7787addbe8
-+   entry #name   nama supervisor, segmen pertama setiap `Monitor#stack` di bawahnya: `virtual`, `platform`, …
-+   entry #fork   memulai sebuah blok pada strand baru, dengan thunk yang menghitung nama strand jika dibutuhkan
-+       Nama berupa thunk karena menghitung `stack` sebuah worker berarti menelusuri seluruh rantai
-+       induk, dan `Supervisor.Virtual` tidak pernah mengevaluasinya; `Supervisor.Platform`
-+       menetapkannya sebagai nama thread.
-+   entry #strand   identitas strand pemanggil, sebagai penunggu yang dapat dilepaskan oleh `Strand#unpark` di kemudian waktu
-+   entry #park   menangguhkan strand pemanggil sampai di-unpark, atau sampai tenggat
-+       `park(blocker)` menunggu `unpark`; `park(blocker, deadline)` juga kembali ketika tenggat
-+       (berdasarkan `System.nanoTime`) lewat. Keduanya dapat kembali secara palsu.
-+   entry #sleep   menangguhkan strand pemanggil selama sejumlah nanodetik, tanpa saluran untuk membangunkan
-+   entry #interrupted   memeriksa dan menghapus status interupsi-pembatalan strand pemanggil
+@ 0 4 0 14e572eece2c34d7128f76837f20babd
++   entry .Stack   menjalankan setiap tugas pada thread platform baru dengan stack berukuran tertentu
++       `Supervisor.Stack(stack)` menerima ukuran itu sebagai `Memory`, untuk pekerjaan yang
++       berekursi dalam. Ukuran itu adalah permintaan, yang boleh dibulatkan atau diabaikan oleh
++       runtime. Bernama `stack`; dibuat oleh `threads.stackThreads`.
 
-@ 2 5 0 118a3ddd313388261b2bf0a29b8d0197
-+   entry .Platform   menjalankan setiap tugas pada thread platform baru
-+       `Supervisor.Platform.fork` memulai satu `java.lang.Thread` per tugas, yang dinamai dari stack
-+       worker. Bernama `platform`; dipilih oleh `threads.platformThreads`, dan merupakan supervisor di
-+       balik `supervisors.globalSupervisor` dan `unsupervised.orphanMonitor`. Di Scala Native,
-+       supervisor ini juga menjadi jalur fork bagi `Supervisor.Virtual` dan `Supervisor.Adaptive`.
+@ 0 7 0 1e0f8ccc0b1afcde15e7a67012f4ef86
++       Permukaan minimal yang dibutuhkan oleh supervisi (`Worker#cancel`) dan pembangunan
++       (`Promise`). Di JVM dan Scala Native, sebuah strand membungkus sebuah `Thread` (`.Threaded`);
++       supervisor eager memakai satu-satunya `.Eager`; dan strand milik supervisor ber-pool adalah
++       pembawa dan entri tugasnya. `unpark` berada di sini, bukan di `Supervisor`, karena sisi
++       pembangun sebuah `Promise` berjalan tanpa `Monitor` dalam cakupan, mungkin pada strand asing:
++       sebuah strand harus dapat membangunkan dirinya sendiri. `Promise` menyimpan para penunggunya
++       berdasarkan nomor `serial` mereka, dan dua handle pada thread yang sama berbagi satu nomor.
 
-@ 8 7 0 19757ebb2009eeea1a871656693eb859
-+   entry .Pooling   supervisor yang menyerahkan tugas ke thread pembawa yang menganggur alih-alih memulai satu per tugas
-+     detail
-+         `fork` menyerahkan tugas ke pembawa yang menganggur jika ada yang menunggu, dan memulai
-+         pembawa baru hanya jika tidak ada; pembawa yang menyelesaikan sebuah tugas memarkir dirinya
-+         di daftar menganggur untuk tugas berikutnya. Penyerahan ini memakan beberapa ratus nanodetik,
-+         sedangkan memulai dan join sebuah thread memakan beberapa mikrodetik, sehingga fan-out
-+         berbutir halus — satu tugas per elemen, spawn-dan-join di dalam loop — tidak lagi didominasi
-+         oleh pembuatan thread.
+@ 0 7 0 111b1d71651375950ab49458b85291c8
++         `interrupt()` adalah `thread.interrupt()`, `join()` adalah `thread.join()`, dan `unpark()`
++         adalah `LockSupport.unpark(thread)`. Dua strand `Threaded` pada satu thread adalah satu
++         penunggu, bagaimanapun keduanya diperoleh.
++     entry #thread   thread yang mendasarinya
++   entry #interrupt   meminta pembatalan strand
++   entry #join   memblokir hingga strand berakhir
++   entry #unpark   melepaskan strand dari sebuah `Supervisor#park`
 
-@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
-+         Pool tidak pernah kelaparan: tugas yang memblokir, melalui `park` atau cara lain (I/O JDK,
-+         `Thread.sleep`, blok `synchronized`), mempertahankan pembawanya dan `fork` berikutnya memulai
-+         pembawa lain, sehingga kasus terburuknya tepat satu thread per tugas, tanpa ukuran tetap,
-+         tanpa antrean tempat tugas menunggu, dan tanpa logika kompensasi. Pembawa menganggur di atas
-+         `idleLimit` (256 secara bawaan) pensiun, yang membatasi memori pool setelah lonjakan.
+@ 0 6 0 0d76b89d2544fd640aa5f3a51f97b66c
++       Sebuah `Probate` memiliki dua bagian. `cleanup(worker)` memutuskan nasib anak yang masih
++       berjalan ketika body induknya selesai, melalui apa yang dilakukannya dengan
++       `Monitor#delegate`: ketiga probate dari paket `probates` menunggunya, membatalkannya, atau
++       panic. `trap` memutuskan nasib galat yang lolos dari worker fire-and-forget — sebuah `daemon`,
++       atau tugas yang ditinggalkan induknya — dan secara bawaan mengeskalasinya, sehingga tidak ada
++       yang terbuang; `contain { … }.protect { … }` menimpanya di dekat tempat pekerjaan diluncurkan.
 
-@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
-+         Pembatalan berupa handshake: setiap entri tugas menjalankan mesin keadaan kecil, sehingga
-+         interupsi yang ditujukan ke sebuah tugas disampaikan selagi tugas itu terpasang atau ditunda
-+         hingga tugas itu terpasang, dan tidak pernah bocor ke tugas berikutnya yang berjalan pada
-+         pembawa yang sama. Konsekuensinya adalah tugas tidak memiliki thread sendiri — thread-local
-+         bertahan di antara tugas-tugas yang dijalankan sebuah pembawa, dan dump thread menampilkan
-+         pembawa sedangkan `Monitor#stack` menampilkan tugas — dan classloader konteks thread yang
-+         ditetapkan pada satu tugas dapat terlihat oleh tugas berikutnya, sehingga kode yang memuat
-+         kelas atau sumber daya sebaiknya memulai dari classloader yang diketahui alih-alih milik
-+         thread. `Thread.currentThread` milik sebuah tugas stabil selama tugas itu berlangsung.
+@ 0 5 0 05fe39089e9790b304ef14b6f003d9f4
++       Mendaftarkan aksi pada sebuah `java.lang.ref.Cleaner`, sehingga aksi berjalan setelah nilai
++       menjadi phantom-reachable, sebagaimana finalizer, tetapi tanpa menghidupkan kembali nilainya.
++       Aksi tidak boleh mereferensikan nilai itu, atau nilai itu tidak akan pernah dikoleksi.
++       Membatalkan `Hook` membersihkan pendaftarannya tanpa menjalankan aksi.
++   entry .interceptable   `Destruction is Interceptable onto any value`: mendaftarkan aksi cleaner
 
-@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
-+         Subkelas menyediakan `spawn` (cara thread pembawa dimulai) dan dapat menimpa `idleLimit`;
-+         `Supervisor.Pooled` adalah instans untuk setiap platform.
-+     refer parasite.PlatformSupervisors#Pooled
-+     refer parasite.threads
-+     entry #active   jumlah pembawa yang saat ini menjalankan tugas
-+         Pool yang sedang diam tidak memiliki satu pun; pool yang tidak kembali ke keadaan itu memiliki
-+         tugas yang tidak pernah selesai.
-+     entry #idling   jumlah pembawa yang terparkir menunggu tugas
-+     entry #fork   menyerahkan blok ke pembawa yang menganggur, atau memulai pembawa baru
-+     entry #strand   strand milik pembawa pemanggil jika pemanggilnya adalah pembawa, atau strand milik thread saat ini jika bukan
-+     entry #park   berputar sebentar lalu memarkir pembawa pemanggil, dengan menghormati izin yang ditinggalkan oleh unpark sebelumnya
-
-@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
-+   entry .Javascript   model eager berutas tunggal untuk event loop JavaScript
-+       Setiap tugas yang di-fork berjalan hingga selesai pada saat `fork`, pada strand pemanggil,
-+       sehingga setiap promise yang dituntaskan tugas semacam itu sudah lengkap sebelum siapa pun
-+       dapat menunggunya, dan pemarkiran tidak pernah dibutuhkan. Inilah model untuk event loop, yang
-+       tidak memiliki primitif blokir-dan-lanjutkan, meskipun model ini berjalan identik di platform
-+       mana pun. Batasnya adalah konkurensi terstruktur berutas tunggal: tanpa paralelisme dan tanpa
-+       penyelingan, sehingga menunggu promise yang belum dituntaskan oleh tugas mana pun yang telah
-+       selesai — penantian yang tidak akan pernah berakhir — memicu panik alih-alih deadlock, `sleep`
-+       dan `snooze` langsung selesai, dan `interrupted()` selalu `false`. Bernama `javascript`;
-+       dipilih oleh `threads.javascriptThreads`.
-
-% 0 5 0 17a771a226aab7a202c2eb765d82b8a9
-
-% 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
-
-@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
-+ entry .ThreadSupervisor   primitif penangguhan berbasis thread yang digunakan bersama oleh setiap supervisor JVM dan Native
-+     `Supervisor` yang `strand()`-nya adalah `Thread` saat ini yang dibungkus sebagai
-+     `Strand.Threaded`, yang `park`-nya adalah `LockSupport.park` dan `parkNanos`, yang
-+     `interrupted()`-nya adalah `Thread.interrupted()`, dan yang `sleep`-nya memarkir berulang
-+     kali sampai tenggatnya — karena `parkNanos` dapat kembali lebih awal, secara palsu atau karena
-+     izin yang ditinggalkan oleh `unpark` sebelumnya — dan berhenti lebih awal hanya jika thread
-+     diinterupsi. Hanya `name` dan `fork` yang diserahkan kepada subkelas. Tidak diekspor ke
-+     payung `soundness`: supervisor kustom berbasis thread meng-extend `parasite.ThreadSupervisor`.
-
-@ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
-+ entry .PlatformSupervisors   supervisor-supervisor yang berbeda menurut platform, dicampurkan ke dalam objek pendamping `Supervisor`
-+   hidden
-
-@ 0 5 0 147f651c6e5d96cc08e7dadf1100ca2a
-+       Tidak dirujuk dengan namanya: `object Supervisor` memperluas trait ini, sehingga ketiga objeknya
-+       adalah `Supervisor.Virtual`, `Supervisor.Adaptive`, dan `Supervisor.Pooled` di setiap platform.
-+       Versi JVM mendeklarasikannya di atas virtual thread Loom; Scala Native mengompilasi kembarannya
-+       yang objek-objeknya bernama sama dan melakukan fork platform thread, karena di sana tidak ada Loom.
-+   refer parasite.Supervisor
-
-@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
-+   entry #Virtual   menjalankan setiap tugas pada virtual thread (JVM) atau platform thread (Native)
-+       Di JVM, `fork` adalah `Thread.ofVirtual().start(…)`: virtual thread Loom, cukup murah untuk
-+       diluncurkan dalam jumlah besar, yang membutuhkan Java 21 dan gagal pada waktu eksekusi dengan
-+       `UnsupportedOperationException` di JVM yang lebih lama. Di Scala Native, yang tidak memiliki Loom,
-+       objek ini ada dengan nama yang sama dan melakukan fork platform thread, sehingga kode yang ditulis
-+       untuk `threads.virtualThreads` kompatibel di tingkat sumber: yang diminta adalah konkurensi murah,
-+       dan permintaan itu dipenuhi dengan yang termurah yang tersedia. Bernama `virtual`.
-+   entry #Adaptive   thread virtual jika JVM memilikinya, thread platform jika tidak
-+       Pada JVM, supervisor ini menguji sekali dengan thread virtual yang tidak melakukan apa-apa, lalu selanjutnya
-+       mem-fork melalui `Supervisor.Virtual` jika uji itu berhasil dan `Supervisor.Platform` jika uji itu melempar
-+       `UnsupportedOperationException`; hanya hasil deterministik itu yang di-cache, sehingga kegagalan sementara
-+       tidak dapat mengunci proses pada thread platform. Inilah yang sebaiknya digunakan aplikasi yang tidak dapat
-+       menentukan JVM-nya, melalui `threads.adaptiveThreads`. Di Scala Native, supervisor ini mem-fork thread
-+       platform, persis seperti yang akan dilakukan JVM pra-Loom. Bernama `adaptive`.
-+   entry #Pooled   menjalankan tugas pada pool thread pembawa yang dapat dipakai ulang
-+       Instans `Supervisor.Pooling`, dipilih oleh `threads.pooledThreads`. Pada JVM, pembawanya
-+       adalah thread virtual, sehingga tugas yang memblokir pembawanya tidak menghabiskan biaya lebih
-+       dari sebuah thread virtual yang diparkir; di Scala Native, pembawanya adalah thread platform,
-+       tempat memakai ulang thread antartugas adalah satu-satunya cara agar biaya tugas lebih kecil
-+       daripada memulai thread, sehingga penghematannya lebih besar lagi, dan tugas yang memblokir
-+       menahan thread platform sampai tugas itu berlanjut. Bernama `pooled`.
-
-@ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
-+   entry .Eager   strand milik tugas yang sudah berjalan sampai selesai saat di-fork, di bawah `Supervisor.Javascript`
-+       Menginterupsi, melakukan join, dan melakukan unpark padanya tidak berbuat apa-apa: menurut
-+       konstruksinya, tidak ada yang sedang berjalan untuk dibatalkan, ditunggu, atau dibangunkan.
-+   entry .Threaded   strand di atas sebuah `java.lang.Thread`
-
-@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
-+       Tugas dapat dikomposisikan: `map` dan `bind` menurunkan satu tugas dari tugas lain, `sequence`
-+       milik sebuah `List[Task[result]]` adalah satu tugas berisi semua hasilnya secara berurutan,
-+       `race()` milik sebuah koleksi adalah hasil pertama dengan sisanya dibatalkan. Handle tugas
-+       adalah kapabilitas bersama yang meng-capture monitornya, sehingga ia tidak dapat
-+       meninggalkan blok `supervise` tempat ia diluncurkan. Itulah sebabnya `Task` bukan sebuah
-+       `mercator.Monad`, yang konstruktor tipenya murni: `Task.tracked` menyatakan demikian.
-
-@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
-+         Nilai murni yang membungkus sumber daya eksklusif yang dikonsumsi oleh peluncur, yang
-+         diterima sebagai parameter konteks pertama body: `producer.transfer: (producer, _, _) ?=>
-+         producer().put(…)`. Ia hanya dikonstruksi oleh `transfer`.
-+     entry #apply   sumber daya itu, sebagai referensi eksklusif baru pada setiap akses
-+   entry .tracked   `Monad.Tracked[Task]`: handle sebuah tugas adalah kapabilitas, sehingga `Task` tidak memiliki `Monad`
-+       Sebuah `mercator.Monad` tidak dapat mencatat apa yang di-capture sebuah tugas, dan tugas
-+       yang dikomposisikan melaluinya dapat meninggalkan supervisornya. Dengan ini dalam cakupan,
-+       `tasks.sequence` adalah `.sequence` di bawah ini dan bukan milik mercator.
-+   entry .sleep   tugas yang selesai setelah suatu durasi atau pada suatu instan: `snooze` versi monadik
-+       `Task.sleep(0.5*Second)` adalah `async(snooze(time))`, untuk komposisi dengan `bind`/`map`
-+       tanpa menangguhkan strand pemanggil; `Schedulable` apa pun diterima. Membutuhkan `Monitor`,
-+       `Probate.Shared`, dan `Codepoint`.
-+   entry .sequence   satu tugas berisi setiap hasil dari sebuah `List[Task[result]]`, dalam urutan list
-+       Ekstensi pada `List[Task[result]]`: `tasks.sequence` adalah tugas yang melakukan join pada
-+       masing-masing secara bergiliran dan menghasilkan `List[result]` dalam urutan yang sama,
-+       sehingga urutan hasil tidak menyatakan apa pun tentang urutan penyelesaian; tugas-tugasnya
-+       sudah berjalan paralel. Anggota yang dibatalkan atau gagal memunculkan galat pada `await`
-+       milik sequence itu. Membutuhkan `Monitor` dan `Probate.Shared`.
-
-@ 0 11 0 126f6430a51718fb1f7969f991c22792
+@ 0 14 0 1db7b97b8600ca510108cc2bdd1b16d5
 +   entry .platformThreads   setiap tugas pada platform thread baru: `Supervisor.Platform`
 +   entry .virtualThreads   setiap tugas pada virtual thread: `Supervisor.Virtual`
 +       Membutuhkan Java 21 dan gagal pada waktu eksekusi di JVM yang lebih lama; melakukan fork
@@ -240,23 +67,13 @@ jiku 2 language
 +       Untuk fan-out berbutir halus, ketika memulai satu thread per tugas akan mendominasi; sebuah
 +       tugas tidak memiliki thread sendiri, sehingga thread-local bertahan melintasi tugas-tugas yang
 +       dijalankan oleh satu pembawa.
++   entry .stackThreads   setiap tugas pada thread platform dengan stack berukuran tertentu: `Supervisor.Stack`
++       Sebuah metode dan bukan given, karena ia menerima ukurannya: ikat hasilnya untuk sebuah
++       blok `supervise`, seperti `given Threading = threads.stackThreads(256.mib)`.
 +   entry .javascriptThreads   tugas dijalankan secara eager saat di-fork, pada satu strand: `Supervisor.Javascript`
 +       Model untuk Scala.js, dengan keterbatasan satu strand: tanpa penyelingan, tidur seketika, dan
 +       panic pada penantian yang tidak akan pernah dapat diakhiri oleh tugas mana pun yang sudah
 +       selesai.
 
-@ 0 4 0 1e61f6cdca4f9d4701614c4bc81fce76
-+       Objek yang menyimpan `globalSupervisor`, given `Supervisor` untuk kode yang membutuhkan nilai
-+       supervisor secara langsung, bukan sebuah `Threading`. Given-nya adalah kapabilitas, sehingga
-+       definisi publik yang menjangkau salah satunya mendeklarasikan `uses parasite.supervisors`.
-+   entry .globalSupervisor   `Supervisor.Platform`, sebagai given `Supervisor`
-
-@ 0 4 0 12be2c833083eec21fd24db173821dfc
-+       Pintu darurat yang disengaja dan diimpor secara eksplisit untuk lokasi pemanggilan — siklus
-+       hidup daemon, penantian seumur proses — yang tidak mungkin memiliki cakupan supervisi:
-+       `orphanMonitor` adalah `Root` di atas `Supervisor.Platform` yang memarkir platform thread
-+       pemanggil dan tidak menyupervisi apa pun. Utamakan `supervise` di mana pun wilayah pemblokiran
-+       sudah memiliki cakupan.
-
-@ 0 1 0 10fb16dbd6ac12af164be22c901d3f9f
-+   entry .orphanMonitor   `Monitor` akar tanpa cakupan, di atas `Supervisor.Platform`
+@ 0 1 0 0f7292758b5c52ce049d16542dcfe98a
++ entry .probates   tiga kebijakan penyelesaian, masing-masing sebuah given `Probate` untuk diimpor berdasarkan nama

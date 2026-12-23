@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 0a28c9139f8944d1135e47ddd104f531
++ `r"…"` 正则插值器在编译时解析模式。
++ 当解析器无法接受输入时，它抛出一个 `Regex.Error`，携带检测到问题的字符位置 `index`，以及说明期望内容的 `Reason`。
++ 构造出的消息是 `the regular expression could not be parsed because $reason at $index`。

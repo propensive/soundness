@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 07387a2258539937077a3c70cb14e966
++       agindo sobre vetores coluna. `transform` aplica-a a um ponto e `andThen` compõe duas, em quatro
++       e em doze multiplicações, respetivamente, em vez das vinte e sete do produto geral de matrizes,
++       com a aritmética dos elementos expandida inline. A ordem de composição é o único ponto em que as
++       convenções do SVG e do PDF divergem, então ela é uma operação com nome, e não `*`.

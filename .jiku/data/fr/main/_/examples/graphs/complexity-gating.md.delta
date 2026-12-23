@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 08435cb7eb1faca90b5f0f4e1c540db3
++ # Les dépendants d'un nœud
+
+@ 0 3 0 01f52c5877fbfe9d1cba71d4fa49305f
++ Un `Dag` stocke les dépendances de chaque nœud, et non ses dépendants. Trouver ce qui dépend
++ d'un nœud oblige à lire toutes les arêtes, et une requête aussi coûteuse ne compile pas tant que
++ ce coût n'est pas reconnu, ou que le graphe n'est pas mis sous une forme qui tient la réponse
++ prête.
+
+@ 0 2 0 0993bdcad8896e9a0947a785c8b6341e
++   label Ou un graphe gelé, qui garde les deux sens
++   highlight freeze  les dépendants sont stockés : rien n'est parcouru

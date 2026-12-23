@@ -1,22 +1,88 @@
 jiku 2 language
 
-@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
-+ entry .transplant   membangun classloader yang mendefinisikan ulang kelas-kelas beberapa paket, di bawah induk lain
+@ 0 3 0 15bdc288e929bf4303561adbf668b2f6
++     Semuanya kecuali `ClassRef` diekspor ke payung `soundness`, dan paket pilihan `classloaders`
++     bergabung dengan paket payung yang sama namanya, sehingga pengguna menulis `import soundness.*`
++     lalu mengimpor satu classloader berdasarkan nama.
 
-% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+@ 0 4 0 128c543262f06c8e0647bbc27cbf8958
++       Path pada classpath dikodekan sebagai teks yang dipisahkan `/` tanpa prefiks akar, dengan
++       setiap segmen tunduk pada `.Rules`: tanpa `/`, dan bukan teks kosong, `.`, atau `..`,
++       sehingga `META-INF` pun sebuah segmen. Path itu dibaca melalui given `Classloader` dalam
++       cakupan (`.streamable`), dan memunculkan `Classpath.Error` bila loader tersebut tidak
++       memilikinya.
 
-@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
-+       Ekstensi khusus JVM pada `Classloader`. `loader.transplant(List(t"verona"), parent)`
-+       menghasilkan classloader yang mendefinisikan setiap kelas dari paket `verona`, dan dari
-+       subpaketnya, dari byte yang disajikan `loader` sebagai resource, dan mengambil setiap kelas
-+       lain dari `parent`. Kelas-kelas paket itu lebih diutamakan daripada kelas apa pun yang
-+       dimiliki `parent` dengan nama yang sama, dan masing-masing dibaca saat pertama kali
-+       dibutuhkan. Resource di dalam salah satu paket itu ikut terbawa, begitu pula yang disebut
-+       dalam `resources`; tidak ada resource lain dari `loader` yang terlihat.
+@ 0 26 0 0deb104982c140200d145ecae1f0a61e
++   entry .Plane   tipe plane untuk path classpath: `Classpath` itu sendiri
++   entry .Rules   apa yang boleh menjadi segmen path classpath
++       Segmen tidak boleh memuat `/`, dan tidak boleh berupa teks kosong, `.`, atau `..`: teks
++       lain apa pun di antara pemisah adalah nama sebuah sumber daya, seperti halnya `META-INF`
++       dan `3rd-party.txt`. Path yang melanggar aturan gagal didekode dengan `Path.Error`.
++   entry .nominative   given yang menundukkan path classpath pada `.Rules`
++   entry .radical   cara akar classpath dibaca dari dan ditulis ke teks
++       Akar dikodekan sebagai teks kosong, sehingga path terbaca sebagai `/scala/Option.class`;
++       pendekodean hanya menerima teks yang diawali `/`, dan gagal dengan
++       `Path.Error(InvalidRoot)` dalam hal lain.
++   entry .filesystem   classpath sebagai `Filesystem`: dipisahkan `/`, dengan satu akar
++       Bernama `Java classpath`, dengan `/` sebagai pemisahnya serta `.` dan `..` sebagai segmen
++       diri dan induk, dan satu akar tunggal, sehingga path pada classpath selalu absolut.
++   entry .Directory   membuat `Classpath.Entry.Directory` dari tipe path apa pun
++       `Classpath.Directory(path)` menerima nilai apa pun yang `Abstractable across Paths to
++       Text` — `Path` galilei, atau teks — dan membuat entri direktori untuknya.
++   entry .Jar   membuat `Classpath.Entry.Jar` dari tipe path apa pun
++       `Classpath.Jar(path)` menerima nilai apa pun yang `Abstractable across Paths to Text` dan
++       membuat entri JAR untuknya.
++   entry .streamable   membaca `Path on Classpath` sebagai byte, melalui `Classloader` dalam cakupan
++       Given yang memungkinkan path classpath dibaca dengan `read[Data]` (atau `read[Text]`, atau
++       sebagai tipe apa pun yang dapat didekode dari stream). Membutuhkan given `Classloader` dan
++       `Tactic[Classpath.Error]`, yang dimunculkan bila classloader tidak memiliki sumber daya
++       itu, serta `Tactic[Truncation.Error]`.
++   entry .source   membaca `Path on Classpath` sebagai stream yang ditakar dengan `Credit`
++       Seperti `.streamable`, dengan `Buffering` dalam cakupan, untuk membaca sumber daya secara
++       lazy sebagai stream alih-alih sekaligus.
++   entry .Entry   satu entri classpath: direktori, JAR, URL, atau runtime Java
 
-@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
-+       Ekstensi ini memindahkan kode ke tempat kode itu harus ditautkan: kelas dari paket yang
-+       dipindahkan merujuk ke apa yang dimiliki `parent`, bukan ke apa yang dimiliki `loader`
-+       dengan nama yang sama. Ekstensi ini juga memberi sebagian program salinannya sendiri,
-+       terpisah dari bagian lainnya, ketika program itu berupa satu JAR. Dengan cara inilah
-+       Anthology menjalankan kompiler Scala terpisah dari alat yang memanggilnya.
+@ 0 7 0 1c5502d4228246320cb902cf8a4efe2e
++         Galat `↯/s.67.1`: _the resource `path` was not on the classpath_. Dimunculkan oleh given
++         `Streamable` untuk `Resource` dan `Path on Classpath` ketika `Classloader` dalam cakupan
++         tidak memiliki sumber daya tersebut. Sumber daya `cp"…"` diperiksa pada waktu kompilasi
++         terhadap classpath kompiler, sehingga galat ini pada waktu eksekusi berarti program
++         dijalankan dengan classpath yang berbeda.
++     entry #resource   path yang diminta
++   entry .Event   apa yang dicatat oleh classloader saat membaca sumber daya
+
+@ 0 1 0 1322e4f6dcefb4760732ce35e591decd
++ entry .Resource   sumber daya di classpath, dinamai oleh `cp"…"` dan diperiksa pada waktu kompilasi
+
+@ 0 9 0 02a08ff7d9f24e7d142b612db3c22468
++   entry .streamable   membaca `Resource` sebagai byte, melalui `Classloader` dalam cakupan
++       Given yang memungkinkan sebuah sumber daya dibaca dengan `read[Data]`, `read[Text]`, atau
++       sebagai tipe apa pun yang dapat didekode dari stream. Membutuhkan given `Classloader` dan
++       `Tactic[Truncation.Error | Classpath.Error]`: sumber daya `cp"…"` telah diperiksa pada
++       waktu kompilasi, tetapi classloader program yang sedang berjalan masih mungkin tidak
++       memilikinya.
++   entry .source   membaca `Resource` sebagai stream yang ditakar oleh `Credit`
++       Seperti `.streamable`, dengan `Buffering` dalam cakupan, untuk membaca sumber daya secara
++       malas (lazy).
++   entry .nominable   nama sumber daya: segmen terakhir path-nya, atau `/` untuk akar
++   entry #path   path sumber daya pada plane classpath
+
+@ 0 4 0 1be4ec564584f0c202db9b2c5614ac37
++     Path sebaiknya diawali dengan `/`, karena path classpath selalu absolut; makro menoleransi
++     path tanpanya, tetapi plane `Classpath` tidak mendekode teks semacam itu. Interpolator ini
++     tidak menerima substitusi `$`: path harus berupa literal, karena diperiksa pada waktu
++     kompilasi.
+
+@ 0 12 0 16dc7a3295ad1e720ba6f17e1272b0b2
++   entry .paths   `classpath + path`: menambahkan direktori atau JAR, sesuai dengan apa yang ada di disk
++       Given `Addable` yang memperluas classpath dengan tipe path apa pun. Path dibaca sebagai
++       `Path on Local` dan digolongkan menurut apa yang ada di disk: direktori, atau path yang
++       tidak ada, menjadi `Directory`, arsip ZIP menjadi `Jar`, dan berkas lain apa pun adalah
++       `Io.Error`. Entri yang sudah ada membiarkan classpath seperti semula. Given ini memerlukan
++       `Tactic[Path.Error]`, `Tactic[Io.Error]`, dan kebijakan `DereferenceSymlinks` dalam cakupan.
++   entry #entries   entri-entri, dalam urutan pencarian, bertipe sedemikian rupa sehingga mengecualikan URL
++   entry #entrySet   entri-entri sebagai set, untuk pemeriksaan keanggotaan yang dilakukan `+ path`
++   entry #apply   classpath sebagai teks `java.class.path`, dengan pemisah milik platform
++       Memerlukan `System` dalam cakupan untuk properti `path.separator`. Entri `Directory` dan
++       `Jar` digabungkan secara berurutan; `JavaRuntime` dibuang, karena properti itu tidak
++       memiliki cara untuk menuliskannya.

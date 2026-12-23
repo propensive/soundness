@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 2 0 1102977823cc15f41ff9a35e804354b7
++ El contenido suele llegar sin una etiqueta fiable, y hay que reconocerlo por sus bytes. Un
++ patrón `Media["…"]` hace eso para un flujo, leído a través de un `Cursor`, y liga una `Detection`:
+
+@ 0 3 0 0699d64681fcad4a13dd596086a6a18f
++ Cada nivel es un subtipo del anterior —`Certain <: Likely <: Plausible`— así que exigir al menos
++ una certeza es una cota. Un segundo argumento de tipo en el patrón plantea esa exigencia al
++ detector, y un método la plantea a una `Detection` que recibe:
+
+@ 0 5 0 1dc5d87fb3e4c4ab13c53cb639c4211b
++ Algunos formatos se identifican por algo que una lectura hacia delante no puede alcanzar: un
++ fichero ZIP, por el índice que tiene al final. Los mismos patrones emparejan contenido con acceso
++ aleatorio, un `Expanse` o `Data` en memoria, y ahí un detector puede mirar en cualquier parte. Un
++ detector declara qué acceso necesita, y un mismo tipo de medio puede tener de ambas clases, que
++ establecen cantidades distintas. ZIP las tiene: `zipDetectable` lee un flujo, y solo puede ver
++ si empieza como lo hacen la mayoría de los archivos, mientras que `zipIndexDetectable` encuentra
++ el índice:
+
+@ 0 4 0 0c76af671c7a56241bc4cd29ca282372
++ El tipo declara la certeza, y el detector debe ganársela: `Likely` solo para la estructura que
++ la especificación del formato designa como identificativa, y `Certain` solo para uno que lee y
++ valida todo, lo que, sobre un flujo, significa guardarlo entero en memoria hasta que el detector
++ termina.

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 1 0 093904c0a4adba7d0306c17b9e74812f
++       O tipo infixo num tipo de retorno, como em `Text raises Parse.Error`, que declara que um
+
+@ 0 3 0 01abc928ca880a231e889433781d9293
++       A unidade de execução abaixo de uma tarefa: uma abstração de uma thread com as três operações de
++       que a suspensão precisa, que são interromper, fazer join e desestacionar. Um supervisor fornece
++       os fios, de modo que um escalonador que não é construído sobre threads pode ser ligado.

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 5 0 1942bed704d0007f195864c22d4baf39
++ Pesan SSE di-frame sebagai baris `field: value`, dengan `field` terbatas pada `event`, `data`, `id`,
++ atau `retry`. Kelas `Sse.Source` juga menegakkan kapasitas buffer replay. Ketika salah satu harapan
++ ini dilanggar, galat ini dimunculkan. Konstruktornya menerima `reason: Reason`; pesan yang dirender
++ adalah `the
+
+@ 0 3 0 037dae37565def120455e2f51d023b7a
++ Rentang replay yang diminta dari `Sse.Source.stream(start)` lebih besar daripada kapasitas buffer
++ melingkar milik sumber, sehingga peristiwa-peristiwa yang lebih lama telah tertimpa.

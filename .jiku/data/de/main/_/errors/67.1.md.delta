@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0964e737e9c6ca961938c69ae6fb5817
++ Prüfen Sie den Pfad der Ressource (relativ zur Wurzel des Klassenpfads) und ob die Ressource im
++ Build-Artefakt enthalten ist.

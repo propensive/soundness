@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0b03f74d96e07aae0eac56a2b3ed0889
++ row  *must*  only a rule the reader can satisfy by changing their input  `a hexadecimal value must have an even number of digits`
+
+@ 0 1 0 14ecc059b155193007933ad86f05685c
++ - Compiletime diagnostics raised by a macro carry their bolt code in the standard prefix

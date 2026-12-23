@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 39 0 1ae0b1ab92f710c1081a40a1ee91b3eb
+@ 0 39 0 177a1cce59c29a8519ea9445d0181052
 + column  Kode
 + column  Alasan
 + column  Makna
@@ -31,7 +31,7 @@ jiku 2 language
 + row  `↯/s.123.1.23`  `LeaseFailed`  Push dengan `Push.Force.Lease` mendapati ref milik remote berada pada nilai yang berbeda dari yang diharapkan.  `↯/s.123.1.23 the Git operation could not be completed because the remote's refs/heads/main was expected to be 3f2a… but is 9c1d…`  Lakukan fetch, pertimbangkan kembali, dan push dengan ekspektasi yang baru.
 + row  `↯/s.123.1.24`  `NoteNotFound`  `content` dipanggil pada referensi note, dan tidak ada note yang dilekatkan pada commit itu dalam namespace tersebut.  `↯/s.123.1.24 the Git operation could not be completed because no note was attached to the given object`  Gunakan `note`, yang mengembalikan `Unset` alih-alih memunculkan galat.
 + row  `↯/s.123.1.25`  `NoSuchConfig`  Kunci konfigurasi yang diperlukan operasi tidak ditetapkan di tempat mana pun yang akan diperiksa git; biasanya `user.name` atau `user.email` untuk sebuah commit.  `↯/s.123.1.25 the Git operation could not be completed because the configuration key user.email is not set`  Tetapkan dengan `configure`, atau di dalam konfigurasi global.
-+ row  `↯/s.123.1.26`  `InvalidConfig`  Kunci atau nilai konfigurasi cacat: misalnya, kunci tanpa section.  `↯/s.123.1.26 the Git operation could not be completed because nosection is not a valid value for `  Gunakan kunci `section.name` atau `section.subsection.name`.
++ row  `↯/s.123.1.26`  `InvalidConfig`  Kunci atau nilai konfigurasi cacat: misalnya, kunci tanpa section.  `↯/s.123.1.26 the Git operation could not be completed because is not a valid value for nosection`  Gunakan kunci `section.name` atau `section.subsection.name`.
 + row  `↯/s.123.1.27`  `BadSignature`  Tanda tangan pada sebuah commit atau tag tidak lolos verifikasi.  `↯/s.123.1.27 the Git operation could not be completed because the signature could not be verified: …`  Periksa bahwa kunci penanda tangan dipercaya, dan bahwa objeknya tidak diubah.
 + row  `↯/s.123.1.28`  `SigningFailed`  Penanda tangan tidak dapat menghasilkan tanda tangan.  `↯/s.123.1.28 the Git operation could not be completed because the object could not be signed: …`  Periksa kunci penandatanganan dan program penandatanganannya.
 + row  `↯/s.123.1.29`  `Unsupported`  Backend yang dipakai tidak mengimplementasikan operasi itu.  `↯/s.123.1.29 the Git operation could not be completed because skipping is not supported by this backend`  Gunakan backend yang lain, atau operasi yang berbeda.

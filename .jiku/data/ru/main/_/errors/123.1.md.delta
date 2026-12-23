@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 39 0 1ae0b1ab92f710c1081a40a1ee91b3eb
+@ 0 39 0 177a1cce59c29a8519ea9445d0181052
 + column  Код
 + column  Причина
 + column  Значение
@@ -31,7 +31,7 @@ jiku 2 language
 + row  `↯/s.123.1.23`  `LeaseFailed`  Push с `Push.Force.Lease` обнаружил, что ссылка удалённого репозитория имеет значение, отличное от ожидаемого.  `↯/s.123.1.23 the Git operation could not be completed because the remote's refs/heads/main was expected to be 3f2a… but is 9c1d…`  Получите изменения, пересмотрите решение и выполните push со свежим ожиданием.
 + row  `↯/s.123.1.24`  `NoteNotFound`  `content` вызван для ссылки на заметку, а к коммиту в этом пространстве имён не прикреплено ни одной заметки.  `↯/s.123.1.24 the Git operation could not be completed because no note was attached to the given object`  Используйте `note`, который возвращает `Unset`, а не порождает ошибку.
 + row  `↯/s.123.1.25`  `NoSuchConfig`  Ключ конфигурации, нужный операции, не задан ни в одном месте, где искал бы git; обычно это `user.name` или `user.email` для коммита.  `↯/s.123.1.25 the Git operation could not be completed because the configuration key user.email is not set`  Задайте его через `configure` или в глобальной конфигурации.
-+ row  `↯/s.123.1.26`  `InvalidConfig`  Ключ или значение конфигурации некорректны: например, ключ без секции.  `↯/s.123.1.26 the Git operation could not be completed because nosection is not a valid value for `  Используйте ключ вида `section.name` или `section.subsection.name`.
++ row  `↯/s.123.1.26`  `InvalidConfig`  Ключ или значение конфигурации некорректны: например, ключ без секции.  `↯/s.123.1.26 the Git operation could not be completed because is not a valid value for nosection`  Используйте ключ вида `section.name` или `section.subsection.name`.
 + row  `↯/s.123.1.27`  `BadSignature`  Подпись коммита или тега не прошла проверку.  `↯/s.123.1.27 the Git operation could not be completed because the signature could not be verified: …`  Проверьте, что ключ подписчика доверенный и что объект не был изменён.
 + row  `↯/s.123.1.28`  `SigningFailed`  Подписчик не смог создать подпись.  `↯/s.123.1.28 the Git operation could not be completed because the object could not be signed: …`  Проверьте ключ подписи и программу подписи.
 + row  `↯/s.123.1.29`  `Unsupported`  Используемый бэкенд не реализует операцию.  `↯/s.123.1.29 the Git operation could not be completed because skipping is not supported by this backend`  Используйте другой бэкенд или другую операцию.

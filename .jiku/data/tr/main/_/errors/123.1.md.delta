@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 38 0 0191a8dee1522de90782d053fd1f5cd9
+@ 0 38 0 1e2b1401a81db7ac195323f7dea5b940
 + column  Gerekçe
 + column  Anlam
 + column  İleti
@@ -30,7 +30,7 @@ jiku 2 language
 + row  `↯/s.123.1.23`  `LeaseFailed`  `Push.Force.Lease` ile yapılan bir push, uzak deponun başvurusunu beklenenden farklı bir değerde buldu.  `↯/s.123.1.23 the Git operation could not be completed because the remote's refs/heads/main was expected to be 3f2a… but is 9c1d…`  Getirin, yeniden değerlendirin ve taze bir beklentiyle push edin.
 + row  `↯/s.123.1.24`  `NoteNotFound`  Bir not başvurusu üzerinde `content` çağrıldı ve o ad alanında commit'e iliştirilmiş bir not yok.  `↯/s.123.1.24 the Git operation could not be completed because no note was attached to the given object`  Hata bildirmek yerine `Unset` döndüren `note` metodunu kullanın.
 + row  `↯/s.123.1.25`  `NoSuchConfig`  İşlemin gerektirdiği bir yapılandırma anahtarı, git'in bakacağı hiçbir yerde ayarlanmamış; bir commit için genellikle `user.name` ya da `user.email`.  `↯/s.123.1.25 the Git operation could not be completed because the configuration key user.email is not set`  `configure` ile ya da genel yapılandırmada ayarlayın.
-+ row  `↯/s.123.1.26`  `InvalidConfig`  Bir yapılandırma anahtarı ya da değeri bozuk; örneğin bölümü olmayan bir anahtar.  `↯/s.123.1.26 the Git operation could not be completed because nosection is not a valid value for `  `section.name` ya da `section.subsection.name` biçiminde bir anahtar kullanın.
++ row  `↯/s.123.1.26`  `InvalidConfig`  Bir yapılandırma anahtarı ya da değeri bozuk; örneğin bölümü olmayan bir anahtar.  `↯/s.123.1.26 the Git operation could not be completed because is not a valid value for nosection`  `section.name` ya da `section.subsection.name` biçiminde bir anahtar kullanın.
 + row  `↯/s.123.1.27`  `BadSignature`  Bir commit ya da etiket üzerindeki imza doğrulanmadı.  `↯/s.123.1.27 the Git operation could not be completed because the signature could not be verified: …`  İmzalayanın anahtarına güvenildiğini ve nesnenin değiştirilmediğini denetleyin.
 + row  `↯/s.123.1.28`  `SigningFailed`  İmzalayıcı bir imza üretemedi.  `↯/s.123.1.28 the Git operation could not be completed because the object could not be signed: …`  İmzalama anahtarını ve imzalama programını denetleyin.
 + row  `↯/s.123.1.29`  `Unsupported`  Kullanımdaki arka uç işlemi gerçeklemiyor.  `↯/s.123.1.29 the Git operation could not be completed because skipping is not supported by this backend`  Diğer arka ucu ya da farklı bir işlemi kullanın.

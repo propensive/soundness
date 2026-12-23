@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 1 0 1f24914b4f93c14c1626381a304adbef
++ Um array não tem outros membros, e selecionar um é um erro de compilação. Num programa
+
+@ 0 1 0 0caa0b14c95469940bdee8c61f2b811a
++ `Sequence`, daquilo como que os seus elementos são lidos: `tongues.call[List[Text]]()`.
+
+@ 0 1 0 18c6c8a36f43592b0a2619daf5ff92b9
++ `map` é o `then` do JavaScript. Uma função que produz, ela própria, uma promise
+
+@ 0 2 0 0ac2cf7d2ec706ae143c67a9f3bccc99
++ Cada `await()` num bloco é esperado, na ordem em que são escritos, não importa o
++ que se faça com o seu valor. Uma promise que só deveria ser esperada se um valor
+
+@ 0 1 0 10206c70e2b1e38708ff2d9acf4e02d4
++ nem no primeiro argumento do seu `lay`, e fazer isso é um erro de compilação:
+
+@ 0 1 0 1bfa57faeb83379c0cb302a8fcc6cf54
++ absent*. Em vez disso, dá-se a própria promise. O bloco resolve-se então com
+
+@ 0 3 0 001f41e2d623773e091cd1494bd38624
++ O worker responde a cada pedido a partir da sua cache, e só pede à
++ rede aquilo que a cache não tem. `match` dá uma `Response` que pode estar
++ ausente, pelo que a escolha entre os dois é um `or`. O que ele dá no lugar
+
+@ 0 1 0 1c1eb22b01c5c14606c428295431e26e
++ esperada, pelo que nada é pedido à rede quando a cache tem uma resposta.
+
+@ 0 4 0 1ba741868ae04d400c4cc180bd767b9f
++ ícones e as páginas `offline` numa cache nomeada pela aplicação e pela sua versão.
++ Cada um é armazenado separadamente, pelo que um que não possa ser obtido é relatado
++ na consola do worker, e os restantes são guardados. Uma nova versão começa com uma nova
++ cache, e apaga as caches das versões anteriores a ela quando o seu worker assume.
+
+@ 0 2 0 1d444a027ea78cfa0467b47457505db5
++ Depois disso, o worker responde a cada pedido `GET` à própria origem da aplicação
++ por uma *estratégia*, e deixa todos os outros pedidos para o navegador:
+
+@ 0 4 0 1d29438483549f4414c21a2c565fb4f6
++ row  `Pwa.Strategy.CacheFirst`  a partir da cache, ou da rede, se a cache não tiver resposta  o que não muda enquanto o seu endereço não muda
++ row  `Pwa.Strategy.NetworkFirst`  a partir da rede, ou da cache, se a rede não puder ser alcançada  uma página, que é tão nova quanto pode ser, e continua lá offline
++ row  `Pwa.Strategy.Refreshing`  a partir da cache de imediato, enquanto a resposta da rede é obtida para a próxima vez  o que pode estar um pouco desatualizado
++ row  `Pwa.Strategy.NetworkOnly`  nada: o pedido é deixado para o navegador  o que nunca deve ser guardado
+
+@ 0 1 0 199c7cd658eb08f9056113cac9170744
++ Uma resposta bem-sucedida da rede é guardada na cache, por todas as estratégias menos a
+
+@ 0 1 0 0336c063fc1411901035965b06c59998
++ `strategies` nomeia os caminhos que diferem: uma estratégia aplica-se ao seu caminho e a

@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 11 0 0f94398b6f18ebc811c165d8a54b5e33
++       Hasil overload yang mengenali format adalah `Raster` biasa, tanpa phantom bentuk: format
++       merupakan fakta waktu eksekusi, sehingga raster harus diberi format dengan `to[Png]`
++       sebelum ditulis.
++   entry .streamable   menulis `Raster in <format>` sebagai byte format tersebut, sebagai `raster.read[Data]`
++       Given yang menjadikan raster dengan phantom bentuk `Streamable by Data`: membaca
++       `Raster in Png` sebagai `Data` mengodekannya melalui codec `Png`, dan raster yang sama
++       yang dibaca melalui `to[Jpeg]` dikodekan sebagai JPEG. Ia membutuhkan
++       `<format> is Rasterizable` dalam cakupan, yang disediakan oleh objek pendamping setiap
++       format, sehingga tidak perlu impor; raster tanpa phantom bentuk tidak dapat ditulis
++       sampai `to[Format]` memberinya satu. Bentuk terkodekannya adalah truecolor 8-bit,
++       dengan alfa bila tata letak raster dan formatnya (`Rasterizable#alpha`) sama-sama
++       membawanya; JPEG dan BMP membuang alfa, dan GIF mengkuantisasi ke palet 256 warna.
+
+@ 0 25 0 1cd1dfc13482d79b02c20525d99d9745
++   entry #name   nama format, sebagaimana dikenal oleh `javax.imageio`: `PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`
++       Digunakan dalam pesan `Raster.Error`, dan pada JVM untuk memilih pembaca dan penulis
++       `javax.imageio`.
++   entry #mediaType   tipe media format: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/bmp`
++       Tipe yang digunakan untuk menyajikan `Raster in <format>` ketika ia menjadi body HTTP.
++   entry #alpha   apakah bentuk yang dikodekan dapat membawa kanal alfa
++       `true` untuk PNG, GIF, dan WebP; `false` untuk JPEG dan BMP, yang enkodernya membuang
++       alfa milik raster. Format yang dapat membawa alfa hanya menuliskannya ketika tata letak
++       raster juga memiliki kanal alfa.
++   entry #decode   mendekode byte dalam format ini menjadi `Raster`, memunculkan `Raster.Error` bila gagal
++       Titik masuk codec mentah: seluruh byte citra menjadi raster dengan tata letak `Rgb` atau
++       `Rgba` delapan bit. Membutuhkan sebuah `Tactic[Raster.Error]`. `data.read[Raster in Png]`
++       adalah cara yang lazim untuk mencapainya; `#read` sama saja untuk sumber streamable apa
++       pun.
++   entry #encode   mengodekan raster, apa pun tata letaknya, sebagai byte format ini
++       Setiap raster diskalakan ulang ke truecolor delapan bit saat keluar, dengan alfa jika
++       format dan tata letaknya sama-sama memilikinya. `raster.to[Png].read[Data]` adalah cara
++       yang lazim untuk mencapainya.
++   entry #sniff   apakah data diawali dengan byte magic format ini
++       Hanya membaca beberapa byte pertama, dan tidak mendekode: `Png().sniff(jpegBytes)`
++       bernilai `false` dan `Png().sniff(truncatedPng)` bisa bernilai `true`.
++       `Raster.Formats#recognise` menanyai setiap kandidat secara bergiliran.
++   entry #read   membaca sumber streamable apa pun sebagai `Raster in <this format>`
++       `Png().read(file)`, untuk sumber apa pun yang `Streamable by Data`, membacanya utuh dan
++       mendekodenya dengan `#decode`, dengan hasil bertipe `Raster in Png`. Membutuhkan sebuah
++       `Tactic[Raster.Error]`. Given `Raster.aggregable` memanggil ini untuk
++       `source.read[Raster in Png]`.
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       Di JVM, `hallucination.png` mendekode dan mengodekan melalui `javax.imageio`. Di Scala.js
++       dan WASI, modul ini memakai codec Scala murninya, di atas `Zlib` milik pneumatic:
++       pendekodean mencakup setiap chunk kritis dan tipe warna (skala abu-abu, truecolor, palet,
++       dengan dan tanpa alfa), kedalaman bit 1 hingga 16 (sampel enam belas bit direduksi menjadi
++       byte tingginya), kelima filter, transparansi `tRNS`, dan interlacing Adam7, serta
++       memverifikasi CRC setiap chunk, dengan memunculkan `Raster.Error` beralasan `BadCrc` bila
++       tidak cocok; pengodean menulis truecolor delapan bit, dengan alfa bila tata letak raster
++       memilikinya, dan memilih filter setiap scanline berdasarkan jumlah selisih absolut
++       terkecil. Kedua implementasi itu sepakat piksel demi piksel.

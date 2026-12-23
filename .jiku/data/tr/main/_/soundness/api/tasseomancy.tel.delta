@@ -1,3 +1,197 @@
 jiku 2 language
 
-% 0 1 0 159d3bcd7eec6f73047d9e6450397216
+@ 0 16 0 18029df77cea84441b826084ef6f2057
++     - Biçim türlerdedir. Bir `Dataset[x, y]` adlandırılmış bir nokta dizisidir; apsis türü
++       ekseni belirler: bir `Text`, bir enum ya da bir `Chart.Category` `Categorical`, bir sayı, bir
++       `Duration`, bir `Instant` ya da herhangi bir `Quantity` ise `Continuous` olur. `Samples[y]` ham
++       ölçümlerdir, `Chart.Estimate` aralığıyla birlikte bir değer, `Noted` notlu bir değerdir ve
++       `Weighted`, `Progressive` düğümlerden oluşan bir `Dag` bir bağımlılık çizgesidir.
++     - Çeşit bir değerdir — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()` ya da `Annulus()` — ve `data.chart(kind)` yalnızca bir
++       `Plottable` örneği bu çeşidin verinin biçimini çizebildiğini söylediğinde derlenir: üç serinin pastası ya da
++       kategori etiketlerinden geçen bir çizgi bir derleme hatasıdır.
++     - Uyum — her eksenin aralığı, dönüşümü ve kademeleri — eksenin değer türüne göre seçilen bir
++       `Calibration` tarafından belirlenir; kapsamdaki bir given, `calibrations` paketinden bir
++       içe aktarma ya da çeşide verilen bir argüman bunu geçersiz kılar. Sonuç bir `Scale` ya da `Bands` olur: düz
++       veri; bir grafiğin yeni verinin eksenlerine hâlâ sığıp sığmadığını anlayabilmesi de bu sayededir.
++     - Stil bir `Chart.Style` değeridir — varsayılan olarak `Chart.Standard` —; çizilen her bileşen
++       için bir metodu, rollerine göre adlandırılmış renklerden oluşan bir `ChartPalette` ve yerleşim için
++       metni ölçen bir `FontMetric` vardır.
+
+% 0 2 0 09252c876ddce330045a7516883e7838
+
+% 0 1 0 16fba37a04c698c01559e090089a43ec
+
+% 0 2 0 11430c7257e402501970b46b25bbc337
+
+% 0 1 0 050639b15d7f83cf1f9e00dfafe59cb2
+
+% 7 2 0 072019965b56a82a144320deeb405a51
+
+% 2 1 0 09c96c37bd5b7d6a0df5a77e1fb790fa
+
+% 2 1 0 1f2509b2805ea9ae17734b0ae7cb0b04
+
+% 2 1 0 0e7a62faa1a688f91d5e9f884b9626e9
+
+% 0 1 0 1b721669193d352d03a6515f230f3bdc
+
+% 0 1 0 0cd9bfaef8d1e5f4013fe774430bca07
+
+@ 0 21 0 035d63997345321006855aa7128dc39a
++         `Chart#revise` tarafından döndürülür. `Redraw(svg)` yeni çizimin tamamını taşır, çünkü
++         eksenler yeni veriye uymak için kaydı; `Replace(id, figure)` çizimi farklılaşan bir parçayı —
++         `series-0`, `legend`, `rank-1` — onun yerini alan şekille birlikte adlandırır. SVG'yi barındıran
++         bir sayfanın yalnızca bir öğeyi tanımlayıcısıyla ya da tüm öğeyi değiştirmesi
++         gerekir; böylece her revizyon gönderilerek bir grafik bir WebSocket üzerinden güncel tutulabilir.
++         Değişmeyen veri boş bir liste verir.
++   entry #data   grafiğin oluşturulduğu veri
++   entry #form   grafik çeşidi: varsa açık kalibrasyonlarıyla `Bars()`, `Lines()`, … değeri
++   entry #fit   verinin çeşide uyumu: çeşidin kendi uyum türü, eksenleri görünür biçimde
++       Bir çizgi grafiğinde `chart.fit.ordinate.transform`, bir çubuk grafikte
++       `chart.fit.bands.categories`, bir histogramda `chart.fit.edges`, bir pastada `chart.fit.total`.
++   entry #plottable   veriyi çeşitle eşleyen `Plottable` örneği
++   entry #drawing   grafiği bir `Chart.Drawing` olarak çizer: parçaları tanımlayıcıları altında
++       `.encodable` gibi çeşidin stilini, bir `ChartPalette`, bir `FontMetric` ve bir `Arranger`
++       gerektirir. Çizim her çağrıda yeniden hesaplanır.
++   entry #revise   yeni veri için sonraki grafik, sayfada değişenlerin listesiyle birlikte
++       `Plottable`'ın `accommodates` metodu mevcut uyumun yeni veriyi hâlâ karşıladığını söylerse
++       uyum korunur — eksenler yerinde kalır — ve çizimi farklılaşan her parça bir
++       `Chart.Revision.Replace` olur; aksi hâlde veri yeniden uydurulur ve tek revizyon yeni SVG'nin
++       bir `Chart.Revision.Redraw`'ıdır. Yeni veri aynı türde olmalıdır: bir
++       `Dataset[Double, Double]` grafiği bu türden başka bir seriyle revize edilir; tipik olarak
+
+% 5 1 0 1e86365dacd21435126e72f9a2dbbc8f
+
+@ 0 10 0 1ce98519a1e51ad91ca952943188e66f
++         `Dataset#categorical`'ın sayısal bir apsisten ürettiği ya da elle sarmalanan herhangi bir şey:
++         `Category(42)`'nin etiketi `t"42"`'dir. Bir `Category`, `#label`'ı aracılığıyla `Categorical`'dır.
++     entry .apply   `Category(value)`: gösterilebilir herhangi bir değerle etiketlenmiş bir kategori
++     entry #label   etiket, metin olarak
++   entry .Estimate   içinde bulunduğuna inanılan aralıkla birlikte bir değer; hata çubuklarıyla ya da bir bantla çizilir
++       `Estimate(value, lower, upper)`: güven aralığıyla bir ortalama, çeyrekleriyle bir
++       medyan. `value` aracılığıyla `Continuous`'tur ve `bounds` değeri `(lower, upper)`'dır; böylece bir
++       serpme grafiği ya da çubuk grafik her birinin içinden bir hata çubuğu çizer (`Chart.Cartesian#errorBar`)
++       ve bir çizgi grafiği sınırlar arasını yarı saydam bir bantla doldurur (`Lines.Style#band`);
++       sınırlar eksenin kapsamına da sayılır, böylece aralığın tamamı eksende yer alır.
+
+% 0 1 0 0732fda340b21f921b6eadb34019c6ba
+
+@ 0 1 0 0d8ab66aacd3cd1b1245ef370b680f38
++ entry .Dataset   adlandırılmış bir nokta dizisi: bir grafik çeşidinin uyumlu olduğu veri birimi
+
+@ 0 7 0 1eb9478b3b18d9b210e3ea385e8b7df4
++       Bir `Dataset[x, y]`, bir ad ve `(x, y)` çiftlerinden oluşan bir `Sequence`'tir. Apsis türü
++       ekseni belirler: bir `Text`, enum ya da `Chart.Category` `Categorical`'dır ve `Bars`, `StackedBars`
++       ve `Pie`'a uyar; bir sayı, `Duration`, `Instant` ya da `Quantity` `Continuous`'tur ve
++       `Lines` ile `Scatter`'a uyar. Ordinat her zaman `Continuous`'tur ve bir `Chart.Estimate`
++       (hata çubuklarıyla ya da bantla çizilir) ya da bir `Noted` değer (işaretçisinin yanında etiketlenir) olabilir.
++       Birden çok seri, onların herhangi bir koleksiyonudur — bir `List`, `Set` ya da `Sequence` —, çünkü
++       çeşitlerin `traversable` örnekleri seri üzerinden dolaşılabilen her şeyi kapsar.
+
+% 0 4 0 0468fc65d6c16afb1413d41b2a9d7cf0
+
+@ 0 11 0 16dc463267435e050292961b9b169ca9
++   entry .apply   `Dataset(name)(points*)`: gösterilebilir herhangi bir değerle adlandırılmış, noktalarıyla bir seri
++       Ad bir kez, oluşturma sırasında gösterilir: `Dataset(t"north")(…)`, `Dataset(2024)(…)` ya da
++       `Dataset(Quarter.Q1)(…)` hepsi bir `Text` adı verir.
++   entry #name   serinin adı, metin olarak: gösterge girdisi
++   entry #points   noktalar, verildikleri sırayla
++       Bir çizgi grafiği çizmeden önce onları apsise göre sıralar; bir serpme grafiği ve bir çubuk grafik
++       sırayı korur; çubuklar için bu, kategorilerin ilk göründüğü sıradır.
++   entry #add   bir nokta daha eklenmiş seri, amortize sabit zamanda eklenir
++   entry #categorical   her apsisi bir `Category` olan aynı noktalar; sayısal bir eksen üzerinde çubuk grafik için
++       `x is Showable` gerektirir. Girdi boyutları üzerindeki bir seri, boyutlar boyunca bir
++       çizgi yerine her boyut için bir çubuk olur: `timings.categorical.chart(Bars())`.
+
+% 0 1 0 10724eaa06a520f41bcb51ecbdb99448
+
+@ 0 6 0 0e79e551eb2a29a5161fc913736a7f4b
++       Her sayısal eksenin tür sınıfı. `#position` çizimin dayandığı sayıdır, `#bounds` isteğe bağlı
++       bir aralık (bir `Chart.Estimate`'in vardır), `#annotation` isteğe bağlı bir not (bir `Noted`
++       değerin vardır) ve `#notation` bu türden bir eksenin nasıl kademelendirileceğini, yazılacağını ve
++       başlıklandırılacağını söyler, çünkü saniyeler sayımlardan farklı okunur ve bir nicelik birimlerle
++       ölçülür. Companion nesnesi `Int`, `Long`, `Double`, `Float`, `F64`, her `Quantity`,
++       `Duration`, `Instant`, `Chart.Estimate` ve `Noted`'ı kapsar; kendi türünüz için yalnızca bir konum gerekir:
+
+@ 0 5 0 15172dad17afc02b000d0b8f3ad74cc6
++       Bir `Dataset[x, y]` ya da bunların herhangi bir koleksiyonu için bir grafik çeşidi; burada `x`
++       `Categorical`, `y` ise bir `Calibration` ile `Continuous`'tur. Her kategori apsisin bir
++       bandıdır, tüm serilerde ilk görünme sırasıyla, ve içinde seri başına bir
++       çubuk sıfırdan değere yükselir (ya da iner); değer bir `Chart.Estimate` olduğunda
++       bir hata çubuğu eklenir. Ordinat sıfıra bağlanır, çünkü bir çubuğun uzunluğu anlamıdır.
+
+% 7 2 0 11d03da4d125173a0e4f96c5066ed7ec
+
+% 7 2 0 02bdd1230d287ebe06ba7974c2fcdf1a
+
+@ 0 6 0 0a5ee9b647a321a11b5a48aa71521175
++       Bir `Dataset[x, y]` ya da bunların herhangi bir koleksiyonu için bir grafik çeşidi; burada hem `x` hem `y`
++       bir `Calibration` ile `Continuous`'tur. Her seri, apsise göre sıralanmış noktalarından geçen
++       bir çoklu çizgidir; değerler `Chart.Estimate` olduğunda sınırları arasına yarı saydam bir bant
++       doldurulur; stilin `markers` değeri ayarlıysa noktalara işaretçiler çizilir;
++       bir `Noted` değerin notu da işaretçisinin yanına dizilir. Hiçbir eksen sıfıra bağlanmaz: bir
++       çizgi büyüklüğü değil değişimi gösterir. Uyumu `Scatter` ile aynıdır.
+
+% 0 2 0 1a43a64ab588f2fa187a1fb53ba8ab0a
+
+% 0 1 0 05e39146f8bda4021253f920c395228e
+
+@ 0 5 0 0a934e9c946ccba11ce71edcbb1f2aa0
++       Bir `Dataset[x, y]` ya da bunların herhangi bir koleksiyonu için bir grafik çeşidi; burada hem `x` hem `y`
++       bir `Calibration` ile `Continuous`'tur. Her nokta bir işaretçidir (`Chart.Cartesian#marker`),
++       bir `Chart.Estimate` bir hata çubuğu, bir `Noted` değer ise işaretçinin yanına bir etiket ekler; etiketi
++       cartouche yerleştirir, böylece aynı noktadaki notlar farklı taraflara dizilir. Uyum
++       tam olarak bir çizgi grafiğininkidir; yalnızca çizim farklıdır.
+
+% 1 1 0 1d46d07d814be62411342a4b4361b4aa
+
+@ 0 6 0 017a30d7dbaccb9703b2d0cac5646a84
++       Tam olarak bir `Dataset[x, y]` için bir grafik çeşidi; burada `x` `Categorical`, `y` ise
++       `Continuous`'tur; bir seri koleksiyonu pasta olarak çizilemez. Dilimler tepeden saat yönünde
++       ilerler; her biri negatif olmayan değerlerin toplamındaki payını tarar ve pay stilin
++       `labelThreshold` değerinden az değilse yüzdesi içine dizilir (bir komşunun etiketi engel olduğunda
++       bir kılavuz çizgiyle dışarı taşınır). Bir pastanın ekseni yoktur ve
++       `Calibration` gerektirmez.
+
+% 0 1 0 1e47634c6ff518ac02062eb2d3bded2b
+
+@ 0 6 0 09046396cd2535201641f0b2b0e0a757
++         `#inner` ve `#outer`, delik ile kenar arasındaki uzaklığın oranlarıdır.
++     entry #rank   sıra, merkezde `0`'dan başlar
++     entry #inner   iç kenar, kullanılabilir yarıçapın oranı olarak
++     entry #outer   dış kenar, kullanılabilir yarıçapın oranı olarak
++     entry #sectors   sıranın sektörleri, çizim sırasıyla
++   entry .Fit   revizyonlar boyunca yerinde kalan her şey: `#bands` ve grafın `#edges`'i
+
+@ 0 6 0 0ed33bd77255407d09bdb77b37b8a137
++         Tamamlanma burada değildir; her çizimde düğümlerden okunur.
++     entry #bands   bantlar, en içteki önce
++     entry #edges   uyumun yerleştirildiği grafın kenarları ya da elle yapılmış bir uyumda `Unset`
++         Aynı düğümlerden (düğüm türünün `Discernible`'ına göre), her biri aynı boyutta, ve aynı
++         kenarlardan oluşan bir `Dag`, yeniden yerleştirilmeden uyumdan çizilir.
++   entry .Style   bir halka grafiğin bileşenleri: her sektörün tamamlanmış kısmı ve kalanı, ve derz
+
+% 0 1 0 1a7ac1784f365e9107292157aa64fc61
+
+% 0 1 0 157ee698e2ccbd390c3b99bb4308eac3
+
+% 2 1 0 16f9f7802c3d66371dc8d8e3d4efa95a
+
+% 1 1 0 1e073357278870391c71cb3312374a26
+
+% 1 1 0 1c49b7c17c509615000360d94ef46e31
+
+% 1 1 0 01d546f95e09c7b61325c03bc7a877aa
+
+% 1 1 0 089c3e499d73453c177744047b2b80b6
+
+@ 0 8 0 19346fa8602838af110a9cd6dfcf68cc
++   entry .linearCalibration   doğrusal konumlar, dışarıya doğru tam kademe adımlarına doldurulmuş: varsayılanla aynı
++   entry .logarithmicCalibration   tam onluklar üzerinde logaritmik konumlar; aralığın sıfıra ya da altına ulaştığı yerde doğrusal
++   entry .adaptiveCalibration   aralığın oranı bin ya da daha fazlaysa logaritmik, aksi hâlde doğrusal
++   entry .exponentialCalibration   doğrusal bir ölçeğin aralığı üzerinde varsayılan eğrilik `3.0` ile üstel konumlar
++       Diğerleri gibi `calibrations` paketinden adıyla içe aktarılır:
++       `import calibrations.exponentialCalibration`; `Calibration[Double]
++       (Calibration.Policy.Exponential(2.0))` başka bir eğrilikle bir tane oluşturur.
++   entry .tightCalibration   tam olarak verinin kapsamı üzerinde, dolgusuz doğrusal konumlar

@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 1 0 006173f8ebe7587a0c6b0fcf35c482c4
++     and rejects, at compiletime for a literal, the constructs an automaton cannot express
+
+@ 0 1 0 014dfe780de3971a00f643bdf7802c7a
++     backreference or a lookaround is rejected at compiletime rather than at its first use.
+
+@ 0 1 0 0679281802436c3616819d925b1ae6ba
++       those constructs at compiletime and is linear in the input, and additionally offers
+
+@ 0 1 0 1e19497647158a851dee3b910720bc18
++       parse. For a pattern known as the code is written, `r"…"` checks it at compiletime
+
+@ 0 2 0 00d192553aab5d591b0c322247b3143d
++       of variables. The `r"…"` macro then checks the whole with `java.util.regex.Pattern`, and
++       reports any further rejection as `InvalidPattern`; `parse` itself makes no such check.

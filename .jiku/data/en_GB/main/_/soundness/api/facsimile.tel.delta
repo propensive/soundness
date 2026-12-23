@@ -1,13 +1,4 @@
 jiku 2 language
 
-@ 0 2 0 1dfb8f519d8820b701632bcd324d45ae
-+   entry #spring   a stream's decoded bytes as a re-materialisable `Stream.Source` of chunks
-+       Where `#payload` materialises a stream whole, `spring` returns a `Stream.Source[Data]` whose
-
-% 0 9 0 086733e5be223240173b6e16531ed8cd
-
-@ 0 1 0 149a969892133739042f7f6abe79d8d2
-+         the tree as a `List[Pdf.Bookmark]`, fully materialised, so it is a pure value which
-
-@ 27 1 0 1f171c746bd46bf21449a3791690defb
-+         normalised: `Quarter` is 90, `Half` 180, `ThreeQuarters` 270, and any value which is
+@ 0 1 0 10ac2572de09d01203178d78711652a1
++     - `facsimile.media` — `detectables.pdfDetectable`, which recognises a PDF by the `%PDF-`

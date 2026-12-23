@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 123b38d0a9dae5130f964683fa247d13
++     - `pneumatic.media` – `detectables.gzipDetectable` i `detectables.xzDetectable`, które
++       rozpoznają strumień gzip lub XZ po bajtach, od których się zaczyna.
+
+% 0 1 0 013d97f764393dd81d3b147f41e5d171

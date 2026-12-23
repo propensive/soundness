@@ -1,24 +1,32 @@
 jiku 2 language
 
-@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
-+   refer contextual.Insertable
-+   entry .insertable   任何 `Insertable` 类型的 `Substitution`，标注为 `"x"`，位于隐式作用域中
-+       对于 `Insertable` 的 `value`，它给出 `Substitution[value.Operand, value, "x"]`，通过 `Insertable#embed` 嵌入，因此请求替换的插值器无需自己的实例就能为每个可插入类型找到一个。
-+   entry #embed   把替换的值转换为插值器的输入类型
+@ 0 28 0 01a0cfd658a512700ed308fb9e889461
++   entry .apply   `interpolation` 的宏实现：为字面量构建 `Interpolation`
++       不直接调用：`interpolation[topic](context)` 会拼接它。
++       它读取 `StringContext` 的各部分，在源文件中找到每个部分的起点和终点，并把两者编码为新 `Interpolation` 上的元组类型。
++   entry .decodeParts   在宏内部，`Transport` 类型所编码的字面量各部分，按源码顺序排列
++       `Interpolation.decodeParts[parts]` 需要一个 `Quotes` 和一个 `Lucid[parts]`，并把类型层面的元组反转回源码顺序。
++       不是字符串字面量类型的元组元素会中止展开。
++   entry .decodeOrigins   在宏内部，`Origins` 类型所编码的每个字面量部分的源码 `(start, end)`
++       `Interpolation.decodeOrigins[origins]` 按源码顺序返回这些对；无法读取的元素解码为 `(0, 0)`，即来源未知的标记。
++   entry .literalOrigins   `StringContext` 树中每个字符串字面量的源码 `(start, end)`
++       `Interpolation.literalOrigins(context, count)` 从字面量的树中读取其每个部分的位置。
++       如果找到的数量与预期数量不同，每个部分都为 `(0, 0)`，使错误落在整个表达式上，而不是落在错误的字符上。
++   entry .sourcePosition   解析器在字面量组装文本中的偏移量所对应的源文件位置
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)` 接受插值器的解析器在“组装后”输入中报告的偏移量——即各部分连接起来、
++       每个空位以 `substitutionWidth` 个字符代替后的文本——并返回出错字符在源文件中的 `Position`，
++       长度至少为一个字符，供 `halt` 据以报告。
++       对于在源码中比在值中更长的转义（`$$` 和 `\uHHHH`）会作出补偿。
++       落在空位中、或落在来源未知的部分中的偏移量，给出整个表达式的位置。
++   entry .buildMapping   把字面量部分的值中每个字符的索引映射到其在源文本中的索引
++       `Interpolation.buildMapping(source, value)` 考虑了 `$$`（两个源字符对应一个 `$`）和 `\uHHHH`（六个对应一个）；
++       小于零的索引映射为 `0`，超出末尾的索引映射为最后一个位置。
 
-@ 0 1 0 1660a165dea865fb196847847ee5afa9
-+ entry .Insertable   把值嵌入为目标为 `Form` 的插值器的 `Operand` 的类型类
+@ 0 2 0 1c3fb2153faa0c680b934c335e0244cd
++       生产级的插值器把解析放在宏中，使同一个解析器既在编译时服务于字面量，又在运行时服务于动态文本：
 
-@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
-+       `T is Insertable by Operand in Form` 表示 `T` 可以被替换到以 `Form` 为目标的插值器中，并以 `Operand` 的形式进入。
-+       它是 `Insertion` 的类型类风格形式：在被替换类型的伴生对象中放一个实例，`Insertion.insertable` 就会从中派生出相应的 `Substitution`。
-
-% 0 1 0 140cadb1d13167c20ab628acbd5564a3
-
-% 0 1 0 0ef879188d46b86b0a987fea701018dc
-
-@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
-+   entry #embed   把值转换为插值器的操作数类型
-+   entry #contramap   通过一个到本类型的函数，为另一类型提供的嵌入
-+       `insertable.contramap[Int](count => Tag(count.show))` 是一个 `Int is Insertable by Text in Slug`，它先把 `Int` 变成 `Tag` 再嵌入。
-+       结果同时捕获本实例和该函数。
+@ 0 8 0 16d0fd73a106a290131319ccaf03a863
++ entry .Substitution   一种 `Insertion`，还会为解析器提供一个代替空位的标注
++     `Substitution[input, value, label]` 在运行时的行为与 `Insertion[input, value]` 完全相同。
++     在编译时，单例 `Label` 告诉插值器的解析器空位中包含什么，因此解析器可以当作那里写着一个替换类型的代表性词法单元——数字用 `"0"`，字符串用 `""""`——继续处理，并检查带空位的字面量的*形状*，而不是在第一个空位处放弃。
++     在不同空位接受不同内容的地方（URL 的端口接受数字，其路径接受文本），标注就是区分它们的依据。

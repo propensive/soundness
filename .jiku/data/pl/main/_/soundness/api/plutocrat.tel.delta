@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 4 0 0580b036d8277bc6065b160c5a2f7229
++     Biblioteka sprawdza też identyfikatory finansowe: `Isin`, międzynarodowy identyfikator
++     papieru wartościowego, jest walidowany wraz z cyfrą kontrolną w czasie kompilacji przez
++     `isin"…"` lub w czasie wykonania przez `Isin(…)`, a `Luhn` oblicza i sprawdza cyfrę
++     Luhna używaną w numerach kart.
+
+@ 0 3 0 1b5f3a7c7a681c2607d91e64975c22e2
++     `isin"…"` sprawdza literał w czasie kompilacji; `Isin(text)` sprawdza go w czasie
++     wykonania, zgłaszając `Isin.Error`. `Isin` jest inspekcjonowany jako interpolator, który
++     by go wytworzył, `isin"US0378331005"`.
+
+@ 0 5 0 015bbc0282b6710e017599ecb46544bf
++       Podatek to kwota główna razy stawka, zaokrąglona do najbliższej jednostki pomocniczej
++       (połówki w górę), więc dwadzieścia procent z 2,94 £, czyli 0,588 £, to 0,59 £. Ceny w
++       jednej walucie się dodaje, odejmuje i neguje, składnik po składniku, oraz dzieli przez
++       `Double` (anonimowy given w obiekcie towarzyszącym). Cena jest wyświetlana jako jej kwota
++       `#inclusive`, w `Currency.Style` z zasięgu; dla kwoty bez podatku albo samego podatku
++       wyświetla się `#principal` lub `#tax`.

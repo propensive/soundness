@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
++   baseline  13 file usano collezioni ordinate della libreria standard (2026-12-21, quando il criterio ha smesso di contare la TreeMap del compilatore, un trasformatore di alberi che otto file nominano e che nessuna nostra collezione potrebbe sostituire; 21 con quelli il 2026-12-21, 19 il 2026-12-15, quando il criterio ha assegnato TrieMap a core-9; con essa, 22 il 2026-12-15, 32 il 2026-12-06, 31 il 2026-10-21, 32 il 2026-09-25, 16 il 2026-08-01). Dei 13, cinque hanno bisogno della chiave più vicina o di un intervallo di chiavi, uno della voce più vecchia, e gli altri solo delle loro chiavi in ordine
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
++   baseline  Sequence è un alias opaco di scala.collection.immutable.Vector; 153 file fuori da proscenium usano ArrayBuffer, ListBuffer, ArrayList o VectorBuilder, e 34 nominano Vector (2026-12-15)
++   criterion  Sequence è un vettore relaxed-radix proprio di proscenium, con una forma mutabile esclusiva congelata in tempo costante; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l conta solo file di confine
+
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
++   baseline  27 file usano una coda, una deque, una coda con priorità, un set di bit, una LongMap, o una mappa debole o indicizzata per identità della libreria standard o di Java (2026-12-15)
++   criterion  proscenium fornisce ciascuna di esse; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l conta solo file di confine
+
+@ 0 2 0 0e07350b9c0fecd11b954dcdfaf8d93f
++   baseline  i benchmark di proscenium coprono Map e Set rispetto a quelli della libreria standard; List, Chain, Sequence, Ledger e le collezioni mutabili non ne hanno (2026-12-15)
++   criterion  ogni collezione di proscenium ha un benchmark di ciascuna operazione su cui contano i suoi utenti rispetto alla collezione della libreria standard o di Java che sostituisce, registrato a ogni commit, e nessuna è più lenta oltre il rumore dell'esecuzione

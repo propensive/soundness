@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 05a6dc26fc01916a079b6edc622293fd
++ The placement engine decyduje, gdzie trafia każdy fragment tekstu. Przyjmuje każdą etykietę z jej
++ zmierzonym rozmiarem, punktem, który opisuje, i stronami, po których może leżeć, razem ze
++ wszystkim innym na stronie, czego tekst nie może zasłaniać, i znajduje pozycję dla każdej z
++ nich. [Wykresy](charts.md) używają go do swoich etykiet. Mapa używałaby go do nazw
++ miejscowości.
+
+@ 0 4 0 1c328a9adc919b591f493b8e11d38926
++ Kod, który buduje obraz, wie, co mówi każda etykieta i co opisuje, ale nie wie, gdzie trafią
++ pozostałe etykiety, więc nie może ich unikać. The engine rozwiązuje to, wykonując kod budujący
++ obraz dwukrotnie. Pierwsze wykonanie opisuje etykiety. Silnik je rozmieszcza. Drugie
++ wykonanie buduje obraz z gotowymi odpowiedziami.

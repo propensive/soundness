@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 00868971a7e1333a1cae782cd8c65405
++       Il `Ranking` nell'ambito decide i livelli: per impostazione predefinita un nodo si trova un
++       livello sotto la sua dipendenza più profonda, per cui tutti i nodi che non dipendono da
++       nulla condividono la prima riga; `import rankings.balancedRanking` porta ogni nodo che ha
++       dipendenti giù fino al livello sopra il suo dipendente meno profondo, il che accorcia un arco
++       lungo da una sorgente che alimenta solo qualcosa di profondo. Le righe rese di un dato grafo
++       dipendono quindi dal ranking e dalla minimizzazione degli incroci, per cui un'aspettativa
++       memorizzata deve essere rigenerata quando uno dei due cambia. Viene reso tramite il
++       `LaneDagDiagram.Style` nell'ambito, come `LaneDagDiagram`, ed è `Printable` con un
++       `LaneDagDiagram.Style[Text]` e un nodo `Showable`, con ogni nodo mostrato come `● node`.

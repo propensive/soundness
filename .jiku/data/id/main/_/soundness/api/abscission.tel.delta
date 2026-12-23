@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 27 0 0246d321a74a9f3d01117ffcf7713463
++   entry #options   opsi kompiler yang dipakai untuk mengompilasi kelas-kelas itu, di luar opsi milik Soundness sendiri
++       Kompilasi ulang berjalan dengan satu himpunan opsi untuk seluruh classpath: opsi yang
++       dipakai untuk mengompilasi Soundness sendiri, yang sudah terpasang, diikuti oleh opsi-opsi
++       ini. Apakah sebuah unit telah diperiksa capture-nya dibaca dari TASTy-nya, dan tidak perlu
++       dinyatakan.
++   entry #keep   pola-pola kelas yang dipertahankan utuh, yang dicapai oleh refleksi
++       Kelas yang cocok diperlakukan sebagai telah diinstansiasi, dan setiap anggotanya
++       dipertahankan, beserta semua yang dicapai anggota-anggota itu. Inilah yang dibutuhkan kelas
++       yang ditemukan berdasarkan nama saat waktu eksekusi: kelas yang dimuat dengan
++       `Class.forName` yang argumennya bukan literal, atau yang dibaca sebagai sumber daya.
++   entry #pin   pola-pola kelas tingkat teratas yang unit-unitnya disalin apa adanya
++       Unit yang cocok tidak dikompilasi ulang. Kelas-kelasnya disalin utuh, dan segala sesuatu
++       yang disebut bytecode-nya di dalam kelas-kelas yang dikompilasi ulang dipertahankan. Inilah
++       jalan memutar bagi unit yang dianalisis secara keliru, dan inilah yang dilakukan penyusut
++       atas inisiatifnya sendiri terhadap unit yang tidak dapat dikompilasi ulang.
++   entry #services   apakah setiap implementasi yang disebut oleh berkas `META-INF/services` merupakan titik masuk
++       `true` kecuali diubah. Berkas-berkas itu digabungkan di seluruh classpath dan ditulis
++       dengan implementasi-implementasi yang dipertahankan; dengan `false`, sebuah implementasi
++       hanya dipertahankan jika ada hal lain yang mencapainya.
++   entry #fine   apakah pustaka tanpa TASTy diambil satu kelas demi satu kelas
++       Pustaka Scala selalu diambil satu kelas demi satu kelas. Pustaka tanpa TASTy, dari Java
++       atau Kotlin, diambil utuh begitu satu kelasnya dicapai, karena pustaka semacam itu mungkin
++       memuat kelas-kelasnya sendiri berdasarkan nama; dengan `fine`, pustaka itu juga diambil
++       satu kelas demi satu kelas.
++   entry #apply   menulis dunia tertutup sebuah classpath ke sebuah direktori, dan melaporkan apa yang dilakukan
++       Memunculkan `Shrink.Error` dengan alasan `Unsound` jika apa pun yang dipertahankan merujuk
++       sesuatu yang dikeluarkan, atau jika sebuah unit tidak dapat dikompilasi ulang maupun
++       disematkan, dan dengan alasan `Failed` jika penyusut itu sendiri gagal. Titik masuk yang
++       bukan kelas dari classpath adalah sebuah masalah, bukan hasil yang kosong.
++   entry .Report   apa yang dilakukan penyusutan sebuah classpath, dalam angka

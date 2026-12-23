@@ -1,32 +1,34 @@
 jiku 2 release
 
-@ 0 2 0 1d6b686940a30fc40789288b521a9311
-+       `System.nanoTime`; timezone rules come from the release of the IANA database which is
-+       among its resources, read by `Tzdb`, and not from the platform.
+@ 0 1 0 0bbff85f9d9e2b071cab9a059c65ef07
++     `Month.monthOfYear`), and `Monthstamp - 15` is the `Date`, validated at compiletime by the
 
-@ 0 4 0 1ae4d2a6c908fefa1ab049ab92b3c5ac
-+     `tz"Europe/London"` is a `Timezone` whose name the compiler has confirmed is a zone of the
-+     tz database, so a misspelled zone is a compile error, _`Europe/Lundon` is not a valid
-+     timezone identifier_. It expands to code which constructs the zone's rules, so nothing is
-+     read or parsed at run time, and a program carries only the zones it names. The
-+     interpolator takes no `$`-substitutions; a name only known at run time is
-+     `Timezone(name)` or `text.as[Timezone]`, raising `Timezone.Error`.
+@ 0 1 0 06ce9f34ce173b8f19164160524e9097
++     calendar when none is. A date built from values computed at runtime goes through the
 
-@ 0 1 0 01521f63d855e1bb1e4e93162475e655
-+     (`25:00` fails), and the zone as an offset from UT. Fractional seconds are kept to the
+@ 0 1 0 07d153b27ee3799803abc87cd4dc9626
++     Nearly everything is exported to the `soundness` umbrella, and every choice package here merges
+
+@ 1 0 0 1c540ce6acea345e12ef726a7451d4a9
++     `Vernacular`, `TimeUnit`, `Enumerated`, `MonthRadix` and the marker `Second` are not exported.
+
+@ 0 1 0 0b2cbedf804faf031eb40312268ca4fe
++     year or day computed at runtime halts the expansion with a message naming it, and such a
+
+@ 0 2 0 0411f50250a08b55109f00fb52f7dd86
++     read or parsed at runtime, and a program carries only the zones it names. The
++     interpolator takes no `$`-substitutions; a name only known at runtime is
+
+@ 0 1 0 104455c26e5defd7002a1a5fbaa4e7d2
++     runtime, raising `Timespan.Error`.
+
+@ 0 1 0 1fb607a6ebc29396027f96413188653b
++       As declared it shows no seconds either: its `seconds` is `false`, the same as
 
 @ 1 0 0 0283863502ed02940996678bd01382a4
 +       import languages.en
 
-@ 0 3 0 05481e8a7eefdfe41ea468329fc2a286
-+   entry .tzInterpolator   the macro behind `tz"…"`: a `Timezone` whose name the tz database has
-+       Rejects a literal with substitutions, and a name which is neither an offset nor in the
-+       compiler's own copy of the database, as _`name` is not a valid timezone identifier_.
-+       Its expansion constructs the `Tzdb.Zone` it found.
-
-@ 0 2 0 1aa020678f57cd621aaabf09a12f589d
-+       proleptic Gregorian calendar, and a moment on the later side of a fall-back overlap is
-+       marked `Occurrence.Second`, so that it grounds back to this instant.
+@ 1 1 0 0368fc0d82c9538a0f61f3582849dd88
 
 @ 1 0 0 0a2e393b2a5a24e112041100b6dc166e
 +     entry .Endianness   the order of a date's fields: `BigEndian`, `LittleEndian` or `MiddleEndian`
@@ -38,8 +40,25 @@ jiku 2 release
 
 @ 0 6 0 186b23b5fc81ac2f01ea752c6cc9e7a3
 
+@ 0 1 0 1484cf9ac0192c2c081864774ef9c95b
++       compiletime `-` operator.
+
+@ 0 1 0 05269b0c59e9ba3d154554575d172aea
++       `gapPolicies.pushBackwardGapPolicy` takes the new offset, and
+
+@ 0 1 0 01238c3205f7155914eb931584b402e0
++   entry .MonthstampSubtraction   the inline `-` which turns `monthstamp - day` into a `Date`, checked at compiletime
+
+@ 0 1 0 09f2dba58525b7b6184c82ebabe1ed89
++       Needs the point's `Comparable` and `Discernible`. Overlapping periods merge into
+
+@ 0 1 0 0c3b88b95318d39605df8d2ab0a7185f
++       apply to it. A monthly recurrence from the 31st drifts
+
 @ 7 0 0 1ce3630aa63f6ca71fb5f5913bb56eba
 +       import languages.en
+
+@ 1 1 0 05c388311963996a11e04c2b792d6a82
 
 @ 2 0 0 0e03b65a915a337d0d32a4c428cc31ae
 +   entry .Frequency   the cadence of an `Rrule`: `Secondly` to `Yearly`
@@ -52,188 +71,25 @@ jiku 2 release
 
 @ 0 7 0 0a0ee4f1bc46747003d4b6c998c08805
 
-@ 0 3 0 0c73a00b8373b8871a6ae0820f02fe43
-+       `Timestamp#instant` read. A name is always checked: by the `tz"…"` interpolator while
-+       the code compiles, and by `Timezone(name)` or `text.as[Timezone]` at runtime, raising
-+       `Timezone.Error` for a name the database does not have. A fixed offset from UT, written
-+       as `Z`, `+01:00`, `-0330` or `UTC+2`, is a name too.
+@ 0 1 0 16f23a1b0497e8f003f2262ed2d3603b
++       backs the `dur"…"` interpolator at compiletime.
 
-@ 0 2 0 04c5e5668bec0a820e1dbdb95271701e
-+       The zone's rules are its `#zone`, a `Tzdb.Zone` from the release of the tz database
-+       which is part of the library, and not from the platform, so they are the same on the
-+       JVM, under Scala.js and in a Wasm component. A `tz"…"` literal expands to code which
-+       constructs its zone, and so reads and parses nothing as the program runs; a name looked
-+       up at runtime is found in the `Tzdb.Database` in scope. Two time zones of one name are
-+       equal.
-
-@ 0 2 0 179267d97ee5d43d132c6a8b0bdbd16d
-+   entry .apply   `Timezone(name)`: a zone by name; `Timezone(zone)`: a time zone of a `Tzdb.Zone`
-+       By name, the zone is looked up in the `Tzdb.Database` in scope, which is the bundled
-+       release unless another is given; it needs a `Tactic[Timezone.Error]`, and is the same
-+       as `name.as[Timezone]`. Of a `Tzdb.Zone`, whether written in code or read from other
-+       data, it cannot fail.
-
-@ 0 4 0 17b327828106d47a1c287d33237ca66c
-+       is the platform's own, such as `Europe/London`, and its rules are those the
-+       `Tzdb.Database` in scope has under that name. Where the database does not have it, as
-+       the bundled one has nothing under Scala.js, the zone is the platform's present offset
-+       from UT, fixed, under the platform's name.
-+   entry .unsafeFrom   a fixed offset by its name, unchecked; for the `tz"…"` and `ts"…"` macros
-+       Takes the `Unsafe` capability. The macros have already checked at expansion that the
-+       name is that of an offset, so the generated code re-checks nothing; ordinary code uses
-+       `.apply`.
-+   entry .unsafeEmbedded   a zone by its name and the code which constructs it; for the `tz"…"` macro
-+       Takes the `Unsafe` capability, which asserts that the zone is the one the database has
-+       under that name. The zone is constructed when it is first asked anything, and once for
-+       every literal of its name.
-+   entry .inspectable   `timezone.inspect`: the definition of its zone, in the tz database's notation
-+       The same text as `timezone.zone.inspect`; see `Tzdb.Zone.inspectable`.
-+   entry .discernible   two time zones are equal when their names are
-
-@ 0 1 0 195874cad162bdf01f4ff6fa3ce18056
-+       Reads a fixed offset, or finds the name in the `Tzdb.Database` in scope; needs a
-+       `Tactic[Timezone.Error]`.
+@ 0 1 0 08a59290dcc259a208705874370cf4fc
++       post-transition offset under `gapPolicies.pushBackwardGapPolicy`, or rejected under
 
 @ 1 0 0 067f7a583b4af8b61d061325722ed85e
 +   entry #zone   the zone's specification, a `Tzdb.Zone`, worked out when it is first asked for
 
-@ 0 1 0 0cdcb376a4fe93d41cfb651490e542d1
-+ entry .Tzdb   the tz database: a zone's specification as a value, what it gives, and a reader of the database's files
+@ 0 1 0 1e63edc3dfb68d8e0e4f89e87b4069f3
 
-@ 0 7 0 0cc62df5c6643931132f12e241618cb8
-+       source files (`europe`, `northamerica`, …) directly, not through a platform API. A
-+       release of them, 2026f at the time of writing, is among the library's resources:
-+       `Tzdb.Database.bundled`.
-
-@ 2 0 0 1b7797cdb898cfae07f632b648b05986
+@ 2 0 0 1925cdad785671530dbc76f7ac6fcb42
 +       A `Tzdb.Zone` is one zone's specification, as ordinary values: `Era`s of a standard
 +       offset and an abbreviation format, each following a list of `Rule`s. It can be found in
 +       a `Database`, or written in code with no file at all:
 +
 
-@ 0 2 0 045ffb174afbe1ac09facced94daf747
-+       import Tzdb.*
+@ 0 4 0 1a8ea1a15bdf5ec4009e65e873d73d10
 
-@ 0 3 0 05ba90b58035dce71be6a10d85dda562
-+       val forward = Rule(1601, Forever, Mar, Day.Last(Sun), 7200, save = 3600, daylight = true)
-+       val back = Rule(1601, Forever, Oct, Day.After(Sun, 25), 10800)
-+
-+       val illyria = Zone
-+         ( t"Illyria/Orsino",
-+           List(Era(4520, t"LMT", until = Until(1601)), Era(3600, t"IT/IST", List(forward, back))) )
-+
-+       illyria.at(1721044800L)   // State(7200, true, t"IST")
-+       Timezone(illyria)         // a time zone with these rules
-
-@ 0 3 0 1110e36852589d7e0fe5dda421beec93
-+       Every offset and time of day is in seconds, and every instant is in seconds since the
-+       start of 1970 in UT. The calculation follows the database's own compiler, `zic`, and is
-+       tested against it for every transition of every zone of the release from 1800 to 2100.
-
-@ 0 1 0 12beeadc4dddf9590209432e29d70e2c
-+   entry .Reckoning   how a time of day in the database is reckoned: `Wall`, `Standard` or `Universal`
-+       By the clock on the wall, daylight saving time included, as the database's `2:00`; by
-+       the zone's standard time, `2:00s`; or by UT, `2:00u`.
-+   entry .Day   the day of a month a rule takes effect on, or an era ends on
-+       An enum of the database's `ON` forms: `Exact(day)` for `15`; `Last(weekday)` for
-+       `lastSun`; `After(weekday, day)` for `Sun>=8`, the first Sunday on or after the 8th;
-+       and `Before(weekday, day)` for `Sun<=25`, the last Sunday on or before the 25th. The
-+       last two may fall in the month after, or before.
-+   entry .Forever   the last year of a rule which has no last year: the database's `max`
-+   entry .Rule   one line of a rule set: when the clocks change in each year, and by how much
-+     entry #from   the first year the rule applies in
-+     entry #to   the last year, or `Tzdb.Forever`
-+     entry #month   the month of the change
-+     entry #day   the day of the change, as a `Tzdb.Day`
-+     entry #time   the time of day of the change, in seconds after midnight, which may be more than a day's worth
-+     entry #reckoning   how `time` is reckoned; `Wall` unless given
-+     entry #save   the seconds the clocks are put ahead of standard time; 0 unless given
-+     entry #daylight   whether the time is daylight saving time; false unless given
-+     entry #letters   the variable part of the abbreviation, which replaces `%s` in an era's format
-+   entry .Until   when an era ends: the first moment which is not part of it
-+     entry #year   the year
-+     entry #month   the month; January unless given
-+     entry #day   the day, as a `Tzdb.Day`; the 1st unless given
-+     entry #time   the time of day, in seconds after midnight; 0 unless given
-+     entry #reckoning   how `time` is reckoned; `Wall` unless given
-+   entry .Era   a stretch of a zone's history: its standard offset, its rules, and its abbreviation
-
-@ 0 68 0 0c309979210b027009b60a166cdbb466
-+         Standard time is `offset` seconds ahead of UT. The clocks follow `rules` or, if there
-+         are none, stay `save` seconds ahead of standard time. The abbreviation is made from
-+         `format`: `%s` is a rule's letters, `%z` the offset in figures, and of `GMT/BST` the
-+         first is for standard time and the second for daylight saving time. The last era of
-+         a zone has no `until`.
-+     entry #offset   standard time's seconds ahead of UT; negative west of Greenwich
-+     entry #format   the format of the abbreviation
-+     entry #rules   the rules the clocks follow; none unless given
-+     entry #save   with no rules, the seconds the clocks stay ahead of standard time
-+     entry #daylight   with no rules, whether the time is daylight saving time
-+     entry #until   when the era ends, or `Unset` for the last
-+   entry .State   what holds in a zone at some time: its offset, whether it is daylight saving time, and its name
-+     entry #offset   how far the clocks are ahead of UT, in seconds
-+     entry #daylight   whether daylight saving time is in force
-+     entry #abbreviation   what the time is called, such as `BST`
-+   entry .Transition   an instant, and what holds in a zone from then on
-+     entry #instant   the instant, in seconds since the start of 1970 in UT
-+     entry #state   the `Tzdb.State` from that instant
-+   entry .Resolution   what a time on the clock stands for in a zone: one instant, none, or two
-+       An enum: `Unique(offset)`; `Gap(before, after)` for a time skipped as the clocks went
-+       forward; and `Overlap(before, after)` for one which happened twice as they went back,
-+       each with the offset before the change and the offset after it.
-+   entry .Zone   the specification of one time zone: its name, and its eras, the earliest first
-+     entry .inspectable   `zone.inspect`: the zone's definition, in the tz database's own notation
-+         `Rule` lines for each set of rules its eras follow, and then a `Zone` line with its
-+         continuation lines, which `Tzdb.Database.zone(name, source)` reads back as an equal
-+         zone. The sets are named `A`, `B`, … in the order they are first used, since a zone
-+         does not keep the names the database gives them.
-+
-+         ```scala
-+         tz"+05:30".inspect   // t"Zone +05:30 5:30 - +05:30"
-+         ```
-+     entry #name   the zone's name
-+     entry #eras   the zone's eras, the earliest first
-+     entry #at   `zone.at(instant)`: the `Tzdb.State` which holds at an instant
-+     entry #resolve   `zone.resolve(local)`: what a time on the clock stands for, as a `Tzdb.Resolution`
-+         `local` is the time on the clock, in seconds since the start of 1970, counted as
-+         though the clock showed UT.
-+     entry #transitions   `zone.transitions(from, until)`: the state before `from`, and each transition before `until`
-+   entry .Database   the time zones of a release: each zone by its name, and each other name which stands for one
-+     entry .files   the files of a release which define its zones and links: `africa` … `backward`
-+     entry .bundled   the release the library was built with, read from the platform's resources
-+         A platform which keeps no resources, as Scala.js does not, has a database of no zones
-+         here; `tz"…"` literals need none, and `.embedded` supplies one.
-+     entry .default   the `Tzdb.Database` in scope when none is given: `.bundled`
-+     entry .embedded   every zone of the release, made part of the program as it compiles
-+         For a platform without resources, where a zone must be found by a name known only at
-+         runtime: `given Tzdb.Database = Tzdb.Database.embedded`. It is about 155 kB of text
-+         in the program, parsed when the database is first used.
-+     entry .unsafeRead   a database from a release's own lines, unchecked; for `.embedded`
-+     entry .zone   `Tzdb.Database.zone(name, source)`: a zone from lines which define it, as `inspect` writes them
-+         Needs a `Tactic[Tzdb.Error]`.
-+     entry .parse   `Tzdb.Database.parse(sources)`: a database from the text of a release's files
-+         Comments after `#` are dropped; a `Rule` or `Link` line is read alone, and a `Zone`
-+         line with the continuation lines beneath it. Needs a `Tactic[Tzdb.Error]`, raised
-+         for any line the format does not permit. The database has no `version`.
-+     entry #version   the release, such as `2026f`, or `Unset` if it is not known
-+     entry #zones   each zone, by its name
-+     entry #links   each other name, by the name it stands for
-+     entry #canonical   `database.canonical(name)`: the name of the zone a name stands for, or `Unset`
-+     entry #zone   `database.zone(name)`: the zone a name stands for, under that name, or `Unset`
-
-@ 0 1 0 0f473558e80619f8114dca8ef6f3da69
-+         row  `UnexpectedRule`  2  _unexpected rule_  a `Rule` line with the wrong fields
-
-@ 0 2 0 1429572ec7f47d5b06f96780204bebff
-+         row  `BadName(name)`  7  _the name `name` is not valid_  a name the source does not define
-+         row  `NoTzdbFile(name)`  8  _the zonefile `name` could not be found on the classpath_
-+         row  `BadNumber(text)`  9  _`text` is not a number_  a year, or a part of a time
-+         row  `UnknownRules(name)`  10  _no rules are called `name`_  a `Zone` line naming a rule set which no `Rule` defines
-
-@ 0 1 0 090d2a991e01f2601b0cde9119889b81
-+     entry .Reason   why a line failed, numbered 1 to 10
-
-@ 0 7 0 1204ea30041d05f2055e2d769bf9c425
-
-@ 0 1 0 087373426c4292af18892c98c7ac8afa
-+       one with an ordinal for a recurrence rule, and `Tzdb.Day` uses them in the tz
+@ 0 2 0 14b4d24bebfc1c2b12298ee77e1eb4cb
++       aviation.Vernacular.english.relativeTimespan(Timespan(minutes = -8))   // 8 minutes ago
++       aviation.Vernacular.english.rrule(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byMonthDay = List(-1)))

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1ca76e91159a5ab404c5c6cbc9908194
++ 当 `Duct.simd` 的 lambda 不是由输入中同一位置的元素
++ 给出输出的每个元素时，由 Phalanx 的 `Duct.simd` 宏在编译时抛出。

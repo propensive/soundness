@@ -1,81 +1,14 @@
 jiku 2 language
 
-@ 0 8 0 06df1ac10a1ff9001204cb1e54e3e00d
-+     다이제스트 외에도 이 라이브러리는 공유되는 **암호 허가 어휘**(`Concession`,
-+     `Permit`, `Permit.Processing`, `cryptoPermits` 패키지)를 담고 있습니다. enigmatic(암호,
-+     HMAC, 서명)과 telekinesis(TLS)도 이것으로 제한하므로, `cryptoPermits.permitDisallowedCrypto`
-+     같은 임포트 하나가 약한 해시와 약한 암호를 똑같이 다룹니다. 또한 enigmatic의 서명
-+     암호가 구현하는 `Signing` 인터페이스, enigmatic의 `hmac[Sha2[256]](key)`가 쓰는 JCE
-+     이름인 `Hash#hmacName`, 64비트 값에 대한 Feistel 네트워크인 `Feistel`, 그리고
-+     `multihash` 컴포넌트에는 multiformats 명세의 자기 기술적 `Multihash` 봉투와 각
-+     알고리즘을 등록된 코드에 대응시키는 `Multicodec`이 있습니다.
+@ 0 3 0 1a95e1e12abcd45c1d60339ce8c15fed
++     `HashWeakness`를 뺀 모든 것이 `soundness` 우산 패키지로 내보내지며, `providers`와 `cryptoPermits` 선택
++     패키지는 우산 패키지의 같은 이름 패키지와 병합되므로, 사용자는 `import soundness.*`를
++     쓰고 나서 프로바이더와 필요한 허가를 이름으로 임포트합니다.
 
-@ 0 6 0 0480b49332d729a70895b63b291546a6
+@ 0 6 0 0223c73505dc337405d6348bde4d64ea
 +       `Permit[concession]`은 `digest`, `checksum`, enigmatic의 `hmac`, `encrypt`, `sign`, 그리고
 +       telekinesis의 TLS 설정이 NIST SP 800-131A가 사용 중단 또는 사용 불가로 분류한 것을
 +       쓰기 전에 요구하는 케이퍼빌리티입니다. `digest[Md5]`에는 `Permit[Concession.Md5]`가,
 +       `digest[Crc32]`에는 `Permit[Concession.NonCryptographic]`이 필요합니다. 소거되므로
 +       런타임에 비용이 없으며, 컴파일 타임의 관문입니다. `Permit`은 `Permit.Processing`이기도
 +       하므로 검증과 복호화도 허용합니다.
-
-% 0 1 0 018590edee33b75406df6b5390ad9fc1
-
-@ 0 8 0 16b4ca942ad8d3270e29d230f402e46e
-+   entry .Processing   이미 보호된 데이터를 약한 알고리즘으로 *처리*해도 된다는 소거된 증거
-+     detail
-+         NIST SP 800-131A는 보호를 *적용*하는 것(암호화, 서명, 해시)과 이미 보호된 데이터를
-+         *처리*하는 것(복호화, 검증)을 구별하며, 후자를 더 오래 허용합니다("legacy use").
-+         `Permit.Processing[concession]`은 처리만 허용하고, `Permit`은 이것을 확장하여 둘 다
-+         허용합니다. `cryptoPermits.permitLegacyCrypto`는 순수하게 처리만 허용하는 유일한 허가로,
-+         Triple-DES와 DSA를 위한 것이며 enigmatic의 `decrypt`와 `verify`가 사용합니다.
-+         gastronomy 자체의 연산은 모두 보호를 적용하므로 완전한 `Permit`이 필요합니다.
-
-@ 0 6 0 13e6f9fc1b19077b1b855a0a6b44e0d0
-+         허가가 없으면 컴파일 오류는 _this operation uses an algorithm whose status is
-+         "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
-+         process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_입니다.
-+     refer gastronomy.Permit
-+     refer gastronomy.cryptoPermits
-+     entry .acceptable   항상 스코프에 있는 `Permit.Processing[Concession.Acceptable]`
-
-@ 0 6 0 07cc46e3af292f84074db29eed6044cd
-+       양보는 프로그램이 허가를 임포트하여 받아들이는 특정한 한 가지를 가리킵니다. 깨진 해시,
-+       약한 암호, 짧은 키, 인증되지 않은 모드, 또는 관대한 TLS 설정입니다. 마커는 멤버가 없는
-+       봉인된 트레이트로, `Permit`과 `Permit.Processing`의 타입 인자로만 쓰입니다. 모두 가장
-+       낮은 계층의 암호 라이브러리인 여기에 있으므로, gastronomy의 해시, enigmatic의 암호,
-+       telekinesis의 TLS가 하나의 어휘와 하나의 `cryptoPermits` 임포트 집합을 공유합니다.
-+       `HashWeakness`는 각 해시 알고리즘을 그 양보에 대응시킵니다.
-
-@ 0 7 0 0c9824880dfc588916b7452104ef43f7
-+       각 given은 세분화된 `Permit`(또는 `Permit.Processing`)의 소거된 교차이며, NIST SP
-+       800-131A의 알고리즘 상태(*deprecated*, *legacy use*, *disallowed*)나 연도를 따라 이름이
-+       붙어 있고, 여기의 해시와 enigmatic 및 telekinesis의 암호와 TLS 설정을 똑같이 다룹니다.
-+       수준은 포함 관계로 중첩됩니다. `permitDisallowedCrypto`는 모든 알고리즘 허가를 포함하고,
-+       각 `permitCryptoThrough<year>`는 이전 연도의 것을 포함합니다. 양보가 계속 눈에 보이도록,
-+       프로그램에 필요한 것을 허용하는 가장 좁은 것을 임포트하십시오:
-
-@ 0 24 0 0062864eae2105f90ac335b644aa4752
-+   entry .permitNonCryptographicHashes   CRC-32, CRC-64, Adler-32 또는 MurmurHash3로 다이제스트 계산
-+       `Permit[Concession.NonCryptographic]`: 위협 모델에 공격자가 없음(손상 감지, 해시 테이블,
-+       블룸 필터)을 진술합니다. 이것은 깨진 해시와는 다른 양보이므로
-+       `permitDisallowedCrypto`에 포함되지 않습니다.
-+   entry .permitDeprecatedCrypto   SHA-1과 Triple-DES: 사용할 수 있지만 과도기적임
-+       `Permit[Concession.TripleDes] & Permit[Concession.Sha1]`: NIST의 "deprecated" 상태입니다.
-+       Git 객체 이름처럼 여전히 SHA-1을 계산해야 하는 프로그램을 위한 임포트입니다.
-+   entry .permitDisallowedCrypto   MD5와 SHA-1을 포함한, 깨졌거나 승인되지 않은 모든 알고리즘, 키 길이, 모드
-+       `Des`, `Rc2`, `Blowfish`, `TripleDes`, `Dsa`, `SmallRsa`, `Ecb`, `Unauthenticated`,
-+       `Md5`, `Sha1`에 대한 `Permit`: NIST의 "disallowed" 상태로, 더 약한 모든 알고리즘 허가를
-+       포괄합니다. `NonCryptographic`이나 TLS 허가는 포함하지 않습니다.
-+   entry .permitLegacyCrypto   Triple-DES나 DSA로 이미 보호된 데이터의 처리: 복호화와 검증만
-+       `Permit.Processing[Concession.TripleDes] & Permit.Processing[Concession.Dsa]`: NIST의
-+       "legacy use"입니다. `Permit`이 아니므로 새로운 암호화나 서명, gastronomy의 다이제스트는
-+       허용하지 않습니다.
-+   entry .permitUnauthenticatedCrypto   인증되지 않은(AEAD가 아닌) 모든 블록 암호 모드. enigmatic용
-+       `Permit[Concession.Unauthenticated]`: enigmatic이 관문을 거는, AEAD 모드를 제외한 모든
-+       블록 암호 모드입니다.
-+   entry .permitLegacyTls   TLS 1.0과 1.1, 작은 임시 DH와 CBC 스위트. telekinesis용
-+       `Tls10`, `Tls11`, `SmallDh`, `CbcCipher`에 대한 `Permit`입니다. JDK에서 이것들을 다시
-+       활성화하면 프로세스 전체에 적용됩니다.
-+   entry .permitUntrustedCertificates   만료되었거나 자체 서명된 상대방 인증서와 호스트 이름 불일치. telekinesis용
-+       `ExpiredCertificate`, `SelfSignedCertificate`, `UnverifiedHostname`에 대한 `Permit`입니다.
-+   entry .permitUncheckedRevocation   인증서 폐기를 확인하지 않고 연결함. telekinesis용

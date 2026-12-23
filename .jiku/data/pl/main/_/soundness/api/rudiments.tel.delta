@@ -1,17 +1,89 @@
 jiku 2 language
 
-@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
-+ entry .Populated   dowód, w typie, że kolekcja jest niepusta
-+     `Populated` to `proscenium.Populated` – strukturalne doprecyzowanie `Any { type Occupied
-+     = true }` – ponownie zadeklarowane tutaj pod nazwą, której używał wcześniejszy kod, i
-+     dostarczane w bibliotece `concordance`. O wartości typu `List[Int] & Populated` wiadomo,
-+     że ma element, więc `head`, `last`, `lead`, `tail` i `reduce` są na niej całkowite.
-+     Dowód wytwarzają konstruktory niepustych literałów w obiektach towarzyszących kolekcji
-+     (`List(1, 2, 3)` go ma; `List()` i `List(xs*)` nie), `occupied` oraz API zwracające coś,
-+     o czym wiadomo, że jest niepuste, takie jak `Text#cut`. Jako strukturalny jest
-+     wymazywany do niczego: `Text & Populated` jest w czasie wykonania nadal `String`.
+@ 0 33 0 10645ffeeb89d1a916e6cb3893f3e252
++     - **Codzienne kombinatory** na dowolnej wartości: `pipe`, `tap`, `also`, `when`, `give`,
++       `twin`, `yet`, `upon` oraz kontekstowe akcesory `state`, `next`, `prior` i `ordinal`,
++       które operacje składania i iterowania przekazują swoim lambdom.
++     - **Operacje na kolekcjach**, napisane raz względem klas typów `Traversable`, `Countable`,
++       `Applicable`, `Segmentable` i pokrewnych, tak że `head`, `last`, `tail`, `keep`, `skip`,
++       `snip`, `before`, `after`, `sort`, `order`, `fuse`, `each`, `indexed`, `seek`, `where`,
++       `total`, `mean` i reszta znaczą to samo na `List`, `Sequence`, `Set`, `Map`, zamrożonej
++       `Array`, `Text` i każdym innym typie z instancją. Same klasy typów znajdują się
++       w `murmuration` (`Traversable`, `Reshapable`, `Mappable`, `Convertible`, …)
++       i `denominative` (`Countable`, `Applicable`, `Definable`, …) i są tu reeksportowane, więc
++       `import rudiments.*` przedstawia jeden interfejs.
++     - **Dowody w typach.** Operacja, która jest bezpieczna tylko dla niektórych danych
++       wejściowych, nie jest czyniona częściową: otrzymuje typ, który żąda dowodu. `head`,
++       `last`, `lead`, `tail` i `reduce` są całkowite na odbiorcy typu `& Populated` (niepusty
++       literał lub wynik `occupied`), a w przeciwnym razie `Optional`; liczba porządkowa, którą
++       `confine`, `pick`, `iterate` lub `Surveyor` sprawdziły względem kolekcji, ma typ
++       `Ordinal in xs.type`, a `xs(i)` z takim indeksem odczytuje sam element, podczas gdy każdy
++       inny indeks odczytuje `Optional`; zamrożona tablica, której długość jest literałem, ma
++       typ `& Sized[n]`, a literał porządkowy poza `n` się nie kompiluje. Koszt `size` lub
++       dostępu pozycyjnego listy wiązanej jest podobnie dowodem – importem
++       `dysasymptotics.linearSize` lub `linearAccess` – a nie cichym przejściem.
++     - **Budowniczowie i skanery** dla gorących pętli parserów i kodeków: `Array.scribe`
++       i `Array.collect` pożyczają `Scribe` (uchwyt zapisu, którego każdy indeks jest
++       udowodniony jako mieszczący się w zakresie), `survey` pożycza `Surveyor` (kursor
++       wyznaczający tempo, którego przebiegi wracają jako oznakowane przedziały), `lattice`
++       adresuje płaszczyznę dwuwymiarową, `pairs`/`triples`/`quads` przechodzą kolekcję
++       grupami, a `Scroll` jest rozszerzalną tablicą bez boxingu.
++     - **Prymitywy współbieżności**: komórki `Atomic` nad operacjami atomowymi JDK, odczytywane
++       jako `cell()`, zapisywane jako `cell() = v` i przeprowadzane przez przejścia za pomocą
++       `ere` i `since`, które kompilują literał lambdy, taki jak `_ + 1`, do intrynsyki JDK;
++       `Mutex`; wartości `Scoped` związane z wątkiem; oraz `Loop`, zatrzymywalna iteracja dla
++       zadania w tle.
++     - **Małe wartości**: `Exit` i `Termination` (to, co zwraca polecenie), `Memory` (liczba
++       bajtów z literałami `kib`/`mib`/`gib`), `Digit` oraz pomocniki czasu kompilacji
++       `typeName`, `reflectClass`, `probe` i `!!`.
 
-@ 0 12 0 041d59261c2f78281c34399b80fa2c72
+% 0 1 0 0a9a9911e7e424b7060d47bb8aa1bb82
+
+@ 0 4 0 07aad7f9cee18bd11b2ff3247bd62f05
++ entry .typeName   `typeName[T]`: nazwa typu, jako tekst, w czasie kompilacji
++     `typeName[List[Int]]` to `t"List[Int]"`, przedstawione przez własną drukarkę kompilatora
++     podczas kompilacji kodu, z usuniętymi adnotacjami sprawdzania przechwytywania. Przydatne
++     w komunikatach i w kodzie ogólnym, który nazywa typ, dla którego go ukonkretniono.
+
+@ 0 6 0 14df3a0b2d2f599a1e87c560bb07b690
++ entry .!!   `!![T]`: wymazana wartość dowolnego typu, dla wymazanego parametru dowodu
++     Zapisywane jako `!![T]`, jest to przywoływacz wymazanych wartości kompilatora: daje `T`,
++     które istnieje tylko w czasie kompilacji i nie ma reprezentacji w czasie wykonania, więc
++     można je przekazać tam, gdzie wymagany jest parametr `erased` tego typu –
++     `lambda(using !![data is Dynamical])` to sposób, w jaki `dynamically` udziela swojego
++     zezwolenia – i nigdzie indziej. Użycie, którego wartość kiedykolwiek zostanie obliczona,
++     jest błędem kompilacji.
+
+@ 0 1 0 0c1e36196b01604d18f4b9c8364691d2
++     `Buffer` też przeszukuje się przez `where` i `seek`.
+
+@ 0 6 0 15d66aeb58030701069109f1ad0a5fba
++ entry .last   ostatni element: sam na odbiorcy `Populated`, w przeciwnym razie `Optional`
++     `xs.last` przechodzi przez instancję `Terminable` odbiorcy, więc każdy kontener odpowiada
++     własnym kosztem: O(1) dla `Sequence` lub tablicy, przejście dla `List` (która w związku
++     z tym wymaga `dysasymptotics.linearSize`) i wymuszenie dla `Chain` (`unboundedSize`).
++     Dostosowuje się jak `head`: element na odbiorcy `Populated`, w przeciwnym razie
++     `Optional`. `Buffer` i `Queue` mają własne `last`, zawsze `Optional`, a `Queue` ma także
++     `head`, swój przód.
+
+@ 0 1 0 0a625249292b4a1802247f1db9316d70
++     Dla `List` lub zamrożonej tablicy jest to kopia i wymaga `dysasymptotics.linearEdit`.
+
+@ 0 6 0 19f7981b091cd6aa01b07d86fd5e2612
++ entry .define   kopia kontenera z ustawioną jedną pozycją lub kluczem: zapisujący bliźniak `at`
++     `xs.define(Sec, 9)` na `Sequence`, `map.define(key, value)` na `Map`, przez instancję
++     `Definable` odbiorcy. Całkowite: liczba porządkowa poza zakresem zwraca kontener bez
++     zmian, a nieobecny klucz definiuje nowy wpis. Na `List` definicja pozycyjna przechodzi
++     listę i wymaga `dysasymptotics.linearAccess`; `Map`, `Ledger` lub zamrożona tablica jest
++     kopiowana i wymaga `dysasymptotics.linearEdit`.
+
+@ 0 3 0 1a7096de4b4a8ab805348250a1ec8016
++ entry .omit   kopia kontenera bez jednego klucza lub jednej pozycji
++     `map.omit(key)` usuwa wpis (nieobecny klucz pozostawia mapę taką, jaka była); zamrożona
++     tablica pomija (`omit`) pozycję. Przez instancję `Omissible` odbiorcy. Wymaga
++     `dysasymptotics.linearEdit`.
+
+@ 0 13 0 0467bf90224ce12400879d1a252140a8
 + entry .sort   elementy w ich własnym porządku, według `Comparable` dla typu elementu i algorytmu w zasięgu
 +     `xs.sort` sortuje odbiorcę `Reshapable.Stable` – `List`, `Sequence`, `Chain`, zamrożoną
 +     tablicę; `Map` sortuje swoje pary do `Ledger` – według `Comparable` typu elementu (liczby
@@ -23,4 +95,127 @@ jiku 2 language
 +     standardowym porządku jest sortowana sortowaniem JDK dla tego typu, bez opakowywania,
 +     niezależnie od algorytmu w zasięgu. Tymczasowa tablica ma rozmiar
 +     ustalany z instancji `Countable` odbiorcy, gdy plik otworzył dla niej bramkę (`linearSize`
-+     dla `List`), a w przeciwnym razie rośnie z iteratora.
++     dla `List`), a w przeciwnym razie rośnie z iteratora. `Buffer` jest podobnie sortowany w
++     miejscu, przez `buffer.sort()` i `buffer.order(lambda)`.
+
+@ 0 4 0 1b279746bed5394d07521f05c9d2c932
++ entry .upsert   mapa z jednym kluczem ustawionym z funkcji jego bieżącej wartości, obecnej lub nieobecnej
++     `map.upsert(key, _.or(0) + 1)` przekazuje bieżącą wartość jako `Optional` i zapisuje wynik:
++     wstawienie, gdy klucza nie było, a w przeciwnym razie aktualizację. Mapa jest kopiowana,
++     więc wymaga to `dysasymptotics.linearEdit`.
+
+@ 0 3 0 12e15e76cabaaf5c18012a4adb397036
++ entry .plus   dodaje element do listy pod kluczem `Map[key, List[value]]`
++     `map.plus(key, value)` dołącza `value` na początek listy pod `key`, zaczynając nową listę,
++     gdy klucza nie ma: wstawienie do multimapy. Wymaga `dysasymptotics.linearEdit`.
+
+@ 0 3 0 18de1315ab59d4ce01ce589f6a158ee7
++ entry .contains   `tuple.contains[T]`: czy typ krotki ma składową danego typu, w czasie kompilacji
++     Rozszerzenie inline i erased dla `Tuple`: `(erasedValue[(Int, Text)]).contains[Text]` to
++     `true`, obliczone na podstawie typów. Nie jest eksportowane do modułu zbiorczego `soundness`.
+
+@ 0 2 0 04c41bee4495b97503c7618e2defbffb
++ entry .indexOf   `tuple.indexOf[T]`: pozycja typu składowej w typie krotki albo `-1`
++     Obliczana w czasie kompilacji na podstawie typów; nie jest eksportowana do modułu zbiorczego.
+
+@ 0 6 0 04e32f833de8fd971104f985399a9741
++         Tworzy ją `Atomic.Int(initial)` (lub `Atomic.Int()`, z wartością początkową zero).
++         Odczyt to `count()`, zapis – `count() = n`. Przejścia `ere` i `since` rozpoznają kształt
++         lambdy w czasie kompilacji: `_ + 1` staje się `getAndIncrement`/`incrementAndGet`, `_ + n`
++         staje się `getAndAdd`/`addAndGet`, `_ - 1` i `_ - n` – ich zmniejszającymi odpowiednikami,
++         stała staje się `getAndSet`, a każdy inny kształt – pętlą ponowień compare-and-set z
++         ciałem przejścia wstawionym w nią inline. W żadnym przypadku nic nie jest alokowane.
+
+@ 0 19 0 1c5731d76d452c011456028166866c3b
++     entry .apply   `Atomic.Int(initial)` tworzy komórkę, domyślnie od zera; `count()` ją odczytuje
++         Dwa przeciążenia o wspólnej nazwie. W obiekcie towarzyszącym `Atomic.Int(initial)` (lub
++         `Atomic.Int()`) tworzy komórkę nad nowym `AtomicInteger`. Jako rozszerzenie dla komórki
++         `count()` to odczyt volatile, `get`.
++     entry .update   `count() = n`: zapis volatile
++     entry .publish   `count.publish(n)`: zapis typu release, uporządkowany przed późniejszymi zapisami, ale tańszy niż `update`
++         `lazySet`: bufor pierścieniowy z jednym producentem może opublikować zapis do slotu i mieć
++         pewność, że czytelnik, który widzi indeks opublikowany po nim, widzi także ten zapis.
++         Nie zastępuje `update` tam, gdzie sam zapis jest punktem publikacji.
++     entry .swap   `count.swap(n)`: zapisuje `n` i zwraca wartość wypartą
++     entry .replace   `count.replace(expected, updated)`: compare-and-set, true, jeśli się udało
++     entry .ere   `count.ere(transition)` lub `count.ere(n)`: stosuje przejście i zwraca wartość, którą wyparło
++         Przejście to literał lambdy, którego kształt jest badany w czasie kompilacji; `ere(n)` z
++         wartością to `getAndSet`. Nie ma `since(n)`: zwracałoby własny argument, a ustawienie
++         wartości bez potrzeby poznania starej to `count() = n`.
++     entry .since   `count.since(transition)`: stosuje przejście i zwraca wartość, którą wstawiło
++         `_ + 1` kompiluje się do `incrementAndGet`, `_ + n` do `addAndGet`, `_ - 1` i `_ - n` do
++         ich zmniejszających odpowiedników, a każdy inny kształt do pętli compare-and-set.
++   entry .Long   atomowa 64-bitowa liczba całkowita, nad `AtomicLong`
+
+@ 0 13 0 073299538026e6b709336bc3fabf94c5
++         Jak `Atomic.Int`, dla `Long`: `Atomic.Long(initial)` lub `Atomic.Long()`, z tymi samymi
++         operacjami i tym samym rozpoznawaniem kształtów przejść w czasie kompilacji (sięgającym
++         do intrinsics `AtomicLong`).
++     entry .apply   `Atomic.Long(initial)` tworzy komórkę, domyślnie od zera; `tally()` ją odczytuje
++         Dwa przeciążenia o wspólnej nazwie: konstruktor obiektu towarzyszącego nad nowym
++         `AtomicLong` i rozszerzenie `tally()`, odczyt volatile.
++     entry .update   `tally() = n`: zapis volatile do `Atomic.Long`
++     entry .publish   `tally.publish(n)`: zapis typu release (`lazySet`) do `Atomic.Long`
++     entry .swap   `tally.swap(n)`: zapisuje wartość w `Atomic.Long` i zwraca wartość wypartą
++     entry .replace   `tally.replace(expected, updated)`: compare-and-set na `Atomic.Long`, true, jeśli się udało
++     entry .ere   stosuje przejście do `Atomic.Long` (lub zapisuje wartość) i zwraca wartość wypartą
++     entry .since   stosuje przejście do `Atomic.Long` i zwraca wartość wstawioną
++   entry .Bool   atomowa flaga, nad `AtomicBoolean`
+
+@ 0 8 0 1fafcfe6041fdea60effefb4cb238c3d
++ entry .apply   `xs(index)`: odczytuje element jako gołą wartość przy indeksie ograniczonym, a jako `Optional` przy każdym innym
++     Uniwersalna operacja odczytu po indeksie, dostarczana w bibliotece `concordance`, dla
++     każdej wartości z instancją `Applicable` – kolekcji po `Ordinal`, `Map` po kluczu, `Text`
++     po `Ordinal`, `Bijection` po kluczu. Rozstrzyga w czasie kompilacji na podstawie typu
++     indeksu: indeks typu `Operand in xs.type` – taki, który `confine`, `pick`, `iterate`,
++     `within`, `Surveyor` lub `Lattice` już sprawdził względem *tej* wartości – sięga
++     bezpośrednio do elementu, a wynikiem jest goły element; każdy inny indeks jest sprawdzany
++     pod kątem granic, a wynikiem jest `Optional`. Nie ma częściowego odczytu, który mógłby
++     rzucić wyjątek.
+
+@ 0 8 0 0360609029260698134b417c93f36483
++       `self is Appendable by element` dołącza jeden element: na końcu dla kształtów
++       uporządkowanych (`List`, `Sequence`, `Chain`, tablica zamrożona) i jako dodanie do
++       zbioru dla `Set`, który nie ma końców. Łączenie kolekcji z kolekcją to `Concatenable` z
++       symbolism, `xs + ys`. Instancja, której dołączanie przebudowuje całą kolekcję – `List`,
++       `Set` i tablica zamrożona, wszystkie O(n) – wymaga znacznika `Dysasymptotic.LinearEdit`,
++       więc plik, który dołącza do listy, importuje `dysasymptotics.linearEdit` i tym samym to
++       deklaruje; `Sequence` lub `Chain` dołącza bez bramki. Parametryczna względem podtypu
++       odbiorcy, więc niepusty literał z marką zachowuje swoją markę. Dostarczane w bibliotece
++       `concordance`.
+
+% 0 1 0 0f2b97b8fc46a41e17655f8256f01d91
+
+% 0 1 0 143fa05aa52cd84e1d550dba0480f5d7
+
+@ 0 6 0 107d7c31211c107218c79b38000f2267
++   entry .list   dołącza do `List`, kopiując ją: za bramką `linearEdit`
++   entry .sequence   dołącza do `Sequence`
++   entry .chain   dołącza do `Chain`, leniwie
++   entry .set   dodaje element do `Set`, kopiując jego tablicę: za bramką `linearEdit`
++   entry .frozenArray   dołącza do tablicy zamrożonej, przebudowując ją: za bramką `linearEdit`
++   entry #append   kolekcja z jednym dodanym elementem
+
+@ 0 5 0 04eb46d4b8c115d7108aeb4786e2ccd0
++ entry .:+   `xs :+ element`: kolekcja z jednym dołączonym elementem, przez `Appendable`
++     Dostarczane w bibliotece `concordance`. Na `List`, `Set` lub tablicy zamrożonej wymaga
++     `dysasymptotics.linearEdit` w zasięgu, ponieważ dołączanie jest liniowe. We wzorcu
++     `case most :+ last` dopasowuje niepustą `Sequence` jako wszystkie jej elementy oprócz
++     ostatniego oraz ostatni.
+
+@ 0 8 0 1e6e28148b89001f166f9971441dace1
++       Odpowiednik `Appendable` dla dołączania na początku. Dołączanie na początek jest O(1) dla
++       `List` i `Chain`, więc tylko przebudowa tablicy zamrożonej jest za bramką
++       `Dysasymptotic.LinearEdit`; `Sequence` dołącza na początek bez bramki. Dostarczane w
++       bibliotece `concordance`.
++   entry .list   dołącza na początek `List`, tak jak `::`
++   entry .sequence   dołącza na początek `Sequence`
++   entry .chain   dołącza na początek `Chain`, leniwie
++   entry .frozenArray   dołącza na początek tablicy zamrożonej, przebudowując ją: za bramką `linearEdit`
++   entry #prepend   kolekcja z jednym elementem z przodu
+
+@ 0 4 0 05b05d54dfbc68a5090f17fa1ab6bf2b
++ entry .+:   `element +: xs`: kolekcja z jednym elementem dołączonym na początku, przez `Prependable`
++     Łączne prawostronnie, więc odbiorcą jest element, a argumentem kolekcja. Dostarczane w
++     bibliotece `concordance`. We wzorcu `case first +: rest` dopasowuje niepustą `Sequence`
++     jako jej pierwszy element i resztę.

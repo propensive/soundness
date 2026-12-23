@@ -193,8 +193,8 @@ column  Backend
 column  Works by
 column  Reaches remotes
 column  The choice for
-row  `gitBackends.commandlineGit`  running the `git` command  as `git` does  git's own behavior in full: hooks, filters, credential helpers, submodules
-row  `gitBackends.soundnessGit`  reading and writing git's formats directly  through a transport: `SmartHttp`, `SshCommand`  no dependency on `git`
+row  `gitBackends.commandlineGit`  running the `git` command  as `git` does  Git's own behavior in full: hooks, filters, credential helpers, submodules
+row  `gitBackends.soundnessGit`  reading and writing Git's formats directly  through a transport: `SmartHttp`, `SshCommand`  no dependency on `git`
 ```
 
 `gitBackends.commandlineGit` runs the `git` command which `gitCommands.searchpathGitCommand`
@@ -228,7 +228,7 @@ column  Scheme
 column  Signer
 column  Verifier
 column  Drives
-row  SSH  `SshKeygen.Signer(key)`  `SshKeygen.Verifier(allowedSigners)`  `ssh-keygen -Y`, as `gpg.format = ssh` has git do
+row  SSH  `SshKeygen.Signer(key)`  `SshKeygen.Verifier(allowedSigners)`  `ssh-keygen -Y`, as `gpg.format = ssh` has Git do
 row  OpenPGP  `Gpg.Signer()`  `Gpg.Verifier()`  `gpg`
 ```
 

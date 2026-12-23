@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 14aa02acf4ef82d211b1b1a9aa592e25
++   highlight diff  neither sequence is changed
+
+@ 0 1 0 0ee825db393e832e1cd0ba20de9d195f
++   highlight succession.patch(before)  a new chain
+
+@ 0 1 0 1be8d6a5fada8b9e17389a44eda5d827
++ The original sequence is as it was. [Applying a patch](../../soundness/modules/diffing.md#applying-a-patch)

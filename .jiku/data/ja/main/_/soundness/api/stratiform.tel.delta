@@ -1,135 +1,45 @@
 jiku 2 language
 
-@ 0 16 0 1f5a7f41e1b1db5803c2e8f8cb7a1677
-+     - `stratiform.core` — 上記のすべて：`Tel`、`Tels`、`Telp`、`Tel.Provider`、`Tel.Mutation`、`Tel.Revision`、`Patterns`、`Positional`、`Tel.Reader`、`Bintel`、`SchemaSignature`、`SchemaResolver`、`Varint`、レイヤーのアノテーション `@assign` と `@retract`、そして選択パッケージ `dynamicAccess`、`optionalityOptions`、`conversions`。
-+     - `stratiform.base256` — `Base256`。BinTEL のシグネチャとアクセプタンスを一語として運ぶための、バイナリからテキストへのアルファベット。
-+     - `stratiform.staged` と `stratiform.binaryStaged` — `Inlinable` と `BintelInlinable`。`Tel.Parsable.staged` とステージングされた BinTEL パーサーの背後にあるマクロ時のコード生成器であり、ケースクラス用の単相的なパーサーをコンパイルする。
-+     - `stratiform.optics` — `telLens`、`telOrdinalOptical`、`telEachOptical`。`optics` パッケージにある、`Tel` 上の panopticon のレンズ。
-+     - `stratiform.time` — `Instant` と `Duration` のコーデック。`encodables` と `decodables` パッケージにある。
-+     - `stratiform.http` — `telPostable`、`telServable`、`telConstruable`。TEL を `application/vnd.tel` として送信し、配信するためのもの。
+@ 0 14 0 1528e52affc692851c19e2d71c0dc63d
++     - **コーデック。** `Tel` は `as[T]` でケースクラスにデコードされ、値は `in[Tel]`（または `.tel`）でエンコードされる。各フィールドはフィールド名をケバブケースにしたキーワードを持つ子コンパウンドとなり、型から導出されたコーデック（`Tel.Decodable`、`Tel.Encodable`）を通して変換される。ソースは `read[T in Tel]` で直接型に読み込まれ、`Tel.Parsable` を選択した型は木を一切構築せずにバイト列から直接パースされる。
++     - **スキーマ。** `Tels` は TEL スキーマであり、それ自体が TEL ドキュメントである。`Tel.Type.assign` はドキュメントをスキーマに照らして検査し、型付きの `Tel.Element` 木を生成し、各失敗を、問題のコンパウンドへの `Telp` パスを持つ `Tel.Error` として報告する。スキーマは Scala の型から導出され（`Tels.tels[T]`）、*レイヤー*として合成され、`Tel.Provider` はスキーマをコンパイル時に型付きレコードに変える。
++     - **BinTEL。** 型付きドキュメントは、スキーマに導かれてコンパクトなバイナリ形式にエンコードされる（`bintel`、`Bintel`）。この形式は `SchemaSignature` で識別されるか、自己完結した形で運ばれ、`valueHash` で内容によりハッシュされる。`Tel.Acceptance` により、読み手は書き手に、どのスキーマの合成を受け入れるかを伝えられる。
+
+@ 0 16 0 1291432fee7ebfa01c57db2591ec36e9
++     - `stratiform.core` — 上記のすべて：`Tel`、`Tels`、`Telp`、`Tel.Provider`、`Tel.Mutation`、
++       `Tel.Revision`、`Patterns`、`Tel.Reader`、`Bintel`、`Ratel`、`SchemaSignature`、
++       `SchemaResolver`、`Varint`、レイヤーのアノテーション `@assign` と `@retract`、そして
++       選択パッケージ `dynamicAccess`、`optionalityOptions`、`conversions`。
++     - `stratiform.base256` — `Base256`。BinTEL のシグネチャとアクセプタンスを一語として運ぶための、
++       バイナリからテキストへのアルファベット。
++     - `stratiform.staged` と `stratiform.binaryStaged` — `Inlinable` と `BintelInlinable`。
++       `Tel.Parsable.staged` とステージングされた BinTEL パーサーの背後にあるマクロ時のコード生成器であり、
++       ケースクラス用の単相的なパーサーをコンパイルする。どちらもアンブレラにはない。
++     - `stratiform.optics` — `telLens`、`telOrdinalOptical`、`telEachOptical`。
++       `optics` パッケージにある、`Tel` 上の panopticon のレンズ。
++     - `stratiform.time` — `Instant` と `Duration` のコーデック。`encodables` と
++       `decodables` パッケージにある。
++     - `stratiform.http` — `telPostable`、`telServable`、`telConstruable`。
++       TEL を `application/vnd.tel` として送信し、配信するためのもの。
 +     - `stratiform.duplex` — `Framed`。`Duplex` 上の、長さを前置した BinTEL メッセージ。
 
-% 1 1 0 07c12c0c7d3ffc3f15de0161a148061e
+@ 0 7 0 14c314298b4635181b167f77cef2e46a
++     `Patterns`、`BintelReader`、`telSchematics` を除く残りのすべてはエクスポートされ、選択パッケージは
++     アンブレラ自身のものと統合される。ポリシーを選択する given は名前でインポートする
++     （`import p.*` は given をインポートしない）。そのため、プログラムは `import soundness.*` と書き、
++     必要に応じて `import dynamicAccess.dynamicTel`、`import optionalityOptions.strictTelAbsence`、
++     `import optics.telLens`、`import encodables.instantTelEncodable`、
++     `import parsing.trackPositions` を書く（最後のものは zephyrine の切り替えであり、
++     パースされた `Tel` が `locate`、`locateKey`、`enclosing` のためにソース位置を持つようにする）。
 
-@ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
-+   entry #modify   フィールドのコンパウンドをその場で置き換え、なければ追加する
-+       `tel.modify(t"name", Tel.scalar(t"Hal"))` は値のコンパウンドのキーワードをフィールドのケバブケースのキーワードに付け替え、既存のコンパウンドがあった場所に置く。周囲のブロック、コメント、空行は保たれる。コンパウンドのないフィールドは最後のブロックに追加される。
-+       ドキュメントをルートとする値は、ドキュメントの子を持つコンパウンドになる。
-+       フィールドは `Text` で名指しされ、`Tel is Dynamical` を必要としない。必要なのは、フィールドを名前で読み戻すときだけである。
-+       より細かい編集（行の一つのアトム、リマーク、フラグ）は、`Tel.Pointer` に適用する `Mutation.Op` で行う。
+@ 0 10 0 18c3f08f8d611cea0960ddb5dafdba51
++   entry #Self   型クラスの主体：`Tel` 自身
++   entry #Metadata   読み込まれたドキュメントと対になるメタデータの型：`Tel.Metadata`
++   entry .Layer   スキーマのレイヤーのオブジェクトが継承するクラス：`object verse extends Tel.Layer("verse")`
++       レイヤー（TEL §20.3）は、トップレベルまたはオブジェクトの中で一度だけ、名前が型の一部となるシングルトンとして宣言される。そのため `@assign(verse)` と `@retract(verse)` はそのオブジェクトでレイヤーを参照し、綴りを誤ったレイヤーは二つ目のレイヤーになるのではなくコンパイルエラーになる。
++       名前は `Tel.Name[verse.type]` によって型から読み取られる。
++       導出されたスキーマ（`Tels.tels[T]`）では、あるレイヤーに割り当てられたフィールドがそのオーバーレイを形づくり、そのレイヤーから取り除かれた列挙型のケースはその下で除外される。`Tel.Acceptance` と `fulfil` がコンポーネントとして提供し、扱うのはこれである。
 
-@ 0 12 0 0df4237754e31eee184525c5e9819b45
-+     entry .apply   形、省略可能な性質とオプショナル性、`Decodable in Tel` からデコーダーを作る
-+         `Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar)(tel => …)`。`Decodable in Tel` は通常 `Tel` に対するラムダとして書く。
-+     entry #shape   このデコーダーが読むものの `Morphology`
-+     entry #repeatable   これが繰り返しフィールドをデコードし、同じキーワードの兄弟をすべて集めるかどうか
-+     entry #nature   型の `Tel.Nature`。位置によるアトムの割り当てを左右する：上書きされなければ `Struct`
-+     entry #optional   この型のフィールドがエラーなしに存在しなくてよいかどうか。上書きされなければ `false`
-+     entry #absent   キーワードが一度も現れなかったフィールドの値：デフォルトでは空の `Tel` をデコードしたもの
-+         プリミティブは空のノードから `Tel.Error(Absent)` を発生させる。`Optional` は、`optionalityOptions.strictTelAbsence` がスコープになければ `Unset` を返す。コレクションは空になる。
-+     entry #Form   このデコーダーが読む形式：`Tel`
-+   entry .Parsing   直接パーサーとフィールドパーサーが共有するもの：`Tel.Reader` から一つのエントリーを読む
-
-@ 0 25 0 1fdc5d61fab122740d5a73fa649fd84d
-+         `Tel.Parsable` と `Tel.Field` の中身である。この二つはそれに何も加えず、どちらも他方の部分型にならないようにするためだけに存在する。
-+         JSON のリーダーが自己記述的なトークンの位置にあるのに対し、TEL の値は*エントリー*である。これはキーワードの行とその下の部分木であり、その範囲はエントリーのインデントによって決まる。そのため、実際に働くメソッドは `#parse(reader, indent)` であり、リーダーがキーワードの直後にある状態で呼ばれる。インスタンスは行の残りと部分木を消費する。
-+         インデントなしの `#parse(reader)` はドキュメント全体を読む。
-+         パーサーは `Tel.Decodable` と同じ `#shape`、`#nature`、`#repeatable`、`#optional` のメタデータを持ち、`#parseAtom` と `#parseFlag` は、親の行に位置によるアトムとして届いた値を読む。
-+     entry #shape   このパーサーが読むものの `Morphology`
-+     entry #repeatable   これがコレクションのパーサーであり、出現ごとに集めていくかどうか
-+     entry #nature   型の `Tel.Nature`：上書きされなければ `Struct`
-+     entry #optional   この型のフィールドがエラーなしに存在しなくてよいかどうか
-+     entry #parseAtom   位置によって割り当てられた一つのアトムの値。これを受け入れるのは `Scalar` の性質だけである
-+         デフォルトでは `Tel.Error(AtomAtNonAssignablePos)`（303）を発生させる。
-+     entry #parseFlag   キーワードに一致する裸のアトムによって存在することになった、`Flag` の性質を持つフィールドの値
-+     entry #parse   リーダーからこの値を読む：あるインデントの一つのエントリー、またはドキュメント全体
-+         `parse(reader, indent)` は、キーワードを読んだ直後のエントリーを消費する。
-+         `parse(reader)` はエントリー行のないドキュメントを読み、デフォルトでは `#absent` を返す。
-+     entry #absent   キーワードが一度も届かなかったフィールドの値：上書きされなければエラー
-+         `Tel.Error(Absent)`（401）を発生させる。AST へのブリッジはそのデコーダー自身の `absent()` に委譲し、`Optional` は `Unset` を返す。
-+     entry #Transport   リーダーが読むトランスポート：`Tel`
-+     entry #Reader   リーダーの型：`Tel.Reader`
-+   entry .Parsable   ドキュメントの木を作らずにバイト列から直接パースする：`read[T in Tel]` の選択制の面
-
-@ 0 8 0 0adb7e5f61a8418c114dc8605f1f0cc5
-+         `value is Tel.Parsable` は `Tel.Reader` を通してパーサーのバイト列から直接値を読むので、`source.read[T in Tel]` は決して `Tel` を実体化しない。
-+         これは意図的に選択制である。包括的な given はないので、型が宣言するまでどの読み込みも振る舞いを変えない。宣言は、`.apply` で手で書くか、`.derived` で導出するか、`.staged` で単相的なパーサーとして生成するか、`.fromDecodable` で既存のデコーダーからブリッジするかで行う。
-+         プリミティブ、`Tel` 自身、パース可能な要素のコレクションのインスタンスはコンパニオンにある。
-+         型がこれを持つと、`.aggregableParsed` と `.readableParsed` が木を構築する経路に優先する。そうでなければ `Tel.aggregableIn` が、以前とまったく同じように木をパースしてデコードする。
-
-!         A field of a derived parser resolves through `Tel.Field`: its own `Parsable` if it has
-!         one, a text codec, structural derivation, or the bridge over any `Tel.Decodable`. A
-!         case class with both a `Reflection` and a hand-written `Tel.Decodable` is derived
-!         structurally on this path and so diverges from its decoder; the remedy is one line,
-!         `given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`. The three
-!         decode paths — the tree, the derived direct parser and the staged one — agree on
-!         keywords, positional atoms, defaults and error foci. The companion's remaining
-!         members (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) are the support
-!         points a staged parser's generated code calls; they are public only because that
-!         code is expanded into user modules, and are not for direct use.
-!     entry .apply   a parser from a shape and a function over the reader
-!         `Tel.Parsable(Morphology.Str)(reader => …)`; the function receives the `Tel.Reader`
-!         positioned just past the entry's keyword and must consume the entry.
-!     entry .derived   the one-line opt-in: `given MyType is Tel.Parsable = Tel.Parsable.derived`
-!         A Wisteria-derived direct parser for a product or a sum (a sum always goes through
-!         the tree bridge, since its variant keyword cannot be known before the entry is read),
-!         wrapped as a nominal `Parsable` so the read trigger finds it. A method rather than a
-!         given, so that a type parses directly only once it has said so.
-!     entry .staged   a macro-generated monomorphic parser for a case class, with no per-field boxing
-!         `given MyType is Tel.Parsable = Tel.Parsable.staged` generates a parser whose field
-!         values live in typed locals, whose keywords dispatch by packed-`Long` comparison and
-!         whose record is built by a direct constructor call. Its semantics match `.derived`
-!         exactly; its `shape()` is `Morphology.Any`. It requires a top-level or object-nested
-!         case class with a single parameter list; sums and method-local classes use
-!         `.derived`. The generator lives in `stratiform.staged`.
-!     entry .fromDecodable   bridges a `Tel.Decodable` to direct parsing by materializing each entry as a `Tel`
-!         The universal bridge: one entry (or, at the top level, the whole document) is built as
-!         a `Tel` and decoded. It keeps a repeatable decoder's gathering, decoding every
-!         occurrence together as a synthetic document, and is the escape hatch when a custom
-!         decoder must beat a derived direct parser.
-!     entry .fromField   a nominal `Parsable` delegating to any `Tel.Parsing` instance
-!     entry .iterable   the shared collection parser, for any `Iterable` with a `Factory`
-!         Repeatable: the derived product parser gathers every same-keyword occurrence, and a
-!         positional atom on the parent's line becomes an element too (§19.2). A single entry
-!         decoded as a collection is one element; a whole document is every top-level entry.
-!     entry .optionality   the shared `Optional` parser: `Unset` for a missing keyword or an empty entry
-!         Honors `optionalityOptions`: strict absence raises `Tel.Error(Absent)`. Only absence
-!         is policed on the direct path; a fault surfaces mid-stream, where the entry has been
-!         partly consumed, so it raises as the inner parser does.
-!     entry .Direct   the base class of a generated parser: the reader arrives as a neutral carrier
-!       detail
-!           Generated code is capture-erased, so `.staged` parsers extend `Direct` and implement
-!           the protected `parseEntry` and `parseWhole` over an `AnyRef` reader; the capability
-!           is asserted here at the rim. Not for direct use.
-!       entry #parse   reads an entry at an indent, or a whole document, through the protected hooks
-!       entry #shape   `Morphology.Any`
-!     entry .parseField   calls a field's parser with the reader as a neutral carrier (generated code)
-!     entry .absentField   calls a field's `absent()` through a neutral carrier (generated code)
-!     entry .assemble   constructs a product from a filled value buffer through its `ProductReflection`
-!     entry .wireKeywords   the wire keywords of a product's fields: `@name` renames, else camel-to-kebab
-!     entry .missing   raises `Absent` for a required primitive whose keyword never arrived, continuing with a sentinel
-!     entry .scalarFault   raises `Absent` or `NotScalar` for a present entry with no usable atom
-!     entry .focusing   wraps one field's read in a `Tel.Focus`, compiled away under the inert default `Foci`
-!     entry .focusingUnlocated   as `focusing`, for a field with no entry of its own in the source
-!     entry .keywordIndex   linear keyword dispatch over a product's wire keywords
-!     entry .repeats   whether a field parser gathers occurrences (is a repeatable collection parser)
-!     entry .parseElement   one element of a repeatable field, from the reader
-!     entry .parseAtomElement   one element of a repeatable field, from a positional atom
-!     entry .gathered   the collection built from a repeatable field's gathered elements
-!     entry .positionalTable   the per-field profiles a staged parser's atom phase uses, built once
-!     entry .positionalAssign   runs the §20.2 atom phase for one entry line over a profile table
-!     entry .positionalCount   how many atoms a positional slot received
-!     entry .positionalText   the text of one atom in a positional slot
-!     entry .duplicateFill   raises `NonRepeatableTooMany` (308): a field filled by an atom and again by a child
-!     entry .atomInt   an `Int` from a positional atom, or `NotScalar` with the offending text
-!     entry .atomLong   a `Long` from a positional atom, or `NotScalar`
-!     entry .atomBoolean   `true` or `false` from a positional atom, or `NotScalar`
-!     entry .product   the derived product parser's engine: keyword loop, positional pre-pass, defaults, foci
-!         Takes a thunk of the fields' wire keywords, parsers and defaults, and a constructor
-!         over the filled buffer. Every missing required field accrues under a
-!         `validate[Tel.Focus]` boundary, since absent keys are only known once the entry
-!         region is consumed.
-!   entry .Field   the typeclass the product derivation resolves per field: how a field reads from a `Tel.Reader`
 @ 0 64 0 0258fafca04271ad186b9096b03b1938
 +         導出されたパーサーのフィールドは `Tel.Field` を通して解決される。型自身の `Parsable` があればそれ、次にテキストのコーデック、構造による導出、あるいは任意の `Tel.Decodable` に対するブリッジである。
 +         `Reflection` と手書きの `Tel.Decodable` の両方を持つケースクラスは、この経路では構造的に導出されるので、そのデコーダーと食い違う。対処は一行、`given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)` である。
@@ -155,15 +65,6 @@ jiku 2 language
 +     entry .optionality   共有の `Optional` パーサー：キーワードがないか、エントリーが空なら `Unset`
 +         `optionalityOptions` に従う。厳格な不在の扱いでは `Tel.Error(Absent)` を発生させる。
 +         直接の経路で取り締まられるのは不在だけである。不正は、エントリーが部分的に消費されたストリームの途中で表面化するので、内側のパーサーと同じように発生する。
-+     entry .Direct   生成されたパーサーの基底クラス：リーダーは中立なキャリアとして届く
-+       detail
-+           Generated code is capture-erased, so `.staged` parsers extend `Direct` and implement
-+           the protected `parseEntry` and `parseWhole` over an `AnyRef` reader; the capability
-+           is asserted here at the rim. Not for direct use.
-+       entry #parse   reads an entry at an indent, or a whole document, through the protected hooks
-+       entry #shape   `Morphology.Any`
-+     entry .parseField   リーダーを中立なキャリアとして、フィールドのパーサーを呼ぶ（生成コード用）
-+     entry .absentField   中立なキャリアを通して、フィールドの `absent()` を呼ぶ（生成コード用）
 +     entry .assemble   埋められた値のバッファーから、その `ProductReflection` を通して直積を構築する
 +     entry .wireKeywords   直積のフィールドのワイヤ上のキーワード：`@name` による名前の変更、なければキャメルケースからケバブケースへの変換
 +     entry .missing   キーワードが一度も届かなかった必須のプリミティブについて `Absent` を発生させ、番兵の値で続行する
@@ -188,107 +89,55 @@ jiku 2 language
 +         不在のキーはエントリーの領域が消費されて初めてわかるので、欠けている必須フィールドはすべて `validate[Tel.Focus]` の境界の下で蓄積される。
 +   entry .Field   直積の導出がフィールドごとに解決する型クラス：フィールドを `Tel.Reader` からどう読むか
 
-@ 0 35 0 0fff8edc0a1f7c560a5f9e2039d021bb
-+   entry .aggregableParsed   `Tel.Parsable` を持つ型のための `source.read[T in Tel]`：木を作らない直接パース
-+       暗黙のスコープにあり、型が `Tel.Parsable` を持つときは常に `Tel.aggregableIn` より優先して選ばれる。
-+       値は `Tel.Reader` を通してバイト列から直接パースされる。
-+       照らして解決する位置インデックスがないので、`parsing.trackPositions` は代わりに、各フォーカスとエラーがパーサーの進行に合わせてそのスパンを得るようにする。
-+   entry .readableParsed   すでに手元にあるバイト列の `data.read[T in Tel]`。`Tel.Parsable` を通す
-+       `Data` について具体的なので、内容全体が手元にあるときは合成されたストリームのパイプラインに勝つ。バイト列は要素一つのストリームに包まれるのではなく、その場でパースされる。
-+   entry .textParsable   `Text` のスカラーの直接パース：エントリーのアトム
-+       アトムがなければ `Absent`（401）を発生させる。フィールドの値はアトムのテキストである。
-+   entry .stringParsable   `String` のスカラーの直接パース
-+   entry .intParsable   `Int` の直接パース。テキストを構築せずにアトムのバイト列から読む
-+       アトムがなければ `Absent` を、パースできなければ `NotScalar(text, t"Int")`（402）を発生させるので、直接の経路と木の経路は同じエラーを報告する。
-+   entry .longParsable   `Long` の直接パース。アトムのバイト列から読む
-+   entry .doubleParsable   `Double` の直接パース。アトムのテキストを通す
-+   entry .booleanParsable   明示的な `true` または `false` のアトムからの `Boolean` の直接パース
-+   entry .telParsable   `Tel.telDecodable` に対する木のブリッジを通して、直接読む `Tel`
-+   entry .iterableParsable   直接パース可能な要素のコレクション。`Factory` を持つ任意の `Iterable` 用
-+       名目的である。要素の型自身が `Tel.Parsable` を持たなければならないので、読み込みのトリガーは選択制のままである。
-+       同じキーワードの出現はすべて集められる。
-+   entry .listParsable   直接パース可能な要素の `List`
-+   entry .setParsable   直接パース可能な要素の `Set`
-+   entry .seriesParsable   直接パース可能な要素の `Sequence`
-+   entry .listAggregable   `source.read[List[Tel]]`：複数ドキュメントのソースのすべてのドキュメント。先行してパースされる
-+       TEL §6.1：ドキュメントは `##` の行で区切られる。
-+       リストを返す前にソース全体がパースされる。`read[Chain[Tel]]` と `documents` 拡張メソッドは遅延してパースする。
-+   entry .streamAggregable   `source.read[Chain[Tel]]`：複数ドキュメントのソースのドキュメント。必要に応じてパースされる
-+       turbulence の汎用の `Chain` の aggregable よりも具体的である。それがなければ、ソース全体が単一の要素として包まれてしまう。
-+   entry .loadable   `text.load[Tel]`：`Tel.Metadata` を伴うドキュメント。テキストから届くにつれてパースされる
-+       テキストはパーサー自身の入力である UTF-8 に変換され、届くにつれてパースされる。結果は、値をそのインタープリター指令、プラグマ、改行コード、継続と組にした `Document[Tel]` である。
-+       `parsing.trackPositions` の下では、読み込まれたドキュメントは位置インデックスを保つ。
+@ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
++         直接パースの実務を担う面である。
++         `Tel.Field` は独自の解決の連鎖を持つ `Tel.Parsing` であり、`Tel.Parsable` はその連鎖から外されている。そのため、型の名目的な `Parsable` がフィールドのフォールバックと競合することはない。`Tel.fieldCollection`、`Tel.fieldList`、`Tel.fieldSet`、`Tel.fieldSequence`、`Tel.fieldOptional` が要素ごとのラッパーを先に解決し、`Tel.field` が汎用のフォールバックである。型が `Parsable` を持てばそれ、次に `Decodable in Text`、次に構造による導出、次に `Tel.Decodable` に対するブリッジである。
++         ユーザーが書くのは `Tel.Parsable` であり、`Tel.Field` ではない。
++     entry .apply   任意の `Tel.Parsing` インスタンスをフィールドパーサーとして使えるように適合させる
++   entry .Type   型の割り当て：ドキュメントを `Tels` スキーマに照らして検査し、型付きの `Tel.Element` 木を生成する
 
-@ 2 1 0 1c6986e3e95caaae0c6778103dadc590
-+   entry .Reader   `Tel.Parsable` インスタンスに渡される、TEL パーサーの制限されたリム
+@ 0 9 0 09d700b05e8c01c3115b69481e953baa
++         スキーマは、スカラーのテキストが名前付きの*エンコーディング*を持つと宣言できる。
++         そうすると BinTEL はスカラーを UTF-8 のテキストではなくコーデックのバイト列として書く。
++         `Tel.Codec` は、受け入れたテキストからバイト列への `#encode` と、
++         エンコーダーの像に対してちょうど成功する `#decode` を組にしたものである。
++         コーデックはアプリケーションが定義し、`Codec.Bindings` を通して名前で到達する。ライブラリは標準のコーデックのほかに
++         `.base256` と `.schemaSignature` を定義しており、BinTEL のアクセプタンスのスキーマがこれらを使い、
++         `Bindings.builtins` がこれらを結び付ける。バインディングを伴う検証
++         （`Tel.Type.assign(tel, schema, validators, codecs)`）は、コーデックが拒否する値（E312）と、
++         解決できないエンコーディング名（E313）を拒否する。バインディングが一切なければ、エンコーディングの検査は省略される。
 
-@ 4 9 0 0bfb1c8b029a440908c0f8921dff6ec3
-+         `Tel.Parsable` インスタンスは、中間のドキュメントツリーを介さず、`Tel.Reader` を通じて入力からコンパウンドのエントリーを直接消費する。
-+         エントリーとは、キーワードの行とその部分木である。
-+         `#keyword(indent)` は指定したインデントの次のエントリーに進み（空行、コメント、表の見出しは透過的に消費する）、続いて消費メソッド `#atom`、`#int`、`#long`、`#boolean`、`#finishLine`、`#lineAtoms`、`#skipEntry`、`#value` のうちちょうど一つがそのエントリーを丸ごと取り込み、リーダーを次の兄弟の位置に残さなければならない。
-+         リーダーは自身の `Tactic[Tel.Error]` を持つので、インスタンスの `parse` 本体はエラーの語彙を必要としない。不正な入力は読み取り呼び出しの環境の戦術を通じて中断し、`#fault` と `#absentFault` も同じ方法で整形式のエントリーの内容を拒否する。
+@ 0 22 0 18aa3a1c8998884c0670be11a5ddafe9
++           `Unset` は名前が認識されないことを意味し、これは検証時には E313、BinTEL のデコード時には B13 である。
++           これは、バインディングを一切設定しないこととは異なる。その場合はエンコーディングの検査が完全に省略される。
++           `Bindings` はメソッドが一つのトレイトなので、ラムダがそのまま `Bindings` になる。
++       entry .none   どの名前も解決しないバインディング。宣言されたエンコーディングはすべてエラーになる
++       entry .builtins   `base-256` と `schema-signature`。BinTEL のアクセプタンスに必要な二つのコーデック
++       entry .standard   標準のコーデック：`u8` から `u64`、`i8` から `i64`、`f64`、`uuid`、`blake3-256`
++       entry .all   ライブラリが定義するすべてのコーデック：標準のコーデックと `.builtins` の二つ
++       entry .orElse   `first.orElse(second)`：まず一つ目を通して、次に二つ目を通して解決するバインディング
++       entry #apply   名前に結び付けられたコーデック。なければ `Unset`
++     entry .Resolver   `Bindings` に対する、一度だけ解決するキャッシュ：各名前は一回の実行につき高々一度だけ探される
++       entry #apply   名前に対するコーデック。キャッシュされ、確定的に未知であることはキャッシュされた `Unset` として記録される
++     entry .base256   `base-256` コーデック：BASE-256 の語のバイト列。どのバイト列もちょうど一つのテキストのエンコーディングである
++         拒否する際は、`Base256.decodeStrict` が報告するのと同じように、
++         アルファベットの外にあるすべての文字を挙げる。
++     entry .schemaSignature   `schema-signature` コーデック：`base-256` と同様だが、構造的にシグネチャでないバイト列を拒否する
++         シグネチャは 33 バイト、または `n ≥ 2` 個のコンポーネントについて `37 + 2·(n − 2)` バイトであり、
++         XOR するとケイデンスバイト `0x79` になる。不正な形のものは、パリンプセストの探索が走る前に、
++         検証時に E312 となる。
++     entry .signatureComponents   バイト列が構造的にシグネチャであれば、それがエンコードするコンポーネントの数。そうでなければ `Unset`
++     entry #encode   受け入れたテキストのバイト列、またはテキストが拒否された理由
++     entry #decode   エンコーダーの像にあるバイト列のテキスト、または失敗した理由
++   entry .Encoded   型のスカラーのテキストが §21.7 の名前付きエンコーディングを持つことを、given として宣言する
 
-!         It is an exclusive, stateful capability, like the parser it wraps: owned by one
-!         `parse` call for the duration of that call, and nothing of it may be retained
-!         afterwards. Only the library's read path constructs one. The packed-keyword methods
-!         (`#keywordWord`, `#keywordText`) and `.reveal` are public because staged parsers are
-!         generated into user modules, not because an instance should call them by hand.
-!     refer stratiform.Tel
-!     entry .KeywordEnd   `-1`: the `keywordWord` sentinel for the end of the entry region
-!     entry .KeywordOpaque   `-2`: the `keywordWord` sentinel for a keyword which cannot pack into eight bytes
-!     entry .reveal   the wrapped parser, for the inlined forwarders of generated parsers
-!         Not for use by hand: it exists so that a capture-erased reader spliced into a staged
-!         parser can reassert the parser's type at the rim.
-!     entry #keyword   the next entry's keyword at exactly `indent`, or `Unset` when the region ends
-!         The reader is left positioned right after the keyword. The region ends at a shallower
-!         line, a document separator or the end of the input.
-!     entry #keywordWord   the next keyword packed into a `Long`, for comparison against literal constants
-!         The keyword's bytes packed least-significant first (at most eight printable-ASCII
-!         bytes); `KeywordEnd` once the region ends, or `KeywordOpaque` for a keyword which cannot
-!         pack, which is still consumed and identified by `#keywordText`.
-!     entry #keywordText   the keyword most recently stepped to, as text
-!     entry #hasSubstance   whether the current entry has an inline atom or a child, without consuming it
-!         The test an optional wrapper uses to map a bare keyword to an absent value.
-!     entry #atom   consumes the entry and gives its primary atom's text, or `Unset` if the line carries none
-!         Mirrors `Tel#primaryAtom`; the primitive parsers are built on it.
-!     entry #int   consumes the entry and parses its primary atom as an `Int`, or `Unset`
-!         Parsed straight from the arena bytes, without materializing the text. After an `Unset`,
-!         `#primaryPresent` says whether an atom was there and `#primaryText` gives its text for
-!         the error, so a direct-path failure reports exactly what the tree path would.
-!     entry #long   consumes the entry and parses its primary atom as a `Long`, or `Unset`
-!     entry #boolean   consumes the entry and parses its primary atom as a `Boolean`, or `Unset`
-!     entry #primaryPresent   whether the last numeric or boolean read found an atom at all
-!     entry #primaryText   the text of the atom the last numeric or boolean read could not parse
-!     entry #finishLine   consumes the entry's own line, leaving its children for the caller
-!         Including any source or literal continuation: the step before a nested record's field
-!         loop one level deeper.
-!     entry #lineAtoms   as `#finishLine`, but returning the line's atoms in every presentation form
-!         For a derived record parser's positional pre-pass (§19.2).
-!     entry #skipEntry   skips the entry entirely: an unknown keyword, or a repeated non-repeatable field
-!     entry #value   materializes one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
-!     entry #entryOrdinal   the ordinal of the current entry, for telling spans apart
-!         A direct parse builds no tree, so a focus takes its span from the reader while the
-!         parser is still on the entry; the ordinal says whether the extent on record still
-!         belongs to the entry of interest.
-!     entry #keywordSpan   the span of the current entry's keyword
-!     entry #valueSpan   the inline-atom run of the entry with the given ordinal, or empty
-!     entry #fault   raises a `Tel.Error` for the current entry's content, located at its value
-!         For a leaf instance rejecting a well-formed entry: continues with a sentinel under an
-!         accruing boundary, exactly like the tree primitives, located at the entry's value or
-!         its keyword when it has none.
-!     entry #absentFault   raises a `Tel.Error` for a field whose keyword never arrived
-!         There is no entry to point at, so the error carries no span, as an unresolvable
-!         pointer does on the tree path.
 @ 0 48 0 0ffc37370e57fe440ef75d79a07c15f7
 +         これは、包んでいるパーサーと同じく、排他的で状態を持つケイパビリティである。一つの `parse` 呼び出しがその呼び出しの間だけ所有し、その後は何も保持してはならない。
 +         これを作るのはライブラリの読み取り経路だけである。
-+         詰め込まれたキーワードのメソッド（`#keywordWord`、`#keywordText`）と `.reveal` が公開されているのは、段階化されたパーサーがユーザーのモジュールに生成されるからであり、インスタンスが手でそれらを呼ぶべきだからではない。
++         詰め込まれたキーワードのメソッド（`#keywordWord`、`#keywordText`）が公開されているのは、段階化されたパーサーがユーザーのモジュールに生成されるからであり、インスタンスが手でそれらを呼ぶべきだからではない。
 +     refer stratiform.Tel
 +     entry .KeywordEnd   `-1`：エントリー領域の終わりを表す `keywordWord` の番兵
 +     entry .KeywordOpaque   `-2`：8 バイトに詰め込めないキーワードを表す `keywordWord` の番兵
-+     entry .reveal   包まれたパーサー。生成されたパーサーのインライン化されたフォワーダーのためのもの
-+         手で使うものではない。
-+         段階化されたパーサーに埋め込まれた、キャプチャを消去したリーダーが、リムでパーサーの型を再び主張できるようにするために存在する。
 +     entry #keyword   ちょうど `indent` にある次のエントリーのキーワード。領域が終われば `Unset`
 +         リーダーはキーワードの直後に位置したままになる。
 +         領域は、より浅い行、ドキュメントの区切り、または入力の終わりで終わる。
@@ -324,215 +173,112 @@ jiku 2 language
 +     entry #absentFault   キーワードが一度も現れなかったフィールドについて `Tel.Error` を発生させる
 +         指し示すエントリーがないので、ツリー経路で解決できないポインターがそうであるように、エラーはスパンを持たない。
 
-@ 0 11 0 1285968c458c53bc12094a975bfc05d2
-+ entry .bintel   ドキュメント、要素、値を、スキーマに導かれた BinTEL の本文のバイト列として表したもの
-+     三つの拡張がある。
-+     `tel.bintel(schema)` はドキュメントをスキーマに照らして型を割り当て（`Tel.Type.assign`）、結果をエンコードする。`element.bintel(schema)` は既に型付けされた `Tel.Element` をエンコードする。`value.bintel` は、`Tel.Encodable` と `Tels.Schematic` を持つ値を、その型から導出したスキーマのもとでエンコードする。その内部名は BinTEL の本文には決して埋め込まれないので、同じ型からスキーマを導出するデコーダーとレイアウトが一致する。
-+     それぞれに `Tel.Codec.Bindings` を取るオーバーロードがあり、エンコーディングが宣言されたスカラーをそのコーデックのバイト列として書く。
-+     本文は TEL §7.1 のドキュメントのルートだけであり、マジックナンバーもシグネチャも含まない。これが `valueHash` がハッシュするものである。`bintelDocument` と `Bintel.frame` は、これを自身でフレーミングするドキュメントにする。
-+     適合しないドキュメントには `Tel.Error` を、エンコードの誤りには `Bintel.Error` を発生させる。
+@ 0 32 0 1b62e2bc9e6444b90010d8d3581b28f1
++   entry #decodable   包括的な `Tel.Decodable`：テキストのコーデックによるスカラー、または導出された直積型や直和型
++       すべての型の暗黙のスコープにある。
++       `Decodable in Text` を持つ型は、その主アトムをそれを通して `Scalar` としてデコードする。そうでなければ、直積型はフィールドごとに導出され、直和型は、バリアントの名前をケバブケースにしたキーワードを持つ単一の子コンパウンドとして導出される（すべてがシングルトンの enum はテキストのコーデックを通してデコードされる）。
++       フィールドのキーワードは、`@name[Tel](…)` または裸の `@name(…)` で名前を変えない限り、フィールド名をケバブケースにしたものである。
++       再帰的な型も解決される：`Tree(value: Text, children: List[Tree])` は導出できる。
++   entry #encodable   包括的な `Tel.Encodable`：テキストのコーデックによるスカラー、または導出された直積型や直和型
++       `#decodable` の鏡像である。
++       直積型はフィールドごとに一つの子コンパウンドとしてエンコードされ、直和型はバリアントの名前をキーワードとし、バリアントのフィールドを保持するコンパウンドとしてエンコードされる。
++       `Tel` の暗黙のスコープの中では、両方を持つ型について、この given の `encode` 拡張が別のライブラリの `Encodable in Text` を隠すことがある。そのため `Tel.Acceptance#encode` はメンバーになっている。
++   entry #fieldCollection   コレクションのためのフィールドパーサー：要素を `Tel.Field` の連鎖を通して集める
++       `Tel.field` の代替より前に解決されるので、`List` がそれ自身の `Mirror` から誤って直和型として導出されることはない。
++       木のデコーダーが集めるのと同様に、同じキーワードのすべての出現が蓄積される。
++   entry #fieldList   `List` のためのフィールドパーサー
++   entry #fieldSet   `Set` のためのフィールドパーサー
++   entry #fieldSequence   `Sequence` のためのフィールドパーサー
++   entry #fieldOptional   `Optional` のためのフィールドパーサー：キーワードがないか空のエントリーでは `Unset`
++       `optionalityOptions` に従う。内側のパーサーはフィールドの連鎖から名前で得られるので、`Optional` を通して再帰する型も解決される。
++   entry #encodableOver   `value.in[Text over Tel]`：値を木にエンコードし、テキストとして描画したもの
++       `read[T in Tel]` の書き込み側の鏡像であり、`value.in[Tel]` に対して `show` が描画するテキストである。
++   entry #encodableOverData   `value.in[Data over Tel]`：同じテキストを、スコープにある `Codepage` でバイト列にしたもの
++       `codepages.utf8Codepage` のような `Codepage` が必要である。
++   entry #aggregableIn   `Tel.Parsable` を持たない型のための `source.read[T in Tel]`：木をパースしてからデコードする
++       `source.read[Tel].as[T]` の略記であり、同じ位置追跡とフォーカスを持つ。
++       `.aggregableParsed` より優先度が低く、型を直接パースできる場合はそちらが選ばれる。
++   entry #ParsableDerivation   `Tel.Parsable.derived` の背後にある、直接のフィールドパーサーの Wisteria による導出
 
-@ 0 5 0 1e2a03b734915dc703a359e0477e7405
-+       `Tels2` ミックスインは、型がそのスキーマを導出するための `Tels.Schematic` の given（`text`、`int`、`optional`、`list`、`map`、`schematic`、…）と、それらを組み立ててスキーマにする `tels` メソッドを寄与する。
-+       `Tels` はそれらを継承するので、それらはコンパニオンの暗黙のスコープにあり、導出されたスキーマには `soundness.*` 以外のインポートは要らない。
+@ 0 8 0 15e5ee7c1a2026270ec2eb3bff46a93b
++         BinTEL として届いたドキュメントは、そのスキーマを署名または参照によって名指し、
++         読み手はそれを五つのステップで順に解決する。`Embedded`（フレームがスキーマを運ぶ）、
++         `Builtin`（`Tels.Axiom`）、`Cache` と `Library`（内容アドレス方式の `.Store`）、そして
++         `Lira`（公開されたリリースを取得する `.Delegate`）である。ステップを実行するエンジンは
++         `SchemaResolver` であり、このオブジェクトは語彙を保持する。
++         `.Step` の分類、インメモリの `Memory` を伴う `.Store` の抽象、
++         ステップ 4 の `.Delegate` の SPI、解決されたスキーマのバイト列のための `.Body` ラッパー、
++         そして E コードの分類の外にあり、失敗したステップを名指す `.Error` である。
 
-% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+% 0 1 0 1d3e24904a33db00127e59d7b4a9abe5
 
-@ 2 1 0 0b628dac815e1dc30bb323ef8ac35a4d
-+   entry .Schematic   `Schematic` の TEL における細分化：フィールド単位の極性と定義を備えた型のスキーマ
+@ 0 34 0 187433d2031895050c4c6d8377f93edf
++         パスが繰り返し不可のメンバー、選ばれた出現、またはルートで終わるときは `One(element)` である。
++         セレクターのない繰り返し可能なキーワードで終わるときは `Occurrences(elements)` であり、空のこともある。
++     entry .One   一つの要素
++       entry #element   その要素
++     entry .Occurrences   一つのキーワードの、順序付きの出現の並び
++       entry #elements   ドキュメント順に並んだ出現
++   entry .parse   パスのテキストをパースする。失敗した成分で `Syntax` の `Telp.Error` を発生させる
++       最初の文字が区切り文字を選び、残りはその文字が現れるたびに分割される。
++       区切り文字だけなら `.Root` である。
++       テキストからパスへのデコード `text.as[Telp]` は `.decodable` を通り、コンパイル時の `telp"…"` リテラルは `.interpolable` を通る。
++   entry .unsafeParse   `telp"…"` マクロが既に検査したリテラルをパースする
++       `Unsafe` トークンを取る。このゲートは、テキストが展開時にパースされたことを主張するので、実行時の再パースは失敗しえない。
++       出所の分からないテキストのためのものではない。
++   entry .decodable   `text.as[Telp]`。`Tactic[Telp.Error]` を必要とする
++   entry .interpolable   `telp"…"` リテラル。コードのコンパイル時にパースされる
++       構文エラーは問題の成分の位置で報告され、`jp"…"` や `yp"…"` と同じく、置換は拒否される。
++   entry .encodable   どの成分も含まない最初の区切り文字でパスを描画する
++       `/` が優先され、次に `.`、その後は `.delimiters` の残りが順に続く。成分が 22 個すべてを使い尽くすパスは指し示すことができず、描画は失敗せず `/` に戻る。
++       `Telp(List(t"contact", t"a.b/c")).encode` は `!contact!a.b/c` である。
++   entry #components   パスの成分。ルートが先頭。パスのアイデンティティのすべて
++   entry #prepend   ルート側の端に成分を一つ加えたパス
++       デコードはフォーカスを内側から外側へ作る。外側の `focus` ブロックは内側のものの後に実行される。そのため各階層が自身のキーワードを前に加え、`/person/name` となる。
++   entry #/   `path / component`：葉の側の端に成分を一つ加えて延ばしたパス
++   entry #resolve   スコープにある `Tels` のもとで、型付きの要素の中でパスが選ぶ要素または出現
++       `resolve(element)` は `Tel.Type.assign` が生成した要素をたどり、最初に失敗した成分で `Telp.Error` を発生させる。
++       `resolve(tel)` は、まずドキュメントをスキーマのもとで割り当てる便宜のためのものであり、そのため `Tactic[Tel.Error]` と `Foci[Tel.Focus]` も必要とする。
++       既定値は割り当てられた要素の中で実体化されるので、既定値が与えたキーでも選択できる。インデックスとキーによる選択は同じキーワードの出現だけを数えるので、二つの `cat` の間にある `dog` は cat の並びを乱さない。
 
-% 3 1 0 0910c443b7db374718acad634eaf7baf
+% 5 1 0 178665d97a5935cf036c874f887234d2
 
-@ 4 11 0 0885fb6f5b1b4b1c07380e52ac31bd8f
-+         `Schematic over Tels.Type` は型のスキーマがどう表現されるかを述べる。
-+         `Tels.Schematic` はそれに、TEL が型ではなくフィールドに記録するもの、すなわち `#polarity` と `#repeatable`（`Optional` のフィールドが `Loose` になり、`List` のフィールドが繰り返し可能になるように）を加え、さらに型がスキーマの名前空間に寄与するもの、すなわちその `#identities`、その型と参照する型が宣言する `#definitions` と `#layers`、そしてその型のメンバーが宣言される `#fieldType`（直積型ではそのレコードへの参照である。スキーマは定義に名前を付け、構造体を入れ子にしないからである）を加える。
-+         `Tels.tels` はこれらをルート型のインスタンスから集める。
-+         `Tels` のコンパニオンにある given（`Tels.text`、`Tels.optional`、`Tels.list`、`Tels.schematic`、…）がインスタンスを提供し、型は導出のされ方を制約するために `() => Tels.Scalar(Array(t"identifier"))` のようなインスタンスを手書きしてもよい。
+@ 0 8 0 0e8a93688922752014a1e483271a6abd
++     entry #parse   `BintelReader` から構造体の本文を一つ消費し、値を返す
++   entry .frame   本文のバイトを、スキーマの署名のもとで外部スキーマのドキュメントとして包む
++       `Bintel.frame(body, signature)` は、`.magic`、ドキュメント長（その後のすべてのバイトを数える varint）、署名の長さ、署名のバイト、本文を書き出す。
++       署名は構文的に有効なパリンプセストでなければならない。
++       そのバイト長は末尾のバイトから復元される周期に一致しなければならず（レイヤーのないスキーマでは 33 バイト、レイヤーごとに 2 バイト増える）、そうでなければ `BadSignatureLength`（B03）が発生する。
++       ここでは署名をどのスキーマとも照合せず、本文も調べない。
 
-@ 16 5 0 052265834b4fa7980a7d168b060f5d8a
-+         定義はコンパニオンの `.Naming` によって名前が付けられ、その鍵は型の名前ではなく `.Identity` である。
-+         型は単純名を保つが、ルートから到達する別の型がその名前を共有する場合は、そのグループの各型を、区別できる最も浅い深さまで外側の型で修飾する。そのため名前は、スキーマがどの型に到達するかだけに依存し、到達する順序には依存しない。
+@ 0 30 0 1dc08af803d222f313eab6da2654d099
++   entry .telsSignature   組み込みの `tels` メタスキーマの、固定された BASE-256 シグネチャ
++       `ÔŀưḞ2żbτȚÆAĄſЬMẍỳϋῩJλḤӛ3ñẉḢkŻẋzǓĥ` である。
++       テストスイートが正準な `tels.tel` から再計算するゴールデン値である。
++       これを主張するプラグマは、組み込みのステップで解決される。
++   entry .acceptanceSignature   組み込みの `acceptance` スキーマの固定されたシグネチャ、`Tel.Acceptance.signature`
++       組み込みのステップで `tels` と並んで認識されるので、ピアはスキーマを交換する前にアクセプタンスをパースできる。
++   entry .builtins   組み込みのテーブル：各スキーマの固定された参照、そのシグネチャ、それに応える `Tels`
++       `tels` と `acceptance` の二行であり、それぞれ座標（バージョンの固定はあってもなくてもよい）またはシグネチャによって照合される。
++   entry .Resolved   解決の結果：合成されたスキーマ、その元のドキュメント、そのシグネチャによる同一性、ステップ
++     entry #schema   プラグマのレイヤー選択で合成されたスキーマ
++     entry #document   スキーマの元になったスキーマドキュメント。組み込みのものなら `Unset`
++     entry #signature   照合に使われたシグネチャによる同一性：ベースと選択されたレイヤー
++         デリゲートの答えが保存されるときには、キャッシュのキーでもある。
++     entry #step   どの `Tels.Resolution.Step` が応えたか：`Embedded`、`Builtin`、`Cache`、`Library`、`Lira`
++   entry .inlineSchema   インラインスキーマの本体が定義するスキーマ。それが宣言するすべてのレイヤーと合成される
++       `SchemaResolver.inlineSchema(body)` は、`Tel.Pragma#body` または `Tel#schemaBody` が返すスキーマドキュメントに対するものである。
++       本体は、組み込みの `tels` のもとでスキーマドキュメントとまったく同じように解釈されるので、`.Resolved` のシグネチャは、同じスキーマを独立したファイルに書いた場合のものであり、そのステップは `Embedded` である。
++       有効なスキーマでない本体は、それが引き起こす `Tel.Error` を発生させ、そのときドキュメントはドキュメントスキーマを持たない。
++   entry .resolve   与えられたストア、ライブラリ、デリゲート、埋め込まれたスキーマに対して、プラグマの解決ステップを実行する
++       `SchemaResolver.resolve(pragma, stores = List(), library = List(), delegate = Unset, embedded = Unset, axiom = Tels.Axiom.tels)` として使う。
++       `stores` は順に参照され、デリゲートの答えは最初のストアにキャッシュされる。
++       `library` はスキーマの `Tel` ドキュメントのリストである。
++       `embedded` は自己完結した BinTEL コンテナーが持つシグネチャとスキーマ本体の組であり、プラグマが主張するシグネチャはそれに一致しなければならない。
++       結果は `.Resolved` である。
++       インラインスキーマを持つプラグマは、その本体の `.inlineSchema` に解決され、何も検索されない。その参照とレイヤーの選択は無視され、プラグマが主張するシグネチャは計算されたものでなければならない。
 
-% 21 1 0 07717945724dfcc80c006c65bdec0f71
-
-@ 22 4 0 1e7df586ccd023fd0b4cf3998798c3fa
-+     entry .Definitions   型が寄与するレコードとセレクトの定義
-+       entry #records   レコードの定義。直積型自身のものが先頭
-+       entry #selects   セレクトの定義。直和型自身のものが先頭
-+     entry .Identity   導出された定義のアイデンティティ：型の単純名と外側の名前
-
-% 26 1 0 1e2a83b7ed3a07f11a7f2f57a6965b36
-
-@ 27 11 0 09c0b1e4d492715302e558ec71120494
-+           `enclosing` は型を囲むパッケージ、オブジェクト、クラスを内側から順に並べ、コンパイラが生成する `$` 接尾辞は取り除く。
-+           名前ではなく型を鍵にすることで、`Phrase.Code` と `Element.Code` を区別しつつ、複数の経路で到達する一つの型をそれと認識できる。
-+       entry #name   型の単純名
-+       entry #enclosing   外側のスコープの名前。内側から順に並ぶ
-+       entry #qualified   内側から `depth - 1` 個の外側の名前で修飾した名前
-+           外側の名前はそれぞれ、ASCII の英字と数字を先頭大文字にして `TypeName` の一部として寄与する。
-+           深さ 2 の `Phrase.Code` は `PhraseCode`、深さ 3 では `PkgPhraseCode` になる。
-+           無名のスコープは何も寄与しない。
-+     entry .Naming   到達するすべてのアイデンティティを踏まえて、スキーマの定義にどう名前を付けるか
-
-% 38 1 0 0e37f3069b4dd24606e5cfba359d3025
-
-@ 39 41 0 12dc9f6e4626f0a0022b87bb70d08d69
-+           `Naming(identities)` で作る。単純名が衝突する型はグループにまとめられ、各グループは名前が異なるか変化しなくなるまで、深さを増しながら修飾される（`Identity#qualified`）。
-+           それでも一致する名前は `#ambiguous` であり、`Tels.tels` は二つの型を黙って一つの定義にまとめず、スキーマを拒否する（E210）。
-+       entry .simple   すべての型を単純名で呼ぶ命名
-+       entry .apply   アイデンティティのリストの命名。衝突するグループだけを修飾する
-+       entry #apply   アイデンティティによる定義の名前
-+       entry #ambiguous   修飾の後も二つの異なる型が共有している名前
-+     entry .schemaOf   `Tels.Schematic` であるかもしれない `Schematic` から得る、ある命名のもとでのメンバーのスキーマ
-+         普通の `Schematic` には受け渡す命名がないので、その `schema()` をそのまま使う。
-+     entry .fieldTypeOf   ある命名のもとで、メンバーが宣言される型
-+     entry .identitiesOf   メンバーのスキーマティックが寄与するアイデンティティ。普通の `Schematic` では何もない
-+     entry .definitionsOf   メンバーのスキーマティックが寄与する定義。普通の `Schematic` では何もない
-+     entry .layersOf   メンバーのスキーマティックが寄与するレイヤー。普通の `Schematic` では何もない
-+     entry .merge   複数のフィールドや入れ子のレコードが寄与する同名のレイヤーを一つにまとめる
-+         最初に現れた順に並ぶ。
-+         オーバーレイのメンバーとバリデーター、レコードとスカラーは連結される。同名のセレクトは結合され、複数のメンバーを通じて到達する直和型は、その除外を一つずつ一度だけ寄与する。
-+     entry .distinct   各名前の最初の定義
-+     entry #Transport   スキーマの表現：`Tels.Type`
-+     entry #polarity   この型のフィールドの required 軸の極性。上書きされなければ `Implicit`
-+         `Optional[T]` とコレクションでは `Loose` である。
-+         既定が `Tight` でなく `Implicit` なのは、導出されたスキーマが、作者が書くであろうスキーマと同じハッシュになり、`required` フラグを持たないようにするためである。
-+     entry #repeatable   この型のフィールドの repeatable 軸の極性。コレクションでは `Loose`
-+     entry #schema   `Naming` で定義に名前を付けた、型のスキーマ
-+         引数のない `schema()` は、衝突のないスキーマと同じく、各定義を単純名で呼ぶ。
-+         `schema(naming)` は `Tels.tels` が呼ぶものである。
-+     entry #fieldType   この型のメンバーが宣言される型
-+         スカラーやフラグではスキーマそのもの、直積型では登録されたレコードへの `Tels.Reference`、直和型では `<Sum>Value` というラッパーレコードへの参照である。
-+     entry #selectDefinitions   直和型が寄与するセレクトの定義。スカラーと直積型では空
-+     entry #identities   この型とそれが参照する型が寄与する、すべての定義のアイデンティティ
-+         `seen` は再帰的な型を通る再帰を断ち切る。
-+         `Tels.tels` はそれらすべてにまとめて名前を付けるので、単純名を共有する二つの型は、どちらかが作られる前に区別される。
-+     entry #definitions   ある命名のもとで、この型とそれが参照する型が寄与するすべての定義
-+     entry #layers   直積型の `@assign` フィールドが形成するレイヤー。入れ子のレコードが寄与する形で
-+         各レイヤーは、それがまとめるフィールドによってレコードを細分化する。
-+         直和型は、その `@retract` ケースが指定するレイヤーを寄与し、それぞれはそれらのケースを除外した、直和型の名前のセレクトである。
-+     entry #rootLayers   同じレイヤーを、ルートドキュメントが寄与する形で：自身のフィールドをオーバーレイに置く
-
-@ 81 1 0 1a0830c0aa1a498b181b413a01d6531b
-+   entry .Derivation   `Tels.schematic` の背後にある `Derivable`：直積型をレコードに、直和型をセレクトに
-
-% 82 1 0 150ba0225c14628202308b0f69305d9a
-
-% 83 1 0 09602f45b5bb780e19671ed3ca641475
-
-@ 84 10 0 1f14ab293128210915dba9c1d635ae46
-+         直接使うものではない。導出の拠点として `Tels.schematic` が委譲する先である。
-+         `conjunction` は直積型を `Tels.Schematic` として導出する。その `schema()` はレイヤーに属さないフィールドの構造体であり、`fieldType` はそのレコードへの参照であり、`@assign` アノテーションの付いたフィールドがレイヤーを形成する。
-+         `disjunction` は直和型を、そのケースの名前付きセレクトとして導出する。`@retract` アノテーションがケースを除外するレイヤーを形成し、メンバーの位置で使う `<Sum>Value` というラッパーレコードを持つ。
-+         フィールドのキーワードはラベルをケバブケースにしたもの、または `@name` である。
-+         再帰的な型が自身のインスタンスを召喚できるように、メンバーは遅延して作られる。
-+     entry .conjunction   直積型の `Tels.Schematic` を導出する
-+     entry .disjunction   直和型の `Tels.Schematic` を導出する
-
-@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
-+       `Tels` のコンパニオンに混ぜ込まれ、その given を `Tels.Type` の暗黙のスコープに置く。直接使うものではない。
-+       `Tels` はそのメンバーを継承し、メンバーには `Tels.tels` などとして到達する。
-+       given は `encoded`、`text`、`string`、`int`、`long`、`double`、`boolean`、`optional`、`list`、`set`、`sequence`、`map`、`schematic` であり、メソッドは `tels` である。
-+   entry #encoded   BinTEL エンコーディングが宣言された型のスキーマを導出する
-+       `Tel.Encoded[name]` が付いた型は、`encoding` が `name` であるスカラーとして導出されるので、AST と段階化された BinTEL の経路は、構成上そのワイヤ形式で一致する。
-+       `Tels` のコンパニオンを通じて暗黙のスコープにある。
-+   entry #text   `Text` は制約のないスカラーとして導出される
-+   entry #string   `String` は制約のないスカラーとして導出される
-+   entry #int   `Int` は制約のないスカラーとして導出される
-+   entry #long   `Long` は制約のないスカラーとして導出される
-+   entry #double   `Double` は制約のないスカラーとして導出される
-+   entry #boolean   `Boolean` は `true` か `false` を保持する制約のないスカラーとして導出される
-+       `Boolean` のフィールドはスカラーであり、`Flag` ではない。
-+       ドキュメントには `active true` と書き、裸のキーワードは値ではない。
-+   entry #optional   `Optional[T]` のフィールドは、required の極性を `Loose` とした `T` のスキーマとして導出される
-+       フィールドは `optional` と書かれる。その定義、レイヤー、アイデンティティは `T` のものである。
-+   entry #list   `List[T]` のフィールドは、`T` のスキーマの繰り返し可能でオプショナルなフィールドとして導出される
-+       TEL はフィールドをコレクションで包まず、繰り返す。
-+       `item 1`、`item 2`、`item 3` は、`optional repeatable` と宣言された一つの `item` メンバーの三回の出現である。
-+   entry #set   `Set[T]` のフィールドは、`T` のスキーマの繰り返し可能でオプショナルなフィールドとして導出される
-+   entry #sequence   `Sequence[T]` のフィールドは、`T` のスキーマの繰り返し可能でオプショナルなフィールドとして導出される
-+   entry #map   `Map[K, V]` のフィールドは、`key` と `value` からなる繰り返し可能な `entries` として導出される
-+       `entries` の構造体はインラインであり、参照すべき自身のレコードを持たない。
-+       そのため `Map` のフィールドを持つスキーマはドキュメントに型を付けられるが、`Tels.Renderer` で描画すること（`InlineStruct`）も、ハッシュ化することも署名することもできない。
-+   entry #schematic   `Tels.Derivation` を通じて、任意の直積型または直和型のスキーマを導出する
-+       ケースクラスはそのフィールドのレコードとして導出される。各キーワードはフィールド名をケバブケースにしたもの（または `@name`）であり、`Optional` とコレクションのフィールドは `#optional` と `#list` が述べるとおりに緩められ、`@assign(layer)` のフィールドはレイヤーにまとめられる。
-+       enum やシールされたトレイトは、そのケースのセレクトとして導出され、`@retract(layer)` のケースは指定されたレイヤーによって除外される。
-+       フィールドはセレクトを直接参照できないので（E217）、メンバーの位置では、直和型にはその `select` を一つ保持する `<Sum>Value` という名前のレコードを通じて到達する。
-+   entry #tels   型のスキーマを組み立てる：`Tels.tels[T](name)`
-+       型とそれが参照する型が寄与するすべての定義のアイデンティティを集め、それらに名前を付ける。型は単純名を保つが、ルートから到達する別の型がその名前を共有する場合は、それぞれを外側の型で修飾し（`Phrase.Code` と `Element.Code` は `PhraseCode` と `ElementCode` になる）、違いが出るまで深くしていく。
-+       さらに、各レコードとセレクトを一度だけ登録し、`@assign` と `@retract` のレイヤーを形成し、`Tels.Validation` の基本検査を実行する。
-+       `Tel.Error` を発生させる。二つの型を修飾によって区別できない場合は `DuplicateDefinition`（E210）を、それ以外は基本検査が見つけたものを発生させる。
-+       ルート型自身のレコードは、あるメンバーがそれを参照する場合、すなわち再帰の場合にのみ登録される。
-
-@ 0 13 0 1790692dbe54be271a80f7088423f486
-+       `decode(data, schema, codecs, checkCanonical = false)` は、エンコードされたスカラーのバイトを `Tel.Codec.Bindings` を通じて読む。
-+       名前が解決されないかバインディングが構成されていなければ `CodecUnresolved`（B13）、コーデックがバイトを拒否すれば `CodecDecodeFailed`（B14）であり、`checkCanonical` を指定した場合、デコードしたテキストを再エンコードしてもバイトが再現されなければ `CodecNoncanonical`（B15）である。
-+   entry .read   型からスキーマを導出して、BinTEL の本文のバイトを直接型付きの値にする
-+       `Bintel.read[Person](bytes)` は `person.bintel` の逆である。
-+       `Tels.tels[Person](t"root")` でスキーマを導出し、そのもとで本文をデコードし、ツリーを `Tel` として示し、それを型の `Tel.Decodable` でデコードする。
-+       型には `Tels.Schematic` が必要であり（すべてのケースクラスとシールされた直和型はそれを導出する）、呼び出しには、バイトのための `Tactic[Bintel.Error]` と、値のための `Tactic[Tel.Error]` が必要である。値のエラーは通常の `Foci` を通じて蓄積される。
-+       `Tel.Codec.Bindings` と `checkCanonical` を取るオーバーロードは、`.decode` と同じく、エンコードされたスカラーをバインディングを通じて読む。
-
-@ 0 72 0 1114d90cfe4ad48907931e57797846a9
-+       イメージは常に、合成されたスキーマをそのシグネチャとともに持ち、封印されたイメージはドキュメントの値ハッシュを持ち、本文とヘッダーのダイジェストを持つこともある。
-+       作業用イメージはバイト単位で決定的ではないが、封印されたイメージは決定的であり、そのバイト列はドキュメントだけで決まる。
-+   entry #Topic   イメージがどの型の値のものか、わかっていればその型：`Ratel of Cast`
-+   entry .encode   型の割り当てられた `Tel.Element` のルートを、仕様の正準なライターによって RaTEL イメージにする
-+       `Ratel.encode(element, schema, codecs, digests)` は、ドキュメントを `schema` のもとで配置する。
-+       `schema` は宣言されたとおりにレイヤーごと与えられ、そのシグネチャと並んで BinTEL として埋め込まれる。
-+       `codecs` の既定値は `Tel.Codec.Bindings.all` であり、`digests`（既定値は `true`）はダイジェストのセクションを加える。
-+       書き出されるものは封印されている。
-+       発生させるのは `Ratel.Error` で、`SchemaUnlayoutable`（`↯/t.5.11`）、`CodecUnresolved`（`↯/t.5.19`）、スカラーが宣言する幅とバイト列の幅が異なる値に対する `WidthMismatch`（`↯/t.5.22`）、スキーマが記述しないモデルに対する `Unencodable`、2 GiB 以上のイメージに対する `Oversized` がある。
-+       また、コーデックが拒否する値に対しては `Tel.Error(EncodingRejected)` を発生させる。
-+       拡張 `tel.ratel(schema)`、`element.ratel(schema)`、`value.ratel` はこれを呼び出す。
-+   entry .openable   `Viewable` なもの（パス、イメージ、手元の `Offheap`）を、その場で読むために `Ratel` として開く
-+       `source.open[Ratel]()` は、ソースの `zephyrine.Viewable` インスタンスを通してその `Offheap` ビューを貸し出し、ヘッダーをコピーして検査し、埋め込まれたスキーマをデコードし、そのシグネチャを再計算し、レイアウトを導出して、テーブルとインデックスのディレクトリをそれに照らして検査する（`↯/t.5.1`–`↯/t.5.13`、`↯/t.5.19`、`↯/t.5.28`、`↯/t.5.29`）。
-+       そして、ブロックに `Ratel.Reader` を与え、アクセサー `ratel` がそれを指す。
-+       それ以外は、求められるまで何も読まない。
-+       リーダーはビューを捕捉するので、ブロックより長く生きることはできない。
-+       フラグは `Ratel.Flag` である。
-+
-+       `Write` を含むモードでは、ソースは `Viewable#hold` を通して変更のためにバイト列を貸し出し（ファイルは排他ロックのもとでマップされ、`Holding` はそのまま使われる）、イメージはその所有者によって開かれる。
-+       封印されたイメージは封印を解かれ、ブロックの間はダーティとして印が付けられ、リーダーは `Ratel.Row` と `Ratel.Rows` の変更を受け付ける。
-+       `Ratel` の値のように変更できないソースは、`Unwritable` で拒否される。
-+   entry .typedOpenable   `Viewable` なものを `Ratel of topic` として開く：型 `topic` の値のイメージであり、それ以外のものではない
-+       `openable` と同じだが、スキーマシグネチャが `topic` から導出されたスキーマのものでないイメージは、ブロックが実行される前に `Mismatched` で拒否される。
-+   entry .surveyable   ほかの何かが貸し出すビューから、イメージをその場で読む：公開された名前の `Observer` がイメージを開くときに通すもの
-+   entry .typedSurveyable   `surveyable` と同じだが、型 `topic` の値のイメージに対するもので、ほかのものは `Mismatched` で拒否する
-+   entry .State   イメージが読まれるときの状態：`Sealed` または `Unsealed`
-+       封印されたイメージはコンパクトで変化せず、共有できる。
-+       封印されていないイメージは、その所有者が閉じた作業用イメージである。
-+       変更中のイメージはダーティであり、まったく読まれない。
-+   entry .Flag   `open[Ratel]` に求められること：`Verify`、`Canonical`、`Salvage`、`Codecs(bindings)`、`Validators(registry)`
-+       `Verify` はブロックの前にリーダーの `verify` を実行し、仕様の意味での検証するリーダーにする。
-+       `Canonical` は、エンコードされたスカラーの各値を、読まれるときにもう一度エンコードさせ、そのバイト列がそのテキストのエンコード結果でなければ `CodecNoncanonical` として拒否させる。
-+       `Salvage` は、ダーティのまま残されたイメージを、その全体が検証されたうえで、所有者が開けるようにする。
-+       `Codecs(bindings)` は、このモジュールが定義しないエンコーディングに対するコーデックを、`Tel.Codec.Bindings.all` に先立って束縛し、`Validators(registry)` は、スキーマが名指すバリデーターを、組み込みのものに先立って束縛する。
-+   entry .viewable   イメージを、ヒープ上にあるそのバイト列のビューとして扱い、ファイルと同じように開けるようにする
-+   entry .Reader   開かれたイメージ：そのスキーマ、ルートの行、ドキュメント全体に対する操作
-+     entry #Topic   このリーダーのブランド：独自の型であり、リーダーが与えるすべての行がそれを持つ
-+     entry #root   ドキュメントのルート。`Ratel.Row of reader.Topic` として
-+     entry #schema   イメージが持つ、合成されたスキーマ
-+     entry #signature   イメージが持つスキーマシグネチャ。信頼されたスキーマを要求するリーダーはこれを比較する
-+     entry #valueHash   ヘッダーが持っていれば、ドキュメントの値ハッシュ
-+     entry #materialise   イメージがエンコードする意味モデル。`Bintel.decode` が与えるのと同じもの
-+     entry #verify   ダイジェスト、ドキュメント全体、各行のヘッダー、すべてのインデックスを木として、またその行との対応として、そして値ハッシュを検査する
-+     entry #state   イメージが封印された状態で開かれたか、作業用イメージとして開かれたか
-+     entry #seal   このイメージのドキュメントを、封印されたイメージとして新たに書き出したもの：履歴にかかわらず同じバイト列になる
-+     entry #sealAs   `seal` と同じだが、ある型の値のイメージに対するもの：`Ratel of topic`、または `Mismatched`
-+     entry #repack   このイメージのドキュメントを、作業用イメージとして新たに書き出したもの：拡張の余地があり、ゴミを含まない
-+         `seal(to)` と `repack(to, slack)` は、新しいイメージを `to` に書き込む。
-+         `to` はホールドできる `Viewable` なもの（パスまたは `Holding`）であり、ドキュメントも新しいイメージもヒープ上に作ることなく、このイメージの行から書き込まれる。
-+         バイト列は `seal()` と `repack(slack)` が与えるものである。
-+         その間に保持しなければならないものは、ファイルの場合、その隣の、あとで削除されるファイルに保持される。
-+         変更できないターゲットは、`Unwritable` で拒否される。
-+     entry #renumber   `repack(to, slack)` と同じだが、このイメージの行から新しいイメージの行への対応をブロックに与える
-+     entry #committed   イメージが割り当てた領域の終わり。封印されたイメージではその長さである
-+     entry #garbage   コミットされた長さより下にあって何にも使われていないバイト数。リパックによって回収される
-+     entry #reserve   書き込み用に開かれたイメージを、その数のバイトの予備を持つように拡張する
-+   entry .Row   その場で読まれる一つのレコード：`text`、`data`、`texts`、`flag`、`count`、`record`、`/`、`has`、`holds`、`as`
-
-@ 0 19 0 16e786cd823143c9073ebd78414a0496
+@ 0 19 0 032b33c5f0141f2215c6fa152a45298e
 +       直接使うためのものではない。
 +       このオブジェクトは、マクロに安定した置き場所を与えるために存在する。
 +       （`Tel` のコンパニオンである `object Tel` は同じソースファイルで宣言され、`Tel` のもとで文書化されている。）
@@ -552,18 +298,38 @@ jiku 2 language
 +       パラメーターリストを一つだけ持つ、トップレベルまたはオブジェクトの中に入れ子になったケースクラスを必要とする。
 +       `@name` アノテーションでキーワードの名前が変えられない場合、キーワードはパックされたワードの比較にコンパイルされる。
 
-@ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
+@ 0 1 0 0b624c6d1147bd020af86805c76780ee
++ entry .BintelInlinable   `Bintel.Parsable` のコンパイル時の生成：木を作らない、本文のバイト列に対する平坦なパーサー
+
+@ 0 7 0 0e501a268ac23a580b1cd0083387d739
++       `BintelInlinable.parsable[T]` は、ケースクラスまたはシールされた直和型に対する単相の `T is Bintel.Parsable` をコンパイル時に生成する。
++       入れ子のレコード、繰り返しフィールドの収集、バリアントの振り分け、葉のパーサーはすべて、本文のバイト列に対する一つのパーサーにインライン化される。
++       したがって `Bintel.parse[T](bytes)` は、`Tel.Element` の木も、その `Tel` 表現も、`Bintel.read` が通るテキスト形式のデコードも実体化しない。
++       値の意味はテキスト形式とまったく同じである（葉の誤り、存在しない値の扱い、フォーカス、番兵の値）。
++       AST の経路も同じテキスト形式のインスタンスで終わるからである。
+
+% 5 1 0 016ee8a3cf95ecc816d5ed514abd2445
+
+@ 0 8 0 0501cf86d463f1ac19182a6f9669dd3c
++   entry .parsable   ケースクラスまたはトップレベルのシールされた直和型に対する `T is Bintel.Parsable` を、コンパイル時に生成する
++       `BintelInlinable.parsable[T]` は、`Bintel.parse[T]` が見つけられるように、given として束縛する。
++       生成器が計画できない型（フィールドの位置にある直和型、`Map`、届く範囲にインスタンスがないフィールド）は、その形を示すコンパイルエラーになる。
++   entry .derived   ケースクラスに対する構造的なインスタンス。呼び出されたときにリフレクションで調べる
++       マクロではない。
++       `Lucid[Self]` は `#parse` の呼び出しとともに届く。
++       `derives` 節のために `ForBintel.derived` が包むのはこれである。
++   entry .ForBintel   `derives` 節のキャリア：`case class Play(…) derives BintelInlinable.ForBintel`
+
+@ 0 1 0 16849459f7cb1c80103c1a2d9feca527
++ entry .Inlinable   `Tel.Parsable` のコンパイル時の生成：インスタンスから組み立てた平らなテキスト形式のパーサー
+
+@ 0 5 0 1dc2ccc4930c9f9d0e98fd53d2621ac4
 +       `Inlinable.parsable[T]` は、ケースクラスやシールされた直和型に対して、単相の `T is Tel.Parsable` をコンパイル時に生成する。`Tel.Parsable.staged` に似ているが、`Inlinable` のインスタンスを通して組み立てられる。入れ子のレコード、コレクションの収集、独自の葉のパーサーはすべて、`Tel.Reader` の上の 1 つの平らなパーサーにインライン化され、実行時のディスパッチも、インスタンスの配列も、組み立てたパーサー間のアダプターの経由もない。
 
-% 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+% 0 1 0 1f9d7a6c69d540661363a505cb44d5e4
 
-@ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
-+   entry .apply   `inbound` と `outbound` のメッセージ型に対して `Duplex` をフレーム化する
-+       `Framed[Reply, Request](duplex)` は `Tels.tels` で 2 つのスキーマを導出するので、両方の型に `Tels.Schematic` が、`inbound` に `Tel.Decodable` が、`outbound` に `Tel.Encodable` が必要である。
-+       受信側のイテレーターは、接続がフレーム化されたときではなく最初に引き出されたときに開かれるので、フレーム化が、まだ何も送っていない相手を待ってブロックすることはない。
-+   entry #send   メッセージを BinTEL にエンコードし、長さを前置した 1 つのフレームとして送る
-+       書き込みはミューテックスで直列化される。2 つのメッセージのフレームがワイヤ上で交互に混ざると読めなくなり、`Duplex.send` はそれを呼び出し側に任せているからである。
-+   entry #messages   受信したメッセージ。一度だけ開かれ、その後は同じものが返される 1 つのイテレーターとして
-+       `Duplex` の契約は単一の読み手なので、どの呼び出しでも同じイテレーターが返される。それを引き出すと、各フレームが受信側のスキーマのもとでデコードされる。
-+       何かが読まれる前に送られたメッセージは順に届き、イテレーターは相手が閉じたときに終わる。
-+   entry #close   下にある duplex を閉じる
+@ 0 5 0 0d7f7f19c5beef2c1734d190e157b65e
++   entry .parsable   ケースクラスやシールされた直和型に対して `T is Tel.Parsable` をコンパイル時に生成する
++   entry .derived   ケースクラスのための構造的なインスタンス。呼び出されたときにリフレクトされる
++       レコードのフィールドの値はその子であり、自身のエントリーの行より 1 段深い。これは導出エンジンの読み方である。
++   entry .ForTel   `derives` 節のキャリア：`case class Play(…) derives Inlinable.ForTel`

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 5 0 1465390364b9ce6e1f98030c4da88210
++ entry .fqcn   `fqcn"…"` 插值器：完全限定类名，在代码编译时验证
++     `fqcn"com.example.Main"` 是一个 `Fqcn`，在编译时按与 `Fqcn(text)` 相同的规则检查：每个路径段非空，由 ASCII 字母、数字、`_` 和 `$` 组成，不以数字开头，且不是 Java 关键字。
++     违反规则的名称会导致一个指明原因的编译错误。
++     该字面量不接受替换。
+
+@ 0 5 0 0e8d1d0fe7e9f390102989dbdc0af5f3
++       `Fqcn` 是至少能够命名一个类的类名：它的每个 `#parts` 都非空，由 ASCII 字母、数字、`_` 和 `$` 组成，不以数字开头，且不是 Java 关键字，并且至少有一段——类型表明了这一点，这正是 `#className` 和 `#packageName` 成为全函数的原因。
++       它由 `Fqcn(text)` 构造（会抛出 `Fqcn.Error`），或在编译时由 `fqcn"…"` 构造，或用 `as[Fqcn]` 从文本解码。

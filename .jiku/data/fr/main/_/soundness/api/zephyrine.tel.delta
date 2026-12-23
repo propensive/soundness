@@ -1,37 +1,16 @@
 jiku 2 language
 
-@ 0 7 0 131dda5f5e6fc0b80e255d9209d44c60
-+     detail
-+         Un `Long` opaque : la position absolue dans le flux à laquelle `Cursor#mark` a été
-+         appelée. Les marques survivent au compactage, puisque ce sont des positions dans le flux
-+         et non des indices dans le tampon, mais une marque ne peut être prise qu'à l'intérieur de
-+         `Cursor#hold`, qui garde sa région en tampon. Deux marques délimitent un `grab`, un
-+         `clone` ou un `slice`, et `cue` revient à l'une d'elles. `Mark.Initial` est la position
-+         zéro. Les marques se comparent par leur position. `Mark` est aussi exporté au niveau du
-+         package, sous le nom `zephyrine.Mark`.
-
-@ 0 3 0 09d73e0615bfcc330da768756bfc1b7a
-+     entry .unsafeAt
-+       info
-+           une marque à une position absolue dans le flux, qu'aucun appel à `mark` n'a donnée
-+       detail
-+           Prend `using Unsafe` : une position calculée à partir d'une marque ne se trouve dans la
-+           région retenue que sur la parole de son appelant.
-
-@ 0 7 0 13da1128e8098148199943e85bae163e
-+     detail
-+         Un jeton sans état : `Cursor#mark` prend un `using Cursor.Held`, que seuls `Cursor#hold`
-+         (et `.lookahead`) fournissent, si bien qu'une marque ne peut être prise que là où le
-+         compactage ne peut pas abandonner la région marquée. Une seule instance sert à
-+         tous les holds, et elle n'est pas publique.
-+   entry .unsafeHeld
-+     info
-+         le jeton `Cursor.Held` sans hold, pour un analyseur qui garde son propre hold ouvert
-+     detail
-+         Prend `using Unsafe`. Un analyseur qui ouvre un seul hold et qui marque, revient aux
-+         marques et extrait depuis ses propres méthodes ne peut pas passer le jeton à chacune en
-+         paramètre ; quiconque appelle cette méthode garantit qu'un hold est ouvert sur le curseur
-+         avec lequel le jeton est utilisé.
+@ 0 10 0 04175b89fc9f1adc01f182d227b08290
++     Le noyau est un seul composant, `zephyrine.core`, pour la JVM, Scala.js et Scala
++     Native, la lecture de mots SWAR derrière `Words.load` étant fournie par plateforme :
++     `core-jvm` lit un mot via un `VarHandle` sur tableau d'octets, `core-portable` par décalages
++     et ou logiques. Tout ce qui figure dans la liste d'exports est dans le package parapluie
++     `soundness`, et les packages de choix `lineation` et `parsing` fusionnent avec ceux du
++     parapluie. `Region` et `Slate` ne sont délibérément *pas* exportés (leurs extensions inline
++     à types dépendants ne survivent pas aux redirections d'export), pas plus que les éléments
++     internes du noyau `Utf8`, `Words`, `WordLoad`, `Blockpool`, `Handoff` et `Freelist` : on
++     les atteint sous les noms `zephyrine.Region`, `zephyrine.Utf8`, etc. Un second composant,
++     `zephyrine.layout`, contient `Structural`, `ByteOrder` et le package de choix `byteOrders`.
 
 @ 2 0 0 07dea33af408330a10bd8db2c835ba4b
 +   entry #skip
@@ -60,106 +39,11 @@ jiku 2 language
 +         la ligne et la colonne enregistrées au moment où une marque a été prise, lues à l'intérieur
 +         d'un hold
 
-@ 0 3 0 16030d81373de63615bdd135fc17f134
+@ 0 2 0 19bf7b2e82732d7f0802d3614185f3a2
 +     detail
-+         La marque doit être une marque du hold courant, ce que dit son type, puisque seule une
-+         région retenue est garantie d'être encore en tampon. Une méthode à laquelle on passe une
-+         marque prend le jeton avant elle :
-+         `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
-
-@ 0 2 0 025300221112ae0604c0b3dcca0e4293
-+     detail
-+         La lambda ne doit pas retenir la référence au stockage, que le compactage peut invalider
-+         après l'appel. Exige un `Cursor.Held`, comme `#grab`.
-
-@ 1 1 0 0e3921c291c9270214602bd78db149af
-+         Exige un `Cursor.Held`, comme `#grab`.
-
-@ 0 6 0 189400afd5586a28143f4b76caa3da94
-+   detail
-+       Un `Int` opaque, exporté depuis `internal` : un octet non signé (`0..255`), le code d'un caractère, ou la
-+       sentinelle `Datum.End` (`-1`) pour un curseur épuisé — le seul datum qui ne puisse pas être dérivé d'un
-+       octet ou d'un caractère. Il est distinct d'un `Int` brut afin que l'arithmétique ou la confusion entre
-+       octet et caractère ne puissent pas se produire silencieusement ; c'est un sous-type d'`Int` : la
-+       comparaison avec un `Byte` ou un `Char` est donc celle des entiers, et se compile en un seul `int == int`.
-
-@ 0 6 0 06775a759307618d173ce22d67fbf5c2
-+   detail
-+       `Json is Positionable by JsonPointer to Json.Ast.Position`, par exemple : `Operand` est le
-+       type de chemin, `Result` la `Parse.Format.Position` concrète. Les extensions uniformes `locate`
-+       et `locateKey` passent par elle, si bien que chaque format sensible au suivi expose la
-+       recherche de position de la même manière. Une valeur analysée sans
-+       `parsing.trackPositions` dans la portée ne porte aucune position, et toute recherche donne
-+       `Unset`.
-
-@ 0 3 0 0a2ea04a9e5ed8bb162a85b082f40b26
-+   entry #Result   le type de position vers lequel se résout le format, une `Parse.Format.Position`
-+   entry #locate   la position du nœud qu'adresse un chemin, ou `Unset`
-+   entry #locateKey   la position de la clé qui correspond au dernier segment du chemin, ou `Unset`
-
-@ 2 1 0 1acfa25cbad7d3570f7b11788e2542c5
-+   entry .Format   le nom d'un format analysé et les types de position et de problème que portent ses erreurs d'analyse
-
-% 3 1 0 1b58111a665654ca0b6ca2ea97d74bf9
-
-@ 4 3 0 0540dcf8766fa67f13f3a6159bd16c84
-+         Chaque objet de format (le `Json` de jacinta, le `Tel` de stratiform, …) est un `Parse.Format`,
-+         qui nomme ses types `Position` (où dans le code source) et `Issue` (ce qui n'allait pas)
-+         afin que `Parse.Error` puisse signaler
-+         `the JSON was not valid at line 3, column 7 because …` de façon uniforme.
-
-% 7 1 0 1bd7be9794829aad16c17b441e216233
-
-@ 8 1 0 034556d1e87a25de008b959ed51d9ba3
-+     entry .Position   où dans le code source une erreur a été trouvée
-
-% 9 1 0 0d54e64cc0be80f90d8b2ad3d6064b6d
-
-@ 10 12 0 03dfd5ff9fdbcb691eb949f96a036067
-+           `describe` rend la position ; `offset` et `length`, tous deux `Unset` par défaut, donnent
-+           une plage de caractères ; et `span` est le `Span` uniforme qu'expose l'API publique des
-+           erreurs, construit à partir de la position et de la longueur sauf si un implémenteur qui
-+           suit les lignes le redéfinit.
-+       entry #describe   la position, rendue sous forme de texte
-+       entry #offset   la position en caractères, si elle est connue
-+       entry #length   la longueur de la plage concernée, si elle est connue
-+       entry #span   la position sous forme de `Span`
-+     entry .Issue   ce qui n'allait pas dans l'entrée
-+       entry #describe   le problème, sous forme de message
-+     entry #name   le nom du format, tel qu'il apparaît dans un message d'erreur
-+     entry #Position   le type de position du format
-+     entry #Issue   le type de problème du format
-
-@ 0 5 0 0fc28968586426000405d484d0788174
-+   detail
-+       Nommée d'après l'état des données plutôt que d'après ce qui la lève : le pull d'un `Stream.Source`
-+       et les `Streamable`, `Writable` et `Sink` de turbulence la signalent tous, elle se trouve
-+       donc avec `Stream` et `Stream.Source`. turbulence la réexporte, si bien que `Truncation` se résout
-+       aussi bien via `import soundness.*` que via `import turbulence.*`.
-
-@ 2 1 0 09743bd8e440baa20b66e8c9160e1aac
-+   entry .Source   une source de flux rematérialisable : chaque pull crée un nouvel endpoint exclusif sur le même contenu
-
-% 3 1 0 172ec219ff6e47050adba664f4ed1892
-
-@ 4 8 0 034ff9d27122620c14e0c96e22ed04f2
-+         Un `Stream` se lit une seule fois ; un `Stream.Source[medium]` peut être tiré un nombre
-+         quelconque de fois, chaque `apply()` donnant un nouveau flux sur le même contenu. C'est un
-+         trait plutôt qu'un type fonction, car une lambda ne peut pas créer une nouvelle capacité à
-+         portée comme résultat, alors que le résultat d'une méthode est réajusté à chaque site
-+         d'appel ; et comme `apply` prend une `Tactic[Truncation.Error]` (le pull est l'endroit où
-+         une source coupée trop tôt est signalée), une lambda ne s'y convertit pas.
-+         `Stream.Source(expression)` crée une source qui évalue à nouveau l'expression à chaque
-+         `apply()` ; donnez l'argument de type, comme `Stream.Source[Data](…)`, là où le type
-+         attendu ne suffit pas à le fixer. Une classe anonyme convient aussi.
-
-% 13 3 0 1372d76869ce26fa06e5acf2c568b6f1
-
-% 17 1 0 0272636fb110383811cfad8e168c2c0f
-
-% 19 1 0 05bcdb0c774f214a1300a7425e36c274
-
-% 20 1 0 19695866179e1091081830a78c21a006
++         S'efface en un appel d'interface renvoyant `Object` plus un unboxing quand l'instance
++         n'est pas résolue à la compilation, c'est pourquoi les boucles critiques convertissent
++         plutôt le tampon une fois.
 
 @ 21 0 0 19695866179e1091081830a78c21a006
 +     entry .apply   `Stream.Source(expression)` : une source dont chaque tirage évalue l'expression pour obtenir un nouveau flux

@@ -359,7 +359,7 @@ entry .Mcp   the Model Context Protocol: its records, its JSON-RPC interface, se
     entry #uri   the template's URI
   entry .PromptMessage   one message of a prompt: a role and a content block
     detail
-        `Mcp.Interface#prompts/get` makes a `Discourse.Human` message a `User` `TextContent` and an
+        `Mcp.Interface#prompts/get` makes a `Discourse.Human` message a `User` `TextContent` and a
         `Discourse.Agent` message an `Assistant` one.
     entry #role   who speaks, as `Role`
     entry #content   what is said, as a `ContentBlock`
@@ -908,6 +908,7 @@ entry .Content   the content-block vocabulary MCP and the Agent Client Protocol 
       ```scala
       import soundness.*
       import strategies.throwUnsafely
+      import synesthesia.Content
 
       val block: Content.ContentBlock = Content.TextContent(t"Hello")
       block.in[Json].show                         // {"type": "text", "text": "Hello"}
@@ -966,7 +967,7 @@ entry .Content   the content-block vocabulary MCP and the Agent Client Protocol 
   entry .Role   who a message is from: the user or the assistant
     detail
         `User` and `Assistant`, encoded as `user` and `assistant`; `Mcp.Interface` makes a
-        `Discourse.Human` prompt message a `User` one and an `Discourse.Agent` message an `Assistant` one.
+        `Discourse.Human` prompt message a `User` one and a `Discourse.Agent` message an `Assistant` one.
     entry .encodable   writes `user` or `assistant`
     entry .decodable   reads `user` or `assistant`, raising `Json.Error` for anything else
   entry .ContentBlock   a block of content: text, an image, audio, a resource link or an embedded resource
@@ -978,6 +979,7 @@ entry .Content   the content-block vocabulary MCP and the Agent Client Protocol 
 
         ```scala
         import soundness.*
+        import synesthesia.Content
 
         val blocks: List[Content.ContentBlock] =
           List(Content.TextContent(t"Hello"), Content.ResourceLink(t"readme", t"docs://readme"))
@@ -1202,7 +1204,7 @@ entry .human   the `human"…"` interpolator: a `Human` message, with substituti
     ```
 
 entry .agent   the `agent"…"` interpolator: an `Agent` message, with substitutions shown as text
-    As `human"…"`, making an `Discourse.Agent`: the assistant's side of a prompt's conversation.
+    As `human"…"`, making a `Discourse.Agent`: the assistant's side of a prompt's conversation.
 
     ```scala
     import soundness.*
@@ -1216,7 +1218,7 @@ entry .internal   the macro implementations behind `human"…"`, `agent"…"` an
       Not for direct use: the object exists so that the macros have a stable home.
   entry .prompt   the macro behind `human"…"` and `agent"…"`
       Concatenates the literal parts with each substitution's `Showable` rendering and
-      splices a `Discourse.Human` or an `Discourse.Agent`.
+      splices a `Discourse.Human` or a `Discourse.Agent`.
   entry .spec   the macro behind `Mcp.Specification.mcpSpecification`
       Reads the `@tool`, `@resource` and `@prompt` methods of a server type (including
       annotations on overridden methods), derives their schemas, and splices an

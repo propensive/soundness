@@ -1,20 +1,6 @@
 jiku 2 language
 
-@ 0 9 0 01013528350ac8441fa09b9840605676
-+     Każde źródło to mały trait: `Environment` odpowiada na nazwę zmiennej jej opcjonalnym
-+     tekstem, `System` odpowiada na nazwę właściwości, a `WorkingDirectory` i
-+     `TemporaryDirectory` nazywają po jednym katalogu. Metoda, która z któregoś z nich czyta,
-+     przyjmuje je jako parametr `using`, więc jej zależność od otoczenia jest widoczna w jej
-+     sygnaturze, a test, piaskownica lub demon obsługujący wiele powłok może dostarczyć inne.
-+     Odczyt jest typowany: zmienną odczytuje się jako składową `Environment`
-+     (`Environment.editor[Text]`, gdzie nazwa w camel case staje się `EDITOR`), właściwość jako
-+     kropkowaną ścieżkę składowych `System.properties`
-+     (`System.properties.user.home[Text]()`), a każda dekoduje się do żądanego typu, zgłaszając
-+     `Environment.Error` lub `System.Property.Error`, gdy wartość nie jest ustawiona.
-
-% 0 1 0 164e1479f60a83a10dbb550e509843b4
-
-@ 0 8 0 1a3d60359dc266bc0ea0bea2ecae3fd5
+@ 0 8 0 0781dbe1f198c7951f1b5eacaa6fae8d
 +       Obiekt towarzyszący to sposób odczytu zmiennej. `Environment.editor[Text]` odczytuje
 +       `EDITOR`: nazwa składowej w camel case staje się konwencjonalną nazwą zmiennej w upper
 +       snake case (`xdgConfigHome` to `XDG_CONFIG_HOME`), a argument typu mówi, do czego wartość
@@ -25,152 +11,7 @@ jiku 2 language
 +       poprawnym identyfikatorem albo jest znana dopiero w czasie wykonania, odczytuje się przez
 +       `Environment[Text](t"NAME")`.
 
-% 0 1 0 140a588921c01bed09f9bfec5f17f867
-
-@ 0 20 0 073b5c58d21ae31313848e2fd32dd248
-+   entry .apply   odczytuje zmienną po jej nazwie z czasu wykonania, zdekodowaną do żądanego typu
-+       `Environment[Text](t"HOME")` odczytuje zmienną nazwaną przez tekst, przez instancję
-+       `Environment.Variable[Label, T]` dla typu (`Text` lub dowolnego typu `Decodable in Text`), i zgłasza
-+       `Environment.Error`, jeśli nie jest zdefiniowana. Wymaga `Environment` w zasięgu. To
-+       forma dla nazwy, która nie jest znana aż do czasu wykonania albo nie jest
-+       identyfikatorem; dobrze znaną zmienną prościej odczytać przez dostęp do składowej,
-+       `Environment.home[Text]`.
-+   entry .selectDynamic   forma dostępu do składowej: `Environment.xdgConfigHome[Text]` odczytuje `XDG_CONFIG_HOME`
-+       Każdy identyfikator jest składową `Environment`: nazwa w camel case jest tłumaczona na
-+       upper snake case (`xdgConfigHome` na `XDG_CONFIG_HOME`, `term` na `TERM`) przez
-+       `defaultName` instancji `Environment.Variable`, zmienna jest odczytywana z `Environment` w zasięgu, a
-+       jej tekst dekodowany przez instancję dla nazwy i argumentu typu. `Environment.Error` jest
-+       zgłaszany przez `Tactic` w zasięgu, gdy zmienna nie jest zdefiniowana. Argument typu jest
-+       zwykle potrzebny: `Environment.home[Text]` albo `Environment.home[Path on Linux]`, gdzie
-+       instancja `Environment.Variable.home` odczytuje ścieżkę dowolnego typu
-+       `Instantiable across Paths from Text`.
-+   entry .provided   `Environment` z dowolnego `Environment.Provider` w zasięgu
-+       Given w obiekcie towarzyszącym, więc nie wymaga importu: wszędzie tam, gdzie `Provider`
-+       – na przykład wywołanie CLI, które przenosi środowisko, z którego je wywołano – jest
-+       givenem, `Environment` można przywołać bezpośrednio.
-+   entry .Provider   coś, co przenosi kanoniczne środowisko, na przykład wywołanie CLI
-
-@ 0 6 0 19ac3cbb7eec910d156f48dc9dd5c104
-+   entry .Variable   jak jedna zmienna środowiskowa jest nazywana i dekodowana, według etykiety w camel case
-+     detail
-+         `Environment.Variable[alias, T]` to klasa typów stojąca za `Environment.alias[T]`: dla etykiety
-+         takiej jak `"xdgConfigHome"` zna rzeczywistą nazwę zmiennej (`#defaultName`, czyli
-+         `#name`, jeśli instancja go nadpisuje, a w przeciwnym razie etykietę w upper snake case)
-+         i wie, jak odczytać (`#read`) jej tekst jako `T`.
-
-@ 0 9 0 0234ef1dfb87adc3028e2f190fafd7a7
-+         Obiekt towarzyszący ma instancje dla dobrze znanych zmiennych, każdą kluczowaną jej
-+         etykietą: `home`, `mail`, `shell`, `oldpwd`, `windowid`, `editor`, `pager`, `manpager`,
-+         `sshAuthSock`, `xdgDataHome`, `xdgConfigHome`, `xdgBinHome`, `xdgStateHome`,
-+         `xdgCacheHome` i `xdgRuntimeDir` odczytują pojedynczą ścieżkę dowolnego typu
-+         `Instantiable across
-+         Paths from Text`; `path`, `xdgDataDirs` i `xdgConfigDirs` odczytują listę ścieżek,
-+         podzieloną według właściwości `path.separator` z `System` w zasięgu (lub `:`, gdy jej
-+         nie ma); `columns` odczytuje `Int`; a `lang`, `display` i `term` odczytują `Text`. Z
-+         rodzica `Environment.Protovariable` pochodzą dwie instancje rezerwowe dla dowolnej etykiety:
-+         `generic` odczytuje tekst taki, jaki jest, a `decoder` odczytuje go jako dowolny typ
-+         `Decodable in Text`.
-
-% 0 5 0 18c678740a82e9820c62b2f36a004254
-
-% 0 4 0 0bb1b08e15791a6803b878ce6755885f
-
-@ 0 31 0 08863e8ecdfe5b590fc97a26c89bcca0
-+         Program może zadeklarować własną instancję dla zmiennej, jako given `Variable["myVar",
-+         MyType]`, a `Environment.myVar[MyType]` ją odczyta.
-+     refer ambience.Environment
-+     refer ambience.Environment.Protovariable
-+     entry .path   `PATH`, jako lista ścieżek podzielona według separatora ścieżek platformy
-+         Wymaga `System` dla właściwości `path.separator`, z `:` jako wartością rezerwową.
-+     entry .xdgDataDirs   `XDG_DATA_DIRS`, jako lista ścieżek
-+     entry .xdgConfigDirs   `XDG_CONFIG_DIRS`, jako lista ścieżek
-+     entry .xdgDataHome   `XDG_DATA_HOME`, jako ścieżka
-+     entry .xdgConfigHome   `XDG_CONFIG_HOME`, jako ścieżka
-+     entry .xdgBinHome   `XDG_BIN_HOME`, jako ścieżka
-+     entry .xdgStateHome   `XDG_STATE_HOME`, jako ścieżka
-+     entry .xdgCacheHome   `XDG_CACHE_HOME`, jako ścieżka
-+     entry .xdgRuntimeDir   `XDG_RUNTIME_DIR`, jako ścieżka
-+     entry .home   `HOME`, jako ścieżka
-+     entry .mail   `MAIL`, jako ścieżka
-+     entry .shell   `SHELL`, jako ścieżka
-+     entry .oldpwd   `OLDPWD`, jako ścieżka
-+     entry .windowid   `WINDOWID`, jako ścieżka
-+     entry .editor   `EDITOR`, jako ścieżka
-+     entry .pager   `PAGER`, jako ścieżka
-+     entry .manpager   `MANPAGER`, jako ścieżka
-+     entry .sshAuthSock   `SSH_AUTH_SOCK`, jako ścieżka
-+     entry .columns   `COLUMNS`, jako `Int`
-+     entry .lang   `LANG`, jako tekst
-+     entry .display   `DISPLAY`, jako tekst
-+     entry .term   `TERM`, jako tekst
-+     entry #defaultName   rzeczywista nazwa zmiennej: `#name`, jeśli ustawiono, a w przeciwnym razie etykieta w upper snake case
-+         `"xdgDataHome"` staje się `XDG_DATA_HOME`, a `"term"` staje się `TERM`.
-+     entry #name   jawna nazwa zmiennej, nadpisująca wyprowadzoną; domyślnie `Unset`
-+     entry #read   dekoduje tekst zmiennej do typu instancji
-
-@ 0 9 0 166cf7c7ba39a533010ede4c52e3e312
-+   entry .Protovariable   rezerwowe instancje `Environment.Variable` dla dowolnej etykiety: jako tekst lub jako dowolny dekodowalny typ
-+     detail
-+         Rodzic obiektu towarzyszącego `Environment.Variable`, zawierający dwie instancje, które dotyczą każdej
-+         etykiety, z niższym priorytetem niż instancje nazwane w samym `Environment.Variable`: dlatego
-+         `Environment.anything[Text]` odczytuje dowolną zmienną jako tekst, a
-+         `Environment.anything[Int]` dekoduje ją instancją `Int is Decodable in Text`. Zwykle nie
-+         odwołuje się do niego bezpośrednio.
-+     entry #generic   dowolna zmienna, jako jej surowy tekst
-+     entry #decoder   dowolna zmienna, zdekodowana do typu, który jest `Decodable in Text`
-
-@ 0 7 0 0a1a20614b4d5286191f5fcf7a224c06
-+       Właściwości odczytuje się przez `.properties`, z kropkowaną nazwą zapisaną jako ścieżka
-+       składowych zakończona aplikacją, której argument typu mówi, do czego dekoduje się
-+       wartość: `System.properties.user.home[Text]()`, `System.properties.file.separator[Char]()`.
-+       Instancje `System.Property` obiektu towarzyszącego znają typy standardowych właściwości
-+       (`java.home` i `user.home` jako ścieżki, `os.arch` jako `Architecture`,
-+       `java.class.version` jako `Int`), a każda inna właściwość odczytuje się jako `Text` lub
-+       jako dowolny typ `Decodable in Text`. Właściwość, która nie jest zdefiniowana, zgłasza
-+       `System.Property.Error`.
-
-% 0 1 0 177527058cccd7cb1ffcc1302e3b247a
-
-@ 0 4 0 0070470d4ca239110f0f1ffe9c302a1e
-+         `System.properties.a.b.c[T]()` odczytuje właściwość `a.b.c`: każdy dostęp do składowej
-+         rozszerza `System.Property.Access` o jeden segment, a końcowa aplikacja odczytuje właściwość z
-+         `System` w zasięgu przez instancję `System.Property` dla tej nazwy i typu.
-+         `System.properties[T](t"a.b.c")` odczytuje właściwość po jej nazwie z czasu wykonania.
-
-@ 0 6 0 1894e886231bcdd703b36f0643d8df10
-+     entry .apply   odczytuje właściwość po jej nazwie z czasu wykonania, zdekodowaną do żądanego typu
-+         Wymaga `System` i instancji `System.Property` dla typu: `Text` lub dowolnego typu
-+         `Decodable in Text`. Zgłasza `System.Property.Error`, jeśli właściwość nie jest zdefiniowana.
-+     entry .selectDynamic   rozpoczyna kropkowaną nazwę właściwości: `System.properties.user` to `System.Property.Access["user"]`
-+   entry #apply   wartość właściwości według nazwy albo `Unset`, jeśli nie jest zdefiniowana
-+       Jedyna metoda abstrakcyjna, surowy tekst. Typowane odczyty wywołują ją i dekodują wynik.
-
-@ 0 13 0 17d15028cf7cf92713aa77270414d22d
-+   entry .Property   jak jedna właściwość systemowa, według kropkowanej nazwy, jest dekodowana do typu
-+     detail
-+         `name is System.Property of T` to klasa typów stojąca za `System.properties.<name>[T]()`: dla
-+         literałowej nazwy właściwości wie, jak odczytać (`#read`) opcjonalny tekst jako `T` i co
-+         zrobić, gdy właściwości brakuje. Obiekt towarzyszący ma instancje dla standardowych
-+         właściwości JVM, więc każda odczytuje się jako swój naturalny typ: `java.home`,
-+         `user.home` i `user.dir` jako ścieżka dowolnego typu
-+         `Instantiable across Paths from Text`; `file.separator` i `path.separator` jako `Char`;
-+         `os.arch` jako `Architecture`; `java.class.version` jako `Int` (`65` dla Javy 21); a
-+         `java.version`, `java.vendor`, `java.vendor.url`, `java.runtime.version`,
-+         `line.separator`, `user.name`, `os.name` i `os.version` jako `Text`. Każda inna
-+         właściwość odczytuje się jako `Text` (`.generic`) lub jako dowolny typ `Decodable in
-+         Text` (`.decoder`), a każda z nich zgłasza `System.Property.Error` przez `Tactic` w zasięgu,
-+         jeśli nie jest zdefiniowana.
-
-@ 0 3 0 1b5d4232256739a200f1798d8125573b
-+         Standardowe instancje o ustalonym typie panikują, zamiast zgłaszać błąd, przy brakującej
-+         właściwości, ponieważ JVM zawsze je definiuje; instancje ogólne oraz
-+         `javaRuntimeVersion` i `javaClassVersion` wymagają `Tactic[System.Property.Error]`.
-
-% 0 5 0 09dde1dd796deddd1ee27c5619d60faa
-
-% 0 4 0 002d7f567c2f732b1eb5f19cb0c83f14
-
-@ 0 44 0 0cf27626a2313f7e0c7046b11d69aa3c
+@ 0 44 0 1a3ba82970a78d291a0424d91c6c36c0
 +         Nazwę właściwości, która jest słowem kluczowym Scali, taką jak `class` w
 +         `java.class.path`, zapisuje się w odwrotnych apostrofach.
 +     refer ambience.System
@@ -218,9 +59,11 @@ jiku 2 language
 +     entry #read   dekoduje opcjonalny tekst właściwości, przy danej jej nazwie, do typu instancji
 +     entry #Self   nazwa właściwości, jako literałowy typ łańcuchowy
 
-@ 0 5 0 17f6b139d2c8f20105a427726baf27f9
-+   entry .javaBaseSystem   właściwości JVM, z `java.lang.System.getProperty`
-+   entry .emptySystem   system, który nie definiuje żadnych właściwości
-+       Dla testu, który nie może zależeć od JVM, na której działa: każdy odczyt to `Unset`, więc
-+       każdy typowany odczyt zgłasza `System.Property.Error` albo, dla standardowych właściwości o
-+       ustalonym typie, panikuje.
+@ 0 7 0 139f049c5aaa05470b2098b31b2d8305
++       `TemporaryDirectory` nazywa jeden katalog jako tekst `#directory()`, a `#path[T]` tworzy
++       z niego dowolny typ ścieżki. Te do zaimportowania po nazwie znajdują się w pakiecie
++       `temporaryDirectories`: `javaBaseTemporaryDirectory` odczytuje `java.io.tmpdir` JVM,
++       `systemTemporaryDirectory` – tę samą właściwość, ale wymaga `System` w zasięgu, a
++       `environmentTemporaryDirectory` – pierwszą z `TMPDIR`, `TMP` i `TEMP` z `Environment` w
++       zasięgu. Funkcja najwyższego poziomu `temporaryDirectory[Path on Linux]` rozwiązuje ten w
++       zasięgu do typu ścieżki.

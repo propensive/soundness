@@ -50,10 +50,11 @@ detail
 
     - `ypsiloid.core` — `Yaml` and everything inside it, `YamlPath`, the `y"…"` and `yp"…"`
       interpolators, and the choice packages `formatting`, `optionalityOptions`,
-      `discriminables`, `dynamicAccess` and `conversions`. It compiles for the JVM, Scala.js
+      `discriminables`, `dynamicAccess`, `conversions` and `equalities`. It compiles for the JVM, Scala.js
       and Scala Native.
     - `ypsiloid.http` — the `postables`, `servables` and `construables` givens which let a
-      `Yaml` travel as an `application/yaml` request or response body.
+      `Yaml` travel as an `application/yaml` request or response body, and `detectables`, which
+      recognizes one.
 
     Several givens are choices and must be imported by name, since `import soundness.*` does
     not import givens: `formatting.blockYamlFormatting` enables `show` and HTTP encoding,
@@ -94,8 +95,8 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       ```
 
       A document is a value: every update (`#update`, `#updateDynamic`, a `lens`) builds a
-      new `Yaml` and leaves the old one as it was. Two documents are equal when their trees
-      are structurally equal (`Yaml.Ast.deepEquals`), whatever their positions.
+      new `Yaml` and leaves the old one as it was. Two documents are equal when their values
+      are, whatever the order of a mapping's entries and whatever their positions.
 
       Reading: `.decodable` and `.aggregable` parse text, `.aggregableData` parses bytes
       without transcoding, and `.aggregableAll` reads a `---`-separated stream as a
@@ -407,7 +408,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
   entry .intEncodable   `Int is Encodable in Yaml`: an integer scalar
   entry .longEncodable   `Long is Encodable in Yaml`: an integer scalar
   entry .integralEncodable   any `Integral` type encodes as an integer scalar, through `toLong`
-  entry .doubleEncodable   `Double is Encodable in Yaml`: a decimal scalar, with `.inf` and `.nan` spelt as YAML does
+  entry .doubleEncodable   `Double is Encodable in Yaml`: a decimal scalar, with `.inf` and `.nan` spelled as YAML does
   entry .floatEncodable   `Float is Encodable in Yaml`: a decimal scalar
   entry .booleanEncodable   `Boolean is Encodable in Yaml`: `true` or `false`
   entry .textEncodable   `Text is Encodable in Yaml`: a string scalar, quoted when rendering requires
@@ -630,8 +631,8 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     entry .foreachEntry   applies an inline body to each key and value of a mapping array
     entry .deepEquals   structural equality of two nodes, walking sequences and mappings
         Two parses of the same text are different array instances; this compares them by
-        content, and is what `Yaml#equals` uses. Numbers compare by kind and value, so
-        `Integer(1)` and `Decimal(1.0)` are not equal.
+        content, a mapping's entries in order, where `==` on a `Yaml` ignores their order.
+        Numbers compare by kind and value, so `Integer(1)` and `Decimal(1.0)` are not equal.
     entry .isAbsent   whether the node is the absent sentinel: a missing field, or `Yaml#apply` on a missing key
     entry .isNull   whether the node is a YAML `null`
     entry .isLong   whether the node is an integer within a `Long`'s range
@@ -733,8 +734,8 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
           `NotType(found: Yaml.Primitive, expected: Yaml.Primitive)` (number 1) is a node of
           the wrong kind, such as a string where an integer was due; `Absent` (number 2) is a
           field the mapping does not have, or a `null` or missing value under a strict
-          optionality policy. Both are `Clarification`s, so an error's number is `31.1` or
-          `31.2`.
+          optionality policy. Both are `Clarification`s, so an error's number is `134.1.1` or
+          `134.1.2`.
       entry .communicable   renders a reason as its message
   entry .Primitive   the seven kinds of node, as an error names what it found and expected
     detail
@@ -1355,7 +1356,7 @@ entry .discriminables   how a sum type's variant is named on the wire: by a `typ
 entry .dynamicAccess   the given which enables `doc.field` reads and `doc.field = value` updates
   detail
       `Yaml#selectDynamic`, `#applyDynamic`, `#update`, `#updateDynamic` and the `Yaml.lens`
-      given are all gated on a `Yaml is Dynamical`, so that a misspelt member name is a
+      given are all gated on a `Yaml is Dynamical`, so that a misspelled member name is a
       compile error rather than a silent field lookup. Import `dynamicYaml` to grant it to a
       scope, or wrap a block in `dynamically[Yaml]:` (or `dynamically:` for every format)
       to grant it there alone.
@@ -1401,6 +1402,19 @@ entry .construables   reading an `application/yaml` body as a `Yaml`, for the `y
       body of media type `application/yaml` is constructed as a `Yaml`, so a request or
       response body of that type parses on arrival. Not available on Scala.js.
   entry .yamlConstruable   `"application/yaml" is Construable to Yaml`
+
+entry .detectables   recognizes content as `application/yaml` by how it opens, for the `ypsiloid.http` source set
+  detail
+      A `%YAML` directive and a document-start marker are both optional, so a match is
+      plausible rather than certain. Imported by name: `import detectables.yamlDetectable`.
+  entry .yamlDetectable   `"application/yaml" is Detectable`: content which opens, after whitespace, with `%YAML` or `---`
+
+entry .equalities   another way to compare two `Yaml` values, a given to import by name
+  detail
+      Without an import two documents are equal when their values are, whatever the order of
+      a mapping's entries, and a number held as a `Bcd` equals the same number held as a `Long`
+      or a `Double`.
+  entry .representationalYamlEquality   `Yaml is Discernible` by representation: a number as it is held, a mapping's entries in order
 
 entry .internal   the macro implementations behind `y"…"` and `yp"…"`
   hidden

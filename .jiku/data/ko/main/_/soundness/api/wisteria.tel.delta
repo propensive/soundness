@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 8 0 0af744a8ca4baa901b1040368a92ecad
++       두 규칙은 모두 `inline`입니다. 사용 지점에서 파생 그래프의 타입마다 한 번씩 확장되며,
++       그래서 람다의 `contextual`이 올바른 필드 타입의 인스턴스가 될 수 있고,
++       `inline if choice[derivation]`이 (전체 경로로 쓴) `scala.compiletime.error`로 컴파일
++       타임에 어떤 형태를 거부할 수 있습니다. 이름 붙일 만큼 흔한 실수가 두 가지 있습니다.
++       _given instance derived in trait Derivation does not match type…_로 끝나는 긴 오류는
++       거의 언제나 다형 람다의 타입 변수에 상한이 빠졌다는 뜻이고(`[variant]`가 아니라
++       `[variant <: derivation]`), `Product`에 대한 불일치는 `conjunction`의 타입 매개변수에
++       `<: Product`가 빠졌다는 뜻입니다.
+
+@ 0 22 0 00b64926e317464f018a0740a819592c
++         `choice[derivation]`은 모든 변형이 싱글턴인지(데이터 없는 이름들의 열거형인지)를 코드가
++         컴파일될 때 알려 주며, `inline if choice[derivation] then … else
++         scala.compiletime.error("…")`로 쓰므로, 그런 열거형에만 의미가 있는 파생은 나머지를 자기
++         메시지로 거부합니다.
++     entry #disjunction   합 타입 규칙: 변형들의 인스턴스로부터 합 타입의 인스턴스를 만듦
++         추상 메서드이며, 파생하는 객체가 구현합니다. `disjunction[derivation:
++         SumReflection]: typeclass[derivation]^`은 파생 그래프의 합 타입마다 한 번씩 미러를
++         스코프에 둔 채 호출되며, 인스턴스를 반환하는데, 보통 `variant`나 `delegate` 위의 람다
++         형태입니다. `conjunction`처럼 캡처 검사 아래에서 새것(`^`)입니다.
++     entry #choice   합 타입의 모든 변형이 싱글턴인지 여부, 코드가 컴파일될 때 정해짐
++         `transparent inline`이므로 `inline if choice[derivation]`은 컴파일 타임에 해석되고
++         선택되지 않은 분기는 제거되며, 그렇지 않으면 빌드를 실패시켰을
++         `scala.compiletime.error`도 함께 제거됩니다. 맨 이름들의 열거형과 케이스 객체들의
++         봉인된 트레이트에서는 참이고, 변형 하나라도 데이터를 담으면 거짓입니다. 타입의 심볼을
++         살펴서 정하므로, 그래프의 인라인 깊숙한 곳에서도 믿을 수 있습니다.
++   entry #derivedOne   합 타입 하나에 대한 인스턴스, 한 단계 깊이
++       타입에 `disjunction`을 적용하되 그 미러를 소환하고, 새 결과를 `typeclass[derivation]`으로
++       좁힙니다. 여기서 곱 타입은 컴파일 오류입니다.
++   entry #derived   모든 합 타입에 대해 인스턴스를 파생하는 given
++       `Derivation#derived`와 같습니다. 도달할 수 있는 타입들의 그래프를 만들고 루트의
++       인스턴스를 반환합니다. 이 파생에는 `conjunction`이 없으므로, 도달할 수 있는 타입 중 곱
++       타입(예컨대 필드를 가진 변형)에는 자체 인스턴스가 있어야 합니다.
+
+@ 0 9 0 0f47bceadbb64e241690c83752517eda
++         `Variant.Error[derivation](label)`은 합 타입에 대한 오류를 만들며, 합 타입의 이름과 그
++         변형 레이블들을 컴파일 타임에 채워 넣습니다.
++     entry .apply   합 타입에 대한 오류를 만듦: `Variant.Error[Sum](label)`
++         타입의 심볼에서 `sum`과 `validVariants`를 채우는 인라인 메서드이므로, 호출자는 문제가
++         된 레이블만 제공합니다.
++     entry #inputLabel   어떤 변형도 가리키지 않은 레이블
++     entry #sum   합 타입의 이름
++     entry #validVariants   합 타입의 변형 레이블들, 선언 순서대로
++   entry .Index   변형의 `index`에 붙는 브랜드: `Int & Variant.Index[variant]`

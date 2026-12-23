@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 193d60d7a57a274c1c750ff893ade1ce
++ La *dimensione attesa* può essere sbagliata. Un filtro che riceve
++ molti più elementi di quelli per cui è stato costruito continua a funzionare, ma il suo tasso di
++ falsi positivi sale oltre il tasso richiesto. Il tasso è una promessa su un filtro usato come
++ previsto, non una garanzia che vale comunque il filtro venga riempito.

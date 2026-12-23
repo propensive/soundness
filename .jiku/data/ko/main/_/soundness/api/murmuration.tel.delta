@@ -1,93 +1,79 @@
 jiku 2 language
 
-% 0 1 0 132eba1d1d0303f105891c4544b44726
+@ 0 10 0 01b59e861649632402d55240cd57c99c
++     _Murmuration_은 Soundness 컬렉션의 어휘입니다. 컬렉션이 *할 수 있는 일*, 즉 순회되기,
++     자신의 모양으로 다시 만들어지기, 매핑되기, 뒤집히기, 다른 모양으로 변환되기, 포함 여부를
++     검사받기를 말하는 타입클래스들과, 그 타입클래스들 위에 한 번만 작성된 연산들로
++     이루어지므로, `map`, `filter`, `bind`, `fold`, `group`, `sweep` 등은 수신자가 `List`,
++     `Set`, `Map`, `Chain`, 동결된 `Array`, (문자로 순회되는) `Text`, 또는 Java 컬렉션이든
++     똑같이 읽힙니다. 컬렉션 *타입* 자체, 즉 `List`, `Sequence`, `Set`, `Map`, `Ledger`, 지연
++     `Chain`, 동결된 `Array[element]^{}`(`Array[Byte]^{}`로서의 `Data` 포함)는 proscenium
++     자신의 것이며, 표준 라이브러리의 멤버를 하나도 드러내지 않습니다. murmuration은 그 각각에 어휘를
++     부여하는 인스턴스와 어휘 자체를 제공합니다.
 
-@ 0 6 0 05814a3e42b46eae11859b5c573cb32b
-+       `reshape`는 *캡처하는* 이터레이터(`Iterator[Operand]^`)를 받습니다. 연산이 만드는
-+       이터레이터가 호출자의 람다를 캡처하기 때문입니다. 모든 인스턴스는 이를 즉시 소진하므로
-+       아무것도 빠져나가지 않습니다. `Chain`에는 인스턴스가 없습니다. 지연 재구성되는 체인은
-+       이터레이터와 그것이 쥔 람다를 붙잡아 둘 텐데, 고정된 `Result`는 이를 나타낼 수 없으므로
-+       체인의 변환 연산은 `Chain`의 멤버입니다. 직접 만드는 인스턴스는 `List.build`가 주는 것과
-+       같은 빌더에 이터레이터를 소진합니다:
+@ 0 37 0 0a85698dc2d9d10e118b1d2e1758495e
++     - **이름.** `bind`는 모나드 바인드입니다. `flatMap`은 같은 연산이며 `for` 컴프리헨션이
++       이것으로 디슈가링되기 때문에만 존재합니다. (rudiments의) `each`가 루프이고,
++       `foreach`는 같은 디슈가링 이유로 존재합니다. `fold`는 표준 라이브러리의 `foldLeft`,
++       `trace`는 그 `scanLeft`, `sweep`은 그 `collect`, `group`은 그 `groupBy`, `batched`는
++       그 `grouped`, `excerpt`는 그 `slice`, `deduplicate`는 그 `distinctBy`, `has`는 그
++       `contains`, `flat`은 그 `flatten`, (rudiments의) `keep`/`skip`은 그 `take`/`drop`,
++       `order`는 그 `sortBy`, `except`는 그 `diff`입니다. `filterNot`은 없습니다.
++       `filter(!predicate(_))`로 씁니다.
++     - **값에 의한 오버로드와 술어에 의한 오버로드.** 메서드가 비교할 값이나 적용할 술어를
++       받을 수 있는 곳에서는, 요소 타입이 허용하는 한 둘 다 한 이름으로 제공됩니다. `count`와
++       `where`는 예외입니다. 요소 타입이 경로 의존적이면 값 오버로드가 모든 람다와 모호해지므로,
++       한 요소를 세는 관용구는 `count(_ == value)`입니다.
++     - **비용은 숨기지 않고 인정합니다.** 이름이 암시하는 것보다 비용이 큰 연산, 즉 `List`의
++       `size`와 `last`, `Chain`의 `size`, `List`의 위치 기반 `at`은 proscenium의
++       `dysasymptotics` 패키지에 있는 이름 붙은 given 뒤에 게이트되어 있으며(`import
++       dysasymptotics.linearSize`, `linearAccess`, `unboundedSize`), 비용을 받아들이는 파일이나
++       블록에서 *이름으로* 임포트합니다. `nil`(비어 있음)은 어디서나 O(1)이며 게이트되지
++       않습니다. `.stdlib`로 게이트를 피하지 마십시오. 비용이 타당한 곳에서 여십시오.
++     - **변환**은 `xs.to[List]`, `xs.to[Set]`, `pairs.to[Map]`, `chars.to[Text]`,
++       `xs.to[Array]`(`Convertible` 위의 rudiments의 `to`)입니다. 모양을 타입으로 명명하는
++       *대괄호* 형태입니다. 표준 라이브러리의 괄호 형태 `xs.to(List)`는 자체 멤버 `to`를 지닌
++       표준 라이브러리 수신자에서만 살아남습니다. (이전의 `transmute[T]`는 임시 이름으로 된 이
++       연산이었으며, 지금은 `to[T]`입니다.)
++     - **정렬은 알고리즘을 명명합니다.** (rudiments의) `sort`와 `order`에는 스코프에
++       `SortAlgorithm` given이 필요하며, `sortingAlgorithms` 중 하나를 이름으로 임포트하여
++       고릅니다. 기본값은 없고 두 임포트는 모호성이 됩니다. 또한 요소나 키에 대한
++       `Comparable`이 필요합니다.
++     - **표준 라이브러리는 경계입니다.** 임의의 불투명 컬렉션에 대한 `xs.stdlib`는 그 stdlib
++       형태를 주며(`List`는 복사본, 그 밖의 것은 뷰), `List.from(…)`, `Set.from(…)`, …으로 돌아옵니다. 그러한 모든
++       경계 넘기는 grep으로 찾을 수 있으며, 덕분에 프로그램의 나머지 부분이 전체 어휘 안에
++       머물 수 있습니다. `java.lang.Iterable`, `java.util.Iterator`, `java.util.Map`,
++       `java.util.Enumeration`에 대한 `Traversable` 인스턴스도 있으므로, `javaList.to[List]`에는
++       아무런 변환도 필요하지 않습니다.
++     - **배열은 컬렉션이 아닙니다.** 동결된 `Array[e]^{}`는 `Traversable`, `Reshapable`,
++       `Convertible`이므로 읽고, 매핑하고, 변환할 수 있지만, `List` 같은 표면을 통해서가 아니라
++       복사로 편집합니다(proscenium과 denominative의 `define`, `omit`, `Array.concat`,
++       `Array.thaw`/`Array.freeze`). 가변 `Array[e]^`는 `sort()`로 제자리에서 정렬됩니다.
 
-@ 0 25 0 13558a7622d4d73804167cb9f3fced04
-+   entry #reshape   새 요소의 이터레이터로부터 `Result`를 만듦
-+       이터레이터는 배타적이며 그 요소를 만든 람다를 캡처할 수 있습니다. 엄격한 인스턴스는
-+       호출 안에서 이를 완전히 소비합니다.
-+   entry .Stable   모양이 요소 순서를 보존하는 인스턴스의 하위 트레이트
-+       `List`, `Sequence`, `IndexedSeq`, 동결된 배열, `Ledger`, 그리고 (`Ledger`나
-+       `List`로 가는) `Map` 인스턴스가 이를 확장하며, `.set`이나 `.map`은 확장하지 않습니다.
-+       `self is Reshapable.Stable by e to r`을 요구하는 연산은 그로써 순서 없는 수신자에서
-+       쓸 수 없게 되며, 이 때문에 `Set(3, 1, 2).sort`는 특별한 순서 없는 집합을 반환하는 대신
-+       컴파일에 실패합니다. 이 이름은 정렬 알고리즘이 안정적이라는 것이 아니라 *모양*이
-+       순서를 유지한다는 뜻입니다. 전자에 대해서는 `SortAlgorithm`을 참조하십시오.
-+   entry .list   `List`는 새 요소 타입의 `List`로 다시 만들어짐(안정)
-+       원본에 대해 하위 타입 매개변수적이므로(`list <: List[element]`), `List[e] & Populated`
-+       수신자도 모양이 바뀝니다. 변환이 목록을 비울 수 있으므로 결과는 일반
-+       `List[element2]`입니다.
-+   entry .set   `Set`은 `Set`으로 다시 만들어짐(순서 없음, 안정 아님)
-+   entry .sequence   `Sequence`는 `Sequence`로 다시 만들어짐(안정)
-+   entry .indexedSeq   표준 라이브러리 `IndexedSeq`는 `IndexedSeq`로 다시 만들어짐(안정)
-+   entry .frozenArray   동결된 `Array[e]^{}`는 새로운 동결된 `Array[e2]^{}`로 다시 만들어짐
-+       새 요소 타입의 `ClassTag`가 필요합니다. 다시 만든 배열은 새것이므로, 동결은 구성에 의해
-+       보장됩니다.
-+   entry .map   `(key2, value2)` 쌍으로 다시 만든 `Map`은 `Map[key2, value2]`임
-+       우선순위가 가장 높은 `Map` 인스턴스입니다. 쌍 결과를 내는 `remap`과 쌍 단위 `bind`는 `Map`으로
-+       남습니다. `Stable`이 아니며, 안정적인 쌍 재구성은 `.Fallback`의 `mapToLedger`로 넘어갑니다.
-+   entry .ledger   쌍으로 다시 만든 `Ledger`는 `Ledger`이며, 정당하게 안정적임
-+       삽입 순서가 `Ledger`의 정체성이므로, 순서에 민감한 표면 전체를 지닙니다:
+@ 0 8 0 00fe0cbfd8ef022c03e0f6ebe6c6da32
++     `murmuration.core`는 JVM, Scala.js, Scala Native용으로 컴파일되는 단일 소스 집합입니다.
++     denominative와 vacuous보다 *아래*에 있으므로, 여기서는 아무것도 `Ordinal`이나
++     `Optional`을 알지 못합니다. `Optional`을 반환하는 연산(`head`, `last`, `find`, `where`,
++     `reap`)이나 `Ordinal`을 받는 연산(`each`, `at`, `indexed`)은 rudiments에서 바로 이
++     타입클래스들 위에 정의됩니다. `subsumes`를 뺀 모든 것이 `soundness` 우산 패키지로 내보내지고 rudiments도
++     이를 다시 내보내므로, 사용자는 `import soundness.*`(또는 `import rudiments.*`. 둘 다는
++     결코 안 됩니다. 다시 내보낸 것들 때문에 모든 연산이 모호해집니다)만 쓰면 됩니다.
++     `sortingAlgorithms` 선택 패키지는 우산 패키지 자신의 것과 합쳐집니다.
 
-@ 2 3 0 00e1fcd4d3dcc93d15188f35f8b0cc65
-+       `Set`과 `Chain`에는 인스턴스가 없습니다. 집합의 `map`은 새 요소에 대한 `Discernible`
-+       인스턴스가 필요하므로 일반적인 것과 나란히 있는 그 자신의 확장이며, 체인의 `map`은
-+       `Chain`의 멤버로, 그 결과가 무엇을 붙잡아 두는지 말해 줍니다.
+@ 0 2 0 1414bdc63eca5a5301e02eaa09a9d573
++       `List`, `Sequence`, `Chain`에도 인스턴스가 있으며, 순서를 유지하는 다중집합으로 다룹니다.
++       어떤 결과도 `& Populated` 브랜드를 유지하지 않습니다. 교집합은 비어 있지 않은 수신자를
++       비울 수 있기 때문입니다.
 
-@ 0 7 0 081e407414f499a61e9be4626a49b00e
-+   entry #Result   새 요소 타입에 적용되는 매핑된 컨테이너의 생성자
-+   entry #map   모든 `Operand`를 람다로 매핑하여 `Result[element2]`로 만듦
-+   entry .list   `List`는 람다 결과의 `List`로 매핑됨
-+   entry .sequence   `Sequence`는 `Sequence`로 매핑됨
-+   entry .map   `Map`은 키를 유지한 채 값을 매핑함: `Operand`는 값, `Result[v2] = Map[key, v2]`
-+   entry .ledger   `Ledger`는 키를 유지한 채 삽입 순서대로 값을 매핑함
-+   entry .Fallback   원시 표준 라이브러리 컬렉션을 위한 낮은 우선순위 인스턴스
+@ 0 3 0 12eba9d74f6ec69203ff13220c2f422e
++   entry .list   다른 `List`와의 `List`: 피연산자의 각 요소가 같은 요소 하나를 상쇄함
++   entry .sequence   다른 `Sequence`와의 `Sequence`, `List`와 같은 방식
++   entry .chain   다른 `Chain`과의 `Chain`, 피연산자를 끝까지 읽으므로 유한해야 함
 
-@ 2 8 0 0e03d91d85002a1a157a505f3b99f97f
-+ entry .to   컬렉션을 요청한 형태로 변환함: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
-+     `xs.to[Form]`은 수신자에서 그 형태로 가는 `Convertible` 인스턴스를 거치며, 형태는 온전한
-+     타입일 수도 있고 적용되지 않은 생성자일 수도 있습니다. 모든 `Traversable`에는 컬렉션들에
-+     대한 인스턴스가 있고, `Text`는 `Char`의 컬렉션으로 변환됩니다. 두 번째 오버로드는 튜플을
-+     case 클래스로 변환합니다: `Mirror.ProductOf`를 거치는 `(t"Hamlet", 30).to[Person]`.
-+     투명(transparent)하므로 결과는 호출 지점에서 완전히 적용됩니다. 기대 타입이 그것을
-+     고정하지 않는 곳에서는 맨 생성자가 적용되지 않은 채 남을 수 있으며, 그곳에서는 괄호로
-+     감싼 팩토리 형태 `xs.to(List)`가 대체 수단입니다.
-
-% 11 1 0 148be283db1e588518d08cc688356113
-
-% 12 1 0 13927be2aba24ad409221f0b5cc64adf
-
-% 14 1 0 1a03d3bc93fd35f01a8d460ae980b505
-
-% 15 1 0 061b7d165d7e58cc093c4761f490fe98
-
-% 16 1 0 177dc35adc9ea8441dbc13242d3f7f6a
-
-@ 0 5 0 012381f31654c4361d14758994ce92e1
-+ entry .starts   `value.starts(prefix)`: 값이 접두사로 시작하는지, 모든 `Affixable`에 대해
-+     `t"hello".starts(t"he")`는 `true`입니다. `List`, `Sequence`, 바이트의 동결된 배열에는
-+     여기에 인스턴스가 있으며, 각각 자신과 같은 모양의 접두사를 받습니다. 모든 텍스트 타입에는
-+     gossamer에 인스턴스가 있는데, 이는 `Text`를 받아 평범한 텍스트로 비교하며, 그 `chomp`는
-+     접두사가 있으면 제거합니다.
-
-@ 0 3 0 013d28c7ec71216215b6c16c4686628a
-+ entry .ends   `value.ends(suffix)`: 값이 접미사로 끝나는지, 모든 `Affixable`에 대해
-+     `t"hello".ends(t"lo")`는 `true`입니다. 텍스트 값에서는 평범한 텍스트로 비교하며,
-+     `chomp(suffix, Rtl)`은 접미사가 있으면 제거합니다.
-
-@ 0 7 0 058beaa433f2f1d311c1fc7fa57a3add
-+   entry .Exhausted   "더 이상 요소가 없음"을 나타내는 센티널, 타입이자 값
-+       순수한 `case object`이자 그 싱글턴의 타입이므로, 이것에 대한 케이스와 요소 타입에
-+       대한 케이스를 가진 매치는 망라적으로 인식되어 `@unchecked`가 필요 없습니다. 유니언
-+       `element | Iterator.Exhausted`는 `element`가 순수하면 언제나 순수하며, `null`이
-+       아니므로 `.nn`이 이것을 벗겨 내지 않습니다. `#next` 루프나 `#pull` 매치에서 가장
-+       먼저 매칭합니다(`case Iterator.Exhausted =>`).
-+   entry .Cursor   존재하는 요소 위의 선형 토큰, 자신이 나온 이터레이터를 소유함
+@ 0 6 0 0827184de1c6159c195a38fdf8f0c321
++       `Iterator[element]`는 컬렉션 계층의 내부 공통 매개체이며(`Traversable.traverse`가 이것을
++       만들고 모든 연산이 이것을 소비합니다), 소켓의 프레임, 프로세스의 출력 줄, 터미널의 키
++       입력, 각 페이로드가 열릴 때의 아카이브 항목처럼 바깥 세계에서 정확히 한 번 읽는 모든
++       것의 정직한 타입입니다. Soundness 전체에서 `scala.Iterator`를 대체합니다.
++       `import soundness.*`(또는 `import rudiments.*`) 아래에서 맨 이름 `Iterator`는 이
++       타입이며, 표준 라이브러리 이터레이터는 `scala.collection.Iterator`로 씁니다.

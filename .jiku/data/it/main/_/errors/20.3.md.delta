@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 120e7635c98715ae036ea21de6696405
++ Sollevato a tempo di compilazione dalla macro `check` di Vacuous quando il parametro
++ di tipo non è un `Optional`.

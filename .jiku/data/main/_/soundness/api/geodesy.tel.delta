@@ -1,5 +1,17 @@
 jiku 2 release
 
+@ 0 1 0 1910048c97e1aeec0da7c9cec5e75927
++       `deg` and `rad` extensions. It depends on nothing but hypotenuse and spectacular, so
+
+@ 0 1 0 1c2e7dd40d2d210e0b0b510ef759846e
++       case class City(name: Text, center: Location)
+
+@ 0 1 0 09087ddea37d4f2e0cfc5a4e3e4cfca9
++       given City is Locatable = _.center
+
+@ 0 1 0 09e74b5d84d047061787f3698ea05c4a
++         Each `Reason` is numbered as a sub-code of `↯/s.46.1`; the cases and their messages are
+
 @ 2 0 0 148af7624eb86dd20ae3ca23b2a34b5c
 +     entry .microdegrees   a location from a latitude and a longitude in millionths of a degree
 +         A compact form for tables of coordinates: `Location.microdegrees(51500000, -130000)`

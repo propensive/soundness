@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
++         Errore `↯/s.10.1`: _unable to run benchmarks because `reason`_. Sollevato da un
++         `BenchmarkDevice` quando falliscono la copia del JAR in staging sul dispositivo, l'avvio
++         della JVM di misurazione o la rimozione del JAR, oppure quando la JVM di misurazione termina
++         con uno stato diverso da zero. `Bench`, `Stress` e `Profile` lo convertono nel `Rig.Error`
++         di superlunary, con il motivo `Staging` o `Invocation` e il messaggio di questo errore come
++         suo `detail`, così una suite vede un `Rig.Error` che dice che cosa è fallito.
+
+@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
++         Il `reason` è un `Bench.Error.Reason`, il cui numero completa il codice di errore:
++         `Input(detail)` (1), quando l'input in staging non ha potuto essere scritto nel suo file;
++         `Launch(command, detail)` (2), quando `java`, `ssh` o `scp` non hanno potuto essere
++         avviati, con il motivo dato dal sistema operativo; ed `Exit(command, status, output)` (3),
++         quando il comando è terminato con uno stato diverso da zero, con la fine di ciò che ha
++         scritto. Lo standard error della JVM di misurazione non è in `output`: è ereditato, e
++         compare man mano che viene scritto.
++   entry #heap   la dimensione fissa dello heap della JVM di misurazione, come testo `-Xmx`, o `Unset` per `1g`
++   entry #cpus   quanti processori può usare la JVM di misurazione, o `Unset` per tutti
++   entry #gc   il collector della JVM di misurazione, come in `-XX:+Use<gc>GC`, o `Unset` per `Serial`
++   entry #Result   il tipo del risultato di un'invocazione in staging: l'output stesso
++   entry #Form   la forma in cui viaggiano input e output in staging: `Text`
++   entry #Target   ciò che produce lo staging: il `Path on Linux` del JAR distribuito
++   entry #Transport   come vengono codificati per la JVM di misurazione i valori inseriti: `Json`
++   entry #apply   dà un nome a un benchmark e lo configura, restituendo un `Bench.Plan` da applicare a un corpo
+
+@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
++       L'input in staging raggiunge la JVM in un file temporaneo, che viene eliminato quando la
++       JVM termina, e non sulla sua riga di comando, quindi un corpo può inserire un valore di
++       qualsiasi dimensione. Un `NetworkDevice` copia quel file sull'host con `scp` e lo rimuove
++       in seguito. Un limite `cpus` è solo indicativo su macOS, che non ha un equivalente di
++       `taskset`.

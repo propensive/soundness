@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 2 1 0 173fabacde72c1e50b03947d8e01d8e1
+
+% 2 1 0 1555bd328587bda01f81973e987f2c44
+
+% 0 1 0 123e73e67c7c488a0aefe02983e82a3f
+
+@ 0 3 0 01e24b55aae034fc08c45e6798a42c3b
++ 最后一个代码不在这五种之中，这是一个错误，程序把它读取为英语。
++ [来自运行时数据的区域设置](../../soundness/modules/internationalization.md#a-locale-from-runtime-data)介绍了这个错误。

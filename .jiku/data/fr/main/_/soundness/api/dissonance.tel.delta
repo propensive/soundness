@@ -1,30 +1,22 @@
 jiku 2 language
 
-% 0 2 0 07c59ad16b99028d10439249a7a8a7d3
+@ 0 3 0 14acbd2ae32c8077152c3f25c281c114
++     Chaque édition que fait l'algorithme contient son élément, si bien que le résultat est un `Diff[element] & Retained` :
++     il peut être rendu sous forme de `Redraft`, et `kept` lit directement les valeurs de ses éditions.
++     Les éléments doivent être `Discernible`, ou de n'importe quel type lorsque la comparaison est donnée.
 
-% 0 2 0 0f469184f8912c5f00f8065155b983f2
+@ 0 5 0 13bb8a6dc4e1e4250b5b09e179953c05
++   detail
++       `Retained` est un raffinement, `Any { type Retain = true }`, qui marque une `Diff.Edit` ou
++       un `Diff` dont on sait que les valeurs sont présentes. `diff` et `Redraft#resolve`
++       renvoient un `Diff[element] & Retained` ; un diff lu au format Unix, ou construit à la
++       main, n'en est pas un. Comme c'est un raffinement plutôt qu'un trait, la marque ne coûte
++       rien à l'exécution : une `Diff.Edit[Text] & Retained` est une `Diff.Edit` comme une autre.
 
-@ 0 1 0 1158bdd99a48b9101f655144ddec8524
-+   entry .flip
-+     info
-+         le diff inverse, qui retransforme la séquence de droite en celle de gauche
-
-@ 0 5 0 0c85d2e6beb2ec170f2269796dc379de
-+     detail
-+         Chaque `Ins` devient un `Del` et chaque `Del` un `Ins`, et les positions de chaque `Par`
-+         sont échangées. Il s'agit d'une paire d'extensions. Sur un `Diff[element] & Retained`,
-+         tel que le résultat de `diff`, chaque édition porte sa valeur ; le résultat est donc un
-+         `Diff[element] & Retained` qui ramène la séquence de droite à celle de gauche. Sur tout
-+         autre `Diff[element]`, une suppression peut n'avoir aucune valeur ; le type des éléments
-+         devient donc `Optional[element]`.
-
-@ 0 6 0 14529599aad4a07608e0cb6140d2eabd
-+     detail
-+         `diff.patch(original)` parcourt les éditions sur une `Sequence` des éléments d'origine : les
-+         insertions sont tirées du diff, les suppressions sautent un élément, et les éléments
-+         inchangés sont conservés. Il renvoie une `Chain`. Pour un `Par` doté d'une valeur, un
-+         second argument optionnel `update(fromDiff, fromOriginal)` choisit ce qui est émis ; par
-+         défaut, c'est la valeur propre au diff, et pour un `Par` sans valeur, comme dans un diff
-+         analysé, c'est celle de l'original.
-
-% 0 2 0 1c83d9d8575230c81dd3d0c06d93f7fb
+@ 0 6 0 0dae6daadab884fb10f8061888e6f2bc
++     `evolve(versions)` calcule le diff de chaque version par rapport à la suivante et fusionne les
++     résultats en une seule `Evolution` : une séquence unique d'atomes, chacun étant un élément accompagné
++     de l'ensemble des versions dans lesquelles il est présent. Un élément qui disparaît puis revient est
++     reconnu comme le même atome là où les diffs le permettent. La comparaison optionnelle `similar` fait de
++     chaque étape un diff aligné (`Diff#rdiff`), si bien qu'un élément modifié prolonge son atome plutôt que
++     d'en commencer un nouveau. Le type des éléments nécessite un `ClassTag` et une instance `Discernible`.

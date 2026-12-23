@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 06bcaf9df0db40ba186912ee9ea64083
++ Nomenclature'ın makrosu tarafından, başvurulan eşlik eden object makronun
++ beklediği türde olmadığında derleme zamanında bildirilir.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19c81681b50918421d1f1f9edc87e69c
++ row  `↯/s.73.6.9`  `BadNumber`  Числовое поле в строке не было числом.  `↯/s.73.6.9 the timezone could not be parsed at line 42: 2x is not a number`  Исправьте ошибочную строку.
++ row  `↯/s.73.6.10`  `UnknownRules`  Зона называет набор правил, который база данных не определяет.  `↯/s.73.6.10 the timezone could not be parsed at line 0: no rules are called Verona`  Включите файл, определяющий правила, или исправьте имя.

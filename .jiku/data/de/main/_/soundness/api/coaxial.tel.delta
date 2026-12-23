@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 4 0 0131b0924bf4a0901de7a0d0ce322111
++     Fast alles wird in den Umbrella `soundness` exportiert, und die Auswahlpakete `socketBackends`,
++     `socketOptions` und `wasiApis` verschmelzen mit denen des Umbrellas, sodass ein Benutzer
++     `import soundness.*` schreibt und dann ein Backend und beliebige Optionen namentlich importiert.
++     `listenOn`, `listenConnections` und `Tls` und `SecureEndpoint` von Scala Native werden nicht exportiert.
+
+@ 0 14 0 1f7e875ae115ef5d1b76dc771a7cb868
++         Die Operationen sind nach den sieben Rollen gegliedert, die die Typklassen spielen,
++         weil jede ihre eigene Disziplin der Byteübertragung hat: Ein Stream-*Server*
++         (`#listenTcp`/`#listenDomain`, `#accept`, `#shutdown`) bindet, nimmt an und schreibt
++         jeder Verbindung eine ganze Antwort; ein Datagramm-*Server* (`#listenUdp`, `#receive`,
++         `#reply`, `#unbind`) empfängt ein `Packet` und antwortet seinem Absender; ein einmaliger
++         *Austausch* (`#exchangeUdp`) sendet ein Datagramm und wartet auf eine Antwort; eine
++         *Multicast*-Mitgliedschaft (`#joinMulticast`, `#receiveMulticast`, `#sendGroup`, `#sendTo`,
++         `#leaveMulticast`); ein Request/Response-*Austausch* (`#dialTcp`, `#dialTcpPort`,
++         `#dialDomain`, `#request`, `#response`, `#hangUp`) streamt eine Anfrage und schließt dabei
++         halb, dann liest er bis zum halben Schließen der Gegenstelle; ein dauerhafter *Duplex*
++         (`#duplexTcp`, `#duplexDomain`) gibt einen `Duplex` zurück, der nie halb schließt; und ein
++         Datagramm-*Kurier* (`#routeUdp`, `#routeUdpPort`, `#dispatch`) sendet ein Datagramm. Jede
++         Rolle hat einen opaken Handle-Typ (`#ServerSocket`, `#DatagramSocket`, `#MulticastSocket`,
++         `#Exchange`, `#Courier`), der an das Backend zurückgereicht und nie inspiziert wird.
+
+@ 0 13 0 04398e08d22b88df0759aed492676caa
++   entry .bytes   `Data is Transmissible`: die Bytes selbst, als ein einziger Chunk
++       Genau an `Data` gebunden: Ein Subtyp-Parameter würde das eingefrorene
++       Array mit einer Wildcard-Erfassung instanziieren, die nicht zurückfließen kann, daher
++       braucht ein markiertes `Data` `.sizedBytes`.
++   entry .sizedBytes   `(Data & Sized[length]) is Transmissible`: ein größenmarkierter Block wird wie der einfache übertragen
++   entry .stream   `Chain[Data] is Transmissible`: eine Kette von Chunks wird unverändert übertragen
++   entry .text   `Text is Transmissible`, über das `Codepage` im Geltungsbereich
++       `import codepages.utf8Codepage` (oder ein anderes) ist erforderlich.
++   entry .encoder   jeder `Encodable in Text`-Wert, zu Text kodiert und dann über das `Codepage`
++       Ein `Port` etwa wird als sein dezimaler Text übertragen.
++   entry #serialize   die Übertragungsform einer Nachricht, als frischer Pull-Stream
++   entry #contramap   eine Instanz für einen anderen Typ, indem dieser zuerst auf diesen abgebildet wird
++       `summon[Text is Transmissible].contramap[Int](_.show)` ist ein `Int is Transmissible`. Die Funktion
++       muss rein sein (`->`).
+
+@ 0 3 0 06d3fc7480ae6da7134d67cf6179a9db
++       Die drei Backends implementieren dieselben Operationen und unterscheiden sich darin, was
++       die Plattform bietet: Die JVM hat alles; Scala Native hat keine Unix-Domain-Sockets; WASI
++       hat TCP nur zu IPv4-Literalen. Ein Backend eines Dritten ist jedes `Socket.Backend`-Given.
+
+@ 0 6 0 0616fe7cb4aca89102d105c047825145
++       Das `Tls` der JVM hat sechs Felder: `#context` (ein `SSLContext` oder `Unset` für den Standard der
++       JVM), `#verify`, `#protocols`, `#versions`, `#mutual` und `identities`. Das `Tls` von Scala Native hat
++       eines, `#verify`: Der Kontext von OpenSSL wird pro Verbindung aus dem Zertifikatsspeicher des Systems
++       gebaut, daher gibt es nichts weiter zu konfigurieren, und kein ALPN, keine Versionsbeschränkung
++       und kein serverseitiges TLS. `.keyed`, `.certificate` und `.fingerprint` — die Helfer für
++       Schlüsselmaterial, die ein Server und ein pinnender Client brauchen — gibt es nur auf der JVM.
+
+% 0 1 0 052f0144aff1f08e07e7076e2b5ab6eb

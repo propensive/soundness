@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0a679002f8f131170753a67085dc9aa0
++ row  `gitBackends.commandlineGit`  running the `git` command  as `git` does  Git's own behaviour in full: hooks, filters, credential helpers, submodules
++ row  `gitBackends.soundnessGit`  reading and writing Git's formats directly  through a transport: `SmartHttp`, `SshCommand`  no dependency on `git`

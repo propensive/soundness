@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 002ed1a80aa81e4b1214621031edcd59
++ Dimunculkan pada waktu kompilasi oleh makro `parse` milik Nomenclature ketika batasan tingkat
++ tipe tidak dapat diakses.
+
+@ 0 2 0 04a6b2215126614e1741f7c8238a6f8f
++ Pesannya sengaja dibuat generik: makro itu tidak dapat membaca ekspresi batasan pada waktu
++ kompilasi.

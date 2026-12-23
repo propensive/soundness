@@ -1,40 +1,11 @@
 jiku 2 language
 
-@ 0 1 0 1c3dbf6dbe38cf51118524ee6f72a407
-+ ### Classloader kompiler
+% 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
-@ 0 5 0 036bc3dde86541821411da85b8d188cd
-+ Kompiler menemukan makro yang diekspansinya, dan plugin yang diberikan kepadanya, melalui classloader
-+ yang induknya adalah classloader milik kompiler sendiri. Karena itu, kelas yang ada di classloader
-+ kompiler sekaligus di classpath yang dikompilasi diambil dari yang pertama. Alat yang dibangun dari
-+ pustaka yang dikompilasinya akan menjalankan salinan makronya sendiri, dan bukan makro yang baru saja
-+ dikompilasinya.
-
-@ 0 4 0 1c2810f6edebcaef13020b9d04114f8b
-+ Maka `Scalac` menjalankan kompiler di classloader miliknya sendiri, yang memuat kompiler dan pustaka
-+ Scala dan tidak memuat apa pun lagi dari alat. Untuk itu tidak ada yang perlu di-import. Opsi,
-+ notifikasi beserta markup semantiknya, progres, dan sesi hangat tetap sama di mana pun kompiler
-+ berjalan.
-
-@ 0 2 0 183978a0f57ff88e125c10be01f2814c
-+ Pilihannya adalah `Scalac.Loading` kontekstual. Alat yang memiliki jar kompiler dapat memberi
-+ kompiler sebuah classloader yang dibuat dari jar itu, sekali saja, lalu menyimpannya:
-
-% 2 1 0 0542a7bbad932c8d16a3afebd86580f9
-
-% 0 1 0 1ff1c0128ca8c35b188b1a39d8b72339
-
-% 0 1 0 1876f3a1e066aea31e8105a1505ba8e2
-
-% 1 1 0 15df16b7f55a744e0220efffbb8ffe20
-
-% 0 1 0 04d202b636466f7d1e7ed50cd962ff33
-
-% 0 1 0 0d8fa40d834d32fe081866c946dc03fe
-
-% 1 1 0 0049ee4dd4cb2dde1ac472525d8f780d
-
-@ 0 3 0 124b347afba5ddae143b9c260a06ccc3
-+ `Scalac.Loading.Shared` adalah kompiler di classloader milik alat itu sendiri, untuk alat yang bekerja
-+ dengan nilai-nilai milik kompiler sendiri, sebagaimana [penyorotan dengan pemeriksaan
-+ tipe](syntax-highlighting.md) bekerja dengan frontend sebuah sesi.
+@ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
++ Ada dua hal di luar jangkauannya. Kode yang dikompilasi pada waktu eksekusi, oleh kompiler
++ staging, membutuhkan TASTy dari semua yang dirujuknya, yang tidak dimuat dunia tertutup, sehingga
++ kelas-kelas yang dipakainya harus di-pin dan TASTy-nya diberikan secara terpisah. Selain itu,
++ kompilasi ulang berjalan dengan satu set opsi untuk seluruh classpath: milik Soundness sendiri,
++ ditambah opsi milik `Scalac`, meskipun apakah setiap unit sudah melalui pemeriksaan capture
++ dibaca dari TASTy-nya.

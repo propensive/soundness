@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0f1cd516c3ca1b431d6c99d455a58ade
++ 实现 CoDL 及其二进制形式 BCoDL 的 `cellulose` 模块已被移除。
++ 它的角色由 [TEL](../soundness/modules/tel.md) 承担，后者的二进制编码是 BinTEL。

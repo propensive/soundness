@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 2 0 1102977823cc15f41ff9a35e804354b7
++ Treść często przychodzi bez wiarygodnej etykiety i trzeba ją rozpoznać po bajtach. Wzorzec
++ `Media["…"]` robi to dla strumienia, czytanego przez `Cursor`, i wiąże `Detection`:
+
+@ 0 3 0 0699d64681fcad4a13dd596086a6a18f
++ Każdy poziom jest podtypem poprzedniego – `Certain <: Likely <: Plausible` – więc wymaganie co
++ najmniej danej pewności jest ograniczeniem. Drugi argument typu wzorca stawia to wymaganie
++ detektorowi, a metoda – otrzymanemu `Detection`:
+
+@ 0 5 0 1dc5d87fb3e4c4ab13c53cb639c4211b
++ Niektóre formaty identyfikuje coś, do czego odczyt w przód nie sięga – plik ZIP po indeksie na
++ jego końcu. Te same wzorce dopasowują treść o dostępie swobodnym, `Expanse` lub `Data` w
++ pamięci, i tam detektor może patrzeć gdziekolwiek. Detektor deklaruje, jakiego dostępu
++ potrzebuje, a jeden typ mediów może mieć oba rodzaje, ustalające różną ilość. ZIP ma oba:
++ `zipDetectable` czyta strumień i widzi jedynie, czy zaczyna się tak jak większość archiwów,
++ natomiast `zipIndexDetectable` znajduje indeks:
+
+@ 0 4 0 0c76af671c7a56241bc4cd29ca282372
++ Typ określa pewność, a detektor musi na nią zasłużyć: `Likely` tylko dla struktury, którą
++ specyfikacja formatu wyznacza jako identyfikującą, a `Certain` tylko dla detektora, który
++ odczytuje i waliduje wszystko – co w przypadku strumienia oznacza trzymanie go w całości w
++ pamięci, dopóki detektor nie wróci.

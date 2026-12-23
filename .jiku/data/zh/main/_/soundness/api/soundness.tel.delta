@@ -1,27 +1,59 @@
 jiku 2 language
 
-@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
-+ entry .Chain   不透明惰性序列 `proscenium.Chain`，其伴生对象作为稳定值
-+     `type Chain[+element] = proscenium.Chain[element]` 和 `val Chain = proscenium.Chain`：Proscenium 自己的惰性序列，出于与 `List` 相同的原因，以别名和稳定的 `val` 转发。
-+     它的惰性 `keep` 和 `skip` 位于其伴生对象中，而总括包自己的 `keep` 和 `skip` 经过特别设计，使 `Chain` 接收者仍能触及它们。
+@ 0 15 0 0d1238971079bbc6056f44c3efdb1897
++     column  名称
++     column  在总括包中
++     column  另一方的访问方式
++     row  `Channel`  anticipation 的（像素通道）  `perihelion.Websocket.Channel`（WebSocket 的）
++     row  `Completion`, `Completions`  exoskeleton 的  `harlequin.Completion`, `prophesy.Completion`
++     row  `Fragment`  honeycomb 的  `harlequin.Fragment`
++     row  `Descriptor`  embarcadero 的 OCI  `hallucination.Descriptor`
++     row  `Diagnostic`  harlequin 的  `frontier.Diagnostic`
++     row  `Message`  fulminate 的  `perihelion.Websocket.Message`（WebSocket 帧）
++     row  `Tag`  honeycomb 的 HTML 标签  `probably.Tag`, `xylophone.Tag`
++     row  `Attributive`, `Renderable`  honeycomb 的  `xylophone.Attributive`, `xylophone.Renderable`
++     row  `Classfile`  mandible 的  `degustation.Classfile`
++     row  `as`  distillate 的解码  `scintillate.as`（请求正文）
++     row  `teletype`  escapade 的渲染  `delicious.teletype`
++     row  作为 `apply` 的 `Kelvin(…)`  rudiments 的去索引 `apply`  `import quantitative.*`
 
-@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
-+ entry .dispose   `handle.dispose()`：在编译为 Wasm 的代码中释放 WIT 资源句柄
-+     `xenophile.Wasm.Handle` 上的内联扩展方法，仅存在于 xenophile 的 `wasm` 组件中。
-+     它展开为 `Wasm.Invoke.dispose`，后者生成该资源的 `[resource-drop]` Component Model 导入；与 `invoke` 一样，它是普通的 `inline`，因此该导入在下游与 Wasm 链接的调用处物化。
-+     程序用完它获得的每个句柄时都应将其释放，通常在 `finally` 中进行。
+@ 0 15 0 054a302c2f194bf40956bb8236965f2e
++     - *重载*扩展方法的 `export` 只转发一个重载，因此 `thru`、`till`、`tabulate` 和区间的 `each` 在此声明，所有重载位于同一个编译单元中；
++     - 类型类证据为依赖式前导 `using` 子句的扩展方法——去索引组的 `apply`、`at`、`defines`、`confine`、`pick`、`unsafeAttested`，
++       以及 `define`、`omit`、`keep` 和 `skip`——需要该子句，才能在召唤失败时舍弃该候选项，而转发器无法携带它；
++     - 转发器会丢失带捕获注解的细化，因此 zephyrine 的 `via` 和 `accepting`、contingency 的 `throwUnsafely` 以及 scintillate 的四个
++       `httpServers` given 都连同其捕获集一起写出；
++     - 对象的 `export` 是一个 `def`，即一个不稳定的前缀，不透明类型通过它是透明的，因此集合伴生对象作为稳定的 `val` 转发，
++       旁边配有参数化类型别名（`List`、`Sequence`、`Set`、`Map`、`Chain`、`Ledger`、`Array`）；
++     - case class 的 `export` 会带上其构造器代理，即一个项，因此 `assign` 和 `attribute` 只是类型别名，项名称留给 anamnesis 和 galilei。
 
-@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
-+ entry .supervisors   parasite 的全局监管器，作为按名称导入的 given
-+     一个转发 `parasite.supervisors.globalSupervisor` 的对象，即作为 `Supervisor` given 的 `Supervisor.Platform`，供直接需要监管器而非 `Threading` 的代码使用。
+@ 0 5 0 1a9345b1bc3aac3218e70b161a8e9efc
++ entry .Sequence   不透明索引序列 `proscenium.Sequence`，其伴生对象作为稳定值
++     `type Sequence[+element] = proscenium.Sequence[element]` 和 `val Sequence = proscenium.Sequence`：
++     不透明类型背后的不可变树，如 proscenium 的页面所述。
++     出于与 `List` 相同的原因，以参数化别名和稳定的 `val` 转发。
 
-@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
-+   entry .throwUnsafely   将每个错误作为普通异常抛出，不需要任何能力
-+       一个纯的 `Tactic.Throw[Hazard]^{}`，委托给 `contingency.strategies.throwUnsafely`，因此借助逆变，它同时满足每一个 `Tactic[error]`。
-+       它是委托式 given 而非导出转发器：转发器是方法，而值 given 在总括包中的名称会出现在经由它召唤的每个 `^{tactic}` 实例的捕获集中，而方法不是合法的捕获引用。
-+       适用于脚本和程序的最外层；库则应声明它抛出什么。
+@ 0 6 0 09353f13d26b864702ac4c136ab6f7cc
++ entry .define   `xs.define(index, value)`：容器的副本，其中一个位置或键被设置
++     通过接收者的 `Definable` 实例：在 `Sequence` 上为 `xs.define(Sec, 9)`，在 `Map` 上为 `map.define(key, value)`。
++     超出范围的序数使容器保持不变，不存在的键会添加一个条目。
++     由于其证据是依赖式前导 `using` 子句，在总括包中重新声明。
 
-@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
-+       总括包的 `httpServers` 选择包：哪个服务器响应 `tcp"8080".serve[Http]`，通过按名称导入其中之一来选择。
-+       四个都在此声明为 `scintillate.httpServers` 的手写转发器，因为合成的导出转发器会丢失这些 given 带捕获注解的细化类型。
-+       每个的类型都是 `scintillate.httpServers.HttpdFor[port]`，端口为 80、443、8080 或 8000，捕获传给它的 `Tactic[Httpd.Error]` 和 `Monitor`，并需要作用域中有一个 `Probate`、一个 `Httpd.Event is Loggable` 和一个 `Httpd.ErrorPage`。
+@ 1 0 0 15b9f401bdd805040bde0a8129cca316
++     `Map` 会被整个复制，因此为它定义一个键需要 `dysasymptotics.linearEdit`。
+
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 4 0 0b0f8f76566d470f00da7c1ce0d7229d
++ entry .omit   `xs.omit(index)`：容器的副本，去掉了一个键或位置
++     通过接收者的 `Omissible` 实例：`map.omit(key)` 删除一个条目，不存在的键使映射保持原样。
++     由于其证据是依赖式前导 `using` 子句，在总括包中重新声明。
+
+@ 1 0 0 1791848a6fc8ff901186bf2bab514e24
++     需要 `dysasymptotics.linearEdit`。
+
+@ 0 5 0 1a45b52b3a9c9fb613259d7ace7c0226
++ entry .threads   parasite 的线程模型，每个都是按名称导入的 `Threading` given
++     一个转发到 `parasite.threads` 的对象：`platformThreads`、`virtualThreads`、`adaptiveThreads`、`pooledThreads`、
++     `stackThreads` 和 `javascriptThreads`，记述于 parasite 的页面。
++     它与 parasite 自己的一样，是对象而非包：它的 given 是能力，必须位于对象中。

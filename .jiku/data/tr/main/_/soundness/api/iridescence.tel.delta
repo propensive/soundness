@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 8 0 1d2c9b59d8f2a6b60e6f82ba124afd82
++     Kütüphane tek bir kaynak kümesidir, `iridescence.core`; anticipation'ın
++     `Chroma`, `Chromatic` ve `Channel` türlerine, hypotenuse'a ve geodesy'nin `Angle` türüne bağlıdır
++     ve JVM, Scala.js ve Scala Native için derlenir (`Palette#selectDynamic` yansıma kullanır;
++     Native'de yansıma yoktur; adlandırılmış roller sıradan metotlardır). `palettes` trait'leri dışında her şey
++     `soundness` şemsiyesine dışa aktarılır ve `colorimetry`, `luminosity`, `mixing` ve `themes` seçim
++     paketleri şemsiyenin kendi paketleriyle birleşir: given'ları adlarıyla içe aktarılır, çünkü
++     `import soundness.*` given'ları içe aktarmaz; her biri bir politika seçer — bir aydınlatıcı,
++     açık ya da koyu bir varyant, bir karışım kipi, bir tema — ve bu asla örtük olmamalıdır.
+
+@ 0 1 0 02c3594ef2cdad5d0b822259a231de67
++         label sRGB'de bir renk
+
+@ 0 18 0 05fb10dea22ea4871404ab4c2c3d70ee
++   entry .chromatic   `Srgb`'ye dönüşümü olan her renk `Chromatic`'tir: terminaller ve görüntüler için 24 bitlik bir `Chroma`
++       `Srgb`'ye dönüştürür ve her kanalı `0`–`255` aralığına ölçekleyip keser (`0.5`, `127` olur).
++       `e"${WebColors.Red}(text)"` ifadesinin terminal metnini renklendirmesini ve
++       `Fg(WebColors.Red)` ifadesinin bir rengi doğrudan almasını sağlayan budur. `Pixel#chroma` ise yuvarlar; bu yüzden
++       paketlenip açılan bir renk, bundan bir kanalda bir birim farklı olabilir.
++   entry .multiplicable   bir `Double` için `parts*color`: rengin o kadar ölçüsünden oluşan bir `Daub`
++       `Multiplicable` örneği `Daub`'ın companion nesnesinde değil burada yer alır, çünkü
++       `Daub` yalnızca sonuçta görünür: `0.5*WebColors.Red` ifadesinin örtük kapsamı `Double`
++       ve rengin türünden kurulur. Bir `Color in Srgb` ve düz bir `Srgb` aynı `Daub[Srgb]`'ye
++       yükseltilir; böylece ikisi birbirine eklenebilir.
++   entry .wholeMultiplicable   bir `Int` için `parts*color`: rengin o kadar ölçüsünden oluşan bir `Daub`
++       `5*WebColors.Red`, beş ölçü kırmızıdır. Ölçüler yalnızca boya lekeleri toplandığında önem taşır.
++   entry #Form   rengin kendi modeli: bir `Srgb` için `Srgb` ve benzeri
++   entry #to   başka bir modele dönüştürülmüş renk: `color.to[Cielab]`
++       Bir `Form is Perceptual in Model` örneği gerektirir; companion nesneleri bunu `Color` altında
++       listelenen çiftler için sağlar. Kaynak ya da hedef olarak `Xyz` veya `Cielab` için (`Xyz`'den
++       `Srgb`'ye dışında) kapsamda bir `Colorimetry` de gerekir. Bir rengi kendi modeline dönüştürmek
++       özdeşliktir. Sonuç hedefin somut türüdür; böylece `to[Hsl].rotate(…)` zincirlenebilir.
+
+% 0 1 0 13e9d51f872cc51e0ab25a948659a833
+
+% 0 1 0 119131425a3b54da125752bf50e6c728
+
+% 0 1 0 0fe467ac745293850655a0810727fe72
+
+@ 0 5 0 186e0236ba6db9ac0fc32f3f2b29d1e0
++       Ethan Schoonover'ın paleti: sekiz vurgu rengi (`red`, `yellow`, `blue`, `green`, `orange`,
++       `cyan`, `magenta`, `violet`) ve en koyusu `base03`'ten en açığı `base3`'e kadar sekiz
++       tek renkli ton. Trait, `luminosity`, `background` ve `foreground` değerlerini soyut bırakır;
++       `themes.solarizedTheme` onu kapsamdaki `Brightness` ile tamamlar: koyu varyant için `base03` üzerinde `base3`,
++       açık varyant için ise tersi.
+
+@ 0 3 0 1c105200f2dd8bc01fd0564e3903d770
++   entry .solarizedTheme   kapsamdaki `Brightness` değerinin seçtiği koyu ya da açık varyantta Solarized
++       Bir `Brightness` given'ı gerektirir — `luminosity.darkBrightness` ya da `luminosity.lightBrightness`
++       — ve türü `Theme`'dir; bu yüzden adlandırılmış on altı renge onun aracılığıyla ulaşılamaz.
+
+% 0 1 0 0e105bf90a426fa60d8de8d3d8195357
+
+% 0 2 0 14d92c2e11f9c8c3008d791296439534
+
+% 0 1 0 12865a1017cc09891c77b1812defc797
+
+% 0 1 0 06001475530f07700cba1d663b748e3e

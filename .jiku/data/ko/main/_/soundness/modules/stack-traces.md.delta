@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0f51d32eb650546b0f9d5bb4b6627ac6
++ `note(t"checkpoint")` 같은 호출은 정의가 아니라 호출의 위치가 담긴
++ `app.scala:42: checkpoint` 같은 텍스트를 돌려줍니다. [로그](logging.md)와 [테스트](testing.md)는
++ 이렇게 자신이 어디서 호출되었는지 알며, 어떤 호출자도 위치를 손으로
++ 넘기지 않습니다.

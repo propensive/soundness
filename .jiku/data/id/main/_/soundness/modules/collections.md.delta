@@ -1,183 +1,220 @@
 jiku 2 language
 
-@ 0 6 0 1efc41a8c3983440109dec2ff04770a4
-+ column  Pengakuan
-+ column  Menggerbangi
-+ column  Karena
-+ row  `linearSize`  `size` dan `last` dari `List`  masing-masing menelusuri seluruh list
-+ row  `linearAccess`  membaca `List` pada ordinal di luar beberapa yang pertama  ia menelusuri dari head hingga posisi itu
-+ row  `unboundedSize`  `size` dan `last` dari `Chain`  masing-masing memaksa evaluasi seluruh chain, yang mungkin tak terhingga
+@ 0 2 0 05a52612fc035acb12fc8b3d504ef4d7
++ Setiap tipe adalah sebuah [tipe opaque][opaque type] di atas strukturnya sendiri, tanpa satu pun
++ metode milik pustaka standar. API-nya lebih kecil, dan memberikan tiga janji:
+
+@ 0 3 0 0b698d13e2152f320fccd7e76a184b41
++ Soundness mempertahankan jenis-jenis strukturnya dan mengganti permukaannya. Tidak
++ ada yang lebih mahal daripada sebelumnya: `List` tetaplah linked list. Tetapi metode-metodenya
++ adalah yang diperlukan program, dan masing-masing memiliki tipe yang menyatakan apa yang dapat dan
++ tidak dapat dilakukannya.
 
 @ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
 + row  `linearEdit`  `define` dan `omit` pada `Map`, dan `:+` pada `Set` atau `List`  masing-masing menyalin seluruh koleksi untuk mengubah satu entri
 
 @ 1 1 0 0b32ddfcea2788ba0016c418fe7b1b55
 
-@ 2 4 0 1ce9adb9137c757e17b53579e2357dff
-+ `linearEdit` ditujukan untuk satu perubahan. Koleksi yang dibuat melalui banyak perubahan semacam
-+ itu memakan biaya kuadrat ukurannya, sehingga koleksi itu diisi di tempat lalu dibekukan:
-+ `Map.build` dan `Set.build` meminjamkan sebuah builder kepada sebuah blok, dan `Map.thaw` serta
-+ `Set.thaw` memberikan salinan yang dapat disunting dari koleksi yang sudah ada, yang dijadikan
-+ imutabel kembali oleh `Map.freeze` dan `Set.freeze`.
+@ 0 3 0 0e52e25454378b3b0d8aedb2fd3682ec
++ Sebuah `Map` bersifat [imutabel][immutable]. `define` dan `omit` memberikan map baru, dan `ages`
++ tidak berubah setelah keduanya, sebagaimana dituntut oleh
++ [imutabilitas](../../philosophy/immutability.md) dari setiap nilai yang dibagikan.
++ [Flag bit](flags.md) menyimpan sebuah set case dari sebuah enumerasi dalam satu word.
 
-% 0 1 0 14fe36589b39a1280651d091e583b095
+@ 2 1 0 1c40daccd7708cc210f4ad8f3cc535dc
++ ### Sequence yang ditulis di tempat
 
-@ 0 6 0 143e457c5e73438c06d6a23058012ac8
-+ Kunci-kuncinya harus berupa literal: teks, bilangan, atau karakter, masing-masing diberikan
-+ sekali. Nilai-nilainya dapat berupa ekspresi apa pun. Map yang ditetapkan menyimpan
-+ kunci-kuncinya berdasarkan instans `Discernible` miliknya, seperti map lainnya, sehingga instans
-+ itu harus dapat ditemukan di tempat map itu ditulis; dan karena instans itu dirujuk saat kode
-+ dikompilasi, instans itu harus disediakan oleh sebuah pustaka, bukan didefinisikan di samping
-+ map. Bagi semua yang menggunakannya, map yang ditetapkan adalah `Map` biasa, dan `define` serta
-+ `omit` bekerja padanya seperti pada map lainnya.
+@ 4 3 0 141ba41bb353ba741789b9ea6297c6f7
++ Sebuah `Sequence` bersifat imutabel, dan yang dibuat melalui banyak perubahan lebih baik diisi di
++ tempat. Bentuk mutabel dari `Sequence` adalah `Buffer`. `Sequence.build` meminjamkan satu kepada
++ sebuah blok, dan mengembalikan `Sequence` biasa ketika blok itu berakhir:
 
-@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
-+ Map yang tidak dapat ditetapkan tidak dapat dikompilasi, sehingga map yang dibuat dengan `fixed`
-+ tidak pernah merupakan map yang lebih lambat dalam penyamaran. Memberikan sebuah kunci dua kali,
-+ atau dua kunci yang dianggap sama oleh instansnya, adalah salah satu galat semacam itu:
+% 8 1 0 1a19552b945b6c36081ef0c5afbdb1be
 
-@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
-+ Kunci yang bukan literal adalah galat lainnya. Map dengan lebih dari 1,024 entri terlalu besar
-+ untuk ditulis dengan cara ini, dan lebih baik diisi dengan `Map.build`.
+% 9 1 0 145f9f6247f741ab04baf59027ae50d9
 
-@ 2 1 0 0ffd258abe96a9cc0af5fd0b66723e13
-+ `Set.fixed` melakukan hal yang sama untuk sebuah set, yang elemen-elemennya adalah kunci-kunci
-+ sebuah map yang ditetapkan tanpa nilai:
+% 10 1 0 12788a2df741aeef08660d0832eab23d
 
-% 4 1 0 1ddfaa368b5c26890b3d58451a8d0133
+% 11 1 0 07b59a31542221321b41b08a0744bdc2
 
-% 5 1 0 1f6a20eb873187ce11755fb2e9af8000
+% 12 1 0 149a510ac932bda1078da838e583fe12
 
-% 6 1 0 06e020626b7ba35c0b6316a54a7040ab
+% 13 1 0 153e7a44e113749b18a95e9b05d322e2
 
-% 7 1 0 0f13dc7471a3d3950bed68cdfd0935af
+% 14 1 0 13dc900e5441fb930af4be0866b2a365
 
-% 9 1 0 14f27d5b2285477b0ec7dbc4ca0e5b84
+% 15 1 0 06f68ce0bc091cc20761329f4872e223
 
-% 10 1 0 1b244eea1813f5c212b68e1a522678d9
+% 17 1 0 1ac7666b9995dbc4044ac10a49fb9694
 
-% 11 1 0 183873ab68913ad6177c2239688d8e23
+% 18 1 0 16ffd8a27eefebe6145ac1687f6f3906
 
-@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
-+ `set.optimize` melakukan hal yang sama untuk sebuah `Set`.
+@ 20 5 0 1f3423f4eef019351b5ab07bd50ffbf3
++ Sebuah `Buffer` menambah dan menghapus di kedua ujungnya, dan menulis di posisi mana pun, tanpa
++ menyalin: `add` dan `pull` bekerja di akhir, `prepend` di awal, `insert` dan `remove` di mana
++ saja, dan `truncate` serta `clear` memendekkannya. Ia dibaca dengan `size`, dengan `each`, dan
++ dengan `at`, yang menerima sebuah ordinal dan memberikan `Optional`, karena tidak ada yang
++ mengikat sebuah posisi pada buffer yang mungkin menyusut.
 
-@ 2 7 0 15bb7eeb0849d171024f33d96405b06d
-+ Map di-hash berdasarkan `Discernible` kunci-kuncinya, yang harus merupakan instans yang
-+ digunakan saat map itu dibangun, atau instans untuk teks, bilangan, atau karakter. Kunci yang
-+ instansnya memberi masing-masing kunci satu word, seperti milik sebuah enumerasi atau milik
-+ `Scene` di atas, di-hash berdasarkan word-word itu, dan sebuah pembacaan membandingkan dua
-+ bilangan; ketika word-word itu adalah setiap nilai dari sebuah rentang, seperti yang biasanya
-+ terjadi pada enumerasi, tidak ada hash sama sekali, dan slot sebuah kunci adalah jarak word-nya
-+ dari word yang pertama. Kunci lainnya, termasuk teks dan rekaman dengan beberapa field,
-+ di-hash berdasarkan digest-nya, dan pembacaan yang menemukan kecocokan dikonfirmasi oleh
-+ instansnya.
+@ 26 5 0 1456b6ddd963a5ab1761e78f8df48abe
++ Sebuah `Buffer` melakukan apa yang biasa dilakukan dengan buffer yang dapat tumbuh. `extend`
++ menambahkan seluruh `Sequence`, atau satu rentang dari sebuah array, sekaligus. `has` menyatakan
++ apakah ia memuat sebuah elemen, `where` memberikan tempat elemen pertama yang memenuhi sebuah
++ predikat, `seek` memberikan elemen itu, dan `last` elemen terakhirnya, masing-masing sebagai
++ `Optional` bila mungkin tidak ada. `sort()` dan `order` menyusun ulang buffer di tempatnya, dengan
++ algoritme pengurutan dalam cakupan, dan tidak mengembalikan apa pun:
 
-@ 10 7 0 0ea5e1fe26ad706c00c0f2db13fdcb10
-+ Apakah ini lebih cepat bergantung pada map-nya. Keuntungannya paling besar ketika kunci sering
-+ tidak ada, karena perfect hash menolak hampir setiap kunci yang tidak ada di slot pertamanya,
-+ dan untuk rekaman dengan beberapa field, yang harus dibandingkan field demi field oleh tabel
-+ yang dibangun dengan `Map.build`. Map teks atau bilangan bulat yang kuncinya biasanya ditemukan
-+ tidak dibaca lebih cepat, dan mungkin lebih lambat, daripada tabel asal map itu dibangun; dan
-+ map dengan seratus ribu entri atau lebih ditentukan oleh memori yang ditempatinya, bukan oleh
-+ hash-nya. Ukurlah sebelum mengandalkannya. Map dengan empat entri atau kurang, atau yang
-+ kunci-kuncinya tidak disimpan oleh instans apa pun yang dapat ditemukan, dikembalikan apa
-+ adanya.
+% 32 1 0 1545a6d0f329d9181b03ca8f9bfbcd55
 
-@ 0 1 0 1bc465548a72aa2816807d43ed610d87
-+ ### Match yang dicapai melalui hash
+% 33 1 0 10799ac2aef25de20c2cb9af21ee01b6
 
-@ 0 5 0 0295fd17860a2a2a064b5f39688de31f
-+ Perhitungan yang sama dapat memilih di antara case-case sebuah `match`. Sebuah `match` pada teks,
-+ tuple, atau case class menguji case-casenya satu demi satu, sehingga nilai yang cocok dengan case
-+ terakhir dari empat puluh case lebih dahulu dibandingkan dengan tiga puluh sembilan case lainnya.
-+ Sebuah `switch` menerima case-case yang sama, menemukan perfect hash dari konstanta-konstantanya
-+ saat kode dikompilasi, dan langsung menuju satu-satunya case yang mungkin cocok dengan subjeknya:
+% 34 1 0 070750e517462c860d4e3db8a79a1770
 
-% 2 1 0 1a0da05ffe2009dc0e98655d0af61fc7
+% 0 1 0 080b4b7ee0df8dda0a8e89dba4b82beb
 
-% 3 1 0 192db6a78510d8731b5c0376da041dc2
+% 0 1 0 102958c9424940f80eb45653a53fd584
 
-% 4 1 0 1b2eab092d2eb5470bd9f05119330a64
+% 0 1 0 0e13f5c68a8189e31a1fe7ecc7d53c23
 
-% 0 1 0 149cfdbadb31ab13039b1720caa8e962
+% 0 1 0 1169cee724727fbb0f0de74b1fd40dc8
 
-% 0 1 0 1a694e0633d6a2461175b3cbe00940f3
+% 0 1 0 17e32c541698cd8805cf4e3017420772
 
-% 0 1 0 07b7ac1d6e42291907d04a79fcc4d6a5
+% 0 1 0 133a214f8e2430ff136eb61bb0d802c9
 
-% 0 1 0 19db083d3e45311810b76a24d8bac03b
+% 0 1 0 007cdcd0a86e1ed007e3e8ce71812d08
 
-% 0 1 0 10e5a48e6fcd3d13064e7d99cd163b2d
+% 1 1 0 1dbce0f3f003409d064d2a9cb553920b
 
-% 0 1 0 00d27aa429e245d11a93280dfce98586
+@ 3 4 0 1c52c4f81a6d52cc19708499cc68e2cb
++ `array()` memberikan elemen-elemennya sebagai array baru, dan `copy` menuliskannya ke dalam array
++ yang sudah ada. Buffer yang dikosongkan dengan `clear` mempertahankan array-array yang telah
++ diisinya, dan mengisinya lagi, sehingga buffer yang dipakai berulang-ulang, seperti buffer yang
++ disimpan di antara baris-baris sebuah tabel, tidak membuat array lebih banyak daripada yang
++ dibutuhkannya pertama kali.
 
-% 0 1 0 1fe9ff4a605a7ae71453effe48b1e7d2
+@ 8 5 0 1558481c60358642064d5357649e56ab
++ Sebuah `Buffer` juga dapat dibuat tersendiri, dan disimpan selama diperlukan. Ia dipegang secara
++ *eksklusif*: hanya satu referensi yang boleh menulis kepadanya, dan hal itu diperiksa kompiler,
++ sebagaimana dijelaskan [mutasi yang diperiksa](../../philosophy/checked-mutation.md).
++ `Sequence.freeze` mengonsumsi referensi itu dan memberikan `Sequence`-nya, sehingga tidak ada lagi
++ yang tersisa yang dapat mengubahnya; waktunya sama berapa pun ukurannya, karena pohon milik buffer
++ langsung menjadi sequence itu:
 
-% 0 1 0 039fd3395b6160e90931aaf908a5af57
+% 14 1 0 1fe94b0f157eafe611fa1b8ea15ada59
 
-% 0 1 0 0968ea44407879ac07d07897d91e9963
+% 15 1 0 02ccf77ce9d66c291e5edd501a7ca924
 
-% 0 1 0 1c1466c88f49a2160181ca9d3996657d
+% 16 1 0 1aca4fe37932a3ca1ffa8a5466824162
 
-% 0 1 0 17f19d58abc42d680ff7235fd7a80104
+% 0 1 0 0b00d9b763743bc01e6899f630d71753
 
-% 1 1 0 0d62bd20094ac3cd033063eb03659b9e
+% 0 1 0 0639ae3943ee974f0944d5a70e28678d
 
-@ 0 4 0 0a7a32169e26c90e0af37fb62e9d3d05
-+ Setiap case tetap merupakan pola sebagaimana ia ditulis. Nama-nama yang diikatnya, guard-nya, dan
-+ alternatif-alternatifnya bekerja seperti dalam sebuah `match`; hash hanya menentukan case mana yang dicoba.
-+ Subjek yang mencapai sebuah case dan tidak cocok dengannya menuju case terakhir, apabila case itu cocok
-+ dengan segalanya, seperti `case (play, _)` di sini. Tanpa case semacam itu ia gagal seperti sebuah `match`.
+% 0 1 0 0bb632ab4547bcd11afd831c5970a115
 
-@ 0 4 0 1b3c1c47ac7b659d1b623f6e107f34e6
-+ Konstanta yang di-hash adalah literal bilangan, karakter, boolean, dan string, teks `t"…"`,
-+ dan case-case sebuah enumerasi, baik berdiri sendiri maupun di dalam tuple dan case
-+ class, bersarang sedalam apa pun. Posisi yang berupa `_` atau sebuah nama dalam case mana
-+ pun dikeluarkan dari hash untuk setiap case, dan baru diuji setelah sebuah case dicapai.
+% 0 1 0 012312312c007ed30edbf15becb0630d
 
-@ 0 2 0 0790d4a68673b2b417ca145c13501427
-+ Case yang tidak dapat dicapai dengan cara ini tidak terkompilasi, sehingga `switch` tidak pernah menjadi
-+ `match` lebih lambat yang terselubung. Case yang cocok dengan segalanya, dan bukan yang terakhir, adalah salah satu galat itu:
+% 0 1 0 0eb7a94107eff7dd1cf67d0b56d5da8f
 
-% 2 1 0 1a1fae872516cc0b1fda0b426318f62a
+% 0 1 0 1d2061a98b1fb9a6079f4d981e5ae44b
 
-% 3 1 0 14f5f895c90d7ab90ccfcc67f58dbeb9
+% 2 1 0 1ba94cde6ea97958086c2d675fb4db04
 
-% 4 1 0 1fd74262aa79acb315399825efd5dceb
+% 3 1 0 1fc7a5a0af568cb0112496a7732b9c25
 
-% 5 1 0 185a58b13961616f1ca24f599786aa97
+% 4 1 0 08f95407eaf84c6d18316cecc559184c
 
-% 0 1 0 1f3f03e87ca196d10d25cce08e7f4bde
+@ 6 5 0 1b9db0f536d1fff91d1a480a0368a76c
++ `snapshot` memberikan elemen-elemen sebagaimana adanya saat itu, juga dalam waktu konstan, dan
++ buffer boleh terus berubah sesudahnya tanpa terlihat oleh snapshot itu. `Sequence.thaw` bekerja ke
++ arah sebaliknya, dan memberikan `Buffer` yang berawal dengan elemen-elemen sebuah `Sequence`, yang
++ dibiarkan seperti semula. Tak satu pun dari ketiganya menyalin elemen: kedua bentuk itu berbagi
++ satu pohon, dan sebagian darinya baru disalin ketika buffer pertama kali menulis ke bagian itu.
 
-% 0 1 0 1525b5d7a76ffcbc1be8134d68b7dbb3
+@ 12 9 0 0e21c0948dd4347b1281f34c4f837dd4
++ Sebuah `Sequence` berisi `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte`, atau `Boolean`
++ menyimpan elemen-elemennya tanpa boxing, dalam array bertipe itu, bila dibuat di tempat tipe
++ elemennya diketahui: `Sequence(1, 2, 3)`, `Sequence.build[Double]`, dan hasil sebuah `map` ke
++ `Int` semuanya demikian. Tidak ada yang perlu ditulis untuk itu, dan sequence semacam itu sama
++ dengan sequence yang menyimpan angka-angka yang sama dalam bentuk boxed. Ia memakai seperempat
++ memori untuk `Int`, dan elemen yang dibaca atau ditulis di tempat tipenya diketahui tidak pernah
++ di-boxing. Kode yang mengenal elemen-elemennya hanya sebagai parameter tipe tetap dapat membaca
++ sequence semacam itu, dan membayar satu box setiap kali melakukannya.
++ Sequence tetap dapat diperlebar, karena `Sequence[Int]` adalah `Sequence[Any]`, dan mempertahankan
++ apa yang dimilikinya tanpa boxing ketika nilai bertipe lain ditambahkan kepadanya.
 
-% 0 1 0 0e78cd7f25d8464213e1014eca719bbe
+@ 22 2 0 008832c90b763cfe067135c031ae8aa8
++ Sebuah sequence ditambahi di kedua ujungnya dengan `:+` dan `+:`, dan kedua nama yang sama
++ membongkarnya dalam sebuah pola, yang cocok dengan sequence yang memiliki elemen:
 
-% 0 1 0 1a4e573f7d97b3cf0bd60f69f9122501
+% 25 1 0 16948870480cd8c0151fcae3feaac6a3
 
-% 1 1 0 1fafd0dee8ec25d117871e4b8ed46eea
+% 26 1 0 0b7370649b6f9f150bd86c21ce90d4ce
 
-@ 0 3 0 163818b6c0ca72e81f090cfd39eea822
-+ Uji tipe seperti `case text: Text`, konstanta floating-point, dan sekumpulan
-+ case tanpa satu pun posisi yang berupa konstanta di semua case itu adalah
-+ galat-galat lainnya. Masing-masing lebih baik ditulis sebagai `match`.
+% 27 1 0 07696ce40c128980169d093b2c5d08fc
 
-@ 0 7 0 12bcf20ed02f41530a67f47cdd0b438e
-+ Sebuah `switch` tidak melakukan hash apabila hash itu lebih mahal daripada pengujian yang dihematnya. Kurang
-+ dari enam teks, atau kurang dari tiga puluh dua bilangan, dicocokkan secara bergiliran, persis seperti sebuah
-+ `match` mencocokkannya, sehingga `switch` dengan sedikit case tidak memakan biaya apa pun. Keuntungannya
-+ paling besar di antara banyak teks, karena setiap pola `t"…"` yang diuji sebuah `match` disusun lebih dahulu
-+ sebelum dibandingkan, dan di antara tuple dan case class. Memilih di antara 43 nama elemen MathML memakan
-+ seperdua belas waktunya, dan di antara 128 pasangan teks dan karakter seperdelapannya. Tidak ada keuntungan
-+ pada satu `String`, yang sudah ditemukan kompiler melalui kode hash-nya. Ukurlah sebelum mengandalkannya.
+% 0 1 0 07cb22fce4b486621bd2993c24dd5bfc
 
-@ 0 4 0 009d973d407273801a740d89d81fed5f
-+ Ada dua hal yang hilang. Kompiler tidak memperingatkan bahwa case-case sebuah `switch` melewatkan
-+ suatu nilai, atau bahwa salah satunya tidak akan pernah dicapai. Dan karena `switch` ditawarkan pada
-+ setiap nilai, ia menyembunyikan metode ekstensi bernama sama yang seharusnya ditemukan melalui objek
-+ pendamping receiver-nya; metode bernama `switch` yang merupakan anggota tipenya tidak terpengaruh.
+% 0 1 0 1f50c15ea9c0a66e1ed41f194fe92eee
 
-@ 0 3 0 0b669fe53cfcc0d711c5ae53e9581077
-+ Apa yang terhitung sebagai konstanta ditentukan untuk setiap tipe oleh instans `Switchable`-nya,
-+ yang dirujuk kompiler saat ia mengekspansi `switch`. Tipe milik Anda sendiri dapat memilikinya,
-+ asalkan instans itu didefinisikan di sebuah pustaka dan bukan di samping `switch` yang memerlukannya.
+% 2 1 0 0b002e757e049df40a77d9ebcf2dc304
+
+% 3 1 0 18ff753b530255780a3ebfb374cdfc99
+
+% 4 1 0 05652eff192185f7086e92208b96f5c4
+
+% 6 1 0 148acbccb1e648711715ad6e6c358ec1
+
+% 7 1 0 00c57fd47588f60c04a5fac436128718
+
+% 8 1 0 028c8dd0b3923c221d810d6a3569d26e
+
+% 9 1 0 0d87ca4ab167ea90146a76d9a89d9a29
+
+@ 11 1 0 10620a1bd5e2cb7409fe799b6ec9a5dd
++ ### Antrean
+
+@ 13 4 0 1452d9e06e8c040215d1eb5040a2d931
++ Sebuah `Queue` menyimpan elemen menurut urutan kedatangannya: `add` menaruh satu di belakang, dan
++ `take` memberikan yang ada di depan, yang tertua, dan menghapusnya. Seperti `Buffer`, ia mutabel
++ dan dipegang secara eksklusif, dan ia menyimpan `Int` serta tipe primitif lain tanpa boxing bila
++ dibuat di tempat tipe elemennya diketahui.
+
+% 18 1 0 170ff9cb19d21e2c1e6e7f1b85660147
+
+% 19 1 0 07b1380dfe0149ee1666423f3f7df738
+
+% 20 1 0 09b06bc75006d68a1612f59c8911bfe6
+
+% 21 1 0 0aa96f97bc17e0b31aa717547562084f
+
+% 22 1 0 1ef25caaf7b09aad0fec23feee56cd6c
+
+% 23 1 0 067b5b4ef1125eaf1b4a4f09a0dbad63
+
+% 24 1 0 18ccbec43b398c0d10444fd967199fc6
+
+% 26 1 0 04d44d3b81e80b8010655a8aba5719e3
+
+% 27 1 0 17b88e2418831f8e07b379edd0fccc39
+
+% 28 1 0 1457064165aa3402153a6dc74545e177
+
+% 29 1 0 16ebc631394195f71e30de0f4e7b06e8
+
+% 30 1 0 0a0b7b74168d5abf117f881bd3f5b2fd
+
+@ 32 6 0 127a525d3c037c35187aaeb79761d099
++ `head` dan `last` membaca bagian depan dan belakang tanpa mengambilnya, dan bernilai `Unset`
++ ketika antrean kosong; `take` pada antrean kosong adalah galat, sehingga loop yang mengosongkan
++ antrean menanyakan `size`-nya lebih dulu. Antrean sama murahnya dipakai dari ujung yang lain:
++ `prepend` menaruh elemen di depan, untuk diambil berikutnya, dan `pull` mengambil yang terbaru
++ dari belakang. `each` mengunjungi setiap elemen dari depan, `queue(index)` membaca elemen yang
++ berada `index` tempat di belakang bagian depan, dan `clear` mengosongkan antrean, yang
++ mempertahankan array yang dimilikinya.
+
+@ 0 2 0 1df0cbf2821062ea112b2663d4fb8298
++ Sebagian kode harus menyerahkan sebuah koleksi ke pustaka yang ditulis untuk pustaka standar.
++ `stdlib` memberikan bentuk pustaka standarnya, yang berupa salinan bagi sebuah `List`, dan `from`
++ milik objek pendamping membawanya kembali:

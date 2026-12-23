@@ -1,8 +1,6 @@
 jiku 2 language
 
-% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
-
-@ 0 7 0 19348d214a9ab58b183e0739500bd495
+@ 0 7 0 0465415c16933a4b17d77796be3f3474
 +     Las figuras son `Svg.Rectangle`, `Svg.Ellipse` (y `Svg.Circle`, que crea una), `Svg.Outline`,
 +     `Svg.Polyline`, `Svg.Lettering` y `Svg.Group`, todas ellas `Svg.Figure`; cada una puede
 +     llevar un `id` (un `Svg.Id`), un `style` CSS tipado y una lista de `transforms`. La `font`
@@ -12,74 +10,33 @@ jiku 2 language
 +     `Svg.LinearGradient` de `Svg.Stop` —, y un `Svg` reúne definiciones y figuras con un tamaño, una
 +     `unit` y un `viewBox`.
 
-% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+@ 0 6 0 1d6774e8e34620000ab7652e45607366
++     Las coordenadas son `Float`, tal como las escriben los atributos SVG, y un par de números se
++     convierte en un `Point` donde se espera uno. Los ángulos son el `Angle` de geodesy. La biblioteca
++     es un único conjunto de fuentes, `savagery.core`, que depende de xylophone (XML), cataclysm (CSS
++     y fuentes `Web`), phoenicia, mosquito (cuyo `Affine` reexporta), los ángulos de geodesy,
++     iridescence y cardinality. Todo salvo `negatableTuple` se exporta al paraguas `soundness`, y los
++     paquetes `construables` y `detectables` se fusionan con los del propio paraguas.
 
-@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
-+         `Svg.LinearGradient(id, stops*)`, donde cada `Svg.Stop` es un desplazamiento en `[0, 1]` y un
-+         color de cualquier tipo `Chromatic`. Los degradados analizados tienen paradas
-+         `Color in Srgb`.
+@ 0 8 0 07a35a65dcc2093315f09d9b01992e71
++   entry .inspectable   representa un trazo por el nombre de su caso con sus campos, `MoveTo(Point(x:0.0F ╱ y:0.0F))`
++       Escrito a mano en lugar de derivado, ya que la forma de datos de trazado (`A 3.0 4.0 0.0 1 0 …`)
++       pierde los nombres de los casos con los que un lector lo compara en el código fuente.
++   entry .encodable   un trazo como su texto de datos de trazado, como `stroke.encode`
++       `M x y`, `m dx dy`, `L x y`, `l dx dy` (o `h dx` / `v dy` cuando el desplazamiento va a lo largo
++       de un eje), `C c1, c2, p` / `S c2, p`, `Q c1, p` / `T p`, sus formas relativas en minúscula,
++       `A rx ry angle large sweep p` con los indicadores como `1` o `0`, y `Z`. El arco relativo se
++       escribe con `A` y los componentes de su desplazamiento, tal como lo tiene el código fuente.
 
-% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+@ 0 6 0 08dcaf105aff85c70b5048b1a2837b2e
++       `Segment(symbol, parameters*)` se representa como el símbolo, un espacio y los parámetros
++       separados por espacios, con un booleano como `1` o `0`. Una utilidad de bajo nivel; `Stroke`
++       es la forma tipada.
++   entry #symbol   la letra de la orden
++   entry #parameters   los números y los indicadores
++   entry #text   la orden como texto de datos de trazado
 
-% 0 1 0 19e587a7f1c6d8910b3282c007398da0
-
-@ 0 3 0 0fd063b6c5c69a490d0631b040725757
-+         El `angle` se guarda en el valor pero aún no se escribe en el elemento: una elipse se
-+         representa con `cx`, `cy`, `rx` y `ry` (o `r`, como `<circle>`, cuando `#circle` es
-+         verdadero). `Svg.Circle` crea una con radios iguales y ángulo cero, y un `<circle>` analizado
-+         también es una `Ellipse`.
-
-% 0 1 0 1e2e637ec21b47330c1f2af10273408f
-
-% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
-
-@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
-+   entry .Circle   crea una `Ellipse` con radios iguales: un `<circle>`
-+     detail
-+         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` es una
-+         `Svg.Ellipse` con ambos radios iguales al radio y ángulo cero. No existe un tipo `Svg.Circle`:
-+         una coincidencia de patrones sobre figuras ve una `Svg.Ellipse` cuyo `circle` es verdadero.
-
-% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
-
-@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
-+         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
-+         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
-+         ```
-+     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: la elipse de ese radio
-
-@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
-+   entry .Stop   una parada de color de un degradado: un desplazamiento en `[0, 1]` y un color de cualquier tipo `Chromatic`
-
-% 3 1 0 0fb50b2b20d888c0118a50c255375466
-
-@ 4 4 0 19bbd9448022a1b80713c5fac729762f
-+         `Svg.Stop(offset, color)`, donde el desplazamiento es un `0.0 ~ 1.0` de cardinality — un número
-+         acotado, de modo que un desplazamiento fuera del rango no compila — y el color cualquier
-+         tipo con una instancia de `Chromatic`, como un valor de `WebColors` o un `Srgb`.
-+         Representado como `stop.in[Xml]`, el color son seis dígitos hexadecimales.
-
-% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
-
-% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
-
-% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
-
-% 14 1 0 122f571b086ebcb5074032b8a63c5c50
-
-@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
-+     entry .encodable   un elemento `<stop>` con su color como `#rrggbb`, como `stop.in[Xml]`
-+         Acotado como `stop <: Stop[color]` en lugar de sobre un parámetro sin más, de modo que es
-+         más específico que el codificador XML comodín de xylophone.
-+     entry #offset   en qué punto del degradado está la parada, de `0.0` a `1.0`
-+     entry #color   el color
-+     entry #chromatic   la instancia de `Chromatic` del tipo de color, capturada al construirla
-
-% 0 1 0 031749472f72ae93052a180a7d46a2c3
-
-% 0 1 0 158513f4f1642e8501fc97d92efc7755
-
-@ 0 2 0 0fca1c8b7891541e1c5e252726916611
-+   entry .Sweep   la dirección de un arco: `Clockwise` o `Counterclockwise`
-+       El indicador de barrido de `Stroke.ArcTo` y `Stroke.Arc`: `Clockwise` es el indicador de
-+       barrido `1` de SVG.
+@ 0 3 0 13abbc8f3d3444b01273909abe534bfe
++ entry .detectables   reconoce contenido como `image/svg+xml` por cómo empieza, como un given que se importa por nombre
++   entry .svgDetectable   `"image/svg+xml" is Detectable`: contenido que empieza, tras los espacios en blanco, por `<?xml` o `<svg`
++       Una declaración XML puede preceder a cualquier XML, así que una coincidencia es plausible más que segura.

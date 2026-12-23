@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 5 0 0b4ffa7fbe9e204700650027392e5958
++ column  声明的响应
++ column  错误类型
++ row  有名称的状态，例如 `404`、`400` 或 `429`  以它命名的类型：`Api.NotFound`、`Api.BadRequest`、`Api.TooManyRequests`
++ row  `4XX` 范围  `Api.ClientError`
++ row  `5XX` 范围  `Api.ServerError`
+
+@ 0 4 0 1d95c4e424af53051564d9139f79c022
++ 针对规范未声明的状态的分支，例如对这些操作使用 `Api.Conflict`，无法编译。
++ `call()` 本身把所声明的错误作为[有类型的错误](errors.md)抛出，每个声明的类型对应一个[战术]，由 `recover` 或 `mitigate` 逐个分支提供。
++ 遗漏其中某个错误的处理函数是编译错误，错误信息会指出遗漏的是哪一个。
+
+@ 0 3 0 156fd7e1292ea41910fe67e62801dc14
++ Cookie 参数、`callbacks`、`links`、`webhooks` 以及对其他文档的引用，在模型中有相应位置的地方会被读入模型，但客户端不会据此采取行动。
++ `multipart/form-data` 正文目前尚不会被解释。

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 09b606e3cb52c94e0afbd92ad697e44b
++     Cada campo recebe um rótulo a partir de seu nome, dividido nas maiúsculas e com a inicial
++     maiúscula (`firstName` vira _First name_), e uma case class aninhada vira um `<fieldset>` com o
++     rótulo do campo como legenda. O widget de um campo é nomeado pelo seu caminho pontuado,
++     `speaker.name`, que é a chave sob a qual ele é submetido.

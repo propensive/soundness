@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0c3ffda4d2c6b04f1d71aad99d548eb0
++ # `↯/s.145.1` — `Debugger.Error`
+
+@ 1 0 0 133455dfe5563e630197c62710465b30
++
++ ## See also
++
++ - Source: `lib/vivisection/src/core/vivisection.Debugger.scala`

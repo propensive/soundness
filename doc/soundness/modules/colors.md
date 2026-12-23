@@ -350,7 +350,7 @@ row  `philipsTl83Colorimetry`  F12  `ultralume30Colorimetry`
 ### Themes and palettes
 
 A `Theme` names a coordinated set of colors: a background, a foreground, a list of accents,
-and whether it is a light theme or a dark one. A `Palette` selects from one by role, and
+and whether it is a light theme or a dark one. A `Palette` names its own colors by role, and
 offers `subdue` and `accent`, to push a color toward the background or away from it. The
 Solarized theme is built in, and is chosen by import:
 

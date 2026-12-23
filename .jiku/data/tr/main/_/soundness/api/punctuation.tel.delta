@@ -1,0 +1,26 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     `markdownPrintable` dışında her şey `soundness` şemsiye modülüne dışa aktarılır. Seçim paketleri — `formatting`,
++     `construables`, `teletypeFormattables` ve `formattables` — adlarıyla içe aktarılan given'ları
++     tutar, çünkü `import soundness.*` (her joker içe aktarma gibi) given'ları içe aktarmaz;
++     okuyucunun içe aktarma olmadan ihtiyaç duyduğu `Markdown.Formatting.unbounded` ve
++     `MarkdownPalette.default` gibi given'lar companion nesnelerinde bulunur ve örtük kapsam yoluyla çözümlenir.
+
+% 0 1 0 0a078eed311825ab096dfe7617713b20
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 10 0 0eea715aa89d6e4413b67aa97072730e
++       column  Alan
++       column  Renklendirdiği
++       column  Varsayılan
++       row  `#heading`  başlık metni ve 1. ile 2. düzey başlıkların altındaki çizgiler  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  bağlantı metni  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  bir kod aralığının ön plan rengi  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  bir kod aralığının arka planı  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  bir blok alıntının yanındaki `▎`  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  bir tematik ayraç  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  liste işaretleri, başlık önekleri, görsel etiketleri, satır içi ve blok HTML ile vurgulanmamış kod blokları  `Chroma(0x80, 0x80, 0x80)`

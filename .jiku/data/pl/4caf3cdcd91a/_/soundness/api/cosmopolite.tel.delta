@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
++   entry .encodable   zapisuje ustawienia regionalne jako kod ich języka, taki jak `t"fr"`
++   entry .inspectable   debugowa postać ustawień regionalnych, jako `Locale(fr)`
++       Postać konstruktora, aby nie mylić jej z samym kodem zapisywanym przez `.encodable`.
++   entry .decodable   odczytuje ustawienia regionalne dowolnego zbioru języków z kodu języka
++       Dekoduje do `Locale` dowolnych języków, z których każdy zapisuje się jako typ z `languages`
++       albo jako dowolny typ, obok którego istnieje język o tej samej nazwie; języki są ustalane na
++       podstawie typu podczas kompilacji kodu. Tekst odczytuje się bez względu na wielkość liter i z
++       pominięciem podtagu regionu, więc `t"FR"`, `t"fr-CA"` i `t"fr_CA"` oznaczają francuski. Kod,
++       który nie jest żadnym z tych języków, zgłasza `Locale.Error`, więc dekodowanie wymaga dla
++       niego `Tactic`.
++   entry .decoder   dekoder dla pierwszego języka i listy kolejnych
++       To, co tworzy `.decodable` z języków, które znajduje w typie. Kod, który nie jest żadnym z
++       nich, jest zgłaszany jako `Locale.Error`, a następnie odczytywany jako pierwszy z nich.
++   entry .Error   tekst nazywa język, który nie należy do obsługiwanych
++     detail
++         Zgłaszany, gdy `Locale` jest dekodowany z kodu języka, który nie jest żadnym z języków w jego
++         typie. Jego komunikat podaje ten kod oraz kody obsługiwane.
++     entry #code   kod języka, który odczytano
++     entry #supported   kody języków, którymi mogą być ustawienia regionalne
++   entry #language   język tych ustawień regionalnych

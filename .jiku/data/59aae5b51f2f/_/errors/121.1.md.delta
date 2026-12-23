@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 1 0 122635e2b4492f5d087d159fc503eec6
++ `failed to perform a remote operation because $reason`, followed by a
++ colon and the rig's own detail when it has one: why a process could not be
++ started, or what it wrote before it failed.

@@ -50,7 +50,7 @@ own schedule. The roadmap covers all of them.
 column  Project
 column  Role
 column  Today
-row  Soundness  the libraries: 148 of them, from collections and text to HTTP, cryptography and PDF  released every week or two; each release is signed and attested
+row  Soundness  the libraries: 149 of them, from collections and text to HTTP, cryptography and PDF  released every week or two; each release is signed and attested
 row  Proscala  the compiler: Scala 3 with about a hundred patches, most of them to capture checking  builds every Soundness release, and is released for each version of Scala from 3.9
 row  TEL  the configuration and data language  specified, with implementations in Scala and Rust; every tool is configured with it
 row  Pyrocosm  the framework the tools share: one interface model for the terminal and the web, common commands, error codes  in use by every tool below

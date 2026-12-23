@@ -17,7 +17,7 @@ jiku 2 release
 +
 +         ```scala fuel
 +         frame
-+           label A fresh cell: both colours are the defaults
++           label A fresh cell: both colors are the defaults
 +           code
 +               import soundness.*
 +               import strategies.throwUnsafely

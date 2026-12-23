@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0869aa5ac88d46871759bd909a82e306
++       label Positional access is a different acknowledgment
+
+@ 0 1 0 0a96db9d4c5258f819bbd3539d7f84d0
++       A literal index into a `Sized` array is checked at compiletime and never reaches this

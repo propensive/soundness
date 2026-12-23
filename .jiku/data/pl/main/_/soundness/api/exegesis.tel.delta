@@ -1,114 +1,32 @@
 jiku 2 language
 
-@ 0 8 0 062f4e0bcaa65c6208cd34d65369f575
-+     Słownictwo protokołu jest modelowane jako zwykłe klasy case i wyliczenia wewnątrz
-+     `object Lsp` – `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`,
-+     `Lsp.CompletionList`, `Lsp.ServerCapabilities` i pozostałe – każda z derywowanym kodekiem
-+     JSON, więc handler przyjmuje i zwraca typowane wartości i nigdy nie składa JSON-a ręcznie.
-+     Sama powierzchnia przesyłowa to siedem traitów `@rpc` w `Lsp.Protocol` (`Lifecycle`,
-+     `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace` i `Resolve`), połączonych
-+     w traicie `Lsp`; `Lsp.Dispatch` zamienia dowolną jego implementację w dyspozytor JSON-RPC,
-+     a `Lsp.Connection` przechowuje wygenerowane proxy klienta dla każdego z nich.
+@ 0 7 0 1d8f2af822f651a410839a378c951a52
++         Połowa protokołu od serwera do klienta, tak jak wywołuje ją serwer: handler sięga po
++         nią jako `client` i wysyła `publishDiagnostics`, `showMessage`, `logMessage`,
++         `telemetry`, `logTrace`, `progress` lub `cancelRequest`. Udostępniane są tylko
++         powiadomienia, nigdy żądania: handler działa na wątku, który czyta komunikaty edytora,
++         więc pełny obieg oczekiwany z jego wnętrza czekałby na odpowiedź, którą ten wątek
++         musi odczytać, i doszłoby do zakleszczenia. Serwer, który potrzebuje odpowiedzi
++         edytora na coś, pyta w `ready` i odczytuje wynik, gdy nadejdzie powiadomienie od
++         edytora.
 
-@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
-+     - `exegesis.core` – wszystko powyższe: `Lsp`, siedem traitów przesyłowych,
-+       `Lsp.Sessional`, `rewrite` i `upstream`. Tylko JVM (zależy od `obligatory.json`, który
-+       nie ma wersji dla Scala.js).
-+     - `exegesis.demo` – `DemoLspServer` i `DemoLspProxy`, dwa kompletne programy w idiomie
-+       rezydentnego demona (`cli`/`execute` z ethereal); jeden to minimalny serwer językowy,
-+       drugi to proxy uruchamiające serwer wskazany w jego argumentach.
+@ 0 7 0 07a48bec06ffdfe41098917feac1c38e
++         Błąd `↯/s.114.1`: _the LSP operation failed because `reason`_, numerowany według
++         przyczyny (od 114.1.1 dla `Parse` do 114.1.11 dla `Unstarted`). Każda `Reason` niesie kod
++         przesyłowy JSON-RPC, który przypisuje jej protokół: `Parse` −32700, `InvalidRequest`
++         −32600, `MethodNotFound` −32601, `InvalidParams` −32602, `Internal` −32603,
++         `ServerNotInitialized` −32002, `RequestCancelled` −32800, `ContentModified` −32801,
++         `ServerCancelled` −32802, `RequestFailed` −32803 oraz `Unstarted` −32000, własny kod
++         tej biblioteki dla podprocesu serwera, którego nie udało się uruchomić.
 
-@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
-+     `Lsp`, `rewrite` i `upstream` są eksportowane do modułu zbiorczego `soundness`.
-+     Traity przesyłowe i programy demonstracyjne nie są, i sięga się do nich przez
-+     `import exegesis.*`. Instancje given potrzebne sesji – `Lsp.Listener.quiet`, `Lsp.Observer.silent`
-+     i `Lsp.Server.sessional` – znajdują się w obiektach towarzyszących swoich podmiotów, więc
-+     żadnego nie importuje się z nazwy; własny listener lub obserwator wiąże się jako lokalny
-+     `given`, który ma przed nimi pierwszeństwo.
-
-% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
-
-@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
-+       `Lsp` to dwie rzeczy o wspólnej nazwie. Jako **trait** jest pełną powierzchnią
-+       przesyłową Language Server Protocol – sumą siedmiu traitów `Lsp.Protocol` (`Lifecycle`,
-+       `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace` i `Resolve`), połączoną
-+       z `JsonRpc` z obligatory i ustalającą `#Origin` na `Lsp.Client` – którą implementuje
-+       sesja `Lsp.listen` i którą obsługuje `Lsp.Dispatch`. Własna implementacja jest możliwa
-+       (kieruje do niej `dispatcher`), ale zamierzonym sposobem budowania serwera jest API
-+       rejestracji.
-
-@ 0 7 0 19161085497950a9168c58ec73603692
-+         Standardowe wyjście serwera jest łączem, więc serwer nie może drukować dziennika
-+         wymienianych komunikatów; zamiast tego obserwator widzi każdy komunikat jako treść
-+         JSON, w której został przeniesiony – przychodzący przed parsowaniem, więc
-+         obserwowany jest także komunikat, którego nie udało się zdekodować, a wychodzący
-+         przed ramkowaniem, więc oba kierunki wyglądają tak samo. `listen`, `proxy`
-+         i `Lsp.Sessional` przyjmują obserwatora. Obie metody są abstrakcyjne, a obserwator
-+         jest wywoływany jednocześnie z zadania zapisującego i z zadania odczytującego, więc
-+         implementacja musi być bezpieczna przy wywoływaniu z dwóch wątków.
-
-@ 0 7 0 175ed90b003d164707c91c3bb3a7676d
-+         `Observer.Silent` jest wartością domyślną, a `Observer.silent` dostarcza go sesji
-+         kontekstowo.
-+     entry .Silent   obserwator, który nic nie robi, jako czysta wartość
-+     entry .silent   given dostarczający `Silent` do `Lsp.Sessional`; w zasięgu niejawnym
-+     entry #received   wywoływana z każdym komunikatem odczytanym z łącza, zanim zostanie sparsowany
-+     entry #sent   wywoływana z każdym zapisanym komunikatem, jako jego zakodowaną treścią, zanim zostanie ujęty w ramkę
-+   entry .Listener   co klient robi z komunikatami, które serwer wysyła z własnej inicjatywy
-
-% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
-
-@ 0 12 0 1e7543d04ba595e50150d02b6105926f
-+     entry .apply   serwer uruchamiany jako podproces: `Lsp.Server(command)`
-+     entry .streams   serwer już działający za strumieniem wejściowym i wyjściowym
-+         Który strumień jest którym, określa się z punktu widzenia tego procesu: `input` to to,
-+         co serwer zapisuje, `output` to, co odczytuje.
-+     entry .sessional   given otwierający sesję z `Server`; w zasięgu niejawnym
-+         `Lsp.Sessional` budowany z kontekstu: wymaga `Monitor`, `Probate`, `Diagnostics`,
-+         `WorkingDirectory` i `Environment` (do uruchomienia podprocesu), `Tactic[Lsp.Error]`
-+         oraz `Listener^` i `Observer^` – cichych, chyba że w zasięgu jest własny given.
-+         Listener lub obserwator dostarcza się, wiążąc go jako given, nigdy przekazując:
-+         instancji przechwytującej monitor sesji nie dałoby się związać z nazwą w miejscu
-+         użycia.
-+   entry .proxy   obsługuje edytor przez stdio, przekazując wszystko do serwera w górę potoku
-
-@ 0 4 0 128877e99bde25d31713a897e99556da
-+         `` `$/progress` `` i `` `$/cancelRequest` `` – to powierzchnia `@rpc`, którą
-+         implementuje wygenerowane proxy; nazwane metody opakowują je ze zwykłymi wartościami
-+         domyślnymi (bez wersji, poziomy `Info` i `Log`, bez szczegółowego śladu). Klient,
-+         który *odbiera* te komunikaty – czytnik `Lsp.Sessional` – kieruje ten sam trait do
-+         `Lsp.Listener`.
-
-@ 0 20 0 082983f3e1fb9bc40805c2d9b820d337
-+     entry #Origin   drugi koniec połączenia: `Lsp`
-+     entry #lifecycle   wygenerowany klient dla `Lsp.Protocol.Lifecycle`: initialize, shutdown i synchronizacja dokumentów
-+     entry #language   wygenerowany klient dla `Lsp.Protocol.Language`: uzupełnianie, hover, definicje i reszta
-+     entry #navigation   wygenerowany klient dla `Lsp.Protocol.Navigation`: deklaracje, zwijanie, odnośniki, kolory
-+     entry #editing   wygenerowany klient dla `Lsp.Protocol.Editing`: formatowanie zakresu i przy pisaniu, hierarchie
-+     entry #advanced   wygenerowany klient dla `Lsp.Protocol.Advanced`: tokeny semantyczne, podpowiedzi inlay, diagnostyki
-+     entry #workspace   wygenerowany klient dla `Lsp.Protocol.Workspace`: symbole, polecenia, operacje na plikach
-+     entry #resolve   wygenerowany klient dla `Lsp.Protocol.Resolve`: żądania `*/resolve`
-+     entry #send   wysyła komunikat dokładnie w podanej postaci, nie tworząc identyfikatora i nie czekając na odpowiedź
-+         Surowa spoina, przez którą przekazuje proxy, dzięki czemu własne identyfikatory
-+         edytora i metody, których ta biblioteka nie modeluje, przechodzą bez zmian.
-+     entry #initialize   uzgadnianie: wysyła `initialize` i zwraca możliwości serwera
-+         `initialize(root, name, version, folders, capabilities)`: wszystkie opcjonalne;
-+         klient przedstawia się jako `soundness` bez wersji i bez możliwości, o ile nie
-+         wskazano inaczej, a odpowiedzią serwera jest `InitializeResult`. Następnie należy
-+         wywołać `#initialized`.
-+     entry #initialized   informuje serwer, że uzgadnianie się zakończyło
-+     entry #shutdown   prosi serwer o zamknięcie i czeka na potwierdzenie
-+     entry #exit   każe serwerowi zakończyć działanie; powiadomienie, które kończy poprawnie zachowujący się serwer
-+     entry #open   informuje serwer, że dokument jest otwarty, podając jego język, tekst i wersję
-
-@ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
+@ 0 15 0 1457503de182ef9e18beb7f095bce76a
 +         Po stronie klienta żądania `Connection` zgłaszają go dla odpowiedzi z błędem, z
 +         przyczyną, którą `.reason` odtwarza z kodu przesyłowego, a `Lsp.Sessional` zgłasza
 +         `Unstarted`, gdy nie da się uruchomić polecenia serwera. Utworzenie go wymaga
 +         `Diagnostics` w zasięgu, jak każdy błąd fulminate.
 +     entry .Reason   dlaczego operacja się nie powiodła, każda przyczyna z kodem przesyłowym JSON-RPC `code` i numerem `number`
 +         Jedenaście przyczyn wymienionych powyżej. `code` to kod przesyłowy, `number` to
-+         podnumer błędu 147.
++         podnumer błędu 114.1.
 +     entry .reason   przyczyna wskazana przez kod przesyłowy albo `Unset` dla kodu spoza standardowego zbioru
 +         Odwrotność `Reason#code`, dla klienta czytającego odpowiedź z błędem; serwer może
 +         odpowiedzieć kodem zdefiniowanym przez implementację, który `Connection` raportuje
@@ -131,18 +49,6 @@ jiku 2 language
 +         wychodzące połączenia, i zadanie czytające, które kieruje to, co wraca, pożycza blokowi
 +         `Lsp.Connection^`, a potem anuluje oba zadania, przerywając podproces zamiast na niego
 +         czekać. Jej `Self` to `Lsp.Server`, a jej `Result` to `Lsp.Connection^`.
-
-@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
-+         Zadanie czytające kieruje to, co wysyła serwer, do `Lsp.Listener`, z którym zbudowano
-+         instancję: powiadomienie modelowane przez trait `Lsp.Client` trafia do nazwanej metody
-+         listenera; każda inna metoda jest żądaniem, które serwer kieruje do klienta, z
-+         odpowiedzią udzielaną przez `Listener#request`; odpowiedź jest dopasowywana do
-+         oczekującego na nią żądania. Obserwator widzi każdy komunikat w obu kierunkach.
-
-@ 0 3 0 133be69f765669f5011e56bbdc853bfd
-+         Instancją dostępną z otoczenia jest given `Lsp.Server.sessional`, zbudowany z givenów
-+         listenera i obserwatora z zasięgu; jawnie konstruuje się ją tylko po to, by przekazać
-+         listener lub obserwatora jako wartość, i wiąże się ją jako lokalny given:
 
 % 2 3 0 09c1a470351cf73305dd7bccccc89df3
 
@@ -191,51 +97,3 @@ jiku 2 language
 +     entry #Self   podmiot: `Lsp.Server`
 +     entry #Result   to, co pożycza sesja: `Lsp.Connection^`
 +     entry #session   otwiera kanał do serwera, pożycza blokowi połączenie, a potem je zamyka
-
-@ 0 44 0 1cd277d2484528701b7410d99573a1ba
-+   entry .Protocol   traity przesyłowe protokołu, po jednym na klasę dyspozytora JSON-RPC
-+     entry .Lifecycle   trait przesyłowy dla metod cyklu życia i synchronizacji dokumentów
-+         Jeden z siedmiu traitów `@rpc`, które, połączone w `Lsp`, tworzą powierzchnię
-+         przesyłową; wydzielony po to, by `JsonRpc.serve` i `JsonRpc.proxy` z obligatory
-+         generowały dla każdego traitu klasę rozsądnej wielkości. Deklaruje `initialize`,
-+         `initialized`, `shutdown`, `exit`, `textDocument/didOpen`, `textDocument/didChange`,
-+         `textDocument/didSave` i `textDocument/didClose`, każda z nazwami i typami parametrów
-+         samego protokołu (`textDocument: Lsp.TextDocumentIdentifier` i tak dalej).
-+         `Lsp.Connection#lifecycle` jest dla niego wygenerowanym klientem, a sesja `Lsp.listen`
-+         go implementuje. Nieeksportowany do modułu zbiorczego `soundness`: dostępny przez
-+         `import exegesis.*` i potrzebny tylko serwerowi napisanemu ręcznie jako `Lsp` lub
-+         klientowi wywołującemu metodę przesyłową bezpośrednio.
-+     entry .Language   trait przesyłowy dla podstawowych funkcji języka
-+         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
-+         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
-+         `textDocument/rename`, `textDocument/codeAction` i `textDocument/signatureHelp`. Zob.
-+         `Lifecycle`, dlaczego powierzchnia jest podzielona; `Lsp.Connection#language` jest
-+         jego klientem.
-+     entry .Navigation   trait przesyłowy dla nawigacji, zwijania, odnośników, soczewek kodu i kolorów
-+         `textDocument/declaration`, `textDocument/typeDefinition`,
-+         `textDocument/implementation`, `textDocument/documentHighlight`,
-+         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
-+         `textDocument/codeLens`, `textDocument/documentColor` i
-+         `textDocument/colorPresentation`. `Lsp.Connection#navigation` jest jego klientem.
-+     entry .Editing   trait przesyłowy dla formatowania zakresu i przy pisaniu, przygotowania zmiany nazwy, zapisów i hierarchii
-+         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
-+         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
-+         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
-+         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
-+         `typeHierarchy/supertypes` i `typeHierarchy/subtypes`. `Lsp.Connection#editing` jest
-+         jego klientem.
-+     entry .Advanced   trait przesyłowy dla tokenów semantycznych, podpowiedzi inlay, wartości inline, monikerów i diagnostyk w trybie pull
-+         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
-+         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
-+         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
-+         i `textDocument/diagnostic`. `Lsp.Connection#advanced` jest jego klientem.
-+     entry .Workspace   trait przesyłowy dla symboli przestrzeni roboczej, poleceń, konfiguracji i operacji na plikach
-+         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
-+         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, sześć metod
-+         od `workspace/willCreateFiles` do `workspace/didDeleteFiles` oraz `$/setTrace`.
-+         `Lsp.Connection#workspace` jest jego klientem.
-+     entry .Resolve   trait przesyłowy dla żądań `*/resolve`
-+         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
-+         `documentLink/resolve`, `inlayHint/resolve` i `workspaceSymbol/resolve`. Każda
-+         przyjmuje sam element jako `params`, a nie obiekt z nazwanymi polami, więc parametr
-+         jest oznaczony `@bare`. `Lsp.Connection#resolve` jest jego klientem.

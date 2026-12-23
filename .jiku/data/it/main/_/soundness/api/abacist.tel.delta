@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 5 0 007b1742a70f44301771818d470b757c
++     La libreria ha un solo source set, `abacist.core`, per ogni piattaforma, e dipende da
++     quantitative per le sue unità. Tutto, tranne i limiti `AnyUnit` e `Divisions`, è esportato in `soundness`. Il tipo
++     `Quanta` è dichiarato in `abacist.protointernal`, i cui metodi di estensione si applicano a
++     ogni `Quanta` senza alcun import, e le macro in `abacist.internal`; nessuno dei due è
++     destinato all'uso diretto.
+
+@ 0 27 0 0d279f785ea7e5cd1aec41f87da4f1a6
++     entry .divisible   `/` per un `Double`, arrotondando per eccesso a metà all'unità di base più vicina
++     entry .negatable   `-` unario su un `Quanta`, che nega ogni componente
++     entry .showQuanta   costruisce lo `Showable` per un tipo `Quanta`: i nomi di un given `UnitsNames`, o i simboli delle unità
++         L'implementazione dietro `.showable` e `.showableBare`. Senza un `UnitsNames`, ogni
++         componente non nulla è il suo numero e il simbolo della sua unità, uniti da spazi (`1st 3lb
++         2oz`); un valore le cui componenti sono tutte nulle si mostra come uno zero della sua unità
++         più piccola (`0oz`).
++     entry .inspectQuanta   costruisce l'`Inspectable` per un tipo `Quanta`: ogni componente, zeri compresi
++         L'implementazione dietro `.inspectable` e `.inspectableBare`, che rende
++         `Quanta(0st 3lb 2oz)`, così che un `Long` impacchettato non venga mai ispezionato come un
++         numero nudo.
++     entry .inspectable   ispeziona un `Quanta` con una `Form` come `Quanta(0st 3lb 2oz)`
++     entry .inspectableBare   ispeziona un `Quanta[Base]` nudo come `Quanta(9s)`
++     entry .showable   mostra un `Quanta` con una `Form` tramite le sue componenti non nulle, come `3lb 2oz`
++     entry .showableBare   mostra un `Quanta[Base]` nudo tramite il suo conteggio e la sua unità, come `9s`
++     entry .distributiveQuanta   costruisce il `Distributive` per un tipo `Quanta`, tramite le sue componenti
++         L'implementazione dietro `.distributive2` e `.distributive2Bare`: le parti di un valore
++         sono le sue componenti come `Long`, dall'unità più grande, e le parti formattate vengono
++         disposte come `2 st, 3 lb, 4 oz`.
++     entry .distributive2   formatta un `Quanta` con una `Form` componente per componente, come `Distributive by Long`
++     entry .distributive2Bare   formatta un `Quanta[Base]` nudo come la sua unica componente, come `Distributive by Long`
++     entry .distributive   costruisce un `Distributive by Long` da una funzione delle parti e una funzione di disposizione
++   entry .long   il valore come un solo `Long`: l'intero valore contato nella sua unità più piccola
++       Un'estensione su ogni `Quanta`. Un `TimeSeconds` pari a `Quanta(1, 30, 0)` è `5400`.
++   entry .apply   la componente di un `Quanta` in una delle sue unità, come `value[Minutes]`
++       Un'estensione su ogni `Quanta`, che prende il costruttore di tipo dell'unità (`Feet`, non
++       `Feet[1]`). Un'unità che non è nella cascata è un errore di compilazione, _the Quanta does
++       not include this unit_ (`↯/s.54.1`).

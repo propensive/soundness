@@ -1,17 +1,4 @@
 jiku 2 language
 
-@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
-+   entry .Stop   a colour stop of a gradient: an offset in `[0, 1]` and a colour of any `Chromatic` type
-
-@ 5 1 0 1587a87516d3ed1c037979f1f607cd98
-+         so an offset outside the range does not compile — and the colour any type with a
-
-@ 7 1 0 19bbd9448022a1b80713c5fac729762f
-+         the colour is six hexadecimal digits.
-
-@ 15 1 0 02d49f0f4752d2ba159638e47e392d4c
-+     entry .encodable   a `<stop>` element with its colour as `#rrggbb`, as `stop.in[Xml]`
-
-@ 19 2 0 0c9a2fddc56db7731809d59cc7524401
-+     entry #color   the colour
-+     entry #chromatic   the colour type's `Chromatic` instance, captured at construction
+@ 0 1 0 18a78a5d73d278061db3a04ba0712fa7
++ entry .detectables   recognises content as `image/svg+xml` by how it opens, as a given to import by name

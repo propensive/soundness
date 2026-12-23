@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 06f3a5347df45494035277a81dce1330
++     - **em tempo de compilação**, `externalize` envolve o ponto de entrada da aplicação; sua macro
++       calcula o hash de todo JAR de dependência no classpath do build, cria um hard link de cada
++       um no cache do Burdock e incorpora a lista de hashes na saída compilada como o recurso
+
+@ 0 4 0 02430dde49d660fd14d767dd9e42644d
++       Não é para uso direto: a metade de tempo de compilação do Burdock, escrita apenas sobre o
++       JDK, já que roda na JVM do compilador.
++   entry .ResourcePath   o recurso que guarda os hashes das dependências: `META-INF/burdock.deps`
++   entry .externalize   a macro: calcula os hashes dos JARs do classpath e os põe em cache, escreve o recurso, devolve o bloco

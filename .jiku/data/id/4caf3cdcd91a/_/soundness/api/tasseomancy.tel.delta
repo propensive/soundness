@@ -1,0 +1,173 @@
+jiku 2 language
+
+@ 0 16 0 18029df77cea84441b826084ef6f2057
++     - Bentuknya ada dalam tipe. `Dataset[x, y]` adalah serangkaian titik yang bernama; tipe
++       absisnya menentukan sumbu: `Text`, enum, atau `Chart.Category` bersifat `Categorical`,
++       sedangkan angka, `Duration`, `Instant`, atau `Quantity` apa pun bersifat `Continuous`.
++       `Samples[y]` adalah pengukuran mentah, `Chart.Estimate` adalah nilai beserta intervalnya,
++       `Noted` adalah nilai beserta catatannya, dan `Dag` dari node `Weighted` dan `Progressive`
++       adalah graf dependensi.
++     - Jenis adalah sebuah nilai — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()`, atau `Annulus()` — dan `data.chart(kind)` hanya dapat
++       dikompilasi jika sebuah instans `Plottable` menyatakan bahwa jenis itu dapat menggambar
++       bentuk data: grafik lingkaran dari tiga seri atau garis melalui label kategori adalah galat
++       kompilasi.
++     - Pencocokan — rentang, transformasi, dan gradasi setiap sumbu — dipilih oleh sebuah
++       `Calibration` yang ditentukan menurut tipe nilai sumbu, dan dapat ditimpa oleh given dalam
++       cakupan, impor dari `calibrations`, atau argumen untuk jenis grafik. Hasilnya adalah
++       `Scale` atau `Bands`: data polos, dan itulah yang memungkinkan sebuah grafik mengetahui
++       apakah data baru masih muat pada sumbunya.
++     - Gaya adalah nilai `Chart.Style` — secara bawaan `Chart.Standard` — dengan satu metode
++       untuk setiap komponen yang digambar, sebuah `ChartPalette` berisi warna yang dinamai
++       menurut peran, dan sebuah `FontMetric` yang mengukur teks untuk tata letak.
+
+% 0 2 0 09252c876ddce330045a7516883e7838
+
+% 0 1 0 16fba37a04c698c01559e090089a43ec
+
+% 0 2 0 11430c7257e402501970b46b25bbc337
+
+% 0 1 0 050639b15d7f83cf1f9e00dfafe59cb2
+
+% 7 2 0 072019965b56a82a144320deeb405a51
+
+% 2 1 0 09c96c37bd5b7d6a0df5a77e1fb790fa
+
+% 2 1 0 1f2509b2805ea9ae17734b0ae7cb0b04
+
+% 2 1 0 0e7a62faa1a688f91d5e9f884b9626e9
+
+% 0 1 0 1b721669193d352d03a6515f230f3bdc
+
+% 0 1 0 0cd9bfaef8d1e5f4013fe774430bca07
+
+@ 0 22 0 1cdb8ed2fc2befa60dd0df991f435542
++         Dikembalikan oleh `Chart#revise`. `Redraw(svg)` membawa seluruh gambar baru, karena
++         sumbunya bergeser agar muat dengan data baru; `Replace(id, figure)` menamai satu bagian —
++         `series-0`, `legend`, `rank-1` — yang tampilannya berbeda, beserta figur yang
++         menggantikannya. Halaman yang memuat SVG itu hanya perlu mengganti sebuah elemen menurut
++         identifier-nya, atau seluruh elemen, sehingga sebuah grafik dapat terus diperbarui melalui
++         WebSocket dengan mengirim setiap revisi. Data yang tidak berubah menghasilkan list kosong.
++   entry #data   data yang menjadi asal grafik
++   entry #form   jenis grafik: nilai `Bars()`, `Lines()`, …, dengan kalibrasi eksplisit apa pun
++   entry #fit   pencocokan data terhadap jenis: tipe pencocokan milik jenis itu sendiri, dengan sumbunya terlihat
++       `chart.fit.ordinate.transform` pada grafik garis, `chart.fit.bands.categories` pada grafik
++       batang, `chart.fit.edges` pada histogram, `chart.fit.total` pada grafik lingkaran.
++   entry #plottable   instans `Plottable` yang memasangkan data dengan jenis
++   entry #drawing   menampilkan grafik sebagai `Chart.Drawing`: bagian-bagiannya di bawah identifier-nya
++       Memerlukan gaya jenis itu, sebuah `ChartPalette`, sebuah `FontMetric`, dan sebuah
++       `Arranger`, seperti `.encodable`. Gambar dihitung ulang pada setiap pemanggilan.
++   entry #revise   grafik berikutnya untuk data baru, dengan list apa yang berubah pada halaman
++       Jika `accommodates` milik `Plottable` menyatakan bahwa pencocokan saat ini masih memuat
++       data baru, pencocokan dipertahankan — sumbunya tetap diam — dan setiap bagian yang
++       tampilannya berbeda menjadi `Chart.Revision.Replace`; jika tidak, data disesuaikan ulang
++       dan satu-satunya revisi adalah `Chart.Revision.Redraw` dari SVG baru. Data baru harus
++       bertipe sama: grafik `Dataset[Double, Double]` direvisi dengan seri lain semacam itu,
++       biasanya `chart.data.add(point)`.
+
+% 5 1 0 1e86365dacd21435126e72f9a2dbbc8f
+
+@ 0 10 0 1ce98519a1e51ad91ca952943188e66f
++         Apa yang dibuat `Dataset#categorical` dari absis numerik, atau apa pun yang dibungkus
++         secara manual: `Category(42)` memiliki label `t"42"`. Sebuah `Category` bersifat
++         `Categorical` melalui `#label`-nya.
++     entry .apply   `Category(value)`: kategori yang diberi label dengan nilai apa pun yang dapat ditampilkan
++     entry #label   labelnya, sebagai teks
++   entry .Estimate   nilai beserta interval tempat nilai itu diyakini berada, digambar dengan error bar atau pita
++       `Estimate(value, lower, upper)`: rata-rata dengan interval kepercayaannya, median dengan
++       kuartilnya. Nilai ini `Continuous` melalui `value`-nya, dengan `bounds` berupa
++       `(lower, upper)`, sehingga grafik sebar atau grafik batang menggambar error bar melalui
++       setiap nilai (`Chart.Cartesian#errorBar`) dan grafik garis mengisi pita tembus cahaya di
++       antara batas-batasnya (`Lines.Style#band`); batas-batas itu juga diperhitungkan dalam
++       bentangan sumbu, sehingga seluruh interval berada pada sumbu.
+
+% 0 1 0 0732fda340b21f921b6eadb34019c6ba
+
+@ 0 1 0 0d8ab66aacd3cd1b1245ef370b680f38
++ entry .Dataset   satu rangkaian titik yang bernama: satuan data yang dapat dipasangkan dengan sebuah jenis grafik
+
+@ 0 7 0 03054e86691295ab15b174a777bd7a3c
++       `Dataset[x, y]` adalah sebuah nama dan sebuah `Sequence` pasangan `(x, y)`. Tipe absis
++       menentukan sumbu: `Text`, enum, atau `Chart.Category` bersifat `Categorical` dan cocok untuk
++       `Bars`, `StackedBars`, dan `Pie`; angka, `Duration`, `Instant`, atau `Quantity` bersifat
++       `Continuous` dan cocok untuk `Lines` dan `Scatter`. Ordinat selalu `Continuous`, dan dapat
++       berupa `Chart.Estimate` (digambar dengan error bar atau pita) atau nilai `Noted` (diberi
++       label di samping penandanya). Beberapa seri adalah koleksi apa pun darinya — sebuah `List`,
++       `Set`, atau `Sequence` — karena instans `traversable` milik jenis-jenis grafik mencakup apa
++       pun yang dapat ditelusuri sebagai seri.
+
+% 0 4 0 0468fc65d6c16afb1413d41b2a9d7cf0
+
+@ 0 11 0 16dc463267435e050292961b9b169ca9
++   entry .apply   `Dataset(name)(points*)`: sebuah seri yang dinamai dengan nilai apa pun yang dapat ditampilkan, beserta titik-titiknya
++       Nama ditampilkan satu kali, saat konstruksi: `Dataset(t"north")(…)`, `Dataset(2024)(…)`, dan
++       `Dataset(Quarter.Q1)(…)` semuanya menghasilkan nama `Text`.
++   entry #name   nama seri, sebagai teks: entrinya dalam legenda
++   entry #points   titik-titiknya, dalam urutan yang diberikan
++       Grafik garis mengurutkannya menurut absis sebelum menggambar; grafik sebar dan grafik
++       batang mempertahankan urutannya, yang bagi batang adalah urutan kemunculan pertama kategori.
++   entry #add   seri dengan satu titik tambahan, ditambahkan dalam waktu konstan teramortisasi
++   entry #categorical   titik-titik yang sama dengan setiap absis sebagai `Category`, untuk grafik batang atas sumbu numerik
++       Memerlukan `x is Showable`. Seri atas ukuran input menjadi satu batang per ukuran, bukan
++       garis atas ukuran-ukuran itu: `timings.categorical.chart(Bars())`.
+
+% 0 1 0 10724eaa06a520f41bcb51ecbdb99448
+
+@ 0 5 0 15172dad17afc02b000d0b8f3ad74cc6
++       Jenis grafik untuk satu `Dataset[x, y]` atau koleksi apa pun darinya, dengan `x` bersifat
++       `Categorical` dan `y` bersifat `Continuous` dengan sebuah `Calibration`. Setiap kategori
++       adalah sebuah pita pada absis, dalam urutan kemunculan pertama di seluruh seri, dan di
++       dalamnya satu batang per seri naik (atau turun) dari nol hingga nilainya, dengan error bar
++       jika nilainya berupa `Chart.Estimate`. Ordinat ditambatkan pada nol, karena panjang batang
++       adalah maknanya.
+
+% 7 2 0 11d03da4d125173a0e4f96c5066ed7ec
+
+% 7 2 0 02bdd1230d287ebe06ba7974c2fcdf1a
+
+@ 0 6 0 0a5ee9b647a321a11b5a48aa71521175
++       Jenis grafik untuk satu `Dataset[x, y]` atau koleksi apa pun darinya, dengan `x` dan `y`
++       keduanya bersifat `Continuous` dengan sebuah `Calibration`. Setiap seri adalah polyline
++       melalui titik-titiknya yang diurutkan menurut absis; jika nilainya berupa `Chart.Estimate`,
++       sebuah pita tembus cahaya diisi di antara batas-batasnya; penanda digambar pada titik-titik
++       jika `markers` milik gaya diaktifkan; dan catatan nilai `Noted` ditempatkan di samping
++       penandanya. Tidak satu pun sumbu ditambatkan pada nol: garis menunjukkan perubahan, bukan
++       besaran. Pencocokannya sama dengan `Scatter`.
+
+% 0 2 0 1a43a64ab588f2fa187a1fb53ba8ab0a
+
+% 0 1 0 05e39146f8bda4021253f920c395228e
+
+@ 0 5 0 000630150f361d4a038f21738143f6c7
++       Jenis grafik untuk satu `Dataset[x, y]` atau koleksi apa pun darinya, dengan `x` dan `y`
++       keduanya bersifat `Continuous` dengan sebuah `Calibration`. Setiap titik adalah penanda
++       (`Chart.Cartesian#marker`), sebuah `Chart.Estimate` menambahkan error bar, dan nilai `Noted`
++       menambahkan label di samping penanda, yang ditempatkan oleh cartouche sehingga
++       catatan-catatan pada titik yang sama diletakkan di sisi yang berbeda. Pencocokannya persis
++       sama dengan grafik garis; hanya penggambarannya yang berbeda.
+
+% 1 1 0 1d46d07d814be62411342a4b4361b4aa
+
+@ 0 6 0 017a30d7dbaccb9703b2d0cac5646a84
++       Jenis grafik untuk tepat satu `Dataset[x, y]`, dengan `x` bersifat `Categorical` dan `y`
++       bersifat `Continuous`; koleksi seri tidak dapat diplot sebagai pie. Irisan-irisan
++       berjalan searah jarum jam dari atas, masing-masing menyapu porsinya dari total nilai-nilai
++       yang tidak negatif, dengan persentasenya ditempatkan di dalamnya (atau dipindahkan ke luar
++       dengan garis penunjuk bila label tetangganya menghalangi) bila porsinya setidaknya sebesar
++       `labelThreshold` milik gaya. Pie tidak memiliki sumbu dan tidak membutuhkan `Calibration`.
+
+% 0 1 0 1e47634c6ff518ac02062eb2d3bded2b
+
+% 0 1 0 1a7ac1784f365e9107292157aa64fc61
+
+% 0 1 0 157ee698e2ccbd390c3b99bb4308eac3
+
+% 2 1 0 16f9f7802c3d66371dc8d8e3d4efa95a
+
+% 1 1 0 1e073357278870391c71cb3312374a26
+
+% 1 1 0 1c49b7c17c509615000360d94ef46e31
+
+% 1 1 0 01d546f95e09c7b61325c03bc7a877aa
+
+% 1 1 0 089c3e499d73453c177744047b2b80b6

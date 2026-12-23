@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 1f57649876ddb9f60ac5fd42b962c7df
++ - `Cielab`'s fields are `lightness`, `greenRed` and `blueYellow`, with each axis under its own name, and `rgb"…".color` is an `Srgb`, for [colours](../soundness/modules/colors.md). ([#2618](https://github.com/propensive/soundness/pull/2618))
+
+@ 0 1 0 0e010ea3ac464e54130caa0e28c21d9c
++ - The native git backend honours `core.fileMode` and `core.symlinks`, and reads the drive-rooted paths which git writes on Windows. ([#2621](https://github.com/propensive/soundness/pull/2621))

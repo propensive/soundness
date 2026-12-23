@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 9 0 120cc9606fa2919a0e0f8d929950a74e
+@ 0 9 0 06a86ad5f725d5ba1d9e2bbcea1674b4
 +     _Graffiti_ merakit halaman web dari bagian-bagian yang dapat dipakai ulang. Sebuah halaman
 +     adalah kelas yang meng-extend `Archetype` dan mencampurkan fitur-fitur yang diinginkannya —
 +     sebuah `Masthead`, spanduk `Hero`, `Breadcrumbs`, `VersoPanel` di samping konten, `Colophon`
@@ -13,72 +13,4 @@ jiku 2 language
 +     honeycomb, yang ditampilkan menjadi teks dengan `html`, dialirkan sebagai stream, dan
 +     disajikan langsung sebagai respons HTTP.
 
-% 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
-
-@ 2 4 0 02f8be7fe31722ae0030a7cdb82c26de
-+   entry .StandardMetadata   metadata yang diinginkan hampir setiap halaman: deskripsi dan viewport yang responsif
-+       `Archetype.StandardMetadata(description)` meng-extend `Archetype.Viewport` dan menambahkan
-+       `<meta name="description">` dari parameternya, sehingga halaman mencampurkan satu trait
-+       alih-alih merangkai setiap elemen. Tambahkan `Archetype.Keywords`, `Archetype.Author`, `Archetype.Favicon`, `Archetype.Canonical`
-+       dan `Archetype.ThemeColor` di sampingnya sesuai kebutuhan.
-
-% 7 2 0 112f81f999c59d6b12429ad8aa99209a
-
-% 9 1 0 1a22ba9549dd47bd17d17d9af072dfb6
-
-% 11 1 0 068d4ae253455edf13026dec35ed0296
-
-% 12 3 0 1136bae33c11e53c11da79c12f43a44f
-
-% 15 1 0 1741ae37c6e1f64c1b8bd24db2b652fe
-
-% 16 1 0 05449bef4f8052c9191cc4704019c07e
-
-% 18 1 0 1cfe915adc9be5881b4bf84a76eaff93
-
-% 19 1 0 11ea21396a894197120c5509cfcd3b8f
-
-@ 21 3 0 1758ffa7bb9c80a31efc3554c53655bb
-+   entry .Favicon   menambahkan `<link rel="icon">` ke bagian kepala
-+       `Archetype.Favicon(href)` menerima alamat ikon sebagai `Text` — path seperti `t"/icon.png"` sama
-+       mudahnya dengan URL — melalui given `urlText`.
-
-@ 25 2 0 1208181d391e0fad1e9e2aa8acb50e86
-+   entry .ThemeColor   menambahkan `<meta name="theme-color">` ke bagian kepala
-+       `Archetype.ThemeColor(color)` menerima warna sebagai teks warna CSS, seperti `t"#336699"`.
-
-@ 28 1 0 03a374c72c85de86131705269c49b071
-+   entry .Viewport   menambahkan `<meta name="viewport">` yang responsif ke bagian kepala
-
-% 29 1 0 185573b4fc601a600750bcb8eeec4391
-
-@ 30 3 0 07a32cd65c7ef3da0f711bca9ab409c9
-+         Direktifnya adalah `#viewport`, `width=device-width, initial-scale=1` kecuali di-override.
-+         `Archetype.StandardMetadata` meng-extend trait ini.
-+     entry #viewport   direktif viewport, `width=device-width, initial-scale=1` secara bawaan
-
-@ 34 2 0 1dd50830644e423410c68264b6bf357c
-+   entry .Canonical   menambahkan `<link rel="canonical">` ke bagian kepala
-+       `Archetype.Canonical(href)` menerima alamat kanonis sebagai `Text`, melalui given `urlText`.
-
-@ 37 2 0 18bd6707752accc71321cea0c9d83ee3
-+   entry .Keywords   menambahkan `<meta name="keywords">` ke bagian kepala, dari parameter-parameter trait
-+       `Archetype.Keywords(words*)` menggabungkan kata-kata itu dengan `, ` sebagai konten elemen.
-
-@ 40 3 0 0c4a4c32f93c057b1059fd9eed1502a6
-+   entry .Description   menambahkan `<meta name="description">` ke bagian kepala
-+       `Archetype.Description(text)` menyumbangkan elemen deskripsi dan tidak menambahkan apa pun ke body.
-+       `Archetype.StandardMetadata` menyediakan hal yang sama beserta viewport.
-
-@ 44 2 0 1a2d6d871add34e904252bd8d09eec74
-+   entry .Author   menambahkan `<meta name="author">` ke bagian kepala
-+       `Archetype.Author(name)` menyumbangkan elemen penulis dan tidak menambahkan apa pun ke body.
-
-@ 0 7 0 0ab3fd49d11a680313c27e11b04ff951
-+ entry .urlText   memungkinkan `Text` diberikan di tempat honeycomb menginginkan atribut URL, seperti `href`
-+     Given `Text is Attributive to Whatwg.Url`, di tingkat teratas paket dan diekspor ke payung
-+     `soundness`. honeycomb memberi `href` tipe atribut URL dan menerima `HttpUrl` atau apa pun
-+     yang dapat diabstraksikan menjadinya, tetapi alamat favicon atau alamat kanonis
-+     secara alami berupa path sembarang seperti `/icon.png`, sehingga `Archetype.Favicon` dan `Archetype.Canonical`
-+     menerima `Text` dan given ini meneruskannya tanpa perubahan. Given ini berada dalam
-+     cakupan dengan `import soundness.*`; di luar payung, impor berdasarkan nama.
+% 0 1 0 1810bfb626c59e0811b151fd827c560c

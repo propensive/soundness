@@ -1,0 +1,18 @@
+jiku 2 language
+
+% 0 2 0 19b0062fb94d48071391f41d965a0cf7
+
+@ 0 10 0 0373d057526a98040403df58a19ad39c
++       detail
++           Nécessite une `Tactic[Connect.Error]`. Le résultat conserve la session, et la requête,
++           qui peut capturer son corps. `fetch(endpoint, method, headers)` est la forme abrégée,
++           pour tout point d'accès `Fetchable` tel qu'une URL : elle construit la requête que
++           construit `endpoint.fetch()`, un `GET` sans en-têtes à moins qu'ils ne soient donnés,
++           et l'envoie sur cette session. Le point d'accès ne donne à la requête que son hôte et
++           sa cible ; la connexion est celle de la session, quelle que soit l'origine que nomme
++           le point d'accès.
++     entry #submit   envoie une charge utile à un point d'accès sur la connexion de la session
++         `submit(endpoint, payload, method, headers)` construit la requête que construit
++         `endpoint.submit()(payload)` : un `POST` à moins qu'une autre méthode ne soit donnée,
++         dont le corps et le `Content-Type` viennent du `Postable` de la charge utile. Nécessite
++         une `Tactic[Connect.Error]`.

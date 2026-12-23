@@ -1,0 +1,115 @@
+jiku 2 language
+
+% 0 1 0 0ab3746926c56af501fc774792d9e421
+
+% 3 1 0 0805dcbb8616129a07585224d7571733
+
+% 3 1 0 1859a9471f80f3de08cea4d95c2eedf4
+
+% 3 1 0 0bf8f7f2f8b108b2099140f71e31fc14
+
+% 0 1 0 04c2ca9d18035a7907cf98644288452c
+
+% 3 1 0 09df6707c37079280f2b83422bb36eb5
+
+@ 0 12 0 1d38b6a8bdfa1a8e00b826076c922799
++   entry .defaultPort
++     info
++         le port 22, sur lequel un serveur SSH écoute à moins qu'on ne lui en indique un autre
++   entry .KeyType
++     info
++         le type d'une clé publique, sous le nom que lui donne OpenSSH
++     entry .apply
++       info
++           le type qui porte un nom, ou `Unset` si OpenSSH n'a pas de tel type
++     entry #name
++       info
++           le nom, qui commence le blob de la clé elle-même et suit l'hôte sur une ligne de `known_hosts`
++     entry .Ed25519
++       info
++           `ssh-ed25519`
++     entry .Rsa
++       info
++           `ssh-rsa`
++     entry .EcdsaP256
++       info
++           `ecdsa-sha2-nistp256`
++     entry .EcdsaP384
++       info
++           `ecdsa-sha2-nistp384`
++     entry .EcdsaP521
++       info
++           `ecdsa-sha2-nistp521`
++     entry .Dsa
++       info
++           `ssh-dss`
++     entry .SecurityKeyEd25519
++       info
++           `sk-ssh-ed25519@openssh.com`
++     entry .SecurityKeyEcdsaP256
++       info
++           `sk-ecdsa-sha2-nistp256@openssh.com`
+
+% 0 1 0 1b3fe4f787e431ef01dd3b842c6d344c
+
+@ 0 1 0 113e88c4b11e69aa02f616b1486f85c9
++           import errorDiagnostics.stackTracesDiagnostics, strategies.throwUnsafely
+
+@ 0 2 0 0f50b5971cf4d001000a049b3b248b4b
++           Ssh.Endpoint(host"work", Ssh.defaultPort, t"me", Nil).resolved(config)
++           // Ssh.Endpoint(host"git.example.com", Port[Tcp](2222), t"hamlet", Nil)
+
+@ 0 9 0 050f1d0f4537be86068ed2b55d4e387b
++   detail
++       `Transport(duplex, host, port)` enveloppe un `Duplex` de coaxial déjà connecté à un
++       serveur. `#connect` effectue l'échange d'identification et le premier échange de clés
++       (RFC 4253 §4 et §7 : `KEXINIT` dans les deux sens, un aller-retour ECDH, le hachage
++       d'échange, la signature de la clé d'hôte sur celui-ci, et `NEWKEYS`), en vérifiant la clé
++       du serveur selon la politique `Ssh.HostKeys` dans la portée avant de faire confiance à quoi
++       que ce soit ; dès lors, `#send` et `#receive` déplacent la charge utile d'un paquet à la
++       fois, chiffrée avec le chiffrement AEAD convenu. `#authenticate` est l'authentification
++       par clé publique de la RFC 4252 par-dessus, et `Session` est le protocole de connexion
++       par-dessus celle-ci.
+
+% 3 1 0 1eb3a94fc5d5260f0c757fd02f1fca2c
+
+@ 0 5 0 12a4c533776d32b90e3984049f385493
++       Le constructeur prend un `Ssh.Provider`, des `Ssh.Algorithms`, des `Ssh.HostKeys` et un
++       `Hash in Sha2[256]` comme valeurs contextuelles ; chaque opération prend une
++       `Tactic[Ssh.Error]` et `Diagnostics`. Le `host` et le `port` sont ce sur quoi la
++       politique de clé d'hôte est interrogée ; ce doivent donc être les noms sous lesquels
++       l'utilisateur connaît le serveur (comme dans `known_hosts`), et non une adresse résolue.
+
+@ 3 1 0 1a730ab33f203844092110f71f101ee1
++           val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
+
+% 16 1 0 00e9dff41e15cd491361b122436a7798
+
+@ 16 1 0 05724476ad7ccfb30ac53d6800620a65
++         val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+
+% 16 1 0 0ec18bdb59218e660293e81ce96a788c
+
+@ 16 1 0 0c761c95eb9616a1026ca31c1f5c9984
++         val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+
+% 0 5 0 1c6de4f9efcc0cc10dd0d07ebe85bf18
+
+@ 0 2 0 08f59ba85b1e50d00631caa29f0a78b7
++     detail
++         `KnownHosts.line(host, port, keyType, key)` : l'hôte nu pour le port 22 et entre
++         crochets avec son port sinon, puis le type, puis le blob de clé en base64.
+
+@ 0 1 0 184d87dabd6debcc0b9f04f6d7bc5dda
++         KnownHosts.line(host"example.com", Port[Tcp](2222), Ssh.KeyType.Ed25519, key)
+
+@ 0 4 0 09bcaa92c646359d16968374d9aed933
++     detail
++         `verify(host, port, keyType, key)` : `Revoked` si une entrée correspondante marquée
++         `@revoked` porte la clé ; sinon `Known` si une entrée non révoquée et hors autorité la
++         porte ; sinon `Changed` si l'hôte a une entrée du type de la clé ; sinon `Unknown`.
++         Nécessite un `Crypto` pour les entrées hachées.
+
+% 0 1 0 1148f54fc8b1fab20d7780425abf29f8
+
+% 0 1 0 0b96d937f7f4696c175f943fb3b9bb04

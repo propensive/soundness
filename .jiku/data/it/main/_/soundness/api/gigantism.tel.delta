@@ -1,106 +1,18 @@
 jiku 2 language
 
-% 1 1 0 00b1d95a3d568bd6096ea0e06a7eeefa
+@ 0 10 0 1a4af703b21363591530a96095cd4535
++     Il vocabolario e `metaprogramming` accedono all'API interna del compilatore
++     (`dotty.tools.dotc`), quindi sono legati alla versione del compilatore con cui Soundness è
++     costruito. Una libreria che nomina soltanto `Term`, `Type` o `Position` in una firma non ha
++     bisogno del compilatore sul suo classpath. La libreria ha due insiemi di sorgenti:
++     `gigantism.core`, e `gigantism.derivation`, che contiene il `derived` di `Quotable` e
++     `Spliceable`. `Term`, `Type`, `Symbol`, `Kind`, `Lucid`, `Macro`, `Quotable`, `Spliceable`,
++     `derived`, `Every`, `every`, `term`,
++     `untyped`, `Metaprogramming` e `metaprogramming` sono esportati nell'ombrello `soundness`;
++     `Pattern`, `Definition`, `Statement`, `Tree` e `Position` si raggiungono come
++     `gigantism.Pattern` e così via, oppure con `import gigantism.*`.
 
-% 2 1 0 1b7aa1ee407f00f61371dedf7b49073a
-
-@ 0 48 0 1e30e3227a805bae199ce5bf4860329a
-+   entry .apply   il termine per un valore noto quando la macro viene eseguita: `Term(42)`
-+       Il tipo del valore deve essere `Quotable`. Il tipo statico del termine può essere
-+       qualunque supertipo di quello del valore, quindi prende il tipo che il contesto si aspetta.
-+   entry .termIsExpr   la conversione di un `Term of topic`, o di uno limitato da `topic`, in un `Expr[topic]`
-+       È il motivo per cui un termine viene inserito in un'espressione quotata senza scrivere
-+       alcuna conversione.
-+   entry .exprIsTerm   la conversione di un `Expr[topic]` in un `Term of topic`
-+       È il motivo per cui un'espressione quotata sta ovunque ci si attenda un `Term`.
-+   entry .summon   l'istanza given di un tipo nell'ambito in cui la macro viene espansa, oppure `Unset`
-+       `Term.summon[topic]` dà un `Optional[Term of (? <: topic)]`: ciò che viene trovato è
-+       un'istanza del tipo, il cui tipo proprio è spesso più stretto. `Term.summon(tpe,
-+       ignoring*)` riceve il tipo come valore e dà un `Optional[Term]`, da una ricerca che
-+       tralascia le definizioni given che le si dice di ignorare.
-+   entry .summonAll   ogni istanza given di un tipo nell'ambito, nell'ordine in cui il compilatore le preferisce
-+       Ogni ricerca ignora le istanze già trovate. Due istanze ambigue tra loro vengono trovate
-+       entrambe. È ciò di cui è fatto `every`.
-+   entry .search   l'istanza given di un tipo conservato come valore, oppure un `Term.Failure` dove non ce n'è
-+       Come `.summon(tpe, ignoring*)`, ma una ricerca che fallisce lascia ciò che il compilatore
-+       aveva messo insieme quando ha rinunciato, un `Term.Failure`, la cui `explanation` è il
-+       resoconto del fallimento da parte del compilatore.
-+   entry .unavailable   il resoconto del compilatore sul perché una ricerca non trova alcuna istanza given, oppure `Unset` dove ne trova una
-+   entry .assuming   l'istanza given che una ricerca troverebbe se fossero nell'ambito istanze di certi altri tipi
-+       `Term.assuming(givens*)(tpe)` non ha controparte nell'API standard. Il termine trovato
-+       può fare riferimento alle istanze presunte, e in tal caso può solo essere esaminato, non
-+       inserito.
-+   entry .list   il termine per una `List` di termini
-+       `Term.list[element](terms)` riceve una `List[Term of (? <: element)]` ed è un `Term of
-+       List[element]`. Il tipo dell'elemento non viene inferito da una lista di termini limitati,
-+       quindi va scritto.
-+   entry .array   il termine per un array congelato di termini
-+       `Term.array[element](terms*)` riceve i termini uno per uno, oppure una lista o un array
-+       di essi con `*`, ed è un `Term of (Array[element]^{})`. Il `ClassTag` degli elementi
-+       viene cercato dove la macro viene espansa, e l'espansione fallisce se non ce n'è uno.
-+   entry .variadic   una lista di termini come argomento ripetuto
-+       `Term.variadic[element](terms)` è un `Term of scala.Seq[element]`, inserito come
-+       `${…}*`. Una seconda forma, `Term.variadic(element, terms)`, riceve il tipo dell'elemento
-+       come `Type`, per un parametro di un metodo che la macro ha cercato.
-+   entry .tuple   il termine per una tupla di termini, in ordine, qualunque sia il tipo di ciascuno
-+   entry .lambda   il termine per una funzione di uno o di due parametri, ciascuno un nome e un tipo
-+       Il corpo è costruito dai termini che fanno riferimento ai parametri. `Term.Lambda` crea
-+       una funzione con un numero qualsiasi di parametri.
-+   entry .classOf   la classe dei valori di un tipo, come la dà `classOf`
-+   entry .construct   il termine che crea una nuova istanza di una classe dagli argomenti del suo costruttore
-+       `Term.construct(tpe, arguments*)` usa il costruttore primario;
-+       `Term.construct(tpe, constructor, arguments*)` usa uno dei `constructors` della classe,
-+       come richiede una classe Java.
-+   entry .expr   un `Term of topic` come `Expr[topic]`
-+   entry .value   il valore di un termine che è una costante, oppure `Unset`
-+       Il tipo del termine deve essere `Spliceable`. Una macro che ha bisogno del
-+       valore dice che cosa non va dove non ce n'è: `count.value.or(halt(m"the count must be a
-
-@ 0 18 0 143f540f3af94e33101fa7a3ca5d8697
-+   entry .narrow   lo stesso termine con un tipo statico che si verifica che abbia: `term.narrow[Int]`
-+       Un termine che non ha quel tipo è un errore nella macro, segnalato dove viene espansa. È
-+       così che un termine creato da una macro, come un `Term.Block`, diventa un `Term of Int` da
-+       restituire.
-+   entry .tpe   il tipo di un termine, come `Type`
-+   entry .show   il termine come testo sorgente
-+   entry .symbol   la definizione a cui un termine fa riferimento, se fa riferimento a una
-+   entry .position   dove il termine è stato scritto, come `Position`
-+   entry .underlying   il termine che un argomento rappresenta, con ogni nome locale sostituito da ciò che è definito come
-+   entry .uninlined   il termine sotto gli involucri `Inlined` in cui arriva l'argomento di un metodo inline
-+       Ciò che si sa del tipo statico del termine viene mantenuto; la sua forma no.
-+   entry .select   il termine che seleziona un membro di questo, per il suo simbolo o per il suo nome
-+       Per nome, il tipo del termine deve avere un solo membro con quel nome; uno di più
-+       overload si seleziona per il suo simbolo, o si risolve dai suoi argomenti con `.call`.
-+   entry .call   l'applicazione di un membro con un dato nome, con l'overload risolto dagli argomenti
-+   entry .betaReduce   lo stesso termine, con un letterale di funzione applicato dove è scritto sostituito dal suo corpo
-+   entry .parts   le parti letterali di una stringa interpolata, ciascuna un `Term.Literal of String` con la propria posizione
-+   entry .Variadic   confronta un argomento ripetuto che è stato scritto per esteso, dando i suoi termini come `List`
-
-@ 0 4 0 03d3918ac0a1b11c116b28c8745da167
-+         La controparte di `Term.variadic`: `case Term.Variadic(elements) =>` corrisponde a un `Term
-+         of scala.Seq[element]` scritto come argomenti letterali.
-+     entry .unapply   i termini di un argomento ripetuto, se sono stati scritti uno per uno
-+   entry .Apply   la forma di un termine che applica una funzione a una clausola di argomenti
-
-@ 0 16 0 0873f11c9169fd45039b2ecb174b4f43
-+         `Term.Case(pattern, guard, body)`, oppure `Term.Case(pattern, body)` per crearne uno
-+         senza guardia. È un `Tree`, e non è esso stesso un termine.
-+     entry .pattern   il `Pattern` con cui il valore viene confrontato
-+     entry .guard   la condizione dopo `if`, se ce n'è una
-+     entry .body   il termine che è il valore del caso
-+   entry #If   la forma di un condizionale: `Term.If(condition, affirmative, negative)`
-+   entry #While   la forma di un ciclo: `Term.While(condition, body)`
-+   entry #Assign   la forma di un termine che dà a una `var` un nuovo valore: `Term.Assign(target, value)`
-+   entry #This   la forma di un termine che è `this`, della classe che nomina
-+   entry #New   la forma di un termine che è `new` di un tipo, prima che il suo costruttore venga applicato
-+       Solo da confrontare: una nuova istanza si crea con `Term.construct`.
-+   entry #Repeated   gli elementi di un argomento ripetuto, scritti per esteso
-+       Si trova sotto un `Term.Typed`. `Term.Variadic` confronta i due insieme, e
-+       `Term.variadic` li crea.
-+   entry #Closure   la forma di un termine che crea un valore funzione da un metodo
-+   entry #Lambda   la forma di un letterale di funzione: `Term.Lambda(parameters, body)`
-
-@ 0 9 0 1d39d771078ab8080f42d24276647098
+@ 0 8 0 0d330db72715d29c0a3ba0067c286310
 + entry .Quotable   un tipo i cui valori una macro può scrivere come termini: `value is Quotable`
 +   detail
 +       `Term(value)` lo richiede. Ci sono istanze per i tipi primitivi, `String` e `Text`,
@@ -108,31 +20,4 @@ jiku 2 language
 +       `List`, `Sequence`, `Chain`, `Set`, `Map` e `Ledger` e un `Array` congelato, ciascuno dei cui
 +       elementi deve essere `Quotable`. Una collezione viene scritta come il suo letterale,
 +       `List(1, 2, 3)`; un `Set`, una `Map` o un `Ledger` ha bisogno anche di un'istanza `Discernible` per
-+       i suoi elementi o le sue chiavi nell'ambito in cui la macro viene espansa. Anche `List` e `Seq`
-+       della libreria standard hanno istanze, per una macro il cui codice generato lavora ancora con esse.
-
-@ 0 6 0 14df4aca2ea067a00ea0689c7df71094
-+       Una case class, un'enumerazione o un tipo sealed si dichiara `derives Quotable`, dove
-+       `gigantism.derived` è importato, e viene scritto come il suo costruttore applicato al termine
-+       di ciascun campo, o come il riferimento a un oggetto. Il tipo di ciascun campo deve avere
-+       un'istanza propria. Per una classe che prende un tipo, si scrive invece la sua istanza:
-+       `given [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
-+   entry #quote   il termine che è un valore, dove la macro viene espansa
-
-@ 0 9 0 0d138551766d0d5217c6102c73f6ad13
-+ entry .Spliceable   un tipo i cui termini una macro può leggere come valori: `value is Spliceable`
-+   detail
-+       `term.value` lo richiede, ed è `Unset` per un termine che non è una costante o non è
-+       costruito solo da costanti. Ci sono istanze per i tipi primitivi, `String` e `Text`,
-+       `StringContext`, un `Option`, una coppia, e le collezioni `List`, `Sequence`, `Set`, `Map`
-+       e `Ledger`; non per una `Chain`, che è lazy. Una collezione si legge dal suo letterale, sia
-+       che i suoi elementi siano stati scritti uno per uno, `List(1, 2, 3)`, sia come argomento
-+       ripetuto, e dal suo `empty`; un `Set`, una `Map` o un `Ledger` ha bisogno di un'istanza
-+       `Discernible` per i suoi elementi o le sue chiavi dove la macro viene compilata.
-
-@ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
-+       Una case class, un'enumerazione o un tipo sealed si dichiara `derives Spliceable`, dove
-+       `gigantism.derived` è importato: un termine che applica il suo costruttore, o l'`apply` del suo
-+       oggetto compagno, a termini che sono ciascuno un valore si legge come il valore che costruiscono.
-+       Nessuna istanza richiede che il tipo sia `Lucid`: un valore si legge dal solo albero.
-+   entry #splice   il valore che un termine è, oppure `Unset`
++       i suoi elementi o le sue chiavi nell'ambito in cui la macro viene espansa.

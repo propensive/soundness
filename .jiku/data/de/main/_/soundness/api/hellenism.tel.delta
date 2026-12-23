@@ -1,22 +1,83 @@
 jiku 2 language
 
-@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
-+ entry .transplant   baut einen Classloader, der die Klassen einiger Pakete neu definiert, unter einem anderen Elternteil
+@ 0 3 0 15bdc288e929bf4303561adbf668b2f6
++     Alles außer `ClassRef` wird in den Umbrella `soundness` exportiert, und das Auswahlpaket `classloaders`
++     verschmilzt mit dem des Umbrellas, sodass man `import soundness.*` schreibt und dann einen
++     Classloader namentlich importiert.
 
-% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+@ 0 4 0 128c543262f06c8e0647bbc27cbf8958
++       Ein Pfad auf dem Klassenpfad wird als durch `/` getrennter Text ohne Wurzelpräfix kodiert, wobei
++       jedes Segment `.Rules` einhalten muss: kein `/` und nicht der leere Text, `.` oder `..`, sodass
++       auch `META-INF` ein Segment ist. Der Pfad wird über das Given `Classloader` im Geltungsbereich
++       gelesen (`.streamable`) und löst `Classpath.Error` aus, wenn dieser Loader ihn nicht hat.
 
-@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
-+       Eine Erweiterung auf `Classloader`, nur für die JVM. `loader.transplant(List(t"verona"), parent)`
-+       liefert einen Classloader, der jede Klasse des Pakets `verona` und seiner Unterpakete aus
-+       den Bytes definiert, die `loader` als Ressourcen bereitstellt, und jede andere Klasse von
-+       `parent` nimmt. Die Klassen der Pakete werden allen vorgezogen, die `parent` unter
-+       denselben Namen hat, und jede wird gelesen, wenn sie zum ersten Mal gebraucht wird. Eine
-+       Ressource in einem der Pakete kommt mit, ebenso die in `resources` genannten; keine andere
-+       Ressource von `loader` ist sichtbar.
+@ 0 26 0 0deb104982c140200d145ecae1f0a61e
++   entry .Plane   der Ebenentyp von Klassenpfad-Pfaden: `Classpath` selbst
++   entry .Rules   was ein Segment eines Klassenpfad-Pfads sein darf
++       Ein Segment darf kein `/` enthalten und darf nicht der leere Text, `.` oder `..` sein: Jeder andere
++       Text zwischen Trennzeichen ist der Name einer Ressource, wie `META-INF` und `3rd-party.txt` es sind.
++       Ein Pfad, der eine Regel verletzt, lässt sich nicht dekodieren und schlägt mit einem `Path.Error` fehl.
++   entry .nominative   das Given, das Klassenpfad-Pfade an `.Rules` bindet
++   entry .radical   wie die Klassenpfad-Wurzel aus Text gelesen und in Text geschrieben wird
++       Die Wurzel wird als leerer Text kodiert, sodass sich ein Pfad als `/scala/Option.class` liest; das
++       Dekodieren akzeptiert nur Text, der mit `/` beginnt, und schlägt sonst mit `Path.Error(InvalidRoot)` fehl.
++   entry .filesystem   der Klassenpfad als `Filesystem`: durch `/` getrennt, mit einer Wurzel
++       Benannt `Java classpath`, mit `/` als Trennzeichen und `.` und `..` als Selbst- und Elternsegmenten
++       sowie einer einzigen Wurzel, sodass ein Pfad auf dem Klassenpfad immer absolut ist.
++   entry .Directory   erzeugt aus einem beliebigen Pfadtyp ein `Classpath.Entry.Directory`
++       `Classpath.Directory(path)` nimmt jeden Wert, der `Abstractable across Paths to Text` ist
++       — einen `Path` von galilei oder Text —, und erzeugt den Verzeichniseintrag dafür.
++   entry .Jar   erzeugt aus einem beliebigen Pfadtyp ein `Classpath.Entry.Jar`
++       `Classpath.Jar(path)` nimmt jeden Wert, der `Abstractable across Paths to Text` ist, und
++       erzeugt den JAR-Eintrag dafür.
++   entry .streamable   liest einen `Path on Classpath` als Bytes, über den `Classloader` im Geltungsbereich
++       Das Given, mit dem sich ein Klassenpfad-Pfad per `read[Data]` (oder `read[Text]`, oder als jeder aus einem
++       Stream dekodierbare Typ) lesen lässt. Es braucht ein `Classloader`-Given und eine `Tactic[Classpath.Error]`,
++       die ausgelöst wird, wenn der Classloader die Ressource nicht hat, sowie eine `Tactic[Truncation.Error]`.
++   entry .source   liest einen `Path on Classpath` als durch `Credit` bemessenen Stream
++       Wie `.streamable`, mit einem `Buffering` im Geltungsbereich, um die Ressource lazy als
++       Stream statt auf einmal zu lesen.
++   entry .Entry   ein Eintrag eines Klassenpfads: ein Verzeichnis, ein JAR, eine URL oder die Java-Laufzeit
 
-@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
-+       Sie verlegt Code dorthin, wo er gelinkt werden muss: Eine Klasse eines transplantierten
-+       Pakets bezieht sich auf das, was `parent` enthält, und nicht auf das, was `loader` unter
-+       denselben Namen enthält. Sie gibt auch einem Teil eines Programms eine eigene Kopie,
-+       getrennt vom Rest, wenn das Programm ein einziges JAR ist. Auf diese Weise führt
-+       Anthology den Scala-Compiler getrennt von dem Werkzeug aus, das ihn aufruft.
+@ 0 7 0 1c5502d4228246320cb902cf8a4efe2e
++         Fehler `↯/s.67.1`: _the resource `path` was not on the classpath_. Ausgelöst von den
++         `Streamable`-Givens für `Resource` und `Path on Classpath`, wenn der `Classloader` im
++         Geltungsbereich die Ressource nicht hat. Eine `cp"…"`-Ressource wird zur
++         Kompilierzeit gegen den Klassenpfad des Compilers geprüft, sodass dieser
++         Fehler zur Laufzeit bedeutet, dass das Programm mit einem anderen gestartet wurde.
++     entry #resource   der Pfad, nach dem gefragt wurde
++   entry .Event   was ein Classloader protokolliert, während er Ressourcen liest
+
+@ 0 1 0 1322e4f6dcefb4760732ce35e591decd
++ entry .Resource   eine Ressource auf dem Klassenpfad, benannt mit `cp"…"` und zur Kompilierzeit geprüft
+
+@ 0 9 0 02a08ff7d9f24e7d142b612db3c22468
++   entry .streamable   liest eine `Resource` als Bytes, über den `Classloader` im Geltungsbereich
++       Das Given, mit dem sich eine Ressource per `read[Data]`, `read[Text]` oder als jeder aus
++       einem Stream dekodierbare Typ lesen lässt. Es braucht ein `Classloader`-Given und eine
++       `Tactic[Truncation.Error | Classpath.Error]`: Eine `cp"…"`-Ressource wurde zur
++       Kompilierzeit geprüft, aber dem Classloader des laufenden Programms kann sie trotzdem fehlen.
++   entry .source   liest eine `Resource` als durch `Credit` bemessenen Stream
++       Wie `.streamable`, mit einem `Buffering` im Geltungsbereich, um die Ressource lazy zu lesen.
++   entry .nominable   der Name einer Ressource: das letzte Segment ihres Pfads, oder `/` für die Wurzel
++   entry #path   der Pfad der Ressource auf der Klassenpfad-Ebene
+
+@ 0 4 0 1be4ec564584f0c202db9b2c5614ac37
++     Der Pfad sollte mit `/` beginnen, da ein Klassenpfad-Pfad immer absolut ist; das Makro
++     toleriert einen ohne, aber die Ebene `Classpath` dekodiert solchen Text nicht. Der
++     Interpolator nimmt keine `$`-Ersetzungen: Der Pfad muss ein Literal sein, da er zur
++     Kompilierzeit geprüft wird.
+
+@ 0 12 0 16dc7a3295ad1e720ba6f17e1272b0b2
++   entry .paths   `classpath + path`: fügt je nach Inhalt der Festplatte ein Verzeichnis oder JAR hinzu
++       Das `Addable`-Given, das einen Klassenpfad um einen beliebigen Pfadtyp erweitert. Der Pfad wird als
++       `Path on Local` gelesen und danach eingeordnet, was auf der Festplatte liegt: Ein Verzeichnis, oder ein
++       Pfad, der nicht existiert, ist ein `Directory`, ein ZIP-Archiv ist ein `Jar`, und jede andere Datei ist ein
++       `Io.Error`. Ein bereits vorhandener Eintrag lässt den Klassenpfad unverändert. Es braucht eine
++       `Tactic[Path.Error]`, eine `Tactic[Io.Error]` und eine `DereferenceSymlinks`-Richtlinie im Geltungsbereich.
++   entry #entries   die Einträge, in Suchreihenfolge, so typisiert, dass sie URLs ausschließen
++   entry #entrySet   die Einträge als Menge, für die Mitgliedschaftsprüfung, die `+ path` vornimmt
++   entry #apply   der Klassenpfad als `java.class.path`-Text, mit dem Trennzeichen der Plattform
++       Braucht ein `System` im Geltungsbereich für die Eigenschaft `path.separator`.
++       `Directory`- und `Jar`-Einträge werden in Reihenfolge verbunden; `JavaRuntime` wird
++       verworfen, da die Eigenschaft keine Schreibweise dafür hat.

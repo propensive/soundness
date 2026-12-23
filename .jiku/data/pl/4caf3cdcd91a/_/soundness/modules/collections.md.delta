@@ -1,0 +1,189 @@
+jiku 2 language
+
+@ 0 1 0 115a436d51de90071f9d24993849e3a1
++ ### Sekwencja zapisywana w miejscu
+
+@ 0 3 0 0a76a49c34f691e31458b9a7e0f18f23
++ `Sequence` jest niemutowalna, a taką, która powstaje przez wiele zmian, lepiej wypełnić
++ w miejscu. Mutowalną postacią `Sequence` jest `Buffer`. `Sequence.build` pożycza go blokowi
++ i oddaje zwykłą `Sequence`, gdy blok się kończy:
+
+% 2 1 0 18e4f0e1048741810a5571cd0f2985fa
+
+% 3 1 0 1f3a643bcc4bc6fa072d14d565ee3577
+
+% 4 1 0 1ab94cc11947015d195c06684f3d4c1c
+
+% 0 1 0 0a738a63a917e967093023e708cc971a
+
+% 0 1 0 0be69ad4b3da15b71035ce359bd0cc08
+
+% 0 1 0 1af2d90df0ca7098104fcb5dab76db19
+
+% 0 1 0 14a5cd8b785ea75c077555b06f1a7028
+
+% 0 1 0 0152006e5b21163b106b10a663546e00
+
+% 0 1 0 0f5078f62521a8b0037f400d97c80d28
+
+% 1 1 0 179029a9e0e90efb17593579b0f26744
+
+@ 0 5 0 05ad2a0470bc44820ebfaf503fdcf8de
++ `Buffer` dodaje i usuwa na obu końcach oraz zapisuje na dowolnej pozycji, bez kopiowania:
++ `add` i `pull` działają na końcu, `prepend` na początku, `insert` i `remove` gdziekolwiek,
++ a `truncate` i `clear` go skracają. Odczytuje się go przez `size`, przez `each` i przez `at`,
++ które przyjmuje liczbę porządkową i daje `Optional`, ponieważ nic nie wiąże pozycji z buforem,
++ który może się skurczyć.
+
+@ 0 5 0 10b97d2c66f2ce9f08685ca27ae8d0d8
++ `Buffer` robi to, do czego używa się rosnącego bufora. `extend` dodaje naraz całą `Sequence`
++ albo ciąg elementów tablicy. `has` mówi, czy zawiera element, `where` daje miejsce pierwszego,
++ dla którego zachodzi predykat, `seek` – ten element, a `last` – jego ostatni element, każde jako
++ `Optional` tam, gdzie może nie być żadnego. `sort()` i `order` przestawiają go w miejscu,
++ algorytmem sortowania w zasięgu, i nic nie zwracają:
+
+% 2 1 0 08b08f0555cc6a870557230bf4d60126
+
+% 3 1 0 0ad5ee3a8e749c5d1e13a6410a558235
+
+% 4 1 0 12d8e0d122ef535108baf48a1d07f155
+
+% 0 1 0 14ac2fc932cf207717facc07ca731df9
+
+% 0 1 0 037c559260991d991c577a0e8f9dae4b
+
+% 0 1 0 0eb7c1ae4a95fd8b1b93569bf3fb1a37
+
+% 0 1 0 10c9c9aad7eaf6d9186626c7c4e170ed
+
+% 0 1 0 0f21fb3182ae62c316f1ccc1e0468b95
+
+% 0 1 0 137f3e64f64db25c0b7d6a9f0952b386
+
+% 0 1 0 1c4ab4cb703f31cb1693f907430368f2
+
+% 1 1 0 0a561eda4bc273a70775616cf4257dbe
+
+@ 0 4 0 13516b3770e4754b13edffa1643d568e
++ `array()` daje jego elementy jako nową tablicę, a `copy` zapisuje je do takiej, która już
++ istnieje. Bufor opróżniony przez `clear` zachowuje tablice, które wypełnił, i wypełnia je
++ ponownie, więc bufor używany raz za razem, tak jak bufor trzymany między wierszami tabeli,
++ nie tworzy ich więcej, niż potrzebował za pierwszym razem.
+
+@ 0 5 0 04e29060dff68fe41512c101884708ae
++ `Buffer` można też utworzyć samodzielnie i trzymać tak długo, jak jest potrzebny. Jest trzymany
++ *na wyłączność*: tylko jedna referencja może do niego zapisywać, co sprawdza kompilator, jak
++ opisuje [sprawdzana mutacja](../../philosophy/checked-mutation.md). `Sequence.freeze` konsumuje
++ tę referencję i daje `Sequence`, więc nie zostaje nic, co mogłoby ją zmienić; trwa to tyle samo
++ niezależnie od rozmiaru, ponieważ drzewo bufora po prostu staje się sekwencją:
+
+% 2 1 0 1f5452d1e6b9dce907832c0a51734c5f
+
+% 3 1 0 087ed63ce4e339dc1bf7851f59e1456d
+
+% 4 1 0 0c195e7453bb1aea0dea8fa0dbab2160
+
+% 0 1 0 19e3c895a3cdee430478b019885342cd
+
+% 0 1 0 16765461db43d0161c4ff5f5feaaec35
+
+% 0 1 0 015dde44f6d1e73e1b15bd000bfab6ad
+
+% 0 1 0 08be2340cc37afc1112361bf71097b75
+
+% 0 1 0 0bcada82a524bac00c77286a0e181b76
+
+% 0 1 0 19d2e5d93efcdc6e05fb1e1771fc2e99
+
+% 0 1 0 1cd2cc5fafea76a3026cb7079b4ddbf1
+
+% 0 1 0 14003e97a4fc599b1c3b6fc2047c326f
+
+% 1 1 0 1e964f16838735c11dd0e072c47c433a
+
+@ 0 5 0 0801f43989f5091808b888efb4f617f2
++ `snapshot` daje elementy w ich bieżącym stanie, także w czasie stałym, a bufor może potem dalej
++ się zmieniać, czego migawka nie widzi. `Sequence.thaw` działa w drugą stronę i daje `Buffer`,
++ który zaczyna od elementów `Sequence`, a ta pozostaje taka, jaka była. Żadna z tych trzech
++ operacji nie kopiuje elementu: obie postacie dzielą jedno drzewo, a jego część jest kopiowana
++ dopiero wtedy, gdy bufor pierwszy raz do niej zapisuje.
+
+@ 0 9 0 0dbca7ba10575be702e041d843eaabf3
++ `Sequence` elementów `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte` lub `Boolean`
++ trzyma swoje elementy bez boxingu, w tablicach tego typu, gdy powstaje tam, gdzie typ elementu
++ jest znany: tak jest z `Sequence(1, 2, 3)`, `Sequence.build[Double]` i wynikiem `map` do `Int`.
++ Nie trzeba nic w tym celu pisać, a taka sekwencja jest równa tej, która trzyma te same liczby
++ po boxingu. Dla `Int` zajmuje jedną czwartą pamięci, a element odczytywany lub zapisywany tam,
++ gdzie typ jest znany, nigdy nie podlega boxingowi. Kod, który zna swoje elementy tylko jako
++ parametr typu, nadal odczytuje taką sekwencję i za każdym razem płaci za boxing.
++ Sekwencję nadal można poszerzyć, ponieważ `Sequence[Int]` jest `Sequence[Any]`, i to, co już
++ ma, trzyma bez boxingu, gdy dodaje się do niej wartość innego typu.
+
+@ 0 2 0 0f181b7bc43209fd09944c8482853558
++ Do sekwencji dodaje się na obu końcach przez `:+` i `+:`, a te same dwie nazwy rozkładają ją
++ we wzorcu, który pasuje do sekwencji mającej element:
+
+% 2 1 0 0b4942d6e9818ad216085c78550b9a9a
+
+% 3 1 0 0d3b6d641418c59e07a70858cea4a738
+
+% 4 1 0 144283fa4e75216a142414ded1fb9c24
+
+% 0 1 0 09a8f11cd3be83a10e53a48ce7b671df
+
+% 0 1 0 0d3982b81975c38509a3109059956bc2
+
+% 2 1 0 0bc5d00c3b60532b0f2332c9d0edb2ad
+
+% 0 1 0 15abaaec0de0574216514e4297f2bb6e
+
+% 0 1 0 12e0e97ac7306e670a86aafc81a05e2f
+
+% 2 1 0 19e085a877f1e9721c94cd75eb52ea87
+
+% 0 1 0 0f5ec04804bbdfdc1fb0b135b439d90b
+
+% 0 1 0 004ce0c04abf576016d38d79b5c781fe
+
+% 1 1 0 0a88ba05729db4861de4b381b41ab82b
+
+@ 0 1 0 1aff0317f1419916154ad2de5d22a411
++ ### Kolejka
+
+@ 0 4 0 031b23b57946aca61d03288fc6b13092
++ `Queue` trzyma elementy w kolejności, w jakiej przybywają: `add` umieszcza element na końcu,
++ a `take` daje ten z początku, najstarszy, i go usuwa. Podobnie jak `Buffer`, jest mutowalna
++ i trzymana na wyłączność oraz trzyma `Int` i pozostałe typy prymitywne bez boxingu, gdy powstaje
++ tam, gdzie typ jej elementu jest znany.
+
+% 2 1 0 1c2fc3788a05daf4028638700a0dae81
+
+% 3 1 0 0ca88684d792ff8817558b8cbf21ef69
+
+% 4 1 0 1d6c8a1971fb316f1b1c576872f56439
+
+% 0 1 0 162b644fbf0a3c401debca554ea851de
+
+% 0 1 0 0297c07c18bca7990b61e717f9c7842c
+
+% 0 1 0 1eb19e84828cb5dd05b701f8e452ae72
+
+% 0 1 0 0355a230aadc901b166827fc92325ba1
+
+% 0 1 0 08fd7250d2541b630f95ded669fe9eb4
+
+% 0 1 0 1d3c1c20a54a80f20f3bf7292e6afcea
+
+% 0 1 0 03893e9941fc708309e0076b52674f59
+
+% 0 1 0 117fb05a7acd4c7e148cabb7cefeeda3
+
+% 1 1 0 07b66bd12689ee9d0bfad74dd6c98090
+
+@ 0 6 0 0b8be9d7c4f3ee48135bdca226db66eb
++ `head` i `last` odczytują początek i koniec bez ich zabierania i są `Unset`, gdy kolejka jest
++ pusta; `take` na pustej kolejce jest błędem, więc pętla, która ją opróżnia, najpierw pyta
++ o `size`. Kolejki równie tanio używa się od drugiego końca: `prepend` umieszcza element na
++ początku, do zabrania jako następny, a `pull` zabiera najnowszy z końca. `each` odwiedza każdy
++ element od początku, `queue(index)` odczytuje ten, który jest `index` miejsc za początkiem,
++ a `clear` opróżnia kolejkę, która zachowuje swoją tablicę.

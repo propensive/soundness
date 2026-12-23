@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 054e0a53ebbcd02519ee1bd51343a5f3
++       算法是第二个可选的类型参数列表，省略时为 `Discernible`。
++       指名的算法需要一个 `Hash in algorithm` 和一个擦除的 `Permit[HashWeakness[algorithm]]`：BLAKE3 和 SHA-2 不需要许可，
++       而 `Murmur3`（代价约为 BLAKE3 的五分之一，而且足够用，因为布隆过滤器没有对手）和各种校验和需要 `cryptoPermits.permitNonCryptographicHashes`。

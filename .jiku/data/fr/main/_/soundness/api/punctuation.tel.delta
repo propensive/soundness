@@ -1,0 +1,29 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     Tout sauf `markdownPrintable` est exporté dans le package parapluie `soundness`. Les packages de
++     choix — `formatting`, `construables`, `teletypeFormattables` et `formattables` — contiennent des givens
++     qui s'importent par leur nom, puisque `import soundness.*` (comme tout import joker) n'importe pas les
++     givens ; les givens dont un lecteur a besoin sans import, tels que `Markdown.Formatting.unbounded` et
++     `MarkdownPalette.default`, vivent dans les objets compagnons et se résolvent par la portée implicite.
+
+@ 0 3 0 1bf33225330d0ad2155ab9e2c5f60223
++       C'est un given de plus haut niveau plutôt qu'un membre d'objet compagnon, parce que son
++       sujet, `Printable`, et son objet appartiennent tous deux à d'autres bibliothèques ; il
++       s'importe donc par son nom : `import punctuation.markdownPrintable`.
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 10 0 0eea715aa89d6e4413b67aa97072730e
++       column  Champ
++       column  Colore
++       column  Valeur par défaut
++       row  `#heading`  le texte des titres, et les traits sous les titres de niveau 1 et 2  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  le texte des liens  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  le premier plan d'un segment de code  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  le fond d'un segment de code  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  le `▎` à côté d'une citation  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  un séparateur thématique  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  les marqueurs de liste, les préfixes de titres, les étiquettes d'images, le HTML en ligne et de bloc, et les blocs de code non colorés  `Chroma(0x80, 0x80, 0x80)`

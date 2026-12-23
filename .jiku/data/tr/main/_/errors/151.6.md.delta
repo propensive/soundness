@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0ac262d2cf8a9ee61572a99ce61c47db
++ Phalanx'ın `simd` makrosu tarafından, bir döngünün lambdasının verdiği şey bir indirgeme,
++ bir indirgeme demeti ya da tek bir dizi olmadığında derleme zamanında bildirilir.

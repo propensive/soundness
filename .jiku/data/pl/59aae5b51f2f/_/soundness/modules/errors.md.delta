@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 3 0 1380e80237e4e13a004857d19b2afb77
++ Typ może sam powiedzieć, co należy zrobić, gdy go brakuje. Instancja `Solvable` w jego
++ obiekcie towarzyszącym zawiera poradę, a hook zaczyna od niej swój komunikat, niezależnie od
++ tego, czy typ jest tym, którego szukano, czy tym, którego wymagał kandydat:
+
+% 2 1 0 1e9f4725ce46e58406a759a27f3393e7
+
+% 0 1 0 178ee95ccdcb0efd17a2873cab700ba6
+
+% 0 1 0 07d20663f0b8bb1908ec8c14aabf82be
+
+% 0 1 0 1a4e8de1d5755c3b1bd58dfb2a328692
+
+% 0 1 0 063c0351764d58d21caa23063d59ec07
+
+% 1 1 0 09851fdddca463761436442f1393dc69
+
+@ 0 4 0 08cbedea3d72f81b05b62954cee974fe
++ Instancja jest odczytywana tylko wtedy, gdy wyszukiwanie zawiodło, i nigdy nie jest w nim
++ kandydatem. Porada musi być znana podczas kompilacji kodu, więc given jest `transparent inline`.
++ Można ją złożyć z literałów i `Solvable.name`, które daje nazwę typu, tak aby porada dla
++ `Verse[metre]` mogła nazwać metrum, którego brakuje.

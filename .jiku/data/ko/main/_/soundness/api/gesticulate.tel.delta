@@ -1,18 +1,29 @@
 jiku 2 language
 
-@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
-+         `Part`는 `Multipart.parse`가 본문의 각 구획에 대해 내놓는 것입니다.
-+         `Content-Disposition` 헤더에서 얻은 `#disposition`과 `#name` 및 `#filename` 매개변수,
-+         이름을 키로 하는 모든 `#headers`, 그리고 입력에서 대여된 `Stream.Source[Data]`인 `#body`로
-+         이루어집니다. 부분은 `is Streamable by Data over Credit`(`.streamable`)이므로, 본문은
-+         일반적인 동사로 읽습니다. `part.read[Data]`, 스코프에 `Charset`이 있으면
-+         `part.read[Text]`, 스트림 자체가 필요하면 `part.body()`입니다.
+@ 0 4 0 0cd8dbd6525b65b301fb7f48a099ca63
++         오류 `↯/s.81.1`: _the value `value` is not a valid media type; `reason`_.
++         `Media.parse`가, 따라서 `as[MediaType]`가 `Tactic[MediaType.Error]`를 통해 발생시키며,
++         `media"…"`는 이것을 컴파일 오류로 보고합니다. `.Reason`이 무엇이 잘못되었는지를
++         말하며, 그 번호가 오류의 하위 번호(`↯/s.81.1.1`부터 `↯/s.81.1.5`까지)입니다.
 
-@ 0 14 0 05db1547903b180d1925b70d48e80fb8
+@ 0 4 0 04b2302db904e16a09df1164669f15c2
++     레지스트리는 빌드 시점에 라이브러리에 컴파일되어 들어간 IANA 공개 목록의 사본이므로,
++     검사에 네트워크가 필요 없습니다. 리터럴을 컴파일 타임에 검사하므로 보간자는
++     `$`-치환을 받지 않습니다. 런타임에만 알 수 있는 미디어 타입은 레지스트리를 참조하지 않는
++     `as[MediaType]`으로 파싱합니다.
+
+@ 0 5 0 13e01a3605b6d8a40969dd8db4abf5b9
++         오류 `↯/s.81.2`: _multipart data could not be read because `reason`_.
++         `Multipart.parse`가 결함에 도달할 때 `Tactic[Multipart.Error]`를 통해 발생시키며,
++         파트는 지연 방식으로 읽히므로 그 시점은 호출할 때가 아니라 나중의 파트를 강제할 때일
++         수 있습니다. `.Reason`의 번호는 오류의 하위 번호입니다(`↯/s.81.2.1`부터 `↯/s.81.2.7`까지).
++     entry .Reason   멀티파트 본문을 읽을 수 없었던 이유
+
+@ 0 14 0 191f0e4092b2f56d14c1737c8b517221
 +     entry .streamable   `Part is Streamable by Data over Credit`: `read[Data]`와 그 밖의 스트림 동사를 위한 부분의 본문
 +         암묵적 스코프에 있습니다. 닫는 경계 전에 입력이 끝나는 본문을 위해
 +         `Tactic[Truncation.Error]`가 필요하며, 인스턴스가 그것을 보유합니다.
-+     entry #disposition   `Inline`, `Attachment` 또는 `FormData`. 부분에 `Content-Disposition`이 없었으면 `Unset`
++     entry #disposition   `Inline`, `Attachment` 또는 `FormData`. 파싱된 부분에 `Content-Disposition`이 없으면 `FormData`
 +     entry #headers   부분의 모든 헤더. 쓰인 그대로의 이름을 키로 함
 +         헤더 이름은 본문에 나타난 그대로 정확히 일치시킵니다. `content-type`이 아니라
 +         `Content-Type`입니다.
@@ -23,3 +34,15 @@ jiku 2 language
 +         `Stream.Source[Data]`입니다. `body()`는 이전 읽기가 멈춘 곳부터의 `Stream[Data] over Credit`을
 +         주며, `Tactic[Truncation.Error]`가 필요합니다. 다음 부분이 강제되고 나면 빈 것으로
 +         읽힙니다.
+
+@ 0 10 0 1dae2bd80a63de000cd11f96caf8f06b
++       직접 사용하지 않습니다. 이 객체는 매크로에 안정적인 거처를 주기 위해 존재하며, 확장
++       시점에 실행될 수 있도록 자기 완결적으로 유지됩니다.
++   entry .validateLiteral   미디어 타입 리터럴의 그룹, 하위 타입 문자, 등록 여부를 검사하여 메시지 또는 `Unset`을 돌려줌
++       컴파일 타임 검사입니다. 그룹은 열한 개 중 하나여야 하고, 하위 타입의 세그먼트에는 금지된
++       문자가 없어야 하며, 표준 트리의 하위 타입은 레지스트리에 있어야 합니다. 그렇지 않으면
++       레벤슈타인 거리로 가장 가까운 등록된 타입을 알려 주는 메시지를 돌려줍니다. 접미사와
++       매개변수는 파서에 맡깁니다.
++   entry .mediaInterpolator   매크로: 하나뿐인 리터럴 부분을 검증하고, 파싱한 미디어 타입을 스플라이스함
++       치환이 있는 리터럴, `validateLiteral` 메시지, 또는 파서에서 온 `MediaType.Error`에 대해
++       중단합니다.

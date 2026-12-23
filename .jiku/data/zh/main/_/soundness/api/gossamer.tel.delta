@@ -1,33 +1,32 @@
 jiku 2 language
 
-@ 2 1 0 122b56d77026db551fcf83592425b1d9
-+   entry .Builder   `Writing` 的 `Builder`
+@ 0 5 0 1eae377eabd596c00ee5438188bdb302
++ entry .a   `a"…"` 插值器：`Ascii` 字节串，在代码编译时检查是否为 ASCII
++     `a"hello"` 是一个 `Ascii`，即保存字面量字符的冻结字节数组，每个字符一个字节。
++     ASCII 之外的字符是编译错误（`↯/s.42.2`，_`é` is not a valid ASCII character_），
++     在该字符自身在源码中的位置报告，而非在字面量的开头。
++     代入值本身是 `Ascii` 值，被拼接进去。
 
-% 3 1 0 1fbc0eccd70c51811bdeff88f0bd35ce
+@ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
++ entry .punch   在某个序数处拆分文本值，丢弃该处的元素
++     `t"key=value".punch(Quat)` 是 `(t"key", t"value")`：序数之前的全部内容和序数之后的全部内容，序数处的元素本身被去掉。
++     与 `snip` 相比，后者在元素之间拆分并保留所有元素。
 
-@ 4 4 0 1fe894c4e9a4a55d0006e938a6bc4535
-+         累积每个追加的 `Writing` 的文本，并在读取结果时重新计算整体的字素边界，因此构建期间 `#length` 计数的是字符，而非字素。
-+     entry #length   迄今追加的字符数量
+@ 0 8 0 1f23236516b4c53c0294bd590f53fb52
++ entry .fuzzy   按接近程度而不是相等性将 `Text` 与字面量分支进行匹配
++     `text.fuzzy() { case t"hello" => … }` 求值的是在作用域中的 `Proximity by Double`
++     度量（它必须是一种距离，例如 `proximities.normalizedLevenshteinProximity`）
++     下其字面量最接近该文本的分支，距离相同时取靠前的分支。
++     `threshold` 限定了分支可被选中的距离上限；与每个字面量的距离都超过它的文本会落入通配分支，
++     该分支必须位于最后，并可以绑定该文本，若没有通配分支则抛出 `MatchError`。
++     每个非通配分支都必须是 `"…"` 或 `t"…"` 字面量，这在代码编译时检查。
 
-@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
-+       其伴生对象的成员——`apply`，它的 `Builder`，`showable`、`inspectable`、`concatenable`
-+       和 `textual` given，以及 `bytes` 扩展方法——在
-+       `internal.opaques.Ascii` 中声明并在那里记述，该类型就是从那里导出的。
+% 0 1 0 121c7e4b3169257c12e26a5d093590c1
 
-@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
-+           不透明类型 `Ascii` 的伴生对象，与该类型一起导出到 `gossamer` 包。
-+       entry .Builder   `Ascii` 的 `Builder`，累积字节
-+         detail
-+             每个追加的 `Char` 被截断为其低字节；追加的 `Ascii` 贡献其字节。
-+             `Ascii` 的 `Textual` 实例在每个构建操作中都使用它。
-+         entry #put   以一个字节追加一个字符
-+         entry #length   迄今追加的字节数量
-+       entry .apply   将 `Data` 包装为 `Ascii`，不检查其字节
-+       entry .showable   将 `Ascii` 显示为其字节所编码的文本
-+       entry .inspectable   将 `Ascii` 检视为 `ascii"…"`，字符按文本字面量的方式转义
-+       entry .concatenable   `Ascii` 值上的 `left + right`
-+       entry .bytes   底层字节，作为 `Data`
-+       entry .textual   `Ascii` 的 `Textual` 实例，元素为 `Byte`
-+           `apply(text)` 以系统代码页编码文本，`segment`
-+           和 `concat` 复制字节，构建器是 `Ascii.Builder`。
-+     entry .Grapheme   一个字素簇；参见 `gossamer.Grapheme`
+% 3 1 0 15290546c104983a1fc37e560251f6cf
+
+% 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 4 0 01e40db908ab868d16ad876504ca89e3
++       词典可以将每个词条映射到一个值（`Lexicon(Map(t"colour" -> Color.Blue))`），此时搜索返回这些值。
++       它是可变的：`#update` 添加一个词条，`lexicon(t"term") = value`，而且该结构在构建期间不能安全地在线程之间共享。

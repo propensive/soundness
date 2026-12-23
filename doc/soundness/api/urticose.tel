@@ -888,7 +888,7 @@ entry .url   the `url"…"` interpolator: a URL checked as the code compiles, wi
     parsed as the code compiles, so a malformed one is a compile error. Each `$value` is
     spliced by a `Substitution[Url.Fragment, …]` given: an `Int` after a `:` becomes the
     port, and `Text` or any `Encodable in Text` value is URL-encoded (`t"Hello world!"`
-    becomes `Hello+world%21`). The literal is checked with placeholder values at compile time
+    becomes `Hello+world%21`). The literal is checked with placeholder values at compiletime
     and parsed again with the real ones at runtime; a runtime value which makes the URL
     invalid throws, since the checked literal cannot be reported as a typed error.
 
@@ -1058,7 +1058,7 @@ entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, rec
         dns"elsinore.local".endsWith(Dns.Name.local)                      // true
         ```
 
-        `hashCode` folds case as `equals` does, so names may key a `Map`.
+        Its `Discernible` hashes with case folded, as it compares, so names may key a `Map`.
     refer urticose.dns
     refer urticose.dnsName
     refer urticose.reverseName
@@ -1154,7 +1154,7 @@ entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, rec
         A sealed family over urticose's own addresses and names. `Srv`'s port is a bare
         number, because the transport is a convention of the owner name (`_tcp`/`_udp`)
         which the data does not see. The cases which carry octets (`Txt`, `Opt`, `Unknown`)
-        compare their bytes structurally, since `Data` itself compares by reference.
+        compare their bytes structurally, through their `Discernible` instances.
 
         ```scala
         import soundness.*
@@ -1495,7 +1495,7 @@ entry .internal   the opaque types' home and the macro implementations behind th
       entry .showable   renders a port of any refinement as its number, so `tcp"docker".show` is `t"2375"`
       entry .encodable   encodes a port as its number's text
       entry .inspectable   a debug rendering, `⌗8080`, for a port of any refinement
-          Parameterised over every subtype of `Port`, since a port is routinely refined more than
+          Parameterized over every subtype of `Port`, since a port is routinely refined more than
           once (`Port over Tcp of 25`) and a typeclass's `Self` is invariant.
       entry .decodable   reads a port from its number's text, raising `Number.Error` or `Port.Error`
           Needs a `Tactic[Number.Error]` for text which is not a number and a
@@ -1520,7 +1520,7 @@ entry .internal   the opaque types' home and the macro implementations behind th
             A sealed trait with two type members, which `Port over Tcp of 25` sets through the
             `over` and `of` refinements of `prepositional`.
         entry #Transport   the protocol: `Tcp`, `Udp`, `Quic`, …
-        entry #Topic   the literal port number, for a port whose number is known at compile time
+        entry #Topic   the literal port number, for a port whose number is known at compiletime
     entry .number   a `Port`'s number
     entry .privileged   whether a `Port` is below 1024
     entry .byte0   the first byte of a `MacAddress`, or the first octet of an `Ipv4`
@@ -1618,7 +1618,7 @@ entry .internal   the opaque types' home and the macro implementations behind th
 entry .protointernal   the macro and runtime behind the `url"…"` interpolator
   hidden
   detail
-      Not for direct use. `refined` is the macro: it checks the literal at compile time with
+      Not for direct use. `refined` is the macro: it checks the literal at compiletime with
       placeholder substitutions, and splices a runtime parse with the real ones, typed to the
       scheme the literal names. `Runtime` holds the methods the spliced code
       calls, and `UrlInterpolatorError` is what it throws when a substituted value makes the

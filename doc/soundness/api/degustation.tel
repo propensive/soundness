@@ -32,7 +32,7 @@ detail
     import strategies.throwUnsafely
 
     val file: Unpickler.File = Unpickler(cp"/scala/Option.tasty".read[Data])
-    val scope: Scope = degustation.Universe.index(t"scala/Option.tasty", file)
+    val scope: degustation.Scope = degustation.Universe.index(t"scala/Option.tasty", file)
 
     scope.names.values.filter(_.s.startsWith("scala.Option."))
     ```
@@ -58,9 +58,10 @@ detail
       loader; on Native there is no JVM to read them from, so a jar of the JDK's class files
       must be on the classpath.
 
-    Everything but `Universe` and `Classfile` is exported to the `soundness` umbrella; those
-    two keep their simple names for anthology and mandible there, and are reached as
-    `degustation.Universe` and `degustation.Classfile`. The library has no choice packages and
+    `Degustation`, `Erasure`, `Inspection`, `Pickled`, `ScalaAtom`, `ScalaReference`, `Universe`
+    and `Unpickler` are exported to the `soundness` umbrella. `Classfile` is mandible's name there,
+    and `Scope`, `Kind`, `Member` and `Resolution` are reached as `degustation.Scope` and so on,
+    as `degustation.Classfile` is. The library has no choice packages and
     one given, `Inspection.Error.communicable`, which is in implicit scope.
 
 refer degustation.Unpickler
@@ -288,7 +289,7 @@ entry .Scope   a loaded `.tasty` file, indexed: every definition's full name, lo
       import classloaders.threadContextClassloader
       import strategies.throwUnsafely
 
-      val scope: Scope =
+      val scope: degustation.Scope =
         degustation.Universe.index(t"scala/Option.tasty", Unpickler(cp"/scala/Option.tasty".read[Data]))
 
       scope.names.values.filter(_.s.startsWith("scala.Option."))
@@ -375,7 +376,7 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
             import strategies.throwUnsafely
 
             val file: Unpickler.File = Unpickler(cp"/scala/Option.tasty".read[Data])
-            val scope: Scope = degustation.Universe.index(t"scala/Option.tasty", file)
+            val scope: degustation.Scope = degustation.Universe.index(t"scala/Option.tasty", file)
             scope.names.values.filter(_.s.startsWith("scala.Option."))
       frame
         label Build a universe over the classpath
@@ -405,7 +406,9 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
             val universe = degustation.Universe(source)
 
             universe.classOf(t"scala.Option").let: info =>
-              universe.memberIn(info, t"map", scala.collection.immutable.Set(Kind.Def)).let: (owner, member) =>
+              val kinds = scala.collection.immutable.Set(degustation.Kind.Def)
+
+              universe.memberIn(info, t"map", kinds).let: (owner, member) =>
                 universe.erasure.signature(owner, member)   // t"(1,scala.Function1)scala.Option"
       ##
       ```
@@ -497,7 +500,7 @@ entry .Universe   the classes a module's TASTy can reach, loaded lazily, and the
       enclosing term (`pkg.Class._$param`). Definitions inside term bodies are recorded as
       local; a local type keeps its qualified name too, since an inline body refers to it by
       it. `Universe#scope` does this for a file found on the classpath.
-  entry .children   the immediate subtrees of a tree
+  entry .children   visits the immediate subtrees of a tree
   entry #erasure   the `Erasure` over this universe, made once
   entry #scope   the scope of the `.tasty` file at a path, loaded and indexed once, or `Unset`
   entry #enter   a file supplied directly rather than found on the classpath, entered under a path
@@ -703,8 +706,14 @@ entry .Erasure   Scala 3's type erasure over the `Pickled` model, as far as spel
       descriptor, a Scala member's from its declaration in its class's file.
   entry #signatureOf   the signature of a pickled methodic type — a refinement's method, say — spelled as a declaration's would be
   entry #javaSignature   a Java member's signature from its descriptor types, which are already erased
+      `javaSignature(typeParams, params, result, spelling)`: a generic method's signature begins
+      with its number of type parameters, as a Scala method's does, and each class is spelled as
+      `spelling` has its binary name.
   entry #sigName   the erased name of a type as a parameter: `render(erase(tpe, scope, vc = true))`
-  entry #resultSigName   the erased name of a type as a result: as a parameter's, except that `Unit` stays `scala.Unit`
+  entry #resultSigName   the erased name of a type as a result: as a parameter's, except that a reference to `Unit` stays `scala.Unit`
+      A reference is `Unit` itself, or what leads to it through transparent aliases, refinements
+      and annotations. An opaque type which stands for `Unit`, or an abstract type it bounds, is
+      spelled as a parameter's would be.
   entry #render   an `Erased` spelled as a signature does: the class's full name, with `[]` for each array level
   entry #erase   the erasure |T| of a type, in a scope, with or without value classes semi-erased
       `vc` is the compiler's `semiEraseVCs`: `true` erases a value class to its underlying
@@ -722,8 +731,9 @@ entry .Erasure   Scala 3's type erasure over the `Pickled` model, as far as spel
 entry .Classfile   the little of a Java classfile that erasure and member lookup need
   detail
       A reader of the class's name, kind and supertypes, and its members' names and
-      descriptors — which, for a Java member, already *are* its erased signature. Nothing
-      generic is read: a Java type parameter erases to its bound, which the descriptor spells
+      descriptors — which, for a Java member, already *are* its erased signature. Of what is
+      generic, only how many type parameters a class or a method has is read, since a signature
+      counts them: a Java type parameter erases to its bound, which the descriptor spells
       out, and the erasure of a Scala reference to a Java class is the class. A `Universe`
       reads one for every class it finds a `.class` file but no `.tasty` for, which is how
       the JDK's and any Java library's classes join the universe.
@@ -741,11 +751,14 @@ entry .Classfile   the little of a Java classfile that erasure and member lookup
       cls.methods.filter(_.name == t"charAt").map(_.descriptor)   // List(t"(I)C")
       ```
   refer degustation.Universe
-  entry .apply   reads a classfile's constant pool, header and member tables; attributes are skipped
-      Of the class's own attributes only `InnerClasses` is read, for the entry describing the
-      class itself: its enclosing class and whether it is static there. Bytes that do not
+  entry .apply   reads a classfile's constant pool, header and member tables; of the attributes, only `Signature` and `InnerClasses`
+      A member's and the class's `Signature` are read for their type parameters, and every entry
+      of the class's `InnerClasses`, for how each class it names is nested. Bytes that do not
       begin with the classfile magic, or an unknown constant-pool tag, throw
       `Classfile.Malformed`.
+  entry .typeParameters   the number of type parameters a generic signature declares; zero for `Unset` or a signature with none
+      Two for `<K:Ljava/lang/Object;V:Ljava/lang/Object;>…`: each parameter's name is followed
+      by a colon, and the colon of a further bound is not counted.
   entry .Class   a class as read: name, flags, supertypes, members, and its enclosing class if nested
     detail
         `#name` is the dotted binary name; `#superclass` is `Unset` only for `java.lang.
@@ -760,15 +773,24 @@ entry .Classfile   the little of a Java classfile that erasure and member lookup
     entry #methods   the class's methods, including constructors and static ones
     entry #outer   the binary name of the enclosing class, from `InnerClasses`, or `Unset`
     entry #static   whether a nested class is static within its outer
+    entry #typeParams   how many type parameters the class has, from its `Signature`
+    entry #nestings   every nested class the classfile names, its own or another's, by binary name
     entry #isInterface   whether the `ACC_INTERFACE` flag is set
-  entry .Method   a method's name, descriptor and access flags
+  entry .Method   a method's name, descriptor, access flags and number of type parameters
     entry #name   the method's name; `<init>` for a constructor
     entry #descriptor   the JVM descriptor, `(I)C` for `charAt`
     entry #flags   the method's access flags
+    entry #typeParams   how many type parameters the method has of its own, from its `Signature`
   entry .Field   a field's name, descriptor and access flags
     entry #name   the field's name
     entry #descriptor   the JVM descriptor of the field's type
     entry #flags   the field's access flags
+  entry .Nesting   a class named in a classfile's `InnerClasses` attribute: where it is nested, and whether statically
+    detail
+        A classfile lists every nested class it names, so a `Universe` can spell one in a
+        signature as the compiler does (`java.lang.Thread$.Builder$.OfVirtual`) without loading it.
+    entry #outer   the binary name of the class it is nested in
+    entry #static   whether it is static there
   entry .Descriptor   a descriptor's types as `Pickled.Type`s
     detail
         References to the named classes, with primitives as the Scala value classes they
@@ -823,6 +845,11 @@ entry .Degustation   the atomizer: a module's TASTy files cut into the `ScalaAto
       equivalent; an inline or macro definition yields a *replaceable* atom, keyed with an
       `[inline]` suffix, whose references name what its body splices. `Inspection.atomize`
       is this over files and a classpath on disk.
+
+      An atom says nothing of capture sets: two definitions which differ only in theirs have
+      the same atom, though `A => B` and `A -> B` still differ. A constructor proxy or a
+      companion which the compiler adds yields no atom, since a use of one is a use of the
+      constructor it stands for. Atoms made by an earlier release are not comparable with these.
   refer degustation.ScalaAtom
   refer degustation.Inspection
   refer degustation.Universe
@@ -854,6 +881,9 @@ entry .ScalaAtom   one atom of the Scala discipline, before hashing: key, class,
       `#encoding` is the canonical encoding whose hash is the atom's value, and
       `#references` the symbolic references collected from a replaceable body, empty for a
       rigid atom.
+
+      A method whose `@targetName` differs from its name has that target in brackets before its
+      signature: `fulminate.Message.+[append](fulminate.Message)fulminate.Message`.
 
       ```scala
       import soundness.*
@@ -889,7 +919,7 @@ entry .Inspection   atomizes `.tasty` files on disk against a classpath of direc
   detail
       The filesystem face of `Degustation.atomize`, in `degustation.core`. `Inspection.
       atomize(tastyFiles, classpath)` reads each file and each classpath directory through the
-      galilei `FilesystemBackend on Linux` in scope, and each jar through zeppelin, builds a
+      galilei `FilesystemBackend on Local` in scope, and each jar through zeppelin, builds a
       `Universe.Source` over them, and atomizes. No compiler is involved, so neither
       `scala3-compiler` nor `scala3-tasty-inspector` need be on the classpath to call it.
 
@@ -908,7 +938,7 @@ entry .Inspection   atomizes `.tasty` files on disk against a classpath of direc
       atoms.map(_.key)
       ```
 
-      Each `Text` must parse as an absolute Linux path. Every classpath entry is a directory
+      Each `Text` must parse as an absolute `Path on Local`. Every classpath entry is a directory
       or a jar, by what is on disk; the classpath must carry everything the files reference,
       including the Scala library. The JDK's own classes are read from the running JVM's
       class loader on the JVM; on Scala Native there is no JVM to read them from, so a jar of
@@ -924,7 +954,7 @@ entry .Inspection   atomizes `.tasty` files on disk against a classpath of direc
   refer degustation.Degustation
   refer degustation.ScalaAtom
   entry .atomize   atomizes the named `.tasty` files against the named classpath entries
-      Needs a `FilesystemBackend on Linux` (`import filesystemBackends.javaBaseFilesystem` on
+      Needs a `FilesystemBackend on Local` (`import filesystemBackends.javaBaseFilesystem` on
       the JVM, `filesystemBackends.scalaNativeFilesystem` on Native) and a
       `Tactic[Inspection.Error]`. Jars are read lazily: a jar's central directory is parsed
       once, and each entry's bytes when a class in it is first asked for.

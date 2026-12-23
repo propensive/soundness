@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0d74723ded239cca07c61a35b9693d26
++ Zgłaszany w czasie kompilacji przez makro `identity` z Mercator, gdy obiekt towarzyszący typu
++ docelowego nie ma użytecznych metod `apply`.

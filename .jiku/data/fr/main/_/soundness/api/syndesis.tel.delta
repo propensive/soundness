@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 080fb620ae32d592097a8f2e86dd7ef0
++     detail
++         Une instance est un unique label DNS en UTF-8 (RFC 6763 §4.1.1) — espaces et points
++         compris, sans échappement, jusqu'à 63 octets — préfixé au nom de son service, de sorte que
++         `Instance(t"Hamlet's Printer. Upstairs", fury)` a pour labels
++         `Hamlet's Printer. Upstairs`, `_fury`, `_tcp`, `local`. Elle s'affiche sous la forme de
++         présentation du §4.3, avec les points du label échappés :
++         `Hamlet's Printer\. Upstairs._fury._tcp.local`.
+
+@ 0 4 0 07802fce5ac9f364176eb80d3dc625c5
++         Publie le PTR depuis le type de service (ainsi que depuis le méta-type d'énumération, et depuis
++         chaque sous-type), les enregistrements SRV et TXT, et les enregistrements d'adresse de l'hôte ; les
++         trois derniers sont propres à l'instance, ils portent donc le bit de vidage de cache. Les enregistrements PTR
++         et TXT vivent 75 minutes, les autres deux minutes. Un nom que ce répondeur détient déjà est renommé sans sondage.

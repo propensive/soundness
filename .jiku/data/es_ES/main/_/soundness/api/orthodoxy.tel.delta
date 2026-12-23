@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 5 0 0706d96ddca9ecde13dd36d18fbee037
++     _Orthodoxy_ implementa [OAuth 2](https://www.rfc-editor.org/rfc/rfc6749), el protocolo
++     mediante el cual un cliente obtiene un token de acceso del servidor de autorización de una API
++     y lo presenta con cada petición, en nombre de un usuario o en el suyo propio. Un token es más
++     que una cadena —concede ámbitos concretos, caduca y puede venir con un token de
++     refresco—, así que es una `Authorization` que lleva los cuatro, contra la que puede
++     comprobarse un `OAuth.Scope`.
+
+@ 0 7 0 1edf2b892be9b5c813226294eb8ce9b4
++       Toda concesión necesita un token `Online`, un `Http.Event is Loggable`, un `Http.Client`
++       para orígenes `http` o `https` (un backend HTTP como `httpBackends.javaNetHttp`) y una
++       `Tactic[OAuth.Error]`. Un `400` o un `401` del endpoint de tokens es
++       `OAuth.Error.Reason.Unauthorized`, un fallo de conexión es `Connection`, una respuesta que
++       no se puede analizar es `InvalidJsonResponse` y cualquier otro estado es
++       `UnexpectedHttpStatus`. Un método que necesita `#init` o `#redirect` cuando el emisor se
++       construyó sin ellos lanza `Misconfigured`.
+
+@ 0 4 0 11470e8af5e5673b062aa2b7deb0df82
++       Se considera que un token cuya respuesta no nombró ningún ámbito concede exactamente los
++       solicitados, como establece el RFC 6749 §5.1, así que `#grants` es `true` para cualquier
++       ámbito cuando `#scopes` está vacío. `Authorization of scope`, un refinamiento de su
++       `Topic`, es una autorización de la que se sabe que concede un `OAuth.Scope`:
++       `OAuth.Scope#apply` e `Issuer#require` producen una.
+
+@ 0 10 0 03116ffd490d8c7e140087b2270995ca
++   entry #key   el propio token de acceso
++   entry #scopes   los ámbitos concedidos, o `Nil` si la respuesta no los nombró
++   entry #expiry   cuándo caduca el token, en milisegundos desde la época, o `Unset` si no se indicó ninguna duración
++   entry #refresh   el token de refresco, o `Unset` si no se emitió ninguno
++   entry #identityToken   el ID token de OpenID Connect, sin verificar, tal como llegó, o `Unset` si no se envió ninguno
++   entry #bearer   el token como un `Auth.Bearer`, tal como lo lleva la cabecera `Authorization`
++   entry #expired   si ha pasado la caducidad del token; un token sin duración indicada nunca caduca
++   entry #grants   si el token concede todos y cada uno de los ámbitos dados
++       `true` cuando `#scopes` los contiene todos, y también siempre que `#scopes` está vacío,
++       ya que una respuesta que no nombró ningún ámbito concedió los solicitados.
+
+@ 0 1 0 067bc668aeb852b102a0f7587eac6528
++           row  `Identity(detail)`  8  _the ID token was not acceptable: `detail`_  lo lanzan `Oidc.discover` y `Oidc.identify`
+
+@ 0 6 0 073c7d238735de1a1682fa0965684099
++       Necesita la `Http.Request`, un token `Online`, un `Http.Event is Loggable`, el almacén
++       `Authorizations`, la `Session` de la petición y una `Tactic[OAuth.Error]`. Un `state`
++       que no coincide se lanza como `OAuth.Error.Reason.Other`, igual que una redirección mal
++       formada; un emisor sin `#redirect` lanza `Misconfigured`. La petición de token se hace con
++       el backend `java.net.http` sea cual sea el backend HTTP del ámbito. Una redirección para
++       una sesión sin estado registrado ejecuta el manejador.

@@ -1,0 +1,30 @@
+jiku 2 language
+
+% 0 1 0 042c87c90d225ea30a24d7b1c3bf3487
+
+@ 0 1 0 1107dcdde839399c0a9e7351ddf43759
++ `Locale`을, 그것이 될 수 없는 언어를 가리키는 텍스트에서 디코딩할 때 발생합니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 5 0 112d9c27cd98ef8b0da84c05cf705f77
++ `Locale`은 그 타입에 있는 언어 중 하나로 디코딩됩니다. `t"fr".as[Locale[en & fr]]`는 영어이거나
++ 프랑스어입니다. 대소문자와 상관없이 텍스트의 언어만 읽으므로 `fr`, `FR`, `fr-CA`는 모두
++ 프랑스어입니다. 타입에 있는 언어 중 어느 것도 아닌 코드가 이 오류입니다. 메시지는
++ `the language $code is not one of the supported languages: $supported`이며, 읽은 코드와 타입에 있는
++ 언어들의 코드를 알려 줍니다.
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 4 0 07e5b0f7bc6604cb028b20d9d5fab832
++ 텍스트는 대개 프로그램 바깥, 곧 헤더나 설정에서 오므로 오류는 로캘을 디코딩하는 곳에서 처리합니다.
++ `safely(text.as[Locale[en & fr]]).or(Locale(en))`은 지원하지 않는 언어를 영어로 읽습니다. 그 언어를
++ 지원하려면 타입에 추가하고, 로캘이 읽는 각 `Polyglot`에 그 언어의 번역을 넣으십시오.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 017b0721b949064b068eafae4658b848
++ - 소스: `lib/cosmopolite/src/core/cosmopolite.Locale.scala`

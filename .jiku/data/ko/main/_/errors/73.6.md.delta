@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19c81681b50918421d1f1f9edc87e69c
++ row  `↯/s.73.6.9`  `BadNumber`  그 줄의 숫자 필드가 숫자가 아님.  `↯/s.73.6.9 the timezone could not be parsed at line 42: 2x is not a number`  문제가 되는 줄을 복구.
++ row  `↯/s.73.6.10`  `UnknownRules`  시간대가 데이터베이스에 정의되지 않은 규칙 집합을 지명함.  `↯/s.73.6.10 the timezone could not be parsed at line 0: no rules are called Verona`  규칙을 정의하는 파일을 포함하거나 이름을 바로잡음.

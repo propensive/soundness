@@ -1,0 +1,8 @@
+jiku 2 language
+
+% 0 1 0 1c65467c7015dd450fa5cc89ad2443a2
+
+@ 0 2 0 11d537a2a4d4a7191b97bd87a0d0b677
++       `#store` 由一个互斥锁保护，因此并发的存储能一致地驻留；`#assign` 和 `#unassign` 持有同一个互斥锁，因此可以从多个线程修改关系。
+
+% 0 1 0 15aa7c8c112eec850b7911cfc21b28d2

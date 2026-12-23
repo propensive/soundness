@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 4 0 152a818ffd679c0c0632ba4f44880742
++       `Comparable` インスタンスはその型の 2 つの値を比較し、`Comparison.Less`、`Same`、`More` を返す。
++       コレクションは、自身にとって抽象的な要素型を通して、これによって整列し（`sort`、`order`）、極値を見つけ、範囲を定める。各 `<` や `>` で静的に解決される hypotenuse の `Commensurable` と異なり、これは実行時にディスパッチする。

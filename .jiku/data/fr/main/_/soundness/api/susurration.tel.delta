@@ -12,7 +12,7 @@ jiku 2 language
 
 % 3 1 0 09df6707c37079280f2b83422bb36eb5
 
-@ 0 12 0 1d38b6a8bdfa1a8e00b826076c922799
+@ 1 12 0 020d27e099162a941b1c63d33a1a80d9
 +   entry .defaultPort
 +     info
 +         le port 22, sur lequel un serveur SSH écoute à moins qu'on ne lui en indique un autre

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 084b6c0e3c6cf6ad0d04fdee63ad8ce5
++ Sollevato in fase di compilazione dalla macro `simd` di Phalanx quando la lambda di un ciclo
++ restituisce una corsia come risultato.

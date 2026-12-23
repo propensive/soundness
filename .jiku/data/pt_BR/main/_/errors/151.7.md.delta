@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1cd73209c522651e0396b9575eac9689
++ Lançado em tempo de compilação pela macro `simd` do Phalanx quando um laço sobre um cursor ou um stream
++ precisa que seus elementos estejam todos presentes.

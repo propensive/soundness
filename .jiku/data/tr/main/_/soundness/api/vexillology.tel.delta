@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 1e94db8c6f784ea914b404d167e56326
++       `Flags[Enumeration]`, burada dışa aktarılan opak tür `vexillology.internal.Flags`'tir:
++       numaralandırmanın *n* sıra numaralı durumu kümede olduğunda *n* numaralı bitin ayarlı olduğu
++       bir `Long`. `Flags[Color]()` boş kümedir ve herhangi bir içe aktarma olmadan örtük kapsamda
++       bulunan dört genişletme metodu onu kullanır:
+
+@ 0 5 0 07b26ec56a0831331f40d6a60375bdca
++       - `flags(case)` bir durumun ayarlı olup olmadığını sınar;
++       - `flags(case) = enabled` (yani `flags.update(case, enabled)`) durumu ayarlanmış ya da
++         temizlenmiş yeni bir değer oluşturur;
++       - `flags.set` bayrakları durumlardan oluşan sıradan bir `Set` olarak okur;
++       - `flags.bits` alttaki bitleri bir `B64` olarak verir.

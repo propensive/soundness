@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 22 0 1f48f71ce4875d810743c30e5d4f94c1
++     - **声明**：`test`、`suite`、`impromptu` 和 `aspirationally` 是包级函数；每个都需要作用域中有一个 `Testable`（`Suite` 自己的、`suite` 代码块的或 `impromptu` 代码块的），要断言时还需要一个 `Runner`。测试可以带一个稳定的代号（`n"square"`）和标签（`n"slow"`），两者都是 `n"…"` 字面量，在编译时对照 `Probing` 和 `Tagging` 命名平面进行检查。
++     - **断言**：`Test#assert` 和 `Test#check` 是宏，它们找到 `Runner` 及其报告类型的 `Inclusion`，运行主体，并记录一个 `Verdict`。`assert` 要求**纯**主体（不闭包任何能力），这正是让排队式运行器（`--workers=<n>`）能在工作线程上运行它的原因；`check` 接受任意主体，内联运行它并返回其值。两者都不会解析任何关于如何展示失败的东西：失败的断言是事后诊断的，并且只在宿主要求时才诊断（`--diagnose=…`；见 `Diagnosis`）。
++     - **展开**：`Test.Id#over` 对 `Axis` 的每个值（或两个轴的每种组合）运行一次测试，把每个判定记录在单个命名测试的相应坐标上。
++     - **运行**：`Runner` 由一个 `Selection`（从命令行项解析而来：哈希、代号、通配模式、`kind:`、`tag:`、`not:`、轴约束、`--list`、`--scale=`、`--workers=`）和一个 `Reporter` 构建；`Reporter.report` 累积一个 `Report`，即一棵由 `Entry` 组成的树，其单元格持有由 `Metric` 组成的 `Run`，并把每个数据项作为 `TestEvent` 发出。
++     - **测量**：`Benchmark`、`Strain` 和 `Hotspots` 是三种计时类别（基准测试、压力测试、性能剖析，通过 sedentary 库声明）的结果，每种都有一个 `Inclusion[Report, …]`，把它作为某个坐标上的度量记录下来。
+
+@ 0 15 0 1739db7407a34b020c21baa2faa1749f
++     该库有六个组件。
++     `probably.core`（JVM、Scala.js 和 Scala Native）包含除 `Suite` 和传输格式之外的一切；
++     `probably.cli` 添加 `Suite`；`probably.events` 添加 `Streamer` 和 `Standalone`，
++     即供宿主使用的事件流 BinTEL 分帧；`probably.diagnosis`（仅 JVM）添加 `Dissector`，
++     即诊断失败断言的引擎，并随之引入对编译器的依赖；`probably.coverage` 和 `probably.instrument`
++     包含 `Coverage` 和 `Instrumenter`，宿主借助它们统计每个测试所到达的代码。
++     `Entry`、`ReportLine`、`Selection`、`Standalone`、`TestEvent` 和 `TestsMap` 不导出到 `soundness`
++     总括包，要从 `probably` 按名称导入。
++     `probably.Tag` 也不导出，因为在那里这个名称属于 honeycomb 的 HTML 标签：
++     必须指明该类型时写 `probably.Tag`（标签通常写作 `n"…"` 字面量）。
++     hypotenuse 的检查词汇——`===`、`!==`、`+/-`、`±`、`Checkable` 和 `Tolerance`——在此重新导出，
++     使 `import probably.*` 仍然提供它们。
++     选择包 `harnesses` 和 `decimalizers` 持有需要按名称导入的 given，
++     因为 `import probably.*` 不导入 given。
+
+@ 0 3 0 1dc9ec89e5a77bd11e988b8d5f0f26bb
++       第二种形式先用一个**代号**为测试命名，`test(n"square", m"square a number")`：一个经编译时检查的 Java 标识符，无论描述如何改写，它都能在选择和图表中稳定地指向该测试。
+
+% 4 1 0 19d8e6e02fb8768105d958f41a893ae9
+
+@ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
++ entry .Impromptu   其测试在编译时不归属于任何 `Suite` 的 `Testable` 的主题
++     一个没有任何字面量与之相等的不透明 `Label`：在 `Testable of Impromptu` 下声明的测试（在 `impromptu` 代码块中，或为接受 `(using Testable of Impromptu)` 的方法声明）只有运行后才能知道，任何不运行套件而做出的列表都不包含它们。
+
+@ 0 5 0 0057d491f1e2dc150cc167d14f74e4f8
++       标签写作测试描述之后的 `n"…"` 字面量，`test(m"fetches", n"slow", n"network")`，在编译时对照 `Tagging` 规则（`[A-Za-z_][A-Za-z0-9_-]*`，因此它可以不加引号地在命令行上输入，并由 shell 补全）进行检查。
++       选择按标签接纳（`tag:slow,network`：任意一个）和按标签排除（`not:tag:slow`），宿主可以从索引中枚举一个类路径所带的标签。
+
+% 1 1 0 0d920769584b5d8518c1dcce134da1a9
+
+% 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
+
+% 0 1 0 0c56f46e58362f351f2bc21149db91ee
+
+% 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32

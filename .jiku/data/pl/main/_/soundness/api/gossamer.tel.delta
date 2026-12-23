@@ -1,34 +1,37 @@
 jiku 2 language
 
-@ 2 1 0 122b56d77026db551fcf83592425b1d9
-+   entry .Builder   `Builder` dla `Writing`
+@ 0 5 0 1eae377eabd596c00ee5438188bdb302
++ entry .a   interpolator `a"…"`: napis bajtowy `Ascii`, sprawdzany pod kątem ASCII w czasie kompilacji kodu
++     `a"hello"` to `Ascii`, tablica zamrożona bajtów zawierająca znaki literału, po jednym
++     bajcie na znak. Znak spoza ASCII to błąd kompilacji (`↯/s.42.2`, _`é` is not a valid
++     ASCII character_) zgłaszany na własnej pozycji tego znaku w źródle, a nie na początku
++     literału. Podstawienia same są wartościami `Ascii`, doklejanymi do wyniku.
 
-% 3 1 0 1fbc0eccd70c51811bdeff88f0bd35ce
+@ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
++ entry .punch   dzieli wartość tekstową na pozycji porządkowej, usuwając znajdujący się tam element
++     `t"key=value".punch(Quat)` to `(t"key", t"value")`: wszystko przed daną pozycją i
++     wszystko po niej, z usuniętym elementem na samej pozycji. Dla porównania `snip` dzieli
++     między elementami i zachowuje je wszystkie.
 
-@ 4 4 0 1fe894c4e9a4a55d0006e938a6bc4535
-+         Gromadzi tekst każdego dopisanego `Writing` i ponownie oblicza granice grafemów całości
-+         przy odczycie wyniku, więc `#length` podczas budowania liczy znaki, a nie grafemy.
-+     entry #length   liczba znaków dopisanych do tej pory
+@ 0 8 0 1f23236516b4c53c0294bd590f53fb52
++ entry .fuzzy   dopasowuje `Text` do literałowych przypadków według bliskości, a nie równości
++     `text.fuzzy() { case t"hello" => … }` oblicza przypadek, którego literał jest najbliższy
++     tekstowi według miary `Proximity by Double` w zasięgu, która musi być odległością, taką jak
++     `proximities.normalizedLevenshteinProximity`, przy czym remisy rozstrzyga się na korzyść
++     wcześniejszego przypadku. `threshold` ogranicza odległość, przy której przypadek może zostać
++     wybrany; tekst dalszy od każdego literału trafia do przypadku z symbolem wieloznacznym, który
++     musi być ostatni i może wiązać tekst, a jeśli go nie ma, rzucany jest `MatchError`. Każdy
++     przypadek bez symbolu wieloznacznego musi być literałem `"…"` lub `t"…"`, sprawdzanym podczas
++     kompilacji kodu.
 
-@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
-+       Składowe jego obiektu towarzyszącego – `apply`, jego `Builder`, giveny `showable`,
-+       `inspectable`, `concatenable` i `textual` oraz rozszerzenie `bytes` – są zadeklarowane w
-+       `internal.opaques.Ascii`, skąd typ jest eksportowany, i tam są udokumentowane.
+% 0 1 0 121c7e4b3169257c12e26a5d093590c1
 
-@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
-+           Obiekt towarzyszący typu nieprzezroczystego `Ascii`, eksportowany razem z nim do pakietu `gossamer`.
-+       entry .Builder   `Builder` dla `Ascii`, gromadzący bajty
-+         detail
-+             Każdy dopisany `Char` jest obcinany do swojego młodszego bajtu; dopisany `Ascii` wnosi
-+             swoje bajty. Instancja `Textual` dla `Ascii` używa go w każdej operacji budowania.
-+         entry #put   dopisuje jeden znak jako bajt
-+         entry #length   liczba bajtów dopisanych do tej pory
-+       entry .apply   opakowuje `Data` jako `Ascii`, bez sprawdzania bajtów
-+       entry .showable   pokazuje `Ascii` jako tekst, który kodują jego bajty
-+       entry .inspectable   inspekcjonuje `Ascii` jako `ascii"…"`, ze znakami escapowanymi jak w literale tekstowym
-+       entry .concatenable   `left + right` na wartościach `Ascii`
-+       entry .bytes   leżące u podstaw bajty, jako `Data`
-+       entry .textual   instancja `Textual` dla `Ascii`, z elementami `Byte`
-+           `apply(text)` koduje tekst w systemowej stronie kodowej, `segment` i `concat` kopiują
-+           bajty, a budowniczym jest `Ascii.Builder`.
-+     entry .Grapheme   jeden klaster grafemów; zob. `gossamer.Grapheme`
+% 3 1 0 15290546c104983a1fc37e560251f6cf
+
+% 3 1 0 141f9642daaed5a50c3d91b59ec86538
+
+@ 0 4 0 01e40db908ab868d16ad876504ca89e3
++       Leksykon może odwzorowywać każdy termin na wartość (`Lexicon(Map(t"colour" -> Color.Blue))`),
++       a wtedy wyszukiwanie zwraca wartości. Jest mutowalny: `#update` dodaje termin,
++       `lexicon(t"term") = value`, a struktura nie jest bezpieczna do współdzielenia między
++       wątkami w trakcie budowy.

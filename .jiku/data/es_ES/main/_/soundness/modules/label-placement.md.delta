@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 05a6dc26fc01916a079b6edc622293fd
++ The placement engine decide dónde va cada fragmento de texto. Toma cada rótulo con su tamaño medido, el punto
++ que describe y los lados en los que puede situarse, junto con todo lo demás de la página que el
++ texto no debe tapar, y encuentra una posición para cada uno. Los [gráficos](charts.md) lo usan para
++ sus rótulos. Un mapa lo usaría para sus topónimos.
+
+@ 0 4 0 1c328a9adc919b591f493b8e11d38926
++ El código que construye una imagen sabe qué dice cada rótulo y qué describe, pero no dónde acabarán
++ los demás rótulos, y por eso no puede evitarlos. The engine lo resuelve ejecutando dos veces el
++ código que construye la imagen. La primera ejecución describe los rótulos. El motor los organiza.
++ La segunda ejecución construye la imagen con las respuestas.

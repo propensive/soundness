@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 1a9774901c3f405015cde102d6449acb
++       The tokenised parse needs no classpath, with one exception: for a capture set of two
+
+@ 0 9 0 1e52b402d5521f940b0285787a5b687e
++           name — and `Usage` is an identifier referring to a name bound elsewhere. `Capture`
++           is a reference in a capture set, such as `lights` and `curtain` in
++           `Scene^{lights, curtain}` or `prompter` in `Actor -> {prompter} Line`: it names a
++           capability a type retains, and is not evaluated. Of a selected reference
++           (`stage.lights`) the last name is the capture. The parser reads every reference of a
++           capture set as a term, a capture-set variable too, so each has `Accent.Term`. Capture
++           sets are read only under capture checking, which is among the default
++           `Highlight#features`. A role is decided from the parse tree alone, so it is present
++           at tokenised depth, and it is `Unset` on a token which is neither a term nor a type.

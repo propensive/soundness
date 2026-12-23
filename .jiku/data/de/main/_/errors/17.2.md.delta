@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 184bfc3e16dae1ea15b39423322c20bb
++ Wird zur Kompilierzeit vom Makro `functor` aus Mercator ausgelöst, wenn der Zieltyp mehr als eine
++ Überladung von `map` hat und das Makro nicht zwischen ihnen wählen kann.

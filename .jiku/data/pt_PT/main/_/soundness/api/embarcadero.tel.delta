@@ -1,11 +1,6 @@
 jiku 2 language
 
-@ 0 3 0 0cd1c91f9694738f11a26152909b00db
-+     uma tática para `Containerd.Error`, e regista em log um `Containerd.Event` para cada mudança
-+     que faz; por isso, um `Containerd.Event is Loggable`, como `logging.silentLogging`, precisa de
-+     estar no âmbito.
-
-@ 0 3 0 1841bf94740a95e30835b08a852de14b
-+       uma tática para `Containerd.Error`, cujo motivo diz o que falhou, e cada chamada que altera
-+       o daemon regista em log um `Containerd.Event` em `info`; por isso, um
-+       `Containerd.Event is Loggable` precisa de estar no âmbito.
+@ 0 3 0 11bd0a6cc842805c13e071a26e46430f
++         imagem de sistema de ficheiros, `io.containerd.wasmtime.v1` para um artefacto Wasm sob um
++         shim do wasmtime) e `#options` um `AnyMessage` das suas opções. Ela fica aninhada em
++         `Containerd`, e não é um nome próprio no guarda-chuva `soundness`.

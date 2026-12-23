@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 4 0 0131b0924bf4a0901de7a0d0ce322111
++     ほぼすべては `soundness` アンブレラにエクスポートされ、選択パッケージ `socketBackends`、`socketOptions`、`wasiApis` はアンブレラ自身のものと統合されるので、ユーザーは `import soundness.*` と書き、その後バックエンドを一つと任意のオプションを名前でインポートする。
++     `listenOn`、`listenConnections`、および Scala Native の `Tls` と `SecureEndpoint` はエクスポートされない。
+
+@ 0 14 0 1f7e875ae115ef5d1b76dc771a7cb868
++         操作は、型クラスが果たす七つの役割によって構成されている。それぞれが独自のバイト転送の規律を持つからである。ストリームの*サーバー*（`#listenTcp`/`#listenDomain`、`#accept`、`#shutdown`）はバインドし、受け入れ、各接続にレスポンス全体を書く。データグラムの*サーバー*（`#listenUdp`、`#receive`、`#reply`、`#unbind`）は `Packet` を受信してその送信者に返信する。ワンショットの*交換*（`#exchangeUdp`）はデータグラムを一つ送って返信を一つ待つ。*マルチキャスト*のメンバーシップ（`#joinMulticast`、`#receiveMulticast`、`#sendGroup`、`#sendTo`、`#leaveMulticast`）がある。リクエスト／レスポンスの*交換*（`#dialTcp`、`#dialTcpPort`、`#dialDomain`、`#request`、`#response`、`#hangUp`）はハーフクローズしながらリクエストをストリームとして送り、その後ピアのハーフクローズまで読む。持続的な*二重通信*（`#duplexTcp`、`#duplexDomain`）は決してハーフクローズしない `Duplex` を返す。データグラムの*配達人*（`#routeUdp`、`#routeUdpPort`、`#dispatch`）はデータグラムを一つ送る。
++         各役割には不透明なハンドルの型（`#ServerSocket`、`#DatagramSocket`、`#MulticastSocket`、`#Exchange`、`#Courier`）があり、それはバックエンドに渡し戻されるだけで、中を調べられることはない。
+
+@ 0 13 0 04398e08d22b88df0759aed492676caa
++   entry .bytes   `Data is Transmissible`：バイトそのものを、一つのチャンクとして
++       ちょうど `Data` に束縛される。部分型のパラメーターにすると、凍結済みの配列を逆に流れ戻れないワイルドカードのキャプチャでインスタンス化してしまうので、ブランド付きの `Data` には `.sizedBytes` が必要である。
++   entry .sizedBytes   `(Data & Sized[length]) is Transmissible`：大きさのブランド付きのブロックは、ただのブロックとして送られる
++   entry .stream   `Chain[Data] is Transmissible`：チャンクの連なりはそのまま送られる
++   entry .text   スコープにある `Codepage` を通じた `Text is Transmissible`
++       `import codepages.utf8Codepage`（または別のもの）が必要である。
++   entry .encoder   `Encodable in Text` である任意の値。テキストにエンコードしてから `Codepage` を通す
++       たとえば `Port` は十進数のテキストとして送られる。
++   entry #serialize   一つのメッセージのワイヤ形式を、新しいプルストリームとして
++   entry #contramap   先にこの型へ写すことによる、別の型のためのインスタンス
++       `summon[Text is Transmissible].contramap[Int](_.show)` は `Int is Transmissible` である。
++       関数は純粋（`->`）でなければならない。
+
+@ 0 3 0 06d3fc7480ae6da7134d67cf6179a9db
++       三つのバックエンドは同じ操作を実装し、違いはプラットフォームが提供するものにある。
++       JVM にはすべてがある。Scala Native には Unix ドメインソケットがない。WASI には IPv4 リテラルへの TCP しかない。
++       サードパーティのバックエンドは、任意の `Socket.Backend` の given である。
+
+@ 0 6 0 0616fe7cb4aca89102d105c047825145
++       JVM の `Tls` には六つのフィールドがある。`#context`（`SSLContext`、または JVM のデフォルトを表す `Unset`）、`#verify`、`#protocols`、`#versions`、`#mutual`、`identities` である。
++       Scala Native の `Tls` には `#verify` 一つしかない。OpenSSL のコンテキストは接続ごとにシステムの証明書ストアから組み立てられるので、ほかに構成するものはなく、ALPN もバージョンの制限もサーバー側の TLS もない。
++       サーバーとピン留めするクライアントが必要とする鍵素材の補助である `.keyed`、`.certificate`、`.fingerprint` は JVM にしかない。
+
+% 0 1 0 052f0144aff1f08e07e7076e2b5ab6eb

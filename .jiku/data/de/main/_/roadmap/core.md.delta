@@ -1,107 +1,36 @@
 jiku 2 language
 
-@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
-+ Die Standardbibliotheken werden deshalb hinter einer einzigen Grenze gehalten. Eine Bibliothek
-+ stellt die Datenstrukturen bereit, mit totalen APIs, macht die Mutation eines Arrays zu etwas,
-+ das der Compiler prüft, und bringt diese kuratierte Oberfläche überall in den Geltungsbereich,
-+ anstelle der üblichen Vorgaben. Jede andere Bibliothek wird gegen sie geschrieben. Das Thema ist
-+ abgeschlossen, wenn die Standardbibliotheken überall sonst außer Sicht sind: in Signaturen, in
-+ Stacktraces und in dargestellten Werten.
-
-@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
-+ ## Collections der Plattform selbst
-
-@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
-+ Soundness verlässt sich auf keine Collection der Standardbibliotheken von Java oder Scala, außer
-+ an einer Grenze. Eine Grenze ist eine Stelle, an der ein Wert an Code übergeben wird, der nicht
-+ zu Soundness gehört, oder von ihm empfangen wird: eine API des JDK oder des Compilers, eine
-+ Bibliothek eines Drittanbieters, ein Konkurrent in einem Benchmark. Eine Collection überquert sie
-+ dort über eine einzige Brücke, die sich an ihrem Namen finden lässt, und nirgends sonst hält,
-+ baut oder liefert eine Bibliothek eine Standard-Collection, weder in ihren Signaturen noch in
-+ ihrem Arbeitsspeicher.
-
-@ 11 1 0 093461fba4b162980dc6ea38875553dc
-+ Daraus folgen drei Bedingungen, und jede ist eine Verpflichtung dieses Themas.
-
-@ 13 16 0 14be1be11865f5bd0977c8213916c428
-+ - **Jede Verwendung ist abgedeckt.** Eine Bibliothek, die eine Struktur braucht, die der
-+   Plattform fehlt, hat nichts als eine Standardstruktur zur Verfügung, also stellt die Plattform
-+   jede Art bereit, die ihre Bibliotheken brauchen: verkettete und lazy Listen, indizierte
-+   Sequenzen, wachsende Puffer, Maps und Sets, die gehasht, nach Einfügung geordnet oder sortiert
-+   sind, Warteschlangen und die spezialisierten Tabellen darunter.
-+ - **Nichts geht an Geschwindigkeit verloren.** Eine Collection der Plattform selbst ist
-+   mindestens so schnell wie die Standard-Collection, die sie ersetzt, in jeder Operation, auf die
-+   sich eine Bibliothek verlässt, und ein Benchmark gegen diese Collection zeigt es. Eine
-+   Struktur, die langsamer ist, ist nicht fertig, und sie ersetzt nichts, bis sie es nicht mehr
-+   ist.
-+ - **Der höchste Sicherheitsstandard, vor allem in nebenläufigem Code.** Eine unveränderliche
-+   Collection ist ein reiner Wert, den beliebig viele Threads lesen dürfen. Eine veränderliche
-+   wird exklusiv gehalten, und der Compiler prüft das: Sie wird von einem Eigentümer gefüllt, als
-+   Ganzes übergeben oder ohne Kopie in ihre unveränderliche Form eingefroren. Eine Collection, in
-+   die mehrere Threads schreiben, ist keine andere Collection. Sie ist dieselbe exklusive, in
-+   einer Zelle, die sie jeweils einem Thread verleiht, und das Capture-Checking hindert sie
-+   daran, den Block zu verlassen, an den sie verliehen wurde. Die Plattform braucht daher keine
-+   nebenläufige Variante jeder Struktur, und keiner Bibliothek kann eine veränderliche Collection
-+   übergeben werden, in die ein anderer Thread noch schreibt.
-
-@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
-+ Die Grenze existiert, und jede Bibliothek kompiliert gegen sie. Die Schicht weiterleitender
-+ Methoden, mit der alter Code während des Umzugs weiter kompilierte, ist geleert und gelöscht.
-
-! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
-! platform's own structures, and so are the mutable map, set and ordered map that each of the
-! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
-! primitive keys and values, and a map whose keys are known in advance is read through a perfect
-! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
-! The indexed sequence is the last of the platform's collections that is a standard one
-! underneath.
 @ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
-+ Die verkettete Liste, die lazy Liste, die Map, das Set und die nach Einfügung geordnete Map sind
-+ eigene Strukturen der Plattform, ebenso die veränderliche Map, das veränderliche Set und die
-+ veränderliche geordnete Map, aus denen jeweils die letzten drei eingefroren werden. Eine in
-+ einem Schritt erzeugte Map ist eine flache Tabelle, mit ungeboxten Formen für primitive
-+ Schlüssel und Werte, und eine Map, deren Schlüssel im Voraus bekannt sind, wird über einen
-+ perfekten Hash gelesen. Eine veränderliche Map oder ein veränderliches Set kann in einer Zelle,
-+ die es unter einer Sperre verleiht, zwischen Threads geteilt werden. Die indizierte Sequenz ist
-+ die letzte der Collections der Plattform, die darunter eine Standard-Collection ist.
++ Die verkettete Liste, die lazy Liste, die indizierte Sequenz, die Map, das Set und die nach
++ Einfügung geordnete Map sind eigene Strukturen der Plattform, ebenso die veränderliche Map, das
++ veränderliche Set und die veränderliche geordnete Map, aus denen jeweils die letzten drei
++ eingefroren werden. Eine in einem Schritt erzeugte Map ist eine flache Tabelle, mit ungeboxten
++ Formen für primitive Schlüssel und Werte, und eine Map, deren Schlüssel im Voraus bekannt sind,
++ wird über einen perfekten Hash gelesen. Eine veränderliche Map oder ein veränderliches Set kann
++ in einer Zelle, die es unter einer Sperre verleiht, zwischen Threads geteilt werden. Die
++ indizierte Sequenz ist ein Relaxed-Radix-Vektor, der primitive Elemente ungeboxt hält. Ihre
++ veränderliche, exklusiv gehaltene Form schreibt an Ort und Stelle an beiden Enden und an jeder
++ Position und wird in konstanter Zeit in die unveränderliche eingefroren oder aus ihr aufgetaut.
++ Keine der Collections der Plattform ist darunter eine Standard-Collection.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + Innerhalb der Bibliotheken sind die Standard-Collections als Arbeitsspeicher noch verbreitet.
-+ Etwa zweihundert Quelldateien importieren direkt eine Scala-Collection, etwa hundertfünfzig
++ Etwa zweihundert Quelldateien importieren direkt eine Scala-Collection, etwa neunzig
 + verwenden einen wachsenden Puffer der Scala- oder Java-Bibliotheken, rund fünfzig nennen eine
-+ Java-Collection und fast vierzig eine nebenläufige. Schleifen, die einen ganzzahligen Index
++ Java-Collection und etwa vierzig eine nebenläufige. Schleifen, die einen ganzzahligen Index
 + hochzählen, sind in den untersten Schichten noch verbreitet, wo Geschwindigkeit am meisten
 + zählt.
 
-! The structures that are missing come first, because each new library that needs one adds to the
-! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
-! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
-! immutable sequence in constant time; that form is the growable buffer, and it replaces the
-! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
-! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
-! keyed by identity or held weakly (`core-8`).
 @ 0 10 0 0975e37e532c66bd190d1221b0ebff07
 + Die fehlenden Strukturen kommen zuerst, denn jede neue Bibliothek, die eine davon braucht,
-+ vergrößert die Schuld. Die indizierte Sequenz wird zu einem eigenen Relaxed-Radix-Vektor der
-+ Plattform (`core-7`). Er hat eine veränderliche, exklusiv gehaltene Form, die an Ort und Stelle
-+ anhängt und aktualisiert und in konstanter Zeit in die unveränderliche Sequenz eingefroren wird;
-+ diese Form ist der wachsende Puffer, und sie ersetzt die Standardpuffer, die den größten Teil
-+ der verbleibenden Verwendungen ausmachen. Die sortierte Map und das sortierte Set folgen
-+ (`core-1`), danach die Warteschlange, die doppelseitige Warteschlange, die Bitmenge und die
-+ Tabellen, die nach Identität geschlüsselt oder schwach gehalten sind (`core-8`).
-
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
-+ Als Nächstes kommt nebenläufiger Code (`core-9`). Die Zelle, die eine veränderliche Map oder ein
-+ veränderliches Set jeweils einem Thread verleiht, wird zu einer einzigen Zelle für jede
-+ exklusive Collection, und ein Kanal trägt Werte zwischen Tasks, wo es heute eine blockierende
-+ Warteschlange tut. Damit bleibt für die nebenläufigen Collections der Standardbibliotheken nichts
-+ mehr zu tun, und eine sperrfreie Tabelle der Plattform selbst wird nur dort geschrieben, wo ein
-+ Benchmark zeigt, dass die Sperre die Grenze ist.
-
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
-+ Jeder Ersatz wird gemessen, sobald er erfolgt (`core-10`): Jede Collection hat einen Benchmark
-+ gegen die Standard-Collection, die sie ersetzt, mit jedem Commit festgehalten, und keine ist
-+ langsamer. Sind die Strukturen vorhanden und gemessen, werden die verbleibenden Verwendungen
-+ entfernt (`core-3`), bis eine Standard-Collection nur noch an einer Grenze erscheint. Die
-+ Antwort für die veränderlichen ist sichere, vom Compiler geprüfte Veränderlichkeit und nicht ein
-+ Rückzug auf unveränderliche Strukturen um jeden Preis.
++ vergrößert die Schuld. Die veränderliche Form der indizierten Sequenz ist der wachsende Puffer,
++ und sie ersetzt die Standardpuffer, die den größten Teil der verbleibenden Verwendungen
++ ausmachen (`core-7`). Die sortierte Map und das sortierte Set folgen (`core-1`), danach die
++ Warteschlange, der Heap, die Bitmenge und die schwach gehaltene Tabelle (`core-8`). Eine nach
++ Identität geschlüsselte Tabelle ist nicht darunter: Eine `Registry` oder ein `Pool` ist eine,
++ wenn ihr `identityEquality` gegeben wird. Die Warteschlange ist jetzt da: `Queue` ist ein Ring
++ von der eigenen Art der Elemente, hat also ohne weiteren Aufwand zwei Enden, auch wenn noch
++ keine Bibliothek das zweite braucht. Eine exklusive Klasse hält eine in einem Feld, wie die
++ HTTP/2-Maschine die IDs ihrer Streams hält, ungeboxt. Die Warteschlangen, die übrig sind, werden
++ zwischen Threads geteilt und warten auf den Kanal (`core-9`) oder liegen in Klassen, die nicht
++ exklusiv sind.

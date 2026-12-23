@@ -1,10 +1,8 @@
 jiku 2 language
 
-@ 0 1 0 127992ababecaa18090e7da03d12d53f
-+               In.readLine().or(t"")
-
-@ 0 4 0 19d4ec9be20bb92d0698b1214978940b
+@ 0 5 0 0d2d03384d4e350a0998f4adffb341d2
 +       detail
-+           `accept` est vrai lorsqu'un trap a répondu `Signal.Response.Accept` ; faux — un trap qui
-+           l'a rejeté ou différé, aucun trap, ou un trap trop lent à répondre — laisse le lanceur
-+           se rabattre sur le comportement par défaut du système d'exploitation pour ce signal.
++           Envoyé par le démon lorsque l'invocation ouvre `/dev/fd/N` : sous forme de documents `Data`
++           venant du client si le descripteur a été ouvert en lecture, ou en écrivant les documents `Data`
++           qu'envoie le démon s'il a été ouvert en écriture. Sans réponse ; le flux commence simplement. Un
++           descripteur que le client n'a pas annoncé, ou qu'il rouvre alors qu'il est ouvert, est ignoré.

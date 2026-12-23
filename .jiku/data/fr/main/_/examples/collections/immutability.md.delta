@@ -1,5 +1,6 @@
 jiku 2 language
 
-% 2 1 0 1ac29f17b1b445fa1a838b07694b2991
-
-% 2 1 0 07fee27829d21b6b04c453a1b12ea017
+@ 0 2 0 06bdeccd3fa652a70a761800bcd0ca1c
++ Une `Map` est immuable. `define` ne modifie pas une map : elle en donne une nouvelle, et la
++ map sur laquelle elle a été appelée reste telle qu'elle était pour tout ce qui la détient par
++ ailleurs.

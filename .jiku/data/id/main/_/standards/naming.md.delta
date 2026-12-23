@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 06e03b2d9233f08a189278c38a30a029
++ Membangun nilai dari input bernama dinamis, dan berpadanan dengan implementasi
++ `applyDynamicNamed`. Meskipun factory lain dapat menggunakan parameter dengan nama dinamis, `make`
++ digunakan jika sudah ada metode `apply` lain yang tidak dinamis.
+
+@ 0 3 0 159b22ee240943d305653be01912ae10
++ Dicadangkan khusus untuk `wisteria.ProductDerivation.construct`. Ini adalah kasus khusus yang
++ disengaja yang digunakan dalam derivasi typeclass waktu kompilasi dan tidak mengikuti skema
++ penamaan factory yang umum.
+
+@ 0 2 0 1b83ff4c693ffb10033ffaec630d0601
++ Prefiks itu adalah penanda, bukan izin. Prefiks itu menyatakan bahwa sebuah jaminan berhenti di
++ sini, yang merupakan awal dari argumen tentang mengapa hal itu sahih, bukan akhirnya.

@@ -1,0 +1,28 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     `markdownPrintable`을 뺀 모든 것이 `soundness` 우산 패키지로 익스포트됩니다. 선택 패키지(`formatting`,
++     `construables`, `teletypeFormattables`, `formattables`)는 이름으로 임포트하는 given을
++     담습니다. `import soundness.*`는 (다른 와일드카드 임포트와 마찬가지로) given을 임포트하지
++     않기 때문입니다. `Markdown.Formatting.unbounded`와 `MarkdownPalette.default`처럼 독자가
++     임포트 없이 필요로 하는 given은 컴패니언에 있으며 암묵적 스코프를 통해 해석됩니다.
+
+@ 0 3 0 1bf33225330d0ad2155ab9e2c5f60223
++       대상 타입인 `Printable`과 주제 타입이 모두 다른 곳의 소유이므로 컴패니언 멤버가 아니라
++       최상위 given이며, 따라서 이름으로 임포트합니다. `import punctuation.markdownPrintable`.
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 10 0 0eea715aa89d6e4413b67aa97072730e
++       column  필드
++       column  색칠 대상
++       column  기본값
++       row  `#heading`  제목 텍스트, 그리고 1단계와 2단계 제목 아래의 괘선  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  링크 텍스트  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  코드 스팬의 전경  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  코드 스팬의 배경  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  인용 블록 옆의 `▎`  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  주제 구분선  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  목록 마커, 제목 접두사, 이미지 레이블, 인라인 HTML과 블록 HTML, 구문 강조되지 않은 코드 블록  `Chroma(0x80, 0x80, 0x80)`

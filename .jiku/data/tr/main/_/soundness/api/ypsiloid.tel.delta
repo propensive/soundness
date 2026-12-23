@@ -1,6 +1,56 @@
 jiku 2 language
 
-@ 0 73 0 0e71067a851e0fe5165a141077bff691
+@ 0 7 0 0b660b6d6e8875dd1ce02d556a8d1f8f
++     - `ypsiloid.core` — `Yaml` ve içindeki her şey, `YamlPath`, `y"…"` ve `yp"…"`
++       interpolatörleri ve `formatting`, `optionalityOptions`, `discriminables`,
++       `dynamicAccess`, `conversions` ve `equalities` seçim paketleri. JVM, Scala.js
++       ve Scala Native için derlenir.
++     - `ypsiloid.http` — bir `Yaml`'ın `application/yaml` istek ya da yanıt gövdesi olarak
++       taşınmasını sağlayan `postables`, `servables` ve `construables` given'ları ve bir `Yaml`'ı
++       tanıyan `detectables`.
+
+@ 0 3 0 0adcf53ded8c13fe02289b721ed18c79
++       Bir belge bir değerdir: her güncelleme (`#update`, `#updateDynamic`, bir `lens`) yeni bir
++       `Yaml` kurar ve eskisini olduğu gibi bırakır. İki belge, değerleri eşitse,
++       bir eşlemenin girdilerinin sırası ve konumları ne olursa olsun eşittir.
+
+@ 0 34 0 160ff860c6eed7e8096bd940bbfae74e
++   entry .option   `optionalityOptions` politikaları altında `Option[T] is Decodable in Yaml`
++       Eksik bir anahtar, kapsamda `strictYamlAbsence` yoksa `None` olarak okunur (varsa
++       `Yaml.Error(Absent)`); bir YAML `null`'u, kapsamda `strictYamlNulls` yoksa `None` olarak okunur
++       (varsa iç çözücü onu görür ve `Unit` dışındaki her şey için başarısız olur); iç çözücünün
++       reddettiği bir değer ise kapsamda `lenientYamlFaults` yoksa bir hatadır (varsa
++       `None`). Üç politika `Decodable.Absence`, `Nullity` ve `Fault` `in Yaml`'dır;
++       hoşgörülü yokluk, hoşgörülü null ve katı kusur varsayılanları distillate'tedir.
++   entry .optionEncodable   `Option[T] is Encodable in Yaml`: `None` yok olarak kodlanır
++   entry .intEncodable   `Int is Encodable in Yaml`: bir tamsayı skaler
++   entry .longEncodable   `Long is Encodable in Yaml`: bir tamsayı skaler
++   entry .integralEncodable   herhangi bir `Integral` tür, `toLong` üzerinden bir tamsayı skaler olarak kodlanır
++   entry .doubleEncodable   `Double is Encodable in Yaml`: `.inf` ve `.nan` YAML'daki gibi yazılan bir ondalık skaler
++   entry .floatEncodable   `Float is Encodable in Yaml`: bir ondalık skaler
++   entry .booleanEncodable   `Boolean is Encodable in Yaml`: `true` ya da `false`
++   entry .textEncodable   `Text is Encodable in Yaml`: işleme gerektirdiğinde tırnaklanan bir dize skaleri
++       Ağaç metni olduğu gibi tutar; düz bir skaler olup olamayacağına ya da çift tırnaklı olması
++       gerektiğine `show` karar verir, böylece `t"42"` sayı olarak değil `"42"` dizesi olarak gidip döner.
++   entry .stringEncodable   `String is Encodable in Yaml`: bir dize skaleri
++   entry .unitEncodable   `Unit is Encodable in Yaml`: bir `null` skaler
++   entry .listEncodable   `List[T] is Encodable in Yaml`: öğelerin kodlamalarından oluşan bir dizi
++   entry .setAliasEncodable   `Set[T] is Encodable in Yaml`: kümenin yineleme sırasıyla bir dizi
++   entry .seriesAliasEncodable   `Sequence[T] is Encodable in Yaml`: bir dizi
++   entry .iterableEncodable   herhangi bir stdlib `Iterable` bir dizi olarak kodlanır
++   entry .mapEncodable   `Encodable in Text` sahibi herhangi bir anahtar için `Map[K, V] is Encodable in Yaml`
++       Anahtarlar `Encodable in Text` üzerinden metne işlenir ve dize skalerleri olur;
++       değerler `Encodable in Yaml` üzerinden kodlanır. Girdiler eşlemenin yineleme
++       sırasını izler.
++   entry .discriminatedUnion   herhangi bir adda bir eşleme alanına dayanan bir `Discriminable in Yaml`
++       `Yaml.discriminatedUnion[Shape](t"kind")`, bir toplam türün varyantının aktarımda nasıl
++       adlandırıldığıdır: `discriminate` `kind` altındaki dizeyi okur, `rewrite` kodlarken alanı
++       varyantın adıyla ekler ya da değiştirir ve `variant` varyantın kendi çözücüsü çalışmadan önce
++       onu çıkarır. `discriminables` paketi iki yaygın seçimi, `type` ve
++       `kind`'ı, içe aktarılabilir given'lar olarak tutar; başka herhangi bir alan adı için bu çağrılır ve sonuç
++       yerel bir given olarak bağlanır.
+
+@ 0 73 0 09d12fa8bc2135dd1f0a9e279fb8deea
 +     entry .name   `Parse.Error` iletilerinin bildirdiği biçimiyle biçimin adı, `YAML`
 +     entry .showable   bir `Yaml.Formatting` verildiğinde bir düğümü blok stilinde YAML metni olarak işler
 +         `Yaml`'ın `showable`'ıyla aynı yayıcı, çıplak bir düğüm üzerinde.
@@ -9,8 +59,8 @@ jiku 2 language
 +         çıplak bir düğüm onu saracak `Yaml`'dan ayırt edilebilir.
 +     entry .apply   herhangi bir gösterim değerini düğüm olarak sarar
 +         Bir `Long`, `Double`, `Bcd`, `Boolean`, `String`, dondurulmuş
-+         `Array[Any]`, `YamlNull` ya da `Unset` için `Yaml.Ast(value)`; türü bilinen yerde `.Str`, `.Integer`, … türlendirilmiş
-+         yapıcıları daha açıktır.
++         `Array[Any]`, `YamlNull` ya da `Unset` için `Yaml.Ast(value)`; türü bilinen yerde `.Str`,
++         `.Integer`, … türlendirilmiş yapıcıları daha açıktır.
 +     entry .Null   `null` düğümü
 +     entry .Bool   `Yaml.Ast.Bool(true)` bir boolean düğüm yapar; `case Yaml.Ast.Bool(b)` birini eşler
 +     entry .Integer   `Yaml.Ast.Integer(42L)` bir tamsayı düğüm yapar; `case Yaml.Ast.Integer(n)` birini eşler
@@ -36,9 +86,9 @@ jiku 2 language
 +         Koleksiyon çözücüleri için yineleyicisiz ve indeksi kutulamayan sıcak yol döngüsü.
 +     entry .foreachEntry   bir eşleme dizisinin her anahtar ve değerine inline bir gövde uygular
 +     entry .deepEquals   iki düğümün dizileri ve eşlemeleri dolaşarak yapısal eşitliği
-+         Aynı metnin iki ayrıştırması farklı dizi örnekleridir; bu, onları içeriğe göre
-+         karşılaştırır ve `Yaml#equals`'un kullandığı da budur. Sayılar türe ve değere göre karşılaştırılır, bu yüzden
-+         `Integer(1)` ile `Decimal(1.0)` eşit değildir.
++         Aynı metnin iki ayrıştırması farklı dizi örnekleridir; bu, onları içeriğe göre, bir eşlemenin
++         girdilerini sırasıyla karşılaştırır; bir `Yaml` üzerindeki `==` ise girdilerin sırasını yok sayar.
++         Sayılar türe ve değere göre karşılaştırılır, bu yüzden `Integer(1)` ile `Decimal(1.0)` eşit değildir.
 +     entry .isAbsent   düğümün yokluk nöbetçi değeri olup olmadığı: eksik bir alan ya da eksik bir anahtar üzerinde `Yaml#apply`
 +     entry .isNull   düğümün bir YAML `null`'u olup olmadığı
 +     entry .isLong   düğümün `Long` aralığında bir tamsayı olup olmadığı
@@ -75,34 +125,64 @@ jiku 2 language
 +     entry .primitive   düğümün `Yaml.Primitive` türü
 +     entry .Position   bir kaynak konumu: satır ve sütun (1'den başlayan), düğümün ofseti ve uzunluğuyla
 
-@ 0 10 0 07719abe4f055010008b5c04db354da4
-+           Bir YAML ayrıştırmasının `Parse.Format.Position`'ı; her `Parse.Error` tarafından taşınır ve
-+           `locate` tarafından döndürülür. `line` ve `column` bir düzenleyicinin gösterdiği gibi 1'den başlar; `span`
-+           bir tanılamanın vurguladığı 0'dan başlayan aralıktır. `describe`, `line 2, column 10` biçiminde işler.
-+       entry #line   1'den başlayan satır
-+       entry #column   1'den başlayan sütun
-+       entry #offset   biliniyorsa, kaynağın başından itibaren karakter ofseti
-+       entry #length   biliniyorsa, düğümün kaynak metninin uzunluğu
-+       entry #describe   metin olarak konum: `line 2, column 10`
-+       entry #span   `length` karakterlik, 0'dan başlayan bir `Span` olarak konum
-+     entry .Issue   bir ayrıştırmanın bulabileceği hatalar, her biri iletisiyle
+@ 0 7 0 1e08873b134c7f0418002a3fbe7def73
++           `NotType(found: Yaml.Primitive, expected: Yaml.Primitive)` (1 numara) yanlış türde
++           bir düğümdür, örneğin bir tamsayı beklenirken bir dize; `Absent` (2 numara) ise
++           eşlemenin sahip olmadığı bir alan ya da katı bir isteğe bağlılık politikası altında bir `null` veya eksik
++           değerdir. İkisi de `Clarification`'dır, dolayısıyla bir hatanın numarası `134.1.1` ya da
++           `134.1.2`'dir.
++       entry .communicable   bir nedeni iletisi olarak işler
++   entry .Primitive   bir hatanın bulduğu ve beklediği olarak adlandırdığı yedi düğüm türü
 
-@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
-+           Bir YAML ayrıştırmasının `Parse.Format.Issue`'su: bir `Parse.Error`'ın `issue`'su bunlardan biridir ve
-+           `describe` iletisini verir. Durumlar şunları kapsar: belge yapısı (belgeler arasında eksik bir `---`,
-+           `...` sonrasında içerik, yersiz ya da bozuk bir yönerge,
-+           yinelenen ya da `major.minor` sürümü olmayan `%YAML`, tanıtıcısı ve öneki olmayan
-+           `%TAG`), düğüm özellikleri (bir düğümde iki çapa ya da iki etiket, bir takma ad üzerinde
-+           çapa, sonlandırılmamış bir verbatim etiketi, `UndefinedTagHandle(handle)`,
-+           `UnknownAlias(name)`, bir düğümün başında ayrılmış bir gösterge), blok yapısı (girintide
-+           sekme, `---` satırında başlayan bir eşleme, bir anahtarın satırında bir dizi,
-+           `:` olmayan bir anahtar, çok satırlı örtük bir anahtar, tek satırda zincirlenmiş bir değer,
-+           yetersiz girintili devam), tırnaklı skalerler (sonlandırılmamış tek ya da çift
-+           tırnak, sonlandırılmamış, geçersiz ya da kesik bir kaçış, hatalı bir onaltılık basamak, kapanış tırnağından sonra
-+           içerik, çok satırlı bir skalerin içinde bir belge işareti),
-+           flow koleksiyonları (sonlandırılmamış `[` ya da `{`, boş bir girdi, beklenen `,` ya da kapatıcı,
-+           farklı satırlarda bir anahtar ve onun `:`'i, yetersiz girintili içerik, flow bağlamında bir belge
-+           işareti), blok skalerler (geçersiz bir başlık, 1–9 dışında ya da yinelenen bir girinti
-+           göstergesi, yinelenen bir kırpma göstergesi, fazla girintili baştaki boş
-+           satırlar, önünde boşluk olmayan bir başlık yorumu) ve önünde boşluk
-+           olmayan bir yorum.
+@ 0 7 0 1876da4b7cad0f440fce908058e00f70
++     entry #Transport   bir alanın okunduğu biçim: `Yaml`
++     entry #Reader   bir alanın üzerinden okuduğu okuyucu: `Yaml.Reader`
++     entry #parse   değeri bir düğümden ya da yalnızca okuyucuyla çağrıldığında yokluk düğümünden okur
++     entry .lookup   bir eşleme düğümünde bir dize anahtarı altındaki değer ya da `null`
++         Eşleme olmayan bir düğüm için de `null`. Ağaç çözücüsünün aramasında olduğu gibi
++         yalnızca dize anahtarlar eşleşir.
++     entry .int   `Int is Yaml.Field`: bir tamsayı ya da ondalık düğüm
+
+@ 0 2 0 16be2eae49debbae09a37a91f11906bf
++     entry #absent   bir değerin bir eşlemeden çıkarılıp çıkarılmadığı: `Unset` ya da `None` bir alan
++     entry #write   değeri bir `Yaml.Out`'a, bir işaretten sonra beklenen değer olarak ya da belge olarak yazar
+
+@ 0 4 0 147eae379a7f80ae089f93c1aeaf0bcd
++         Doğrudan kullanım için değildir: `Yaml.Field.product` ve `Yaml.Parsable.derived` ona ulaşır.
++     entry .conjunction   bir çarpım türünün alan ayrıştırıcısı: her alan eşlemenin düğümlerinden okunur
++     entry .FieldProductParser   türetilmiş bir ayrıştırıcının dönüştüğü, dışlayıcı okuyucuyu alan lambda üzerindeki `Field`
++   entry .WritableDerivation   doğrudan yazdırmanın arkasındaki, bir çarpım türünün `Yaml.Writable`'ının türetmesi
+
+@ 0 4 0 0e93b01f19081d2d169f03c163779491
++         Doğrudan kullanım için değildir: `Yaml.Writable.product` ve `Yaml.Printable.derived` ona ulaşır.
++     entry .conjunction   bir çarpım türünün alan yazıcısı: mevcut her alan `key:` işaretinden sonra yazılır
++     entry .WritableProductPrinter   türetilmiş bir yazıcının dönüştüğü, dışlayıcı yazıcıyı alan lambda üzerindeki `Writable`
++   entry .Field1   `Yaml.Field.product`'ı tutan öncelik katmanı
+
+@ 0 5 0 175e1d5b1abad87b0f8208d9a94d0695
++       `Yaml#selectDynamic`, `#applyDynamic`, `#update`, `#updateDynamic` ve `Yaml.lens`
++       given'ı hep bir `Yaml is Dynamical` ile kapılanır; böylece yanlış yazılmış bir üye adı
++       sessiz bir alan araması değil bir derleme hatasıdır. Bunu bir kapsama vermek için `dynamicYaml` içe aktarılır
++       ya da yalnızca orada vermek için bir blok `dynamically[Yaml]:` (ya da her biçim için `dynamically:`)
++       içine sarılır.
+
+@ 0 1 0 09a65e1ca6cb0dd21e5eeeed7204b006
++ entry .detectables   `ypsiloid.http` kaynak kümesi için, içeriği nasıl açıldığına bakarak `application/yaml` olarak tanır
+
+% 1 1 0 1eb0585e04bbab0e03b071a0560063d8
+
+@ 0 3 0 08ac0540b925b21808ade319289c6234
++       Bir `%YAML` yönergesi de belge başlangıç işareti de isteğe bağlıdır, bu yüzden bir eşleşme
++       kesin değil, olasıdır. Adıyla içe aktarılır: `import detectables.yamlDetectable`.
++   entry .yamlDetectable   `"application/yaml" is Detectable`: boşluklardan sonra `%YAML` ya da `---` ile açılan içerik
+
+@ 0 1 0 03f953b2ac644a2a06c18416051d043c
++ entry .equalities   iki `Yaml` değerini karşılaştırmanın başka bir yolu; adıyla içe aktarılacak bir given
+
+% 1 1 0 141a9dee69dfcc6b15af5792a4486eeb
+
+@ 0 4 0 19ced9c9b45a274310839e2ea78b3e56
++       İçe aktarma olmadan iki belge, bir eşlemenin girdilerinin sırası ne olursa olsun, değerleri
++       eşitse eşittir ve `Bcd` olarak tutulan bir sayı, `Long` ya da `Double` olarak tutulan aynı
++       sayıya eşittir.
++   entry .representationalYamlEquality   gösterime göre `Yaml is Discernible`: bir sayı tutulduğu biçimiyle, bir eşlemenin girdileri sırasıyla

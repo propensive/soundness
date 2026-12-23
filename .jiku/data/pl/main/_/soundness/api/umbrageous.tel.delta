@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 0643501ef6c4bee0028b358548af3e21
++     _Umbrageous_ przenosi („cieniuje”) pakiety w czasie kompilacji. Mając odwzorowanie pakietu na
++     nowy prefiks, każdą deklarację tego pakietu i jego podpakietów kompiluje tak, jakby została
++     napisana pod tym prefiksem, dzięki czemu dwie wersje biblioteki albo biblioteka i jej kopia
++     dołączona do innej mogą żyć na jednej ścieżce klas bez kolizji ich klas. W odróżnieniu od
++     narzędzia cieniującego bajtkod działa na źródle w trakcie parsowania, więc nazwy po
++     cieniowaniu są tym, co widzą typer, TASTy i każda późniejsza faza.
+
+@ 0 4 0 145de1ec5377b20d11397ba2ec3d1d30
++     Biblioteka to jeden zbiór źródeł tylko dla JVM, `umbrageous.plugin`, zależny od kompilatora
++     Scali i od niczego z Soundness. Jest publikowana jako samodzielny artefakt, a nie w zestawie
++     Soundness, ponieważ jar dla `-Xplugin` musi deklarować dokładnie jedną wtyczkę. Jej dwie
++     klasy są eksportowane do modułu zbiorczego `soundness`, choć żaden program nie potrzebuje ich
++     w czasie wykonania.

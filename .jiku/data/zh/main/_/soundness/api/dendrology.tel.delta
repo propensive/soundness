@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 8 0 00868971a7e1333a1cae782cd8c65405
++       作用域中的 `Ranking` 决定分层：默认情况下，节点位于其最深依赖的下一层，因此所有不依赖任何节点的节点共处第一行；`import rankings.balancedRanking` 将每个有依赖者的节点下拉到其最浅依赖者的上一层，从而缩短从只为深处某个节点供数据的源节点出发的长边。
++       因此，给定图渲染出的各行取决于分层方式和交叉最小化，二者任一改变时，存储的预期结果都必须重新生成。
++       它与 `LaneDagDiagram` 一样，通过作用域中的 `LaneDagDiagram.Style` 渲染；作用域中有 `LaneDagDiagram.Style[Text]` 且节点为 `Showable` 时，它是 `Printable` 的，每个节点显示为 `● node`。

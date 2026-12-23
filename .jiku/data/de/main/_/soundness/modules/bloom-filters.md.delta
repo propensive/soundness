@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 193d60d7a57a274c1c750ff893ade1ce
++ Die *erwartete Größe* kann falsch sein. Ein Filter, der weit
++ mehr Elemente erhält, als er vorgesehen war, funktioniert weiter, aber seine Rate falsch positiver
++ Ergebnisse steigt über die angeforderte Rate. Die Rate ist ein Versprechen über einen
++ bestimmungsgemäß verwendeten Filter, keine Garantie, die gilt, wie auch immer der Filter befüllt
++ wird.

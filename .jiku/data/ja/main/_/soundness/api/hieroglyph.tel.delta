@@ -1,49 +1,60 @@
 jiku 2 language
 
-@ 2 1 0 0ac8782df9dc44440048060c3a01a370
-+   entry .Sanitizer   エンコーディングが表現できない文字を `Codepage` がどう扱うか
+@ 0 15 0 0fc1041cfc603e4601e0b06e7d34bb9e
++     - **表示幅**：`metrics` は、スコープにある `Measurable` の given を通じて `Char` や `Text` を測る。
++       given は `textMetrics` から選ぶ。`uniformMetric` はすべての文字を 1 桁と数え、
++       `eastAsianScriptsMetric` は全角の表意文字を 2 桁とし、
++       `wideCharacterWidthMetric` はさらに結合記号と制御文字を 0 桁とする。
++     - **Unicode のプロパティ**：`Char` に対する拡張メソッド `letter`、
++       `digit`、`whitespace`、`control`、`printable`、`majuscular`、
++       `minuscular`、`description`、`superscript`、`subscript`、
++       Unicode の名前で文字を指定する `ucs"…"` 補間子、そして `Unicode` の名前と東アジアの文字幅の表。
++     - **書記素クラスタ**：`GraphemeBreak.boundaries` は、
++       UAX #29 の規則に従って、ユーザーが知覚する一つの文字がどこで終わり次の文字がどこで始まるかを見つける。
++     - **正規化と照合**：`Normalization.decompose` はテキストの正準分解（NFD）を返し、
++       `CollationTable` は Unicode 照合アルゴリズム（UTS #10）でテキストを順序付け、
++       `tailor` で一般的なヨーロッパ言語向けの調整を行う。
++       これらは gossamer の `collations.unicodeCollation` と `Writing` の土台である。
++       規則のレベルには `hieroglyph.CollationLevel` として到達し、`soundness` のアンブレラはそれをエクスポートしない。
 
-% 3 1 0 081b061830352bba1bcea8fab4f50853
+@ 0 6 0 1580ba580ee188cf0a1064936fea363d
++     このライブラリは一つのソースセット `hieroglyph.core` であり、JVM と Scala Native 向けにコンパイルされる。
++     必要な Unicode のデータ（`UnicodeData.txt`、`EastAsianWidth.txt`、
++     `GraphemeBreakProperty.txt`、`emoji-data.txt`、`IndicConjunctBreak.txt`、
++     `allkeys.txt`、すべてバージョン 16.0.0）は、初めて使われるときにクラスパスの `/hieroglyph/` から読み込まれる。
++     JVM ではクラスパスにない表は unicode.org から取得されるが、
++     Scala Native では表をバイナリに埋め込まなければならず、ないものは初めて使われるときにパニックになる。
 
-@ 4 5 0 0805ce73b584cb8005c81d7dad97247c
-+         `TextSanitizer` のエンコード版である。
-+         コードページは、エンコードできない文字のたびに `#unmappable` を呼ぶ。それが戻れば、その文字の位置にエンコーディングの代替文字が書かれる。
-+         `#substitutes` が `true` であるインスタンスは決して呼ばれず、置き換えは JDK のエンコーダーに任される。これはデフォルトが取る高速な経路である。
+@ 0 6 0 13b857b1d2cbdd30072dd36d35f720c7
++     `CollationLevel` を除くすべてが `soundness` のアンブレラにエクスポートされ、
++     五つの選択パッケージ `charsets`、`codepages`、`textSanitizers`、
++     `textMetrics`、`communication` は、アンブレラ自身の同名のパッケージと統合される。
++     `import soundness.*` は given をインポートしないので、プログラムは必要なエンコーディング、サニタイザー、メトリックを名指しする。
++     `import codepages.utf8Codepage`、`import textSanitizers.strictSanitizer`、
++     `import textMetrics.uniformMetric` のようにである。
 
-% 9 1 0 1697c9e2ae6ea4f9089e1a04a5af56c9
+@ 0 2 0 13b2ce6398bfa3db18b16f08b0ef1c4b
++       エンコーディングはテキストとしては名前で描画され（`.textualizable`）、
++       メッセージとしても同じように描画される（`.communicable`）。
 
-@ 10 3 0 13ee075480a4923000618ae66aa1ca17
-+     entry .substitute   デフォルト。黙って置き換える
-+     entry #substitutes   `#unmappable` を呼ばずに、エンコードできない文字を置き換えるかどうか
-+     entry #unmappable   エンコードできない文字とエンコーディングを引数に、文字ごとに呼ばれる
+@ 0 4 0 084182a96989dba918d7df86687b55d4
++       既定ではどのメトリックもスコープにない。
++       選択はコストの選択でもあるので、`textMetrics` パッケージから一つを名前でインポートする。
++       `uniformMetric` のもとでは、テキストの幅はその長さであり、表は参照されない。
++       `eastAsianScriptsMetric` や `wideCharacterWidthMetric` のもとでは、すべての文字が引かれて合計される。
 
-@ 0 6 0 1705e0c4415a78321bba27f26afcdf28
-+       エンコーディングが表現できない文字は、デフォルトでは（エンコーディングの代替文字、ASCII では `?` で）置き換えられる。
-+       `encodingSanitizers.strictEncodingSanitizer` のもとでは、代わりに `Codepage.Error` を発生させる。どちらになるかは、コードページが召喚される場所のスコープにある `Encoding.Sanitizer` が決める。
-+       ストリームのエンコードは逐次的で、文字をバッファーに溜めて段階的に処理するので、二つのチャンクにまたがって分かれたサロゲートペアは一つのアストラル文字としてエンコードされる。チャンクを一つずつエンコードすれば、それは壊れてしまう。
+@ 0 4 0 1a85f4842345ac710f6eb86698f3a3f1
++     この補間子は `$` による置換を取らない。名前はコンパイル時に検査されるので、リテラルでなければならない。
++     コンパイル時の検査はコンパイラの JVM を参照するので、そこにはあって実行時にはないエンコーディングは、エンコーディングの `charset` が初めて解決されるときに失敗する。
 
-@ 0 20 0 0d231fc6d48da00709a7539bd1678da5
-+         エラー `↯/s.35.1`：_character `char` cannot be encoded with the encoding `encoding`_。
-+         エンコーディングのレパートリー外の文字のためのエラー型である。
-+         `Codepage#encoded` は `encodingSanitizers.strictEncodingSanitizer` のもとでこれを発生させる。デフォルトでは、対応付けられない文字は `String#getBytes` がそうするように置き換えられる。
-+     entry #char   エンコードできなかった文字
-+     entry #encoding   それをエンコードできなかったエンコーディング
-+   entry #encoding   このコードページがエンコードに使うエンコーディング。エンコードできることが分かっている
-+       型は `Encoding { type CanEncode = true }` である。
-+   entry #sanitizer   エンコードできない文字のたびに参照される `Encoding.Sanitizer`
-+   entry #sanitized   別の `Encoding.Sanitizer` のもとでの同じコードページ
-+   entry #Self   このコードページが消費するもの：`Text`
-+   entry #Form   このコードページが生成するもの：`Data`
-+   entry #encoded   テキストのバイト、またはテキストのストリームから得るバイトのストリーム
-+       `encoded(text)` は、解決済みの文字セットで `String#getBytes` を使い、`Text` 全体を一つの `Data` としてエンコードする。
-+       `encoded(stream)` は `Chain[Text]` を取って `Chain[Data]` を返し、バッファー一杯分ずつエンコードする。半分ずつが異なるチャンクに入ったサロゲートペアは持ち越されてまとめてエンコードされ、状態を持つエンコーディングは最後に一度フラッシュされ、空のチャンクは出力から除かれる。
-+       不正な入力や対応付けられない入力は置き換えられるか、コードページの `Encoding.Sanitizer` に報告される。厳格な `Encoding.Sanitizer` は、それを `Codepage.Error` として発生させる。
+@ 0 4 0 01d72dbdef6b6ed003d748c4251682e7
++       ほとんどのプログラムは、
++       `.root` で `Text` をソートする gossamer の `collations.unicodeCollation` を通じてこの表に出会う。
++       `.root` の読み込みは最初の使用時にクラスパスから `allkeys.txt`（`/hieroglyph/allkeys.txt`、
++       それがなければ JVM では unicode.org）をパースするので少し時間がかかるが、その後は表が共有される。
 
-@ 0 1 0 1ba2a3251b47a1a2067d2b96d40a69bd
-+ entry .encodingSanitizers   エンコードできない文字についてのポリシー。それぞれ名前でインポートする `Encoding.Sanitizer` の given
-
-@ 0 4 0 0dedfe2103f394711b1d65ef4f0c0fcc
-+       `Codepage` は、エンコーディングが表現できない文字のたびに、召喚された場所のスコープにある `Encoding.Sanitizer` を参照する。
-+       `TextSanitizer` と違って、これは常に利用できる。`Encoding.Sanitizer` のコンパニオンにあるデフォルトは黙って代替文字に置き換えるので、ここからインポートする必要があるのは厳格にしたいときだけである。
-
-% 0 1 0 0b9491a8a51a26591eada53a293c3d1a
+@ 0 4 0 0fd530d7bac1cf2116682a641fbd96fb
++       `CollationRule(base, target, level)`：調整された表では、
++       `target` は `base` の直後にソートされ、その違いは `level` で数えられる。
++       ポーランド語の `ó` が `o` と別の文字であるように、異なる文字には `Primary`、アクセントには `Secondary`、
++       大文字小文字の変種には `Tertiary` を使う。規則は `CollationTable#tailor` によって順に適用される。

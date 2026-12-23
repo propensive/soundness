@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 055f937758472af016474a2069da30d2
++ Makro dopasowuje do wzorca `Literal(DoubleConstant(_))`; niczego innego (zmiennej, wywołania
++ metody, literału całkowitego) nie można zbadać w czasie kompilacji.

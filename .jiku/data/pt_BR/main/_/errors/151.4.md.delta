@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 02d4ffeec48f4f99071a13d83c9dd265
++ Lançado em tempo de compilação pela macro `simd` do Phalanx quando os elementos das coleções
++ de um laço são de um tipo sem instruções vetoriais, não são todos de um único tipo, ou recebem
++ uma operação que seu tipo não tem.

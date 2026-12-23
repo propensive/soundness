@@ -1,79 +1,61 @@
 jiku 2 language
 
-@ 0 6 0 0ed38b21796918151494a6a38b6de3b2
-+       estrangeiro do recetor; o resultado é um `Foreign` do tipo declarado do membro, com `Origin`
-+       e `Locus` mantidos. Um campo e um método sem parâmetros podem ambos ser selecionados sem
-+       argumentos — uma função WIT nulária como `` `get-random-u64` `` é selecionada e depois recebe
-+       `call`, sem lista de argumentos vazia —, mas um método com parâmetros deve ser aplicado:
-+       _xenophile: greet is a method of Play and must be called with arguments_. Um nome
-+       desconhecido é _xenophile: the foreign type Play has no member nonexistent_.
+@ 0 1 0 0aa2da049f08346c1e99bf1dc0af131d
++       fiel sem `BigInt` e não são fornecidos. `Int` e `Double` atravessam como eles próprios, e um
 
-@ 0 6 0 12bedf75ee3a2ca319f671f2e41dc80d
-+       `FrozenArray` do WebIDL, `Array` e `ReadonlyArray` do TypeScript, `list` do WIT —
-+       aplicado a um tipo de elemento, e o resultado é um `Foreign` desse tipo de elemento. O
-+       índice é um `Int` ou um `Ordinal`, de modo que `tags(Prim)` é o primeiro. Qualquer outro
-+       recetor é _xenophile: this foreign type is not an indexable array type_. Um array também
-+       tem um `length`, onde o seu `Dialect#length` diz que tipo é esse, e nenhum outro membro:
-+       selecionar um é _a foreign sequence has a length, and is indexed, but has no member …_.
+@ 0 6 0 066d399510e5a3ef02ce8c0100e57b59
++         Cada passo da navegação é emitido, e cada argumento de um método
++         atravessa pelo seu codec `Encodable in Js`, ou é ele próprio uma
++         navegação. Não é para uso direto: `call` o alcança pelo nome.
++     refer xenophile.Js
++     refer xenophile.call
++     entry .materialize   emite a chamada `js.Dynamic` para um método JavaScript navegado
 
-@ 0 2 0 1a8eef095fe37d460173a6b40bd670b9
-+       imediato. O membro precisa de ser um atributo que as definições não tornam só de leitura, e o
-+       valor é verificado contra o seu tipo, como um argumento.
+@ 0 8 0 1e26ae050ae29be00ac125e9cbb9f664
++         O tipo de resultado pedido conduz a descodificação, recursivamente pelo resultado WIT: um
++         `result<…>` é verificado e o seu `err` lançado como `Wasm.Error`; uma `option<T>` torna-se
++         um `Optional`; um resource pedido como `Wasm.Handle of "name"` é embrulhado; um `tuple<…>`
++         ou um record pedido como uma tupla Scala é descodificado elemento a elemento; uma `list<T>`
++         pedida como uma `List[T]`, da mesma forma; uma variante pedida como `Wasm.Case of "name"` dá
++         o nome do caso; uma função `unit` pedida como `Unit` não descodifica nada; e uma folha usa o
++         `Decodable in Wasm` do tipo. Pedir `Unit` de qualquer coisa que não seja um `result` ou uma
++         função void dá _xenophile: `invoke[Unit]` requires a WIT `result<…>` or void function_.
 
-@ 0 2 0 01f12e544d4a1c97059ffdca5f3a6b0b
-+       O tipo precisa de ser uma das alternativas do tipo do recetor, ou um que herde de uma
-+       delas. Nada verifica que o valor é desse tipo quando o programa corre.
+@ 0 31 0 018b37b4a395fc6005ef3bf20c964af0
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .parse   sempre vazio: este dialeto nunca analisa um recurso de texto
++         O contrato de `Dialect` exige-o; uma definição Kotlin vive em classfiles, de modo que
++         `parse` devolve um `Map` vazio e `#resolve` faz o trabalho.
++     entry .resolves   `true`: o dialeto responde a `resolve` sob demanda, por nome de tipo
++     entry .resolve   os membros de uma classe Kotlin ou Java pelo seu nome totalmente qualificado, ou `Unset` se nenhuma puder ser carregada
++         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` é um `Map` de nome de membro para
++         `Prototype` (a primeira declaração vence onde um nome é sobrecarregado), ou `Unset` quando
++         nenhuma classe com esse nome está no classpath de compilação.
++     entry .JvmMember   a identidade de um membro no nível da JVM: proprietário, nome, descritor, categoria e valores predefinidos
++       detail
++           A entrada da tabela auxiliar a partir da qual os materializadores emitem. Ela regista a
++           classe declarante (`#owner`, que para uma facade multificheiro é a classe parcial), o
++           `#jvmName` e o `#descriptor` da JVM, se o membro é `#static`, uma `#property`, alcançado
++           diretamente como um `#field`, a sua `#arity`, quais parâmetros declaram `#defaults`, os
++           nomes dos parâmetros (`#parameters`, para argumentos nomeados) e se ele é `#vararg`. Os
++           membros de uma value class carregam nomes mutilados que contêm `-`, que é como a facade
++           os reconhece e os rejeita.
++       entry #owner   o nome da classe declarante
++       entry #jvmName   o nome do membro no classfile
++       entry #descriptor   o descritor JVM do membro, `(Ljava/lang/String;)Z`
++       entry #static   se o membro é estático (uma função de nível superior ou `@JvmStatic`)
++       entry #property   se o membro é uma propriedade, e não uma função
++       entry #field   se a propriedade é lida diretamente como um campo (`const`, `@JvmField`)
++       entry #arity   o número de parâmetros declarados
++       entry #defaults   para cada parâmetro, se ele declara um valor predefinido
++       entry #parameters   os nomes dos parâmetros declarados, em ordem
++       entry #vararg   se o último parâmetro é um `vararg`
++
++   entry .Invoke   o materializador que transforma uma navegação `Foreign` de Kotlin numa chamada direta na JVM
 
-@ 0 1 0 15d325f3fc403065187d4bf4d79363b1
-+   entry #or   um valor que pode estar ausente, ou outro no seu lugar
+% 0 14 0 1b630ffcacdadef90f14c580e4d3ad9b
 
-@ 0 1 0 12d57aeeba4652401e96797953006d7c
-+       é feito quando ele está ausente. Um recetor que nunca está ausente é um erro de compilação.
-
-@ 0 1 0 089666f6da3428fb0104e1cd4fa109f8
-+       própria promise, ou leia o valor com `call` e escolha numa condicional.
-
-@ 0 1 0 16faa7258cc860b116505fe17dfeebed
-+       O parâmetro da função é escrito com o seu tipo, o tipo estrangeiro do valor quando ele
-
-@ 0 1 0 03f32198d8c1527f053ea277ad0d85b2
-+       O `then` do JavaScript: onde a função produz, ela própria, uma promise, o resultado é uma
-
-@ 0 2 0 01545cfbd9749b8815c0621bd229399b
-+   entry #recover   uma promise do valor com que uma promise se resolve, ou do que uma função faz da sua falha
-+       Onde a função produz, ela própria, uma promise, o resultado é
-
-@ 0 7 0 183ee0eaf043112912ddf1e105219a5a
-+   entry #parse   as definições numa fonte, como um mapa do nome do tipo para os protótipos dos membros
-+   entry #length   o tipo estrangeiro como o qual o `length` de um array é lido, ou `Unset` se os seus arrays não têm nenhum para ler
-+       `"u32"` no WebIDL e `"number"` no TypeScript; `Unset`, a menos que um dialeto o sobrescreva.
-+   entry #resolves   se este dialeto responde a `resolve` por tipo, em vez de analisar um ficheiro
-+       `false` por predefinição. Um dialeto cujas definições vivem em artefatos compilados no
-+       classpath — `Kotlin.Dialect`, que lê `@Metadata` de classfiles — devolve `true`, não precisa
-+       de `Interface` (não há `Locus`) e não regista nenhum `Locus` nos tipos que produz.
-
-@ 0 1 0 04d621a8dda5189e11c5c2e20d45003b
-+     `call[Text]()`, ou `call[Unit]()` para uma chamada feita apenas pelo seu efeito.
-
-% 0 1 0 1c406d22645af05c05c728a27c1491dd
-
-@ 0 6 0 0c0a884473f94ded1adb1b4994fb9563
-+   entry .intEncodable   `Int` cruza como ele próprio
-+   entry .intDecodable   um `Int` lido como ele próprio
-+   entry .doubleEncodable   `Double` cruza como ele próprio
-+   entry .doubleDecodable   um `Double` lido como ele próprio
-+   entry .boolEncodable   `Boolean` cruza como ele próprio
-+   entry .boolDecodable   um `Boolean` lido como ele próprio
-
-@ 0 1 0 1ccf8e5954be9eb4038c615d75c7e91b
-+   entry .unitDecodable   um `Unit` lido de qualquer coisa: o resultado de uma chamada feita pelo seu efeito
-
-@ 0 1 0 0f82a400ba11c9740edf59e8f190b8d3
-+   entry .optionalEncodable   um `Optional` cruza como o seu valor, ou como `null` onde ele é `Unset`
-
-@ 0 1 0 10708f28ffe0593e09eb6c024e6d2796
-+   entry .urlEncodable   um endereço cruza como o seu texto
-
-@ 1 2 0 08592307cff2b37919ad90a1fb2f7013
-+   entry .boolEncodable   `Boolean` cruza como ele próprio
-+   entry .boolDecodable   um `Boolean` lido como ele próprio
+@ 0 2 0 1d1dfdf493b7931303f48e01420e510f
++       resource. Cada aplicação é verificada contra a declaração por `Wit.Dialect`, a `#Grammar`, e
++       `call` materializa-a pelo backend Wasm nomeado por `#Emission` (`xenophile.Wasm.Invoke`, no

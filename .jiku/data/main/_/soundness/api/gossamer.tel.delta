@@ -1,5 +1,24 @@
 jiku 2 release
 
+@ 0 1 0 0e8ec85ca14722e6055e18c39c052612
++     each. A character outside ASCII is a compile error (`↯/s.42.2`, _`é` is not a valid ASCII
+
+@ 0 1 0 02f4412b9590324e1da9c9c1a54f6a94
++     `t"key=value".punch(Quat)` is `(t"key", t"value")`: everything before the ordinal, and
+
+@ 0 2 0 0ae633f552d535421a661a3b788596d5
++     text under the `Proximity by Double` measure in scope, which must be a distance such as
++     `proximities.normalizedLevenshteinProximity`, with ties going to the earlier case. A
+
+@ 4 0 0 138d01285a77ad770bafea0982a2ee2e
++       import soundness.collationComparable
+
+@ 3 0 0 18a5cc87e519fcf113869db63db84456
++               import soundness.collationComparable
+
+@ 3 0 0 0ed5e491ffd8cc3212c246bb3b1b1633
++               import soundness.collationComparable
+
 @ 2 0 0 09f820369b147e53195ddb3cc65b742c
 +   entry .Builder   the `Builder` for `Writing`
 +     detail
@@ -10,6 +29,9 @@ jiku 2 release
 +
 
 @ 0 7 0 1c3eab150dd892971f53ab0ac263112c
+
+@ 0 1 0 1baaa209bf9ce6541a1028bb6dc6a422
++       A lexicon may map each term to a value (`Lexicon(Map(t"colour" -> Color.Blue))`),
 
 @ 1 0 0 1c1dca75ffc518fa14673d1b8ed5c1fb
 +       entry .Builder   the `Builder` for `Ascii`, accumulating bytes

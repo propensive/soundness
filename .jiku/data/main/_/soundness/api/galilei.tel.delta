@@ -1,8 +1,51 @@
 jiku 2 release
 
+@ 0 1 0 0a384493b2fff2b414553829afe2cda8
++     All but `AccessRegister`, `javaPath` and `javaFile` is exported to `soundness`; the `filesystemOptions`,
+
+@ 0 1 0 042c11ddb51bb80110ab98374b3a5ef0
++       POSIX-only operation, `hardLinks()`, is available on any
+
 @ 1 0 0 10ef8faa1f6b7d3b0a20b871ca9aa655
 +   entry .C   the drive `C:\`, as `Drive('C')`
 +       The usual system drive, so that `Drive.C / "Windows"` reads as a Windows path.
 +   entry .D   the drive `D:\`, as `Drive('D')`
 
 @ 0 3 0 04371ee9043b3c8d0f4cffb4ff68f521
+
+@ 0 2 0 16dadec5fa81f0e81be45cf0e846beb5
++       filesystem, an archive, a test double — implements this trait; `mapping`, `sharing` and
++       `holding` were added most recently.
+
+@ 0 2 0 120425ff8389cc651502a32df5c40d14
++       afterwards. No whole-file mapping is taken, and files beyond 2 GiB are addressable.
++       A read overlapping the end of the file
+
+@ 0 3 0 00d89acdb44800d91f56e9cdaf4f70ea
++ entry .executable   `path.executable()` and `path.executable = true`: the entry's execute permission
++     An extension on any `Path on <platform>`, returning a `FilesystemAttribute.Executable`. Where
++     the host has no execute bit (Windows), it says whether the file can be run, and setting it does nothing.
+
+@ 0 1 0 140cc0f683deed5b12e4badf18124ee9
++       `IsNotDirectory` otherwise) and enrolls the scope in the `AccessRegister`: any number of
+
+@ 0 1 0 13f887bb131c8cf603cdebe06281a9c4
++   entry .Executable   the execute flag of a path on any platform
+
+@ 0 1 0 0e49315c26d5f77a0805d9c9f299030a
++       `O_EXCL` governs exclusive *creation*): instead it enrolls the open in the
+
+@ 0 1 0 1e52bfbb1fcd6b391f3c6920486b16c2
++       exactly that range and enrolls the range in the `AccessRegister`, where it conflicts
+
+@ 0 1 0 0630e39a45e383051eae51d5f5657a05
++       growth with `ram.grow(size)`; both go through a mapped `MemorySegment`, so the OS pages
+
+@ 0 2 0 1cffd08ffccb7ef902b302b60b825fae
++       with `Long`, so a file of any size can be mapped; `path.expanse`
++       is the platform-neutral alternative for reads. Writes are flushed when the
+
+@ 0 1 0 1c8b06c42dabc23015a9103111cda6c7
+
+@ 0 1 0 13e04bb4431e17dd027b66c8d74397fe
++         are honored; a missing `Size` or a non-positive one is

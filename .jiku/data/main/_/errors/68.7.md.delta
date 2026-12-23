@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1cd0452aa829907c177687c5ae83e7c4
++ # `↯/s.68.7` — Name fails rule validation at compiletime
+
+@ 0 1 0 1b06d641f80fa7891689d0aafa8dacfe
++ Raised at compiletime by Nomenclature's `parse` macro when a

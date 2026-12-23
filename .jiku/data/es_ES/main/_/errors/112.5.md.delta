@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 5 0 1942bed704d0007f195864c22d4baf39
++ Los mensajes SSE se entraman como líneas `field: value`, con `field` restringido a `event`, `data`,
++ `id` o `retry`. La clase `Sse.Source` impone además una capacidad del búfer de repetición. Cuando se
++ incumple cualquiera de estas expectativas, se lanza este error. El constructor toma un
++ `reason: Reason`; el mensaje que se muestra es `the
+
+@ 0 3 0 037dae37565def120455e2f51d023b7a
++ El rango de repetición pedido a `Sse.Source.stream(start)` era mayor que la capacidad del búfer
++ circular de la fuente, así que los eventos más antiguos se han sobrescrito.

@@ -1,15 +1,19 @@
 jiku 2 language
 
-@ 0 7 0 044ce04b175bcd4b06780cad90327e0d
-+     - `aviation.core`——以上所有内容，面向 JVM、Scala.js 和 Scala Native。`Clock.current` 和
-+       `MonotonicClock.current` 这两个 given 读取 `System.currentTimeMillis` 和
-+       `System.nanoTime`；时区规则来自其资源中所含的那个 IANA 数据库发行版，
-+       由 `Tzdb` 读取，而不是来自平台。
-+     - `aviation.wasi`——`clocks.wasiClock` 和 `clocks.wasiMonotonicClock`，它们通过
-+       `wasiApis.wasiClockApi` 读取 WebAssembly 组件的 `wasi:clocks` 接口，
-+       用于编译到 Wasm 目标的代码。
+@ 0 7 0 15376fd94badd1fb1ee1bc73b09ae8fd
++     日期写作 `year-Mon-day`：`2024 - Jan` 是一个 `Monthstamp`（通过 `Month.monthOfYear`），而 `Monthstamp - 15` 是 `Date`，由 `monthstampSubtraction` 运算符在编译时根据作用域中的 `RomanCalendar` 进行验证——作用域中没有时则使用格里高利历。
++     由运行时计算的值构建的日期要在 `Tactic[Moment.Error]` 下经由历法的 `jdn`（或 `Date(year, month, day)`）构建，而 `ts"…"` 插值器检查 ISO 8601 或 RFC 1123 字面量，根据其精度给出 `Year`、`Monthstamp`、`Date`、`Timestamp` 或 `Moment`。
 
-@ 0 7 0 04d2f78e49e3eaea10ada1ea042059eb
+@ 0 4 0 1ef9156a95713cee12f955af8450df33
++     几乎所有内容都导出到 `soundness` 总括包，这里的每个选择包都与总括包自身的同名包合并，因此通常的开头是 `import soundness.*` 后接 `import calendars.gregorianCalendar`。
++     `Vernacular`、`TimeUnit`、`Enumerated`、`MonthRadix` 和标记 `Second` 没有导出。
+
+@ 0 9 0 070e3603815753b31f0ce464db16eacb
++     字面量日期写作 `2024-Jan-15`，并在代码编译时得到检查：该月份必须有这一天，依据作用域中的 `RomanCalendar`，没有时则依据格里高利历，因此 `2012-Feb-30` 和 `2011-Feb-29` 是编译错误，而 `2012-Feb-29` 不是。
++     操作数必须是字面量（或者对于历法，是 `calendars.gregorianCalendar`、`julianCalendar`、`papalCutover` 或 `britishCutover` 之一，可以通过局部别名）：运行时计算的年或日会以指明它的消息中止展开，这样的日期改用 `Date(year, month, day)` 构建，当该日期在作用域中的 `Calendar` 里不存在时，它会在 `Tactic[Moment.Error]` 下抛出 `Moment.Error`。
++     `Date.julianDay(n)` 直接由儒略日数构造日期，不作检查。
+
+@ 0 7 0 091671cea81f102211023af7fc144b31
 + entry .tz   `tz"…"` 插值器：一个 `Timezone`，在代码编译时对照数据库检查
 +     `tz"Europe/London"` 是一个 `Timezone`，编译器已确认其名称是 tz 数据库中的时区，
 +     因此拼错的时区是编译错误：_`Europe/Lundon` is not a valid timezone identifier_。
@@ -18,273 +22,101 @@ jiku 2 language
 +     该插值器不接受 `$` 替换；只在运行时才知道的名称用
 +     `Timezone(name)` 或 `text.as[Timezone]`，会抛出 `Timezone.Error`。
 
-@ 0 7 0 06b03a2f0aafbd160315dc4f3e3e0776
-+     日期对照格里高利历验证（`ts"2024-02-30"` 是编译错误：
-+     _2024-2-30 is not a valid date in the Gregorian calendar_），时间对照时钟验证
-+     （`25:00` 会失败），时区按相对 UT 的偏移量验证。小数秒保留到纳秒，
-+     可以用空格代替 `T`，而闰秒 `23:59:60` 只在带时区时才被接受
-+     （它只相对于 UTC 存在），得到一个 `leap` 为 `Leap.Inserted` 的 `Moment`。
-+     RFC 1123 字面量总是得到 GMT 中的 `Moment`。
-+     该字面量不接受 `$` 替换。
+@ 0 7 0 1f789617d4fc224f1f75fc4aa4b447b8
++ entry .dur   `dur"…"` 插值器：作为 `Timespan` 的 ISO 8601 时长，在代码编译时得到检查
++     `dur"P1Y2M3DT4H5M6S"` 是一年两个月三天四小时五分钟六秒的 `Timespan`，在代码编译时解析：`P` 后接 `nY`、`nM`、`nW`、`nD` 中的任意项，`T` 之后接 `nH`、`nM`、`nS` 中的任意项（秒可以带小数），至少要有一个分量。
++     `T` 之前的 `M` 是月，之后的是分钟。
++     不是时长的文本是编译错误，而 `t"P1Y".as[Timespan]` 在运行时进行同样的解析，抛出 `Timespan.Error`。
 
-% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+@ 0 10 0 0e0a4b3735187a150d54b935dd292fbc
++       一个 `Clockface.Format`：小时是否采用十二小时制，是否显示秒，以及时间后面跟着什么（对于十二小时制是上下午标记，
++       这需要作用域内有一个来自 `timeMeridiems` 的 `Meridiem is Showable`）。
++       组合时间渲染的四个部分之一；按名称导入，或由 `timeFormats` 的 given 打包提供。
++   entry .twelveHourClock   小时 1 到 12，一个空格和上下午标记，不带秒
++   entry .twelveHourSecondsClock   小时 1 到 12 和上下午标记；声明为显示秒
++       按其声明，它同样不显示秒：它的 `seconds` 是 `false`，与 `twelveHourClock` 相同。
++   entry .twentyFourHourClock   小时 0 到 23，无上下午标记，不带秒
++   entry .twentyFourHourSecondsClock   小时 0 到 23，无上下午标记，带秒
 
-@ 0 41 0 04da93e7610dab4b00097474bf020baf
-+           一个只有一个方法 `#round(year)` 的方针，给出 `(Feb - 29)(year)`
-+           不存在时使用的日期。三个标准方针位于 `nonexistentLeapDays` 中，
-+           没有默认值。
-+       entry #round   在没有 2 月 29 日的年份中代替它的日期
-+     entry .apply   `Anniversary(month, day)`：由各部分构造纪念日
-+     entry .inspectable   ISO 8601 的无年份日期 `--03-14`，不需要上下文
-+     entry .showable   `14 March` 或 `March 14`，取决于作用域中的 `Date.Endianness`、`Months` 和 `Date.Separation`
-+   entry .day   `Anniversary` 的日
-+   entry .month   `Anniversary` 的月
-+   entry .apply   `year()`、`day()` 和 `days()` 读取数字；`anniversary(year)` 是该年的对应日期
-+       四个同名的扩展方法：在 `Year` 和 `Day` 上（目标名称为 `yearValue` 和
-+       `dayValue`），给出底层的 `Int`；在 `WorkingDays` 上，给出计数；在 `Anniversary` 上，
-+       通过作用域中的 `RomanCalendar` 和 `Anniversary.NonexistentLeapDay`，
-+       给出给定年份中的日期。
-+   entry .tzInterpolator   `tz"…"` 背后的宏：一个名称为 tz 数据库所有的 `Timezone`
-+       拒绝带替换的字面量，也拒绝既不是偏移量、也不在编译器自己那份数据库副本中的名称，
-+       报告 _`name` is not a valid timezone identifier_。
-+       它的展开构造它所找到的 `Tzdb.Zone`。
-+   entry .tsInterpolator   `ts"…"` 背后的宏：按字面量的精度给出年份、月份、日期、时间戳或时刻
-+       解析规范的 ISO 8601（四位年份，然后是可选的月、日、时间、小数部分和时区）
-+       或 RFC 1123，按公历校验日期、按时钟校验时间，
-+       并拼接出类型与精度相符的值；闰秒 `:60` 被拼接为
-+       `:59` 处的 `Moment`，带 `leap = Leap.Inserted`。
-+   entry .durInterpolator   `dur"…"` 背后的宏：把 ISO 8601 时长表示为 `Timespan`
-+   entry .recInterpolator   `rec"…"` 背后的宏：把 ISO 8601 重复区间表示为 `Recurrence`
-+       在 `/` 处把字面量拆分为重复次数、起点（按 `ts"…"` 解析）和周期
-+       （按 `dur"…"` 解析），在出错的片段下划线，并拼接出一个 `Recurrence`，
-+       其起点类型取决于字面量的精度。
-+   entry .parseDuration   `dur"…"` 和 `Timespan` 的解码器共用的 ISO 8601 时长解析器
-+       `P[nY][nM][nW][nD][T[nH][nM][nS]]`，至少有一个分量，
-+       结果为由年、月、周、日、时、分和（带小数的）秒组成的元组，或一条消息。
-+   entry .monthstampMinus   `2024-Jan-15` 背后的宏：在代码编译时校验的日期
-+       沿内联的操作数追溯到它们的字面量，把作用域中的 `RomanCalendar`
-+       识别为标准日历之一（必要时经由局部别名），校验日期并拼接 `Date.julianDay(n)`。
-+       非字面量的年、月或日，或者无法识别的日历，
-+       会以一条说明原因并指向该日历 `jdn` 的消息中止。
-+   entry .validTime   `7.25.am` 和 `7.25.pm` 背后的宏：由字面量构造 `Clockface`
-+       要求分钟恰好两位、分钟小于 60、小时至多为 12，每一项都有各自的错误；
-+       对 `pm` 加十二小时（对 `12.xx.am` 也加，对 `12.xx.pm` 不加，
-+       使正午和午夜的结果正确）。
-+   entry .englishOrdinal   `1st`、`2nd`、`3rd`、`4th`、`11th`、`21st`：英语 `Vernacular` 使用的后缀
+@ 0 36 0 1fa2f69564b5a4e70fa34b118df6ace5
++           `#separatorChar()` 是分隔符，`#separator` 是作为值的同一分隔符；`dateSeparators` 包提供 `/`、`-`、`.` 和空格。
++       entry #separatorChar   分隔符，作为文本
++       entry #separator   分隔符，作为文本：`#separatorChar()`
++   entry .Difference   `timestamp - timestamp` 的类型：由日、时、分、秒组成的 `Timespan`
++   entry .Monthstamp   别名 `Timestamp in Month`：月精度的时间戳；参见 `aviation.Monthstamp`
++       只有这个类型位于这里，与 `Date` 并列，使它的 given（`Timestamp.monthShowable`、`monthstampSubtractable`、`monthstampSubtraction`、`monthstampAddable` 和 `monthstampTimespanSubtractable`）处于底层 `Timestamp` 的隐式作用域中；`aviation` 包中的 `Monthstamp` 对象容纳工厂方法和编译时的 `-` 运算符。
++   entry .date   时间戳的日期，去掉一天中的时间
++   entry .time   时间戳在一天中的时间，作为 `Clockface`
++   entry .jdn   时间戳日期的儒略日数
++   entry .year   作用域中 `Calendar` 下时间戳的年份；对 `Monthstamp` 则不需要日历，按公历
++       该名称的两个扩展方法：在 `Timestamp`（因而也在 `Date`）上，为作用域中的 `Calendar` 给出 `calendar.annual(date)`；在 `Monthstamp` 上，给出公历年份，不需要日历，因为月戳带有公历 `Month` 的标记。
++   entry .month   作用域中 `Calendar` 下时间戳的月份；对 `Monthstamp` 则为公历 `Month`
++       同 `.year`：在 `Timestamp` 上为 `calendar.mensual(date)`，在 `Monthstamp` 上为公历月份，不需要日历。
++   entry .day   作用域中 `Calendar` 下时间戳在月份中的日
++   entry .weekday   时间戳日期的星期几，由其儒略日数得出
++   entry .weekend   按作用域中的 `Hebdomad`，时间戳的日期是否为周末
++   entry .anniversary   时间戳的公历月和日，作为 `Anniversary`
++   entry .monthstamp   时间戳的月份，作为 `Monthstamp`，按作用域中的 `RomanCalendar`
++   entry .yearDay   作用域中 `Calendar` 下一年中的第几天，从 1 开始
++   entry .hour   时间戳时间的小时
++   entry .minute   时间戳时间的分钟
++   entry .second   时间戳时间的秒
++   entry .in   `timestamp.in(timezone)`：把时间戳表示为某个时区中的 `Moment`
++   entry .stdlib   把时间戳表示为 `java.time.LocalDateTime`，按作用域中的 `RomanCalendar`
++   entry .instant   `timestamp.instant`：经由 `Moment`，落到作用域中的 `Timezone` 上
++       需要一个 `Timezone`、一个 `RomanCalendar` 和一个 `GapPolicy`，使裸时间戳遵循与时刻相同的间隙方针；没有重叠选择器时，它落在较早的偏移量上，即 `Occurrence.First`。
 
-@ 0 13 0 08012f82e86ce99a0446fe7636459ac4
-+           错误 `↯/s.73.5`：_`text` is not a recognized duration_。
-+           负数、单词、未知单位或空文本。
-+       entry #text   不是时长的文本
-+   entry .long   瞬时的刻度计数
-+   entry .over   `instant.over[Tai]`：经由 TAI，另一条时间线上的同一瞬时
-+       两条时间线都需要 `Chronometry`，因此 `Monotonic` 瞬时无法转换。
-+   entry .~   `start ~ finish`：瞬时构成的半开 `Period`
-+   entry .in   `instant.in(timezone)`：把瞬时表示为某个时区中的 `Moment`
-+       需要一个 `RomanCalendar` 和时间线的 `Chronometry`。
-+       日期按外推公历取得，处于回拨重叠较晚一侧的时刻被标记为
-+       `Occurrence.Second`，使它落回到这个瞬时。
-+   entry .timestamp   `instant.timestamp`：把瞬时表示为作用域中 `Timezone` 里的无时区 `Timestamp`
-+   entry .from   `duration.from(instant)`：从某个瞬时开始、持续该时长的 `Period`
+@ 0 10 0 0512303ec2e2b7f3186e8734cae15ae1
++       有两种情况会使挂钟时间读数产生歧义，`Moment` 为每一种都带有一个字段。
++       时钟回拨时，有一个小时会重复，`#occurrence` 说明该读数是这个小时的 `Occurrence.First`（较早的偏移量，默认值）还是 `Occurrence.Second`；
++       对于处于重叠中的瞬时，`Instant#in` 会正确设置它。
++       插入的闰秒使某一分钟长达六十一秒时，读数 `23:59:60` 的 `#leap` 为 `Leap.Inserted`，它被存储为 `:59`，并落到下一秒上。
++       从未发生过的读数——处于春季时钟跳过的那一小时中的读数——不是时刻的字段，而是一个上下文 `GapPolicy`：`GapPolicy.pushForward` 是默认值，
++       `gapPolicies.pushBackwardGapPolicy` 采用新的偏移量，
++       `gapPolicies.rejectGapPolicy` 以原因 `Gap` 抛出 `Moment.Error`。
 
-% 1 1 0 05c388311963996a11e04c2b792d6a82
+@ 0 11 0 0e301b2bca19879000b50bac706363dc
++   entry .apply   `Monthstamp(year, month)`：月份的第一天，作为月精度的戳
++       计算该月第一天的公历儒略日数；`2024 - Jan` 运算符经由 `Month.monthOfYear` 到达这里。
++   entry .MonthstampSubtraction   把 `monthstamp - day` 变成 `Date` 的内联 `-`，在编译时检查
++       通常不必指名：`monthstampSubtraction` given 提供它。
++       它的 `op` 是一个宏：当年、月、日都是字面量且作用域中的 `RomanCalendar` 是已知日历时，它在代码编译时校验日期，并在遇到 `2012-Feb-30` 这样的无效日期时中止；非字面量的操作数或无法识别的日历是一个指出它的编译错误。
++       普通的 `Subtractable` 见证 `Monthstamp.monthstampSubtractable` 在其 `subtract` 被直接调用、而日在该月中不存在时，会 panic 而不是抛出错误。
 
-@ 0 7 0 159fd4558e39088713336cd941bee1e0
-+       `Timezone` 是某个地方的民用时间规则，按 IANA tz 数据库的命名方式命名：
-+       `Europe/London`、`America/New_York`、`UTC`。它是 `Moment` 所携带的、
-+       `Instant#in` 和 `Timestamp#in` 所接受的东西，也是 `today()` 和
-+       `Timestamp#instant` 所读取的上下文。名称总会受到检查：代码编译时由 `tz"…"` 插值器检查，
-+       运行时由 `Timezone(name)` 或 `text.as[Timezone]` 检查，对于数据库中没有的名称，
-+       它们抛出 `Timezone.Error`。相对 UT 的固定偏移量，写作
-+       `Z`、`+01:00`、`-0330` 或 `UTC+2`，也是一个名称。
+@ 0 11 0 12e3ba0e981ebc97124c721010d0f784
++   entry #start   时段的第一个点，包含在内
++   entry #finish   时段在其之前结束的点，不包含在内
++   entry #duration   `finish - start`，类型取决于点：对于瞬时是 `Duration`，其余是 `Timespan`
++       需要点对自身的 `Subtractable by`；对于 `Moment`，这意味着作用域中要有一个 `RomanCalendar` 和一个 `GapPolicy`。
++   entry #intersect   两个时段的重叠部分；如果它们只是相接或不相交，则为 `Unset`
++       如果两个时段唯一的公共点是其中一个的终点和另一个的起点，它们并不相交，因为终点不包含在内。
++       需要点的 `Comparable`。
++   entry #union   覆盖两者的一个时段；如果它们不重叠，则以 `Set` 原样返回两者
++       需要点的 `Comparable` 和 `Discernible`。
++       重叠的时段合并为 `Period(min(starts), max(finishes))`；不相交的时段作为包含两个元素的集合返回。
 
-@ 0 6 0 00c7573a55c6d9d20c273f1479e1d109
-+       时区的规则是它的 `#zone`，一个 `Tzdb.Zone`，来自作为库的一部分的那个 tz 数据库发行版，
-+       而不是来自平台，因此在 JVM 上、在 Scala.js 下和在 Wasm 组件中，
-+       这些规则都相同。`tz"…"` 字面量展开为构造其时区的代码，
-+       因此程序运行时不读取也不解析任何东西；
-+       运行时查找的名称则在作用域中的 `Tzdb.Database` 里找到。
-+       同名的两个时区相等。
+@ 0 7 0 049a6c899d336d2e1530c80d00b0601b
++       它是 `Recurrent`（`.recurrent`），因此 `occurrences`、`until`、`within` 和 `following` 都适用于它。
++       从 31 日开始的按月重复在 `monthEnds.clampMonthEnd` 之下会漂移（1 月 31 日、2 月 29 日、3 月 29 日……），因为每次出现都是加在前一次之上的，
++       而 `Rrule` 则会重新锚定到起点的日期，并跳过没有该日期的月份。
++       文本形式：`#encode` 和 `.decodable` 是 ISO 的传输形式，`rec"…"` 插值器在代码编译时检查字面量，`show` 则用作用域中的 `Locale` 所选定的语言描述该重复。
 
-@ 0 29 0 10250a9686b0a5f20be3566a6e393c6e
-+   entry .apply   `Timezone(name)`：按名称得到的时区；`Timezone(zone)`：由 `Tzdb.Zone` 构成的时区
-+       按名称时，时区在作用域中的 `Tzdb.Database` 里查找，除非另行给出，
-+       它就是随库打包的发行版；这需要一个 `Tactic[Timezone.Error]`，
-+       并且与 `name.as[Timezone]` 相同。由 `Tzdb.Zone` 构造时，
-+       无论它是写在代码中还是从其他数据读取的，都不会失败。
-+   entry .system   平台所设置的时区
-+       每次调用时读取，因为程序可以更改平台的时区。其名称是平台自己的名称，
-+       例如 `Europe/London`，其规则是作用域中的 `Tzdb.Database`
-+       在该名称下所有的规则。数据库中没有它时
-+       （例如在 Scala.js 下，随库打包的数据库中什么也没有），
-+       该时区就是平台当前相对 UT 的偏移量，固定不变，并沿用平台的名称。
-+   entry .unsafeFrom   按名称得到的固定偏移量，不经检查；供 `tz"…"` 和 `ts"…"` 宏使用
-+       接受 `Unsafe` 能力。宏在展开时已经检查过该名称是某个偏移量的名称，
-+       因此生成的代码不再重新检查任何东西；
-+       普通代码使用 `.apply`。
-+   entry .unsafeEmbedded   由名称和构造它的代码得到的时区；供 `tz"…"` 宏使用
-+       接受 `Unsafe` 能力，它断言该时区就是数据库在该名称下所有的那一个。
-+       时区在第一次被问及任何东西时构造，
-+       其名称的每个字面量各构造一次。
-+   entry .inspectable   `timezone.inspect`：其时区的定义，采用 tz 数据库的记法
-+       与 `timezone.zone.inspect` 的文本相同；见 `Tzdb.Zone.inspectable`。
-+   entry .discernible   两个时区在名称相等时相等
-+   entry .decodable   `text.as[Timezone]`，对于未知名称抛出 `Timezone.Error`
-+       读取固定偏移量，或在作用域中的 `Tzdb.Database` 里查找该名称；
-+       需要一个 `Tactic[Timezone.Error]`。
-+   entry .interpolable   `tz"Europe/London"` 字面量，在代码编译时对照时区数据库检查
-+       通过 `StringContext` 上的 `tz` 扩展使用；名称必须是一个没有替换项的字面量，
-+       未知名称是编译错误。
-+   entry .Error   针对不是数据库中时区的名称抛出
+@ 0 18 0 12f476c3c56c9a3518870b0e5ad09656
++   entry .apply   按具名计数 `Timespan(years = 1, days = 3)`，或按单一基数 `Timespan(radix, n)`
++       case class 构造器按名称接受 `years`、`months`、`weeks`、`days`、`hours`、`minutes` 和 `seconds` 中的任意几个，默认为零。
++       `Timespan(Month, 3)` 是 `3*Month` 背后的单基数构建器，类型为 `Timespan of Month.type`。
++   entry .inspectable   作为检视形式的 ISO 8601 时长 `P1Y2M3DT4H5M6S`
++       自我标识且完整（未写出的分量为零），不需要相对形式的 `Showable` 所需的 `Locale` 上下文；涵盖细化的 `Timespan of X` 类型。
++   entry .encodable   作为编码形式的 ISO 8601 时长
++       零分量被省略，全零跨度是 `PT0S`，周与其他日期分量一起写作 `W`，小数秒保留小数点。
++   entry .decodable   解析 ISO 8601 时长，遇到其他任何内容则抛出 `Timespan.Error`
++       `t"P1Y2M3DT4H5M6S".as[Timespan]` 需要一个 `Tactic[Timespan.Error]`。
++       同一个解析器在编译时支撑着 `dur"…"` 插值器。
++   entry .interpolable   `dur"P1Y2M3DT4H5M6S"` 字面量，在代码编译时验证
++       通过 `StringContext` 上的 `dur` 扩展使用；格式错误的时长是编译错误。
++   entry .Error   当文本不是 ISO 8601 时长时抛出
 
-@ 0 6 0 0016d6f7d2e0442a0216d7f1fb2f7500
-+         错误 `↯/s.73.10`：_the name `name` does not refer to a known timezone_，
-+         由 `Timezone(name)` 和 `text.as[Timezone]` 抛出。
-+     entry #name   不是时区的名称
-+   entry #name   时区的 tz 数据库名称，作为文本
-+   entry #zone   时区的规范，一个 `Tzdb.Zone`，在第一次被请求时算出
-+   entry #stdlib   作为 `java.time.ZoneId` 的时区，用于接受它的 Java API
+@ 0 3 0 1543832fafd224120d5b3e6ca9a32248
++       落入缺口的一天默认向前推移，在 `gapPolicies.pushBackwardGapPolicy` 之下以切换后的偏移量向后保持，在 `gapPolicies.rejectGapPolicy` 之下则被拒绝：
 
-@ 0 1 0 11cb11e1a87da02a14536eca8ed4cad7
-+ entry .Tzdb   tz 数据库：作为值的时区规范、它给出的内容，以及数据库文件的读取器
-
-@ 0 4 0 07953049fe223c8502961668057eb044
-+       每个 `Timezone` 背后的规则都来自 IANA tz 数据库，而 `Tzdb` 直接读取其源文件
-+       （`europe`、`northamerica`……），而不是通过平台 API 读取。
-+       其中一个发行版（撰写本文时为 2026f）就在库的资源之中：
-+       `Tzdb.Database.bundled`。
-
-@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
-+       `Tzdb.Zone` 是一个时区的规范，由普通的值构成：若干 `Era`，各有标准偏移量
-+       和缩写格式，并各自遵循一列 `Rule`。它可以在 `Database` 中找到，
-+       也可以完全不用文件而写在代码中：
-
-% 0 1 0 1a0dec43166e4ec70c9c7033046b064d
-
-% 0 9 0 0ad46e1a06bb860703bde22a9d90b18f
-
-@ 0 3 0 01c5b20e9a418ab000ff8b882b5110ba
-+       每个偏移量和一天中的时刻都以秒计，每个瞬时都以自 UT 的 1970 年开始以来的秒数计。
-+       计算遵循数据库自己的编译器 `zic`，并针对该发行版中每个时区
-+       从 1800 年到 2100 年的每一次转换与它对照测试。
-
-@ 0 26 0 0bc11c9bc1773d40184afa67ca29b096
-+   entry .Reckoning   数据库中一天中的时刻如何计算：`Wall`、`Standard` 或 `Universal`
-+       按挂钟时间，包含夏令时，如数据库中的 `2:00`；
-+       按时区的标准时间，`2:00s`；或按 UT，`2:00u`。
-+   entry .Day   规则在一个月中生效的那一天，或时期结束的那一天
-+       数据库 `ON` 各种形式的枚举：`Exact(day)` 对应 `15`；`Last(weekday)` 对应
-+       `lastSun`；`After(weekday, day)` 对应 `Sun>=8`，即 8 日当天或之后的第一个星期日；
-+       `Before(weekday, day)` 对应 `Sun<=25`，即 25 日当天或之前的最后一个星期日。
-+       后两种可能落在下一个月或上一个月。
-+   entry .Forever   没有最后一年的规则的最后一年：数据库中的 `max`
-+   entry .Rule   规则集合中的一行：每年时钟何时调整，以及调整多少
-+     entry #from   规则适用的第一年
-+     entry #to   最后一年，或 `Tzdb.Forever`
-+     entry #month   变更的月份
-+     entry #day   变更的日期，以 `Tzdb.Day` 表示
-+     entry #time   变更在一天中的时刻，以午夜之后的秒数计，可以超过一天
-+     entry #reckoning   `time` 如何计算；未指定时为 `Wall`
-+     entry #save   时钟比标准时间拨快的秒数；未指定时为 0
-+     entry #daylight   该时间是否为夏令时；未指定时为 false
-+     entry #letters   缩写的可变部分，替换时期格式中的 `%s`
-+   entry .Until   时期何时结束：不属于它的第一个时刻
-+     entry #year   年
-+     entry #month   月；未指定时为一月
-+     entry #day   日，以 `Tzdb.Day` 表示；未指定时为 1 日
-+     entry #time   一天中的时刻，以午夜之后的秒数计；未指定时为 0
-+     entry #reckoning   `time` 如何计算；未指定时为 `Wall`
-+   entry .Era   时区历史中的一段时期：其标准偏移量、规则和缩写
-
-@ 0 62 0 1e4f5e9d7eb6894e019c1f6e2881c5f6
-+         标准时间比 UT 快 `offset` 秒。时钟遵循 `rules`，如果没有规则，
-+         则保持比标准时间快 `save` 秒。缩写由 `format` 生成：
-+         `%s` 是规则的字母，`%z` 是以数字表示的偏移量，而在 `GMT/BST` 中，
-+         前者用于标准时间，后者用于夏令时。
-+         时区的最后一个时期没有 `until`。
-+     entry #offset   标准时间比 UT 快的秒数；格林尼治以西为负
-+     entry #format   缩写的格式
-+     entry #rules   时钟遵循的规则；未指定时没有
-+     entry #save   没有规则时，时钟保持比标准时间快的秒数
-+     entry #daylight   没有规则时，该时间是否为夏令时
-+     entry #until   时期何时结束，最后一个时期为 `Unset`
-+   entry .State   时区在某一时间的状况：其偏移量、是否为夏令时，以及其名称
-+     entry #offset   时钟比 UT 快多少，以秒计
-+     entry #daylight   是否正在实行夏令时
-+     entry #abbreviation   该时间的叫法，例如 `BST`
-+   entry .Transition   一个瞬时，以及此后时区的状况
-+     entry #instant   该瞬时，以自 UT 的 1970 年开始以来的秒数计
-+     entry #state   从该瞬时起的 `Tzdb.State`
-+   entry .Resolution   时钟上的一个时间在时区中代表什么：一个瞬时、没有瞬时，或两个瞬时
-+       一个枚举：`Unique(offset)`；`Gap(before, after)` 对应时钟拨快时被跳过的时间；
-+       `Overlap(before, after)` 对应时钟回拨时出现两次的时间，
-+       各自带有变更之前的偏移量和变更之后的偏移量。
-+   entry .Zone   一个时区的规范：其名称及其各个时期，最早的在前
-+     entry .inspectable   `zone.inspect`：时区的定义，采用 tz 数据库自己的记法
-+         先是其各时期所遵循的每个规则集合的 `Rule` 行，然后是一个 `Zone` 行及其续行，
-+         `Tzdb.Database.zone(name, source)` 可把它们读回为一个相等的时区。
-+         这些集合按首次使用的顺序命名为 `A`、`B`……，
-+         因为时区并不保留数据库给它们起的名称。
-+
-+         ```scala
-+         tz"+05:30".inspect   // t"Zone +05:30 5:30 - +05:30"
-+         ```
-+     entry #name   时区的名称
-+     entry #eras   时区的各个时期，最早的在前
-+     entry #at   `zone.at(instant)`：在某个瞬时成立的 `Tzdb.State`
-+     entry #resolve   `zone.resolve(local)`：时钟上的一个时间代表什么，以 `Tzdb.Resolution` 表示
-+         `local` 是时钟上的时间，以自 1970 年开始以来的秒数计，
-+         计数时就当时钟显示的是 UT。
-+     entry #transitions   `zone.transitions(from, until)`：`from` 之前的状态，以及 `until` 之前的每一次转换
-+   entry .Database   一个发行版的时区：按名称列出的每个时区，以及代表某个时区的每个其他名称
-+     entry .files   发行版中定义其时区和链接的文件：`africa` … `backward`
-+     entry .bundled   构建库时所用的发行版，从平台的资源中读取
-+         不保留资源的平台（Scala.js 就不保留）在这里得到的是一个没有时区的数据库；
-+         `tz"…"` 字面量不需要数据库，而 `.embedded` 可提供一个。
-+     entry .default   未给出时作用域中的 `Tzdb.Database`：`.bundled`
-+     entry .embedded   发行版的每个时区，在程序编译时成为程序的一部分
-+         用于没有资源的平台，在那里必须按只在运行时才知道的名称查找时区：
-+         `given Tzdb.Database = Tzdb.Database.embedded`。它在程序中约占 155 kB 的文本，
-+         在数据库第一次被使用时解析。
-+     entry .unsafeRead   由发行版自身的各行得到的数据库，不经检查；供 `.embedded` 使用
-+     entry .zone   `Tzdb.Database.zone(name, source)`：由定义它的各行得到的时区，正如 `inspect` 所写出的那样
-+         需要一个 `Tactic[Tzdb.Error]`。
-+     entry .parse   `Tzdb.Database.parse(sources)`：由发行版各文件的文本得到的数据库
-+         `#` 之后的注释被丢弃；`Rule` 或 `Link` 行单独读取，`Zone`
-+         行则连同其下方的续行一起读取。需要一个 `Tactic[Tzdb.Error]`，
-+         格式不允许的任何行都会抛出它。该数据库没有 `version`。
-+     entry #version   发行版，例如 `2026f`，未知时为 `Unset`
-+     entry #zones   每个时区，按其名称
-+     entry #links   每个其他名称，按它所代表的名称
-+     entry #canonical   `database.canonical(name)`：某个名称所代表的时区的名称，或 `Unset`
-+     entry #zone   `database.zone(name)`：某个名称所代表的时区，采用该名称，或 `Unset`
-+   entry .Error   数据库中某一行无法解析时抛出
-
-@ 0 6 0 15c9a8723be498e81c1105ca789253e8
-+         column  分支
-+         column  代码
-+         column  消息
-+         column  说明
-+         row  `CouldNotParseTime(time)`  1  _could not parse time `time`_  格式错误的 `AT`、`STDOFF` 或 `SAVE`
-+         row  `UnexpectedRule`  2  _unexpected rule_  字段有误的 `Rule` 行
-
-@ 0 7 0 197a12e8c91142a71fd9b40827eb1256
-+         row  `UnexpectedZoneInfo`  4  _unexpected zone info_  上方没有 `Zone` 的续行
-+         row  `UnparsableDate`  5  _the date could not be parsed_  不属于任何已知形式的 `ON` 字段
-+         row  `BadZoneInfo(line)`  6  _bad zone information: `line`_  该行的字段，置于括号中
-+         row  `BadName(name)`  7  _the name `name` is not valid_  源中未定义的名称
-+         row  `NoTzdbFile(name)`  8  _the zonefile `name` could not be found on the classpath_
-+         row  `BadNumber(text)`  9  _`text` is not a number_  年份，或时间的一部分
-+         row  `UnknownRules(name)`  10  _no rules are called `name`_  指名了没有任何 `Rule` 定义的规则集合的 `Zone` 行
-
-@ 0 4 0 0d2ddc75b95ae12f1120e7112a8346c8
-+     entry .communicable   将每个原因呈现为其消息
-+     entry .Reason   某行失败的原因，编号为 1 到 10
-+     entry #reason   `Tzdb.Error.Reason`
-+     entry #line   出错处从一开始计数的行号
-
-@ 0 4 0 15bfa57baae9747d05c1a3cf520c3893
-+       由 `Mon`、`Tue`、`Wed`、`Thu`、`Fri`、`Sat` 和 `Sun` 组成的枚举，导出到包中，
-+       因此可以直接使用各分支。`Date#weekday` 是日期对应的星期几，
-+       `WeekdayOrdinal` 为重复规则把星期几与一个序数配对，
-+       `Tzdb.Day` 在 tz 数据库的 `lastSun` 形式中使用它们。
+% 0 2 0 12445627fd303cec0a7269dee6655e44

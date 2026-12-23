@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1e5b21d202ec33df17d96255cab60d39
++ Hypotenuse의 `s8` 매크로에서 값이 `127`을 초과할 때 컴파일 타임에
++ 발생합니다.

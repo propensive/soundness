@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 08435cb7eb1faca90b5f0f4e1c540db3
++ # I dipendenti di un nodo
+
+@ 0 3 0 01f52c5877fbfe9d1cba71d4fa49305f
++ Un `Dag` memorizza le dipendenze di ogni nodo, e non i suoi dipendenti. Trovare ciò che dipende da
++ un nodo significa leggere ogni arco, e una query che costa tanto non compila finché il costo non è
++ dichiarato, o finché il grafo non viene messo in una forma che ha la risposta pronta.
+
+@ 0 2 0 0993bdcad8896e9a0947a785c8b6341e
++   label Oppure un grafo congelato, che conserva entrambe le direzioni
++   highlight freeze  i dipendenti sono memorizzati, quindi nulla viene scandito

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 127c0465e6c8a74207024bbe82bb4b6c
++ Soundness üzerine kurulmuş bir programda — aşağıdaki her satır
++ ilgili modülün adları kapsamdayken — şunlar olasılık değil, derleme
++ hatasıdır:
+
+@ 0 4 0 0231ea2a3068b9550d03c855bbd4801e
++ **Yargıdan bağımsız değildir.** Derleme zamanına taşınan her denetim, yazılabilecekler üzerinde
++ bir kısıttır ve meşru programlardan daha fazla hatayı dışlayan bir kısıt iyi bir
++ kısıttır. Bu takas her durum için ayrı ayrı yapılır ve her iki yönde de yanlış yapılması
++ mümkündür.

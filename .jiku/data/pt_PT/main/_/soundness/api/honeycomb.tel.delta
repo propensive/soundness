@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 4 0 09db4783ccf536c915c4f65b65737a30
++     Tudo, exceto `Attributes`, é exportado para o guarda-chuva `soundness`, e cada pacote
++     de escolhas mescla-se com o pacote de mesmo nome do guarda-chuva. Os tipos de nó são
++     alcançados como `Html.Element`, `Html.Fragment` e assim por diante: `import Html.*` é
++     desaconselhado, já que sombrearia `anticipation.Text` com `Html.Text`.
+
+@ 0 4 0 093670f555a8e2731ba2ef449de291c8
++       `globalAttribute["title", Textual]()` constrói um `"title" is Attribute of Textual in Whatwg`
++       sem conjunto de elementos e com `global` verdadeiro, de modo que ele `targets` qualquer elemento.
++       Os atributos globais da especificação (`id`, `class`, `style`, `title`, `lang`, `dir`,
++       `hidden`, `tabindex`, `accesskey` e os demais) são todos definidos com ele.

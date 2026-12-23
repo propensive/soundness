@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0b985bb6fe3bd7a30bde611fd417bf49
++ Raised at compiletime by Obligatory's `rpc` macro when a method

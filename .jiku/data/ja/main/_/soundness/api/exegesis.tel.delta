@@ -1,124 +1,21 @@
 jiku 2 language
 
-@ 0 8 0 062f4e0bcaa65c6208cd34d65369f575
-+     プロトコルの語彙は `object Lsp` 内の通常のケースクラスと列挙型として
-+     モデル化されている。`Lsp.Position`、`Lsp.Range`、`Lsp.Diagnostic`、`Lsp.Hover`、
-+     `Lsp.CompletionList`、`Lsp.ServerCapabilities` などであり、
-+     それぞれ導出された JSON コーデックを持つ。
-+     そのためハンドラは型付きの値を受け取って型付きの値を返し、
-+     JSON を手で組み立てることはない。
-+     ワイヤ上の表面そのものは `Lsp.Protocol` 内の七つの `@rpc` トレイト
-+     （`Lifecycle`、`Language`、`Navigation`、`Editing`、`Advanced`、`Workspace`、
-+     `Resolve`）であり、`Lsp` トレイトで合併される。
-+     `Lsp.Dispatch` はその任意の実装を JSON-RPC ディスパッチャーに変え、
-+     `Lsp.Connection` はそれぞれについて生成されたクライアントプロキシを保持する。
+@ 0 7 0 1d8f2af822f651a410839a378c951a52
++         プロトコルのサーバーからクライアントへの半分を、サーバーが呼び出す側として表したものである。
++         ハンドラはこれに `client` として到達し、`publishDiagnostics`、`showMessage`、`logMessage`、`telemetry`、`logTrace`、`progress`、`cancelRequest` を送る。
++         公開されるのは通知だけで、リクエストは決して公開されない。ハンドラはエディターのメッセージを読むスレッドで実行されるので、その中から往復を待つと、そのスレッドが読むべき応答を待つことになり、デッドロックする。
++         何かについてエディターの応答を必要とするサーバーは、`ready` で尋ね、エディターの通知が届いたときに結果を読む。
 
-@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
-+     - `exegesis.core` — 上記のすべて：`Lsp`、七つのワイヤトレイト、`Lsp.Sessional`、`rewrite`、`upstream`。JVM 専用である（Scala.js ビルドを持たない `obligatory.json` に依存するため）。
-+     - `exegesis.demo` — `DemoLspServer` と `DemoLspProxy`。常駐デーモンのイディオム（ethereal の `cli`/`execute`）で書かれた二つの完全なプログラムであり、一つは最小限の言語サーバー、もう一つは引数で指定されたサーバーを起動するプロキシである。
+@ 0 7 0 07a48bec06ffdfe41098917feac1c38e
++         エラー `↯/s.114.1`：_the LSP operation failed because `reason`_。理由ごとに番号が付く（`Parse` の 114.1.1 から `Unstarted` の 114.1.11 まで）。
++         各 `Reason` は、プロトコルが割り当てた JSON-RPC のワイヤ上のコードを持つ。`Parse` は −32700、`InvalidRequest` は −32600、`MethodNotFound` は −32601、`InvalidParams` は −32602、`Internal` は −32603、`ServerNotInitialized` は −32002、`RequestCancelled` は −32800、`ContentModified` は −32801、`ServerCancelled` は −32802、`RequestFailed` は −32803、そして `Unstarted` は −32000 である。最後のものはこのライブラリ独自のもので、起動に失敗したサーバーのサブプロセスを表す。
 
-@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
-+     `Lsp`、`rewrite`、`upstream` は `soundness` アンブレラにエクスポートされる。
-+     ワイヤトレイトとデモはエクスポートされず、`import exegesis.*` で到達する。
-+     セッションが必要とする given（`Lsp.Listener.quiet`、`Lsp.Observer.silent`、`Lsp.Server.sessional`）はそれぞれの対象のコンパニオンにあるので、どれも名前でインポートしない。
-+     独自のリスナーやオブザーバーはローカルの `given` として束縛すれば、それらより優先される。
-
-% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
-
-@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
-+       `Lsp` は名前を共有する二つのものである。
-+       **トレイト**としては、Language Server Protocol のワイヤ上の表面全体である。
-+       これは `Lsp.Protocol` の七つのトレイト（`Lifecycle`、`Language`、`Navigation`、
-+       `Editing`、`Advanced`、`Workspace`、`Resolve`）の合併に obligatory の
-+       `JsonRpc` を混ぜ、`#Origin` を `Lsp.Client` に固定したものであり、
-+       `Lsp.listen` のセッションが実装し、`Lsp.Dispatch` が提供する。
-+       独自の実装も可能だが（`dispatcher` がそれを振り分ける）、
-+       サーバーを作る方法として意図されているのは登録 API である。
-
-@ 0 7 0 19161085497950a9168c58ec73603692
-+         サーバーの標準出力はワイヤそのものなので、やりとりのログを出力することはできない。
-+         代わりにオブザーバーが、運ばれたときの JSON 本体として各メッセージを見る。
-+         受信側は解析の前に見るので、デコードに失敗したメッセージも観測される。送信側はフレーミングの前に見るので、両方向が同じように読める。
-+         `listen`、`proxy`、`Lsp.Sessional` はオブザーバーを一つ取る。
-+         どちらのメソッドも抽象であり、オブザーバーは書き込みタスクと読み取りタスクから同時に呼ばれるので、実装は二つのスレッドから呼んでも安全でなければならない。
-
-@ 0 7 0 175ed90b003d164707c91c3bb3a7676d
-+         `Observer.Silent` が既定であり、`Observer.silent` がそれをセッションにコンテキストとして提供する。
-+     entry .Silent   何もしないオブザーバー。純粋な値
-+     entry .silent   `Lsp.Sessional` に `Silent` を提供する given。暗黙のスコープにある
-+     entry #received   ワイヤから読んだ各メッセージを、パースする前に受け取る
-+     entry #sent   書き出す各メッセージを、エンコードされた本文として、フレーミングする前に受け取る
-+   entry .Listener   サーバーが求められずに送ってくるメッセージを、クライアントがどう扱うか
-
-% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
-
-@ 0 12 0 1e7543d04ba595e50150d02b6105926f
-+     entry .apply   サブプロセスとして起動されるサーバー。`Lsp.Server(command)`
-+     entry .streams   入力ストリームと出力ストリームの向こうですでに実行中のサーバー
-+         どちらのストリームがどちらかは、このプロセスの視点による。`input` はサーバーが書くもの、`output` はサーバーが読むものである。
-+     entry .sessional   `Server` とのセッションを開く given。暗黙のスコープにある
-+         コンテキストから作られる `Lsp.Sessional` である。
-+         `Monitor`、`Probate`、`Diagnostics`、`WorkingDirectory` と `Environment`（サブプロセスを起動するため）、`Tactic[Lsp.Error]`、そして `Listener^` と `Observer^`（独自の given がスコープ内になければ、何もしないもの）が必要である。
-+         リスナーやオブザーバーは、渡すのではなく given として束縛して提供する。セッションのモニターを捕捉するインスタンスは、使用箇所で名前に束縛できないからである。
-+   entry .proxy   上流のサーバーにすべてを転送しながら、stdio でエディターにサービスを提供する
-
-@ 0 6 0 1e5b1865a9f9f76d0a424715531a3d50
-+         ワイヤ上のメソッド（`` `textDocument/publishDiagnostics` ``、`` `window/showMessage` ``、`` `window/logMessage` ``、`` `telemetry/event` ``、`` `$/logTrace` ``、`` `$/progress` ``、`` `$/cancelRequest` ``）は、生成されたプロキシが実装する `@rpc` の表面である。名前付きのメソッドは、それらを通常の既定値（バージョンなし、`Info` と `Log` のレベル、詳細なトレースなし）で包む。
-+         これらのメッセージを*受け取る*クライアント（`Lsp.Sessional` の読み取り側）は、同じトレイトを `Lsp.Listener` にディスパッチする。
-
-@ 0 48 0 0dea096571bf71ed133dd5b422eb81c0
-+     entry #Origin   接続の向こう側。`Lsp`
-+     entry #lifecycle   `Lsp.Protocol.Lifecycle` の生成されたクライアント。initialize、shutdown、ドキュメントの同期
-+     entry #language   `Lsp.Protocol.Language` の生成されたクライアント。補完、ホバー、定義など
-+     entry #navigation   `Lsp.Protocol.Navigation` の生成されたクライアント。宣言、折りたたみ、リンク、色
-+     entry #editing   `Lsp.Protocol.Editing` の生成されたクライアント。範囲指定と入力時のフォーマット、階層
-+     entry #advanced   `Lsp.Protocol.Advanced` の生成されたクライアント。セマンティックトークン、インレイヒント、診断
-+     entry #workspace   `Lsp.Protocol.Workspace` の生成されたクライアント。シンボル、コマンド、ファイル操作
-+     entry #resolve   `Lsp.Protocol.Resolve` の生成されたクライアント。`*/resolve` リクエスト
-+     entry #send   メッセージを与えられたとおりに送る。ID を作らず、応答も待たない
-+         プロキシが転送に使う生の継ぎ目であり、エディター自身の ID や、このライブラリがモデル化していないメソッドが変更されずに渡る。
-+     entry #initialize   ハンドシェイク。`initialize` を送り、サーバーのケイパビリティを返す
-+         `initialize(root, name, version, folders, capabilities)` の引数はすべて任意である。指定しなければ、クライアントは自身を、バージョンもケイパビリティもない `soundness` として報告する。サーバーの応答は `InitializeResult` である。
-+         この後に `#initialized` を続けること。
-+     entry #initialized   ハンドシェイクが完了したことをサーバーに伝える
-+     entry #shutdown   サーバーにシャットダウンを求め、その確認を待つ
-+     entry #exit   サーバーに終了を伝える。行儀のよいサーバーを終わらせる通知
-+     entry #open   ドキュメントが開いたことを、その言語、テキスト、バージョンとともにサーバーに伝える
-+         `open(uri, language, text, version = 1)`。
-+     entry #edit   開いているドキュメントへの変更の一括を、新しいバージョンとともに送る
-+     entry #replace   `#edit` のドキュメント全体の形。新しいバージョンのもとでテキストを置き換える
-+     entry #save   ドキュメントが保存されたことをサーバーに伝える。サーバーが求めればテキストも伴う
-+     entry #close   ドキュメントが閉じたことをサーバーに伝える
-+     entry #hover   ある位置のホバー、または `Unset`
-+     entry #complete   ある位置の補完。任意で `CompletionContext` を伴う
-+     entry #definition   ある位置のシンボルの定義の場所
-+     entry #references   ある位置のシンボルへの参照。既定では宣言を含む
-+     entry #symbols   ドキュメントのシンボル
-+     entry #format   指定したオプションのもとでドキュメントをフォーマットする編集
-+     entry #rename   ある位置のシンボルの名前を変更するワークスペースの編集
-+     entry #codeActions   ある範囲のコードアクション。そのコンテキストを与える
-+     entry #signatureHelp   ある位置のシグネチャヘルプ、または `Unset`
-+     entry #declaration   ある位置のシンボルの宣言の場所
-+     entry #typeDefinition   ある位置のシンボルの型定義の場所
-+     entry #implementation   ある位置のシンボルの実装の場所
-+     entry #highlights   ある位置のシンボルのドキュメント内のハイライト
-+     entry #foldingRanges   ドキュメントの折りたたみ範囲
-+     entry #documentLinks   ドキュメントのリンク
-+     entry #codeLenses   ドキュメントのコードレンズ
-+     entry #semanticTokens   ドキュメント全体のセマンティックトークン
-+     entry #inlayHints   ある範囲内のインレイヒント
-+     entry #diagnostics   ドキュメントのプル型の診断。完全なレポートとして
-+     entry #search   クエリにマッチするワークスペースのシンボル
-+     entry #execute   生の JSON の引数でコマンドを名前によって実行し、その生の結果を返す
-+     entry #configure   構成が変わったことを、設定を生の JSON としてサーバーに伝える
-+   entry .Dispatch   `Lsp` の実装のための JSON-RPC ディスパッチャーを作る
-
-@ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
+@ 0 15 0 1457503de182ef9e18beb7f095bce76a
 +         クライアント側では、`Connection` のリクエストはエラー応答に対してこれを発生させ、その理由は `.reason` がワイヤ上のコードから復元する。また、サーバーのコマンドをフォークできないとき、`Lsp.Sessional` は `Unstarted` を発生させる。
 +         これを構築するには、すべての fulminate のエラーと同じく、スコープ内に `Diagnostics` が必要である。
 +     entry .Reason   操作が失敗した理由。それぞれが JSON-RPC のワイヤ上の `code` と `number` を持つ
 +         上記の十一の理由である。
-+         `code` はワイヤ上のコード、`number` はエラー 147 の副番号である。
++         `code` はワイヤ上のコード、`number` はエラー 114.1 の副番号である。
 +     entry .reason   ワイヤ上のコードが名指す理由。標準の集合にないコードでは `Unset`
 +         `Reason#code` の逆で、エラー応答を読むクライアントのためのものである。サーバーは実装定義のコードで応答することがあり、`Connection` はそれを `Internal` として報告する。
 +     entry .communicable   理由を、_the request failed_ などのメッセージとして描画する
@@ -136,15 +33,6 @@ jiku 2 language
 +         `session` が `Lsp.Server` に対して実行するものである。
 +         サーバーへのチャンネル（`Server.Process` ではフォークしたサブプロセスのパイプ、`Server.Streams` では与えられたストリーム）を作り、接続の送信メッセージをそこへ排出する書き込みタスクと、返ってくるものをルーティングする読み取りタスクを起動し、`Lsp.Connection^` をブロックに貸し出し、その後両方のタスクをキャンセルする。サブプロセスは待つのではなく中断する。
 +         その `Self` は `Lsp.Server` で、`Result` は `Lsp.Connection^` である。
-
-@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
-+         読み取り側は、サーバーが送るものを、インスタンスの構築時に与えた `Lsp.Listener` にディスパッチする。
-+         `Lsp.Client` トレイトがモデル化する通知はリスナーの名前付きのメソッドに届く。その他のメソッドはサーバーがクライアントに対して行うリクエストで、`Listener#request` が応答する。応答は、それを待つリクエストと照合される。
-+         オブザーバーは両方向のすべてのメッセージを見る。
-
-@ 0 3 0 133be69f765669f5011e56bbdc853bfd
-+         アンビエントなインスタンスは given の `Lsp.Server.sessional` で、スコープ内のリスナーとオブザーバーの given から作られる。
-+         明示的に構築するのは、リスナーやオブザーバーを値として渡すときだけにし、それをローカルな given として束縛すること。
 
 % 2 3 0 09c1a470351cf73305dd7bccccc89df3
 
@@ -190,30 +78,3 @@ jiku 2 language
 +     entry #Self   対象。`Lsp.Server`
 +     entry #Result   セッションが貸し出すもの。`Lsp.Connection^`
 +     entry #session   サーバーへのチャンネルを開き、接続をブロックに貸し出し、その後それを閉じる
-
-@ 0 44 0 1cd277d2484528701b7410d99573a1ba
-+   entry .Protocol   プロトコルのワイヤ上のトレイト。JSON-RPC のディスパッチャークラスごとに一つ
-+     entry .Lifecycle   ライフサイクルとドキュメントの同期のメソッドのためのワイヤ上のトレイト
-+         `Lsp` で一つにまとめられてワイヤ上の表面をなす七つの `@rpc` トレイトの一つである。obligatory の `JsonRpc.serve` と `JsonRpc.proxy` がトレイトごとに扱える大きさのクラスを生成するように、分割されている。
-+         `initialize`、`initialized`、`shutdown`、`exit`、`textDocument/didOpen`、`textDocument/didChange`、`textDocument/didSave`、`textDocument/didClose` を宣言し、それぞれがプロトコル自身のパラメーターの名前と型（`textDocument: Lsp.TextDocumentIdentifier` など）を受け取る。
-+         `Lsp.Connection#lifecycle` がその生成されたクライアントであり、`Lsp.listen` のセッションがこれを実装する。
-+         `soundness` のアンブレラにはエクスポートされない。`import exegesis.*` で到達し、`Lsp` として手で書かれたサーバーか、ワイヤ上のメソッドを直接呼ぶクライアントだけが必要とする。
-+     entry .Language   中核となる言語機能のためのワイヤ上のトレイト
-+         `textDocument/completion`、`textDocument/hover`、`textDocument/definition`、`textDocument/references`、`textDocument/documentSymbol`、`textDocument/formatting`、`textDocument/rename`、`textDocument/codeAction`、`textDocument/signatureHelp` である。
-+         表面が分割されている理由は `Lifecycle` を参照。`Lsp.Connection#language` がそのクライアントである。
-+     entry .Navigation   ナビゲーション、折りたたみ、リンク、レンズ、色のためのワイヤ上のトレイト
-+         `textDocument/declaration`、`textDocument/typeDefinition`、`textDocument/implementation`、`textDocument/documentHighlight`、`textDocument/foldingRange`、`textDocument/selectionRange`、`textDocument/documentLink`、`textDocument/codeLens`、`textDocument/documentColor`、`textDocument/colorPresentation` である。
-+         `Lsp.Connection#navigation` がそのクライアントである。
-+     entry .Editing   範囲指定と入力時のフォーマット、名前変更の準備、保存、階層のためのワイヤ上のトレイト
-+         `textDocument/rangeFormatting`、`textDocument/onTypeFormatting`、`textDocument/prepareRename`、`textDocument/willSave`、`textDocument/willSaveWaitUntil`、`textDocument/prepareCallHierarchy`、`callHierarchy/incomingCalls`、`callHierarchy/outgoingCalls`、`textDocument/prepareTypeHierarchy`、`typeHierarchy/supertypes`、`typeHierarchy/subtypes` である。
-+         `Lsp.Connection#editing` がそのクライアントである。
-+     entry .Advanced   セマンティックトークン、インレイヒント、インライン値、モニカー、プル型の診断のためのワイヤ上のトレイト
-+         `textDocument/semanticTokens/full`、`textDocument/semanticTokens/full/delta`、`textDocument/semanticTokens/range`、`textDocument/inlayHint`、`textDocument/inlineValue`、`textDocument/linkedEditingRange`、`textDocument/moniker`、`textDocument/diagnostic` である。
-+         `Lsp.Connection#advanced` がそのクライアントである。
-+     entry .Workspace   ワークスペースのシンボル、コマンド、構成、ファイル操作のためのワイヤ上のトレイト
-+         `workspace/symbol`、`workspace/executeCommand`、`workspace/didChangeConfiguration`、`workspace/didChangeWatchedFiles`、`workspace/didChangeWorkspaceFolders`、`workspace/willCreateFiles`…`workspace/didDeleteFiles` の六つのメソッド、そして `$/setTrace` である。
-+         `Lsp.Connection#workspace` がそのクライアントである。
-+     entry .Resolve   `*/resolve` リクエストのためのワイヤ上のトレイト
-+         `completionItem/resolve`、`codeAction/resolve`、`codeLens/resolve`、`documentLink/resolve`、`inlayHint/resolve`、`workspaceSymbol/resolve` である。
-+         それぞれは名前付きのフィールドを持つオブジェクトではなく、項目そのものを `params` として受け取るので、パラメーターには `@bare` が付けられている。
-+         `Lsp.Connection#resolve` がそのクライアントである。

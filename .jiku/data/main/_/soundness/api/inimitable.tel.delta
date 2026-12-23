@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0a98e651d7f6aeda0785ba4aae6c3aae
++     A macro which parses the literal at compiletime and expands to `Uuid(msb, lsb)` with
+
+@ 0 1 0 0eeeee9bf7ae5f411e5b3886a61ce210
++   entry .uuid   parses a `uuid"…"` literal at compiletime

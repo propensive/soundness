@@ -1,31 +1,24 @@
 jiku 2 language
 
-! ## What is tracked
-!
-! The work that remains is a list of items. Each has a permanent identifier, which is never reused,
-! and a horizon. *Near* is the work in hand. *Mid* is what the near work makes possible. *Long*
-! approaches the theme's end state. A horizon is an order, not a date.
-!
-! Each item has a criterion that can be run or observed, a measured starting point, and a status.
-! These are recorded in
-! [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), together
-! with the items already finished. The tables below list only what is open.
-!
-! Total foundations:
-!
-! ```tabular
-! column  Item
-! column  Goal
-! column  Horizon
-! row  `core-7`  an indexed sequence of the platform's own, with a mutable form that is frozen without a copy  near
-! row  `core-1`  sorted collections of the platform's own  near
-! row  `core-8`  queues, bit sets, and tables keyed by identity or held weakly  near to mid
-! row  `core-9`  one cell shares any mutable collection between threads, and no concurrent collection of the standard libraries is used  near to mid
-! row  `core-10`  no collection is slower than the standard one it replaces  near to mid
-! row  `core-3`  no library uses a Scala or Java collection, except at a boundary  near to mid
-! row  `core-4`  an index into a collection cannot be out of range  mid
-! row  `core-5`  nothing shaped by Java appears in a trace, a value or a type name  mid to long
-! row  `core-6`  an audit proves that no exported operation is partial  long
+@ 0 17 0 1efa1a57dde7f0600b6089e08aeb5d05
++ column  プロジェクト
++ column  役割
++ column  現状
++ row  Soundness  ライブラリ。コレクションやテキストから HTTP、暗号、PDF まで、149 個ある  一、二週間ごとにリリースされる。各リリースは署名され、証明付きである
++ row  Proscala  コンパイラ。約百のパッチを当てた Scala 3 で、パッチの大半はキャプチャ検査に関するもの  Soundness のすべてのリリースをビルドし、3.9 以降の Scala の各バージョン向けにリリースされる
++ row  TEL  設定とデータの言語  仕様化され、Scala と Rust による実装がある。すべてのツールがこれで設定される
++ row  Pyrocosm  ツールが共有するフレームワーク。端末と Web のための一つのインターフェースモデル、共通のコマンド、エラーコード  以下のすべてのツールで使われている
++ row  Flare  リンター、および安全でない構文の集計  Soundness のすべてのライブラリをコンパイル時に検査する
++ row  Fume  テストとベンチマークのランナー  カバレッジ、Web のダッシュボード、リモート実行とともに、Soundness のすべてのテストを実行する
++ row  Flame  端末とブラウザで動く REPL  チュートリアルのすべての例を実行する
++ row  Fuel  ドキュメント。チュートリアル、API のページ、プレゼンテーション  この Web サイトを作っている
++ row  Jiku  ドキュメントをすべての言語、すべてのリリースについて保持するストア  このドキュメントを英語と十二の翻訳で保持している
++ row  Xek  アプリケーションを任意のプラットフォーム向けの単一の実行ファイルにパッケージする  ここにあるすべてのツールを配布している
++ row  Crux  署名付きのリリースとして公開されたライブラリを、中央のリポジトリなしに解決する  Soundness とそれに依存するものが現在解決される方法
++ row  Lira  ライブラリのアーカイブ。リリースのコンパイルされたあらゆる形を収める一つのファイルと、何が何と互換であるかの規則  形式は実装され、そのファイルは署名し検証できる。公開はまだ稼働していない
++ row  Fury  ビルドツール  ビルドを検証し、マシンを協調させる。まだビルドはできない
++ row  Fever  Fury とエディターのためのコンパイラサービス  スクリプトを実行する。まだプロジェクトをコンパイルできない
+
 @ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
 + ## 追跡するもの
 +
@@ -49,28 +42,10 @@ jiku 2 language
 + column  時期
 + row  `core-7`  プラットフォーム独自のインデックス付きシーケンス。コピーなしに凍結される可変の形を持つ  近期
 + row  `core-1`  プラットフォーム独自のソートされたコレクション  近期
-+ row  `core-8`  キュー、ビットセット、同一性をキーとするテーブルや弱く保持するテーブル  近期から中期
++ row  `core-8`  キュー、ヒープ、ビットセット、弱く保持するテーブル  近期から中期
 + row  `core-9`  一つのセルがあらゆる可変のコレクションをスレッド間で共有し、標準ライブラリの並行コレクションは使われない  近期から中期
 + row  `core-10`  置き換える標準のコレクションより遅いコレクションがない  近期から中期
 + row  `core-3`  境界を除いて、Scala や Java のコレクションを使うライブラリがない  近期から中期
 + row  `core-4`  コレクションへのインデックスが範囲外になりえない  中期
 + row  `core-5`  Java の形をしたものがトレース、値、型名に現れない  中期から長期
 + row  `core-6`  エクスポートされたどの操作も部分的でないことを監査が証明する  長期
-
-@ 0 16 0 033d26f780f83b3d0a1775bf515d6198
-+ ```tabular
-+ column  条件
-+ column  項目
-+ row  境界を除いて、Scala や Java の標準ライブラリのコレクションを使うライブラリがなく、プラットフォーム独自のコレクションはどれも置き換えるものより遅くない  `core-3`, `core-10`
-+ row  どのライブラリにも、キャプチャ検査や分離検査からの逃げ道が残っていない  `safety-4`
-+ row  プラットフォームの表がビルドによって強制され、そのすべての除外に理由があり、各リリースで Android アプリケーションがビルドされ署名される  `plat-2`, `plat-3`
-+ row  再検討すべき名前の一覧が空である  `api-5`
-+ row  すべてのエラーにコードとページがある  `doc-1`
-+ row  すべてのライブラリの API ドキュメントが公開されている  `doc-5`
-+ row  Fury が Soundness をビルドし、その結果が現在のビルドと同一である  `tool-4`
-+ row  言語サーバーが、スクリプト化された編集セッションを通る  `tool-3`
-+ row  十回連続するリリースのすべての互換性を壊す変更に、エージェントが適用できる移行指示が付いていた  `dist-2`
-+ row  すべてのリリースが証明付きの Lira のアーカイブとして公開される  `dist-7`
-+ row  TOML がサポートされている  `brd-2`
-+ row  エージェントがドキュメントだけを読み、エコシステムのツールだけを使って、新しいプロジェクトを何もない状態から、テストされデプロイされた JVM とブラウザ向けの Web アプリケーションに仕上げる  `doc-8`
-+ ```

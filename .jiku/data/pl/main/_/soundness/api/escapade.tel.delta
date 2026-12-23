@@ -1,0 +1,95 @@
+jiku 2 language
+
+@ 0 1 0 0bee4bd4446ef4c9115387cd5b0e8451
++         label Kolorowy span zagnieżdżony w nim
+
+@ 0 5 0 08299928e90086cf0a325a6ea528572b
++         `anticipation.Builder[Teletype]`, czyli to, co zwraca `Teletype.textual.builder` i czego
++         używa konstrukcja w stylu `Text.build` dla teletypów: wewnątrz
++         `Teletype.Builder().build` `append` dodaje `Teletype`, `Text` (bez stylu) lub `Char`,
++         a wynik jest kompresowany do ciągów tam, gdzie to pomaga. Hiperłącza i wstawki są
++         przesuwane na nowe pozycje w miarę dołączania kawałków.
+
+@ 0 3 0 0d00f2b0ab537ae113ca508b80c49fff
++     Interpolator jest makrem: w czasie kompilacji uruchamia na częściach literalnych tę samą
++     maszynę stanów `Ansi.Runtime`, aby znaleźć błędy nawiasów, i emituje sekwencję wywołań
++     `Ansi.Runtime.parse` i `insert`, które budują `Teletype` w czasie wykonania.
+
+@ 0 3 0 0584ef4ada5766c401aa8467591d5aef
++ entry .Bold   znacznik, który pogrubia span: `e"$Bold(text)"` (SGR 1)
++     Obiekt, którego instancja `Stylize[Bold.type]` (`Ansi.bold`) ustawia `bold`
++     w obowiązującym `TextStyle`. Na zwykłym `Termcap` nie renderuje się wcale.
+
+@ 0 36 0 10c18ea6fb886102031affe724ee2032
++   entry .Transform   funkcja `TextStyle -> TextStyle`: to, co produkuje instancja `Stylize`
++   entry .strip   tekst z usuniętą każdą sekwencją sterującą ANSI
++       Dopasowuje `\e[`, po którym następują parametry i bajt końcowy z zakresu `@`–`~`,
++       i usuwa każde dopasowanie, pozostawiając znaki, które zostałyby wypisane. Zwykle
++       lepsze jest rozszerzenie `unstyled`: dopasowuje tylko kompletne sekwencje CSI
++       (`csi.pattern`).
++   entry .escape   instancja `Stylize` dla `Escape`: surowa para jest wstawiana wokół spanu
++   entry .chromatic   instancja `Stylize` dla dowolnego koloru `Chromatic`: pierwszy plan spanu
++       `e"${WebColors.Red}(text)"` koloruje tekst na czerwono bez opakowania `Fg`; literał
++       `rgb"…"` lub `Chroma` działa tak samo.
++   entry .bg   instancja `Stylize` dla `Bg`: tło spanu
++   entry .fg   instancja `Stylize` dla `Fg`: pierwszy plan spanu
++   entry .bold   instancja `Stylize` dla `Bold`
++   entry .italic   instancja `Stylize` dla `Italic`
++   entry .underline   instancja `Stylize` dla `Underline`
++   entry .strike   instancja `Stylize` dla `Strike`
++   entry .conceal   instancja `Stylize` dla `Conceal`
++   entry .reverse   instancja `Stylize` dla `Reverse`
++   entry .faint   instancja `Stylize` dla `Faint`
++   entry .doubleUnderline   instancja `Stylize` dla `DoubleUnderline`
++   entry .blinkSlow   instancja `Stylize` dla `BlinkSlow`
++   entry .blinkFast   instancja `Stylize` dla `BlinkFast`
++   entry .overline   instancja `Stylize` dla `Overline`
++   entry .hyperlink   podstawienie dla `Hyperlink`: span staje się łączem OSC 8
++       Z etykietą `esc`, jak `Stylize`, więc nawias po nim otwiera span, ale span jest ramką
++       łącza, a nie ramką stylu.
++   entry .Input   czym staje się podstawienie do `e"…"`: tekstem, znacznikiem, surową parą sekwencji sterujących lub hiperłączem
++       Wyliczenie czterech przypadków. `TextInput(text: Teletype)` to wartość pokazywana jako
++       tekst, dołączana ze swoją stylizacją połączoną pod obowiązującym stylem;
++       `Markup(transform: Transform)` to wartość `Stylize`, oczekująca, aż następny znak
++       rozstrzygnie, czy otwiera span; `Escape(on: Text, off: Text)` – typ nazywany przez alias
++       pakietowy `Escape` – to surowa para; `Hyperlink(url: Text)` otwiera łącze.
++       `Runtime.insert` przekazuje jeden z nich do `State`.
++   entry .Pending   podstawienie znacznika, łącza lub sekwencji sterującej czekające, czy nastąpi po nim nawias
++       Jednotokenowe wyprzedzenie parsera, jako wyliczenie: `Style(transform)`, `Link(url)`
++       lub `Escape(on, off)`. Rozstrzyga je następny znak – nawias otwierający odkłada ramkę,
++       ukośnik wsteczny je anuluje, a cokolwiek innego stosuje je do reszty otaczającego
++       spanu.
++   entry .Frame   otwarty span na stosie parsera, z nawiasem, który go zamknie
+
+@ 0 3 0 1934e57a30138063146af9984b82884a
++         Funkcje, których wywołania emituje makro `e"…"` i które uruchamia ono też w czasie
++         kompilacji na częściach literalnych, aby znaleźć błędy nawiasów. Każda przyjmuje
++         `State`, mutuje go i zwraca, więc wywołania można łączyć w łańcuch.
+
+@ 0 5 0 0dce573a45da18421ae11885cb89595f
++         `Exception`, którego komunikat to `#detail`. Makro `e"…"`
++         uruchamia parser w czasie kompilacji i zgłasza ten sam szczegół jako błąd
++         kompilacji, więc w czasie wykonania wyjątek pojawia się tylko przy bezpośrednim
++         napędzaniu `Runtime`.
++     entry #detail   co było nie tak, jako `Message`
++   entry .Escapes   jak każdy atrybut stylu zapisuje się jako sekwencję sterującą: trait i standardowy zapis SGR `Standard`
+
+% 0 1 0 1e63c14820b387401f1ea643d6c0587b
+
+% 0 3 0 1ac3688bb829290f146de90f719a8c4a
+
+% 0 1 0 0c0684e088166f7909a1032941fa3289
+
+% 0 2 0 09c156ca2cefd3bf1b7d94fad5d3e3bb
+
+@ 0 9 0 040696ef7ef377370baafb2332e3de30
++       Nie do bezpośredniego użytku: obiekt istnieje po to, by makro i typy nieprzezroczyste
++       miały stabilne miejsce. `CharSpan` i `StyleWord` są stąd eksportowane do pakietu
++       `escapade`, a ich tamtejsze strony zawierają pełny opis.
++   entry .eMacro   makro stojące za `e"…"`: sprawdza nawiasy w czasie kompilacji i emituje parsowanie w czasie wykonania
++       Odczytuje części literału, przywołuje `Insertion[Ansi.Input, T]` dla typu każdego
++       podstawienia, uruchamia `Ansi.Runtime` na częściach w czasie kompilacji, aby
++       niezamknięty span był błędem kompilacji, i wstawia równoważny łańcuch wywołań `parse`
++       i `insert` zakończony `complete`. `\\` przed podstawieniem znacznika jest konsumowany,
++       a znacznik pomijany.
++   entry .CharSpan   półotwarty zakres pozycji w `Long`; zobacz `escapade.CharSpan`

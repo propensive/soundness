@@ -1,9 +1,39 @@
 jiku 2 language
 
-@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
-+ column  Befehl
-+ column  Prüft
-+ row  `make fuelcheck`  kompiliert jedes Tutorial mit Fuel gegen die eigene Test-Assembly von `main` (`.pyrocosm/fuel/config.tel`)
-+ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  dasselbe, für ein einzelnes Tutorial; `FUELCHECK='--language en'` für das Englische allein
-+ row  `make doccheck`  wertet jeden Code-Block über die Flame-REPL (`etc/doccheck.py`) gegen das neueste Release aus und prüft die verwendeten Namen gegen den Quelltext (`etc/doccheck-names.py`)
-+ row  `make doccheck DOC=json`  dasselbe, für ein einzelnes Tutorial
+@ 0 13 0 004b2625296a99e9099e8c08d7bab7fe
++ - Ein Beispiel muss jeden Namen, den es verwendet, in einem Code-Block desselben Tutorials
++   einführen, sodass die Code-Blöcke eine durchgehende Sitzung bilden. Braucht ein Tutorial einen
++   Wert, den es in der Prosa nicht sinnvoll konstruieren kann — einen Pfad, der existieren muss,
++   einen laufenden Dienst —, legen Sie die Bindung in `etc/fixtures/<tutorial>.scala` ab, das
++   beide Prüfer vor dem ersten Code-Block kompilieren.
++ - Eine Zeile, die nicht kompilieren soll, trägt einen nachgestellten Kommentar
++   `// does not compile` (optional mit einer Erklärung nach einem Doppelpunkt). Beide Prüfer
++   kompilieren sie für sich und melden sie, wenn sie doch kompiliert; Fuel zeigt ihren Fehler als
++   Anmerkung an der Zeile. Neue Beispiele verwenden stattdessen einen `errors show`-Code-Block,
++   aus dem unter „Zeigen, nicht erzählen“ genannten Grund.
++ - Ein schlichter Code-Block, den der REPL-Prüfer nicht auswerten darf, folgt auf eine Zeile, die
++   `<!-- doccheck: skip -->` enthält, und ein Tutorial, dessen Beispiele ein Sprachfeature in der
++   REPL brauchen, fordert es einmal mit einer Zeile an, die
++   `<!-- doccheck: language captureChecking -->` enthält.
++ - Ein Code-Block, der mehr sagt als sein Code, tut dies in einer TEL-Präambel: Er beginnt mit
++   ` ```scala fuel `, und die Präambel endet an einer Zeile, die `##` enthält. Ihre Direktiven
++   stehen unten.
+
+@ 0 17 0 13a5aaaefab14f91157923fcc0bfe4b7
++ column  Direktive
++ column  Verwenden für
++ column  Bedeutung
++ row  `typecheck`  einen Code-Block, der nicht in einer REPL-Sitzung laufen kann: einer, der einen Browser öffnet, einen Socket bindet, ein Terminal liest, eine JVM startet  Fuel kompiliert ihn, und der REPL-Prüfer lässt ihn in Ruhe
++ row  `compile`  einen Code-Block, dessen Code davon abhängt, dass ein Makro oder ein Inline-Given expandiert wird, oder der absichtlich nicht kompiliert  Fuel kompiliert ihn vollständig, wo `typecheck` vor der Expansion aufhört; der REPL-Prüfer lässt ihn in Ruhe
++ row  `errors show`  einen Code-Block, dessen Pointe sein Fehler ist  der Fehler wird darunter dargestellt
++ row  `run`  einen Code-Block, dessen Pointe ist, was er ausgibt, oder der Fehler, den er wirft  Fuel kompiliert und startet ihn und zeigt seine Ausgabe darunter; der REPL-Prüfer lässt ihn in Ruhe
++ row  `highlight`  den Teil eines Code-Blocks, um den es in der Prosa geht  der Bereich wird unterstrichen, mit einer Beschriftung daneben
++ row  `error`, `caution`  einen Teil eines Code-Blocks, der absichtlich falsch oder riskant ist  der Bereich wird markiert, wie der Compiler ihn markieren würde, mit der angegebenen Beschriftung
++ row  `parse`  eine Skizze, die überhaupt nicht kompilieren soll  sie wird nur geparst
++ row  `feature experimental.captureChecking`  den ersten Code-Block, der ein Sprachfeature braucht  das Feature ist von dort an aktiviert
++ row  `restart`  einen Code-Block, der nicht auf die vorigen folgen darf  die Sitzung beginnt neu
++ row  `frame`  eine Animation  jeder `frame` hat seinen `code` (und vielleicht ein `label`); spätere Code-Blöcke folgen auf den letzten
++ row  `alternative`  Fassungen desselben Codes, je eine unter einem Tab  jede hat ihren `code` (oder ihre `frame`s); spätere Code-Blöcke folgen auf die erste
++ row  `substitute`  Code, der zum Kompilieren da sein muss, für den Leser aber Rauschen ist  der Bereich wird als `...` gezeigt, oder als der angegebene Text
++ row  `focus`  einen Bereich eines langen Fragments oder eines einzelnen Frames, um den es in der Prosa geht  alles andere im Block verblasst
++ row  `path`  einen Code-Block, der den Inhalt einer Datei enthält  der Name der Datei wird darüber angezeigt, und ein `run`-Code-Block kann sie lesen

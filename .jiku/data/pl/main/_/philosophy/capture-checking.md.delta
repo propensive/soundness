@@ -1,8 +1,13 @@
 jiku 2 language
 
-@ 0 5 0 1868812e84eb598416b5121d3182beb3
-+ Gwarancja obejmuje to, co zapisuje typ, więc leniwy typ musi zapisywać to, co czeka na wykonanie.
-+ `Chain` jest leniwą listą, a łańcuch zbudowany wewnątrz bloku przez `map` lub `filter`, z funkcją
-+ używającą zdolności bloku, ma typ, który to mówi: jest to `Chain[element]^{…}` i nie może opuścić
-+ bloku. Taki łańcuch należy obliczyć wewnątrz bloku, przez `to[List]` lub `strict`, a to, co z tego
-+ powstaje, niczego nie zachowuje.
+@ 0 5 0 062f0e2acf6ba02b0fd9b59f1f801e0b
++ Sprawdzanie separacji jest włączone dla każdej biblioteki, a testy i benchmarki, które z niego
++ rezygnują, podają każdy swój powód, więc gwarancja jest sprawdzana, a nie tylko udokumentowana. To
++ pozwala zaoferować projekt bez kopiowania jako zwykłe API, a nie jako niebezpieczne API z
++ dołączonym ostrzeżeniem. Ta sama analiza pozwala, by tablicę, budowniczego mapy czy graf
++ zmieniał w miejscu jego jedyny właściciel, i to jest właśnie
++ [sprawdzana mutacja](checked-mutation.md).
+
+@ 0 2 0 0127316383f36db90b6e1f90547d8bbb
++ Sprawdzanie przechwytywania nie jest darmowe, a koszty ponosi
++ ten, kto pisze kod, a nie ten, kto go czyta.

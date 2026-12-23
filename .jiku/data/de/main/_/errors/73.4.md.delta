@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1b732cb8f3a78c4119726cde6355243c
++ **Behebung.** Geben Sie eine vollständige Dauer nach ISO 8601 an, etwa `P1Y2M3DT4H5M6S`
++ für ein Jahr, zwei Monate, drei Tage, vier Stunden, fünf Minuten und sechs
++ Sekunden. Ein `dur"…"`-Literal wird zur Kompilierzeit geprüft und kann diesen Fehler nicht auslösen.

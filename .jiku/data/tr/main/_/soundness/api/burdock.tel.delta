@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 11 0 15595e139e962b0e1117d4e7a21ae88b
++     - **derleme zamanında**, `externalize` uygulamanın giriş noktasını sarar; makrosu derlemenin
++       sınıf yolundaki her bağımlılık JAR'ının karmasını alır, her birini Burdock önbelleğine sabit
++       bağlantıyla bağlar ve karmaların listesini derlenmiş çıktıya
++       META-INF/burdock.deps kaynağı olarak gömer;
++     - **derlemeden sonra**, `soundness.repackage` giriş noktası (buradaki `repackage` metodu)
++       JAR'ı yerinde yeniden yazar: herkese açık bir URL'ye çözümlenen her karma — ipucu verilen GitHub
++       depolarının sürüm varlıkları (`GitHub`) ya da deps.dev (`DepsDev`) aracılığıyla —
++       bir `Burdock-Require` başvurusuna dönüşür, geri kalan her şey ise önbellekten gömülür;
++     - **başlatma sırasında**, yeniden paketlenmiş JAR'ın eklediği tek sınıf olan `Bootstrap`,
++       önbellekte bulunmayan her gereksinimi indirir, her birini karmasıyla denetler ve
++       uygulamayı manifest sırasındaki bir sınıf yolu üzerinde başlatır.
+
+@ 0 4 0 02430dde49d660fd14d767dd9e42644d
++       Doğrudan kullanım için değildir: Burdock'un derleme zamanı yarısıdır; derleyicinin JVM'inde
++       çalıştığı için yalnızca JDK'ya karşı yazılmıştır.
++   entry .ResourcePath   bağımlılık karmalarını tutan kaynak: `META-INF/burdock.deps`
++   entry .externalize   makro: sınıf yolundaki JAR'ların karmasını alıp önbelleğe alır, kaynağı yazar, bloğu döndürür

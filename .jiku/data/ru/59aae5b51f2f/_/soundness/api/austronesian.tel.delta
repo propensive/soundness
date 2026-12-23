@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 54 0 1baa3357183c5aed04d737888bad7142
++         Непрозрачный тип `Pojo <: Object` и компаньон, содержащий его конструирование, его
++         экземпляры `Encodable` и `Decodable` для примитивов и коллекций, расширение
++         декодирования `as` и `Pojo.Error`. Выводимые экземпляры для произведений и сумм, а также
++         экземпляр `Checkable` наследуются от `Pojo2`.
++     entry .apply   оборачивает строку, упакованный примитив, массив байтов или массив объектов как `Pojo`
++         Принимает значение одного из типов JDK, которые допускает `Pojo`, и возвращает его без
++         изменений как `Pojo`. Не проверяет элементы массива, которые сами должны быть `Pojo`.
++     entry .text      кодирует `Text` как его `String`
++     entry .string    кодирует `String` как саму себя
++     entry .int       кодирует `Int` как `java.lang.Integer`
++     entry .long      кодирует `Long` как `java.lang.Long`
++     entry .float     кодирует `Float` как `java.lang.Float`
++     entry .double    кодирует `Double` как `java.lang.Double`
++     entry .char      кодирует `Char` как `java.lang.Character`
++     entry .boolean   кодирует `Boolean` как `java.lang.Boolean`
++     entry .byte      кодирует `Byte` как `java.lang.Byte`
++     entry .dataEncodable       кодирует `Data` как `byte[]`, который является листом
++     entry .optionalEncodable   кодирует `Optional` как массив из его единственного значения или пустой массив
++         `Unset` — это пустой массив: ни один лист `Pojo` не может обозначать отсутствие.
++     entry .list   кодирует любую коллекцию `Iterable` из кодируемых элементов как массив объектов
++         Для любой `collection[element]`, у которой `collection` — подтип `Iterable` стандартной
++         библиотеки, а элементы являются `Encodable in Pojo`.
++     entry .listEncodable     кодирует `List` из Soundness с кодируемыми элементами как массив объектов
++     entry .setEncodable      кодирует `Set` из Soundness с кодируемыми элементами как массив объектов
++     entry .seriesEncodable   кодирует `Sequence` из Soundness с кодируемыми элементами как массив объектов
++         Собственные коллекции Soundness непрозрачны и не соответствуют `Iterable`, поэтому у
++         каждой свой экземпляр, разделяющий реализацию с `.list`.
++     entry .text2      декодирует `Text` из `Pojo`, содержащего `String`
++     entry .string2    декодирует `String` из `Pojo`
++     entry .int2       декодирует `Int` из `Pojo`, содержащего `java.lang.Integer`
++     entry .long2      декодирует `Long` из `Pojo`, содержащего `java.lang.Long`
++     entry .float2     декодирует `Float` из `Pojo`, содержащего `java.lang.Float`
++     entry .double2    декодирует `Double` из `Pojo`, содержащего `java.lang.Double`
++     entry .char2      декодирует `Char` из `Pojo`, содержащего `java.lang.Character`
++     entry .boolean2   декодирует `Boolean` из `Pojo`, содержащего `java.lang.Boolean`
++         Этот декодер, как и другие декодеры примитивов, выполняет приведение без проверки, так
++         что `Pojo` другого типа завершается сбоем с `ClassCastException`, а не с `Pojo.Error`;
++         проверяется только форма массивов.
++     entry .collection   декодирует коллекцию `Iterable` из массива объектов, элемент за элементом
++         Для любой стандартной `collection[element]` с `Factory`; при разрешении экземпляра нужна
++         `Tactic[Pojo.Error]`; `Pojo`, не являющийся массивом, порождает `Pojo.Error`. Декодер
++         элемента берётся по имени, так что тип, рекурсивный через коллекцию, такой как
++         `case class Tree(value: Text, children: List[Tree])`, выводится.
++     entry .listDecodable     декодирует `List` из Soundness из массива объектов, иначе порождая `Pojo.Error`
++     entry .setDecodable      декодирует `Set` из Soundness из массива объектов, иначе порождая `Pojo.Error`
++     entry .seriesDecodable   декодирует `Sequence` из Soundness из массива объектов, иначе порождая `Pojo.Error`
++         При разрешении нужна `Tactic[Pojo.Error]` в области видимости, и декодер элемента
++         берётся по имени, как в `.collection`, так что рекурсивный тип выводится.
++     entry .dataDecodable       декодирует `Data` из `byte[]`, иначе порождая `Pojo.Error`
++     entry .optionalDecodable   декодирует `Optional` из массива из одного значения или пустого, иначе порождая `Pojo.Error`
++     entry .as   декодирует `Pojo` как тип по выбору вызывающего кода
++         Встраиваемое расширение на `Pojo` для любого типа, который является `Decodable in Pojo`.
++         Декодер произведения или суммы порождает `Pojo.Error` при несовпадающей форме, а
++         неизвестная метка варианта порождает `Variant.Error` из distillate; в области видимости
++         нужна `Tactic[Pojo.Error]`.

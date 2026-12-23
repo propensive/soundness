@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0e74c4b8c435384607c3d1cd21582f3e
++ **Cancellation reaches the whole subtree.** Canceling a scope cancels its children,

@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 8 0 196f9e83dc71131d144cb9776894eb44
+@ 0 8 0 0fcad3e0e876a1c606b0ef63d84eba0c
 +     La libreria è un solo componente, `perihelion.core` (JVM), sopra il server di
 +     scintillate e i socket di coaxial. `Websocket.Masking`, `over`, `overIngressive`,
 +     `overTransmissible`, `Websocket`, `webSocket` e `Websocket.Sessional` sono esportati nel modulo
@@ -9,9 +9,31 @@ jiku 2 language
 +     client `wsClient` e `wsSessional`, i cui tipi raffinati con annotazioni di cattura
 +     andrebbero persi da un forwarder di esportazione sintetizzato
 +     (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel` e `Reader`
-+     sono pubblici nel package ma non esportati.
++     sono membri di `Websocket`: `Websocket.Channel` e `Websocket.Reader`.
 
-@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
+@ 0 19 0 1f34c16e9c98412a0561f66ab8243497
++   entry .Channel   il lato in uscita di una connessione: una coda di frame thread-safe, fatta avanzare verso il socket
++     detail
++         Un `Channel` è un conduit limitato di frame codificati. Il reader (che risponde ai `Ping`
++         e ai `Close`), il ciclo dell'handler (`Reply` e `Conclude`) e il `#send` di un programma
++         accodano tutti qui, sotto un lock, e un'unica pompa — lo scrittore della risposta del
++         server o il demone del client — lo svuota verso il socket, quindi una coda piena esercita
++         contropressione su ogni producer. Ogni frame viene mascherato una volta su questo
++         confine dal `Websocket.Masking` nell'ambito: lasciato passare da
++         `Websocket.Masking.Server`, mascherato con una nuova chiave da `Websocket.Masking.Client`.
++         Si costruisce con un `Websocket.Masking` e un `Buffering`; `Websocket#channel` e la
++         connessione client tengono quello della propria connessione, e un programma lo raggiunge
++         tramite loro. Sotto `import soundness.*` si scrive `Websocket.Channel`.
++     refer perihelion.Websocket
++     refer perihelion.Websocket.Masking
++     entry #send   accoda un messaggio come un unico frame completo, registrando `Websocket.Event.Sent`
++         Prende un `Message`; il frame viene scaricato subito, poiché un protocollo interattivo
++         deve consegnare ogni frame tempestivamente invece di riempire un blocco. Richiede un
++         `Websocket.Event is Loggable`.
++     entry #stop   termina lo stream in uscita, così la pompa finisce e il corpo della connessione termina
++     entry #close   accoda un frame di chiusura con un codice (predefinito `1000`), registra `Websocket.Event.Closed` e si ferma
+
+@ 0 14 0 1218b516b3361b341e9a8d232186e994
 +   entry .Reader   legge i frame di un peer trasformandoli in messaggi: riassemblaggio, `Ping`/`Pong`, `Close`, validazione UTF-8
 +     detail
 +         `Reader(body, channel)` è la metà in entrata condivisa dal server e dal client. Il suo
@@ -25,69 +47,12 @@ jiku 2 language
 +         corpo interrotto prima del tempo. Richiede una `Tactic[Websocket.Error]` e il
 +         `Websocket.Masking` del suo lato. Il cursore sul corpo viene creato solo quando il primo
 +         messaggio viene forzato, così un server può inviare il suo `101` e un client il suo
-+         primo frame prima che una lettura si blocchi. Pubblico nel package, non esportato in
-+         `soundness`.
++         primo frame prima che una lettura si blocchi. Sotto `import soundness.*` si scrive
++         `Websocket.Reader`.
 
-% 0 4 0 13b3264492a729a400455702b3810774
-
-@ 2 1 0 037895c3ab609008113f8afd97dddb1c
-+   entry .Sessional   presta a un ambito una `Websocket.Connection` connessa: `url.session { connection ?=> … }`
-
-% 3 1 0 0361006f9e9c60f50eca0e34a3c18ef5
-
-@ 4 7 0 102aa313fed86495035be8d669496cba
-+         L'istanza `Sessional` per `Websocket.Url`, dietro il given `wsSessional`. `#session` si
-+         connette tramite `wsClient`, presta la `Websocket.Connection` — handshake fatto, pompa
-+         in funzione — alla lambda, e la chiude con un frame di chiusura `1000` quando la lambda
-+         termina, sia che restituisca un valore sia che lanci un'eccezione. La connessione è una
-+         capability nuova, quindi né essa né uno stream preso in prestito da essa possono uscire
-+         dal blocco. Per un consumo a macchina a stati le forme naturali sono `url.react` e
-+         `url.exchange`; una sessione serve a un'interazione che non si adatta a un handler per
-+         messaggio.
-
-% 12 1 0 101a3fc82d61dc750d301f7c63236ed9
-
-% 13 1 0 0b74fe9ff341a40b09be1e9dd4c5e3b8
-
-% 14 1 0 1a0994f0af4223f70a9e0ef4231bb962
-
-% 15 1 0 171429a591a28fd60bab3a614e9f1dc8
-
-% 16 1 0 0f9223b1961c225009dd7aa033e296e3
-
-% 17 1 0 141bafae0186d25806568982f9598f72
-
-% 18 1 0 14c0b7b2f6613285020f924513d4bfd0
-
-% 19 1 0 1b197faa3922e340164bf2f1ecbff95a
-
-% 20 1 0 018e66e088aec241116c21a4f76fa73e
-
-% 21 1 0 1e096a5060317ef616a244ca497a99a3
-
-% 23 1 0 0545c70dc82e88531f2d6c50cef7f87e
-
-% 24 1 0 1ba46651f4ad635019b2199a70cea298
-
-% 25 1 0 1d2ed378502e0ba70cff63af2661533c
-
-% 26 1 0 0c60b31b401f7c4f07a54ac49910b323
-
-@ 28 2 0 15137659607206d21e8e94dd62896396
-+         Richiede il given `wsClient` (come parametro che cattura), un `Monitor` e una
-+         `Tactic[Socket.Error]` per il fallimento della connessione.
-
-% 30 1 0 1745f8b74b8cbad518ee7d2b300ed3aa
-
-% 31 1 0 1b18b413eb696b5709468f5e85018cce
-
-@ 32 3 0 07440768b9274c7f1515b41e1b73e9ce
-+     entry #session   si connette all'URL, presta la connessione alla lambda e poi la chiude
-+     entry #Result   l'handle prestato: una `Websocket.Connection^` nuova
-+     entry #Self   il soggetto: `Websocket.Url`
-
-@ 0 4 0 11c046050d1faf22076ade5c03d02978
-+ entry .wsSessional   il given `Websocket.Sessional`: importato per nome, `import perihelion.wsSessional`
-+     Costruito dal given `wsClient`, da un `Monitor` e da una `Tactic[Socket.Error]`, che
-+     trattiene. Non è esportato in `soundness`, poiché un forwarder sintetizzato perderebbe il
-+     suo tipo con annotazioni di cattura.
+@ 0 5 0 045bda498cb47bd91f954b183f412898
++         Websocket.Reader(spring, Websocket.Channel()).messages.to[List]
++         ```
++     refer perihelion.Websocket.Channel
++     refer perihelion.Websocket.Message
++     entry #messages   i messaggi riassemblati, pigramente, finché il peer chiude o il corpo termina

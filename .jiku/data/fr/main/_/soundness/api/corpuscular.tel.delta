@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 4 0 1e5419a836eb38e01e2f537ac87e274d
++     La bibliothèque a un seul ensemble de sources, `corpuscular.core`, dont les boucles ont une
++     forme pour la JVM et une forme portable ; les sommes de contrôle calculent les mêmes valeurs
++     sur la JVM, Scala.js, Scala Native et WebAssembly. `Adler32`, `Algorithm`, `Crc32`, `Crc64`
++     et `Digestion` sont exportés vers le package parapluie `soundness`.
+
+@ 0 3 0 11c1319319b98ed817249726ccded045
++   entry .table   les huit tables de découpage à 256 entrées de CRC-32, aplaties en un seul tableau
++       Un `Array[Int]` gelé de 2048 entrées : `table(n)` pour `n` inférieur à 256 est la table classique octet
++       par octet, et `table(k*256 + n)` replie un octet situé `k` positions plus loin dans un mot de huit octets.

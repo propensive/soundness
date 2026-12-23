@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 021a6301834bf3d61be3aa6b393b2554
++ Una libreria si può adottare da sola, e può cambiare senza disturbare le altre. I moduli di
++ Soundness non correlati non dipendono direttamente l'uno dall'altro, nemmeno quando devono lavorare
++ insieme. Piccole astrazioni condivise, cioè typeclass che descrivono solo ciò che serve, permettono
++ a due moduli di cooperare senza che nessuno dei due conosca l'altro. L'integrazione
++ che gli utenti sperimentano deriva da queste interfacce comuni, non da una rete di dipendenze rigide
++ tra componenti che dovrebbero restare separati.

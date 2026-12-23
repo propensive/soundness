@@ -1,0 +1,28 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     Wszystko oprócz `markdownPrintable` jest eksportowane do modułu zbiorczego `soundness`.
++     Pakiety wyboru –
++     `formatting`, `construables`, `teletypeFormattables` i `formattables` – przechowują
++     giveny importowane po nazwie, ponieważ `import soundness.*` (jak każdy import
++     wieloznaczny) nie importuje givenów; giveny, których czytelnik potrzebuje bez importu,
++     takie jak `Markdown.Formatting.unbounded` i `MarkdownPalette.default`, znajdują się w
++     obiektach towarzyszących i rozwiązują się przez zasięg niejawny.
+
+% 0 1 0 0a078eed311825ab096dfe7617713b20
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 10 0 0eea715aa89d6e4413b67aa97072730e
++       column  Pole
++       column  Koloruje
++       column  Domyślnie
++       row  `#heading`  tekst nagłówka i linie pod nagłówkami poziomu 1 i 2  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  tekst odnośnika  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  pierwszy plan spanu kodu  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  tło spanu kodu  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  `▎` obok cytatu blokowego  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  przerwa tematyczna  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  znaczniki list, prefiksy nagłówków, etykiety obrazów, HTML w wierszu i blokowy oraz niepodświetlone bloki kodu  `Chroma(0x80, 0x80, 0x80)`

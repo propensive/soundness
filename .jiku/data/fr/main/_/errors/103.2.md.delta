@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 0a588d6156feca4010758c7c43d55927
++ Levée lorsqu'une requête HTTP reçue ne peut pas être analysée.
+
+@ 0 3 0 0c6d6269e1580c1f1de2e93995ea4543
++ Elle couvre les défauts d'une requête telle qu'un serveur la lit : une ligne de requête mal
++ formée, un hôte manquant ou invalide, une ligne de requête ou des en-têtes au-delà de leur
++ limite. Une réponse en échec est plutôt une `Http.Error`, et une connexion en échec une
++ `Connect.Error`.
+
+@ 0 2 0 0ff59d8698fada8011b3326b16737b94
++ La raison désigne la partie fautive de la requête. La requête a été écrite par son client ; le
++ remède se trouve donc là : un serveur ne peut rien faire de plus que la refuser.

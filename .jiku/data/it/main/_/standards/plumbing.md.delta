@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 9 0 1e166b07c82aec1c025eb0f37427d165
++ column  Scritto a mano
++ column  Usare invece
++ row  `x.toString.tt`, un helper `render(x): Text` o `name(x): Text`  `x.show` (`Showable`), oppure `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  `.tt` nel punto di chiamata
++ row  `text.s.replace(…).nn.tt`, qualsiasi andata e ritorno `.s … .tt`  un'operazione su `Text` di gossamer, o aggiungerne una
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`, oppure `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` con un `Codepage` nell'ambito
++ row  un `toList`/`toMap` scritto a mano su un contenitore  un'istanza di `Convertible`, poi `.to[List]`/`.to[Map]`
++ row  un `match` che associa ogni costruttore di un enum a uno di un altro  `Enumerable`/`Extractable`, o un metodo del tipo di origine
+
+@ 0 4 0 0ecccc65bc2502cc0ca15b334c25eb61
++ Il modello non è deterministico. Il censimento è una classifica da cui lavorare, non un conteggio
++ da difendere; i booleani vengono registrati così che un punteggio sorprendente possa essere
++ verificato rispetto al codice, e un giudizio è conservato in base al digest della definizione,
++ così una nuova esecuzione interroga il modello solo sulle definizioni che sono cambiate, oppure
++ su tutte, una volta, dopo che è cambiata la griglia.

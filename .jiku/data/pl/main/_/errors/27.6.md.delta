@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0992a99f69b006760fd207045165c00d
++ Zgłaszany w czasie kompilacji przez makro `s8` z Hypotenuse, gdy wartość jest mniejsza niż
++ `-128`.

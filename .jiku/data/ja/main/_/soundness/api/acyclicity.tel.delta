@@ -1,37 +1,69 @@
 jiku 2 language
 
-@ 0 29 0 0cdafe98d90bd4891815728287b592fe
-+     entry .Reason   操作が失敗した理由：`Cyclic` または `NodeMissing(node)`
-+         `number`（`NodeMissing` は 1、`Cyclic` は 2）を持つ列挙型で、
-+         各ケースはエラーのメッセージが引用する `Clarification` である。
-+     entry .communicable   理由をそのメッセージとして描画する
-+     entry #reason   `Dag.Error.Reason`：`Cyclic` または `NodeMissing(node)`
-+   entry .nodal   `Nodal` インスタンス：`Dag` のノードと各ノードの後続
-+       コンパニオンを通して暗黙のスコープにある。`nodes` は与えられた順のノード、
-+       `successors(n)` は `n` が指すノード（グラフにないノードでは空）であり、
-+       `has` はマップの検索であって、走査ではない。
-+   entry .bidirectional   `Bidirectional` インスタンス。`Dysasymptotic.LinearScan` で制限されている
-+       `Dag` は前向きの方向しか保存しないので、その前任は、
-+       すべての辺を走査して値ごとに一度だけ計算される転置から得られる。したがってこのインスタンスは
-+       `Dysasymptotic.LinearScan` を取り、それは `import dysasymptotics.linearScan`
-+       で承認する。これが、`Dag` に対する汎用の `predecessors`
-+       拡張が必要とするものである。凍結された `Topology` は、制限なしに同じ問いに答える。
-+   entry .topological   `Dag` が循環を持たないことを保証する目印
-+       暗黙のスコープにある `Topological` インスタンスである。
-+       これにより、`Dag` は汎用の拡張を通して `linearized`、`reduction`、
-+       `traversal`、`layered` に、そして `dendrology` の図に受け入れられる。
-+   entry .traversable   トポロジカル順序に並んだノードのコレクションとしての `Dag`
-+       `Traversable` インスタンスなので、`dag.each`、`dag.fold`、`dag.to[List]`
-+       をはじめとするコレクションの語彙は、すべてのノードがその依存先の後に来る順でノードを見る。
-+   entry .inclusive   `dag.has(node)`：ノードがグラフにあるかどうか
-+   entry .countable   `dag.size` と `dag.nil`：ノードがいくつあるか、そして一つもないかどうか
-+   entry #map   `dag.map(lambda)`：ノードの名前を変え、`Digraph` を返す
-+       `Mappable` インスタンスではなくメソッドである。新しいノードは、
-+       呼び出しが書かれた場所でそれらに対して見つかる `Discernible` インスタンスによって区別されるからである。
-+       二つのノードが一つに対応付けられることがあり、
-+       それはそれらの辺を合わせて循環を閉じうるので、結果は `acyclic` が検査するまで `Dag` ではない。
+@ 0 4 0 1b34432b7d165acf0c81648966ac171e
++     すべての辺は**依存関係**として読まれる。`a -> b` は `a` が `b` に依存することを意味するので、ノードの `successors` はその依存先、`predecessors` はその依存元であり、`sources` は何にも依存しないノード（ビルドが始まる場所）、`sinks` は何からも依存されないノードである。
++     トポロジカル順序は、すべてのノードをその依存先の*後に*並べる。
 
-@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 8 0 1e24884446f89e5b1dc82c916e01b72b
++     `Dag` や `Digraph` は前向きの方向しか保存しないので、ノードの前任を見つけるにはすべての辺を走査することになる。
++     それを必要とする操作（`predecessors`、`ancestors`、`lineage`、`bypass`、`bypassAll`、`-`）は `Dysasymptotic.LinearScan` で制限されており、`import dysasymptotics.linearScan` で承認する。限られたノードの選択に対してマップ全体を再構築する `subgraph` は、`Dysasymptotic.LinearSize` で制限されている（`import dysasymptotics.linearSize`）。
++     一つの辺やノードの編集（`add`、`+`、`including`、`remove`）はグラフをコピーし、`Dysasymptotic.LinearEdit` で制限されている（`import dysasymptotics.linearEdit`）。
++     `Topology` はその場で編集され、凍結されると両方向を保持するので、そのどれも必要としない。
+
+% 5 1 0 15e17d61666907f811b3e11b1b13bd95
+
+@ 0 8 0 045b2c7485cb6ad019e3796b8db46e08
++         エラー `↯/s.72.1`：_the DAG operation failed because `reason`_。理由はその中で番号付けされる。
++         `Reason.Cyclic`（`↯/s.72.1.2`、_the graph contains a cycle_）は、検査付きのファクトリー `Dag(…)`、任意のグラフに対する `acyclic`、終点がすでに始点に到達している辺に対する `Dag#add`、そして同様に `Topology#add` によって発生する。編集中のグラフは変更されずに残る。
++         `Reason.NodeMissing(node)`（`↯/s.72.1.1`、_the node `node` is not present in the
++         graph_）は、グラフにないノードに対して `reachable`、`descendants`、`ancestors`、`lineage` によって発生する。`Dag` でも `Digraph` でも汎用の拡張を通しても同じであり、ノードはその `toString` で描画される。
+
+@ 0 13 0 0d1c95d82b2744f01fecc447cdd7e0d7
++   entry #thaw   このグラフのノードと辺を保持する、編集可能な `Topology[node]^`
++       `Topology(dag)` と同じである。新しい、排他的に所有されたトポロジーで、`add`、`remove`、`bypass` でその場で編集され、`Dag(topology)` か `Topology.freeze` で `Dag` として戻される。
++       多くの編集に適した形で、そこでは各編集のコストは約 1 マイクロ秒であり、`Dag#add` の到達範囲の大きさの検査とは対照的である。
++   entry #including   ノードがなければ、辺なしでそれを加えたグラフ
++       `Dysasymptotic.LinearEdit` が必要である。
++   entry #add   辺 `from -> to` を加えたグラフ。循環を閉じるなら `Dag.Error` を発生させる
++       `from` は `to` に依存する。
++       辺が循環を閉じる唯一の場合は、`to` がすでに `from` に到達している（または `from == to`）場合であり、これは `to` の到達範囲の探索で検査される。したがってコストはその到達範囲の大きさである。
++       その後グラフはコピーされ、それには `Dysasymptotic.LinearEdit`（`import dysasymptotics.linearEdit`）が必要である。
++       新しい終点はノードになる。
++       結果は `Dag` である。`+` は検査なしの形で、`Digraph` を返す。
+
+% 5 1 0 155b5a866342eeaa05e1b6b66b516605
+
+@ 0 17 0 0be8cec8f78634200978856a80feb2e1
++   entry #+   `dag + (from -> to)`：検査なしに辺を加えたもの。`Digraph` として返す
++       結果は循環を持ちうるので `Digraph` である。`acyclic` はそれを検査して `Dag` に戻し、`cycle` は証人があればそれを示す。
++       `add` は検査付きの形である。
++       `Dysasymptotic.LinearEdit` が必要である。
++   entry #++   `dag ++ other`：二つのグラフのノードと辺の和。`Digraph` として返す
++       二つの非巡回グラフが合わさって巡回グラフになることがあるので、結果は `Digraph` である。
++   entry #remove   辺 `from -> to` を取り除いたグラフ。両方のノードは残る
++       辺がなければ変わらない。
++       辺を取り除いても循環は作られないので、結果は `Dag` である。
++       `Dysasymptotic.LinearEdit` が必要である。
++   entry #-   `dag - node`：ノードと、その両端のすべての辺を取り除いたもの
++       ノードを指す辺は転置を通して見つけるので、`Dysasymptotic.LinearScan`（`import dysasymptotics.linearScan`）が必要である。
++       ノードの依存元はその依存関係を失い、他のものは得ない。それらを付け替える形は `bypass` である。
++   entry #bypass   ノードを取り除き、その各依存元をその各依存先へ付け替えたもの
++       ノードを通るすべての経路が残る。各前任はすべての後続を直接の依存先として得る。
++       各前任はすでにノードを通して各後続に到達していたので、これが循環を作ることはない。
++       `Dysasymptotic.LinearScan` が必要である。
+
+@ 0 14 0 17ce89a9811243651e78c4e8e7799cde
++   entry #layered   描画のために層に配置したグラフ。`Layering` として返す
++       各ノードは層に割り当てられ（依存先が依存元より上）、各層は隣の層とつなぐリンクの交差を減らすように並べられる。これは GraphViz の `dot` が描くような、Sugiyama の層状の手法である。
++       スコープ内の `Ranking` が層を決める。コンパニオンのデフォルトである `Ranking.LongestPath` は、すべてのノードを最も深い依存先の一つ下の層に置く。`import rankings.balancedRanking` は、依存元を持つ各ノードを、最も浅い依存元の一つ上の層まで引き下げる。
++       `dendrology` の `LayeredDagDiagram` が結果を描画する。
++   entry #traversal   すべてのノードに対する値。その依存先の値から計算される
++       `dag.traversal[result]((dependencyValues, node) => …)` はトポロジカル順序でノードを訪れるので、ラムダの各呼び出しはノードの後続のすでに計算された値を `Set` として見て、すべてのノードからその値への `Map` を返す。
++       これは依存関係のグラフに対するほとんどの処理（ビルドのコスト、伝播する制約、蓄積される推移的な集合）の形であり、手書きの再帰も訪問済み集合の管理も要らない。
+
+@ 0 55 0 167fb3b3a887be45087051f9ab6f9daf
 +   entry .apply   辺から、後続を伴うノードから、ノードの集合と関数から、または `Map` から作る `Digraph`
 +       `Dag.apply` と同じ四つの形で、循環の検査もエラーもない。辺から作る
 +       `Digraph(a -> b, …)`（両端が最初に現れた順にノードになる）、各ノードとその後続から作る
@@ -57,11 +89,14 @@ jiku 2 language
 +   entry #digraph   このグラフ自身
 +       `Dag`/`Digraph` の面に対して書かれたコードが、どちらに対してもその `Digraph` を求められるようにするためである。
 +   entry #including   ノードがなければ、辺なしでそれを加えたグラフ
++       `Dysasymptotic.LinearEdit` が必要である。
 +   entry #add   辺 `from -> to` を検査なしに加えたグラフ
-+       新しい終点はノードになる。`+` は辺を対として取る。
++       新しい終点はノードになる。`+` は辺を対として取る。`Dysasymptotic.LinearEdit` が必要である。
 +   entry #+   `graph + (from -> to)`：辺を加えたもの
++       `Dysasymptotic.LinearEdit` が必要である。
 +   entry #++   `graph ++ other`：二つのグラフのノードと辺の和
 +   entry #remove   辺 `from -> to` を取り除いたグラフ。両方のノードは残る
++       `Dysasymptotic.LinearEdit` が必要である。
 +   entry #-   `graph - node`：ノードと、その両端のすべての辺を取り除いたもの
 +       `Dysasymptotic.LinearScan` が必要である。
 +   entry #bypass   ノードを取り除き、その各前任をその各後続へ付け替えたもの
@@ -85,7 +120,7 @@ jiku 2 language
 +   entry #acyclic   一回の検査の後の、`Dag` としてのグラフ。循環があれば `Dag.Error` を発生させる
 +       O(n + e) で一度だけ行う。これが返す `Dag` が再び検査することはない。
 
-@ 0 48 0 17e4593843e884310e7c30eb8e74e332
+@ 0 48 0 036d264b845a79a01a1be94fa750db37
 +   entry .countable   `frozen.size` と `frozen.nil`
 +   entry .grown   `Int` の配列をより大きなものにコピーしたもの。実装の補助関数
 +       直接使うためのものではない。成長の補助関数は、
@@ -134,3 +169,25 @@ jiku 2 language
 +       逆にした順序は逆にした辺に対して有効な順序なので、コピーに並べ替えは必要ない。
 +       `frozen.invert.linearized` は `frozen.linearized.reverse` である。
 +   entry #snapshot   ハンドルを手放さずに得る、現在のグラフの永続的な `Dag`
+
+@ 0 7 0 102d97f531338e2c11ff450bf964fe07
++       `graph is Bidirectional by node` は、グラフがすべての辺を走査せずに、どのノードがあるノード*を*指すか（依存関係の読み方ではその依存元）に答えられることを示す。
++       凍結した `Topology` と `Hasse` は両方向を保存しており、制限のないインスタンスを持つ。
++       `Dag` や `Digraph` は前向きの方向しか保存しないので、そのインスタンスは `Dysasymptotic.LinearScan` の背後に制限されている。そこで一つのノードの前任を見つけるにはすべての辺の転置が必要で、そのコストは問いの範囲の外にあり、`import dysasymptotics.linearScan` によってプログラムにそれを承認させる。
++       パッケージレベルの `predecessors` 拡張はこのインスタンスを必要とする。
+
+@ 0 10 0 17b70428c7fa6a7a1b42ff3669b27ed4
++       `Dag#layered`（および任意の `Topological` なグラフに対する拡張 `layered`）の結果である。
++       すべてのノードは層に割り当てられる。`Ranking.LongestPath` では最も深い依存先の一つ下の層に置かれるので、ソースは層 0 を共有する。`import rankings.balancedRanking` を使うと、最も浅い依存元の一つ上の層まで引き下げられる。二つ以上の層にまたがるエッジは、間にある各層で `Layering.Vertex.Virtual` を通過するので、結果のすべてのリンクは隣接する層を結ぶ。
++       次に、各層の頂点は、その層と隣の層を結ぶリンクの交差を減らすように並べ替えられる。重み付き中央値による走査と隣接する要素の入れ替えを交互に行い、最大 24 回の走査か、描画が平面的になるまで続ける。これは、GraphViz の `dot` が描くのと同じ Sugiyama の手法である。
+
+@ 0 7 0 16adf391857b685e00ebbd640ecf0a26
++       列挙型で、`Dag#layered`、拡張 `layered`、`dendrology` の `LayeredDagDiagram` がコンテキスト値として受け取る。
++       `LongestPath` はすべてのノードを最も深い依存先の一つ下の層に置くので、何にも依存しないノードはすべて層 0 を共有する。
++       `Balanced` はそこから始めて、依存元を持つすべてのノードを、最も浅い依存元の一つ上の層まで引き下げる。これにより、深いところにあるものだけに供給するソースからの長いエッジが短くなる。
++       コンパニオンの `default` は `LongestPath` であり、`import rankings.balancedRanking` はそれより優先される。
+
+@ 0 3 0 09cee5138aa42778002f813ddadb925f
++       インポートがなければ、`deep.layered.rank(5)` は 0 である。
++   entry .longestPathRanking   `Ranking.LongestPath`：すべてのノードを最も深い依存先の一つ下の層に置く
++   entry .balancedRanking   `Ranking.Balanced`：依存元を持つすべてのノードを、最も浅い依存元の一つ上の層まで引き下げる

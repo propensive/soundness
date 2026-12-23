@@ -1,5 +1,15 @@
 jiku 2 release
 
+@ 0 4 0 1027d43f148da5f6103cfabe48d2ad00
++     are *opaque* types which expose none of the stdlib's members. An `Array` is a JVM
++     array underneath, which costs nothing to wrap; a `Sequence` is a tree of Proscenium's own;
++     a `List` is a linked list of Proscenium's own cells; and a `Set`, a `Map` and a
++     `Ledger` are tables of its own. A `Buffer` and a `Queue` are mutable and held
++     exclusively: a sequence which grows in place, and a queue with two ends. `Chain` is a lazy
+
+@ 0 1 0 194f63975103b5080d0404c7f5387bd3
++     `Sequence`, a `Set`, a `Map` or a `Ledger` — and back with the
+
 @ 1 0 0 136e9c138c0b101f171a7c368307bf1b
 +   entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
 +       A read-only view made in constant time, for code which only walks a sequence: a codec
@@ -19,6 +29,89 @@ jiku 2 release
 
 @ 0 5 0 118d7ea68c63cc2b0193af43615433d4
 
+@ 0 1 0 1329cf30a8d6d0051a73e11955cdfdfe
++ entry .Sequence   an immutable indexed sequence, a tree of Proscenium's own
+
+@ 0 1 0 106b5546b51ec1680bde5111f265f799
++       `List`. It is a tree of Proscenium's own, and not a standard-library `Vector`, with the same
+
+@ 1 0 0 08ce1fd892b77ec01f2bb92648c4ff3e
++   entry .build   `Sequence.build[Int] { buffer => … }`: a sequence of what a block adds to a `Buffer`
++       The block is lent an exclusive `Buffer`, and what it has written comes back as a
++       `Sequence` without being copied.
++   entry .freeze   consumes a `Buffer` and yields its elements as a `Sequence`, without copying
++   entry .thaw   a `Buffer` which begins as a sequence, without copying it
++       The buffer shares the sequence's tree, and copies each part of it only when it first
++       writes there, so the sequence itself never changes.
++   entry .Shape   how a sequence keeps its elements: as references, or unboxed in arrays of a primitive type
++       A contextual value of `apply`, `empty`, `from`, `build` and `map`. One is always found,
++       by the inline given `Shape.shape`: unboxed storage for `Int`, `Long`, `Double`, `Float`,
++       `Short`, `Char`, `Byte` and `Boolean` where the element type is known, and references
++       where it is only a type parameter. A sequence is read the same way whichever it has.
++   entry .unboxed   whether every element is kept in an array of its own primitive type
++   entry .gathering   a stdlib `Factory` which builds a `Sequence`
+
+@ 0 2 0 0e0d06db18c885561e9d3d0ab5df2f7b
++   entry .stdlib   the sequence as a `scala.collection.immutable.IndexedSeq`, a view which copies nothing
++       The greppable bridge to a stdlib or Java API. A use which needs a `Vector` writes
++       `sequence.stdlib.toVector`, which copies.
+
+@ 0 1 0 1f719da4edcb03db1104fca05b008bd9
++ entry .Buffer   a mutable sequence which grows in place, held exclusively
++     The mutable form of a `Sequence`: `Buffer[element]()` makes an empty one, `Sequence.build`
++     lends one to a block, and `Sequence.thaw` makes one of a sequence. `add` puts an element
++     at the end and `prepend` at the front; `read(index)` and `buffer(index) = element` read
++     and replace by an `Int` index, and throw outside the range, where `probe(index, absent)`
++     is total; `insert`, `remove`, `pull`, `truncate` and `clear` edit in place. Only an
++     exclusive reference, `Buffer[element]^`, can write. `Sequence.freeze` consumes a buffer
++     and `snapshot()` leaves it usable; both give a `Sequence` without copying the elements.
++
++ entry .Queue   a mutable queue with two ends, held exclusively
++     `Queue[element]()` makes an empty one. `add` puts an element at the back and `take()`
++     removes the one at the front; `prepend` puts one at the front and `pull()` removes the
++     one at the back, at the same cost. `take` and `pull` throw `NoSuchElementException` on
++     an empty queue. `queue(index)` reads the element `index` places behind the front, and
++     `probe(index, absent)` is its total form.
++
++ entry .Set   an immutable set, a table of Proscenium's own
+
+@ 0 1 0 1c8d56a265e16e9c054af542f4b87260
++       stdlib's. A table of Proscenium's own, and not a standard-library `Set`, with the same design as
+
+@ 0 1 0 1e2622187e14972408e35ed28e19993d
++   entry .stdlib   the set as a `scala.collection.immutable.Set`, a view which copies nothing
+
+@ 0 1 0 1e7296a6d184f96d1d801c6bcf6bffce
++ entry .Map   an immutable map from keys to values, a table of Proscenium's own
+
+@ 0 1 0 17b251e6efcaa5290a2e013de46facae
++       transforms entries as pairs. A table of Proscenium's own, and not a standard-library `Map`,
+
+@ 0 1 0 07c4e3af2d756ff10c6e978a287ea325
++   entry .stdlib   the map as a `scala.collection.immutable.Map`, a view which copies nothing
+
+@ 0 2 0 1a2b6ded4318e7350ecb688ae76993df
++       above; call-site code uses the extension vocabulary. `.read` gives `null` for an
++       absent key; the `Optional`-returning `at` is layered above, in the
+
+@ 2 1 0 16e597ac2ef1b7b00c8ce7e7c42c4971
++   entry .read   the value for a key, or `null` if it is absent: a primitive
+
+@ 0 1 0 012a3b3941659182155893ea234beaa5
++ entry .Ledger   an insertion-ordered immutable map, a table of Proscenium's own
+
+@ 0 4 0 1b4bcbfb0b831e42035dd5a586310678
++       the order they were first added, which `Map` deliberately does not. It is a table of
++       Proscenium's own: its entries lie in a row in that order, beside an index of where each
++       key is, so a lookup takes constant time however many entries the ledger holds, and an
++       edit copies the ledger, as it does a `Map`. The
+
+@ 0 1 0 1408a4ef26b2d6b50dd5ee72f585082c
++   entry .stdlib   the ledger as a `scala.collection.immutable.SeqMap`, a view which copies nothing
+
+@ 2 1 0 09402c63dd879c230b8052efd3abc862
++   entry .read   the value for a key, or `null` if it is absent: a primitive
+
 @ 1 0 0 1adfd35f05eabb33145dfe25020816f3
 +   entry #map   each element transformed, lazily: the result retains the chain and the lambda
 +   entry #filter   the elements which satisfy a predicate, lazily
@@ -33,6 +126,9 @@ jiku 2 release
 +   entry #computed   whether the first cell has been evaluated, without evaluating it
 
 @ 0 11 0 19b9e6e68a0ca756090bb834517f9659
+
+@ 0 1 0 05f7751589d1d73802172fdb4d293e06
++     literal ordinal decides the bound at compiletime, so the read is total and an
 
 @ 2 0 0 14a409425144dda11459ced703d8d9b9
 + entry .nan   whether a `Double` or a `Float` is a NaN
@@ -186,4 +282,7 @@ jiku 2 release
 +     integral types, `Char`, `Boolean`, `String` and enumerations; `Text` has its own.
 +
 
-@ 0 1 0 19f8ab7bc09f664b18f8d72907a6165a
+@ 0 54 0 1790c9e12a2c6f481eabaa337780c7dd
+
+@ 0 1 0 06cd201d1b56c4371067eb417a38e198
++     with another library's in the umbrella package, or which is a compiletime or internal

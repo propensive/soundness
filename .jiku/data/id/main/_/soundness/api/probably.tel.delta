@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 22 0 1f48f71ce4875d810743c30e5d4f94c1
++     - **Mendeklarasikan**: `test`, `suite`, `impromptu`, dan `aspirationally` adalah fungsi
++       tingkat paket; masing-masing memerlukan `Testable` dalam cakupan (milik `Suite` itu
++       sendiri, milik blok `suite`, atau milik blok `impromptu`) dan, untuk melakukan asersi,
++       sebuah `Runner`. Sebuah tes dapat membawa moniker yang stabil (`n"square"`) dan tag
++       (`n"slow"`), keduanya literal `n"…"` yang diperiksa pada waktu kompilasi terhadap plane
++       penamaan `Probing` dan `Tagging`.
++     - **Melakukan asersi**: `Test#assert` dan `Test#check` adalah makro yang menemukan
++       `Runner` dan `Inclusion` untuk tipe laporannya, menjalankan badan tes, dan mencatat sebuah
++       `Verdict`. `assert` menuntut badan yang **murni** (yang tidak menutup kapabilitas apa
++       pun), yang memungkinkan runner berantrean (`--workers=<n>`) menjalankannya di thread
++       worker; `check` menerima badan apa pun, menjalankannya secara inline, dan mengembalikan
++       nilainya. Keduanya tidak me-resolve apa pun tentang bagaimana sebuah kegagalan akan
++       ditampilkan: asersi yang gagal didiagnosis sesudahnya, dan hanya jika host memintanya
++       (`--diagnose=…`; lihat `Diagnosis`).
++     - **Menyebarkan**: `Test.Id#over` menjalankan satu tes sekali per nilai sebuah `Axis` (atau
++       per kombinasi dua sumbu), dengan mencatat setiap putusan pada koordinat itu dari satu tes
++       bernama.
++     - **Menjalankan**: sebuah `Runner` dibangun dari `Selection` (diurai dari term baris
++       perintah: hash, moniker, glob, `kind:`, `tag:`, `not:`, batasan sumbu, `--list`,
++       `--scale=`, `--workers=`) dan sebuah `Reporter`; `Reporter.report` mengakumulasi sebuah
++       `Report`, yaitu pohon `Entry` yang sel-selnya memuat `Run` berisi `Metric`, dan
++       mengeluarkan setiap datum sebagai `TestEvent`.
++     - **Mengukur**: `Benchmark`, `Strain`, dan `Hotspots` adalah hasil dari tiga jenis yang
++       diukur waktunya (benchmark, tes stres, profil, dideklarasikan melalui pustaka sedentary),
++       masing-masing dengan `Inclusion[Report, …]` yang mencatatnya sebagai metrik pada sebuah
++       koordinat.
+
+@ 0 15 0 1739db7407a34b020c21baa2faa1749f
++     Pustaka ini memiliki enam komponen. `probably.core` (JVM, Scala.js, dan Scala Native)
++     memuat segalanya kecuali `Suite` dan format transmisi; `probably.cli` menambahkan `Suite`;
++     `probably.events` menambahkan `Streamer` dan `Standalone`, framing BinTEL untuk stream
++     peristiwa bagi host; `probably.diagnosis` (hanya JVM) menambahkan `Dissector`, mesin
++     yang mendiagnosis asersi yang gagal, dan bersamanya dependensi pada kompiler; dan
++     `probably.coverage` serta `probably.instrument` memuat `Coverage` dan `Instrumenter`, yang
++     dipakai host untuk menghitung apa yang dijangkau setiap tes. `Entry`, `ReportLine`,
++     `Selection`, `Standalone`, `TestEvent`, dan `TestsMap` tidak diekspor ke payung `soundness`,
++     dan diimpor dari `probably` berdasarkan nama. Begitu pula `probably.Tag`, yang namanya di
++     sana adalah tag HTML milik honeycomb: tulis `probably.Tag` ketika tipe itu harus dinamai (tag
++     biasanya ditulis sebagai literal `n"…"`). Kosakata pemeriksaan hypotenuse — `===`, `!==`,
++     `+/-`, `±`, `Checkable`, dan `Tolerance` — diekspor ulang di sini agar `import probably.*`
++     tetap menyediakannya. Paket pilihan `harnesses` dan `decimalizers` memuat given yang diimpor
++     berdasarkan nama, karena `import probably.*` tidak mengimpor given.
+
+@ 0 3 0 1dc9ec89e5a77bd11e988b8d5f0f26bb
++       Bentuk kedua menamai tes dengan sebuah **moniker** lebih dulu, `test(n"square", m"square a
++       number")`: identifier Java yang diperiksa pada waktu kompilasi, yang merujuk tes itu
++       secara stabil dalam seleksi dan grafik, bagaimanapun deskripsinya diubah kata-katanya.
+
+% 4 1 0 19d8e6e02fb8768105d958f41a893ae9
+
+@ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
++ entry .Impromptu   topik sebuah `Testable` yang tesnya tidak diatribusikan ke sebuah `Suite` pada waktu kompilasi
++     Sebuah `Label` opaque yang tidak sama dengan literal apa pun: tes yang dideklarasikan di bawah
++     `Testable of Impromptu` (di dalam blok `impromptu`, atau untuk metode yang menerima
++     `(using Testable of Impromptu)`) hanya dikenal dengan menjalankannya, dan tidak ada daftar
++     yang dibuat tanpa menjalankan suite yang mencakupnya.
+
+@ 0 5 0 0057d491f1e2dc150cc167d14f74e4f8
++       Tag ditulis sebagai literal `n"…"` setelah deskripsi tes, `test(m"fetches",
++       n"slow", n"network")`, dan diperiksa pada waktu kompilasi terhadap aturan `Tagging`
++       (`[A-Za-z_][A-Za-z0-9_-]*`, sehingga dapat diketik tanpa tanda kutip di baris perintah dan
++       dilengkapi oleh shell). Seleksi menerima berdasarkan tag (`tag:slow,network`: salah satunya)
++       dan mengecualikan berdasarkan tag (`not:tag:slow`), dan host dapat menghitung tag yang
++       dibawa sebuah classpath dari indeksnya.
+
+% 1 1 0 0d920769584b5d8518c1dcce134da1a9
+
+% 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
+
+% 0 1 0 0c56f46e58362f351f2bc21149db91ee
+
+% 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32

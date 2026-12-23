@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 67 0 1d9d2c2d736c101804fd2d31338c358c
++           Konflik bukanlah galat: `merge`, `cherryPick`, `revert`, `rebase`, dan penerapan stash
++           mengembalikan hasil `Stopped(operation)` yang menyebutkan path yang berkonflik; setelah
++           path-path itu diselesaikan dan ditambahkan, `continue()` menyelesaikan operasi.
++       entry .status   keadaan setiap path yang berubah, sebagai `Stale[List[Git.PathStatus[worktree.Plane]]]`
++           Berkas yang tidak dilacak disertakan kecuali `untracked = false`; berkas yang diabaikan
++           hanya disertakan dengan `ignored = true`.
++       entry .diff   berkas kerja terhadap indeks, sebagai `Stale[List[Delta]]`
++       entry .diffStaged   indeks terhadap HEAD, sebagai `Stale[List[Delta]]`
++       entry .diffAgainst   berkas kerja terhadap sebuah revisi, sebagai `Stale[List[Delta]]`
++       entry .diffBetween   tree dari dua commit dibandingkan satu sama lain, sebagai `List[Delta]` biasa
++           Dikunci oleh hash, sehingga tidak `Stale`.
++       entry .tracked   setiap path yang dilacak indeks, pada plane milik handle, sebagai list `Stale`
++       entry .conflicts   setiap path yang berkonflik, pada plane milik handle, sebagai list `Stale`
++       entry .currentBranch   branch yang di-checkout, atau `Unset` ketika HEAD terlepas (detached), sebagai `Stale`
++       entry .stashes   entri-entri stash, terbaru terlebih dahulu, sebagai `Stale[List[Git.Stash.Entry]]`
++       entry .add   men-stage path
++           Menerima sejumlah `Path on worktree.Plane`, yang dibentuk sebagai `worktree / "name"`.
++       entry .addAll   men-stage setiap perubahan, seperti `git add --all`
++       entry .rm   menghapus path dari indeks dan, kecuali `cached`, dari working tree
++           `rm(paths*)(cached, force)`: `force` menghapus path yang memiliki perubahan lokal.
++       entry .mv   mengganti nama sebuah path di indeks dan working tree
++       entry .unstage   menghapus path dari indeks, membiarkan berkas kerja apa adanya
++       entry .restore   memulihkan path di working tree (atau, dengan `staged`, di indeks) dari sebuah revisi
++           `restore(paths*)(source, staged)`: dari indeks kecuali `source` diberikan.
++       entry .clean   menghapus berkas yang tidak dilacak, serta direktori atau berkas yang diabaikan jika diminta, dan mengembalikan path yang dihapus
++       entry .commit   meng-commit indeks, bersyarat pada pembacaan HEAD, dan mengembalikan hash commit yang baru
++           `commit(message, head, author, signer, allowEmpty)`: tree ditulis, objek commit
++           dirakit di sini — identitas yang dikonfigurasi sebagai committer (dengan memunculkan
++           `NoSuchConfig` jika `user.name` atau `user.email` tidak diatur), dan juga sebagai author
++           kecuali `author` diberikan — ditandatangani oleh `Git.Signer` jika diberikan, disimpan,
++           dan HEAD dipindahkan dengan compare-and-swap. Tree yang tidak berubah dari milik
++           induknya memunculkan `NothingToCommit` kecuali `allowEmpty`. Objeknya dirakit, bukan
++           dibuat oleh `git commit`, sehingga penandatanganan tidak pernah keluar dari proses dan
++           kode yang sama melayani kedua backend; hook tidak dijalankan dan `commit.gpgsign` tidak
++           dirujuk.
++       entry .amend   menulis ulang commit ujung dengan pesan atau tanda tangan baru, mempertahankan induk dan author-nya
++           `amend(message, head, signer)`: tree-nya adalah indeks sebagaimana adanya saat ini.
++           Memunculkan `NoSuchRef(HEAD)` pada branch yang belum lahir.
++       entry .reset   memindahkan HEAD ke sebuah revisi di bawah suatu `Git.Reset.Mode`, bersyarat pada pembacaan HEAD
++           `Soft` hanya memindahkan HEAD; `Mixed` juga me-reset indeks; `Hard` juga me-reset
++           berkas kerja; `Merge` dan `Keep` adalah varian git yang lebih aman. Mengembalikan
++           commit tujuan; memunculkan `NoSuchRef` jika revisi tidak dapat di-resolve.
++       entry .checkout   men-checkout sebuah revisi, melepas HEAD, bersyarat pada pembacaan HEAD; mengembalikan pembacaan yang baru
++       entry #switch   beralih ke sebuah branch, membuatnya pada HEAD terlebih dahulu jika `create`, bersyarat pada pembacaan HEAD
++           Mengembalikan `Stale[Git.Head]` yang baru. Memunculkan `Dirty(paths)` jika perubahan
++           lokal akan tertimpa, dan `RefExists` jika `create` menyebutkan branch yang sudah ada.
++       entry .merge   me-merge sebuah revisi ke HEAD, bersyarat pada pembacaan HEAD, di bawah suatu kebijakan fast-forward
++           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto` melakukan fast-forward
++           bila memungkinkan, `Only` menolak selain itu (`NotFastForward`), `Never` selalu membuat
++           commit merge. Hasilnya adalah `FastForwarded`, `Merged`, `UpToDate`, atau
++           `Stopped(operation)` saat terjadi konflik.
++       entry .cherryPick   menerapkan commit-commit ke atas HEAD, bersyarat pada pembacaan HEAD; dengan `noCommit`, hanya ke indeks
++       entry .revert   menerapkan kebalikan dari commit-commit ke atas HEAD, bersyarat pada pembacaan HEAD
++       entry .rebase   me-rebase HEAD ke atas sebuah revisi, bersyarat pada pembacaan HEAD, dengan opsi
++           `rebase(onto, head, upstream, options)`: `upstream` membatasi commit yang diputar
++           ulang, sebagaimana `git rebase --onto` menerimanya. `Stopped(operation)` saat terjadi
++           konflik membawa jumlah commit yang sudah selesai dan yang tersisa.
++       entry .pull   mengambil sebuah branch dari remote dan me-merge atau me-rebase-nya, bersyarat pada pembacaan HEAD
++           `pull(remote, head, branch, mode, activity)`: branch saat ini kecuali `branch`
++           diberikan (dengan memunculkan `Detached` jika HEAD tidak berada pada branch mana pun);
++           `Git.Pull.Mode.Merge` kecuali `mode` menyatakan lain. Memerlukan `Internet`.
++       entry .continue   menyelesaikan operasi yang sedang berlangsung setelah konfliknya diselesaikan dan ditambahkan
++           Memunculkan `NoOperationInProgress` jika tidak ada operasi.
++       entry .skip   melewati commit saat ini dari operasi yang sedang berlangsung
++       entry .abandon   meninggalkan operasi yang sedang berlangsung, memulihkan HEAD, indeks, dan berkas kerja ke keadaan awalnya
++           `--abort` milik git. Mengembalikan `Stale[Git.Head]` yang dipulihkan.
++       entry .quit   meninggalkan operasi yang sedang berlangsung tanpa memulihkan apa pun, seperti `--quit` milik git
++       entry .stash   menyimpan keadaan yang belum di-commit sebagai entri stash, dan mengembalikan commit-nya, atau `Unset` jika tidak ada apa pun

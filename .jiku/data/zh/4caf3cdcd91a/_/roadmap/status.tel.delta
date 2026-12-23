@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
++   baseline  13 个文件使用排序的标准库集合（2026-12-21，此时判定标准不再统计编译器自己的 TreeMap，它是一个树变换器，有八个文件提到它，而我们的任何集合都无法取代它；算上这些文件，2026-12-21 为 21 个；2026-12-15 为 19 个，此时判定标准把 TrieMap 交给了 core-9；算上它，2026-12-15 为 22 个，2026-12-06 为 32 个，2026-10-21 为 31 个，2026-09-25 为 32 个，2026-08-01 为 16 个）。这 13 个文件中，五个需要最近的键或一个范围内的键，一个需要最旧的条目，其余的只需要按顺序排列的键
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
++   baseline  Sequence 是 scala.collection.immutable.Vector 的不透明别名；proscenium 之外有 153 个文件使用 ArrayBuffer、ListBuffer、ArrayList 或 VectorBuilder，34 个提到 Vector（2026-12-15）
++   criterion  Sequence 是 proscenium 自己的松弛基数（relaxed-radix）向量，带有一种可在常数时间内冻结的独占可变形式；git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l 只统计到边界文件
+
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
++   baseline  27 个文件使用标准库或 Java 的队列、双端队列、优先队列、位集合、LongMap，或者弱键映射或按身份作键的映射（2026-12-15）
++   criterion  proscenium 提供其中每一种；git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l 只统计到边界文件
+
+@ 0 2 0 0e07350b9c0fecd11b954dcdfaf8d93f
++   baseline  proscenium 的基准测试涵盖了 Map 和 Set 与标准库对应集合的比较；List、Chain、Sequence、Ledger 和可变集合都没有基准测试（2026-12-15）
++   criterion  每个 proscenium 集合都针对其使用者所依赖的每项操作，与它所取代的标准库或 Java 集合进行基准测试比较，并随每次提交记录结果，且没有一项的变慢超出运行本身的噪声

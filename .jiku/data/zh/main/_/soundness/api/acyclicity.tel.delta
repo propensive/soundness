@@ -1,37 +1,76 @@
 jiku 2 language
 
-@ 0 29 0 0cdafe98d90bd4891815728287b592fe
-+     entry .Reason   操作失败的原因：`Cyclic` 或 `NodeMissing(node)`
-+         一个带有 `number` 的枚举（`NodeMissing` 为 1，`Cyclic` 为 2），
-+         每个分支都是错误消息所引用的 `Clarification`。
-+     entry .communicable   将原因渲染为其消息
-+     entry #reason   `Dag.Error.Reason`：`Cyclic` 或 `NodeMissing(node)`
-+   entry .nodal   `Nodal` 实例：`Dag` 的节点以及每个节点的后继
-+       通过伴生对象处于隐式作用域中。`nodes`
-+       是按给出顺序排列的节点，`successors(n)` 是 `n`
-+       指向的节点（对图中没有的节点为空），而 `has` 是映射查找，从不扫描。
-+   entry .bidirectional   `Bidirectional` 实例，以 `Dysasymptotic.LinearScan` 为门控
-+       `Dag` 只存储正向，因此其前驱来自每个值计算一次的转置，
-+       计算时扫描每条边。因此该实例需要一个 `Dysasymptotic.LinearScan`，
-+       通过 `import dysasymptotics.linearScan` 确认，
-+       这正是泛型 `predecessors` 扩展方法在 `Dag` 上所需要的。
-+       冻结的 `Topology` 无需门控即可回答同样的问题。
-+   entry .topological   证明 `Dag` 不含环的标记
-+       `Topological` 实例，处于隐式作用域中。正是它让 `Dag`
-+       能通过泛型扩展方法使用 `linearized`、`reduction`、`traversal`
-+       和 `layered`，以及使用 `dendrology` 图示。
-+   entry .traversable   将 `Dag` 视为其节点的集合，按拓扑顺序排列
-+       `Traversable` 实例，因此 `dag.each`、`dag.fold`、`dag.to[List]`
-+       及其余集合词汇看到的节点中，每个节点都位于其依赖之后。
-+   entry .inclusive   `dag.has(node)`：节点是否在图中
-+   entry .countable   `dag.size` 和 `dag.nil`：节点数量，以及是否没有节点
-+   entry #map   `dag.map(lambda)`：重命名节点，返回 `Digraph`
-+       这是一个方法，而不是 `Mappable` 实例，
-+       因为新节点要靠调用处为它们找到的 `Discernible` 实例来区分。
-+       两个节点可能映射为同一个，这会合并它们的边并可能闭合一个环，
-+       因此在 `acyclic` 检查之前结果不是 `Dag`。
+@ 0 4 0 1b34432b7d165acf0c81648966ac171e
++     每条边都被解读为一个**依赖**：`a -> b` 表示 `a` 依赖于 `b`，因此节点的 `successors` 是它的依赖，`predecessors` 是依赖它的节点，`sources` 是不依赖任何节点的节点（构建从这里开始），`sinks` 是没有任何节点依赖的节点。
++     拓扑排序将每个节点列在其依赖*之后*。
 
-@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 8 0 1e24884446f89e5b1dc82c916e01b72b
++     `Dag` 或 `Digraph` 只存储正向，因此查找节点的前驱需要扫描每条边。
++     需要这一点的操作——`predecessors`、`ancestors`、`lineage`、`bypass`、`bypassAll` 和 `-`——以 `Dysasymptotic.LinearScan` 为门控，
++     通过 `import dysasymptotics.linearScan` 确认；
++     `subgraph` 会为有界的节点选择重建整个映射，以 `Dysasymptotic.LinearSize` 为门控（`import dysasymptotics.linearSize`）。
++     对单条边或单个节点的编辑（`add`、`+`、`including` 和 `remove`）会复制图，
++     以 `Dysasymptotic.LinearEdit` 为门控（`import dysasymptotics.linearEdit`）。
++     `Topology` 就地编辑，冻结后保存两个方向，因此这些它都不需要。
+
+% 5 1 0 15e17d61666907f811b3e11b1b13bd95
+
+@ 0 8 0 045b2c7485cb6ad019e3796b8db46e08
++         错误 `↯/s.72.1`，_the DAG operation failed because `reason`_，原因在其中编号。
++         `Reason.Cyclic`（`↯/s.72.1.2`，_the graph contains a cycle_）由带检查的工厂方法 `Dag(…)`、
++         任何图上的 `acyclic`、目标已能到达其源的边上的 `Dag#add`，
++         以及同样情形下的 `Topology#add` 抛出；被编辑的图保持不变。
++         `Reason.NodeMissing(node)`（`↯/s.72.1.1`，_the node `node` is not present in the graph_）由 `reachable`、
++         `descendants`、`ancestors` 和 `lineage` 针对图中没有的节点抛出——在 `Dag`、
++         `Digraph` 上以及通过泛型扩展方法都是如此——节点以其 `toString` 渲染。
+
+@ 0 13 0 0d1c95d82b2744f01fecc447cdd7e0d7
++   entry #thaw   保存本图节点和边的可编辑 `Topology[node]^`
++       与 `Topology(dag)` 相同：一个全新的、独占所有的拓扑，用 `add`、`remove` 和 `bypass` 就地编辑，
++       并通过 `Dag(topology)` 或 `Topology.freeze` 作为 `Dag` 交还。
++       这是进行大量编辑的合适形式：在那里每次编辑约耗时一微秒，而 `Dag#add` 的检查代价与可达范围成正比。
++   entry #including   如果节点不存在，则添加该节点（不带边）后的图
++       需要 `Dysasymptotic.LinearEdit`。
++   entry #add   添加边 `from -> to` 后的图；如果会闭合环，则抛出 `Dag.Error`
++       `from` 依赖于 `to`。
++       一条边闭合环的唯一方式是 `to` 已经能到达 `from`（或 `from == to`），这通过搜索 `to` 的可达范围来检查——因此代价是该可达范围的大小。
++       随后图会被复制，这需要 `Dysasymptotic.LinearEdit`（`import dysasymptotics.linearEdit`）。
++       新的目标成为节点。
++       结果是 `Dag`；`+` 是不带检查的形式，返回 `Digraph`。
+
+% 5 1 0 155b5a866342eeaa05e1b6b66b516605
+
+@ 0 17 0 0be8cec8f78634200978856a80feb2e1
++   entry #+   `dag + (from -> to)`：不经检查添加边，结果为 `Digraph`
++       结果可能含有环，因此是 `Digraph`；`acyclic` 将其检查后变回 `Dag`，若有环，`cycle` 会给出见证。
++       `add` 是带检查的形式。
++       需要 `Dysasymptotic.LinearEdit`。
++   entry #++   `dag ++ other`：两个图的节点和边的并集，结果为 `Digraph`
++       两个无环图可能合并成一个有环图，因此结果是 `Digraph`。
++   entry #remove   移除边 `from -> to` 后的图，两个节点都保留
++       如果该边不存在，则图不变。
++       移除边不可能产生环，因此结果是 `Dag`。
++       需要 `Dysasymptotic.LinearEdit`。
++   entry #-   `dag - node`：删除该节点以及以它为任一端的每条边
++       需要 `Dysasymptotic.LinearScan`（`import dysasymptotics.linearScan`），因为指向该节点的边要通过转置找到。
++       依赖该节点的节点失去这个依赖，且不会获得其他依赖；`bypass` 是会重新连接它们的形式。
++   entry #bypass   删除节点，并将依赖它的每个节点重新连接到它的每个依赖
++       经过该节点的每条路径都得以保留：每个前驱都获得每个后继作为直接依赖。
++       这不可能产生环，因为每个前驱原本就经由该节点到达每个后继。
++       需要 `Dysasymptotic.LinearScan`。
+
+@ 0 14 0 17ce89a9811243651e78c4e8e7799cde
++   entry #layered   为绘制而分层排列的图，以 `Layering` 表示
++       每个节点被分配到一层，依赖在被依赖者之上，并对每一层排序，以减少它与相邻层之间连线的交叉——这是 Sugiyama 的分层方法，正如 GraphViz 的 `dot` 所绘制的那样。
++       作用域中的 `Ranking` 决定层次：伴生对象的默认值 `Ranking.LongestPath` 将每个节点放在其最深依赖的下一层；`import rankings.balancedRanking` 则将每个有依赖者的节点下拉到其最浅依赖者的上一层。
++       `dendrology` 的 `LayeredDagDiagram` 渲染这一结果。
++   entry #traversal   为每个节点计算一个值，由其依赖的值求得
++       `dag.traversal[result]((dependencyValues, node) => …)` 按拓扑顺序访问节点，因此每次 lambda 调用都会以 `Set` 的形式看到该节点后继已计算出的值，最终返回从每个节点到其值的 `Map`。
++       这是依赖图上大多数工作的形状——构建的代价、传播的约束、累积的传递集合——无需手写递归或维护已访问集合。
+
+@ 0 55 0 167fb3b3a887be45087051f9ab6f9daf
 +   entry .apply   从边、从节点及其后继、从节点集合和函数或从 `Map` 构造 `Digraph`
 +       与 `Dag.apply` 相同的四种形式，但不检查环，
 +       也不抛出错误：`Digraph(a -> b, …)` 从边构造（两端都成为节点，
@@ -57,11 +96,14 @@ jiku 2 language
 +   entry #digraph   本图自身
 +       使针对 `Dag`/`Digraph` 接口编写的代码可以向两者之一索取其 `Digraph`。
 +   entry #including   如果节点不存在，则添加该节点（不带边）后的图
++       需要 `Dysasymptotic.LinearEdit`。
 +   entry #add   添加边 `from -> to` 后的图，不经检查
-+       新的目标成为节点。`+` 以对的形式接受边。
++       新的目标成为节点。`+` 以对的形式接受边。需要 `Dysasymptotic.LinearEdit`。
 +   entry #+   `graph + (from -> to)`：添加该边
++       需要 `Dysasymptotic.LinearEdit`。
 +   entry #++   `graph ++ other`：两个图的节点和边的并集
 +   entry #remove   移除边 `from -> to` 后的图，两个节点都保留
++       需要 `Dysasymptotic.LinearEdit`。
 +   entry #-   `graph - node`：删除该节点以及以它为任一端的每条边
 +       需要 `Dysasymptotic.LinearScan`。
 +   entry #bypass   删除节点，并将它的每个前驱重新连接到它的每个后继
@@ -85,7 +127,7 @@ jiku 2 language
 +   entry #acyclic   经过一次检查后以 `Dag` 表示的图；如果有环，则抛出 `Dag.Error`
 +       O(n + e)，仅一次：它返回的 `Dag` 不再检查。
 
-@ 0 48 0 17e4593843e884310e7c30eb8e74e332
+@ 0 48 0 036d264b845a79a01a1be94fa750db37
 +   entry .countable   `frozen.size` 和 `frozen.nil`
 +   entry .grown   将 `Int` 数组复制到更大的数组中；实现的辅助方法
 +       不供直接使用。
@@ -134,3 +176,25 @@ jiku 2 language
 +       反转后的顺序对反转后的边是有效顺序，
 +       因此副本无需重新排序；`frozen.invert.linearized` 即 `frozen.linearized.reverse`。
 +   entry #snapshot   当前图的持久 `Dag`，无需交出句柄
+
+@ 0 7 0 102d97f531338e2c11ff450bf964fe07
++       `graph is Bidirectional by node` 表示该图无需扫描每条边，就能回答哪些节点指向某个节点——在依赖解读下，即依赖它的节点。
++       冻结的 `Topology` 和 `Hasse` 存储两个方向，具有不带门控的实例。
++       `Dag` 或 `Digraph` 只存储正向，其实例以 `Dysasymptotic.LinearScan` 为门控：在那里查找一个节点的前驱需要对每条边做转置，这一代价超出了问题本身的范围，`import dysasymptotics.linearScan` 让程序对此作出确认。
++       包级 `predecessors` 扩展方法需要此实例。
+
+@ 0 10 0 17b70428c7fa6a7a1b42ff3669b27ed4
++       `Dag#layered`（以及任何 `Topological` 图上的 `layered` 扩展方法）的结果。
++       每个节点被分配到一层——按 `Ranking.LongestPath`，位于其最深依赖之下一层，因此源点共享第 0 层；或者在 `import rankings.balancedRanking` 下，被拉低到其最浅依赖者之上的那一层——跨越多于一层的边会在中间的每一层经过一个 `Layering.Vertex.Virtual`，因此结果中的每条连线都连接相邻的层。
++       然后对每一层的顶点排序，以减少把它与相邻层相连的连线之间的交叉，方法是交替进行加权中位数扫描和相邻换位，最多二十四次扫描，或直到绘图成为平面图为止——这就是 GraphViz 的 `dot` 所用的 Sugiyama 方法。
+
+@ 0 7 0 16adf391857b685e00ebbd640ecf0a26
++       一个枚举，作为上下文值被 `Dag#layered`、`layered` 扩展方法和 `dendrology` 的 `LayeredDagDiagram` 接受。
++       `LongestPath` 把每个节点放在其最深依赖之下一层，因此所有不依赖任何东西的节点共享第 0 层。
++       `Balanced` 以此为起点，再把每个有依赖者的节点拉低到其最浅依赖者之上的那一层，从而缩短从只供给某个深层节点的源点出发的长边。
++       伴生对象的 `default` 是 `LongestPath`；`import rankings.balancedRanking` 优先于它。
+
+@ 0 3 0 09cee5138aa42778002f813ddadb925f
++       没有这个导入时，`deep.layered.rank(5)` 为 0。
++   entry .longestPathRanking   `Ranking.LongestPath`：每个节点位于其最深依赖之下一层
++   entry .balancedRanking   `Ranking.Balanced`：每个有依赖者的节点被拉低到其最浅依赖者之上的那一层

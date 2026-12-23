@@ -1,191 +1,275 @@
 jiku 2 language
 
-@ 0 7 0 084abd69a0e99f850c31206832f463d7
-+     Poza konwersją biblioteka oferuje `JsonPointer` (ścieżki RFC 6901, zapisywane za pomocą
-+     `jp"…"`), pozycje w źródle dla każdej wartości, gdy w zasięgu jest `parsing.trackPositions`
-+     (`locate` i `locateKey`), dynamiczny dostęp do pól (`json.name`), dopuszczany przez
-+     `dynamicAccess.dynamicJson` lub blok `dynamically[Json]`, soczewki i optykę na dokumentach
-+     (`json.lens(_.a.b = …)`, z `Each` i `Filter` z pakietu `optics`), `Json.NumberMode`, który
-+     rozstrzyga, co dzieje się z liczbą zbyt długą dla `Long` lub `Double`, oraz `Json.Provider`,
-+     który czyta dokument JSON Schema podczas kompilacji kodu i daje typowane rekordy z pasującego
-+     JSON-a.
-
-@ 0 14 0 18ae128b9efe969b15649a859c2527bd
+@ 0 16 0 0460dede459c78b11156ac82c2fb2ca1
 +     - `jacinta.core` – `Json` i wszystko powyżej; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
 +       interpolatory `j"…"` i `jp"…"` oraz pakiety wyboru `formatting`, `numberModes`,
-+       `optionalityOptions`, `discriminables`, `dynamicAccess` i `conversions`. Kompiluje się dla
-+       JVM, Scala.js i Scala Native.
++       `optionalityOptions`, `discriminables`, `dynamicAccess`, `conversions`,
++       `performanceTuning` i `equalities`. Kompiluje się dla JVM, Scala.js i Scala Native.
 +     - `jacinta.schema` – `JsonSchema`, dokument JSON Schema derywowany z typu Scali lub
 +       odczytany z JSON-a, `verify`, który sprawdza `Json` względem schematu typu i zwraca go
 +       typowanego, tak że jego pola przegląda się ze sprawdzaniem w czasie kompilacji, oraz
-+       adnotacja `@memo`.
-+     - `jacinta.http` – tylko JVM: pakiety `postables`, `servables` i `construables`, które
++       adnotacja `@memo`. Tylko JVM.
++     - `jacinta.http` – pakiety `postables`, `servables` i `construables`, które
 +       wysyłają `Json` jako ciało żądania `application/json`, serwują go jako odpowiedź i czytają
-+       ciało JSON z API jako `Json`.
++       ciało JSON z API jako `Json`, oraz `detectables`, który go rozpoznaje.
 +     - `jacinta.time` – pakiety `encodables`, `decodables` i `parsables`, które przenoszą
 +       `Instant` i `Duration` z aviation jako całkowite liczby milisekund.
 +     - `jacinta.staged` – `InlinableStager`, maszyneria czasu kompilacji, która pozwala, by
 +       napisany przez użytkownika `Inlinable` został obliczony podczas wklejania generowanego
 +       parsera; nic w nim nie jest wywoływane ręcznie.
 
-% 0 1 0 1c174a06f50eb4071ac26f5283fbc0a3
+@ 0 3 0 0cbcea99fca57cd4015c5dd8e10296d8
++     Prawie wszystko jest eksportowane do modułu zbiorczego `soundness`, a każdy pakiet wyboru stąd
++     łączy się z pakietem modułu zbiorczego o tej samej nazwie. Pakiety wyboru zawierają
++     *giveny*, a `import soundness.*` nie importuje givenów, więc każdy importuje się z nazwy:
 
-@ 0 26 0 1257e4ec217f5de413a83b3f6931338d
-+     entry .apply   formatowanie z daną jednostką wcięcia i wyborem końcowego znaku nowego wiersza
-+     entry #indent   jednostka białych znaków na poziom zagnieżdżenia albo `Unset` dla wyjścia w jednym wierszu
-+     entry #trailingNewline   czy po znaku zamykającym następuje znak nowego wiersza
-+   entry .JsonString   reprezentacja napisu JSON w drzewie: `String`
-+   entry .JsonNumber   reprezentacje liczby JSON w drzewie: `Long`, `Double`, `Bcd` lub upakowany `Int`
-+       Liczba mająca do około piętnastu cyfr parsuje się do `Long` lub `Double`; dłuższa staje się
-+       `Bcd` (z zachowaniem każdej cyfry) pod domyślnym `Json.NumberMode`. Postać `Int` to *upakowana*
-+       mała liczba dziesiętna kodowana dwójkowo (BCD) o długości do siedmiu półbajtów, a nie liczba
-+       całkowita, dlatego `Json(int)` poszerza `Int` do `Long`, zamiast zapisywać go surowo.
-+   entry .JsonBoolean   reprezentacja wartości logicznej JSON w drzewie: `Boolean`
-+   entry .JsonNull   wartownik reprezentujący w drzewie JSON-owy `null` oraz jego typ
-+       Osobny obiekt zamiast `null` z JVM, tak aby jawny `null` w dokumencie pozostawał rozłączny
-+       z wartością *nieobecną* (`Unset`), którą daje brakujący klucz; sprawdza go
-+       `Json.Ast.isNull`.
-+   entry .JsonObject   reprezentacja obiektu w drzewie: zamrożona `Array[Any]` z naprzemiennymi kluczami i wartościami
-+   entry .JsonArray   reprezentacje tablicy w drzewie: zamrożona `Array[Any]`, `Array[Long]` lub `Array[Int]`
-+       Niejednorodna tablica to `Array[Any]`, dopełniona do nieparzystej długości, aby dało się
-+       ją odróżnić od obiektu (zawsze parzystego); tablica zawierająca same liczby jest
-+       przechowywana bez boxingu jako upakowane BCD w `Long` lub `Int`.
-+   entry .aggregable   czyta `Json` ze strumienia `Data`: given stojący za `source.read[Json]`
-+       Instancja `Aggregable by Data`, która parsuje dowolne strumieniowane źródło – `Text`,
-+       `Data`, plik, ciało odpowiedzi – do `Json`. Potrzebuje `Tactic[Parse.Error]`, zgłaszanego
-+       przy błędnych danych wejściowych z wierszem i kolumną usterki, oraz `PositionTracking`: gdy
-+       w zasięgu jest `parsing.trackPositions`, pozycje każdej wartości są zapisywane dla
-+       `locate`; domyślny nic nie zapisuje i nic nie kosztuje. Pojedynczy blok w pamięci jest
-+       parsowany w miejscu; strumień jest parsowany w miarę napływania.
+@ 0 1 0 0b7c3862a3ab8cf10e35ce75e717f699
++     `Bcd`, `Inlinable`, `jsonSchematics` i `Parser` nie są eksportowane i importuje się je z `jacinta`.
 
-@ 0 7 0 11deb900111295530d229cbf1567433d
-+         Predykaty są drobniejsze niż typy prymitywne: `.isLong` i `.isDouble` rozróżniają dwie
-+         reprezentacje liczbowe, `.isBcd` i `.isSmallBcd` dwie upakowane, a `.isNumber` obejmuje
-+         wszystkie cztery. Akcesory zgłaszają `Json.Error(NotType(found, expected))` dla węzła
-+         niewłaściwego rodzaju i `Absent` dla węzła nieobecnego. `Json.Ast` jest też
-+         `Parse.Format` z zephyrine, co daje mu typy `Position` i `Issue`, które niesie każdy błąd
-+         parsowania. Niskopoziomowe parsery w `.parse` budują drzewo z bajtów; zwykły odczyt
-+         przechodzi przez `read[Json]`.
+@ 0 6 0 090dcddbbee5f6a015d1abfb8f782494
++       **Przeglądanie i aktualizacja.** `json(t"key")` i `json(index)` wybierają pole lub element
++       (`#apply`). Po zaimportowaniu `dynamicAccess.dynamicJson` pole czyta się jak składową,
++       `json.name`, ustawia przez `json.name = value` lub usuwa przez `json.name = Unset`
++       (`#selectDynamic`, `#updateDynamic`); dokument zweryfikowany przez `verify` względem typu
++       przegląda swoje pola ze sprawdzaniem w czasie kompilacji i nie potrzebuje takiego importu.
++       Głębsze aktualizacje zapisuje się przez `json.lens(_.a.b = …)` z pakietu `optics`.
 
-@ 0 24 0 0e20afccdb1e5606069605c813290281
-+     entry .name   nazwa formatu, `JSON`
-+     entry .apply   opakowuje surową wartość, już mającą reprezentację drzewa, jako `Ast`
-+     entry .obj   węzeł obiektu z równoległych tablic kluczy i wartości albo klucze i wartości węzła obiektu
-+         Dwa przeciążenia. `Json.Ast.obj(keys, values)` buduje węzeł obiektu z równoległych
-+         tablic; rozszerzenie `node.obj` zwraca klucze i wartości obiektu jako dwie równoległe
-+         tablice, zgłaszając `Json.Error` dla każdego innego rodzaju. Rozszerzenie materializuje
-+         dwie nowe tablice; dla kilku wpisów lepiej użyć `.objectKey` i `.objectValue`.
-+     entry .arr   węzeł tablicy z jej elementów
-+     entry .bcdArr   tablica liczb w postaci BCD upakowanej w `Long`
-+     entry .smallBcdArr   tablica liczb w postaci BCD upakowanej w `Int`
-+     entry .arrayPad   wartownik, który dopełnia tablicę parzystej długości, aby dało się ją odróżnić od obiektu
-+         Nigdy nie należy do widocznej zawartości tablicy; `.arrayLength` go pomija.
-+     entry .parse   parsuje drzewo z `Data` lub z iteratora bloków `Data`
-+         Cztery przeciążenia, każde przyjmujące `Json.NumberMode` będący w zasięgu i zgłaszające
-+         `Parse.Error`: na pojedynczym `Data` lub skonsumowanym `Iterator[Data]`, każde z
-+         `holes` lub bez, co dopuszcza znaczniki luk interpolatora `j"…"`. Silnik leżący u
-+         podstaw `read[Json]`; publiczny odczyt przechodzi przez instancje `Aggregable`.
-+     entry .parserAggregable   czyta goły `Json.Ast` ze strumienia `Data`, zgłaszając `Parse.Error`
-+     entry .showable   przedstawia węzeł jako tekst JSON w `Json.Formatting` będącym w zasięgu
-+         Jedyny serializator: przechodzą przez niego zarówno `Json.showable`, jak i `Json.emit`.
-+         Liczby są zapisywane bezpośrednio z ich półbajtów BCD, więc zachowana jest każda cyfra,
-+         którą widział parser.
-+     entry .inspectable   przedstawienie diagnostyczne węzła: jego zwarty tekst, oznaczony `ᵃˢᵗ`
-+         Odróżnia goły węzeł od opakowującego go dokumentu `Json`.
-+     entry .Out   piszący, do którego zapisuje `Json.Printable` lub serializator: tekst albo bajty UTF-8
+@ 0 20 0 10a245f6a9e4cf5e06e44c6e494d0299
++   entry .interpolator   makro stojące za `j"…"`: literał JSON sprawdzany podczas kompilacji, z typowanymi lukami
++       Instancja `Interpolable` dla `Json`. Literał jest parsowany w czasie kompilacji, a błąd
++       składni jest zgłaszany przy znaku, który go spowodował. Luka `$x` wstawia dowolną wartość
++       `Encodable in Json`; `$xs*` wewnątrz tablicy wkleja każdy element kolekcji (`Iterable` lub
++       literału `List(…)` oznaczonego marką); luka `$map` wśród pól obiektu scala z obiektem
++       `Map[Text, Json]`. Zobacz `jacinta.j`.
++   entry .extrapolator   makro stojące za `case j"…" =>`: wzorzec JSON wiążący swoje luki
++       Instancja `Extrapolable` dla `Json`. W `match` przypadek `case j"""{"a": $a}"""` dopasowuje
++       obiekt z dosłownymi kluczami i wiąże każdą lukę z `Json` znalezionym w tym miejscu; wzorzec
++       tablicy dopasowuje według długości, a końcowe `$rest*` wiąże pozostałe elementy jako
++       tablicę `Json`. Dokument o innym kształcie odrzuca przypadek.
++   entry .jsonEncodableInText   dokument jako zwarty `Text`, niezależnie od formatowania w zasięgu
++       Instancja `Encodable in Text`, `json.encode`: zawsze zwarta, więc pole typu `Json`
++       zapisane wewnątrz innego formatu mieści się w jednym wierszu.
++   entry .embeddable   zasób JSON osadzony jako kod, który konstruuje jego wartość: `resource.embed[T in Json]`
++   entry .discriminatedUnion   `Discriminable`, który oznacza wariant polem o podanej nazwie
++       `Json.discriminatedUnion[Shape](t"type")` to `Json.DiscriminantField` pod kluczem `type`:
++       kształt `{"radius":1.0,"type":"Circle"}`. `jsonByTypeDiscriminable` i
++       `jsonByKindDiscriminable` z pakietu `discriminables` to właśnie to dla `type` i `kind`.
++   entry .Encodable   klasa typów, która zamienia wartość na `Json`, niosąca kształt, który wytwarza
 
-@ 0 11 0 198d071688edc9d713a2c537e205c3fb
-+           `Parse.Format.Position` dla JSON-a: `#line` i `#column` liczą się od 1; `#span` to zakres
-+           liczony od 0. `Parse.Error` niesie jedną pozycję dla usterki, a `json.locate(pointer)`
-+           zwraca jedną dla wartości śledzonego dokumentu, obejmującą całą wartość.
-+       entry #line   wiersz liczony od 1
-+       entry #column   kolumna liczona od 1
-+       entry #offset   przesunięcie znaku od początku wejścia, jeśli jest znane
-+       entry #length   długość tekstu wartości, jeśli jest znana
-+       entry #describe   pozycja jako tekst: `line 2, column 3`
-+       entry #span   span wartości liczony od 0
-+     entry .Issue   co może być nie tak z tekstem JSON: przyczyny, które niesie `Parse.Error`
-+         Każdy przypadek ma komunikat, przez `#describe`: `EmptyInput` (_the input was empty_),
+@ 0 53 0 010925502bb959f208a6d220b57b6b0c
++     entry .apply   parser z kształtu i funkcji `Json.Reader`
++         `Json.Parsable(Morphology.Str)(reader => Celsius(reader.string()))`. Czytnik niesie
++         własny `Tactic[Parse.Error]`, więc ciało nie potrzebuje słownictwa błędów: zniekształcony
++         lub źle otypowany token przerywa pracę przez otaczającą taktykę wywołania odczytu.
++     entry .derived   bezpośredni parser derywowany przez wisteria dla klasy case lub sumy, jako jednowierszowe włączenie
++         `given T is Json.Parsable = Json.Parsable.derived`. Pola są czytane przez łańcuch
++         rezerwowy `Json.Field`, więc zagnieżdżone rekordy też parsują się bezpośrednio;
++         `Discriminable in Json` sumy wybiera rozdzielanie na poziomie tokenów.
++     entry .staged   monomorficzny parser generowany w czasie kompilacji, bez maszynerii interpretującej w czasie wykonania
++         Etapowany odpowiednik `.derived`, o identycznej semantyce: klasa case parsuje się przez
++         typowane lokalne sloty i rozdzielanie kluczy według upakowanych literałów, a
++         zapieczętowana suma rozdziela swój tag przez łańcuch porównań do parserów
++         poszczególnych wariantów. Etapowana suma potrzebuje `Discriminable` rozróżniającego
++         polem (`jsonByKindDiscriminable` lub innego `DiscriminantField`); inne kształty zawodzą
++         przy konstruowaniu instancji. Klasy lokalne w metodach, klasy case z rozwiniętymi
++         listami parametrów, warianty singletonowe i generyczne sumy pozostają przy `.derived`.
++     entry .fromDecodable   parser, który materializuje jedną wartość i przekazuje ją do `Json.Decodable`
++         Uniwersalny pomost z drzewa: typ pola mający tylko `Json.Decodable` parsuje się przez
++         niego, i jest to jednowierszowa furtka, gdy własny dekoder musi wygrać z
++         derywowanym parserem bezpośrednim: `given T is Json.Parsable =
++         Json.Parsable.fromDecodable(…)`.
++     entry .fromField   nominalny `Json.Parsable` na dowolnym `Json.Parsing`
++     entry .declared   parser wygenerowany dla typu przez `derives Json.Direct`
++         Given, który odczytuje `Json.Direct[T]` będący w zasięgu – składową obiektu
++         towarzyszącego generowaną przez `derives Json.Direct` – jako `Json.Parsable` dla `T`.
++     entry .Direct   klasa bazowa generowanych parserów
++         Generowany kod otrzymuje czytnik jako neutralny nośnik, a zdolność jest zapewniana na tym
++         obrzeżu; generowany parser implementuje `parseCarrier`. Nie do ręcznie pisanego kodu.
++     entry .parseField   wywołuje parser pola z generowanego kodu
++         Punkt wsparcia dla generowanych parserów, które są wklejane do modułów użytkownika i
++         mogą odwoływać się tylko do publicznych składowych; nie do ręcznie pisanego kodu.
++     entry .absentField   wartość nieobecnego pola, z generowanego kodu
++     entry .optionality   parser `Optional[T]` na parserze `T`, stosujący polityki `optionalityOptions`
++         `null` w postaci przesyłanej i nieobecny klucz czytają się jako `Unset`, chyba że polityka
++         `Nullity` lub `Absence` w zasięgu jest ścisła; pod tolerancyjnym `Fault` wartość
++         niewłaściwego rodzaju jest pomijana w całości i czyta się jako `Unset`.
++     entry .boxed   parser `Option[T]` na parserze `T`, działający jak `.optionality`, ale dający `None`
++     entry .iterable   parser dowolnej kolekcji `Iterable` na parserze elementów
++         Każdy element jest parsowany we własnym `Json.Focus`, gdy aktywny jest `Foci`, więc
++         każdy zły element jest kumulowany; bezczynny domyślny nic nie kosztuje.
++     entry .dictionary   parser `Map[K, V]` na parserze wartości, dekodujący każdy klucz z tekstu
++     entry .discriminantField   pole tagu sumy rozróżnianej polem, dla parserów etapowanych
++         Wywołuje panikę dla `Discriminable`, który nie jest `Json.DiscriminantField`, ponieważ
++         etapowana suma nie ma pojedynczego kroku wybiegającego naprzód dla innych kształtów.
++     entry .wireKeys   klucze przesyłowe produktu, z zastosowanymi zmianami nazw `@name`
++         Punkt wsparcia dla parserów etapowanych.
++     entry .missing   zgłasza `Json.Error(Absent)` dla wymaganego pola, którego klucza nie było w postaci przesyłanej
++     entry .focusing   wykonuje odczyt pola w jego `Json.Focus`, usuwany przy kompilacji, gdy żaden `Foci` nie jest aktywny
++     entry .assemble   konstruuje produkt pozycyjnie z wypełnionego bufora wartości, przez jego `Mirror`
++     entry .product   silnik derywowanego parsera produktów: pętla parsowania rozdzielająca według kluczy na parserach pól
++         Przyjmuje thunk trójek `(wire key, parser, declared default)` i
++         konstruktor na wypełnionym buforze, a obiekt czyta przez rozdzielanie `Json.KeyTable`,
++         pomijając nieznane klucze, wypełniając nieobecne klucze wartościami domyślnymi i
++         kumulując każde brakujące wymagane pole w jego fokusie, gdy obiekt zostanie w całości
++         skonsumowany.
++   entry .Parsing   to, co dzielą `Json.Parsable` i `Json.Field`: parser tokenów z kształtem
 
-@ 2 1 0 01809f8c7ab21c4e027f79ed78853e49
-+   entry .NumberMode   co się dzieje z liczbą JSON zbyt długą dla szybkiej ścieżki parsera
+@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
++         Klasa typów, którą derywacja produktów rozwiązuje dla każdego pola: `Json.Field(parsing)`
++         adaptuje dowolny `Json.Parsing` (`.apply`). Jej instancje to `.fieldOptional`,
++         `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` i `.fieldMap`
++         dla przypadków działających element po elemencie oraz `.field`, uniwersalna instancja
++         rezerwowa, więc zagnieżdżone produkty parsują się bezpośrednio nawet tam, gdzie włączył
++         się tylko typ zewnętrzny. Celowo nie jest podtypem `Json.Parsable` i nie służy do
++         niczego poza pisaniem parsera pola.
++     entry .apply   adaptuje `Json.Parsing` jako parser pola
++   entry .booleanParsable   czyta wartość logiczną JSON bezpośrednio
++   entry .doubleParsable   czyta liczbę JSON bezpośrednio jako `Double`
++   entry .floatParsable   czyta liczbę JSON bezpośrednio jako `Float`
++   entry .longParsable   czyta liczbę JSON bezpośrednio jako `Long`
++   entry .intParsable   czyta liczbę JSON bezpośrednio jako `Int`
++   entry .textParsable   czyta napis JSON bezpośrednio jako `Text`
++   entry .stringParsable   czyta napis JSON bezpośrednio jako `String`
++   entry .jsonParsable   czyta jedną całą wartość jako `Json`, materializując tylko tę wartość
++   entry .optionParsable   `Option[T]` parsuje się bezpośrednio, gdy `T` się włączył
++   entry .arrayParsable   dowolna kolekcja `Iterable` parsuje się bezpośrednio, gdy jej element się włączył
++   entry .listParsable   `List[T]` parsuje się bezpośrednio, gdy `T` się włączył
++   entry .setParsable   `Set[T]` parsuje się bezpośrednio, gdy `T` się włączył
++   entry .seriesParsable   `Sequence[T]` parsuje się bezpośrednio, gdy `T` się włączył
++   entry .mapParsable   `Map[K, V]` parsuje się bezpośrednio, gdy `V` się włączył
++   entry .aggregableDerived   `import codecs.derived`: odczyt przez drzewo nawet tam, gdzie istnieje parser bezpośredni
++   entry .readableDerived   `import codecs.derived`: odczyt całego `Data` przez drzewo
++   entry .encodableOverDerived   `import codecs.derived`: zapis przez drzewo nawet tam, gdzie istnieje drukarka
++   entry .aggregableStrict   `import codecs.strict`: odczyt bezpośredni albo błąd kompilacji
++       W parze z `.aggregableStrictFailure`: typ z `Json.Parsable` czyta się bezpośrednio, a typ
++       bez niego daje błąd kompilacji wskazujący ten typ, tam gdzie `codecs.direct` wróciłby do
++       drzewa.
++   entry .encodableOverStrict   `import codecs.strict`: zapis bezpośredni albo błąd kompilacji
++   entry .Printable   klasa typów, która zapisuje zwarty tekst JSON wartości prosto do piszącego, bez drzewa
 
-% 3 1 0 166f97b7d3b091e1038c0aa09d53c1f3
+@ 0 1 0 1577b821f246487b1d3c37777ca4fd11
++   entry .Tuning   czy parser przeszukuje resztę długiego napisu instrukcjami wektorowymi: `Scalar` lub `Simd`
 
-@ 4 3 0 0f1cfd4216240b7e14640f3f383605c6
-+         Liczba mająca do około piętnastu cyfr jest dekodowana identycznie niezależnie od trybu,
-+         jako `Long` lub `Double`. Tryb decyduje o reszcie i jest givenem wybieranym przez import
-+         z nazwy jednego z givens pakietu `numberModes`; `.default` to `Full`.
+% 1 1 0 1f5586b851ffd50b104d3f9bfde724b2
 
-@ 8 8 0 106572d0b53ec5ac08f15afd55292a4a
-+         `Full` zachowuje każdą cyfrę, gromadząc je jako liczbę dziesiętną kodowaną binarnie
-+         (`Bcd`) kosztem jednej alokacji dla tej liczby: jest to wartość domyślna, ponieważ
-+         ciche gubienie cyfr to złe zachowanie domyślne. `Double` odrzuca nadmiar i oblicza
-+         `Double` IEEE-754 z cyfr wiodących – tak jak Jawn, Circe, Jsoniter i Jackson – do
-+         porównywania przepustowości na równych warunkach lub dla danych, o których wiadomo, że
-+         mieszczą się w zakresie typu double. `Bcd` także odrzuca nadmiar, ale emituje surowy,
-+         spakowany akumulator jako `Long` bez żadnej alokacji: `Long` niesie półbajty BCD, a
-+         nie wartość liczby, więc takie liczby należy traktować jako nieprzezroczyste.
+@ 0 6 0 06dedcb713d3e58501248354804bd82e
++         Pierwsze 64 bajty napisu są zawsze przeszukiwane słowo po słowie. Przy `Simd` reszta
++         dłuższego napisu jest przeszukiwana instrukcjami wektorowymi, co jest szybsze tam, gdzie
++         napisy mają setki bajtów, i nieco wolniejsze tam, gdzie ich nie mają; wynik jest w obu
++         przypadkach ten sam. `.default` to `Scalar`, a `performanceTuning.simdJsonParsing`
++         wybiera `Simd`.
++     entry .default   strojenie w zasięgu, gdy żadnego nie zaimportowano: `Scalar`
 
-% 17 1 0 0c91f08959419621012ec6ba64f070f6
+! entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
+@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
++ entry .Json1   mixin zawierający givens ścieżki bezpośredniej obiektu towarzyszącego `Json`
 
-% 18 1 0 00f04535b878ffe500e12bc7492a0a2b
+@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
++       Nie do bezpośredniego użytku: warstwa łańcucha priorytetów givens `object Json`, powyżej
++       `Json3`. Zawiera `decodable`, `encodable`, `optional`, `optionalEncodable`, `bytes`,
++       instancje `field…`, `optionalParsable`, `encodableOver`, `encodableOverData`,
++       `aggregableDirect` i trzy obiekty derywacji, opisane poniżej; `object Json` je
++       dziedziczy.
++   entry #optionalEncodable   koduje `Optional[T]`: `Unset` jest kodowane jako nieobecność, więc obiekt pomija pole
++   entry #optional   dekoduje pole `Optional[T]`: nieobecność lub `null` są odczytywane jako `Unset`, według polityk w zasięgu
++       Nieobecny klucz jest odczytywany jako `Unset`, jawny `null` jest odczytywany jako
++       `Unset`, a wartość odrzucona przez wewnętrzny dekoder zgłasza błąd. Każde z tych
++       zachowań jest polityką odczytywaną z givena podczas rozwiązywania:
++       `Decodable.Absence in Json`, `Decodable.Nullity in Json` i `Decodable.Fault in Json`,
++       których wartościami domyślnymi są te trzy, a alternatywami są polityki pakietu
++       `optionalityOptions`: `strictJsonAbsence` (nieobecność zgłasza `Absent`),
++       `strictJsonNulls` (`null` jest przekazywany do wewnętrznego dekodera) i
++       `lenientJsonFaults` (odrzucona wartość jest odczytywana jako `Unset`, pod `tolerate`
++       taktyki otoczenia, więc nic się nie kumuluje).
++   entry #memory   dekoduje liczbę JSON do `Memory`, czyli liczby bajtów
++   entry #fieldOptional   odczytuje pole `Optional[T]` bezpośrednio, według polityk `optionalityOptions` w zasięgu
++   entry #fieldOption   odczytuje pole `Option[T]` bezpośrednio
++   entry #fieldArray   odczytuje bezpośrednio pole dowolnej kolekcji `Iterable`, przy `Factory` w zasięgu
++   entry #fieldList   odczytuje pole `List[T]` bezpośrednio
++   entry #fieldSet   odczytuje pole `Set[T]` bezpośrednio
++   entry #fieldSequence   odczytuje pole `Sequence[T]` bezpośrednio
++   entry #fieldMap   odczytuje pole `Map[K, V]` bezpośrednio, dekodując każdy klucz z tekstu
++   entry #optionalParsable   `Optional[T]` jest parsowane bezpośrednio, gdy `T` się na to włączył
++   entry #encodableOver   `value.in[Text over Json]`: tekst JSON wartości, przez drzewo
++       Lustrzane odbicie `read[T in Json]` po stronie zapisu: koduje do `Json` i przedstawia go
++       w `Json.Formatting` w zasięgu, tak jak zrobiłoby to `show`. Pierwszeństwo ma nad nim
++       `.encodableOverPrinted` wszędzie tam, gdzie istnieje `Json.Printable`, a formatowanie
++       jest zwarte.
++   entry #encodableOverData   `value.in[Data over Json]`: ten sam tekst jako bajty, w `Codepage` w zasięgu
++   entry #aggregableDirect   `read[T in Json]` przez drzewo: parsowanie całego wejścia, a potem dekodowanie
++       Ścieżka odczytu dla typu z `Json.Decodable`, ale bez `Json.Parsable`: wejście jest
++       parsowane do `Json` i dekodowane przez `as[T]`. Wymaga `Tactic[Parse.Error]`,
++       `Tactic[Json.Error]` i `PositionTracking`. `.aggregableParsed` wygrywa zawsze, gdy typ
++       ma `Json.Parsable`.
++   entry #decodable   uniwersalny `Json.Decodable`: samo `Json`, kodek tekstowy lub derywacja z kształtu typu
++       `[value] => value is Json.Decodable`: wartość jest samym `Json`; albo ma `Decodable in
++       Text`, a wtedy napis JSON jest dekodowany przez niego; albo jest klasą case,
++       wyliczeniem lub zapieczętowaną hierarchią, derywowaną przez `.DecodableDerivation`.
++       Ręcznie napisany `Json.Decodable` w obiekcie towarzyszącym typu ma nad nim
++       pierwszeństwo.
++   entry #encodable   uniwersalny `Json.Encodable`: kodek tekstowy lub derywacja z kształtu typu
++       `[value] => value is Json.Encodable`. Typ z `Encodable in Text` jest kodowany jako napis
++       JSON; klasa case jest kodowana jako obiekt jej pól (z nazwami zmienionymi przez `@name`
++       lub `@name[Json]`, z pominięciem nieobecnych pól `Optional`/`Option`); wyliczenie lub
++       zapieczętowana hierarchia jest kodowana jako jej wariant, otagowany przez
++       `Discriminable in Json` w zasięgu. Ręcznie napisana instancja w obiekcie
++       towarzyszącym typu ma nad nim pierwszeństwo.
++   entry #DecodableDerivation   derywuje `Json.Decodable` dla klasy case lub sumy, przez wisteria
 
-% 19 1 0 05855192b29249981374ec2de4ef0f41
+@ 0 1 0 1965baa1c6409e5e128be5a7a96db53d
++ entry .performanceTuning   dwa `Json.Tuning`, każdy jako given do zaimportowania po nazwie
 
-% 20 1 0 1166fddcb0d3d9a70082f73104222e09
+% 1 1 0 1fbda552a2f63e5119f76dd69584b113
 
-% 21 1 0 10709448be7f3f6408012e5cc2248257
+@ 0 4 0 10b468d63ea928d81e40732bb1ede8ef
++       Czy parser przeszukuje to, co zostało z długiego napisu, instrukcjami wektorowymi: zobacz
++       `Json.Tuning`. Bez importu domyślny jest `Scalar`.
++   entry .simdJsonParsing   `Json.Tuning.Simd`: reszta długiego napisu przeszukiwana instrukcjami wektorowymi
++   entry .scalarJsonParsing   `Json.Tuning.Scalar`, domyślny: przywraca go tam, gdzie zaimportowano `simdJsonParsing`
 
-% 22 1 0 0118f225439e42fe1b1acc63036c2783
+@ 0 1 0 051faaa658b949e9015affafcc566003
++ entry .equalities   inny sposób porównywania dwóch wartości `Json`, given importowany po nazwie
 
-% 24 1 0 1101cc5f7903719201b25fc5585dbe86
+% 1 1 0 16ef6cb05efce6a9008a366544fc6c0d
 
-% 25 1 0 1b6fdaf46b16a0fe0110a0d11f7ae6e6
+@ 0 3 0 08544941b1cd23880d1432048c2588c7
++       Bez importu dwa dokumenty są równe, gdy równe są ich wartości, niezależnie od kolejności
++       ich kluczy i sposobu zapisu liczby.
++   entry .representationalJsonEquality   `Json is Discernible` według reprezentacji: liczba tak, jak jest przechowywana, klucze obiektu w kolejności
 
-% 26 1 0 0a4a1dcf920c059e06045cf1b12d9b49
+@ 0 1 0 1a44eb1b735f3f96025b09c76ca22f74
++ entry .postables   wysyła `Json` jako treść żądania `application/json`
 
-% 27 1 0 1a1a23dbd8393cf80eade42d32b5f8a0
+@ 0 1 0 08a91109adea52ee14e20b466a0a5516
++ entry .servables   serwuje `Json` jako treść odpowiedzi `application/json`
 
-% 28 1 0 0f30ce2b3208e78c07141c51bcd4ae72
+@ 0 1 0 0534e318e121d21400ffdfff372e3177
++ entry .construables   odczytuje treść API o typie mediów `application/json` jako `Json`
 
-% 29 1 0 174708881f1597f2011ae43999130312
+@ 0 1 0 044ee82af415b40a1cb09f90ac78c41e
++ entry .detectables   rozpoznaje treść jako `application/json` po tym, jak się zaczyna
 
-% 31 1 0 1c5578ab4f4122671108a9ac643dec57
+@ 0 3 0 016bec06be1bf3d61aa9d836a64f42df
++       `jacinta.http`. JSON nie rezerwuje żadnej sygnatury, więc dopasowanie jest prawdopodobne,
++       a nie pewne.
++   entry .jsonDetectable   `"application/json" is Detectable`: treść, której pierwszym bajtem po białych znakach jest `{` lub `[`
++       Dokument będący samym napisem, liczbą lub literałem nie jest rozpoznawany.
 
-% 32 1 0 0582cdea25e759721cfeb83781878f29
+@ 0 1 0 1b1184b415bfd3831b6d71e749d9c5dd
++ entry .InlinableStager   kompilator etapowania czasu kompilacji stojący za `Inlinable.parsable`
 
-% 33 1 0 1c41cf6a8e19f65a0a6c6b41122e6ac3
+@ 0 1 0 1f61abe94157ad5a1e28de95b37c1843
++ entry .Inlinable   generator kodu czasu kompilacji dla parsera i drukarki JSON jednego typu, składany w jeden płaski parser
 
-% 34 1 0 082e4dafc9b080e7046b724fe54f13c5
+% 0 1 0 19e2fbf3bc6634f70c5c5ed51d56cd44
 
-@ 35 1 0 0ed6811fa57ce48b1173dcf5183bfc25
-+     entry .default   tryb w zasięgu, gdy żaden nie jest zaimportowany: `Full`
-
-@ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5
-+ entry .Bcd   liczba dziesiętna kodowana binarnie z hypotenuse, eksportowana tutaj: dokładna postać długiej liczby JSON
-+     `export hypotenuse.Bcd`. Liczba mająca więcej cyfr, niż może pomieścić `Long` lub
-+     `Double`, parsuje się do `Bcd` przy domyślnym `Json.NumberMode`, a `Json.Ast.bcd` odczytuje
-+     dowolną liczbę jako `Bcd`. Jej własna strona znajduje się w pakiecie `hypotenuse`.
-
-@ 0 1 0 1765879ee665c91f14ec2d98769f6625
-+ entry .numberModes   trzy tryby `Json.NumberMode`, każdy jako given do importu z nazwy
-
-@ 0 5 0 16a9482e1f6cf6a807d7574fcc70f5ea
-+       Jak parsowana jest liczba zbyt długa dla `Long` lub `Double`: zobacz `Json.NumberMode`. Bez
-+       importu wartością domyślną jest `fullNumberMode`.
-+   entry .fullNumberMode   każda cyfra zachowana jako `Bcd`; wartość domyślna
-+   entry .doubleNumberMode   cyfry wiodące jako `Double`, tak jak w Jackson i Circe
-+   entry .bcdNumberMode   surowy, spakowany akumulator jako nieprzezroczysty `Long`, bez alokacji
-
-@ 0 7 0 09cee1f4520e46681bc769fdcdea1850
-+       Wynikiem jest `Json.Ast`: `String`, `Long`, `Double`, `Bcd` (dla liczb przekraczających
-+       piętnaście cyfr, zgodnie z `Json.NumberMode` w zasięgu), `true`/`false`, `Json.JsonNull`,
-+       `Array[Any]` dla obiektu lub tablicy mieszanej oraz spakowana `Array[Int]` lub
-+       `Array[Long]` dla tablicy zawierającej wyłącznie małe liczby, która dekoduje się do
-+       tych samych wartości co postać z boxingiem, ale kosztuje jedną alokację. Klucze obiektów
-+       o długości do szesnastu bajtów ASCII są internowane przez pamięć
-+       podręczną przypisaną do wątku, więc kształt rekordu powtarzany w wielu dokumentach
-+       ponownie wykorzystuje swoje napisy kluczy.
-
-% 0 1 0 1efa772a329f60af05dcc3c855f4b29f
+@ 0 9 0 0bfb991658d941f0061b2a3d466ac790
++ entry .verify   sprawdza dokument względem schematu typu i nadaje mu nowy typ, by po jego polach można było nawigować ze sprawdzaniem w czasie kompilacji
++     Rozszerzenie dla `Json`. `json.verify[T]` urzeczywistnia schemat deklarowany przez
++     `Json.Decodable` typu `T` (przez `JsonSchema.reify` jego `shape()`), przechodzi po
++     dokumencie, porównując go z tym schematem, i w razie powodzenia zwraca ten sam dokument z
++     typem `Json of T from T`: `Json`, którego fantomowy `Topic` jest położeniem w schemacie,
++     a `Origin` – korzeniem. Przy pierwszej niezgodności zgłasza `Json.Error` –
++     `Reason.NotType` dla wartości niewłaściwego rodzaju, `Reason.Absent` dla wymaganego
++     pola, którego brak w dokumencie – więc wymaga `Tactic[Json.Error]`, a
++     `safely(json.verify[T])` jest `Unset` dla dokumentu niezgodnego ze schematem.

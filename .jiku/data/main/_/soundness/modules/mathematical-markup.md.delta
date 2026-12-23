@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 1094f5ea18e4fd000cac77a89fb63f53
++ row  `●[color]`  `mathcolor`  foreground color
++ row  `▨[color]`  `mathbackground`  background color

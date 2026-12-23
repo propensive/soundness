@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1bfaeecd284c527110316d7474955bd0
++     Bir tür, companion nesnesindeki bir `Solvable` örneğiyle kendi yokluğunun açıklamasını
++     kendisi verebilir. Arananın ya da adaylarının karşılanmamış bıraktığı bir gereksinimin
++     böyle bir örneği varsa ileti onun metniyle başlar, ağaç ardından gelir. Kapısı olmadan
++     `List#size` şöyle açıklanır: _this counts the elements of a linked list by walking all of
++     them_ ve bunu kabul eden içe aktarma.

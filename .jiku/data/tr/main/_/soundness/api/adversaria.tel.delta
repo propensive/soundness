@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 1 0 1f51ebc091e08b2814e823f8c903b9ab
++ info   tür sınıfı örnekleri olarak geri okunan statik ek açıklamalar ve adıyla erişilen alanlar; tümü derleme zamanında çözümlenir
+
+@ 0 4 0 0e80c75e7218f83910ddc50998d66476
++     Kütüphanenin her platform için tek bir kaynak kümesi vardır, `adversaria.core`;
++     `adversaria.examples` bileşeni test fikstürlerini içerir ve yayımlanmaz. Neredeyse her şey
++     `soundness` şemsiyesine dışa aktarılır ve örnekler tür sınıflarının
++     companion'larında verilir; bu yüzden `soundness.*` dışında bir içe aktarma gerekmez.
+
+@ 0 1 0 051d3b9f206ea10b1063538203e02df7
++     `annotatedFields` ve `typeAnnotation` dışa aktarılmaz ve `adversaria` içinden içe aktarılır.
+
+% 0 1 0 02007b7b34022976052b56608c256e34
+
+% 0 1 0 0d5ebdac028c558e1badb181235b31fc
+
+% 0 1 0 0b78020fddf1ed8d1c9dff67b41b118c

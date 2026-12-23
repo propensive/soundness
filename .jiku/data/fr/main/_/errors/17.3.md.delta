@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 07feb3663d7b52a31aa6e9f7f1f8f113
++ Levée à la compilation par la macro `monad` de Mercator lorsque le type cible a
++ plus d'une surcharge de `flatMap`.

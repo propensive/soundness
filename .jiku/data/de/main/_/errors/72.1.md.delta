@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 094ba4b4f37da81c1dbd63d6833755cc
++ Brechen Sie den Zyklus auf, oder stellen Sie eine Frage, die auf zyklischen Graphen definiert ist.
++ `cycle` sucht nach einem Zyklus, ohne einen Fehler auszulösen, für Code, der lieber prüft als
++ behandelt.

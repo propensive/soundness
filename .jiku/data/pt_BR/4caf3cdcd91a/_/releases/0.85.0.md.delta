@@ -1,0 +1,70 @@
+jiku 2 language
+
+% 0 1 0 1d1f6b54e2b31d2a1d9cc4ca8cb6dc08
+
+@ 0 1 0 1aab4efe6a575ee017e3fa47806c084d
++ Lançado em 23 de dezembro de 2026, com 19 pull requests desde a 0.84.0. As mudanças que exigem atualizar o código estão listadas nas [notas de migração](https://github.com/propensive/soundness/blob/main/etc/migration/0.85.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Geral
+
+@ 0 5 0 11fcc26ded6345ea16aa27c9a47b9356
++ - Buffers, tabelas hash e vetores usados como armazenamento de trabalho em quarenta bibliotecas são coleções próprias do Soundness, onde antes eram os das bibliotecas padrão de Java e de Scala, sem mudança em nenhuma assinatura pública. ([#2874](https://github.com/propensive/soundness/pull/2874))
++ - Compilar o Soundness emite cerca de 300 avisos distintos, onde antes emitia vários milhares, e `-Zdistinct-unions` não é mais passado ao compilador. ([#2866](https://github.com/propensive/soundness/pull/2866))
++ - `soundness` também exporta `Bolt`, `CollationRule`, `CollationTable`, `grouped`, `JavaIdentifier`, `Kalman` e `Ruler`, que só eram alcançados por meio de seus próprios pacotes. ([#2866](https://github.com/propensive/soundness/pull/2866))
++ - A documentação da 0.84.0 compila, depois de corrigidas duas falhas nela, e `etc/release-docs.sh` obtém a documentação de um commit posterior nomeado em `RELEASE_DOCS_REF`, de modo que pode ser executado à mão num checkout da tag. ([#2862](https://github.com/propensive/soundness/pull/2862))
++ - O build fixa o Fuel 0.21.0, que é construído com o Proscala 1.8.1, e um lançamento não abre mais um pull request em cada projeto que o consome. ([#2863](https://github.com/propensive/soundness/pull/2863))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Núcleo
+
+@ 0 10 0 1548fa502c760df1158b80e4a95a8ffe
++ - `Sequence` é uma árvore própria do Proscenium, onde antes era por baixo um `Vector` da biblioteca padrão, de modo que nenhuma coleção do prelúdio é da biblioteca padrão: `sequence.stdlib` é uma visão `IndexedSeq` em tempo constante, e um cast entre uma `Sequence` e um `Vector` lança uma exceção, em [coleções](../soundness/modules/collections.md). ([#2868](https://github.com/propensive/soundness/pull/2868))
++ - Uma `Sequence` de `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte` ou `Boolean` mantém seus elementos sem boxing, o que é escolhido por um `Sequence.Shape` que é sempre encontrado, e unir duas sequências, ou inserir ou remover no meio de uma, leva tempo logarítmico, onde antes era linear. ([#2868](https://github.com/propensive/soundness/pull/2868))
++ - `Buffer` é a forma mutável de uma `Sequence`, escrita no lugar por meio de uma referência exclusiva: `Sequence.freeze` faz de um buffer uma sequência e `Sequence.thaw` de uma sequência um buffer, cada um em tempo constante, e `Buffer` substitui `Sequence.Builder` num bloco `Sequence.build`. ([#2868](https://github.com/propensive/soundness/pull/2868), [#2882](https://github.com/propensive/soundness/pull/2882))
++ - Um `Buffer` é copiado para um array com `copy` e `array()`, preenchido a partir de um array ou de uma `Sequence` com `extend`, pesquisado com `has`, `where` e `seek`, ordenado no lugar com `sort()` e `order`, e esvaziado com `clear()` sem abrir mão do seu armazenamento. ([#2872](https://github.com/propensive/soundness/pull/2872))
++ - Um `Buffer` começa com uma cauda de oito elementos, de modo que um buffer de oito strings é criado e preenchido em cerca de uma vez e meia o tempo de um `ArrayBuffer`, onde antes levava quase três vezes mais. ([#2878](https://github.com/propensive/soundness/pull/2878))
++ - Ler uma `Sequence` por índice está praticamente no mesmo nível de um `Vector` com 1.024 elementos, onde antes era até um terço mais lento, e acrescentar ao fim, acrescentar ao início e inserir alocam menos. ([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `+:` e `:+` são padrões para uma `Sequence`, de modo que `case first +: rest` e `case most :+ last` a decompõem em qualquer das extremidades. ([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `Queue` é uma fila mutável e exclusiva com duas extremidades, guardada num único array em anel que mantém um `Int` ou um `Long` sem boxing: `add` e `take` a operam como primeiro a entrar, primeiro a sair, `prepend` e `pull` operam a outra extremidade, e `head` e `last` leem uma extremidade ou dão `Unset`. ([#2873](https://github.com/propensive/soundness/pull/2873))
++ - Um `Scroll` guarda referências além de primitivos: `pull()` remove e retorna o seu último elemento, `copy` escreve os seus elementos num array, e `clear` solta as referências que guardava. ([#2877](https://github.com/propensive/soundness/pull/2877))
++ - Um `Scroll` é ordenado no lugar com `sort()`, pelo `SortAlgorithm` no escopo e pelo `Comparable` do seu elemento, como um array. ([#2881](https://github.com/propensive/soundness/pull/2881))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI e sistema
+
+@ 0 1 0 1403483fbbf1fc7e1f157c3a52a3c136
++ - Um hiperlink que termina um `Teletype` é fechado onde termina quando esse texto é inserido em outro, recebe um acréscimo ou é unido a outros, onde antes o link continuava sobre o que viesse depois, no [terminal](../soundness/modules/terminal.md). ([#2880](https://github.com/propensive/soundness/pull/2880))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Dados
+
+@ 0 4 0 124669440db1a6e8186eae5f5ad1cda8
++ - Quatro parsers mantêm seus buffers em pool em `Scroll`s, o que torna a análise de DSV 3,5% mais rápida, a de [TEL](../soundness/modules/tel.md) 3% e a de [JSON](../soundness/modules/json.md) 1,5%. ([#2877](https://github.com/propensive/soundness/pull/2877))
++ - O escritor, o leitor, o layout e a transferência do RaTEL mantêm suas listas de trabalho em `Scroll`s, onde antes as mantinham em `java.util.ArrayList`, e são tão rápidos quanto eram. ([#2881](https://github.com/propensive/soundness/pull/2881))
++ - Os givens de codec nomeados para uma `Sequence` voltam a ter o nome dela: `Json.fieldSequence`, `Tel.fieldSequence`, `Xml.fieldSequence`, `Optical.ordinalSequence`, e quatro em `Protobuf`, tinham cada um um nome com `Series`. ([#2882](https://github.com/propensive/soundness/pull/2882))
++ - Codificar um GIF de muitas cores é 16–25% mais rápido, o codificador WebP com perdas é 11% mais rápido e aloca um oitavo do que alocava, para [imagens](../soundness/modules/images.md), e a decodificação LZW é 6% mais rápida. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Ciência
+
+@ 0 1 0 0fd9d5f4025c6ada118a2403a2710f29
++ - `DagDiagram` e `LaneDagDiagram` recebem e retornam o `List` do Soundness em `lines`, `nodes`, `tiles` e `render`, e comparam seus nós apenas por `Discernible`, para [árvores](../soundness/modules/trees.md). ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Ferramentas
+
+@ 0 5 0 0e33a74e834a9d281e79cead764984b1
++ - O Degustation atomiza todos os módulos do Soundness, onde antes o seu leitor de TASTy recusava vinte deles, de modo que cada um pode receber um arquivo LIRA com átomos. ([#2883](https://github.com/propensive/soundness/pull/2883))
++ - A chave de um termo cujo `@targetName` difere do seu nome traz o alvo entre colchetes, como `phalanx.Lane.+[add](java.lang.Object)phalanx.Lane`, de modo que sobrecargas que têm o mesmo apagamento têm chaves distintas. ([#2883](https://github.com/propensive/soundness/pull/2883))
++ - O leitor do Degustation concorda com o compilador em todos os átomos dos 101 módulos que ambos conseguem ler, chave por chave e byte por byte: um átomo nada diz sobre conjuntos de capturas, e nenhum é criado para um proxy de construtor nem para o companion de um context bound. ([#2884](https://github.com/propensive/soundness/pull/2884))
++ - Os átomos criados por uma versão anterior não são comparáveis com os desta, de modo que tudo o que é indexado ou armazenado em cache por átomos precisa ser criado de novo. ([#2883](https://github.com/propensive/soundness/pull/2883), [#2884](https://github.com/propensive/soundness/pull/2884))
++ - O Degustation lança `UnpickleException` para uma referência de nome fora de uma tabela de nomes TASTy, onde antes lançava `IndexOutOfBoundsException`. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 4 0 03f4e6e3c9cb0d7f0f3d89cc1a0b352d
++ - O tipo `Series` dos [gráficos](../soundness/modules/charts.md) foi renomeado para `Dataset`, com seus membros e o SVG que ele desenha inalterados. ([#2867](https://github.com/propensive/soundness/pull/2867))
++ - Um `Annulus` é desenhado a partir do seu ajuste, que registra as arestas do grafo para o qual foi disposto no novo campo `edges` de `Annulus.Fit`, de modo que um grafo com os mesmos nós, tamanhos e arestas não é disposto de novo. ([#2879](https://github.com/propensive/soundness/pull/2879))
++ - `Http2.Machine#flush` recebe uma `Queue[ByteBuffer]`, onde antes recebia um `java.util.ArrayDeque`, e os identificadores de stream de uma conexão HTTP/2 ficam sem boxing. ([#2873](https://github.com/propensive/soundness/pull/2873))
++ - O tutorial do [cliente HTTP](../soundness/modules/http-client.md) descreve o `Truncation.Error` que `receive` levanta quando uma conexão falha enquanto o corpo de uma resposta é lido. ([#2853](https://github.com/propensive/soundness/pull/2853))

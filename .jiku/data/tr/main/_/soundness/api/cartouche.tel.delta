@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0000d6ff249225cb1f88c7d9a3fe3342
++ entry .avoid   bir `arrange` gövdesi içinde, üzerine hiçbir etiket konamayacak engeller bildirir
++     Herhangi sayıda `Obstacle` alır — bir çubuk ya da gösterge için bir `Obstacle.Box`, çizilen bir çizginin
++     her parçası için bir `Obstacle.Line`, bir işaretçi için bir `Obstacle.Disc` — ve bunları
++     yerleşime ekler. `arrange`'ın sağladığı `Arranger.Pass`'i gerektirir; yalnızca ilk çalıştırmanın çağrıları
++     sayılır.

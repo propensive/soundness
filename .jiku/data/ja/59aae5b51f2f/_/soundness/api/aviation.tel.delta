@@ -1,0 +1,290 @@
+jiku 2 language
+
+@ 0 7 0 044ce04b175bcd4b06780cad90327e0d
++     - `aviation.core`：上記のすべて。JVM、Scala.js、Scala Native 向け。given の `Clock.current` と
++       `MonotonicClock.current` は `System.currentTimeMillis` と `System.nanoTime` を読む。
++       タイムゾーンの規則は、プラットフォームからではなく、ライブラリのリソースに含まれる
++       IANA データベースのリリースから来て、`Tzdb` がそれを読む。
++     - `aviation.wasi`：`clocks.wasiClock` と `clocks.wasiMonotonicClock`。`wasiApis.wasiClockApi` を通じて
++       WebAssembly コンポーネントの `wasi:clocks` インターフェースを読む。
++       Wasm ターゲットにコンパイルされるコード向け。
+
+@ 0 7 0 04d2f78e49e3eaea10ada1ea042059eb
++ entry .tz   `tz"…"` 補間子：コンパイル時にデータベースに照らして検査される `Timezone`
++     `tz"Europe/London"` は、tz データベースのゾーンであることをコンパイラが確かめた名前を持つ `Timezone` である。
++     そのため綴りを誤ったゾーンはコンパイルエラーになる：_`Europe/Lundon` is not a valid
++     timezone identifier_。これはゾーンの規則を構築するコードに展開されるので、実行時には何も
++     読まれず、何もパースされず、プログラムは自分が名指すゾーンだけを持ち運ぶ。
++     この補間子は `$` による置換を取らない。実行時にしかわからない名前は
++     `Timezone(name)` または `text.as[Timezone]` であり、`Timezone.Error` を発生させる。
+
+@ 0 7 0 06b03a2f0aafbd160315dc4f3e3e0776
++     日付はグレゴリオ暦に照らして（`ts"2024-02-30"` はコンパイルエラーになる：
++     _2024-2-30 is not a valid date in the Gregorian calendar_）、時刻は時計に照らして
++     （`25:00` は失敗する）、ゾーンは UT からのオフセットとして検証される。小数の秒はナノ秒まで保持され、
++     `T` の代わりに空白を使ってもよい。うるう秒 `23:59:60` はゾーンがある場合にだけ受け付けられ
++     （UTC に対してしか存在しないからである）、`leap` が `Leap.Inserted` の `Moment` になる。
++     RFC 1123 のリテラルは常に GMT の `Moment` になる。
++     このリテラルは `$` による置換を取らない。
+
+% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+
+@ 0 41 0 04da93e7610dab4b00097474bf020baf
++           メソッドを一つ持つポリシーであり、`#round(year)` は `(Feb - 29)(year)` が
++           存在しないときに使う日付である。三つの標準のポリシーは `nonexistentLeapDays` にあり、
++           既定のものはない。
++       entry #round   2 月 29 日がない年において、2 月 29 日の代わりとなる日付
++     entry .apply   `Anniversary(month, day)`：部分からの記念日
++     entry .inspectable   ISO 8601 の年のない日付 `--03-14`。コンテキストを必要としない
++     entry .showable   スコープ内の `Date.Endianness`、`Months`、`Date.Separation` に従った `14 March` または `March 14`
++   entry .day   `Anniversary` の日
++   entry .month   `Anniversary` の月
++   entry .apply   `year()`、`day()`、`days()` は数値を読み、`anniversary(year)` はその年の日付である
++       同じ名前の拡張が四つある。`Year` と `Day` に対するもの（ターゲット名は `yearValue` と
++       `dayValue`）は基になる `Int` を、`WorkingDays` に対するものは数を、`Anniversary` に
++       対するものは、スコープ内の `RomanCalendar` と `Anniversary.NonexistentLeapDay` を通して、
++       与えられた年の日付を返す。
++   entry .tzInterpolator   `tz"…"` の背後にあるマクロ：tz データベースが名前を持っている `Timezone`
++       置換を含むリテラルと、オフセットでもなくコンパイラ自身が持つデータベースの写しにもない名前を、
++       _`name` is not a valid timezone identifier_ として拒否する。
++       その展開は、見つけた `Tzdb.Zone` を構築する。
++   entry .tsInterpolator   `ts"…"` の背後にあるマクロ：リテラルの精度に応じた年、月、日付、タイムスタンプ、またはモーメント
++       正準な ISO 8601（4 桁の年、続いて任意の月、日、時刻、小数部、タイムゾーン）または RFC 1123 を
++       パースし、日付をグレゴリオ暦に照らして、時刻を時計に照らして検証し、精度に合った型の値を
++       スプライスする。うるう秒 `:60` は、`leap = Leap.Inserted` を持つ `:59` の `Moment` として
++       スプライスされる。
++   entry .durInterpolator   `dur"…"` の背後にあるマクロ：`Timespan` としての ISO 8601 の継続時間
++   entry .recInterpolator   `rec"…"` の背後にあるマクロ：`Recurrence` としての ISO 8601 の繰り返し区間
++       リテラルを `/` で繰り返し回数、開始（`ts"…"` としてパースする）、周期（`dur"…"` として
++       パースする）に分割し、失敗したセグメントに下線を引き、開始の型がリテラルの精度に従う
++       `Recurrence` をスプライスする。
++   entry .parseDuration   `dur"…"` と `Timespan` のデコーダーが共有する、ISO 8601 の継続時間のパーサー
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]` で、少なくとも一つの成分を持つ。
++       結果は年、月、週、日、時、分、（小数の）秒の組、またはメッセージである。
++   entry .monthstampMinus   `2024-Jan-15` の背後にあるマクロ：コンパイル時に検証される日付
++       インライン化されたオペランドをそのリテラルまでたどり、スコープ内の `RomanCalendar` を
++       （必要ならローカルな別名を通して）標準のもののいずれかとして識別し、日付を検証して
++       `Date.julianDay(n)` をスプライスする。リテラルでない年、月、日、または認識できない暦は、
++       その旨を述べ、暦の `jdn` を示すメッセージとともに停止する。
++   entry .validTime   `7.25.am` と `7.25.pm` の背後にあるマクロ：リテラルからの `Clockface`
++       分がちょうど 2 桁であること、分が 60 未満であること、時が 12 以下であることを要求し、
++       それぞれ独自のエラーを持つ。`pm` には 12 時間を加える（`12.xx.am` にも加え、
++       `12.xx.pm` には加えない。こうして正午と真夜中が正しくなる）。
++   entry .englishOrdinal   `1st`、`2nd`、`3rd`、`4th`、`11th`、`21st`：英語の `Vernacular` が使う接尾辞
+
+@ 0 13 0 08012f82e86ce99a0446fe7636459ac4
++           エラー `↯/s.73.5`：_`text` is not a recognized duration_。
++           負の値、単語、未知の単位、または空のテキストである。
++       entry #text   継続時間でなかったテキスト
++   entry .long   インスタントのティック数
++   entry .over   `instant.over[Tai]`：TAI を通した、別の時刻系上の同じインスタント
++       両方の時刻系に対する `Chronometry` を必要とするので、`Monotonic` のインスタントは変換できない。
++   entry .~   `start ~ finish`：インスタントの半開区間の `Period`
++   entry .in   `instant.in(timezone)`：タイムゾーンにおける `Moment` としてのインスタント
++       `RomanCalendar` と時刻系の `Chronometry` を必要とする。日付は先発グレゴリオ暦で取られ、
++       夏時間の終わりの重なりの後ろ側にあるモーメントは `Occurrence.Second` と印を付けられるので、
++       このインスタントへ戻って確定する。
++   entry .timestamp   `instant.timestamp`：スコープ内の `Timezone` における、タイムゾーンを持たない `Timestamp` としてのインスタント
++   entry .from   `duration.from(instant)`：あるインスタントに始まり、その継続時間だけ続く `Period`
+
+% 1 1 0 05c388311963996a11e04c2b792d6a82
+
+@ 0 7 0 159fd4558e39088713336cd941bee1e0
++       `Timezone` は、ある場所の常用時の規則であり、IANA の tz データベースが名付けるとおりに
++       `Europe/London`、`America/New_York`、`UTC` のように名付けられる。これは `Moment` が持つものであり、
++       `Instant#in` と `Timestamp#in` が取るものであり、また `today()` と `Timestamp#instant` が読む
++       コンテキストでもある。名前は常に検査される。コードのコンパイル中は `tz"…"` 補間子が、
++       実行時は `Timezone(name)` か `text.as[Timezone]` が検査し、データベースにない名前に対しては
++       `Timezone.Error` を発生させる。`Z`、`+01:00`、`-0330`、`UTC+2` のように書かれる、
++       UT からの固定オフセットも名前である。
+
+@ 0 6 0 00c7573a55c6d9d20c273f1479e1d109
++       ゾーンの規則はその `#zone` であり、プラットフォームからではなく、ライブラリの一部である
++       tz データベースのリリースから来る `Tzdb.Zone` である。そのため規則は JVM でも、Scala.js でも、
++       Wasm コンポーネントの中でも同じである。`tz"…"` リテラルはそのゾーンを構築するコードに
++       展開されるので、プログラムの実行中には何も読まず、何もパースしない。実行時に調べられる名前は、
++       スコープ内の `Tzdb.Database` の中で見つけられる。同じ名前を持つ二つのタイムゾーンは
++       等しい。
+
+@ 0 29 0 10250a9686b0a5f20be3566a6e393c6e
++   entry .apply   `Timezone(name)`：名前によるゾーン。`Timezone(zone)`：`Tzdb.Zone` のタイムゾーン
++       名前による場合、ゾーンはスコープ内の `Tzdb.Database` の中で調べられる。別のものが与えられない限り、
++       それは同梱されたリリースである。`Tactic[Timezone.Error]` を必要とし、`name.as[Timezone]` と
++       同じである。`Tzdb.Zone` による場合は、それがコードに書かれたものでも他のデータから
++       読まれたものでも、失敗することはない。
++   entry .system   プラットフォームに設定されているゾーン
++       プログラムがプラットフォームのゾーンを変更できるため、呼ばれるたびに読み取られる。その名前は
++       プラットフォーム自身のもので、たとえば `Europe/London` であり、その規則は、スコープ内の
++       `Tzdb.Database` がその名前のもとに持つものである。Scala.js では同梱のデータベースが何も
++       持たないように、データベースにその名前がない場合、ゾーンはプラットフォームの現在の UT からの
++       オフセットを固定したものであり、プラットフォームの名前を持つ。
++   entry .unsafeFrom   名前による固定オフセット。検査しない。`tz"…"` と `ts"…"` のマクロのためのもの
++       `Unsafe` ケイパビリティを取る。マクロは展開時に、名前がオフセットのものであることを
++       すでに検査しているので、生成されたコードは何も検査し直さない。通常のコードは
++       `.apply` を使う。
++   entry .unsafeEmbedded   名前と、それを構築するコードによるゾーン。`tz"…"` マクロのためのもの
++       `Unsafe` ケイパビリティを取る。これは、そのゾーンがデータベースがその名前のもとに持つもので
++       あることを表明する。ゾーンは最初に何かを尋ねられたときに構築され、その名前のリテラルごとに
++       一度構築される。
++   entry .inspectable   `timezone.inspect`：tz データベースの記法による、そのゾーンの定義
++       `timezone.zone.inspect` と同じテキストである。`Tzdb.Zone.inspectable` を参照。
++   entry .discernible   二つのタイムゾーンは、名前が等しいときに等しい
++   entry .decodable   `text.as[Timezone]`。未知の名前に対しては `Timezone.Error` を発生させる
++       固定オフセットを読むか、スコープ内の `Tzdb.Database` の中で名前を見つける。
++       `Tactic[Timezone.Error]` を必要とする。
++   entry .interpolable   コードのコンパイル中にゾーンデータベースに対して検査される `tz"Europe/London"` リテラル
++       `StringContext` に対する `tz` 拡張メソッドを通して到達する。名前は置換を含まない
++       リテラルでなければならず、未知の名前はコンパイルエラーになる。
++   entry .Error   データベースのゾーンでない名前に対して発生する
+
+@ 0 6 0 0016d6f7d2e0442a0216d7f1fb2f7500
++         エラー `↯/s.73.10`：_the name `name` does not refer to a known timezone_ であり、
++         `Timezone(name)` と `text.as[Timezone]` が発生させる。
++     entry #name   ゾーンでなかった名前
++   entry #name   ゾーンの tz データベースでの名前。テキストとして
++   entry #zone   ゾーンの仕様である `Tzdb.Zone`。最初に求められたときに算出される
++   entry #stdlib   Java の API に渡すための、`java.time.ZoneId` としてのゾーン
+
+@ 0 1 0 11cb11e1a87da02a14536eca8ed4cad7
++ entry .Tzdb   tz データベース：値としてのゾーンの仕様、それが与えるもの、データベースのファイルのリーダー
+
+@ 0 4 0 07953049fe223c8502961668057eb044
++       すべての `Timezone` の背後にある規則は IANA tz データベースから来る。`Tzdb` はそのソースファイル
++       （`europe`、`northamerica`、…）をプラットフォームの API を介さずに直接読む。
++       そのリリースの一つ（執筆時点では 2026f）がライブラリのリソースに含まれている。
++       `Tzdb.Database.bundled` である。
+
+@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
++       `Tzdb.Zone` は一つのゾーンの仕様であり、普通の値でできている。標準オフセットと略称の書式を持つ
++       `Era` の並びであり、それぞれが `Rule` のリストに従う。これは `Database` の中で
++       見つけることも、ファイルをまったく使わずにコードに書くこともできる。
+
+% 0 1 0 1a0dec43166e4ec70c9c7033046b064d
+
+% 0 9 0 0ad46e1a06bb860703bde22a9d90b18f
+
+@ 0 3 0 01c5b20e9a418ab000ff8b882b5110ba
++       すべてのオフセットと時刻は秒単位であり、すべてのインスタントは UT での 1970 年の始まりからの
++       秒数である。計算はデータベース自身のコンパイラ `zic` に従い、リリースのすべてのゾーンの
++       1800 年から 2100 年までのすべての遷移について、それに照らしてテストされている。
+
+@ 0 26 0 0bc11c9bc1773d40184afa67ca29b096
++   entry .Reckoning   データベースの時刻がどう数えられるか：`Wall`、`Standard`、`Universal`
++       夏時間を含む壁時計によるもので、データベースの `2:00`。ゾーンの標準時によるもので、
++       `2:00s`。または UT によるもので、`2:00u`。
++   entry .Day   規則が効力を持つ、または時代が終わる、月の中の日
++       データベースの `ON` の形式の列挙型である。`15` に対する `Exact(day)`、`lastSun` に対する
++       `Last(weekday)`、8 日以後の最初の日曜日を表す `Sun>=8` に対する `After(weekday, day)`、
++       そして 25 日以前の最後の日曜日を表す `Sun<=25` に対する `Before(weekday, day)` である。
++       最後の二つは、翌月または前月に落ちることがある。
++   entry .Forever   最後の年を持たない規則の最後の年：データベースの `max`
++   entry .Rule   規則の集合の一行：各年のいつ、どれだけ時計を変えるか
++     entry #from   規則が適用される最初の年
++     entry #to   最後の年、または `Tzdb.Forever`
++     entry #month   切り替えの月
++     entry #day   切り替えの日、`Tzdb.Day` として
++     entry #time   切り替えの時刻。真夜中からの秒数で、一日分を超えることがある
++     entry #reckoning   `time` がどう数えられるか。指定がなければ `Wall`
++     entry #save   時計を標準時より進める秒数。指定がなければ 0
++     entry #daylight   その時刻が夏時間かどうか。指定がなければ false
++     entry #letters   略称の可変部分。時代の書式の `%s` を置き換える
++   entry .Until   時代がいつ終わるか：その時代に含まれない最初の瞬間
++     entry #year   年
++     entry #month   月。指定がなければ 1 月
++     entry #day   日、`Tzdb.Day` として。指定がなければ 1 日
++     entry #time   時刻。真夜中からの秒数で、指定がなければ 0
++     entry #reckoning   `time` がどう数えられるか。指定がなければ `Wall`
++   entry .Era   ゾーンの歴史のひとつの時代：標準オフセット、規則、略称
+
+@ 0 62 0 1e4f5e9d7eb6894e019c1f6e2881c5f6
++         標準時は UT より `offset` 秒進んでいる。時計は `rules` に従い、規則がなければ
++         標準時より `save` 秒進んだままである。略称は `format` から作られる。`%s` は規則の文字、
++         `%z` は数字で書いたオフセットであり、`GMT/BST` では最初のものが標準時、
++         二番目のものが夏時間のためのものである。ゾーンの最後の時代は
++         `until` を持たない。
++     entry #offset   標準時が UT より進んでいる秒数。グリニッジより西では負
++     entry #format   略称の書式
++     entry #rules   時計が従う規則。指定がなければなし
++     entry #save   規則がない場合に、時計が標準時より進んだままでいる秒数
++     entry #daylight   規則がない場合に、その時刻が夏時間かどうか
++     entry #until   時代がいつ終わるか。最後の時代では `Unset`
++   entry .State   ある時点でゾーンに成り立つもの：オフセット、夏時間かどうか、その名前
++     entry #offset   時計が UT よりどれだけ進んでいるか。秒単位
++     entry #daylight   夏時間が施行されているかどうか
++     entry #abbreviation   その時刻の呼び名。たとえば `BST`
++   entry .Transition   インスタントと、それ以降ゾーンに成り立つもの
++     entry #instant   インスタント。UT での 1970 年の始まりからの秒数
++     entry #state   そのインスタントからの `Tzdb.State`
++   entry .Resolution   時計の読みがゾーンで何を表すか：一つのインスタント、なし、または二つ
++       列挙型である。`Unique(offset)`、時計が進められたときに飛ばされた時刻に対する
++       `Gap(before, after)`、時計が戻されたときに二度起こった時刻に対する `Overlap(before, after)` であり、
++       後の二つはそれぞれ、切り替えの前のオフセットと後のオフセットを持つ。
++   entry .Zone   一つのタイムゾーンの仕様：その名前と、最も古いものを先頭とする時代
++     entry .inspectable   `zone.inspect`：tz データベース自身の記法による、ゾーンの定義
++         その時代が従う規則の集合ごとの `Rule` 行と、それに続く、継続行を伴う `Zone` 行であり、
++         `Tzdb.Database.zone(name, source)` はそれを等しいゾーンとして読み戻す。
++         集合は、最初に使われる順に `A`、`B`、… と名付けられる。ゾーンは、データベースが
++         それらに与える名前を保持しないからである。
++
++         ```scala
++         tz"+05:30".inspect   // t"Zone +05:30 5:30 - +05:30"
++         ```
++     entry #name   ゾーンの名前
++     entry #eras   ゾーンの時代。最も古いものが先頭
++     entry #at   `zone.at(instant)`：あるインスタントに成り立つ `Tzdb.State`
++     entry #resolve   `zone.resolve(local)`：時計の読みが何を表すか。`Tzdb.Resolution` として
++         `local` は時計の読みであり、時計が UT を示しているかのように数えた、
++         1970 年の始まりからの秒数である。
++     entry #transitions   `zone.transitions(from, until)`：`from` の前の状態と、`until` より前の各遷移
++   entry .Database   あるリリースのタイムゾーン：名前ごとの各ゾーンと、ゾーンを表すその他の各名前
++     entry .files   リリースのファイルのうち、ゾーンとリンクを定義するもの：`africa` … `backward`
++     entry .bundled   ライブラリがビルドされたときのリリース。プラットフォームのリソースから読まれる
++         Scala.js のようにリソースを持たないプラットフォームでは、ここにあるのはゾーンのない
++         データベースである。`tz"…"` リテラルはデータベースを必要とせず、`.embedded` が一つを供給する。
++     entry .default   何も与えられないときにスコープにある `Tzdb.Database`：`.bundled`
++     entry .embedded   リリースのすべてのゾーン。コンパイル時にプログラムの一部になる
++         リソースのないプラットフォームで、実行時にしかわからない名前でゾーンを見つけなければ
++         ならない場合のためのものである：`given Tzdb.Database = Tzdb.Database.embedded`。
++         プログラムの中で約 155 kB のテキストになり、データベースが最初に使われるときにパースされる。
++     entry .unsafeRead   リリース自身の行からのデータベース。検査しない。`.embedded` のためのもの
++     entry .zone   `Tzdb.Database.zone(name, source)`：`inspect` が書くような、ゾーンを定義する行からのゾーン
++         `Tactic[Tzdb.Error]` を必要とする。
++     entry .parse   `Tzdb.Database.parse(sources)`：リリースのファイルのテキストからのデータベース
++         `#` 以降のコメントは捨てられる。`Rule` または `Link` の行は単独で読まれ、`Zone` の行は
++         その下の継続行とともに読まれる。形式が許さない行に対して発生させる
++         `Tactic[Tzdb.Error]` を必要とする。このデータベースは `version` を持たない。
++     entry #version   `2026f` のようなリリース。わからなければ `Unset`
++     entry #zones   各ゾーン。その名前ごとに
++     entry #links   その他の各名前。それが表す名前ごとに
++     entry #canonical   `database.canonical(name)`：名前が表すゾーンの名前、または `Unset`
++     entry #zone   `database.zone(name)`：名前が表すゾーン。その名前のもとで。または `Unset`
++   entry .Error   データベースの行をパースできないときに発生する
+
+@ 0 6 0 15c9a8723be498e81c1105ca789253e8
++         column  ケース
++         column  コード
++         column  メッセージ
++         column  備考
++         row  `CouldNotParseTime(time)`  1  _could not parse time `time`_  不正な `AT`、`STDOFF`、`SAVE`
++         row  `UnexpectedRule`  2  _unexpected rule_  フィールドが誤っている `Rule` の行
+
+@ 0 7 0 197a12e8c91142a71fd9b40827eb1256
++         row  `UnexpectedZoneInfo`  4  _unexpected zone info_  上に `Zone` のない継続行
++         row  `UnparsableDate`  5  _the date could not be parsed_  既知のどの形式でもない `ON` フィールド
++         row  `BadZoneInfo(line)`  6  _bad zone information: `line`_  括弧内は行のフィールド
++         row  `BadName(name)`  7  _the name `name` is not valid_  ソースが定義していない名前
++         row  `NoTzdbFile(name)`  8  _the zonefile `name` could not be found on the classpath_
++         row  `BadNumber(text)`  9  _`text` is not a number_  年、または時刻の一部
++         row  `UnknownRules(name)`  10  _no rules are called `name`_  どの `Rule` も定義していない規則の集合を名指す `Zone` の行
+
+@ 0 4 0 0d2ddc75b95ae12f1120e7112a8346c8
++     entry .communicable   各理由をそのメッセージとして描画する
++     entry .Reason   行が失敗した理由、1 から 10 の番号付き
++     entry #reason   `Tzdb.Error.Reason`
++     entry #line   誤りのある行の、1 から数えた行番号
+
+@ 0 4 0 15bfa57baae9747d05c1a3cf520c3893
++       `Mon`、`Tue`、`Wed`、`Thu`、`Fri`、`Sat`、`Sun` の列挙型であり、パッケージにエクスポート
++       されるので、ケースはそのまま使える。`Date#weekday` は日付の曜日であり、`WeekdayOrdinal` は
++       反復規則のために曜日と序数を組にし、`Tzdb.Day` は tz データベースの `lastSun` の形式で
++       それらを使う。

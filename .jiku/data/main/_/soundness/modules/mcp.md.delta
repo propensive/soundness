@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 2 0 155f29d3ceaa5f39081b854d420569e1
++ bytes. `@prompt` returns a conversation, written with the `human` and `agent` interpolators.
++ The MIME type of a resource may be given with the annotation's
+
+@ 0 2 0 01d9e6218546cf5f02d25c4c6c59354e
++ - [LLM](llm.md) describes the models which call these tools.

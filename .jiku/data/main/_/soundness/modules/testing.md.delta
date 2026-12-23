@@ -1,3 +1,7 @@
 jiku 2 release
 
-% 0 3 0 19fbe25ec466384317dd5a34682135ee
+@ 0 1 0 123ab0c2ba96a9bd052333e8e77774ef
++ removed and an element which was added are *similar*: a player with the same part but
+
+@ 0 1 0 0275a3f4270a92220e6e1ecf476ddd81
++ An error in an early phase of the compiler can stop later

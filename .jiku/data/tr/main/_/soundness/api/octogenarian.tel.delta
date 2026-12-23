@@ -1,73 +1,205 @@
 jiku 2 language
 
-@ 0 67 0 1d9d2c2d736c101804fd2d31338c358c
-+           Bir çakışma bir hata değildir: `merge`, `cherryPick`, `revert`, `rebase` ve stash
-+           uygulamaları, çakışmadaki yolları adlandıran bir `Stopped(operation)` sonucu döndürür;
-+           bunlar çözülüp eklendiğinde `continue()` işlemi bitirir.
-+       entry .status   değişen her yolun durumu, `Stale[List[Git.PathStatus[worktree.Plane]]]` olarak
-+           İzlenmeyen dosyalar `untracked = false` olmadıkça dahil edilir; yok sayılanlar ise yalnızca
-+           `ignored = true` ile.
-+       entry .diff   indekse karşı çalışma dosyaları, `Stale[List[Delta]]` olarak
-+       entry .diffStaged   HEAD'e karşı indeks, `Stale[List[Delta]]` olarak
-+       entry .diffAgainst   bir revizyona karşı çalışma dosyaları, `Stale[List[Delta]]` olarak
-+       entry .diffBetween   iki commit'in ağaçları birbirine karşı, düz bir `List[Delta]` olarak
-+           Karmalarla anahtarlanır; bu yüzden `Stale` değildir.
-+       entry .tracked   indeksin izlediği her yol, tanıtıcının düzlemi üzerinde, `Stale` bir liste olarak
-+       entry .conflicts   çakışmadaki her yol, tanıtıcının düzlemi üzerinde, `Stale` bir liste olarak
-+       entry .currentBranch   çekilmiş dal ya da HEAD ayrıkken `Unset`, `Stale` olarak
-+       entry .stashes   en yenisi önce, stash'in girdileri, `Stale[List[Git.Stash.Entry]]` olarak
-+       entry .add   yolları hazırlama alanına ekler
-+           `worktree / "name"` olarak oluşturulmuş herhangi sayıda `Path on worktree.Plane` alır.
-+       entry .addAll   `git add --all` gibi her değişikliği hazırlama alanına ekler
-+       entry .rm   yolları indeksten ve `cached` değilse çalışma ağacından kaldırır
-+           `rm(paths*)(cached, force)`: `force`, yerel değişiklikleri olan bir yolu kaldırır.
-+       entry .mv   bir yolu indekste ve çalışma ağacında yeniden adlandırır
-+       entry .unstage   yolları indeksten kaldırır, çalışma dosyalarını olduğu gibi bırakır
-+       entry .restore   yolları çalışma ağacında (ya da `staged` ile indekste) bir revizyondan geri yükler
-+           `restore(paths*)(source, staged)`: `source` verilmedikçe indeksten.
-+       entry .clean   izlenmeyen dosyaları ve istenirse dizinleri ya da yok sayılan dosyaları siler, kaldırılan yolları döndürür
-+       entry .commit   HEAD'in bir okumasına koşullu olarak indeksi commit eder, yeni commit'in karmasını döndürür
-+           `commit(message, head, author, signer, allowEmpty)`: ağaç yazılır, commit
-+           nesnesi burada birleştirilir — commit eden olarak yapılandırılmış kimlik (`user.name` ya da
-+           `user.email` ayarlanmamışsa `NoSuchConfig` bildirilir) ve `author` verilmedikçe yazar
-+           olarak da o —, verilmişse `Git.Signer` ile imzalanır, saklanır ve HEAD
-+           karşılaştır-ve-değiştir ile hareket ettirilir. Üst commit'inkinden değişmemiş bir ağaç, `allowEmpty` olmadıkça
-+           `NothingToCommit` bildirir. Nesne `git commit` ile yapılmak yerine birleştirilir; bu yüzden imzalama
-+           süreçten hiç çıkmaz ve aynı kod iki arka uca da hizmet eder; kancalar çalıştırılmaz
-+           ve `commit.gpgsign`'a başvurulmaz.
-+       entry .amend   uç commit'i yeni bir ileti ya da imzayla yeniden yazar, üst commit'lerini ve yazarını korur
-+           `amend(message, head, signer)`: ağaç, indeksin şu anki hâlidir. Doğmamış bir dalda
-+           `NoSuchRef(HEAD)` bildirir.
-+       entry .reset   HEAD'in bir okumasına koşullu olarak, bir `Git.Reset.Mode` altında HEAD'i bir revizyona taşır
-+           `Soft` yalnızca HEAD'i taşır; `Mixed` indeksi de sıfırlar; `Hard` çalışma dosyalarını da
-+           sıfırlar; `Merge` ve `Keep`, git'in daha güvenli varyantlarıdır. Taşınılan commit'i
-+           döndürür; revizyon çözümlenmezse `NoSuchRef` bildirir.
-+       entry .checkout   HEAD'in bir okumasına koşullu olarak bir revizyonu çeker ve HEAD'i ayırır; yeni okumayı döndürür
-+       entry #switch   HEAD'in bir okumasına koşullu olarak bir dala geçer; `create` ise önce onu HEAD'de oluşturur
-+           Yeni `Stale[Git.Head]`'i döndürür. Yerel değişikliklerin üzerine yazılacaksa `Dirty(paths)`,
-+           `create` mevcut bir dalı adlandırıyorsa `RefExists` bildirir.
-+       entry .merge   HEAD'in bir okumasına koşullu olarak, bir ileri sarma politikası altında bir revizyonu HEAD'e birleştirir
-+           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto`, yapabildiğinde ileri sarar,
-+           `Only` başka her şeyi reddeder (`NotFastForward`), `Never` her zaman bir birleştirme
-+           commit'i yapar. Sonuç `FastForwarded`, `Merged`, `UpToDate` ya da bir çakışmada
-+           `Stopped(operation)`'dır.
-+       entry .cherryPick   HEAD'in bir okumasına koşullu olarak commit'leri HEAD'in üzerine uygular; `noCommit` ile yalnızca indekse
-+       entry .revert   HEAD'in bir okumasına koşullu olarak commit'lerin tersini HEAD'in üzerine uygular
-+       entry .rebase   HEAD'in bir okumasına koşullu olarak, seçeneklerle HEAD'i bir revizyonun üzerine rebase eder
-+           `rebase(onto, head, upstream, options)`: `upstream`, `git rebase --onto`'nun aldığı gibi
-+           yeniden oynatılan commit'leri sınırlar. Bir çakışmadaki `Stopped(operation)`, kaç
-+           commit'in yapıldığını ve kaldığını taşır.
-+       entry .pull   HEAD'in bir okumasına koşullu olarak bir uzak depodan bir dal getirir ve onu birleştirir ya da rebase eder
-+           `pull(remote, head, branch, mode, activity)`: `branch` verilmedikçe mevcut dal
-+           (HEAD hiçbir dalda değilse `Detached` bildirilir); `mode` aksini söylemedikçe
-+           `Git.Pull.Mode.Merge`. Bir `Internet` gerektirir.
-+       entry .continue   çakışmaları çözülüp eklendiğinde devam eden işlemi bitirir
-+           Devam eden işlem yoksa `NoOperationInProgress` bildirir.
-+       entry .skip   devam eden işlemin mevcut commit'ini atlar
-+       entry .abandon   devam eden işlemi bırakır; HEAD'i, indeksi ve çalışma dosyalarını başladığı yere geri getirir
-+           Git'in `--abort`'u. Geri getirilen `Stale[Git.Head]`'i döndürür.
-+       entry .quit   git'in `--quit`'i gibi, hiçbir şeyi geri getirmeden devam eden işlemden çıkar
-+       entry .stash   commit edilmemiş durumu bir stash girdisi olarak kaydeder, commit'ini döndürür ya da bir şey yoksa `Unset`
+@ 0 5 0 18ff445c4c0cef03090358e17d385a7a
++     Bir depo `Git.init` ile oluşturulur ve bir bloğun süresince iki biçimden birinde açılır.
++     `Git.Repo`, nesne veritabanı ve ref'leridir; çıplak (bare) bir depoda bulunan budur;
++     `Git.Worktree` ise deposu üzerinde, indeksi ve çalışma dosyalarıyla birlikte çekilmiş bir ağaçtır.
++     Kip, tanıtıcının taşıdığı yetkileri adlandırır: yalnızca `Read` ile açılmış bir tanıtıcı yazmak
++     için kullanılamaz; bu bir çalışma zamanı hatası değil, derleme zamanı hatasıdır.
+
+% 0 1 0 16e6d9baf73974241561e851d7e33b5d
+
+@ 0 7 0 07274c9a6ef07a420e294907371c53af
++     Hiçbiri, dosya sistemi bulunmayan Scala.js için derlenmez. `Commandline`, `Native`, `RefUpdate` ve `Channel`
++     (`octogenarian.Native` biçiminde yazılır) dışında her şey `soundness` şemsiye
++     modülüne dışa aktarılır ve `gitBackends`, `gitCommands` ve `gitTransports` seçim
++     paketleri şemsiyenin kendi paketleriyle birleşir; `import soundness.*` given'ları içe aktarmadığından
++     bunların given'ları adıyla içe aktarılır. `NoteRef` genişletmeleri `target`,
++     `namespace` ve `content` de dışa aktarılır; ancak yollar üzerindeki genel `read`'e karşı üstün gelmesi için
++     `content`'in adıyla içe aktarılması (`import octogenarian.content`) en iyisidir.
+
+% 11 1 0 03618b899bb208c308dd263daa76999e
+
+@ 0 6 0 026af5ebd7e075661d5ded2c5ce1e68f
++         Hata `↯/s.123.1`: _Git işlemi tamamlanamadı, çünkü `reason`_. Her depo işleminin
++         kapsamdaki bir `Tactic[Git.Error]` aracılığıyla bildirdiği tek hata; `#reason`'ı,
++         tam kodu `123.1.<n>` olacak şekilde numaralanmış bir `Git.Error.Reason`'dır ve `#detail`'i,
++         bir arka uçta bulunduğunda git'in kendisinin söylediğidir: `Commandline` altında `git`
++         sürecinin kırpılmış standart hatası, `Native` altında ise bir dosya sistemi ya da ağ hatasının
++         kendi iletisi.
+
+% 11 1 0 1b1391c0a16bc866187ad4d0f2d497c1
+
+@ 0 5 0 121fc25e146bfe611f350cd25c7b6231
++         En önemli neden `Moved`'dur: bir `Stale` okumaya koşullu olan bir yazma, ref'i
++         başka bir yerde buldu ve hiçbir şey yapmadı.
++     entry .Reason   bir işlemin neden başarısız olduğu: otuz beş numaralı durumdan biri
++         Bir `Clarification` enum'ıdır; bu yüzden her durum kendi numarasını (`123.1.<n>`) taşır ve
++         `.communicable` aracılığıyla iletisi olarak görüntülenir. Durumlar, numara sırasıyla:
+
+% 11 1 0 054607c824db731a1bcd467af96f0bb1
+
+% 11 1 0 1ff3c343325e95ab134f15b5ff102126
+
+% 11 1 0 13c98a0440192a2b0ef03959407de7af
+
+% 2 1 0 096806c919d465ac142426660e612714
+
+% 11 1 0 01ad3ae768d4a5a0191b00d8f5b93775
+
+@ 0 10 0 194dd9ff0e135f6c1c680dd7631b7efe
++           `path.open[Git.Config](mode) { config ?=> … }` arkasındaki `aperture.Openable`:
++           tanıtıcının kaynağı `Git.Config.Source.File(path)`'tir. Kurulduğunda bir `Git.Backend^` ve bir
++           `Tactic[Git.Error]` gerektirir; bunları `.openable` kapsamdan sağlar.
++       entry #open   yolu açar ve kipin yetkileriyle bir tanıtıcıyı bloğa ödünç verir
++       entry #Self   açılan yol türü
++       entry #Form   açıldığı biçim: `Git.Config`
++       entry #Operand   bayrak türü: yok
++       entry #Result   ödünç verilen: bir `Git.Config.Handle`
++     entry .openable   her `Path on Local`'un `Git.Config` olarak açılmasını sağlayan given
++         Örtük kapsamdadır; gereksinimleri: bir `Git.Backend^` (`gitBackends`'ten) ve bir
+
+% 11 1 0 1e161825228740531d9422b1b7a7b11f
+
+% 4 1 0 059828778771d4d014a5729392c7fbf1
+
+% 11 1 0 02292928c1197a4e0a1f12525aa2120b
+
+@ 0 6 0 027ca7a39a6992d112485d7881849b55
++         Tanıtıcı dışlayıcı bir yetenektir: bloğun ötesinde tutulamaz, ondan türetilen hiçbir
++         şey de tutulamaz. Her işlem, tanıtıcı üzerinde bir yetkiyle kapılanmış bir genişletmedir
++         — okumalar `Git.Repo.Handle & Granting[Grant.Read]` üzerinde, yazmalar `…
++         & Granting[Grant.Write]` üzerinde —; bu yüzden `Write` olmadan açılmış bir tanıtıcı üzerinde bir yazma
++         derleme zamanı hatasıdır. Bir `Git.Worktree.Handle` bir `Git.Repo.Handle`'dır; bu yüzden bunların tümü
++         bir çalışma ağacında da kullanılabilir.
+
+% 11 1 0 19e8fdab8f62a9a10707ea6a01228e3a
+
+% 11 1 0 1c63ae86dee16cd5086e600b881d4da4
+
+@ 0 68 0 150452f9599c85d014df9c34a736be30
++       entry .revList   bir revizyondan ulaşılabilen karmalar, en yenisi önce, isteğe bağlı olarak `until`'de durarak, `Stale` bir liste olarak
++       entry .reflog   bir ref'in nereyi gösterdiğinin yerel geçmişi, en yenisi önce, `Stale[List[Git.Reflog.Entry]]` olarak
++           `ref` verilmedikçe `HEAD`'inki: yanlışlıkla yapılmış bir reset'i kurtarılabilir kılan kayıt.
++       entry .mergeBase   iki commit'in en iyi ortak atası ya da ortak ataları yoksa `Unset`
++       entry .isAncestor   bir commit'in bir başkasından ulaşılabilir olup olmadığı
++       entry .exists   bir karmaya sahip bir nesnenin veritabanında olup olmadığı
++       entry .show   karmasıyla herhangi bir nesne, bir `Git.Object` olarak; yoksa `NoSuchObject` bildirir
++       entry .commitAt   bir karmaya sahip commit, bir `Git.Commit` olarak; başka her nesne için `NoSuchObject` bildirir
++           `commit` değil `commitAt` olarak adlandırılmıştır; çünkü `commit` çalışma ağacının yazma fiilidir ve
++           yetkiyle kapılanmış bir tanıtıcı aşırı yükleme yapamaz.
++       entry .treeAt   bir karmaya sahip ağacın girdileri; başka her nesne için `NoSuchObject` bildirir
++       entry .blobAt   bir karmaya sahip blob'un içeriği, `Data` olarak; başka her nesne için `NoSuchObject` bildirir
++       entry .annotationAt   bir karmaya sahip açıklamalı etiket nesnesi; başka her nesne için `NoSuchObject` bildirir
++       entry .verifyCommit   bir commit'in imzasını kapsamdaki `Git.Verifier` ile denetler
++           İmzasız bir commit için `Unknown("the commit is not signed")`; aksi hâlde `Good(signer)` ya da
++           `Bad(detail)`. `SshKeygen.Verifier(allowedSigners)` ya da `Gpg.Verifier()` gibi bir
++           `Git.Verifier` given'ı gerektirir.
++       entry .verifyTag   bir etiketin imzasını kapsamdaki `Git.Verifier` ile denetler, `Stale[Git.Verification]` olarak
++           Bir etiket adı bir ref olduğu için `Stale`'dir. Hafif bir etiket ya da imzasız bir
++           açıklama için `Unknown`.
++       entry .config   deponun kendi yapılandırmasını bir blok için salt okunur olarak ödünç verir
++           `repo.config { config ?=> config.get[Text](key).value }`. Global ve sistem
++           yapılandırması ise kendi dosyaları üzerinde açılır: `gitconfig: Path on Local`
++           kullanıcının kendi dosyası olmak üzere, `gitconfig.open[Git.Config](Read) { config ?=> … }`.
++       entry .effectiveConfig   git'in bu depo için başvuracağı her kapsamı salt okunur olarak ödünç verir
++           Sistem, global, yerel ve çalışma ağacı yapılandırması bir arada, son ayar kazanarak,
++           git'in okuduğu gibi. Yazılamaz.
++       entry .note   bir not ref'inde bir commit'e iliştirilmiş not, `Stale[Optional[Text]]` olarak
++           `ref` verilmedikçe `Git.Refs.defaultNotes` (`refs/notes/commits`) içinde; not olmayan
++           yerde `Unset`.
++       entry .notes   bir not ref'indeki her not, açıklanan commit'ten not blob'una `Stale` bir eşlem olarak
++       entry .remotes   deponun yapılandırmasından okunan her uzak depo, `Stale[List[Remote]]` olarak
++       entry .remote   adıyla tek bir uzak depo, `Stale[Optional[Remote]]` olarak
++       entry .remoteRefs   bir uzak deponun duyurduğu her ref ve karması, `Stale` bir eşlem olarak
++           Bir `Internet` gerektirir. Okumalar, bir `Git.Push.Force.Lease`'in taşıdığı şeydir.
++       entry .upstream   yapılandırılmışsa bir dalın izlediği uzak depo ve dal, `Stale` bir çift olarak
++       entry .worktrees   her bağlı çalışma ağacı, `Stale[List[Git.Worktree.Entry]]` olarak
++           Her girdi, çalışma ağacı yazmalarının (`.removeWorktree`, `.lockWorktree`,
++           `.unlockWorktree`, `.moveWorktree`) aldığı okumadır.
++       entry .operation   varsa devam eden merge, rebase, cherry-pick, revert ya da bisect, `Stale` olarak
++       entry .updateRef   bir ref'i, onun `Stale` bir okumasına koşullu olarak hareket ettirir ya da siler
++           `updateRef(ref, to, from, message)`: `ref` hâlâ `from.value`'yu tutuyorsa onu `to`'ya ayarlar
++           (ya da `Unset` için siler), aksi hâlde `Moved` bildirir; `message` reflog
++           satırıdır. `Grant.Write` gerektirir.
++       entry .forceRef   bir ref'i koşulsuz olarak hareket ettirir ya da siler, tuttuğu her şeyin üzerine yazar
++       entry .updateSymbolicRef   `HEAD` gibi sembolik bir ref'i bir `Git.Ref`'e yönlendirir
++       entry .writeObject   ham içeriği bir türün nesnesi olarak saklar ve karmasını döndürür
++       entry .makeBranch   bir commit'te, onu çekmeden bir dal oluşturur; mevcutsa `Moved` bildirir
++           Oluşturma dalın yokluğuna koşulludur; bu yüzden hiçbir okuma alınmaz. Tek adımda oluşturup
++           çekmek için bir çalışma ağacında `switch(branch, head, create = true)` kullanılır.
++       entry .deleteBranch   bir dalı, ucunun bir okumasına koşullu olarak siler; zorlanmadıkça birleştirilmemiş birini reddeder
++           Uç HEAD'in bir atası değilse ve `force` false ise `Unmerged(branch, tip)`,
++           dal artık `at.value`'yu tutmuyorsa `Moved` bildirir.
++       entry .renameBranch   bir dalı, ucunun bir okumasına koşullu olarak yeniden adlandırır; bağlıysa HEAD de izler
++       entry .makeTag   bir commit'te hafif bir etiket oluşturur; mevcutsa `Moved` bildirir
++       entry .annotatedTag   isteğe bağlı olarak imzalı, iletili açıklamalı bir etiket nesnesi yazar ve karmasını döndürür
++           `annotatedTag(tag, at, message, tagger, signer)`: verilmedikçe etiketleyen, yapılandırılmış
++           kimliktir ve şimdiki zamanla damgalanır; bir `Git.Signer`, `git tag -v`'nin kabul ettiği
++           zırhlı bir imza ekler. Etiket ref'i, yokluğuna koşullu olarak oluşturulur.
++       entry .deleteTag   bir etiketi, nesnesinin (`tags()`'in bildirdiği gibi açıklamalı ya da değil) bir okumasına koşullu olarak siler
++       entry .configure   deponun kendi yapılandırmasını bir blok için okuma ve yazma amacıyla ödünç verir
++           `repo.configure { config ?=> config.set(key, value) }`. `Grant.Write` gerektirir.
++       entry .addNote   bir commit'e, not ref'inin bir okumasına koşullu olarak bir not iliştirir; not commit'ini döndürür
++           `addNote(target, body, from, ref, force)`: `from`, `repo.ref(ref)`'tir, yani not ref'inin
++           okuması (`ref` verilmedikçe `Git.Refs.defaultNotes`). Zaten bir not iliştirilmişse ve
++           `force` false ise `NoteExists`, not ref'i `from` okunduğundan beri hareket ettiyse `Moved`
++           bildirir — derleme onayları ve diğer bant dışı meta veriler, bir yazarın ötekini ezmesine
++           yol açmadan bir depoyla birlikte böyle taşınır.
+
+% 11 1 0 0062247f14f218b8074e0ef75a72998e
+
+@ 0 15 0 14f6b7f64b54be5016f55b092742b09d
++           `path.open[Git.Repo](mode, flags) { repo ?=> … }` arkasındaki `aperture.Openable`.
++           Arka uçtan depoyu bulmasını ister (`NoRepository` bildirerek), kip `Exclusive` olduğunda
++           açmayı kaydeder ve kipin yetkileriyle bir `Git.Repo.Handle` ödünç verir.
++           `.openable`, kapsamdaki `Git.Backend^` ve `Tactic[Git.Error]`'dan bir tane
++           kurar.
++       entry #open   yolu açar ve kipin yetkileriyle bir tanıtıcıyı bloğa ödünç verir
++       entry #Self   açılan yol türü
++       entry #Form   açıldığı biçim: `Git.Repo`
++       entry #Operand   bayrak türü: `Git.OpenFlag`
++       entry #Result   ödünç verilen: bir `Git.Repo.Handle`
++     entry .openable   her `Path on Local`'un `Git.Repo` olarak açılmasını sağlayan given
++         Örtük kapsamdadır; bir `Git.Backend^` (`gitBackends`'ten birini içe aktarın) ve bir
++         `Tactic[Git.Error]` gerektirir. Her `Path on Local` buna ve `Git.Worktree.openable`'a da
++         sahip olduğundan biçim her zaman adlandırılır: `open[Git.Repo]` ya da `open[Git.Worktree]`.
++   entry .Worktree   bir yolun çekilmiş bir ağaç olarak açıldığı biçim: bir depo üzerinde indeks ve çalışma dosyaları
+
+% 4 1 0 057dea2af05b1614173c871180dda9cb
+
+@ 0 7 0 1b136f49b423e5880886e87b5844c48d
++       entry .popStash   girdinin hâlâ listelendiği gibi olmasına koşullu olarak bir stash girdisini uygular ve düşürür
++           Girdi kaybolmuş ya da değişmişse `NoSuchStash` bildirir. `index = true` ile indeks
++           de geri yüklenir. Bir çakışma bir `Stopped` sonucudur.
++       entry .applyStash   girdinin hâlâ listelendiği gibi olmasına koşullu olarak bir stash girdisini düşürmeden uygular
++       entry .dropStash   girdinin hâlâ listelendiği gibi olmasına koşullu olarak bir stash girdisini siler
++       entry #Under   çalışma ağacının yollarının altında bulunduğu platform: `Local`
++     entry .Openable   bir yolun `Git.Worktree` olarak nasıl açıldığı: depoyu ve ağacını bulur ve bir `Handle` ödünç verir
+
+@ 0 16 0 138e74253d4202f81f2d70eb94e08679
++           `path.open[Git.Worktree](mode, flags) { worktree ?=>
++           … }` arkasındaki `aperture.Openable`. Depoyu bulur (`NoRepository` bildirerek), bir çalışma ağacı
++           gerektirir (`NoWorktree` bildirerek), kip `Exclusive` olduğunda hem ortak dizini hem de ağacı
++           kaydeder ve kipin yetkileriyle bir `Git.Worktree.Handle` ödünç verir.
++       entry #open   yolu açar ve kipin yetkileriyle bir tanıtıcıyı bloğa ödünç verir
++       entry #Self   açılan yol türü
++       entry #Form   açıldığı biçim: `Git.Worktree`
++       entry #Operand   bayrak türü: `Git.OpenFlag`
++       entry #Result   ödünç verilen: bir `Git.Worktree.Handle`
++     entry .openable   her `Path on Local`'un `Git.Worktree` olarak açılmasını sağlayan given
++         Örtük kapsamdadır; bir `Git.Backend^` (`gitBackends`'ten birini içe aktarın) ve bir
++         `Tactic[Git.Error]` gerektirir.
++   entry .init   bir yolda, bir başlangıç dalıyla, çıplak ya da değil, bir depo oluşturur
++       `Git.init(target, initialBranch, bare)` herhangi bir yol türü alır. Başlangıç dalı, verilmedikçe git'in
++       varsayılanıdır (bu da yapılandırmasına bağlıdır); bu yüzden `main`'e güvenecek bir program
++       bunu belirtmelidir. Bir `Git.Backend^` ve bir `Tactic[Git.Error]` gerektirir.
+
+% 11 1 0 0430c0bb2a4123300b61cd5f4b0be6f0
+
+% 4 1 0 1ce191ec1a78d7d917b500d5686b2ad8
+
+% 11 1 0 02da03f7d486e6800b1a99597efe6b5f
 
 @ 2 0 0 17e35377a2a720a41a7273e1ac214aab
 +   entry .Reset   `reset` kiplerinin ad alanı
@@ -80,3 +212,99 @@ jiku 2 language
 +           `Merge` ve `Keep`, commit edilmemiş değişiklikleri atmayı reddeden git varyantlarıdır.
 +           `#flag` komut satırındaki yazılışıdır.
 +       entry #flag   git'in kipi tanıdığı bayrak: `--soft`, `--mixed`, `--hard`, `--merge`, `--keep`
+
+% 11 1 0 02e333e7431319040f7d4efe50bc89c7
+
+% 0 1 0 11286d361550a1a00a17765d9d12fecd
+
+% 0 1 0 14b7b24fe2eb06af04f9e724dc6436df
+
+% 13 1 0 0be7ca94b0ff06ed0a5182d3aba38a78
+
+% 0 1 0 10a6b41b4c6747160e48133142f98a4a
+
+% 2 1 0 1af320045875a5900dfbbbbc6d875385
+
+@ 0 8 0 19a81931751c00ca04fef902dbc58531
++         Protokolün sürdüğü `Channel`: `#advertise` `info/refs`'i getirir ve HTTP biçiminin öne
++         eklediği `# service=…` satırını atlar; `#exchange` servise bir istek gönderir
++         ve packet-line yanıtını bir bloğa ödünç verir. Alışverişler arasında hiçbir şey saklanmaz.
++     entry #advertise   bir servisin yetenek duyurusunu bir packet-line okuyucusu olarak bir bloğa ödünç verir
++     entry #exchange   bir servise istek gönderir ve yanıtını bir packet-line okuyucusu olarak bir bloğa ödünç verir
++     entry #close   kapatılacak bir şey yok: her alışveriş kendi isteğidir
++   entry #accepts   bir URL'nin `http://` ya da `https://` ile başlayıp başlamadığı
++   entry #connect   URL üzerinden bir `Peer`; reddeden ya da ulaşılamayan bir sunucu için `Git.Error` bildirir
+
+% 0 1 0 05a23087b0eea664107e128515d0eb0b
+
+% 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+@ 0 9 0 16e7890667d72bb01ba2d8435e79f0e4
++         Protokolün sürdüğü `Channel`. Sunucu her bağlantıya bir duyuruyla başlar;
++         `#advertise` bunu bloğuna ödünç verir, `#exchange` ise yazdığı isteğin yanıtını ödünç vermeden önce
++         onu okuyup geçer. `ssh`'nin başlatılamaması ya da yarıda kesilen bir yanıt
++         `Git.Error(Unreachable(host))`'tur.
++     entry #advertise   bir servisi başlatır ve duyurusunu bir packet-line okuyucusu olarak bir bloğa ödünç verir
++     entry #exchange   bir servisi başlatır, ona bir istek yazar ve duyuruyu geçerek yanıtını bir bloğa ödünç verir
++     entry #close   kapatılacak bir şey yok: her alışveriş kendi sürecidir
++   entry #accepts   bir URL'nin iki biçimden herhangi birinde bir SSH adresi olup olmadığı
++   entry #connect   adres üzerinden bir `Peer`; SSH adresi olmayan bir URL için `Git.Error(Unsupported)` bildirir
+
+% 0 3 0 08adfb895957202d07b897a79a55caa0
+
+% 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
+
+% 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 8 0 048a167e84016e5607ba6e4d8cf03e35
++         Protokolün sürdüğü `Channel`. Her alışverişin kendi SSH kanalı vardır; bu kanal,
++         yanıtın ödünç verildiği blok döndüğünde kapatılır; bağlantının kendisi
++         `#close`'a kadar açık kalır.
++     entry #advertise   bir servis için bir kanal açar ve duyurusunu bir packet-line okuyucusu olarak bir bloğa ödünç verir
++     entry #exchange   bir servis için bir kanal açar, bir istek yazar ve duyuruyu geçerek yanıtını bir bloğa ödünç verir
++     entry #close   oturumu ve soketi kapatır
++   entry #accepts   bir URL'nin iki biçimden herhangi birinde bir SSH adresi olup olmadığı
++   entry #connect   bağlanır, kimlik doğrular ve bir `Peer` döndürür; başarısızlıkta `Git.Error(Unreachable)` bildirir
+
+@ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
++   entry .searchpathGitCommand   arama yolunda `which git` ile bulunan `git`
++       Given ilk kullanıldığında, kapsamdaki `WorkingDirectory` ve `Environment` içinde
++       çözümlenir ve bir `Commandline.Event` olarak günlüğe yazılır. Kapsamda bir `Tactic[Exec.Error]`,
++       `Tactic[Path.Error]` ve `Tactic[Io.Error]` — bunları
++       `strategies.throwUnsafely` karşılar — ve metinden örneklenebilen bir `Path on Local` gerektirir.
+
+% 10 1 0 049a441a777a2e591f0e91501cdffb0c
+
+% 10 1 0 02bf00dcdaaffccd1a2b0c7f8a4eb8c7
+
+% 0 1 0 13f668afcc2b87ce15126cdefde35ef0
+
+% 0 1 0 13a16bb9eb1ea00c08209642aaf03fcf
+
+% 0 1 0 0b5164410df18995095adaf02340c28f
+
+@ 0 3 0 182098ae20f3af3909af5210cfd52906
++       `Native` JVM'de (`native-jvm`, galilei'nin `java.nio.file` arka ucu üzerinden)
++       ve Scala Native'de (`native-native`, javalib dosya sistemi üzerinden) kullanılabilir.
++       `soundness` şemsiyesine dışa aktarılmaz: `octogenarian.Native` yazın. `Transport`, `Peer` ve
++       `SshAddress` ise aktarılır.
+
+% 0 1 0 1e0283fe73b8780019b58356a4977917
+
+@ 0 9 0 145f8d4e99304ac7119a9c561769cab0
++       Bir `Transport` ile kablo protokolü arasındaki dikiş yeri: bir kanal, sunucunun bir servis için
++       açılış duyurusunu ve bir istek gönderip geri geleni okumanın bir yolunu pkt-line
++       çerçevelemesiyle sağlar; üzerine kurulan protokol istemcisi gerisini yapar.
++       Sunulan üç taşımanın her biri bir tane tanımlar — `Git-Protocol: version=2` başlığıyla
++       HTTP istekleri üzerinden `SmartHttp.Channel`, alışveriş başına bir `ssh` süreci üzerinden
++       `SshCommand.Channel` ve alışveriş başına bir kanalla tek bir SSH bağlantısı üzerinden `SshNative.Channel` —
++       ve kendi yazdığınız bir taşıma da tanımlardı. Ödünç verdiği okuyucular kütüphanenin kendi
++       pkt-line okuyucularıdır ve genel API'nin parçası değildir, bu yüzden bir `Channel` şu an
++       yalnızca kütüphanenin içinde yazılabilir.
+
+@ 0 5 0 15880934ca5ff4d6077d913f445cc786
++   entry #advertise   sunucunun bir servis için açılış duyurusunu bir pkt-line okuyucusu olarak bir bloğa ödünç verir
++       Servis `git-upload-pack` ya da `git-receive-pack`'tir; protokol istemcisi sürüm
++       satırını ve yetenekleri ondan okur.
++   entry #exchange   bir servise bir istek gönderir ve yanıt üzerinde bir okuyucuyu bir bloğa ödünç verir
++   entry #close   kanalın tuttuğu her şeyi serbest bırakır: bir süreç, bir bağlantı

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 01e1aef20f5f245c05300a1f819c1b0f
++ Levée à la compilation par la macro du littéral `bin"…"` d'Hypotenuse lorsque
++ le corps contient un caractère autre que `0` ou `1`.

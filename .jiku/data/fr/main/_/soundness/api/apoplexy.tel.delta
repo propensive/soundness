@@ -1,9 +1,22 @@
 jiku 2 language
 
-@ 0 5 0 0d74de9ed4f28e1d07edc77173e7c12e
+@ 0 13 0 12c037e027bc1a7b0e4f9073cd305027
++     La façon dont un corps de réponse devient une valeur est déterminée par son **type de
++     média**. La spécification nomme le type de média de chaque corps, et un given
++     `gesticulate.Construable` — `("application/json"
++     is Construable to Json)`, `("image/png" is Construable to (Raster in Png))` — nomme le type
++     Soundness qui le porte. Chacune de ces correspondances est un given de la famille
++     `construables`, déclaré par la bibliothèque du format elle-même (`jacinta.http` pour JSON,
++     `xylophone.http` pour XML, `hallucination` pour les formats matriciels, `gesticulate` pour le
++     texte brut et les flux d'octets, …) et **importé par son nom**, puisque `import soundness.*`
++     n'importe pas les givens : rien n'est interprété sans un choix délibéré, et une réponse dont
++     aucun given dans la portée n'interprète le type de média est lue comme la `Http.Response`
++     brute, avec un avertissement à la compilation. Un corps de requête est écrit par le
++     `telekinesis.Postable` du porteur, lui aussi importé par son nom depuis `postables`. La
++     classe de types `Conformant` relie les deux : `call[T]()` lit le porteur et en décode `T`,
++     si bien que tout `T` doté d'un `Decodable in Json` peut être demandé à une réponse JSON.
+
+@ 0 3 0 0fe1aae765e1d8180219f8d62dd48f00
 +     detail
-+         `Api.Body` est une énumération à deux cas. `Empty` est une requête sans corps, la valeur
-+         par défaut d'`Api.Request`. `Content(mediaType, spring)` est un corps du `MediaType` que
-+         la spécification déclare pour lui et un `Stream.Source[Data]`, qui produit les octets à nouveau à
-+         chaque envoi de la requête, si bien qu'une requête réessayée n'est pas envoyée depuis un
-+         flux épuisé.
++         Erreur `↯/s.135.1` : _the OpenAPI document was not valid because `reason`_, avec l'une de
++         cinq raisons, numérotées de `↯/s.135.1.1` à `↯/s.135.1.5` :

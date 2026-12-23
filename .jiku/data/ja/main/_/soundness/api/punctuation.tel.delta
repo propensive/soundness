@@ -1,0 +1,27 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     `markdownPrintable` を除くすべては `soundness` アンブレラにエクスポートされる。選択パッケージ（`formatting`、
++     `construables`、`teletypeFormattables`、`formattables`）は名前でインポートする given を保持する。
++     `import soundness.*` は（他のワイルドカードインポートと同じく）given をインポートしないからである。
++     `Markdown.Formatting.unbounded` や `MarkdownPalette.default` のように、
++     読み手がインポートなしで必要とする given はコンパニオンにあり、暗黙のスコープを通して解決される。
+
+@ 0 3 0 1bf33225330d0ad2155ab9e2c5f60223
++       主題である `Printable` もそのトピックもよそに属するので、これはコンパニオンのメンバーではなくトップレベルの given であり、名前でインポートする：`import punctuation.markdownPrintable`。
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 10 0 0eea715aa89d6e4413b67aa97072730e
++       column  フィールド
++       column  色を付けるもの
++       column  デフォルト
++       row  `#heading`  見出しのテキストと、レベル 1 とレベル 2 の見出しの下の罫線  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  リンクのテキスト  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  コードスパンの前景  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  コードスパンの背景  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  引用ブロックの横の `▎`  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  区切り線  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  リストのマーカー、見出しの接頭辞、画像のラベル、インラインとブロックの HTML、ハイライトされないコードブロック  `Chroma(0x80, 0x80, 0x80)`

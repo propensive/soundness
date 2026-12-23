@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 0177fad97631eb9514f7ee361ad6b72a
++       recognise a gzip or an XZ stream by the bytes it opens with.

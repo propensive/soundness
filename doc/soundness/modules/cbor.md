@@ -183,7 +183,7 @@ Out.println(Cbor.Ast.parse(hex"4401020304").show)
 ```
 
 This is what to reach for when a message is not what it should be. The notation says what the
-bytes mean, in the format's own vocabulary. [Base encoding](base-encoding.md) describes the
+bytes mean, in the format's own vocabulary. [Binary data](binary-data.md#reading) shows the
 `hex"…"` literals.
 
 ### Tags
@@ -311,7 +311,7 @@ row  `codecs.derived`  the derived codecs, even over a direct instance  the deri
 row  `codecs.strict`  a generated parser and printer  a compile error naming the type, unless it has a direct instance
 ```
 
-Under `codecs.strict`, `read[Play in Cbor]` and `in[Data over Cbor]` never fall back to the
+Under `codecs.strict`, `read[Person in Cbor]` and `in[Data over Cbor]` never fall back to the
 tree. The modes are alternatives, so import one at a time.
 
 ### CBOR over HTTP

@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`: um `match` cujos casos são alcançados por um hash perfeito
++     Recebe os casos de um `match` e, enquanto o código é compilado, encontra um hash perfeito
++     das constantes que eles fixam, de modo que um sujeito vai ao único caso com que poderia
++     casar sem ser testado contra os outros. Cada caso mantém seu próprio padrão, vinculações
++     e guarda; um sujeito que não casa com o caso que alcança vai para o último caso, se esse
++     casa com tudo. Literais, textos `t"…"` e casos de enumeração são constantes, sozinhos ou
++     dentro de tuplas e case classes. Casos que não podem entrar no hash são um erro de
++     compilação, e casos poucos demais para valer um hash são casados um a um. Como é uma
++     extensão sobre todo valor, ele oculta qualquer outra extensão chamada `switch` que não
++     esteja no escopo léxico; um membro com esse nome é preferido a ele.
+
+@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
++ entry .Solvable   diz, para um tipo, o que fazer quando nenhum given dele é encontrado
+
+% 1 1 0 14155c96b9b96ecd04436186b90f1544
+
+@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
++       Um tipo que é pedido como valor contextual, e que muitas vezes não está
++       lá por um motivo que seu autor conhece, diz o que fazer a respeito com
++       uma instância de `Solvable` para si mesmo, em seu objeto companheiro:
+
+% 2 1 0 181324c5047b53960fe9075f213ceff9
+
+% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+
+% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+
+% 0 1 0 08ce4265beb106e305b5b63bf611754e
+
+% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+
+% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+
+% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+
+@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
++       A instância nunca é candidata em uma busca pelo próprio tipo, então não muda nada no que
++       é resolvido. Ela é lida apenas por aquilo que explica uma busca que falhou: o catch-all
++       do Frontier, `explainMissingContext`, procura o `Solvable` do que era buscado, e de cada
++       exigência que seus candidatos deixaram sem atender, e começa sua mensagem com o texto.
++       Ao contrário de uma mensagem de `@implicitNotFound`, o texto pode ser construído: ele é
++       lido do given enquanto o código ao qual falta o valor é compilado, e nada é executado
++       para calculá-lo, então o given precisa ser `transparent inline`, e seu texto um literal
++       depois de expandido inline. Isto é, um escrito por extenso, um montado a partir de
++       literais e de `.name`, ou um que uma macro calculou.
++   entry .apply   `Solvable[self](text)`: uma instância cujo relato é um texto
++   entry .name   `Solvable.name[subject]`: o nome de um tipo como seria escrito, como um literal
++       Para um texto que nomeia o tipo de que trata, como um parâmetro de tipo
++       do given: `Solvable("there is no verse in "+Solvable.name[metre])`.
++   entry .named   a macro por trás de `.name`
++   entry #Self   o tipo cuja ausência a instância explica
++   entry #text   o que fazer a respeito da ausência
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   diz quais padrões de um tipo são constantes que um `switch` pode incluir no hash
++     `T is Switchable` é consultado pela macro `switch` enquanto ela se expande, para cada
++     posição de tipo `T` nos casos: `constant` lê a árvore de um padrão e dá a palavra que
++     ele fixa, se for uma constante; `word` dá o código que calcula a mesma palavra a partir
++     de um valor em execução; e `cost` diz quanto um teste de tal constante custa a um
++     `match`, onde comparar dois inteiros custa um. As duas palavras precisam coincidir para
++     valores iguais. Uma instância é carregada e executada pelo compilador, então precisa ser
++     um objeto compilado antes do código que faz o switch sobre o seu tipo. O objeto companheiro
++     tem as dos tipos integrais, `Char`, `Boolean`, `String` e enumerações; `Text` tem a sua.
+
+@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
++ entry .tailrec   `scala.annotation.tailrec`, reexportado
++ entry .targetName   `scala.annotation.targetName`, reexportado
++ entry .StaticAnnotation   `scala.annotation.StaticAnnotation`, reexportado: a base de uma anotação de usuário
++ entry .missingContext   `scala.annotation.implicitNotFound`, renomeado: a mensagem para um given ausente
++     `@missingContext("…")` em uma classe de tipos ou no tipo de um given define o erro
++     reportado quando nenhuma instância é encontrada.
++ entry .uncheckedVariance   `scala.annotation.unchecked.uncheckedVariance`, reexportado
++ entry .uncheckedCaptures   `scala.annotation.unchecked.uncheckedCaptures`, reexportado
++ entry .uncheckedStable   `scala.annotation.unchecked.uncheckedStable`, reexportado

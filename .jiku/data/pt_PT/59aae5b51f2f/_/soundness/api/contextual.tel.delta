@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 5 0 16a82f0c8d7142a219d2fd87fa61234d
++   refer contextual.Insertable
++   entry .insertable   uma `Substitution` para qualquer tipo `Insertable`, com o rótulo `"x"`, no âmbito implícito
++       Para um `value` que é `Insertable`, isto dá `Substitution[value.Operand, value, "x"]`,
++       incorporando por meio de `Insertable#embed`, de modo que um interpolador que pede
++       substituições encontra uma para cada tipo inserível, sem uma instância própria.
+
+@ 0 1 0 10a8a5ae8a53a1201f4f87e2cbf587e4
++       `T is Insertable by Operand in Form` diz que um `T` pode ser substituído num

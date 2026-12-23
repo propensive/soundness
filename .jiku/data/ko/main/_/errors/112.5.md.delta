@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 057794609509978307c91c3d6773d189
++ SSE 메시지는 `field: value` 줄로 프레이밍되며, `field`는 `event`, `data`, `id`, `retry` 중
++ 하나로 제한됩니다. `Sse.Source` 클래스는 재생 버퍼 용량도 강제합니다. 이런 기대 중 어느
++ 하나라도 어긋나면 이 오류가 발생합니다. 생성자는 `reason: Reason`을 받으며, 출력되는
++ 메시지는 `the
++ server-sent event was not valid because $reason`입니다.
+
+@ 0 3 0 037dae37565def120455e2f51d023b7a
++ `Sse.Source.stream(start)`에 요청한 재생 범위가 소스의 순환 버퍼 용량보다 커서, 오래된 이벤트가
++ 이미 덮어쓰였습니다.

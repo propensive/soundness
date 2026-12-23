@@ -13,11 +13,11 @@ jiku 2 language
 @ 13 1 0 1bc1b063f1c146681a77ccd8d039a82a
 +         use its own. Any colour the output sets explicitly clears the flag, even one equal to
 
-@ 48 4 0 1314e2c5a01949c61f97a83427919673
+@ 0 4 0 17d02db7cd1d41131870d5a224608fdc
 +         `SGR 30`–`37` and `40`–`47` choose from the sixteen-colour palette, `90`–`97` and
 +         `100`–`107` its bright half, `38;5;n` and `48;5;n` the 256-colour palette (the sixteen,
 +         a 6×6×6 cube and a 24-step grey ramp), and `38;2;r;g;b` and `48;2;r;g;b` any 24-bit
 +         colour. A style change affects the cells written afterwards, not those already on the
 
-@ 55 1 0 10ede01941b95eb6082c4d5b68d27ea6
+@ 0 1 0 134a79eefd6a7b130e4aabc134efd7b2
 +         colours, as `[Bo !F !I … DF DB … …]`.

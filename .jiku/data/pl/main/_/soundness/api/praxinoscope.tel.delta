@@ -1,6 +1,12 @@
 jiku 2 language
 
-@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
+@ 0 4 0 19a4777bf66a70f8087626b20bddd07a
++       Dopasować można dowolny typ danych wejściowych z `Symbolizer`; dostarczony jest `Text`.
++       Motyw utworzony z literału `r"…"` pod `regexBackends.re2` jest etapowany do programu w
++       czasie kompilacji przez `.staged`, więc jego `#node` to `Node.Empty`: w dopasowywaniu
++       bierze udział tylko program.
+
+@ 0 20 0 0b61370838cde78b11c86a25ff97f5f4
 +       Co jest odrzucane i dlaczego: odwołanie wsteczne `\1` lub `\k<name>` (`Backreference`),
 +       asercje otoczenia `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), zaborcze `*+`
 +       (`PossessiveQuantifier`), grupa atomowa `(?>…)` (`AtomicGroup`), litera flagi inna niż
@@ -22,17 +28,32 @@ jiku 2 language
 +       programu; przekroczenie go to `Motif.Error.Reason.RepetitionTooLarge`.
 +   entry .Node   strukturalna postać sparsowanego wzorca
 
-@ 0 1 0 05508330437cf8b71ad04456e445ab86
-+ entry .internal   generator statycznych dopasowywaczy, który kompiluje program do `Fsa` podczas kompilacji kodu
+@ 0 17 0 1687978271ce3d1314df35b8a904624a
++       entry .communicable   przedstawia każdą przyczynę jako komunikat: _backreferences are not part of RE2 syntax_, …
++       entry #number   numer przyczyny, od 1 do 21, będący podnumerem jej `Motif.Error`
++     entry #index   przesunięcie we wzorcu, na którym znaleziono błąd; 0 dla niepowodzenia analizy
++     entry #reason   `Motif.Error.Reason`
++   entry #pattern   wzorzec w postaci sparsowanej
++   entry #node   drzewo strukturalne, `Motif.Node`; `Node.Empty` dla motywu etapowanego w czasie kompilacji
++   entry #captures   liczba grup przechwytujących
++   entry #program   skompilowany `Program`, który wykonuje maszyna wirtualna Pike
++   entry #matches   czy całe dane wejściowe pasują
++       Test całych danych wejściowych, zakotwiczony na obu końcach:
++       `Motif.parse(t"abc").matches(t"xabcx")` daje false. Przyjmuje dowolne dane wejściowe z
++       `Symbolizer`; dostarczony jest `Text`. Liniowy względem danych wejściowych.
++   entry #seek   przedział najbardziej lewego dopasowania od `start` lub dalej, albo `Unset`
++       Najbardziej lewe, pierwsze w kolejności preferencji: dopasowanie, które silnik z
++       nawrotami znalazłby jako pierwsze. `start` to `Ordinal`, domyślnie `Prim`, a `Interval`
++       jest liczony od zera w jednostkach UTF-16. Wzorzec, który musi zaczynać się od
++       literału, jest wyszukiwany przez przeskakiwanie między wystąpieniami tego literału
++       (`Program#prefix`), a taki, który musi zaczynać się od symbolu pewnej klasy – przez
++       skanowanie w poszukiwaniu takiego symbolu; wzorzec dopuszczający pusty napis dopasowuje
++       się pusto na `start`.
 
-@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
-+       Nie do bezpośredniego użytku: `matcher`, który kompiluje program przez konstrukcję
-+       podzbiorów do `Fsa` używanego przez literał bez przechwyceń. Instancje `Quotable`,
-+       które pozwalają makru `r"…"` z kaleidoscope wkleić `Motif` do emitowanego
-+       ekstraktora, znajdują się w obiektach towarzyszących: `Motif.quotable` oraz te,
-+       które wyprowadzają `Motif.Program`, `Motif.Program.Op` i `Motif.Node.Anchor`.
-+   entry .maxStates   limit wygenerowanego automatu: 512 stanów, powyżej których `.matcher` rezygnuje
-+   entry .matcher   generuje wyrażenie `Fsa` dla programu lub `Unset`
-+       Konstrukcja podzbiorów do gęstej tablicy na klasach równoważności alfabetu, z bezpośrednio
-+       indeksowaną mapą klas dla ASCII i wyszukiwaniem binarnym powyżej; `Unset` dla programu z
-+       granicą słowa lub wiersza albo takiego, którego liczba stanów przekracza `.maxStates`.
+@ 0 6 0 06c6316f66b7b58b0beb26fcbef07314
++         `Program` to `#ops` wzorca jako tablica `Program.Op`, w której grupa przechwytująca
++         `n` zapisuje swoje granice w slotach `2n` i `2n + 1`, a całe dopasowanie w slotach 0
++         i 1, więc `#slots` wynosi `2 × (captures + 1)`. `.compile` buduje go z `Motif.Node`,
++         a `Motif#program` go przechowuje; `Pike.run` go wykonuje, a `Subsumption` analizuje.
++         Leniwie obliczane `#nullable`, `#firstBounds` i `#prefix` pozwalają niezakotwiczonemu
++         wyszukiwaniu pomijać pozycje, na których żadne dopasowanie nie może się zacząć.

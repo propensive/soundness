@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 1 0 1c3dbf6dbe38cf51118524ee6f72a407
++ ### Derleyicinin sınıf yükleyicisi
+
+@ 0 5 0 036bc3dde86541821411da85b8d188cd
++ Derleyici, genişlettiği makroları ve kendisine verilen eklentileri, ebeveyni kendi sınıf yükleyicisi
++ olan bir sınıf yükleyici aracılığıyla bulur. Bu nedenle hem derleyicinin sınıf yükleyicisinde hem de
++ derlenen sınıf yolunda bulunan bir sınıf ilkinden alınır. Derlediği kütüphanelerden oluşturulmuş bir
++ araç, bir an önce derlediği makroyu değil, makronun kendi kopyasını çalıştırırdı.
+
+@ 0 4 0 1c2810f6edebcaef13020b9d04114f8b
++ Bu yüzden `Scalac` derleyiciyi kendine ait bir sınıf yükleyicide çalıştırır; bu yükleyici derleyiciyi
++ ve Scala kütüphanesini içerir, araçtan başka hiçbir şey içermez. Bunun için hiçbir şeyin içe
++ aktarılması gerekmez. Seçenekler, anlamsal işaretlemeleriyle birlikte bildirimler, ilerleme ve sıcak
++ oturumlar, derleyici nerede çalışırsa çalışsın aynıdır.
+
+@ 0 2 0 183978a0f57ff88e125c10be01f2814c
++ Seçim, bağlamsal bir `Scalac.Loading`'dir. Derleyicinin jar'larına sahip bir araç, derleyiciye
++ bunlardan oluşturulmuş bir sınıf yükleyiciyi bir kez verip saklayabilir:
+
+% 2 1 0 0542a7bbad932c8d16a3afebd86580f9
+
+% 0 1 0 1ff1c0128ca8c35b188b1a39d8b72339
+
+% 0 1 0 1876f3a1e066aea31e8105a1505ba8e2
+
+% 1 1 0 15df16b7f55a744e0220efffbb8ffe20
+
+% 0 1 0 04d202b636466f7d1e7ed50cd962ff33
+
+% 0 1 0 0d8fa40d834d32fe081866c946dc03fe
+
+% 1 1 0 0049ee4dd4cb2dde1ac472525d8f780d
+
+@ 0 3 0 124b347afba5ddae143b9c260a06ccc3
++ `Scalac.Loading.Shared`, aracın kendi sınıf yükleyicisindeki derleyicidir; [tür denetimli
++ vurgulamanın](syntax-highlighting.md) bir oturumun ön ucuyla yaptığı gibi, derleyicinin kendi
++ değerleriyle çalışan bir araç içindir.

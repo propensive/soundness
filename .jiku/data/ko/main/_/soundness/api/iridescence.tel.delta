@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 8 0 1d2c9b59d8f2a6b60e6f82ba124afd82
++     이 라이브러리는 소스 집합 하나 `iridescence.core`이며, anticipation의 `Chroma`, `Chromatic`,
++     `Channel` 타입, hypotenuse, geodesy의 `Angle`에 의존하고, JVM, Scala.js, Scala Native용으로
++     컴파일됩니다(`Palette#selectDynamic`은 Native에 없는 리플렉션을 쓰며, 이름 있는 역할들은
++     평범한 메서드입니다). `palettes` 트레이트를 뺀 모든 것이 `soundness` 우산 패키지로 내보내지며, `colorimetry`,
++     `luminosity`, `mixing`, `themes` 선택 패키지는 우산 패키지 자체의 같은 이름 패키지와
++     합쳐집니다. `import soundness.*`는 given을 임포트하지 않으므로 그 given들은 이름으로
++     임포트하며, 각각이 광원, 밝은 또는 어두운 변형, 혼합 모드, 테마처럼 결코 암시적이어서는
++     안 되는 정책을 선택합니다.
+
+@ 0 1 0 02c3594ef2cdad5d0b822259a231de67
++         label sRGB의 색
+
+@ 0 18 0 05fb10dea22ea4871404ab4c2c3d70ee
++   entry .chromatic   `Srgb`로 변환할 수 있는 모든 색은 `Chromatic`임: 터미널과 이미지를 위한 24비트 `Chroma`
++       `Srgb`로 변환하고 각 채널을 `0`–`255`로 확대하며 소수점 이하를 버립니다(`0.5`는 `127`).
++       덕분에 `e"${WebColors.Red}(text)"`가 터미널 텍스트에 색을 입히고, `Fg(WebColors.Red)`가
++       색을 직접 받습니다. `Pixel#chroma`는 대신 반올림하므로, 패킹했다가 언패킹한 색은 채널
++       하나에서 이것과 1만큼 다를 수 있습니다.
++   entry .multiplicable   `Double`에 대한 `parts*color`: 그만큼의 비율을 가진 색의 `Daub`
++       `Daub`는 결과에만 나타나므로 `Multiplicable` 인스턴스는 `Daub`의 컴패니언이 아니라 이곳에
++       있습니다. `0.5*WebColors.Red`의 암시적 스코프는 `Double`과 색의 타입으로 구성됩니다.
++       `Color in Srgb`와 평범한 `Srgb`는 둘 다 같은 `Daub[Srgb]`로 끌어올려지므로 서로 더할 수
++       있습니다.
++   entry .wholeMultiplicable   `Int`에 대한 `parts*color`: 그만큼의 비율을 가진 색의 `Daub`
++       `5*WebColors.Red`는 빨강 다섯 비율입니다. 비율은 덥(daub)을 더할 때만 의미가 있습니다.
++   entry #Form   색 자신의 모델: `Srgb`이면 `Srgb`, 나머지도 마찬가지
++   entry #to   다른 모델로 변환한 색: `color.to[Cielab]`
++       `Form is Perceptual in Model` 인스턴스가 필요하며, 컴패니언들이 `Color` 아래에 나열된 쌍에 대해 이를
++       제공합니다. `Xyz`나 `Cielab`이 원본이나 대상일 때는(`Xyz`에서 `Srgb`로 가는 경우는
++       제외) 스코프 안에 `Colorimetry`도 필요합니다. 색을 자신의 모델로 변환하면 항등입니다.
++       결과는 대상의 구체 타입이므로 `to[Hsl].rotate(…)`처럼 이어 쓸 수 있습니다.
+
+% 0 1 0 13e9d51f872cc51e0ab25a948659a833
+
+% 0 1 0 119131425a3b54da125752bf50e6c728
+
+% 0 1 0 0fe467ac745293850655a0810727fe72
+
+@ 0 5 0 186e0236ba6db9ac0fc32f3f2b29d1e0
++       Ethan Schoonover의 팔레트로, 강조색 여덟 개(`red`, `yellow`, `blue`, `green`, `orange`,
++       `cyan`, `magenta`, `violet`)와, 가장 어두운 `base03`에서 가장 밝은 `base3`까지의 단색 여덟
++       개로 이루어집니다. 트레이트는 `luminosity`, `background`, `foreground`를 추상으로 남기며,
++       `themes.solarizedTheme`이 스코프 안의 `Brightness`에 따라 이를 완성합니다. 어두운 변형은
++       `base03` 위의 `base3`이고, 밝은 변형은 그 반대입니다.
+
+@ 0 3 0 1c105200f2dd8bc01fd0564e3903d770
++   entry .solarizedTheme   스코프 안의 `Brightness`가 고르는 어두운 또는 밝은 변형의 Solarized
++       `Brightness` given(`luminosity.darkBrightness` 또는 `luminosity.lightBrightness`)이
++       필요하며, 그 타입은 `Theme`이므로 이름 있는 열여섯 색에는 이것으로 도달할 수 없습니다.
+
+% 0 1 0 0e105bf90a426fa60d8de8d3d8195357
+
+% 0 2 0 14d92c2e11f9c8c3008d791296439534
+
+% 0 1 0 12865a1017cc09891c77b1812defc797
+
+% 0 1 0 06001475530f07700cba1d663b748e3e

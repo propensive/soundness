@@ -1,0 +1,72 @@
+jiku 2 language
+
+@ 0 67 0 1d9d2c2d736c101804fd2d31338c358c
++           Ein Konflikt ist kein Fehler: `merge`, `cherryPick`, `revert`, `rebase` und das Anwenden
++           von Stashes geben ein `Stopped(operation)`-Ergebnis zurück, das die Pfade im Konflikt
++           nennt; sobald sie aufgelöst und hinzugefügt sind, schließt `continue()` die Operation ab.
++       entry .status   der Zustand jedes geänderten Pfads, als `Stale[List[Git.PathStatus[worktree.Plane]]]`
++           Nicht verfolgte Dateien sind enthalten, sofern nicht `untracked = false`; ignorierte nur
++           mit `ignored = true`.
++       entry .diff   die Arbeitsdateien gegen den Index, als `Stale[List[Delta]]`
++       entry .diffStaged   der Index gegen HEAD, als `Stale[List[Delta]]`
++       entry .diffAgainst   die Arbeitsdateien gegen eine Revision, als `Stale[List[Delta]]`
++       entry .diffBetween   die Bäume zweier Commits gegeneinander, als einfache `List[Delta]`
++           Nach Hashes geschlüsselt, daher nicht `Stale`.
++       entry .tracked   jeder Pfad, den der Index verfolgt, auf der Ebene des Handles, als `Stale`-Liste
++       entry .conflicts   jeder Pfad im Konflikt, auf der Ebene des Handles, als `Stale`-Liste
++       entry .currentBranch   der ausgecheckte Branch, oder `Unset`, wenn HEAD losgelöst ist, als `Stale`
++       entry .stashes   die Einträge des Stashes, neueste zuerst, als `Stale[List[Git.Stash.Entry]]`
++       entry .add   staget Pfade
++           Nimmt beliebig viele `Path on worktree.Plane`, gebildet als `worktree / "name"`.
++       entry .addAll   staget jede Änderung, wie `git add --all`
++       entry .rm   entfernt Pfade aus dem Index und, sofern nicht `cached`, aus dem Arbeitsbaum
++           `rm(paths*)(cached, force)`: `force` entfernt einen Pfad mit lokalen Änderungen.
++       entry .mv   benennt einen Pfad im Index und im Arbeitsbaum um
++       entry .unstage   entfernt Pfade aus dem Index und lässt die Arbeitsdateien, wie sie sind
++       entry .restore   stellt Pfade im Arbeitsbaum (oder, mit `staged`, im Index) aus einer Revision wieder her
++           `restore(paths*)(source, staged)`: aus dem Index, sofern nicht `source` angegeben ist.
++       entry .clean   löscht nicht verfolgte Dateien und, auf Wunsch, Verzeichnisse oder ignorierte Dateien, und gibt die entfernten Pfade zurück
++       entry .commit   committet den Index, abhängig von einem Lesewert von HEAD, und gibt den Hash des neuen Commits zurück
++           `commit(message, head, author, signer, allowEmpty)`: Der Baum wird geschrieben, das
++           Commit-Objekt hier zusammengesetzt — mit der konfigurierten Identität als Committer (wobei
++           `NoSuchConfig` ausgelöst wird, wenn `user.name` oder `user.email` nicht gesetzt ist) und
++           auch als Autor, sofern nicht `author` angegeben ist —, vom `Git.Signer` signiert, falls
++           einer angegeben ist, gespeichert und HEAD per Compare-and-Swap verschoben. Ein gegenüber
++           dem des Elternteils unveränderter Baum löst `NothingToCommit` aus, sofern nicht
++           `allowEmpty`. Das Objekt wird zusammengesetzt statt durch `git commit` erzeugt, daher
++           verlässt das Signieren nie den Prozess, und derselbe Code dient beiden Backends; Hooks
++           werden nicht ausgeführt, und `commit.gpgsign` wird nicht konsultiert.
++       entry .amend   schreibt den Spitzen-Commit mit einer neuen Nachricht oder Signatur neu und behält seine Eltern und seinen Autor
++           `amend(message, head, signer)`: Der Baum ist der Index, wie er jetzt steht. Löst auf einem
++           ungeborenen Branch `NoSuchRef(HEAD)` aus.
++       entry .reset   verschiebt HEAD unter einem `Git.Reset.Mode` zu einer Revision, abhängig von einem Lesewert von HEAD
++           `Soft` verschiebt nur HEAD; `Mixed` setzt auch den Index zurück; `Hard` setzt zusätzlich
++           die Arbeitsdateien zurück; `Merge` und `Keep` sind die sichereren Varianten von Git. Gibt
++           den Commit zurück, zu dem verschoben wurde; löst `NoSuchRef` aus, wenn die Revision sich
++           nicht auflösen lässt.
++       entry .checkout   checkt eine Revision aus und löst HEAD dabei, abhängig von einem Lesewert von HEAD; gibt den neuen Lesewert zurück
++       entry #switch   wechselt zu einem Branch und erzeugt ihn bei `create` zuerst an HEAD, abhängig von einem Lesewert von HEAD
++           Gibt den neuen `Stale[Git.Head]` zurück. Löst `Dirty(paths)` aus, wenn lokale Änderungen
++           überschrieben würden, und `RefExists`, wenn `create` einen existierenden Branch nennt.
++       entry .merge   führt eine Revision in HEAD zusammen, abhängig von einem Lesewert von HEAD, unter einer Fast-Forward-Richtlinie
++           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto` führt einen Fast-Forward
++           durch, wenn es kann, `Only` verweigert alles andere (`NotFastForward`), `Never` erzeugt
++           immer einen Merge-Commit. Das Ergebnis ist `FastForwarded`, `Merged`, `UpToDate` oder
++           bei einem Konflikt `Stopped(operation)`.
++       entry .cherryPick   wendet Commits auf HEAD an, abhängig von einem Lesewert von HEAD; mit `noCommit` nur auf den Index
++       entry .revert   wendet die Umkehrung von Commits auf HEAD an, abhängig von einem Lesewert von HEAD
++       entry .rebase   rebast HEAD auf eine Revision, abhängig von einem Lesewert von HEAD, mit Optionen
++           `rebase(onto, head, upstream, options)`: `upstream` begrenzt die wiedereingespielten
++           Commits, wie `git rebase --onto` es nimmt. `Stopped(operation)` bei einem Konflikt trägt,
++           wie viele Commits erledigt sind und wie viele noch ausstehen.
++       entry .pull   holt einen Branch von einem Remote und führt ihn zusammen oder rebast ihn, abhängig von einem Lesewert von HEAD
++           `pull(remote, head, branch, mode, activity)`: der aktuelle Branch, sofern nicht `branch`
++           angegeben ist (wobei `Detached` ausgelöst wird, wenn HEAD auf keinem steht);
++           `Git.Pull.Mode.Merge`, sofern `mode` nichts anderes sagt. Benötigt ein `Internet`.
++       entry .continue   schließt die laufende Operation ab, sobald ihre Konflikte aufgelöst und hinzugefügt sind
++           Löst `NoOperationInProgress` aus, wenn keine läuft.
++       entry .skip   überspringt den aktuellen Commit der laufenden Operation
++       entry .abandon   bricht die laufende Operation ab und stellt HEAD, den Index und die Arbeitsdateien so wieder her, wie sie zu Beginn waren
++           `--abort` von Git. Gibt den wiederhergestellten `Stale[Git.Head]` zurück.
++       entry .quit   verlässt die laufende Operation, ohne etwas wiederherzustellen, wie `--quit` von Git
++       entry .stash   sichert den nicht committeten Zustand als Stash-Eintrag und gibt dessen Commit zurück, oder `Unset`, wenn es nichts gab

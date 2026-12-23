@@ -392,7 +392,7 @@ row  `codecs.derived`  the row decoder, even where a `Dsv.Parsable` is in scope 
 row  `codecs.strict`  parsed directly, with no instance declared  a compile error naming the type, unless it has a `Dsv.Parsable`
 ```
 
-The modes are alternatives, so import one at a time. Reading a `List[Play] in Dsv` is direct in
+The modes are alternatives, so import one at a time. Reading a `List[Person] in Dsv` is direct in
 every mode, since the row decoder has no counterpart for a whole sheet.
 
 Each field of a directly parsed product reads one cell through its `Decodable in Text`

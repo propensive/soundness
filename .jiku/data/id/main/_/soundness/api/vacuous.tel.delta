@@ -1,40 +1,42 @@
 jiku 2 language
 
-@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
-+       Kombinator-kombinatornya — `or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`,
-+       `presume`, `option`, `javaOptional`, `letGiven`, `layGiven` — adalah ekstensi tingkat paket,
-+       masing-masing dijaga oleh bukti `Optionality` bahwa tipe receiver adalah sebuah `Optional`;
-+       `Optional.check[value]` melakukan pemeriksaan yang sama secara eksplisit. Objek ini memiliki
-+       `.apply`, yang mengubah hasil Java yang dapat bernilai null menjadi `Optional`.
+% 0 2 0 1794161da14922300531cdb2c8120f98
 
-@ 0 30 0 1ef274ea5be82ad01607a10752f9d98c
-+ entry .Absence   objek yang memuat `Unset` dan given yang menyatakan bahwa ia adalah satu-satunya nilai tipenya
-+   detail
-+       `Unset` dan tipenya didefinisikan di sini, dalam komponen `vacuous.optional`, yang berada
-+       di bawah bagian lain pustaka ini agar pustaka dengan dependensi yang lebih sedikit dapat
-+       menyatakan bahwa sebuah nilai boleh tidak ada. Tidak ada yang merujuk ke `Absence`
-+       berdasarkan nama: `Unset` diekspor di tingkat paket dan dari `Optional`, dan given
-+       itu ditemukan tanpa impor, baik untuk `Optional[Int]` maupun untuk union yang ditulis
-+       lengkap sebagai `Unset | Int`. `Absence` tidak diekspor ke payung `soundness`.
-+   refer vacuous.Unset
-+   refer vacuous.Optional
-+   entry .Unset   satu-satunya nilai yang tidak ada; tipenya adalah `Unset` yang opaque
-+       `Unset` adalah tipe opaque `Unset <: Matchable & caps.Pure` sekaligus satu-satunya
-+       nilainya. Representasi dasarnya adalah `null`, sehingga nilai yang ada tidak pernah
-+       di-box dan ketiadaan tidak memakan biaya, tetapi tipenya opaque: `Unset` bukan subtipe
-+       `Null`, sehingga `nn` tidak menghapusnya dan `Unset | value` dinormalisasi secara dapat
-+       diprediksi dalam resolusi given. Tipe ini murni, sehingga `Optional[value]` murni
-+       setiap kali `value` murni. Nama ini diekspor di tingkat paket, dan dari `Optional`
-+       sebagai `Optional.Unset`, sehingga `Unset` dapat dicapai hanya dengan
-+       `import soundness.*`. Kompiler mencetak tipe ini sebagai `vacuous.Absence.Unset`.
-+   entry .sole   `Unset is Discernible.Sole`: bukti bahwa `Unset` memiliki satu-satunya nilai
-+       Sebuah `Optional` dibandingkan, dan di-hash, melalui instans `Discernible` dari tipenya yang
-+       lain, dengan `Unset` hanya sama dengan dirinya sendiri; given inilah yang menyatakannya, baik
-+       untuk `Optional[Int]` maupun untuk union yang ditulis lengkap sebagai `Unset | Int`.
-+
-+ entry .Unset   satu-satunya nilai yang tidak ada, diekspor dari `Absence.Unset`
-+     Nilai yang dipegang setiap `Optional` ketika tidak ada, dan tipe dari nilai itu. Nilai ini
-+     adalah `Absence.Unset`, diekspor di tingkat paket agar `Unset` terbaca seperti kata kunci.
-+     Uji keberadaannya dengan `absent` dan `present`,
-+     cocokkan dengan `case Unset =>`, dan konstruksi `Optional[Text]` yang tidak ada sebagai
-+     `Unset` tanpa argumen tipe, karena `Unset` sesuai dengan setiap `Optional`.
+% 0 1 0 023f32410ef5b3dc01ad7185578109ac
+
+@ 0 9 0 14299e17c1a9a3981c20e0621e4e6087
++   entry .check   pemeriksaan waktu kompilasi bahwa sebuah tipe adalah `Optional`
++       `Optional.check[value]` diekspansi menjadi tidak ada apa-apa jika `Unset` adalah subtipe
++       `value`, dan jika tidak, gagal dikompilasi dengan galat `↯/s.20.3`, _the type `value` is not an `Optional`_.
++       Inilah yang dilakukan given `Optionality`, diekspos untuk kode yang ingin menegaskan
++       sifat itu secara langsung.
++   entry .Error   dimunculkan oleh `assume` ketika nilainya tidak ada
++       Galat `↯/s.20.4`: _the value was not set_. Dilempar oleh `assume`, yang memerlukan
++       `CanThrow[Optional.Error]` dalam cakupan (`import unsafeExceptions.canThrowAny`, atau
++       `unsafely` yang melingkupi) justru karena ia merupakan penegasan keberadaan yang tidak
++       diperiksa.
+
+@ 0 7 0 18d0a1da9d3a1c6f0afdd01caf40fce6
++ entry .or   nilainya jika ada, atau nilai cadangan
++     `optional.or(fallback)` adalah nilainya jika ada dan `fallback` jika tidak; nilai cadangan
++     bersifat by-name dan hanya dievaluasi bila diperlukan. Hasilnya adalah `value` biasa,
++     sehingga `or` adalah langkah terakhir yang lazim dalam rangkaian `let`. Ini adalah makro:
++     receiver yang berupa blok `optimizable` ditulis ulang sehingga nilai cadangan diberikan
++     langsung kepada blok, tanpa `Optional` perantara, dan receiver yang tipenya bukan
++     `Optional` adalah galat kompilasi (`↯/s.20.3`, _the type `T` is not an `Optional`_).
+
+% 0 2 0 147fa48db936f63711a3a98134cc746e
+
+% 0 1 0 0a218052f5cc870a0f9aebd566abe041
+
+@ 0 7 0 03d52635c087f7121bfc112f2ff3a86b
++ entry .optimizable   menandai blok yang nilai cadangannya dapat diberikan langsung oleh `or`
++     `optimizable[optional](present)(value)` adalah `value` ketika `Boolean` `present` bernilai
++     true dan `Unset` jika tidak, dan kedua argumennya di-inline. Ketika hasilnya
++     langsung dikonsumsi oleh `or(fallback)`, makro `or` menulis ulang aplikasi itu sehingga
++     `fallback` berada di tempat `Unset` tadi dan tidak ada `Optional` perantara yang
++     dibangun: `apply` berindeks milik concordance menggunakannya agar
++     `xs(index).or(fallback)` membaca slot dengan nilai cadangan sudah di tangan. Ini kode
++     pustaka; sebuah program jarang memerlukannya.
+
+% 0 1 0 13b4a5606f4224510e46f4e3c7ef794a

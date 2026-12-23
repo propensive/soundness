@@ -165,8 +165,8 @@ By default a response outside the success range is not read at all: `receive` ra
 `Http.Error`, described under [Errors](#errors).
 
 Reading a response body can fail partway through, before all its data has been delivered. In that
-case, `receive` raises a `Truncation.Error`. This can happen whatever type the body is read as,
-not only when it is read as a stream.
+case, `receive` raises a `Truncation.Error`, or a `Connect.Error` under some [backends](#errors).
+This can happen whatever type the body is read as, not only when it is read as a stream.
 
 ### Sessions
 

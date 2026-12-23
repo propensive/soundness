@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 4 0 0f51d32eb650546b0f9d5bb4b6627ac6
++ 像 `note(t"checkpoint")` 这样的调用会给出类似 `app.scala:42: checkpoint` 的文本，其中是调用的位置，而不是定义的位置。
++ [日志](logging.md)和[测试](testing.md)正是这样知道自己是从哪里被调用的，调用者无需手动传递位置。

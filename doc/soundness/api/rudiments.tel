@@ -41,7 +41,7 @@ detail
       literal such as `_ + 1` to the JDK intrinsic; `Mutex`; thread-bound `Scoped` values; and
       `Loop`, a stoppable iteration for a background task.
     - **Small values**: `Exit` and `Termination` (what a command returns), `Memory` (a byte
-      count with `kib`/`mib`/`gib` literals), `Digit`, and the compile-time helpers `typeName`,
+      count with `kib`/`mib`/`gib` literals), `Digit`, and the compiletime helpers `typeName`,
       `reflectClass`, `probe` and `!!`.
 
     ```scala
@@ -64,7 +64,7 @@ detail
       labelled ::= t"$ordinal: $n"
 
     val count = Atomic(0)
-    count.since(_ + 1)                 // 1, by getAndIncrement
+    count.since(_ + 1)                 // 1, by incrementAndGet
     ```
 
     The package is declared by two libraries, and the split is about the build graph rather than
@@ -241,7 +241,7 @@ entry .probe   `probe[T]`: halts compilation, reporting what the type `T` is
     reader can learn what a complicated type reduces to without guessing. It returns `Nothing`,
     and never survives to run.
 
-entry .typeName   `typeName[T]`: the name of a type, as text, at compile time
+entry .typeName   `typeName[T]`: the name of a type, as text, at compiletime
     `typeName[List[Int]]` is `t"List[Int]"`, rendered by the compiler's own printer when the
     code compiles, with any capture-checking annotations stripped. Useful for messages and for
     generic code which names the type it was instantiated at.
@@ -253,7 +253,7 @@ entry .reflectClass   `reflectClass[T]`: the `Class[T]` of a type, by its full n
 
 entry .!!   `!![T]`: an erased value of any type, for an erased proof or evidence parameter
     Written `!![T]`, this is the compiler's erased-value summoner: it yields a `T` which exists
-    only at compile time and has no runtime representation, so it may be passed where an
+    only at compiletime and has no runtime representation, so it may be passed where an
     `erased` parameter of that type is required — `lambda(using !![data is Dynamical])` is how
     `dynamically` grants its permission — and nowhere else. A use whose value is ever evaluated
     is a compile error.
@@ -317,6 +317,7 @@ entry .reap   the first element a partial function accepts, transformed by it, o
 entry .where   the position of the first element satisfying a predicate, as `Optional[Ordinal]`
     `xs.where(_ == x)` replaces `indexOf`: the result is an `Ordinal`, not an `Int`, and the
     absence of a match is `Unset` rather than `-1`. The element itself is found with `seek`.
+    A `Buffer` is searched with `where` and `seek` too.
 
     ```scala
     import soundness.*
@@ -476,12 +477,14 @@ entry .last   the final element: bare on a `Populated` receiver, `Optional` othe
     `xs.last` goes through the receiver's `Terminable` instance, so each container answers at
     its own cost: O(1) for a `Sequence` or array, a walk for a `List` (which therefore needs
     `dysasymptotics.linearSize`), and a forcing of a `Chain` (`unboundedSize`). It adapts like
-    `head`: an element on a `Populated` receiver, `Optional` otherwise.
+    `head`: an element on a `Populated` receiver, `Optional` otherwise. A `Buffer` and a
+    `Queue` have a `last` of their own, always an `Optional`, and a `Queue` a `head`, its front.
 
 entry .lead   everything before the last element: bare on a `Populated` receiver, `Optional` otherwise
     `xs.lead` is the mirror of `tail`, through the receiver's `Truncable` instance; `lead` and
     `last` together reconstitute the whole. The result is the plain collection type, never
     branded: the lead of a one-element list is empty.
+    For a `List` or a frozen array it is a copy, and needs `dysasymptotics.linearEdit`.
 
 entry .tail   everything after the first element: bare on a `Populated` receiver, `Optional` otherwise
     `xs.tail` is `xs.skip(1)` for any receiver which is `Segmentable` and `Countable`, which
@@ -556,11 +559,12 @@ entry .define   a copy of a container with one position or key set: the write tw
     `xs.define(Sec, 9)` on a `Sequence`, `map.define(key, value)` on a `Map`, through the
     receiver's `Definable` instance. Total: an out-of-range ordinal returns the container
     unchanged, and an absent key defines a new entry. On a `List`, positional definition walks
-    the list and needs `dysasymptotics.linearAccess`.
+    the list and needs `dysasymptotics.linearAccess`; a `Map`, a `Ledger` or a frozen array is
+    copied, and needs `dysasymptotics.linearEdit`.
 
 entry .omit   a copy of a container without one key, or one position
     `map.omit(key)` removes an entry (an absent key leaves the map as it was); a frozen array
-    `omit`s a position. Through the receiver's `Omissible` instance.
+    `omit`s a position. Through the receiver's `Omissible` instance. Needs `dysasymptotics.linearEdit`.
 
 entry .sort   the elements in their own order, by a `Comparable` for the element type and the algorithm in scope
     `xs.sort` sorts a `Reshapable.Stable` receiver — a `List`, a `Sequence`, a `Chain`, a
@@ -573,7 +577,8 @@ entry .sort   the elements in their own order, by a `Comparable` for the element
     array of a primitive in its standard order is sorted by the JDK's sort for that primitive,
     without boxing, whichever algorithm is in scope. The scratch array is sized from the
     receiver's `Countable` instance when the file has opened the gate for it (`linearSize` for
-    a `List`), and grown from an iterator otherwise.
+    a `List`), and grown from an iterator otherwise. A `Buffer` is sorted in place likewise,
+    by `buffer.sort()` and `buffer.order(lambda)`.
 
     ```scala
     import soundness.*
@@ -650,7 +655,8 @@ entry .sortingInternal   the plumbing between a collection and the array a sorti
 
 entry .upsert   a map with one key set from a function of its current value, present or absent
     `map.upsert(key, _.or(0) + 1)` passes the current value as an `Optional` and stores the
-    result: an insertion when the key was absent, an update otherwise.
+    result: an insertion when the key was absent, an update otherwise. The map is copied, so it
+    needs `dysasymptotics.linearEdit`.
 
 entry .collate   merges two maps, combining the values of keys present in both
     `left.collate(right)(merge)` has every key of either map; where both define a key, the
@@ -670,7 +676,7 @@ entry .establish   the value at a key of a mutable map, computing and storing it
 
 entry .plus   adds an element to the list at a key of a `Map[key, List[value]]`
     `map.plus(key, value)` prepends `value` to the list under `key`, starting a new list when
-    the key is absent: a multimap's insertion.
+    the key is absent: a multimap's insertion. Needs `dysasymptotics.linearEdit`.
 
 entry .unwind   reverses a list onto another: `reversed.unwind(tail)`
     `list.unwind(tail)` is `list.reverse + tail`: the step which finishes an accumulator built
@@ -753,12 +759,12 @@ entry .tuple   a case class as the tuple of its fields
     `person.tuple` is `Tuple.fromProductTyped(person)`, typed as the product's
     `MirroredElemTypes`; the inverse of the tuple `to[Product]` conversion.
 
-entry .contains   `tuple.contains[T]`: whether a tuple type has a component of a type, at compile time
+entry .contains   `tuple.contains[T]`: whether a tuple type has a component of a type, at compiletime
     An inline, erased extension on a `Tuple`: `(erasedValue[(Int, Text)]).contains[Text]` is
     `true`, computed from the types. Not exported to the `soundness` umbrella.
 
 entry .indexOf   `tuple.indexOf[T]`: the position of a component type in a tuple type, or `-1`
-    Computed at compile time from the types; not exported to the umbrella.
+    Computed at compiletime from the types; not exported to the umbrella.
 
 entry .subtypes   `tuple.subtypes[S]`: the components of a tuple type which are subtypes of a type, as a tuple type
     A transparent inline type-level filter, used by derivation code; not exported to the
@@ -817,7 +823,7 @@ entry .Atomic   atomic cells over the JDK's atomics: `Atomic.Int`, `Atomic.Long`
     detail
         `Atomic.Int(initial)` (or `Atomic.Int()`, starting at zero) makes one. Reads are
         `count()`, writes `count() = n`. The transitions `ere` and `since` recognize the lambda's
-        shape at compile time: `_ + 1` becomes `getAndIncrement`/`incrementAndGet`, `_ + n`
+        shape at compiletime: `_ + 1` becomes `getAndIncrement`/`incrementAndGet`, `_ + n`
         becomes `getAndAdd`/`addAndGet`, `_ - 1` and `_ - n` their decrementing twins, a constant
         becomes `getAndSet`, and any other shape a compare-and-set retry loop with the
         transition's body inlined into it. Nothing is allocated in any case.
@@ -843,7 +849,7 @@ entry .Atomic   atomic cells over the JDK's atomics: `Atomic.Int`, `Atomic.Long`
     entry .swap   `count.swap(n)`: stores `n` and returns the value displaced
     entry .replace   `count.replace(expected, updated)`: compare-and-set, true if it took
     entry .ere   `count.ere(transition)` or `count.ere(n)`: applies a transition and returns the value it displaced
-        The transition is a lambda literal, inspected at compile time for its shape; `ere(n)`
+        The transition is a lambda literal, inspected at compiletime for its shape; `ere(n)`
         with a value is `getAndSet`. There is no `since(n)`: it would return its own argument,
         and setting without wanting the old value is `count() = n`.
     entry .since   `count.since(transition)`: applies a transition and returns the value it installed
@@ -852,7 +858,7 @@ entry .Atomic   atomic cells over the JDK's atomics: `Atomic.Int`, `Atomic.Long`
   entry .Long   an atomic 64-bit integer, over `AtomicLong`
     detail
         As `Atomic.Int`, for a `Long`: `Atomic.Long(initial)` or `Atomic.Long()`, with the
-        same operations and the same compile-time recognition of transition shapes (reaching
+        same operations and the same compiletime recognition of transition shapes (reaching
         `AtomicLong`'s intrinsics).
     entry .apply   `Atomic.Long(initial)` makes a cell, starting at zero by default; `tally()` reads one
         Two overloads which share the name: the companion's constructor over a fresh
@@ -1225,7 +1231,7 @@ entry .except   re-exported from `murmuration`: the elements of a set not in ano
 entry .apply   `xs(index)`: reads an element bare with a confined index, or as an `Optional` with any other
     The universal deindexing operation, shipping in the `concordance` library, for any value
     with an `Applicable` instance — the collections by `Ordinal`, a `Map` by key, a `Text` by
-    `Ordinal`, a `Bijection` by key. It dispatches at compile time on the index's type: an
+    `Ordinal`, a `Bijection` by key. It dispatches at compiletime on the index's type: an
     index typed `Operand in xs.type` — one that `confine`, `pick`, `iterate`, `within`, a
     `Surveyor` or a `Lattice` has already checked against *this* value — reaches the element
     directly and the result is the bare element; any other index is bounds-checked and the
@@ -1386,44 +1392,47 @@ entry .Appendable   the typeclass behind `xs :+ element`: single-element growth
       (`List`, `Sequence`, `Chain`, a frozen array), and as membership addition for a `Set`,
       which has no ends. Collection-with-collection concatenation is symbolism's
       `Concatenable`, `xs + ys`. An instance whose append rebuilds the whole collection —
-      `List` and the frozen array, both O(n) — demands the `Dysasymptotic.LinearSize` marker,
-      so a file which appends to a list imports `dysasymptotics.linearSize` and says so; a
-      `Sequence`, `Chain` or `Set` appends ungated. Subtype-parametric in the receiver, so a
+      `List`, a `Set` and the frozen array, all O(n) — demands the `Dysasymptotic.LinearEdit` marker,
+      so a file which appends to a list imports `dysasymptotics.linearEdit` and says so; a
+      `Sequence` or a `Chain` appends ungated. Subtype-parametric in the receiver, so a
       branded non-empty literal keeps its brand. Shipping in the `concordance` library.
 
       ```scala
       import soundness.*
-      import dysasymptotics.linearSize
+      import dysasymptotics.linearEdit
 
-      Set(2, 3, 5) :+ 7            // Set(2, 3, 5, 7)
+      Set(2, 3, 5) :+ 7            // Set(2, 3, 5, 7), copying the set
       List(1, 2) :+ 3              // List(1, 2, 3), copying the list
       Sequence(1, 2) :+ 3          // Sequence(1, 2, 3)
       ```
-  entry .list   appends to a `List` by copying it: gated on `linearSize`
+  entry .list   appends to a `List` by copying it: gated on `linearEdit`
   entry .sequence   appends to a `Sequence`
   entry .chain   appends to a `Chain`, lazily
-  entry .set   adds an element to a `Set`
-  entry .frozenArray   appends to a frozen array by rebuilding it: gated on `linearSize`
+  entry .set   adds an element to a `Set` by copying its table: gated on `linearEdit`
+  entry .frozenArray   appends to a frozen array by rebuilding it: gated on `linearEdit`
   entry #append   the collection with one element added
 
 entry .:+   `xs :+ element`: a collection with one element appended, through `Appendable`
-    Shipping in the `concordance` library. On a `List` or frozen array it needs
-    `dysasymptotics.linearSize` in scope, since the append is linear.
+    Shipping in the `concordance` library. On a `List`, a `Set` or a frozen array it needs
+    `dysasymptotics.linearEdit` in scope, since the append is linear. In a pattern,
+    `case most :+ last` matches a `Sequence` which is not empty, as all but its last element
+    and its last.
 
 entry .Prependable   the typeclass behind `element +: xs`: single-element growth at the front
   detail
       The prepending counterpart of `Appendable`. Prepending is O(1) for a `List` and a
-      `Chain`, so only the frozen array's rebuild is gated on `Dysasymptotic.LinearSize`; a
+      `Chain`, so only the frozen array's rebuild is gated on `Dysasymptotic.LinearEdit`; a
       `Sequence` prepends ungated. Shipping in the `concordance` library.
   entry .list   prepends to a `List`, as `::` does
   entry .sequence   prepends to a `Sequence`
   entry .chain   prepends to a `Chain`, lazily
-  entry .frozenArray   prepends to a frozen array by rebuilding it: gated on `linearSize`
+  entry .frozenArray   prepends to a frozen array by rebuilding it: gated on `linearEdit`
   entry #prepend   the collection with one element in front
 
 entry .+:   `element +: xs`: a collection with one element prepended, through `Prependable`
     Right-associative, so the receiver is the element and the collection is the argument.
-    Shipping in the `concordance` library.
+    Shipping in the `concordance` library. In a pattern, `case first +: rest` matches a
+    `Sequence` which is not empty, as its first element and the rest.
 
 entry .Scribe   a write handle over a fresh array, whose every index is proven in range
   detail

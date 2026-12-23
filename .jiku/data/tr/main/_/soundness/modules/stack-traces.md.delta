@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0f51d32eb650546b0f9d5bb4b6627ac6
++ `note(t"checkpoint")` gibi bir çağrı, tanımın değil çağrının konumuyla `app.scala:42: checkpoint` gibi
++ bir metin verir. [Günlükler](logging.md) ve [testler](testing.md),
++ nereden çağrıldıklarını bu şekilde bilir; hiçbir çağıran bir konumu elle
++ aktarmaz.

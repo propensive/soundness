@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 061d9e91467c5dcb1231a8e794ff0aaa
++ Sollevato quando uno stream viene interrotto prima che sia stato letto il numero atteso
++ di byte.
+
+@ 0 1 0 0f945f311c47203d099309b3ecbea215
++ - Sorgente: `lib/zephyrine/src/core/zephyrine.Truncation.scala`

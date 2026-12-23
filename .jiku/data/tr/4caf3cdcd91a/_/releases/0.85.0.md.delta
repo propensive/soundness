@@ -1,0 +1,70 @@
+jiku 2 language
+
+% 0 1 0 1d1f6b54e2b31d2a1d9cc4ca8cb6dc08
+
+@ 0 1 0 1aab4efe6a575ee017e3fa47806c084d
++ 23 Aralık 2026'da, 0.84.0'dan bu yana 19 pull request ile yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.85.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 5 0 11fcc26ded6345ea16aa27c9a47b9356
++ - Kırk kütüphanede çalışma deposu olarak kullanılan arabellekler, karma tabloları ve vektörler Soundness'ın kendi koleksiyonlarıdır; eskiden Java ve Scala standart kütüphanelerininkilerdi ve hiçbir genel imza değişmemiştir. ([#2874](https://github.com/propensive/soundness/pull/2874))
++ - Soundness'ı derlemek yaklaşık 300 farklı uyarı bildirir; eskiden birkaç bin bildiriyordu ve `-Zdistinct-unions` artık derleyiciye geçirilmez. ([#2866](https://github.com/propensive/soundness/pull/2866))
++ - `soundness`, eskiden yalnızca kendi paketleri üzerinden ulaşılan `Bolt`, `CollationRule`, `CollationTable`, `grouped`, `JavaIdentifier`, `Kalman` ve `Ruler`'ı da dışa aktarır. ([#2866](https://github.com/propensive/soundness/pull/2866))
++ - 0.84.0'ın belgeleri, içindeki iki kusur düzeltildikten sonra derlenir ve `etc/release-docs.sh`, belgeleri `RELEASE_DOCS_REF` içinde adlandırılan daha sonraki bir commit'ten alır, böylece etiketin bir checkout'unda elle çalıştırılabilir. ([#2862](https://github.com/propensive/soundness/pull/2862))
++ - Derleme, Proscala 1.8.1 ile oluşturulmuş olan Fuel 0.21.0'ı sabitler ve bir sürüm artık onu tüketen her projede bir pull request açmaz. ([#2863](https://github.com/propensive/soundness/pull/2863))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 10 0 1548fa502c760df1158b80e4a95a8ffe
++ - `Sequence`, Proscenium'un kendi ağacıdır; eskiden altında standart kütüphanenin bir `Vector`'ı vardı, böylece prelude'ün hiçbir koleksiyonu standart kütüphaneye ait değildir: [koleksiyonlarda](../soundness/modules/collections.md), `sequence.stdlib` sabit zamanlı bir `IndexedSeq` görünümüdür ve bir `Sequence` ile bir `Vector` arasındaki bir tür dönüştürmesi istisna fırlatır. ([#2868](https://github.com/propensive/soundness/pull/2868))
++ - `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte` ya da `Boolean` öğelerinden oluşan bir `Sequence`, öğelerini her zaman bulunan bir `Sequence.Shape`'in seçtiği biçimde kutulanmamış olarak tutar ve iki diziyi birleştirmek ya da birinin ortasına eklemek veya ortasından çıkarmak logaritmik zaman alır; eskiden doğrusaldı. ([#2868](https://github.com/propensive/soundness/pull/2868))
++ - `Buffer`, bir `Sequence`'in değişebilir biçimidir ve dışlayıcı bir başvuru aracılığıyla yerinde yazılır: `Sequence.freeze` bir arabellekten bir dizi, `Sequence.thaw` bir diziden bir arabellek yapar, her biri sabit zamanda, ve bir `Sequence.build` bloğunda `Sequence.Builder`'ın yerini `Buffer` alır. ([#2868](https://github.com/propensive/soundness/pull/2868), [#2882](https://github.com/propensive/soundness/pull/2882))
++ - Bir `Buffer`, `copy` ve `array()` ile bir diziye kopyalanır, `extend` ile bir diziden ya da bir `Sequence`'ten doldurulur, `has`, `where` ve `seek` ile aranır, `sort()` ve `order` ile yerinde sıralanır ve `clear()` ile deposunu bırakmadan boşaltılır. ([#2872](https://github.com/propensive/soundness/pull/2872))
++ - Bir `Buffer` sekiz öğelik bir kuyrukla başlar, böylece sekiz dizgelik bir arabellek bir `ArrayBuffer`'ın yaklaşık bir buçuk katı sürede yapılıp doldurulur; eskiden neredeyse üç katı sürüyordu. ([#2878](https://github.com/propensive/soundness/pull/2878))
++ - Bir `Sequence`'i dizinle okumak, 1.024 öğede bir `Vector` ile yaklaşık aynı düzeydedir; eskiden üçte bire kadar daha yavaştı ve sona ekleme, başa ekleme ve araya ekleme daha az bellek ayırır. ([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `+:` ve `:+`, bir `Sequence` için örüntülerdir, böylece `case first +: rest` ve `case most :+ last` bir diziyi her iki ucundan ayırır. ([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `Queue`, iki uçlu, değişebilir ve dışlayıcı bir kuyruktur; bir `Int`'i ya da bir `Long`'u kutulanmamış olarak tutan tek bir halka dizisinde saklanır: `add` ve `take` onu ilk giren ilk çıkar biçiminde işletir, `prepend` ve `pull` öteki ucu işletir, `head` ve `last` ise bir ucu okur ya da `Unset` verir. ([#2873](https://github.com/propensive/soundness/pull/2873))
++ - Bir `Scroll`, ilkellerin yanı sıra başvuruları da tutar: `pull()` son öğesini çıkarır ve döndürür, `copy` öğelerini bir diziye yazar ve `clear` tuttuğu başvuruları bırakır. ([#2877](https://github.com/propensive/soundness/pull/2877))
++ - Bir `Scroll`, bir dizi gibi, kapsamdaki `SortAlgorithm` ve öğesinin `Comparable`'ı ile `sort()` kullanılarak yerinde sıralanır. ([#2881](https://github.com/propensive/soundness/pull/2881))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## Komut satırı ve sistem
+
+@ 0 1 0 1403483fbbf1fc7e1f157c3a52a3c136
++ - Bir `Teletype`'ı sona erdiren bir köprü, [terminalde](../soundness/modules/terminal.md), o metin bir başkasının içine yerleştirildiğinde, sonuna ekleme yapıldığında ya da başkalarıyla birleştirildiğinde bittiği yerde kapatılır; eskiden bağlantı ardından gelen her şeyin üzerinde sürüp gidiyordu. ([#2880](https://github.com/propensive/soundness/pull/2880))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Veri
+
+@ 0 4 0 124669440db1a6e8186eae5f5ad1cda8
++ - Dört ayrıştırıcı havuzlanmış arabelleklerini `Scroll`'larda tutar; bu, DSV ayrıştırmayı %3,5, [TEL](../soundness/modules/tel.md) ayrıştırmayı %3 ve [JSON](../soundness/modules/json.md) ayrıştırmayı %1,5 hızlandırır. ([#2877](https://github.com/propensive/soundness/pull/2877))
++ - RaTEL yazıcısı, okuyucusu, yerleşimi ve aktarımı çalışma listelerini `Scroll`'larda tutar; eskiden `java.util.ArrayList` içinde tutuyorlardı ve eskisi kadar hızlıdırlar. ([#2881](https://github.com/propensive/soundness/pull/2881))
++ - Bir `Sequence` için adlandırılan codec given'ları yeniden onun adını taşır: `Json.fieldSequence`, `Tel.fieldSequence`, `Xml.fieldSequence`, `Optical.ordinalSequence` ve `Protobuf` içindeki dört tanesinin her biri `Series` ile adlandırılmıştı. ([#2882](https://github.com/propensive/soundness/pull/2882))
++ - Çok renkli bir GIF'i kodlamak %16–25 daha hızlıdır, kayıplı WebP kodlayıcısı, [görüntüler](../soundness/modules/images.md) için, %11 daha hızlıdır ve sekizde biri kadar bellek ayırır, LZW çözme de %6 daha hızlıdır. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Bilim
+
+@ 0 1 0 0fd9d5f4025c6ada118a2403a2710f29
++ - `DagDiagram` ve `LaneDagDiagram`, [ağaçlar](../soundness/modules/trees.md) için, `lines`, `nodes`, `tiles` ve `render` içinde Soundness'ın `List`'ini alır ve döndürür, düğümlerini de yalnızca `Discernible` ile karşılaştırır. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Araçlar
+
+@ 0 5 0 0e33a74e834a9d281e79cead764984b1
++ - Degustation, Soundness'ın her modülünü atomlarına ayırır; eskiden TASTy okuyucusu bunların yirmisini reddediyordu, böylece her birine atomları olan bir LIRA dosyası verilebilir. ([#2883](https://github.com/propensive/soundness/pull/2883))
++ - `@targetName`'i adından farklı olan bir terimin anahtarı, `phalanx.Lane.+[add](java.lang.Object)phalanx.Lane` örneğindeki gibi, hedefi köşeli ayraçlar içinde taşır, böylece aynı biçimde silinen aşırı yüklemelerin farklı anahtarları olur. ([#2883](https://github.com/propensive/soundness/pull/2883))
++ - Degustation'ın okuyucusu, ikisinin de okuyabildiği 101 modülün her atomunda, anahtarı anahtarına ve baytı baytına derleyiciyle uyuşur: bir atom yakalama kümeleri hakkında hiçbir şey söylemez ve bir kurucu vekili ya da bir bağlam sınırının companion'ı için hiçbir atom yapılmaz. ([#2884](https://github.com/propensive/soundness/pull/2884))
++ - Daha önceki bir sürümün yaptığı atomlar bu sürümünkilerle karşılaştırılamaz, bu yüzden atomlarla anahtarlanan ya da önbelleğe alınan her şey yeniden yapılmalıdır. ([#2883](https://github.com/propensive/soundness/pull/2883), [#2884](https://github.com/propensive/soundness/pull/2884))
++ - Degustation, bir TASTy ad tablosunun dışındaki bir ad başvurusu için `UnpickleException` fırlatır; eskiden `IndexOutOfBoundsException` fırlatıyordu. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 4 0 03f4e6e3c9cb0d7f0f3d89cc1a0b352d
++ - [Grafik](../soundness/modules/charts.md) türü `Series`'in adı `Dataset` olur; üyeleri ve çizdiği SVG değişmemiştir. ([#2867](https://github.com/propensive/soundness/pull/2867))
++ - Bir `Annulus`, kendi uyumundan çizilir; bu uyum, yerleşiminin yapıldığı çizgenin kenarlarını `Annulus.Fit`'in yeni `edges` alanında kaydeder, böylece aynı düğümlere, boyutlara ve kenarlara sahip bir çizgenin yerleşimi yeniden yapılmaz. ([#2879](https://github.com/propensive/soundness/pull/2879))
++ - `Http2.Machine#flush` bir `Queue[ByteBuffer]` alır; eskiden bir `java.util.ArrayDeque` alıyordu ve bir HTTP/2 bağlantısının akış tanımlayıcıları kutulanmamıştır. ([#2873](https://github.com/propensive/soundness/pull/2873))
++ - [HTTP istemcisi](../soundness/modules/http-client.md) öğreticisi, bir yanıt gövdesi okunurken bir bağlantı başarısız olduğunda `receive`'in bildirdiği `Truncation.Error`'ı anlatır. ([#2853](https://github.com/propensive/soundness/pull/2853))

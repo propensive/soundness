@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0000d6ff249225cb1f88c7d9a3fe3342
++ entry .avoid   mendeklarasikan rintangan yang tidak boleh ditimpa label, di dalam body `arrange`
++     Menerima sejumlah `Obstacle` — `Obstacle.Box` untuk sebuah batang atau legenda,
++     `Obstacle.Line` untuk setiap segmen garis yang diplot, `Obstacle.Disc` untuk sebuah penanda
++     — dan menambahkannya ke penataan. Memerlukan `Arranger.Pass` yang disediakan `arrange`;
++     hanya panggilan pada putaran pertama yang dihitung.

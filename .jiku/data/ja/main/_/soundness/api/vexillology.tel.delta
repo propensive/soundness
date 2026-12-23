@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 1e94db8c6f784ea914b404d167e56326
++       `Flags[Enumeration]` は、ここにエクスポートされている不透明型 `vexillology.internal.Flags` である。
++       序数 *n* の列挙型のケースが集合に含まれるとき、ビット *n* が立つ `Long` である。
++       `Flags[Color]()` は空の集合であり、インポートなしに暗黙のスコープにある
++       四つの拡張メソッドがそれを使う。
+
+@ 0 5 0 07b26ec56a0831331f40d6a60375bdca
++       - `flags(case)` は、ケースが立っているかどうかを検査する。
++       - `flags(case) = enabled`（つまり `flags.update(case, enabled)`）は、
++         ケースを立てた、あるいは消した新しい値を作る。
++       - `flags.set` は、フラグをケースの普通の `Set` として読み出す。
++       - `flags.bits` は、元になるビットを `B64` として与える。

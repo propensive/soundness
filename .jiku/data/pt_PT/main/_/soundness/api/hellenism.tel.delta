@@ -1,12 +1,37 @@
 jiku 2 language
 
-@ 0 2 0 0fc2860b200715c81a12b2bd142eda20
-+       dá um classloader que define cada classe do pacote `verona`, e dos seus subpacotes, a
-+       partir dos bytes que `loader` serve como recursos, e obtém qualquer outra classe de `parent`.
+@ 0 3 0 14c38fc49412011d112d37e47a795a22
++     Tudo, exceto `ClassRef`, é exportado para o guarda-chuva `soundness`, e o pacote
++     de escolhas `classloaders` funde-se com o do próprio guarda-chuva, de modo que o
++     utilizador escreve `import soundness.*` e então importa um classloader por nome.
 
-@ 0 1 0 038098656b7bc8710b3e097e3a1bc747
-+       nomes, e cada uma é lida quando é necessária pela primeira vez. Um recurso num dos
+@ 0 3 0 1f65098059d035d51a67d7f0e7d350a6
++       cada segmento sujeito a `.Rules`: sem `/`, e sem ser o texto vazio, `.` ou `..`, de modo
++       que `META-INF` também é um segmento. O caminho é lido por meio do given `Classloader` no
++       âmbito (`.streamable`), e lança `Classpath.Error` se esse loader não o tiver.
 
-@ 0 2 0 1754e3238136ca730d5db400764fdeec
-+       Leva o código para onde tem de ser vinculado: uma classe de um pacote
-+       transplantado refere-se ao que `parent` contém, e não ao que `loader` contém com os
+@ 0 3 0 1330a52a2728361d0088f53977a12c00
++       Um segmento não pode conter `/` e não pode ser o texto vazio, `.` ou `..`: qualquer outro
++       texto entre separadores é o nome de um recurso, como o são `META-INF` e `3rd-party.txt`.
++       Um caminho que viola uma regra falha na descodificação com um `Path.Error`.
+
+@ 0 2 0 0660c7f302200ba3167390289e481f4b
++       A raiz é codificada como o texto vazio, de modo que um caminho é lido como `/scala/Option.class`; a
++       descodificação aceita apenas texto que começa com `/`, e falha com `Path.Error(InvalidRoot)` caso contrário.
+
+@ 0 3 0 1d611be6f8fac7891848cf126cb1a99d
++       O given que permite que um caminho do classpath seja lido com `read[Data]` (ou `read[Text]`, ou como qualquer
++       tipo descodificável a partir de um stream). Precisa de um given `Classloader` e de um `Tactic[Classpath.Error]`,
++       que é lançado quando o classloader não tem o recurso, e de um `Tactic[Truncation.Error]`.
+
+@ 0 3 0 156cae7939986c8508816afa14ba11cd
++       qualquer tipo descodificável a partir de um stream. Precisa de um given `Classloader` e de
++       um `Tactic[Truncation.Error | Classpath.Error]`: um recurso de `cp"…"` já foi verificado
++       em tempo de compilação, mas o classloader do programa em execução ainda pode não tê-lo.
+
+@ 0 5 0 0a981acd0ca39f6611495a48d031ba69
++       O given `Addable` que estende um classpath com qualquer tipo de caminho. O caminho é lido como
++       um `Path on Local` e classificado pelo que há no disco: um diretório, ou um caminho que não
++       existe, é um `Directory`, um ficheiro ZIP é um `Jar`, e qualquer outro ficheiro é um `Io.Error`.
++       Uma entrada já presente deixa o classpath como estava. Precisa de um `Tactic[Path.Error]`, de
++       um `Tactic[Io.Error]` e de uma política `DereferenceSymlinks` no âmbito.

@@ -1,7 +1,16 @@
 jiku 2 language
 
-@ 0 2 0 100a258910a5a7f21ae25d6a74be12aa
-+ `log`는 커밋을 최신순으로 정렬된 리스트로 돌려줍니다. 각 커밋은 해시, 작성자, 부모, 메시지를 가진
-+ `Git.Commit`입니다. 리스트가 따라가는 브랜치는 움직일 수 있으므로, 리스트는 `Stale`입니다:
+@ 0 6 0 15e41929b4e00a5e087ae76cf6fde2e5
++ column  백엔드
++ column  작업 방식
++ column  리모트 접근
++ column  선택하는 경우
++ row  `gitBackends.commandlineGit`  `git` 명령 실행  `git`과 같은 방식  git 고유의 동작 전체: 훅, 필터, 자격 증명 헬퍼, 서브모듈
++ row  `gitBackends.soundnessGit`  git의 형식을 직접 읽고 씀  전송 계층을 통해: `SmartHttp`, `SshCommand`  `git`에 의존하지 않음
 
-% 0 1 0 121393594c97df22190214b83e6ef500
+@ 0 5 0 04c0a220653938ae14e13f9ea7c71f47
++ column  방식
++ column  서명자
++ column  검증자
++ column  구동하는 것
++ row  SSH  `SshKeygen.Signer(key)`  `SshKeygen.Verifier(allowedSigners)`  `ssh-keygen -Y`, `gpg.format = ssh`일 때 git이 하는 것과 같음

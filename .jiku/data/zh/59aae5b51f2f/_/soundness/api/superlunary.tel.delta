@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 9 0 051349002b84dfc208aeac58bbba68a3
++         错误 `↯/s.121.1`：_failed to perform a remote operation because `reason`_。
++         这是围绕分阶段执行代码的编组和部署的失败，而不是代码本身的失败；无法编译的分阶段块会改为抛出 `Compiler.Error`。
++         原因是 `Rig.Error.Reason` 的分支之一。
++         了解更多情况的 rig 会把它作为 `detail` 给出，这是一个跟在原因之后的可选 `Message`：进程为何无法启动，或它在失败之前写出了什么。
++     entry #reason   远程操作失败的原因
++     entry .Reason   远程操作失败的原因：序列化、反序列化、分阶段执行或调用
++         一个枚举，每个分支都有一个补全错误代码的编号：
+
+@ 0 7 0 05087e23c4db8e0807373f54996ebbe2
++ entry .Jvm   在全新的 JVM 子进程中运行所分派代码的 rig
++     一个 `Target` 为 `LocalClasspath`、值以 JSON 文本跨越的 `Rig`：分阶段执行的类被编译到一个临时目录中，每次分派都启动 `java -classpath … superlunary.Executor`，编码后的输入放在一个临时文件中，其大小不限，并从其标准输出读取编码后的结果。
++     它提供完全的隔离，代价是每次调用都要付出一次 JVM 启动时间。
++     失败的子进程会抛出原因为 `Invocation` 的 `Rig.Error`。
+
+@ 0 9 0 1bb3d213de90f509069a69abb378ddb2
++       位于 `superlunary.jvm` 中；不供直接使用。
++       `main` 加载编译后的类 `Generated$Code$From$Quoted`，把它应用于第一个参数，并打印结果，同时抑制其他所有标准输出，使只有结果到达父进程。
++       当第一个参数是 `--input-file`（`Executor.InputFile`）时，输入就是第二个参数所指名的文件的 UTF-8 内容：命令行承载不了很大的输入。
++       这就是 `soundness` 总括包中的 `Executor`；`apoplexy.Executor` 不导出，以避免冲突。
++   entry .run   把分阶段执行的代码应用于编码后的输入，返回编码后的输出
++   entry .main   对第一个参数运行分阶段执行的代码，只打印其结果

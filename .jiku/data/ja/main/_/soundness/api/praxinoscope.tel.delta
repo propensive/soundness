@@ -1,6 +1,10 @@
 jiku 2 language
 
-@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
+@ 0 4 0 19a4777bf66a70f8087626b20bddd07a
++       `Symbolizer` を持つ任意の入力型でマッチングできる。提供されているのは `Text` である。
++       `regexBackends.re2` のもとで `r"…"` リテラルから作られたモティーフは、`.staged` を通じてコンパイル時にプログラムへステージングされるので、その `#node` は `Node.Empty` である。マッチングに関わるのはプログラムだけである。
+
+@ 0 20 0 0b61370838cde78b11c86a25ff97f5f4
 +       何がなぜ拒否されるか。後方参照 `\1` や `\k<name>`（`Backreference`）、
 +       先読み・後読み `(?=…)`、`(?!…)`、`(?<=…)`、`(?<!…)`（`Lookaround`）、強欲な
 +       `*+`（`PossessiveQuantifier`）、アトミックグループ `(?>…)`（`AtomicGroup`）、
@@ -22,17 +26,28 @@ jiku 2 language
 +       これを超えると `Motif.Error.Reason.RepetitionTooLarge` になる。
 +   entry .Node   パースされたパターンの構造的な形
 
-@ 0 1 0 05508330437cf8b71ad04456e445ab86
-+ entry .internal   コードのコンパイル時にプログラムを `Fsa` にコンパイルする、静的なマッチャーの生成器
+@ 0 17 0 1687978271ce3d1314df35b8a904624a
++       entry .communicable   各理由をメッセージとして描画する：_backreferences are not part of RE2 syntax_、…
++       entry #number   理由の番号。1 から 21 までで、その `Motif.Error` のサブ番号になる
++     entry #index   パターン中で誤りが見つかったオフセット。解析の失敗では 0
++     entry #reason   `Motif.Error.Reason`
++   entry #pattern   パースされたパターン
++   entry #node   構造を表す木である `Motif.Node`。コンパイル時にステージングされたモティーフでは `Node.Empty`
++   entry #captures   キャプチャグループの数
++   entry #program   Pike VM が実行するコンパイル済みの `Program`
++   entry #matches   入力全体がマッチするかどうか
++       両端に固定された、入力全体のテストである。`Motif.parse(t"abc").matches(t"xabcx")` は false である。
++       `Symbolizer` を持つ任意の入力を取る。`Text` は提供されている。
++       入力に対して線形である。
++   entry #seek   `start` 以降で最も左のマッチの区間、または `Unset`
++       最左優先であり、バックトラックするエンジンが最初に見つけるマッチを返す。
++       `start` は `Ordinal` で、デフォルトは `Prim` である。`Interval` は UTF-16 単位で 0 から数える。
++       リテラルで始まらなければならないパターンは、そのリテラルの出現位置の間を跳んで探索され（`Program#prefix`）、ある記号のクラスで始まらなければならないパターンはその記号を走査して探索される。空にマッチしうるパターンは `start` で空にマッチする。
 
-@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
-+       直接使うためのものではない。キャプチャのないリテラルが使う `Fsa`
-+       へプログラムを部分集合構成でコンパイルする `matcher` からなる。kaleidoscope の
-+       `r"…"` マクロが、出力する抽出子の中に `Motif` をスプライスできるようにする
-+       `Quotable` インスタンスはコンパニオンにある。`Motif.quotable` と、
-+       `Motif.Program`、`Motif.Program.Op`、`Motif.Node.Anchor` が導出するものである。
-+   entry .maxStates   生成されるオートマトンの上限。512 状態であり、これを超えると `.matcher` は生成を断る
-+   entry .matcher   プログラムのための `Fsa` の式を生成する。または `Unset`
-+       アルファベットの同値クラスの上の密な表への部分集合構成であり、ASCII
-+       には直接添字付けるクラス対応表を、それより上には二分探索を使う。単語境界や行境界を含むプログラム、
-+       または状態数が `.maxStates` を超えるプログラムに対しては `Unset` である。
+@ 0 6 0 06c6316f66b7b58b0beb26fcbef07314
++         `Program` はパターンの `#ops` を `Program.Op` の配列として持つ。
++         キャプチャグループ `n` はその境界をスロット `2n` と `2n + 1` に、
++         マッチ全体をスロット 0 と 1 に記録するので、`#slots` は `2 × (captures + 1)` である。
++         `.compile` が `Motif.Node` からこれを作り、`Motif#program` がこれを保持する。
++         `Pike.run` がこれを実行し、`Subsumption` がこれを解析する。遅延的に計算される `#nullable`、
++         `#firstBounds`、`#prefix` によって、固定されていない探索はマッチが始まりえない位置を飛ばせる。

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0d0655d05bddc77202158ab6daa60dcb
++ Lançado em tempo de compilação pela macro `query` do Legerdemain quando nenhuma
++ instância contextual de `Parametric` está disponível para o tipo de chave
++ inferido.

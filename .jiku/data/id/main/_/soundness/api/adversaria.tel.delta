@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 1 0 1f51ebc091e08b2814e823f8c903b9ab
++ info   anotasi statis yang dibaca kembali sebagai instans typeclass, dan field yang dijangkau lewat nama, semuanya di-resolve saat kompilasi
+
+@ 0 4 0 0e80c75e7218f83910ddc50998d66476
++     Pustaka ini memiliki satu set sumber, `adversaria.core`, untuk setiap platform; komponen
++     `adversaria.examples` memuat fixture tes dan tidak dipublikasikan. Hampir semuanya diekspor ke
++     payung `soundness`, dan instans-instansnya diberikan di objek pendamping typeclass, sehingga
++     tidak diperlukan impor selain `soundness.*`.
+
+@ 0 1 0 051d3b9f206ea10b1063538203e02df7
++     `annotatedFields` dan `typeAnnotation` tidak diekspor, dan diimpor dari `adversaria`.
+
+@ 0 17 0 035181d7723b41a2020cd9688622596e
++   entry #names   nama-nama field yang tipenya sesuai dengan `Result` milik instans, dalam urutan deklarasi
++   entry #select   nilai dari field yang disebut namanya
++       `select(entity, name)` membaca field melalui aksesor yang dihasilkan untuknya. Nama itu harus
++       salah satu dari `#names`; nama lain gagal pada waktu eksekusi dengan kunci yang hilang,
++       sehingga periksa `#names` (atau gunakan `#members`) untuk nama yang berasal dari luar program.
++   entry #values   nilai dari setiap field semacam itu, dalam urutan deklarasi
++   entry #lens   `Lens` panopticon ke field yang disebut namanya, atau `Unset` jika field itu tidak dapat ditulis
++       `Unset` bila nama itu bukan field, bukan parameter konstruktor primer, atau memiliki tipe
++       yang lebih sempit daripada `Result`. Lensa itu membangun ulang rekaman dengan konstruktor
++       primer, mengganti satu field. Karena berupa optik, lensa ini dapat dikomposisikan dengan
++       optik lain mana pun.
++   entry #update   salinan rekaman dengan field yang disebut namanya diganti, atau `Unset` jika field itu tidak dapat ditulis
++       `update(entity, name, value)` adalah `lens(name)` yang diterapkan, sehingga bernilai `Unset`
++       dalam kasus yang sama dengan `#lens`.
++   entry #modify   salinan rekaman dengan sebuah fungsi diterapkan pada field yang disebut namanya, atau `Unset`
++       `modify(entity, name)(lambda)`: `fields.modify(letters, t"gamma")(_*10)`. `Unset` dalam
++       kasus yang sama dengan `#lens`.
++   entry #members   setiap field semacam itu, sebagai map dari namanya ke nilainya
+
+% 0 1 0 0d5ebdac028c558e1badb181235b31fc
+
+% 0 1 0 0b78020fddf1ed8d1c9dff67b41b118c

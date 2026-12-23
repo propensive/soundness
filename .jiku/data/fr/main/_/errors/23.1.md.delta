@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 3 0 0ccd0a552f093a08147bef5c618d0041
++ Levée à la compilation par la macro `probe` de Rudiments, qui interrompt délibérément la
++ compilation pour signaler le type, déréférencé de ses alias et élargi, d'une expression.
+
+@ 0 2 0 1770af8246e6f2e21c31f23db16f5984
++ `probe[target]` sert au débogage de l'inférence de types ; elle ne réussit jamais — son rôle est
++ d'afficher le type à la compilation.

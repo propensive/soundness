@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 6 0 0fab8a7b130589d711a26ef28c7063b8
++   entry #/   此路径的子路径：多一个名称，若路径有平面则依据平面检查
++       子项可以是字符串字面量、`Text`、`Name`，或任何带有 `Navigable` 实例的值（`Uuid`、JSON 指针上的 `Ordinal`）。
++       若子项在路径的平面上是 `Admissible` 的，结果留在该平面上，并检查名称——字面量在编译时检查，运行时文本通过 `Tactic[Path.Error]` 检查。
++       否则结果是平台中立的，子项的单例类型被添加到 `Topic` 中。
+
+@ 0 5 0 1f5b2cb29355dc1609063028ab9585aa
++       `value is Admissible on plane` 在文本即将成为 `plane` 上某个路径中的名称时对其进行检查，即在 `Path#/`、`Path#peer` 和 `on` 添加名称时。
++       字符串字面量在编译时依据平面的 `Nominative` 规则检查（`.admissible`），因此 Linux 上的 `% / "fo/o"` 无法编译；运行时 `Text` 在被添加时检查，通过作用域中的 `Tactic[Path.Error]` 抛出 `Path.Error`（`.text`），除非它已经是该平面的 `Name`。
+
+@ 0 4 0 1e6e5539857be2e41b142c733ca23aff
++       不供直接使用：该对象保存编译时的路径运算，`Path` 伴生对象中的扩展方法 `toward` 和 `conjunction` 会拼接它们。
++   entry .toward   `Path.toward` 背后的宏：两个路径之间的相对路径，尽可能静态计算
++   entry .conjunction   `Path.conjunction` 背后的宏：两个路径的公共祖先，尽可能静态计算

@@ -1,73 +1,6 @@
 jiku 2 language
 
-@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
-+     - `Bench` mierzy **szybkość**: ile trwa jedna operacja powtarzana szeregowo, wraz z
-+       rozrzutem, przedziałem ufności, alokacją na operację oraz, przy podanym
-+       `OperationSize`, przepustowością w bajtach lub znakach na sekundę;
-+     - `Stress` mierzy **zachowanie pod obciążeniem**: operację uruchamianą współbieżnie na
-+       wielu workerach przez okno czasu ściennego, raportując alokację, szczytowe zużycie
-+       sterty, zbiór żywych obiektów, odśmiecanie i percentyle opóźnień jako `Strain`, i
-+       opcjonalnie przeglądając lub przeszukując liczbę workerów w poszukiwaniu najlepszej
-+       utrzymywalnej przepustowości (`Stress.Search`);
-+     - `Profile` mierzy, **na co idzie czas**: operację uruchamianą pod nagraniem JFR wewnątrz
-+       procesu, z jej najgorętszymi metodami raportowanymi jako `Hotspots`.
-
-@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
-+           To, co zwraca `Plan#sized` dla funkcji jednej wartości. Jego `#over` mierzy każdą
-+           zdefiniowaną wartość osi, określając rozmiar każdej komórki za pomocą `#size`; komórka,
-+           dla której funkcja zwraca `Unset`, wraca do własnego `operationSize` planu.
-+       entry #plan   plan, którego ustawienia przyjmuje każda komórka
-+       entry #size   rozmiar komórki dla wartości osi lub `Unset` dla własnego rozmiaru planu
-+       entry #over   jeden pomiar na każdą zdefiniowaną wartość osi, każdy z rozmiarem z `#size`
-+           Jak `Bench.Plan#over` dla jednej osi. Ciało jest funkcją częściową z wartości osi w
-+           ciało w cytacie: wartość, dla której nie jest zdefiniowana, jest luką w wierszu,
-+           wykrywaną bez etapowania czegokolwiek. Jeśli plan ma `baseline` wśród wartości osi,
-+           ta komórka jest raportowana jako punkt odniesienia, z którym porównywane są pozostałe:
-+           znajduje się ją przez instancję `Discernible` typu wartości osi, a `baseline`, który
-+           nie jest tego typu, się nie kompiluje.
-+     entry .Biaxial   plan, którego komórki tabeli krzyżowej otrzymują każda własny `OperationSize`
-
-@ 0 29 0 0f042262493a02e2162cb780c52766eb
-+           To, co zwraca `Plan#sized` dla funkcji dwóch wartości. Jego `#over` mierzy każdą
-+           zdefiniowaną kombinację dwóch osi, określając rozmiar każdej komórki za pomocą
-+           `#size`, z własnym `operationSize` planu wszędzie tam, gdzie funkcja zwraca `Unset`.
-+       entry #plan   plan, którego ustawienia przyjmuje każda komórka
-+       entry #size   rozmiar komórki dla pary wartości osi lub `Unset` dla własnego rozmiaru planu
-+       entry #over   jeden pomiar na każdą zdefiniowaną kombinację dwóch osi, każdy z rozmiarem z `#size`
-+           Jak `Bench.Plan#over` dla dwóch osi. Ciało jest funkcją częściową z pary wartości osi
-+           w ciało w cytacie, więc kombinacja bez sensu pozostaje luką. `baseline` jest
-+           poszukiwany najpierw wśród wartości pierwszej osi, a potem drugiej, jeśli jest ich
-+           typu; taki, który nie jest typem wartości żadnej z osi, się nie kompiluje.
-+     entry #bench   `Bench`, który etapuje i uruchamia pomiary planu
-+     entry #name   nazwa benchmarku jako `Message`
-+     entry #tags   tagi oznaczające benchmark na potrzeby selekcji i wykluczania, takie jak `slow`
-+     entry #target   docelowy czas pomiaru jako liczba nanosekund typu `Long`
-+         `target` podany do `Bench#apply`, jako ogólny czas trwania. Jest dzielony między
-+         mierzone partie i skalowany mnożnikiem czasu trwania runnera przed użyciem.
-+     entry #operationSize   rozmiar jednej operacji, dla szybkości przepustowości, lub `Unset`
-+     entry #iterations   ile mierzonych partii wykonuje każda komórka: pięć, jeśli nie ustawiono inaczej
-+     entry #warmups   ile pełnych partii kalibracyjnych poprzedza mierzone: tyle, ile `#iterations`, jeśli nie ustawiono inaczej
-+     entry #confidence   percentyl raportowanego przedziału ufności: 95, jeśli nie ustawiono inaczej
-+     entry #anchor   wartość osi, z której komórką porównywane są pozostałe, lub `Unset`
-+     entry #comparison   jak pozostałe komórki są porównywane z punktem odniesienia: `Baseline` z probably
-+         Która statystyka jest porównywana (`Min`, `Mean` lub `Max`), jako szybkość czy czas, oraz
-+         czy porównanie jest geometryczne, czy arytmetyczne; `Baseline()` porównuje średnie
-+         geometryczne szybkości.
-+     entry #apply   pojedynczy pomiar ciała w cytacie
-+         `plan('{ … })` etapuje ciało, uruchamia je na urządzeniu planu i dołącza do raportu jeden
-+         `Benchmark`, chyba że runner go nie wybrał – wtedy nic nie jest etapowane. Ciało jest
-+         wyrażeniem w cytacie dowolnego typu, budowanym z `References` z superlunary i
-+         etapującymi `Quotes` w kontekście.
-
-@ 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
-+         Błąd `↯/s.10.1`: _unable to run benchmarks because `reason`_. Zgłaszany przez
-+         `BenchmarkDevice`, gdy nie powiedzie się skopiowanie etapowanego pliku JAR na urządzenie,
-+         uruchomienie JVM pomiaru lub usunięcie pliku JAR, albo gdy JVM pomiaru zakończy się
-+         niezerowym statusem. `Bench`, `Stress` i `Profile` przekształcają go w `Rig.Error` z
-+         superlunary, z przyczyną `Staging` lub `Invocation` i komunikatem tego błędu jako `detail`,
-+         więc zestaw widzi `Rig.Error`, który mówi, co się nie powiodło.
-
-@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
+@ 0 14 0 17b6abae597d86831b70e8ec529021de
 +         `reason` to `Bench.Error.Reason`, którego numer dopełnia kod błędu: `Input(detail)` (1),
 +         gdy etapowanych danych wejściowych nie dało się zapisać do ich pliku;
 +         `Launch(command, detail)` (2), gdy nie dało się uruchomić `java`, `ssh` lub `scp`, wraz z
@@ -80,100 +13,29 @@ jiku 2 language
 +   entry #gc   odśmiecacz JVM pomiaru, jak w `-XX:+Use<gc>GC`, lub `Unset` dla `Serial`
 +   entry #Result   typ wyniku etapowanego wywołania: same dane wyjściowe
 +   entry #Form   postać, w jakiej przesyłane są etapowane dane wejściowe i wyjściowe: `Text`
-+   entry #Target   to, co daje etapowanie: `Path on Linux` wdrożonego pliku JAR
++   entry #Target   to, co daje etapowanie: `Path on Local` wdrożonego pliku JAR
 +   entry #Transport   jak wstawiane wartości są kodowane dla JVM pomiaru: `Json`
 +   entry #apply   nazywa i konfiguruje benchmark, zwracając `Bench.Plan` do zastosowania do ciała
 
-@ 0 16 0 027cdb6e5755e3941d0c2b115ff9a78e
-+       - `target` to czas pomiaru, dowolny czas trwania (`1*Second`, `50*Milli(Second)`);
-+       - `operationSize` to rozmiar jednej operacji, zwykle wielkość taka jak `4096*Byte`,
-+         przekształcana przez `OperationSize.conversion`, dla wartości przepustowości;
-+       - `iterations` to liczba mierzonych partii (domyślnie pięć), a `warmups` – liczba partii
-+         kalibracyjnych (domyślnie tyle, ile `iterations`);
-+       - `confidence` to percentyl przedziału ufności: 80, 85, 90, 95 (domyślnie), 96, 97, 98
-+         lub 99;
-+       - `baseline` to wartość osi, której komórka jest punktem odniesienia porównania, dla
-+         planu rozpiętego `over` osią, a `comparison` – sposób porównania, `Baseline` z
-+         probably. Plan jest typowany typem punktu odniesienia, `Bench.Plan[anchor]`, a bez
-+         niego jest `Bench.Plan[Nothing]`.
-+   entry #stage   buduje mierzony kod do pliku JAR i wdraża go na urządzenie
-+       Pakuje etapowany kod z wykonawcą superlunary jako punktem wejścia, nazywa plik JAR
-+       świeżym UUID i wywołuje `deploy` urządzenia. Niepowodzenie budowania lub wdrożenia jest
-+       zgłaszane jako `Rig.Error` z przyczyną `Staging`. `Bench`, `Stress` i `Profile` etapują
-+       w ten sam sposób; zestaw nigdy nie wywołuje tego sam.
+@ 0 8 0 1789ac7d310e8fb51652239c1bc7ccae
++   entry #heap   stały rozmiar sterty JVM pomiaru jako tekst `-Xmx` lub `Unset` dla `1g`
++   entry #cpus   ilu procesorów może używać JVM pomiaru lub `Unset` dla wszystkich
++   entry #gc   odśmiecacz JVM pomiaru, jak w `-XX:+Use<gc>GC`, lub `Unset` dla `Serial`
++   entry #Result   typ wyniku etapowanego wywołania: same dane wyjściowe
++   entry #Form   postać, w jakiej przesyłane są etapowane dane wejściowe i wyjściowe: `Text`
++   entry #Target   to, co daje etapowanie: `Path on Local` wdrożonego pliku JAR
++   entry #Transport   jak wstawiane wartości są kodowane dla JVM pomiaru: `Json`
++   entry #apply   uruchamia test obciążeniowy ciała w cytacie: jedno okno, przegląd, szukanie pojemności lub doprecyzowanie
 
-@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
-+       Pojedyncze okno to jeden pomiar. Trzy ustawienia `#apply` zamieniają je w przeszukiwanie
-+       liczby workerów, w którym liczba dla każdego okna jest wybierana przez `Stress.Search` na
-+       podstawie wyniku poprzednich okien, a każde okno jest raportowane jako komórka na osi `N`
-+       testu, więc przeszukiwanie czyta się jako krzywą względem `N` w jednym teście, a nie jako
-+       wiele testów:
-
-% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
-
-@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
-+   entry .Search   wybiera liczbę workerów każdego okna przeszukiwania `Stress` na podstawie okien poprzednich
-+     detail
-+         Przeszukiwanie, które wykonuje `Stress` z `sweep`, `threshold` i `compliance` lub z
-+         `refine`. Działa wewnątrz JVM pomiaru, wywoływane z etapowanej pętli, ale jest zwykłą
-+         klasą, więc przeszukiwanie można przetestować na symulowanym obciążeniu bez etapowania
-+         czegokolwiek:
-
-% 0 2 0 11621829530a7bef0191b6af5796467c
-
-% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
-
-% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
-
-% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
-
-@ 0 3 0 04409a9f472994d60df621d8dba74026
-+         Konstruktor przyjmuje pierwszą liczbę workerów, największą, informację, czy istnieje cel
-+         opóźnienia (SLO), oraz czy doprecyzowywać. Każde przeszukiwanie zaczyna się od **wspinaczki**,
-+         podwajającej liczbę i trafiającej dokładnie w limit, nawet jeśli nie jest on potęgą
-+         dwójki:
-
-@ 0 36 0 161544dc3cb36a0d09333103d6955485
-+         - Bez SLO wspinaczka stanowi całość zwykłego przeglądu, zatrzymując się na limicie lub
-+           na oknie, które wyczerpało pamięć lub thrashowało. Zwykły przegląd nie ma zwycięzcy.
-+         - Z SLO wspinaczka zatrzymuje się na pierwszym oknie, które nie osiąga celu, a granica
-+           między największą zgodną a najmniejszą niezgodną liczbą jest wyszukiwana binarnie z
-+           dokładnością do około 12%. Największa zgodna liczba jest potwierdzana w wydłużonym
-+           oknie, schodząc w razie niepowodzenia potwierdzenia o około 12% naraz, do trzech razy.
-+           Jeśli celu nie osiąga już pierwsze okno, przeszukiwanie kończy się na nim, bez
-+           zwycięzcy.
-+         - Z `refine`, po wspinaczce (i ewentualnym wyszukiwaniu granicy) sonduje w połowie luk
-+           wokół najszybszej wykonalnej liczby, aż mieszczą się one w około 6% – najpierw
-+           **szczyt**, potem **kolano**, najmniejszą liczbę w obrębie `.Plateau` od najszybszej –
-+           i ponownie mierzy kolano, liczbę poniżej niego i szczyt w wydłużonych oknach. Wygrywa
-+           najmniejsza z nich mieszcząca się w 5% najszybszego ponownego pomiaru. Jeśli ponowny
-+           pomiar szczytu wypada o ponad 5% gorzej, szczyt był szczęśliwym oknem: ponowne pomiary
-+           zastępują pierwsze, a przeszukiwanie zaczyna się od nowa, do `.Restarts` razy. Okno,
-+           które zakończyło się niepowodzeniem lub nie osiągnęło SLO, ogranicza sondowanie, ale
-+           nigdy nie jest kandydatem.
-+     refer sedentary.Stress
-+     entry .MaxProbes   najwięcej okien poświęcanych na sondowanie wokół szczytu i ponownie wokół kolana: 12
-+     entry .Plateau   ułamek najlepszej przepustowości, w obrębie którego liczba jest równie dobra jak najlepsza: 0.05
-+     entry .Restarts   ile razy doprecyzowywane przeszukiwanie zaczyna się od nowa po znalezieniu szczęśliwego szczytu: 2
-+     entry .Phase   etap, na którym jest przeszukiwanie, od wspinaczki do zakończenia
-+         `Ascent` podwaja liczbę; `Boundary` wyszukuje binarnie granicę SLO; `Peak` i `Knee`
-+         sondują w poszukiwaniu optimum w doprecyzowywanym przeszukiwaniu; `Confirmation` mierzy
-+         ponownie kandydatów w wydłużonych oknach; `StepDown` cofa się o około 12% naraz od
-+         nieudanego potwierdzenia; a `Done` kończy przeszukiwanie.
-+     entry #done   czy przeszukiwanie się zakończyło, więc żadne kolejne okno nie powinno się uruchomić
-+     entry #current   liczba workerów, z jaką powinno się uruchomić następne okno
-+     entry #extended   czy następne okno jest potwierdzeniem, uruchamianym trzy razy dłużej niż czas docelowy
-+     entry #winner   liczba porządkowa zwycięskiego okna, licząc od zera każde zarejestrowane okno, lub -1
-+         Zwykły przegląd i przeszukiwanie, w którym żadne potwierdzenie się nie utrzymało, nie mają
-+         zwycięzcy. `Stress` oznacza wiersz zwycięskiego okna jako `sustained`.
-+     entry #record   rejestruje wynik okna właśnie uruchomionego z `#current` workerami
-+         `record(throughput, ok, exhausted)`: przepustowość okna w operacjach na nanosekundę; czy
-+         było wykonalne – bez niepowodzenia, bez wyczerpania pamięci, bez thrashingu i w ramach
-+         SLO, jeśli jest; oraz czy zabrakło mu pamięci lub thrashowało, co kończy wspinaczkę
-+         zwykłego przeglądu. Przeszukiwanie wybiera następnie kolejne `#current` albo się kończy.
-
-@ 0 4 0 1ed27abdf09f2b9b0530b65750c95143
-+       Etapowane dane wejściowe trafiają do JVM w pliku tymczasowym, który jest usuwany, gdy JVM
-+       kończy działanie, a nie w jej wierszu poleceń, więc ciało może wstawić wartość dowolnej
-+       wielkości. `NetworkDevice` kopiuje ten plik na hosta za pomocą `scp`, a potem go usuwa.
-+       Limit `cpus` ma charakter doradczy na macOS, który nie ma odpowiednika `taskset`.
+@ 0 11 0 1ba869288bec70610f6bfc4decbf1b7c
++   entry #heap   stały rozmiar sterty JVM pomiaru jako tekst `-Xmx` lub `Unset` dla `1g`
++   entry #cpus   ilu procesorów może używać JVM pomiaru lub `Unset` dla wszystkich
++   entry #Result   typ wyniku etapowanego wywołania: same dane wyjściowe
++   entry #Form   postać, w jakiej przesyłane są etapowane dane wejściowe i wyjściowe: `Text`
++   entry #Target   to, co daje etapowanie: `Path on Local` wdrożonego pliku JAR
++   entry #Transport   jak wstawiane wartości są kodowane dla JVM pomiaru: `Json`
++   entry #apply   profiluje ciało w cytacie przez docelowy czas, raportując jego najgorętsze metody
++       `profile(name, tags*)(target, frames, inclusive)(body)`: `target` określa, jak długo
++       nagrywać – dowolny czas trwania, skalowany mnożnikiem czasu trwania runnera; `frames`
++       ogranicza liczbę raportowanych metod (domyślnie 25); a `inclusive` zlicza próbkę dla
++       każdej odrębnej metody na jej stosie, a nie tylko dla górnej ramki.

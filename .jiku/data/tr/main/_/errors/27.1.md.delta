@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 03f0b0eb5355048d1d9a035d18c4105e
++ Değer `-32768` altında olduğunda, Hypotenuse'un `s16` makrosu tarafından
++ derleme zamanında bildirilir.

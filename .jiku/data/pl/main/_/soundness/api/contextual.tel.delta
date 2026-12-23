@@ -1,29 +1,46 @@
 jiku 2 language
 
-@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
-+   refer contextual.Insertable
-+   entry .insertable   `Substitution` dla dowolnego typu `Insertable`, z etykietą `"x"`, w zasięgu niejawnym
-+       Dla `value`, który jest `Insertable`, daje `Substitution[value.Operand, value, "x"]`,
-+       osadzając przez `Insertable#embed`, więc interpolator, który prosi o podstawienia,
-+       znajduje je dla każdego typu wstawialnego bez własnej instancji.
-+   entry #embed   zamienia podstawioną wartość na typ wejściowy interpolatora
+@ 0 28 0 01a0cfd658a512700ed308fb9e889461
++   entry .apply   implementacja makra `interpolation`: buduje `Interpolation` dla literału
++       Nie wywołuje się jej bezpośrednio: wkleja ją `interpolation[topic](context)`. Odczytuje
++       części `StringContext`, znajduje początek i koniec każdej części w pliku źródłowym
++       i koduje oba jako typy krotek w nowym `Interpolation`.
++   entry .decodeParts   części literalne zakodowane przez typ `Transport`, w kolejności źródłowej, wewnątrz makra
++       `Interpolation.decodeParts[parts]` potrzebuje `Quotes` i `Lucid[parts]` i odwraca krotkę
++       z poziomu typów z powrotem do kolejności źródłowej. Element krotki, który nie jest typem
++       literału napisowego, przerywa rozwinięcie.
++   entry .decodeOrigins   źródłowe `(start, end)` każdej części literalnej zakodowanej przez typ `Origins`, wewnątrz makra
++       `Interpolation.decodeOrigins[origins]` zwraca pary w kolejności źródłowej; element,
++       którego nie potrafi odczytać, dekoduje się jako `(0, 0)`, znacznik nieznanego
++       pochodzenia.
++   entry .literalOrigins   źródłowe `(start, end)` każdego literału napisowego w drzewie `StringContext`
++       `Interpolation.literalOrigins(context, count)` odczytuje pozycję każdej części literału
++       z jego drzewa. Jeśli znaleziona liczba różni
++       się od oczekiwanej, każda część ma `(0, 0)`, aby błędy trafiały na całe wyrażenie, a nie
++       na niewłaściwy znak.
++   entry .sourcePosition   pozycja w pliku źródłowym przesunięcia parsera w złożonym tekście literału
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)` przyjmuje
++       przesunięcie, które parser interpolatora zgłasza w „złożonym” wejściu – częściach
++       połączonych tak, że każdą lukę zastępuje `substitutionWidth` znaków – i zwraca `Position`
++       w pliku źródłowym błędnego znaku, o długości co najmniej jednego znaku, względem której
++       `halt` zgłasza błąd. Kompensowane są sekwencje ucieczki dłuższe w źródle niż w wartości
++       (`$$` i `\uHHHH`). Przesunięcie, które wypada w luce lub w części o nieznanym
++       pochodzeniu, daje pozycję całego wyrażenia.
++   entry .buildMapping   odwzorowuje indeks każdego znaku wartości części literalnej na jego indeks w tekście źródłowym
++       `Interpolation.buildMapping(source, value)` uwzględnia `$$` (dwa znaki źródła na jeden
++       `$`) i `\uHHHH` (sześć na jeden); indeks poniżej zera odwzorowuje się na `0`, a indeks za
++       końcem – na ostatnią pozycję.
 
-@ 0 1 0 1660a165dea865fb196847847ee5afa9
-+ entry .Insertable   klasa typów osadzająca wartość jako `Operand` interpolatora, którego typem docelowym jest `Form`
+@ 0 2 0 1c3fb2153faa0c680b934c335e0244cd
++       Interpolator produkcyjny umieszcza parsowanie w makrze, dzięki czemu ten sam parser
++       obsługuje literał w czasie kompilacji i tekst dynamiczny w czasie wykonania:
 
-@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
-+       `T is Insertable by Operand in Form` mówi, że `T` może zostać podstawione do
-+       interpolatora o typie docelowym `Form`, wchodząc jako `Operand`. To postać `Insertion`
-+       w stylu klasy typów: jedna instancja w obiekcie towarzyszącym podstawianego typu,
-+       a `Insertion.insertable` derywuje z niej odpowiednie `Substitution`.
-
-% 0 1 0 140cadb1d13167c20ab628acbd5564a3
-
-% 0 1 0 0ef879188d46b86b0a987fea701018dc
-
-@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
-+   entry #embed   zamienia wartość na typ operandu interpolatora
-+   entry #contramap   osadzenie dla innego typu, poprzez funkcję do tego typu
-+       `insertable.contramap[Int](count => Tag(count.show))` to `Int is Insertable by Text in
-+       Slug`, które osadza `Int`, najpierw tworząc z niego `Tag`. Wynik przechwytuje zarówno tę
-+       instancję, jak i funkcję.
+@ 0 8 0 16d0fd73a106a290131319ccaf03a863
++ entry .Substitution   `Insertion`, które dodatkowo daje parserowi etykietę zastępującą lukę
++     `Substitution[input, value, label]` zachowuje się w czasie wykonania dokładnie tak jak
++     `Insertion[input, value]`. W czasie kompilacji singleton `Label` mówi parserowi
++     interpolatora, co zawierała luka, więc parser może postępować tak, jakby w tym miejscu
++     zapisano reprezentatywny token podstawionego typu – `"0"` dla liczby, `""""` dla napisu –
++     i sprawdzić *kształt* literału z lukami, zamiast poddać się przy pierwszej z nich. Tam,
++     gdzie różne luki przyjmują różne rzeczy (port URL-a przyjmuje liczbę, jego ścieżka tekst),
++     to etykieta je rozróżnia.

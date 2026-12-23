@@ -1,6 +1,12 @@
 jiku 2 language
 
-@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
+@ 0 4 0 19a4777bf66a70f8087626b20bddd07a
++       Jeder Eingabetyp mit einem `Symbolizer` kann abgeglichen werden; bereitgestellt ist `Text`.
++       Ein Motif aus einem `r"…"`-Literal unter `regexBackends.re2` wird zur Kompilierzeit über
++       `.staged` in das Programm gestagt, daher ist sein `#node` `Node.Empty`: Nur das Programm
++       nimmt am Abgleich teil.
+
+@ 0 20 0 0b61370838cde78b11c86a25ff97f5f4
 +       Was zurückgewiesen wird, und warum: ein Rückverweis `\1` oder `\k<name>`
 +       (`Backreference`), Lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), ein
 +       possessives `*+` (`PossessiveQuantifier`), eine atomare Gruppe `(?>…)` (`AtomicGroup`), ein
@@ -22,17 +28,31 @@ jiku 2 language
 +       die Programmgröße; ihre Überschreitung ist `Motif.Error.Reason.RepetitionTooLarge`.
 +   entry .Node   die strukturelle Form eines geparsten Musters
 
-@ 0 1 0 05508330437cf8b71ad04456e445ab86
-+ entry .internal   der Generator statischer Matcher, der ein Programm zu einem `Fsa` kompiliert, während der Code kompiliert
+@ 0 17 0 1687978271ce3d1314df35b8a904624a
++       entry .communicable   stellt jeden Grund als Meldung dar: _backreferences are not part of RE2 syntax_, …
++       entry #number   die Nummer des Grundes, 1 bis 21, die die Unternummer seines `Motif.Error` ist
++     entry #index   der Offset im Muster, an dem der Fehler gefunden wurde; 0 bei einem Scheitern der Analyse
++     entry #reason   der `Motif.Error.Reason`
++   entry #pattern   das Muster, wie es geparst wurde
++   entry #node   der strukturelle Baum, ein `Motif.Node`; `Node.Empty` für ein zur Kompilierzeit gestagtes Motif
++   entry #captures   die Anzahl einfangender Gruppen
++   entry #program   das kompilierte `Program`, das die Pike-VM ausführt
++   entry #matches   ob die gesamte Eingabe passt
++       Ein Test über die gesamte Eingabe, an beiden Enden verankert:
++       `Motif.parse(t"abc").matches(t"xabcx")` ist false. Nimmt jede Eingabe mit einem
++       `Symbolizer`; bereitgestellt ist `Text`. Linear in der Eingabe.
++   entry #seek   das Intervall des am weitesten links liegenden Treffers bei oder nach `start`, oder `Unset`
++       Leftmost-first: der Treffer, den eine Backtracking-Engine zuerst fände. `start` ist ein
++       `Ordinal`, standardmäßig `Prim`, und das `Interval` ist nullbasiert über UTF-16-Einheiten.
++       Ein Muster, das mit einem Literal beginnen muss, wird gesucht, indem zwischen den
++       Vorkommen dieses Literals gesprungen wird (`Program#prefix`), und eines, das mit einer
++       bestimmten Symbolklasse beginnen muss, durch Suchen nach einem solchen Symbol; ein
++       nullbares Muster passt leer bei `start`.
 
-@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
-+       Nicht zur direkten Verwendung: `matcher`, das ein Programm durch Potenzmengenkonstruktion
-+       zu dem `Fsa` kompiliert, das ein Literal ohne Captures verwendet.
-+       Die `Quotable`-Instanzen, mit denen das `r"…"`-Makro von kaleidoscope ein `Motif` in
-+       den erzeugten Extraktor einfügt, liegen in den Begleitobjekten: `Motif.quotable` und
-+       diejenigen, die `Motif.Program`, `Motif.Program.Op` und `Motif.Node.Anchor` ableiten.
-+   entry .maxStates   die Obergrenze für einen erzeugten Automaten: 512 Zustände, oberhalb derer `.matcher` ablehnt
-+   entry .matcher   erzeugt einen `Fsa`-Ausdruck für ein Programm, oder `Unset`
-+       Potenzmengenkonstruktion zu einer dichten Tabelle über den Äquivalenzklassen des Alphabets, mit einer
-+       direkt indizierten Klassenabbildung für ASCII und binärer Suche darüber; `Unset` für ein Programm
-+       mit einer Wort- oder Zeilengrenze oder eines, dessen Zustandszahl `.maxStates` überschreitet.
+@ 0 6 0 06c6316f66b7b58b0beb26fcbef07314
++         Ein `Program` sind die `#ops` eines Musters als Array von `Program.Op`, wobei die
++         Capture-Gruppe `n` ihre Grenzen in den Slots `2n` und `2n + 1` festhält und der gesamte Treffer
++         in den Slots 0 und 1, sodass `#slots` gleich `2 × (captures + 1)` ist. `.compile` erzeugt eines
++         aus einem `Motif.Node`, und `Motif#program` hält es; `Pike.run` führt es aus, und `Subsumption`
++         analysiert es. Die lazy berechneten `#nullable`, `#firstBounds` und `#prefix` erlauben es einer
++         unverankerten Suche, Positionen zu überspringen, an denen kein Treffer beginnen kann.

@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 10 0 0ae96ee212e52e8f1f1e12618610a6cd
++     - `Specification` は、スキーマを `Specification.Member` の順序付きリストとして与え、
++       基になるデータに対するいくつかのプリミティブを与える。`access`、`absent`、`repeated`、
++       そしてより豊かな形式のための `entries`、`kind`、`elements`、`pairs` である。
++     - 各 `Specification.Member` は、`Specification.Member.Value`（型ラベルで名付けられるスカラー）、
++       さらなるメンバーからなる `Specification.Member.Record`、または選択肢からなる `Specification.Member.Union` のいずれかであり、
++       `Specification.Multiplicity`（`One`、`Optional`、`Many`、`Keyed`、`Series`）を持つ。
++     - 各型ラベルに対する `Intensional` インスタンスは、スカラーがどの Scala の型になるか、その値一つをどう読むかを述べる。
++       `Intensional.Fallible` による読み取りは失敗しうる。
++     - `record` と `tuple` のマクロはこれらを組み合わせ、
++       遅延して読まれる `Record` の構造的な細分化、または先行して読まれる名前付きタプルを作る。
+
+@ 0 20 0 16e4c82b1e279651135d0719499a7f26
++           各選択肢はそれを選ぶ値の種類（`Specification#kind`）でキー付けされ、
++           フィールドは選択肢の型のユニオン（`Text | List[Text]`）として読まれる。
++           どの選択肢も提供していない種類の値は `Specification#unoffered` に渡される。
++           タプルでは、レコードの選択肢は入れ子の名前付きタプルになる。
++       entry #alternatives   各選択肢。それを選ぶ値の種類でキー付けされる
++       entry #multiplicity   フィールドが持つ値の数
++     entry #multiplicity   フィールドが持つ値の数
++     entry #of   別の多重度を持つこのメンバー
++     entry #optional   `Optional` として読まれるこのメンバー。値が欠落していれば `Unset`
++     entry #many   任意の数の値の `List` として読まれるこのメンバー
++     entry #keyed   それぞれ名前の下にある値の `Map[Text, _]` として読まれるこのメンバー
++     entry #series   仕様自身のコレクションとして、要素ごとに読まれるこのメンバー
++   entry .Multiplicity   フィールドが持つ値の数：一つ、高々一つ、任意の数、名前ごとの任意の数、または一連の値
++       `One` は `Specification#access` と `Specification#required` を通してちょうど一つの値を読む。
++       `Optional` は高々一つを、`Specification#absent` が真のところでは `Unset` である `Optional` として読む。
++       `Many` は `Specification#repeated` を通して任意の数を `List` として読む。
++       `Keyed` は `Specification#entries` を通して、それぞれ名前の下にある任意の数を `Map[Text, _]` として読む。
++       `Series` は任意の数を仕様自身のコレクション、つまりその `#Series` として読む。
++       これは `Specification#series` で作られ、要素を求められたときにのみそれを読む。
++       `#Context` の中で読まれる仕様のためのものである。

@@ -1,7 +1,12 @@
 jiku 2 language
 
-@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
-+ 凍結済み配列（`Array[e]^{}`）は決して書き込まれない。編集はコピーであり、コピーの形が編集を名指しする。
+@ 0 17 0 1fc53347835374e71e8cfc26f3f98414
++ - **構築によって**。`List(a, b)` が `& Populated` を返すように、リテラルの長さを持つ `Array.fill(512)(…)`、`Array.tabulate(8)(…)`、`Data.fill(16)(…)` は `… & Sized[n]` を返す。`val` や式の長さはブランドを付けない（マクロが読める証明はコンパイル時の定数だけである）。ブランドは値の型の細分化である。凍結済み配列のコレクションのインスタンス（`Traversable`、`Encodable`、`Streamable`、`Countable`、`Applicable`、`Terminable`、そして下流の `Postable`、`Servable`、`Transmissible`、`Readable`、`Encodable in Protobuf`）は `Sized` のインスタンスを持つ。それは `Self` にブランドを入れて綴られる。キャプチャする型で上限付けられた型変数は `any.rd` を獲得するからである。しかし*メディア*の型クラス（`stream`、`Cursor(…)`、`Stream(…)` の背後にある `Addressable`）は、ストリームがその上にあるメディアを名指しし、そこではブランドは意味を持たないので、メディアとして意図された `Data` はその型を名指しする。`val payload: Data = Data.fill(100)(_.toByte)` である。新しい `Data is X` の given に対する規則は次のとおりである。`Self` が引数の位置にだけ現れるなら、その隣に `sized…` の双子（`[length <: Int] => (Data & Sized[length]) is X`）を加え、証明されたブロックが素のものが受け入れられるあらゆる場所で受け入れられるようにする。`Self` が結果やストリームの要素（メディア）であるなら、加えない。
++ - **宣言によって**。512 バイトの tar ヘッダーや 8 バイトのチャンクヘッダーのようにレイアウトを固定する生産者は、結果に `Sized[n]` を宣言し、境界で一度それを解消する。
++ - **検査によって**。`xs.sized[512]` は `Optional[xs.type & Sized[512]]` を返す。これは `occupied` に対応するものである。
 
-@ 1 0 0 18cae1cc43f9a70e1974ad70c21b1bad
-+ 一つのスロットの編集（`:+`、`+:`、`lead`）は `dysasymptotics.linearEdit` による承認を必要とし、それは一回のコピーを受け入れる場所でインポートされる。ループの中では、最後の行を使うべきである：
+@ 0 5 0 089ddbc9147cba1b1ab2e01cfbfd09c8
++ `unsafeAttested` と `readUnchecked` は、境界がプログラムを追えない二つの場所である。
++ それぞれの呼び出し箇所は、その行かその一つ上の行に、境界を証明する構成を名指しするコメントを持つ。「`n = min(a.length, b.length)`, checked at :117」のようにである。
++ コメントが証明であり、ラチェットはコメントのない `unsafeAttested` を拒否する。
++ 証明の及ぶ範囲が見えるように、ブロック形式 `xs.unsafeAttested(i): i => …` を優先すること。

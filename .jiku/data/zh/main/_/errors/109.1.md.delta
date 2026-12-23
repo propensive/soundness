@@ -1,0 +1,69 @@
+jiku 2 language
+
+% 0 1 0 0a9f437bbadcd4171f85332b7a5ae94e
+
+@ 0 1 0 1407038cfd0090e8066511079f6f4a66
++ 当 Exoskeleton 无法驱动为测试运行 shell 的终端窗格时抛出。
+
+@ 0 3 0 17ab02f8116be7df1008dc249f036510
++ `Pane` 在伪终端上或在 `tmux` 会话中运行一个 shell。
++ 如果该 shell 或会话无法启动，或者停止响应，就会抛出此错误。
+
+% 0 1 0 04c0937b2e91cc1508db579f0bda87cd
+
+@ 0 1 0 088d459836cc205604c8b463ea46b24c
++ 安装该 shell，如果窗格使用 `tmux` 则也安装它，并确保两者都位于进程的 `PATH` 上。
+
+@ 0 1 0 0e7f48755a8bc715128fac538f3bad25
++ 要求窗格运行的 shell 不在 `PATH` 上。
+
+@ 0 1 0 0312d77dd4492f8d12aa90eb64ecca39
++ **示例。** `` ↯/s.109.1.1 can't drive the terminal: the shell binary `fish` is not installed ``
+
+@ 0 1 0 1be9daad25e525b61b5bcb4fadd39024
++ 在程序驱动终端会话期间，该会话结束了。
+
+@ 0 1 0 07e2b7157532b8da0fa73e16d64dae0a
++ **示例。** `↯/s.109.1.2 can't drive the terminal: the terminal session terminated unexpectedly`
+
+@ 0 1 0 12a173a1fa01c07700a6f496b849d7fc
++ 终端会话根本无法启动。
+
+@ 0 1 0 1871f85ef650e0c11ec67de6d7b9aed9
++ **示例。** `↯/s.109.1.3 can't drive the terminal: could not start the terminal session`
+
+% 0 1 0 1dcc1ac79eca1fed1c3cfb88057fde8a
+
+@ 0 1 0 02f7745810c73bbc05b5e46245e68b23
++ 终端的输出无法渲染为屏幕。
+
+@ 0 1 0 0b2909d86bacb3ba027edaf89a0c8483
++ **示例。** `↯/s.109.1.4 can't drive the terminal: the terminal could not render its output: <problem>`
+
+@ 0 1 0 0a71fe993a7e97dd112d0fc427583489
++ **解决方法。** 消息指明了问题所在；它通常出在 shell 写出的输出中。
+
+% 0 1 0 02ecf1e6abeadb7d0603f291ace43028
+
+@ 0 1 0 1369cde546803b391a3e9afa578d93ef
++ shell 已启动，但没有及时显示提示符。
+
+@ 0 1 0 11c90f89e0b637281143a7c20c5ac3ec
++ **示例。** `` ↯/s.109.1.5 can't drive the terminal: the shell `fish` did not become ready ``
+
+@ 0 1 0 008675a809f99b120e60f75039ba935f
++ **解决方法。** 检查该 shell 启动时是否无需等待输入。
+
+% 0 1 0 0e00c2e45174d6541554ac1fffe66a80
+
+@ 0 1 0 174df473891be664143ccb0277b20238
++ 无法写入 shell 在测试中所需的某个配置文件。
+
+@ 0 1 0 1580abe1560653de1c1bc3dfcc791a51
++ **示例。** `↯/s.109.1.6 can't drive the terminal: the shell could not be configured: <problem>`
+
+@ 0 1 0 1dcba9961465dcf40ae02390891996fe
++ **解决方法。** 消息指明了问题所在，它出在向测试的临时主目录写入时。
+
+@ 0 1 0 1af99926dd4b3b980c070f29a686a93d
++ - 源代码：`lib/exoskeleton/src/rig/exoskeleton.Pane.scala`

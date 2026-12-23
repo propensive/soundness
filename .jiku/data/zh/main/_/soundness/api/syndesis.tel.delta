@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 5 0 18ee8ef2bce53dd30233e174a61dd74c
++         实例是单个 UTF-8 的 DNS 标签（RFC 6763 §4.1.1）——可以包含空格和点，不加转义，最多 63 字节——作为前缀加在其服务名称之前，因此 `Instance(t"Hamlet's Printer. Upstairs", fury)` 的标签为 `Hamlet's Printer. Upstairs`、`_fury`、`_tcp`、`local`。
++         它以 §4.3 的呈现形式显示，标签中的点会被转义：`Hamlet's Printer\. Upstairs._fury._tcp.local`。
+
+@ 0 10 0 1508020dfe77db990759e362e6d73ce4
++     entry #advertise   探测、认领并通告一个实例，与 `Discovery.Backend#advertise` 相同
++         发布来自服务类型（以及来自枚举元类型和每个子类型）的 PTR、SRV 和 TXT 记录，以及主机的地址记录；后三者是实例独有的，因此带有缓存刷新位。
++         PTR 和 TXT 记录存活 75 分钟，其余存活两分钟。
++         本应答器已持有的名称会不经探测直接重命名。
++     entry #withdraw   发送通告的告别消息并释放借出
++     entry #browse   开始浏览，立即报告已知实例，并以逐次加倍的间隔重新查询
++     entry #dismiss   停止浏览的重新查询循环及其中继，并释放借出
++     entry #resolve   从缓存中解析实例，或查询其记录并最多等待到超时
++   entry .Error   在应答器无法启动时抛出：没有接口，或者有无法加入的组

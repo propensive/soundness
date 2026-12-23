@@ -3,7 +3,7 @@ tel 1.0
 base guillotine
 import soundness
 
-info   external processes as typed values: commands checked at compile time, run, piped and read as types
+info   external processes as typed values: commands checked at compiletime, run, piped and read as types
 detail
     _Guillotine_ runs external programs. A command is a `Command` — a list of arguments, with no
     shell in between — built by the `sh"…"` interpolator, which parses quotes and escapes as a
@@ -95,9 +95,9 @@ entry .sh   the `sh"…"` interpolator: a `Command` parsed as the code compiles,
     `ax`). A `Command` substitutes as its arguments, so that `sh"sh -c '$inner'"` passes an
     inner command to a shell as a single argument. Any other type substitutes through a
     `Parameterizable` instance — `Pid` renders as `↯42`, and anything `Encodable in Text`
-    (a `Path`, a URL) as its encoding — and a type with none is a compile error, _can't
-    substitute `T` into a sh-interpolator_. The selection of a `val` member of an enclosing
-    class (`$config.host`) cannot be substituted; bind it to a local first.
+    (a `Path`, a URL) as its encoding — and a type with none is a compile error, _a `T` cannot be
+    substituted into a command: its type needs an instance of `Parameterizable`_. The selection of a
+    `val` member of an enclosing class (`$config.host`) cannot be substituted; bind it to a local first.
 
     The result's static type is a refinement, `Command { type Exec = "ls" }`, carrying the
     command's name as a literal type, which is what `Executable#apply()` uses to find the
@@ -277,7 +277,7 @@ entry .Command   a program and its arguments, as a value: built by `sh"…"`, ru
             import workingDirectories.javaBaseWorkingDirectory
 
             val file = t"notes of the day.txt"
-            val todos: Int = (sh"cat $file" | sh"grep -c TODO").exec[Text]().trim.decode[Int]
+            val todos: Int = (sh"cat $file" | sh"grep -c TODO").exec[Text]().trim.as[Int]
       ##
       ```
 
@@ -886,7 +886,7 @@ entry .PosixCommands   the result type each POSIX utility implies, one erased gi
       `sed`, `sort`, `strings`, `tail`, `uniq`); `Exit` for one whose effect, not its output,
       is the point (`chgrp`, `chmod`, `chown`, `cp`, `kill`, `ln`, `mkdir`, `mkfifo`,
       `mknod`, `mv`, `newgrp`, `rm`, `rmdir`, `sleep`, `touch`); and for `which`, any path
-      type the caller asks for. All are `erased`: no instance exists at run time, and the
+      type the caller asks for. All are `erased`: no instance exists at runtime, and the
       choice is made entirely by the compiler. The given for `wait` is named `waitCommand`,
       since `wait` is a method of every object.
 
@@ -1068,7 +1068,7 @@ entry .Termios   a terminal's line discipline: the `stty` switches a program mos
 entry .Sh   the `sh"…"` interpolator's parser and its insertion rules
   detail
       The machinery behind `sh"…"`: the parser (`.Runtime`) which both the macro runs at
-      compile time, to check the literal, and the generated code runs at run time, to
+      compiletime, to check the literal, and the generated code runs at runtime, to
       assemble the arguments with the substituted values; the parser's `.State` and
       `.Context`; the `.Parameters` a substitution contributes; the `.Error` a malformed
       literal raises; and the contextual `Insertion` givens which say how a `Text`, a
@@ -1103,7 +1103,7 @@ entry .Sh   the `sh"…"` interpolator's parser and its insertion rules
         Thrown by the parser and reported by the macro as a compile error at the offending
         character: _this double quote is never closed_, _this single quote is never closed_,
         _a command cannot end with an escape character_, _an escape character cannot appear
-        immediately before a substitution_. At run time, the literal having already been
+        immediately before a substitution_. At runtime, the literal having already been
         checked, it cannot arise.
     entry #detail   the message
     entry #offset   where in the literal the fault is, counting each substitution as one character
@@ -1115,7 +1115,7 @@ entry .Sh   the `sh"…"` interpolator's parser and its insertion rules
     entry .initial   the state before any character: awaiting a word, with no arguments
     entry .parse   feeds the characters of a literal part to the state
     entry .insert   splices a substitution's `Parameters` into the state, according to its context
-    entry .skip   advances past a substitution at compile time, when its value is not yet known
+    entry .skip   advances past a substitution at compiletime, when its value is not yet known
     entry .complete   finishes: the `Command`, or `Sh.Error` for an unclosed quote or trailing escape
   entry .nothing   a `Nothing` substitution contributes the empty argument
   entry .text   a `Text` substitution is exactly one argument, whatever it contains
@@ -1127,7 +1127,7 @@ entry .internal   the macro implementation behind `sh"…"`
   hidden
   detail
       Not for direct use: the object exists so that the `sh` macro has a stable home.
-  entry .sh   the macro: parses the literal parts at compile time, positions errors, and splices the runtime parse
+  entry .sh   the macro: parses the literal parts at compiletime, positions errors, and splices the runtime parse
       Checks the literal with `Sh.Runtime` (reporting a `Sh.Error` at the character which
       caused it, mapped back through `$$` and unicode escapes to the source), summons an
       `Insertion[Sh.Parameters, T]` for each substituted type (failing with _a `T` cannot be

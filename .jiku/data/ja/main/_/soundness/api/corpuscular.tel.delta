@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 4 0 1e5419a836eb38e01e2f537ac87e274d
++     このライブラリのソースセットは `corpuscular.core` の一つだけで、そのループには JVM の形と移植可能な形がある。チェックサムは JVM、Scala.js、Scala Native、WebAssembly で同じ値を計算する。
++     `Adler32`、`Algorithm`、`Crc32`、`Crc64`、`Digestion` は `soundness` アンブレラにエクスポートされる。
+
+@ 0 9 0 1aad0984ca6f7b3c0e1d73a3192d0b6e
++   entry .table   CRC-32 の八つの 256 項目のスライシング表。一つの配列に平坦化されている
++       2048 項目の凍結済みの `Array[Int]` である。256 未満の `n` に対する `table(n)` は古典的なバイト単位の表であり、`table(k*256 + n)` は、八バイトのワードの中で `k` 位置だけ先にあるバイトを畳み込む。
++   entry .checksum   バイトの断片の列を一つのストリームとして扱った CRC-32 を `Int` として返す
++       PNG のチャンクや ZIP のエントリーが必要とするものである。
++       `Crc32.checksum(a, b)` は、`a` の後に `b` が続くもののチェックサムに等しい。
++       断片がないか、空の断片なら、結果は 0 である。
++   entry .apply   新しい実行中の CRC-32、つまり `Crc32.Accumulator`
++       排他的な `Accumulator^` を返す。
++       チェックサムごとにそれ自身のものが必要である。
++   entry .Accumulator   逐次的に与えられる CRC-32 の実行中の状態。`Digestion` として

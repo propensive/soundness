@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 3 0 07703b3febad64fa0797cb8f4e77562d
+
+@ 0 5 0 0ede738cfa429f1903301a45b7e70549
++ `fetch` menerima sebuah URL, dan sebuah metode bila bukan `GET`; `submit` juga menerima sebuah body,
++ dan mengirimnya sebagai `POST` kecuali jika diberi metode lain. Masing-masing menerima header-nya
++ sebagai `headers = List(…)`. URL memberi permintaan itu host dan path-nya, dan koneksinya selalu
++ milik sesi itu sendiri. Permintaan yang dibangun secara manual, sebagai `Http.Request`, dikirim
++ dengan `session.fetch(request)`.

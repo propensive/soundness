@@ -1,18 +1,53 @@
 jiku 2 language
 
-@ 0 1 0 17f6861a84e7b98f11bbf41bcc4e13fa
-+       se torna um `Bcd` (com todos os dígitos preservados) sob o `Json.NumberMode` predefinido. A forma `Int`
+@ 0 12 0 1e60d5595b13b3f010640e4b29d66b9a
++     - `jacinta.core` — `Json` e tudo o que foi dito acima; `JsonPointer`,
++       `Json.NumberMode`, `Inlinable`, os interpoladores `j"…"` e `jp"…"`, e os
++       pacotes de escolhas `formatting`, `numberModes`, `optionalityOptions`,
++       `discriminables`, `dynamicAccess`, `conversions`, `performanceTuning` e
++       `equalities`. Compila para a JVM, Scala.js e Scala Native.
++     - `jacinta.schema` — `JsonSchema`, um documento JSON Schema derivado de um
++       tipo Scala ou lido de JSON; `verify`, que confere um `Json` contra o schema
++       de um tipo e devolve-o tipado, de modo que os seus campos são navegados com
++       verificação em tempo de compilação; e a anotação `@memo`. Apenas JVM.
++     - `jacinta.http` — os pacotes `postables`, `servables` e `construables`, que enviam
++       um `Json` como corpo de pedido `application/json`, servem um como resposta e
++       leem o corpo JSON de uma API como um `Json`, e `detectables`, que reconhece um.
 
-@ 0 1 0 19de8acc818fade21093242242524e87
-+         Quatro sobrecargas, cada uma recebendo o `Json.NumberMode` do âmbito e lançando `Parse.Error`:
+@ 0 2 0 0d70c39b344993661ac565a8b1884ab0
++     - `jacinta.staged` — `InlinableStager`, o mecanismo de tempo de compilação que permite que um `Inlinable`
++       escrito pelo utilizador seja avaliado enquanto um parser gerado é inserido; nada nele é chamado à mão.
 
-@ 0 1 0 1f18245a65a4f149088d19726ae6a4a7
-+     consegue conter é analisado como um `Bcd` sob o `Json.NumberMode` predefinido, e `Json.Ast.bcd` lê
+@ 0 3 0 1ff9b57332c04c7404b3604c2ecc6689
++     Quase tudo é exportado para o guarda-chuva `soundness`, e cada pacote de escolhas daqui
++     funde-se com o pacote de mesmo nome do guarda-chuva. Os pacotes de escolhas contêm *givens*,
++     e `import soundness.*` não importa givens; por isso, cada um é importado pelo nome:
 
-@ 0 3 0 16c01d526239f10211fae61cd3e9d99a
-+       Como é analisado um número longo demais para um `Long` ou um `Double`: ver
-+       `Json.NumberMode`. Sem import, o predefinido é `fullNumberMode`.
-+   entry .fullNumberMode   todos os dígitos mantidos como um `Bcd`; o predefinido
+@ 0 7 0 0053fc7a535db53d07d52b2ebbd3aa13
++       A instância `Interpolable` para `Json`. O literal é analisado em tempo de compilação, e
++       um erro de sintaxe é reportado no carácter culpado. Uma lacuna `$x` substitui qualquer
++       valor `Encodable in Json`; `$xs*` dentro de um array insere todos os elementos de uma
++       coleção (um `Iterable`, ou um literal `List(…)` com marca); uma lacuna `$map` entre os
++       campos de um objeto funde um `Map[Text, Json]` no objeto. Veja `jacinta.j`.
++   entry .extrapolator   a macro por trás de `case j"…" =>`: um padrão JSON que vincula as suas lacunas
++       A instância `Extrapolable` para `Json`. Num `match`, `case j"""{"a": $a}"""` casa com um
 
-@ 0 1 0 0a938144408674630eb31c80bf267eff
-+       números com mais de quinze dígitos, conforme o `Json.NumberMode` no âmbito), `true`/`false`,
+@ 0 1 0 16ff5f27aeb3c9f70f42bed11dde12a8
++         Os primeiros 64 bytes de uma string são sempre percorridos uma palavra de cada
+
+@ 0 1 0 185f4856dc5e13361febcf91403e22aa
++     entry .default   o ajuste no âmbito quando nenhum é importado: `Scalar`
+
+@ 0 1 0 080e3158fe720a780fb55b3cb9f95099
++       longa: veja `Json.Tuning`. Sem um import, a predefinição é `Scalar`.
+
+@ 0 1 0 0de7ed1f65869ede1322cff7b541a370
++   entry .scalarJsonParsing   `Json.Tuning.Scalar`, a predefinição: restaura-a onde `simdJsonParsing` é importado
+
+@ 0 1 0 0a51a1cf6371a22c0ba283f4a5446e37
++ entry .postables   envia um `Json` como corpo de pedido `application/json`
+
+@ 0 1 0 0e633763e36b296f1b74b89d4074ba92
++ entry .construables   lê um corpo de API de tipo de média `application/json` como um `Json`
+
+% 0 3 0 1bd818e3222c500212eb34ae11cbc20d

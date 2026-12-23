@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 1 0 0a588d6156feca4010758c7c43d55927
++ Wird ausgelöst, wenn ein empfangener HTTP-Request nicht geparst werden kann.
+
+@ 0 3 0 0c6d6269e1580c1f1de2e93995ea4543
++ Dies umfasst Mängel in einem Request, wie ein Server ihn liest: eine fehlerhafte Request-Zeile,
++ ein fehlender oder ungültiger Host, eine Request-Zeile oder Header jenseits ihrer Grenze. Eine
++ fehlschlagende Response ist stattdessen ein `Http.Error` und eine fehlschlagende Verbindung ein
++ `Connect.Error`.
+
+@ 0 2 0 0ff59d8698fada8011b3326b16737b94
++ Der Grund benennt den fehlerhaften Teil des Requests. Der Request wurde von seinem Client
++ geschrieben, also liegt die Abhilfe dort: Ein Server kann nicht mehr tun, als ihn abzulehnen.

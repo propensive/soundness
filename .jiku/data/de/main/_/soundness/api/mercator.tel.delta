@@ -1,28 +1,22 @@
 jiku 2 language
 
-@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
-+       Ein Typ, dessen Werte verfolgte Capabilities sind, ist keine `Monad`, da nichts in einer
-+       `Monad` festhalten könnte, was sie einfangen. Ein solcher Typ stellt in seinem Begleitobjekt
-+       ein `.Tracked` bereit, wie es die `Task` von `parasite` tut, und für ihn wird keine Instanz
-+       abgeleitet. Eine `Monad` ist `Findable`. `sequence` und `traverse` sind die Operationen, die
-+       jede `Monad` über einer Collection verfügbar macht.
+@ 0 5 0 166dec8d18bc0dde1bef34603cae461a
++     _Mercator_ abstrahiert über Container — `Option`, `Try`, `Either` und die Standard-Collections
++     —, deren `map` und `flatMap` zwar gleich heißen, aber keinen gemeinsamen Typ haben, sodass
++     sich eine Operation einmal für alle schreiben lässt. Seine drei Typklassen bilden eine Leiter:
++     `Identity` hebt einen Wert in den Container (`point`), `Functor` fügt das Abbilden hinzu, und
++     `Monad` fügt `bind` hinzu, also `flatMap` unter einem Namen, den der Container noch nicht hat.
 
-@ 1 4 0 0649dcfc904cb8171ef5b83f890a38f2
-+   entry .Tracked   der Nachweis, dass die Werte eines Typkonstruktors Capabilities sind, sodass er keine `Monad` hat
-+       `given tracked: Monad.Tracked[Task] = Monad.Tracked()` im Begleitobjekt eines Typs lässt die
-+       Suche nach seiner `Monad` als fehlende Instanz scheitern, sodass anstelle von `sequence`
-+       oder `traverse` eine eigene Erweiterung des Typs versucht wird.
+% 0 1 0 13f053261198ad1a12d82bdd754c6751
 
-@ 0 11 0 0495733f48634ec0031e66ad87c1e260
-+   entry .monad   leitet `Monad[F]` für jeden Typ mit einer einzigen `flatMap`-Methode und einem `Functor[F]` ab
-+       Ein Makro als `inline given`, im impliziten Geltungsbereich, für jeden Typ ohne `.Tracked`.
-+       `#bind` ruft das eigene `flatMap` des Typs auf, und `point` sowie das Abbilden stammen aus
-+       dem gefundenen `Functor`. Ein fehlender `Functor` ist ein Kompilierfehler, _could not find
-+       Functor value for `Play`_ (↯/s.17.5); ein Typ ohne `flatMap` ist ein anderer, _the type
-+       `Play` has no flatMap methods_ (↯/s.17.1), und einer mit mehreren Überladungen von `flatMap`
-+       ein dritter, _the type `Play` has more than one possible flatMap method_ (↯/s.17.3).
-+   entry #bind   wendet eine Container zurückgebende Funktion auf den Inhalt eines Containers an und flacht ab
-+       `monad.bind(value)(lambda)`: `flatMap` unter anderem Namen.
-+   entry #flatMap   die Erweiterungsform von `#bind`, damit `for`-Comprehensions über eine `Monad` funktionieren
-+       Verwendbar auf einem `F[value]`, wo immer diese `Monad[F]` als Wert im lexikalischen
-+       Geltungsbereich ist.
+@ 0 5 0 10aa5edabce69c0b0edf24847c096a58
++     Zwei Operationen folgen sofort, und sie sind der Grund für die Typklassen: `sequence` stülpt eine
++     Collection von Containern um, und `traverse` bildet eine fehlbare Funktion über eine Collection ab und
++     sammelt die Ergebnisse in einem Container — „parse all das, und schlag fehl, wenn irgendetwas
++     fehlschlägt“. Beide arbeiten über jede `Traversable`-Collection, die `Reshapable` ist, etwa eine
++     `List`, ein `Set` oder eine `Sequence`, und liefern das Ergebnis in der eigenen Gestalt der Collection.
+
+@ 0 3 0 1cefd03d90f327670cb1a3a99cb00259
++     Keine von beiden wird in das Umbrella `soundness` exportiert, wo `bind` die Collection-Methode
++     von `murmuration` ist; importieren Sie sie als `import mercator.bind`. Eine Datei, die sowohl
++     `mercator.*` als auch `rudiments.*` importiert, findet `bind` auf `Text` mehrdeutig.

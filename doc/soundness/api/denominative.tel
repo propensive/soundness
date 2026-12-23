@@ -64,7 +64,7 @@ detail
             val numbers: List[Int] = List(3, 1, 2)
             numbers.size   // 3
     frame
-      label Positional access is a different acknowledgement
+      label Positional access is a different acknowledgment
       code
           locally:
             import dysasymptotics.{linearSize, linearAccess}
@@ -709,7 +709,7 @@ entry .Applicable   a value which can be read at an index or key: `Self is Appli
       `apply`, `at` or `pick`, which check or prove the index first.
   entry .frozenArray   a frozen `Array[e]^{}` read at an ordinal, by a bounds check and an unchecked read
   entry .sizedFrozenArray   a `Sized[length]` frozen array read at a variable ordinal
-      A literal index into a `Sized` array is checked at compile time and never reaches this
+      A literal index into a `Sized` array is checked at compiletime and never reaches this
       instance; a variable ordinal is still a bounds-checked, `Optional` read.
   entry .indexedSeq   a stdlib `IndexedSeq` read at an ordinal
   entry .sequence   a `Sequence` read at an ordinal, in effectively constant time

@@ -1,0 +1,97 @@
+jiku 2 language
+
+% 0 1 0 024a5d5b002ce5c01ff8e0c46c7e1224
+
+@ 0 1 0 088ae45bd8ad790e170e60fe3073ea52
++ Dirilis pada 8 Desember 2026, dengan 26 pull request sejak 0.80.0. Perubahan yang mengharuskan kode diperbarui dicantumkan dalam [catatan migrasi](https://github.com/propensive/soundness/blob/main/etc/migration/0.81.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Umum
+
+@ 0 16 0 060d4bc1760f4b301fc39db08f1b1d7e
++ - Soundness beralih ke Proscala 1.6.1, dan proyek yang mengimpor `soundness.*` menambahkan `-Zexplanation-givens` di samping `-Zdiagnostic-givens`. ([#2636](https://github.com/propensive/soundness/pull/2636))
++ - Soundness dikompilasi dengan Proscala 1.6.3 dan `-Zbare-any`, yang membuat `toString`, `equals`, `asInstanceOf`, dan anggota universal lain dari `Any` dan `AnyRef` bukan anggota tipe mana pun: teks sebuah nilai berasal dari `Showable` atau `Inspectable`-nya, dan sebuah cast ditulis `Universal.cast[T](value)`. ([#2632](https://github.com/propensive/soundness/pull/2632))
++ - Setiap rilis sejak 0.76.0 memiliki halaman catatan rilis, dengan satu butir untuk setiap perubahan, dikelompokkan menurut bundel dan ditautkan ke tutorial. ([#2617](https://github.com/propensive/soundness/pull/2617))
++ - Store dokumentasi diganti namanya dari Orthant menjadi Jiku, dan memperoleh bahasa Inggris Britania dan bahasa Portugis Eropa sebagai dialek, yang masing-masing hanya menyimpan baris yang diubahnya. ([#2622](https://github.com/propensive/soundness/pull/2622))
++ - Dokumentasi berbahasa Inggris mengikuti ejaan Amerika seluruhnya, dan build gagal bila ada ejaan Britania di dalamnya. ([#2622](https://github.com/propensive/soundness/pull/2622))
++ - Dokumentasi diterjemahkan ke dalam bahasa Turki. ([#2624](https://github.com/propensive/soundness/pull/2624))
++ - Dokumentasi diterjemahkan ke dalam bahasa Indonesia dan bahasa Korea. ([#2625](https://github.com/propensive/soundness/pull/2625))
++ - Glosarium dan overlay API dapat dikompilasi dengan Fuel 0.16.0 dalam setiap bahasa, dan sampel-sampel tutorial [kompiler](../soundness/modules/compiler.md), [HTTPS otomatis](../soundness/modules/automatic-https.md), [data biner](../soundness/modules/binary-data.md), dan [git](../soundness/modules/git.md) diperbaiki. ([#2626](https://github.com/propensive/soundness/pull/2626))
++ - Fuel 0.16.0 tidak melaporkan galat dalam dokumen mana pun: sampel-sampel tiga tutorial lagi dan sembilan contoh diperbaiki, dan 21 contoh pemeriksaan capture menampilkan frame yang ditolak tanpa pesan kompiler. ([#2628](https://github.com/propensive/soundness/pull/2628))
++ - [Peta jalan](../roadmap/index.md) ditulis ulang untuk dipublikasikan, dengan satu halaman untuk masing-masing dari sembilan temanya, dan mencakup alat-alat ekosistem di samping pustaka-pustakanya. ([#2631](https://github.com/propensive/soundness/pull/2631))
++ - Uraian filosofi tentang imutabilitas terdiri atas dua esai: [imutabilitas](../philosophy/immutability.md), untuk nilai yang dibagikan, dan [mutasi yang diperiksa](../philosophy/checked-mutation.md), untuk nilai yang diubah di tempat oleh satu pemilik. ([#2637](https://github.com/propensive/soundness/pull/2637))
++ - Delapan belas esai filosofi diperbaiki untuk nama yang telah disarangkan, signature yang telah berubah, dan desain yang telah berkembang. ([#2638](https://github.com/propensive/soundness/pull/2638))
++ - Filosofi memiliki pembuka, [Mengapa Soundness](../philosophy/index.md), dan esai tentang [skala](../philosophy/scale.md), [migrasi berkelanjutan](../philosophy/continuous-migration.md), dan [kode yang dihasilkan](../philosophy/generated-code.md). ([#2639](https://github.com/propensive/soundness/pull/2639))
++ - Setiap esai filosofi dibuka dengan apa yang diperoleh pembaca, dan memberikan mekanismenya sesudah itu. ([#2640](https://github.com/propensive/soundness/pull/2640))
++ - Sebuah tabel kompatibilitas, `etc/compatibility.tel`, mencatat untuk 108 fitur apakah masing-masing berfungsi pada JVM, Scala Native, Scala.js, WebAssembly, dan Android, dan build memeriksanya terhadap apa yang dikompilasi untuk setiap platform. ([#2643](https://github.com/propensive/soundness/pull/2643))
++ - Presentasi tentang literal yang diperiksa berjudul *Proof by Construction*, menampilkan kode pada setiap slide kecuali slide judul dan slide terakhirnya, dan memiliki video pendek sekitar dua puluh detik untuk layar yang dipegang tegak. ([#2599](https://github.com/propensive/soundness/pull/2599))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Inti
+
+@ 0 20 0 1ae6ef0618b8c531136933d8f3213853
++ - `Discernible` menurunkan kesamaan sebuah tipe dan hash-nya dari bagian-bagian yang sama, sehingga keduanya tidak dapat berselisih; ia menggantikan `Hashable`, dan map serta set mengambilnya dari konteks. ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - `Set.build`, `Map.allocate`, dan `Set.allocate` ditambahkan, dan map atau set yang kuncinya primitif disimpan dalam tabel tanpa boxing, dalam [koleksi](../soundness/modules/collections.md). ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - Gigantism memiliki satu `Term` dan satu `Type` untuk menulis makro, menggantikan pemisahan antara `Expr` dan tipe-tipe `quotes.reflect`, dan hampir setiap makro di Soundness ditulis dengannya, untuk [metaprogramming](../soundness/modules/metaprogramming.md). ([#2633](https://github.com/propensive/soundness/pull/2633))
++ - Typeclass `Inlinable` dari kelima codec langsung menerima dan mengembalikan `Term`, `halt` dan `warn` menerima `Position` milik Gigantism, dan `beneficence.givens` dihapus. ([#2633](https://github.com/propensive/soundness/pull/2633))
++ - Nilai kontekstual yang ditemukan melalui rantai given companion di-resolve dalam sekitar tiga detik di bawah `import soundness.*`, padahal sebelumnya memakan lebih dari tiga puluh detik. ([#2630](https://github.com/propensive/soundness/pull/2630))
++ - Catch-all Frontier diekspansi hanya untuk menjelaskan pencarian yang gagal, sehingga pencarian yang berhasil sama cepatnya dengan tanpa Frontier. ([#2636](https://github.com/propensive/soundness/pull/2636))
++ - `Text(…)` membuat teks dari primitif apa pun, `Builder` dan `TextBuilder` pindah dari Gossamer ke Anticipation, dan `Mutex` memperoleh `condition()`, yang `Mutex.Condition`-nya menggantikan `wait` dan `notifyAll`. ([#2632](https://github.com/propensive/soundness/pull/2632))
++ - Sebuah case `recover` boleh mencocokkan hanya sebagian nilai sebuah [galat](../soundness/modules/errors.md), sementara case lain mencocokkan sisanya, dan `capture` dapat dikompilasi tanpa mengimpor apa pun untuknya. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `instant.over[Tai]` mengonversi instant itu antar-lini waktu, melalui typeclass baru `Transferable`, padahal sebelumnya di bawah `import soundness.*` ia hanya menandainya; dan chronometry atau kebijakan akhir bulan yang tidak ada dilaporkan dengan kata-katanya sendiri, untuk [waktu](../soundness/modules/time.md). ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - Field `Cielab` adalah `lightness`, `greenRed`, dan `blueYellow`, dengan setiap sumbu di bawah namanya sendiri, dan `rgb"…".color` adalah sebuah `Srgb`, untuk [warna](../soundness/modules/colors.md). ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `Uuid()` menerima sebuah `Random`, sehingga dapat direproduksi di bawah sumber ber-seed, dan `random[T]()` dihapus. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - Given `Specific` yang merupakan anggota sebuah object atau package menerapkan override-nya dalam sebuah [derivasi](../soundness/modules/derivation.md), padahal sebelumnya diabaikan. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `disintersect` memberikan anggota-anggota sebuah interseksi dalam urutan penulisannya, dan taktik sebuah handler mengikuti urutan case-nya, sehingga kode yang sama dikompilasi menjadi keluaran yang sama setiap kali. ([#2614](https://github.com/propensive/soundness/pull/2614))
++ - Setiap anggota `java.lang.Character` yang menerima `Char` adalah ekstensi pada `Char`, dan `Unicode.Category` adalah enumerasi dari tiga puluh kategori umum, untuk [karakter](../soundness/modules/characters.md). ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `Iterator.Exhausted` adalah sebuah `case object`, sehingga pencocokan pada `iterator.next()` terlihat lengkap. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - Sebuah sum dengan varian case class generik yang memiliki argumen bawaan, atau dengan varian yang sendirinya adalah sealed trait, dapat [diderivasi](../soundness/modules/derivation.md). ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - `Dereferenceable` memberikan field dalam urutan deklarasi, dan `Annotated on` sebuah field yang tidak dimiliki sebuah tipe tidak dapat dikompilasi, untuk [anotasi](../soundness/modules/annotations.md). ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - Aturan `MustNotBeReserved` menolak [nama](../soundness/modules/names.md) yang dicadangkan dalam kapitalisasi apa pun, dengan atau tanpa ekstensi, dan galat untuk nama perangkat Windows seperti `aux.txt` menyebutkannya. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - Galat derivasi tata letak menyebutkan tipe sebagaimana ditulis, dan sebuah `Fqcn.Error` mengatakan "a segment of the name". ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Terrain` milik Zephyrine diganti namanya menjadi `Offheap`, dan `Offheap#memory` memberikan `MemorySegment`-nya pada JVM. ([#2645](https://github.com/propensive/soundness/pull/2645))
+
+% 0 1 0 05b414a1afc56e3b04af9457409734df
+
+@ 0 7 0 1cea9ea09be0c82702efeda3dc21b6cf
++ - Dokumen [TEL](../soundness/modules/tel.md) boleh membawa skemanya di bawah pragma-nya, yang dibaca sebagai baris majemuk biasa yang menetapkan margin dokumen, dan pemulihan parser sesuai dengan spesifikasi. ([#2616](https://github.com/propensive/soundness/pull/2616))
++ - Pemilik sebuah image [RaTEL](../soundness/modules/tel.md) melakukan setiap perubahan yang diizinkan spesifikasi: ia mengisi dan mengosongkan record yang boleh tidak ada, memilih varian sebuah select, dan mengubah nilai-nilai yang dapat berulang satu per satu. ([#2619](https://github.com/propensive/soundness/pull/2619))
++ - `seal` dan `repack` menulis dari satu image RaTEL yang dipetakan ke image lain tanpa menyimpan keduanya di heap, sebuah path dibaca di bawah kunci bersama, dan `Ratel.Flag.Verify` melaporkan padding yang bukan nol. ([#2619](https://github.com/propensive/soundness/pull/2619))
++ - Sebuah [lensa](../soundness/modules/optics.md) ke dalam `Json` atau `Xml` tidak memerlukan impor selain izinnya untuk akses dinamis, dan path yang salah dilaporkan beserta field yang dimiliki tipe itu. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - `text.as[Char]` memunculkan `Character.Error` yang baru untuk teks kosong dan untuk teks yang lebih dari satu karakter. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - Sebuah [filter Bloom](../soundness/modules/bloom-filters.md) meng-hash elemen-elemennya dengan `Discernible`-nya kecuali sebuah algoritma hash disebutkan. ([#2644](https://github.com/propensive/soundness/pull/2644))
++ - `Tar.Entry` dan `Cache` mengambil waktu dari `Timekeeper` kontekstual, yang bawaannya adalah jam sistem. ([#2618](https://github.com/propensive/soundness/pull/2618))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Sains
+
+@ 0 5 0 035ae85d14ee2da50b1b8d54dab9da4a
++ - Phalanx, pustaka baru, mengompilasi loop yang ditulis sebagai lambda atas satu elemen dari setiap koleksi menjadi Vector API milik JVM, dengan loop sekuensial dari lambda yang sama bila tidak ada vektor, untuk [SIMD](../soundness/modules/simd.md). ([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `hypotenuse.F16` adalah bilangan IEEE binary16, dan tipe-tipe opaque Hypotenuse dibatasi oleh `AnyVal`. ([#2645](https://github.com/propensive/soundness/pull/2645))
++ - `Week`, `Day`, `Hour`, dan `Minute`, serta `Timespan` apa pun tanpa bulan atau tahun, dapat dikalikan dan dibagi dengan [kuantitas](../soundness/modules/quantities.md). ([#2601](https://github.com/propensive/soundness/pull/2601))
++ - Mengonversi sebuah kuantitas ke satuan dari dimensi yang tidak dimilikinya, seperti dalam `(3*Metre).convert[Seconds]`, adalah galat kompilasi, padahal sebelumnya mengembalikan kuantitas itu tanpa perubahan. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Dag`, `Digraph`, dan `Topology` menerima sebuah `Map.Shape` untuk node-nodenya, dan pencariannya berjalan dalam tabel jenis itu, untuk [graf](../soundness/modules/graphs.md). ([#2644](https://github.com/propensive/soundness/pull/2644))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Pengujian
+
+@ 0 1 0 1b706c3568ed234f041a02d2003c00dd
++ - Instance `Randomizable` sebuah enumerasi diderivasi tanpa strategi galat, untuk [keacakan](../soundness/modules/randomness.md). ([#2623](https://github.com/propensive/soundness/pull/2623))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Alat
+
+@ 0 3 0 064d4bf151995eb61b70c074c90001a6
++ - Sebuah `Semver` tidak dapat dikonstruksi dalam keadaan tidak valid, dan atribut manifest menyebutkan tipe nilainya, sehingga kelima belas atribut standar dapat ditulis dan dibaca, untuk [pemversian](../soundness/modules/versioning.md). ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - Backend [git](../soundness/modules/git.md) native mengambil setiap given transport di tempat ia di-summon, dan pembukaan eksklusif kedua atas sebuah repositori memunculkan `Git.Error` dengan alasan `Busy`. ([#2618](https://github.com/propensive/soundness/pull/2618))
++ - Backend git native mematuhi `core.fileMode` dan `core.symlinks`, dan membaca path berakar drive yang ditulis git di Windows. ([#2621](https://github.com/propensive/soundness/pull/2621))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 6 0 0df4fe39f19af11d03f72e7fbf329e7d
++ - `Multipart.parse` menerima boundary yang dideklarasikan dalam header `Content-Type`, dan memunculkan `Multipart.Error` dengan alasan `NoBoundary` ketika body tidak dibatasi olehnya. ([#2621](https://github.com/propensive/soundness/pull/2621))
++ - Literal port ditampilkan sebagai nomornya, dan sebuah endpoint pada port dapat terhubung, melayani, dan melakukan bind, untuk [socket](../soundness/modules/sockets.md). ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Ipv4Subnet#has` dan `Ipv6Subnet#has` menjawab apakah sebuah [alamat jaringan](../soundness/modules/network-addresses.md) berada di dalam sebuah subnet, dan `ip.subnet(0)` adalah `0.0.0.0/0`. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Memory` didekode dari jumlah byte dalam bilangan desimal, sehingga header `contentLength` sebuah respons [HTTP](../soundness/modules/http-client.md) dapat dibaca berdasarkan nama. ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Transform.Rotate` dan `Skew` menulis derajatnya pada presisi `Float` dalam [SVG](../soundness/modules/svg.md). ([#2623](https://github.com/propensive/soundness/pull/2623))
++ - `Url#resolve` me-resolve sebuah referensi menurut RFC 3986. ([#2632](https://github.com/propensive/soundness/pull/2632))

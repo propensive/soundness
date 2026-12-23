@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 086db5c025771f281517ef56d9d01062
++ A linkagem transforma a saída de uma compilação num JAR executável, um bundle JavaScript, um binário
++ nativo ou um pacote Android. Este erro cobre o término anormal do linker e os requisitos de ponto de
++ entrada que cada artefato impõe, e uma toolchain, uma configuração ou uma compilação com problema.

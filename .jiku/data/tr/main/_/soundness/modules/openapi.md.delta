@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 5 0 0b4ffa7fbe9e204700650027392e5958
++ column  Bildirilen yanıt
++ column  Hata türü
++ row  `404`, `400` ya da `429` gibi, adı olan bir durum kodu  onun adını taşıyan bir tür: `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`
++ row  `4XX` aralığı  `Api.ClientError`
++ row  `5XX` aralığı  `Api.ServerError`
+
+@ 0 4 0 1d95c4e424af53051564d9139f79c022
++ Belirtimin bildirmediği bir durum kodu için bir durum, örneğin bu işlemler için `Api.Conflict`,
++ derlenmez. `call()` bildirilen hataları kendisi
++ [türlü hatalar](errors.md) olarak, bildirilen her tür için bir [taktikle][tactic] bildirir; bunu bir `recover` ya da
++ `mitigate` durum durum sağlar. Birini atlayan bir işleyici, onu adlandıran bir derleme hatasıdır.
+
+@ 0 3 0 156fd7e1292ea41910fe67e62801dc14
++ Çerez parametreleri, `callbacks`, `links`, `webhooks` ve diğer belgelere
++ yapılan başvurular, modelde onlar için bir yer olduğu ölçüde modele okunur, ama istemci
++ bunlara göre hareket etmez. Bir `multipart/form-data` gövdesi henüz yorumlanmaz.

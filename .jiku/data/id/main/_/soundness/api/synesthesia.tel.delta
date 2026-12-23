@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 8 0 15480b494779bb56035be71f9fd15b83
++         `Mcp.Interface#prompts/get` menjadikan pesan `Discourse.Human` sebagai `TextContent` `User`
++         dan pesan `Discourse.Agent` sebagai yang `Assistant`.
++     entry #role   siapa yang berbicara, sebagai `Role`
++     entry #content   apa yang dikatakan, sebagai `ContentBlock`
++   entry .GetPrompt   balasan terhadap `prompts/get`: deskripsi dan pesan-pesannya
++     entry #description   deskripsi prompt, jika diberikan
++     entry #messages   pesan-pesan, sebagai list `PromptMessage`
++   entry .CallTool   balasan terhadap `tools/call`: konten, konten terstruktur, dan apakah berupa galat
+
+% 0 1 0 060ecc7916f3810e161a922ba829a96e
+
+@ 0 5 0 03eeb29fec9773b01cb295a922aa9eeb
++         `User` dan `Assistant`, dikodekan sebagai `user` dan `assistant`; `Mcp.Interface`
++         menjadikan pesan prompt `Discourse.Human` sebagai pesan `User` dan pesan `Discourse.Agent`
++         sebagai pesan `Assistant`.
++     entry .encodable   menulis `user` atau `assistant`
++     entry .decodable   membaca `user` atau `assistant`, dan memunculkan `Json.Error` untuk yang lain
++   entry .ContentBlock   blok konten: teks, gambar, audio, tautan sumber daya, atau sumber daya tersemat
+
+% 0 1 0 0d302fe6596c44601a1b3fdb0514d7fd
+
+@ 0 2 0 18fd9afa871543bb035cea7d04408be4
++ entry .agent   interpolator `agent"…"`: pesan `Agent`, dengan substitusi ditampilkan sebagai teks
++     Seperti `human"…"`, tetapi membuat sebuah `Discourse.Agent`: sisi asisten dari percakapan
++     sebuah prompt.
+
+@ 0 8 0 08738e51e5d74e34117b99d883844827
++       Tidak untuk digunakan langsung: objek ini ada agar makro-makro memiliki rumah yang stabil.
++   entry .prompt   makro di balik `human"…"` dan `agent"…"`
++       Menggabungkan bagian-bagian literal dengan tampilan `Showable` dari setiap substitusi dan
++       men-splice sebuah `Discourse.Human` atau sebuah `Discourse.Agent`.
++   entry .spec   makro di balik `Mcp.Specification.mcpSpecification`
++       Membaca metode `@tool`, `@resource`, dan `@prompt` dari sebuah tipe server (termasuk anotasi
++       pada metode yang di-override), menurunkan skemanya, dan men-splice sebuah
++       `Mcp.Specification` beserta daftar dan dispatch-nya.

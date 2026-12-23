@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 02d4ffeec48f4f99071a13d83c9dd265
++ Zgłaszany w czasie kompilacji przez makro `simd` z Phalanx, gdy elementy kolekcji pętli
++ są typu bez instrukcji wektorowych, nie są wszystkie jednego typu albo poddaje się je
++ operacji, której ich typ nie ma.

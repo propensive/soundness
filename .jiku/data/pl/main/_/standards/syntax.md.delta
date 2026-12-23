@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 7 0 0abbde18157828940eb9d60fe20a734b
++ Przy przeniesieniu konwencje w niczym się nie zmieniły; dokument uogólniono tak, by obowiązywał
++ każdy projekt, który go przyjmie, a nie konkretnie Soundness. Projekt ustala dwa parametry –
++ dokładny tekst nagłówka licencji (a więc jego długość w wierszach) oraz, opcjonalnie, nazwę
++ swojego zbiorczego pakietu reeksportów – a każda inna konwencja obowiązuje bez zmian. Oba są
++ przekazywane do narzędzia sprawdzającego jako opcje; zob.
++ [README Consequent](https://github.com/propensive/consequent#options).
+
+@ 0 6 0 0bc09a512bed20af14b9ea2016bc6939
++ column  Było
++ column  Jest
++ row  `SN-799`  `F1` – komentarz blokowy z nagłówkiem licencji
++ row  `SN-230`  `F4` – długość wiersza
++ row  `SN-302`  `L1` – reguły importów najwyższego poziomu
++ row  `SN-742`  `L4` – reeksporty zbiorcze
+
+@ 0 3 0 19f352427582abfd0617ee5f59f8674a
++ Wtyczka egzekwująca ten standard była w tym repozytorium biblioteką `lib/decorum`. Teraz jest
++ publikowana osobno jako `dev.propensive:flare-plugin` i stosowana przez
++ `flareToolchain` w `build.mill`.

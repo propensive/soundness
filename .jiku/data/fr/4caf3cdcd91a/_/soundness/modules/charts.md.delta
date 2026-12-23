@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 1 0 133a7332bf405bb1077e96ff42cc0b47
++ ### Jeu de données
+
+@ 0 1 0 0059bab829916ebe1d6db6fb2842a78d
++ Une `Dataset` est une suite nommée de points, chacun étant une abscisse associée à une
++ ordonnée :
+
+% 0 2 0 06c3f3b89a8ff3f307f88e87a39dbc90
+
+% 0 1 0 135008d7dadbff2505da0e0ecbcbfe6a
+
+% 0 1 0 04233d4d77c38f7c1d313850efe179f0
+
+% 0 1 0 1ca2e2cffe5c56a31faeeb46121a588e
+
+% 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
+
+@ 0 8 0 1bf54537a1e658c816c643125199388b
++ Disposer un graphe représente l'essentiel du coût de son dessin, et ce coût croît vite avec le
++ graphe. Un ajustement enregistre les arêtes du graphe pour lequel il a été disposé, dans `edges`,
++ et un graphe ayant les mêmes nœuds, chacun de même taille, et les mêmes arêtes est dessiné à
++ partir de l'ajustement sans être disposé de nouveau. Deux nœuds sont les mêmes selon le
++ `Discernible` du type de nœud. Un `Step` ci-dessus est aussi discerné par sa progression ; une
++ étape qui a progressé est donc un autre nœud, et son graphe est disposé de nouveau pour constater
++ que l'ajustement l'accueille encore. Lorsque le graphe est grand ou souvent révisé, gardez la
++ progression hors de ce qui discerne un nœud, et faites en sorte que `Progressive` la trouve
++ ailleurs : le graphe n'est alors disposé qu'une fois, quel que soit le nombre de fois où il est
++ dessiné.

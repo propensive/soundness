@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 02a7c5f9fa25983704588c0b6dfcfb06
++       is run at compiletime for a literal and at runtime for text, by the same `Rule.check`
+
+@ 0 1 0 0d8eadb1f7b78fd2127a33964134a91c
++       rule whose parameter is not a string literal type cannot be evaluated at compiletime:
+
+@ 0 1 0 04e2e6c9cb47cc0a150814785c1fe449
++       object as the trait's companion and call `check` on it, at compiletime for a literal
+
+@ 0 1 0 10c608ad7765a33514b725054b1f2d0b
++       runtime by `Name[plane](text)` and at compiletime, by the macro, for an `n"…"` literal.
+
+@ 0 1 0 007070a2196b82cb059da7d57a0aadd1
++       take their classes as `Name[CssClass]`s, which is how a misspelled class literal fails to

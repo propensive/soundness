@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`: durumlarına mükemmel bir karmayla ulaşılan bir `match`
++     Bir `match`'in durumlarını alır ve kod derlenirken bu durumların belirlediği sabit
++     değerlerin mükemmel karmasını bulur; böylece eşleştirilen değer, diğerleriyle sınanmadan,
++     uyabileceği tek duruma gider. Her durum kendi örüntüsünü, bağlamalarını ve koruma koşulunu
++     korur; ulaştığı duruma uymayan bir değer, son durum her şeyle eşleşiyorsa ona gider.
++     Değişmez değerler, `t"…"` metinleri ve numaralandırma durumları, tek başlarına ya da
++     demetlerin ve case class'ların içinde, sabit değerdir. Karmalanamayan durumlar bir derleme
++     hatasıdır; bir karmaya değmeyecek kadar az olan durumlar ise sırayla eşleştirilir. Her
++     değer üzerinde bir genişletme olduğundan, sözcüksel kapsamda bulunmayan `switch` adlı
++     diğer her genişletmeyi gizler; bu adı taşıyan bir üye ise ona tercih edilir.
+
+@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
++ entry .Solvable   bir tür için, onun hiçbir given'ı bulunamadığında ne yapılacağını söyler
+
+% 1 1 0 14155c96b9b96ecd04436186b90f1544
+
+@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
++       Bağlamsal değer olarak istenen ve çoğu kez yazarının bildiği bir nedenle orada olmayan
++       bir tür, bu konuda ne yapılacağını companion nesnesinde kendisi için bir `Solvable`
++       örneğiyle söyler:
+
+% 2 1 0 181324c5047b53960fe9075f213ceff9
+
+% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+
+% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+
+% 0 1 0 08ce4265beb106e305b5b63bf611754e
+
+% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+
+% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+
+% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+
+@ 0 12 0 17b42aa928f834031e0e8440a8a2d138
++       Örnek, türün kendisi için yapılan bir aramada hiçbir zaman aday değildir; bu yüzden neyin
++       çözümlendiği konusunda hiçbir şeyi değiştirmez. Onu yalnızca başarısız olmuş bir aramayı
++       açıklayan şey okur: Frontier'ın hepsini yakalayan given'ı `explainMissingContext`, arananın
++       ve adaylarının karşılanmamış bıraktığı her gereksinimin `Solvable`'ını arar ve iletisine
++       o metinle başlar. Bir `@implicitNotFound` iletisinin aksine metin kurulabilir: değeri
++       bulunmayan kod derlenirken given'dan okunur ve onu hesaplamak için hiçbir şey çalıştırılmaz;
++       bu yüzden given `transparent inline` olmalı, metni de inline edildikten sonra bir sabit
++       olmalıdır. Bu, açıkça yazılmış, sabitlerden ve `.name`'den bir araya getirilmiş
++       ya da bir makronun hesapladığı bir metindir.
++   entry .apply   `Solvable[self](text)`: açıklaması bir metin olan bir örnek
++   entry .name   `Solvable.name[subject]`: bir türün yazılacağı biçimdeki adı, bir sabit olarak
++       Hakkında olduğu türü, örneğin given'ın bir tür parametresini adlandıran bir metin için:
+
+% 0 1 0 0efb9ed80a2d61420b192e1fe4e41997
+
+@ 0 3 0 1117b3516a03ffc61914418ad85bc410
++   entry .named   `.name` arkasındaki makro
++   entry #Self   örneğin yokluğunu açıkladığı tür
++   entry #text   yokluk konusunda ne yapılacağı
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   bir türün hangi örüntülerinin bir `switch`'in karmalayabileceği sabit değerler olduğunu söyler
++     `T is Switchable` örneğine, `switch` makrosu genişlerken, durumlardaki `T` türünden her konum
++     için başvurulur: `constant` bir örüntünün ağacını okur ve örüntü bir sabit değerse belirlediği
++     sözcüğü verir; `word` aynı sözcüğü çalışma anındaki bir değerden hesaplayan kodu verir; `cost`
++     ise böyle bir sabit değerin tek bir sınamasının bir `match`'e neye mal olduğunu söyler; burada
++     iki tamsayıyı karşılaştırmanın maliyeti birdir. İki sözcük eşit değerler için aynı olmalıdır.
++     Bir örnek derleyici tarafından yüklenip çalıştırılır; bu yüzden türü üzerinde `switch` kullanan
++     koddan önce derlenmiş bir nesne olmalıdır. Companion nesnesinde tamsayı türlerinin, `Char`,
++     `Boolean`, `String` ve numaralandırmaların örnekleri bulunur; `Text`'in kendi örneği vardır.
+
+@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
++ entry .tailrec   yeniden dışa aktarılmış `scala.annotation.tailrec`
++ entry .targetName   yeniden dışa aktarılmış `scala.annotation.targetName`
++ entry .StaticAnnotation   yeniden dışa aktarılmış `scala.annotation.StaticAnnotation`: kullanıcı ek açıklamasının tabanı
++ entry .missingContext   yeniden adlandırılmış `scala.annotation.implicitNotFound`: eksik bir given için ileti
++     Bir tür sınıfı ya da bir given'ın türü üzerindeki `@missingContext("…")`, hiçbir örnek bulunamadığında
++     bildirilen hatayı belirler.
++ entry .uncheckedVariance   yeniden dışa aktarılmış `scala.annotation.unchecked.uncheckedVariance`
++ entry .uncheckedCaptures   yeniden dışa aktarılmış `scala.annotation.unchecked.uncheckedCaptures`
++ entry .uncheckedStable   yeniden dışa aktarılmış `scala.annotation.unchecked.uncheckedStable`

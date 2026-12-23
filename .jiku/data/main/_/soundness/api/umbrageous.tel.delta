@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0c069aac1244c3f207b977142a2ded46
++     _Umbrageous_ relocates ("shades") packages at compiletime. Given a mapping from a package
+
+@ 0 1 0 1d47d1c055d37aa9002ce6b6319d866e
++     classes are exported to the `soundness` umbrella, though no program needs them at runtime.

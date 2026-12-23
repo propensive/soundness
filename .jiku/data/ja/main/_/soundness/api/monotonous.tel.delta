@@ -1,0 +1,64 @@
+jiku 2 language
+
+@ 0 3 0 061f4b5db43f26620f8bb2e80f35d5ad
++     このライブラリは単一のソースセット `monotonous.core` であり、JVM、Scala.js、
++     Scala Native 向けにコンパイルされる。すべては `soundness` アンブレラにエクスポートされ、
++     その `alphabets` と `performanceTuning` のパッケージはアンブレラ自身のものと併合される。
+
+@ 0 30 0 1da90595bf59183f1a8609fd600f995c
++   entry .serialization     段階としてアルファベットを通じてバイトをストリームし、テキストを得る
++       `via(alphabet)` で `Stream[Data] over Credit` を `Stream[Text] over Credit` に直列化できるようにする `Ductile` の given である。
++       要求は基数の正確な算術によって変換されるので、下流からの 16 進数 1024 文字の要求は、上流に 512 バイトを求める。アルファベットにパディングがあれば、ストリームの終わりに書かれる。
++   entry .deserialization   段階としてアルファベットを通じてテキストをストリームし、バイトを得る
++       `via(alphabet)` で `Stream[Text] over Credit` を `Stream[Data] over Credit` に逆直列化できるようにする `Ductile` の given である。
++       アルファベットにない文字に対して発生させる `Tactic[Serialization.Error]` が必要であり、インスタンスはその戦術をキャプチャする。
++       チャンクの間で分割されたグループとパディングは持ち越される。
++   entry .apply        `Alphabet("…", padding)`：文字列リテラルから作るアルファベット。そのサイズと文字はコンパイル時に検査される
++       三つ目の引数は `#tolerance` を与える。エンコーディングは期待される型から取られるか、`Alphabet[Hex]("…", false)` のように書かれる。
++   entry #chars        値の順に並べたエンコーディングの文字。パディングの文字があればその後に続く
++   entry #bits         各文字が運ぶビット数。エンコーディングから決まり、`Hex` では 4、`Base64` では 6
++   entry #padding      出力を `#chars` の最後の文字でグループ全体までパディングするかどうか
++   entry #tolerance    逆直列化の際に受け入れる追加の文字。それぞれが表す値に写される
++       厳格なアルファベットでは空である。
++       許容的なアルファベットでは、通常は大文字小文字の他方の厳格なアルファベットの逆写像であり、`hexUpperCase` のものは `hexStrictLowerCase.inverse` である。
++   entry #apply        0 から数えた値に対する文字
++   entry #invert       文字の値、または与えられた位置での `Serialization.Error`
++       `alphabet.invert(position, char)` は文字を `#inversions` で引く。値のない文字は `Serialization.Error(position, char)` を発生させるので、`Tactic[Serialization.Error]` が必要である。
++   entry #inverse      アルファベットが受け入れるすべての文字を、その値に写したもの
++       アルファベット自身の文字（パディングの文字があれば、最後の値の次の値として）とその `#tolerance` を一つの `Map` にしたもの。
++   entry #inversions   文字コードでインデックスを付けた密な表としての `#inverse`。値がなければ `-1`
++       逆直列化が文字ごとに `Map` ではなく配列を読むように、一度だけ遅延して計算される。
+
+@ 0 32 0 1dd4a0833c594f5811ba2668c198589a
++   entry .binaryStandard               2 進数：`0` と `1`
++   entry .quaternaryStandard           4 進数：`0123`
++   entry .quaternaryDnaNucleotide      DNA のヌクレオチドとしての 4 進数：`ATCG`
++   entry .octalStandard                8 進数：数字 `0` から `7`。パディングなし
++   entry .hexStrictUpperCase           大文字の 16 進数。大文字だけを読む
++   entry .hexStrictLowerCase           小文字の 16 進数。小文字だけを読む
++   entry .hexUpperCase                 大文字の 16 進数。どちらの大文字小文字も読む
++   entry .hexLowerCase                 小文字の 16 進数。どちらの大文字小文字も読む
++   entry .hexBioctal                   数字 `01234567` と文字 `cjzwfsbv` を使う「bioctal」16 進数
++   entry .base32StrictUpperCase        大文字の RFC 4648 Base32。パディングあり、大文字だけを読む
++   entry .base32StrictLowerCase        小文字の RFC 4648 Base32。パディングあり、小文字だけを読む
++   entry .base32UpperCase              大文字の RFC 4648 Base32。パディングあり、どちらの大文字小文字も読む
++   entry .base32LowerCase              小文字の RFC 4648 Base32。パディングあり、どちらの大文字小文字も読む
++   entry .base32ExtendedHexUpperCase   大文字の RFC 4648「base32hex」（`0`–`9`、`A`–`V`）。パディングあり
++       大文字で書き、大文字と小文字のどちらも読む。
++   entry .base32ExtendedHexLowerCase   小文字の RFC 4648「base32hex」（`0`–`9`、`a`–`v`）。パディングあり
++       小文字で書き、大文字と小文字のどちらも読む。
++   entry .base32ZBase32                人間向けの並びである z-base-32。パディングあり
++   entry .base32ZBase32Unpadded        z-base-32。パディングなし
++   entry .base32Geohash                Geohash のアルファベット。パディングなし
++   entry .base32WordSafe               単語を綴ることを避ける word-safe のアルファベット。パディングなし
++   entry .base32Crockford              Crockford の Base32。パディングなし、`O` を `0` として、`I` と `L` を `1` として読み、どちらの大文字小文字も読む
++   entry .base64Standard               `+` と `/` を使い、`=` でパディングする RFC 4648 Base64
++   entry .base64Unpadded               `+` と `/` を使う、パディングなしの RFC 4648 Base64
++   entry .base64Url                    `-` と `_` を使う、パディングなしの URL およびファイル名セーフな Base64
++   entry .base64Xml                    `+` と `-` を使い、`.` でパディングする、XML の名前のための Base64
++   entry .base64Imap                   `+` と `,` を使う、パディングなしの IMAP のメールボックス名の修正 Base64
++   entry .base64Yui                    `.` と `_` を使う、パディングなしの YUI ライブラリの Base64
++   entry .base64Radix64                OpenPGP の Radix-64。標準のアルファベットで、`=` でパディングする
++   entry .base64Bcrypt                 `.` と `/` を先頭に置く、パディングなしの bcrypt の Base64
++   entry .base64Sasl                   `+` と `,` を使う、パディングなしの SASL の Base64
++   entry .base64Uuencoding             バッククォート、続いて `!` から `_` までの uuencoding の文字。パディングなし

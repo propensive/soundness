@@ -1,0 +1,29 @@
+jiku 2 language
+
+% 0 1 0 0cefd274ecb3ea661eff39d52a54ed59
+
+@ 0 2 0 08644b7a0f53748d01b9145309d5dabc
++ Другая сторона ответила на запрос ответом JSON-RPC с ошибкой. Ошибка несёт код и сообщение
++ ответа.
+
+@ 0 1 0 1519577e657135e70b4869f1474af1d8
++ **Пример.** `↯/s.112.7.2 the JSON-RPC operation failed because the peer answered the request with an error`
+
+@ 0 1 0 0a84355f90aa9e431c2ce6f6759195e3
++ **Решение.** Прочитайте код и сообщение, которые прислала другая сторона.
+
+% 0 1 0 1ed1a6dbc0bb7188170a5e1495a6b84c
+
+@ 0 1 0 09e6e22a7335f759075b9b4555d3446b
++ Ожидание ответа закончилось, а другая сторона так и не ответила на запрос.
+
+@ 0 1 0 13e598aa5af769e40b300d40e6766461
++ **Пример.** `↯/s.112.7.3 the JSON-RPC operation failed because the request was never answered`
+
+@ 0 1 0 04c1be236429ef661c55f8f419b7373e
++ **Решение.** Проверьте, что другая сторона всё ещё работает, и отправьте запрос снова.
+
+@ 0 3 0 1a7aafc08b07c8f7010aa19d253b3d2e
++ - Исходный код: `lib/obligatory/src/json/obligatory.JsonRpc.scala`
++ - `↯/s.112.8` — общая ошибка RPC
++ - `SN-728` — отсутствие `Tactic[JsonRpcError]` во время компиляции

@@ -18,7 +18,7 @@ frame
 frame
   label Each in a task of its own
   highlight async  starts at once, on its own thread
-  line 6
+    line 6
   code
       import threads.virtualThreads, probates.cancelProbate, strategies.throwUnsafely
 

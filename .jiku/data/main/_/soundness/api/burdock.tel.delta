@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 13cbbba7a1a309d109328a7dd18e56e3
++     - **at compiletime**, `externalize` wraps the application's entry point; its macro hashes
+
+@ 0 1 0 004e91069623b1d419c56373b07aa3e8
++       Not for direct use: the compiletime half of Burdock, written against the JDK alone since

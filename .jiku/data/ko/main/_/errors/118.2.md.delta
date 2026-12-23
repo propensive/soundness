@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 5 0 0654ca3052e1b7f202e71319e1b5201c
++ row  `↯/s.118.2.1`  `PointerNotFound`  `↯/s.118.2.1 the pointer does not resolve to a compound`
++ row  `↯/s.118.2.2`  `AtomIndexOutOfRange`  `↯/s.118.2.2 the atom index is out of range for the target compound`
++ row  `↯/s.118.2.3`  `TabulationOverflow`  `↯/s.118.2.3 the flag is already set on the target compound`
++ row  `↯/s.118.2.4`  `TabulationOverflow`  `↯/s.118.2.4 the tabulation has insufficient column capacity for the row`
++ row  `↯/s.118.2.5`  `WriteUnsupported`  `↯/s.118.2.5 the source of the document does not support writing`
+
+@ 0 1 0 143fe2add9a57cf60727f6c30a8706c1
++ - 소스: `lib/stratiform/src/core/stratiform.TelMutation.scala`

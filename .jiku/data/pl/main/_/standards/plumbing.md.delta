@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 9 0 1e166b07c82aec1c025eb0f37427d165
++ column  Pisane ręcznie
++ column  Zamiast tego użyć
++ row  `x.toString.tt`, funkcja pomocnicza `render(x): Text` lub `name(x): Text`  `x.show` (`Showable`) albo `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  `.tt` w miejscu wywołania
++ row  `text.s.replace(…).nn.tt`, każdy pełny obieg `.s … .tt`  operacja na `Text` z gossamer albo dodanie takiej operacji
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]` albo `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` z `Codepage` w zasięgu
++ row  ręcznie napisane `toList`/`toMap` na kontenerze  instancja `Convertible`, a potem `.to[List]`/`.to[Map]`
++ row  `match` odwzorowujący każdy konstruktor jednego wyliczenia na konstruktor innego  `Enumerable`/`Extractable` albo metoda typu źródłowego
+
+@ 0 4 0 0ecccc65bc2502cc0ca15b334c25eb61
++ Model jest niedeterministyczny. Spis to ranking, z którego się pracuje, a nie liczba, której
++ trzeba bronić; wartości logiczne są zapisywane, aby zaskakujący wynik można było sprawdzić
++ względem kodu, a ocena jest przechowywana według skrótu definicji, więc ponowne uruchomienie
++ pyta model tylko o definicje, które się zmieniły – albo raz o wszystkie, po zmianie rubryki.

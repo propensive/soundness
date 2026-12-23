@@ -50,7 +50,7 @@ detail
     `request.body()` resumes where the first left off rather than replaying, so a handler
     which needs a body twice calls `request.body().memoize` once.
 
-    The three components:
+    The two components:
 
     - `scintillate.server` (JVM) — `SocketServer`, `Httpd`, `Reactor`, `RequestServable`,
       `Http2Session`, the response wrappers `Redirect`, `NotFound`, `NoCache` and
@@ -60,7 +60,7 @@ detail
     - `scintillate.servlet` (JVM) — `JavaServlet` and the `@servlet` annotation, for a
       servlet container.
 
-    Everything is exported to the `soundness` umbrella except the request-body `as`
+    Everything is exported to the `soundness` umbrella except `Http2Session`, `Http2Serve` and the `as`
     extension, which clashes with distillate's `as` and is reached as `scintillate.as`. The
     choice packages are mirrored in the umbrella (`soundness.frontends`,
     `soundness.httpServers`, `soundness.webserverErrorPages`); their givens are imported by

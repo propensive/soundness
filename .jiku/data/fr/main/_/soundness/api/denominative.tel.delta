@@ -1,57 +1,8 @@
 jiku 2 language
 
-@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
-+     Cette reconnaissance est la troisième idée. Une opération est *dysasymptotique* lorsque son coût croît
-+     avec des données extérieures à son sujet : `size` est gratuit sur une `Sequence` mais est un parcours sur
-+     une `List`, `last` sur une `List` parcourt jusqu'à sa fin, `at` sur une `List` parcourt depuis sa tête,
-+     et `size` sur une `Chain` force tout le flux et peut ne jamais terminer. De telles instances prennent un
-+     simple type marqueur en position `using` — `Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`,
-+     `UnboundedSize`, `LinearScan` — et un fichier y consent en important *par son nom* le given correspondant
-+     du package `dysasymptotics` (`import dysasymptotics.linearSize` ; un import joker n'amène pas les givens
-+     dans la portée), idéalement dans le bloc qui accepte le coût, avec un commentaire disant pourquoi il est
-+     acceptable. Chaque reconnaissance se retrouve avec grep, et `nil` n'est jamais soumis à cette barrière.
-+     Un `.stdlib.length` qui contourne la barrière masque le coût ; ouvrez plutôt la barrière.
+% 0 1 0 10211531a32a3af31a173c2d40d4afeb
 
-% 0 1 0 132eba1d1d0303f105891c4544b44726
-
-@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
-+       Des instances existent pour `Sequence` et l'`IndexedSeq` de la bibliothèque standard, sans
-+       barrière ; pour `List` moyennant `dysasymptotics.linearAccess`, puisqu'elle reconstruit le
-+       préfixe ; et pour le tableau gelé, `Map` et `Ledger` moyennant `dysasymptotics.linearEdit`,
-+       puisque chaque modification copie la collection entière.
-
-@ 0 1 0 05fe287d04c507260565408c425466a9
-+   entry .sequence
-+     info
-+         une `Sequence` dont une position est remplacée ; inchangée si l'ordinal est hors limites
-
-@ 0 1 0 18ca98a1ec7f4bd419a2a52b676f7017
-+   entry .frozenArray   un nouveau tableau gelé dont une position est remplacée ; exige `dysasymptotics.linearEdit`
-
-@ 0 2 0 00b7f4e237d1d8e0025ad7ffbc1aad1e
-+   entry .map   une `Map` avec une clé associée à une valeur, ajoutée si absente ; exige `dysasymptotics.linearEdit`
-+   entry .ledger   un `Ledger` avec une clé associée à une valeur, une nouvelle clé en dernier ; exige `dysasymptotics.linearEdit`
-
-@ 0 8 0 1b738a9a66977b3810eb808956aee254
-+   detail
-+       L'inverse de `define`, derrière le `xs.omit(index)` de rudiments. C'est une classe de types à part
-+       entière parce que les formes chaînées et séquentielles ne peuvent l'offrir honnêtement : supprimer
-+       une position décale chaque index ultérieur ; `List` et `Sequence` n'ont donc pas d'instance, et
-+       `omit` ne compile pas sur elles. Le tableau gelé fait exception, puisque chaque modification le
-+       copie de toute façon en entier ; supprimer une case coûte donc ce que coûte `define` ; il est
-+       soumis à la même barrière `dysasymptotics.linearEdit`, comme le sont les instances de `Map` et de
-+       `Ledger`. Un ordinal hors limites, ou une clé absente, renvoie la valeur inchangée.
-
-@ 0 3 0 1e0d6eb08ed54f8a0fe6fe9729ff5e87
-+   entry .frozenArray   un nouveau tableau gelé plus court d'une case ; exige `dysasymptotics.linearEdit` et un `ClassTag`
-+   entry .map   une `Map` sans une clé ; exige `dysasymptotics.linearEdit`
-+   entry .ledger   un `Ledger` sans une clé, l'ordre restant étant conservé ; exige `dysasymptotics.linearEdit`
-
-@ 0 3 0 0b6c107c7afb450210658f5f1e098024
-+       Instances : `Sequence` (O(1) amorti), `Text` et l'`IndexedSeq` de la bibliothèque standard,
-+       sans barrière ; `List` et le tableau gelé moyennant `dysasymptotics.linearEdit`, puisque
-+       chacun copie toute sa structure ; et `Chain` moyennant `dysasymptotics.unboundedSize`.
-
-@ 0 2 0 11b5776334dc4b7409fab6ea70f50302
-+   entry .list   une `List` sans son dernier élément, en copiant sa structure ; exige `dysasymptotics.linearEdit`
-+   entry .frozenArray   un nouveau tableau gelé plus court d'une case ; exige `dysasymptotics.linearEdit` et un `ClassTag`
+@ 0 2 0 1ce8e46ceca6d6db11a5ebf1189732c6
++     detail
++         Un index littéral dans un tableau `Sized` est vérifié à la compilation et n'atteint jamais
++         cette instance ; un ordinal variable reste une lecture `Optional` avec contrôle de bornes.

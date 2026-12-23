@@ -1,31 +1,10 @@
 jiku 2 language
 
-@ 0 9 0 051349002b84dfc208aeac58bbba68a3
-+         Hata `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Bu, kodun
-+         kendisinin değil, aşamalanan kodun etrafındaki sıralama ve dağıtımın başarısızlığıdır;
-+         derlenmeyen aşamalanmış bir blok bunun yerine `Compiler.Error` bildirir. Neden,
-+         `Rig.Error.Reason` durumlarından biridir. Daha fazlasını bilen bir düzenek bunu `detail`
-+         olarak verir; bu, nedenin ardından gelen isteğe bağlı bir `Message` değeridir: bir sürecin
-+         neden başlatılamadığı ya da başarısız olmadan önce ne yazdığı.
-+     entry #reason   uzak işlemin neden başarısız olduğu
-+     entry .Reason   uzak bir işlemin neden başarısız olduğu: serileştirme, seri durumdan çıkarma, aşamalama ya da çağırma
-+         Her biri hata kodunu tamamlayan bir numara taşıyan bir enum:
+@ 0 3 0 15d2e0db05eec7600bad1beb757cf4de
++     `deleteOnShutdown` dışındaki her şey `soundness` şemsiye modülüne dışa aktarılır ve `embeddings` seçim paketi
++     şemsiye modülün kendi paketiyle birleşir. `apoplexy.Executor` bilerek dışa aktarılmaz, çünkü orada
++     `superlunary.Executor` ile çakışırdı; şemsiye modüldeki `Executor` bu olandır.
 
-@ 0 7 0 05087e23c4db8e0807373f54996ebbe2
-+ entry .Jvm   gönderilen kodu yeni bir JVM alt sürecinde çalıştıran düzenek
-+     `Target` türü bir `LocalClasspath` olan ve değerleri JSON metni olarak geçen bir `Rig`:
-+     aşamalanan sınıflar geçici bir dizine derlenir ve her gönderim, kodlanmış girdiyi her boyutta
-+     olabilen geçici bir dosyada vererek `java -classpath … superlunary.Executor` başlatır ve
-+     kodlanmış sonucu standart çıktısından okur. Çağrı başına bir JVM'nin başlatma süresi pahasına
-+     tam yalıtım sağlar. Başarısız olan bir alt süreç, `Invocation` nedeniyle bir `Rig.Error`
-+     bildirir.
+% 0 1 0 1697ea80e34d0e1d1df2f31c0b891c1e
 
-@ 0 9 0 1bb3d213de90f509069a69abb378ddb2
-+       `superlunary.jvm` içindedir; doğrudan kullanım için değildir. `main`, derlenmiş
-+       `Generated$Code$From$Quoted` sınıfını yükler, onu ilk argümanına uygular ve sonucu yazdırır;
-+       diğer tüm standart çıktı bastırılır, böylece üst sürece yalnızca sonuç ulaşır. İlk argüman
-+       `--input-file` (`Executor.InputFile`) olduğunda girdi, ikinci argümanın adını verdiği dosyanın
-+       UTF-8 içeriğidir: bir komut satırı büyük bir girdiyi taşıyamaz. `soundness` şemsiye
-+       modülündeki `Executor` budur; çakışmayı önlemek için `apoplexy.Executor` dışa aktarılmaz.
-+   entry .run   aşamalanan kodu kodlanmış bir girdiye uygular ve kodlanmış çıktıyı döndürür
-+   entry .main   aşamalanan kodu ilk argüman üzerinde çalıştırır ve yalnızca sonucunu yazdırır
+% 0 1 0 003c4c0191d5769301ac72d22fa8f1e0

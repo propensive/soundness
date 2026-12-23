@@ -37,5 +37,5 @@ Out.println(port(t"8080").inspect)
 Out.println(port(t"eighty").inspect)
 ```
 
-[Errors](../../soundness/modules/errors.md) describes how a failure in a task is handled, and
+[Errors](../../soundness/modules/errors.md) describes how a failure is handled, and
 [error handling](../../philosophy/error-handling.md) why it is in the type.

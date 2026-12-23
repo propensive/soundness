@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1991869ed420ff1d1ed7f94457002c07
++ La misma maquinaria funciona a la inversa. Una instancia de `Extrapolable` permite que un literal
++ interpolado sirva de patrón en un `match`, descomponiendo un valor y ligando sus sustituciones. Así
++ funcionan los patrones de [`j"…"`](json.md#matching-json) y de [`h"…"`](html.md). Una sola
++ definición proporciona tanto la construcción como la coincidencia.

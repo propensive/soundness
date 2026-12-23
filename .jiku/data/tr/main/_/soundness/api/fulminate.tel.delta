@@ -1,26 +1,51 @@
 jiku 2 language
 
-@ 0 11 0 018a5680e45f939d1349dd19e337c6d0
-+   entry #fullClass   hata sınıfının tam nitelikli adı, bölümleri olarak
-+   entry #className   hata sınıfının yalın adı
-+   entry #component   sınıf adının ilk bölümü: onu tanımlayan kütüphane
-+       Sınıfın tam nitelikli adının ilk bölümü; bir Soundness hatası için bu, üst düzey pakettir.
-+       Bir yığın izi, hatanın nereden geldiğini söylemek için onu hatanın sınıfıyla birlikte
-+       adlandırır; hiçbir iletinin önüne eklenmez.
-+   entry #errorCode   metin olarak kod, `↯/s.25.1` ya da `↯/s.25.1.2`; numarasız bir hata için boş
-+   entry #colourCode   ANSI renkleriyle `↯/s.25.1.2` olarak kod; numarasız bir hata için boş
-+   entry #labelled   kodu önek olarak eklenmiş ileti: `↯/s.25.1.2 message`
-+       Hatanın numarası yoksa yalnızca ileti. Bir hata derleme hatasına dönüştüğünde
-+       `Tactic.Halt`'in bildirdiği budur.
+@ 0 1 0 10a88415255d4d4a1a74cff857396446
++       label Katalog için bir numarayla
 
-@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
-+     Elinde bir `Error` bulunan makro, onu bir `Error` alan aşırı yüklemeler aracılığıyla bildirir
-+     ve kodu iletiye kendisi yazmaz: `halt(error)` ve `halt(error, position)` hatanın kodunu ve
-+     iletisini bildirir; `halt(error, message)` ve `halt(error, message, position)` ise, hatasının
-+     yerini konumun işaretlediği bir değişmez için, kodunu başka bir iletinin önünde bildirir. Kod
-+     bir kez yazılır, ileti renkliyse renkli olarak; kodu olmayan bir hata için ise hiç yazılmaz.
+@ 0 4 0 13f8b4b1361a3d531c9bb1317b93431d
++     Makrolar için `halt` ve `warn`, bir `Message`'ı önekinde aynı bolt kodu bulunan bir
++     derleme zamanı tanılaması olarak bildirir; yabancı bir `Throwable` ise `Hazard` olması için `Error.Unchecked`
++     olarak sarmalanır. Bir hatanın nasıl *bildirileceği* ve *işleneceği* — `raises`, `Tactic`, `safely`,
++     `recover`… — bu kütüphanenin üzerine kurulan `contingency`'nin konusudur.
 
-@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
+@ 0 5 0 136cc4a3d067345e085aaccb405da295
++       Bir hata, `Error`'u genişleten ve kendisini açıklayan değerleri alan olarak taşıyan bir case class'tır;
++       iletisi bu aynı alanlardan `m"…"` ile yazılır, böylece ileti değerin içinde bulunmadığı
++       bir durumu asla tarif edemez. Birincil kurucu
++       `Error(module, number, variant)(message, cause)(using Diagnostics)`'tir; iki kısa biçimi vardır:
++       `Error(module, number, variant)(message)` ve numarası olmayan `Error(message, cause = null)`.
+
+@ 0 11 0 0be1334257970eeb04e7209c43edeb72
++       Bir hata, bolt kodunu oluşturan üç numarayla tanımlanır. `module`, hatanın bulunduğu
++       kütüphanenin numarasıdır; `doc/errors` içindeki `bolt.tel` bu numarayı kaydeder;
++       `number`, hatanın o kütüphane içindeki kendi numarasıdır; hata türü yazıldığında boştaki
++       bir sonraki numaradır ve asla yeniden kullanılmaz (emekliye ayrılan bir numara, işaretlenmiş olarak kayıtta kalır);
++       `variant` ise hatanın nedeninin numarasıdır — `Reason` case'inin `number`'ı; bu enum
++       `Clarification`'ı genişletir — ya da hatanın nedeni yoksa 0'dır. Hata,
++       nedeni ve olağan çareleriyle birlikte `doc/errors/<module>.<number>.md` adresinde belgelenir;
++       böylece bir kullanıcının raporundaki `↯/s.25.1` tahmin edilmek yerine aranıp bulunabilir.
++       `Error(message)` olarak yazılan bir hatada `module = 0`'dır: kodu yoktur ve `getMessage` yalnızca
++       iletisidir. Kod, `↯/s.25.1.2` biçimindedir ve `#labelled`'ın, `getMessage`'ın ve
++       derleme zamanındaki bir `halt` iletisinin başında yer alır.
+
+@ 0 7 0 0e7e8b44ca1d9d0b0f7cbabf5e7fd79f
++     Bir çift ters tırnak arasındaki metin gömülü bir parça olur — kendi başına bir ileti,
++     kendisi de ikameler içerebilir — böylece düzyazıdaki bir tanımlayıcı ya da literal bir parça
++     çevresindeki sözcüklerden ayırt edilebilir ve terminalde italik, Markdown'da
++     kod olarak işlenir. Eşi olmayan bir ters tırnak derleme hatasıdır: _the m""
++     interpolator has an unmatched backtick_. `\n`, `\r`, `\t`, `\f`, `\b`,
++     `\e`, `\\`, `\"`, `\'` ve `\uXXXX` kaçışları derleme zamanında çözülür, diğer her kaçış
++     derleme hatasıdır. Üç tırnaklı bir `m"""…"""` satırlara yayılabilir; `Message#text` onları açar.
+
+@ 0 2 0 023136a661e167f214cb645da5332b2d
 +     `contingency`'den gelen `Tactic.Halt`, bildirilen bir `Error`'u onun `halt`'ına dönüştürür;
 +     böylece çalışma zamanında hata bildiren bir ayrıştırıcı, aynı hatayı derleme zamanında
 +     bildirir.
+
+@ 0 5 0 0f0fcac50c4a095b10447be00372a794
++ entry .warn   bir makrodan derleme uyarısı bildirir
++     `Quotes` kapsamdayken makro gerçekleştirimleri için. `halt`'ın `Error` almayan aşırı
++     yüklemeleri — `warn(message)`, `warn(message, position)`, `warn(module, number, message)` ve
++     `warn(module, number, reason, message)`, son ikisi ayrıca bir `position` ile —
++     `report.errorAndAbort` yerine `report.warning` ile; böylece genişletme sürer.

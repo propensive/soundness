@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1c06e6b4acb26413151fdab8c8e97c08
++ once, instead of generating them again at each use, which would slow compilation. The results
+
+@ 0 1 0 0bfc05f9a0d95da816d75f7a35b28f5e
++ `read[Person in Protobuf]` or an `in[Data over Protobuf]` on a type with no direct codec is a

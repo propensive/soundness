@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 2 0 0 1a1e312af36ff67e16e41da70bd5adf2
++ ### `↯/s.112.7.2` — `Failed`
++
++ The peer answered a request with a JSON-RPC error response. The error carries the response's
++ code and message.
++
++ **Example.** `↯/s.112.7.2 the JSON-RPC operation failed because the peer answered the request with an error`
++
++ **Resolution.** Read the code and message the peer sent.
++
++ ### `↯/s.112.7.3` — `Abandoned`
++
++ The wait for a response ended without the peer having answered the request.
++
++ **Example.** `↯/s.112.7.3 the JSON-RPC operation failed because the request was never answered`
++
++ **Resolution.** Check that the peer is still running, and send the request again.
++
+
+@ 0 1 0 1dfb09ba4fdd2a21083cf6c1c575873d
++ - `SN-728` — missing `Tactic[JsonRpcError]` at compiletime

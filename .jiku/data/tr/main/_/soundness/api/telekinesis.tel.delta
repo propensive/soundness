@@ -1,194 +1,121 @@
 jiku 2 language
 
-@ 0 7 0 1075093aab50142f0d59b4d5e00240b3
-+     - `telekinesis.http2` — HTTP/2 katmanı (yalnızca JVM): `Connection`,
-+       `Stream`, `Frame`, `Event` ve `Error` ile birlikte `Http2`, `Hpack` ve `Hpack.Huffman` kodekleri, `Http2.FrameReader`
-+       ve `PseudoHeaders`, `Http.Session` gerçekleştirimleri ve bir URL üzerinde oturum açan
-+       `httpUrlSessional` given'ı (`url.session: session ?=> …`). Her birinin kendi
-+       sayfası vardır.
-+     - `telekinesis.wasi` — `httpBackends.wasiHttp`, bir Wasm bileşeni için `wasi:http` üzerinde bir arka uç,
-+       bir bileşenden sunum yapmak için `WasiHttpServer` ve `wasiApis.wasiHttpApi`.
+@ 0 2 0 1c3cc9276d996dee1acf94620d59bc39
++     `FlowWindow` ve `WasiHttpServer` dışındaki her şey `soundness` şemsiye modülüne dışa aktarılır; seçim
++     paketleri orada şemsiye modülün kendi paketleriyle birleşir.
 
-@ 0 16 0 009d0d52896b71561b0967029670aae5
-+         ve `ServerError` (5xx). `Http.Status#category` bir durumun sınıfını verir; bu,
-+         `Receivable`'ın bir gövdeyi okumadan önce denetlediği ve `Http.Client`'ın bir yanıtı
-+         hangi düzeyde günlüğe yazacağını belirleyen şeydir.
-+     entry #code   sayısal kod, `200`
-+     entry #description   gerekçe ifadesi, `OK`
-+     entry #category   durumun ilk basamağından belirlenen `Http.Status.Category` değeri
-+     entry #apply   `Http.Ok(headers, body)`: bu durumla bir yanıt
-+         Verilen başlıklar ve `Http.Body` ile `1.1` sürümünde bir yanıt; sonuç,
-+         gövdenin yakaladığı her şeyi tutar.
-+   entry .Category   `Http` içine dışa aktarılan `Http.Status.Category`
-+       `Http.Status`'un üyelerinin dışa aktarımı sayesinde `Http.Category` olarak erişilen,
-+       `Http.Status.Category` ile aynı enum.
-+   entry .emptyBody   yeni ve zaten boş bir istek gövdesi akışı
-+       `Http.emptyBody()`, içinde hiçbir şey olmayan `Stream[Data] over Credit`'tir; her çağrıda
-+       yeniden kurulur, böylece onu döndüren bir istek gövdesi `Stream.Source`'i, `Stream.Source` sözleşmesinin
-+       gerektirdiği gibi (bir yönlendirme ya da günlükleme için) yeniden somutlaştırılabilir.
+% 0 1 0 07bbfde28e7ded00102ba98045f55b8d
 
-% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+@ 0 3 0 1ab0e6f7e9e5678c061dffea6eb6f89e
++           Hata `↯/s.103.2`: _could not parse HTTP request because `reason`_; `.parse` ve
++           `.parseHead` tarafından bildirilir. `↯/s.103.2.1` ile `↯/s.103.2.5` arasında numaralanan
++           nedenler `Reason` altında listelenmiştir.
++       entry .Reason   isteğin neden ayrıştırılamadığı
 
-@ 0 6 0 1c46e51132c073421d04abbd520d85b3
-+         Üç durumlu bir enum. `Flowing(source: Stream.Source[Data]^)`, bir `Stream.Source` tarafından istek üzerine
-+         üretilen bir gövdedir; bu kaynak her istendiğinde yeni bir akış üretebilir (bir istek gövdesi
-+         bir yönlendirmeden sonra birden fazla kez gönderilebilir) ya da canlı bir bağlantıdan okunan
-+         bir yanıt için, son okuyucunun kaldığı yerden devam eden tek bir akışı yeniden ödünç verebilir.
-+         `Fixed(data)` baytları zaten elde olan bir gövdedir, `Empty`'nin ise hiç baytı yoktur. Bir
-+         `Fixed` ya da `Empty` gövde saftır; `Flowing` bir gövde ise kaynağının yakaladığını tutar.
+@ 0 5 0 0ef475bbc01beccf0b83ea89179c9498
++           Hata `↯/s.103.1`: _could not parse HTTP response because `reason`_; `.parse` ve
++           `.parseHead` tarafından bildirilir. Nedenler `Expectation(expected, found)` (`↯/s.103.1.1`, _`found` was
++           found when `expected` was expected_: baytlar `HTTP/` ile başlamadı ya da bir satır
++           CRLF ile bitmedi) ve `Status(value)`'dur (`↯/s.103.1.2`, _the HTTP status code `value` was
++           invalid_). Soket tabanlı istemciler onu şuna çevirir:
 
-@ 0 5 0 090531a93405f6701959afa85553efa4
-+         İstemcinin gönderdiği ve sunucunun aldığı haliyle bir istek. Doğrudan kurulur
-+         (`Http.Request(method, version, host, target, headers, body)`; gövde, her çağrıda yeni
-+         bir akış üreten bir `Stream.Source[Data]`'dır) ya da bir bağlantıdan `.parse` ile
-+         ayrıştırılır. `fetch` ve `submit` makroları bir URL'den ve onun adlandırılmış
-+         başlık argümanlarından bir istek kurar.
+@ 0 9 0 05b3c560cf5029b011ab725251448359
++         Hata `↯/s.103.5`: _the TCP connection failed because `reason`_; her
++         `Http.Backend` ve `Http.Client` tarafından bildirilir, dolayısıyla bir `fetch` ya da `submit`
++         kapsamda bir `Tactic[Connect.Error]` gerektirir. `↯/s.103.5.1` ile `↯/s.103.5.5` arasında numaralanan nedenler
++         `Reason` altında tablolanmıştır. Bir TLS hatası ağ hatasından ayırt edilir ve onun
++         `Connect.Error.Reason.Ssl.Reason` değeri hangi aşamada başarısız olduğunu söyler; süresi dolmuş
++         bir sertifika, yanlış ana makine için bir sertifika, iptal edilmiş bir sertifika ya da bozuk bir şifre takımı
++         uyarıyla kabul edilmek yerine el sıkışmada reddedilir. Sertifikası doğrulanamayan bir ana makineye
++         bağlantı kurulması gerektiğinde, kapsamdaki gevşetilmiş bir `TlsAcceptance`
++         buna açıkça izin verir.
 
-@ 0 33 0 049961386c15d7d7006ba660f0301ebb
-+       entry .communicable   her nedeni bir ileti olarak gösterir
-+       entry #reason   `Http.Request.Error.Reason` değeri
-+     entry #method   metot
-+     entry #version   protokol sürümü
-+     entry #host   isteğin `Host` başlığından alınan, isteğin yöneltildiği ana makine
-+     entry #target   yazıldığı haliyle istek hedefi: yol ve varsa sorgu
-+     entry #textHeaders   her başlık alanı, sırasıyla, `Http.Header` olarak
-+     entry #body   bir `Stream.Source[Data]` olarak gövde: yeni bir akış için çağrılır
-+         `request.body()` bir akış üretir (bir `Tactic[Truncation.Error]` gerektirerek); ayrıştırılmış bir
-+         istek için girdinin kalanını ödünç verir, bu yüzden bir kez okunmalı ya da `memoize` edilmelidir.
-+     entry #request   bir işleyicinin bağlam fonksiyonu alıcısı için isteğin kendisi
-+     entry #path   hedefin yolu, `%` köklü bir `Path on Www` olarak
-+         URL yol türü olan `Path on Www under %.type` olarak çözülmüş `location`; böylece kesimler
-+         `/` örüntüleriyle eşlenebilir.
-+     entry #on   bir köken verildiğinde isteğin tam URL'si: `request.on(origin)`
-+         Bir `Origin["http"]` ya da `Origin["https"]` için `Url[scheme](origin, target)`; istemcinin
-+         `Http.Event.Send` içinde günlüğe yazdığı değer.
-+     entry #query   URL'den ve form kodlu bir gövdeden birlikte alınan sorgu parametreleri
-+         Hedefin `?…` kısmından bir `Query`; artı, `Content-Type` öyle olduğunu söylüyorsa
-+         `application/x-www-form-urlencoded` olarak çözülmüş gövde. Gövdeyi okumak
-+         bir `Tactic[Truncation.Error]` gerektirir; bir `Parameter` bunun tek bir alanını okur.
-+     entry #location   sorgusu olmadan hedef: `/path?q=1`'den `/path`
-+     entry #headers   başlıklara adlarıyla türlendirilmiş erişim: `request.headers.contentType`
-+         Dinamik bir seçici: `request.headers.accept`, `request.headers.cookie`,
-+         `request.headers.contentLength` her biri o alanın değerlerinin `List`'idir; değerler
-+         o addaki `Directive`'in bildirdiği türe çözülür (bir `MediaType`, bir
-+         `List[Cookie.Value]`, bir `Memory`), `Decodable in Text` örneği aracılığıyla. camelCase ad
-+         kebab-case alan adına dönüştürülür.
-+     entry #contentType   bir `MediaType` olarak `Content-Type` başlığı ya da `Unset`
-+     entry #textCookies   isteğin çerezleri, addan değere bir `Map` olarak
-+         `Cookie` başlığından ayrıştırılır; `Cookie#apply()` bunlardan birini kendi türüne çözülmüş olarak
-+         okur.
-+   entry .Backend   tek bir isteği gönderen ve yanıtını döndüren aktarım
+@ 0 6 0 06c0f14d0e0fe8b70e7d9883096542f9
++ entry .udsHttpClient   `Http.Client onto Uds`: soket üzerinden tek istek, tek yanıt
++     `telekinesis.jvm` içinde. İsteği `requestTransmissible` ile serileştirir,
++     yanıtı `Http.Response.parse` ile ayrıştırır ve yönlendirmeleri izlemez. Bir
++     `Tactic[Truncation.Error]` ve bir `Tactic[Connect.Error]` gerektirir: bir `Socket.Error`
++     nedene göre `Connect.Error`'a eşlenir, hatalı bir yanıt ise
++     `Connect.Error(Connect.Error.Reason.Unknown)` olur. Adıyla içe aktarılan üst düzey bir given.
 
-% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+@ 0 1 0 1f9a15c6b52446eb142297f2d4f8cffb
++         label Serileştirilmiş: dokuz baytlık bir çerçeve başlığı, ardından blok
 
-% 0 2 0 19b0062fb94d48071391f41d965a0cf7
-
-@ 0 12 0 00f5cc5620a56594145b7111f8226068
-+     entry #fetch   oturumun bağlantısı üzerinden bir istek gönderir ve yanıtını döndürür
-+         Bir `Tactic[Connect.Error]` gerektirir. Sonuç oturumu ve gövdesini yakalayabilen isteği
-+         tutar. `fetch(endpoint, method, headers)` kısa biçimdir ve URL gibi her `Fetchable` uç nokta
-+         için kullanılır: `endpoint.fetch()` çağrısının oluşturduğu isteği, yani başlıklar
-+         verilmedikçe başlıksız bir `GET` isteğini oluşturur ve onu bu oturum üzerinden gönderir. Uç
-+         nokta isteğe yalnızca ana makinesini ve hedefini verir; uç nokta hangi kökeni adlandırırsa
-+         adlandırsın, bağlantı oturumun bağlantısıdır.
-+     entry #submit   oturumun bağlantısı üzerinden bir uç noktaya bir yük gönderir
-+         `submit(endpoint, payload, method, headers)`, `endpoint.submit()(payload)` çağrısının
-+         oluşturduğu isteği oluşturur: başka bir metot verilmedikçe bir `POST` isteğidir ve gövdesi
-+         ile `Content-Type` başlığı yükün `Postable` örneğinden gelir. Bir `Tactic[Connect.Error]`
-+         gerektirir.
-+   entry .Connection   bir sunucu işleyicisinin gördüğü haliyle tek bir canlı istek/yanıt alışverişi
-
-@ 0 3 0 0b96cc78725a1947041db3a231c9d743
-+       `Connection#fetch` bunların hepsini bir `Http.Request` için yapar; `Http2.FrameReader` ve
-+       `Hpack#decode` ise alıcı taraftaki tersleridir. Sunucu itmesi desteklenmez (istemcinin
-+       `SETTINGS`'i onu devre dışı bırakır) ve bir eşten gelen `PUSH_PROMISE` yok sayılır.
-
-% 0 1 0 0bf6445870655bc9022ad6be00a1268b
-
-@ 0 3 0 010e6706becc74630c916ea348bd0574
+@ 0 3 0 1f823da14d55e7370be654740919e2ab
 +         Protokolü elle konuşan bir program `frame.serialize` değerini bir `Duplex` üzerinden gönderir ve
 +         bir soketin rastgele öbeklerinden çerçeveleri yeniden birleştiren bir `Http2.FrameReader` ile okur.
 +     refer telekinesis.Http2.FrameReader
 
-@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
-+         _the HTTP/2 operation failed because `reason`_. `Frame.decode`, `Http2.FrameReader`,
-+         `Hpack#decode`, `Hpack.Huffman.decode` ve `PseudoHeaders` tarafından bir `Tactic[Http2.Error]` aracılığıyla,
-+         sürdüğü alışveriş için de `Connection#fetch` tarafından bildirilir. Bir bağlantının okuyucu
-+         daemon'ı içinde hata, kaçmak yerine yalnızca o bağlantıyı yıkar; bir `https`
-+         oturumu bunu bir `Connect.Error` olarak bildirir.
-+     entry .Reason   bir HTTP/2 işleminin neden başarısız olduğu
+@ 0 14 0 1e13f10c762c11f3115b97b66cf05404
++     entry .decode   bir konumdaki baytlardan bir çerçeve çözer; çerçeveyi ve hemen ardındaki konumu döndürür
++         `Frame.decode(data, offset)`, `offset` konumundaki dokuz baytlık başlığı ve başlığın bildirdiği
++         yükü okur; bunların tamamı zaten mevcut olmalıdır: bir başlık ya da yük
++         `data` sonunu aşarsa `Truncated` nedenli bir `Http2.Error` bildirilir; kötü dolgu ya da
++         altı baytın katı olmayan bir `SETTINGS` yükü ise `Protocol`
++         nedenli bir hata bildirir. Motorun bilmediği bir tür kimliği `Frame.Ignored` olur. Sonuç,
++         çerçeve ve bir sonrakinin konumudur; bu yüzden birkaç çerçeve içeren bir arabellek
++         yinelenerek çözülür.
++     entry #stream   çerçevenin ait olduğu akış; bağlantı düzeyindeki `SETTINGS`, `PING` ve `GOAWAY` için `0`
++     entry #serialize   başlık dahil, bayt olarak çerçeve
++         Dokuz baytlık başlık — yük uzunluğu, türün kimliği, alanların gerektirdiği bayraklar
++         (`END_STREAM`, `END_HEADERS`, `ACK`) ve akış kimliği — ardından yük.
++         Bir `Ignored` çerçevesini serileştirmek bir paniktir: yalnızca atılmak için vardır.
++   entry .FrameType   motorun modellediği çerçeve türleri, her biri aktarım kimliğiyle
 
-@ 2 1 0 11db7d113b15813e09cae1b96a84a052
-+   entry .FrameReader   rastgele öbekler hâlinde gelen bir bayt akışından bütün HTTP/2 çerçevelerini yeniden birleştirir
+@ 0 5 0 1c612b6d513f5b0d07c3a4b74cdef321
++       Kodek durumlu, özel kullanımlı bir yetenektir: `Hpack()` `Hpack^` döndürür, `#decode`
++       ise bir güncelleme metodudur. Yerel bir değişkende tutulmalı ya da türü
++       `Hpack^` olan bir parametre olarak geçirilmeli; onu yakalayan bir kapanıştan ya da yerel bir
++       `def`'ten çağrılmamalıdır —
++       yakalanmış bir başvuru salt okunurdur ve çağrı reddedilir —; bir kodekin tam olarak bir
++       okuyucu ya da yazıcı daemon'a ait olmasının nedeni de budur.
 
-% 3 1 0 16b55f1caab083f21ac659dd2fb915c6
+@ 0 6 0 0ac88aa25bee4d2b05d51923852b3afd
++       Kodlayıcı bilerek basit tutulmuştur ve durum tutmaz: statik tablonun bütünüyle tuttuğu
++       bir alan tek baytlık indisi olarak gider, başka her alan ise indissiz bir literal olarak; adı,
++       statik tabloda varsa bir indis, yoksa küçük harfle yazılır. Dizeler Huffman ile
++       kodlanmaz ve dinamik tablo hiç kullanılmaz; bu yüzden bir blok, ayarlanmış bir kodlayıcının üreteceğinden
++       daha büyüktür. Sözde başlıklar, çağıran tarafından normal alanların önüne yerleştirilmelidir;
++       `PseudoHeaders` bunu böyle düzenler.
 
-@ 4 6 0 1fc8abf57fc0c53b1f4d201d559f8ca0
-+         Bir soket baytları ağın oluşturduğu öbekler hâlinde teslim eder ve bir çerçeve birkaç öbeğe yayılabilir
-+         ya da bir öbeği paylaşabilir. `Http2.FrameReader(source)` bir `Stream[Data] over Credit` değerinin — bir
-+         `Duplex`'in `source`'unun — sahipliğini alır, okuduğunu arabelleğe alır ve bir çerçevenin dokuz baytlık
-+         başlığı ile bildirilen yükü birlikte mevcut olana dek yeniden doldurur; böylece `#next` her seferinde çözülmüş bir `Frame`
-+         döndürür, akışın temiz sonunda ise `Unset`. Bağlantının tek okuyucusudur: kendisine
-+         verilen uç noktayı bir ayrıştırıcı gibi tüketen, özel kullanımlı ve durumlu bir yetenek.
+@ 0 26 0 126cf7845238c71412454151eea6113c
++     entry .static   statik tablonun 61 alanı; indis 1, 0. öğededir
++         `:authority`, `:method` `GET` ve `POST`, `:path` `/` ve `/index.html`, `:scheme`
++         `http` ve `https`, yedi yaygın `:status` değeri ve boş değerli standart başlık adları;
++         RFC'deki sırayla.
++     entry #size   dinamik tablonun geçerli bayt boyutu, girdilerinin boyutlarının toplamı
++     entry #capacity   dinamik tablonun bayt sınırı
++     entry #resize   bayt sınırını ayarlar, sığmak için en eski girdileri çıkarır: bir dinamik tablo boyutu güncellemesi
++     entry #add   dinamik tablonun önüne bir alan ekler, sınır içinde kalmak için en eskiyi çıkarır
++         Tablonun tamamından büyük bir alan tabloyu boşaltır ve kendisi saklanmaz; RFC bunu böyle
++         belirtir.
++     entry #lookup   1 tabanlı bir indisteki alan: 1–61 arası statik, sonrası dinamik; aralık dışındaysa `Unset`
++   entry #decode   bir başlık bloğunu alanlarına çözer, dinamik tabloyu bloğun yönlendirdiği gibi günceller
++       Tam bir bloğu — bir `HEADERS` çerçevesinin yükünü ya da bir çerçevenin ve onun
++       `CONTINUATION` çerçevelerinin birleştirilmiş yükünü — sırayla bir `List[Hpack.Entry]` olarak okur. İndisli alanlar
++       tablo üzerinden çözümlenir, artımlı indisli literaller tabloya eklenir, indissiz
++       literaller ve asla indislenmeyen literaller eklenmez; dinamik tablo boyutu güncellemesi tabloyu yeniden boyutlandırır.
++       Bir `Tactic[Http2.Error]` gerektirir: tablonun sahip olmadığı bir indis için `BadIndex`,
++       28 bitten uzun bir tamsayı için `BadInteger`, geçersiz bir Huffman dizesi için `BadHuffman`
++       ve kısa kesilmiş bir blok için `Truncated`. Bir güncelleme metodudur: kodek özel kullanımlı
++       olarak tutulmalıdır.
++   entry #encode   alanları, her biri statik bir indis ya da indissiz bir literal olan bir başlık bloğu olarak kodlar
++       `#decode`'un tersi: statik tablonun bütünüyle tuttuğu bir alan indisi olarak yazılır,
++       başka her alan ise dizeleri ham olan indissiz bir literal olarak; böylece ne kodeğin ne de
++       çözücünün dinamik tablosu kullanılır ya da değiştirilir. Alanlar verilen sırayla
++       yazılır, bu yüzden sözde başlıklar önce gelmelidir. Durum okumaz, bu yüzden bir güncelleme
++       metodu değildir.
 
-% 11 5 0 0ee3d740ae3470a21c49c6cf87a2df94
-
-% 17 1 0 1a271d160e33dafb0f3ad9408465ad72
-
-% 18 1 0 14ce2b66471addfa081351b83abc6b67
-
-% 19 1 0 1f0afec15ebe08121441e15ff9a956c7
-
-% 20 1 0 0962faf878bcc2e7047fe066701deab5
-
-% 22 1 0 187a2a39def5246c01fcb1f7c3be6da9
-
-% 23 1 0 1a8c0b18bb539fd60f18267bbcd9b6d1
-
-% 24 1 0 067c3b50b4146d560816be759ba36ed6
-
-% 26 1 0 0244ca409d5100cd0d443432d0bf8584
-
-% 27 1 0 146deb731c39fce50ba6f00fc25bae7f
-
-@ 29 2 0 045c04409a4289020245ce899dcbb47e
-+         Bir sunucu, istemcinin 24 baytlık bağlantı önsözünü `#expectPreface` ile, ilk
-+         `#next` çağrısından önce okur. Kapsamda, okumaların boyutunu belirleyen bir `Buffering` bulunmalıdır.
-
-% 31 1 0 16080ca2674db71e187bc19afb463a52
-
-% 32 1 0 1656fa92347cff6617d0d285597698ac
-
-@ 33 14 0 1fb6b442402447521e48cd8bef2f8060
-+     entry .apply   tükettiği bir çekme uç noktası üzerinde bir okuyucu: `Http2.FrameReader(duplex.source)`
-+         Uç noktayı `consume` ile alır, bu yüzden çağıran onu kendisi kullanmaktan vazgeçer: okuyucu
-+         artık onun tek okuyucusudur. Kapsamda bir `Buffering` gerektirir. Sonuç `Http2.FrameReader^`'dir; yeni,
-+         özel kullanımlı bir yetenek.
-+     entry #expectPreface   ilk çerçeveden önce bir bağlantı önsözünü tüketir ve denetler
-+         `reader.expectPreface(preface)` tam olarak `preface.length` bayt okur ve karşılaştırır: bir
-+         uyuşmazlık ya da akışın bu baytlar içinde bitmesi, `Protocol` nedenli bir `Http2.Error` bildirir:
-+         _bad connection preface_. Yeni bir bağlantıda sunucu rolünün ilk okumasıdır;
-+         istemci önsözü `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n` ile. Bir güncelleme metodudur.
-+     entry #next   bir sonraki bütün çerçeve ya da akışın temiz sonunda `Unset`
-+         Bir çerçeve başlığı ve bildirdiği yük arabelleğe alınana dek uç noktayı yeniden doldurarak bloklanır,
-+         ardından bunları `Http2.Frame.decode` ile çözer. Başlıktan sonra, ancak yükü tamamlanmadan biten
-+         bir akış `Truncated` nedenli bir `Http2.Error` bildirir; çerçeveler arasında biten bir akış
-+         `Unset` olur. Bir `Tactic[Http2.Error]` gerektirir. Bir güncelleme metodudur.
-
-% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
-
-@ 0 5 0 18ccf04cae4cd38a1d948728e4b25260
+@ 0 5 0 1ba892b83795910c0d49e1b860ef7e14
 +   entry .Huffman   HPACK Huffman kodu: bir başlık bloğunun dizelerini sıkıştırır ve açar
 +     detail
 +         RFC 7541 Ek B'nin kanonik kodu; 256 bayt değeri ve bir dize sonu simgesi üzerinde tanımlıdır.
-+         `Hpack`, ham baytlardan daha kısa olduğu her ad ve değer için bunu kullanır;
++         `Hpack`, karşı tarafın kodladığı dizeleri bununla çözer ve kendi dizelerinden hiçbirini kodlamaz;
 +         bir program ona doğrudan yalnızca HPACK'i elle konuşmak için gerek duyar.
 
-% 0 4 0 193ad241936ab69c163ca7ec52f37442
-
-@ 0 12 0 1338317684faca050c9600b188f76504
-+         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
-+         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
+@ 0 12 0 042905e107c010541acb5a4a65d93e85
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
 +         ```
 +     refer telekinesis.Hpack
 +     entry .encode   baytları Huffman ile kodlar, son baytı bir bitleriyle doldurur
@@ -198,31 +125,4 @@ jiku 2 language
 +         Bitleri kod tablosuna karşı yürütür; sondaki dolguyu kabul eder ve atar.
 +         Bir `Tactic[Http2.Error]` gerektirir; `BadHuffman` nedeniyle bildirilir: hiçbir simgeyle eşleşmeyen 30
 +         bitten uzun bir dizi için ya da sekiz bit veya daha uzun ya da tamamı birlerden oluşmayan dolgu için. Çözücü,
-+         bit başına tablonun doğrusal bir taramasıdır; bu yüzden hızlı değil, doğrudur.
-
-@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
-+   entry .request   bir isteğin başlık bloğu: dört sözde başlığı, ardından küçük harfe çevrilmiş başlıkları
-+       `PseudoHeaders.request(request, scheme, authority)`. Bir `Http.Request` ne şemasını ne de
-+       gönderildiği authority'yi taşır, bu yüzden ikisi de verilir: isteğin metodundan `:method`,
-+       verildiği gibi `:scheme`, verildiği gibi `:authority` (bir tarayıcı varsayılan bağlantı noktasını atlar;
-+       `localhost:443` değil `localhost` gibi), isteğin hedefinden `:path`, ardından adı küçük harfe
-+       çevrilmiş her başlık. `Http2.Connection#fetch` onu çağırır.
-+   entry .response   çözülmüş bir yanıt bloğundan ve bir gövde akışından bir `Http.Response`
-+       `PseudoHeaders.response(headerBlock, body)`: `:status`, `Http.Status` değerini seçer, diğer
-+       sözde başlıklar atılır ve kalan alanlar yanıtın başlıkları olur; gövde,
-+       verilen bayt blokları zinciri üzerinde akan bir `Http.Body`'dir. `Http2.Error` bildirir:
-+       `Protocol` nedenli, _missing :status_ iletisiyle; blokta `:status` yoksa ya da bilinen bir
-+       durum kodu değilse.
-+   entry .requestOf   çözülmüş bir istek bloğundan ve bir gövde kaynağından bir `Http.Request`
-+       `PseudoHeaders.requestOf(headerBlock, body)`: `:method` ve `:path` metot ve hedef olur,
-+       `:authority` ana makine olur (HTTP/1.1 `Host` başlığındaki gibi bağlantı noktası çıkarılır),
-+       diğer sözde başlıklar atılır ve kalan alanlar isteğin
-+       başlıkları olur; sürüm 2.0'dır. Gövde, isteğin sahipliğini aldığı bir `Stream.Source[Data]`'dır;
-+       genellikle akışın gelen `DATA` çerçeveleri üzerinde bir kaynaktır. Bir `Tactic[Http2.Error]` gerektirir;
-+       `Protocol` nedeniyle bildirilir: `:authority`, `:path` ya da `:method` içermeyen ya da
-+       `:authority` değeri bir ana makine olmayan bir blok için. Sunucu rolünde `.request`'in tersidir.
-+   entry .entries   bir yanıtın başlık bloğu: önce `:status`, ardından bağlantıya özgü olanlar çıkarılmış, küçük harfli başlıkları
-+       `PseudoHeaders.entries(response)`: durum kodunun rakamları olarak `:status`, ardından her başlık
-+       küçük harfle; `connection`, `keep-alive`, `transfer-encoding`, `upgrade` ve
-+       `proxy-connection`, HTTP/2 bunları yasakladığı için çıkarılır. Sunucu rolünde
-+       `.response`'un tersidir; `ServerConnection#sendHeaders`'ın gönderdiği blok.
++         girdisini bir seferde yarım bayt alan bir durum makinesidir.

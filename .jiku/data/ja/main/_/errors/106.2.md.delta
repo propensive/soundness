@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 006178c78e8b14690178748406e24397
++ Jacinta は RFC 6901 に従って JSON ポインターを解決する。
++ コンストラクターは `reason: Reason` を受け取り、描画されるメッセージは `the JSON reference was not valid because $reason` である。

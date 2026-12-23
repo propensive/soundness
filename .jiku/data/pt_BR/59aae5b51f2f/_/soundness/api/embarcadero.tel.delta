@@ -1,0 +1,102 @@
+jiku 2 language
+
+@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
++     Os registros protobuf do containerd — `Containerd.Container`, `Containerd.Mount`,
++     `Containerd.Timestamp` e as requisições e respostas dos serviços — estão aninhados em
++     `Containerd`, para que não concorram com nomes de outras bibliotecas no guarda-chuva
++     `soundness`. Os givens de que a própria biblioteca precisa (`providers.javaBaseProvider`,
++     `alphabets.hexLowerCase`, `formatting.compactJsonFormatting`, `codepages.utf8Codepage`) são
++     importados dentro dela, de modo que um programa importa apenas o que seu próprio código usa;
++     os openables (`Oci.Image.dataOpenable`, `Workload.openable`) ficam em seus companheiros e se
++     resolvem sem import, enquanto `imagePathOpenable` é um given de nível superior alcançado por
++     `import soundness.*`. Uma chamada ao containerd precisa de um `Monitor` (de `supervise`) e de
++     uma tática para `Containerd.Error`, e registra em log um `Containerd.Event` para cada mudança
++     que faz; por isso, um `Containerd.Event is Loggable`, como `logging.silentLogging`, precisa
++     estar no escopo.
+
+@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
++       Cada método é uma chamada gRPC unária no canal compartilhado, trocando os registros de
++       mensagem tipados do componente `containerd`: `#version`; `#containers`, `#container`,
++       `#createContainer` e `#deleteContainer` no serviço de contêineres; `#namespaces`,
++       `#createNamespace` e `#deleteNamespace`; `#images`, `#image` e `#deleteImage`; e, para as
++       tarefas que executam dentro dos contêineres, `#createTask`, `#startTask`, `#killTask`,
++       `#waitTask`, `#deleteTask`, `#task` e `#tasks`. Toda chamada precisa de um `Monitor` e de
++       uma tática para `Containerd.Error`, cujo motivo diz o que falhou, e cada chamada que altera
++       o daemon registra em log um `Containerd.Event` em `info`; por isso, um
++       `Containerd.Event is Loggable` precisa estar no escopo.
+
+@ 0 20 0 07b8c0b177d14d0e0506c50c5c1a7fa7
++   entry .apply   conecta-se a um endpoint do containerd, vinculando toda chamada a um namespace
++       `Containerd(endpoint, namespace)` recebe um `Http2.Endpoint` sobre qualquer tipo de
++       endpoint `Connectable` e `Showable` e o nome do namespace, abre um `Grpc.Channel` cujos
++       metadados padrão levam `containerd-namespace: <namespace>` e devolve o cliente. Precisa de
++       um `Monitor` e de uma `Probate` (de `supervise`, com um given de `probates`) e de uma tática
++       para `Containerd.Error`, lançado com o motivo `Unreachable` se o socket não puder ser
++       conectado. O resultado captura o monitor.
++   entry #channel   o `Grpc.Channel` em que toda chamada é feita, levando o namespace em seus metadados padrão
++   entry #version   a versão e a revisão de build do daemon, como um `VersionResponse`
++       A chamada `containerd.services.version.v1.Version`, com uma requisição `Empty`.
++   entry #containers   os contêineres do namespace vinculado, opcionalmente restringidos por filtros do containerd
++       `client.containers()` ou `client.containers(filters)`, a chamada `List` do serviço de
++       contêineres. Os filtros são expressões de filtro do containerd, como `labels."tier"==db`;
++       uma lista vazia devolve tudo.
++   entry #createContainer   registra um contêiner, devolvendo-o como o daemon o armazenou
++       A chamada `Create` do serviço de contêineres. O `spec` do `Container` leva a especificação
++       de runtime OCI como um `AnyMessage`, repassado literalmente, e seu `runtime` nomeia o plugin
++       de runtime (`io.containerd.runc.v2`). Registra em log `Containerd.Event.ContainerCreated`.
++   entry #container   um único contêiner pelo id, como um `Container`
++       A chamada `Get` do serviço de contêineres; um contêiner que o daemon não tem é um
+
+@ 0 1 0 10449cb16c2be4280dce099539ab4b6b
++       `Containerd.Error` com o motivo `Rejected(Grpc.Status.NotFound, detail)`.
+
+@ 0 1 0 02cf3efbca736efc0620f912b9cc7295
++   entry .Error   lançado quando uma chamada ao containerd falha, com a camada que falhou como motivo
+
+% 1 1 0 0ec92f2e972f14c51e134e81b6c560a8
+
+@ 0 13 0 1bd9ec05452584c10869da658cfd516f
++         Erro `↯/s.113.2`: _the containerd operation failed because `reason`_. O único erro do
++         cliente: `Containerd(…)`, todo método de um `Containerd` e toda operação sobre um
++         `Workload` o lançam, e nenhum outro. Uma chamada atravessa várias camadas, cada uma com
++         seu próprio erro, e o `.Reason` diz qual falhou, levando o motivo próprio dessa camada:
++         `Rejected(status, detail)` (1), quando o daemon respondeu com um status gRPC que não é
++         `Ok`, como para um contêiner que ele não tem; `Transport(cause)` (2), um
++         `Http2.Error.Reason`, quando a conexão HTTP/2 falhou; `Interrupted(cause)` (3), um
++         `Async.Error.Reason`, quando a chamada foi cancelada ou expirou; `Malformed(cause)` (4),
++         um `Protobuf.Error.Reason`, quando uma mensagem não pôde ser decodificada; e
++         `Unreachable(cause)` (5), um `Socket.Error.Reason`, quando o socket do daemon não pôde
++         ser conectado.
++     entry #reason   qual camada falhou, e por quê
++     entry .Reason   por que uma chamada ao containerd falhou: rejeitada, transporte, interrompida, malformada ou inalcançável
+
+@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
++   entry .openable   o given por trás de `container.open[Workload](…)`: um `Workload.Openable` sobre o `Containerd^` no escopo
++       Um given no objeto companheiro, então é resolvido sem import. Ele precisa de um given de
++       `Containerd^` e de um `Monitor^`, e de uma tática para `Containerd.Error`, que ele captura
++       todos.
++   entry .Grant   as concessões específicas de cargas de trabalho: `Launch` (a tarefa é iniciada) e `Signal` (ela pode receber sinais)
+
+@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
++         A classe que `Workload.openable` fornece, nomeada para que seu tipo de resultado seja
++         declarado com exatidão. Ela abre um `Containerd.Container` (`Self`) como um `Workload`
++         (`Form`), recebendo os `Containerd.Mount`s do sistema de arquivos raiz como flags
++         (`Operand`), e dá um `Workload.Handle` (`Result`). É construída sobre um `Containerd^` e
++         um `Monitor^` e a tática para `Containerd.Error` de que uma chamada ao containerd precisa.
++     entry #Self   `Container`: o que é aberto
++     entry #Form   `Workload`: a forma como é aberto
++     entry #Operand   `Mount`: as flags são as montagens do sistema de arquivos raiz
++     entry #Result   `Workload.Handle`: o que o bloco recebe
++     entry #open   cria o contêiner e sua tarefa, a inicia sob `Launch`, executa o bloco e derruba tudo
++         A sequência é `createContainer`, `createTask` com as flags como `rootfs`, `startTask` se
++         o modo incluir `Launch`, o bloco, e então — em um `finally` — `killTask(9, all = true)` e
++         `waitTask` se ela foi iniciada, `deleteTask` e `deleteContainer`. Cada passo do
++         encerramento é envolvido em `safely`, de modo que uma falha ali não pode mascarar o
++         resultado do bloco.
++   entry #containerId   o contêiner a que a tarefa pertence
++   entry #id   o id de exec dentro do contêiner; vazio para a tarefa principal do contêiner
++   entry #pid   o pid da tarefa no host
++   entry #status   o código de status bruto do containerd; `#state` o decodifica
++   entry #exitStatus   o status de saída, depois que a tarefa parou
++   entry #exitedAt   quando a tarefa terminou, como um `Timestamp`
++   entry #state   o código `#status` como um `ProcessStatus`, `Unknown` para um código que o enum não conhece

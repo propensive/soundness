@@ -44,7 +44,7 @@ detail
     and a `Tui.Panes` container appended to while the form runs re-tiles it. A `Tui.Reading` cell
     assigned from a background task repaints the gauge which shows it.
 
-    The library has three components, and an application takes only the ones it needs:
+    The library has two components, and an application takes only the ones it needs:
 
     - `ultimatum.core` — the layout model (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), the DSL (`panel`, `editor`, `menu`, `scrolling`,
@@ -61,8 +61,8 @@ detail
       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
       character repertoire by `Gauging`, each an independent import; it depends on
-      `aviation` and `quantitative` for durations and byte quantities, which is why it is
-      a separate component.
+      `aviation` and `quantitative` for durations and byte quantities, so the core component
+      depends on them too.
     - `ultimatum.tables` — `TableFixture` and `tabular`, an escritoire `Tabulation` as a
       live pane which lays its columns out afresh at every width; separate so that
       `escritoire` is not imposed on every user of the core.
@@ -78,8 +78,7 @@ detail
     design is laid out by the width of what it draws.
 
     Everything is exported to the `soundness` umbrella, and the choice packages merge with
-    the umbrella's own; `border` is the one DSL constructor the umbrella does not currently
-    forward, so it is reached as `ultimatum.border`. The interactive drivers run inside
+    the umbrella's own. The interactive drivers run inside
     profanity's `interactive` session, and so need a `Monitor` (from `supervise`) and a
     `Probate`; the in-memory surfaces (`Tui.Screen(width, height)`,
     `Tui.Block(width, height)`, `Tui.FlowExtent`) need only a `Stdio`, which is how the layout
@@ -243,7 +242,7 @@ entry .editor   a focusable line-editor pane, whose height grows as its text wra
 entry .menu   a focusable selection-menu pane, one row per option
     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` is a
     `Tui.Pane.Widget` hosting a `Tui.MenuField` over a profanity `SelectMenu`: `options` are any
-    `Showable` values and `current` the one initially selected. Up and Down move the
+    `Showable` and `Discernible` values and `current` the one initially selected. Up and Down move the
     selection; the selected option is marked `>` while the menu has focus and `·` when it
     does not, so the selection is always visible and the focused menu is distinguished. The
     hardware cursor stays hidden in a menu. Its intrinsic height is the number of options.
@@ -358,9 +357,6 @@ entry .border   wraps a pane in a box-drawing border, on whichever sides are ask
           // ──
     ##
     ```
-
-    `border` is not forwarded by the `soundness` umbrella, so it is written as
-    `ultimatum.border` (or imported with `import ultimatum.border`).
 
 entry .dirtyCells   which leaves must be repainted: those which moved, resized or changed
     `dirtyCells(previous, current, changed)` compares the leaf rectangles of the last
@@ -590,7 +586,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
         ```scala
         import soundness.*
 
-        val region = Tui.Region(2, 1, 3, 1)
+        val rect = Tui.Region(2, 1, 3, 1)
         rect.right            // 5
         rect.bottom           // 2
         rect.contains(4, 1)   // true
@@ -1083,7 +1079,7 @@ entry .Tui   the namespace for ultimatum's terminal-interface vocabulary, starti
     entry .count   a count, abbreviated once it stops being readable at a glance: `947`, `1.2k`, `15k`, `3.4M`
         One decimal place below ten of a unit and none above, so the field is at most four
         cells; the suffixes are `k`, `M` and `G`.
-    entry .percentage   a fraction as a percentage three cells wide: `  0%` to `100%`
+    entry .percentage   a fraction as a percentage four cells wide: `  0%` to `100%`
         Right-aligned, so a bar's figure never shifts as it fills.
     entry .bytes   a byte count in the largest prefix leaving a figure above one: `947 B`, `4.01 MiB`, `1.20 GB`
         `bytes(value, binary)`: `binary` selects the 1024-based prefixes (`KiB`, `MiB`, …) over
@@ -2171,7 +2167,7 @@ entry .Gauging   the rendering context a design captures: its palette, glyph rep
       In implicit scope with no import. It needs a `Gaugeable.Palette` (the companion's `adaptive`
       given, from the `Termcap` in scope, unless one is imported from `palettes`), a
       `Gaugeable.Glyphs` (`Unicode` by default) and a `Text is Measurable` (imported by name,
-      such as `textMetrics.uniformMetric` or `textMetrics.eastAsianScripts`).
+      such as `textMetrics.uniformMetric` or `textMetrics.eastAsianScriptsMetric`).
   entry #palette   the colors to draw in
   entry #glyphs   the repertoire the designs may use
   entry #metric   how a text's width in cells is measured
@@ -2293,14 +2289,14 @@ entry .internal   the opaque status types `Fraction` and `Countdown`, and their 
       Not for direct use: the object exists so that the opaque types have a stable home
       whose abstraction does not leak (a top-level opaque type is lifted into a synthesized
       wrapper, and a type variable inferred from it widens to the representation). Both are
-      exported to the `ultimatum` package, and documented under `ultimatum.Fraction` and
-      `ultimatum.Countdown`. Each is bounded by `caps.Pure`, so a status is data and may be
+      exported into the `Tui` object, and documented under `ultimatum.Tui.Fraction` and
+      `ultimatum.Tui.Countdown`. Each is bounded by `caps.Pure`, so a status is data and may be
       assigned into a `Tui.Reading` without the capture checker objecting.
-  entry .Fraction   a proportion in `[0, 1]`, clamped; see `ultimatum.Fraction`
+  entry .Fraction   a proportion in `[0, 1]`, clamped; see `ultimatum.Tui.Fraction`
     detail
         The opaque type `Tui.Fraction <: Matchable & caps.Pure`, over a `Double`, with its
-        companion's constructors, default design and reading extensions. Its page under the
-        `ultimatum` package has the full account.
+        companion's constructors, default design and reading extensions. Its page under
+        `ultimatum.Tui` has the full account.
     entry .apply   `Fraction(value)`: the value clamped to `[0, 1]`, with `NaN` read as zero
     entry .of   `Fraction.of(done, total)`: `done/total`, or zero when the total is not positive
     entry .indeterminate   work in flight whose total is not known: `Unset`, typed as `Optional[Fraction]`
@@ -2314,10 +2310,10 @@ entry .internal   the opaque status types `Fraction` and `Countdown`, and their 
     entry .value   the fraction as a `Double` in `[0, 1]`
     entry .percentage   the fraction as a whole-number percentage, truncated
     entry .complete   whether the fraction is 1
-  entry .Countdown   time left, clamped at zero; see `ultimatum.Countdown`
+  entry .Countdown   time left, clamped at zero; see `ultimatum.Tui.Countdown`
     detail
         The opaque type `Tui.Countdown <: caps.Pure`, over an `aviation.Duration`. Its page under
-        the `ultimatum` package has the full account.
+        `ultimatum.Tui` has the full account.
     entry .apply   `Countdown(duration)`: the duration, or zero if it is negative
     entry .gaugeable   the default design: `timers.compactCountdown`
     entry .duration   the remaining time as a `Duration`

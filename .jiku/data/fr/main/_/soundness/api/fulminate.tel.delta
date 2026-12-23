@@ -1,18 +1,51 @@
 jiku 2 language
 
-@ 0 2 0 0bef017c8db5ab0b0c0d96c00906af19
-+     detail
-+         Le message seul lorsque l'erreur n'a pas de numéro. C'est ce que signale `Tactic.Halt`
-+         lorsqu'une erreur devient une erreur de compilation.
+% 0 1 0 10a88415255d4d4a1a74cff857396446
 
-@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
-+         Une macro qui dispose d'une `Error` la signale par les surcharges qui en prennent une, et
-+         n'écrit pas elle-même le code dans un message : `halt(error)` et `halt(error, position)`
-+         signalent le code de l'erreur et son message, et `halt(error, message)` et
-+         `halt(error, message, position)` signalent son code devant un autre message, pour un
-+         littéral dont la position marque le défaut. Le code est écrit une seule fois, en couleur
-+         quand le message l'est, et pas du tout pour une erreur qui n'en a pas.
+@ 0 4 0 13f8b4b1361a3d531c9bb1317b93431d
++     Pour les macros, `halt` et `warn` signalent un `Message` comme diagnostic de compilation, avec
++     le même code bolt pour préfixe, et un `Throwable` étranger est enveloppé dans une
++     `Error.Unchecked` pour en faire un `Hazard`. La façon de *lever* et de *traiter* une erreur —
++     `raises`, `Tactic`, `safely`, `recover`… — relève de `contingency`, qui s'appuie sur cette
++     bibliothèque.
 
-@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
+@ 0 6 0 1dda5530870ad90b148502def0e43bbe
++   detail
++       Une erreur est une case class qui étend `Error`, portant comme champs les valeurs qui l'expliquent,
++       avec son message écrit par `m"…"` à partir de ces mêmes champs, de sorte que le message ne puisse
++       jamais décrire un état dans lequel la valeur ne se trouve pas. Le constructeur principal est
++       `Error(module, number, variant)(message, cause)(using Diagnostics)`, avec deux formes plus courtes :
++       `Error(module, number, variant)(message)` et `Error(message, cause = null)`, la dernière sans numéro.
+
+@ 0 11 0 0be1334257970eeb04e7209c43edeb72
++       Une erreur est identifiée par trois nombres, qui forment son code bolt. `module` est le
++       numéro de la bibliothèque où se trouve l'erreur, tel que l'enregistre le fichier `s.tel` du
++       registre `bolt` ; `number` est le numéro propre de l'erreur au sein de cette bibliothèque,
++       le prochain libre lors de l'écriture du type d'erreur, et jamais réutilisé (un numéro retiré
++       demeure dans le registre, marqué comme tel) ; et `variant` est le numéro de la raison de
++       l'erreur — le `number` de son cas `Reason`, une énumération qui étend `Clarification` — ou 0
++       lorsque l'erreur n'a pas de raisons. L'erreur est documentée dans
++       `doc/work/errors/<module>.<number>.md` avec sa cause et les remèdes habituels, de sorte que le
++       `↯/s.25.1` d'un rapport d'utilisateur puisse être consulté plutôt que deviné. Une erreur
++       écrite `Error(message)` a `module = 0` : pas de code, et `getMessage` est son message seul. Le code est le `↯/s.25.1.2` par lequel commencent `#labelled`, `getMessage` et le message d'un `halt` à la compilation.
+
+@ 0 7 0 0e7e8b44ca1d9d0b0f7cbabf5e7fd79f
++       Le texte entre une paire d'accents graves devient une partie incorporée — un message à
++       part entière, qui peut lui-même contenir des substitutions — de sorte qu'un identifiant ou
++       un fragment littéral dans la prose se distingue des mots qui l'entourent, et se rend en
++       italique dans un terminal ou sous forme de code en Markdown. Un accent grave non apparié
++       est une erreur de compilation, _the m""
++       interpolator has an unmatched backtick_. Les échappements `\n`, `\r`, `\t`, `\f`, `\b`,
++       `\e`, `\\`, `\"`, `\'` et `\uXXXX` sont décodés à la compilation, et tout autre
++       échappement est une erreur de compilation. Un `m"""…"""` entre triples guillemets peut
++       s'étendre sur plusieurs lignes ; `Message#text` les déroule.
+
+@ 0 2 0 023136a661e167f214cb645da5332b2d
 +         `Tactic.Halt`, de `contingency`, transforme une `Error` levée en un `halt` de celle-ci ;
 +         un analyseur qui lève à l'exécution signale donc la même erreur à la compilation.
+
+@ 0 4 0 070f33891c2ca51808704325174609d7
++     Pour les implémentations de macros, avec `Quotes` dans la portée. Les surcharges de `halt` qui ne
++     prennent pas d'`Error` — `warn(message)`, `warn(message, position)`, `warn(module, number, message)`
++     et `warn(module, number, reason, message)`, les deux dernières aussi avec une `position` — avec
++     `report.warning` à la place de `report.errorAndAbort` ; l'expansion se poursuit donc.

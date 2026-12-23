@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 01bbde53f7cf84e51768b0b881af8495
+
+@ 0 1 0 0f1f1dc374cb3c550c1b32545e757e07
++ Тело закончилось раньше границы, которая его закрывает.
+
+@ 0 1 0 01faa40ba4c552c60abcb604fd8b6fb5
++ **Пример.** `↯/s.81.2.6 multipart data could not be read because the body ended before its closing boundary`
+
+@ 0 1 0 0f9207f2e34959120824cacc6cd58028
++ **Решение.** Отправляйте тело целиком; обычная причина — соединение, закрывшееся слишком рано.

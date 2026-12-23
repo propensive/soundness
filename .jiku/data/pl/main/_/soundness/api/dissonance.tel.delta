@@ -1,38 +1,24 @@
 jiku 2 language
 
-% 0 2 0 07c59ad16b99028d10439249a7a8a7d3
+@ 0 3 0 14acbd2ae32c8077152c3f25c281c114
++     Każda edycja wykonana przez algorytm przechowuje swój element, więc wynikiem jest
++     `Diff[element] & Retained`: można go przedstawić jako `Redraft`, a `kept` odczytuje
++     wartości jego edycji bezpośrednio. Elementy muszą być `Discernible` albo
++     dowolnego typu, gdy podano porównanie.
 
-% 0 2 0 0f469184f8912c5f00f8065155b983f2
+@ 0 6 0 12cee67aee99deed1fcd739fd8c26369
++ entry .Retained   dowód na poziomie typów, że każda edycja diffu przenosi swój element
++     `Retained` to uszczegółowienie, `Any { type Retain = true }`, które oznacza `Diff.Edit` lub
++     `Diff`, o których wartościach wiadomo, że są obecne. `diff` i `Redraft#resolve` zwracają
++     `Diff[element] & Retained`; diff odczytany z formatu uniksowego lub zbudowany ręcznie – nie.
++     Ponieważ jest to uszczegółowienie, a nie trait, oznaczenie nic nie kosztuje w czasie
++     wykonania: `Diff.Edit[Text] & Retained` jest takim samym `Diff.Edit` jak każdy inny.
 
-@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
-+         Błąd `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Zgłaszany przez
-+         `Diff.aggregable` (`read[Diff[Text]]`) dla wiersza polecenia, którego zakresy nie są
-+         liczbami lub który w ogóle nie jest poleceniem. Niepoprawny zakres przerywa odczyt;
-+         nierozpoznany wiersz polecenia jest zgłaszany, a następnie pomijany, więc przy taktyce,
-+         która przywraca działanie, reszta diffu zostaje odczytana.
-+     entry #lineNo   numer wiersza, liczony od 1, którego nie dało się odczytać
-+     entry #line     tekst wiersza, którego nie dało się odczytać
-+   entry #edits     edycje, w kolejności ich stosowania
-+   entry #size      liczba wstawień i usunięć, bez elementów niezmienionych
-+       Zero dokładnie wtedy, gdy obie sekwencje były równe.
-+   entry .flip      odwrotny diff, który przekształca prawą sekwencję z powrotem w lewą
-+       Każdy `Ins` staje się `Del`, każdy `Del` – `Ins`, a pozycje każdego `Par` zostają
-+       zamienione. To para rozszerzeń. Dla `Diff[element] & Retained`, takiego jak wynik `diff`,
-+       każda edycja niesie swoją wartość, więc wynikiem jest `Diff[element] & Retained`, który
-+       przywraca prawą sekwencję z powrotem do lewej. Dla każdego innego `Diff[element]` usunięcie
-+       może nie mieć wartości, więc typem elementu staje się `Optional[element]`.
-+   entry #map       stosuje funkcję do elementu każdej edycji
-+       Pozycje są zachowywane; edycja bez wartości pozostaje bez niej. Wynikiem jest zwykły
-+       `Diff`, a nie `Retained`: należy go ponownie oznaczyć za pomocą `retained`, jeśli każda
-+       edycja nadal przenosi swoją wartość.
-+   entry #patch     stosuje diff do oryginalnej sekwencji, dając sekwencję docelową
-
-@ 0 5 0 05316e6bb98708b8019a1da760134319
-+         `diff.patch(original)` przechodzi edycjami po `Sequence` oryginalnych elementów: wstawienia
-+         są pobierane z diffu, usunięcia pomijają element, a elementy niezmienione są
-+         zachowywane. Zwraca `Chain`. Dla `Par` z wartością opcjonalny drugi argument
-+         `update(fromDiff, fromOriginal)` wybiera, co zostanie wyemitowane; domyślnie jest to
-+         własna wartość diffu, a dla `Par` bez wartości, jak w sparsowanym diffie – wartość
-+         oryginału.
-
-% 0 2 0 1c83d9d8575230c81dd3d0c06d93f7fb
+@ 0 7 0 026352edecc72e231f86c07e4392c67d
++ entry .evolve   śledzi elementy przez serię wersji, identyfikując każdy z nich we wszystkich
++     `evolve(versions)` porównuje każdą wersję z następną i scala wyniki w jedno `Evolution`:
++     pojedynczą sekwencję atomów, z których każdy jest elementem ze zbiorem wersji, w których
++     występuje. Element, który znika, a później wraca, jest rozpoznawany jako ten sam atom, o ile
++     pozwalają na to diffy. Opcjonalne porównanie `similar` sprawia, że każdy krok jest
++     wyrównanym diffem (`Diff#rdiff`), dzięki czemu zmodyfikowany element kontynuuje swój atom,
++     zamiast zaczynać nowy. Typ elementu wymaga `ClassTag` i instancji `Discernible`.

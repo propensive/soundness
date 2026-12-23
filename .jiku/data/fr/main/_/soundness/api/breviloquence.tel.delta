@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 10 0 19c48ceb3202abcf0024078a2413b53f
++     Trois chemins mènent des octets à une valeur. Le chemin **dérivé** analyse l'arbre entier et
++     le décode par `Decodable in Cbor`, dérivé pour toute case class ou hiérarchie scellée. Le
++     chemin **direct**, `Cbor.Parsable` et `Cbor.Printable`, consomme les éléments directement au
++     bord de l'analyseur par un `Cbor.Reader`, ou les écrit directement dans un producteur
++     d'octets, sans construire d'arbre ; `Inlinable.parsable[T]` et `Inlinable.printable[T]`
++     génèrent de telles instances à la compilation, `derives Cbor.Direct` génère les deux dans un
++     objet compagnon, et `import codecs.direct` sélectionne le codec généré pour chaque
++     enregistrement dans la portée. Une troisième option, `import codecs.strict`, fait d'un
++     enregistrement sans codec direct une erreur de compilation. Sans mode importé, un type prend
++     le chemin direct exactement lorsqu'il possède son propre `Cbor.Parsable` ou `Cbor.Printable`,
++     et le chemin dérivé sinon.
+
+@ 0 5 0 12cffc84680678ef19a7f4704c9178a8
++     detail
++         La forme `Dynamic` de `#apply` avec une clé textuelle, disponible seulement là où un
++         `(? >: Cbor) is Dynamical` est dans la portée — `import dynamicAccess.dynamicCbor` pour
++         toute une portée, ou un bloc `dynamically[Cbor]:` pour une seule expression — afin qu'un
++         nom de champ mal orthographié ne puisse être pris pour une méthode là où l'accès dynamique
++         n'était pas voulu. Lève une `Cbor.Error` si le receveur n'est pas une map.
+
+@ 0 9 0 15a55b88adab353400adb1e0966f2ddf
++     detail
++         Erreur `↯/s.104.1` : _could not process the CBOR value because `reason`_, avec le numéro
++         propre de la `.Reason` comme sous-numéro de l'erreur. Levée par `Cbor.Ast.parse` et par
++         chaque `read[…]` pour une entrée mal formée, avec la position absolue en octets où le défaut
++         a été rencontré — une entrée qui s'arrête au milieu d'une valeur indique la position de
++         l'octet qui aurait dû suivre, des octets superflus indiquent où commence l'excédent, et un
++         octet d'en-tête réservé indique sa position et sa valeur — et par chaque décodeur pour un
++         nœud de la mauvaise sorte, un champ manquant ou une clé de map non textuelle. Sa construction
++         nécessite des `Diagnostics` dans la portée, comme pour toute `fulminate.Error`.
+
+@ 0 1 0 05bd751b2336c9481774ecc15c3c2368
++       entry #number   le numéro de la raison, de 1 à 11, que l'erreur signale comme son sous-numéro
+
+@ 0 11 0 03b0fba118f307ed00ebbd0af5938fd3
++     detail
++         `Cbor.Parsable` est la contrepartie d'analyse directe de `Decodable in Cbor` : là où un
++         décodeur parcourt un arbre matérialisé, le `parse(reader)` d'une instance consomme les
++         éléments de données directement depuis l'entrée par un `Cbor.Reader`, si bien que
++         `read[T in Cbor]` instancie la valeur sans construire d'arbre et ne conserve que l'élément
++         en cours de lecture. C'est l'interface optionnelle du chemin direct : une instance
++         explicite (`Cbor.Parsable(reader => …)`), une instance générée à la compilation par
++         `Inlinable.parsable[T]`, une instance générée dans l'objet compagnon par
++         `derives Cbor.Direct`, ou `import codecs.direct` pour chaque enregistrement dans la
++         portée. Sans l'un de ces moyens, aucune lecture ne change de comportement. Un type de
++         champ sans instance passe par le pont `.fromDecodable`, qui analyse le sous-arbre du champ
++         et le décode.
+
+@ 0 3 0 014f2487a5da667103538866c914b593
++       detail
++           `writeHead(out, 5, entries)` ouvre une map de ce nombre d'entrées ; `4` ouvre un
++           tableau. Le producteur est un `Producer.Bytes` exclusif, comme dans chaque méthode
++           `write…` ; le code écrit à la main utilise `Cbor.Ast.encodable` ou `Cbor.emit`.
+
+@ 0 1 0 0fae97bc4d2d59aa1dfcb24796129412
++ entry .Inlinable
++   info
++       le générateur de code à la compilation pour les codecs directs : `Inlinable.parsable[T]` et
++       `Inlinable.printable[T]`
+
+@ 0 5 0 0ef87312e7934fb006ca05404482b17e
++     detail
++         `Inlinable.parsable[T]` est une macro : un analyseur composé à la compilation par des
++         instances `Inlinable`, avec les enregistrements imbriqués, les boucles sur les
++         collections, la répartition des variantes et les analyseurs de feuilles personnalisés tous
++         rendus inline en un seul. Un type que le générateur ne sait pas construire — une somme
++         sans `breviloquence.staged`, un type sans aucun champ qu'il sache lire — est une erreur de
++         compilation qui nomme le type.
+
+@ 0 4 0 07ce4275483c55ff0b7fb8bbd7a2ce7e
++     detail
++         Le producteur voyage sous forme de `Term of (? <: Producer.Bytes)`, que prennent les
++         méthodes `write…` de `Cbor.Printable`. Par défaut, une
++         erreur de compilation est signalée, _the Inlinable for `T` generates no printer_ ; une
++         instance qui la redéfinit redéfinit aussi `#prints`.
+
+@ 0 6 0 1b8a9f9868f037c60819fcf31e70d321
++   detail
++       L'accès dynamique aux membres d'un `Cbor` est conditionné par un `(? >: Cbor) is Dynamical`
++       afin qu'un nom de méthode mal orthographié ne puisse devenir silencieusement une recherche
++       dans une map là où aucune n'était voulue. `import dynamicAccess.dynamicCbor` l'accorde pour
++       le reste d'une portée ; un bloc `dynamically[Cbor]:` l'accorde pour une seule expression. Le
++       given `Cbor.lens` nécessite la même preuve.

@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 5 0 0706d96ddca9ecde13dd36d18fbee037
++     _Orthodoxy_ 实现了 [OAuth 2](https://www.rfc-editor.org/rfc/rfc6749)，即客户端代表用户或代表自身从 API 的授权服务器获取访问令牌，并在每个请求中出示该令牌的协议。
++     令牌不只是一个字符串——它授予特定的权限范围，它会过期，还可能附带刷新令牌——因此它是携带这四项内容的 `Authorization`，可以用 `OAuth.Scope` 对其进行检查。
+
+@ 0 7 0 1edf2b892be9b5c813226294eb8ce9b4
++       每种授予方式都需要一个 `Online` 令牌、一个 `Http.Event is Loggable`、一个用于 `http` 或 `https` 源的 `Http.Client`（例如 `httpBackends.javaNetHttp` 这样的 HTTP 后端）以及一个 `Tactic[OAuth.Error]`。
++       令牌端点返回的 `400` 或 `401` 是 `OAuth.Error.Reason.Unauthorized`，连接失败是 `Connection`，无法解析的响应是 `InvalidJsonResponse`，其他任何状态是 `UnexpectedHttpStatus`。
++       需要 `#init` 或 `#redirect` 的方法，若签发方构建时没有提供它，则抛出 `Misconfigured`。
+
+@ 0 4 0 11470e8af5e5673b062aa2b7deb0df82
++       响应中没有指明权限范围的令牌，按 RFC 6749 §5.1 的规定，被视为恰好授予了所请求的权限范围，因此当 `#scopes` 为空时，`#grants` 对任何权限范围都为 `true`。
++       `Authorization of scope` 是对其 `Topic` 的细化，表示已知授予某个 `OAuth.Scope` 的授权凭证：`OAuth.Scope#apply` 和 `Issuer#require` 会产生这样的授权凭证。
+
+@ 0 10 0 03116ffd490d8c7e140087b2270995ca
++   entry #key   访问令牌本身
++   entry #scopes   所授予的权限范围；若响应没有指明则为 `Nil`
++   entry #expiry   令牌的过期时间，以自纪元起的毫秒数表示；若未声明有效期则为 `Unset`
++   entry #refresh   刷新令牌；若未签发则为 `Unset`
++   entry #identityToken   OpenID Connect 的 ID 令牌，按收到时的原样、未经验证；若未发送则为 `Unset`
++   entry #bearer   作为 `Auth.Bearer` 的令牌，即 `Authorization` 头部所携带的形式
++   entry #expired   令牌的过期时间是否已过；未声明有效期的令牌永不过期
++   entry #grants   令牌是否授予了给定的每一个权限范围
++       当 `#scopes` 包含全部给定权限范围时为 `true`；当 `#scopes` 为空时也总为 `true`，
++       因为未指明权限范围的响应授予的是所请求的权限范围。
+
+@ 0 1 0 067bc668aeb852b102a0f7587eac6528
++           row  `Identity(detail)`  8  _the ID token was not acceptable: `detail`_  由 `Oidc.discover` 和 `Oidc.identify` 抛出
+
+@ 0 6 0 073c7d238735de1a1682fa0965684099
++       它需要 `Http.Request`、一个 `Online` 令牌、一个 `Http.Event is Loggable`、`Authorizations` 存储、请求的 `Session` 以及一个 `Tactic[OAuth.Error]`。
++       不匹配的 `state` 作为 `OAuth.Error.Reason.Other` 抛出，格式错误的重定向也是如此；没有 `#redirect` 的签发方抛出 `Misconfigured`。
++       无论作用域中是哪种 HTTP 后端，令牌请求都使用 `java.net.http` 后端发出。
++       对没有已记录状态的会话的重定向会运行该处理函数。

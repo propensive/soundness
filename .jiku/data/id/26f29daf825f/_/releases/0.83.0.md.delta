@@ -1,0 +1,80 @@
+jiku 2 language
+
+% 0 1 0 0fb4e457f17001751ecad2c77c9a7716
+
+@ 0 1 0 0a9f7efbb657d9b20414d5792b948d90
++ Dirilis pada 16 Desember 2026, dengan 23 pull request sejak 0.82.0. Perubahan yang mengharuskan kode diperbarui dicantumkan dalam [catatan migrasi](https://github.com/propensive/soundness/blob/main/etc/migration/0.83.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Umum
+
+@ 0 9 0 073d51ab26f5a9060f1f0a8d9f76825e
++ - Soundness dikompilasi dengan Proscala 1.7.0, dan proyek yang dikompilasi terhadapnya memakai kompiler yang sama. ([#2811](https://github.com/propensive/soundness/pull/2811))
++ - Sekitar 110 nama majemuk dan nama yang terlalu generik disarangkan di bawah tipe pemiliknya, seperti `Git.Commit`, `Svg.Circle`, `Tactic.Throw`, `Supervisor.Virtual`, dan `Email.Courier`, sehingga `soundness.*` mengekspor lebih sedikit nama tingkat atas. ([#2823](https://github.com/propensive/soundness/pull/2823))
++ - `soundness` mengekspor semua yang diekspor prelude Proscenium, sehingga dapat menjadi satu-satunya impor akar sebuah program, sebagai `-Yimports:java.lang,soundness`. ([#2832](https://github.com/propensive/soundness/pull/2832))
++ - Setiap dokumen berbahasa Inggris dan overlay API kembali dapat dikompilasi terhadap `main` dengan Fuel, setelah 145 kesalahan diperbaiki, dan `make fuelcheck` mengompilasi satu bahasa atau satu dokumen saja. ([#2832](https://github.com/propensive/soundness/pull/2832))
++ - Setiap suite tes diperiksa separasinya kecuali ia menyatakan sebaliknya dan memberikan alasannya, dan 134 pintu darurat pemeriksaan capture yang tidak diminta kompiler dihapus. ([#2812](https://github.com/propensive/soundness/pull/2812))
++ - [Peta jalan](../roadmap/core.md) mengikat Soundness pada koleksi miliknya sendiri di mana-mana, tanpa koleksi pustaka standar Java atau Scala kecuali pada sebuah batas. ([#2826](https://github.com/propensive/soundness/pull/2826))
++ - Setiap terjemahan dokumentasi, dalam dua belas bahasa dan dua dialek, lengkap pada setiap rilis sejak 0.76.0. ([#2830](https://github.com/propensive/soundness/pull/2830))
++ - Perbaikan pada sampel berbahasa Inggris dan overlay API diterjemahkan ke dalam setiap bahasa, dan seluruh dokumentasi dapat dikompilasi dengan Fuel. ([#2833](https://github.com/propensive/soundness/pull/2833))
++ - Setiap unduhan dalam build dicoba lagi ketika sebuah server menolaknya untuk sementara, hal yang pernah menggagalkan dua tahap sebuah rilis. ([#2834](https://github.com/propensive/soundness/pull/2834))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Inti
+
+@ 0 13 0 06d9681f215003220c73f145c66a2d3d
++ - Instance kesamaan universal dihapus, dan `CanEqual` bersamanya: tipe yang dibandingkan, di-hash, atau dipakai sebagai kunci tanpa instance `Discernible` adalah galat kompilasi. ([#2811](https://github.com/propensive/soundness/pull/2811))
++ - `List` adalah linked list dari sel-sel milik Proscenium sendiri, berbeda dari list pustaka standar: `list.stdlib` menyalin, `list.view` menelusuri list yang sama tanpa menyalin, dan pola pustaka standar tidak lagi cocok dengan sebuah `List`, dalam [koleksi](../soundness/modules/collections.md). ([#2825](https://github.com/propensive/soundness/pull/2825))
++ - `Chain` adalah list malas milik Proscenium sendiri yang tipenya mencatat apa yang ditahannya, sehingga chain yang memakai sebuah kapabilitas tidak dapat meninggalkan cakupan kapabilitas itu, dan `chain.strict` memberikan chain yang tidak menahan apa pun. ([#2821](https://github.com/propensive/soundness/pull/2821))
++ - Map dan set sempurna meng-hash kuncinya melalui `Discernible`: `Set.fixed` membuat set dari elemen-elemen literal, `optimize` bekerja pada sebuah `Set` dan pada map apa pun yang dikunci oleh instance-nya sendiri, dan `Map.fixed` menerima teks-teks yang memiliki kode hash yang sama. ([#2824](https://github.com/propensive/soundness/pull/2824))
++ - `array.sort()` pada array mutabel berisi primitif, dalam urutan standarnya, mengurutkan tanpa boxing elemen-elemennya. ([#2797](https://github.com/propensive/soundness/pull/2797))
++ - `levenshteinProximity` antara 2,5 dan 100 kali lebih cepat, dan `jaroProximity` hingga enam kali, dalam [teks](../soundness/modules/text.md); dan `tally` serta `cut` bekerja pada teks `Ascii`, padahal sebelumnya tidak pernah selesai. ([#2781](https://github.com/propensive/soundness/pull/2781))
++ - `Textual` memiliki `blank`, `trim`, `pad`, `erase`, dan `join` sebagai anggota yang boleh di-override sebuah instance, dan milik `Text` beberapa kali lebih cepat. ([#2796](https://github.com/propensive/soundness/pull/2796))
++ - Sebuah `Ascii` dipotong dan digabung menurut byte-nya, dan `cut(delimiter, limit)` padanya mematuhi batasnya. ([#2800](https://github.com/propensive/soundness/pull/2800))
++ - `slice`, `clone`, dan `offset` sebuah cursor memerlukan `Cursor.Held` yang disediakan `cursor.hold`, seperti halnya `grab` dan `cue`, dan token yang dipegang serta tanda yang dipalsukan hanya dapat dijangkau dengan `Unsafe`. ([#2820](https://github.com/propensive/soundness/pull/2820))
++ - Tanda sebuah cursor diberi brand dengan hold yang membuatnya, sehingga membaca tanda yang disimpan dari hold lain tidak dapat dikompilasi. ([#2829](https://github.com/propensive/soundness/pull/2829))
++ - `Task.monad` dihapus, dan list tugas yang dilacak diurutkan di bawah pemeriksaan capture, untuk [konkurensi](../soundness/modules/concurrency.md). ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - Mendekode sebuah [stream](../soundness/modules/streams.md) ASCII sebagai UTF-8 sekitar 3,7 kali lebih cepat, dan `Crc32`, `Crc64`, serta `Adler32` dua hingga tiga kali, pada JVM. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - `window.size` bekerja pada jendela sebuah stream yang dipinjamkan oleh `drain` atau `gather`, tanpa askripsi. ([#2804](https://github.com/propensive/soundness/pull/2804))
+
+% 0 1 0 05b414a1afc56e3b04af9457409734df
+
+@ 0 9 0 07e13f75f84155620006895d2e36ad2b
++ - Membangkitkan kunci untuk algoritma yang lemah, seperti DES atau RSA 1024-bit, memerlukan izin yang sama dengan memakainya, dalam [kriptografi](../soundness/modules/cryptography.md). ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - `cleartext.chars` dihapus, karena array itu dapat disimpan setelah `uncloak`, dan karakter sebuah kata sandi dibaca melalui `cleartext.length` dan `cleartext(index)`. ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - Digest OCI adalah sebuah `Oci.Digest`, diperiksa ketika didekode, dengan literal `oci"…"` yang diperiksa saat kode dikompilasi, untuk [Docker](../soundness/modules/docker.md). ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `patch` menerima sebuah `Sequence`, seperti halnya `diff`, dan sebuah [diff](../soundness/modules/diffing.md) dari `diff` dibalik menjadi `Diff` atas elemen-elemennya. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `tel.modify(t"name", value)` menerima nama field sebagai `Text`, dan tidak memerlukan impor untuk akses dinamis. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - Pola `As` menemukan instance `Extractable` milik pengguna sendiri, di tingkat atas atau di sebuah companion, untuk [pendekodean](../soundness/modules/decoding.md). ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - Objek [JSON](../soundness/modules/json.md) dengan lebih dari enam puluh empat kunci membawa tabel kunci-kuncinya, sehingga sebuah kunci ditemukan dalam waktu konstan. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - Atribut sebuah tag diperiksa pengulangannya melalui dua bit dari sebuah word, yang mempercepat pembacaan [XML](../soundness/modules/xml.md) dan HTML dengan banyak atribut. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - Referensi ke entitas yang disimpan dapat dibandingkan dengan `==`, dalam sebuah [basis data](../soundness/modules/database.md). ([#2832](https://github.com/propensive/soundness/pull/2832))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Sains
+
+@ 0 4 0 0dbf7e26956235220bc5e4833f17e8e4
++ - Penyapuan berfilter atas byte atau short berjalan sebagai loop vektor di bawah `adaptiveSimd` pada prosesor dengan register 128-bit, untuk [SIMD](../soundness/modules/simd.md). ([#2797](https://github.com/propensive/soundness/pull/2797))
++ - Sebuah `Angle` dikalikan dan dibagi dengan bilangan bulat, lokasi dalam sepersejuta derajat adalah `Location.microdegrees(north, east)`, dan setiap arah mata angin ditampilkan sebagai singkatannya, dalam [geografi](../soundness/modules/geography.md). ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `595*TypographicPoint` adalah sebuah `Quantity[Points[1]]`. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `MirroredDag` meminta instance `Discernible` untuk node-nodenya. ([#2811](https://github.com/propensive/soundness/pull/2811))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Pengujian
+
+@ 0 2 0 01d34385c8cca7f21eceb3a92f089ac8
++ - Baseline sebuah benchmark bertipe menurut sumbunya, sehingga baseline yang bukan nilai dari tipe sumbu itu adalah galat kompilasi, padahal sebelumnya tidak pernah ditemukan. ([#2811](https://github.com/propensive/soundness/pull/2811))
++ - Kode yang melakukan staging pada waktu eksekusi, seperti `optimize`, bekerja di dalam rig Superlunary, dan dengan demikian di dalam benchmark Sedentary. ([#2824](https://github.com/propensive/soundness/pull/2824))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 9 0 1f95d05cfc5017730976d0a6843e53f8
++ - Front-end reaktif [server HTTP](../soundness/modules/http-server.md) melayani HTTP/2 dan TLS, pada thread selektornya, dan server tanpa TLS melayani HTTP/2 kepada klien yang membuka dengan preface-nya. ([#2803](https://github.com/propensive/soundness/pull/2803))
++ - Sebuah `Reactor` menulis respons atas permintaan-permintaan dari satu pembacaan dalam satu penulisan gabungan, dan menutup sendiri sebuah koneksi setelah permintaan `Connection: close`. ([#2790](https://github.com/propensive/soundness/pull/2790))
++ - Scala yang dikutip dalam `Javascript.script`, `Javascript.module`, dan `Javascript.worker` yang baru memanggil browser, diperiksa terhadap WebIDL dari spesifikasi W3C dan WHATWG, dengan hasil nullable sebagai `Optional`, untuk [DOM](../soundness/modules/dom.md). ([#2827](https://github.com/propensive/soundness/pull/2827))
++ - `Pwa`, dalam komponen baru `querencia.pwa`, mendefinisikan dan menyajikan manifest, ikon, service worker, dan skrip registrasi sebuah aplikasi web progresif. ([#2827](https://github.com/propensive/soundness/pull/2827))
++ - [Markdown](../soundness/modules/markdown.md) diserialisasi hingga tiga kali lebih cepat, dan paragraf atau heading yang dibuka dengan penekanan, kode, atau tautan tidak lagi di-escape. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - `WebAuthn.RelyingParty` menerima sebuah `Hostname` dan sebuah list `Origin`, untuk [WebAuthn](../soundness/modules/webauthn.md). ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `en(…) | fr(…) | de(…)` mempertahankan setiap bahasa apa pun `Locale` yang berada dalam cakupan, dan `Locale(de)` ditolak di tempat sebuah `Locale[en & fr]` diminta, dalam [internasionalisasi](../soundness/modules/internationalization.md). ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - Sesi sebuah URL dapat dibuka di bawah pemeriksaan capture. ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - Dokumen MathML dapat dibandingkan dengan `==`, dalam [markup matematika](../soundness/modules/mathematical-markup.md). ([#2832](https://github.com/propensive/soundness/pull/2832))

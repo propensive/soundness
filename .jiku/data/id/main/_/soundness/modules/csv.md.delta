@@ -1,10 +1,5 @@
 jiku 2 language
 
-@ 0 3 0 021a3ecf3512cc76195895b8b4991dbd
-+ Akumulasinya adalah nilai yang dipilih pemanggil, di sini sebuah galat yang mengumpulkan setiap
-+ kesalahan beserta kolom tempat ia ditemukan. `Validate` menyatakan bagaimana setiap kesalahan
-+ bergabung ke dalamnya, dan difokuskan pada `Sheet.Cell` yang sedang dibaca decoder:
-
-% 0 1 0 0726c8518459dc581371d5e77a730f03
-
-% 0 1 0 0af98877738445aa1ed9c3dacbf3e32d
+@ 0 2 0 0eccf9933b8fe7f1124d7af4fe3be188
++ Mode-mode itu adalah alternatif, jadi impor satu per satu. Membaca `List[Person] in Dsv` bersifat
++ langsung di setiap mode, karena decoder baris tidak memiliki padanan untuk seluruh sheet.

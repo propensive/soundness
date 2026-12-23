@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 04da228ca214f2801f282ab6f456e42b
++ Bez niej każda inna zasada staje się negocjacją. Zespół, który wierzy, że
++ bezpieczeństwo kosztuje wydajność, sięgnie po niesprawdzany typ w pętli wewnętrznej – a pętla
++ wewnętrzna to dokładnie to miejsce, w którym błąd jest najdroższy.

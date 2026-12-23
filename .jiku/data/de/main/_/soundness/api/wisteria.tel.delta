@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 8 0 0af744a8ca4baa901b1040368a92ecad
++       Beide Regeln sind `inline`: Sie werden an der Verwendungsstelle expandiert, einmal pro Typ
++       im abgeleiteten Graphen. Deshalb kann das `contextual` des Lambdas die Instanz für den
++       richtigen Feldtyp sein, und `inline if choice[derivation]` kann eine Gestalt zur
++       Kompilierzeit mit `scala.compiletime.error` (voll qualifiziert geschrieben) zurückweisen.
++       Zwei Fehler sind häufig genug, um sie zu benennen: Ein langer Fehler, der mit _given
++       instance derived in trait Derivation does not match type…_ endet, bedeutet fast immer, dass
++       der Typvariablen eines polymorphen Lambdas ihre obere Schranke fehlt (`[variant <:
++       derivation]`, nicht `[variant]`), und eine Unverträglichkeit mit `Product` bedeutet, dass
++       dem Typparameter von `conjunction` das `<: Product` fehlt.
+
+@ 0 22 0 00b64926e317464f018a0740a819592c
++         `choice[derivation]` meldet beim Kompilieren des Codes, ob jede Variante ein Singleton
++         ist (eine Aufzählung von Namen ohne Daten), und wird `inline if choice[derivation] then
++         … else scala.compiletime.error("…")` geschrieben, sodass eine Ableitung, die nur für
++         solche Aufzählungen sinnvoll ist, den Rest mit ihrer eigenen Meldung zurückweist.
++     entry #disjunction   die Summenregel: eine Instanz für eine Summe aus den Instanzen ihrer Varianten
++         Abstrakt, vom ableitenden Objekt implementiert. `disjunction[derivation:
++         SumReflection]: typeclass[derivation]^` wird einmal pro Summentyp in einem abgeleiteten
++         Graphen aufgerufen, mit dem Mirror im Geltungsbereich, und gibt die Instanz zurück, meist
++         als Lambda über `variant` oder `delegate`. Unter Capture-Checking frisch (`^`), wie
++         `conjunction`.
++     entry #choice   ob jede Variante der Summe ein Singleton ist, entschieden beim Kompilieren des Codes
++         `transparent inline`, daher wird `inline if choice[derivation]` zur Kompilierzeit
++         aufgelöst und der nicht genommene Zweig entfernt, einschließlich eines
++         `scala.compiletime.error`, der sonst den Build scheitern ließe. Wahr für eine Aufzählung
++         bloßer Namen und einen versiegelten Trait aus Case-Objekten; falsch, sobald eine Variante
++         Daten trägt. Entschieden durch Untersuchen des Symbols des Typs, daher auch tief im
++         Inlining des Graphen zuverlässig.
++   entry #derivedOne   eine Instanz für einen Summentyp, eine Ebene tief
++       `disjunction`, angewandt auf den Typ, mit herbeigerufenem Mirror, und das frische Ergebnis
++       verengt auf `typeclass[derivation]`. Ein Produkttyp ist hier ein Kompilierfehler.
++   entry #derived   das Given, das eine Instanz für jeden Summentyp ableitet
++       Wie `Derivation#derived`: baut den Graphen der erreichbaren Typen und gibt die Instanz der
++       Wurzel zurück. Ein Produkt unter den erreichbaren Typen, etwa eine Variante mit Feldern,
++       muss eine eigene Instanz haben, da diese Ableitung kein `conjunction` hat.
+
+@ 0 9 0 0f47bceadbb64e241690c83752517eda
++         `Variant.Error[derivation](label)` baut den Fehler für einen Summentyp und setzt den
++         Namen der Summe und die Namen ihrer Varianten zur Kompilierzeit ein.
++     entry .apply   baut den Fehler für einen Summentyp: `Variant.Error[Sum](label)`
++         Eine Inline-Methode, die `sum` und `validVariants` aus dem Symbol des Typs ausfüllt,
++         sodass ein Aufrufer nur den fehlerhaften Namen angibt.
++     entry #inputLabel   der Name, der keine Variante benannte
++     entry #sum   der Name des Summentyps
++     entry #validVariants   die Namen der Varianten der Summe, in Deklarationsreihenfolge
++   entry .Index   die Marke auf dem `index` einer Variante: `Int & Variant.Index[variant]`

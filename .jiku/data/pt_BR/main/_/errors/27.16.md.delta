@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 3 0 133292cd9bc053f1109153ae50c77a92
++ Lançado em tempo de compilação pela macro `bounded` do Hypotenuse quando a
++ expressão de limite não usa um dos operadores de comparação
++ reconhecidos.
+
+@ 0 3 0 0b9603f3529de05815bbf30d43621360
++ A macro analisa expressões de limite da forma
++ `x <= n`/`x < n`/`x >= n`/`x > n`. Qualquer outra coisa não pode ser transformada
++ num refinamento.
+
+% 0 1 0 159dddcee1ecc6370bc17177e2cf358d

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0c9a5ae9aa6aff9c19125ef1e73da939
++ Lo lanza en tiempo de compilación la macro `simd` de Phalanx cuando el cuerpo de un bucle contiene
++ algo que no forma parte del vocabulario de los carriles.

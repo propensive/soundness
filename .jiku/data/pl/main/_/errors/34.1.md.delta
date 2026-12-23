@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 5 0 0a28c9139f8944d1135e47ddd104f531
++ Interpolator wyrażeń regularnych `r"…"` parsuje wzorzec w czasie kompilacji. Gdy parser nie
++ może przyjąć wejścia, rzuca `Regex.Error`, niosący indeks znaku `index`, przy którym wykryto
++ problem, oraz `Reason` wyjaśniający, czego oczekiwano. Konstruowany komunikat to
++ `the regular expression could not be parsed because $reason at $index`.

@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 4 0 13285c7cab89fd101ca7b8e4f7d3af72
++ 失败同样有类型。
++ 成功范围之外的状态、无法建立的连接和提前结束的响应正文是各不相同的错误。
++ 发出请求的方法会声明它可能抛出的错误。
++ 请求还需要作用域中有[能力] `Online`，因此访问网络的方法会在其签名中说明这一点，而不应访问网络的方法则无法访问。
+
+@ 0 10 0 1e920e1f8cc9485a0c195d534dbcde04
++ column  请求的部分
++ column  如何检查
++ row  URL  `url"…"` [插值器]在书写之处验证它
++ row  头部  一个具名参数，其值具有该头部所接受的类型
++ row  请求正文  一个自带 `Content-Type` 的有类型值
++ row  响应正文  用 `receive` 按指定的类型读取
++ row  失败的状态  一个 `Http.Error`，由可能抛出它的方法声明
++ row  失败的连接  一个 `Connect.Error`，同样需要声明
++ row  被截断的响应正文  一个 `Truncation.Error`，在读取正文期间连接失败时抛出
++ row  网络访问  `Online` 能力，必须在作用域中
+
+% 0 1 0 1be1c54bef3e2b6119bc54e6caba85a7
+
+% 0 1 0 14a660641f9f99e4112040e1604a4f4e
+
+% 0 1 0 07409f6e2c2b5135059ab23e0e20b71f
+
+@ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
++ 请求有三种失败方式，每种都是一个独立类型的错误：
+
+@ 0 1 0 023aaed691add21f09e4d3251af58a12
++ row  `Truncation.Error`  读取正文期间连接失败  失败之前已读取的数量，以 `Memory` 表示
+
+@ 0 2 0 11a99bf5175eddab0df486235785ccbe
++ `java.net.http` 后端把被截断的响应正文报告为 `Truncation.Error`。
++ 套接字、HTTP/2 和 WASI 后端则把它报告为 `Connect.Error`。
++
++ 在上面导入的 `throwUnsafely` [策略]下，它们中的任何一个都会作为异常抛出。
++ 不应抛出异常的方法则用 [`raises`][raises] 声明这些错误，由其调用者选择如何处理它们；[错误](errors.md)介绍了各种选择。
+
+@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8

@@ -1,31 +1,24 @@
 jiku 2 language
 
-! ## What is tracked
-!
-! The work that remains is a list of items. Each has a permanent identifier, which is never reused,
-! and a horizon. *Near* is the work in hand. *Mid* is what the near work makes possible. *Long*
-! approaches the theme's end state. A horizon is an order, not a date.
-!
-! Each item has a criterion that can be run or observed, a measured starting point, and a status.
-! These are recorded in
-! [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), together
-! with the items already finished. The tables below list only what is open.
-!
-! Total foundations:
-!
-! ```tabular
-! column  Item
-! column  Goal
-! column  Horizon
-! row  `core-7`  an indexed sequence of the platform's own, with a mutable form that is frozen without a copy  near
-! row  `core-1`  sorted collections of the platform's own  near
-! row  `core-8`  queues, bit sets, and tables keyed by identity or held weakly  near to mid
-! row  `core-9`  one cell shares any mutable collection between threads, and no concurrent collection of the standard libraries is used  near to mid
-! row  `core-10`  no collection is slower than the standard one it replaces  near to mid
-! row  `core-3`  no library uses a Scala or Java collection, except at a boundary  near to mid
-! row  `core-4`  an index into a collection cannot be out of range  mid
-! row  `core-5`  nothing shaped by Java appears in a trace, a value or a type name  mid to long
-! row  `core-6`  an audit proves that no exported operation is partial  long
+@ 0 17 0 1efa1a57dde7f0600b6089e08aeb5d05
++ column  Proje
++ column  Rol
++ column  Bugün
++ row  Soundness  kütüphaneler: koleksiyonlardan ve metinden HTTP'ye, kriptografiye ve PDF'e kadar 149 tane  bir ya da iki haftada bir yayımlanır; her sürüm imzalı ve onaylıdır
++ row  Proscala  derleyici: çoğu yakalama denetimine yönelik yaklaşık yüz yamalı Scala 3  her Soundness sürümünü derler ve 3.9'dan itibaren Scala'nın her sürümü için yayımlanır
++ row  TEL  yapılandırma ve veri dili  belirtilmiştir, Scala ve Rust gerçekleştirimleri vardır; her araç onunla yapılandırılır
++ row  Pyrocosm  araçların paylaştığı çatı: terminal ve web için tek bir arayüz modeli, ortak komutlar, hata kodları  aşağıdaki her araç tarafından kullanılır
++ row  Flare  linter ve güvensiz yapıların sayımı  her Soundness kütüphanesini derlenirken denetler
++ row  Fume  test ve kıyaslama çalıştırıcısı  her Soundness testini kapsam ölçümü, bir web panosu ve uzak çalıştırmalarla çalıştırır
++ row  Flame  terminalde ve tarayıcıda REPL  eğitimlerdeki her örneği çalıştırır
++ row  Fuel  belgelendirme: eğitimler, API sayfaları, sunumlar  bu web sitesini kurar
++ row  Jiku  bir belgeyi her dilde ve her sürümde tutan depo  bu belgeleri İngilizce ve on iki çeviriyle tutar
++ row  Xek  bir uygulamayı herhangi bir platform için tek bir çalıştırılabilir dosya olarak paketler  buradaki her aracı dağıtır
++ row  Crux  imzalı sürümler olarak yayımlanan kütüphaneleri merkezi bir depo olmadan çözümler  Soundness ve ona bağımlı olanlar bugün bununla çözümlenir
++ row  Lira  kütüphane arşivi: bir sürümün derlenmiş her biçimini içeren tek dosya ve neyin neyle uyumlu olduğuna dair kurallar  biçim gerçekleştirilmiştir ve dosyaları imzalanıp doğrulanabilir; yayımlama henüz devrede değildir
++ row  Fury  derleme aracı  bir derlemeyi doğrular ve makineleri eşgüdümler; henüz derleyemez
++ row  Fever  Fury ve düzenleyiciler için derleyici hizmeti  betikleri çalıştırır; henüz bir projeyi derleyemez
+
 @ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
 + ## Neler izlenir
 +
@@ -46,28 +39,10 @@ jiku 2 language
 + column  Ufuk
 + row  `core-7`  platformun kendine ait, kopyalanmadan dondurulan değişebilir bir biçimi olan dizinli bir dizi  yakın
 + row  `core-1`  platformun kendine ait sıralı koleksiyonlar  yakın
-+ row  `core-8`  kuyruklar, bit kümeleri ve kimliğe göre anahtarlanan ya da zayıf tutulan tablolar  yakın–orta
++ row  `core-8`  kuyruk, yığın (heap), bit kümeleri ve zayıf tutulan tablolar  yakın–orta
 + row  `core-9`  tek bir hücre her değişebilir koleksiyonu iş parçacıkları arasında paylaştırır ve standart kütüphanelerin hiçbir eşzamanlı koleksiyonu kullanılmaz  yakın–orta
 + row  `core-10`  hiçbir koleksiyon yerini aldığı standart koleksiyondan daha yavaş değildir  yakın–orta
 + row  `core-3`  hiçbir kütüphane, bir sınır dışında, bir Scala ya da Java koleksiyonu kullanmaz  yakın–orta
 + row  `core-4`  bir koleksiyona ait bir indeks aralık dışında olamaz  orta
 + row  `core-5`  Java'nın biçimlendirdiği hiçbir şey bir izde, bir değerde ya da bir tür adında görünmez  orta–uzak
 + row  `core-6`  bir denetim, dışa aktarılan hiçbir işlemin kısmi olmadığını kanıtlar  uzak
-
-@ 0 16 0 033d26f780f83b3d0a1775bf515d6198
-+ ```tabular
-+ column  Koşul
-+ column  Maddeler
-+ row  Hiçbir kütüphane, bir sınır dışında, Scala ya da Java standart kütüphanelerinin bir koleksiyonunu kullanmaz ve platformun kendi koleksiyonlarının hiçbiri yerini aldığından daha yavaş değildir  `core-3`, `core-10`
-+ row  Hiçbir kütüphanede yakalama ya da ayrılık denetiminden kaçış kalmaz  `safety-4`
-+ row  Platformlar tablosu derleme tarafından zorunlu kılınır, içindeki her dışlamanın bir gerekçesi vardır ve her sürümle bir Android uygulaması derlenip imzalanır  `plat-2`, `plat-3`
-+ row  Yeniden değerlendirilecek adların envanteri boştur  `api-5`
-+ row  Her hatanın bir kodu ve bir sayfası vardır  `doc-1`
-+ row  Her kütüphane için API belgeleri yayımlanır  `doc-5`
-+ row  Fury Soundness'ı derler ve sonuç bugünkü derlemeyle aynıdır  `tool-4`
-+ row  Dil sunucusu betiklenmiş bir düzenleme oturumunu geçer  `tool-3`
-+ row  Ardışık on sürümdeki her geriye uyumsuz değişiklik, bir ajanın uygulayabileceği geçiş talimatlarıyla gelmiştir  `dist-2`
-+ row  Her sürüm onaylı Lira arşivleri olarak yayımlanır  `dist-7`
-+ row  TOML desteklenir  `brd-2`
-+ row  Yalnızca belgeleri okuyan bir ajan, yalnızca ekosistemin araçlarını kullanarak yeni bir projeyi sıfırdan JVM ve tarayıcı için test edilmiş ve konuşlandırılmış bir web uygulamasına taşır  `doc-8`
-+ ```

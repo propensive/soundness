@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 1bb66559b0e5080001fe24f7d428b6c5
++ Un package de choix est nommé d'après le rôle que remplissent ses membres : un nom comptable au
++ pluriel (`strategies`, `stdios`, `filesystemBackends`, `probates`) ou un nom massif
++ (`formatting`, `highlighting`, `logging`). Jamais un nom comptable au singulier :
++ `blockCipherModes`, et non `blockCipherMode`. Les noms de familles sont globaux — des blocs de même
++ nom issus de bibliothèques différentes fusionnent dans l'umbrella `soundness` — si bien qu'une
++ famille doit désigner un seul rôle partout.
+
+@ 0 1 0 01041941986fef6b0ea0871cd677f35f
++ row  `dateEndianness`  tous

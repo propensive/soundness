@@ -5,3 +5,6 @@ jiku 2 release
 +
 
 @ 0 2 0 1b62d0f222b9f66818e31bb88a01c8cb
+
+@ 0 1 0 0212f5df5a40438e1e9308c27df7adcd
++ scope. It is how [socket options](sockets.md) accumulate, how every [logger](logging.md)

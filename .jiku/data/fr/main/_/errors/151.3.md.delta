@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 176cf5d5c38508491c53ef1076cdae59
++ Levée à la compilation par la macro `simd` de Phalanx lorsqu'une valeur venue de l'extérieur d'une
++ boucle ne peut pas être un élément des voies de la boucle.

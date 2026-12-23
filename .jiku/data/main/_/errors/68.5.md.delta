@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 07f2ae7a1e146c920bcb8821c071bcc8
++ Raised at compiletime by Nomenclature's `parse` macro when the
+
+@ 0 1 0 08a147163c9e21241bfd5f089538248d
++ the constraint expression at compiletime.

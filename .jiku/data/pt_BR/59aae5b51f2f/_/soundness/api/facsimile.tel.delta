@@ -1,0 +1,122 @@
+jiku 2 language
+
+% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
+
+@ 0 6 0 0a3b57a15281f81203d1bb1d12a540a6
++     `embedFont`, `useFont` e as de baixo nível `set`, `allocate`, `newStream` e `free` —
++     estão disponíveis, e as edições são registradas como uma *atualização incremental* quando
++     o escopo se fecha: os bytes originais ficam onde estavam, e os objetos alterados são
++     acrescentados com uma nova seção de referências cruzadas, de modo que um leitor que só
++     entende o arquivo original ainda vê um documento válido. `create[Pdf^{}]` cria um documento
++     novo com a mesma superfície e o escreve inteiro, num irmão temporário movido atomicamente
++     para o destino.
+
+@ 0 7 0 006a11d7e7ed4e6f069d081e40dd7e9f
++     Tudo é exportado para o guarda-chuva `soundness`. `PdfFile(…).open(…)` não precisa de
++     import (seu `Openable` está no objeto companheiro de `PdfFile`), mas `path.open[Pdf^{}]()`,
++     `data.open[Pdf^{}]()` e `path.create[Pdf^{}]()` são resolvidos através de givens de nível
++     superior que são importados pelo nome (`import soundness.pdfCreatable`), porque
++     `import soundness.*` não importa givens. Dentro de um escopo, `pdf` é o documento
++     contextual; um bloco aberto com `doc ?=>` dá-lhe um nome, o que as extensões de edição
++     exigem, já que são tipadas sobre o handle com permissão de escrita.
+
+@ 0 6 0 15ffa5db4fb9f7380d6452d1af115e13
++       Um `Pdf` é um documento aberto: é dono da origem de bytes e de um cache de objetos
++       resolvidos, e o payload de nenhum stream é jamais desreferenciado a não ser através dele.
++       Ele só existe dentro de um escopo aberto por `PdfFile#open`, `path.open[Pdf^{}]()`,
++       `data.open[Pdf^{}]()` ou `path.create[Pdf^{}]()`, onde é o valor contextual que o acessor `pdf`
++       do nível do pacote retorna, e é uma capability: o compilador o confina ao escopo, junto
++       com todo valor que ainda é resolvido através dele.
+
+@ 0 7 0 152c2dc5f739c2140405978544092818
++       A edição é uma superfície de extensões sobre `(Pdf & Granting[Grant.Write])^`, o handle
++       que um escopo aberto com `Read & Write` (ou `create[Pdf^{}]`) fornece: `set`, `allocate`,
++       `newStream`, `free`, `setContents`, `setRotation`, `setBox`, `setPageEntry`, `setInfo`,
++       `embedFont`, `useFont`, `addResource`, `setAnnotations`, `addLink`, `setBookmarks`,
++       `appendPage` e `removePage`. As edições se acumulam numa sobreposição que toda leitura
++       consulta primeiro, então uma alteração fica visível para `#apply` e `#page`
++       imediatamente, e são escritas como uma atualização incremental quando o escopo se fecha.
+
+@ 0 6 0 0c83242ef707257e1b9547c7e567ff09
++         Uma case class de dois `Int`s. O cabeçalho é lido antes que qualquer outra coisa seja
++         tida como confiável, e um arquivo sem ele lança `Pdf.Error` com `NotPdf`. Um documento
++         criado com `create[Pdf^{}]` tem a versão 1.7.
++     entry #major   a versão maior, `1` para todo documento que a ISO 32000-1 abrange
++     entry #minor   a versão menor
++   entry .Attachment   um arquivo incorporado da name tree `/EmbeddedFiles` do documento
+
+@ 0 5 0 13c6962586b29c4009313d83f997b5a5
++ entry .pdf   o documento contextual dentro de um escopo aberto: `pdf.pageCount`, e não `summon[Pdf]`
++     Um acessor transparent inline para o `Pdf^` em escopo, seguindo o `monitor` do parasite.
++     Todo escopo aberto com `PdfFile#open`, `path.open[Pdf^{}]()` ou `data.open[Pdf^{}]()` torna o
++     documento contextual, de modo que um bloco que não o nomeia escreve `pdf.page(Prim)`; um que
++     o nomeia — `open(Read & Write): doc ?=>` — pode usar qualquer um dos dois.
+
+@ 0 7 0 17ce3250fce15d061adc46961dd487a1
++ entry .set   substitui, ou define, um objeto por referência
++     Uma extensão no handle com concessão de escrita `(Pdf & Granting[Grant.Write])^`, disponível
++     dentro de um escopo aberto com `Read & Write` ou `create[Pdf^{}]`. `doc.set(ref, value)` registra
++     `value` como o objeto que `ref` nomeia, na sobreposição que toda leitura consulta primeiro, de
++     modo que a mudança fica visível para `Pdf#apply` imediatamente; ela é escrita como parte da
++     atualização incremental quando o escopo se fecha. Um objeto liberado anteriormente deixa de
++     estar liberado. (Chama-se `set`, e não `update`, cujo açúcar sintático de atribuição colide
++     com outros `update`s.)
+
+@ 0 3 0 07549d277e7c6086126f7b375141763c
++       Os mesmos escopos são acessíveis sem nomear `PdfFile`, por meio dos givens de nível
++       superior `pdfPathOpenable` (`path.open[Pdf^{}]()`), `pdfDataOpenable` (`data.open[Pdf^{}]()`) e
++       `pdfCreatable` (`path.create[Pdf^{}]()`), cada um importado pelo nome.
+
+@ 0 6 0 04ee11509feb0a5c0968294fa8386c43
++         `Self = PdfFile`, `Form = Pdf`, `Operand = Password`, `Result = Pdf`: abre um `PdfFile`
++         em um modo, com uma flag `Password` opcional, e executa o bloco com um `Pdf` que recebe o
++         que o modo concede. `.openable` é sua instância; a classe é pública para que o given
++         possa ser nomeado pelo tipo.
++     entry #open   abre o arquivo no modo, com as flags de senha, para o bloco
++   entry .PdfPathOpenable   a classe `Openable` por trás de `path.open[Pdf^{}]()`
+
+@ 0 6 0 011a2a53dacce10604e385c2162cd0f1
++         `Self` é qualquer tipo de caminho `Abstractable across Paths to Text`, `Form = Pdf`,
++         `Operand = Password`: `path.open[Pdf^{}]()` é `PdfFile(path).open()`. A forma precisa ser
++         escrita, já que um caminho pode ser aberto em várias formas. O given de nível superior
++         `pdfPathOpenable` é sua instância.
++     entry #open   abre o caminho como PDF no modo, com as flags de senha, para o bloco
++   entry .PdfDataOpenable   a classe `Openable` por trás de `data.open[Pdf^{}]()`
+
+@ 0 5 0 181f3ed9a34669851d0b85271ce3cfc5
++         `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf^{}]()` é
++         `PdfFile(data).open()`, apenas para leitura. O given de nível superior `pdfDataOpenable`
++         é sua instância.
++     entry #open   abre os bytes como PDF no modo, com as flags de senha, para o bloco
++   entry .PdfCreatable   a classe `Creatable` por trás de `path.create[Pdf^{}]()`
+
+@ 0 7 0 1b8f4caa626073fd18fcc121acbd46f6
++ entry .pdfPathOpenable   permite que um caminho seja aberto como `Pdf`: `path.open[Pdf^{}]()`
++     Um given de nível superior em `facsimile.file`, importado pelo nome — `import
++     soundness.pdfPathOpenable` — já que `import soundness.*` não importa givens, e `Openable`
++     não tem fallback genérico, de modo que um ponto de chamada que o esquece não compila. Ele é
++     uma instância de `PdfFile.PdfPathOpenable` para qualquer tipo de caminho `Abstractable
++     across Paths to Text`, e precisa de uma `Tactic[Pdf.Error]`. `PdfFile(path).open()` é o
++     mesmo escopo, sem import.
+
+% 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
+
+@ 0 5 0 0f2d74af2ded21b00fc7f63fae14e72c
++ entry .pdfDataOpenable   permite que bytes em memória sejam abertos como `Pdf`: `data.open[Pdf^{}]()`
++     Um given de nível superior em `facsimile.file`, importado pelo nome como `import
++     soundness.pdfDataOpenable`. Uma instância de `PdfFile.PdfDataOpenable`, que precisa de uma
++     `Tactic[Pdf.Error]`; apenas para leitura, já que bytes em memória não têm para onde ser
++     escritos de volta. `PdfFile(data).open()` é o mesmo escopo, sem import.
+
+% 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
+
+@ 0 7 0 0a3c74c5e0020aa108aea0f6e14c5bd5
++ entry .pdfCreatable   permite que um caminho seja criado como `Pdf`: `path.create[Pdf^{}](): doc ?=> …`
++     Um given de nível superior em `facsimile.file`, importado pelo nome como `import
++     soundness.pdfCreatable`. Uma instância de `PdfFile.PdfCreatable` para qualquer tipo de
++     caminho `Abstractable across Paths to Text`, que precisa de uma `Tactic[Pdf.Error]`. O bloco
++     recebe um documento novo com a concessão de leitura e escrita, e o resultado é escrito por
++     inteiro, atomicamente, quando o bloco retorna; `CreateFlag.Replace` e `CreateFlag.Parents`
++     governam um destino preexistente e seus diretórios.
+
+% 0 1 0 06f709bca5de5bac1c81f492924e6740

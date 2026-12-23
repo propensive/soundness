@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 01e1aef20f5f245c05300a1f819c1b0f
++ Wird zur Kompilierzeit vom Literalmakro `bin"…"` aus Hypotenuse ausgelöst, wenn der Rumpf ein
++ Zeichen enthält, das weder `0` noch `1` ist.

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
++   baseline  13 arquivos usam coleções classificadas da stdlib (2026-12-21, quando o critério deixou de contar o TreeMap do próprio compilador, um transformador de árvores que oito arquivos nomeiam e que nenhuma coleção nossa poderia substituir; 21 com eles em 2026-12-21, 19 em 2026-12-15, quando o critério passou TrieMap para core-9; com ele, 22 em 2026-12-15, 32 em 2026-12-06, 31 em 2026-10-21, 32 em 2026-09-25, 16 em 2026-08-01). Dos 13, cinco precisam da chave mais próxima ou de um intervalo de chaves, um da entrada mais antiga, e os demais apenas de suas chaves em ordem
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
++   baseline  Sequence é um alias opaco de scala.collection.immutable.Vector; 153 arquivos fora de proscenium usam ArrayBuffer, ListBuffer, ArrayList ou VectorBuilder, e 34 nomeiam Vector (2026-12-15)
++   criterion  Sequence é um vetor relaxed-radix do próprio proscenium, com uma forma mutável exclusiva congelada em tempo constante; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l conta apenas arquivos de fronteira
+
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
++   baseline  27 arquivos usam uma fila, deque, fila de prioridade, conjunto de bits, LongMap ou mapa fraco ou indexado por identidade da stdlib ou de Java (2026-12-15)
++   criterion  proscenium fornece cada um; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l conta apenas arquivos de fronteira
+
+@ 0 2 0 0e07350b9c0fecd11b954dcdfaf8d93f
++   baseline  os benchmarks de proscenium cobrem Map e Set contra os da stdlib; List, Chain, Sequence, Ledger e as coleções mutáveis não têm nenhum (2026-12-15)
++   criterion  toda coleção de proscenium tem um benchmark de cada operação de que seus usuários dependem, contra a coleção da stdlib ou de Java que ela substitui, registrado a cada commit, e nenhuma é mais lenta além do ruído da execução

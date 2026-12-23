@@ -129,8 +129,8 @@ row  a required parameter is omitted  a JSON-RPC error
 ### Resources and prompts
 
 `@resource` serves content at a URI. The content is anything which is streamable as text or
-bytes. `@prompt` returns a conversation, written with the `human` and `agent` interpolators which
-[LLM](llm.md) describes. The MIME type of a resource may be given with the annotation's
+bytes. `@prompt` returns a conversation, written with the `human` and `agent` interpolators.
+The MIME type of a resource may be given with the annotation's
 `mimeType`, and is otherwise chosen for it:
 
 ```tabular
@@ -179,8 +179,7 @@ sees was derived from the methods it will call.
 ### Related
 
 - [ACP](acp.md) is the sibling protocol, for an editor to drive an agent.
-- [LLM](llm.md) describes the `human` and `agent` interpolators, and the models which call
-  these tools.
+- [LLM](llm.md) describes the models which call these tools.
 - [RPC](rpc.md) describes the JSON-RPC and server-sent events which the transport uses.
 - [HTTP server](http-server.md) hosts the endpoint.
 - [JSON](json.md#schemas) describes the schemas which describe each tool.

@@ -39,7 +39,7 @@ detail
     default is `JavaBaseRegex`, the platform's `java.util.regex`, whose backtracking accepts
     every construct of its syntax but can take exponential time on a pathological pattern and
     input. `Re2` is praxinoscope's automaton engine, which matches in time linear in the input
-    and rejects, at compile time for a literal, the constructs an automaton cannot express
+    and rejects, at compiletime for a literal, the constructs an automaton cannot express
     (backreferences, lookaround, possessive quantifiers, atomic groups). The engine of a literal
     is chosen by importing one `Regex.Backend` given from the `regexBackends` package by name,
     since `import soundness.*` imports no givens; a `Regex` built at runtime is retagged with
@@ -142,7 +142,7 @@ entry .r   the `r"…"` interpolator: a regular expression as a pattern, or as a
     capturing group was not closed_; a `$name` with no group after it is
     _↯/s.34.1.2 … a capturing group was expected immediately following an extractor_. Under
     `regexBackends.re2` the pattern is also checked against the RE2 subset, so a
-    backreference or a lookaround is rejected at compile time rather than at its first use.
+    backreference or a lookaround is rejected at compiletime rather than at its first use.
 
     ```scala
     import soundness.*
@@ -201,7 +201,7 @@ entry .regexBackends   the two matching engines, each a given to import by name
       each capture group binds, for every pattern both accept. They differ in what they
       accept: `java.util.regex` takes backreferences, lookaround, possessive quantifiers and
       atomic groups, and may take exponential time on a pathological pattern; RE2 rejects
-      those constructs at compile time and is linear in the input, and additionally offers
+      those constructs at compiletime and is linear in the input, and additionally offers
       the `subsumes` and `intersects` analyses on a `Regex in Re2`. The import is scoped like
       any other, so one block of a file can use RE2 while the rest keeps the default.
 
@@ -291,7 +291,7 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
   entry .apply   parses one text as a regular expression for the `java.util.regex` engine
       `Regex(text)` is `Regex.parse(List(text))`: a `Regex in JavaBaseRegex` with no captured
       groups, or `Regex.Error` raised through a `Tactic[Regex.Error]` when the text does not
-      parse. For a pattern known as the code is written, `r"…"` checks it at compile time
+      parse. For a pattern known as the code is written, `r"…"` checks it at compiletime
       instead.
 
       ```scala
@@ -318,8 +318,8 @@ entry .Regex   a parsed regular expression: its pattern, its groups, and matchin
       The parser rejects an unclosed group, a stray `)`, an empty character class `[]`, a
       malformed `{n,m}` repetition, a maximum below the minimum or equal to zero, and a
       captured group inside a repeating group (`Uncapturable`), which cannot bind a fixed set
-      of variables. It then checks the whole with `java.util.regex.Pattern`, reporting any
-      further rejection as `InvalidPattern`.
+      of variables. The `r"…"` macro then checks the whole with `java.util.regex.Pattern`, and
+      reports any further rejection as `InvalidPattern`; `parse` itself makes no such check.
   entry .unsafeFrom   builds a regex from parts already known to parse, with no error channel
       `Regex.unsafeFrom(parts)(using Unsafe)` is `parse` with its `Regex.Error` discarded, for
       parts a macro has already validated: the `r"…"` extractors call it on every match. The

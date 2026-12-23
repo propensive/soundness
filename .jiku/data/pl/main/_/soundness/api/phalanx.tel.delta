@@ -1,27 +1,12 @@
 jiku 2 language
 
-@ 0 5 0 00f9a29a4aef4cea07427392442c06e3
-+     To, którą z nich jest pętla, zależy od wyboru `Simd.Backend`, importowanego z
-+     `simdBackends` tam, gdzie napisano pętlę: `adaptiveSimd` generuje obie, a każda pętla
-+     wykonuje swoje instrukcje wektorowe tam, gdzie znajdzie Vector API; `jdkIncubatorVector`
-+     generuje same instrukcje wektorowe; a `soundnessSimd` samą pętlę sekwencyjną.
-+     Nie ma domyślnego, więc pętla się nie kompiluje, dopóki jeden z nich nie znajdzie się w zasięgu.
-
-@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
+@ 0 5 0 002483d73c2fa503153f70da38a9bddd
 +     Biblioteka ma jeden komponent, `phalanx.core`, którego jądra wektorowe znajdują się w zbiorze
 +     źródeł przeznaczonym tylko dla JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`,
 +     `Broadcastable`, `Simd` (wraz z jego `Backend`) i `Reassociation` są eksportowane do parasola
-+     `soundness`, wraz z pakietami wyboru `simdBackends` i `simdPermits`, a na JVM także `Offheap`.
++     `soundness`, wraz z pakietami wyboru `simdBackends` i `simdPermits`.
 +     `Lane` nie jest, ponieważ parasite eksportuje własny `Lane`, a pętla rzadko musi nazywać ten
 +     typ.
-
-% 0 1 0 1f89174abfae714016ad25e9784a068d
-
-@ 0 2 0 108f8147ab22591419e2dc77b8a2d581
-+       Pętla jest kompilowana dla `Simd.Backend`, który jest w zasięgu, i nie kompiluje się
-+       tam, gdzie żadnego nie ma.
-
-% 0 1 0 0badaa6554319c9201db1f449b345e0a
 
 @ 2 0 0 14358f25c866a0581ecde6dffb1983bc
 + entry .Simd   słownictwo SIMD obok rozszerzenia `simd`: wybór backendu
@@ -34,21 +19,3 @@ jiku 2 language
 +         składowej `simdBackends`, i musi on być jednym z trzech tutejszych typów: backend, który
 +         jest znany dopiero w czasie działania pętli, taki jak parametr `using` typu `Simd.Backend`,
 +         jest błędem kompilacji.
-
-% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
-
-% 0 1 0 0fbc741e9b94df740aef0e8488755670
-
-@ 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
-+         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
-+         ```
-+     refer phalanx.simdBackends
-+     entry .Adaptive   backend, którego pętle zawierają zarówno instrukcje wektorowe, jak i pętlę sekwencyjną, i wybierają w czasie działania
-+         Pętla wykonuje swoje instrukcje wektorowe tam, gdzie znaleziono `jdk.incubator.vector` i
-+         jest do zrobienia co najmniej rejestr pracy, a w przeciwnym razie swoją pętlę sekwencyjną. `sweep`
-+         przefiltrowanego pasa zawsze działa sekwencyjnie, podobnie jak pętla, która utrzymuje sumę bieżącą.
-+         Na Scala.js i Scala Native każda pętla jest sekwencyjna.
-+     entry .JdkIncubatorVector   backend, którego pętle składają się wyłącznie z instrukcji wektorowych `jdk.incubator.vector`
-+         Jego pętle nie linkują się na JVM uruchomionej bez `--add-modules jdk.incubator.vector`,
-+         a na Scala.js i Scala Native jest on błędem kompilacji.
-+     entry .Soundness   backend, którego pętle są sekwencyjne i nie odwołują się do niczego z Vector API

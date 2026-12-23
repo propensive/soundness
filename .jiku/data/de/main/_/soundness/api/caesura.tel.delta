@@ -1,39 +1,24 @@
 jiku 2 language
 
-@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
-+     Es gibt zwei Wege von Text zu einem Wert. Der **Zeilendekodierer** baut für jede Zeile ein
-+     `Dsv` und dekodiert es mit einem `Decodable in Dsv`, das jeder Produkttyp ableitet; unter einer
-+     sammelnden Strategie meldet er jede fehlerhafte Zelle, jeweils mit einer `Sheet.Cell` als Fokus.
-+     Der **direkte Parser** liest einen Typ, der ein `Dsv.Parsable` hat, unmittelbar aus dem
-+     wiederverwendbaren Zeilenpuffer des Parsers und baut dabei überhaupt kein `Dsv`; das ist der
-+     schnelle Weg für große Dateien. Die `codecs`-Modi (`codecs.direct`, `codecs.derived`,
-+     `codecs.strict`) wählen zwischen beiden, wie bei jedem anderen Format. Eine Datei, die zu
-+     groß ist, um sie im Speicher zu halten, wird mit `rows` oder `rowsOf` auf einem
-+     Zeichen-Stream gelesen, der eine Zeile nach der anderen liefert.
+@ 0 4 0 1e66946d1a87fadc06eaf29fad067f57
++     Die Bibliothek hat zwei Komponenten. `caesura.core` enthält alles außer den Zuordnungen von
++     Medientypen und ist plattformneutral. `caesura.http` fügt das Paket `construables` hinzu und
++     hängt von `gesticulate` ab. Alles außer `DsvReader` wird in das `soundness`-Umbrella exportiert, und die
++     Auswahlpakete verschmelzen mit den gleichnamigen Paketen des Umbrellas.
 
-@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
-+       Die primitiven Zellendekodierer brechen bei einer fehlerhaften Zelle nicht ab: Sie lösen
-+       einen `Dsv.Error` aus und machen mit einem Platzhalter weiter, sodass beim Dekodieren einer
-+       Zeile in ein Produkt unter einer sammelnden Strategie (`Validate[…, Sheet.Cell]`) jede
-+       fehlerhafte oder fehlende Zelle gemeldet wird, jeweils mit der `Sheet.Cell` ihrer Spalte als
-+       Fokus, statt nur der ersten.
-
-% 0 1 0 15d95f305756d2db055618a7d945de9b
-
-@ 0 34 0 0c8f7988eb6e51660724f5f3c513267f
+@ 0 34 0 03f320e495d18b3214b15b80abd09213
 +   entry .apply   erzeugt eine Zeile aus ihren Zellen, als Argumente oder als `Iterable[Text]` gegeben
 +       `Dsv(t"a", t"b")` und `Dsv(cells)` erzeugen eine Zeile ohne Spaltennamen. Eine Zeile mit
 +       Spaltennamen entsteht durch Parsen unter einem Format mit Kopfzeile oder über den
 +       Konstruktor der Case-Klasse, `Dsv(data, columns)`.
 +   entry .optionalDecodable   dekodiert ein `Optional`-Feld: eine fehlende Zelle ist `Unset`, eine vorhandene wird vom inneren Typ dekodiert
-+       Eine Zeile ohne Zellen — eine zu kurze positionale Zeile oder eine Kopfzeilenspalte, die der
-+       Zeile fehlt — wird zu `Unset` dekodiert; eine vorhandene Zelle, selbst eine leere, wird vom
-+       `Decodable in Dsv` des inneren Typs dekodiert. Beide Antworten sind Richtlinien, die in
++       Eine Zeile ohne Zellen — eine zu kurze positionale Zeile oder eine Kopfzeilenspalte, die
++       der Zeile fehlt — wird zu `Unset` dekodiert; eine vorhandene Zelle, selbst eine leere, wird
++       vom `Decodable in Dsv` des inneren Typs dekodiert. Beide Antworten sind Richtlinien, die in
 +       `optionalityOptions` gewählt werden: Eine strikte `Decodable.Absence in Dsv` löst für eine
-+       fehlende Zelle `Dsv.Error.Reason.Absent` aus, und ein nachsichtiges
-+       `Decodable.Fault in Dsv` liest eine Zelle, die der innere Dekodierer ablehnt, als `Unset`.
-+       Die Voreinstellungen sind nachsichtiges Fehlen und strikte Fehler. Braucht ein `Dsv.Format`
-+       und eine `Tactic[Dsv.Error]`.
++       fehlende Zelle `Dsv.Error.Reason.Absent` aus, und ein nachsichtiges `Decodable.Fault in Dsv`
++       liest eine Zelle, die der innere Dekodierer ablehnt, als `Unset`. Die Voreinstellungen sind
++       nachsichtiges Fehlen und strikte Fehler. Braucht ein `Dsv.Format` und eine `Tactic[Dsv.Error]`.
 +   entry .encoder   schreibt jeden Typ, der `Encodable in Text` ist, als einzellige Zeile
 +   entry .int   dekodiert die erste Zelle einer Zeile als `Int`, löst `Dsv.Error` aus und macht weiter, wenn das nicht geht
 +       Wie jeder primitive Zellendekodierer: Eine fehlende Zelle löst `Dsv.Error.Reason.Absent`
@@ -49,44 +34,21 @@ jiku 2 language
 +   entry .text   dekodiert die erste Zelle einer Zeile als `Text`; löst `Dsv.Error` nur aus, wenn die Zelle fehlt
 +   entry .string   dekodiert die erste Zelle einer Zeile als `String`; löst `Dsv.Error` nur aus, wenn die Zelle fehlt
 +   entry .decodableDerivation   leitet für jeden Produkttyp einen Zeilendekodierer ab, der der Reihe nach die Zellen seiner Felder nimmt
-+       Jedes Feld nimmt so viele Zellen, wie seine Spanne (`Spannable`) beträgt: eine für ein Feld,
-+       das `Decodable in Text` ist, und die Summe der Spannen seiner eigenen Felder für eine
-+       verschachtelte Case-Klasse. Unter einem Format mit Kopfzeile wird jedes Feld stattdessen
-+       über die Spalte seines eigenen Namens gefunden, genau so geschrieben wie das Feld, und ein
-+       Feld, dessen Spalte fehlt, erhält eine leere Zeile, sodass ein `Optional`-Feld `Unset` ist.
-+       Unter einer sammelnden Strategie wird jedes Feld innerhalb eines `focus(Sheet.Cell(…))`
-+       dekodiert, und der Datensatz wird erst konstruiert, wenn jedes Feld fehlerfrei dekodiert
-+       wurde.
++       Jedes Feld nimmt so viele Zellen, wie seine Spanne (`Spannable`) beträgt: eine für ein
++       Feld, das `Decodable in Text` ist, und die Summe der Spannen seiner eigenen Felder für eine
++       verschachtelte Case-Klasse. Unter einem Format mit Kopfzeile wird jedes Feld stattdessen über
++       die Spalte seines eigenen Namens gefunden, genau so geschrieben wie das Feld, und ein Feld,
++       dessen Spalte fehlt, erhält eine leere Zeile, sodass ein `Optional`-Feld `Unset` ist. Unter
++       einer sammelnden Strategie wird jedes Feld innerhalb eines `focus(Sheet.Cell(…))` dekodiert,
++       und der Datensatz wird erst konstruiert, wenn jedes Feld fehlerfrei dekodiert wurde.
 
-@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
-+         Nicht zur direkten Verwendung: Das Given `Dsv.decodableDerivation` ruft sie auf. Sie
-+         durchläuft die Felder einmal, dekodiert jedes aus seiner Spanne (oder, unter einer
-+         Kopfzeile, aus seiner benannten Spalte), setzt unter einer sammelnden Strategie bei jedem
-+         eine `Sheet.Cell` als Fokus und baut den Datensatz erst, wenn jedes Feld erfolgreich war.
-+     entry .DsvProductDecoder   das `Decodable in Dsv`, das eine Ableitung erzeugt, um ihre Dekodierfunktion gehüllt
-+       entry #Self   der dekodierte Produkttyp
-+       entry #Form   die Form, aus der dekodiert wird: `Dsv`
-+       entry #decoded   dekodiert eine Zeile in das Produkt
-+     entry .conjunction   das Makro, das einen Zeilendekodierer für ein Produkt ableitet
-+   entry .EncodableDerivation   die Produktableitung von `Encodable in Dsv`, hinter `Dsv.encodableDerivation`
-
-@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
-+         Fehler `↯/s.83.1`, mit einem Untercode aus seinem `#reason`. Ein **Parse**-Fehler, ein nach
-+         dem Beginn einer nicht quotierten Zelle gefundenes Anführungszeichen, lautet _could not
-+         parse row data at row `row`, column `column` because a quote was found after the start
-+         of a cell_ und trägt die 1-basierte Zeile und Spalte sowie den Zeichen-Offset in der
-+         Eingabe. Ein **Dekodier**-Fehler lautet _could not decode the cell because the cell was
-+         absent_ oder _because the value `value` could not be parsed as `expected`_; seine
-+         Position steht nicht im Fehler selbst (`#row` und `#column` sind `Prim`, `#offset` ist
-+         `0`), sondern im `Sheet.Cell`-Fokus, den eine sammelnde Strategie mit ihm vermerkt.
-
-@ 0 16 0 186e6081f1fe9f8f087105129b83330d
+@ 0 16 0 1dd8d8aae6589c4a0d85aaa8d3d0c9e5
 +           `MisplacedQuote` (Untercode 1) ist ein Parse-Fehler: ein Anführungszeichen, das nach dem
 +           Beginn einer nicht quotierten Zelle gefunden wurde. `Absent` (2) ist ein Dekodierfehler
 +           für eine Zelle, die die Zeile nicht hat. `Unparseable(value, expected)` (3) ist ein
 +           Dekodierfehler für eine Zelle, deren Text, `value`, nicht als der durch `expected`
 +           benannte Typ gelesen werden konnte.
-+       entry #number   der Untercode des Grunds, der auf die Fehlernummer 364 folgt
++       entry #number   der Untercode des Grunds, der auf die Fehlernummer `83.1` folgt
 +     entry .apply   erzeugt einen Fehler der Dekodierphase aus einem Format und einem Grund, ohne Position
 +         Die Position wird mit Platzhaltern gefüllt (`Prim`, `Prim`, `0`), da die Position eines
 +         Dekodierers von der `Sheet.Cell` getragen wird, auf die er fokussiert ist.
@@ -99,93 +61,15 @@ jiku 2 language
 +         wurde.
 +   entry .Format   die Konventionen eines Formats mit Trennzeichen: Kopfzeile, Trennzeichen, Anführungs- und Escape-Zeichen
 
-@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
-+     entry #transform   bildet einen Membernamen auf den Kopfzeilentext ab, dem er entsprechen soll
-+   entry #data   die Zellen der Zeile, der Reihe nach
-+   entry #columns   der Index jeder Spalte nach ihrem Namen, wo die Daten eine Kopfzeile hatten; sonst `Unset`
-+   entry #as   dekodiert die Zeile als einen Typ, der `Decodable in Dsv` ist, etwa jede Case-Klasse
-+       Braucht eine `Tactic[Dsv.Error]` und sammelt über die `Foci[Sheet.Cell]` im Geltungsbereich,
-+       was die Voreinstellung ist, sofern nicht eine sammelnde Strategie wie
-+       `Validate[…, Sheet.Cell]` eine bereitstellt.
+@ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
++   entry .unchangedRedesignation   der Membername unverändert: `targetPerson` entspricht der Kopfzeile `targetPerson`
++   entry .capitalizedWordsRedesignation   großgeschriebene, durch Leerzeichen getrennte Wörter: `targetPerson` entspricht `Target Person`
++   entry .lowerWordsRedesignation   kleingeschriebene, durch Leerzeichen getrennte Wörter: `targetPerson` entspricht `target person`
++   entry .lowerDottedRedesignation   kleingeschriebene, durch Punkte getrennte Wörter: `targetPerson` entspricht `target.person`
++   entry .lowerSlashedRedesignation   kleingeschriebene, durch Schrägstriche getrennte Wörter: `targetPerson` entspricht `target/person`
 
-@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
-+   entry .aggregable   liest Text als `Sheet`, im `Dsv.Format` im Geltungsbereich
-+       Das Given hinter `read[Sheet]`. Quotierte Zellen dürfen das Trennzeichen, Zeilenumbrüche
-+       und verdoppelte Anführungszeichen enthalten und sich über die Chunks eines Streams
-+       erstrecken. Unter einem Format mit Kopfzeile wird die erste Zeile als Spaltennamen
-+       genommen: Sie gehört nicht zu den `#rows`, die `Dsv#columns` jeder Zeile bilden die Namen
-+       auf Indizes ab, und die `#columns` des Sheets listen sie auf. Braucht eine
-+       `Tactic[Dsv.Error]`, über die ein nach dem Beginn einer nicht quotierten Zelle gefundenes
-+       Anführungszeichen als `Dsv.Error.Reason.MisplacedQuote` ausgelöst wird.
-+   entry .showable   stellt ein Sheet als Text mit Trennzeichen im `Dsv.Format` im Geltungsbereich dar, eine Zeile je Datenzeile
-+       Die Zeilen werden mit einem Zeilenvorschub verbunden, ohne abschließenden; jede Zeile wird
-+       so dargestellt, wie `Dsv.showable` sie darstellt, wobei nur die Zellen quotiert werden, die
-+       es brauchen. Eine Kopfzeile wird nicht geschrieben: Die `#columns` des Sheets werden nicht
-+       dargestellt.
-+   entry .streamable   stellt ein Sheet als Stream von Text dar, eine Zeile und ein Zeilenvorschub je Chunk
-+       Braucht ein `Dsv.Format`. Dadurch kann ein Sheet in jede Senke geschrieben werden, die einen
-+       Stream von `Text` nimmt.
-+   entry .inspectable   eine Debug-Darstellung von Format, Spaltennamen und Zellen eines Sheets, die kein Format braucht
-+       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: Jede Zelle wird als `Text`
-+       inspiziert, sodass eine Zelle, die ein Trennzeichen enthält, nicht für zwei gehalten werden
-+       kann, wie es in der `show`-Darstellung möglich wäre.
-+   entry .tabular   stellt ein Sheet als `escritoire`-Tabelle dar, mit einer Spalte je Kopfzeilenname oder je Position
-+       Die Spalten sind die `#columns` des Sheets, wo es sie hat, und sonst die Zahlen `1`, `2`, …
-+       bis zur Breite der ersten Zeile; jede Spalte ist wegfallfähig, und eine Zelle, die der Zeile
-+       fehlt, ist leer.
-+   entry .abstractable   sendet ein Sheet als HTTP-Rumpf, als `text/csv` oder, bei einem Tabulator als Trennzeichen, als `text/tab-separated-values`
-+       Braucht eine `Codepage`, um den Text zu kodieren, und ein `Dsv.Format`; der Medientyp wird
-+       nach dem Trennzeichen des eigenen `#format` des Sheets gewählt.
-+   entry #rows   die Zeilen, der Reihe nach, jede ein `Dsv`; die Kopfzeile gehört nicht dazu
-+   entry #format   das `Dsv.Format`, unter dem das Sheet geparst wurde, oder `Unset` bei einem von Hand gebauten
-+   entry #columns   die Spaltennamen aus der Kopfzeile, der Reihe nach; `Unset`, wenn die Daten keine Kopfzeile hatten
-+   entry #as   dekodiert jede Zeile als einen Typ, der `Decodable in Dsv` ist, in eine `List`
-+       Braucht eine `Tactic[Dsv.Error]` und ein `Foci[Sheet.Cell]`, was die Voreinstellung ist, sofern
-+       nicht eine sammelnde Strategie eines bereitstellt.
-
-@ 2 1 0 0f4dc1eda84d06280618b3332bbee4a5
-+   entry .Cell   die Position einer Zelle, die dekodiert wird: der Fokus, mit dem jeder gesammelte `Dsv.Error` vermerkt wird
-
-% 3 1 0 0f7ba03a39d191a9054f0ed95c3810fd
-
-@ 4 4 0 0100ccaa4c4dae621952aca61b882f48
-+         Wenn eine Zeile unter einer sammelnden Strategie in ein Produkt dekodiert wird, wird jedes
-+         Feld innerhalb eines `focus(Sheet.Cell(…))` dekodiert, sodass jeder Fehler, den die Strategie
-+         sammelt, mit der `Sheet.Cell` der Spalte kommt, in der er gefunden wurde. `Validate[…, Sheet.Cell]`
-+         nennt sie als Fokustyp, und sein Handler liest sie als `prior`.
-
-% 9 2 0 10be8835db296d370c944260455c97c5
-
-% 11 1 0 0a529356eeb2194a1b02eed4ba9f7191
-
-% 12 1 0 0dee3dd3ec3c0c7c0f59757d008445d4
-
-% 13 1 0 07f36ca1c08370320d15b3209ae18e37
-
-% 15 1 0 181ca897fe598d3d1247befcaa5b8914
-
-% 16 1 0 1112e6c025600908157d00e265f25dfa
-
-% 17 1 0 010a7ba1fcfe7dc70840e80e7bb48380
-
-% 19 1 0 1d082364de0c2cc90191972aceebf570
-
-% 21 1 0 057fc2b0c603457f0b4dc0e015f0e6ef
-
-% 23 1 0 15caad55550d3e520b043b0ff99f5807
-
-% 24 1 0 1f427f5068140c281241ab0bebd78ff4
-
-% 25 1 0 02c56f76137ecc77003bb7f27d102711
-
-% 26 1 0 14f07533784b708911d15e5239fff256
-
-% 27 1 0 0b69d5d80ad2893e070fc6def0188af9
-
-% 28 1 0 1f832faa7f96bce0066ff1bc3f3dd2cd
-
-% 29 1 0 197adf6c8e0b52b4005a6395babe16fa
-
-@ 30 2 0 0951eedbe0be12520b898e6354970df5
-+     entry #ordinal   die Zeile der Zelle; der abgeleitete Dekodierer, der eine einzige Zeile sieht, vermerkt immer `Prim`
-+     entry #column   der Name des Felds, das dekodiert wird; unter einer Kopfzeile ist das der Name der Spalte
+@ 0 3 0 0a2f8babde71f4850d010228dc49c757
++       Dynamischer Memberzugriff ist ausgeschaltet, sofern nicht `Dsv is Dynamical` im
++       Geltungsbereich ist, sodass ein falsch geschriebener Member nicht stillschweigend zu einer
++       Spaltensuche wird. `import dynamicAccess.dynamicDsv` gewährt ihn für den Rest des
++       Geltungsbereichs; `dynamically[Dsv]:` gewährt ihn für einen Block.

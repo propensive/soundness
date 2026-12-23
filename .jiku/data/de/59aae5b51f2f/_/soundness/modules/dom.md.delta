@@ -1,0 +1,145 @@
+jiku 2 language
+
+@ 0 2 0 028b983566d6d3f512c01db4b7e1bef8
++ Ein Array, das WebIDL `sequence` oder `FrozenArray` nennt, hat eine `length` und
++ wird mit einem `Int` oder mit einer [Ordinalzahl](numbers.md#ordinals) indiziert:
+
+% 2 1 0 18a1188dee7f86f41379390b2f6ebe68
+
+% 3 1 0 17a220e777728e751d2e7b3e54916941
+
+% 4 1 0 1c4f24cd218d9f691cadee9669b38ede
+
+% 0 1 0 1ae17f044c3211eb0baee34ea65c0dca
+
+% 0 1 0 19a17461f4f9f1d608249b181b4f93c5
+
+% 0 1 0 0088f3fae088e10908722684255183a0
+
+% 1 1 0 0440b3ab67aa509a0b4dec8462abaa1c
+
+@ 0 3 0 178013ba010eb3610757c27f4760310d
++ Ein Array hat keine anderen Member, und einen zu selektieren ist ein Kompilierfehler. In einem
++ Programm, das nach JavaScript kompiliert wird, wird ein ganzes Array als `List` oder als
++ `Sequence` dessen gelesen, als was seine Elemente gelesen werden: `tongues.call[List[Text]]()`.
+
+@ 0 2 0 0c6c80264dfa24ba0ebffd24682f2412
++ Eine Operation, die WebIDL als Getter, Setter oder Deleter deklariert und der es einen Namen gibt,
++ wird mit diesem Namen aufgerufen. `Storage` deklariert `getItem`, `setItem` und `removeItem` so:
+
+% 2 1 0 1cb882a673c207c30072af76eaf68e0b
+
+% 3 1 0 1b56efc8df1f9e5a0e2d8acdaedf2453
+
+% 4 1 0 16655c72c5c3874904e74c454aa7aa02
+
+% 0 1 0 00d6a92fa0f1c77415c300943a6284fc
+
+% 1 1 0 07ca24a9ef6a285d0b3fea16d5c1188e
+
+@ 0 3 0 14df04cd2f9a24560cf9e3673b8d593e
++ `map` ist das `then` von JavaScript. Eine Funktion, die selbst ein Promise ergibt,
++ liefert ein Promise von dessen Wert, nicht ein Promise eines Promise, und dasselbe
++ gilt für `recover` und für einen `promise`-Block, dessen letzter Wert ein Promise ist:
+
+@ 0 4 0 186d2c5c489b517a055cacd1e206a599
++ Auf jedes `await()` in einem Block wird gewartet, in der Reihenfolge, in der sie geschrieben
++ sind, was auch immer mit seinem Wert geschieht. Auf ein Promise, auf das nur gewartet werden
++ soll, wenn ein Wert fehlt, kann daher nicht im Argument des `or` dieses Werts gewartet
++ werden und auch nicht im ersten Argument seines `lay`; das zu tun ist ein Kompilierfehler:
+
+% 2 1 0 1a1d36165656c9a508ded241c2576892
+
+% 3 1 0 10e5a958384b945e02c03fdb4136e57a
+
+% 4 1 0 0bab5f3dce4fb0ab19a812e5a208c830
+
+% 0 1 0 155725aa4a564e4d054e6fd9884a4f33
+
+% 1 1 0 1ab5d68951958c950527cc0c029dac12
+
+% 2 1 0 0c0e755247f8a3821aaf45ecd85c1683
+
+% 3 1 0 1381f76ce85a5f22044c3daed5d3b2cf
+
+% 4 1 0 1a19c515950a3b2b1077dee62cbf5fba
+
+% 5 1 0 08632eb3a73387940ebe994416108994
+
+% 6 1 0 0b1e7c16c1c4454c040e3cf13acb0b84
+
+% 7 1 0 08432ec708cdb8ed05c1be12fdfce948
+
+% 0 1 0 138e1bb130676db5158fd66accea7703
+
+% 1 1 0 03ac09b688109cc3083180e44844029b
+
+% 2 1 0 0853fa5d348392fc055e065f288b5487
+
+@ 0 3 0 0d4cab8200b057de0ecb406a24436f08
++ Der Compiler sagt, dass auf ein solches Promise gewartet wird, *ob der Wert fehlt oder nicht*.
++ Stattdessen wird das Promise selbst übergeben. Der Block wird dann mit dem abgeschlossen, womit
++ dieses Promise abgeschlossen wird, und das Promise wird nur erzeugt, wenn es gebraucht wird.
+
+% 0 1 0 1c9e00207df50b1f1a391024469bd4b3
+
+@ 0 5 0 0097f120b99f54d80454617d568a7ebd
++ Der Worker beantwortet jede Anfrage aus seinem Cache und fragt das Netzwerk nur nach
++ dem, was der Cache nicht hat. `match` liefert eine `Response`, die fehlen kann, sodass
++ die Wahl zwischen beiden ein `or` ist. Was es an Stelle einer fehlenden Antwort liefert,
++ ist das Promise, das `fetch` erzeugt, und nicht dieses Promise, nachdem auf es gewartet
++ wurde, sodass das Netzwerk nicht gefragt wird, wenn der Cache eine Antwort hat.
+
+@ 0 6 0 06285f744457079d1d00f0166a22fbde
++ Der Worker wird von der Wurzel ausgeliefert, weil ein Worker nur die Seiten unterhalb des Pfads
++ kontrolliert, von dem er geladen wird. Wenn er installiert wird, speichert er das Manifest, die
++ Icons und die `offline`-Seiten in einem Cache, der nach der Anwendung und ihrer Version benannt
++ ist. Jedes wird für sich gespeichert, sodass eines, das nicht geholt werden kann, auf der
++ Konsole des Workers gemeldet wird und die übrigen aufbewahrt werden. Eine neue Version beginnt
++ mit einem neuen Cache und löscht die Caches der Versionen vor ihr, wenn ihr Worker übernimmt.
+
+@ 0 2 0 0f305584d27e4fd7066d8706c578e423
++ Danach beantwortet der Worker jede `GET`-Anfrage an den eigenen Ursprung der
++ Anwendung nach einer *Strategie* und überlässt jede andere Anfrage dem Browser:
+
+% 2 1 0 0fdd27d84d5efc3706e05865daf0867b
+
+@ 0 7 0 16f6f892bb42c2e60bbc333177f03260
++ column  Strategie
++ column  Antwortet
++ column  Geeignet für
++ row  `Pwa.Strategy.CacheFirst`  aus dem Cache, oder aus dem Netzwerk, wenn der Cache keine Antwort hat  was sich nicht ändert, solange seine Adresse es nicht tut
++ row  `Pwa.Strategy.NetworkFirst`  aus dem Netzwerk, oder aus dem Cache, wenn das Netzwerk nicht erreichbar ist  eine Seite, die so neu wie möglich ist und offline trotzdem da
++ row  `Pwa.Strategy.Refreshing`  sofort aus dem Cache, während die Antwort des Netzwerks für das nächste Mal geholt wird  was ein wenig veraltet sein darf
++ row  `Pwa.Strategy.NetworkOnly`  nichts: die Anfrage wird dem Browser überlassen  was nie aufbewahrt werden darf
+
+% 1 1 0 07c6ea65812ef2060e32dad858c504ad
+
+@ 0 5 0 1eaeb7c3cda8e8a80118b24e4f033b33
++ Eine erfolgreiche Antwort aus dem Netzwerk wird im Cache aufbewahrt, von jeder Strategie
++ außer der letzten. Eine Seite, zu der navigiert wird, wird nach `pages` beantwortet, das
++ `NetworkFirst` ist, sofern es nicht angegeben wird, und alles andere nach `assets`, das
++ `CacheFirst` ist. `strategies` nennt die Pfade, die abweichen: Eine Strategie gilt für
++ ihren Pfad und für alles darunter, und der längste passende Pfad ist der, der entscheidet:
+
+% 2 1 0 057c59225bbbb67708752a88e0637976
+
+% 3 1 0 046559f4334685fb0efed1c167ab1b8f
+
+% 4 1 0 0b6b967b3fae083c00fc5553af5b71b0
+
+% 0 1 0 1e6fdede0562a12c1de1b877b36024e3
+
+% 1 1 0 077fcbb68d98a77b125f94ecaa077dcf
+
+% 0 1 0 1924151beacd84bc080133ce8550ddc2
+
+% 0 1 0 07f01d042291b56c076adb06e531b7a5
+
+% 0 1 0 1117ec588405a2ae07a80b11590f5690
+
+% 0 1 0 1ad2c0ea0887907211c6da17c0f436eb
+
+% 0 1 0 0fecef8d006881eb12cd046d383f0f24
+
+% 1 1 0 08486bbca51ae35711ab6cca92681846

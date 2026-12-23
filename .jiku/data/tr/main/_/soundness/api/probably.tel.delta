@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 22 0 1f48f71ce4875d810743c30e5d4f94c1
++     - **Bildirme**: `test`, `suite`, `impromptu` ve `aspirationally` paket düzeyinde
++       fonksiyonlardır; her biri kapsamda bir `Testable` (bir `Suite`'in kendisininki, bir `suite` bloğununki ya da bir
++       `impromptu` bloğununki) ve doğrulama yapmak için bir `Runner` gerektirir. Bir test kararlı bir takma ad
++       (`n"square"`) ve etiketler (`n"slow"`) taşıyabilir; ikisi de derleme zamanında `Probing` ve `Tagging`
++       adlandırma düzlemlerine karşı denetlenen `n"…"` sabitleridir.
++     - **Doğrulama**: `Test#assert` ve `Test#check`, `Runner`'ı ve rapor türü için
++       `Inclusion`'ları bulan, gövdeyi çalıştıran ve bir `Verdict` kaydeden makrolardır. `assert`
++       **saf** bir gövde (hiçbir yeteneği kapatmayan bir gövde) ister; kuyruklu bir
++       çalıştırıcının (`--workers=<n>`) onu bir işçi iş parçacığında çalıştırabilmesini sağlayan budur; `check` her gövdeyi kabul eder, onu
++       satır içinde çalıştırır ve değeri döndürür. İkisi de bir başarısızlığın nasıl gösterileceğine dair
++       hiçbir şeyi çözümlemez: başarısız bir doğrulama sonradan teşhis edilir ve yalnızca ana makine bunu
++       istediyse (`--diagnose=…`; bkz. `Diagnosis`).
++     - **Yayma**: `Test.Id#over` bir testi bir `Axis`'in her değeri için (ya da iki eksenin her
++       birleşimi için) bir kez çalıştırır ve her kararı tek bir adlandırılmış testin o koordinatına kaydeder.
++     - **Çalıştırma**: bir `Runner`, bir `Selection`'dan (komut satırı terimlerinden ayrıştırılır:
++       karma değerleri, takma adlar, glob'lar, `kind:`, `tag:`, `not:`, eksen kısıtları, `--list`,
++       `--scale=`, `--workers=`) ve bir `Reporter`'dan kurulur; `Reporter.report` bir `Report` biriktirir,
++       hücreleri `Metric`'lerden oluşan `Run`'ları tutan bir `Entry` ağacı, ve her veriyi bir
++       `TestEvent` olarak yayar.
++     - **Ölçme**: `Benchmark`, `Strain` ve `Hotspots`, zamanlanan üç türün (sedentary kütüphanesi
++       aracılığıyla bildirilen kıyaslamalar, stres testleri ve profiller) sonuçlarıdır; her birinin
++       onu bir koordinatta metrikler olarak kaydeden bir `Inclusion[Report, …]`'ı vardır.
+
+@ 0 15 0 1739db7407a34b020c21baa2faa1749f
++     Kütüphanenin altı bileşeni vardır. `probably.core` (JVM, Scala.js ve Scala Native) `Suite` ve
++     aktarım biçimi dışındaki her şeyi tutar; `probably.cli` `Suite`'i ekler;
++     `probably.events`, ana makine için olay akışının BinTEL çerçevelemesi olan `Streamer` ve `Standalone`'u
++     ekler; `probably.diagnosis` (yalnızca JVM) başarısız bir doğrulamayı teşhis eden motor olan `Dissector`'ı
++     ve onunla birlikte derleyiciye bir bağımlılığı ekler; `probably.coverage` ile `probably.instrument` ise
++     bir ana makinenin her testin nereye ulaştığını saymasını sağlayan `Coverage` ve `Instrumenter`'ı tutar.
++     `Entry`, `ReportLine`, `Selection`, `Standalone`, `TestEvent` ve `TestsMap`, `soundness` şemsiye
++     modülüne dışa aktarılmaz; `probably`'den adlarıyla içe aktarılır. `probably.Tag` de aktarılmaz; orada bu
++     ad honeycomb'un HTML etiketidir: tür adlandırılmak zorunda olduğunda `probably.Tag` yazılır (etiketler
++     genellikle `n"…"` sabitleri olarak yazılır). hypotenuse'un denetim sözcük dağarcığı — `===`,
++     `!==`, `+/-`, `±`, `Checkable` ve `Tolerance` — burada yeniden dışa aktarılır, böylece `import
++     probably.*` onu sağlamayı sürdürür. `harnesses` ve `decimalizers`
++     seçim paketleri adla içe aktarılan given'ları tutar, çünkü `import probably.*`
++     given'ları içe aktarmaz.
+
+@ 0 3 0 1dc9ec89e5a77bd11e988b8d5f0f26bb
++       İkinci biçim teste önce bir **takma ad** verir, `test(n"square", m"square a
++       number")`: derleme zamanında denetlenen ve açıklaması nasıl yeniden yazılırsa yazılsın testi seçimlerde
++       ve grafiklerde kararlı biçimde adresleyen bir Java tanımlayıcısı.
+
+% 4 1 0 19d8e6e02fb8768105d958f41a893ae9
+
+@ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
++ entry .Impromptu   testleri derleme zamanında bir `Suite`'e atfedilmeyen bir `Testable`'ın konusu
++     Hiçbir sabitin eşit olmadığı opak bir `Label`: bir `Testable of Impromptu` altında bildirilen testler
++     (bir `impromptu` bloğu içinde ya da `(using Testable of Impromptu)` alan bir metot için)
++     yalnızca çalıştırılarak bilinir ve takım çalıştırılmadan yapılan hiçbir listeleme onları içermez.
+
+@ 0 5 0 0057d491f1e2dc150cc167d14f74e4f8
++       Bir etiket, bir testin açıklamasından sonra bir `n"…"` sabiti olarak yazılır, `test(m"fetches",
++       n"slow", n"network")`, ve derleme zamanında `Tagging` kuralına karşı denetlenir
++       (`[A-Za-z_][A-Za-z0-9_-]*`; böylece komut satırında tırnaksız yazılabilir ve bir kabuk tarafından
++       tamamlanabilir). Bir seçim etikete göre kabul eder (`tag:slow,network`: herhangi biri) ve etikete göre dışlar
++       (`not:tag:slow`); bir ana makine bir sınıf yolunun taşıdığı etiketleri dizinden sıralayabilir.
+
+% 1 1 0 0d920769584b5d8518c1dcce134da1a9
+
+% 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
+
+% 0 1 0 0c56f46e58362f351f2bc21149db91ee
+
+% 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32

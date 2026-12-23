@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 5 0 0b4ffa7fbe9e204700650027392e5958
++ column  Deklarierte Response
++ column  Fehlertyp
++ row  ein Status, der einen Namen hat, etwa `404`, `400` oder `429`  ein nach ihm benannter: `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`
++ row  der Bereich `4XX`  `Api.ClientError`
++ row  der Bereich `5XX`  `Api.ServerError`
+
+@ 0 4 0 1d95c4e424af53051564d9139f79c022
++ Ein Fall für einen Status, den die Spezifikation nicht deklariert, etwa `Api.Conflict` für
++ diese Operationen, kompiliert nicht. `call()` selbst löst die deklarierten Fehler als
++ [typisierte Fehler](errors.md) aus, mit einer [Taktik] für jeden deklarierten Typ, die ein `recover`
++ oder `mitigate` Fall für Fall liefert. Ein Handler, der einen auslässt, ist ein
++ Kompilierfehler, der ihn benennt.
+
+@ 0 3 0 156fd7e1292ea41910fe67e62801dc14
++ Cookie-Parameter, `callbacks`, `links`, `webhooks` und Verweise in
++ andere Dokumente werden in das Modell eingelesen, wo das Modell einen Platz für sie hat, aber
++ der Client reagiert nicht darauf. Ein `multipart/form-data`-Body wird noch nicht interpretiert.

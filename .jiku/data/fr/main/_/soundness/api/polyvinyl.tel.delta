@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 10 0 0ae96ee212e52e8f1f1e12618610a6cd
++     - une `Specification` fournit le schéma sous forme de liste ordonnée de `Specification.Member`,
++       et quelques primitives sur les données sous-jacentes : `access`, `absent` et `repeated`, et
++       pour les formats plus riches `entries`, `kind`, `elements` et `pairs` ;
++     - chaque `Specification.Member` est un `Specification.Member.Value` (un scalaire, désigné par une étiquette de
++       type), un `Specification.Member.Record` d'autres membres, ou un `Specification.Member.Union` d'alternatives,
++       et porte une `Specification.Multiplicity` : `One`, `Optional`, `Many`, `Keyed` ou `Series` ;
++     - une instance `Intensional` pour chaque étiquette de type indique en quel type Scala se transforme un
++       scalaire et comment une valeur de celui-ci est lue ; une lecture `Intensional.Fallible` peut échouer ;
++     - les macros `record` et `tuple` assemblent le tout en un raffinement structurel
++       de `Record`, lu paresseusement, ou en un tuple nommé, lu de façon stricte.
+
+@ 0 1 0 17117af985fa82d60b4101b94c6d5d7f
++   entry .Multiplicity   combien de valeurs porte un champ : une, au plus une, un nombre quelconque, un nombre quelconque par nom, ou une série

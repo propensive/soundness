@@ -1,0 +1,288 @@
+jiku 2 language
+
+@ 0 7 0 044ce04b175bcd4b06780cad90327e0d
++     - `aviation.core` — yukarıdakilerin tümü; JVM, Scala.js ve Scala Native için.
++       `Clock.current` ve `MonotonicClock.current` given'ları `System.currentTimeMillis` ve
++       `System.nanoTime` okur; saat dilimi kuralları platformdan değil, kaynakları arasında bulunan
++       ve `Tzdb`'nin okuduğu IANA veritabanı sürümünden gelir.
++     - `aviation.wasi` — `clocks.wasiClock` ve `clocks.wasiMonotonicClock`; bunlar bir WebAssembly bileşeninin
++       `wasi:clocks` arayüzlerini `wasiApis.wasiClockApi` aracılığıyla okur;
++       bir Wasm hedefine derlenen kod içindir.
+
+@ 0 7 0 04d2f78e49e3eaea10ada1ea042059eb
++ entry .tz   `tz"…"` interpolatörü: kod derlenirken veritabanına göre denetlenen bir `Timezone`
++     `tz"Europe/London"`, adının tz veritabanındaki bir dilim olduğunu derleyicinin doğruladığı
++     bir `Timezone`'dır; bu nedenle yanlış yazılmış bir dilim bir derleme hatasıdır: _`Europe/Lundon` geçerli
++     bir saat dilimi tanımlayıcısı değil_. Dilimin kurallarını kuran koda açılır; bu yüzden çalışma
++     zamanında hiçbir şey okunmaz ya da ayrıştırılmaz ve bir program yalnızca adlandırdığı dilimleri
++     taşır. İnterpolatör hiçbir `$` yerine koymasını kabul etmez; yalnızca çalışma zamanında
++     bilinen bir ad `Timezone(name)` ya da `text.as[Timezone]` ile kullanılır ve `Timezone.Error` bildirir.
+
+@ 0 7 0 06b03a2f0aafbd160315dc4f3e3e0776
++     Tarih Gregoryen takvime göre doğrulanır (`ts"2024-02-30"` bir derleme hatasıdır,
++     _2024-2-30 Gregoryen takvimde geçerli bir tarih değil_), saat saate göre
++     (`25:00` başarısız olur), dilim ise UT'den bir uzaklık olarak. Kesirli saniyeler
++     nanosaniyeye kadar korunur, `T` yerine bir boşluk kullanılabilir ve `23:59:60` artık saniyesi yalnızca
++     bir dilimle kabul edilir (yalnızca UTC'ye göreli olarak vardır) ve `leap` değeri
++     `Leap.Inserted` olan bir `Moment` verir. Bir RFC 1123 sabiti her zaman GMT'de bir `Moment` verir. Sabit hiçbir
++     `$` yerine koymasını kabul etmez.
+
+% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+
+@ 0 41 0 04da93e7610dab4b00097474bf020baf
++           Tek metotlu bir politika: `#round(year)`, `(Feb - 29)(year)` var olmadığında
++           kullanılacak tarih. Üç standart politika `nonexistentLeapDays` içindedir ve
++           varsayılan yoktur.
++       entry #round   29 Şubat'ı olmayan bir yılda onun yerini tutan tarih
++     entry .apply   `Anniversary(month, day)`: parçalarından bir yıldönümü
++     entry .inspectable   ISO 8601'in yılsız tarihi, `--03-14`; bağlam gerektirmez
++     entry .showable   kapsamdaki `Date.Endianness`, `Months` ve `Date.Separation`'dan `14 March` ya da `March 14`
++   entry .day   bir `Anniversary`'nin günü
++   entry .month   bir `Anniversary`'nin ayı
++   entry .apply   `year()`, `day()` ve `days()` sayıyı okur; `anniversary(year)` o yılın tarihidir
++       Aynı adlı dört genişletme: `Year` ve `Day` üzerinde (hedef adları `yearValue`
++       ve `dayValue` ile) alttaki `Int`; `WorkingDays` üzerinde sayı; `Anniversary` üzerinde ise
++       kapsamdaki `RomanCalendar` ve
++       `Anniversary.NonexistentLeapDay` aracılığıyla verilen yıldaki tarih.
++   entry .tzInterpolator   `tz"…"` arkasındaki makro: adı tz veritabanında bulunan bir `Timezone`
++       Yerine koyma içeren bir sabiti ve ne bir uzaklık olan ne de derleyicinin kendi veritabanı
++       kopyasında bulunan bir adı _`name` geçerli bir saat dilimi tanımlayıcısı değil_ iletisiyle
++       reddeder. Açılımı, bulduğu `Tzdb.Zone`'u kurar.
++   entry .tsInterpolator   `ts"…"` arkasındaki makro: sabitin hassasiyetine göre bir yıl, ay, tarih, zaman damgası ya da moment
++       Kanonik ISO 8601'i (dört rakamlı bir yıl, ardından isteğe bağlı ay, gün, saat, kesir
++       ve dilim) ya da RFC 1123'ü ayrıştırır, tarihi Gregoryen takvime, zamanı
++       saate göre doğrular ve türü hassasiyetle eşleşen değeri yerleştirir; `:60` artık saniyesi
++       `leap = Leap.Inserted` ile `:59`'da bir `Moment` olarak yerleştirilir.
++   entry .durInterpolator   `dur"…"` arkasındaki makro: `Timespan` olarak bir ISO 8601 süresi
++   entry .recInterpolator   `rec"…"` arkasındaki makro: `Recurrence` olarak bir ISO 8601 yinelenen aralığı
++       Sabiti `/` işaretinden yineleme sayısı, başlangıç (`ts"…"` olarak ayrıştırılır) ve
++       dönem (`dur"…"` olarak ayrıştırılır) olarak böler, başarısız bölümün altını çizer ve başlangıç türü
++       sabitin hassasiyetini izleyen bir `Recurrence` yerleştirir.
++   entry .parseDuration   `dur"…"` ve `Timespan`'in çözücüsü tarafından paylaşılan ISO 8601 süre ayrıştırıcısı
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, en az bir bileşenle; yıllar, aylar, haftalar, günler, saatler, dakikalar ve
++       (kesirli) saniyelerden oluşan bir demet ya da bir ileti olarak.
++   entry .monthstampMinus   `2024-Jan-15` arkasındaki makro: kod derlenirken doğrulanan bir tarih
++       Inline edilmiş işlenenleri sabitlerine kadar izler, kapsamdaki `RomanCalendar`'ı
++       standart olanlardan biri olarak tanımlar (gerekirse yerel bir takma ad aracılığıyla), tarihi doğrular ve
++       `Date.julianDay(n)` yerleştirir. Sabit olmayan bir yıl, ay ya da gün veya tanınmayan bir
++       takvim, bunu belirten ve takvimin `jdn`'ine işaret eden bir iletiyle durdurur.
++   entry .validTime   `7.25.am` ve `7.25.pm` arkasındaki makro: bir sabitten bir `Clockface`
++       Tam olarak iki rakamlı dakika, 60'ın altında dakika ve en fazla 12 olan bir saat gerektirir; her biri
++       kendi hatasıyla; `pm` için (ve `12.xx.am` için) on iki saat ekler, `12.xx.pm` için eklemez;
++       böylece öğle ve gece yarısı doğru çıkar.
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: İngilizce `Vernacular`'ın kullandığı son ek
+
+@ 0 13 0 08012f82e86ce99a0446fe7636459ac4
++           Hata `↯/s.73.5`: _`text` tanınan bir süre değil_. Negatif bir değer, bir sözcük,
++           bilinmeyen bir birim ya da boş bir metin.
++       entry #text   süre olmayan metin
++   entry .long   bir anın çentik sayısı
++   entry .over   `instant.over[Tai]`: TAI üzerinden, başka bir zaman çizelgesinde aynı an
++       Her iki zaman çizelgesi için bir `Chronometry` gerektirir; bu yüzden bir `Monotonic` an dönüştürülemez.
++   entry .~   `start ~ finish`: anlardan oluşan yarı açık bir `Period`
++   entry .in   `instant.in(timezone)`: bir bölgedeki `Moment` olarak an
++       Bir `RomanCalendar` ve zaman çizelgesinin `Chronometry`'sini gerektirir. Tarih
++       proleptik Gregoryen takvimde alınır; geri alma çakışmasının sonraki tarafındaki
++       bir an `Occurrence.Second` olarak işaretlenir, böylece yeniden bu ana bağlanır.
++   entry .timestamp   `instant.timestamp`: kapsamdaki `Timezone`'da bölgesiz bir `Timestamp` olarak an
++   entry .from   `duration.from(instant)`: bir anda başlayıp süre boyunca devam eden `Period`
+
+% 1 1 0 05c388311963996a11e04c2b792d6a82
+
+@ 0 7 0 159fd4558e39088713336cd941bee1e0
++       Bir `Timezone`, bir yerin sivil zaman kurallarıdır ve IANA tz veritabanının verdiği adla anılır:
++       `Europe/London`, `America/New_York`, `UTC`. Bir `Moment`'in taşıdığı ve
++       `Instant#in` ile `Timestamp#in`'in aldığı şeydir; aynı zamanda `today()` ve
++       `Timestamp#instant`'ın okuduğu bağlamdır. Bir ad her zaman denetlenir: kod derlenirken
++       `tz"…"` interpolatörü, çalışma zamanında ise `Timezone(name)` ya da `text.as[Timezone]`
++       tarafından; bunlar veritabanında olmayan bir ad için `Timezone.Error` bildirir. `Z`, `+01:00`,
++       `-0330` ya da `UTC+2` olarak yazılan, UT'den sabit bir uzaklık da bir addır.
+
+@ 0 6 0 00c7573a55c6d9d20c273f1479e1d109
++       Bölgenin kuralları onun `#zone`'udur: platformdan değil, kütüphanenin parçası olan tz
++       veritabanı sürümünden gelen bir `Tzdb.Zone`; bu yüzden JVM'de, Scala.js altında ve bir Wasm
++       bileşeninde aynıdırlar. Bir `tz"…"` sabiti, bölgesini kuran koda açılır ve böylece program
++       çalışırken hiçbir şey okumaz ya da ayrıştırmaz; çalışma zamanında aranan bir ad ise
++       kapsamdaki `Tzdb.Database` içinde bulunur. Aynı adı taşıyan iki saat dilimi
++       eşittir.
+
+@ 0 29 0 10250a9686b0a5f20be3566a6e393c6e
++   entry .apply   `Timezone(name)`: adıyla bir bölge; `Timezone(zone)`: bir `Tzdb.Zone`'un saat dilimi
++       Adla, bölge kapsamdaki `Tzdb.Database` içinde aranır; başka biri verilmedikçe bu,
++       paketlenmiş sürümdür; bir `Tactic[Timezone.Error]` gerektirir ve `name.as[Timezone]` ile
++       aynıdır. Bir `Tzdb.Zone`'dan ise, ister kodda yazılmış ister başka verilerden okunmuş
++       olsun, başarısız olamaz.
++   entry .system   platformun ayarlı olduğu bölge
++       Bir program platformun bölgesini değiştirebileceğinden her çağrıldığında okunur. Adı
++       platformun kendi adıdır, örneğin `Europe/London`; kuralları ise kapsamdaki
++       `Tzdb.Database`'in o ad altında tuttuğu kurallardır. Veritabanında bu ad yoksa, paketlenmiş
++       veritabanında Scala.js altında hiçbir şey bulunmadığı gibi, bölge platformun adı altında,
++       platformun UT'den şimdiki uzaklığıdır ve sabittir.
++   entry .unsafeFrom   adıyla, denetlenmeden sabit bir uzaklık; `tz"…"` ve `ts"…"` makroları için
++       `Unsafe` yeteneğini alır. Makrolar adın bir uzaklığın adı olduğunu açılım sırasında zaten
++       denetlemiştir; bu yüzden üretilen kod hiçbir şeyi yeniden denetlemez; sıradan kod
++       `.apply`'ı kullanır.
++   entry .unsafeEmbedded   adıyla ve onu kuran kodla bir bölge; `tz"…"` makrosu için
++       `Unsafe` yeteneğini alır; bu yetenek, bölgenin veritabanında o ad altında bulunan bölge
++       olduğunu ileri sürer. Bölge, kendisine ilk kez bir şey sorulduğunda ve adının her sabiti
++       için bir kez kurulur.
++   entry .inspectable   `timezone.inspect`: bölgesinin tanımı, tz veritabanının gösterimiyle
++       `timezone.zone.inspect` ile aynı metin; bkz. `Tzdb.Zone.inspectable`.
++   entry .discernible   iki saat dilimi, adları eşit olduğunda eşittir
++   entry .decodable   `text.as[Timezone]`; bilinmeyen bir ad için `Timezone.Error` bildirir
++       Sabit bir uzaklığı okur ya da adı kapsamdaki `Tzdb.Database` içinde bulur; bir
++       `Tactic[Timezone.Error]` gerektirir.
++   entry .interpolable   kod derlenirken bölge veritabanına karşı denetlenen `tz"Europe/London"` değişmezi
++       `StringContext` üzerindeki `tz` genişletmesiyle ulaşılır; ad yer değiştirme içermeyen bir değişmez
++       olmalıdır ve bilinmeyen bir ad bir derleme hatasıdır.
++   entry .Error   veritabanında bir bölge olmayan bir ad için bildirilir
+
+@ 0 6 0 0016d6f7d2e0442a0216d7f1fb2f7500
++         Hata `↯/s.73.10`: _`name` adı bilinen bir saat dilimini göstermiyor_;
++         `Timezone(name)` ve `text.as[Timezone]` tarafından bildirilir.
++     entry #name   bölge olmayan ad
++   entry #name   bölgenin tz veritabanı adı, metin olarak
++   entry #zone   bölgenin belirtimi, bir `Tzdb.Zone`; ilk istendiğinde hesaplanır
++   entry #stdlib   onu alan Java API'leri için, bölge bir `java.time.ZoneId` olarak
+
+@ 0 1 0 11cb11e1a87da02a14536eca8ed4cad7
++ entry .Tzdb   tz veritabanı: bir değer olarak bir bölgenin belirtimi, bunun verdikleri ve veritabanı dosyalarının bir okuyucusu
+
+@ 0 4 0 07953049fe223c8502961668057eb044
++       Her `Timezone`'un ardındaki kurallar IANA tz veritabanından gelir; `Tzdb` onun
++       kaynak dosyalarını (`europe`, `northamerica`, …) bir platform API'si yerine doğrudan okur.
++       Bunların bir sürümü, bu yazının yazıldığı sırada 2026f, kütüphanenin kaynakları arasındadır:
++       `Tzdb.Database.bundled`.
+
+@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
++       Bir `Tzdb.Zone`, sıradan değerler olarak tek bir bölgenin belirtimidir: her biri bir `Rule`
++       listesini izleyen, standart bir uzaklığı ve bir kısaltma biçimi olan `Era`'lar. Bir
++       `Database` içinde bulunabilir ya da hiçbir dosya olmadan kodda yazılabilir:
+
+% 0 1 0 1a0dec43166e4ec70c9c7033046b064d
+
+% 0 9 0 0ad46e1a06bb860703bde22a9d90b18f
+
+@ 0 3 0 01c5b20e9a418ab000ff8b882b5110ba
++       Her uzaklık ve günün her saati saniye cinsindendir; her an ise UT'de 1970'in başlangıcından
++       beri geçen saniyelerle ölçülür. Hesaplama veritabanının kendi derleyicisi `zic`'i izler ve
++       sürümdeki her bölgenin 1800'den 2100'e kadarki her geçişi için ona karşı sınanır.
+
+@ 0 26 0 0bc11c9bc1773d40184afa67ca29b096
++   entry .Reckoning   veritabanındaki bir gün saatinin nasıl hesaplandığı: `Wall`, `Standard` ya da `Universal`
++       Yaz saati dahil, duvardaki saate göre, veritabanının `2:00`'ı gibi; bölgenin standart
++       saatine göre, `2:00s`; ya da UT'ye göre, `2:00u`.
++   entry .Day   bir kuralın yürürlüğe girdiği ya da bir dönemin sona erdiği ay günü
++       Veritabanının `ON` biçimlerinin bir enum'u: `15` için `Exact(day)`; `lastSun` için
++       `Last(weekday)`; `Sun>=8` için, yani ayın 8'i ya da sonrasındaki ilk pazar için
++       `After(weekday, day)`; ve `Sun<=25` için, yani 25'i ya da öncesindeki son pazar için
++       `Before(weekday, day)`. Son ikisi sonraki ya da önceki aya düşebilir.
++   entry .Forever   son yılı olmayan bir kuralın son yılı: veritabanının `max`'ı
++   entry .Rule   bir kural kümesinin bir satırı: saatlerin her yıl ne zaman ve ne kadar değiştiği
++     entry #from   kuralın uygulandığı ilk yıl
++     entry #to   son yıl ya da `Tzdb.Forever`
++     entry #month   değişikliğin ayı
++     entry #day   değişikliğin günü, bir `Tzdb.Day` olarak
++     entry #time   değişikliğin günün saati, gece yarısından sonraki saniyeler olarak; bir günden fazla olabilir
++     entry #reckoning   `time`'ın nasıl hesaplandığı; verilmedikçe `Wall`
++     entry #save   saatlerin standart saatten ileri alındığı saniye sayısı; verilmedikçe 0
++     entry #daylight   saatin yaz saati olup olmadığı; verilmedikçe false
++     entry #letters   kısaltmanın değişken kısmı; bir dönemin biçimindeki `%s`'nin yerini alır
++   entry .Until   bir dönemin ne zaman bittiği: onun parçası olmayan ilk an
++     entry #year   yıl
++     entry #month   ay; verilmedikçe ocak
++     entry #day   gün, bir `Tzdb.Day` olarak; verilmedikçe ayın 1'i
++     entry #time   günün saati, gece yarısından sonraki saniyeler olarak; verilmedikçe 0
++     entry #reckoning   `time`'ın nasıl hesaplandığı; verilmedikçe `Wall`
++   entry .Era   bir bölgenin tarihçesinin bir bölümü: standart uzaklığı, kuralları ve kısaltması
+
+@ 0 62 0 1e4f5e9d7eb6894e019c1f6e2881c5f6
++         Standart saat UT'den `offset` saniye ileridedir. Saatler `rules`'u izler; kural
++         yoksa standart saatin `save` saniye ilerisinde kalır. Kısaltma `format`'tan
++         oluşturulur: `%s` bir kuralın harfleri, `%z` rakamlarla uzaklıktır; `GMT/BST`'de ise
++         ilki standart saat, ikincisi yaz saati içindir. Bir bölgenin son döneminin
++         `until`'i yoktur.
++     entry #offset   standart saatin UT'den ileride olduğu saniye sayısı; Greenwich'in batısında negatif
++     entry #format   kısaltmanın biçimi
++     entry #rules   saatlerin izlediği kurallar; verilmedikçe yok
++     entry #save   kural yokken, saatlerin standart saatten ileride kaldığı saniye sayısı
++     entry #daylight   kural yokken, saatin yaz saati olup olmadığı
++     entry #until   dönemin ne zaman bittiği ya da sonuncusu için `Unset`
++   entry .State   bir bölgede belirli bir zamanda geçerli olan: uzaklığı, yaz saati olup olmadığı ve adı
++     entry #offset   saatlerin UT'den ne kadar ileride olduğu, saniye cinsinden
++     entry #daylight   yaz saatinin yürürlükte olup olmadığı
++     entry #abbreviation   saatin nasıl adlandırıldığı, örneğin `BST`
++   entry .Transition   bir an ve o andan itibaren bir bölgede geçerli olan
++     entry #instant   an, UT'de 1970'in başlangıcından beri geçen saniyeler olarak
++     entry #state   o andan itibaren geçerli olan `Tzdb.State`
++   entry .Resolution   saatteki bir zamanın bir bölgede neye karşılık geldiği: tek bir an, hiçbiri ya da iki an
++       Bir enum: `Unique(offset)`; saatler ileri alınırken atlanan bir zaman için
++       `Gap(before, after)`; saatler geri alınırken iki kez yaşanan bir zaman için ise
++       `Overlap(before, after)`; her biri değişiklikten önceki ve sonraki uzaklıkla.
++   entry .Zone   tek bir saat diliminin belirtimi: adı ve en eskisi başta olmak üzere dönemleri
++     entry .inspectable   `zone.inspect`: bölgenin tanımı, tz veritabanının kendi gösterimiyle
++         Dönemlerinin izlediği her kural kümesi için `Rule` satırları, ardından devam satırlarıyla
++         bir `Zone` satırı; `Tzdb.Database.zone(name, source)` bunu eşit bir bölge olarak
++         geri okur. Bir bölge, veritabanının kümelere verdiği adları tutmadığından kümeler ilk
++         kullanıldıkları sırayla `A`, `B`, … olarak adlandırılır.
++
++         ```scala
++         tz"+05:30".inspect   // t"Zone +05:30 5:30 - +05:30"
++         ```
++     entry #name   bölgenin adı
++     entry #eras   bölgenin dönemleri, en eskisi başta
++     entry #at   `zone.at(instant)`: bir anda geçerli olan `Tzdb.State`
++     entry #resolve   `zone.resolve(local)`: saatteki bir zamanın neye karşılık geldiği, bir `Tzdb.Resolution` olarak
++         `local`, saat UT'yi gösteriyormuş gibi sayılan, 1970'in başlangıcından beri geçen
++         saniyeler olarak saatteki zamandır.
++     entry #transitions   `zone.transitions(from, until)`: `from`'dan önceki durum ve `until`'den önceki her geçiş
++   entry .Database   bir sürümün saat dilimleri: adıyla her bölge ve bir bölgeyi gösteren diğer her ad
++     entry .files   bir sürümün, bölgelerini ve bağlantılarını tanımlayan dosyaları: `africa` … `backward`
++     entry .bundled   kütüphanenin birlikte derlendiği sürüm; platformun kaynaklarından okunur
++         Scala.js gibi kaynak tutmayan bir platformun burada hiç bölgesi olmayan bir veritabanı
++         vardır; `tz"…"` sabitlerinin buna ihtiyacı yoktur ve `.embedded` bir tane sağlar.
++     entry .default   hiçbiri verilmediğinde kapsamdaki `Tzdb.Database`: `.bundled`
++     entry .embedded   sürümün her bölgesi, derlenirken programın bir parçası yapılır
++         Bir bölgenin yalnızca çalışma zamanında bilinen bir adla bulunması gereken, kaynakları
++         olmayan bir platform için: `given Tzdb.Database = Tzdb.Database.embedded`. Programda
++         yaklaşık 155 kB metin tutar ve veritabanı ilk kullanıldığında ayrıştırılır.
++     entry .unsafeRead   bir sürümün kendi satırlarından, denetlenmeden bir veritabanı; `.embedded` için
++     entry .zone   `Tzdb.Database.zone(name, source)`: `inspect`'in yazdığı biçimde, onu tanımlayan satırlardan bir bölge
++         Bir `Tactic[Tzdb.Error]` gerektirir.
++     entry .parse   `Tzdb.Database.parse(sources)`: bir sürümün dosyalarının metninden bir veritabanı
++         `#` sonrasındaki yorumlar atılır; bir `Rule` ya da `Link` satırı tek başına, bir `Zone`
++         satırı ise altındaki devam satırlarıyla okunur. Biçimin izin vermediği her satır için
++         bildirilen bir `Tactic[Tzdb.Error]` gerektirir. Veritabanının `version`'ı yoktur.
++     entry #version   sürüm, örneğin `2026f`, ya da bilinmiyorsa `Unset`
++     entry #zones   adıyla her bölge
++     entry #links   gösterdiği ada göre diğer her ad
++     entry #canonical   `database.canonical(name)`: bir adın gösterdiği bölgenin adı ya da `Unset`
++     entry #zone   `database.zone(name)`: bir adın gösterdiği bölge, o ad altında, ya da `Unset`
++   entry .Error   veritabanının bir satırı ayrıştırılamadığında bildirilir
+
+@ 0 4 0 116464b9ef2865790238c4f559027302
++         column  İleti
++         column  Not
++         row  `CouldNotParseTime(time)`  1  _`time` saati ayrıştırılamadı_  bozuk bir `AT`, `STDOFF` ya da `SAVE`
++         row  `UnexpectedRule`  2  _beklenmeyen kural_  alanları yanlış olan bir `Rule` satırı
+
+@ 0 7 0 197a12e8c91142a71fd9b40827eb1256
++         row  `UnexpectedZoneInfo`  4  _beklenmeyen bölge bilgisi_  üstünde `Zone` olmayan bir devam satırı
++         row  `UnparsableDate`  5  _tarih ayrıştırılamadı_  bilinen biçimlerin hiçbiri olmayan bir `ON` alanı
++         row  `BadZoneInfo(line)`  6  _hatalı bölge bilgisi: `line`_  satırın alanları, köşeli parantez içinde
++         row  `BadName(name)`  7  _`name` adı geçerli değil_  kaynağın tanımlamadığı bir ad
++         row  `NoTzdbFile(name)`  8  _`name` bölge dosyası sınıf yolunda bulunamadı_
++         row  `BadNumber(text)`  9  _`text` bir sayı değil_  bir yıl ya da bir saatin bir parçası
++         row  `UnknownRules(name)`  10  _`name` adlı bir kural yok_  hiçbir `Rule`'un tanımlamadığı bir kural kümesini adlandıran bir `Zone` satırı
+
+@ 0 4 0 0d2ddc75b95ae12f1120e7112a8346c8
++     entry .communicable   her nedeni iletisi olarak işler
++     entry .Reason   bir satırın neden başarısız olduğu, 1'den 10'a numaralı
++     entry #reason   `Tzdb.Error.Reason`
++     entry #line   kusurun birden başlayan satır numarası
+
+@ 0 4 0 15bfa57baae9747d05c1a3cf520c3893
++       `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat` ve `Sun` durumlarından oluşan, durumlar yalın kullanılsın diye
++       pakete dışa aktarılan bir enum. `Date#weekday` bir tarihin haftanın günüdür, `WeekdayOrdinal`
++       bir yineleme kuralı için birini bir sıra sayısıyla eşler, `Tzdb.Day` ise onları tz
++       veritabanının `lastSun` biçimlerinde kullanır.

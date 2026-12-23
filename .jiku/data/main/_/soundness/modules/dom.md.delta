@@ -95,6 +95,8 @@ jiku 2 release
 
 @ 0 67 0 1949fb29130c9c321b63099ac30d0cc9
 
+@ 0 24 0 139287f02cb9341f197f130fe8f459bd
+
 @ 2 0 0 1fdebadd1fbfe7c21b130b29fe980769
 + A value of another type is passed where it is known how the browser makes one from it. A
 + `Constructible` instance says that a foreign value of some type is constructed from a value
@@ -539,4 +541,4 @@ jiku 2 release
 + secure origin, which is HTTPS or `localhost`.
 +
 
-@ 0 333 0 1d0e13278aad778901758362dd0eb8cc
+@ 0 392 0 1e31cd2da16f20910c0e464ee5affd42

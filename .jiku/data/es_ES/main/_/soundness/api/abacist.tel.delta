@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 5 0 007b1742a70f44301771818d470b757c
++     La biblioteca tiene un único conjunto de fuentes, `abacist.core`, para todas las plataformas, y
++     depende de quantitative para sus unidades. Todo salvo las cotas `AnyUnit` y `Divisions` se
++     exporta a `soundness`. El tipo `Quanta` se declara en `abacist.protointernal`, cuyos métodos de
++     extensión se aplican a todo `Quanta` sin necesidad de importación, y las macros en
++     `abacist.internal`; ninguno de los dos está pensado para usarse directamente.
+
+@ 0 27 0 0d279f785ea7e5cd1aec41f87da4f1a6
++     entry .divisible   `/` por un `Double`, redondeando la mitad hacia arriba a la unidad base más cercana
++     entry .negatable   `-` unario sobre un `Quanta`, que niega todos los componentes
++     entry .showQuanta   construye el `Showable` de un tipo `Quanta`: los nombres de un given `UnitsNames`, o los símbolos de las unidades
++         La implementación que hay detrás de `.showable` y `.showableBare`. Sin un `UnitsNames`, cada
++         componente distinto de cero es su número y el símbolo de su unidad, unidos por espacios
++         (`1st 3lb 2oz`); un valor cuyos componentes son todos cero se muestra como un cero de su
++         unidad más pequeña (`0oz`).
++     entry .inspectQuanta   construye el `Inspectable` de un tipo `Quanta`: todos los componentes, ceros incluidos
++         La implementación que hay detrás de `.inspectable` y `.inspectableBare`, que representa
++         `Quanta(0st 3lb 2oz)`, para que un `Long` empaquetado nunca se inspeccione como un
++         número desnudo.
++     entry .inspectable   inspecciona un `Quanta` con un `Form` como `Quanta(0st 3lb 2oz)`
++     entry .inspectableBare   inspecciona un `Quanta[Base]` desnudo como `Quanta(9s)`
++     entry .showable   muestra un `Quanta` con un `Form` mediante sus componentes distintos de cero, como `3lb 2oz`
++     entry .showableBare   muestra un `Quanta[Base]` desnudo mediante su recuento y su unidad, como `9s`
++     entry .distributiveQuanta   construye el `Distributive` de un tipo `Quanta`, por sus componentes
++         La implementación que hay detrás de `.distributive2` y `.distributive2Bare`: las partes
++         de un valor son sus componentes como `Long`s, empezando por la unidad mayor, y las
++         partes formateadas se colocan como `2 st, 3 lb, 4 oz`.
++     entry .distributive2   formatea un `Quanta` con un `Form` componente a componente, como `Distributive by Long`
++     entry .distributive2Bare   formatea un `Quanta[Base]` desnudo como su único componente, como `Distributive by Long`
++     entry .distributive   crea un `Distributive by Long` a partir de una función de partes y una función de colocación
++   entry .long   el valor como un único `Long`: todo él contado en su unidad más pequeña
++       Una extensión de todo `Quanta`. Un `TimeSeconds` de `Quanta(1, 30, 0)` es `5400`.
++   entry .apply   el componente de un `Quanta` en una de sus unidades, como `value[Minutes]`
++       Una extensión de todo `Quanta`, que recibe el constructor de tipo de la unidad (`Feet`, no
++       `Feet[1]`). Una unidad que no está en la cascada es un error de compilación, _the Quanta
++       does not include this unit_ (`↯/s.54.1`).

@@ -71,7 +71,7 @@ row  *could not* + verb  an operation that failed in the environment (network, f
 row  *cannot* + verb  a request the library refuses by construction  `a command cannot end with an escape character`
 row  *has no X*  a missing part  `the JAR has no manifest`
 row  *already has X*  a conflicting part
-row  *must*  only a rule the reader can satisfy by changing their input  `a port number must be specified after a colon`
+row  *must*  only a rule the reader can satisfy by changing their input  `a hexadecimal value must have an even number of digits`
 ```
 
 - Prefer the singular, concrete noun (`the manifest`, `this JAR`, `the document`) to a
@@ -108,7 +108,7 @@ one place per type rather than at each message. Consequences:
   interpolated `Text`.
 - A list of messages is a list, not a joined string: `List[Message]` renders as bullets, one
   per line. Do not `join` messages with commas.
-- Compile-time diagnostics raised by a macro carry their bolt code in the standard prefix
+- Compiletime diagnostics raised by a macro carry their bolt code in the standard prefix
   (`m"${bolt.label} $message"`); the message body follows this standard unchanged.
 
 ## 6. Log events

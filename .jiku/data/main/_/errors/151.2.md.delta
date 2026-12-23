@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 12ff7c64688fcc250373466d4b4d0637
++ Raised at compiletime by Phalanx's `simd` macro when the lambda of a loop gives a lane

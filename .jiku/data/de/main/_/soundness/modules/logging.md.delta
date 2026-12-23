@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 0973b2811386d5bc05cf1cf4af6a4423
++ - [Fehler](errors.md#defining-an-error) beschreibt die Nachrichten, als die Ereignisse
++   geschrieben werden.
++ - [Terminal](terminal.md#styled-text) beschreibt den gestalteten Text, den ein Terminal-Logger
++   schreibt.
++ - [Nebenläufigkeit](concurrency.md) beschreibt `supervise`, unter dem ein Logger läuft.
++ - [Stacktraces](stack-traces.md) stellt den Trace eines Fehlers dar, der geloggt wird.
++ - [HTTP-Server](http-server.md), [Service-Discovery](service-discovery.md) und
++   [Metaprogrammierung](metaprogramming.md) loggen ihre Ereignisse über die Logger im
++   Geltungsbereich.

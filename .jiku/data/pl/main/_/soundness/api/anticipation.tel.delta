@@ -1,25 +1,17 @@
 jiku 2 language
 
-@ 0 6 0 005118516223a713083934f4e4619d25
-+     `String` konwertuje się niejawnie tam, gdzie oczekiwany jest `Text` (`Text.conversion`),
-+     a `tt` i `s` konwertują jawnie. Jego obiekt towarzyszący dostarcza `+` z `Text` i ze
-+     `String`, `*` przez `Int`, pusty tekst jako `Zeroic`, klasy typów kolekcji
-+     (`Traversable by Char`, `Reshapable`, `Inclusive`, `Reversible`), równość z samym sobą
-+     i ze `String` oraz `Typeable`, aby `case text: Text` dopasowywało `String`. Wszystkie są w
-+     zasięgu niejawnym; żadne nie wymaga importu.
+@ 0 6 0 1d102001bd1f2b1800be92bdbea7b0b6
++     Biblioteka jest podzielona na wiele małych, niezależnych od platformy komponentów, aby
++     biblioteka zależała tylko od pojęć, które wymienia: `anticipation.generic`
++     (`Abstractable`, `Instantiable`, `Representative`), `text`, `opaque`, `codec`, `color`,
++     `gfx`, `focus`, `http`, `log`, `net`, `path`, `print`, `time`, `url` i `uuid`. Wszystko
++     jest eksportowane do modułu zbiorczego `soundness`, a pakiety wyboru łączą się z
++     blokami modułu zbiorczego o tych samych nazwach.
 
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
 + entry .Builder   modyfikowalny akumulator, który buduje wartość tekstową z dołączanych fragmentów
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
-
-@ 0 6 0 1161a3c4efaade530f1af83de383b353
-+       `Builder[textual]` to klasa abstrakcyjna stojąca za `TextBuilder` oraz za `Ascii.Builder`,
-+       `Writing.Builder` z Gossamer i budowniczymi innych typów tekstowych, z których każdego
-+       uzyskuje się przez jego `Textual#builder`. Kawałki dodaje się przez `#append` (wartość
-+       tego typu albo pojedynczy `Char`), a wynik odczytuje się przez `#apply`. `build` z
-+       Gossamer wykonuje blok, w którym `append` i `appendln` z poziomu pakietu piszą do
-+       budowniczego jako wartości kontekstowej.
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
@@ -40,28 +32,6 @@ jiku 2 language
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-@ 0 5 0 11f40bf655cd88561068909eb533ec9e
-+       `TextBuilder(size)` na początku rezerwuje miejsce na `size` znaków, a `TextBuilder()` na
-+       16. `Textual.text.builder` z gossamer zwraca taki budowniczy, a `Text.build` ogranicza
-+       jego zasięg do bloku.
-+   entry #put   dopisuje jeden znak
-+   entry #length   liczba znaków dopisanych dotąd
-
-@ 0 17 0 027b0034a788f5710fd8dd308da0b345
-+         Typ nieprzezroczysty `Text <: Matchable & caps.Pure`, w czasie wykonania `String`. Jego
-+         obiekt towarzyszący zawiera instancje, które czynią go pełnoprawnym typem tekstowym.
-+     entry .apply   tworzy `Text` ze `String`, z tablicy znaków lub z tablicy bajtów ASCII
-+         Bajty są dekodowane jako US-ASCII; dla innego zestawu znaków należy użyć dekodera.
-+     entry .s   `Text` jako `String`: `text.s`
-+     entry .zeroic   pusty tekst jako zero dla `Text`
-+     entry .concatenable   `text+text`, konkatenacja dwóch `Text`
-+     entry .addableString   `text+string`, dołączenie `String` do `Text`
-+     entry .multiplicable   `text*n`, powtórzenie `Text` `n` razy; ujemna liczba daje pusty tekst
-+     entry .fromString   pozwala metodzie `@main` przyjmować parametry `Text` z wiersza poleceń
-+     entry .traversable   przechodzi `Text` jako jego znaki `Char`
-+     entry .reshapable   odbudowuje `Text` z przejścia po znakach `Char`
-+     entry .inclusive   czy `Text` zawiera `Char`
-+     entry .convertible   zbiera dowolne przejście po znakach `Char` w `Text`
-+     entry .reversible   odwraca `Text`, zachowując pary zastępcze w całości
-+     entry .conversion   konwertuje `String` na `Text` wszędzie tam, gdzie oczekiwany jest `Text`
-+     entry .typeable   pozwala, by wzorzec `case text: Text` dopasowywał dowolny `String`
+@ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
++       `Channel` jest eksportowany do modułu zbiorczego `soundness`, a rodziny kanałów `Red`,
++       `Green`, `Blue` i pozostałe są jego składowymi, jak `Channel.Red[5]`.

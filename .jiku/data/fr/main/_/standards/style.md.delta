@@ -1,9 +1,38 @@
 jiku 2 language
 
-@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
-+ column  Commande
-+ column  Vérifie
-+ row  `make fuelcheck`  compile chaque tutoriel avec fuel contre l'assemblage de test de `main` lui-même (`.pyrocosm/fuel/config.tel`)
-+ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  la même chose, pour un seul tutoriel ; `FUELCHECK='--language en'` pour l'anglais seul
-+ row  `make doccheck`  évalue chaque bloc par le REPL flame (`etc/doccheck.py`) contre la dernière version publiée, et vérifie les noms utilisés par rapport au source (`etc/doccheck-names.py`)
-+ row  `make doccheck DOC=json`  la même chose, pour un seul tutoriel
+@ 0 13 0 004b2625296a99e9099e8c08d7bab7fe
++ - Un exemple doit introduire chaque nom qu'il utilise, dans un bloc du même tutoriel, afin que
++   les blocs forment une seule session continue. Là où un tutoriel a besoin d'une valeur qu'il ne
++   peut raisonnablement construire dans la prose — un chemin qui doit exister, un service en
++   cours d'exécution —, placez la liaison dans `etc/fixtures/<tutorial>.scala`, que les deux
++   vérificateurs compilent avant le premier bloc.
++ - Une ligne qui n'est pas censée compiler porte un commentaire final `// does not compile`
++   (suivi éventuellement d'une explication après un deux-points). Les deux vérificateurs la
++   compilent isolément et la signalent si elle compile malgré tout ; fuel affiche son erreur
++   comme une note sur la ligne. Les nouveaux exemples utilisent plutôt un bloc `errors show`, pour
++   la raison donnée sous « Montrer, non dire ».
++ - Un bloc ordinaire que le vérificateur REPL ne doit pas évaluer suit une ligne contenant
++   `<!-- doccheck: skip -->`, et un tutoriel dont les exemples ont besoin d'une fonctionnalité du
++   langage dans le REPL la demande une fois par une ligne contenant
++   `<!-- doccheck: language captureChecking -->`.
++ - Un bloc qui en dit plus que son code le fait dans un préambule TEL : il s'ouvre par
++   ` ```scala fuel `, et le préambule se termine à une ligne contenant `##`. Ses directives
++   figurent ci-dessous.
+
+@ 0 16 0 066da78b46d375e318944bc1c4614353
++ column  À utiliser pour
++ column  Effet
++ row  `typecheck`  un bloc qui ne peut pas s'exécuter dans une session REPL : un bloc qui ouvre un navigateur, lie un socket, lit un terminal, lance une JVM  fuel le compile, et le vérificateur REPL le laisse de côté
++ row  `compile`  un bloc dont le code dépend de l'expansion d'une macro ou d'un given inline, ou qui échoue à dessein à la compilation  fuel le compile entièrement, là où `typecheck` s'arrête avant l'expansion ; le vérificateur REPL le laisse de côté
++ row  `errors show`  un bloc dont le propos est son erreur  l'erreur est rendue sous le bloc
++ row  `run`  un bloc dont le propos est ce qu'il affiche, ou l'erreur qu'il lève  fuel le compile et l'exécute, et affiche sa sortie sous le bloc ; le vérificateur REPL le laisse de côté
++ row  `highlight`  la partie d'un bloc dont parle la prose  la plage est soulignée, avec une légende à côté
++ row  `error`, `caution`  une partie d'un bloc qui est fausse, ou risquée, à dessein  la plage est marquée comme le compilateur la marquerait, avec la légende donnée
++ row  `parse`  une ébauche qui n'est pas du tout censée compiler  elle est seulement analysée
++ row  `feature experimental.captureChecking`  le premier bloc qui a besoin d'une fonctionnalité du langage  la fonctionnalité est activée à partir de là
++ row  `restart`  un bloc qui ne doit pas suivre ceux qui le précèdent  la session recommence à neuf
++ row  `frame`  une animation  chaque `frame` a son `code` (et éventuellement une `label`) ; les blocs suivants suivent la dernière
++ row  `alternative`  des versions du même code, une sous chaque onglet  chacune a son `code` (ou ses `frame`) ; les blocs suivants suivent la première
++ row  `substitute`  du code qui doit être là pour compiler mais qui n'est que du bruit pour le lecteur  la plage est affichée comme `...`, ou comme le texte donné
++ row  `focus`  une région d'un long fragment, ou d'une trame, dont parle la prose  tout le reste du bloc s'estompe
++ row  `path`  un bloc contenant le contenu d'un fichier  le nom du fichier est affiché au-dessus, et un bloc `run` peut le lire

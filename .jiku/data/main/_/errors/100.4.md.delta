@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0e67fc4a274e003e1aeaa636ddd07332
++ row  `↯/s.100.4.2`  `InvalidDomain`  The domain part is neither a valid hostname nor a valid IP literal.  `↯/s.100.4.2 the email address is not valid because the domain is not a valid hostname: the hostname is not valid because the character _ is not allowed in a hostname`  Correct the domain syntax; consult the inner `Hostname.Error`/`IpAddress.Error` variant for specifics.

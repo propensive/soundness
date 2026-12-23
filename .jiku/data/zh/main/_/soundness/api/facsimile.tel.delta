@@ -1,86 +1,21 @@
 jiku 2 language
 
-% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
+@ 0 1 0 1c948d45ba03373419b271c209842386
++     该库有三个源代码集：
 
-@ 0 8 0 002ed525443f4ff21f3ff99c0186d57e
-+     以 `Read & Write` 打开会得到一个句柄，其上可以使用**编辑**扩展，即 `setContents`、`appendPage`、`removePage`、`setInfo`、`setBookmarks`、`addLink`、`embedFont`、`useFont`，以及底层的 `set`、`allocate`、`newStream` 和 `free`；作用域关闭时，编辑会作为一次*增量更新*提交：原始字节保持原位，修改过的对象连同一个新的交叉引用段被追加到文件末尾，因此只理解原始文件的读取器仍然看到一个有效的文档。
-+     `create[Pdf^{}]` 以同样的接口创作一个全新的文档，并完整地写出它，先写到一个临时的同级文件，再原子地移动到目标位置。
+@ 0 2 0 1d65e55df2fa76ce1a45ecfdd375c113
++     - `facsimile.media`——`detectables.pdfDetectable`，它根据文件头开头的 `%PDF-` 识别 PDF，
++       媒体类型为 `application/pdf`。
 
-@ 0 7 0 006a11d7e7ed4e6f069d081e40dd7e9f
-+     一切都导出到 `soundness` 总括包中。
-+     `PdfFile(…).open(…)` 无需任何导入（它的 `Openable` 位于 `PdfFile` 的伴生对象中），但 `path.open[Pdf^{}]()`、`data.open[Pdf^{}]()` 和 `path.create[Pdf^{}]()` 是通过按名称导入的顶层 given 解析的（`import soundness.pdfCreatable`），因为 `import soundness.*` 不导入 given。
-+     在作用域内，`pdf` 是上下文中的文档；以 `doc ?=>` 打开的代码块则为它命名，编辑扩展需要这样做，因为它们是基于已授予写权限的句柄定型的。
+@ 0 35 0 1a9e258175ef0a751440560157fd8fe9
++         - **图形状态**（§8.4.4）：`Save`（`q`）、`Restore`（`Q`）、`Concat(matrix)`（`cm`）、`SetLineWidth(width)`（`w`）、`SetLineCap(cap)`（`J`）、`SetLineJoin(join)`（`j`）、`SetMiterLimit(limit)`（`M`）、`SetDashPattern(pattern, phase)`（`d`）、`SetIntent(intent)`（`ri`）、`SetFlatness(tolerance)`（`i`）、`SetParameters(name)`（`gs`）。
++         - **路径构造与绘制**（§8.5）：`Move(x, y)`（`m`）、`Line(x, y)`（`l`）、`Cubic(x1, y1, x2, y2, x3, y3)`（`c`）、`CubicStart(x2, y2, x3, y3)`（`v`）、`CubicEnd(x1, y1, x3, y3)`（`y`）、`Close`（`h`）、`Rectangle(x, y, width, height)`（`re`）、`Stroke`（`S`）、`CloseStroke`（`s`）、`Fill(rule)`（`f`、`F`、`f*`）、`FillStroke(rule)`（`B`、`B*`）、`CloseFillStroke(rule)`（`b`、`b*`）、`EndPath`（`n`）、`Clip(rule)`（`W`、`W*`）。
++         - **文本**（§9.4）：`BeginText`（`BT`）、`EndText`（`ET`）、`Offset(dx, dy)`（`Td`）、`OffsetLeading(dx, dy)`（`TD`）、`SetTextMatrix(matrix)`（`Tm`）、`NextLine`（`T*`）、`SetCharSpacing(space)`（`Tc`）、`SetWordSpacing(space)`（`Tw`）、`SetScaling(percent)`（`Tz`）、`SetLeading(leading)`（`TL`）、`SetFont(font, size)`（`Tf`）、`SetRenderMode(mode)`（`Tr`）、`SetRise(rise)`（`Ts`）、`ShowText(string)`（`Tj`）、`ShowTexts(elements)`（`TJ`，其元素是 `Data` 字符串和 `Double` 调整量）、`NextLineShow(string)`（`'`）、`NextLineShowSpaced(word, char, string)`（`"`）。
++         - **颜色**（§8.6.8）：`StrokeSpace(name)`（`CS`）、`FillSpace(name)`（`cs`）、`StrokeColor(components, pattern)`（`SC`、`SCN`）、`FillColor(components, pattern)`（`sc`、`scn`）、`StrokeGray(gray)`（`G`）、`FillGray(gray)`（`g`）、`StrokeRgb(color)`（`RG`，一个 `Srgb`）、`FillRgb(color)`（`rg`）、`StrokeCmyk(color)`（`K`，一个 `Cmyk`）、`FillCmyk(color)`（`k`）。
++         - **XObject、内联图像和着色**（§8.8–8.10）：`Draw(name)`（`Do`）、`InlineImage(parameters, data)`（`BI`…`ID`…`EI`）、`Shade(name)`（`sh`）。
++         - **标记内容与兼容性**（§14.6、§7.8.2）：`MarkPoint(tag, properties)`（`MP`、`DP`）、`BeginMarked(tag, properties)`（`BMC`、`BDC`）、`EndMarked`（`EMC`）、`BeginCompatibility`（`BX`）、`EndCompatibility`（`EX`）。
++         - **Type 3 字形度量**（§9.6.4）：`GlyphWidth(wx, wy)`（`d0`）、`GlyphMetrics(wx, wy, llx, lly, urx, ury)`（`d1`）。
++         - `Unrecognized(operator, operands)`：任何未列出的操作符，连同其操作数一起保留而不是失败，这是 `BX`/`EX` 兼容段所要求的。操作数格式错误的*已知*操作符会抛出带有 `MalformedOperator` 的 `Pdf.Error`。
 
-@ 0 6 0 15ffa5db4fb9f7380d6452d1af115e13
-+       `Pdf` 是一个打开的文档：它拥有字节源和已解析对象的缓存，任何流的载荷都只能通过它来解引用。
-+       它只存在于由 `PdfFile#open`、`path.open[Pdf^{}]()`、`data.open[Pdf^{}]()` 或 `path.create[Pdf^{}]()` 打开的作用域中，在那里它是包级 `pdf` 访问器所返回的上下文值；它是一种能力：编译器把它以及每个仍要通过它解析的值都限制在该作用域内。
-
-@ 0 7 0 152c2dc5f739c2140405978544092818
-+       编辑是 `(Pdf & Granting[Grant.Write])^` 上的一组扩展，以 `Read & Write` 打开的作用域（或 `create[Pdf^{}]`）提供这个句柄：`set`、`allocate`、`newStream`、`free`、`setContents`、`setRotation`、`setBox`、`setPageEntry`、`setInfo`、`embedFont`、`useFont`、`addResource`、`setAnnotations`、`addLink`、`setBookmarks`、`appendPage` 和 `removePage`。
-+       编辑累积在一个覆盖层中，每次读取都先查询它，因此修改会立即对 `#apply` 和 `#page` 可见，并在作用域关闭时作为增量更新写出。
-
-@ 0 6 0 0c83242ef707257e1b9547c7e567ff09
-+         一个由两个 `Int` 组成的 case class。
-+         在信任任何其他内容之前先读取头部，没有头部的文件会抛出带有 `NotPdf` 的 `Pdf.Error`。
-+         用 `create[Pdf^{}]` 创作的文档版本为 1.7。
-+     entry #major   主版本号，ISO 32000-1 所涵盖的每个文档都是 `1`
-+     entry #minor   次版本号
-+   entry .Attachment   来自文档 `/EmbeddedFiles` 名称树的一个嵌入文件
-
-@ 0 5 0 13c6962586b29c4009313d83f997b5a5
-+ entry .pdf   打开的作用域内的上下文文档：写 `pdf.pageCount`，而不是 `summon[Pdf]`
-+     作用域中 `Pdf^` 的透明内联访问器，仿照 parasite 的 `monitor`。
-+     每个用 `PdfFile#open`、`path.open[Pdf^{}]()` 或 `data.open[Pdf^{}]()` 打开的作用域都使文档成为上下文值，因此不为它命名的代码块写作 `pdf.page(Prim)`；为它命名的代码块（`open(Read & Write): doc ?=>`）则可以使用任一种写法。
-
-@ 0 7 0 17ce3250fce15d061adc46961dd487a1
-+ entry .set   按引用替换或定义一个对象
-+     写授权句柄 `(Pdf & Granting[Grant.Write])^` 上的扩展方法，可在以 `Read & Write` 或 `create[Pdf^{}]` 打开的作用域内使用。
-+     `doc.set(ref, value)` 把 `value` 记录为 `ref` 所指的对象，记录在每次读取都会首先查询的覆盖层中，因此该更改立即对 `Pdf#apply` 可见；作用域关闭时，它作为增量更新的一部分被写入。
-+     之前被释放的对象会被取消释放。
-+     （它叫 `set` 而不是 `update`，因为后者的赋值语法糖会与其他 `update` 冲突。）
-
-@ 0 3 0 07549d277e7c6086126f7b375141763c
-+       无需命名 `PdfFile`，也能通过顶层 given `pdfPathOpenable`（`path.open[Pdf^{}]()`）、`pdfDataOpenable`（`data.open[Pdf^{}]()`）和 `pdfCreatable`（`path.create[Pdf^{}]()`）进入同样的作用域，它们各自按名称导入。
-
-@ 0 6 0 04ee11509feb0a5c0968294fa8386c43
-+         `Self = PdfFile`、`Form = Pdf`、`Operand = Password`、`Result = Pdf`：以某种模式打开一个 `PdfFile`，可带一个 `Password` 标志，并以一个获得该模式所授予权限的 `Pdf` 运行代码块。
-+         `.openable` 是它的实例；该类是公开的，以便可以按类型命名这个 given。
-+     entry #open   以该模式、带密码标志为代码块打开文件
-+   entry .PdfPathOpenable   `path.open[Pdf^{}]()` 背后的 `Openable` 类
-
-@ 0 6 0 011a2a53dacce10604e385c2162cd0f1
-+         `Self` 是任何 `Abstractable across Paths to Text` 的路径类型，`Form = Pdf`，`Operand = Password`：`path.open[Pdf^{}]()` 就是 `PdfFile(path).open()`。
-+         必须写出形式，因为路径可以以多种形式打开。
-+         顶层 given `pdfPathOpenable` 是它的实例。
-+     entry #open   以该模式、带密码标志为代码块把路径作为 PDF 打开
-+   entry .PdfDataOpenable   `data.open[Pdf^{}]()` 背后的 `Openable` 类
-
-@ 0 5 0 181f3ed9a34669851d0b85271ce3cfc5
-+         `Self = Data`、`Form = Pdf`、`Operand = Password`：`data.open[Pdf^{}]()` 就是 `PdfFile(data).open()`，只读。
-+         顶层 given `pdfDataOpenable` 是它的实例。
-+     entry #open   以该模式、带密码标志为代码块把字节作为 PDF 打开
-+   entry .PdfCreatable   `path.create[Pdf^{}]()` 背后的 `Creatable` 类
-
-@ 0 7 0 1b8f4caa626073fd18fcc121acbd46f6
-+ entry .pdfPathOpenable   让路径可以作为 `Pdf` 打开：`path.open[Pdf^{}]()`
-+     `facsimile.file` 中的顶层 given，按名称导入（`import soundness.pdfPathOpenable`），因为 `import soundness.*` 不导入 given，而 `Openable` 没有通用的回退实现，所以遗漏它的调用点会编译失败。
-+     它是 `PdfFile.PdfPathOpenable` 针对任何 `Abstractable across Paths to Text` 路径类型的实例，需要一个 `Tactic[Pdf.Error]`。
-+     `PdfFile(path).open()` 是无需导入的同一个作用域。
-
-% 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
-
-@ 0 5 0 0f2d74af2ded21b00fc7f63fae14e72c
-+ entry .pdfDataOpenable   让内存中的字节可以作为 `Pdf` 打开：`data.open[Pdf^{}]()`
-+     `facsimile.file` 中的顶层 given，按名称导入，即 `import soundness.pdfDataOpenable`。
-+     它是 `PdfFile.PdfDataOpenable` 的实例，需要一个 `Tactic[Pdf.Error]`；只读，因为内存中的字节无处可写回。
-+     `PdfFile(data).open()` 是无需导入的同一个作用域。
-
-% 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
-
-@ 0 7 0 0a3c74c5e0020aa108aea0f6e14c5bd5
-+ entry .pdfCreatable   让路径可以作为 `Pdf` 创建：`path.create[Pdf^{}](): doc ?=> …`
-+     `facsimile.file` 中的顶层 given，按名称导入，即 `import soundness.pdfCreatable`。
-+     它是 `PdfFile.PdfCreatable` 针对任何 `Abstractable across Paths to Text` 路径类型的实例，需要一个 `Tactic[Pdf.Error]`。
-+     代码块接收一个带读写授权的全新文档，代码块返回时，结果以原子方式被完整写入；`CreateFlag.Replace` 和 `CreateFlag.Parents` 控制已存在的目标及其目录。
-
-% 0 1 0 06f709bca5de5bac1c81f492924e6740
+@ 0 5 0 13ae6e11320640220d10617c1e51c249
++       `.font` 从一个字样生成 `Font in Print`，并在编译时（当供给的覆盖范围已知时）检查该字体族有针对印刷的供给，且它所请求的字样（某个字重、某个倾斜）被覆盖；随后 `useFont` 在页面上命名该字体：如果供给是嵌入式的，就嵌入其字体程序，如果是标准字体，就按名称声明，因此文档永远不会命名其阅读器无法显示的字体。

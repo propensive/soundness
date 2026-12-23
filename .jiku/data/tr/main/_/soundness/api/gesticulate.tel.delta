@@ -1,18 +1,29 @@
 jiku 2 language
 
-@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
-+         Bir `Part`, `Multipart.parse`'ın gövdenin her bölümü için verdiği şeydir:
-+         `Content-Disposition` başlığından `#disposition` ile `#name` ve `#filename` parametreleri,
-+         adlarıyla tüm `#headers` değerleri ve girdiden ödünç verilen bir `Stream.Source[Data]` olan `#body`.
-+         Bir parça `is Streamable by Data over Credit`'tir (`.streamable`), bu yüzden gövdesi
-+         bilinen fiillerle okunur — `part.read[Data]`, kapsamda bir `Charset` ile `part.read[Text]`
-+         ya da akışın kendisi için `part.body()`.
+@ 0 4 0 0cd8dbd6525b65b301fb7f48a099ca63
++         Hata `↯/s.81.1`: _the value `value` is not a valid media type; `reason`_. `Media.parse`
++         tarafından, dolayısıyla `as[MediaType]` tarafından bir `Tactic[MediaType.Error]` aracılığıyla bildirilir ve
++         `media"…"` tarafından bir derleme hatası olarak raporlanır. `.Reason` neyin yanlış olduğunu söyler ve numarası
++         hatanın alt numarasıdır (`↯/s.81.1.1` ile `↯/s.81.1.5` arası).
 
-@ 0 14 0 05db1547903b180d1925b70d48e80fb8
+@ 0 4 0 04b2302db904e16a09df1164669f15c2
++     Kayıt, IANA'nın yayımladığı listenin derleme sırasında kütüphanenin içine derlenmiş bir kopyasıdır;
++     bu yüzden denetim ağ gerektirmez. Literal derleme zamanında denetlendiği için interpolatör
++     `$` yerleştirmeleri almaz; yalnızca çalışma zamanında bilinen bir medya türü, kayda başvurmayan
++     `as[MediaType]` ile ayrıştırılır.
+
+@ 0 5 0 13e01a3605b6d8a40969dd8db4abf5b9
++         Hata `↯/s.81.2`: _multipart data could not be read because `reason`_. Kusura ulaşıldığında
++         `Multipart.parse` tarafından bir `Tactic[Multipart.Error]` aracılığıyla bildirilir; parçalar tembel okunduğu
++         için bu, çağrı sırasında değil, daha sonraki bir parça zorlanırken de
++         olabilir. `.Reason`'ın numarası hatanın alt numarasıdır (`↯/s.81.2.1` ile `↯/s.81.2.7` arası).
++     entry .Reason   çok parçalı bir gövdenin neden okunamadığı
+
+@ 0 14 0 191f0e4092b2f56d14c1737c8b517221
 +     entry .streamable   `Part is Streamable by Data over Credit`: `read[Data]` ve diğer akış fiilleri için bir parçanın gövdesi
 +         Örtük kapsamdadır. Girdisi kapanış sınırından önce biten bir gövde için örneğin tuttuğu
 +         bir `Tactic[Truncation.Error]` gerektirir.
-+     entry #disposition   `Inline`, `Attachment` ya da `FormData`; parçanın `Content-Disposition` başlığı yoksa `Unset`
++     entry #disposition   `Inline`, `Attachment` ya da `FormData`; `Content-Disposition` başlığı olmayan ayrıştırılmış bir parça `FormData` olur
 +     entry #headers   parçanın her başlığı, yazıldığı gibi adıyla
 +         Başlık adları tam olarak gövdede göründükleri gibi eşlenir: `content-type` değil,
 +         `Content-Type`.
@@ -23,3 +34,15 @@ jiku 2 language
 +         Bir `Stream.Source[Data]`: `body()`, önceki okumanın durduğu yerden itibaren `Stream[Data] over Credit`
 +         verir ve bir `Tactic[Truncation.Error]` gerektirir. Sonraki parça zorlandıktan
 +         sonra boş okunur.
+
+@ 0 10 0 1dae2bd80a63de000cd11f96caf8f06b
++       Doğrudan kullanım için değildir: object, makronun kararlı bir yuvası olsun diye vardır ve
++       genişletme sırasında çalışabilmesi için kendi kendine yeterli tutulur.
++   entry .validateLiteral   bir medya türü literalinin grubunu, alt tür karakterlerini ve kaydını denetler; bir ileti ya da `Unset` olarak
++       Derleme zamanı denetimi: grup on birden biri olmalı, alt türün bölümleri
++       yasak karakter içermemeli ve standart ağaçtaki bir alt tür kayıtta bulunmalıdır;
++       aksi halde Levenshtein uzaklığına göre en yakın kayıtlı türü adlandıran bir ileti.
++       Sonekler ve parametreler ayrıştırıcıya bırakılır.
++   entry .mediaInterpolator   makro: tek literal parçayı doğrular ve ayrıştırılmış medya türünü yerine koyar
++       Yerleştirmeler içeren bir literal, bir `validateLiteral` iletisi ya da ayrıştırıcıdan gelen bir
++       `MediaType.Error` için durur.

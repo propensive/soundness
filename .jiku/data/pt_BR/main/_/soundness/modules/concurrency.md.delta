@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 4 0 0b9487bbaa7eb18510efba6fb1001864
++ Uma tarefa cancelada no `relent()` do laço nunca chega ao incremento da linha seguinte. Ela ainda
++ espera a pausa terminar antes, porque `sleep` não pode ser interrompido, e é essa distinção que
++ [Pausando](#pausing) explica. O último `relent()` é o que torna a tarefa `Cancellable`. Os do
++ próprio laço são os que a deixam parar a tempo.
+
+@ 0 5 0 17c7e4a81e5c544012f693dd94b0c1a1
++ Por baixo, a unidade de execução é um `Strand`, não uma thread. Um fio é uma abstração com as
++ três operações de que a suspensão precisa: interromper, fazer join e desestacionar.
++ Um supervisor fornece os fios, e um supervisor é um valor. Um escalonador que não é construído
++ sobre threads, como um event loop sobre os waitable sets do WebAssembly, é, portanto, conectado
++ como um supervisor, sem nenhuma mudança no código que cria e aguarda.

@@ -1,82 +1,14 @@
 jiku 2 language
 
-@ 0 8 0 06df1ac10a1ff9001204cb1e54e3e00d
-+     Özetlerin ötesinde kütüphane, enigmatic'in (şifreler, HMAC, imzalar) ve telekinesis'in (TLS)
-+     de denetim için kullandığı ortak **kripto izin sözcük dağarcığını** — `Concession`, `Permit`,
-+     `Permit.Processing` ve `cryptoPermits` paketi — barındırır; böylece
-+     `cryptoPermits.permitDisallowedCrypto` gibi tek bir içe aktarma zayıf karmaları da zayıf şifreleri de kapsar; ayrıca
-+     enigmatic'in imzalama şifrelerinin gerçeklediği `Signing` arayüzünü; enigmatic'in `hmac[Sha2[256]](key)`
-+     metodunun kullandığı JCE adı `Hash#hmacName`'i; 64 bitlik değerler üzerinde bir Feistel ağı olan `Feistel`'i;
-+     ve `multihash` bileşeninde, multiformats belirtiminin kendini tanımlayan `Multihash` zarfını,
-+     her algoritmayı kayıtlı koduna eşleyen `Multicodec` ile birlikte barındırır.
+@ 0 3 0 1a95e1e12abcd45c1d60339ce8c15fed
++     `HashWeakness` dışında her şey `soundness` şemsiye modülüne dışa aktarılır ve `providers` ile `cryptoPermits` seçim
++     paketleri şemsiye modülün kendi paketleriyle birleşir; böylece kullanıcı
++     `import soundness.*` yazar, ardından bir sağlayıcıyı ve gereken izinleri ada göre içe aktarır.
 
-@ 0 6 0 0480b49332d729a70895b63b291546a6
+@ 0 6 0 0223c73505dc337405d6348bde4d64ea
 +       Bir `Permit[concession]`, `digest`, `checksum`, enigmatic'in `hmac`,
 +       `encrypt` ve `sign` metotları ile telekinesis'in TLS yapılandırmasının, NIST SP 800-131A'nın kullanımdan
 +       kaldırılmış ya da izin verilmeyen olarak listelediği bir şeyi kullanmadan önce gerektirdiği yetenektir: `digest[Md5]` bir
 +       `Permit[Concession.Md5]`, `digest[Crc32]` bir `Permit[Concession.NonCryptographic]` gerektirir.
 +       Silinmiştir, bu yüzden çalışma zamanında hiçbir maliyeti yoktur; bir derleme zamanı denetimidir. Bir `Permit`
 +       aynı zamanda bir `Permit.Processing`'tir, dolayısıyla doğrulamayı ve şifre çözmeyi de kapsar.
-
-% 0 1 0 018590edee33b75406df6b5390ad9fc1
-
-@ 0 8 0 16b4ca942ad8d3270e29d230f402e46e
-+   entry .Processing   önceden korunmuş verinin zayıf bir algoritmayla *işlenebileceğinin* silinmiş kanıtı
-+     detail
-+         NIST SP 800-131A, koruma *uygulamayı* (şifreleme, imzalama, karma) önceden korunmuş veriyi
-+         *işlemekten* (şifre çözme, doğrulama) ayırır ve ikincisine daha uzun süre izin verir:
-+         "legacy use". Bir `Permit.Processing[concession]` yalnızca işlemeye izin verir; `Permit` onu genişletir
-+         ve ikisine de izin verir. `cryptoPermits.permitLegacyCrypto`, Triple-DES ve DSA için, enigmatic'in `decrypt` ve
-+         `verify` metotlarının kullandığı tek salt işleme iznidir; gastronomy'nin
-+         kendi işlemlerinin hepsi koruma uygular ve tam bir `Permit` gerektirir.
-
-@ 0 6 0 13e6f9fc1b19077b1b855a0a6b44e0d0
-+         İzin olmadan derleme hatası şöyledir: _this operation uses an algorithm whose status is
-+         "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
-+         process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
-+     refer gastronomy.Permit
-+     refer gastronomy.cryptoPermits
-+     entry .acceptable   `Permit.Processing[Concession.Acceptable]`, her zaman kapsamda
-
-@ 0 6 0 07cc46e3af292f84074db29eed6044cd
-+       Bir ödün, bir programın bir izni içe aktararak kabul ettiği belirli bir şeyi adlandırır: kırık bir
-+       karma, zayıf bir şifre, kısa bir anahtar, kimlik doğrulamasız bir kip ya da hoşgörülü bir TLS ayarı.
-+       İşaretleyiciler üyesi olmayan sealed trait'lerdir ve yalnızca `Permit` ile
-+       `Permit.Processing`'in tür argümanı olarak kullanılır; hepsi burada, en alttaki kripto kütüphanesinde yaşar; böylece gastronomy'nin
-+       karmaları, enigmatic'in şifreleri ve telekinesis'in TLS'i tek bir sözcük dağarcığını ve tek bir
-+       `cryptoPermits` içe aktarma kümesini paylaşır. `HashWeakness` her karma algoritmasını ödününe eşler.
-
-@ 0 7 0 0c9824880dfc588916b7452104ef43f7
-+       Her given, ince taneli `Permit`'lerin (ya da `Permit.Processing`'lerin) silinmiş bir kesişimidir;
-+       NIST SP 800-131A'nın algoritma durumlarına — *deprecated*, *legacy use*,
-+       *disallowed* — ya da bir yıla göre adlandırılır ve burada karmaları, enigmatic ve telekinesis'te ise
-+       şifreleri ve TLS ayarlarını aynı şekilde kapsar. Düzeyler kapsama yoluyla iç içedir: `permitDisallowedCrypto`
-+       her algoritma iznini içerir ve her `permitCryptoThrough<year>` önceki yıllarınkini
-+       içerir. Programın ihtiyaç duyduğunu kabul eden en dar izni içe aktarın, böylece
-+       ödün görünür kalır:
-
-@ 0 24 0 0062864eae2105f90ac335b644aa4752
-+   entry .permitNonCryptographicHashes   CRC-32, CRC-64, Adler-32 ya da MurmurHash3 ile özet alma
-+       `Permit[Concession.NonCryptographic]`: tehdit modelinde hiçbir saldırgan olmadığını belirtir —
-+       bozulma algılama, karma tabloları, Bloom filtreleri —; bu, kırık bir karmadan farklı bir
-+       ödündür, bu yüzden `permitDisallowedCrypto` tarafından içerilmez.
-+   entry .permitDeprecatedCrypto   SHA-1 ve Triple-DES: kullanılabilir ama geçici
-+       `Permit[Concession.TripleDes] & Permit[Concession.Sha1]`: NIST'in "deprecated" durumu.
-+       Git nesne adlarında olduğu gibi hâlâ SHA-1 hesaplaması gereken bir program için içe aktarma.
-+   entry .permitDisallowedCrypto   MD5 ve SHA-1 dahil, kırık ya da onaylanmamış her algoritma, anahtar uzunluğu ve kip
-+       `Des`, `Rc2`, `Blowfish`, `TripleDes`, `Dsa`, `SmallRsa`, `Ecb`,
-+       `Unauthenticated`, `Md5` ve `Sha1` için `Permit`: NIST'in "disallowed" durumu; daha zayıf her
-+       algoritma iznini kapsar. `NonCryptographic`'i ya da TLS izinlerini içermez.
-+   entry .permitLegacyCrypto   Triple-DES ya da DSA ile önceden korunmuş veriyi işleme: yalnızca şifre çözme ve doğrulama
-+       `Permit.Processing[Concession.TripleDes] & Permit.Processing[Concession.Dsa]`: NIST'in
-+       "legacy use" durumu. Bir `Permit` değildir, bu yüzden yeni şifrelemeye ya da imzalamaya ve
-+       gastronomy özetine izin vermez.
-+   entry .permitUnauthenticatedCrypto   enigmatic için, kimlik doğrulamasız (AEAD olmayan) herhangi bir blok şifre kipi
-+       `Permit[Concession.Unauthenticated]`: enigmatic'in denetlediği, AEAD olanlar dışındaki her blok
-+       şifre kipi.
-+   entry .permitLegacyTls   telekinesis için TLS 1.0 ve 1.1, küçük geçici DH ve CBC takımları
-+       `Tls10`, `Tls11`, `SmallDh` ve `CbcCipher` için `Permit`. Bunları JDK'de yeniden etkinleştirmek
-+       süreç geneline etki eder.
-+   entry .permitUntrustedCertificates   telekinesis için süresi dolmuş ya da kendinden imzalı eş sertifikaları ve ana bilgisayar adı uyuşmazlıkları
-+       `ExpiredCertificate`, `SelfSignedCertificate` ve `UnverifiedHostname` için `Permit`.
-+   entry .permitUncheckedRevocation   telekinesis için, sertifika iptalini denetlemeden bağlanma

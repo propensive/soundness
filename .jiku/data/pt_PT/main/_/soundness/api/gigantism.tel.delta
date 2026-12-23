@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 10 0 0a6c27334eb8889a1b81bb5a0f021379
++     O vocabulário e `metaprogramming` acedem a API interna do compilador
++     (`dotty.tools.dotc`), então estão presos à versão do compilador com que o Soundness
++     é construído. Uma biblioteca que apenas nomeia `Term`, `Type` ou `Position` numa
++     assinatura não precisa do compilador no seu classpath. A biblioteca tem dois source
++     sets: `gigantism.core` e `gigantism.derivation`, que contém o `derived` de
++     `Quotable` e de `Spliceable`. `Term`, `Type`, `Symbol`, `Kind`, `Lucid`, `Macro`,
++     `Quotable`, `Spliceable`, `derived`, `Every`, `every`, `term`, `untyped`,
++     `Metaprogramming` e `metaprogramming` são exportados para o guarda-chuva
++     `soundness`; `Pattern`, `Definition`, `Statement`, `Tree` e `Position` são
++     alcançados como `gigantism.Pattern` e assim por diante, ou com `import gigantism.*`.
+
+@ 0 1 0 0a448978cfdb50f20e93b9927804be33
++       cujos elementos precisa de ser `Quotable`. Uma coleção é escrita como o seu próprio literal,
+
+@ 0 1 0 1f261b8ec0b194b312b862be7d666486
++       `Discernible` para os seus elementos ou chaves no âmbito onde a macro é expandida.

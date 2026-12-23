@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 115e29b565c941210e4703e06158cfe2
++   entry .englishHyphenation   amerykański angielski, ze wzorców CTAN hyph-utf8 i listy wyjątków TeX-a
++       Parsowany z `polysyllabic/hyph-en-us.tex`, dołączonego do ścieżki klas i
++       redystrybuowanego dosłownie na licencji FSF all-permissive podanej w jego nagłówku, przy
++       pierwszym użyciu givena. Zawiera wyjątki dostarczane z TeX-em, więc `associate` dzieli
++       się jako `as-so-ciate`, a `table` jako `ta-ble`, czego same wzorce by nie zapewniły.
++       Jeśli w ścieżce klas brakuje dołączonego pliku, given wpada w panikę.

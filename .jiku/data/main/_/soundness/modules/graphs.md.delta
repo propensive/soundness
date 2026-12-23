@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 000c184880051f870a1946769416d0cc
++ row  `predecessors(n)`  the dependents of `n`  needs `linearScan`
+
 @ 2 0 0 03bb0ea48831d4eb1c787569a6f7f806
 + ```scala
 + import dysasymptotics.linearEdit
@@ -7,3 +10,6 @@ jiku 2 release
 +
 
 @ 0 4 0 08a3b4c44e00a4f903d7a7e57c814355
+
+@ 0 1 0 1dc3d1576296aeb71c6907f982637358
++ `bypass` drops a node, and reroutes each of its dependents to each of its dependencies. Every

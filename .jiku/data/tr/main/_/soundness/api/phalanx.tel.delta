@@ -1,27 +1,12 @@
 jiku 2 language
 
-@ 0 5 0 00f9a29a4aef4cea07427392442c06e3
-+     Bir döngünün bu ikisinden hangisi olduğu, döngünün yazıldığı yerde `simdBackends` paketinden
-+     içe aktarılan bir `Simd.Backend`'in seçimidir: `adaptiveSimd` ikisini de üretir ve her döngü
-+     Vector API'nin bulunduğu yerde vektör komutlarını çalıştırır; `jdkIncubatorVector`
-+     yalnızca vektör komutlarını, `soundnessSimd` ise yalnızca sıralı döngüyü üretir.
-+     Varsayılan yoktur, bu yüzden kapsamda bir arka uç olana kadar bir döngü derlenmez.
-
-@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
+@ 0 5 0 002483d73c2fa503153f70da38a9bddd
 +     Kütüphanenin tek bir bileşeni vardır: vektör çekirdekleri yalnızca JVM'e ait bir kaynak
 +     kümesinde bulunan `phalanx.core`. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
 +     `Simd` (`Backend`'iyle birlikte) ve `Reassociation`, `simdBackends` ve `simdPermits` seçim
-+     paketleriyle ve JVM'de `Offheap` ile birlikte `soundness` şemsiye modülüne dışa aktarılır.
++     paketleriyle birlikte `soundness` şemsiye modülüne dışa aktarılır.
 +     `Lane` aktarılmaz, çünkü parasite kendine ait bir `Lane` dışa aktarır ve bir döngünün bu türü
 +     adlandırması nadiren gerekir.
-
-% 0 1 0 1f89174abfae714016ad25e9784a068d
-
-@ 0 2 0 108f8147ab22591419e2dc77b8a2d581
-+       Döngü kapsamdaki `Simd.Backend` için derlenir ve hiçbir arka uç olmayan yerde
-+       derlenmez.
-
-% 0 1 0 0badaa6554319c9201db1f449b345e0a
 
 @ 2 0 0 14358f25c866a0581ecde6dffb1983bc
 + entry .Simd   `simd` genişletmesinin yanındaki SIMD sözcük dağarcığı: bir arka uç seçimi
@@ -34,21 +19,3 @@ jiku 2 language
 +         üyesi içe aktarılarak seçilen arka uçtur; ayrıca buradaki üç türden biri olmalıdır: `Simd.Backend`
 +         türünde bir `using` parametresi gibi ancak döngü çalışırken bilinen bir arka uç
 +         bir derleme hatasıdır.
-
-% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
-
-% 0 1 0 0fbc741e9b94df740aef0e8488755670
-
-@ 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
-+         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
-+         ```
-+     refer phalanx.simdBackends
-+     entry .Adaptive   döngüleri hem vektör komutlarını hem de sıralı bir döngüyü içeren ve çalışırken seçen arka uç
-+         Bir döngü, `jdk.incubator.vector` bulunduğunda ve yapılacak en az bir yazmaçlık
-+         iş olduğunda vektör komutlarını, aksi takdirde sıralı döngüsünü çalıştırır. Süzülmüş bir şeridin
-+         süpürülmesi, birikimli toplam tutan bir döngü gibi her zaman sıralı olarak çalışır.
-+         Scala.js ve Scala Native'de her döngü sıralı olanıdır.
-+     entry .JdkIncubatorVector   döngüleri yalnızca `jdk.incubator.vector`'ın vektör komutlarından oluşan arka uç
-+         Döngüleri `--add-modules jdk.incubator.vector` olmadan başlatılmış bir JVM'de bağlanamaz
-+         ve Scala.js ile Scala Native'de bir derleme hatasıdır.
-+     entry .Soundness   döngüleri sıralı olan ve Vector API'den hiçbir şeyi anmayan arka uç

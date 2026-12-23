@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 18a53ed15400ebf305776acd549e4240
++ Haz la coincidencia con una subclase concreta de `Error`, por ejemplo
++ `error: Hostname.Error`.

@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 3 0 184bfc3e16dae1ea15b39423322c20bb
++ 当目标类型有不止一个 `map` 重载，而宏无法在其中做出选择时，由 Mercator 的 `functor` 宏在编译时抛出。

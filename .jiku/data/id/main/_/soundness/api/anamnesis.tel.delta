@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 1 0 1c65467c7015dd450fa5cc89ad2443a2
+
+@ 0 2 0 11d537a2a4d4a7191b97bd87a0d0b677
++       `#store` dijaga oleh mutex, sehingga penyimpanan konkuren melakukan interning secara
++       konsisten, dan `#assign` serta `#unassign` memegang mutex yang sama, sehingga relasi boleh
++       diubah dari beberapa thread.
+
+% 0 1 0 15aa7c8c112eec850b7911cfc21b28d2

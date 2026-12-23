@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 19f2966551fe76e30724324611267ebf
++       Tipi che si leggono come frasi: `Person is Encodable in Json`, `Path on Linux`,
++       `Text raises Parse.Error`. Le stesse poche parole, `is`, `in`, `on`, `of`, `by` e `raises`,
++       sono usate da ogni libreria.
+
+@ 0 3 0 005f0a77a1e66ec10f5118eddb440e1a
++       Un solo nome per una sola operazione, qualunque sia ciò a cui si applica. `read`, `as`,
++       `serialize`, `in` e `digest` prendono come parametro il tipo desiderato, e una typeclass
++       fornisce l'implementazione.

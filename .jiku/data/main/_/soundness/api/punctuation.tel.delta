@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 2 0 18d23a15ec81bb5116821718adeab019
++           // a bold, colored "Title" over a ━━━ rule; "word" in italics; "link" underlined,
++           // colored and wrapped in an OSC 8 hyperlink; "• one" and "• two"
+
+@ 0 1 0 150454985d659baf14628baed08e43bb
++     All but `markdownPrintable` is exported to the `soundness` umbrella. The choice packages — `formatting`,
+
+@ 0 1 0 099ee728a281933b1d0f4e3ed10f6984
++       `import punctuation.markdownPrintable`.
+
+@ 0 1 0 1e68eb373a2ffd470f28c08befbade08
++       import punctuation.markdownPrintable
+
+@ 0 1 0 0a6ca60b6ae75b0319989d8eca715a30
++       column  Colors

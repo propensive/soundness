@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 19f2966551fe76e30724324611267ebf
++       Typy, które czyta się jak frazy: `Person is Encodable in Json`, `Path on Linux`,
++       `Text raises Parse.Error`. Tych samych kilku słów, `is`, `in`, `on`, `of`, `by` i `raises`,
++       używa każda biblioteka.
+
+@ 0 3 0 005f0a77a1e66ec10f5118eddb440e1a
++       Jedna nazwa dla jednej operacji, do czegokolwiek zostanie zastosowana. `read`, `as`,
++       `serialize`, `in` i `digest` przyjmują żądany typ jako parametr, a implementację dostarcza
++       klasa typów.

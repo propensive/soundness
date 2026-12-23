@@ -1,7 +1,12 @@
 jiku 2 language
 
-@ 0 2 0 100a258910a5a7f21ae25d6a74be12aa
-+ `log`, commit'leri en yenisi başta olacak şekilde bir liste olarak verir. Her biri karması, yazarı,
-+ ebeveynleri ve iletisiyle bir `Git.Commit` değeridir. Liste `Stale` türündedir, çünkü izlediği dal yer değiştirebilir:
+@ 0 5 0 04ec6257d88df83709a28fe4bba9292a
++ column  Çalışma biçimi
++ column  Uzak depolara ulaşma
++ column  Tercih edildiği durum
++ row  `gitBackends.commandlineGit`  `git` komutunu çalıştırarak  `git` gibi  git'in kendi davranışının tamamı: kancalar, filtreler, kimlik bilgisi yardımcıları, alt modüller
++ row  `gitBackends.soundnessGit`  git'in biçimlerini doğrudan okuyup yazarak  bir taşıma aracılığıyla: `SmartHttp`, `SshCommand`  `git` bağımlılığı olmaması
 
-% 0 1 0 121393594c97df22190214b83e6ef500
+@ 0 2 0 1cda4953b3ce9d2b158a67eacbc85c4e
++ column  Sürdüğü
++ row  SSH  `SshKeygen.Signer(key)`  `SshKeygen.Verifier(allowedSigners)`  `gpg.format = ssh` ayarının git'e yaptırdığı gibi `ssh-keygen -Y`

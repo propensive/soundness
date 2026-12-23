@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 54 0 1baa3357183c5aed04d737888bad7142
++         Der opake Typ `Pojo <: Object` und das Begleitobjekt mit seiner Konstruktion, seinen
++         `Encodable`- und `Decodable`-Instanzen für Primitive und Collections, der
++         Dekodier-Erweiterung `as` und `Pojo.Error`. Die abgeleiteten Instanzen für Produkte
++         und Summen sowie die `Checkable`-Instanz werden von `Pojo2` geerbt.
++     entry .apply   umhüllt einen String, ein geboxtes Primitiv, ein Byte-Array oder ein Objekt-Array als `Pojo`
++         Nimmt einen Wert eines der JDK-Typen, die `Pojo` zulässt, und gibt ihn unverändert als
++         `Pojo` zurück. Die Elemente eines Arrays werden nicht geprüft; sie sollten selbst
++         `Pojo`s sein.
++     entry .text      kodiert `Text` als seinen `String`
++     entry .string    kodiert einen `String` als sich selbst
++     entry .int       kodiert einen `Int` als `java.lang.Integer`
++     entry .long      kodiert einen `Long` als `java.lang.Long`
++     entry .float     kodiert einen `Float` als `java.lang.Float`
++     entry .double    kodiert einen `Double` als `java.lang.Double`
++     entry .char      kodiert einen `Char` als `java.lang.Character`
++     entry .boolean   kodiert einen `Boolean` als `java.lang.Boolean`
++     entry .byte      kodiert ein `Byte` als `java.lang.Byte`
++     entry .dataEncodable       kodiert `Data` als `byte[]`, das ein Blatt ist
++     entry .optionalEncodable   kodiert ein `Optional` als Array seines einen Werts oder keines Werts
++         `Unset` ist das leere Array: Kein Blatt eines `Pojo` kann für Abwesenheit stehen.
++     entry .list   kodiert jede `Iterable`-Collection kodierbarer Elemente als Objekt-Array
++         Für jede `collection[element]`, deren `collection` ein Untertyp von `Iterable` der
++         Standardbibliothek ist und deren Elemente `Encodable in Pojo` sind.
++     entry .listEncodable     kodiert eine Soundness-`List` kodierbarer Elemente als Objekt-Array
++     entry .setEncodable      kodiert ein Soundness-`Set` kodierbarer Elemente als Objekt-Array
++     entry .seriesEncodable   kodiert eine Soundness-`Sequence` kodierbarer Elemente als Objekt-Array
++         Die eigenen Collections von Soundness sind opak und entsprechen nicht `Iterable`, daher
++         hat jede ihre eigene Instanz, die die Implementierung von `.list` teilt.
++     entry .text2      dekodiert `Text` aus einem `Pojo`, das einen `String` enthält
++     entry .string2    dekodiert einen `String` aus einem `Pojo`
++     entry .int2       dekodiert einen `Int` aus einem `Pojo`, das einen `java.lang.Integer` enthält
++     entry .long2      dekodiert einen `Long` aus einem `Pojo`, das einen `java.lang.Long` enthält
++     entry .float2     dekodiert einen `Float` aus einem `Pojo`, das einen `java.lang.Float` enthält
++     entry .double2    dekodiert einen `Double` aus einem `Pojo`, das einen `java.lang.Double` enthält
++     entry .char2      dekodiert einen `Char` aus einem `Pojo`, das einen `java.lang.Character` enthält
++     entry .boolean2   dekodiert einen `Boolean` aus einem `Pojo`, das einen `java.lang.Boolean` enthält
++         Dieser Decoder castet, wie die anderen Decoder für Primitive, ohne Prüfung, sodass ein
++         `Pojo` eines anderen Typs mit einer `ClassCastException` statt einem `Pojo.Error`
++         fehlschlägt; nur die Gestalt von Arrays wird geprüft.
++     entry .collection   dekodiert eine `Iterable`-Collection aus einem Objekt-Array, Element für Element
++         Für jede Standard-`collection[element]` mit einer `Factory`; beim Auflösen der Instanz
++         wird eine `Tactic[Pojo.Error]` benötigt; ein `Pojo`, das kein Array ist, löst
++         `Pojo.Error` aus. Der Decoder des Elements wird by-name übernommen, sodass sich ein Typ,
++         der über eine Collection rekursiv ist, wie
++         `case class Tree(value: Text, children: List[Tree])`, ableiten lässt.
++     entry .listDecodable     dekodiert eine Soundness-`List` aus einem Objekt-Array, sonst wird `Pojo.Error` ausgelöst
++     entry .setDecodable      dekodiert ein Soundness-`Set` aus einem Objekt-Array, sonst wird `Pojo.Error` ausgelöst
++     entry .seriesDecodable   dekodiert eine Soundness-`Sequence` aus einem Objekt-Array, sonst wird `Pojo.Error` ausgelöst
++         Benötigt beim Auflösen eine `Tactic[Pojo.Error]` im Geltungsbereich und übernimmt den
++         Decoder des Elements by-name, wie `.collection`, sodass sich ein rekursiver Typ
++         ableiten lässt.
++     entry .dataDecodable       dekodiert `Data` aus einem `byte[]`, sonst wird `Pojo.Error` ausgelöst
++     entry .optionalDecodable   dekodiert ein `Optional` aus einem Array mit einem Wert oder keinem, sonst wird `Pojo.Error` ausgelöst
++     entry .as   dekodiert ein `Pojo` als einen Typ nach Wahl des Aufrufers
++         Eine Inline-Erweiterung auf `Pojo`, für jeden Typ, der `Decodable in Pojo` ist. Ein
++         Decoder für ein Produkt oder eine Summe löst bei unpassender Gestalt `Pojo.Error` aus,
++         und eine unbekannte Bezeichnung einer Variante löst `Variant.Error` von distillate aus;
++         eine `Tactic[Pojo.Error]` wird im Geltungsbereich benötigt.

@@ -1,21 +1,56 @@
 jiku 2 release
 
-% 3 1 0 11a8c82b007f55e31278078abf763cf2
+@ 0 1 0 1f07d1720ca021911ad052b94ce1aacd
++     Nearly everything is exported to the `soundness` umbrella, where the choice packages `cloaks`,
 
-% 0 2 0 0406e1181253f825106db0ec478c5edf
+@ 1 0 0 0eb0e6a00c1cbf051a870a1055ee2530
++     `Secret`, `Weakness`, `Authentication` and `CoseVerify` are not exported.
 
-% 0 2 0 15d403c6d73cca3e01b3155adf76910d
+@ 0 1 0 10181e5a41f33922062a300041856975
++       error at the use site, not a failure at runtime.
 
-% 0 6 0 163a2aa5c7232165018c0296d01715ee
+@ 1 0 0 1c09ec133920fb4e0f796efea4060ac9
++         row  `BadWrap`  7  _the wrapped key did not pass its integrity check_  from `unwrap` on a `SymmetricKey` of a `Wrapping` cipher
 
-% 0 1 0 091596f8c9f6251f19e07bcfcb4e590b
+@ 0 1 0 0d02906188c57c6507d57e0646e27612
++       `mode Permits padding` is the compiletime check that `Aes[256] over mode against padding`
 
-% 0 1 0 099b020760f514f7109fb7428b9e5a05
+@ 0 1 0 00214b3f1f7ccc2d1305b356505fa1f7
++     entry .mode   the `Cbc is BlockCipher.Mode` evidence; in implicit scope, and `blockCipherModes.cbc`
 
-% 0 1 0 0ed6d2a03a1369411d056cadf73e9a6b
+@ 0 1 0 11d6fff7ca1b1beb1df28521fc1853b6
++     entry .mode   the `Ecb is BlockCipher.Mode` evidence, requiring an erased `Permit[Concession.Ecb]`
 
-% 0 1 0 16313bdafa29129104a9f65f09587fe8
+@ 0 1 0 160ead27c70c4df214ee0f1215eac427
++     entry .mode   the `Ctr is BlockCipher.Mode` evidence; in implicit scope, and `blockCipherModes.ctr`
 
-% 0 1 0 1f230d207f008cc31d7349a4fbeeb2b5
+@ 0 1 0 0ef3b85c0ac5603d0000094aa6f87706
++     entry .mode   the `Cfb is BlockCipher.Mode` evidence; in implicit scope, and `blockCipherModes.cfb`
 
-% 0 1 0 0d9467cc598817f008612740e3a66fba
+@ 0 1 0 174d08dd81fd7de60aaac279dc87160a
++     entry .mode   the `Ofb is BlockCipher.Mode` evidence; in implicit scope, and `blockCipherModes.ofb`
+
+@ 0 1 0 1bf6540180b5fbbd18e06930108ac83b
++     entry .padding   the `Pkcs7 is BlockCipher.Padding` evidence; in implicit scope, and `blockCipherPaddings.pkcs7`
+
+@ 0 1 0 1d0e3a8560ea9e611b58362e20d1accc
++     entry .padding   the `Iso10126 is BlockCipher.Padding` evidence; in implicit scope, and `blockCipherPaddings.iso10126`
+
+@ 0 1 0 1067d2b18ce1a402052a32de7dd3e7f5
++     entry .padding   the `NoPadding is BlockCipher.Padding` evidence, capturing a `Tactic[Crypto.Error]`
+
+@ 0 1 0 18ed3948dc29b3a601d6058c51665fad
++       modern internet, as `AesGcm[128]`, `AesGcm[192]` or `AesGcm[256]`. It is a different primitive from
+
+@ 0 1 0 1a494b1810a13457071dbe44bf8b66cc
++       Symmetric & Authenticated` rather than a `BlockCipher.Mode`, needs no permit, and is used
+
+@ 0 1 0 039fc276366cd5f10a9fc2c0d3261f75
++   entry #keySize   128, 192 or 256
+
+@ 0 1 0 095f349277e0b6da19d7a0157e015073
++         `Pkcs7`, `Cms`, `DhParameters`, `X509Crl`, `AttributeCertificate`,
+
+@ 0 2 0 0ce4227bdc56cdaf1ddcff79ee403ef8
++       `UTF8String`. `Distinguished.read` reads a name back from its `Asn1` form, and is
++       `Unset` for a value which is not a name.

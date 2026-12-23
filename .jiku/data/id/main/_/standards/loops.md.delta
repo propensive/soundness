@@ -1,7 +1,30 @@
 jiku 2 language
 
-@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
-+ Array beku (`Array[e]^{}`) tidak pernah ditulisi; sebuah suntingan adalah salinan, dan bentuk
-+ salinan itu menamai suntingannya. Suntingan satu slot, dengan `:+`, `+:`, dan `lead`, digerbangi
-+ oleh `dysasymptotics.linearEdit`, yang diimpor di tempat salinan tunggal itu diterima; di dalam
-+ loop, baris terakhirlah yang harus dipakai:
+@ 0 17 0 1fc53347835374e71e8cfc26f3f98414
++ - **melalui konstruksi**: `Array.fill(512)(…)`, `Array.tabulate(8)(…)`, dan `Data.fill(16)(…)`
++   dengan panjang literal mengembalikan `… & Sized[n]`, sebagaimana `List(a, b)` mengembalikan
++   `& Populated`; panjang berupa `val` atau ekspresi tidak memberi brand (hanya konstanta waktu
++   kompilasi yang merupakan bukti yang dapat dibaca makro). Brand itu adalah penghalusan dari tipe
++   nilai: instans-instans koleksi untuk array beku (`Traversable`, `Encodable`, `Streamable`,
++   `Countable`, `Applicable`, `Terminable`, dan di hilirnya `Postable`, `Servable`,
++   `Transmissible`, `Readable`, `Encodable in Protobuf`) memiliki instans `Sized` — dieja dengan
++   brand di dalam `Self`, karena variabel tipe yang dibatasi oleh tipe yang menangkap memperoleh
++   `any.rd` — tetapi typeclass *medium* (`Addressable`, di balik `stream`, `Cursor(…)`, dan
++   `Stream(…)`) menamai medium yang menjadi dasar sebuah stream, tempat brand tidak bermakna,
++   sehingga `Data` yang dimaksudkan sebagai medium menyebutkan tipenya:
++   `val payload: Data = Data.fill(100)(_.toByte)`. Aturan untuk given `Data is X` yang baru: jika
++   `Self` hanya muncul di posisi argumen, tambahkan kembaran `sized…`
++   (`[length <: Int] => (Data & Sized[length]) is X`) di sampingnya, sehingga blok yang terbukti
++   diterima di mana pun blok polos diterima; jika `Self` adalah hasil atau elemen stream (sebuah
++   medium), jangan;
++ - **melalui deklarasi**: produsen yang menetapkan tata letak — header tar 512 byte, header chunk 8
++   byte — mendeklarasikan `Sized[n]` pada hasilnya dan melunasinya sekali di perbatasan;
++ - **melalui pemeriksaan**: `xs.sized[512]` menghasilkan `Optional[xs.type & Sized[512]]`, padanan
++   dari `occupied`.
+
+@ 0 5 0 089ddbc9147cba1b1ab2e01cfbfd09c8
++ `unsafeAttested` dan `readUnchecked` adalah dua tempat di mana batas tidak dapat mengikuti program.
++ Setiap lokasi pemanggilannya membawa komentar, di baris yang sama atau di baris di atasnya, yang
++ menyebutkan konstruksi yang membuktikan batas tersebut — "`n = min(a.length, b.length)`, checked at
++ :117". Komentar itu adalah buktinya, dan ratchet menolak `unsafeAttested` tanpa komentar. Utamakan
++ bentuk blok, `xs.unsafeAttested(i): i => …`, agar bentangan atestasinya terlihat.

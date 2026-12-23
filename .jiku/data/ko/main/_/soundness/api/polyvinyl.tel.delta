@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 10 0 0ae96ee212e52e8f1f1e12618610a6cd
++     - `Specification`은 스키마를 순서 있는 `Specification.Member` 목록으로 제공하고, 하부
++       데이터에 대한 몇 가지 기본 연산, 즉 `access`, `absent`, `repeated`와, 더 풍부한 형식을
++       위한 `entries`, `kind`, `elements`, `pairs`를 제공합니다.
++     - 각 `Specification.Member`는 `Specification.Member.Value`(타입 레이블로 이름이 붙은
++       스칼라), 하위 멤버들로 이루어진 `Specification.Member.Record`, 또는 대안들로 이루어진
++       `Specification.Member.Union`이며, `One`, `Optional`, `Many`, `Keyed`, `Series` 중 하나인
++       `Specification.Multiplicity`를 지닙니다.
++     - 타입 레이블마다 있는 `Intensional` 인스턴스는 스칼라가 어떤 Scala 타입이 되는지와 그
++       값 하나를 어떻게 읽는지를 밝히며, `Intensional.Fallible` 읽기는 실패할 수 있습니다.
++     - `record`와 `tuple` 매크로는 이들을 엮어, 지연해서 읽는 `Record`의 구조적 세분화나
++       즉시 읽는 이름 있는 튜플을 만듭니다.
+
+@ 0 20 0 16e4c82b1e279651135d0719499a7f26
++           각 대안은 자신을 선택하는 값의 종류(`Specification#kind`)를 키로 가지며, 필드는
++           대안들의 타입의 유니언(`Text | List[Text]`)으로 읽힙니다. 종류가 어떤 대안에도 없는
++           값은 `Specification#unoffered`로 넘겨집니다. 튜플에서 레코드 대안은 중첩된 이름 있는
++           튜플이 됩니다.
++       entry #alternatives   각 대안, 자신을 선택하는 값의 종류를 키로 함
++       entry #multiplicity   필드가 지니는 값의 개수
++     entry #multiplicity   필드가 지니는 값의 개수
++     entry #of   다른 다중도를 가진 이 멤버
++     entry #optional   `Optional`로 읽는 이 멤버, 값이 없으면 `Unset`
++     entry #many   임의 개수의 값을 담은 `List`로 읽는 이 멤버
++     entry #keyed   각각 이름 아래 있는 값들의 `Map[Text, _]`로 읽는 이 멤버
++     entry #series   요소별로 읽는, 명세 자신의 컬렉션으로 읽는 이 멤버
++   entry .Multiplicity   필드가 지니는 값의 개수: 하나, 최대 하나, 임의 개수, 이름별 임의 개수, 또는 시리즈
++       `One`은 `Specification#access`와 `Specification#required`를 통해 정확히 하나의 값을
++       읽습니다. `Optional`은 최대 하나를 읽으며, `Specification#absent`가 참인 곳에서는
++       `Unset`인 `Optional`이 됩니다. `Many`는 `Specification#repeated`를 통해 임의 개수를
++       `List`로 읽고, `Keyed`는 `Specification#entries`를 통해 각각 이름 아래 있는 임의 개수를
++       `Map[Text, _]`로 읽습니다. `Series`는 임의 개수를 명세 자신의 컬렉션, 즉 `#Series`로
++       읽는데, 이는 `Specification#series`가 만들며 요소를 요청받을 때에만 읽습니다.
++       `#Context` 안에서 읽는 명세를 위한 것입니다.

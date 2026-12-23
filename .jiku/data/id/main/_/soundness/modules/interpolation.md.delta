@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1991869ed420ff1d1ed7f94457002c07
++ Mesin yang sama berjalan secara terbalik. Instans `Extrapolable` memungkinkan literal
++ terinterpolasi berfungsi sebagai pola dalam `match`, membongkar sebuah nilai dan mengikat
++ substitusinya. Beginilah cara kerja pola [`j"…"`](json.md#matching-json) dan
++ [`h"…"`](html.md). Satu definisi memberikan konstruksi sekaligus pencocokan.

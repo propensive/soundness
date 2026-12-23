@@ -1,29 +1,45 @@
 jiku 2 language
 
-@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
-+   refer contextual.Insertable
-+   entry .insertable   una `Substitution` para cualquier tipo `Insertable`, con el rótulo `"x"`, en el ámbito implícito
-+       Para un `value` que es `Insertable`, da `Substitution[value.Operand, value, "x"]`, que
-+       incrusta mediante `Insertable#embed`, de modo que un interpolador que pide sustituciones
-+       encuentra una para cada tipo insertable sin necesidad de una instancia propia.
-+   entry #embed   convierte un valor sustituido en el tipo de entrada del interpolador
+@ 0 28 0 01a0cfd658a512700ed308fb9e889461
++   entry .apply   la implementación de la macro `interpolation`: construye la `Interpolation` de un literal
++       No se llama directamente: `interpolation[topic](context)` la inserta. Lee las partes del
++       `StringContext`, encuentra el principio y el final de cada parte en el fichero fuente, y
++       codifica ambos como tipos de tupla en una nueva `Interpolation`.
++   entry .decodeParts   las partes del literal que codifica un tipo `Transport`, en el orden del código fuente, dentro de una macro
++       `Interpolation.decodeParts[parts]` necesita un `Quotes` y un `Lucid[parts]`, y devuelve la
++       tupla a nivel de tipos al orden del código fuente. Un elemento de la tupla que no es un
++       tipo literal de cadena aborta la expansión.
++   entry .decodeOrigins   el `(start, end)` en el código fuente de cada parte del literal que codifica un tipo `Origins`, dentro de una macro
++       `Interpolation.decodeOrigins[origins]` devuelve los pares en el orden del código fuente; un
++       elemento que no puede leer se decodifica como `(0, 0)`, el marcador de un origen desconocido.
++   entry .literalOrigins   el `(start, end)` en el código fuente de cada literal de cadena de un árbol `StringContext`
++       `Interpolation.literalOrigins(context, count)` lee la posición de cada parte del
++       literal a partir de su árbol. Si el número encontrado
++       difiere del esperado, todas las partes son `(0, 0)`, de modo que los errores recaen sobre la
++       expresión entera y no sobre un carácter equivocado.
++   entry .sourcePosition   la posición en el fichero fuente de un desplazamiento del analizador en el texto montado de un literal
++       `Interpolation.sourcePosition(parts, origins, substitutionWidth, offset, length)` toma el
++       desplazamiento que notifica el analizador de un interpolador en la entrada «montada» —las
++       partes unidas con `substitutionWidth` caracteres en lugar de cada hueco— y devuelve la
++       `Position` en el fichero fuente del carácter erróneo, de al menos un carácter de longitud,
++       para que `halt` la notifique. Se compensan los escapes que son más largos en el código
++       fuente que en el valor (`$$` y `\uHHHH`). Un desplazamiento que cae en un hueco, o en una
++       parte cuyo origen es desconocido, da la posición de la expresión entera.
++   entry .buildMapping   asigna a cada índice de carácter del valor de una parte del literal su índice en el texto fuente
++       `Interpolation.buildMapping(source, value)` tiene en cuenta `$$` (dos caracteres del código
++       fuente para un `$`) y `\uHHHH` (seis para uno); un índice menor que cero se asigna a `0`, y
++       uno más allá del final, a la última posición.
 
-@ 0 1 0 1660a165dea865fb196847847ee5afa9
-+ entry .Insertable   una clase de tipos que incrusta un valor como el `Operand` de un interpolador cuyo destino es `Form`
+@ 0 2 0 1c3fb2153faa0c680b934c335e0244cd
++       Un interpolador de producción pone el análisis en una macro, para que el mismo analizador
++       sirva al literal en tiempo de compilación y al texto dinámico en tiempo de ejecución:
 
-@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
-+       `T is Insertable by Operand in Form` dice que un `T` puede sustituirse en un interpolador
-+       con destino `Form`, entrando como un `Operand`. Es la forma al estilo de las clases de tipos
-+       de `Insertion`: una instancia en el objeto compañero del tipo sustituido, y
-+       `Insertion.insertable` deriva de ella la `Substitution` correspondiente.
-
-% 0 1 0 140cadb1d13167c20ab628acbd5564a3
-
-% 0 1 0 0ef879188d46b86b0a987fea701018dc
-
-@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
-+   entry #embed   convierte un valor en el tipo de operando del interpolador
-+   entry #contramap   una incrustación para otro tipo, a través de una función hacia este
-+       `insertable.contramap[Int](count => Tag(count.show))` es un
-+       `Int is Insertable by Text in Slug`, que incrusta un `Int` creando primero un `Tag` a partir
-+       de él. El resultado captura tanto esta instancia como la función.
+@ 0 8 0 16d0fd73a106a290131319ccaf03a863
++ entry .Substitution   una `Insertion` que además da al analizador un rótulo que ocupa el lugar del hueco
++     `Substitution[input, value, label]` se comporta en tiempo de ejecución exactamente igual que
++     `Insertion[input, value]`. En tiempo de compilación, el `Label` singleton le dice al
++     analizador del interpolador qué contenía el hueco, de modo que el analizador puede continuar
++     como si allí estuviera escrito un token representativo del tipo sustituido —`"0"` para un
++     número, `""""` para una cadena— y comprobar la *forma* de un literal con huecos en lugar de
++     rendirse en el primero. Donde distintos huecos aceptan cosas distintas (el puerto de una URL
++     admite un número; su ruta, texto), el rótulo es lo que los distingue.

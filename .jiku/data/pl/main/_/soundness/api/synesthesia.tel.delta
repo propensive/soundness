@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 8 0 15480b494779bb56035be71f9fd15b83
++         `Mcp.Interface#prompts/get` zamienia wiadomość `Discourse.Human` w `TextContent` roli
++         `User`, a wiadomość `Discourse.Agent` w taki roli `Assistant`.
++     entry #role   kto mówi, jako `Role`
++     entry #content   co jest powiedziane, jako `ContentBlock`
++   entry .GetPrompt   odpowiedź na `prompts/get`: opis i wiadomości
++     entry #description   opis promptu, jeśli podano
++     entry #messages   wiadomości, jako lista `PromptMessage`
++   entry .CallTool   odpowiedź na `tools/call`: treść, treść ustrukturyzowana i to, czy jest błędem
+
+% 0 1 0 060ecc7916f3810e161a922ba829a96e
+
+@ 0 5 0 03eeb29fec9773b01cb295a922aa9eeb
++         `User` i `Assistant`, kodowane jako `user` i `assistant`; `Mcp.Interface` czyni
++         wiadomość promptu `Discourse.Human` wiadomością `User`, a wiadomość `Discourse.Agent` –
++         wiadomością `Assistant`.
++     entry .encodable   zapisuje `user` lub `assistant`
++     entry .decodable   odczytuje `user` lub `assistant`, zgłaszając `Json.Error` dla czegokolwiek innego
++   entry .ContentBlock   blok treści: tekst, obraz, dźwięk, odnośnik do zasobu lub osadzony zasób
+
+% 0 1 0 0d302fe6596c44601a1b3fdb0514d7fd
+
+@ 0 2 0 18fd9afa871543bb035cea7d04408be4
++ entry .agent   interpolator `agent"…"`: wiadomość `Agent` z podstawieniami pokazanymi jako tekst
++     Jak `human"…"`, ale tworzy `Discourse.Agent`: stronę asystenta w rozmowie promptu.
+
+@ 0 8 0 08738e51e5d74e34117b99d883844827
++       Nie do bezpośredniego użytku: obiekt istnieje po to, aby makra miały stałą siedzibę.
++   entry .prompt   makro stojące za `human"…"` i `agent"…"`
++       Łączy części literalne z przedstawieniem każdego podstawienia przez `Showable` i
++       wstawia `Discourse.Human` lub `Discourse.Agent`.
++   entry .spec   makro stojące za `Mcp.Specification.mcpSpecification`
++       Odczytuje metody `@tool`, `@resource` i `@prompt` typu serwera (łącznie z adnotacjami
++       na nadpisanych metodach), derywuje ich schematy i wstawia `Mcp.Specification` z
++       listami i dyspozycją.

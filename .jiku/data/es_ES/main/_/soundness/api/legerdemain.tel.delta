@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 09b606e3cb52c94e0afbd92ad697e44b
++     Cada campo se rotula a partir de su nombre, dividido en sus mayúsculas y con la inicial en
++     mayúscula (`firstName` se convierte en _First name_), y una case class anidada se convierte
++     en un `<fieldset>` con el rótulo del campo como leyenda. El widget de un campo se nombra
++     por su ruta con puntos, `speaker.name`, que es la clave con la que se envía.

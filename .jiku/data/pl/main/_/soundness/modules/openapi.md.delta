@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 5 0 0b4ffa7fbe9e204700650027392e5958
++ column  Zadeklarowana odpowiedź
++ column  Typ błędu
++ row  status, który ma nazwę, na przykład `404`, `400` lub `429`  typ nazwany od niego: `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`
++ row  zakres `4XX`  `Api.ClientError`
++ row  zakres `5XX`  `Api.ServerError`
+
+@ 0 4 0 1d95c4e424af53051564d9139f79c022
++ Przypadek dla statusu, którego specyfikacja nie deklaruje, na przykład `Api.Conflict` dla
++ tych operacji, nie kompiluje się. Samo `call()` zgłasza zadeklarowane błędy jako
++ [typowane błędy](errors.md), z jedną [taktyką][taktyka] dla każdego zadeklarowanego typu, którą
++ `recover` lub `mitigate` dostarcza przypadek po przypadku. Handler, który któryś pomija, jest
++ błędem kompilacji, który go wymienia.
+
+@ 0 3 0 156fd7e1292ea41910fe67e62801dc14
++ Parametry ciasteczek, `callbacks`, `links`, `webhooks` i odwołania do
++ innych dokumentów są wczytywane do modelu tam, gdzie model ma na nie miejsce, ale klient na
++ nie nie reaguje. Treść `multipart/form-data` nie jest jeszcze interpretowana.

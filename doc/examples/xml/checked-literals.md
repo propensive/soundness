@@ -6,7 +6,7 @@ closed by the wrong name is a compile error.
 ```scala fuel
 compile
 frame
-  label A misspelt closing tag
+  label A misspelled closing tag
   errors show
   code
       def user(name: Text): Xml = x"<user>$name</usr>"

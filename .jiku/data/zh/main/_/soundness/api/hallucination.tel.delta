@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 11 0 0f94398b6f18ebc811c165d8a54b5e33
++       进行识别的重载返回的是普通的 `Raster`，没有形式幻影：格式是一个运行时事实，因此在写出之前，
++       必须用 `to[Png]` 给光栅指定一个格式。
++   entry .streamable   将 `Raster in <format>` 写为该格式的字节，即 `raster.read[Data]`
++       使带有形式幻影的光栅成为 `Streamable by Data` 的 given：
++       将 `Raster in Png` 读作 `Data` 会通过 `Png` 的编解码器对其编码，
++       而同一个光栅经 `to[Jpeg]` 读取则编码为 JPEG。
++       它需要作用域中有一个 `<format> is Rasterizable`，由每种格式的伴生对象提供，因此无需导入；
++       没有形式幻影的光栅在 `to[Format]` 给它一个之前无法写出。
++       编码形式是 8 位真彩色，在光栅布局和格式（`Rasterizable#alpha`）都带有 alpha 时包含 alpha；
++       JPEG 和 BMP 丢弃 alpha，GIF 量化为 256 色调色板。
+
+@ 0 25 0 1cd1dfc13482d79b02c20525d99d9745
++   entry #name   格式的名称，即 `javax.imageio` 所知的名称：`PNG`、`JPEG`、`WEBP`、`GIF`、`BMP`
++       用于 `Raster.Error` 的消息中，并在 JVM 上用于选择 `javax.imageio` 的读取器和写入器。
++   entry #mediaType   格式的媒体类型：`image/png`、`image/jpeg`、`image/webp`、`image/gif`、`image/bmp`
++       `Raster in <format>` 作为 HTTP 正文提供时所用的类型。
++   entry #alpha   编码形式能否携带 alpha 通道
++       PNG、GIF 和 WebP 为 `true`；JPEG 和 BMP 为 `false`，其编码器会丢弃光栅的 alpha。
++       能携带 alpha 的格式仅在光栅的布局也有 alpha 通道时才写入它。
++   entry #decode   将此格式的字节解码为 `Raster`，失败时抛出 `Raster.Error`
++       原始的编解码器入口：将整个图像的字节转换为具有八位 `Rgb` 或 `Rgba` 布局的光栅。
++       需要一个 `Tactic[Raster.Error]`。
++       `data.read[Raster in Png]` 是访问它的常用方式；`#read` 对任何可流式传输的来源做同样的事。
++   entry #encode   将光栅（无论其布局）编码为此格式的字节
++       每个光栅在输出时都会被重新缩放为八位真彩色，在格式和布局都有 alpha 时包含 alpha。
++       `raster.to[Png].read[Data]` 是访问它的常用方式。
++   entry #sniff   数据是否以此格式的魔数字节开头
++       只读取开头的几个字节，并不解码：`Png().sniff(jpegBytes)` 为 `false`，
++       而 `Png().sniff(truncatedPng)` 可能为 `true`。
++       `Raster.Formats#recognise` 依次询问每个候选格式。
++   entry #read   将任何可流式传输的来源读作 `Raster in <this format>`
++       `Png().read(file)` 适用于任何 `Streamable by Data` 的来源，它读取整个来源，用 `#decode` 解码，
++       并将结果的类型定为 `Raster in Png`。
++       需要一个 `Tactic[Raster.Error]`。
++       `Raster.aggregable` given 为 `source.read[Raster in Png]` 调用它。
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       在 JVM 上，`hallucination.png` 通过 `javax.imageio` 解码和编码。
++       在 Scala.js 和 WASI 上，它使用基于 pneumatic 的 `Zlib` 的纯 Scala 编解码器：
++       解码涵盖每种关键块和颜色类型（灰度、真彩色、调色板，带或不带 alpha）、
++       1 到 16 的位深（十六位样本被缩减为其高字节）、全部五种过滤器、
++       `tRNS` 透明度以及 Adam7 隔行扫描，并校验每个块的 CRC，
++       不匹配时抛出原因为 `BadCrc` 的 `Raster.Error`；编码写出八位真彩色，
++       在光栅的布局有 alpha 时包含 alpha，并按绝对差之和最小的原则为每条扫描线选择过滤器。
++       两种实现逐像素一致。

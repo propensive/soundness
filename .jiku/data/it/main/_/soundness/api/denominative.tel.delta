@@ -1,78 +1,23 @@
 jiku 2 language
 
-@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
-+     Quel riconoscimento è la terza idea. Un'operazione è *disasintotica* quando il suo costo cresce con
-+     dati esterni al suo soggetto: `size` è gratuita su una `Sequence` ma è un attraversamento su una
-+     `List`, `last` su una `List` cammina fino alla fine, `at` su una `List` cammina dalla testa, e
-+     `size` su una `Chain` forza l'intero stream e potrebbe non tornare mai. Tali istanze prendono un
-+     semplice tipo marcatore in posizione `using` (`Dysasymptotic.LinearSize`, `LinearEdit`,
-+     `LinearAccess`, `UnboundedSize`, `LinearScan`) e un file vi aderisce importando *per nome* il given
-+     corrispondente dal package `dysasymptotics` (`import dysasymptotics.linearSize`; un import con
-+     wildcard non porta i given in ambito), idealmente nel blocco che accetta il costo, con un commento
-+     che dice perché è accettabile. Ogni riconoscimento si trova con grep, e `nil` non è mai subordinato.
-+     Un `.stdlib.length` che aggira il cancello nasconde il costo; si apra invece il cancello.
+@ 0 1 0 10211531a32a3af31a173c2d40d4afeb
++       label L'accesso posizionale è un riconoscimento diverso
 
-% 0 1 0 132eba1d1d0303f105891c4544b44726
-
-@ 0 15 0 0726ad8c53eab7a717e73f1747f58379
-+         Il tipo che `denominative.Span` esporta, con il suo oggetto compagno di costruttori. Ogni
-+         costruttore maschera i propri campi alle loro larghezze, quindi una riga o una colonna
-+         fuori intervallo viene troncata anziché rifiutata.
-+     entry .Mode   quali campi porta uno `Span`: `Empty`, `Offset`, `Line`, `Lines` o `Area`
-+         Un'enum, confrontabile con `==`. `Empty` è l'assenza; `Offset` è un offset di caratteri e
-+         una lunghezza; `Line` una riga, una colonna e una lunghezza; `Lines` una riga iniziale e un
-+         numero di righe; `Area` una riga e una colonna iniziali e una riga e una colonna finali.
-+     entry .empty   lo span che non registra alcuna posizione, con tutti i bit a zero
-+     entry .offset   `Span.offset(start, length)`: `length` caratteri dall'offset `start`, per un sorgente senza righe
-+     entry .line   `Span.line(line, column, length)`: `length` caratteri all'interno di una riga
-+     entry .lines   `Span.lines(startLine, lineCount)`: una sequenza di righe intere
-+     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`: una regione su più righe
-+         La riga finale è memorizzata come differenza rispetto all'inizio, quindi una riga finale
-+         precedente all'inizio è trattata come la riga iniziale.
-+   entry .Coextent   il token opaco di uguale dimensione, rappresentato dalla dimensione condivisa
-
-@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
-+       Esistono istanze per `Sequence` e l'`IndexedSeq` della libreria standard, non subordinate;
-+       per `List` dietro `dysasymptotics.linearAccess`, poiché ne ricostruisce il prefisso; e per
-+       l'array congelato, `Map` e `Ledger` dietro `dysasymptotics.linearEdit`, poiché ogni modifica
-+       copia l'intera collezione.
-
-@ 0 8 0 10295d0542f8762d15f06f247eaefc78
-+   entry #define   il valore con `result` a `index`
-+   entry .sequence   una `Sequence` con una posizione sostituita; invariata se l'ordinale è fuori intervallo
-+   entry .frozenArray   un nuovo array congelato con una posizione sostituita; richiede `dysasymptotics.linearEdit`
-+       Richiede un `ClassTag` per l'elemento. La copia è nuova, quindi congelarla non richiede alcuna prova.
-+   entry .list   una `List` con una posizione sostituita, ricostruendone il prefisso; richiede `dysasymptotics.linearAccess`
-+   entry .indexedSeq   un `IndexedSeq` della libreria standard con una posizione sostituita
-+   entry .map   una `Map` con una chiave impostata a un valore, aggiunta se assente; richiede `dysasymptotics.linearEdit`
-+   entry .ledger   un `Ledger` con una chiave impostata a un valore, una nuova chiave in fondo; richiede `dysasymptotics.linearEdit`
-
-@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
-+       L'inverso di `define`, dietro `xs.omit(index)` di rudiments. È una typeclass a sé perché le
-+       forme concatenate e sequenziali non possono offrirla onestamente: rimuovere una posizione
-+       sposta ogni indice successivo, quindi `List` e `Sequence` non hanno alcuna istanza, e `omit`
-+       su di esse non compila. L'array congelato è l'eccezione, poiché ogni sua modifica copia
-+       comunque l'intero array, quindi rimuovere uno slot costa quanto `define`; è subordinato allo
-+       stesso `dysasymptotics.linearEdit`, come lo sono le istanze per `Map` e `Ledger`. Un
-+       ordinale fuori intervallo, o una chiave assente, restituisce il valore invariato.
-
-@ 0 4 0 18f3c9b6a3c1ae5a0b1907904386f8a9
-+   entry #omit   il valore senza l'elemento a `index`
-+   entry .frozenArray   un nuovo array congelato più corto di uno slot; richiede `dysasymptotics.linearEdit` e un `ClassTag`
-+   entry .map   una `Map` senza una chiave; richiede `dysasymptotics.linearEdit`
-+   entry .ledger   un `Ledger` senza una chiave, con l'ordine restante conservato; richiede `dysasymptotics.linearEdit`
-
-@ 0 3 0 0b6c107c7afb450210658f5f1e098024
-+       Istanze: `Sequence` (O(1) ammortizzato), `Text` e l'`IndexedSeq` della libreria standard,
-+       non subordinate; `List` e l'array congelato dietro `dysasymptotics.linearEdit`, poiché
-+       ciascuno copia l'intera propria struttura; e `Chain` dietro `dysasymptotics.unboundedSize`.
-
-@ 0 8 0 10a735976da352f310efc5645b660277
-+   entry #lead   il valore senza il suo ultimo elemento
-+   entry .sequence   una `Sequence` senza il suo ultimo elemento, in O(1) ammortizzato
-+   entry .text   un `Text` senza il suo ultimo `Char`
-+   entry .indexedSeq   un `IndexedSeq` della libreria standard senza il suo ultimo elemento
-+   entry .list   una `List` senza il suo ultimo elemento, copiandone la spina; richiede `dysasymptotics.linearEdit`
-+   entry .frozenArray   un nuovo array congelato più corto di uno slot; richiede `dysasymptotics.linearEdit` e un `ClassTag`
-+       Un array vuoto si tronca in un array vuoto.
-+   entry .chain   una `Chain` senza il suo ultimo elemento; richiede `dysasymptotics.unboundedSize`
+@ 0 15 0 0bb281dacdf51f2002966e5592050719
++   entry #contains   se l'indice è valido per il valore: nell'intervallo, o una chiave presente
++   entry #access   l'elemento a un indice già noto come valido
++       Non verificato: chiamato su un indice non valido può lanciare un'eccezione. Lo si
++       raggiunge tramite `apply`, `at` o `pick` di rudiments, che prima verificano o dimostrano
++       l'indice.
++   entry .frozenArray   un `Array[e]^{}` congelato letto a un ordinale, con una verifica dei limiti e una lettura non verificata
++   entry .sizedFrozenArray   un array congelato `Sized[length]` letto a un ordinale variabile
++       Un indice letterale in un array `Sized` viene verificato in tempo di compilazione e non
++       raggiunge mai questa istanza; un ordinale variabile resta una lettura `Optional` con
++       verifica dei limiti.
++   entry .indexedSeq   un `IndexedSeq` della libreria standard letto a un ordinale
++   entry .sequence   una `Sequence` letta a un ordinale, in tempo di fatto costante
++   entry .list   una `List` letta a un ordinale camminando dalla sua testa; richiede `dysasymptotics.linearAccess`
++   entry .text   un `Text` letto a un ordinale, che dà un `Char` (un'unità di codice UTF-16)
++   entry .map   una `Map` letta a una chiave, che ne dà il valore
++   entry .ledger   un `Ledger` letto a una chiave, che ne dà il valore
++   entry .hashMap   una `HashMap` mutabile letta a una chiave, che ne dà il valore

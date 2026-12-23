@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
++   baseline  13 個のファイルがソート済みの標準ライブラリのコレクションを使っている（2026-12-21。この時点で基準は、コンパイラ自身の TreeMap を数えるのをやめた。これは八つのファイルが名指す木の変換器であり、私たちのどのコレクションも置き換えられない。それらを含めると 2026-12-21 には 21。2026-12-15 には 19 で、この時点で基準は TrieMap を core-9 に移した。それを含めると、2026-12-15 には 22、2026-12-06 には 32、2026-10-21 には 31、2026-09-25 には 32、2026-08-01 には 16）。13 個のうち、五つは最も近いキーまたはキーの範囲を必要とし、一つは最も古い項目を必要とし、残りは順序どおりのキーだけを必要とする
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
++   baseline  Sequence は scala.collection.immutable.Vector の不透明エイリアスである。proscenium の外の 153 個のファイルが ArrayBuffer、ListBuffer、ArrayList、VectorBuilder を使い、34 個が Vector を名指している（2026-12-15）
++   criterion  Sequence は proscenium 独自の緩和基数（relaxed-radix）ベクターであり、定数時間で凍結される排他的な可変形式を持つ。git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l は境界のファイルだけを数える
+
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
++   baseline  27 個のファイルが、標準ライブラリまたは Java のキュー、両端キュー、優先度付きキュー、ビットセット、LongMap、弱参照のマップまたは同一性をキーとするマップを使っている（2026-12-15）
++   criterion  proscenium がそれぞれを提供する。git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l は境界のファイルだけを数える
+
+@ 0 2 0 0e07350b9c0fecd11b954dcdfaf8d93f
++   baseline  proscenium のベンチマークは Map と Set を標準ライブラリのものと比較している。List、Chain、Sequence、Ledger と可変のコレクションにはベンチマークがない（2026-12-15）
++   criterion  proscenium のすべてのコレクションが、利用者が頼る各操作について、それが置き換える標準ライブラリまたは Java のコレクションと比較するベンチマークを持ち、それが各コミットとともに記録され、どれも実行のノイズを超えて遅くはない

@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 22 0 1f48f71ce4875d810743c30e5d4f94c1
++     - **선언**: `test`, `suite`, `impromptu`, `aspirationally`는 패키지 수준 함수입니다.
++       각각은 스코프에 `Testable`(`Suite` 자신의 것, `suite` 블록의 것, 또는 `impromptu`
++       블록의 것)이 필요하고, 단언하려면 `Runner`가 필요합니다. 테스트는 안정된 모니커
++       (`n"square"`)와 태그(`n"slow"`)를 가질 수 있으며, 둘 다 `Probing`과 `Tagging` 이름
++       짓기 플레인에 대해 컴파일 타임에 검사되는 `n"…"` 리터럴입니다.
++     - **단언**: `Test#assert`와 `Test#check`는 `Runner`와 그 보고서 타입에 대한
++       `Inclusion`들을 찾고, 본문을 실행하고, `Verdict`를 기록하는 매크로입니다. `assert`는
++       **순수한** 본문(어떤 케이퍼빌리티도 닫아 넣지 않는 것)을 요구하며, 이 덕분에 대기열
++       러너(`--workers=<n>`)가 그것을 작업자 스레드에서 실행할 수 있습니다. `check`는 어떤
++       본문이든 받아 인라인으로 실행하고 값을 반환합니다. 둘 다 실패를 어떻게 보여 줄지에
++       관한 것은 아무것도 해석하지 않습니다. 실패한 단언은 나중에, 그리고 호스트가 요청한
++       경우에만 진단됩니다(`--diagnose=…`, `Diagnosis` 참고).
++     - **펼치기**: `Test.Id#over`는 하나의 테스트를 `Axis`의 값마다(또는 두 축의 조합마다)
++       한 번씩 실행하고, 각 판정을 이름 붙은 단일 테스트의 해당 좌표에 기록합니다.
++     - **실행**: `Runner`는 `Selection`(명령줄 항목들, 즉 해시, 모니커, 글롭, `kind:`,
++       `tag:`, `not:`, 축 제약, `--list`, `--scale=`, `--workers=`에서 파싱됨)과
++       `Reporter`로 만들어집니다. `Reporter.report`는 셀에 `Metric`들의 `Run`을 담는
++       `Entry`들의 트리인 `Report`를 누적하고, 모든 데이터를 `TestEvent`로 내보냅니다.
++     - **측정**: `Benchmark`, `Strain`, `Hotspots`는 시간을 재는 세 종류(sedentary
++       라이브러리를 통해 선언되는 벤치마크, 스트레스 테스트, 프로파일)의 결과이며, 각각
++       좌표에 메트릭으로 기록하는 `Inclusion[Report, …]`을 가집니다.
+
+@ 0 15 0 1739db7407a34b020c21baa2faa1749f
++     이 라이브러리에는 여섯 개의 컴포넌트가 있습니다. `probably.core`(JVM, Scala.js, Scala
++     Native)는 `Suite`와 전송 형식을 뺀 모든 것을 담고, `probably.cli`는 `Suite`를 더하며,
++     `probably.events`는 호스트를 위한 이벤트 스트림의 BinTEL 프레이밍인 `Streamer`와
++     `Standalone`을 더하고, `probably.diagnosis`(JVM 전용)는 실패한 단언을 진단하는 엔진
++     `Dissector`와 함께 컴파일러에 대한 의존성을 더하며, `probably.coverage`와
++     `probably.instrument`는 호스트가 각 테스트가 도달하는 것을 세는 데 쓰는 `Coverage`와
++     `Instrumenter`를 담습니다. `Entry`, `ReportLine`, `Selection`, `Standalone`, `TestEvent`,
++     `TestsMap`은 `soundness` 우산 패키지로 내보내지지 않으며, `probably`에서 이름으로
++     임포트합니다. `probably.Tag`도 내보내지지 않는데, 거기서 그 이름은 honeycomb의 HTML 태그입니다.
++     타입 이름을 써야 할 때는 `probably.Tag`라고 쓰십시오(태그는 보통 `n"…"` 리터럴로 씀).
++     hypotenuse의 검사 어휘(`===`, `!==`, `+/-`, `±`, `Checkable`, `Tolerance`)는
++     `import probably.*`가 여전히 그것을 제공하도록 여기서 다시 내보내집니다. 선택 패키지
++     `harnesses`와 `decimalizers`는 이름으로 임포트하는 given들을 담습니다.
++     `import probably.*`는 given을 임포트하지 않기 때문입니다.
+
+@ 0 3 0 1dc9ec89e5a77bd11e988b8d5f0f26bb
++       두 번째 형태는 테스트에 **모니커**를 먼저 붙입니다: `test(n"square", m"square a
++       number")`. 컴파일 타임에 검사되는 Java 식별자로, 설명이 어떻게 바뀌든 선택 조건과
++       차트에서 테스트를 안정적으로 가리킵니다.
+
+% 4 1 0 19d8e6e02fb8768105d958f41a893ae9
+
+@ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
++ entry .Impromptu   컴파일 타임에 `Suite`에 귀속되지 않는 테스트를 가진 `Testable`의 주제
++     어떤 리터럴과도 같지 않은 불투명 `Label`입니다. `Testable of Impromptu` 아래에서
++     선언된 테스트(`impromptu` 블록 안에서, 또는 `(using Testable of Impromptu)`를 받는
++     메서드에서 선언된 테스트)는 실행해야만 알 수 있으며, 스위트를 실행하지 않고 만든
++     목록에는 포함되지 않습니다.
+
+@ 0 5 0 0057d491f1e2dc150cc167d14f74e4f8
++       태그는 테스트 설명 뒤에 `n"…"` 리터럴로 씁니다(`test(m"fetches",
++       n"slow", n"network")`). 태그는 컴파일 타임에 `Tagging` 규칙
++       (`[A-Za-z_][A-Za-z0-9_-]*`)에 대해 검사되므로, 명령줄에서 따옴표 없이 입력하고
++       셸로 자동 완성할 수 있습니다. 선택 조건은 태그로 허용하고(`tag:slow,network`:
++       그중 하나라도) 태그로 제외하며(`not:tag:slow`), 호스트는 클래스패스에 있는 태그들을
++       인덱스에서 열거할 수 있습니다.
+
+% 1 1 0 0d920769584b5d8518c1dcce134da1a9
+
+% 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
+
+% 0 1 0 0c56f46e58362f351f2bc21149db91ee
+
+% 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32

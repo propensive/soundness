@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 9 0 1e166b07c82aec1c025eb0f37427d165
++ column  Von Hand gebaut
++ column  Stattdessen verwenden
++ row  `x.toString.tt`, ein Helfer `render(x): Text` oder `name(x): Text`  `x.show` (`Showable`) oder `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  `.tt` an der Aufrufstelle
++ row  `text.s.replace(…).nn.tt`, jeder Hin- und Rückweg `.s … .tt`  eine `Text`-Operation aus gossamer, oder eine hinzufügen
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]` oder `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` mit einem `Codepage` im Geltungsbereich
++ row  ein von Hand geschriebenes `toList`/`toMap` auf einem Container  eine `Convertible`-Instanz, dann `.to[List]`/`.to[Map]`
++ row  ein `match`, das jeden Konstruktor eines Enums auf einen eines anderen abbildet  `Enumerable`/`Extractable` oder eine Methode auf dem Quelltyp
+
+@ 0 4 0 0ecccc65bc2502cc0ca15b334c25eb61
++ Das Modell ist nichtdeterministisch. Der Zensus ist eine Rangfolge, mit der man arbeitet, keine
++ Zahl, die man verteidigt; die Booleans werden festgehalten, damit sich eine überraschende Punktzahl
++ gegen den Code prüfen lässt, und ein Urteil wird unter dem Hashwert der Definition aufbewahrt,
++ sodass ein erneuter Lauf das Modell nur zu Definitionen befragt, die sich geändert haben — oder
++ einmal zu allen, nachdem sich das Bewertungsschema geändert hat.

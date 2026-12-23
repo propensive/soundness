@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 10 0 043ada40d7cb66f20a67d0c5c8c4c52f
++     Um valor substituído é escapado para a posição em que cai. Fora de aspas, um `Text` é exatamente um
++     argumento, seja qual for o seu conteúdo, e uma `List[Text]` é um argumento por elemento (uma lista vazia
++     não contribui com nenhum); dentro de aspas, os elementos de uma lista são unidos com espaços no único
++     argumento que as aspas delimitam. Um valor adjacente a texto literal junta-se a ele (`${a}x` dá `ax`). Um
++     `Command` é substituído como os seus argumentos, de modo que `sh"sh -c '$inner'"` passa um comando interno a
++     um shell como um único argumento. Qualquer outro tipo é substituído por meio de uma instância de
++     `Parameterizable` — `Pid` é renderizado como `↯42`, e qualquer coisa `Encodable in Text` (um `Path`, uma
++     URL) como a sua codificação —, e um tipo sem instância é um erro de compilação, _a `T` cannot be substituted
++     into a command: its type needs an instance of `Parameterizable`_. A seleção de um membro `val` de uma
++     classe envolvente (`$config.host`) não pode ser substituída; vincule-a primeiro a uma variável local.

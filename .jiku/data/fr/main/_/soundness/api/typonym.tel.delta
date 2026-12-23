@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 1 0 08f1cb1e0a05b61c1b50a7372180f93c
++ info
++     des listes, ensembles et maps de types littéraux au niveau des types, réifiés en valeurs
++     d'exécution à la compilation
+
+@ 0 5 0 18f18ff94950c8ad1f05328175a721cb
++     `reify` est transparente ; son résultat a donc le type précis que construit la macro.
++     `reifyAs` fixe le type du résultat là où l'inférence a besoin d'aide, et la classe de types
++     `Reifiable` permet à une méthode d'exiger un paramètre de type réifiable sous forme de valeur
++     contextuelle. Depuis l'implémentation d'une macro, où le type n'est détenu que sous forme de
++     `Lucid[T]`, la surcharge `reify(Lucid)` donne la réification sous forme de `Macro[Any]`.
+
+@ 0 2 0 0c755181125ed4661e890668a06bf625
++     La bibliothèque a un seul ensemble de sources, `typonym.core`, qui se compile pour toutes
++     les plateformes, puisque tout son travail a lieu à la compilation. Tout est exporté vers le
++     package parapluie `soundness`.
+
+@ 0 4 0 0a1fc5d2bdbb434112121f3fcfba1811
++     La liste est typée par ses éléments : des littéraux d'un même genre donnent une `List` du type
++     primitif de ce genre, ici `List[Boolean]` et `List[Double]`, et des éléments de genres différents
++     donnent une `List[Any]`. Un `TypeSet` se réifie selon le type d'élément de son union, et c'est par
++     lui que passe `Reifiable.listUnion`.
+
+@ 0 2 0 0e8aaf09df04764205adbf44808130a8
++     Une `TypeList` dont les éléments sont de genres différents se réifie en `List[Any]` ; `reifyAs`
++     avec un type de liste plus étroit échoue donc pour elle.
+
+@ 0 1 0 00c94a828879c8e20c54743dd42294b8
++ entry .Reifiable
++   info
++       une classe de types pour un type dont la valeur peut être retrouvée à la compilation

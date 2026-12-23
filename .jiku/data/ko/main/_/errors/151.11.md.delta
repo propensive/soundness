@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 19cbc4e56bb8470e13b4af6fa4002327
++ 이웃이 없는 것에 `earlier`나 `later`를 요청하거나, 모든 요소에 대해 같지 않은 거리를 줄 때
++ Phalanx의 `simd` 매크로가 컴파일 타임에 발생시킵니다.

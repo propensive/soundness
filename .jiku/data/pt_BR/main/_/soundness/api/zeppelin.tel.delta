@@ -1,3 +1,56 @@
 jiku 2 language
 
-% 0 1 0 097e48206aa1712e1e35289c7bc93717
+@ 0 5 0 02ca797f9d0b108a18f97b46f736bea1
++     Os tipos de arquivo ZIP ficam em um único source set, `zeppelin.core`, que compila onde quer que o
++     `FilesystemBackend` do galilei compile, já que todo arquivo é lido por meio do backend no escopo. Por
++     enquanto, os arquivos ZIP só abrem para leitura: um modo `Write` é recusado. Tudo é exportado para o
++     guarda-chuva `soundness`. Um segundo source set, `zeppelin.media`, contém o pacote de escolhas
++     `detectables`, cujos givens `zipDetectable` e `zipIndexDetectable` reconhecem um arquivo ZIP por seus bytes.
+
+@ 0 35 0 1bb0f609aa7ab1121708f813b9643827
++   entry .Rules   o que um segmento de um caminho dentro de um arquivo ZIP pode ser
++       Um segmento não pode conter `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>` ou `|`, e não pode ser
++       `.` nem `..`. As regras são aplicadas a todo nome de entrada com que um arquivo ZIP é lido,
++       de modo que um nome que atravessa diretórios (Zip Slip) lança `Zip.Error` com o motivo
++       `InvalidName`, em vez de produzir um caminho que escapa do arquivo.
++   entry .compliant   diz que um segmento de caminho do Linux é um segmento de entrada ZIP válido
++       O given `Linux is Compliant on Zip`, que permite reinterpretar um caminho de um sistema de
++       arquivos Linux como um caminho dentro de um arquivo ZIP.
++   entry .compliant2   diz que um segmento de caminho do macOS é um segmento de entrada ZIP válido
++       O given `MacOs is Compliant on Zip`, como `.compliant` é para o Linux.
++   entry .compliant3   diz que um segmento de caminho do sistema de arquivos do host é um segmento de entrada ZIP válido
++       O given `Local is Compliant on Zip`, como `.compliant` é para o Linux.
++   entry .nominative   o given que sujeita os segmentos de caminhos ZIP às `.Rules`
++   entry .submissible   aceita a raiz `%` de qualquer caminho movido para o plano ZIP com `path.on[Zip]`
++       A raiz de um caminho é verificada quando o caminho é movido para outro plano; a raiz de um
++       arquivo ZIP é implícita, por isso a verificação sempre passa.
++   entry .filesystem   o plano ZIP como um `Filesystem`: separado por `/`, sem raiz única
++       Chamado `ZIP`, com `/` como separador e `.` e `..` como os segmentos de si mesmo e do pai.
++   entry .radical   escreve a raiz do arquivo ZIP como o texto vazio, de modo que um caminho é codificado como `a/b.txt`
++   entry .eradicable   lê a raiz do arquivo ZIP a partir de texto, o que não pode falhar
++       A raiz de um arquivo ZIP é implícita no nome de toda entrada, por isso não ocupa nenhum
++       caractere, e qualquer texto é decodificado como a raiz `%`.
++   entry .openable   abre um arquivo ZIP em um caminho como `Zip`: `path.open[Zip]()`
++       O given de `Openable` para qualquer tipo de caminho em um plano com um `FilesystemBackend`
++       no escopo. Ele precisa desse backend, de uma `Tactic[Zip.Error]` e de uma
++       `Tactic[Io.Error]`, e fica no companheiro de `Zip`, por isso não precisa de importação. O
++       seu resultado é um `Zip.Handle`, alcançado no bloco como `zipfile`.
++   entry .dataOpenable   abre um arquivo ZIP em memória como `Zip`: `data.open[Zip]()`
++       O given de `Openable` para `Data`, que precisa de uma `Tactic[Zip.Error]`. Nenhum canal está envolvido,
++       mas o acesso tem escopo mesmo assim, por coerência com um arquivo ZIP aberto a partir de um caminho.
++   entry .archivable   arquiva uma árvore de diretórios como um `Zipfile`: `directory.archive[Zip]()`
++       No companheiro de `Zip`, por isso não precisa de importação. Precisa de um `FilesystemBackend`,
++       de uma `Tactic[Io.Error]`, de uma `Tactic[Zip.Error]` e de uma `Zip.Compression` (a deflação
++       padrão está no escopo implícito). Veja `Zip.Archivable` para saber o que é arquivado.
++   entry .Archivable   o arquivador por trás de `directory.archive[Zip]()`: todos os descendentes, em uma ordem fixa
+
+@ 0 1 0 07cd91499b259855173ecf1c88a7dfde
++ entry .detectables   reconhece conteúdo como `application/zip`, para o source set `zeppelin.media`
+
+% 1 1 0 081637a9892a682001e5788502e7d464
+
+@ 0 4 0 1a5913e975f8202b1e00bcb7b0c99e32
++       Um arquivo ZIP é identificado pelo índice em seu final, que um stream não consegue alcançar, então
++       há um given para cada tipo de acesso. Importado pelo nome: `import detectables.zipDetectable`.
++   entry .zipDetectable   `"application/zip" is Detectable`, de modo plausível: um stream que começa com a assinatura de uma entrada local
++   entry .zipIndexDetectable   `"application/zip" is Detectable`, de modo provável: conteúdo com acesso aleatório que tem o índice em seu final

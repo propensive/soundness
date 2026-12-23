@@ -1,23 +1,12 @@
 jiku 2 language
 
-@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
-+     テキストから値への道は二つある。
-+     **行デコーダー** は行ごとに `Dsv` を作り、それを `Decodable in Dsv` でデコードする。
-+     `Decodable in Dsv` はすべての直積型が導出する。
-+     蓄積型の戦略のもとでは、不正なセルをすべて報告し、それぞれを `Sheet.Cell` にフォーカスする。
-+     **直接パーサー** は `Dsv.Parsable` を持つ型を、パーサーが再利用する行バッファーから直接読み、`Dsv` を一切作らない。
-+     これは大きなファイルのための高速な経路である。
-+     `codecs` のモード（`codecs.direct`、`codecs.derived`、`codecs.strict`）は、他のすべての形式と同じように、この二つのどちらを使うかを選ぶ。
-+     保持しきれないほど大きなファイルは、文字のストリームに対して `rows` か `rowsOf` で読み、一度に一行ずつ得る。
+@ 0 4 0 1e66946d1a87fadc06eaf29fad067f57
++     このライブラリには二つのコンポーネントがある。
++     `caesura.core` はメディアタイプの対応づけ以外のすべてを持ち、プラットフォームに依存しない。
++     `caesura.http` は `construables` パッケージを加え、`gesticulate` に依存する。
++     `DsvReader` を除くすべてが `soundness` アンブレラにエクスポートされ、選択パッケージはアンブレラ自身の同名のパッケージに統合される。
 
-@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
-+       プリミティブなセルデコーダーは、不正なセルで中断しない。
-+       `Dsv.Error` を発生させ、仮の値で処理を続ける。
-+       そのため、行を蓄積型の戦略（`Validate[…, Sheet.Cell]`）のもとで直積にデコードするときには、最初のものだけでなく、不正なセルや欠けたセルがすべて、それぞれ列の `Sheet.Cell` にフォーカスされて報告される。
-
-% 0 1 0 15d95f305756d2db055618a7d945de9b
-
-@ 0 34 0 0c8f7988eb6e51660724f5f3c513267f
+@ 0 34 0 03f320e495d18b3214b15b80abd09213
 +   entry .apply   セルから行を作る。セルは引数として、または `Iterable[Text]` として与える
 +       `Dsv(t"a", t"b")` と `Dsv(cells)` は列名のない行を作る。
 +       列名のある行は、ヘッダーを持つ形式でのパースか、ケースクラスのコンストラクター `Dsv(data, columns)` から得られる。
@@ -47,29 +36,11 @@ jiku 2 language
 +       列が存在しないフィールドは空の行を受け取るので、`Optional` フィールドは `Unset` になる。
 +       蓄積型の戦略のもとでは、各フィールドは `focus(Sheet.Cell(…))` の内側でデコードされ、レコードはすべてのフィールドが問題なくデコードされたときにだけ構築される。
 
-@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
-+         直接使うためのものではない。
-+         given の `Dsv.decodableDerivation` がこれを呼ぶ。
-+         フィールドを一度だけ走査し、それぞれを自身のスパン（ヘッダーのもとでは名前のついた列）からデコードする。
-+         蓄積型の戦略のもとでは、それぞれを `Sheet.Cell` にフォーカスし、すべてのフィールドが成功したときにだけレコードを作る。
-+     entry .DsvProductDecoder   導出が作る `Decodable in Dsv`。デコード関数を包む
-+       entry #Self   デコードされる直積型
-+       entry #Form   デコードの元となる形式：`Dsv`
-+       entry #decoded   行を直積にデコードする
-+     entry .conjunction   直積に対して行デコーダーを導出するマクロ
-+   entry .EncodableDerivation   `Dsv.encodableDerivation` の背後にある、`Encodable in Dsv` の直積の導出
-
-@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
-+         エラー `↯/s.83.1` であり、サブコードは `#reason` から決まる。
-+         **パース** の失敗、つまり引用されていないセルの開始より後に引用符が見つかった場合は _could not parse row data at row `row`, column `column` because a quote was found after the start of a cell_ と読め、1 から数えた行と列、および入力への文字オフセットを持つ。
-+         **デコード** の失敗は _could not decode the cell because the cell was absent_ または _because the value `value` could not be parsed as `expected`_ と読める。
-+         その位置はエラー自体にはなく（`#row` と `#column` は `Prim`、`#offset` は `0`）、蓄積型の戦略がエラーとともに記録する `Sheet.Cell` のフォーカスにある。
-
-@ 0 16 0 186e6081f1fe9f8f087105129b83330d
+@ 0 16 0 1dd8d8aae6589c4a0d85aaa8d3d0c9e5
 +           `MisplacedQuote`（サブコード 1）はパースの失敗であり、引用されていないセルの開始より後に引用符が見つかったことを表す。
 +           `Absent`（2）は、行が持たないセルに対するデコードの失敗である。
 +           `Unparseable(value, expected)`（3）は、テキスト `value` を `expected` が名指す型として読めなかったセルに対するデコードの失敗である。
-+       entry #number   理由のサブコード。エラー番号 364 に続く
++       entry #number   理由のサブコード。エラー番号 `83.1` に続く
 +     entry .apply   形式と理由から、位置を持たないデコード段階のエラーを作る
 +         位置には仮の値（`Prim`、`Prim`、`0`）が入る。
 +         デコーダーの位置は、それがフォーカスされている `Sheet.Cell` が運ぶからである。
@@ -82,87 +53,14 @@ jiku 2 language
 +         パーサーは、すでにバイトからデコードされたテキストを読むからである。
 +   entry .Format   区切り文字形式の規約：ヘッダー行、区切り文字、引用文字、エスケープ文字
 
-@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
-+     entry #transform   メンバー名を、それが一致すべきヘッダーのテキストに対応づける
-+   entry #data   行のセル。順序どおり
-+   entry #columns   データにヘッダーがあった場合の、名前による各列のインデックス。そうでなければ `Unset`
-+   entry #as   行を、任意のケースクラスのような `Decodable in Dsv` である型としてデコードする
-+       `Tactic[Dsv.Error]` が必要であり、スコープ内の `Foci[Sheet.Cell]` を通じて蓄積する。
-+       `Validate[…, Sheet.Cell]` のような蓄積型の戦略が与えない限り、これはデフォルトのものである。
+@ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
++   entry .unchangedRedesignation   メンバー名をそのまま使う：`targetPerson` はヘッダー `targetPerson` に一致する
++   entry .capitalizedWordsRedesignation   空白で区切った、頭文字が大文字の単語：`targetPerson` は `Target Person` に一致する
++   entry .lowerWordsRedesignation   空白で区切った小文字の単語：`targetPerson` は `target person` に一致する
++   entry .lowerDottedRedesignation   ドットで区切った小文字の単語：`targetPerson` は `target.person` に一致する
++   entry .lowerSlashedRedesignation   スラッシュで区切った小文字の単語：`targetPerson` は `target/person` に一致する
 
-@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
-+   entry .aggregable   スコープ内の `Dsv.Format` で、テキストを `Sheet` として読む
-+       `read[Sheet]` の背後にある given である。
-+       引用されたセルは区切り文字、改行、二重にした引用符を含むことができ、ストリームのチャンクをまたぐこともできる。
-+       ヘッダーを持つ形式では、最初の行は列名として取られる。
-+       それは `#rows` の一つではなく、各行の `Dsv#columns` が名前をインデックスに対応づけ、シートの `#columns` がそれらを列挙する。
-+       `Tactic[Dsv.Error]` が必要であり、引用されていないセルの開始より後に見つかった引用符は、これを通じて `Dsv.Error.Reason.MisplacedQuote` として発生する。
-+   entry .showable   スコープ内の `Dsv.Format` で、シートを一行ずつ区切り文字形式のテキストとして描画する
-+       行は改行で結合され、末尾に改行はつかない。
-+       各行は `Dsv.showable` が描画するとおりに描画され、引用が必要なセルだけが引用される。
-+       ヘッダーは書かれない。
-+       シートの `#columns` は描画されない。
-+   entry .streamable   シートをテキストのストリームとして描画する。チャンクごとに一行と改行
-+       `Dsv.Format` が必要である。
-+       これにより、シートを `Text` のストリームを受け取る任意のシンクに書き込める。
-+   entry .inspectable   シートの形式、列名、セルのデバッグ用の描画。形式は不要
-+       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)` のようになる。
-+       各セルは `Text` として検査されるので、区切り文字を含むセルを、`show` による描画でありうるように二つのセルと取り違えることはない。
-+   entry .tabular   シートを、ヘッダー名ごとまたは位置ごとに一列の `escritoire` の表として描画する
-+       列は、シートに `#columns` があればそれであり、なければ最初の行の幅までの番号 `1`、`2`、… である。
-+       各列は折りたたみ可能であり、行に欠けているセルは空になる。
-+   entry .abstractable   シートを HTTP の本文として、`text/csv` として、区切り文字がタブなら `text/tab-separated-values` として送る
-+       テキストをエンコードする `Codepage` と `Dsv.Format` が必要である。
-+       メディアタイプは、シート自身の `#format` の区切り文字から選ばれる。
-+   entry #rows   行。順序どおりで、それぞれ `Dsv`。ヘッダー行はこれに含まれない
-+   entry #format   シートがパースされたときの `Dsv.Format`。手で作ったシートでは `Unset`
-+   entry #columns   ヘッダー行の列名。順序どおり。データにヘッダーがなければ `Unset`
-+   entry #as   すべての行を `Decodable in Dsv` である型としてデコードし、`List` にする
-+       `Tactic[Dsv.Error]` と `Foci[Sheet.Cell]` が必要である。
-+       後者は、蓄積型の戦略が与えない限り、デフォルトのものである。
-
-@ 2 1 0 0f4dc1eda84d06280618b3332bbee4a5
-+   entry .Cell   デコード中のセルの位置：蓄積された各 `Dsv.Error` がともに記録されるフォーカス
-
-% 3 1 0 0f7ba03a39d191a9054f0ed95c3810fd
-
-@ 4 4 0 0100ccaa4c4dae621952aca61b882f48
-+         行を蓄積型の戦略のもとで直積にデコードするとき、各フィールドは `focus(Sheet.Cell(…))` の内側でデコードされる。
-+         そのため、戦略が集める各エラーには、それが見つかった列の `Sheet.Cell` がつく。
-+         `Validate[…, Sheet.Cell]` はこれをフォーカスの型として名指しし、そのハンドラはこれを `prior` として読む。
-
-% 9 2 0 10be8835db296d370c944260455c97c5
-
-% 11 1 0 0a529356eeb2194a1b02eed4ba9f7191
-
-% 12 1 0 0dee3dd3ec3c0c7c0f59757d008445d4
-
-% 13 1 0 07f36ca1c08370320d15b3209ae18e37
-
-% 15 1 0 181ca897fe598d3d1247befcaa5b8914
-
-% 16 1 0 1112e6c025600908157d00e265f25dfa
-
-% 17 1 0 010a7ba1fcfe7dc70840e80e7bb48380
-
-% 19 1 0 1d082364de0c2cc90191972aceebf570
-
-% 21 1 0 057fc2b0c603457f0b4dc0e015f0e6ef
-
-% 23 1 0 15caad55550d3e520b043b0ff99f5807
-
-% 24 1 0 1f427f5068140c281241ab0bebd78ff4
-
-% 25 1 0 02c56f76137ecc77003bb7f27d102711
-
-% 26 1 0 14f07533784b708911d15e5239fff256
-
-% 27 1 0 0b69d5d80ad2893e070fc6def0188af9
-
-% 28 1 0 1f832faa7f96bce0066ff1bc3f3dd2cd
-
-% 29 1 0 197adf6c8e0b52b4005a6395babe16fa
-
-@ 30 2 0 0951eedbe0be12520b898e6354970df5
-+     entry #ordinal   セルの行。一つの行しか見ない導出されたデコーダーは、常に `Prim` を記録する
-+     entry #column   デコード中のフィールドの名前。ヘッダーのもとでは列の名前である
+@ 0 3 0 0a2f8babde71f4850d010228dc49c757
++       動的なメンバーアクセスは、スコープ内に `Dsv is Dynamical` がない限り無効である。
++       そのため、綴りを誤ったメンバーが黙って列の検索になることはない。
++       `import dynamicAccess.dynamicDsv` はスコープの残りの部分でこれを許し、`dynamically[Dsv]:` は一つのブロックでこれを許す。

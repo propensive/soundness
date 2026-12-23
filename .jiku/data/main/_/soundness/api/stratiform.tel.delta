@@ -1,8 +1,31 @@
 jiku 2 release
 
-@ 0 1 0 1ce543c070756ca7033d2356903af397
+@ 0 1 0 117d3017c917b71a1adfbd17218fe9b1
++       into typed records at compiletime.
+
+@ 0 1 0 193d9759e6e16f4f072ab574d53d1a40
++       `Tel.Revision`, `Patterns`, `Tel.Reader`, `Bintel`, `Ratel`, `SchemaSignature`,
+
+@ 0 1 0 17f52eea4b9a1209104dcee36fd47664
++       parsers, which compile a monomorphic parser for a case class; neither is in the umbrella.
+
+@ 0 1 0 0dbd5f59e2a73cde061413b8fa5b566b
++     All else but `Patterns`, `BintelReader` and `telSchematics` is exported; the choice packages merge with
+
+@ 0 1 0 13e4b44dae87ac6b0027ee40836d7895
++       by its object and a misspelled layer is a compile error rather than a second layer. The
 
 @ 0 9 0 0d01fee014535c24188060b311e9884d
+
+@ 0 1 0 0c5f27bd14a3ccf7129ec57a10b99c08
++         `Tel.fieldSet`, `Tel.fieldSequence` and `Tel.fieldOptional` resolve the element-wise wrappers
+
+@ 0 1 0 08c3894addb220a007dd9c9dae82822f
++         `Codec.Bindings`; beside the standard codecs it defines `.base256` and `.schemaSignature`, which
+
+@ 1 0 0 07b51261efb3a4711baf96a79013f2d9
++       entry .standard   the standard codecs: `u8` to `u64`, `i8` to `i64`, `f64`, `uuid` and `blake3-256`
++       entry .all   every codec the library defines: the standard codecs and the two of `.builtins`
 
 @ 2 0 0 09eefdc1f12a820d12460689b0165893
 +   entry .Reader   the restricted rim of the TEL parser handed to a `Tel.Parsable` instance
@@ -68,6 +91,12 @@ jiku 2 release
 +
 
 @ 0 64 0 0105ce12855729f202b11e370e4312d0
+
+@ 0 1 0 0106138f4a841f20135d1c2205deb697
++   entry #fieldSequence   the field parser for a `Sequence`
+
+@ 0 1 0 148de55862616b5413756dbf397a5577
++         steps is `SchemaResolver`; this object holds the vocabulary:
 
 @ 2 0 0 10aa40e4825106550bd0d84001efb3c1
 +   entry .Schematic   the TEL refinement of `Schematic`: a type's schema with field-level polarity and definitions
@@ -166,4 +195,46 @@ jiku 2 release
 
 @ 0 93 0 1d97d34f6c338af118754e20d3e6f298
 
+@ 0 1 0 13d158b51463c4c30b1e0b773470031a
++       val fused = stratiform.telSchematics.encodable[Person]
+
+@ 0 1 0 195617cde1c4210b1fcd2bcafdd96bf1
++       `.decodable`, and the compiletime `telp"…"` literal through `.interpolable`.
+
+@ 5 0 0 1bf2d54b49a87cc4057c4762a0ee338b
++       import stratiform.BintelInlinable
+
 @ 0 9 0 19f2207c3b15bd0f0f93c83166dd87e5
+
+@ 0 1 0 19c2b06968921c08059b41a82dd6bb39
++       Recognized at the built-in step alongside `tels`, so a peer can parse an acceptance
+
+@ 0 1 0 06ea43b9c7aa9eb31b0c606a7f4b49db
++   entry .interpolator   the macro behind `tel"…"`: parses the static parts at compiletime and splices the holes
+
+@ 0 1 0 1bd9d5a891d4301b08aae937d39646ff
++   entry .extractor   the macro behind the `tel"…"` pattern: a compiletime pattern with holes as capture sites
+
+@ 0 1 0 0634a3343a300d4a0d27fe7e6cdc87e1
++ entry .BintelInlinable   compiletime generation of a `Bintel.Parsable`: a flat parser over body bytes, with no tree
+
+@ 0 1 0 1411be978b544c6b025baf6d16324596
++       `BintelInlinable.parsable[T]` generates, at compiletime, a monomorphic
+
+@ 5 0 0 0b2dddd663dfbefd00d9474df751ca5f
++       import stratiform.BintelInlinable
+
+@ 0 1 0 17e8758825a1d55d1fb5bf7662499586
++   entry .parsable   generates a `T is Bintel.Parsable` for a case class or a top-level sealed sum, at compiletime
+
+@ 0 1 0 0858d570045fe17b1e28d05764c438b9
++ entry .Inlinable   compiletime generation of a `Tel.Parsable`: a flat text-format parser composed from instances
+
+@ 0 1 0 15cf2893c6184b49161aaa2bba8408b1
++       `Inlinable.parsable[T]` generates, at compiletime, a monomorphic `T is Tel.Parsable`
+
+@ 5 0 0 04d0eeb6d08b71b9167d99a75380f856
++       import stratiform.Inlinable
+
+@ 0 1 0 15bce66c152d22c811bcc66dfe91d88a
++   entry .parsable   generates a `T is Tel.Parsable` for a case class or sealed sum, at compiletime

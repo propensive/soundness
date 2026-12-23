@@ -1,19 +1,42 @@
 jiku 2 language
 
-@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
-+         `Part` 是 `Multipart.parse` 为正文的每一节产出的东西：来自其 `Content-Disposition` 头部的 `#disposition` 以及 `#name` 和 `#filename` 参数，按名称组织的全部 `#headers`，以及它的 `#body`，即从输入中借出的 `Stream.Source[Data]`。
-+         部分 `is Streamable by Data over Credit`（`.streamable`），因此它的正文用常用的动词读取——`part.read[Data]`，在作用域中有 `Charset` 时用 `part.read[Text]`，或用 `part.body()` 取得流本身。
+@ 0 4 0 0cd8dbd6525b65b301fb7f48a099ca63
++         错误 `↯/s.81.1`：_the value `value` is not a valid media type; `reason`_。
++         由 `Media.parse`（因而也由 `as[MediaType]`）通过 `Tactic[MediaType.Error]` 抛出，
++         并由 `media"…"` 报告为编译错误。
++         `.Reason` 说明出了什么错，它的编号就是错误的子编号（`↯/s.81.1.1` 到 `↯/s.81.1.5`）。
 
-@ 0 14 0 05db1547903b180d1925b70d48e80fb8
-+     entry .streamable   `Part is Streamable by Data over Credit`：部分的正文，供 `read[Data]` 及其他流动词使用
+@ 0 4 0 04b2302db904e16a09df1164669f15c2
++     注册表是 IANA 已发布列表的副本，在构建时编译进库中，因此检查不需要网络。
++     该插值器不接受 `$` 替换，因为字面量在编译时检查；只在运行时才知道的媒体类型用 `as[MediaType]` 解析，它不查阅注册表。
+
+@ 0 5 0 13e01a3605b6d8a40969dd8db4abf5b9
++         错误 `↯/s.81.2`：_multipart data could not be read because `reason`_。
++         由 `Multipart.parse` 在到达问题所在时通过 `Tactic[Multipart.Error]` 抛出；
++         由于各部分是惰性读取的，这可能发生在强制求值后面某个部分时，而不是在调用时。
++         `.Reason` 的编号就是错误的子编号（`↯/s.81.2.1` 到 `↯/s.81.2.7`）。
++     entry .Reason   multipart 正文无法读取的原因
+
+@ 0 14 0 191f0e4092b2f56d14c1737c8b517221
++     entry .streamable   `Part is Streamable by Data over Credit`：部分的正文，
++     供 `read[Data]` 及其他流动词使用
 +         位于隐式作用域中。
 +         它需要一个 `Tactic[Truncation.Error]`，实例会保留它，用于输入在结束边界之前就结束的正文。
-+     entry #disposition   `Inline`、`Attachment` 或 `FormData`；如果该部分没有 `Content-Disposition`，则为 `Unset`
++     entry #disposition   `Inline`、`Attachment` 或 `FormData`；解析得到的部分若没有 `Content-Disposition`，则为 `FormData`
 +     entry #headers   该部分的每个头部，按书写时的名称
 +         头部名称完全按照它们在正文中出现的样子匹配：是 `Content-Type`，而不是 `content-type`。
 +     entry #name   来自 `Content-Disposition` 头部的字段名，或 `Unset`
 +     entry #filename   来自 `Content-Disposition` 头部的文件名，或 `Unset`
 +         表单的文件字段有它；文本字段没有。
 +     entry #body   该部分的字节，从输入中借出：`body()` 就是流
-+         一个 `Stream.Source[Data]`：`body()` 给出从上一次读取停下之处开始的 `Stream[Data] over Credit`，需要一个 `Tactic[Truncation.Error]`。
++         一个 `Stream.Source[Data]`：`body()` 给出从上一次读取停下之处开始的
++         `Stream[Data] over Credit`，需要一个 `Tactic[Truncation.Error]`。
 +         下一个部分被强制求值后，它读出来就是空的。
+
+@ 0 10 0 1dae2bd80a63de000cd11f96caf8f06b
++       不供直接使用：该对象的存在是为了让宏有一个稳定的位置，并保持自包含，以便能在展开时运行。
++   entry .validateLiteral   检查媒体类型字面量的组、子类型字符和注册情况，结果为一条消息或 `Unset`
++       编译时检查：组必须是十一个之一，子类型的各段不得包含禁用字符，标准树中的子类型必须在注册表中，否则给出一条消息，按 Levenshtein 距离指出最接近的已注册类型。
++       后缀和参数留给解析器处理。
++   entry .mediaInterpolator   宏：验证唯一的字面量部分，并拼接进解析后的媒体类型
++       对于带替换的字面量、`validateLiteral` 给出的消息，或解析器给出的 `MediaType.Error`，它都会中止。

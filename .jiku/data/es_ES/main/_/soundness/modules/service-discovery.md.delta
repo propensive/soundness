@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0eb82b6a3c9dc7d403c09fe6629725be
++ Lo que hace el respondedor en un préstamo, es decir, sondear, ceder, un conflicto, reclamar,
++ retirar, buscar y resolver, se registra como eventos `Discovery.Activity` mediante el `Loggable`
++ que hay en el ámbito del préstamo. Eso es silencioso salvo que haya un
++ [logger](logging.md). Su trabajo de fondo entre préstamos no se registra.

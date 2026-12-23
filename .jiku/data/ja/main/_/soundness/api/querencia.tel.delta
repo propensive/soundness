@@ -1,62 +1,7 @@
 jiku 2 language
 
-@ 0 59 0 0f1678759d74c12617d09c5865554e24
-+   entry .Display   アプリケーションの周りに、ブラウザ自身のインターフェースがどれだけ表示されるか
-+     detail
-+         `Fullscreen`、`Standalone`、`MinimalUi`、`Browser` のいずれかであり、
-+         マニフェストには`fullscreen`、`standalone`、`minimal-ui`、`browser` と書かれる。
-+     entry .showable   `Display` をマニフェストが書くとおりに表示する
-+   entry .Strategy   ワーカーがリクエストにどう答えるか：キャッシュから、ネットワークから、またはその両方から
-+     detail
-+         四つのケースを持つ列挙型である。
-+
-+         ```tabular
-+         column  ケース
-+         column  答え方
-+         row  `CacheFirst`  キャッシュにあればキャッシュから。なければネットワークから
-+         row  `NetworkFirst`  ネットワークから。ネットワークに到達できなければキャッシュから
-+         row  `Refreshing`  キャッシュにあれば、ただちにキャッシュから。その間にネットワークの答えが取得され、次回のために保持される。キャッシュに何もなければネットワークから
-+         row  `NetworkOnly`  何も答えない。ワーカーはリクエストをブラウザに任せ、何も保持しない
-+         ```
-+
-+         ネットワークからの答えは、成功である場合にだけキャッシュに保持される。戦略は、
-+         アプリケーション自身のオリジンへの `GET` リクエストにだけ適用され、それ以外は
-+         ブラウザに任される。
-+     entry .showable   `Strategy` を `cache-first`、`network-first`、`refreshing`、`network-only` として表示する
-+   entry .manifestPath   マニフェストが提供される場所：`/manifest.webmanifest`
-+   entry .workerPath   サービスワーカーが提供される場所：`/worker.js`
-+       ルートである。ワーカーは、それが読み込まれたパスの下にあるページだけを制御するからである。
-+   entry .registrationPath   ワーカーを登録するスクリプトが提供される場所：`/register.js`
-+   entry .iconPath   アイコンが提供される場所：`/icon-<width>.png`
-+   entry #name   アプリケーションの名前
-+   entry #short   場所が狭いところのための、より短い名前
-+   entry #description   アプリケーションが何のためのものか
-+   entry #start   インストールされたアプリケーションが開くページ
-+   entry #display   ブラウザのインターフェースがどれだけ表示されるか。指定がなければ `Standalone`
-+   entry #theme   アプリケーションの周りのブラウザのインターフェースの色
-+   entry #background   アプリケーションの読み込み中に表示される色
-+   entry #icons   アプリケーションのアイコン。それぞれ PNG 画像であり、幅で区別される
-+   entry #offline   ネットワークがないときに答えるために、インストール時にワーカーが保存するパス
-+       それぞれが個別に取得され保存される。取得できないものはワーカーのコンソールに報告され、
-+       残りは保持される。
-+   entry #version   アプリケーションのバージョン：新しいバージョンは新しいキャッシュを持ち、古いものを削除する
-+       キャッシュは `<name>-<version>` と名付けられる。新しいバージョンのワーカーが引き継ぐとき、
-+       アプリケーションと別のバージョンにちなんだ名前の各キャッシュを削除し、それ以外は削除しない。
-+   entry #pages   ナビゲートされるページのための戦略。指定がなければ `NetworkFirst`
-+   entry #assets   それ以外のリクエストのための戦略。指定がなければ `CacheFirst`
-+   entry #strategies   独自の戦略を持つパス
-+       戦略は、そのパスと、その下にあるすべてのパスに適用される。いくつかが当てはまる場合は、
-+       最も長いパスを持つものが決める。
-+   entry #manifest   ウェブアプリケーションマニフェスト。ブラウザが読む JSON として
-+   entry #registration   サービスワーカーを登録するためにページが実行するスクリプト
-+   entry #worker   サービスワーカー
-+       インストールされるとき、マニフェスト、アイコン、`#offline` のパスを、
-+       アプリケーションとそのバージョンにちなんだ名前のキャッシュに保存し、引き継ぐときに、
-+       以前のバージョンのキャッシュを削除する。その後は、アプリケーション自身のオリジンへの
-+       それぞれの `GET` リクエストに、そのパスの `Pwa.Strategy` によって答える。`#strategies` にあるもの、
-+       さもなければナビゲーションには `#pages`、それ以外には `#assets` である。
-+   entry #head   アプリケーションに加わるために、ページがその head に含めるもの
-+       マニフェストへのリンクと、登録スクリプトである。
-+   entry #serve   アプリケーションの一部へのリクエストに答え、それ以外はその引数に任せる
-+       マニフェストは `application/manifest+json` として、二つのスクリプトは`text/javascript`
-+       として、各アイコンは `image/png` として提供される。
+@ 0 4 0 11a0d44601862de01e2e3abf4f622e1b
++     中核のソースセット `querencia.core` は JVM と Scala.js のためのものである（Scala Native は対象外である。
++     これが土台とする HTML のライブラリが、実行時にクラスパスのリソースを読み込むからである）。
++     すべては `soundness` のアンブレラにエクスポートされ、そこで `document`、
++     `window`、`worker`、`promise` はトップレベルの名前としてエクスポートされる。

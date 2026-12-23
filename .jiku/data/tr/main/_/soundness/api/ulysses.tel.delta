@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 054e0a53ebbcd02519ee1bd51343a5f3
++       Algoritma, ikinci ve isteğe bağlı tür parametresi listesidir; verilmediğinde
++       `Discernible`'dır. Adı verilen bir algoritma bir `Hash in algorithm` ve silinmiş bir
++       `Permit[HashWeakness[algorithm]]` gerektirir: BLAKE3 ve SHA-2 izin gerektirmez, `Murmur3` ise (yaklaşık
++       BLAKE3 maliyetinin beşte biri ve yeterli, çünkü bir Bloom filtresinin hasmı yoktur) ve
++       sağlama toplamları `cryptoPermits.permitNonCryptographicHashes` gerektirir.

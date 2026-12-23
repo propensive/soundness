@@ -69,14 +69,16 @@ detail
     unless another is provided): 4096 bytes, 2048 chars or 256 records per staging block,
     sixteen staging blocks per asynchronous transfer, and a conduit depth of sixteen.
 
-    The library is one component, `zephyrine.core`, for the JVM, Scala.js and Scala Native,
+    The kernel is one component, `zephyrine.core`, for the JVM, Scala.js and Scala Native,
     with the SWAR word read behind `Words.load` supplied per platform: `core-jvm` reads a
     word through a byte-array `VarHandle`, `core-portable` by shift-and-or. Everything in
     the export list is in the `soundness` umbrella, and the `lineation` and `parsing` choice
     packages merge with the umbrella's own. `Region` and `Slate` are deliberately *not*
     exported (their dependent-typed inline extensions do not survive export forwarders), nor
     are the kernel's internals `Utf8`, `Words`, `WordLoad`, `Blockpool`, `Handoff` and
-    `Freelist`: these are reached as `zephyrine.Region`, `zephyrine.Utf8` and so on.
+    `Freelist`: these are reached as `zephyrine.Region`, `zephyrine.Utf8` and so on. A second
+    component, `zephyrine.layout`, holds `Structural`, `ByteOrder` and the `byteOrders` choice
+    package.
 
     Givens imported by name, since `import soundness.*` imports none of them: a `Lineation`
     which tracks line and column (`import lineation.linefeedChar` or `linefeedByte`; the
@@ -676,7 +678,7 @@ entry .Addressable   the typeclass of a streaming medium: its element, its stora
   entry #storageSize   the capacity of a buffer
   entry #storageAddress   the element at an index of a buffer
       Erases to an interface call returning `Object` plus an unbox when the instance is not
-      resolved at compile time, which is why hot loops cast the buffer once instead.
+      resolved at compiletime, which is why hot loops cast the buffer once instead.
   entry #storageUpdate   writes one element into an exclusive buffer at an index
   entry #append   appends one element to a builder
   entry #copyChunk   copies `len` elements of a value, from an offset, into a buffer at an offset

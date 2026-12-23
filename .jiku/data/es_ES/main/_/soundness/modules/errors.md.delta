@@ -1,23 +1,23 @@
 jiku 2 language
 
-@ 0 3 0 1380e80237e4e13a004857d19b2afb77
+@ 2 3 0 1e02a36ecd3d0c8d00f583dc6309c761
 + Un tipo puede decir por sí mismo qué debe hacerse cuando falta. Una instancia de
 + `Solvable` en su objeto compañero contiene el consejo, y el gancho empieza su mensaje
 + por él, tanto si el tipo es el que se buscaba como si es uno que requería un candidato:
 
-% 2 1 0 1e9f4725ce46e58406a759a27f3393e7
+% 6 1 0 1668a06107a20f450eca25af5042fd84
 
-% 0 1 0 178ee95ccdcb0efd17a2873cab700ba6
+% 7 1 0 10de24b4d076d03907f88c3dc45d3f93
 
-% 0 1 0 07d20663f0b8bb1908ec8c14aabf82be
+% 9 1 0 0124e49d6ede58f50e91d175fede6165
 
-% 0 1 0 1a4e8de1d5755c3b1bd58dfb2a328692
+% 10 1 0 1e5341dcb935e13f102b653c970b1ee8
 
-% 0 1 0 063c0351764d58d21caa23063d59ec07
+% 11 1 0 08b546db6fb7063b02e8a61e075524f8
 
-% 1 1 0 09851fdddca463761436442f1393dc69
+% 12 1 0 08961cf35a25a12809e892315c109b8e
 
-@ 0 4 0 08cbedea3d72f81b05b62954cee974fe
+@ 14 4 0 06591d76f38c8d9a01cf06456cf90c36
 + La instancia solo se lee cuando una búsqueda ha fallado, y nunca es candidata en una. El
 + consejo debe conocerse mientras el código compila, así que el given es `transparent inline`.
 + Puede componerse a partir de literales y de `Solvable.name`, que da el nombre de un tipo, de

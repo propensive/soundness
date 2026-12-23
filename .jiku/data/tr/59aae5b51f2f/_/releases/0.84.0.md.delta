@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 066a27d66a118f501e33cbc904a8a98f
+
+@ 0 1 0 163a9d36e27ebdf4005841ee56958220
++ 19 Aralık 2026'da, 0.83.0'dan bu yana 9 pull request ile yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.84.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 8 0 1d1673bf7ef476640f5a74b3d15a4deb
++ - Soundness Proscala 1.8.0'a geçer; onun yakalama denetimi her imzayı satır içine almadan önce, yazıldığı gibi okur, bu yüzden bazı imzalar eskisinden fazlasını söyler. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Soundness, Proscala 1.8.1 ile derlenir ve ona karşı derlenen bir proje aynı derleyiciyi kullanır. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Soundness'tan bağlanan bir Scala.js programı çok daha küçüktür: JSON ayrıştırıp çözen bir program eski boyutunun yaklaşık yarısıdır ve bir program standart kütüphanelerin kaydedilenden fazlasına ulaşırsa `make sizes` başarısız olur. ([#2850](https://github.com/propensive/soundness/pull/2850))
++ - Bir makronun bildirdiği hata her zaman bir kez yazılmış bolt koduyla başlar ve bir makro hatasını, kodu yazan `halt`'a geçirir. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Sürüm belgeleri olmadan yapılır; elle çalıştırılan bir iş akışı, o sürümün derleyicisiyle oluşturulmuş bir Fuel bulunduğunda belgeleri derler ve yayımlanmış bir sürüme ekler. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Beş derleme üreteci kaldırılır: her birinin yazdığı şey bir sınıf yolu kaynağıdır, elle yazılmış bir kaynak dosyasıdır ya da modülü derlenirken bir makro tarafından hesaplanır. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Belgelerin çevirileri bir sürümde yapılır: belgelerdeki bir değişiklik yalnızca İngilizceyi değiştirir ve etiketten önceki tek bir pull request her dili güncel hâle getirir. ([#2857](https://github.com/propensive/soundness/pull/2857))
++ - Belgelerin her çevirisi 0.84.0 için güncel hâle getirilir. ([#2860](https://github.com/propensive/soundness/pull/2860))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 10 0 12ab2506be0d363a1f065fdd1e05d0dc
++ - `switch`, bir `match`'in durumlarını alır ve onlara sabitlerinin mükemmel bir karması üzerinden tek bir sıçramayla ulaşır; bir tür de [koleksiyonlarda](../soundness/modules/collections.md) bir `Switchable` örneğiyle kendi sabitlerini sağlar. ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - `PerfectHash.dispatch`, yalnızca neredeyse dolu olan bir tablo için değil, her tablo için bir tablo sıçramasına derlenir. ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - Altı ya da yedi `t"…"` metni arasındaki bir `switch`, konusunun bir karması üzerinden bir sıçramadır; eskiden sırayla eşleştiriliyordu. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Bir tür, kendisine ait hiçbir given'ın neden bulunamadığını ve çaresini, companion'ındaki bir `Solvable` örneğiyle kendisi anlatır; Frontier [hata](../soundness/modules/errors.md) açıklamasına bununla başlar. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Saat dilimleri, `java.time`'dan hiçbir şey istenmeden, `Tzdb` tarafından IANA Saat Dilimi Veritabanı'ndan hesaplanır: bir `Tzdb.Zone` kodda yazılabilir ve bir `tz"…"` değişmezi, [zaman](../soundness/modules/time.md) için, saat dilimini kuran koda genişler. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Bir `Motif`, Unicode yazı sistemlerini kendi tablosundan alır, böylece Scala.js altında bağlanır. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - `concurrently`, [eşzamanlılıkta](../soundness/modules/concurrency.md), sonucu bir `Optional` olan işleri kabul eder; eskiden herhangi biri `Unset` verdiğinde istisna fırlatıyordu. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `In.readLine()`, standart girdinin satır sonu olmadan bir sonraki satırıdır ya da girdinin sonunda `Unset`'tir. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Kapsamda hiçbir `Affirmation` yokken `t"…"` içine yerleştirilen bir `Boolean`, bir tane sağlayan içe aktarmayla birlikte bu şekilde bildirilir ve gösterilemeyen başka herhangi bir değer bildirilen türüyle adlandırılır. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Contextual'ın `Embeddable`'ının adı `Insertable` olur; böylece bir `url"…"` değişmezine yerleştirilen bir değer bir `Insertable by Url.Fragment` gerektirir. ([#2859](https://github.com/propensive/soundness/pull/2859))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## Komut satırı ve sistem
+
+@ 0 1 0 18f2900608adae63183e099efaa62c30
++ - Bir `interactive` bloğu, [daemon'ın](../soundness/modules/daemons.md) başlatıcısı altında çalıştırılan bir uygulamada gövdesi tamamlandığında döner; eskiden komut takılıyor ve her tuşu yok sayıyordu. ([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Veri
+
+@ 0 3 0 0abbeadcc18b3abf031bd99c91764c84
++ - Metinden [TEL](../soundness/modules/tel.md) okumak kod sayfası gerektirmez ve tablolanmış satırlar, belirtimin dediği gibi karaktere göre hizalanır; eskiden UTF-8 baytına göre hizalanıyordu. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Çok sayıda farkı olan bir [farkı](../soundness/modules/diffing.md) hesaplamak, satırlarında yeniden doğrusal zamanda geriye yürür; bu, 0.83.0'dan beri karesel olmuştu. ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - Aşamalanmış bir codec türetmesi opak bir türü çalışma zamanı yoluna bırakır; böylece bir tane türeten kodu derlemek artık sahte tür hataları yazdırmaz. ([#2835](https://github.com/propensive/soundness/pull/2835))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Test
+
+@ 0 1 0 008f9b3bf2bb9bf11232c83655630bca
++ - Aşamalanmış bir kıyaslamanın girdisi ölçüm JVM'ine geçici bir dosyada ulaşır, böylece her boyutta olabilir ve `Bench.Error`, bir ölçümün neden çalıştırılamadığını verir. ([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Araçlar
+
+@ 0 6 0 1c6094c0709c43c40a0533425ffbe29f
++ - `Scalac`, [derleyiciyi](../soundness/modules/compiler.md) kendi sınıf yükleyicisinde çalıştırır; böylece bir Soundness sürümü üzerine kurulmuş bir araç bir başkasını derleyebilir ve bir `Scalac.Loading` given'ı başka bir derleyicinin sınıf yükleyicisini sağlar ya da paylaşılanı geri getirir. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - [Sözdizimi vurgulama](../soundness/modules/syntax-highlighting.md), `extension`, `as` ve `using` gibi yumuşak anahtar sözcükleri yalnızca derleyicinin onları anahtar sözcük olarak okuduğu yerde vurgular ve bir yakalama kümesindeki bir başvuru yeni `Token.Role.Capture` rolünü taşır. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - `Classloader#transplant`, [sınıf yolunda](../soundness/modules/classpath.md), adlandırılmış paketleri başka bir ebeveynin altında yeniden tanımlayan bir sınıf yükleyici yapar. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - `Optional` değerleri ve `Data`, `Pojo` olarak kodlanabilir ve çözülebilir. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Derleme [sınıf yolundaki](../soundness/modules/classpath.md) bir belge, JSON, YAML, XML, TEL ve DSV için yeni `Embeddable` tür sınıfı aracılığıyla, `cp"/plays.json".embed[List[Play] in Json]` örneğindeki gibi, tanımladığı değer olarak gömülür. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Bir [git](../soundness/modules/git.md) worktree'sinin `switch`'i `Git.Worktree.Handle`'ın bir üyesidir ve eskisi gibi çağrılır. ([#2836](https://github.com/propensive/soundness/pull/2836))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 8 0 1a141b80f0cf3f7e0fd7b95723aef956
++ - `Containerd`'nin her metodu ve bir `Workload` üzerindeki her işlem, [Docker](../soundness/modules/docker.md) için, nedeni hangi katmanın başarısız olduğunu söyleyen tek bir hata, `Containerd.Error` bildirir. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Bir [HTTP](../soundness/modules/http-client.md) oturumu, `session.fetch(url)` ve `session.submit(url, payload)` olarak, bir URL'yi doğrudan getirir ve bir URL'ye bir yük gönderir. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [Uluslararasılaştırmada](../soundness/modules/internationalization.md), iki harfli kodu olan her dil, toplam 184 dil, tanımlıdır ve `languages` içinden adıyla içe aktarılır; bunların herhangi bir kümesinin `Locale`'i çözülebilir ve aralarında olmayan bir kod için `Locale.Error` bildirir. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `Ipv4.Subnet` ve `Ipv6.Subnet`, [ağ adresleri](../soundness/modules/network-addresses.md) için, ana makine bitleri ayarlanmış olarak ya da aralık dışı bir önek uzunluğuyla yapılamaz ve değişmez bir uzunluk kod derlenirken denetlenir. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Bir [SSH](../soundness/modules/ssh.md) uç noktasının ana makinesi bir `Host`, portu bir `Tcp.Port`'tur ve bir anahtarın türü yeni `Ssh.KeyType` numaralandırmasıdır. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Kapsamdaki hiçbir şeyin yorumlamadığı bir değer olarak türlendirilen bir [OpenAPI](../soundness/modules/openapi.md) `call()`'ı, eksik olan `construables` içe aktarmasını adlandırır. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Bir `Pwa`'nın, [DOM](../soundness/modules/dom.md) için, sayfaları, varlıkları ve her yol için `Pwa.Strategy` olarak bir önbellekleme stratejisi vardır; önceki sürümlerin önbelleklerini siler ve varsayılan olarak bir sayfayı önce ağdan getirir. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Yabancı bir dizinin bir `length`'i vardır ve dizinlenir, `List` ve `Sequence` JavaScript'ten çözülebilir, `localStorage.getItem` gibi adlandırılmış bir WebIDL özel işlemi bir üyedir ve türünü söyleyecek hiçbir şeyi olmayan bir `call()` bir derleme hatasıdır. ([#2851](https://github.com/propensive/soundness/pull/2851))

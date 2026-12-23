@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 7 0 0cc8ea4b2e58902b0c98b7ada93c5fdb
++     Bir alan adımı o ad ve tür için bir `Lens` gerektirir: bir case class için `Optic.deref`
++     bir tane üretir, bir biçim ise kendi merceğini sağlar. Parantez içindeki bir adım
++     dolaşma ve koleksiyon için bir `Optical` gerektirir: `List` ve `Sequence` üzerinde
++     `Ordinal`'lar, bir `Map` üzerinde bir anahtar ya da bir anahtar `Filter`'ı, bir `List` üzerinde
++     `Each` ve bir öğe `Filter`'ı,
++     ve bir biçimin tanımladığı her şey. Bir atamanın içinde `prior`, yerine konan
++     değerdir. Sağ taraf hedefe `Coercible` olan herhangi bir türden olabilir: kendi türü,
++     bir alt türü ya da kapsamda bir `Conversion`'ı bulunan bir tür.
+
+@ 0 4 0 027ac3f129234e9010564a0f149c9be2
++     Makro bir yol önekini paylaşan güncellemeleri gruplar, böylece o önek boyunca yapı, altındaki
++     kaç alan değişirse değişsin bir kez yeniden kurulur; bir adımın bir alan ya da tekil bir dolaşma
++     olmadığı yerde (bir `Filter`) her güncellemeyi sırayla uygular. Türün sahip olmadığı bir alanı
++     adlandıran bir yol bir derleme hatasıdır, _`Type` has no field `name`; its fields are …_.
+
+@ 0 5 0 0107224d152145b50aaeaab6746cfac7
++       - `ordinalList` ve `ordinalSequence`: bir `Ordinal` bir `List`'in ya da bir `Sequence`'in bir öğesini
++         seçer; sıra sayısı sonunu geçmişse koleksiyon değişmez;
++       - `at`: bir anahtar bir `Map`'in bir değerini seçer; anahtar yoksa eşlem değişmez;
++         `dysasymptotics.linearEdit` ardındadır;
++       - `filter`: anahtarlar üzerinde bir `Filter`, bir `Map`'in anahtarı eşleşen her değerini seçer;
++       - `filter2`: öğeler üzerinde bir `Filter`, bir `List`'in eşleşen her öğesini seçer.
+
+@ 0 2 0 0c33db55687d971a0d27d343f8503aeb
++       `Each`'in kendi companion nesnesinde kendine ait bir tane vardır; bir biçim ise optiksellerini
++       kendi companion nesnesinde
++       ya da adıyla içe aktarılmak üzere kendi `optics` paketinde sağlar.
+
+% 0 1 0 0f2b97b8fc46a41e17655f8256f01d91
+
+@ 0 9 0 1d94ce473da3086f073ae9512b5ed2cc
++   entry .ordinalList     bir `List`'in bir öğesine yönelik optik olarak bir `Ordinal`
++   entry .ordinalSequence   bir `Sequence`'in bir öğesine yönelik optik olarak bir `Ordinal`
++   entry .at              bir `Map`'teki değerine yönelik optik olarak bir anahtar; olmayan bir anahtar eşlemi değiştirmez; `dysasymptotics.linearEdit` gerektirir
++   entry .filter          bir `Map`'in anahtarı eşleşen her değerine yönelik optik olarak anahtarlar üzerinde bir `Filter`
++   entry .filter2         bir `List`'in eşleşen her öğesine yönelik optik olarak öğeler üzerinde bir `Filter`
++   entry #Self     dolaşma türü
++   entry #Target   optiğin odaklandığı parçaların türü
++   entry #Origin   optiğin değiştirdiği koleksiyonun türü
++   entry #optic    dolaşma türündeki bir değer için optik

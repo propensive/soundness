@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 1 0 0 03e156f9b4684ee71e065e8ff9f301d3
++       import anamnesis.Ref
+
+@ 0 3 0 1d6c26e0f5090fcd09024a83eae15d8f
++       `#store` is guarded by a mutex, so concurrent stores intern consistently, and `#assign`
++       and `#unassign` hold the same mutex, so relations may be changed from several threads.
+
+@ 4 0 0 05662256fe2771371e4a8501174d54c4
++     import anamnesis.Ref

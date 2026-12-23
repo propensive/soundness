@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 060476f224d8afbc168c99dfa58db758
++ Perbaiki nama properti atau selektornya. Galat-galat terakumulasi: aturan dengan beberapa
++ kesalahan melaporkan semuanya, itulah sebabnya tipe galatnya berbentuk jamak — `Css.Errors`
++ membawa daftarnya.

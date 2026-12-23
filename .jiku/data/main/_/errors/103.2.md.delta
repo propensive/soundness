@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 005a4461066515c51fd2df1c6236101d
++ Raised when an HTTP request which has been received cannot be parsed.
+
+@ 0 3 0 1f3eaa70997f2ee81309113d33d8da5f
++ This covers faults in a request as a server reads it: a malformed request line, a missing or
++ invalid host, a request line or headers past their limit. A failing response is an
++ `Http.Error` instead, and a failing connection a `Connect.Error`.
+
+@ 0 2 0 11ff39f1ada1db05046d71d24ff79f5c
++ The reason names the part of the request at fault. The request was written by its client, so
++ the remedy is there: a server can do no more than refuse it.

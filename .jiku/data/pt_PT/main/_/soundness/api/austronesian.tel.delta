@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0369fed6de2b0309158d641080b8fc79
++     - `Text` e `String` são a `String`, e `Int`, `Long`, `Short`, `Float`, `Double`, `Char`,
++       `Boolean` e `Byte`, as suas formas com boxing.

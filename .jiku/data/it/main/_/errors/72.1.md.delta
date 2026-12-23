@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 094ba4b4f37da81c1dbd63d6833755cc
++ Spezzare il ciclo, oppure porre una domanda che sia definita sui grafi ciclici. `cycle`
++ ne cerca uno senza sollevare errori, per il codice che preferisce
++ controllare anziché gestire.

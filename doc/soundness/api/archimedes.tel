@@ -615,7 +615,7 @@ entry .Mathml   the base type of every MathML node, and the home of all the elem
         summand. The companion's builders (`beside`, `fraction`, `radical`, `bracket`, …) are
         the primitives `of` composes, usable directly for a layout of one's own.
 
-        In the `soundness` umbrella the name `Cell` is this type; probably's table cell is
+        In the `soundness` umbrella this type is `Mathml.Cell`; probably's table cell is
         `Tally`.
     refer archimedes.draw
     refer archimedes.Mathml
@@ -822,8 +822,8 @@ entry .Ergo   the Ergo shorthand: a one-line notation which parses to MathML and
       The runtime half of the `ergo"…"` interpolator: the text parts are joined with a
       placeholder at each substitution, and each placeholder parses as the corresponding
       already-encoded `Mathml` atom, in order. Needs a `Tactic[Ergo.Error]`; the interpolator
-      itself calls `.unsafeInterpolate`, having checked the literal at compile time.
-  entry .unsafeInterpolate   `.interpolate` without a tactic, for a literal already checked at compile time
+      itself calls `.unsafeInterpolate`, having checked the literal at compiletime.
+  entry .unsafeInterpolate   `.interpolate` without a tactic, for a literal already checked at compiletime
       Takes `(using Unsafe)`: the `ergo"…"` macro's generated code calls it, since the
       literal's well-formedness was established as it compiled. Code which parses text it
       has not checked should call `.parse` or `.interpolate` and handle `Ergo.Error`.
@@ -905,7 +905,7 @@ entry .mathml   any `Encodable in Math` value as a single MathML node, as `value
     ```
 
 entry .ergo   the `ergo"…"` interpolator: an Ergo expression parsed as the code compiles
-    `ergo"(x↗2)"` is a `Math`, parsed at compile time, so a malformed literal is a compile
+    `ergo"(x↗2)"` is a `Math`, parsed at compiletime, so a malformed literal is a compile
     error positioned at the character where parsing stopped: _the ergo expression could not
     be parsed because a group was not closed with )_. A `$`-substitution may be any value
     which is `Encodable in Math` — a number, text, a `Mathml` node, another `Math`, a vector
@@ -945,7 +945,7 @@ entry .internal   the macro implementation behind the `ergo"…"` interpolator
   hidden
   detail
       Not for direct use: the object exists so that the macro has a stable home.
-  entry .ergoInterpolator   the macro behind `ergo"…"`: checks the literal at compile time and splices `Ergo.unsafeInterpolate`
+  entry .ergoInterpolator   the macro behind `ergo"…"`: checks the literal at compiletime and splices `Ergo.unsafeInterpolate`
       Recovers the literal parts, turns each substitution into a `Mathml` atom through its
       `Encodable in Math` (a compile error if there is none), parses the whole with
       placeholder atoms so that a fault is reported at its position, then emits code which

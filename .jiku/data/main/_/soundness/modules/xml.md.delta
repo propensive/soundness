@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 2 0 15de6baf18eb7327196d453f38a95f82
+
+@ 0 2 0 18b37c98690a445f18a97e1d57ded62e
++ A malformed document raises a `Parse.Error`. Its position is a range, and not a line number:
++ the offset and length of the text at fault. A tool can therefore underline exactly the

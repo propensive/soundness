@@ -1,0 +1,26 @@
+jiku 2 release
+
+@ 0 1 0 0f07fd4296ae0e6613eb8161e64fab25
++     row  `Channel`  anticipation's (pixel channels)  `perihelion.Websocket.Channel` (a WebSocket's)
+
+@ 0 1 0 06b40d216a6de1a21fac33d92cfdb1d7
++     row  `Classfile`  mandible's  `degustation.Classfile`
+
+@ 0 1 0 0810e525dfcc4ffa029447672b2e802e
++       parameterized type aliases (`List`, `Sequence`, `Set`, `Map`, `Chain`, `Ledger`, `Array`);
+
+@ 0 1 0 0a9bc1eccf1573811b4b33a50e5033e2
++     proscenium.Sequence`: an immutable tree behind an opaque type, as proscenium's page
+
+@ 0 1 0 11b1f3a57c927ace05ffcd9f68c6c007
++     evidence is a dependent leading `using` clause. A `Map` is copied whole, so defining a key
++     of one needs `dysasymptotics.linearEdit`.
+
+@ 4 0 0 1395deafe5e342661f281454d25ab356
++     import dysasymptotics.linearEdit
+
+@ 0 1 0 028712f479e270be0001808e9fae7c9c
++     a dependent leading `using` clause. Needs `dysasymptotics.linearEdit`.
+
+@ 0 1 0 15ebc5752c1152d509860dc5aa632d00
++     `adaptiveThreads`, `pooledThreads`, `stackThreads` and `javascriptThreads`, documented on parasite's

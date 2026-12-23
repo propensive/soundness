@@ -1,4 +1,5 @@
 abacist: composite-units mixed-radix time-decomposition quantities
+abscission: tree-shaking classpath tasty dead-code-elimination jar executable-jar
 acyclicity: graph dag directed-graph poset graphviz dot subgraph
 adversaria: annotations metadata reflection compile-time-reflection
 ambience: envvar system-properties configuration xdg directories environment
@@ -91,6 +92,7 @@ orthodoxy: oauth authentication authorization oauth2 scope
 panopticon: lens optics composable case-class accessor
 parasite: async threading concurrency tasks promise daemon supervision
 perihelion: websocket frame ws-protocol
+phalanx: simd vector-api vectorization data-parallelism loops
 phoenicia: fonts typography ttf truetype font-metrics opentype
 plutocrat: currency money price finance luhn isin fixed-point
 pneumatic: compression deflate gzip zlib brotli xz lzma2 lzw
@@ -102,7 +104,7 @@ prescience: staging macro-typeclass code-generation expansion-time
 probably: testing test-runner property-testing benchmark assertions
 profanity: terminal tui keyboard line-editor interactive console
 prophesy: completions dynamic-types tab-completion ide-suggestions
-proscenium: re-exports stdlib utilities boilerplate-reduction
+proscenium: collections list map set sequence buffer array immutable
 punctuation: markdown commonmark prose text-formatting
 quantitative: units quantities dimensional-analysis si-units measurements physics
 querencia: dom browser typed-dom web-ui client-side

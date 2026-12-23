@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 04505dbe612596ab0a171adb886aec8a
++ Raised at compiletime by Hieroglyph's `char"…"` macro when the

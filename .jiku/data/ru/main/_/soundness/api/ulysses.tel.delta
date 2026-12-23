@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 054e0a53ebbcd02519ee1bd51343a5f3
++       Алгоритм — это второй, необязательный список параметров типа; при опускании это
++       `Discernible`. Названному алгоритму нужны `Hash in algorithm` и стёртое
++       `Permit[HashWeakness[algorithm]]`: BLAKE3 и SHA-2 не нуждаются в разрешении, тогда как
++       `Murmur3` (около пятой части стоимости BLAKE3, и этого достаточно, поскольку у фильтра Блума
++       нет противника) и контрольные суммы требуют `cryptoPermits.permitNonCryptographicHashes`.

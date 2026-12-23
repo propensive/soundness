@@ -1,0 +1,27 @@
+jiku 2 language
+
+% 0 1 0 133a7332bf405bb1077e96ff42cc0b47
+
+@ 0 1 0 0059bab829916ebe1d6db6fb2842a78d
++ `Dataset` to nazwany ciąg punktów, z których każdy jest odciętą w parze z rzędną:
+
+% 0 2 0 06c3f3b89a8ff3f307f88e87a39dbc90
+
+% 0 1 0 135008d7dadbff2505da0e0ecbcbfe6a
+
+% 0 1 0 04233d4d77c38f7c1d313850efe179f0
+
+% 0 1 0 1ca2e2cffe5c56a31faeeb46121a588e
+
+% 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
+
+@ 0 8 0 1bf54537a1e658c816c643125199388b
++ Rozmieszczenie grafu to większość kosztu jego narysowania i rośnie szybko wraz z grafem.
++ Dopasowanie zapisuje w `edges` krawędzie grafu, dla którego je rozmieszczono, a graf o tych
++ samych węzłach, każdym tego samego rozmiaru, i o tych samych krawędziach jest rysowany
++ z dopasowania bez ponownego rozmieszczania. Dwa węzły są takie same według `Discernible` typu
++ węzła. Powyższy `Step` jest rozróżniany także po swoim postępie, więc krok, który poczynił
++ postęp, jest innym węzłem, a jego graf jest rozmieszczany ponownie, by stwierdzić, że
++ dopasowanie nadal go mieści. Tam, gdzie graf jest duży lub często się zmienia, postęp należy
++ trzymać poza tym, co rozróżnia węzeł, i sprawić, by `Progressive` znajdowało go gdzie indziej:
++ graf jest wtedy rozmieszczany raz, niezależnie od tego, ile razy jest rysowany.

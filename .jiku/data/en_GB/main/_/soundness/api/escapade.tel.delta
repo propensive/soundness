@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 1 0 1d4bf4e4040be792186acd759e9227b8
++       Labelled `esc` like a `Stylize`, so a bracket after it opens a span, but the span is a

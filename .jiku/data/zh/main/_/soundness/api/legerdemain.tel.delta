@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 4 0 09b606e3cb52c94e0afbd92ad697e44b
++     每个字段的标注取自其名称，在大写字母处拆分并首字母大写（`firstName` 变为 _First name_），嵌套的 case class 成为一个 `<fieldset>`，以该字段的标注作为标题。
++     字段的部件以其点分路径 `speaker.name` 命名，这就是它被提交时所用的键。

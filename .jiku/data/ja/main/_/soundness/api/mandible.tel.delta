@@ -1,0 +1,57 @@
+jiku 2 language
+
+% 0 1 0 0323f27fc4985e0804a43d7947f66e41
+
+% 5 1 0 168191762533feab1a70bc68d9da5137
+
+% 0 1 0 007d86684f8769fe09636d5f556d8a87
+
+% 4 1 0 17d7ab82414dd9fa079ef730a91e0b98
+
+% 4 1 0 11f443a363825e2c133553a7426d97f9
+
+% 4 1 0 0f7933ab43d2860805ef7209b49a662c
+
+% 4 1 0 0e44240b612ac74e0d760af93d6ce428
+
+@ 0 13 0 1ce4f3b6d72897800e8719a6f0a997c7
++   entry .teletypeable   バイトコードを色付きの表として描画する：ソース行、オフセット、オペコード、スタック
++       `Teletypeable` の given で、`BytecodePalette` を必要とする。
++       命令ごとに一行で、命令が行を始める箇所ではソースファイルと行（パレットの `bytecode` と `sourceCode` の色）、下付き添字でのバイトオフセット、`Opcode#cost` で色付けされたオペコード、パレットの `outline` の色で輪郭を描いたシミュレート済みのスタックを示す。
++       表は 160 桁向けにレイアウトされる。
++   entry .printable   バイトコードのリストを `Printable` として出力する
++       `.teletypeable` の表を、出力先の端末向けに描画する。
++       `BytecodePalette` が必要である。
++   entry .stack   シミュレートされたオペランドスタック `List[Bytecode.Frame]` を一行で描画する
++       スタックのための `Teletypeable` の given で、`BytecodePalette` を必要とする。
++       フレームは底から順に示され、`┊` で区切られ、パレットの `outline` の色の `┃` で囲まれる。
++   entry .Frame   オペランドスタックの一つのスロット、または一つの検証型：プリミティブ、参照、配列
+
+@ 0 27 0 02e624c2ee7ff271064cb484d287aa79
++         エラー `↯/s.88.3`、_the bytecode could not be extracted because …_ で、`#reason` を持つ。
++         ステージングコンパイラが読むべきクラスファイルを残さなかったときは `ClassfileMissing`（1、
++         _the generated classfile could not be opened_）、ファイルが途中で切れていたか、
++         生成されたメソッドがその中に見つからなかったときは `ClassfileUnreadable`（2、_the generated classfile could not be read_）である。
++         `disassemble` はスコープ内に `Tactic[Bytecode.Error]` を必要とする。
++     entry .Reason   抽出が失敗した理由：`ClassfileMissing` または `ClassfileUnreadable`
++         `number` がエラーのサブ番号である `Clarification` である。
++         `ClassfileMissing` は `1`、`ClassfileUnreadable` は `2` である。
++     entry .communicable   `Reason` を、エラーが埋め込むメッセージとして描画する
++     entry #reason   理由
++   entry #sourceFile   メソッドのクラスのコンパイル元のソースファイル名。記録されている場合のみ
++   entry #instructions   メソッドの命令。コードの順序どおり
++   entry #maxStack   メソッドが宣言するオペランドスタックの最大の深さ
++   entry #maxLocals   メソッドが宣言するローカル変数のスロット数
++   entry #embed   コードがそこに書かれたかのように、リストの行番号を `Codepoint` へずらす
++       `bytecode.embed(codepoint)` は、すべての命令の `line` にコードポイントの行（から一を引いたもの）を加え、
++       `sourceFile` をコードポイントのソースパスの最後のセグメントに置き換える。
++       `disassemble` はこれを使って、一時ファイルでコンパイルされたブロックのバイトコードを、
++       そのブロックが書かれたファイルと行に対して報告する。
++   entry #linearize   上限のある深さと長さまで、呼び出しを呼び出し先のバイトコードへたどる
++       `bytecode.linearize(resolver, maxDepth, maxInstructions)` は命令を順にたどる。
++       各 `Invokestatic` と、
++       `#effectivelyStaticCalls` が既知のクラスへディスパッチすると示した各 `Invokevirtual` と `Invokeinterface` で、
++       呼び出し先の `Bytecode` を `resolver(owner, method, descriptor)` に求め、
++       その命令を呼び出し命令の後に、一段深くしてその場にリストする。
++       リゾルバーは見つけられないメソッドには `Unset` を返し、その場合は呼び出しだけがリストされる。
++       `maxDepth`（デフォルトは `3`）が入れ子の深さを、`maxInstructions`（デフォルトは `1000`）がリストの全長を制限する。

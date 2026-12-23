@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0d74723ded239cca07c61a35b9693d26
++ Wird zur Kompilierzeit vom Makro `identity` von Mercator ausgelöst, wenn das Begleitobjekt des
++ Zieltyps keine verwendbaren `apply`-Methoden hat.

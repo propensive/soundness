@@ -1,0 +1,81 @@
+jiku 2 language
+
+% 0 1 0 0fb4e457f17001751ecad2c77c9a7716
+
+@ 0 1 0 0a9f7efbb657d9b20414d5792b948d90
++ 于 2026年12月16日发布，自 0.82.0 以来共合并 23 个拉取请求。需要更新代码的变更列在[迁移说明](https://github.com/propensive/soundness/blob/main/etc/migration/0.83.0.md)中。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 综合
+
+@ 0 9 0 073d51ab26f5a9060f1f0a8d9f76825e
++ - Soundness 使用 Proscala 1.7.0 编译，针对它编译的项目使用同一个编译器。([#2811](https://github.com/propensive/soundness/pull/2811))
++ - 约 110 个复合的和过于泛化的名称被嵌套到它们所属的类型之下，例如 `Git.Commit`、`Svg.Circle`、`Tactic.Throw`、`Supervisor.Virtual` 和 `Email.Courier`，因此 `soundness.*` 导出的顶层名称更少。([#2823](https://github.com/propensive/soundness/pull/2823))
++ - `soundness` 导出 Proscenium 的 prelude 所导出的一切，因此它可以是程序唯一的根导入，写作 `-Yimports:java.lang,soundness`。([#2832](https://github.com/propensive/soundness/pull/2832))
++ - 在更正了 145 处故障之后，每篇英文文档和每个 API 覆盖层都重新能用 Fuel 针对 `main` 编译，`make fuelcheck` 可以单独编译一种语言或一篇文档。([#2832](https://github.com/propensive/soundness/pull/2832))
++ - 每个测试套件都经过分离检查，除非它另作声明并给出理由，编译器并不要求的 134 个捕获检查逃生舱口被移除。([#2812](https://github.com/propensive/soundness/pull/2812))
++ - [路线图](../roadmap/core.md)承诺 Soundness 在各处都使用自己的集合，除边界处之外不使用 Java 或 Scala 标准库的集合。([#2826](https://github.com/propensive/soundness/pull/2826))
++ - 文档的每一种翻译，共十二种语言和两种方言，在自 0.76.0 起的每个版本上都是完整的。([#2830](https://github.com/propensive/soundness/pull/2830))
++ - 对英文示例和 API 覆盖层的更正已翻译成每一种语言，整个文档都能用 Fuel 编译。([#2833](https://github.com/propensive/soundness/pull/2833))
++ - 构建中的每次下载在服务器暂时拒绝时都会重试，这种拒绝曾使一次发布的两个阶段失败。([#2834](https://github.com/propensive/soundness/pull/2834))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 核心
+
+@ 0 13 0 06d9681f215003220c73f145c66a2d3d
++ - 通用相等性实例被移除，`CanEqual` 也随之移除：一个类型在没有 `Discernible` 实例的情况下被比较、被哈希或用作键，是编译错误。([#2811](https://github.com/propensive/soundness/pull/2811))
++ - `List` 是由 Proscenium 自己的单元构成的链表，与标准库的列表不同：`list.stdlib` 进行复制，`list.view` 不经复制地遍历同一个列表，标准库的模式不再匹配 `List`，见[集合](../soundness/modules/collections.md)。([#2825](https://github.com/propensive/soundness/pull/2825))
++ - `Chain` 是 Proscenium 自己的惰性列表，它的类型记录它所保留的东西，因此使用某个能力的 chain 无法离开该能力的作用域，`chain.strict` 则给出一个什么都不保留的 chain。([#2821](https://github.com/propensive/soundness/pull/2821))
++ - 完美映射和完美集合通过 `Discernible` 对其键进行哈希：`Set.fixed` 由字面量元素构造集合，`optimize` 可用于 `Set` 以及任何以其自身实例为键的映射，`Map.fixed` 接受哈希码相同的文本。([#2824](https://github.com/propensive/soundness/pull/2824))
++ - 对基本类型的可变数组按其标准顺序调用 `array.sort()`，排序时不会对元素装箱。([#2797](https://github.com/propensive/soundness/pull/2797))
++ - 在[文本](../soundness/modules/text.md)中，`levenshteinProximity` 的速度是原来的 2.5 到 100 倍，`jaroProximity` 最多是六倍；`tally` 和 `cut` 可用于 `Ascii` 文本，此前它们永不返回。([#2781](https://github.com/propensive/soundness/pull/2781))
++ - `Textual` 把 `blank`、`trim`、`pad`、`erase` 和 `join` 作为实例可以覆盖的成员，`Text` 的这些成员快了数倍。([#2796](https://github.com/propensive/soundness/pull/2796))
++ - `Ascii` 按其字节切分和连接，对它调用 `cut(delimiter, limit)` 会遵守其上限。([#2800](https://github.com/propensive/soundness/pull/2800))
++ - 游标的 `slice`、`clone` 和 `offset` 需要由 `cursor.hold` 提供的 `Cursor.Held`，与 `grab` 和 `cue` 一样，持有令牌和伪造的标记只有通过 `Unsafe` 才能取得。([#2820](https://github.com/propensive/soundness/pull/2820))
++ - 游标的标记带有产生它的那次持有的品牌，因此读取从另一次持有中留下的标记无法编译。([#2829](https://github.com/propensive/soundness/pull/2829))
++ - `Task.monad` 被移除，被跟踪的任务列表在捕获检查之下进行排列，用于[并发](../soundness/modules/concurrency.md)。([#2809](https://github.com/propensive/soundness/pull/2809))
++ - 在 JVM 上，把 ASCII [流](../soundness/modules/streams.md)解码为 UTF-8 的速度约为原来的 3.7 倍，`Crc32`、`Crc64` 和 `Adler32` 为两到三倍。([#2822](https://github.com/propensive/soundness/pull/2822))
++ - `window.size` 可用于由 `drain` 或 `gather` 借出的流窗口，无需类型标注。([#2804](https://github.com/propensive/soundness/pull/2804))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 数据
+
+@ 0 9 0 07e13f75f84155620006895d2e36ad2b
++ - 在[密码学](../soundness/modules/cryptography.md)中，为弱算法（例如 DES 或 1024 位 RSA）生成密钥需要与使用它相同的许可。([#2809](https://github.com/propensive/soundness/pull/2809))
++ - `cleartext.chars` 被移除，因为该数组在 `uncloak` 之后仍可能被保留，密码的字符通过 `cleartext.length` 和 `cleartext(index)` 读取。([#2809](https://github.com/propensive/soundness/pull/2809))
++ - OCI 摘要是一个 `Oci.Digest`，在解码时检查，`oci"…"` 字面量则在代码编译时检查，用于[容器](../soundness/modules/docker.md)。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `patch` 与 `diff` 一样接受一个 `Sequence`，由 `diff` 得到的[差异](../soundness/modules/diffing.md)可以翻转为其元素的 `Diff`。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `tel.modify(t"name", value)` 以 `Text` 接受字段的名称，无需为动态访问导入任何东西。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `As` 模式能找到用户自己的 `Extractable` 实例，无论它在顶层还是在伴生对象中，用于[解码](../soundness/modules/decoding.md)。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - 多于六十四个键的 [JSON](../soundness/modules/json.md) 对象带有一张键表，因此可以在常数时间内找到一个键。([#2822](https://github.com/propensive/soundness/pull/2822))
++ - 标签的属性通过一个字中的两个比特来检查是否重复，这使读取带有许多属性的 [XML](../soundness/modules/xml.md) 和 HTML 更快。([#2822](https://github.com/propensive/soundness/pull/2822))
++ - 在[数据库](../soundness/modules/database.md)中，对已存储实体的引用可以用 `==` 比较。([#2832](https://github.com/propensive/soundness/pull/2832))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 4 0 0dbf7e26956235220bc5e4833f17e8e4
++ - 在具有 128 位寄存器的处理器上，对字节或短整数的带过滤的扫描在 `adaptiveSimd` 之下作为向量循环运行，用于 [SIMD](../soundness/modules/simd.md)。([#2797](https://github.com/propensive/soundness/pull/2797))
++ - 在[地理](../soundness/modules/geography.md)中，`Angle` 可以与整数相乘和相除，以百万分之一度表示的位置是 `Location.microdegrees(north, east)`，罗盘的每个方位都显示为它的缩写。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `595*TypographicPoint` 是一个 `Quantity[Points[1]]`。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `MirroredDag` 要求其节点有 `Discernible` 实例。([#2811](https://github.com/propensive/soundness/pull/2811))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## 测试
+
+@ 0 2 0 01d34385c8cca7f21eceb3a92f089ac8
++ - 基准测试的基线按其轴确定类型，因此不是该轴类型的值的基线是编译错误，而此前它只是永远找不到。([#2811](https://github.com/propensive/soundness/pull/2811))
++ - 在运行时分阶段执行的代码，例如 `optimize`，可以在 Superlunary 的 rig 内工作，因而也可以在 Sedentary 的基准测试中工作。([#2824](https://github.com/propensive/soundness/pull/2824))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 9 0 1f95d05cfc5017730976d0a6843e53f8
++ - [HTTP 服务器](../soundness/modules/http-server.md)的响应式前端在其选择器线程上提供 HTTP/2 和 TLS，不带 TLS 的服务器向以连接前言开场的客户端提供 HTTP/2。([#2803](https://github.com/propensive/soundness/pull/2803))
++ - `Reactor` 用一次聚集写写出一次读取中所有请求的响应，并在收到 `Connection: close` 请求后自行关闭连接。([#2790](https://github.com/propensive/soundness/pull/2790))
++ - `Javascript.script`、`Javascript.module` 和新的 `Javascript.worker` 中被引用的 Scala 代码可以调用浏览器，并对照 W3C 和 WHATWG 规范的 WebIDL 进行检查，可为空的结果以 `Optional` 表示，用于 [DOM](../soundness/modules/dom.md)。([#2827](https://github.com/propensive/soundness/pull/2827))
++ - 新组件 `querencia.pwa` 中的 `Pwa` 定义并提供渐进式 Web 应用的清单、图标、service worker 和注册脚本。([#2827](https://github.com/propensive/soundness/pull/2827))
++ - [Markdown](../soundness/modules/markdown.md) 的序列化速度最多提高到三倍，以强调、代码或链接开头的段落或标题不再被转义。([#2822](https://github.com/propensive/soundness/pull/2822))
++ - `WebAuthn.RelyingParty` 接受一个 `Hostname` 和一个 `Origin` 列表，用于 [WebAuthn](../soundness/modules/webauthn.md)。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - 在[国际化](../soundness/modules/internationalization.md)中，无论作用域内是哪个 `Locale`，`en(…) | fr(…) | de(…)` 都保留每一种语言，在需要 `Locale[en & fr]` 的地方 `Locale(de)` 会被拒绝。([#2804](https://github.com/propensive/soundness/pull/2804))
++ - URL 的会话可以在捕获检查之下打开。([#2809](https://github.com/propensive/soundness/pull/2809))
++ - 在[数学标记](../soundness/modules/mathematical-markup.md)中，MathML 文档可以用 `==` 比较。([#2832](https://github.com/propensive/soundness/pull/2832))

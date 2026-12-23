@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 078e0805fbaa6a451ba838274489fb4c
++ [Fehler](../../soundness/modules/errors.md) beschreibt, wie ein Fehlschlag
++ behandelt wird, und [Fehlerbehandlung](../../philosophy/error-handling.md), warum er im Typ
++ steht.

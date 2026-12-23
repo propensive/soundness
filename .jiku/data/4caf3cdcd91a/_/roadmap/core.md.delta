@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 3 0 158d7140736d7f8b03e58980fda94523
++ The linked list, the lazy list, the indexed sequence, the map, the set and the map ordered by
++ insertion are the platform's own structures, and so are the mutable map, set and ordered map
++ that each of the last three is frozen from. A map made in one step is a flat table, with unboxed forms for
+
+@ 0 2 0 1b9680a04d5f0cb5037b8e9c09b733bd
++ The indexed sequence is a relaxed-radix vector, which keeps primitive elements unboxed. Its
++ mutable form, held exclusively, writes in place at either end and at any position, and is
++ frozen into the immutable one, or thawed from it, in constant time. None of the platform's
++ collections is a standard one underneath.
+
+@ 0 6 0 1788f89a3199f74d0a730da7a3043295
++ debt. The mutable form of the indexed sequence is the growable buffer, and it replaces the
++ standard buffers, which are the most numerous of the remaining uses (`core-7`). The sorted map and set
++ follow (`core-1`), and then the queue, the heap, the set of bits and the table held weakly
++ (`core-8`). A table keyed by identity is not among them: a `Registry` or a `Pool` is one when it
++ is given `identityEquality`. The queue is there now: `Queue` is a ring of the elements' own kind,
++ so it has two ends for nothing more, though no library yet needs the second. An exclusive
++ class holds one in a field, as the HTTP/2 machine holds the ids of its streams, unboxed. The
++ queues which are left are shared between threads and wait for the channel (`core-9`), or are
++ in classes which are not exclusive.

@@ -1,6 +1,26 @@
 jiku 2 language
 
-@ 0 3 0 19bbf86975ca832b0bbd2b915583ccb9
-+ `failed to perform a remote operation because $reason`, seguito da due punti e dal
-+ dettaglio proprio del rig quando ne ha uno: perché un processo non ha potuto essere
-+ avviato, o che cosa ha scritto prima di fallire.
+% 0 1 0 1bebe4667ec94ff5129135fc2c0bff98
+
+@ 0 1 0 0a26424f3b48aa79156d3920417a05d6
++ Non è stato possibile compilare o impacchettare il codice in staging, né collocarlo dove il rig
++ lo esegue.
+
+@ 0 1 0 1fe29d03bbeb48870428f1a193602635
++ **Esempio.** `↯/s.121.1.4 failed to perform a remote operation because the staged code could not be built or deployed`
+
+@ 0 1 0 0c343b2a989c37f7102637e3957549fd
++ **Soluzione.** Leggere il dettaglio che segue il messaggio, quando c'è; dice quale passo è fallito.
+
+% 0 1 0 0408772fb016aeeb12374527d8297230
+
+@ 0 1 0 0e3fc3f03e54437a19c87374c6783034
++ Il codice in staging è stato costruito, ma il processo che lo esegue non può essere avviato o non
++ è arrivato a termine.
+
+@ 0 1 0 191e4cdb4f49210d04e05dc0cafb9620
++ **Esempio.** `↯/s.121.1.5 failed to perform a remote operation because the staged code could not be invoked`
+
+@ 0 1 0 14ab7341bf8cc37d16a6337a84024eef
++ **Soluzione.** Leggere il dettaglio che segue il messaggio; porta ciò che il processo ha scritto
++ prima di fallire.

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 1f51ebc091e08b2814e823f8c903b9ab
++ info   statische Annotationen, als Typklasseninstanzen zurückgelesen, und über ihren Namen erreichte Felder, alles zur Kompilierzeit aufgelöst
+
+@ 0 5 0 0549df9ca20bb05006ef1e417642d0f8
++     Die Bibliothek hat ein einziges Source-Set, `adversaria.core`, für jede Plattform; die
++     Komponente `adversaria.examples` enthält Test-Fixtures und wird nicht veröffentlicht. Fast alles
++     wird in den `soundness`-Umbrella exportiert, und die Instanzen werden in den Begleitobjekten
++     der Typklassen bereitgestellt, sodass kein Import über `soundness.*` hinaus nötig ist.
++     `annotatedFields` und `typeAnnotation` werden nicht exportiert und werden aus `adversaria` importiert.
+
+% 0 1 0 02007b7b34022976052b56608c256e34
+
+% 0 1 0 0d5ebdac028c558e1badb181235b31fc
+
+% 0 1 0 0b78020fddf1ed8d1c9dff67b41b118c

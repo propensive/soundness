@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 10e1839027b1815602dc905565769d63
++ Raised at compiletime by Phalanx's `Duct.simd` macro when its lambda does not give each

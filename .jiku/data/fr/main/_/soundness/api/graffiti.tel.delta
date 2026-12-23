@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 10 0 03c60481fbd2af831105077c654cc51b
+@ 0 10 0 1861a5f78355f3a20093a5a6b6129282
 + detail
 +     _Graffiti_ assemble une page web à partir de parties réutilisables. Une page est une
 +     classe qui étend `Archetype` et qui mélange les fonctionnalités qu'elle souhaite — un
@@ -14,101 +14,4 @@ jiku 2 language
 +     de honeycomb, qui se rend en texte avec `html`, se diffuse en flux, et se sert directement
 +     comme réponse HTTP.
 
-% 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
-
-@ 2 4 0 02f8be7fe31722ae0030a7cdb82c26de
-+   entry .StandardMetadata
-+     info
-+         les métadonnées que presque toute page souhaite : une description et une zone d'affichage
-+         adaptative
-+     detail
-+         `Archetype.StandardMetadata(description)` étend `Archetype.Viewport` et ajoute un
-+         `<meta name="description">` à partir de son paramètre, si bien qu'une page mélange un seul
-+         trait au lieu de câbler chaque élément. Ajoutez-lui `Archetype.Keywords`, `Archetype.Author`, `Archetype.Favicon`,
-+         `Archetype.Canonical` et `Archetype.ThemeColor` selon les besoins.
-
-@ 7 3 0 1a22ba9549dd47bd17d17d9af072dfb6
-+         ```scala
-+         import soundness.*
-+         import htmlDoms.whatwg.*
-
-@ 11 6 0 05449bef4f8052c9191cc4704019c07e
-+         class Landing extends Archetype, Hero(t"Build pages from parts"),
-+             Archetype.StandardMetadata(t"Pages composed from archetypes"), Archetype.Author(t"William Shakespeare"),
-+             Archetype.Keywords(t"scala", t"html"), Archetype.Favicon(t"/icon.png"),
-+             Archetype.Canonical(t"https://example.com/"), Archetype.ThemeColor(t"#336699"):
-+           override def pageTitle: Text = t"Example"
-+           def content: Html of (? <: Flow) = P("Welcome aboard")
-
-@ 18 2 0 11ea21396a894197120c5509cfcd3b8f
-+         Landing().html
-+         ```
-
-@ 21 3 0 1758ffa7bb9c80a31efc3554c53655bb
-+   entry .Favicon
-+     info
-+         ajoute un `<link rel="icon">` à l'en-tête
-+     detail
-+         `Archetype.Favicon(href)` prend l'adresse de l'icône sous forme de `Text` — un chemin comme
-+         `t"/icon.png"` aussi bien qu'une URL — via le given `urlText`.
-
-@ 25 2 0 1208181d391e0fad1e9e2aa8acb50e86
-+   entry .ThemeColor
-+     info
-+         ajoute un `<meta name="theme-color">` à l'en-tête
-+     detail
-+         `Archetype.ThemeColor(color)` prend la couleur sous forme de texte de couleur CSS, comme
-+         `t"#336699"`.
-
-@ 28 1 0 03a374c72c85de86131705269c49b071
-+   entry .Viewport
-+     info
-+         ajoute un `<meta name="viewport">` adaptatif à l'en-tête
-
-% 29 1 0 185573b4fc601a600750bcb8eeec4391
-
-@ 30 3 0 07a32cd65c7ef3da0f711bca9ab409c9
-+         La directive est `#viewport`, `width=device-width, initial-scale=1` sauf redéfinition.
-+         `Archetype.StandardMetadata` étend ce trait.
-+     entry #viewport
-+       info
-+           la directive de zone d'affichage, `width=device-width, initial-scale=1` par défaut
-
-@ 34 2 0 1dd50830644e423410c68264b6bf357c
-+   entry .Canonical
-+     info
-+         ajoute un `<link rel="canonical">` à l'en-tête
-+     detail
-+         `Archetype.Canonical(href)` prend l'adresse canonique sous forme de `Text`, via le given `urlText`.
-
-@ 37 2 0 18bd6707752accc71321cea0c9d83ee3
-+   entry .Keywords
-+     info
-+         ajoute un `<meta name="keywords">` à l'en-tête, à partir des paramètres du trait
-+     detail
-+         `Archetype.Keywords(words*)` joint les mots avec `, ` pour former le contenu de l'élément.
-
-@ 40 3 0 0c4a4c32f93c057b1059fd9eed1502a6
-+   entry .Description
-+     info
-+         ajoute un `<meta name="description">` à l'en-tête
-+     detail
-+         `Archetype.Description(text)` apporte l'élément de description et rien au corps.
-+         `Archetype.StandardMetadata` fournit le même, accompagné d'une zone d'affichage.
-
-@ 44 2 0 1a2d6d871add34e904252bd8d09eec74
-+   entry .Author
-+     info
-+         ajoute un `<meta name="author">` à l'en-tête
-+     detail
-+         `Archetype.Author(name)` apporte l'élément d'auteur et rien au corps.
-
-@ 0 6 0 072442462b7b8e6107d7483cedaccfa0
-+   detail
-+       Le given `Text is Attributive to Whatwg.Url`, au niveau supérieur du package et exporté
-+       vers le package parapluie `soundness`. honeycomb type `href` comme un attribut URL et
-+       accepte une `HttpUrl` ou tout ce qui peut s'y ramener, mais l'adresse d'un favicon ou
-+       une adresse canonique est naturellement un chemin arbitraire comme `/icon.png` ; `Archetype.Favicon`
-+       et `Archetype.Canonical` prennent donc du `Text` et ce given le transmet tel quel. Il est dans la
-+       portée avec `import soundness.*` ; en dehors du package parapluie, importez-le par son
-+       nom.
+% 0 1 0 1810bfb626c59e0811b151fd827c560c

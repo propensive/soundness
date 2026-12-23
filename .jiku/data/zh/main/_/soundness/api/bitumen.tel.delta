@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     这个库分为三个源码集：
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media`——`detectables.tarDetectable`，它根据第一个头部的 `ustar` 魔数识别 tar 归档，
++       媒体类型为 `application/x-tar`。
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     除 `TarEntryWriter` 外，一切都导出到 `soundness` 总括包。
++     三个 JVM given 位于包的顶层（它们的主体是一个路径类型，归另一个库所有），并按名称导出，因此 `import soundness.*` 会把它们引入；
++     只导入 `bitumen.*` 的程序必须指明它们的名称（`import bitumen.tarPathOpenable`），因为通配符导入不会导入 given。
++     `archive[Tar]` 处理符号链接的方针来自 galilei，
++     通过按名称导入 `filesystemOptions.preserveSymlinks` 或 `filesystemOptions.dereferenceSymlinks` 来选择。
+
+@ 0 5 0 118431075f268673058819e1ae241339
++         每个读取 API 都需要作用域内有一个 `Tactic[Tar.Error]`；`strategies.throwUnsafely` 会抛出它，`safely` 或 `mitigate` 会处理它。
++         可以恢复的读取（错误的校验和、未知的类型标志、格式错误的 pax 记录）会抛出错误而不是中止，因此累积式的战术能收集归档中的每一处故障。
++     entry .Reason   归档无法读取或写入的原因：一个有十四个分支的枚举
+
+@ 0 16 0 14b45c7c0e315a981cb416bd99a50b51
++           每个分支都连同其编号和消息列在 `Tar.Error` 页面上。
++           `Reason` 是一个 `Clarification`，因此它读起来是错误消息的结尾部分。
++       entry #number   原因的编号，从 `1` 到 `14`，它成为错误的子编号
++     entry .communicable   把每个原因呈现为它的消息
++     entry #reason   归档无法读取或写入的原因
++   entry .Compression   为压缩层保留的空对象；`Tar.Flag` 指明各种压缩方式
++       这个对象没有成员。
++       包裹归档的压缩方式在打开或创建时用一个 `Tar.Flag`（`Gzip`、`Zlib` 或 `Deflate`）说明，并由 `Tarfile#gzip`、`#zlib` 或 `#deflate` 产生。
++   entry .Flag   包裹归档的压缩方式：`Gzip`、`Zlib` 或 `Deflate`
++       `path.open[Tar](flags*)`、`data.open[Tar](flags*)` 和 `path.create[Tar](flags*)` 的标志类型。
++       tar 的压缩层没有能自我标识的魔数，因此由调用方说明它（`path.open[Tar](Tar.Flag.Gzip)` 读取一个 `.tar.gz`），不带标志打开的归档按普通 tar 读取。
++       创建时，标志使构建器压缩完成的归档；这在流式处理上的代价参见 `TarBuilder`。
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   以十一个具名位表示的 Unix 权限模式
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   由整数位得到的模式：`UnixMode.from(493)` 是 `rwxr-xr-x`
++       只读取十一个具名位；粘滞位和文件类型位被忽略。
++   entry #setUid   set-user-id 位，`04000`
++   entry #setGid   set-group-id 位，`02000`
++   entry #ownerRead   所有者可读，`0400`；默认为 `true`
++   entry #ownerWrite   所有者可写，`0200`；默认为 `true`
++   entry #ownerExec   所有者可执行，`0100`
++   entry #groupRead   组可读，`040`；默认为 `true`
++   entry #groupWrite   组可写，`020`
++   entry #groupExec   组可执行，`010`
++   entry #otherRead   任何人可读，`04`；默认为 `true`
++   entry #otherWrite   任何人可写，`02`
++   entry #otherExec   任何人可执行，`01`
++   entry #int   以整数表示的模式：各位之和

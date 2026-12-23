@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 054e0a53ebbcd02519ee1bd51343a5f3
++       アルゴリズムは二つ目の省略可能な型パラメーターリストで、省略すると `Discernible` になる。
++       名前を挙げたアルゴリズムは、`Hash in algorithm` と、消去された
++       `Permit[HashWeakness[algorithm]]` を必要とする。BLAKE3 と SHA-2 にはパーミットは要らないが、`Murmur3`
++       （コストは BLAKE3 のおよそ五分の一であり、Bloom フィルターには敵対者がいないので十分である）と
++       チェックサムには `cryptoPermits.permitNonCryptographicHashes` が必要である。

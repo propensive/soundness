@@ -116,7 +116,7 @@ define daemon
 define demangle
   link  /doc/soundness/modules/stack-traces.md#demangling
   definition
-      To turn a name as the JVM sees it, encoded by the Scala compiler, such as `Foo$` or
+      To turn a name as the JVM sees it, encoded by the Scala compiler, such as `Play$` or
       `$anonfun$1`, back into the name which was written in the source.
 
 define derivation
@@ -413,7 +413,7 @@ define provision
 define raises
   link  /doc/soundness/modules/errors.md#declaring-that-code-can-fail
   definition
-      The infix type in a return type, as in `Text raises ParseError`, which declares that a
+      The infix type in a return type, as in `Text raises Parse.Error`, which declares that a
       method can fail with that error. It requires a [tactic] for the error from the caller.
 
 define reason
@@ -515,8 +515,8 @@ define staging
 define strand
   link  /doc/soundness/modules/concurrency.md#suspension-as-an-effect
   definition
-      The unit of execution beneath a task: an abstraction of a thread with the four operations
-      which suspension needs, which are interrupt, join, park and unpark. A supervisor supplies
+      The unit of execution beneath a task: an abstraction of a thread with the three operations
+      which suspension needs, which are interrupt, join and unpark. A supervisor supplies
       strands, so a scheduler which is not built on threads can be plugged in.
 
 define strategy

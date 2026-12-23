@@ -1,97 +1,56 @@
 jiku 2 language
 
-@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
-+       Kendilerine ait bir örnek olmadan akış olarak açılabilen değerler: `Data` ve `Text`
-+       (`.bytes`, `.text` ve metni kapsamdaki `Codepage` aracılığıyla bayt olarak akıtmak için `.textData`),
-+       öbeklerden oluşan bir `Chain[Data]` ya da `Chain[Text]`, bir `HttpStreams.Body`, bir
-+       zephyrine `Stream.Source[Data]` ve JDK'nin `InputStream`, `ReadableByteChannel` ve
-+       `Reader` türleri. Bir JDK kaynağından açılan akış, kaynak okuma ortasında başarısız olursa `Truncation.Error` hatasını
-+       given'ın yakaladığı `Tactic` aracılığıyla bildirir ve sona erdiğinde
-+       kaynağı kapatır.
+@ 0 5 0 153a7c1c155d9b640ea63c6bc543a066
++     `httpBody` ve `stream` dışındaki her şey `soundness` şemsiye modülüne dışa aktarılır; `lineSeparation`, `stdios`
++     ve `wasiApis` seçim paketleri şemsiye modülün kendi paketleriyle birleşir. Bunların given'ları
++     adıyla içe aktarılır, çünkü `import soundness.*` given'ları içe aktarmaz; companion given'ları
++     (`Streamable.bytes`, `Readable.dataText`, `Writable.outputStreamData`, …) içe aktarma olmaksızın
++     örtük kapsam üzerinden çözümlenir.
 
-@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
-+   entry #Transport   akışın çekildiği talep türü: buradaki her örnek için `Credit`
-+   entry #stream   değeri yeni bir çekme uç noktası olarak açar
-+       Her çağrı yeni bir `(Stream[Operand] over Transport)^` üretir; akış, tek bir tüketici tarafından
-+       boşaltılan dışlayıcı bir yetenektir. `value.source[element]` akıcı biçimidir.
-+   entry #contramap   `self2` için, onu önce bir `Self`'e dönüştürerek bir örnek
-+       `streamable.contramap(lambda)`, `lambda(value)` değerini akıtan
-+       `self2 is Streamable by Operand over Transport` örneğidir. Sonuç hem özgün örneği hem de
-+       lambda'yı yakalar.
-+   entry .bytes   bir `Data`, tek bir pencerede kendisi olarak akar
-+       `Data is Streamable by Data over Credit`: `Stream(data)`, tek penceresi dizinin kendisi olan,
-+       referansla paylaşılan ve asla kopyalanmayan, bölgece kararlı bir akış.
-+   entry .sizedBytes   bir `Data & Sized[length]`, baytları olarak akar
-+       Boyutlu bir blok, tam `Self` eşleşmesi arayan `.bytes` örneğinin eşleşmediği bir `Data`
-+       inceltmesidir; bu yüzden aynı davranışa sahip kendi örneği vardır.
-+   entry .transported   bir biçimle etiketlenmiş baytlar, `Data over transport`, düz baytlar olarak akar
-+       `value.in[Data over Protobuf]` ifadesinin yazdığı, olağan bayt işlem hattından geri okunur:
-+       etiket bir hayalettir ve akış `Stream(data)` olur.
-+   entry .text   bir `Text` (ya da herhangi bir alt türü), tek bir pencerede kendisi olarak akar
-+       Her `textual <: Text` için `textual is Streamable by Text over Credit`; böylece inceltilmiş
-+       ya da damgalanmış bir metnin kendine ait bir örneğe ihtiyacı yoktur.
-+   entry .textData   bir `Text`, kapsamdaki `Codepage` aracılığıyla kodlanarak bayt olarak akar
-+       Bir `Codepage` ve bir `Buffering` gerektirir. Metin, kodlayıcı kanalı aracılığıyla artımlı olarak kodlanır;
-+       böylece `text.source[Data]` ve `text.read[Data]` hiçbir zaman kodlamanın tamamını
-+       aynı anda tutmaz. Kapsamda bir `Codepage` varken `load`, bir `Text` kaynağı için,
-+       `read` gibi, bu bayt yolunu tercih eder.
-+   entry .chainData   öbeklerden oluşan tembel bir `Chain[Data]` bir bayt kaynağıdır
-+       Her öbek bir pencere olur. Zincirin üretimi akışın talep denetiminin dışındadır
-+       — bir `Chain`, onu kim kurduysa onun tarafından üretilir — bu yüzden kredi yalnızca
-+       her öbeğin bir seferde ne kadarının gösterileceğini sınırlar.
-+   entry .chainText   öbeklerden oluşan tembel bir `Chain[Text]` bir metin kaynağıdır
-+   entry .httpBody   bir `HttpStreams.Body` (HTTP gövdesi değiş tokuş protokolü) bir bayt kaynağıdır
-+       Bir `Buffering` gerektirir. Her yeniden doldurma gövdeden blok boyutunda bir öbek ister; böylece bir istek
-+       ya da yanıt gövdesi önce somutlaştırılmadan doğrudan `read` ile okunur.
-+   entry .spring   bir zephyrine `Stream.Source[Data]` bir bayt kaynağıdır ve her çekişte yeni bir uç nokta üretir
-+       Örneğin yakaladığı bir `Tactic[Truncation.Error]` gerektirir: bir spring'in `apply()` metodu
-+       kaynak kesildiğinde bu hatayı bildirir; böylece bir istek gövdesi ya da çok parçalı bir parça olduğu gibi `read`
-+       ile okunabilir ya da bir ayrıştırıcıya verilebilir.
-+   entry .inputStream   her `java.io.InputStream` bir bayt kaynağıdır
-+       Bir `Tactic[Truncation.Error]` ve bir `Buffering` gerektirir. Okumalar, akış üzerindeki bir kanal
-+       aracılığıyla doğrudan akışın kendi depolamasına, bir seferde en fazla bir verilmiş blok
-+       (`buffering.capacity(Substrate.Bytes)`) olarak yapılır. Girdinin sonu
-+       `InputStream`'i kapatır; okuma ortasındaki bir `IOException` onu kapatır ve o ana dek iletilen
-+       baytları taşıyan `Truncation.Error` ile işlemi durdurur.
+@ 0 4 0 06f2891f6272d2c71cc6c63148ca8e72
++       Böylece yalnızca bir `Streamable by Data` örneği olan bir tür `Text` olarak, yalnızca
++       `Streamable by Text` örneği olan ise bir kodlama verildiğinde `Data` olarak okunur; her ikisine de sahip bir tür
++       doğrudan yolu tercih eder. Bunlar bir makro değil given oldukları için, eksik bir örnek
++       sıradan bir başarısız örtük aramadır: ileti şudur: _the source cannot be read
 
-@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
-+       `Truncation.Error(total)`, `↯/s.60.1` hatasıdır, _the stream was cut prematurely after `total`_;
-+       burada `total`, kesintiden önce teslim edilen `Memory` miktarıdır. Bir `Stream.Source`'in çekişi ve
-+       JDK kaynakları için `Streamable` given'ları bir `Tactic` aracılığıyla bununla işlemi durdurur; JDK hedefleri için `Writable` ve
-+       `Sink` given'ları ise onu bir `Emit` aracılığıyla `raise` eder, çünkü bir yazıcı yalnızca bir
-+       kesintiyi bildirir ve asla işlemi durdurmaz. Tür, `Stream` ve `Stream.Source` ile birlikte zephyrine'de yaşar; bu
-+       dışa aktarma, onu adlandıran modüller için `import turbulence.*`'ın yeterli olmasını sağlar.
+@ 0 15 0 006aa3ebeb1fb4410794971149d09535
++   entry #Self   belge türü, bir `Documentary`
++   entry #Operand   yükleyicinin okuduğu ortam: `Data` ya da `Text`
++   entry #load   akışı bir `Document[Self]` olarak ayrıştırır
++   entry .fromData   bir bayt akışından belge yükler; yükleyici metin istiyorsa bir `Charset` aracılığıyla çözer
++       `Loadable.fromData[result](stream)` akışı tüketir. Bir `result is
++       Loadable by Data` tercih eder; bu yoksa kapsamdaki `Charset` ve `Buffering` aracılığıyla bir
++       `Loadable by Text` kullanır; ikisi de yoksa _the result
++       type has no `Loadable` instance_ iletisiyle derlenemez.
++   entry .fromText   bir metin akışından belge yükler; yükleyici bayt istiyorsa bir `Codepage` aracılığıyla kodlar
++       `.fromData`'nın metin ikizi: önce bir `Loadable by Text`, o yoksa kapsamdaki `Codepage` ve
++       `Buffering` aracılığıyla `Loadable by Data`.
++   entry .whole   bütün değerli bir kaynağın baytları, tek pencereli bir akış olarak
++       `Loadable.whole(source)` kaynağı `Readable to Data` örneğiyle okur ve
++       sonucu bir `Stream[Data]` olarak sarar: bir dosya sistemi yolu gibi akıtılamayan ama
++       bütünüyle okunabilen bir kaynak için `load`'un izlediği yol.
 
-@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
-+   entry #termcap   diğer uçtaki terminalin neyi görüntüleyebildiği
-+   entry #out   bir `PrintStream` olarak standart çıktı
-+   entry #err   bir `PrintStream` olarak standart hata
-+   entry #in   bir `InputStream` olarak standart girdi
-+   entry #ready   `in`'den engellenmeden bir karakter okunup okunamayacağı
-+       `in` üzerindeki paylaşılan karakter okuyucusuna başvurur; böylece kod çözücüsünün içinde zaten arabelleğe alınmış
-+       karakterler de sayılır; ham akış üzerindeki bir `available()` denetimi bunları kaçırırdı.
-+   entry #readChar   paylaşılan okuyucudan bir karakter okur ya da girdinin sonunda `-1` döndürür
-+       Bir terminal gibi karakter karakter tüketenler için `#ready`'nin tamamlayıcısıdır.
-+       Okuyucu, `read(array: Array[Char])` aşırı yüklemesiyle paylaşılır.
-+   entry #readLine   paylaşılan okuyucudan, satır sonu olmadan bir satır okur ya da girdinin sonunda `Unset` döndürür
-+       Satır sonundan öteye okumaz; böylece ardından gelenler, bir satırın ya da bir karakterin
-+       sonraki okuması için hâlâ yerindedir. Satır beslemeden önceki bir satır başı karakteri
-+       satırın parçası değildir ve satır sonu olmayan son satır da yine bir satırdır. Okuma
-+       sırasında kapatılan girdi sona ermiştir.
-+   entry #write   standart çıktıya bayt yazar
-+   entry #print   standart çıktıya, `out.print` gibi metin yazar
-+   entry #writeErr   standart hataya bayt yazar
-+   entry #printErr   standart hataya metin yazar
-+   entry #read   `in`'den bir bayt dizisini ya da paylaşılan okuyucudan bir karakter dizisini doldurur ve sayıyı döndürür
-+   entry #platform   bunların JVM'nin kendi `System.out`, `System.in` ve `System.err` akışları olup olmadığı
+@ 0 17 0 132d0fc2d3f5be350c8ed5207cff9c5b
++   entry .adaptiveLinefeedLineSeparation   CR, LF, CRLF ya da LFCR'den herhangi biri bir satırı bitirir; LF yazar
++       Her dizi tek bir satır sonudur; böylece `a\n\nb` üç satırdır (`a`, boş bir satır, `b`)
++       ve `a\r\nb` iki satırdır.
++   entry .linefeedLineSeparation   LF bir satırı bitirir; tek başına CR atılır; CRLF ve LFCR tek bir satır sonudur; LF yazar
++       `a\rb` tek satırlık `ab`'dir.
++   entry .strictLinefeedsLineSeparation   tek başına LF bir satırı bitirir ve CR metinde kalır; LF yazar
++       `a\rb` tek satırlık `a\rb`'dir ve `a\r\nb`, `a\r` ve `b` olmak üzere iki satırdır.
++   entry .carriageReturnLineSeparation   CR bir satırı bitirir; tek başına LF atılır; CRLF ve LFCR tek bir satır sonudur; CR yazar
++       `a\nb` tek satırlık `ab`'dir.
++   entry .strictCarriageReturnLineSeparation   yalnızca CR bir satırı bitirir; LF metinde kalır; CR yazar
++       `a\r\nb`, `a` ve `\nb` olmak üzere iki satırdır.
++   entry .carriageReturnLinefeedLineSeparation   yalnızca CRLF bir satırı bitirir; tek başına CR atılır, tek başına LF korunur; CRLF yazar
++       `a\nb` tek satırlık `a\nb`'dir, `a\rb` `ab`'dir ve `a\n\rb`, `a\n` ve `b`'dir.
++   entry .javaBaseLineSeparation   JVM'nin `System.lineSeparator` değerine uyan politika
++       Windows'ta `carriageReturnLinefeedLineSeparation`, ayırıcının LF olduğu yerde
++       `linefeedLineSeparation`, CR için `carriageReturnLineSeparation`, aksi halde uyarlanabilir
++       politika.
 
-@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
-+       `In.read(array)`, bir bayt dizisini `Stdio`'nun `in` akışından doldurur ve okunan sayıyı
-+       (ya da girdinin sonunda `-1`) döndürür; `In.close()` onu kapatır. `In.readLine()`, satır
-+       sonu olmadan bir sonraki satırdır ya da girdinin sonunda `Unset` olur. Karakter düzeyinde
-+       okuma `Stdio#readChar` ve `Stdio#ready` aracılığıyla yapılır.
-
-% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
-
-@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
-+   entry .readLine   standart girdinin, satır sonu olmadan bir sonraki satırı ya da sonda `Unset`
+@ 0 4 0 0acbfee5d214709e11619e3eb85e4897
++   entry .wasiCliApi   `/turbulence/cli.wit` sınıf yolu kaynağından yüklenen `WasiCliApi` arayüzü
++       `Interface[Wit](cp"/turbulence/cli.wit")`: kaynak derleme zamanında denetlenir ve
++       içerdiği WIT, `stdout`, `stderr` ve `stdin` içe aktarmalarını
++       `output-stream` ve `input-stream` kaynaklarıyla birlikte tanımlar.

@@ -1,39 +1,24 @@
 jiku 2 language
 
-% 0 2 0 07c59ad16b99028d10439249a7a8a7d3
+@ 0 3 0 14acbd2ae32c8077152c3f25c281c114
++     Jeder Edit, den der Algorithmus erzeugt, hält sein Element, daher ist das Ergebnis ein `Diff[element]
++     & Retained`: Es lässt sich als `Redraft` darstellen, und `kept` liest die Werte seiner Edits direkt.
++     Die Elemente müssen `Discernible` sein oder, wenn der Vergleich angegeben wird, von beliebigem Typ.
 
-% 0 2 0 0f469184f8912c5f00f8065155b983f2
+@ 0 6 0 12cee67aee99deed1fcd739fd8c26369
++ entry .Retained   der Nachweis auf Typebene, dass jeder Edit eines Diffs sein Element trägt
++     `Retained` ist eine Verfeinerung, `Any { type Retain = true }`, die einen `Diff.Edit` oder
++     einen `Diff` markiert, dessen Werte bekanntermaßen vorhanden sind. `diff` und
++     `Redraft#resolve` geben einen `Diff[element] & Retained` zurück; ein aus dem Unix-Format
++     gelesener oder von Hand gebauter Diff nicht. Da die Markierung eine Verfeinerung und kein
++     Trait ist, kostet sie zur Laufzeit nichts: Ein `Diff.Edit[Text] & Retained` ist ein
++     `Diff.Edit` wie jeder andere.
 
-@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
-+         Fehler `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Ausgelöst von
-+         `Diff.aggregable` (`read[Diff[Text]]`) für eine Befehlszeile, deren Bereiche keine Zahlen
-+         sind oder die gar kein Befehl ist. Ein fehlerhafter Bereich bricht das Lesen ab; eine
-+         nicht erkannte Befehlszeile wird ausgelöst und dann übersprungen, sodass unter einer
-+         Taktik, die sich erholt, der Rest des Diffs dennoch gelesen wird.
-+     entry #lineNo   die Zeilennummer, ab 1 gezählt, der Zeile, die nicht gelesen werden konnte
-+     entry #line     der Text der Zeile, die nicht gelesen werden konnte
-+   entry #edits     die Edits, in der Reihenfolge ihrer Anwendung
-+   entry #size      die Anzahl der Einfügungen und Löschungen, ohne unveränderte Elemente
-+       Genau dann null, wenn die beiden Sequenzen gleich waren.
-+   entry .flip      der umgekehrte Diff, der die rechte Sequenz zurück in die linke überführt
-+       Jedes `Ins` wird zu einem `Del` und jedes `Del` zu einem `Ins`, und die Positionen jedes
-+       `Par` werden vertauscht. Es ist ein Paar von Erweiterungen. Auf einem `Diff[element] &
-+       Retained`, etwa dem Ergebnis von `diff`, trägt jeder Edit seinen Wert, sodass das Ergebnis
-+       ein `Diff[element] & Retained` ist, das die rechte Sequenz zurück zur linken patcht. Auf
-+       jedem anderen `Diff[element]` kann eine Löschung ohne Wert sein, sodass der Elementtyp zu
-+       `Optional[element]` wird.
-+   entry #map       wendet eine Funktion auf das Element jedes Edits an
-+       Positionen bleiben erhalten; ein Edit ohne Wert bleibt ohne Wert. Das Ergebnis ist ein
-+       einfacher `Diff`, kein `Retained`-Diff: Markieren Sie ihn mit `retained` erneut, wenn jeder
-+       Edit seinen Wert noch trägt.
-+   entry #patch     wendet den Diff auf die Originalsequenz an und ergibt das Ziel
-
-@ 0 5 0 05316e6bb98708b8019a1da760134319
-+         `diff.patch(original)` durchläuft die Edits über einer `Sequence` der Originalelemente:
-+         Einfügungen werden dem Diff entnommen, Löschungen überspringen ein Element, und
-+         unveränderte Elemente bleiben erhalten. Es gibt eine `Chain` zurück. Für ein `Par` mit
-+         Wert wählt ein optionales zweites Argument `update(fromDiff, fromOriginal)`, was
-+         ausgegeben wird; standardmäßig ist es der eigene Wert des Diffs, und für ein `Par` ohne
-+         Wert, wie in einem geparsten Diff, der des Originals.
-
-% 0 2 0 1c83d9d8575230c81dd3d0c06d93f7fb
+@ 0 7 0 026352edecc72e231f86c07e4392c67d
++ entry .evolve   verfolgt Elemente durch eine Reihe von Versionen und identifiziert jedes über alle hinweg
++     `evolve(versions)` vergleicht jede Version mit der nächsten und führt die Ergebnisse zu einer einzigen
++     `Evolution` zusammen: einer einzigen Folge von Atomen, jedes ein Element mit der Menge der Versionen,
++     in denen es vorhanden ist. Ein Element, das verschwindet und später zurückkehrt, wird als dasselbe
++     Atom erkannt, wo die Diffs es zulassen. Der optionale Vergleich `similar` macht jeden Schritt zu
++     einem ausgerichteten Diff (`Diff#rdiff`), sodass ein geändertes Element sein Atom fortsetzt, statt
++     ein neues zu beginnen. Der Elementtyp braucht einen `ClassTag` und eine `Discernible`-Instanz.

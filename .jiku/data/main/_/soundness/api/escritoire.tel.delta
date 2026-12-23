@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1008680260d33e1a1907ada7eab4184f
++         target, so a relabeling for a subtype applies to its supertypes.

@@ -119,6 +119,9 @@ A few conventions make that possible:
   an optional explanation after a colon). Both checkers compile it on its own and report it
   if it compiles after all; fuel shows its error as a note on the line. New samples use an
   `errors show` fence instead, for the reason given under "Showing, not telling".
+- A plain fence which the REPL checker must not evaluate follows a line holding
+  `<!-- doccheck: skip -->`, and a tutorial whose samples need a language feature in the REPL
+  asks for it once with a line holding `<!-- doccheck: language captureChecking -->`.
 - A fence that says more than its code does so in a TEL preamble: it opens with
   ` ```scala fuel `, and the preamble ends at a line holding `##`. Its directives are below.
 
@@ -129,6 +132,7 @@ column  Directive
 column  Use it for
 column  Meaning
 row  `typecheck`  a fence that cannot run in a REPL session: one that opens a browser, binds a socket, reads a terminal, dispatches a JVM  fuel compiles it, and the REPL checker leaves it alone
+row  `compile`  a fence whose code depends on a macro or an inline given being expanded, or which fails to compile by design  fuel compiles it in full, where `typecheck` stops before expansion; the REPL checker leaves it alone
 row  `errors show`  a fence whose point is its error  the error is rendered beneath it
 row  `run`  a fence whose point is what it prints, or the error it throws  fuel compiles it and runs it, and shows its output beneath it; the REPL checker leaves it alone
 row  `highlight`  the part of a fence the prose is about  the range is underlined, with a caption beside it

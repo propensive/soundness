@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 1b956779d15e8e4f1105823e6dfccf5d
++ row  a status which has a name, such as `404`, `400` or `429`  one named for it: `Api.NotFound`, `Api.BadRequest`, `Api.TooManyRequests`
+
+@ 0 2 0 160d10ac68494d2a16290e59f86fe538
++ operations, does not compile. `call()` itself raises the declared errors as
++ [typed errors](errors.md), with one [tactic] for each declared type, which a `recover` or
+
+@ 0 1 0 04050ac9f916ecf21218f81d79ef2888
++ Cookie parameters, `callbacks`, `links`, `webhooks` and references into

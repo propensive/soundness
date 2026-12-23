@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 54 0 1baa3357183c5aed04d737888bad7142
++         불투명 타입 `Pojo <: Object`와, 그 생성, 원시 타입과 컬렉션에 대한 `Encodable` 및
++         `Decodable` 인스턴스, `as` 디코딩 확장, `Pojo.Error`를 담은 컴패니언입니다. 곱 타입과
++         합 타입에 대한 파생 인스턴스와 `Checkable` 인스턴스는 `Pojo2`에서 상속됩니다.
++     entry .apply   문자열, 박싱된 원시 값, 바이트 배열, 객체 배열을 `Pojo`로 감쌈
++         `Pojo`가 허용하는 JDK 타입 중 하나의 값을 받아, 그대로 `Pojo`로 반환합니다. 배열의
++         요소는 검사하지 않으며, 요소들 자체가 `Pojo`여야 합니다.
++     entry .text      `Text`를 그 `String`으로 인코딩함
++     entry .string    `String`을 그 자체로 인코딩함
++     entry .int       `Int`를 `java.lang.Integer`로 인코딩함
++     entry .long      `Long`을 `java.lang.Long`으로 인코딩함
++     entry .float     `Float`를 `java.lang.Float`로 인코딩함
++     entry .double    `Double`을 `java.lang.Double`로 인코딩함
++     entry .char      `Char`를 `java.lang.Character`로 인코딩함
++     entry .boolean   `Boolean`을 `java.lang.Boolean`으로 인코딩함
++     entry .byte      `Byte`를 `java.lang.Byte`로 인코딩함
++     entry .dataEncodable       `Data`를 리프인 `byte[]`로 인코딩함
++     entry .optionalEncodable   `Optional`을 그 값 하나의 배열, 또는 빈 배열로 인코딩함
++         `Unset`은 빈 배열입니다. `Pojo`의 어떤 리프도 값의 부재를 나타낼 수 없습니다.
++     entry .list   인코딩 가능한 요소로 이루어진 모든 `Iterable` 컬렉션을 객체 배열로 인코딩함
++         `collection`이 표준 라이브러리 `Iterable`의 하위 타입이고 요소가
++         `Encodable in Pojo`인 모든 `collection[element]`에 적용됩니다.
++     entry .listEncodable     인코딩 가능한 요소로 이루어진 Soundness `List`를 객체 배열로 인코딩함
++     entry .setEncodable      인코딩 가능한 요소로 이루어진 Soundness `Set`을 객체 배열로 인코딩함
++     entry .seriesEncodable   인코딩 가능한 요소로 이루어진 Soundness `Sequence`를 객체 배열로 인코딩함
++         Soundness 자체의 컬렉션은 불투명하여 `Iterable`을 따르지 않으므로, 각각 고유한
++         인스턴스를 가지며 `.list`의 구현을 공유합니다.
++     entry .text2      `String`을 담은 `Pojo`에서 `Text`를 디코딩함
++     entry .string2    `Pojo`에서 `String`을 디코딩함
++     entry .int2       `java.lang.Integer`를 담은 `Pojo`에서 `Int`를 디코딩함
++     entry .long2      `java.lang.Long`을 담은 `Pojo`에서 `Long`을 디코딩함
++     entry .float2     `java.lang.Float`를 담은 `Pojo`에서 `Float`를 디코딩함
++     entry .double2    `java.lang.Double`을 담은 `Pojo`에서 `Double`을 디코딩함
++     entry .char2      `java.lang.Character`를 담은 `Pojo`에서 `Char`를 디코딩함
++     entry .boolean2   `java.lang.Boolean`을 담은 `Pojo`에서 `Boolean`을 디코딩함
++         이 디코더는 다른 원시 타입 디코더와 마찬가지로 검사 없이 캐스팅하므로, 다른 타입의
++         `Pojo`는 `Pojo.Error`가 아니라 `ClassCastException`으로 실패합니다. 배열의 형태만
++         검사됩니다.
++     entry .collection   객체 배열에서 `Iterable` 컬렉션을 요소별로 디코딩함
++         `Factory`가 있는 모든 표준 `collection[element]`에 적용되며, 인스턴스가 해석될 때
++         `Tactic[Pojo.Error]`가 필요합니다. 배열이 아닌 `Pojo`는 `Pojo.Error`를 발생시킵니다.
++         요소의 디코더는 이름으로 전달되므로, `case class Tree(value: Text, children: List[Tree])`처럼
++         컬렉션을 통해 재귀하는 타입도 파생됩니다.
++     entry .listDecodable     객체 배열에서 Soundness `List`를 디코딩하며, 그렇지 않으면 `Pojo.Error`를 발생시킴
++     entry .setDecodable      객체 배열에서 Soundness `Set`을 디코딩하며, 그렇지 않으면 `Pojo.Error`를 발생시킴
++     entry .seriesDecodable   객체 배열에서 Soundness `Sequence`를 디코딩하며, 그렇지 않으면 `Pojo.Error`를 발생시킴
++         해석될 때 스코프에 `Tactic[Pojo.Error]`가 필요하며, `.collection`과 마찬가지로 요소의
++         디코더를 이름으로 받으므로 재귀 타입도 파생됩니다.
++     entry .dataDecodable       `byte[]`에서 `Data`를 디코딩하며, 그렇지 않으면 `Pojo.Error`를 발생시킴
++     entry .optionalDecodable   값 하나의 배열 또는 빈 배열에서 `Optional`을 디코딩하며, 그렇지 않으면 `Pojo.Error`를 발생시킴
++     entry .as   `Pojo`를 호출자가 고른 타입으로 디코딩함
++         `Decodable in Pojo`인 모든 타입에 대한, `Pojo`의 인라인 확장입니다. 곱 타입이나 합
++         타입의 디코더는 형태가 맞지 않으면 `Pojo.Error`를 발생시키고, 알 수 없는 변형
++         레이블은 distillate의 `Variant.Error`를 발생시킵니다. 스코프에 `Tactic[Pojo.Error]`가
++         필요합니다.

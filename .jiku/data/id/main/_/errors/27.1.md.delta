@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 03f0b0eb5355048d1d9a035d18c4105e
++ Dimunculkan pada waktu kompilasi oleh makro `s16` milik Hypotenuse ketika nilainya di bawah
++ `-32768`.

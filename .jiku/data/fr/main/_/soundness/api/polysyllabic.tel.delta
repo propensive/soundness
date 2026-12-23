@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 01c45a8621109d8414ebd371ddbcd3c3
++       Analysé à partir de `polysyllabic/hyph-en-us.tex`, livré dans le classpath et redistribué
++       tel quel sous la licence tout-permissive de la FSF figurant dans son en-tête, la première
++       fois que le given est utilisé. Il porte les exceptions que fournit TeX : `associate` se
++       coupe donc en `as-so-ciate` et `table` en `ta-ble`, là où les motifs seuls ne le feraient
++       pas. Si le fichier livré est absent du classpath, le given provoque une panique.

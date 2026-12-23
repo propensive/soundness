@@ -1,0 +1,124 @@
+jiku 2 language
+
+@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
++     entry #flags   argumen baris perintah yang disumbangkan opsi itu, secara berurutan
++   entry .refresh   mengganti instans kompiler bersama, seperti yang terjadi setelah crash
++       Kompilasi tanpa status berbagi satu `dotty.tools.dotc.Compiler`; crash menggantinya secara
++       otomatis, dan `refresh()` melakukannya sesuai permintaan.
++   entry .compiler   instans kompiler bersama tempat kompilasi tanpa status berjalan
++   entry .version   versi kompiler tertanam, sebagaimana dilaporkannya sendiri
++       `dotty.tools.dotc.config.Properties.versionNumberString`: versi `scala3-compiler` di
++       classpath waktu eksekusi, yang dilaporkan oleh `#version` setiap `Scalac` dan `version`
++       setiap proses.
++   entry .Loading   classloader tempat kompiler berjalan: miliknya sendiri, yang diberikan kepadanya, atau milik alat
++     detail
++         Kompiler menemukan makro dan plugin sebuah kompilasi melalui classloader yang induknya
++         adalah classloader milik kompiler sendiri, sehingga kelas yang ada di classloader kompiler
++         sekaligus di classpath yang dikompilasi diambil dari yang pertama. Karena itu, alat yang
++         dibangun dari pustaka yang dikompilasinya akan menjalankan salinan makronya sendiri, dan
++         bukan makro yang baru saja dikompilasinya, sehingga kompiler berjalan di classloader yang
++         tidak memuat apa pun dari alat itu.
++
++         `Loading` bersifat kontekstual: `#apply`, `#version`, `Setup.sessional`, dan `scalacEdges`
++         masing-masing menerima satu, dan given di objek pendamping ini, `.own`, tidak memerlukan
++         import. Sumber, opsi, notifikasi beserta markup dan kode bolt-nya, progres, dan pembatalan
++         diteruskan ke kompiler sebagai nilai JDK, sehingga kedua classloader tidak berbagi kelas
++         apa pun.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   versi kompiler di classloader ini, sebagaimana dilaporkannya sendiri
++     entry .own   given bawaan: `Own`
++     entry .apply   kompiler di classloader yang diberikan, yang di bawahnya driver-nya didefinisikan
++         `Scalac.Loading(classloader)` menerima classloader yang memuat kompiler dan pustaka Scala
++         yang dibutuhkannya, dan tidak perlu memuat apa pun lagi: jar milik kompiler sendiri di atas
++         classloader platform sudah cukup. Kompiler itu harus kompiler yang digunakan untuk
++         mengompilasi Anthology, atau yang internalnya sama, karena yang menggerakkannya adalah
++         driver milik Anthology sendiri. Classloader yang tidak dapat ditautkan dengan driver
++         memunculkan `Compiler.Error` di sini, tempat ia dipilih. Buatlah satu untuk setiap kompiler
++         dan simpanlah: masing-masing memuat ulang kelas-kelas kompiler.
++     entry .Own   salinan kompiler yang ditautkan dengan Anthology, di classloader miliknya sendiri
++         Kelas-kelas kompiler, pustaka Scala, dan driver didefinisikan ulang, dari byte yang dimiliki
++         alat, di bawah classloader platform. Kelas-kelas itu dipilih per paket, sehingga tidak ada
++         bedanya apakah alat itu terdiri atas banyak jar atau satu. Salinan ini dibuat sekali,
++         ketika sebuah kompilasi pertama kali membutuhkannya.
++     entry .Shared   kompiler yang ditautkan dengan Anthology, di classloader milik Anthology
++         Makro dan plugin-nya ditemukan di alat sebelum ditemukan di classpath. Hanya sesi yang
++         dibuka di bawahnya yang memiliki `Session#frontend`.
++   entry .apply   `Scalac[version](options)`: kompiler untuk universe classfile
++       Bentuk dengan satu argumen tipe, yang menetapkan universe ke
++       `Toolchain.Universe.Classfile`; `#targeting` mengubahnya. Versi setiap opsi harus mencakup
++       versi yang disebutkan.
++   entry .Setup   kompiler yang diikat ke sebuah classpath: subjek sesi hangat
+
+@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
++         `scalac.on(classpath)` membuatnya, dan `.session` padanya membuka `Scalac.Session`
++         melalui `Sessional` milik aperture — given `.sessional` di sini — tempat tabel simbol
++         classpath, yang dimuat sekali, dipertahankan di antara kompilasi. `Setup` hanyalah
++         pasangan itu; sesi adalah tempat state berada.
++     entry .sessional   given `Sessional` yang membuka `Scalac.Session` dari sebuah `Setup`
++         Berada di objek pendamping, sehingga tidak diperlukan import. Ia memerlukan `System`,
++         `Toolchain.Universe.Emission` untuk universe setup itu, `Tactic[Compiler.Error]`,
++         `Compiler.Event is Loggable`, dan `Scalac.Loading`, dan ke sinilah `setup.session: …`
++         di-resolve.
++     entry #scalac   kompilernya, beserta opsi dan universe-nya
++     entry #classpath   classpath yang digunakan sesi untuk mengompilasi
++   entry .Session   sesi kompiler hangat: satu tabel simbol yang dipertahankan di antara beberapa kompilasi
+
+@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
++           Untuk alat yang mengetik sumber di dalam sesi tanpa mengompilasinya — given
++           `highlighting.sessionScala` milik harlequin menerima satu — sehingga melihat apa yang
++           telah didefinisikan oleh kompilasi-kompilasi sesi, tanpa membayar pemuatan apa pun
++           lagi. Ini adalah nilai-nilai milik kompiler sendiri: hanya sah di thread sesi, dan
++           hanya sampai crash berikutnya (yang menggantikannya), sehingga pemanggil mengambil
++           `Session#frontend` yang baru untuk setiap penggunaan alih-alih menyimpannya. Nilai-nilai
++           ini berasal dari kelas-kelas yang ditautkan dengan Anthology, sehingga `Session#frontend`
++           memunculkan `Compiler.Error` kecuali sesi dibuka di bawah `Scalac.Loading.Shared`.
++       entry #compiler   `dotty.tools.dotc.Compiler` milik sesi
++       entry #context   konteks dasar yang tabel simbolnya telah dimuat dan ditambahi oleh sesi
++       entry #classpath   classpath yang digunakan untuk membuka sesi, sebagai teks
++       entry #options   argumen kompiler yang digunakan untuk membuka sesi
++     entry .Process   proses satu kompilasi di dalam sesi, dengan output-nya disimpan di memori
+
+@ 0 18 0 14b86d0dbf35dfd518f658cf5ea6300b
++         Kelas bernama di balik `Scalac.Setup.sessional`; pengguna hanya menjangkaunya melalui
++         `setup.session: …`. `#Self`-nya adalah `Scalac.Setup[version, universe]` dan `#Result`-nya
++         adalah handle `Scalac.Session^` segar yang dikurung oleh setiap panggilan `session` di
++         dalam bloknya.
++     entry #Self   subjeknya: `Scalac.Setup[version, universe]`
++     entry #Result   handle yang diterima blok sesi: `Scalac.Session^` yang segar
++     entry #session   menjalankan sebuah blok dengan sesi baru sebagai handle kontekstualnya
++         Tidak ada apa pun di tingkat OS yang dibongkar ketika blok berakhir: konteks yang hangat
++         hanyalah memori, yang diklaim kembali bersama handle-nya.
++   entry #options   opsi kompiler, secara berurutan
++   entry #commandLineArguments   flag dari setiap opsi, digabungkan secara berurutan
++       Apa yang disumbangkan oleh opsi; flag emisi universe, `-d`, `-classpath`, dan sumbernya
++       ditambahkan saat pemanggilan.
++   entry #version   versi kompiler yang dipilih oleh `Scalac.Loading` kontekstual
++   entry #targeting   kompiler yang sama dengan target universe lain: `scalac.targeting[Toolchain.Universe.Sjsir]`
++       Opsi dipertahankan; hanya universe yang berubah, dan bersamanya flag emisi yang
++       ditambahkan oleh kompilasi (`-scalajs`, atau `-Xplugin:` untuk Native, yang kemudian
++       memerlukan given `NirPlugin` saat pemanggilan).
++   entry #on   mengikat kompiler ke sebuah classpath, sebagai `Scalac.Setup`, siap membuka sesi
+
+@ 0 12 0 0b7265ef3b146abc17a577f54bd7a913
++   entry #apply   mengompilasi sumber bernama terhadap sebuah classpath ke dalam direktori, dalam tugasnya sendiri
++       `scalac(classpath)(sources, out)`: argumen kompiler adalah flag emisi universe, `-d out`,
++       `-classpath`, lalu `#commandLineArguments`; metode ini mencatatnya sebagai
++       `Compiler.Event.Running`, memulai tugas bernama `scalac` yang menjalankan kompilasi pada
++       kompiler bersama, dan langsung mengembalikan `Compiler.Process`. Metode ini memerlukan
++       `System`, `Monitor`, `Probate`, `Toolchain.Universe.Emission` untuk universe kompiler,
++       `Tactic[Compiler.Error]`, `Compiler.Event is Loggable`, dan `Scalac.Loading`, yang memilih
++       classloader tempat kompiler berjalan. Argumen yang tidak akan diterima kompiler
++       memunculkan `Compiler.Error` dari panggilan itu. Direktori output harus sudah
++       ada: kompiler menolak `-d` yang tidak dapat ditemukannya, dan panggilan langsung tidak
++       membuatnya (alat `scalacEdges` membuatnya). Crash menjadi `Compiler.Result.Crash` dan
++       menggantikan kompiler bersama.

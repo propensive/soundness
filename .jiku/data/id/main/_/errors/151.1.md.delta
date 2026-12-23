@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0c9a5ae9aa6aff9c19125ef1e73da939
++ Dimunculkan pada waktu kompilasi oleh makro `simd` milik Phalanx ketika badan sebuah loop memuat
++ sesuatu yang bukan bagian dari kosakata lane.

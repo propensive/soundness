@@ -604,7 +604,7 @@ entry .Quotient   a typeclass for values which are fractions: a numerator over a
 entry .Comparable   a total three-way comparison of two values of a type, giving a `Comparison`
   detail
       A `Comparable` instance compares two values of its type, returning `Comparison.Less`,
-      `Same` or `More`. It is how collections sort (`sorted`, `order`), find extrema and bound
+      `Same` or `More`. It is how collections sort (`sort`, `order`), find extrema and bound
       ranges, through an element type which is abstract to them, and it dispatches at runtime,
       unlike hypotenuse's `Commensurable`, which is resolved statically at each `<` or `>`.
 

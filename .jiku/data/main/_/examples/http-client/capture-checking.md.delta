@@ -1,14 +1,7 @@
 jiku 2 release
 
-@ 0 1 0 17c0bee9b74155fc06df9326c7112eb5
-+   highlight session.fetch(url"https://example.com/")
+% 0 1 0 05d47687a9d9a89508f5d707e466a8ec
 
-@ 6 3 0 0e515226e7d3ee5a17583f5bfce8ade0
+% 0 1 0 00a8ef66de8bc8681893705b9f392c66
 
-@ 0 1 0 09b85a125b609dc700face4a2c9b5edc
-+         session.fetch(url"https://example.com/")
-
-@ 6 3 0 0e2d5803581822d015f49f5318738002
-
-@ 0 1 0 0825fc5f37d8fda30b47b0846c4512fe
-+         session.fetch(url"https://example.com/").status
+% 0 1 0 150cc5bd81227e911f6dcf5a374044eb

@@ -28,10 +28,10 @@ detail
 
     The figures are `Svg.Rectangle`, `Svg.Ellipse` (and `Svg.Circle`, which makes one), `Svg.Outline`,
     `Svg.Polyline`, `Svg.Lettering` and `Svg.Group`, all `Svg.Figure`s; every one may carry an `id` (an
-    `Svg.Id`), a typed CSS `style` and a list of `transforms`. A `Svg.Lettering`'s `font` is a
+    `Svg.Id`), a typed CSS `style` and a list of `transforms`. An `Svg.Lettering`'s `font` is a
     `Font in Web`, which exists only for a typeface with a provision in scope, so the `Svg`
     that carries the text also carries the `@font-face` that makes the typeface available.
-    Definitions are `Svg.Def`s — a `Svg.LinearGradient` of `Svg.Stop`s — and an `Svg` assembles
+    Definitions are `Svg.Def`s — an `Svg.LinearGradient` of `Svg.Stop`s — and an `Svg` assembles
     definitions and figures with a size, a `unit` and a `viewBox`.
 
     Parsing runs the other way: `text.read[Svg]` and `text.load[Svg]` (or `data.load[Svg]`)
@@ -46,8 +46,8 @@ detail
     a `Point` where one is expected. Angles are geodesy's `Angle`. The library is one source
     set, `savagery.core`, which depends on xylophone (XML), cataclysm (CSS and `Web` fonts),
     phoenicia, mosquito (whose `Affine` it re-exports), geodesy's angles, iridescence and
-    cardinality. Everything but `Segment` is exported to the `soundness` umbrella, and the
-    `construables` package merges with the umbrella's own.
+    cardinality. Everything but `negatableTuple` is exported to the `soundness` umbrella, and the
+    `construables` and `detectables` packages merge with the umbrella's own.
 
 refer savagery.Svg
 refer savagery.Svg.Figure
@@ -533,7 +533,7 @@ entry .Stroke   one operation of a path's data: a move, a line, a curve, an arc 
   refer savagery.Svg.Outline
   refer savagery.Stroke.Sweep
   entry .inspectable   renders a stroke by its case name with its fields, `MoveTo(Point(x:0.0F ╱ y:0.0F))`
-      Spelt out rather than derived, since the path-data form (`A 3.0 4.0 0.0 1 0 …`) drops
+      Spelled out rather than derived, since the path-data form (`A 3.0 4.0 0.0 1 0 …`) drops
       the case names a reader is matching against the source.
   entry .encodable   a stroke as its path-data text, as `stroke.encode`
       `M x y`, `m dx dy`, `L x y`, `l dx dy` (or `h dx` / `v dy` when the shift is along one
@@ -706,8 +706,8 @@ entry .negatableTuple   a tuple of two numbers negated as a `Delta`: `-(3, 4)` i
 entry .Segment   a raw path-data command: a symbol and its numeric or boolean parameters, as text
   detail
       `Segment(symbol, parameters*)` renders as the symbol, a space, and the parameters
-      separated by spaces, with a boolean as `1` or `0`. A low-level helper not exported to
-      the `soundness` umbrella; `Stroke` is the typed form.
+      separated by spaces, with a boolean as `1` or `0`. A low-level helper; `Stroke` is the
+      typed form.
   entry #symbol   the command letter
   entry #parameters   the numbers and flags
   entry #text   the command as path-data text
@@ -740,3 +740,7 @@ entry .construables   the given, imported by name, which lets an `Svg` be constr
       Names `Svg` as the type an `image/svg+xml` body constructs, for the code paths — an
       HTTP response, a file by media type — which choose a type by media type. `import
       savagery.*` does not bring it in.
+
+entry .detectables   recognizes content as `image/svg+xml` by how it opens, as a given to import by name
+  entry .svgDetectable   `"image/svg+xml" is Detectable`: content which opens, after whitespace, with `<?xml` or `<svg`
+      An XML declaration may precede any XML, so a match is plausible rather than certain.

@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 11 0 1328d17e00eab92400d41c425c1255db
++   entry .unitDecodable   un `Unit` lu depuis n'importe quoi : le résultat d'un appel effectué pour son effet
++   entry .foreignEncodable   un `Foreign` franchit la frontière sous forme de la valeur JavaScript qu'il retient
++   entry .foreignDecodable   un `Foreign` lu comme la valeur JavaScript elle-même
++   entry .optionalEncodable   un `Optional` franchit la frontière sous forme de sa valeur, ou de `null` là où il est `Unset`
++   entry .optionalDecodable   un `Optional` lu depuis une valeur qui peut être `null` ou `undefined`
++   entry .listDecodable   une `List` lue depuis un tableau JavaScript, élément par élément
++       Pour tout type d'élément qui est lui-même `Decodable in Js` ; un tableau étranger peut
++       donc être l'argument de type de `call` : `window.navigator.languages.call[List[Text]]()`.
++   entry .seriesDecodable   une `Sequence` lue depuis un tableau JavaScript, élément par élément
++   entry .urlEncodable   une adresse franchit la frontière sous forme de son texte
++   entry .urlDecodable   une adresse lue depuis le texte d'une valeur JavaScript, comme une `URL`

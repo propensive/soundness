@@ -1,8 +1,6 @@
 jiku 2 language
 
-% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
-
-@ 0 7 0 19348d214a9ab58b183e0739500bd495
+@ 0 7 0 0465415c16933a4b17d77796be3f3474
 +     Les figures sont `Svg.Rectangle`, `Svg.Ellipse` (et `Svg.Circle`, qui en crée une), `Svg.Outline`,
 +     `Svg.Polyline`, `Svg.Lettering` et `Svg.Group`, toutes des `Svg.Figure` ; chacune peut porter
 +     un `id` (un `Svg.Id`), un `style` CSS typé et une liste de `transforms`. La `font` d'un
@@ -11,96 +9,25 @@ jiku 2 language
 +     la police disponible. Les définitions sont des `Svg.Def` — un `Svg.LinearGradient` de `Svg.Stop` —
 +     et un `Svg` assemble définitions et figures avec une taille, une `unit` et une `viewBox`.
 
-% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+@ 0 6 0 1d6774e8e34620000ab7652e45607366
++     Les coordonnées sont des `Float`, comme les écrivent les attributs SVG, et une paire de nombres se
++     convertit en `Point` là où l'on en attend un. Les angles sont l'`Angle` de geodesy. La bibliothèque est
++     un seul ensemble de sources, `savagery.core`, qui dépend de xylophone (XML), cataclysm (CSS et polices
++     `Web`), phoenicia, mosquito (dont elle réexporte l'`Affine`), des angles de geodesy, d'iridescence et
++     de cardinality. Tout sauf `negatableTuple` est exporté vers le package parapluie `soundness`, et les
++     packages `construables` et `detectables` fusionnent avec ceux du package parapluie.
 
-@ 0 3 0 19919580af4346d10ce45a071ea73eff
-+     detail
-+         `Svg.LinearGradient(id, stops*)`, où chaque `Svg.Stop` est un décalage dans `[0, 1]` et une
-+         couleur de n'importe quel type `Chromatic`. Les dégradés analysés ont des arrêts
-+         `Color in Srgb`.
+@ 0 2 0 0db892f6eb396c0f00033c11dc73d80b
++       Écrit explicitement plutôt que dérivé, puisque la forme des données de tracé
++       (`A 3.0 4.0 0.0 1 0 …`) abandonne les noms de cas qu'un lecteur compare au code source.
 
-% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+@ 0 4 0 0d17b8f87047b3261df81263bfe107cb
++   detail
++       `Segment(symbol, parameters*)` se rend sous la forme du symbole, d'un
++       espace, et des paramètres séparés par des espaces, un booléen étant écrit
++       `1` ou `0`. Un auxiliaire de bas niveau ; `Stroke` en est la forme typée.
 
-% 0 1 0 19e587a7f1c6d8910b3282c007398da0
-
-@ 0 5 0 1eaf60740f8187c11f2e4370d3ccbc06
-+     detail
-+         `Ellipse(center, xRadius, yRadius, angle, transforms = Nil, style = Unset, id = Unset)`.
-+         L'`angle` est conservé dans la valeur mais n'est pas encore écrit dans l'élément : une
-+         ellipse se rend avec `cx`, `cy`, `rx` et `ry` (ou `r`, en tant que `<circle>`, lorsque
-+         `#circle` est vrai). `Svg.Circle` en crée une avec des rayons égaux et un angle nul, et un
-+         `<circle>` analysé est aussi une `Ellipse`.
-
-% 0 1 0 1e2e637ec21b47330c1f2af10273408f
-
-% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
-
-@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
-+   entry .Circle
-+     info
-+         crée une `Ellipse` aux rayons égaux : un `<circle>`
-+     detail
-+         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` est une `Svg.Ellipse`
-+         dont les deux rayons valent le rayon et dont l'angle est nul. Il n'y a pas de type
-+         `Svg.Circle` : un filtrage sur les figures voit une `Svg.Ellipse` dont `circle` est vrai.
-
-% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
-
-@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
-+         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
-+         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
-+         ```
-+     entry .apply
-+       info
-+           `Svg.Circle(center, radius, transforms, style, id)` : l'ellipse de ce rayon
-
-@ 2 1 0 0c32e1a763f21afd04629fae3e8a2a40
-+   entry .Stop
-+     info
-+         un arrêt de couleur d'un dégradé : un décalage dans `[0, 1]` et une couleur de n'importe
-+         quel type `Chromatic`
-
-% 3 1 0 0fb50b2b20d888c0118a50c255375466
-
-@ 4 4 0 19bbd9448022a1b80713c5fac729762f
-+         `Svg.Stop(offset, color)`, où le décalage est un `0.0 ~ 1.0` de cardinality — un nombre borné,
-+         de sorte qu'un décalage hors de l'intervalle ne compile pas — et la couleur n'importe quel
-+         type doté d'une instance `Chromatic`, comme une valeur `WebColors` ou un `Srgb`. Rendue sous
-+         la forme `stop.in[Xml]`, la couleur est composée de six chiffres hexadécimaux.
-
-% 9 2 0 045e7eadd75ae3ae1ccffc1056edaf06
-
-% 12 1 0 18f8bd9090109d140feca8ada9fc78f8
-
-% 13 1 0 09bcb1300745b5fa0819536bc0b8536c
-
-% 14 1 0 122f571b086ebcb5074032b8a63c5c50
-
-@ 15 6 0 0c9a2fddc56db7731809d59cc7524401
-+     entry .encodable
-+       info
-+           un élément `<stop>` dont la couleur est écrite `#rrggbb`, sous la forme `stop.in[Xml]`
-+       detail
-+           Borné sous la forme `stop <: Stop[color]` plutôt que sur un simple paramètre, de sorte
-+           qu'il est plus spécifique que l'encodeur XML universel de xylophone.
-+     entry #offset
-+       info
-+           l'endroit du dégradé où se trouve l'arrêt, de `0.0` à `1.0`
-+     entry #color
-+       info
-+           la couleur
-+     entry #chromatic
-+       info
-+           l'instance `Chromatic` du type de couleur, capturée à la construction
-
-% 0 1 0 031749472f72ae93052a180a7d46a2c3
-
-% 0 1 0 158513f4f1642e8501fc97d92efc7755
-
-@ 0 2 0 0fca1c8b7891541e1c5e252726916611
-+   entry .Sweep
-+     info
-+         le sens d'un arc : `Clockwise` ou `Counterclockwise`
-+     detail
-+         L'indicateur de balayage de `Stroke.ArcTo` et de `Stroke.Arc` : `Clockwise` correspond à
-+         l'indicateur de balayage `1` de SVG.
+@ 0 3 0 13abbc8f3d3444b01273909abe534bfe
++ entry .detectables   reconnaît un contenu comme du `image/svg+xml` à la façon dont il s'ouvre, sous forme de given à importer par son nom
++   entry .svgDetectable   `"image/svg+xml" is Detectable` : un contenu qui s'ouvre, après les blancs, par `<?xml` ou `<svg`
++       Une déclaration XML peut précéder n'importe quel XML ; une correspondance est donc plausible plutôt que certaine.

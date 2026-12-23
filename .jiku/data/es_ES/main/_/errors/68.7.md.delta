@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 1 0 15fb64c8863bb76c0d4976585a452570
++ # `↯/s.68.7` — El nombre no supera la validación de la regla en tiempo de compilación
+
+@ 0 3 0 0b4babc3071a15b705dcaa43b124752e
++ Lo lanza en tiempo de compilación la macro `parse` de Nomenclature cuando un valor literal no
++ satisface la regla del sistema frente al que se analiza.

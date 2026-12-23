@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0ac262d2cf8a9ee61572a99ce61c47db
++ Zgłaszany w czasie kompilacji przez makro `simd` z Phalanx, gdy to, co daje lambda pętli,
++ nie jest redukcją, krotką redukcji ani pojedynczą tablicą.

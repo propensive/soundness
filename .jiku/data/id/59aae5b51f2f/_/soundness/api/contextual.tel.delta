@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
++   refer contextual.Insertable
++   entry .insertable   `Substitution` untuk setiap tipe `Insertable`, berlabel `"x"`, dalam cakupan implisit
++       Untuk `value` yang `Insertable`, ini memberikan `Substitution[value.Operand, value, "x"]`,
++       yang menyematkan melalui `Insertable#embed`, sehingga interpolator yang meminta substitusi
++       menemukannya untuk setiap tipe yang dapat disisipkan tanpa instans tersendiri.
++   entry #embed   mengonversi nilai yang disubstitusikan menjadi tipe input interpolator
+
+@ 0 1 0 1660a165dea865fb196847847ee5afa9
++ entry .Insertable   typeclass yang menyematkan nilai sebagai `Operand` dari interpolator yang targetnya `Form`
+
+@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
++       `T is Insertable by Operand in Form` menyatakan bahwa sebuah `T` boleh disubstitusikan ke
++       dalam interpolator yang menargetkan `Form`, masuk sebagai `Operand`. Ini adalah bentuk
++       bergaya typeclass dari `Insertion`: satu instans di objek pendamping tipe yang
++       disubstitusikan, dan `Insertion.insertable` menurunkan `Substitution` yang bersesuaian
++       darinya.
+
+% 0 1 0 140cadb1d13167c20ab628acbd5564a3
+
+% 0 1 0 0ef879188d46b86b0a987fea701018dc
+
+@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
++   entry #embed   mengonversi nilai menjadi tipe operan interpolator
++   entry #contramap   penyematan untuk tipe lain, melalui fungsi yang menghasilkan tipe ini
++       `insertable.contramap[Int](count => Tag(count.show))` adalah
++       `Int is Insertable by Text in Slug`, yang menyematkan `Int` dengan terlebih dahulu
++       membuat `Tag` darinya. Hasilnya menangkap baik instans ini maupun fungsi tersebut.

@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1cbb7bacdfa5bd960882054dfd7cd833
++       (`Factoradic(n! - 1)`). It is lazy, but only for a small `n` can it be read to its end.

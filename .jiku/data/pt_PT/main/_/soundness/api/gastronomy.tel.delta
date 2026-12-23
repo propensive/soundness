@@ -1,9 +1,6 @@
 jiku 2 language
 
-@ 0 6 0 1597be2f3d1959d113ff50fa1037c1b4
-+         Sem uma, o erro de compilação diz _this operation uses an algorithm whose status is
-+         "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
-+         process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
-+     refer gastronomy.Permit
-+     refer gastronomy.cryptoPermits
-+     entry .acceptable   `Permit.Processing[Concession.Acceptable]`, sempre em âmbito
+@ 0 3 0 0ec8cbe137076a3805f07ef46290c0ff
++     Tudo, exceto `HashWeakness`, é exportado para o guarda-chuva `soundness`, e os pacotes de escolhas
++     `providers` e `cryptoPermits` fundem-se com os do próprio guarda-chuva, de modo que o utilizador
++     escreve `import soundness.*` e depois importa por nome um fornecedor e quaisquer autorizações.

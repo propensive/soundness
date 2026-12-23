@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 1340449fa66a576a19d3e41aa5896ed6
++         Błąd `↯/s.125.1`: _the ACP operation failed because `reason`_, numerowany według
++         przyczyny (od 125.1.1 dla `Parse` do 125.1.7 dla `Incompatible`). Każdy `Reason` niesie
++         przesyłowy kod JSON-RPC, który przypisuje mu protokół: `Parse` −32700,
++         `InvalidRequest` −32600, `MethodNotFound` −32601, `InvalidParams` −32602, `Internal`
++         −32603 i `AuthRequired` −32000; `Incompatible` jest własnym kodem tej biblioteki,
++         zgłaszanym przez `Acp.connect`, gdy agent odpowie na `initialize` inną wersją
++         protokołu.

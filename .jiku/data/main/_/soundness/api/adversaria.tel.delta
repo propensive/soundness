@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 1 0 0d12f61c13f3f4761e8e23d0695090a5
++ info   static annotations read back as typeclass instances, and fields reached by name, all resolved at compiletime
+
+@ 0 1 0 1d8ded5faa9019811023a6582a92dfb1
++     `adversaria.examples` component holds test fixtures and is not published. Nearly everything is
+
+@ 1 0 0 1b9564d1009fe5b10b0dd07c56156272
++     `annotatedFields` and `typeAnnotation` are not exported, and are imported from `adversaria`.
+
+@ 0 1 0 1e1799ac08b96c28149886aa720081d5
++       `modify(entity, name)(lambda)`: `fields.modify(letters, t"gamma")(_*10)`. `Unset` in
+
+@ 4 0 0 184cbbe896d3106511d56226c1dfcce9
++     import adversaria.annotatedFields
+
+@ 4 0 0 16a51f7ea9e114610e4ed5fb0262cc81
++     import adversaria.typeAnnotation

@@ -403,7 +403,7 @@ Out.println(peaks.inspect)
 ```
 
 Where there is no neighbor, because it would be before the first element of the loop or
-after its last, the neighbor is nought. So the first of the `steps` is the first reading
+after its last, the neighbor is zero. So the first of the `steps` is the first reading
 itself. The distance is evaluated once, before the loop, and is the same for every element.
 
 Only an element of a collection has neighbors, so `x.earlier(1) + 1` is written, and not
@@ -414,7 +414,7 @@ element that was there: the results go into another collection.
 ### Bits and tables
 
 The bits of each element of a lane of whole numbers are moved by `<<`, `>>` and `>>>`, as an
-`Int`'s are: up; down, keeping the sign; and down, filling with noughts. `rotateLeft` and
+`Int`'s are: up; down, keeping the sign; and down, filling with zeros. `rotateLeft` and
 `rotateRight` move them round, the bits moved out at one end coming back in at the other, as
 the mixing steps of hashes need. The number of places is written in the loop, and is less
 than the width of an element; a byte or a short is rotated within its own width.
@@ -438,7 +438,7 @@ Out.println(uppers.ascii)
 Out.println(lowers.ascii)
 ```
 
-A table with fewer than sixteen entries is nought beyond its end, and only a lane of bytes is
+A table with fewer than sixteen entries is zero beyond its end, and only a lane of bytes is
 looked up. The table is the same for every element.
 
 `lookup(table, bits)` looks up in a larger table, of `2^bits` entries, numbered by the low
@@ -779,7 +779,7 @@ equality, and can be stored, filtered, swept and searched; it has no arithmetic,
 total, least or greatest, and no conversion to a number, and a loop which asks for one does
 not compile.
 
-Arrays of every primitive type are both. Cursors and streams of bytes are `Vectorizable`
+Arrays of primitives are `Vectorizable` and `Updatable`. Cursors and streams of bytes are `Vectorizable`
 alone: what has been read from one is gone, so there is nothing to store into, and a loop
 which tries does not compile. The second instance is asked for only where a loop stores, so a
 type which can only ever be read needs just the first.

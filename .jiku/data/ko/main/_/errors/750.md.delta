@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0f1cd516c3ca1b431d6c99d455a58ade
++ CoDL과 그 이진 형식인 BCoDL을 구현하던 `cellulose` 모듈은 제거되었습니다. 그 역할은
++ [TEL](../soundness/modules/tel.md)이 맡으며, TEL의 이진 인코딩은 BinTEL입니다.

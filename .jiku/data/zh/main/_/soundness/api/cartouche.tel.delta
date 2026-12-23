@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 0000d6ff249225cb1f88c7d9a3fe3342
++ entry .avoid   在 `arrange` 代码体内声明任何标注都不得覆盖的障碍物
++     接受任意数量的 `Obstacle`（条形或图例用 `Obstacle.Box`，绘制折线的每一段用 `Obstacle.Line`，标记点用 `Obstacle.Disc`），并把它们加入编排。
++     需要 `arrange` 提供的 `Arranger.Pass`；只有第一次运行的调用才算数。

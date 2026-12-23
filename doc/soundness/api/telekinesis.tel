@@ -79,8 +79,8 @@ detail
     events), and a `Tactic[Connect.Error]` and `Tactic[Http.Error]` or a strategy such as
     `strategies.throwUnsafely`.
 
-    Everything is exported to the `soundness` umbrella, where the choice packages merge with
-    the umbrella's own.
+    Everything but `FlowWindow` and `WasiHttpServer` is exported to the `soundness` umbrella,
+    where the choice packages merge with the umbrella's own.
 
 refer telekinesis.Http
 refer telekinesis.fetch
@@ -166,7 +166,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
         ```scala
         import soundness.*
 
-        val method: Http.Method = t"post".decode[Http.Method]
+        val method: Http.Method = t"post".as[Http.Method]
         method.show        // t"POST"
         method.payload     // true
         valueOf[Http.Post.Payload]
@@ -358,7 +358,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
     entry .Error   raised when a request cannot be parsed
       detail
           Error `↯/s.103.2`: _could not parse HTTP request because `reason`_, raised by `.parse` and
-          `.parseHead`. The reasons, numbered `367.1` to `367.5`, are tabulated under `Reason`.
+          `.parseHead`. The reasons, numbered `↯/s.103.2.1` to `↯/s.103.2.5`, are listed under `Reason`.
       entry .Reason   why the request could not be parsed
           ```tabular
           column  Case
@@ -554,9 +554,9 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
     entry .Error   raised when a response cannot be parsed
       detail
           Error `↯/s.103.1`: _could not parse HTTP response because `reason`_, raised by `.parse` and
-          `.parseHead`. The reasons are `Expectation(expected, found)` (366.1, _`found` was
+          `.parseHead`. The reasons are `Expectation(expected, found)` (`↯/s.103.1.1`, _`found` was
           found when `expected` was expected_: the bytes did not begin `HTTP/`, or a line
-          did not end in CRLF) and `Status(value)` (366.2, _the HTTP status code `value` was
+          did not end in CRLF) and `Status(value)` (`↯/s.103.1.2`, _the HTTP status code `value` was
           invalid_). The socket-backed clients translate it into
           `Connect.Error(Connect.Error.Reason.Unknown)`.
       entry .Reason   why the response could not be parsed: `Expectation(expected, found)` or `Status(value)`
@@ -818,7 +818,7 @@ entry .Connect   the namespace of `Connect.Error`: a server which could not be r
     detail
         Error `↯/s.103.5`: _the TCP connection failed because `reason`_, raised by every
         `Http.Backend` and `Http.Client`, so a `fetch` or `submit` needs a
-        `Tactic[Connect.Error]` in scope. The reasons, numbered `999.1` to `999.5`, are
+        `Tactic[Connect.Error]` in scope. The reasons, numbered `↯/s.103.5.1` to `↯/s.103.5.5`, are
         tabulated under `Reason`. A TLS failure is distinguished from a network one, and its own
         `Connect.Error.Reason.Ssl.Reason` says at which stage it failed; an expired
         certificate, one for the wrong host, a revoked one or a broken cipher suite are each
@@ -1684,7 +1684,7 @@ entry .udsFetchable   a `Uds.Endpoint` is fetchable: HTTP/1.1 straight over a Un
     ```
 
 entry .udsHttpClient   the `Http.Client onto Uds`: one request, one response, over the socket
-    In `telekinesis.jvm`. Serialises the request with `requestTransmissible`, parses the
+    In `telekinesis.jvm`. Serializes the request with `requestTransmissible`, parses the
     reply with `Http.Response.parse`, and does not follow redirects. Needs a
     `Tactic[Truncation.Error]` and a `Tactic[Connect.Error]`: a `Socket.Error` is mapped
     onto `Connect.Error` by reason, and a malformed response is
@@ -1786,7 +1786,7 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
             val block: Data = Hpack().encode(entries)
             val frame = Http2.Frame.Headers(1, block, endStream = true, endHeaders = true)
       frame
-        label Serialised: a nine-byte frame header, then the block
+        label Serialized: a nine-byte frame header, then the block
         code
             import soundness.*
             import strategies.throwUnsafely
@@ -2194,7 +2194,7 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
         ```
 
         A program speaking the protocol by hand sends `frame.serialize` on a `Duplex` and reads
-        with a `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
+        with an `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
     refer telekinesis.Http2.FrameReader
     refer telekinesis.Http2.FrameType
     refer telekinesis.Http2.Flags
@@ -2210,7 +2210,7 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
     entry #serialize   the frame as bytes, header included
         The nine-byte header — the payload length, the type's id, the flags the fields imply
         (`END_STREAM`, `END_HEADERS`, `ACK`) and the stream id — followed by the payload.
-        Serialising an `Ignored` frame is a panic: it exists only to be discarded.
+        Serializing an `Ignored` frame is a panic: it exists only to be discarded.
   entry .FrameType   the frame types the engine models, each with its wire id
     detail
         An enum of the eight types the engine decodes and sends: `Data` (`0x0`), `Headers`
@@ -2369,8 +2369,8 @@ entry .Hpack   an HPACK codec: compresses and decompresses HTTP/2 header blocks 
       Hpack().decode(block).map(_.name)   // List(t":method", t":path")
       ```
 
-      The codec is a stateful, exclusive capability: `Hpack()` returns `Hpack^`, and `#encode`
-      and `#decode` are update methods. Hold it in a local or pass it as a parameter typed
+      The codec is a stateful, exclusive capability: `Hpack()` returns `Hpack^`, and `#decode`
+      is an update method. Hold it in a local or pass it as a parameter typed
       `Hpack^`, and do not call it from a closure or a local `def` which captures it — a
       captured reference is read-only, and the call is rejected — which is also why a codec
       belongs to exactly one reader or writer daemon.
@@ -2418,10 +2418,10 @@ entry .Hpack   an HPACK codec: compresses and decompresses HTTP/2 header blocks 
       ##
       ```
 
-      The encoder is deliberately simple: every field goes out as a literal with incremental
-      indexing, with its name and value each Huffman-coded or raw, whichever is shorter. That
-      is correct and interoperable with any decoder, and keeps the two tables in step, but does
-      not yet use the static table's name matches, so a block is larger than a tuned encoder
+      The encoder is deliberately simple, and keeps no state: a field the static table holds
+      whole goes out as its one-byte index, and any other as a literal without indexing, its
+      name an index where the static table has it and in lower case where not. Strings are not
+      Huffman-coded and the dynamic table is never used, so a block is larger than a tuned encoder
       would make it. Pseudo-headers must be ordered ahead of regular fields by the caller, as
       `PseudoHeaders` arranges.
   refer telekinesis.Hpack.Entry
@@ -2481,17 +2481,17 @@ entry .Hpack   an HPACK codec: compresses and decompresses HTTP/2 header blocks 
       `BadInteger` for an integer of more than 28 bits, `BadHuffman` for an invalid Huffman
       string and `Truncated` for a block cut short. An update method: the codec must be held
       exclusively.
-  entry #encode   encodes fields as a header block, each a literal with incremental indexing
-      The inverse of `#decode`: every field is written as a literal with incremental indexing,
-      its name and value each Huffman-coded where that is shorter and raw otherwise, and added to
-      the dynamic table so that the decoder's table stays in step. Fields are written in the
-      order given, so pseudo-headers must come first. An update method: the codec must be held
-      exclusively.
+  entry #encode   encodes fields as a header block, each a static index or a literal without indexing
+      The inverse of `#decode`: a field the static table holds whole is written as its index,
+      and any other as a literal without indexing, its strings raw, so no dynamic table is
+      used or changed, the codec's or the decoder's. Fields are written in the
+      order given, so pseudo-headers must come first. It reads no state, so it is not an update
+      method.
 
   entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
     detail
         The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
-        symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
+        symbol. `Hpack` decodes with it the strings a peer has coded, and codes none of its own;
         a program needs it directly only to speak HPACK by hand.
 
         ```scala
@@ -2510,7 +2510,7 @@ entry .Hpack   an HPACK codec: compresses and decompresses HTTP/2 header blocks 
         Walks the bits against the code table, accepting and discarding the trailing padding.
         Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
         bits matching no symbol, or for padding which is eight bits or more or not all ones. The
-        decoder is a linear scan of the table per bit, so it is correct rather than fast.
+        decoder is a state machine which takes its input half a byte at a time.
 
 entry .PseudoHeaders   translates between `Http.Request`/`Http.Response` and HTTP/2 header blocks, in both directions
   detail

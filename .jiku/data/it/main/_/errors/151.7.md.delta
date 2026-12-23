@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1cd73209c522651e0396b9575eac9689
++ Sollevato in fase di compilazione dalla macro `simd` di Phalanx quando un ciclo su un cursore o uno stream
++ ha bisogno che i suoi elementi siano tutti presenti.

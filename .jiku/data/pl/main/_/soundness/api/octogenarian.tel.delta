@@ -1,68 +1,206 @@
 jiku 2 language
 
-@ 0 61 0 06e2c0067dcb07f50c0c6f9b858cc4a7
-+       entry .diff   pliki robocze względem indeksu, jako `Stale[List[Delta]]`
-+       entry .diffStaged   indeks względem HEAD, jako `Stale[List[Delta]]`
-+       entry .diffAgainst   pliki robocze względem rewizji, jako `Stale[List[Delta]]`
-+       entry .diffBetween   drzewa dwóch commitów względem siebie, jako zwykła `List[Delta]`
-+           Kluczowane skrótami, więc nie `Stale`.
-+       entry .tracked   każda ścieżka śledzona przez indeks, na płaszczyźnie uchwytu, jako lista `Stale`
-+       entry .conflicts   każda ścieżka w konflikcie, na płaszczyźnie uchwytu, jako lista `Stale`
-+       entry .currentBranch   wyewidencjonowana gałąź lub `Unset`, gdy HEAD jest odłączony, jako `Stale`
-+       entry .stashes   wpisy stasha, od najnowszego, jako `Stale[List[Git.Stash.Entry]]`
-+       entry .add   przygotowuje ścieżki do commitu
-+           Przyjmuje dowolną liczbę `Path on worktree.Plane`, tworzonych jako `worktree / "name"`.
-+       entry .addAll   przygotowuje każdą zmianę, jak `git add --all`
-+       entry .rm   usuwa ścieżki z indeksu i, chyba że `cached`, z drzewa roboczego
-+           `rm(paths*)(cached, force)`: `force` usuwa ścieżkę z lokalnymi zmianami.
-+       entry .mv   zmienia nazwę ścieżki w indeksie i drzewie roboczym
-+       entry .unstage   usuwa ścieżki z indeksu, pozostawiając pliki robocze bez zmian
-+       entry .restore   przywraca ścieżki w drzewie roboczym (lub, przy `staged`, w indeksie) z rewizji
-+           `restore(paths*)(source, staged)`: z indeksu, chyba że podano `source`.
-+       entry .clean   usuwa pliki nieśledzone, a na żądanie katalogi lub pliki ignorowane, zwracając usunięte ścieżki
-+       entry .commit   commituje indeks, warunkowo względem odczytu HEAD, zwracając skrót nowego commitu
-+           `commit(message, head, author, signer, allowEmpty)`: drzewo jest zapisywane, obiekt
-+           commitu składany tutaj – ze skonfigurowaną tożsamością jako commitującym (ze
-+           zgłoszeniem `NoSuchConfig`, jeśli `user.name` lub `user.email` nie są ustawione) i
-+           także jako autorem, chyba że podano `author` – podpisywany przez `Git.Signer`, jeśli
-+           go podano, zapisywany, a HEAD przesuwany przez compare-and-swap. Drzewo niezmienione
-+           względem rodzica zgłasza `NothingToCommit`, chyba że `allowEmpty`. Obiekt jest
-+           składany, a nie tworzony przez `git commit`, więc podpisywanie nigdy nie opuszcza
-+           procesu, a ten sam kod obsługuje oba backendy; hooki nie są uruchamiane, a
-+           `commit.gpgsign` nie jest sprawdzane.
-+       entry .amend   przepisuje commit końcowy z nowym komunikatem lub podpisem, zachowując jego rodziców i autora
-+           `amend(message, head, signer)`: drzewem jest indeks w obecnym stanie. Zgłasza
-+           `NoSuchRef(HEAD)` na nienarodzonej gałęzi.
-+       entry .reset   przesuwa HEAD na rewizję zgodnie z `Git.Reset.Mode`, warunkowo względem odczytu HEAD
-+           `Soft` przesuwa tylko HEAD; `Mixed` resetuje także indeks; `Hard` resetuje również
-+           pliki robocze; `Merge` i `Keep` to bezpieczniejsze warianty gita. Zwraca commit, na
-+           który przesunięto; zgłasza `NoSuchRef`, jeśli rewizja się nie rozwiązuje.
-+       entry .checkout   wyewidencjonowuje rewizję, odłączając HEAD, warunkowo względem odczytu HEAD; zwraca nowy odczyt
-+       entry #switch   przełącza na gałąź, najpierw tworząc ją na HEAD, jeśli `create`, warunkowo względem odczytu HEAD
-+           Zwraca nowy `Stale[Git.Head]`. Zgłasza `Dirty(paths)`, jeśli lokalne zmiany zostałyby
-+           nadpisane, oraz `RefExists`, jeśli `create` wskazuje istniejącą gałąź.
-+       entry .merge   scala rewizję z HEAD, warunkowo względem odczytu HEAD, zgodnie z polityką fast-forward
-+           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto` wykonuje fast-forward,
-+           gdy może, `Only` odmawia wszystkiego innego (`NotFastForward`), `Never` zawsze tworzy
-+           commit scalający. Wynik to `FastForwarded`, `Merged`, `UpToDate` lub
-+           `Stopped(operation)` przy konflikcie.
-+       entry .cherryPick   stosuje commity na HEAD, warunkowo względem odczytu HEAD; z `noCommit` tylko do indeksu
-+       entry .revert   stosuje odwrotność commitów na HEAD, warunkowo względem odczytu HEAD
-+       entry .rebase   przenosi HEAD (rebase) na rewizję, warunkowo względem odczytu HEAD, z opcjami
-+           `rebase(onto, head, upstream, options)`: `upstream` ogranicza odtwarzane commity, tak
-+           jak przyjmuje go `git rebase --onto`. `Stopped(operation)` przy konflikcie niesie
-+           liczbę commitów wykonanych i pozostałych.
-+       entry .pull   pobiera gałąź ze zdalnego repozytorium i scala ją lub wykonuje rebase, warunkowo względem odczytu HEAD
-+           `pull(remote, head, branch, mode, activity)`: bieżąca gałąź, chyba że podano `branch`
-+           (ze zgłoszeniem `Detached`, jeśli HEAD nie jest na żadnej); `Git.Pull.Mode.Merge`,
-+           chyba że `mode` mówi inaczej. Wymaga `Internet`.
-+       entry .continue   kończy trwającą operację, gdy jej konflikty zostaną rozwiązane i dodane
-+           Zgłasza `NoOperationInProgress`, jeśli żadna nie trwa.
-+       entry .skip   pomija bieżący commit trwającej operacji
-+       entry .abandon   porzuca trwającą operację, przywracając HEAD, indeks i pliki robocze do stanu z jej początku
-+           `--abort` gita. Zwraca przywrócony `Stale[Git.Head]`.
-+       entry .quit   opuszcza trwającą operację bez przywracania czegokolwiek, jak `--quit` gita
-+       entry .stash   zapisuje niezatwierdzony stan jako wpis stasha, zwracając jego commit, lub `Unset`, jeśli nic nie było
+@ 0 5 0 18ff445c4c0cef03090358e17d385a7a
++     Repozytorium tworzy się przez `Git.init` i otwiera, na czas trwania bloku, w jednej z dwóch
++     postaci. `Git.Repo` to baza obiektów i jej referencje, które ma repozytorium bare;
++     `Git.Worktree` to wyewidencjonowane drzewo, z indeksem i plikami roboczymi, nad swoim
++     repozytorium. Tryb nazywa uprawnienia, które niesie uchwyt: uchwytu otwartego tylko z `Read`
++     nie można użyć do zapisu, i jest to błąd czasu kompilacji, a nie czasu wykonania.
+
+% 0 1 0 16e6d9baf73974241561e851d7e33b5d
+
+@ 0 7 0 07274c9a6ef07a420e294907371c53af
++     Nic z tego nie kompiluje się dla Scala.js, która nie ma systemu plików. Wszystko oprócz
++     `Commandline`, `Native`, `RefUpdate` i `Channel` (zapisywane jako `octogenarian.Native`) jest
++     eksportowane do modułu zbiorczego `soundness`, a pakiety wyboru
++     `gitBackends`, `gitCommands` i `gitTransports` łączą się z własnymi pakietami modułu
++     zbiorczego; ich givens importuje się po nazwie, ponieważ `import soundness.*` nie importuje
++     givens. Rozszerzenia `target`, `namespace` i `content` typu `NoteRef` też są eksportowane,
++     ale `content` najlepiej importować po nazwie (`import octogenarian.content`), aby wygrywało z
++     ogólnym `read` na ścieżkach.
+
+% 11 1 0 03618b899bb208c308dd263daa76999e
+
+@ 0 6 0 026af5ebd7e075661d5ded2c5ce1e68f
++         Błąd `↯/s.123.1`: _the Git operation could not be completed because `reason`_. Jedyny
++         błąd, który zgłasza każda operacja na repozytorium, przez `Tactic[Git.Error]` w zasięgu;
++         jego `#reason` to `Git.Error.Reason`, numerowany tak, że pełny kod to `123.1.<n>`, a jego
++         `#detail` to to, co powiedział sam git, gdy backend to ma: przycięte standardowe wyjście
++         błędów procesu `git` w `Commandline` albo własny komunikat awarii systemu plików lub sieci
++         w `Native`.
+
+% 11 1 0 1b1391c0a16bc866187ad4d0f2d497c1
+
+@ 0 5 0 121fc25e146bfe611f350cd25c7b6231
++         Najważniejszą przyczyną jest `Moved`: zapis uzależniony od odczytu `Stale` zastał
++         referencję gdzie indziej i nic nie zrobił.
++     entry .Reason   dlaczego operacja się nie powiodła: jeden z trzydziestu pięciu numerowanych przypadków
++         Wyliczenie `Clarification`, więc każdy przypadek niesie swój numer (`123.1.<n>`) i jest
++         przedstawiany przez `.communicable` jako swój komunikat. Przypadki w kolejności numerów:
+
+% 11 1 0 054607c824db731a1bcd467af96f0bb1
+
+% 11 1 0 1ff3c343325e95ab134f15b5ff102126
+
+% 11 1 0 13c98a0440192a2b0ef03959407de7af
+
+% 2 1 0 096806c919d465ac142426660e612714
+
+% 11 1 0 01ad3ae768d4a5a0191b00d8f5b93775
+
+@ 0 12 0 058d3c2bdbab210b077e5a79df22f417
++           `aperture.Openable` stojący za `path.open[Git.Config](mode) { config ?=> … }`: źródłem
++           uchwytu jest `Git.Config.Source.File(path)`. Przy budowaniu wymaga `Git.Backend^` i
++           `Tactic[Git.Error]`, które `.openable` dostarcza z zasięgu.
++       entry #open   otwiera ścieżkę, pożyczając blokowi uchwyt z uprawnieniami trybu
++       entry #Self   otwierany typ ścieżki
++       entry #Form   postać, w której się otwiera: `Git.Config`
++       entry #Operand   typ flagi: żaden
++       entry #Result   co jest pożyczane: `Git.Config.Handle`
++     entry .openable   given, który pozwala każdej `Path on Local` otworzyć się jako `Git.Config`
++         W zasięgu niejawnym; wymaga `Git.Backend^` (z `gitBackends`) i `Tactic[Git.Error]`.
++   entry .Operation   operacja zatrzymana w połowie, czekająca na rozwiązanie konfliktów
+
+% 11 1 0 1e161825228740531d9422b1b7a7b11f
+
+% 4 1 0 059828778771d4d014a5729392c7fbf1
+
+% 11 1 0 02292928c1197a4e0a1f12525aa2120b
+
+@ 0 6 0 027ca7a39a6992d112485d7881849b55
++         Uchwyt to zdolność na wyłączność: nie można go zatrzymać poza blokiem, podobnie jak
++         niczego, co z niego wyprowadzono. Każda operacja to rozszerzenie na uchwycie, strzeżone
++         uprawnieniem – odczyty na `Git.Repo.Handle & Granting[Grant.Read]`, zapisy na `… &
++         Granting[Grant.Write]` – więc zapis na uchwycie otwartym bez `Write` jest błędem czasu
++         kompilacji. `Git.Worktree.Handle` jest `Git.Repo.Handle`, więc wszystko to jest dostępne
++         także na drzewie roboczym.
+
+% 11 1 0 19e8fdab8f62a9a10707ea6a01228e3a
+
+% 11 1 0 1c63ae86dee16cd5086e600b881d4da4
+
+@ 0 68 0 150452f9599c85d014df9c34a736be30
++       entry .revList   skróty osiągalne z rewizji, od najnowszego, opcjonalnie z zatrzymaniem na `until`, jako lista `Stale`
++       entry .reflog   lokalna historia tego, gdzie wskazywała referencja, od najnowszego wpisu, jako `Stale[List[Git.Reflog.Entry]]`
++           Dla `HEAD`, chyba że podano `ref`: zapis, dzięki któremu omyłkowy reset da się
++           odwrócić.
++       entry .mergeBase   najlepszy wspólny przodek dwóch commitów lub `Unset`, jeśli nie mają żadnego
++       entry .isAncestor   czy jeden commit jest osiągalny z drugiego
++       entry .exists   czy obiekt o danym skrócie jest w bazie
++       entry .show   dowolny obiekt według skrótu, jako `Git.Object`; zgłasza `NoSuchObject`, jeśli go nie ma
++       entry .commitAt   commit o danym skrócie, jako `Git.Commit`; zgłasza `NoSuchObject` dla każdego innego obiektu
++           Nazywa się `commitAt`, a nie `commit`, ponieważ `commit` to czasownik zapisu drzewa
++           roboczego, a uchwyt chroniony uprawnieniami nie może przeciążać.
++       entry .treeAt   wpisy drzewa o danym skrócie; zgłasza `NoSuchObject` dla każdego innego obiektu
++       entry .blobAt   zawartość bloba o danym skrócie, jako `Data`; zgłasza `NoSuchObject` dla każdego innego obiektu
++       entry .annotationAt   obiekt tagu z adnotacją o danym skrócie; zgłasza `NoSuchObject` dla każdego innego obiektu
++       entry .verifyCommit   sprawdza podpis commitu za pomocą `Git.Verifier` w zasięgu
++           `Unknown("the commit is not signed")` dla niepodpisanego commitu; w przeciwnym razie
++           `Good(signer)` lub `Bad(detail)`. Wymaga givena `Git.Verifier`, takiego jak
++           `SshKeygen.Verifier(allowedSigners)` lub `Gpg.Verifier()`.
++       entry .verifyTag   sprawdza podpis tagu za pomocą `Git.Verifier` w zasięgu, jako `Stale[Git.Verification]`
++           `Stale`, ponieważ nazwa tagu jest referencją. `Unknown` dla lekkiego tagu lub
++           niepodpisanej adnotacji.
++       entry .config   pożycza blokowi własną konfigurację repozytorium, tylko do odczytu
++           `repo.config { config ?=> config.get[Text](key).value }`. Konfigurację globalną i
++           systemową otwiera się zamiast tego na ich plikach: przy `gitconfig: Path on Local`
++           będącym własnym plikiem użytkownika, `gitconfig.open[Git.Config](Read) { config ?=> …
++           }`.
++       entry .effectiveConfig   pożycza każdy zasięg, który git sprawdziłby dla tego repozytorium, tylko do odczytu
++           Konfiguracja systemowa, globalna, lokalna i drzewa roboczego razem, przy czym wygrywa
++           ostatnie ustawienie, tak jak czyta je git. Nie można jej zapisywać.
++       entry .note   notatka dołączona do commitu w referencji notatek, jako `Stale[Optional[Text]]`
++           W `Git.Refs.defaultNotes` (`refs/notes/commits`), chyba że podano `ref`; `Unset` tam,
++           gdzie nie ma notatki.
++       entry .notes   każda notatka w referencji notatek, jako mapa `Stale` z commitu z adnotacją do bloba notatki
++       entry .remotes   każde zdalne repozytorium, odczytane z konfiguracji repozytorium, jako `Stale[List[Remote]]`
++       entry .remote   jedno zdalne repozytorium według nazwy, jako `Stale[Optional[Remote]]`
++       entry .remoteRefs   każda referencja, którą ogłasza zdalne repozytorium, wraz ze skrótem, jako mapa `Stale`
++           Wymaga `Internet`. Te odczyty niesie `Git.Push.Force.Lease`.
++       entry .upstream   zdalne repozytorium i gałąź, które śledzi gałąź, jeśli to skonfigurowano, jako para `Stale`
++       entry .worktrees   każde połączone drzewo robocze, jako `Stale[List[Git.Worktree.Entry]]`
++           Każdy wpis to odczyt, który przyjmują zapisy drzew roboczych (`.removeWorktree`,
++           `.lockWorktree`, `.unlockWorktree`, `.moveWorktree`).
++       entry .operation   trwające scalanie, rebase, cherry-pick, revert lub bisekcja, jeśli takie jest, jako `Stale`
++       entry .updateRef   przesuwa lub usuwa referencję, warunkowo względem jej odczytu `Stale`
++           `updateRef(ref, to, from, message)`: ustawia `ref` na `to` (lub ją usuwa, dla `Unset`),
++           jeśli wciąż przechowuje `from.value`, a w przeciwnym razie zgłasza `Moved`; `message`
++           to wiersz reflogu. Wymaga `Grant.Write`.
++       entry .forceRef   przesuwa lub usuwa referencję bezwarunkowo, nadpisując to, co przechowuje
++       entry .updateSymbolicRef   kieruje referencję symboliczną, taką jak `HEAD`, na `Git.Ref`
++       entry .writeObject   zapisuje surową zawartość jako obiekt danego rodzaju, zwracając jego skrót
++       entry .makeBranch   tworzy gałąź na commicie, bez jej wyewidencjonowania; zgłasza `Moved`, jeśli istnieje
++           Utworzenie jest uzależnione od braku gałęzi, więc nie przyjmuje się odczytu. Aby
++           utworzyć i wyewidencjonować w jednym kroku, używa się `switch(branch, head, create =
++           true)` na drzewie roboczym.
++       entry .deleteBranch   usuwa gałąź, warunkowo względem odczytu jej końcówki; odmawia usunięcia niescalonej, chyba że wymuszono
++           Zgłasza `Unmerged(branch, tip)`, jeśli końcówka nie jest przodkiem HEAD, a `force` ma
++           wartość false, oraz `Moved`, jeśli gałąź nie przechowuje już `at.value`.
++       entry .renameBranch   zmienia nazwę gałęzi, warunkowo względem odczytu jej końcówki; HEAD podąża za nią, jeśli był do niej dołączony
++       entry .makeTag   tworzy lekki tag na commicie; zgłasza `Moved`, jeśli istnieje
++       entry .annotatedTag   zapisuje obiekt tagu z adnotacją z komunikatem, opcjonalnie podpisany, i zwraca jego skrót
++           `annotatedTag(tag, at, message, tagger, signer)`: tagującym jest skonfigurowana
++           tożsamość, chyba że go podano, ze znacznikiem czasu z bieżącej chwili; `Git.Signer`
++           dołącza podpis w opakowaniu ASCII, który akceptuje `git tag -v`. Referencja tagu jest
++           tworzona warunkowo, pod warunkiem jej braku.
++       entry .deleteTag   usuwa tag, warunkowo względem odczytu jego obiektu (z adnotacją lub nie, tak jak podaje go `tags()`)
++       entry .configure   pożycza blokowi własną konfigurację repozytorium, do odczytu i zapisu
++           `repo.configure { config ?=> config.set(key, value) }`. Wymaga `Grant.Write`.
++       entry .addNote   dołącza notatkę do commitu, warunkowo względem odczytu referencji notatek; zwraca commit notatek
++           `addNote(target, body, from, ref, force)`: `from` to `repo.ref(ref)`, odczyt
++           referencji notatek (`Git.Refs.defaultNotes`, chyba że podano `ref`). Zgłasza
++           `NoteExists`, jeśli notatka jest już dołączona, a `force` ma wartość false, oraz
++           `Moved`, jeśli referencja notatek przesunęła się od odczytu `from` – w ten sposób
++           atestacje kompilacji i inne metadane spoza głównego obiegu podróżują wraz z
++           repozytorium, a żaden zapisujący nie nadpisuje drugiego.
+
+% 11 1 0 0062247f14f218b8074e0ef75a72998e
+
+@ 0 15 0 14f6b7f64b54be5016f55b092742b09d
++           `aperture.Openable` stojące za `path.open[Git.Repo](mode, flags) { repo ?=> … }`. Prosi
++           backend o zlokalizowanie repozytorium (zgłaszając `NoRepository`), rejestruje
++           otwarcie, gdy trybem jest `Exclusive`, i pożycza `Git.Repo.Handle` z uprawnieniami
++           trybu. `.openable` buduje je z `Git.Backend^` i `Tactic[Git.Error]` w zasięgu.
++       entry #open   otwiera ścieżkę, pożyczając blokowi uchwyt z uprawnieniami trybu
++       entry #Self   otwierany typ ścieżki
++       entry #Form   postać, w której się otwiera: `Git.Repo`
++       entry #Operand   typ flag: `Git.OpenFlag`
++       entry #Result   co jest pożyczane: `Git.Repo.Handle`
++     entry .openable   given, dzięki któremu każda `Path on Local` otwiera się jako `Git.Repo`
++         W zasięgu niejawnym; wymaga `Git.Backend^` (importowanego z `gitBackends`) i
++         `Tactic[Git.Error]`. Ponieważ ma go każda `Path on Local`, a także `Git.Worktree.openable`,
++         postać jest zawsze nazywana: `open[Git.Repo]` lub `open[Git.Worktree]`.
++   entry .Worktree   postać, w której ścieżka otwiera się jako wyewidencjonowane drzewo: indeks i pliki robocze nad repozytorium
+
+% 4 1 0 057dea2af05b1614173c871180dda9cb
+
+@ 0 7 0 1b136f49b423e5880886e87b5844c48d
++       entry .popStash   stosuje wpis stasha i go usuwa, pod warunkiem, że wpis wciąż jest taki, jak go wypisano
++           Zgłasza `NoSuchStash`, jeśli wpis zniknął lub się zmienił. Z `index = true`
++           przywracany jest także indeks. Konflikt to wynik `Stopped`.
++       entry .applyStash   stosuje wpis stasha bez usuwania go, pod warunkiem, że wpis wciąż jest taki, jak go wypisano
++       entry .dropStash   usuwa wpis stasha, pod warunkiem, że wpis wciąż jest taki, jak go wypisano
++       entry #Under   platforma, na której są ścieżki drzewa roboczego: `Local`
++     entry .Openable   jak ścieżka otwiera się jako `Git.Worktree`: lokalizuje repozytorium i jego drzewo oraz pożycza `Handle`
+
+@ 0 11 0 1a192f8c615fe26505a8a17922095340
++           `aperture.Openable` stojące za `path.open[Git.Worktree](mode, flags) { worktree ?=>
++           … }`. Lokalizuje repozytorium (zgłaszając `NoRepository`), wymaga drzewa roboczego
++           (zgłaszając `NoWorktree`), rejestruje zarówno wspólny katalog, jak i drzewo, gdy
++           trybem jest `Exclusive`, i pożycza `Git.Worktree.Handle` z uprawnieniami trybu.
++       entry #open   otwiera ścieżkę, pożyczając blokowi uchwyt z uprawnieniami trybu
++       entry #Self   otwierany typ ścieżki
++       entry #Form   postać, w której się otwiera: `Git.Worktree`
++       entry #Operand   typ flag: `Git.OpenFlag`
++       entry #Result   co jest pożyczane: `Git.Worktree.Handle`
++     entry .openable   given, dzięki któremu każda `Path on Local` otwiera się jako `Git.Worktree`
++         W zasięgu niejawnym; wymaga `Git.Backend^` (importowanego z `gitBackends`) i
+
+% 11 1 0 0430c0bb2a4123300b61cd5f4b0be6f0
+
+% 4 1 0 1ce191ec1a78d7d917b500d5686b2ad8
+
+% 11 1 0 02da03f7d486e6800b1a99597efe6b5f
 
 @ 2 0 0 17e35377a2a720a41a7273e1ac214aab
 +   entry .Reset   przestrzeń nazw trybów `reset`
@@ -75,3 +213,103 @@ jiku 2 language
 +           `Merge` i `Keep` to warianty gita, które odmawiają porzucenia niezatwierdzonych zmian.
 +           `#flag` to zapis w wierszu poleceń.
 +       entry #flag   flaga, pod którą git zna tryb: `--soft`, `--mixed`, `--hard`, `--merge`, `--keep`
+
+% 11 1 0 02e333e7431319040f7d4efe50bc89c7
+
+% 0 1 0 11286d361550a1a00a17765d9d12fecd
+
+% 0 1 0 14b7b24fe2eb06af04f9e724dc6436df
+
+% 13 1 0 0be7ca94b0ff06ed0a5182d3aba38a78
+
+% 0 1 0 10a6b41b4c6747160e48133142f98a4a
+
+% 2 1 0 1af320045875a5900dfbbbbc6d875385
+
+@ 0 8 0 19a81931751c00ca04fef902dbc58531
++         `Channel`, którym steruje protokół: `#advertise` pobiera `info/refs` i pomija wiersz
++         `# service=…`, który postać HTTP dodaje na początku, a `#exchange` wysyła żądanie do
++         usługi i pożycza blokowi jej odpowiedź w formacie packet-line. Między wymianami nic nie
++         jest przechowywane.
++     entry #advertise   pożycza blokowi ogłoszenie możliwości usługi, jako czytnik packet-line
++     entry #exchange   wysyła żądanie do usługi i pożycza blokowi jej odpowiedź, jako czytnik packet-line
++     entry #close   nie ma czego zamykać: każda wymiana to osobne żądanie
++   entry #accepts   czy URL zaczyna się od `http://` lub `https://`
++   entry #connect   `Peer` nad URL-em, zgłaszający `Git.Error` dla serwera, który odmawia lub jest nieosiągalny
+
+% 0 1 0 05a23087b0eea664107e128515d0eb0b
+
+% 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+@ 0 3 0 0658e576049c77a01ffb9e52ea1f332c
++         `Channel`, którym steruje protokół. Serwer rozpoczyna każde połączenie od ogłoszenia,
++         które `#advertise` pożycza swojemu blokowi, a które `#exchange` pomija przy odczycie,
++         zanim pożyczy odpowiedź na zapisane żądanie. Niepowodzenie uruchomienia `ssh` lub urwana
++         odpowiedź to
+
+@ 0 5 0 14ac7936d4ea2d8705d03f93fe041438
++     entry #advertise   uruchamia usługę i pożycza blokowi jej ogłoszenie, jako czytnik packet-line
++     entry #exchange   uruchamia usługę, zapisuje do niej żądanie i pożycza blokowi jej odpowiedź, za ogłoszeniem
++     entry #close   nie ma czego zamykać: każda wymiana to osobny proces
++   entry #accepts   czy URL jest adresem SSH, w którejkolwiek postaci
++   entry #connect   `Peer` nad adresem, zgłaszający `Git.Error(Unsupported)` dla URL-a, który nim nie jest
+
+% 0 3 0 08adfb895957202d07b897a79a55caa0
+
+% 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
+
+% 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 8 0 048a167e84016e5607ba6e4d8cf03e35
++         `Channel`, którym steruje protokół. Każda wymiana ma własny kanał SSH, zamykany, gdy
++         powraca blok, któremu pożycza on odpowiedź; samo połączenie
++         pozostaje otwarte aż do `#close`.
++     entry #advertise   otwiera kanał dla usługi i pożycza blokowi jej ogłoszenie, jako czytnik wierszy pakietowych
++     entry #exchange   otwiera kanał dla usługi, zapisuje żądanie i pożycza blokowi odpowiedź, za ogłoszeniem
++     entry #close   zamyka sesję i gniazdo
++   entry #accepts   czy URL jest adresem SSH, w którejkolwiek postaci
++   entry #connect   łączy się, uwierzytelnia i zwraca `Peer`; przy niepowodzeniu zgłasza `Git.Error(Unreachable)`
+
+@ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
++   entry .searchpathGitCommand   `git` znaleziony w ścieżce wyszukiwania przez `which git`
++       Rozwiązywany przy pierwszym użyciu givena, w `WorkingDirectory` i `Environment` w zasięgu, i
++       logowany jako `Commandline.Event`. Wymaga w zasięgu `Tactic[Exec.Error]`, `Tactic[Path.Error]`
++       i `Tactic[Io.Error]` – co obejmuje `strategies.throwUnsafely` – oraz `Path on Local` dającego
++       się utworzyć z tekstu.
+
+% 10 1 0 049a441a777a2e591f0e91501cdffb0c
+
+% 10 1 0 02bf00dcdaaffccd1a2b0c7f8a4eb8c7
+
+% 0 1 0 13f668afcc2b87ce15126cdefde35ef0
+
+% 0 1 0 13a16bb9eb1ea00c08209642aaf03fcf
+
+% 0 1 0 0b5164410df18995095adaf02340c28f
+
+@ 0 3 0 182098ae20f3af3909af5210cfd52906
++       `Native` jest dostępny na JVM (`native-jvm`, nad backendem `java.nio.file` biblioteki
++       galilei) i na Scala Native (`native-native`, nad systemem plików javalib). Nie jest
++       eksportowany do modułu zbiorczego `soundness`: pisze się `octogenarian.Native`.
++       `Transport`, `Peer` i `SshAddress` są eksportowane.
+
+% 0 1 0 1e0283fe73b8780019b58356a4977917
+
+@ 0 9 0 145f8d4e99304ac7119a9c561769cab0
++       Spoina między `Transport` a protokołem przesyłowym: kanał dostarcza otwierające
++       ogłoszenie serwera dla usługi oraz sposób wysłania jednego żądania i odczytania tego,
++       co wraca, w ramkowaniu pkt-line, a zbudowany nad nim klient protokołu robi resztę.
++       Każdy z trzech dostarczanych transportów definiuje własny kanał –
++       `SmartHttp.Channel` nad żądaniami HTTP z nagłówkiem `Git-Protocol: version=2`,
++       `SshCommand.Channel` nad jednym procesem `ssh` na wymianę, a `SshNative.Channel` nad
++       jednym połączeniem SSH z kanałem na wymianę – i własny transport również by go
++       definiował. Pożyczane przez niego czytniki to własne czytniki pkt-line biblioteki,
++       które nie są częścią publicznego API, więc `Channel` można obecnie napisać tylko
++       wewnątrz biblioteki.
+
+@ 0 5 0 15880934ca5ff4d6077d913f445cc786
++   entry #advertise   pożycza blokowi otwierające ogłoszenie serwera dla usługi, jako czytnik pkt-line
++       Usługa to `git-upload-pack` lub `git-receive-pack`; klient protokołu odczytuje z niego
++       wiersz wersji i możliwości.
++   entry #exchange   wysyła jedno żądanie do usługi i pożycza blokowi czytnik odpowiedzi
++   entry #close   zwalnia to, co przechowuje kanał: proces, połączenie

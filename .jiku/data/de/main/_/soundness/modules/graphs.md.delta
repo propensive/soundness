@@ -1,26 +1,22 @@
 jiku 2 language
 
-@ 0 12 0 0afe35841ad64a751e29b27a4a8f0409
-+ column  Bearbeitung
-+ column  Gibt zurück
-+ column  Bestätigung
-+ row  `add(a, b)`  einen `Dag` oder löst `Dag.Error` aus  `linearEdit`
-+ row  `remove(a, b)`  einen `Dag`  `linearEdit`
-+ row  `- n`  einen `Dag`  `linearScan`
-+ row  `bypass(n)`  einen `Dag`  `linearScan`
-+ row  `bypassAll(nodes)`  einen `Dag`  `linearScan`
-+ row  `subgraph(nodes)`  einen `Dag`  `linearSize`
-+ row  `+ (a -> b)`  einen `Digraph`  `linearEdit`
-+ row  `++ other`  einen `Digraph`
-+ row  `map(f)`  einen `Digraph`
+@ 0 14 0 0b10afec95346bab153a7c3dd73e1f2b
++ column  Abfrage
++ column  Beantwortet
++ column  Auf einem `Dag`
++ row  `sources`  die Knoten, die von nichts abhängen, wo ein Build beginnt
++ row  `sinks`  die Knoten, von denen nichts abhängt
++ row  `successors(n)`  die Abhängigkeiten von `n`
++ row  `predecessors(n)`  die von `n` Abhängigen  braucht `linearScan`
++ row  `reachable(n)`  `n` und alles, wovon es transitiv abhängt
++ row  `descendants(n)`  der Teilgraph unterhalb von `n`
++ row  `ancestors(n)`  der Teilgraph, der von `n` abhängt  braucht `linearScan`
++ row  `lineage(n)`  Vorfahren und Nachfahren zusammen  braucht `linearScan`
++ row  `linearized`  eine topologische Ordnung
++ row  `invert`  der Graph mit jeder Kante umgekehrt
++ row  `reaches(a, b)`  ob `a` transitiv von `b` abhängt  nur eingefrorene `Topology`
 
-@ 0 3 0 13529cd16b05936e0e93583108681cb8
-+ `add` fügt eine Abhängigkeit hinzu, und `remove` nimmt eine weg. Jede davon kopiert die
-+ Kantentabelle des Graphen, um eine Kante zu ändern, was `linearEdit` bestätigt; ein Graph, der
-+ viele Bearbeitungen erfährt, wird zu einer `Topology` aufgetaut und an Ort und Stelle bearbeitet:
-
-% 2 1 0 13a9c8758fd4fef71d126a8bf74b551c
-
-% 3 1 0 097f69bce6b5258416904a73e75943df
-
-% 4 1 0 05d9d50d5f12caee17ca7f8bae73ac1f
+@ 0 2 0 191c8261610bba6b0dd793ae7b426f68
++ `bypass` lässt einen Knoten fallen und leitet jeden von ihm Abhängigen zu jeder seiner
++ Abhängigkeiten um. Jeder Pfad durch den Knoten bleibt erhalten. `-` lässt den Knoten und seine
++ Kanten fallen, und mit ihnen die Pfade:

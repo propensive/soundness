@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 1 0 1c2315358367c5db196b18bacc02b83e
++     このライブラリは 3 つのソースセットに分かれている：
+
+@ 0 2 0 1e46d4f63e56dd8c03346929d2076c70
++     - `bitumen.media`：`detectables.tarDetectable`。最初のヘッダーの `ustar` マジックによって tar アーカイブをメディアタイプ `application/x-tar` として認識する。
+
+@ 0 6 0 1a5ea12997d431790dd5865c78b439ab
++     `TarEntryWriter` を除くすべてが `soundness` のアンブレラにエクスポートされている。
++     3 つの JVM の given はトップレベルにあり（その対象であるパスの型は別のライブラリが所有している）、名前でエクスポートされているので、`import soundness.*` がそれらを持ち込む。`bitumen.*` だけをインポートするプログラムは、ワイルドカードインポートでは given がインポートされないので、それらの名前を挙げなければならない（`import bitumen.tarPathOpenable`）。
++     `archive[Tar]` のシンボリックリンクのポリシーは galilei のものであり、`filesystemOptions.preserveSymlinks` または `filesystemOptions.dereferenceSymlinks` を名前でインポートして選ぶ。
+
+@ 0 5 0 118431075f268673058819e1ae241339
++         読み取りの API はすべてスコープに `Tactic[Tar.Error]` を必要とする。`strategies.throwUnsafely` はそれを投げ、`safely` や `mitigate` はそれを処理する。
++         回復できる読み取り（不正なチェックサム、未知の種類フラグ、不正な形式の pax レコード）は中断するのではなくエラーを発生させるので、蓄積型の戦術はアーカイブ内のすべての誤りを集める。
++     entry .Reason   アーカイブを読み書きできなかった理由：14 個のケースを持つ列挙型
+
+@ 0 16 0 14b45c7c0e315a981cb416bd99a50b51
++           各ケースは、その番号とメッセージとともに `Tar.Error` のページに挙げてある。
++           `Reason` は `Clarification` なので、エラーのメッセージの末尾として読まれる。
++       entry #number   理由の番号。`1` から `14` で、エラーの副番号になる
++     entry .communicable   各理由をそのメッセージとして描画する
++     entry #reason   アーカイブを読み書きできなかった理由
++   entry .Compression   圧縮層のために予約された空のオブジェクト。圧縮の名前は `Tar.Flag` が挙げる
++       このオブジェクトにはメンバーがない。
++       アーカイブを包む圧縮は、開くときや作るときに `Tar.Flag`（`Gzip`、`Zlib`、`Deflate`）で指定し、`Tarfile#gzip`、`#zlib`、`#deflate` で生成する。
++   entry .Flag   アーカイブを包む圧縮：`Gzip`、`Zlib`、`Deflate`
++       `path.open[Tar](flags*)`、`data.open[Tar](flags*)`、`path.create[Tar](flags*)` のフラグの型である。
++       tar には圧縮層を自己識別するマジックがないので、呼び出し側がそれを指定する（`path.open[Tar](Tar.Flag.Gzip)` は `.tar.gz` を読む）。フラグなしで開いたアーカイブは、素の tar として読まれる。
++       作成時には、フラグがあるとビルダーは完成したアーカイブを圧縮する。それがストリーミングにおいて何を犠牲にするかは `TarBuilder` を参照のこと。
+
+@ 0 1 0 070f3135b5f483e602a65210169c7dce
++ entry .UnixMode   十一個の名前付きビットとしての Unix のパーミッションモード
+
+@ 0 14 0 026e466c01ad10271991c8d6118775e7
++   entry .from   整数のビットから得るモード：`UnixMode.from(493)` は `rwxr-xr-x`
++       十一個の名前付きビットだけが読まれ、スティッキービットとファイルの種類のビットは無視される。
++   entry #setUid   set-user-id ビット、`04000`
++   entry #setGid   set-group-id ビット、`02000`
++   entry #ownerRead   所有者が読める、`0400`。既定で `true`
++   entry #ownerWrite   所有者が書ける、`0200`。既定で `true`
++   entry #ownerExec   所有者が実行できる、`0100`
++   entry #groupRead   グループが読める、`040`。既定で `true`
++   entry #groupWrite   グループが書ける、`020`
++   entry #groupExec   グループが実行できる、`010`
++   entry #otherRead   誰でも読める、`04`。既定で `true`
++   entry #otherWrite   誰でも書ける、`02`
++   entry #otherExec   誰でも実行できる、`01`
++   entry #int   整数としてのモード：そのビットの和

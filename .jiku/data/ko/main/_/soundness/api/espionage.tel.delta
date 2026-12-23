@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 1340449fa66a576a19d3e41aa5896ed6
++         오류 `↯/s.125.1`: _the ACP operation failed because `reason`_. 사유별로 번호가
++         매겨집니다(`Parse`의 125.1.1부터 `Incompatible`의 125.1.7까지). 각 `Reason`은
++         프로토콜이 부여한 JSON-RPC 전송 코드를 지닙니다. `Parse` −32700,
++         `InvalidRequest` −32600, `MethodNotFound` −32601, `InvalidParams` −32602,
++         `Internal` −32603, `AuthRequired` −32000입니다. `Incompatible`은 이 라이브러리
++         고유의 사유로, 에이전트가 `initialize`에 다른 프로토콜 버전으로 응답할 때
++         `Acp.connect`가 발생시킵니다.

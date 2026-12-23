@@ -1,22 +1,49 @@
 jiku 2 language
 
-@ 0 5 0 17fa014cb96813850e114c2f4af9fd2d
-+       que as operações produzem capturam a lambda de quem chama. Todas as instâncias esgotam-no
-+       imediatamente, de modo que nada escapa. Uma `Chain` não tem instância: uma reconstruída de
-+       forma preguiçosa reteria o iterador, e qualquer lambda que ele guarde, o que um `Result` fixo
-+       não consegue exprimir, por isso as operações de transformação de uma chain são membros de
-+       `Chain`. Uma instância própria esgota o iterador num builder, como o que `List.build` fornece:
+@ 0 10 0 04a16397e94f723107f87eac93c59045
++     _Murmuration_ é o vocabulário das coleções do Soundness: as classes de tipos que dizem o que uma
++     coleção *pode fazer* — ser percorrida, ser reconstruída na sua própria forma, ser mapeada, ser
++     invertida, ser convertida noutra forma, ser testada quanto à pertinência — e as operações
++     escritas uma única vez sobre essas classes de tipos, de modo que `map`, `filter`, `bind`, `fold`,
++     `group`, `sweep` e as demais leem-se da mesma forma, seja o recetor uma `List`, um `Set`, um
++     `Map`, uma `Chain`, um `Array` congelado, um `Text` (que é percorrido como os seus caracteres) ou
++     uma coleção Java. Os próprios *tipos* de coleção — `List`, `Sequence`, `Set`, `Map`, `Ledger`, a
++     `Chain` preguiçosa e o `Array[element]^{}` congelado (com `Data` como `Array[Byte]^{}`) — são do
++     próprio proscenium, e não expõem nenhum dos membros da biblioteca padrão; o murmuration fornece
++     as instâncias que dão o vocabulário a cada um deles, e o próprio vocabulário.
 
-@ 0 6 0 123c3858328dab540eead72bcdcb6d49
-+       Estendido pelas instâncias de `List`, `Sequence`, `IndexedSeq`, array congelado, `Ledger`
-+       e (para um `Ledger` ou uma `List`) `Map`, e não por `.set` nem por `.map`. Uma operação
-+       que exige `self is Reshapable.Stable by e to r` fica, com isso, indisponível num recetor
-+       não ordenado, e é assim que `Set(3, 1, 2).sort` deixa de compilar em vez de devolver um
-+       conjunto em nenhuma ordem particular. O nome diz respeito a uma *forma* que mantém a ordem,
-+       e não a um algoritmo de ordenação estável; para este último, veja `SortAlgorithm`.
+@ 0 3 0 14773ce4dd65eae717f0313855623b55
++       proscenium (`import dysasymptotics.linearSize`, `linearAccess`, `unboundedSize`), importado
++       *pelo nome* no ficheiro ou no bloco que aceita o custo. `nil` (vazio) é O(1) em toda a parte e
++       nunca é restrito. Não contorne uma restrição com `.stdlib`: abra-a onde o custo é adequado.
 
-@ 0 1 0 1d06d79f4103381712710fabbbd4933d
-+       são pares continuam a ser um `Map`. Não é `Stable`; uma reconstrução estável a partir de pares recai no `mapToLedger` de `.Fallback`.
+@ 0 8 0 1db0079f66cd570f0ef78164396bd0ce
++     - **A ordenação nomeia o seu algoritmo.** `sort` e `order` (rudiments) precisam de um given
++       `SortAlgorithm` no âmbito, escolhido importando um de `sortingAlgorithms` pelo nome — não há
++       predefinição, e dois imports são uma ambiguidade — e de um `Comparable` para o elemento ou a chave.
++     - **A biblioteca padrão é uma fronteira.** `xs.stdlib` em qualquer coleção opaca dá a sua forma da
++       stdlib (uma cópia de uma `List`, uma visão de qualquer outra), e `List.from(…)`, `Set.from(…)`,
++       … fazem o caminho de volta. Cada travessia desse tipo é fácil de encontrar com grep, e é isso
++       que permite que o resto de um programa fique dentro do vocabulário total. Também existe uma
++       instância de `Traversable` para `java.lang.Iterable`, `java.util.Iterator`, `java.util.Map` e
 
-@ 0 1 0 06632ef2b5b7c76a0743d41032b917db
-+       um laço de `#next` ou num casamento de `#pull`.
+@ 0 4 0 0f5ca253db2a28290f1f937962e85cfb
++     `Optional`: as operações que devolvem um `Optional` (`head`, `last`, `find`, `where`, `reap`)
++     ou recebem um `Ordinal` (`each`, `at`, `indexed`) são definidas no rudiments sobre essas
++     mesmas classes de tipos. Tudo, exceto `subsumes`, é exportado para o guarda-chuva `soundness`,
++     e o rudiments também o reexporta, de modo que `import soundness.*` (ou `import rudiments.*`,
+
+@ 0 2 0 1af4cd2fabec80141b306d4ba20cd33f
++       Uma `List`, uma `Sequence` e uma `Chain` também têm instâncias, como multiconjuntos que mantêm a sua ordem.
++       Nenhum resultado mantém uma marca `& Populated`: uma interseção pode esvaziar um recetor não vazio.
+
+@ 0 1 0 0ffa25e8b92597461a5d812421256306
++   entry .chain   uma `Chain` com outra `Chain`, que é lida por inteiro e, portanto, precisa de ser finita
+
+@ 0 6 0 1c228d0022e8a86f1f37ac955c06317d
++       `Iterator[element]` é a moeda interna da camada de coleções — `Traversable.traverse` produz um, e
++       cada operação consome um — e o tipo honesto de qualquer coisa lida do mundo exterior exatamente
++       uma vez: os quadros de um socket, as linhas de saída de um processo, os pressionamentos de tecla
++       de um terminal, as entradas de um arquivo à medida que cada payload se abre. Ele substitui
++       `scala.Iterator` em todo o Soundness: sob `import soundness.*` (ou `import rudiments.*`), o nome
++       simples `Iterator` é este tipo, e um iterador da stdlib escreve-se `scala.collection.Iterator`.

@@ -1,19 +1,31 @@
 jiku 2 language
 
-@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
-+         Ein `Part` ist, was `Multipart.parse` für jeden Abschnitt des Bodys liefert: die
-+         `#disposition` und die Parameter `#name` und `#filename` aus seinem
-+         `Content-Disposition`-Header, alle seine `#headers` nach Name und sein `#body`, ein
-+         aus der Eingabe geliehener `Stream.Source[Data]`. Ein Teil ist `is Streamable by Data over
-+         Credit` (`.streamable`), daher wird sein Body mit den üblichen Verben gelesen –
-+         `part.read[Data]`, `part.read[Text]` mit einem `Charset` im Geltungsbereich oder
-+         `part.body()` für den Stream selbst.
+@ 0 4 0 0cd8dbd6525b65b301fb7f48a099ca63
++         Fehler `↯/s.81.1`: _the value `value` is not a valid media type; `reason`_. Ausgelöst
++         über eine `Tactic[MediaType.Error]` von `Media.parse` und damit von `as[MediaType]`
++         und von `media"…"` als Kompilierfehler gemeldet. Der `.Reason` sagt, was falsch war,
++         und seine Nummer ist die Unternummer des Fehlers (`↯/s.81.1.1` bis `↯/s.81.1.5`).
 
-@ 0 14 0 05db1547903b180d1925b70d48e80fb8
+@ 0 4 0 04b2302db904e16a09df1164669f15c2
++     Die Registry ist eine Kopie der von IANA veröffentlichten Liste, beim Build in die
++     Bibliothek kompiliert, sodass die Prüfung kein Netzwerk braucht. Der Interpolator nimmt
++     keine `$`-Ersetzungen, da das Literal zur Kompilierzeit geprüft wird; ein erst zur
++     Laufzeit bekannter Medientyp wird mit `as[MediaType]` geparst, das die Registry nicht
++     heranzieht.
+
+@ 0 5 0 13e01a3605b6d8a40969dd8db4abf5b9
++         Fehler `↯/s.81.2`: _multipart data could not be read because `reason`_. Ausgelöst über
++         eine `Tactic[Multipart.Error]` von `Multipart.parse`, sobald es den Fehler erreicht,
++         was, da die Teile lazy gelesen werden, auch beim Erzwingen eines späteren Teils statt
++         beim Aufruf sein kann. Die Nummer des `.Reason` ist die Unternummer des Fehlers (`↯/s.81.2.1`
++         bis `↯/s.81.2.7`).
++     entry .Reason   warum ein Multipart-Body nicht gelesen werden konnte
+
+@ 0 14 0 191f0e4092b2f56d14c1737c8b517221
 +     entry .streamable   `Part is Streamable by Data over Credit`: der Body eines Teils, für `read[Data]` und die anderen Stream-Verben
 +         Im impliziten Geltungsbereich. Es braucht eine `Tactic[Truncation.Error]`, die die
 +         Instanz festhält, für einen Body, dessen Eingabe vor der schließenden Begrenzung endet.
-+     entry #disposition   `Inline`, `Attachment` oder `FormData`, oder `Unset`, wenn der Teil keine `Content-Disposition` hatte
++     entry #disposition   `Inline`, `Attachment` oder `FormData`; ein geparster Teil ohne `Content-Disposition` ist `FormData`
 +     entry #headers   jeder Header des Teils, nach Name, wie geschrieben
 +         Header-Namen werden genau so abgeglichen, wie sie im Body erscheinen, `Content-Type`
 +         und nicht `content-type`.
@@ -24,3 +36,15 @@ jiku 2 language
 +         Ein `Stream.Source[Data]`: `body()` liefert den `Stream[Data] over Credit` ab der Stelle, an
 +         der der vorige Lesevorgang aufgehört hat, und braucht eine `Tactic[Truncation.Error]`.
 +         Er liest sich als leer, sobald der nächste Teil erzwungen wurde.
+
+@ 0 10 0 1dae2bd80a63de000cd11f96caf8f06b
++       Nicht zur direkten Verwendung: Das Objekt existiert, damit das Makro eine stabile Heimat
++       hat, und ist in sich geschlossen gehalten, damit es zur Expansionszeit laufen kann.
++   entry .validateLiteral   prüft Gruppe, Subtypzeichen und Registrierung eines Medientyp-Literals, als Meldung oder `Unset`
++       Die Prüfung zur Kompilierzeit: Die Gruppe muss eine der elf sein, die Segmente des
++       Subtyps dürfen kein verbotenes Zeichen enthalten, und ein Subtyp des Standardbaums muss
++       in der Registry stehen, sonst eine Meldung, die den nächsten registrierten Typ nach
++       Levenshtein-Abstand nennt. Suffixe und Parameter bleiben dem Parser überlassen.
++   entry .mediaInterpolator   das Makro: validiert den einen literalen Teil und setzt den geparsten Medientyp ein
++       Bricht ab bei einem Literal mit Ersetzungen, bei einer Meldung von `validateLiteral`
++       oder bei einem `MediaType.Error` aus dem Parser.

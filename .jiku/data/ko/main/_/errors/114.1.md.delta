@@ -1,0 +1,17 @@
+jiku 2 language
+
+% 0 1 0 02f0f11b9782e918066d3cfb5d145cbf
+
+@ 0 4 0 09fdded82ed3896915139435a7aaa85d
++ Exegesis는 LSP 전송 프로토콜을 구현합니다. 이 오류는 형식이 잘못된 메시지, 서버가 충족할 수
++ 없는 요청, 그리고 핸들러가 발생시키기로 한 모든 결함을 다룹니다. 발생한 `Lsp.Error`는
++ 핸들러의 결과보다 우선하며, 요청에 대해서는 오류 응답이 되고 그 밖의 경우에는
++ `window/logMessage` 알림이 됩니다.
+
+% 0 1 0 0aceb29b1a54e3a60c86e386e5930ebc
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 0982aa9a3bbd92c50b82cc4e07ce3e8e
++ - 소스: `lib/exegesis/src/core/exegesis.Lsp.scala`

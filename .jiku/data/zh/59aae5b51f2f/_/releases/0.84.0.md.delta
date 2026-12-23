@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 066a27d66a118f501e33cbc904a8a98f
+
+@ 0 1 0 163a9d36e27ebdf4005841ee56958220
++ 于 2026年12月19日发布，自 0.83.0 以来共合并 9 个拉取请求。需要更新代码的变更列在[迁移说明](https://github.com/propensive/soundness/blob/main/etc/migration/0.84.0.md)中。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 综合
+
+@ 0 8 0 1d1673bf7ef476640f5a74b3d15a4deb
++ - Soundness 迁移到 Proscala 1.8.0，它的捕获检查在内联之前按书写的样子读取每个签名，因此有些签名表达的内容比以前更多。([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Soundness 使用 Proscala 1.8.1 编译，针对它编译的项目使用同一个编译器。([#2859](https://github.com/propensive/soundness/pull/2859))
++ - 由 Soundness 链接出的 Scala.js 程序小了很多：一个解析并解码 JSON 的程序约为原来的一半大小，如果某个程序触及的标准库内容多于记录在案的，`make sizes` 会失败。([#2850](https://github.com/propensive/soundness/pull/2850))
++ - 宏报告的错误总是以它的 bolt 代码开头，且只写一次，宏把它的错误交给 `halt`，由 `halt` 写出该代码。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - 发布时不带文档；一旦有了基于该版本编译器构建的 Fuel，一个手动运行的工作流会编译文档并把它添加到已发布的版本中。([#2859](https://github.com/propensive/soundness/pull/2859))
++ - 五个构建生成器被移除：它们各自写出的内容或是类路径资源，或是手写的源文件，或由宏在其模块编译时计算得出。([#2859](https://github.com/propensive/soundness/pull/2859))
++ - 文档的翻译在发布时进行：对文档的修改只改动英文，在打标签之前由一个拉取请求把每种语言更新到最新。([#2857](https://github.com/propensive/soundness/pull/2857))
++ - 文档的每一种翻译都已为 0.84.0 更新到最新。([#2860](https://github.com/propensive/soundness/pull/2860))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 核心
+
+@ 0 10 0 12ab2506be0d363a1f065fdd1e05d0dc
++ - `switch` 接受 `match` 的分支，并通过对其常量的完美哈希做一次跳转来到达它们，类型可以用 `Switchable` 实例提供自己的常量，见[集合](../soundness/modules/collections.md)。([#2836](https://github.com/propensive/soundness/pull/2836))
++ - `PerfectHash.dispatch` 对每张表都编译为表跳转，而不只是对接近填满的表。([#2836](https://github.com/propensive/soundness/pull/2836))
++ - 在六七个 `t"…"` 文本之间的 `switch` 是对其被匹配值的哈希的一次跳转，而此前是依次匹配。([#2851](https://github.com/propensive/soundness/pull/2851))
++ - 类型可以用其伴生对象中的 `Solvable` 实例，自行说明为什么找不到它的 given 以及补救办法，Frontier 会把它放在对该[错误](../soundness/modules/errors.md)的解释的开头。([#2851](https://github.com/propensive/soundness/pull/2851))
++ - 时区由 `Tzdb` 根据 IANA 时区数据库计算得出，完全不依赖 `java.time`：`Tzdb.Zone` 可以在代码中写出，`tz"…"` 字面量展开为构造其时区的代码，用于[时间](../soundness/modules/time.md)。([#2851](https://github.com/propensive/soundness/pull/2851))
++ - `Motif` 从自己的表中取得 Unicode 文字，因此可以在 Scala.js 下链接。([#2851](https://github.com/propensive/soundness/pull/2851))
++ - 在[并发](../soundness/modules/concurrency.md)中，`concurrently` 接受结果为 `Optional` 的作业，而此前只要其中任何一个给出 `Unset` 它就会抛出异常。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `In.readLine()` 是标准输入的下一行，不带换行符，在输入结束时则是 `Unset`。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - 在作用域内没有 `Affirmation` 的情况下代入 `t"…"` 的 `Boolean` 会被如实报告，并给出提供它的导入，其他任何无法显示的值则以其声明的类型指名。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Contextual 的 `Embeddable` 更名为 `Insertable`，因此代入 `url"…"` 字面量的值需要一个 `Insertable by Url.Fragment`。([#2859](https://github.com/propensive/soundness/pull/2859))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## 命令行与系统
+
+@ 0 1 0 18f2900608adae63183e099efaa62c30
++ - 在通过[守护进程](../soundness/modules/daemons.md)的启动器运行的应用程序中，`interactive` 块在其主体完成时返回，而此前命令会挂起并忽略每一次按键。([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 数据
+
+@ 0 3 0 0abbeadcc18b3abf031bd99c91764c84
++ - 从文本读取 [TEL](../soundness/modules/tel.md) 不需要代码页，表格化的行按规范所说以字符对齐，而此前是按 UTF-8 字节对齐。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - 计算差别很多的[差异](../soundness/modules/diffing.md)时，重新以线性时间回溯其各行，自 0.83.0 起这一步曾是二次的。([#2836](https://github.com/propensive/soundness/pull/2836))
++ - 分阶段的编解码器派生把不透明类型留给运行时路径处理，因此编译派生它的代码时不再打印虚假的类型错误。([#2835](https://github.com/propensive/soundness/pull/2835))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## 测试
+
+@ 0 1 0 008f9b3bf2bb9bf11232c83655630bca
++ - 分阶段基准测试的输入通过临时文件到达测量用的 JVM，因此它可以是任意大小，`Bench.Error` 给出一次测量无法运行的原因。([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 工具
+
+@ 0 6 0 1c6094c0709c43c40a0533425ffbe29f
++ - `Scalac` 在它自己的类加载器中运行[编译器](../soundness/modules/compiler.md)，因此基于某个 Soundness 版本构建的工具可以编译另一个版本，`Scalac.Loading` given 可以提供另一个编译器的类加载器，或恢复共享的那个。([#2858](https://github.com/propensive/soundness/pull/2858))
++ - [语法高亮](../soundness/modules/syntax-highlighting.md)只在编译器把 `extension`、`as` 和 `using` 这类软关键字读作关键字的地方才突出它们，捕获集中的引用有了新的角色 `Token.Role.Capture`。([#2858](https://github.com/propensive/soundness/pull/2858))
++ - 在[类路径](../soundness/modules/classpath.md)上，`Classloader#transplant` 构造一个类加载器，它在另一个父加载器之下重新定义指定的包。([#2858](https://github.com/propensive/soundness/pull/2858))
++ - `Optional` 值和 `Data` 可以作为 `Pojo` 编码和解码。([#2858](https://github.com/propensive/soundness/pull/2858))
++ - 编译[类路径](../soundness/modules/classpath.md)上的文档可以通过新的 `Embeddable` 类型类嵌入为它所描述的值，例如 `cp"/plays.json".embed[List[Play] in Json]`，适用于 JSON、YAML、XML、TEL 和 DSV。([#2859](https://github.com/propensive/soundness/pull/2859))
++ - [git](../soundness/modules/git.md) 工作树的 `switch` 是 `Git.Worktree.Handle` 的成员，调用方式与以前相同。([#2836](https://github.com/propensive/soundness/pull/2836))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 8 0 1a141b80f0cf3f7e0fd7b95723aef956
++ - `Containerd` 的每个方法和对 `Workload` 的每个操作都引发同一个错误 `Containerd.Error`，它的原因指出是哪一层失败了，用于[容器](../soundness/modules/docker.md)。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [HTTP](../soundness/modules/http-client.md) 会话可以直接获取一个 URL，并向一个 URL 提交载荷，写作 `session.fetch(url)` 和 `session.submit(url, payload)`。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - 在[国际化](../soundness/modules/internationalization.md)中，每一种有两字母代码的语言都已定义，共 184 种，从 `languages` 按名称导入；由其中任意一组语言构成的 `Locale` 都可以解码，对不在其中的代码引发 `Locale.Error`。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `Ipv4.Subnet` 和 `Ipv6.Subnet` 无法在设置了主机位或前缀长度越界的情况下构造，字面量长度在代码编译时检查，用于[网络地址](../soundness/modules/network-addresses.md)。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - [SSH](../soundness/modules/ssh.md) 端点的主机是一个 `Host`，端口是一个 `Tcp.Port`，密钥的类型是新的 `Ssh.KeyType` 枚举。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - 如果 [OpenAPI](../soundness/modules/openapi.md) 的 `call()` 被标注为作用域内没有任何东西能够解释的值类型，错误会指出缺失的 `construables` 导入。([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `Pwa` 以 `Pwa.Strategy` 为它的页面、资源和每条路径设定缓存策略，删除早先版本的缓存，并默认优先从网络获取页面，用于 [DOM](../soundness/modules/dom.md)。([#2851](https://github.com/propensive/soundness/pull/2851))
++ - 外部数组有 `length` 并且可以按索引访问，`List` 和 `Sequence` 可以从 JavaScript 解码，具名的 WebIDL 特殊操作（例如 `localStorage.getItem`）是成员，没有任何东西说明其类型的 `call()` 是编译错误。([#2851](https://github.com/propensive/soundness/pull/2851))

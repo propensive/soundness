@@ -450,7 +450,7 @@ val edition = file.claim[Text]: owner =>
 Out.println(file.read[Text])
 ```
 
-`observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
+`observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends an
 `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
 name now leads to, and says whether there was one:
 

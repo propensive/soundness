@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0b9487bbaa7eb18510efba6fb1001864
++ A task which is cancelled at the `relent()` in the loop never reaches the increment on the
++ next line. It does still wait out the pause first, because `sleep` cannot be interrupted,
++ which is the distinction [Pausing](#pausing) explains. The last `relent()` is the one
++ which makes the task `Cancellable`. The loop's own are the ones which let it stop in time.

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 006178c78e8b14690178748406e24397
++ Jacinta me-resolve JSON pointer menurut RFC 6901. Konstruktornya menerima `reason: Reason`; pesan
++ yang dirender adalah `the JSON reference
++ was not valid because $reason`.

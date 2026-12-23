@@ -1,12 +1,19 @@
 jiku 2 language
 
-@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
-+ Mekanisme ini bekerja melalui sebuah plugin kompiler, dan mengetahui kira-kira cara kerjanya
-+ berguna ketika ia berperilaku tidak semestinya. Plugin itu berjalan setelah penguraian, tetapi
-+ sebelum pemeriksaan tipe. Ketika menemukan blok `demilitarize` dalam kode yang belum bertipe, plugin
-+ memulai kompilasi *terpisah* atas berkas yang sama, pada classpath yang sama, tetapi tanpa plugin
-+ itu, dan mengharapkan kompilasi tersebut gagal. Galat-galat yang berada di dalam blok ditangkap.
-+ Dalam kompilasi utama, galat-galat itu diganti dengan kode yang membangun nilai-nilai `Subcompiler.Diagnostic`
-+ yang bersesuaian. Pemeriksaan tipe kemudian hanya melihat konstruksi-konstruksi itu, dan tidak pernah
-+ melihat kode yang keliru, sehingga build berhasil, asalkan tidak ada yang salah di luar blok
-+ `demilitarize`.
+@ 0 7 0 072995e57ba8f3350961a62c27dd7c6b
++ Perbandingan saja hanya dapat menyatakan *sama* atau *berbeda*. Karena itu, diff mentah antara dua
++ urutan melaporkan elemen yang berubah sebagai penghapusan di samping penyisipan yang tidak
++ berkaitan, dan berhenti di situ. Laporan ini melangkah lebih jauh. Di dalam setiap wilayah
++ perbedaan, laporan menanyakan apakah elemen yang dihapus dan elemen yang ditambahkan *serupa*:
++ pemain dengan peran yang sama tetapi nama yang berbeda, atau rekaman dengan identifier yang
++ sama dan field yang berubah. Jika serupa, keduanya ditampilkan sebagai satu substitusi, yang diurai
++ hingga ke field yang berubah, dan bukan sebagai dua entri tak berkaitan yang harus dipasangkan oleh
++ pembaca.
+
+@ 0 5 0 1a314be4ce4834040d32ed50cab5fbc8
++ Galat pada fase awal kompiler dapat menghentikan
++ fase-fase berikutnya, sehingga galat yang seharusnya berasal dari fase-fase itu tidak tertangkap
++ pada lintasan pertama. Plugin menjalankan kompilasi lagi sebanyak yang diperlukan, dengan
++ menghapus lebih banyak kode yang bermasalah setiap kali, hingga fase-fase berikutnya tercapai.
++ Itulah sebabnya berkas dengan beberapa blok `demilitarize` dikompilasi lebih lambat daripada yang
++ diisyaratkan ukurannya.

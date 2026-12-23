@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 11 0 15595e139e962b0e1117d4e7a21ae88b
++     - **컴파일 타임에**, `externalize`가 애플리케이션의 진입점을 감쌉니다. 그 매크로는
++       빌드 클래스패스에 있는 모든 의존성 JAR을 해시하고, 각각을 Burdock 캐시에 하드
++       링크하며, 해시 목록을 컴파일된 출력에 리소스 META-INF/burdock.deps로 넣습니다.
++     - **빌드 후에**, `soundness.repackage` 진입점(여기의 `repackage` 메서드)이 JAR을
++       제자리에서 다시 씁니다. 힌트로 준 GitHub 저장소의 릴리스 애셋(`GitHub`)이나
++       deps.dev(`DepsDev`)를 통해 공개 URL로 해석되는 각 해시는 `Burdock-Require` 참조가
++       되고, 나머지는 캐시에서 인라인됩니다.
++     - **실행 시에**, 다시 패키징된 JAR이 추가하는 유일한 클래스인 `Bootstrap`이 아직
++       캐시되지 않은 모든 요구 사항을 내려받고, 각각을 해시와 대조하며, 매니페스트
++       순서대로 된 클래스패스에서 애플리케이션을 시작합니다.
+
+@ 0 4 0 02430dde49d660fd14d767dd9e42644d
++       직접 쓰기 위한 것이 아닙니다. Burdock의 컴파일 타임 쪽 절반으로, 컴파일러의 JVM에서
++       실행되므로 JDK만으로 작성되었습니다.
++   entry .ResourcePath   의존성 해시를 담는 리소스: `META-INF/burdock.deps`
++   entry .externalize   매크로: 클래스패스의 JAR을 해시하고 캐시하며, 리소스를 쓰고, 블록을 반환함

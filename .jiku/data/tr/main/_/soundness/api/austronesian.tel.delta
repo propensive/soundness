@@ -1,57 +1,16 @@
 jiku 2 language
 
-@ 0 54 0 1baa3357183c5aed04d737888bad7142
-+         `Pojo <: Object` opak türü ve onun oluşturulmasını, ilkel türler ile koleksiyonlar için
-+         `Encodable` ve `Decodable` örneklerini, `as` çözme
-+         genişletmesini ve `Pojo.Error`'u tutan companion. Product'lar ve sum'lar için türetilmiş örnekler ile
-+         `Checkable` örneği `Pojo2`'den miras alınır.
-+     entry .apply   bir dizeyi, kutulanmış bir ilkel değeri, bir bayt dizisini ya da bir nesne dizisini `Pojo` olarak sarar
-+         `Pojo`'nun izin verdiği JDK türlerinden birinin değerini alır ve onu değiştirmeden bir
-+         `Pojo` olarak döndürür. Bir dizinin öğelerini denetlemez; bunların kendileri de `Pojo` olmalıdır.
-+     entry .text      `Text`'i `String`'i olarak kodlar
-+     entry .string    bir `String`'i kendisi olarak kodlar
-+     entry .int       bir `Int`'i `java.lang.Integer` olarak kodlar
-+     entry .long      bir `Long`'u `java.lang.Long` olarak kodlar
-+     entry .float     bir `Float`'u `java.lang.Float` olarak kodlar
-+     entry .double    bir `Double`'ı `java.lang.Double` olarak kodlar
-+     entry .char      bir `Char`'ı `java.lang.Character` olarak kodlar
-+     entry .boolean   bir `Boolean`'ı `java.lang.Boolean` olarak kodlar
-+     entry .byte      bir `Byte`'ı `java.lang.Byte` olarak kodlar
-+     entry .dataEncodable       `Data`'yı bir yaprak olan `byte[]` olarak kodlar
-+     entry .optionalEncodable   bir `Optional`'ı tek değerinin dizisi ya da boş bir dizi olarak kodlar
-+         `Unset` boş dizidir: bir `Pojo`'nun hiçbir yaprağı yokluğu temsil edemez.
-+     entry .list   kodlanabilir öğelerden oluşan herhangi bir `Iterable` koleksiyonunu bir nesne dizisi olarak kodlar
-+         `collection`'ı standart kütüphanenin `Iterable`'ının bir alt türü olan ve öğeleri
-+         `Encodable in Pojo` olan herhangi bir `collection[element]` için.
-+     entry .listEncodable     kodlanabilir öğelerden oluşan bir Soundness `List`'ini nesne dizisi olarak kodlar
-+     entry .setEncodable      kodlanabilir öğelerden oluşan bir Soundness `Set`'ini nesne dizisi olarak kodlar
-+     entry .seriesEncodable   kodlanabilir öğelerden oluşan bir Soundness `Sequence`'ını nesne dizisi olarak kodlar
-+         Soundness'ın kendi koleksiyonları opaktır ve `Iterable`'a uymaz, bu yüzden her birinin
-+         `.list`'in uygulamasını paylaşan kendi örneği vardır.
-+     entry .text2      `String` tutan bir `Pojo`'dan `Text` çözer
-+     entry .string2    bir `Pojo`'dan `String` çözer
-+     entry .int2       `java.lang.Integer` tutan bir `Pojo`'dan `Int` çözer
-+     entry .long2      `java.lang.Long` tutan bir `Pojo`'dan `Long` çözer
-+     entry .float2     `java.lang.Float` tutan bir `Pojo`'dan `Float` çözer
-+     entry .double2    `java.lang.Double` tutan bir `Pojo`'dan `Double` çözer
-+     entry .char2      `java.lang.Character` tutan bir `Pojo`'dan `Char` çözer
-+     entry .boolean2   `java.lang.Boolean` tutan bir `Pojo`'dan `Boolean` çözer
-+         Bu çözücü, diğer ilkel tür çözücüleri gibi denetlemeden dönüştürür, bu yüzden başka türden bir `Pojo`
-+         `Pojo.Error` ile değil bir `ClassCastException` ile başarısız olur; yalnızca dizilerin şekli
-+         denetlenir.
-+     entry .collection   bir nesne dizisinden, öğe öğe bir `Iterable` koleksiyonu çözer
-+         `Factory`'si olan herhangi bir standart `collection[element]` için; örnek çözülürken
-+         bir `Tactic[Pojo.Error]` gerektirir; dizi olmayan bir `Pojo` `Pojo.Error` bildirir.
-+         Öğenin çözücüsü by-name alınır, bu yüzden bir koleksiyon üzerinden özyinelemeli bir tür, örneğin
-+         `case class Tree(value: Text, children: List[Tree])`, türetilebilir.
-+     entry .listDecodable     bir nesne dizisinden Soundness `List`'i çözer, aksi hâlde `Pojo.Error` bildirir
-+     entry .setDecodable      bir nesne dizisinden Soundness `Set`'i çözer, aksi hâlde `Pojo.Error` bildirir
-+     entry .seriesDecodable   bir nesne dizisinden Soundness `Sequence`'ı çözer, aksi hâlde `Pojo.Error` bildirir
-+         Çözülürken kapsamda bir `Tactic[Pojo.Error]` gerektirir ve öğenin
-+         çözücüsünü `.collection` gibi by-name alır, böylece özyinelemeli bir tür türetilebilir.
-+     entry .dataDecodable       bir `byte[]`'den `Data` çözer, aksi hâlde `Pojo.Error` bildirir
-+     entry .optionalDecodable   tek değerli ya da boş bir diziden bir `Optional` çözer, aksi hâlde `Pojo.Error` bildirir
-+     entry .as   bir `Pojo`'yu çağıranın seçtiği bir türe çözer
-+         `Pojo` üzerinde, `Decodable in Pojo` olan her tür için bir inline genişletme. Bir product ya da
-+         sum çözücüsü uyuşmayan bir şekilde `Pojo.Error` bildirir, bilinmeyen bir varyant etiketi ise
-+         distillate'in `Variant.Error`'unu bildirir; kapsamda bir `Tactic[Pojo.Error]` gerekir.
+@ 0 3 0 09f359833ac22cb61bffe62ff42cee30
++ entry .Pojo   yalnızca JDK türlerinden oluşan bir ağaç olarak bir değer: dizeler, kutulanmış ilkel türler ve nesne dizileri
++     `Pojo`, burada dışa aktarılan `austronesian.internal.Pojo` opak türüdür. `Object`'in bir alt türüdür
++     ve temel türü `Array[Object]`, `Array[Byte]`, `String`,
+
+@ 0 8 0 1de09fca91e70e3e0648e4f04d60c859
++     - `Text` ve `String`, `String`'dir; `Int`, `Long`, `Short`, `Float`, `Double`, `Char`,
++       `Boolean` ve `Byte` ise kutulanmış biçimleridir.
++     - Bir koleksiyon (herhangi bir `Iterable` ya da bir `List`, `Set` veya `Sequence`), öğelerinin kodlamalarından
++       oluşan bir `Array[Object]`'tir.
++     - Bir product (bir case class), alanlarının kodlamalarından bildirim sırasıyla oluşan
++       bir `Array[Object]`'tir.
++     - Bir sum (bir sealed trait ya da enum), varyantın etiketi ile varyantın kendi kodlamasından
++       oluşan iki öğeli bir dizidir: parametresiz bir enum case'i için `Array("Green", Array())`.

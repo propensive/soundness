@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 6 0 14743a12ada48bef0744ce9412505e29
++     A biblioteca é um único conjunto de fontes, `iridescence.core`, que depende dos tipos `Chroma`,
++     `Chromatic` e `Channel` do anticipation e do `Angle` do hypotenuse e do geodesy, e compila para
++     a JVM, o Scala.js e o Scala Native (`Palette#selectDynamic` usa reflexão, que falta ao Native;
++     os papéis nomeados são métodos comuns). Tudo, exceto os traits de `palettes`, é exportado para
++     o guarda-chuva `soundness`, e os pacotes de escolhas `colorimetry`, `luminosity`, `mixing` e
++     `themes` fundem-se com os do próprio guarda-chuva: os seus givens são importados pelo nome, já que
+
+@ 0 4 0 165e6adbb0167d7506c92b80af43094c
++       Precisa de uma instância `Form is Perceptual in Model`, que os objetos companheiros fornecem para os
++       pares listados em `Color`, e, para `Xyz` ou `Cielab` como origem ou destino (exceto de `Xyz` para
++       `Srgb`), de um `Colorimetry` no âmbito. Converter uma cor para o seu próprio modelo é a identidade.
++       O resultado é o tipo concreto do destino, de modo que `to[Hsl].rotate(…)` pode ser encadeado.
+
+@ 0 5 0 10a4722c5f54fd7b1ccb5b1a01a3ba6b
++       A paleta de Ethan Schoonover: oito cores de destaque (`red`, `yellow`, `blue`,
++       `green`, `orange`, `cyan`, `magenta`, `violet`) e oito monótonos de `base03`, o mais
++       escuro, a `base3`, o mais claro. O trait deixa `luminosity`, `background` e
++       `foreground` abstratos; `themes.solarizedTheme` completa-o a partir do `Brightness` no
++       âmbito, com `base3` sobre `base03` para a variante escura e o inverso para a clara.
+
+@ 0 2 0 1057920054c5e1c90abb49fd4c5c995f
++       Precisa de um given de `Brightness` — `luminosity.darkBrightness` ou `luminosity.lightBrightness` —
++       e o seu tipo é `Theme`, de modo que as dezasseis cores nomeadas não são alcançáveis por meio dele.

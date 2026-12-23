@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 0d0655d05bddc77202158ab6daa60dcb
++ Levée à la compilation par la macro `query` de Legerdemain lorsqu'aucune instance contextuelle
++ de `Parametric` n'est disponible pour le type de clé inféré.

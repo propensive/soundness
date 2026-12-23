@@ -1,0 +1,17 @@
+jiku 2 language
+
+% 0 1 0 02f0f11b9782e918066d3cfb5d145cbf
+
+@ 0 4 0 09fdded82ed3896915139435a7aaa85d
++ Exegesis LSP aktarım protokolünü gerçekleştirir. Bu hata bozuk bir iletiyi, sunucunun
++ karşılayamadığı bir isteği ve bir işleyicinin bildirmeyi seçtiği her hatayı kapsar: bildirilen bir `Lsp.Error`
++ işleyicinin sonucunun önüne geçer; bir istek için hata yanıtına, aksi hâlde bir
++ `window/logMessage` bildirimine dönüşür.
+
+% 0 1 0 0aceb29b1a54e3a60c86e386e5930ebc
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 0982aa9a3bbd92c50b82cc4e07ce3e8e
++ - Kaynak: `lib/exegesis/src/core/exegesis.Lsp.scala`

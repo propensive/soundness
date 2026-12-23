@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 22 0 1f48f71ce4875d810743c30e5d4f94c1
++     - **Dichiarare**: `test`, `suite`, `impromptu` e `aspirationally` sono funzioni a livello
++       di package; ciascuna ha bisogno di un `Testable` nell'ambito (quello di una `Suite`, di
++       un blocco `suite`, o di un blocco `impromptu`) e, per asserire, di un `Runner`. Un test
++       può portare un moniker stabile (`n"square"`) e dei tag (`n"slow"`), entrambi letterali
++       `n"…"` controllati a tempo di compilazione rispetto ai piani di denominazione `Probing` e
++       `Tagging`.
++     - **Asserire**: `Test#assert` e `Test#check` sono macro che trovano il `Runner` e le
++       `Inclusion` per il suo tipo di report, eseguono il corpo, e registrano un `Verdict`.
++       `assert` esige un corpo **puro** (che non si chiuda su alcuna capability), ed è ciò che
++       permette a un runner con coda (`--workers=<n>`) di eseguirlo su un thread worker; `check`
++       accetta qualsiasi corpo, lo esegue sul posto e ne restituisce il valore. Nessuno dei due
++       risolve nulla su come verrebbe mostrato un fallimento: un'asserzione fallita viene
++       diagnosticata dopo, e solo se l'host l'ha chiesto (`--diagnose=…`; vedi `Diagnosis`).
++     - **Distribuire**: `Test.Id#over` esegue un test una volta per ogni valore di un `Axis` (o
++       per ogni combinazione di due), registrando ciascun verdetto a quella coordinata di un
++       unico test con nome.
++     - **Eseguire**: un `Runner` si costruisce da una `Selection` (analizzata dai termini della
++       riga di comando: hash, moniker, glob, `kind:`, `tag:`, `not:`, vincoli sugli assi,
++       `--list`, `--scale=`, `--workers=`) e da un `Reporter`; `Reporter.report` accumula un
++       `Report`, un albero di `Entry` le cui celle contengono `Run` di `Metric`, ed emette ogni
++       dato come `TestEvent`.
++     - **Misurare**: `Benchmark`, `Strain` e `Hotspots` sono i risultati dei tre tipi
++       cronometrati (benchmark, stress test, profili, dichiarati tramite la libreria
++       sedentary), ciascuno con un'`Inclusion[Report, …]` che lo registra come metriche a una
++       coordinata.
+
+@ 0 15 0 1739db7407a34b020c21baa2faa1749f
++     La libreria ha sei componenti. `probably.core` (JVM, Scala.js e Scala Native) contiene
++     tutto tranne `Suite` e il formato di trasmissione; `probably.cli` aggiunge `Suite`;
++     `probably.events` aggiunge `Streamer` e `Standalone`, il framing BinTEL dello stream di
++     eventi per un host; `probably.diagnosis` (solo JVM) aggiunge `Dissector`, il motore che
++     diagnostica un'asserzione fallita, e con esso una dipendenza dal compilatore; e
++     `probably.coverage` e `probably.instrument` contengono `Coverage` e `Instrumenter`, con cui
++     un host conta ciò che ogni test raggiunge. `Entry`, `ReportLine`, `Selection`, `Standalone`,
++     `TestEvent` e `TestsMap` non sono esportati nell'ombrello `soundness`, e si importano
++     da `probably` per nome. Non lo è nemmeno `probably.Tag`, il cui nome lì è il tag HTML di
++     honeycomb: scrivi `probably.Tag` quando il tipo va nominato (i tag si scrivono di solito
++     come letterali `n"…"`). Il vocabolario di controllo di hypotenuse — `===`, `!==`, `+/-`,
++     `±`, `Checkable` e `Tolerance` — è riesportato qui così che `import probably.*` lo fornisca
++     ancora. I package di scelta `harnesses` e `decimalizers` contengono given che si importano
++     per nome, poiché `import probably.*` non importa i given.
+
+@ 0 3 0 1dc9ec89e5a77bd11e988b8d5f0f26bb
++       La seconda forma dà al test prima un **moniker**,
++       `test(n"square", m"square a number")`: un identificatore Java controllato a tempo di
++       compilazione che indirizza il test in modo stabile nelle selezioni e nei grafici, per
++       quanto se ne riformuli la descrizione.
+
+% 4 1 0 19d8e6e02fb8768105d958f41a893ae9
+
+@ 0 4 0 00c8e90802d3c9c4017fe94cbdd78fc6
++ entry .Impromptu   il topic di un `Testable` i cui test non sono attribuiti a una `Suite` a tempo di compilazione
++     Una `Label` opaca a cui nessun letterale è uguale: i test dichiarati sotto un
++     `Testable of Impromptu` (dentro un blocco `impromptu`, o per un metodo che prende
++     `(using Testable of Impromptu)`) sono noti solo eseguendoli, e nessun elenco fatto senza
++     eseguire la suite li include.
+
+@ 0 5 0 0057d491f1e2dc150cc167d14f74e4f8
++       Un tag si scrive come letterale `n"…"` dopo la descrizione di un test,
++       `test(m"fetches", n"slow", n"network")`, controllato a tempo di compilazione rispetto
++       alla regola `Tagging` (`[A-Za-z_][A-Za-z0-9_-]*`, così lo si può digitare senza
++       virgolette su una riga di comando e farlo completare da una shell). Una selezione ammette
++       per tag (`tag:slow,network`: uno qualsiasi) ed esclude per tag (`not:tag:slow`), e un
++       host può enumerare dall'indice i tag che porta un classpath.
+
+% 1 1 0 0d920769584b5d8518c1dcce134da1a9
+
+% 1 1 0 1640cf8bf7fe7ca11c4f91c72249c007
+
+% 0 1 0 0c56f46e58362f351f2bc21149db91ee
+
+% 4 1 0 0312bc8049a2fdf20aad1bd17e5a6d32

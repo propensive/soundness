@@ -1,3 +1,56 @@
 jiku 2 language
 
-% 0 1 0 097e48206aa1712e1e35289c7bc93717
+@ 0 5 0 02ca797f9d0b108a18f97b46f736bea1
++     アーカイブの型は一つのソースセット `zeppelin.core` にあり、すべてのファイルはスコープ内のバックエンドを通じて読まれるので、
++     galilei の `FilesystemBackend` がコンパイルされるところならどこでもコンパイルされる。アーカイブは今のところ
++     読み込み専用で開かれる。`Write` モードは拒否される。すべては `soundness` アンブレラにエクスポートされる。
++     二つ目のソースセット `zeppelin.media` は選択パッケージ `detectables` を持ち、
++     その given である `zipDetectable` と `zipIndexDetectable` は、アーカイブをそのバイト列から認識する。
+
+@ 0 35 0 1bb0f609aa7ab1121708f813b9643827
++   entry .Rules   ZIP アーカイブ内のパスのセグメントとして許されるもの
++       セグメントは `\`、`"`、`/`、`:`、`*`、`?`、`<`、`>`、`|` を含んではならず、
++       `.` や `..` であってはならない。この規則は、アーカイブを読むときのすべてのエントリー名に適用されるので、
++       ディレクトリをたどる（Zip Slip の）名前は、アーカイブの外に逃げるパスを生み出すのではなく、
++       理由が `InvalidName` である `Zip.Error` を発生させる。
++   entry .compliant   Linux のパスのセグメントが、有効な ZIP エントリーのセグメントであることを述べる
++       `Linux is Compliant on Zip` の given であり、Linux のファイルシステム上のパスを、
++       アーカイブ内のパスとして解釈し直せるようにする。
++   entry .compliant2   macOS のパスのセグメントが、有効な ZIP エントリーのセグメントであることを述べる
++       `MacOs is Compliant on Zip` の given であり、`.compliant` が Linux に対してそうであるのと同じである。
++   entry .compliant3   ホストのファイルシステムのパスのセグメントが、有効な ZIP エントリーのセグメントであることを述べる
++       `Local is Compliant on Zip` の given であり、`.compliant` が Linux に対してそうであるのと同じである。
++   entry .nominative   ZIP のパスのセグメントを `.Rules` に従わせる given
++   entry .submissible   `path.on[Zip]` で ZIP プレーンに移された任意のパスのルート `%` を受け入れる
++       パスのルートは、パスが別のプレーンに移されるときに検査される。
++       アーカイブのルートは暗黙的なので、検査は常に通る。
++   entry .filesystem   `Filesystem` としての ZIP プレーン。`/` で区切られ、一意のルートを持たない
++       名前は `ZIP` であり、区切り文字は `/`、自身と親のセグメントは `.` と `..` である。
++   entry .radical   アーカイブのルートを空のテキストとして書くので、パスは `a/b.txt` とエンコードされる
++   entry .eradicable   テキストからアーカイブのルートを読む。これは失敗しない
++       アーカイブのルートはすべてのエントリーの名前の中で暗黙的なので、文字を占めず、
++       どんなテキストもルート `%` にデコードされる。
++   entry .openable   パスにあるアーカイブを `Zip` として開く：`path.open[Zip]()`
++       `FilesystemBackend` がスコープにあるプレーン上の、任意のパスの型に対する `Openable` の given である。
++       これにはそのバックエンド、`Tactic[Zip.Error]`、`Tactic[Io.Error]` が必要であり、
++       `Zip` のコンパニオンにあるのでインポートは要らない。その結果は `Zip.Handle` であり、
++       ブロックの中では `zipfile` として到達する。
++   entry .dataOpenable   メモリー上のアーカイブを `Zip` として開く：`data.open[Zip]()`
++       `Data` に対する `Openable` の given であり、`Tactic[Zip.Error]` が必要である。チャンネルは関わらないが、
++       パスから開いたアーカイブとの一貫性のために、アクセスはやはりスコープを持つ。
++   entry .archivable   ディレクトリのツリーを `Zipfile` としてアーカイブする：`directory.archive[Zip]()`
++       `Zip` のコンパニオンにあるので、インポートは要らない。これには `FilesystemBackend`、
++       `Tactic[Io.Error]`、`Tactic[Zip.Error]`、`Zip.Compression`（既定の deflate は
++       暗黙のスコープにある）が必要である。何がアーカイブされるかは `Zip.Archivable` を参照。
++   entry .Archivable   `directory.archive[Zip]()` の背後にあるアーカイバー。すべての子孫を、決まった順序で
+
+@ 0 1 0 07cd91499b259855173ecf1c88a7dfde
++ entry .detectables   内容を `application/zip` と認識する。`zeppelin.media` ソースセット用
+
+% 1 1 0 081637a9892a682001e5788502e7d464
+
+@ 0 4 0 1a5913e975f8202b1e00bcb7b0c99e32
++       ZIP アーカイブは末尾のインデックスによって識別されるが、ストリームはそこに届かないので、
++       アクセスの種類ごとに given がある。名前でインポートする：`import detectables.zipDetectable`。
++   entry .zipDetectable   もっともらしい `"application/zip" is Detectable`：ローカルエントリーのシグネチャで始まるストリーム
++   entry .zipIndexDetectable   可能性の高い `"application/zip" is Detectable`：末尾にインデックスを持つ、ランダムアクセスできる内容

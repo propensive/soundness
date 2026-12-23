@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
++   entry #termcap   另一端的终端能够渲染什么
++   entry #out   标准输出，以 `PrintStream` 表示
++   entry #err   标准错误，以 `PrintStream` 表示
++   entry #in   标准输入，以 `InputStream` 表示
++   entry #ready   是否可以不阻塞地从 `in` 读取一个字符
++       查询 `in` 之上共享的字符读取器，因此已缓冲在其解码器中的字符也计算在内，而对原始流做 `available()` 检查会漏掉这些字符。
++   entry #readChar   从共享读取器读取一个字符，输入结束时为 `-1`
++       `#ready` 的配套方法，供终端这类逐字符消费者使用。
++       该读取器与 `read(array: Array[Char])` 重载共享。
++   entry #readLine   从共享读取器读取一行，不含行尾的换行符，输入结束时为 `Unset`
++       读取不会越过行尾的换行符，因此其后的内容仍留待下一次读取，无论读取的是一行还是一个字符。
++       换行符之前的回车符不属于该行，而没有换行符的最后一行仍然是一行。
++       在读取期间被关闭的输入视为已结束。
++   entry #write   将字节写入标准输出
++   entry #print   将文本写入标准输出，如同 `out.print`
++   entry #writeErr   将字节写入标准错误
++   entry #printErr   将文本写入标准错误
++   entry #read   从 `in` 填充字节数组，或从共享读取器填充字符数组，返回读取的数量
++   entry #platform   这些流是否就是 JVM 自己的 `System.out`、`System.in` 和 `System.err`
+
+@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
++       `In.read(array)` 从 `Stdio` 的 `in` 填充字节数组并返回读取的数量（输入结束时为 `-1`），`In.close()` 将其关闭。
++       `In.readLine()` 是下一行，不含行尾的换行符，输入结束时为 `Unset`。
++       字符级读取经由 `Stdio#readChar` 和 `Stdio#ready`。
+
+% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+
+@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
++   entry .readLine   标准输入的下一行，不含行尾的换行符，结束时为 `Unset`

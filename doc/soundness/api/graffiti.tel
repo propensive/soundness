@@ -8,7 +8,7 @@ detail
     _Graffiti_ assembles a web page from reusable parts. A page is a class extending
     `Archetype` which mixes in the features it wants — a `Masthead`, a `Hero` banner,
     `Breadcrumbs`, a `VersoPanel` beside the content, a `Colophon` at the foot, `Archetype.Keywords` and
-    a `Archetype.Favicon` in the head — and supplies its one obligation, `content`, the central matter.
+    an `Archetype.Favicon` in the head — and supplies its one obligation, `content`, the central matter.
     Each feature trait contributes its own markup, its own CSS rules and its own `<head>`
     metadata by wrapping what the traits listed before it produced, so mixing them nests them
     in the order they are listed, and independent features never collide. The result is a
@@ -146,7 +146,7 @@ entry .Archetype   the base of every page: its content, title, direction, styles
   refer graffiti.Mainstay
   refer graffiti.Masthead
   refer graffiti.VersoPanel
-  refer graffiti.StandardMetadata
+  refer graffiti.Archetype.StandardMetadata
   entry .media   every page's media type: `text/html; charset=UTF-8`
       The `Media` given for any `page <: Archetype`, in implicit scope, from which a
       `Servable` is synthesized wherever an HTTP handler returns a page.

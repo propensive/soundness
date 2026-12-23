@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 8 0 15480b494779bb56035be71f9fd15b83
++         `Mcp.Interface#prompts/get` macht aus einer `Discourse.Human`-Nachricht einen
++         `User`-`TextContent` und aus einer `Discourse.Agent`-Nachricht einen `Assistant`-`TextContent`.
++     entry #role   wer spricht, als `Role`
++     entry #content   was gesagt wird, als `ContentBlock`
++   entry .GetPrompt   die Antwort auf `prompts/get`: eine Beschreibung und die Nachrichten
++     entry #description   eine Beschreibung des Prompts, falls angegeben
++     entry #messages   die Nachrichten, als Liste von `PromptMessage`
++   entry .CallTool   die Antwort auf `tools/call`: Inhalt, strukturierter Inhalt und ob es ein Fehler ist
+
+% 0 1 0 060ecc7916f3810e161a922ba829a96e
+
+@ 0 5 0 03eeb29fec9773b01cb295a922aa9eeb
++         `User` und `Assistant`, kodiert als `user` und `assistant`; `Mcp.Interface` macht eine
++         Prompt-Nachricht `Discourse.Human` zu einer `User`-Nachricht und eine `Discourse.Agent`-Nachricht zu einer `Assistant`-Nachricht.
++     entry .encodable   schreibt `user` oder `assistant`
++     entry .decodable   liest `user` oder `assistant` und löst bei allem anderen `Json.Error` aus
++   entry .ContentBlock   ein Inhaltsblock: Text, ein Bild, Audio, ein Ressourcen-Link oder eine eingebettete Ressource
+
+% 0 1 0 0d302fe6596c44601a1b3fdb0514d7fd
+
+@ 0 2 0 18fd9afa871543bb035cea7d04408be4
++ entry .agent   der Interpolator `agent"…"`: eine `Agent`-Nachricht, mit als Text angezeigten Einsetzungen
++     Wie `human"…"`, erzeugt aber einen `Discourse.Agent`: die Seite des Assistenten im Gespräch eines Prompts.
+
+@ 0 8 0 08738e51e5d74e34117b99d883844827
++       Nicht zur direkten Verwendung: Das Objekt existiert, damit die Makros eine stabile Heimat
++       haben.
++   entry .prompt   das Makro hinter `human"…"` und `agent"…"`
++       Verkettet die literalen Teile mit der `Showable`-Darstellung jeder Einsetzung und
++       spleißt einen `Discourse.Human` oder einen `Discourse.Agent` ein.
++   entry .spec   das Makro hinter `Mcp.Specification.mcpSpecification`
++       Liest die `@tool`-, `@resource`- und `@prompt`-Methoden eines Servertyps (einschließlich
++       Annotationen an überschriebenen Methoden), leitet ihre Schemas ab und spleißt eine
++       `Mcp.Specification` mit den Auflistungen und der Verteilung ein.

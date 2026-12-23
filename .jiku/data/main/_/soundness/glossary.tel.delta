@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 18abcf75da7c8738032fb037f32f24ce
++       To turn a name as the JVM sees it, encoded by the Scala compiler, such as `Play$` or
+
+@ 0 1 0 1bfff2919f913c24105ef572a5031d79
++       The infix type in a return type, as in `Text raises Parse.Error`, which declares that a
+
+@ 0 2 0 03d1ab3d51640a0e08e6d046b45243a6
++       The unit of execution beneath a task: an abstraction of a thread with the three operations
++       which suspension needs, which are interrupt, join and unpark. A supervisor supplies

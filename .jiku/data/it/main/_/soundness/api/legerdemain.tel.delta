@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 09b606e3cb52c94e0afbd92ad697e44b
++     Ogni campo riceve un'etichetta ricavata dal suo nome, spezzato alle maiuscole e con
++     l'iniziale maiuscola (`firstName` diventa _First name_), e una case class annidata diventa un
++     `<fieldset>` con l'etichetta del campo come legenda. Il widget di un campo prende il nome dal
++     suo percorso a punti, `speaker.name`, che è la chiave con cui viene inviato.

@@ -1,39 +1,69 @@
 jiku 2 language
 
-@ 0 20 0 11285cbb37751773151361e486900f1c
-+     entry .underlying   bir `Q64`'ün altında bir `Long` olduğunun kanıtı
-+     entry .classTag   bir `Array[Q64]`'ü ilkel bir `long[]` yapan bir `ClassTag`
-+     entry .apply   bir `Int`'ten ya da `Long`'dan, bir pay ve paydadan ya da bir `Double`'dan bir `Q64`
-+         `Q64(numerator, denominator)` en sade hâline indirger ve negatif bir işareti
-+         paya taşır; sıfır bir payda `Nar` verir ve bütçeyi aşan bir değer en iyi
-+         yaklaşımına yuvarlanır. `Q64(double)`, sonlu bir `Double`'ın gösterilebilir en iyi yaklaşımıdır
-+         (`Q64(0.375)` tam olarak `3/8`'dir); `NaN` ya da bir sonsuz için ise `Nar`'dır.
-+     entry .parse   `7`, `-5/3` ya da `NaR`'dan bir `Q64` ya da `Rational.Error`
-+     entry .comparison   işaretli üç yönlü karşılaştırma; `NaR` her şeyin altında
-+         İlişkisel operatörlerin kendileri `NaR`'ı sırasız kabul eder; bu ise bir sıralamanın
-+         gerektirdiği tam sıralamadır.
-+     entry .orderable   rasyoneller üzerinde `<`, `<=`, `>`, `>=`, `min` ve `max`; `NaR` ile her karşılaştırma yanlıştır
-+     entry .fromDigits   `genericNumberLiterals` altında bir tamsayı ya da ondalık sabitten bir `Q64`
-+         `val ratio: Q64 = 0.35` tam olarak `7/20`'dir; ondalık bir sabit, kesir yüke sığdığı
-+         her durumda kesin olarak dönüştürülür.
-+     entry .textualizable   bir rasyoneli `7`, `-5/3` ya da `NaR` olarak gösterir
-+     entry .addable   `Q64 + Q64`, kesin olarak ya da sığan en iyi yaklaşıma
-+         Inline'dır ve inline bir `add`'e sahiptir; böylece türün kendisinde bir kullanım `Long`
-+         aritmetiğini örnek çağrısı ve kutulama olmadan yapar; `[self <: Q64]` olarak türlendirilmiştir; böylece
-+         istatistiksel indirgemelerin oluşturduğu gibi skolemleştirilmiş bir eleman türü de onu bulur.
+@ 0 6 0 1a7e9b39cf256b5010060a101d5f7fcb
++     Karşılaştırma bir derleme zamanı tür sınıfıdır, `Commensurable`; bunun `<`, `<=`, `>` ve `>=` operatörleri
++     inline'dır ve matematikteki gibi zincirlenir: `1.2 < x < 1.4` tek bir aralık sınamasıdır. Java'nın
++     `java.lang.Math` içine dağıttığı matematiksel fonksiyonlar, her sayısal tür üzerinde
++     genişletme metotlarıdır (`abs`, `floor`, `round`, `**`, taban modülü `%%`, `gcd`);
++     trigonometrik ve logaritmik fonksiyonlar `F64` üzerinde sıradan fonksiyonlardır; `median`,
++     `minimum` ve `maximum` ise koleksiyonları indirger.
 
-@ 0 9 0 1601d5a61a8b960e182d2cdc2fd25168
-+     entry .underlying   bir `Q32`'nin altında bir `Int` olduğunun kanıtı
-+     entry .classTag   bir `Array[Q32]`'yi ilkel bir `int[]` yapan bir `ClassTag`
-+     entry .apply   bir `Int`'ten ya da `Long`'dan, bir pay ve paydadan ya da bir `Double`'dan bir `Q32`
-+     entry .parse   `7`, `-5/3` ya da `NaR`'dan bir `Q32` ya da `Rational.Error`
-+     entry .comparison   işaretli üç yönlü karşılaştırma; `NaR` her şeyin altında
-+     entry .orderable   `Q32`'ler üzerinde `<`, `<=`, `>`, `>=`, `min` ve `max`; `NaR` ile her karşılaştırma yanlıştır
-+     entry .fromDigits   `genericNumberLiterals` altında bir tamsayı ya da ondalık sabitten bir `Q32`
-+     entry .textualizable   bir `Q32`'yi `7`, `-5/3` ya da `NaR` olarak gösterir
-+     entry .addable   `Q32 + Q32`, inline ve bellek ayırmasız
+@ 0 4 0 056f2b227df80c1e04d00515e27e93f2
++     `Bcd` dışında her şey `soundness` şemsiye modülüne dışa aktarılır ve `arithmeticOptions`, şemsiyenin
++     aynı adlı kendi paketiyle birleşir; böylece kullanıcı `import soundness.*` yazar ve ardından
++     bir politikayı adıyla içe aktarır: `import p.*` given'ları içe aktarmaz; bu yüzden
++     tek başına `arithmeticOptions.*` kapsama hiçbir politika getirmez.
 
-@ 0 28 0 18069c75983dc8b31db65906347b7c72
+@ 0 4 0 1565a5edd9a51f69148e84eee9c925c4
++       `U64`, bitleri işaretsiz bir tamsayı olarak okunan, `Long` üzerinde opak bir türdür.
++       Bir bit örüntüsünden, `U64(42L.bits)`, ya da `genericNumberLiterals` etkinse bir sabitten,
++       `val count: U64 = 123`, oluşturulur; derleyici bu sabiti `Long.parseUnsignedLong` ile
++       ayrıştırır ve aralık dışındaysa derleme zamanında reddeder.
+
+@ 0 5 0 0f92e3abefe18f860377a6c06b70f5bb
++       `U32`, işaretsiz olarak okunan, `Int` üzerinde opak bir türdür. Bir bit örüntüsünden,
++       `U32(0x80000000.bits)`, ya da `genericNumberLiterals` altında, derleme zamanında aralıkta
++       olduğu denetlenen bir tamsayı sabitinden oluşturulur. Her tamsayı türünde olduğu gibi `+`, `-` ve `*`
++       kapsamdaki `CheckOverflow` politikasını, `/` ise `DivisionByZero` politikasını kullanır; `/`
++       işaretsiz olarak böler.
+
+@ 0 4 0 1b5df4ccb255ecb9031a25cd8fb59c31
++       `<`, `<=`, `>` ve `>=`, iki `F16`'yı oldukları sayılar olarak sıralar. `==` ise
++       bitlerini karşılaştırır, çünkü bir `F16` bitleri olarak tutulur: sıfır negatif sıfıra eşit değildir ve
++       bir NaN, aynı bitlere sahip bir NaN'a eşittir. Bir dönüşümün hangi NaN'ı verdiğini
++       işlemci belirler.
+
+@ 0 1 0 0b9a292c2686cf82093def0a1bd5d2fc
++ entry .Commensurable   `<`, `<=`, `>` ve `>=` operatörlerinin ardındaki derleme zamanı karşılaştırma tür sınıfı
+
+@ 0 7 0 16c33b46f80d74731ffc3a17b062c17b
++       Bir `left is Commensurable against right`, bir `left`'in bir `right` ile nasıl karşılaştırıldığını
++       tek bir inline metotla, `#compare` ile söyler; bu metodun `strict` ve `greaterThan` bayrakları
++       inline sabitlerdir; böylece dört operatörün her biri derleme zamanında, anlamına gelen
++       tek ilkel karşılaştırmaya indirgenir. `<`, `<=`, `>` ve `>=` operatörleri, kapsamda böyle bir örneği
++       bulunan her değer üzerinde genişletme metotlarıdır; `Orderable` ise bir türün kendisiyle karşılaştırıldığı
++       özel durumdur; `min` ve `max` ile koleksiyon
++       indirgemeleri `minimum` ve `maximum` buna ihtiyaç duyar.
+
+@ 0 7 0 000a81e4aaac14e51ac6a07a2524a453
++   entry .orderable   her `Comparable` tür `Orderable`'dır; böylece `<` ve `max` onun üzerinde çalışır
++       `[value: Comparable] => value is Orderable`: çalışma zamanındaki üç yönlü `compare`, dört
++       derleme zamanı operatörünü kazandırır. Sıralaması hâlâ bir stdlib `Ordering` olan türler
++       buna `Comparable`'ın kendi düşük öncelikli köprüsüyle ulaşır; böylece tek örnek ikisini de kapsar.
++   entry #compare   `compare(left, right, strict, greaterThan)`: dört operatörün indirgendiği tek karşılaştırma
++       `strict`, `<`'yi `<=`'den, `greaterThan` ise `>` ailesini `<` ailesinden
++       ayırır; ikisi de inline olduğundan bir gerçekleştirim derleme zamanında bunlara göre dallanır.
+
+@ 0 7 0 062dc9fb000f83971bb5e77882c3fd0f
++       Doğrudan kullanım için değildir: `U8`…`U64`, `S8`…`S64`, `F16`, `F32`, `F64` ve `B8`…`B64` burada
++       bildirilen opak türlerdir; böylece gösterimleri paketin geri kalanından bile gizlenir;
++       kendi adlarıyla `hypotenuse`'a dışa aktarılırlar ve orada her birinin kendi
++       sayfası vardır. Onlar üzerindeki genişletme metotları da burada bildirilir ve adlarıyla bu nesnenin girdileri olarak
++       listelenir; her türün sayfası hangilerine sahip olduğunu söyler.
++   entry .Bits   `Bits[8 | 16 | 32 | 64]`: belirli bir genişliğin `B*` türü, bir eşleme türü olarak
++   entry .U64   `0` ile `18446744073709551615` arasında işaretsiz 64 bitlik bir tamsayı; bkz. `hypotenuse.U64`
+
+@ 0 28 0 06620489d6dde86905956d44f6506fb0
 +         `U64` opak türünün companion nesnesi; onunla birlikte `hypotenuse` paketine dışa aktarılır.
 +     entry .Min   sıfır
 +     entry .Max   `18446744073709551615`, tüm bitler kurulu
@@ -63,30 +93,7 @@ jiku 2 language
 +         Companion nesnesi aracılığıyla örtük kapsamdadır; `Long.compareUnsigned` ile karşılaştırır.
 +   entry .U32   `0` ile `4294967295` arasında işaretsiz 32 bitlik bir tamsayı; bkz. `hypotenuse.U32`
 
-@ 0 21 0 097d0efb8c974acd12a0ca24be07ffc3
-+         `U32` opak türünün companion nesnesi; onunla birlikte `hypotenuse` paketine dışa aktarılır.
-+     entry .Min   sıfır
-+     entry .Max   `4294967295`, tüm bitler kurulu
-+     entry .underlying   bir `U32`'nin altında bir `Int` olduğunun kanıtı
-+     entry .addable   kapsamdaki `CheckOverflow` politikasından `U32 + U32`
-+         `overflow.addU32`; `checkedOverflow` altında, toplam `4294967295`'i aştığında
-+         `Arithmetic.Error` hatasını bildirir.
-+     entry .subtractable   kapsamdaki `CheckOverflow` politikasından `U32 - U32`
-+         `overflow.subtractU32`; `checkedOverflow` altında, sonuç negatif olacaksa
-+         `Arithmetic.Error` hatasını bildirir.
-+     entry .multiplicable   kapsamdaki `CheckOverflow` politikasından `U32 * U32`
-+         `overflow.multiplyU32`; çarpım bir `Long` içinde hesaplanır ve `checkedOverflow` altında
-+         32 bitlik aralığa karşı denetlenir.
-+     entry .divisible   kapsamdaki `DivisionByZero` politikasından, işaretsiz `U32 / U32`
-+         `division.divideU32`, `Integer.divideUnsigned` ile; sıfır bir bölen `checkedDivision` altında
-+         `Arithmetic.Error` hatasını bildirir, `uncheckedDivision` altında ise istisna fırlatır.
-+     entry .fromDigits   `genericNumberLiterals` altında bir tamsayı sabitinden bir `U32`
-+     entry .textualizable   işaretsiz ondalık değeri `Text` olarak gösterir
-+     entry .apply   `U32(bits: B32)`: bir bit örüntüsünü işaretsiz bir tamsayı olarak okur
-+     entry .orderable   `<`, `<=`, `>`, `>=`, `min` ve `max` için işaretsiz karşılaştırma
-+   entry .U16   `0` ile `65535` arasında işaretsiz 16 bitlik bir tamsayı; bkz. `hypotenuse.U16`
-
-@ 0 20 0 19e8efa0c665181a1c5f61eb07d6927c
+@ 0 20 0 169264838cf50be3051402996d13d338
 +         `U16` opak türünün companion nesnesi; onunla birlikte `hypotenuse` paketine dışa aktarılır.
 +     entry .Min   sıfır
 +     entry .Max   `65535`, tüm bitler kurulu
@@ -108,7 +115,7 @@ jiku 2 language
 +     entry .orderable   `<`, `<=`, `>`, `>=`, `min` ve `max` için işaretsiz karşılaştırma
 +   entry .U8   `0` ile `255` arasında işaretsiz 8 bitlik bir tamsayı; bkz. `hypotenuse.U8`
 
-@ 0 17 0 10a7ce648b5b15e104a86beccbdc26d5
+@ 0 17 0 066f62ac71563d690e359d7a471db157
 +         `U8` opak türünün companion nesnesi; onunla birlikte `hypotenuse` paketine dışa aktarılır.
 +     entry .Min   sıfır
 +     entry .Max   `255`, tüm bitler kurulu
@@ -127,38 +134,7 @@ jiku 2 language
 +     entry .orderable   `<`, `<=`, `>`, `>=`, `min` ve `max` için işaretsiz karşılaştırma
 +   entry .S64   `S64.Min` ile `S64.Max` arasında, ikiye tümleyen gösterimli, işaretli 64 bitlik bir tamsayı; bkz. `hypotenuse.S64`
 
-@ 0 13 0 1bbf0d3f6e57c8ad16560c55834c8247
-+     entry .underlying   bir `S64`'ün altında bir `Long` olduğunun kanıtı
-+     entry .addable   kapsamdaki `CheckOverflow` politikasından `S64 + S64`
-+         `overflow.addS64`: `uncheckedOverflow` altında tek bir `ladd`; `checkedOverflow` altında
-+         sonuç `S64 raises Arithmetic.Error` olur; hata, iki işlenen de toplamın sahip olmadığı
-+         işarete sahip olduğunda bildirilir.
-+     entry .subtractable   kapsamdaki `CheckOverflow` politikasından `S64 - S64`
-+     entry .multiplicable   kapsamdaki `CheckOverflow` politikasından `S64 * S64`
-+         `checkedOverflow` altında `S64.Min*S64(-1)`, `Arithmetic.Error` hatasını bildirir; yüksek sözcüğü
-+         (`Math.multiplyHigh`) düşük sözcüğünün işaret genişletmesi olmayan her çarpım da
-+         öyle.
-+     entry .divisible   kapsamdaki `DivisionByZero` politikasından, keserek `S64 / S64`
-+         `S64((-7L).bits)/S64(2L.bits)`, `-3`'tür, çünkü `Long` bölmesi sıfıra doğru keser; `/-`
-+         ise tabana yuvarlayan bölmedir.
-
-@ 0 14 0 039cdc0de986e5dc059d592af771f719
-+     entry .underlying   bir `S32`'nin altında bir `Int` olduğunun kanıtı
-+     entry .addable   kapsamdaki `CheckOverflow` politikasından `S32 + S32`
-+         `overflow.addS32`; `checkedOverflow` altında `S32.Max + S32(1)` ve `S32.Min +
-+         S32(-1)`, `Arithmetic.Error` hatasını bildirir.
-+     entry .subtractable   kapsamdaki `CheckOverflow` politikasından `S32 - S32`
-+     entry .multiplicable   kapsamdaki `CheckOverflow` politikasından `S32 * S32`
-+         Çarpım bir `Long` içinde hesaplanır ve `checkedOverflow` altında bir `Int`'e sığıp sığmadığı
-+         denetlenir.
-+     entry .divisible   kapsamdaki `DivisionByZero` politikasından, keserek `S32 / S32`
-+     entry .fromDigits   `genericNumberLiterals` altında bir tamsayı sabitinden bir `S32`
-+     entry .textualizable   işaretli ondalık değeri `Text` olarak gösterir
-+     entry .apply   `S32(bits: B32)`: bir bit örüntüsünü işaretli bir tamsayı olarak okur
-+     entry .orderable   `<`, `<=`, `>`, `>=`, `min` ve `max` için işaretli karşılaştırma
-+   entry .S16   `-32768` ile `32767` arasında, ikiye tümleyen gösterimli, işaretli 16 bitlik bir tamsayı; bkz. `hypotenuse.S16`
-
-@ 0 12 0 101626815565f4800389608c1af8f03f
+@ 0 12 0 072cfddd19d82557134580e8c2ddd339
 +     entry .underlying   bir `S16`'nın altında bir `Short` olduğunun kanıtı
 +     entry .addable   kapsamdaki `CheckOverflow` politikasından `S16 + S16`
 +     entry .subtractable   kapsamdaki `CheckOverflow` politikasından `S16 - S16`
@@ -172,7 +148,7 @@ jiku 2 language
 +     entry .orderable   `<`, `<=`, `>`, `>=`, `min` ve `max` için işaretli karşılaştırma
 +   entry .S8   `-128` ile `127` arasında, ikiye tümleyen gösterimli, işaretli 8 bitlik bir tamsayı; bkz. `hypotenuse.S8`
 
-@ 0 15 0 1e4ccc56e0debddc1c02b3ef3732375d
+@ 0 15 0 0d4132991e37912d03e7af0cdbc4a7ad
 +     entry .underlying   bir `S8`'in altında bir `Byte` olduğunun kanıtı
 +     entry .addable   kapsamdaki `CheckOverflow` politikasından `S8 + S8`
 +     entry .subtractable   kapsamdaki `CheckOverflow` politikasından `S8 - S8`
@@ -189,101 +165,16 @@ jiku 2 language
 +         karşılığıdır.
 +   entry .F64   64 bitlik bir IEEE kayan noktalı sayı; kendisine genişleyen her şeyle karma aritmetik yapabilir; bkz. `hypotenuse.F64`
 
-@ 0 37 0 1be1912348b25f971745ac7eec02d4e0
-+     entry .addableWidening   `Widening`'i olan her `right` için `F64 is Addable by right to F64` olarak `F64 + right`
-+         Transparent'tır ve bağımlı bir tür yerine düz bir inceltme türüne sahiptir; böylece
-+         arama, `Widening`'i aramadan önce `right`'ı beklenen işlenenden sabitler;
-+         celbedilen örnek yine de nesnenin tekil türüne sahiptir ve `add` bunun aracılığıyla inline edilir.
-+     entry .subtractableWidening   `Widening`'i olan her `right` için `F64 - right`
-+     entry .multiplicableWidening   `Widening`'i olan her `right` için `F64 * right`
-+     entry .divisibleWidening   `Widening`'i olan her `right` için `F64 / right`
-+     entry .apply   `F64(double)`, `F64(bits: B64)` ya da `F64(sign, exponent: B16, mantissa: B64)`
-+         `F64(bits)`, `Double.longBitsToDouble`'dır; üç argümanlı biçim IEEE örüntüsünü
-+         işaret bitinden, sapmalı üssünden ve 52 bitlik mantisinden kurar.
-+     entry .orderable   `<`, `<=`, `>`, `>=`, `min` ve `max` için iki `F64`'ün karşılaştırması
-+         IEEE karşılaştırmasıdır; bu yüzden `NaN` ile her karşılaştırma yanlıştır.
-+     entry .commensurableInt   `f64 < 2`: bir `F64`'ün bir `Int` ile karşılaştırılması
-+     entry .commensurable   `f64 < 2.5`: bir `F64`'ün bir `Double` ile karşılaştırılması
-+     entry .DoubleConversion   `Widening[Double]`: bir `Double` zaten bir `F64`'tür
-+     entry .doubleConversion   bir `Double`'ın bir `F64` beklenen yerde durmasını ve onun işleneni olmasını sağlayan given
-+     entry .FloatConversion   `Widening[Float]`
-+     entry .floatConversion   bir `Float`'u `F64`'e dönüştüren given
-+     entry .IntConversion   `Widening[Int]`
-+     entry .intConversion   bir `Int`'i kesin olarak `F64`'e dönüştüren given
-+     entry .ShortConversion   `Widening[Short]`
-+     entry .shortConversion   bir `Short`'u `F64`'e dönüştüren given
-+     entry .ByteConversion   `Widening[Byte]`
-+     entry .byteConversion   bir `Byte`'ı `F64`'e dönüştüren given
-+     entry .U32Conversion   işaretsiz değerine göre `Widening[U32]`
-+     entry .u32Conversion   bir `U32`'yi kesin olarak `F64`'e dönüştüren given
-+     entry .S32Conversion   `Widening[S32]`
-+     entry .s32Conversion   bir `S32`'yi kesin olarak `F64`'e dönüştüren given
-+     entry .U16Conversion   işaretsiz değerine göre `Widening[U16]`
-+     entry .u16Conversion   bir `U16`'yı `F64`'e dönüştüren given
-+     entry .U8Conversion   işaretsiz değerine göre `Widening[U8]`; bu yüzden `U8(200)`, `200.0`'dır
-+     entry .u8Conversion   bir `U8`'i `F64`'e dönüştüren given
-+     entry .S16Conversion   `Widening[S16]`
-+     entry .s16Conversion   bir `S16`'yı `F64`'e dönüştüren given
-+     entry .S8Conversion   `Widening[S8]`
-+     entry .s8Conversion   bir `S8`'i `F64`'e dönüştüren given
-+   entry .F32   32 bitlik bir IEEE kayan noktalı sayı; kendisine genişleyen her şeyle karma aritmetik yapabilir; bkz. `hypotenuse.F32`
-
-@ 0 58 0 18f32bbc78220b9f04489bf2918973df
-+     entry .addableWidening   `Widening`'i olan her `right` için `F32 + right`
-+     entry .subtractableWidening   `Widening`'i olan her `right` için `F32 - right`
-+     entry .multiplicableWidening   `Widening`'i olan her `right` için `F32 * right`
-+     entry .divisibleWidening   `Widening`'i olan her `right` için `F32 / right`
-+     entry .orderable   `<`, `<=`, `>`, `>=`, `min` ve `max` için iki `F32`'nin IEEE karşılaştırması
-+     entry .apply   `F32(float)`, `F32(bits: B32)` ya da `F32(sign, exponent: B16, mantissa: B32)`
-+     entry .FloatConversion   `Widening[Float]`: bir `Float` zaten bir `F32`'dir
-+     entry .floatConversion   bir `Float`'un bir `F32` beklenen yerde durmasını ve onun işleneni olmasını sağlayan given
-+     entry .ShortConversion   `Widening[Short]`
-+     entry .shortConversion   bir `Short`'u kesin olarak `F32`'ye dönüştüren given
-+     entry .ByteConversion   `Widening[Byte]`
-+     entry .byteConversion   bir `Byte`'ı `F32`'ye dönüştüren given
-+     entry .U16Conversion   işaretsiz değerine göre `Widening[U16]`
-+     entry .u16Conversion   bir `U16`'yı `F32`'ye dönüştüren given
-+     entry .U8Conversion   işaretsiz değerine göre `Widening[U8]`
-+     entry .u8Conversion   bir `U8`'i `F32`'ye dönüştüren given
-+     entry .S16Conversion   `Widening[S16]`
-+     entry .s16Conversion   bir `S16`'yı `F32`'ye dönüştüren given
-+     entry .S8Conversion   `Widening[S8]`
-+     entry .s8Conversion   bir `S8`'i `F32`'ye dönüştüren given
-+   entry .F16   bitleri olarak tutulan 16 bitlik bir IEEE kayan noktalı sayı; bkz. `hypotenuse.F16`
-+     detail
-+         `F16` opak türünün companion nesnesi; onunla birlikte `hypotenuse` paketine dışa aktarılır.
-+     entry .Min   -65504, en negatif sonlu değer
-+     entry .Max   65504, en büyük sonlu değer
-+     entry .widen   bir `F16`'nın tam olarak karşılık geldiği float
-+     entry .narrow   bir float'a ya da double'a en yakın `F16`; eşit uzaklıktaki iki değerden çift olanı
-+     entry .after   bir `F16`'nın üstündeki bir sonraki `F16`
-+     entry .before   bir `F16`'nın altındaki bir sonraki `F16`
-+     entry .unit   bir `F16`'dan büyüklükçe bir sonrakine olan uzaklık
-+     entry .Addition   `F16 + F16` örneği, tekil bir nesne
-+     entry .Subtraction   `F16 - F16` örneği, tekil bir nesne
-+     entry .Multiplication   `F16 * F16` örneği, tekil bir nesne
-+     entry .Division   `F16 / F16` örneği, tekil bir nesne
-+     entry .Negation   `F16` için işaret bitini çeviren önek `-` örneği
-+     entry .addable   `F16 + F16`, tekil türüyle `Addition` nesnesi
-+     entry .subtractable   `F16 - F16`, tekil türüyle `Subtraction` nesnesi
-+     entry .multiplicable   `F16 * F16`, tekil türüyle `Multiplication` nesnesi
-+     entry .divisible   `F16 / F16`, tekil türüyle `Division` nesnesi
-+     entry .negatable   bir `F16` üzerinde önek `-`, tekil türüyle `Negation` nesnesi
-+     entry .Widening   `F16`'ya, o işlenenle bir `F16`'nın aritmetiğini de taşıyan bir dönüşüm
-+       entry #Addition   `F16 + right`; önce sağ işleneni dönüştürür
-+       entry #Subtraction   `F16 - right`
-+       entry #Multiplication   `F16 * right`
-+       entry #Division   `F16 / right`
-+     entry .addableWidening   `Widening`'i olan her `right` için `F16 + right`
-+     entry .subtractableWidening   `Widening`'i olan her `right` için `F16 - right`
-+     entry .multiplicableWidening   `Widening`'i olan her `right` için `F16 * right`
-+     entry .divisibleWidening   `Widening`'i olan her `right` için `F16 / right`
-+     entry .orderable   `<`, `<=`, `>`, `>=`, `min` ve `max` için iki `F16`'nın IEEE karşılaştırması
-+     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)` ya da `F16(sign, exponent: B8, mantissa: B16)`
-+     entry .ByteConversion   `Widening[Byte]`
-+     entry .byteConversion   bir `Byte`'ı kesin olarak `F16`'ya dönüştüren given
-+     entry .U8Conversion   işaretsiz değerine göre `Widening[U8]`
-+     entry .u8Conversion   bir `U8`'i `F16`'ya dönüştüren given
-+     entry .S8Conversion   `Widening[S8]`
-+     entry .s8Conversion   bir `S8`'i `F16`'ya dönüştüren given
-+   entry .B64   64 bitlik bir örüntü: kaydırmalar, döndürmeler, maskeler ve bit adresleme; ama aritmetik yok; bkz. `hypotenuse.B64`
+@ 0 12 0 108f51c96cf33e470739fe9ec144d60a
++       Doğrudan kullanım için değildir: nesne, makroların kararlı bir yuvası olsun diye vardır.
++   entry .bin   `bin"…"` ardındaki makro: basamakları doğrular ve bir `Byte`, `Short`, `Int` ya da `Long` yerleştirir
++   entry .hex   `hex"…"` ardındaki makro: basamakları doğrular ve dondurulmuş bir bayt dizisi yerleştirir
++   entry .parseU64   bir `U64` sabitinin basamaklarını derleme zamanında `FromDigits` aracılığıyla ayrıştırır
++   entry .parseS64   bir `S64` sabitinin basamaklarını ayrıştırır
++   entry .parseU32   bir `U32` sabitinin basamaklarını ayrıştırır
++   entry .parseS32   bir `S32` sabitinin basamaklarını ayrıştırır
++   entry .parseU16   bir `U16` sabitinin basamaklarını ayrıştırır; aralık dışındaysa durur
++   entry .parseS16   bir `S16` sabitinin basamaklarını ayrıştırır; aralık dışındaysa durur
++   entry .parseU8   bir `U8` sabitinin basamaklarını ayrıştırır; aralık dışındaysa durur
++   entry .parseS8   bir `S8` sabitinin basamaklarını ayrıştırır; aralık dışındaysa durur
++   entry .commensurable   `Commensurable.numeric` ardındaki makro: `(a < x) < b` ifadesini `a < x && x < b` olarak yeniden yazar

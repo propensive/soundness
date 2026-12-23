@@ -1,90 +1,13 @@
 jiku 2 language
 
-@ 0 8 0 0f5bdfdff041791a11b7d9771af320ca
-+     `handle` vincula a porta e devolve um `Service`, cujo `cancel()` para o servidor e cujo `port`
-+     é a porta vinculada (a escolhida pelo sistema, para uma requisição de `0`). O servidor roda em
-+     tarefas do `supervise` que o envolve, de modo que o bloco dura tanto quanto o servidor, e ele
-+     precisa de um `Monitor`, de um `Probate`, de um `Httpd.Event is Loggable` (como
-+     `logging.silentLogging`), de uma `Tactic[Httpd.Error]` para uma porta que não pode ser
-+     vinculada, e de um `Httpd.ErrorPage` para um handler que lança uma exceção. Dentro de um
-+     handler, `request` é a `Http.Connection` sendo servida — seu método, alvo, cabeçalhos, cookies
-+     e corpo — e `cookie`, `basicAuth` e `as[Multipart]` leem dela.
+@ 0 1 0 1fe9dff7fb35afd70c19f43d5d9d03da
++     Os dois componentes:
 
-@ 0 6 0 0f778a9e296ae0c912a45a1394d49520
-+       `Http2Session`, os wrappers de resposta `Redirect`, `NotFound`, `NoCache` e `Unfulfilled`,
-+       `Acceptable`, `Httpd.ErrorPage`, os auxiliares de handler `request`, `cookie`,
-+       `basicAuth` e `as`, e os pacotes de escolhas `frontends`, `httpServers` e
-+       `webserverErrorPages`.
-+     - `scintillate.servlet` (JVM) — `JavaServlet` e a anotação `@servlet`, para um contêiner de
-+       servlets.
-
-% 0 1 0 104a37fecb2f33f5040d68578e8fdd1c
-
-@ 0 7 0 000c1917201d1e300b738d1dc6a88fc5
-+       `SocketServer(port, local, tls)` é um servidor HTTP sobre um `java.net.ServerSocket`,
-+       independente do `httpserver` do JDK. `port` é a porta a vincular, ou `0` para uma porta livre
-+       escolhida pelo sistema; `local` (padrão `true`) vincula apenas `localhost`, e `false` vincula
-+       todas as interfaces; `tls` é um `Optional[Tls]` que, quando presente,
-+       serve TLS e oferece `h2` e depois `http/1.1` por ALPN, de modo que um cliente que fala HTTP/2
-+       o negocia durante o handshake. Precisa de um given `Httpd.ErrorPage`, que transforma um
-+       handler que lança uma exceção em uma resposta.
-
-% 0 1 0 192caaf4be7a4c8811c6c6bc6d1ac158
-
-@ 2 1 0 17a2b6c8cfc97e5f0d7b59d4f54df296
-+   entry .ErrorPage   como a exceção de um handler se torna uma resposta
-
-% 3 1 0 14a0fed46f4b6a270e40e94cfafcd1ad
-
-@ 4 5 0 192ebb4cbe2051e40328c19c1492358a
-+         Um `Httpd.ErrorPage` é uma função do `Throwable` que um handler lançou e do
-+         `Http.Request` que ele estava servindo para o `Http.Response` que o cliente recebe. Todo
-+         backend precisa de um como given quando é construído (`SocketServer`, `Httpd`, `Reactor`),
-+         e os três de `webserverErrorPages` — mínimo, estilizado e com stack trace — são importados
-+         pelo nome; o de um programa é um lambda:
-
-% 10 2 0 0ad943b6f73221e801c5b0864625f41a
-
-% 13 1 0 0034e230ef8a7e2b181db263fc5e261e
-
-% 14 1 0 0dfe913f8a09f10002d3cef5fbfaaab6
-
-% 15 1 0 1b15b3afa94f84ca07de481d8f69fd5f
-
-@ 17 3 0 17922291f01ad155138be3cb1688fe15
-+         A exceção de um handler só chega à página de erro quando escapa do handler como exceção
-+         lançada; um erro lançado por meio de uma `Tactic` que o handler fornece é assunto do próprio
-+         handler.
-
-% 20 1 0 14602f105c40e7311ea73146bd1ed774
-
-% 21 1 0 12c129525e67bb8d07d3ffff714ec632
-
-@ 22 1 0 023362b795d22b0817ef0581baf082af
-+     entry #handle   a resposta para um throwable e a requisição que ele interrompeu
-
-@ 0 3 0 12737cd3c69f0e4e1f80c2e15916624c
-+       `SocketServer.handle` constrói um quando `frontends.reactiveFrontend` está no escopo; ele
-+       também pode ser usado diretamente, como um valor com um `#port` e um `#stop()`, que é como um
-+       teste o exercita sem um `Monitor`. Precisa de um `Httpd.ErrorPage` e de um
-
-@ 0 6 0 066ea86a6863b12517c30e57c83cd7f4
-+       Um `Httpd.ErrorPage` é exigido por todo servidor; nenhum é escolhido por padrão.
-+       `minimalErrorPage` é uma resposta de texto de uma linha, sem dependências.
-+       `styledErrorPage` e `stackTracesErrorPage` são páginas HTML construídas a partir de modelos
-+       empacotados no jar do scintillate, lidos por meio do given `Classloader` no escopo (como
-+       `classloaders.threadContextClassloader`), e a segunda inclui o stack trace da exceção, o que
-+       convém ao desenvolvimento e não à produção.
-
-% 0 1 0 00213aaa070f8f080cc52bc4cfb423d4
-
-@ 0 9 0 1c96810512698900190cf0cc84769acf
-+       O `port.serve[protocol](handler)` do urticose serve um protocolo em uma porta por meio de um
-+       given `protocol is Protocolic over port`, e estes quatro givens fazem de `Http` um protocolo
-+       desses sobre as `Tcp.Port` `80`, `443`, `8080` e `8000`: `jdkHttpserver` e
-+       `jdkHttpserverPublic` servem por meio de `Httpd`, `soundnessHttpd` e `soundnessHttpdPublic`
-+       por meio de `SocketServer`, e as variantes `Public` vinculam todas as interfaces, e não
-+       apenas `localhost`. Um deles é importado pelo nome, e o handler é a mesma função de contexto
-+       que `handle` recebe. Cada given retém a `Tactic[Httpd.Error]`, o `Monitor`, o `Probate`, o
-+       `Httpd.Event is Loggable` e o `Httpd.ErrorPage` a partir dos quais é construído, de modo
-+       que são necessários os mesmos valores contextuais que para `SocketServer#handle`.
+@ 0 7 0 09e52c4b33dc4eaf0856a499119f5714
++     Tudo é exportado para o guarda-chuva `soundness`, exceto `Http2Session`, `Http2Serve` e a
++     extensão `as`, que colide com o `as` do distillate e é acessada como `scintillate.as`. Os
++     pacotes de escolhas são espelhados no guarda-chuva (`soundness.frontends`,
++     `soundness.httpServers`, `soundness.webserverErrorPages`); seus givens são importados
++     pelo nome, já que `import soundness.*` não importa givens. Os givens de `httpServers` no
++     guarda-chuva são encaminhadores escritos à mão, e não um `export`, porque um encaminhador
++     de export sintetizado perde o tipo refinado anotado com capturas de um given.

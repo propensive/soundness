@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 061d9e91467c5dcb1231a8e794ff0aaa
++ 当流在读到预期字节数之前被截断时抛出。
+
+@ 0 1 0 0f945f311c47203d099309b3ecbea215
++ - 源代码：`lib/zephyrine/src/core/zephyrine.Truncation.scala`

@@ -1,5 +1,8 @@
 jiku 2 release
 
-% 0 1 0 087978fb871a8ac209d0ae1fa5a95d6b
+@ 0 2 0 0fd81d184d2e2dac058f7d139fd38bfe
++ row  `gitBackends.commandlineGit`  running the `git` command  as `git` does  Git's own behavior in full: hooks, filters, credential helpers, submodules
++ row  `gitBackends.soundnessGit`  reading and writing Git's formats directly  through a transport: `SmartHttp`, `SshCommand`  no dependency on `git`
 
-% 0 1 0 121393594c97df22190214b83e6ef500
+@ 0 1 0 13dc68d95b318fa319c5250239d3b523
++ row  SSH  `SshKeygen.Signer(key)`  `SshKeygen.Verifier(allowedSigners)`  `ssh-keygen -Y`, as `gpg.format = ssh` has Git do

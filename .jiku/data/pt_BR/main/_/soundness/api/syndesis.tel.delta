@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 18ee8ef2bce53dd30233e174a61dd74c
++         Uma instância é um único rótulo DNS em UTF-8 (RFC 6763 §4.1.1) — espaços e pontos
++         incluídos, sem escape, até 63 bytes — prefixado ao nome do seu serviço, de modo que
++         `Instance(t"Hamlet's Printer. Upstairs", fury)` tem os rótulos
++         `Hamlet's Printer. Upstairs`, `_fury`, `_tcp`, `local`. Ela é exibida na forma de
++         apresentação do §4.3, com os pontos do rótulo escapados:
++         `Hamlet's Printer\. Upstairs._fury._tcp.local`.
+
+@ 0 10 0 1508020dfe77db990759e362e6d73ce4
++     entry #advertise   sonda, reivindica e anuncia uma instância, como `Discovery.Backend#advertise`
++         Publica o PTR a partir do tipo de serviço (e a partir do metatipo de enumeração, e de cada
++         subtipo), os registros SRV e TXT e os registros de endereço do host; os três últimos são
++         exclusivos da instância, então levam o bit de cache-flush. Os registros PTR e TXT vivem 75
++         minutos, o resto dois minutos. Um nome que este responder já detém é renomeado sem sondagem.
++     entry #withdraw   envia a despedida de um anúncio e libera o empréstimo
++     entry #browse   inicia uma procura, relatando imediatamente as instâncias conhecidas e consultando de novo em intervalos que dobram
++     entry #dismiss   para o laço de nova consulta e o relay de uma procura, e libera o empréstimo
++     entry #resolve   resolve uma instância a partir do cache, ou consulta os seus registros e espera até o tempo limite
++   entry .Error   lançado quando o responder não consegue iniciar: nenhuma interface, ou um grupo em que não consegue entrar

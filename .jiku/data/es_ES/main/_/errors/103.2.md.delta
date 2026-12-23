@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 0a588d6156feca4010758c7c43d55927
++ Se lanza cuando una petición HTTP que se ha recibido no se puede analizar.
+
+@ 0 3 0 0c6d6269e1580c1f1de2e93995ea4543
++ Abarca los fallos de una petición tal como la lee un servidor: una línea de petición mal formada,
++ un host que falta o no es válido, una línea de petición o unas cabeceras que superan su límite. Una
++ respuesta fallida es, en cambio, un `Http.Error`, y una conexión fallida un `Connect.Error`.
+
+@ 0 2 0 0ff59d8698fada8011b3326b16737b94
++ El motivo nombra la parte de la petición que falla. La petición la escribió su cliente, así que el
++ remedio está allí: un servidor no puede hacer más que rechazarla.

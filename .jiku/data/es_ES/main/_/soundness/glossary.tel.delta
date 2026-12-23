@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 2 0 164f41899bf8998a07ed14163b122eef
++       Convertir un nombre tal como lo ve la JVM, codificado por el compilador de Scala, como
++       `Play$` o `$anonfun$1`, de nuevo en el nombre que se escribió en el código fuente.
+
+@ 0 2 0 111eb81a292e348912bdb2606e934a3e
++       El tipo infijo en un tipo de retorno, como en `Text raises Parse.Error`, que declara que un
++       método puede fallar con ese error. Exige al llamante una [táctica] para el error.
+
+@ 0 3 0 097ad21e59d32ea512d696124ee45b94
++       La unidad de ejecución que hay debajo de una tarea: una abstracción de un hilo con las tres
++       operaciones que la suspensión necesita, que son interrumpir, unirse y desaparcar. Un supervisor
++       suministra las hebras, así que se puede conectar un planificador que no esté construido sobre hilos.

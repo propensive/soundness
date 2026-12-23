@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 2 0 0 185e0c9086bd15560b6596ba49834f26
++ topic simd
++   title  SIMD
++   group  Data formats
++   summary  loops over many elements at once, compiled to vector instructions
++
+
+@ 2 0 0 0efc781ac7528ea219a928924997a96c
++ topic automatic-https
++   title  Automatic HTTPS
++   group  Networking and the web
++   summary  certificates obtained and renewed from an ACME authority
++

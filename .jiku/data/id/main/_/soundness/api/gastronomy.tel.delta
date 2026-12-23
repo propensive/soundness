@@ -1,17 +1,11 @@
 jiku 2 language
 
-@ 0 8 0 06df1ac10a1ff9001204cb1e54e3e00d
-+     Di luar digest, pustaka ini memuat **kosakata izin kripto** bersama — `Concession`,
-+     `Permit`, `Permit.Processing`, dan paket `cryptoPermits` — yang juga dipakai sebagai gerbang
-+     oleh enigmatic (cipher, HMAC, tanda tangan) dan telekinesis (TLS), sehingga satu impor
-+     seperti `cryptoPermits.permitDisallowedCrypto` mencakup hash lemah dan cipher lemah
-+     sekaligus; antarmuka `Signing` yang diimplementasikan cipher penandatanganan enigmatic;
-+     `Hash#hmacName`, nama JCE yang dipakai `hmac[Sha2[256]](key)` milik enigmatic; `Feistel`,
-+     jaringan Feistel atas nilai 64-bit; dan, dalam komponen `multihash`-nya, amplop
-+     `Multihash` yang mendeskripsikan dirinya sendiri dari spesifikasi multiformats, dengan
-+     `Multicodec` yang memetakan setiap algoritme ke kode terdaftarnya.
+@ 0 3 0 1a95e1e12abcd45c1d60339ce8c15fed
++     Semuanya kecuali `HashWeakness` diekspor ke payung `soundness`, dan paket pilihan `providers`
++     serta `cryptoPermits` digabungkan dengan paket milik payung itu sendiri, sehingga pengguna
++     menulis `import soundness.*` lalu mengimpor penyedia dan izin apa pun menurut nama.
 
-@ 0 6 0 0480b49332d729a70895b63b291546a6
+@ 0 6 0 0223c73505dc337405d6348bde4d64ea
 +       `Permit[concession]` adalah kapabilitas yang diwajibkan oleh `digest`, `checksum`, `hmac`,
 +       `encrypt` dan `sign` milik enigmatic, serta konfigurasi TLS milik telekinesis, sebelum
 +       memakai sesuatu yang didaftar NIST SP 800-131A sebagai deprecated atau dilarang:
@@ -19,68 +13,3 @@ jiku 2 language
 +       `Permit[Concession.NonCryptographic]`. Izin ini di-erase, sehingga tidak berbiaya apa pun
 +       pada waktu eksekusi; ia adalah gerbang waktu kompilasi. Sebuah `Permit` juga merupakan
 +       `Permit.Processing`, sehingga ia juga mencakup verifikasi dan dekripsi.
-
-% 0 1 0 018590edee33b75406df6b5390ad9fc1
-
-@ 0 8 0 16b4ca942ad8d3270e29d230f402e46e
-+   entry .Processing   bukti ter-erase bahwa data yang sudah dilindungi boleh *diproses* dengan algoritme yang lemah
-+     detail
-+         NIST SP 800-131A membedakan *penerapan* perlindungan (mengenkripsi, menandatangani,
-+         melakukan hash) dari *pemrosesan* data yang sudah dilindungi (mendekripsi, memverifikasi), dan
-+         mengizinkan yang kedua lebih lama: "legacy use". `Permit.Processing[concession]` hanya
-+         memberikan pemrosesan; `Permit` memperluasnya dan memberikan keduanya.
-+         `cryptoPermits.permitLegacyCrypto` adalah satu-satunya izin yang murni untuk pemrosesan,
-+         untuk Triple-DES dan DSA, dipakai oleh `decrypt` dan `verify` milik enigmatic; operasi
-+         gastronomy sendiri semuanya menerapkan perlindungan dan memerlukan `Permit` penuh.
-
-@ 0 6 0 13e6f9fc1b19077b1b855a0a6b44e0d0
-+         Tanpa izin, galat kompilasinya berbunyi _this operation uses an algorithm whose status is
-+         "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
-+         process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
-+     refer gastronomy.Permit
-+     refer gastronomy.cryptoPermits
-+     entry .acceptable   `Permit.Processing[Concession.Acceptable]`, selalu dalam cakupan
-
-@ 0 6 0 07cc46e3af292f84074db29eed6044cd
-+       Sebuah konsesi menamai satu hal spesifik yang diterima program dengan mengimpor izin: hash
-+       yang rusak, cipher yang lemah, kunci yang pendek, mode tanpa autentikasi, atau pengaturan TLS
-+       yang longgar. Penanda-penanda itu adalah sealed trait tanpa anggota, dipakai hanya sebagai
-+       argumen tipe `Permit` dan `Permit.Processing`; semuanya tinggal di sini, di pustaka kripto
-+       terendah, sehingga hash milik gastronomy, cipher milik enigmatic, dan TLS milik telekinesis
-+       berbagi satu kosakata dan satu set impor `cryptoPermits`. `HashWeakness` memetakan setiap
-+       algoritme hash ke konsesinya.
-
-@ 0 7 0 0c9824880dfc588916b7452104ef43f7
-+       Setiap given adalah interseksi ter-erase dari `Permit` halus (atau `Permit.Processing`),
-+       dinamai menurut status algoritme NIST SP 800-131A — *deprecated*, *legacy use*,
-+       *disallowed* — atau menurut tahun, dan mencakup hash di sini serta cipher dan pengaturan TLS
-+       di enigmatic dan telekinesis. Tingkat-tingkatnya bersarang secara inklusi:
-+       `permitDisallowedCrypto` memuat setiap izin algoritme, dan setiap `permitCryptoThrough<year>`
-+       memuat izin tahun-tahun sebelumnya. Imporlah yang tersempit yang mengizinkan apa yang
-+       dibutuhkan program, agar konsesinya tetap terlihat:
-
-@ 0 24 0 0062864eae2105f90ac335b644aa4752
-+   entry .permitNonCryptographicHashes   digest dengan CRC-32, CRC-64, Adler-32 atau MurmurHash3
-+       `Permit[Concession.NonCryptographic]`: menyatakan bahwa tidak ada lawan dalam model
-+       ancaman — deteksi korupsi, tabel hash, Bloom filter — yang merupakan konsesi yang berbeda
-+       dari hash yang rusak, sehingga tidak termuat dalam `permitDisallowedCrypto`.
-+   entry .permitDeprecatedCrypto   SHA-1 dan Triple-DES: dapat dipakai tetapi bersifat transisi
-+       `Permit[Concession.TripleDes] & Permit[Concession.Sha1]`: status "deprecated" dari NIST.
-+       Impor untuk program yang masih harus menghitung SHA-1, seperti untuk nama objek Git.
-+   entry .permitDisallowedCrypto   setiap algoritme, panjang kunci, dan mode yang rusak atau tidak disetujui, termasuk MD5 dan SHA-1
-+       `Permit` untuk `Des`, `Rc2`, `Blowfish`, `TripleDes`, `Dsa`, `SmallRsa`, `Ecb`,
-+       `Unauthenticated`, `Md5` dan `Sha1`: status "disallowed" dari NIST, yang mencakup setiap izin
-+       algoritme yang lebih lemah. Ia tidak mencakup `NonCryptographic` maupun izin TLS.
-+   entry .permitLegacyCrypto   memproses data yang sudah dilindungi dengan Triple-DES atau DSA: hanya mendekripsi dan memverifikasi
-+       `Permit.Processing[Concession.TripleDes] & Permit.Processing[Concession.Dsa]`: "legacy use"
-+       dari NIST. Ia bukan `Permit`, sehingga tidak mengizinkan enkripsi atau penandatanganan baru,
-+       dan tidak mengizinkan digest gastronomy.
-+   entry .permitUnauthenticatedCrypto   mode block cipher apa pun tanpa autentikasi (bukan AEAD), untuk enigmatic
-+       `Permit[Concession.Unauthenticated]`: setiap mode block cipher kecuali yang AEAD, yang
-+       digerbangi oleh enigmatic.
-+   entry .permitLegacyTls   TLS 1.0 dan 1.1, DH ephemeral kecil, dan suite CBC, untuk telekinesis
-+       `Permit` untuk `Tls10`, `Tls11`, `SmallDh` dan `CbcCipher`. Mengaktifkan kembali ini di JDK
-+       berlaku untuk seluruh proses.
-+   entry .permitUntrustedCertificates   sertifikat pihak lawan yang kedaluwarsa atau bertanda tangan sendiri dan ketidakcocokan hostname, untuk telekinesis
-+       `Permit` untuk `ExpiredCertificate`, `SelfSignedCertificate` dan `UnverifiedHostname`.
-+   entry .permitUncheckedRevocation   terhubung tanpa memeriksa pencabutan sertifikat, untuk telekinesis

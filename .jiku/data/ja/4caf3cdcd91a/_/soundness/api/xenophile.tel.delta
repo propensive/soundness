@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
++   entry .apply   キャリアの値を `Js` として包む
++   entry .as   包まれた値をそのキャリア型で：`js.as[String]`
++       `Js` に対する拡張であり、検査されないキャストなので、キャリアはコーデックが示すものでなければならない。
++   entry .s8Encodable   `S8` は `Byte` として越える
++   entry .s8Decodable   `Byte` から読まれる `S8`
++   entry .s16Encodable   `S16` は `Short` として越える
++   entry .s16Decodable   `Short` から読まれる `S16`
++   entry .s32Encodable   `S32` は `Int` として越える
++   entry .s32Decodable   `Int` から読まれる `S32`
++   entry .u8Encodable   `U8` はそのビットによって `Byte` として越える
++   entry .u8Decodable   `Byte` のビットから読まれる `U8`
++   entry .u16Encodable   `U16` はそのビットによって `Short` として越える
++   entry .u16Decodable   `Short` のビットから読まれる `U16`
++   entry .u32Encodable   `U32` はそのビットによって `Int` として越える
++   entry .u32Decodable   `Int` のビットから読まれる `U32`
++   entry .intEncodable   `Int` はそのまま越える
++   entry .intDecodable   そのまま読まれる `Int`
++   entry .doubleEncodable   `Double` はそのまま越える
++   entry .doubleDecodable   そのまま読まれる `Double`
++   entry .boolEncodable   `Boolean` はそのまま越える
++   entry .boolDecodable   そのまま読まれる `Boolean`
++   entry .textEncodable   `Text` は `String` として越える
++   entry .textDecodable   `String` から読まれる `Text`
++   entry .unitDecodable   何からでも読まれる `Unit`：効果のために行われた呼び出しの結果
++   entry .foreignEncodable   `Foreign` は、それが保持する JavaScript の値として越える
++   entry .foreignDecodable   JavaScript の値そのものとして読まれる `Foreign`
++   entry .optionalEncodable   `Optional` はその値として、`Unset` の場合は `null` として越える
++   entry .optionalDecodable   `null` または `undefined` かもしれない値から読まれる `Optional`
++   entry .listDecodable   JavaScript の配列から要素ごとに読まれる `List`
++       それ自体が `Decodable in Js` であるどの要素型にも使えるので、外部の配列を `call` の
++       型引数にできる：`window.navigator.languages.call[List[Text]]()`。
++   entry .seriesDecodable   JavaScript の配列から要素ごとに読まれる `Sequence`
++   entry .urlEncodable   アドレスはそのテキストとして越える
++   entry .urlDecodable   `URL` のような JavaScript の値のテキストから読まれるアドレス
++   entry #value   包まれたキャリアの値。型なし

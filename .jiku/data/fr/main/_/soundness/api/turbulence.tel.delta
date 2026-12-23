@@ -1,45 +1,35 @@
 jiku 2 language
 
-@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
-+       Valeurs qui peuvent former un flux sans instance propre : `Data` et `Text` (`.bytes`,
-+       `.text`, et `.textData` pour diffuser du texte sous forme d'octets via le `Codepage` dans
-+       la portée), une `Chain[Data]` ou une `Chain[Text]` de morceaux, un `HttpStreams.Body`, un
-+       `Stream.Source[Data]` de zephyrine, et les `InputStream`, `ReadableByteChannel` et `Reader` du
-+       JDK. Un flux ouvert sur une source du JDK lève `Truncation.Error` via la `Tactic` capturée
-+       par le given si la source échoue en cours de lecture, et ferme la source lorsqu'il se
-+       termine.
+@ 0 5 0 153a7c1c155d9b640ea63c6bc543a066
++     Tout sauf `httpBody` et `stream` est exporté vers le package parapluie `soundness` ; les packages de
++     choix `lineSeparation`, `stdios` et `wasiApis` fusionnent avec ceux du package parapluie. Leurs
++     givens s'importent par leur nom, car `import soundness.*` n'importe pas les givens ; les
++     givens des objets compagnons (`Streamable.bytes`, `Readable.dataText`,
++     `Writable.outputStreamData`, …) sont résolus par la portée implicite, sans import.
 
-@ 0 1 0 112e0f055533d28b1de9f74f8eaebbee
-+   entry .spring
-+     info
-+         un `Stream.Source[Data]` de zephyrine est une source d'octets, qui crée un nouvel endpoint à
-+         chaque lecture
+@ 0 7 0 093052c8fce2006c004e57463b6f7972
++       Ainsi, un type qui n'a qu'une instance `Streamable by Data` se lit comme `Text`, et un
++       type qui n'a que `Streamable by Text` se lit comme `Data`, pourvu qu'un encodage soit
++       disponible ; un type qui a les deux préfère la voie directe. Comme ce sont des givens et
++       non une macro, une instance manquante est un simple échec de recherche implicite : le
++       message est _the source cannot be read
++       as the target type; this needs a `Source` instance for the source and an `Aggregable`
++       instance for the target, plus a `Charset` or `Codepage` if their operands (Data/Text)
++       differ_.
 
-@ 0 7 0 078c0d4aee944613097c8bb880b6622d
-+   detail
-+       `Truncation.Error(total)` est l'erreur `↯/s.60.1`, _the stream was cut prematurely after
-+       `total`_, où `total` est le nombre de `Memory` livrés avant l'interruption. La lecture d'un
-+       `Stream.Source` et les givens `Streamable` des sources du JDK interrompent avec elle via une
-+       `Tactic` ; les givens `Writable` et `Sink` des cibles du JDK la lèvent avec `raise` via un
-+       `Emit`, car un écrivain ne fait que signaler une interruption et n'interrompt jamais. Le
-+       type se trouve dans zephyrine, à côté de `Stream` et `Stream.Source` ; cet export permet à
-+       `import turbulence.*` de suffire aux modules qui le nomment.
+@ 0 4 0 1973e5c7f22d42e51f4769d79cc3bc39
++     detail
++         `Loadable.fromData[result](stream)` consomme le flux. Il préfère un `result is
++         Loadable by Data` ; à défaut, il utilise un `Loadable by Text` via le `Charset` et le
++         `Buffering` dans la portée ; et en l'absence des deux, la compilation échoue avec
++         _the result
++         type has no `Loadable` instance_.
 
-@ 0 5 0 0f26127593cdd1760973a5fdcbe31d07
-+   entry #readLine   lit une ligne depuis le lecteur partagé, sans son retour à la ligne, ou `Unset` en fin d'entrée
-+       Ne lit pas au-delà du retour à la ligne, si bien que ce qui suit reste disponible pour la
-+       lecture suivante, d'une ligne ou d'un caractère. Un retour chariot placé avant le saut de
-+       ligne ne fait pas partie de la ligne, et une dernière ligne sans retour à la ligne reste une
-+       ligne. Une entrée fermée pendant la lecture est terminée.
+@ 0 1 0 05954611652c532d05f4f785f0991c4b
++       `a\rb` est l'unique ligne `a\rb`, et `a\r\nb` fait les deux lignes `a\r` et `b`.
 
-@ 0 5 0 1fafd780a8c9c3d01fd1e513b63f5cd8
-+   detail
-+       `In.read(array)` remplit un tableau d'octets depuis le `in` du `Stdio` et renvoie le
-+       nombre lu (ou `-1` en fin d'entrée), et `In.close()` le ferme. `In.readLine()` est la ligne
-+       suivante, sans son retour à la ligne, ou `Unset` en fin d'entrée. La lecture caractère par
-+       caractère passe par `Stdio#readChar` et `Stdio#ready`.
-
-% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
-
-@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
-+   entry .readLine   la ligne suivante de l'entrée standard, sans son retour à la ligne, ou `Unset` à la fin
+@ 0 3 0 08bba26371046d410a1fc932c765488d
++     detail
++         `Interface[Wit](cp"/turbulence/cli.wit")` : la ressource est vérifiée à la compilation,
++         et le WIT qu'elle contient définit les imports `stdout`, `stderr` et `stdin` avec leurs
++         ressources `output-stream` et `input-stream`.

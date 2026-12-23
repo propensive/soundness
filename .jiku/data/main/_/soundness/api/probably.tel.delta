@@ -1,1 +1,39 @@
 jiku 2 release
+
+@ 0 1 0 12d5beade093a32a020682ee7f253cfa
++       (`n"square"`) and tags (`n"slow"`), both `n"…"` literals checked at compiletime
+
+@ 0 1 0 0885613a105f72fd1f4904c44e0b8a2c
++     The library has six components. `probably.core` (JVM, Scala.js and Scala Native) holds
+
+@ 0 2 0 19d5fdf43238b22106d1396095183d51
++     for a host; `probably.diagnosis` (JVM only) adds `Dissector`, the engine which
++     diagnoses a failed assertion, and with it a dependency on the compiler; and
++     `probably.coverage` and `probably.instrument` hold `Coverage` and `Instrumenter`, by which
++     a host counts what each test reaches. `Entry`, `ReportLine`, `Selection`, `Standalone`,
++     `TestEvent` and `TestsMap` are not exported to the `soundness` umbrella, and are imported
++     from `probably` by name. Nor is `probably.Tag`, whose
+
+@ 0 1 0 031ecc5b80cebe431533da8abb3980a6
++       number")`: a compiletime-checked Java identifier which addresses the test in selections
+
+@ 4 0 0 10a4b421fd36d3b10eb6104a0c0b07e9
++       import probably.TestEvent
+
+@ 0 1 0 1943bbd9ff1d0aa913b449f8386310c4
++ entry .Impromptu   the topic of a `Testable` whose tests are not attributed to a `Suite` at compiletime
+
+@ 0 1 0 0452d4b9edc212e81b0ca0db7aa752e8
++       n"slow", n"network")`, checked at compiletime against the `Tagging` rule
+
+@ 5 0 0 1d13e407a0903d400cc986d3b4182847
++       import probably.Selection
+
+@ 4 0 0 0d1ed6357e08ed4c1cc0a45ef4a3acc6
++       import probably.Selection
+
+@ 1 0 0 1a3e9ad4ef158f9d1e1d66a18d74eaec
++       import probably.{Selection, Entry}
+
+@ 4 0 0 1a4a627bf1da1b350aca2ff066b06cab
++       import probably.TestEvent

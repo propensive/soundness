@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 2 0 0e966f6bbcba1e38198f7f7dcd7ee581
++ 当字面量主体包含不是十六进制数字的字符时，由 Hypotenuse 的 `hex"…"` 字面量宏在编译时抛出。
+
+% 0 1 0 02000c1675099315010b97bdba7aef6d

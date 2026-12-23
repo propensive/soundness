@@ -1,36 +1,18 @@
 jiku 2 language
 
-@ 0 2 0 160ce135efc710af14c789cab4d5d34f
-+       Her rüzgâr kısaltmasıyla (`N`, `NE`, `NNE`) gösterilir; herhangi bir gülün kerterizi de,
-+       hangi noktaya düşerse düşsün, öyle gösterilir.
+@ 0 6 0 03b75bb1adca91f50883e7beae2e2d36
++     - `geodesy.angle` — `Angle`, aritmetiği, `Degree`, `ArcMinute`, `ArcSecond` ve
++       `deg` ile `rad` genişletmeleri. Hypotenuse ve spectacular dışında hiçbir şeye bağımlı değildir;
++       böylece metin yığınının altındaki kütüphaneler (bir rengin tonu, bir döndürme) geri kalanı
++       olmadan bir açı kullanabilir.
++     - `geodesy.core` — `Location`, `Compass` ve rüzgârlar, `Directional`, `Locatable`,
++       `Geolocation`, `angleShowable` ve `compassBearings` paketi.
 
-@ 0 2 0 180bb08d6cde775902d8133278f558ee
-+   entry .showable   bir ana rüzgârı kısaltmasıyla gösterir: `N`, `E`, `S` ya da `W`
-+       Companion nesnesindedir, bu yüzden içe aktarma gerektirmez: `North.show` `t"N"`'dir.
+% 0 1 0 14b398956d73a0ca105bacb5a5a9daa9
 
-@ 0 2 0 03ccca9766fc034915ae418283462419
-+   entry .showable   bir ara rüzgârı kısaltmasıyla gösterir: `NE`, `SE`, `SW` ya da `NW`
-+       Companion nesnesindedir, bu yüzden içe aktarma gerektirmez: `Northeast.show` `t"NE"`'dir.
+% 0 1 0 11d014efda35dc8214b055f81197223a
 
-@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
-+ entry .HalfWind   16 noktalı bir gülün sekiz yarım rüzgârı, `NorthNortheast`'ten `NorthNorthwest`'e
-+     Her ana ve ara rüzgâr arasındaki noktalar; bir `Compass[16]` gülü bunları sekiz rüzgâra
-+     ekler: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
-+     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` ve `NorthNorthwest`. Durumlar
-+     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` ve `NorthNorthwest`. Durumlar
-+     `geodesy` paketine ve şemsiye modüle aktarılır, bu yüzden yalın yazılır. Bir yarım
-+     rüzgâr, diğer rüzgârlar gibi kısaltmasıyla gösterilir: `NorthNortheast.show` `t"NNE"`'dir.
-
-@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
-+         Kurucuları ve kodekleriyle opak `Location = Long` türü. `geodesy` paketi altındaki
-+         sayfası tam açıklamayı içerir.
-+     entry .apply   bir enlem ve boylamdan, iki açı olarak bir konum
-+         `Location(51.5.deg, Angle.degrees(-0.13))` önce enlemi alır. Her açı kabul edilir:
-+         boylam `[−180°, 180°)` aralığına indirgenir, enlemin aralığı ise denetlenmez; bu yüzden
-+         ±90°'nin ötesindeki bir enlem bir hata değil anlamsız bir konum verir.
-
-@ 1 4 0 0abc2c09c0640fe11a2c7a73346c1c8d
-+     entry .microdegrees   bir enlem ve boylamdan, derecenin milyonda biri cinsinden bir konum
-+         Koordinat tabloları için derli toplu bir biçim: `Location.microdegrees(51500000, -130000)`
-+         51,5° K, 0,13° B'dir. Adlandırılmıştır ve `apply`'ın bir aşırı yüklemesi değildir; böylece
-+         `Location(51, 0)` yazılıp 51° K olarak okunamaz.
+@ 0 3 0 1b652a52bda472f00fa67256e50c7bad
++         Her `Reason`, `↯/s.46.1`'in bir alt kodu olarak numaralandırılır; durumlar ve iletileri
++         `Geolocation.Error.Reason` altında tablo halinde verilmiştir.
++     entry .Reason   bir `geo:` URI'sinin neden çözülemediği, `↯/s.46.1` hatasının bir alt kodu olarak numaralandırılmış

@@ -1,5 +1,18 @@
 jiku 2 release
 
+@ 0 3 0 028679e2e476aa5506508969f80ece9a
++       gossamer's `collations.unicodeCollation` and `Writing` are built on. A rule's level
++       is reached as `hieroglyph.CollationLevel`, which the `soundness` umbrella does not export.
+
+@ 0 1 0 189dfa409f870f82171b73bb27c4859e
++     the tables must be embedded in the binary and a missing one is a panic when it is first used.
+
+@ 0 1 0 17cefd4166daef5a05b8d39f29e38682
++     Everything is exported to the `soundness` umbrella except `CollationLevel`, and the
+
+@ 0 2 0 03c53cbca3cceb261814f56ee99e4ed7
++       way (`.communicable`).
+
 @ 2 0 0 0b4b8a92e56135a407dfd49d55eb20af
 +   entry .Sanitizer   what a `Codepage` does with a character its encoding cannot represent
 +     detail
@@ -15,3 +28,15 @@ jiku 2 release
 +
 
 @ 0 12 0 10d90a53e6c1133411c3de653b4caf02
+
+@ 0 1 0 0818bf06090f71bf17504bb0ad490317
++       its length, with no table consulted; under `eastAsianScriptsMetric` or
+
+@ 0 1 0 0bd73f2ee0bdc4251cb0c4b88baf6999
++     checked at compiletime. The compiletime check consults the compiler's JVM, so an
+
+@ 0 2 0 18a82bbce43df25f122a60a8701433aa
++       Most programs meet the table through gossamer's
+
+@ 0 2 0 14977572bcee394b19d46e0e75c2eede
++       are applied in order by `CollationTable#tailor`.

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0ac262d2cf8a9ee61572a99ce61c47db
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn das, was das Lambda einer Schleife liefert,
++ weder eine Reduktion noch ein Tupel von Reduktionen noch ein einzelnes Array ist.

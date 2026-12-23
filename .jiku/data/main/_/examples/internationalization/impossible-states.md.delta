@@ -4,6 +4,8 @@ jiku 2 release
 +       import languages.{de, en, fr}
 +
 
+@ 3 2 0 1d05ea4afa40654c0f7013fdfeeef7e7
+
 @ 2 0 0 00bab9b42f46e30803deb35abc37e55c
 +   label A German locale, where it must be English or French
 +   errors show
@@ -17,8 +19,10 @@ jiku 2 release
 +       val german: Text = welcome(using Locale(de))
 + frame
 
-@ 0 9 0 0fa5e1afb3a290891e9627983b4f7883
+@ 0 11 0 17f3627521f43e9d0f770487d55c2930
 
 @ 2 0 0 0dd4efe38ffea1370ce7e9a046174fe6
 +       import languages.{en, fr}
 +
+
+@ 0 2 0 158b0638c457c7a90abd8f656ac56c5a

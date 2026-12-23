@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 7 0 0abbde18157828940eb9d60fe20a734b
++ An den Konventionen hat sich durch den Umzug nichts geändert; das Dokument wurde verallgemeinert,
++ sodass es jedes Projekt regelt, das es übernimmt, und nicht speziell Soundness. Ein Projekt legt
++ zwei Parameter fest — den genauen Text seines Lizenz-Headers (und damit dessen Länge in Zeilen)
++ und optional den Namen seines Umbrella-Pakets für Re-Exporte —, und jede andere Konvention gilt
++ unverändert. Beide werden dem Prüfer als Optionen übergeben; siehe die
++ [Consequent-README](https://github.com/propensive/consequent#options).
+
+@ 0 6 0 0bc09a512bed20af14b9ea2016bc6939
++ column  Bisher
++ column  Jetzt
++ row  `SN-799`  `F1` — Blockkommentar für den Lizenz-Header
++ row  `SN-230`  `F4` — Zeilenlänge
++ row  `SN-302`  `L1` — Regeln für Importe auf oberster Ebene
++ row  `SN-742`  `L4` — Umbrella-Re-Exporte
+
+@ 0 3 0 19f352427582abfd0617ee5f59f8674a
++ Das Plugin, das diesen Standard durchsetzt, war `lib/decorum` in diesem Repository. Es wird jetzt
++ separat als `dev.propensive:flare-plugin` veröffentlicht und über
++ `flareToolchain` in `build.mill` angewendet.

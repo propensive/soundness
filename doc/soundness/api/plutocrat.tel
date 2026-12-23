@@ -31,7 +31,7 @@ detail
     to the program.
 
     The library also checks the identifiers of finance: an `Isin`, the international
-    identifier of a security, is validated with its check digit at compile time by
+    identifier of a security, is validated with its check digit at compiletime by
     `isin"…"` or at runtime by `Isin(…)`, and `Luhn` computes and checks the Luhn digit used
     by card numbers.
 
@@ -96,7 +96,7 @@ entry .Isin   an International Securities Identification Number, validated and p
     apple.isin           // t"US0378331005"
     ```
 
-    `isin"…"` checks a literal at compile time; `Isin(text)` checks one at runtime,
+    `isin"…"` checks a literal at compiletime; `Isin(text)` checks one at runtime,
     raising `Isin.Error`. An `Isin` inspects as the interpolator which would produce it,
     `isin"US0378331005"`.
 
@@ -192,7 +192,7 @@ entry .Price   an amount with the tax on it kept separate: a principal and a tax
       ```
 
       The tax is the principal times the rate, rounded to the nearest minor unit (half up),
-      so twenty per cent of £2.94, £0.588, is £0.59. Prices of one currency add, subtract
+      so twenty percent of £2.94, £0.588, is £0.59. Prices of one currency add, subtract
       and negate, component by component, and divide by a `Double` (an anonymous given in
       the companion). A price is shown as its `#inclusive` amount, in the `Currency.Style` in
       scope; show `#principal` or `#tax` for the amount without tax, or the tax alone.

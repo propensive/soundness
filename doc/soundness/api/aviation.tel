@@ -31,9 +31,9 @@ detail
     ```
 
     A date is written as `year-Mon-day`: `2024 - Jan` is a `Monthstamp` (through
-    `Month.monthOfYear`), and `Monthstamp - 15` is the `Date`, validated at compile time by the
+    `Month.monthOfYear`), and `Monthstamp - 15` is the `Date`, validated at compiletime by the
     `monthstampSubtraction` operator against the `RomanCalendar` in scope — the Gregorian
-    calendar when none is. A date built from values computed at run time goes through the
+    calendar when none is. A date built from values computed at runtime goes through the
     calendar's `jdn` (or `Date(year, month, day)`) under a `Tactic[Moment.Error]`, and the
     `ts"…"` interpolator checks an ISO 8601 or RFC 1123 literal, giving a `Year`, `Monthstamp`,
     `Date`, `Timestamp` or `Moment` according to its precision.
@@ -83,9 +83,10 @@ detail
       `wasi:clocks` interfaces of a WebAssembly component through `wasiApis.wasiClockApi`,
       for code compiled to a Wasm target.
 
-    Everything is exported to the `soundness` umbrella, and every choice package here merges
+    Nearly everything is exported to the `soundness` umbrella, and every choice package here merges
     with the umbrella's own, so `import soundness.*` followed by
     `import calendars.gregorianCalendar` is the usual opening.
+    `Vernacular`, `TimeUnit`, `Enumerated`, `MonthRadix` and the marker `Second` are not exported.
 
 refer aviation.Date
 refer aviation.Timestamp
@@ -109,7 +110,7 @@ entry .Date   a day on the calendar: a `Timestamp in Day`, held as a Julian day 
     none, so `2012-Feb-30` and `2011-Feb-29` are compile errors and `2012-Feb-29` is not. The
     operands must be literals (or, for the calendar, one of `calendars.gregorianCalendar`,
     `julianCalendar`, `papalCutover` or `britishCutover`, possibly through a local alias): a
-    year or day computed at run time halts the expansion with a message naming it, and such a
+    year or day computed at runtime halts the expansion with a message naming it, and such a
     date is built with `Date(year, month, day)` instead, which raises `Moment.Error` under a
     `Tactic[Moment.Error]` when the date does not exist in the `Calendar` in scope.
     `Date.julianDay(n)` makes a date directly from its Julian day number, with no check.
@@ -475,8 +476,8 @@ entry .tz   the `tz"…"` interpolator: a `Timezone`, checked against the databa
     `tz"Europe/London"` is a `Timezone` whose name the compiler has confirmed is a zone of the
     tz database, so a misspelled zone is a compile error, _`Europe/Lundon` is not a valid
     timezone identifier_. It expands to code which constructs the zone's rules, so nothing is
-    read or parsed at run time, and a program carries only the zones it names. The
-    interpolator takes no `$`-substitutions; a name only known at run time is
+    read or parsed at runtime, and a program carries only the zones it names. The
+    interpolator takes no `$`-substitutions; a name only known at runtime is
     `Timezone(name)` or `text.as[Timezone]`, raising `Timezone.Error`.
 
 entry .dur   the `dur"…"` interpolator: an ISO 8601 duration as a `Timespan`, checked as the code compiles
@@ -485,7 +486,7 @@ entry .dur   the `dur"…"` interpolator: an ISO 8601 duration as a `Timespan`, 
     `nW`, `nD`, and after `T` any of `nH`, `nM`, `nS` (the seconds may have a fraction), with
     at least one component present. `M` before the `T` is months and after it minutes. A text
     which is not a duration is a compile error, and `t"P1Y".as[Timespan]` is the same parse at
-    run time, raising `Timespan.Error`.
+    runtime, raising `Timespan.Error`.
 
 entry .ts   the `ts"…"` interpolator: a year, month, date, timestamp or moment literal, by its precision
     `ts"…"` parses an ISO 8601 or RFC 1123 literal while the code compiles, and its result
@@ -979,7 +980,7 @@ entry .hourFormats   whether a shown time has twelve hours or twenty-four, and s
       composed time rendering; imported by name, or bundled by a `timeFormats` given.
   entry .twelveHourClock   hours 1 to 12, a space and the meridiem, no seconds
   entry .twelveHourSecondsClock   hours 1 to 12 and the meridiem; declared to show seconds
-      Note that as declared it shows no seconds either: its `seconds` is `false`, the same as
+      As declared it shows no seconds either: its `seconds` is `false`, the same as
       `twelveHourClock`.
   entry .twentyFourHourClock   hours 0 to 23, no meridiem, no seconds
   entry .twentyFourHourSecondsClock   hours 0 to 23, no meridiem, with seconds
@@ -1943,7 +1944,7 @@ entry .timestampInternal   the home of `Timestamp`, `Date` and `Monthstamp`
       `monthstampSubtractable`, `monthstampSubtraction`, `monthstampAddable` and
       `monthstampTimespanSubtractable`) are in the implicit scope of the underlying
       `Timestamp`; the `Monthstamp` object in the `aviation` package holds the factory and the
-      compile-time `-` operator.
+      compiletime `-` operator.
   entry .date   the date of a timestamp, its time of day dropped
   entry .time   the time of day of a timestamp, as a `Clockface`
   entry .jdn   the Julian day number of a timestamp's date
@@ -2019,7 +2020,7 @@ entry .Moment   a wall-clock reading in a timezone: a date, a time, a zone and h
       reading `23:59:60`, which is stored as `:59` and grounds to the following second. A
       reading that never happened — one in the hour clocks skip in spring — is not a field of
       the moment but a contextual `GapPolicy`: `GapPolicy.pushForward` is the default,
-      `gapPolicies.pushBackwardGapPolicy` holds the old offset, and
+      `gapPolicies.pushBackwardGapPolicy` takes the new offset, and
       `gapPolicies.rejectGapPolicy` raises `Moment.Error` with reason `Gap`.
 
       ```scala
@@ -2295,7 +2296,7 @@ entry .Monthstamp   a year and a month, `2024 - Jan`: a month-precise timestamp
   entry .apply   `Monthstamp(year, month)`: the first day of the month, as a month-precise stamp
       Computes the Gregorian Julian day number of the first of the month; the `2024 - Jan`
       operator reaches this through `Month.monthOfYear`.
-  entry .MonthstampSubtraction   the inline `-` which turns `monthstamp - day` into a `Date`, checked at compile time
+  entry .MonthstampSubtraction   the inline `-` which turns `monthstamp - day` into a `Date`, checked at compiletime
       Not usually named: the `monthstampSubtraction` given supplies it. Its `op` is a macro
       which, when the year, month and day are literals and the `RomanCalendar` in scope is a
       known one, validates the date as the code compiles and halts on an invalid one such as
@@ -2430,7 +2431,7 @@ entry .Period   a half-open range between two points of one kind: instants, date
       Two periods whose only common point would be one's finish and the other's start do not
       intersect, since the finish is excluded. Needs the point's `Comparable`.
   entry #union   one period covering both, or the two unchanged as a `Set` if they do not overlap
-      Needs the point's `Comparable`. Overlapping periods merge into
+      Needs the point's `Comparable` and `Discernible`. Overlapping periods merge into
       `Period(min(starts), max(finishes))`; disjoint ones are returned as a set of two.
 
 entry .PersianCalendar   the Persian (Solar Hijri) calendar, by Birashk's arithmetical 2820-year cycle
@@ -2497,7 +2498,7 @@ entry .Recurrence   an ISO 8601 repeating interval, `R5/2024-01-01/P1D`: a start
       ```
 
       It is `Recurrent` (`.recurrent`), so `occurrences`, `until`, `within` and `following`
-      apply to it. Note the month-end behavior: a monthly recurrence from the 31st drifts
+      apply to it. A monthly recurrence from the 31st drifts
       under `monthEnds.clampMonthEnd` (Jan 31, Feb 29, Mar 29, …) because each occurrence is
       added to the previous one, where an `Rrule` re-anchors to the start's day and skips the
       months which lack it. Text forms: `#encode` and `.decodable` are the ISO wire form, the
@@ -3020,7 +3021,7 @@ entry .Timespan   a calendar quantity of time: years, months, weeks, days, hours
       alongside the other date components, and fractional seconds keep a decimal point.
   entry .decodable   parses an ISO 8601 duration, raising `Timespan.Error` on anything else
       `t"P1Y2M3DT4H5M6S".as[Timespan]` needs a `Tactic[Timespan.Error]`. The same parser
-      backs the `dur"…"` interpolator at compile time.
+      backs the `dur"…"` interpolator at compiletime.
   entry .interpolable   the `dur"P1Y2M3DT4H5M6S"` literal, validated as the code compiles
       Reached through the `dur` extension on `StringContext`; a malformed duration is a compile
       error.
@@ -3092,7 +3093,7 @@ entry .Timespan   a calendar quantity of time: years, months, weeks, days, hours
       ```
 
       A day which lands in the gap is pushed forward by default, held back with the
-      pre-transition offset under `gapPolicies.pushBackwardGapPolicy`, or rejected under
+      post-transition offset under `gapPolicies.pushBackwardGapPolicy`, or rejected under
       `gapPolicies.rejectGapPolicy`:
 
       ```scala fuel
@@ -3370,8 +3371,8 @@ entry .Vernacular   one language's words and grammar for describing timespans an
       import monthFormats.englishMonths
       import weekdays.englishWeekdays
 
-      Vernacular.english.relativeTimespan(Timespan(minutes = -8))   // 8 minutes ago
-      Vernacular.english.rrule(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byMonthDay = List(-1)))
+      aviation.Vernacular.english.relativeTimespan(Timespan(minutes = -8))   // 8 minutes ago
+      aviation.Vernacular.english.rrule(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byMonthDay = List(-1)))
       // every month on the last day
       ```
   refer aviation.Rrule

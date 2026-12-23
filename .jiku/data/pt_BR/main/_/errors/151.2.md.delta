@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 084b6c0e3c6cf6ad0d04fdee63ad8ce5
++ Lançado em tempo de compilação pela macro `simd` do Phalanx quando a lambda de um laço dá uma lane
++ como resultado.

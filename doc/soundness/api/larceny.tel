@@ -55,8 +55,8 @@ detail
     `proscenium` types; call the underlying method directly in such a block.
 
     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
-    compiler and nothing of Soundness's. `Subcompiler` and `demilitarize` are exported to the
-    `soundness` umbrella.
+    compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
+    `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
 
 refer larceny.demilitarize
 refer larceny.Subcompiler
@@ -89,7 +89,7 @@ entry .demilitarize   compiles a block separately and returns its compile errors
     error reports none of its own late-phase warnings, since compilation of the block stops
     at the error.
 
-entry .procrastinate   defers compiling a block of source to run time, through the `Subcompiler`
+entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
     block's source text and the classpath, so that the code is compiled when the program runs
     rather than when it is built. Without the plugin it returns its argument.
@@ -157,7 +157,7 @@ entry .Subcompiler   the sub-compilation that compiles a source, and the diagnos
       detail
           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
-          nothing of Soundness's.
+          nothing of Soundness's above the `proscenium` prelude.
       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
       detail

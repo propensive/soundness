@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1991869ed420ff1d1ed7f94457002c07
++ O mesmo mecanismo funciona no sentido inverso. Uma instância de `Extrapolable` permite que um
++ literal interpolado sirva de padrão em um `match`, desmontando um valor e vinculando suas
++ substituições. É assim que funcionam os padrões de [`j"…"`](json.md#matching-json) e de
++ [`h"…"`](html.md). Uma única definição dá tanto a construção quanto o casamento.

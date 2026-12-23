@@ -99,7 +99,7 @@ detail
 
     The library is one source set, `contingency.core`, built on `fulminate` (for `Error`,
     `Message` and `Diagnostics`) and `vacuous` (for `Optional`), and it compiles for the JVM,
-    Scala.js and Scala Native alike. Everything but `raising` and `Tactic.Fatal` is exported to
+    Scala.js and Scala Native alike. Everything but `raising` is exported to
     the `soundness` umbrella, and `strategies` merges with the umbrella's own package of that
     name.
 
@@ -116,7 +116,7 @@ entry .Tactic   the capability to report an error and to abort with one: what `r
       A `Tactic[error]` is an `Emit[error]` which can additionally `abort`: a value-replacing
       abnormal exit. `success raises error` is `Tactic[error]^ ?=> success`, so every fallible
       method takes a tactic as a contextual parameter, `raise` calls its `record` and `abort`
-      calls its `abort`. What each does is the tactic's choice: a `Tactic.Throw` throws, an
+      calls its `abort`. What each does is the tactic's choice: a `Tactic.Throw` throws, a
       `Tactic.Optional` breaks out of `safely` with `Unset`, an `AccrueTactic` folds the error
       into an accumulation and carries on.
 
@@ -284,7 +284,7 @@ entry .Tactic   the capability to report an error and to abort with one: what `r
         macro which wants the error positioned at a particular tree subclasses it and overrides
         `record`/`abort` to pass the position.
     refer contingency.abortive
-    entry #diagnostics   `Diagnostics.omit`, as a given: a compile-time error needs no stack trace
+    entry #diagnostics   `Diagnostics.omit`, as a given: a compiletime error needs no stack trace
     entry #record   halts the compilation with the error's message
     entry #abort   halts the compilation with the error's message
     entry #certify   a no-op
@@ -306,8 +306,8 @@ entry .Tactic   the capability to report an error and to abort with one: what `r
     detail
         A `Tactic[exception]` for an error type with an `is Fatal` given: `record` and `abort`
         both ask the `Fatal` instance for the error's `Exit` status and `terminate()` the
-        process with it. `strategies.fatalErrors` provides the pure instance. Not exported to
-        the `soundness` umbrella: it is reached through the strategy, not named directly.
+        process with it. `strategies.fatalErrors` provides the pure instance, and the
+        tactic is usually reached through that strategy rather than named directly.
     refer contingency.Fatal
     entry #diagnostics   stack traces are captured, as a given
     entry #record   terminates the process with the error's status
@@ -513,7 +513,7 @@ entry .certify   surrenders the enclosing aggregation scope if any error has bee
     the same thing around a block.
 
 entry .safely   runs a block and makes its failure absent: the value, or `Unset`
-    `safely(block)` evaluates the block with an `Tactic.Optional` in scope and returns
+    `safely(block)` evaluates the block with a `Tactic.Optional` in scope and returns
     `Optional[success]`: the block's value, or `Unset` on the first error recorded or aborted.
     The error itself is discarded, so it is built with `Diagnostics.omit` — no stack trace is
     captured — and `safely` needs no `Diagnostics` of its own. An exception thrown by the
@@ -602,7 +602,7 @@ entry .throwErrors   runs a block under a `Tactic.Throw`, given a `CanThrow[erro
     `strategies.throwSafely`.
 
 entry .capture   runs a block which is expected to fail, and returns the error it raised
-    `capture[error](block)` evaluates the block with an `Tactic.Either` and returns the
+    `capture[error](block)` evaluates the block with a `Tactic.Either` and returns the
     `error` it recorded or aborted with. A block which succeeds is itself a failure — the
     test was checking the wrong thing — and aborts with `Expectation.Error` carrying the value
     produced: through the `Tactic[Expectation.Error[success]]` in scope, if there is one, and
@@ -624,7 +624,7 @@ entry .captured   what `capture` expands to, once it has found its tactic
     Not for direct use: `capture` is inline, and summons its tactic before calling this.
 
 entry .attempt   runs a block and returns an `Attempt`: its value, or the error it failed with
-    `attempt[error](block)` evaluates the block with an `Tactic.Attempt` and returns
+    `attempt[error](block)` evaluates the block with a `Tactic.Attempt` and returns
     `Attempt.Success(value)` or `Attempt.Failure(error)` on the first error recorded or
     aborted, for code which must branch on both outcomes. It needs a `Diagnostics` in scope,
     since the error is kept.
@@ -640,7 +640,7 @@ entry .attempt   runs a block and returns an `Attempt`: its value, or the error 
     ```
 
 entry .amalgamate   runs a block and returns its value or its error, as a union
-    `amalgamate[error](block)` evaluates the block with an `Tactic.Amalgamate` and returns
+    `amalgamate[error](block)` evaluates the block with a `Tactic.Amalgamate` and returns
     `success | error`: the value, or the first error recorded or aborted. A match on the result
     separates them, with no wrapper. Needs a `Diagnostics`.
 
@@ -699,7 +699,7 @@ entry .recover   handles chosen errors by supplying a replacement value, with `p
     `recover { cases }.protect(block)` runs the block with a tactic for each error type the
     cases cover; on the first covered error, the block is abandoned and the matching case
     body's value is returned in its place. The handler is written as match cases, and must be
-    written inline — the macro reads the cases at compile time to find which error types they
+    written inline — the macro reads the cases at compiletime to find which error types they
     cover, which is how `protect` knows which tactics to inject. An error the cases do not
     cover is not handled: its `raises` obligation propagates outward as usual.
 
@@ -1295,7 +1295,7 @@ entry .dare   `optional.dare(block)`: applies a fallible block to a present valu
 
 entry .survive   the results of a fallible lambda over a collection, with the failures dropped
     An extension on any receiver which is `Traversable by element`:
-    `collection.survive[error](element => …)` applies the lambda to each element under
+    `collection.survive[result][error](element => …)` applies the lambda to each element under
     `safely`, keeps only the results which did not raise, and returns them as a
     `List[result]`.
 
@@ -1308,7 +1308,7 @@ entry .survive   the results of a fallible lambda over a collection, with the fa
 entry .internal   the macro implementations behind `recover`, `mitigate`, `accrue`, `handle`, `track` and `validate`
   hidden
   detail
-      Not for direct use. The object reads a handler's match cases at compile time to find
+      Not for direct use. The object reads a handler's match cases at compiletime to find
       which error types they cover, builds the type lambda `[result] =>> (Tactic[E1], …,
       Tactic[En]) ?=> result` which the handler values carry, and splices the tactics into a
       `protect`ed block. The patterns it accepts: a typed pattern (a union covers each

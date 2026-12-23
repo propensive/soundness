@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1f13c549246dd2011d3b2054fe824186
++       `Optional`, `Many`, `Keyed` or `Series`;
+
+@ 0 1 0 07dc8bf79d34f65209428f73515e0125
++   entry .Multiplicity   how many values a field carries: one, at most one, any number, any number by name, or a series

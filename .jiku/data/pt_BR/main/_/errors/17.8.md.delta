@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 18f8f0734d40b4fc17f80569f7782d46
++ Lançado em tempo de compilação pela macro `functor` do Mercator quando nenhuma
++ instância de `Identity` pode ser convocada para o tipo.

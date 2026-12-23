@@ -1,78 +1,20 @@
 jiku 2 language
 
-@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
-+     这种确认就是第三个思想。当一个操作的代价随其主体之外的数据增长时，
-+     它就是 *dysasymptotic* 的：`size` 在 `Sequence` 上不花代价，
-+     在 `List` 上却是一次遍历；`List` 上的 `last` 要走到末尾，`List`
-+     上的 `at` 要从头部开始走；`Chain` 上的 `size` 会强制求值整个流，
-+     并且可能永远不返回。这样的实例在 `using` 位置接受一个普通的标记类型
-+     （`Dysasymptotic.LinearSize`、`LinearEdit`、`LinearAccess`、`UnboundedSize`、`LinearScan`），
-+     文件通过从 `dysasymptotics` 包*按名称*导入相应的 given
-+     来选择启用（`import dysasymptotics.linearSize`；通配符导入不会把 given 带入作用域），
-+     最好是在接受这一代价的那个代码块中导入，并附上注释说明为何可以接受。每一次确认都可以用
-+     grep 找到，而 `nil` 从不受门控。绕过门控的 `.stdlib.length` 会掩盖代价；应当打开门控。
+@ 0 1 0 10211531a32a3af31a173c2d40d4afeb
++       label 按位置访问是另一种确认
 
-% 0 1 0 132eba1d1d0303f105891c4544b44726
-
-@ 0 15 0 0726ad8c53eab7a717e73f1747f58379
-+         `denominative.Span` 所导出的类型，
-+         连同其由构造器组成的伴生对象。每个构造器都把字段屏蔽到其宽度，
-+         因此超出范围的行或列会被截断，而不是被拒绝。
-+     entry .Mode   `Span` 携带哪些字段：`Empty`、`Offset`、`Line`、`Lines` 或 `Area`
-+         一个枚举，可以用 `==` 比较。`Empty` 表示不存在；`Offset`
-+         是字符偏移和长度；`Line` 是一行、一列和长度；`Lines`
-+         是起始行和行数；`Area` 是起始行列和结束行列。
-+     entry .empty   不记录任何位置的跨度，所有位都为零
-+     entry .offset   `Span.offset(start, length)`：从偏移 `start` 起的 `length` 个字符，用于没有行的源
-+     entry .line   `Span.line(line, column, length)`：一行之内的 `length` 个字符
-+     entry .lines   `Span.lines(startLine, lineCount)`：连续的若干整行
-+     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`：跨越多行的区域
-+         结束行存储为相对起始行的增量，
-+         因此在起始行之前的结束行会被视为起始行。
-+   entry .Coextent   不透明的同大小令牌，以共同的大小表示
-
-@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
-+       不受门控的实例存在于 `Sequence` 和标准库的 `IndexedSeq`；`List`
-+       的实例位于 `dysasymptotics.linearAccess` 之后，
-+       因为它会重建前缀；冻结数组、`Map` 和 `Ledger` 的实例位于
-+       `dysasymptotics.linearEdit` 之后，因为每次编辑都会复制整个集合。
-
-@ 0 8 0 10295d0542f8762d15f06f247eaefc78
-+   entry #define   在 `index` 处为 `result` 的值
-+   entry .sequence   替换了一个位置的 `Sequence`；序数超出范围时保持不变
-+   entry .frozenArray   替换了一个位置的新冻结数组；需要 `dysasymptotics.linearEdit`
-+       需要元素的 `ClassTag`。副本是新的，因此冻结它不需要证明。
-+   entry .list   替换了一个位置的 `List`，会重建其前缀；需要 `dysasymptotics.linearAccess`
-+   entry .indexedSeq   替换了一个位置的标准库 `IndexedSeq`
-+   entry .map   把一个键设为某个值的 `Map`，键不存在时添加；需要 `dysasymptotics.linearEdit`
-+   entry .ledger   把一个键设为某个值的 `Ledger`，新键放在最后；需要 `dysasymptotics.linearEdit`
-
-@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
-+       `define` 的逆操作，位于 rudiments 的 `xs.omit(index)` 背后。
-+       它是一个独立的类型类，因为链式和顺序形状无法诚实地提供它：
-+       删除一个位置会使之后的每个索引移位，因此 `List` 和 `Sequence`
-+       没有实例，`omit` 在它们上面无法编译。冻结数组是例外，
-+       因为对它的每次编辑本来就会复制整个数组，所以删除一个槽位的代价与 `define` 相同；
-+       它以同样的 `dysasymptotics.linearEdit` 设置门控，`Map` 和 `Ledger`
-+       的实例也是如此。超出范围的序数或不存在的键会原样返回该值。
-
-@ 0 4 0 18f3c9b6a3c1ae5a0b1907904386f8a9
-+   entry #omit   去掉 `index` 处元素后的值
-+   entry .frozenArray   少一个槽位的新冻结数组；需要 `dysasymptotics.linearEdit` 和一个 `ClassTag`
-+   entry .map   去掉一个键的 `Map`；需要 `dysasymptotics.linearEdit`
-+   entry .ledger   去掉一个键的 `Ledger`，其余顺序保持不变；需要 `dysasymptotics.linearEdit`
-
-@ 0 3 0 0b6c107c7afb450210658f5f1e098024
-+       实例：`Sequence`（均摊 O(1)）、`Text` 和标准库的 `IndexedSeq`，
-+       不受门控；`List` 和冻结数组位于 `dysasymptotics.linearEdit` 之后，
-+       因为它们各自都要复制整个结构；`Chain` 位于 `dysasymptotics.unboundedSize` 之后。
-
-@ 0 8 0 10a735976da352f310efc5645b660277
-+   entry #lead   去掉最后一个元素后的值
-+   entry .sequence   去掉最后一个元素的 `Sequence`，均摊 O(1)
-+   entry .text   去掉最后一个 `Char` 的 `Text`
-+   entry .indexedSeq   去掉最后一个元素的标准库 `IndexedSeq`
-+   entry .list   去掉最后一个元素的 `List`，会复制其主干；需要 `dysasymptotics.linearEdit`
-+   entry .frozenArray   少一个槽位的新冻结数组；需要 `dysasymptotics.linearEdit` 和一个 `ClassTag`
-+       空数组截断后仍为空数组。
-+   entry .chain   去掉最后一个元素的 `Chain`；需要 `dysasymptotics.unboundedSize`
+@ 0 15 0 0bb281dacdf51f2002966e5592050719
++   entry #contains   该索引对该值是否有效：在范围之内，或是一个存在的键
++   entry #access   在已知有效的索引处的元素
++       不做检查：在无效索引上调用它可能会抛出异常。
++       应通过 rudiments 的 `apply`、`at` 或 `pick` 来使用它，它们会先检查或证明索引。
++   entry .frozenArray   在序数处读取冻结的 `Array[e]^{}`，通过一次边界检查和一次不检查的读取
++   entry .sizedFrozenArray   在变量序数处读取 `Sized[length]` 冻结数组
++       对 `Sized` 数组的字面量索引在编译时检查，从不会到达这个实例；变量序数仍然是经过边界检查、返回 `Optional` 的读取。
++   entry .indexedSeq   在序数处读取标准库的 `IndexedSeq`
++   entry .sequence   在序数处读取 `Sequence`，实际上是常数时间
++   entry .list   从头部开始走，在序数处读取 `List`；需要 `dysasymptotics.linearAccess`
++   entry .text   在序数处读取 `Text`，得到一个 `Char`（一个 UTF-16 码元）
++   entry .map   在键处读取 `Map`，得到其值
++   entry .ledger   在键处读取 `Ledger`，得到其值
++   entry .hashMap   在键处读取可变的 `HashMap`，得到其值

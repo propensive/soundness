@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 08b44d8ab32c3958100ba4721a7f7569
++ Um comprimento de prefixo escrito como literal é verificado em tempo de compilação, de modo que
++ `ip"10.0.16.0".subnet(33)` não compila. Um que só é conhecido quando o programa executa é verificado
++ nesse momento, e `subnet` requer uma `Tactic` para o `IpAddress.Error` que pode lançar.

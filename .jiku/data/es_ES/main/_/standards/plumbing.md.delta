@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 9 0 1e166b07c82aec1c025eb0f37427d165
++ column  Hecho a mano
++ column  Úsese en su lugar
++ row  `x.toString.tt`, un ayudante `render(x): Text` o `name(x): Text`  `x.show` (`Showable`), o `x.in[Text]`
++ row  `private inline def kebab(s: String): Text = Text(s)`  `.tt` en el punto de llamada
++ row  `text.s.replace(…).nn.tt`, cualquier viaje de ida y vuelta `.s … .tt`  una operación de `Text` de gossamer, o añadir una
++ row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`, o `text.as[Int]` (`Decodable`)
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` con un `Codepage` en el ámbito
++ row  un `toList`/`toMap` escrito a mano en un contenedor  una instancia de `Convertible`, y después `.to[List]`/`.to[Map]`
++ row  un `match` que hace corresponder cada constructor de un enum con uno de otro  `Enumerable`/`Extractable`, o un método del tipo de origen
+
+@ 0 4 0 0ecccc65bc2502cc0ca15b334c25eb61
++ El modelo no es determinista. El censo es una clasificación desde la que trabajar, no un recuento
++ que defender; los booleanos se registran para que una puntuación sorprendente pueda auditarse
++ frente al código, y un juicio se conserva según el resumen de la definición, de modo que una nueva
++ ejecución solo pregunta al modelo por las definiciones que han cambiado —o por todas, una vez,
++ después de que haya cambiado la rúbrica.

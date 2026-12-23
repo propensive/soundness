@@ -1,21 +1,21 @@
 jiku 2 language
 
-@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
-+       其值为受跟踪能力的类型不是 `Monad`，因为 `Monad` 中没有任何东西能够记录它们捕获了什么。
-+       这样的类型在其伴生对象中给出一个 `.Tracked`，就像 `parasite` 的 `Task` 那样，并且不会为它派生实例。
-+       `Monad` 是 `Findable`。
-+       `sequence` 和 `traverse` 是每个 `Monad` 都为集合提供的操作。
+@ 0 5 0 166dec8d18bc0dde1bef34603cae461a
++     _Mercator_ 对各种容器进行抽象，例如 `Option`、`Try`、`Either` 和标准集合，
++     它们的 `map` 和 `flatMap` 名称相同，却没有共同的类型，
++     抽象之后一个操作只需编写一次就能用于所有这些容器。
++     它的三个类型类构成一个阶梯：`Identity` 把值提升到容器中（`point`），`Functor` 增加映射，
++     `Monad` 增加 `bind`，也就是换了一个容器尚未使用的名称的 `flatMap`。
 
-@ 1 4 0 0649dcfc904cb8171ef5b83f890a38f2
-+   entry .Tracked   证明某个类型构造器的值是能力，因而它没有 `Monad` 的证据
-+       在类型的伴生对象中写 `given tracked: Monad.Tracked[Task] = Monad.Tracked()`，会使对其 `Monad` 的搜索因缺少实例而失败，从而改为尝试该类型自己的扩展方法，而不是 `sequence` 或 `traverse`。
+% 0 1 0 13f053261198ad1a12d82bdd754c6751
 
-@ 0 11 0 0495733f48634ec0031e66ad87c1e260
-+   entry .monad   为任何只有一个 `flatMap` 方法并具有 `Functor[F]` 的类型派生 `Monad[F]`
-+       一个 `inline given` 宏，位于隐式作用域中，适用于任何没有 `.Tracked` 的类型。
-+       `#bind` 调用该类型自己的 `flatMap`，`point` 和映射来自它找到的 `Functor`。
-+       缺少 `Functor` 是一个编译错误，_could not find Functor value for `Play`_（↯/s.17.5）；没有 `flatMap` 的类型是另一个，_the type `Play` has no flatMap methods_（↯/s.17.1），而 `flatMap` 有多个重载的类型是第三个，_the type `Play` has more than one possible flatMap method_（↯/s.17.3）。
-+   entry #bind   把返回容器的函数应用于容器的内容，并展平结果
-+       `monad.bind(value)(lambda)`：换了名称的 `flatMap`。
-+   entry #flatMap   `#bind` 的扩展方法形式，使 `for` 推导式可以通过 `Monad` 工作
-+       只要这个 `Monad[F]` 作为值位于词法作用域中，就可以用于 `F[value]`。
+@ 0 5 0 10aa5edabce69c0b0edf24847c096a58
++     有了这些类型类，两个操作随即可用，这也正是需要它们的原因：
++     `sequence` 把一个由容器组成的集合内外翻转，`traverse` 把一个可能失败的函数映射到集合上，
++     并把结果收集到一个容器中，即“解析所有这些，有任何一个失败就失败”。
++     两者都适用于任何 `Reshapable` 的 `Traversable` 集合，例如 `List`、`Set` 或 `Sequence`，
++     并以该集合自身的形状给出结果。
+
+@ 0 3 0 1cefd03d90f327670cb1a3a99cb00259
++     二者都没有导出到 `soundness` 总括包，在那里 `bind` 是 `murmuration` 的集合方法；要以 `import mercator.bind` 导入它。
++     同时导入 `mercator.*` 和 `rudiments.*` 的文件会发现 `Text` 上的 `bind` 有歧义。

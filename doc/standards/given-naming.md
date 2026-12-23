@@ -26,7 +26,7 @@ line, and often the only thing visible anywhere, so it carries the whole meaning
 
 A choice package is named for the role its members fill: a plural count noun
 (`strategies`, `stdios`, `filesystemBackends`, `probates`) or a mass noun
-(`formatting`, `threading`, `logging`). Never a singular count noun: `blockCipherModes`,
+(`formatting`, `highlighting`, `logging`). Never a singular count noun: `blockCipherModes`,
 not `blockCipherMode`. Family names are global — same-named blocks from different
 libraries merge in the `soundness` umbrella — so a family must mean one role
 everywhere.
@@ -144,7 +144,7 @@ row  `blockCipherModes`  `cbc`, `ctr`, `cfb`, `ofb`
 row  `blockCipherPaddings`  `pkcs7`, `iso10126`
 row  `regexBackends`  `re2`
 row  `internetAccess`  `online`, `offline`
-row  `endianness`  all
+row  `dateEndianness`  all
 row  `htmlDoms`  `whatwg`, `html4Transitional`
 row  `currencies`  `Usd`… (ISO codes, used as terms)
 row  `strategies`  all

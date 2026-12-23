@@ -1,0 +1,81 @@
+jiku 2 language
+
+% 0 1 0 0fb4e457f17001751ecad2c77c9a7716
+
+@ 0 1 0 0a9f7efbb657d9b20414d5792b948d90
++ 16 Aralık 2026'da, 0.82.0'dan bu yana 23 pull request ile yayımlandı. Kodun güncellenmesini gerektiren değişiklikler [geçiş notlarında](https://github.com/propensive/soundness/blob/main/etc/migration/0.83.0.md) listelenmiştir.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Genel
+
+@ 0 9 0 073d51ab26f5a9060f1f0a8d9f76825e
++ - Soundness, Proscala 1.7.0 ile derlenir ve ona karşı derlenen bir proje aynı derleyiciyi kullanır. ([#2811](https://github.com/propensive/soundness/pull/2811))
++ - Yaklaşık 110 bileşik ve fazla genel ad, `Git.Commit`, `Svg.Circle`, `Tactic.Throw`, `Supervisor.Virtual` ve `Email.Courier` gibi, ait oldukları türlerin altına iç içe alınır; böylece `soundness.*` daha az üst düzey ad dışa aktarır. ([#2823](https://github.com/propensive/soundness/pull/2823))
++ - `soundness`, Proscenium'un prelude'ünün dışa aktardığı her şeyi dışa aktarır; böylece `-Yimports:java.lang,soundness` olarak bir programın tek kök içe aktarması olabilir. ([#2832](https://github.com/propensive/soundness/pull/2832))
++ - 145 kusur düzeltildikten sonra her İngilizce belge ve API katmanı Fuel ile yeniden `main`'e karşı derlenir ve `make fuelcheck` tek bir dili ya da tek bir belgeyi tek başına derler. ([#2832](https://github.com/propensive/soundness/pull/2832))
++ - Her test takımı, aksini söyleyip gerekçesini vermedikçe ayrılık denetiminden geçer ve derleyicinin istemediği 134 yakalama denetimi kaçış kapısı kaldırılır. ([#2812](https://github.com/propensive/soundness/pull/2812))
++ - [Yol haritası](../roadmap/core.md), Soundness'ı her yerde kendi koleksiyonlarına bağlar; bir sınır dışında Java ya da Scala standart kütüphanelerinin hiçbir koleksiyonu kullanılmaz. ([#2826](https://github.com/propensive/soundness/pull/2826))
++ - Belgelerin on iki dildeki ve iki lehçedeki her çevirisi, 0.76.0'dan itibaren her sürümde eksiksizdir. ([#2830](https://github.com/propensive/soundness/pull/2830))
++ - İngilizce örneklerdeki ve API katmanlarındaki düzeltmeler her dile çevrilir ve belgelerin tamamı Fuel ile derlenir. ([#2833](https://github.com/propensive/soundness/pull/2833))
++ - Derlemedeki her indirme, bir sunucu onu geçici olarak reddettiğinde yeniden denenir; bu, bir sürümün iki aşamasını başarısız kılmıştı. ([#2834](https://github.com/propensive/soundness/pull/2834))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Çekirdek
+
+@ 0 13 0 06d9681f215003220c73f145c66a2d3d
++ - Evrensel eşitlik örneği ve onunla birlikte `CanEqual` kaldırılır: `Discernible` örneği olmadan karşılaştırılan, karmalanan ya da anahtar olarak kullanılan bir tür bir derleme hatasıdır. ([#2811](https://github.com/propensive/soundness/pull/2811))
++ - `List`, standart kütüphanenin listesinden ayrı, Proscenium'un kendi hücrelerinden oluşan bir bağlı listedir: [koleksiyonlarda](../soundness/modules/collections.md) `list.stdlib` kopyalar, `list.view` aynı listeyi kopyalamadan dolaşır ve bir standart kütüphane örüntüsü artık bir `List` ile eşleşmez. ([#2825](https://github.com/propensive/soundness/pull/2825))
++ - `Chain`, türü neyi elinde tuttuğunu kaydeden, Proscenium'un kendi tembel listesidir; böylece bir yetenek kullanan bir zincir o yeteneğin kapsamından çıkamaz ve `chain.strict` hiçbir şey tutmayan bir zincir verir. ([#2821](https://github.com/propensive/soundness/pull/2821))
++ - Mükemmel eşlemler ve kümeler anahtarlarını `Discernible` aracılığıyla karmalar: `Set.fixed` değişmez öğelerden bir küme yapar, `optimize` bir `Set` üzerinde ve kendi örneğiyle anahtarlanan herhangi bir eşlem üzerinde çalışır ve `Map.fixed` aynı karma kodunu paylaşan metinleri kabul eder. ([#2824](https://github.com/propensive/soundness/pull/2824))
++ - Bir ilkelin değişebilir dizisi üzerindeki `array.sort()`, standart sırasında, öğelerini kutulamadan sıralar. ([#2797](https://github.com/propensive/soundness/pull/2797))
++ - [Metinde](../soundness/modules/text.md) `levenshteinProximity` 2,5 ile 100 kat arasında, `jaroProximity` ise altı kata kadar hızlıdır; `tally` ve `cut` da eskiden hiç dönmedikleri `Ascii` metni üzerinde çalışır. ([#2781](https://github.com/propensive/soundness/pull/2781))
++ - `Textual`, `blank`, `trim`, `pad`, `erase` ve `join` üyelerini bir örneğin geçersiz kılabileceği üyeler olarak taşır ve `Text`'inkiler birkaç kat hızlıdır. ([#2796](https://github.com/propensive/soundness/pull/2796))
++ - Bir `Ascii` baytlarına göre kesilir ve birleştirilir; üzerindeki `cut(delimiter, limit)` de sınırına uyar. ([#2800](https://github.com/propensive/soundness/pull/2800))
++ - Bir imlecin `slice`, `clone` ve `offset` üyeleri, `grab` ve `cue` gibi, `cursor.hold`'un sağladığı `Cursor.Held`'e ihtiyaç duyar; tutulan belirtece ve sahte bir işarete yalnızca `Unsafe` ile ulaşılır. ([#2820](https://github.com/propensive/soundness/pull/2820))
++ - Bir imlecin işareti, onu oluşturan tutuşla damgalanır; böylece başka bir tutuştan saklanmış bir işareti okumak derlenmez. ([#2829](https://github.com/propensive/soundness/pull/2829))
++ - `Task.monad` kaldırılır ve [eşzamanlılık](../soundness/modules/concurrency.md) için, izlenen görevlerin bir listesi yakalama denetimi altında sıralanır. ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - JVM üzerinde bir ASCII [akışını](../soundness/modules/streams.md) UTF-8 olarak çözmek yaklaşık 3,7 kat, `Crc32`, `Crc64` ve `Adler32` ise iki ila üç kat hızlıdır. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - `window.size`, bir akışın `drain` ya da `gather` tarafından ödünç verilen penceresi üzerinde hiçbir tür belirtimi olmadan çalışır. ([#2804](https://github.com/propensive/soundness/pull/2804))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Veri
+
+@ 0 9 0 07e13f75f84155620006895d2e36ad2b
++ - [Kriptografide](../soundness/modules/cryptography.md), DES ya da 1024 bitlik RSA gibi zayıf bir algoritma için anahtar üretmek, onu kullanmakla aynı izni gerektirir. ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - Dizi `uncloak` sonrasında saklanabildiği için `cleartext.chars` kaldırılır ve bir parolanın karakterleri `cleartext.length` ve `cleartext(index)` aracılığıyla okunur. ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - Bir OCI özeti, [Docker](../soundness/modules/docker.md) için, çözüldüğünde denetlenen bir `Oci.Digest`'tir ve kod derlenirken denetlenen bir `oci"…"` değişmezi vardır. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `patch`, `diff` gibi bir `Sequence` alır ve `diff`'ten gelen bir [fark](../soundness/modules/diffing.md), öğelerinin bir `Diff`'ine çevrilir. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `tel.modify(t"name", value)` alanın adını `Text` olarak alır ve dinamik erişim için hiçbir içe aktarma gerektirmez. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - Bir `As` örüntüsü, [çözme](../soundness/modules/decoding.md) için, kullanıcının üst düzeydeki ya da bir companion'daki kendi `Extractable` örneğini bulur. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - Altmış dörtten fazla anahtarı olan bir [JSON](../soundness/modules/json.md) nesnesi anahtarlarının bir tablosunu taşır, böylece bir anahtar sabit zamanda bulunur. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - Bir etiketin öznitelikleri, bir sözcüğün iki biti aracılığıyla yinelenmelere karşı denetlenir; bu, çok öznitelikli [XML](../soundness/modules/xml.md) ve HTML okumayı hızlandırır. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - Bir [veritabanında](../soundness/modules/database.md), saklanan bir varlığa yapılan bir başvuru `==` ile karşılaştırılabilir. ([#2832](https://github.com/propensive/soundness/pull/2832))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## Bilim
+
+@ 0 4 0 0dbf7e26956235220bc5e4833f17e8e4
++ - Baytların ya da short'ların süzülmüş bir taraması, [SIMD](../soundness/modules/simd.md) için, 128 bitlik yazmaçları olan işlemcilerde `adaptiveSimd` altında bir vektör döngüsü olarak çalışır. ([#2797](https://github.com/propensive/soundness/pull/2797))
++ - [Coğrafyada](../soundness/modules/geography.md) bir `Angle` tam sayılarla çarpılır ve bölünür, bir derecenin milyonda biri cinsinden bir konum `Location.microdegrees(north, east)` olur ve bir pusulanın her yönü kısaltmasıyla gösterilir. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `595*TypographicPoint` bir `Quantity[Points[1]]`'dir. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - `MirroredDag`, düğümleri için bir `Discernible` örneği ister. ([#2811](https://github.com/propensive/soundness/pull/2811))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Test
+
+@ 0 2 0 01d34385c8cca7f21eceb3a92f089ac8
++ - Bir kıyaslamanın taban çizgisi ekseniyle türlendirilir; böylece eksenin türünün bir değeri olmayan bir taban çizgisi, eskiden hiç bulunamazken, bir derleme hatasıdır. ([#2811](https://github.com/propensive/soundness/pull/2811))
++ - `optimize` gibi çalışma zamanında aşamalama yapan kod, bir Superlunary düzeneğinin içinde ve dolayısıyla bir Sedentary kıyaslamasında çalışır. ([#2824](https://github.com/propensive/soundness/pull/2824))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 9 0 1f95d05cfc5017730976d0a6843e53f8
++ - [HTTP sunucusunun](../soundness/modules/http-server.md) reaktif ön ucu, seçici iş parçacıklarında HTTP/2 ve TLS sunar; TLS'siz bir sunucu da önsözüyle açan bir istemciye HTTP/2 sunar. ([#2803](https://github.com/propensive/soundness/pull/2803))
++ - Bir `Reactor`, tek bir okumanın isteklerine verilen yanıtları tek bir toplu yazmayla yazar ve bir `Connection: close` isteğinden sonra bağlantıyı kendisi kapatır. ([#2790](https://github.com/propensive/soundness/pull/2790))
++ - `Javascript.script`, `Javascript.module` ve yeni `Javascript.worker` içindeki alıntılanmış Scala, [DOM](../soundness/modules/dom.md) için, W3C ve WHATWG belirtimlerinin WebIDL'ine karşı denetlenerek tarayıcıyı çağırır; null olabilen sonuçlar `Optional` olur. ([#2827](https://github.com/propensive/soundness/pull/2827))
++ - Yeni `querencia.pwa` bileşenindeki `Pwa`, bir aşamalı web uygulamasının manifestini, simgelerini, service worker'ını ve kayıt betiğini tanımlar ve sunar. ([#2827](https://github.com/propensive/soundness/pull/2827))
++ - [Markdown](../soundness/modules/markdown.md) üç kata kadar hızlı serileştirilir ve vurguyla, kodla ya da bir bağlantıyla açılan bir paragraf ya da başlık artık kaçışlanmaz. ([#2822](https://github.com/propensive/soundness/pull/2822))
++ - `WebAuthn.RelyingParty`, [WebAuthn](../soundness/modules/webauthn.md) için bir `Hostname` ve bir `Origin` listesi alır. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - [Uluslararasılaştırmada](../soundness/modules/internationalization.md) `en(…) | fr(…) | de(…)`, kapsamda hangi `Locale` olursa olsun her dili korur ve bir `Locale[en & fr]` istenen yerde `Locale(de)` reddedilir. ([#2804](https://github.com/propensive/soundness/pull/2804))
++ - Bir URL'nin oturumu yakalama denetimi altında açılabilir. ([#2809](https://github.com/propensive/soundness/pull/2809))
++ - [Matematiksel işaretlemede](../soundness/modules/mathematical-markup.md) bir MathML belgesi `==` ile karşılaştırılabilir. ([#2832](https://github.com/propensive/soundness/pull/2832))

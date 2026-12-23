@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 0000d6ff249225cb1f88c7d9a3fe3342
++ entry .avoid   deklaruje przeszkody, nad którymi nie wolno umieścić żadnej etykiety, wewnątrz ciała `arrange`
++     Przyjmuje dowolną liczbę wartości `Obstacle` – `Obstacle.Box` dla słupka lub legendy,
++     `Obstacle.Line` dla każdego odcinka rysowanej linii, `Obstacle.Disc` dla znacznika – i
++     dodaje je do rozmieszczenia. Wymaga `Arranger.Pass`, który dostarcza `arrange`; liczą się
++     tylko wywołania z pierwszego przebiegu.

@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 11 0 0f94398b6f18ebc811c165d8a54b5e33
++       인식하는 오버로드의 결과는 형식 팬텀이 없는 평범한 `Raster`입니다. 형식은 런타임의
++       사실이므로, 래스터를 쓰기 전에 `to[Png]`로 형식을 부여해야 합니다.
++   entry .streamable   `Raster in <format>`을 그 형식의 바이트로 씀, `raster.read[Data]`로
++       형식 팬텀을 가진 래스터를 `Streamable by Data`로 만드는 given입니다. `Raster in Png`를
++       `Data`로 읽으면 `Png`의 코덱으로 인코딩되고, 같은 래스터를 `to[Jpeg]`를 거쳐 읽으면
++       JPEG로 인코딩됩니다. 스코프에 `<format> is Rasterizable`이 필요하며 각 형식의
++       컴패니언이 이를 제공하므로 임포트가 필요 없습니다. 형식 팬텀이 없는 래스터는
++       `to[Format]`이 형태를 부여하기 전까지 쓸 수 없습니다. 인코딩된 형태는 8비트
++       트루컬러이며, 래스터의 레이아웃과 형식(`Rasterizable#alpha`) 모두가 알파를 지닐 때
++       알파가 포함됩니다. JPEG와 BMP는 알파를 버리고, GIF는 256색 팔레트로 양자화합니다.
+
+@ 0 25 0 1cd1dfc13482d79b02c20525d99d9745
++   entry #name   `javax.imageio`가 아는 형식의 이름: `PNG`, `JPEG`, `WEBP`, `GIF`, `BMP`
++       `Raster.Error`의 메시지에 쓰이며, JVM에서는 `javax.imageio`의 리더와 라이터를 고르는 데
++       쓰입니다.
++   entry #mediaType   형식의 미디어 타입: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/bmp`
++       `Raster in <format>`이 HTTP 본문일 때 서비스되는 타입입니다.
++   entry #alpha   인코딩된 형태가 알파 채널을 지닐 수 있는지 여부
++       PNG, GIF, WebP는 `true`이고, 인코더가 래스터의 알파를 버리는 JPEG와 BMP는
++       `false`입니다. 알파를 지닐 수 있는 형식은 래스터의 레이아웃에도 알파 채널이 있을 때만
++       알파를 씁니다.
++   entry #decode   이 형식의 바이트를 `Raster`로 디코딩함, 실패하면 `Raster.Error`를 발생시킴
++       원시 코덱 진입점으로, 이미지 전체의 바이트를 8비트 `Rgb` 또는 `Rgba` 레이아웃의
++       래스터로 바꿉니다. `Tactic[Raster.Error]`가 필요합니다. 대개는
++       `data.read[Raster in Png]`로 이에 도달하며, `#read`는 임의의 스트리밍 가능한 소스에
++       대해 같은 일을 합니다.
++   entry #encode   레이아웃이 무엇이든 래스터를 이 형식의 바이트로 인코딩함
++       모든 래스터는 나가는 길에 8비트 트루컬러로 다시 조정되며, 형식과 레이아웃 모두에
++       알파가 있으면 알파를 포함합니다. 대개는 `raster.to[Png].read[Data]`로 이에 도달합니다.
++   entry #sniff   데이터가 이 형식의 매직 바이트로 시작하는지 여부
++       처음 몇 바이트만 읽으며 디코딩하지 않습니다. `Png().sniff(jpegBytes)`는 `false`이고,
++       `Png().sniff(truncatedPng)`는 `true`일 수 있습니다. `Raster.Formats#recognise`가 각
++       후보에게 차례로 묻습니다.
++   entry #read   임의의 스트리밍 가능한 소스를 `Raster in <this format>`으로 읽음
++       `Png().read(file)`은 `Streamable by Data`인 임의의 소스를 통째로 읽어 `#decode`로
++       디코딩하고, 결과의 타입을 `Raster in Png`로 정합니다. `Tactic[Raster.Error]`가
++       필요합니다. `Raster.aggregable` given이 `source.read[Raster in Png]`에서 이것을
++       호출합니다.
+
+@ 0 9 0 1e2721bda24cf9070d5acbbe9da3ccfb
++       JVM에서 `hallucination.png`는 `javax.imageio`를 거쳐 디코딩하고 인코딩합니다.
++       Scala.js와 WASI에서는 pneumatic의 `Zlib` 위에서 순수 Scala 코덱을 씁니다. 디코딩은
++       모든 핵심 청크와 색상 타입(그레이스케일, 트루컬러, 팔레트, 알파 유무), 1부터 16까지의
++       비트 깊이(16비트 샘플은 상위 바이트로 줄어듦), 다섯 가지 필터 모두, `tRNS` 투명도,
++       Adam7 인터레이싱을 다루며, 각 청크의 CRC를 검증하여 불일치하면 사유 `BadCrc`로
++       `Raster.Error`를 발생시킵니다. 인코딩은 8비트 트루컬러를 쓰며, 래스터의 레이아웃에
++       알파가 있으면 알파를 포함하고, 각 스캔라인의 필터를 절대 차이 합이 가장 작은 것으로
++       고릅니다. 두 구현은 픽셀 하나하나까지 일치합니다.

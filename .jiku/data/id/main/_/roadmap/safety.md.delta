@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 6 0 10388129bce90b1a079f5439ab01ace7
++ Setiap pustaka diperiksa separasinya, dan sekitar tiga puluh tes dan benchmark memilih keluar,
++ masing-masing dengan alasan yang dinyatakan. Setiap pintu darurat di dalam pustaka membawa tag yang
++ menamai penyebabnya, dan build menolak pintu darurat baru di berkas mana pun. Handler galat adalah
++ kapabilitas bersama, yang menghilangkan penyebab tunggal terbesar dari pintu darurat, dan tidak ada
++ suite tes yang membutuhkannya untuk menjalankan harness-nya. Flare menghitung setiap konstruksi
++ yang tidak aman di dalam sumber dan mencatat jumlahnya pada setiap commit, sehingga trennya menjadi
++ bagian dari riwayat repositori.

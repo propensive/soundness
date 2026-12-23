@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 07277792546e4fc71d467017753c859e
++   refer contextual.Insertable
++   entry .insertable   a `Substitution` for any `Insertable` type, labelled `"x"`, in implicit scope
++       For a `value` which is `Insertable`, this gives `Substitution[value.Operand, value, "x"]`,
++       embedding through `Insertable#embed`, so an interpolator which asks for substitutions finds
++       one for every insertable type without an instance of its own.

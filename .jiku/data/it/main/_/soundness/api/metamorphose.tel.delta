@@ -1,3 +1,8 @@
 jiku 2 language
 
-% 2 1 0 07ae66b157a39faa1e977c8bcb3139f9
+@ 0 5 0 0afe3806cf041b70098ab8f3254a487b
++       Il costruttore della case class `Permutation(factoradic)` ne crea una dal suo numero,
++       senza controllo, poiché ogni fattoradico non negativo è una permutazione.
++   entry .bySize   ogni permutazione di `n` elementi, nell'ordine dei loro numeri fattoradici
++       Una `Chain` di tutte le `n!` permutazioni, dall'identità (`Factoradic(0)`) all'inversione
++       (`Factoradic(n! - 1)`). È lazy, ma solo per un `n` piccolo la si può leggere fino alla fine.

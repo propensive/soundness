@@ -1,0 +1,77 @@
+jiku 2 language
+
+% 0 1 0 066a27d66a118f501e33cbc904a8a98f
+
+@ 0 1 0 163a9d36e27ebdf4005841ee56958220
++ Wydano 19 grudnia 2026 r., z 9 pull requestami od wersji 0.83.0. Zmiany, które wymagają aktualizacji kodu, wymieniono w [notatkach o migracji](https://github.com/propensive/soundness/blob/main/etc/migration/0.84.0.md).
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## Ogólne
+
+@ 0 8 0 1d1673bf7ef476640f5a74b3d15a4deb
++ - Soundness przechodzi na Proscala 1.8.0, którego sprawdzanie przechwytywania odczytuje każdą sygnaturę tak, jak jest zapisana, przed inliningiem, więc niektóre sygnatury mówią więcej niż wcześniej. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Soundness jest kompilowane za pomocą Proscala 1.8.1, a projekt kompilowany względem niego używa tego samego kompilatora. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Program Scala.js zlinkowany z Soundness jest znacznie mniejszy: taki, który parsuje i dekoduje JSON, ma około połowy dotychczasowego rozmiaru, a `make sizes` kończy się niepowodzeniem, jeśli program sięga po więcej z bibliotek standardowych, niż zapisano. ([#2850](https://github.com/propensive/soundness/pull/2850))
++ - Błąd zgłaszany przez makro zawsze zaczyna się od swojego kodu błyskawicy, zapisanego raz, a makro przekazuje swój błąd do `halt`, które zapisuje ten kod. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Wydanie jest przygotowywane bez dokumentacji, którą ręcznie uruchamiany workflow kompiluje i dodaje do opublikowanego wydania, gdy tylko istnieje Fuel zbudowany kompilatorem tego wydania. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Usunięto pięć generatorów budowania: to, co każdy z nich zapisywał, jest zasobem ścieżki klas, ręcznie napisanym plikiem źródłowym albo jest wyznaczane przez makro podczas kompilacji jego modułu. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - Tłumaczenia dokumentacji powstają przy wydaniu: zmiana w dokumentacji zmienia tylko wersję angielską, a jeden pull request przed tagiem aktualizuje każdy język. ([#2857](https://github.com/propensive/soundness/pull/2857))
++ - Każde tłumaczenie dokumentacji zostało zaktualizowane dla 0.84.0. ([#2860](https://github.com/propensive/soundness/pull/2860))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## Rdzeń
+
+@ 0 10 0 12ab2506be0d363a1f065fdd1e05d0dc
++ - `switch` przyjmuje przypadki `match` i dociera do nich jednym skokiem po doskonałym haszu ich stałych, a typ dostarcza własne stałe instancją `Switchable`, w [kolekcjach](../soundness/modules/collections.md). ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - `PerfectHash.dispatch` kompiluje się do skoku przez tablicę dla każdej tablicy, a nie tylko dla takiej, która jest prawie pełna. ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - `switch` między sześcioma lub siedmioma tekstami `t"…"` jest skokiem po haszu swojego podmiotu, tam gdzie wcześniej dopasowywano je po kolei. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Typ sam wyjaśnia, dlaczego nie znaleziono żadnego jego givena, i podaje środek zaradczy, przez instancję `Solvable` w swoim obiekcie towarzyszącym, od której Frontier zaczyna swoje wyjaśnienie [błędu](../soundness/modules/errors.md). ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Strefy czasowe są wyznaczane z bazy IANA Time Zone Database przez `Tzdb`, bez korzystania z `java.time`: `Tzdb.Zone` można zapisać w kodzie, a literał `tz"…"` rozwija się do kodu, który konstruuje jego strefę, na potrzeby [czasu](../soundness/modules/time.md). ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - `Motif` bierze pisma Unicode z własnej tablicy, więc linkuje się pod Scala.js. ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - `concurrently` przyjmuje zadania, których wynikiem jest `Optional`, tam gdzie wcześniej rzucało wyjątek, jeśli którekolwiek z nich dało `Unset`, we [współbieżności](../soundness/modules/concurrency.md). ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `In.readLine()` to następny wiersz standardowego wejścia, bez znaku końca wiersza, albo `Unset` na końcu wejścia. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `Boolean` podstawiony do `t"…"` bez `Affirmation` w zasięgu jest zgłaszany jako taki, wraz z importem, który go dostarcza, a każda inna wartość, której nie da się wyświetlić, jest nazywana swoim zadeklarowanym typem. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `Embeddable` z Contextual zmienia nazwę na `Insertable`, więc wartość podstawiana do literału `url"…"` potrzebuje `Insertable by Url.Fragment`. ([#2859](https://github.com/propensive/soundness/pull/2859))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI i system
+
+@ 0 1 0 18f2900608adae63183e099efaa62c30
++ - Blok `interactive` kończy się, gdy jego ciało się zakończy, w aplikacji uruchomionej pod launcherem [demona](../soundness/modules/daemons.md), tam gdzie wcześniej polecenie zawieszało się i ignorowało każdy klawisz. ([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## Dane
+
+@ 0 3 0 0abbeadcc18b3abf031bd99c91764c84
++ - Odczyt [TEL](../soundness/modules/tel.md) z tekstu nie potrzebuje strony kodowej, a wiersze tabelaryczne są wyrównywane według znaków, jak mówi specyfikacja, tam gdzie wcześniej były wyrównywane według bajtów UTF-8. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Obliczanie [diffu](../soundness/modules/diffing.md) z wieloma różnicami znów wraca przez swoje wiersze w czasie liniowym, co od 0.83.0 było kwadratowe. ([#2836](https://github.com/propensive/soundness/pull/2836))
++ - Etapowana derywacja kodeka pozostawia typ nieprzezroczysty ścieżce czasu wykonania, więc kompilacja kodu, który taki kodek wyprowadza, nie wypisuje już fałszywych błędów typów. ([#2835](https://github.com/propensive/soundness/pull/2835))
+
+@ 0 1 0 054b0dfa99aa4b250eea7e68995a6f6d
++ ## Testowanie
+
+@ 0 1 0 008f9b3bf2bb9bf11232c83655630bca
++ - Wejście etapowanego benchmarku dociera do JVM pomiarowej w pliku tymczasowym, więc może mieć dowolny rozmiar, a `Bench.Error` podaje przyczynę, dla której pomiaru nie dało się wykonać. ([#2831](https://github.com/propensive/soundness/pull/2831))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## Narzędzia
+
+@ 0 6 0 1c6094c0709c43c40a0533425ffbe29f
++ - `Scalac` uruchamia [kompilator](../soundness/modules/compiler.md) we własnym classloaderze, więc narzędzie zbudowane na jednym wydaniu Soundness może kompilować inne, a given `Scalac.Loading` dostarcza classloader innego kompilatora lub przywraca współdzielony. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - [Podświetlanie składni](../soundness/modules/syntax-highlighting.md) akcentuje miękkie słowa kluczowe, takie jak `extension`, `as` i `using`, tylko tam, gdzie kompilator odczytuje je jako słowa kluczowe, a odwołanie w zbiorze przechwyceń ma nową rolę `Token.Role.Capture`. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - `Classloader#transplant` tworzy classloader, który definiuje wskazane pakiety na nowo pod innym rodzicem, na [ścieżce klas](../soundness/modules/classpath.md). ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Wartości `Optional` i `Data` można kodować i dekodować jako wartości `Pojo`. ([#2858](https://github.com/propensive/soundness/pull/2858))
++ - Dokument na [ścieżce klas](../soundness/modules/classpath.md) kompilacji jest osadzany jako wartość, którą opisuje, jako `cp"/plays.json".embed[List[Play] in Json]`, przez nową klasę typów `Embeddable`, dla JSON, YAML, XML, TEL i DSV. ([#2859](https://github.com/propensive/soundness/pull/2859))
++ - `switch` drzewa roboczego [gita](../soundness/modules/git.md) jest składową `Git.Worktree.Handle` i wywołuje się go jak dotąd. ([#2836](https://github.com/propensive/soundness/pull/2836))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 8 0 1a141b80f0cf3f7e0fd7b95723aef956
++ - Każda metoda `Containerd` i każda operacja na `Workload` zgłasza jeden błąd, `Containerd.Error`, którego przyczyna mówi, która warstwa zawiodła, na potrzeby [Dockera](../soundness/modules/docker.md). ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Sesja [HTTP](../soundness/modules/http-client.md) pobiera adres URL bezpośrednio i przesyła do niego ładunek, jako `session.fetch(url)` i `session.submit(url, payload)`. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Zdefiniowano każdy język z kodem dwuliterowym, czyli 184 języki, importowane po nazwie z `languages`, a `Locale` dowolnego ich zbioru można dekodować, ze zgłoszeniem `Locale.Error` dla kodu, którego wśród nich nie ma, w [internacjonalizacji](../soundness/modules/internationalization.md). ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `Ipv4.Subnet` i `Ipv6.Subnet` nie da się utworzyć z ustawionymi bitami hosta ani z długością prefiksu spoza zakresu, a długość podana literałem jest sprawdzana podczas kompilacji kodu, na potrzeby [adresów sieciowych](../soundness/modules/network-addresses.md). ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - Host punktu końcowego [SSH](../soundness/modules/ssh.md) jest wartością `Host`, a jego port wartością `Tcp.Port`, a typem klucza jest nowe wyliczenie `Ssh.KeyType`. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `call()` z [OpenAPI](../soundness/modules/openapi.md) typowane jako wartość, której nic w zasięgu nie konstruuje, wymienia brakujący import `construables`. ([#2831](https://github.com/propensive/soundness/pull/2831))
++ - `Pwa` ma strategię buforowania dla swoich stron, swoich zasobów i każdej ścieżki, jako `Pwa.Strategy`, usuwa pamięci podręczne wcześniejszych wersji i domyślnie pobiera stronę najpierw z sieci, na potrzeby [DOM](../soundness/modules/dom.md). ([#2851](https://github.com/propensive/soundness/pull/2851))
++ - Obca tablica ma `length` i jest indeksowana, `List` i `Sequence` można dekodować z JavaScriptu, nazwana operacja specjalna WebIDL, taka jak `localStorage.getItem`, jest składową, a `call()` bez niczego, co określałoby jego typ, jest błędem kompilacji. ([#2851](https://github.com/propensive/soundness/pull/2851))

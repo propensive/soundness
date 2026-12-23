@@ -1,7 +1,29 @@
 jiku 2 language
 
-@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
-+ On n'écrit jamais dans un tableau gelé (`Array[e]^{}`) ; une modification est une copie, et la
-+ forme de la copie nomme la modification. Les modifications d'un seul emplacement, avec `:+`, `+:`
-+ et `lead`, sont conditionnées par `dysasymptotics.linearEdit`, importé là où la copie unique est
-+ acceptée ; dans une boucle, c'est la dernière ligne qu'il faut utiliser :
+@ 0 16 0 15c8c96d98e8e65c0ff772163456f402
++ - **par construction** : `Array.fill(512)(…)`, `Array.tabulate(8)(…)` et `Data.fill(16)(…)` avec
++   une longueur littérale renvoient `… & Sized[n]`, comme `List(a, b)` renvoie `& Populated` ; une
++   longueur donnée par une `val` ou une expression ne marque pas (seule une constante de compilation
++   est une preuve que la macro peut lire). La marque est un raffinement du type de la valeur : les
++   instances de collection du tableau gelé (`Traversable`, `Encodable`, `Streamable`, `Countable`,
++   `Applicable`, `Terminable`, et en aval `Postable`, `Servable`, `Transmissible`, `Readable`,
++   `Encodable in Protobuf`) ont une instance `Sized` — écrite avec la marque dans le `Self`, puisqu'une
++   variable de type bornée par un type capturant acquiert `any.rd` — mais une classe de types de
++   *support* (`Addressable`, derrière `stream`, `Cursor(…)` et `Stream(…)`) nomme le support sur
++   lequel porte un flux, où une marque n'a pas de sens, si bien qu'une `Data` destinée à servir de
++   support nomme son type : `val payload: Data = Data.fill(100)(_.toByte)`. La règle pour un nouveau
++   given `Data is X` : si `Self` n'apparaît qu'en position d'argument, ajouter à côté un jumeau
++   `sized…` (`[length <: Int] => (Data & Sized[length]) is X`), afin qu'un bloc prouvé soit accepté
++   partout où l'est le bloc ordinaire ; si `Self` est un résultat ou un élément de flux (un support),
++   ne pas le faire ;
++ - **par déclaration** : un producteur qui fixe une disposition — un en-tête tar de 512 octets, un
++   en-tête de morceau de 8 octets — déclare `Sized[n]` sur son résultat et l'acquitte une fois à la
++   frontière ;
++ - **par vérification** : `xs.sized[512]` renvoie `Optional[xs.type & Sized[512]]`, le pendant de
+
+@ 0 5 0 089ddbc9147cba1b1ab2e01cfbfd09c8
++ `unsafeAttested` et `readUnchecked` sont les deux endroits où une borne ne peut pas suivre le programme.
++ Chaque site d'appel porte un commentaire, sur la ligne ou sur celle du dessus, qui nomme la
++ construction prouvant la borne — « `n = min(a.length, b.length)`, checked at :117 ». Le
++ commentaire est la preuve, et le cliquet rejette un `unsafeAttested` qui n'en a pas. Préférer la forme
++ en bloc, `xs.unsafeAttested(i): i => …`, pour que l'étendue de l'attestation soit visible.

@@ -1,14 +1,76 @@
 jiku 2 language
 
-@ 0 11 0 18ec833964d24aaf16febae730604a08
-+   entry .showable   renderiza um pid como `↯` seguido do seu número
-+   entry .encodable   codifica um pid em texto, como `↯1234`
-+   entry .inspectable   a renderização de depuração, o mesmo `↯1234`
-+   entry .decodable   lê um pid a partir de um número decimal em texto, lançando `Number.Error` caso contrário
-+       `t"42".as[Pid]` é `Pid(42L)`; o texto é analisado como um `Long`, e um valor malformado
-+       lança `Number.Error(text, Long, Unparseable)` por meio de uma `Tactic[Number.Error]`.
-+   entry .sshAgentPid   a variável de ambiente `SSH_AGENT_PID`, lida como um `Pid`
-+       Uma `Environment.Variable["sshAgentPid", Pid]` de ambience, de modo que `Environment.sshAgentPid`
-+       (com um `Environment` no escopo) é o pid do agente SSH em execução; lança `Number.Error`
-+       se a variável não for um número. Precisa de uma `Tactic[Number.Error]`.
-+   entry .Error   lançado quando nenhum processo com um dado pid está em execução
+@ 0 1 0 0a96b6d63fea806b0154bcb61a011f96
++ info   processos externos como valores tipados: comandos verificados em tempo de compilação, executados, encadeados e lidos como tipos
+
+@ 0 10 0 03e8ca897e03221d0014cc68f1052d76
++     Um valor substituído é escapado para a posição em que cai. Fora de aspas, um `Text` é exatamente um
++     argumento, seja qual for o seu conteúdo, e uma `List[Text]` é um argumento por elemento (uma lista vazia
++     não contribui com nenhum); dentro de aspas, os elementos de uma lista são unidos com espaços no único
++     argumento que as aspas delimitam. Um valor adjacente a texto literal se junta a ele (`${a}x` dá `ax`). Um
++     `Command` é substituído como seus argumentos, de modo que `sh"sh -c '$inner'"` passa um comando interno a
++     um shell como um único argumento. Qualquer outro tipo é substituído por meio de uma instância de
++     `Parameterizable` — `Pid` é renderizado como `↯42`, e qualquer coisa `Encodable in Text` (um `Path`, uma
++     URL) como sua codificação —, e um tipo sem instância é um erro de compilação, _a `T` cannot be substituted
++     into a command: its type needs an instance of `Parameterizable`_. A seleção de um membro `val` de uma
++     classe envolvente (`$config.host`) não pode ser substituída; vincule-a primeiro a uma variável local.
+
+% 0 1 0 1624c266ab94934f07d198365c5248c8
+
+@ 0 11 0 1ad0f4ef40d33081038ace33db3b2338
++       O trait que contém um given `Intelligible` para cada um dos utilitários de shell POSIX,
++       misturado ao objeto companheiro de `Intelligible` para que sejam encontrados sem nenhum
++       import. Cada um diz o que `sh"<command> …"()` devolve: `Text` para um utilitário cuja
++       saída é um relatório lido por inteiro (`echo`, `date`, `wc`, `pwd`, `uname`, a maior parte
++       da lista); `Chain[Text]` para um cuja saída são linhas que vale a pena ler à medida que
++       chegam (`cat`, `grep`, `head`, `ls`, `man`, `sed`, `sort`, `strings`, `tail`, `uniq`);
++       `Exit` para um cujo efeito, e não a saída, é o que importa (`chgrp`, `chmod`, `chown`,
++       `cp`, `kill`, `ln`, `mkdir`, `mkfifo`, `mknod`, `mv`, `newgrp`, `rm`, `rmdir`, `sleep`,
++       `touch`); e, para `which`, qualquer tipo de caminho que quem chama pedir. Todos são
++       `erased`: nenhuma instância existe em tempo de execução, e a escolha é feita inteiramente
++       pelo compilador. O given para `wait` se chama `waitCommand`, já que `wait` é um método de
++       todo objeto.
+
+@ 0 8 0 0dc6fbf6d4d41ef31db5460f72bd801a
++       O mecanismo por trás de `sh"…"`: o parser (`.Runtime`), que tanto a macro executa em tempo
++       de compilação, para verificar o literal, quanto o código gerado executa em tempo de
++       execução, para montar os argumentos com os valores substituídos; o `.State` e o
++       `.Context` do parser; os `.Parameters` com que uma substituição contribui; o `.Error` que
++       um literal malformado lança; e os givens contextuais de `Insertion`, que dizem como um
++       `Text`, uma `List[Text]`, um `Command` ou qualquer valor `Parameterizable` se torna
++       parâmetros. Um programa não os chama diretamente, mas um `given Insertion[Sh.Parameters,
++       T]` no escopo da interpolação é uma forma de substituir um tipo, sendo `Parameterizable`
++       a usual.
+
+@ 0 5 0 01c9943984e0cd8b1f8a5e7f3cde6f56
++         immediately before a substitution_. Em tempo de execução, como o literal já foi
++         verificado, ele não pode ocorrer.
++     entry #detail   a mensagem
++     entry #offset   onde no literal está a falha, contando cada substituição como um caractere
++   entry .Runtime   o parser: `initial`, `parse`, `insert`, `skip` e `complete`
+
+@ 0 13 0 18ddf05584beb45705725e205c6bf6b5
++         Uma pequena máquina de estados sobre os caracteres das partes literais, que a macro
++         conduz com `skip` no lugar de cada substituição, para verificar o literal, e que o
++         código gerado conduz com `insert`, para inserir os valores reais. Não se destina a uso
++         direto.
++     entry .initial   o estado antes de qualquer caractere: aguardando uma palavra, sem argumentos
++     entry .parse   alimenta o estado com os caracteres de uma parte literal
++     entry .insert   insere os `Parameters` de uma substituição no estado, conforme o seu contexto
++     entry .skip   avança além de uma substituição em tempo de compilação, quando o seu valor ainda não é conhecido
++     entry .complete   termina: o `Command`, ou `Sh.Error` para uma aspa não fechada ou um escape no final
++   entry .nothing   uma substituição de `Nothing` contribui com o argumento vazio
++   entry .text   uma substituição de `Text` é exatamente um argumento, seja qual for o seu conteúdo
++   entry .list   uma substituição de `List[Text]` é um argumento por elemento ou, entre aspas, um único argumento unido por espaços
++   entry .command   uma substituição de `Command` são os seus argumentos, de modo que `sh"sh -c '$inner'"` o passa como um só
++   entry .parameterizable   qualquer valor `Parameterizable` é substituído pelo seu texto `show`, como um argumento
+
+@ 0 8 0 0002a6987f70ed0f0ccb8e080f20ffcb
++       Não se destina a uso direto: o objeto existe para que a macro `sh` tenha uma sede estável.
++   entry .sh   a macro: analisa as partes literais em tempo de compilação, posiciona os erros e insere a análise em tempo de execução
++       Verifica o literal com `Sh.Runtime` (relatando um `Sh.Error` no caractere que o causou,
++       mapeado de volta para o código-fonte através de `$$` e de escapes unicode), convoca uma
++       `Insertion[Sh.Parameters, T]` para cada tipo substituído (falhando com _a `T` cannot be
++       substituted into a command: its type needs an instance of `Parameterizable`_) e produz um
++       `Command` refinado com a sua primeira palavra como o tipo `Exec`: o literal não é tokenizado
++       novamente quando o código é executado.

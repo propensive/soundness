@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 1ebe1b0461d93f18191c6049e6852ca2
++     detail
++         Une classe qui correspond est traitée comme instanciée, et chacun de ses membres est
++         conservé, avec tout ce qu'atteignent ces membres. C'est ce dont a besoin une classe
++         trouvée par son nom à l'exécution : une classe chargée par un `Class.forName` dont
++         l'argument n'est pas un littéral, ou lue comme une ressource.

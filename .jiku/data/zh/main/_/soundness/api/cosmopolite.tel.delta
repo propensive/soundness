@@ -7,7 +7,7 @@ jiku 2 language
 +     带有英文和法文文本。读取它需要一个它所携带语言的 `Locale`；
 +     缺少所需语言的翻译集合会成为编译错误，而不是在选择了该语言的那位用户面前发生运行时回退。
 
-% 0 1 0 08726bd2ae0e5f3e08574bc0ba5db2f9
+% 1 1 0 138a45a717c3f97f072454b59d6aad1f
 
 @ 0 5 0 1c91e3f68e70302a0d8cc6347487158a
 +     `Locale` 通常在运行时到来，来自某个头部或某项设置：语言代码会解码为程序所支持的那些语言的
@@ -21,9 +21,9 @@ jiku 2 language
 +     given，因此需按名称导入（`import soundness.localeCollation`），同时导入用于按排序规则对 `Text`
 +     排序的 `soundness.collationComparable`。
 
-% 0 1 0 0ee57cc65a7cec3817e2e6c55500f64a
+% 1 1 0 02e85c9bd33e593f16f7ab202f48d983
 
-% 0 1 0 06f964e808b58a5e17c9788e4e53bbff
+% 1 1 0 0925e16f63a0d6c11bfde34e66717aef
 
 @ 0 4 0 0bda720f44002ac10261909b85e1a319
 +       `Language` 是 `languages` 中每种语言的类型。每种语言都有一个两字母的 `#code`、它的英语名称
@@ -38,7 +38,7 @@ jiku 2 language
 +       `Language(code, name)` 并带有 `type Code` 和 `collation` 的对象，
 +       旁边还有一个同名的类型来代表它。
 
-@ 0 1 0 0af65d541813abbf1f587386d6b12a18
+@ 1 1 0 0119e695bf2ff7b419fe017bf5253c71
 
 @ 0 8 0 0ace32adc6e8cf7410738cb43621504b
 +   entry #code   该语言的 ISO 639-1 代码，例如 `t"fr"`
@@ -81,7 +81,7 @@ jiku 2 language
 +       其他每种语言则使用根排序规则的实例。语言连同它的实例一起构造，而 `localeCollation`
 +       给出作用域中 `Locale` 所用语言的排序规则。
 
-@ 0 2 0 031fffee4730c1831b7ee7aacdf748e4
+@ 1 2 0 0ffe88546b529eff08944eacdc4d3235
 +   entry .apply   由排序规则得到的某种语言的排序顺序
 +   entry .root   根排序规则的排序顺序，供没有自己排序顺序的语言使用
 

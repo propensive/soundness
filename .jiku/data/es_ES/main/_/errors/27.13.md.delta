@@ -1,0 +1,4 @@
+jiku 2 language
+
+@ 0 2 0 1e5b21d202ec33df17d96255cab60d39
++ Lo lanza en tiempo de compilación la macro `s8` de Hypotenuse cuando el valor supera `127`.

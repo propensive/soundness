@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0fe01fc1cff080511dbfae04cccc0156
++ Sollevato in fase di compilazione dalla macro `parse` di Nomenclature quando il
++ vincolo di tipo non è nella forma attesa.

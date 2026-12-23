@@ -1,41 +1,11 @@
 jiku 2 language
 
-@ 0 1 0 1c3dbf6dbe38cf51118524ee6f72a407
-+ ### Le chargeur de classes du compilateur
+% 0 1 0 0c650ff2ff81fd1408d3ab674a64978b
 
-@ 0 5 0 036bc3dde86541821411da85b8d188cd
-+ Le compilateur trouve les macros qu'il expanse, et les plugins qui lui sont donnés, par un
-+ chargeur de classes dont le parent est le sien. Une classe présente à la fois dans le chargeur
-+ de classes du compilateur et sur le classpath compilé est donc prise dans le premier. Un outil
-+ construit à partir des bibliothèques qu'il compile exécuterait sa propre copie d'une macro, et
-+ non celle qu'il a compilée un instant plus tôt.
-
-@ 0 4 0 1c2810f6edebcaef13020b9d04114f8b
-+ C'est pourquoi `Scalac` exécute le compilateur dans un chargeur de classes qui lui est propre,
-+ qui contient le compilateur et la bibliothèque Scala, et rien d'autre de l'outil. Il n'y a rien
-+ à importer pour cela. Les options, les diagnostics avec leur balisage sémantique, la progression
-+ et les sessions chaudes sont les mêmes, où que s'exécute le compilateur.
-
-@ 0 2 0 183978a0f57ff88e125c10be01f2814c
-+ Le choix est un `Scalac.Loading` contextuel. Un outil qui dispose des jars du compilateur peut
-+ donner au compilateur un chargeur de classes construit à partir de ceux-ci, une seule fois, et
-+ le conserver :
-
-% 2 1 0 0542a7bbad932c8d16a3afebd86580f9
-
-% 0 1 0 1ff1c0128ca8c35b188b1a39d8b72339
-
-% 0 1 0 1876f3a1e066aea31e8105a1505ba8e2
-
-% 1 1 0 15df16b7f55a744e0220efffbb8ffe20
-
-% 0 1 0 04d202b636466f7d1e7ed50cd962ff33
-
-% 0 1 0 0d8fa40d834d32fe081866c946dc03fe
-
-% 1 1 0 0049ee4dd4cb2dde1ac472525d8f780d
-
-@ 0 3 0 124b347afba5ddae143b9c260a06ccc3
-+ `Scalac.Loading.Shared` est le compilateur dans le chargeur de classes propre à l'outil, pour un
-+ outil qui travaille avec les valeurs propres du compilateur, comme le fait la [coloration
-+ typée](syntax-highlighting.md) avec le frontend d'une session.
+@ 0 5 0 00c67f83bc29130a0a71c43bc8f51f0c
++ Deux choses lui échappent. Le code compilé à l'exécution, par un compilateur de mise en étapes, a
++ besoin du TASTy de tout ce à quoi il fait référence, ce que ne contient pas un monde clos : les
++ classes qu'il utilise doivent donc être épinglées et leur TASTy fourni à part. Et la
++ recompilation s'exécute avec un seul jeu d'options pour tout le classpath : celles de Soundness,
++ auxquelles s'ajoutent celles du `Scalac`, bien que le fait que chaque unité ait été soumise ou non
++ au capture checking soit lu dans son TASTy.

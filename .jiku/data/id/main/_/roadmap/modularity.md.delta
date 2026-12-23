@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 0e49ff54ee4d56ad035862068c121f7e
++ Masing-masing dari 149 pustaka dimaksudkan untuk memiliki satu tujuan yang dapat dinamai. Pengguna
++ yang membutuhkan JSON semestinya mendapatkan JSON, bukan kerangka kerja tes atau pembaca PDF
++ melalui suatu dependensi yang terlupakan. Batas yang tegas menjaga aplikasi tetap kecil, menjaga
++ build tetap cepat, dan menjaga setiap pustaka cukup kecil untuk dipahami secara utuh.

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 1 0 0 09c2a1913df0a529011d16fde1ec3795
++       import languages.en
+
+@ 1 0 0 07e2341dd67da09e087536efda663ab1
++       import languages.fr

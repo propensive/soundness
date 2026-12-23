@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 12433291ab32842309d6622a8b3bcd10
++ - [Filtry Blooma](bloom-filters.md) pamiętają tylko, czy coś już widziano.
++ - [System plików](filesystem.md#content-addressed-storage) opisuje pamięć podręczną na dysku, z
++   kluczami w postaci skrótu jej zawartości.
++ - [Czas](time.md) opisuje czasy trwania, w których podaje się czas życia.

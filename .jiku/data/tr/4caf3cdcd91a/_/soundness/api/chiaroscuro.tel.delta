@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 0173bb5275a1c4a40ab68039428b69c6
++       `decompose`'un arkasındaki tür sınıfı; `Harness#capture` ve doğrulama makrolarının
++       bir başarısızlığın her iki tarafını işlemek için kullandığı da budur. `derived` given'ı şu sırayla çözülür:
++       tür için bir `Decomposable.Base` (`Text`, `Int`, `String`, `Decomposition`); adlandırılmış alanlardan
++       oluşan bir `Product`'a case class türetmesi; bir `Sum`'a enum türetmesi;
++       bir `Any` yaprağı olarak `Any`, `AnyRef` ve `Matchable`; değerin ya da `∅` olarak gösterilen bir `Unset`
++       yaprağının `Optional` adlı bir `Sum`'ı olarak bir `Optional`; ve kalan her
++       yaprak, kendi türetmesi her zaman başarılı olan `Inspectable` üzerinden; böylece bir `Char`
++       `'a'` olarak işlenir, bir `Double` kapsamdaki bir `Decimalizer` tarafından yuvarlanmaz ve hiçbirine sahip olmayan
++       bir tür `Inspectable`'ın işaretli `toString`'ine düşer. Eşlik eden nesnenin `.list`, `.series` ve
++       `.frozenArray`'i koleksiyonları öğe öğe ayrıştırır. Eşlik eden nesne
++       `derived`, `primitive`, `any` ve `Derivation`'ı `Decomposable2`'den, `fallback`'i ise
++       `Decomposable3`'ten miras alır.

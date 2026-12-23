@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 0dc99d8b68d9792f0af5f54297472bb1
++ `@resource` 在某个 URI 上提供内容。
++ 内容可以是任何可作为文本或字节流式传输的东西。
++ `@prompt` 返回一段对话，用 `human` 和 `agent` 插值器编写。
++ 资源的 MIME 类型可以通过注解的 `mimeType` 给出，否则会为它自动选择：
+
+@ 0 6 0 1a533ab4b29ac2180a8a16cec60bf8c7
++ - [ACP](acp.md) 是与之并列的协议，供编辑器驱动智能体。
++ - [LLM](llm.md) 描述了调用这些工具的模型。
++ - [RPC](rpc.md) 描述了该传输所使用的 JSON-RPC 和服务器发送事件。
++ - [HTTP 服务器](http-server.md)承载该端点。
++ - [JSON](json.md#schemas) 描述了用来描述每个工具的 schema。
++ - [注解](annotations.md)描述了如何在编译时读取注解。

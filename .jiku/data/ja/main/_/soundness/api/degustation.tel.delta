@@ -1,0 +1,238 @@
+jiku 2 language
+
+% 0 1 0 192d35e344030f0f1c7b448bebd54b85
+
+@ 0 5 0 0f9b65743b2761001890130d47170d28
++     `Degustation`、`Erasure`、`Inspection`、`Pickled`、`ScalaAtom`、`ScalaReference`、`Universe`、`Unpickler` は `soundness` アンブレラにエクスポートされる。
++     `Classfile` はアンブレラでは mandible の名前であり、`Scope`、`Kind`、`Member`、`Resolution` は、`degustation.Classfile` と同じく、`degustation.Scope` などとして参照される。
++     このライブラリには選択パッケージがなく、given は暗黙のスコープにある `Inspection.Error.communicable` 一つだけである。
+
+% 0 1 0 096da272e7f1266006e3b20be15b07eb
+
+% 0 1 0 107c43ed5f30eb4518bd09724004a660
+
+% 0 3 0 1943d0317ad903bd14a75e6fe6a9eef1
+
+@ 0 141 0 0f35bc90e7ae7be7079dd070e2793216
++   entry .marker   `scala.annotation.internal` のマーカーアノテーション。木として表す
++       `Universe.marker(t"Repeated")` は、`scala.annotation.internal` の中の名指されたクラスの `New` である。
++       メソッド型がほかには表現できない修飾子のために、コンパイラがパラメーターの型に付けるとおりのものである。
++   entry .synthetic   クラスファイルも TASTy も背後に持たない、コンパイラが定義するクラス
++       `scala.Any`（コンパイラが与えるメンバー付き）、`scala.AnyKind`、`scala.Matchable`、`scala.Nothing`、`scala.Null`、`scala.Singleton`、可変長パラメーターのマーカー `scala.<repeated>`、`scala.&` と `scala.|`、そしてコンパイラがアリティごとに作り出す関数クラス（22 を超える `FunctionN` とすべての `ContextFunctionN`）で、それぞれ `ClassInfo` として表す。
++       それ以外の名前には `Unset` である。
++       `Universe#classOf` はクラスパスより先にこれを参照する。
++   entry .impureFunction   `scala.ImpureFunctionN` と `scala.ImpureContextFunctionN` を、そのとおりのエイリアスとして表す
++       どのファイルにもない、コンパイラ自身のエイリアス `[-T1, …, -TN, +R] =>> FunctionN[T1, …, TN, R]^` を、本体がそのラムダである `Resolution.Alias` として与える。
++       それ以外の名前には `Unset` である。
++   entry .anyMembers   コンパイラが `Any` に与えるメンバーとそのシグネチャ
++       `==`、`!=`、`equals`、`##`、`hashCode`、`toString`、`getClass`、`isInstanceOf`、`asInstanceOf` と、その `$` で包んだ形である。
++       それぞれ `Member` で、その `erased` シグネチャはコンパイラが割り当てるものである（`getClass` と `isInstanceOf` は型パラメーターを取る）。
++   entry .objectMembers   コンパイラが `java.lang.Object` のものに加えて `AnyRef` に与えるメンバー
++       `eq`、`ne`、`synchronized`、`getClass` で、`java.lang.Object` が読み込まれるときにそれに追加される。
++   entry .functionArity   コンパイラが合成する関数クラスのアリティ。または `-1`
++       実装されている 22 を超える N の `scala.FunctionN`、そして任意の `scala.ContextFunctionN`、`scala.ImpureFunctionN`、`scala.ImpureContextFunctionN` である。
++   entry .encode   クラスファイルや `.tasty` ファイルの名前で綴られるとおりのクラス名
++       演算子の文字はその `NameTransformer` の名前になり（`*:` は `$times$colon`）、ドット（トップレベル定義のキャリアの名前が含みうる）は `$u002E` になる。
++   entry .decode   ファイル名から読んだクラス名に対する、`.encode` の逆
++   entry .qualify   パッケージのメンバーの完全名。`pkg.name`、あるいは空パッケージまたはルートパッケージでは `name` のみ
++   entry .nth   リストのあるインデックスの要素。インデックスが範囲外なら `Unset`
++   entry .pin   読み込まれたファイルを離れる型を、`Type.Foreign` としてそのファイルに結びつける
++       別のファイルのエイリアスや値クラスに代入された引数は、そのローカルな参照を自分のスコープで解決し続ける。
++       結びつけるスコープがなければ、型はそのまま返される。
++   entry .primitives   九つのプリミティブな値クラス、`scala.Unit` から `scala.Double` まで。完全名ごとに保持する
++   entry .classRef   完全修飾名によるクラスへの参照。`Type` として表す
++       `Universe.classRef(t"scala.Option")` は `TypeRef(t"Option", TermRefPkg(t"scala"))` である。
++       パッケージのない名前は `<empty>` の中を参照する。
++       Java のネストしたクラスのバイナリ名の `$` は、その名前の中で `.` として読まれる。
++   entry .className   型だけから読み取れる場合に、クラス型が示す完全修飾名
++       `TypeRefPkg`、`TypeRef`、`TypeRefIn` を、パッケージ、`this`、安定した項の接頭辞を通してたどり、`Applied` と `Annotated` をその下の型までたどる。
++       名前に解決が必要な型、すなわちローカルな参照、型パラメーター、エイリアスには `Unset` である。
++   entry .upper   境界の型が課す上限。境界でなければ型そのもの
++   entry .typeOf   型の木が表す型
++       `IdentTpt` と `Path` は自分の型を持つ。
++       `SelectTpt` はその修飾子の `termType` に対する `TypeRef` になる。
++       `SingletonTpt` はその参照の型になる。
++       `AppliedTpt` は `Applied`（あるいは、コンストラクターが型の木として書かれた `scala.&` または `scala.|` であるときは `And`/`Or`）になる。
++       `RefinedTpt`、`LambdaTpt`、`BoundsTpt`、`AnnotatedTpt`、`MatchTpt`、`ByNameTpt` は対応する型になり、ラムダのパラメーターは `Type.Abstraction` としてアドレスによって束縛される。
++   entry .termType   型の接頭辞として使われる項の木の型、または親のコンストラクター呼び出しの型
++       `Ident` は自分の型を持つ。
++       `Select` と `SelectIn` はその修飾子に対する項の参照になる。
++       `QualifiedThis` は `This` になる。
++       `New` はその型になる。
++       `Apply` はその関数の型を適用した結果になり、その型がまだ手元にないときは、後で解決される `AppliedTerms` になる。
++       `Block` はその式の型になり、それ以外は `scala.Nothing` になる。
++   entry .memberInfo   コンパイラが保持するとおりの型メンバーの情報。エイリアスは一致する境界である
++   entry .annotationType   アノテーションの木が構築するクラス型
++       アノテーションのコンストラクター呼び出しの `Apply`、`TypeApply`、`<init>` の `Select`、`New` を通して、明示的な型引数があればそれを適用した、アノテーションのクラスまで見通す。
++   entry .parentType   親の節が示すクラス型。コンストラクター呼び出しがあれば、その下の型
++   entry .methodType   定義の節と結果が綴るメソッド型
++       `Universe.methodType(address, clauses, returns)` は、`DefDef` の節を入れ子の `Type.Poly` と `Type.Method` の型に畳み込み、定義自身のアドレスをすべての節の束縛子とする。
++       そのため、その内側の `Type.Param` の参照は `Universe#clauseAddresses` を通して解決される。
++       メソッドの `Member#tpe` はこのようにして構築される。
++   entry .substitute   型全体にわたって、ある束縛子のラムダのパラメーターを引数で置き換える
++   entry .replace   型全体にわたって、アドレスによるローカルな参照を型で置き換える
++       与えられたアドレスへの `TypeRefDirect`、`TypeRefLocal`、`TermRefDirect`、`TermRefLocal` の参照を置き換える。
++       型の中の型パラメーター、あるいは依存メソッド型がそのシングルトン型に言及する項パラメーターである。
++   entry .transform   部分関数が定義されているすべての部分型を、ボトムアップで書き換える
++   entry .mapChildren   直接の構成要素の型それぞれに関数を適用して、型を組み立て直す
++   entry .index   アンピクルされたファイルを `Scope` に索引付けする
++       ファイルの木を走査し、すべての定義を、コンパイラの `fullName` が与えるであろう完全修飾名とともにアドレスごとに登録する。
++       クラスやパッケージのメンバーはそれで修飾され、メソッドのパラメーターとローカルな型は、囲む項ごとにコンパイラの `_$` の埋め字で修飾される（`pkg.Class._$param`）。
++       項の本体の内側の定義はローカルとして記録される。
++       インラインの本体はローカルな型をその修飾名で参照するので、ローカルな型も修飾名を保つ。
++       `Universe#scope` は、クラスパス上で見つかったファイルに対してこれを行う。
++   entry .children   木の直接の部分木を訪れる
++   entry #erasure   このユニバースの上の `Erasure`。一度だけ作られる
++   entry #scope   あるパスの `.tasty` ファイルのスコープ。一度だけ読み込まれ索引付けされる。または `Unset`
++   entry #enter   クラスパス上で見つけるのではなく直接与えられたファイルを、あるパスの下に登録する
++       たとえばアトマイズされるモジュールである。そのクラスはほかのものと同様に解決可能になる。
++       そのために作られた `Scope` を返す。
++   entry #classOf   完全名で名指されるクラス、または型が参照するクラス
++       `classOf(fullName)` は、クラスの合成された定義、TASTy、クラスファイルのうち存在する最初のものから `ClassInfo` を与え、キャッシュする。
++       ネストしたクラスはそのトップレベルのクラスの TASTy にあり、クラスの単純名自体がドットを含みうる（トップレベル定義のキャリアはそのソースファイルにちなんで名付けられる）。
++       そのため、名前をパッケージのセグメント、トップレベルのクラス、ネストしたクラスに分けるすべての分け方を、パッケージが最も長いものから試す。
++       モジュールクラス `X$` は `X.tasty` の中で見つかる。
++       `classOf(tpe, scope)` は、エイリアス、境界、シングルトンを通して、型が参照するクラスである。
++       どちらも、見つからないものには `Unset` を与える。
++   entry #resolve   スコープの中のローカルな参照をたどって、型が何を参照するか
++       中心となる問いである。
++       パッケージの参照はクラスまたは `Package` に解決される。
++       名前による参照は、その接頭辞のメンバーに解決され、そのクラスの線形化に沿って、また交差型の部分を通して検索される。
++       ローカルな参照はそのアドレスの定義に解決される。
++       適用されたエイリアスは、その展開が解決されるものに解決され、引数はそれが綴られたスコープに結びつけられる。
++       `Param` はその束縛子の境界またはパラメーターに解決される。
++       メソッド型はその結果に、リテラルはその定数のクラスに解決される。
++       たどれないものは、理由を言葉で持つ `Resolution.Unknown` であり、決して例外ではない。
++   entry #parts   交差型またはユニオン型である接頭辞の二つの部分。または `Unset`
++       `And`/`Or` として、あるいは `scala.&` または `scala.|`（またはそのエイリアス）の適用として綴られる。
++       そのメンバーはその部分のメンバーであり、メンバーを持つ最初の部分がそれを提供する。
++   entry #clauseAddresses   定義の節のパラメーターのアドレス。節の名前ごとに保持する
++       `methodType` の `Type.Param(binder, number)` は、これによって、それが表すパラメーターの定義に結びつけられる。
++       束縛子が定義のものでない場合（たとえば合成されたメンバーのもの）は空である。
++   entry #applicationType   メソッド参照の適用の型。引数を代入したもの
++       多相メソッドの型適用や、メソッドの項適用は、パラメーターの代わりに引数を置いたメソッドの結果を与える。定義のものならアドレスによって、合成されたメンバーのものなら位置によって置き換える。
++       依存する結果が引数を参照するようになるのはここである。
++       適用でない参照は、その宣言された型に解決される。
++       型を、それが綴られるスコープとともに返す。
++   entry #expansionOf   エイリアスの参照または適用の展開と、それが綴られるスコープ。または `Unset`
++   entry #choose   クラスの線形化に沿った、ある名前のメンバーのうち、参照が表すもの
++       参照が署名付きなら、その `Name#signature` が持つシグネチャを持つものである。
++       オーバーロードされた名前への署名なしの参照は、パラメーターなしの選択肢を表す。ピクラーはそれ以外のすべての種類のメソッドに署名するからである。
++       コンパイラの `findMember` がそれらを結合するのと同様に、具象メンバーは抽象的な再宣言より優先される。
++   entry #baseArguments   引数に適用されたクラスが基底クラスをインスタンス化するときの型引数
++       クラス自身については引数そのものである。
++       それ以外では、基底へと至る親の節の引数に、クラス自身のパラメーターを代入したものである。
++       クラスが基底から派生しない場合は `Unset` である。
++   entry #packageObjectMember   パッケージのパッケージオブジェクト、またはそのトップレベル定義のキャリアの一つのメンバー
++       パッケージの接頭辞に対してピクルされた参照は、ここでパッケージレベルの型エイリアスや定義を見つける。
++       まず `package$` オブジェクト、次に `Source` がパッケージのディレクトリに一覧する各 `<file>$package` キャリアである。
++   entry #owner   接頭辞が表すクラスまたはパッケージ。パッケージのパス、クラスの `this`、項のクラス
++   entry #selfType   あれば、クラスが宣言する自己型
++   entry #memberIn   ある名前と種類のメンバーを、クラス、またはその線形化のうちそれを宣言する最初のものの中で探す
++       メンバーを、それを宣言するクラスとともに返す。
++       クラス自身の宣言を最初に検索し、次にその線形化を順に検索する。
++   entry #termsIn   クラスの線形化に沿った、ある名前のすべての項メンバー。宣言するクラスが先
++   entry #linearization   完全名によるクラスの線形化。自身、次にその親のものを最後から最初へ
++       `L(C) = C, L(Pn) +: … +: L(P1)` で、二度以上現れるクラスは最後の出現を保つので、スーパークラスの線形化は接尾辞になる。
++       自身の線形化の計算中に求められたクラスは、自身だけを寄与する。
++   entry #derivesFrom   クラスが、その線形化の中に与えられた完全名の基底を持つかどうか
+
+@ 0 37 0 179e0db3f2b0d18b052c39f176ff05bc
++         `#detail` を持つ `RuntimeException` で、それはユニバースが示した理由、または型として使われたパッケージである。
++         イレイジャが失敗しうるのは、モジュールが参照するものが欠けたクラスパスの上だけである。
++         そのため、`Degustation.atomize` や `Inspection.atomize` に渡す依存のクラスパスは、Scala ライブラリと JDK のクラスを含め、ファイルが参照するすべてを持たなければならない。
++     entry #detail   型が解決できなかった理由
++   entry #signature   定義の、または探索で見つかったメンバーのイレイジャ後のシグネチャ
++       `signature(tree, scope, owner)` は `DefDef` のシグネチャである。
++       各型節はそのパラメーターの個数、各項パラメーターはそのイレイジャ後の名前（`erased` パラメーター、あるいは型が `erased class` であるパラメーターはそこに含まれない）、そして結果のものからなる。
++       コンストラクターの結果はそれ自身のクラスで、クラスがイレイジャされるとおりにイレイジャされる。
++       メソッドでないもの、すなわち値やパラメーターなしのメソッドは、コンパイラがメソッドでないものに与えるシグネチャ `()` を持つ。
++       `signature(owner, member)` は探索で得たメンバーのシグネチャである。
++       Java のメンバーのものはその記述子から読み取り、Scala のメンバーのものはそのクラスのファイル内の宣言から得る。
++   entry #signatureOf   ピクルされたメソッド型（たとえば細分化のメソッド）のシグネチャ。宣言のものと同じく綴られる
++   entry #javaSignature   すでにイレイジャ済みである記述子の型から得た、Java のメンバーのシグネチャ
++       `javaSignature(typeParams, params, result, spelling)`：ジェネリックなメソッドのシグネチャは、Scala のメソッドのものと同じく、その型パラメーターの個数で始まり、各クラスは `spelling` が持つそのバイナリ名のとおりに綴られる。
++   entry #sigName   パラメーターとしての型のイレイジャ後の名前。`render(erase(tpe, scope, vc = true))`
++   entry #resultSigName   結果としての型のイレイジャ後の名前。パラメーターのものと同じだが、`Unit` への参照は `scala.Unit` のままである
++       参照とは、`Unit` そのもの、または透過的なエイリアス、細分化、アノテーションを通してそれに至るものである。
++       `Unit` を表す不透明型や、それを境界とする抽象型は、パラメーターのものと同じように綴られる。
++   entry #render   シグネチャが綴るとおりに綴った `Erased`。クラスの完全名と、配列の各段に `[]`
++   entry #erase   スコープの中での型のイレイジャ |T|。値クラスを半イレイジャするかどうかを選べる
++       `vc` はコンパイラの `semiEraseVCs` である。
++       `true` は、パラメーターがイレイジャされるのと同様に、値クラスをその下にある型にイレイジャする。
++       `false` は、配列の要素や別の値クラスの下にある型と同様に、それ自身のまま保つ。
++       ユニバースがたどれない型には `Erasure.Unresolved` を投げる。
++   entry #erasedGlb   イレイジャ後の最大下界。コンパイラの全順序による、二つの引数のうちの一方
++       配列が配列でないものより先、プリミティブがそれ以外より先、クラスがトレイトより先、サブクラスがスーパークラスより先、その次は名前順である。
++       交差型はこのようにしてイレイジャされる。
++   entry #erasedLub   ユニオン型がイレイジャされるとおりの、イレイジャ後の最小上界
++       `Nothing` は何に対しても消え、`Null` は `Object` から派生する型に対して消える（普遍トレイトは派生しない）。
++       配列は要素ごとに結合する。
++       二つのクラスは、トレイトよりクラスを優先して、最後の極小の共通基底クラスで、あるいは `java.lang.Object` で結合する。
+
+@ 0 7 0 13d38bccefff3601028586b3dc1f4acc
++       クラスの名前、種類、上位型、そしてそのメンバーの名前と記述子を読む読み取り器である。Java のメンバーにとって、記述子はすでにそのイレイジャ後のシグネチャ*そのもの*である。
++       ジェネリックなものについては、クラスやメソッドが型パラメーターをいくつ持つかだけを読む。シグネチャがそれを数えるからである。Java の型パラメーターはその境界にイレイジャされ、境界は記述子が綴っており、Java のクラスへの Scala の参照のイレイジャはそのクラスである。
++       `Universe` は、`.class` ファイルはあるが `.tasty` がないクラスのそれぞれについてこれを一つ読む。JDK や任意の Java ライブラリのクラスは、そのようにしてユニバースに加わる。
+
+@ 0 9 0 1ac8c54da73e97d60f7b4ea199c02880
++   entry .apply   クラスファイルの定数プール、ヘッダー、メンバーの表を読む。属性のうち読むのは `Signature` と `InnerClasses` だけである
++       メンバーとクラスの `Signature` はその型パラメーターのために読み、クラスの `InnerClasses` のすべてのエントリーは、それが名指す各クラスがどのようにネストされているかを知るために読む。
++       クラスファイルのマジックで始まらないバイトや、未知の定数プールのタグは、`Classfile.Malformed` を投げる。
++   entry .typeParameters   ジェネリックなシグネチャが宣言する型パラメーターの個数。`Unset` や型パラメーターのないシグネチャではゼロ
++       `<K:Ljava/lang/Object;V:Ljava/lang/Object;>…` なら二である。各パラメーターの名前の後にはコロンが続き、追加の境界のコロンは数えない。
++   entry .Class   読み取ったクラス。名前、フラグ、上位型、メンバー、そして入れ子ならその外側のクラス
+
+@ 0 31 0 0f869ac7ebe95ece1adc2b997332027c
++         `#name` はドット区切りのバイナリ名である。`#superclass` が `Unset` になるのは `java.lang. Object` についてだけである。`#outer` と `#static` は `InnerClasses` 属性から来て、`Universe` に入れ子のクラスをその外側のクラスの下に名付けさせる（`Outer.Inner`、static なものなら `Outer$.Inner` であり、Scala はそれをコンパニオンのメンバーとみなす）。
++     entry #name   パッケージのセグメントの間を `.` で区切った、クラスの名前
++     entry #flags   クラスファイルが格納するままの、クラスのアクセスフラグ
++     entry #superclass   上位クラスの名前。`java.lang.Object` なら `Unset`
++     entry #interfaces   クラスが実装するインターフェースの名前
++     entry #fields   クラスのフィールド
++     entry #methods   コンストラクターと static なものを含む、クラスのメソッド
++     entry #outer   `InnerClasses` から得た外側のクラスのバイナリ名。なければ `Unset`
++     entry #static   入れ子のクラスが外側のクラスの中で static であるかどうか
++     entry #typeParams   `Signature` から得た、クラスが持つ型パラメーターの個数
++     entry #nestings   クラスファイルが名指すすべての入れ子のクラス。自身のものも他のものも、バイナリ名ごとに保持する
++     entry #isInterface   `ACC_INTERFACE` フラグが設定されているかどうか
++   entry .Method   メソッドの名前、記述子、アクセスフラグ、型パラメーターの個数
++     entry #name   メソッドの名前。コンストラクターなら `<init>`
++     entry #descriptor   JVM の記述子。`charAt` なら `(I)C`
++     entry #flags   メソッドのアクセスフラグ
++     entry #typeParams   `Signature` から得た、メソッドが自身で持つ型パラメーターの個数
++   entry .Field   フィールドの名前、記述子、アクセスフラグ
++     entry #name   フィールドの名前
++     entry #descriptor   フィールドの型の JVM の記述子
++     entry #flags   フィールドのアクセスフラグ
++   entry .Nesting   クラスファイルの `InnerClasses` 属性で名指されるクラス。どこに入れ子になっているか、static であるかどうか
++     detail
++         クラスファイルは自分が名指すすべての入れ子のクラスを列挙するので、`Universe` はそれを読み込むことなく、コンパイラがするとおりにシグネチャの中で綴ることができる（`java.lang.Thread$.Builder$.OfVirtual`）。
++     entry #outer   それが入れ子になっているクラスのバイナリ名
++     entry #static   そこで static であるかどうか
++   entry .Descriptor   記述子の型を `Pickled.Type` としたもの
+
+@ 0 4 0 0caed98c2ec688a7026192c1ddfde0b1
++       アトムはキャプチャ集合について何も述べない。キャプチャ集合だけが異なる二つの定義は同じアトムを持つが、`A => B` と `A -> B` はやはり異なる。
++       コンパイラが追加するコンストラクタープロキシやコンパニオンはアトムを生まない。その使用は、それが表すコンストラクターの使用だからである。
++       以前のリリースが作ったアトムは、これらと比較できない。
+
+@ 0 2 0 0be278e8b99643af183d7bd4f1cc2acf
++       `@targetName` がその名前と異なるメソッドは、シグネチャの前にそのターゲットを角括弧で持つ：`fulminate.Message.+[append](fulminate.Message)fulminate.Message`。
+
+@ 0 5 0 112abb369be7a37512414a96f7fd8423
++       `degustation.core` にある、`Degustation.atomize` のファイルシステム側の顔である。
++       `Inspection. atomize(tastyFiles, classpath)` は、各ファイルと各クラスパスのディレクトリをスコープにある galilei の `FilesystemBackend on Local` を通じて、各 jar を zeppelin を通じて読み、それらの上に `Universe.Source` を作ってアトム化する。
++       コンパイラは関与しないので、これを呼び出すのに `scala3-compiler` も `scala3-tasty-inspector` もクラスパスに置く必要はない。
+
+@ 0 7 0 0aa690d4e710eea4014e1b82b70fe245
++       各 `Text` は絶対的な `Path on Local` としてパースできなければならない。
++       各クラスパスのエントリーは、ディスク上にあるものによってディレクトリか jar のどちらかである。クラスパスは、ファイルが参照するすべてのもの（Scala ライブラリを含む）を持っていなければならない。
++       JDK 自身のクラスは、JVM では実行中の JVM のクラスローダーから読まれる。Scala Native ではそれを読む JVM がないので、JDK のクラスファイルの jar がクラスパスになければならない。
++       クラスパスのディレクトリのいずれかの中にあるファイルは、そのディレクトリからの相対パスで名付けられる。どのディレクトリの外にもあるファイルは、ファイル自体から読んだ、それが宣言するパッケージによって配置される。
+
+@ 0 6 0 01f83e210552f1b9070e3675e5b4a74d
++   entry .atomize   名付けた `.tasty` ファイルを、名付けたクラスパスのエントリーに照らしてアトム化する
++       `FilesystemBackend on Local`（JVM では `import filesystemBackends.javaBaseFilesystem`、Native では `filesystemBackends.scalaNativeFilesystem`）と `Tactic[Inspection.Error]` を必要とする。
++       jar は遅延して読まれる。jar の中央ディレクトリは一度だけパースされ、各エントリーのバイトは、その中のクラスが初めて求められたときに読まれる。
++   entry .Error   Scala の規律をファイルに適用できないときに発生する

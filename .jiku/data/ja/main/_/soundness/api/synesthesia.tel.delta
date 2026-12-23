@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 8 0 15480b494779bb56035be71f9fd15b83
++         `Mcp.Interface#prompts/get` は、`Discourse.Human` のメッセージを `User` の `TextContent` に、`Discourse.Agent` のメッセージを `Assistant` のものにする。
++     entry #role   話し手。`Role` として表す
++     entry #content   話される内容。`ContentBlock` として表す
++   entry .GetPrompt   `prompts/get` への返答。説明とメッセージ
++     entry #description   与えられていれば、プロンプトの説明
++     entry #messages   メッセージ。`PromptMessage` のリストとして表す
++   entry .CallTool   `tools/call` への返答。コンテンツ、構造化コンテンツ、エラーかどうか
+
+% 0 1 0 060ecc7916f3810e161a922ba829a96e
+
+@ 0 5 0 03eeb29fec9773b01cb295a922aa9eeb
++         `User` と `Assistant` で、`user` と `assistant` としてエンコードされる。`Mcp.Interface` は `Discourse.Human` のプロンプトメッセージを `User` のものに、`Discourse.Agent` のメッセージを `Assistant` のものにする。
++     entry .encodable   `user` または `assistant` を書き出す
++     entry .decodable   `user` または `assistant` を読み、それ以外に対しては `Json.Error` を発生させる
++   entry .ContentBlock   コンテンツのブロック。テキスト、画像、音声、リソースリンク、埋め込まれたリソース
+
+% 0 1 0 0d302fe6596c44601a1b3fdb0514d7fd
+
+@ 0 2 0 18fd9afa871543bb035cea7d04408be4
++ entry .agent   `agent"…"` 補間子。置換をテキストとして示した `Agent` メッセージ
++     `human"…"` と同様で、`Discourse.Agent`、つまりプロンプトの会話のアシスタントの側を作る。
+
+@ 0 8 0 08738e51e5d74e34117b99d883844827
++       直接使うためのものではない。このオブジェクトは、マクロが安定した置き場所を持つために存在する。
++   entry .prompt   `human"…"` と `agent"…"` の背後にあるマクロ
++       リテラル部分を各置換の `Showable` による描画と連結し、`Discourse.Human` または `Discourse.Agent` をスプライスする。
++   entry .spec   `Mcp.Specification.mcpSpecification` の背後にあるマクロ
++       サーバー型の `@tool`、`@resource`、`@prompt` メソッドを（オーバーライドされたメソッドのアノテーションも含めて）読み、それらのスキーマを導出し、一覧とディスパッチを持つ `Mcp.Specification` をスプライスする。

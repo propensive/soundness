@@ -1,42 +1,52 @@
 jiku 2 language
 
-@ 0 26 0 0e453a08e22e62cf1bfbb9f2b55ec42e
-+   entry .apply   qualsiasi `Throwable` come `Error`: se stesso se lo è, altrimenti incapsulato come `Error.Unchecked`
-+       `Error(throwable)` lascia passare invariato un `Error` e incapsula qualsiasi altro
-+       `Throwable` in un `Error.Unchecked`, che ne conserva il messaggio e lo stack trace. È così
-+       che un'eccezione del JDK diventa un `Hazard` che si può sollevare.
-+   entry #module   il numero della libreria dell'errore: il `25` di `↯/s.25.1.2`, o 0 per un errore senza numero
-+   entry #number   il numero dell'errore all'interno della sua libreria: l'`1` di `↯/s.25.1.2`
-+   entry #variant   il numero del motivo all'interno dell'errore: il `2` di `↯/s.25.1.2`, o 0
-+   entry #bolt   il codice bolt dell'errore; `Bolt.Uncoded` per un errore senza numero
-+       Un errore segnalato a causa di un errore di un altro progetto lo ridefinisce per portare il
-+       codice di quell'errore: il `Tel.Error` di Stratiform per un motivo che la TEL Specification
-+       numera è `↯/s.118.1/t.1.7`.
-+   entry #message   il messaggio dell'errore, come `Message` strutturato
-+   entry #diagnostics   le `Diagnostics` con cui l'errore è stato costruito
-+       Disponibile così che un errore tradotto possa essere costruito con la scelta
-+       dell'originale: `InputError(text)(using error.diagnostics)`.
-+   entry #fullClass   il nome completamente qualificato della classe dell'errore, come segmenti
-+   entry #className   il nome semplice della classe dell'errore
-+   entry #component   il primo segmento del nome della classe: la libreria che la definisce
-+       Il primo segmento del nome completamente qualificato della classe, che è il package di
-+       livello superiore per un errore di Soundness. Uno stack trace lo nomina insieme alla classe dell'errore, per dire da dove viene l'errore; nessun messaggio lo ha come prefisso.
-+   entry #errorCode   il codice come testo, `↯/s.25.1` o `↯/s.25.1.2`; vuoto per un errore senza numero
-+   entry #colourCode   il codice come `↯/s.25.1.2`, con colori ANSI; vuoto per un errore senza numero
-+   entry #labelled   il messaggio preceduto dal suo codice: `↯/s.25.1.2 message`
-+       Il solo messaggio quando l'errore non ha numero. È ciò che `Tactic.Halt` riporta quando un
-+       errore diventa un errore di compilazione.
+@ 0 1 0 10a88415255d4d4a1a74cff857396446
++       label Con un numero, per il catalogo
 
-@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
-+     Una macro che ha un `Error` lo riporta tramite gli overload che ne accettano uno, e non scrive
-+     essa stessa il codice in un messaggio: `halt(error)` e `halt(error, position)` riportano il
-+     codice dell'errore e il suo messaggio, e `halt(error, message)` e
-+     `halt(error, message, position)` riportano il suo codice prima di un altro messaggio, per un
-+     letterale il cui difetto è marcato dalla posizione. Il codice è scritto una sola volta,
-+     colorato quando lo è il messaggio, e non è scritto affatto per un errore che non ne ha.
-+
+@ 0 4 0 13f8b4b1361a3d531c9bb1317b93431d
++     Per le macro, `halt` e `warn` riportano un `Message` come diagnostica a tempo di
++     compilazione, con lo stesso codice bolt come prefisso, e un `Throwable` estraneo è
++     incapsulato come `Error.Unchecked` per farne un `Hazard`. Come *sollevare* e *gestire* un
++     errore — `raises`, `Tactic`, `safely`, `recover`… — è materia di `contingency`, che si
++     costruisce su questa libreria.
+
+@ 0 5 0 136cc4a3d067345e085aaccb405da295
++       Un errore è una case class che estende `Error`, che porta come campi i valori che lo
++       spiegano, con il messaggio scritto con `m"…"` a partire da quegli stessi campi, così che il
++       messaggio non possa mai descrivere uno stato in cui il valore non si trova. Il costruttore
++       primario è `Error(module, number, variant)(message, cause)(using Diagnostics)`, con due forme più brevi:
++       `Error(module, number, variant)(message)` ed `Error(message, cause = null)`, l'ultima senza numero.
+
+@ 0 11 0 0be1334257970eeb04e7209c43edeb72
++       Un errore è identificato da tre numeri, che ne formano il codice bolt. `module` è il
++       numero della libreria in cui si trova l'errore, come lo registra l'`s.tel` del registro
++       `bolt`; `number` è il numero proprio dell'errore all'interno di quella libreria, il primo
++       libero quando il tipo di errore viene scritto, e mai riutilizzato (un numero ritirato
++       resta nel registro, contrassegnato come tale); e `variant` è il numero del motivo
++       dell'errore — il `number` del suo caso `Reason`, un enum che estende `Clarification` — o 0
++       quando l'errore non ha motivi. L'errore è documentato in `doc/work/errors/<module>.<number>.md`
++       con la sua causa e i rimedi consueti, così che `↯/s.25.1` nella segnalazione di un utente
++       si possa cercare anziché indovinare. Un errore scritto `Error(message)` ha `module = 0`:
++       nessun codice, e `getMessage` è il solo messaggio. Il codice è il `↯/s.25.1.2` con cui cominciano `#labelled`, `getMessage` e il messaggio di un `halt` a tempo di compilazione.
+
+@ 0 7 0 0e7e8b44ca1d9d0b0f7cbabf5e7fd79f
++     Il testo tra una coppia di backtick diventa una parte incorporata — un messaggio a sé, che
++     può a sua volta contenere sostituzioni — così un identificatore o un frammento letterale
++     nella prosa si distingue dalle parole che lo circondano, e si rende in corsivo su un
++     terminale o come codice in Markdown. Un backtick spaiato è un errore di compilazione, _the
++     m"" interpolator has an unmatched backtick_. Le sequenze di escape `\n`, `\r`, `\t`, `\f`,
++     `\b`, `\e`, `\\`, `\"`, `\'` e `\uXXXX` sono decodificate a tempo di compilazione, e
++     qualsiasi altra sequenza di escape è un errore di compilazione. Un `m"""…"""` tra virgolette
++     triple può estendersi su più righe; `Message#text` le ricompone.
+
+@ 0 3 0 08ebab399f26ad0d15f6ae3bb200ad5e
+
+@ 0 5 0 0f0fcac50c4a095b10447be00372a794
 +     `Tactic.Halt`, da `contingency`, trasforma un `Error` sollevato in un `halt` di quell'errore,
 +     così che un parser che solleva a tempo di esecuzione riporti lo stesso errore a tempo di
 +     compilazione.
-
-@ 0 3 0 13c3de7fb6d94d5f1173a307a7aad150
++ entry .warn   riporta un avviso di compilazione da una macro
++     Per le implementazioni di macro, con `Quotes` nell'ambito. Gli overload di `halt` che non
++     prendono un `Error` — `warn(message)`, `warn(message, position)`, `warn(module, number, message)` e
++     `warn(module, number, reason, message)`, gli ultimi due anche con una `position` — con
++     `report.warning` al posto di `report.errorAndAbort`, così l'espansione prosegue.

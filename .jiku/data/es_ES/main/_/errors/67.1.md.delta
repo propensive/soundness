@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0964e737e9c6ca961938c69ae6fb5817
++ Confirma la ruta del recurso (relativa a la raíz del classpath) y que el recurso está incluido en
++ el artefacto de la compilación.

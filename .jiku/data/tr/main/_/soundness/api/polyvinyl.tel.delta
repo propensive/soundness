@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 10 0 0ae96ee212e52e8f1f1e12618610a6cd
++     - bir `Specification`, şemayı sıralı bir `Specification.Member` listesi olarak ve altta yatan veri üzerinde
++       bir avuç ilkel olarak sağlar: `access`, `absent` ve `repeated`, daha zengin
++       biçimler için de `entries`, `kind`, `elements` ve `pairs`;
++     - her `Specification.Member` bir `Specification.Member.Value` (bir tür etiketiyle adlandırılan bir skaler), başka üyelerden oluşan bir `Specification.Member.Record`
++       ya da seçeneklerden oluşan bir `Specification.Member.Union`'dır ve bir `Specification.Multiplicity` taşır: `One`,
++       `Optional`, `Many`, `Keyed` ya da `Series`;
++     - her tür etiketi için bir `Intensional` örneği, bir skalerin hangi Scala türüne dönüştüğünü ve
++       onun bir değerinin nasıl okunduğunu söyler; bir `Intensional.Fallible` okuma başarısız olabilir;
++     - `record` ve `tuple` makroları bunları bir araya getirerek ya tembel okunan, `Record`'ın yapısal bir
++       inceltmesini ya da hevesle okunan adlandırılmış bir demeti oluşturur.
+
+@ 0 20 0 16e4c82b1e279651135d0719499a7f26
++           Her seçenek onu seçen değer türüyle (`Specification#kind`) anahtarlanır
++           ve alan, seçeneklerin türlerinin birleşimi olarak okunur (`Text | List[Text]`). Türünü
++           hiçbir seçeneğin sunmadığı bir değer `Specification#unoffered`'a geçirilir. Bir
++           demette, bir kayıt seçeneği iç içe bir adlandırılmış demete dönüşür.
++       entry #alternatives   her seçenek, onu seçen değer türüyle anahtarlanmış
++       entry #multiplicity   alanın kaç değer taşıdığı
++     entry #multiplicity   alanın kaç değer taşıdığı
++     entry #of   başka bir çoklukla bu üye
++     entry #optional   `Optional` olarak okunan bu üye; değerin eksik olduğu yerde `Unset`
++     entry #many   herhangi sayıda değerden oluşan bir `List` olarak okunan bu üye
++     entry #keyed   her biri bir ad altında değerlerden oluşan bir `Map[Text, _]` olarak okunan bu üye
++     entry #series   öğe öğe, belirtimin kendi koleksiyonu olarak okunan bu üye
++   entry .Multiplicity   bir alanın kaç değer taşıdığı: bir, en fazla bir, herhangi sayıda, adlarıyla herhangi sayıda ya da bir seri
++       `One`, `Specification#access` ve `Specification#required` üzerinden tam olarak bir değer okur;
++       `Optional`, en fazla birini, `Specification#absent`'in doğru olduğu yerde `Unset` olan bir `Optional` olarak
++       okur; `Many`, herhangi sayıda değeri bir `List` olarak `Specification#repeated` üzerinden okur; `Keyed` ise
++       her biri bir ad altında herhangi sayıda değeri bir `Map[Text, _]` olarak `Specification#entries` üzerinden okur.
++       `Series`, herhangi sayıda değeri belirtimin kendi koleksiyonu olan `#Series` olarak okur; bu koleksiyon
++       `Specification#series` tarafından oluşturulur ve bir öğeyi yalnızca istendiğinde okur; bir
++       `#Context` içinde okunan bir belirtim içindir.

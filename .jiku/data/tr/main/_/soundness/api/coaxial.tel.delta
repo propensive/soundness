@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 3 0 03f9205104eb885c0b84b4f175f63a51
++     Neredeyse her şey `soundness` şemsiyesine dışa aktarılır; `socketBackends`,
++     `socketOptions` ve `wasiApis` seçim paketleri şemsiyenin kendi paketleriyle birleşir; böylece kullanıcı
++     `import soundness.*` yazar, ardından tek bir arka ucu ve istediği seçenekleri adlarıyla içe aktarır.
+
+@ 0 1 0 02a3a0615c86526518962ec01284c9ad
++     `listenOn`, `listenConnections` ve Scala Native'in `Tls` ile `SecureEndpoint`'i dışa aktarılmaz.
+
+@ 0 14 0 1f7e875ae115ef5d1b76dc771a7cb868
++         İşlemler, tür sınıflarının üstlendiği yedi role göre yapılandırılmıştır, çünkü her birinin
++         kendine özgü bir bayt aktarım disiplini vardır: bir akış *sunucusu* (`#listenTcp`/`#listenDomain`,
++         `#accept`, `#shutdown`) bağlar, kabul eder ve her bağlantıya bütün bir yanıt yazar;
++         bir datagram *sunucusu* (`#listenUdp`, `#receive`, `#reply`, `#unbind`) bir `Packet` alır
++         ve gönderenine yanıt verir; tek seferlik bir *alışveriş* (`#exchangeUdp`) bir datagram gönderir
++         ve bir yanıt bekler; bir *çok noktaya yayın* üyeliği (`#joinMulticast`,
++         `#receiveMulticast`, `#sendGroup`, `#sendTo`, `#leaveMulticast`); bir istek/yanıt
++         *alışverişi* (`#dialTcp`, `#dialTcpPort`, `#dialDomain`, `#request`, `#response`,
++         `#hangUp`) yarı kapatarak bir istek akıtır, ardından karşı tarafın yarı kapatmasına kadar okur;
++         kalıcı bir *duplex* (`#duplexTcp`, `#duplexDomain`) asla yarı kapanmayan bir `Duplex`
++         geri verir; ve bir datagram *kuryesi* (`#routeUdp`, `#routeUdpPort`, `#dispatch`)
++         tek bir datagram gönderir. Her rolün, arka uca geri iletilen ve asla incelenmeyen
++         opak bir tanıtıcı türü vardır (`#ServerSocket`,
++         `#DatagramSocket`, `#MulticastSocket`, `#Exchange`, `#Courier`).
+
+@ 0 13 0 04398e08d22b88df0759aed492676caa
++   entry .bytes   `Data is Transmissible`: baytların kendisi, tek bir öbek olarak
++       Tam olarak `Data`'ya bağlıdır: bir alt tür parametresi, dondurulmuş diziyi geri akamayan bir
++       joker yakalamada örnekler; bu yüzden damgalı bir `Data` `.sizedBytes`'a ihtiyaç duyar.
++   entry .sizedBytes   `(Data & Sized[length]) is Transmissible`: boyut damgalı bir blok düz olanı gibi iletilir
++   entry .stream   `Chain[Data] is Transmissible`: bir öbek zinciri değişmeden iletilir
++   entry .text   kapsamdaki `Codepage` aracılığıyla `Text is Transmissible`
++       `import codepages.utf8Codepage` (ya da bir başkası) gereklidir.
++   entry .encoder   `Encodable in Text` olan herhangi bir değer; metne, ardından `Codepage` aracılığıyla kodlanır
++       Örneğin bir `Port`, ondalık metni olarak iletilir.
++   entry #serialize   bir iletinin aktarım biçimi, yeni bir çekme akışı olarak
++   entry #contramap   başka bir tür için, onu önce bu türe eşleyerek elde edilen bir örnek
++       `summon[Text is Transmissible].contramap[Int](_.show)` bir `Int is Transmissible`'dır. Fonksiyon
++       saf olmalıdır (`->`).
+
+@ 0 3 0 06d3fc7480ae6da7134d67cf6179a9db
++       Üç arka uç aynı işlemleri gerçekleştirir ve platformun sunduklarında farklılaşır:
++       JVM'de her şey vardır; Scala Native'de Unix-domain soketleri yoktur; WASI'de yalnızca
++       IPv4 sabitlerine TCP vardır. Üçüncü taraf bir arka uç, herhangi bir `Socket.Backend` given'ıdır.
+
+@ 0 6 0 0616fe7cb4aca89102d105c047825145
++       JVM `Tls`'nin altı alanı vardır: `#context` (bir `SSLContext` ya da JVM varsayılanı için
++       `Unset`), `#verify`, `#protocols`, `#versions`, `#mutual` ve `identities`. Scala Native `Tls`'nin
++       bir tane vardır, `#verify`: OpenSSL'in bağlamı her bağlantı için sistem sertifika
++       deposundan oluşturulur; bu yüzden yapılandırılacak başka bir şey yoktur, ALPN, sürüm kısıtlaması ya da
++       sunucu tarafı TLS de yoktur. `.keyed`, `.certificate` ve `.fingerprint` — bir sunucunun ve sabitleme yapan bir
++       istemcinin ihtiyaç duyduğu anahtar malzemesi yardımcıları — yalnızca JVM'de vardır.
+
+% 0 1 0 052f0144aff1f08e07e7076e2b5ab6eb

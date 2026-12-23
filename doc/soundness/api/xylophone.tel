@@ -49,13 +49,13 @@ detail
       (`Xml.Parsable`, `Xml.Printable`, `Xml.Field`, `Xml.Reader`, `Xml.Out`, `Xml.Direct`),
       and `Xml.Provider`, a polyvinyl type provider over an XML Schema.
     - `x"…"` and `xp"…"` are the interpolators for XML literals and XPath expressions, each
-      checked at compile time; `x"…"` is also a pattern.
+      checked at compiletime; `x"…"` is also a pattern.
     - `XPath` and its package-private engine and parser implement XPath 1.0 over an `Xml`
       tree; `Xsd` is a parsed XML Schema and `XmlSchema` the vocabulary a parse validates
       against; `Namespace` binds a prefix to a URI as a given; `Tag`, `Attributive` and
       `Renderable` are the typed-tag machinery which libraries such as honeycomb and savagery
       build their vocabularies on; `Inlinable` and `inlining` generate direct parsers and
-      printers at compile time; `internal` holds the parser, the macros and the opaque
+      printers at compiletime; `internal` holds the parser, the macros and the opaque
       `Attributes` and `Scope` types which are exported from it.
 
     Dynamic navigation (`xml.child().grandchild()`) is gated by the `dynamicAccess.dynamicXml`
@@ -66,7 +66,7 @@ detail
     - `xylophone.core` — everything above; the parser reads UTF-8 bytes itself, so a byte
       source (a file, an HTTP body, a classpath resource) is parsed as it arrives with no
       `Charset` in scope, and a text source is encoded to UTF-8 first.
-    - `xylophone.http` — the `construables`, `postables` and `servables` choice packages, so
+    - `xylophone.http` — the `construables`, `postables`, `servables` and `detectables` choice packages, so
       an `Xml` value is an HTTP request or response body with the `application/xml` media
       type and a body parses back to `Xml` on arrival.
     - `xylophone.staged` — `InlinableStager`, the in-macro staging compiler which lets a
@@ -79,8 +79,10 @@ detail
     `formatting.compactXmlFormatting` and `formatting.indentedXmlFormatting`;
     `namespaceOptions.strictNamespaces` and `namespaceOptions.lenientNamespaces`;
     `optionalityOptions.strictXmlAbsence`, `lenientXmlAbsence`, `strictXmlFaults` and
-    `lenientXmlFaults`; `dynamicAccess.dynamicXml`; and, from the HTTP component, `construables.xmlConstruable`,
-    `construables.textXmlConstruable`, `postables.xmlPostable` and `servables.xmlServable`.
+    `lenientXmlFaults`; `dynamicAccess.dynamicXml`; `equalities.representationalXmlEquality`;
+    and, from the HTTP component, `construables.xmlConstruable` and `textXmlConstruable`,
+    `postables.xmlPostable`, `servables.xmlServable`, and `detectables.xmlDetectable` and
+    `textXmlDetectable`.
     Each package merges with the umbrella's own package of the same name, so
     `import formatting.indentedXmlFormatting` works after `import soundness.*`. The codec
     modes `codecs.direct`, `codecs.derived` and `codecs.strict` come from distillate and
@@ -174,7 +176,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       for every record at once with `import codecs.direct`.
 
       **Schemas.** `object Orders extends Xml.Provider(cp"/xsd/orders.xsd")` reads an XML
-      Schema at compile time and `Orders.record(xml)` is a record with one typed member per
+      Schema at compiletime and `Orders.record(xml)` is a record with one typed member per
       child element and attribute of the schema's root.
 
       `object Xml` also inherits members from the hidden layers `Xml1`, `Xml2`, `Xml3` and
@@ -333,7 +335,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
     entry #selectDynamic   `element.attr`: an attribute's value, checked against the tag's attribute givens
         For typed tags: `element.href` reads the `href` attribute, provided an
         `"href" is Xml.XmlAttribute on element.Topic in element.Form` is in scope, so a
-        misspelt or inapplicable attribute is a compile error. The result is an
+        misspelled or inapplicable attribute is a compile error. The result is an
         `Optional[Text]`.
     entry #updateDynamic   `element.attr = value`: a copy of the element with the attribute set
         For typed tags: returns a new `Element` of the same `Topic`, `Transport` and `Form`
@@ -1214,7 +1216,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
       field parser.
   entry .fieldList   the `Xml.Field` for a `List[T]`, as `.fieldCollection`
   entry .fieldSet   the `Xml.Field` for a `Set[T]`, as `.fieldCollection`
-  entry .fieldSeries   the `Xml.Field` for a `Sequence[T]`, as `.fieldCollection`
+  entry .fieldSequence   the `Xml.Field` for a `Sequence[T]`, as `.fieldCollection`
   entry .ParsableDerivation   the Wisteria derivation of `Xml.Field` for case classes and sealed types
     detail
         A product derives the direct engine (`Xml.Parsable.product`) over its fields' wire
@@ -1269,7 +1271,7 @@ entry .Xml   an XML node or sequence of nodes, and the companion which holds the
         ##
         ```
 
-        The printer is generated at compile time for a record with no `@name` or
+        The printer is generated at compiletime for a record with no `@name` or
         `@attribute` annotations and no namespace; other records print through the tree.
     refer xylophone.Xml.Out
     refer xylophone.Xml.Parsable
@@ -1455,7 +1457,7 @@ entry .Xml4   the lowest layer of `Xml`'s companion, holding `Xml.Provider`
     entry #timeText   reads `xs:time` as `Text`, when no time interface is in scope
     entry #durationText   reads `xs:duration` as `Text`, when no duration interface is in scope
     entry #anyUriText   reads `xs:anyURI` as `Text`, when no URL interface is in scope
-  entry #Provider   a type provider over an XML Schema: typed records from matching documents, checked at compile time
+  entry #Provider   a type provider over an XML Schema: typed records from matching documents, checked at compiletime
     detail
         `object PurchaseOrder extends Xml.Provider(cp"/xsd/po.xsd")` reads the schema when
         the `record` or `tuple` macro first expands, and `PurchaseOrder.record(xml)` is a
@@ -1661,7 +1663,7 @@ entry .xp   the `xp"…"` interpolator: an XPath expression checked as the code 
     import soundness.*
 
     xp"/root[1]/child[2]".encode   // t"/root[1]/child[2]"
-    xp"/root/child".encode         // t"/root[1]/child[1]"
+    xp"/root/child".encode         // t"/root/child"
     ```
 
 entry .attribute   the `@attribute` annotation, as `xylophone.attribute`; see `Xml.attribute`
@@ -1691,6 +1693,19 @@ entry .servables   the `Servable` given which serves an `Xml` value as an HTTP r
   detail
       In `xylophone.http`. Imported by name: `import servables.xmlServable`.
   entry .xmlServable   an `Xml` value as a fixed response body: `application/xml; charset=UTF-8`, encoded in the `Codepage` in scope
+
+entry .detectables   the `Detectable` givens which recognize content as XML by how it opens
+  detail
+      In `xylophone.http`. An XML declaration is optional, so a match is plausible rather than
+      certain. Imported by name: `import detectables.xmlDetectable`.
+  entry .xmlDetectable   `"application/xml" is Detectable`: content whose first byte after whitespace is `<`
+  entry .textXmlDetectable   `"text/xml" is Detectable`: content whose first byte after whitespace is `<`
+
+entry .equalities   another way to compare two `Xml` values, a given to import by name
+  detail
+      Without an import two elements are equal whatever order their attributes were written
+      in, and a fragment of one node equals that node.
+  entry .representationalXmlEquality   `Xml is Discernible` by representation: attributes in order, an element's scope, and a fragment of one node distinct from the node
 
 entry .InlinableStager   the in-macro staging compiler which evaluates an `Inlinable` instance at expansion time
   hidden

@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 093d4905339f6d8c1161ff24c25fbef6
++ Wird zur Kompilierzeit vom Makro `monad` von Mercator ausgelöst, wenn für den Typ keine
++ `Functor`-Instanz herbeigerufen werden kann.

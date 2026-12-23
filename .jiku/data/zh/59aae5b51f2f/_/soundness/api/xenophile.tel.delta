@@ -1,0 +1,131 @@
+jiku 2 language
+
+@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
++         `Dialect` 用来描述成员类型的 `enum`。`Named(name)` 是普通类型
++         （`int`、`string`、`Play`）；`Union(members)` 是若干备选的联合（可选的 WIT 值是
++         `Union(List(Named("string"), Named("none")))`）；`Applied(constructor, arguments)`
++         是泛型应用，例如 TypeScript 的 `Map<number, string>`，WebIDL 的
++         `sequence<T>`，WIT 的 `list<T>`、`option<T>`、`result<ok, err>` 和 `tuple<…>`，
++         以及 C 方言的 `ptr<T>`、`const<T>`、`array<T, n>` 和 `fn<result, params…>`。
++         宏把这些映射为类型：`Named` 映射为其字面量类型，`Union` 映射为字面量类型的联合，
++         `Applied` 映射为 `constructor over arguments`。
++     entry #text   以源码形式渲染的类型：`Map<number, string>`、`string|undefined`
++   entry #expr   此次导航构建的表达式
++       即 `Foreign.Expression` 树：根是 `Reference`，成员是 `Select`，
++       应用是 `Apply`，元素是 `Index`。这是测试所检查的东西，
++       也是生态系统的运行时所渲染或执行的东西。
++   entry #selectDynamic   `foreign.member`：选择一个已声明的字段或无参数方法
++       一个透明内联宏，经由 `Dynamic` 获得。在接收者的外来类型中查找成员；
++       结果是该成员声明类型的 `Foreign`，并沿用 `Origin` 和 `Locus`。
++       字段和无参数方法都可以裸选择（像 `` `get-random-u64` `` 这样的零元 WIT 函数
++       先被选择，然后被 `call`，无需空参数列表），但带参数的方法必须应用：
++       _xenophile: greet is a method of Play and must be called with arguments_。
++       未知名称则报告
++       _xenophile: the foreign type Play has no member nonexistent_。
++   entry #applyDynamic   `foreign.method(args…)`：把一个已声明的方法应用于外来类型的参数
++       一个透明内联宏，经由 `Dynamic` 获得。每个参数都是一个 `Foreign from Origin`
++       （来自同一生态系统的导航，或由 `.converter` 转换的 Scala 值），
++       其 `Topic` 按包含关系与声明的参数类型对照检查。
++       元数必须相符（_xenophile: greet expects 1 arguments, not 2_），
++       参数必须直接写出，而不能从序列展开，结果以方法声明的结果为类型。
++       把字段当作方法选择会报告
++       _xenophile: scene is not a method of Play_。
++   entry #apply   `foreign(index)`：数组类型外来值的一个元素
++       一个真正的 `apply`，优先于 `Dynamic`，因此 `tags(0)` 在此解析。
++       接收者的 topic 必须是应用于一个元素类型的数组构造器之一（WebIDL 的 `sequence` 和
++       `FrozenArray`，TypeScript 的 `Array` 和 `ReadonlyArray`，WIT 的 `list`），
++       结果是该元素类型的 `Foreign`。索引是 `Int` 或 `Ordinal`，
++       因此 `tags(Prim)` 是第一个元素。其他任何接收者都会报告
++       _xenophile: this foreign type is not an indexable array type_。数组还有 `length`
++       （只要它的 `Dialect#length` 说明了其类型），此外没有其他成员：选择其他成员会报告
++       _a foreign sequence has a length, and is indexed, but has no member …_。
+
+@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
++   entry #updateDynamic   `foreign.member = value`：对外来值的属性赋值
++       导航在被调用时才执行，赋值则不同，它立即执行。
++       该成员必须是定义未设为只读的属性，
++       并且值像参数一样依据其类型进行检查。
++   entry #narrow   `foreign.narrow["HTMLElement"]`：把值视为它可能属于的更具体的类型
++       该类型必须是接收者类型的备选项之一，或继承自其中之一的类型。
++       程序运行时没有任何东西检查该值确实属于那个类型。
++       可能缺失的值仍然可能缺失。
++   entry #present   可能缺失的值是否存在，作为外来布尔值
++   entry #absent   可能缺失的值是否缺失，作为外来布尔值
++   entry #or   可能缺失的值，或取代它的另一个值
++       定义使其类型可空的值，其 topic 为 `Optional[…]`，内含它存在时的类型；
++       在 `or`、`let` 或 `lay` 说明它缺失时该做什么之前，它没有该类型的任何成员。
++       从不缺失的接收者是编译错误。
++       在参数中等待的 promise 也是编译错误：_a promise which is waited for in what `or`
++       gives in place of an absent value is waited for whether or not the value is absent_；
++       应给出 promise 本身，或用 `call` 读取该值并在条件表达式中选择。
++   entry #let   可能缺失的值存在时，函数对它处理的结果
++       函数的参数要写明其类型，即该值存在时的外来类型。
++       结果本身也可能缺失。
++   entry #lay   函数对可能缺失的值处理的结果，或在它缺失时的另一个值
++       在第一个参数中不能等待 promise，正如在
++       `#or` 的参数中不能等待一样。
++   entry #await   外来 promise 兑现后的值，作为外来值持有
++       它只能写在平台能够等待的地方，在 JavaScript 中即 `promise` 块，
++       而不是块内的函数。
++   entry #map   一个 promise，给出函数对另一个 promise 兑现后的值处理的结果
++       即 JavaScript 的 `then`：函数本身产生 promise 时，
++       结果是那个 promise 兑现后的值的 promise。
++   entry #recover   一个 promise，给出另一个 promise 兑现后的值，或函数对其失败处理的结果
+
+@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
++       函数本身产生 promise 时，结果是那个 promise 兑现后的值的 promise，
++       与 `#map` 相同。
+
+@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
++   entry #parse   源中的定义，作为从类型名到成员原型的映射
++   entry #length   读取数组的 `length` 时所用的外来类型，如果其数组没有可读取的长度则为 `Unset`
++       在 WebIDL 中为 `"u32"`，在 TypeScript 中为 `"number"`；除非方言覆盖它，否则为 `Unset`。
++   entry #resolves   该方言是否按类型回答 `resolve`，而不是解析文件
++       默认为 `false`。定义位于类路径上已编译制品中的方言
++       （`Kotlin.Dialect`，从类文件读取 `@Metadata`）返回 `true`，不需要 `Interface`
++       （没有 `Locus`），也不在它产生的类型上记录 `Locus`。
++   entry #resolve   对于自行解析的方言，某个具名类型的成员；未知时为 `Unset`
++       默认为 `Unset`；对于自行解析的方言，当类型不在编译类路径上时也为 `Unset`：
++       _xenophile: the foreign type Play is not defined on the compile classpath_。
+
+@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
++     类型参数是调用产生的结果的类型，它无法推断。不带类型参数的 `call()`
++     是编译错误 _the type of what `call` yields is not known here_：
++     应写 `call[Text]()`，对于只为其效果而执行的调用则写 `call[Unit]()`。
+
+@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
++   entry .apply   将载体值包装为 `Js`
++   entry .as   以其载体类型取出被包装的值：`js.as[String]`
++       `Js` 上的扩展；它是未经检查的类型转换，因此载体必须是编解码器指明的那一个。
++   entry .s8Encodable   `S8` 以 `Byte` 跨越
++   entry .s8Decodable   从 `Byte` 读取的 `S8`
++   entry .s16Encodable   `S16` 以 `Short` 跨越
++   entry .s16Decodable   从 `Short` 读取的 `S16`
++   entry .s32Encodable   `S32` 以 `Int` 跨越
++   entry .s32Decodable   从 `Int` 读取的 `S32`
++   entry .u8Encodable   `U8` 按位以 `Byte` 跨越
++   entry .u8Decodable   从 `Byte` 的位读取的 `U8`
++   entry .u16Encodable   `U16` 按位以 `Short` 跨越
++   entry .u16Decodable   从 `Short` 的位读取的 `U16`
++   entry .u32Encodable   `U32` 按位以 `Int` 跨越
++   entry .u32Decodable   从 `Int` 的位读取的 `U32`
++   entry .intEncodable   `Int` 以自身跨越
++   entry .intDecodable   按自身读取的 `Int`
++   entry .doubleEncodable   `Double` 以自身跨越
++   entry .doubleDecodable   按自身读取的 `Double`
++   entry .boolEncodable   `Boolean` 以自身跨越
++   entry .boolDecodable   按自身读取的 `Boolean`
++   entry .textEncodable   `Text` 以 `String` 跨越
++   entry .textDecodable   从 `String` 读取的 `Text`
++   entry .unitDecodable   从任何东西读取的 `Unit`：为其效果而执行的调用的结果
++   entry .foreignEncodable   `Foreign` 以它持有的 JavaScript 值跨越
++   entry .foreignDecodable   按 JavaScript 值本身读取的 `Foreign`
++   entry .optionalEncodable   `Optional` 以其值跨越，为 `Unset` 时以 `null` 跨越
++   entry .optionalDecodable   从可能为 `null` 或 `undefined` 的值读取的 `Optional`
++   entry .listDecodable   从 JavaScript 数组逐个元素读取的 `List`
++       适用于本身是 `Decodable in Js` 的任何元素类型，因此外来数组可以作为
++       `call` 的类型参数：`window.navigator.languages.call[List[Text]]()`。
++   entry .sequenceDecodable   从 JavaScript 数组逐个元素读取的 `Sequence`
++   entry .urlEncodable   地址以其文本跨越
++   entry .urlDecodable   从 JavaScript 值（例如 `URL`）的文本读取的地址
++   entry #value   被包装的载体值，无类型

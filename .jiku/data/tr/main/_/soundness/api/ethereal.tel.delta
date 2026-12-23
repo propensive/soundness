@@ -1,10 +1,9 @@
 jiku 2 language
 
-% 0 1 0 127992ababecaa18090e7da03d12d53f
-
-@ 0 5 0 130d0a45c558aac41f7794496e005583
-+           Bir tuzak `Signal.Response.Accept` ile yanıt verdiğinde `accept` true olur; false — onu reddeden
-+           ya da erteleyen bir tuzak, tuzağın olmaması ya da yanıt veremeyecek kadar yavaş bir tuzak — başlatıcının
-+           sinyal için işletim sisteminin varsayılanına geri dönmesini sağlar.
-+       entry #accept   çağrının sinyali kabul edip etmediği
-+     entry .Mode   başlatıcıdan istemcinin terminalini kanonik ya da ham kipe almasını ister
+@ 0 6 0 0ffa1a4d447db0f61c68b43f2a1f348c
++           Çağrı `/dev/fd/N` açtığında daemon tarafından gönderilir: tanımlayıcı okumak için açıldıysa
++           istemciden gelen `Data` belgeleri olarak, yazmak için açıldıysa daemon'ın gönderdiği `Data`
++           belgelerini yazarak. Yanıtlanmaz; akış basitçe başlar. İstemcinin duyurmadığı
++           ya da açıkken yeniden açtığı bir tanımlayıcı yok sayılır.
++       entry #stream   tanımlayıcının numarası
++     entry .Signal   istemcinin aldığı bir sinyal ya da bir Windows konsol denetim olayı

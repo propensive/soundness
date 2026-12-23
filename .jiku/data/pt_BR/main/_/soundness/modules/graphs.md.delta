@@ -1,26 +1,22 @@
 jiku 2 language
 
-@ 0 12 0 0afe35841ad64a751e29b27a4a8f0409
-+ column  Edição
-+ column  Devolve
-+ column  Reconhecimento
-+ row  `add(a, b)`  um `Dag`, ou lança `Dag.Error`  `linearEdit`
-+ row  `remove(a, b)`  um `Dag`  `linearEdit`
-+ row  `- n`  um `Dag`  `linearScan`
-+ row  `bypass(n)`  um `Dag`  `linearScan`
-+ row  `bypassAll(nodes)`  um `Dag`  `linearScan`
-+ row  `subgraph(nodes)`  um `Dag`  `linearSize`
-+ row  `+ (a -> b)`  um `Digraph`  `linearEdit`
-+ row  `++ other`  um `Digraph`
-+ row  `map(f)`  um `Digraph`
+@ 0 14 0 0b10afec95346bab153a7c3dd73e1f2b
++ column  Consulta
++ column  Responde
++ column  Em um `Dag`
++ row  `sources`  os nós que não dependem de nada, onde um build começa
++ row  `sinks`  os nós de que nada depende
++ row  `successors(n)`  as dependências de `n`
++ row  `predecessors(n)`  os dependentes de `n`  requer `linearScan`
++ row  `reachable(n)`  `n` e tudo de que ele depende, transitivamente
++ row  `descendants(n)`  o subgrafo abaixo de `n`
++ row  `ancestors(n)`  o subgrafo que depende de `n`  requer `linearScan`
++ row  `lineage(n)`  ancestrais e descendentes juntos  requer `linearScan`
++ row  `linearized`  uma ordem topológica
++ row  `invert`  o grafo com todas as arestas invertidas
++ row  `reaches(a, b)`  se `a` depende de `b`, transitivamente  só `Topology` congelado
 
-@ 0 3 0 13529cd16b05936e0e93583108681cb8
-+ `add` acrescenta uma dependência, e `remove` tira uma. Cada uma copia a tabela de arestas do grafo
-+ para alterar uma delas, o que `linearEdit` reconhece; um grafo que recebe muitas edições é
-+ descongelado num `Topology` e editado no lugar:
-
-% 2 1 0 13a9c8758fd4fef71d126a8bf74b551c
-
-% 3 1 0 097f69bce6b5258416904a73e75943df
-
-% 4 1 0 05d9d50d5f12caee17ca7f8bae73ac1f
+@ 0 2 0 191c8261610bba6b0dd793ae7b426f68
++ `bypass` descarta um nó e redireciona cada um dos seus dependentes para cada uma das suas
++ dependências. Todo caminho que passa pelo nó sobrevive. `-` descarta o nó e suas arestas, e os
++ caminhos junto com elas:

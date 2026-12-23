@@ -1,28 +1,23 @@
 jiku 2 language
 
-@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
-+       Un type dont les valeurs sont des capacités suivies n'est pas une `Monad`, puisque rien dans
-+       une `Monad` ne pourrait consigner ce qu'elles capturent. Un tel type fournit un `.Tracked`
-+       dans son compagnon, comme le fait la `Task` de `parasite`, et aucune instance n'est dérivée
-+       pour lui. Une `Monad` est `Findable`. `sequence` et `traverse` sont les opérations que toute
-+       `Monad` rend disponibles sur une collection.
+@ 0 6 0 06f61edb35ba36b00aa86e631292c257
++ detail
++     _Mercator_ abstrait les conteneurs — `Option`, `Try`, `Either` et les collections standard —
++     dont les `map` et `flatMap` partagent des noms mais aucun type commun, pour qu'une opération
++     puisse être écrite une seule fois pour tous. Ses trois classes de types forment une échelle :
++     `Identity` élève une valeur dans le conteneur (`point`), `Functor` ajoute la transformation,
++     et `Monad` ajoute `bind`, qui est `flatMap` sous un nom que le conteneur n'a pas déjà.
 
-@ 1 4 0 0649dcfc904cb8171ef5b83f890a38f2
-+   entry .Tracked
-+     info
-+         la preuve que les valeurs d'un constructeur de type sont des capacités, et qu'il n'a donc
-+         pas de `Monad`
-+     detail
-+         `given tracked: Monad.Tracked[Task] = Monad.Tracked()` dans le compagnon d'un type fait
-+         échouer la recherche de sa `Monad` comme une instance manquante, de sorte qu'une
-+         extension propre au type est essayée à la place de `sequence` ou de `traverse`.
+% 0 1 0 13f053261198ad1a12d82bdd754c6751
 
-@ 0 6 0 0c6067ca602778cf1fc5db7559a2072d
-+     detail
-+         Une macro `inline given`, dans la portée implicite, pour tout type sans `.Tracked`. `#bind`
-+         appelle le `flatMap` propre au type, et `point` ainsi que la transformation viennent du
-+         `Functor` qu'elle trouve. Un `Functor` manquant est une erreur de compilation, _could not
-+         find Functor value for `Play`_ (↯/s.17.5) ; un type sans `flatMap` en est une autre, _the
-+         type `Play` has no flatMap methods_ (↯/s.17.1), et un type avec plusieurs surcharges de
-+         `flatMap` une troisième, _the type `Play` has more than one possible flatMap method_
-+         (↯/s.17.3).
+@ 0 5 0 10aa5edabce69c0b0edf24847c096a58
++     Deux opérations en découlent aussitôt, et sont la raison d'être des classes de types : `sequence`
++     retourne une collection de conteneurs comme un gant, et `traverse` applique une fonction faillible à
++     une collection et rassemble les résultats dans un seul conteneur — « analyser tout cela, et échouer si
++     l'un échoue ». Toutes deux fonctionnent sur toute collection `Traversable` qui est `Reshapable`, telle
++     qu'une `List`, un `Set` ou une `Sequence`, et donnent le résultat dans la forme propre à la collection.
+
+@ 0 3 0 1cefd03d90f327670cb1a3a99cb00259
++       Aucune n'est exportée vers le package parapluie `soundness`, où `bind` est la méthode de
++       collection de `murmuration` ; importez-la avec `import mercator.bind`. Un fichier qui importe
++       à la fois `mercator.*` et `rudiments.*` trouvera `bind` ambigu sur `Text`.

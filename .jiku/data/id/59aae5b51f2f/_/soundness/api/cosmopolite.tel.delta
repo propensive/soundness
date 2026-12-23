@@ -1,0 +1,156 @@
+jiku 2 language
+
+@ 0 7 0 0896aab95af56251055f0ac433530da2
++     _Cosmopolite_ menaruh terjemahan sebuah program di dalam kodenya dan himpunan bahasanya di dalam
++     tipe. Setiap bahasa — `en`, `fr`, `de` dan selebihnya, diimpor berdasarkan nama dari `languages`
++     — adalah sebuah nilai yang mengangkat sebuah terjemahan menjadi `Polyglot` satu bahasa,
++     alternatif-alternatif digabung dengan `|`, dan tipe gabungannya adalah intersection dari
++     bahasa-bahasa yang disediakan, sehingga sebuah `Polyglot[Text, en & fr]` memiliki teks bahasa
++     Inggris dan bahasa Prancis. Membacanya memerlukan `Locale` dari salah satu bahasa yang
++     dibawanya, dan himpunan terjemahan yang tidak memiliki bahasa yang diwajibkan adalah galat
++     kompilasi, bukan fallback saat waktu eksekusi di hadapan satu-satunya pengguna yang memilih
++     bahasa itu.
+
+% 0 1 0 08726bd2ae0e5f3e08574bc0ba5db2f9
+
+@ 0 5 0 1c91e3f68e70302a0d8cc6347487158a
++     Sebuah `Locale` biasanya tiba saat waktu eksekusi, dari header atau pengaturan: kode bahasa
++     didekode menjadi `Locale` dari bahasa apa pun yang didukung program, dan kode yang tidak
++     menyebut satu pun di antaranya adalah `Locale.Error`. Sebuah `Polyglot` dapat membawa tipe apa
++     pun, bukan hanya teks — format tanggal, konvensi mata uang, satu halaman utuh.
+
+@ 0 6 0 1833f882d48d54c80e6f38bc533e5427
++     Setiap bahasa juga memiliki urutan pengurutan, yaitu instans `Collatable`-nya, mengikuti CLDR:
++     bahasa Polandia dan Spanyol menyesuaikan kolasi Unicode (ó setelah o, ñ setelah n), sedangkan
++     semua bahasa lainnya memakai tabel root. Given tingkat atas `localeCollation` mengubah `Locale`
++     dalam cakupan menjadi `Collation` yang dipakai perbandingan teks gossamer; karena merupakan
++     given tingkat atas, ia diimpor berdasarkan nama (`import soundness.localeCollation`), bersama
++     `soundness.collationComparable` untuk mengurutkan `Text` menurut sebuah kolasi.
+
+% 0 1 0 0ee57cc65a7cec3817e2e6c55500f64a
+
+% 0 1 0 06f964e808b58a5e17c9788e4e53bbff
+
+@ 0 4 0 0bda720f44002ac10261909b85e1a319
++       `Language` adalah tipe dari setiap bahasa dalam `languages`. Masing-masing memiliki `#code`
++       dua huruf, `#name`-nya dalam bahasa Inggris, dan anggota tipe `#Code` yang menamai tipe yang
++       mewakilinya (tipe dengan nama yang sama), sehingga `en.Code` adalah `en`. Menerapkan sebuah
++       bahasa pada sebuah nilai menghasilkan `Polyglot` yang membawa nilai itu dalam bahasa tersebut:
+
+% 4 1 0 0795c472389380100456f365b157a642
+
+@ 0 4 0 0248aa6009171b1409360113b1adc8dd
++       Terjemahannya adalah fungsi konteks dari sebuah `Locale` bahasa itu, sehingga kode yang
++       menghitungnya — mengurutkan, memformat — melihat locale bahasa itu, apa pun locale yang
++       dimiliki pemanggil. Bahasa baru adalah objek yang memperluas `Language(code, name)` dengan
++       sebuah `type Code` dan sebuah `collation`, di samping tipe dengan nama yang sama untuk
++       mewakilinya.
+
+@ 0 1 0 0af65d541813abbf1f587386d6b12a18
+
+@ 0 8 0 0ace32adc6e8cf7410738cb43621504b
++   entry #code   kode ISO 639-1 bahasa itu, seperti `t"fr"`
++   entry #name   nama bahasa itu dalam bahasa Inggris, seperti `t"French"`
++   entry #Code   tipe yang mewakili bahasa ini, seperti `fr`
++   entry #collation   cara bahasa itu mengurutkan teks
++   entry #apply   terjemahan dalam bahasa ini, sebagai `Polyglot` satu bahasa
++       `fr(t"Bonjour")` adalah `Polyglot[Text, fr]`. Argumennya dievaluasi dengan `Locale` bahasa ini
++       dalam cakupan, sehingga terjemahan yang mengurutkan atau memformat teks melakukannya dalam
++       bahasanya sendiri.
+
+% 4 1 0 130ddeb72c3221bc0c176785d1989d8a
+
+% 4 1 0 01d6111f70db3f271c9ad03488ee442b
+
+% 0 1 0 16d5a7f9c2a93bf01f241476e93c03c4
+
+@ 0 18 0 006181bf6ccade731e48a8514e41acfa
++   entry .encodable   menulis locale sebagai kode bahasanya, seperti `t"fr"`
++   entry .inspectable   tampilan debug sebuah locale, sebagai `Locale(fr)`
++       Bentuk konstruktor, agar tidak tertukar dengan kode polos yang ditulis `.encodable`.
++   entry .decodable   membaca locale dari himpunan bahasa apa pun dari sebuah kode bahasa
++       Didekode menjadi `Locale` dari bahasa apa pun, masing-masing ditulis sebagai tipe dalam
++       `languages`, atau sebagai tipe apa pun yang memiliki bahasa bernama sama di sampingnya;
++       bahasa-bahasa itu ditemukan dari tipenya saat kode dikompilasi. Teks dibaca dalam huruf besar
++       maupun kecil dan dengan subtag wilayah apa pun diabaikan, sehingga `t"FR"`, `t"fr-CA"` dan
++       `t"fr_CA"` semuanya bahasa Prancis. Kode yang bukan salah satu bahasa itu memunculkan
++       `Locale.Error`, sehingga pendekodean memerlukan sebuah `Tactic` untuknya.
++   entry .decoder   dekoder untuk satu bahasa pertama dan daftar bahasa lainnya
++       Yang dibuat `.decodable`, dari bahasa-bahasa yang ditemukannya dalam tipe. Kode yang bukan
++       salah satu di antaranya dimunculkan sebagai `Locale.Error`, lalu dibaca sebagai bahasa
++       pertama.
++   entry .Error   teks menyebut bahasa yang bukan salah satu dari yang didukung
++       Dimunculkan ketika sebuah `Locale` didekode dari kode bahasa yang bukan salah satu bahasa
++       dalam tipenya. Pesannya menyebut kode itu dan kode-kode yang didukung.
++     entry #code   kode bahasa yang dibaca
++     entry #supported   kode bahasa-bahasa yang boleh dimiliki locale itu
++   entry #language   bahasa yang dipakai locale ini
+
+@ 0 5 0 1e60748e7ac79a17050297587dab66de
++       `pl is Collatable` menyediakan `Collation` yang menjadi dasar pengurutan teks bahasa Polandia;
++       subjeknya adalah tipe yang mewakili bahasa itu. Instans-instansnya ada dalam `languages`,
++       sehingga berada dalam cakupan implisit: bahasa Polandia dan Spanyol memiliki instansnya
++       sendiri, dan setiap bahasa lainnya memiliki instans kolasi root. Sebuah bahasa dibuat dengan
++       instansnya, dan `localeCollation` memberikan kolasi dari bahasa `Locale` dalam cakupan.
+
+@ 0 2 0 031fffee4730c1831b7ee7aacdf748e4
++   entry .apply   urutan pengurutan sebuah bahasa, dari sebuah kolasi
++   entry .root   urutan pengurutan kolasi root, untuk bahasa yang tidak memiliki urutannya sendiri
+
+@ 0 1 0 0dc3dc28c18259190fa16e67273b9afe
++ entry .languages   setiap bahasa yang memiliki kode dua huruf, masing-masing sebuah nilai dan sebuah tipe
+
+@ 0 5 0 1708de7b1280edff0287c2891b79e65d
++       184 bahasa yang memiliki kode dua huruf dalam IANA Language Subtag Registry, yang menjadi
++       dasar pembentukan tag bahasa BCP 47; kode yang ditandai registri itu sebagai usang tidak
++       disertakan. Masing-masing adalah sebuah nilai, yaitu `Language` dengan `code` dan `name`-nya
++       dalam bahasa Inggris, dan sebuah tipe dengan nama yang sama yang mewakili bahasa itu dalam
++       tipe sebuah `Polyglot` atau `Locale`.
+
+@ 0 3 0 1a98e0823f63a42715258ce985de9569
++       Sebuah bahasa diimpor berdasarkan nama. Banyak dari kode itu adalah kata yang dipakai di
++       tempat lain — `is`, `as`, `to`, `or` — sehingga `import languages.*` akan menyembunyikannya,
++       dan bahasa semacam itu diimpor dengan nama lain:
+
+% 0 4 0 0c767b4667f02d26166ff01270d7e98e
+
+% 0 2 0 1550c938eab3213c15574c1b15a9016e
+
+@ 0 24 0 0c731661f5d5aade08099898201e708e
++       cy.name   // t"Welsh"
++       ```
++   refer cosmopolite.Language
++   entry .collatable   kolasi Unicode root, untuk bahasa yang tidak memiliki urutan pengurutannya sendiri
++   entry .esCollatable   kolasi bahasa Spanyol: milik CLDR, dengan ñ sebagai huruf di antara n dan o
++   entry .plCollatable   kolasi bahasa Polandia: milik CLDR, dengan sembilan huruf beraksen diurutkan setelah huruf dasarnya
++   entry .en   bahasa Inggris, bahasa dengan kode `en`, beserta tipe yang mewakilinya
++       Bahasa Inggris diurutkan dengan kolasi Unicode root, yang menempatkan huruf beraksen bersama
++       huruf dasarnya (`cafe < café < caff`, `año < anzuelo`).
++   entry .fr   bahasa Prancis, bahasa dengan kode `fr`, beserta tipe yang mewakilinya
++       Bahasa Prancis diurutkan dengan kolasi Unicode root dengan aksen sekunder maju
++       (`cote < coté < côte < côté`), sebagaimana `fr` milik CLDR; aksen mundur dari bahasa Prancis
++       tradisional, yang kini dipakai di Kanada, tidak digunakan.
++   entry .de   bahasa Jerman, bahasa dengan kode `de`, beserta tipe yang mewakilinya
++       Bahasa Jerman diurutkan dengan kolasi Unicode root, yang membedakan umlaut dari huruf dasarnya
++       hanya pada tingkat sekunder (`ab < äb`, `äa < ab`), sebagaimana bahasa Jerman standar milik
++       CLDR; urutan buku telepon DIN tidak disediakan.
++   entry .es   bahasa Spanyol, bahasa dengan kode `es`, beserta tipe yang mewakilinya
++       Bahasa Spanyol mengurutkan ñ sebagai huruf tersendiri di antara n dan o, sehingga
++       `ano < anzuelo < año`, dengan Ñ sebagai varian tersier (kapitalisasi) dari ñ.
++   entry .pl   bahasa Polandia, bahasa dengan kode `pl`, beserta tipe yang mewakilinya
++       Bahasa Polandia mengurutkan sembilan huruf beraksennya — ą ć ę ł ń ó ś ź ż — sebagai huruf
++       tersendiri, masing-masing setelah huruf dasarnya, dengan ż setelah ź (`z < ź < ż`) dan setiap
++       huruf kapital sebagai varian tersier dari huruf kecilnya.
+
+% 1 1 0 17275211919cd18600ac2d153b51bd1d
+
+@ 0 7 0 0bf4c95fa82edee61d19d8ae278c2075
++ entry .localeCollation   `Collation` dari bahasa `Locale` dalam cakupan, untuk mengurutkan dan membandingkan teks
++     Given tingkat atas, yang memerlukan `Locale[L]`: given ini menyediakan `Collation` dari bahasa
++     yang dipegang locale itu, yang mana pun di antara bahasa-bahasanya, yang dipakai pengurutan teks
++     gossamer, sehingga `sort`, `<` dan `minimum` pada `Text` mengikuti bahasa locale itu. Ia berada
++     di tingkat paket karena tidak ada objek pendamping (companion) yang dapat menampungnya —
++     `Collation` milik gossamer, bahasa-bahasanya milik cosmopolite — sehingga ia harus diimpor
++     berdasarkan nama, `import soundness.localeCollation`, bersama `soundness.collationComparable`.
+
+% 1 1 0 11a1f079913fba4a09109b1a551dcd6f

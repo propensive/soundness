@@ -1,5 +1,20 @@
 jiku 2 language
 
-@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
-+ 冻结数组（`Array[e]^{}`）从不被写入；编辑就是复制，复制的形状说明了编辑的内容。
-+ 使用 `:+`、`+:` 和 `lead` 的单槽编辑由 `dysasymptotics.linearEdit` 门控，在接受单次复制的地方导入它；在循环中，应使用最后一行：
+@ 0 17 0 1fc53347835374e71e8cfc26f3f98414
++ - **通过构造**：以字面量为长度的 `Array.fill(512)(…)`、`Array.tabulate(8)(…)` 和 `Data.fill(16)(…)` 返回 `… & Sized[n]`，
++   就像 `List(a, b)` 返回 `& Populated`；以 `val` 或表达式为长度则不打品牌（只有编译时常量才是宏能读取的证明）。品牌是值类型的细化：
++   冻结数组的集合实例（`Traversable`、`Encodable`、`Streamable`、`Countable`、`Applicable`、`Terminable`，
++   以及下游的 `Postable`、`Servable`、`Transmissible`、`Readable`、`Encodable in Protobuf`）都有 `Sized` 实例，
++   品牌写在 `Self` 中，因为以捕获类型为上界的类型变量会获得 `any.rd`；但*介质*类型类（`Addressable`，
++   位于 `stream`、`Cursor(…)` 和 `Stream(…)` 之后）指明的是流所基于的介质，品牌在那里没有意义，因此用作介质的 `Data` 要写明其类型：
++   `val payload: Data = Data.fill(100)(_.toByte)`。新增 `Data is X` given 的规则是：如果 `Self` 只出现在参数位置，
++   就在旁边加一个 `sized…` 孪生版本（`[length <: Int] => (Data & Sized[length]) is X`），使已证明的块在普通块被接受的任何地方都被接受；
++   如果 `Self` 是结果或流元素（介质），则不加；
++ - **通过声明**：固定布局的生产者，如 512 字节的 tar 头部、8 字节的数据块头部，在其结果上声明 `Sized[n]`，并在边界处一次性兑现；
++ - **通过检查**：`xs.sized[512]` 返回 `Optional[xs.type & Sized[512]]`，是 `occupied` 的对应物。
+
+@ 0 5 0 089ddbc9147cba1b1ab2e01cfbfd09c8
++ `unsafeAttested` 和 `readUnchecked` 是边界无法跟随程序的两个地方。
++ 每个调用点都带有一条注释，位于同一行或上一行，指明证明该边界的构造，例如“`n = min(a.length, b.length)`, checked at :117”。
++ 注释就是证明，没有注释的 `unsafeAttested` 会被棘轮拒绝。
++ 优先使用块形式 `xs.unsafeAttested(i): i => …`，使证明的作用范围清晰可见。

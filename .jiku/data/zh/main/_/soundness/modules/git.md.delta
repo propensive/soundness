@@ -1,8 +1,16 @@
 jiku 2 language
 
-@ 0 2 0 100a258910a5a7f21ae25d6a74be12aa
-+ `log` 以列表形式给出提交，最新的在前。
-+ 每个都是一个 `Git.Commit`，带有其哈希、作者、父提交和消息。
-+ 该列表是 `Stale` 的，因为它所跟随的分支可能会移动：
+@ 0 6 0 15e41929b4e00a5e087ae76cf6fde2e5
++ column  后端
++ column  工作方式
++ column  访问远程仓库
++ column  适用于
++ row  `gitBackends.commandlineGit`  运行 `git` 命令  与 `git` 相同  完整的 git 自身行为：钩子、过滤器、凭据助手、子模块
++ row  `gitBackends.soundnessGit`  直接读写 git 的格式  通过传输层：`SmartHttp`、`SshCommand`  不依赖 `git`
 
-% 0 1 0 121393594c97df22190214b83e6ef500
+@ 0 5 0 04c0a220653938ae14e13f9ea7c71f47
++ column  方案
++ column  签名者
++ column  验证器
++ column  驱动
++ row  SSH  `SshKeygen.Signer(key)`  `SshKeygen.Verifier(allowedSigners)`  `ssh-keygen -Y`，与 `gpg.format = ssh` 让 git 所做的一样

@@ -1,0 +1,29 @@
+jiku 2 language
+
+% 0 2 0 02a8da384134564f1505d0e390ed3f84
+
+@ 0 5 0 1e211eb566ef55e30eb1cdf916d1f206
++     Semuanya kecuali `markdownPrintable` diekspor ke payung `soundness`. Paket-paket pilihan —
++     `formatting`, `construables`, `teletypeFormattables`, dan `formattables` — memuat given yang
++     diimpor berdasarkan nama, karena `import soundness.*` (seperti impor wildcard mana pun) tidak
++     mengimpor given; given yang dibutuhkan pembaca tanpa impor, seperti
++     `Markdown.Formatting.unbounded` dan `MarkdownPalette.default`, berada di objek pendamping dan
++     ter-resolve melalui cakupan implisit.
+
+@ 0 3 0 1bf33225330d0ad2155ab9e2c5f60223
++       Ia adalah given tingkat teratas alih-alih anggota objek pendamping karena subjeknya,
++       `Printable`, dan topiknya sama-sama dimiliki di tempat lain, sehingga ia diimpor
++       berdasarkan nama: `import punctuation.markdownPrintable`.
+
+% 0 1 0 00b28b5b01234f65060988f65cc69748
+
+@ 0 9 0 0832ad31808907ed166ddf0498bd63d6
++       column  Yang diwarnai
++       column  Bawaan
++       row  `#heading`  teks heading, serta garis di bawah heading tingkat 1 dan tingkat 2  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#link`  teks tautan  `Chroma(0x80, 0xcb, 0xc4)`
++       row  `#code`  warna latar depan span kode  `Chroma(0xff, 0xcb, 0x6b)`
++       row  `#codeBg`  warna latar belakang span kode  `Chroma(0x2a, 0x2a, 0x2a)`
++       row  `#quoteBar`  `▎` di samping kutipan blok  `Chroma(0x82, 0xaa, 0xff)`
++       row  `#rule`  pemisah tematik  `Chroma(0x60, 0x60, 0x60)`
++       row  `#subdued`  penanda list, prefiks heading, label gambar, HTML inline dan blok, serta blok kode tanpa penyorotan  `Chroma(0x80, 0x80, 0x80)`

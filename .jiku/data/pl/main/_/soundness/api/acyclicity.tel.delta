@@ -1,37 +1,95 @@
 jiku 2 language
 
-@ 0 29 0 0cdafe98d90bd4891815728287b592fe
-+     entry .Reason   dlaczego operacja się nie powiodła: `Cyclic` lub `NodeMissing(node)`
-+         Wyliczenie z `number` (1 dla `NodeMissing`, 2 dla `Cyclic`), w którym każdy przypadek
-+         jest `Clarification` cytowanym przez komunikat błędu.
-+     entry .communicable   przedstawia przyczynę jako jej komunikat
-+     entry #reason   `Dag.Error.Reason`: `Cyclic` lub `NodeMissing(node)`
-+   entry .nodal   instancja `Nodal`: węzły `Dag` i następniki każdego węzła
-+       W zasięgu niejawnym przez obiekt towarzyszący. `nodes` to węzły w kolejności, w jakiej je
-+       podano, `successors(n)` to węzły, na które wskazuje `n` (puste dla węzła, którego graf
-+       nie ma), a `has` jest wyszukiwaniem w mapie, nigdy przeglądaniem.
-+   entry .bidirectional   instancja `Bidirectional`, bramkowana przez `Dysasymptotic.LinearScan`
-+       `Dag` przechowuje tylko kierunek w przód, więc jego poprzedniki pochodzą z transpozycji
-+       obliczanej raz na wartość przez przejrzenie każdej krawędzi. Instancja przyjmuje zatem
-+       `Dysasymptotic.LinearScan`, potwierdzane przez `import dysasymptotics.linearScan`, czego
-+       ogólne rozszerzenie `predecessors` potrzebuje na `Dag`. Zamrożona `Topology` odpowiada na
-+       to samo pytanie bez bramki.
-+   entry .topological   znacznik poświadczający, że `Dag` nie zawiera cyklu
-+       Instancja `Topological`, w zasięgu niejawnym. To ona dopuszcza `Dag` do `linearized`,
-+       `reduction`, `traversal` i `layered` przez ogólne rozszerzenia oraz do diagramów
-+       `dendrology`.
-+   entry .traversable   `Dag` jako kolekcja jego węzłów, w porządku topologicznym
-+       Instancja `Traversable`, więc `dag.each`, `dag.fold`, `dag.to[List]` i reszta słownictwa
-+       kolekcji widzą węzły z każdym węzłem po jego zależnościach.
-+   entry .inclusive   `dag.has(node)`: czy węzeł jest w grafie
-+   entry .countable   `dag.size` i `dag.nil`: ile jest węzłów i czy nie ma żadnego
-+   entry #map   `dag.map(lambda)`: przemianowuje węzły, odpowiadając wartością `Digraph`
-+       Metoda, a nie instancja `Mappable`, ponieważ nowe węzły rozróżnia instancja `Discernible`
-+       znaleziona dla nich tam, gdzie zapisano wywołanie. Dwa węzły mogą zostać odwzorowane na
-+       jeden, co łączy ich krawędzie i może zamknąć cykl, więc wynik nie jest `Dag`, dopóki nie
-+       sprawdzi go `acyclic`.
+@ 0 4 0 1b34432b7d165acf0c81648966ac171e
++     Każda krawędź jest odczytywana jako **zależność**: `a -> b` oznacza, że `a` zależy od `b`,
++     więc `successors` węzła to jego zależności, jego `predecessors` to węzły od niego zależne,
++     `sources` to węzły niezależące od niczego (od których zaczyna się budowanie), a `sinks` to
++     węzły, od których nic nie zależy. Porządek topologiczny wymienia każdy węzeł *po* jego
++     zależnościach.
 
-@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
+% 0 1 0 0cb165a6684c46b51740b134468f5287
+
+@ 0 8 0 1e24884446f89e5b1dc82c916e01b72b
++     `Dag` lub `Digraph` przechowuje tylko kierunek w przód, więc znalezienie poprzedników węzła
++     wymaga przejrzenia każdej krawędzi. Operacje, które tego potrzebują – `predecessors`,
++     `ancestors`, `lineage`, `bypass`, `bypassAll` i `-` – są bramkowane przez
++     `Dysasymptotic.LinearScan`, potwierdzane przez `import dysasymptotics.linearScan`;
++     `subgraph`, który odbudowuje całą mapę dla ograniczonego wyboru węzłów, jest bramkowany
++     przez `Dysasymptotic.LinearSize` (`import dysasymptotics.linearSize`). Edycje
++     jednej krawędzi lub węzła (`add`, `+`, `including` i `remove`) kopiują graf i są bramkowane
++     przez `Dysasymptotic.LinearEdit` (`import dysasymptotics.linearEdit`). `Topology` jest
++     edytowana w miejscu, a zamrożona przechowuje oba kierunki, więc nie potrzebuje żadnej z
++     tych bramek.
+
+% 5 1 0 15e17d61666907f811b3e11b1b13bd95
+
+@ 0 8 0 045b2c7485cb6ad019e3796b8db46e08
++         Błąd `↯/s.72.1`, _the DAG operation failed because `reason`_, z przyczyną numerowaną
++         w jego obrębie. `Reason.Cyclic` (`↯/s.72.1.2`, _the graph contains a cycle_) jest zgłaszany
++         przez sprawdzające fabryki `Dag(…)`, przez `acyclic` na dowolnym grafie, przez
++         `Dag#add` dla krawędzi, której cel już osiąga jej źródło, i podobnie przez
++         `Topology#add`; edytowany graf pozostaje niezmieniony. `Reason.NodeMissing(node)`
++         (`↯/s.72.1.1`, _the node `node` is not present in the graph_) jest zgłaszany przez
++         `reachable`, `descendants`, `ancestors` i `lineage` dla węzła, którego graf nie ma – na
++         `Dag`, na `Digraph` i przez ogólne rozszerzenie – z węzłem przedstawionym przez jego
++         `toString`.
+
+@ 0 13 0 0d1c95d82b2744f01fecc447cdd7e0d7
++   entry #thaw   edytowalna `Topology[node]^` zawierająca węzły i krawędzie tego grafu
++       To samo co `Topology(dag)`: nowa topologia posiadana na wyłączność, edytowana w miejscu
++       przez `add`, `remove` i `bypass` i oddawana jako `Dag` przez `Dag(topology)` lub
++       `Topology.freeze`. Właściwa postać dla wielu edycji, z których każda kosztuje tam około
++       mikrosekundy, wobec sprawdzenia o rozmiarze osiągalności w `Dag#add`.
++   entry #including   graf z dodanym węzłem, bez krawędzi, jeśli go nie było
++       Wymaga `Dysasymptotic.LinearEdit`.
++   entry #add   graf z dodaną krawędzią `from -> to`; zgłasza `Dag.Error`, jeśli zamknęłaby ona cykl
++       `from` zależy od `to`. Jedynym sposobem, w jaki krawędź może zamknąć cykl, jest to, że
++       `to` już osiąga `from` (lub `from == to`), co sprawdza się przeszukaniem osiągalności `to`
++       – więc kosztem jest rozmiar tej osiągalności. Następnie graf jest kopiowany, co wymaga
++       `Dysasymptotic.LinearEdit` (`import dysasymptotics.linearEdit`). Nowy cel staje się węzłem.
++       Wynikiem jest `Dag`; `+` jest postacią niesprawdzaną, odpowiadającą wartością `Digraph`.
+
+% 5 1 0 155b5a866342eeaa05e1b6b66b516605
+
+@ 0 17 0 0be8cec8f78634200978856a80feb2e1
++   entry #+   `dag + (from -> to)`: krawędź dodana bez sprawdzenia, jako `Digraph`
++       Wynik może zawierać cykl, więc jest `Digraph`; `acyclic` sprawdza go z powrotem do `Dag`,
++       a `cycle` pokazuje świadka, jeśli taki istnieje. `add` jest postacią sprawdzaną.
++       Wymaga `Dysasymptotic.LinearEdit`.
++   entry #++   `dag ++ other`: suma węzłów i krawędzi dwóch grafów, jako `Digraph`
++       Dwa grafy acykliczne mogą połączyć się w cykliczny, więc wynik jest `Digraph`.
++   entry #remove   graf z usuniętą krawędzią `from -> to`, z zachowaniem obu węzłów
++       Bez zmian, jeśli krawędzi nie było. Usunięcie krawędzi nie może utworzyć cyklu, więc
++       wynik jest `Dag`. Wymaga `Dysasymptotic.LinearEdit`.
++   entry #-   `dag - node`: węzeł i każda krawędź przy którymkolwiek jego końcu zostają usunięte
++       Wymaga `Dysasymptotic.LinearScan` (`import dysasymptotics.linearScan`), ponieważ
++       krawędzie wskazujące na węzeł znajduje się przez transpozycję. Węzły zależne od węzła
++       tracą tę zależność i nie zyskują żadnej innej; `bypass` jest postacią, która je
++       przekierowuje.
++   entry #bypass   węzeł usunięty, z każdym węzłem od niego zależnym przekierowanym do każdej z jego zależności
++       Każda ścieżka przez węzeł przetrwa: każdy poprzednik zyskuje każdy następnik jako
++       bezpośrednią zależność. Nie może to utworzyć cyklu, ponieważ każdy poprzednik już osiągał
++       każdy następnik przez ten węzeł. Wymaga `Dysasymptotic.LinearScan`.
+
+@ 0 14 0 17ce89a9811243651e78c4e8e7799cde
++   entry #layered   graf ułożony w warstwy do rysowania, jako `Layering`
++       Każdy węzeł zostaje przypisany do warstwy, zależności nad węzłami zależnymi, a każda
++       warstwa zostaje uporządkowana tak, by zmniejszyć liczbę przecięć między połączeniami
++       łączącymi ją z sąsiednimi – warstwowe podejście Sugiyamy, w taki sposób, w jaki rysuje
++       `dot` z GraphViz. O warstwie decyduje `Ranking` w zasięgu: domyślny z obiektu
++       towarzyszącego, `Ranking.LongestPath`, umieszcza każdy węzeł jedną warstwę poniżej jego
++       najgłębszej zależności; `import rankings.balancedRanking` ściąga każdy węzeł mający węzły
++       zależne w dół, do warstwy nad jego najpłytszym węzłem zależnym. `LayeredDagDiagram`
++       z `dendrology` renderuje wynik.
++   entry #traversal   wartość dla każdego węzła, obliczona z wartości jego zależności
++       `dag.traversal[result]((dependencyValues, node) => …)` odwiedza węzły w porządku
++       topologicznym, więc każde wywołanie lambdy widzi już obliczone wartości następników węzła
++       jako `Set`, i odpowiada wartością `Map` z każdego węzła na jego wartość. Taki kształt ma
++       większość pracy nad grafem zależności – koszty budowania, propagowane ograniczenie,
++       akumulowany zbiór przechodni – bez ręcznie pisanej rekursji i bez prowadzenia zbioru
++       odwiedzonych.
+
+@ 0 55 0 167fb3b3a887be45087051f9ab6f9daf
 +   entry .apply   `Digraph` z krawędzi, z węzłów z ich następnikami, ze zbioru węzłów i funkcji lub z `Map`
 +       Te same cztery kształty co `Dag.apply`, bez sprawdzania cyklu i bez błędu: `Digraph(a ->
 +       b, …)` z krawędzi (oba końce stają się węzłami, w kolejności pierwszego wystąpienia),
@@ -57,11 +115,14 @@ jiku 2 language
 +   entry #digraph   ten graf we własnej osobie
 +       Aby kod napisany względem interfejsu `Dag`/`Digraph` mógł poprosić którykolwiek z nich o jego `Digraph`.
 +   entry #including   graf z dodanym węzłem, bez krawędzi, jeśli go nie było
++       Wymaga `Dysasymptotic.LinearEdit`.
 +   entry #add   graf z dodaną krawędzią `from -> to`, bez sprawdzenia
-+       Nowy cel staje się węzłem. `+` przyjmuje krawędź jako parę.
++       Nowy cel staje się węzłem. `+` przyjmuje krawędź jako parę. Wymaga `Dysasymptotic.LinearEdit`.
 +   entry #+   `graph + (from -> to)`: krawędź dodana
++       Wymaga `Dysasymptotic.LinearEdit`.
 +   entry #++   `graph ++ other`: suma węzłów i krawędzi dwóch grafów
 +   entry #remove   graf z usuniętą krawędzią `from -> to`, z zachowaniem obu węzłów
++       Wymaga `Dysasymptotic.LinearEdit`.
 +   entry #-   `graph - node`: węzeł i każda krawędź przy którymkolwiek jego końcu zostają usunięte
 +       Wymaga `Dysasymptotic.LinearScan`.
 +   entry #bypass   węzeł usunięty, z każdym jego poprzednikiem przekierowanym do każdego z jego następników
@@ -85,7 +146,7 @@ jiku 2 language
 +   entry #acyclic   graf jako `Dag`, po jednym sprawdzeniu; zgłasza `Dag.Error`, jeśli istnieje cykl
 +       O(n + e), raz: `Dag`, którym odpowiada, nigdy nie sprawdza ponownie.
 
-@ 0 48 0 17e4593843e884310e7c30eb8e74e332
+@ 0 48 0 036d264b845a79a01a1be94fa750db37
 +   entry .countable   `frozen.size` i `frozen.nil`
 +   entry .grown   tablica `Int` skopiowana do większej; pomocnik implementacji
 +       Nie do bezpośredniego użytku. Pomocniki wzrostu znajdują się w obiekcie towarzyszącym,
@@ -134,3 +195,41 @@ jiku 2 language
 +       Odwrócony porządek jest poprawnym porządkiem dla odwróconych krawędzi, więc kopia nie
 +       wymaga zmiany kolejności; `frozen.invert.linearized` to `frozen.linearized.reverse`.
 +   entry #snapshot   trwały `Dag` bieżącego grafu, bez oddawania uchwytu
+
+@ 0 7 0 102d97f531338e2c11ff450bf964fe07
++       `graph is Bidirectional by node` mówi, że graf potrafi odpowiedzieć, które węzły wskazują
++       *na* węzeł – w odczycie zależnościowym, węzły od niego zależne – bez przeglądania każdej
++       krawędzi. Zamrożona `Topology` i `Hasse` przechowują oba kierunki i mają instancje bez
++       bramek. `Dag` lub `Digraph` przechowuje tylko kierunek w przód, a jego instancja jest
++       bramkowana przez `Dysasymptotic.LinearScan`: znalezienie tam poprzedników jednego węzła
++       to transpozycja każdej krawędzi, koszt wykraczający poza zakres pytania, który
++       `import dysasymptotics.linearScan` każe programowi potwierdzić. Rozszerzenie
++       `predecessors` na poziomie pakietu potrzebuje tej instancji.
+
+@ 0 10 0 17b70428c7fa6a7a1b42ff3669b27ed4
++       Wynik `Dag#layered` (i rozszerzenia `layered` dla dowolnego grafu `Topological`). Każdy
++       węzeł jest przypisywany do warstwy – przez `Ranking.LongestPath` jedną warstwę poniżej
++       swojej najgłębszej zależności, więc źródła dzielą warstwę 0; albo, z `import
++       rankings.balancedRanking`, ściągany w dół do warstwy nad swoim najpłytszym węzłem
++       zależnym – a krawędź rozpięta na więcej niż jedną warstwę przechodzi przez
++       `Layering.Vertex.Virtual` w każdej warstwie pośredniej, więc każde połączenie w wyniku
++       łączy sąsiednie warstwy. Wierzchołki każdej warstwy są następnie porządkowane tak, by
++       zmniejszyć liczbę przecięć między połączeniami łączącymi ją z sąsiadami, przez
++       naprzemienne przebiegi ważonej mediany i transpozycje sąsiednich elementów, do
++       dwudziestu czterech przebiegów albo do uzyskania rysunku planarnego – metoda Sugiyamy,
++       tak jak rysuje `dot` z GraphViz.
+
+@ 0 7 0 16adf391857b685e00ebbd640ecf0a26
++       Wyliczenie przyjmowane jako wartość kontekstowa przez `Dag#layered`, rozszerzenie
++       `layered` i `LayeredDagDiagram` z `dendrology`. `LongestPath` umieszcza każdy węzeł
++       jedną warstwę poniżej jego najgłębszej zależności, więc każdy węzeł, który nie zależy od
++       niczego, należy do warstwy 0. `Balanced` zaczyna od tego, a następnie ściąga każdy węzeł
++       mający węzły zależne w dół, do warstwy nad jego najpłytszym węzłem zależnym, co skraca
++       długą krawędź od źródła, które zasila tylko coś głęboko położonego. Wartością `default`
++       obiektu towarzyszącego jest `LongestPath`; `import rankings.balancedRanking` ma przed nią
++       pierwszeństwo.
+
+@ 0 3 0 09cee5138aa42778002f813ddadb925f
++       Bez importu `deep.layered.rank(5)` wynosi 0.
++   entry .longestPathRanking   `Ranking.LongestPath`: każdy węzeł jedną warstwę poniżej jego najgłębszej zależności
++   entry .balancedRanking   `Ranking.Balanced`: każdy węzeł mający węzły zależne ściągnięty w dół do warstwy nad jego najpłytszym węzłem zależnym

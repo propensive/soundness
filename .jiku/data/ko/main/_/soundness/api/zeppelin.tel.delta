@@ -1,3 +1,57 @@
 jiku 2 language
 
-% 0 1 0 097e48206aa1712e1e35289c7bc93717
+@ 0 5 0 02ca797f9d0b108a18f97b46f736bea1
++     아카이브 타입들은 소스 집합 `zeppelin.core` 하나에 있으며, 모든 파일을 스코프에 있는 백엔드를
++     통해 읽으므로 galilei의 `FilesystemBackend`가 컴파일되는 곳이면 어디서든 컴파일됩니다.
++     아카이브는 당분간 읽기 전용으로만 열립니다. `Write` 모드는 거부됩니다. 모든 것이 `soundness`
++     우산 패키지로 익스포트됩니다. 두 번째 소스 집합 `zeppelin.media`는 `detectables` 선택
++     패키지를 담으며, 그 given인 `zipDetectable`과 `zipIndexDetectable`은 아카이브를 바이트로
++     알아봅니다.
+
+@ 0 35 0 1bb0f609aa7ab1121708f813b9643827
++   entry .Rules   ZIP 아카이브 안 경로의 세그먼트가 될 수 있는 것
++       세그먼트는 `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>`, `|`를 담아서는 안 되며, `.`이나 `..`이어서도
++       안 됩니다. 이 규칙은 아카이브를 읽을 때의 모든 항목 이름에 적용되므로, 경로를 거슬러
++       올라가는 (Zip Slip) 이름은 아카이브를 빠져나가는 경로를 만들지 않고 사유가
++       `InvalidName`인 `Zip.Error`를 발생시킵니다.
++   entry .compliant   Linux 경로 세그먼트가 유효한 ZIP 항목 세그먼트임을 알림
++       `Linux is Compliant on Zip` given으로, Linux 파일 시스템 위의 경로를 아카이브 안의
++       경로로 다시 해석할 수 있게 합니다.
++   entry .compliant2   macOS 경로 세그먼트가 유효한 ZIP 항목 세그먼트임을 알림
++       `MacOs is Compliant on Zip` given으로, `.compliant`가 Linux에 대해 하는 일을 합니다.
++   entry .compliant3   호스트 파일 시스템의 경로 세그먼트가 유효한 ZIP 항목 세그먼트임을 알림
++       `Local is Compliant on Zip` given으로, `.compliant`가 Linux에 대해 하는 일을 합니다.
++   entry .nominative   ZIP 경로 세그먼트가 `.Rules`를 따르게 하는 given
++   entry .submissible   `path.on[Zip]`으로 ZIP 플레인에 옮겨진 임의 경로의 루트 `%`를 받아들임
++       경로의 루트는 경로를 다른 플레인으로 옮길 때 검사됩니다. 아카이브의 루트는 암시적이므로
++       이 검사는 언제나 통과합니다.
++   entry .filesystem   `Filesystem`으로서의 ZIP 플레인: `/`로 구분되며, 고유한 루트가 없음
++       이름은 `ZIP`이고, 구분자는 `/`이며, 자기 자신과 부모 세그먼트는 `.`과 `..`입니다.
++   entry .radical   아카이브 루트를 빈 텍스트로 쓰므로, 경로는 `a/b.txt`로 인코딩됨
++   entry .eradicable   텍스트에서 아카이브 루트를 읽음, 실패할 수 없음
++       아카이브의 루트는 모든 항목의 이름에 암시되어 있으므로 문자를 전혀 차지하지 않으며, 어떤
++       텍스트든 루트 `%`로 디코딩됩니다.
++   entry .openable   어떤 경로의 아카이브를 `Zip`으로 엶: `path.open[Zip]()`
++       `FilesystemBackend`가 스코프에 있는 플레인 위의 임의 경로 타입에 대한 `Openable`
++       given입니다. 그 백엔드, `Tactic[Zip.Error]`, `Tactic[Io.Error]`가 필요하며, `Zip`의 동반
++       객체에 있으므로 임포트가 필요 없습니다. 결과는 `Zip.Handle`이며, 블록 안에서 `zipfile`로
++       접근합니다.
++   entry .dataOpenable   메모리 안의 아카이브를 `Zip`으로 엶: `data.open[Zip]()`
++       `Data`에 대한 `Openable` given이며, `Tactic[Zip.Error]`가 필요합니다. 채널은 관여하지
++       않지만, 경로에서 연 아카이브와의 일관성을 위해 접근은 마찬가지로 스코프로 한정됩니다.
++   entry .archivable   디렉터리 트리를 `Zipfile`로 아카이브함: `directory.archive[Zip]()`
++       `Zip`의 동반 객체에 있으므로 임포트가 필요 없습니다. `FilesystemBackend`,
++       `Tactic[Io.Error]`, `Tactic[Zip.Error]`, `Zip.Compression`(기본 deflate 압축은 암시적
++       스코프에 있음)이 필요합니다. 무엇이 아카이브되는지는 `Zip.Archivable`을 참조합니다.
++   entry .Archivable   `directory.archive[Zip]()` 뒤의 아카이버: 모든 하위 항목을, 고정된 순서로
+
+@ 0 1 0 07cd91499b259855173ecf1c88a7dfde
++ entry .detectables   내용이 `application/zip`임을 알아봄, `zeppelin.media` 소스 세트용
+
+% 1 1 0 081637a9892a682001e5788502e7d464
+
+@ 0 4 0 1a5913e975f8202b1e00bcb7b0c99e32
++       ZIP 아카이브는 끝에 있는 인덱스로 식별되는데 스트림은 거기에 닿을 수 없으므로, 접근
++       방식마다 given이 하나씩 있습니다. 이름으로 임포트합니다: `import detectables.zipDetectable`.
++   entry .zipDetectable   `"application/zip" is Detectable`, 그럴듯함: 로컬 항목의 시그니처로 시작하는 스트림
++   entry .zipIndexDetectable   `"application/zip" is Detectable`, 가능성 높음: 끝에 인덱스가 있는, 임의 접근이 가능한 내용

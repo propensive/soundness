@@ -271,7 +271,7 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
 
         ```scala fuel
         frame
-          label A fresh cell: both colours are the defaults
+          label A fresh cell: both colors are the defaults
           code
               import soundness.*
               import strategies.throwUnsafely

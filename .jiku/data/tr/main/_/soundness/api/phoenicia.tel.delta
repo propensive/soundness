@@ -1,85 +1,11 @@
 jiku 2 language
 
-@ 0 9 0 1512d4b15abb10ba002e96f592719027
-+     Üst katman **tipografik istektir**. Bir `Typeface`, adıyla belirtilen bir ailedir ve bu ad
-+     aynı zamanda türüdür (`Typeface["Inter"]` bir `Typeface of "Inter"`'dır); bir `Face` onun nasıl
-+     dizileceğini söyler — bir `Face.Weight`, bir `Face.Slant`, bir `Face.Stretch`, diğer `Face.Variation` eksenlerindeki konumlar
-+     ve etkinleştirilecek ya da devre dışı bırakılacak `Face.Feature`'lar — ve fontun nereden geldiği hakkında hiçbir şey söylemez.
-+     Bir `Typesettable` tedariki, bir `Medium`'un (web, baskı ya da bir işleyicinin tanımladığı herhangi bir ortam)
-+     yazı tipini nasıl edindiğini ve ardından hangi yüzleri ayarlayabileceğini bir `Font.Coverage` olarak söyler. Bir `Font`, bir
-+     bir yüzü, bir ortamda o yüzün yazı tipi için kapsamda bulunan tedarikle eşleştirir ve bir işleyicinin
-+     fontu kabul ettiği tek biçimdir; böylece bir belge taşımadığı bir yazı tipini adlandıramaz,
-+     bir tedarikten dizemeyeceği bir yüzü de isteyemez.
+@ 0 3 0 0165f5c5508d5f8118854726c924ff28
++       Bir yazı tipinin yüzlerine akıcı biçimde ulaşılır. `#face` (ya da `#regular`) onun normal dik
++       yüzüdür ve `#bold`, `#light`, `#italic` ile diğerleri oradan seçer; her biri, derleme zamanı
++       denetimi için isteğini türünde taşıyan bir `Face of "Inter"`'dır.
 
-@ 0 3 0 0643abe975dc97871979944af814fc83
-+     Her şey `soundness` şemsiye modülüne aktarılır: `Face`, `Font` (`Font.Coverage` ile birlikte),
-+     `Glyph`, `Medium`, `Opentype`, `Sfnt`, `Face.Slant`, `Face.Stretch`, `Truetype`, `Typeface`,
-+     `Typesettable`, `Face.Variation` ve `Face.Weight`.
-
-@ 0 6 0 08b0efbcbf01c1b1068c39ee66ea90de
-+         `OS/2` tablosu, sürümünün tanımladığı ofsetlerden alan alan okunur. Ağırlık
-+         sınıfı (1–1000, `Face.Weight`'in kullandığı ölçek) ve genişlik sınıfı (1–9;
-+         `Face.Stretch.widthClass` adlandırır), `Font.Coverage.of` metodunun statik bir yazı tipi için kaydettikleridir;
-+         seçim bitleri yüzün italik olup olmadığını söyler; tipografik yükseliş, iniş ve
-+         satır aralığı, Windows yükselişi ve inişi, x yüksekliği ve büyük harf yüksekliği ise bir
-+         PDF font tanımlayıcısının ihtiyaç duyduğu şeylerdir. Tablonun sürümünden daha yeni alanlar `Unset`'tir.
-
-@ 0 20 0 00213ee0ee72adb1174cc7b2531ccb6a
-+     entry #offset   tablonun dosya içindeki ofseti
-+     entry #version   tablonun sürümü; daha sonraki hangi alanların bulunduğunu belirler
-+     entry #weightClass   1–1000 ölçeğinde ağırlık; `Face.Weight(weightClass)` karşılık gelen `Face.Weight`'tir
-+     entry #widthClass   genişlik sınıfı, 1 ile 9 arası; `Face.Stretch.widthClass` onu adlandırır
-+     entry #fsType   gömme hakları bitleri
-+     entry #familyClass   IBM font sınıfı ve alt sınıfı
-+     entry #selection   `fsSelection` bitleri: italik, alt çizgi, negatif, anahatlı, üstü çizili, kalın, …
-+     entry #typoAscender   tipografik yükseliş
-+     entry #typoDescender   tipografik iniş
-+     entry #typoLineGap   tipografik satır aralığı
-+     entry #winAscent   Windows yükselişi: kırpma bölgesinin üstü
-+     entry #winDescent   Windows inişi: kırpma bölgesinin altı
-+     entry #xHeight   x yüksekliği, tablonun 2. sürümünden itibaren; öncesinde `Unset`
-+     entry #capHeight   büyük harf yüksekliği, tablonun 2. sürümünden itibaren; öncesinde `Unset`
-+     entry #embeddable   fontun bir belgeye gömülüp gömülemeyeceği
-+         Kurulabilir gömme 0'dır ve kısıtlama bitlerinden yalnızca `0x0002` gömmeyi tamamen
-+         yasaklar; bu yüzden önizleme-ve-yazdırma ve düzenlenebilir fontlar gömülebilir sayılır.
-+     entry #italic   seçim bitlerinin yüzü italik ya da eğik olarak işaretleyip işaretlemediği
-+         `fsSelection`'ın 0. biti italik bir yüzü, 9. biti eğik bir yüzü işaretler; ikisi de yaslanır.
-+   entry #NameTable   adlandırma tablosu: aile ve PostScript adları gibi yerelleştirilmiş, platforma özgü dizeler
-
-% 0 1 0 069b739c53a35e9c1d7a674b8f33b589
-
-@ 0 25 0 1b5a6235ccaba1c00d77124c4f506a7c
-+   entry .apply   `Typeface["Inter"]`: bir ailenin yazı tipi, değişmez bir tür olarak verilen adından
-+       Tür argümanı bir `Label` olarak aile adı olan inline bir metot: ad türden
-+       `constValue` ile okunur, bu yüzden değişmez bir değer olmalıdır. Sonuç `Typeface of
-+       family`'dir; ad hem değer hem tür olarak bulunur.
-+   entry .SansSerif   CSS genel `sans-serif` ailesi, bir `Typeface of "sans-serif"`
-+   entry .Serif   CSS genel `serif` ailesi, bir `Typeface of "serif"`
-+   entry .Monospace   CSS genel `monospace` ailesi, bir `Typeface of "monospace"`
-+   entry .Cursive   CSS genel `cursive` ailesi, bir `Typeface of "cursive"`
-+   entry .Fantasy   CSS genel `fantasy` ailesi, bir `Typeface of "fantasy"`
-+   entry .SystemUi   CSS genel `system-ui` ailesi, bir `Typeface of "system-ui"`
-+   entry .showable   bir yazı tipini aile adı olarak gösterir
-+   entry .inspectable   bir yazı tipini `Typeface["Inter"]` olarak inceler
-+   entry #name   metin olarak aile adı
-+   entry #Topic   değişmez bir tür olarak aile adı: `Typeface["Inter"]` için `"Inter"`
-+   entry #face   yazı tipinin, diğerlerinin seçildiği normal, dik yüzü
-+       `Face.Weight.Regular`, `Face.Slant.Upright` ve `Face.Stretch.Normal` değerlerinde, varyasyonsuz ve
-+       özelliksiz bir `Face of Topic`; türü `Weights = 400`, `Slanting = "upright"`
-+       ve `Enabled = Nothing` kaydeder. `#regular` aynı yüzdür.
-+   entry #regular   normal dik yüz; `#face` ile aynı
-+   entry #light   ince (300) dik yüz
-+   entry #medium   orta (500) dik yüz
-+   entry #semibold   yarı kalın (600) dik yüz
-+   entry #bold   kalın (700) dik yüz
-+   entry #black   siyah (900) dik yüz
-+   entry #italic   normal italik yüz
-
-% 0 1 0 1e9b940ee706118511919d6cc80d7a19
-
-% 0 4 0 13b3372f7defb4910c6975cbdc53f661
-
-@ 0 14 0 175567414c66e22009bf03d8448c6368
+@ 0 14 0 0944ef09203a8e4a0538c0fa77f76fad
 +   entry .Runtime   bir isteğin çalışma zamanında belirlenen parçası için işaretçi tür
 +       Yalnızca tür olarak kullanılan sealed bir trait: `Weights = Face.Runtime` ağırlığın adıyla seçilmek
 +       yerine hesaplandığını söyler; bu yüzden derleme zamanı denetimi onu çalışma zamanı denetimine bırakır.
@@ -95,7 +21,34 @@ jiku 2 language
 +   entry .inspectable   bir yüzü `Face("Inter", Face.Weight(700), Face.Slant.Italic)` olarak inceler
 +   entry .Feature   dört karakterlik etiketiyle belirtilen, etiketi aynı zamanda türü olan bir OpenType yerleşim özelliği
 
-@ 0 58 0 095450906176dbf90b86591e6e28c316
+@ 0 25 0 03480782541f711d03b857e365c753c5
++     entry .apply   `Face.Feature(tag)`: yalnızca çalışma zamanında bilinen, herhangi bir etiketle belirtilen bir özellik
++         Sonuç bir `Feature of Runtime`'dır; bu yüzden onu etkinleştirmek bir yüzün `Enabled` türüne
++         etiket yerine `Face.Runtime` ekler ve derleme zamanı denetimi onu atlar.
++     entry .Ligatures   standart bitişik harfler, `liga`
++     entry .DiscretionaryLigatures   isteğe bağlı bitişik harfler, `dlig`
++     entry .HistoricalLigatures   tarihsel bitişik harfler, `hlig`
++     entry .ContextualAlternates   bağlamsal alternatifler, `calt`
++     entry .Kerning   harf aralığı ayarı, `kern`
++     entry .OldstyleNumerals   eski stil rakamlar, `onum`
++     entry .LiningNumerals   hizalı rakamlar, `lnum`
++     entry .TabularNumerals   tablo rakamları, `tnum`
++     entry .ProportionalNumerals   orantılı rakamlar, `pnum`
++     entry .SlashedZero   eğik çizgili sıfır, `zero`
++     entry .Fractions   kesirler, `frac`
++     entry .Ordinals   sıra göstergeleri, `ordn`
++     entry .SmallCapitals   küçük harflerden küçük büyük harfler, `smcp`
++     entry .CapitalSmallCapitals   büyük harflerden küçük büyük harfler, `c2sc`
++     entry .Swashes   süslü biçimler, `swsh`
++     entry .Superscript   üst simge biçimleri, `sups`
++     entry .Subscript   alt simge biçimleri, `subs`
++     entry .stylisticSet   _n_ numaralı stilistik küme, `ss01` ile `ss20` arası, çalışma zamanı özelliği olarak
++         Numara iki basamağa sıfırla doldurulur. Etiket çalışma zamanında oluşturulduğundan
++         sonuç bir `Feature of Runtime`'dır.
++     entry .characterVariant   _n_ numaralı karakter varyantı, `cv01` ile `cv99` arası, çalışma zamanı özelliği olarak
++     entry .Setting   ayarlandığı değerle birlikte bir özellik: 0 devre dışı bırakır, 1 etkinleştirir, daha büyüğü bir alternatif seçer
+
+@ 0 58 0 0ec5d209044556df13b1f8f613f64fae
 +           Bir yüzün `features` listesinde tuttuğu şey. Çoğu özellik açık ya da kapalıdır; karakter
 +           varyantları ve diğer bazıları daha büyük değerlerle alternatifler arasından seçim yapar.
 +       entry #feature   özellik
@@ -155,89 +108,7 @@ jiku 2 language
 +       Fontta bulunmayan bir özelliği devre dışı bırakmak hiçbir şeyi değiştirmez; bu yüzden gereksinim
 +       eklemez ve tür değişmez.
 
-@ 0 8 0 05a5480e13dd3936113092f7f3743938
-+   entry .Weight   CSS ve OpenType'ın paylaştığı 1–1000 ölçeğinde, alışılmış adlarıyla bir ağırlık
-+     detail
-+         Opak bir `Int` (`phoenicia.internal.Weight`, buradan dışa aktarılır). `Face.Weight(value)` ölçeğin
-+         dışındaki bir değeri reddetmek yerine yakın ucuna çeker. Dokuz adlandırılmış
-+         ağırlık `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular` (400),
-+         `.Medium` (500), `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800) ve `.Black`
-+         (900)'dür. Bir `.Range`, değişken bir fontun `wght` ekseninin ya da bir
-+         `@font-face` bildiriminin sunduğu gibi kapalı bir aralıktır; `lower to upper` ya da `weight.range` ile oluşturulur.
-
-% 2 2 0 14a342133c08a1e200440271d892b70e
-
-% 0 3 0 0681e3ab8061f62513ecb51dbeb5c66c
-
-@ 0 4 0 0a3cadd0d0ceef020c9e2dca48c45012
-+         Companion nesnesinin üyeleri, türün dışa aktarıldığı `internal.Weight` içinde bildirilir
-+         ve orada belgelenir.
-+     refer phoenicia.Face
-+     refer phoenicia.Font.Coverage
-
-@ 0 8 0 12074c409a33b06205e119c386979227
-+   entry .Slant   bir yüzün yaslanıp yaslanmadığı: dik, gerçek bir italik ya da bir açıyla eğik
-+     detail
-+         `Upright` ve `Italic` çizilmiş iki yüzdür; `Oblique(angle)`, derece cinsinden bir açıyla eğilmiş,
-+         pozitifken sağa yaslanan bir dik yüzdür. Kapsama açısından eğik yüz
-+         italik sayılır. Bir eğim `upright`, `italic` ya da `oblique 11.5°` olarak gösterilir.
-+     entry .showable   bir eğimi `upright`, `italic` ya da `oblique 11.5°` olarak gösterir
-+     entry .inspectable   bir eğimi `Face.Slant.Upright`, `Face.Slant.Italic` ya da `Face.Slant.Oblique(11.5)` olarak inceler
-+     entry #upright   eğimin `Upright` olup olmadığı
-
-@ 0 7 0 049822e5ebbe5bb4170e36dcfccbb1c9
-+   entry .Stretch   bir yüzün genişliği, normal genişliğinin yüzdesi olarak, %50 ile %200 arası
-+     detail
-+         Opak bir `Double` (`phoenicia.internal.Stretch`, buradan dışa aktarılır); CSS `font-stretch`'in
-+         ölçtüğü gibi. `Face.Stretch(percentage)` değeri 50–200 aralığına sıkıştırır. `.UltraCondensed` (%50)'den
-+         `.Normal` (%100) üzerinden `.UltraExpanded` (%200)'e kadar dokuz adlandırılmış genişlik,
-+         OS/2 tablosunun `usWidthClass`'ının 1'den 9'a numaralandırdıklarıdır; `.widthClass` bunları eşler. Bir
-+         `.Range`, değişken bir fontun `wdth` ekseninin sunduğu gibi kapalı bir aralıktır.
-
-@ 0 3 0 10e749ea46aea56f15a9d42543fc5640
-+         Companion nesnesinin üyeleri, türün dışa aktarıldığı `internal.Stretch` içinde bildirilir
-+         ve orada belgelenir.
-+     refer phoenicia.Face
-
-@ 0 7 0 0a6b5cd0122835100ccf43a0777d40eb
-+   entry .Variation   değişken bir fontun bir eksenindeki konum
-+     detail
-+         `Face.Variation(axis, value)`, `Face#varying`'in bir yüze eklediği şeydir. Kayıtlı ağırlık,
-+         genişlik, italik ve eğim eksenleri bir yüzün `Face.Weight`, `Face.Stretch` ve `Face.Slant`'ı üzerinden ayarlanır;
-+         bu yüzden bir `Face.Variation` optik boyut ve bir fontun kendi eksenleri içindir. Bir tedarik her
-+         varyasyonu fontun `fvar` aralıklarına karşı denetler: fontta bulunmayan bir eksen
-+         `Font.Error.Reason.UnknownAxis` ile, aralık dışındaki bir değer `AxisOutOfRange` ile reddedilir.
-
-% 2 2 0 15e0a60892a795a11e2ce42be79bba08
-
-@ 0 25 0 0909532205cac28a1abc5317cf53316a
-+         val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
-+         ```
-+     refer phoenicia.Face
-+     refer phoenicia.Font.Coverage
-+     entry .Axis   dört karakterlik etiketiyle belirtilen bir varyasyon ekseni
-+       detail
-+           Opak bir `Text`. Kayıtlı beş eksenin adları vardır — `.Weight` (`wght`), `.Width`
-+           (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`) ve `.OpticalSize` (`opsz`) — ve bir
-+           fontun kendi eksenleri etiketlerinden `Face.Variation.Axis(tag)` ile oluşturulur.
-+       entry .apply   etiketinden bir eksen
-+       entry .Weight   `wght` ekseni
-+       entry .Width   `wdth` ekseni
-+       entry .Italic   `ital` ekseni
-+       entry .Slant   `slnt` ekseni
-+       entry .OpticalSize   `opsz` ekseni
-+       entry .showable   bir ekseni etiketi olarak gösterir
-+       entry .inspectable   bir ekseni `Face.Variation.Axis("opsz")` olarak inceler
-+       entry .tag   dört karakterlik etiket
-+     entry .Range   bir fontun bir eksende kabul ettiği değerler, `fvar` tablosundan
-+       entry #axis   eksen
-+       entry #lower   kabul edilen en küçük değer
-+       entry #upper   kabul edilen en büyük değer
-+       entry #contains   bir değerin aralık içinde olup olmadığı
-+     entry #axis   eksen
-+     entry #value   eksen üzerindeki konum
-
-@ 0 88 0 1f5345dae34d784a09adcd27c872a4e7
+@ 0 88 0 0db30c14c6c49b0d0af6b6149e00ae1c
 +       entry #number   nedenin 1'den 10'a numarası; hatanın alt kodudur
 +     entry .communicable   her nedeni iletisi olarak işler
 +     entry #reason   neden
@@ -327,7 +198,7 @@ jiku 2 language
 +       `Font.of[Web](face)`'tir.
 +   entry .Of   `.of`'un döndürdüğü, `apply`'ı yüzü alan yardımcı
 
-@ 0 14 0 1123bb0c588c77190bbec06787bc2479
+@ 0 14 0 05a6aed8ff3706010fb441b1f4aac483
 +         `Font.of[medium]` bir `Of[medium]`'dur; `Font.of[medium](face)` onun `apply`'ıdır. İki
 +         parametre listesi ayrıdır, böylece ortam aile olmadan adlandırılabilir.
 +     entry #apply   bir yüzü, adlandırılmış ortamda yazı tipi için kapsamdaki tedarikle eşleştirir
@@ -343,9 +214,6 @@ jiku 2 language
 +   entry #provision   yazı tipini ortamda kullanılabilir kılan tedarik
 +   entry #typeface   yüzün yazı tipi
 
-@ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
-+ entry .internal   `Glyph`, `Face.Weight` ve `Face.Stretch` opak türleri ve `Font(…)`'in ardındaki makro
-
 @ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
 +       Doğrudan kullanım için değildir. `Glyph`, `Weight` ve `Stretch` burada companion nesneleriyle
 +       birlikte opak türler olarak bildirilir; `Glyph` `phoenicia` paketine, `Weight` ve `Stretch` ise
@@ -354,11 +222,6 @@ jiku 2 language
 
 @ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
 +   entry .Glyph   bir fontun bir glifi; bkz. `phoenicia.Glyph`
-
-@ 0 3 0 074a70e7efbf53cf0a5a05548e3cd65d
-+         `Glyph` opak türünün companion nesnesi; onunla birlikte `phoenicia` paketine dışa aktarılır.
-+     entry .apply   `Glyph(font, id)`: bir glif kimliğini o fontun bir glifi olarak sarar
-+   entry .Weight   1–1000 ölçeğinde bir ağırlık; bkz. `phoenicia.Face.Weight`
 
 @ 2 0 0 1c05809df1d8469e176592e907692c8b
 +         `Weight` opak türünün companion nesnesi; onunla birlikte `Face`'e dışa aktarılır.
@@ -390,22 +253,3 @@ jiku 2 language
 
 @ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
 +     entry .apply   bir yüzdeden, 50–200 aralığına sıkıştırılmış bir genişlik
-
-@ 0 17 0 1f9b53c998ac3c2a0130b605d64fa2d4
-+     entry .widthClass   1'den 9'a bir OS/2 genişlik sınıfının adlandırdığı genişlik; 5 ya da bilinmeyen bir değer için `Normal`
-+     entry .Range   kapalı bir genişlik aralığı
-+       entry #lower   aralıktaki en dar genişlik
-+       entry #upper   aralıktaki en geniş genişlik
-+       entry #contains   bir genişliğin aralık içinde olup olmadığı
-+     entry .showable   bir genişliği yüzde olarak gösterir: `100.0%`
-+     entry .inspectable   bir genişliği `Face.Stretch(100.0)` olarak inceler
-+     entry .percentage   normal genişliğin yüzdesi olarak genişlik
-+     entry .to   `lower to upper`: iki genişlik arasındaki kapalı aralık
-+     entry .range   yalnızca bu genişlikten oluşan aralık
-+   entry .id   glifin fontu içindeki kimliği; 0 eksik gliftir
-+   entry .font   `Font(face)` ve `Font.of[medium](face)`'in ardındaki makro
-+       Tedarikin `Locus`'unu türünden okur; bu, bir kaynağı adlandıran bir dize değişmeziyse
-+       derleyicinin sınıf yolundaysa yazı tipini okur (her yol için bir kez), `Font.Coverage` değerini türetir ve
-+       yüzün `Weights`, `Slanting` ve `Enabled` tür üyelerini ona karşı denetler; ret durumunda
-+       _phoenicia: the font at `path` cannot set this face: …_ ile durur. Ardından
-+       `Font.paired`'a açılır.

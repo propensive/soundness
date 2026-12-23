@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 0b6320ada27ffadf089147a53e4951b7
++ entry .uuid   der Interpolator `uuid"…"`: ein UUID-Literal, beim Kompilieren des Codes geprüft
++     Ein Makro, das das Literal zur Kompilierzeit parst und zu `Uuid(msb, lsb)` mit den zwei Hälften
++     als Konstanten expandiert, sodass zur Laufzeit kein Parsen stattfindet. Ein fehlerhaftes Literal
++     ist ein Kompilierfehler: _not-a-uuid is not a valid UUID: n is not a hexadecimal digit_. Die
++     Meldung sagt, worin das Literal fehlerhaft ist, am fehlerhaften Zeichen. Der Interpolator nimmt
++     keine Einsetzungen.
+
+@ 0 2 0 0f3cf999c982a67b0a92e6f99bf21d8a
++       Nicht zur direkten Verwendung.
++   entry .uuid   parst ein `uuid"…"`-Literal zur Kompilierzeit

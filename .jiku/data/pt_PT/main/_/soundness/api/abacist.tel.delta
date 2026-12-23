@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 197b7e38990d29ba09a62822d819ac21
++     A biblioteca tem um único source set, `abacist.core`, para todas as plataformas,
++     e depende de quantitative para as suas unidades. Tudo, exceto os limites `AnyUnit` e
++     `Divisions`, é exportado para `soundness`. O tipo `Quanta` é declarado em
++     `abacist.protointernal`, cujos métodos de extensão se aplicam a cada `Quanta` sem
++     import, e as macros em `abacist.internal`; nenhum dos dois é para uso direto.

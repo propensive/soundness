@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 152a818ffd679c0c0632ba4f44880742
++       Instancja `Comparable` porównuje dwie wartości swojego typu, zwracając
++       `Comparison.Less`, `Same` lub `More`. W ten sposób kolekcje sortują (`sort`, `order`),
++       znajdują ekstrema i ograniczają zakresy, przez typ elementu, który jest dla nich
++       abstrakcyjny, a rozdział następuje w czasie wykonania, w odróżnieniu od
++       `Commensurable` z hypotenuse, które jest rozwiązywane statycznie przy każdym `<` lub `>`.

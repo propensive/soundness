@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 3 0 162391bf6a86ff880b64074098cf6b65
++       um `Chart.Revision.Replace`; caso contrário, os dados são reajustados e a única revisão é um
++       `Chart.Revision.Redraw` do novo SVG. Os novos dados precisam de ter o mesmo tipo: um gráfico de
++       `Dataset[Double, Double]` é revisado com outra série desse tipo, tipicamente
+
+@ 0 3 0 0ff4548742fd5e4606d083d0dd800270
++   entry .apply   `Dataset(name)(points*)`: uma série nomeada por qualquer valor exibível, com os seus pontos
++       O nome é exibido uma vez, na construção: `Dataset(t"north")(…)`, `Dataset(2024)(…)` ou
++       `Dataset(Quarter.Q1)(…)` dão todos um nome `Text`.

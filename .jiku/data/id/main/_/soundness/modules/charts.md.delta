@@ -1,3 +1,28 @@
 jiku 2 language
 
-% 0 1 0 0ce5a0e7d43a47c60e0d47ccd4cf4da8
+% 0 1 0 133a7332bf405bb1077e96ff42cc0b47
+
+@ 0 1 0 0059bab829916ebe1d6db6fb2842a78d
++ Sebuah `Dataset` adalah deretan titik bernama, masing-masing berupa absis yang dipasangkan dengan
++ ordinat:
+
+% 0 2 0 06c3f3b89a8ff3f307f88e87a39dbc90
+
+% 0 1 0 135008d7dadbff2505da0e0ecbcbfe6a
+
+% 0 1 0 04233d4d77c38f7c1d313850efe179f0
+
+% 0 1 0 1ca2e2cffe5c56a31faeeb46121a588e
+
+% 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
+
+@ 2 8 0 1002d7bf4f7918611edbe0a990175749
++ Menata sebuah graf adalah sebagian besar biaya menggambarnya, dan biaya itu tumbuh cepat seiring
++ grafnya. Sebuah pencocokan mencatat sisi-sisi graf yang menjadi dasar penataannya, dalam `edges`,
++ dan graf dengan node yang sama, masing-masing berukuran sama, serta sisi-sisi yang sama digambar
++ dari pencocokan itu tanpa ditata ulang. Dua node sama menurut `Discernible` milik tipe node.
++ Sebuah `Step` di atas dibedakan juga oleh kemajuannya, sehingga langkah yang telah maju adalah
++ node lain, dan grafnya ditata ulang hanya untuk mendapati bahwa pencocokan itu masih
++ menampungnya. Bila grafnya besar atau sering direvisi, jauhkan kemajuan dari apa yang membedakan
++ sebuah node, dan biarkan `Progressive` menemukannya di tempat lain: graf itu lalu ditata sekali
++ saja, berapa kali pun ia digambar.

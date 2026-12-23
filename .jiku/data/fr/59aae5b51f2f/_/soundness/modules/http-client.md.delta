@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 3 0 07703b3febad64fa0797cb8f4e77562d
+
+@ 0 5 0 0ede738cfa429f1903301a45b7e70549
++ `fetch` prend une URL, et une méthode lorsque ce n'est pas `GET` ; `submit` prend aussi un corps, et
++ l'envoie en `POST` à moins qu'on ne lui donne une autre méthode. Chacun prend ses en-têtes sous la
++ forme `headers = List(…)`. L'URL donne à la requête son hôte et son chemin, et la connexion est
++ toujours celle de la session. Une requête construite à la main, sous forme de `Http.Request`, est
++ envoyée avec `session.fetch(request)`.

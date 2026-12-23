@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 8 0 0af744a8ca4baa901b1040368a92ecad
++       Les deux règles sont `inline` : elles se développent sur le site d'utilisation, une fois par
++       type du graphe dérivé, ce qui permet au `contextual` de la lambda d'être l'instance pour le
++       bon type de champ et à `inline if choice[derivation]` de rejeter une forme à la compilation
++       avec `scala.compiletime.error` (écrit sous forme pleinement qualifiée). Deux erreurs sont
++       assez fréquentes pour être nommées : une longue erreur se terminant par _given instance
++       derived in trait Derivation does not match type…_ signifie presque toujours que la variable
++       de type d'une lambda polymorphe n'a pas sa borne supérieure (`[variant <: derivation]`, et
++       non `[variant]`), et une incompatibilité avec `Product` signifie que le paramètre de type de
++       `conjunction` n'a pas `<: Product`.
+
+@ 0 5 0 11cd5b8b4056d34c0dcbd6ae3cade607
++       detail
++           `transparent inline`, de sorte que `inline if choice[derivation]` est résolu à la
++           compilation et que la branche non prise est éliminée — y compris un
++           `scala.compiletime.error` qui ferait sinon échouer le build. Vrai pour une énumération
++           de simples noms et pour un trait scellé de case objects ; faux dès qu'une variante porte
++           des données. Décidé en examinant le symbole du type, il est donc fiable au plus profond
++           de l'inlining du graphe.
+
+@ 0 2 0 0ad4939d781cc18f186e329bea03c0e8
++         `Variant.Error[derivation](label)` construit l'erreur pour un type somme, en renseignant
++         le nom de la somme et les labels de ses variantes à la compilation.

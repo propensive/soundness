@@ -1,0 +1,126 @@
+jiku 2 language
+
+% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
+
+@ 0 8 0 002ed525443f4ff21f3ff99c0186d57e
++     Al abrirlo con `Read & Write` se obtiene un descriptor sobre el que están disponibles las
++     extensiones de **edición** —`setContents`, `appendPage`, `removePage`, `setInfo`,
++     `setBookmarks`, `addLink`, `embedFont`, `useFont`, y las de bajo nivel `set`, `allocate`,
++     `newStream` y `free`—, y las ediciones se consolidan como una *actualización incremental*
++     cuando se cierra el ámbito: los bytes originales se quedan donde estaban, y los objetos
++     modificados se añaden al final con una nueva sección de referencias cruzadas, de modo que
++     un lector que solo entiende el fichero original sigue viendo un documento válido.
++     `create[Pdf^{}]` crea un documento nuevo con la misma superficie y lo escribe entero, en un
++     fichero hermano temporal que se mueve atómicamente sobre el destino.
+
+@ 0 7 0 006a11d7e7ed4e6f069d081e40dd7e9f
++     Todo se exporta al paraguas `soundness`. `PdfFile(…).open(…)` no necesita ninguna
++     importación (su `Openable` está en el objeto compañero de `PdfFile`), pero
++     `path.open[Pdf^{}]()`, `data.open[Pdf^{}]()` y `path.create[Pdf^{}]()` se resuelven mediante givens
++     de nivel superior que se importan por nombre (`import soundness.pdfCreatable`), porque
++     `import soundness.*` no importa givens. Dentro de un ámbito, `pdf` es el documento
++     contextual; un bloque abierto con `doc ?=>` le da nombre, lo que necesitan las extensiones
++     de edición, ya que están tipadas sobre el descriptor con concesión de escritura.
+
+@ 0 6 0 15ffa5db4fb9f7380d6452d1af115e13
++       Un `Pdf` es un documento abierto: posee la fuente de bytes y una caché de objetos
++       resueltos, y la carga útil de ningún flujo se desreferencia nunca si no es a través de
++       él. Solo existe dentro de un ámbito abierto por `PdfFile#open`, `path.open[Pdf^{}]()`,
++       `data.open[Pdf^{}]()` o `path.create[Pdf^{}]()`, donde es el valor contextual que devuelve el
++       accesor `pdf` del paquete, y es una capacidad: el compilador lo confina al ámbito, junto
++       con todo valor que todavía se resuelva a través de él.
+
+@ 0 7 0 152c2dc5f739c2140405978544092818
++       La edición es una superficie de extensiones sobre `(Pdf & Granting[Grant.Write])^`, el
++       descriptor que proporciona un ámbito abierto con `Read & Write` (o `create[Pdf^{}]`):
++       `set`, `allocate`, `newStream`, `free`, `setContents`, `setRotation`, `setBox`,
++       `setPageEntry`, `setInfo`, `embedFont`, `useFont`, `addResource`, `setAnnotations`,
++       `addLink`, `setBookmarks`, `appendPage` y `removePage`. Las ediciones se acumulan en una
++       capa superpuesta que toda lectura consulta primero, de modo que un cambio es visible para
++       `#apply` y `#page` de inmediato, y se escriben como una actualización incremental cuando
++       se cierra el ámbito.
+
+@ 0 6 0 0c83242ef707257e1b9547c7e567ff09
++         Una case class de dos `Int`s. La cabecera se lee antes de dar por fiable cualquier otra
++         cosa, y un fichero sin ella lanza `Pdf.Error` con `NotPdf`. Un documento creado con
++         `create[Pdf^{}]` es de la versión 1.7.
++     entry #major   la versión mayor, `1` para todo documento que cubre ISO 32000-1
++     entry #minor   la versión menor
++   entry .Attachment   un fichero incrustado del árbol de nombres `/EmbeddedFiles` del documento
+
+@ 0 5 0 13c6962586b29c4009313d83f997b5a5
++ entry .pdf   el documento contextual dentro de un ámbito abierto: `pdf.pageCount`, no `summon[Pdf]`
++     Un accesor transparent inline para el `Pdf^` que está en el ámbito, a imitación del
++     `monitor` de parasite. Todo ámbito abierto con `PdfFile#open`, `path.open[Pdf^{}]()` o
++     `data.open[Pdf^{}]()` hace contextual el documento, así que un bloque que no lo nombra escribe
++     `pdf.page(Prim)`; uno que sí lo nombra —`open(Read & Write): doc ?=>`— puede usar cualquiera
++     de las dos formas.
+
+@ 0 7 0 17ce3250fce15d061adc46961dd487a1
++ entry .set   sustituye, o define, un objeto por referencia
++     Una extensión sobre el descriptor con concesión de escritura `(Pdf & Granting[Grant.Write])^`,
++     disponible dentro de un ámbito abierto con `Read & Write` o `create[Pdf^{}]`.
++     `doc.set(ref, value)` registra `value` como el objeto que nombra `ref`, en la capa
++     superpuesta que toda lectura consulta primero, así que el cambio es visible para
++     `Pdf#apply` de inmediato; se escribe como parte de la actualización incremental cuando se
++     cierra el ámbito. Un objeto liberado previamente deja de estar liberado. (Es `set` y no
++     `update`, cuyo azúcar de asignación choca con otros `update`.)
+
+@ 0 3 0 07549d277e7c6086126f7b375141763c
++       Se llega a los mismos ámbitos sin nombrar `PdfFile` a través de los givens de nivel
++       superior `pdfPathOpenable` (`path.open[Pdf^{}]()`), `pdfDataOpenable` (`data.open[Pdf^{}]()`) y
++       `pdfCreatable` (`path.create[Pdf^{}]()`), cada uno importado por nombre.
+
+@ 0 6 0 04ee11509feb0a5c0968294fa8386c43
++         `Self = PdfFile`, `Form = Pdf`, `Operand = Password`, `Result = Pdf`: abre un
++         `PdfFile` en un modo, con una opción `Password` opcional, y ejecuta el bloque con un
++         `Pdf` al que se concede lo que concede el modo. `.openable` es su instancia; la clase es
++         pública para que el given pueda nombrarse por su tipo.
++     entry #open   abre el fichero en el modo, con las opciones de contraseña, para el bloque
++   entry .PdfPathOpenable   la clase `Openable` que hay detrás de `path.open[Pdf^{}]()`
+
+@ 0 6 0 011a2a53dacce10604e385c2162cd0f1
++         `Self` es cualquier tipo de ruta `Abstractable across Paths to Text`, `Form = Pdf`,
++         `Operand = Password`: `path.open[Pdf^{}]()` es `PdfFile(path).open()`. La forma debe
++         escribirse, ya que una ruta puede abrirse en varias formas. El given de nivel superior
++         `pdfPathOpenable` es su instancia.
++     entry #open   abre la ruta como PDF en el modo, con las opciones de contraseña, para el bloque
++   entry .PdfDataOpenable   la clase `Openable` que hay detrás de `data.open[Pdf^{}]()`
+
+@ 0 5 0 181f3ed9a34669851d0b85271ce3cfc5
++         `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf^{}]()` es
++         `PdfFile(data).open()`, solo para lectura. El given de nivel superior `pdfDataOpenable`
++         es su instancia.
++     entry #open   abre los bytes como PDF en el modo, con las opciones de contraseña, para el bloque
++   entry .PdfCreatable   la clase `Creatable` que hay detrás de `path.create[Pdf^{}]()`
+
+@ 0 7 0 1b8f4caa626073fd18fcc121acbd46f6
++ entry .pdfPathOpenable   permite abrir una ruta como `Pdf`: `path.open[Pdf^{}]()`
++     Un given de nivel superior en `facsimile.file`, que se importa por nombre —`import
++     soundness.pdfPathOpenable`— ya que `import soundness.*` no importa givens, y `Openable` no
++     tiene ninguna alternativa genérica, así que un punto de llamada que lo olvide no compila. Es
++     una instancia de `PdfFile.PdfPathOpenable` para cualquier tipo de ruta `Abstractable across
++     Paths to Text`, y necesita una `Tactic[Pdf.Error]`. `PdfFile(path).open()` es el mismo
++     ámbito sin ninguna importación.
+
+% 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
+
+@ 0 5 0 0f2d74af2ded21b00fc7f63fae14e72c
++ entry .pdfDataOpenable   permite abrir bytes en memoria como `Pdf`: `data.open[Pdf^{}]()`
++     Un given de nivel superior en `facsimile.file`, que se importa por nombre como `import
++     soundness.pdfDataOpenable`. Una instancia de `PdfFile.PdfDataOpenable`, que necesita una
++     `Tactic[Pdf.Error]`; solo para lectura, ya que los bytes en memoria no tienen adónde
++     escribirse de vuelta. `PdfFile(data).open()` es el mismo ámbito sin ninguna importación.
+
+% 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
+
+@ 0 7 0 0a3c74c5e0020aa108aea0f6e14c5bd5
++ entry .pdfCreatable   permite crear una ruta como `Pdf`: `path.create[Pdf^{}](): doc ?=> …`
++     Un given de nivel superior en `facsimile.file`, que se importa por nombre como `import
++     soundness.pdfCreatable`. Una instancia de `PdfFile.PdfCreatable` para cualquier tipo de ruta
++     `Abstractable across Paths to Text`, que necesita una `Tactic[Pdf.Error]`. El bloque recibe
++     un documento nuevo con la concesión de lectura y escritura, y el resultado se escribe
++     entero, de forma atómica, cuando el bloque termina; `CreateFlag.Replace` y
++     `CreateFlag.Parents` gobiernan un destino preexistente y sus directorios.
+
+% 0 1 0 06f709bca5de5bac1c81f492924e6740

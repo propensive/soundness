@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0a47f338b9bf8a3b1e5e6e0cd03f3862
++ Un documento malformato solleva un `Parse.Error`. La sua posizione è un intervallo, e non un numero di
++ riga: l'offset e la lunghezza del testo in difetto. Uno strumento può quindi
++ sottolineare esattamente il tag di chiusura non corrispondente o l'attributo non terminato, non
++ l'intera riga.

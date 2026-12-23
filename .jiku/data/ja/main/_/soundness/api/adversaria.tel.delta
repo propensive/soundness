@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 1 0 1f51ebc091e08b2814e823f8c903b9ab
++ info   型クラスのインスタンスとして読み戻す静的アノテーションと、名前で到達するフィールド。すべてコンパイル時に解決される
+
+@ 0 5 0 0549df9ca20bb05006ef1e417642d0f8
++     このライブラリのソースセットは、すべてのプラットフォームのための `adversaria.core` 一つである。`adversaria.examples` コンポーネントはテストのフィクスチャを持ち、公開されない。
++     ほぼすべてが `soundness` アンブレラにエクスポートされ、インスタンスは型クラスのコンパニオンで与えられるので、`soundness.*` 以外のインポートは要らない。
++     `annotatedFields` と `typeAnnotation` はエクスポートされず、`adversaria` からインポートする。
+
+@ 0 17 0 035181d7723b41a2020cd9688622596e
++   entry #names   型がインスタンスの `Result` に適合するフィールドの名前。宣言順で
++   entry #select   名指したフィールドの値
++       `select(entity, name)` は、生成されたアクセサーを通してフィールドを読む。
++       名前は `#names` の一つでなければならない。それ以外は実行時にキーがないことで失敗するので、プログラムの外から来た名前については `#names` を確認する（または `#members` を使う）。
++   entry #values   そのようなすべてのフィールドの値。宣言順で
++   entry #lens   名指したフィールドへの panopticon の `Lens`。書き込めなければ `Unset`
++       名前がフィールドでない場合、主コンストラクターのパラメーターでない場合、または型が `Result` より狭い場合は `Unset` である。
++       レンズは、一つのフィールドを置き換えて主コンストラクターでレコードを組み立て直す。
++       オプティクスなので、ほかのどのオプティクスとも合成できる。
++   entry #update   名指したフィールドを置き換えたレコードのコピー。書き込めなければ `Unset`
++       `update(entity, name, value)` は `lens(name)` を適用したものなので、`#lens` と同じ場合に `Unset` になる。
++   entry #modify   名指したフィールドに関数を適用したレコードのコピー。または `Unset`
++       `modify(entity, name)(lambda)`：`fields.modify(letters, t"gamma")(_*10)`。
++       `#lens` と同じ場合に `Unset` になる。
++   entry #members   そのようなすべてのフィールド。名前から値へのマップとして
+
+% 0 1 0 0d5ebdac028c558e1badb181235b31fc
+
+% 0 1 0 0b78020fddf1ed8d1c9dff67b41b118c

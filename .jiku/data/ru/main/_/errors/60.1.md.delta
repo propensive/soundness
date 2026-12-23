@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 2 0 061d9e91467c5dcb1231a8e794ff0aaa
++ Порождается, когда поток данных обрывается до того, как прочитано ожидаемое число
++ байтов.
+
+@ 0 1 0 0f945f311c47203d099309b3ecbea215
++ - Исходный код: `lib/zephyrine/src/core/zephyrine.Truncation.scala`

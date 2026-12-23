@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
++ A lista encadeada, a lista preguiçosa, a sequência indexada, o mapa, o conjunto e o mapa ordenado
++ por inserção são estruturas próprias da plataforma, assim como o mapa, o conjunto e o mapa ordenado
++ mutáveis a partir dos quais cada um dos três últimos é congelado. Um mapa feito num único passo é
++ uma tabela plana, com formas sem boxing para chaves e valores primitivos, e um mapa cujas chaves são
++ conhecidas de antemão é lido por meio de um hash perfeito. Um mapa ou conjunto mutável pode ser
++ compartilhado entre threads numa célula que o empresta sob um lock. A sequência indexada é um vetor
++ relaxed-radix, que mantém os elementos primitivos sem boxing. A sua forma mutável, mantida de forma
++ exclusiva, escreve no lugar em qualquer das pontas e em qualquer posição, e é congelada na
++ imutável, ou descongelada a partir dela, em tempo constante. Nenhuma das coleções da plataforma é,
++ por baixo, uma padrão.
+
+@ 0 10 0 0975e37e532c66bd190d1221b0ebff07
++ As estruturas que faltam vêm primeiro, porque cada nova biblioteca que precisa de uma delas
++ aumenta a dívida. A forma mutável da sequência indexada é o buffer que cresce, e ela substitui os
++ buffers padrão, que são os mais numerosos dos usos restantes (`core-7`). O mapa e o conjunto
++ classificados vêm a seguir (`core-1`), e depois a fila, o heap, o conjunto de bits e a tabela
++ mantida de forma fraca (`core-8`). Uma tabela indexada por identidade não está entre elas: um
++ `Registry` ou um `Pool` é uma quando recebe `identityEquality`. A fila já existe: `Queue` é um
++ anel do próprio tipo dos elementos, de modo que tem duas pontas sem custo adicional, embora nenhuma
++ biblioteca precise ainda da segunda. Uma classe exclusiva mantém uma num campo, como a máquina de
++ HTTP/2 mantém os ids de seus streams, sem boxing. As filas que restam são compartilhadas entre
++ threads e esperam pelo canal (`core-9`), ou estão em classes que não são exclusivas.

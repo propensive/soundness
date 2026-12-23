@@ -1,0 +1,62 @@
+jiku 2 release
+
+@ 1 0 0 17deb7019e68b4b515e25363e48c06f4
++   entry .Loading   which classloader the compiler runs in: one of its own, one given to it, or the tool's
++     detail
++         The compiler finds a compilation's macros and plugins through a classloader whose
++         parent is its own, so a class which is both in the compiler's classloader and on the
++         classpath being compiled is taken from the former. A tool built from the libraries it
++         compiles would therefore run its own copy of a macro, and not the one it has just
++         compiled, so the compiler runs in a classloader which holds nothing of the tool.
++
++         A `Loading` is contextual: `#apply`, `#version`, `Setup.sessional` and the
++         `scalacEdges` each take one, and the given in this companion, `.own`, needs no import.
++         Sources, options, notices with their markup and bolt codes, progress and cancellation
++         cross to the compiler as JDK values, so the two classloaders share no class.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   the version of the compiler in this classloader, as it reports itself
++     entry .own   the default given: `Own`
++     entry .apply   the compiler in a classloader which is given, beneath which its driver is defined
++         `Scalac.Loading(classloader)` takes a classloader which holds the compiler and the
++         Scala library it needs, and need hold nothing else: the compiler's own jars over the
++         platform's classloader are enough. The compiler must be the one Anthology was compiled
++         against, or one with the same internals, since what drives it is Anthology's own
++         driver. A classloader the driver cannot be linked in raises `Compiler.Error` here,
++         where it is chosen. Make one for each compiler and keep it: each loads the compiler's
++         classes again.
++     entry .Own   a copy of the compiler Anthology is linked against, in a classloader of its own
++         The compiler's classes, the Scala library's and the driver's are defined afresh, from
++         the bytes the tool holds, beneath the platform's classloader. They are chosen by
++         package, so it makes no difference whether the tool is many jars or one. It is made
++         once, when a compilation first needs it.
++     entry .Shared   the compiler Anthology is linked against, in Anthology's classloader
++         Its macros and plugins are found in the tool before they are found on the classpath.
++         Only a session opened under it has a `Session#frontend`.
+
+@ 0 2 0 1b500b67ad78468501467188c6be5cfa
++         `Toolchain.Universe.Emission` for the setup's universe, a `Tactic[Compiler.Error]`, a
++         `Compiler.Event is Loggable` and a `Scalac.Loading`, and it is what `setup.session: …`
++         resolves to.
+
+@ 0 1 0 1fd6d785321e31b905760404d417a8ea
++           use rather than keeping one. They are of the classes Anthology is linked against,
++           so `Session#frontend` raises `Compiler.Error` unless the session was opened under
++           `Scalac.Loading.Shared`.
+
+@ 0 1 0 1361f6cb2499e0fc0abfba0797110e68
++   entry #version   the version of the compiler the contextual `Scalac.Loading` chooses
+
+@ 0 1 0 042c42f1683c7269128185740f87eacb
++       `Tactic[Compiler.Error]`, a `Compiler.Event is Loggable` and a `Scalac.Loading`, which
++       chooses the classloader the compiler runs in. Arguments the compiler will not accept
++       raise `Compiler.Error` from the call. The output directory must

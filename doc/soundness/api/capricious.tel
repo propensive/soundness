@@ -185,10 +185,8 @@ entry .Randomizable   the typeclass of types whose values can be drawn at random
         summon[Double is Randomizable].map(unit => Latitude(unit*180 - 90))
       ```
 
-      A derived instance draws its fields not from the `Random` it is given but from a new
-      generator, initialized from the `Randomization` found where the instance is expanded.
-      Under `seededRandomization` that generator restarts from the seed, so successive derived
-      values in one `stochastic` block may come out alike.
+      A derived instance draws every field, and its choice of a variant, from the `Random` it
+      is given, so derived values are as reproducible under a seed as any other.
   refer capricious.arbitrary
   refer capricious.Random
   refer capricious.Distribution

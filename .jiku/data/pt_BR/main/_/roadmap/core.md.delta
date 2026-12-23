@@ -1,100 +1,33 @@
 jiku 2 language
 
-@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
-+ Por isso, as bibliotecas padrão são mantidas atrás de uma única fronteira. Uma biblioteca fornece
-+ as estruturas de dados, com APIs totais, faz da mutação de um array algo que o compilador
-+ verifica e coloca essa superfície selecionada em escopo em toda parte, no lugar dos padrões
-+ habituais. Todas as outras bibliotecas são escritas sobre ela. O tema está completo quando as
-+ bibliotecas padrão estão fora de vista em todos os outros lugares: nas assinaturas, nos stack
-+ traces e nos valores impressos.
-
-@ 2 1 0 044b9610eb2bfe271e7cc722334f28e7
-+ ## Coleções próprias da plataforma
-
-@ 4 6 0 1fe06a91a03e5c45016aa528ccb32873
-+ O Soundness não depende de nenhuma coleção das bibliotecas padrão de Java ou de Scala, exceto
-+ numa fronteira. Uma fronteira é um lugar onde um valor é entregue a um código que não pertence ao
-+ Soundness, ou recebido dele: uma API do JDK ou do compilador, uma biblioteca de terceiros, um rival
-+ num benchmark. Uma coleção atravessa ali por uma única ponte, que pode ser encontrada pelo seu
-+ nome, e em nenhum outro lugar uma biblioteca guarda, constrói ou devolve uma coleção padrão, nas
-+ suas assinaturas ou no seu armazenamento de trabalho.
-
-@ 11 1 0 093461fba4b162980dc6ea38875553dc
-+ Disso decorrem três condições, e cada uma é um compromisso deste tema.
-
-@ 13 16 0 14be1be11865f5bd0977c8213916c428
-+ - **Todo uso é coberto.** Uma biblioteca que precisa de uma estrutura que falta à plataforma não
-+   tem nada para usar além de uma padrão, por isso a plataforma fornece todo tipo de que as suas
-+   bibliotecas precisam: listas encadeadas e preguiçosas, sequências indexadas, buffers que
-+   crescem, mapas e conjuntos com hash, ordenados por inserção ou classificados, filas, e as
-+   tabelas especializadas por baixo deles.
-+ - **Nada se perde em velocidade.** Uma coleção própria da plataforma é pelo menos tão rápida
-+   quanto a coleção padrão que substitui, em cada operação de que uma biblioteca depende, e um
-+   benchmark contra essa coleção o demonstra. Uma estrutura mais lenta não está concluída, e não
-+   substitui nada até deixar de ser.
-+ - **O mais alto padrão de segurança, sobretudo em código concorrente.** Uma coleção imutável é um
-+   valor puro, que qualquer número de threads pode ler. Uma mutável é mantida de forma exclusiva,
-+   e o compilador verifica isso: ela é preenchida por um único proprietário, entregue inteira, ou
-+   congelada, sem cópia, na sua forma imutável. Uma coleção na qual várias threads escrevem não é
-+   uma coleção diferente. É a mesma coleção exclusiva, dentro de uma célula que a empresta a uma
-+   thread de cada vez, e a verificação de capturas a impede de sair do bloco ao qual foi
-+   emprestada. Por isso, a plataforma não precisa de uma variante concorrente de cada estrutura, e
-+   nenhuma biblioteca pode receber uma coleção mutável na qual outra thread ainda está escrevendo.
-
-@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
-+ A fronteira existe, e todas as bibliotecas compilam sobre ela. A camada de métodos de
-+ encaminhamento que permitia ao código antigo continuar compilando durante a mudança foi esvaziada e
-+ excluída.
-
-! The linked list, the lazy list, the map, the set and the map ordered by insertion are the
-! platform's own structures, and so are the mutable map, set and ordered map that each of the
-! last three is frozen from. A map made in one step is a flat table, with unboxed forms for
-! primitive keys and values, and a map whose keys are known in advance is read through a perfect
-! hash. A mutable map or set can be shared between threads in a cell which lends it under a lock.
-! The indexed sequence is the last of the platform's collections that is a standard one
-! underneath.
 @ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
-+ A lista encadeada, a lista preguiçosa, o mapa, o conjunto e o mapa ordenado por inserção são
-+ estruturas próprias da plataforma, assim como o mapa, o conjunto e o mapa ordenado mutáveis a
-+ partir dos quais cada um dos três últimos é congelado. Um mapa feito num único passo é uma tabela
-+ plana, com formas sem boxing para chaves e valores primitivos, e um mapa cujas chaves são
++ A lista encadeada, a lista preguiçosa, a sequência indexada, o mapa, o conjunto e o mapa ordenado
++ por inserção são estruturas próprias da plataforma, assim como o mapa, o conjunto e o mapa ordenado
++ mutáveis a partir dos quais cada um dos três últimos é congelado. Um mapa feito num único passo é
++ uma tabela plana, com formas sem boxing para chaves e valores primitivos, e um mapa cujas chaves são
 + conhecidas de antemão é lido por meio de um hash perfeito. Um mapa ou conjunto mutável pode ser
-+ compartilhado entre threads numa célula que o empresta sob um lock. A sequência indexada é a
-+ última das coleções da plataforma que, por baixo, é uma padrão.
++ compartilhado entre threads numa célula que o empresta sob um lock. A sequência indexada é um vetor
++ relaxed-radix, que mantém os elementos primitivos sem boxing. A sua forma mutável, mantida de forma
++ exclusiva, escreve no lugar em qualquer das pontas e em qualquer posição, e é congelada na
++ imutável, ou descongelada a partir dela, em tempo constante. Nenhuma das coleções da plataforma é,
++ por baixo, uma padrão.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + Dentro das bibliotecas, as coleções padrão ainda são comuns como armazenamento de trabalho. Cerca
-+ de duzentos arquivos-fonte importam diretamente uma coleção de Scala, cerca de cento e cinquenta
++ de duzentos arquivos-fonte importam diretamente uma coleção de Scala, cerca de noventa
 + usam um buffer que cresce das bibliotecas de Scala ou de Java, uns cinquenta nomeiam uma coleção
-+ de Java, e quase quarenta uma concorrente. Os laços que contam um índice inteiro ainda são comuns
++ de Java, e cerca de
++ quarenta uma concorrente. Os laços que contam um índice inteiro ainda são comuns
 + nas camadas mais baixas, onde a velocidade mais importa.
 
-! The structures that are missing come first, because each new library that needs one adds to the
-! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It
-! has a mutable form, held exclusively, which appends and updates in place and is frozen into the
-! immutable sequence in constant time; that form is the growable buffer, and it replaces the
-! standard buffers, which are the most numerous of the remaining uses. The sorted map and set
-! follow (`core-1`), and then the queue, the double-ended queue, the set of bits and the tables
-! keyed by identity or held weakly (`core-8`).
 @ 0 10 0 0975e37e532c66bd190d1221b0ebff07
 + As estruturas que faltam vêm primeiro, porque cada nova biblioteca que precisa de uma delas
-+ aumenta a dívida. A sequência indexada passa a ser um vetor relaxed-radix próprio da plataforma
-+ (`core-7`). Ele tem uma forma mutável, mantida de forma exclusiva, que acrescenta e atualiza no
-+ lugar e é congelada na sequência imutável em tempo constante; essa forma é o buffer que cresce, e
-+ ela substitui os buffers padrão, que são os mais numerosos dos usos restantes. O mapa e o conjunto
-+ classificados vêm a seguir (`core-1`), e depois a fila, a fila de duas pontas, o conjunto de bits
-+ e as tabelas indexadas por identidade ou mantidas de forma fraca (`core-8`).
-
-@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
-+ O código concorrente vem em seguida (`core-9`). A célula que empresta um mapa ou conjunto mutável
-+ a uma thread de cada vez passa a ser uma única célula para qualquer coleção exclusiva, e um canal
-+ leva valores entre tarefas onde hoje uma fila bloqueante o faz. Com isso, as coleções concorrentes
-+ das bibliotecas padrão não têm mais nada a fazer, e uma tabela sem lock própria da plataforma só é
-+ escrita onde um benchmark mostra que o lock é o limite.
-
-@ 0 5 0 147d4922b959d3130cca10d5c37eb678
-+ Cada substituição é medida à medida que é feita (`core-10`): toda coleção tem um benchmark contra
-+ a coleção padrão que substitui, mantido a cada commit, e nenhuma é mais lenta. Com as estruturas
-+ prontas e medidas, os usos restantes são removidos (`core-3`), até que uma coleção padrão só
-+ apareça numa fronteira. A resposta para as mutáveis é a mutabilidade segura, verificada pelo
-+ compilador, e não um recuo para estruturas imutáveis a qualquer custo.
++ aumenta a dívida. A forma mutável da sequência indexada é o buffer que cresce, e ela substitui os
++ buffers padrão, que são os mais numerosos dos usos restantes (`core-7`). O mapa e o conjunto
++ classificados vêm a seguir (`core-1`), e depois a fila, o heap, o conjunto de bits e a tabela
++ mantida de forma fraca (`core-8`). Uma tabela indexada por identidade não está entre elas: um
++ `Registry` ou um `Pool` é uma quando recebe `identityEquality`. A fila já existe: `Queue` é um
++ anel do próprio tipo dos elementos, de modo que tem duas pontas sem custo adicional, embora nenhuma
++ biblioteca precise ainda da segunda. Uma classe exclusiva mantém uma num campo, como a máquina de
++ HTTP/2 mantém os ids de seus streams, sem boxing. As filas que restam são compartilhadas entre
++ threads e esperam pelo canal (`core-9`), ou estão em classes que não são exclusivas.

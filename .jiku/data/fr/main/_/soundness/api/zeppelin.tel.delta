@@ -1,8 +1,61 @@
 jiku 2 language
 
-@ 0 5 0 04448c647097885c0c7afef596922c73
-+       ```scala
-+       import soundness.*
-+       import filesystemBackends.javaBaseFilesystem
-+       import strategies.throwUnsafely
-+       import dysasymptotics.linearSize
+@ 0 5 0 02ca797f9d0b108a18f97b46f736bea1
++     Les types d'archive sont dans un seul ensemble de sources, `zeppelin.core`, qui compile partout où
++     compile le `FilesystemBackend` de galilei, puisque chaque fichier est lu par le backend dans la
++     portée. Les archives s'ouvrent pour l'instant en lecture seule : un mode `Write` est refusé. Tout est
++     exporté vers le package parapluie `soundness`. Un second ensemble de sources, `zeppelin.media`, contient le
++     package `detectables`, dont les givens `zipDetectable` et `zipIndexDetectable` reconnaissent une archive à ses octets.
+
+@ 0 40 0 1967274d3b8664200e040f25d2759e4e
++       Un segment ne doit pas contenir `\`, `"`, `/`, `:`, `*`, `?`, `<`, `>` ni `|`, et ne doit pas
++       être `.` ni `..`. Les règles s'appliquent à chaque nom d'entrée avec lequel une archive est lue,
++       si bien qu'un nom qui traverse l'arborescence (Zip Slip) lève une `Zip.Error` de raison
++       `InvalidName` plutôt que de produire un chemin qui s'échappe de l'archive.
++   entry .compliant   atteste qu'un segment de chemin Linux est un segment d'entrée ZIP valide
++       Le given `Linux is Compliant on Zip`, qui permet de réinterpréter un chemin d'un système
++       de fichiers Linux comme un chemin à l'intérieur d'une archive.
++   entry .compliant2   atteste qu'un segment de chemin macOS est un segment d'entrée ZIP valide
++       Le given `MacOs is Compliant on Zip`, comme l'est `.compliant` pour Linux.
++   entry .compliant3   atteste qu'un segment de chemin du système de fichiers de l'hôte est un segment d'entrée ZIP valide
++       Le given `Local is Compliant on Zip`, comme l'est `.compliant` pour Linux.
++   entry .nominative   le given qui soumet les segments de chemin ZIP à `.Rules`
++   entry .submissible   accepte la racine `%` de tout chemin déplacé sur le plan ZIP avec `path.on[Zip]`
++       La racine d'un chemin est vérifiée lorsque le chemin est déplacé vers un autre plan ; la
++       racine d'une archive est implicite, si bien que la vérification réussit toujours.
++   entry .filesystem   le plan ZIP en tant que `Filesystem` : séparé par des `/`, sans racine unique
++       Nommé `ZIP`, avec `/` comme séparateur et `.` et `..` comme segments désignant le répertoire lui-même et son parent.
++   entry .radical   écrit la racine de l'archive comme le texte vide, si bien qu'un chemin s'encode en `a/b.txt`
++   entry .eradicable   lit la racine de l'archive à partir d'un texte, ce qui ne peut pas échouer
++       La racine d'une archive est implicite dans le nom de chaque entrée, si bien qu'elle
++       n'occupe aucun caractère et que tout texte se décode en la racine `%`.
++   entry .openable   ouvre une archive située à un chemin en tant que `Zip` : `path.open[Zip]()`
++       Le given `Openable` pour tout type de chemin sur un plan doté d'un `FilesystemBackend` dans la
++       portée. Il nécessite ce backend, une `Tactic[Zip.Error]` et une `Tactic[Io.Error]`, et se trouve
++       dans le compagnon de `Zip`, si bien qu'il ne nécessite aucun import. Son résultat est un
++       `Zip.Handle`, accessible dans le bloc sous le nom `zipfile`.
++   entry .dataOpenable   ouvre une archive en mémoire en tant que `Zip` : `data.open[Zip]()`
++       Le given `Openable` pour `Data`, qui nécessite une `Tactic[Zip.Error]`. Aucun canal n'est en jeu,
++       mais l'accès est délimité malgré tout, par cohérence avec une archive ouverte à partir d'un chemin.
++   entry .archivable   archive une arborescence de répertoires en un `Zipfile` : `directory.archive[Zip]()`
++       Dans le compagnon de `Zip`, si bien qu'il ne nécessite aucun import. Il nécessite un
++       `FilesystemBackend`, une `Tactic[Io.Error]`, une `Tactic[Zip.Error]` et une `Zip.Compression` (la
++       compression deflate par défaut se trouve dans la portée implicite). Voir `Zip.Archivable` pour ce qui est archivé.
++   entry .Archivable   l'archiveur derrière `directory.archive[Zip]()` : chaque descendant, dans un ordre fixe
++     detail
++         Chaque descendant du répertoire devient une entrée — un répertoire comme entrée de répertoire, un
++         fichier avec son contenu et sa date de modification — en ordre préfixe, les enfants de chaque
++         répertoire étant triés par ordre de point de code, si bien que la même arborescence donne toujours la
++         même archive, octet pour octet. Le ZIP tel que l'écrit zeppelin n'a pas de liens symboliques, si bien que les
++         liens sont suivis. La `Zip.Compression` contextuelle s'applique, à moins qu'une autre ne soit passée en option.
+
+@ 0 1 0 07cd91499b259855173ecf1c88a7dfde
++ entry .detectables   reconnaît un contenu comme `application/zip`, pour l'ensemble de sources `zeppelin.media`
+
+% 1 1 0 081637a9892a682001e5788502e7d464
+
+@ 0 4 0 1a5913e975f8202b1e00bcb7b0c99e32
++       Une archive ZIP s'identifie par l'index situé à sa fin, qu'un flux ne peut pas atteindre ; il y a donc
++       un given pour chaque genre d'accès. S'importe par son nom : `import detectables.zipDetectable`.
++   entry .zipDetectable   `"application/zip" is Detectable`, de façon plausible : un flux qui s'ouvre par la signature d'une entrée locale
++   entry .zipIndexDetectable   `"application/zip" is Detectable`, de façon probable : un contenu à accès aléatoire qui a l'index à sa fin

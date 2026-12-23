@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1e81bd088f065118163bfe3fd757990a
++ procurar e resolver, é registado em log como eventos `Discovery.Activity` por meio do
++ `Loggable` no âmbito do empréstimo. Isso é silencioso, a menos que também haja
++ um [logger](logging.md). O seu trabalho em segundo plano entre empréstimos não é
++ registado.

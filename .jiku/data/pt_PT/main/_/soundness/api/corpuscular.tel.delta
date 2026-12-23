@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 16b2bccb57dfd5ae0a7afe30b0f24192
++   entry .table   as oito tabelas de slicing de 256 entradas do CRC-32, achatadas num único array
+
+@ 0 1 0 1834989d24732fbe182bff0c8a3aa03c
++       a byte, e `table(k*256 + n)` incorpora um byte `k` posições mais adiante numa palavra de oito bytes.

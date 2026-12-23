@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
++   entry #termcap   相手側の端末が何を描画できるか
++   entry #out   標準出力。`PrintStream` として
++   entry #err   標準エラー出力。`PrintStream` として
++   entry #in   標準入力。`InputStream` として
++   entry #ready   `in` からブロックせずに文字を読めるかどうか
++       `in` の上の共有の文字リーダーに問い合わせるので、そのデコーダーの中にすでにバッファーされている文字も数に入る。生のストリームに対する `available()` の検査ではそれを見逃す。
++   entry #readChar   共有のリーダーから一文字を読む。入力の終わりでは `-1`
++       端末のような一文字ずつ消費するもののための、`#ready` の対となるものである。
++       リーダーは `read(array: Array[Char])` のオーバーロードと共有される。
++   entry #readLine   共有のリーダーから改行を除いた一行を読む。入力の終わりでは `Unset`
++       改行より先は読まないので、その続きは次の読み取り（行でも文字でも）のために残っている。
++       ラインフィードの前のキャリッジリターンは行に含まれず、改行のない最後の行もやはり一行である。
++       読み取りの途中で閉じられた入力は、終わったものとして扱う。
++   entry #write   標準出力にバイト列を書く
++   entry #print   `out.print` と同様に、標準出力にテキストを書く
++   entry #writeErr   標準エラー出力にバイト列を書く
++   entry #printErr   標準エラー出力にテキストを書く
++   entry #read   `in` からバイト配列を、あるいは共有のリーダーから文字配列を満たし、その数を返す
++   entry #platform   これらが JVM 自身の `System.out`、`System.in`、`System.err` であるかどうか
+
+@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
++       `In.read(array)` は `Stdio` の `in` からバイト配列を満たして読んだ数（入力の終わりでは `-1`）を返し、`In.close()` はそれを閉じる。
++       `In.readLine()` は改行を除いた次の行であり、入力の終わりでは `Unset` である。
++       文字単位の読み取りは `Stdio#readChar` と `Stdio#ready` を通じて行う。
+
+% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+
+@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
++   entry .readLine   改行を除いた、標準入力の次の行。終わりでは `Unset`

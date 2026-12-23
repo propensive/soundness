@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 6 0 057794609509978307c91c3d6773d189
++ Komunikaty SSE są ujęte w ramki jako wiersze `field: value`, przy czym `field` jest
++ ograniczone do `event`, `data`, `id` lub `retry`. Klasa `Sse.Source` egzekwuje też pojemność
++ bufora odtwarzania. Gdy którekolwiek z tych oczekiwań zostanie naruszone, zgłaszany jest ten
++ błąd. Konstruktor przyjmuje `reason: Reason`; przedstawiony komunikat to
++ `the server-sent event was not valid because $reason`.
+
+@ 0 3 0 037dae37565def120455e2f51d023b7a
++ Zakres odtwarzania żądany od `Sse.Source.stream(start)` był większy niż pojemność bufora
++ cyklicznego źródła, więc starsze zdarzenia zostały nadpisane.

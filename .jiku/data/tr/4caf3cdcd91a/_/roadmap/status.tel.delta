@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
++   baseline  13 dosya sıralı stdlib koleksiyonları kullanır (2026-12-21, ölçüt derleyicinin kendi TreeMap'ini saymayı bıraktığında; bu, sekiz dosyanın adlandırdığı ve bizim hiçbir koleksiyonumuzun yerini alamayacağı bir ağaç dönüştürücüsüdür; onlarla birlikte 2026-12-21'de 21, ölçüt TrieMap'i core-9'a bıraktığında 2026-12-15'te 19; onunla birlikte 2026-12-15'te 22, 2026-12-06'da 32, 2026-10-21'de 31, 2026-09-25'te 32, 2026-08-01'de 16). 13'ün beşi en yakın anahtara ya da bir anahtar aralığına, biri en eski girdiye, geri kalanı ise yalnızca sıralı anahtarlarına ihtiyaç duyar
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
++   baseline  Sequence, scala.collection.immutable.Vector'ün opak bir takma adıdır; proscenium dışındaki 153 dosya ArrayBuffer, ListBuffer, ArrayList ya da VectorBuilder kullanır ve 34'ü Vector'ü adlandırır (2026-12-15)
++   criterion  Sequence, proscenium'un kendine ait, sabit zamanda dondurulan dışlayıcı değişebilir bir biçimi olan gevşek tabanlı (relaxed-radix) bir vektördür; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l yalnızca sınır dosyalarını sayar
+
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
++   baseline  27 dosya bir stdlib ya da Java kuyruğu, çift uçlu kuyruğu, öncelik kuyruğu, bit kümesi, LongMap'i ya da zayıf veya kimliğe göre anahtarlanan bir map kullanır (2026-12-15)
++   criterion  proscenium her birini sağlar; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l yalnızca sınır dosyalarını sayar
+
+@ 0 2 0 0e07350b9c0fecd11b954dcdfaf8d93f
++   baseline  proscenium'un kıyaslamaları Map ve Set'i stdlib'inkilere karşı kapsar; List, Chain, Sequence, Ledger ve değişebilir koleksiyonların hiç kıyaslaması yoktur (2026-12-15)
++   criterion  her proscenium koleksiyonunun, kullanıcılarının dayandığı her işlem için, yerini aldığı stdlib ya da Java koleksiyonuna karşı her commit ile kaydedilen bir kıyaslaması vardır ve hiçbiri çalıştırmanın gürültüsünün ötesinde daha yavaş değildir

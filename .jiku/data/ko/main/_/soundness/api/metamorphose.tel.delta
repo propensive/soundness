@@ -1,3 +1,8 @@
 jiku 2 language
 
-% 2 1 0 07ae66b157a39faa1e977c8bcb3139f9
+@ 0 5 0 0afe3806cf041b70098ab8f3254a487b
++       case 클래스 생성자 `Permutation(factoradic)`은 그 수로부터 검사 없이 순열을 만듭니다.
++       음이 아닌 모든 계승 진법 수는 순열이기 때문입니다.
++   entry .bySize   `n`개 요소의 모든 순열, 계승 진법 수의 순서대로
++       항등 순열(`Factoradic(0)`)부터 역순(`Factoradic(n! - 1)`)까지 `n!`개 순열 모두의
++       `Chain`입니다. 지연 계산되지만, 작은 `n`에서만 끝까지 읽을 수 있습니다.

@@ -57,7 +57,7 @@ detail
     reproducible build, and `extractTo` is the inverse, unpacking a `Tarfile` onto a
     filesystem.
 
-    The library is split into two source sets:
+    The library is split into three source sets:
 
     - `bitumen.core` — the formats themselves: `Tar`, `Tarfile`, `Ar`, `Arfile`,
       `Archive.Body`, the in-memory `data.open[Tar]()`/`open[Ar]()`, `archive[Tar]`/`[Ar]`
@@ -68,8 +68,10 @@ detail
     - `bitumen.jvm` — everything which touches a real file through `java.io`: opening a path
       as an archive (`tarPathOpenable`, `arPathOpenable`), creating one on disk with a
       streaming `TarBuilder` (`tarPathCreatable`), and `extractTo`.
+    - `bitumen.media` — `detectables.tarDetectable`, which recognizes a tar archive by the
+      `ustar` magic of its first header, as the media type `application/x-tar`.
 
-    Everything is exported to the `soundness` umbrella. The three JVM givens are top-level
+    All but `TarEntryWriter` is exported to the `soundness` umbrella. The three JVM givens are top-level
     (their subject, a path type, is owned by another library), and are exported by name, so
     `import soundness.*` brings them in; a program importing `bitumen.*` alone must name them
     (`import bitumen.tarPathOpenable`), since a wildcard import does not import givens. The
@@ -425,11 +427,11 @@ entry .Tar   the tar format: a marker type, the plane of entry names, and the ho
         throws it, and `safely` or `mitigate` handles it. A read which can recover — a bad
         checksum, an unknown type flag, a malformed pax record — raises rather than aborts,
         so an accruing tactic collects every fault in an archive.
-    entry .Reason   why an archive could not be read or written: an enum of thirteen cases
+    entry .Reason   why an archive could not be read or written: an enum of fourteen cases
       detail
           Each case is listed on the `Tar.Error` page with its number and message. A
           `Reason` is a `Clarification`, so it reads as the tail of the error's message.
-      entry #number   the reason's number, `1` to `13`, which becomes the error's sub-number
+      entry #number   the reason's number, `1` to `14`, which becomes the error's sub-number
     entry .communicable   renders each reason as its message
     entry #reason   why the archive could not be read or written
   entry .Compression   an empty object reserved for the compression layer; `Tar.Flag` names the compressions
@@ -1136,7 +1138,7 @@ entry .TypeFlag   the kind of a tar entry, as the one-byte flag which names it i
       ```
   entry #id   the byte written at offset 156 of the header, as a `Char`
 
-entry .UnixMode   a Unix permission mode as twelve named bits
+entry .UnixMode   a Unix permission mode as eleven named bits
   detail
       The permission bits of a tar entry: `setUid`, `setGid`, and read, write and execute for
       owner, group and other, each a `Boolean`. `UnixMode()` is `rw-r--r--` (`0644`): the
@@ -1155,7 +1157,7 @@ entry .UnixMode   a Unix permission mode as twelve named bits
       stores the file-type bits too.
   refer bitumen.Tar
   entry .from   a mode from its integer bits: `UnixMode.from(493)` is `rwxr-xr-x`
-      Only the low twelve bits are read; file-type bits above them are ignored.
+      Only the eleven named bits are read; the sticky bit and the file-type bits are ignored.
   entry #setUid   the set-user-id bit, `04000`
   entry #setGid   the set-group-id bit, `02000`
   entry #ownerRead   the owner may read, `0400`; `true` by default

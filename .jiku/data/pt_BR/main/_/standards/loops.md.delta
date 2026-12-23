@@ -1,7 +1,30 @@
 jiku 2 language
 
-@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
-+ Um array congelado (`Array[e]^{}`) nunca é escrito diretamente; uma edição é uma cópia, e a
-+ forma da cópia nomeia a edição. As edições de uma única posição, com `:+`, `+:` e `lead`, são
-+ liberadas por `dysasymptotics.linearEdit`, importado onde a cópia única é aceita; num laço, a
-+ última linha é a que se deve usar:
+@ 0 16 0 15c8c96d98e8e65c0ff772163456f402
++ - **por construção**: `Array.fill(512)(…)`, `Array.tabulate(8)(…)` e `Data.fill(16)(…)` com um
++   comprimento literal retornam `… & Sized[n]`, assim como `List(a, b)` retorna `& Populated`;
++   um comprimento dado por um `val` ou por uma expressão não marca (só uma constante de tempo
++   de compilação é uma prova que a macro consegue ler). A marca é um refinamento do tipo do
++   valor: as instâncias de coleção do array congelado (`Traversable`, `Encodable`,
++   `Streamable`, `Countable`, `Applicable`, `Terminable` e, mais adiante, `Postable`,
++   `Servable`, `Transmissible`, `Readable`, `Encodable in Protobuf`) têm uma instância
++   `Sized` — escrita com a marca no `Self`, já que uma variável de tipo limitada por um tipo
++   com captura adquire `any.rd` — mas uma classe de tipos de *meio* (`Addressable`, por trás
++   de `stream`, `Cursor(…)` e `Stream(…)`) nomeia o meio sobre o qual um stream está, onde uma
++   marca não tem sentido, de modo que um `Data` destinado a ser um meio nomeia seu tipo:
++   `val payload: Data = Data.fill(100)(_.toByte)`. A regra para um novo given `Data is X`: se
++   `Self` aparece só em posição de argumento, acrescente um gêmeo `sized…`
++   (`[length <: Int] => (Data & Sized[length]) is X`) ao lado dele, para que um bloco provado
++   seja aceito onde quer que o simples seja; se `Self` é um resultado ou um elemento de stream
++   (um meio), não acrescente;
++ - **por declaração**: um produtor que fixa um layout — um cabeçalho tar de 512 bytes, um
++   cabeçalho de chunk de 8 bytes — declara `Sized[n]` em seu resultado e o cumpre uma vez, na
++   fronteira;
++ - **por verificação**: `xs.sized[512]` dá `Optional[xs.type & Sized[512]]`, a contraparte de
+
+@ 0 5 0 089ddbc9147cba1b1ab2e01cfbfd09c8
++ `unsafeAttested` e `readUnchecked` são os dois lugares em que um limite não consegue acompanhar o
++ programa. Cada ponto de chamada leva um comentário, na própria linha ou na anterior, que nomeia
++ a construção que prova o limite — "`n = min(a.length, b.length)`, checked at :117". O
++ comentário é a prova, e a catraca rejeita um `unsafeAttested` sem um. Prefira a forma em bloco,
++ `xs.unsafeAttested(i): i => …`, para que a extensão do atestado fique visível.

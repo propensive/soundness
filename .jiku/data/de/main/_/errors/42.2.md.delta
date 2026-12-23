@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 11f4f3f4b8f3964304dcba21142c9a5b
++ Wird zur Kompilierzeit vom ASCII-Literal-Makro von Gossamer ausgelöst, wenn das Zeichen nicht im
++ ASCII-Bereich liegt.

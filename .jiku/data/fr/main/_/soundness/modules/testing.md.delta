@@ -1,12 +1,19 @@
 jiku 2 language
 
-@ 0 8 0 0cd5556c4b882e940013b2284e0b6032
-+ Cela fonctionne au moyen d'un plugin de compilateur, et savoir à peu près comment est utile
-+ lorsqu'il se comporte mal. Le plugin s'exécute après l'analyse syntaxique, mais avant la
-+ vérification des types. Lorsqu'il trouve un bloc `demilitarize` dans le code non typé, il
-+ lance une compilation *séparée* du même fichier, sur le même classpath, mais sans le plugin,
-+ et s'attend à ce qu'elle échoue. Les erreurs qui tombent à l'intérieur du bloc sont
-+ capturées. Dans la compilation principale, elles sont remplacées par du code qui construit
-+ les valeurs `Subcompiler.Diagnostic` correspondantes. La vérification des types ne voit alors que ces
-+ constructions, et jamais le code erroné : le build réussit donc, tant que rien n'est faux en
-+ dehors d'un bloc `demilitarize`.
+@ 0 7 0 072995e57ba8f3350961a62c27dd7c6b
++ La comparaison seule ne peut dire que *identique* ou *différent*. Une comparaison brute de
++ deux séquences signale donc un élément modifié comme une suppression à côté d'une insertion
++ sans rapport, et s'arrête là. Le rapport va plus loin. Dans chaque zone de différences, il se
++ demande si un élément supprimé et un élément ajouté sont *similaires* : un acteur
++ ayant le même rôle mais un nom différent, ou un enregistrement ayant le même identifiant mais
++ un champ modifié. Lorsque c'est le cas, les deux sont montrés comme une seule substitution,
++ détaillée jusqu'au champ modifié, et non comme deux entrées sans rapport que le lecteur
++ devrait apparier.
+
+@ 0 5 0 1a314be4ce4834040d32ed50cab5fbc8
++ Une erreur dans une phase précoce du compilateur peut
++ empêcher l'exécution des phases suivantes : les erreurs qui seraient venues de ces phases ne
++ sont donc pas capturées lors de la première passe. Le plugin relance la compilation autant de
++ fois que nécessaire, en retirant chaque fois davantage du code fautif, jusqu'à atteindre les
++ phases suivantes. C'est pourquoi un fichier comportant plusieurs blocs `demilitarize` compile
++ plus lentement que sa taille ne le laisse supposer.

@@ -12,8 +12,8 @@ detail
     rest read the same whether the receiver is a `List`, a `Set`, a `Map`, a `Chain`, a frozen
     `Array`, a `Text` (which traverses as its characters) or a Java collection. The collection
     *types* themselves — `List`, `Sequence`, `Set`, `Map`, `Ledger`, the lazy `Chain` and the
-    frozen `Array[element]^{}` (with `Data` as `Array[Byte]^{}`) — are proscenium's opaque
-    wrappers over the standard library's structures; murmuration supplies the instances which
+    frozen `Array[element]^{}` (with `Data` as `Array[Byte]^{}`) — are proscenium's own,
+    and expose none of the standard library's members; murmuration supplies the instances which
     give each of them the vocabulary, and the vocabulary itself.
 
     The design has three layers. `Traversable` produces a fresh, one-shot `Iterator` over a
@@ -62,7 +62,7 @@ detail
       idiom for counting one element.
     - **Cost is acknowledged, not hidden.** Operations whose cost is worse than their name
       suggests — `size` and `last` on a `List`, `size` on a `Chain`, positional `at` on a
-      `List` — are gated behind a named given from denominative's `dysasymptotics` package
+      `List` — are gated behind a named given from proscenium's `dysasymptotics` package
       (`import dysasymptotics.linearSize`, `linearAccess`, `unboundedSize`), imported *by
       name* in the file or block that accepts the cost. `nil` (emptiness) is O(1) everywhere
       and never gated. Do not dodge a gate with `.stdlib`: open it where the cost is right.
@@ -74,8 +74,8 @@ detail
     - **Sorting names its algorithm.** `sort` and `order` (rudiments) need a `SortAlgorithm`
       given in scope, chosen by importing one of `sortingAlgorithms` by name — there is no
       default, and two imports are an ambiguity — and a `Comparable` for the element or key.
-    - **The standard library is a boundary.** `xs.stdlib` on any opaque collection exposes the
-      underlying structure without copying, and `List.from(…)`, `Set.from(…)`, … come back.
+    - **The standard library is a boundary.** `xs.stdlib` on any opaque collection gives its
+      stdlib form (a copy of a `List`, a view of any other), and `List.from(…)`, `Set.from(…)`, … come back.
       Every such crossing is greppable, which is what lets the rest of a program stay inside
       the total vocabulary. A `Traversable` instance also exists for `java.lang.Iterable`,
       `java.util.Iterator`, `java.util.Map` and `java.util.Enumeration`, so
@@ -97,7 +97,7 @@ detail
     Native. It sits *below* denominative and vacuous, so nothing here knows about `Ordinal` or
     `Optional`: the operations which return an `Optional` (`head`, `last`, `find`, `where`,
     `reap`) or take an `Ordinal` (`each`, `at`, `indexed`) are defined in rudiments over these
-    same typeclasses. Everything is exported to the `soundness` umbrella, and rudiments
+    same typeclasses. Everything but `subsumes` is exported to the `soundness` umbrella, and rudiments
     re-exports it too, so `import soundness.*` (or `import rudiments.*`, never both — the
     re-exports would make every operation ambiguous) is all a user writes; the
     `sortingAlgorithms` choice package merges with the umbrella's own.
@@ -452,13 +452,16 @@ entry .Intersectable   set algebra over an abstract receiver: `intersect` and `e
       primes :+ 11                  // Set(2, 3, 5, 7, 11)
       ```
 
-      The one instance, `.set`, is deliberately not subtype-parametric: an intersection can
-      empty a non-empty receiver, so a `& Populated` brand must not survive it.
+      A `List`, a `Sequence` and a `Chain` have instances too, as multisets which keep their order.
+      No result keeps a `& Populated` brand: an intersection can empty a non-empty receiver.
   refer murmuration.intersect
   refer murmuration.except
   entry #intersect   the elements present in both `left` and `right`
   entry #except   `left` without the elements of `right`
   entry .set   `Set[element] is Intersectable` with another `Set[element]` as its `Operand`
+  entry .list   a `List` with another `List`: each element of the operand accounts for one equal element
+  entry .sequence   a `Sequence` with another `Sequence`, as a `List` is
+  entry .chain   a `Chain` with another `Chain`, which is read in full and so must be finite
 
 entry .intersect   `left.intersect(right)`: the elements present in both, for any `Intersectable`
     An extension over `self is Intersectable by operand`; on a `Set`, `right` is another `Set`
@@ -772,7 +775,7 @@ entry .Iterator   a one-shot, separation-checked pull over a source of elements;
       the outside world exactly once: a socket's frames, a process's output lines, a terminal's
       keypresses, an archive's entries as each payload opens. It replaces `scala.Iterator`
       throughout Soundness: under `import soundness.*` (or `import rudiments.*`) the bare name
-      `Iterator` is this type, and a stdlib iterator is spelt `scala.collection.Iterator`.
+      `Iterator` is this type, and a stdlib iterator is spelled `scala.collection.Iterator`.
 
       Unlike the standard library's, it is capture- and separation-checked, and it has no way
       to ask for an element that is not there. It extends `caps.Stateful`, so a value typed

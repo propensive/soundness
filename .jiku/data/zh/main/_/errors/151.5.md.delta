@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0b36012766635542086600837dbd56c5
++ 当写入 `x() = value` 无法进行时，
++ 由 Phalanx 的 `simd` 宏在编译时抛出。

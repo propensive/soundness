@@ -57,8 +57,8 @@ frozen into the immutable one, or thawed from it, in constant time. None of the 
 collections is a standard one underneath.
 
 Inside the libraries the standard collections are still common as working storage. About two
-hundred source files import a Scala collection directly, about a hundred and fifty use a
-growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
+hundred source files import a Scala collection directly, about ninety use a
+growable buffer of the Scala or Java libraries, some fifty name a Java collection, and about
 forty a concurrent one. Loops that count an integer index are still common in the lowest
 layers, where speed matters most.
 
