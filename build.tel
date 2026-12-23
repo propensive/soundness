@@ -6,8 +6,7 @@ tel 1.0 Њðñӝẃ5ìF3WγӯBẌқ4fſçÇῚÆþÆḀᾱῺκanῘdε
 # Names here are provisional wherever Fury's registry does not yet give one: the compiler's
 # flags and settings (a scalac option without its prefix: `-Zbare-equality` is
 # `set bare-equality`, `-Xmax-inlines 32` is `set max-inlines 32`, each `-language:` feature a
-# `set language`); the forms `resource`, `wit` and those of the data files; and the tools
-# named by `generate`, each of which is a few lines of build.mill and exists nowhere else.
+# `set language`); and the forms `resource`, `wit` and those of the data files.
 #
 # A module names each universe it is built for, the JVM among them where it is one, and none
 # of them is the default the others are written against. What the module says itself is so
