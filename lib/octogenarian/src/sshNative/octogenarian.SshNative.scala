@@ -32,8 +32,6 @@
                                                                                                   */
 package octogenarian
 
-import scala.caps
-
 import anticipation.*
 import coaxial.*
 import contingency.*
@@ -55,45 +53,46 @@ object SshNative:
   // One SSH connection per peer, with a channel per exchange: the server runs
   // `git-upload-pack` or `git-receive-pack` on the path, with protocol version 2 requested
   // through the `GIT_PROTOCOL` variable (which the server applies where its `AcceptEnv` allows
-  // it, as a spawned `ssh` would send it). A previous exchange's channel is closed before the
-  // next opens, since the transport is driven by one thread. The connection stays open until
-  // `close`, which a peer is not yet asked for, so it lives as long as the peer.
-  class Channel(address: SshAddress, session: Session, duplex: Duplex)
+  // it, as a spawned `ssh` would send it). An exchange's channel borrows the session for as long
+  // as its reply is being read, and is closed before the exchange returns, since the transport
+  // is driven by one thread. The connection stays open until `close`, which a peer is not yet
+  // asked for, so it lives as long as the peer.
+  class Channel(address: SshAddress, session: Session^, duplex: Duplex)
     ( using diagnostics: Diagnostics )
   extends octogenarian.Channel:
 
-    // [field-purity] the exchange in progress, replaced by the next
-    @caps.unsafe.untrackedCaptures
-    private var current: Optional[susurration.Channel] = Unset
-
-    private def start(service: Text, request: Optional[Data])(using tactic: Tactic[Git.Error])
-    :   Pktline.Reader =
+    private update def start[result](service: Text, request: Optional[Data])
+      ( block: Pktline.Reader^ => result )
+      ( using tactic: Tactic[Git.Error] )
+    :   result =
 
       given ssh: Tactic[Ssh.Error] = tactic.contramap: error =>
         Git.Error(Reason.Unreachable(address.host), error.message.text)(using Diagnostics.omit)
 
-      current.let(_.close())
-      val channel = session.open()
-      current = channel
-      channel.env(t"GIT_PROTOCOL", t"version=2")
-      channel.exec(t"$service '${address.path}'")
-      request.let(channel.write(_))
-      channel.eof()
-      Pktline.Reader.from(Stream(channel.stdout()))
+      session.channel: channel =>
+        channel.env(t"GIT_PROTOCOL", t"version=2")
+        channel.exec(t"$service '${address.path}'")
+        request.let(channel.write(_))
+        channel.eof()
+        block(Pktline.Reader.over(channel.stdout()))
 
-    def advertise(service: Text)(using Tactic[Git.Error]): Pktline.Reader = start(service, Unset)
+    update def advertise[result](service: Text)(block: Pktline.Reader^ => result)
+      ( using Tactic[Git.Error] )
+    :   result =
 
-    def exchange(service: Text, request: Data)(using Tactic[Git.Error]): Pktline.Reader =
-      val reader = start(service, request)
-      // The advertisement comes first on every channel; this exchange's reply follows it.
-      reader.section()
-      reader
+      start(service, Unset)(block)
 
-    def close(): Unit =
-      safely:
-        current.let(_.close())
-        session.close()
+    update def exchange[result](service: Text, request: Data)(block: Pktline.Reader^ => result)
+      ( using Tactic[Git.Error] )
+    :   result =
 
+      start(service, request): reader =>
+        // The advertisement comes first on every channel; this exchange's reply follows it.
+        reader.section()
+        block(reader)
+
+    update def close(): Unit =
+      safely(session.close())
       duplex.close()
 
 // Git.Remote repositories over the native SSH client: no `ssh` binary, the host key checked

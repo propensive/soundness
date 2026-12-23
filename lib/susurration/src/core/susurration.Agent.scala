@@ -34,8 +34,6 @@ package susurration
 
 import java.io as ji
 
-import scala.caps
-
 import anticipation.*
 import coaxial.*
 import contingency.*
@@ -119,9 +117,8 @@ class Agent(path: Text)(using backend: Socket.Backend, diagnostics: Diagnostics)
       framed.string(message)
       duplex.send(Stream(framed.data))
 
-      // Sealed as the transport seals its input: read once here, by this thread.
-      // [construction-fresh] fresh InputStream over the connection's read side
-      val input: ji.InputStream = caps.unsafe.unsafeAssumePure(duplex.source.inputStream)
+      // The connection's read side, opened once here and read only by this exchange.
+      val input: ji.InputStream^ = duplex.source.inputStream
 
       def readFully(count: Int): Data =
         val output: Array[Byte]^ = Array.allocate[Byte](count)

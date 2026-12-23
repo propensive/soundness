@@ -78,7 +78,7 @@ object SshCommand:
     // Starts the service, writes `request` (if any) to it and returns its output.
     private def start(service: Text, request: Optional[Data])
       ( using tactic: Tactic[Git.Error] )
-    :   Pktline.Reader =
+    :   Pktline.Reader^ =
 
       given execution: Tactic[Exec.Error] = tactic.contramap: error =>
         Git.Error(Reason.Unreachable(address.host), error.message.text)(using Diagnostics.omit)
@@ -90,15 +90,22 @@ object SshCommand:
       job.stdin(request.or(Data()).stream)
       Pktline.Reader.from(job.stdout())
 
-    def advertise(service: Text)(using Tactic[Git.Error]): Pktline.Reader = start(service, Unset)
+    update def advertise[result](service: Text)(block: Pktline.Reader^ => result)
+      ( using Tactic[Git.Error] )
+    :   result =
 
-    def exchange(service: Text, request: Data)(using Tactic[Git.Error]): Pktline.Reader =
+      block(start(service, Unset))
+
+    update def exchange[result](service: Text, request: Data)(block: Pktline.Reader^ => result)
+      ( using Tactic[Git.Error] )
+    :   result =
+
       val reader = start(service, request)
       // The advertisement comes first on every connection; this exchange's reply follows it.
       reader.section()
-      reader
+      block(reader)
 
-    def close(): Unit = ()
+    update def close(): Unit = ()
 
 // Git.Remote repositories reached through a spawned `ssh`, as git itself reaches them: one process
 // per service, running `git-upload-pack` or `git-receive-pack` on the server with protocol

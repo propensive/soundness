@@ -32,6 +32,8 @@
                                                                                                   */
 package octogenarian
 
+import scala.caps
+
 import anticipation.*
 import contingency.*
 import gossamer.*
@@ -41,92 +43,29 @@ import vacuous.*
 
 // A connection to a remote repository's `git-upload-pack` or `git-receive-pack`, however it is
 // carried: the transport supplies the server's opening advertisement for a service and a way to
-// send a request and read what comes back.
-trait Channel:
-  def advertise(service: Text)(using Tactic[Git.Error]): Pktline.Reader
-  def exchange(service: Text, request: Data)(using Tactic[Git.Error]): Pktline.Reader
-  def close(): Unit
+// send a request and read what comes back. Each reply is lent to a block as a reader over the
+// live connection, which is valid only within the block. A channel drives a connection, so it is
+// a stateful, exclusive capability.
+trait Channel extends caps.Stateful, caps.ExclusiveCapability:
+  update def advertise[result](service: Text)(block: Pktline.Reader^ => result)
+    ( using Tactic[Git.Error] )
+  :   result
 
-// The client side of git's wire protocol over a `Channel`: protocol version 2 for listing refs
-// and fetching, and the version 0 `receive-pack` exchange for pushing, as git itself does.
-private[octogenarian] class Protocol(channel: Channel^) extends Peer:
+  update def exchange[result](service: Text, request: Data)(block: Pktline.Reader^ => result)
+    ( using Tactic[Git.Error] )
+  :   result
+
+  update def close(): Unit
+
+private[octogenarian] object Protocol:
   import Git.Error.Reason as Reason
 
-  private val uploadPack: Text = t"git-upload-pack"
-  private val receivePack: Text = t"git-receive-pack"
-  private val agent: Text = t"agent=soundness-octogenarian"
-
-  private def ensureV2()(using Tactic[Git.Error]): Unit =
-    val reader = channel.advertise(uploadPack)
-
-    reader.section().map(_.text.trim) match
-      case t"version 2" :: _ => ()
-
-      case _ =>
-        abort(Git.Error(Reason.Unsupported(t"a server not offering protocol version 2")))
-
-  // The listing is fetched once per connection; `null` until then (`Unset` is itself `null` at
-  // runtime, so the slot is spelled as a nullable JDK reference).
-  private type Listing = List[(Text, Git.Hash, Optional[Text], Optional[Git.Hash])]
-
-  private val listed: java.util.concurrent.atomic.AtomicReference[Listing | Null] =
-    java.util.concurrent.atomic.AtomicReference(null)
-
-  // `ls-refs` with symrefs and peeled tags: name, hash, symref target and peeled hash.
-  private def lsRefs()
-    ( using Tactic[Git.Error] )
-  :   List[(Text, Git.Hash, Optional[Text], Optional[Git.Hash])] =
-
-    val cached: List[(Text, Git.Hash, Optional[Text], Optional[Git.Hash])] | Null = listed.get
-
-    if cached != null then cached else
-      ensureV2()
-
-      val request =
-        Pktline.concatenate
-          ( List
-              ( List(Pktline.line(t"command=ls-refs\n"), Pktline.line(t"$agent\n")),
-                List(Pktline.delim),
-                List(Pktline.line(t"peel\n"), Pktline.line(t"symrefs\n"), Pktline.flush) ) )
-
-      val reader = channel.exchange(uploadPack, request)
-
-      def parse(line: Pktline.Packet.Line): (Text, Git.Hash, Optional[Text], Optional[Git.Hash]) =
-        val fields = line.text.trim.cut(t" ")
-        val hash = Git.Hash.unsafe(Refstore.nth(fields, 0).or(Git.Hash.zero.text))
-        val name = Refstore.nth(fields, 1).or(t"")
-        val symref = fields.filter(_.starts(t"symref-target:")).head.let(_.skip(14))
-
-        val peeled =
-          fields.filter(_.starts(t"peeled:")).head.let(_.skip(7)).let(Git.Hash.unsafe(_))
-
-        (name, hash, symref, peeled)
-
-      val result = reader.section().map(parse(_))
-      listed.set(result)
-      result
-
-  private def peeledEntry
-    ( name: Text, peeled: Git.Hash )
-  :   List[(Text, Git.Hash)] =
-
-    List((t"$name^{}", peeled))
-
-  def refs()(using Tactic[Git.Error]): List[(Text, Git.Hash)] =
-    def expand(entry: (Text, Git.Hash, Optional[Text], Optional[Git.Hash]))
-    :   List[(Text, Git.Hash)] =
-
-      val (name, hash, _, peeled) = entry
-      List((name, hash)) + peeled.let(peeledEntry(name, _)).or(Nil)
-
-    lsRefs().bind(expand(_))
-
-  def symbolicHead()(using Tactic[Git.Error]): Optional[Text] =
-    lsRefs().filter(_(0) == t"HEAD").head.let(_(2)).or(Unset)
+  // The readers of a reply are members of the companion and not of the class: the block a reply
+  // is lent to cannot use the protocol whose channel is lending it.
 
   // Reads a sideband-multiplexed packfile section: band 1 is pack data, band 2 progress text,
   // band 3 a fatal error.
-  private def sideband(reader: Pktline.Reader, activity: Git.Activity^)
+  private def sideband(reader: Pktline.Reader^, activity: Git.Activity^)
     ( using Tactic[Git.Error] )
   :   Data =
 
@@ -173,7 +112,81 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
       val total = safely(line.s.substring(slash + 1, close).nn.tt.trim.s.toLong).or(-1L)
       if done >= 0 && total >= 0 then activity.progress(done, total)
 
-  def download
+// The client side of git's wire protocol over a `Channel`: protocol version 2 for listing refs
+// and fetching, and the version 0 `receive-pack` exchange for pushing, as git itself does.
+private[octogenarian] class Protocol(channel: Channel^) extends Peer:
+  import Git.Error.Reason as Reason
+  import Protocol.sideband
+
+  private val uploadPack: Text = t"git-upload-pack"
+  private val receivePack: Text = t"git-receive-pack"
+  private val agent: Text = t"agent=soundness-octogenarian"
+
+  private update def ensureV2()(using Tactic[Git.Error]): Unit =
+    channel.advertise(uploadPack)(_.section()).map(_.text.trim) match
+      case t"version 2" :: _ => ()
+
+      case _ =>
+        abort(Git.Error(Reason.Unsupported(t"a server not offering protocol version 2")))
+
+  // The listing is fetched once per connection; `null` until then (`Unset` is itself `null` at
+  // runtime, so the slot is spelled as a nullable JDK reference).
+  private type Listing = List[(Text, Git.Hash, Optional[Text], Optional[Git.Hash])]
+
+  private val listed: java.util.concurrent.atomic.AtomicReference[Listing | Null] =
+    java.util.concurrent.atomic.AtomicReference(null)
+
+  // `ls-refs` with symrefs and peeled tags: name, hash, symref target and peeled hash.
+  private update def lsRefs()
+    ( using Tactic[Git.Error] )
+  :   List[(Text, Git.Hash, Optional[Text], Optional[Git.Hash])] =
+
+    val cached: List[(Text, Git.Hash, Optional[Text], Optional[Git.Hash])] | Null = listed.get
+
+    if cached != null then cached else
+      ensureV2()
+
+      val request =
+        Pktline.concatenate
+          ( List
+              ( List(Pktline.line(t"command=ls-refs\n"), Pktline.line(t"$agent\n")),
+                List(Pktline.delim),
+                List(Pktline.line(t"peel\n"), Pktline.line(t"symrefs\n"), Pktline.flush) ) )
+
+      def parse(line: Pktline.Packet.Line): (Text, Git.Hash, Optional[Text], Optional[Git.Hash]) =
+        val fields = line.text.trim.cut(t" ")
+        val hash = Git.Hash.unsafe(Refstore.nth(fields, 0).or(Git.Hash.zero.text))
+        val name = Refstore.nth(fields, 1).or(t"")
+        val symref = fields.filter(_.starts(t"symref-target:")).head.let(_.skip(14))
+
+        val peeled =
+          fields.filter(_.starts(t"peeled:")).head.let(_.skip(7)).let(Git.Hash.unsafe(_))
+
+        (name, hash, symref, peeled)
+
+      val result = channel.exchange(uploadPack, request)(_.section()).map(parse(_))
+      listed.set(result)
+      result
+
+  private def peeledEntry
+    ( name: Text, peeled: Git.Hash )
+  :   List[(Text, Git.Hash)] =
+
+    List((t"$name^{}", peeled))
+
+  update def refs()(using Tactic[Git.Error]): List[(Text, Git.Hash)] =
+    def expand(entry: (Text, Git.Hash, Optional[Text], Optional[Git.Hash]))
+    :   List[(Text, Git.Hash)] =
+
+      val (name, hash, _, peeled) = entry
+      List((name, hash)) + peeled.let(peeledEntry(name, _)).or(Nil)
+
+    lsRefs().bind(expand(_))
+
+  update def symbolicHead()(using Tactic[Git.Error]): Optional[Text] =
+    lsRefs().filter(_(0) == t"HEAD").head.let(_(2)).or(Unset)
+
+  update def download
     ( wants: List[Git.Hash], haves: List[Git.Hash], has: Git.Hash => Boolean, depth: Optional[Int],
       store: (Git.Object.Kind, Data) => Git.Hash, activity: Git.Activity^ )
     ( using Tactic[Git.Error] )
@@ -198,43 +211,42 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
                 deepen,
                 List(Pktline.line(t"done\n"), Pktline.flush) ) )
 
-      val reader = channel.exchange(uploadPack, request)
+      val (shallow, pack) = channel.exchange(uploadPack, request): reader =>
+        // Sections: optional `acknowledgments`, optional `shallow-info`, then `packfile`.
+        def sections(shallow: List[Git.Hash]): (List[Git.Hash], Data) = reader.next() match
+          case Pktline.Packet.Line(data) =>
+            Objects.text(data).trim match
+              case t"packfile"        => (shallow, sideband(reader, activity))
+              case t"shallow-info"    => sections(shallowLines(shallow))
+              case t"acknowledgments" => reader.section(); sections(shallow)
+              case other              => sections(shallow)
 
-      // Sections: optional `acknowledgments`, optional `shallow-info`, then `packfile`.
-      def sections(shallow: List[Git.Hash]): (List[Git.Hash], Data) = reader.next() match
-        case Pktline.Packet.Line(data) =>
-          Objects.text(data).trim match
-            case t"packfile"        => (shallow, sideband(reader, activity))
-            case t"shallow-info"    => sections(shallowLines(shallow))
-            case t"acknowledgments" => reader.section(); sections(shallow)
-            case other              => sections(shallow)
+          case Pktline.Packet.Delim => sections(shallow)
+          case Pktline.Packet.Flush => (shallow, Data())
+          case _                    => (shallow, Data())
 
-        case Pktline.Packet.Delim => sections(shallow)
-        case Pktline.Packet.Flush => (shallow, Data())
-        case _                    => (shallow, Data())
+        def shallowLines(acc: List[Git.Hash]): List[Git.Hash] = reader.next() match
+          case Pktline.Packet.Line(data) =>
+            val text = Objects.text(data).trim
 
-      def shallowLines(acc: List[Git.Hash]): List[Git.Hash] = reader.next() match
-        case Pktline.Packet.Line(data) =>
-          val text = Objects.text(data).trim
+            if text.starts(t"shallow ") then shallowLines(Git.Hash.unsafe(text.skip(8)) :: acc)
+            else shallowLines(acc)
 
-          if text.starts(t"shallow ") then shallowLines(Git.Hash.unsafe(text.skip(8)) :: acc)
-          else shallowLines(acc)
+          case _ => acc.reverse
 
-        case _ => acc.reverse
+        sections(Nil)
 
-      val (shallow, pack) = sections(Nil)
       if pack.length > 0 then Packs.read(pack, _ => Unset, store, activity)
       shallow
 
-  def upload
+  update def upload
     ( objects: List[Git.Hash], read: Git.Hash => (Git.Object.Kind, Data), updates: List[RefUpdate],
       activity: Git.Activity^ )
     ( using Tactic[Git.Error] )
   :   List[(Text, Optional[Text])] =
 
     if updates == Nil then Nil else
-      val reader = channel.advertise(receivePack)
-      val advertised = reader.section()
+      val advertised = channel.advertise(receivePack)(_.section())
 
       // The first line carries the server's capabilities after a NUL.
       val nul: Text = "\u0000".tt
@@ -284,10 +296,8 @@ private[octogenarian] class Protocol(channel: Channel^) extends Peer:
         if updates.exists(hasTarget(_)) then Packs.write(objects, read, activity) else Data()
 
       val body = Pktline.concatenate(List(commands, List(Pktline.flush), List(pack)))
-      val response = channel.exchange(receivePack, body)
-
       // `unpack ok` then `ok <ref>` or `ng <ref> <reason>` per command.
-      val report = response.section().map(_.text.trim)
+      val report = channel.exchange(receivePack, body)(_.section()).map(_.text.trim)
       val unpack = report.filter(_.starts(t"unpack ")).head.let(_.skip(7)).or(t"ok")
 
       def reportLine(update: RefUpdate): Optional[Text] =

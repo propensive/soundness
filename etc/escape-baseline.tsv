@@ -396,12 +396,11 @@ lib/octogenarian/src/native/octogenarian.Index.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/octogenarian/src/native/octogenarian.Merging.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/octogenarian/src/native/octogenarian.Packfile.scala	1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5	0	0
 lib/octogenarian/src/native/octogenarian.Packs.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	10	0	0
-lib/octogenarian/src/native/octogenarian.Pktline.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0
+lib/octogenarian/src/native/octogenarian.Pktline.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0
 lib/octogenarian/src/native/octogenarian.Protocol.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4	0	0
 lib/octogenarian/src/native/octogenarian.Refstore.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0
 lib/octogenarian/src/native/octogenarian.Store.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5	0	0
 lib/octogenarian/src/native/octogenarian.Workspace.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
-lib/octogenarian/src/sshNative/octogenarian.SshNative.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/octogenarian/src/test/octogenarian_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/orthodoxy/src/test/orthodoxy_test.scala	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/panopticon/src/core/panopticon.Composable.scala	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -561,11 +560,8 @@ lib/superlunary/src/jvm/superlunary.Isolation.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	
 lib/surveillance/src/core/surveillance.JavaBaseWatcher.scala	1	0	1	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0	0	0	0
 lib/surveillance/src/core/surveillance.PollingWatcher.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/surveillance/src/core/surveillance.Watch.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0
-lib/susurration/src/core/susurration.Agent.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/susurration/src/core/susurration.Channel.scala	0	0	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/susurration/src/core/susurration.KnownHosts.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/susurration/src/core/susurration.Session.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/susurration/src/core/susurration.Transport.scala	1	0	8	0	1	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+lib/susurration/src/core/susurration.Transport.scala	0	0	0	0	1	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/susurration/src/core/susurration.Wire.scala	0	0	0	0	3	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/susurration/src/test/susurration_test.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/symbolism/src/core/symbolism.Comparable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0
