@@ -163,11 +163,6 @@ toolchain base
     edge nir
       component scala-native 0.5.13
 
-  # The generator a module names with `generate`: it makes a Scala source from the build
-  # itself. It is not yet a tool, but a few lines of build.mill, and the coordinate here is
-  # where this repository would publish it.
-  tool compiler-options soundness.dev/compiler-options  # the options above, as a source
-
 # A component beneath Proscenium, which has no `Gatherable` to receive a repeated
 # parameter or the rest of a pattern with
 toolchain bare
@@ -319,9 +314,6 @@ project abscission
     # stream's, which the 3.11 stream shares; `scala-3.9` is beside it
     source lib/abscission/src/scala-3.10/*.scala
     require scala-lang.org/scala3-compiler 3.11
-
-    # The options this build compiles with, as a source: what it recompiles must match
-    generate compiler-options
     tool scalac
       unset bare-equality
 
@@ -3678,9 +3670,6 @@ project probably
     # JVM only: drives the compiler
     source lib/probably/src/instrument/*.scala
     require scala-lang.org/scala3-compiler 3.11
-
-    # The options this build compiles with, as a source: what it recompiles must match
-    generate compiler-options
     tool scalac
       unset bare-equality
 
