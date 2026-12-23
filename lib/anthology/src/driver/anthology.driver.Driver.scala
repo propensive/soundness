@@ -227,6 +227,15 @@ extends dtd.Driver, juf.BiFunction[Object, juf.Function[Object, Object], Object]
   private class Progress(signal: juf.Function[Object, Object]) extends dtdsi.ProgressCallback:
     private var last: Int = -1
 
+    // The compiler cancels its callback when `progress` answers that the run is not wanted,
+    // and asks the callback before each step whether it was cancelled. The interface's own
+    // `cancel` does nothing and its `isCancelled` is always false, so a callback which does
+    // not keep the answer never stops a run. It is asked from whichever thread compiles.
+    @volatile private var cancelled: Boolean = false
+
+    override def cancel(): Unit = cancelled = true
+    override def isCancelled(): Boolean = cancelled
+
     override def informUnitStarting(stage: String | Null, unit: dtd.CompilationUnit | Null)
     :   Unit =
 
