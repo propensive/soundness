@@ -394,6 +394,6 @@ extends scala.caps.Mutable:
     if filler != null then table.foreachEntry: (element, value) => filler.include(element)
     else entries.absorb(table)
 
-  private[proscenium] update def result(): SetTable[element] =
+  private[proscenium] consume def result(): SetTable[element] =
     if filler != null then Universal.cast[SetTable[element]](filler.finish())
     else new KeyedSet[element](entries.result(), policy)

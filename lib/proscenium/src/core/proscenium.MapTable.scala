@@ -41,9 +41,9 @@ object MapTable:
   // The empty table for keys told apart by `==` and `##`.
   val empty: MapTable[Nothing, Nothing] =
     // [construction-fresh] made here, and never written
-    val slots = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Any](Hashtable.Compact << 1))
+    val slots = scala.caps.freeze(new scala.Array[Any](Hashtable.Compact << 1))
     // [construction-fresh] as for the slots
-    val hashes = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Int](0))
+    val hashes = scala.caps.freeze(new scala.Array[Int](0))
     new FlatMap[Nothing, Nothing](slots, hashes, Hashtable.Shift, 0)
 
 // What stands behind the opaque `Map` and `Ledger`: a table which nothing can write to any
@@ -456,7 +456,7 @@ extends MapTable[key, value]:
 
       if digest == null then
         // [construction-fresh] made here, and never written again
-        val made = scala.caps.unsafe.unsafeAssumePure(Hashtable.digest(slots, count))
+        val made = scala.caps.freeze(Hashtable.digest(slots, count))
         packed = made
         digest = made
 

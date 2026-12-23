@@ -226,7 +226,7 @@ object Register:
     // A new register, as `Register()` makes one, inside the cell which lends it.
     def apply[key, value]()(using key is Discernible, Map.Shape[key, Int]): Shared[key, value] =
       // [construction-fresh] the register is made here, and only the cell ever holds it
-      new Shared[key, value](scala.caps.unsafe.unsafeAssumePure(Register[key, value]()))
+      new Shared[key, value](scala.caps.freeze(Register[key, value]()))
 
   // A register which any number may hold at once, as `Registry.Shared` is a registry which
   // they may: it is reached only in a block, which is lent it while a lock is held.
@@ -388,7 +388,7 @@ extends scala.caps.Mutable:
     val row2: scala.Array[Any]^ = new scala.Array[Any](used << 1)
     java.lang.System.arraycopy(row, 0, row2, 0, used << 1)
     // [construction-fresh] a copy made here, which nothing else holds
-    val frozen = scala.caps.unsafe.unsafeAssumePure(row2)
+    val frozen = scala.caps.freeze(row2)
     Ledger.of(new OrderedTable[key, value](frozen, used, index.duplicate()))
 
   // Takes the entries of `table`, in their order: this register is empty.
@@ -401,7 +401,7 @@ extends scala.caps.Mutable:
     row = row2
     used = table.used
 
-  private[proscenium] update def result(): OrderedTable[key, value] =
+  private[proscenium] consume def result(): OrderedTable[key, value] =
     // [transfer] freeze: the register's block has returned, retiring every writer
-    val frozen = scala.caps.unsafe.unsafeAssumePure(row)
+    val frozen = scala.caps.freeze(row)
     new OrderedTable[key, value](frozen, used, index.result())

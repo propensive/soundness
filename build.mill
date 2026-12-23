@@ -424,6 +424,11 @@ object nativeToolchain extends CruxDeps:
 trait Fork extends CruxScalaModule:
   def crux = deps
 
+  // Zinc's partial recompilation is not reliable under capture checking: a change upstream has
+  // left a dependent module failing in code which a whole compile accepts. Every module is
+  // compiled whole, or not at all.
+  override def zincIncrementalCompilation: T[Boolean] = false
+
   override def repositories: T[Seq[String]] = Task:
     // Google's repository serves the artifacts absent from Maven Central (R8, for dexing), and
     // is listed last so it is only consulted for them.

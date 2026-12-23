@@ -294,8 +294,8 @@ object Map extends scala.caps.Pure:
     if !own.native && kept == null then map else
       val count = map.size
       // [construction-fresh] empty arrays, which nothing could write to
-      val none: scala.Array[Any]^{} = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Any](0))
-      val blank: scala.Array[Long]^{} = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Long](0))
+      val none: scala.Array[Any]^{} = scala.caps.freeze(new scala.Array[Any](0))
+      val blank: scala.Array[Long]^{} = scala.caps.freeze(new scala.Array[Long](0))
       val probe = make(none, blank, own)
       val slots: scala.Array[Any]^ = new scala.Array[Any](capacity << 1)
       val words: scala.Array[Long]^ = new scala.Array[Long](capacity)
@@ -318,9 +318,9 @@ object Map extends scala.caps.Pure:
 
       if !sound then map else
         // [transfer] freeze: the table is written only above, and never after this
-        val table: scala.Array[Any]^{} = scala.caps.unsafe.unsafeAssumePure(slots)
+        val table: scala.Array[Any]^{} = scala.caps.freeze(slots)
         // [transfer] freeze: as for the slots
-        val stored: scala.Array[Long]^{} = scala.caps.unsafe.unsafeAssumePure(words)
+        val stored: scala.Array[Long]^{} = scala.caps.freeze(words)
         of(make(table, stored, own))
 
   // `.to[Map]` support (see `List`): the conversion is on `Map.type` only, so it cannot
@@ -1223,22 +1223,22 @@ extends scala.caps.Mutable:
         val hashes2 = new scala.Array[Long](Hashtable.Capacity)
         Hashtable.spread(slots, count, slots2, hashes2, shift, policy)
         // [construction-fresh] made here, and written only above
-        val table = scala.caps.unsafe.unsafeAssumePure(slots2)
+        val table = scala.caps.freeze(slots2)
         // [construction-fresh] as for the slots
-        val stored = scala.caps.unsafe.unsafeAssumePure(hashes2)
+        val stored = scala.caps.freeze(hashes2)
         new DiscernedMap[key, value](table, stored, shift, count, policy)
       else
         // [construction-fresh] a copy made here, which nothing else holds
-        val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
+        val table = scala.caps.freeze(slots.clone())
         // [construction-fresh] as for the slots
-        val stored = scala.caps.unsafe.unsafeAssumePure(wide.clone())
+        val stored = scala.caps.freeze(wide.clone())
         new DiscernedMap[key, value](table, stored, shift, count, policy)
     else
       // A packed registry has no hashes, and neither has its copy.
       // [construction-fresh] a copy made here, which nothing else holds
-      val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
+      val table = scala.caps.freeze(slots.clone())
       // [construction-fresh] as for the slots
-      val stored = scala.caps.unsafe.unsafeAssumePure(hashes.clone())
+      val stored = scala.caps.freeze(hashes.clone())
       new FlatMap[key, value](table, stored, shift, count)
 
   // Goes on from arrays which nothing else holds, as a table which was frozen left them.
@@ -1276,21 +1276,21 @@ extends scala.caps.Mutable:
     else
       table.foreachEntry: (key, value) => put(key, value)
 
-  private[proscenium] update def result(): MapTable[key, value] =
+  private[proscenium] consume def result(): MapTable[key, value] =
     if filler != null then Universal.cast[MapTable[key, value]](filler.finish())
     else if policy != null then
       // A map which keeps another policy is always a hashed table, however few its entries.
       if wide.length == 0 then tabulate(policy)
       // [transfer] freeze: the registry's block has returned, retiring every writer
-      val table = scala.caps.unsafe.unsafeAssumePure(slots)
+      val table = scala.caps.freeze(slots)
       // [transfer] freeze: as for the slots
-      val stored = scala.caps.unsafe.unsafeAssumePure(wide)
+      val stored = scala.caps.freeze(wide)
       new DiscernedMap[key, value](table, stored, shift, count, policy)
     else
       // The block that held the only exclusive reference has returned, so the table's
       // writers are gone, and its arrays can be handed over frozen and uncopied.
       // [transfer] freeze: the registry's block has returned, retiring every writer
-      val table = scala.caps.unsafe.unsafeAssumePure(slots)
+      val table = scala.caps.freeze(slots)
       // [transfer] freeze: as for the slots
-      val stored = scala.caps.unsafe.unsafeAssumePure(hashes)
+      val stored = scala.caps.freeze(hashes)
       new FlatMap[key, value](table, stored, shift, count)
