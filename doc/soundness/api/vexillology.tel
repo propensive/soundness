@@ -42,13 +42,14 @@ entry .Flags   a set of an enumeration's cases, packed as bits into one `Long`
   detail
       `Flags[Enumeration]` is the opaque type `vexillology.internal.Flags`, exported here: a
       `Long` in which bit *n* is set when the enumeration's case of ordinal *n* is in the
-      set. `Flags[Color]()` is the empty set, and three extension methods, in implicit scope
+      set. `Flags[Color]()` is the empty set, and four extension methods, in implicit scope
       without any import, use it:
 
       - `flags(case)` tests whether a case is set;
       - `flags(case) = enabled` (that is, `flags.update(case, enabled)`) makes a new value
         with the case set or cleared;
-      - `flags.set` reads the flags out as an ordinary `Set` of the cases.
+      - `flags.set` reads the flags out as an ordinary `Set` of the cases;
+      - `flags.bits` gives the underlying bits, as a `B64`.
 
       ```scala
       import soundness.*

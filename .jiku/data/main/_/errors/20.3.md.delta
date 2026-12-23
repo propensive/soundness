@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0efee040244a8fbe1661efd5868ea205
++ Raised at compiletime by Vacuous's `check` macro when the type

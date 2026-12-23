@@ -61,7 +61,12 @@ jiku 2 language
 + içinde iş parçacıkları arasında paylaşılabilir. Dizinli dizi, platformun koleksiyonları arasında
 + altında hâlâ standart bir koleksiyon bulunan sonuncusudur.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+! Inside the libraries the standard collections are still common as working storage. About two
+! hundred source files import a Scala collection directly, about a hundred and fifty use a
+! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
+! forty a concurrent one. Loops that count an integer index are still common in the lowest
+! layers, where speed matters most.
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + Kütüphanelerin içinde standart koleksiyonlar çalışma belleği olarak hâlâ yaygındır. Yaklaşık iki
 + yüz kaynak dosyası bir Scala koleksiyonunu doğrudan içe aktarır, yaklaşık yüz elli tanesi Scala
 + ya da Java kütüphanelerinin büyütülebilir bir arabelleğini kullanır, elli kadarı bir Java

@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 0d3e77caab3a70ef06e77a4130155177
++ A `Map` is immutable. `define` does not change a map: it gives a new one, and the
+
 @ 2 0 0 1e2626ba54dfe522019441158f472a9e
 +       import dysasymptotics.linearEdit
 +

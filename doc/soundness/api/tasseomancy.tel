@@ -409,7 +409,7 @@ entry .Dataset   one named run of points: the unit of data a chart kind is compa
       A `Dataset[x, y]` is a name and a `Sequence` of `(x, y)` pairs. The abscissa type decides
       the axis: a `Text`, enum or `Chart.Category` is `Categorical` and suits `Bars`, `StackedBars`
       and `Pie`; a number, `Duration`, `Instant` or `Quantity` is `Continuous` and suits
-      `Lines` and `Scatter`. The ordinate is always `Continuous`, and may be an `Chart.Estimate`
+      `Lines` and `Scatter`. The ordinate is always `Continuous`, and may be a `Chart.Estimate`
       (drawn with error bars or a band) or a `Noted` value (labeled beside its marker).
       Several series are any collection of them — a `List`, `Set` or `Sequence` — since the
       kinds' `traversable` instances cover anything traversable by series.
@@ -497,7 +497,7 @@ entry .Categorical   a value that names a category on an axis: distinct labels, 
 entry .Continuous   a value with a position on a numeric axis, and optionally an interval around it
   detail
       The typeclass of every numeric axis. `#position` is the number drawn from, `#bounds` an
-      optional interval (an `Chart.Estimate` has one), `#annotation` an optional note (a `Noted`
+      optional interval (a `Chart.Estimate` has one), `#annotation` an optional note (a `Noted`
       value has one), and `#notation` says how an axis of this type is graduated, written and
       titled, since seconds are read differently from counts and a quantity is measured in
       units. The companion covers `Int`, `Long`, `Double`, `Float`, `F64`, every `Quantity`,
@@ -723,7 +723,7 @@ entry .Scatter   a marker per point, with error bars for intervals and labels fo
   detail
       A chart kind for one `Dataset[x, y]` or any collection of them, where both `x` and `y`
       are `Continuous` with a `Calibration`. Every point is a marker (`Chart.Cartesian#marker`),
-      an `Chart.Estimate` adds an error bar, and a `Noted` value a label beside the marker, placed
+      a `Chart.Estimate` adds an error bar, and a `Noted` value a label beside the marker, placed
       by cartouche so that notes at the same point are set on different sides. The fit is
       exactly a line chart's; only the drawing differs.
 
@@ -884,10 +884,13 @@ entry .Annulus   a dependency graph as concentric bands: one per rank, each node
     entry #inner   the inner edge, as a fraction of the usable radius
     entry #outer   the outer edge, as a fraction of the usable radius
     entry #sectors   the rank's sectors, in drawing order
-  entry .Fit   everything that holds still across revisions: the `#bands`
+  entry .Fit   everything that holds still across revisions: the `#bands` and the graph's `#edges`
     detail
         Completion is not here; it is read from the nodes on every draw.
     entry #bands   the bands, innermost first
+    entry #edges   the edges of the graph the fit was laid out for, or `Unset` in a fit made by hand
+        A `Dag` of the same nodes, by the node type's `Discernible`, each of the same size, and
+        the same edges is drawn from the fit without being laid out again.
   entry .Style   the components of an annulus: each sector's completed part and remainder, and the grout
     detail
         Extends `Chart.Style`. `Chart.Standard` supplies `hole`, `sectorGap` and `bandGap`.
@@ -1192,8 +1195,8 @@ entry .calibrations   the standard calibrations, each a given to import by name,
   entry .logarithmicCalibration   logarithmic positions over whole decades; linear where the range reaches zero or below
   entry .adaptiveCalibration   logarithmic when the range's ratio is a thousand or more, linear otherwise
   entry .exponentialCalibration   exponential positions with the default curvature `3.0`, over a linear scale's range
-      Not mirrored in the `soundness` umbrella's `calibrations` package, so it is imported as
-      `import tasseomancy.calibrations.exponentialCalibration`; `Calibration[Double]
+      Imported by name from the `calibrations` package, as the others are:
+      `import calibrations.exponentialCalibration`; `Calibration[Double]
       (Calibration.Policy.Exponential(2.0))` makes one with another curvature.
   entry .tightCalibration   linear positions over exactly the data's extent, with no padding
 

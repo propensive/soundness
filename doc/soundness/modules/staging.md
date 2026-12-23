@@ -35,7 +35,7 @@ boundary.
 
 ### Quotes, splices and phases
 
-The syntax is Scala's own, and it is worth restating what it means. In a macro:
+The syntax is Scala's own. In a macro:
 
 ```scala fuel
 typecheck
@@ -161,23 +161,42 @@ row  `stage`  how compiled output is *staged* to its destination  the classpath 
 row  `invoke`  how it is *invoked* there  a `java` subprocess
 ```
 
-The `Jvm` rig is the whole of it:
+Without its imports and givens, the `Jvm` rig is the whole of it:
 
-```scala
-object Jvm extends Rig:
+```scala fuel
+parse
+##
+object Jvm extends Rig(using Classloader[Jvm.type]):
   type Result[output] = output
   type Form = Text
   type Target = LocalClasspath
   type Transport = Json
 
-  def stage(out: Path on Local): LocalClasspath = classpath(out)
+  def stage(out: Path on Local)(using Tactic[Rig.Error]): LocalClasspath = classpath(out)
 
   val scalac: Scalac[3.6, Toolchain.Universe.Classfile] = Scalac[3.6](List(scalacOptions.experimental))
 
-  protected def invoke[output](stage: Stage[output, Form, Target]): output =
+  protected def invoke[output](stage: Stage[output, Form, Target])(using Tactic[Rig.Error])
+  :   output =
+
     stage.remote: input =>
-      val cmd = sh"java -classpath ${stage.target()} superlunary.Executor $input"
-      unsafely(cmd.exec[Text]())
+      mitigate:
+        case error: Exec.Error =>
+          Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
+
+        case error: Io.Error =>
+          Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
+
+        case error: Truncation.Error =>
+          Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
+
+      . protect:
+          temporaryDirectory[Path on Local].open[Scratch.File](Read & Write): file ?=>
+            file.write(Chain(input.in[Data]))
+            val classpath = stage.target()
+            val path = file.path
+            sh"java -classpath $classpath superlunary.Executor ${Executor.InputFile} $path"
+            . exec[Text]()
 ```
 
 `stage.remote` is the crux. It is handed a function from the encoded input to the encoded

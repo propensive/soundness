@@ -1,5 +1,14 @@
 jiku 2 language
 
+!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
+!       The greppable bridge to a stdlib or Java API.
+@ 0 3 0 0567ed1fb8a9bf1d169b87901d0dc80e
++   entry .stdlib
++     info
++         le `scala.collection.immutable.Vector` sous-jacent, sans copie
++     detail
++         Le pont repérable par grep vers une API de la stdlib ou de Java.
+
 @ 0 2 0 177f9be8561403450725c5cac77d5363
 +   entry .sequenceIsSpreadable
 +     info

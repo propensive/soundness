@@ -2,7 +2,14 @@ jiku 2 language
 
 % 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
 
-@ 0 7 0 19348d214a9ab58b183e0739500bd495
+!     The figures are `Svg.Rectangle`, `Svg.Ellipse` (and `Svg.Circle`, which makes one), `Svg.Outline`,
+!     `Svg.Polyline`, `Svg.Lettering` and `Svg.Group`, all `Svg.Figure`s; every one may carry an `id` (an
+!     `Svg.Id`), a typed CSS `style` and a list of `transforms`. A `Svg.Lettering`'s `font` is a
+!     `Font in Web`, which exists only for a typeface with a provision in scope, so the `Svg`
+!     that carries the text also carries the `@font-face` that makes the typeface available.
+!     Definitions are `Svg.Def`s — a `Svg.LinearGradient` of `Svg.Stop`s — and an `Svg` assembles
+!     definitions and figures with a size, a `unit` and a `viewBox`.
+@ 0 7 0 0465415c16933a4b17d77796be3f3474
 +     图形有 `Svg.Rectangle`、`Svg.Ellipse`（以及创建椭圆的 `Svg.Circle`）、`Svg.Outline`、`Svg.Polyline`、`Svg.Lettering` 和 `Svg.Group`，它们都是 `Svg.Figure`；每个图形都可以携带一个 `id`（一个 `Svg.Id`）、一个带类型的 CSS `style` 和一个 `transforms` 列表。
 +     `Svg.Lettering` 的 `font` 是 `Font in Web`，只有当某个字体族在作用域中有供给时它才存在，因此携带文本的 `Svg` 也携带使该字体族可用的 `@font-face`。
 +     定义是 `Svg.Def`——由 `Svg.Stop` 组成的 `Svg.LinearGradient`——而 `Svg` 把定义和图形与尺寸、`unit` 和 `viewBox` 组装在一起。

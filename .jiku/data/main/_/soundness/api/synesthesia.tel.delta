@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 1 0 1ed4e648f89dbf601535c4940abe0975
++         `Mcp.Interface#prompts/get` makes a `Discourse.Human` message a `User` `TextContent` and a
+
+@ 5 0 0 0efd9847291309050654deda4f5b29c5
++       import synesthesia.Content
+
+@ 0 1 0 0fd81f1d690602ff0a81702ccef052fa
++         `Discourse.Human` prompt message a `User` one and a `Discourse.Agent` message an `Assistant` one.
+
+@ 4 0 0 0b8a12e31fdc674407f6852ac86e7937
++         import synesthesia.Content
+
+@ 0 1 0 0f3cc78b2aef0199171795fc296811cb
++     As `human"…"`, making a `Discourse.Agent`: the assistant's side of a prompt's conversation.
+
+@ 0 1 0 02e5480ec2d89cf41c3325eeff6478b6
++       splices a `Discourse.Human` or a `Discourse.Agent`.

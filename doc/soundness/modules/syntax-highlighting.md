@@ -28,7 +28,7 @@ column  Given
 column  Needs
 column  Gives
 row  tokenized  `tokenizedScala`, the default  the text alone  classified tokens
-row  typechecked  `typecheckedScala`  a compiler and a classpath  types and diagnostics, from the frontend
+row  typechecked  `typecheckedScala`  a compiler and a classpath  types and diagnostics, from the front end
 row  typechecked  `sessionScala`  a warm compiler session  the same, within the session
 row  compiled  `compiledScala`  a compiler and a classpath  the diagnostics only later phases produce
 ```

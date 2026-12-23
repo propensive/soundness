@@ -11,8 +11,8 @@ jiku 2 release
 
 @ 2 0 0 0576b0a4688ac86d13faa4d9c5c6b050
 + Reading a response body can fail partway through, before all its data has been delivered. In that
-+ case, `receive` raises a `Truncation.Error`. This can happen whatever type the body is read as,
-+ not only when it is read as a stream.
++ case, `receive` raises a `Truncation.Error`, or a `Connect.Error` under some [backends](#errors).
++ This can happen whatever type the body is read as, not only when it is read as a stream.
 +
 
 @ 3 0 0 0af9a47eaaaeae7609fdd10180a8a9ed

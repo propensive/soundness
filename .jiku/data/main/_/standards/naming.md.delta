@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 129cdc7ef5761b3d1956816df257eb28
++ implementation of `applyDynamicNamed`. While other factories may use parameters
+
+@ 0 1 0 023a01fe9e500a2615e0ce053b0eaf91
++ deliberate special case used in compiletime typeclass derivation and does not
+
+@ 0 1 0 1de0d61c85cac86c06d0732530bf1889
++ The prefix is a marker, not a license. It says a guarantee stops here, which is

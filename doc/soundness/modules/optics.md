@@ -98,7 +98,7 @@ column  Selects
 row  a field name, as in `_.opening`  that field
 row  `(Prim)`, or any ordinal  one element
 row  `(Each)`  every element
-row  `(key)`  the value at a key, in a `Map`
+row  `(key)`  the value at a key, in a `Map`, which needs `linearEdit`
 row  `(Filter[T](predicate))`  the elements matching a predicate
 ```
 

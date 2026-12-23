@@ -54,7 +54,30 @@ jiku 2 language
 +   entry .slice   elemen-elemen di antara dua indeks `Int`: primitif untuk `excerpt`
 +   entry .iterator   iterator stdlib atas list itu: primitif untuk `Traversable`
 
-@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
+!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
+!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
+!   entry .from   a sequence copied from any `IterableOnce`
+!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
+!       conversion for `.to(Sequence)`.
+!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
+!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
+!       The greppable bridge to a stdlib or Java API.
+@ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
++   entry .apply   `Sequence(a, b, c)`: urutan berisi argumen-argumennya, diberi brand `Populated` hingga dua belas
++   entry .empty   urutan kosong, bertipe: `Sequence.empty[Int]`
++   entry .from   urutan yang disalin dari `IterableOnce` apa pun
++       Jalan kembali dari stdlib, dan satu-satunya: `Sequence` tidak memiliki konversi
++       `factory` untuk `.to(Sequence)`.
++   entry .unapplySeq   `case Sequence(a, b)`: dukungan pola
++   entry .stdlib   `scala.collection.immutable.Vector` yang mendasarinya, tanpa penyalinan
++       Jembatan yang mudah di-grep ke API stdlib atau Java.
+
+!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
+!   entry .empty   the empty set, typed: `Set.empty[Int]`
+!   entry .from   a set built from any `IterableOnce`, duplicates discarded
+!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: set berisi argumen-argumennya, dengan duplikat dibuang
 +   entry .empty   set kosong, bertipe: `Set.empty[Int]`
 +   entry .from   set yang dibangun dari `IterableOnce` apa pun, dengan duplikat dibuang

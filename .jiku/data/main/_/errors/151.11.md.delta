@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1131340dab71bf911fa7915662378e1a
++ Raised at compiletime by Phalanx's `simd` macro when `earlier` or `later` is asked of

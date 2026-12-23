@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 0b841d7ce675c910154a8cb917bf106d
++ The types, from the everyday to the rare:
+
 @ 3 0 0 004a4c531b6bad200266a39c965a9be5
 + The literal expands to code which constructs the zone's rules. Nothing is read, and nothing is
 + parsed, when the program runs, and a program carries only the zones which it names.

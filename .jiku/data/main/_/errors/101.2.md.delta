@@ -1,0 +1,44 @@
+jiku 2 release
+
+@ 0 1 0 1946af5c71717ad912778cd23ce3471f
++ Raised when a socket connection cannot be made, or fails during use.
+
+@ 0 3 0 0bb23579748eb69d177a525b80d80f86
++ A `Socket.Error` covers a connection which could not be made, being unresolved, refused or
++ unsupported, and one which was made and then failed, during an accept, a transmission or a
++ close. The message is `the connection failed because $reason`.
+
+@ 0 1 0 03cf09fa3d73ba58143022f34096e12b
++ **Example.** `↯/s.101.2.1 the connection failed because a new connection could not be accepted`
+
+@ 0 1 0 027de7bd15442fe9058de1b6c0eae285
++ **Example.** `↯/s.101.2.2 the connection failed because data could not be transmitted to the connection`
+
+@ 0 1 0 08c4d40ab51d0bb41203d0142874bd30
++ **Example.** `↯/s.101.2.3 the connection failed because the connection could not be closed cleanly`
+
+@ 0 1 0 1aaefc590464954e047d8608f6f87bd4
++ **Example.** `↯/s.101.2.4 the connection failed because the TLS handshake with the peer failed`
+
+@ 0 1 0 033fce2734cba40710b536575f38ffd2
++ **Example.** `↯/s.101.2.5 the connection failed because no response arrived before the timeout`
+
+@ 2 0 0 1bb0a30de19d7abd1dfb4dbd117ebb5c
++ ### `↯/s.101.2.6` — `Connect`
+
+@ 2 0 0 04093822299f31d1082efa98ec4e6c8a
++ **Example.** `↯/s.101.2.6 the connection failed because the connection could not be established`
++
++ ### `↯/s.101.2.7` — `Refused`
++
++ **Example.** `↯/s.101.2.7 the connection failed because the peer refused the connection`
++
++ ### `↯/s.101.2.8` — `Dns`
++
++ **Example.** `↯/s.101.2.8 the connection failed because the host could not be resolved`
++
++ ### `↯/s.101.2.9` — `Unsupported`
++
++ **Example.** `↯/s.101.2.9 the connection failed because the kind of socket is not supported on this platform`
++
++

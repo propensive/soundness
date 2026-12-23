@@ -76,7 +76,17 @@ jiku 2 language
 +       Donde la función produce a su vez una promesa, el resultado es una
 +       promesa de aquello con lo que esta se resuelve, como en `#map`.
 
-@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
+!   entry #parse   the definitions in a source, as a map from type name to member prototypes
+!   entry #length   the foreign type an array's `length` is read as, or `Unset` if its arrays have none to read
+!       `"u32"` in WebIDL and `"number"` in TypeScript; `Unset` unless a dialect overrides it.
+!   entry #resolves   whether this dialect answers `resolve` per type, instead of parsing a file
+!       `false` by default. A dialect whose definitions live in compiled artefacts on the
+!       classpath — `Kotlin.Dialect`, reading `@Metadata` from classfiles — returns `true`, needs
+!       no `Interface` (there is no `Locus`), and records no `Locus` on the types it produces.
+!   entry #resolve   the members of one named type, for a self-resolving dialect; `Unset` if unknown
+!       `Unset` by default, and for a self-resolving dialect when the type is not on the compile
+!       classpath: _xenophile: the foreign type Play is not defined on the compile classpath_.
+@ 0 10 0 132b26036883e79d06f38ed9c1a202bb
 +   entry #parse   las definiciones de una fuente, como un mapa del nombre de tipo a los prototipos de sus miembros
 +   entry #length   el tipo foráneo con el que se lee el `length` de un array, o `Unset` si sus arrays no tienen ninguno que leer
 +       `"u32"` en WebIDL y `"number"` en TypeScript; `Unset` salvo que un dialecto lo redefina.
@@ -93,42 +103,7 @@ jiku 2 language
 +     sin él es el error de compilación _the type of what `call` yields is not known here_:
 +     se escribe `call[Text]()`, o `call[Unit]()` para una llamada hecha solo por su efecto.
 
-!   entry .apply   wraps a carrier value as a `Js`
-!   entry .as   the wrapped value at its carrier type: `js.as[String]`
-!       An extension on `Js`; an unchecked cast, so the carrier must be the one the codec names.
-!   entry .s8Encodable   `S8` crosses as a `Byte`
-!   entry .s8Decodable   an `S8` read from a `Byte`
-!   entry .s16Encodable   `S16` crosses as a `Short`
-!   entry .s16Decodable   an `S16` read from a `Short`
-!   entry .s32Encodable   `S32` crosses as an `Int`
-!   entry .s32Decodable   an `S32` read from an `Int`
-!   entry .u8Encodable   `U8` crosses as a `Byte`, by its bits
-!   entry .u8Decodable   a `U8` read from a `Byte`'s bits
-!   entry .u16Encodable   `U16` crosses as a `Short`, by its bits
-!   entry .u16Decodable   a `U16` read from a `Short`'s bits
-!   entry .u32Encodable   `U32` crosses as an `Int`, by its bits
-!   entry .u32Decodable   a `U32` read from an `Int`'s bits
-!   entry .intEncodable   `Int` crosses as itself
-!   entry .intDecodable   an `Int` read as itself
-!   entry .doubleEncodable   `Double` crosses as itself
-!   entry .doubleDecodable   a `Double` read as itself
-!   entry .boolEncodable   `Boolean` crosses as itself
-!   entry .boolDecodable   a `Boolean` read as itself
-!   entry .textEncodable   `Text` crosses as a `String`
-!   entry .textDecodable   a `Text` read from a `String`
-!   entry .unitDecodable   a `Unit` read from anything: the result of a call made for its effect
-!   entry .foreignEncodable   a `Foreign` crosses as the JavaScript value it holds
-!   entry .foreignDecodable   a `Foreign` read as the JavaScript value itself
-!   entry .optionalEncodable   an `Optional` crosses as its value, or as `null` where it is `Unset`
-!   entry .optionalDecodable   an `Optional` read from a value which may be `null` or `undefined`
-!   entry .listDecodable   a `List` read from a JavaScript array, element by element
-!       For any element type which is `Decodable in Js` itself, so a foreign array can be the
-!       type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
-!   entry .sequenceDecodable   a `Sequence` read from a JavaScript array, element by element
-!   entry .urlEncodable   an address crosses as its text
-!   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
-!   entry #value   the wrapped carrier value, untyped
-@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
+@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
 +   entry .apply   envuelve un valor portador como un `Js`
 +   entry .as   el valor envuelto en su tipo portador: `js.as[String]`
 +       Una extensión sobre `Js`; una conversión de tipo no comprobada, así que el portador debe ser el que nombra el códec.

@@ -1,5 +1,10 @@
 jiku 2 release
 
-% 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
+@ 0 1 0 1a0aa43eb5824804160db821cfcaf2d2
++     aliases are distinct at compiletime and free at runtime. `ThreadId`, `ThreadGroupId`,
 
-% 0 2 0 1961f3d7d8bebe6809b69117d74b9516
+@ 0 1 0 0ff9bebc90ca4eff182de863b15f9432
++         `Ref[kind]` is a `Long` at runtime and a distinct type per `Ref.Kind` at compiletime,
+
+@ 0 1 0 1a42dc11c03dd46d16651eaba40d507b
++         Parameterized over the enumeration's case types, since `Inspectable` is invariant: an

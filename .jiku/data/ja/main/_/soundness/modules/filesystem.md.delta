@@ -35,6 +35,9 @@ jiku 2 language
 + 存在しないファイルは、`hold` に与えたサイズで作成される。
 + ブロックの間はファイルに排他ロックがかかるので、同じファイルへの二つ目の `hold` は、このプログラムからであれ別のプログラムからであれ、`Busy` で拒否される。
 
-@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
+! `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
+! `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
+! name now leads to, and says whether there was one:
+@ 0 3 0 17a2364834c1c373115653cd30d7d48d
 + `observe` は、所有者が公開するものを読む `Observer` を与える。
 + その `map` は、保持しているバージョンの `Offheap` ビューを貸し出し、その `refresh` は、名前が今指しているバージョンへ移り、それがあったかどうかを返す。

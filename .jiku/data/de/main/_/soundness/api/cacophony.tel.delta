@@ -11,7 +11,15 @@ jiku 2 language
 +     beim Lesen in vorzeichenbehaftetes 16-Bit-PCM umgewandelt, sodass jedes `Audio` dieselbe
 +     interne Form hat.
 
-@ 0 8 0 0e26053de452d54a103f71558634c673
+!     Devices are `Audio.Feed`s (inputs, listed by `Audio.Feed.list`) and `Audio.Outlet`s (outputs, listed by
+!     `Audio.Outlet.list`), each a `Audio.Device` with a name, vendor, description and the
+!     `configurations` it offers. `Audio.Feed#record` and `Audio.Outlet#play` hold a device for as long
+!     as the program wants it, returning a `Recording` or a `Playback`; for a device held for
+!     exactly one block, a line is *opened* as a file is, with the `Pcm` form —
+!     `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` and `outlet.open[Pcm](Write)`
+!     — and released when the block ends, with playback gated on the `Write` grant so that
+!     the compiler, not the driver, refuses to play to a capture line.
+@ 0 8 0 195f7f68238ac4d106aa1c7c26d905e4
 +     Geräte sind `Audio.Feed`s (Eingänge, aufgelistet von `Audio.Feed.list`) und
 +     `Audio.Outlet`s (Ausgänge, aufgelistet von `Audio.Outlet.list`), jedes ein `Audio.Device`
 +     mit Name, Hersteller, Beschreibung und den `configurations`, die es anbietet.
@@ -104,7 +112,17 @@ jiku 2 language
 +         aus.
 +   entry .OutletOpenable   das `Openable`, das ein `Outlet` als `Pcm` öffnet und einen `PcmOutput` verleiht
 
-@ 0 10 0 1bb7ffecb2a8a5e60f00e592521a4189
+!         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Made by
+!         `.outletOpenable` from the `Tactic[Audio.Outlet.Error]` in scope. Opening itself touches
+!         no line: each `play` within the block opens one for its audio.
+!     entry #open   lends a `PcmOutput` with the flags' chunk size to the block
+!   entry .feedOpenable   the given which makes `feed.open[Pcm across layout](…)` available
+!       Needs a `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
+!       In implicit scope through the companion.
+!   entry .outletOpenable   the given which makes `outlet.open[Pcm](…)` available
+!       Needs a `Tactic[Audio.Outlet.Error]`, which it captures. In implicit scope through the
+!       companion.
+@ 0 10 0 0b9846002596264a0c9db4fe6da361ef
 +         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Von
 +         `.outletOpenable` aus der `Tactic[Audio.Outlet.Error]` im Geltungsbereich erzeugt. Das
 +         Öffnen selbst berührt keine Leitung: Jedes `play` innerhalb des Blocks öffnet eine für

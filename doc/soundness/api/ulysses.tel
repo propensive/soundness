@@ -140,8 +140,8 @@ entry .BloomFilter   a probabilistic set: a `false` from `hits` is definitive, a
       and `(10_000, 0.01)` seven positions. A size of zero or a rate of `1.0` still gives a
       working filter, and a rate of zero is sized for the smallest rate a `Double` resolves.
 
-      The algorithm is the second, optional type-parameter list, inferred from the `Hash` given
-      in scope when omitted. It needs a `Hash in algorithm` and an erased
+      The algorithm is the second, optional type-parameter list, and is `Discernible` when
+      omitted. One which is named needs a `Hash in algorithm` and an erased
       `Permit[HashWeakness[algorithm]]`: BLAKE3 and SHA-2 need no permit, while `Murmur3` (about
       a fifth of BLAKE3's cost, and enough, since a Bloom filter has no adversary) and the
       checksums need `cryptoPermits.permitNonCryptographicHashes`.

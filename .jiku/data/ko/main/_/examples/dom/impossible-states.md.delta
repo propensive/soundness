@@ -1,6 +1,10 @@
 jiku 2 language
 
-@ 0 4 0 0b55d20df7dc56a20aca873c55520ac4
+! A script for a page is written by navigating `document` as though the DOM's interfaces were
+! Scala types. They are checked against the browser's own definitions, so a misspelt method is a
+! compile error and not `undefined is not a function` in somebody's browser. An element which
+! may not be found has no members until the script says what is done without it.
+@ 0 4 0 122467dd6d3ebcbe084634af9fa49c75
 + 페이지의 스크립트는 DOM의 인터페이스가 마치 Scala 타입인 것처럼 `document`를 탐색하여 작성합니다.
 + 이는 브라우저 자체의 정의에 맞춰 검사되므로, 철자가 틀린 메서드는 누군가의 브라우저에서 나는
 + `undefined is not a function`이 아니라 컴파일 오류가 됩니다. 찾지 못할 수도 있는 요소는,

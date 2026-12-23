@@ -8,7 +8,21 @@ jiku 2 language
 +         (`.streamable`), quindi il suo corpo si legge con i soliti verbi — `part.read[Data]`,
 +         `part.read[Text]` con un `Charset` nell'ambito, oppure `part.body()` per lo stream stesso.
 
-@ 0 14 0 05db1547903b180d1925b70d48e80fb8
+!     entry .streamable   `Part is Streamable by Data over Credit`: a part's body, for `read[Data]` and the other stream verbs
+!         In implicit scope. It needs a `Tactic[Truncation.Error]`, which the instance retains,
+!         for a body whose input ends before the closing boundary.
+!     entry #disposition   `Inline`, `Attachment` or `FormData`, or `Unset` if the part had no `Content-Disposition`
+!     entry #headers   every header of the part, by name as written
+!         Header names are matched exactly as they appear in the body, `Content-Type` and not
+!         `content-type`.
+!     entry #name   the field name from the `Content-Disposition` header, or `Unset`
+!     entry #filename   the filename from the `Content-Disposition` header, or `Unset`
+!         Present for a file field of a form; absent for a text field.
+!     entry #body   the part's bytes, lent from the input: `body()` is the stream
+!         A `Stream.Source[Data]`: `body()` gives the `Stream[Data] over Credit` from wherever the
+!         previous read stopped, and needs a `Tactic[Truncation.Error]`. It reads as empty once
+!         the next part has been forced.
+@ 0 14 0 191f0e4092b2f56d14c1737c8b517221
 +     entry .streamable   `Part is Streamable by Data over Credit`: il corpo di una parte, per `read[Data]` e gli altri verbi di stream
 +         Nell'ambito implicito. Richiede una `Tactic[Truncation.Error]`, che l'istanza trattiene,
 +         per un corpo il cui input termina prima del confine di chiusura.

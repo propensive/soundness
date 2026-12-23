@@ -1,0 +1,65 @@
+jiku 2 release
+
+@ 0 1 0 134f02a7d573edda18a06fb1df5fe130
++ entry-point requirements each artifact imposes, and a toolchain, a setting or a compilation at fault.
+
+@ 0 1 0 159524a3acf20d710a4a9f70c9609f7e
++ **Example.** `↯/s.137.1.1 linking failed because the linker terminated abnormally`
+
+@ 0 1 0 1bbc6b2e98308cfd01e7943160e6ded7
++ **Example.** `↯/s.137.1.3 linking failed because the artifact requires exactly one entry point`
+
+@ 0 1 0 1c26720ea055761d1d01ef536df6d345
++ **Example.** `↯/s.137.1.4 linking failed because an executable JAR permits at most one entry point`
+
+@ 2 0 0 0596afdedf466079067b36c095cbe713
++ ### `↯/s.137.1.5` — `NoPath`
++
++ **Example.** `↯/s.137.1.5 linking failed because the toolchain has no path from <source> to <target>`
++
++ ### `↯/s.137.1.6` — `AmbiguousPath`
++
++ **Example.** `↯/s.137.1.6 linking failed because the toolchain has several shortest paths from <source> to <target>, so an intermediate format must be produced explicitly`
++
++ ### `↯/s.137.1.7` — `InapplicableSetting`
++
++ **Example.** `↯/s.137.1.7 linking failed because a setting applies to no format produced on the path`
++
++ ### `↯/s.137.1.8` — `DuplicateEdge`
++
++ **Example.** `↯/s.137.1.8 linking failed because the toolchain declares more than one edge from <source> to <target>`
++
++ ### `↯/s.137.1.9` — `CyclicToolchain`
++
++ **Example.** `↯/s.137.1.9 linking failed because the toolchain's edges form a cycle`
++
++ ### `↯/s.137.1.10` — `UnexpectedInput`
++
++ **Example.** `↯/s.137.1.10 linking failed because the tool producing <format> cannot consume the content it was given`
++
+
+@ 0 1 0 043d96055a8886890cedf7fc30ac5ec8
++ **Example.** `↯/s.137.1.11 linking failed because compilation failed with 2 errors`
+
+@ 2 0 0 0221b9a9c4ec7da802fc63522af9598d
++ ### `↯/s.137.1.12` — `MissingSetting`
+
+@ 2 0 0 04093822299f31d1082efa98ec4e6c8a
++ **Example.** `↯/s.137.1.12 linking failed because the setting <name> is required but unspecified`
++
++ ### `↯/s.137.1.13` — `Packaging`
++
++ **Example.** `↯/s.137.1.13 linking failed because packaging failed: <detail>`
++
++ ### `↯/s.137.1.14` — `CompilerCrash`
++
++ **Example.** `↯/s.137.1.14 linking failed because the compiler crashed`
++
++ ### `↯/s.137.1.15` — `CompilerUnusable`
++
++ **Example.** `↯/s.137.1.15 linking failed because the compiler could not be run: <detail>`
++
++
+
+@ 0 1 0 0b71e6280b1370aa1e108b1a528a55e4
++ > This error previously used the code `↯/s.137.3`, which collided with `Compiler.Error`.

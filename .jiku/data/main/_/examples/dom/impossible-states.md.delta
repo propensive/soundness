@@ -1,9 +1,4 @@
 jiku 2 release
 
-% 0 2 0 11260b5285fb10ff0b179d4b8b39bcbc
-
-% 0 2 0 040a5aff95d017dd046f1e5e22afcd53
-
-% 0 1 0 180289df68d288e2113d71fb700d7cdb
-
-% 0 1 0 076467a3619dff260f29331cc8368502
+@ 0 1 0 12e8635caec82cc3165a7b6638700910
++ Scala types. They are checked against the browser's own definitions, so a misspelled method is a

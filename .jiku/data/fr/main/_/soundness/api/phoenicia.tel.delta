@@ -103,7 +103,26 @@ jiku 2 language
 +   entry .inspectable   inspecte un style sous la forme `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
 +   entry .Feature   une fonctionnalité de mise en page OpenType désignée par son tag de quatre caractères, qui est aussi son type
 
-@ 0 19 0 1bc491411a6afd23171bea8237c77e09
+!       A sealed trait used only as a type: `Weights = Face.Runtime` says the weight was computed
+!       rather than chosen by name, so the compile-time check leaves it to the runtime check.
+!   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: a face with its whole request in its type
+!       The refinement `Face { type Topic = family; type Weights = weights; type Slanting =
+!       slanting; type Enabled = enabled }`, which every fluent method returns.
+!   entry .apply   a face from runtime values: `Face(typeface, weight, slant, stretch, variations, features)`
+!       Every parameter after the typeface has a default — regular, upright, normal, none,
+!       none — and the result is `Face.Shape[family, Runtime, Runtime, Runtime]`, so a font made
+!       from it is checked at runtime only.
+!   entry .showable   shows a face as its typeface, weight and slant: `Inter 700 italic`
+!       The slant is omitted when upright: `Inter 400`.
+!   entry .inspectable   inspects a face as `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
+!   entry .Feature   an OpenType layout feature by its four-character tag, which is also its type
+!     detail
+!         `Face.Feature.OldstyleNumerals` is a `Feature of "onum"`: the tag is the feature's
+!         `Topic`, so a face which enables it records `"onum"` in its `Enabled` type. The common
+!         registered features have names; stylistic sets and character variants are numbered
+!         (`.stylisticSet(3)` is `ss03`); and `Face.Feature(t"…")` admits any other tag, known
+!         only at runtime as a `Feature of Runtime`.
+@ 0 19 0 090dcafeb2f331040f65dc9365754fd2
 +     detail
 +         `Face.Feature.OldstyleNumerals` est une `Feature of "onum"` : le tag est le `Topic`
 +         de la fonctionnalité ; ainsi un style qui l'active enregistre `"onum"` dans son type
@@ -112,7 +131,63 @@ jiku 2 language
 +         `ss03`) ; et `Face.Feature(t"…")` admet tout autre tag, connu seulement à
 +         l'exécution comme `Feature of Runtime`.
 
-@ 0 56 0 00de4e2a71ddb4890c2d7f03391ca630
+!       entry #feature   the feature
+!       entry #value   the value: 0 off, 1 on, or an alternate's number
+!     entry .showable   shows a feature as its tag
+!     entry .inspectable   inspects a feature as `Face.Feature("onum")`
+!     entry #tag   the four-character tag
+!     entry #enabled   the setting which turns the feature on, value 1
+!     entry #disabled   the setting which turns the feature off, value 0
+!     entry #set   the setting with a chosen value, for features which select among alternates
+!   entry #typeface   the typeface the face is of
+!   entry #weight   the weight, on the 1–1000 scale
+!   entry #slant   upright, italic, or oblique at an angle
+!   entry #stretch   the width as a percentage of normal
+!   entry #variations   positions on further axes of a variable font
+!   entry #features   the layout feature settings, in the order they were added
+!   entry #Topic   the family name as a literal type
+!   entry #Weights   the requested weight as a literal type (`700`), or `Face.Runtime`
+!   entry #Slanting   the requested slant as `"upright"` or `"italic"`, or `Face.Runtime`
+!   entry #Enabled   the tags of the enabled features as a union type, `Nothing` for none, or with `Face.Runtime`
+!   entry #weighing   the face at any weight, decided at runtime
+!       `Weights` becomes `Face.Runtime`, so the weight is checked only when the font is made.
+!       The named weights (`#bold`, `#light`, …) record their literal instead.
+!   entry #thin   the face at weight 100
+!   entry #light   the face at weight 300
+!   entry #regular   the face at weight 400
+!   entry #medium   the face at weight 500
+!   entry #semibold   the face at weight 600
+!   entry #bold   the face at weight 700
+!   entry #black   the face at weight 900
+!   entry #slanted   the face at any slant, decided at runtime
+!       `Slanting` becomes `Face.Runtime`. `#italic`, `#upright` and `#oblique` record the slant
+!       instead.
+!   entry #italic   the italic face; `Slanting` becomes `"italic"`
+!   entry #upright   the upright face; `Slanting` becomes `"upright"`
+!   entry #oblique   the face slanted at an angle in degrees, leaning right when positive
+!       An oblique is a slanted upright rather than a separately drawn italic, but it is
+!       recorded as `"italic"` for the coverage check, since a provision which offers an italic
+!       face is what sets it.
+!   entry #stretched   the face at any stretch
+!       The stretch is not recorded in the type, so it is checked only when the font is made.
+!   entry #condensed   the face at 75% of normal width
+!   entry #expanded   the face at 125% of normal width
+!   entry #varying   the face with a position on a further axis of a variable font
+!       `varying(Face.Variation.Axis.OpticalSize, 24.0)` adds a `Face.Variation`. The registered weight,
+!       width, italic and slant axes are set through the weight, stretch and slant instead, so a
+!       static and a variable font are asked for alike; `varying` is for optical size and a
+!       font's own axes. An axis the font lacks, or a value outside its range, is refused when
+!       the font is made.
+!   entry #featuring   the face with a feature setting made at runtime
+!       Adds a `Face.Feature.Setting`. The setting may enable anything, so `Enabled` gains
+!       `Face.Runtime`, and the compile-time check skips what it cannot see.
+!   entry #enabling   the face with a feature enabled, its tag recorded in the type
+!       `enabling(Face.Feature.OldstyleNumerals)` adds `"onum"` to `Enabled`, so a provision
+!       whose file lacks the feature refuses the font as the code compiles.
+!   entry #disabling   the face with a feature disabled
+!       Disabling a feature the font lacks changes nothing, so it adds no requirement and the
+!       type is unchanged.
+@ 0 56 0 064fcfa314ac2f6f14591edadeea32c8
 +       entry #feature   la fonctionnalité
 +       entry #value   la valeur : 0 désactivée, 1 activée, ou le numéro d'une variante
 +     entry .showable   affiche une fonctionnalité comme son tag
@@ -265,7 +340,37 @@ jiku 2 language
 
 % 0 1 0 10c25b5aeada6fa11a6046d2f36b2f18
 
-@ 0 30 0 1ff29539b12bcba117946e75b2ac21dd
+!       entry #weights   the span of weights
+!       entry #upright   whether an upright face is offered
+!       entry #italic   whether an italic face is offered
+!       entry #stretches   the span of widths
+!       entry #axes   the further variation axes, each with its range
+!       entry #features   the features implemented, or `Unset` if unknown
+!       entry #sets   whether the entry's weight, slant and stretch admit a face
+!       entry #complaint   the first variation or feature setting the entry cannot give, or `Unset`
+!           `complaint(name, variations, settings)` checks each variation's axis and value against
+!           `axes` (`UnknownAxis`, `AxisOutOfRange`) and each setting's feature against `features`
+!           (`MissingFeature`), naming the typeface in the reason. Unknown features admit anything.
+!     entry .apply   a declared coverage, for a source whose file is not to hand
+!         `Font.Coverage(weights, upright, italic, stretches, axes)`, each with a default — regular,
+!         upright only, normal width, no axes — making one `Entry` with unknown features. For a
+!         URL or an installed font, whose faces are what the declaration says and nothing more.
+!     entry .of   a font file's coverage, read from its tables
+!         From a variable font's `fvar`: the `wght` axis as the weight span, `wdth` as the width
+!         span, an `ital` or `slnt` axis as offering both postures, and every axis as a
+!         `Face.Variation.Range`. From a static font: the `OS/2` weight and width classes as single
+!         weights and widths. The italic bits of `OS/2` and a nonzero `post` italic angle make the entry
+!         italic. The features are `Sfnt#features`. A file whose tables cannot be read has
+!         `Unknown` coverage, which admits everything, rather than refusing faces it may well
+!         have.
+!     entry .combine   the union of several coverages; any `Unknown` makes the whole `Unknown`
+!     entry #complaint   why a face cannot be set from this coverage, or `Unset` if it can
+!         Two overloads. `complaint(face)` checks a whole face. `complaint(name, weight, slant,
+!         stretch, variations, features)` checks only what is given: a part passed as `Unset` is
+!         not checked, which is the form the compile-time check uses when a face's weight or slant
+!         is decided at runtime. `Unknown` coverage never complains.
+!   entry .apply   `Font(face)`: pairs a face with the provision in scope, in the medium the expected type names
+@ 0 30 0 06e5498561e8c15a137be135552aa547
 +       entry #weights   l'intervalle des graisses
 +       entry #upright   si un style droit est offert
 +       entry #italic   si un style italique est offert
@@ -312,7 +417,32 @@ jiku 2 language
 +       Cataclysm est `Font.of[Web](face)`.
 +   entry .Of   l'auxiliaire que renvoie `.of`, dont l'`apply` prend le style
 
-@ 0 25 0 0aeed17930558769094e1159f1e202f7
+!       An inline method whose medium is inferred from the expected type: `Font in Web`, or
+!       `Optional[Font in Web]`, since `Form` is a type member and the expected type pins it.
+!       Needs a `Typeface of family is Typesettable in (? >: medium)` and a `Tactic[Font.Error]`.
+!       Where the provision carries a `Locus` the face's recorded request is checked at compile
+!       time; the runtime check then runs regardless. Where there is no expected type, use `.of`.
+!   entry .of   `Font.of[Web](face)`: the same pairing with the medium named
+!       Returns an `.Of[medium]` whose `apply` takes the face, so that only the medium need be
+!       written and the family is inferred from the face. Cataclysm's `Web.font(face)` is
+!       `Font.of[Web](face)`.
+!   entry .Of   the helper `.of` returns, whose `apply` takes the face
+!     detail
+!         `Font.of[medium]` is an `Of[medium]`; `Font.of[medium](face)` is its `apply`. The two
+!         clauses are separate so the medium can be named without the family.
+!     entry #apply   pairs a face with the provision in scope for its typeface, in the named medium
+!   entry .paired   the runtime pairing the inline forms expand to: the coverage check, then the font
+!       `Font.paired[family, medium](face)` checks `provision.coverage.complaint(face)`, raises
+!       `Font.Error` with the reason if there is one, and otherwise makes the `Font in medium`.
+!       The inline `.apply` and `.of` add the compile-time check in front of it; code which
+!       needs no static check, or has a face whose request is not in its type, may call this
+!       directly.
+!   entry .showable   shows a font as its face: `Inter 700 italic`
+!   entry .inspectable   inspects a font as `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
+!   entry #face   the face
+!   entry #provision   the provision which makes the typeface available in the medium
+!   entry #typeface   the face's typeface
+@ 0 25 0 1f71c545d70016500d4392a45ed0a301
 +     detail
 +         `Font.of[medium]` est un `Of[medium]` ; `Font.of[medium](face)` est son `apply`. Les
 +         deux clauses sont séparées afin que le support puisse être nommé sans la famille.

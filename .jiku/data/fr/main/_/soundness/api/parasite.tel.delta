@@ -27,7 +27,14 @@ jiku 2 language
 +         `worker.bind(f)` équivaut à `async(f(worker.join()).join())`, le bind monadique sur les
 +         tâches.
 
-@ 0 7 0 184ebda10e8758c0134d9e238a05624d
+!   detail
+!       Every way a strand can *suspend* is routed through its supervisor, so a supervisor is the
+!       whole platform seam: a backend for a different execution model — an event loop over
+!       WASI waitable sets, say — is a `Supervisor` implementation selected by a `Threading`
+!       given, and nothing else in parasite touches the platform. The implementations provided
+!       are `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
+!       and `Supervisor.Javascript`, each the value a `threads` given hands out.
+@ 0 7 0 1f352aa19e0d4159120715bf31f8e47a
 +   detail
 +       Toutes les façons dont un brin peut se *suspendre* passent par son superviseur ; un
 +       superviseur constitue donc à lui seul toute la jonction avec la plateforme : un backend pour
@@ -55,7 +62,7 @@ jiku 2 language
 +         Scala Native, c'est aussi par lui que `Supervisor.Virtual` et `Supervisor.Adaptive` créent
 +         leurs threads.
 
-@ 8 7 0 19757ebb2009eeea1a871656693eb859
+@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling
 +     info
 +         un superviseur qui confie les tâches à des threads porteurs inactifs au lieu d'en démarrer
@@ -69,7 +76,7 @@ jiku 2 language
 +         lancement suivi d'une jonction dans une boucle — cesse d'être dominée par la création de
 +         threads.
 
-@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
 +         Le pool n'est jamais affamé : une tâche qui bloque, par `park` ou de toute autre façon (E/S
 +         du JDK, `Thread.sleep`, un bloc `synchronized`), garde son porteur et le `fork` suivant en
 +         démarre un autre, si bien que le pire cas est exactement un thread par tâche, sans taille
@@ -77,7 +84,7 @@ jiku 2 language
 +         porteurs inactifs au-delà de `idleLimit` (256 par défaut) se retirent, ce qui borne la
 +         mémoire du pool après un pic.
 
-@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
 +         L'annulation est une poignée de main : chaque entrée de tâche exécute une petite machine à
 +         états, si bien qu'une interruption visant une tâche est transmise pendant qu'elle est montée
 +         ou différée jusqu'à son montage, et ne fuit jamais vers la tâche qui s'exécute ensuite sur
@@ -89,7 +96,7 @@ jiku 2 language
 +         plutôt que de celui du thread. Le `Thread.currentThread` d'une tâche est stable pendant
 +         toute sa durée.
 
-@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Les sous-classes fournissent `spawn` (la façon dont un thread porteur est démarré) et
 +         peuvent redéfinir `idleLimit` ; `Supervisor.Pooled` est l'instance pour chaque plateforme.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -102,7 +109,7 @@ jiku 2 language
 +     entry #strand   le brin du porteur appelant si l'appelant est un porteur, sinon celui du thread courant
 +     entry #park   tourne brièvement puis met en attente le porteur appelant, en respectant un permis laissé par un unpark antérieur
 
-@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
 +   entry .Javascript
 +     info
 +         le modèle monothread et immédiat pour la boucle d'événements de JavaScript

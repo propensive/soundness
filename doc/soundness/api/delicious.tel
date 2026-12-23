@@ -48,7 +48,7 @@ detail
     error type — was replaced by a `Placeholder` before pickling, and is substituted back
     into the rendering by the name the compiler printed for it, so a diagnostic never
     becomes a crash: a payload which cannot be unpickled falls back to the compiler's own
-    text. The library is split into three source sets:
+    text. The library is split into four source sets:
 
     - `delicious.core` — `Markup`, `SemanticMessage`, `Placeholder`, `Placeholder.Kind` and
       `Rendition`: pure parsing, depending on nothing but text, and available on every

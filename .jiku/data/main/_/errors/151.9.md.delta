@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0615a01b7eb9614c0a9a3f10b40ceb69
++ Raised at compiletime by Phalanx's `simd` macro when a loop makes a `total` of lanes of

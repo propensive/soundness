@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 105993332bf5168f04e7fa55b64adba1
++     `alphabets` and `performanceTuning` packages merge with the umbrella's own.
+
+@ 0 1 0 0570ac78bd1a71cc00454badd2a1cb91
++   entry .apply        `Alphabet("…", padding)`: an alphabet from a string literal, its size and characters checked at compiletime
+
+@ 0 2 0 0565b8a3819001511cd9fec33ce3eb53
++       Writes upper case, and reads either case.
+
+@ 0 2 0 0da66745d6d7629909bc9eee7f7d1e85
++       Writes lower case, and reads either case.
+
+@ 0 1 0 1c60dba8189b5c1f0f0614cc0a8e0c8e
++   entry .base64Uuencoding             the uuencoding characters, a backtick then `!` to `_`, unpadded

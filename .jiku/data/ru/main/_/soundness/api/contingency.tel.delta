@@ -1,13 +1,24 @@
 jiku 2 language
 
-@ 0 5 0 0e8d0048e9cd190e0a0fa63f3e8cebb9
+!     The library is one source set, `contingency.core`, built on `fulminate` (for `Error`,
+!     `Message` and `Diagnostics`) and `vacuous` (for `Optional`), and it compiles for the JVM,
+!     Scala.js and Scala Native alike. Everything but `raising` and `Tactic.Fatal` is exported to
+!     the `soundness` umbrella, and `strategies` merges with the umbrella's own package of that
+!     name.
+@ 0 5 0 1de0b3da2d0c4567015b739e410bd99d
 +     Библиотека — это один набор исходников, `contingency.core`, построенный на `fulminate`
 +     (для `Error`, `Message` и `Diagnostics`) и `vacuous` (для `Optional`), и она
 +     компилируется одинаково для JVM, Scala.js и Scala Native. Всё, кроме `raising` и
 +     `Tactic.Fatal`, экспортируется в зонтичный модуль `soundness`, а `strategies` сливается
 +     с одноимённым собственным пакетом зонтичного модуля.
 
-@ 0 6 0 1f2bb69661e0a8fe0936b39957c087f7
+!       A `Tactic[error]` is an `Emit[error]` which can additionally `abort`: a value-replacing
+!       abnormal exit. `success raises error` is `Tactic[error]^ ?=> success`, so every fallible
+!       method takes a tactic as a contextual parameter, `raise` calls its `record` and `abort`
+!       calls its `abort`. What each does is the tactic's choice: a `Tactic.Throw` throws, an
+!       `Tactic.Optional` breaks out of `safely` with `Unset`, an `AccrueTactic` folds the error
+!       into an accumulation and carries on.
+@ 0 6 0 09d6b388b29bc84e1a95d31cb8e37285
 +       `Tactic[error]` — это `Emit[error]`, который может дополнительно выполнить `abort`:
 +       нештатный выход с заменой значения. `success raises error` — это
 +       `Tactic[error]^ ?=> success`, поэтому каждый метод, способный завершиться неудачей,
@@ -227,47 +238,55 @@ jiku 2 language
 
 % 113 1 0 1eca071211476b441813cf88186c826b
 
-@ 114 4 0 1299a5c75bedd09a11c9bbeaee68f158
+!     entry #diagnostics   `Diagnostics.omit`, as a given: a compile-time error needs no stack trace
+!     entry #record   halts the compilation with the error's message
+!     entry #abort   halts the compilation with the error's message
+!     entry #certify   a no-op
+@ 0 4 0 14f570d333038a351ade58252a0e1f95
 +     entry #diagnostics   `Diagnostics.omit` как given-экземпляр: ошибке времени компиляции трассировка стека не нужна
 +     entry #record   останавливает компиляцию с сообщением ошибки
 +     entry #abort   останавливает компиляцию с сообщением ошибки
 +     entry #certify   ничего не делает
 
-@ 119 1 0 0245bb83b1482d0c01aee62d013ccbb4
+@ 0 1 0 0d34612157b843df08cb77509d69f1f5
 +   entry .Unchecked   тактика, которая выбрасывает ошибку, классифицированную как `Unchecked`
 
-% 120 1 0 0998376e428d5d291117c2fc08424878
+% 1 1 0 107172ac80cc1fbc15196f95f0b4b126
 
-@ 121 4 0 16759c269c94ec6d13cb992b20bcf64c
+@ 0 4 0 14c5dea7a7239a4a067bb35d632648e4
 +         `Tactic[error]`, у которой `record` и `abort` выбрасывают исключение, построенная с
 +         `errorDiagnostics.stackTracesDiagnostics`. Свидетельство `error is Unchecked`
 +         проверяется в месте призыва через `strategies.uncheckedErrors`, который предоставляет
 +         чистый экземпляр `.ambient`, а не хранится в тактике.
 
-% 125 1 0 0749ce47c158cdff1b3ba06865c0ec8f
+% 0 1 0 139f061b30864a8c11e5dec6e17c3707
 
-@ 126 5 0 05595d21608af1fb0c6574529273d1d7
+@ 0 5 0 003befbc0f5c80a60df59aea0f6e6ee9
 +     entry .ambient   чистая `Tactic.Unchecked[Hazard]^{}`, стоящая за `strategies.uncheckedErrors`
 +     entry #diagnostics   трассировки стека захватываются, как given-экземпляр
 +     entry #record   выбрасывает ошибку
 +     entry #abort   выбрасывает ошибку
 +     entry #certify   ничего не делает
 
-@ 132 1 0 0fbf4a1fbb13f6da16b92fd4da5b33a9
+@ 0 1 0 0ae8f0235096ff930016c5faef922e4f
 +   entry .Fatal   тактика, которая завершает процесс со статусом `Exit` ошибки
 
-% 133 1 0 044a9dfd480f5bb10ef29df259459973
+% 1 1 0 154879d9bf473e8405fe4878a27d774f
 
-@ 134 4 0 1dc0e7e363f4dea30b9150776ef6131b
+!         A `Tactic[exception]` for an error type with an `is Fatal` given: `record` and `abort`
+!         both ask the `Fatal` instance for the error's `Exit` status and `terminate()` the
+!         process with it. `strategies.fatalErrors` provides the pure instance. Not exported to
+!         the `soundness` umbrella: it is reached through the strategy, not named directly.
+@ 0 4 0 0287acf2ba52247510c40074fea74f7a
 +         `Tactic[exception]` для типа ошибки с given-экземпляром `is Fatal`: `record` и `abort`
 +         оба запрашивают у экземпляра `Fatal` статус `Exit` ошибки и завершают процесс с ним
 +         через `terminate()`. `strategies.fatalErrors` предоставляет чистый экземпляр. Не
 +         экспортируется в зонтичный модуль `soundness`: к ней обращаются через стратегию, а не
 +         по имени напрямую.
 
-% 138 1 0 0e283b7f49a3de3a1c98d31653e875f5
+% 0 1 0 091716c8d3ea8fa404a0b22558327cee
 
-@ 139 4 0 09b8e31ea3e735411e59f3d51286658f
+@ 0 4 0 1d6212fbf19f8cef07036730083f15e9
 +     entry #diagnostics   трассировки стека захватываются, как given-экземпляр
 +     entry #record   завершает процесс со статусом ошибки
 +     entry #abort   завершает процесс со статусом ошибки
@@ -324,7 +343,14 @@ jiku 2 language
 +       Это позволяет порождать ошибки типа, которые не стоит обрабатывать (неудачу,
 +       невозможную на практике), без обработчика в каждом месте, но при этом объявлять их.
 
-@ 0 7 0 1d766c6982a9566a1b84ff14609a17fc
+! entry .safely   runs a block and makes its failure absent: the value, or `Unset`
+!     `safely(block)` evaluates the block with an `Tactic.Optional` in scope and returns
+!     `Optional[success]`: the block's value, or `Unset` on the first error recorded or aborted.
+!     The error itself is discarded, so it is built with `Diagnostics.omit` — no stack trace is
+!     captured — and `safely` needs no `Diagnostics` of its own. An exception thrown by the
+!     block (the block also receives a `CanThrow[Exception]`) is likewise caught and becomes
+!     `Unset`.
+@ 0 7 0 112d8da56a5f5f581f4aab056160e93f
 + entry .safely   выполняет блок и делает его неудачу отсутствием: значение или `Unset`
 +     `safely(block)` вычисляет блок с `Tactic.Optional` в области видимости и возвращает
 +     `Optional[success]`: значение блока или `Unset` при первой записанной ошибке или
@@ -350,7 +376,15 @@ jiku 2 language
 +     области видимости, поэтому выброс остаётся проверяемым под `saferExceptions`. Это
 +     блочная форма `strategies.throwSafely`.
 
-@ 0 8 0 10b2c07e9ac220dd1bb4a47cc20bb14c
+! entry .capture   runs a block which is expected to fail, and returns the error it raised
+!     `capture[error](block)` evaluates the block with an `Tactic.Either` and returns the
+!     `error` it recorded or aborted with. A block which succeeds is itself a failure — the
+!     test was checking the wrong thing — and aborts with `Expectation.Error` carrying the value
+!     produced: through the `Tactic[Expectation.Error[success]]` in scope, if there is one, and
+!     otherwise by throwing it. Nothing need be imported for `capture` itself: with no
+!     `Diagnostics` in scope its errors have no stack trace. An exception of the captured type
+!     thrown rather than raised is captured too; any other exception propagates.
+@ 0 8 0 19e048e29a7fd68d058ad3dbd346cd52
 + entry .capture   выполняет блок, который должен завершиться неудачей, и возвращает порождённую им ошибку
 +     `capture[error](block)` вычисляет блок с `Tactic.Either` и возвращает `error`, которую
 +     блок записал или с которой прервался. Блок, завершившийся успешно, сам по себе является
@@ -361,14 +395,23 @@ jiku 2 language
 +     захватываемого типа, выброшенное, а не порождённое как ошибка, тоже захватывается; любое
 +     другое исключение распространяется дальше.
 
-@ 0 5 0 127d8fbd7538d0731b86927ce9fd13fa
+! entry .attempt   runs a block and returns an `Attempt`: its value, or the error it failed with
+!     `attempt[error](block)` evaluates the block with an `Tactic.Attempt` and returns
+!     `Attempt.Success(value)` or `Attempt.Failure(error)` on the first error recorded or
+!     aborted, for code which must branch on both outcomes. It needs a `Diagnostics` in scope,
+!     since the error is kept.
+@ 0 5 0 11bea66880a4b33e001d3011ada41c99
 + entry .attempt   выполняет блок и возвращает `Attempt`: его значение или ошибку, с которой он завершился неудачей
 +     `attempt[error](block)` вычисляет блок с `Tactic.Attempt` и возвращает
 +     `Attempt.Success(value)` или `Attempt.Failure(error)` при первой записанной ошибке или
 +     прерывании — для кода, которому нужно ветвиться по обоим исходам. Ему нужны
 +     `Diagnostics` в области видимости, поскольку ошибка сохраняется.
 
-@ 0 4 0 117244f9b12ac0aa1f5be6eb32d8ddbf
+! entry .amalgamate   runs a block and returns its value or its error, as a union
+!     `amalgamate[error](block)` evaluates the block with an `Tactic.Amalgamate` and returns
+!     `success | error`: the value, or the first error recorded or aborted. A match on the result
+!     separates them, with no wrapper. Needs a `Diagnostics`.
+@ 0 4 0 1f6fb4d34054b6680d81ddb1a8a41aab
 + entry .amalgamate   выполняет блок и возвращает его значение или его ошибку в виде объединения
 +     `amalgamate[error](block)` вычисляет блок с `Tactic.Amalgamate` и возвращает
 +     `success | error`: значение или первую записанную ошибку либо ошибку прерывания.

@@ -1,6 +1,81 @@
 jiku 2 language
 
-@ 0 75 0 081c9a49550a9519018c1498d83bd6eb
+!           A conflict is not an error: `merge`, `cherryPick`, `revert`, `rebase` and the stash
+!           applications return a `Stopped(operation)` outcome naming the paths in conflict; once
+!           they are resolved and added, `continue()` finishes the operation.
+!       entry .status   the state of every changed path, as a `Stale[List[Git.PathStatus[worktree.Plane]]]`
+!           Untracked files are included unless `untracked = false`; ignored ones only with
+!           `ignored = true`.
+!       entry .diff   the working files against the index, as a `Stale[List[Delta]]`
+!       entry .diffStaged   the index against HEAD, as a `Stale[List[Delta]]`
+!       entry .diffAgainst   the working files against a revision, as a `Stale[List[Delta]]`
+!       entry .diffBetween   the trees of two commits against each other, as a plain `List[Delta]`
+!           Keyed by hashes, so not `Stale`.
+!       entry .tracked   every path the index tracks, on the handle's plane, as a `Stale` list
+!       entry .conflicts   every path in conflict, on the handle's plane, as a `Stale` list
+!       entry .currentBranch   the branch checked out, or `Unset` when HEAD is detached, as a `Stale`
+!       entry .stashes   the stash's entries, newest first, as a `Stale[List[Git.Stash.Entry]]`
+!       entry .add   stages paths
+!           Takes any number of `Path on worktree.Plane`, formed as `worktree / "name"`.
+!       entry .addAll   stages every change, as `git add --all`
+!       entry .rm   removes paths from the index and, unless `cached`, from the working tree
+!           `rm(paths*)(cached, force)`: `force` removes a path with local changes.
+!       entry .mv   renames a path in the index and the working tree
+!       entry .unstage   removes paths from the index, leaving the working files as they are
+!       entry .restore   restores paths in the working tree (or, with `staged`, the index) from a revision
+!           `restore(paths*)(source, staged)`: from the index unless `source` is given.
+!       entry .clean   deletes untracked files, and directories or ignored files if asked, returning the paths removed
+!       entry .commit   commits the index, conditional on a reading of HEAD, returning the new commit's hash
+!           `commit(message, head, author, signer, allowEmpty)`: the tree is written, the commit
+!           object assembled here — the configured identity as committer (raising
+!           `NoSuchConfig` if `user.name` or `user.email` is unset), and as author too unless
+!           `author` is given — signed by the `Git.Signer` if one is given, stored, and HEAD moved by
+!           compare-and-swap. A tree unchanged from the parent's raises `NothingToCommit` unless
+!           `allowEmpty`. The object is assembled rather than made by `git commit`, so signing
+!           never leaves the process and the same code serves both backends; hooks are not run
+!           and `commit.gpgsign` is not consulted.
+!       entry .amend   rewrites the tip commit with a new message or signature, keeping its parents and author
+!           `amend(message, head, signer)`: the tree is the index as it stands now. Raises
+!           `NoSuchRef(HEAD)` on an unborn branch.
+!       entry .reset   moves HEAD to a revision under a `Git.Reset.Mode`, conditional on a reading of HEAD
+!           `Soft` moves HEAD alone; `Mixed` resets the index too; `Hard` resets the working
+!           files as well; `Merge` and `Keep` are git's safer variants. Returns the commit moved
+!           to; raises `NoSuchRef` if the revision does not resolve.
+!       entry .checkout   checks a revision out, detaching HEAD, conditional on a reading of HEAD; returns the new reading
+!       entry #switch   switches to a branch, creating it at HEAD first if `create`, conditional on a reading of HEAD
+!           Returns the new `Stale[Git.Head]`. Raises `Dirty(paths)` if local changes would be
+!           overwritten, and `RefExists` if `create` names an existing branch.
+!       entry .merge   merges a revision into HEAD, conditional on a reading of HEAD, under a fast-forward policy
+!           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto` fast-forwards when it
+!           can, `Only` refuses anything else (`NotFastForward`), `Never` always makes a merge
+!           commit. The outcome is `FastForwarded`, `Merged`, `UpToDate` or `Stopped(operation)`
+!           on a conflict.
+!       entry .cherryPick   applies commits onto HEAD, conditional on a reading of HEAD; with `noCommit`, only to the index
+!       entry .revert   applies the inverse of commits onto HEAD, conditional on a reading of HEAD
+!       entry .rebase   rebases HEAD onto a revision, conditional on a reading of HEAD, with options
+!           `rebase(onto, head, upstream, options)`: `upstream` bounds the commits replayed, as
+!           `git rebase --onto` takes it. `Stopped(operation)` on a conflict carries how many
+!           commits are done and remaining.
+!       entry .pull   fetches a branch from a remote and merges or rebases it, conditional on a reading of HEAD
+!           `pull(remote, head, branch, mode, activity)`: the current branch unless `branch` is
+!           given (raising `Detached` if HEAD is on none); `Git.Pull.Mode.Merge` unless `mode`
+!           says otherwise. Needs an `Internet`.
+!       entry .continue   finishes the operation in progress once its conflicts are resolved and added
+!           Raises `NoOperationInProgress` if there is none.
+!       entry .skip   passes over the current commit of the operation in progress
+!       entry .abandon   abandons the operation in progress, restoring HEAD, the index and the working files to where it began
+!           Git's `--abort`. Returns the restored `Stale[Git.Head]`.
+!       entry .quit   leaves the operation in progress without restoring anything, as git's `--quit`
+!       entry .stash   saves the uncommitted state as a stash entry, returning its commit, or `Unset` if there was nothing
+!           `stash(message, includeUntracked, keepIndex)`.
+!       entry .popStash   applies a stash entry and drops it, conditional on the entry still being as listed
+!           Raises `NoSuchStash` if the entry has gone or changed. With `index = true` the index
+!           is restored too. A conflict is a `Stopped` outcome.
+!       entry .applyStash   applies a stash entry without dropping it, conditional on the entry still being as listed
+!       entry .dropStash   deletes a stash entry, conditional on the entry still being as listed
+!       entry #Under   the platform the worktree's paths are under: `Linux`
+!     entry .Openable   how a path opens as a `Git.Worktree`: locates the repository and its tree, and lends a `Handle`
+@ 0 75 0 0307b4b474cc373b10c3a440c1151902
 +           冲突不是错误：`merge`、`cherryPick`、`revert`、`rebase` 和各种 stash 应用操作会返回一个 `Stopped(operation)` 结果，列出处于冲突中的路径；冲突解决并添加之后，`continue()` 完成该操作。
 +       entry .status   每个已更改路径的状态，作为 `Stale[List[Git.PathStatus[worktree.Plane]]]`
 +           除非 `untracked = false`，否则包含未跟踪的文件；被忽略的文件只在 `ignored = true` 时包含。

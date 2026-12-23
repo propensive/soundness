@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 1 0 0 140bee1100a320da1bf8417a0b0e874f
++ row  `↯/s.73.6.9`  `BadNumber`  A numeric field on the line was not a number.  `↯/s.73.6.9 the timezone could not be parsed at line 42: 2x is not a number`  Repair the offending line.
++ row  `↯/s.73.6.10`  `UnknownRules`  A zone names a set of rules which the database does not define.  `↯/s.73.6.10 the timezone could not be parsed at line 0: no rules are called Verona`  Include the file which defines the rules, or correct the name.

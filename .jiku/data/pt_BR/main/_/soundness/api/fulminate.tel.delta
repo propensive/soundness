@@ -20,7 +20,9 @@ jiku 2 language
 +     escrito uma única vez, com cores quando a mensagem as tem, e não é escrito para um erro que
 +     não o tem.
 
-@ 2 2 0 0137b6883278c1241f3c1df505f16590
+!     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
+!     which raises at run time reports the same error at compile time.
+@ 0 2 0 023136a661e167f214cb645da5332b2d
 +     `Tactic.Halt`, do `contingency`, transforma um `Error` lançado em um `halt` desse erro, de
 +     modo que um analisador que lança em tempo de execução informa o mesmo erro em tempo de
 +     compilação.

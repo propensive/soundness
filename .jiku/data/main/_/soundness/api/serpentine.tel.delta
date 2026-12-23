@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0e350bae8a896e1719a8aaaf42284e82
++       path's plane, the result stays on the plane, and the name is checked — at compiletime
+
+@ 0 1 0 153808c624e6ebf30a507bb5d798d435
++       as `Path#/`, `Path#peer` and `on` add it. A literal string is checked at compiletime
+
+@ 0 1 0 119f3791cc9cdcda1cec8f8e06bb03b0
++       Not for direct use: the object holds the compiletime path arithmetic which the

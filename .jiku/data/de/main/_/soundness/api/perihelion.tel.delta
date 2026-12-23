@@ -1,6 +1,14 @@
 jiku 2 language
 
-@ 0 8 0 196f9e83dc71131d144cb9776894eb44
+!     The library is one component, `perihelion.core` (JVM), over scintillate's server and
+!     coaxial's sockets. `Websocket.Masking`, `over`, `overIngressive`, `overTransmissible`,
+!     `Websocket`, `webSocket` and `Websocket.Sessional` are exported to the `soundness` umbrella.
+!     Three names are not: `Message`, because fulminate's `Message` already holds that name
+!     in the umbrella (`import perihelion.Websocket.Message`), and the client givens `wsClient` and
+!     `wsSessional`, whose capture-annotated refinement types a synthesized export forwarder
+!     would lose (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel`
+!     and `Reader` are public in the package but not exported.
+@ 0 8 0 0fcad3e0e876a1c606b0ef63d84eba0c
 +     Die Bibliothek ist eine einzige Komponente, `perihelion.core` (JVM), über dem Server von
 +     Scintillate und den Sockets von Coaxial. `Websocket.Masking`, `over`, `overIngressive`,
 +     `overTransmissible`, `Websocket`, `webSocket` und `Websocket.Sessional` werden in das
@@ -11,7 +19,21 @@ jiku 2 language
 +     `import perihelion.wsSessional`). `Channel` und `Reader` sind im Paket öffentlich, werden
 +     aber nicht exportiert.
 
-@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
+!   entry .Reader   reads a peer's frames into messages: reassembly, `Ping`/`Pong`, `Close`, UTF-8 validation
+!     detail
+!         `Reader(body, channel)` is the inbound half shared by the server and the client. Its
+!         `#messages` is a lazy `Chain[Message]` over the frames parsed from `body` (a
+!         `Stream.Source[Data]`, re-lent each time the chain is forced): data frames are accumulated
+!         until the one with FIN, a text message is validated as UTF-8 incrementally so bad
+!         bytes fail the connection at once, a `Ping` is answered with a `Pong` through the
+!         channel, a `Pong` is dropped, and a `Close` is echoed (with `1000` for an absent
+!         code), the channel stopped and the chain ended. A violation raises
+!         `Websocket.Error`, with `Truncated` for a body cut short. It needs a
+!         `Tactic[Websocket.Error]` and the `Websocket.Masking` of its side. The cursor over the body is
+!         created only when the first message is forced, so a server can send its `101` and a
+!         client its first frame before any read blocks. Public in the package, not exported
+!         to `soundness`.
+@ 0 14 0 1218b516b3361b341e9a8d232186e994
 +   entry .Reader   liest die Frames einer Gegenseite zu Nachrichten: Zusammensetzung, `Ping`/`Pong`, `Close`, UTF-8-Validierung
 +     detail
 +         `Reader(body, channel)` ist die eingehende Hälfte, die Server und Client gemeinsam nutzen.

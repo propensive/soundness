@@ -9,7 +9,14 @@ jiku 2 language
 +       `clocks.wasiMonotonicClock`이며, `wasiApis.wasiClockApi`를 통해 WebAssembly
 +       컴포넌트의 `wasi:clocks` 인터페이스를 읽습니다.
 
-@ 0 7 0 04d2f78e49e3eaea10ada1ea042059eb
+! entry .tz   the `tz"…"` interpolator: a `Timezone`, checked against the database as the code compiles
+!     `tz"Europe/London"` is a `Timezone` whose name the compiler has confirmed is a zone of the
+!     tz database, so a misspelled zone is a compile error, _`Europe/Lundon` is not a valid
+!     timezone identifier_. It expands to code which constructs the zone's rules, so nothing is
+!     read or parsed at run time, and a program carries only the zones it names. The
+!     interpolator takes no `$`-substitutions; a name only known at run time is
+!     `Timezone(name)` or `text.as[Timezone]`, raising `Timezone.Error`.
+@ 0 7 0 091671cea81f102211023af7fc144b31
 + entry .tz   `tz"…"` 보간자: 코드가 컴파일될 때 데이터베이스에 대해 검사되는 `Timezone`
 +     `tz"Europe/London"`은 tz 데이터베이스의 시간대라고 컴파일러가 확인한 이름을 가진
 +     `Timezone`이므로, 철자가 틀린 시간대는 컴파일 오류 _`Europe/Lundon` is not a valid

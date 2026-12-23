@@ -76,8 +76,6 @@ checking on every build.
 
 ## Where the cost is not zero
 
-Being honest about this matters more than the claim itself.
-
 **Checked arithmetic costs what it checks.** Importing `arithmeticOptions.checkedOverflow`
 adds a real test to every addition of the fixed-width integer types. There is no default:
 the policy is imported, checked or unchecked, so the cost is paid only where it is asked
@@ -98,7 +96,7 @@ be raised. That is the trade, stated in the direction it actually runs.
 
 ## Why this principle is load-bearing
 
-Without it, every other principle in this collection becomes a negotiation. A team that
+Without it, every other principle becomes a negotiation. A team that
 believes safety costs performance will reach for the unchecked type in the inner loop —
 and the inner loop is exactly where a mistake is most expensive.
 

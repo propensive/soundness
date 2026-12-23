@@ -76,7 +76,7 @@ detail
     The library has a single component, `phalanx.core`, whose vector kernels are in a source
     set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
     `Simd` (with its `Backend`) and `Reassociation` are exported to the `soundness` umbrella, with the
-    choice packages `simdBackends` and `simdPermits`, and on the JVM `Offheap`. `Lane` is not, since parasite exports a `Lane` of its
+    choice packages `simdBackends` and `simdPermits`. `Lane` is not, since parasite exports a `Lane` of its
     own, and a loop seldom needs to name the type.
 
 refer phalanx.Lane

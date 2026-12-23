@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 03afa6359f5964e3100146d8c01a3330
++       `Text raises Parse.Error`. The same few words, `is`, `in`, `on`, `of`, `by` and `raises`,
+
+@ 0 1 0 0b485fc79d4775210f5915ec009a43b2
++       One name for one operation, whatever it is applied to. `read`, `as`, `serialize`, `in`

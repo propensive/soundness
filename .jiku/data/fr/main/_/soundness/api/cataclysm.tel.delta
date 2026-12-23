@@ -115,6 +115,28 @@ jiku 2 language
 +         requièrent un `Tactic[Css.Error]`, levée uniquement lorsque le texte de la valeur ne peut
 +         pas être découpé en jetons (une chaîne non terminée).
 
+! entry .Vw   one per cent of the viewport's width, `Quantity[ViewportWidths[1]]`: renders as `vw`
+! entry .Vh   one per cent of the viewport's height, `Quantity[ViewportHeights[1]]`: renders as `vh`
+! entry .Vmin   one per cent of the viewport's smaller side, `Quantity[ViewportMins[1]]`: renders as `vmin`
+! entry .Vmax   one per cent of the viewport's larger side, `Quantity[ViewportMaxes[1]]`: renders as `vmax`
+@ 0 4 0 0011885c6dc83b1d10e5ac15ea0e98a7
++ entry .Vw
++   info
++       un pour cent de la largeur de la zone d'affichage, `Quantity[ViewportWidths[1]]` : se rend
++       sous la forme `vw`
++ entry .Vh
++   info
++       un pour cent de la hauteur de la zone d'affichage, `Quantity[ViewportHeights[1]]` : se rend
++       sous la forme `vh`
++ entry .Vmin
++   info
++       un pour cent du plus petit côté de la zone d'affichage, `Quantity[ViewportMins[1]]` : se
++       rend sous la forme `vmin`
++ entry .Vmax
++   info
++       un pour cent du plus grand côté de la zone d'affichage, `Quantity[ViewportMaxes[1]]` : se
++       rend sous la forme `vmax`
+
 % 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
 
 % 10 1 0 08f79e7e489536700295b441ed93ec1a

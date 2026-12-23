@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 2 0 0c288d6f1d9fc05f0fc992cc61993350
++ operation failed; the rendered message is `could not decrypt the
++ data because $reason`.
+
+@ 0 1 0 0857af9cf630047f0fdb2710610f8416
++ **Example.** `↯/s.105.2.1 could not decrypt the data because the ciphertext was corrupted or the key was wrong`
+
+@ 0 1 0 01e5000c4a0df5e500130261529ec71f
++ **Example.** `↯/s.105.2.2 could not decrypt the data because the input length was not valid for the cipher`
+
+@ 0 1 0 1b5ebd9e57297bd012e3cd75184f72df
++ **Example.** `↯/s.105.2.3 could not decrypt the data because the key was not valid for the cipher`
+
+@ 0 1 0 0e778ea01e7309c61226750bd161e59f
++ **Example.** `↯/s.105.2.4 could not decrypt the data because the algorithm was not available`
+
+@ 0 1 0 0f9c8d4d7aceea5710691e49ed64acee
++ **Example.** `↯/s.105.2.5 could not decrypt the data because data could not be read or written`
+
+@ 0 1 0 04cd87f00fd60f2408d074322b88ba55
++ - `↯/s.105.1` — `Pem.Error`, raised when PEM-encoded keys cannot be parsed

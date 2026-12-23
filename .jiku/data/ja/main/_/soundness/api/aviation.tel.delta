@@ -9,7 +9,14 @@ jiku 2 language
 +       WebAssembly コンポーネントの `wasi:clocks` インターフェースを読む。
 +       Wasm ターゲットにコンパイルされるコード向け。
 
-@ 0 7 0 04d2f78e49e3eaea10ada1ea042059eb
+! entry .tz   the `tz"…"` interpolator: a `Timezone`, checked against the database as the code compiles
+!     `tz"Europe/London"` is a `Timezone` whose name the compiler has confirmed is a zone of the
+!     tz database, so a misspelled zone is a compile error, _`Europe/Lundon` is not a valid
+!     timezone identifier_. It expands to code which constructs the zone's rules, so nothing is
+!     read or parsed at run time, and a program carries only the zones it names. The
+!     interpolator takes no `$`-substitutions; a name only known at run time is
+!     `Timezone(name)` or `text.as[Timezone]`, raising `Timezone.Error`.
+@ 0 7 0 091671cea81f102211023af7fc144b31
 + entry .tz   `tz"…"` 補間子：コンパイル時にデータベースに照らして検査される `Timezone`
 +     `tz"Europe/London"` は、tz データベースのゾーンであることをコンパイラが確かめた名前を持つ `Timezone` である。
 +     そのため綴りを誤ったゾーンはコンパイルエラーになる：_`Europe/Lundon` is not a valid

@@ -7,7 +7,12 @@ jiku 2 language
 +     genera soltanto le istruzioni vettoriali; e `soundnessSimd` soltanto il ciclo sequenziale.
 +     Non c'è un default, quindi un ciclo non compila finché uno non è nell'ambito.
 
-@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
+!     The library has a single component, `phalanx.core`, whose vector kernels are in a source
+!     set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
+!     `Simd` (with its `Backend`) and `Reassociation` are exported to the `soundness` umbrella, with the
+!     choice packages `simdBackends` and `simdPermits`, and on the JVM `Offheap`. `Lane` is not, since parasite exports a `Lane` of its
+!     own, and a loop seldom needs to name the type.
+@ 0 5 0 002483d73c2fa503153f70da38a9bddd
 +     La libreria ha un solo componente, `phalanx.core`, i cui kernel vettoriali stanno in un
 +     source set solo per la JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
 +     `Simd` (con il suo `Backend`) e `Reassociation` sono esportati nell'umbrella `soundness`,

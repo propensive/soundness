@@ -267,7 +267,7 @@ Out.println('2'.superscript.inspect)
 Out.println('é'.superscript.inspect)
 ```
 
-The last three are [optional](optional-values.md) values. `inspect` displays a present one
+All but the second are [optional](optional-values.md) values. `inspect` displays a present one
 between corner brackets, and an absent one, such as the superscript of `é`, as `○`.
 
 ### Grapheme clusters

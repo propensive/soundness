@@ -11,7 +11,19 @@ jiku 2 language
 +     o czym wiadomo, że jest niepuste, takie jak `Text#cut`. Jako strukturalny jest
 +     wymazywany do niczego: `Text & Populated` jest w czasie wykonania nadal `String`.
 
-@ 0 12 0 041d59261c2f78281c34399b80fa2c72
+! entry .sort   the elements in their own order, by a `Comparable` for the element type and the algorithm in scope
+!     `xs.sort` sorts a `Reshapable.Stable` receiver — a `List`, a `Sequence`, a `Chain`, a
+!     frozen array; a `Map` sorts its pairs into a `Ledger` — by the element type's `Comparable`
+!     (numbers have one; a `Text` needs a collation, such as
+!     `collations.codepointCollation` with `collationComparable`) and by the `SortAlgorithm`
+!     given in scope, chosen by name from `sortingAlgorithms`. A `Set` has no stable instance,
+!     so it does not sort: that is an honest refusal rather than a silent dropping of order. The
+!     second overload, `array.sort()`, sorts a mutable `Array^` in place and returns nothing; an
+!     array of a primitive in its standard order is sorted by the JDK's sort for that primitive,
+!     without boxing, whichever algorithm is in scope. The scratch array is sized from the
+!     receiver's `Countable` instance when the file has opened the gate for it (`linearSize` for
+!     a `List`), and grown from an iterator otherwise.
+@ 0 13 0 0467bf90224ce12400879d1a252140a8
 + entry .sort   elementy w ich własnym porządku, według `Comparable` dla typu elementu i algorytmu w zasięgu
 +     `xs.sort` sortuje odbiorcę `Reshapable.Stable` – `List`, `Sequence`, `Chain`, zamrożoną
 +     tablicę; `Map` sortuje swoje pary do `Ledger` – według `Comparable` typu elementu (liczby

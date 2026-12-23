@@ -656,7 +656,7 @@ entry .Launcher   the launcher-to-daemon protocol: the `ethereal-launcher` TEL s
           Sent by the daemon when the invocation opens `/dev/fd/N`: as `Data` documents from
           the client if the descriptor was opened to read, or by writing `Data` documents the
           daemon sends if opened to write. Not answered; the stream simply begins. A
-          descriptor the daemon did not advertise, or opens again while open, is ignored.
+          descriptor the client did not advertise, or opens again while open, is ignored.
       entry #stream   the descriptor's number
     entry .Signal   a signal the client received, or a Windows console control event
       detail

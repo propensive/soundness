@@ -196,8 +196,8 @@ def note(message: Text)(using codepoint: Codepoint): Text =
 ```
 
 A call such as `note(t"checkpoint")` gives a text such as `app.scala:42: checkpoint`, with the
-position of the call and not of the definition. This is how [logs](logging.md),
-[tests](testing.md) and [caches](caching.md) know where they were called from, and no caller
+position of the call and not of the definition. This is how [logs](logging.md) and
+[tests](testing.md) know where they were called from, and no caller
 passes a location by hand.
 
 ### Class names

@@ -10,7 +10,15 @@ jiku 2 language
 +     `across Surround[6]`, et l'audio qui n'est pas déjà en PCM est converti en PCM signé 16 bits
 +     à la lecture, si bien que chaque `Audio` a la même forme interne.
 
-@ 0 8 0 0e26053de452d54a103f71558634c673
+!     Devices are `Audio.Feed`s (inputs, listed by `Audio.Feed.list`) and `Audio.Outlet`s (outputs, listed by
+!     `Audio.Outlet.list`), each a `Audio.Device` with a name, vendor, description and the
+!     `configurations` it offers. `Audio.Feed#record` and `Audio.Outlet#play` hold a device for as long
+!     as the program wants it, returning a `Recording` or a `Playback`; for a device held for
+!     exactly one block, a line is *opened* as a file is, with the `Pcm` form —
+!     `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` and `outlet.open[Pcm](Write)`
+!     — and released when the block ends, with playback gated on the `Write` grant so that
+!     the compiler, not the driver, refuses to play to a capture line.
+@ 0 8 0 195f7f68238ac4d106aa1c7c26d905e4
 +     Les périphériques sont des `Audio.Feed` (entrées, listées par `Audio.Feed.list`) et des
 +     `Audio.Outlet` (sorties, listées par `Audio.Outlet.list`), chacun étant un `Audio.Device`
 +     doté d'un nom, d'un fabricant, d'une description et des `configurations` qu'il propose.
@@ -118,7 +126,9 @@ jiku 2 language
 +         elle-même ne touche aucune ligne : chaque `play` à l'intérieur du bloc en ouvre une pour
 +         son audio.
 
-@ 0 2 0 0a1a78096178bc1f169d01c7fd65fffb
+!       Needs a `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
+!       In implicit scope through the companion.
+@ 0 2 0 17121495b59a979903a55de251d10553
 +     detail
 +         Nécessite un `Audio.ChannelLayout` pour la disposition et une `Tactic[Audio.Feed.Error]`, qu'il
 +         capture. Dans la portée implicite par le compagnon.

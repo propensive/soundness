@@ -54,7 +54,30 @@ jiku 2 language
 +   entry .slice   elementy między dwoma indeksami `Int`: prymityw dla `excerpt`
 +   entry .iterator   iterator stdlib po liście: prymityw dla `Traversable`
 
-@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
+!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
+!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
+!   entry .from   a sequence copied from any `IterableOnce`
+!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
+!       conversion for `.to(Sequence)`.
+!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
+!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
+!       The greppable bridge to a stdlib or Java API.
+@ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
++   entry .apply   `Sequence(a, b, c)`: sekwencja argumentów, opatrzona marką `Populated` do dwunastu
++   entry .empty   pusta sekwencja, z typem: `Sequence.empty[Int]`
++   entry .from   sekwencja skopiowana z dowolnego `IterableOnce`
++       Droga powrotna ze stdlib, i to jedyna: `Sequence` nie ma konwersji `factory` dla
++       `.to(Sequence)`.
++   entry .unapplySeq   `case Sequence(a, b)`: obsługa wzorców
++   entry .stdlib   bazowy `scala.collection.immutable.Vector`, bez kopiowania
++       Dający się wyszukać grepem most do API stdlib lub Javy.
+
+!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
+!   entry .empty   the empty set, typed: `Set.empty[Int]`
+!   entry .from   a set built from any `IterableOnce`, duplicates discarded
+!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: zbiór argumentów, z odrzuconymi duplikatami
 +   entry .empty   pusty zbiór, z typem: `Set.empty[Int]`
 +   entry .from   zbiór zbudowany z dowolnego `IterableOnce`, z odrzuconymi duplikatami

@@ -14,7 +14,7 @@ frame
         val once = Acp.options.filter(_.kind == Acp.PermissionOptionKind.AllowOnce)
         Acp.Selected(once.head.optionId)
 frame
-  label The request is cancelled where it was not offered
+  label The request is canceled where it was not offered
   highlight lay(Acp.Cancelled)  the answer when no such option exists
   highlight Acp.Selected(option.optionId)  and when one does
   code

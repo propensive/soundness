@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1e6c74b3fcf7f25601bce6b0a4842f61
++ Raised at compiletime by Hypotenuse's `bounded` macro when the
+
+@ 0 1 0 198f92ce75d5f82d0ef25ee869f50f43
++ The macro analyzes bound expressions of the shape
+
+@ 0 1 0 07b7cb72f018f7ab08e81b40f78039fa
++ ↯/s.27.16 this cannot be written as a range expression

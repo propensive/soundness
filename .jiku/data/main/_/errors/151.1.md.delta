@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1520f754197d7b0205ea468ab811c459
++ Raised at compiletime by Phalanx's `simd` macro when the body of a loop holds something

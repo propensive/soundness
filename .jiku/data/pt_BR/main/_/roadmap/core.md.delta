@@ -62,7 +62,12 @@ jiku 2 language
 + compartilhado entre threads numa célula que o empresta sob um lock. A sequência indexada é a
 + última das coleções da plataforma que, por baixo, é uma padrão.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+! Inside the libraries the standard collections are still common as working storage. About two
+! hundred source files import a Scala collection directly, about a hundred and fifty use a
+! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
+! forty a concurrent one. Loops that count an integer index are still common in the lowest
+! layers, where speed matters most.
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + Dentro das bibliotecas, as coleções padrão ainda são comuns como armazenamento de trabalho. Cerca
 + de duzentos arquivos-fonte importam diretamente uma coleção de Scala, cerca de cento e cinquenta
 + usam um buffer que cresce das bibliotecas de Scala ou de Java, uns cinquenta nomeiam uma coleção

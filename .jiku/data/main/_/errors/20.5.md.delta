@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0b363b84b0286c510958bc7d011888f9
++ Raised at compiletime by Vacuous's `concrete` macro when the type

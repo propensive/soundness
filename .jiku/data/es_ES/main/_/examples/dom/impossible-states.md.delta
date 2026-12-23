@@ -1,6 +1,10 @@
 jiku 2 language
 
-@ 0 4 0 0b55d20df7dc56a20aca873c55520ac4
+! A script for a page is written by navigating `document` as though the DOM's interfaces were
+! Scala types. They are checked against the browser's own definitions, so a misspelt method is a
+! compile error and not `undefined is not a function` in somebody's browser. An element which
+! may not be found has no members until the script says what is done without it.
+@ 0 4 0 122467dd6d3ebcbe084634af9fa49c75
 + Un script para una página se escribe navegando por `document` como si las interfaces del DOM fueran
 + tipos de Scala. Se comprueban contra las propias definiciones del navegador, así que un método mal
 + escrito es un error de compilación y no un `undefined is not a function` en el navegador de alguien.

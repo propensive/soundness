@@ -69,7 +69,7 @@ detail
       `SoundnessHashing`, so provider selection is the same source everywhere.
     - `gastronomy.multihash` — `Multihash` and `Multicodec`, for content-addressing callers.
 
-    Everything is exported to the `soundness` umbrella, and the `providers` and
+    Everything but `HashWeakness` is exported to the `soundness` umbrella, and the `providers` and
     `cryptoPermits` choice packages merge with the umbrella's own, so a user writes
     `import soundness.*` and then imports a provider and any permits by name.
 
@@ -711,7 +711,7 @@ entry .Permit   erased evidence that a weak algorithm, key length or mode may be
       `encrypt` and `sign`, and telekinesis's TLS configuration require before using something
       NIST SP 800-131A lists as deprecated or disallowed: `digest[Md5]` needs a
       `Permit[Concession.Md5]`, `digest[Crc32]` a `Permit[Concession.NonCryptographic]`. It is
-      erased, so it costs nothing at runtime; it is a compile-time gate. A `Permit` is a
+      erased, so it costs nothing at runtime; it is a compiletime gate. A `Permit` is a
       `Permit.Processing` too, so it also covers verifying and decrypting.
 
       `Permit.acceptable`, for `Concession.Acceptable`, is always in scope, which is why SHA-2

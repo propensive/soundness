@@ -6,8 +6,8 @@ Soundness has its own collection types: `List`, `Sequence`, `Set`, `Map` and the
 One vocabulary of operations works over all of them, and over [text](text.md), which is
 traversed as its characters.
 
-Each type is an [opaque type] over the standard library's structure, so it costs nothing extra.
-What changes is the API, which is smaller and makes three promises:
+Each type is an [opaque type] over a structure of its own, with none of the standard library's
+methods. Its API is smaller, and makes three promises:
 
 - An operation which could fail gives an [optional](optional-values.md) value. It does not
   throw.
@@ -31,7 +31,7 @@ row  `sorted`  picks an algorithm unasked, and orders a `String` without asking 
 row  every collection type  carries several hundred methods, many of them duplicates under other names
 ```
 
-Soundness keeps the structures and replaces the surface. Nothing is copied, and nothing costs
+Soundness keeps the kinds of structure and replaces the surface. Nothing costs
 more than before: a `List` is still a linked list. But the methods are the ones a program needs,
 and each has a type which says what it can and cannot do.
 
@@ -469,7 +469,7 @@ Out.println(ages.omit(t"Kent").inspect)
 Out.println(ages.keys.inspect)
 ```
 
-Every collection is [immutable]. `define` and `omit` give new maps, and `ages` is unchanged
+A `Map` is [immutable]. `define` and `omit` give new maps, and `ages` is unchanged
 after both, as [immutability](../../philosophy/immutability.md) asks of every value which is
 shared. [Bit flags](flags.md) holds a set of an enumeration's cases in a single word.
 
@@ -749,14 +749,14 @@ algorithm in scope, and return nothing:
 ```scala fuel
 run
 ##
-val players = Buffer[Text]()
-players.extend(Sequence(t"Cordelia", t"Kent", t"Oswald", t"Lear"))
-players.order(_.length)
+val troupe = Buffer[Text]()
+troupe.extend(Sequence(t"Cordelia", t"Kent", t"Oswald", t"Lear"))
+troupe.order(_.length)
 
-Out.println(players.where(_ == t"Oswald").inspect)
-Out.println(players.last.inspect)
-Out.println(players.has(t"Regan").inspect)
-Out.println(Sequence.freeze(players).inspect)
+Out.println(troupe.where(_ == t"Oswald").inspect)
+Out.println(troupe.last.inspect)
+Out.println(troupe.has(t"Regan").inspect)
+Out.println(Sequence.freeze(troupe).inspect)
 ```
 
 `array()` gives its elements as a new array, and `copy` writes them into one which is already
@@ -773,13 +773,13 @@ same time whatever the size, because the buffer's tree simply becomes the sequen
 ```scala fuel
 run
 ##
-val cast = Buffer[Text]()
-cast.add(t"Regan")
-cast.add(t"Goneril")
+val daughters = Buffer[Text]()
+daughters.add(t"Regan")
+daughters.add(t"Goneril")
 
-val early: Sequence[Text] = cast.snapshot()
-cast.add(t"Cordelia")
-val sisters: Sequence[Text] = Sequence.freeze(cast)
+val early: Sequence[Text] = daughters.snapshot()
+daughters.add(t"Cordelia")
+val sisters: Sequence[Text] = Sequence.freeze(daughters)
 
 Out.println(early.inspect)
 Out.println(sisters.inspect)
@@ -807,8 +807,8 @@ in a pattern, which matches a sequence that has an element:
 ```scala fuel
 run
 ##
-val court = t"Lear" +: Sequence(t"Kent", t"Edgar")
-val later = court :+ t"Oswald"
+val retinue = t"Lear" +: Sequence(t"Kent", t"Edgar")
+val later = retinue :+ t"Oswald"
 
 later match
   case first +: rest => Out.println(rest.inspect)
@@ -902,7 +902,7 @@ Out.println(t"hello world".subsumes(t"lo wo").inspect)
 ### Crossing to the standard library
 
 Some code must hand a collection to a library written against the standard library. `stdlib`
-exposes the underlying structure without copying, and the companion's `from` comes back:
+gives its standard-library form, which is a copy of a `List`, and the companion's `from` comes back:
 
 ```scala
 val standard: scala.collection.immutable.List[Int] = numbers.stdlib

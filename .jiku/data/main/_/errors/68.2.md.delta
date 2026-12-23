@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 135dae8370e2525f0a045e719ab6a696
++ Raised when a moniker, a name of the form adjective-animal which stands for a number, is not valid.
+
+@ 0 3 0 044ad23c9dc850250241f73f80af4b86
++ A moniker is one of the names a `Vocabulary` gives to the numbers it can represent: an
++ adjective and an animal, joined by a hyphen. This error reports a number which has no name,
++ or a name which the vocabulary cannot turn back into a number.
+
+@ 0 2 0 09b60a025e94f6ce09add9654ce3934b
++ Use a name made of an adjective and an animal which are both in the vocabulary, or a number
++ from zero to one less than the vocabulary's `size`. The reason names the rule which was broken.

@@ -1,5 +1,14 @@
 jiku 2 release
 
+@ 0 1 0 03d12357c26ec28319e9524c3fbb9620
++     Nearly everything is exported to the `soundness` umbrella. The `formatting`, `construables`
+
+@ 1 0 0 0229eabb256228680c49ece1c207c06f
++     `SyntaxMatching`, `attributeFor` and the dimensions `CssPixel` to `CssFlex` are not exported.
+
+@ 0 1 0 0a2b7714943a7d8c0caa0ff23638d615
++         join with `+`. With `cataclysm.html`, a `Css.Style` is accepted directly as a
+
 @ 2 0 0 1ba6749d0d8765ba0763c551405266be
 +   entry .Property   the definition of a CSS property from the MDN dataset: its name and value grammar
 +     detail
@@ -37,3 +46,24 @@ jiku 2 release
 +
 
 @ 0 34 0 151020715c639d551206621772521c72
+
+@ 0 1 0 1ba70d013b74dbe91501177047a67b91
++       label A color and a length substituted into values
+
+@ 0 1 0 0e9480f0cc205ddc08a915f78d954d36
++         class selector (dot and name), typed as a `Name[CssClass]`; `Nesting` the `&` of a nested rule;
+
+@ 0 4 0 0c86aaa493a3b53004895adb7bc52db0
++ entry .Vw   one percent of the viewport's width, `Quantity[ViewportWidths[1]]`: renders as `vw`
++ entry .Vh   one percent of the viewport's height, `Quantity[ViewportHeights[1]]`: renders as `vh`
++ entry .Vmin   one percent of the viewport's smaller side, `Quantity[ViewportMins[1]]`: renders as `vmin`
++ entry .Vmax   one percent of the viewport's larger side, `Quantity[ViewportMaxes[1]]`: renders as `vmax`
+
+@ 0 1 0 1a1da96511252d8f132ce270816c8b8e
++ entry .Pct   one percent, `Quantity[Percents[1]]`: `50.0*Pct` renders as `50%`
+
+@ 0 1 0 0125fe3765fbd34609f05bc0d5c8bc84
++       the whole at compiletime (a fault is reported at its line and column), and splices
+
+@ 0 1 0 0a3f8827e76f5bf8131d58aa633d7209
++     The result is a `Css.Style`, so it joins with another by `+` and serves as a

@@ -47,7 +47,23 @@ jiku 2 language
 +         当把分阶段执行出的 JAR 复制到设备、启动测量 JVM 或移除 JAR 失败时，或者当测量 JVM 以非零状态退出时，由 `BenchmarkDevice` 抛出。
 +         `Bench`、`Stress` 和 `Profile` 会把它转换为 superlunary 的 `Rig.Error`，原因为 `Staging` 或 `Invocation`，并以此错误的消息作为其 `detail`，因此套件看到的是一个说明了什么失败的 `Rig.Error`。
 
-@ 0 16 0 18713d844dc1b8e51ed52a2906235c8a
+!         The `reason` is a `Bench.Error.Reason`, whose number completes the error code:
+!         `Input(detail)` (1), when the staged input could not be written to its file;
+!         `Launch(command, detail)` (2), when `java`, `ssh` or `scp` could not be started, with
+!         the operating system's reason; and `Exit(command, status, output)` (3), when it exited
+!         with a nonzero status, with the end of what it wrote. The measurement JVM's standard
+!         error is not in `output`: it is inherited, and appears as it is written.
+!   entry #heap   the measurement JVM's fixed heap size, as `-Xmx` text, or `Unset` for `1g`
+!   entry #cpus   how many processors the measurement JVM may use, or `Unset` for all of them
+!   entry #gc   the measurement JVM's collector, as in `-XX:+Use<gc>GC`, or `Unset` for `Serial`
+!   entry #Result   the result type of a staged invocation: the output itself
+!   entry #Form   the form staged inputs and outputs travel in: `Text`
+!   entry #Target   what staging produces: the `Path on Linux` of the deployed JAR
+!   entry #Transport   how spliced values are encoded for the measurement JVM: `Json`
+!   entry #apply   names and configures a benchmark, returning a `Bench.Plan` to apply to a body
+!       `bench(name, tags*)(target, operationSize, iterations, warmups, confidence, baseline,
+!       comparison)`:
+@ 0 16 0 1c13cbdbbe4de48d1e3456ade449bffc
 +         `reason` 是一个 `Bench.Error.Reason`，其编号补全错误代码：`Input(detail)`（1），表示分阶段执行的输入无法写入其文件；`Launch(command, detail)`（2），表示 `java`、`ssh` 或 `scp` 无法启动，并带有操作系统给出的原因；以及 `Exit(command, status, output)`（3），表示它以非零状态退出，并带有它写出内容的末尾部分。
 +         测量 JVM 的标准错误不在 `output` 中：它是被继承的，在写出的同时就会显示出来。
 +   entry #heap   测量 JVM 的固定堆大小，为 `-Xmx` 文本，或表示 `1g` 的 `Unset`

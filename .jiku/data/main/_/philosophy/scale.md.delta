@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 045f0eeecd090a6412574ce4aec95cdf
++ project grows. The 149 libraries of Soundness share one namespace in which every public
+
+@ 0 1 0 1d8e19c1a98700191f71eb0322d81d46
++ **Compiletime grows with the program.** Checking everything takes longer than checking

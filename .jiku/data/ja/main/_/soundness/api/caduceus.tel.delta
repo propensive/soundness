@@ -1,13 +1,22 @@
 jiku 2 language
 
-@ 0 6 0 1f727263ac7a2bd30de4d28ed3c1b832
+!     _Caduceus_ composes an email from typed parts — a body of text, HTML or both, inline
+!     content and attachments — and sends it through a `Email.Courier`, the delivery service, which
+!     is a contextual value. The MIME structure follows from the content (`multipart/alternative`
+!     for text with HTML, `multipart/related` with inlines, `multipart/mixed` with
+!     attachments), and the addresses are urticose's `EmailAddress`es, checked as the code
+!     compiles when written as `email"…"` literals.
+@ 0 6 0 09629ccfc6fdbe4d1969878ef0b1e17e
 +     _Caduceus_ は型付きの部品（テキスト、HTML、またはその両方の本文、インラインのコンテンツ、添付ファイル）から電子メールを組み立て、配送サービスである `Email.Courier` を通じて送る。`Email.Courier` はコンテキスト値である。
 +     MIME の構造はコンテンツから決まり（HTML 付きのテキストなら `multipart/alternative`、インラインがあれば `multipart/related`、添付ファイルがあれば `multipart/mixed`）、アドレスは urticose の `EmailAddress` であり、`email"…"` リテラルとして書けばコードのコンパイル時に検査される。
 
-@ 0 3 0 186bfbe6be58ac6e0f7852b7a656b2fd
+!     Anything `Sendable` — `Text`, a document with a media type such as an HTML page, or a
+!     composed `Email` — is sent with `send`, which takes the subject and recipients and needs
+!     a `Email.Courier` and a `Email.Sender` in scope:
+@ 0 3 0 11233804d642914406d8ac42c6e1cad5
 +     `Sendable` であるもの（`Text`、HTML ページのようなメディアタイプを持つ文書、組み立てた `Email`）は何でも `send` で送れる。`send` は件名と受信者を取り、スコープ内に `Email.Courier` と `Email.Sender` を必要とする。
 
-% 8 7 0 055225db7833883d15da289f499e193d
+% 8 7 0 180c74ea9c635c0b1fb36ef73b898505
 
 % 0 1 0 0a542794ff250848142365e4974178f7
 
@@ -62,29 +71,32 @@ jiku 2 language
 
 % 3 1 0 19f160e226d16c6508f25733250d5460
 
-@ 4 3 0 0eeb744aae2d305c073f367fd13d8826
+!         A `Email.Courier` sends a `Document[Email]` — the email and its `Email.Envelope` — and returns a
+!         `Result` of its own choosing. None is provided; a delivery service plugs
+!         in by implementing the one method:
+@ 0 3 0 1c179bc9afa6e7fe085bdf9b9d6345ce
 +         `Email.Courier` は `Document[Email]`（電子メールとその `Email.Envelope`）を送り、自身が選ぶ `Result` を返す。
 +         提供されているものはない。配信サービスは、一つのメソッドを実装することで差し込める。
 
-% 8 2 0 0417660df9bc118711f5bc86da052f44
+% 2 2 0 177ae985143eaced09c361d80643505f
 
-% 11 1 0 1645935e918827a70bb48b81f600f0f8
+% 0 1 0 1ab775028c7114f305edbd4cd41304dd
 
-% 12 1 0 1d50cdef2bdeaa8b05b7e8483e104340
+% 0 1 0 0618dc16b05a84421b6d0431ac16a111
 
-% 14 1 0 17ac40a68af38e391b93110092dc9ee7
+% 0 1 0 11551d8e5bc712291ae73c1dbc04effa
 
-% 15 1 0 062fcd89e34bc37c0745ed18e36d5e29
+% 0 1 0 1bb760f431a02a36121a455e89612c32
 
-% 16 1 0 0042e1ed72d4034b10cd4d7d56e84523
+% 1 1 0 0c23a731d44f230e1c3d5a7613e2d697
 
-@ 18 3 0 14a4721ad83a58020219930de38ec7aa
+@ 0 3 0 18e4b375e996835814ab54e5bd400e14
 +         クーリエはケイパビリティである。他のケイパビリティ（HTTP クライアント、`Tactic`）から作られ、それらを保持する。
 +     entry .Error   クーリエが電子メールを配送できないときに発生する
 
-% 21 1 0 177a254404bc7e2a1c722238fa6f49a8
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
 
-@ 22 7 0 1c518d0bc2baca1112e4c655fee46122
+@ 0 7 0 1e3dcfe4f111f4e20a0f23eb62780f80
 +           エラー `↯/s.107.1`：_unable to send email from `from` to `to` with subject `subject`_。
 +           サービスへの接続の失敗や読めないレスポンスに対して、クーリエが発生させるものである。
 +           受信者を一人、たとえばエンベロープの `to` の最初の一人を名指す。
@@ -93,12 +105,24 @@ jiku 2 language
 +       entry #subject   電子メールの件名
 +     entry #send   電子メールをそのエンベロープとともに配送し、クーリエの `Result` を返す
 
-@ 30 1 0 106b8a4748bec7570ef4b0502e4c7f00
+@ 0 1 0 19f34625fb332d4f144f2205951b5731
 +   entry .Envelope   電子メールの送信者と受信者、そして件名：メッセージのほかにクーリエが必要とするもの
 
-% 31 1 0 0d8d6af8bc624d6a127196d07d00308e
+% 1 1 0 0160ac0271d5034803f9aa0bcbc9843a
 
-@ 32 12 0 12c89f49c09d2c0611ed7f7874880514
+!         The metadata of a `Document[Email]`: the sender, the `to`, `cc`, `bcc` and `replyTo`
+!         recipients, and the subject. `send` builds it from its arguments and the `Email.Sender` in
+!         scope; a `Email.Courier` reads it from the document's `metadata`.
+!     entry .many   one value or a list of them, as a list
+!         `Email.Envelope.many(address)` is `List(address)`, and `Email.Envelope.many(addresses)` is the list
+!         itself. It is how `send` accepts either form for each recipient field.
+!     entry #from   the sender's address
+!     entry #to   the primary recipients
+!     entry #cc   the recipients of a copy
+!     entry #bcc   the recipients of a blind copy, not shown to the others
+!     entry #replyTo   the addresses a reply should go to, if not the sender
+!     entry #subject   the subject line
+@ 0 12 0 0f93eec1ecf0905313a45370f9730799
 +         `Document[Email]` のメタデータ。送信者、`to`、`cc`、`bcc`、`replyTo` の受信者、そして件名である。
 +         `send` は引数とスコープ内の `Email.Sender` からそれを作り、`Email.Courier` は文書の `metadata` からそれを読む。
 +     entry .many   一つの値またはそのリストを、リストとしたもの
@@ -111,11 +135,11 @@ jiku 2 language
 +     entry #replyTo   送信者でない場合に、返信が送られるべきアドレス
 +     entry #subject   件名の行
 
-@ 45 1 0 075cb172d53ea48a1807937bf3c8ff0c
+@ 0 1 0 1d74a4581100490a001487f7a66b8c2e
 +   entry .Sender   電子メールの送信元のアドレス。コンテキスト値として
 
-% 46 1 0 1a8e63b1ba1707ec123a5ca8321758ef
+% 1 1 0 0d70f3da7a9a07ae12febe3ad8292da4
 
-@ 47 4 0 168d91d22579bc4113bfd7defc9a69b0
+@ 0 4 0 0ebf9f23126ea0490c66bced6fbcc037
 +         `given Email.Sender = Email.Sender(email"noreply@example.com")`：`send` はエンベロープの `from` のアドレスをスコープ内の `Email.Sender` から取るので、送信のたびに繰り返すのではなく、プログラムまたはスコープに対して一度だけ選ぶ。
 +     entry #email   送信者のアドレス

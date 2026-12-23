@@ -1,6 +1,16 @@
 jiku 2 language
 
-@ 0 10 0 03c60481fbd2af831105077c654cc51b
+! detail
+!     _Graffiti_ assembles a web page from reusable parts. A page is a class extending
+!     `Archetype` which mixes in the features it wants — a `Masthead`, a `Hero` banner,
+!     `Breadcrumbs`, a `VersoPanel` beside the content, a `Colophon` at the foot, `Archetype.Keywords` and
+!     a `Archetype.Favicon` in the head — and supplies its one obligation, `content`, the central matter.
+!     Each feature trait contributes its own markup, its own CSS rules and its own `<head>`
+!     metadata by wrapping what the traits listed before it produced, so mixing them nests them
+!     in the order they are listed, and independent features never collide. The result is a
+!     complete HTML document, typed with honeycomb's element vocabulary, which renders to text
+!     with `html`, streams, and serves directly as an HTTP response.
+@ 0 10 0 1861a5f78355f3a20093a5a6b6129282
 + detail
 +     _Graffiti_ assemble une page web à partir de parties réutilisables. Une page est une
 +     classe qui étend `Archetype` et qui mélange les fonctionnalités qu'elle souhaite — un

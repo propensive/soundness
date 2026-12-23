@@ -52,13 +52,19 @@ jiku 2 language
 
 % 1 1 0 0df66ffa860689ad14f93251c019b3c9
 
-@ 0 6 0 0cc18df7663529b416399e8579e85b82
+! `Rejected` is the daemon's own answer: its status says what was wrong with the request, such
+! as `NotFound` for a container which does not exist, or `AlreadyExists` for one which does.
+! `Unreachable` means that the socket could not be connected: check its path, that the daemon
+! is running, and that the process may open it. `Transport` and `Malformed` mean that the two
+! ends disagree about the protocol, which a daemon of a much newer or older version may
+! cause. `Interrupted` means that the call was cancelled or timed out before a reply came.
+@ 0 6 0 1ab4bf2c33a549511f99ce5db7ed2c4a
 + `Rejected` 是守护进程自己的回答：它的状态说明请求错在哪里，例如 `NotFound` 表示容器不存在，`AlreadyExists` 表示容器已存在。
 + `Unreachable` 意味着无法连接套接字：请检查其路径、守护进程是否正在运行，以及进程是否有权打开它。
 + `Transport` 和 `Malformed` 意味着两端对协议的理解不一致，版本新得多或旧得多的守护进程可能导致这种情况。
 + `Interrupted` 意味着调用在收到回复之前被取消或超时。
 
-% 1 1 0 1c1ce9d81d0d6dcf066c472a1646f835
+% 1 1 0 04e883a430e4a29a1939886466227123
 
 @ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
 + ## 另请参阅

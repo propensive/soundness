@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 1 0 0769ef46976dc9f41d192575828159b0
++         In the `soundness` umbrella this type is `Mathml.Cell`; probably's table cell is
+
+@ 0 2 0 186c8164790f6a7c0fd25cb942796159
++       itself calls `.unsafeInterpolate`, having checked the literal at compiletime.
++   entry .unsafeInterpolate   `.interpolate` without a tactic, for a literal already checked at compiletime
+
+@ 0 1 0 109b0c0f9fa8a7250e79f137a2953148
++     `ergo"(x↗2)"` is a `Math`, parsed at compiletime, so a malformed literal is a compile
+
+@ 0 1 0 139ab6e34445af0b1a4520e179f391e2
++   entry .ergoInterpolator   the macro behind `ergo"…"`: checks the literal at compiletime and splices `Ergo.unsafeInterpolate`

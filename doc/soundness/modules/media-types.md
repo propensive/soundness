@@ -149,7 +149,7 @@ attachments carry one.
 ### Detecting a media type
 
 Content often arrives without a trustworthy label, and has to be recognized from its bytes. A
-`Media["…"]` pattern does that for a stream — a Zephyrine `Cursor` — and binds a `Detection`:
+`Media["…"]` pattern does that for a stream, read through a `Cursor`, and binds a `Detection`:
 
 ```scala
 import detectables.{gifDetectable, pngDetectable}
@@ -203,7 +203,7 @@ content being well-formed. A `Plausible` match can be wrong by design: other for
 begin the same way, so the order of `Plausible` cases matters where the order of `Likely` ones
 does not.
 
-Each level is a subtype of the one before it — `Certain <: Likely <: Plausible` — so a demand for
+Each level is a subtype of the one before it, `Certain <: Likely <: Plausible`, so a demand for
 at least a certainty is a bound. A second type argument to the pattern makes that demand of the
 detector, and a method makes it of a `Detection` it is given:
 
@@ -233,7 +233,7 @@ matched it, and `png.read(cursor)` reads it as the type the detection names.
 
 #### Formats a stream cannot identify
 
-Some formats are identified by something a forward read cannot reach — a ZIP file by the index
+Some formats are identified by something a forward read cannot reach: a ZIP file by the index
 at its end. The same patterns match content with random access, an `Expanse` or `Data` in memory,
 and there a detector may look anywhere. A detector declares which access it needs, and one media
 type may have both kinds, establishing different amounts. ZIP has: `zipDetectable` reads a stream,
@@ -277,7 +277,7 @@ given trailed: ("application/vnd.example" is Detectable under Likely over Expans
 
 The type states the certainty, and the detector must earn it: `Likely` only for the structure the
 format's specification designates as identifying, and `Certain` only for one which reads and
-validates everything — which, on a stream, means holding all of it in memory until the detector
+validates everything, which, on a stream, means holding all of it in memory until the detector
 returns.
 
 ### Multipart

@@ -1,7 +1,7 @@
 # A method the browser does not have
 
 A script for a page is written by navigating `document` as though the DOM's interfaces were
-Scala types. They are checked against the browser's own definitions, so a misspelt method is a
+Scala types. They are checked against the browser's own definitions, so a misspelled method is a
 compile error and not `undefined is not a function` in somebody's browser. An element which
 may not be found has no members until the script says what is done without it.
 

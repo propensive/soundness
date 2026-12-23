@@ -1,5 +1,41 @@
 jiku 2 release
 
+@ 0 1 0 08ef52f360bebdb9028286ae81ab1023
++       `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess`, `conversions`,
++       `performanceTuning` and `equalities`.
+
+@ 0 2 0 18c1b4e671d602d30ebbdac093652add
++       typed so that its fields navigate with compiletime checking, and the `@memo` annotation.
++       JVM only.
++     - `jacinta.http` — the `postables`, `servables` and `construables` packages, which
+
+@ 0 1 0 0c95ebba165c45731b8453307b1fa5ca
++       API's JSON body as a `Json`, and `detectables`, which recognizes one.
+
+@ 0 1 0 1ebfe152d08588350634585815a096bd
++     - `jacinta.staged` — `InlinableStager`, the compiletime machinery which lets a user-written
+
+@ 0 1 0 07d153b27ee3799803abc87cd4dc9626
++     Nearly everything is exported to the `soundness` umbrella, and every choice package here merges
+
+@ 1 0 0 1a02752c781a2cfd04f3b682ab475293
++     `Bcd`, `Inlinable`, `jsonSchematics` and `Parser` are not exported, and are imported from `jacinta`.
+
+@ 0 1 0 0738a033e11b7b5c10b46b01167e737e
++       fields with compiletime checking and needs no such import. Deeper updates are written
+
+@ 0 1 0 17691f29fc65ddc417ec2f8638c1773a
++       The `Interpolable` instance for `Json`. The literal is parsed at compiletime, and a
+
+@ 1 0 0 1319e6b417f23b0c0b634d6ca0615fff
++   entry .embeddable   a JSON resource embedded as the code which constructs its value: `resource.embed[T in Json]`
+
+@ 0 1 0 07d7b5fc1ed37d860f5ac8e66b31f6fa
++     entry .staged   a monomorphic parser generated at compiletime, with no interpretive machinery at runtime
+
+@ 0 1 0 04f075c7932934270e68728b62f32e8a
++         `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` and `.fieldMap` for the
+
 @ 3 0 0 1ff656d79465024c0cbfd958370b260b
 +   entry .NumberMode   what becomes of a JSON number too long for the parser's fast path
 +     detail
@@ -35,6 +71,64 @@ jiku 2 release
 +         ```
 +     refer jacinta.numberModes
 +     entry .default   the mode in scope when none is imported: `Full`
++   entry .Tuning   whether the parser searches the rest of a long string with vectors: `Scalar` or `Simd`
++     detail
++         A string's first 64 bytes are always searched a word at a time. Under `Simd` the rest
++         of a longer one is searched with vector instructions, which is faster where strings
++         run to hundreds of bytes and a little slower where they do not; the result is the same
++         either way. `.default` is `Scalar`, and `performanceTuning.simdJsonParsing` selects
++         `Simd`.
++     entry .default   the tuning in scope when none is imported: `Scalar`
 +
 
 @ 0 35 0 19df99bed65f4a050f63d32cbd01563b
+
+@ 0 1 0 0fed892d257d1c1b0d9c7facaf85f422
++ entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
+
+@ 0 1 0 1507d471bdc477281376e0095721c21f
++   entry #fieldSequence   reads a `Sequence[T]` field directly
+
+@ 2 0 0 19e61363091f9dcb0933754b8a959e5b
++ entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
++   detail
++       Whether the parser searches what is left of a long string with vectors: see
++       `Json.Tuning`. Without an import the default is `Scalar`.
++   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
++   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
++
++ entry .equalities   another way to compare two `Json` values, a given to import by name
++   detail
++       Without an import two documents are equal when their values are, whatever the order of
++       their keys and however a number is written.
++   entry .representationalJsonEquality   `Json is Discernible` by representation: a number as it is held, an object's keys in order
++
+
+@ 0 1 0 09fbfda1f1ec732904dd783331aece47
++ entry .postables   sends a `Json` as an `application/json` request body
+
+@ 0 1 0 09a0ed1bb22e93b8197c2ff095663ce3
++ entry .servables   serves a `Json` as an `application/json` response body
+
+@ 0 1 0 0678c6ed6abac20d0424710e04aca69c
++ entry .construables   reads an API body of media type `application/json` as a `Json`
+
+@ 2 0 0 09bc49cb9b8355080d7b9d2d6394b721
++ entry .detectables   recognizes content as `application/json` by how it opens
++   detail
++       `jacinta.http`. JSON reserves no signature, so a match is plausible rather than certain.
++   entry .jsonDetectable   `"application/json" is Detectable`: content whose first byte after whitespace is `{` or `[`
++       A document which is a bare string, number or literal is not recognized.
++
+
+@ 0 1 0 11cd31be57f15f681ba9ce70288477d2
++ entry .InlinableStager   the compiletime staging compiler behind `Inlinable.parsable`
+
+@ 0 1 0 1ffad89919342d880600041b89cffff1
++ entry .Inlinable   a compiletime code generator for one type's JSON parser and printer, composed into one flat parser
+
+@ 6 0 0 04f80ab30f7eb3df10fc4873ec139b62
++       import jacinta.jsonSchematics
+
+@ 0 1 0 1fdff01d11d4de861cc3419e065ac7e1
++ entry .verify   checks a document against a type's schema and re-types it, so its fields can be navigated with compiletime checking

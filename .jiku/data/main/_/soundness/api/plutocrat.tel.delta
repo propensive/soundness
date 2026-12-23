@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1b6f23f6221fc844192f191dd8fc861f
++     identifier of a security, is validated with its check digit at compiletime by
+
+@ 0 1 0 03b0996371dc12530afa951235f282ad
++     `isin"…"` checks a literal at compiletime; `Isin(text)` checks one at runtime,
+
+@ 0 1 0 135afd82ace8f4c418120fd56f2ccd35
++       so twenty percent of £2.94, £0.588, is £0.59. Prices of one currency add, subtract

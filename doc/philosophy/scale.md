@@ -42,7 +42,7 @@ a method four calls down, and the capabilities captured by a function that was p
 None of these need be visible where the line is written.
 
 It does this for the whole of a project on every build, and it does not tire as the
-project grows. The 148 libraries of Soundness share one namespace in which every public
+project grows. The 149 libraries of Soundness share one namespace in which every public
 name means one thing, and every [signature is honest](honest-signatures.md) about what it
 needs. Those are properties of the whole, and only something that reads the whole can
 maintain them.
@@ -85,7 +85,7 @@ causes no clash.
 
 ## What it costs
 
-**Compile time grows with the program.** Checking everything takes longer than checking
+**Compiletime grows with the program.** Checking everything takes longer than checking
 nothing, and a large project waits for it. Incremental builds limit the cost, and do not
 remove it.
 

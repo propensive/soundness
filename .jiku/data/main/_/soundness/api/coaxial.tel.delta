@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 1 0 15f8329df0d352b6112c087479433041
++     Nearly everything is exported to the `soundness` umbrella, and the `socketBackends`,
+
+@ 1 0 0 0f5de21c214d3f0213d5506fb0fe5ab2
++     `listenOn`, `listenConnections` and Scala Native's `Tls` and `SecureEndpoint` are not exported.
+
+@ 0 1 0 08205a8b9c5e18ab08a8baa66b60a138
++         The operations are structured by the seven roles the typeclasses play, because each has
+
+@ 0 1 0 0ddde54879a3a174068e9a179e55a5ee
++       `summon[Text is Transmissible].contramap[Int](_.show)` is an `Int is Transmissible`. The function
+
+@ 0 1 0 15d05e5d647e5f4b1b2ddf5243d18559
++       IPv4 literals only. A third-party backend is any `Socket.Backend` given.
+
+@ 0 2 0 15496098c3cdcb871f879ed138d68ed1
++       The JVM `Tls` has six fields: `#context` (an `SSLContext`, or `Unset` for the JVM
++       default), `#verify`, `#protocols`, `#versions`, `#mutual` and `identities`. The Scala Native `Tls` has
+
+@ 10 0 0 126b4b2cb2c507ac0d45a9cbb346f997
++       import coaxial.listenConnections

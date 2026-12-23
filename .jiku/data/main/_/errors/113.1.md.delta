@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 1 0 0 1f4cfcd25c2851260479ee78d28b45cb
++ row  `↯/s.113.1.10`  `MalformedDigest`  <text> is not a digest, which is an algorithm and an encoded value, as sha256:<hex>

@@ -67,7 +67,7 @@ entry .elicit   renders the form for a type, optionally filled from a submitted 
     ```
 
     Each field is labeled from its name, split at its capitals and capitalized (`firstName`
-    becomes _First name_), and a nested case class becomes a `<fieldset>` with the field's
+    becomes _First Name_), and a nested case class becomes a `<fieldset>` with the field's
     label as its legend. A field's widget is named by its dotted path, `speaker.name`, which is
     the key it is submitted under.
 

@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 1 0 036538bb4db8496c1513afdd665ed3bd
++ row  `↯/s.110.1.17`  `WriteUnsupported`  this document cannot be written (only an unencrypted, on-disk file with a valid cross-reference table can be edited in place)
++ row  `↯/s.110.1.18`  `MissingPage`  the document has no page <page>

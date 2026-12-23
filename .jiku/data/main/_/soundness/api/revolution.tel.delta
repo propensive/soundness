@@ -1,19 +1,9 @@
 jiku 2 release
 
-% 0 1 0 080f17ce7e1e9cdf036e1f2f9bb996b0
+@ 0 2 0 12274a4c25a78fc317a0449199224af5
++     while the code compiles, and a malformed one is a compile error, _the version is not
++     valid_, with the reason. The interpolator takes no `$`-substitutions; for a version computed at runtime,
 
-% 0 2 0 1041ce2196b935d01673f5acd19743f7
-
-% 0 2 0 08ac1bd720753a770e2d69ee31655aeb
-
-% 0 2 0 1b80292e3a7cded717e80a53d9715ed3
-
-% 0 1 0 19bab925dd1350fb0e2f3a9b424fa13d
-
-% 0 4 0 0efffa75817a9c0a120373c98b372266
-
-% 0 12 0 0d6a324634f17ef1113e912cc78de703
-
-% 0 4 0 0dc4e445e51015df1a9435cedfaa6e5e
-
-% 0 12 0 01316baed792374e0aab94449d772210
+@ 0 2 0 1166e023d2874dd904483544060f9bbd
++       compiletime.
++   entry .semver   the macro behind `v"…"`: decodes the literal as the code compiles, and constructs the version it read

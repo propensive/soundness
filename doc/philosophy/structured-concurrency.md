@@ -33,7 +33,7 @@ being attempted. A task's failure is delivered, with its type, to the code that 
 it. If that ends the scope's body, the scope settles the tasks still running before it
 returns, so nothing is left working on behalf of a computation that has already failed.
 
-**Cancellation reaches the whole subtree.** Cancelling a scope cancels its children,
+**Cancellation reaches the whole subtree.** Canceling a scope cancels its children,
 which cancel theirs. There is no set of thread references to maintain and no possibility
 of missing one, because the ownership tree already exists.
 

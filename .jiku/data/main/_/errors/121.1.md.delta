@@ -1,4 +1,19 @@
 jiku 2 release
 
-! `failed to perform a remote operation because $reason`.
-% 0 3 0 19bbf86975ca832b0bbd2b915583ccb9
+@ 2 0 0 057921124eb9a0b41a183b8cc546001b
++ ### `↯/s.121.1.4` — `Staging`
++
++ The staged code could not be compiled, packaged or placed where the rig runs it.
++
++ **Example.** `↯/s.121.1.4 failed to perform a remote operation because the staged code could not be built or deployed`
++
++ **Resolution.** Read the detail which follows the message, when there is one; it says which step failed.
++
++ ### `↯/s.121.1.5` — `Invocation`
++
++ The staged code was built, but the process which runs it could not be started or did not complete.
++
++ **Example.** `↯/s.121.1.5 failed to perform a remote operation because the staged code could not be invoked`
++
++ **Resolution.** Read the detail which follows the message; it carries what the process wrote before it failed.
++

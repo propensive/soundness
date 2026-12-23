@@ -14,7 +14,15 @@ jiku 2 language
 
 % 0 1 0 164e1479f60a83a10dbb550e509843b4
 
-@ 0 8 0 1a3d60359dc266bc0ea0bea2ecae3fd5
+!       The companion is the way to read a variable. `Environment.editor[Text]` reads `EDITOR`:
+!       a member name in camel case becomes the conventional upper-snake-case variable name
+!       (`xdgConfigHome` is `XDG_CONFIG_HOME`), and the type argument says what the value
+!       should decode to, through a `Environment.Variable` instance for that name and type. `Environment.Variable`'s
+!       companion has instances for the well-known variables (`home`, `path`, `shell`, the XDG
+!       ones) typed as paths, `columns` as an `Int`, and a generic fallback for any name as
+!       `Text` or as any type `Decodable in Text`. A name which is not a valid identifier, or
+!       which is only known at runtime, is read with `Environment[Text](t"NAME")`.
+@ 0 8 0 0781dbe1f198c7951f1b5eacaa6fae8d
 +       Переменная читается через компаньон. `Environment.editor[Text]` читает `EDITOR`: имя
 +       члена в camel case превращается в общепринятое имя переменной в верхнем snake case
 +       (`xdgConfigHome` — это `XDG_CONFIG_HOME`), а аргумент типа указывает, во что значение
@@ -167,7 +175,51 @@ jiku 2 language
 
 % 0 4 0 002d7f567c2f732b1eb5f19cb0c83f14
 
-@ 0 44 0 0cf27626a2313f7e0c7046b11d69aa3c
+!         A property name which is a Scala keyword, such as `class` in `java.class.path`, is
+!         written in backticks.
+!     refer ambience.System
+!     entry .apply   makes a `System.Property` instance from a function on the property's text
+!         `System.Property[name, T](text => …)` is the instance which decodes a defined property with the
+!         function and panics if it is undefined; it is how the companion's fixed-type instances
+!         are written, and how a program declares the type of a property of its own.
+!     entry .generic   any property, as its raw text; raises `System.Property.Error` if undefined
+!     entry .decoder   any property, decoded to a type which is `Decodable in Text`; raises `System.Property.Error` if undefined
+!     entry .javaHome   `java.home`, as a path of any type
+!     entry .javaVersion   `java.version`, as text
+!     entry .javaVendor   `java.vendor`, as text
+!     entry .javaVendorUrl   `java.vendor.url`, as text
+!     entry .javaRuntimeVersion   `java.runtime.version`, as text (`21.0.2+13-LTS`); raises `System.Property.Error` if undefined
+!     entry .javaClassVersion   `java.class.version`, as the major class-file version (`65` for Java 21)
+!         The property is a decimal such as `65.0`; its integer part is what is wanted. Raises
+!         `System.Property.Error` if the property is undefined or does not parse.
+!     entry .fileSeparator   `file.separator`, as a `Char`
+!     entry .pathSeparator   `path.separator`, as a `Char`
+!     entry .lineSeparator   `line.separator`, as text
+!     entry .userName   `user.name`, as text
+!     entry .userHome   `user.home`, as a path of any type
+!     entry .userDir   `user.dir`, as a path of any type
+!     entry .osName   `os.name`, as text; `System.os` decodes it as an `Os`
+!     entry .osVersion   `os.version`, as text
+!     entry .osArch   `os.arch`, as an `Architecture`
+!     entry .Access   a partly-written dotted property name, extended by member access and read by application
+!       detail
+!           `System.properties.user` is a `System.Property.Access["user"]`; `.home` extends it to
+!           `System.Property.Access["user.home"]`, and `[Text]()` reads it. The name is carried in the
+!           type, so the `System.Property` instance is chosen by the full dotted name at compile time.
+!       entry #selectDynamic   extends the name by one dotted segment
+!       entry #applyDynamic   extends the name by one segment and reads the property in a single step
+!       entry #property   the dotted property name written so far, as a string
+!       entry #apply   reads the named property from the `System` in scope, decoded to the type argument
+!     entry .Error   raised when a property which was read is not defined
+!       detail
+!           Error `↯/s.62.1`: _the system property `property` was not defined_. Raised by the `generic`
+!           and `decoder` instances, and by `javaRuntimeVersion` and `javaClassVersion`, through
+!           the `Tactic[System.Property.Error]` in scope; also by other libraries which read a property
+!           they need, such as `LocalClasspath` reading `path.separator`.
+!       entry #property   the dotted name of the property which was not defined
+!     entry #read   decodes a property's optional text, given its name, to the instance's type
+!     entry #Self   the property's name, as a literal string type
+@ 0 44 0 1a3ba82970a78d291a0424d91c6c36c0
 +         Имя свойства, являющееся ключевым словом Scala, например `class` в `java.class.path`,
 +         записывается в обратных апострофах.
 +     refer ambience.System

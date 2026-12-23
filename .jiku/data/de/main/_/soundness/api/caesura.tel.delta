@@ -20,7 +20,41 @@ jiku 2 language
 
 % 0 1 0 15d95f305756d2db055618a7d945de9b
 
-@ 0 34 0 0c8f7988eb6e51660724f5f3c513267f
+!   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
+!       `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
+!       names comes from parsing under a header-bearing format, or from the case-class
+!       constructor, `Dsv(data, columns)`.
+!   entry .optionalDecodable   decodes an `Optional` field: a missing cell is `Unset`, a present one is decoded by the inner type
+!       A row with no cells — a short positional row, or a header column the row lacks — decodes
+!       to `Unset`; a present cell, even an empty one, is decoded by the inner type's
+!       `Decodable in Dsv`. Both answers are policies chosen in `optionalityOptions`: a strict
+!       `Decodable.Absence in Dsv` raises `Dsv.Error.Reason.Absent` for a missing cell, and a
+!       lenient `Decodable.Fault in Dsv` reads a cell the inner decoder rejects as `Unset`.
+!       The defaults are lenient absence and strict faults. Needs a `Dsv.Format` and a
+!       `Tactic[Dsv.Error]`.
+!   entry .encoder   writes any type which is `Encodable in Text` as a one-cell row
+!   entry .int   decodes the first cell of a row as an `Int`, raising `Dsv.Error` and continuing if it cannot
+!       As every primitive cell decoder: a missing cell raises `Dsv.Error.Reason.Absent` and an
+!       unparseable one `Dsv.Error.Reason.Unparseable(cell, t"Int")`, each through `raise`, so
+!       that an accruing strategy collects the error and decoding goes on with `0`. Needs a
+!       `Dsv.Format` and a `Tactic[Dsv.Error]`.
+!   entry .long   decodes the first cell of a row as a `Long`, raising `Dsv.Error` and continuing if it cannot
+!   entry .double   decodes the first cell of a row as a `Double`, raising `Dsv.Error` and continuing if it cannot
+!   entry .float   decodes the first cell of a row as a `Float`, raising `Dsv.Error` and continuing if it cannot
+!   entry .boolean   decodes the first cell of a row as a `Boolean`: only `true` and `false` are accepted
+!       Any other text, including `TRUE` or `1`, raises `Dsv.Error.Reason.Unparseable` and
+!       decoding continues with `false`.
+!   entry .text   decodes the first cell of a row as `Text`; raises `Dsv.Error` only if the cell is missing
+!   entry .string   decodes the first cell of a row as a `String`; raises `Dsv.Error` only if the cell is missing
+!   entry .decodableDerivation   derives a row decoder for any product type, taking its fields' cells in turn
+!       Each field takes as many cells as its span (`Spannable`): one for a field which is
+!       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
+!       a header-bearing format, each field is instead found by the column of its own name,
+!       exactly as the field is spelt, and a field whose column is absent receives an empty
+!       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
+!       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
+!       decoded cleanly.
+@ 0 34 0 03f320e495d18b3214b15b80abd09213
 +   entry .apply   erzeugt eine Zeile aus ihren Zellen, als Argumente oder als `Iterable[Text]` gegeben
 +       `Dsv(t"a", t"b")` und `Dsv(cells)` erzeugen eine Zeile ohne Spaltennamen. Eine Zeile mit
 +       Spaltennamen entsteht durch Parsen unter einem Format mit Kopfzeile oder über den
@@ -80,7 +114,23 @@ jiku 2 language
 +         Position steht nicht im Fehler selbst (`#row` und `#column` sind `Prim`, `#offset` ist
 +         `0`), sondern im `Sheet.Cell`-Fokus, den eine sammelnde Strategie mit ihm vermerkt.
 
-@ 0 16 0 186e6081f1fe9f8f087105129b83330d
+!           `MisplacedQuote` (subcode 1) is a parse failure: a quote character found after the
+!           start of an unquoted cell. `Absent` (2) is a decode failure for a cell the row does
+!           not have. `Unparseable(value, expected)` (3) is a decode failure for a cell whose
+!           text, `value`, could not be read as the type named by `expected`.
+!       entry #number   the reason's subcode, which follows the error number 364
+!     entry .apply   makes a decode-phase error from a format and a reason, with no position
+!         The position is filled with placeholders (`Prim`, `Prim`, `0`), since a decoder's
+!         position is carried by the `Sheet.Cell` it is focused on.
+!     entry #format   the `Dsv.Format` the data was read under
+!     entry #reason   the `Dsv.Error.Reason` for the failure
+!     entry #row   the 1-based row of a parse failure; `Prim` for a decode failure
+!     entry #column   the 1-based column of a parse failure; `Prim` for a decode failure
+!     entry #offset   the character (UTF-16 code-unit) offset of a parse failure into the decoded text; `0` for a decode failure
+!         A byte offset is not available: the parser reads text which has already been decoded
+!         from bytes.
+!   entry .Format   the conventions of a delimited format: header row, delimiter, quote and escape characters
+@ 0 16 0 1dd8d8aae6589c4a0d85aaa8d3d0c9e5
 +           `MisplacedQuote` (Untercode 1) ist ein Parse-Fehler: ein Anführungszeichen, das nach dem
 +           Beginn einer nicht quotierten Zelle gefunden wurde. `Absent` (2) ist ein Dekodierfehler
 +           für eine Zelle, die die Zeile nicht hat. `Unparseable(value, expected)` (3) ist ein

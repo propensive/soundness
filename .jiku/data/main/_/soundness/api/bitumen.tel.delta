@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 1 0 170af30ee833fd7815f6a7596ccb2832
++     The library is split into three source sets:
+
+@ 1 0 0 07ff00a2018eb6dc0c3120e5c6c26852
++     - `bitumen.media` — `detectables.tarDetectable`, which recognizes a tar archive by the
++       `ustar` magic of its first header, as the media type `application/x-tar`.
+
+@ 0 1 0 1773979e39fc48e60f25ee159adab24f
++     All but `TarEntryWriter` is exported to the `soundness` umbrella. The three JVM givens are top-level
+
+@ 0 1 0 09a9a5e9451c0d1813340a109b56c9e7
++     entry .Reason   why an archive could not be read or written: an enum of fourteen cases
+
+@ 0 1 0 1bfb5ebb84b800120d7ce53b6341f7f8
++       entry #number   the reason's number, `1` to `14`, which becomes the error's sub-number
+
+@ 0 1 0 1635550cd1a5fe710d3cec8d7b0ac8d8
++ entry .UnixMode   a Unix permission mode as eleven named bits
+
+@ 0 1 0 0d101d31e6c7f4981f558184b6622b27
++       Only the eleven named bits are read; the sticky bit and the file-type bits are ignored.

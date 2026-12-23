@@ -1,5 +1,11 @@
 jiku 2 release
 
+@ 0 1 0 05fe48f23dcf477b1e06c955de9b864b
++     an `Archetype.Favicon` in the head — and supplies its one obligation, `content`, the central matter.
+
+@ 0 1 0 19aceaf6479dd4ce1c2f3d076557dfc7
++   refer graffiti.Archetype.StandardMetadata
+
 @ 2 0 0 10f8021a0e2317d6022d77448ac0cf28
 +   entry .StandardMetadata   the metadata nearly every page wants: a description and a responsive viewport
 +       `Archetype.StandardMetadata(description)` extends `Archetype.Viewport` and adds a `<meta name="description">`

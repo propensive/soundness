@@ -27,5 +27,7 @@ jiku 2 language
 @ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
 +     `Error` を持つマクロは、それを受け取るオーバーロードを通じて報告し、コードを自分でメッセージに書き込まない。`halt(error)` と `halt(error, position)` はエラーのコードとそのメッセージを報告し、`halt(error, message)` と `halt(error, message, position)` は、位置が誤りの箇所を示すリテラルのために、別のメッセージの前にそのコードを報告する。コードは一度だけ書かれ、メッセージが色付きのときは色付きで、コードを持たないエラーにはまったく書かれない。
 
-@ 2 2 0 0137b6883278c1241f3c1df505f16590
+!     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
+!     which raises at run time reports the same error at compile time.
+@ 0 2 0 023136a661e167f214cb645da5332b2d
 +     `contingency` の `Tactic.Halt` は、発生させられた `Error` を、その `halt` に変えるので、実行時に発生させるパーサーは、同じエラーをコンパイル時に報告する。

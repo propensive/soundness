@@ -76,7 +76,7 @@ entry .Shrink   how a classpath is shrunk: the options, and the patterns of clas
       was capture-checked is read from its TASTy, and need not be said.
   entry #keep   patterns of classes to keep whole, which reflection reaches
       A class which matches is treated as instantiated, and every member of it is kept, with
-      all that those members reach. It is what a class found by name at run time needs: one
+      all that those members reach. It is what a class found by name at runtime needs: one
       loaded with a `Class.forName` whose argument is not a literal, or read as a resource.
   entry #pin   patterns of top-level classes whose units are copied as they are
       A unit which matches is not recompiled. Its classes are copied whole, and everything

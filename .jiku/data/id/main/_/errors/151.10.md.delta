@@ -1,6 +1,8 @@
 jiku 2 language
 
-@ 0 2 0 10717f1e18327d330180ee9b9a164568
+! Raised at compile time by Phalanx's `simd` macro when the `Simd.Backend` in scope is not
+! one which can decide the loop's code.
+@ 0 2 0 145b36944790ae430f8b27a67643390d
 + Dimunculkan pada waktu kompilasi oleh makro `simd` milik Phalanx ketika `Simd.Backend` dalam cakupan bukan
 + backend yang dapat menentukan kode loop tersebut.
 

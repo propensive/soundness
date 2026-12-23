@@ -7,7 +7,12 @@ jiku 2 language
 +     只生成向量指令；`soundnessSimd` 只生成顺序循环。
 +     没有默认值，因此在作用域中有一个后端之前，循环无法通过编译。
 
-@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
+!     The library has a single component, `phalanx.core`, whose vector kernels are in a source
+!     set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
+!     `Simd` (with its `Backend`) and `Reassociation` are exported to the `soundness` umbrella, with the
+!     choice packages `simdBackends` and `simdPermits`, and on the JVM `Offheap`. `Lane` is not, since parasite exports a `Lane` of its
+!     own, and a loop seldom needs to name the type.
+@ 0 5 0 002483d73c2fa503153f70da38a9bddd
 +     该库只有一个组件 `phalanx.core`，其向量内核位于一个仅供 JVM 使用的源码集中。
 +     `simd`、`Mask`、`Vectorizable`、`Updatable`、`Broadcastable`、`Simd`（及其 `Backend`）
 +     和 `Reassociation` 都导出到 `soundness` 总括包，连同选择包 `simdBackends` 和

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0582bd04078f22611a274f621f4a414e
++ The placement engine decides where each piece of text goes. It takes every label with its measured size,
+
+@ 0 1 0 1073a9da107a94ef0b441823226656f5
++ the other labels will end up, and so it cannot avoid them. The engine resolves this by running

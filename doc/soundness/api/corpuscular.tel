@@ -58,8 +58,8 @@ detail
     ##
     ```
 
-    The library has one source set, `corpuscular.core`, written in portable Scala, so the
-    checksums compute the same values on the JVM, Scala.js, Scala Native and WebAssembly.
+    The library has one source set, `corpuscular.core`, whose loops have a JVM form and a portable
+    one; the checksums compute the same values on the JVM, Scala.js, Scala Native and WebAssembly.
     `Adler32`, `Algorithm`, `Crc32`, `Crc64` and `Digestion` are exported to the `soundness`
     umbrella.
 
@@ -130,9 +130,9 @@ entry .Crc32   the standard CRC-32 checksum, as used by gzip, PNG, ZIP and XZ
       `Accumulator#value` returns it as an unsigned `Long`.
   refer corpuscular.Crc64
   refer corpuscular.Adler32
-  entry .table   the 256-entry lookup table of the bytewise CRC-32 algorithm
-      A frozen `Array[Int]`, computed once, indexed by the low byte of the running CRC xor the
-      next input byte.
+  entry .table   the eight 256-entry slicing tables of CRC-32, flattened into one array
+      A frozen `Array[Int]` of 2048 entries: `table(n)` for `n` under 256 is the classic bytewise
+      table, and `table(k*256 + n)` folds a byte `k` positions further into an eight-byte word.
   entry .checksum   the CRC-32 of a sequence of byte segments, taken as one stream, as an `Int`
       As PNG chunks and ZIP entries need: `Crc32.checksum(a, b)` equals the checksum of `a`
       followed by `b`. With no segments, or an empty one, the result is 0.

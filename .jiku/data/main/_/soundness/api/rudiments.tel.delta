@@ -1,0 +1,96 @@
+jiku 2 release
+
+@ 0 1 0 09414af2352077971c2ed6a44ac7aba6
++       count with `kib`/`mib`/`gib` literals), `Digit`, and the compiletime helpers `typeName`,
+
+@ 0 1 0 004ffe1ba55ff23c092e2abfd8981efa
++     count.since(_ + 1)                 // 1, by incrementAndGet
+
+@ 0 1 0 0ba2456801e338430b9d8820f835d35f
++ entry .typeName   `typeName[T]`: the name of a type, as text, at compiletime
+
+@ 0 1 0 03bda0ea9a2bd9470abd6b0422146086
++     only at compiletime and has no runtime representation, so it may be passed where an
+
+@ 1 0 0 18ccb2a45dfe20851b3ee2d17463efce
++     A `Buffer` is searched with `where` and `seek` too.
+
+@ 0 1 0 1991367645773eda00d2850c5129c6f5
++     `head`: an element on a `Populated` receiver, `Optional` otherwise. A `Buffer` and a
++     `Queue` have a `last` of their own, always an `Optional`, and a `Queue` a `head`, its front.
+
+@ 1 0 0 00e07003585679b607910c095a947615
++     For a `List` or a frozen array it is a copy, and needs `dysasymptotics.linearEdit`.
+
+@ 0 1 0 19f04158d02e100c07519fb87d72c78c
++     the list and needs `dysasymptotics.linearAccess`; a `Map`, a `Ledger` or a frozen array is
++     copied, and needs `dysasymptotics.linearEdit`.
+
+@ 0 1 0 06e5ddd64fe722591462c91c62f8062b
++ entry .omit  a copy of a container without one key, or one position
+
+@ 0 1 0 1a56088b50679c7809284683fea107f3
++     `omit`s a position. Through the receiver's `Omissible` instance. Needs `dysasymptotics.linearEdit`.
+
+@ 0 1 0 02e674e1bb6563d41d8992ada79744a7
++     a `List`), and grown from an iterator otherwise. A `Buffer` is sorted in place likewise,
++     by `buffer.sort()` and `buffer.order(lambda)`.
+
+@ 0 1 0 1669fe09692b7d2816cc586b82b8a3c5
++     result: an insertion when the key was absent, an update otherwise. The map is copied, so it
++     needs `dysasymptotics.linearEdit`.
+
+@ 0 1 0 0817708acc55f7950973087633df5d7c
++     the key is absent: a multimap's insertion. Needs `dysasymptotics.linearEdit`.
+
+@ 0 1 0 02ec50738e7babd30d54cbff94748943
++ entry .contains   `tuple.contains[T]`: whether a tuple type has a component of a type, at compiletime
+
+@ 0 1 0 07ab56c2d400ba8b0a44136a0d7ee702
++     Computed at compiletime from the types; not exported to the umbrella.
+
+@ 0 1 0 0b003c27720a9f5514bb8a66e5f62842
++         shape at compiletime: `_ + 1` becomes `getAndIncrement`/`incrementAndGet`, `_ + n`
+
+@ 0 1 0 169cb77e434c5e4900ade12adf23d627
++         The transition is a lambda literal, inspected at compiletime for its shape; `ere(n)`
+
+@ 0 1 0 1fc12a59342e30a8074e7482e0b77844
++         same operations and the same compiletime recognition of transition shapes (reaching
+
+@ 0 1 0 0da3443fa7e637c30252f96ec546fe4d
++     `Ordinal`, a `Bijection` by key. It dispatches at compiletime on the index's type: an
+
+@ 0 3 0 166be86e484f96eb082d967480d12437
++       `List`, a `Set` and the frozen array, all O(n) — demands the `Dysasymptotic.LinearEdit` marker,
++       so a file which appends to a list imports `dysasymptotics.linearEdit` and says so; a
++       `Sequence` or a `Chain` appends ungated. Subtype-parametric in the receiver, so a
+
+@ 0 1 0 0bf87a32fe9bce971e59d6ea8c2a0221
++       import dysasymptotics.linearEdit
+
+@ 0 1 0 11a54c60b13fec2014ffd68bf0f50705
++       Set(2, 3, 5) :+ 7            // Set(2, 3, 5, 7), copying the set
+
+@ 0 1 0 1ce12fff2b87ffa2189e959e4d510d57
++   entry .list   appends to a `List` by copying it: gated on `linearEdit`
+
+@ 0 2 0 008f2f905932617d1fa74703acc3dd3f
++   entry .set   adds an element to a `Set` by copying its table: gated on `linearEdit`
++   entry .frozenArray   appends to a frozen array by rebuilding it: gated on `linearEdit`
+
+@ 0 2 0 089a06017323cc081519a7fdca92aba6
++     Shipping in the `concordance` library. On a `List`, a `Set` or a frozen array it needs
++     `dysasymptotics.linearEdit` in scope, since the append is linear. In a pattern,
++     `case most :+ last` matches a `Sequence` which is not empty, as all but its last element
++     and its last.
+
+@ 0 1 0 003c4c730d0a47060d43cbf3a0705b76
++       `Chain`, so only the frozen array's rebuild is gated on `Dysasymptotic.LinearEdit`; a
+
+@ 0 1 0 069dd512cebbc345065d10a17745061e
++   entry .frozenArray   prepends to a frozen array by rebuilding it: gated on `linearEdit`
+
+@ 0 1 0 01e74d123c55e715191943fd6ad0149b
++     Shipping in the `concordance` library. In a pattern, `case first +: rest` matches a
++     `Sequence` which is not empty, as its first element and the rest.

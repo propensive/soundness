@@ -27,7 +27,7 @@ row  `x.toString.tt`, a `render(x): Text` or `name(x): Text` helper  `x.show` (`
 row  `private inline def kebab(s: String): Text = Text(s)`  `.tt` at the call site
 row  `text.s.replace(…).nn.tt`, any `.s … .tt` round trip  a `Text` operation from gossamer, or add one
 row  `Integer.parseInt(hex.s, 16)`  `hex.deserialize[Hex]`, or `text.as[Int]` (`Decodable`)
-row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` with a `CharEncoder` in scope
+row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` with a `Codepage` in scope
 row  a hand-written `toList`/`toMap` on a container  a `Convertible` instance, then `.to[List]`/`.to[Map]`
 row  a `match` mapping each constructor of one enum to one of another  `Enumerable`/`Extractable`, or a method on the source type
 row  `if x == sentinel then Unset else x`  `x.puncture(sentinel)`
@@ -193,6 +193,6 @@ one-line adapter chain with no logic in it; a private or local definition also b
 verb or an adapter call in a short body. Widen or narrow with the rule's `gate` lines.
 
 The model is nondeterministic. The census is a ranking to work from, not a count to defend; the
-booleans are recorded so a surprising score can be audited against the code, and a judgement
+booleans are recorded so a surprising score can be audited against the code, and a judgment
 is kept by the definition's digest, so a re-run asks the model only about definitions that have
 changed — or every one, once, after the rubric has.

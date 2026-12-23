@@ -1,6 +1,4 @@
 jiku 2 release
 
-!             java.io.BufferedReader(java.io.InputStreamReader(summon[Stdio].in)).readLine().nn.tt
-% 0 1 0 127992ababecaa18090e7da03d12d53f
-
-% 0 1 0 1d336e51b009424705bd8bd59d1f19ba
+@ 0 1 0 183200242eae702a14055b911de38a33
++           descriptor the client did not advertise, or opens again while open, is ignored.

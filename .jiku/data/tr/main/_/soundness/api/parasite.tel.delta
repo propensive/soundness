@@ -50,7 +50,13 @@ jiku 2 language
 +       Gövde bitmemişse `Async.Error(Incomplete)`, iptal edilmişse `Async.Error(Cancelled)`
 +       bildirir ve başarısız olmuşsa özgün istisnayı yeniden fırlatır. Şunu gerektirir:
 
-@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
+!       Every way a strand can *suspend* is routed through its supervisor, so a supervisor is the
+!       whole platform seam: a backend for a different execution model — an event loop over
+!       WASI waitable sets, say — is a `Supervisor` implementation selected by a `Threading`
+!       given, and nothing else in parasite touches the platform. The implementations provided
+!       are `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
+!       and `Supervisor.Javascript`, each the value a `threads` given hands out.
+@ 0 6 0 0fb7ba2dccc76e37005b6c8aeefd7ddb
 +       Bir lifin *askıya alınabildiği* her yol denetleyicisinden geçer; bu yüzden denetleyici,
 +       platform dikiş yerinin tamamıdır: farklı bir yürütme modeli için bir arka uç — örneğin WASI
 +       beklenebilir kümeleri üzerinde bir olay döngüsü — bir `Threading` given'ıyla seçilen bir
@@ -78,7 +84,7 @@ jiku 2 language
 +       `supervisors.globalSupervisor` ile `unsupervised.orphanMonitor`'ün arkasındaki denetleyicidir. Scala Native'de
 +       `Supervisor.Virtual` ve `Supervisor.Adaptive` da onun üzerinden çatallar.
 
-@ 8 7 0 19757ebb2009eeea1a871656693eb859
+@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   görev başına bir iş parçacığı başlatmak yerine görevleri boşta bekleyen taşıyıcı iş parçacıklarına veren bir denetleyici
 +     detail
 +         `fork`, bekleyen boşta bir taşıyıcı varsa görevi ona verir ve yalnızca hiç yoksa yeni bir taşıyıcı
@@ -87,14 +93,14 @@ jiku 2 language
 +         birkaç mikrosaniye sürer; böylece ince taneli yayılım — öğe başına bir görev, bir döngüde
 +         başlat ve birleştir — artık iş parçacığı oluşturmanın baskınlığında olmaz.
 
-@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
 +         Havuz asla aç kalmaz: `park` ile ya da başka herhangi bir yolla (JDK G/Ç,
 +         `Thread.sleep`, bir `synchronized` bloğu) engellenen bir görev taşıyıcısını tutar ve sonraki `fork`
 +         bir başkasını başlatır; böylece en kötü durum tam olarak görev başına bir iş parçacığıdır; sabit boyut,
 +         görevlerin beklediği bir kuyruk ya da telafi mantığı yoktur. `idleLimit`'in (varsayılan olarak 256) üzerindeki boşta taşıyıcılar
 +         emekliye ayrılır; bu, bir patlamadan sonra havuzun belleğini sınırlar.
 
-@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
 +         İptal bir el sıkışmadır: her görev girdisi küçük bir durum makinesi çalıştırır; böylece bir göreve
 +         yöneltilen kesme, görev bağlıyken iletilir ya da bağlanana kadar ertelenir ve aynı taşıyıcı üzerinde
 +         sonraki çalışan göreve asla sızmaz. Bedelleri şunlardır: bir görevin kendine ait bir
@@ -104,7 +110,7 @@ jiku 2 language
 +         yükleyen kod, iş parçacığınınki yerine bilinen bir sınıf yükleyiciden başlamalıdır. Bir görevin
 +         `Thread.currentThread`'i, görev süresince sabittir.
 
-@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Alt sınıflar `spawn`'ı (bir taşıyıcı iş parçacığının nasıl başlatılacağı) sağlar ve
 +         `idleLimit`'i geçersiz kılabilir; `Supervisor.Pooled` her platform için örnektir.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -117,7 +123,7 @@ jiku 2 language
 +     entry #strand   çağıran bir taşıyıcıysa çağıran taşıyıcının lifi, değilse geçerli iş parçacığınınki
 +     entry #park   kısa bir süre döner, ardından çağıran taşıyıcıyı park eder; önceki bir unpark'ın bıraktığı izni dikkate alır
 
-@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
 +   entry .Javascript   JavaScript'in olay döngüsü için tek iş parçacıklı, hevesli model
 +       Çatallanan her görev, `fork` anında, çağıran lif üzerinde sonuna kadar çalışır; böylece böyle bir görevin
 +       sonuçlandırdığı her söz, kimse onu bekleyemeden önce zaten tamamlanmıştır ve park etmeye
@@ -209,7 +215,18 @@ jiku 2 language
 +       tamamlanma sırası hakkında hiçbir şey söylemez; görevler zaten paralel çalışır. İptal edilmiş ya da
 +       başarısız bir üye, dizinin `await`'inde bildirir. Bir `Monitor` ve bir `Probate.Shared` gerektirir.
 
-@ 0 11 0 126f6430a51718fb1f7969f991c22792
+!   entry .platformThreads   each task on a new platform thread: `Supervisor.Platform`
+!   entry .virtualThreads   each task on a virtual thread: `Supervisor.Virtual`
+!       Needs Java 21 and fails at runtime on an older JVM; forks platform threads on Scala
+!       Native, where there is no Loom.
+!   entry .adaptiveThreads   virtual threads where the JVM has them, platform threads otherwise: `Supervisor.Adaptive`
+!   entry .pooledThreads   tasks on reusable carrier threads: `Supervisor.Pooled`
+!       For fine-grained fan-out, where a thread start per task would dominate; a task has no
+!       thread of its own, so thread-locals persist across the tasks a carrier runs.
+!   entry .javascriptThreads   tasks run eagerly at their fork, on one strand: `Supervisor.Javascript`
+!       The model for Scala.js, with the limits of a single strand: no interleaving, instant
+!       sleeps, and a panic on a wait which no completed task could ever end.
+@ 0 14 0 1db7b97b8600ca510108cc2bdd1b16d5
 +   entry .platformThreads   her görev yeni bir platform iş parçacığında: `Supervisor.Platform`
 +   entry .virtualThreads   her görev bir sanal iş parçacığında: `Supervisor.Virtual`
 +       Java 21 gerektirir ve daha eski bir JVM'de çalışma zamanında başarısız olur; Loom'un olmadığı

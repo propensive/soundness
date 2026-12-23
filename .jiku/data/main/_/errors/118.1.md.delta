@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 0021361a51c4d46b1a262b88eba42ac7
++ row  `↯/s.118.1/t.2.25`  `WidthNotDecimal`  a `width` is not a canonical positive decimal
++ row  `↯/s.118.1/t.2.26`  `WidthConflict`  a `width` conflicts with the width already declared, or with its codec's fixed width
++ row  `↯/s.118.1/t.2.27`  `WidthWithoutEncoding`  a scalar declares a `width` but no `encoding`
++ row  `↯/s.118.1/t.2.28`  `IndexNotApplicable`  an `index` is declared on a field which is not repeatable, or not a Struct or Scalar
++ row  `↯/s.118.1/t.2.29`  `IndexPathInvalid`  an `index` path is not a valid TELP, or is the root path on a Struct-typed field
++ row  `↯/s.118.1/t.2.30`  `IndexPathUnresolved`  an `index` path does not resolve to a Scalar within the field's type
++ row  `↯/s.118.1/t.2.31`  `WidthWithIntern`  a scalar declares both a `width` and `intern`
+
+@ 1 0 0 16004884cc801ec60cabb1d350fcbe8c
++ row  `↯/s.118.1.501`  `NestingLimitExceeded`  the document nesting exceeds the supported limit of 256

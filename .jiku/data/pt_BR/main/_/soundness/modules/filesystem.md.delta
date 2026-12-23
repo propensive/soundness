@@ -44,7 +44,10 @@ jiku 2 language
 + mantido sobre o arquivo durante o bloco, de modo que um segundo `hold` do mesmo arquivo, neste
 + programa ou em outro, é recusado com `Busy`:
 
-@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
+! `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
+! `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
+! name now leads to, and says whether there was one:
+@ 0 3 0 17a2364834c1c373115653cd30d7d48d
 + `observe` dá um `Observer`, que lê o que o proprietário publica. O seu `map` empresta uma visão
 + `Offheap` da versão que ele mantém, e o seu `refresh` o move para a versão a que o nome agora
 + leva, e diz se havia uma:

@@ -54,26 +54,29 @@ detail
 
     - `jacinta.core` — `Json` and everything above; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
       the `j"…"` and `jp"…"` interpolators, and the choice packages `formatting`,
-      `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` and `conversions`.
+      `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess`, `conversions`,
+      `performanceTuning` and `equalities`.
       Compiles for the JVM, Scala.js and Scala Native.
     - `jacinta.schema` — `JsonSchema`, a JSON Schema document derived from a Scala type or read
       from JSON, `verify`, which checks a `Json` against the schema of a type and returns it
-      typed so that its fields navigate with compile-time checking, and the `@memo` annotation.
-    - `jacinta.http` — JVM only: the `postables`, `servables` and `construables` packages, which
+      typed so that its fields navigate with compiletime checking, and the `@memo` annotation.
+      JVM only.
+    - `jacinta.http` — the `postables`, `servables` and `construables` packages, which
       send a `Json` as an `application/json` request body, serve one as a response, and read an
-      API's JSON body as a `Json`.
+      API's JSON body as a `Json`, and `detectables`, which recognizes one.
     - `jacinta.time` — the `encodables`, `decodables` and `parsables` packages, which carry
       aviation's `Instant` and `Duration` as whole numbers of milliseconds.
-    - `jacinta.staged` — `InlinableStager`, the compile-time machinery which lets a user-written
+    - `jacinta.staged` — `InlinableStager`, the compiletime machinery which lets a user-written
       `Inlinable` be evaluated as a generated parser is spliced; nothing in it is called by hand.
 
-    Everything is exported to the `soundness` umbrella, and every choice package here merges
+    Nearly everything is exported to the `soundness` umbrella, and every choice package here merges
     with the umbrella's package of the same name. The choice packages hold *givens*, and
     `import soundness.*` does not import givens, so each is imported by name:
     `import formatting.indentedJsonFormatting`, `import numberModes.doubleNumberMode`,
     `import discriminables.jsonByKindDiscriminable`, `import dynamicAccess.dynamicJson`, and so
     on. The `Json.Formatting` is the one given most code must choose, since `show`, `emit` and
     the HTTP givens all need one.
+    `Bcd`, `Inlinable`, `jsonSchematics` and `Parser` are not exported, and are imported from `jacinta`.
 
 refer jacinta.Json
 refer jacinta.JsonPointer
@@ -127,7 +130,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       (`#apply`). With `dynamicAccess.dynamicJson` imported, a field reads as a member,
       `json.name`, and is set with `json.name = value` or removed with `json.name = Unset`
       (`#selectDynamic`, `#updateDynamic`); a document `verify`'d against a type navigates its
-      fields with compile-time checking and needs no such import. Deeper updates are written
+      fields with compiletime checking and needs no such import. Deeper updates are written
       with `json.lens(_.a.b = …)` from the `optics` package.
 
       **Writing.** `show` renders the whole document as `Text` in the `Json.Formatting` in scope
@@ -388,7 +391,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       tracked.locateKey(JsonPointer()(t"a")).let(_.column) // 3
       ```
   entry .interpolator   the macro behind `j"…"`: a JSON literal checked as it compiles, with typed holes
-      The `Interpolable` instance for `Json`. The literal is parsed at compile time, and a
+      The `Interpolable` instance for `Json`. The literal is parsed at compiletime, and a
       syntax error is reported at the offending character. A hole `$x` substitutes any value
       `Encodable in Json`; `$xs*` inside an array splices every element of a collection
       (an `Iterable`, or a branded `List(…)` literal); a `$map` hole among an object's fields
@@ -401,6 +404,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
   entry .jsonEncodableInText   a document as compact `Text`, whatever formatting is in scope
       The `Encodable in Text` instance, `json.encode`: always compact, so a `Json` field
       written inside another format is single-line.
+  entry .embeddable   a JSON resource embedded as the code which constructs its value: `resource.embed[T in Json]`
   entry .discriminatedUnion   a `Discriminable` which tags a variant with a field of the given name
       `Json.discriminatedUnion[Shape](t"type")` is a `Json.DiscriminantField` under the key
       `type`: the shape `{"radius":1.0,"type":"Circle"}`. The `discriminables` package's
@@ -572,7 +576,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         `given T is Json.Parsable = Json.Parsable.derived`. Fields are read through the
         `Json.Field` fallback chain, so nested records parse directly too; a sum's
         `Discriminable in Json` chooses the token-level dispatch.
-    entry .staged   a monomorphic parser generated at compile time, with no interpretive machinery at runtime
+    entry .staged   a monomorphic parser generated at compiletime, with no interpretive machinery at runtime
         The staged counterpart of `.derived`, with identical semantics: a case class parses
         through typed local slots and packed-literal key dispatch, and a sealed sum dispatches
         its tag through a comparison chain into per-variant parsers. A staged sum needs a
@@ -631,7 +635,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
     detail
         The typeclass the product derivation resolves per field: `Json.Field(parsing)` adapts
         any `Json.Parsing` (`.apply`). Its instances are `.fieldOptional`, `.fieldOption`,
-        `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSeries` and `.fieldMap` for the
+        `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` and `.fieldMap` for the
         element-wise cases, and `.field`, the universal fallback, so nested products parse
         directly even where only the outer type opted in. Deliberately not a subtype of
         `Json.Parsable`, and not for use beyond writing a field parser.
@@ -1168,8 +1172,16 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         ```
     refer jacinta.numberModes
     entry .default   the mode in scope when none is imported: `Full`
+  entry .Tuning   whether the parser searches the rest of a long string with vectors: `Scalar` or `Simd`
+    detail
+        A string's first 64 bytes are always searched a word at a time. Under `Simd` the rest
+        of a longer one is searched with vector instructions, which is faster where strings
+        run to hundreds of bytes and a little slower where they do not; the result is the same
+        either way. `.default` is `Scalar`, and `performanceTuning.simdJsonParsing` selects
+        `Simd`.
+    entry .default   the tuning in scope when none is imported: `Scalar`
 
-entry .Json1   the mixin holding the direct-path givens of `Json`'s companion
+entry .Json1  the mixin holding the direct-path givens of `Json`'s companion
   hidden
   detail
       Not for direct use: a layer of `object Json`'s given-priority chain, above `Json2`.
@@ -1212,7 +1224,7 @@ entry .Json2   the mixin holding the derived-path and element-wise givens of `Js
   entry #fieldArray   reads any `Iterable` collection field directly, with a `Factory` in scope
   entry #fieldList   reads a `List[T]` field directly
   entry #fieldSet   reads a `Set[T]` field directly
-  entry #fieldSeries   reads a `Sequence[T]` field directly
+  entry #fieldSequence   reads a `Sequence[T]` field directly
   entry #fieldMap   reads a `Map[K, V]` field directly, decoding each key from text
   entry #optionalParsable   an `Optional[T]` parses directly when `T` has opted in
   entry #encodableOver   `value.in[Text over Json]`: a value's JSON text, through the tree
@@ -1582,6 +1594,19 @@ entry .numberModes   the three `Json.NumberMode`s, each a given to import by nam
   entry .doubleNumberMode   the leading digits as a `Double`, as Jackson and Circe do
   entry .bcdNumberMode   the raw packed accumulator as an opaque `Long`, with no allocation
 
+entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
+  detail
+      Whether the parser searches what is left of a long string with vectors: see
+      `Json.Tuning`. Without an import the default is `Scalar`.
+  entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
+  entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
+
+entry .equalities   another way to compare two `Json` values, a given to import by name
+  detail
+      Without an import two documents are equal when their values are, whatever the order of
+      their keys and however a number is written.
+  entry .representationalJsonEquality   `Json is Discernible` by representation: a number as it is held, an object's keys in order
+
 entry .optionalityOptions   how an `Optional` or `Option` field reads an absent key, a `null`, or a rejected value
   detail
       An `Optional` (or `Option`) field answers three questions, each a separate given with a
@@ -1701,7 +1726,7 @@ entry .conversions   a `Conversion` from any `Encodable in Json` value to `Json`
       lens assignment, `json.lens(_.name = t"x")`, does not need it.
   entry .encodableToJson   `Conversion[T, Json]` for any `T` that is `Encodable in Json`
 
-entry .postables   sends a `Json` as an `application/json` request body; JVM only
+entry .postables   sends a `Json` as an `application/json` request body
   detail
       `jacinta.http`. The given needs a `Codepage` and a `Json.Formatting`, and renders the
       document with `show`, encoded in the codepage, under the media type `application/json;
@@ -1715,17 +1740,23 @@ entry .postables   sends a `Json` as an `application/json` request body; JVM onl
       ```
   entry .jsonPostable   `Json is Postable`: a request body of the document's text, as `application/json`
 
-entry .servables   serves a `Json` as an `application/json` response body; JVM only
+entry .servables   serves a `Json` as an `application/json` response body
   detail
       `jacinta.http`. The given needs a `Codepage` and a `Json.Formatting`, and renders the
       document with `show` into a fixed-length response body.
   entry .jsonServable   `Json is Servable`: a response of the document's text, as `application/json`
 
-entry .construables   reads an API body of media type `application/json` as a `Json`; JVM only
+entry .construables   reads an API body of media type `application/json` as a `Json`
   detail
       `jacinta.http`. The given which lets an API description (apoplexy's `Api`) construct a
       `Json` from a request or response whose media type is `application/json`.
   entry .jsonConstruable   `"application/json" is Construable to Json`
+
+entry .detectables   recognizes content as `application/json` by how it opens
+  detail
+      `jacinta.http`. JSON reserves no signature, so a match is plausible rather than certain.
+  entry .jsonDetectable   `"application/json" is Detectable`: content whose first byte after whitespace is `{` or `[`
+      A document which is a bare string, number or literal is not recognized.
 
 entry .encodables   aviation's `Instant` and `Duration` encoded as milliseconds, each a given to import by name
   detail
@@ -1765,7 +1796,7 @@ entry .parsables   aviation's `Instant` and `Duration` read directly from the to
   entry .instantJsonParsable   `Instant over Unix` read directly from a JSON integer of milliseconds
   entry .durationJsonParsable   `Duration` read directly from a JSON integer of milliseconds
 
-entry .InlinableStager   the compile-time staging compiler behind `Inlinable.parsable`
+entry .InlinableStager   the compiletime staging compiler behind `Inlinable.parsable`
   hidden
   detail
       Not for direct use. `jacinta.staged`. When a parser is generated for a record, a
@@ -1781,7 +1812,7 @@ entry .InlinableStager   the compile-time staging compiler behind `Inlinable.par
         Delegates `summon` to `.evaluate`.
     entry .summon   the `Inlinable` for a type, evaluated at expansion time, or `None`
 
-entry .Inlinable   a compile-time code generator for one type's JSON parser and printer, composed into one flat parser
+entry .Inlinable   a compiletime code generator for one type's JSON parser and printer, composed into one flat parser
   detail
       `Inlinable` is the macro-time counterpart of `Json.Parsable` and `Json.Printable`: where
       a `Json.Parsable` instance *runs* against a `Json.Reader`, an `Inlinable` instance
@@ -2011,6 +2042,7 @@ entry .jsonSchematics   constructors for a codec fused with the schema it reads 
       import soundness.*
       import strategies.throwUnsafely
       import codepages.utf8Codepage
+      import jacinta.jsonSchematics
 
       case class Contact(name: Text, age: Int, email: Text)
 
@@ -2247,7 +2279,7 @@ entry .memo   an annotation which gives a field or a variant a `description` in 
   refer jacinta.JsonSchema
   entry #description   the text of the annotation
 
-entry .verify   checks a document against a type's schema and re-types it, so its fields can be navigated with compile-time checking
+entry .verify   checks a document against a type's schema and re-types it, so its fields can be navigated with compiletime checking
     An extension on `Json`. `json.verify[T]` reifies the schema `T`'s `Json.Decodable`
     declares (through `JsonSchema.reify` of its `shape()`), walks the document against it,
     and on success returns the same document typed `Json of T from T`: a `Json` whose phantom

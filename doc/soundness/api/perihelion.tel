@@ -57,7 +57,7 @@ detail
     in the umbrella (`import perihelion.Websocket.Message`), and the client givens `wsClient` and
     `wsSessional`, whose capture-annotated refinement types a synthesized export forwarder
     would lose (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel`
-    and `Reader` are public in the package but not exported.
+    and `Reader` are members of `Websocket`: `Websocket.Channel` and `Websocket.Reader`.
 
 refer perihelion.webSocket
 refer perihelion.Websocket
@@ -401,7 +401,7 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
         passed through by `Websocket.Masking.Server`, masked with a fresh key by `Websocket.Masking.Client`. It
         is constructed with a `Websocket.Masking` and a `Buffering`; `Websocket#channel` and the client
         connection hold the one for their connection, and a program reaches it through those.
-        Public in the package, not exported to `soundness`.
+        Under `import soundness.*` it is written `Websocket.Channel`.
     refer perihelion.Websocket
     refer perihelion.Websocket.Masking
     entry #send   enqueues one message as one complete frame, logging `Websocket.Event.Sent`
@@ -423,8 +423,8 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
         `Websocket.Error`, with `Truncated` for a body cut short. It needs a
         `Tactic[Websocket.Error]` and the `Websocket.Masking` of its side. The cursor over the body is
         created only when the first message is forced, so a server can send its `101` and a
-        client its first frame before any read blocks. Public in the package, not exported
-        to `soundness`.
+        client its first frame before any read blocks. Under `import soundness.*` it is
+        written `Websocket.Reader`.
 
         ```scala
         import soundness.*
@@ -435,7 +435,7 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
         val spring: Stream.Source[Data] = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
 
-        Reader(spring, Channel()).messages.to[List]
+        Websocket.Reader(spring, Websocket.Channel()).messages.to[List]
         ```
     refer perihelion.Websocket.Channel
     refer perihelion.Websocket.Message

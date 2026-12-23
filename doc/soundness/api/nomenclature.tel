@@ -97,7 +97,7 @@ entry .Name   text proven valid in a naming plane: `Name[plane]`, a subtype of `
 
       The rules are checked in the order the plane's intersection writes them, and the first
       one violated is the one reported, so an error names a single concrete fault. The check
-      is run at compile time for a literal and at runtime for text, by the same `Rule.check`
+      is run at compiletime for a literal and at runtime for text, by the same `Rule.check`
       predicates, so the two never disagree.
   refer nomenclature.n
   refer nomenclature.Nominative
@@ -184,7 +184,7 @@ entry .Nominative   the typeclass which gives a plane its rules: `plane is Nomin
       is constructed and `!!` stands in for the value. It belongs in the plane's companion,
       where implicit scope finds it with no import; a plane with a `Rules` alias, as the
       filesystem planes have, lets the same rules be reused by a `Path`'s element type. A
-      rule whose parameter is not a string literal type cannot be evaluated at compile time:
+      rule whose parameter is not a string literal type cannot be evaluated at compiletime:
       `n"…"` skips such a plane, and `Name[plane](text)` and `Name.verify` report it as a bad
       type.
   refer nomenclature.Name
@@ -201,7 +201,7 @@ entry .Rule   what a constraint object is: a predicate on a name, and a phrase d
       parameter, and `#describe`, which turns the parameter into the phrase the error uses,
       _must start with x-_. Alongside the object is a sealed trait of the same name extending
       `Check[parameter]`, which is the type written in a plane's rules; the macros find the
-      object as the trait's companion and call `check` on it, at compile time for a literal
+      object as the trait's companion and call `check` on it, at compiletime for a literal
       and at runtime for text.
 
       A new rule is the pair:
@@ -229,7 +229,7 @@ entry .Rule   what a constraint object is: a predicate on a name, and a phrase d
       this phrase.
   entry #check   whether a name satisfies the rule: `(name, parameter) => Boolean`
       The predicate, taking the candidate text and the rule's parameter. It is called at
-      runtime by `Name[plane](text)` and at compile time, by the macro, for an `n"…"` literal.
+      runtime by `Name[plane](text)` and at compiletime, by the macro, for an `n"…"` literal.
 
 entry .Check   the type of a rule applied to its parameter: `MustStart["x-"]` is a `Check["x-"]`
     The trait a rule's sealed trait extends, parameterized by the rule's literal parameter. A
@@ -328,7 +328,7 @@ entry .CssClass   the plane of CSS class names: `Name[CssClass]` is a valid CSS 
   detail
       A marker type with the single rule `CssIdentifier["a valid CSS identifier"]`, so a
       `Name[CssClass]` is text which can follow `.` in a selector. honeycomb's HTML elements
-      take their classes as `Name[CssClass]`s, which is how a misspelt class literal fails to
+      take their classes as `Name[CssClass]`s, which is how a misspelled class literal fails to
       compile.
 
       ```scala

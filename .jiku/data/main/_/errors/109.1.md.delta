@@ -1,0 +1,65 @@
+jiku 2 release
+
+@ 0 1 0 058d43f16a5e3ecf18da47c44d3c9e1b
++ # `↯/s.109.1` — `Pane.Error`
+
+@ 0 1 0 1e3ca82d892fddae1f6391500c1f8d2f
++ Raised when Exoskeleton cannot drive the terminal pane in which a shell runs for a test.
+
+@ 0 3 0 1da77a8e402d8dbd17077325085e8a3f
++ A `Pane` runs a shell on a pseudo-terminal or in a `tmux` session. If the
++ shell or the session cannot be started, or stops responding, this error is
++ raised.
+
+@ 0 1 0 1762f918574877f51c0ca4bf90da0838
++ ↯/s.109.1.3 can't drive the terminal: could not start the terminal session
+
+@ 0 1 0 043ade3193b878f919abc802da9c4be6
++ Install the shell, and `tmux` if the pane uses it, and ensure each is on the `PATH` of the process.
+
+@ 0 1 0 0a3252c6988503f11cb22deb4e80a197
++ The shell that the pane was asked to run is not on the `PATH`.
+
+@ 0 1 0 1dd4c7df57e424ae1836e85bd48604e8
++ **Example.** `` ↯/s.109.1.1 can't drive the terminal: the shell binary `fish` is not installed ``
+
+@ 0 1 0 0d41f571a8ce9dca1b86f363370de658
++ The terminal session ended while the program was driving it.
+
+@ 0 1 0 09be220c1f4169d1073cbc45f55b5815
++ **Example.** `↯/s.109.1.2 can't drive the terminal: the terminal session terminated unexpectedly`
+
+@ 0 1 0 1a92403c3753d7eb15eab8adbd6a1d06
++ The terminal session could not be started at all.
+
+@ 0 1 0 12420bf2c73244c9047a93ce73ce3196
++ **Example.** `↯/s.109.1.3 can't drive the terminal: could not start the terminal session`
+
+@ 2 0 0 05683bf5495bae72017732c37c46559e
++ ### `↯/s.109.1.4` — `Unrendered`
++
++ The terminal's output could not be rendered as a screen.
++
++ **Example.** `↯/s.109.1.4 can't drive the terminal: the terminal could not render its output: <problem>`
++
++ **Resolution.** The message names the problem; it usually lies in the output the shell wrote.
++
++ ### `↯/s.109.1.5` — `NotReady`
++
++ The shell started, but did not show a prompt in time.
++
++ **Example.** `` ↯/s.109.1.5 can't drive the terminal: the shell `fish` did not become ready ``
++
++ **Resolution.** Check that the shell starts without waiting for input.
++
++ ### `↯/s.109.1.6` — `Unconfigured`
++
++ A configuration file which the shell needs for the test could not be written.
++
++ **Example.** `↯/s.109.1.6 can't drive the terminal: the shell could not be configured: <problem>`
++
++ **Resolution.** The message names the problem, which is in writing to the test's scratch home directory.
++
+
+@ 0 1 0 15e7999c8ccca650055c23c279685e0a
++ - Source: `lib/exoskeleton/src/rig/exoskeleton.Pane.scala`

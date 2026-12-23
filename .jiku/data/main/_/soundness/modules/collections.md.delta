@@ -1,5 +1,12 @@
 jiku 2 release
 
+@ 0 2 0 088f7681e071eed6193288ce44dce09b
++ Each type is an [opaque type] over a structure of its own, with none of the standard library's
++ methods. Its API is smaller, and makes three promises:
+
+@ 0 1 0 07e160174deac8c20bf1be4e97861a35
++ Soundness keeps the kinds of structure and replaces the surface. Nothing costs
+
 @ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
 + row  `linearEdit`  `define` and `omit` on a `Map`, and `:+` on a `Set` or a `List`  each copies the whole collection to change one entry
 
@@ -13,6 +20,9 @@ jiku 2 release
 +
 
 @ 0 5 0 134ea504262c51fd13a967f1c38d356f
+
+@ 0 1 0 16dfa8112f5aa5bc1b93f0b3d5424638
++ A `Map` is [immutable]. `define` and `omit` give new maps, and `ages` is unchanged
 
 @ 2 0 0 03a63348cacfe533178fae72842bc02b
 + `Set.fixed` does the same for a set, whose elements are the keys of a fixed map with no values:
@@ -148,14 +158,14 @@ jiku 2 release
 + ```scala fuel
 + run
 + ##
-+ val players = Buffer[Text]()
-+ players.extend(Sequence(t"Cordelia", t"Kent", t"Oswald", t"Lear"))
-+ players.order(_.length)
++ val troupe = Buffer[Text]()
++ troupe.extend(Sequence(t"Cordelia", t"Kent", t"Oswald", t"Lear"))
++ troupe.order(_.length)
 +
-+ Out.println(players.where(_ == t"Oswald").inspect)
-+ Out.println(players.last.inspect)
-+ Out.println(players.has(t"Regan").inspect)
-+ Out.println(Sequence.freeze(players).inspect)
++ Out.println(troupe.where(_ == t"Oswald").inspect)
++ Out.println(troupe.last.inspect)
++ Out.println(troupe.has(t"Regan").inspect)
++ Out.println(Sequence.freeze(troupe).inspect)
 + ```
 +
 + `array()` gives its elements as a new array, and `copy` writes them into one which is already
@@ -172,13 +182,13 @@ jiku 2 release
 + ```scala fuel
 + run
 + ##
-+ val cast = Buffer[Text]()
-+ cast.add(t"Regan")
-+ cast.add(t"Goneril")
++ val daughters = Buffer[Text]()
++ daughters.add(t"Regan")
++ daughters.add(t"Goneril")
 +
-+ val early: Sequence[Text] = cast.snapshot()
-+ cast.add(t"Cordelia")
-+ val sisters: Sequence[Text] = Sequence.freeze(cast)
++ val early: Sequence[Text] = daughters.snapshot()
++ daughters.add(t"Cordelia")
++ val sisters: Sequence[Text] = Sequence.freeze(daughters)
 +
 + Out.println(early.inspect)
 + Out.println(sisters.inspect)
@@ -206,8 +216,8 @@ jiku 2 release
 + ```scala fuel
 + run
 + ##
-+ val court = t"Lear" +: Sequence(t"Kent", t"Edgar")
-+ val later = court :+ t"Oswald"
++ val retinue = t"Lear" +: Sequence(t"Kent", t"Edgar")
++ val later = retinue :+ t"Oswald"
 +
 + later match
 +   case first +: rest => Out.println(rest.inspect)
@@ -250,3 +260,6 @@ jiku 2 release
 @ 0 16 0 12a7d55bee7ba2921a20cbf2c45bf05c
 
 @ 0 69 0 0b4b3ca230a3baaf0cd178696c9d2a98
+
+@ 0 1 0 015134cce0e122711d1af927f85797cc
++ gives its standard-library form, which is a copy of a `List`, and the companion's `from` comes back:

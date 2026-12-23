@@ -1,24 +1,14 @@
 jiku 2 release
 
-!     path.create[Pdf](CreateFlag.Replace): doc ?=>
-% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
+@ 0 1 0 077df09bc24708d50aa8247034b55636
++     The library has three source sets:
 
-!     file still sees a valid document. `create[Pdf]` authors a fresh document with the same
-% 0 1 0 02c42398e5d4817101e3ed31acf1c7de
+@ 1 0 0 090de1fbb044b6020137865cc85fd55a
++     - `facsimile.media` — `detectables.pdfDetectable`, which recognizes a PDF by the `%PDF-`
++       which opens its header, as the media type `application/pdf`.
 
-!     (its `Openable` is in `PdfFile`'s companion), but `path.open[Pdf]()`, `data.open[Pdf]()`
-!     and `path.create[Pdf]()` resolve through top-level givens which are imported by name
-% 0 2 0 1a88230a1ed819c00a31fead15550887
-
-!       scope opened by `PdfFile#open`, `path.open[Pdf]()`, `data.open[Pdf]()` or
-!       `path.create[Pdf]()`, where it is the contextual value the package-level `pdf` accessor
-% 0 2 0 1f85626efae6b80a1c5bc8a7bbded3dc
-
-!       opened with `Read & Write` (or `create[Pdf]`) provides: `set`, `allocate`, `newStream`,
-% 0 1 0 0328474e0b7af0790fdca0431501bf4b
-
-!         `create[Pdf]` is version 1.7.
-% 0 1 0 12b4bd82d35051671a84b45f096aeb2b
+@ 0 1 0 0a89bd1d95e0d58315a048a2a3d102ca
++         - **Color** (§8.6.8): `StrokeSpace(name)` (`CS`), `FillSpace(name)` (`cs`),
 
 @ 2 0 0 16eb19823554424b0799960b2d9a40a6
 +         ```scala
@@ -113,45 +103,5 @@ jiku 2 release
 
 @ 0 89 0 1e632950b301cb3c08b260513a64edc7
 
-!     Every scope opened with `PdfFile#open`, `path.open[Pdf]()` or `data.open[Pdf]()` makes
-% 0 1 0 08220811f24fb6cb0c2550431098b4dc
-
-!     inside a scope opened with `Read & Write` or `create[Pdf]`. `doc.set(ref, value)` records
-% 0 1 0 00ea32c932092adf13dd8970774fe777
-
-!       `pdfPathOpenable` (`path.open[Pdf]()`), `pdfDataOpenable` (`data.open[Pdf]()`) and
-!       `pdfCreatable` (`path.create[Pdf]()`), each imported by name.
-% 0 2 0 0845f5d492146c370fc31f5645fc0410
-
-!   entry .PdfPathOpenable   the `Openable` class behind `path.open[Pdf]()`
-% 0 1 0 1955da7642be2aea1e6a7b869aadd8f9
-
-!         `Operand = Password`: `path.open[Pdf]()` is `PdfFile(path).open()`. The form must
-% 0 1 0 0982a7a06665406c0242d6b3fd5d79f9
-
-!   entry .PdfDataOpenable   the `Openable` class behind `data.open[Pdf]()`
-% 0 1 0 055af680732e7fbc1eed3842c7cdf2cb
-
-!         `Self = Data`, `Form = Pdf`, `Operand = Password`: `data.open[Pdf]()` is
-% 0 1 0 013363e99f222a551cc1b0ae5a6a5eeb
-
-!   entry .PdfCreatable   the `Creatable` class behind `path.create[Pdf]()`
-% 0 1 0 1677720eaee1e4c313ba3da96cd29d01
-
-! entry .pdfPathOpenable   lets a path be opened as `Pdf`: `path.open[Pdf]()`
-% 0 1 0 004c6cb46cf8080a1a724522b55d083b
-
-!       path.open[Pdf]():
-% 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
-
-! entry .pdfDataOpenable   lets bytes in memory be opened as `Pdf`: `data.open[Pdf]()`
-% 0 1 0 081025d7d2262777026f17b43ea28f3b
-
-!       data.open[Pdf]():
-% 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
-
-! entry .pdfCreatable   lets a path be created as `Pdf`: `path.create[Pdf](): doc ?=> …`
-% 0 1 0 1baf4749aa20ac0c1ecf65d2da2f4632
-
-!       path.create[Pdf](CreateFlag.Replace): doc ?=>
-% 0 1 0 06f709bca5de5bac1c81f492924e6740
+@ 0 1 0 0b0471d21f5b63071299ceb616249b71
++       `.font` makes a `Font in Print` from a face, checking at compiletime (when the

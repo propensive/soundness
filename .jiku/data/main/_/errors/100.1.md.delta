@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0974cd3292c4dbc91f8bcdfc7f500fa0
++ names through the platform resolver (`Dns.resolve`) and, in Coaxial, exchanges queries with a

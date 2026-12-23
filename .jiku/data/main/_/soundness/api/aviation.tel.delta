@@ -1,5 +1,30 @@
 jiku 2 release
 
+@ 0 1 0 0bbff85f9d9e2b071cab9a059c65ef07
++     `Month.monthOfYear`), and `Monthstamp - 15` is the `Date`, validated at compiletime by the
+
+@ 0 1 0 06ce9f34ce173b8f19164160524e9097
++     calendar when none is. A date built from values computed at runtime goes through the
+
+@ 0 1 0 07d153b27ee3799803abc87cd4dc9626
++     Nearly everything is exported to the `soundness` umbrella, and every choice package here merges
+
+@ 1 0 0 1c540ce6acea345e12ef726a7451d4a9
++     `Vernacular`, `TimeUnit`, `Enumerated`, `MonthRadix` and the marker `Second` are not exported.
+
+@ 0 1 0 0b2cbedf804faf031eb40312268ca4fe
++     year or day computed at runtime halts the expansion with a message naming it, and such a
+
+@ 0 2 0 0411f50250a08b55109f00fb52f7dd86
++     read or parsed at runtime, and a program carries only the zones it names. The
++     interpolator takes no `$`-substitutions; a name only known at runtime is
+
+@ 0 1 0 104455c26e5defd7002a1a5fbaa4e7d2
++     runtime, raising `Timespan.Error`.
+
+@ 0 1 0 1fb607a6ebc29396027f96413188653b
++       As declared it shows no seconds either: its `seconds` is `false`, the same as
+
 @ 1 0 0 0283863502ed02940996678bd01382a4
 +       import languages.en
 
@@ -14,6 +39,21 @@ jiku 2 release
 +         month first.
 
 @ 0 6 0 186b23b5fc81ac2f01ea752c6cc9e7a3
+
+@ 0 1 0 1484cf9ac0192c2c081864774ef9c95b
++       compiletime `-` operator.
+
+@ 0 1 0 05269b0c59e9ba3d154554575d172aea
++       `gapPolicies.pushBackwardGapPolicy` takes the new offset, and
+
+@ 0 1 0 01238c3205f7155914eb931584b402e0
++   entry .MonthstampSubtraction   the inline `-` which turns `monthstamp - day` into a `Date`, checked at compiletime
+
+@ 0 1 0 09f2dba58525b7b6184c82ebabe1ed89
++       Needs the point's `Comparable` and `Discernible`. Overlapping periods merge into
+
+@ 0 1 0 0c3b88b95318d39605df8d2ab0a7185f
++       apply to it. A monthly recurrence from the 31st drifts
 
 @ 7 0 0 1ce3630aa63f6ca71fb5f5913bb56eba
 +       import languages.en
@@ -31,6 +71,12 @@ jiku 2 release
 
 @ 0 7 0 0a0ee4f1bc46747003d4b6c998c08805
 
+@ 0 1 0 16f23a1b0497e8f003f2262ed2d3603b
++       backs the `dur"…"` interpolator at compiletime.
+
+@ 0 1 0 08a59290dcc259a208705874370cf4fc
++       post-transition offset under `gapPolicies.pushBackwardGapPolicy`, or rejected under
+
 @ 1 0 0 067f7a583b4af8b61d061325722ed85e
 +   entry #zone   the zone's specification, a `Tzdb.Zone`, worked out when it is first asked for
 
@@ -43,3 +89,7 @@ jiku 2 release
 +
 
 @ 0 4 0 1a8ea1a15bdf5ec4009e65e873d73d10
+
+@ 0 2 0 14b4d24bebfc1c2b12298ee77e1eb4cb
++       aviation.Vernacular.english.relativeTimespan(Timespan(minutes = -8))   // 8 minutes ago
++       aviation.Vernacular.english.rrule(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byMonthDay = List(-1)))

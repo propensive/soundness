@@ -56,7 +56,7 @@ pure.
 ### `make`
 
 Constructs a value from dynamically-named inputs, and corresponds to an
-implementation of `applyDynamicNamed`. While other factory may use parameters
+implementation of `applyDynamicNamed`. While other factories may use parameters
 with dynamic names, `make` is used where another non-dynamic `apply` method
 already exists.
 
@@ -80,7 +80,7 @@ command. Everywhere else, `initialize` is preferred.
 ### `construct`
 
 Reserved exclusively for `wisteria.ProductDerivation.construct`. This is a
-deliberate special case used in compile-time typeclass derivation and does not
+deliberate special case used in compiletime typeclass derivation and does not
 follow the general factory naming scheme.
 
 ### `of`
@@ -134,7 +134,7 @@ Until then the census counts them as `unsafe-ungated`, which is the reliable
 record: a `S1.2` warning is dropped whenever the compiler has already reported
 something at an enclosing position in the same file.
 
-The prefix is a marker, not a licence. It says a guarantee stops here, which is
+The prefix is a marker, not a license. It says a guarantee stops here, which is
 the beginning of an argument for why that is sound, not the end of one.
 
 `unsafely` itself is not covered: the prefix must be a whole word — `unsafe`

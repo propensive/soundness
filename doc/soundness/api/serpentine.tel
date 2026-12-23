@@ -320,7 +320,7 @@ entry .Path   an absolute path: a root and a descent of names, typed by plane, n
   entry #/   a child of this path: one more name, checked against the plane if the path has one
       The child may be a literal string, `Text`, a `Name`, or any value with a `Navigable`
       instance (a `Uuid`, an `Ordinal` on a JSON pointer). If the child is `Admissible` on the
-      path's plane, the result stays on the plane, and the name is checked — at compile time
+      path's plane, the result stays on the plane, and the name is checked — at compiletime
       for a literal, through a `Tactic[Path.Error]` for runtime text. Otherwise the result is
       platform-neutral, with the child's singleton type added to the `Topic`.
 
@@ -561,7 +561,7 @@ entry .Compliant   that a plane's relative paths are valid on another, so conver
 entry .Admissible   which values may be a name on a plane, and the check each must pass
   detail
       `value is Admissible on plane` checks text about to become a name in a path on `plane`,
-      as `Path#/`, `Path#peer` and `on` add it. A literal string is checked at compile time
+      as `Path#/`, `Path#peer` and `on` add it. A literal string is checked at compiletime
       against the plane's `Nominative` rules (`.admissible`), so `% / "fo/o"` on Linux does not
       compile; runtime `Text` is checked when it is added, raising `Path.Error` through the
       `Tactic[Path.Error]` in scope (`.text`), unless it is already a `Name` of the plane.
@@ -625,7 +625,7 @@ entry .Case   how a filesystem treats the case of names: sensitive, folded lower
 entry .internal   the macros behind `Path.toward` and `Path.conjunction`
   hidden
   detail
-      Not for direct use: the object holds the compile-time path arithmetic which the
+      Not for direct use: the object holds the compiletime path arithmetic which the
       extensions `toward` and `conjunction` in the `Path` companion splice.
   entry .toward   the macro behind `Path.toward`: the relative path between two paths, statically where it can
   entry .conjunction   the macro behind `Path.conjunction`: the common ancestor of two paths, statically where it can

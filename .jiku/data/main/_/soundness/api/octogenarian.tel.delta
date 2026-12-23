@@ -1,7 +1,93 @@
 jiku 2 release
 
-!       entry .switch   switches to a branch, creating it at HEAD first if `create`, conditional on a reading of HEAD
-% 0 1 0 1acb59fa4f74a3a41cec2719579a7043
+@ 0 1 0 0ae04d7d5df55f191dbdca7e484d76ab
++     used to write, which is a compiletime error rather than a runtime one.
+
+@ 0 1 0 022378a86b5b29cf01b32295fd1639c6
++     val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
+
+@ 0 1 0 01908ea67b155e8d028ef1eb0c61c9ae
++     None of it compiles for Scala.js, which has no filesystem. Everything but `Commandline`,
++     `Native`, `RefUpdate` and `Channel` (written `octogenarian.Native`) is exported to the
+
+@ 11 1 0 12f0b6a46ac30c570075726fd1049cda
++       val directory: Path on Local = p"/tmp/repo"
+
+@ 0 1 0 0d9dcc6dd617b3e50108684ec872ee04
++         `#reason` is a `Git.Error.Reason`, numbered so that the full code is `123.1.<n>`, and its
+
+@ 11 1 0 0aa2bcdb707ccbfb1013210319629afd
++         val directory: Path on Local = p"/tmp/repo"
+
+@ 0 2 0 1d1b4213533812f81f7546da500c48ef
++     entry .Reason   why an operation failed: one of thirty-five numbered cases
++         A `Clarification` enum, so every case carries its number (`123.1.<n>`) and renders through
+
+@ 11 1 0 14d532e2f3ec76ae136592ad1ffd0eed
++         val directory: Path on Local = p"/tmp/repo"
+
+@ 11 1 0 0f82ee5e016f99400ae761e8259e2462
++         val directory: Path on Local = p"/tmp/repo"
+
+@ 11 1 0 0358b51f0f2a2dc00688858b670beaeb
++         val directory: Path on Local = p"/tmp/repo"
+
+@ 2 1 0 18f731e3e8e569400bbc729834ef2a50
++         val directory: Path on Local = p"/tmp/repo"
+
+@ 11 1 0 113c660237e5a93410b34d0b1c473ab1
++         val directory: Path on Local = p"/tmp/repo"
+
+@ 0 1 0 19f898d3d184ca771ee41145945931ea
++     entry .openable   the given which lets any `Path on Local` open as `Git.Config`
+
+@ 11 1 0 0da5433ff19843e8152c6ee3de35b45b
++         val directory: Path on Local = p"/tmp/repo"
+
+@ 4 1 0 152753925682d8640c3dbec5b955ff2d
++         val directory: Path on Local = p"/tmp/repo"
+
+@ 11 1 0 11b85443902a7de201b75e8481301547
++         val directory: Path on Local = p"/tmp/repo"
+
+@ 0 1 0 08f38cc2ade5007b131854f9383e6258
++         compiletime error. A `Git.Worktree.Handle` is a `Git.Repo.Handle`, so all of this is
+
+@ 11 1 0 097828c65e73ad361ea0369c27b09175
++           val directory: Path on Local = p"/tmp/repo"
+
+@ 11 1 0 0bf2d9a1adf2706a0006ac3daeab50e0
++           val directory: Path on Local = p"/tmp/repo"
+
+@ 0 1 0 0363a388f8ce14e50568651186c7832b
++           configuration are opened on their files instead: with `gitconfig: Path on Local`
+
+@ 11 1 0 0ff14f99e4031c4c1ee65b2981009cc9
++           val directory: Path on Local = p"/tmp/repo"
+
+@ 0 1 0 130d318ebf9b2ca806bff97e5d09f67d
++     entry .openable   the given which lets any `Path on Local` open as `Git.Repo`
+
+@ 0 1 0 158ae109564e8fa40bded9bb7149125a
++         `Tactic[Git.Error]`. Since every `Path on Local` has it, and `Git.Worktree.openable`
+
+@ 4 1 0 150d1545bf6c19a80ed4d343a76bad07
++         val directory: Path on Local = p"/tmp/repo"
+
+@ 0 1 0 0bd2a23095cb1bdf0a91ea0bdb355999
++       entry #Under   the platform the worktree's paths are under: `Local`
+
+@ 0 1 0 177ac1c9370b90aa146b2ca0224af5bc
++     entry .openable   the given which lets any `Path on Local` open as `Git.Worktree`
+
+@ 11 1 0 13bfebd5f95226c402fa19917199ea2c
++       val directory: Path on Local = p"/tmp/repo"
+
+@ 4 1 0 0c70bd06e989db6e0f4d4d078ef92e14
++       val directory: Path on Local = p"/tmp/repo"
+
+@ 11 1 0 12692f12a397ea1402b2e58ba58c6e9b
++         val directory: Path on Local = p"/tmp/repo"
 
 @ 2 0 0 0105e2bd331ffb85061f4d53b0654544
 +         ```scala
@@ -13,7 +99,7 @@ jiku 2 release
 +         import logging.silentLogging
 +         import strategies.throwUnsafely
 +
-+         val directory: Path on Linux = p"/tmp/repo"
++         val directory: Path on Local = p"/tmp/repo"
 +
 +         directory.open[Git.Repo](): repo ?=>
 +           repo.log(limit = 1).value.map: commit =>
@@ -30,3 +116,60 @@ jiku 2 release
 +
 
 @ 0 24 0 14f7d7fadd60915e151a07e1d67835a5
+
+@ 0 1 0 00b79850e461a53501afc28fc3a10209
++     val directory: Path on Local = p"/tmp/repo"
+
+@ 5 0 0 033a8498cb6a1b960fbed2cffc5b3cee
++       import octogenarian.Commandline
+
+@ 13 1 0 1b76f5af80100a8101e9cf05d2318db4
++       val directory: Path on Local = p"/tmp/repo"
+
+@ 0 1 0 0c893331b656bda61f523c8e0360bd83
++       given Git.Backend = octogenarian.Native(List(SmartHttp()))
+
+@ 2 1 0 185a6dc4ea50fbb410b1a6e4bf99c2cb
++       val directory: Path on Local = p"/tmp/soundness"
+
+@ 0 1 0 00cb43fb8277244d107faca856b1001d
++       given Git.Backend = octogenarian.Native(List(SshCommand()))
+
+@ 2 1 0 1230d761abec3c2716266deba3db8fd1
++       val directory: Path on Local = p"/tmp/soundness"
+
+@ 0 3 0 1c44801136d82e42087b45354ad95882
++       val directory: Path on Local = p"/tmp/repo"
++       val key: Path on Local = p"/home/hamlet/.ssh/id_ed25519"
++       val allowed: Path on Local = p"/home/hamlet/.ssh/allowed_signers"
+
+@ 0 1 0 0266db36ba6bdb1a1c77adf683b3ff44
++       given Git.Backend = octogenarian.Native(List(soundnessSsh))
+
+@ 2 1 0 087ef0896473a1e00316ae8f0fd1937d
++       val directory: Path on Local = p"/tmp/soundness"
+
+@ 0 1 0 153e2368b9ee2ec61458e9d988b9738a
++       `strategies.throwUnsafely` covers — and a `Path on Local` instantiable from text.
+
+@ 10 1 0 0fd6e307eb9be4030b5fcb944212f975
++       val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
+
+@ 10 1 0 0dfb9fca4ed1b277067c46c3af81b730
++       val directory = temporaryDirectory[Path on Local] / "git" / Uuid()(using Random.global).show
+
+@ 0 1 0 1f2eb7265bc00bf104a4ce954355feab
++             given Git.Backend = octogenarian.Native()
+
+@ 0 1 0 044cccdae18f820707a30c7fafdf0665
++             given Git.Backend = octogenarian.Native(List(SmartHttp()))
+
+@ 0 1 0 113169c818238e9d058d67dec6af6bca
++             given Git.Backend = octogenarian.Native(List(SmartHttp(), SshCommand()))
+
+@ 0 2 0 15827bc55ca9a3e512fc1e2534274f71
++       and on Scala Native (`native-native`, over the javalib filesystem). It is not exported to the
++       `soundness` umbrella: write `octogenarian.Native`. `Transport`, `Peer` and `SshAddress` are.
+
+@ 0 1 0 06b3412787d0405a19b1702bff270c7e
++       val backend: Git.Backend = octogenarian.Native(List(SmartHttp()))

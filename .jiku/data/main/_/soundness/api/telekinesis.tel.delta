@@ -1,11 +1,35 @@
 jiku 2 release
 
-!           session.fetch(request).status
-!           session.fetch(request).status
-% 0 2 0 19b0062fb94d48071391f41d965a0cf7
+@ 0 2 0 11162e40ba9a8bba0811e74579e794b7
++     Everything but `FlowWindow` and `WasiHttpServer` is exported to the `soundness` umbrella,
++     where the choice packages merge with the umbrella's own.
 
-!         Needs a `Tactic[Connect.Error]`. The result retains the session.
-% 0 10 0 0373d057526a98040403df58a19ad39c
+@ 0 1 0 13854378bb6a33030e48c4dcded53f4f
++         val method: Http.Method = t"post".as[Http.Method]
+
+@ 0 1 0 1c885c07cae973f309e957c01083ba6a
++           `.parseHead`. The reasons, numbered `↯/s.103.2.1` to `↯/s.103.2.5`, are listed under `Reason`.
+
+@ 0 1 0 1760fc84f9dfcc7d1fd8428b6cd18ed5
++           `.parseHead`. The reasons are `Expectation(expected, found)` (`↯/s.103.1.1`, _`found` was
+
+@ 0 1 0 0f4d737d5cf134f90f68ea8bd4bdefe2
++           did not end in CRLF) and `Status(value)` (`↯/s.103.1.2`, _the HTTP status code `value` was
+
+@ 0 1 0 15af9c867650df45070f334c7269940e
++         `Tactic[Connect.Error]` in scope. The reasons, numbered `↯/s.103.5.1` to `↯/s.103.5.5`, are
+
+@ 0 1 0 1f4e4b76f46b776e1fb69f9069c9d634
++     In `telekinesis.jvm`. Serializes the request with `requestTransmissible`, parses the
+
+@ 0 1 0 0aeb27d2cbc3fec307d51e31de64d1df
++         label Serialized: a nine-byte frame header, then the block
+
+@ 0 1 0 083c7f9f2d9a70580da5041ae485f345
++         with an `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
+
+@ 0 1 0 14b64d2a00a3019f1bd1810f31909d09
++         Serializing an `Ignored` frame is a panic: it exists only to be discarded.
 
 @ 2 0 0 0f23b10ffcf89dd314f2f05ac3625377
 +   entry .FrameReader   reassembles whole HTTP/2 frames from a byte stream which arrives in arbitrary chunks
@@ -56,3 +80,27 @@ jiku 2 release
 +
 
 @ 0 46 0 0e5253a27d1943ce1a929b19169d0fda
+
+@ 0 2 0 146dbc974d610cba048f6a4fc81e2189
++       The codec is a stateful, exclusive capability: `Hpack()` returns `Hpack^`, and `#decode`
++       is an update method. Hold it in a local or pass it as a parameter typed
+
+@ 0 4 0 17544738fb773e120185b3c612865e7f
++       The encoder is deliberately simple, and keeps no state: a field the static table holds
++       whole goes out as its one-byte index, and any other as a literal without indexing, its
++       name an index where the static table has it and in lower case where not. Strings are not
++       Huffman-coded and the dynamic table is never used, so a block is larger than a tuned encoder
+
+@ 0 6 0 04312eb9c6ed40f917f769899327e78c
++   entry #encode   encodes fields as a header block, each a static index or a literal without indexing
++       The inverse of `#decode`: a field the static table holds whole is written as its index,
++       and any other as a literal without indexing, its strings raw, so no dynamic table is
++       used or changed, the codec's or the decoder's. Fields are written in the
++       order given, so pseudo-headers must come first. It reads no state, so it is not an update
++       method.
+
+@ 0 1 0 0925efc9443ffc83109666d3743d2568
++         symbol. `Hpack` decodes with it the strings a peer has coded, and codes none of its own;
+
+@ 0 1 0 0206e1451ed3ca7f0e73c691b190b48b
++         decoder is a state machine which takes its input half a byte at a time.

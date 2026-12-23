@@ -155,7 +155,7 @@ Out.println(priced.tax.show)
 Out.println(priced.inclusive.show)
 ```
 
-Tax is rounded to the nearest minor unit, with a half rounded up. Twenty per cent of £2.94 is
+Tax is rounded to the nearest minor unit, with a half rounded up. Twenty percent of £2.94 is
 £0.588, which is charged as £0.59:
 
 ```scala fuel

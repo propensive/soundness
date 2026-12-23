@@ -1,3 +1,7 @@
 jiku 2 release
 
-% 0 3 0 0b2661f646d1d62c04bc446be436bcb6
+@ 0 1 0 09a6de98b02ce6a01f386a067d55969a
++ `Socket.Option.Timeout` in scope. A typed DNS client is built on it.
+
+@ 0 1 0 014968456f90e2a41e6109a2b5c52a61
++ row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  receiving the program's own multicast datagrams

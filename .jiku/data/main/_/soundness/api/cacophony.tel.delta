@@ -1,5 +1,16 @@
 jiku 2 release
 
+@ 0 1 0 160958ddda5ab10302bc1518c66deb35
++     `Audio.Outlet.list`), each an `Audio.Device` with a name, vendor, description and the
+
+@ 0 2 0 17a5425d65333b9d1d2d04a3eff4af87
++     `soundness` umbrella; `Audio.Device`, the shared parent of `Audio.Feed` and `Audio.Outlet`, is
++     reached through `Audio`.
+
+@ 0 2 0 10ae117ef0d126dc1d06d1b385c50347
++         committing to it. Like them, it is nested in `Audio`: a program names `Audio.Feed` or
++         `Audio.Outlet`, or `Audio.Device` for code over both.
+
 @ 2 0 0 19993a0983359a041de6dc89a1b2f718
 +   entry .ChannelLayout   a channel layout carried in the type: how many channels, known statically
 +     detail
@@ -21,3 +32,9 @@ jiku 2 release
 +
 
 @ 0 18 0 18d80b8b1bed468013465d9caad5d3f3
+
+@ 0 1 0 0843412f63e2b19216f4349c6e064ccc
++       form named at the `open`: an `Audio.Feed` opens as `Pcm across layout` for capture, lending
+
+@ 0 1 0 026df4c4930857640f1b6a4204940266
++       Needs an `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.

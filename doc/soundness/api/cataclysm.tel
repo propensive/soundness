@@ -61,11 +61,12 @@ detail
       `style` attribute, and `Styles` with `cssBindings.checkedBinding` checks every class
       and id name in a template against a stylesheet on the classpath as the code compiles.
 
-    Everything is exported to the `soundness` umbrella. The `formatting`, `construables`
+    Nearly everything is exported to the `soundness` umbrella. The `formatting`, `construables`
     and `cssBindings` packages merge with the umbrella's own, and their givens are imported
     by name, since `import soundness.*` does not import givens: a program writes
     `import formatting.indentedCssFormatting` (or `compactCssFormatting`) before rendering a
     stylesheet, and `import cssBindings.checkedBinding` to turn on checked class names.
+    `SyntaxMatching`, `attributeFor` and the dimensions `CssPixel` to `CssFlex` are not exported.
 
 refer cataclysm.Css
 refer cataclysm.css
@@ -229,7 +230,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         a known CSS property_, and a value of the wrong kind is another, _cataclysm: a
         `length` value is not valid for the `color` property_. A `css"…"` literal of bare
         declarations (`css"color: red; width: 4px"`) is also a `Css.Style`, and two styles
-        join with `+`. With `cataclysm.html`, a `Css.Style` is accepted directly as an
+        join with `+`. With `cataclysm.html`, a `Css.Style` is accepted directly as a
         honeycomb `style` attribute (`inlineStyle`); the `style` extension of
         `cataclysm.fonts` makes one which selects a phoenicia `Face`.
     refer cataclysm.css
@@ -546,7 +547,7 @@ entry .css   the `css"…"` interpolator: a stylesheet or inline style, checked 
 
           css"a { color: red }"
     frame
-      label A colour and a length substituted into values
+      label A color and a length substituted into values
       code
           import soundness.*
 
@@ -725,7 +726,7 @@ entry .Selector   a complex selector: a head compound and the combinator–compo
         The eight kinds of simple selector, as an enum. `Universal(namespace)` is `*`, with
         an optional namespace `Prefix`; `Type(namespace, name)` an element name such as `div`
         or `svg|rect`; `Id(name)` an id selector (hash and name), typed as a `Name[DomId]`; `Class(name)` a
-        a class selector (dot and name), typed as a `Name[CssClass]`; `Nesting` the `&` of a nested rule;
+        class selector (dot and name), typed as a `Name[CssClass]`; `Nesting` the `&` of a nested rule;
         `Attribute(namespace, name, test)` a `[name]` with an optional `AttributeTest` such as
         `^="https" i`; `PseudoClass(name, argument)` a `:hover` or `:nth-child(2n+1)`, with an
         optional `PseudoArgument`; and `PseudoElement(name, argument)` a `::before`.
@@ -819,10 +820,10 @@ entry .Px   one CSS pixel, `Quantity[Pixels[1]]`: a length is `4.0*Px`
 entry .Rem   one root-element font size, `Quantity[Rems[1]]`: `2.0*Rem` renders as `2rem`
 entry .Ex   one x-height of the element's font, `Quantity[Exs[1]]`: renders as `ex`
 entry .Ch   one advance of the element's font's `0`, `Quantity[Chs[1]]`: renders as `ch`
-entry .Vw   one per cent of the viewport's width, `Quantity[ViewportWidths[1]]`: renders as `vw`
-entry .Vh   one per cent of the viewport's height, `Quantity[ViewportHeights[1]]`: renders as `vh`
-entry .Vmin   one per cent of the viewport's smaller side, `Quantity[ViewportMins[1]]`: renders as `vmin`
-entry .Vmax   one per cent of the viewport's larger side, `Quantity[ViewportMaxes[1]]`: renders as `vmax`
+entry .Vw   one percent of the viewport's width, `Quantity[ViewportWidths[1]]`: renders as `vw`
+entry .Vh   one percent of the viewport's height, `Quantity[ViewportHeights[1]]`: renders as `vh`
+entry .Vmin   one percent of the viewport's smaller side, `Quantity[ViewportMins[1]]`: renders as `vmin`
+entry .Vmax   one percent of the viewport's larger side, `Quantity[ViewportMaxes[1]]`: renders as `vmax`
 entry .Cm   one centimeter, as quantitative `Metres`: `3.0*Cm` renders as `30mm`
     A convenient magnitude of `Metres`, not a new type: `3.0*Cm == 0.03*Metre`, and every
     physical length renders in millimeters through `Css.Convertible.metres`.
@@ -830,7 +831,7 @@ entry .Mm   one millimeter, as quantitative `Metres`: `10.0*Mm` renders as `10mm
 entry .Pt   one typographic point, `Quantity[Points[1]]`: renders as `pt`
     Quantitative's `Points`, so it interconverts with inches, picas and meters.
 entry .Pc   one pica, `Quantity[Picas[1]]`: renders as `pc`
-entry .Pct   one per cent, `Quantity[Percents[1]]`: `50.0*Pct` renders as `50%`
+entry .Pct   one percent, `Quantity[Percents[1]]`: `50.0*Pct` renders as `50%`
     A fresh dimension, not a number: a percentage cannot be added to a length or a
     `Double`, and `Css.Convertible.percents` renders it with the topic `"percentage"`.
 entry .S   one second, as quantitative `Seconds`: `1.5*S` renders as `1500ms`
@@ -885,7 +886,7 @@ entry .internal   the macro implementations behind `css"…"` and `Css.Style(…
       Not for direct use: the object exists so that the macros have a stable home.
   entry .expand   the macro behind `css"…"`: parses the literal at expansion and rebuilds it as a `Css` or `Css.Style`
       Joins the literal parts with a sentinel at each substitution, parses and validates
-      the whole at compile time (a fault is reported at its line and column), and splices
+      the whole at compiletime (a fault is reported at its line and column), and splices
       the nodes back as an expression: a declaration value which is a lone substitution
       becomes the typed value, checked against the property through `propertyIssue`; a
       substitution in a selector must be a `Name[CssClass]` or a `Name[DomId]`.
@@ -1120,7 +1121,7 @@ entry .style   the declarations which select a phoenicia `Face` or `Font`, as a 
     // font-family: "Inter"; font-weight: 400; font-variation-settings: "opsz" 14.0; font-feature-settings: "liga" 0
     ```
 
-    The result is a `Css.Style`, so it joins with another by `+` and serves as an
+    The result is a `Css.Style`, so it joins with another by `+` and serves as a
     honeycomb `style` attribute through `inlineStyle`.
 
 entry .Styles   a stylesheet on the classpath, bound so that HTML class and id names are checked against it

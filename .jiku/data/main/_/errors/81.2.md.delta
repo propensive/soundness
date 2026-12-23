@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 2 0 0 068a0774c93e3e890896286597613743
++ ### `↯/s.81.2.6` — `Truncated`
++
++ The body ended before the boundary which closes it.
++
++ **Example.** `↯/s.81.2.6 multipart data could not be read because the body ended before its closing boundary`
++
++ **Resolution.** Send the whole body; a connection which closed early is the usual cause.
++

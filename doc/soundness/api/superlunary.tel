@@ -74,7 +74,7 @@ detail
     - `superlunary.jvm` — the two provided rigs, `Jvm` and `Isolation`, and `Executor`, the
       entry point a `Jvm` subprocess runs.
 
-    Everything is exported to the `soundness` umbrella, and the `embeddings` choice package
+    All but `deleteOnShutdown` is exported to the `soundness` umbrella, and the `embeddings` choice package
     merges with the umbrella's own. `apoplexy.Executor` is deliberately not exported, since it
     would collide with `superlunary.Executor` there; `Executor` in the umbrella is this one.
 
@@ -112,9 +112,9 @@ entry .Rig   an environment quoted code can be compiled for and run in, with `di
         type Target = LocalClasspath
         type Transport = Json
 
-        def stage(out: Path on Linux)(using Tactic[Rig.Error]): LocalClasspath = classpath(out)
+        def stage(out: Path on Local)(using Tactic[Rig.Error]): LocalClasspath = classpath(out)
 
-        val scalac: Scalac[3.6, Universe.Classfile] =
+        val scalac: Scalac[3.6, Toolchain.Universe.Classfile] =
           Scalac[3.6](List(scalacOptions.experimental))
 
         protected def invoke[output](stage: Stage[output, Form, Target])(using Tactic[Rig.Error])

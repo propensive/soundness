@@ -159,7 +159,24 @@ jiku 2 language
 +         entry #has   주소가 서브넷에 속하는지 여부, `subnet"10.0.16.0/20".has(ip"10.0.31.255")`처럼 씀
 +     entry .MacAddress   `Long` 위의 MAC 주소, `urticose.MacAddress` 참고
 
-@ 0 17 0 1dfbb8e0ae97405b165c97b8bb00f1ad
+!             A sealed trait with two type members, which `Port over Tcp of 25` sets through the
+!             `over` and `of` refinements of `prepositional`.
+!         entry #Transport   the protocol: `Tcp`, `Udp`, `Quic`, …
+!         entry #Topic   the literal port number, for a port whose number is known at compile time
+!     entry .number   a `Port`'s number
+!     entry .privileged   whether a `Port` is below 1024
+!     entry .byte0   the first byte of a `MacAddress`, or the first octet of an `Ipv4`
+!     entry .byte1   the second byte of a `MacAddress`, or the second octet of an `Ipv4`
+!     entry .byte2   the third byte of a `MacAddress`, or the third octet of an `Ipv4`
+!     entry .byte3   the fourth byte of a `MacAddress`, or the fourth octet of an `Ipv4`
+!     entry .byte4   the fifth byte of a `MacAddress`
+!     entry .byte5   the sixth byte of a `MacAddress`
+!     entry .text   a `DnsLabel`'s text, or a `MacAddress` as six dashed hexadecimal pairs
+!     entry .long   a `MacAddress` as its packed `Long`
+!     entry .int   an `Ipv4` as its packed `Int`
+!   entry .subnetPrefix   reads a subnet prefix from text and checks its range, for the subnet parsers
+!   entry .Ipv6   an IPv6 address; see `urticose.Ipv6`
+@ 0 17 0 11ada626068994f31ad647f4b3a56c3e
 +             타입 멤버가 두 개인 봉인된 트레이트로, `Port over Tcp of 25`는 `prepositional`의
 +             `over`와 `of` 세분화를 통해 이 멤버들을 설정합니다.
 +         entry #Transport   프로토콜: `Tcp`, `Udp`, `Quic`, …

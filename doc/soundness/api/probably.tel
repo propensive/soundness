@@ -42,7 +42,7 @@ detail
     - **Declaring**: `test`, `suite`, `impromptu` and `aspirationally` are package-level
       functions; each needs a `Testable` in scope (a `Suite`'s own, a `suite` block's, or an
       `impromptu` block's) and, to assert, a `Runner`. A test may carry a stable moniker
-      (`n"square"`) and tags (`n"slow"`), both `n"…"` literals checked at compile time
+      (`n"square"`) and tags (`n"slow"`), both `n"…"` literals checked at compiletime
       against the `Probing` and `Tagging` naming planes.
     - **Asserting**: `Test#assert` and `Test#check` are macros which find the `Runner` and
       the `Inclusion`s for its report type, run the body, and record a `Verdict`. `assert`
@@ -62,11 +62,15 @@ detail
       kinds (benchmarks, stress tests, profiles, declared through the sedentary library), each
       with an `Inclusion[Report, …]` which records it as metrics at a coordinate.
 
-    The library has four components. `probably.core` (JVM, Scala.js and Scala Native) holds
+    The library has six components. `probably.core` (JVM, Scala.js and Scala Native) holds
     everything but `Suite` and the wire format; `probably.cli` adds `Suite`;
     `probably.events` adds `Streamer` and `Standalone`, the BinTEL framing of the event stream
-    for a host; and `probably.diagnosis` (JVM only) adds `Dissector`, the engine which
-    diagnoses a failed assertion, and with it a dependency on the compiler. Everything is exported to the `soundness` umbrella except `probably.Tag`, whose
+    for a host; `probably.diagnosis` (JVM only) adds `Dissector`, the engine which
+    diagnoses a failed assertion, and with it a dependency on the compiler; and
+    `probably.coverage` and `probably.instrument` hold `Coverage` and `Instrumenter`, by which
+    a host counts what each test reaches. `Entry`, `ReportLine`, `Selection`, `Standalone`,
+    `TestEvent` and `TestsMap` are not exported to the `soundness` umbrella, and are imported
+    from `probably` by name. Nor is `probably.Tag`, whose
     name is honeycomb's HTML tag there: write `probably.Tag` when the type must be named (tags
     are usually written as `n"…"` literals). The hypotenuse checking vocabulary — `===`,
     `!==`, `+/-`, `±`, `Checkable` and `Tolerance` — is re-exported here so that `import
@@ -97,7 +101,7 @@ entry .test   declares a test by its description, with optional moniker and tags
       rule (identifier characters and `-`).
 
       The second form names the test with a **moniker** first, `test(n"square", m"square a
-      number")`: a compile-time-checked Java identifier which addresses the test in selections
+      number")`: a compiletime-checked Java identifier which addresses the test in selections
       and charts stably, however its description is reworded.
 
       ```scala
@@ -308,6 +312,7 @@ entry .Suite   a suite of tests: an object with a title, an id and a `run()` bod
 
       ```scala
       import soundness.*
+      import probably.TestEvent
 
       object Probe extends Suite(m"probe"):
         def run(): Unit =
@@ -370,7 +375,7 @@ entry .Testable   what tests are attached to: a `Suite`, a `suite` group or an `
   entry #parent   the group or suite this one is within, or `Unset` for a root
   entry #id   the `Test.Id` of the suite or group itself: what a path and a report node know it by
 
-entry .Impromptu   the topic of a `Testable` whose tests are not attributed to a `Suite` at compile time
+entry .Impromptu   the topic of a `Testable` whose tests are not attributed to a `Suite` at compiletime
     An opaque `Label` which no literal equals: tests declared under a `Testable of Impromptu`
     (inside an `impromptu` block, or for a method taking `(using Testable of Impromptu)`) are
     known only by running them, and no listing made without running the suite includes them.
@@ -545,7 +550,7 @@ entry .Test   a declared test with its body, ready to be asserted, checked or ma
 entry .Tag   a label on a test, orthogonal to its name: `slow`, `network`, `nightly`
   detail
       A tag is written as an `n"…"` literal after a test's description, `test(m"fetches",
-      n"slow", n"network")`, checked at compile time against the `Tagging` rule
+      n"slow", n"network")`, checked at compiletime against the `Tagging` rule
       (`[A-Za-z_][A-Za-z0-9_-]*`, so it can be typed unquoted on a command line and completed
       by a shell). A selection admits by tag (`tag:slow,network`: any of) and excludes by tag
       (`not:tag:slow`), and a host can enumerate the tags a classpath carries from the index.
@@ -752,6 +757,7 @@ entry .Runner   runs tests under a selection, reporting through a `Reporter`
       ```scala
       import soundness.*
       import soundness.{nominative, taggingNominative}
+      import probably.Selection
 
       given tutorial: (Testable of Impromptu) = Testable.detached
       given runner: Runner[Report] = Runner(Selection.parse(List(t"--list")))
@@ -841,6 +847,7 @@ entry .Reporter   how a runner declares, brackets and settles the results it rec
 
       ```scala
       import soundness.*
+      import probably.Selection
 
       given reporter: Reporter[Unit] = new Reporter[Unit]:
         def report(): Unit = ()
@@ -1218,6 +1225,7 @@ entry .Selection   which tests, and which of their cells, a run admits, parsed f
       ```scala
       import soundness.*
       import soundness.taggingNominative
+      import probably.{Selection, Entry}
 
       given tutorial: (Testable of Impromptu) = Testable.detached
 
@@ -1327,6 +1335,7 @@ entry .TestEvent   the typed event stream a run produces, for a host which rende
 
       ```scala
       import soundness.*
+      import probably.TestEvent
 
       object Probe extends Suite(m"probe"):
         def run(): Unit = test(m"one")(1).assert(_ == 2)

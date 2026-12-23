@@ -858,7 +858,7 @@ entry .Table   the namespace of a rendered table: its cells, rows, sections and 
         titles wanted instead, consulted by the derived `Tabulable` for `target`: a field named
         in the map takes the mapped title, and any other its uncamelled, capitalized name. A
         given in scope at the point of derivation is enough; the trait is covariant in its
-        target, so a relabeling for a supertype applies to its subtypes.
+        target, so a relabeling for a subtype applies to its supertypes.
 
         ```scala
         import soundness.*

@@ -37,7 +37,10 @@ jiku 2 language
 + `hold`에 주어진 크기로 생성됩니다. 블록이 지속되는 동안 파일에 배타적 잠금이 유지되므로, 이
 + 프로그램에서든 다른 프로그램에서든 같은 파일에 대한 두 번째 `hold`는 `Busy`로 거부됩니다.
 
-@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
+! `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
+! `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
+! name now leads to, and says whether there was one:
+@ 0 3 0 17a2364834c1c373115653cd30d7d48d
 + `observe`는 소유자가 게시하는 것을 읽는 `Observer`를 줍니다. 그 `map`은 자신이 보유한 버전에
 + 대한 `Offheap` 뷰를 빌려주고, `refresh`는 옵서버를 그 이름이 현재 가리키는 버전으로 옮기며
 + 그런 버전이 있었는지 알려 줍니다.

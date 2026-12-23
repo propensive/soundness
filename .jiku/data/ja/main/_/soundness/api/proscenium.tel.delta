@@ -52,7 +52,29 @@ jiku 2 language
 +   entry .slice   二つの `Int` のインデックスの間の要素：`excerpt` のためのプリミティブ
 +   entry .iterator   リスト上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
 
-@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
+!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
+!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
+!   entry .from   a sequence copied from any `IterableOnce`
+!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
+!       conversion for `.to(Sequence)`.
+!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
+!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
+!       The greppable bridge to a stdlib or Java API.
+@ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
++   entry .apply   `Sequence(a, b, c)`：引数からなる列。十二個までは `Populated` でブランド付けされる
++   entry .empty   型付きの空の列：`Sequence.empty[Int]`
++   entry .from   任意の `IterableOnce` からコピーした列
++       標準ライブラリからの戻り道であり、唯一の戻り道である。`Sequence` には `.to(Sequence)` のための `factory` の変換がない。
++   entry .unapplySeq   `case Sequence(a, b)`：パターンのサポート
++   entry .stdlib   下にある `scala.collection.immutable.Vector`。コピーはない
++       標準ライブラリや Java の API への grep で探せる橋渡しである。
+
+!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
+!   entry .empty   the empty set, typed: `Set.empty[Int]`
+!   entry .from   a set built from any `IterableOnce`, duplicates discarded
+!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`：引数からなる集合。重複は捨てられる
 +   entry .empty   型付きの空の集合：`Set.empty[Int]`
 +   entry .from   任意の `IterableOnce` から作った集合。重複は捨てられる

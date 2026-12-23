@@ -4,3 +4,11 @@ jiku 2 release
 + row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  the same, for one tutorial; `FUELCHECK='--language en'` for the English alone
 
 @ 0 1 0 1c023931b91f98b31d31e55ac7c0f68a
+
+@ 1 0 0 17a2b5b052d12b9909bd15c8bedc2e91
++ - A plain fence which the REPL checker must not evaluate follows a line holding
++   `<!-- doccheck: skip -->`, and a tutorial whose samples need a language feature in the REPL
++   asks for it once with a line holding `<!-- doccheck: language captureChecking -->`.
+
+@ 1 0 0 19975515da725ffb07447fc73d780ea8
++ row  `compile`  a fence whose code depends on a macro or an inline given being expanded, or which fails to compile by design  fuel compiles it in full, where `typecheck` stops before expansion; the REPL checker leaves it alone

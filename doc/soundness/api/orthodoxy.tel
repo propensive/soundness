@@ -9,7 +9,7 @@ detail
     which a client obtains an access token from an API's authorization server and presents it
     with each request, on a user's behalf or on its own. A token is more than a string — it
     grants particular scopes, it expires, and it may come with a refresh token — so it is an
-    `Authorization` carrying all four, against which a `OAuth.Scope` can be checked.
+    `Authorization` carrying all four, against which an `OAuth.Scope` can be checked.
 
     An `Issuer` is an authorization server as one client sees it, and each grant is a method
     on it which posts to the token endpoint through the `Http.Client` in scope and raises
@@ -81,7 +81,7 @@ entry .Issuer   an OAuth 2 authorization server as one client sees it: its endpo
       val fresh: Authorization = issuer.refresh(token)
       ```
 
-      Every grant needs an `Online` token, a `Http.Event is Loggable`, an `Http.Client` for
+      Every grant needs an `Online` token, an `Http.Event is Loggable`, an `Http.Client` for
       `http` or `https` origins (an HTTP backend such as `httpBackends.javaNetHttp`), and a
       `Tactic[OAuth.Error]`. A `400` or `401` from the token endpoint is
       `OAuth.Error.Reason.Unauthorized`, a connection failure `Connection`, a response which
@@ -218,7 +218,7 @@ entry .Authorization   an access token and what it grants: its scopes, its expir
       A token whose response named no scopes is taken to grant exactly those requested, as
       RFC 6749 §5.1 has it, so `#grants` is `true` for any scopes when `#scopes` is empty.
       `Authorization of scope`, a refinement of its `Topic`, is an authorization known to
-      grant a `OAuth.Scope`: `OAuth.Scope#apply` and `Issuer#require` produce one.
+      grant an `OAuth.Scope`: `OAuth.Scope#apply` and `Issuer#require` produce one.
   refer orthodoxy.OAuth.Scope
   refer orthodoxy.Issuer
   entry .authorization   sets a request's `authorization` header from an `Authorization`, as `Bearer <key>`
@@ -241,6 +241,7 @@ entry .Authorization   an access token and what it grants: its scopes, its expir
   entry #scopes   the scopes granted, or `Nil` if the response did not name them
   entry #expiry   when the token expires, in milliseconds since the epoch, or `Unset` if no lifetime was stated
   entry #refresh   the refresh token, or `Unset` if none was issued
+  entry #identityToken   the OpenID Connect ID token, unverified as it arrived, or `Unset` if none was sent
   entry #bearer   the token as an `Auth.Bearer`, as the `Authorization` header carries it
   entry #expired   whether the token's expiry has passed; a token with no stated lifetime never expires
   entry #grants   whether the token grants every one of the given scopes
@@ -343,6 +344,7 @@ entry .OAuth   the home of `OAuth.Error`, raised whenever an OAuth exchange fail
           row  `Unauthorized`  5  _authorization was not granted_  a `400` or `401` from the token endpoint
           row  `Other`  6  _an unexpected error occurred_  raised by the server middleware for a malformed or forged redirect
           row  `Misconfigured(detail)`  7  _the issuer is not configured for this: `detail`_  an `Issuer` lacks an endpoint a flow needs
+          row  `Identity(detail)`  8  _the ID token was not acceptable: `detail`_  raised by `Oidc.discover` and `Oidc.identify`
           ```
       entry #number   the reason's number, the second part of the error's code
     entry #reason   why the exchange failed, as an `OAuth.Error.Reason`
@@ -454,7 +456,7 @@ entry .oauth   scintillate middleware which completes the authorization-code flo
             Http.Response(Http.Ok)(t"authorized")
       ```
 
-      It needs the `Http.Request`, an `Online` token, a `Http.Event is Loggable`, the
+      It needs the `Http.Request`, an `Online` token, an `Http.Event is Loggable`, the
       `Authorizations` store, the request's `Session` and a `Tactic[OAuth.Error]`. A `state`
       which does not match is raised as `OAuth.Error.Reason.Other`, as is a malformed redirect;
       an issuer with no `#redirect` raises `Misconfigured`. The token request is made with

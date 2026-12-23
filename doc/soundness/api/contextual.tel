@@ -119,8 +119,8 @@ entry .Interpolation   one interpolated literal, with its target, its parts and 
       `Interpolation.decodeOrigins[origins]` returns the pairs in source order; an element it
       cannot read decodes as `(0, 0)`, the marker for an unknown origin.
   entry .literalOrigins   the source `(start, end)` of each string literal in a `StringContext` tree
-      Walks the `StringContext.apply(…)` tree through `Inlined`, `Typed`, `Block` and `Apply`
-      wrappers, collecting every string literal's position. If the number found differs from the
+      `Interpolation.literalOrigins(context, count)` reads the position of each part of the
+      literal from its tree. If the number found differs from the
       expected count, every part is `(0, 0)`, so that errors land on the whole expression rather
       than at a wrong character.
   entry .sourcePosition   the source-file position of a parser offset into a literal's assembled text
@@ -207,7 +207,7 @@ entry .Interpolable   a typeclass building a value of its type from an interpola
       ```
 
       A production interpolator puts the parsing in a macro, so the same parser serves the
-      literal at compile time and dynamic text at runtime:
+      literal at compiletime and dynamic text at runtime:
 
       ```scala fuel
       typecheck
@@ -292,7 +292,7 @@ entry .Insertion   a typeclass: how a substituted value of one type enters an in
 
 entry .Substitution   an `Insertion` which also gives the parser a label standing in for the hole
     `Substitution[input, value, label]` behaves at runtime exactly as `Insertion[input, value]`
-    does. At compile time the singleton `Label` tells the interpolator's parser what the hole
+    does. At compiletime the singleton `Label` tells the interpolator's parser what the hole
     contained, so the parser can proceed as though a representative token of the substituted
     type were written there — `"0"` for a number, `""""` for a string — and check the *shape*
     of a literal with holes rather than give up at the first one. Where different holes accept

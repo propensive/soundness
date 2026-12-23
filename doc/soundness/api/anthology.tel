@@ -37,7 +37,7 @@ detail
     import workingDirectories.javaBaseWorkingDirectory
 
     val classpath: LocalClasspath = Bundler.applicationClasspath
-    val out: Path on Linux = p"/tmp/out"
+    val out: Path on Local = p"/tmp/out"
     val source = t"object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
 
     supervise:
@@ -68,6 +68,8 @@ detail
       `scalacEdges` compile edges. The Scala compiler (`scala3-compiler`) is a *compile-only*
       dependency: the program which drives it puts the compiler it wants on its own runtime
       classpath, and `Scalac.version` reports which one that was.
+    - `anthology.driver` — what drives the Scala compiler for `Scalac`, written against the
+      compiler and the JDK alone, so that it can be defined in the classloader of the compiler.
     - `anthology.java` — `Javac` and `javacEdges`, over the running JDK's own compiler.
     - `anthology.kotlin` — `Kotlinc`, `kotlincOptions` and `kotlincEdges`, over
       `kotlin-compiler-embeddable`, again compile-only: the caller supplies the compiler.
@@ -130,7 +132,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
       import threads.virtualThreads
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
+      val out: Path on Local = p"/tmp/out"
 
       supervise:
         val process = Javac(Nil)(classpath)(Map(t"Hello.java" -> t"class Hello {}"), out)
@@ -186,7 +188,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
         import threads.virtualThreads
 
         val classpath: LocalClasspath = Bundler.applicationClasspath
-        val out: Path on Linux = p"/tmp/out"
+        val out: Path on Local = p"/tmp/out"
 
         supervise:
           val process = Scalac[3.8](Nil)(classpath)(Map(t"bad.scala" -> t"class Bad:\n  def x: Int = \"nope\"\n"), out)
@@ -255,7 +257,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
         import threads.virtualThreads
 
         val classpath: LocalClasspath = Bundler.applicationClasspath
-        val out: Path on Linux = p"/tmp/out"
+        val out: Path on Local = p"/tmp/out"
 
         supervise:
           val process = Scalac[3.8](Nil)(classpath)(Map(t"a.scala" -> t"class A"), out)
@@ -347,8 +349,7 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
   entry .Importance   the level of a diagnostic: `Info`, `Warning` or `Error`
       Ordered as the Scala compiler's own levels (its ordinal is the compiler's), so a notice
       counts as an error when its importance is `Compiler.Importance.Error`. `Link.Error.Reason
-      .CompilationFailed` counts its errors the same way:
-      `notices.filter(_.importance == Compiler.Importance.Error).length`.
+      .CompilationFailed` counts its errors the same way.
 
 entry .Compilation   a compilation's output directory and classpath, tagged with its `Universe`
   detail
@@ -424,7 +425,7 @@ entry .Artifact   a node of a toolchain: a source language, an intermediate repr
       that they share a linker does not make them interchangeable.
 
       The node set is open. A format can be declared as data, by its kind and name, with
-      `.apply`, `.source`, `.ir` and `.application`, as a registry read at run time declares
+      `.apply`, `.source`, `.ir` and `.application`, as a registry read at runtime declares
       the forms no Soundness release knows; and a declared format is the *same node* as the
       built-in format of its kind and name, so `Artifact.ir(t"classfile")` reaches every edge
       registered for `Toolchain.Universe.Classfile`.
@@ -502,7 +503,7 @@ entry .Deliverable   the value flowing along a toolchain path: sources, an emiss
       import strategies.throwUnsafely
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
+      val out: Path on Local = p"/tmp/out"
 
       val fromSource = Deliverable.Sources(Map(t"hello.scala" -> t"object Main"), classpath)
       val fromClasses = Deliverable.Emission(out, classpath)
@@ -657,8 +658,8 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
-      val staged: Path on Linux = p"/tmp/staged"
+      val out: Path on Local = p"/tmp/out"
+      val staged: Path on Local = p"/tmp/staged"
 
       supervise:
         Toolchain(jarEdges(), dexEdges(), apkEdges()).produce
@@ -761,7 +762,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
             ( settings:    Unit,
               input:       Deliverable,
               entryPoints: List[EntryPoint],
-              out:         Path on Linux )
+              out:         Path on Local )
             ( using Monitor, System, WorkingDirectory )
             ( using Tactic[Link.Error], (Link.Event is Loggable)^ )
           :   Deliverable =
@@ -879,7 +880,7 @@ entry .Link   the namespace of `Link.Error`, the failure of linking, path search
     entry .Reason   why linking failed: fourteen numbered cases, each with its message
       detail
           Each case carries its number as `#number`, which is the detail part of the error's
-          code (`443.5` for `NoPath`):
+          code (`↯/s.137.1.5` for `NoPath`):
 
           ```tabular
           column  Case
@@ -943,7 +944,7 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
       import threads.virtualThreads
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
+      val out: Path on Local = p"/tmp/out"
 
       supervise:
         val compiler = Scalac[3.8](List(scalacOptions.newSyntax, scalacOptions.warnings.feature))
@@ -953,7 +954,7 @@ entry .Scalac   the Scala compiler as a value: typed options, a language version
 
       The version parameter is a *declared language target* which gates the options
       statically: an option whose versions do not include the compiler's is a compile error
-      in the tool, not a complaint from the compiler at run time. It does not select a
+      in the tool, not a complaint from the compiler at runtime. It does not select a
       compiler. The compiler which actually runs is whichever `scala3-compiler` is on the
       program's runtime classpath — a compile-only dependency of `anthology.scala`, so the
       driving program chooses it — and `.version` reports which that is.
@@ -1339,7 +1340,7 @@ entry .scalacEdges   the Scala compile edges of a toolchain: `ProgrammingLanguag
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val staged: Path on Linux = p"/tmp/staged"
+      val staged: Path on Local = p"/tmp/staged"
       val source = t"object Main:\n  def main(args: scala.Array[String]): Unit = println(\"hello\")\n"
 
       supervise:
@@ -1453,7 +1454,7 @@ entry .Javac   the Java compiler as a value, over the running JDK's own compiler
       import threads.virtualThreads
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
+      val out: Path on Local = p"/tmp/out"
 
       supervise:
         val javac = Javac(List(Javac.Option(t"-Xlint:all")))
@@ -1532,7 +1533,7 @@ entry .Kotlinc   the Kotlin compiler as a value: typed options and a language ve
       import threads.virtualThreads
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
+      val out: Path on Local = p"/tmp/out"
       val greeting = t"package demo\n\nfun greet(): String = \"hello\"\n"
 
       supervise:
@@ -1685,8 +1686,8 @@ entry .Wasi   a standalone WebAssembly artifact bound to a version of the WASI i
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
-      val linked: Path on Linux = p"/tmp/linked"
+      val out: Path on Local = p"/tmp/out"
+      val linked: Path on Local = p"/tmp/linked"
 
       given WasiToolchain = WasiToolchain()
       given Wasi.World = Wasi.World(p"/home/user/project/wit", t"my-world")
@@ -1801,8 +1802,8 @@ entry .sjsEdges   the Scala.js link edges: `Sjsir` to each JavaScript module sys
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
-      val linked: Path on Linux = p"/tmp/linked"
+      val out: Path on Local = p"/tmp/out"
+      val linked: Path on Local = p"/tmp/linked"
 
       supervise:
         Toolchain(sjsEdges()).produce
@@ -1845,7 +1846,7 @@ entry .Bundler   the running application's classpath, and the assembly of a JAR 
       import threads.virtualThreads
       import workingDirectories.javaBaseWorkingDirectory
 
-      def stage(out: Path on Linux, executor: Fqcn)(using Monitor): Path on Linux =
+      def stage(out: Path on Local, executor: Fqcn)(using Monitor): Path on Local =
         Toolchain(jarEdges()).produce
           ( Deliverable.Emission(out, Bundler.applicationClasspath),
             Toolchain.Universe.Classfile,
@@ -1891,8 +1892,8 @@ entry .Library   a JAR of one universe's unlinked compilation output, for downst
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
-      val linked: Path on Linux = p"/tmp/linked"
+      val out: Path on Local = p"/tmp/out"
+      val linked: Path on Local = p"/tmp/linked"
 
       supervise:
         Toolchain(jarEdges()).produce
@@ -1938,11 +1939,11 @@ entry .jarEdges   the JAR-packaging edges: `Classfile` to `Artifact.Jar`, and ea
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
-      val linked: Path on Linux = p"/tmp/linked"
+      val out: Path on Local = p"/tmp/out"
+      val linked: Path on Local = p"/tmp/linked"
 
       supervise:
-        val jar: Path on Linux =
+        val jar: Path on Local =
           Toolchain(jarEdges()).produce
             ( Deliverable.Emission(out, classpath),
               Toolchain.Universe.Classfile,
@@ -2014,8 +2015,8 @@ entry .nativeEdges   the native link edges: `Nir` to an `Artifact.Binary` per ta
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
-      val linked: Path on Linux = p"/tmp/linked"
+      val out: Path on Local = p"/tmp/out"
+      val linked: Path on Local = p"/tmp/linked"
 
       supervise:
         Toolchain(nativeEdges(Toolchain.Triple.Arm64MacOs, Toolchain.Triple.X64Linux)).produce
@@ -2029,7 +2030,7 @@ entry .nativeEdges   the native link edges: `Nir` to an `Artifact.Binary` per ta
 
       The emission must have been compiled into `Toolchain.Universe.Nir` — a `Scalac` retargeted with
       a `NirPlugin` given — against the Scala Native runtime JARs. The compiler's own JARs
-      are compile-classpath only and unreachable at native run time, which is why code
+      are compile-classpath only and unreachable at native runtime, which is why code
       which uses the compiler only inside macros still links. A build which throws raises
       `Link.Error` reason `Failed`.
   refer anthology.nativeOptions
@@ -2059,8 +2060,8 @@ entry .Dex   Dalvik bytecode bound to the Android runtime: an archive of `classe
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
-      val linked: Path on Linux = p"/tmp/linked"
+      val out: Path on Local = p"/tmp/out"
+      val linked: Path on Local = p"/tmp/linked"
 
       supervise:
         Toolchain(dexEdges()).produce(Deliverable.Emission(out, classpath), Toolchain.Universe.Classfile, Dex, linked)
@@ -2123,8 +2124,8 @@ entry .Apk   a complete, installable Android package: dexed code, a binary manif
       import workingDirectories.javaBaseWorkingDirectory
 
       val classpath: LocalClasspath = Bundler.applicationClasspath
-      val out: Path on Linux = p"/tmp/out"
-      val staged: Path on Linux = p"/tmp/staged"
+      val out: Path on Local = p"/tmp/out"
+      val staged: Path on Local = p"/tmp/staged"
 
       supervise:
         Toolchain(dexEdges(), apkEdges()).produce

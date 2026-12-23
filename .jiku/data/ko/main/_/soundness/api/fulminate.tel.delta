@@ -19,6 +19,8 @@ jiku 2 language
 +     `halt(error, message, position)`은 위치가 결함을 표시하는 리터럴을 위해 다른 메시지 앞에 그 코드를 보고합니다. 코드는 한 번만 쓰이며,
 +     메시지에 색상이 있으면 색상을 입혀 쓰이고, 코드가 없는 오류에는 전혀 쓰이지 않습니다.
 
-@ 2 2 0 0137b6883278c1241f3c1df505f16590
+!     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
+!     which raises at run time reports the same error at compile time.
+@ 0 2 0 023136a661e167f214cb645da5332b2d
 +     `contingency`의 `Tactic.Halt`은 발생한 `Error`를 그 오류의 `halt`로 바꾸므로, 런타임에 오류를 발생시키는 파서는 컴파일 시점에 같은
 +     오류를 보고합니다.

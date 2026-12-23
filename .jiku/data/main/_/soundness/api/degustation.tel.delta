@@ -1,0 +1,89 @@
+jiku 2 release
+
+@ 0 1 0 09ef15007528a849019ca624db24343f
++     val scope: degustation.Scope = degustation.Universe.index(t"scala/Option.tasty", file)
+
+@ 0 3 0 150a92b373c024b30b3d1f2f7955e3b3
++     `Degustation`, `Erasure`, `Inspection`, `Pickled`, `ScalaAtom`, `ScalaReference`, `Universe`
++     and `Unpickler` are exported to the `soundness` umbrella. `Classfile` is mandible's name there,
++     and `Scope`, `Kind`, `Member` and `Resolution` are reached as `degustation.Scope` and so on,
++     as `degustation.Classfile` is. The library has no choice packages and
+
+@ 0 1 0 0dcc600c34e43384037177094d3ce3f9
++       val scope: degustation.Scope =
+
+@ 0 1 0 0da542ba6012e16f1b5fce8c0a170301
++             val scope: degustation.Scope = degustation.Universe.index(t"scala/Option.tasty", file)
+
+@ 0 1 0 04bfc6bc4d5adb8d01c06f28e2872d21
++               val kinds = scala.collection.immutable.Set(degustation.Kind.Def)
++
++               universe.memberIn(info, t"map", kinds).let: (owner, member) =>
+
+@ 0 1 0 15ad2ad79b441fee1c73a6ce532662c3
++   entry .children   visits the immediate subtrees of a tree
+
+@ 1 0 0 190a5cc24006af540dae25cbaf3b4a76
++       `javaSignature(typeParams, params, result, spelling)`: a generic method's signature begins
++       with its number of type parameters, as a Scala method's does, and each class is spelled as
++       `spelling` has its binary name.
+
+@ 0 1 0 1f0abddb32f077cb0be4f1cfb7bd25d6
++   entry #resultSigName   the erased name of a type as a result: as a parameter's, except that a reference to `Unit` stays `scala.Unit`
++       A reference is `Unit` itself, or what leads to it through transparent aliases, refinements
++       and annotations. An opaque type which stands for `Unit`, or an abstract type it bounds, is
++       spelled as a parameter's would be.
+
+@ 0 2 0 0aaa25d962063a2e0aee19f663386dbb
++       descriptors — which, for a Java member, already *are* its erased signature. Of what is
++       generic, only how many type parameters a class or a method has is read, since a signature
++       counts them: a Java type parameter erases to its bound, which the descriptor spells
+
+@ 0 3 0 02e1413c87e14d790b4ff4da18abec3e
++   entry .apply   reads a classfile's constant pool, header and member tables; of the attributes, only `Signature` and `InnerClasses`
++       A member's and the class's `Signature` are read for their type parameters, and every entry
++       of the class's `InnerClasses`, for how each class it names is nested. Bytes that do not
+
+@ 1 0 0 1653dde2fffda56a13dd1254931da3b2
++   entry .typeParameters   the number of type parameters a generic signature declares; zero for `Unset` or a signature with none
++       Two for `<K:Ljava/lang/Object;V:Ljava/lang/Object;>…`: each parameter's name is followed
++       by a colon, and the colon of a further bound is not counted.
+
+@ 1 0 0 09d2e468e9ed34e51dce0a838ea9481c
++     entry #typeParams   how many type parameters the class has, from its `Signature`
++     entry #nestings   every nested class the classfile names, its own or another's, by binary name
+
+@ 0 1 0 05b58ebc47d85d480f07afc93b639c40
++   entry .Method   a method's name, descriptor, access flags and number of type parameters
+
+@ 1 0 0 0c8fe3a09ede2b9f0c0b2e21b1a67195
++     entry #typeParams   how many type parameters the method has of its own, from its `Signature`
+
+@ 1 0 0 1f8bfdd27ed9e2ab17488519def0ddbf
++   entry .Nesting   a class named in a classfile's `InnerClasses` attribute: where it is nested, and whether statically
++     detail
++         A classfile lists every nested class it names, so a `Universe` can spell one in a
++         signature as the compiler does (`java.lang.Thread$.Builder$.OfVirtual`) without loading it.
++     entry #outer   the binary name of the class it is nested in
++     entry #static   whether it is static there
+
+@ 1 0 0 115fb6e95be9941312e7ce2538154191
++
++       An atom says nothing of capture sets: two definitions which differ only in theirs have
++       the same atom, though `A => B` and `A -> B` still differ. A constructor proxy or a
++       companion which the compiler adds yields no atom, since a use of one is a use of the
++       constructor it stands for. Atoms made by an earlier release are not comparable with these.
+
+@ 2 0 0 137bce036f6cfe1c1ab004ad4ad77b29
++       A method whose `@targetName` differs from its name has that target in brackets before its
++       signature: `fulminate.Message.+[append](fulminate.Message)fulminate.Message`.
++
+
+@ 0 1 0 055dc2b17be915a903773d044f60f3ec
++       galilei `FilesystemBackend on Local` in scope, and each jar through zeppelin, builds a
+
+@ 0 1 0 03cee818b874c8320044f6436a5dbc09
++       Each `Text` must parse as an absolute `Path on Local`. Every classpath entry is a directory
+
+@ 0 1 0 0ab9dd983a1b749b196d955c1a7e5a9f
++       Needs a `FilesystemBackend on Local` (`import filesystemBackends.javaBaseFilesystem` on

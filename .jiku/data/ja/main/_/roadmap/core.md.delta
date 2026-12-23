@@ -44,7 +44,12 @@ jiku 2 language
 + 可変のマップや集合は、ロックのもとでそれを貸し出すセルに入れて、スレッド間で共有できる。
 + インデックス付きシーケンスは、プラットフォームのコレクションのうち、下にあるのが標準のものである最後のものである。
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+! Inside the libraries the standard collections are still common as working storage. About two
+! hundred source files import a Scala collection directly, about a hundred and fifty use a
+! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
+! forty a concurrent one. Loops that count an integer index are still common in the lowest
+! layers, where speed matters most.
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + ライブラリの内部では、標準のコレクションが作業用の記憶領域として今も一般的である。
 + 約二百のソースファイルが Scala のコレクションを直接インポートし、約百五十が Scala や Java のライブラリの伸長可能なバッファーを使い、五十ほどが Java のコレクションを名指し、四十近くが並行コレクションを名指している。
 + 整数のインデックスを数えるループは、速度が最も重要な最下層では今も一般的である。

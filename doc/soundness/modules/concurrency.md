@@ -264,7 +264,7 @@ supervise:
 
 A task which is canceled at the `relent()` in the loop never reaches the increment on the
 next line. It does still wait out the pause first, because `sleep` cannot be interrupted,
-which is the distinction that the next section is about. The last `relent()` is the one
+which is the distinction [Pausing](#pausing) explains. The last `relent()` is the one
 which makes the task `Cancellable`. The loop's own are the ones which let it stop in time.
 
 ### Pausing
@@ -604,7 +604,7 @@ shape of everything here. It is the shape of [streaming](streams.md) too, which 
 consumer's own thread for the same reason.
 
 Underneath, the unit of execution is a `Strand`, not a thread. A strand is an abstraction
-with the four operations which suspension needs: interrupt, join, park and unpark. A
+with the three operations which suspension needs: interrupt, join and unpark. A
 supervisor supplies strands, and a supervisor is a value. A scheduler which is not built on
 threads at all, such as an event loop over WebAssembly's waitable sets, is therefore plugged
 in as a supervisor, without any change to the code which spawns and awaits.

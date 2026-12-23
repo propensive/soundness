@@ -32,7 +32,10 @@ jiku 2 language
 +     itu, sehingga build berhasil selama tidak ada yang salah di luar blok `demilitarize`.
 +     `-Werror` sengaja tidak diteruskan, sehingga peringatan ditangkap sebagai peringatan.
 
-@ 0 3 0 03a3795ef7632c5a0f30462ea7047b29
+!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
+!     compiler and nothing of Soundness's. `Subcompiler` and `demilitarize` are exported to the
+!     `soundness` umbrella.
+@ 0 3 0 0d876bc48f92ffa6075875d28c769e78
 +     Pustaka ini adalah satu set sumber khusus JVM, `larceny.plugin`, yang bergantung pada
 +     kompiler Scala dan tidak pada apa pun milik Soundness. `Subcompiler` dan `demilitarize`
 +     diekspor ke payung `soundness`.
@@ -124,16 +127,21 @@ jiku 2 language
 
 % 34 1 0 1fc10daf7dbff3140f254db7aac0a980
 
-@ 35 5 0 08d8f1beddd3c7220b73f7cdfe3d58fa
+!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
+!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
+!           nothing of Soundness's.
+!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
+!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
+@ 0 5 0 0d80958c3d33bcfc1d6b8118ae08da45
 +           Sebuah enum yang case-case-nya mencerminkan tingkat diagnostik kompiler Scala dan
 +           dinamai seperti milik `anthology.Compiler.Importance`. Ia dinyatakan ulang di sini karena
 +           plugin tidak bergantung pada apa pun milik Soundness.
 +       entry .apply   tingkat kepentingan untuk sebuah tingkat diagnostik kompiler, dengan tingkat yang tidak dikenal diperlakukan sebagai `Error`
 +     entry .Reason   pengenal kompiler untuk jenis sebuah diagnostik, seperti `TypeMismatch`
 
-% 40 1 0 0fa838fac32fe7501bc6e34eade7c0c7
+% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
 
-@ 41 7 0 061c1172ea3da8e500545cc859a3f4c9
+@ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
 +           Sebuah enum dengan satu case untuk setiap `ErrorMessageID` kompiler Scala 3, dalam
 +           urutan yang sama, sehingga diagnostik yang ditangkap dapat dicocokkan berdasarkan
 +           jenisnya, bukan berdasarkan susunan kata pesannya: `TypeMismatch`, `NotAMember`,
@@ -143,27 +151,27 @@ jiku 2 language
 +           dan setiap `compiletime.error`. Case yang ditandai _old_ di kode sumber adalah
 +           pengenal yang sudah dipensiunkan dan dipertahankan demi posisinya.
 
-% 49 1 0 164c873aca61ddf80a6c3a3cd8030e8f
+% 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
 
-% 50 1 0 024309ad0d0e93d70f6f112853a5274f
+% 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
 
-% 51 1 0 06da836e0f8d77c61814466a76198462
+% 0 1 0 06d7630252786fc7146a6e450199213b
 
-% 52 1 0 0f1d61abe8a701900171e6c2fc12891a
+% 0 1 0 16c0b404a7d26af80d6112a507e67420
 
-% 54 1 0 1249594a461062ab051219301a3dd0b5
+% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
 
-% 55 1 0 15a0f976756d9f530185b09df155c158
+% 0 1 0 0b831f2572662b9907064a1383282edf
 
-% 56 1 0 08f2c0fe50815671169c4db9ad205b90
+% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
 
-% 57 1 0 1d66cb4d9ac7c67914ac5bcedc305b73
+% 0 1 0 1d3078fc3612740011c697739689b491
 
-% 58 1 0 12d19a6d122aac8e17b5926fedba03ac
+% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
 
-% 59 1 0 087023a809411fe614989da0d3295907
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
 
-@ 60 0 0 087023a809411fe614989da0d3295907
+@ 1 0 0 1325124b3afc2ca70063c3f620bd5dcc
 +     entry .Id   extractor yang mencocokkan sebuah `Diagnostic` berdasarkan `Diagnostic.Reason`-nya
 +         `case Subcompiler.Diagnostic.Id(reason) =>` mengikat alasan galat itu; ia selalu
 +         cocok. Dahulu ia bernama `CompileError.Id`, dan sebelumnya lagi berupa tipe terpisah
@@ -179,16 +187,16 @@ jiku 2 language
 +     entry #error   apakah diagnostik berupa galat
 +   entry .compile   mengompilasi kode sumber dan mengembalikan diagnostiknya sebagai `Diagnostic`
 
-@ 60 14 0 07efe97ab61536f81691c84297aa2124
+@ 0 14 0 10aef4cb595515c01e2c72abedecb228
 
-% 74 1 0 08f6157672dd9ed81983d5c8ed9a9b45
+% 1 1 0 094352418e46a75e15b429e2ff02aa88
 
-@ 75 1 0 127694aec8aae49d0783ce1fd432f508
+@ 0 1 0 108af211bab083e21f28b75f16de80cc
 +   entry .CustomReporter   reporter kompiler yang mencatat diagnostik sebagai `Diagnostic`
 
-% 76 1 0 0f75b0c20a8c2a6f0201c2996519b3de
+% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
 
-% 77 1 0 0d1fd868cec286e415079424fb08ba44
+% 1 1 0 02a2f799681a6c9808fd96975d2255e2
 
 @ 0 4 0 1f5b28c0d608cc2e1a656c6c1c415412
 +         Menempatkan setiap diagnostik pada posisi tersempit dalam kode sumber unit kompilasi itu

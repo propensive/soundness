@@ -93,6 +93,8 @@ detail
     - `pneumatic.brotli` — `Brotli`, with its 122 KB static dictionary.
     - `pneumatic.lzma` — `Xz` and `Lzma2`.
     - `pneumatic.lzw` — `Lzw`.
+    - `pneumatic.media` — `detectables.gzipDetectable` and `detectables.xzDetectable`, which
+      recognize a gzip or an XZ stream by the bytes it opens with.
 
     Everything is exported to the `soundness` umbrella, so `import soundness.*` brings in the
     formats and the verbs, and every `Compression` given resolves through its format's
@@ -133,7 +135,7 @@ entry .Compression   the typeclass a compression format implements: a compressor
             type Upstream = Credit })^ =
             Deflate.compression.compressor()
 
-          def decompressor()(using Buffering): (Duct[Data, Data] {
+          def decompressor()(using Buffering, Tactic[Compression.Error]): (Duct[Data, Data] {
             type Transport = Credit
             type Upstream = Credit })^ =
             Deflate.compression.decompressor()

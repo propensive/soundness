@@ -111,7 +111,7 @@ detail
       no file locking, no `realpath`, no extended attributes, no volumes and no FIFOs, so
       those raise `Unsupported`.
 
-    Everything is exported to the `soundness` umbrella, and the `filesystemOptions`,
+    All but `AccessRegister`, `javaPath` and `javaFile` is exported to `soundness`; the `filesystemOptions`,
     `filesystemTraversal`, `filesystemBackends` and `wasiApis` choice packages merge with the
     umbrella's own, so a user writes `import soundness.*` and then imports each policy and
     the backend by name — `import pkg.*` does not import givens. The `pathInterfaces`
@@ -247,7 +247,7 @@ entry .Posix   the POSIX platform: `/`-rooted paths whose names may not contain 
       root is `%`, encoded as `/`; its `.Rules` forbid `/` and `:` in a name, and the names
       `.`, `..`, the empty name and `Icon\r` (the macOS folder-icon file), so a path valid on
       `Posix` is valid on both refinements. `p"/home/user"` is a `Path on Posix`. The
-      POSIX-only operations — `executable`, `hardLinks()` — are available on any
+      POSIX-only operation, `hardLinks()`, is available on any
       `Path on <plane <: Posix>`.
 
       ```scala
@@ -449,8 +449,8 @@ entry .FilesystemBackend   the primitive filesystem operations for a plane, whic
       it: WASI has no locks, no `realpath`, no extended attributes, no volumes and no FIFOs.
       The `dereference` argument several primitives take says whether a final-component
       symbolic link is followed. A program implementing its own backend — over a remote
-      filesystem, an archive, a test double — implements this trait; `realPath` was added
-      most recently.
+      filesystem, an archive, a test double — implements this trait; `mapping`, `sharing` and
+      `holding` were added most recently.
   refer galilei.filesystemBackends
   refer galilei.Io
   refer galilei.Stat
@@ -515,8 +515,8 @@ entry .FilesystemBackend   the primitive filesystem operations for a plane, whic
   entry #expanse   opens the entry for scoped positional reading and applies a lambda to the view
       A `zephyrine.Expanse` — `size` plus `pread`-style `read(offset, length)`, each read
       independent of any sequential position — valid for the scope of the call and closed
-      afterwards. No whole-file mapping is taken, so files beyond 2 GiB are addressable,
-      unlike `Ram`'s single `Int`-addressed map. A read overlapping the end of the file
+      afterwards. No whole-file mapping is taken, and files beyond 2 GiB are addressable.
+      A read overlapping the end of the file
       returns the bytes which exist.
   entry #slice   opens a byte range of the entry as a windowed view, locking it if the flags ask
       Like `#expanse`, but the view is a `Slice.Window` confined to `[offset, offset +
@@ -1356,9 +1356,9 @@ entry .readable   `path.readable()` and `path.readable = false`: the entry's rea
 entry .writable   `path.writable()` and `path.writable = false`: the entry's write permission for the current user
     As `readable`, returning a `FilesystemAttribute.Writable`.
 
-entry .executable   `path.executable()` and `path.executable = true`: a POSIX entry's execute permission
-    An extension on `Path on <plane <: Posix>` alone, returning a
-    `FilesystemAttribute.Executable`; Windows has no execute bit.
+entry .executable   `path.executable()` and `path.executable = true`: the entry's execute permission
+    An extension on any `Path on <platform>`, returning a `FilesystemAttribute.Executable`. Where
+    the host has no execute bit (Windows), it says whether the file can be run, and setting it does nothing.
 
     ```scala fuel
     typecheck
@@ -1527,7 +1527,7 @@ entry .Directory   a directory, as an entry kind and as the form opened for scop
       ```
 
       Opening verifies that the entry exists and is a directory (`Io.Error` with
-      `IsNotDirectory` otherwise) and enrols the scope in the `AccessRegister`: any number of
+      `IsNotDirectory` otherwise) and enrollsthe scope in the `AccessRegister`: any number of
       overlapping `Read` and `Write` scopes may coexist, but an `Exclusive` scope conflicts
       with any other open of an overlapping subtree, in either direction, and the second
       open raises `Io.Error` with `Busy`.
@@ -1725,7 +1725,7 @@ entry .FilesystemAttribute   the typed views of an entry's coarse permission fla
   entry .Writable   the write flag of a path on any platform
     entry #apply   whether the current user may write the entry
     entry #update   sets the write flag, raising `Io.Error` if refused
-  entry .Executable   the execute flag of a path on a POSIX platform
+  entry .Executable   the execute flag of a path on any platform
     entry #apply   whether the current user may execute the entry
     entry #update   sets the execute flag, raising `Io.Error` if refused
 
@@ -1791,7 +1791,7 @@ entry .FileOpenable   the `Openable` instance behind `path.open[File](mode, flag
       backend, a `Tactic[Io.Error]`, a `Umask` and an `Every[Fdtable]`. The mode's atoms
       become `OpenFlag`s — `Read`, `Write` — and the block receives a `Handle` refined with
       the mode's grants. `Exclusive` is not translated to `OpenFlag.Exclusive` (POSIX
-      `O_EXCL` governs exclusive *creation*): instead it enrols the open in the
+      `O_EXCL` governs exclusive *creation*): instead it enrollsthe open in the
       `AccessRegister`, so file opens participate in the same in-process arbitration as
       directory scopes, and adds `OpenFlag.Lock` so the backend takes an OS advisory lock
       for the cross-process case. `Shared` does the same with `OpenFlag.LockShared`. A
@@ -2001,7 +2001,7 @@ entry .Slice   a byte range of a file, opened as a windowed view and optionally 
       the window's, reads are relative to its start and clamped to it, and writes store as
       much as fits and return the count, in the manner of `pwrite`, so a write cannot stray
       outside its range. An `Exclusive` or `Shared` mode takes an OS advisory lock over
-      exactly that range and enrols the range in the `AccessRegister`, where it conflicts
+      exactly that range and enrollsthe range in the `AccessRegister`, where it conflicts
       only with overlapping ranges — a whole-file open overlaps every range. Opened without a
       locking mode, a slice is simply a windowed view, which even lockless backends (WASI)
       support.
@@ -2433,11 +2433,11 @@ entry .Ram   the form for random access to a file's bytes through memory mapping
   detail
       In `galilei.jvm`. The handle serves positional reads with `ram(offset, length)` and,
       when the `Write` grant was selected, positional writes with `ram(offset) = data` and
-      growth with `ram.grow(size)`; both go through a `MappedByteBuffer`, so the OS pages
+      growth with `ram.grow(size)`; both go through a mapped `MemorySegment`, so the OS pages
       data in and out on demand. An `Exclusive` mode additionally acquires an OS file lock
       for the scope, so exclusivity holds against other processes. The mapping addresses
-      with `Int`, so a file beyond 2 GiB raises `Io.Error` with `Unsupported`; `path.expanse`
-      is the platform-neutral, unbounded alternative for reads. Writes are flushed when the
+      with `Long`, so a file of any size can be mapped; `path.expanse`
+      is the platform-neutral alternative for reads. Writes are flushed when the
       scope ends.
 
       ```scala fuel
@@ -2475,7 +2475,6 @@ entry .Ram   the form for random access to a file's bytes through memory mapping
     entry #readFrom   reads `length` bytes at an offset
     entry #writeTo   writes data at an offset, within the current size
     entry #growTo   extends the file and remaps it to a larger size; a smaller size is a no-op
-        The new size must fit in an `Int`.
     entry #flush   forces the mapping's changes to the file
     entry #expanse   a shared positional view, for consumers written against zephyrine's `Expanse`
   entry .apply   `ram(offset, length)`: a positional read, on a handle granting `Read`
@@ -2492,7 +2491,7 @@ entry .Ram   the form for random access to a file's bytes through memory mapping
     detail
         Creates the named file, extends it to the size, maps it read-write for the scope,
         and deletes it if the scope fails. `CreateFlag.Parents` and `CreateFlag.Replace`
-        are honored; a missing `Size`, a non-positive one or one beyond `Int.MaxValue` is
+        are honored; a missing `Size` or a non-positive one is
         `Unsupported`, and an existing file without `Replace` is `AlreadyExists`.
     entry #create   creates, sizes and maps the file, and runs the block with a `RamHandle`
   entry .creatable   `path.create[Ram](…)` for any platform path, needing a backend and a `Tactic[Io.Error]`

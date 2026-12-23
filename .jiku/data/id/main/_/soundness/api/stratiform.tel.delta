@@ -1,6 +1,22 @@
 jiku 2 language
 
-@ 0 16 0 1f5a7f41e1b1db5803c2e8f8cb7a1677
+!     - `stratiform.core` — everything above: `Tel`, `Tels`, `Telp`, `Tel.Provider`, `Tel.Mutation`,
+!       `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`, `SchemaSignature`,
+!       `SchemaResolver`, `Varint`, the `@assign` and `@retract` layer annotations, and the
+!       `dynamicAccess`, `optionalityOptions` and `conversions` choice packages.
+!     - `stratiform.base256` — `Base256`, the binary-to-text alphabet BinTEL signatures and
+!       acceptances travel in as a single word.
+!     - `stratiform.staged` and `stratiform.binaryStaged` — `Inlinable` and `BintelInlinable`,
+!       the macro-time code generators behind `Tel.Parsable.staged` and the staged BinTEL
+!       parsers, which compile a monomorphic parser for a case class.
+!     - `stratiform.optics` — `telLens`, `telOrdinalOptical` and `telEachOptical`, panopticon
+!       lenses over a `Tel`, in the `optics` package.
+!     - `stratiform.time` — `Instant` and `Duration` codecs, in the `encodables` and
+!       `decodables` packages.
+!     - `stratiform.http` — `telPostable`, `telServable` and `telConstruable`, for sending and
+!       serving TEL as `application/vnd.tel`.
+!     - `stratiform.duplex` — `Framed`, length-prefixed BinTEL messages over a `Duplex`.
+@ 0 16 0 1291432fee7ebfa01c57db2591ec36e9
 +     - `stratiform.core` — semua yang disebut di atas: `Tel`, `Tels`, `Telp`, `Tel.Provider`,
 +       `Tel.Mutation`, `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`,
 +       `SchemaSignature`, `SchemaResolver`, `Varint`, anotasi lapisan `@assign` dan `@retract`,
@@ -558,7 +574,26 @@ jiku 2 language
 +     entry #reserve   memperluas image yang dibuka untuk ditulis sehingga memiliki cadangan sebanyak byte itu
 +   entry .Row   satu rekaman, dibaca di tempat: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
 
-@ 0 19 0 16e786cd823143c9073ebd78414a0496
+!       Not for direct use: the object exists so that the macros have a stable home. (`object
+!       Tel`, the companion of `Tel`, is declared in the same source file and is documented
+!       under `Tel`.)
+!   entry .identityOf   the macro behind `Tels.Schematic.Identity`: a type's simple name and its enclosing scopes, innermost first
+!       How two types of one simple name are told apart in a derived schema, and a type reached
+!       twice is recognized.
+!   entry .assignments   reads a product's `@assign(layer)` annotations as `(field, layer)` pairs
+!       The layer must be named by its singleton object, declared as `object name extends
+!       Tel.Layer("name")`; anything else is a compile error at the argument.
+!   entry .retractions   reads a sum's `@retract(layer)` annotations as `(case, layer)` pairs
+!   entry .telp   the macro behind `telp"…"`: parses the literal with `Telp.parse` and points the caret at a bad component
+!   entry .interpolator   the macro behind `tel"…"`: parses the static parts at compile time and splices the holes
+!       Substitution is supported at the atom position of a compound (`tel"name $percy"`); a
+!       parse failure's span is mapped back into the literal.
+!   entry .extractor   the macro behind the `tel"…"` pattern: a compile-time pattern with holes as capture sites
+!   entry .matchDocument   the runtime matcher the extractor splices: the captures, in document order, if the input matches
+!   entry .stagedParsable   the macro behind `Tel.Parsable.staged`: a monomorphic parser for a case class
+!       Requires a top-level or object-nested case class with a single parameter list; keywords
+!       compile to packed-word comparisons when no `@name` annotation can rename them.
+@ 0 19 0 032b33c5f0141f2215c6fa152a45298e
 +       Bukan untuk digunakan langsung: objek ini ada agar makro-makro memiliki tempat yang stabil.
 +       (`object Tel`, objek pendamping `Tel`, dideklarasikan dalam berkas sumber yang sama dan
 +       didokumentasikan di bawah `Tel`.)
@@ -580,7 +615,12 @@ jiku 2 language
 +       parameter; kata kunci dikompilasi menjadi perbandingan packed-word ketika tidak ada
 +       anotasi `@name` yang dapat mengganti namanya.
 
-@ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
+!       `Inlinable.parsable[T]` generates, at compile time, a monomorphic `T is Tel.Parsable`
+!       for a case class or a sealed sum, like `Tel.Parsable.staged` but composed through
+!       `Inlinable` instances: nested records, collection gathering and custom leaf parsers all
+!       inline into one flat parser over the `Tel.Reader`, with no runtime dispatch, no instance
+!       arrays and no adapter hops between composed parsers.
+@ 0 5 0 1dc2ccc4930c9f9d0e98fd53d2621ac4
 +       `Inlinable.parsable[T]` membangkitkan, pada waktu kompilasi, sebuah `T is Tel.Parsable`
 +       monomorfik untuk case class atau sum sealed, seperti `Tel.Parsable.staged` tetapi disusun
 +       melalui instans `Inlinable`: rekaman bersarang, pengumpulan koleksi, dan parser daun
@@ -589,6 +629,18 @@ jiku 2 language
 +       disusun.
 
 % 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+!   entry .parsable   generates a `T is Tel.Parsable` for a case class or sealed sum, at compile time
+!   entry .derived   the structural instance for a case class, reflected when invoked
+!       A record field's value is its children, one level deeper than its own entry line, which
+!       is the derived engine's reading.
+!   entry .ForTel   the `derives`-clause carrier: `case class Play(…) derives Inlinable.ForTel`
+@ 0 5 0 0d7f7f19c5beef2c1734d190e157b65e
++   entry .parsable   membangkitkan `T is Tel.Parsable` untuk case class atau tipe sum sealed, pada waktu kompilasi
++   entry .derived   instans struktural untuk case class, direfleksikan saat dipanggil
++       Nilai sebuah field rekaman adalah anak-anaknya, satu tingkat lebih dalam daripada baris
++       entrinya sendiri, sesuai pembacaan mesin derivasi.
++   entry .ForTel   pembawa untuk klausa `derives`: `case class Play(…) derives Inlinable.ForTel`
 
 @ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
 +   entry .apply   mem-frame sebuah `Duplex` untuk tipe pesan `inbound` dan `outbound`

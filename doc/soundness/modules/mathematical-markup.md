@@ -212,8 +212,8 @@ column  Meaning
 row  `⧆` / `⧄`  `displaystyle`  display style, or inline/text style
 row  `⌄[±n]`  `scriptlevel`  relative script size; `+n` shrinks
 row  `◻` / `▭`  `display`  block or inline, on the root
-row  `●[colour]`  `mathcolor`  foreground color
-row  `▨[colour]`  `mathbackground`  background color
+row  `●[color]`  `mathcolor`  foreground color
+row  `▨[color]`  `mathbackground`  background color
 row  `⟑[length]`  `mathsize`  font size
 row  `⦱`  `mathvariant`  upright, canceling automatic italicization
 row  `⊩` / `⫣`  `dir`  left-to-right or right-to-left

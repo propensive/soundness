@@ -96,8 +96,7 @@ detail
     depends only on the concepts it exchanges: `anticipation.generic` (`Abstractable`,
     `Instantiable`, `Representative`), `text`, `opaque`, `codec`, `color`, `gfx`, `focus`,
     `http`, `log`, `net`, `path`, `print`, `time`, `url` and `uuid`. Everything is exported
-    to the `soundness` umbrella except `Channel`, which clashes with another library's and is
-    reached as `anticipation.Channel`; the choice packages merge with the umbrella's own
+    to the `soundness` umbrella, and the choice packages merge with the umbrella's own
     blocks of the same names.
 
 refer anticipation.Abstractable
@@ -1188,9 +1187,8 @@ entry .Channel   a phantom channel of a packed pixel layout, such as `Red[10]`, 
       summon[anticipation.Channel.Storage[Rgb565] =:= Short]
       ```
 
-      `Channel` is not exported to the `soundness` umbrella, where the name belongs to a
-      WebSocket channel; reach it as `anticipation.Channel`. The channel families `Red`,
-      `Green`, `Blue` and the rest are exported.
+      `Channel` is exported to the `soundness` umbrella, and the channel families `Red`,
+      `Green`, `Blue` and the rest are its members, as `Channel.Red[5]`.
   refer anticipation.Channel.Red
   entry .Label   the literal label of a channel: `Label[Red[8]]` is `"red"`
   entry .Bits   the bit depth of a channel: `Bits[Red[8]]` is `8`

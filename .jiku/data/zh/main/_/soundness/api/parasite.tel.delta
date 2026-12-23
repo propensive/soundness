@@ -44,7 +44,13 @@ jiku 2 language
 +       `deliver[error]()` 和 `deliver[error](duration)` 等待工作者，然后返回其结果；或者以主体抛出的错误（重建为 `error`，对于通过主体的 `AsyncTactic` 抛出的任何错误而言这是可靠的）通过作用域中的 `Tactic[error | Async.Error]` 中止；或者抛出 `Async.Error(Cancelled)` 或 `Async.Error(Timeout)`；或者重新抛出一个真正未受检的 throwable。
 +       `Task#await` 就是以任务自己的 `Error` 类型调用它。
 
-@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
+!       Every way a strand can *suspend* is routed through its supervisor, so a supervisor is the
+!       whole platform seam: a backend for a different execution model — an event loop over
+!       WASI waitable sets, say — is a `Supervisor` implementation selected by a `Threading`
+!       given, and nothing else in parasite touches the platform. The implementations provided
+!       are `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
+!       and `Supervisor.Javascript`, each the value a `threads` given hands out.
+@ 0 6 0 0fb7ba2dccc76e37005b6c8aeefd7ddb
 +       线股可以*挂起*的每一种方式都经由其监管器，因此监管器就是全部的平台接缝：针对不同执行模型的后端（例如基于 WASI 可等待集合的事件循环）就是一个由 `Threading` given 选出的 `Supervisor` 实现，parasite 中的其他任何部分都不接触平台。
 +       提供的实现有 `Supervisor.Platform`、`Supervisor.Virtual`、`Supervisor.Adaptive`、`Supervisor.Pooled` 和 `Supervisor.Javascript`，每一个都是某个 `threads` given 分发的值。
 
@@ -65,22 +71,22 @@ jiku 2 language
 +       名为 `platform`；由 `threads.platformThreads` 选择，也是 `supervisors.globalSupervisor` 和 `unsupervised.orphanMonitor` 背后的监管器。
 +       在 Scala Native 上，`Supervisor.Virtual` 和 `Supervisor.Adaptive` 也是通过它派生线程的。
 
-@ 8 7 0 19757ebb2009eeea1a871656693eb859
+@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   把任务交给空闲载体线程，而不是为每个任务启动一个线程的监管器
 +     detail
 +         有空闲载体在等待时，`fork` 把任务交给它，只有在没有空闲载体时才启动一个新的载体；完成任务的载体会把自己停驻在空闲列表上，等待下一个任务。
 +         交接的代价是几百纳秒，而线程的启动和汇合要花费几微秒，因此细粒度的扇出（每个元素一个任务，循环中的派生加汇合）不再被线程创建所主导。
 
-@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
 +         该池永远不会饥饿：通过 `park` 或其他任何方式（JDK I/O、`Thread.sleep`、`synchronized` 代码块）阻塞的任务会保留其载体，下一次 `fork` 会启动另一个载体，因此最坏情况恰好是每个任务一个线程，没有固定大小，没有任务需要在其中等待的队列，也没有补偿逻辑。
 +         超过 `idleLimit`（默认为 256）的空闲载体会退役，这限制了突发之后池的内存占用。
 
-@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
 +         取消是一次握手：每个任务条目运行一个小型状态机，因此针对某个任务的中断会在任务已挂载时投递，或推迟到它挂载时投递，从不泄漏给在同一载体上接着运行的任务。
 +         代价在于任务没有自己的线程（线程局部变量在一个载体所运行的各任务之间持续存在，线程转储显示的是载体，而 `Monitor#stack` 显示的是任务），以及在一个任务上设置的线程上下文类加载器可能被下一个任务看到，因此加载类或资源的代码应从一个已知的类加载器开始，而不是从线程的类加载器开始。
 +         任务的 `Thread.currentThread` 在其整个运行期间保持稳定。
 
-@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         子类提供 `spawn`（如何启动载体线程），并可以覆盖
 +         `idleLimit`；`Supervisor.Pooled` 是每个平台上的实例。
 +     refer parasite.PlatformSupervisors#Pooled
@@ -93,7 +99,7 @@ jiku 2 language
 +     entry #strand   若调用者是载体，则为调用方载体的线股，否则为当前线程的线股
 +     entry #park   短暂自旋，然后停驻调用方载体，并遵从先前的 unpark 留下的许可
 
-@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
 +   entry .Javascript   面向 JavaScript 事件循环的单线程及早模型
 +       每个派生的任务都在 `fork` 时于调用方线股上运行到完成，因此这样的任务所了结的每个 promise 在任何人等待它之前就已完成，永远不需要停驻。
 +       这是事件循环的模型，事件循环没有阻塞并恢复的原语，不过它在任何平台上的运行方式都完全相同。
@@ -169,7 +175,18 @@ jiku 2 language
 +       被取消或失败的成员会在该序列的 `await` 处抛出错误。
 +       需要 `Monitor` 和 `Probate.Shared`。
 
-@ 0 11 0 126f6430a51718fb1f7969f991c22792
+!   entry .platformThreads   each task on a new platform thread: `Supervisor.Platform`
+!   entry .virtualThreads   each task on a virtual thread: `Supervisor.Virtual`
+!       Needs Java 21 and fails at runtime on an older JVM; forks platform threads on Scala
+!       Native, where there is no Loom.
+!   entry .adaptiveThreads   virtual threads where the JVM has them, platform threads otherwise: `Supervisor.Adaptive`
+!   entry .pooledThreads   tasks on reusable carrier threads: `Supervisor.Pooled`
+!       For fine-grained fan-out, where a thread start per task would dominate; a task has no
+!       thread of its own, so thread-locals persist across the tasks a carrier runs.
+!   entry .javascriptThreads   tasks run eagerly at their fork, on one strand: `Supervisor.Javascript`
+!       The model for Scala.js, with the limits of a single strand: no interleaving, instant
+!       sleeps, and a panic on a wait which no completed task could ever end.
+@ 0 14 0 1db7b97b8600ca510108cc2bdd1b16d5
 +   entry .platformThreads   每个任务都在一个新的平台线程上：`Supervisor.Platform`
 +   entry .virtualThreads   每个任务都在一个虚拟线程上：`Supervisor.Virtual`
 +       需要 Java 21，在更旧的 JVM 上会在运行时失败；在没有 Loom 的 Scala Native 上派生平台线程。

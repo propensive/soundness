@@ -54,7 +54,30 @@ jiku 2 language
 +   entry .slice   gli elementi tra due indici `Int`: una primitiva per `excerpt`
 +   entry .iterator   un iteratore della stdlib sulla lista: una primitiva per `Traversable`
 
-@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
+!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
+!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
+!   entry .from   a sequence copied from any `IterableOnce`
+!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
+!       conversion for `.to(Sequence)`.
+!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
+!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
+!       The greppable bridge to a stdlib or Java API.
+@ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
++   entry .apply   `Sequence(a, b, c)`: una sequenza dei suoi argomenti, con il marchio `Populated` fino a dodici
++   entry .empty   la sequenza vuota, tipizzata: `Sequence.empty[Int]`
++   entry .from   una sequenza copiata da qualunque `IterableOnce`
++       La via di ritorno dalla stdlib, e l'unica: `Sequence` non ha una conversione `factory`
++       per `.to(Sequence)`.
++   entry .unapplySeq   `case Sequence(a, b)`: supporto ai pattern
++   entry .stdlib   il `scala.collection.immutable.Vector` sottostante, senza copia
++       Il ponte cercabile con grep verso un'API stdlib o Java.
+
+!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
+!   entry .empty   the empty set, typed: `Set.empty[Int]`
+!   entry .from   a set built from any `IterableOnce`, duplicates discarded
+!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: un insieme dei suoi argomenti, con i duplicati scartati
 +   entry .empty   l'insieme vuoto, tipizzato: `Set.empty[Int]`
 +   entry .from   un insieme costruito da qualunque `IterableOnce`, con i duplicati scartati

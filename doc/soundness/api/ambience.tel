@@ -81,7 +81,7 @@ entry .Environment   the environment variables, as a contextual value read by ty
       The companion is the way to read a variable. `Environment.editor[Text]` reads `EDITOR`:
       a member name in camel case becomes the conventional upper-snake-case variable name
       (`xdgConfigHome` is `XDG_CONFIG_HOME`), and the type argument says what the value
-      should decode to, through a `Environment.Variable` instance for that name and type. `Environment.Variable`'s
+      should decode to, through an `Environment.Variable` instance for that name and type. `Environment.Variable`'s
       companion has instances for the well-known variables (`home`, `path`, `shell`, the XDG
       ones) typed as paths, `columns` as an `Int`, and a generic fallback for any name as
       `Text` or as any type `Decodable in Text`. A name which is not a valid identifier, or
@@ -399,7 +399,7 @@ entry .System   the system properties, as a contextual value, and the platform r
       detail
           `System.properties.user` is a `System.Property.Access["user"]`; `.home` extends it to
           `System.Property.Access["user.home"]`, and `[Text]()` reads it. The name is carried in the
-          type, so the `System.Property` instance is chosen by the full dotted name at compile time.
+          type, so the `System.Property` instance is chosen by the full dotted name at compiletime.
       entry #selectDynamic   extends the name by one dotted segment
       entry #applyDynamic   extends the name by one segment and reads the property in a single step
       entry #property   the dotted property name written so far, as a string
@@ -545,7 +545,7 @@ entry .TemporaryDirectory   a directory for temporary files, as a contextual val
       A `TemporaryDirectory` names one directory as `#directory()` text, and `#path[T]`
       instantiates it as any path type. The ones to import by name are in the
       `temporaryDirectories` package: `javaBaseTemporaryDirectory` reads the JVM's
-      `java.io.tmpdir`, `systemTemporaryDirectory` the same property from the `System` in
+      `java.io.tmpdir`, `systemTemporaryDirectory` the same property but requires a `System` in
       scope, and `environmentTemporaryDirectory` the first of `TMPDIR`, `TMP` and `TEMP` from
       the `Environment` in scope. The top-level `temporaryDirectory[Path on Linux]` resolves
       the one in scope to a path type.

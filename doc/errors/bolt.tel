@@ -143,7 +143,7 @@ project s soundness
       summary  Pattern with repetition not exhaustive
       source lib/contingency/src/core/contingency.internal.scala
     error 7
-      summary  Unrecognised pattern type
+      summary  Unrecognized pattern type
       source lib/contingency/src/core/contingency.internal.scala
     error 8
       summary  Bad pattern
@@ -164,7 +164,7 @@ project s soundness
       summary  Wildcard in pattern type extraction
       source lib/contingency/src/core/contingency.internal.scala
     error 14
-      summary  Unrecognised `Unapply`
+      summary  Unrecognized `Unapply`
       source lib/contingency/src/core/contingency.internal.scala
     error 15
       source lib/contingency/src/core/contingency.internal.scala
@@ -178,6 +178,8 @@ project s soundness
     error 1 number
       symbol Number.Error
       source lib/distillate/src/core/distillate.Number.scala
+      variant 1 unparseable
+      variant 2 out-of-range
     error 2 truth
       symbol Truth.Error
       source lib/distillate/src/core/distillate.Truth.scala
@@ -192,6 +194,7 @@ project s soundness
     error 1 database
       symbol Database.Error
       source lib/anamnesis/src/core/anamnesis.Database.scala
+      variant 1 unknown-reference
 
   subdivision 27 hypotenuse
     error 1
@@ -239,6 +242,8 @@ project s soundness
     error 15 arithmetic
       symbol Arithmetic.Error
       source lib/hypotenuse/src/core/hypotenuse.Arithmetic.scala
+      variant 1 division-by-zero
+      variant 2 overflow
     error 16
       summary  Bound expression must use a comparison operator
       source lib/hypotenuse/src/core/hypotenuse.protointernal.scala
@@ -247,6 +252,10 @@ project s soundness
     error 1 permutation
       symbol Permutation.Error
       source lib/metamorphose/src/core/metamorphose.Permutation.scala
+      variant 1 base-range
+      variant 2 duplicate-index
+      variant 3 invalid-index
+      variant 4 too-short
 
   subdivision 29 panopticon
 
@@ -256,6 +265,7 @@ project s soundness
     error 1 reference
       symbol Reference.Error
       source lib/gnossienne/src/core/gnossienne.Reference.scala
+      variant 1 not-found
 
   subdivision 32 polyvinyl
 
@@ -366,6 +376,10 @@ project s soundness
     error 1 isin
       symbol Isin.Error
       source lib/plutocrat/src/core/plutocrat.internal.scala
+      variant 1 invalid-character
+      variant 2 bad-country-code
+      variant 3 wrong-length
+      variant 4 luhn-check
 
   subdivision 51 polysyllabic
 
@@ -390,15 +404,27 @@ project s soundness
     error 1 typescript
       symbol Typescript.Error
       source lib/xenophile/src/typescript/xenophile.Typescript.scala
+      variant 1 syntax
+      variant 2 unsupported
+      variant 3 duplicate
     error 2 web-idl
       symbol WebIdl.Error
       source lib/xenophile/src/webidl/xenophile.WebIdl.scala
+      variant 1 syntax
+      variant 2 unsupported
+      variant 3 duplicate
     error 3 wit
       symbol Wit.Error
       source lib/xenophile/src/wit/xenophile.Wit.scala
+      variant 1 syntax
+      variant 2 unsupported
+      variant 3 duplicate
+      variant 4 unresolved
     error 4 c-header
       symbol CHeader.Error
       source lib/xenophile/src/cffi/xenophile.CHeader.scala
+      variant 1 syntax
+      variant 2 unsupported
 
   subdivision 60 zephyrine
     error 1 truncation
@@ -434,6 +460,10 @@ project s soundness
     error 1 fqcn
       symbol Fqcn.Error
       source lib/digression/src/core/digression.Fqcn.scala
+      variant 1 invalid-char
+      variant 2 invalid-start
+      variant 3 empty-name
+      variant 4 java-keyword
 
   subdivision 64 escapade
 
@@ -476,7 +506,7 @@ project s soundness
       summary  Companion object has wrong type
       source lib/nomenclature/src/core/nomenclature.protointernal.scala
     error 7
-      summary  Name fails rule validation at compile time
+      summary  Name fails rule validation at compiletime
       source lib/nomenclature/src/core/nomenclature.protointernal.scala
     error 8
       summary  Name is not valid in any namespace in scope
@@ -491,6 +521,10 @@ project s soundness
     error 1 path
       symbol Path.Error
       source lib/serpentine/src/core/serpentine.Path.scala
+      variant 1 root-parent
+      variant 2 invalid-root
+      variant 3 different-roots
+      variant 4 invalid-name
 
   subdivision 71 turbulence
 
@@ -511,6 +545,10 @@ project s soundness
     error 3 moment
       symbol Moment.Error
       source lib/aviation/src/core/aviation.Moment.scala
+      variant 1 format
+      variant 2 invalid
+      variant 3 unknown
+      variant 4 gap
     error 4 timespan
       symbol Timespan.Error
       source lib/aviation/src/core/aviation.Timespan.scala
@@ -528,6 +566,8 @@ project s soundness
       variant 6 bad-zone-info
       variant 7 bad-name
       variant 8 no-tzdb-file
+      variant 9 bad-number
+      variant 10 unknown-rules
     error 7
       summary  Time literal: minutes must be two digits
       source lib/aviation/src/core/aviation.internal.scala
@@ -537,6 +577,9 @@ project s soundness
     error 9 timestamp
       symbol Timestamp.Error
       source lib/aviation/src/core/aviation.timestampInternal.scala
+      variant 1 bad-format
+      variant 2 bad-number
+      variant 3 bad-time
     error 10 timezone
       symbol Timezone.Error
       source lib/aviation/src/core/aviation.Timezone.scala
@@ -571,9 +614,21 @@ project s soundness
     error 1 media-type
       symbol MediaType.Error
       source lib/gesticulate/src/core/gesticulate.MediaType.scala
+      variant 1 not-one-slash
+      variant 2 missing-param
+      variant 3 invalid-group
+      variant 4 invalid-char
+      variant 5 invalid-suffix
     error 2 multipart
       symbol Multipart.Error
       source lib/gesticulate/src/core/gesticulate.Multipart.scala
+      variant 1 expected
+      variant 2 stream-continues
+      variant 3 bad-boundary-ending
+      variant 4 media-type
+      variant 5 bad-disposition
+      variant 6 truncated
+      variant 7 no-boundary
 
   subdivision 82 cacophony
     error 1 outlet
@@ -585,11 +640,17 @@ project s soundness
     error 2 feed
       symbol Feed.Error
       source lib/cacophony/src/core/cacophony.Audio.scala
+      variant 1 unavailable
+      variant 2 unsupported-configuration
+      variant 3 closed
 
   subdivision 83 caesura
     error 1 dsv
       symbol Dsv.Error
       source lib/caesura/src/core/caesura.Dsv.scala
+      variant 1 misplaced-quote
+      variant 2 absent
+      variant 3 unparseable
 
   subdivision 84 guillotine
     error 1 exec
@@ -610,6 +671,7 @@ project s soundness
     error 2 query
       symbol Query.Error
       source lib/legerdemain/src/query/legerdemain.Query.scala
+      variant 1 missing
     error 3
       summary  No `Encodable in Query` instance
       source lib/legerdemain/src/query/legerdemain.internal.scala
@@ -619,15 +681,15 @@ project s soundness
 
   subdivision 88 mandible
     error 1
+      retired
       summary  Unsupported lambda
-      source lib/mandible/src/core/mandible.internal.scala
     error 2 classfile
       symbol Classfile.Error
-      summary `ClassfileError`
+      summary `Classfile.Error`
       source lib/mandible/src/core/mandible.Classfile.scala
     error 3 bytecode
       symbol Bytecode.Error
-      summary `ClassfileError`
+      summary `Bytecode.Error`
       source lib/mandible/src/core/mandible.Bytecode.scala
       variant 1 classfile-missing
       variant 2 classfile-unreadable
@@ -646,6 +708,7 @@ project s soundness
       variant 8 unknown-axis
       variant 9 axis-out-of-range
       variant 10 missing-feature
+      variant 11 truncated-table
 
   subdivision 90 cataclysm
     error 1 css
@@ -683,6 +746,7 @@ project s soundness
       variant 11 write-unsupported
       variant 12 already-exists
       variant 13 cannot-write
+      variant 14 bad-compression
     error 2 ar
       symbol Ar.Error
       source lib/bitumen/src/core/bitumen.Ar.scala
@@ -712,11 +776,20 @@ project s soundness
     error 1 semver
       symbol Semver.Error
       source lib/revolution/src/semver/revolution.Semver.scala
+      variant 1 bad-format
+      variant 2 empty-identifier
+      variant 3 leading-zero
+      variant 4 invalid-character
+      variant 5 negative
 
   subdivision 98 surveillance
     error 1 watch
       symbol Watch.Error
       source lib/surveillance/src/core/surveillance.Watch.scala
+      variant 1 limit-exceeded
+      variant 2 nonexistent
+      variant 3 not-directory
+      variant 4 permission-denied
 
   subdivision 99 ulysses
 
@@ -783,15 +856,26 @@ project s soundness
     error 7 mac-address
       symbol MacAddress.Error
       source lib/urticose/src/core/urticose.internal.scala
+      variant 1 wrong-group-count
+      variant 2 wrong-group-length
+      variant 3 not-hex
     error 8 url
       symbol Url.Error
       source lib/urticose/src/url/urticose.Url.scala
+      variant 1 expected
+      variant 2 bad-hostname
+      variant 3 bad-ipv6
     error 9 internet
       symbol Internet.Error
       source lib/urticose/src/core/urticose.Internet.scala
     error 10 hostname
       symbol Hostname.Error
       source lib/urticose/src/core/urticose.Hostname.scala
+      variant 1 long-dns-label
+      variant 2 long-hostname
+      variant 3 invalid-char
+      variant 4 empty-dns-label
+      variant 5 initial-dash
     error 11
       summary  Not a valid port
       source lib/urticose/src/core/urticose.internal.scala
@@ -800,9 +884,22 @@ project s soundness
     error 1 bind
       symbol Bind.Error
       source lib/coaxial/src/core/coaxial.Bind.scala
+      variant 1 port-in-use
+      variant 2 permission-denied
+      variant 3 address-unavailable
+      variant 4 unsupported
     error 2 socket
       symbol Socket.Error
       source lib/coaxial/src/core/coaxial.Socket.scala
+      variant 1 accept
+      variant 2 transmit
+      variant 3 close
+      variant 4 handshake
+      variant 5 timeout
+      variant 6 connect
+      variant 7 refused
+      variant 8 dns
+      variant 9 unsupported
 
   subdivision 102 syndesis
     error 1 discovery
@@ -817,12 +914,16 @@ project s soundness
     error 2 mdns
       symbol Mdns.Error
       source lib/syndesis/src/core/syndesis.Mdns.scala
+      variant 1 join
+      variant 2 no-interface
 
   subdivision 103 telekinesis
     error 1 response
       symbol Response.Error
       summary `Http.Response.Error`
       source lib/telekinesis/src/core/telekinesis.Http.scala
+      variant 1 expectation
+      variant 2 status
     error 2 request
       symbol Request.Error
       summary `Http.Request.Error`
@@ -841,6 +942,11 @@ project s soundness
     error 5 connect
       symbol Connect.Error
       source lib/telekinesis/src/core/telekinesis.Connect.scala
+      variant 1 dns
+      variant 2 refused
+      variant 3 ssl
+      variant 4 timeout
+      variant 5 unknown
 
   subdivision 104 breviloquence
     error 1 cbor
@@ -862,9 +968,20 @@ project s soundness
     error 1 pem
       symbol Pem.Error
       source lib/enigmatic/src/asn1/enigmatic.Pem.scala
+      variant 1 begin-missing
+      variant 2 end-missing
+      variant 3 bad-base64
+      variant 4 empty-file
     error 2 crypto
       symbol Crypto.Error
       source lib/enigmatic/src/core/enigmatic.Crypto.scala
+      variant 1 bad-padding
+      variant 2 illegal-block-size
+      variant 3 invalid-key
+      variant 4 invalid-algorithm
+      variant 5 io-failure
+      variant 6 bad-tag
+      variant 7 bad-wrap
     error 3 keystore
       symbol Keystore.Error
       source lib/enigmatic/src/core-jvm/enigmatic.Keystore.scala
@@ -895,6 +1012,10 @@ project s soundness
     error 5 certificate
       symbol Certificate.Error
       source lib/enigmatic/src/x509/enigmatic.Certificate.scala
+      variant 1 unknown-algorithm
+      variant 2 bad-public-key
+      variant 3 bad-serial-number
+      variant 4 bad-validity
     error 6 cose
       symbol Cose.Error
       source lib/enigmatic/src/cose/enigmatic.Cose.scala
@@ -909,9 +1030,17 @@ project s soundness
     error 7 private-key
       symbol PrivateKey.Error
       source lib/enigmatic/src/core/enigmatic.PrivateKey.scala
+      variant 1 malformed
+      variant 2 mismatch
+      variant 3 encrypted
+      variant 4 unsupported
+      variant 5 public-key-absent
     error 8 public-key
       symbol PublicKey.Error
       source lib/enigmatic/src/core/enigmatic.PublicKey.scala
+      variant 1 malformed
+      variant 2 mismatch
+      variant 3 unsupported
     error 9 certificate-path
       symbol Certificate.Path.Error
       source lib/enigmatic/src/x509/enigmatic.Certificate.scala
@@ -927,9 +1056,16 @@ project s soundness
     error 1 json
       symbol Json.Error
       source lib/jacinta/src/core/jacinta.Json.scala
+      variant 1 out-of-range
+      variant 2 not-type
+      variant 3 absent
     error 2 json-pointer
       symbol JsonPointer.Error
       source lib/jacinta/src/core/jacinta.JsonPointer.scala
+      variant 1 unknown-document retired
+      variant 2 expected-hash
+      variant 3 expected-slash
+      variant 4 bad-escape
     error 3 provider
       symbol Provider.Error
       summary `Json.Provider.Error`
@@ -954,14 +1090,22 @@ project s soundness
   subdivision 109 exoskeleton
     error 1 pane
       symbol Pane.Error
-      summary `Tmux.Error`
+      summary `Pane.Error`
       source lib/exoskeleton/src/rig/exoskeleton.Pane.scala
+      variant 1 shell-not-installed
+      variant 2 session-died
+      variant 3 exec-failed
+      variant 4 unrendered
+      variant 5 not-ready
+      variant 6 unconfigured
     error 2 enclave
       symbol Enclave.Error
       source lib/exoskeleton/src/rig/exoskeleton.Enclave.scala
     error 3 install
       symbol Install.Error
       source lib/exoskeleton/src/core/exoskeleton.Install.scala
+      variant 1 environment
+      variant 2 io
 
   subdivision 110 facsimile
     error 1 pdf
@@ -984,6 +1128,7 @@ project s soundness
       variant 15 circular-page-tree
       variant 16 io
       variant 17 write-unsupported
+      variant 18 missing-page
 
   subdivision 111 locomotion
     error 1 protobuf
@@ -1002,6 +1147,10 @@ project s soundness
     error 2 framing
       symbol Framing.Error
       source lib/obligatory/src/core/obligatory.Framing.scala
+      variant 1 short-read
+      variant 2 missing-line-feed
+      variant 3 malformed-length
+      variant 4 unknown-header
     error 3
       summary  Missing `Probate` instance
       source lib/obligatory/src/json/obligatory.internal.scala
@@ -1011,12 +1160,19 @@ project s soundness
     error 5 sse
       symbol Sse.Error
       source lib/obligatory/src/json/obligatory.Sse.scala
+      variant 1 malformed-field
+      variant 2 unknown-field
+      variant 3 bad-retry-value
+      variant 4 capacity-exceeded
     error 6
       summary  Missing `Online` instance
       source lib/obligatory/src/json/obligatory.internal.scala
     error 7 json-rpc
       symbol JsonRpc.Error
       source lib/obligatory/src/json/obligatory.JsonRpc.scala
+      variant 1 unknown-method
+      variant 2 failed
+      variant 3 abandoned
     error 8 rpc
       symbol Rpc.Error
       source lib/obligatory/src/core/obligatory.Rpc.scala
@@ -1034,6 +1190,7 @@ project s soundness
       variant 7 unsupported-digest
       variant 8 no-manifest
       variant 9 write-unsupported
+      variant 10 malformed-digest
     error 2 containerd
       symbol Containerd.Error
       source lib/embarcadero/src/containerd/embarcadero.Containerd.scala
@@ -1046,7 +1203,7 @@ project s soundness
   subdivision 114 exegesis
     error 1 lsp
       symbol Lsp.Error
-      summary `LspError`
+      summary `Lsp.Error`
       source lib/exegesis/src/core/exegesis.Lsp.scala
       variant 1 parse
       variant 2 invalid-request
@@ -1058,6 +1215,7 @@ project s soundness
       variant 8 content-modified
       variant 9 server-cancelled
       variant 10 request-failed
+      variant 11 unstarted
 
   subdivision 115 perihelion
     error 1 websocket
@@ -1073,6 +1231,7 @@ project s soundness
       variant 8 bad-close
       variant 9 masked
       variant 10 handshake
+      variant 11 truncated
 
   subdivision 116 scintillate
     error 1 httpd
@@ -1089,6 +1248,8 @@ project s soundness
       variant 4 insufficient-privileges
       variant 5 unauthorized
       variant 6 other
+      variant 7 misconfigured
+      variant 8 identity
 
   subdivision 118 stratiform
     error 1 tel
@@ -1096,14 +1257,15 @@ project s soundness
       source lib/stratiform/src/core/stratiform.Tel.scala
       variant 401 absent
       variant 402 not-scalar
+      variant 501 nesting-limit-exceeded
     error 2 mutation
       symbol Mutation.Error
       source lib/stratiform/src/core/stratiform.TelMutation.scala
       variant 1 pointer-not-found
       variant 2 atom-index-out-of-range
-      variant 3 remark-absent
-      variant 4 flag-already-set
-      variant 5 flag-not-set
+      variant 3 flag-already-set
+      variant 4 tabulation-overflow
+      variant 5 write-unsupported
     error 3 base256
       symbol Base256.Error
       source lib/stratiform/src/base256/stratiform.Base256.scala
@@ -1143,16 +1305,64 @@ project s soundness
     error 8 acceptance
       symbol Acceptance.Error
       source lib/stratiform/src/core/stratiform.Tel.scala
+      variant 1 malformed-signature
+      variant 2 component-length
+      variant 3 wrong-schema
+      variant 4 malformed
+      variant 5 unread
     error 9 renderer
       symbol Renderer.Error
       source lib/stratiform/src/core/stratiform.Tels.scala
+      variant 1 inline-struct
+      variant 2 inline-scalar
     error 10 provider
       symbol Provider.Error
       summary `Tel.Provider.Error`
       source lib/stratiform/src/core/stratiform.Tel4.scala
+      variant 1 absent
+      variant 2 not-sigil
     error 11 ratel
       symbol Ratel.Error
       source lib/stratiform/src/core/stratiform.Ratel.scala
+      variant 1 bad-magic
+      variant 2 unsupported-version
+      variant 3 reserved-set
+      variant 4 bad-length
+      variant 5 bad-directory
+      variant 6 extents-overlap
+      variant 7 digest-mismatch
+      variant 8 bad-signature
+      variant 9 schema-undecodable
+      variant 10 signature-mismatch
+      variant 11 schema-unlayoutable
+      variant 12 bad-table-directory
+      variant 13 bad-root-table
+      variant 14 bad-ref
+      variant 15 bad-record-index
+      variant 16 row-revisited
+      variant 17 bad-tag
+      variant 18 bad-utf8
+      variant 19 codec-unresolved
+      variant 20 codec-decode-failed
+      variant 21 codec-noncanonical
+      variant 22 width-mismatch
+      variant 23 bad-index
+      variant 24 bad-tree
+      variant 25 index-disagrees
+      variant 26 nonzero-padding
+      variant 27 value-hash-mismatch
+      variant 28 invalid-state
+      variant 29 dirty
+      variant 30 bad-row-header
+      variant 31 nesting-limit-exceeded
+      variant 32 unencodable
+      variant 33 oversized
+      variant 34 unindexed
+      variant 35 unknown
+      variant 36 inapplicable
+      variant 37 absent
+      variant 38 unwritable
+      variant 39 mismatched
 
   subdivision 119 probably
 
@@ -1165,14 +1375,37 @@ project s soundness
     error 1 rig
       symbol Rig.Error
       source lib/superlunary/src/core/superlunary.Rig.scala
+      variant 1 serialization
+      variant 2 deserialization
+      variant 3 unknown
+      variant 4 staging
+      variant 5 invocation
 
   subdivision 122 susurration
     error 1 wire
       symbol Wire.Error
       source lib/susurration/src/core/susurration.Wire.scala
+      variant 1 truncated
+      variant 2 oversized
+      variant 3 trailing
+      variant 4 negative
     error 2 ssh
       symbol Ssh.Error
       source lib/susurration/src/core/susurration.Ssh.scala
+      variant 1 malformed
+      variant 2 unexpected
+      variant 3 no-common-algorithm
+      variant 4 host-key-rejected
+      variant 5 bad-signature
+      variant 6 disconnected
+      variant 7 closed-connection
+      variant 8 integrity
+      variant 9 service-refused
+      variant 10 unauthenticated
+      variant 11 agent
+      variant 12 channel-refused
+      variant 13 request-refused
+      variant 14 unreachable
 
   subdivision 123 octogenarian
     error 1 git
@@ -1212,6 +1445,7 @@ project s soundness
       variant 32 no-such-worktree
       variant 33 no-such-stash
       variant 34 locked
+      variant 35 busy
     error 2 ref-error
       summary `Git.RefError`
       source lib/octogenarian/src/core/octogenarian.Git.scala
@@ -1228,16 +1462,37 @@ project s soundness
     error 1 mcp
       symbol Mcp.Error
       source lib/synesthesia/src/core/synesthesia.Mcp.scala
+      variant 1 unknown-method
+      variant 2 unknown-resource
+      variant 3 missing-parameter
 
   subdivision 125 espionage
     error 1 acp
       symbol Acp.Error
       source lib/espionage/src/core/espionage.Acp.scala
+      variant 1 parse
+      variant 2 invalid-request
+      variant 3 method-not-found
+      variant 4 invalid-params
+      variant 5 internal
+      variant 6 auth-required
+      variant 7 incompatible
 
   subdivision 126 sibylline
     error 1 llm
       symbol Llm.Error
       source lib/sibylline/src/core/sibylline.Llm.scala
+      variant 1 unreachable
+      variant 2 unauthorized
+      variant 3 invalid
+      variant 4 not-found
+      variant 5 too-large
+      variant 6 rate-limited
+      variant 7 overloaded
+      variant 8 malformed
+      variant 9 interrupted
+      variant 10 tool-loop-exceeded
+      variant 11 provider
 
   subdivision 127 tarantula
     error 1 web-driver
@@ -1278,10 +1533,22 @@ project s soundness
       symbol Xml.Error
       source lib/xylophone/src/core/xylophone.Xml.scala
       variant 1 malformed
+      variant 2 untextual
+      variant 3 absent
+      variant 4 absent-product
+      variant 5 absent-variant
       variant 6 unknown-variant
+      variant 7 empty
+      variant 8 missing
     error 2 xpath
       symbol XPath.Error
       source lib/xylophone/src/core/xylophone.XPath.scala
+      variant 1 unknown-function
+      variant 2 bad-arity
+      variant 3 unbound-variable
+      variant 4 not-node-set
+      variant 5 unsupported
+      variant 6 unresolved
     error 3 xsd
       symbol Xsd.Error
       source lib/xylophone/src/core/xylophone.Xsd.scala
@@ -1327,6 +1594,9 @@ project s soundness
       variant 1 not-an-svg
       variant 2 malformed-path-data
       variant 3 malformed-color
+      variant 4 malformed-length
+      variant 5 mismatched-units
+      variant 6 malformed-view-box
 
   subdivision 131 tasseomancy
 
@@ -1354,6 +1624,7 @@ project s soundness
     error 2 yaml-path
       symbol YamlPath.Error
       source lib/ypsiloid/src/core/ypsiloid.YamlPath.scala
+      variant 1 unknown-document retired
       variant 2 expected-hash
       variant 3 expected-slash
       variant 4 bad-escape
@@ -1371,7 +1642,7 @@ project s soundness
       symbol Api.Error
       source lib/apoplexy/src/core/apoplexy.Api.scala
       variant 1 status
-      variant 2 malformed
+      variant 2 violation
 
   subdivision 136 zeppelin
     error 1 zip
@@ -1388,11 +1659,26 @@ project s soundness
       variant 9 write-unsupported
       variant 10 already-exists
       variant 11 cannot-write
+      variant 12 corrupt-entry
 
   subdivision 137 anthology
     error 1 link
       symbol Link.Error
       source lib/anthology/src/core/anthology.Link.scala
+      variant 1 failed
+      variant 3 no-entry-point
+      variant 4 many-entry-points
+      variant 5 no-path
+      variant 6 ambiguous-path
+      variant 7 inapplicable-setting
+      variant 8 duplicate-edge
+      variant 9 cyclic-toolchain
+      variant 10 unexpected-input
+      variant 11 compilation-failed
+      variant 12 missing-setting
+      variant 13 packaging
+      variant 14 compiler-crash
+      variant 15 compiler-unusable
     error 2 toolchain
       symbol Toolchain.Error
       source lib/anthology/src/core/anthology.Toolchain.scala
@@ -1406,6 +1692,9 @@ project s soundness
     error 1 inspection
       symbol Inspection.Error
       source lib/degustation/src/core/degustation.Inspection.scala
+      variant 1 inspection-failed
+      variant 2 unencodable
+      variant 3 duplicate-key
 
   subdivision 140 ethereal
     error 1 upgrade
@@ -1426,8 +1715,32 @@ project s soundness
   subdivision 145 vivisection
     error 1 debugger
       symbol Debugger.Error
-      summary `DebuggerError`
+      summary `Debugger.Error`
       source lib/vivisection/src/core/vivisection.Debugger.scala
+      variant 10 invalid-thread
+      variant 11 invalid-thread-group
+      variant 13 thread-not-suspended
+      variant 14 thread-suspended
+      variant 20 invalid-object
+      variant 21 invalid-class
+      variant 22 class-not-prepared
+      variant 23 invalid-method
+      variant 24 invalid-location
+      variant 25 invalid-field
+      variant 30 invalid-frame
+      variant 31 no-more-frames
+      variant 32 opaque-frame
+      variant 34 type-mismatch
+      variant 35 invalid-slot
+      variant 41 not-found
+      variant 99 not-implemented
+      variant 100 null-pointer
+      variant 101 absent-information
+      variant 102 invalid-event-type
+      variant 103 illegal-argument
+      variant 112 vm-dead
+      variant 113 internal
+      variant 502 already-invoking
 
   subdivision 146 abscission
     error 1 shrink

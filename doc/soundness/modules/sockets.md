@@ -215,7 +215,7 @@ subscribes to two. [Service discovery](service-discovery.md) is built on this.
 
 Some protocols over UDP send one datagram out, and get one back: a DNS query, or an NTP
 request. The backend's `exchangeUdp` does exactly that, from an ephemeral port, bounded by a
-`Socket.Option.Timeout` in scope. `coaxial.dns` builds a typed DNS client on it.
+`Socket.Option.Timeout` in scope. A typed DNS client is built on it.
 
 A nameserver is an `Endpoint` of a UDP port. `ask` sends a
 [`Dns.Message`](network-addresses.md#dns-names-and-messages), and returns the reply which
@@ -277,7 +277,7 @@ row  `SO_REUSEPORT`  `reusePortSocketOption`  TCP, UDP  several sockets on one p
 row  `TCP_NODELAY`  `noDelaySocketOption`  TCP  a protocol that must not wait for Nagle's algorithm
 row  `SO_KEEPALIVE`  `keepAliveSocketOption`  TCP  keep-alive probes on an idle connection
 row  `SO_BROADCAST`  `broadcastSocketOption`  UDP  sending to a broadcast address
-row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  receiving our own multicast datagrams
+row  `IP_MULTICAST_LOOP`  `multicastLoopSocketOption`  UDP  receiving the program's own multicast datagrams
 row  `SO_RCVBUF`  `receiveBuffer(bytes)`  TCP, UDP, domain  the receive buffer's size
 row  `SO_SNDBUF`  `sendBuffer(bytes)`  TCP, UDP, domain  the send buffer's size
 row  `SO_TIMEOUT`  `timeout(milliseconds)`  TCP, UDP, domain  bounding a blocking wait

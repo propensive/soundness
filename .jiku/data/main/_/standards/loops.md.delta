@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 00008109fdb722df136b7be7f6682623
++   an expression length does not brand (only a compiletime constant is a proof the macro can
+
+@ 0 1 0 0b7f47bce06c49470181907bc40153fc
++   `Encodable in Protobuf`) have a `Sized` instance — spelled with the brand in the `Self`, since a type
+
+@ 0 1 0 19db7ab1df63c5131d241c8e229b07ec
++ `unsafeAttested` and `readUnchecked` are the two places a bound cannot follow the program. Each call
+
+@ 0 1 0 1a8722734da468cc01c3a3a97ffa4cb5
++ the ratchet rejects an `unsafeAttested` without one. Prefer the block form, `xs.unsafeAttested(i): i => …`,

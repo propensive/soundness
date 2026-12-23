@@ -53,7 +53,13 @@ jiku 2 language
 
 % 1 1 0 0df66ffa860689ad14f93251c019b3c9
 
-@ 0 6 0 0cc18df7663529b416399e8579e85b82
+! `Rejected` is the daemon's own answer: its status says what was wrong with the request, such
+! as `NotFound` for a container which does not exist, or `AlreadyExists` for one which does.
+! `Unreachable` means that the socket could not be connected: check its path, that the daemon
+! is running, and that the process may open it. `Transport` and `Malformed` mean that the two
+! ends disagree about the protocol, which a daemon of a much newer or older version may
+! cause. `Interrupted` means that the call was cancelled or timed out before a reply came.
+@ 0 6 0 1ab4bf2c33a549511f99ce5db7ed2c4a
 + `Rejected` é a resposta do próprio daemon: seu status diz o que havia de errado com a requisição,
 + como `NotFound` para um contêiner que não existe, ou `AlreadyExists` para um que já existe.
 + `Unreachable` significa que o socket não pôde ser conectado: verifique o caminho dele, se o
@@ -62,7 +68,7 @@ jiku 2 language
 + mais nova ou mais antiga pode causar. `Interrupted` significa que a chamada foi cancelada ou
 + expirou antes de chegar uma resposta.
 
-% 1 1 0 1c1ce9d81d0d6dcf066c472a1646f835
+% 1 1 0 04e883a430e4a29a1939886466227123
 
 @ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
 + ## Veja também

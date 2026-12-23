@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 1 0 0 119fda180cced5cc1042a1ee98f3fd3c
++     - `pneumatic.media` — `detectables.gzipDetectable` and `detectables.xzDetectable`, which
++       recognize a gzip or an XZ stream by the bytes it opens with.
+
+@ 0 1 0 0bb445807c36f5e61eb3b678a6eb9fe5
++           def decompressor()(using Buffering, Tactic[Compression.Error]): (Duct[Data, Data] {

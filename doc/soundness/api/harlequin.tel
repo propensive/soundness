@@ -69,6 +69,7 @@ detail
     `harlequin.Completions`; likewise `syntaxHighlighting.tokenTeletypeable` is only
     `harlequin.syntaxHighlighting.tokenTeletypeable`. The `highlighting`,
     `syntaxHighlighting` and `formattables` choice packages merge with the umbrella's own.
+    `Lexis` is not exported either, and is imported from `harlequin`.
 
 refer harlequin.SourceCode
 refer harlequin.SourceCode.Token
@@ -97,7 +98,7 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
       code.offset              // 1
       code.lastLine            // 2
       code(2).map(_.text).join // t"  n * 2"
-      code.lines.to[List].flat.filter(_.role == Role.Binding).map(_.text)   // twice, n
+      code.lines.to[List].flat.filter(_.role == SourceCode.Token.Role.Binding).map(_.text)   // twice, n
       ```
 
       Which depth of highlighting produced it is decided by the `Highlight` given at the
@@ -187,7 +188,7 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
         ```scala
         import soundness.*
 
-        val token = SourceCode.Token(t"xs", SourceCode.Accent.Term, role = Role.Binding)
+        val token = SourceCode.Token(t"xs", SourceCode.Accent.Term, role = SourceCode.Token.Role.Binding)
         token.show      // t"xs"
         token.inspect   // SourceCode.Token(text:t"xs" ╱ accent:Term ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:｢Binding｣)
         ```
@@ -270,8 +271,8 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
           import soundness.*
 
           val tokens = Scala.highlight(t"def gg[TT](vv: TT) = vv").lines.to[List].flat
-          tokens.filter(_.role == Role.Binding).map(_.text)   // gg, TT, vv
-          tokens.filter(_.role == Role.Usage).map(_.text)     // TT, vv
+          tokens.filter(_.role == SourceCode.Token.Role.Binding).map(_.text)   // gg, TT, vv
+          tokens.filter(_.role == SourceCode.Token.Role.Usage).map(_.text)     // TT, vv
           ```
 
           A role shows as its name in lower case.
@@ -728,14 +729,14 @@ entry .ScalaSyntaxPalette   a palette with one color per accent, for rendering s
 
     ```scala fuel
     frame
-      label An iridescence palette, with the two colours every palette has
+      label An iridescence palette, with the two colors every palette has
       code
           given palette: ScalaSyntaxPalette = new Palette:
             type Form = Srgb
             def background: Color in Srgb = WebColors.Black
             def foreground: Color in Srgb = WebColors.White
     frame
-      label One colour per accent
+      label One color per accent
       code
           given palette: ScalaSyntaxPalette = new Palette:
             type Form = Srgb

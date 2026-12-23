@@ -1,5 +1,18 @@
 jiku 2 release
 
+@ 1 0 0 1eb17338566bc26b16d94796a1eacb60
++     `Lexis` is not exported either, and is imported from `harlequin`.
+
+@ 0 1 0 1d1bdf8fbf9a9cf91998462502903605
++       code.lines.to[List].flat.filter(_.role == SourceCode.Token.Role.Binding).map(_.text)   // twice, n
+
+@ 0 1 0 1bb6444ec2be5c131aaf6bbb2393d776
++         val token = SourceCode.Token(t"xs", SourceCode.Accent.Term, role = SourceCode.Token.Role.Binding)
+
+@ 0 2 0 11bbf404e24c4dd3196e35e4fe09f99c
++           tokens.filter(_.role == SourceCode.Token.Role.Binding).map(_.text)   // gg, TT, vv
++           tokens.filter(_.role == SourceCode.Token.Role.Usage).map(_.text)     // TT, vv
+
 @ 1 0 0 1663949776e0db7d0baba66b842ff40b
 +
 +       Its `#features` are the language features the source is written under, which decide
@@ -22,3 +35,9 @@ jiku 2 release
 +       are used.
 
 @ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
+
+@ 0 1 0 048e6dcaed9f474e0dc661747b5de4d6
++       label An iridescence palette, with the two colors every palette has
+
+@ 0 1 0 108e2b37694051d31a749ceb23d54205
++       label One color per accent

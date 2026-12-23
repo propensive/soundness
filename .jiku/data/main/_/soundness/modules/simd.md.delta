@@ -1,7 +1,13 @@
 jiku 2 release
 
-% 0 1 0 0315c87a895db0e2167b42e44a2fb733
+@ 0 1 0 1c1cde7a06f3503014700c776fb7cf0d
++ after its last, the neighbor is zero. So the first of the `steps` is the first reading
 
-% 0 1 0 19e4969997a14c08091e04dae9e6fd8d
+@ 0 1 0 1aaa7839ebe198030f65e23ceca6a48b
++ `Int`'s are: up; down, keeping the sign; and down, filling with zeros. `rotateLeft` and
 
-% 0 6 0 0a30619eb795bb9b0b06bb3be0798347
+@ 0 1 0 1534357eee31b09c0d2c9c1304130a87
++ A table with fewer than sixteen entries is zero beyond its end, and only a lane of bytes is
+
+@ 0 1 0 0480255f63a4d28b1c40d13ac50aacf8
++ Arrays of primitives are `Vectorizable` and `Updatable`. Cursors and streams of bytes are `Vectorizable`

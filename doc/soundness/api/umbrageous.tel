@@ -5,7 +5,7 @@ import soundness
 
 info   a compiler plugin which shades packages, moving their declarations beneath a new prefix as they compile
 detail
-    _Umbrageous_ relocates ("shades") packages at compile time. Given a mapping from a package
+    _Umbrageous_ relocates ("shades") packages at compiletime. Given a mapping from a package
     to a new prefix, every declaration of that package, and of its subpackages, is compiled as
     if it had been written beneath the prefix, so that two versions of a library, or a library
     and a copy vendored into another, can live on one classpath without their classes
@@ -38,7 +38,7 @@ detail
     The library is the single JVM-only source set `umbrageous.plugin`, depending on the Scala
     compiler and nothing of Soundness's. It is published as a standalone artifact rather than
     in a Soundness bundle, since a `-Xplugin` jar must declare exactly one plugin. Its two
-    classes are exported to the `soundness` umbrella, though no program needs them at run time.
+    classes are exported to the `soundness` umbrella, though no program needs them at runtime.
 
 refer umbrageous.ShaderPlugin
 refer umbrageous.Shader

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 06625dde29d3d98d10d689d3fe26628d
++ row  `Array.unsafeFrozen(text.s.getBytes(UTF_8).nn)`  `text.in[Data]` with a `Codepage` in scope
+
+@ 0 1 0 1f4db2eb922faf401660a5f020b70649
++ booleans are recorded so a surprising score can be audited against the code, and a judgment

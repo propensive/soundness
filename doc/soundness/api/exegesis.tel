@@ -1455,7 +1455,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         `telemetry`, `logTrace`, `progress` or `cancelRequest`. Only notifications are
         exposed, never requests: a handler runs on the thread which reads the editor's
         messages, so a round-trip awaited from inside one would wait for a response that
-        thread must read, and deadlock. A client which needs the editor's answer to something
+        thread must read, and deadlock. A server which needs the editor's answer to something
         asks in `ready` and reads the result when the editor's notification arrives.
 
         The wire methods — `` `textDocument/publishDiagnostics` ``, `` `window/showMessage` ``,
@@ -1596,8 +1596,8 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry .apply   the dispatcher for a server, routing each message by the trait which declares its method
   entry .Error   the fault a handler raises, and the error response a server answers with
     detail
-        Error `↯/s.114.1`: _the LSP operation failed because `reason`_, numbered by reason (147.1 for
-        `Parse` through 147.11 for `Unstarted`). Each `Reason` carries the JSON-RPC wire code
+        Error `↯/s.114.1`: _the LSP operation failed because `reason`_, numbered by reason (114.1.1 for
+        `Parse` through 114.1.11 for `Unstarted`). Each `Reason` carries the JSON-RPC wire code
         the protocol assigns it: `Parse` −32700, `InvalidRequest` −32600, `MethodNotFound`
         −32601, `InvalidParams` −32602, `Internal` −32603, `ServerNotInitialized` −32002,
         `RequestCancelled` −32800, `ContentModified` −32801, `ServerCancelled` −32802,
@@ -1629,7 +1629,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         scope, as every fulminate error does.
     entry .Reason   why the operation failed, each with its JSON-RPC wire `code` and its `number`
         The eleven reasons above. `code` is the wire code, `number` the sub-number of error
-        147.
+        114.1.
     entry .reason   the reason a wire code names, or `Unset` for a code outside the standard set
         The inverse of `Reason#code`, for a client reading an error response; a server may
         answer with an implementation-defined code, which `Connection` reports as `Internal`.

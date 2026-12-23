@@ -54,7 +54,30 @@ jiku 2 language
 +   entry .slice   los elementos entre dos índices `Int`: una primitiva para `excerpt`
 +   entry .iterator   un iterador de la stdlib sobre la lista: una primitiva para `Traversable`
 
-@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
+!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
+!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
+!   entry .from   a sequence copied from any `IterableOnce`
+!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
+!       conversion for `.to(Sequence)`.
+!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
+!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
+!       The greppable bridge to a stdlib or Java API.
+@ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
++   entry .apply   `Sequence(a, b, c)`: una secuencia de sus argumentos, con la marca `Populated` hasta doce
++   entry .empty   la secuencia vacía, con tipo: `Sequence.empty[Int]`
++   entry .from   una secuencia copiada de cualquier `IterableOnce`
++       El camino de vuelta desde la stdlib, y el único: `Sequence` no tiene conversión
++       `factory` para `.to(Sequence)`.
++   entry .unapplySeq   `case Sequence(a, b)`: soporte de patrones
++   entry .stdlib   el `scala.collection.immutable.Vector` subyacente, sin copia
++       El puente, fácil de buscar con grep, hacia una API de la stdlib o de Java.
+
+!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
+!   entry .empty   the empty set, typed: `Set.empty[Int]`
+!   entry .from   a set built from any `IterableOnce`, duplicates discarded
+!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: un conjunto de sus argumentos, descartando los duplicados
 +   entry .empty   el conjunto vacío, con tipo: `Set.empty[Int]`
 +   entry .from   un conjunto construido a partir de cualquier `IterableOnce`, descartando los duplicados

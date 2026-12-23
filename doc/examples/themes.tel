@@ -38,7 +38,7 @@ theme infix-types
   philosophy  infix-types
   summary
       Types which read as phrases: `Person is Encodable in Json`, `Path on Linux`,
-      `Text raises ParseError`. The same few words, `is`, `in`, `on`, `of`, `by` and `raises`,
+      `Text raises Parse.Error`. The same few words, `is`, `in`, `on`, `of`, `by` and `raises`,
       are used by every library.
 
 theme type-providers
@@ -96,7 +96,7 @@ theme small-apis
   group  Notation
   philosophy  small-apis
   summary
-      One name for one operation, whatever it is applied to. `read`, `as`, `show`, `decode`
+      One name for one operation, whatever it is applied to. `read`, `as`, `serialize`, `in`
       and `digest` take the type wanted as a parameter, and a typeclass supplies the
       implementation.
 

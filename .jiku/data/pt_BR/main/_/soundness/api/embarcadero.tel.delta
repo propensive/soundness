@@ -86,7 +86,20 @@ jiku 2 language
 
 % 3 1 0 1a4111263b7a25051b805c8634d5b055
 
-@ 4 13 0 17c5eb53b4111c660c876761cea48c9e
+!         Error `↯/s.113.2`: _the containerd operation failed because `reason`_. The one error of
+!         the client: `Containerd(…)`, every method of a `Containerd` and every operation on a
+!         `Workload` raise it and no other. A call crosses several layers, each with an error of
+!         its own, and the `.Reason` says which failed, carrying that layer's own reason:
+!         `Rejected(status, detail)` (1), when the daemon answered with a gRPC status which is
+!         not `Ok`, as for a container it does not have; `Transport(cause)` (2), an
+!         `Http2.Error.Reason`, when the HTTP/2 connection failed; `Interrupted(cause)` (3), an
+!         `Async.Error.Reason`, when the call was cancelled or timed out; `Malformed(cause)`
+!         (4), a `Protobuf.Error.Reason`, when a message could not be decoded; and
+!         `Unreachable(cause)` (5), a `Socket.Error.Reason`, when the daemon's socket could not
+!         be connected.
+!     entry #reason   which layer failed, and why
+!     entry .Reason   why a containerd call failed: rejected, transport, interrupted, malformed or unreachable
+@ 0 13 0 1c718d2d2555fcb70295650fd8359caf
 +         Erro `↯/s.113.2`: _the containerd operation failed because `reason`_. O único erro do
 +         cliente: `Containerd(…)`, todo método de um `Containerd` e toda operação sobre um
 +         `Workload` o lançam, e nenhum outro. Uma chamada atravessa várias camadas, cada uma com

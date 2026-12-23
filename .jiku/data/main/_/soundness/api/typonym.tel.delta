@@ -1,0 +1,24 @@
+jiku 2 release
+
+@ 0 1 0 195d48afee3c8de11257f1f82abcee2b
++ info   type-level lists, sets and maps of literal types, reified to runtime values at compiletime
+
+@ 0 2 0 06fe29d3c323bbbd17438fca6e575840
++     where the type is held only as a `Lucid[T]`, the `reify(Lucid)` overload gives the reification
++     as a `Macro[Any]`.
+
+@ 0 1 0 1e17df8803e916700ad33c0ade61b74a
++     all of its work happens at compiletime. Everything is exported to the `soundness` umbrella.
+
+@ 0 4 0 19c7ff95e280e7c304700daaae8137e4
++     The list is typed by its elements: literals of one kind give a `List` of that kind's
++     primitive type, here `List[Boolean]` and `List[Double]`, and elements of differing kinds
++     give a `List[Any]`. A `TypeSet` reifies at its union's element type, and is what
++     `Reifiable.listUnion` goes through.
+
+@ 0 2 0 08daf58ad486091c1b094c6454688c13
++     A `TypeList` whose elements are of differing kinds reifies as a `List[Any]`, so `reifyAs` at
++     a narrower list type fails for one.
+
+@ 0 1 0 01b9f857000014d6047f89cbb015c034
++ entry .Reifiable   a typeclass for a type whose value can be recovered at compiletime

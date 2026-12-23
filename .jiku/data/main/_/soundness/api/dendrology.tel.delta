@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 019c37a1333f70f60689aba04def14c0
++       `import rankings.balancedRanking` pulls each node with dependents down to the level
++       above its shallowest dependent, which shortens a long edge from a source that only feeds

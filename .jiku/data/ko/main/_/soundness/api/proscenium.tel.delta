@@ -53,7 +53,30 @@ jiku 2 language
 +   entry .slice   두 `Int` 인덱스 사이의 요소들: `excerpt`를 위한 기본 연산
 +   entry .iterator   리스트에 대한 표준 라이브러리 이터레이터: `Traversable`을 위한 기본 연산
 
-@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
+!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
+!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
+!   entry .from   a sequence copied from any `IterableOnce`
+!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
+!       conversion for `.to(Sequence)`.
+!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
+!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
+!       The greppable bridge to a stdlib or Java API.
+@ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
++   entry .apply   `Sequence(a, b, c)`: 인자들의 시퀀스, 열두 개까지는 `Populated` 브랜드가 붙음
++   entry .empty   타입이 지정된 빈 시퀀스: `Sequence.empty[Int]`
++   entry .from   임의의 `IterableOnce`에서 복사한 시퀀스
++       표준 라이브러리에서 되돌아오는 길이며, 유일한 길입니다. `Sequence`에는 `.to(Sequence)`를
++       위한 `factory` 변환이 없습니다.
++   entry .unapplySeq   `case Sequence(a, b)`: 패턴 지원
++   entry .stdlib   복사 없이 얻는 내부의 `scala.collection.immutable.Vector`
++       표준 라이브러리나 Java API로 가는 grep으로 찾을 수 있는 브리지입니다.
+
+!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
+!   entry .empty   the empty set, typed: `Set.empty[Int]`
+!   entry .from   a set built from any `IterableOnce`, duplicates discarded
+!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: 인자들의 집합, 중복은 버림
 +   entry .empty   타입이 지정된 빈 집합: `Set.empty[Int]`
 +   entry .from   임의의 `IterableOnce`로 만든 집합, 중복은 버림

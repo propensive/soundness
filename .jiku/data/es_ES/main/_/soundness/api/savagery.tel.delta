@@ -2,7 +2,14 @@ jiku 2 language
 
 % 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
 
-@ 0 7 0 19348d214a9ab58b183e0739500bd495
+!     The figures are `Svg.Rectangle`, `Svg.Ellipse` (and `Svg.Circle`, which makes one), `Svg.Outline`,
+!     `Svg.Polyline`, `Svg.Lettering` and `Svg.Group`, all `Svg.Figure`s; every one may carry an `id` (an
+!     `Svg.Id`), a typed CSS `style` and a list of `transforms`. A `Svg.Lettering`'s `font` is a
+!     `Font in Web`, which exists only for a typeface with a provision in scope, so the `Svg`
+!     that carries the text also carries the `@font-face` that makes the typeface available.
+!     Definitions are `Svg.Def`s — a `Svg.LinearGradient` of `Svg.Stop`s — and an `Svg` assembles
+!     definitions and figures with a size, a `unit` and a `viewBox`.
+@ 0 7 0 0465415c16933a4b17d77796be3f3474
 +     Las figuras son `Svg.Rectangle`, `Svg.Ellipse` (y `Svg.Circle`, que crea una), `Svg.Outline`,
 +     `Svg.Polyline`, `Svg.Lettering` y `Svg.Group`, todas ellas `Svg.Figure`; cada una puede
 +     llevar un `id` (un `Svg.Id`), un `style` CSS tipado y una lista de `transforms`. La `font`

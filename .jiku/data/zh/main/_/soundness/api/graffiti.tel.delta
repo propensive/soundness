@@ -1,6 +1,15 @@
 jiku 2 language
 
-@ 0 9 0 120cc9606fa2919a0e0f8d929950a74e
+!     _Graffiti_ assembles a web page from reusable parts. A page is a class extending
+!     `Archetype` which mixes in the features it wants — a `Masthead`, a `Hero` banner,
+!     `Breadcrumbs`, a `VersoPanel` beside the content, a `Colophon` at the foot, `Archetype.Keywords` and
+!     a `Archetype.Favicon` in the head — and supplies its one obligation, `content`, the central matter.
+!     Each feature trait contributes its own markup, its own CSS rules and its own `<head>`
+!     metadata by wrapping what the traits listed before it produced, so mixing them nests them
+!     in the order they are listed, and independent features never collide. The result is a
+!     complete HTML document, typed with honeycomb's element vocabulary, which renders to text
+!     with `html`, streams, and serves directly as an HTTP response.
+@ 0 9 0 06a86ad5f725d5ba1d9e2bbcea1674b4
 +     _Graffiti_ 用可复用的部件组装网页。
 +     页面是一个扩展 `Archetype` 的类，混入它想要的特性——一个 `Masthead`、一个 `Hero` 横幅、`Breadcrumbs`、内容旁边的一个 `VersoPanel`、页脚的一个 `Colophon`、头部中的 `Archetype.Keywords` 和一个 `Archetype.Favicon`——并履行它唯一的义务 `content`，即核心内容。
 +     每个特性特质通过包装列在它之前的特质所产生的东西，贡献自己的标记、自己的 CSS 规则和自己的 `<head>` 元数据，因此混入它们就会按列出的顺序把它们嵌套起来，而相互独立的特性永远不会冲突。

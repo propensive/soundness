@@ -1,0 +1,25 @@
+jiku 2 release
+
+@ 0 1 0 1c1c4912acf6bc5c0db7fe9bbd0017ea
++     instances at compiletime, `derives Cbor.Direct` generates both into a companion, and
+
+@ 0 1 0 1136428b623d75161fdb7b8c7f698ea8
++       scope, or a `dynamically[Cbor]:` block for one expression — so that a misspelled field
+
+@ 0 1 0 19e332e0d3fda590154751dde976b061
++         `.Reason`'s own number as the error's sub-number. Raised by `Cbor.Ast.parse`
+
+@ 0 1 0 10e5f42f008530a219e9b54013289104
++       entry #number   the reason's number, 1 to 11, which the error reports as its sub-number
+
+@ 0 1 0 185cb66817d08214040915f0abcca176
++         one generated at compiletime by `Inlinable.parsable[T]`, one generated into the
+
+@ 0 1 0 04132812775e3c4a0312d2fdc1c48e4e
++ entry .Inlinable   the compiletime code generator for direct codecs: `Inlinable.parsable[T]` and `Inlinable.printable[T]`
+
+@ 0 1 0 07ec470fba841e991a4a1c32e787d65a
++       at compiletime, with nested records, collection loops, variant dispatch and custom
+
+@ 0 1 0 08f9a0e1e2e1c4a20efeeb4ca12d2d48
++       misspelled method name cannot silently become a map lookup where none was intended.

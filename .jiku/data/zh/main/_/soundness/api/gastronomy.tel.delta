@@ -3,7 +3,13 @@ jiku 2 language
 @ 0 8 0 06df1ac10a1ff9001204cb1e54e3e00d
 +     除摘要之外，该库还持有共享的**密码学许可词汇**：`Concession`、`Permit`、`Permit.Processing` 和 `cryptoPermits` 包，enigmatic（密码算法、HMAC、签名）和 telekinesis（TLS）也以它们设限，因此像 `cryptoPermits.permitDisallowedCrypto` 这样的一次导入同时涵盖弱哈希和弱密码算法；enigmatic 的签名密码算法所实现的 `Signing` 接口；`Hash#hmacName`，即 enigmatic 的 `hmac[Sha2[256]](key)` 所用的 JCE 名称；`Feistel`，一个作用于 64 位值的 Feistel 网络；以及在其 `multihash` 组件中，multiformats 规范的自描述 `Multihash` 封装，由 `Multicodec` 将每种算法映射到其注册代码。
 
-@ 0 6 0 0480b49332d729a70895b63b291546a6
+!       A `Permit[concession]` is the capability `digest`, `checksum`, enigmatic's `hmac`,
+!       `encrypt` and `sign`, and telekinesis's TLS configuration require before using something
+!       NIST SP 800-131A lists as deprecated or disallowed: `digest[Md5]` needs a
+!       `Permit[Concession.Md5]`, `digest[Crc32]` a `Permit[Concession.NonCryptographic]`. It is
+!       erased, so it costs nothing at runtime; it is a compile-time gate. A `Permit` is a
+!       `Permit.Processing` too, so it also covers verifying and decrypting.
+@ 0 6 0 0223c73505dc337405d6348bde4d64ea
 +       `Permit[concession]` 是 `digest`、`checksum`、enigmatic 的 `hmac`、`encrypt` 和 `sign`，以及 telekinesis 的 TLS 配置在使用 NIST SP 800-131A 列为已弃用或已禁止的东西之前所要求的能力：`digest[Md5]` 需要 `Permit[Concession.Md5]`，`digest[Crc32]` 需要 `Permit[Concession.NonCryptographic]`。
 +       它是被擦除的，因此在运行时没有任何开销；它是一道编译时的门槛。
 +       `Permit` 也是一个 `Permit.Processing`，因此它也涵盖验证和解密。

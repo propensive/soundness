@@ -1,5 +1,15 @@
 jiku 2 language
 
+!         Two parses of the same text are different array instances; this compares them by
+!         content, and is what `Yaml#equals` uses. Numbers compare by kind and value, so
+!         `Integer(1)` and `Decimal(1.0)` are not equal.
+@ 0 3 0 0c242367ce1fea5b1d1da7f842c151d4
++       detail
++           Deux analyses du même texte sont des instances de tableau différentes ; cette méthode
++           les compare par leur contenu, et c'est ce qu'utilise `Yaml#equals`. Les nombres se
++           comparent par sorte et par valeur, si bien que `Integer(1)` et `Decimal(1.0)` ne sont
++           pas égaux.
+
 @ 0 4 0 16795fe196f0eaf01abdc4155063c57c
 +       detail
 +           La `Parse.Format.Position` d'une analyse YAML, portée par chaque `Parse.Error` et renvoyée par

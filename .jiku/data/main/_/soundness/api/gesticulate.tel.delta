@@ -1,5 +1,16 @@
 jiku 2 release
 
-% 0 1 0 058acbc2dcbe1d2c1ba410b624c5bd8d
+@ 0 1 0 0466372ebd09064b19d43a7a6d88ddaf
++         error's sub-number (`↯/s.81.1.1` to `↯/s.81.1.5`).
 
-% 0 1 0 0d3aba44f20e59991e1d4f6fb4c36a4b
+@ 0 1 0 0bb9d20bbfa4fd7119f32f58c09bfe42
++     literal is checked at compiletime; a media type known only at runtime is parsed with
+
+@ 0 1 0 1f850169e940587714b349c8bf54b0d2
++         call. The `.Reason`'s number is the error's sub-number (`↯/s.81.2.1` to `↯/s.81.2.7`).
+
+@ 0 1 0 18d18efe6260bdbe18c82e106ad601d8
++     entry #disposition   `Inline`, `Attachment` or `FormData`; a parsed part with no `Content-Disposition` is `FormData`
+
+@ 0 1 0 0028593c7887353d176d33100d43aa1f
++       The compiletime check: the group must be one of the eleven, the subtype's segments

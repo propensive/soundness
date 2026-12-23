@@ -9,7 +9,9 @@ jiku 2 language
 @ 0 1 0 18368a483264e55b017ff5c3b8de02f9
 + `earlier` and `later` give the neighbours of an element: the element of the same collection
 
-@ 0 2 0 07d597bf63feed1f089a1bc225dcf2fe
+! Where there is no neighbor, because it would be before the first element of the loop or
+! after its last, the neighbor is nought. So the first of the `steps` is the first reading
+@ 0 2 0 042a1cb8a879975f1d37867220735c88
 + Where there is no neighbour, because it would be before the first element of the loop or
 + after its last, the neighbour is nought. So the first of the `steps` is the first reading
 

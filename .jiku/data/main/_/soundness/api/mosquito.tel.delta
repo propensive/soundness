@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 3 0 0d5f5d3d13fa9a9d060db5034743b3a2
++       scalar, the matrix and matrix-vector products, `rank`, `frobeniusNorm`, and for a square
++       matrix `determinant`, `trace`, `minor`, `cofactor`, `adjugate`, `inverse`, `solve`
++       and (for `Double` elements) `eigenvalues`.
+
+@ 0 2 0 01324a22a4c5a42f1f7a714984c8dea9
++       Two vectors are equal when their components are, by the element's `Discernible`
++       instance, from which the vector's own is made.
+
+@ 0 2 0 162375aab2f6f5411efd13c477d208ed
++       Two matrices are equal when their shapes and their elements are, by the element's
++       `Discernible` instance.
+
+@ 0 1 0 19b9e396fbad40ec0b164906856c0c7f
++       in four multiplications and twelve respectively rather than the general matrix product's
+
+@ 0 1 0 0702497b2dca71bc1f5c5501f73a9f6d
++       `Affine[Double]` transforms a point in four `dmul`s and four `dadd`s. Imported by name:

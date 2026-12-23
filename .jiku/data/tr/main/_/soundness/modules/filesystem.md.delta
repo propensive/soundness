@@ -42,7 +42,10 @@ jiku 2 language
 + tutulur; bu nedenle aynı dosyanın, bu programda ya da başka bir programda ikinci bir `hold` işlemi
 + `Busy` ile reddedilir:
 
-@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
+! `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
+! `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
+! name now leads to, and says whether there was one:
+@ 0 3 0 17a2364834c1c373115653cd30d7d48d
 + `observe`, sahibin yayımladığını okuyan bir `Observer` verir. Onun `map` metodu tuttuğu sürümün
 + bir `Offheap` görünümünü ödünç verir; `refresh` metodu ise onu adın şimdi götürdüğü sürüme
 + geçirir ve böyle bir sürüm olup olmadığını söyler:

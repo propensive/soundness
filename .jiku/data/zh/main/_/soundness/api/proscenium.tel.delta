@@ -52,7 +52,29 @@ jiku 2 language
 +   entry .slice   两个 `Int` 索引之间的元素：`excerpt` 的原语
 +   entry .iterator   列表上的标准库迭代器：`Traversable` 的原语
 
-@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
+!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
+!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
+!   entry .from   a sequence copied from any `IterableOnce`
+!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
+!       conversion for `.to(Sequence)`.
+!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
+!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
+!       The greppable bridge to a stdlib or Java API.
+@ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
++   entry .apply   `Sequence(a, b, c)`：由其参数组成的序列，至多十二个时带有 `Populated` 品牌
++   entry .empty   有类型的空序列：`Sequence.empty[Int]`
++   entry .from   从任意 `IterableOnce` 拷贝得到的序列
++       从标准库返回的途径，也是唯一的途径：`Sequence` 没有用于 `.to(Sequence)` 的 `factory` 转换。
++   entry .unapplySeq   `case Sequence(a, b)`：模式支持
++   entry .stdlib   底层的 `scala.collection.immutable.Vector`，不经拷贝
++       通往标准库或 Java API 的、便于 grep 的桥接。
+
+!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
+!   entry .empty   the empty set, typed: `Set.empty[Int]`
+!   entry .from   a set built from any `IterableOnce`, duplicates discarded
+!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`：由其参数组成的集合，重复项被丢弃
 +   entry .empty   有类型的空集合：`Set.empty[Int]`
 +   entry .from   从任意 `IterableOnce` 构建的集合，重复项被丢弃

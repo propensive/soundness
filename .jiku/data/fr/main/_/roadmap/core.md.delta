@@ -77,7 +77,7 @@ jiku 2 language
 ! forty a concurrent one. Loops that count an integer index are still common in the lowest
 ! layers, where speed matters most.
 !
-@ 0 16 0 1ec703f1893809501101faf5844ed0dc
+@ 0 16 0 113bc49f117d7aa21725f0c99f97aa7a
 
 ! The structures that are missing come first, because each new library that needs one adds to the
 ! debt. The indexed sequence becomes a relaxed-radix vector of the platform's own (`core-7`). It

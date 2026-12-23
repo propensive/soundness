@@ -74,10 +74,11 @@ detail
       packages an application as a daemon-backed executable and `Pane` drives a real shell
       in a pseudo-terminal or tmux session to assert on what tab completion shows.
 
-    Everything is exported to the `soundness` umbrella, and the `backstops`, `executives`
+    Nearly everything is exported to the `soundness` umbrella, and the `backstops`, `executives`
     and `interpreters` choice packages merge with the umbrella's own. A `Cli` in scope also
     provides an `Environment`, a `WorkingDirectory` and a `Stdio`, so the body of an
     application needs no further imports to read a variable, resolve a path or print.
+    `helpTree`, `Probe` and `rig` are not exported, and are reached through `exoskeleton`.
 
 refer exoskeleton.application
 refer exoskeleton.Application
@@ -402,7 +403,7 @@ entry .backstops   the standard backstops, each a given to import by name
       All four exit with status 1 for an `Exception` and 2 for any other `Throwable`; they
       differ only in what they print to standard output first.
   entry .silentBackstop   prints nothing
-  entry .exceptionMessageBackstop   prints the exception's own `toString`
+  entry .exceptionMessageBackstop   prints the exception's own message, or its class's name if it has none
   entry .stackTraceBackstop   prints the full stack trace, rendered through digression's `StackTrace`
   entry .genericErrorMessageBackstop   prints `An unexpected error occurred.`
 
@@ -1199,7 +1200,7 @@ entry .Suggestion   one completion candidate: the text to insert, with a descrip
       ```scala
       import soundness.*
 
-      Suggestion(t"release", t"an optimised build")
+      Suggestion(t"release", t"an optimized build")
       Suggestion(t"src/", incomplete = true)
       ```
   refer exoskeleton.Discoverable
@@ -1848,7 +1849,7 @@ entry .Enclave   the test rig: packages an application as a daemon-backed execut
   entry #appId   the application id for the record, if any
   entry #Result   `Enclave.Launcher`
   entry #Form   `Text`
-  entry #Target   `Path on Linux`
+  entry #Target   `Path on Local`
   entry #Transport   `Json`
   entry #stage   stages the JAR under `out/name` and packages it with `xek build`
       Raises `Rig.Error` with `Reason.Staging` for a naming, linking, async or execution

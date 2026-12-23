@@ -1,45 +1,10 @@
 jiku 2 release
 
-% 0 1 0 09acd1d484b57ba013fb000e34c5d689
+@ 6 1 0 0038181cfd48a06a03bc1fec38a614ee
++   entry #Target   what staging produces: the `Path on Local` of the deployed JAR
 
-% 0 3 0 16f1636694f4e2621c83c94cd2490bbb
+@ 6 1 0 0b59693aad364d6903a48121eafd37cc
++   entry #Target   what staging produces: the `Path on Local` of the deployed JAR
 
-% 0 2 0 05b2ce3ff30053f81f90a26ae6a757b2
-
-!         Error `↯/s.10.1`: _unable to run benchmarks_. Raised by a `BenchmarkDevice` when copying the
-!         staged JAR to the device, launching the measurement JVM, or removing the JAR fails, or
-!         when the measurement JVM exits with a nonzero status. `Bench`, `Stress` and `Profile`
-!         convert it to superlunary's `Rig.Error`, with the reason `Staging` or `Invocation`, so a
-!         suite sees a `Rig.Error`.
-% 0 6 0 0895fd23eaedd5970a2edbfe28bc1edb
-
-!         `LocalhostDevice` passes the staged input to the measurement JVM as a command-line
-!         argument, so a body which splices in a very large value (a corpus of a megabyte or
-!         more) can exceed the operating system's argument-length limit and fail with this error.
-% 0 6 0 0eca707df0a98ee519be4bf937e6c508
-
-% 0 3 0 172209245a9938f407f9da364fe3a907
-
-% 0 1 0 07924dc49563770609387592b0cd28be
-
-% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
-
-% 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
-
-% 0 2 0 11621829530a7bef0191b6af5796467c
-
-% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
-
-% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
-
-% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
-
-% 0 3 0 04409a9f472994d60df621d8dba74026
-
-% 0 36 0 161544dc3cb36a0d09333103d6955485
-
-!       The staged input reaches the JVM as a command-line argument, so a body which splices in
-!       a value of a megabyte or more may exceed the operating system's argument-length limit,
-!       and fail with `Bench.Error`. A `cpus` limit is advisory on macOS, which has no
-!       equivalent of `taskset`.
-% 0 4 0 1ed27abdf09f2b9b0530b65750c95143
+@ 3 1 0 17eb4544d5b1d554198e971ad3e18d93
++   entry #Target   what staging produces: the `Path on Local` of the deployed JAR

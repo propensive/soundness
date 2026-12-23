@@ -1,3 +1,7 @@
 jiku 2 release
 
-% 0 5 0 1868812e84eb598416b5121d3182beb3
+@ 0 1 0 031e9e0ee3c144640de3c2fa7940d45c
++ Separation checking is enabled for every library, and the tests and benchmarks which opt out each
+
+@ 0 1 0 03ffae56553e63a415c40dbd266d7389
++ Capture checking is not free, and the costs fall on the

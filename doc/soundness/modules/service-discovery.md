@@ -137,7 +137,7 @@ copied.
 
 What the responder does for a loan, which is probing, yielding, a conflict, claiming,
 withdrawing, browsing and resolving, is logged as `Discovery.Activity` events through the
-`Loggable` in scope at the loan. That is silent unless a [log sink](logging.md) is. Its
+`Loggable` in scope at the loan. That is silent unless a [logger](logging.md) is. Its
 background work between loans is not logged.
 
 For a program under test, `Mdns.Transport.Bus` is an in-memory link. Responders joined to one

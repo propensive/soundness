@@ -47,7 +47,7 @@ measured on. A moment knows its zone. And the awkward cases are resolved by poli
 chosen in context, and are not left to chance: a 31st which some months lack, a 29th of
 February which most years lack, and a clock reading which falls in a daylight-saving gap.
 
-The sections below begin with the everyday types, and build toward the rare ones:
+The types, from the everyday to the rare:
 
 ```tabular
 column  Type

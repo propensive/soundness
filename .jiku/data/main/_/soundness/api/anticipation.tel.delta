@@ -1,5 +1,8 @@
 jiku 2 release
 
-% 0 2 0 13fc75834046028e17ba276babfcecda
+@ 0 2 0 1296782279b074980b6a83e37ea2a62b
++     to the `soundness` umbrella, and the choice packages merge with the umbrella's own
 
-% 0 1 0 025eac32afba2b1a03bbd5b8dfa2cabf
+@ 0 3 0 0b89adb1ed3b07de146c032892c34eac
++       `Channel` is exported to the `soundness` umbrella, and the channel families `Red`,
++       `Green`, `Blue` and the rest are its members, as `Channel.Red[5]`.

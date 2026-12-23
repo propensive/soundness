@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1ef69e5aea5ea14f033a7021391b8cb6
++ # The dependents of a node
+
+@ 0 1 0 145d1f67294056510ec033ba6d4dfc94
++ A `Dag` stores each node's dependencies, and not its dependents. Finding what depends on a
+
+@ 0 1 0 1c3b14145c7e3bc100b266f052a132f0
++   highlight freeze  dependents are stored, so nothing is scanned

@@ -143,7 +143,7 @@ every signature the value passes through.
 **Some familiar shapes are refused.** A `var` cannot hold an exclusive buffer, a closure
 which captures one becomes exclusive itself, and two views of one mutable structure cannot
 both write. Code that is correct but leans on aliasing must be reshaped before it
-compiles, and a dozen modules are not yet separation-checked for that reason.
+compiles, and about thirty test and benchmark modules are not yet separation-checked for that reason.
 
 **The proof has a trusted core.** `freeze` is itself written with an escape from the
 checker. It is sound because `consume` retires the writer, but that argument is made by

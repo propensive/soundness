@@ -19,7 +19,7 @@ detail
       formats `entries`, `kind`, `elements` and `pairs`;
     - each `Specification.Member` is a `Specification.Member.Value` (a scalar, named by a type label), a `Specification.Member.Record` of
       further members, or a `Specification.Member.Union` of alternatives, and carries a `Specification.Multiplicity`: `One`,
-      `Optional`, `Many` or `Keyed`;
+      `Optional`, `Many`, `Keyed` or `Series`;
     - an `Intensional` instance for each type label says what Scala type a scalar becomes and
       how one value of it is read; an `Intensional.Fallible` reading can fail;
     - the `record` and `tuple` macros put these together into a structural refinement of
@@ -348,7 +348,7 @@ entry .Specification   a type provider over one document format: a schema as `#f
     entry #many   this member read as a `List` of any number of values
     entry #keyed   this member read as a `Map[Text, _]` of values each under a name
     entry #series   this member read as the specification's own collection, element by element
-  entry .Multiplicity   how many values a field carries: one, at most one, any number, or any number by name
+  entry .Multiplicity   how many values a field carries: one, at most one, any number, any number by name, or a series
       `One` reads exactly one value, through `Specification#access` and `Specification#required`;
       `Optional` reads at most one, as an `Optional` which is `Unset` where `Specification#absent`
       is true; `Many` reads any number, as a `List`, through `Specification#repeated`; and `Keyed`

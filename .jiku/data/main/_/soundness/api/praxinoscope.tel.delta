@@ -1,6 +1,18 @@
 jiku 2 release
 
+@ 0 1 0 1441cea86a1f9ab50e27da9279a2340d
++       compiletime through `.staged`, so its `#node` is `Node.Empty`: only the program takes
+
+@ 0 1 0 029acd67dbbf5aa304836c7953e80d43
++   entry .staged   rebuilds a motif compiled at compiletime, at most once per pattern
+
 @ 1 0 0 14a9433fab8174af018f9716a48f6a93
 +   entry .quotable   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
 
 @ 0 1 0 1bb6f64342304c5817066d86a709df98
+
+@ 0 1 0 05d18ef09322461e176a5277e5abc33e
++   entry #node   the structural tree, a `Motif.Node`; `Node.Empty` for a motif staged at compiletime
+
+@ 0 1 0 158931d06ac8c8ba167e4bf4232667f3
++         `Motif#program` holds it; `Pike.run` executes it and `Subsumption` analyzes it. The

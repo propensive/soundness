@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1afe2f2cf7a16c9b1ac64373a408cbe0
++ Raised at compiletime by Phalanx's `simd` macro when what the lambda of a loop gives is

@@ -123,7 +123,10 @@ jiku 2 language
 
 % 0 1 0 0bf6445870655bc9022ad6be00a1268b
 
-@ 0 3 0 010e6706becc74630c916ea348bd0574
+!         A program speaking the protocol by hand sends `frame.serialize` on a `Duplex` and reads
+!         with a `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
+!     refer telekinesis.Http2.FrameReader
+@ 0 3 0 1f823da14d55e7370be654740919e2ab
 +         프로토콜을 손으로 말하는 프로그램은 `Duplex`에 `frame.serialize`를 보내고, 소켓의 임의
 +         청크에서 프레임을 재조립하는 `Http2.FrameReader`로 읽습니다.
 +     refer telekinesis.Http2.FrameReader
@@ -196,7 +199,12 @@ jiku 2 language
 
 % 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
 
-@ 0 5 0 18ccf04cae4cd38a1d948728e4b25260
+!   entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
+!     detail
+!         The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
+!         symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
+!         a program needs it directly only to speak HPACK by hand.
+@ 0 5 0 1ba892b83795910c0d49e1b860ef7e14
 +   entry .Huffman   HPACK 허프만 코드: 헤더 블록의 문자열을 압축하고 압축 해제함
 +     detail
 +         256개의 바이트 값과 문자열 끝 기호에 대한, RFC 7541 부록 B의 정규 코드입니다.
@@ -205,7 +213,19 @@ jiku 2 language
 
 % 0 4 0 193ad241936ab69c163ca7ec52f37442
 
-@ 0 12 0 1338317684faca050c9600b188f76504
+!         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
+!         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
+!         ```
+!     refer telekinesis.Hpack
+!     entry .encode   Huffman-codes bytes, padding the final byte with one-bits
+!         Most-significant bit first, with the last partial byte padded with the leading bits of the
+!         end-of-string symbol, as the RFC requires. Never fails.
+!     entry .decode   decodes a Huffman-coded string back to its bytes
+!         Walks the bits against the code table, accepting and discarding the trailing padding.
+!         Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
+!         bits matching no symbol, or for padding which is eight bits or more or not all ones. The
+!         decoder is a linear scan of the table per bit, so it is correct rather than fast.
+@ 0 12 0 042905e107c010541acb5a4a65d93e85
 +         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
 +         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
 +         ```

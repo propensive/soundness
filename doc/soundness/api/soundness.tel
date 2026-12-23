@@ -61,7 +61,7 @@ detail
     column  Name
     column  In the umbrella
     column  Reach the other as
-    row  `Channel`  perihelion's WebSocket  `anticipation.Channel` (pixel channels)
+    row  `Channel`  anticipation's (pixel channels)  `perihelion.Websocket.Channel` (a WebSocket's)
     row  `Completion`, `Completions`  exoskeleton's  `harlequin.Completion`, `prophesy.Completion`
     row  `Fragment`  honeycomb's  `harlequin.Fragment`
     row  `Descriptor`  embarcadero's OCI  `hallucination.Descriptor`
@@ -69,7 +69,7 @@ detail
     row  `Message`  fulminate's  `perihelion.Websocket.Message` (a WebSocket frame)
     row  `Tag`  honeycomb's HTML tag  `probably.Tag`, `xylophone.Tag`
     row  `Attributive`, `Renderable`  honeycomb's  `xylophone.Attributive`, `xylophone.Renderable`
-    row  `Universe`, `Classfile`  anthology's, mandible's  `degustation.Universe`, `degustation.Classfile`
+    row  `Classfile`  mandible's  `degustation.Classfile`
     row  `as`  distillate's decoding  `scintillate.as` (a request body)
     row  `teletype`  escapade's rendering  `delicious.teletype`
     row  `Kelvin(…)` as an `apply`  rudiments' deindexing `apply`  `import quantitative.*`
@@ -104,7 +104,7 @@ detail
       out with their capture sets;
     - an `export` of an object is a `def`, an unstable prefix through which an opaque type is
       transparent, so the collection companions are forwarded as stable `val`s beside
-      parameterized type aliases (`List`, `Sequence`, `Set`, `Map`, `Chain`);
+      parameterized type aliases (`List`, `Sequence`, `Set`, `Map`, `Chain`, `Ledger`, `Array`);
     - an `export` of a case class brings its constructor proxy, a term, so `assign` and
       `attribute` are type aliases alone, leaving the term names to anamnesis and galilei.
 
@@ -141,7 +141,7 @@ entry .List   the opaque linked list `proscenium.List`, with its companion as a 
 
 entry .Sequence   the opaque indexed sequence `proscenium.Sequence`, with its companion as a stable value
     `type Sequence[+element] = proscenium.Sequence[element]` and `val Sequence =
-    proscenium.Sequence`: an immutable `Vector` behind an opaque type, as proscenium's page
+    proscenium.Sequence`: an immutable tree behind an opaque type, as proscenium's page
     describes it. Forwarded as a parameterized alias and a stable `val` for the reasons
     `List` is.
 
@@ -367,10 +367,12 @@ entry .define   `xs.define(index, value)`: a copy of a container with one positi
     Through the receiver's `Definable` instance: `xs.define(Sec, 9)` on a `Sequence`,
     `map.define(key, value)` on a `Map`. Out-of-range ordinals leave the container
     unchanged, and an absent key adds an entry. Re-declared in the umbrella because its
-    evidence is a dependent leading `using` clause.
+    evidence is a dependent leading `using` clause. A `Map` is copied whole, so defining a key
+    of one needs `dysasymptotics.linearEdit`.
 
     ```scala
     import soundness.*
+    import dysasymptotics.linearEdit
 
     Map(t"Hamlet" -> 30).define(t"Ophelia", 25)
     ```
@@ -378,7 +380,7 @@ entry .define   `xs.define(index, value)`: a copy of a container with one positi
 entry .omit   `xs.omit(index)`: a copy of a container without one key or position
     Through the receiver's `Omissible` instance: `map.omit(key)` removes an entry, and an
     absent key leaves the map as it was. Re-declared in the umbrella because its evidence is
-    a dependent leading `using` clause.
+    a dependent leading `using` clause. Needs `dysasymptotics.linearEdit`.
 
 entry .keep   the first (or, with `Bidi.Rtl`, the last) `count` elements, or the leading run matching a predicate
     `xs.keep(3)` takes three elements, `xs.keep(3, Bidi.Rtl)` the last three, and
@@ -432,7 +434,7 @@ entry .dispose   `handle.dispose()`: releases a WIT resource handle, in Wasm-com
 
 entry .threads   the threading models of parasite, each a `Threading` given to import by name
     An object of forwarders to `parasite.threads`: `platformThreads`, `virtualThreads`,
-    `adaptiveThreads`, `pooledThreads` and `javascriptThreads`, documented on parasite's
+    `adaptiveThreads`, `pooledThreads`, `stackThreads` and `javascriptThreads`, documented on parasite's
     page. It is an object, not a package, as parasite's own is: its givens are
     capabilities, which must live in an object.
 

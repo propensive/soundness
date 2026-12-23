@@ -67,7 +67,7 @@ refer austronesian.internal.Pojo.Error
 
 entry .Pojo   a value as a tree of JDK types alone: strings, boxed primitives and object arrays
     `Pojo` is the opaque type `austronesian.internal.Pojo`, exported here. It is a subtype of
-    `Object` whose underlying type is the union of `Array[Object]`, `String`,
+    `Object` whose underlying type is the union of `Array[Object]`, `Array[Byte]`, `String`,
     `java.lang.Boolean`, `java.lang.Byte`, `java.lang.Character`, `java.lang.Short`,
     `java.lang.Integer`, `java.lang.Long`, `java.lang.Float` and `java.lang.Double`, so a
     `Pojo` cannot be confused with an arbitrary object and is meaningful to any classloader,
@@ -85,7 +85,7 @@ entry .Pojo   a value as a tree of JDK types alone: strings, boxed primitives an
     A value becomes a `Pojo` with the `pojo` extension, and is read back with `as[T]`, which
     raises `Pojo.Error` on a mismatched shape. The encoding of each kind of value:
 
-    - `Text` and `String` are the `String`, and `Int`, `Long`, `Float`, `Double`, `Char`,
+    - `Text` and `String` are the `String`, and `Int`, `Long`, `Short`, `Float`, `Double`, `Char`,
       `Boolean` and `Byte` their boxed forms.
     - A collection (any `Iterable`, or a `List`, `Set` or `Sequence`) is an `Array[Object]`
       of its elements' encodings.

@@ -44,7 +44,10 @@ jiku 2 language
 + удерживается исключительная блокировка, поэтому второй `hold` того же файла, в этой программе
 + или в другой, отвергается с `Busy`:
 
-@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
+! `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
+! `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
+! name now leads to, and says whether there was one:
+@ 0 3 0 17a2364834c1c373115653cd30d7d48d
 + `observe` даёт `Observer`, который читает то, что публикует владелец. Его `map` предоставляет
 + на время представление `Offheap` той версии, которую он удерживает, а его `refresh` переводит
 + его на версию, к которой теперь ведёт имя, и сообщает, была ли такая:

@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 1fd04a8438e1a36605c68aa274edd436
++     The elements must be `Discernible`, or of any type when the comparison is given.
+
+@ 0 1 0 0160a794ef04f0950822007d79ea870f
++     `Retained` is a refinement, `Any { type Retain = true }`, which marks a `Diff.Edit` or a
+
+@ 0 1 0 0399a14c95c13a9c06053ff70ea94fe0
++     `Diff.Edit[Text] & Retained` is a `Diff.Edit` like any other.
+
+@ 0 1 0 0a19b58b23b927f01a7346fb0493c783
++     new one. The element type needs a `ClassTag` and a `Discernible` instance.

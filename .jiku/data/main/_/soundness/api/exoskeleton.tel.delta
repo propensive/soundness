@@ -1,5 +1,17 @@
 jiku 2 release
 
+@ 0 1 0 0ac8d173ab1f843b012425d64c1968bf
++     Nearly everything is exported to the `soundness` umbrella, and the `backstops`, `executives`
+
+@ 1 0 0 1b63857a8534c41a06aab5d7031f4a3f
++     `helpTree`, `Probe` and `rig` are not exported, and are reached through `exoskeleton`.
+
+@ 0 1 0 17bdcdede77faa271af0a6f4ff828119
++   entry .exceptionMessageBackstop   prints the exception's own message, or its class's name if it has none
+
+@ 0 1 0 0b0017fbc7f766041eeac7b5070c1f15
++       Suggestion(t"release", t"an optimized build")
+
 @ 2 0 0 1ec4cd418604a38b1912935dbcb156a1
 +   entry .Manual   the static metadata a manpage needs beyond what the `Help` tree discovers
 +     detail
@@ -62,3 +74,6 @@ jiku 2 release
 +
 
 @ 0 59 0 1227213b1b49d40c00b2f214cd328e51
+
+@ 0 1 0 072759ec210f64790648285ab7474195
++   entry #Target   `Path on Local`

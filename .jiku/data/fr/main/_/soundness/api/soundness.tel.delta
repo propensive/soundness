@@ -1,6 +1,11 @@
 jiku 2 language
 
-@ 0 5 0 1f7853b97b4a73571e829a0d323fda06
+! entry .Sequence   the opaque indexed sequence `proscenium.Sequence`, with its companion as a stable value
+!     `type Sequence[+element] = proscenium.Sequence[element]` and `val Sequence =
+!     proscenium.Sequence`: an immutable `Vector` behind an opaque type, as proscenium's page
+!     describes it. Forwarded as a parameterized alias and a stable `val` for the reasons
+!     `List` is.
+@ 0 5 0 1a9345b1bc3aac3218e70b161a8e9efc
 + entry .Sequence
 +   info
 +       la séquence indexée opaque `proscenium.Sequence`, avec son compagnon sous forme de valeur

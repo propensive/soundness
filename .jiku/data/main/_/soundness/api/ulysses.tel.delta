@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 0490943d4479e2a711c326f7c83b6288
++       The algorithm is the second, optional type-parameter list, and is `Discernible` when
++       omitted. One which is named needs a `Hash in algorithm` and an erased

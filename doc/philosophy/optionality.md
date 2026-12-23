@@ -83,7 +83,7 @@ row  `Optional`  yes  the value itself  absorbed: `Optional[Optional[Int]]` is `
 
 ## What it costs
 
-Two things, and they are worth stating plainly.
+There are two costs.
 
 The first is the price of that absorption. It works because the compiler can see both
 members of the union — and for an *abstract* type it cannot: a `value` later instantiated

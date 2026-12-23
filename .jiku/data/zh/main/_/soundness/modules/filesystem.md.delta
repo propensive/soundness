@@ -30,6 +30,9 @@ jiku 2 language
 + 不存在的文件会被创建，大小为传给 `hold` 的大小。
 + 在代码块的时长内，文件上持有一把排他锁，因此对同一文件的第二次 `hold`，无论在本程序还是其他程序中，都会以 `Busy` 被拒绝：
 
-@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
+! `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
+! `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
+! name now leads to, and says whether there was one:
+@ 0 3 0 17a2364834c1c373115653cd30d7d48d
 + `observe` 给出一个 `Observer`，它读取所有者发布的内容。
 + 它的 `map` 借出其所持版本的 `Offheap` 视图，它的 `refresh` 把它移到该名称现在所指向的版本，并说明是否有这样的版本：

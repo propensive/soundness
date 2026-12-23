@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 027d69540ac2431402fc619bd132c32f
++       set. `Flags[Color]()` is the empty set, and four extension methods, in implicit scope
+
+@ 0 1 0 15cd427ccbc2663d1e3a710bddef26c4
++       - `flags.set` reads the flags out as an ordinary `Set` of the cases;
++       - `flags.bits` gives the underlying bits, as a `B64`.

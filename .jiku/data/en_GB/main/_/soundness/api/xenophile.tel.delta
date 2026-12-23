@@ -10,7 +10,13 @@ jiku 2 language
 +         call is lowered by Scala.js at link time, so `call` on a JavaScript navigation only
 +         materialises in a `.js` compilation.
 
-@ 0 6 0 18ee6f76d75ccbbf0b8641132f333836
+!         This backend materializes nullary calls, `receiver.method()`; marshaling arguments
+!         through `Encodable in Js` is not yet provided. Not for direct use: `call` reaches it by
+!         name.
+!     refer xenophile.Js
+!     refer xenophile.call
+!     entry .materialize   emits the `js.Dynamic` call for a navigated JavaScript method
+@ 0 6 0 1bf452c1dfa02a6412d28c9d4b63faeb
 +         This backend materialises nullary calls, `receiver.method()`; marshalling arguments
 +         through `Encodable in Js` is not yet provided. Not for direct use: `call` reaches it by
 +         name.
@@ -33,6 +39,10 @@ jiku 2 language
 
 @ 0 1 0 1e3ea491925474c918d30412b22a4860
 +       classfile (through `Kotlin.Dialect`), and materialises immediately as a direct, statically
+
+!       `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, and `invoke` materializes the
+@ 0 1 0 1dc90ffea4a011441f6e2c48c4c037d4
++       `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, and `invoke` materialises the
 
 @ 0 2 0 1d8d74e5f20345cd18c9fcb420e21405
 +   entry #Grammar   `Kotlin.Dialect`, the self-resolving grammar over classfile metadata
@@ -89,7 +99,21 @@ jiku 2 language
 +
 +   entry .Invoke   the materialiser which turns a Kotlin `Foreign` navigation into a direct JVM call
 
-@ 0 14 0 17af588344a0fa5f094b4716fd8654ed
+!         The terminal `Materializer` for the `Kotlin` ecosystem, named by `Kotlin`'s `Emission`:
+!         `invoke` (or `call[T]()`) on a fully-applied `Foreign … from Kotlin` navigation resolves
+!         the JVM owner, method and descriptor through `Kotlin.Dialect`, selects the overload whose
+!         descriptor the arguments' Scala types satisfy (primitives must match exactly, so `Int`
+!         arguments pick `(III)I` over `(JJJ)J`), and emits the static call with no runtime
+!         reflection. It materializes calls to top-level (static) functions; an instance member, or
+!         an overloaded name, is a compile error — _xenophile: kotlin.text.StringsKt.trim is an
+!         instance member, which is not yet supported_ — and the eager `Facade` is the path for
+!         those. A multi-file facade's part classes are package-private in kotlin-stdlib, so a
+!         call resolved to one may be inaccessible even though the JVM would reach it through the
+!         public facade.
+!     refer xenophile.Kotlin
+!     refer xenophile.Facade
+!     entry .materialize   emits a static JVM call for a navigation, cast to the requested result type
+@ 0 14 0 0fe9aacadfe9854b1dc27f2d3eded9ff
 +         The terminal `Materializer` for the `Kotlin` ecosystem, named by `Kotlin`'s `Emission`:
 +         `invoke` (or `call[T]()`) on a fully-applied `Foreign … from Kotlin` navigation resolves
 +         the JVM owner, method and descriptor through `Kotlin.Dialect`, selects the overload whose
@@ -137,7 +161,9 @@ jiku 2 language
 +   entry #Grammar   `WebIdl.Dialect`, the grammar which flattens the declarations for navigation
 +   entry #Emission   the materialiser's name, `xenophile.Js.Invoke`
 
-@ 0 2 0 1da6f6091d535b4917298211ae4f8d2b
+!       `Wit.Dialect`, the `#Grammar`, and `invoke` materializes it through the Wasm backend
+!       named by `#Emission` (`xenophile.Wasm.Invoke`, in the `xenophile.wasm` component) as a
+@ 0 2 0 058f61314a3f3e390c8ed77e283ac88b
 +       `Wit.Dialect`, the `#Grammar`, and `invoke` materialises it through the Wasm backend
 +       named by `#Emission` (`xenophile.Wasm.Invoke`, in the `xenophile.wasm` component) as a
 

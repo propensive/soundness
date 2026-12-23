@@ -10,12 +10,39 @@ jiku 2 language
 +     レイアウトは _リアクティブ_ である。`Tui.Fixture` は解くたびに現在の内容が必要とする大きさを報告するので、二行目に折り返したエディターは兄弟を押し下げ、データの変わった表は列の配分を交渉し直し、フォームの実行中に追加された `Tui.Panes` コンテナーはレイアウトを敷き直す。
 +     バックグラウンドのタスクから代入された `Tui.Reading` のセルは、それを表示するゲージを再描画する。
 
-@ 0 20 0 1842c20067f323860ad272742e2d53e7
+!     - `ultimatum.core` — the layout model (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
+!       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), the DSL (`panel`, `editor`, `menu`, `scrolling`,
+!       `stack`, `strip`, `grid`, `border`), the drivers (`conduct`, `layout`, `paint`,
+!       `Tui.Form`), the surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), the
+!       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), the
+!       animation clock `Tui.Tick`, and the inline-rendering policies `Tui.Block.Anchoring`,
+!       `Tui.Block.Growth` and `Tui.Block.Shrink` with their choice packages.
+!     - and, also in `ultimatum.core`, the gauges — spinners, progress bars, meters, sparklines, counters, timers
+!       and step indicators, chosen by the _type_ of the status they display (`Tui.Fraction`,
+!       `Tui.Reckoning`, `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
+!       `Sequence[Double]`, `Sequence[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
+!       a `Tui.Reading` cell and shown with `gauge` in a layout, `whilst` at the cursor for the
+!       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
+!       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
+!       character repertoire by `Gauging`, each an independent import; it depends on
+!       `aviation` and `quantitative` for durations and byte quantities, which is why it is
+!       a separate component.
+!     - `ultimatum.tables` — `TableFixture` and `tabular`, an escritoire `Tabulation` as a
+!       live pane which lays its columns out afresh at every width; separate so that
+!       `escritoire` is not imposed on every user of the core.
+@ 0 20 0 0167888af99567ea180d071f5e09b6bd
 +     - `ultimatum.core` — レイアウトモデル（`Tui.Pane`、`Tui.Panes`、`Tui.Sizing`、`Tui.Arrangement`、`Tui.Frame`、`Tui.Placement`、`Tui.Region`）、DSL（`panel`、`editor`、`menu`、`scrolling`、`stack`、`strip`、`grid`、`border`）、ドライバー（`conduct`、`layout`、`paint`、`Tui.Form`）、描画面（`Tui.Extent`、`Tui.FlowExtent`、`Tui.Block`、`Tui.Screen`）、フィクスチャ（`Tui.Fixture`、`Tui.Focus`、`Tui.EditorField`、`Tui.MenuField`、`Tui.ScrollFixture`）、アニメーションの時計 `Tui.Tick`、そしてインライン描画のポリシー `Tui.Block.Anchoring`、`Tui.Block.Growth`、`Tui.Block.Shrink` とそれらの選択パッケージ。
 +     - そして、同じく `ultimatum.core` にあるゲージ。スピナー、プログレスバー、メーター、スパークライン、カウンター、タイマー、ステップ表示であり、表示する状態の _型_（`Tui.Fraction`、`Tui.Reckoning`、`Tui.Standing`、`Duration`、`Tui.Countdown`、`Tui.Transfer`、`Tui.Meter`、`Sequence[Double]`、`Sequence[Tui.Step]`、およびそのいずれかの `Tui.Captioned` または `Optional`）によって選ばれる。状態は `Tui.Reading` のセルに保持され、レイアウト内では `gauge` で、ブロックの実行中はカーソル位置に `whilst` で、あるいはテキストの一フレームとして `gaugeLine`/`gaugeRows` で表示される。デザインはスコープ内の `Gaugeable` given で、色は `Gaugeable.Palette` で、文字のレパートリーは `Gauging` で選ばれ、それぞれ独立にインポートする。期間とバイト量のために `aviation` と `quantitative` に依存しているので、別のコンポーネントになっている。
 +     - `ultimatum.tables` — `TableFixture` と `tabular`。escritoire の `Tabulation` を、幅が変わるたびに列を新たに配置する更新されるペインとして表示する。コアのすべての利用者に `escritoire` を課さないよう、分けられている。
 
-@ 0 7 0 0458560b04ba69fc1d4198b4566f2915
+!     Everything is exported to the `soundness` umbrella, and the choice packages merge with
+!     the umbrella's own; `border` is the one DSL constructor the umbrella does not currently
+!     forward, so it is reached as `ultimatum.border`. The interactive drivers run inside
+!     profanity's `interactive` session, and so need a `Monitor` (from `supervise`) and a
+!     `Probate`; the in-memory surfaces (`Tui.Screen(width, height)`,
+!     `Tui.Block(width, height)`, `Tui.FlowExtent`) need only a `Stdio`, which is how the layout
+!     is tested without a terminal.
+@ 0 6 0 09ff14662550053b108c87cc161256f8
 +     すべてが `soundness` アンブレラにエクスポートされ、選択パッケージはアンブレラ自身のものと統合される。`border` は、アンブレラが現在フォワードしていない唯一の DSL のコンストラクターなので、`ultimatum.border` として参照する。
 +     対話的なドライバーは profanity の `interactive` セッションの中で動くので、`Monitor`（`supervise` から）と `Probate` を必要とする。メモリ上の描画面（`Tui.Screen(width, height)`、`Tui.Block(width, height)`、`Tui.FlowExtent`）は `Stdio` だけを必要とし、これによってレイアウトは端末なしでテストされる。
 
@@ -64,7 +91,14 @@ jiku 2 language
 
 % 0 1 0 18556ae75d01dfd21536c7a4bea3235e
 
-@ 0 7 0 13e8a9091d9fbd6b1d8c74c57e43a737
+! entry .menu   a focusable selection-menu pane, one row per option
+!     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` is a
+!     `Tui.Pane.Widget` hosting a `Tui.MenuField` over a profanity `SelectMenu`: `options` are any
+!     `Showable` values and `current` the one initially selected. Up and Down move the
+!     selection; the selected option is marked `>` while the menu has focus and `·` when it
+!     does not, so the selection is always visible and the focused menu is distinguished. The
+!     hardware cursor stays hidden in a menu. Its intrinsic height is the number of options.
+@ 0 7 0 16617def28aac05413c60b857e3222db
 + entry .menu   入力フォーカスを受け取れる選択メニューのペイン。選択肢ごとに一行
 +     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` は、profanity の `SelectMenu` の上の `Tui.MenuField` を収める `Tui.Pane.Widget` である。`options` は任意の `Showable` の値であり、`current` は最初に選択されているものである。
 +     Up と Down で選択を移動する。選択された選択肢には、メニューに入力フォーカスがある間は `>`、ないときは `·` の印が付くので、選択は常に見え、入力フォーカスのあるメニューも区別できる。
@@ -590,7 +624,26 @@ jiku 2 language
 
 % 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
 
-@ 0 19 0 09302da2d615b72401e22cb0e0810fb2
+!   entry .assembled   the given which builds a `Gauging` from the palette, glyphs and metric in scope
+!       In implicit scope with no import. It needs a `Gaugeable.Palette` (the companion's `adaptive`
+!       given, from the `Termcap` in scope, unless one is imported from `palettes`), a
+!       `Gaugeable.Glyphs` (`Unicode` by default) and a `Text is Measurable` (imported by name,
+!       such as `textMetrics.uniformMetric` or `textMetrics.eastAsianScripts`).
+!   entry #palette   the colors to draw in
+!   entry #glyphs   the repertoire the designs may use
+!   entry #metric   how a text's width in cells is measured
+!   entry #tint   colors a fragment's foreground from the palette
+!       `tint(color)(text)` wraps the `Teletype` in `Fg(color)`. Threading every color through
+!       here means a design writes no escape itself.
+!   entry #wash   colors a fragment's background
+!       `wash(color)(text)` wraps the `Teletype` in `Bg(color)`; a bar whose track is drawn as
+!       spaces shows the track as a background this way.
+!   entry #permits   whether a required repertoire is available under the one in scope
+!       The repertoires nest: `Ascii` is always permitted, `Unicode` whenever the scope is not
+!       `Ascii`, `Braille` under `Braille` or `Emoji`, and `Emoji` only under `Emoji`. A design
+!       asks this to pick its best available rendering, or to follow its fallback chain.
+!   entry #cells   the display width of a text in cells, under the metric in scope
+@ 0 19 0 12d4746af686bb051378796c4232a51b
 +   entry .assembled   スコープ内のパレット、グリフ、メトリックから `Gauging` を構築する given
 +       インポートなしで暗黙のスコープにある。
 +       `Gaugeable.Palette`（`palettes` からインポートしない限り、スコープ内の `Termcap` から得られるコンパニオンの `adaptive` given）、`Gaugeable.Glyphs`（既定は `Unicode`）、`Text is Measurable`（`textMetrics.uniformMetric` や `textMetrics.eastAsianScripts` のように名前でインポートする）を必要とする。

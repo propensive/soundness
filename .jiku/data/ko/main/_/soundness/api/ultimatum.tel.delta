@@ -17,7 +17,27 @@ jiku 2 language
 +     컨테이너는 다시 타일링됩니다. 백그라운드 작업에서 값을 할당한 `Tui.Reading` 셀은 그것을
 +     보여 주는 게이지를 다시 그립니다.
 
-@ 0 20 0 1842c20067f323860ad272742e2d53e7
+!     - `ultimatum.core` — the layout model (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
+!       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), the DSL (`panel`, `editor`, `menu`, `scrolling`,
+!       `stack`, `strip`, `grid`, `border`), the drivers (`conduct`, `layout`, `paint`,
+!       `Tui.Form`), the surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), the
+!       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), the
+!       animation clock `Tui.Tick`, and the inline-rendering policies `Tui.Block.Anchoring`,
+!       `Tui.Block.Growth` and `Tui.Block.Shrink` with their choice packages.
+!     - and, also in `ultimatum.core`, the gauges — spinners, progress bars, meters, sparklines, counters, timers
+!       and step indicators, chosen by the _type_ of the status they display (`Tui.Fraction`,
+!       `Tui.Reckoning`, `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
+!       `Sequence[Double]`, `Sequence[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
+!       a `Tui.Reading` cell and shown with `gauge` in a layout, `whilst` at the cursor for the
+!       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
+!       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
+!       character repertoire by `Gauging`, each an independent import; it depends on
+!       `aviation` and `quantitative` for durations and byte quantities, which is why it is
+!       a separate component.
+!     - `ultimatum.tables` — `TableFixture` and `tabular`, an escritoire `Tabulation` as a
+!       live pane which lays its columns out afresh at every width; separate so that
+!       `escritoire` is not imposed on every user of the core.
+@ 0 20 0 0167888af99567ea180d071f5e09b6bd
 +     - `ultimatum.core`: 레이아웃 모델(`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
 +       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), DSL(`panel`, `editor`, `menu`, `scrolling`,
 +       `stack`, `strip`, `grid`, `border`), 드라이버(`conduct`, `layout`, `paint`, `Tui.Form`),
@@ -39,7 +59,14 @@ jiku 2 language
 +       바뀔 때마다 열을 새로 배치하는 살아 있는 창으로 보여 줍니다. 코어를 쓰는 모든
 +       사용자에게 `escritoire`를 강요하지 않도록 따로 분리되어 있습니다.
 
-@ 0 7 0 0458560b04ba69fc1d4198b4566f2915
+!     Everything is exported to the `soundness` umbrella, and the choice packages merge with
+!     the umbrella's own; `border` is the one DSL constructor the umbrella does not currently
+!     forward, so it is reached as `ultimatum.border`. The interactive drivers run inside
+!     profanity's `interactive` session, and so need a `Monitor` (from `supervise`) and a
+!     `Probate`; the in-memory surfaces (`Tui.Screen(width, height)`,
+!     `Tui.Block(width, height)`, `Tui.FlowExtent`) need only a `Stdio`, which is how the layout
+!     is tested without a terminal.
+@ 0 6 0 09ff14662550053b108c87cc161256f8
 +     모든 것이 `soundness` 우산 패키지로 내보내지며, 선택 패키지들은 우산 패키지 자신의 선택
 +     패키지와 병합됩니다. `border`는 우산 패키지가 현재 전달하지 않는 유일한 DSL 생성자이므로
 +     `ultimatum.border`로 접근합니다. 대화형 드라이버는 profanity의 `interactive` 세션 안에서
@@ -121,7 +148,14 @@ jiku 2 language
 
 % 0 1 0 18556ae75d01dfd21536c7a4bea3235e
 
-@ 0 7 0 13e8a9091d9fbd6b1d8c74c57e43a737
+! entry .menu   a focusable selection-menu pane, one row per option
+!     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` is a
+!     `Tui.Pane.Widget` hosting a `Tui.MenuField` over a profanity `SelectMenu`: `options` are any
+!     `Showable` values and `current` the one initially selected. Up and Down move the
+!     selection; the selected option is marked `>` while the menu has focus and `·` when it
+!     does not, so the selection is always visible and the focused menu is distinguished. The
+!     hardware cursor stays hidden in a menu. Its intrinsic height is the number of options.
+@ 0 7 0 16617def28aac05413c60b857e3222db
 + entry .menu   포커스를 받을 수 있는 선택 메뉴 창으로, 옵션마다 한 행
 +     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)`는 profanity의
 +     `SelectMenu` 위의 `Tui.MenuField`를 담는 `Tui.Pane.Widget`입니다. `options`는 아무
@@ -773,7 +807,26 @@ jiku 2 language
 
 % 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
 
-@ 0 19 0 09302da2d615b72401e22cb0e0810fb2
+!   entry .assembled   the given which builds a `Gauging` from the palette, glyphs and metric in scope
+!       In implicit scope with no import. It needs a `Gaugeable.Palette` (the companion's `adaptive`
+!       given, from the `Termcap` in scope, unless one is imported from `palettes`), a
+!       `Gaugeable.Glyphs` (`Unicode` by default) and a `Text is Measurable` (imported by name,
+!       such as `textMetrics.uniformMetric` or `textMetrics.eastAsianScripts`).
+!   entry #palette   the colors to draw in
+!   entry #glyphs   the repertoire the designs may use
+!   entry #metric   how a text's width in cells is measured
+!   entry #tint   colors a fragment's foreground from the palette
+!       `tint(color)(text)` wraps the `Teletype` in `Fg(color)`. Threading every color through
+!       here means a design writes no escape itself.
+!   entry #wash   colors a fragment's background
+!       `wash(color)(text)` wraps the `Teletype` in `Bg(color)`; a bar whose track is drawn as
+!       spaces shows the track as a background this way.
+!   entry #permits   whether a required repertoire is available under the one in scope
+!       The repertoires nest: `Ascii` is always permitted, `Unicode` whenever the scope is not
+!       `Ascii`, `Braille` under `Braille` or `Emoji`, and `Emoji` only under `Emoji`. A design
+!       asks this to pick its best available rendering, or to follow its fallback chain.
+!   entry #cells   the display width of a text in cells, under the metric in scope
+@ 0 19 0 12d4746af686bb051378796c4232a51b
 +   entry .assembled   스코프에 있는 팔레트, 글리프, 측정 방식으로 `Gauging`을 만드는 given
 +       임포트 없이 암시적 스코프에 있습니다. `Gaugeable.Palette`(`palettes`에서 하나를 임포트하지
 +       않는 한 스코프의 `Termcap`에서 얻는 컴패니언의 `adaptive` given), `Gaugeable.Glyphs`

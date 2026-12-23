@@ -67,7 +67,21 @@ jiku 2 language
 +         di superlunary, con il motivo `Staging` o `Invocation` e il messaggio di questo errore come
 +         suo `detail`, così una suite vede un `Rig.Error` che dice che cosa è fallito.
 
-@ 0 14 0 010b0449892b157c0f34b5abb3429cb0
+!         The `reason` is a `Bench.Error.Reason`, whose number completes the error code:
+!         `Input(detail)` (1), when the staged input could not be written to its file;
+!         `Launch(command, detail)` (2), when `java`, `ssh` or `scp` could not be started, with
+!         the operating system's reason; and `Exit(command, status, output)` (3), when it exited
+!         with a nonzero status, with the end of what it wrote. The measurement JVM's standard
+!         error is not in `output`: it is inherited, and appears as it is written.
+!   entry #heap   the measurement JVM's fixed heap size, as `-Xmx` text, or `Unset` for `1g`
+!   entry #cpus   how many processors the measurement JVM may use, or `Unset` for all of them
+!   entry #gc   the measurement JVM's collector, as in `-XX:+Use<gc>GC`, or `Unset` for `Serial`
+!   entry #Result   the result type of a staged invocation: the output itself
+!   entry #Form   the form staged inputs and outputs travel in: `Text`
+!   entry #Target   what staging produces: the `Path on Linux` of the deployed JAR
+!   entry #Transport   how spliced values are encoded for the measurement JVM: `Json`
+!   entry #apply   names and configures a benchmark, returning a `Bench.Plan` to apply to a body
+@ 0 14 0 17b6abae597d86831b70e8ec529021de
 +         Il `reason` è un `Bench.Error.Reason`, il cui numero completa il codice di errore:
 +         `Input(detail)` (1), quando l'input in staging non ha potuto essere scritto nel suo file;
 +         `Launch(command, detail)` (2), quando `java`, `ssh` o `scp` non hanno potuto essere

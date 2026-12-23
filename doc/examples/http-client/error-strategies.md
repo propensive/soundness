@@ -35,6 +35,6 @@ alternative The caller's decision
 ```
 
 The example is compiled, and is not run, since it needs the network.
-[Errors](../../soundness/modules/http-client.md#errors) describes the two errors, and
+[Errors](../../soundness/modules/http-client.md#errors) describes the three errors, and
 [Choosing a strategy](../../soundness/modules/errors.md#choosing-a-strategy) the ways to meet
 them.

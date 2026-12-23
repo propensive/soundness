@@ -54,6 +54,9 @@ jiku 2 release
 @ 0 1 0 07580936fd375fc11d1f8b255f2143cb
 +       A `Dataset[x, y]` is a name and a `Sequence` of `(x, y)` pairs. The abscissa type decides
 
+@ 0 1 0 1ff52240065ef3550bcda4ebf0c1ddb4
++       `Lines` and `Scatter`. The ordinate is always `Continuous`, and may be a `Chart.Estimate`
+
 @ 0 4 0 1a0e92d16a72461b143b2cff139be9cd
 +       val north = Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
 +       val timings = Dataset(t"sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
@@ -67,6 +70,9 @@ jiku 2 release
 
 @ 0 1 0 1e21cee40e15a9db0f53ccf23ca8fa78
 +     val cities = Dataset(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
+
+@ 0 1 0 034ddba8f4f87d351939f287373b1bf6
++       optional interval (a `Chart.Estimate` has one), `#annotation` an optional note (a `Noted`
 
 @ 0 1 0 0e3fc674163e45f207e4f390911399f1
 +       A chart kind for one `Dataset[x, y]` or any collection of them, where `x` is
@@ -92,6 +98,9 @@ jiku 2 release
 @ 2 1 0 151341abcd8a69fb147b59a999a933c2
 +       A chart kind for one `Dataset[x, y]` or any collection of them, where both `x` and `y`
 
+@ 0 1 0 0fe82e6484e5c2be12fd6be378439a76
++       a `Chart.Estimate` adds an error bar, and a `Noted` value a label beside the marker, placed
+
 @ 1 1 0 167f15c37d7ac9610dac5395d9697be8
 +       val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
 
@@ -100,6 +109,14 @@ jiku 2 release
 
 @ 0 1 0 1c1c3f3fd32d8ae8099e2213f3483a9f
 +       val share = Dataset(t"share")((t"a", 25.0), (t"b", 75.0))
+
+@ 0 1 0 0188d239f74c5365131fe65d2e32541e
++   entry .Fit   everything that holds still across revisions: the `#bands` and the graph's `#edges`
+
+@ 1 0 0 1edc0c2723d129b61bbc03e3c4c0963b
++     entry #edges   the edges of the graph the fit was laid out for, or `Unset` in a fit made by hand
++         A `Dag` of the same nodes, by the node type's `Discernible`, each of the same size, and
++         the same edges is drawn from the fit without being laid out again.
 
 @ 0 1 0 13b306be4b6541ce03a14aa2406cc39f
 +       val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 97.0))
@@ -121,3 +138,7 @@ jiku 2 release
 
 @ 1 1 0 14be3038be02032c0c4ffb3bd97ad1b6
 +             val growth = Dataset(t"growth")((1.0, 3.0), (10.0, 4200.0))
+
+@ 0 2 0 0365ef53db96d96108afdd6b4441b1e1
++       Imported by name from the `calibrations` package, as the others are:
++       `import calibrations.exponentialCalibration`; `Calibration[Double]

@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 029b43d0ade6662f1fd2f7294c26b411
++ Raised at compiletime by Obligatory's `rpc` macro when no

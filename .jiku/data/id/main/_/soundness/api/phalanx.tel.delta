@@ -7,7 +7,12 @@ jiku 2 language
 +     hanya menghasilkan instruksi vektor; dan `soundnessSimd` hanya loop sekuensial.
 +     Tidak ada bawaan, sehingga loop tidak dapat dikompilasi sampai salah satunya ada dalam cakupan.
 
-@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
+!     The library has a single component, `phalanx.core`, whose vector kernels are in a source
+!     set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
+!     `Simd` (with its `Backend`) and `Reassociation` are exported to the `soundness` umbrella, with the
+!     choice packages `simdBackends` and `simdPermits`, and on the JVM `Offheap`. `Lane` is not, since parasite exports a `Lane` of its
+!     own, and a loop seldom needs to name the type.
+@ 0 5 0 002483d73c2fa503153f70da38a9bddd
 +     Pustaka ini memiliki satu komponen, `phalanx.core`, yang kernel vektornya berada dalam source
 +     set khusus JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`, `Simd` (beserta
 +     `Backend`-nya), dan `Reassociation` diekspor ke payung `soundness`, bersama paket pilihan

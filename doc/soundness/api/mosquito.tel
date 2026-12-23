@@ -51,9 +51,9 @@ detail
       scalar or element-wise by a vector of the same size.
     - `Matrix` — construction row by row, `identity`, `zero`, element, row and column
       access, `transpose`, `submatrix`, the arithmetic `+`, `-`, unary `-`, `*` and `/` by a
-      scalar, the matrix and matrix-vector products, and for a square matrix `determinant`,
-      `trace`, `minor`, `cofactor`, `adjugate`, `inverse`, `solve`, `rank`,
-      `frobeniusNorm` and (for `Double` elements) `eigenvalues`.
+      scalar, the matrix and matrix-vector products, `rank`, `frobeniusNorm`, and for a square
+      matrix `determinant`, `trace`, `minor`, `cofactor`, `adjugate`, `inverse`, `solve`
+      and (for `Double` elements) `eigenvalues`.
     - `Affine` — a 2D affine transformation as a 3×3 matrix, in SVG and PDF's six-number
       order, with `transform` and `andThen`.
 
@@ -112,8 +112,8 @@ entry .Vector   a fixed number of components, the size in the type: `Vector[Int,
       in `mosquito.internal`, available with `import soundness.*`, and each has its page
       there.
 
-      Two vectors are equal when their components are, whatever their declared element
-      types; `hashCode` agrees. `toString` is `Vector(1, 2, 3)`.
+      Two vectors are equal when their components are, by the element's `Discernible`
+      instance, from which the vector's own is made.
 
       The companion's constructors and instances, and the class's `data`, are declared on
       `mosquito.internal.Vector`, where each has its page.
@@ -199,8 +199,8 @@ entry .Matrix   a grid with its row and column counts in its type: `Matrix[Int, 
       Matrix[2, 2]((1.0, 2.0), (2.0, 4.0)).inverse   // Unset: singular
       ```
 
-      Two matrices are equal when their elements are, whatever their declared element
-      types. `toString` is the flat element list, `[1, 2, 3, 4, 5, 6]`.
+      Two matrices are equal when their shapes and their elements are, by the element's
+      `Discernible` instance.
   refer mosquito.Vector
   refer mosquito.Affine
   entry .apply   `Matrix[2, 3]((1, 2, 3), (4, 5, 6))`: a matrix from its rows, the shape as type arguments
@@ -326,7 +326,7 @@ entry .Affine   a 2D affine transformation: a 3×3 matrix built from SVG and PDF
           | 0 0 1 |
 
       acting on column vectors. `transform` applies it to a point and `andThen` composes two,
-      in six multiplications and twelve respectively rather than the general matrix product's
+      in four multiplications and twelve respectively rather than the general matrix product's
       twenty-seven, with the element arithmetic inlined. Composition order is the one place
       the SVG and PDF conventions diverge, so it is a named operation rather than `*`.
 
@@ -360,7 +360,7 @@ entry .Affine   a 2D affine transformation: a 3×3 matrix built from SVG and PDF
   entry .f   the sixth entry: the y translation
   entry .transform   `affine.transform(x, y)`: the point `(a·x + c·y + e, b·x + d·y + f)`
       Inline, needing the element's `Multiplicable` and `Addable` at its own type; an
-      `Affine[Double]` transforms a point in six `dmul`s and four `dadd`s. Imported by name:
+      `Affine[Double]` transforms a point in four `dmul`s and four `dadd`s. Imported by name:
       `import mosquito.Affine.transform`.
   entry .andThen   `first.andThen(next)`: the transformation applying `first` and then `next`
       The column-vector product `next*first`, which is PDF's row-vector `first*next`,

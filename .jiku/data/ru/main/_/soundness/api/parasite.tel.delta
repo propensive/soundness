@@ -62,7 +62,13 @@ jiku 2 language
 +       поэтому статическая ошибка — только `Async.Error`; типизированное ожидание — это
 +       `Task#await`, которое проходит через `#deliver`. Нужны `Monitor` и
 
-@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
+!       Every way a strand can *suspend* is routed through its supervisor, so a supervisor is the
+!       whole platform seam: a backend for a different execution model — an event loop over
+!       WASI waitable sets, say — is a `Supervisor` implementation selected by a `Threading`
+!       given, and nothing else in parasite touches the platform. The implementations provided
+!       are `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
+!       and `Supervisor.Javascript`, each the value a `threads` given hands out.
+@ 0 6 0 0fb7ba2dccc76e37005b6c8aeefd7ddb
 +       Каждый способ, которым прядь может *приостановиться*, проходит через её супервизор,
 +       поэтому супервизор — это весь шов платформы: бэкенд для другой модели выполнения —
 +       скажем, цикл событий над ожидаемыми множествами WASI — это реализация `Supervisor`,
@@ -92,7 +98,7 @@ jiku 2 language
 +       `supervisors.globalSupervisor` и `unsupervised.orphanMonitor`. В Scala Native через него
 +       также ответвляют `Supervisor.Virtual` и `Supervisor.Adaptive`.
 
-@ 8 7 0 19757ebb2009eeea1a871656693eb859
+@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   супервизор, который передаёт задачи простаивающим потокам-носителям вместо запуска потока на каждую задачу
 +     detail
 +         `fork` передаёт задачу простаивающему носителю, если тот ожидает, и запускает новый
@@ -102,7 +108,7 @@ jiku 2 language
 +         распределении — одна задача на элемент, порождение с ожиданием в цикле — создание
 +         потоков перестаёт доминировать.
 
-@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
 +         Пул никогда не голодает: задача, которая блокируется через `park` или любым другим
 +         способом (ввод-вывод JDK, `Thread.sleep`, блок `synchronized`), сохраняет свой носитель, и
 +         следующий `fork` запускает другой, поэтому худший случай — ровно один поток на задачу, без
@@ -110,7 +116,7 @@ jiku 2 language
 +         Простаивающие носители сверх `idleLimit` (по умолчанию 256) уходят на покой, что
 +         ограничивает память пула после всплеска.
 
-@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
 +         Отмена — это рукопожатие: каждая запись задачи выполняет небольшой конечный автомат,
 +         поэтому прерывание, направленное задаче, доставляется, пока она смонтирована, или
 +         откладывается до её монтирования и никогда не утекает в задачу, которая выполняется
@@ -122,7 +128,7 @@ jiku 2 language
 +         известного загрузчика классов, а не с загрузчика потока. `Thread.currentThread` задачи
 +         стабилен на всё время её выполнения.
 
-@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Подклассы предоставляют `spawn` (как запускается поток-носитель) и могут переопределять
 +         `idleLimit`; `Supervisor.Pooled` — экземпляр для каждой платформы.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -135,7 +141,7 @@ jiku 2 language
 +     entry #strand   прядь вызывающего носителя, если вызывающий — носитель, иначе прядь текущего потока
 +     entry #park   недолго крутится в ожидании, а затем паркует вызывающий носитель, учитывая разрешение, оставленное более ранним unpark
 
-@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
 +   entry .Javascript   однопоточная энергичная модель для цикла событий JavaScript
 +       Каждая ответвлённая задача выполняется до завершения в момент `fork`, на вызывающей
 +       пряди, поэтому каждый промис, который выполняет такая задача, уже выполнен прежде, чем
@@ -232,7 +238,18 @@ jiku 2 language
 +       параллельно. Отменённый или сбойный элемент порождает ошибку в `await` последовательности.
 +       Требует `Monitor` и `Probate.Shared`.
 
-@ 0 11 0 126f6430a51718fb1f7969f991c22792
+!   entry .platformThreads   each task on a new platform thread: `Supervisor.Platform`
+!   entry .virtualThreads   each task on a virtual thread: `Supervisor.Virtual`
+!       Needs Java 21 and fails at runtime on an older JVM; forks platform threads on Scala
+!       Native, where there is no Loom.
+!   entry .adaptiveThreads   virtual threads where the JVM has them, platform threads otherwise: `Supervisor.Adaptive`
+!   entry .pooledThreads   tasks on reusable carrier threads: `Supervisor.Pooled`
+!       For fine-grained fan-out, where a thread start per task would dominate; a task has no
+!       thread of its own, so thread-locals persist across the tasks a carrier runs.
+!   entry .javascriptThreads   tasks run eagerly at their fork, on one strand: `Supervisor.Javascript`
+!       The model for Scala.js, with the limits of a single strand: no interleaving, instant
+!       sleeps, and a panic on a wait which no completed task could ever end.
+@ 0 14 0 1db7b97b8600ca510108cc2bdd1b16d5
 +   entry .platformThreads   каждая задача в новом платформенном потоке выполнения: `Supervisor.Platform`
 +   entry .virtualThreads   каждая задача в виртуальном потоке выполнения: `Supervisor.Virtual`
 +       Требует Java 21 и даёт сбой во время выполнения на более старой JVM; на Scala Native,

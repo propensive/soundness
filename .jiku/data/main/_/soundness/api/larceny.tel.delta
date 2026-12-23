@@ -1,5 +1,12 @@
 jiku 2 release
 
+@ 0 2 0 0683b88809108df0012a11d08756754a
++     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
++     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
+
+@ 0 1 0 14417f096354695f081de58d36f81c47
++ entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
+
 @ 2 0 0 18745f34c8dff5350d26f25445be599c
 +         A case class describing a single compiler error, warning or informational message from
 +         within a `demilitarize` block. `#reason` is the compiler's own message identifier, as a
@@ -36,7 +43,7 @@ jiku 2 release
 +       detail
 +           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
 +           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
-+           nothing of Soundness's.
++           nothing of Soundness's above the `proscenium` prelude.
 +       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
 +     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
 +       detail

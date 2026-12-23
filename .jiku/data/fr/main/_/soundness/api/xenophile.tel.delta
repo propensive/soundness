@@ -56,18 +56,7 @@ jiku 2 language
 +       écrit sans lui donne l'erreur de compilation _the type of what `call` yields is not known
 +       here_ : écrivez `call[Text]()`, ou `call[Unit]()` pour un appel effectué pour son seul effet.
 
-!   entry .unitDecodable   a `Unit` read from anything: the result of a call made for its effect
-!   entry .foreignEncodable   a `Foreign` crosses as the JavaScript value it holds
-!   entry .foreignDecodable   a `Foreign` read as the JavaScript value itself
-!   entry .optionalEncodable   an `Optional` crosses as its value, or as `null` where it is `Unset`
-!   entry .optionalDecodable   an `Optional` read from a value which may be `null` or `undefined`
-!   entry .listDecodable   a `List` read from a JavaScript array, element by element
-!       For any element type which is `Decodable in Js` itself, so a foreign array can be the
-!       type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
-!   entry .sequenceDecodable   a `Sequence` read from a JavaScript array, element by element
-!   entry .urlEncodable   an address crosses as its text
-!   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
-@ 0 11 0 1328d17e00eab92400d41c425c1255db
+@ 0 11 0 0dc787af1ece4a681e205e85f274458a
 +   entry .unitDecodable   un `Unit` lu depuis n'importe quoi : le résultat d'un appel effectué pour son effet
 +   entry .foreignEncodable   un `Foreign` franchit la frontière sous forme de la valeur JavaScript qu'il retient
 +   entry .foreignDecodable   un `Foreign` lu comme la valeur JavaScript elle-même
@@ -110,7 +99,56 @@ jiku 2 language
 +         publics, les primitives de Java et `String` étant lues sous leurs noms Kotlin ; Java ne
 +         déclare aucune nullabilité, si bien que tout type référence se lit comme défini.
 
-@ 0 49 0 17e8916090365c4306e99b46dfd6123a
+!         Beside the neutral prototypes, the dialect keeps a side-table of each member's JVM
+!         identity (`JvmMember`) for the materializers `Kotlin.Invoke` and `Kotlin.Facade` to emit
+!         direct calls from; those lookups are internal to the library.
+!     refer xenophile.Kotlin
+!     refer xenophile.Facade
+!     entry .parse   always empty: this dialect never parses a text resource
+!         The `Dialect` contract requires it; a Kotlin definition lives in classfiles, so `parse`
+!         returns an empty `Map` and `#resolve` does the work.
+!     entry .resolves   `true`: the dialect answers `resolve` on demand, per type name
+!     entry .resolve   the members of a Kotlin or Java class by its fully-qualified name, or `Unset` if none is loadable
+!         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` is a `Map` from member name to
+!         `Prototype` (the first declaration wins where a name is overloaded), or `Unset` when no
+!         class of that name is on the compile classpath.
+!     entry .JvmMember   a member's JVM-level identity: owner, name, descriptor, kind and defaults
+!       detail
+!           The side-table entry the materializers emit from. It records the declaring class
+!           (`#owner`, which for a multi-file facade is the part class), the JVM `#jvmName` and
+!           `#descriptor`, whether the member is `#static`, a `#property`, reached directly as a
+!           `#field`, its `#arity`, which parameters declare `#defaults`, the parameter names
+!           (`#parameters`, for named arguments) and whether it is `#vararg`. A value class's
+!           members carry mangled names containing `-`, which is how the facade recognizes and
+!           rejects them.
+!       entry #owner   the declaring class's name
+!       entry #jvmName   the member's name in the classfile
+!       entry #descriptor   the member's JVM descriptor, `(Ljava/lang/String;)Z`
+!       entry #static   whether the member is static (a top-level or `@JvmStatic` function)
+!       entry #property   whether the member is a property rather than a function
+!       entry #field   whether the property is read directly as a field (`const`, `@JvmField`)
+!       entry #arity   the number of declared parameters
+!       entry #defaults   for each parameter, whether it declares a default value
+!       entry #parameters   the declared parameter names, in order
+!       entry #vararg   whether the last parameter is a `vararg`
+!
+!   entry .Invoke   the materializer which turns a Kotlin `Foreign` navigation into a direct JVM call
+!     detail
+!         The terminal `Materializer` for the `Kotlin` ecosystem, named by `Kotlin`'s `Emission`:
+!         `invoke` (or `call[T]()`) on a fully-applied `Foreign … from Kotlin` navigation resolves
+!         the JVM owner, method and descriptor through `Kotlin.Dialect`, selects the overload whose
+!         descriptor the arguments' Scala types satisfy (primitives must match exactly, so `Int`
+!         arguments pick `(III)I` over `(JJJ)J`), and emits the static call with no runtime
+!         reflection. It materializes calls to top-level (static) functions; an instance member, or
+!         an overloaded name, is a compile error — _xenophile: kotlin.text.StringsKt.trim is an
+!         instance member, which is not yet supported_ — and the eager `Facade` is the path for
+!         those. A multi-file facade's part classes are package-private in kotlin-stdlib, so a
+!         call resolved to one may be inaccessible even though the JVM would reach it through the
+!         public facade.
+!     refer xenophile.Kotlin
+!     refer xenophile.Facade
+!     entry .materialize   emits a static JVM call for a navigation, cast to the requested result type
+@ 0 49 0 1022e3a82b7ee72f1b60d35d212e974c
 +           À côté des prototypes neutres, le dialecte tient une table annexe de l'identité JVM de
 +           chaque membre (`JvmMember`) à partir de laquelle les materializers `Kotlin.Invoke` et
 +           `Kotlin.Facade` émettent des appels directs ; ces recherches sont internes à la

@@ -62,7 +62,12 @@ jiku 2 language
 + mutable puede compartirse entre hilos en una celda que lo presta bajo un bloqueo. La secuencia
 + indexada es la última de las colecciones de la plataforma que por debajo es una estándar.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+! Inside the libraries the standard collections are still common as working storage. About two
+! hundred source files import a Scala collection directly, about a hundred and fifty use a
+! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
+! forty a concurrent one. Loops that count an integer index are still common in the lowest
+! layers, where speed matters most.
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + Dentro de las bibliotecas, las colecciones estándar siguen siendo habituales como almacenamiento
 + de trabajo. Unos doscientos ficheros fuente importan directamente una colección de Scala, unos
 + ciento cincuenta usan un búfer ampliable de las bibliotecas de Scala o de Java, unos cincuenta

@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 3 0 0 0b11e91e5fd1dfc2190e626c461f5436
++     import surveillance.{NewFile, Modify, Delete}
+
+@ 0 1 0 1f62ae87ca96743f0be396f46b7753c1
++     supervised tasks and turbulence's `Relay`. All but the event-case aliases is exported to the `soundness`
+
+@ 4 0 0 1430c2699a407ec101bd69d48763a9b9
++         import surveillance.{NewFile, NewDirectory, Modify, Delete}
+
+@ 4 0 0 1e2e5052093b9daf162ef52fdf36ad4b
++         import surveillance.{NewFile, Modify}

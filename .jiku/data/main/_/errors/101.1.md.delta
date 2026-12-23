@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 2 0 0 002ef69e8c50a9e0009f2b4c9338aa42
++ ### `↯/s.101.1.4` — `Unsupported`
++
++ The platform has no socket of the kind requested.
++
++ **Example.** `↯/s.101.1.4 the socket could not be bound because the kind of socket is not supported on this platform`
++
++ **Resolution.** Use a kind of socket the platform provides.
++

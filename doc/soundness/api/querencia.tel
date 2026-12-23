@@ -35,7 +35,7 @@ detail
     `Browser` companion, which is in implicit scope wherever a type mentions `Browser`, so
     nothing need be imported to navigate the DOM or to use a handler.
 
-    The library has a single source set, `querencia.core`, for the JVM and Scala.js (not
+    The core source set, `querencia.core`, is for the JVM and Scala.js (not
     Scala Native, since the HTML libraries it builds on load classpath resources at runtime).
     Everything is exported to the `soundness` umbrella, where `document`, `window`, `worker`
     and `promise` are exported as top-level names.

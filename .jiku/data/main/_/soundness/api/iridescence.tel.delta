@@ -1,0 +1,40 @@
+jiku 2 release
+
+@ 0 1 0 00f4104eea963069089ec054b7b6b296
++     Native lacks; the named roles are ordinary methods). All but the `palettes` traits is exported to the
+
+@ 0 1 0 008ede7ad352f8b9188b512c1033ca66
++         label A color in sRGB
+
+@ 0 2 0 1ad09e04ef7790951c4b5f44843778b5
++       Needs a `Form is Perceptual in Model` instance, which the companions supply for the
++       pairs listed under `Color`, and for `Xyz` or `Cielab` as source or target (other than
+
+@ 0 1 0 19ee7d09db08dd6b0f30b2fe11a164fd
++       rgb"#e0b0ff".color                          // the same color, as an Srgb
+
+@ 0 1 0 0f7716bcb924fb3d17e4ef8efafda384
++       tomato.rotate(180.deg).to[Srgb]          // the complementary color
+
+@ 0 1 0 01051f4195324ab312d7585bedac7b7d
++       tomato.desaturate.to[Srgb]               // the same lightness, no color
+
+@ 0 2 0 10ca49fe8e2a5cc014c0177842c7c4c1
++       `themes.solarizedTheme` completes it from the `Brightness` in scope, with `base3` on
++       `base03` for the dark variant and the reverse for the light one.
+
+@ 0 1 0 1adbabce1fe4d98b0d0272d191ca71e5
++       — and its type is `Theme`, so the sixteen named colors are not reachable through it.
+
+@ 0 1 0 1d0382410672d3e70e425068bb376459
++       object Report extends Palette with iridescence.palettes.Reporting:
+
+@ 0 2 0 1e2c565ab4756c671bb22fed01db31e6
++       Report.subdue(Report.error)        // the error color, half faded into the background
++       Report.accent(Report.success, 0.2) // the success color, a fifth of the way to the foreground
+
+@ 0 1 0 0018462339da27f507f19db3612e8a69
++     rgb"#abcdef".packed    // the same color as a Pixel[Rgb]
+
+@ 0 1 0 1d7824e317f492b10bb725237484e476
++     pixel.chroma                           // rescaled to 24-bit color, rounding

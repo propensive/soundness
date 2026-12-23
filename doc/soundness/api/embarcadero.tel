@@ -19,7 +19,7 @@ detail
     single-entry `Oci.Index`; `Oci.Image#archive` renders the whole thing as an OCI image-layout tar
     (an "oci-archive") which `docker load`, `ctr images import`, `podman load` or `skopeo` will
     accept. `Oci.Image.wasm` builds the same layout as a Wasm OCI Artifact, whose one layer is an
-    `application/wasm` component and whose config is a `Oci.WasmConfig` naming the WASI
+    `application/wasm` component and whose config is an `Oci.WasmConfig` naming the WASI
     generation and the Component Model interfaces the component imports and exports. An
     existing archive is read by opening it, `data.open[Oci.Image]()` or `path.open[Oci.Image]()`,
     which gives an `Oci.Image.Handle` for the scope of a block: its `index`, `manifest`, `config`
@@ -825,7 +825,7 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
         `Rejected(status, detail)` (1), when the daemon answered with a gRPC status which is
         not `Ok`, as for a container it does not have; `Transport(cause)` (2), an
         `Http2.Error.Reason`, when the HTTP/2 connection failed; `Interrupted(cause)` (3), an
-        `Async.Error.Reason`, when the call was cancelled or timed out; `Malformed(cause)`
+        `Async.Error.Reason`, when the call was canceled or timed out; `Malformed(cause)`
         (4), a `Protobuf.Error.Reason`, when a message could not be decoded; and
         `Unreachable(cause)` (5), a `Socket.Error.Reason`, when the daemon's socket could not
         be connected.
@@ -877,9 +877,9 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
   entry .Timestamp   the protobuf `google.protobuf.Timestamp`: seconds and nanoseconds since the Unix epoch
     detail
         The timestamp containerd's records carry (`Container#createdAt`, `Workload#exitedAt`,
-        …): whole `#seconds` and a `#nanos` fraction. It is **not** exported to the
-        `soundness` umbrella, since aviation's `Timestamp` keeps that name: write
-        `embarcadero.Timestamp`. It converts to and from any instant type through
+        …): whole `#seconds` and a `#nanos` fraction. It is nested in `Containerd`, since
+        aviation's `Timestamp` keeps that name in the `soundness` umbrella: write
+        `Containerd.Timestamp`. It converts to and from any instant type through
         anticipation's generic time abstraction, so an aviation `Instant` works with no
         dependency between the two libraries, at millisecond precision: the generic
         representation is epoch milliseconds, so protobuf's sub-millisecond nanoseconds are
@@ -891,7 +891,7 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
         import chronometries.unixChronometry
 
         val moment: Instant = Instant(1_700_000_001_000L)
-        val stamp: embarcadero.Timestamp = embarcadero.Timestamp.of(moment)
+        val stamp: Containerd.Timestamp = Containerd.Timestamp.of(moment)
         stamp.seconds                        // 1700000001L
         stamp.instant[Instant over Unix]     // moment
         ```
@@ -976,8 +976,8 @@ entry .Containerd   a connected containerd client: one gRPC call per method, bou
     detail
         The `Container.Runtime` message: `#name` is the plugin (`io.containerd.runc.v2` for a
         filesystem image, `io.containerd.wasmtime.v1` for a Wasm artifact under a wasmtime
-        shim) and `#options` an `AnyMessage` of its options. The name is exported to the
-        `soundness` umbrella as `Runtime`, so no other library may export one.
+        shim) and `#options` an `AnyMessage` of its options. It is nested in
+        `Containerd`, and is not a name of its own in the `soundness` umbrella.
     entry #name   the runtime plugin's name
     entry #options   the plugin's options, as an opaque `AnyMessage`
 

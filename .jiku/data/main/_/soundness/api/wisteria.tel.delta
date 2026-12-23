@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 09ff41d7b8df884f0be97883b9aab2d9
++       type and lets `inline if choice[derivation]` reject a shape at compiletime with
+
+@ 0 1 0 152a7258612865820c94fd60f0e72e51
++         `transparent inline`, so `inline if choice[derivation]` is resolved at compiletime
+
+@ 0 1 0 09b3dd7bcd6c41e10d7add7dad609202
++         sum's name and its variant labels at compiletime.

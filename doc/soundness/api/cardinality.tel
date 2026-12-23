@@ -136,7 +136,7 @@ entry .NumericRange   the home of the bounded-number type `~` and its operations
     entry .RangeParser   the `FromDigits.Decimal` class behind bounded-number literals
       detail
           The class of the `.cardinality` given; its own `fromDigits` converts without
-          checking, and the given overrides it with the compile-time check.
+          checking, and the given overrides it with the compiletime check.
       entry #fromDigits   parses digits as a bounded number
     entry .cardinality   checks a numeric literal against its bounded type as the code compiles
         The `FromDigits` given which makes `val x: 0.0 ~ 1.0 = 0.2` typecheck; it needs

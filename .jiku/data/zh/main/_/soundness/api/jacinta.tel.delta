@@ -3,7 +3,21 @@ jiku 2 language
 @ 0 7 0 084abd69a0e99f850c31206832f463d7
 +     除转换之外，这个库还提供：`JsonPointer`（RFC 6901 路径，用 `jp"…"` 书写）；当 `parsing.trackPositions` 在作用域内时，每个值的源码位置（`locate` 和 `locateKey`）；由 `dynamicAccess.dynamicJson` 或 `dynamically[Json]` 块许可的动态字段访问（`json.name`）；作用于文档的透镜和光学器件（`json.lens(_.a.b = …)`，以及 `optics` 包中的 `Each` 和 `Filter`）；决定超出 `Long` 或 `Double` 长度的数字如何处理的 `Json.NumberMode`；以及 `Json.Provider`，它在代码编译时读取 JSON Schema 文档，并从匹配的 JSON 产生有类型的记录。
 
-@ 0 14 0 18ae128b9efe969b15649a859c2527bd
+!     - `jacinta.core` — `Json` and everything above; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
+!       the `j"…"` and `jp"…"` interpolators, and the choice packages `formatting`,
+!       `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` and `conversions`.
+!       Compiles for the JVM, Scala.js and Scala Native.
+!     - `jacinta.schema` — `JsonSchema`, a JSON Schema document derived from a Scala type or read
+!       from JSON, `verify`, which checks a `Json` against the schema of a type and returns it
+!       typed so that its fields navigate with compile-time checking, and the `@memo` annotation.
+!     - `jacinta.http` — JVM only: the `postables`, `servables` and `construables` packages, which
+!       send a `Json` as an `application/json` request body, serve one as a response, and read an
+!       API's JSON body as a `Json`.
+!     - `jacinta.time` — the `encodables`, `decodables` and `parsables` packages, which carry
+!       aviation's `Instant` and `Duration` as whole numbers of milliseconds.
+!     - `jacinta.staged` — `InlinableStager`, the compile-time machinery which lets a user-written
+!       `Inlinable` be evaluated as a generated parser is spliced; nothing in it is called by hand.
+@ 0 16 0 0460dede459c78b11156ac82c2fb2ca1
 +     - `jacinta.core`：`Json` 及上述一切；`JsonPointer`、`Json.NumberMode`、`Inlinable`、`j"…"` 和 `jp"…"` 插值器，以及选择包 `formatting`、`numberModes`、`optionalityOptions`、`discriminables`、`dynamicAccess` 和 `conversions`。可编译到 JVM、Scala.js 和 Scala Native。
 +     - `jacinta.schema`：`JsonSchema`，即从 Scala 类型派生或从 JSON 读取的 JSON Schema 文档；`verify`，它根据某个类型的 schema 检查一个 `Json`，并返回有类型的结果，使其字段的导航经过编译时检查；以及 `@memo` 注解。
 +     - `jacinta.http`：仅限 JVM，包括 `postables`、`servables` 和 `construables` 包，它们把 `Json` 作为 `application/json` 请求体发送、作为响应提供，以及把 API 的 JSON 主体读取为 `Json`。
@@ -122,6 +136,10 @@ jiku 2 language
 
 @ 35 1 0 0ed6811fa57ce48b1173dcf5183bfc25
 +     entry .default   未导入任何模式时作用域内的模式：`Full`
+
+! entry .Json1   the mixin holding the direct-path givens of `Json`'s companion
+@ 0 1 0 166d4d95404be3d113b5d559d46516c4
++ entry .Json1   持有 `Json` 伴生对象中直接路径 given 的混入
 
 @ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5
 + entry .Bcd   hypotenuse 的二进制编码十进制数，在此导出：长 JSON 数字的精确形式

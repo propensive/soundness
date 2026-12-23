@@ -51,10 +51,11 @@ detail
     an entry smaller. Every failure is a `Zip.Error` whose `Zip.Error.Reason` says what was
     wrong.
 
-    The library has one source set, `zeppelin.core`, which compiles wherever galilei's
+    The archive types are in one source set, `zeppelin.core`, which compiles wherever galilei's
     `FilesystemBackend` does, since every file is read through the backend in scope. Archives
     open read-only for now: a `Write` mode is refused. Everything is exported to the `soundness`
-    umbrella.
+    umbrella. A second source set, `zeppelin.media`, holds the `detectables` choice package,
+    whose givens `zipDetectable` and `zipIndexDetectable` recognize an archive by its bytes.
 
 refer zeppelin.Zipfile
 refer zeppelin.Zip
@@ -101,6 +102,8 @@ entry .Zip   the ZIP form and plane: entries, compression, errors and the scoped
       reinterpreted as one within an archive.
   entry .compliant2   says that a macOS path segment is a valid ZIP entry segment
       The `MacOs is Compliant on Zip` given, as `.compliant` is for Linux.
+  entry .compliant3   says that a path segment of the host's filesystem is a valid ZIP entry segment
+      The `Local is Compliant on Zip` given, as `.compliant` is for Linux.
   entry .nominative   the given which holds ZIP path segments to `.Rules`
   entry .submissible   accepts the root `%` of any path moved onto the ZIP plane with `path.on[Zip]`
       A path's root is checked when the path is moved to another plane; an archive's root is
@@ -535,6 +538,13 @@ entry .Jar   the form for Java archives: `path.open[Jar]()` gives a ZIP handle w
       `Tactic[Io.Error]`. In the companion of `Jar`, so it needs no import.
   entry .dataOpenable   opens an in-memory JAR as `Jar`: `data.open[Jar]()`
       Needs a `Tactic[Zip.Error]`. In the companion of `Jar`, so it needs no import.
+
+entry .detectables   recognizes content as `application/zip`, for the `zeppelin.media` source set
+  detail
+      A ZIP archive is identified by the index at its end, which a stream cannot reach, so there
+      is a given for each kind of access. Imported by name: `import detectables.zipDetectable`.
+  entry .zipDetectable   `"application/zip" is Detectable`, plausibly: a stream which opens with a local entry's signature
+  entry .zipIndexDetectable   `"application/zip" is Detectable`, likely: content with random access which has the index at its end
 
 entry .zipfile   the archive handle in scope, inside a `path.open[Zip]()` or `open[Jar]` block
     Names the contextual `Zip.Handle`, as galilei's `file` names an open file. It is

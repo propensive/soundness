@@ -29,7 +29,7 @@ with Proscala stays usable from a project compiled with mainline Scala.
 
 ## Where it stands
 
-Separation checking is the default for every component, and a dozen opt out, each with a stated
+Every library is separation-checked, and about thirty tests and benchmarks opt out, each with a stated
 reason. Every escape in the libraries carries a tag naming its cause, and the build refuses a
 new one in any file. Error handlers are shared capabilities, which removed the largest single
 cause of escapes, and no test suite needs one to drive its harness. Flare counts every unsafe

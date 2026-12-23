@@ -1,0 +1,40 @@
+jiku 2 release
+
+@ 0 1 0 0d12a98f5ffe9a2a1a02f5c87ca92691
++ The syntax is Scala's own. In a macro:
+
+@ 0 1 0 1e54096a8f062286082541c755843a0b
++ Without its imports and givens, the `Jvm` rig is the whole of it:
+
+@ 0 2 0 110c12c0b9a994941c156e8d6931c654
++ ```scala fuel
++ parse
++ ##
++ object Jvm extends Rig(using Classloader[Jvm.type]):
+
+@ 0 1 0 064ababe6a63dda410fe6ab94b2902cf
++   def stage(out: Path on Local)(using Tactic[Rig.Error]): LocalClasspath = classpath(out)
+
+@ 0 1 0 0be53963959ef25515a0211055ac4b77
++   protected def invoke[output](stage: Stage[output, Form, Target])(using Tactic[Rig.Error])
++   :   output =
++
+
+@ 0 2 0 0da0e908c2da62dc1f79644bfcadd5cb
++       mitigate:
++         case error: Exec.Error =>
++           Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
++
++         case error: Io.Error =>
++           Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
++
++         case error: Truncation.Error =>
++           Rig.Error(Rig.Error.Reason.Invocation, error.message)(using error.diagnostics)
++
++       . protect:
++           temporaryDirectory[Path on Local].open[Scratch.File](Read & Write): file ?=>
++             file.write(Chain(input.in[Data]))
++             val classpath = stage.target()
++             val path = file.path
++             sh"java -classpath $classpath superlunary.Executor ${Executor.InputFile} $path"
++             . exec[Text]()

@@ -100,7 +100,16 @@ jiku 2 language
 +   entry #Closure   bentuk term yang membuat nilai fungsi dari sebuah metode
 +   entry #Lambda   bentuk sebuah literal fungsi: `Term.Lambda(parameters, body)`
 
-@ 0 9 0 1d39d771078ab8080f42d24276647098
+! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
+!   detail
+!       `Term(value)` asks for it. There are instances for the primitive types, `String` and
+!       `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
+!       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
+!       each of whose elements must be `Quotable`. A collection is written out as its own literal,
+!       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
+!       elements or keys in scope where the macro is expanded. The standard library's `List` and
+!       `Seq` have instances too, for a macro whose generated code still works in them.
+@ 0 8 0 0d330db72715d29c0a3ba0067c286310
 + entry .Quotable   tipe yang nilai-nilainya dapat dituliskan sebuah makro sebagai term: `value is Quotable`
 +   detail
 +       `Term(value)` memintanya. Ada instans untuk tipe-tipe primitif, `String` dan `Text`,

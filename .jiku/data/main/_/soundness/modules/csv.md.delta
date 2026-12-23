@@ -1,7 +1,4 @@
 jiku 2 release
 
-% 0 1 0 1e3372964c6540050e1189d0fb20f6a6
-
-% 0 1 0 0726c8518459dc581371d5e77a730f03
-
-% 0 1 0 0af98877738445aa1ed9c3dacbf3e32d
+@ 0 1 0 0e522d880c37f3b2164c0d06365f3774
++ The modes are alternatives, so import one at a time. Reading a `List[Person] in Dsv` is direct in

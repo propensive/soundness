@@ -54,7 +54,30 @@ jiku 2 language
 +   entry .slice   os elementos entre dois índices `Int`: uma primitiva para `excerpt`
 +   entry .iterator   um iterador da stdlib sobre a lista: uma primitiva para `Traversable`
 
-@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
+!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
+!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
+!   entry .from   a sequence copied from any `IterableOnce`
+!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
+!       conversion for `.to(Sequence)`.
+!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
+!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
+!       The greppable bridge to a stdlib or Java API.
+@ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
++   entry .apply   `Sequence(a, b, c)`: uma sequência dos seus argumentos, com a marca `Populated` até doze
++   entry .empty   a sequência vazia, tipada: `Sequence.empty[Int]`
++   entry .from   uma sequência copiada de qualquer `IterableOnce`
++       O caminho de volta da stdlib, e o único: `Sequence` não tem conversão `factory` para
++       `.to(Sequence)`.
++   entry .unapplySeq   `case Sequence(a, b)`: suporte a padrões
++   entry .stdlib   o `scala.collection.immutable.Vector` subjacente, sem cópia
++       A ponte, fácil de encontrar com grep, para uma API da stdlib ou do Java.
+
+!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
+!   entry .empty   the empty set, typed: `Set.empty[Int]`
+!   entry .from   a set built from any `IterableOnce`, duplicates discarded
+!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: um conjunto dos seus argumentos, com duplicatas descartadas
 +   entry .empty   o conjunto vazio, tipado: `Set.empty[Int]`
 +   entry .from   um conjunto construído a partir de qualquer `IterableOnce`, com duplicatas descartadas

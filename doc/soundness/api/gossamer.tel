@@ -141,7 +141,7 @@ entry .txt   the `txt"…"` interpolator: a `Text` with wrapped source lines fol
 
 entry .a   the `a"…"` interpolator: an `Ascii` byte string, checked to be ASCII as the code compiles
     `a"hello"` is an `Ascii`, a frozen array of bytes holding the literal's characters, one byte
-    each. A character outside ASCII is a compile error (number 824, _`é` is not a valid ASCII
+    each. A character outside ASCII is a compile error (`↯/s.42.2`, _`é` is not a valid ASCII
     character_) reported at that character's own position in the source, not at the start of
     the literal. Substitutions are themselves `Ascii` values, concatenated in.
 
@@ -528,7 +528,7 @@ entry .slices   a textual value divided into pieces of a fixed size
     empty piece.
 
 entry .punch   splits a textual value at an ordinal, dropping the element there
-    `t"key=value".punch(Quart)` is `(t"key", t"value")`: everything before the ordinal, and
+    `t"key=value".punch(Quat)` is `(t"key", t"value")`: everything before the ordinal, and
     everything after it, with the element at the ordinal itself removed. Compare `snip`,
     which splits between elements and keeps them all.
 
@@ -744,8 +744,8 @@ entry .proximity   the distance between two `Text`s under the `Proximity` measur
 
 entry .fuzzy   matches a `Text` against literal cases by proximity rather than equality
     `text.fuzzy() { case t"hello" => … }` evaluates the case whose literal is nearest the
-    text under the `Proximity by Double` measure in scope — `proximities.normalized
-    LevenshteinProximity` or `jaroWinklerProximity` — with ties going to the earlier case. A
+    text under the `Proximity by Double` measure in scope, which must be a distance such as
+    `proximities.normalizedLevenshteinProximity`, with ties going to the earlier case. A
     `threshold` bounds the distance a case may be chosen at; a text further than it from
     every literal falls to the wildcard case, which must be last and may bind the text, and
     throws `MatchError` if there is none. Every non-wildcard case must be a `"…"` or `t"…"`
@@ -883,6 +883,7 @@ entry .Collation   a total ordering of `Text`: what sorting and comparing text r
 
       ```scala
       import soundness.*
+      import soundness.collationComparable
       import collations.unicodeCollation
       import sortingAlgorithms.timsort
 
@@ -924,12 +925,14 @@ entry .collations   the sort orders for text, each a `Collation` given to import
       alternative Unicode
         code
             locally:
+              import soundness.collationComparable
               import collations.unicodeCollation
               import sortingAlgorithms.timsort
               List(t"B", t"a", t"café", t"cafe").sort   // List(t"a", t"B", t"cafe", t"café")
       alternative Codepoint
         code
             locally:
+              import soundness.collationComparable
               import collations.codepointCollation
               import sortingAlgorithms.timsort
               List(t"B", t"a", t"café", t"cafe").sort   // List(t"B", t"a", t"cafe", t"café")
@@ -1245,7 +1248,7 @@ entry .Lexicon   a BK-tree over a vocabulary: finds every term within a given di
       lexicon.search(t"booq", 1)   // Set(t"book", t"boot"): within one edit
       ```
 
-      A lexicon may map each term to a value (`Lexicon(Map(t"colour" -> Colour.Blue))`),
+      A lexicon may map each term to a value (`Lexicon(Map(t"colour" -> Color.Blue))`),
       in which case a search returns the values. It is mutable: `#update` adds a term,
       `lexicon(t"term") = value`, and the structure is not safe to share between threads
       while being built.

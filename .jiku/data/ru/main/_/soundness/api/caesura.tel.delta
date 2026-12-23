@@ -20,7 +20,29 @@ jiku 2 language
 
 % 0 1 0 15d95f305756d2db055618a7d945de9b
 
-@ 0 22 0 1aafbc3d47bf649a1a49c97f438be3a6
+!   entry .encoder   writes any type which is `Encodable in Text` as a one-cell row
+!   entry .int   decodes the first cell of a row as an `Int`, raising `Dsv.Error` and continuing if it cannot
+!       As every primitive cell decoder: a missing cell raises `Dsv.Error.Reason.Absent` and an
+!       unparseable one `Dsv.Error.Reason.Unparseable(cell, t"Int")`, each through `raise`, so
+!       that an accruing strategy collects the error and decoding goes on with `0`. Needs a
+!       `Dsv.Format` and a `Tactic[Dsv.Error]`.
+!   entry .long   decodes the first cell of a row as a `Long`, raising `Dsv.Error` and continuing if it cannot
+!   entry .double   decodes the first cell of a row as a `Double`, raising `Dsv.Error` and continuing if it cannot
+!   entry .float   decodes the first cell of a row as a `Float`, raising `Dsv.Error` and continuing if it cannot
+!   entry .boolean   decodes the first cell of a row as a `Boolean`: only `true` and `false` are accepted
+!       Any other text, including `TRUE` or `1`, raises `Dsv.Error.Reason.Unparseable` and
+!       decoding continues with `false`.
+!   entry .text   decodes the first cell of a row as `Text`; raises `Dsv.Error` only if the cell is missing
+!   entry .string   decodes the first cell of a row as a `String`; raises `Dsv.Error` only if the cell is missing
+!   entry .decodableDerivation   derives a row decoder for any product type, taking its fields' cells in turn
+!       Each field takes as many cells as its span (`Spannable`): one for a field which is
+!       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
+!       a header-bearing format, each field is instead found by the column of its own name,
+!       exactly as the field is spelt, and a field whose column is absent receives an empty
+!       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
+!       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
+!       decoded cleanly.
+@ 0 22 0 12136398f2229e6607d62f0c2a494f3b
 +   entry .encoder   записывает любой тип, являющийся `Encodable in Text`, как строку из одной ячейки
 +   entry .int   декодирует первую ячейку строки как `Int`, порождая `Dsv.Error` и продолжая, если это невозможно
 +       Как и любой примитивный декодер ячеек: отсутствующая ячейка порождает
@@ -66,7 +88,23 @@ jiku 2 language
 +         (`#row` и `#column` равны `Prim`, `#offset` равен `0`), а в фокусе `Sheet.Cell`, который
 +         записывает вместе с ней накапливающая стратегия.
 
-@ 0 16 0 186e6081f1fe9f8f087105129b83330d
+!           `MisplacedQuote` (subcode 1) is a parse failure: a quote character found after the
+!           start of an unquoted cell. `Absent` (2) is a decode failure for a cell the row does
+!           not have. `Unparseable(value, expected)` (3) is a decode failure for a cell whose
+!           text, `value`, could not be read as the type named by `expected`.
+!       entry #number   the reason's subcode, which follows the error number 364
+!     entry .apply   makes a decode-phase error from a format and a reason, with no position
+!         The position is filled with placeholders (`Prim`, `Prim`, `0`), since a decoder's
+!         position is carried by the `Sheet.Cell` it is focused on.
+!     entry #format   the `Dsv.Format` the data was read under
+!     entry #reason   the `Dsv.Error.Reason` for the failure
+!     entry #row   the 1-based row of a parse failure; `Prim` for a decode failure
+!     entry #column   the 1-based column of a parse failure; `Prim` for a decode failure
+!     entry #offset   the character (UTF-16 code-unit) offset of a parse failure into the decoded text; `0` for a decode failure
+!         A byte offset is not available: the parser reads text which has already been decoded
+!         from bytes.
+!   entry .Format   the conventions of a delimited format: header row, delimiter, quote and escape characters
+@ 0 16 0 1dd8d8aae6589c4a0d85aaa8d3d0c9e5
 +           `MisplacedQuote` (подкод 1) — ошибка разбора: символ кавычки, найденный после начала
 +           ячейки без кавычек. `Absent` (2) — ошибка декодирования ячейки, которой в строке нет.
 +           `Unparseable(value, expected)` (3) — ошибка декодирования ячейки, текст которой,

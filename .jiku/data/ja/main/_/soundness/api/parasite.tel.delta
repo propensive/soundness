@@ -44,7 +44,13 @@ jiku 2 language
 +       `deliver[error]()` と `deliver[error](duration)` は、ワーカーを待ってから、その結果を返すか、本体が発生させたエラー（`error` として再構成される。これは本体の `AsyncTactic` を通して発生させたものについては健全である）でスコープ内の `Tactic[error | Async.Error]` を通して中断するか、`Async.Error(Cancelled)` や `Async.Error(Timeout)` を発生させるか、本当に検査されないスロー可能オブジェクトを再び投げる。
 +       `Task#await` は、タスク自身の `Error` 型を使ったこれである。
 
-@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
+!       Every way a strand can *suspend* is routed through its supervisor, so a supervisor is the
+!       whole platform seam: a backend for a different execution model — an event loop over
+!       WASI waitable sets, say — is a `Supervisor` implementation selected by a `Threading`
+!       given, and nothing else in parasite touches the platform. The implementations provided
+!       are `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
+!       and `Supervisor.Javascript`, each the value a `threads` given hands out.
+@ 0 6 0 0fb7ba2dccc76e37005b6c8aeefd7ddb
 +       ストランドが*中断*しうるあらゆる方法はそのスーパーバイザーを通るので、スーパーバイザーはプラットフォームの継ぎ目のすべてである。別の実行モデル（たとえば WASI の待機可能集合の上のイベントループ）のためのバックエンドは、`Threading` の given で選ばれる `Supervisor` の実装であり、parasite の他の部分はプラットフォームに触れない。
 +       提供される実装は `Supervisor.Platform`、`Supervisor.Virtual`、`Supervisor.Adaptive`、`Supervisor.Pooled`、`Supervisor.Javascript` で、それぞれが `threads` の given が渡す値である。
 
@@ -65,22 +71,22 @@ jiku 2 language
 +       名前は `platform` である。`threads.platformThreads` で選ばれ、`supervisors.globalSupervisor` と `unsupervised.orphanMonitor` の背後にあるスーパーバイザーである。
 +       Scala Native では、`Supervisor.Virtual` と `Supervisor.Adaptive` もこれを通してフォークする。
 
-@ 8 7 0 19757ebb2009eeea1a871656693eb859
+@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   タスクごとにスレッドを開始する代わりに、アイドル状態のキャリアスレッドにタスクを渡すスーパーバイザー
 +     detail
 +         `fork` は、待機中のアイドル状態のキャリアがあればそれにタスクを渡し、なければ新しいキャリアを開始する。タスクを終えたキャリアは、次のタスクのためにアイドルリストの上で自身をパークする。
 +         引き渡しのコストは数百ナノ秒であり、スレッドの開始と合流には数マイクロ秒かかるので、細かいファンアウト（要素ごとに一つのタスク、ループの中での生成と合流）はスレッドの作成に支配されなくなる。
 
-@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
 +         プールは飢餓に陥らない。`park` やその他の方法（JDK の I/O、`Thread.sleep`、`synchronized` ブロック）でブロックするタスクはそのキャリアを保持し、次の `fork` は別のキャリアを開始するので、最悪の場合でもちょうどタスクごとに一つのスレッドとなり、固定のサイズも、タスクが待つキューも、補償のロジックもない。
 +         `idleLimit`（デフォルトは 256）を超えるアイドル状態のキャリアは引退するので、バーストの後のプールのメモリには上限がある。
 
-@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
 +         キャンセルはハンドシェイクである。各タスクのエントリーは小さな状態機械を実行するので、タスクに向けた割り込みは、タスクがマウントされている間に届けられるか、そのマウントまで延期され、同じキャリアで次に実行されるタスクに漏れることはない。
 +         コストは、タスクが自分自身のスレッドを持たないこと（スレッドローカルはキャリアが実行するタスクをまたいで残り、スレッドダンプには、`Monitor#stack` がタスクを示すところでキャリアが表示される）と、あるタスクで設定されたスレッドのコンテキストクラスローダーが次のタスクに見えることがあることである。したがって、クラスやリソースをロードするコードは、スレッドのものではなく既知のクラスローダーから始めるべきである。
 +         タスクの `Thread.currentThread` は、その実行中は安定している。
 
-@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         サブクラスは `spawn`（キャリアスレッドの開始方法）を与え、`idleLimit` をオーバーライドできる。
 +         `Supervisor.Pooled` は各プラットフォームのためのインスタンスである。
 +     refer parasite.PlatformSupervisors#Pooled
@@ -93,7 +99,7 @@ jiku 2 language
 +     entry #strand   呼び出し側がキャリアならそのキャリアのストランド、そうでなければ現在のスレッドのストランド
 +     entry #park   少しの間スピンしてから呼び出し側のキャリアをパークする。先のアンパークが残した許可を尊重する
 
-@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
 +   entry .Javascript   JavaScript のイベントループのための、単一スレッドで即時実行のモデル
 +       フォークされた各タスクは、`fork` の時点で呼び出し側のストランド上で完了まで実行されるので、そのようなタスクが決着させるすべてのプロミスは、誰かが待てるようになる前にすでに完了しており、パークは決して必要ない。
 +       これは、ブロックして再開する基本操作を持たないイベントループのためのモデルだが、どのプラットフォームでも同じように動く。
@@ -170,7 +176,18 @@ jiku 2 language
 +       キャンセルされたか失敗したメンバーは、シーケンスの `await` で発生する。
 +       `Monitor` と `Probate.Shared` が必要である。
 
-@ 0 11 0 126f6430a51718fb1f7969f991c22792
+!   entry .platformThreads   each task on a new platform thread: `Supervisor.Platform`
+!   entry .virtualThreads   each task on a virtual thread: `Supervisor.Virtual`
+!       Needs Java 21 and fails at runtime on an older JVM; forks platform threads on Scala
+!       Native, where there is no Loom.
+!   entry .adaptiveThreads   virtual threads where the JVM has them, platform threads otherwise: `Supervisor.Adaptive`
+!   entry .pooledThreads   tasks on reusable carrier threads: `Supervisor.Pooled`
+!       For fine-grained fan-out, where a thread start per task would dominate; a task has no
+!       thread of its own, so thread-locals persist across the tasks a carrier runs.
+!   entry .javascriptThreads   tasks run eagerly at their fork, on one strand: `Supervisor.Javascript`
+!       The model for Scala.js, with the limits of a single strand: no interleaving, instant
+!       sleeps, and a panic on a wait which no completed task could ever end.
+@ 0 14 0 1db7b97b8600ca510108cc2bdd1b16d5
 +   entry .platformThreads   各タスクを新しいプラットフォームスレッドで実行する：`Supervisor.Platform`
 +   entry .virtualThreads   各タスクを仮想スレッドで実行する：`Supervisor.Virtual`
 +       Java 21 が必要で、それより古い JVM では実行時に失敗する。Loom のない Scala Native ではプラットフォームスレッドをフォークする。

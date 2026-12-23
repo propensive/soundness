@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 13a20948b51910511f02deced01469f3
++     Takes any number of `Obstacle`s — an `Obstacle.Box` for a bar or legend, an `Obstacle.Line`

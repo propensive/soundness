@@ -1,0 +1,31 @@
+jiku 2 release
+
+@ 0 2 0 032981875d7b954a064dfce7bad7a32d
++     name.let(_.upper)              // Optional[Text]: t"HAMLET"
++     name.lay(0)(_.length)          // Int: 6
+
+@ 0 1 0 1a646051fd1ea16912c834c28bd2c5ea
++       name.let(_.upper).or(t"ANONYMOUS")   // t"HAMLET"
+
+@ 0 1 0 0f6c8b3129ce5c551e09ea8836ef71c3
++   entry .check   a compiletime check that a type is an `Optional`
+
+@ 0 1 0 052b27f14d213dc603e37e993d01d258
++     `Optional` is a compile error (`↯/s.20.3`, _the type `T` is not an `Optional`_).
+
+@ 0 2 0 14489a3c1cad4fa305ceca4d1f618fd5
++     name.let(_.upper)                 // Optional[Text]: t"HAMLET"
++     name.let(_.keep(1)).let(initial)  // Optional[Char]: 'H', with no nesting
+
+@ 0 1 0 0a218052f5cc87070f9aebd566abe03e
++     name.lay(0)(_.length)   // 6
+
+@ 0 2 0 00079ec5dea4c6ce135269775dbabffc
++     `optimizable[optional](present)(value)` is `value` when the `Boolean` `present` is true
++     and `Unset` otherwise, and both arguments are inlined. When the result is
+
+@ 0 1 0 0ebdbfe5cc2404e10e34bd34dfbfa44f
++     that `fallback` stands where the `Unset` was and no intermediate `Optional` is
+
+@ 0 1 0 14c5e020376d66d20570efe0e9b12620
++         values.compact.head.or(fallback)

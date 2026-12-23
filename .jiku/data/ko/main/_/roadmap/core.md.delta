@@ -55,7 +55,12 @@ jiku 2 language
 + 사이에 공유할 수 있습니다. 인덱스 시퀀스는 플랫폼의 컬렉션 가운데 아직 그 밑바탕이 표준
 + 컬렉션인 마지막 것입니다.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+! Inside the libraries the standard collections are still common as working storage. About two
+! hundred source files import a Scala collection directly, about a hundred and fifty use a
+! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
+! forty a concurrent one. Loops that count an integer index are still common in the lowest
+! layers, where speed matters most.
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + 라이브러리 내부에서는 표준 컬렉션이 작업용 저장소로 여전히 흔합니다. 약 200개의 소스 파일이
 + Scala 컬렉션을 직접 임포트하고, 약 150개가 Scala나 Java 라이브러리의 늘어나는 버퍼를 쓰며,
 + 50개 정도가 Java 컬렉션을, 40개 가까이가 동시성 컬렉션을 언급합니다. 정수 인덱스를 세는

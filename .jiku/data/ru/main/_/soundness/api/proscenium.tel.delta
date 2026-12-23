@@ -54,7 +54,30 @@ jiku 2 language
 +   entry .slice   элементы между двумя индексами `Int`: примитив для `excerpt`
 +   entry .iterator   итератор stdlib по списку: примитив для `Traversable`
 
-@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
+!   entry .apply   `Sequence(a, b, c)`: a sequence of its arguments, branded `Populated` up to twelve
+!   entry .empty   the empty sequence, typed: `Sequence.empty[Int]`
+!   entry .from   a sequence copied from any `IterableOnce`
+!       The way back from the stdlib, and the only one: `Sequence` has no `factory`
+!       conversion for `.to(Sequence)`.
+!   entry .unapplySeq   `case Sequence(a, b)`: pattern support
+!   entry .stdlib   the underlying `scala.collection.immutable.Vector`, with no copy
+!       The greppable bridge to a stdlib or Java API.
+@ 0 23 0 0bb7fa8b18faa0d71a3648ebcf369086
++   entry .apply   `Sequence(a, b, c)`: последовательность из аргументов, с брендом `Populated` до двенадцати элементов
++   entry .empty   пустая последовательность, типизированная: `Sequence.empty[Int]`
++   entry .from   последовательность, скопированная из любого `IterableOnce`
++       Путь обратно из stdlib, и единственный: у `Sequence` нет преобразования `factory`
++       для `.to(Sequence)`.
++   entry .unapplySeq   `case Sequence(a, b)`: поддержка образцов
++   entry .stdlib   нижележащий `scala.collection.immutable.Vector`, без копирования
++       Легко находимый grep'ом мост к API stdlib или Java.
+
+!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
+!   entry .empty   the empty set, typed: `Set.empty[Int]`
+!   entry .from   a set built from any `IterableOnce`, duplicates discarded
+!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+@ 0 5 0 065d83d774ffafd002ac52fbc1585c6f
 +   entry .apply   `Set(a, b, c)`: множество из аргументов, дубликаты отбрасываются
 +   entry .empty   пустое множество, типизированное: `Set.empty[Int]`
 +   entry .from   множество, построенное из любого `IterableOnce`, дубликаты отбрасываются

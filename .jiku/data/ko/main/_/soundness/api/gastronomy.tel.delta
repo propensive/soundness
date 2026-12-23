@@ -10,7 +10,13 @@ jiku 2 language
 +     `multihash` 컴포넌트에는 multiformats 명세의 자기 기술적 `Multihash` 봉투와 각
 +     알고리즘을 등록된 코드에 대응시키는 `Multicodec`이 있습니다.
 
-@ 0 6 0 0480b49332d729a70895b63b291546a6
+!       A `Permit[concession]` is the capability `digest`, `checksum`, enigmatic's `hmac`,
+!       `encrypt` and `sign`, and telekinesis's TLS configuration require before using something
+!       NIST SP 800-131A lists as deprecated or disallowed: `digest[Md5]` needs a
+!       `Permit[Concession.Md5]`, `digest[Crc32]` a `Permit[Concession.NonCryptographic]`. It is
+!       erased, so it costs nothing at runtime; it is a compile-time gate. A `Permit` is a
+!       `Permit.Processing` too, so it also covers verifying and decrypting.
+@ 0 6 0 0223c73505dc337405d6348bde4d64ea
 +       `Permit[concession]`은 `digest`, `checksum`, enigmatic의 `hmac`, `encrypt`, `sign`, 그리고
 +       telekinesis의 TLS 설정이 NIST SP 800-131A가 사용 중단 또는 사용 불가로 분류한 것을
 +       쓰기 전에 요구하는 케이퍼빌리티입니다. `digest[Md5]`에는 `Permit[Concession.Md5]`가,

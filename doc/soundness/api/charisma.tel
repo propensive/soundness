@@ -199,7 +199,7 @@ entry .Molecular   anything which is a molecule: bonds with `*`, scales, and car
       (+Na*(-Cl)).charge     // 0
       ```
 
-      There are two multiplications, both spelt `*`: by another molecular value it bonds
+      There are two multiplications, both spelled `*`: by another molecular value it bonds
       them into one `Molecule`, and by an `Int` it gives a `Chemical.Formula` with that
       coefficient. `**` multiplies the atoms within the molecule instead.
   refer charisma.Molecule
@@ -301,7 +301,7 @@ entry .PeriodicTable   the 118 chemical elements, by symbol, atomic number or na
   entry .symbols   every element, keyed by its symbol
   entry .element   the element with an atomic number, with its IUPAC systematic name and symbol
       Builds the placeholder name from the digits of the number — `nil`, `un`, `bi`, `tri`,
-      `quad`, `pent`, `hex`, `sept`, `oct`, `enn` — and `ium`, with a doubled `i` elided:
+      `quad`, `pent`, `hex`, `sept`, `oct`, `enn` — and `ium`, with `ii` and `nnn` shortened by a letter:
       119 is `Ununennium` (`Uue`), 120 `Unbinilium` (`Ubn`), and 122 `Unbibium` (`Ubb`). It
       gives a systematic element for every number, including those which have a real name
       in the table.

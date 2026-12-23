@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1dbcbaa91087f274031373ba03ed9f17
++ Raised at compiletime by Rudiments' `probe` macro, which
+
+@ 0 1 0 0d5c4c704570027513a7ec4fafa461aa
++ succeeds — its purpose is to print the type at compiletime.

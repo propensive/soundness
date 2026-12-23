@@ -24,7 +24,7 @@ jiku 2 language
 
 !   baseline  Sequence is an opaque alias of scala.collection.immutable.Vector; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder, and 34 name Vector (2026-12-15)
 !   criterion  Sequence is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
-@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
+@ 0 2 0 1cbebdc81f4626cc19c60b060ffd0c60
 +   baseline  Sequence adalah alias opaque dari scala.collection.immutable.Vector; 153 berkas di luar proscenium memakai ArrayBuffer, ListBuffer, ArrayList, atau VectorBuilder, dan 34 menyebut Vector (2026-12-15)
 +   criterion  Sequence adalah vektor relaxed-radix milik proscenium sendiri, dengan bentuk mutabel eksklusif yang dibekukan dalam waktu konstan; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l hanya menghitung berkas batas
 
@@ -40,7 +40,7 @@ jiku 2 language
 
 !   baseline  27 files use a stdlib or Java queue, deque, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-15)
 !   criterion  proscenium provides each; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
-@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
+@ 0 2 0 1d1947d0701ab2f715654494d97af352
 +   baseline  27 berkas memakai queue, deque, priority queue, bit set, LongMap, atau map lemah maupun berkunci identitas dari stdlib atau Java (2026-12-15)
 +   criterion  proscenium menyediakan masing-masing; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l hanya menghitung berkas batas
 
@@ -56,7 +56,8 @@ jiku 2 language
 
 % 1 1 0 188b267cbdfb24a01fa82bcf4cfb6f16
 
-@ 0 1 0 0ddc055a89960e551773f7b658bf5cb9
+!   baseline  38 files use a concurrent collection of the Scala or Java libraries; Registry.Shared, Pool.Shared and Register.Shared are three copies of one cell (2026-12-15)
+@ 0 1 0 18e38b885be2d204055ea37026093afe
 +   baseline  38 berkas memakai koleksi konkuren dari pustaka Scala atau Java; Registry.Shared, Pool.Shared, dan Register.Shared adalah tiga salinan dari satu sel (2026-12-15)
 
 @ 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
@@ -73,7 +74,7 @@ jiku 2 language
 % 3 1 0 18bda052b10a679f16817c8370e46df7
 
 !   baseline  proscenium's benchmarks cover Map and Set against the stdlib's; List, Chain, Sequence, Ledger and the mutable collections have none (2026-12-15)
-@ 0 1 0 007fbd9caf5835c31aa1884b5354c1a7
+@ 0 1 0 03beaf2b2ffd6a5418c69a431c159d1a
 +   baseline  benchmark proscenium mencakup Map dan Set terhadap milik stdlib; List, Chain, Sequence, Ledger, dan koleksi mutabel tidak memilikinya (2026-12-15)
 
 @ 0 1 0 11273760a4cec417139c8401ae2f5693

@@ -1,5 +1,19 @@
 jiku 2 release
 
+@ 0 2 0 1016bfcc629b3b1213971247cf082464
++     frozen `Array[element]^{}` (with `Data` as `Array[Byte]^{}`) — are proscenium's own,
++     and expose none of the standard library's members; murmuration supplies the instances which
+
+@ 0 1 0 1f222863f3f6d3b40f338a6f035bb7fd
++       `List` — are gated behind a named given from proscenium's `dysasymptotics` package
+
+@ 0 2 0 0133e78b5c733838174b00cd9e0865a2
++     - **The standard library is a boundary.** `xs.stdlib` on any opaque collection gives its
++       stdlib form (a copy of a `List`, a view of any other), and `List.from(…)`, `Set.from(…)`, … come back.
+
+@ 0 1 0 122d14f79da9316b15af86dda8c6875c
++     same typeclasses. Everything but `subsumes` is exported to the `soundness` umbrella, and rudiments
+
 @ 2 0 0 0d53b82c0ad7a5990969a10a2ba8fdfe
 +       A `Set` and a `Chain` have no instance. A set's `map` is an extension of its own beside
 +       the generic one, since it needs a `Discernible` instance for the new elements; a chain's
@@ -28,6 +42,15 @@ jiku 2 release
 
 @ 0 16 0 04af7fe4f13350ef0cc2f5ac45e35494
 
+@ 0 2 0 03d534063c4d8f050eb29e0b7bc96d16
++       A `List`, a `Sequence` and a `Chain` have instances too, as multisets which keep their order.
++       No result keeps a `& Populated` brand: an intersection can empty a non-empty receiver.
+
+@ 1 0 0 0166e8f452538ff1017a79fc989f987e
++   entry .list   a `List` with another `List`: each element of the operand accounts for one equal element
++   entry .sequence   a `Sequence` with another `Sequence`, as a `List` is
++   entry .chain   a `Chain` with another `Chain`, which is read in full and so must be finite
+
 @ 2 0 0 1e12d651a3e14ab31b2f32ba10a4a63d
 + entry .starts   `value.starts(prefix)`: whether a value begins with a prefix, for any `Affixable`
 +     `t"hello".starts(t"he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
@@ -41,3 +64,6 @@ jiku 2 release
 +
 
 @ 0 10 0 0a95ba62fd0e0a860947709303b831cf
+
+@ 0 1 0 1602ef1a80f10fdd0dc531089dabf6a2
++       `Iterator` is this type, and a stdlib iterator is spelled `scala.collection.Iterator`.

@@ -10,7 +10,7 @@ together with the compiler plugin that checks them:
 Nothing about the conventions changed in the move; the document was
 generalized so that it governs any project that adopts it, rather than
 Soundness specifically. A project fixes two parameters — the exact text of
-its licence header (and hence its length in lines) and, optionally, the name
+its license header (and hence its length in lines) and, optionally, the name
 of its umbrella re-export package — and every other convention applies
 unchanged. Both are supplied to the checker as options; see the
 [Consequent README](https://github.com/propensive/consequent#options).
@@ -25,7 +25,7 @@ from, then its number within that principle:
 ```tabular
 column  Was
 column  Now
-row  `SN-799`  `F1` — licence-header block comment
+row  `SN-799`  `F1` — license-header block comment
 row  `SN-230`  `F4` — line length
 row  `SN-302`  `L1` — top-level import rules
 row  `SN-742`  `L4` — umbrella re-exports
@@ -39,5 +39,5 @@ replacement, so an older reference still resolves.
 ## The checker
 
 The plugin that enforces this standard was `lib/decorum` in this repository.
-It is now published separately as `dev.propensive:consequent_<scala-version>`
-and applied through `consequentToolchain` in `build.mill`.
+It is now published separately as `dev.propensive:flare-plugin`
+and applied through `flareToolchain` in `build.mill`.

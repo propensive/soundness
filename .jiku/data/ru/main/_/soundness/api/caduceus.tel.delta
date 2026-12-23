@@ -1,6 +1,12 @@
 jiku 2 language
 
-@ 0 6 0 1f727263ac7a2bd30de4d28ed3c1b832
+!     _Caduceus_ composes an email from typed parts — a body of text, HTML or both, inline
+!     content and attachments — and sends it through a `Email.Courier`, the delivery service, which
+!     is a contextual value. The MIME structure follows from the content (`multipart/alternative`
+!     for text with HTML, `multipart/related` with inlines, `multipart/mixed` with
+!     attachments), and the addresses are urticose's `EmailAddress`es, checked as the code
+!     compiles when written as `email"…"` literals.
+@ 0 6 0 09629ccfc6fdbe4d1969878ef0b1e17e
 +     _Caduceus_ составляет электронное письмо из типизированных частей — тела из текста, HTML
 +     или того и другого, встроенного содержимого и вложений — и отправляет его через
 +     `Email.Courier`, службу доставки, которая является контекстным значением. Структура MIME
@@ -9,12 +15,15 @@ jiku 2 language
 +     из urticose, которые проверяются при компиляции кода, если записаны литералами
 +     `email"…"`.
 
-@ 0 3 0 186bfbe6be58ac6e0f7852b7a656b2fd
+!     Anything `Sendable` — `Text`, a document with a media type such as an HTML page, or a
+!     composed `Email` — is sent with `send`, which takes the subject and recipients and needs
+!     a `Email.Courier` and a `Email.Sender` in scope:
+@ 0 3 0 11233804d642914406d8ac42c6e1cad5
 +     Всё, что является `Sendable`, — `Text`, документ с медиатипом, такой как HTML-страница,
 +     или составленное `Email` — отправляется с помощью `send`, который принимает тему и
 +     получателей и требует `Email.Courier` и `Email.Sender` в области видимости:
 
-% 8 7 0 055225db7833883d15da289f499e193d
+% 8 7 0 180c74ea9c635c0b1fb36ef73b898505
 
 % 0 1 0 0a542794ff250848142365e4974178f7
 
@@ -75,31 +84,34 @@ jiku 2 language
 
 % 3 1 0 19f160e226d16c6508f25733250d5460
 
-@ 4 3 0 0eeb744aae2d305c073f367fd13d8826
+!         A `Email.Courier` sends a `Document[Email]` — the email and its `Email.Envelope` — and returns a
+!         `Result` of its own choosing. None is provided; a delivery service plugs
+!         in by implementing the one method:
+@ 0 3 0 1c179bc9afa6e7fe085bdf9b9d6345ce
 +         `Email.Courier` отправляет `Document[Email]` — письмо и его `Email.Envelope` — и возвращает `Result` по
 +         собственному выбору. Готового курьера нет; служба доставки подключается реализацией
 +         единственного метода:
 
-% 8 2 0 0417660df9bc118711f5bc86da052f44
+% 2 2 0 177ae985143eaced09c361d80643505f
 
-% 11 1 0 1645935e918827a70bb48b81f600f0f8
+% 0 1 0 1ab775028c7114f305edbd4cd41304dd
 
-% 12 1 0 1d50cdef2bdeaa8b05b7e8483e104340
+% 0 1 0 0618dc16b05a84421b6d0431ac16a111
 
-% 14 1 0 17ac40a68af38e391b93110092dc9ee7
+% 0 1 0 11551d8e5bc712291ae73c1dbc04effa
 
-% 15 1 0 062fcd89e34bc37c0745ed18e36d5e29
+% 0 1 0 1bb760f431a02a36121a455e89612c32
 
-% 16 1 0 0042e1ed72d4034b10cd4d7d56e84523
+% 1 1 0 0c23a731d44f230e1c3d5a7613e2d697
 
-@ 18 3 0 14a4721ad83a58020219930de38ec7aa
+@ 0 3 0 18e4b375e996835814ab54e5bd400e14
 +         Курьер — это возможность: он строится из других возможностей (HTTP-клиента, `Tactic`)
 +         и удерживает их.
 +     entry .Error   порождается, когда курьер не может доставить письмо
 
-% 21 1 0 177a254404bc7e2a1c722238fa6f49a8
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
 
-@ 22 7 0 1c518d0bc2baca1112e4c655fee46122
+@ 0 7 0 1e3dcfe4f111f4e20a0f23eb62780f80
 +           Ошибка `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_.
 +           Порождать её — дело курьера, при неудаче соединения с его службой или ответе, который он не
 +           может прочитать. В ней назван один получатель, например первый из `to` конверта.
@@ -108,12 +120,24 @@ jiku 2 language
 +       entry #subject   тема письма
 +     entry #send   доставляет письмо вместе с его конвертом, возвращая `Result` курьера
 
-@ 30 1 0 106b8a4748bec7570ef4b0502e4c7f00
+@ 0 1 0 19f34625fb332d4f144f2205951b5731
 +   entry .Envelope   от кого и кому письмо и его тема: то, что нужно курьеру помимо сообщения
 
-% 31 1 0 0d8d6af8bc624d6a127196d07d00308e
+% 1 1 0 0160ac0271d5034803f9aa0bcbc9843a
 
-@ 32 12 0 12c89f49c09d2c0611ed7f7874880514
+!         The metadata of a `Document[Email]`: the sender, the `to`, `cc`, `bcc` and `replyTo`
+!         recipients, and the subject. `send` builds it from its arguments and the `Email.Sender` in
+!         scope; a `Email.Courier` reads it from the document's `metadata`.
+!     entry .many   one value or a list of them, as a list
+!         `Email.Envelope.many(address)` is `List(address)`, and `Email.Envelope.many(addresses)` is the list
+!         itself. It is how `send` accepts either form for each recipient field.
+!     entry #from   the sender's address
+!     entry #to   the primary recipients
+!     entry #cc   the recipients of a copy
+!     entry #bcc   the recipients of a blind copy, not shown to the others
+!     entry #replyTo   the addresses a reply should go to, if not the sender
+!     entry #subject   the subject line
+@ 0 12 0 0f93eec1ecf0905313a45370f9730799
 +         Метаданные `Document[Email]`: отправитель, получатели `to`, `cc`, `bcc` и `replyTo` и
 +         тема. `send` строит его из своих аргументов и `Email.Sender` в области видимости; `Email.Courier`
 +         читает его из `metadata` документа.
@@ -127,12 +151,12 @@ jiku 2 language
 +     entry #replyTo   адреса, на которые следует отвечать, если не отправителю
 +     entry #subject   строка темы
 
-@ 45 1 0 075cb172d53ea48a1807937bf3c8ff0c
+@ 0 1 0 1d74a4581100490a001487f7a66b8c2e
 +   entry .Sender   адрес, с которого отправляются письма, как контекстное значение
 
-% 46 1 0 1a8e63b1ba1707ec123a5ca8321758ef
+% 1 1 0 0d70f3da7a9a07ae12febe3ad8292da4
 
-@ 47 4 0 168d91d22579bc4113bfd7defc9a69b0
+@ 0 4 0 0ebf9f23126ea0490c66bced6fbcc037
 +         `given Email.Sender = Email.Sender(email"noreply@example.com")`: `send` берёт адрес `from` конверта
 +         из `Email.Sender` в области видимости, поэтому он выбирается один раз для программы или
 +         области видимости, а не повторяется при каждой отправке.

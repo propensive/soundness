@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 08e659a6ae11244a14b2e5a9e9bc63dc
++   val result = process.complete()
+
 @ 2 0 0 0bb11234393d38a2119714d8a7885b6e
 + ### The compiler's classloader
 +
@@ -32,3 +35,6 @@ jiku 2 release
 +
 
 @ 0 29 0 0f1ea0da1f3ef0c30186af002fe4828d
+
+@ 0 1 0 0e1e14965b17398112fb527e199a1e8f
++ Two things are beyond it. Code which is compiled at runtime, by a staging compiler, needs the

@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1381a2edba679a4907250cea7fb803f1
++ Raised at compiletime by Mercator's `monad` macro when no

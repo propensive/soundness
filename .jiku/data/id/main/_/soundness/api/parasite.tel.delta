@@ -66,7 +66,13 @@ jiku 2 language
 +       `Async.Error(Timeout)`, atau melempar ulang throwable yang memang tidak terperiksa.
 +       `Task#await` adalah ini dengan tipe `Error` milik tugas itu sendiri.
 
-@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
+!       Every way a strand can *suspend* is routed through its supervisor, so a supervisor is the
+!       whole platform seam: a backend for a different execution model — an event loop over
+!       WASI waitable sets, say — is a `Supervisor` implementation selected by a `Threading`
+!       given, and nothing else in parasite touches the platform. The implementations provided
+!       are `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
+!       and `Supervisor.Javascript`, each the value a `threads` given hands out.
+@ 0 6 0 0fb7ba2dccc76e37005b6c8aeefd7ddb
 +       Setiap cara strand dapat *ditangguhkan* dirutekan melalui supervisornya, sehingga
 +       supervisor adalah keseluruhan sambungan platform: backend untuk model eksekusi yang berbeda
 +       — misalnya event loop atas waitable set WASI — adalah implementasi `Supervisor` yang dipilih
@@ -95,7 +101,7 @@ jiku 2 language
 +       balik `supervisors.globalSupervisor` dan `unsupervised.orphanMonitor`. Di Scala Native,
 +       supervisor ini juga menjadi jalur fork bagi `Supervisor.Virtual` dan `Supervisor.Adaptive`.
 
-@ 8 7 0 19757ebb2009eeea1a871656693eb859
+@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   supervisor yang menyerahkan tugas ke thread pembawa yang menganggur alih-alih memulai satu per tugas
 +     detail
 +         `fork` menyerahkan tugas ke pembawa yang menganggur jika ada yang menunggu, dan memulai
@@ -105,14 +111,14 @@ jiku 2 language
 +         berbutir halus — satu tugas per elemen, spawn-dan-join di dalam loop — tidak lagi didominasi
 +         oleh pembuatan thread.
 
-@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
 +         Pool tidak pernah kelaparan: tugas yang memblokir, melalui `park` atau cara lain (I/O JDK,
 +         `Thread.sleep`, blok `synchronized`), mempertahankan pembawanya dan `fork` berikutnya memulai
 +         pembawa lain, sehingga kasus terburuknya tepat satu thread per tugas, tanpa ukuran tetap,
 +         tanpa antrean tempat tugas menunggu, dan tanpa logika kompensasi. Pembawa menganggur di atas
 +         `idleLimit` (256 secara bawaan) pensiun, yang membatasi memori pool setelah lonjakan.
 
-@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
 +         Pembatalan berupa handshake: setiap entri tugas menjalankan mesin keadaan kecil, sehingga
 +         interupsi yang ditujukan ke sebuah tugas disampaikan selagi tugas itu terpasang atau ditunda
 +         hingga tugas itu terpasang, dan tidak pernah bocor ke tugas berikutnya yang berjalan pada
@@ -123,7 +129,7 @@ jiku 2 language
 +         kelas atau sumber daya sebaiknya memulai dari classloader yang diketahui alih-alih milik
 +         thread. `Thread.currentThread` milik sebuah tugas stabil selama tugas itu berlangsung.
 
-@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Subkelas menyediakan `spawn` (cara thread pembawa dimulai) dan dapat menimpa `idleLimit`;
 +         `Supervisor.Pooled` adalah instans untuk setiap platform.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -136,7 +142,7 @@ jiku 2 language
 +     entry #strand   strand milik pembawa pemanggil jika pemanggilnya adalah pembawa, atau strand milik thread saat ini jika bukan
 +     entry #park   berputar sebentar lalu memarkir pembawa pemanggil, dengan menghormati izin yang ditinggalkan oleh unpark sebelumnya
 
-@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
 +   entry .Javascript   model eager berutas tunggal untuk event loop JavaScript
 +       Setiap tugas yang di-fork berjalan hingga selesai pada saat `fork`, pada strand pemanggil,
 +       sehingga setiap promise yang dituntaskan tugas semacam itu sudah lengkap sebelum siapa pun
@@ -230,7 +236,18 @@ jiku 2 language
 +       sudah berjalan paralel. Anggota yang dibatalkan atau gagal memunculkan galat pada `await`
 +       milik sequence itu. Membutuhkan `Monitor` dan `Probate.Shared`.
 
-@ 0 11 0 126f6430a51718fb1f7969f991c22792
+!   entry .platformThreads   each task on a new platform thread: `Supervisor.Platform`
+!   entry .virtualThreads   each task on a virtual thread: `Supervisor.Virtual`
+!       Needs Java 21 and fails at runtime on an older JVM; forks platform threads on Scala
+!       Native, where there is no Loom.
+!   entry .adaptiveThreads   virtual threads where the JVM has them, platform threads otherwise: `Supervisor.Adaptive`
+!   entry .pooledThreads   tasks on reusable carrier threads: `Supervisor.Pooled`
+!       For fine-grained fan-out, where a thread start per task would dominate; a task has no
+!       thread of its own, so thread-locals persist across the tasks a carrier runs.
+!   entry .javascriptThreads   tasks run eagerly at their fork, on one strand: `Supervisor.Javascript`
+!       The model for Scala.js, with the limits of a single strand: no interleaving, instant
+!       sleeps, and a panic on a wait which no completed task could ever end.
+@ 0 14 0 1db7b97b8600ca510108cc2bdd1b16d5
 +   entry .platformThreads   setiap tugas pada platform thread baru: `Supervisor.Platform`
 +   entry .virtualThreads   setiap tugas pada virtual thread: `Supervisor.Virtual`
 +       Membutuhkan Java 21 dan gagal pada waktu eksekusi di JVM yang lebih lama; melakukan fork

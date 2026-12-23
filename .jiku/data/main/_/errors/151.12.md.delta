@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 005664b7e8f4d4d31ec31c6715a4ab24
++ Raised at compiletime by Phalanx's `simd` macro when `every`, `littleEndian` or `bigEndian`

@@ -1,6 +1,22 @@
 jiku 2 language
 
-@ 0 16 0 1f5a7f41e1b1db5803c2e8f8cb7a1677
+!     - `stratiform.core` — everything above: `Tel`, `Tels`, `Telp`, `Tel.Provider`, `Tel.Mutation`,
+!       `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`, `SchemaSignature`,
+!       `SchemaResolver`, `Varint`, the `@assign` and `@retract` layer annotations, and the
+!       `dynamicAccess`, `optionalityOptions` and `conversions` choice packages.
+!     - `stratiform.base256` — `Base256`, the binary-to-text alphabet BinTEL signatures and
+!       acceptances travel in as a single word.
+!     - `stratiform.staged` and `stratiform.binaryStaged` — `Inlinable` and `BintelInlinable`,
+!       the macro-time code generators behind `Tel.Parsable.staged` and the staged BinTEL
+!       parsers, which compile a monomorphic parser for a case class.
+!     - `stratiform.optics` — `telLens`, `telOrdinalOptical` and `telEachOptical`, panopticon
+!       lenses over a `Tel`, in the `optics` package.
+!     - `stratiform.time` — `Instant` and `Duration` codecs, in the `encodables` and
+!       `decodables` packages.
+!     - `stratiform.http` — `telPostable`, `telServable` and `telConstruable`, for sending and
+!       serving TEL as `application/vnd.tel`.
+!     - `stratiform.duplex` — `Framed`, length-prefixed BinTEL messages over a `Duplex`.
+@ 0 16 0 1291432fee7ebfa01c57db2591ec36e9
 +     - `stratiform.core` — tout ce qui précède : `Tel`, `Tels`, `Telp`, `Tel.Provider`,
 +       `Tel.Mutation`, `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`,
 +       `SchemaSignature`, `SchemaResolver`, `Varint`, les annotations de couche `@assign` et
@@ -475,7 +491,13 @@ jiku 2 language
 +         la macro derrière `Tels.Schematic.Identity` : le nom simple d'un type et ses portées
 +         englobantes, la plus interne en premier
 
-@ 0 6 0 12240cabd046a7971cea82e8142f81da
+!   detail
+!       `Inlinable.parsable[T]` generates, at compile time, a monomorphic `T is Tel.Parsable`
+!       for a case class or a sealed sum, like `Tel.Parsable.staged` but composed through
+!       `Inlinable` instances: nested records, collection gathering and custom leaf parsers all
+!       inline into one flat parser over the `Tel.Reader`, with no runtime dispatch, no instance
+!       arrays and no adapter hops between composed parsers.
+@ 0 6 0 08305d5149b0444b1ac3536782e8b3ed
 +   detail
 +       `Inlinable.parsable[T]` génère, à la compilation, un `T is Tel.Parsable` monomorphe pour
 +       une case class ou une somme scellée, comme `Tel.Parsable.staged` mais composé au moyen
@@ -485,6 +507,12 @@ jiku 2 language
 +       tableaux d'instances et sans sauts d'adaptateur entre les analyseurs composés.
 
 % 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+!   entry .parsable   generates a `T is Tel.Parsable` for a case class or sealed sum, at compile time
+@ 0 1 0 1030644313f95aa502b91efe836edbce
++   entry .parsable
++     info
++         génère un `T is Tel.Parsable` pour une case class ou une somme scellée, à la compilation
 
 @ 0 4 0 1326a004f40526791d1fded61eb3ada6
 +     detail

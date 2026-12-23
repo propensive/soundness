@@ -48,7 +48,10 @@ jiku 2 language
 + der Datei gehalten, sodass ein zweites `hold` derselben Datei, in diesem Programm oder einem
 + anderen, mit `Busy` abgelehnt wird:
 
-@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
+! `observe` gives an `Observer`, which reads what the owner publishes. Its `map` lends a
+! `Offheap` view of the version it holds, and its `refresh` moves it to the version which the
+! name now leads to, and says whether there was one:
+@ 0 3 0 17a2364834c1c373115653cd30d7d48d
 + `observe` liefert einen `Observer`, der liest, was der Besitzer veröffentlicht. Sein `map`
 + leiht eine `Offheap`-Ansicht der Version, die er hält, und sein `refresh` bewegt ihn zu der
 + Version, auf die der Name nun verweist, und sagt, ob es eine gab:

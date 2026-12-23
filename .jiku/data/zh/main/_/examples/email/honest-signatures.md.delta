@@ -1,6 +1,9 @@
 jiku 2 language
 
-@ 0 3 0 01650e7770a4af140dab81d3663ba808
+! `send` does not reach for a mail server of its own. It takes a `Email.Courier`, which delivers the
+! message, and a `Email.Sender`, which is who it is from, out of its context. A method which sends
+! mail says so, and the type of its result is whatever that courier gives back.
+@ 0 3 0 07e20f7ced2014e307f9ca0f26461257
 + `send` 不会自行去找邮件服务器。它从其上下文中取得一个负责投递消息的 `Email.Courier` 和一个表示发件人的 `Email.Sender`。发送邮件的方法会写明这一点，而其结果的类型就是那个投递器所返回的类型。
 
 % 0 1 0 1b9debccb1f849a9162e61d5fffbb36f

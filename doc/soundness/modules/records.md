@@ -139,8 +139,6 @@ can be wrapped in `attempt` or `recover`. A whole record can be read with `valid
 `track`, with a `venture` for each field, which collects every problem in a document and reports
 them together. [Errors](errors.md) describes these.
 
-In summary:
-
 ```tabular
 column  Aspect
 column  Record

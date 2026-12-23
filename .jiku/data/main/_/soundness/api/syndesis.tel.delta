@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 1 0 010d1a1a226c8a1b15bc79864c0c52f4
++         dots escaped: `Hamlet's Printer\. Upstairs._fury._tcp.local`.
+
+@ 0 2 0 144b9215b1071bfc1d462bca6bab861c
++         are unique to the instance, so they carry the cache-flush bit. PTR and TXT records live
++         75 minutes, the rest two minutes. A name this responder already holds is renamed without probing.

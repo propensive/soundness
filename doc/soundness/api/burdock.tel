@@ -13,7 +13,7 @@ detail
 
     The work happens in three stages:
 
-    - **at compile time**, `externalize` wraps the application's entry point; its macro hashes
+    - **at compiletime**, `externalize` wraps the application's entry point; its macro hashes
       every dependency JAR on the build's classpath, hard-links each into the Burdock cache,
       and embeds the list of hashes in the compiled output as the resource
       META-INF/burdock.deps;
@@ -351,7 +351,7 @@ entry .ProgressBar   the repackager's progress bar: a forty-cell gauge in ember 
 entry .internal   the macro implementation behind `externalize`
   hidden
   detail
-      Not for direct use: the compile-time half of Burdock, written against the JDK alone since
+      Not for direct use: the compiletime half of Burdock, written against the JDK alone since
       it runs in the compiler's JVM.
   entry .ResourcePath   the resource holding the dependency hashes: `META-INF/burdock.deps`
   entry .externalize   the macro: hashes and caches the classpath's JARs, writes the resource, returns the block

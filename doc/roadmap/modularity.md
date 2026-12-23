@@ -1,6 +1,6 @@
 # Module Boundaries
 
-Each of the 148 libraries is meant to have one purpose that can be named. A user who needs JSON
+Each of the 149 libraries is meant to have one purpose that can be named. A user who needs JSON
 should get JSON, and not a test framework or a PDF reader by way of some forgotten dependency.
 Sharp boundaries keep applications small, keep builds fast, and keep each library small enough
 to hold in mind.

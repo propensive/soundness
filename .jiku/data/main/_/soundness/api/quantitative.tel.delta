@@ -1,5 +1,27 @@
 jiku 2 release
 
+@ 0 1 0 1479dcd464130dac089c405314a040f1
++     val mixed = 2*Metre + 2*Foot           // 2.61 m: the foot is converted to meters
+
+@ 0 1 0 16edf247621d890f068e37baa56feea9
++     `Time`, `Heat`, `Current`, `Luminosity`, `AmountOfSubstance`, `Information`); a `Units[power, dimension]`
+
+@ 0 1 0 00a71068317cd2440667ce67c715bd70
++       eight dimensions and their principal `Units` types, `Amount`, `Ratio`, `Principal`,
+
+@ 0 1 0 14c0a8e31eacb34614e31e7053d7b093
++     declared here, each with a `Principal` unit, and so is `Information`, measured in `Bytes`; `Typometry` (the typographic em) is a ninth
+
+@ 0 2 0 09802c0546ebbada17d2efa4cfaa08f9
++       need not exist, since each can be converted through the principal one. The eight givens
++       are the SI base units and `Bytes`; a dimension of your own with more than one unit needs a given
+
+@ 0 1 0 1788481746b5f48d14e08bc91006bbc7
++       givens are here with that of `Bytes`, and every unit in `quantitative.units` carries its own in its
+
+@ 0 1 0 0720d1c7127018f1139718133f0d33b9
++       The base dimensions are `distance`, `mass`, `time`, `current`, `temperature`, `information`,
+
 @ 2 0 0 048f8aa702252d220c4c456614dfa368
 +     entry .Scale   a scale a `Temperature` is read on: its suffix and its reading
 +       detail
@@ -15,3 +37,6 @@ jiku 2 release
 +       entry #unapply   extracts the reading on this scale: `case Celsius(degrees) =>`
 
 @ 0 12 0 112541df5576d80a0cf2556428e4ff18
+
+@ 0 1 0 19934eb0c60ad0491f7df9f2407a8081
++ entry .protointernal   the compiletime unit algebra behind every quantity operation

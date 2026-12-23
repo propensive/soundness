@@ -54,7 +54,13 @@ jiku 2 language
 +       Lança `Async.Error(Incomplete)` se o corpo não terminou, `Async.Error(Cancelled)` se foi
 +       cancelado, e relança a exceção original se ele falhou. Precisa de uma
 
-@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
+!       Every way a strand can *suspend* is routed through its supervisor, so a supervisor is the
+!       whole platform seam: a backend for a different execution model — an event loop over
+!       WASI waitable sets, say — is a `Supervisor` implementation selected by a `Threading`
+!       given, and nothing else in parasite touches the platform. The implementations provided
+!       are `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
+!       and `Supervisor.Javascript`, each the value a `threads` given hands out.
+@ 0 6 0 0fb7ba2dccc76e37005b6c8aeefd7ddb
 +       Toda forma pela qual um fio pode *suspender* passa pelo seu supervisor, então um
 +       supervisor é toda a costura de plataforma: um backend para um modelo de execução
 +       diferente — um laço de eventos sobre conjuntos aguardáveis do WASI, digamos — é uma
@@ -85,7 +91,7 @@ jiku 2 language
 +       Scala Native, é também através dele que `Supervisor.Virtual` e `Supervisor.Adaptive` fazem
 +       fork.
 
-@ 8 7 0 19757ebb2009eeea1a871656693eb859
+@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   um supervisor que entrega tarefas a threads portadoras ociosas, em vez de iniciar uma por tarefa
 +     detail
 +         `fork` entrega a tarefa a uma portadora ociosa quando há uma esperando, e só inicia uma
@@ -95,7 +101,7 @@ jiku 2 language
 +         fan-out de granularidade fina — uma tarefa por elemento, um criar-e-fazer-join num laço —
 +         deixa de ser dominado pela criação de threads.
 
-@ 16 5 0 0aef7fe4818e8c3d0ccf9a8d3bf00152
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
 +         O pool nunca passa fome: uma tarefa que bloqueia, por `park` ou de qualquer outra forma
 +         (E/S do JDK, `Thread.sleep`, um bloco `synchronized`), fica com sua portadora e o
 +         próximo `fork` inicia outra, então o pior caso é exatamente uma thread por tarefa, sem
@@ -103,7 +109,7 @@ jiku 2 language
 +         Portadoras ociosas acima de `idleLimit` (256 por padrão) se aposentam, o que limita a
 +         memória do pool depois de um pico.
 
-@ 22 8 0 133ac83457c6a5eb12d76462bf9389f2
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
 +         O cancelamento é um aperto de mão: cada entrada de tarefa executa uma pequena máquina de
 +         estados, então uma interrupção dirigida a uma tarefa é entregue enquanto ela está montada
 +         ou adiada até sua montagem, e nunca vaza para a tarefa que executa em seguida na mesma
@@ -114,7 +120,7 @@ jiku 2 language
 +         classes ou recursos deve partir de um classloader conhecido, e não do da thread. O
 +         `Thread.currentThread` de uma tarefa é estável durante toda a sua duração.
 
-@ 31 11 0 13efd54ad77ccd9a04666b6cafad4694
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         As subclasses fornecem `spawn` (como uma thread portadora é iniciada) e podem
 +         sobrescrever `idleLimit`; `Supervisor.Pooled` é a instância para cada plataforma.
 +     refer parasite.PlatformSupervisors#Pooled
@@ -127,7 +133,7 @@ jiku 2 language
 +     entry #strand   o fio da portadora que chama, se quem chama é uma portadora, ou senão o da thread atual
 +     entry #park   gira brevemente e então estaciona a portadora que chama, respeitando uma autorização deixada por um unpark anterior
 
-@ 43 9 0 038b938621c42f2a1c096bd16dd65b9c
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
 +   entry .Javascript   o modelo ansioso de thread única para o laço de eventos do JavaScript
 +       Cada tarefa criada com fork executa até o fim no momento do `fork`, no fio que chama,
 +       então toda promessa que uma tarefa dessas resolve já está completa antes que alguém possa
@@ -222,7 +228,18 @@ jiku 2 language
 +       membro cancelado ou que falhou lança no `await` da sequência. Precisa de um `Monitor` e
 +       de um `Probate.Shared`.
 
-@ 0 11 0 126f6430a51718fb1f7969f991c22792
+!   entry .platformThreads   each task on a new platform thread: `Supervisor.Platform`
+!   entry .virtualThreads   each task on a virtual thread: `Supervisor.Virtual`
+!       Needs Java 21 and fails at runtime on an older JVM; forks platform threads on Scala
+!       Native, where there is no Loom.
+!   entry .adaptiveThreads   virtual threads where the JVM has them, platform threads otherwise: `Supervisor.Adaptive`
+!   entry .pooledThreads   tasks on reusable carrier threads: `Supervisor.Pooled`
+!       For fine-grained fan-out, where a thread start per task would dominate; a task has no
+!       thread of its own, so thread-locals persist across the tasks a carrier runs.
+!   entry .javascriptThreads   tasks run eagerly at their fork, on one strand: `Supervisor.Javascript`
+!       The model for Scala.js, with the limits of a single strand: no interleaving, instant
+!       sleeps, and a panic on a wait which no completed task could ever end.
+@ 0 14 0 1db7b97b8600ca510108cc2bdd1b16d5
 +   entry .platformThreads   cada tarefa numa nova thread de plataforma: `Supervisor.Platform`
 +   entry .virtualThreads   cada tarefa numa thread virtual: `Supervisor.Virtual`
 +       Precisa de Java 21 e falha em tempo de execução numa JVM mais antiga; cria threads de

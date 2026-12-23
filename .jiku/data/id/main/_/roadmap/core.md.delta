@@ -62,7 +62,12 @@ jiku 2 language
 + di dalam sebuah sel yang meminjamkannya di bawah kunci. Sekuens berindeks adalah koleksi terakhir
 + platform ini yang di baliknya masih berupa koleksi standar.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+! Inside the libraries the standard collections are still common as working storage. About two
+! hundred source files import a Scala collection directly, about a hundred and fifty use a
+! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
+! forty a concurrent one. Loops that count an integer index are still common in the lowest
+! layers, where speed matters most.
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + Di dalam pustaka-pustaka, koleksi standar masih umum sebagai storage kerja. Sekitar dua ratus
 + berkas sumber mengimpor koleksi Scala secara langsung, sekitar seratus lima puluh memakai buffer
 + yang dapat tumbuh dari pustaka Scala atau Java, sekitar lima puluh menyebut koleksi Java, dan

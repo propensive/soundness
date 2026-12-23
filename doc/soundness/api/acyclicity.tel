@@ -17,13 +17,14 @@ detail
     and which, frozen, is the form laid out for fast querying.
 
     Every edge is read as a **dependency**: `a -> b` means `a` depends on `b`, so a node's
-    `successors` are its dependencies, its `predecessors` are its dependants, the `sources` are
+    `successors` are its dependencies, its `predecessors` are its dependents, the `sources` are
     the nodes depending on nothing (where a build starts) and the `sinks` the nodes nothing
     depends on. A topological order lists every node *after* its dependencies.
 
     ```scala
     import soundness.*
     import strategies.throwUnsafely
+    import dysasymptotics.linearEdit
 
     val dag = Dag(8 -> Set(4, 6), 6 -> Set(3, 2), 4 -> Set(2), 3 -> Set(), 2 -> Set())
 
@@ -48,7 +49,9 @@ detail
     `bypass`, `bypassAll` and `-` — are gated on `Dysasymptotic.LinearScan`, acknowledged with
     `import dysasymptotics.linearScan`; `subgraph`, which rebuilds the whole map for a bounded
     choice of nodes, is gated on `Dysasymptotic.LinearSize` (`import dysasymptotics.linearSize`).
-    A frozen `Topology` keeps both directions and needs neither.
+    The edits of one edge or node (`add`, `+`, `including` and `remove`) copy the graph, and are
+    gated on `Dysasymptotic.LinearEdit` (`import dysasymptotics.linearEdit`). A `Topology` is
+    edited in place and, frozen, keeps both directions, so it needs none of them.
 
     A `Dag` draws as a GraphViz DOT document through `Dot`, with `dag.dot` on a `Dag[Text]`; the
     `dendrology` library draws any `Topological` graph in the terminal, and `Dag#layered`
@@ -81,6 +84,7 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       ```scala
       import soundness.*
       import strategies.throwUnsafely
+      import dysasymptotics.linearEdit
 
       val diamond = Dag(t"a" -> t"b", t"a" -> t"c", t"b" -> t"d", t"c" -> t"d")
 
@@ -181,10 +185,10 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
   entry .Error   raised when a graph operation finds a cycle or is asked about a node the graph lacks
     detail
         Error `↯/s.72.1`, _the DAG operation failed because `reason`_, with the reason numbered within
-        it. `Reason.Cyclic` (191.2, _the graph contains a cycle_) is raised by the checking
+        it. `Reason.Cyclic` (`↯/s.72.1.2`, _the graph contains a cycle_) is raised by the checking
         factories `Dag(…)`, by `acyclic` on any graph, by `Dag#add` for an edge whose target
         already reaches its source, and by `Topology#add` likewise; the graph being edited is left
-        unchanged. `Reason.NodeMissing(node)` (191.1, _the node `node` is not present in the
+        unchanged. `Reason.NodeMissing(node)` (`↯/s.72.1.1`, _the node `node` is not present in the
         graph_) is raised by `reachable`, `descendants`, `ancestors` and `lineage` for a node the
         graph does not have — on a `Dag`, a `Digraph` and through the generic extension alike —
         with the node rendered by its `toString`.
@@ -277,15 +281,18 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       `Topology.freeze`. The right form for many edits, which cost about a microsecond each
       there against the reach-sized check of `Dag#add`.
   entry #including   the graph with a node added, with no edges, if it was absent
+      Needs `Dysasymptotic.LinearEdit`.
   entry #add   the graph with the edge `from -> to` added; raises `Dag.Error` if it would close a cycle
       `from` depends on `to`. The one way an edge can close a cycle is for `to` already to reach
       `from` (or `from == to`), which is checked by a search of `to`'s reach — so the cost is the
-      size of that reach, not of the graph. A new target becomes a node. The result is a `Dag`;
+      size of that reach. The graph is then copied, which needs `Dysasymptotic.LinearEdit`
+      (`import dysasymptotics.linearEdit`). A new target becomes a node. The result is a `Dag`;
       `+` is the unchecked form, answering a `Digraph`.
 
       ```scala
       import soundness.*
       import strategies.throwUnsafely
+      import dysasymptotics.linearEdit
 
       val dag = Dag(t"a" -> t"b")
       dag.add(t"b", t"c").linearized       // List(c, b, a)
@@ -294,16 +301,17 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
   entry #+   `dag + (from -> to)`: the edge added without a check, as a `Digraph`
       The result may hold a cycle, so it is a `Digraph`; `acyclic` checks it back into a `Dag`,
       and `cycle` shows the witness if there is one. `add` is the checked form.
+      Needs `Dysasymptotic.LinearEdit`.
   entry #++   `dag ++ other`: the union of two graphs' nodes and edges, as a `Digraph`
       Two acyclic graphs can unite into a cyclic one, so the result is a `Digraph`.
   entry #remove   the graph with the edge `from -> to` removed, both nodes kept
       Unchanged if the edge was not there. Removing an edge cannot create a cycle, so the
-      result is a `Dag`.
+      result is a `Dag`. Needs `Dysasymptotic.LinearEdit`.
   entry #-   `dag - node`: the node and every edge at either end of it dropped
       Needs `Dysasymptotic.LinearScan` (`import dysasymptotics.linearScan`), since the edges
-      pointing at the node are found through the transpose. The dependants of the node lose
+      pointing at the node are found through the transpose. The dependents of the node lose
       that dependency and gain no other; `bypass` is the form which reroutes them.
-  entry #bypass   the node dropped, with each of its dependants rerouted to each of its dependencies
+  entry #bypass   the node dropped, with each of its dependents rerouted to each of its dependencies
       Every path through the node survives: each predecessor gains every successor as a direct
       dependency. This cannot create a cycle, since each predecessor already reached each
       successor through the node. Needs `Dysasymptotic.LinearScan`.
@@ -362,8 +370,8 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       reduce the crossings between the links joining it to its neighbors — Sugiyama's layered
       approach, as GraphViz's `dot` draws it. The `Ranking` in scope decides the layer: the
       companion default, `Ranking.LongestPath`, places every node one layer below its deepest
-      dependency; `import rankings.balancedRanking` pulls each node with dependants down to the
-      layer above its shallowest dependant. `dendrology`'s `LayeredDagDiagram` renders the
+      dependency; `import rankings.balancedRanking` pulls each node with dependents down to the
+      layer above its shallowest dependent. `dendrology`'s `LayeredDagDiagram` renders the
       result.
   entry #traversal   a value for every node, computed from the values of its dependencies
       `dag.traversal[result]((dependencyValues, node) => …)` visits the nodes in topological
@@ -438,11 +446,14 @@ entry .Digraph   a directed graph which may contain a cycle, as a persistent val
   entry #digraph   this graph itself
       So that code written against the `Dag`/`Digraph` surface can ask either for its `Digraph`.
   entry #including   the graph with a node added, with no edges, if it was absent
+      Needs `Dysasymptotic.LinearEdit`.
   entry #add   the graph with the edge `from -> to` added, unchecked
-      A new target becomes a node. `+` takes the edge as a pair.
+      A new target becomes a node. `+` takes the edge as a pair. Needs `Dysasymptotic.LinearEdit`.
   entry #+   `graph + (from -> to)`: the edge added
+      Needs `Dysasymptotic.LinearEdit`.
   entry #++   `graph ++ other`: the union of two graphs' nodes and edges
   entry #remove   the graph with the edge `from -> to` removed, both nodes kept
+      Needs `Dysasymptotic.LinearEdit`.
   entry #-   `graph - node`: the node and every edge at either end of it dropped
       Needs `Dysasymptotic.LinearScan`.
   entry #bypass   the node dropped, with each of its predecessors rerouted to each of its successors
@@ -572,14 +583,14 @@ entry .Topology   a graph edited in place which keeps its topological order live
       On an editable handle only. `add(node)` adds a node at the end of the order, if absent,
       and answers its internal id; `add(from, to)` adds the edge (`from` depends on `to`), adding
       either node if absent. If `to` ranks below `from` already nothing moves; otherwise the
-      dependants of `from` and the dependencies of `to` which lie between the two are reordered
-      — and if that search meets `to` among `from`'s dependants, the edge would close a cycle:
+      dependents of `from` and the dependencies of `to` which lie between the two are reordered
+      — and if that search meets `to` among `from`'s dependents, the edge would close a cycle:
       `Dag.Error` (`Reason.Cyclic`) is raised through the `Tactic[Dag.Error]` in scope and the
       graph is left exactly as it was. A duplicate edge is ignored.
   entry #remove   drops a node and every edge at either end of it
       On an editable handle only. Unknown nodes are ignored.
-  entry #bypass   drops a node, rerouting each of its dependants to each of its dependencies
-      On an editable handle only. No reordering can be needed, since every dependant already
+  entry #bypass   drops a node, rerouting each of its dependents to each of its dependencies
+      On an editable handle only. No reordering can be needed, since every dependent already
       ranks above every dependency.
   entry #reachable   everything a node reaches, itself included; the empty set for an absent node
       A depth-first walk of the out-lists; unlike `Dag#reachable`, an absent node answers the
@@ -658,7 +669,7 @@ entry .Nodal   the typeclass of a finite directed graph: a node set and each nod
 entry .Bidirectional   the typeclass of a graph which can answer a node's predecessors directly
   detail
       `graph is Bidirectional by node` says the graph can answer which nodes point *at* a node —
-      its dependants, under the dependency reading — without scanning every edge. A frozen
+      its dependents, under the dependency reading — without scanning every edge. A frozen
       `Topology` and a `Hasse` store both directions and have ungated instances. A `Dag` or
       `Digraph` stores only the forward direction, and its instance is gated behind
       `Dysasymptotic.LinearScan`: locating one node's predecessors there is a transpose of every
@@ -814,7 +825,7 @@ entry .Layering   a graph arranged in layers for drawing, dependencies above dep
       The result of `Dag#layered` (and the `layered` extension on any `Topological` graph).
       Every node is assigned to a layer — by `Ranking.LongestPath`, one layer below its
       deepest dependency, so the sources share layer 0; or, with `import
-      rankings.balancedRanking`, pulled down to the layer above its shallowest dependant — and
+      rankings.balancedRanking`, pulled down to the layer above its shallowest dependent — and
       an edge spanning more than one layer passes through a `Layering.Vertex.Virtual` in each
       layer between, so every link in the result joins adjacent layers. The vertices of each
       layer are then ordered to reduce the crossings between the links joining it to its
@@ -859,8 +870,8 @@ entry .Ranking   how `layered` assigns each node to a layer: `LongestPath` or `B
       An enum, taken as a contextual value by `Dag#layered`, the `layered` extension and
       `dendrology`'s `LayeredDagDiagram`. `LongestPath` places every node one layer below its
       deepest dependency, so every node depending on nothing shares layer 0. `Balanced` starts
-      from that and then pulls every node which has dependants down to the layer above its
-      shallowest dependant, which shortens the long edge from a source that only feeds
+      from that and then pulls every node which has dependents down to the layer above its
+      shallowest dependent, which shortens the long edge from a source that only feeds
       something deep. The companion's `default` is `LongestPath`; `import
       rankings.balancedRanking` outranks it.
   refer acyclicity.rankings
@@ -884,7 +895,7 @@ entry .rankings   the two layer-assignment policies for `layered`, as givens to 
 
       Without the import `deep.layered.rank(5)` is 0.
   entry .longestPathRanking   `Ranking.LongestPath`: every node one layer below its deepest dependency
-  entry .balancedRanking   `Ranking.Balanced`: every node with dependants pulled down to the layer above its shallowest dependant
+  entry .balancedRanking   `Ranking.Balanced`: every node with dependents pulled down to the layer above its shallowest dependent
 
 entry .Dot   a GraphViz DOT document as a value, built from identifiers, edges and attributes, and serialized to text
   detail

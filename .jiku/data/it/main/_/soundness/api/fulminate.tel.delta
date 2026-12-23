@@ -39,4 +39,7 @@ jiku 2 language
 +     così che un parser che solleva a tempo di esecuzione riporti lo stesso errore a tempo di
 +     compilazione.
 
-@ 2 3 0 0e95e7a80143d4fb02518fd2f6dd722a
+!     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
+!     which raises at run time reports the same error at compile time.
+!
+@ 0 3 0 08ebab399f26ad0d15f6ae3bb200ad5e

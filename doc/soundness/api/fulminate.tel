@@ -41,7 +41,7 @@ detail
 
           PortError(80).getMessage   // "the port 80 is not available"
     frame
-      label With a number, for the catalogue
+      label With a number, for the catalog
       code
           import errorDiagnostics.stackTracesDiagnostics
 
@@ -83,7 +83,7 @@ detail
     costs no more to build than any other value. A `Panic` is the one failure not meant to be
     handled: a `java.lang.Error` which says why a situation was believed impossible.
 
-    For macros, `halt` and `warn` report a `Message` as a compile-time diagnostic, with the
+    For macros, `halt` and `warn` report a `Message` as a compiletime diagnostic, with the
     same bolt code as its prefix, and a foreign `Throwable` is wrapped as an `Error.Unchecked` to make it
     a `Hazard`. How to *raise* and *handle* an error — `raises`, `Tactic`, `safely`,
     `recover`… — is `contingency`, which builds on this library.
@@ -109,8 +109,8 @@ entry .Error   the base of every Soundness error: a number, a structured message
       An error is a case class extending `Error`, carrying as fields the values which explain
       it, with its message written with `m"…"` from those same fields, so that the message
       can never describe a state the value is not in. The primary constructor is
-      `Error(d, e)(message, cause)(using Diagnostics)`, with two shorter forms: `Error(d,
-      e)(message)` and `Error(message, cause = null)`, the last for an error with no number.
+      `Error(module, number, variant)(message, cause)(using Diagnostics)`, with two shorter forms:
+      `Error(module, number, variant)(message)` and `Error(message, cause = null)`, the last without a number.
 
       ```scala
       import soundness.*
@@ -135,7 +135,7 @@ entry .Error   the base of every Soundness error: a number, a structured message
       so that `↯/s.25.1` in a user's report can be looked up rather than guessed at. An error
       written `Error(message)` has `module = 0`: no code, and `getMessage` is its message
       alone. The code is the `↯/s.25.1.2` which begins `#labelled`, `getMessage` and the
-      message of a compile-time `halt`.
+      message of a compiletime `halt`.
 
       An `Error` is `caps.Pure`: it may never hold a live capability, because `throw` is the
       one channel capture checking cannot see, and an exception caught outside a scope
@@ -326,7 +326,7 @@ entry .m   the `m"…"` interpolator: a `Message` from literal text and `Communi
     prose is distinguishable from the words around it, and renders in italics on a
     terminal or as code in Markdown. An unmatched backtick is a compile error, _the m""
     interpolator has an unmatched backtick_. The escapes `\n`, `\r`, `\t`, `\f`, `\b`,
-    `\e`, `\\`, `\"`, `\'` and `\uXXXX` are decoded at compile time, and any other escape is
+    `\e`, `\\`, `\"`, `\'` and `\uXXXX` are decoded at compiletime, and any other escape is
     a compile error. A triple-quoted `m"""…"""` may span lines; `Message#text` unwraps them.
 
     The house style for what a message says is `doc/standards/messages.md`.
@@ -505,12 +505,12 @@ entry .halt   reports a compile error from a macro and aborts the expansion
     which has none.
 
     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
-    which raises at run time reports the same error at compile time.
+    which raises at runtime reports the same error at compiletime.
 
 entry .warn   reports a compile warning from a macro
-    For macro implementations, with `Quotes` in scope. The same overloads as `halt` —
-    `warn(message)`, `warn(message, position)`, `warn(d, message)`, `warn(d, message,
-    position)`, `warn(d, reason, message)` and `warn(d, reason, message, position)` — with
+    For macro implementations, with `Quotes` in scope. The overloads of `halt` which take no
+    `Error` — `warn(message)`, `warn(message, position)`, `warn(module, number, message)` and
+    `warn(module, number, reason, message)`, the last two also with a `position` — with
     `report.warning` in place of `report.errorAndAbort`, so the expansion continues.
 
 entry .TextEscapes   decodes the standard escape sequences in text: `\n`, `\t`, `\uXXXX`…

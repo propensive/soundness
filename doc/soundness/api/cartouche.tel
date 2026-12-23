@@ -109,7 +109,7 @@ entry .position   asks for a place for a label, inside an `arrange` body
     ```
 
 entry .avoid   declares obstacles no label may be set over, inside an `arrange` body
-    Takes any number of `Obstacle`s — a `Obstacle.Box` for a bar or legend, an `Obstacle.Line`
+    Takes any number of `Obstacle`s — an `Obstacle.Box` for a bar or legend, an `Obstacle.Line`
     for each segment of a plotted line, an `Obstacle.Disc` for a marker — and adds them to the
     arrangement. Needs the `Arranger.Pass` which `arrange` provides; only the first run's calls
     count.

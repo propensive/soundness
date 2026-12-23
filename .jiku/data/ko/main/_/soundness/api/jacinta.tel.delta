@@ -9,7 +9,21 @@ jiku 2 language
 +     `Json.NumberMode`, 그리고 코드가 컴파일될 때 JSON Schema 문서를 읽어 그에 맞는 JSON에서 타입이
 +     있는 레코드를 내주는 `Json.Provider`입니다.
 
-@ 0 14 0 18ae128b9efe969b15649a859c2527bd
+!     - `jacinta.core` — `Json` and everything above; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
+!       the `j"…"` and `jp"…"` interpolators, and the choice packages `formatting`,
+!       `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` and `conversions`.
+!       Compiles for the JVM, Scala.js and Scala Native.
+!     - `jacinta.schema` — `JsonSchema`, a JSON Schema document derived from a Scala type or read
+!       from JSON, `verify`, which checks a `Json` against the schema of a type and returns it
+!       typed so that its fields navigate with compile-time checking, and the `@memo` annotation.
+!     - `jacinta.http` — JVM only: the `postables`, `servables` and `construables` packages, which
+!       send a `Json` as an `application/json` request body, serve one as a response, and read an
+!       API's JSON body as a `Json`.
+!     - `jacinta.time` — the `encodables`, `decodables` and `parsables` packages, which carry
+!       aviation's `Instant` and `Duration` as whole numbers of milliseconds.
+!     - `jacinta.staged` — `InlinableStager`, the compile-time machinery which lets a user-written
+!       `Inlinable` be evaluated as a generated parser is spliced; nothing in it is called by hand.
+@ 0 16 0 0460dede459c78b11156ac82c2fb2ca1
 +     - `jacinta.core`: `Json`과 위의 모든 것, `JsonPointer`, `Json.NumberMode`, `Inlinable`,
 +       `j"…"`와 `jp"…"` 보간자, 그리고 선택 패키지 `formatting`, `numberModes`,
 +       `optionalityOptions`, `discriminables`, `dynamicAccess`, `conversions`. JVM, Scala.js,
@@ -154,6 +168,10 @@ jiku 2 language
 
 @ 35 1 0 0ed6811fa57ce48b1173dcf5183bfc25
 +     entry .default   아무것도 임포트하지 않았을 때 스코프에 있는 모드: `Full`
+
+! entry .Json1   the mixin holding the direct-path givens of `Json`'s companion
+@ 0 1 0 166d4d95404be3d113b5d559d46516c4
++ entry .Json1   `Json`의 컴패니언에서 직접 경로 given들을 담는 믹스인
 
 @ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5
 + entry .Bcd   여기서 익스포트되는 hypotenuse의 이진화 십진수: 긴 JSON 숫자의 정확한 형태

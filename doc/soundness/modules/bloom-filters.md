@@ -93,7 +93,7 @@ from them, by the standard formulae. Stating the intent, and not the parameters,
 the two cannot disagree: a filter sized for a hundred elements at one in a thousand is exactly
 that.
 
-It is worth knowing what happens when the *expected size* is wrong. A filter which is given
+The *expected size* may be wrong. A filter which is given
 far more elements than it was built for keeps working, but its rate of false positives rises
 above the rate requested. The rate is a promise about a filter used as intended, not a
 guarantee which holds however the filter is filled.

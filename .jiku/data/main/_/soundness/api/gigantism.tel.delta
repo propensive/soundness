@@ -1,5 +1,12 @@
 jiku 2 release
 
+@ 0 3 0 1dc3645f267d0a320b6df11f5932533a
++     compiler on its classpath. The library has two source sets: `gigantism.core`, and
++     `gigantism.derivation`, which holds the `derived` of `Quotable` and `Spliceable`. `Term`,
++     `Type`, `Symbol`, `Kind`, `Lucid`, `Macro`, `Quotable`, `Spliceable`, `derived`, `Every`, `every`,
++     `term`, `untyped`, `Metaprogramming` and `metaprogramming` are exported to the `soundness`
++     umbrella; `Pattern`, `Definition`,
+
 @ 1 0 0 1bce562b9ec6aaef0fdb047a1bfde797
 + refer gigantism.Quotable
 + refer gigantism.Spliceable
@@ -25,8 +32,7 @@ jiku 2 release
 +       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
 +       each of whose elements must be `Quotable`. A collection is written out as its own literal,
 +       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
-+       elements or keys in scope where the macro is expanded. The standard library's `List` and
-+       `Seq` have instances too, for a macro whose generated code still works in them.
++       elements or keys in scope where the macro is expanded.
 +
 +       A case class, an enumeration or a sealed type is declared `derives Quotable`, where
 +       `gigantism.derived` is imported, and is written out as its constructor applied to the term

@@ -1,5 +1,14 @@
 jiku 2 release
 
+@ 0 1 0 04e9c0f3933e9b3a0d7241e531736651
++     becomes `Hello+world%21`). The literal is checked with placeholder values at compiletime
+
+@ 0 1 0 0b121afab5fa45661d076a30ea3a8012
++         Its `Discernible` hashes with case folded, as it compares, so names may key a `Map`.
+
+@ 0 1 0 01b848044cdec8ae1d4f27d6ec5f1a83
++         compare their bytes structurally, through their `Discernible` instances.
+
 @ 1 0 0 0787319d67c64daa122d9ed57c65a1ce
 +       entry .Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
 +         detail
@@ -79,9 +88,18 @@ jiku 2 release
 !         entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 @ 0 44 0 1ef291d0007163f61180bed6d7adf25f
 
+@ 0 1 0 0812496e0927c2551600e1075efc7c8b
++           Parameterized over every subtype of `Port`, since a port is routinely refined more than
+
+@ 0 1 0 0c9fc21f0b2a291608846048fadb409b
++         entry #Topic   the literal port number, for a port whose number is known at compiletime
+
 @ 2 0 0 1f14b7b920fc390c1ea3cea1ae78f4d2
 +     entry .apply   `Ipv6.Subnet(address, size)`: the subnet of a prefix length, as `ipv6.subnet(size)` makes it
 +     entry .checked   the subnet of a prefix length which is checked when the program runs, raising `IpAddress.Error`
 +     entry .masked   the subnet of a prefix length which is known to be in range, host bits masked
 
 @ 0 3 0 08d92429bcbf1c320523c406e7628ead
+
+@ 0 1 0 14e5c6624d637db30cd5b7ffc50c8e52
++       Not for direct use. `refined` is the macro: it checks the literal at compiletime with

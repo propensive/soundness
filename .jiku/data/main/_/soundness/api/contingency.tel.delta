@@ -1,5 +1,11 @@
 jiku 2 release
 
+@ 0 1 0 093d5a5db1ada6b80a9d19c7ab2392cb
++     Scala.js and Scala Native alike. Everything but `raising` is exported to
+
+@ 0 1 0 0ea2926766b2dfe60ff2d3cc73a9bc4e
++       calls its `abort`. What each does is the tactic's choice: a `Tactic.Throw` throws, a
+
 @ 2 0 0 140fc24f2361b750114f729bfd8eec93
 +   entry .Track   the tactic `track` and `validate` inject: registers each error with the foci and continues
 +     detail
@@ -113,7 +119,7 @@ jiku 2 release
 +         macro which wants the error positioned at a particular tree subclasses it and overrides
 +         `record`/`abort` to pass the position.
 +     refer contingency.abortive
-+     entry #diagnostics   `Diagnostics.omit`, as a given: a compile-time error needs no stack trace
++     entry #diagnostics   `Diagnostics.omit`, as a given: a compiletime error needs no stack trace
 +     entry #record   halts the compilation with the error's message
 +     entry #abort   halts the compilation with the error's message
 +     entry #certify   a no-op
@@ -135,8 +141,8 @@ jiku 2 release
 +     detail
 +         A `Tactic[exception]` for an error type with an `is Fatal` given: `record` and `abort`
 +         both ask the `Fatal` instance for the error's `Exit` status and `terminate()` the
-+         process with it. `strategies.fatalErrors` provides the pure instance. Not exported to
-+         the `soundness` umbrella: it is reached through the strategy, not named directly.
++         process with it. `strategies.fatalErrors` provides the pure instance, and the
++         tactic is usually reached through that strategy rather than named directly.
 +     refer contingency.Fatal
 +     entry #diagnostics   stack traces are captured, as a given
 +     entry #record   terminates the process with the error's status
@@ -145,3 +151,24 @@ jiku 2 release
 +
 
 @ 0 142 0 0dcf3b737b2556dc025a5b909e0ffe0c
+
+@ 0 1 0 18dfdd7858a164761a5763426b91a008
++     `safely(block)` evaluates the block with a `Tactic.Optional` in scope and returns
+
+@ 0 1 0 1bd27c63c55cbe2906f164800f2d9108
++     `capture[error](block)` evaluates the block with a `Tactic.Either` and returns the
+
+@ 0 1 0 1cb6e34730be82fe0b245d945dcc07b7
++     `attempt[error](block)` evaluates the block with a `Tactic.Attempt` and returns
+
+@ 0 1 0 175be6bf339fe26501413bde5d720fc0
++     `amalgamate[error](block)` evaluates the block with a `Tactic.Amalgamate` and returns
+
+@ 0 1 0 15c1749d6feb5578017ff059dc11085f
++     written inline — the macro reads the cases at compiletime to find which error types they
+
+@ 0 1 0 0242f79d1a0cc8aa17041263d1ab9e43
++     `collection.survive[result][error](element => …)` applies the lambda to each element under
+
+@ 0 1 0 01e1882b19fdd9721d8ddbe9e1c7e0f0
++       Not for direct use. The object reads a handler's match cases at compiletime to find

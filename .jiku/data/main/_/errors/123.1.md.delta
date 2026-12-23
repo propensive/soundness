@@ -1,3 +1,4 @@
 jiku 2 release
 
-% 0 1 0 0de3c9840ca5adc618c079b35d1fc370
+@ 0 1 0 09a39cc0f3f9a11418ae333fcb3be6f6
++ row  `↯/s.123.1.26`  `InvalidConfig`  A configuration key or value is malformed: a key with no section, say.  `↯/s.123.1.26 the Git operation could not be completed because is not a valid value for nosection`  Use a `section.name` or `section.subsection.name` key.

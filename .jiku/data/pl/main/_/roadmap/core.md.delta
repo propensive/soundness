@@ -61,7 +61,12 @@ jiku 2 language
 + wątkami w komórce, która pożycza je pod blokadą. Sekwencja indeksowana jest ostatnią z kolekcji
 + platformy, która pod spodem jest kolekcją standardową.
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+! Inside the libraries the standard collections are still common as working storage. About two
+! hundred source files import a Scala collection directly, about a hundred and fifty use a
+! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
+! forty a concurrent one. Loops that count an integer index are still common in the lowest
+! layers, where speed matters most.
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + Wewnątrz bibliotek kolekcje standardowe są wciąż powszechne jako pamięć robocza. Około dwustu
 + plików źródłowych bezpośrednio importuje kolekcję Scali, około stu pięćdziesięciu używa
 + rozszerzalnego bufora z bibliotek Scali lub Javy, mniej więcej pięćdziesiąt wymienia kolekcję

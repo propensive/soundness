@@ -1,0 +1,13 @@
+jiku 2 release
+
+@ 0 1 0 0733ebe7ead010890a9113b9a369b7b9
++       truecolor, with alpha where both the raster's layout and the format (`Rasterizable#alpha`)
+
+@ 0 1 0 1d2ded1de8bcabd90abc50aa9781fcf2
++       Every raster is rescaled to eight-bit truecolor on the way out, with alpha where the
+
+@ 0 1 0 14d5c8a6c483a7c6059de195d9768b90
++       covers every critical chunk and color type (grayscale, truecolor, palette, with and
+
+@ 0 1 0 13c14bf4f06f5a360120069d4035c0d1
++       eight-bit truecolor, with alpha when the raster's layout has it, choosing each

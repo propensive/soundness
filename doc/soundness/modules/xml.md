@@ -217,8 +217,6 @@ run
 Out.println(Profile(t"Falstaff", Unset, Map(t"sack" -> 3)).in[Xml].show)
 ```
 
-In summary:
-
 ```tabular
 column  Scala
 column  XML
@@ -700,8 +698,8 @@ for JSON Schema, and [Records](records.md) describes the records themselves.
 
 ### Positions and errors
 
-A malformed document raises a `Parse.Error`. Its position is not merely a line number but a
-range: the offset and length of the text at fault. A tool can therefore underline exactly the
+A malformed document raises a `Parse.Error`. Its position is a range, and not a line number:
+the offset and length of the text at fault. A tool can therefore underline exactly the
 mismatched closing tag or the unterminated attribute, not the whole line.
 
 The positions of *well-formed* content are recorded on request, in the same way as for

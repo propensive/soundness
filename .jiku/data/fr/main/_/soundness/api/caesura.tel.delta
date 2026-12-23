@@ -20,7 +20,14 @@ jiku 2 language
 
 % 0 1 0 15d95f305756d2db055618a7d945de9b
 
-@ 0 7 0 138fe60680cbfc461c2151af6d078be4
+!       Each field takes as many cells as its span (`Spannable`): one for a field which is
+!       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
+!       a header-bearing format, each field is instead found by the column of its own name,
+!       exactly as the field is spelt, and a field whose column is absent receives an empty
+!       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
+!       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
+!       decoded cleanly.
+@ 0 7 0 0af38d622b2f361209adb73c53c4f779
 +     detail
 +         Chaque champ prend autant de cellules que son étendue (`Spannable`) : une pour un champ
 +         `Decodable in Text`, et la somme des étendues de ses propres champs pour une case class

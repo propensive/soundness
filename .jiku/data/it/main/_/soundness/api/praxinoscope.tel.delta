@@ -1,6 +1,26 @@
 jiku 2 language
 
-@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
+!       What is rejected, and why: a backreference `\1` or `\k<name>` (`Backreference`),
+!       lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), a possessive `*+`
+!       (`PossessiveQuantifier`), an atomic group `(?>…)` (`AtomicGroup`), a flag letter other
+!       than `i`, `m`, `s`, `U` (`Flag`), a repetition count over 1000 (`RepetitionTooLarge`),
+!       an escape of a letter with no meaning (`InvalidEscape`), and the structural faults an
+!       unclosed group, class or repetition, a stray `)`, an empty `[]` or an inverted `[z-a]`.
+!       A `{` not followed by a digit is a literal, as RE2 reads it, so `a{x}` matches those
+!       four characters.
+!   entry .apply   `Motif(text)`: the same as `.parse`
+!   entry .staged   rebuilds a motif compiled at compile time, at most once per pattern
+!       `Motif.staged(pattern, captures, program)` is what a staged motif expands to: the
+!       program is by-name and is materialized only on the first call for a pattern, then
+!       served from a cache keyed by the pattern text. A `case r"…" =>` under
+!       `regexBackends.re2` constructs its extractor on every match, so without the cache the
+!       staged tables would be rebuilt each time. A staged motif's `node` is `Node.Empty`.
+!   entry .quotable   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
+!   entry .maxRepetition   the largest count a `{n,m}` quantifier may name: 1000, as RE2 sets it
+!       Bounded repetitions compile by expansion, so the cap bounds program size; exceeding it
+!       is `Motif.Error.Reason.RepetitionTooLarge`.
+!   entry .Node   the structural form of a parsed pattern
+@ 0 20 0 0b61370838cde78b11c86a25ff97f5f4
 +       Cosa viene rifiutato, e perché: un riferimento all'indietro `\1` o `\k<name>`
 +       (`Backreference`), il lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), un
 +       quantificatore possessivo `*+` (`PossessiveQuantifier`), un gruppo atomico `(?>…)`

@@ -7,7 +7,13 @@ jiku 2 language
 +     さらに、enigmatic の署名用の暗号方式が実装する `Signing` インターフェース、enigmatic の `hmac[Sha2[256]](key)` が使う JCE 名である `Hash#hmacName`、64 ビット値の上の Feistel ネットワークである `Feistel` を持つ。
 +     また `multihash` コンポーネントには、multiformats 仕様の自己記述的な `Multihash` エンベロープと、各アルゴリズムを登録済みのコードに対応させる `Multicodec` がある。
 
-@ 0 6 0 0480b49332d729a70895b63b291546a6
+!       A `Permit[concession]` is the capability `digest`, `checksum`, enigmatic's `hmac`,
+!       `encrypt` and `sign`, and telekinesis's TLS configuration require before using something
+!       NIST SP 800-131A lists as deprecated or disallowed: `digest[Md5]` needs a
+!       `Permit[Concession.Md5]`, `digest[Crc32]` a `Permit[Concession.NonCryptographic]`. It is
+!       erased, so it costs nothing at runtime; it is a compile-time gate. A `Permit` is a
+!       `Permit.Processing` too, so it also covers verifying and decrypting.
+@ 0 6 0 0223c73505dc337405d6348bde4d64ea
 +       `Permit[concession]` は、NIST SP 800-131A が非推奨または禁止として挙げるものを使う前に、`digest`、`checksum`、enigmatic の `hmac`、`encrypt`、`sign`、そして telekinesis の TLS 構成が要求するケイパビリティである。
 +       `digest[Md5]` には `Permit[Concession.Md5]` が、`digest[Crc32]` には `Permit[Concession.NonCryptographic]` が必要である。
 +       これは消去されるので、実行時のコストはない。

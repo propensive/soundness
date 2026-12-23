@@ -33,7 +33,35 @@ jiku 2 language
 +     entry .textualizable   `Q32` を `7`、`-5/3`、`NaR` の形で描画する
 +     entry .addable   `Q32 + Q32`。インラインで、アロケーションを行わない
 
-@ 0 28 0 18069c75983dc8b31db65906347b7c72
+!         The companion of the opaque type `U64`, exported with it to the `hypotenuse` package.
+!     entry .Min   zero
+!     entry .Max   `18446744073709551615`, every bit set
+!     entry .underlying   evidence that a `U64` is a `Long` underneath, for the opaque-type machinery
+!     entry .addable   `U64 + U64`, as the `CheckOverflow` policy in scope defines it
+!         The instance is `overflow.addU64` for the `CheckOverflow` given in scope, typed by its
+!         singleton type so that the addition inlines to a single `ladd` under
+!         `arithmeticOptions.uncheckedOverflow`. Under `checkedOverflow` the result is `U64
+!         raises Arithmetic.Error`, raised when the sum comes out below either operand.
+!     entry .subtractable   `U64 - U64`, as the `CheckOverflow` policy in scope defines it
+!         `overflow.subtractU64`: wrapping under `uncheckedOverflow`; under `checkedOverflow`,
+!         raising `Arithmetic.Error` when the subtrahend is the larger.
+!     entry .multiplicable   `U64 * U64`, as the `CheckOverflow` policy in scope defines it
+!         `overflow.multiplyU64`: under `checkedOverflow`, raising `Arithmetic.Error` when the
+!         product's high word is nonzero (`Math.unsignedMultiplyHigh`).
+!     entry .divisible   `U64 / U64`, unsigned, as the `DivisionByZero` policy in scope defines it
+!         `division.divideU64`, dividing with `Long.divideUnsigned`. Under
+!         `arithmeticOptions.uncheckedDivision` a zero divisor throws the JVM's
+!         `ArithmeticException`; under `checkedDivision` it raises `Arithmetic.Error`.
+!     entry .fromDigits   a `U64` from an integer literal, under `genericNumberLiterals`
+!         Parsed as unsigned; a literal that is not a valid unsigned 64-bit integer fails at
+!         compile time.
+!     entry .textualizable   renders the unsigned decimal value as `Text`
+!     entry .apply   `U64(bits: B64)`: reads a bit pattern as an unsigned integer
+!         Free: the pattern is the value. `U64(Long.MinValue.bits)` is `9223372036854775808`.
+!     entry .orderable   unsigned comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
+!         In implicit scope through the companion; compares with `Long.compareUnsigned`.
+!   entry .U32   an unsigned 32-bit integer, from `0` to `4294967295`; see `hypotenuse.U32`
+@ 0 28 0 06620489d6dde86905956d44f6506fb0
 +         不透明型 `U64` のコンパニオンで、型とともに `hypotenuse` パッケージにエクスポートされる。
 +     entry .Min   ゼロ
 +     entry .Max   `18446744073709551615`。すべてのビットが立っている
@@ -86,7 +114,27 @@ jiku 2 language
 +     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための符号なし比較
 +   entry .U16   符号なし 16 ビット整数。`0` から `65535` まで。`hypotenuse.U16` を参照
 
-@ 0 20 0 19e8efa0c665181a1c5f61eb07d6927c
+!         The companion of the opaque type `U16`, exported with it to the `hypotenuse` package.
+!     entry .Min   zero
+!     entry .Max   `65535`, every bit set
+!     entry .underlying   evidence that a `U16` is a `Short` underneath
+!     entry .addable   `U16 + U16`, from the `CheckOverflow` policy in scope
+!         `overflow.addU16`; computed in an `Int` and, under `checkedOverflow`, checked against
+!         `65535`.
+!     entry .subtractable   `U16 - U16`, from the `CheckOverflow` policy in scope
+!         `overflow.subtractU16`; under `checkedOverflow`, a negative result raises
+!         `Arithmetic.Error`.
+!     entry .multiplicable   `U16 * U16`, from the `CheckOverflow` policy in scope
+!         `overflow.multiplyU16`; `U16(256) * U16(256)` overflows under `checkedOverflow`.
+!     entry .divisible   `U16 / U16`, from the `DivisionByZero` policy in scope
+!     entry .fromDigits   a `U16` from an integer literal, under `genericNumberLiterals`
+!         Error `↯/s.27.12`, _a U16 may not be less than 0_, and error `↯/s.27.14`, _a U16 may not be greater
+!         than 65535_, are reported at compile time for a literal out of range.
+!     entry .textualizable   renders the unsigned decimal value as `Text`
+!     entry .apply   `U16(bits: B16)`: reads a bit pattern as an unsigned integer
+!     entry .orderable   unsigned comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
+!   entry .U8   an unsigned 8-bit integer, from `0` to `255`; see `hypotenuse.U8`
+@ 0 20 0 169264838cf50be3051402996d13d338
 +         不透明型 `U16` のコンパニオンで、型とともに `hypotenuse` パッケージにエクスポートされる。
 +     entry .Min   ゼロ
 +     entry .Max   `65535`。すべてのビットが立っている
@@ -108,7 +156,24 @@ jiku 2 language
 +     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための符号なし比較
 +   entry .U8   符号なし 8 ビット整数。`0` から `255` まで。`hypotenuse.U8` を参照
 
-@ 0 17 0 10a7ce648b5b15e104a86beccbdc26d5
+!         The companion of the opaque type `U8`, exported with it to the `hypotenuse` package.
+!     entry .Min   zero
+!     entry .Max   `255`, every bit set
+!     entry .underlying   evidence that a `U8` is a `Byte` underneath
+!     entry .addable   `U8 + U8`, from the `CheckOverflow` policy in scope
+!         `overflow.addU8`; under `checkedOverflow`, a sum above `255` raises
+!         `Arithmetic.Error`.
+!     entry .subtractable   `U8 - U8`, from the `CheckOverflow` policy in scope
+!     entry .multiplicable   `U8 * U8`, from the `CheckOverflow` policy in scope
+!     entry .divisible   `U8 / U8`, from the `DivisionByZero` policy in scope
+!     entry .fromDigits   a `U8` from an integer literal, under `genericNumberLiterals`
+!         Error `↯/s.27.8`, _a U8 may not be less than 0_, and error `↯/s.27.9` for a literal above the upper
+!         bound, are reported at compile time.
+!     entry .textualizable   renders the unsigned decimal value as `Text`
+!     entry .apply   `U8(bits: B8)`: reads a bit pattern as an unsigned integer
+!     entry .orderable   unsigned comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
+!   entry .S64   a signed 64-bit integer, two's complement, from `S64.Min` to `S64.Max`; see `hypotenuse.S64`
+@ 0 17 0 066f62ac71563d690e359d7a471db157
 +         不透明型 `U8` のコンパニオンで、型とともに `hypotenuse` パッケージにエクスポートされる。
 +     entry .Min   ゼロ
 +     entry .Max   `255`。すべてのビットが立っている
@@ -163,7 +228,19 @@ jiku 2 language
 +     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための符号付き比較
 +   entry .S16   符号付き 16 ビット整数。2 の補数で、`-32768` から `32767` まで。`hypotenuse.S16` を参照
 
-@ 0 12 0 101626815565f4800389608c1af8f03f
+!     entry .underlying   evidence that an `S16` is a `Short` underneath
+!     entry .addable   `S16 + S16`, from the `CheckOverflow` policy in scope
+!     entry .subtractable   `S16 - S16`, from the `CheckOverflow` policy in scope
+!     entry .multiplicable   `S16 * S16`, from the `CheckOverflow` policy in scope
+!     entry .divisible   `S16 / S16`, truncating, from the `DivisionByZero` policy in scope
+!     entry .fromDigits   an `S16` from an integer literal, under `genericNumberLiterals`
+!         Error `↯/s.27.1`, _an S16 may not be less than -32768_, and error `↯/s.27.7`, _an S16 may not be
+!         greater than 32767_, are reported at compile time.
+!     entry .textualizable   renders the signed decimal value as `Text`
+!     entry .apply   `S16(bits: B16)`: reads a bit pattern as a signed integer
+!     entry .orderable   signed comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
+!   entry .S8   a signed 8-bit integer, two's complement, from `-128` to `127`; see `hypotenuse.S8`
+@ 0 12 0 072cfddd19d82557134580e8c2ddd339
 +     entry .underlying   `S16` の実体が `Short` であるという証拠
 +     entry .addable   `S16 + S16`。スコープ内の `CheckOverflow` ポリシーによる
 +     entry .subtractable   `S16 - S16`。スコープ内の `CheckOverflow` ポリシーによる
@@ -177,7 +254,22 @@ jiku 2 language
 +     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための符号付き比較
 +   entry .S8   符号付き 8 ビット整数。2 の補数で、`-128` から `127` まで。`hypotenuse.S8` を参照
 
-@ 0 15 0 1e4ccc56e0debddc1c02b3ef3732375d
+!     entry .underlying   evidence that an `S8` is a `Byte` underneath
+!     entry .addable   `S8 + S8`, from the `CheckOverflow` policy in scope
+!     entry .subtractable   `S8 - S8`, from the `CheckOverflow` policy in scope
+!     entry .multiplicable   `S8 * S8`, from the `CheckOverflow` policy in scope
+!     entry .divisible   `S8 / S8`, truncating, from the `DivisionByZero` policy in scope
+!     entry .fromDigits   an `S8` from an integer literal, under `genericNumberLiterals`
+!         Error `↯/s.27.6`, _an S8 may not be less than -128_, and error `↯/s.27.13`, _an S8 may not be
+!         greater than 127_, are reported at compile time.
+!     entry .textualizable   renders the signed decimal value as `Text`
+!     entry .apply   `S8(bits: B8)`: reads a bit pattern as a signed integer
+!     entry .inquality   signed comparison for `<`, `<=`, `>`, `>=`, `min` and `max`
+!         The `S8 is Orderable` given, in implicit scope through the companion; it is the
+!         counterpart of the `orderable` given of every other numeric type, under a different
+!         name.
+!   entry .F64   a 64-bit IEEE floating-point number, with mixed arithmetic against anything that widens to it; see `hypotenuse.F64`
+@ 0 15 0 0d4132991e37912d03e7af0cdbc4a7ad
 +     entry .underlying   `S8` の実体が `Byte` であるという証拠
 +     entry .addable   `S8 + S8`。スコープ内の `CheckOverflow` ポリシーによる
 +     entry .subtractable   `S8 - S8`。スコープ内の `CheckOverflow` ポリシーによる

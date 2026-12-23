@@ -84,7 +84,7 @@ detail
     - `parasite.jvm` — `GarbageCollection` (`Vm.intercept[GarbageCollection]`) and `Heap`,
       over the JVM's management beans.
 
-    Everything is exported to the `soundness` umbrella except `Root`, `ThreadSupervisor` and
+    Everything is exported to the `soundness` umbrella except `Root`, `Spawnable`, `ThreadSupervisor` and
     the `emits` type alias, which are reached as `parasite.Root`, `parasite.ThreadSupervisor`
     and `parasite.emits`; the `threads`, `supervisors` and `unsupervised` objects and the
     `probates` and `retryTenacities` packages merge with the umbrella's own, so a user writes
@@ -721,8 +721,8 @@ entry .Supervisor   the execution strategy: how strands are forked, parked, slep
       whole platform seam: a backend for a different execution model — an event loop over
       WASI waitable sets, say — is a `Supervisor` implementation selected by a `Threading`
       given, and nothing else in parasite touches the platform. The implementations provided
-      are `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
-      and `Supervisor.Javascript`, each the value a `threads` given hands out.
+      are `Supervisor.Platform`, `Supervisor.Stack`, `Supervisor.Virtual`, `Supervisor.Adaptive`,
+      `Supervisor.Pooled` and `Supervisor.Javascript`, each the value a `threads` given hands out.
 
       A supervisor is a `Durable` capability: forking and parking are effects, and a pool
       holds live threads. The global singletons are static capabilities, so a public class or
@@ -749,6 +749,11 @@ entry .Supervisor   the execution strategy: how strands are forked, parked, slep
       stack. Named `platform`; selected by `threads.platformThreads`, and the supervisor behind
       `supervisors.globalSupervisor` and `unsupervised.orphanMonitor`. On Scala Native it is
       what `Supervisor.Virtual` and `Supervisor.Adaptive` fork through too.
+
+  entry .Stack   runs each task on a new platform thread with a stack of a given size
+      `Supervisor.Stack(stack)` takes the size as a `Memory`, for work which recurses deeply.
+      The size is a request, which the runtime may round or ignore. Named `stack`; made by
+      `threads.stackThreads`.
 
   entry .Pooling   a supervisor which hands tasks to idle carrier threads instead of starting one per task
     detail
@@ -861,8 +866,8 @@ entry .Strand   the handle on a unit of execution a supervisor forked: interrupt
       single `.Eager`; and the pooled supervisor's strands are its carriers and task entries.
       `unpark` lives here rather than on `Supervisor` because the wake side of a `Promise`
       runs with no `Monitor` in scope, possibly on a foreign strand: a strand must be
-      self-wakeable. `Promise` stores its waiters in a `Set[Strand]`, so two handles on the
-      same thread are equal.
+      self-wakeable. `Promise` keeps its waiters by their `serial` numbers, and two handles on
+      the same thread share one.
   refer parasite.Supervisor
   entry .Eager   the strand of a task which ran to completion at its fork, under `Supervisor.Javascript`
       Interrupting, joining and unparking it do nothing: by construction there is nothing
@@ -870,7 +875,7 @@ entry .Strand   the handle on a unit of execution a supervisor forked: interrupt
   entry .Threaded   a strand over a `java.lang.Thread`
     detail
         `interrupt()` is `thread.interrupt()`, `join()` is `thread.join()`, and `unpark()` is
-        `LockSupport.unpark(thread)`. Two `Threaded` strands are equal when their threads are,
+        `LockSupport.unpark(thread)`. Two `Threaded` strands on one thread are one waiter,
         however they were obtained.
     entry #thread   the underlying thread
   entry #interrupt   requests cancellation of the strand
@@ -1126,8 +1131,8 @@ entry .AsyncTactic   the `Tactic` a task body raises through: it throws the erro
 entry .Probate   the policy for a task's unfinished children and escaped errors
   detail
       A `Probate` has two parts. `cleanup(worker)` decides the fate of a child still running
-      when its parent's body completes, by what it does with `Worker#delegate`: the four of the
-      `probates` package await it, cancel it, raise `Async.Error(Incomplete)` or panic. `trap`
+      when its parent's body completes, by what it does with `Monitor#delegate`: the three of the
+      `probates` package await it, cancel it or panic. `trap`
       decides the fate of an error which escaped a fire-and-forget worker — a `daemon`, or a
       task its parent abandoned — and by default escalates it, so that nothing is dropped;
       `contain { … }.protect { … }` overrides it near where work is spawned.
@@ -1362,7 +1367,7 @@ entry .Destruction   a value becoming unreachable: `value.intercept[Destruction]
   detail
       Registers the action with a `java.lang.ref.Cleaner`, so it runs after the value has
       become phantom-reachable, as a finalizer would but without resurrecting the value. The
-      action must not reference the value, or it is never collected. Cancelling the `Hook`
+      action must not reference the value, or it is never collected. Canceling the `Hook`
       cleans up the registration without running the action.
   entry .interceptable   `Destruction is Interceptable onto any value`: registers a cleaner action
 
@@ -1435,6 +1440,9 @@ entry .threads   the threading models, each a `Threading` given to import by nam
   entry .pooledThreads   tasks on reusable carrier threads: `Supervisor.Pooled`
       For fine-grained fan-out, where a thread start per task would dominate; a task has no
       thread of its own, so thread-locals persist across the tasks a carrier runs.
+  entry .stackThreads   each task on a platform thread with a stack of a given size: `Supervisor.Stack`
+      A method and not a given, since it takes the size: bind its result for a `supervise`
+      block, as `given Threading = threads.stackThreads(256.mib)`.
   entry .javascriptThreads   tasks run eagerly at their fork, on one strand: `Supervisor.Javascript`
       The model for Scala.js, with the limits of a single strand: no interleaving, instant
       sleeps, and a panic on a wait which no completed task could ever end.
@@ -1465,7 +1473,7 @@ entry .unsupervised   a process-lifetime monitor for blocking outside any `super
   refer parasite.supervise
   entry .orphanMonitor   a root `Monitor` with no scope, over `Supervisor.Platform`
 
-entry .probates   the four completion policies, each a `Probate` given to import by name
+entry .probates   the three completion policies, each a `Probate` given to import by name
   detail
       A probate decides what a parent does with a child still running when the parent's body
       completes, and one must be in scope for every `async`, `task` and `daemon`; `import

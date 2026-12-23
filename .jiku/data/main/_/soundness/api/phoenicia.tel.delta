@@ -1,67 +1,19 @@
 jiku 2 release
 
-% 0 1 0 1a8758cd20d8695002b401b160f72e50
+@ 0 1 0 145ff5b5a9752f71107a2b4b464c3d9b
++       `Face of "Inter"`, which carries its request in its type for the compiletime check.
 
-% 0 2 0 07f141a59938878703f7bc250d838d35
+@ 0 1 0 05d1f4b20eb2a54d14e35da826795286
++       rather than chosen by name, so the compiletime check leaves it to the runtime check.
 
-% 0 2 0 127826608f0319c8165194304187fdad
+@ 0 1 0 110741495f4810e116b8e25c08282f70
++         `Enabled` type rather than the tag, and the compiletime check skips it.
 
-% 0 2 0 1ba17debb530d6350f4584af05766fd9
+@ 0 1 0 08f3a7dd2f53122609f54eb03f7488b9
++       `Face.Runtime`, and the compiletime check skips what it cannot see.
 
-% 0 1 0 069b739c53a35e9c1d7a674b8f33b589
+@ 0 1 0 1702f6199b769ce8090b0798f03adfb2
++         not checked, which is the form the compiletime check uses when a face's weight or slant
 
-% 0 1 0 16f6327c264ddd591ffefab09e9b8d31
-
-% 0 1 0 1e9b940ee706118511919d6cc80d7a19
-
-% 0 4 0 13b3372f7defb4910c6975cbdc53f661
-
-% 0 1 0 0650b982f48b71a418af90261d80879b
-
-% 0 1 0 06f802080c0eba3b198e485a0fbdc2e0
-
-% 0 8 0 05a5480e13dd3936113092f7f3743938
-
-% 2 2 0 14a342133c08a1e200440271d892b70e
-
-% 0 3 0 0681e3ab8061f62513ecb51dbeb5c66c
-
-% 0 4 0 0a3cadd0d0ceef020c9e2dca48c45012
-
-% 0 8 0 12074c409a33b06205e119c386979227
-
-% 0 7 0 049822e5ebbe5bb4170e36dcfccbb1c9
-
-% 0 3 0 10e749ea46aea56f15a9d42543fc5640
-
-% 0 7 0 0a6b5cd0122835100ccf43a0777d40eb
-
-% 2 2 0 15e0a60892a795a11e2ce42be79bba08
-
-% 0 23 0 0146bc04b8a439060794b45a461eba4e
-
-% 0 1 0 0da7fdf9eabc06e10243b75fc786a2d2
-
-% 0 1 0 0756fa753eb4d81a0abd63bd3cd5f0c6
-
-% 0 1 0 10c25b5aeada6fa11a6046d2f36b2f18
-
-% 0 1 0 13410f4ca96100be185ce8b1b10612f7
-
-% 0 1 0 0a01544f0c366f23042338d5e6e8312f
-
-% 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
-
-% 0 3 0 18612547beb4186a001e8cb169a95568
-
-% 0 1 0 113c33f6f3bcef450e186b70a3e8a3ae
-
-% 0 1 0 11e31c337f8648850d18329d9eb84886
-
-% 0 1 0 19357b7b24b627041bfd3875e13dc63f
-
-% 0 1 0 0c1c7ebd431dbd3a159da6d2b5f637c5
-
-% 0 1 0 100b08ce44bd97ac10ef32c5a9355546
-
-% 0 1 0 1700fb1a55e32aa8088fec149dd1c9da
+@ 0 1 0 1390a6839c9b33c013d237f2f40a2792
++       The inline `.apply` and `.of` add the compiletime check in front of it; code which

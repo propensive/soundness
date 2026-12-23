@@ -1,7 +1,7 @@
 # A message needs a courier and a sender
 
-`send` does not reach for a mail server of its own. It takes a `Email.Courier`, which delivers the
-message, and a `Email.Sender`, which is who it is from, out of its context. A method which sends
+`send` does not reach for a mail server of its own. It takes an `Email.Courier`, which delivers the
+message, and an `Email.Sender`, which is who it is from, out of its context. A method which sends
 mail says so, and the type of its result is whatever that courier gives back.
 
 ```scala fuel

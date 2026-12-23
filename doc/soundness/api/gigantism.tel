@@ -51,9 +51,11 @@ detail
     The vocabulary and `metaprogramming` reach into the compiler's internal API
     (`dotty.tools.dotc`), so they are tied to the compiler version Soundness is built with. A
     library which only names `Term`, `Type` or `Position` in a signature does not need the
-    compiler on its classpath. The library has a single source set, `gigantism.core`. `Term`,
-    `Type`, `Symbol`, `Lucid`, `Macro`, `Every`, `every`, `term`, `untyped`, `Metaprogramming`
-    and `metaprogramming` are exported to the `soundness` umbrella; `Pattern`, `Definition`,
+    compiler on its classpath. The library has two source sets: `gigantism.core`, and
+    `gigantism.derivation`, which holds the `derived` of `Quotable` and `Spliceable`. `Term`,
+    `Type`, `Symbol`, `Kind`, `Lucid`, `Macro`, `Quotable`, `Spliceable`, `derived`, `Every`, `every`,
+    `term`, `untyped`, `Metaprogramming` and `metaprogramming` are exported to the `soundness`
+    umbrella; `Pattern`, `Definition`,
     `Statement`, `Tree` and `Position` are reached as `gigantism.Pattern` and so on, or with
     `import gigantism.*`.
 
@@ -431,8 +433,7 @@ entry .Quotable   a type whose values a macro can write out as terms: `value is 
       collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
       each of whose elements must be `Quotable`. A collection is written out as its own literal,
       `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
-      elements or keys in scope where the macro is expanded. The standard library's `List` and
-      `Seq` have instances too, for a macro whose generated code still works in them.
+      elements or keys in scope where the macro is expanded.
 
       A case class, an enumeration or a sealed type is declared `derives Quotable`, where
       `gigantism.derived` is imported, and is written out as its constructor applied to the term

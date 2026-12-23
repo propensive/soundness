@@ -793,7 +793,7 @@ entry .Variable   a logical variable at a suspended frame, in the form the progr
 
 entry .ObjectId   a JDWP object identifier: `Jdwp.Ref[Jdwp.Ref.Object]`
     Every identifier the VM hands out is a `Jdwp.Ref` tagged by a phantom kind, so the nine
-    aliases are distinct at compile time and free at runtime. `ThreadId`, `ThreadGroupId`,
+    aliases are distinct at compiletime and free at runtime. `ThreadId`, `ThreadGroupId`,
     `StringId` and `ClassLoaderId` widen to `ObjectId`, since in JDWP a thread, a thread group,
     a string and a class loader all *are* objects; `ReferenceTypeId`, `MethodId`, `FieldId` and
     `FrameId` do not. The null object is `Jdwp.Ref.empty`, tested with the `empty` extension.
@@ -841,7 +841,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
   entry .Handshake   the fourteen ASCII bytes `JDWP-Handshake` each end sends, and expects back, before any packet
   entry .Ref   one opaque `Long` tagged by a phantom kind: the type beneath every JDWP identifier
     detail
-        `Ref[kind]` is a `Long` at runtime and a distinct type per `Ref.Kind` at compile time,
+        `Ref[kind]` is a `Long` at runtime and a distinct type per `Ref.Kind` at compiletime,
         so a `ThreadId` can never be passed where a `FieldId` is wanted, while the covariance
         in the kind lets a `ThreadId` widen to an `ObjectId`. `Ref(long)` makes one and
         `Ref.empty` is the null object (identifier zero); the extensions `long` and `empty` read
@@ -922,7 +922,7 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
         stays an identifier with its runtime tag, for `Halt` and `Variable.Snapshot` to
         interpret. `Halt#assign` takes a `Value` of the variable's erased type.
     entry .inspectable   renders a primitive by its own notation, a reference as `tag＠id`, and null as `null`
-        Parameterised over the enumeration's case types, since `Inspectable` is invariant: an
+        Parameterized over the enumeration's case types, since `Inspectable` is invariant: an
         instance for `Value` alone would not cover `OfInt` or `Reference`.
   entry .Modifier   the constraints on an event request, each with its JDWP modkind
     detail

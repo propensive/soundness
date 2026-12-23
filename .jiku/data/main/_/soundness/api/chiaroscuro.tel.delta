@@ -1,4 +1,0 @@
-jiku 2 release
-
-@ 0 1 0 108a3043c71c984318031be0ed805235
-+       falls to `Inspectable`'s marked `toString`. The companion's `.list`, `.series` and

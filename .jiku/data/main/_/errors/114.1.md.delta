@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 03b39a17f3fb9a0409fcda5d5b61298a
++ # `↯/s.114.1` — `Lsp.Error`
+
+@ 0 1 0 154c2bfd3d8d62430a6aef5b90e10755
++ the server cannot satisfy, and any fault a handler chooses to raise: a raised `Lsp.Error`
+
+@ 1 0 0 0bf4b320929a657d11db764f7be7b0f2
++ row  `↯/s.114.1.11`  `Unstarted`  `-32000`  `↯/s.114.1.11 the language server could not be started`
+
+@ 1 0 0 10927a913cce16ff105257a3849e2a75
++
++ ## See also
++
++ - Source: `lib/exegesis/src/core/exegesis.Lsp.scala`

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 154b959d8656ac6f1bafadcecf0a4699
++ bytes mean, in the format's own vocabulary. [Binary data](binary-data.md#reading) shows the
+
+@ 0 1 0 1ed1b9570f05cf5e110af18d32547158
++ Under `codecs.strict`, `read[Person in Cbor]` and `in[Data over Cbor]` never fall back to the

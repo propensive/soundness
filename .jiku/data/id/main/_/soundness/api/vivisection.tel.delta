@@ -8,7 +8,29 @@ jiku 2 language
 +       `Variable` tidak diekspor ke `soundness`, karena katanya terlalu umum untuknya: tulis
 +       `vivisection.Variable`.
 
-@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
+!         `Ref[kind]` is a `Long` at runtime and a distinct type per `Ref.Kind` at compile time,
+!         so a `ThreadId` can never be passed where a `FieldId` is wanted, while the covariance
+!         in the kind lets a `ThreadId` widen to an `ObjectId`. `Ref(long)` makes one and
+!         `Ref.empty` is the null object (identifier zero); the extensions `long` and `empty` read
+!         one back. The wire width of each kind is negotiated per connection (`IdSizes`), which is
+!         why `Reader` and `Writer` are built with the sizes.
+!     entry .Kind   the root of the phantom kinds a reference may carry
+!     entry .Object   the kind of any object reference; `Thread`, `Group`, `Str` and `Loader` extend it
+!     entry .Thread   the kind of a thread reference
+!     entry .Group   the kind of a thread-group reference
+!     entry .Str   the kind of a string reference
+!     entry .Loader   the kind of a class-loader reference
+!     entry .Type   the kind of a reference-type (class, interface or array type) identifier
+!     entry .Method   the kind of a method identifier
+!     entry .Field   the kind of a field identifier
+!     entry .Frame   the kind of a frame identifier
+!     entry .apply   `Ref[kind](long)`: wraps an identifier the VM sent
+!     entry .empty   the null object, identifier zero, at any kind
+!     entry .showable   renders a reference as its decimal identifier
+!   entry .long   the identifier a reference wraps, as a `Long`; an extension on any `Ref`
+!   entry .empty   whether a reference is the null object (identifier zero); an extension on any `Ref`
+!   entry .IdSizes   the five negotiated identifier widths, in bytes, each 1 to 8
+@ 0 22 0 0c9a17ccca024fb6069e350b911c9afe
 +         `Ref[kind]` adalah `Long` saat waktu eksekusi dan tipe tersendiri per `Ref.Kind` saat waktu
 +         kompilasi, sehingga `ThreadId` tidak pernah dapat diberikan di tempat `FieldId` diharapkan,
 +         sementara kovariansi pada jenisnya memungkinkan `ThreadId` diperlebar menjadi `ObjectId`.

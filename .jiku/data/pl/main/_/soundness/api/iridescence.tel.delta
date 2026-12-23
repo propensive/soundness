@@ -1,0 +1,5 @@
+jiku 2 language
+
+!     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]
+@ 0 1 0 12865a1017cc09891c77b1812defc797
++     rgb"#abcdef".packed    // the same colour as a Pixel[Rgb]

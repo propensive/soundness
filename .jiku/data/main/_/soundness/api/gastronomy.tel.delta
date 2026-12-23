@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1dd4dbf92685112717d504c73653184d
++     Everything but `HashWeakness` is exported to the `soundness` umbrella, and the `providers` and
+
+@ 0 1 0 01c1090a367f7ff312b48c5917805e5e
++       erased, so it costs nothing at runtime; it is a compiletime gate. A `Permit` is a

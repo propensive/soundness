@@ -24,14 +24,14 @@ detail
     val distance = 5*Metre                 // Quantity[Metres[1]]
     val duration = 2*Second                // Quantity[Seconds[1]]
     val speed = distance/duration          // Quantity[Metres[1] & Seconds[-1]]
-    val mixed = 2*Metre + 2*Foot           // 2.61 m: the foot is converted to metres
+    val mixed = 2*Metre + 2*Foot           // 2.61 m: the foot is converted to meters
     speed.show                             // t"2.50 m·s¯¹"
     speed.dimension                        // t"velocity"
     distance + duration                    // does not compile
     ```
 
     The vocabulary has four layers. A `Dimension` is what is measured (`Distance`, `Mass`,
-    `Time`, `Heat`, `Current`, `Luminosity`, `AmountOfSubstance`); a `Units[power, dimension]`
+    `Time`, `Heat`, `Current`, `Luminosity`, `AmountOfSubstance`, `Information`); a `Units[power, dimension]`
     type is one unit of that dimension raised to a power (`Metres[1]`, `Seconds[-2]`), and an
     intersection of them is a `Measure`, the type argument of a `Quantity`; a unit *value* such
     as `Metre`, `Newton` or `Foot` is the quantity of exactly one; and a `MetricUnit` is a unit
@@ -49,7 +49,7 @@ detail
     The library is two source sets:
 
     - `quantitative.core` — `Quantity`, `MetricUnit`, `Temperature` and their arithmetic, the
-      seven dimensions and their SI `Units` types, `Amount`, `Ratio`, `Principal`,
+      eight dimensions and their principal `Units` types, `Amount`, `Ratio`, `Principal`,
       `Designation`, `Normalizable`, the metric prefixes, `Prefixes` for prefix-scaled display,
       the four temperature scales and the `temperatureScales` choice package. It compiles for
       the JVM, Scala.js and Scala Native.
@@ -317,7 +317,7 @@ entry .Dimension   what a unit measures: `Distance`, `Mass`, `Time`, `Heat`, `Cu
     The trait every dimension extends, each a sealed trait with no members: a `Units[power,
     dimension]` type names one, and the dimensional analysis compares quantities by their
     dimensions and powers rather than by their units. The seven SI base dimensions are
-    declared here, each with a `Principal` unit, and so is `Information`, measured in `Bytes`; `Typometry` (the typographic em) is an eighth
+    declared here, each with a `Principal` unit, and so is `Information`, measured in `Bytes`; `Typometry` (the typographic em) is a ninth
     in `quantitative.units`. A dimension of your own is a trait extending `Dimension`, with a
     `Units` type and, if its quantities are to be named, an `Amount` given. A `Dimension` is
     pure, so it never carries a capture set.
@@ -336,8 +336,8 @@ entry .Principal   which unit a dimension's mixed-unit results take: the SI unit
       normalizes to when two units meet: `2*Metre + 2*Foot` and `2*Foot + 2*Metre` are both in
       meters, and `(2*Metre)*(3*Foot)` is in square meters, because `Principal.distance`
       names `Metres`. It also mediates conversion: a `Ratio` between two non-principal units
-      need not exist, since each can be converted through the principal one. The seven givens
-      are the SI base units; a dimension of your own with more than one unit needs a given
+      need not exist, since each can be converted through the principal one. The eight givens
+      are the SI base units and `Bytes`; a dimension of your own with more than one unit needs a given
       `Principal[MyDimension, MyUnits]()` in scope, or arithmetic between its units fails with
       _the operands both represent the physical quantity …, but there is no principal unit
       specified for this dimension_.
@@ -379,7 +379,7 @@ entry .Designation   the symbol a unit renders with: `m`, `kg`, `ft`
       `Designation[Units[1]]` is the typeclass `show` consults for each unit of a quantity's
       measure; `name()` is the symbol and `siPrefix` the prefix it is written with, `NoPrefix`
       for every unit but the kilogram. `text` is the two together. The seven SI base units'
-      givens are here, and every unit in `quantitative.units` carries its own in its
+      givens are here with that of `Bytes`, and every unit in `quantitative.units` carries its own in its
       companion. A unit with no `Designation` renders by its type's name.
 
       ```scala
@@ -438,7 +438,7 @@ entry .Amount   the physical name of a combination of dimensions: `velocity`, `e
       erased given Amount[Units[1, Information], "information"] = !!
       ```
 
-      The seven base dimensions are `distance`, `mass`, `time`, `current`, `temperature`,
+      The base dimensions are `distance`, `mass`, `time`, `current`, `temperature`, `information`,
       `luminosity` and `amount of substance`; the derived names follow the list of physical
       quantities, with `Typometry.quantity` adding `em` in `quantitative.units`.
   entry .apply   `Amount[units]`: the name of a measure, as text; a compile error when it has none
@@ -1275,7 +1275,7 @@ entry .internal2   the trait of extension methods the `Quantity` companion inher
         (Foot*Foot*Kilo(Gram)/(Second*Second*Mole)).dimension   // t"chemical potential"
         ```
 
-entry .protointernal   the compile-time unit algebra behind every quantity operation
+entry .protointernal   the compiletime unit algebra behind every quantity operation
   hidden
   detail
       Not for direct use: the trait `quantitative.internal` extends, holding the macro

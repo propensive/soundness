@@ -47,7 +47,12 @@ jiku 2 language
 + 可变映射或集合可以放在一个在锁下借出它的单元中，在线程之间共享。
 + 索引序列是平台集合中最后一个底层仍是标准集合的。
 
-@ 0 5 0 17181bfaa265042e12f180b0715d9b8a
+! Inside the libraries the standard collections are still common as working storage. About two
+! hundred source files import a Scala collection directly, about a hundred and fifty use a
+! growable buffer of the Scala or Java libraries, some fifty name a Java collection, and nearly
+! forty a concurrent one. Loops that count an integer index are still common in the lowest
+! layers, where speed matters most.
+@ 0 5 0 1e94b96936b7e9e51a281f230e4fbb41
 + 在库的内部，标准集合仍然常被用作工作存储。
 + 大约两百个源文件直接导入 Scala 集合，大约一百五十个使用 Scala 或 Java 库的可增长缓冲区，约五十个提到 Java 集合，近四十个提到并发集合。
 + 在最底层，也就是速度最要紧的地方，对整数索引计数的循环仍然很常见。

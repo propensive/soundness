@@ -97,7 +97,22 @@ jiku 2 language
 +     entry #exit   велит серверу выйти; уведомление, которое завершает корректно ведущий себя сервер
 +     entry #open   сообщает серверу, что документ открыт, с его языком, текстом и версией
 
-@ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
+!         On the client side, `Connection`'s requests raise one for an error response, with the
+!         reason `.reason` recovers from the wire code, and `Lsp.Sessional` raises `Unstarted`
+!         when the server's command cannot be forked. Constructing one needs `Diagnostics` in
+!         scope, as every fulminate error does.
+!     entry .Reason   why the operation failed, each with its JSON-RPC wire `code` and its `number`
+!         The eleven reasons above. `code` is the wire code, `number` the sub-number of error
+!         147.
+!     entry .reason   the reason a wire code names, or `Unset` for a code outside the standard set
+!         The inverse of `Reason#code`, for a client reading an error response; a server may
+!         answer with an implementation-defined code, which `Connection` reports as `Internal`.
+!     entry .communicable   renders a reason as its message, _the request failed_ and the like
+!     entry #reason   why the operation failed
+!     entry #details   the message given when the error was raised, if any
+!     entry #response   the message sent in the error response: the details, or the reason's description
+!   entry .Registry   where a server's handlers are recorded, lent to the block given to `listen`
+@ 0 15 0 1457503de182ef9e18beb7f095bce76a
 +         На стороне клиента запросы `Connection` порождают её для ответа с ошибкой, с причиной,
 +         которую `.reason` восстанавливает из кода передачи, а `Lsp.Sessional` порождает
 +         `Unstarted`, когда команду сервера не удаётся запустить в дочернем процессе. Для её

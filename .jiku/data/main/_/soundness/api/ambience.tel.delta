@@ -1,49 +1,53 @@
 jiku 2 release
 
-% 0 1 0 1a9aa991f973b9c612edc66fa9cf93ce
+@ 0 1 0 1421db935bab627c192b3644a87ea3f1
++       should decode to, through an `Environment.Variable` instance for that name and type. `Environment.Variable`'s
 
-% 0 1 0 164e1479f60a83a10dbb550e509843b4
+@ 0 44 0 0cf27626a2313f7e0c7046b11d69aa3c
++         A property name which is a Scala keyword, such as `class` in `java.class.path`, is
++         written in backticks.
++     refer ambience.System
++     entry .apply   makes a `System.Property` instance from a function on the property's text
++         `System.Property[name, T](text => …)` is the instance which decodes a defined property with the
++         function and panics if it is undefined; it is how the companion's fixed-type instances
++         are written, and how a program declares the type of a property of its own.
++     entry .generic   any property, as its raw text; raises `System.Property.Error` if undefined
++     entry .decoder   any property, decoded to a type which is `Decodable in Text`; raises `System.Property.Error` if undefined
++     entry .javaHome   `java.home`, as a path of any type
++     entry .javaVersion   `java.version`, as text
++     entry .javaVendor   `java.vendor`, as text
++     entry .javaVendorUrl   `java.vendor.url`, as text
++     entry .javaRuntimeVersion   `java.runtime.version`, as text (`21.0.2+13-LTS`); raises `System.Property.Error` if undefined
++     entry .javaClassVersion   `java.class.version`, as the major class-file version (`65` for Java 21)
++         The property is a decimal such as `65.0`; its integer part is what is wanted. Raises
++         `System.Property.Error` if the property is undefined or does not parse.
++     entry .fileSeparator   `file.separator`, as a `Char`
++     entry .pathSeparator   `path.separator`, as a `Char`
++     entry .lineSeparator   `line.separator`, as text
++     entry .userName   `user.name`, as text
++     entry .userHome   `user.home`, as a path of any type
++     entry .userDir   `user.dir`, as a path of any type
++     entry .osName   `os.name`, as text; `System.os` decodes it as an `Os`
++     entry .osVersion   `os.version`, as text
++     entry .osArch   `os.arch`, as an `Architecture`
++     entry .Access   a partly-written dotted property name, extended by member access and read by application
++       detail
++           `System.properties.user` is a `System.Property.Access["user"]`; `.home` extends it to
++           `System.Property.Access["user.home"]`, and `[Text]()` reads it. The name is carried in the
++           type, so the `System.Property` instance is chosen by the full dotted name at compiletime.
++       entry #selectDynamic   extends the name by one dotted segment
++       entry #applyDynamic   extends the name by one segment and reads the property in a single step
++       entry #property   the dotted property name written so far, as a string
++       entry #apply   reads the named property from the `System` in scope, decoded to the type argument
++     entry .Error   raised when a property which was read is not defined
++       detail
++           Error `↯/s.62.1`: _the system property `property` was not defined_. Raised by the `generic`
++           and `decoder` instances, and by `javaRuntimeVersion` and `javaClassVersion`, through
++           the `Tactic[System.Property.Error]` in scope; also by other libraries which read a property
++           they need, such as `LocalClasspath` reading `path.separator`.
++       entry #property   the dotted name of the property which was not defined
++     entry #read   decodes a property's optional text, given its name, to the instance's type
++     entry #Self   the property's name, as a literal string type
 
-% 0 1 0 1421db935bab627c192b3644a87ea3f1
-
-% 0 1 0 140a588921c01bed09f9bfec5f17f867
-
-% 0 1 0 110029a047d808620f7fe71c236c1dcb
-
-% 0 1 0 001c42a2cdc2d3660eb21a99c3b3e57e
-
-% 0 1 0 07005840760b333f14cd50a8bd837591
-
-% 0 6 0 19ac3cbb7eec910d156f48dc9dd5c104
-
-% 0 9 0 0234ef1dfb87adc3028e2f190fafd7a7
-
-% 0 5 0 18c678740a82e9820c62b2f36a004254
-
-% 0 4 0 0bb1b08e15791a6803b878ce6755885f
-
-% 0 31 0 08863e8ecdfe5b590fc97a26c89bcca0
-
-% 0 9 0 166cf7c7ba39a533010ede4c52e3e312
-
-% 0 1 0 1a95355b76d9c48d110ff738bc3baad8
-
-% 0 1 0 199a445f384d400b067fbe6f2046186c
-
-% 0 1 0 177527058cccd7cb1ffcc1302e3b247a
-
-% 0 2 0 1203edf972b068411d31d3470cf2dd55
-
-% 0 3 0 0f364f3e9815572d068aeb57511fb0a9
-
-% 0 13 0 17d15028cf7cf92713aa77270414d22d
-
-% 0 3 0 1b5d4232256739a200f1798d8125573b
-
-% 0 5 0 09dde1dd796deddd1ee27c5619d60faa
-
-% 0 4 0 002d7f567c2f732b1eb5f19cb0c83f14
-
-% 0 44 0 0cf27626a2313f7e0c7046b11d69aa3c
-
-% 0 1 0 0afabe0178c3ed8515f3745efcbb1d71
+@ 0 1 0 095fefbb7a7a6bd50a6b0cbfb046797c
++       `java.io.tmpdir`, `systemTemporaryDirectory` the same property but requires a `System` in

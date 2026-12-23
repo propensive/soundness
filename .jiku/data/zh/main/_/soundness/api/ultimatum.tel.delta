@@ -9,12 +9,39 @@ jiku 2 language
 +     布局是*响应式*的：`Tui.Fixture` 在每次求解时报告其当前内容所需的大小，因此折行到第二行的编辑器会把它的兄弟窗格往下推，数据发生变化的表格会重新协商它的列，而在表单运行期间被追加内容的 `Tui.Panes` 容器会重新铺排。
 +     从后台任务赋值的 `Tui.Reading` 单元，会使显示它的仪表重新绘制。
 
-@ 0 20 0 1842c20067f323860ad272742e2d53e7
+!     - `ultimatum.core` — the layout model (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
+!       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), the DSL (`panel`, `editor`, `menu`, `scrolling`,
+!       `stack`, `strip`, `grid`, `border`), the drivers (`conduct`, `layout`, `paint`,
+!       `Tui.Form`), the surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), the
+!       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), the
+!       animation clock `Tui.Tick`, and the inline-rendering policies `Tui.Block.Anchoring`,
+!       `Tui.Block.Growth` and `Tui.Block.Shrink` with their choice packages.
+!     - and, also in `ultimatum.core`, the gauges — spinners, progress bars, meters, sparklines, counters, timers
+!       and step indicators, chosen by the _type_ of the status they display (`Tui.Fraction`,
+!       `Tui.Reckoning`, `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
+!       `Sequence[Double]`, `Sequence[Tui.Step]`, any of them `Tui.Captioned` or `Optional`), held in
+!       a `Tui.Reading` cell and shown with `gauge` in a layout, `whilst` at the cursor for the
+!       duration of a block, or `gaugeLine`/`gaugeRows` as one frame of text. The design is
+!       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
+!       character repertoire by `Gauging`, each an independent import; it depends on
+!       `aviation` and `quantitative` for durations and byte quantities, which is why it is
+!       a separate component.
+!     - `ultimatum.tables` — `TableFixture` and `tabular`, an escritoire `Tabulation` as a
+!       live pane which lays its columns out afresh at every width; separate so that
+!       `escritoire` is not imposed on every user of the core.
+@ 0 20 0 0167888af99567ea180d071f5e09b6bd
 +     - `ultimatum.core`：布局模型（`Tui.Pane`、`Tui.Panes`、`Tui.Sizing`、`Tui.Arrangement`、`Tui.Frame`、`Tui.Placement`、`Tui.Region`），DSL（`panel`、`editor`、`menu`、`scrolling`、`stack`、`strip`、`grid`、`border`），驱动器（`conduct`、`layout`、`paint`、`Tui.Form`），绘制面（`Tui.Extent`、`Tui.FlowExtent`、`Tui.Block`、`Tui.Screen`），控件（`Tui.Fixture`、`Tui.Focus`、`Tui.EditorField`、`Tui.MenuField`、`Tui.ScrollFixture`），动画时钟 `Tui.Tick`，以及内联渲染方针 `Tui.Block.Anchoring`、`Tui.Block.Growth` 和 `Tui.Block.Shrink` 及其选择包。
 +     - 同样在 `ultimatum.core` 中的还有各种仪表：旋转指示器、进度条、计量条、迷你图、计数器、计时器和步骤指示器，它们按所显示状态的*类型*选定（`Tui.Fraction`、`Tui.Reckoning`、`Tui.Standing`、`Duration`、`Tui.Countdown`、`Tui.Transfer`、`Tui.Meter`、`Sequence[Double]`、`Sequence[Tui.Step]`，以及它们中任何一个的 `Tui.Captioned` 或 `Optional` 形式），保存在一个 `Tui.Reading` 单元中，在布局中用 `gauge` 显示，在一个代码块执行期间用 `whilst` 显示在光标处，或用 `gaugeLine`/`gaugeRows` 显示为一帧文本。设计由作用域内的 `Gaugeable` given 选定，颜色由 `Gaugeable.Palette` 选定，字符集由 `Gauging` 选定，每一项都是独立的导入；它依赖 `aviation` 和 `quantitative` 来表示时长和字节数量，这就是它是一个单独组件的原因。
 +     - `ultimatum.tables`：`TableFixture` 和 `tabular`，即作为实时窗格的 escritoire `Tabulation`，它在每种宽度下都重新排布自己的列；它是单独的组件，这样就不会把 `escritoire` 强加给核心组件的每个用户。
 
-@ 0 7 0 0458560b04ba69fc1d4198b4566f2915
+!     Everything is exported to the `soundness` umbrella, and the choice packages merge with
+!     the umbrella's own; `border` is the one DSL constructor the umbrella does not currently
+!     forward, so it is reached as `ultimatum.border`. The interactive drivers run inside
+!     profanity's `interactive` session, and so need a `Monitor` (from `supervise`) and a
+!     `Probate`; the in-memory surfaces (`Tui.Screen(width, height)`,
+!     `Tui.Block(width, height)`, `Tui.FlowExtent`) need only a `Stdio`, which is how the layout
+!     is tested without a terminal.
+@ 0 6 0 09ff14662550053b108c87cc161256f8
 +     一切都导出到 `soundness` 总括包，选择包与总括包自身的选择包合并；`border` 是总括包目前唯一不转发的 DSL 构造器，因此要以 `ultimatum.border` 访问它。
 +     交互式驱动器在 profanity 的 `interactive` 会话中运行，因此需要一个 `Monitor`（来自 `supervise`）和一个 `Probate`；内存中的绘制面（`Tui.Screen(width, height)`、`Tui.Block(width, height)`、`Tui.FlowExtent`）只需要一个 `Stdio`，布局就是这样在没有终端的情况下进行测试的。
 
@@ -63,7 +90,14 @@ jiku 2 language
 
 % 0 1 0 18556ae75d01dfd21536c7a4bea3235e
 
-@ 0 7 0 13e8a9091d9fbd6b1d8c74c57e43a737
+! entry .menu   a focusable selection-menu pane, one row per option
+!     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` is a
+!     `Tui.Pane.Widget` hosting a `Tui.MenuField` over a profanity `SelectMenu`: `options` are any
+!     `Showable` values and `current` the one initially selected. Up and Down move the
+!     selection; the selected option is marked `>` while the menu has focus and `·` when it
+!     does not, so the selection is always visible and the focused menu is distinguished. The
+!     hardware cursor stays hidden in a menu. Its intrinsic height is the number of options.
+@ 0 7 0 16617def28aac05413c60b857e3222db
 + entry .menu   一个可聚焦的选择菜单窗格，每个选项占一行
 +     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` 是一个 `Tui.Pane.Widget`，承载一个基于 profanity `SelectMenu` 的 `Tui.MenuField`：`options` 是任意 `Showable` 值，`current` 是最初选中的那个。
 +     Up 和 Down 移动选择；菜单拥有输入焦点时，选中的选项标记为 `>`，没有输入焦点时标记为 `·`，因此选择总是可见的，拥有输入焦点的菜单也能被区分出来。
@@ -583,7 +617,26 @@ jiku 2 language
 
 % 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
 
-@ 0 19 0 09302da2d615b72401e22cb0e0810fb2
+!   entry .assembled   the given which builds a `Gauging` from the palette, glyphs and metric in scope
+!       In implicit scope with no import. It needs a `Gaugeable.Palette` (the companion's `adaptive`
+!       given, from the `Termcap` in scope, unless one is imported from `palettes`), a
+!       `Gaugeable.Glyphs` (`Unicode` by default) and a `Text is Measurable` (imported by name,
+!       such as `textMetrics.uniformMetric` or `textMetrics.eastAsianScripts`).
+!   entry #palette   the colors to draw in
+!   entry #glyphs   the repertoire the designs may use
+!   entry #metric   how a text's width in cells is measured
+!   entry #tint   colors a fragment's foreground from the palette
+!       `tint(color)(text)` wraps the `Teletype` in `Fg(color)`. Threading every color through
+!       here means a design writes no escape itself.
+!   entry #wash   colors a fragment's background
+!       `wash(color)(text)` wraps the `Teletype` in `Bg(color)`; a bar whose track is drawn as
+!       spaces shows the track as a background this way.
+!   entry #permits   whether a required repertoire is available under the one in scope
+!       The repertoires nest: `Ascii` is always permitted, `Unicode` whenever the scope is not
+!       `Ascii`, `Braille` under `Braille` or `Emoji`, and `Emoji` only under `Emoji`. A design
+!       asks this to pick its best available rendering, or to follow its fallback chain.
+!   entry #cells   the display width of a text in cells, under the metric in scope
+@ 0 19 0 12d4746af686bb051378796c4232a51b
 +   entry .assembled   从作用域内的调色板、字形和度量构建 `Gauging` 的 given
 +       无需导入即在隐式作用域中。
 +       它需要一个 `Gaugeable.Palette`（除非从 `palettes` 导入了一个，否则为伴生对象中根据作用域内 `Termcap` 得出的 `adaptive` given）、一个 `Gaugeable.Glyphs`（默认为 `Unicode`）和一个 `Text is Measurable`（按名称导入，例如 `textMetrics.uniformMetric` 或 `textMetrics.eastAsianScripts`）。

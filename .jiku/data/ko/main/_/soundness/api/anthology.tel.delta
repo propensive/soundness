@@ -3,7 +3,32 @@ jiku 2 language
 @ 0 1 0 1f6c4599c29f4b3f1884e556ac86a034
 +     - `anthology.core`: 어휘. `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Compiler.Importance`,
 
-@ 0 25 0 1ded958bd0388da3174600dd33f0bc3a
+!       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`,
+!       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` and the two
+!       edgeless nodes `Component` and `WasmObject`. JVM only (it needs hellenism's classpath).
+!     - `anthology.scala` — `Scalac`, its `scalacOptions`, warm `Scalac.Session`s, and the
+!       `scalacEdges` compile edges. The Scala compiler (`scala3-compiler`) is a *compile-only*
+!       dependency: the program which drives it puts the compiler it wants on its own runtime
+!       classpath, and `Scalac.version` reports which one that was.
+!     - `anthology.java` — `Javac` and `javacEdges`, over the running JDK's own compiler.
+!     - `anthology.kotlin` — `Kotlinc`, `kotlincOptions` and `kotlincEdges`, over
+!       `kotlin-compiler-embeddable`, again compile-only: the caller supplies the compiler.
+!     - `anthology.linker` — `jarEdges`, `jarOptions`, `Library` and `Bundler`: JAR packaging,
+!       which needs no external tool.
+!     - `anthology.link` — `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (and the
+!       unexported `anthology.Js` and `anthology.Wasm` nodes), driving the Scala.js linker, a JVM
+!       library bundled with the component. A WASI component link additionally shells out to
+!       `wasm-tools` and the scala-wasm fork of `wit-bindgen`, which `WasiToolchain()` probes for.
+!     - `anthology.nir` — `nativeEdges` and `nativeOptions`, driving the Scala Native build
+!       (`tools_3`, bundled) through `clang` and `clang++`, which `nativeEdges()` probes for on
+!       the `PATH`. Compiling *into* `Toolchain.Universe.Nir` needs the Scala Native compiler plugin, named
+!       by a `NirPlugin` given.
+!     - `anthology.dex` — `Dex`, `dexEdges` and `dexOptions`, driving R8's D8 dexer (bundled).
+!     - `anthology.apk` — `Apk`, `apkEdges`, `apkOptions` and `Axml`: a complete, signed,
+!       zip-aligned Android package with no Android SDK build tool at all; only a keystore.
+!     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions` and `OciConfiguration`: a WASI
+!       component wrapped as a Wasm OCI artifact.
+@ 0 27 0 15bcd4a4e45865ea08a84b44208b5f31
 +       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`,
 +       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin`, 그리고
 +       간선이 없는 두 노드 `Component`와 `WasmObject`. JVM 전용입니다(hellenism의

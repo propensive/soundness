@@ -141,8 +141,8 @@ row  `SN-593`  [`↯/s.112.6`](112.6.md)  Obligatory
 row  `SN-594`  [`↯/s.60.2`](60.2.md)  Zephyrine
 row  `SN-595`  [`↯/s.104.1`](104.1.md)  Breviloquence
 row  `SN-596`  [`↯/s.105.6`](105.6.md)  Enigmatic
-row  `SN-597`  `↯/s.105.7`  Enigmatic
-row  `SN-598`  `↯/s.105.8`  Enigmatic
+row  `SN-597`  [`↯/s.105.7`](105.7.md)  Enigmatic
+row  `SN-598`  [`↯/s.105.8`](105.8.md)  Enigmatic
 row  `SN-599`  `↯/s.122.1`  Susurration
 row  `SN-600`  `↯/s.122.2`  Susurration
 row  `SN-601`  [`↯/s.145.1`](145.1.md)  Vivisection

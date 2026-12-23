@@ -311,7 +311,7 @@ entry .Bench   a benchmark harness: times a quoted operation in its own JVM, sin
   entry #gc   the measurement JVM's collector, as in `-XX:+Use<gc>GC`, or `Unset` for `Serial`
   entry #Result   the result type of a staged invocation: the output itself
   entry #Form   the form staged inputs and outputs travel in: `Text`
-  entry #Target   what staging produces: the `Path on Linux` of the deployed JAR
+  entry #Target   what staging produces: the `Path on Local` of the deployed JAR
   entry #Transport   how spliced values are encoded for the measurement JVM: `Json`
   entry #apply   names and configures a benchmark, returning a `Bench.Plan` to apply to a body
       `bench(name, tags*)(target, operationSize, iterations, warmups, confidence, baseline,
@@ -409,7 +409,7 @@ entry .Stress   a stress test: a quoted operation run concurrently for a window,
   entry #gc   the measurement JVM's collector, as in `-XX:+Use<gc>GC`, or `Unset` for `Serial`
   entry #Result   the result type of a staged invocation: the output itself
   entry #Form   the form staged inputs and outputs travel in: `Text`
-  entry #Target   what staging produces: the `Path on Linux` of the deployed JAR
+  entry #Target   what staging produces: the `Path on Local` of the deployed JAR
   entry #Transport   how spliced values are encoded for the measurement JVM: `Json`
   entry #apply   runs a stress test of a quoted body: one window, a sweep, a capacity search or a refinement
       `stress(name, tags*)(target, concurrency, sweep, threshold, compliance, refine)(body)`:
@@ -545,7 +545,7 @@ entry .Profile   a profile: a quoted operation run under JFR, reporting its hott
   entry #cpus   how many processors the measurement JVM may use, or `Unset` for all of them
   entry #Result   the result type of a staged invocation: the output itself
   entry #Form   the form staged inputs and outputs travel in: `Text`
-  entry #Target   what staging produces: the `Path on Linux` of the deployed JAR
+  entry #Target   what staging produces: the `Path on Local` of the deployed JAR
   entry #Transport   how spliced values are encoded for the measurement JVM: `Json`
   entry #apply   profiles a quoted body for a target duration, reporting its hottest methods
       `profile(name, tags*)(target, frames, inclusive)(body)`: `target` is how long to record

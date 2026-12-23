@@ -1,0 +1,43 @@
+jiku 2 release
+
+@ 0 1 0 0b14858377d52a5c0dd65cd9de60ef0e
++         label A colored span, nested inside it
+
+@ 0 1 0 14cca67b258be1f111665225f81d0588
++         An `anticipation.Builder[Teletype]`, which is what `Teletype.textual.builder` returns and
+
+@ 0 1 0 00846b09ec2c983916037979811ee478
++     literal parts at compiletime to find bracket errors, and emits a sequence of
+
+@ 0 1 0 0f4d99564ce1e28c1aba6dbb79c1796e
++     An object whose `Stylize[Bold.type]` instance (`Ansi.bold`) sets `bold` in the
+
+@ 0 1 0 17cba0c70c1a5242065833c89257bdd9
++       Labeled `esc` like a `Stylize`, so a bracket after it opens a span, but the span is a
+
+@ 0 1 0 123d639b72d9de9f07cfee2de1f85583
++         The functions the `e"…"` macro emits calls to, and which it also runs at compiletime
+
+@ 0 1 0 0204c8ab3d11729c09418ed40e8f6354
++         runs the parser at compiletime and reports the same detail as a compile error, so
+
+@ 0 1 0 0f8e4ae474d3ed1f085110b00b93cf86
++       given Level is Showable = _.toString.tt
+
+@ 0 3 0 01387103c945dd411eb40d8d9fe7192d
++       given Level is Colorable = Colorable[Level]: level => level match
++           case Level.Info => WebColors.SteelBlue
++           case Level.Warn => WebColors.Orange
+
+@ 0 1 0 028f056814588a2f1fbead73a3277123
++       var cells: List[(Grapheme, escapade.StyleWord)] = Nil
+
+@ 0 2 0 0fac113e4080284c1e08bd2c6f2539b1
++     (word & escapade.StyleWord.Bold) != 0 // true
++     escapade.StyleWord(word).isBold       // true
+
+@ 0 1 0 0b85cc9425f56a4d0e209d6c10c506a3
++   entry .eMacro   the macro behind `e"…"`: checks the brackets at compiletime and emits the runtime parse
+
+@ 0 1 0 1bb1b6f471f392f4053d0c157fefe2a7
++       type, runs `Ansi.Runtime` over the parts at compiletime so that an unclosed span is a

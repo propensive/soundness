@@ -216,7 +216,7 @@ shows as an insertion, and not as every later element "differing".
 Comparison alone can say only *same* or *different*. A raw diff of two sequences therefore
 reports a changed element as a deletion beside an unrelated insertion, and stops there. The
 report goes further. Within each region of differences, it asks whether an element which was
-removed and an element which was added are *similar*: a board member with the same role but
+removed and an element which was added are *similar*: a player with the same part but
 a different name, or a record with the same identifier and a changed field. Where they are,
 the two are shown as one substitution, broken down to the field which changed, and not as
 two unrelated entries which the reader must pair up.
@@ -285,7 +285,7 @@ corresponding `Subcompiler.Diagnostic` values. Typechecking then sees only those
 constructions, and never the erroneous code, so the build succeeds, so long as nothing
 outside a `demilitarize` block is wrong.
 
-One consequence is worth knowing. An error in an early phase of the compiler can stop later
+An error in an early phase of the compiler can stop later
 phases from running, so errors which would have come from those phases go uncaptured on the
 first pass. The plugin runs the compilation again as many times as are needed, removing more
 of the offending code each time, until the later phases are reached. That is why a file with

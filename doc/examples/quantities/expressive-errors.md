@@ -12,7 +12,7 @@ frame
       val sprint = 100*Metre + 9.58*Second
 frame
   label A distance divided by a time
-  highlight /  a speed, in metres per second
+  highlight /  a speed, in meters per second
   code
       val sprint = 100*Metre/(9.58*Second)
 ##

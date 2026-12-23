@@ -189,8 +189,8 @@ entry .Compatibility   what kind of change separates two versions: breaking, add
 
 entry .v   the `v"…"` interpolator: a semantic version, checked as the code compiles
     `v"1.4.2"` is a `Semver`. The literal is parsed by the same grammar as `Semver.decodable`
-    while the code compiles, and a malformed one is a compile error, _invalid semantic
-    version_. The interpolator takes no `$`-substitutions; for a version computed at runtime,
+    while the code compiles, and a malformed one is a compile error, _the version is not
+    valid_, with the reason. The interpolator takes no `$`-substitutions; for a version computed at runtime,
     decode text with `as[Semver]`.
 
     ```scala
@@ -204,8 +204,8 @@ entry .internal   the macro implementation behind `v"…"`
   hidden
   detail
       Not for direct use: the object houses the macro which validates a version literal at
-      compile time.
-  entry .semver   the macro behind `v"…"`: validates the literal, then decodes it at runtime
+      compiletime.
+  entry .semver   the macro behind `v"…"`: decodes the literal as the code compiles, and constructs the version it read
 
 entry .Manifest   a JAR manifest's main attributes, read and written as typed values
   detail

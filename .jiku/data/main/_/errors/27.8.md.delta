@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1f53705c0f229265040f96b75d940f17
++ Raised at compiletime by Hypotenuse's `u8` macro when the value is

@@ -136,7 +136,7 @@ entry .Derivation   the base of a typeclass companion which derives for both pro
 
       Both rules are `inline`: they expand at the use site, once per type in the derived
       graph, which is what lets the lambda's `contextual` be the instance for the right field
-      type and lets `inline if choice[derivation]` reject a shape at compile time with
+      type and lets `inline if choice[derivation]` reject a shape at compiletime with
       `scala.compiletime.error` (written fully qualified). Two mistakes are common enough to
       name: a long error ending _given instance derived in trait Derivation does not match
       type…_ almost always means a polymorphic lambda's type variable lacks its upper bound
@@ -351,7 +351,7 @@ entry .SumDerivation   the base of a typeclass companion which derives for sums 
         with the mirror in scope, and returns the instance, usually as a lambda over `variant`
         or `delegate`. Fresh (`^`) under capture checking, like `conjunction`.
     entry #choice   whether every variant of the sum is a singleton, decided as the code compiles
-        `transparent inline`, so `inline if choice[derivation]` is resolved at compile time
+        `transparent inline`, so `inline if choice[derivation]` is resolved at compiletime
         and the branch not taken is eliminated — including a `scala.compiletime.error` which
         would otherwise fail the build. True for an enumeration of bare names and a sealed
         trait of case objects; false as soon as one variant carries data. Decided by inspecting
@@ -622,7 +622,7 @@ entry .Variant   the vocabulary of sum derivation: a variant's `Index`, and the 
         ```
 
         `Variant.Error[derivation](label)` builds the error for a sum type, filling in the
-        sum's name and its variant labels at compile time.
+        sum's name and its variant labels at compiletime.
     entry .apply   builds the error for a sum type: `Variant.Error[Sum](label)`
         An inline method which fills in `sum` and `validVariants` from the type's symbol, so a
         caller supplies only the offending label.

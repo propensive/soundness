@@ -60,7 +60,7 @@ detail
     - `xenophile.core` — `Foreign`, `Interface`, `Ecosystem`, `Dialect`, `Prototype`,
       `Interoperable`, `Constructible`, `Materializer` and `call`. Platform-neutral: it compiles for the JVM,
       Scala.js and Scala Native, and depends on no ecosystem and no backend (both are reached
-      reflectively at compile time, by the names an `Ecosystem` records).
+      reflectively at compiletime, by the names an `Ecosystem` records).
     - `xenophile.cffi` — the C front end: the `Native` ecosystem with its `Interoperable`
       markers, the `CHeader` parser and dialect, and `Address`, the opaque raw pointer.
       Platform-neutral.
@@ -287,7 +287,7 @@ entry .Interface   binds an ecosystem to a definitions file on the compiler's cl
       An `Interface in Typescript at "/xenophile/definitions.ts"` is a value whose type records
       the ecosystem (`Form`) and the classpath path of its definitions (`Locus`, a string
       literal type). The navigation macros summon the `Interface` for the receiver's `Origin`
-      and read the definitions from its `Locus`; the file is read and parsed at compile time,
+      and read the definitions from its `Locus`; the file is read and parsed at compiletime,
       so it must be on the compiler's classpath, not merely the program's.
 
       ```scala fuel
@@ -343,7 +343,7 @@ entry .Ecosystem   a foreign source language: which `Dialect` parses it and whic
   refer xenophile.Dialect
   refer xenophile.Materializer
   entry #Grammar   the singleton type of the `Dialect` object which parses this language's definitions
-      Bounded by `Dialect`. Resolved at compile time by loading the object's `MODULE$` field
+      Bounded by `Dialect`. Resolved at compiletime by loading the object's `MODULE$` field
       through the macro's own classloader; a grammar which cannot be loaded is _xenophile:
       could not load the grammar for the foreign source language_.
   entry #Emission   the fully-qualified names of the `Materializer` objects which can emit a call, as literal types
@@ -382,7 +382,7 @@ entry .Dialect   a grammar for a foreign type system: parses definitions into ea
   entry #length   the foreign type an array's `length` is read as, or `Unset` if its arrays have none to read
       `"u32"` in WebIDL and `"number"` in TypeScript; `Unset` unless a dialect overrides it.
   entry #resolves   whether this dialect answers `resolve` per type, instead of parsing a file
-      `false` by default. A dialect whose definitions live in compiled artefacts on the
+      `false` by default. A dialect whose definitions live in compiled artifacts on the
       classpath — `Kotlin.Dialect`, reading `@Metadata` from classfiles — returns `true`, needs
       no `Interface` (there is no `Locus`), and records no `Locus` on the types it produces.
   entry #resolve   the members of one named type, for a self-resolving dialect; `Unset` if unknown
@@ -936,11 +936,11 @@ entry .PanamaInvoke   the C backend for the JVM: a navigated C call becomes a Pa
       The `Materializer` the `Native` ecosystem's `Emission` names first, in `xenophile.native`.
       Given a fully-applied navigation such as `library.abs(-5)`, it reads the function's
       prototype from the header the `Interface` in scope names, builds the `FunctionDescriptor`
-      at compile time from the header's own types, and emits a call through
+      at compiletime from the header's own types, and emits a call through
       `ForeignLibrary.downcall`, which resolves the symbol at runtime from the registered
       libraries and the default lookup and caches the bound `MethodHandle`.
 
-      Marshalling: a C primitive is boxed for `invokeWithArguments`; a `string` argument
+      Marshaling: a C primitive is boxed for `invokeWithArguments`; a `string` argument
       (`Text`) is copied into a confined `Arena` opened for the call and closed in a `finally`;
       any other pointer travels as `MemorySegment.ofAddress` of its `Address`. A `string`
       result is read back as `Text` with `ForeignLibrary.text`, a pointer result becomes an
@@ -963,7 +963,7 @@ entry .NativeInvoke   the C backend for Scala Native: a navigated C call becomes
       resolved at runtime from the registered libraries and `dlopen(null)`, and panics rather
       than returning null when unbound.
 
-      Marshalling matches `PanamaInvoke`: a `Text` argument is converted with `toCString`
+      Marshaling matches `PanamaInvoke`: a `Text` argument is converted with `toCString`
       inside a `Zone.acquire` opened only when some parameter needs it; an `Address` becomes a
       `Ptr[Byte]`; a `string` result is read with `fromCString`; a pointer result is lowered to
       its raw address as an `Address`. A struct by value is _xenophile: library.f uses a struct
@@ -990,7 +990,8 @@ entry .Js   the uniform form a value takes crossing a JavaScript boundary, with 
       The codecs cover `Text`, `Boolean` and the `hypotenuse` integers up to 32 bits — `S8`,
       `S16`, `S32`, `U8`, `U16`, `U32` — which canonicalize onto `Byte`, `Short` and `Int`.
       JavaScript's sole number type is an IEEE-754 double, so `S64` and `U64` have no faithful
-      carrier without `BigInt` and are not provided; nor are floating-point types yet.
+      carrier without `BigInt` and are not provided. `Int` and `Double` cross as themselves, and
+      an `Optional`, a `Foreign`, a URL, and a `List` or `Sequence` which is read have codecs too.
 
       ```scala
       import soundness.*
@@ -1034,7 +1035,7 @@ entry .Js   the uniform form a value takes crossing a JavaScript boundary, with 
   entry .listDecodable   a `List` read from a JavaScript array, element by element
       For any element type which is `Decodable in Js` itself, so a foreign array can be the
       type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
-  entry .seriesDecodable   a `Sequence` read from a JavaScript array, element by element
+  entry .sequenceDecodable   a `Sequence` read from a JavaScript array, element by element
   entry .urlEncodable   an address crosses as its text
   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
   entry #value   the wrapped carrier value, untyped
@@ -1053,8 +1054,8 @@ entry .Js   the uniform form a value takes crossing a JavaScript boundary, with 
         call is lowered by Scala.js at link time, so `call` on a JavaScript navigation only
         materializes in a `.js` compilation.
 
-        This backend materializes nullary calls, `receiver.method()`; marshaling arguments
-        through `Encodable in Js` is not yet provided. Not for direct use: `call` reaches it by
+        Every step of the navigation is emitted, and each argument of a method crosses by its
+        `Encodable in Js` codec, or is a navigation of its own. Not for direct use: `call` reaches it by
         name.
     refer xenophile.Js
     refer xenophile.call
@@ -1267,7 +1268,7 @@ entry .Wasm   the uniform form a value takes crossing a WIT boundary, with the c
         `List[T]` likewise; a variant requested as `Wasm.Case of "name"` gives the case's name;
         a `unit` function requested as `Unit` decodes nothing; and a leaf uses the type's
         `Decodable in Wasm`. Requesting `Unit` of anything but a `result` or void function is
-        _xenophile: `call[Unit]` requires a WIT `result<…>` or void function_.
+        _xenophile: `invoke[Unit]` requires a WIT `result<…>` or void function_.
 
         Each argument crosses through its `Encodable in Wasm` codec: an `Optional[T]` (or a bare
         `Unset`) against an `option<T>` as a `java.util.Optional`; a `Wasm.Handle` as its raw
@@ -1490,7 +1491,7 @@ entry .Kotlin   the Kotlin/JVM ecosystem: Scala types mapped to Kotlin's, resolv
       annotation the Kotlin compiler writes into every classfile. Its `#Grammar` is
       `Kotlin.Dialect`, which resolves a type by name from the compile classpath on demand, so
       no `Interface` is needed: a `Foreign` value names the Kotlin class directly,
-      `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, and `invoke` materializes the
+      `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, and `call` materializes the
       navigation through `Kotlin.Invoke` as a direct JVM call. The eager `Facade` is the more
       usual way into Kotlin code; the `Foreign` path exists so that the Kotlin world is
       addressable like every other ecosystem.
@@ -1610,7 +1611,7 @@ entry .Kotlin   the Kotlin/JVM ecosystem: Scala types mapped to Kotlin's, resolv
   entry .Invoke   the materializer which turns a Kotlin `Foreign` navigation into a direct JVM call
     detail
         The terminal `Materializer` for the `Kotlin` ecosystem, named by `Kotlin`'s `Emission`:
-        `invoke` (or `call[T]()`) on a fully-applied `Foreign … from Kotlin` navigation resolves
+        `call[T]()` on a fully-applied `Foreign … from Kotlin` navigation resolves
         the JVM owner, method and descriptor through `Kotlin.Dialect`, selects the overload whose
         descriptor the arguments' Scala types satisfy (primitives must match exactly, so `Int`
         arguments pick `(III)I` over `(JJJ)J`), and emits the static call with no runtime
@@ -1717,7 +1718,7 @@ entry .Typescript   the TypeScript ecosystem: a `.d.ts` file read as the code co
         its type parameters, `extends` clause and members; `Class` its type parameters, base
         class, `implements` clause, members and whether it is abstract; `Alias` its type
         parameters and target type; `Enumeration` its members (name and optional value) and
-        whether it is a `const enum`, which is inlined into consumers at their compile time
+        whether it is a `const enum`, which is inlined into consumers at their compiletime
         and so is a materially different guarantee; `Function` its signatures (several where
         it is overloaded, in declaration order); and `Variable` its type and whether it is a
         `const`. The three common members are inherited from `Typescript.Declared`, which
@@ -2111,7 +2112,7 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
       interface's functions are members of a type named after the interface, a `record`'s
       fields are members of a type named after the record, and a `resource`'s methods are
       members of the resource. Each application is checked against the declaration by
-      `Wit.Dialect`, the `#Grammar`, and `invoke` materializes it through the Wasm backend
+      `Wit.Dialect`, the `#Grammar`, and `call` materializes it through the Wasm backend
       named by `#Emission` (`xenophile.Wasm.Invoke`, in the `xenophile.wasm` component) as a
       call to the component's import, addressed by the interface's Component Model module id
       (`wasi:random/random@0.2.0`). This is how the WASI backends of the filesystem, clock,

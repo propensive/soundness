@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 04186b16121904ea01ab8e8a26fe459a
++ Caesura parses CSV/TSV/DSV against a `Dsv.Format`. The parser raises
+
+@ 0 1 0 192520cea7bf238d1cfbd2ba2127d6ef
++ data at row $row, column $column because $reason`.
+
+@ 0 1 0 00adc596c873b1381f97cd9a305ce740
++ **Example.** `↯/s.83.1.1 could not parse row data at row 3, column 2 because a quote was found after the start of a cell`

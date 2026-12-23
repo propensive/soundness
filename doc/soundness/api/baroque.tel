@@ -74,7 +74,7 @@ entry .Complex   a complex number of two components of any type, with arithmetic
       import soundness.*
 
       Complex(1.0*Inch, 3.0*Inch) + Complex(2.0*Foot, 8.0*Foot)
-      Complex(1*Metre, 3*Metre)*Complex(2*Second, 4*Second)   // a complex of metre-seconds
+      Complex(1*Metre, 3*Metre)*Complex(2*Second, 4*Second)   // a complex of meter-seconds
       ```
 
       A complex number shows as `1 + 3ℐ` (`.showable`) and inspects as `1+3i`
@@ -164,7 +164,7 @@ entry .Complex   a complex number of two components of any type, with arithmetic
       ~Complex(1, 3)   // Complex(1, -3)
       ```
   entry .showable   shows a complex number as `1 + 3ℐ`, omitting a zero part
-      An inline given for any component which is `Showable`, `Zeroic`, `Commensurable` with
+      An inline given for any component which is `Showable`, `Zeroic`, `Discernible`, `Commensurable` with
       itself and `Negatable`. A zero imaginary part shows the real part alone, a zero real
       part shows `3ℐ`, and a negative imaginary part is written with a minus: `1 - 3ℐ`.
 

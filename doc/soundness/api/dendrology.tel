@@ -503,8 +503,8 @@ entry .LayeredDagDiagram   the layered drawing of a graph: nodes in levels by de
 
       The `Ranking` in scope decides the levels: by default a node sits one level below its
       deepest dependency, so every node depending on nothing shares the first row;
-      `import rankings.balancedRanking` pulls each node with dependants down to the level
-      above its shallowest dependant, which shortens a long edge from a source that only feeds
+      `import rankings.balancedRanking` pulls each node with dependents down to the level
+      above its shallowest dependent, which shortens a long edge from a source that only feeds
       something deep. The rendered rows of a given graph therefore depend on the ranking and on
       the crossing minimization, so a stored expectation must be regenerated when either
       changes. It renders through the `LaneDagDiagram.Style` in scope, as `LaneDagDiagram` does, and is

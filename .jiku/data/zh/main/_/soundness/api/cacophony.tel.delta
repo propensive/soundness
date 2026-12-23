@@ -4,7 +4,15 @@ jiku 2 language
 +     从底层看，未压缩的音频是一个以固定速率播放的数字网格，各种格式的区别更多在于头部而非实质；Java 的声音库通过可变对象和无类型的格式暴露它，声道数错了就表现为噪音。
 +     在这里，格式是一个 `Audible` 类型类实例（`Wave`、`Aiff`、`Aifc`、`Au`、`Snd`），声道布局是一个可选的 `Audio.ChannelLayout`，以 `across Stereo` 或 `across Surround[6]` 的形式带在类型中，而尚不是 PCM 的音频在读取时会被转换为 16 位有符号 PCM，因此每个 `Audio` 都有相同的内部形式。
 
-@ 0 8 0 0e26053de452d54a103f71558634c673
+!     Devices are `Audio.Feed`s (inputs, listed by `Audio.Feed.list`) and `Audio.Outlet`s (outputs, listed by
+!     `Audio.Outlet.list`), each a `Audio.Device` with a name, vendor, description and the
+!     `configurations` it offers. `Audio.Feed#record` and `Audio.Outlet#play` hold a device for as long
+!     as the program wants it, returning a `Recording` or a `Playback`; for a device held for
+!     exactly one block, a line is *opened* as a file is, with the `Pcm` form —
+!     `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` and `outlet.open[Pcm](Write)`
+!     — and released when the block ends, with playback gated on the `Write` grant so that
+!     the compiler, not the driver, refuses to play to a capture line.
+@ 0 8 0 195f7f68238ac4d106aa1c7c26d905e4
 +     设备是 `Audio.Feed`（输入，由 `Audio.Feed.list` 列出）和 `Audio.Outlet`（输出，由 `Audio.Outlet.list` 列出），每个都是一个 `Audio.Device`，具有名称、厂商、描述以及它所提供的 `configurations`。
 +     `Audio.Feed#record` 和 `Audio.Outlet#play` 在程序需要的时间内一直占用设备，返回一个 `Recording` 或 `Playback`；对于恰好在一个块内占用的设备，可以像打开文件那样用 `Pcm` 形式*打开*一条线路——`feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` 和 `outlet.open[Pcm](Write)`——并在块结束时释放，播放受 `Write` 授权的限制，因此拒绝向采集线路播放的是编译器，而不是驱动程序。
 
@@ -71,7 +79,17 @@ jiku 2 language
 +         抛出带有 `UnsupportedConfiguration` 或 `Unavailable` 的 `Audio.Feed.Error`。
 +   entry .OutletOpenable   把 `Outlet` 作为 `Pcm` 打开、借出 `PcmOutput` 的 `Openable`
 
-@ 0 10 0 1bb7ffecb2a8a5e60f00e592521a4189
+!         `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Made by
+!         `.outletOpenable` from the `Tactic[Audio.Outlet.Error]` in scope. Opening itself touches
+!         no line: each `play` within the block opens one for its audio.
+!     entry #open   lends a `PcmOutput` with the flags' chunk size to the block
+!   entry .feedOpenable   the given which makes `feed.open[Pcm across layout](…)` available
+!       Needs a `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
+!       In implicit scope through the companion.
+!   entry .outletOpenable   the given which makes `outlet.open[Pcm](…)` available
+!       Needs a `Tactic[Audio.Outlet.Error]`, which it captures. In implicit scope through the
+!       companion.
+@ 0 10 0 0b9846002596264a0c9db4fe6da361ef
 +         `Self = Audio.Outlet`、`Form = Pcm`、`Operand = Pcm.Flag`、`Result = PcmOutput`。
 +         由 `.outletOpenable` 根据作用域中的 `Tactic[Audio.Outlet.Error]` 构造。
 +         打开本身不涉及任何线路：块内的每次 `play` 都为其音频打开一条线路。

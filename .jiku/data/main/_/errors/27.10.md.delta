@@ -1,4 +1,7 @@
 jiku 2 release
 
+@ 0 1 0 18661a39c50ebc2f040b88d7d57c4687
++ > This error previously used the code `↯/s.62.2`, which collided with `Environment.Error`.
+
 @ 0 1 0 1ab250dc8c64572218ef347c2694cda1
 + - Source: `lib/hypotenuse/src/core/hypotenuse.decimalInternal.scala`

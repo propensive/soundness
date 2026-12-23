@@ -1,12 +1,23 @@
 jiku 2 language
 
-@ 0 5 0 0e8d0048e9cd190e0a0fa63f3e8cebb9
+!     The library is one source set, `contingency.core`, built on `fulminate` (for `Error`,
+!     `Message` and `Diagnostics`) and `vacuous` (for `Optional`), and it compiles for the JVM,
+!     Scala.js and Scala Native alike. Everything but `raising` and `Tactic.Fatal` is exported to
+!     the `soundness` umbrella, and `strategies` merges with the umbrella's own package of that
+!     name.
+@ 0 5 0 1de0b3da2d0c4567015b739e410bd99d
 +     이 라이브러리는 단일 소스 세트 `contingency.core`이며, `fulminate`(`Error`, `Message`,
 +     `Diagnostics`용)와 `vacuous`(`Optional`용) 위에 만들어지고, JVM, Scala.js, Scala Native
 +     모두에서 컴파일됩니다. `raising`과 `Tactic.Fatal`을 제외한 모든 것이 `soundness` 우산
 +     패키지로 익스포트되며, `strategies`는 우산 패키지 자체의 같은 이름의 패키지와 합쳐집니다.
 
-@ 0 6 0 1f2bb69661e0a8fe0936b39957c087f7
+!       A `Tactic[error]` is an `Emit[error]` which can additionally `abort`: a value-replacing
+!       abnormal exit. `success raises error` is `Tactic[error]^ ?=> success`, so every fallible
+!       method takes a tactic as a contextual parameter, `raise` calls its `record` and `abort`
+!       calls its `abort`. What each does is the tactic's choice: a `Tactic.Throw` throws, an
+!       `Tactic.Optional` breaks out of `safely` with `Unset`, an `AccrueTactic` folds the error
+!       into an accumulation and carries on.
+@ 0 6 0 09d6b388b29bc84e1a95d31cb8e37285
 +       `Tactic[error]`는 추가로 `abort`, 즉 값을 대체하는 비정상 종료를 할 수 있는
 +       `Emit[error]`입니다. `success raises error`는 `Tactic[error]^ ?=> success`이므로, 실패할
 +       수 있는 모든 메서드는 전술을 컨텍스트 매개변수로 받고, `raise`는 그 `record`를,
@@ -218,47 +229,55 @@ jiku 2 language
 
 % 113 1 0 1eca071211476b441813cf88186c826b
 
-@ 114 4 0 1299a5c75bedd09a11c9bbeaee68f158
+!     entry #diagnostics   `Diagnostics.omit`, as a given: a compile-time error needs no stack trace
+!     entry #record   halts the compilation with the error's message
+!     entry #abort   halts the compilation with the error's message
+!     entry #certify   a no-op
+@ 0 4 0 14f570d333038a351ade58252a0e1f95
 +     entry #diagnostics   given으로서의 `Diagnostics.omit`: 컴파일 타임 오류에는 스택 트레이스가 필요 없음
 +     entry #record   오류의 메시지로 컴파일을 중단함
 +     entry #abort   오류의 메시지로 컴파일을 중단함
 +     entry #certify   아무 일도 하지 않음
 
-@ 119 1 0 0245bb83b1482d0c01aee62d013ccbb4
+@ 0 1 0 0d34612157b843df08cb77509d69f1f5
 +   entry .Unchecked   `Unchecked`로 분류된 오류를 던지는 전술
 
-% 120 1 0 0998376e428d5d291117c2fc08424878
+% 1 1 0 107172ac80cc1fbc15196f95f0b4b126
 
-@ 121 4 0 16759c269c94ec6d13cb992b20bcf64c
+@ 0 4 0 14c5dea7a7239a4a067bb35d632648e4
 +         `record`와 `abort`가 예외를 던지는 `Tactic[error]`로,
 +         `errorDiagnostics.stackTracesDiagnostics`로 만들어집니다. `error is Unchecked` 증거는
 +         전술이 보관하는 것이 아니라, 순수한 `.ambient` 인스턴스를 제공하는
 +         `strategies.uncheckedErrors`가 소환 지점에서 검사합니다.
 
-% 125 1 0 0749ce47c158cdff1b3ba06865c0ec8f
+% 0 1 0 139f061b30864a8c11e5dec6e17c3707
 
-@ 126 5 0 05595d21608af1fb0c6574529273d1d7
+@ 0 5 0 003befbc0f5c80a60df59aea0f6e6ee9
 +     entry .ambient   `strategies.uncheckedErrors` 뒤의 순수 `Tactic.Unchecked[Hazard]^{}`
 +     entry #diagnostics   given으로서, 스택 트레이스를 캡처함
 +     entry #record   오류를 던짐
 +     entry #abort   오류를 던짐
 +     entry #certify   아무 일도 하지 않음
 
-@ 132 1 0 0fbf4a1fbb13f6da16b92fd4da5b33a9
+@ 0 1 0 0ae8f0235096ff930016c5faef922e4f
 +   entry .Fatal   오류의 `Exit` 상태로 프로세스를 종료하는 전술
 
-% 133 1 0 044a9dfd480f5bb10ef29df259459973
+% 1 1 0 154879d9bf473e8405fe4878a27d774f
 
-@ 134 4 0 1dc0e7e363f4dea30b9150776ef6131b
+!         A `Tactic[exception]` for an error type with an `is Fatal` given: `record` and `abort`
+!         both ask the `Fatal` instance for the error's `Exit` status and `terminate()` the
+!         process with it. `strategies.fatalErrors` provides the pure instance. Not exported to
+!         the `soundness` umbrella: it is reached through the strategy, not named directly.
+@ 0 4 0 0287acf2ba52247510c40074fea74f7a
 +         `is Fatal` given이 있는 오류 타입을 위한 `Tactic[exception]`입니다. `record`와
 +         `abort`는 모두 `Fatal` 인스턴스에 오류의 `Exit` 상태를 물어 그 상태로 프로세스를
 +         `terminate()`합니다. `strategies.fatalErrors`가 순수 인스턴스를 제공합니다.
 +         `soundness` 우산 패키지로 익스포트되지 않습니다. 이름으로 직접 부르는 것이 아니라
 +         전략을 통해 도달하기 때문입니다.
 
-% 138 1 0 0e283b7f49a3de3a1c98d31653e875f5
+% 0 1 0 091716c8d3ea8fa404a0b22558327cee
 
-@ 139 4 0 09b8e31ea3e735411e59f3d51286658f
+@ 0 4 0 1d6212fbf19f8cef07036730083f15e9
 +     entry #diagnostics   given으로서, 스택 트레이스를 캡처함
 +     entry #record   오류의 상태로 프로세스를 종료함
 +     entry #abort   오류의 상태로 프로세스를 종료함
@@ -312,7 +331,14 @@ jiku 2 language
 +       던져집니다(`Diagnostics.capture`). 오류가 처리할 가치가 없는 타입, 즉 실제로는 일어날
 +       수 없는 실패를 지점마다 핸들러 없이 발생시키면서도 여전히 선언되게 합니다.
 
-@ 0 7 0 1d766c6982a9566a1b84ff14609a17fc
+! entry .safely   runs a block and makes its failure absent: the value, or `Unset`
+!     `safely(block)` evaluates the block with an `Tactic.Optional` in scope and returns
+!     `Optional[success]`: the block's value, or `Unset` on the first error recorded or aborted.
+!     The error itself is discarded, so it is built with `Diagnostics.omit` — no stack trace is
+!     captured — and `safely` needs no `Diagnostics` of its own. An exception thrown by the
+!     block (the block also receives a `CanThrow[Exception]`) is likewise caught and becomes
+!     `Unset`.
+@ 0 7 0 112d8da56a5f5f581f4aab056160e93f
 + entry .safely   블록을 실행하고 그 실패를 부재로 만듦: 값, 또는 `Unset`
 +     `safely(block)`는 스코프에 `Tactic.Optional`을 두고 블록을 평가하며 `Optional[success]`를
 +     반환합니다. 블록의 값이거나, 처음으로 오류가 기록되거나 중단되면 `Unset`입니다. 오류
@@ -336,7 +362,15 @@ jiku 2 language
 +     `saferExceptions` 아래에서 던지기가 검사된 채로 남습니다. `strategies.throwSafely`의
 +     블록 형태입니다.
 
-@ 0 8 0 10b2c07e9ac220dd1bb4a47cc20bb14c
+! entry .capture   runs a block which is expected to fail, and returns the error it raised
+!     `capture[error](block)` evaluates the block with an `Tactic.Either` and returns the
+!     `error` it recorded or aborted with. A block which succeeds is itself a failure — the
+!     test was checking the wrong thing — and aborts with `Expectation.Error` carrying the value
+!     produced: through the `Tactic[Expectation.Error[success]]` in scope, if there is one, and
+!     otherwise by throwing it. Nothing need be imported for `capture` itself: with no
+!     `Diagnostics` in scope its errors have no stack trace. An exception of the captured type
+!     thrown rather than raised is captured too; any other exception propagates.
+@ 0 8 0 19e048e29a7fd68d058ad3dbd346cd52
 + entry .capture   실패할 것으로 기대되는 블록을 실행하고, 그 블록이 발생시킨 오류를 반환함
 +     `capture[error](block)`는 `Tactic.Either`으로 블록을 평가하고, 블록이 기록하거나
 +     중단할 때 쓴 `error`를 반환합니다. 성공하는 블록은 그 자체가 실패이며(테스트가
@@ -346,14 +380,23 @@ jiku 2 language
 +     없으면 그 오류에는 스택 트레이스가 없습니다. 캡처하는 타입의 예외가 발생된 것이
 +     아니라 던져진 경우에도 캡처되며, 그 밖의 예외는 전파됩니다.
 
-@ 0 5 0 127d8fbd7538d0731b86927ce9fd13fa
+! entry .attempt   runs a block and returns an `Attempt`: its value, or the error it failed with
+!     `attempt[error](block)` evaluates the block with an `Tactic.Attempt` and returns
+!     `Attempt.Success(value)` or `Attempt.Failure(error)` on the first error recorded or
+!     aborted, for code which must branch on both outcomes. It needs a `Diagnostics` in scope,
+!     since the error is kept.
+@ 0 5 0 11bea66880a4b33e001d3011ada41c99
 + entry .attempt   블록을 실행하고 `Attempt`를 반환함: 그 값, 또는 실패를 일으킨 오류
 +     `attempt[error](block)`는 `Tactic.Attempt`으로 블록을 평가하고, `Attempt.Success(value)`
 +     또는 처음으로 오류가 기록되거나 중단되면 `Attempt.Failure(error)`를 반환합니다. 두
 +     결과 모두에서 분기해야 하는 코드를 위한 것입니다. 오류를 보관하므로 스코프에
 +     `Diagnostics`가 필요합니다.
 
-@ 0 4 0 117244f9b12ac0aa1f5be6eb32d8ddbf
+! entry .amalgamate   runs a block and returns its value or its error, as a union
+!     `amalgamate[error](block)` evaluates the block with an `Tactic.Amalgamate` and returns
+!     `success | error`: the value, or the first error recorded or aborted. A match on the result
+!     separates them, with no wrapper. Needs a `Diagnostics`.
+@ 0 4 0 1f6fb4d34054b6680d81ddb1a8a41aab
 + entry .amalgamate   블록을 실행하고 그 값이나 오류를 유니언으로 반환함
 +     `amalgamate[error](block)`는 `Tactic.Amalgamate`으로 블록을 평가하고 `success | error`를
 +     반환합니다. 값이거나, 처음 기록되거나 중단된 오류입니다. 결과에 대한 매칭이 래퍼 없이

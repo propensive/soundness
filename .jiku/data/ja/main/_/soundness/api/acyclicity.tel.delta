@@ -31,7 +31,59 @@ jiku 2 language
 +       二つのノードが一つに対応付けられることがあり、
 +       それはそれらの辺を合わせて循環を閉じうるので、結果は `acyclic` が検査するまで `Dag` ではない。
 
-@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
+!   entry .apply   a `Digraph` from edges, from nodes with their successors, from a node set and a function, or from a `Map`
+!       The same four shapes as `Dag.apply`, with no cycle check and no error: `Digraph(a -> b,
+!       …)` from edges (both ends become nodes, in order of first appearance), `Digraph(a ->
+!       Set(b, c), …)` from each node with its successors (a successor with no entry becomes a
+!       node), `Digraph(nodes)(node => successors)` from a node set and a function, and
+!       `Digraph(adjacency)` from a `Map[node, Set[node]]`, closed over every target.
+!   entry .nodal   the `Nodal` instance: a `Digraph`'s nodes and each node's successors
+!       In implicit scope through the companion; `has` is a map lookup.
+!   entry .bidirectional   the `Bidirectional` instance, gated on `Dysasymptotic.LinearScan`
+!       Predecessors come from a transpose computed once per value by scanning every edge, so the
+!       instance needs `import dysasymptotics.linearScan` to resolve.
+!   entry .traversable   a `Digraph` as a collection of its nodes, in the order they were given
+!   entry .inclusive   `graph.has(node)`: whether the node is in the graph
+!   entry .countable   `graph.size` and `graph.nil`
+!   entry #map   `graph.map(lambda)`: renames the nodes, uniting the edges of any two which merge
+!   entry #nodes   every node, as a set
+!   entry #successors   the nodes a node points at, or the empty set for an absent node
+!   entry #edges   every edge as a `(from, to)` pair
+!   entry #sources   the nodes with no successors: those depending on nothing
+!   entry #sinks   the nodes with no predecessors: those nothing depends on
+!       One pass over the edges; no acknowledgment is needed, as the question is whole-graph.
+!   entry #invert   the same graph with every edge reversed
+!   entry #digraph   this graph itself
+!       So that code written against the `Dag`/`Digraph` surface can ask either for its `Digraph`.
+!   entry #including   the graph with a node added, with no edges, if it was absent
+!   entry #add   the graph with the edge `from -> to` added, unchecked
+!       A new target becomes a node. `+` takes the edge as a pair.
+!   entry #+   `graph + (from -> to)`: the edge added
+!   entry #++   `graph ++ other`: the union of two graphs' nodes and edges
+!   entry #remove   the graph with the edge `from -> to` removed, both nodes kept
+!   entry #-   `graph - node`: the node and every edge at either end of it dropped
+!       Needs `Dysasymptotic.LinearScan`.
+!   entry #bypass   the node dropped, with each of its predecessors rerouted to each of its successors
+!       Every path through the node survives. Needs `Dysasymptotic.LinearScan`.
+!   entry #bypassAll   several nodes bypassed one after another
+!       A `Set` of nodes, not a predicate; connectivity through a run of dropped nodes is
+!       preserved. Needs `Dysasymptotic.LinearScan`.
+!   entry #subgraph   the subgraph induced by a set of nodes: those nodes and the edges among them
+!       Needs `Dysasymptotic.LinearSize`.
+!   entry #reachable   everything a node reaches, itself included; raises `Dag.Error` for an absent node
+!       Total on a cyclic graph: `Digraph(1 -> 2, 2 -> 1).reachable(1)` is `Set(1, 2)`.
+!   entry #descendants   the subgraph a node reaches, itself included; raises `Dag.Error` for an absent node
+!   entry #ancestors   the subgraph that reaches a node, itself included; raises `Dag.Error` for an absent node
+!       Needs `Dysasymptotic.LinearScan`.
+!   entry #lineage   the subgraph of everything a node reaches and everything that reaches it
+!       Needs `Dysasymptotic.LinearScan`; raises `Dag.Error` for an absent node.
+!   entry #cycle   a cycle, if the graph has one: nodes each pointing at the next, ending where it began
+!       `Unset` for an acyclic graph; otherwise a `List` whose first and last nodes are the same
+!       and whose every consecutive pair is an edge. Found by a depth-first search which also
+!       catches a cycle closed through a node an earlier branch had already finished.
+!   entry #acyclic   the graph as a `Dag`, after the one check; raises `Dag.Error` if there is a cycle
+!       O(n + e), once: the `Dag` it answers never checks again.
+@ 0 55 0 167fb3b3a887be45087051f9ab6f9daf
 +   entry .apply   辺から、後続を伴うノードから、ノードの集合と関数から、または `Map` から作る `Digraph`
 +       `Dag.apply` と同じ四つの形で、循環の検査もエラーもない。辺から作る
 +       `Digraph(a -> b, …)`（両端が最初に現れた順にノードになる）、各ノードとその後続から作る
@@ -85,7 +137,55 @@ jiku 2 language
 +   entry #acyclic   一回の検査の後の、`Dag` としてのグラフ。循環があれば `Dag.Error` を発生させる
 +       O(n + e) で一度だけ行う。これが返す `Dag` が再び検査することはない。
 
-@ 0 48 0 17e4593843e884310e7c30eb8e74e332
+!   entry .countable   `frozen.size` and `frozen.nil`
+!   entry .grown   an `Int` array copied into a larger one; a helper of the implementation
+!       Not for direct use. The growth helpers live on the companion rather than the class so
+!       that the separation checker sees only their arguments.
+!   entry .grownLongs   a `Long` array copied into a larger one; a helper of the implementation
+!   entry .grownRefs   an `AnyRef` array copied into a larger one; a helper of the implementation
+!   entry .grownFlags   a `Boolean` array copied into a larger one; a helper of the implementation
+!   entry #size   how many nodes the topology currently has
+!   entry #edgeCount   how many edges the topology currently has
+!   entry #has   whether a node is in the topology, by a hash probe
+!   entry #add   adds a node, or adds the edge `from -> to`, raising `Dag.Error` if it would close a cycle
+!       On an editable handle only. `add(node)` adds a node at the end of the order, if absent,
+!       and answers its internal id; `add(from, to)` adds the edge (`from` depends on `to`), adding
+!       either node if absent. If `to` ranks below `from` already nothing moves; otherwise the
+!       dependants of `from` and the dependencies of `to` which lie between the two are reordered
+!       — and if that search meets `to` among `from`'s dependants, the edge would close a cycle:
+!       `Dag.Error` (`Reason.Cyclic`) is raised through the `Tactic[Dag.Error]` in scope and the
+!       graph is left exactly as it was. A duplicate edge is ignored.
+!   entry #remove   drops a node and every edge at either end of it
+!       On an editable handle only. Unknown nodes are ignored.
+!   entry #bypass   drops a node, rerouting each of its dependants to each of its dependencies
+!       On an editable handle only. No reordering can be needed, since every dependant already
+!       ranks above every dependency.
+!   entry #reachable   everything a node reaches, itself included; the empty set for an absent node
+!       A depth-first walk of the out-lists; unlike `Dag#reachable`, an absent node answers the
+!       empty set rather than raising.
+!   entry #reaches   whether one node reaches another, in O(1) once the reachability matrix exists
+!       `frozen.reaches(from, to)`: a single bit of the matrix, which is built on first use and
+!       kept on a frozen handle. `false` if either node is absent.
+!   entry #edges   every edge as a `(from, to)` pair
+!   entry #successors   the nodes a node points at, or the empty set for an absent node
+!   entry #predecessors   the nodes pointing at a node, from the in-lists kept for it
+!       No acknowledgment is needed: the topology stores both directions.
+!   entry #sources   the nodes with no successors, maintained as the graph changes
+!   entry #sinks   the nodes with no predecessors, maintained as the graph changes
+!   entry #linearized   the maintained topological order, dependencies first: a read, in O(n)
+!   entry #nodes   every node, as a set
+!   entry #closure   every implied edge made explicit, as a `Dag`, from the reachability matrix
+!       For a frozen handle. Each node's row of the matrix becomes its successor set.
+!   entry #reduction   the minimal graph with the same reachability, as a `Dag`, from the reachability matrix
+!       For a frozen handle. Aho, Garey and Ullman's method: visiting a node's successors by
+!       descending rank with a running union of their rows decides every edge in
+!       O(degree·n/64), so the reduction of a thousand-node graph takes a fraction of a
+!       millisecond.
+!   entry #invert   every edge reversed, as another frozen topology
+!       The reversed order is a valid order for the reversed edges, so the copy needs no
+!       reordering; `frozen.invert.linearized` is `frozen.linearized.reverse`.
+!   entry #snapshot   a persistent `Dag` of the current graph, without giving up the handle
+@ 0 48 0 036d264b845a79a01a1be94fa750db37
 +   entry .countable   `frozen.size` と `frozen.nil`
 +   entry .grown   `Int` の配列をより大きなものにコピーしたもの。実装の補助関数
 +       直接使うためのものではない。成長の補助関数は、

@@ -1,28 +1,14 @@
 jiku 2 release
 
-% 0 2 0 19605eaefac348e516111465ac224acf
+@ 0 1 0 1fef778781f3f79710f46a57cc8551d6
++         thread must read, and deadlock. A server which needs the editor's answer to something
 
-% 0 1 0 1a3e98f2ad3593130bc02b4cfaea47b2
+@ 0 2 0 09919baa5eec4a431800e8045778df13
++         Error `↯/s.114.1`: _the LSP operation failed because `reason`_, numbered by reason (114.1.1 for
++         `Parse` through 114.1.11 for `Unstarted`). Each `Reason` carries the JSON-RPC wire code
 
-% 0 1 0 00d587db9639e63d1b5b1a13b4110a11
-
-% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
-
-% 0 2 0 0a25591b9ae8d30d109a9b1d90eb32aa
-
-% 0 1 0 1621cf13db8445790feb3702586f8128
-
-% 0 1 0 089f3d1b9965ce2c1bc570972f36bb47
-
-% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
-
-% 0 1 0 08de7072e48120be0170c656b1d15789
-
-% 0 1 0 1a5a6ca058fb367c09ba4e25c382ad6b
-
-% 0 7 0 1b1657aceb71a3c014604502ddec8f90
-
-% 0 1 0 080c759d6ab88c071f6746f46c8c5702
+@ 0 1 0 1ecd4b5721e5d59e118220722713be15
++         114.1.
 
 @ 2 0 0 0e031ba617e9ae7a1b01f8be1826f152
 +   entry .Sessional   the `Sessional` instance which opens a session with an `Lsp.Server`

@@ -113,7 +113,7 @@ wherever one appears.
 
 The same machinery runs in reverse. An `Extrapolable` instance lets an interpolated literal
 serve as a pattern in a `match`, taking a value apart and binding its substitutions. This is
-how the patterns of [`j"…"`](json.md#matching-json) and [`html"…"`](html.md) work. One
+how the patterns of [`j"…"`](json.md#matching-json) and [`h"…"`](html.md) work. One
 definition gives both the construction and the match.
 
 The four typeclasses, side by side:

@@ -143,7 +143,7 @@ entry .Resolvable   a typeclass saying how a key of type `Operand` resolves to a
       `Resolvable(store)` needs the entity type to have exactly one field annotated
       `@primary` (so that it is `Annotated by primary`), that field to be selectable as
       `Dereferenceable to Operand`, and the field's type to be `Encodable in Text` (for the
-      error message). Both the key's type and the field are inferred from the annotation.
+      error message) and `Discernible`. Both the key's type and the field are inferred from the annotation.
 
       The store is taken by name and evaluated on every resolution, so a store which
       changes is searched as it is at the moment a reference is applied. The search is a
