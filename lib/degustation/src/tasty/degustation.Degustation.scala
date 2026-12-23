@@ -509,84 +509,21 @@ object Degustation:
 
       diagnostic.contains(fullName) || interop.exists: prefix => fullName.s.startsWith(prefix)
 
-    // Capture annotations are capture checking's. A compiler reading the TASTy without it keeps
-    // them in the types of trees, but every type map it runs over a type drops them
-    // (`RetainingAnnotation.mapWith` is `EmptyAnnotation` unless capture checking is enabled
-    // somewhere), and the unpickler maps the declared types of most definitions on the way to
-    // their symbols' infos. Which map ran decides the info the atomizer saw:
-    //
-    //  - a parameter's type (`suppressInto`/`revealInto`, alias-following maps): capture
-    //    annotations stripped, and an alias application whose expansion the stripping changes is
-    //    replaced by the expansion — `Scanner^ ?=> T`, pickled as `ImpureContextFunction1[Scanner^,
-    //    T]`, becomes `ContextFunction1[Scanner, T]`, while `Diagnostics ?=> T` stays as written;
-    //  - any other member's type, if the member is not synthetic (`avoidPrivateLeaks`), or a
-    //    method's type when any of its clauses is non-empty (`MethodType.fromSymbols`), or a type
-    //    member's (`checkNonCyclic`): stripped, with no alias following;
-    //  - a synthetic value's type, or a synthetic method's with only empty clauses: untouched.
+    // Capture annotations are capture checking's, and no atom holds one: `encodeType` leaves them
+    // out wherever they stand, so a type is encoded as it was pickled but for what it captures.
+    // That is the one form which does not depend on the compiler reading it. A compiler with
+    // capture checking on keeps the annotations through every type map; one without it drops
+    // them from each type it maps (`RetainingAnnotation.mapWith`), expands the aliases they were
+    // under, and leaves them in the types it did not map; and it is the first capture-checked
+    // file a compiler reads which turns capture checking on for the files after it.
     private def retainsLike(annotation: Tree, scope: Scope): Boolean =
       val name = annotationName(annotation, scope)
 
       name == t"scala.annotation.retains" || name == t"scala.annotation.retainsCap" ||
         name == t"scala.annotation.retainsByName"
 
-    // A type with its capture annotations stripped, as a plain type map leaves it.
-    private def strip(tpe: Type, scope: Scope): Type =
-      Universe.transform(tpe):
-        case Type.Annotated(underlying, annotation) if retainsLike(annotation, scope) => underlying
-
-    // A type as an alias-following map (`FollowAliasesMap`) leaves it: capture annotations
-    // stripped, and each alias application or reference expanded when the expansion, stripped,
-    // differs from the expansion as it stands — the map returns the original when following
-    // changes nothing under it. Match types are left as they are, as the maps leave them.
-    private def follow(tpe: Type, scope: Scope): Type =
-      def recur(tpe: Type): Type = tpe match
-        case Type.Match(_, _, _) => tpe
-
-        // `dealias` looks through an annotation to the alias under it, so an alias directly under
-        // a capture annotation — `(a is B)^`, `=> T` with its `@retainsByName` — is expanded once
-        // the annotation is stripped: the expansion then differs from what was dealiased. Under
-        // any other annotation, the expansion only stands if following it changes it.
-        case Type.Annotated(underlying, annotation) =>
-          val retains = retainsLike(annotation, scope)
-
-          dealias(underlying, scope) match
-            case dealiased: Type =>
-              val inner = recur(dealiased)
-
-              if retains then inner
-              else if inner == dealiased then tpe
-              else Type.Annotated(inner, annotation)
-
-            case _ =>
-              if retains then recur(underlying) else Type.Annotated(recur(underlying), annotation)
-
-        case Type.Foreign(path, inner) =>
-          universe.scope(path).lay(Type.Foreign(path, recur(inner))): inner2 =>
-            Type.Foreign(path, follow(inner, inner2))
-
-        case Type.Applied(_, _) | Type.TypeRef(_, _) | Type.TypeRefIn(_, _, _) | Type.TypeRefPkg(_)
-          | Type.TypeRefDirect(_) | Type.TypeRefLocal(_, _) =>
-          dealias(tpe, scope) match
-            case dealiased: Type =>
-              val followed = recur(dealiased)
-              if followed == dealiased then tpe else followed
-
-            case _ => tpe match
-
-              case Type.Applied(constructor, arguments) =>
-                Type.Applied(constructor, arguments.map(recur))
-
-              case _                                    => tpe
-
-        case other => Universe.mapChildren(other)(recur)
-
-      recur(tpe)
-
     // The compiler's `dealiasKeepAnnotsAndOpaques`: the full expansion of an alias reference or
-    // application, through annotations, or `Unset` when there is nothing to expand. The alias's
-    // own body comes stripped of capture annotations — a type member's info was mapped when the
-    // alias was read (`checkNonCyclic`), and instantiating the compiler's synthetic aliases maps
-    // their bodies (`substParams`) — but the arguments are substituted as they stand.
+    // application, through annotations, or `Unset` when there is nothing to expand.
     private def dealias(tpe: Type, scope: Scope): Optional[Type] =
       def pinned(expansion: Type, aliasScope: Optional[Scope]): Type =
         aliasScope.lay(expansion): aliasScope => Type.Foreign(aliasScope.path, expansion)
@@ -601,13 +538,12 @@ object Degustation:
 
               val expansion = body match
                 case Type.Lambda(address, _, _, result) =>
-                  Universe.substitute(strip(result, bodyScope), address, pinnedArguments)
+                  Universe.substitute(result, address, pinnedArguments)
 
                 case Type.Abstraction(params, _, _, result) =>
-                  val stripped = strip(result, bodyScope)
-                  Universe.replace(stripped, params, pinnedArguments)
+                  Universe.replace(result, params, pinnedArguments)
 
-                case _ => strip(apply(pinnedArguments), bodyScope)
+                case _ => apply(pinnedArguments)
 
               pinned(foldAndOr(expansion, bodyScope), aliasScope)
 
@@ -617,7 +553,7 @@ object Degustation:
           | Type.TypeRefLocal(_, _) =>
           universe.resolve(tpe, scope) match
             case Resolution.Alias(0, apply, aliasScope, _, false) =>
-              pinned(strip(apply(List()), aliasScope.or(scope)), aliasScope)
+              pinned(apply(List()), aliasScope)
 
             case _ => Unset
 
@@ -670,11 +606,11 @@ object Degustation:
         case reference @ Type.TypeRefLocal(address, _) if hidden(address) =>
           expand(reference, address, List())
 
-    // A method parameter's type as `MethodType.fromSymbols` adapts it: followed, a repeated
+    // A method parameter's type as `MethodType.fromSymbols` adapts it: a repeated
     // parameter's `@Repeated Seq[T]` made `<repeated>[T]`, and a `consume` annotation on the
     // parameter copied onto its type.
     private def parameterInfo(param: Tree.Param, scope: Scope): Type =
-      val followed = follow(Universe.typeOf(param.tpt), scope)
+      val declared = Universe.typeOf(param.tpt)
 
       // `revealInto`: a covariant `T @$into` — the suppressed form the compiler pickles for a
       // synthetic member's parameter — is `into[T]` again, by its external name.
@@ -691,7 +627,7 @@ object Degustation:
         case Type.ByName(underlying) => Type.ByName(reveal(underlying))
         case other                   => other
 
-      val repeated = reveal(followed) match
+      val repeated = reveal(declared) match
         case Type.Annotated(Type.Applied(_, arguments), annotation)
           if annotationName(annotation, scope) == t"scala.annotation.internal.Repeated" =>
           Type.Applied(Type.TypeRef(t"<repeated>", Type.TermRefPkg(t"scala")), arguments)
@@ -858,18 +794,18 @@ object Degustation:
 
         case Type.Annotated(underlying, annotation) =>
           // Interop and diagnostic annotations are denylisted (they never alter what Scala
-          // consumers can depend on); every other retained annotation folds.
+          // consumers can depend on), and what a type captures is capture checking's alone;
+          // every other retained annotation folds.
           val name = annotationName(annotation, scope)
 
-          if denylisted(name) then recur(underlying)
-          else
+          if denylisted(name) || retainsLike(annotation, scope) then recur(underlying) else
             tag(out, '@')
             utf8(out, name.s)
             recur(underlying)
 
         case Type.Literal(constant) =>
           tag(out, 'C')
-          utf8(out, constantText(constant, scope))
+          encodeConstant(out, constant, binders, scope)
 
         case Type.Lambda(address, names, bounds, result) =>
           tag(out, 'L')
@@ -1149,6 +1085,18 @@ object Degustation:
     private def constantText(constant: Constant, scope: Scope): String =
       "dotty.tools.dotc.core.Constants$Constant:" + constantShow(constant, scope)
 
+    // A class constant is the type it names, encoded as any other type is: how the compiler
+    // would print that type is a matter of its printer, and says less.
+    private def encodeConstant
+      ( out: Scribe[Byte], constant: Constant, binders: List[Binder], scope: Scope )
+    :   Unit =
+
+      utf8(out, constantText(constant, scope))
+
+      constant match
+        case Constant.ClassValue(tpe) => encodeType(out, tpe, binders, scope)
+        case _                        => ()
+
     private def constantShow(constant: Constant, scope: Scope): String = constant match
       case Constant.UnitValue          => "()"
       case Constant.NullValue          => "null"
@@ -1162,14 +1110,7 @@ object Degustation:
       case Constant.DoubleValue(value) => Text(value).s + "d"
       case Constant.CharValue(value)   => escapedChar(value)
       case Constant.StringValue(value) => escapedString(value.s)
-      case Constant.ClassValue(tpe)    => "classOf[" + typeShow(tpe, scope) + "]"
-
-    // The compiler's printer omits the `scala`, `java.lang` and `Predef` prefixes of a class.
-    private def typeShow(tpe: Type, scope: Scope): String =
-      val full = symbolOfType(tpe, t"", scope).fullName.s
-
-      List("java.lang.", "scala.Predef$.", "scala.").seek(full.startsWith(_)).lay(full): prefix =>
-        full.substring(prefix.length).nn
+      case Constant.ClassValue(_)      => "classOf"
 
     private def requiresFormat(char: Char): Boolean = char match
       case '\b' | '\t' | '\n' | '\f' | '\r' | '"' | '\'' | '\\' => true
@@ -1212,6 +1153,7 @@ object Degustation:
     // `exported` flag is deliberately absent (`tasty.md` §9): an `export` forwarder atomizes
     // identically to the equivalent hand-written forwarder, so converting between them is a
     // non-event.
+    // `abstract override` is a flag of its own to the compiler, and no `abstract`.
     private def flagBits
       ( modifiers:   Modifiers,
         deferred:    Boolean,
@@ -1222,7 +1164,7 @@ object Degustation:
       val flags = modifiers.flags
 
       val bits: List[Boolean] = List(
-        flags.contains(Flag.Abstract) || flags.contains(Flag.AbsOverride),
+        flags.contains(Flag.Abstract),
         flags.contains(Flag.Case), deferred, flags.contains(Flag.Enum),
         flags.contains(Flag.Erased), flags.contains(Flag.Final) || module || moduleValue,
         flags.contains(Flag.Given), flags.contains(Flag.Implicit), flags.contains(Flag.Infix),
@@ -1437,24 +1379,30 @@ object Degustation:
     // them; the clauses themselves are encoded as nested methodic types, innermost last.
     private def encodeInfo(out: Scribe[Byte], tree: Tree, scope: Scope): Unit = tree match
       case Tree.DefDef(address, name, clauses, returns, _, modifiers) if !clauses.nil =>
-        def encodeClauses(remaining: List[List[Tree]], binders: List[Binder]): Unit =
+        def encodeClauses
+          ( remaining: List[List[Tree]], infos: List[List[Type]], result: Type,
+            binders: List[Binder] )
+        :   Unit =
+
           remaining match
             case trees :: rest =>
               val binder = Binder(address, trees.map(addressOf))
               val inner = binder :: binders
 
+              val types: List[Type] = infos match
+                case first :: _ => first
+                case Nil        => Nil
+
+              val after: List[List[Type]] = infos match
+                case _ :: more => more
+                case Nil       => Nil
+
               trees match
                 case Tree.TypeParam(_, _, _, _) :: _ =>
                   tag(out, 'P')
                   uvarint(out, trees.size.toLong)
-
-                  trees.each:
-                    case Tree.TypeParam(_, _, bounds, _) =>
-                      encodeType(out, strip(Universe.typeOf(bounds), scope), inner, scope)
-
-                    case _ => ()
-
-                  encodeClauses(rest, inner)
+                  types.each(encodeType(out, _, inner, scope))
+                  encodeClauses(rest, after, result, inner)
 
                 case _ =>
                   tag(out, 'M')
@@ -1468,26 +1416,143 @@ object Degustation:
                   if implicitClause then tag(out, 'i')
                   uvarint(out, trees.size.toLong)
 
-                  trees.each:
-                    case param: Tree.Param =>
-                      val info = selections(parameterInfo(param, scope))
-                      val synthetic = modifiers.has(Flag.Synthetic)
-                      val leaked = if synthetic then info else privateLeaks(info, scope)
-                      encodeType(out, leaked, inner, scope)
+                  types.each: info =>
+                    val synthetic = modifiers.has(Flag.Synthetic)
+                    val leaked = if synthetic then info else privateLeaks(info, scope)
+                    encodeType(out, leaked, inner, scope)
 
-                    case _ => ()
-
-                  encodeClauses(rest, inner)
+                  encodeClauses(rest, after, result, inner)
 
             case Nil =>
-              val untouched = modifiers.has(Flag.Synthetic) && clauses.all(_.nil)
-
               val mapped =
-                if untouched then resultType
-                else if modifiers.has(Flag.Synthetic) then selections(strip(resultType, scope))
-                else privateLeaks(selections(strip(resultType, scope)), scope)
+                if modifiers.has(Flag.Synthetic) then result else privateLeaks(result, scope)
 
               encodeType(out, mapped, binders, scope)
+
+        // The type of each parameter of each clause (the bounds, of a type parameter), and the
+        // result. `MethodType.resultType` dealiases a method type's false dependencies: types
+        // such as `calendar.Annual` which depend on a parameter only as the prefix of an alias,
+        // when nothing after the clause truly depends on it. A type map reads `resultType`, so
+        // the aliases are gone from any method type which has been mapped: one nested in another
+        // clause, whose integration maps it, or any at all in a member `avoidPrivateLeaks` is
+        // run over.
+        def settle(remaining: List[List[Tree]], enclosed: Boolean): (List[List[Type]], Type) =
+          remaining match
+            case Nil => (Nil, selections(resultType))
+
+            case trees :: rest =>
+              val own: List[Type] = trees.sweep:
+                case Tree.TypeParam(_, _, bounds, _) => Universe.typeOf(bounds)
+                case param: Tree.Param               => selections(parameterInfo(param, scope))
+
+              val (later, result) = settle(rest, enclosed || !trees.nil)
+              val params: List[Int] = trees.sweep { case Tree.Param(address, _, _, _) => address }
+
+              val found = (result :: later.bind(identity(_))).map(dependency(_, params))
+              val falsely = enclosed && found.has(1) && !found.has(2)
+
+              if !falsely then (own :: later, result)
+              else (own :: later.map(_.map(independent(_, params))), independent(result, params))
+
+        def leakChecked: Boolean =
+          val member = scope.owners.at(address).lay(false):
+            case owner: Int =>
+              scope.definition(owner) match
+                case Tree.TypeDef(_, _, _: Tree.Template, _) => true
+                case _                                       => false
+
+            case _ => true
+
+          member && !modifiers.has(Flag.Synthetic) && !modifiers.has(Flag.Private)
+
+        // How `tpe` depends on the parameters at `params`: not at all (0), only through
+        // prefixes of aliases whose expansions do not (1), or truly (2). An address is a
+        // parameter's only in this file, which `home` is until a type pinned to another is entered.
+        def dependency(tpe: Type, params: List[Int], home: Scope = scope): Int = tpe match
+          case Type.TermRefDirect(address) if params.has(address) && home.path == scope.path   => 2
+          case Type.TermRefLocal(address, _) if params.has(address) && home.path == scope.path => 2
+
+          case Type.TypeRef(_, prefix) =>
+            val direct = dependency(prefix, params, home)
+
+            if direct < 2 then direct
+            else memberAlias(tpe, home).lay(2): alias => dependency(alias, params, home).max(1)
+
+          case Type.Annotated(underlying, annotation) =>
+            if mentioned(annotation, params, home) then 2 else dependency(underlying, params, home)
+
+          case Type.Foreign(path, inner) =>
+            universe.scope(path).lay(0)(dependency(inner, params, _))
+
+          case other =>
+            var worst = 0
+
+            Universe.mapChildren(other): child =>
+              worst = worst.max(dependency(child, params, home))
+              child
+
+            worst
+
+        def mentioned(tree: Tree, params: List[Int], home: Scope): Boolean =
+          var found = tree match
+            case Tree.Ident(_, tpe)    => dependency(tpe, params, home) > 0
+            case Tree.IdentTpt(_, tpe) => dependency(tpe, params, home) > 0
+            case Tree.Path(tpe)        => dependency(tpe, params, home) > 0
+            case Tree.Elided(tpe)      => dependency(tpe, params, home) > 0
+            case _                     => false
+
+          Universe.children(tree): child =>
+            if !found then found = mentioned(child, params, home)
+
+          found
+
+        // What a type member selected on a parameter is an alias of, if it is one, as seen from
+        // the parameter: the `this` of the class which declares the alias is the parameter.
+        def memberAlias(tpe: Type, home: Scope): Optional[Type] = tpe match
+          case Type.TypeRef(_, prefix) =>
+            universe.resolve(tpe, home) match
+              case Resolution.Alias(0, apply, aliasScope, _, false) =>
+                val declared = aliasScope.or(home)
+
+                def module(cls: Type): Boolean = cls match
+                  case Type.TypeRefDirect(address)   => moduleAt(address, declared)
+                  case Type.TypeRefLocal(address, _) => moduleAt(address, declared)
+                  case other => Universe.className(other).lay(false)(_.s.endsWith("$"))
+
+                def seen(tpe: Type): Type = tpe match
+                  case Type.This(cls) if !module(cls) => Type.Foreign(home.path, prefix)
+                  case Type.Foreign(_, _)             => tpe
+                  case other                          => Universe.mapChildren(other)(seen)
+
+                // Seen from a class applied to a wildcard, the member is no longer an alias.
+                def bounded(tpe: Type): Boolean = tpe match
+                  case Type.Bounds(_, _, _)  => true
+                  case Type.Foreign(_, tpe)  => bounded(tpe)
+                  case _                     => false
+
+                val alias = seen(apply(List()))
+                if bounded(alias) then Unset else Type.Foreign(declared.path, alias)
+
+              case _ =>
+                Unset
+
+          case _ =>
+            Unset
+
+        def moduleAt(address: Int, declared: Scope): Boolean = declared.definition(address) match
+          case Tree.TypeDef(_, _, _, modifiers) => modifiers.has(Flag.Object)
+          case _                                => false
+
+        def independent(tpe: Type, params: List[Int], home: Scope = scope): Type = tpe match
+          case Type.TypeRef(_, prefix) if dependency(prefix, params, home) == 2 =>
+            memberAlias(tpe, home).lay(tpe)(independent(_, params, home))
+
+          case Type.Foreign(path, inner) =>
+            universe.scope(path).lay(tpe): foreign =>
+              Type.Foreign(path, independent(inner, params, foreign))
+
+          case other =>
+            Universe.mapChildren(other)(independent(_, params, home))
 
         // Integrating the parameters into the method type maps every reference to them, and a
         // type selected on a parameter — `instantiable.Self` — then reduces (`derivedSelect`,
@@ -1552,23 +1617,16 @@ object Degustation:
           tracked.fold(plain): (result, param) =>
             Type.Refined(result, param(0), Type.TermRefDirect(param(1)))
 
-        encodeClauses(normalizedClauses(tree), Nil)
+        val (infos, result) = settle(normalizedClauses(tree), leakChecked)
+        encodeClauses(normalizedClauses(tree), infos, result, Nil)
 
-      // A class parameter's accessor is mapped like a parameter; a synthetic value's declared type
-      // reaches its symbol as it stands.
-      case Tree.Param(_, _, tpt, _) =>
-        encodeType(out, follow(Universe.typeOf(tpt), scope), Nil, scope)
+      case Tree.Param(_, _, tpt, _) => encodeType(out, Universe.typeOf(tpt), Nil, scope)
 
+      // A synthetic value's declared type reaches its symbol as it stands.
       case other =>
-        val synthetic = modifiersOf(other).has(Flag.Synthetic)
-        val untouched = isTerm(other) && synthetic
-
-        val mapped =
-          if untouched then infoOf(other)
-          else if isTerm(other) then privateLeaks(strip(infoOf(other), scope), scope)
-          else strip(infoOf(other), scope)
-
-        encodeType(out, mapped, Nil, scope)
+        val checked = isTerm(other) && !modifiersOf(other).has(Flag.Synthetic)
+        val info = infoOf(other)
+        encodeType(out, if checked then privateLeaks(info, scope) else info, Nil, scope)
 
     private def inlineAtom
       ( ownerKey: Text, tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo] )
@@ -1852,12 +1910,12 @@ object Degustation:
           case Tree.TypeDef(address, _, _, _) =>
             tag(out, 't')
             utf8(out, spelled(local(address, scope).fullName.s))
-            encodeTypeHere(strip(infoOf(tree), scope))
+            encodeTypeHere(infoOf(tree))
 
           case Tree.TypeParam(address, _, _, _) =>
             tag(out, 't')
             utf8(out, spelled(local(address, scope).fullName.s))
-            encodeTypeHere(strip(infoOf(tree), scope))
+            encodeTypeHere(infoOf(tree))
 
           // A class parameter is a value of the class's body to the compiler.
           case Tree.Param(address, _, tpt, _) =>
@@ -1937,7 +1995,7 @@ object Degustation:
         def path(tpe: Type): Unit = tpe match
           case Type.Literal(constant) =>
             tag(out, 'k')
-            utf8(out, constantText(constant, scope))
+            encodeConstant(out, constant, Nil, scope)
 
           case Type.This(cls) =>
             tag(out, 'z')
@@ -2074,7 +2132,7 @@ object Degustation:
       val encoded = Array.collect[Byte](): out =>
         tag(out, 't')
         uvarint(out, flagBits(modifiers, deferred(tree)))
-        encodeType(out, strip(infoOf(tree), scope), Nil, scope)
+        encodeType(out, infoOf(tree), Nil, scope)
         annotations(out, modifiers, scope)
 
       record(s"${spelled(ownerKey.s)}.${nameOf(tree)}", replaceable = false, encoded)
@@ -2103,8 +2161,13 @@ object Degustation:
         // The compiler's reflection counts neither a `case` value — an enum case, a case object's
         // value — as a value definition nor a `case` type as a type definition, so neither is
         // atomized.
-        constructorProxies(tree, template, scope, info)
-
+        //
+        // Nor is anything the compiler adds to a class as it reads it and no TASTy holds: the
+        // constructor proxies (an `apply` in a companion, a companion for a class which has none,
+        // a forwarder beside an exported alias of one) and the companion of a type with a context
+        // bound. Once typed, a use of any of them is the constructor call or the witness it stood
+        // for, so nothing can refer to one; and which of them a compiler has made depends on the
+        // order it completed the classes in.
         declarations.each: member =>
           if !excluded(member) && !modifiersOf(member).has(Flag.Case) then member match
             case nested @ Tree.TypeDef(_, _, inner: Tree.Template, _) =>
@@ -2127,220 +2190,6 @@ object Degustation:
               termAtom(ownerKey, member, scope, info)
 
             case _                                                    => ()
-
-        // A nested class with constructor proxies to offer but no companion, and no term of its
-        // name in the enclosing class or its bases, gets a synthetic companion from the compiler
-        // (`addConstructorProxies`), entered among the enclosing class's declarations: a module
-        // class with `Any` as its parent, its value, and the proxies.
-        template.body.each:
-          case nested @ Tree.TypeDef(_, nestedName, _: Tree.Template, nestedModifiers)
-            if !nestedName.s.endsWith("$") && proxiesNeeded(nestedModifiers) =>
-            val companionName = t"$nestedName$$"
-
-            val hasCompanion = template.body.exists:
-              case Tree.TypeDef(_, `companionName`, _: Tree.Template, _) => true
-              case _                                                     => false
-
-            val hasTerm = info.lay(false)(!universe.termsIn(_, nestedName).nil)
-            if !hasCompanion && !hasTerm then syntheticCompanion(nested, scope)
-
-          case _ => ()
-
-        typeConstructorCompanions(template, ownerKey, info, scope)
-
-    // An exported type alias of a class with a synthetic companion gets a forwarder to that
-    // companion (`typeConstructorCompanion`): a parameterless, synthetic method of the companion's
-    // type, unless the owner already has a term of the name.
-    private def typeConstructorCompanions
-      ( template: Tree.Template, ownerKey: Text, info: Optional[Universe.ClassInfo], scope: Scope )
-
-    :   Unit =
-
-      template.body.each:
-        case Tree.TypeDef(_, name, rhs, modifiers)
-          if !rhs.isInstanceOf[Tree.Template] && modifiers.has(Flag.Exported) =>
-          underlyingClass(Universe.typeOf(rhs), scope).let: cls =>
-            val proxies = !cls.java && proxiesNeeded(Modifiers(cls.flags, Unset, List()))
-            val phantom = universe.classOf(t"${cls.fullName}$$").absent
-            val companionName = t"$name$$"
-
-            val hasTerm =
-              info.lay(false)(!universe.termsIn(_, name).nil) ||
-                template.body.exists:
-                case Tree.TypeDef(_, `companionName`, _: Tree.Template, _) => true
-                case _                                                     => false
-
-            if proxies && phantom && !hasTerm then
-              val encoded = Array.collect[Byte](): out =>
-                tag(out, 'd')
-                uvarint(out, 0L)
-                tag(out, 'N')
-                tag(out, 'R')
-                utf8(out, spelled(s"${cls.fullName}$$"))
-                uvarint(out, 0L)
-
-              record(s"${spelled(ownerKey.s)}.$name()", replaceable = false, encoded)
-
-        case _ => ()
-
-    // The class an alias ultimately names (`underlyingClassRef`): through eta-expansions,
-    // annotations, applications and further aliases, but not refinements, bounds or opaque types.
-    private def underlyingClass(tpe: Type, scope: Scope): Optional[Universe.ClassInfo] = tpe match
-      case Type.Abstraction(_, _, _, Type.Applied(head, _)) if etaExpansion(tpe) =>
-        underlyingClass(head, scope)
-
-      case Type.Lambda(_, _, _, Type.Applied(head, _)) if etaExpansion(tpe) =>
-        underlyingClass(head, scope)
-
-      case Type.Annotated(underlying, _) => underlyingClass(underlying, scope)
-      case Type.Applied(head, _)         => underlyingClass(head, scope)
-      case Type.Bounds(low, Unset, _)    => underlyingClass(low, scope)
-
-      case Type.Foreign(path, inner) =>
-        universe.scope(path).lay(underlyingClass(inner, scope))(underlyingClass(inner, _))
-
-      case Type.TypeRef(_, _) | Type.TypeRefIn(_, _, _) | Type.TypeRefPkg(_) | Type.TypeRefDirect(_)
-        | Type.TypeRefLocal(_, _) =>
-        universe.resolve(tpe, scope) match
-          case Resolution.Class(info, _, _) => info
-
-          case Resolution.Alias(0, apply, aliasScope, _, false) =>
-            underlyingClass(apply(List()), aliasScope.or(scope))
-
-          case _ => Unset
-
-      case _ => Unset
-
-    private def syntheticCompanion(nested: Tree.TypeDef, scope: Scope): Unit =
-      val className = scope.names.at(nested.address).or(throw Unencodable(t"unnamed class"))
-      val moduleName = t"$className$$"
-      val modifiers = Modifiers(Set(Flag.Object, Flag.Synthetic), Unset, List())
-
-      val moduleClass = Array.collect[Byte](): out =>
-        tag(out, 'c')
-        uvarint(out, flagBits(modifiers, deferred = false, module = true))
-        uvarint(out, 0L)
-        uvarint(out, 1L)
-        tag(out, 'R')
-        utf8(out, "scala.Any")
-        tag(out, 's')
-        tag(out, 'S')
-        utf8(out, spelled(moduleName.s))
-        uvarint(out, 0L)
-        uvarint(out, 0L)
-        uvarint(out, 0L)
-
-      record(spelled(moduleName.s), replaceable = false, moduleClass)
-
-      val moduleValue = Array.collect[Byte](): out =>
-        tag(out, 'v')
-        uvarint(out, flagBits(modifiers, deferred = false, moduleValue = true))
-        tag(out, 'R')
-        utf8(out, spelled(moduleName.s))
-        uvarint(out, 0L)
-
-      record(s"$className()", replaceable = false, moduleValue)
-      constructorProxies(nested, moduleName, scope)
-
-    // The compiler adds to the companion of every concrete, non-case class — unless it or a base
-    // class defines `apply` — an inline `apply` per constructor, with the constructor's type and no
-    // body (so it is deferred); classes with no companion get a synthetic one, which the walk
-    // never reaches. These proxies are declarations of the companion to the compiler's reflection,
-    // and so atoms.
-    private def constructorProxies
-      ( module: Tree.TypeDef,
-        template: Tree.Template,
-        scope: Scope,
-        info: Optional[Universe.ClassInfo] )
-
-    :   Unit =
-
-      if module.modifiers.has(Flag.Object) then
-        val companionName = module.name.s.dropRight(1).nn.tt
-
-        val companion = scope.owners.at(module.address) match
-          case owner: Int =>
-            scope.definition(owner).let:
-              case Tree.TypeDef(_, _, outer: Tree.Template, _) =>
-                outer.body.reap:
-                  case candidate @ Tree.TypeDef(_, `companionName`, _: Tree.Template, _) =>
-                    candidate
-
-              case _ => Unset
-
-            . or(Unset)
-
-          case _ =>
-            def topLevel(statements: List[Tree]): List[Tree] = statements.bind:
-              case Tree.Package(_, inner) => topLevel(inner)
-              case other                  => List(other)
-
-            topLevel(scope.file.statements).reap:
-              case candidate @ Tree.TypeDef(_, `companionName`, _: Tree.Template, _) => candidate
-
-        companion.let: companion =>
-          val hasApply = info.lay(false): info => !universe.termsIn(info, t"apply").nil
-
-          if proxiesNeeded(companion.modifiers) && !hasApply then
-            constructorProxies(companion, scope.names.at(module.address).or(t""), scope)
-
-    // Whether a class gets constructor proxies: concrete, not a case class, not synthetic.
-    private def proxiesNeeded(modifiers: Modifiers): Boolean =
-      val flags = modifiers.flags
-
-      !flags.contains(Flag.Abstract) && !flags.contains(Flag.Trait) && !flags.contains(Flag.Case) &&
-        !flags.contains(Flag.Synthetic) && !flags.contains(Flag.Object) &&
-        !flags.contains(Flag.Invisible)
-
-    // The `apply` proxies for each constructor of `companion`, as members of the module `ownerKey`.
-    private def constructorProxies(companion: Tree.TypeDef, ownerKey: Text, scope: Scope): Unit =
-      companion.rhs match
-        case classTemplate: Tree.Template =>
-          val companionInfo = scope.names.at(companion.address).let(universe.classOf(_))
-
-          classTemplate.body.each:
-            case constructor @ Tree.DefDef(_, name, clauses, returns, _, modifiers)
-              if name.text == t"<init>" && !excluded(constructor) =>
-              val visibility = modifiers.flags.filter: flag =>
-                flag == Flag.Private || flag == Flag.Protected || flag == Flag.Local
-
-              val proxyFlags = Set(Flag.Synthetic, Flag.Inline) ++ visibility
-              val proxyModifiers = Modifiers(proxyFlags, modifiers.privateWithin, List())
-
-              val encoded = Array.collect[Byte](): out =>
-                tag(out, 'd')
-                uvarint(out, flagBits(proxyModifiers, deferred = false))
-
-                normalizedClauses(constructor).foreach: clause =>
-                  uvarint(out, clause.size.toLong)
-                  clause.each: param => utf8(out, nameOf(param).s)
-
-                encodeInfo(out, constructor, scope)
-                annotations(out, proxyModifiers, scope)
-
-              val signature = erasure.signature(constructor, scope, companionInfo)
-              val key = s"${spelled(ownerKey.s)}.apply$signature"
-              record(key, replaceable = false, encoded)
-
-              val body = Array.collect[Byte](): out =>
-                tag(out, 'i')
-                var index = 0
-
-                clauses.each: clause =>
-                  clause.each:
-                    case Tree.Param(_, _, _, _) =>
-                      uvarint(out, index.toLong)
-                      index += 1
-
-                    case _ => ()
-
-                tag(out, '0')
-
-              record(key + "[inline]", replaceable = true, body)
-
-            case _ => ()
-
-        case _ => ()
 
     private def templateAtom
       ( tree:     Tree.TypeDef,
@@ -2368,7 +2217,7 @@ object Degustation:
               else if paramModifiers.has(Flag.Contravariant) then 2L else 0L
 
             uvarint(out, variance)
-            encodeType(out, strip(Universe.typeOf(bounds), scope), Nil, scope)
+            encodeType(out, Universe.typeOf(bounds), Nil, scope)
 
           case _ => ()
 
@@ -2387,9 +2236,9 @@ object Degustation:
 
                 case _ => tpe
 
-              strip(trackedRefinements(parent, bare, scope), scope)
+              trackedRefinements(parent, bare, scope)
 
-            case _ => strip(tpe, scope)
+            case _ => tpe
 
         uvarint(out, parents.size.toLong)
         parents.each: parent => encodeType(out, parent, Nil, scope)

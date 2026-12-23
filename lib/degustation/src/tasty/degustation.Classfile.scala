@@ -43,12 +43,17 @@ import Pickled.*
 
 // The little of a Java classfile that erasure and member lookup need: the class's name, kind and
 // supertypes, and its members' names and descriptors — which, for a Java member, already *are*
-// its erased signature. Nothing generic is read: a Java type parameter erases to its bound, which
+// its erased signature. Of what is generic, only how many type parameters a class or a method
+// has is read, since a signature counts them: a Java type parameter erases to its bound, which
 // the descriptor spells out, and the erasure of a Scala reference to a Java class is the class.
 @unexported
 object Classfile:
-  case class Method(name: Text, descriptor: Text, flags: Int)
+  case class Method(name: Text, descriptor: Text, flags: Int, typeParams: Int)
   case class Field(name: Text, descriptor: Text, flags: Int)
+
+  // A class named in a classfile's `InnerClasses` attribute: the binary name of the class it is
+  // nested in, and whether it is static there.
+  case class Nesting(outer: Text, static: Boolean)
 
   case class Class
     ( name:       Text,
@@ -60,13 +65,33 @@ object Classfile:
       // The binary name of the enclosing class, from the `InnerClasses` attribute, and whether
       // the class is static within it.
       outer:      Optional[Text],
-      static:     Boolean ):
+      static:     Boolean,
+      typeParams: Int,
+      // Every nested class the classfile refers to, its own nested classes or another's, by
+      // binary name: a classfile must list each one it names.
+      nestings:   Map[Text, Nesting] ):
 
     def isInterface: Boolean = (flags & 0x0200) != 0
 
   private val Interface = 0x0200
 
-  // Reads the constant pool, the class header and the member tables; attributes are skipped.
+  // The number of type parameters a generic signature declares: two in `<K:Ljava/lang/Object;V:…>…`.
+  // Colons occur nowhere else in a signature, and each parameter's name is followed by one; a
+  // further bound's colon follows the `;` which ends the bound before it, or, where a parameter
+  // has no class bound, the colon before it.
+  def typeParameters(signature: Optional[Text]): Int =
+    def count(text: String, from: Int, total: Int): Int =
+      val colon = text.indexOf(':', from)
+
+      if colon < 0 then total else
+        val before = text.codePointBefore(colon)
+        count(text, colon + 1, if before == ';' || before == ':' then total else total + 1)
+
+    signature.lay(0): signature =>
+      if signature.s.startsWith("<") then count(signature.s, 0, 0) else 0
+
+  // Reads the constant pool, the class header and the member tables; of the attributes, only
+  // `Signature` and the class's `InnerClasses` are read.
   def apply(data: Data): Class =
     // [java-boundary] the constant pool's UTF-8 entries are decoded by `String(bytes, …)`
     val bytes = Array.unsafeJvm(data)
@@ -119,32 +144,43 @@ object Classfile:
     val interfaceCount = u2()
     val interfaces = List.fill(interfaceCount)(className(u2()))
 
-    def skipAttributes(): Unit =
+    // A member's generic signature, if it has one; its other attributes are skipped.
+    def signatureAttribute(): Optional[Text] =
       val attributes = u2()
       var attribute = 0
+      var signature: Optional[Text] = Unset
 
       // The length is read before `position` advances: `position += u4()` would read `position`
       // first and lose the four bytes `u4` consumes.
       while attribute < attributes do
-        u2()
+        val attributeName = utf8.fetch(u2(), t"")
         val length = u4()
-        position += length
+        val end = position + length
+        if attributeName == t"Signature" then signature = utf8.at(u2())
+        position = end
         attribute += 1
 
-    def member[result](make: (Text, Text, Int) => result): result =
+      signature
+
+    def member[result](make: (Text, Text, Int, Optional[Text]) => result): result =
       val memberFlags = u2()
       val memberName = utf8.fetch(u2(), t"")
       val descriptor = utf8.fetch(u2(), t"")
-      skipAttributes()
-      make(memberName, descriptor, memberFlags)
+      make(memberName, descriptor, memberFlags, signatureAttribute())
 
-    val fields = List.fill(u2())(member(Field(_, _, _)))
-    val methods = List.fill(u2())(member(Method(_, _, _)))
+    val fields = List.fill(u2()):
+      member { (name, descriptor, flags, _) => Field(name, descriptor, flags) }
+
+    val methods = List.fill(u2()):
+      member: (name, descriptor, flags, signature) =>
+        Method(name, descriptor, flags, typeParameters(signature))
 
     // Of the class's attributes, only `InnerClasses` is read, for the entry describing the class
     // itself: its enclosing class and whether it is static there.
     var outer: Optional[Text] = Unset
     var static = false
+    var signature: Optional[Text] = Unset
+    val nestings = Registry[Text, Nesting]()
     val attributes = u2()
     var attribute = 0
 
@@ -163,16 +199,23 @@ object Classfile:
           u2()
           val innerFlags = u2()
 
-          if outerIndex != 0 && classes.defines(inner) && className(inner) == name then
-            outer = className(outerIndex)
-            static = (innerFlags & 0x0008) != 0
+          if outerIndex != 0 && classes.defines(inner) then
+            val nesting = Nesting(className(outerIndex), (innerFlags & 0x0008) != 0)
+            nestings(className(inner)) = nesting
+
+            if className(inner) == name then
+              outer = nesting.outer
+              static = nesting.static
 
           entry += 1
+
+      else if attributeName == t"Signature" then signature = utf8.at(u2())
 
       position = end
       attribute += 1
 
-    Class(name, flags, superclass, interfaces, fields, methods, outer, static)
+    Class(name, flags, superclass, interfaces, fields, methods, outer, static,
+        typeParameters(signature), Map.freeze(nestings))
 
   // A descriptor's types as the model's types: references to the named classes, with primitives
   // as the Scala value classes they correspond to and arrays as `scala.Array` applications.

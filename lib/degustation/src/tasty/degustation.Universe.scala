@@ -1164,16 +1164,40 @@ class Universe(source: Universe.Source):
       val tpe = Classfile.Descriptor.field(field.descriptor)
       Member(field.name, Kind.Val, tpe, flagsOf(field.flags), -1, t"()")
 
+    // A class in a signature is spelled as the compiler names it, which for a nested class is
+    // by the class it is nested in, or that class's module class if it is static there:
+    // `java.lang.Thread$.Builder$.OfVirtual`. The classfile says how each nested class it names
+    // is nested, so none of them has to be loaded to find out.
+    def spelling(binary: Text): Text = classfile.nestings.at(binary).lay(binary): nesting =>
+      val simple = binary.s.substring(nesting.outer.s.length + 1).nn.tt
+      val outer = spelling(nesting.outer)
+      if nesting.static then t"$outer$$.$simple" else t"$outer.$simple"
+
+    // A descriptor's types name a nested class as `classRef` spells it, with a `.` for each `$`.
+    val spellings: Map[Text, Text] =
+      val entries = Registry[Text, Text]()
+
+      classfile.nestings.each: (binary, _) =>
+        Universe.className(Universe.classRef(binary)).let: dotted =>
+          entries(dotted) = spelling(binary)
+
+      Map.freeze(entries)
+
+    def spelled(name: Text): Text = spellings.at(name).or(name)
+
     // Bridges and synthetic methods (mixin forwarders in a Scala 2 trait's classfile, say) are
     // not members the compiler sees.
     val methods = classfile.methods.filter { method => (method.flags & 0x1040) == 0 }.map: method =>
       val params = Classfile.Descriptor.parameters(method.descriptor)
       val result = Classfile.Descriptor.result(method.descriptor)
       val tpe = Type.Method(-1, params.map { _ => t"" }, params, result, Clause.Plain)
-      // A constructor's signature names its class as the result, as a Scala constructor's does.
+      // A constructor's signature names its class as the result, as a Scala constructor's does,
+      // and its type parameters are its class's before its own.
       val constructor = method.name == t"<init>"
       val signatureResult = if constructor then Universe.classRef(classfile.name) else result
-      val signature = erasure.javaSignature(params, signatureResult)
+      val own = method.typeParams
+      val typeParams = if constructor then classfile.typeParams + own else own
+      val signature = erasure.javaSignature(typeParams, params, signatureResult, spelled)
       Member(method.name, Kind.Def, tpe, flagsOf(method.flags), -1, signature)
 
     // The compiler gives `java.lang.String` a `+` of its own (`String_+`).
@@ -1761,7 +1785,7 @@ class Universe(source: Universe.Source):
                         val opaque = member.flags.contains(Flag.Opaque)
                         opaqueIf(aliasOrAbstract(member.tpe, owner.scope), opaque)
 
-      case Resolution.Class(info, _, classScope) =>
+      case Resolution.Class(info, arguments, classScope) =>
         // A Java class's nested classes are not among its classfile's members.
         // A nested class's own statics belong to its module class, which has no class of its
         // own: `Thread.Builder`, as a prefix, is `Thread$.Builder$`.
@@ -1784,9 +1808,57 @@ class Universe(source: Universe.Source):
               nested.lay(unknownNested)(Resolution.Class(_, List(), owner.scope))
 
             case _ =>
-              opaqueIf(aliasOrAbstract(member.tpe, owner.scope), member.flags.contains(Flag.Opaque))
+              val opaque = member.flags.contains(Flag.Opaque)
+              val declared = opaqueIf(aliasOrAbstract(member.tpe, owner.scope), opaque)
+
+              ownerArguments(info, arguments, owner).lay(declared)(seenWith(declared, owner, _))
 
       case other => other
+
+  // The arguments a member's declaring class `owner` has as seen from a prefix whose class is
+  // `info`: those of the parent clauses which lead from the one to the other, with the prefix's
+  // own arguments in them — or, for a prefix which names its class unapplied, as `C.this` does,
+  // with the class's parameters standing for themselves.
+  private def ownerArguments
+    ( info: Universe.ClassInfo, arguments: List[Type], owner: Universe.ClassInfo )
+  :   Optional[List[Type]] =
+
+    val applied = arguments.size == info.typeParamAddresses.size
+
+    if owner.typeParamAddresses.nil then Unset
+    else if owner.fullName == info.fullName then
+      if applied && !arguments.nil then arguments else Unset
+    else
+      val own =
+        if applied then arguments
+        else Universe.pin(info.typeParamAddresses.map(Type.TypeRefDirect(_)), info.scope)
+
+      baseArguments(info, own, owner).let: found =>
+        if found.size == owner.typeParamAddresses.size then found else Unset
+
+  // A type member as seen from a prefix (the compiler's `asSeenFrom`): its declaring class's
+  // type parameters stand for the arguments the prefix's class gives them, so that `Result`,
+  // declared `wrap[number]` in `Addition[number, wrap[_]]`, is `Wrap[S16]` in an object which
+  // extends `Addition[S16, Wrap]`.
+  private def seenWith(resolution: Resolution, owner: Universe.ClassInfo, arguments: List[Type])
+  :   Resolution =
+
+    val params: List[(Int, Type)] = owner.typeParamAddresses.zip(arguments)
+
+    // Addresses are a file's own, so what was pinned to another file is left as it is.
+    def seen(tpe: Type): Type = tpe match
+      case Type.Foreign(path, _) if owner.scope.lay(true)(_.path != path) => tpe
+      case Type.TypeRefDirect(address)   => params.seek(_(0) == address).lay(tpe)(_(1))
+      case Type.TypeRefLocal(address, _) => params.seek(_(0) == address).lay(tpe)(_(1))
+      case other                         => Universe.mapChildren(other)(seen)
+
+    resolution match
+      case Resolution.Alias(arity, apply, aliasScope, body, opaque) =>
+        Resolution.Alias(arity, parameters => seen(apply(parameters)), aliasScope, body.let(seen),
+            opaque)
+
+      case Resolution.Abstract(high, boundScope) => Resolution.Abstract(seen(high), boundScope)
+      case other                                 => other
 
   // An opaque type's alias is marked as such: erasure sees through it, but nothing else does.
   private def opaqueIf(resolution: Resolution, opaque: Boolean): Resolution = resolution match

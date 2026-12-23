@@ -121,22 +121,37 @@ object Pickled:
 
         t"$prefix${Dollar}default$Dollar${index + 1}"
 
-      // A prefix or suffix kind renders on the last part of a qualified name (`qualToString`):
+      // A prefix or suffix kind renders on the last part of a qualified name (`mapLast`):
       // `C$$inline$f`, not `inline$C$$f`.
-      case SuperAccessor(underlying)  => qualified(underlying, last => t"super$Dollar$last")
-      case InlineAccessor(underlying) => qualified(underlying, last => t"inline$Dollar$last")
+      case SuperAccessor(underlying)  => underlying.mapLast(last => t"super$Dollar$last").text
+      case InlineAccessor(underlying) => underlying.mapLast(last => t"inline$Dollar$last").text
       case ObjectClass(underlying)    => t"${underlying.text}$Dollar"
 
       case BodyRetainer(underlying) =>
-        qualified(underlying, last => t"$last${Dollar}retainedBody")
+        underlying.mapLast(last => t"$last${Dollar}retainedBody").text
 
       case Signed(original, _, _, _)  => original.text
 
-    private def qualified(name: Name, last: Text => Text): Text = name match
-      case Qualified(prefix, selector)    => t"${prefix.text}.${last(selector)}"
-      case Expanded(prefix, selector)     => t"${prefix.text}$Dollar$Dollar${last(selector)}"
-      case ExpandPrefix(prefix, selector) => t"${prefix.text}$Dollar${last(selector)}"
-      case other                          => last(other.text)
+    // The compiler's `mapLast`: the name with its last simple part changed, which is a qualified
+    // name's selector, and for any other derived name the last part of the name it derives from —
+    // so an accessor for `C$$evidence$1`, a fresh name made from the empty selector of `C$$`, is
+    // `C$$inline$evidence$1`.
+    private def mapLast(last: Text => Text): Name = this match
+      case Simple(value)                  => Simple(last(value))
+      case Qualified(prefix, selector)    => Qualified(prefix, last(selector))
+      case Expanded(prefix, selector)     => Expanded(prefix, last(selector))
+      case ExpandPrefix(prefix, selector) => ExpandPrefix(prefix, last(selector))
+
+      case Unique(separator, number, original) =>
+        Unique(separator, number, original.let(_.mapLast(last)).or(Simple(last(t""))))
+
+      case DefaultGetter(method, index)       => DefaultGetter(method.mapLast(last), index)
+      case SuperAccessor(underlying)          => SuperAccessor(underlying.mapLast(last))
+      case InlineAccessor(underlying)         => InlineAccessor(underlying.mapLast(last))
+      case ObjectClass(underlying)            => ObjectClass(underlying.mapLast(last))
+      case BodyRetainer(underlying)           => BodyRetainer(underlying.mapLast(last))
+      case Signed(original, target, result, params) =>
+        Signed(original.mapLast(last), target, result, params)
 
   enum Constant derives Discernible:
     case UnitValue

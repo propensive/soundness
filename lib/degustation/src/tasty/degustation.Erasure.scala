@@ -165,24 +165,56 @@ class Erasure(universe: Universe):
       owner.scope.let: scope => scope.definition(member.address).let(signature(_, scope, owner))
       . or(t"()")
 
-  // A Java member's signature from its descriptor types, which are already erased.
-  def javaSignature(params: List[Type], result: Type): Text =
+  // A Java member's signature from its descriptor types, which are already erased: a generic
+  // method's begins with how many type parameters it has, as a Scala method's does, and each
+  // class is spelled as `spelling` has its binary name.
+  def javaSignature(typeParams: Int, params: List[Type], result: Type, spelling: Text => Text)
+  :   Text =
+
     def render(tpe: Type): Text = tpe match
       case Type.Applied(_, argument :: Nil) =>
         t"${render(argument)}[]"
 
       case other =>
-        Universe.className(other).or(t"java.lang.Object")
+        Universe.className(other).let(spelling).or(t"java.lang.Object")
 
-    t"(${params.map(render).join(t",")})${render(result)}"
+    val counted: List[Text] = if typeParams > 0 then List(typeParams.tt) else Nil
+    t"(${(counted + params.map(render)).join(t",")})${render(result)}"
 
   def sigName(tpe: Type, scope: Optional[Scope]): Text = render(erase(tpe, scope, vc = true))
 
-  // A result type erases as a parameter does, except that `Unit` stays `scala.Unit`.
+  // A result type erases as a parameter does, except that a reference to `Unit` stays
+  // `scala.Unit`.
   def resultSigName(tpe: Type, scope: Optional[Scope]): Text =
-    universe.classOf(tpe, scope) match
-      case info: Universe.ClassInfo if info.fullName == t"scala.Unit" => t"scala.Unit"
-      case _                                                          => sigName(tpe, scope)
+    if refersToUnit(tpe, scope) then t"scala.Unit" else sigName(tpe, scope)
+
+  // The compiler's `isRef(defn.UnitClass)`: `Unit` itself, or what leads to it through
+  // transparent aliases, refinements and annotations alone. Anything else which erases as `Unit`
+  // does — an opaque type which stands for it, an abstract type it bounds, a term of that type
+  // — is no reference to it, and its signature is `Unit`'s as a parameter's would be.
+  private def refersToUnit(tpe: Type, scope: Optional[Scope]): Boolean = tpe match
+    case Type.Annotated(underlying, _) => refersToUnit(underlying, scope)
+    case Type.Refined(parent, _, _)    => refersToUnit(parent, scope)
+    case Type.Recursive(_, parent)     => refersToUnit(parent, scope)
+    case Type.Foreign(path, inner)     => refersToUnit(inner, universe.scope(path))
+
+    case Type.Applied(constructor, arguments) => universe.resolve(constructor, scope) match
+      case Resolution.Alias(arity, apply, aliasScope, _, false) if arity == arguments.size =>
+        refersToUnit(apply(Universe.pin(arguments, scope)), aliasScope.or(scope))
+
+      case _ => false
+
+    case Type.TypeRef(_, _) | Type.TypeRefIn(_, _, _) | Type.TypeRefPkg(_) | Type.TypeRefDirect(_)
+      | Type.TypeRefLocal(_, _) =>
+      universe.resolve(tpe, scope) match
+        case Resolution.Class(info, _, _) => info.fullName == t"scala.Unit"
+
+        case Resolution.Alias(0, apply, aliasScope, _, false) =>
+          refersToUnit(apply(List()), aliasScope.or(scope))
+
+        case _ => false
+
+    case _ => false
 
   def render(erased: Erased): Text = erased match
     case Erased.Ref(name)      => name
@@ -384,47 +416,48 @@ class Erasure(universe: Universe):
       else if Universe.primitives.contains(info.fullName) then info.fullName
       else Object
 
-    def abstractElement(tpe: Type, scope: Optional[Scope]): Boolean =
-      andOr(tpe, scope).lay(abstractElement0(tpe, scope))(abstractElement0(_, scope))
+    def fits(tpe: Type, scope: Optional[Scope]): Boolean = arrayUpperBound(tpe, scope).present
 
-    def abstractElement0(tpe: Type, scope: Optional[Scope]): Boolean = tpe match
-      case Type.Foreign(path, inner)     => abstractElement(inner, universe.scope(path))
-      case Type.Annotated(underlying, _) => abstractElement(underlying, scope)
-      case Type.Flexible(underlying)     => abstractElement(underlying, scope)
+    // The compiler's `isGenericArrayElement`: an abstract type is generic unless one JVM array
+    // can hold whatever it stands for; an intersection, if both its parts are; and a union, if
+    // either is — each part judged by its own bound, not the whole type's.
+    def generic(tpe: Type, scope: Optional[Scope]): Boolean =
+      andOr(tpe, scope).lay(generic0(tpe, scope))(generic0(_, scope))
 
-      case Type.And(left, right) =>
-        abstractElement(left, scope) || abstractElement(right, scope)
-
-      case Type.Or(left, right) =>
-        abstractElement(left, scope) || abstractElement(right, scope)
-
-      case Type.Bounds(_, _, _) => true
-      case Type.Param(_, _)     => true
+    def generic0(tpe: Type, scope: Optional[Scope]): Boolean = tpe match
+      case Type.Foreign(path, inner)     => generic(inner, universe.scope(path))
+      case Type.Annotated(underlying, _) => generic(underlying, scope)
+      case Type.Flexible(underlying)     => generic(underlying, scope)
+      case Type.And(left, right)         => generic(left, scope) && generic(right, scope)
+      case Type.Or(left, right)          => generic(left, scope) || generic(right, scope)
+      case Type.Bounds(_, _, _)          => !fits(tpe, scope)
+      case Type.Param(_, _)              => !fits(tpe, scope)
 
       // An applied opaque type constructor is a higher-kinded abstraction to the compiler
       // (`isLambdaSub`), generic unless its expansion fits a JVM array; an applied transparent
       // alias is judged by its expansion, and an applied abstract constructor is abstract.
       case Type.Applied(constructor, arguments) => universe.resolve(constructor, scope) match
-        case Resolution.Alias(arity, _, _, _, true) if arity == arguments.size => true
+        case Resolution.Alias(arity, _, _, _, true) if arity == arguments.size => !fits(tpe, scope)
 
         case Resolution.Alias(arity, apply, aliasScope, _, _) if arity == arguments.size =>
-          abstractElement(apply(Universe.pin(arguments, scope)), aliasScope)
+          generic(apply(Universe.pin(arguments, scope)), aliasScope)
 
-        case Resolution.Abstract(_, _) => true
+        case Resolution.Abstract(_, _) => !fits(tpe, scope)
         case _                         => false
 
+      // An alias by itself is what it stands for, opaque or not.
       case other => universe.resolve(other, scope) match
         case Resolution.Class(_, _, _) => false
 
         case Resolution.Alias(arity, apply, aliasScope, _, _) =>
           val arguments = List.fill(arity)(Type.TypeRef(t"Any", Type.TermRefPkg(t"scala")))
-          abstractElement(apply(arguments), aliasScope)
+          generic(apply(arguments), aliasScope)
 
-        case Resolution.Abstract(_, _)              => true
-        case Resolution.Term(underlying, termScope) => abstractElement(underlying, termScope)
+        case Resolution.Abstract(_, _)              => !fits(tpe, scope)
+        case Resolution.Term(underlying, termScope) => generic(underlying, termScope)
         case _                                      => false
 
-    abstractElement(element, scope) && arrayUpperBound(element, scope).absent
+    generic(element, scope)
 
   // `*:` chains ending in `EmptyTuple` erase to the tuple class of their arity; other chains to
   // `Product`.
@@ -465,7 +498,29 @@ class Erasure(universe: Universe):
       case Type.Annotated(underlying, _) => classOf(underlying)
       case other                         => universe.classOf(other, scope)
 
-    universe.classOf(scrutinee, scope).lay(bound): subject =>
+    // The classes a scrutinee is known to be of: its own, or those of each part of an
+    // intersection.
+    def subjects(tpe: Type, scope: Optional[Scope]): List[Universe.ClassInfo] = tpe match
+      case Type.And(left, right)         => subjects(left, scope) + subjects(right, scope)
+      case Type.Annotated(underlying, _) => subjects(underlying, scope)
+      case Type.Foreign(path, inner)     => subjects(inner, universe.scope(path))
+
+      // `&` applied as a type constructor is the intersection it spells, and may be named
+      // through an alias, as `proscenium`'s is.
+      case Type.Applied(constructor, arguments) => universe.resolve(constructor, scope) match
+        case Resolution.Class(info, _, _) if info.fullName == t"scala.&" =>
+          arguments.bind(subjects(_, scope))
+
+        case Resolution.Alias(arity, apply, aliasScope, _, false) if arity == arguments.size =>
+          subjects(apply(Universe.pin(arguments, scope)), aliasScope.or(scope))
+
+        case _ => universe.classOf(tpe, scope).lay(Nil)(List(_))
+
+      case other => universe.classOf(other, scope).lay(Nil)(List(_))
+
+    val known = subjects(scrutinee, scope)
+
+    if known.nil then bound else
       def isAbstract(tpe: Type): Boolean = universe.owner(tpe, scope) match
         case Resolution.Class(_, _, _) => false
         case _                         => true
@@ -477,15 +532,16 @@ class Erasure(universe: Universe):
           case Type.Bind(_, _, bounds) => Universe.upper(bounds)
           case other                   => other
 
-        // A case matches when its pattern's class is one the scrutinee's class derives from, and
-        // is skipped when the two are unrelated classes; anything else — a pattern that is a
-        // subclass of the scrutinee, or an abstract one — ends the attempt, since whether it
+        // A case matches when its pattern's class is one a class of the scrutinee derives from,
+        // and is skipped when one of those is unrelated to it; anything else — a pattern that is
+        // a subclass of the scrutinee, or an abstract one — ends the attempt, since whether it
         // matches cannot be decided here.
         classOf(stripped) match
           case candidate: Universe.ClassInfo if !isAbstract(stripped) =>
-            if universe.derivesFrom(subject, candidate.fullName) then Some(rhs)
-            else if universe.derivesFrom(candidate, subject.fullName) then Some(Unset)
-            else None
+            if known.exists(universe.derivesFrom(_, candidate.fullName)) then Some(rhs)
+            else if known.exists { subject => !universe.derivesFrom(candidate, subject.fullName) }
+            then None
+            else Some(Unset)
 
           case _ => Some(Unset)
 
@@ -504,19 +560,16 @@ class Erasure(universe: Universe):
 
   // What a polymorphic function type erases to: the function class of its `apply`'s arity, or,
   // for an `apply` which takes type parameters alone — `[field] => field -> Text` under capture
-  // checking, pickled as `def apply[field]: Function1[field, Text]` — whatever its result does.
+  // checking, pickled as `def apply[field]: Function1[field, Text]` — whatever its result does:
+  // a function type as that one, or the dependent function type `[field] => (field: field) ->
+  // Text` is pickled as, a refinement of one.
   private def refinedApply(info: Type, scope: Optional[Scope], vc: Boolean): Erased = info match
     case Type.Poly(_, _, _, Type.Method(_, _, _, _, _)) | Type.Method(_, _, _, _, _) =>
       Erased.Ref(functionClass(arity(info, scope)))
 
     case Type.Poly(_, _, _, result) => refinedApply(result, scope, vc)
     case Type.Foreign(path, inner)  => refinedApply(inner, universe.scope(path), vc)
-
-    case Type.Applied(_, _) | Type.TypeRef(_, _) | Type.TypeRefIn(_, _, _) | Type.TypeRefPkg(_)
-      | Type.TypeRefDirect(_) | Type.TypeRefLocal(_, _) | Type.Annotated(_, _) =>
-      erase(info, scope, vc)
-
-    case _ => Erased.Ref(functionClass(0))
+    case _                          => erase(info, scope, vc)
 
   private def isPure(tpe: Type, scope: Optional[Scope]): Boolean =
     universe.classOf(tpe, scope).lay(false)(_.fullName == t"scala.caps.Pure")

@@ -32,44 +32,60 @@
                                                                                                   */
 package degustation
 
-import scala.quoted.Quotes
-import scala.tasty.inspector as sti
+import java.util.concurrent.atomic as juca
 
 import anticipation.*
 import gossamer.*
 import murmuration.*
-import vacuous.*
 
 
 // The `tasty/1` reference implementation, kept as the test suite's oracle: drives the compiler's
-// own TASTy unpickler — via the tasty-inspector wrapper — over a set of `.tasty` files against a
-// dependency classpath, and atomizes the compiler's reflection of what it finds (`Atomizer`).
-// `Inspection` in `degustation.core` produces the same atoms without the compiler; the suite
-// checks that it does.
+// own TASTy unpickler over a set of `.tasty` files against a dependency classpath, and atomizes
+// the compiler's reflection of what it finds (`Atomizer`). `Inspection` in `degustation.core`
+// produces the same atoms without the compiler; the suite checks that it does.
+//
+// The compiler is driven as the tasty-inspector drives it, with one difference: capture checking
+// is on from the start. Without it the compiler drops capture annotations from every type it
+// maps (`RetainingAnnotation.mapWith`) and expands the aliases those annotations were under, but
+// only until it has read the first file which was itself compiled with capture checking
+// (`ReadTasty`), so the types it presents would depend on the order the files were read in. With
+// it on throughout, every type is as it was pickled, and `Atomizer` leaves the capture
+// annotations out of what it encodes.
 object Oracle:
 
   def atomize(tastyFiles: List[Text], classpath: List[Text]): List[ScalaAtom] =
+    val atoms: juca.AtomicReference[scala.List[ScalaAtom]] = juca.AtomicReference(scala.Nil)
+    val failure: juca.AtomicReference[scala.Option[Text]] = juca.AtomicReference(scala.None)
 
-    var result: scala.List[ScalaAtom] = scala.Nil
-    var failure: Optional[Text] = Unset
+    val driver = OracleDriver: (units, context) =>
+      val cached = dotty.tools.dotc.quoted.QuotesCache.init(context.nn.fresh)
+      val quotes = scala.quoted.runtime.impl.QuotesImpl()(using cached)
 
-    object inspector extends sti.Inspector:
-      def inspect(using quotes: Quotes)(tastys: scala.List[sti.Tasty[quotes.type]]): Unit =
-        try result = Atomizer.atomize(tastys.map(_.ast))
-        catch case error: Exception =>
-          failure = error.getMessage.nn.tt
-
-    val ok =
       try
-        sti.TastyInspector.inspectAllTastyFiles
-          (tastyFiles.map(_.s).stdlib, scala.Nil, classpath.map(_.s).stdlib)(inspector)
+        atoms.set:
+          Atomizer.atomize(using quotes):
+            units.nn.map: unit => Universal.cast[quotes.reflect.Tree](unit.nn.tpdTree)
 
       catch case error: Exception =>
-        throw Oracle.Error(error.getMessage.nn.tt)
+        failure.set(scala.Some(Universal.toString(error.getMessage).tt))
 
-    failure.let: detail => throw Oracle.Error(detail)
+    val options =
+      scala.List
+        ( "-from-tasty",
+          "-Yretain-trees",
+          "-language:experimental.captureChecking",
+          "-classpath",
+          classpath.map(_.s).stdlib.mkString(java.io.File.pathSeparator.nn) )
+
+    val arguments = (options ++ tastyFiles.map(_.s).stdlib).toArray
+
+    val ok =
+      try !driver.process(arguments).hasErrors
+      catch case error: Exception => throw Oracle.Error(Universal.toString(error.getMessage).tt)
+
+    failure.get.nn.foreach: detail => throw Oracle.Error(detail)
     if !ok then throw Oracle.Error(t"the compiler reported errors")
 
-    List.from(result)
+    List.from(atoms.get.nn)
 
   class Error(val detail: Text) extends RuntimeException(detail.s)

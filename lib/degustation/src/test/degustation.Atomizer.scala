@@ -130,17 +130,18 @@ object Atomizer:
 
         case AnnotatedType(underlying, annotation) =>
           // Interop and diagnostic annotations are denylisted (they never alter what Scala
-          // consumers can depend on); every other retained annotation folds.
-          if denylisted(annotation.tpe.typeSymbol.fullName) then
-            encodeType(out, underlying, binders)
-          else
+          // consumers can depend on), and what a type captures is capture checking's alone;
+          // every other retained annotation folds.
+          val name = annotation.tpe.typeSymbol.fullName
+
+          if denylisted(name) || capturing(name) then encodeType(out, underlying, binders) else
             tag(out, '@')
             utf8(out, annotation.tpe.typeSymbol.fullName)
             encodeType(out, underlying, binders)
 
         case ConstantType(constant) =>
           tag(out, 'C')
-          utf8(out, runtimeClass(constant).getName.nn + ":" + constant.show)
+          encodeConstant(out, constant, binders)
 
         case tpe: TypeLambda =>
           tag(out, 'L')
@@ -223,6 +224,18 @@ object Atomizer:
           else
             throw Unencodable(s"type ${runtimeClass(tpe).getName}")
 
+    // A constant is spelled as the compiler shows it, but for a class constant, which is the
+    // type it names, encoded as any other type is: how a type is printed is a matter of the
+    // printer, and says less.
+    def encodeConstant(out: Scribe[Byte], constant: Constant, binders: scala.List[Any]): Unit =
+      constant match
+        case ClassOfConstant(tpe) =>
+          utf8(out, runtimeClass(constant).getName.nn + ":classOf")
+          encodeType(out, tpe, binders)
+
+        case _ =>
+          utf8(out, runtimeClass(constant).getName.nn + ":" + constant.show)
+
     def denylisted(fullName: String): Boolean =
       val diagnostic = scala.collection.immutable.Set(
         "scala.deprecated", "scala.deprecatedInheritance", "scala.deprecatedOverriding",
@@ -235,6 +248,11 @@ object Atomizer:
         "scala.annotation.internal.", "scala.annotation.unchecked.")
 
       diagnostic.contains(fullName) || interop.exists: prefix => fullName.startsWith(prefix)
+
+    // The annotations a capturing type is pickled with: `T^{a}`, `T^` and `-> T`.
+    def capturing(fullName: String): Boolean =
+      fullName == "scala.annotation.retains" || fullName == "scala.annotation.retainsCap" ||
+        fullName == "scala.annotation.retainsByName"
 
     // --- keys ---------------------------------------------------------------------------------
 
@@ -280,7 +298,22 @@ object Atomizer:
       val qualified = symbol.privateWithin.isDefined
       val hidden = (flags.is(Flags.Private) && !qualified) || flags.is(Flags.PrivateLocal)
       val internal = flags.is(Flags.Artifact) || symbol.isLocalDummy || symbol.isNoSymbol
-      hidden || internal
+      hidden || internal || phantom(symbol)
+
+    // What the compiler adds to a class as it reads it and no TASTy holds: the constructor
+    // proxies (an `apply` in a companion, a companion for a class which has none, a forwarder
+    // beside an exported alias of one) and the companion of a type with a context bound. Once
+    // typed, a use of any of them is the constructor call or the witness it stood for, so no
+    // reference can name one, and which of them exist depends on the order the compiler completed
+    // the classes in. The reflection API does not show the flag, so the symbol itself is asked.
+    def phantom(symbol: Symbol): Boolean =
+      import dotty.tools.dotc.core
+      val context = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
+      val internal = Universal.cast[core.Symbols.Symbol](symbol)
+
+      !symbol.isNoSymbol &&
+        (internal.is(core.Flags.PhantomSymbol)(using context) ||
+          core.Symbols.isContextBoundCompanion(internal)(using context))
 
     def record
       ( key:         String,
@@ -381,7 +414,7 @@ object Atomizer:
 
           case Literal(constant) =>
             tag(out, 'k')
-            utf8(out, runtimeClass(constant).getName.nn + ":" + constant.show)
+            encodeConstant(out, constant, scala.Nil)
 
           case This(_) =>
             tag(out, 'z')

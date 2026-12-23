@@ -228,6 +228,266 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
           |inline def untoTheBreach(harry: Harry): Int = harry.rally(List("York"))
           |""".s.stripMargin.tt
 
+    // The fixtures below are compiled under capture checking, each for one way in which the
+    // reader once disagreed with the compiler over real modules.
+    //
+    // A match type as a method's result: its scrutinee is an intersection (so it reduces by any
+    // part), and the whole has a capture set; and a result which is an opaque type applied to
+    // `Unit`, whose signature names `BoxedUnit`.
+    val matchResultFixture: Text =
+      t"""|package verona
+          |
+          |import language.experimental.captureChecking
+          |
+          |trait Hazard
+          |trait Cancellable
+          |trait Monitor extends caps.SharedCapability
+          |
+          |trait Task[+result]:
+          |  type Error
+          |
+          |class Emit[error]
+          |
+          |infix type emits[left, error <: Hazard] = left match
+          |  case Task[?] => left { type Error <: error }
+          |  case _       => Emit[error] ?=> left
+          |
+          |opaque type Relenting[+result] <: result = result
+          |
+          |class Romeo[value]:
+          |  def duel(using monitor: Monitor^): ((Task[value] & Cancellable) emits Hazard)^{monitor} =
+          |    ???
+          |  def woo(juliet: Int): (Task[value] & Cancellable) emits Hazard = ???
+          |  def wed(juliet: Int): Int emits Hazard = ???
+          |  def flee(): Relenting[Unit] = ???
+          |""".s.stripMargin.tt
+
+    // A result named through a type member of a parameter: an alias inherited from a class with
+    // type parameters is seen from the parameter's class.
+    val seenFromFixture: Text =
+      t"""|package agincourt
+          |
+          |import language.experimental.captureChecking
+          |
+          |trait Crown[house]:
+          |  type Result = house
+          |  type Heirs = List[house]
+          |
+          |trait Realm:
+          |  type Result
+          |
+          |class Lancaster extends Crown[Int]
+          |class York[rose] extends Crown[Array[rose]]
+          |
+          |object Realm:
+          |  given france: (Realm { type Result = String }) = ???
+          |
+          |def reign(lancaster: Lancaster)(years: lancaster.Result): lancaster.Result = years
+          |def usurp(york: York[Int])(years: york.Result): york.Heirs = Nil
+          |def claim(using realm: Realm)(years: Int): realm.Result = ???
+          |inline def crowned(lancaster: Lancaster): lancaster.Result = reign(lancaster)(1)
+          |""".s.stripMargin.tt
+
+    // `MethodType.resultType` dealiases false dependencies — a type which depends on a parameter
+    // only as the prefix of an alias — but only a mapped method type has had it read: one nested
+    // in another clause, or in a member checked for private leaks.
+    val falseDependencyFixture: Text =
+      t"""|package verona
+          |
+          |trait Almanac:
+          |  type Annual = Int
+          |  type Lunar
+          |  type Reign[value] = List[value]
+          |  type Season = Lunar
+          |  def annual: Annual
+          |
+          |object Chronicle:
+          |  extension (play: String)
+          |    def year(using almanac: Almanac): almanac.Annual = almanac.annual
+          |  def single(almanac: Almanac): almanac.Annual = almanac.annual
+          |  private def hidden(almanac: Almanac): almanac.Annual = almanac.annual
+          |  def curried(almanac: Almanac)(act: Int): almanac.Annual = almanac.annual
+          |  def later(almanac: Almanac)(act: almanac.Annual): almanac.Annual = act
+          |  def mixed(almanac: Almanac)(act: almanac.Lunar): almanac.Annual = almanac.annual
+          |  def empty()(almanac: Almanac): almanac.Annual = almanac.annual
+          |  def generic[scene](almanac: Almanac): almanac.Annual = almanac.annual
+          |  def reign(almanac: Almanac)(act: Int): almanac.Reign[String] = Nil
+          |  def season(almanac: Almanac)(act: Int): Option[almanac.Season] = None
+          |  def local(act: Int): Int =
+          |    def inner(almanac: Almanac): almanac.Annual = almanac.annual
+          |    def nested(scene: Int)(almanac: Almanac): almanac.Annual = almanac.annual
+          |    act
+          |
+          |extension (play: String)
+          |  def toplevel(using almanac: Almanac): almanac.Annual = almanac.annual
+          |def lone(almanac: Almanac): almanac.Annual = almanac.annual
+          |private def secret(almanac: Almanac): almanac.Annual = almanac.annual
+          |
+          |class Folio[leaf]:
+          |  type Leaf = leaf
+          |
+          |def wild(folio: Folio[?])(act: Int): Option[folio.Leaf] = None
+          |def bound(folio: Folio[Int])(act: Int): Option[folio.Leaf] = None
+          |""".s.stripMargin.tt
+
+    // Polymorphic functions whose `apply` takes term parameters, which erase by arity.
+    val polymorphicFunctionFixture: Text =
+      t"""|package padua
+          |
+          |import language.experimental.captureChecking
+          |
+          |def tame(katherina: [suitor] => suitor -> String): Int = 1
+          |def woo(bianca: [suitor] => (lucentio: suitor) => String): Int = 1
+          |inline def catalog[key](key: key)[value](inline lambda: [field] => (field: field) -> value)
+          |:   Int =
+          |  1
+          |def dowry(baptista: [suitor] => (lucentio: suitor, hortensio: Int) -> suitor): Int = 1
+          |def court(gremio: [suitor] => () -> suitor): Int = 1
+          |""".s.stripMargin.tt
+
+    // Constructor proxies, the companions of type aliases and of exported classes, and the
+    // companions of context-bound type members are made by the compiler as it reads, and which of
+    // them exist depends on what it has read; no atom is made for any.
+    val phantomFixture: Text =
+      t"""|package illyria
+          |
+          |import language.experimental.captureChecking
+          |import language.experimental.modularity
+          |
+          |trait Disguise:
+          |  type Self
+          |
+          |class Viola(val name: String)
+          |case class Orsino(court: Int)
+          |
+          |object Household:
+          |  class Olivia(val veil: Boolean)
+          |  type Countess = Olivia
+          |  type Steward[rank] = List[rank]
+          |
+          |object Shore:
+          |  export Household.Olivia
+          |  export Household.Countess
+          |
+          |type Cesario = Viola
+          |
+          |trait Voyage:
+          |  type Twin: Disguise
+          |  def wreck[twin: Disguise](twin: twin): Int
+          |
+          |inline def arrive(): Viola = Viola("Cesario")
+          |inline def mourn(): Shore.Olivia = Shore.Olivia(true)
+          |inline def serve(): Cesario = new Cesario("Cesario")
+          |""".s.stripMargin.tt
+
+    // Java as the compiler spells it: a generic class's constructor counts its type parameters, a
+    // nested class is named through its outer class's statics, and a class constant is encoded
+    // by its type.
+    val javaSpellingFixture: Text =
+      t"""|package athens
+          |
+          |import language.experimental.captureChecking
+          |
+          |class Wood:
+          |  class Bower
+          |
+          |inline def lovers(): java.util.ArrayList[String] = new java.util.ArrayList[String](4)
+          |inline def potion(): java.util.concurrent.atomic.AtomicReference[String] =
+          |  new java.util.concurrent.atomic.AtomicReference[String]("idleness")
+          |inline def mechanicals(): java.lang.Thread.Builder.OfVirtual =
+          |  java.lang.Thread.ofVirtual().nn
+          |inline def entry(): Class[?] = classOf[java.util.Map.Entry[?, ?]]
+          |inline def bower(): Class[?] = classOf[Wood#Bower]
+          |inline def changeling(): Class[?] = classOf[Array[String]]
+          |""".s.stripMargin.tt
+
+    // Arrays of unions and intersections: generic, and so `Object`, unless every part is a
+    // reference type.
+    val unionArrayFixture: Text =
+      t"""|package elsinore
+          |
+          |import language.experimental.captureChecking
+          |
+          |object Court:
+          |  opaque type Player = Long | String | Array[Long]
+          |  opaque type Ghost = String
+          |  def players: Array[Player] = ???
+          |  def ghosts: Array[Ghost] = ???
+          |
+          |def troupe: Array[Court.Player] = ???
+          |def spirits: Array[Court.Ghost] = ???
+          |def gravediggers: Array[Int | String] = ???
+          |def courtiers: Array[String | Null] = ???
+          |def soldiers[rank]: Array[rank | Null] = ???
+          |def sentries[rank <: AnyRef]: Array[rank | String] = ???
+          |def watch[rank <: String]: Array[rank & Comparable[String]] = ???
+          |""".s.stripMargin.tt
+
+    // Capture sets on parameters, results, values and functions, and a capture-set parameter.
+    val captureFixture: Text =
+      t"""|package inverness
+          |
+          |import language.experimental.captureChecking
+          |
+          |class Dagger extends caps.SharedCapability
+          |class Scroll
+          |trait Prophecy[+fate]:
+          |  def map[fate2](lambda: fate => fate2): Prophecy[fate2]^{this, lambda}
+          |
+          |class Macbeth(val dagger: Dagger^):
+          |  def strike(duncan: Scroll^): Scroll^{duncan} = duncan
+          |  def plot(witches: Int => Int): (Int -> Int)^{witches} = ???
+          |  def wait(banquo: => Int): Int = 1
+          |  def crown(lady: Scroll^{dagger}): Scroll^{lady} = lady
+          |  val omen: Scroll^{dagger} = Scroll()
+          |  def reign[cap^](fleance: Scroll^{cap}): Scroll^{cap} = fleance
+          |  inline def haunt(ghost: Scroll^): Scroll^{ghost} = strike(ghost)
+          |""".s.stripMargin.tt
+
+    // The same definitions with every capture set removed.
+    val uncapturedFixture: Text =
+      t"""|package inverness
+          |
+          |import language.experimental.captureChecking
+          |
+          |class Dagger extends caps.SharedCapability
+          |class Scroll
+          |trait Prophecy[+fate]:
+          |  def map[fate2](lambda: fate => fate2): Prophecy[fate2]
+          |
+          |class Macbeth(val dagger: Dagger):
+          |  def strike(duncan: Scroll): Scroll = duncan
+          |  def plot(witches: Int => Int): Int -> Int = ???
+          |  def wait(banquo: => Int): Int = 1
+          |  def crown(lady: Scroll): Scroll = lady
+          |  val omen: Scroll = Scroll()
+          |  def reign[cap^](fleance: Scroll): Scroll = fleance
+          |  inline def haunt(ghost: Scroll): Scroll = strike(ghost)
+          |""".s.stripMargin.tt
+
+    // An `abstract override` member is not abstract, and the accessor an inline method needs for
+    // a private member is named after the member.
+    val accessorFixture: Text =
+      t"""|package bohemia
+          |
+          |import language.experimental.captureChecking
+          |
+          |trait Shepherd:
+          |  def tend(flock: Int): Int
+          |
+          |trait Clown extends Shepherd:
+          |  abstract override def tend(flock: Int): Int = super.tend(flock) + 1
+          |
+          |object Sheepfold:
+          |  private def fleece: Int = 1
+          |  private val crook: Int = 2
+          |  inline def shear: Int = fleece + crook
+          |
+          |  class Perdita:
+          |    private def flowers: Int = 3
+          |    inline def garland: Int = flowers
+          |""".s.stripMargin.tt
+
     def atomize(source: Text): scala.List[ScalaAtom] =
       compileWith(source, classpath, libraryPaths, false): (tastyFiles, classpath0) =>
         Inspection.atomize(tastyFiles, classpath0).stdlib
@@ -475,7 +735,16 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       "local classes in an inline body" -> localClassFixture,
       "a selection on an element of a tuple" -> matchTypeFixture,
       "a class nested in a nested Java class" -> nestedJavaFixture,
-      "overloads told apart by their target names" -> targetNameFixture)
+      "overloads told apart by their target names" -> targetNameFixture,
+      "a match type as a result" -> matchResultFixture,
+      "a result named through a type member" -> seenFromFixture,
+      "false dependencies on a parameter" -> falseDependencyFixture,
+      "polymorphic functions of term parameters" -> polymorphicFunctionFixture,
+      "symbols the compiler makes on reading" -> phantomFixture,
+      "Java generics, nesting and class constants" -> javaSpellingFixture,
+      "arrays of unions" -> unionArrayFixture,
+      "capture sets" -> captureFixture,
+      "accessors and abstract overrides" -> accessorFixture)
 
     differentialFixtures.foreach: (name, source) =>
       test(m"the compiler-free atomizer agrees with the compiler oracle: $name"):
@@ -575,6 +844,36 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       (keys.filter(_.contains("padua.tame(")), keys.filter(_.contains("padua.woo(")), keys == oracle)
     . assert(_ == (scala.List("padua.tame(scala.Function1)scala.Int"),
         scala.List("padua.woo(scala.Function1)scala.Int"), true))
+
+    // An atom is the same whatever capture sets its types carry: the reader and the compiler
+    // each leave every `retains` annotation out, so neither depends on how far the other has
+    // taken capture checking.
+    test(m"a capture set leaves no trace in an atom"):
+      listing(captureFixture) == listing(uncapturedFixture)
+    . assert(identity)
+
+    test(m"no atom is made for a symbol the compiler makes on reading"):
+      val phantoms = scala.List("illyria.Viola$", "illyria.Cesario$", "illyria.Shore$.Olivia$",
+          "illyria.Household$.Countess$", "illyria.Voyage.Twin$", "illyria.Viola(")
+
+      listing(phantomFixture).map(_(0).s).filter { key => phantoms.exists(key.startsWith(_)) }
+    . assert(_ == scala.List())
+
+    test(m"a false dependency is dealiased only in a mapped method type"):
+      val keys = listing(falseDependencyFixture).map(_(0).s)
+
+      (keys.contains("verona.Chronicle$.curried(verona.Almanac,scala.Int)scala.Int"),
+          keys.contains("verona.Chronicle$.mixed(verona.Almanac,java.lang.Object)scala.Int"))
+    . assert(_ == (true, true))
+
+    test(m"a Java nested class is spelled through its outer class's statics"):
+      val builder = "java.lang.Thread$.ofVirtual()java.lang.Thread$.Builder$.OfVirtual"
+
+      fullListing(javaSpellingFixture)
+      . find { entry => entry(0).s.startsWith("athens.mechanicals()") && entry(1) }
+      . map(_(3).exists(_.s == s"Foreign($builder)"))
+      . getOrElse(false)
+    . assert(identity)
 
     test(m"adding a sealed child changes the sealed template's atom"):
       val extended = Text(fixture.s.replace("object Beta extends Choice",
