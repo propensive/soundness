@@ -31,7 +31,7 @@ row  the request body  a typed value which supplies its own `Content-Type`
 row  the response body  read with `receive`, as the type named
 row  a failing status  an `Http.Error`, declared by the method that may raise it
 row  a failed connection  a `Connect.Error`, declared likewise
-row  a prematurely ended response body  a `Truncation.Error`, reported when its stream ends before completion
+row  a response body cut short  a `Truncation.Error`, raised if the connection fails while the body is read
 row  access to the network  the `Online` capability, required in scope
 ```
 
@@ -164,10 +164,9 @@ program decides what a given status means.
 By default a response outside the success range is not read at all: `receive` raises an
 `Http.Error`, described under [Errors](#errors).
 
-Reading a response body can fail partway through, before all its data has been
-delivered. In that case, `receive` raises a `Truncation.Error`. This can happen
-regardless of the type used to receive the body, not only when it is read as a
-stream. It is distinct from an HTTP status error or a connection failure.
+Reading a response body can fail partway through, before all its data has been delivered. In that
+case, `receive` raises a `Truncation.Error`. This can happen whatever type the body is read as,
+not only when it is read as a stream.
 
 ### Sessions
 
@@ -250,21 +249,21 @@ import httpRedirections.doNotFollowRedirects
 
 ### Errors
 
-An HTTP request can encounter three distinct kinds of errors:
+A request fails in one of three ways, and each is an error of its own type:
 
 ```tabular
 column  Error
 column  Raised when
 column  Carries
 row  `Http.Error`  a response is outside the success range  the status and headers
-row  `Connect.Error`  no connection can be made: an unresolvable host, a refused connection, or a TLS failure  the reason
-row  `Truncation.Error`  reading a response body fails partway through  `total: Memory`, the amount read before the failure
+row  `Connect.Error`  no connection can be made: an unresolvable host, a refused connection, a TLS failure  the reason
+row  `Truncation.Error`  the connection fails while the body is being read  the amount read before the failure, as a `Memory`
 ```
-The default Java HTTP backend reports a prematurely ended response body as
-`Truncation.Error`. Socket, HTTP/2 and WASI backends report this as
-`Connect.Error` instead.
 
-Under the `throwUnsafely` [strategy] imported above, these errors are thrown as exceptions. A
+The `java.net.http` backend reports a response body cut short as a `Truncation.Error`.
+The socket, HTTP/2 and WASI backends report it as a `Connect.Error` instead.
+
+Under the `throwUnsafely` [strategy] imported above, any of them is thrown as an exception. A
 method that should not throw declares the errors instead, with [`raises`][raises], and its caller
 chooses what to do about them; [Errors](errors.md) covers the choices.
 
