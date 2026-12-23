@@ -7,7 +7,12 @@ Counts, per file, every place the capture checker is overruled by hand — the f
 `!!`, the erased-evidence operator over `unsafeErasedValue`). It also counts the casts that
 move a capability past the checker without any hatch: a cast to `AnyRef`, the "neutral carrier"
 that a capability is stored as and later recovered from, and a cast whose target type carries a
-capture set (`Universal.cast[Reader^](x)`), which reasserts one.
+capture set (`Universal.cast[Reader^](x)`), which reasserts one. Three more shapes do the same
+with no capture set in sight: a cast to an array type (`Universal.cast[scala.Array[Byte]](x)`,
+or to `Data`), which states that the array is frozen, or thaws one where the result expected is
+exclusive; a cast to a cursor's abstract `Storage`, which no capture set can be written on; and
+a call of one of the private helpers (`writable`, `pureBytes`, `pureByteArray`,
+`pureCopyRange`) which give an array a capture set other than the one it was made with.
 A file may never gain more of any of them than `etc/escape-baseline.tsv` records; when a change
 removes some, run with `--update` to lower the baseline and lock the improvement in.
 
@@ -71,6 +76,17 @@ WRAPPERS = [
 # type is often nested (`Universal.cast[(Stream[Text] over Credit)^](…)`).
 CASTS = ['anyRefCast', 'captureCast']
 
+# The shapes which say nothing of captures and change them all the same. An array type with no
+# capture set is a frozen array, so a cast to one is `Array.unsafeFrozen` under another name
+# (and a thaw, where an exclusive array is expected of it); `Storage` is abstract, and stands for
+# an array. The helpers are the ones `hallucination`, `facsimile` and `phalanx` define: a `def`
+# of one is not a use of it, and nor is a parameterless method which shares the name.
+UNMARKED = ['arrayCast', 'storageCast', 'arrayRebind']
+ARRAY = re.compile(r'^(?:scala\.)?Array\s*\[.*\]$|^(?:proscenium\.)?Data$')
+STORAGE = re.compile(r'\.Storage$')
+REBIND = re.compile(r'(?<![.\w])(?:writable|pureBytes|pureByteArray|pureCopyRange)\s*(?:\[[^\]]*\]\s*)?\((?!\s*\))')
+DEFINITION = re.compile(r'\bdef\s+(?:writable|pureBytes|pureByteArray|pureCopyRange)\b')
+
 # The `.stdlib` bridge and its shapes. A continuation line writes the bridge as `. stdlib`, so
 # the dot and the name may be separated by spaces. The shapes overlap neither each other nor
 # anything above; a bridge that fits none of them counts in `stdlib` alone.
@@ -101,7 +117,7 @@ COMPANION_EXEMPT = ('lib/proscenium/', 'lib/murmuration/')
 # delegating given.
 AMBIENT = re.compile(r'\bstrategies\s*\.\s*(?:throwUnsafely|throwSafely|uncheckedErrors|fatalErrors)\b')
 
-COLUMNS = [name for name, _ in HATCHES+WRAPPERS]+CASTS+STDLIB+['untagged', 'ambientStrategy', 'companionCall']
+COLUMNS = [name for name, _ in HATCHES+WRAPPERS]+CASTS+STDLIB+['untagged', 'ambientStrategy', 'companionCall']+UNMARKED
 
 # The closed vocabulary. Each tag names a blocker; `rep/DECISIONS.md` has the case behind it.
 TAGS = {
@@ -212,6 +228,10 @@ def census(path):
     for target in casts(line):
       if target.strip() == 'AnyRef': row['anyRefCast'] += 1
       elif '^' in target: row['captureCast'] += 1
+      elif ARRAY.match(target.strip()): row['arrayCast'] += 1
+      elif STORAGE.search(target.strip()): row['storageCast'] += 1
+
+    if not DEFINITION.search(line): row['arrayRebind'] += len(REBIND.findall(line))
     for name, pattern in HATCHES:
       found = len(re.findall(pattern, line))
       if not found: continue
