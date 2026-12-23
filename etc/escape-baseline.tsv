@@ -509,7 +509,7 @@ lib/sibylline/src/core/sibylline.Llm.scala	0	1	1	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
 lib/sibylline/src/test/sibylline.AnthropicTests.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/sibylline/src/test/sibylline_test.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	1	0	0	0
 lib/sigillate/src/core/sigillate.Jwk.scala	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0
-lib/spectacular/src/core/spectacular.Inspectable.scala	13	0	0	0	0	0	0	0	0	0	3	1	0	0	1	0	0	0
+lib/spectacular/src/core/spectacular.Inspectable.scala	0	0	0	0	0	0	0	0	0	0	3	1	0	0	1	0	0	0
 lib/spectacular/src/test/spectacular_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/stenography/src/core/stenography.Syntax.scala	0	0	0	0	0	0	0	0	1	0	2	0	0	0	2	0	0	0
 lib/stenography/src/core/stenography.internal.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	3	0	0	0
