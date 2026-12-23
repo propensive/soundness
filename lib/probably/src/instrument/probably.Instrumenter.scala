@@ -163,7 +163,7 @@ object Instrumenter:
     val arguments: List[String] =
       List("-from-tasty", "-nowarn", "-d", output, "-classpath") :::
         List(classpath.mkString(java.io.File.pathSeparator.nn)) :::
-        InstrumenterOptions.options :::
+        recompilation :::
         options :::
         targets.map(_.tasty)
 
@@ -232,6 +232,16 @@ object Instrumenter:
 
       case _ =>
         None
+
+  // What a recompilation from TASTy needs said again. TASTy is pickled after the type-checker
+  // has done its work, so nearly every option a module was compiled with is already spent:
+  // these are the ones later phases still read. Recompiling fifteen of this build's modules
+  // without each of its options in turn changed generated code for the first three alone, and
+  // line tables and source maps for the fourth; the inlining limit is not a flag, and is here
+  // so that a deep expansion which compiled from source is not refused from TASTy.
+  private val recompilation: List[String] =
+    List("-experimental", "-Yexplicit-nulls", "-Yno-flexible-types", "-Zinline-source-maps") :::
+      List("-Xmax-inlines", "64")
 
   private val suffix: String = ".tasty"
 
@@ -361,7 +371,7 @@ object Instrumenter:
 
         if stream != null then try sha.update(stream.readAllBytes()) finally stream.close()
 
-    (InstrumenterOptions.options ::: options).foreach: option =>
+    (recompilation ::: options).foreach: option =>
       sha.update(option.getBytes("UTF-8"))
 
     units.foreach: (name, bytes) =>

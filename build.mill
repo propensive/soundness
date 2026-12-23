@@ -1332,24 +1332,6 @@ object abscission extends Library:
     override def scalaJs = false // drives the compiler
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
 
-    // A recompiled class must be what the original compilation would have generated, so the
-    // recompilation starts from this build's options, compiled in as `probably.instrument`
-    // compiles its own in: every option which can change generated code or how an inline
-    // method expands. A caller adds the options of whatever else its classpath holds.
-    def generatedSources = Task:
-      // Not `-Zbare-equality`, which this module is compiled without, as it always was.
-      val options = settings.scalaOptions.filter: option =>
-        option != "-Zbare-equality" &&
-          ( option.startsWith("-Z") || option.startsWith("-language:") ||
-              Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option) )
-      val literals =
-        (options ++ Seq("-Xmax-inlines", "64")).map("\"" + _ + "\"").mkString("List(\n    ", ",\n    ", ")\n")
-      val source =
-        "package abscission\n\nprivate[abscission] object ShakerOptions:\n" +
-          "  val options: List[String] =\n    " + literals
-      os.write.over(Task.dest / "abscission" / "abscission.ShakerOptions.scala", source, createFolders = true)
-      Seq(PathRef(Task.dest))
-
   object core extends Component(engine, hellenism.jvm, digression.core):
     override def scalaJs = false // drives the compiler, through `engine`
     override def scalacOptions = Task:
@@ -3184,23 +3166,6 @@ object probably extends Library:
   object instrument extends BareComponent():
     override def scalaJs = false // drives the compiler
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
-
-    // A recompiled class must be what the original compilation would have generated, so the
-    // recompilation runs with this build's options, compiled in as `diagnosis` compiles its
-    // own in: every option which can change generated code or how an inline method expands.
-    def generatedSources = Task:
-      // Not `-Zbare-equality`, which this module is compiled without, as it always was.
-      val options = settings.scalaOptions.filter: option =>
-        option != "-Zbare-equality" &&
-          ( option.startsWith("-Z") || option.startsWith("-language:") ||
-              Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option) )
-      val literals =
-        (options ++ Seq("-Xmax-inlines", "64")).map("\"" + _ + "\"").mkString("List(\n    ", ",\n    ", ")\n")
-      val source =
-        "package probably\n\nprivate[probably] object InstrumenterOptions:\n" +
-          "  val options: List[String] =\n    " + literals
-      os.write.over(Task.dest / "probably" / "probably.InstrumenterOptions.scala", source, createFolders = true)
-      Seq(PathRef(Task.dest))
 
   object test extends Tests(cli, instrument, galilei.jvm)
 

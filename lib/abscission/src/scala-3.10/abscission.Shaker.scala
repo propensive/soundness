@@ -130,7 +130,7 @@ object Shaker:
     val arguments: List[String] =
       List("-from-tasty", "-nowarn", "-d", output, "-classpath") :::
         List(classpath.mkString(java.io.File.pathSeparator.nn)) :::
-        ShakerOptions.options :::
+        recompilation :::
         options
 
     // The compiler recurses deeply, and whichever thread a host calls from was not sized for it.
@@ -313,6 +313,16 @@ object Shaker:
       units
 
   // The names the pattern matcher selects from the result of an extractor.
+  // What a recompilation from TASTy needs said again. TASTy is pickled after the type-checker
+  // has done its work, so nearly every option a module was compiled with is already spent:
+  // these are the ones later phases still read. Recompiling fifteen of this build's modules
+  // without each of its options in turn changed generated code for the first three alone, and
+  // line tables and source maps for the fourth; the inlining limit is not a flag, and is here
+  // so that a deep expansion which compiled from source is not refused from TASTy.
+  private val recompilation: List[String] =
+    List("-experimental", "-Yexplicit-nulls", "-Yno-flexible-types", "-Zinline-source-maps") :::
+      List("-Xmax-inlines", "64")
+
   private val extractions: List[String] =
     List("isEmpty", "get", "lengthCompare", "length", "apply", "drop", "toSeq", "toList")
 
