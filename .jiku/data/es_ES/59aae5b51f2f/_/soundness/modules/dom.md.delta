@@ -1,0 +1,145 @@
+jiku 2 language
+
+@ 0 2 0 028b983566d6d3f512c01db4b7e1bef8
++ Un array, que WebIDL llama `sequence` o `FrozenArray`, tiene un `length`,
++ y se indexa con un `Int` o con un [ordinal](numbers.md#ordinals):
+
+% 2 1 0 18a1188dee7f86f41379390b2f6ebe68
+
+% 3 1 0 17a220e777728e751d2e7b3e54916941
+
+% 4 1 0 1c4f24cd218d9f691cadee9669b38ede
+
+% 0 1 0 1ae17f044c3211eb0baee34ea65c0dca
+
+% 0 1 0 19a17461f4f9f1d608249b181b4f93c5
+
+% 0 1 0 0088f3fae088e10908722684255183a0
+
+% 1 1 0 0440b3ab67aa509a0b4dec8462abaa1c
+
+@ 0 3 0 178013ba010eb3610757c27f4760310d
++ Un array no tiene más miembros, y seleccionar uno es un error de compilación. En un
++ programa que se compila a JavaScript, un array entero se lee como una `List`, o como una
++ `Sequence`, de aquello como lo que se leen sus elementos: `tongues.call[List[Text]]()`.
+
+@ 0 2 0 0c6c80264dfa24ba0ebffd24682f2412
++ Una operación que WebIDL declara como getter, setter o deleter, y a la que da un nombre,
++ se llama por ese nombre. `Storage` declara así `getItem`, `setItem` y `removeItem`:
+
+% 2 1 0 1cb882a673c207c30072af76eaf68e0b
+
+% 3 1 0 1b56efc8df1f9e5a0e2d8acdaedf2453
+
+% 4 1 0 16655c72c5c3874904e74c454aa7aa02
+
+% 0 1 0 00d6a92fa0f1c77415c300943a6284fc
+
+% 1 1 0 07ca24a9ef6a285d0b3fea16d5c1188e
+
+@ 0 3 0 14df04cd2f9a24560cf9e3673b8d593e
++ `map` es el `then` de JavaScript. Una función que produce a su vez una promesa da
++ una promesa del valor de esta, no una promesa de una promesa, y lo mismo ocurre
++ con `recover`, y con un bloque `promise` cuyo último valor es una promesa:
+
+@ 0 4 0 186d2c5c489b517a055cacd1e206a599
++ Todos los `await()` de un bloque se esperan, en el orden en que están escritos, se
++ haga lo que se haga con su valor. Por tanto, una promesa que solo debería esperarse
++ si un valor está ausente no puede esperarse en el argumento del `or` de ese valor,
++ ni en el primer argumento de su `lay`, y hacerlo es un error de compilación:
+
+% 2 1 0 1a1d36165656c9a508ded241c2576892
+
+% 3 1 0 10e5a958384b945e02c03fdb4136e57a
+
+% 4 1 0 0bab5f3dce4fb0ab19a812e5a208c830
+
+% 0 1 0 155725aa4a564e4d054e6fd9884a4f33
+
+% 1 1 0 1ab5d68951958c950527cc0c029dac12
+
+% 2 1 0 0c0e755247f8a3821aaf45ecd85c1683
+
+% 3 1 0 1381f76ce85a5f22044c3daed5d3b2cf
+
+% 4 1 0 1a19c515950a3b2b1077dee62cbf5fba
+
+% 5 1 0 08632eb3a73387940ebe994416108994
+
+% 6 1 0 0b1e7c16c1c4454c040e3cf13acb0b84
+
+% 7 1 0 08432ec708cdb8ed05c1be12fdfce948
+
+% 0 1 0 138e1bb130676db5158fd66accea7703
+
+% 1 1 0 03ac09b688109cc3083180e44844029b
+
+% 2 1 0 0853fa5d348392fc055e065f288b5487
+
+@ 0 3 0 0d4cab8200b057de0ecb406a24436f08
++ El compilador dice que una promesa así *is waited for whether or not the value is
++ absent*. En su lugar se da la promesa en sí. El bloque se resuelve entonces con
++ aquello con lo que se resuelve esa promesa, y la promesa solo se crea si hace falta.
+
+% 0 1 0 1c9e00207df50b1f1a391024469bd4b3
+
+@ 0 5 0 0097f120b99f54d80454617d568a7ebd
++ El worker responde a cada petición desde su caché, y solo pide a la red lo
++ que la caché no tiene. `match` da una `Response` que puede estar ausente,
++ así que la elección entre las dos es un `or`. Lo que da en lugar de una
++ respuesta ausente es la promesa que crea `fetch`, y no esa promesa esperada,
++ así que no se pide nada a la red cuando la caché tiene una respuesta.
+
+@ 0 6 0 06285f744457079d1d00f0166a22fbde
++ El worker se sirve desde la raíz, porque un worker solo controla las páginas que están
++ bajo la ruta desde la que se carga. Cuando se instala, guarda el manifiesto, los iconos
++ y las páginas `offline` en una caché que lleva el nombre de la aplicación y su versión.
++ Cada cosa se guarda por separado, así que la que no se puede obtener se notifica en la
++ consola del worker, y las demás se conservan. Una versión nueva empieza con una caché
++ nueva, y borra las cachés de las versiones anteriores cuando su worker toma el control.
+
+@ 0 2 0 0f305584d27e4fd7066d8706c578e423
++ Después, el worker responde a cada petición `GET` al propio origen de la
++ aplicación según una *estrategia*, y deja al navegador todas las demás peticiones:
+
+% 2 1 0 0fdd27d84d5efc3706e05865daf0867b
+
+@ 0 7 0 16f6f892bb42c2e60bbc333177f03260
++ column  Estrategia
++ column  Responde
++ column  Conviene a
++ row  `Pwa.Strategy.CacheFirst`  desde la caché, o desde la red si la caché no tiene respuesta  lo que no cambia mientras no cambie su dirección
++ row  `Pwa.Strategy.NetworkFirst`  desde la red, o desde la caché si no se puede llegar a la red  una página, que es tan reciente como puede serlo, y sigue ahí sin red
++ row  `Pwa.Strategy.Refreshing`  desde la caché de inmediato, mientras la respuesta de la red se obtiene para la próxima vez  lo que puede estar un poco desactualizado
++ row  `Pwa.Strategy.NetworkOnly`  nada: la petición se deja al navegador  lo que nunca debe guardarse
+
+% 1 1 0 07c6ea65812ef2060e32dad858c504ad
+
+@ 0 5 0 1eaeb7c3cda8e8a80118b24e4f033b33
++ Una respuesta correcta de la red se guarda en la caché, con todas las estrategias salvo
++ la última. A una página a la que se navega se responde según `pages`, que es
++ `NetworkFirst` si no se indica, y a cualquier otra cosa según `assets`, que es
++ `CacheFirst`. `strategies` nombra las rutas que difieren: una estrategia se aplica a su
++ ruta y a todo lo que hay bajo ella, y la ruta más larga que coincide es la que decide:
+
+% 2 1 0 057c59225bbbb67708752a88e0637976
+
+% 3 1 0 046559f4334685fb0efed1c167ab1b8f
+
+% 4 1 0 0b6b967b3fae083c00fc5553af5b71b0
+
+% 0 1 0 1e6fdede0562a12c1de1b877b36024e3
+
+% 1 1 0 077fcbb68d98a77b125f94ecaa077dcf
+
+% 0 1 0 1924151beacd84bc080133ce8550ddc2
+
+% 0 1 0 07f01d042291b56c076adb06e531b7a5
+
+% 0 1 0 1117ec588405a2ae07a80b11590f5690
+
+% 0 1 0 1ad2c0ea0887907211c6da17c0f436eb
+
+% 0 1 0 0fecef8d006881eb12cd046d383f0f24
+
+% 1 1 0 08486bbca51ae35711ab6cca92681846

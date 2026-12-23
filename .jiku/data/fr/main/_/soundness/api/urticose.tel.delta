@@ -159,7 +159,7 @@ jiku 2 language
 +     refer urticose.Ipv6
 +     refer urticose.subnet
 
-@ 0 3 0 08d92429bcbf1c320523c406e7628ead
+@ 1 3 0 1f79507d88648c04047a25a06241aa69
 +     entry .apply   `Ipv6.Subnet(address, size)` : le sous-réseau d'une longueur de préfixe, tel que le crée `ipv6.subnet(size)`
 +     entry .checked   le sous-réseau d'une longueur de préfixe vérifiée à l'exécution du programme, en levant `IpAddress.Error`
 +     entry .masked   le sous-réseau d'une longueur de préfixe dont on sait qu'elle est dans la plage, bits d'hôte masqués

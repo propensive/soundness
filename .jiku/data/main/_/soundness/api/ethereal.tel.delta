@@ -1,6 +1,6 @@
 jiku 2 release
 
-@ 0 1 0 138bff2b59c8e5cd1dd5a46f79562c32
-+             In.readLine().or(t"")
+!             java.io.BufferedReader(java.io.InputStreamReader(summon[Stdio].in)).readLine().nn.tt
+% 0 1 0 127992ababecaa18090e7da03d12d53f
 
 % 0 1 0 1d336e51b009424705bd8bd59d1f19ba

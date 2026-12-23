@@ -18,3 +18,5 @@ jiku 2 release
 + advice must be known as the code compiles, so the given is `transparent inline`. It may be
 + put together from literals and `Solvable.name`, which gives the name of a type, so that the
 + advice for a `Verse[metre]` can name the type which is missing.
+
+@ 0 17 0 121145c4ca98b1c711d595f1383388a9

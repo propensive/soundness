@@ -1,0 +1,132 @@
+jiku 2 language
+
+@ 0 64 0 0840b808c93f0ffc0e05f8abb3337dba
++           불투명 타입 `Ipv4`의 컴패니언으로, 그 타입과 함께 `urticose` 패키지로 내보내집니다.
++       entry .underlying   제네릭 장치를 위해 불투명 타입의 표현인 `Int`를 선언
++       entry .showable   주소를 점으로 구분한 네 숫자 형식 `192.168.0.1`로 렌더링
++       entry .inspectable   디버그 표현, 점으로 구분한 네 숫자 형식
++           점으로 구분한 네 숫자 표기는 IPv4 주소임을 한눈에 알아보게 합니다. 이 인스턴스가
++           없으면 주소의 디버그 표현은 소거된 결과인 `Int`가 됩니다.
++       entry .encodable   주소를 점으로 구분한 네 숫자 텍스트로 인코딩
++       entry .decodable   점으로 구분한 네 숫자 텍스트에서 주소를 읽음, `IpAddress.Error`를 발생시킴
++           `Tactic[IpAddress.Error]`가 필요하며, given이 그것을 캡처합니다. 점으로 구분된 그룹
++           네 개가 있어야 하며(`Ipv4WrongNumberOfGroups`), 각각은 숫자이고
++           (`Ipv4ByteNotNumeric`) 0–255 범위에 있어야 합니다(`Ipv4ByteOutOfRange`).
++       entry .dataEncodable   주소를 네트워크 순서의 네 옥텟으로 인코딩
++       entry .dataDecodable   네 옥텟에서 주소를 읽음, 그렇지 않으면 `IpAddress.Error`를 발생시킴
++           길이가 4가 아닌 모든 `Data`에 대해 `Ipv4WrongNumberOfBytes`입니다.
++       entry .Localhost   루프백 주소 `127.0.0.1`
++       entry .apply   네 옥텟으로, 또는 묶인 `Int`로 만든 주소
++           `Ipv4(192, 168, 0, 1)`은 네 옥텟(각각 하위 8비트로 마스킹됨)을 묶습니다.
++           `Ipv4(int)`는 `Ipv4#int`가 만드는 것과 같은 묶인 정수를 다시 해석합니다.
++       entry .parse   `.decodable`처럼 점으로 구분한 네 숫자 텍스트에서 주소를 읽음
++       entry .Subnet   IPv4 네트워크: `192.168.0.0/24`처럼 주소와 접두사 길이
++         detail
++             `Ipv4`에 대해 `address.subnet(size)`로 또는 `Ipv4.Subnet(address, size)`로 만들거나,
++             `subnet"192.168.0.0/24"`로 작성하거나, `as[Ipv4.Subnet]`으로 텍스트에서 디코딩합니다. 접두사
++             아래의 호스트 비트는 생성 시 마스킹되어 지워지므로, 부주의하게 작성한 서브넷은 잘못 해석되지
++             않고 바로잡힙니다. `subnet"255.123.143.0/12"`는 `255.112.0.0/12`로 표시됩니다.
++
++             생성자는 비공개이므로, 모든 서브넷은 접두사 길이가 0에서 32 사이이고 호스트 비트가 없습니다.
++             리터럴로 작성한 `size`는 코드가 컴파일될 때 검사됩니다. 범위 안이면 `Tactic`이 필요 없고,
++             범위 밖이면 코드가 컴파일되지 않습니다. 그 밖의 `size`는 프로그램이 실행될 때 검사되며,
++             서브넷을 만드는 곳에 `Tactic[IpAddress.Error]`가 필요합니다.
++
++             ```scala
++             import soundness.*
++             import strategies.throwUnsafely
++
++             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
++             ip"192.168.0.0".subnet(33)           // does not compile
++             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
++             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
++             ```
++
++             case 클래스와 그 컴패니언은 여기, `Ipv4` 자신의 컴패니언 안에 선언되어 있으며,
++             `Ipv4`를 `urticose` 패키지로 내보내는 익스포트를 통해 `Ipv4.Subnet`으로 접근합니다.
++         refer urticose.Ipv4
++         refer urticose.subnet
++         entry .showable   서브넷을 `address/prefix`로 렌더링
++         entry .inspectable   디버그 표현, 보여 준 형태와 같음
++         entry .encodable   서브넷을 `address/prefix` 텍스트로 인코딩
++         entry .decodable   `address/prefix` 텍스트에서 서브넷을 읽음, `IpAddress.Error`를 발생시킴
++             `Tactic[IpAddress.Error]`가 필요합니다. `/`가 정확히 하나가 아니면
++             `SubnetWrongFormat`, `SubnetPrefixNotNumeric`, 32를 넘으면
++             `Ipv4SubnetPrefixOutOfRange`, 그리고 주소 자체의 사유들이 있습니다.
++         entry .parse   `.decodable`처럼 텍스트에서 서브넷을 읽음
++         entry .apply   `Ipv4.Subnet(address, size)`: `ipv4.subnet(size)`가 만드는 것과 같은, 접두사 길이의 서브넷
++         entry .checked   프로그램이 실행될 때 검사되는 접두사 길이의 서브넷, `IpAddress.Error`를 발생시킴
++         entry .masked   범위 안에 있음이 알려진 접두사 길이의 서브넷, 호스트 비트는 마스킹됨
++             `urticose`에 비공개이며, 길이를 검사한 뒤 매크로와 파서가 호출하는 것입니다.
++         entry #ipv4   호스트 비트를 0으로 마스킹한 네트워크 주소
++         entry #size   접두사 길이, 0–32
++         entry #has   주소가 서브넷에 속하는지 여부, `subnet"10.0.16.0/20".has(ip"10.0.31.255")`처럼 씀
++     entry .MacAddress   `Long` 위의 MAC 주소, `urticose.MacAddress` 참고
+
+@ 0 17 0 1dfbb8e0ae97405b165c97b8bb00f1ad
++             타입 멤버가 두 개인 봉인된 트레이트로, `Port over Tcp of 25`는 `prepositional`의
++             `over`와 `of` 세분화를 통해 이 멤버들을 설정합니다.
++         entry #Transport   프로토콜: `Tcp`, `Udp`, `Quic`, …
++         entry #Topic   번호가 컴파일 타임에 알려진 포트의 리터럴 포트 번호
++     entry .number   `Port`의 번호
++     entry .privileged   `Port`가 1024 미만인지 여부
++     entry .byte0   `MacAddress`의 첫 번째 바이트, 또는 `Ipv4`의 첫 번째 옥텟
++     entry .byte1   `MacAddress`의 두 번째 바이트, 또는 `Ipv4`의 두 번째 옥텟
++     entry .byte2   `MacAddress`의 세 번째 바이트, 또는 `Ipv4`의 세 번째 옥텟
++     entry .byte3   `MacAddress`의 네 번째 바이트, 또는 `Ipv4`의 네 번째 옥텟
++     entry .byte4   `MacAddress`의 다섯 번째 바이트
++     entry .byte5   `MacAddress`의 여섯 번째 바이트
++     entry .text   `DnsLabel`의 텍스트, 또는 대시로 구분한 16진수 쌍 여섯 개로 나타낸 `MacAddress`
++     entry .long   묶인 `Long`으로 나타낸 `MacAddress`
++     entry .int   묶인 `Int`로 나타낸 `Ipv4`
++   entry .subnetPrefix   서브넷 파서를 위해, 텍스트에서 서브넷 접두사를 읽고 범위를 검사
++   entry .Ipv6   IPv6 주소, `urticose.Ipv6` 참고
+
+@ 0 46 0 04432cb939b80e8c09970fa4f89483ce
++         `Ipv6`에 대해 `address.subnet(size)`로 또는 `Ipv6.Subnet(address, size)`로 만들거나,
++         `subnet"2001:db8::/32"`로 작성하거나, `as[Ipv6.Subnet]`으로 텍스트에서 디코딩합니다. 접두사
++         아래의 호스트 비트는 생성 시 마스킹되어 지워집니다. 생성자는 비공개이며, `size`는
++         `Ipv4.Subnet`의 경우와 마찬가지로 0에서 128까지의 범위에 대해 검사됩니다. 리터럴은 코드가
++         컴파일될 때, 그 밖의 값은 프로그램이 실행될 때 검사되며, 후자에는
++         `Tactic[IpAddress.Error]`가 필요합니다.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
++         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
++         ```
++
++         case 클래스와 그 컴패니언은 여기에 선언되어 있으며, `Ipv6`와 함께 `urticose`
++         패키지로 내보내집니다.
++     refer urticose.Ipv6
++     refer urticose.subnet
++     entry .showable   서브넷을 `address/prefix`로 렌더링, 주소는 가장 짧은 형태로
++     entry .inspectable   디버그 표현, 보여 준 형태와 같음
++     entry .encodable   서브넷을 `address/prefix` 텍스트로 인코딩
++     entry .decodable   `address/prefix` 텍스트에서 서브넷을 읽음, `IpAddress.Error`를 발생시킴
++         `Tactic[IpAddress.Error]`가 필요합니다. `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         128을 넘으면 `Ipv6SubnetPrefixOutOfRange`, 그리고 주소 자체의 사유들이 있습니다.
++     entry .parse   `.decodable`처럼 텍스트에서 서브넷을 읽음
++     entry .apply   `Ipv6.Subnet(address, size)`: `ipv6.subnet(size)`가 만드는 것과 같은, 접두사 길이의 서브넷
++     entry .checked   프로그램이 실행될 때 검사되는 접두사 길이의 서브넷, `IpAddress.Error`를 발생시킴
++     entry .masked   범위 안에 있음이 알려진 접두사 길이의 서브넷, 호스트 비트는 마스킹됨
++     entry #ipv6   호스트 비트를 0으로 마스킹한 네트워크 주소
++     entry #size   접두사 길이, 0–128
++     entry #has   주소가 서브넷에 속하는지 여부, `subnet"2001:db8::/32".has(ip"2001:db8::1")`처럼 씀
++   entry .bytes   `Ipv4 | Ipv6`의 옥텟을 네트워크 순서로, 넷 또는 열여섯 개, `Data`로 나타냄
++       given은 유니언을 대상으로 할 수 없으므로 유니언 위의 확장 메서드 하나로 두며, 그래서
++       어느 주소 하나에 대해서든, `Host` 같은 유니언에 대해서든 해석됩니다.
++   entry .subnet   `address.subnet(size)`: 접두사 길이의 서브넷, 그리고 `subnet"…"` 뒤의 매크로
++       `Ipv4`와 `Ipv6`에 대한 인라인 확장 메서드입니다. 리터럴 `size`는 코드가 컴파일될 때 검사되고,
++       그 밖의 값에는 `Tactic[IpAddress.Error]`가 필요합니다.
++   entry .ipv4Subnet   `ipv4.subnet(size)`와 `Ipv4.Subnet(address, size)` 뒤의 매크로
++   entry .ipv6Subnet   `ipv6.subnet(size)`와 `Ipv6.Subnet(address, size)` 뒤의 매크로
++   entry .emailAddress   `email"…"` 뒤의 매크로
++   entry .hostname   `host"…"` 뒤의 매크로
++   entry .portService   `tcp"…"`와 `udp"…"` 뒤의 매크로: 번호나 IANA 서비스 이름을 포트로 바꿈
++       요청된 전송 계층에 대해, 클래스패스 리소스로 포함된 서비스 이름 표에서(리소스가 없으면
++       IANA에서 가져와) 이름을 조회합니다.
++   entry .ip   `ip"…"` 뒤의 매크로
++   entry .mac   `mac"…"` 뒤의 매크로

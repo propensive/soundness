@@ -1,22 +1,11 @@
 jiku 2 release
 
-@ 0 5 0 0ac4ad855314ae7014c92bfb8fc88c4a
+!           session.fetch(request).status
+!           session.fetch(request).status
+% 0 2 0 19b0062fb94d48071391f41d965a0cf7
 
-@ 0 2 0 176ece85ca3620fd14fa9ebd1f701e63
-+           session.fetch(url"https://example.com/").status
-+           session.submit(url"https://example.com/dagger", t"Is this a dagger?").status
-
-@ 0 1 0 0cee35b7f29ca8790b3e68b22f048e5f
-+         Needs a `Tactic[Connect.Error]`. The result retains the session, and the request, which
-+         may capture its body. `fetch(endpoint, method, headers)` is the short form, for any
-+         `Fetchable` endpoint such as a URL: it makes the request which `endpoint.fetch()` makes,
-+         a `GET` with no headers unless they are given, and sends it over this session. The
-+         endpoint gives the request its host and its target only; the connection is the
-+         session's, whatever origin the endpoint names.
-+     entry #submit   sends a payload to an endpoint over the session's connection
-+         `submit(endpoint, payload, method, headers)` makes the request which
-+         `endpoint.submit()(payload)` makes: a `POST` unless another method is given, whose body
-+         and `Content-Type` come from the payload's `Postable`. Needs a `Tactic[Connect.Error]`.
+!         Needs a `Tactic[Connect.Error]`. The result retains the session.
+% 0 10 0 0373d057526a98040403df58a19ad39c
 
 @ 2 0 0 0f23b10ffcf89dd314f2f05ac3625377
 +   entry .FrameReader   reassembles whole HTTP/2 frames from a byte stream which arrives in arbitrary chunks

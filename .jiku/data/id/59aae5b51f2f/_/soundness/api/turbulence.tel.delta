@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
++   entry #termcap   apa yang dapat ditampilkan terminal di ujung lain
++   entry #out   output standar, sebagai `PrintStream`
++   entry #err   error standar, sebagai `PrintStream`
++   entry #in   input standar, sebagai `InputStream`
++   entry #ready   apakah sebuah karakter dapat dibaca dari `in` tanpa memblokir
++       Memeriksa pembaca karakter bersama di atas `in`, sehingga karakter yang sudah berada di
++       buffer dekodernya ikut dihitung, yang akan terlewat oleh pemeriksaan `available()` pada
++       stream mentah.
++   entry #readChar   membaca satu karakter dari pembaca bersama, atau `-1` di akhir input
++       Pasangan `#ready`, untuk konsumen yang membaca karakter demi karakter seperti terminal.
++       Pembaca ini dipakai bersama dengan overload `read(array: Array[Char])`.
++   entry #readLine   membaca satu baris dari pembaca bersama, tanpa ganti barisnya, atau `Unset` di akhir input
++       Tidak membaca melewati ganti baris, sehingga yang mengikutinya masih ada untuk pembacaan
++       berikutnya, baik satu baris maupun satu karakter. Carriage return sebelum line feed bukan
++       bagian dari baris, dan baris terakhir tanpa ganti baris tetaplah sebuah baris. Input yang
++       ditutup selama pembacaan telah berakhir.
++   entry #write   menulis byte ke output standar
++   entry #print   menulis teks ke output standar, seperti `out.print`
++   entry #writeErr   menulis byte ke error standar
++   entry #printErr   menulis teks ke error standar
++   entry #read   mengisi array byte dari `in`, atau array char dari pembaca bersama, dan mengembalikan jumlahnya
++   entry #platform   apakah ini adalah `System.out`, `System.in` dan `System.err` milik JVM sendiri
+
+@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
++       `In.read(array)` mengisi array byte dari `in` milik `Stdio` dan mengembalikan jumlah yang
++       dibaca (atau `-1` di akhir input), dan `In.close()` menutupnya. `In.readLine()` adalah
++       baris berikutnya, tanpa ganti barisnya, atau `Unset` di akhir input. Pembacaan tingkat
++       karakter melalui `Stdio#readChar` dan `Stdio#ready`.
+
+% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+
+@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
++   entry .readLine   baris berikutnya dari input standar, tanpa ganti barisnya, atau `Unset` di akhir

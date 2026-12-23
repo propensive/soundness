@@ -71,7 +71,7 @@ jiku 2 language
 +   entry .map   函数作用于各元素所得结果的集合：`Mappable` 的原语
 +   entry .iterator   元素上的标准库迭代器：`Traversable` 的原语
 
-@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
+@ 2 10 0 0bd3b876435c80bc1292938b8e483de6
 + entry .switch   `value.switch { case … => … }`：一个由完美哈希到达其分支的 `match`
 +     接受 `match` 的各个分支，并在代码编译时为它们固定的常量找到一个完美哈希，
 +     从而被匹配值直接前往它可能相符的那一个分支，而不必与其他分支逐一检验。
@@ -83,31 +83,31 @@ jiku 2 language
 +     `switch` 且不在词法作用域中的扩展；同名的成员则
 +     优先于它。
 
-@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
+@ 13 1 0 0aeb60549f7de37d0709b4c6e0b96007
 + entry .Solvable   为一个类型说明找不到它的 given 时该怎么办
 
-% 1 1 0 14155c96b9b96ecd04436186b90f1544
+% 14 1 0 0970be5d26d358661e3a45d0c80e0e11
 
-@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
+@ 15 3 0 18e0648b03aa37380fa41ad19344e896
 +       一个被作为上下文值请求的类型，如果它常常因为作者知道的原因而不在场，
 +       就用伴生对象中一个针对它自己的 `Solvable` 实例，
 +       说明对此该怎么办：
 
-% 2 1 0 181324c5047b53960fe9075f213ceff9
+% 19 1 0 06484b0d5b01cc52136d22bb1ea0fec4
 
-% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+% 20 1 0 08769bb6065cd42c17e71f9bc321a3fe
 
-% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+% 22 1 0 16cceb25909e0b0f09a18816a3a067ec
 
-% 0 1 0 08ce4265beb106e305b5b63bf611754e
+% 24 1 0 0f32608160c63e9d1ae9edcc6892ee0b
 
-% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+% 25 1 0 1969682e38dc8ad61b2800d7bcab8bb6
 
-% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+% 26 1 0 08a86c6d1948d8e8046cd7423cfe72d7
 
-% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+% 27 1 0 1aeab248c86031361747f3a4ca6d670e
 
-@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
+@ 29 16 0 1a1c8cdcedb1af0b0a3fa0489dd3c97b
 +       该实例从不是对这个类型本身的搜索的候选项，因此它丝毫不改变解析的结果。
 +       只有解释失败搜索的东西才会读取它：
 +       Frontier 的兜底 given `explainMissingContext` 会查找所寻找类型的 `Solvable`，
@@ -125,7 +125,7 @@ jiku 2 language
 +   entry #Self   该实例解释其缺失的类型
 +   entry #text   对缺失该怎么办
 
-@ 0 9 0 11aa84703be4960419ce5bd212060698
+@ 46 9 0 14d5d9593b4348dc067ad1bdc2653a3c
 + entry .Switchable   说明一个类型的哪些模式是 `switch` 可以哈希的常量
 +     `switch` 宏在展开时，会为分支中每个类型为 `T` 的位置查询 `T is Switchable`：
 +     `constant` 读取一个模式的树，如果它是常量，就给出它所固定的字；`word` 给出

@@ -1,0 +1,86 @@
+jiku 2 language
+
+% 0 1 0 07c9f7a3147efc53170ac13a1f72c008
+
+@ 0 8 0 002ed525443f4ff21f3ff99c0186d57e
++     `Read & Write` で開くと、**編集**の拡張（`setContents`、`appendPage`、`removePage`、`setInfo`、`setBookmarks`、`addLink`、`embedFont`、`useFont`、そして低レベルの `set`、`allocate`、`newStream`、`free`）が使えるハンドルが得られ、編集はスコープが閉じるときに*増分更新*としてコミットされる。元のバイトは元の場所に残り、変更されたオブジェクトは新しい相互参照セクションとともに追加されるので、元のファイルしか理解しないリーダーにも有効な文書が見える。
++     `create[Pdf^{}]` は同じ面で新しい文書を作成して丸ごと書き出す。書き出し先は一時的な兄弟ファイルで、それが対象へアトミックに移動される。
+
+@ 0 7 0 006a11d7e7ed4e6f069d081e40dd7e9f
++     すべては `soundness` アンブレラにエクスポートされる。
++     `PdfFile(…).open(…)` にはインポートが要らない（その `Openable` は `PdfFile` のコンパニオンにある）が、`path.open[Pdf^{}]()`、`data.open[Pdf^{}]()`、`path.create[Pdf^{}]()` はトップレベルの given を通して解決し、それらは名前でインポートする（`import soundness.pdfCreatable`）。`import soundness.*` は given をインポートしないからである。
++     スコープの中では `pdf` がコンテキストの文書である。`doc ?=>` で開いたブロックでは代わりにそれに名前が付く。編集の拡張は書き込みの権限を与えられたハンドルに対して型付けされているので、それが必要である。
+
+@ 0 6 0 15ffa5db4fb9f7380d6452d1af115e13
++       `Pdf` は開いた文書である。バイトのソースと解決済みオブジェクトのキャッシュを所有し、ストリームのペイロードはこれを通してしか参照されない。
++       これは `PdfFile#open`、`path.open[Pdf^{}]()`、`data.open[Pdf^{}]()`、`path.create[Pdf^{}]()` が開いたスコープの中にだけ存在し、そこではパッケージレベルの `pdf` アクセサーが返すコンテキスト値である。またこれはケイパビリティなので、コンパイラはこれと、まだこれを通して解決するすべての値を、そのスコープに閉じ込める。
+
+@ 0 7 0 152c2dc5f739c2140405978544092818
++       編集は `(Pdf & Granting[Grant.Write])^` に対する拡張の面である。これは `Read & Write`（または `create[Pdf^{}]`）で開いたスコープが与えるハンドルで、`set`、`allocate`、`newStream`、`free`、`setContents`、`setRotation`、`setBox`、`setPageEntry`、`setInfo`、`embedFont`、`useFont`、`addResource`、`setAnnotations`、`addLink`、`setBookmarks`、`appendPage`、`removePage` がある。
++       編集は、すべての読み取りが最初に参照するオーバーレイに蓄積されるので、変更はすぐに `#apply` と `#page` に見え、スコープが閉じるときに増分更新として書き出される。
+
+@ 0 6 0 0c83242ef707257e1b9547c7e567ff09
++         二つの `Int` からなるケースクラスである。
++         ヘッダーは他の何よりも先に読まれ、ヘッダーのないファイルは `NotPdf` を伴う `Pdf.Error` を発生させる。
++         `create[Pdf^{}]` で作成した文書のバージョンは 1.7 である。
++     entry #major   メジャーバージョン。ISO 32000-1 が扱うすべての文書で `1` である
++     entry #minor   マイナーバージョン
++   entry .Attachment   文書の `/EmbeddedFiles` 名前木にある埋め込みファイル
+
+@ 0 5 0 13c6962586b29c4009313d83f997b5a5
++ entry .pdf   開かれたスコープの中のコンテキストの文書：`summon[Pdf]` ではなく `pdf.pageCount`
++     スコープにある `Pdf^` に対する透過的なインラインのアクセサーで、parasite の `monitor` にならったものである。
++     `PdfFile#open`、`path.open[Pdf^{}]()`、`data.open[Pdf^{}]()` で開かれたどのスコープも文書をコンテキストにするので、それに名前を付けないブロックは `pdf.page(Prim)` と書く。名前を付けるブロック（`open(Read & Write): doc ?=>`）はどちらを使ってもよい。
+
+@ 0 7 0 17ce3250fce15d061adc46961dd487a1
++ entry .set   参照によってオブジェクトを置き換える、または定義する
++     書き込みを許可されたハンドル `(Pdf & Granting[Grant.Write])^` に対する拡張で、`Read & Write` または `create[Pdf^{}]` で開かれたスコープの中で使える。
++     `doc.set(ref, value)` は、`value` を `ref` が名付けるオブジェクトとして、あらゆる読み込みが最初に参照するオーバーレイに記録するので、変更はただちに `Pdf#apply` から見える。それはスコープが閉じるときに増分更新の一部として書かれる。
++     以前に解放されたオブジェクトは解放が取り消される。
++     （これは `update` ではなく `set` である。`update` の代入の糖衣構文は他の `update` と衝突するからである。）
+
+@ 0 3 0 07549d277e7c6086126f7b375141763c
++       同じスコープには、`PdfFile` を名付けずに、トップレベルの given `pdfPathOpenable`（`path.open[Pdf^{}]()`）、`pdfDataOpenable`（`data.open[Pdf^{}]()`）、`pdfCreatable`（`path.create[Pdf^{}]()`）を通じても到達できる。それぞれ名前でインポートする。
+
+@ 0 6 0 04ee11509feb0a5c0968294fa8386c43
++         `Self = PdfFile`、`Form = Pdf`、`Operand = Password`、`Result = Pdf`：`PdfFile` をあるモードで、省略可能な `Password` フラグとともに開き、そのモードが許可するものを許可された `Pdf` とともにブロックを実行する。
++         `.openable` がそのインスタンスである。given を型で名付けられるように、クラスは公開されている。
++     entry #open   ブロックのために、ファイルをそのモードで、パスワードのフラグとともに開く
++   entry .PdfPathOpenable   `path.open[Pdf^{}]()` の背後にある `Openable` クラス
+
+@ 0 6 0 011a2a53dacce10604e385c2162cd0f1
++         `Self` は `Abstractable across Paths to Text` である任意のパスの型、`Form = Pdf`、`Operand = Password`：`path.open[Pdf^{}]()` は `PdfFile(path).open()` である。
++         パスは複数の形式で開けるので、形式は書かなければならない。
++         トップレベルの given `pdfPathOpenable` がそのインスタンスである。
++     entry #open   ブロックのために、パスを PDF としてそのモードで、パスワードのフラグとともに開く
++   entry .PdfDataOpenable   `data.open[Pdf^{}]()` の背後にある `Openable` クラス
+
+@ 0 5 0 181f3ed9a34669851d0b85271ce3cfc5
++         `Self = Data`、`Form = Pdf`、`Operand = Password`：`data.open[Pdf^{}]()` は読み込みのみの `PdfFile(data).open()` である。
++         トップレベルの given `pdfDataOpenable` がそのインスタンスである。
++     entry #open   ブロックのために、バイト列を PDF としてそのモードで、パスワードのフラグとともに開く
++   entry .PdfCreatable   `path.create[Pdf^{}]()` の背後にある `Creatable` クラス
+
+@ 0 7 0 1b8f4caa626073fd18fcc121acbd46f6
++ entry .pdfPathOpenable   パスを `Pdf` として開けるようにする：`path.open[Pdf^{}]()`
++     `facsimile.file` にあるトップレベルの given で、名前でインポートする（`import soundness.pdfPathOpenable`）。`import soundness.*` は given をインポートせず、`Openable` には汎用の代替がないので、これを忘れた呼び出し箇所はコンパイルに失敗する。
++     これは `Abstractable across Paths to Text` である任意のパスの型に対する `PdfFile.PdfPathOpenable` のインスタンスで、`Tactic[Pdf.Error]` を必要とする。
++     `PdfFile(path).open()` は、インポートなしの同じスコープである。
+
+% 0 1 0 153f9eaba3e6ce6f1b72f78bbe9f0fa7
+
+@ 0 5 0 0f2d74af2ded21b00fc7f63fae14e72c
++ entry .pdfDataOpenable   メモリー上のバイト列を `Pdf` として開けるようにする：`data.open[Pdf^{}]()`
++     `facsimile.file` にあるトップレベルの given で、`import soundness.pdfDataOpenable` として名前でインポートする。
++     `Tactic[Pdf.Error]` を必要とする `PdfFile.PdfDataOpenable` のインスタンスである。メモリー上のバイト列には書き戻す先がないので、読み込みのみである。
++     `PdfFile(data).open()` は、インポートなしの同じスコープである。
+
+% 0 1 0 118368db21429bec0cc5a4f9e16ebcd4
+
+@ 0 7 0 0a3c74c5e0020aa108aea0f6e14c5bd5
++ entry .pdfCreatable   パスを `Pdf` として作成できるようにする：`path.create[Pdf^{}](): doc ?=> …`
++     `facsimile.file` にあるトップレベルの given で、`import soundness.pdfCreatable` として名前でインポートする。
++     `Abstractable across Paths to Text` である任意のパスの型に対する `PdfFile.PdfCreatable` のインスタンスで、`Tactic[Pdf.Error]` を必要とする。
++     ブロックは読み書きの権限を持つ新しい文書を受け取り、ブロックが戻ると、結果は丸ごと、アトミックに書かれる。`CreateFlag.Replace` と `CreateFlag.Parents` は、既存の対象とそのディレクトリーを扱う。
+
+% 0 1 0 06f709bca5de5bac1c81f492924e6740

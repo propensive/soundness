@@ -20,7 +20,7 @@ jiku 2 language
 +     Literal, dessen Fehler die Position markiert. Der Code wird einmal geschrieben, farbig, wenn
 +     die Meldung es ist, und gar nicht bei einem Fehler, der keinen hat.
 
-@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
+@ 2 2 0 0137b6883278c1241f3c1df505f16590
 +     `Tactic.Halt` aus `contingency` verwandelt einen ausgelösten `Error` in ein `halt` dieses
 +     Fehlers, sodass ein Parser, der zur Laufzeit auslöst, denselben Fehler zur Kompilierzeit
 +     meldet.

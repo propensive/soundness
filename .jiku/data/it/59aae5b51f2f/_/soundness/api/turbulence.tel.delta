@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
++   entry #termcap   ciò che il terminale all'altro capo sa visualizzare
++   entry #out   l'output standard, come `PrintStream`
++   entry #err   l'errore standard, come `PrintStream`
++   entry #in   l'input standard, come `InputStream`
++   entry #ready   se si può leggere un carattere da `in` senza bloccarsi
++       Consulta il lettore di caratteri condiviso su `in`, quindi contano anche i caratteri già
++       bufferizzati nel suo decodificatore, che un controllo `available()` sullo stream grezzo
++       non vedrebbe.
++   entry #readChar   legge un carattere dal lettore condiviso, oppure `-1` alla fine dell'input
++       Il complemento di `#ready`, per i consumatori che leggono un carattere alla volta, come un
++       terminale. Il lettore è condiviso con l'overload `read(array: Array[Char])`.
++   entry #readLine   legge una riga dal lettore condiviso, senza la sua interruzione di riga, oppure `Unset` alla fine dell'input
++       Non legge oltre l'interruzione di riga, quindi ciò che segue resta disponibile per la lettura
++       successiva, di una riga o di un carattere. Un ritorno a capo prima dell'avanzamento di riga
++       non fa parte della riga, e un'ultima riga senza interruzione di riga è comunque una riga. Un
++       input chiuso durante la lettura è terminato.
++   entry #write   scrive byte sull'output standard
++   entry #print   scrive testo sull'output standard, come `out.print`
++   entry #writeErr   scrive byte sull'errore standard
++   entry #printErr   scrive testo sull'errore standard
++   entry #read   riempie un array di byte da `in`, oppure un array di caratteri dal lettore condiviso, restituendo il conteggio
++   entry #platform   se questi sono `System.out`, `System.in` e `System.err` propri della JVM
+
+@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
++       `In.read(array)` riempie un array di byte dall'`in` dello `Stdio` e restituisce il
++       conteggio letto (oppure `-1` alla fine dell'input), e `In.close()` lo chiude. `In.readLine()`
++       è la riga successiva, senza la sua interruzione di riga, oppure `Unset` alla fine dell'input.
++       La lettura a livello di caratteri passa per `Stdio#readChar` e `Stdio#ready`.
+
+% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+
+@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
++   entry .readLine   la riga successiva dell'input standard, senza la sua interruzione di riga, oppure `Unset` alla fine

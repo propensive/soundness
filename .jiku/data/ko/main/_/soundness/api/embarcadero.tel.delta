@@ -131,12 +131,12 @@ jiku 2 language
 +   entry #tasks   데몬이 아는 모든 작업으로, 필터링할 수 있음
 +       `client.tasks()` 또는 `client.tasks(filter)`이며, 작업 서비스의 `List` 호출입니다.
 
-@ 0 1 0 02cf3efbca736efc0620f912b9cc7295
+@ 2 1 0 07686ff4b419fd4b0c4d6031c00c7c72
 +   entry .Error   containerd 호출이 실패할 때 발생하며, 실패한 계층을 사유로 담음
 
-% 1 1 0 0ec92f2e972f14c51e134e81b6c560a8
+% 3 1 0 1a4111263b7a25051b805c8634d5b055
 
-@ 0 13 0 1bd9ec05452584c10869da658cfd516f
+@ 4 13 0 17c5eb53b4111c660c876761cea48c9e
 +         오류 `↯/s.113.2`: _the containerd operation failed because `reason`_. 클라이언트의 유일한
 +         오류입니다. `Containerd(…)`, `Containerd`의 모든 메서드, `Workload`에 대한 모든 연산이 이
 +         오류만을 발생시킵니다. 호출은 저마다 고유한 오류를 가진 여러 계층을 거치며, `.Reason`은 어느

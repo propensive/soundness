@@ -1,0 +1,131 @@
+jiku 2 language
+
+@ 0 38 0 0c933c63cd21b38a1dc5f600555c78d8
++         L'`enum` che un `Dialect` usa per descrivere i tipi dei membri. `Named(name)` è un
++         tipo semplice (`int`, `string`, `Play`); `Union(members)` un'unione di alternative
++         (un valore WIT opzionale è `Union(List(Named("string"), Named("none")))`); e
++         `Applied(constructor, arguments)` un'applicazione generica come `Map<number, string>`
++         di TypeScript, `sequence<T>` di WebIDL, `list<T>`, `option<T>`, `result<ok, err>`
++         e `tuple<…>` di WIT, e `ptr<T>`, `const<T>`, `array<T, n>` e `fn<result, params…>`
++         del dialetto C. Le macro li mappano su tipi: un `Named` sul suo tipo letterale, una
++         `Union` su un'unione di tipi letterali, e un `Applied` su `constructor over arguments`.
++     entry #text   il tipo reso come sorgente: `Map<number, string>`, `string|undefined`
++   entry #expr   l'espressione costruita da questa navigazione
++       L'albero `Foreign.Expression`: un `Reference` per una radice, un `Select` per
++       un membro, un `Apply` per un'applicazione, un `Index` per un elemento. È ciò
++       che un test ispeziona, e ciò che il runtime di un ecosistema rende o esegue.
++   entry #selectDynamic   `foreign.member`: seleziona un campo dichiarato o un metodo senza parametri
++       Una macro transparent inline, raggiunta attraverso `Dynamic`. Il membro viene cercato nel
++       tipo straniero del ricevente; il risultato è un `Foreign` del tipo dichiarato del membro, con
++       `Origin` e `Locus` riportati. Un campo e un metodo senza parametri possono entrambi essere
++       selezionati nudi — una funzione WIT nullaria come `` `get-random-u64` `` si seleziona e poi
++       si chiama con `call`, senza una lista di argomenti vuota — ma un metodo con parametri deve
++       essere applicato: _xenophile: greet is a method of Play and must be called with arguments_.
++       Un nome sconosciuto dà _xenophile: the foreign type Play has no member nonexistent_.
++   entry #applyDynamic   `foreign.method(args…)`: applica un metodo dichiarato ad argomenti di tipo straniero
++       Una macro transparent inline, raggiunta attraverso `Dynamic`. Ogni argomento è un
++       `Foreign from Origin` — una navigazione dallo stesso ecosistema, o un valore Scala
++       convertito da `.converter` — e il suo `Topic` viene controllato rispetto al tipo di
++       parametro dichiarato per sussunzione. L'arietà deve corrispondere (_xenophile: greet
++       expects 1 arguments, not 2_), gli argomenti devono essere scritti direttamente anziché
++       espansi da una sequenza, e il risultato è tipizzato dal risultato dichiarato del metodo.
++       Selezionare un campo come se fosse un metodo dà _xenophile: scene is not a method of Play_.
++   entry #apply   `foreign(index)`: un elemento di un valore straniero di tipo array
++       Un vero `apply`, che ha la precedenza su `Dynamic`, per cui `tags(0)` si risolve qui. Il
++       topic del ricevente deve essere uno dei costruttori di array — `sequence` e `FrozenArray`
++       di WebIDL, `Array` e `ReadonlyArray` di TypeScript, `list` di WIT — applicato a un
++       tipo di elemento, e il risultato è un `Foreign` di quel tipo di elemento. L'indice è
++       un `Int` o un `Ordinal`, per cui `tags(Prim)` è il primo. Qualsiasi altro ricevente
++       dà _xenophile: this foreign type is not an indexable array type_. Un array ha anche
++       una `length`, dove il suo `Dialect#length` dice di che tipo è, e nessun altro membro:
++       selezionarne uno dà _a foreign sequence has a length, and is indexed, but has no member …_.
+
+@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
++   entry #updateDynamic   `foreign.member = value`: assegna a un attributo di un valore straniero
++       A differenza di una navigazione, che viene compiuta quando è chiamata, un'assegnazione
++       viene compiuta subito. Il membro dev'essere un attributo che le definizioni non rendono
++       di sola lettura, e il valore è verificato rispetto al suo tipo, come lo è un argomento.
++   entry #narrow   `foreign.narrow["HTMLElement"]`: il valore come un tipo più particolare che può avere
++       Il tipo dev'essere una delle alternative del tipo del ricevente, o uno che
++       eredita da una di esse. Nulla verifica che il valore sia di quel tipo quando
++       il programma gira. Un valore che può essere assente può esserlo ancora.
++   entry #present   se un valore che può essere assente è presente, come booleano straniero
++   entry #absent   se un valore che può essere assente è assente, come booleano straniero
++   entry #or   un valore che può essere assente, o un altro al suo posto
++       Un valore il cui tipo le definizioni rendono nullable ha il topic `Optional[…]` del tipo che
++       ha quando è presente, e nessun membro di quel tipo finché `or`, `let` o `lay` non dice che
++       cosa si fa quando è assente. Un ricevente che non è mai assente è un errore di compilazione.
++       Lo è anche una promise attesa nell'argomento, _a promise which is waited for in what `or`
++       gives in place of an absent value is waited for whether or not the value is absent_: si
++       dia la promise stessa, oppure si legga il valore con `call` e si scelga in un condizionale.
++   entry #let   ciò che una funzione ricava da un valore che può essere assente, dove è presente
++       Il parametro della funzione si scrive con il suo tipo, il tipo straniero
++       del valore quando è presente. Il risultato può essere a sua volta assente.
++   entry #lay   ciò che una funzione ricava da un valore che può essere assente, o un altro valore dove è assente
++       Una promise non può essere attesa nel primo argomento,
++       come non può esserlo nell'argomento di `#or`.
++   entry #await   ciò con cui una promise straniera si risolve, conservato come valore straniero
++       Si può scrivere solo dove la piattaforma può attendere, che in
++       JavaScript è un blocco `promise`, e non una funzione al suo interno.
++   entry #map   una promise di ciò che una funzione ricava dal valore con cui una promise si risolve
++       Il `then` di JavaScript: dove la funzione produce a sua volta una
++       promise, il risultato è una promise di ciò con cui quella si risolve.
++   entry #recover   una promise del valore con cui una promise si risolve, o di ciò che una funzione ricava dal suo fallimento
+
+@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
++       Dove la funzione produce a sua volta una promise, il risultato
++       è una promise di ciò con cui quella si risolve, come per `#map`.
+
+@ 0 10 0 17a2519060d5a27a02e32c1f01de643d
++   entry #parse   le definizioni in un sorgente, come mappa dal nome del tipo ai prototipi dei membri
++   entry #length   il tipo straniero con cui si legge la `length` di un array, o `Unset` se i suoi array non ne hanno una da leggere
++       `"u32"` in WebIDL e `"number"` in TypeScript; `Unset` se un dialetto non lo ridefinisce.
++   entry #resolves   se questo dialetto risponde a `resolve` per tipo, invece di analizzare un file
++       `false` per impostazione predefinita. Un dialetto le cui definizioni stanno in artefatti compilati
++       sul classpath — `Kotlin.Dialect`, che legge `@Metadata` dai classfile — restituisce `true`, non
++       richiede alcun `Interface` (non c'è un `Locus`), e non registra `Locus` sui tipi che produce.
++   entry #resolve   i membri di un tipo nominato, per un dialetto che si risolve da sé; `Unset` se sconosciuto
++       `Unset` in modo predefinito, e per un dialetto che si risolve da sé se il tipo non è sul classpath
++       di compilazione: _xenophile: the foreign type Play is not defined on the compile classpath_.
+
+@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
++     L'argomento di tipo è ciò che la chiamata produce, e non può essere inferito. Una `call()`
++     scritta senza di esso è l'errore di compilazione _the type of what `call` yields is not known
++     here_: si scriva `call[Text]()`, o `call[Unit]()` per una chiamata fatta solo per il suo effetto.
+
+@ 0 35 0 0ba9f7a397a19ebd0279d40a66aebc89
++   entry .apply   avvolge un valore portatore come `Js`
++   entry .as   il valore avvolto al suo tipo portatore: `js.as[String]`
++       Estensione su `Js`; cast non verificato: il portatore deve essere quello che il codec nomina.
++   entry .s8Encodable   `S8` attraversa come `Byte`
++   entry .s8Decodable   un `S8` letto da un `Byte`
++   entry .s16Encodable   `S16` attraversa come `Short`
++   entry .s16Decodable   un `S16` letto da uno `Short`
++   entry .s32Encodable   `S32` attraversa come `Int`
++   entry .s32Decodable   un `S32` letto da un `Int`
++   entry .u8Encodable   `U8` attraversa come `Byte`, tramite i suoi bit
++   entry .u8Decodable   un `U8` letto dai bit di un `Byte`
++   entry .u16Encodable   `U16` attraversa come `Short`, tramite i suoi bit
++   entry .u16Decodable   un `U16` letto dai bit di uno `Short`
++   entry .u32Encodable   `U32` attraversa come `Int`, tramite i suoi bit
++   entry .u32Decodable   un `U32` letto dai bit di un `Int`
++   entry .intEncodable   `Int` attraversa come se stesso
++   entry .intDecodable   un `Int` letto come se stesso
++   entry .doubleEncodable   `Double` attraversa come se stesso
++   entry .doubleDecodable   un `Double` letto come se stesso
++   entry .boolEncodable   `Boolean` attraversa come se stesso
++   entry .boolDecodable   un `Boolean` letto come se stesso
++   entry .textEncodable   `Text` attraversa come `String`
++   entry .textDecodable   un `Text` letto da una `String`
++   entry .unitDecodable   un `Unit` letto da qualsiasi cosa: il risultato di una chiamata fatta per il suo effetto
++   entry .foreignEncodable   un `Foreign` attraversa come il valore JavaScript che contiene
++   entry .foreignDecodable   un `Foreign` letto come il valore JavaScript stesso
++   entry .optionalEncodable   un `Optional` attraversa come il suo valore, o come `null` dove è `Unset`
++   entry .optionalDecodable   un `Optional` letto da un valore che può essere `null` o `undefined`
++   entry .listDecodable   una `List` letta da un array JavaScript, elemento per elemento
++       Per ogni tipo di elemento che sia a sua volta `Decodable in Js`, così un array straniero
++       può essere l'argomento di tipo di `call`: `window.navigator.languages.call[List[Text]]()`.
++   entry .sequenceDecodable   una `Sequence` letta da un array JavaScript, elemento per elemento
++   entry .urlEncodable   un indirizzo attraversa come il suo testo
++   entry .urlDecodable   un indirizzo letto dal testo di un valore JavaScript, come uno `URL`
++   entry #value   il valore portatore avvolto, non tipizzato

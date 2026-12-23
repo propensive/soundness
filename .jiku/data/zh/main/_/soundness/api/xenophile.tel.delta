@@ -72,7 +72,7 @@ jiku 2 language
 +       结果是那个 promise 兑现后的值的 promise。
 +   entry #recover   一个 promise，给出另一个 promise 兑现后的值，或函数对其失败处理的结果
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
+@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
 +       函数本身产生 promise 时，结果是那个 promise 兑现后的值的 promise，
 +       与 `#map` 相同。
 
@@ -88,7 +88,7 @@ jiku 2 language
 +       默认为 `Unset`；对于自行解析的方言，当类型不在编译类路径上时也为 `Unset`：
 +       _xenophile: the foreign type Play is not defined on the compile classpath_。
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
+@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
 +     类型参数是调用产生的结果的类型，它无法推断。不带类型参数的 `call()`
 +     是编译错误 _the type of what `call` yields is not known here_：
 +     应写 `call[Text]()`，对于只为其效果而执行的调用则写 `call[Unit]()`。

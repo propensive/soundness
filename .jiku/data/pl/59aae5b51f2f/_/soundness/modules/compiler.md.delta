@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 1 0 1c3dbf6dbe38cf51118524ee6f72a407
++ ### Classloader kompilatora
+
+@ 0 5 0 036bc3dde86541821411da85b8d188cd
++ Kompilator znajduje makra, które rozwija, i wtyczki, które otrzymuje, przez classloader, którego
++ rodzicem jest jego własny. Klasa, która jest zarówno w classloaderze kompilatora, jak i na
++ kompilowanej ścieżce klas, jest więc brana z tego pierwszego. Narzędzie zbudowane z bibliotek,
++ które kompiluje, uruchamiałoby własną kopię makra, a nie tę, którą skompilowało przed chwilą.
+
+@ 0 4 0 1c2810f6edebcaef13020b9d04114f8b
++ Dlatego `Scalac` uruchamia kompilator we własnym classloaderze, który zawiera kompilator
++ i bibliotekę Scali i nic poza tym z narzędzia. Nie trzeba niczego w tym celu importować. Opcje,
++ komunikaty z ich znacznikami semantycznymi, postęp i rozgrzane sesje są takie same, niezależnie
++ od tego, gdzie działa kompilator.
+
+@ 0 2 0 183978a0f57ff88e125c10be01f2814c
++ Wybór to kontekstowy `Scalac.Loading`. Narzędzie, które ma jary kompilatora, może raz dać
++ kompilatorowi classloader z nich utworzony i go zachować:
+
+% 2 1 0 0542a7bbad932c8d16a3afebd86580f9
+
+% 0 1 0 1ff1c0128ca8c35b188b1a39d8b72339
+
+% 0 1 0 1876f3a1e066aea31e8105a1505ba8e2
+
+% 1 1 0 15df16b7f55a744e0220efffbb8ffe20
+
+% 0 1 0 04d202b636466f7d1e7ed50cd962ff33
+
+% 0 1 0 0d8fa40d834d32fe081866c946dc03fe
+
+% 1 1 0 0049ee4dd4cb2dde1ac472525d8f780d
+
+@ 0 3 0 124b347afba5ddae143b9c260a06ccc3
++ `Scalac.Loading.Shared` to kompilator we własnym classloaderze narzędzia, dla narzędzia, które
++ pracuje na własnych wartościach kompilatora, tak jak robi to [podświetlanie ze sprawdzaniem
++ typów](syntax-highlighting.md) z frontendem sesji.

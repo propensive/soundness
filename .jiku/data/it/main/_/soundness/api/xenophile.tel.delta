@@ -72,7 +72,7 @@ jiku 2 language
 +       promise, il risultato è una promise di ciò con cui quella si risolve.
 +   entry #recover   una promise del valore con cui una promise si risolve, o di ciò che una funzione ricava dal suo fallimento
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
+@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
 +       Dove la funzione produce a sua volta una promise, il risultato
 +       è una promise di ciò con cui quella si risolve, come per `#map`.
 
@@ -88,7 +88,7 @@ jiku 2 language
 +       `Unset` in modo predefinito, e per un dialetto che si risolve da sé se il tipo non è sul classpath
 +       di compilazione: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
+@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
 +     L'argomento di tipo è ciò che la chiamata produce, e non può essere inferito. Una `call()`
 +     scritta senza di esso è l'errore di compilazione _the type of what `call` yields is not known
 +     here_: si scriva `call[Text]()`, o `call[Unit]()` per una chiamata fatta solo per il suo effetto.

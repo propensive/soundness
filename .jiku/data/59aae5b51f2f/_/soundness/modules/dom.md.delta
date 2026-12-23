@@ -1,0 +1,104 @@
+jiku 2 release
+
+@ 3 0 0 177c5c64c73c59fd140d5b28324b23ff
++ An array, which WebIDL calls a `sequence` or a `FrozenArray`, has a `length`, and is indexed
++ by an `Int` or by an [ordinal](numbers.md#ordinals):
++
++ ```scala fuel
++ typecheck
++ ##
++ val tongues = window.navigator.languages
++ val count = tongues.length
++ val mother = tongues(Prim)
++ ```
++
++ An array has no other members, and selecting one is a compile error. In a program which is
++ compiled to JavaScript, a whole array is read as a `List`, or as a `Sequence`, of whatever
++ its elements are read as: `tongues.call[List[Text]]()`.
++
++ An operation which WebIDL declares as a getter, a setter or a deleter, and gives a name, is
++ called by that name. `Storage` declares `getItem`, `setItem` and `removeItem` so:
++
++ ```scala fuel
++ typecheck
++ ##
++ val prompted = window.localStorage.getItem(t"cue")
++ ```
++
+
+@ 0 1 0 1d6d456e2c1d036f132779e914c4fbf7
++ that one's value, not a promise of a promise, and the same is so of `recover`, and of a
++ `promise` block whose last value is a promise:
+
+@ 2 0 0 1cb1816df13a194f14ffa03630b31ad3
++ Every `await()` in a block is waited for, in the order they are written, whatever is done
++ with its value. A promise which should be waited for only if a value is absent cannot
++ therefore be awaited in the argument of that value's `or`, or in the first argument of its
++ `lay`, and to do so is a compile error:
++
++ ```scala fuel
++ parse
++ ##
++ val hasty: Javascript = Javascript.worker:
++   '{
++     worker.addEventListener
++       ( t"fetch",
++         (event: Foreign of "FetchEvent" from Browser) =>
++           event.respondWith:
++             promise:
++               val kept = worker.caches.`match`(event.request).await()
++               kept.or(worker.fetch(event.request).await()) )
++   }
++ ```
++
++ The compiler says that such a promise *is waited for whether or not the value is absent*.
++ The promise itself is given instead. The block then settles as what that promise settles as,
++ and the promise is made only if it is needed.
++
+
+@ 0 1 0 138e1bb130676db5158fd66accea7703
++               kept.or(worker.fetch(event.request)) )
+
+@ 0 1 0 1a5ff8d42c611a69037e36b66ef32096
++ the two is an `or`. What it gives in place of an absent response is the promise which
++ `fetch` makes, and not that promise awaited, so the network is not asked when the cache has
++ an answer.
+
+@ 0 3 0 1ae739931f12ddb2036f6a96f0f2ec74
++ `offline` pages in a cache named for the application and its version. Each is stored on its
++ own, so one which cannot be fetched is reported on the worker's console, and the rest are
++ kept. A new version starts with a new cache, and deletes the caches of the versions before
++ it when its worker takes over.
+
+@ 2 0 0 1cf619aa4664a41110fe0d9045ff0b8c
++ Afterwards, the worker answers each `GET` request for the application's own origin by a
++ *strategy*, and leaves every other request to the browser:
++
++ ```tabular
++ column  Strategy
++ column  Answers
++ column  Suits
++ row  `Pwa.Strategy.CacheFirst`  from the cache, or from the network if the cache has no answer  what does not change while its address does not
++ row  `Pwa.Strategy.NetworkFirst`  from the network, or from the cache if the network cannot be reached  a page, which is as new as it can be, and still there offline
++ row  `Pwa.Strategy.Refreshing`  from the cache at once, while the network's answer is fetched for the next time  what may be a little out of date
++ row  `Pwa.Strategy.NetworkOnly`  nothing: the request is left to the browser  what must never be kept
++ ```
++
++ A successful answer from the network is kept in the cache, by every strategy but the last.
++ A page which is navigated to is answered by `pages`, which is `NetworkFirst` unless it is
++ given, and anything else by `assets`, which is `CacheFirst`. `strategies` names the paths
++ which differ: a strategy applies to its path and to everything beneath it, and the longest
++ path which matches is the one which decides:
++
++ ```scala fuel
++ typecheck
++ ##
++ val stage: Pwa =
++   Pwa
++     ( name       = t"The Globe",
++       offline    = List(%.on[Www]),
++       version    = v"3.2.0",
++       assets     = Pwa.Strategy.Refreshing,
++       strategies = List((% / "prompts").on[Www] -> Pwa.Strategy.NetworkOnly) )
++ ```
++

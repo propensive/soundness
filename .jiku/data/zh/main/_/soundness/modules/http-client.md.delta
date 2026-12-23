@@ -2,7 +2,7 @@ jiku 2 language
 
 % 0 3 0 07703b3febad64fa0797cb8f4e77562d
 
-@ 0 5 0 0ede738cfa429f1903301a45b7e70549
+@ 2 5 0 0b0e1fa56f599e9a086be95c612f1c69
 + `fetch` 接受一个 URL，以及在不是 `GET` 时的方法；`submit` 还接受一个正文，
 + 除非给出其他方法，否则以 `POST` 发送它。
 + 两者都以 `headers = List(…)` 的形式接受头部。

@@ -1,0 +1,19 @@
+jiku 2 language
+
+% 0 2 0 19b0062fb94d48071391f41d965a0cf7
+
+@ 0 12 0 00f5cc5620a56594145b7111f8226068
++     entry #fetch   セッションの接続の上でリクエストを送り、そのレスポンスを返す
++         `Tactic[Connect.Error]` が必要である。
++         結果はセッションと、本文を捕捉しうるリクエストを保持する。
++         `fetch(endpoint, method, headers)` は、URL のような任意の `Fetchable` な
++         エンドポイントのための短縮形である。`endpoint.fetch()` が作るのと同じリクエスト、
++         つまりヘッダーが与えられなければヘッダーのない `GET` を作り、このセッションの上で送る。
++         エンドポイントがリクエストに与えるのはホストとターゲットだけであり、
++         エンドポイントがどのオリジンを指していても、接続はセッションのものである。
++     entry #submit   セッションの接続の上でエンドポイントにペイロードを送る
++         `submit(endpoint, payload, method, headers)` は `endpoint.submit()(payload)` が作るのと
++         同じリクエストを作る。別のメソッドが与えられなければ `POST` であり、その本文と
++         `Content-Type` はペイロードの `Postable` から得られる。
++         `Tactic[Connect.Error]` が必要である。
++   entry .Connection   サーバーのハンドラから見た、一つの生きたリクエストとレスポンスのやり取り

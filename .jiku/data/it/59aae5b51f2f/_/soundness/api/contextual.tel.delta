@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
++   refer contextual.Insertable
++   entry .insertable   una `Substitution` per qualsiasi tipo `Insertable`, etichettata `"x"`, nell'ambito implicito
++       Per un `value` che è `Insertable`, dà `Substitution[value.Operand, value, "x"]`, che
++       incorpora attraverso `Insertable#embed`, così che un interpolatore che chiede sostituzioni
++       ne trovi una per ogni tipo inseribile senza un'istanza propria.
++   entry #embed   converte un valore sostituito nel tipo di input dell'interpolatore
+
+@ 0 1 0 1660a165dea865fb196847847ee5afa9
++ entry .Insertable   una typeclass che incorpora un valore come `Operand` di un interpolatore il cui bersaglio è `Form`
+
+@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
++       `T is Insertable by Operand in Form` dice che un `T` può essere sostituito in un
++       interpolatore che ha come bersaglio `Form`, entrando come `Operand`. È la forma in stile
++       typeclass di `Insertion`: un'istanza nell'oggetto compagno del tipo sostituito, e
++       `Insertion.insertable` ne deriva la `Substitution` corrispondente.
+
+% 0 1 0 140cadb1d13167c20ab628acbd5564a3
+
+% 0 1 0 0ef879188d46b86b0a987fea701018dc
+
+@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
++   entry #embed   converte un valore nel tipo operando dell'interpolatore
++   entry #contramap   un'incorporazione per un altro tipo, attraverso una funzione verso questo
++       `insertable.contramap[Int](count => Tag(count.show))` è un `Int is Insertable by Text in Slug`,
++       che incorpora un `Int` creando prima un `Tag` a partire da esso. Il risultato cattura sia
++       questa istanza sia la funzione.

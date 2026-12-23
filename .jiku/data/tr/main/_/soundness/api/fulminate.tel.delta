@@ -20,7 +20,7 @@ jiku 2 language
 +     yerini konumun işaretlediği bir değişmez için, kodunu başka bir iletinin önünde bildirir. Kod
 +     bir kez yazılır, ileti renkliyse renkli olarak; kodu olmayan bir hata için ise hiç yazılmaz.
 
-@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
+@ 2 2 0 0137b6883278c1241f3c1df505f16590
 +     `contingency`'den gelen `Tactic.Halt`, bildirilen bir `Error`'u onun `halt`'ına dönüştürür;
 +     böylece çalışma zamanında hata bildiren bir ayrıştırıcı, aynı hatayı derleme zamanında
 +     bildirir.

@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 8 0 104738928de6f07a1696a972819ae856
++     detail
++         Un véritable `apply`, prioritaire sur `Dynamic`, si bien que `tags(0)` est résolu ici. Le
++         topic du receveur doit être l'un des constructeurs de tableau — `sequence` et `FrozenArray`
++         en WebIDL, `Array` et `ReadonlyArray` en TypeScript, `list` en WIT — appliqué à un seul
++         type d'élément, et le résultat est un `Foreign` de ce type d'élément. L'indice est un `Int`
++         ou un `Ordinal` ; `tags(Prim)` est donc le premier. Tout autre receveur donne _xenophile:
++         this foreign type is not an indexable array type_. Un tableau a aussi une `length`, là où
++         sa `Dialect#length` dit de quel type elle est, et aucun autre membre : en sélectionner un
++         donne _a foreign sequence has a length, and is indexed, but has no member …_.
+
+@ 0 30 0 1737e9e838d8d14a13f71ff868bc254d
++   entry #updateDynamic   `foreign.member = value` : affecte une valeur à un attribut d'une valeur étrangère
++       Contrairement à une navigation, qui est effectuée lorsqu'elle est appelée, une affectation
++       est effectuée aussitôt. Le membre doit être un attribut que les définitions ne mettent pas
++       en lecture seule, et la valeur est vérifiée par rapport à son type, comme l'est un argument.
++   entry #narrow   `foreign.narrow["HTMLElement"]` : la valeur comme un type plus particulier qu'elle peut avoir
++       Le type doit être l'une des alternatives du type du receveur, ou un type qui
++       hérite de l'une d'elles. Rien ne vérifie que la valeur est de ce type lorsque
++       le programme s'exécute. Une valeur qui peut être absente peut l'être encore.
++   entry #present   si une valeur qui peut être absente est présente, comme booléen étranger
++   entry #absent   si une valeur qui peut être absente est absente, comme booléen étranger
++   entry #or   une valeur qui peut être absente, ou une autre à sa place
++       Une valeur dont les définitions rendent le type nullable a pour topic l'`Optional[…]` du type
++       qu'elle a lorsqu'elle est présente, et aucun membre de ce type tant que `or`, `let` ou `lay` n'a
++       pas dit ce qui est fait lorsqu'elle est absente. Un receveur qui n'est jamais absent est une erreur
++       de compilation. De même pour une promesse attendue dans l'argument, _a promise which is waited for
++       in what `or` gives in place of an absent value is waited for whether or not the value is absent_ :
++       donnez la promesse elle-même, ou lisez la valeur avec `call` et choisissez dans une conditionnelle.
++   entry #let   ce qu'une fonction fait d'une valeur qui peut être absente, là où elle est présente
++       Le paramètre de la fonction s'écrit avec son type, le type étranger de la
++       valeur lorsqu'elle est présente. Le résultat peut lui-même être absent.
++   entry #lay   ce qu'une fonction fait d'une valeur qui peut être absente, ou une autre valeur là où elle est absente
++       Une promesse ne peut pas être attendue dans le premier
++       argument, pas plus que dans l'argument de `#or`.
++   entry #await   ce sur quoi une promesse étrangère se résout, retenu comme valeur étrangère
++       Il ne peut s'écrire que là où la plateforme peut attendre, ce qui, en JavaScript,
++       est un bloc `promise`, et non une fonction à l'intérieur d'un tel bloc.
++   entry #map   une promesse de ce qu'une fonction fait de la valeur sur laquelle une promesse se résout
++       Le `then` de JavaScript : là où la fonction produit elle-même une
++       promesse, le résultat est une promesse de ce sur quoi celle-ci se résout.
++   entry #recover   une promesse de la valeur sur laquelle une promesse se résout, ou de ce qu'une fonction fait de son échec
+
+@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
++       Là où la fonction produit elle-même une promesse, le résultat est
++       une promesse de ce sur quoi celle-ci se résout, comme pour `#map`.
+
+@ 0 2 0 0f323449389c94e60e22ba3af018d656
++   entry #length   le type étranger sous lequel est lue la `length` d'un tableau, ou `Unset` si ses tableaux n'en ont aucune à lire
++       `"u32"` en WebIDL et `"number"` en TypeScript ; `Unset` à moins qu'un dialecte ne le redéfinisse.
+
+@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
++       L'argument de type est ce que produit l'appel, et il ne peut pas être inféré. Un `call()`
++       écrit sans lui donne l'erreur de compilation _the type of what `call` yields is not known
++       here_ : écrivez `call[Text]()`, ou `call[Unit]()` pour un appel effectué pour son seul effet.
+
+@ 0 11 0 0dc787af1ece4a681e205e85f274458a
++   entry .unitDecodable   un `Unit` lu depuis n'importe quoi : le résultat d'un appel effectué pour son effet
++   entry .foreignEncodable   un `Foreign` franchit la frontière sous forme de la valeur JavaScript qu'il retient
++   entry .foreignDecodable   un `Foreign` lu comme la valeur JavaScript elle-même
++   entry .optionalEncodable   un `Optional` franchit la frontière sous forme de sa valeur, ou de `null` là où il est `Unset`
++   entry .optionalDecodable   un `Optional` lu depuis une valeur qui peut être `null` ou `undefined`
++   entry .listDecodable   une `List` lue depuis un tableau JavaScript, élément par élément
++       Pour tout type d'élément qui est lui-même `Decodable in Js` ; un tableau étranger peut
++       donc être l'argument de type de `call` : `window.navigator.languages.call[List[Text]]()`.
++   entry .sequenceDecodable   une `Sequence` lue depuis un tableau JavaScript, élément par élément
++   entry .urlEncodable   une adresse franchit la frontière sous forme de son texte
++   entry .urlDecodable   une adresse lue depuis le texte d'une valeur JavaScript, comme une `URL`

@@ -1,13 +1,5 @@
 jiku 2 release
 
-% 0 1 0 00c9d88279d07dcc00287db759e30db9
-
-% 0 1 0 112e0f055533d28b1de9f74f8eaebbee
-
-% 0 1 0 189a6280c25de22905a9bdbc6132bc60
-
-% 0 1 0 15719402f75ceb6b1d4d27f845f0292f
-
 @ 1 0 0 1a8399acc03eadac0c218f9d07bce8ce
 +   entry #readLine   reads one line from the shared reader, without its line break, or `Unset` at end of input
 +       Reads no further than the line break, so what follows is still there for the next read,
@@ -15,13 +7,14 @@ jiku 2 release
 +       line, and a last line with no line break is still a line. Input which is closed during
 +       the read has ended.
 
-@ 0 3 0 06a805c750a2da1d17b881c7be29d871
-+       (or `-1` at end of input), and `In.close()` closes it. `In.readLine()` is the next line,
-+       without its line break, or `Unset` at the end of input. Character-level reading goes
-+       through `Stdio#readChar` and `Stdio#ready`.
+@ 0 5 0 0f26127593cdd1760973a5fdcbe31d07
 
 @ 1 0 0 1df71477105dd183011ccba58ef7909b
 +       val name: Optional[Text] = In.readLine()
 
+@ 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+
 @ 1 0 0 03a2035201541219125517923e55d02b
 +   entry .readLine   the next line of standard input, without its line break, or `Unset` at the end
+
+@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713

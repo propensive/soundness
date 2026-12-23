@@ -154,7 +154,7 @@ jiku 2 language
 +       melalui API platform. Satu rilisnya, 2026f pada saat penulisan ini, termasuk
 +       di antara sumber daya pustaka: `Tzdb.Database.bundled`.
 
-@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
+@ 2 3 0 0b2cc3b399038aaf0cd31b63bce3bc9b
 +       `Tzdb.Zone` adalah spesifikasi satu zona, sebagai nilai-nilai biasa: sejumlah `Era` dengan
 +       offset standar dan format singkatan, masing-masing mengikuti daftar `Rule`. Ia dapat
 +       ditemukan dalam sebuah `Database`, atau ditulis dalam kode tanpa berkas sama sekali:

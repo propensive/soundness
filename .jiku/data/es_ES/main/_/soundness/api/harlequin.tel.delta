@@ -68,7 +68,7 @@ jiku 2 language
 +           sintáctico, así que está presente a profundidad tokenizada, y es `Unset` en un token
 +           que no es ni un término ni un tipo.
 
-@ 0 6 0 1d8b478f3007634616103035cdea951b
+@ 2 6 0 061b458507ba5f9b1e08722c9beb2272
 +       Sus `#features` son las características del lenguaje bajo las que está escrito el código
 +       fuente, que deciden qué lee el analizador como modificador: `consume` y `update` son
 +       modificadores solo con la comprobación de capturas, `erased` con `erasedDefinitions` y
@@ -77,7 +77,7 @@ jiku 2 language
 +       ella. Cuando hay una `#compilation`, las características se leen en su lugar de las
 +       opciones `-language:` que hay entre sus argumentos.
 
-@ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
+@ 1 8 0 017a3e2ea7111e9d19a978d5a161fe7b
 +   entry .features   las características del lenguaje bajo las que se considera escrito el código fuente de forma predeterminada
 +       `experimental.captureChecking`, `experimental.erasedDefinitions` y
 +       `experimental.modularity`, tal como las nombra `-language:`: el valor de

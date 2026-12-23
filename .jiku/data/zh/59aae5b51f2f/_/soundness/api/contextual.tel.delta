@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
++   refer contextual.Insertable
++   entry .insertable   任何 `Insertable` 类型的 `Substitution`，标注为 `"x"`，位于隐式作用域中
++       对于 `Insertable` 的 `value`，它给出 `Substitution[value.Operand, value, "x"]`，通过 `Insertable#embed` 嵌入，因此请求替换的插值器无需自己的实例就能为每个可插入类型找到一个。
++   entry #embed   把替换的值转换为插值器的输入类型
+
+@ 0 1 0 1660a165dea865fb196847847ee5afa9
++ entry .Insertable   把值嵌入为目标为 `Form` 的插值器的 `Operand` 的类型类
+
+@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
++       `T is Insertable by Operand in Form` 表示 `T` 可以被替换到以 `Form` 为目标的插值器中，并以 `Operand` 的形式进入。
++       它是 `Insertion` 的类型类风格形式：在被替换类型的伴生对象中放一个实例，`Insertion.insertable` 就会从中派生出相应的 `Substitution`。
+
+% 0 1 0 140cadb1d13167c20ab628acbd5564a3
+
+% 0 1 0 0ef879188d46b86b0a987fea701018dc
+
+@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
++   entry #embed   把值转换为插值器的操作数类型
++   entry #contramap   通过一个到本类型的函数，为另一类型提供的嵌入
++       `insertable.contramap[Int](count => Tag(count.show))` 是一个 `Int is Insertable by Text in Slug`，它先把 `Int` 变成 `Tag` 再嵌入。
++       结果同时捕获本实例和该函数。

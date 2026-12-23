@@ -4,15 +4,10 @@ jiku 2 release
 +       import languages.{de, en, es, fr, pl}
 +
 
+@ 2 2 0 11399decf154710c06ddf7b6b972344e
+
 @ 2 0 0 1864d0987169e32414647b5285df8fc3
 +       import languages.{de, en, es, fr, pl}
 +
 
-@ 0 1 0 1864770d348f4bf017084480eaa392a0
-+           safely(code.as[Locale[en & pl & fr & de & es]]).or(Locale(en))
-
-@ 0 1 0 0ab67271de6df82e0ab22d75f70c19a4
-+ The last code is not one of the five, which is an error, and the program reads it as English.
-
-@ 0 1 0 1c76379f4f03033408cd9880005e6f13
-+ describes the error.
+@ 2 2 0 13771db938cda4e00ad363977d5ec526

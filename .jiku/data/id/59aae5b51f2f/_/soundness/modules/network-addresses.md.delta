@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 08b44d8ab32c3958100ba4721a7f7569
++ Panjang prefiks yang ditulis sebagai literal diperiksa pada waktu kompilasi, sehingga
++ `ip"10.0.16.0".subnet(33)` tidak dapat dikompilasi. Panjang prefiks yang baru diketahui saat program
++ berjalan diperiksa pada saat itu, dan `subnet` memerlukan `Tactic` untuk `IpAddress.Error` yang
++ mungkin dimunculkannya.

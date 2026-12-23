@@ -1,0 +1,145 @@
+jiku 2 language
+
+@ 0 2 0 028b983566d6d3f512c01db4b7e1bef8
++ WebIDL'in `sequence` ya da `FrozenArray` dediği bir dizinin bir `length`'i vardır ve bir `Int`
++ ya da bir [sıra sayısıyla](numbers.md#ordinals) indekslenir:
+
+% 2 1 0 18a1188dee7f86f41379390b2f6ebe68
+
+% 3 1 0 17a220e777728e751d2e7b3e54916941
+
+% 4 1 0 1c4f24cd218d9f691cadee9669b38ede
+
+% 0 1 0 1ae17f044c3211eb0baee34ea65c0dca
+
+% 0 1 0 19a17461f4f9f1d608249b181b4f93c5
+
+% 0 1 0 0088f3fae088e10908722684255183a0
+
+% 1 1 0 0440b3ab67aa509a0b4dec8462abaa1c
+
+@ 0 3 0 178013ba010eb3610757c27f4760310d
++ Bir dizinin başka üyesi yoktur ve birini seçmek bir derleme hatasıdır. JavaScript'e derlenen
++ bir programda bütün bir dizi, öğeleri ne olarak okunuyorsa onun bir `List`'i ya da bir
++ `Sequence`'ı olarak okunur: `tongues.call[List[Text]]()`.
+
+@ 0 2 0 0c6c80264dfa24ba0ebffd24682f2412
++ WebIDL'in getter, setter ya da deleter olarak bildirdiği ve bir ad verdiği bir işlem o adla
++ çağrılır. `Storage`; `getItem`, `setItem` ve `removeItem`'ı böyle bildirir:
+
+% 2 1 0 1cb882a673c207c30072af76eaf68e0b
+
+% 3 1 0 1b56efc8df1f9e5a0e2d8acdaedf2453
+
+% 4 1 0 16655c72c5c3874904e74c454aa7aa02
+
+% 0 1 0 00d6a92fa0f1c77415c300943a6284fc
+
+% 1 1 0 07ca24a9ef6a285d0b3fea16d5c1188e
+
+@ 0 3 0 14df04cd2f9a24560cf9e3673b8d593e
++ `map`, JavaScript'in `then`'idir. Kendisi bir promise veren bir fonksiyon, bir promise'in
++ promise'ini değil, o promise'in değerinin bir promise'ini verir; aynısı `recover` ve son
++ değeri bir promise olan bir `promise` bloğu için de geçerlidir:
+
+@ 0 4 0 186d2c5c489b517a055cacd1e206a599
++ Bir bloktaki her `await()`, değeriyle ne yapılırsa yapılsın, yazıldıkları sırayla beklenir.
++ Bu yüzden yalnızca bir değer yoksa beklenmesi gereken bir promise, o değerin `or`'unun
++ argümanında ya da `lay`'inin ilk argümanında beklenemez; bunu yapmak bir derleme
++ hatasıdır:
+
+% 2 1 0 1a1d36165656c9a508ded241c2576892
+
+% 3 1 0 10e5a958384b945e02c03fdb4136e57a
+
+% 4 1 0 0bab5f3dce4fb0ab19a812e5a208c830
+
+% 0 1 0 155725aa4a564e4d054e6fd9884a4f33
+
+% 1 1 0 1ab5d68951958c950527cc0c029dac12
+
+% 2 1 0 0c0e755247f8a3821aaf45ecd85c1683
+
+% 3 1 0 1381f76ce85a5f22044c3daed5d3b2cf
+
+% 4 1 0 1a19c515950a3b2b1077dee62cbf5fba
+
+% 5 1 0 08632eb3a73387940ebe994416108994
+
+% 6 1 0 0b1e7c16c1c4454c040e3cf13acb0b84
+
+% 7 1 0 08432ec708cdb8ed05c1be12fdfce948
+
+% 0 1 0 138e1bb130676db5158fd66accea7703
+
+% 1 1 0 03ac09b688109cc3083180e44844029b
+
+% 2 1 0 0853fa5d348392fc055e065f288b5487
+
+@ 0 3 0 0d4cab8200b057de0ecb406a24436f08
++ Derleyici böyle bir promise'in *değer yok olsa da olmasa da beklendiğini* söyler.
++ Bunun yerine promise'in kendisi verilir. Blok o zaman bu promise'in sonuçlandığı değerle
++ sonuçlanır ve promise yalnızca gerektiğinde oluşturulur.
+
+% 0 1 0 1c9e00207df50b1f1a391024469bd4b3
+
+@ 0 5 0 0097f120b99f54d80454617d568a7ebd
++ Çalışan her isteği önbelleğinden yanıtlar ve ağdan yalnızca önbellekte
++ olmayanı ister. `match` bulunmayabilen bir `Response` verir, bu yüzden ikisi arasındaki
++ seçim bir `or`'dur. Bulunmayan bir yanıtın yerine verdiği şey, `fetch`'in oluşturduğu
++ promise'tir, o promise'in beklenmiş hâli değil; bu yüzden önbellekte bir yanıt varken ağa
++ başvurulmaz.
+
+@ 0 6 0 06285f744457079d1d00f0166a22fbde
++ Çalışan kökten sunulur, çünkü bir çalışan yalnızca yüklendiği yolun altındaki
++ sayfaları yönetir. Kurulduğunda manifesti, simgeleri ve
++ `offline` sayfalarını, uygulamanın ve sürümünün adını taşıyan bir önbellekte saklar. Her biri
++ ayrı ayrı saklanır; bu yüzden getirilemeyen biri çalışanın konsolunda bildirilir, geri kalanlar
++ saklanır. Yeni bir sürüm yeni bir önbellekle başlar ve çalışanı denetimi devraldığında
++ kendinden önceki sürümlerin önbelleklerini siler.
+
+@ 0 2 0 0f305584d27e4fd7066d8706c578e423
++ Sonrasında çalışan, uygulamanın kendi kökenine yapılan her `GET` isteğini bir
++ *stratejiyle* yanıtlar ve diğer her isteği tarayıcıya bırakır:
+
+% 2 1 0 0fdd27d84d5efc3706e05865daf0867b
+
+@ 0 7 0 16f6f892bb42c2e60bbc333177f03260
++ column  Strateji
++ column  Yanıt
++ column  Uygun olduğu şey
++ row  `Pwa.Strategy.CacheFirst`  önbellekten ya da önbellekte yanıt yoksa ağdan  adresi değişmedikçe değişmeyen şeyler
++ row  `Pwa.Strategy.NetworkFirst`  ağdan ya da ağa ulaşılamıyorsa önbellekten  olabildiğince yeni olan ve çevrimdışıyken de yerinde duran bir sayfa
++ row  `Pwa.Strategy.Refreshing`  hemen önbellekten; bu sırada ağın yanıtı bir sonraki sefer için getirilir  biraz eskimiş olabilecek şeyler
++ row  `Pwa.Strategy.NetworkOnly`  hiçbir şey: istek tarayıcıya bırakılır  hiçbir zaman saklanmaması gereken şeyler
+
+% 1 1 0 07c6ea65812ef2060e32dad858c504ad
+
+@ 0 5 0 1eaeb7c3cda8e8a80118b24e4f033b33
++ Ağdan gelen başarılı bir yanıt, sonuncusu dışındaki her stratejide önbellekte saklanır.
++ Gidilen bir sayfa `pages` ile yanıtlanır; verilmedikçe bu `NetworkFirst`'tür. Başka her şey
++ ise `CacheFirst` olan `assets` ile yanıtlanır. `strategies` farklı olan yolları adlandırır:
++ bir strateji kendi yoluna ve onun altındaki her şeye uygulanır; eşleşen en uzun yol da
++ belirleyici olandır:
+
+% 2 1 0 057c59225bbbb67708752a88e0637976
+
+% 3 1 0 046559f4334685fb0efed1c167ab1b8f
+
+% 4 1 0 0b6b967b3fae083c00fc5553af5b71b0
+
+% 0 1 0 1e6fdede0562a12c1de1b877b36024e3
+
+% 1 1 0 077fcbb68d98a77b125f94ecaa077dcf
+
+% 0 1 0 1924151beacd84bc080133ce8550ddc2
+
+% 0 1 0 07f01d042291b56c076adb06e531b7a5
+
+% 0 1 0 1117ec588405a2ae07a80b11590f5690
+
+% 0 1 0 1ad2c0ea0887907211c6da17c0f436eb
+
+% 0 1 0 0fecef8d006881eb12cd046d383f0f24
+
+% 1 1 0 08486bbca51ae35711ab6cca92681846

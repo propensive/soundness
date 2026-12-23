@@ -4,7 +4,7 @@ jiku 2 language
 + Semuanya berasal dari paket `soundness`. Bahasa-bahasa diimpor berdasarkan nama, dan impor terakhir
 + memungkinkan contoh-contoh mencetak hasilnya:
 
-% 0 1 0 009d02877e2180e10467193e7cb71082
+% 1 1 0 1390085c3e6236750bce16adc1a51530
 
 @ 0 5 0 19998646a8211fa706cdc0cfeb396fa8
 + Setiap bahasa adalah nilai yang membungkus terjemahan, dan dinamai dengan kode dua hurufnya: `en`,
@@ -14,7 +14,7 @@ jiku 2 language
 + dipakai di tempat lain: bahasa Islandia adalah `is`, dan diimpor dengan nama lain,
 + `import languages.is as icelandic`.
 
-@ 0 1 0 1565409fafae553a0895b25a0f9b426b
+@ 2 1 0 0e69881815146f1a1ea1080748c9f361
 + Terjemahan digabungkan dengan `|`, dan tipenya mencatat apa yang sudah disediakan:
 
 @ 0 6 0 007095e9f914ef201c78d697bae51303

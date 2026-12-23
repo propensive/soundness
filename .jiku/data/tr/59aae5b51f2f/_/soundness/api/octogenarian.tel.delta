@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 67 0 1d9d2c2d736c101804fd2d31338c358c
++           Bir çakışma bir hata değildir: `merge`, `cherryPick`, `revert`, `rebase` ve stash
++           uygulamaları, çakışmadaki yolları adlandıran bir `Stopped(operation)` sonucu döndürür;
++           bunlar çözülüp eklendiğinde `continue()` işlemi bitirir.
++       entry .status   değişen her yolun durumu, `Stale[List[Git.PathStatus[worktree.Plane]]]` olarak
++           İzlenmeyen dosyalar `untracked = false` olmadıkça dahil edilir; yok sayılanlar ise yalnızca
++           `ignored = true` ile.
++       entry .diff   indekse karşı çalışma dosyaları, `Stale[List[Delta]]` olarak
++       entry .diffStaged   HEAD'e karşı indeks, `Stale[List[Delta]]` olarak
++       entry .diffAgainst   bir revizyona karşı çalışma dosyaları, `Stale[List[Delta]]` olarak
++       entry .diffBetween   iki commit'in ağaçları birbirine karşı, düz bir `List[Delta]` olarak
++           Karmalarla anahtarlanır; bu yüzden `Stale` değildir.
++       entry .tracked   indeksin izlediği her yol, tanıtıcının düzlemi üzerinde, `Stale` bir liste olarak
++       entry .conflicts   çakışmadaki her yol, tanıtıcının düzlemi üzerinde, `Stale` bir liste olarak
++       entry .currentBranch   çekilmiş dal ya da HEAD ayrıkken `Unset`, `Stale` olarak
++       entry .stashes   en yenisi önce, stash'in girdileri, `Stale[List[Git.Stash.Entry]]` olarak
++       entry .add   yolları hazırlama alanına ekler
++           `worktree / "name"` olarak oluşturulmuş herhangi sayıda `Path on worktree.Plane` alır.
++       entry .addAll   `git add --all` gibi her değişikliği hazırlama alanına ekler
++       entry .rm   yolları indeksten ve `cached` değilse çalışma ağacından kaldırır
++           `rm(paths*)(cached, force)`: `force`, yerel değişiklikleri olan bir yolu kaldırır.
++       entry .mv   bir yolu indekste ve çalışma ağacında yeniden adlandırır
++       entry .unstage   yolları indeksten kaldırır, çalışma dosyalarını olduğu gibi bırakır
++       entry .restore   yolları çalışma ağacında (ya da `staged` ile indekste) bir revizyondan geri yükler
++           `restore(paths*)(source, staged)`: `source` verilmedikçe indeksten.
++       entry .clean   izlenmeyen dosyaları ve istenirse dizinleri ya da yok sayılan dosyaları siler, kaldırılan yolları döndürür
++       entry .commit   HEAD'in bir okumasına koşullu olarak indeksi commit eder, yeni commit'in karmasını döndürür
++           `commit(message, head, author, signer, allowEmpty)`: ağaç yazılır, commit
++           nesnesi burada birleştirilir — commit eden olarak yapılandırılmış kimlik (`user.name` ya da
++           `user.email` ayarlanmamışsa `NoSuchConfig` bildirilir) ve `author` verilmedikçe yazar
++           olarak da o —, verilmişse `Git.Signer` ile imzalanır, saklanır ve HEAD
++           karşılaştır-ve-değiştir ile hareket ettirilir. Üst commit'inkinden değişmemiş bir ağaç, `allowEmpty` olmadıkça
++           `NothingToCommit` bildirir. Nesne `git commit` ile yapılmak yerine birleştirilir; bu yüzden imzalama
++           süreçten hiç çıkmaz ve aynı kod iki arka uca da hizmet eder; kancalar çalıştırılmaz
++           ve `commit.gpgsign`'a başvurulmaz.
++       entry .amend   uç commit'i yeni bir ileti ya da imzayla yeniden yazar, üst commit'lerini ve yazarını korur
++           `amend(message, head, signer)`: ağaç, indeksin şu anki hâlidir. Doğmamış bir dalda
++           `NoSuchRef(HEAD)` bildirir.
++       entry .reset   HEAD'in bir okumasına koşullu olarak, bir `Git.Reset.Mode` altında HEAD'i bir revizyona taşır
++           `Soft` yalnızca HEAD'i taşır; `Mixed` indeksi de sıfırlar; `Hard` çalışma dosyalarını da
++           sıfırlar; `Merge` ve `Keep`, git'in daha güvenli varyantlarıdır. Taşınılan commit'i
++           döndürür; revizyon çözümlenmezse `NoSuchRef` bildirir.
++       entry .checkout   HEAD'in bir okumasına koşullu olarak bir revizyonu çeker ve HEAD'i ayırır; yeni okumayı döndürür
++       entry #switch   HEAD'in bir okumasına koşullu olarak bir dala geçer; `create` ise önce onu HEAD'de oluşturur
++           Yeni `Stale[Git.Head]`'i döndürür. Yerel değişikliklerin üzerine yazılacaksa `Dirty(paths)`,
++           `create` mevcut bir dalı adlandırıyorsa `RefExists` bildirir.
++       entry .merge   HEAD'in bir okumasına koşullu olarak, bir ileri sarma politikası altında bir revizyonu HEAD'e birleştirir
++           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto`, yapabildiğinde ileri sarar,
++           `Only` başka her şeyi reddeder (`NotFastForward`), `Never` her zaman bir birleştirme
++           commit'i yapar. Sonuç `FastForwarded`, `Merged`, `UpToDate` ya da bir çakışmada
++           `Stopped(operation)`'dır.
++       entry .cherryPick   HEAD'in bir okumasına koşullu olarak commit'leri HEAD'in üzerine uygular; `noCommit` ile yalnızca indekse
++       entry .revert   HEAD'in bir okumasına koşullu olarak commit'lerin tersini HEAD'in üzerine uygular
++       entry .rebase   HEAD'in bir okumasına koşullu olarak, seçeneklerle HEAD'i bir revizyonun üzerine rebase eder
++           `rebase(onto, head, upstream, options)`: `upstream`, `git rebase --onto`'nun aldığı gibi
++           yeniden oynatılan commit'leri sınırlar. Bir çakışmadaki `Stopped(operation)`, kaç
++           commit'in yapıldığını ve kaldığını taşır.
++       entry .pull   HEAD'in bir okumasına koşullu olarak bir uzak depodan bir dal getirir ve onu birleştirir ya da rebase eder
++           `pull(remote, head, branch, mode, activity)`: `branch` verilmedikçe mevcut dal
++           (HEAD hiçbir dalda değilse `Detached` bildirilir); `mode` aksini söylemedikçe
++           `Git.Pull.Mode.Merge`. Bir `Internet` gerektirir.
++       entry .continue   çakışmaları çözülüp eklendiğinde devam eden işlemi bitirir
++           Devam eden işlem yoksa `NoOperationInProgress` bildirir.
++       entry .skip   devam eden işlemin mevcut commit'ini atlar
++       entry .abandon   devam eden işlemi bırakır; HEAD'i, indeksi ve çalışma dosyalarını başladığı yere geri getirir
++           Git'in `--abort`'u. Geri getirilen `Stale[Git.Head]`'i döndürür.
++       entry .quit   git'in `--quit`'i gibi, hiçbir şeyi geri getirmeden devam eden işlemden çıkar
++       entry .stash   commit edilmemiş durumu bir stash girdisi olarak kaydeder, commit'ini döndürür ya da bir şey yoksa `Unset`

@@ -1,27 +1,9 @@
 jiku 2 release
 
-@ 0 4 0 0a6693f4004360d40363564dce74fdd2
-+     containerd call needs a `Monitor` (from `supervise`) and a tactic for `Containerd.Error`,
-+     and logs a `Containerd.Event` for each change it makes, so a `Containerd.Event is Loggable`
-+     such as `logging.silentLogging` must be in scope.
-
 @ 1 0 0 184271708448b9a816c5e66845d3a5bb
 +         row  `MalformedDigest(text)`  10  _`text` is not a digest, which is an algorithm and an encoded value, as sha256:<hex>_
 
 @ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
-
-@ 0 4 0 18f3502b291402020aee118c27751cff
-+       `Monitor` and a tactic for `Containerd.Error`, whose reason says what failed, and each
-+       call which changes the daemon logs a `Containerd.Event` at `info`, so a
-+       `Containerd.Event is Loggable` must be in scope.
-
-@ 0 3 0 0a923a65a139219213baa18d3132d02e
-+       It needs a `Monitor` and a `Probate` (from `supervise`, with a `probates` given) and a
-+       tactic for `Containerd.Error`, raised with the reason `Unreachable` if the socket cannot
-+       be connected. The result captures the monitor.
-
-@ 0 1 0 1d41cb433c7129f80c72a98c87f73adf
-+       `Containerd.Error` with the reason `Rejected(Grpc.Status.NotFound, detail)`.
 
 @ 2 0 0 126de0eb11b37b2608ec6cd88081ed90
 +   entry .Error   raised when a containerd call fails, with the layer which failed as its reason
@@ -41,9 +23,4 @@ jiku 2 release
 +     entry .Reason   why a containerd call failed: rejected, transport, interrupted, malformed or unreachable
 +
 
-@ 0 2 0 019a29236ab1fc601877f98fa4140ec3
-+       and a `Monitor^`, and a tactic for `Containerd.Error`, all of which it captures.
-
-@ 0 2 0 1059ba96255d755b1e5153daf86ddfb6
-+         (`Result`). It is built over a `Containerd^` and a `Monitor^` and the tactic for
-+         `Containerd.Error` which a containerd call needs.
+@ 0 16 0 042101de71933f0e1f28c4e493c77056

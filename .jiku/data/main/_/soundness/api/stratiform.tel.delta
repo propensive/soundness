@@ -1,7 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 1ce543c070756ca7033d2356903af397
-
 @ 2 0 0 09eefdc1f12a820d12460689b0165893
 +   entry .Reader   the restricted rim of the TEL parser handed to a `Tel.Parsable` instance
 +     detail

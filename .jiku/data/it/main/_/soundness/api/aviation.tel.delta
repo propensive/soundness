@@ -154,7 +154,7 @@ jiku 2 language
 +       attraverso un'API della piattaforma. Una loro release, la 2026f al momento
 +       della stesura, è tra le risorse della libreria: `Tzdb.Database.bundled`.
 
-@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
+@ 2 3 0 0b2cc3b399038aaf0cd31b63bce3bc9b
 +       Una `Tzdb.Zone` è la specifica di una zona, come valori ordinari: `Era` con uno
 +       scostamento standard e un formato di abbreviazione, ciascuna delle quali segue una lista
 +       di `Rule`. Si può trovare in un `Database`, o scrivere nel codice senza alcun file:

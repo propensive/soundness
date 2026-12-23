@@ -1,11 +1,11 @@
 jiku 2 language
 
-@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
+@ 2 1 0 0da05a0dad65bb121572746dc620bf0c
 + entry .transplant   membangun classloader yang mendefinisikan ulang kelas-kelas beberapa paket, di bawah induk lain
 
-% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+% 3 1 0 15f9758e8c9c6ef60c39144d267daeb3
 
-@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
+@ 4 7 0 01c38f40d2ff058a15f4d9ad9c6489fd
 +       Ekstensi khusus JVM pada `Classloader`. `loader.transplant(List(t"verona"), parent)`
 +       menghasilkan classloader yang mendefinisikan setiap kelas dari paket `verona`, dan dari
 +       subpaketnya, dari byte yang disajikan `loader` sebagai resource, dan mengambil setiap kelas
@@ -14,7 +14,7 @@ jiku 2 language
 +       dibutuhkan. Resource di dalam salah satu paket itu ikut terbawa, begitu pula yang disebut
 +       dalam `resources`; tidak ada resource lain dari `loader` yang terlihat.
 
-@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
+@ 12 4 0 18f8525967787a7110fbc7ccf828d17e
 +       Ekstensi ini memindahkan kode ke tempat kode itu harus ditautkan: kelas dari paket yang
 +       dipindahkan merujuk ke apa yang dimiliki `parent`, bukan ke apa yang dimiliki `loader`
 +       dengan nama yang sama. Ekstensi ini juga memberi sebagian program salinannya sendiri,

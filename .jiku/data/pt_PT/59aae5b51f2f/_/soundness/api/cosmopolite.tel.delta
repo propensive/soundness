@@ -1,0 +1,95 @@
+jiku 2 language
+
+@ 0 7 0 01242b0b5c18ff61133879abdaa13aa0
++     _Cosmopolite_ coloca as traduções de um programa no seu código e o conjunto de idiomas no tipo.
++     Cada idioma — `en`, `fr`, `de` e os demais, importados pelo nome de `languages` — é um valor que
++     eleva uma tradução a um `Polyglot` de um só idioma, as alternativas combinam-se com `|`, e o
++     tipo combinado é a interseção dos idiomas fornecidos, de modo que um `Polyglot[Text, en & fr]`
++     tem um texto em inglês e um em francês. Ler um exige um `Locale` de um idioma que ele contém, e
++     um conjunto de traduções sem um idioma exigido é um erro de compilação, e não um fallback em
++     tempo de execução diante do único utilizador que escolheu esse idioma.
+
+@ 0 5 0 09136b2de3fda07e005108e4bf6d83ee
++     Um `Locale` normalmente chega em tempo de execução, de um cabeçalho ou de uma configuração: um
++     código de idioma é descodificado como um `Locale` dos idiomas que o programa suporta, quaisquer
++     que sejam, e um código que não nomeia nenhum deles é um `Locale.Error`.
++     Um `Polyglot` pode conter qualquer tipo, não só texto — um formato de data, uma convenção
++     monetária, uma página inteira.
+
+@ 0 6 0 0c3ee6f71bc292ae0bc67c0bca57c083
++     Cada idioma também tem uma ordem de classificação, sua instância de `Collatable`, seguindo o
++     CLDR: o polaco e o espanhol adaptam a collation Unicode (ó depois de o, ñ depois de n),
++     enquanto todos os outros idiomas usam a tabela raiz. O given de nível superior `localeCollation`
++     transforma o `Locale` em âmbito na `Collation` que a comparação de textos do gossamer usa; por
++     ser um given de nível superior, ele é importado pelo nome (`import soundness.localeCollation`),
++     junto com `soundness.collationComparable` para ordenar `Text` por uma collation.
+
+% 0 4 0 0613d2b2e3494038012b131a4d51beb2
+
+% 0 3 0 098f92bdd591f5211fdfcd6cbcafd8fd
+
+@ 0 2 0 1229439582c255321c894b0ee3987fa5
++       idioma em âmbito, de modo que uma tradução que ordena ou formata texto o faz no seu próprio
++       idioma.
+
+@ 0 17 0 14493e89633072451c7d979fc7c93d28
++       A forma de construtor, para que não seja confundida com o código simples que `.encodable`
++       escreve.
++   entry .decodable   lê uma localidade de qualquer conjunto de idiomas a partir de um código de idioma
++       Descodifica como um `Locale` de quaisquer idiomas, cada um escrito como um tipo de `languages`,
++       ou como qualquer tipo que tenha ao seu lado um idioma de mesmo nome; os idiomas são
++       encontrados a partir do tipo quando o código é compilado. O texto é lido em qualquer caixa e
++       ignorando qualquer subtag de região, de modo que `t"FR"`, `t"fr-CA"` e `t"fr_CA"` são todos
++       francês. Um código que não é nenhum dos idiomas lança um `Locale.Error`, de modo que a
++       descodificação precisa de uma `Tactic` para ele.
++   entry .decoder   o descodificador para um primeiro idioma e uma lista de outros
++       O que `.decodable` cria, a partir dos idiomas que encontra no tipo. Um código que não é nenhum
++       deles é lançado como um `Locale.Error`, e então é lido como o primeiro.
++   entry .Error   o texto nomeia um idioma que não é nenhum dos suportados
++       Lançado quando um `Locale` é descodificado a partir de um código de idioma que não é nenhum dos
++       idiomas do seu tipo. Sua mensagem nomeia o código e os códigos que são suportados.
++     entry #code   o código de idioma que foi lido
++     entry #supported   os códigos dos idiomas que a localidade pode ter
+
+@ 0 5 0 1fc4686bcdcd459508fcec7a3c3a1fe0
++       `pl is Collatable` fornece a `Collation` pela qual o texto em polaco é ordenado; o sujeito é
++       o tipo que representa o idioma. As instâncias ficam em `languages`, de modo que estão no
++       âmbito implícito: o polaco e o espanhol têm as suas próprias, e todos os outros idiomas têm a
++       da collation raiz. Um idioma é criado com sua instância, e `localeCollation` fornece a
++       collation do idioma do `Locale` em âmbito.
+
+% 0 1 0 1f794f52bbc5c1b316f7f371648957ee
+
+% 0 5 0 048740e2035619ae0b85d35212d6b458
+
+% 0 3 0 1d72eb7f966e96db1e8bf1348ab6618d
+
+% 0 4 0 0c767b4667f02d26166ff01270d7e98e
+
+% 0 2 0 1550c938eab3213c15574c1b15a9016e
+
+@ 0 24 0 1c6868f3d15a492d127f53d92eec0c2a
++       cy.name   // t"Welsh"
++       ```
++   refer cosmopolite.Language
++   entry .collatable   a collation Unicode raiz, para um idioma sem ordem de classificação própria
++   entry .esCollatable   a collation espanhola: a do CLDR, com ñ como letra entre n e o
++   entry .plCollatable   a collation polaca: a do CLDR, com nove letras acentuadas ordenadas depois das suas bases
++   entry .en   o inglês, o idioma de código `en`, e o tipo que o representa
++       O inglês é ordenado pela collation Unicode raiz, que mantém as letras acentuadas junto com
++       suas bases (`cafe < café < caff`, `año < anzuelo`).
++   entry .fr   o francês, o idioma de código `fr`, e o tipo que o representa
++       O francês é ordenado pela collation Unicode raiz com acentos secundários para a frente
++       (`cote < coté < côte < côté`), como faz o `fr` do CLDR; os acentos para trás do francês
++       tradicional, hoje canadiano, não são usados.
++   entry .de   o alemão, o idioma de código `de`, e o tipo que o representa
++       O alemão é ordenado pela collation Unicode raiz, na qual as letras com trema diferem das suas
++       bases apenas no nível secundário (`ab < äb`, `äa < ab`), como faz o alemão padrão do CLDR; a
++       ordem de lista telefónica da DIN não é fornecida.
++   entry .es   o espanhol, o idioma de código `es`, e o tipo que o representa
++       O espanhol ordena ñ como uma letra própria entre n e o, de modo que `ano < anzuelo < año`, com
++       Ñ como variante terciária (de caixa) de ñ.
++   entry .pl   o polaco, o idioma de código `pl`, e o tipo que o representa
++       O polaco ordena suas nove letras acentuadas — ą ć ę ł ń ó ś ź ż — como letras próprias, cada
++       uma depois da sua base, com ż depois de ź (`z < ź < ż`) e cada maiúscula como variante
++       terciária da sua minúscula.

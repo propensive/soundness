@@ -95,6 +95,8 @@ jiku 2 release
 
 @ 0 67 0 1949fb29130c9c321b63099ac30d0cc9
 
+@ 0 24 0 139287f02cb9341f197f130fe8f459bd
+
 @ 2 0 0 1fdebadd1fbfe7c21b130b29fe980769
 + A value of another type is passed where it is known how the browser makes one from it. A
 + `Constructible` instance says that a foreign value of some type is constructed from a value
@@ -539,4 +541,337 @@ jiku 2 release
 + secure origin, which is HTTPS or `localhost`.
 +
 
-@ 0 333 0 1d0e13278aad778901758362dd0eb8cc
+! ### Whole scripts
+!
+! An expression over the page is enough for an event handler. A page's own program, or the
+! service worker which keeps it running without a network, is more than an expression, and is
+! written as a quoted block of Scala. `Javascript.script` compiles the block to JavaScript
+! with [Scala.js](https://www.scala-js.org/), and links it with everything it uses, while the
+! code around it is compiled:
+!
+! ```scala fuel
+! parse
+! ##
+! val census: Javascript = Javascript.script:
+!   '{
+!     val name: Text = t"Horatio"
+!     window.alert(t"$name has ${name.length} letters")
+!   }
+! ```
+!
+! The result is a `Javascript` value, whose `source` is the whole script as a constant of the
+! compiled program. Nothing is compiled or linked when the program runs, and a quote which
+! cannot be compiled or linked for the browser is a compile error where it is written.
+! `Javascript.module` is the same, for an ECMAScript module instead of a classic script.
+!
+! A `Javascript` value has the media type `text/javascript`, so an
+! [HTTP server](http-server.md) can respond with one directly:
+!
+! ```scala fuel
+! parse
+! ##
+! request.target match
+!   case t"/census.js" => Http.Response(Http.Ok)(census)
+!   case _             => Http.Response(Http.NotFound)(t"No such page")
+! ```
+!
+! The quote is compiled a second time, for another platform, and that limits what it may
+! mention:
+!
+! - its own definitions;
+! - the definitions of a library which is itself compiled for Scala.js, as most of Soundness
+!   is;
+! - but not a value of the code around it, unless it is spliced, nor any definition of the
+!   module it is written in, which is not compiled for Scala.js before it.
+!
+! Code which the page and the server share therefore belongs in a module of its own, which
+! both depend on.
+!
+! The compiler must also be told where the Scala.js forms of the module's dependencies are.
+! The build passes them in a manifest file, named by a compiler option:
+!
+! ```
+! -Xmacro-settings:querencia.manifest=/path/to/manifest
+! ```
+!
+! Each line of the manifest is a key and a value, separated by a tab: a `classpath` line for
+! each entry of the Scala.js classpath, an `option` line for each compiler option which the
+! quote's inline expansions depend upon, and one `cache` line, a directory where linked
+! scripts are kept between compilations. The Scala.js linker must be on the compiler's
+! classpath too. Soundness's own build does all of this for a module which mixes in its
+! `Scripted` trait. Without the option, `Javascript.script` is a compile error which says so.
+!
+! A value of the code around the quote is spliced into it with `Javascript.embed`. It is written
+! into the script when the script is made, not when it is compiled, so one compiled script serves
+! any number of values:
+!
+! ```scala fuel
+! parse
+! ##
+! def hail(name: Text): Javascript = Javascript.script:
+!   '{window.alert(${Javascript.embed(name)})}
+! ```
+!
+! With `import embeddings.scriptEmbedding`, the splice may be written `$name`. The values are put
+! before the script as JSON, which the browser parses itself, so the script carries no JSON
+! parser. A value can be spliced if it has both an `Encodable in Js` and a `Decodable in Js`
+! instance: `Text`, `Boolean`, `Int`, `Double` and the sized integers up to 32 bits. Anything
+! else in a splice is a compile error. An import which a quote's code needs, such as
+! `strategies.throwUnsafely`, must be written inside the quote: the quote is compiled again
+! without the imports around it. A case class cannot be defined in a quote.
+!
+! ### Calling the browser from a script
+!
+! In an event handler, a navigation is an expression which the page evaluates later. In a
+! script it is code, and it runs where it is written. A navigation which is a statement is
+! made for its effect. One which is bound to a name is made once, and the name stands for
+! what it yielded, to be navigated further or passed as an argument:
+!
+! ```scala fuel
+! parse
+! ##
+! val entrance: Javascript = Javascript.script:
+!   '{
+!     val stage = document.getElementById(t"stage").or(document.createElement(t"div"))
+!     val line = document.createElement(t"p")
+!     line.setAttribute(t"lang", t"da")
+!     stage.appendChild(line)
+!     stage.narrow["HTMLElement"].title = t"Elsinore"
+!   }
+! ```
+!
+! The last line is an assignment to an attribute. It is checked as an argument is: `title`
+! must be an attribute of `HTMLElement`, it must not be `readonly`, and it must take a string.
+!
+! `call` reads a navigation as a Scala value. The type is the one which is expected of it, or
+! is given to `call` itself, and it must be a type which can be read from what the navigation
+! yields:
+!
+! ```scala fuel
+! parse
+! ##
+! val survey: Javascript = Javascript.script:
+!   '{
+!     val stage = document.getElementById(t"stage").or(document.createElement(t"div"))
+!     val name: Text = stage.tagName.call()
+!     val lit: Boolean = stage.hasAttribute(t"lang").call()
+!     if lit then window.alert(t"The stage is a $name")
+!   }
+! ```
+!
+! A value which may be absent is read as an `Optional`, of a foreign value or of a Scala one,
+! and from there it is an ordinary `Optional`:
+!
+! ```scala fuel
+! parse
+! ##
+! val haunting: Javascript = Javascript.script:
+!   '{
+!     val ghost: Optional[Foreign of "Element" from Browser] =
+!       document.getElementById(t"ghost").call()
+!
+!     if ghost.absent then window.alert(t"It is not here")
+!   }
+! ```
+!
+! ### Functions and events
+!
+! Where the browser expects a callback, such as an event listener, a Scala function is
+! passed. Its parameters are written with their foreign types, which are checked against what
+! the browser will call it with. A listener may declare a more particular kind of event than
+! `Event`, as a JavaScript listener may assume one:
+!
+! ```scala fuel
+! parse
+! ##
+! val knocking: Javascript = Javascript.script:
+!   '{
+!     val door = document.getElementById(t"door").or(document.createElement(t"p"))
+!
+!     door.addEventListener
+!       ( t"click",
+!         (event: Foreign of "MouseEvent" from Browser) =>
+!           val across: Int = event.clientX.call()
+!           if across > 100 then window.alert(t"Knock, knock")
+!           event.preventDefault() )
+!   }
+! ```
+!
+! The body of the function is part of the script, and navigations in it are made when the
+! browser calls it. A function may be assigned to an event-handler attribute, such as
+! `onclick`, in the same way. What a function yields is checked too: a function which the
+! browser expects a number from must yield one.
+!
+! ### Promises
+!
+! Much of the browser answers later, with a `Promise`. A promise is a foreign value like any
+! other, of the type `Promise<Response>`, say, and it has three operations of its own:
+!
+! ```tabular
+! column  Operation
+! column  Gives
+! row  `map(function)`  a promise of what the function makes of the value, when it arrives
+! row  `recover(function)`  the same promise, or what the function makes of its failure
+! row  `await()`  the value itself, in a `promise` block
+! ```
+!
+! `map` is JavaScript's `then`. A function which yields a promise itself gives a promise of
+! that one's value, not a promise of a promise:
+!
+! ```scala fuel
+! parse
+! ##
+! val reading: Javascript = Javascript.script:
+!   '{
+!     window.fetch(t"/hamlet")
+!     . map((response: Foreign of "Response" from Browser) => response.text())
+!     . recover((error: Foreign of "any" from Browser) => t"The rest is silence")
+!     . map((words: Text) => window.alert(words))
+!   }
+! ```
+!
+! A `promise` block is JavaScript's `async` function, called at once. Inside it, `await()`
+! waits for a promise, and gives the value it settles as. The block is itself a promise of
+! its last value:
+!
+! ```scala fuel
+! parse
+! ##
+! val waiting: Javascript = Javascript.script:
+!   '{
+!     promise:
+!       val response = window.fetch(t"/hamlet").await()
+!       val words: Text = response.text().await().call()
+!       window.alert(words)
+!   }
+! ```
+!
+! `await()` may be written only in a `promise` block, and not in a function inside one, which
+! runs at another time. A function which must wait has a `promise` block of its own.
+!
+! ### New values and dictionaries
+!
+! A new foreign value is made by applying `Browser` to the name of its type, as JavaScript
+! applies `new`. The arguments are checked against the constructor which the type declares:
+!
+! ```scala fuel
+! parse
+! ##
+! val address: Javascript = Javascript.script:
+!   '{
+!     val play = Browser.URL(t"/hamlet?act=3", t"https://globe.example")
+!     val host: Text = play.hostname.call()
+!     window.alert(host)
+!   }
+! ```
+!
+! A type with no constructor, such as `Document`, cannot be made. The members which belong to
+! a type itself, and not to its values, are members of the same name. `Browser.URL.canParse`
+! is JavaScript's `URL.canParse`.
+!
+! Many methods take a *dictionary* of options, which JavaScript writes as an object literal.
+! It is written as a named tuple. Each name must be a member of the dictionary, each value
+! must be of the member's type, and a member which the dictionary requires must be there:
+!
+! ```scala fuel
+! parse
+! ##
+! val exeunt: Javascript = Javascript.script:
+!   '{
+!     val exit = Browser.Event(t"exit", (bubbles = true, cancelable = false))
+!     document.dispatchEvent(exit)
+!     window.fetch(t"/hamlet", (method = t"POST", keepalive = true))
+!   }
+! ```
+!
+! ### Service workers
+!
+! A [service worker](https://en.wikipedia.org/wiki/Progressive_web_app#Service_workers) is a
+! script which the browser runs apart from any page, to answer the page's requests, with or
+! without a network. It has no `document` and no `window`. Its global is `worker`, which
+! JavaScript calls `self`, and its script is compiled with `Javascript.worker`:
+!
+! ```scala fuel
+! parse
+! ##
+! val prompter: Javascript = Javascript.worker:
+!   '{
+!     worker.addEventListener
+!       ( t"fetch",
+!         (event: Foreign of "FetchEvent" from Browser) =>
+!           event.respondWith:
+!             promise:
+!               val kept = worker.caches.`match`(event.request).await()
+!               kept.or(worker.fetch(event.request).await()) )
+!   }
+! ```
+!
+! The worker answers each request from its cache, and asks the network only for what the
+! cache does not have. `match` gives a `Response` which may be absent, so the choice between
+! the two is an `or`.
+!
+! WebIDL says where each interface is exposed, and a script is checked against the place it
+! is compiled for. A mention of `document` in a `Javascript.worker` quote, or of `worker` in a
+! `Javascript.script` quote, is a compile error. A page registers its worker with
+! `window.navigator.serviceWorker.register`, giving the address which the worker's script is
+! served from.
+!
+! ### Progressive web applications
+!
+! A [progressive web application](https://en.wikipedia.org/wiki/Progressive_web_app) is a
+! site which the browser can install, and which runs offline. The browser wants several
+! things of it beside its pages: a manifest which names it, icons, a service worker, and a
+! script which registers the worker. A `Pwa` value defines them all in one place:
+!
+! ```scala fuel
+! typecheck
+! ##
+! def icon(size: Int): Raster in Png = Raster(size, size)((x, y) => Chroma(0x8b0000)).to[Png]
+!
+! val globe: Pwa =
+!   Pwa
+!     ( name    = t"The Globe",
+!       short   = t"Globe",
+!       theme   = Chroma(0x8b0000),
+!       icons   = List(icon(192), icon(512)),
+!       offline = List(%.on[Www], (% / "hamlet").on[Www]),
+!       version = v"3.1.0" )
+! ```
+!
+! Each part has a type of its own. An icon is a [PNG image](images.md), a color is a
+! [color](colors.md), the version is a [semantic version](versioning.md), and each page to
+! keep for offline use is a [path](paths.md). Only the name is required. A browser offers to
+! install an application which has a square icon of 192 pixels and another of 512.
+!
+! `serve` answers a request for any part of the application, and leaves every other request
+! to the handler it is given:
+!
+! ```scala fuel
+! parse
+! ##
+! globe.serve:
+!   request.target match
+!     case t"/" => Http.Response(Http.Ok)(page)
+!     case _    => Http.Response(Http.NotFound)(t"No such page")
+! ```
+!
+! ```tabular
+! column  Path
+! column  Serves
+! row  `/manifest.webmanifest`  the manifest, as `application/manifest+json`
+! row  `/worker.js`  the service worker
+! row  `/register.js`  the script which registers the worker
+! row  `/icon-192.png`  each icon, by its width
+! ```
+!
+! The worker is served from the root, because a worker controls only the pages beneath the
+! path it is loaded from. When it is installed, it stores the manifest, the icons and the
+! `offline` pages in a cache named for the application and its version, so a new version
+! starts with a new cache. Afterwards it answers each request from the cache, or from the
+! network if the cache has no answer.
+!
+! A page joins the application by including `globe.head` in its own head: a link to the
+! manifest, and the registration script. The browser installs an application only from a
+! secure origin, which is HTTPS or `localhost`.
+!
+@ 0 392 0 1e31cd2da16f20910c0e464ee5affd42

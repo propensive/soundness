@@ -25,7 +25,7 @@ jiku 2 language
 +       type se trouve dans zephyrine, à côté de `Stream` et `Stream.Source` ; cet export permet à
 +       `import turbulence.*` de suffire aux modules qui le nomment.
 
-@ 0 5 0 0f26127593cdd1760973a5fdcbe31d07
+@ 1 5 0 02da108731bcf1cf1a6e82c62254d12d
 +   entry #readLine   lit une ligne depuis le lecteur partagé, sans son retour à la ligne, ou `Unset` en fin d'entrée
 +       Ne lit pas au-delà du retour à la ligne, si bien que ce qui suit reste disponible pour la
 +       lecture suivante, d'une ligne ou d'un caractère. Un retour chariot placé avant le saut de
@@ -39,7 +39,7 @@ jiku 2 language
 +       suivante, sans son retour à la ligne, ou `Unset` en fin d'entrée. La lecture caractère par
 +       caractère passe par `Stdio#readChar` et `Stdio#ready`.
 
-% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+% 1 1 0 126e2438ea5010020c3190b0243bc689
 
-@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
+@ 1 1 0 0888a576eea0c9e5192856a08ce77a90
 +   entry .readLine   la ligne suivante de l'entrée standard, sans son retour à la ligne, ou `Unset` à la fin

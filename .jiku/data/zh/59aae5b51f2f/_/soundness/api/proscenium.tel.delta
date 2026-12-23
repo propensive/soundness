@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`：一个由完美哈希到达其分支的 `match`
++     接受 `match` 的各个分支，并在代码编译时为它们固定的常量找到一个完美哈希，
++     从而被匹配值直接前往它可能相符的那一个分支，而不必与其他分支逐一检验。
++     每个分支保留自己的模式、绑定和守卫；与所到达的分支不相符的被匹配值
++     会前往最后一个分支，如果该分支匹配一切的话。字面量、`t"…"` 文本和
++     枚举分支都是常量，无论单独出现还是位于元组和 case class 之内。
++     无法哈希的分支是编译错误，而数量太少、不值得哈希的分支
++     会被依次匹配。由于它是每个值上的扩展，它会隐藏任何其他名为
++     `switch` 且不在词法作用域中的扩展；同名的成员则
++     优先于它。
+
+@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
++ entry .Solvable   为一个类型说明找不到它的 given 时该怎么办
+
+% 1 1 0 14155c96b9b96ecd04436186b90f1544
+
+@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
++       一个被作为上下文值请求的类型，如果它常常因为作者知道的原因而不在场，
++       就用伴生对象中一个针对它自己的 `Solvable` 实例，
++       说明对此该怎么办：
+
+% 2 1 0 181324c5047b53960fe9075f213ceff9
+
+% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+
+% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+
+% 0 1 0 08ce4265beb106e305b5b63bf611754e
+
+% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+
+% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+
+% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+
+@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
++       该实例从不是对这个类型本身的搜索的候选项，因此它丝毫不改变解析的结果。
++       只有解释失败搜索的东西才会读取它：
++       Frontier 的兜底 given `explainMissingContext` 会查找所寻找类型的 `Solvable`，
++       以及其候选项未能满足的每个要求的同类实例，
++       并以这段文本作为消息的开头。与 `@implicitNotFound` 消息不同，这段文本可以是构造出来的：
++       它是在编译缺少该值的代码时从 given 中读取的，不运行任何东西来计算它，
++       因此该 given 必须是 `transparent inline`，其文本在内联之后必须是字面量。
++       也就是直接写出的文本、由字面量和 `.name` 拼成的文本，
++       或由宏算出的文本。
++   entry .apply   `Solvable[self](text)`：以一段文本为说明的实例
++   entry .name   `Solvable.name[subject]`：类型按其书写形式的名称，作为字面量
++       用于指名其所涉类型的文本，例如 given 的某个类型参数：
++       `Solvable("there is no verse in "+Solvable.name[metre])`。
++   entry .named   `.name` 背后的宏
++   entry #Self   该实例解释其缺失的类型
++   entry #text   对缺失该怎么办
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   说明一个类型的哪些模式是 `switch` 可以哈希的常量
++     `switch` 宏在展开时，会为分支中每个类型为 `T` 的位置查询 `T is Switchable`：
++     `constant` 读取一个模式的树，如果它是常量，就给出它所固定的字；`word` 给出
++     从运行时的值计算同一个字的代码；而 `cost` 说明对这样一个常量的一次检验
++     会让 `match` 付出多少代价，其中比较两个整数的代价为一。对于相等的值，
++     这两个字必须一致。实例由编译器加载并运行，因此它必须是一个
++     在对其类型使用 `switch` 的代码之前编译的对象。伴生对象中有
++     各整数类型、`Char`、`Boolean`、`String` 和枚举的实例；`Text`
++     有它自己的实例。
+
+@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
++ entry .tailrec   `scala.annotation.tailrec`，重新导出
++ entry .targetName   `scala.annotation.targetName`，重新导出
++ entry .StaticAnnotation   `scala.annotation.StaticAnnotation`，重新导出：用户注解的基类
++ entry .missingContext   `scala.annotation.implicitNotFound` 的改名：缺少 given 时的消息
++     在类型类或 given 的类型上标注 `@missingContext("…")`，设定找不到实例时报告的错误。
++ entry .uncheckedVariance   `scala.annotation.unchecked.uncheckedVariance`，重新导出
++ entry .uncheckedCaptures   `scala.annotation.unchecked.uncheckedCaptures`，重新导出
++ entry .uncheckedStable   `scala.annotation.unchecked.uncheckedStable`，重新导出

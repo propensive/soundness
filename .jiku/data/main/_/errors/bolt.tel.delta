@@ -5,6 +5,8 @@ jiku 2 release
 +       variant 2 launch
 +       variant 3 exit
 
+@ 0 3 0 0aeab173758ab2fa04524b8c917bdc99
+
 @ 0 1 0 109074a2378886a41cd19d3594913d64
 +       source lib/hypotenuse/src/core/hypotenuse.decimalInternal.scala
 
@@ -12,6 +14,8 @@ jiku 2 release
 +     error 1 locale
 +       symbol Locale.Error
 +       source lib/cosmopolite/src/core/cosmopolite.Locale.scala
+
+@ 0 3 0 024dd0fec34c7b8e04a5db39a5545b9a
 
 @ 2 0 0 14805a853f48a06a131819c2d477f974
 +     error 2 containerd
@@ -22,3 +26,5 @@ jiku 2 release
 +       variant 3 interrupted
 +       variant 4 malformed
 +       variant 5 unreachable
+
+@ 0 8 0 17f2d3cacda65d1b003bef93ba66c4e9

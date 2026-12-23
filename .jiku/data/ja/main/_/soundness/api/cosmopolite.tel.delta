@@ -9,7 +9,7 @@ jiku 2 language
 +     それを読むには、それが持つ言語の `Locale` が必要であり、必要な言語を欠いた翻訳の集合は、
 +     その言語を選んだ一人のユーザーの前での実行時の代替ではなく、コンパイルエラーになる。
 
-% 0 1 0 08726bd2ae0e5f3e08574bc0ba5db2f9
+% 1 1 0 138a45a717c3f97f072454b59d6aad1f
 
 @ 0 5 0 1c91e3f68e70302a0d8cc6347487158a
 +     `Locale` は通常、ヘッダーや設定から実行時に届く。
@@ -27,9 +27,9 @@ jiku 2 language
 +     `soundness.collationComparable` とともに、名前でインポートする
 +     （`import soundness.localeCollation`）。
 
-% 0 1 0 0ee57cc65a7cec3817e2e6c55500f64a
+% 1 1 0 02e85c9bd33e593f16f7ab202f48d983
 
-% 0 1 0 06f964e808b58a5e17c9788e4e53bbff
+% 1 1 0 0925e16f63a0d6c11bfde34e66717aef
 
 @ 0 4 0 0bda720f44002ac10261909b85e1a319
 +       `Language` は、`languages` にある各言語の型である。
@@ -45,7 +45,7 @@ jiku 2 language
 +       新しい言語は、`type Code` と `collation` を持ち、
 +       `Language(code, name)` を拡張するオブジェクトであり、それを表す同名の型を並べて置く。
 
-@ 0 1 0 0af65d541813abbf1f587386d6b12a18
+@ 1 1 0 0119e695bf2ff7b419fe017bf5253c71
 
 @ 0 8 0 0ace32adc6e8cf7410738cb43621504b
 +   entry #code   言語の ISO 639-1 のコード。`t"fr"` など
@@ -94,7 +94,7 @@ jiku 2 language
 +       言語はそのインスタンスとともに作られ、`localeCollation` は、
 +       スコープ内の `Locale` の言語の照合を与える。
 
-@ 0 2 0 031fffee4730c1831b7ee7aacdf748e4
+@ 1 2 0 0ffe88546b529eff08944eacdc4d3235
 +   entry .apply   照合から作る、言語の並び順
 +   entry .root   ルートの照合の並び順。独自の並び順を持たない言語のためのもの
 

@@ -1,0 +1,289 @@
+jiku 2 language
+
+@ 0 7 0 044ce04b175bcd4b06780cad90327e0d
++     - `aviation.core` — semua yang disebutkan di atas, untuk JVM, Scala.js, dan Scala Native.
++       Given `Clock.current` dan `MonotonicClock.current` membaca `System.currentTimeMillis`
++       dan `System.nanoTime`; aturan zona waktu berasal dari rilis basis data IANA yang
++       termasuk di antara sumber dayanya, yang dibaca oleh `Tzdb`, dan bukan dari platform.
++     - `aviation.wasi` — `clocks.wasiClock` dan `clocks.wasiMonotonicClock`, yang membaca
++       antarmuka `wasi:clocks` milik komponen WebAssembly melalui `wasiApis.wasiClockApi`, untuk
++       kode yang dikompilasi ke target Wasm.
+
+@ 0 7 0 04d2f78e49e3eaea10ada1ea042059eb
++ entry .tz   interpolator `tz"…"`: sebuah `Timezone`, diperiksa terhadap basis data saat kode dikompilasi
++     `tz"Europe/London"` adalah `Timezone` yang namanya telah dipastikan oleh kompiler sebagai zona dalam
++     basis data tz, sehingga zona yang salah eja adalah galat kompilasi, _`Europe/Lundon` is not a valid
++     timezone identifier_. Ia diekspansi menjadi kode yang membangun aturan zona itu, sehingga tidak ada
++     yang dibaca atau diurai pada waktu eksekusi, dan program hanya membawa zona yang disebutkannya.
++     Interpolator ini tidak menerima substitusi `$`; nama yang baru diketahui pada waktu eksekusi
++     ditangani dengan `Timezone(name)` atau `text.as[Timezone]`, yang memunculkan `Timezone.Error`.
+
+@ 0 7 0 06b03a2f0aafbd160315dc4f3e3e0776
++     Tanggal divalidasi terhadap kalender Gregorian (`ts"2024-02-30"` adalah galat kompilasi,
++     _2024-2-30 is not a valid date in the Gregorian calendar_), waktu terhadap jam (`25:00`
++     gagal), dan zona sebagai offset dari UT. Pecahan detik disimpan hingga nanodetik, spasi boleh
++     menggantikan `T`, dan detik kabisat `23:59:60` hanya diterima bila disertai zona (detik itu
++     hanya ada relatif terhadap UTC), yang menghasilkan `Moment` dengan `leap` berupa
++     `Leap.Inserted`. Literal RFC 1123 selalu menghasilkan `Moment` dalam GMT. Literal ini tidak
++     menerima substitusi `$`.
+
+% 1 1 0 0368fc0d82c9538a0f61f3582849dd88
+
+@ 0 41 0 04da93e7610dab4b00097474bf020baf
++           Kebijakan dengan satu metode, `#round(year)`, yaitu tanggal yang digunakan ketika
++           `(Feb - 29)(year)` tidak ada. Tiga kebijakan standar ada di `nonexistentLeapDays`, dan
++           tidak ada bawaan.
++       entry #round   tanggal yang menggantikan 29 Februari pada tahun yang tidak memilikinya
++     entry .apply   `Anniversary(month, day)`: anniversary dari bagian-bagiannya
++     entry .inspectable   tanggal tanpa tahun ISO 8601, `--03-14`, tanpa membutuhkan konteks
++     entry .showable   `14 March` atau `March 14`, dari `Date.Endianness`, `Months` dan `Date.Separation` dalam cakupan
++   entry .day   hari dari sebuah `Anniversary`
++   entry .month   bulan dari sebuah `Anniversary`
++   entry .apply   `year()`, `day()` dan `days()` membaca angkanya; `anniversary(year)` adalah tanggalnya pada tahun itu
++       Empat ekstensi dengan nama yang sama: pada `Year` dan `Day` (dengan nama target
++       `yearValue` dan `dayValue`), `Int` yang mendasarinya; pada `WorkingDays`, jumlahnya; dan
++       pada `Anniversary`, tanggal pada tahun yang diberikan, melalui `RomanCalendar` dan
++       `Anniversary.NonexistentLeapDay` dalam cakupan.
++   entry .tzInterpolator   makro di balik `tz"…"`: `Timezone` yang namanya ada dalam basis data tz
++       Menolak literal dengan substitusi, dan nama yang bukan offset dan juga tidak ada
++       dalam salinan basis data milik kompiler sendiri, sebagai _`name` is not a valid
++       timezone identifier_. Ekspansinya membangun `Tzdb.Zone` yang ditemukannya.
++   entry .tsInterpolator   makro di balik `ts"…"`: tahun, bulan, tanggal, timestamp atau moment sesuai presisi literal
++       Mengurai ISO 8601 kanonis (tahun empat digit, lalu bulan, hari, waktu, pecahan dan zona
++       yang opsional) atau RFC 1123, memvalidasi tanggal terhadap kalender Gregorian dan waktu
++       terhadap jam, lalu men-splice nilai yang tipenya sesuai dengan presisi; detik kabisat
++       `:60` di-splice sebagai `Moment` pada `:59` dengan `leap = Leap.Inserted`.
++   entry .durInterpolator   makro di balik `dur"…"`: durasi ISO 8601 sebagai `Timespan`
++   entry .recInterpolator   makro di balik `rec"…"`: interval berulang ISO 8601 sebagai `Recurrence`
++       Memecah literal pada `/` menjadi jumlah pengulangan, awal (diurai seperti `ts"…"`) dan
++       periode (diurai seperti `dur"…"`), menggarisbawahi segmen yang gagal, lalu men-splice
++       sebuah `Recurrence` yang tipe awalnya mengikuti presisi literal.
++   entry .parseDuration   parser durasi ISO 8601 yang dipakai bersama oleh `dur"…"` dan dekoder `Timespan`
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, dengan setidaknya satu komponen, sebagai tuple berisi
++       tahun, bulan, pekan, hari, jam, menit dan detik (pecahan), atau sebuah pesan.
++   entry .monthstampMinus   makro di balik `2024-Jan-15`: tanggal yang divalidasi saat kode dikompilasi
++       Mengikuti operan yang di-inline sampai ke literalnya, mengidentifikasi `RomanCalendar` dalam cakupan
++       sebagai salah satu kalender standar (melalui alias lokal jika perlu), memvalidasi tanggal, lalu men-splice
++       `Date.julianDay(n)`. Tahun, bulan atau hari yang bukan literal, atau kalender yang tidak dikenali,
++       menghentikan proses dengan pesan yang menyatakannya dan menunjuk ke `jdn` milik kalender tersebut.
++   entry .validTime   makro di balik `7.25.am` dan `7.25.pm`: `Clockface` dari sebuah literal
++       Mensyaratkan tepat dua digit menit, menit di bawah 60 dan jam paling banyak 12, masing-masing
++       dengan galatnya sendiri, dan menambahkan dua belas jam untuk `pm` (dan untuk `12.xx.am`,
++       tidak ada untuk `12.xx.pm`, agar tengah hari dan tengah malam keluar dengan benar).
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: sufiks yang digunakan `Vernacular` bahasa Inggris
+
+@ 0 13 0 08012f82e86ce99a0446fe7636459ac4
++           Galat `↯/s.73.5`: _`text` is not a recognized duration_. Bilangan negatif, sebuah kata,
++           satuan yang tidak dikenal, atau teks kosong.
++       entry #text   teks yang bukan durasi
++   entry .long   jumlah tick sebuah instan
++   entry .over   `instant.over[Tai]`: instan yang sama pada lini waktu lain, melalui TAI
++       Membutuhkan `Chronometry` untuk kedua lini waktu, sehingga instan `Monotonic` tidak dapat dikonversi.
++   entry .~   `start ~ finish`: `Period` instan yang setengah terbuka
++   entry .in   `instant.in(timezone)`: instan sebagai `Moment` dalam sebuah zona
++       Membutuhkan `RomanCalendar` dan `Chronometry` lini waktu. Tanggal diambil dalam
++       kalender Gregorian proleptik, dan moment pada sisi akhir dari tumpang tindih saat jam
++       dimundurkan ditandai `Occurrence.Second`, agar dapat ditambatkan kembali ke instan ini.
++   entry .timestamp   `instant.timestamp`: instan sebagai `Timestamp` tanpa zona dalam `Timezone` dalam cakupan
++   entry .from   `duration.from(instant)`: `Period` yang dimulai pada sebuah instan dan berlangsung selama durasi tersebut
+
+% 1 1 0 05c388311963996a11e04c2b792d6a82
+
+@ 0 7 0 159fd4558e39088713336cd941bee1e0
++       `Timezone` adalah aturan waktu sipil suatu tempat, dinamai sebagaimana basis data tz IANA
++       menamainya: `Europe/London`, `America/New_York`, `UTC`. Inilah yang dibawa oleh `Moment` dan
++       yang diterima oleh `Instant#in` dan `Timestamp#in`, dan juga konteks yang dibaca oleh
++       `today()` dan `Timestamp#instant`. Sebuah nama selalu diperiksa: oleh interpolator `tz"…"`
++       saat kode dikompilasi, dan oleh `Timezone(name)` atau `text.as[Timezone]` pada waktu eksekusi,
++       yang memunculkan `Timezone.Error` untuk nama yang tidak ada di basis data. Offset tetap dari
++       UT, yang ditulis sebagai `Z`, `+01:00`, `-0330` atau `UTC+2`, juga merupakan sebuah nama.
+
+@ 0 6 0 00c7573a55c6d9d20c273f1479e1d109
++       Aturan zona adalah `#zone`-nya, sebuah `Tzdb.Zone` dari rilis basis data tz yang
++       menjadi bagian dari pustaka, dan bukan dari platform, sehingga aturan itu sama di
++       JVM, di bawah Scala.js, dan dalam komponen Wasm. Literal `tz"…"` diekspansi
++       menjadi kode yang membangun zonanya, sehingga tidak membaca dan tidak mengurai apa
++       pun selagi program berjalan; nama yang dicari pada waktu eksekusi ditemukan dalam
++       `Tzdb.Database` dalam cakupan. Dua zona waktu dengan nama yang sama adalah sama.
+
+@ 0 29 0 10250a9686b0a5f20be3566a6e393c6e
++   entry .apply   `Timezone(name)`: zona berdasarkan nama; `Timezone(zone)`: zona waktu dari sebuah `Tzdb.Zone`
++       Berdasarkan nama, zona dicari dalam `Tzdb.Database` dalam cakupan, yaitu rilis yang
++       dibundel kecuali diberikan yang lain; ini membutuhkan `Tactic[Timezone.Error]`, dan
++       sama dengan `name.as[Timezone]`. Dari sebuah `Tzdb.Zone`, entah ditulis dalam kode
++       atau dibaca dari data lain, ia tidak dapat gagal.
++   entry .system   zona yang diatur pada platform
++       Dibaca setiap kali dipanggil, karena program dapat mengubah zona platform. Namanya adalah
++       nama milik platform itu sendiri, seperti `Europe/London`, dan aturannya adalah aturan yang
++       dimiliki `Tzdb.Database` dalam cakupan di bawah nama itu. Bila basis data tidak memilikinya,
++       sebagaimana basis data yang dibundel tidak memiliki apa pun di bawah Scala.js, zonanya
++       adalah offset platform dari UT pada saat ini, yang tetap, di bawah nama milik platform.
++   entry .unsafeFrom   offset tetap berdasarkan namanya, tanpa diperiksa; untuk makro `tz"…"` dan `ts"…"`
++       Menerima kapabilitas `Unsafe`. Makro telah memeriksa saat ekspansi
++       bahwa nama itu adalah nama sebuah offset, sehingga kode yang dihasilkan
++       tidak memeriksa apa pun lagi; kode biasa menggunakan `.apply`.
++   entry .unsafeEmbedded   zona berdasarkan namanya dan kode yang membangunnya; untuk makro `tz"…"`
++       Menerima kapabilitas `Unsafe`, yang menegaskan bahwa zona itu adalah zona yang
++       dimiliki basis data di bawah nama tersebut. Zona itu dibangun ketika pertama
++       kali ditanyai sesuatu, dan satu kali untuk setiap literal dengan namanya.
++   entry .inspectable   `timezone.inspect`: definisi zonanya, dalam notasi basis data tz
++       Teks yang sama dengan `timezone.zone.inspect`; lihat `Tzdb.Zone.inspectable`.
++   entry .discernible   dua zona waktu sama bila namanya sama
++   entry .decodable   `text.as[Timezone]`, memunculkan `Timezone.Error` untuk nama yang tidak dikenal
++       Membaca offset tetap, atau menemukan nama itu dalam `Tzdb.Database`
++       dalam cakupan; membutuhkan `Tactic[Timezone.Error]`.
++   entry .interpolable   literal `tz"Europe/London"`, diperiksa terhadap basis data zona saat kode dikompilasi
++       Dicapai melalui ekstensi `tz` pada `StringContext`; nama harus berupa literal tanpa
++       substitusi, dan nama yang tidak dikenal menjadi galat kompilasi.
++   entry .Error   dimunculkan untuk nama yang bukan zona dalam basis data
+
+@ 0 6 0 0016d6f7d2e0442a0216d7f1fb2f7500
++         Galat `↯/s.73.10`: _the name `name` does not refer to a known timezone_, dimunculkan oleh
++         `Timezone(name)` dan `text.as[Timezone]`.
++     entry #name   nama yang bukan zona
++   entry #name   nama zona dalam basis data tz, sebagai teks
++   entry #zone   spesifikasi zona, sebuah `Tzdb.Zone`, yang dihitung ketika pertama kali diminta
++   entry #stdlib   zona sebagai `java.time.ZoneId`, untuk API Java yang menerimanya
+
+@ 0 1 0 11cb11e1a87da02a14536eca8ed4cad7
++ entry .Tzdb   basis data tz: spesifikasi sebuah zona sebagai nilai, apa yang dihasilkannya, dan pembaca berkas-berkas basis data itu
+
+@ 0 4 0 07953049fe223c8502961668057eb044
++       Aturan di balik setiap `Timezone` berasal dari basis data tz IANA, dan `Tzdb`
++       membaca berkas sumbernya (`europe`, `northamerica`, …) secara langsung, bukan
++       melalui API platform. Satu rilisnya, 2026f pada saat penulisan ini, termasuk
++       di antara sumber daya pustaka: `Tzdb.Database.bundled`.
+
+@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
++       `Tzdb.Zone` adalah spesifikasi satu zona, sebagai nilai-nilai biasa: sejumlah `Era` dengan
++       offset standar dan format singkatan, masing-masing mengikuti daftar `Rule`. Ia dapat
++       ditemukan dalam sebuah `Database`, atau ditulis dalam kode tanpa berkas sama sekali:
+
+% 0 1 0 1a0dec43166e4ec70c9c7033046b064d
+
+% 0 9 0 0ad46e1a06bb860703bde22a9d90b18f
+
+@ 0 3 0 01c5b20e9a418ab000ff8b882b5110ba
++       Setiap offset dan waktu dalam sehari dinyatakan dalam detik, dan setiap instan dalam detik sejak
++       awal 1970 dalam UT. Perhitungannya mengikuti kompiler milik basis data itu sendiri, `zic`, dan
++       diuji terhadapnya untuk setiap transisi setiap zona dalam rilis itu dari 1800 sampai 2100.
+
+@ 0 26 0 0bc11c9bc1773d40184afa67ca29b096
++   entry .Reckoning   bagaimana waktu dalam sehari di basis data diperhitungkan: `Wall`, `Standard` atau `Universal`
++       Menurut jam dinding, termasuk waktu musim panas, seperti `2:00` di basis
++       data; menurut waktu standar zona, `2:00s`; atau menurut UT, `2:00u`.
++   entry .Day   hari dalam bulan saat sebuah aturan mulai berlaku, atau saat sebuah era berakhir
++       Enum dari bentuk-bentuk `ON` di basis data: `Exact(day)` untuk `15`; `Last(weekday)` untuk
++       `lastSun`; `After(weekday, day)` untuk `Sun>=8`, hari Minggu pertama pada atau setelah
++       tanggal 8; dan `Before(weekday, day)` untuk `Sun<=25`, hari Minggu terakhir pada atau
++       sebelum tanggal 25. Dua yang terakhir dapat jatuh pada bulan sesudahnya, atau sebelumnya.
++   entry .Forever   tahun terakhir sebuah aturan yang tidak memiliki tahun terakhir: `max` di basis data
++   entry .Rule   satu baris himpunan aturan: kapan jam berubah pada setiap tahun, dan sebanyak apa
++     entry #from   tahun pertama aturan berlaku
++     entry #to   tahun terakhir, atau `Tzdb.Forever`
++     entry #month   bulan perubahan
++     entry #day   hari perubahan, sebagai `Tzdb.Day`
++     entry #time   waktu dalam sehari saat perubahan, dalam detik setelah tengah malam, yang boleh lebih dari sehari
++     entry #reckoning   bagaimana `time` diperhitungkan; `Wall` kecuali ditentukan
++     entry #save   jumlah detik jam dimajukan dari waktu standar; 0 kecuali ditentukan
++     entry #daylight   apakah waktunya adalah waktu musim panas; false kecuali ditentukan
++     entry #letters   bagian singkatan yang berubah-ubah, yang menggantikan `%s` dalam format sebuah era
++   entry .Until   kapan sebuah era berakhir: saat pertama yang bukan bagian darinya
++     entry #year   tahun
++     entry #month   bulan; Januari kecuali ditentukan
++     entry #day   hari, sebagai `Tzdb.Day`; tanggal 1 kecuali ditentukan
++     entry #time   waktu dalam sehari, dalam detik setelah tengah malam; 0 kecuali ditentukan
++     entry #reckoning   bagaimana `time` diperhitungkan; `Wall` kecuali ditentukan
++   entry .Era   satu rentang dalam sejarah zona: offset standarnya, aturannya, dan singkatannya
+
+@ 0 62 0 1e4f5e9d7eb6894e019c1f6e2881c5f6
++         Waktu standar mendahului UT sebanyak `offset` detik. Jam mengikuti `rules`
++         atau, jika tidak ada, tetap `save` detik di depan waktu standar. Singkatan
++         dibuat dari `format`: `%s` adalah huruf-huruf sebuah aturan, `%z` offset dalam
++         angka, dan dari `GMT/BST` yang pertama untuk waktu standar dan yang kedua
++         untuk waktu musim panas. Era terakhir sebuah zona tidak memiliki `until`.
++     entry #offset   jumlah detik waktu standar mendahului UT; negatif di sebelah barat Greenwich
++     entry #format   format singkatan
++     entry #rules   aturan yang diikuti jam; tidak ada kecuali ditentukan
++     entry #save   tanpa aturan, jumlah detik jam tetap di depan waktu standar
++     entry #daylight   tanpa aturan, apakah waktunya adalah waktu musim panas
++     entry #until   kapan era berakhir, atau `Unset` untuk era terakhir
++   entry .State   apa yang berlaku di sebuah zona pada suatu waktu: offset-nya, apakah waktu musim panas, dan namanya
++     entry #offset   seberapa jauh jam mendahului UT, dalam detik
++     entry #daylight   apakah waktu musim panas sedang berlaku
++     entry #abbreviation   sebutan waktu itu, seperti `BST`
++   entry .Transition   sebuah instan, dan apa yang berlaku di sebuah zona sejak saat itu
++     entry #instant   instan itu, dalam detik sejak awal tahun 1970 dalam UT
++     entry #state   `Tzdb.State` sejak instan itu
++   entry .Resolution   apa yang diwakili sebuah waktu pada jam di sebuah zona: satu instan, tidak ada, atau dua
++       Sebuah enum: `Unique(offset)`; `Gap(before, after)` untuk waktu yang terlewati ketika
++       jam dimajukan; dan `Overlap(before, after)` untuk waktu yang terjadi dua kali ketika
++       jam dimundurkan, masing-masing dengan offset sebelum perubahan dan offset sesudahnya.
++   entry .Zone   spesifikasi satu zona waktu: namanya, dan era-eranya, yang paling awal lebih dahulu
++     entry .inspectable   `zone.inspect`: definisi zona, dalam notasi basis data tz itu sendiri
++         Baris `Rule` untuk setiap himpunan aturan yang diikuti era-eranya, lalu sebuah baris `Zone`
++         beserta baris-baris lanjutannya, yang dibaca kembali oleh `Tzdb.Database.zone(name, source)`
++         sebagai zona yang sama. Himpunan itu dinamai `A`, `B`, … menurut urutan pertama kali
++         dipakai, karena sebuah zona tidak menyimpan nama yang diberikan basis data kepada mereka.
++
++         ```scala
++         tz"+05:30".inspect   // t"Zone +05:30 5:30 - +05:30"
++         ```
++     entry #name   nama zona
++     entry #eras   era-era zona, yang paling awal lebih dahulu
++     entry #at   `zone.at(instant)`: `Tzdb.State` yang berlaku pada sebuah instan
++     entry #resolve   `zone.resolve(local)`: apa yang diwakili sebuah waktu pada jam, sebagai `Tzdb.Resolution`
++         `local` adalah waktu pada jam, dalam detik sejak awal
++         tahun 1970, dihitung seolah-olah jam itu menunjukkan UT.
++     entry #transitions   `zone.transitions(from, until)`: keadaan sebelum `from`, dan setiap transisi sebelum `until`
++   entry .Database   zona-zona waktu sebuah rilis: setiap zona berdasarkan namanya, dan setiap nama lain yang mewakili sebuah zona
++     entry .files   berkas-berkas sebuah rilis yang mendefinisikan zona dan tautannya: `africa` … `backward`
++     entry .bundled   rilis yang dipakai untuk membangun pustaka, dibaca dari sumber daya platform
++         Platform yang tidak menyimpan sumber daya, seperti Scala.js, memiliki basis data tanpa
++         zona di sini; literal `tz"…"` tidak memerlukannya, dan `.embedded` menyediakannya.
++     entry .default   `Tzdb.Database` dalam cakupan bila tidak ada yang diberikan: `.bundled`
++     entry .embedded   setiap zona dalam rilis, dijadikan bagian dari program saat program dikompilasi
++         Untuk platform tanpa sumber daya, tempat sebuah zona harus ditemukan berdasarkan nama yang
++         baru diketahui pada waktu eksekusi: `given Tzdb.Database = Tzdb.Database.embedded`. Ini berupa
++         sekitar 155 kB teks dalam program, yang diurai ketika basis data pertama kali digunakan.
++     entry .unsafeRead   basis data dari baris-baris sebuah rilis itu sendiri, tanpa diperiksa; untuk `.embedded`
++     entry .zone   `Tzdb.Database.zone(name, source)`: zona dari baris-baris yang mendefinisikannya, sebagaimana `inspect` menuliskannya
++         Membutuhkan `Tactic[Tzdb.Error]`.
++     entry .parse   `Tzdb.Database.parse(sources)`: basis data dari teks berkas-berkas sebuah rilis
++         Komentar setelah `#` dibuang; baris `Rule` atau `Link` dibaca sendiri, dan baris `Zone`
++         beserta baris-baris lanjutan di bawahnya. Membutuhkan `Tactic[Tzdb.Error]`, yang dimunculkan
++         untuk baris apa pun yang tidak diizinkan oleh format. Basis data itu tidak memiliki `version`.
++     entry #version   rilisnya, seperti `2026f`, atau `Unset` jika tidak diketahui
++     entry #zones   setiap zona, berdasarkan namanya
++     entry #links   setiap nama lain, berdasarkan nama yang diwakilinya
++     entry #canonical   `database.canonical(name)`: nama zona yang diwakili sebuah nama, atau `Unset`
++     entry #zone   `database.zone(name)`: zona yang diwakili sebuah nama, di bawah nama itu, atau `Unset`
++   entry .Error   dimunculkan ketika sebuah baris basis data tidak dapat diurai
+
+@ 0 5 0 1825bef491579dab15cc85803c9e4917
++         column  Kode
++         column  Pesan
++         column  Catatan
++         row  `CouldNotParseTime(time)`  1  _could not parse time `time`_  `AT`, `STDOFF` atau `SAVE` yang cacat
++         row  `UnexpectedRule`  2  _unexpected rule_  baris `Rule` dengan field yang salah
+
+@ 0 7 0 197a12e8c91142a71fd9b40827eb1256
++         row  `UnexpectedZoneInfo`  4  _unexpected zone info_  baris lanjutan tanpa `Zone` di atasnya
++         row  `UnparsableDate`  5  _the date could not be parsed_  field `ON` yang bukan salah satu bentuk yang dikenal
++         row  `BadZoneInfo(line)`  6  _bad zone information: `line`_  field-field baris itu, dalam kurung
++         row  `BadName(name)`  7  _the name `name` is not valid_  nama yang tidak didefinisikan oleh sumber
++         row  `NoTzdbFile(name)`  8  _the zonefile `name` could not be found on the classpath_
++         row  `BadNumber(text)`  9  _`text` is not a number_  sebuah tahun, atau bagian dari sebuah waktu
++         row  `UnknownRules(name)`  10  _no rules are called `name`_  baris `Zone` yang menyebut himpunan aturan yang tidak didefinisikan oleh `Rule` mana pun
+
+@ 0 4 0 0d2ddc75b95ae12f1120e7112a8346c8
++     entry .communicable   menampilkan setiap alasan sebagai pesannya
++     entry .Reason   mengapa sebuah baris gagal, bernomor 1 sampai 10
++     entry #reason   `Tzdb.Error.Reason`
++     entry #line   nomor baris kesalahan, dihitung dari satu
+
+@ 0 4 0 15bfa57baae9747d05c1a3cf520c3893
++       Enum dari `Mon`, `Tue`, `Wed`, `Thu`, `Fri`, `Sat` dan `Sun`, diekspor ke paket sehingga
++       case-nya dipakai tanpa awalan. `Date#weekday` adalah hari dalam pekan dari sebuah tanggal,
++       `WeekdayOrdinal` memasangkannya dengan ordinal untuk aturan pengulangan, dan
++       `Tzdb.Day` menggunakannya dalam bentuk `lastSun` di basis data tz.

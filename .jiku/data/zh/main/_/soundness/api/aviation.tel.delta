@@ -154,7 +154,7 @@ jiku 2 language
 +       其中一个发行版（撰写本文时为 2026f）就在库的资源之中：
 +       `Tzdb.Database.bundled`。
 
-@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
+@ 2 3 0 0b2cc3b399038aaf0cd31b63bce3bc9b
 +       `Tzdb.Zone` 是一个时区的规范，由普通的值构成：若干 `Era`，各有标准偏移量
 +       和缩写格式，并各自遵循一列 `Rule`。它可以在 `Database` 中找到，
 +       也可以完全不用文件而写在代码中：

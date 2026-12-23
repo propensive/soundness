@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 1 0 13873fd1fb38fe771c942da93327440b
++     entry .apply
++       info
++           enveloppe une chaîne, un primitif boxé, un tableau d'octets ou un tableau d'objets sous
++           forme de `Pojo`
+
+@ 0 3 0 0a690dec0115c4db0e5f2a98f084edfd
++     entry .dataEncodable
++       info
++           encode `Data` sous forme de `byte[]`, qui est une feuille
++     entry .optionalEncodable
++       info
++           encode un `Optional` sous forme de tableau de son unique valeur, ou d'aucune
++       detail
++           `Unset` est le tableau vide : aucune feuille d'un `Pojo` ne peut représenter l'absence.
+
+@ 0 2 0 0f04713d8a48b386197a270ed8c0e605
++     entry .dataDecodable
++       info
++           décode `Data` à partir d'un `byte[]`, en levant `Pojo.Error` sinon
++     entry .optionalDecodable
++       info
++           décode un `Optional` à partir d'un tableau d'une valeur ou d'aucune, en levant
++           `Pojo.Error` sinon

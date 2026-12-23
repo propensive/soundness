@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 75 0 081c9a49550a9519018c1498d83bd6eb
++           冲突不是错误：`merge`、`cherryPick`、`revert`、`rebase` 和各种 stash 应用操作会返回一个 `Stopped(operation)` 结果，列出处于冲突中的路径；冲突解决并添加之后，`continue()` 完成该操作。
++       entry .status   每个已更改路径的状态，作为 `Stale[List[Git.PathStatus[worktree.Plane]]]`
++           除非 `untracked = false`，否则包含未跟踪的文件；被忽略的文件只在 `ignored = true` 时包含。
++       entry .diff   工作文件与索引的差异，作为 `Stale[List[Delta]]`
++       entry .diffStaged   索引与 HEAD 的差异，作为 `Stale[List[Delta]]`
++       entry .diffAgainst   工作文件与某个修订版本的差异，作为 `Stale[List[Delta]]`
++       entry .diffBetween   两个提交的树之间的差异，作为普通的 `List[Delta]`
++           以哈希为键，因此不是 `Stale`。
++       entry .tracked   索引跟踪的每个路径，位于句柄的平面上，作为 `Stale` 列表
++       entry .conflicts   处于冲突中的每个路径，位于句柄的平面上，作为 `Stale` 列表
++       entry .currentBranch   检出的分支；HEAD 分离时为 `Unset`；作为 `Stale`
++       entry .stashes   stash 的条目，最新的在前，作为 `Stale[List[Git.Stash.Entry]]`
++       entry .add   暂存路径
++           接受任意数量的 `Path on worktree.Plane`，以 `worktree / "name"` 的形式构成。
++       entry .addAll   暂存所有更改，如同 `git add --all`
++       entry .rm   从索引中移除路径，并且除非指定 `cached`，也从工作树中移除
++           `rm(paths*)(cached, force)`：`force` 会移除有本地更改的路径。
++       entry .mv   在索引和工作树中重命名路径
++       entry .unstage   从索引中移除路径，工作文件保持原样
++       entry .restore   从某个修订版本恢复工作树中的路径（或在指定 `staged` 时恢复索引）
++           `restore(paths*)(source, staged)`：除非给出 `source`，否则从索引恢复。
++       entry .clean   删除未跟踪的文件，若有要求也删除目录或被忽略的文件，返回被删除的路径
++       entry .commit   提交索引，以对 HEAD 的读数为条件，返回新提交的哈希
++           `commit(message, head, author, signer, allowEmpty)`：写入树，在此处组装提交对象——以已配置的身份作为提交者（若 `user.name` 或 `user.email` 未设置，则抛出 `NoSuchConfig`），除非给出 `author`，也以它作为作者——若给出了 `Git.Signer` 则由它签名，存储对象，再通过比较并交换移动 HEAD。
++           树与父提交相比没有变化时，除非指定 `allowEmpty`，否则抛出 `NothingToCommit`。
++           对象是在此组装的，而不是由 `git commit` 生成，因此签名从不离开进程，同一份代码可服务于两种后端；钩子不会运行，也不会参考 `commit.gpgsign`。
++       entry .amend   以新的消息或签名改写末端提交，保留其父提交和作者
++           `amend(message, head, signer)`：树是索引当前的状态。
++           在未诞生的分支上抛出 `NoSuchRef(HEAD)`。
++       entry .reset   按某个 `Git.Reset.Mode` 将 HEAD 移到某个修订版本，以对 HEAD 的读数为条件
++           `Soft` 只移动 HEAD；`Mixed` 同时重置索引；`Hard` 还会重置工作文件；`Merge` 和 `Keep` 是 git 更安全的变体。
++           返回移到的提交；若修订版本无法解析，则抛出 `NoSuchRef`。
++       entry .checkout   检出某个修订版本并分离 HEAD，以对 HEAD 的读数为条件；返回新的读数
++       entry #switch   切换到某个分支，若指定 `create` 则先在 HEAD 处创建它，以对 HEAD 的读数为条件
++           返回新的 `Stale[Git.Head]`。
++           若本地更改会被覆盖，则抛出 `Dirty(paths)`；若 `create` 指定了已存在的分支，则抛出 `RefExists`。
++       entry .merge   将某个修订版本合并入 HEAD，以对 HEAD 的读数为条件，并遵循一种快进方针
++           `merge(revision, head, ff, message, sign)`：`Git.FastForward.Auto` 在能快进时快进，`Only` 拒绝其他任何情况（`NotFastForward`），`Never` 总是创建合并提交。
++           结果为 `FastForwarded`、`Merged`、`UpToDate`，或在冲突时为 `Stopped(operation)`。
++       entry .cherryPick   将提交应用到 HEAD 之上，以对 HEAD 的读数为条件；指定 `noCommit` 时只应用到索引
++       entry .revert   将提交的逆操作应用到 HEAD 之上，以对 HEAD 的读数为条件
++       entry .rebase   将 HEAD 变基到某个修订版本之上，以对 HEAD 的读数为条件，可带选项
++           `rebase(onto, head, upstream, options)`：`upstream` 限定被重放的提交，与 `git rebase --onto` 的用法相同。
++           冲突时的 `Stopped(operation)` 携带已完成和剩余的提交数。
++       entry .pull   从远程仓库获取一个分支并合并或变基，以对 HEAD 的读数为条件
++           `pull(remote, head, branch, mode, activity)`：除非给出 `branch`，否则为当前分支（若 HEAD 不在任何分支上，则抛出 `Detached`）；除非 `mode` 另有指定，否则为 `Git.Pull.Mode.Merge`。
++           需要一个 `Internet`。
++       entry .continue   在冲突解决并添加之后，完成正在进行的操作
++           若没有正在进行的操作，则抛出 `NoOperationInProgress`。
++       entry .skip   跳过正在进行的操作中的当前提交
++       entry .abandon   放弃正在进行的操作，将 HEAD、索引和工作文件恢复到操作开始时的状态
++           即 git 的 `--abort`。
++           返回恢复后的 `Stale[Git.Head]`。
++       entry .quit   离开正在进行的操作而不恢复任何内容，如同 git 的 `--quit`
++       entry .stash   将未提交的状态保存为一个 stash 条目，返回其提交；若无内容可保存则为 `Unset`
++           `stash(message, includeUntracked, keepIndex)`。
++       entry .popStash   应用一个 stash 条目并丢弃它，以该条目仍与列出时一致为条件
++           若条目已消失或已改变，则抛出 `NoSuchStash`。
++           指定 `index = true` 时，索引也会被恢复。
++           冲突是一个 `Stopped` 结果。
++       entry .applyStash   应用一个 stash 条目而不丢弃它，以该条目仍与列出时一致为条件
++       entry .dropStash   删除一个 stash 条目，以该条目仍与列出时一致为条件
++       entry #Under   工作树路径所属的平台：`Linux`
++     entry .Openable   路径如何作为 `Git.Worktree` 打开：定位仓库及其树，并借出一个 `Handle`

@@ -83,12 +83,12 @@ jiku 2 language
 @ 0 1 0 10449cb16c2be4280dce099539ab4b6b
 +       `Containerd.Error` con el motivo `Rejected(Grpc.Status.NotFound, detail)`.
 
-@ 0 1 0 02cf3efbca736efc0620f912b9cc7295
+@ 2 1 0 07686ff4b419fd4b0c4d6031c00c7c72
 +   entry .Error   se lanza cuando falla una llamada a containerd, con la capa que ha fallado como motivo
 
-% 1 1 0 0ec92f2e972f14c51e134e81b6c560a8
+% 3 1 0 1a4111263b7a25051b805c8634d5b055
 
-@ 0 13 0 1bd9ec05452584c10869da658cfd516f
+@ 4 13 0 17c5eb53b4111c660c876761cea48c9e
 +         Error `↯/s.113.2`: _the containerd operation failed because `reason`_. El único error
 +         del cliente: `Containerd(…)`, cada método de un `Containerd` y cada operación sobre un
 +         `Workload` lo lanzan, y ningún otro. Una llamada atraviesa varias capas, cada una con su

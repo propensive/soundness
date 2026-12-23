@@ -1,0 +1,62 @@
+jiku 2 release
+
+@ 0 3 0 16300c36155030110fcd13e1745ddd79
++       Soft keywords are identifiers to the scanner, so they are accented from the parse
++       tree, as the parser read them: the soft modifiers (`inline`, `opaque`, `open`,
++       `transparent`, `infix`, `into`, `erased`, `tracked`, `update`, `consume`) and `using`
++       are `Modifier` where they modify a definition, a parameter or a clause, and
++       `extension`, `derives`, `as` and `end` are `Keyword` where they are keywords; each is
++       a `Term` where it is only a name (`val extension = 1`). The parser is told the
++       language features of `Highlight#features`, on which `consume`, `update`, `erased` and
++       `tracked` depend. In source which does not parse, a soft modifier before a hard
++       keyword is still accented `Modifier`.
++
++       The tokenized parse needs no classpath, with one exception: for a capture set of two
++       references or more, or of none, the parser needs the compiler's definitions, and they
++       are read from wherever the Scala library was loaded from. That costs some milliseconds
++       for such a source. If the library's location cannot be told, the source is parsed
++       without the language features, and its capture sets are not marked. An unterminated
+
+@ 0 1 0 133d6802bb5594991d88dd5b35829d00
++     entry #role   `Role.Binding`, `Role.Usage` or `Role.Capture` for a term or type identifier, else `Unset`
+
+@ 0 2 0 08997fc6720e09f704cd0610db496c3a
++         parameter, pattern or type definition's name is a binding, an identifier referring
++         to one is a usage, and a reference in a capture set is a capture. Keywords, literals
++         and punctuation have no role.
+
+@ 0 1 0 05d78f5f15fdf6a4137ae04a6416d3d6
++     entry .Role   whether a term or type token binds a name, refers to one or names a capture
+
+@ 0 3 0 0e350bd061117cf21790817c7ba1ab2e
++           name — and `Usage` is an identifier referring to a name bound elsewhere. `Capture`
++           is a reference in a capture set, such as `lights` and `curtain` in
++           `Scene^{lights, curtain}` or `prompter` in `Actor -> {prompter} Line`: it names a
++           capability a type retains, and is not evaluated. Of a selected reference
++           (`stage.lights`) the last name is the capture. The parser reads every reference of a
++           capture set as a term, a capture-set variable too, so each has `Accent.Term`. Capture
++           sets are read only under capture checking, which is among the default
++           `Highlight#features`. A role is decided from the parse tree alone, so it is present
++           at tokenized depth, and it is `Unset` on a token which is neither a term nor a type.
+
+@ 1 0 0 1663949776e0db7d0baba66b842ff40b
++
++       Its `#features` are the language features the source is written under, which decide
++       what the parser reads as a modifier: `consume` and `update` are modifiers only under
++       capture checking, `erased` under `erasedDefinitions` and `tracked` under `modularity`.
++       Those three features are the default; a tool which knows a build's settings overrides
++       `features` with them. When there is a `#compilation`, the features are read from the
++       `-language:` options among its arguments instead.
+
+@ 2 0 0 1a23664a906f5e5b1c17a039072b4523
++   entry .features   the language features source is taken to be written under by default
++       `experimental.captureChecking`, `experimental.erasedDefinitions` and
++       `experimental.modularity`, as `-language:` names them: the value of `Highlight#features`
++       unless it is overridden.
++   entry #features   the language features the parser is told of, as `-language:` names them
++       They decide which soft modifiers the parser reads as modifiers. `Highlight.features`
++       by default; not consulted when there is a `#compilation`, whose `-language:` options
++       are used.
+
+@ 0 1 0 180d59c1e5bbbdb004b73a6f053fd667
++       `term`, `typal`, …) and, for a term or type identifier, `binding`, `usage` or `capture`.

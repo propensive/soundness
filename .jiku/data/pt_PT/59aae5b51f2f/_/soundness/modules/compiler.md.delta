@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 1e0e767df7f053601971588e63f93224
++ cujo pai é o seu próprio. Uma classe que está tanto no classloader do compilador como no
++ classpath que está a ser compilado é, portanto, obtida do primeiro. Uma ferramenta construída a partir das
+
+@ 0 1 0 1f39fba0cf77742917c2650243e469e5
++ Por isso o `Scalac` executa o compilador num classloader próprio, que contém o compilador e a
+
+@ 0 1 0 0ffa06b8b284614d18797759b13ab930
++ avisos com a sua marcação semântica, progresso e sessões aquecidas são os mesmos onde quer que o

@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 1c3dbf6dbe38cf51118524ee6f72a407
++ ### Der Classloader des Compilers
+
+@ 0 5 0 036bc3dde86541821411da85b8d188cd
++ Der Compiler findet die Makros, die er expandiert, und die Plugins, die ihm gegeben werden,
++ über einen Classloader, dessen Elternteil sein eigener ist. Eine Klasse, die sowohl im
++ Classloader des Compilers als auch auf dem kompilierten Klassenpfad liegt, wird daher aus
++ Ersterem genommen. Ein Werkzeug, das aus den Bibliotheken gebaut ist, die es kompiliert, würde
++ seine eigene Kopie eines Makros ausführen und nicht die, die es gerade eben kompiliert hat.
+
+@ 0 4 0 1c2810f6edebcaef13020b9d04114f8b
++ Deshalb führt `Scalac` den Compiler in einem eigenen Classloader aus, der den Compiler und die
++ Scala-Bibliothek enthält und sonst nichts vom Werkzeug. Dafür muss nichts importiert werden.
++ Optionen, Diagnosen mit ihrem semantischen Markup, Fortschritt und warme Sitzungen sind
++ dieselben, wo auch immer der Compiler läuft.
+
+@ 0 2 0 183978a0f57ff88e125c10be01f2814c
++ Die Wahl ist ein kontextuelles `Scalac.Loading`. Ein Werkzeug, das die JARs des Compilers hat,
++ kann dem Compiler einmalig einen daraus erzeugten Classloader geben und ihn behalten:
+
+% 2 1 0 0542a7bbad932c8d16a3afebd86580f9
+
+% 0 1 0 1ff1c0128ca8c35b188b1a39d8b72339
+
+% 0 1 0 1876f3a1e066aea31e8105a1505ba8e2
+
+% 1 1 0 15df16b7f55a744e0220efffbb8ffe20
+
+% 0 1 0 04d202b636466f7d1e7ed50cd962ff33
+
+% 0 1 0 0d8fa40d834d32fe081866c946dc03fe
+
+% 1 1 0 0049ee4dd4cb2dde1ac472525d8f780d
+
+@ 0 3 0 124b347afba5ddae143b9c260a06ccc3
++ `Scalac.Loading.Shared` ist der Compiler im eigenen Classloader des Werkzeugs, für ein
++ Werkzeug, das mit den eigenen Werten des Compilers arbeitet, wie es die [typgeprüfte
++ Hervorhebung](syntax-highlighting.md) mit dem Frontend einer Sitzung tut.

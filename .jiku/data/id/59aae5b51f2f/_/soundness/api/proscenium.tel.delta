@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
++ entry .switch   `value.switch { case … => … }`: sebuah `match` yang case-casenya dicapai melalui perfect hash
++     Menerima case-case sebuah `match` dan, saat kode dikompilasi, menemukan perfect hash dari
++     konstanta-konstanta yang ditetapkannya, sehingga sebuah subjek menuju satu-satunya case yang
++     mungkin cocok dengannya tanpa diuji terhadap case-case lainnya. Setiap case mempertahankan pola,
++     pengikatan, dan guard-nya sendiri; subjek yang tidak cocok dengan case yang dicapainya menuju case
++     terakhir, jika case itu cocok dengan segalanya. Literal, teks `t"…"`, dan case enumerasi adalah
++     konstanta, baik sendiri maupun di dalam tuple dan case class. Case yang tidak dapat di-hash
++     merupakan galat kompilasi, dan case yang terlalu sedikit untuk layak di-hash dicocokkan secara
++     bergiliran. Karena ia adalah ekstensi pada setiap nilai, ia menyembunyikan ekstensi lain bernama
++     `switch` yang tidak berada dalam cakupan leksikal; anggota dengan nama itu lebih diutamakan daripadanya.
+
+@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
++ entry .Solvable   menyatakan, untuk sebuah tipe, apa yang harus dilakukan bila tidak ada given untuknya yang ditemukan
+
+% 1 1 0 14155c96b9b96ecd04436186b90f1544
+
+@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
++       Tipe yang diminta sebagai nilai kontekstual, dan sering tidak ada karena
++       alasan yang diketahui penulisnya, menyatakan apa yang harus dilakukan
++       dengan instans `Solvable` untuk dirinya sendiri, di objek pendampingnya:
+
+% 2 1 0 181324c5047b53960fe9075f213ceff9
+
+% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+
+% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+
+% 0 1 0 08ce4265beb106e305b5b63bf611754e
+
+% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+
+% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+
+% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+
+@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
++       Instans itu tidak pernah menjadi kandidat dalam pencarian tipe itu sendiri, sehingga tidak
++       mengubah apa pun tentang apa yang ter-resolve. Ia hanya dibaca oleh apa pun yang menjelaskan
++       pencarian yang telah gagal: catch-all milik Frontier, `explainMissingContext`, mencari `Solvable`
++       dari apa yang dicari, dan dari setiap persyaratan yang tidak dipenuhi kandidat-kandidatnya, lalu
++       mengawali pesannya dengan teks itu. Tidak seperti pesan `@implicitNotFound`, teks itu boleh
++       disusun: ia dibaca dari given saat kode yang kekurangan nilai itu dikompilasi, dan tidak ada yang
++       dijalankan untuk menghitungnya, sehingga given itu harus `transparent inline`, dan teksnya berupa
++       literal setelah di-inline. Artinya teks yang ditulis langsung, teks yang dirangkai dari literal
++       dan `.name`, atau teks yang telah dihitung oleh makro.
++   entry .apply   `Solvable[self](text)`: instans yang keterangannya berupa sebuah teks
++   entry .name   `Solvable.name[subject]`: nama sebuah tipe sebagaimana akan dituliskan, sebagai literal
++       Untuk teks yang menyebut tipe yang dibicarakannya, seperti parameter tipe
++       dari given itu: `Solvable("there is no verse in "+Solvable.name[metre])`.
++   entry .named   makro di balik `.name`
++   entry #Self   tipe yang ketiadaannya dijelaskan oleh instans itu
++   entry #text   apa yang harus dilakukan atas ketiadaan itu
+
+@ 0 9 0 11aa84703be4960419ce5bd212060698
++ entry .Switchable   menyatakan pola mana dari sebuah tipe yang merupakan konstanta yang dapat di-hash oleh `switch`
++     `T is Switchable` dirujuk oleh makro `switch` saat ia berekspansi, untuk setiap posisi bertipe `T`
++     dalam case-casenya: `constant` membaca pohon sebuah pola dan memberikan word yang ditetapkannya, jika
++     pola itu adalah konstanta; `word` memberikan kode yang menghitung word yang sama dari nilai saat program
++     berjalan; dan `cost` menyatakan berapa biaya satu pengujian konstanta semacam itu bagi sebuah `match`,
++     dengan perbandingan dua bilangan bulat berbiaya satu. Kedua word itu harus sama untuk nilai-nilai yang
++     sama. Sebuah instans dimuat dan dijalankan oleh kompiler, sehingga ia harus berupa objek yang dikompilasi
++     sebelum kode yang melakukan switch pada tipenya. Objek pendampingnya memuat instans untuk tipe-tipe
++     bilangan bulat, `Char`, `Boolean`, `String`, dan enumerasi; `Text` memiliki instansnya sendiri.
+
+@ 0 9 0 0d818e3e17d2a1b417f8f22527c60783
++ entry .tailrec   `scala.annotation.tailrec`, diekspor ulang
++ entry .targetName   `scala.annotation.targetName`, diekspor ulang
++ entry .StaticAnnotation   `scala.annotation.StaticAnnotation`, diekspor ulang: dasar dari anotasi pengguna
++ entry .missingContext   `scala.annotation.implicitNotFound`, diganti namanya: pesan untuk given yang tidak ada
++     `@missingContext("…")` pada sebuah typeclass atau tipe sebuah given menetapkan galat yang
++     dilaporkan ketika tidak ada instans yang ditemukan.
++ entry .uncheckedVariance   `scala.annotation.unchecked.uncheckedVariance`, diekspor ulang
++ entry .uncheckedCaptures   `scala.annotation.unchecked.uncheckedCaptures`, diekspor ulang
++ entry .uncheckedStable   `scala.annotation.unchecked.uncheckedStable`, diekspor ulang

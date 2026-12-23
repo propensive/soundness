@@ -1,0 +1,120 @@
+jiku 2 language
+
+% 0 1 0 0ab3746926c56af501fc774792d9e421
+
+% 3 1 0 0805dcbb8616129a07585224d7571733
+
+% 3 1 0 1859a9471f80f3de08cea4d95c2eedf4
+
+% 3 1 0 0bf8f7f2f8b108b2099140f71e31fc14
+
+% 0 1 0 04c2ca9d18035a7907cf98644288452c
+
+% 3 1 0 09df6707c37079280f2b83422bb36eb5
+
+@ 0 30 0 12f3d0cc5e9c76ce0600dbd45b50cde2
++         필드는 다음과 같습니다. 키 교환 방식인 `kex`(`curve25519-sha256`,
++         `curve25519-sha256@libssh.org`, `ecdh-sha2-nistp256`), 호스트 키 알고리즘인
++         `hostKey`(`ssh-ed25519`, `ecdsa-sha2-nistp256`, `rsa-sha2-512`, `rsa-sha2-256`), 양방향으로
++         제안되는 `cipher`(`chacha20-poly1305@openssh.com`, `aes256-gcm@openssh.com`,
++         `aes128-gcm@openssh.com`), AEAD 암호는 결코 쓰지 않지만 프로토콜이 이름을 요구하는
++         `mac`(`hmac-sha2-256`), 그리고 `compression`(`none`)입니다. 이 기본값에 없는 이름은
++         쓰인 그대로 서버에 보내지지만 전송 계층이 구현하지 않으므로,
++         `Ssh.Algorithms(cipher = List(t"none"))`은 합의되지 않고 모든 서버에서 거부됩니다.
++     entry .default   기본 목록을 제안하는 given: Curve25519, Ed25519, ChaCha20-Poly1305가 먼저
++         컴패니언을 통해 암시적 스코프에 있으므로 `Transport`는 기본값을 쓰는 데 임포트가 필요
++         없습니다. 지역 `given Ssh.Algorithms`가 이것보다 우선합니다.
++     entry #kex   키 교환 방식들, 가장 선호하는 것부터
++     entry #hostKey   호스트 키 알고리즘들, 가장 선호하는 것부터
++     entry #cipher   암호들, 가장 선호하는 것부터, 양방향으로 제안됨
++     entry #mac   MAC 알고리즘들, 프로토콜을 위해 이름만 붙임; AEAD 암호는 자체 무결성을 지님
++     entry #compression   압축 방식들: `none`
++   entry .defaultPort   22번 포트, 다른 포트를 지정받지 않는 한 SSH 서버가 수신 대기하는 포트
++   entry .KeyType   공개 키의 타입, OpenSSH가 붙이는 이름으로 나타냄
++     entry .apply   이름을 가진 타입, OpenSSH에 그런 타입이 없으면 `Unset`
++     entry #name   이름, 키 자체의 블롭 맨 앞에 오고 `known_hosts` 줄에서는 호스트 뒤에 옴
++     entry .Ed25519   `ssh-ed25519`
++     entry .Rsa   `ssh-rsa`
++     entry .EcdsaP256   `ecdsa-sha2-nistp256`
++     entry .EcdsaP384   `ecdsa-sha2-nistp384`
++     entry .EcdsaP521   `ecdsa-sha2-nistp521`
++     entry .Dsa   `ssh-dss`
++     entry .SecurityKeyEd25519   `sk-ssh-ed25519@openssh.com`
++     entry .SecurityKeyEcdsaP256   `sk-ecdsa-sha2-nistp256@openssh.com`
++   entry .HostKeys   서버의 호스트 키에 대한 정책: 서버가 제시한 키를 보고 계속할지 여부
+
+% 0 1 0 1b3fe4f787e431ef01dd3b842c6d344c
+
+% 0 1 0 113e88c4b11e69aa02f616b1486f85c9
+
+% 0 2 0 0f50b5971cf4d001000a049b3b248b4b
+
+@ 0 8 0 03cdc5027eb24ab515cbb19330af2de0
++       `Transport(duplex, host, port)`는 이미 서버에 연결된 coaxial `Duplex`를 감쌉니다.
++       `#connect`는 식별 교환과 첫 키 교환(RFC 4253 §4와 §7: 양방향의 `KEXINIT`, 한 번의 ECDH
++       왕복, 교환 해시, 그에 대한 호스트 키의 서명, 그리고 `NEWKEYS`)을 수행하며, 무엇이든
++       신뢰하기 전에 서버의 키를 스코프에 있는 `Ssh.HostKeys` 정책에 비추어 검사합니다. 그 뒤로는
++       `#send`와 `#receive`가 합의된 AEAD 암호로 암호화된 패킷 페이로드를 한 번에 하나씩
++       옮깁니다. `#authenticate`는 그 위의 RFC 4252 공개 키 인증이고, `Session`은 다시 그 위의
++       연결 프로토콜입니다.
+
+% 3 1 0 1eb3a94fc5d5260f0c757fd02f1fca2c
+
+@ 0 5 0 12a4c533776d32b90e3984049f385493
++       생성자는 `Ssh.Provider`, `Ssh.Algorithms`, `Ssh.HostKeys`, `Hash
++       in Sha2[256]`을 컨텍스트 값으로 받으며, 모든 연산은 `Tactic[Ssh.Error]`와 `Diagnostics`를
++       받습니다. `host`과 `port`는 호스트 키 정책에 묻는 대상이므로, 해석된 주소가 아니라
++       사용자가 서버를 아는 이름(`known_hosts`에서처럼)이어야 합니다.
+
+% 3 1 0 1a730ab33f203844092110f71f101ee1
+
+% 16 1 0 00e9dff41e15cd491361b122436a7798
+
+% 16 1 0 05724476ad7ccfb30ac53d6800620a65
+
+% 16 1 0 0ec18bdb59218e660293e81ce96a788c
+
+% 16 1 0 0c761c95eb9616a1026ca31c1f5c9984
+
+% 0 5 0 1c6de4f9efcc0cc10dd0d07ebe85bf18
+
+@ 0 23 0 183209c9f81bcd240d97e0aa9fd3521f
++         키는 OpenSSH 자체의 블롭으로 보관되므로, 어떤 타입의 제시된 키와도 비교할 수 있고 읽은
++         그대로 다시 인코딩할 수 있습니다.
++     entry #marker   `@revoked`, `@cert-authority`, 평범한 항목이면 `Unset`
++     entry #host   호스트를 지정하는 패턴이나 해시
++     entry #keyType   줄이 지정하는 키 타입: `ssh-ed25519`, `ecdsa-sha2-nistp256`, `ssh-rsa`
++     entry #key   base64에서 디코딩한 키 블롭, 자기 타입으로 시작하며 그 타입은 줄의 타입과 같아야 함
++     entry #comment   키 뒤의 나머지 줄, 아니면 `Unset`
++     entry #revoked   마커가 `@revoked`인지 여부
++     entry #authority   마커가 `@cert-authority`인지 여부
++   entry .apply   파일 전체 텍스트를 파싱함, 주석과 키가 아닌 줄은 건너뜀
++       파싱할 수 있는 줄마다 `Entry` 하나를 파일 순서대로 만듭니다. base64가 디코딩되지 않거나
++       블롭이 줄이 지정하는 타입으로 시작하지 않는 줄은 키가 아니므로, OpenSSH처럼 건너뜁니다.
++   entry .entry   한 줄을 파싱함, 빈 줄이거나 주석이거나 키가 아니면 `Unset`
++       필드는 공백에서 나뉩니다. 앞에 오는 `@…` 단어는 마커이고, 그 뒤에 호스트, 타입, base64가
++       오며, 그 뒤의 모든 것은 주석입니다. 솔트나 해시가 디코딩되지 않는 해시된 호스트는
++       `Unset`입니다.
++   entry .glob   `*`와 `?`를 쓰는 셸 스타일 글롭, OpenSSH가 호스트 이름을 맞춰 보듯 대소문자를 구별하지 않고 일치시킴
++       `KnownHosts.glob(t"*.example.com", t"Git.Example.COM")`는 `true`입니다. 같은 매처가
++       `SshConfig`의 `Host` 패턴에도 쓰입니다.
++   entry .line   호스트와 그 키에 대한 `known_hosts` 줄, `ssh-keyscan`이 쓰는 대로
++       `KnownHosts.line(host, port, keyType, key)`: 포트 22이면 호스트를 그대로, 아니면
++       포트와 함께 대괄호로 감싸 쓰고, 그다음 타입, 그다음 base64로 된 키 블롭을 씁니다.
+
+% 0 1 0 184d87dabd6debcc0b9f04f6d7bc5dda
+
+@ 0 9 0 13035ea3f26d5e1613604603c8c5d147
++   entry #entries   파일의 항목, 파일 순서대로
++   entry #lookup   호스트와 포트(기본값 22)를 지정하는 항목, 폐기 여부와 관계없이 파일 순서대로
++       해시된 항목에는 `Crypto`가 필요합니다. 인증 기관 항목도 포함되며, `#verify`가 이를
++       걸러 냅니다.
++   entry #verify   호스트가 OpenSSH 블롭으로 제시한 키에 대한 판정
++       `verify(host, port, keyType, key)`: `@revoked`로 표시된 일치하는 항목 중 하나라도 그
++       키를 담고 있으면 `Revoked`, 그렇지 않고 폐기되지 않았고 인증 기관도 아닌 항목 중 하나라도
++       그 키를 담고 있으면 `Known`, 그렇지 않고 호스트에 그 키 타입의 항목이 있으면 `Changed`,
++       그 밖에는 `Unknown`입니다. 해시된 항목에는 `Crypto`가 필요합니다.
+
+% 0 1 0 1148f54fc8b1fab20d7780425abf29f8
+
+% 0 1 0 0b96d937f7f4696c175f943fb3b9bb04

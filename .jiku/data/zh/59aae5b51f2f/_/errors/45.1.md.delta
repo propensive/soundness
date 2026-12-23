@@ -1,0 +1,30 @@
+jiku 2 language
+
+% 0 1 0 042c87c90d225ea30a24d7b1c3bf3487
+
+@ 0 1 0 1107dcdde839399c0a9e7351ddf43759
++ 当从文本解码 `Locale`，而该文本指明的语言不是它可以取的语言时引发。
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 原因
+
+@ 0 5 0 112d9c27cd98ef8b0da84c05cf705f77
++ `Locale` 会被解码为其类型中的某一种语言：`t"fr".as[Locale[en & fr]]` 是英语或法语。
++ 只读取文本中的语言部分，且不区分大小写，因此 `fr`、`FR` 和 `fr-CA` 都是法语。
++ 不属于类型中任何一种语言的代码就是这个错误。消息为
++ `the language $code is not one of the supported languages: $supported`，
++ 其中指明了读到的代码以及类型中各语言的代码。
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 解决方法
+
+@ 0 4 0 07e5b0f7bc6604cb028b20d9d5fab832
++ 文本通常来自程序之外，来自某个头部或某项设置，因此错误在解码区域设置的地方处理：
++ `safely(text.as[Locale[en & fr]]).or(Locale(en))` 把不受支持的语言读取为英语。要支持该语言，
++ 就把它加入类型，并为该区域设置读取的每个 `Polyglot` 提供它的翻译。
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 另请参阅
+
+@ 0 1 0 017b0721b949064b068eafae4658b848
++ - 源码：`lib/cosmopolite/src/core/cosmopolite.Locale.scala`

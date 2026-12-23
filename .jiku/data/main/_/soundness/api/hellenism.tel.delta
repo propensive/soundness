@@ -16,3 +16,5 @@ jiku 2 release
 +       a part of a program a copy of its own, apart from the rest, when the program is a single
 +       JAR. Anthology runs the Scala compiler apart from the tool which calls it this way.
 +
+
+@ 0 15 0 0a7f58ee2dc083081acc07aa72158383

@@ -39,12 +39,12 @@ jiku 2 language
 +           キャプチャ集合が読まれるのはキャプチャ検査のもとでだけであり、キャプチャ検査はデフォルトの `Highlight#features` に含まれる。
 +           役割は構文木だけから決まるので、トークン化の深さでも存在し、項でも型でもないトークンでは `Unset` である。
 
-@ 0 6 0 1d8b478f3007634616103035cdea951b
+@ 2 6 0 061b458507ba5f9b1e08722c9beb2272
 +       その `#features` は、ソースが書かれている前提の言語機能であり、パーサーが何を修飾子として読むかを決める。`consume` と `update` はキャプチャ検査のもとでだけ修飾子であり、`erased` は `erasedDefinitions` のもとで、`tracked` は `modularity` のもとで修飾子になる。
 +       この三つの機能がデフォルトである。ビルドの設定を知っているツールは、それで `features` を上書きする。
 +       `#compilation` があるときは、代わりにその引数の中の `-language:` オプションから機能が読まれる。
 
-@ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
+@ 1 8 0 017a3e2ea7111e9d19a978d5a161fe7b
 +   entry .features   ソースが書かれている前提とデフォルトで見なされる言語機能
 +       `-language:` での名前で、`experimental.captureChecking`、`experimental.erasedDefinitions`、`experimental.modularity`。上書きされない限り、これが `Highlight#features` の値である。
 +   entry #features   パーサーに伝えられる言語機能。`-language:` での名前で

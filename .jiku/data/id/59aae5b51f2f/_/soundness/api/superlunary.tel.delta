@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 9 0 051349002b84dfc208aeac58bbba68a3
++         Galat `↯/s.121.1`: _failed to perform a remote operation because `reason`_. Ini adalah
++         kegagalan marshal dan deployment di sekitar kode yang di-stage, bukan kegagalan kode itu
++         sendiri; blok yang di-stage yang tidak dapat dikompilasi memunculkan `Compiler.Error`
++         sebagai gantinya. Alasannya adalah salah satu case dari `Rig.Error.Reason`. Rig yang
++         mengetahui lebih banyak memberikannya sebagai `detail`, sebuah `Message` opsional yang
++         mengikuti alasan itu: mengapa sebuah proses tidak dapat dijalankan, atau apa yang ditulisnya
++         sebelum gagal.
++     entry #reason   mengapa operasi remote gagal
++     entry .Reason   mengapa sebuah operasi remote gagal: serialisasi, deserialisasi, staging, atau invokasi
++         Sebuah enum, masing-masing dengan nomor yang melengkapi kode galat:
+
+@ 0 7 0 05087e23c4db8e0807373f54996ebbe2
++ entry .Jvm   rig yang menjalankan kode yang di-dispatch dalam subproses JVM baru
++     Sebuah `Rig` yang `Target`-nya adalah `LocalClasspath` dan yang nilai-nilainya melintas sebagai
++     teks JSON: kelas-kelas yang di-stage dikompilasi ke dalam direktori sementara, dan setiap
++     dispatch meluncurkan `java -classpath … superlunary.Executor` dengan input yang telah dikodekan
++     dalam sebuah berkas sementara, yang boleh berukuran berapa pun, dan membaca hasil yang telah
++     dikodekan dari output standarnya. Rig ini memberikan isolasi penuh dengan biaya waktu start-up
++     JVM pada setiap pemanggilan. Subproses yang gagal memunculkan `Rig.Error` dengan alasan
++     `Invocation`.
+
+@ 0 9 0 1bb3d213de90f509069a69abb378ddb2
++       Ada di `superlunary.jvm`; tidak untuk digunakan secara langsung. `main` memuat kelas
++       terkompilasi `Generated$Code$From$Quoted`, menerapkannya pada argumen pertamanya, dan mencetak
++       hasilnya, dengan output standar lainnya ditekan sehingga hanya hasilnya yang sampai ke
++       induknya. Ketika argumen pertamanya adalah `--input-file` (`Executor.InputFile`), inputnya
++       adalah isi UTF-8 dari berkas yang disebutkan oleh argumen kedua: sebuah baris perintah tidak
++       dapat membawa input yang besar. Inilah `Executor` di payung `soundness`; `apoplexy.Executor`
++       tidak diekspor, untuk menghindari tabrakan.
++   entry .run   menerapkan kode yang di-stage pada input yang telah dikodekan, mengembalikan output yang telah dikodekan
++   entry .main   menjalankan kode yang di-stage pada argumen pertama, hanya mencetak hasilnya

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1bfaeecd284c527110316d7474955bd0
++     Ein Typ kann sein Fehlen selbst erklären, mit einer `Solvable`-Instanz in seinem
++     Companion. Wo das Gesuchte eine hat, oder eine Anforderung, die seine Kandidaten
++     unerfüllt ließen, beginnt die Meldung mit deren Text, und der Baum folgt.
++     `List#size` ohne seine Freigabe wird so erklärt: _this counts the elements of a
++     linked list by walking all of them_, samt dem Import, der das akzeptiert.

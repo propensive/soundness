@@ -84,12 +84,12 @@ jiku 2 language
 +   entry #tasks   守护进程已知的所有任务，可选择过滤
 +       `client.tasks()` 或 `client.tasks(filter)`，即任务服务的 `List` 调用。
 
-@ 0 1 0 02cf3efbca736efc0620f912b9cc7295
+@ 2 1 0 07686ff4b419fd4b0c4d6031c00c7c72
 +   entry .Error   containerd 调用失败时抛出，以失败的那一层作为其原因
 
-% 1 1 0 0ec92f2e972f14c51e134e81b6c560a8
+% 3 1 0 1a4111263b7a25051b805c8634d5b055
 
-@ 0 13 0 1bd9ec05452584c10869da658cfd516f
+@ 4 13 0 17c5eb53b4111c660c876761cea48c9e
 +         错误 `↯/s.113.2`：_the containerd operation failed because `reason`_。
 +         客户端唯一的错误：`Containerd(…)`、`Containerd` 的每个方法以及对 `Workload` 的每项操作都只抛出它，不抛出别的错误。
 +         一次调用要穿过若干层，每一层都有自己的错误，而 `.Reason` 说明是哪一层失败，并携带该层自身的原因：`Rejected(status, detail)`（1），守护进程以不是 `Ok` 的 gRPC 状态作答时，例如针对它没有的容器；`Transport(cause)`（2），一个 `Http2.Error.Reason`，HTTP/2 连接失败时；`Interrupted(cause)`（3），一个 `Async.Error.Reason`，调用被取消或超时时；`Malformed(cause)`（4），一个 `Protobuf.Error.Reason`，消息无法解码时；以及 `Unreachable(cause)`（5），一个 `Socket.Error.Reason`，守护进程的套接字无法连接时。

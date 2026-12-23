@@ -2,7 +2,7 @@ jiku 2 language
 
 % 0 3 0 07703b3febad64fa0797cb8f4e77562d
 
-@ 0 5 0 0ede738cfa429f1903301a45b7e70549
+@ 2 5 0 0b0e1fa56f599e9a086be95c612f1c69
 + `fetch` recebe uma URL, e um método quando não é `GET`; `submit` recebe também um corpo, e o
 + envia como `POST` a menos que receba outro método. Cada um recebe os seus cabeçalhos como
 + `headers = List(…)`. A URL dá à requisição o host e o caminho, e a conexão é sempre a da

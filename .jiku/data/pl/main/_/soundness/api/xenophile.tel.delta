@@ -72,7 +72,7 @@ jiku 2 language
 +       czym tamta zostaje rozstrzygnięta.
 +   entry #recover   obietnica wartości, którą zostaje rozstrzygnięta obietnica, albo tego, co funkcja tworzy z jej niepowodzenia
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
+@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
 +       Gdy funkcja sama daje obietnicę, wynikiem jest obietnica tego, czym tamta zostaje
 +       rozstrzygnięta, tak jak dla `#map`.
 
@@ -88,7 +88,7 @@ jiku 2 language
 +       Domyślnie `Unset`, a dla dialektu samorozwiązującego się, gdy typu nie ma na ścieżce klas
 +       kompilacji: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
+@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
 +     Argument typu to to, co daje wywołanie, i nie da się go wywnioskować. `call()` zapisane bez
 +     niego jest błędem kompilacji _the type of what `call` yields is not known here_: należy
 +     napisać `call[Text]()` albo `call[Unit]()` dla wywołania wykonanego tylko dla jego efektu.

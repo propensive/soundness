@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 57 0 0950de26297a342c13aac6844cf0bb5f
++         `Fullscreen`、`Standalone`、`MinimalUi` 或 `Browser`，在清单中分别写作
++         `fullscreen`、`standalone`、`minimal-ui` 和 `browser`。
++     entry .showable   按清单中的写法显示 `Display`
++   entry .Strategy   worker 如何应答请求：从缓存、从网络，或两者兼用
++     detail
++         由四个分支组成的枚举：
++
++         ```tabular
++         column  分支
++         column  应答
++         row  `CacheFirst`  缓存中有时从缓存应答；否则从网络应答
++         row  `NetworkFirst`  从网络应答；网络无法到达时从缓存应答
++         row  `Refreshing`  缓存中有时立即从缓存应答，同时取回网络的应答并留待下次使用；缓存中什么也没有时从网络应答
++         row  `NetworkOnly`  不应答：worker 把请求留给浏览器，也不保留任何东西
++         ```
++
++         来自网络的应答只有在成功时才保留在缓存中。
++         策略只适用于对应用自身来源的 `GET` 请求；
++         其他请求都留给浏览器。
++     entry .showable   把 `Strategy` 显示为 `cache-first`、`network-first`、`refreshing` 或 `network-only`
++   entry .manifestPath   提供清单的路径：`/manifest.webmanifest`
++   entry .workerPath   提供 service worker 的路径：`/worker.js`
++       位于根路径，因为 worker 只能控制位于其加载路径之下的页面。
++   entry .registrationPath   提供注册该 worker 的脚本的路径：`/register.js`
++   entry .iconPath   提供图标的路径：`/icon-<width>.png`
++   entry #name   应用的名称
++   entry #short   较短的名称，用于空间紧张之处
++   entry #description   应用的用途
++   entry #start   已安装的应用打开时所在的页面
++   entry #display   显示多少浏览器界面；未指定时为 `Standalone`
++   entry #theme   应用周围浏览器界面的颜色
++   entry #background   应用加载时显示的颜色
++   entry #icons   应用的图标，每个都是 PNG 图像，按宽度区分
++   entry #offline   worker 在安装时存储的路径，在没有网络时用来应答
++       每个路径都单独取回并存储：无法取回的会在 worker 的控制台上报告，
++       其余的则予以保留。
++   entry #version   应用的版本：新版本有新的缓存，并删除旧的缓存
++       缓存命名为 `<name>-<version>`。新版本的 worker 接管时，
++       它删除每个以该应用和另一个版本命名的缓存，不删除其他缓存。
++   entry #pages   对被导航到的页面的策略；未指定时为 `NetworkFirst`
++   entry #assets   对其他任何请求的策略；未指定时为 `CacheFirst`
++   entry #strategies   有自己策略的路径
++       策略适用于它的路径以及该路径之下的每个路径。
++       有多个策略适用时，由路径最长的那个决定。
++   entry #manifest   Web 应用清单，即浏览器读取的 JSON
++   entry #registration   页面为注册 service worker 而运行的脚本
++   entry #worker   service worker
++       安装时，它把清单、图标和 `#offline` 路径存入一个以应用及其版本命名的缓存，
++       接管时，它删除较早版本的缓存。
++       此后它按路径的 `Pwa.Strategy` 应答对应用自身来源的每个 `GET` 请求：
++       取 `#strategies` 中的策略，否则导航用 `#pages`，
++       其他任何请求用 `#assets`。
++   entry #head   页面为加入该应用而在其 head 中包含的内容
++       一个指向清单的链接，以及注册脚本。
++   entry #serve   应答对应用某一部分的请求，并把其他请求留给它的参数
++       清单以 `application/manifest+json` 提供，两个脚本以
++       `text/javascript` 提供，每个图标以 `image/png` 提供。

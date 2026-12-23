@@ -1,0 +1,102 @@
+jiku 2 language
+
+% 0 1 0 0ab3746926c56af501fc774792d9e421
+
+% 3 1 0 0805dcbb8616129a07585224d7571733
+
+% 3 1 0 1859a9471f80f3de08cea4d95c2eedf4
+
+% 3 1 0 0bf8f7f2f8b108b2099140f71e31fc14
+
+% 0 1 0 04c2ca9d18035a7907cf98644288452c
+
+% 3 1 0 09df6707c37079280f2b83422bb36eb5
+
+@ 0 30 0 12f3d0cc5e9c76ce0600dbd45b50cde2
++         各フィールドは次のとおりである。`kex` は鍵交換の方式（`curve25519-sha256`、`curve25519-sha256@libssh.org`、`ecdh-sha2-nistp256`）、`hostKey` はホスト鍵のアルゴリズム（`ssh-ed25519`、`ecdsa-sha2-nistp256`、`rsa-sha2-512`、`rsa-sha2-256`）、`cipher` は両方向で提示される暗号方式（`chacha20-poly1305@openssh.com`、`aes256-gcm@openssh.com`、`aes128-gcm@openssh.com`）、`mac`（`hmac-sha2-256`）は AEAD 暗号方式が使うことはないがプロトコル上名前を挙げる必要があるもの、そして `compression`（`none`）である。
++         これらのデフォルトにない名前は、書かれたとおりにサーバーへ送られるが、トランスポートには実装されていない。したがって `Ssh.Algorithms(cipher = List(t"none"))` は、合意されるのではなく、すべてのサーバーに拒否される。
++     entry .default   デフォルトのリストを提示する given：Curve25519、Ed25519、ChaCha20-Poly1305 が先頭
++         コンパニオンを通じて暗黙のスコープにあるので、`Transport` はインポートなしにデフォルトを使える。ローカルな `given Ssh.Algorithms` はこれより優先される。
++     entry #kex   鍵交換の方式。最も優先されるものが先頭
++     entry #hostKey   ホスト鍵のアルゴリズム。最も優先されるものが先頭
++     entry #cipher   暗号方式。最も優先されるものが先頭で、両方向で提示される
++     entry #mac   MAC アルゴリズム。プロトコルのために名前を挙げるだけで、AEAD 暗号方式は自身で完全性を担う
++     entry #compression   圧縮の方式：`none`
++   entry .defaultPort   ポート 22。別のポートを指定されない限り、SSH サーバーが待ち受けるポート
++   entry .KeyType   公開鍵の種類。OpenSSH が付ける名前で表す
++     entry .apply   その名前を持つ種類。OpenSSH にそのような種類がなければ `Unset`
++     entry #name   名前。鍵自身の blob の先頭にあり、`known_hosts` の行ではホストの後に続く
++     entry .Ed25519   `ssh-ed25519`
++     entry .Rsa   `ssh-rsa`
++     entry .EcdsaP256   `ecdsa-sha2-nistp256`
++     entry .EcdsaP384   `ecdsa-sha2-nistp384`
++     entry .EcdsaP521   `ecdsa-sha2-nistp521`
++     entry .Dsa   `ssh-dss`
++     entry .SecurityKeyEd25519   `sk-ssh-ed25519@openssh.com`
++     entry .SecurityKeyEcdsaP256   `sk-ecdsa-sha2-nistp256@openssh.com`
++   entry .HostKeys   サーバーのホスト鍵に関するポリシー：提示された鍵を見て、続行するかどうか
+
+% 0 1 0 1b3fe4f787e431ef01dd3b842c6d344c
+
+% 0 1 0 113e88c4b11e69aa02f616b1486f85c9
+
+% 0 2 0 0f50b5971cf4d001000a049b3b248b4b
+
+@ 0 8 0 03cdc5027eb24ab515cbb19330af2de0
++       `Transport(duplex, host, port)` は、すでにサーバーに接続している coaxial の `Duplex` を包む。
++       `#connect` は識別文字列の交換と最初の鍵交換（RFC 4253 §4 と §7：双方向の `KEXINIT`、一往復の ECDH、交換ハッシュ、それに対するホスト鍵の署名、そして `NEWKEYS`）を行い、何かを信頼する前にサーバーの鍵をスコープ内の `Ssh.HostKeys` ポリシーと照合する。それ以降、`#send` と `#receive` は、合意された AEAD 暗号方式で暗号化された一つのパケットのペイロードを一度に一つずつ運ぶ。
++       `#authenticate` はその上にある RFC 4252 の公開鍵認証であり、`Session` はさらにその上にあるコネクションプロトコルである。
+
+% 3 1 0 1eb3a94fc5d5260f0c757fd02f1fca2c
+
+@ 0 5 0 12a4c533776d32b90e3984049f385493
++       コンストラクターは `Ssh.Provider`、`Ssh.Algorithms`、`Ssh.HostKeys`、`Hash in Sha2[256]` をコンテキスト値として受け取り、すべての操作は `Tactic[Ssh.Error]` と `Diagnostics` を受け取る。
++       `host` と `port` はホスト鍵ポリシーに問い合わせられるものなので、解決済みのアドレスではなく、ユーザーがサーバーを呼ぶ名前（`known_hosts` にあるもの）であるべきである。
+
+% 3 1 0 1a730ab33f203844092110f71f101ee1
+
+% 16 1 0 00e9dff41e15cd491361b122436a7798
+
+% 16 1 0 05724476ad7ccfb30ac53d6800620a65
+
+% 16 1 0 0ec18bdb59218e660293e81ce96a788c
+
+% 16 1 0 0c761c95eb9616a1026ca31c1f5c9984
+
+% 0 5 0 1c6de4f9efcc0cc10dd0d07ebe85bf18
+
+@ 0 23 0 183209c9f81bcd240d97e0aa9fd3521f
++         鍵は OpenSSH 自身の blob として保たれるので、どんな種類の提示された鍵とも比較でき、読んだとおりに正確に再エンコードできる。
++     entry #marker   `@revoked`、`@cert-authority`、または素のエントリーなら `Unset`
++     entry #host   ホストを名指すパターンまたはハッシュ
++     entry #keyType   行が名指すとおりの鍵の種類：`ssh-ed25519`、`ecdsa-sha2-nistp256`、`ssh-rsa`
++     entry #key   base64 からデコードした鍵の blob。それ自身の種類で始まり、それは行の種類と一致しなければならない
++     entry #comment   鍵の後の行の残り、または `Unset`
++     entry #revoked   目印が `@revoked` であるかどうか
++     entry #authority   目印が `@cert-authority` であるかどうか
++   entry .apply   ファイル全体のテキストをパースし、コメントと鍵でない行を飛ばす
++       パースできる行ごとに一つの `Entry` を、ファイルの順に作る。
++       base64 がデコードできない行や、その blob が行の名指す種類で始まらない行は、鍵ではないので、OpenSSH がそうするように飛ばされる。
++   entry .entry   一行をパースする。空行、コメント、または鍵でなければ `Unset`
++       フィールドは空白で分割される。先頭の `@…` の語が目印である。ホスト、種類、base64 が続き、その後のものはすべてコメントである。
++       ソルトやハッシュがデコードできないハッシュ化されたホストは `Unset` になる。
++   entry .glob   `*` と `?` を持つシェル風のグロブ。OpenSSH がホスト名を照合するように、大文字小文字を区別せずに照合する
++       `KnownHosts.glob(t"*.example.com", t"Git.Example.COM")` は `true` である。
++       同じ照合器が `SshConfig` の `Host` のパターンにも使われる。
++   entry .line   `ssh-keyscan` が書くような、ホストとその鍵についての `known_hosts` の行
++       `KnownHosts.line(host, port, keyType, key)`：ホストはポート 22 なら素のまま、それ以外ならポートとともに角括弧で囲み、続いて種類、そして base64 の鍵の blob を書く。
+
+% 0 1 0 184d87dabd6debcc0b9f04f6d7bc5dda
+
+@ 0 9 0 13035ea3f26d5e1613604603c8c5d147
++   entry #entries   ファイルのエントリー。ファイルの順に
++   entry #lookup   ホストとポート（既定は 22）を名指すエントリー。失効したものも含め、ファイルの順に
++       ハッシュ化されたエントリーには `Crypto` が必要である。
++       権威のエントリーも含まれる。`#verify` はそれらを除外する。
++   entry #verify   ホストが提示した鍵（OpenSSH の blob として）についての判定
++       `verify(host, port, keyType, key)`：`@revoked` の印が付いた合致するエントリーのどれかがその鍵を持てば `Revoked`、そうでなく、失効していない権威でないエントリーのどれかがそれを持てば `Known`、そうでなく、ホストがその鍵の種類のエントリーを持てば `Changed`、それ以外なら `Unknown` である。
++       ハッシュ化されたエントリーには `Crypto` が必要である。
+
+% 0 1 0 1148f54fc8b1fab20d7780425abf29f8
+
+% 0 1 0 0b96d937f7f4696c175f943fb3b9bb04

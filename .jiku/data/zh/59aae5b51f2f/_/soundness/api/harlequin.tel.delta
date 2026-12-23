@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 18 0 125af143e54b271618d66e352e8f4806
++       软关键字对扫描器而言是标识符，因此它们按照解析器的读取方式，根据解析树着色：软修饰符（`inline`、`opaque`、`open`、`transparent`、`infix`、`into`、`erased`、`tracked`、`update`、`consume`）和 `using` 在修饰定义、参数或子句的位置为 `Modifier`，而 `extension`、`derives`、`as` 和 `end` 在充当关键字的位置为 `Keyword`；它们在仅作为名称的位置（`val extension = 1`）都为 `Term`。
++       解析器会被告知 `Highlight#features` 中的语言特性，`consume`、`update`、`erased` 和 `tracked` 依赖于这些特性。
++       在无法解析的源码中，硬关键字之前的软修饰符仍然着色为 `Modifier`。
++
++       词法分析的解析不需要类路径，只有一个例外：对于包含两个或更多引用、或不包含引用的捕获集，解析器需要编译器的定义，这些定义从 Scala 库被加载的位置读取。对这样的源码，这会花费几毫秒。
++       如果无法确定库的位置，源码会在没有语言特性的情况下被解析，其捕获集也不会被标记。
++       输入末尾未终止的字符串或字符字面量会被扫描器拆成一个错误词法单元和一个溢出的最后字符，这里会把它们折叠回一个 `Error` 词法单元，因此正在输入的字面量会作为一个整体高亮。
+
+@ 0 25 0 0c8561d0f8f1905809890ffabedd04ed
++       entry #tpe   词法单元的类型，以 stenography `Syntax` 表示
++           用 `Syntax#text`（根据作用域中的 `Syntax.Imports` 缩写）或 `Syntax#qualified` 渲染。
++       entry #elaboration   类型检查器在这个调用处添加的内容（如果有）
++           出现在被调用者词法单元上，前提是类型检查器对其调用做了超出源代码文本的展开：一个 `prophesy.Elaboration`，列出推断出的类型参数和合成的 `using` 参数，每个参数都指明所解析的 given。
++           显式写出的参数从不记录。
++     entry #text   词法单元的文本，从不包含换行符
++     entry #accent   颜色类别：关键字、项、类型、数字、字符串、符号……
++     entry #meta   类型检查器对该词法单元所知的内容，在词法分析深度下为 `Unset`
++     entry #span   词法单元所在的位置：由从 0 开始的行、列和长度组成的行模式 `Span`
++         手工创建的词法单元为 `Span.empty`；`SourceCode` 中的词法单元带有行和列，通过 `span.startLine`、`span.startColumn` 和 `span.endColumn` 读取，每个都是一个 `Ordinal`。
++     entry #role   对于项或类型标识符为 `Role.Binding`、`Role.Usage` 或 `Role.Capture`，否则为 `Unset`
++         由解析树决定，因此在每种深度下都存在：`val`、`def`、参数、模式或类型定义的名称是绑定，引用它的标识符是使用，捕获集中的引用是捕获。
++         关键字、字面量和标点没有角色。
++     entry #length   词法单元文本的长度
++     entry #snip   在某个字符偏移处一分为二的词法单元
++         `token.snip(point)` 是一对词法单元，分别带有 `point` 之前和从 `point` 开始的文本，二者都保留原词法单元的着色类别、元信息、跨度和角色。
++     entry .Role   项或类型词法单元是绑定一个名称、引用一个名称，还是指明一个捕获
+
+@ 0 12 0 1c91093cacb0eace117d896f4c5fcc65
++           `Binding` 是正在定义的名称——`val`、`var`、`def` 或参数的名称，模式变量（包括元组模式中的每个名称、`case` 绑定符或 `for` 推导式的生成器），或者类、特质、对象、类型或类型参数的名称——而 `Usage` 是引用在别处绑定的名称的标识符。
++           `Capture` 是捕获集中的引用，例如 `Scene^{lights, curtain}` 中的 `lights` 和 `curtain`，或 `Actor -> {prompter} Line` 中的 `prompter`：它指明一个类型所保留的能力，并且不会被求值。
++           对于选择形式的引用（`stage.lights`），最后一个名称是捕获。
++           解析器把捕获集中的每个引用（包括捕获集变量）都读作项，因此每个都具有 `Accent.Term`。
++           捕获集只在捕获检查下才会被读取，而捕获检查属于默认的 `Highlight#features`。
++           角色仅由解析树决定，因此在词法分析深度下也存在；对于既不是项也不是类型的词法单元，它为 `Unset`。
+
+@ 0 6 0 1d8b478f3007634616103035cdea951b
++       它的 `#features` 是源码编写时所依据的语言特性，决定解析器把什么读作修饰符：`consume` 和 `update` 只在捕获检查下才是修饰符，`erased` 在 `erasedDefinitions` 下、`tracked` 在 `modularity` 下才是。
++       这三个特性是默认值；了解构建设置的工具会用这些设置覆盖 `features`。
++       当存在 `#compilation` 时，特性改为从其参数中的 `-language:` 选项读取。
+
+@ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
++   entry .features   默认认为源码编写时所依据的语言特性
++       `experimental.captureChecking`、`experimental.erasedDefinitions` 和 `experimental.modularity`，采用 `-language:` 中的名称：除非被覆盖，这就是 `Highlight#features` 的值。
++   entry #features   告知解析器的语言特性，采用 `-language:` 中的名称
++       它们决定解析器把哪些软修饰符读作修饰符。默认为 `Highlight.features`；当存在 `#compilation` 时不会被参考，而是使用其 `-language:` 选项。
+
+@ 0 7 0 1e4d7382f01120c20f41690a22740ba0
++   entry #lineClass   允许元素带有 `class="line"` 和 `class="amok"` 的 given
++   entry #classes   词法单元的 CSS 类：它的着色类别，以及它的角色（如果有）
++       `classes(accent, role)` 是一个 `ClassList`，包含着色类别的小写名称（`keyword`、`term`、`typal`……），对于项或类型标识符还包含 `binding`、`usage` 或 `capture`。
++   entry #element   作为 `<code class="…">text</code>` 的词法单元
++       `element(accent, role, text)` 是以 `#classes` 作为 class 属性、以词法单元文本作为内容的 `code` 元素。

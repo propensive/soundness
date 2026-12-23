@@ -1,0 +1,37 @@
+jiku 2 release
+
+@ 0 2 0 08d3de9af22b60c10d0272b67aed521c
++       element type, and the result is a `Foreign` of that element type. The index is an
++       `Int` or an `Ordinal`, so `tags(Prim)` is the first. Any other receiver is _xenophile:
++       this foreign type is not an indexable array type_. An array also has a `length`, where
++       its `Dialect#length` says what type that is, and no other member: selecting one is _a
++       foreign sequence has a length, and is indexed, but has no member …_.
+
+@ 1 0 0 095c11841d5bcea50bf6d200a5f3f5c2
++       So is a promise awaited in the argument, _a promise which is waited for in what `or`
++       gives in place of an absent value is waited for whether or not the value is absent_:
++       give the promise itself, or read the value with `call` and choose in a conditional.
+
+@ 1 0 0 0daca783cea911201c8afb2ae1823d4f
++       A promise may not be awaited in the first argument, as it may not in the argument of
++       `#or`.
+
+@ 1 0 0 0825cfcc3037329f0da9da3ea666b7a7
++       Where the function yields a promise itself, the result is a promise of what that one
++       settles as, as for `#map`.
+
+@ 1 0 0 13f1dfb6ac97c6e91cab1a16d9179024
++   entry #length   the foreign type an array's `length` is read as, or `Unset` if its arrays have none to read
++       `"u32"` in WebIDL and `"number"` in TypeScript; `Unset` unless a dialect overrides it.
+
+@ 2 0 0 0248da3474999df11cb940fe0128c8d8
++     The type argument is what the call yields, and it cannot be inferred. A `call()` written
++     without it is the compile error _the type of what `call` yields is not known here_:
++     write `call[Text]()`, or `call[Unit]()` for a call made for its effect alone.
++
+
+@ 1 0 0 1e6a54798561a41e0aab68a15851dc4d
++   entry .listDecodable   a `List` read from a JavaScript array, element by element
++       For any element type which is `Decodable in Js` itself, so a foreign array can be the
++       type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
++   entry .sequenceDecodable   a `Sequence` read from a JavaScript array, element by element

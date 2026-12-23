@@ -154,7 +154,7 @@ jiku 2 language
 +       wydanie, w chwili pisania 2026f, jest wśród zasobów biblioteki:
 +       `Tzdb.Database.bundled`.
 
-@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
+@ 2 3 0 0b2cc3b399038aaf0cd31b63bce3bc9b
 +       `Tzdb.Zone` to specyfikacja jednej strefy w postaci zwykłych wartości: ery `Era` ze
 +       standardowym przesunięciem i formatem skrótu, z których każda stosuje listę reguł `Rule`.
 +       Można ją znaleźć w `Database` albo zapisać w kodzie, bez żadnego pliku:

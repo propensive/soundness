@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 54 0 1d04af555ea4f79101f2fe9876ebb2ca
++     entry #flags   オプションが寄与するコマンドライン引数。順序通りに
++   entry .refresh   共有のコンパイラインスタンスを置き換える。クラッシュの後に起こるのと同様に
++       状態を持たないコンパイルは一つの `dotty.tools.dotc.Compiler` を共有する。クラッシュは自動的にそれを置き換え、`refresh()` は求めに応じてそうする。
++   entry .compiler   状態を持たないコンパイルが実行される、共有のコンパイラインスタンス
++   entry .version   組み込まれたコンパイラのバージョン。それ自身が報告する通りに
++       `dotty.tools.dotc.config.Properties.versionNumberString`：実行時クラスパスにある `scala3-compiler` のバージョンで、すべての `Scalac` の `#version` とすべてのプロセスの `version` が報告するのはこれである。
++   entry .Loading   コンパイラが実行されるクラスローダー：コンパイラ専用のもの、与えられたもの、またはツールのもの
++     detail
++         コンパイラは、コンパイルのマクロとプラグインを、自身のクラスローダーを親とするクラスローダーを通じて見つける。そのため、コンパイラのクラスローダーにもコンパイル対象のクラスパスにもあるクラスは、前者から取られる。
++         したがって、自らがコンパイルするライブラリから作られたツールは、いまコンパイルしたばかりのマクロではなく、自分自身が持つマクロのコピーを実行してしまう。そこでコンパイラは、ツールのものを何も持たないクラスローダーの中で実行される。
++
++         `Loading` はコンテキスト値である。`#apply`、`#version`、`Setup.sessional`、`scalacEdges` はそれぞれ一つを取り、このコンパニオンにある given、`.own` にはインポートが必要ない。
++         ソース、オプション、マークアップとボルトコードを伴う通知、進捗、キャンセルは JDK の値としてコンパイラへ渡るので、二つのクラスローダーが共有するクラスはない。
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val jars: LocalClasspath = Bundler.applicationClasspath
++         given Scalac.Loading = Scalac.Loading(jars.classloader(Classloader.Delegation.Deferential))
++         Scalac[3.8](Nil).version
++         ```
++     entry #version   このクラスローダーにあるコンパイラのバージョン。それ自身が報告する通りに
++     entry .own   デフォルトの given：`Own`
++     entry .apply   与えられたクラスローダーの中のコンパイラ。その下にコンパイラのドライバーが定義される
++         `Scalac.Loading(classloader)` は、コンパイラとそれが必要とする Scala ライブラリを保持するクラスローダーを取る。それ以外のものを保持する必要はなく、プラットフォームのクラスローダーの上にコンパイラ自身の jar があれば十分である。
++         コンパイラは、Anthology がコンパイルされたときの対象と同じもの、または同じ内部構造を持つものでなければならない。それを駆動するのは Anthology 自身のドライバーだからである。
++         ドライバーをリンクできないクラスローダーは、それが選ばれるこの場所で `Compiler.Error` を発生させる。コンパイラごとに一つ作り、それを保持すること。作るたびにコンパイラのクラスが再びロードされる。
++     entry .Own   Anthology がリンクされているコンパイラのコピー。専用のクラスローダーの中にある
++         コンパイラのクラス、Scala ライブラリのクラス、ドライバーのクラスは、ツールが保持するバイト列から、プラットフォームのクラスローダーの下で新たに定義される。
++         それらはパッケージによって選ばれるので、ツールが多数の jar から成るか一つの jar かは関係ない。最初にコンパイルがそれを必要としたときに一度だけ作られる。
++     entry .Shared   Anthology がリンクされているコンパイラ。Anthology のクラスローダーの中にある
++         そのマクロとプラグインは、クラスパス上で見つかるより先にツールの中で見つかる。
++         `Session#frontend` を持つのは、これの下で開かれたセッションだけである。
++   entry .apply   `Scalac[version](options)`：クラスファイルのユニバースのためのコンパイラ
++       ユニバースを `Toolchain.Universe.Classfile` に固定する、型引数一つの形である。`#targeting` がそれを変える。
++       各オプションのバージョンは、名指されたものを含まなければならない。
++   entry .Setup   クラスパスに束ねられたコンパイラ：ウォームセッションの対象
+
+@ 0 12 0 0b4da417c33858e5060af184c8cf15f0
++         `scalac.on(classpath)` がそれを作り、その上の `.session` は aperture の `Sessional` — ここにある `.sessional` の given — を通じて `Scalac.Session` を開く。その中では、一度ロードされたクラスパスのシンボルテーブルが、コンパイルをまたいで保持される。
++         `Setup` は組にすぎない。状態があるのはセッションのほうである。
++     entry .sessional   `Setup` から `Scalac.Session` を開く `Sessional` の given
++         コンパニオンにあるので、インポートは必要ない。
++         `System`、セットアップのユニバースに対する `Toolchain.Universe.Emission`、`Tactic[Compiler.Error]`、`Compiler.Event is Loggable`、`Scalac.Loading` が必要であり、`setup.session: …` が解決されるのはこれである。
++     entry #scalac   コンパイラ。そのオプションとユニバースを伴う
++     entry #classpath   セッションがコンパイルの対象とするクラスパス
++   entry .Session   ウォームなコンパイラセッション：複数のコンパイルをまたいで保持される一つのシンボルテーブル
+
+@ 0 13 0 036672b3e194240a0cd0af1ded6a6741
++           セッション内でソースをコンパイルせずに型付けするツール — harlequin の `highlighting.sessionScala` の given はこれを一つ取る — のためのもので、セッションのコンパイルが定義したものを見ることができ、ロードのコストを再び払うことはない。
++           これらはコンパイラ自身の値であり、セッションのスレッド上でのみ、そして次のクラッシュ（それらを置き換える）までの間だけ有効なので、呼び出し側は一つを保持し続けるのではなく、使うたびに `Session#frontend` を新たに取得する。
++           これらは Anthology がリンクされているクラスのものなので、セッションが `Scalac.Loading.Shared` の下で開かれたのでない限り、`Session#frontend` は `Compiler.Error` を発生させる。
++       entry #compiler   セッションの `dotty.tools.dotc.Compiler`
++       entry #context   セッションがシンボルテーブルをロードし、追加してきた基底コンテキスト
++       entry #classpath   セッションを開いたときのクラスパス。テキストとして
++       entry #options   セッションを開いたときのコンパイラ引数
++     entry .Process   セッション内の一回のコンパイルのプロセス。出力はメモリ上に保持される
+
+@ 0 31 0 0f5d72d6153bd2ea011af8046bce42d6
++         `Scalac.Setup.sessional` の背後にある名前付きのクラスである。ユーザーは `setup.session: …` を通じてのみそれに到達する。
++         その `#Self` は `Scalac.Setup[version, universe]` で、`#Result` は各 `session` 呼び出しがブロックに閉じ込める新鮮な `Scalac.Session^` のハンドルである。
++     entry #Self   対象：`Scalac.Setup[version, universe]`
++     entry #Result   セッションのブロックが受け取るハンドル：新鮮な `Scalac.Session^`
++     entry #session   新しいセッションをコンテキストのハンドルとしてブロックを実行する
++         ブロックが終わっても、OS レベルで破棄されるものは何もない。ウォームなコンテキストは単なるメモリであり、ハンドルとともに回収される。
++   entry #options   コンパイラのオプション。順序通りに
++   entry #commandLineArguments   すべてのオプションのフラグを、順序通りに連結したもの
++       オプションが寄与するものである。ユニバースの出力フラグ、`-d`、`-classpath`、ソースは呼び出し時に加えられる。
++   entry #version   コンテキストの `Scalac.Loading` が選ぶコンパイラのバージョン
++   entry #targeting   別のユニバースにターゲットを変えた同じコンパイラ：`scalac.targeting[Toolchain.Universe.Sjsir]`
++       オプションは保たれる。変わるのはユニバースだけで、それとともにコンパイルが加える出力フラグ（`-scalajs`、Native なら `-Xplugin:` で、その場合は呼び出し時に `NirPlugin` の given が必要になる）が変わる。
++   entry #on   コンパイラをクラスパスに `Scalac.Setup` として束ね、セッションを開く準備をする
++       `scalac.on(classpath).session: …`。
++   entry #apply   名前付きのソースをクラスパスに対してディレクトリーへコンパイルする。自分専用のタスクの中で
++       `scalac(classpath)(sources, out)`：コンパイラの引数は、ユニバースの出力フラグ、`-d out`、`-classpath`、そして `#commandLineArguments` である。それらを `Compiler.Event.Running` として記録し、共有のコンパイラ上でコンパイルを実行する `scalac` という名前のタスクを開始して、直ちに `Compiler.Process` を返す。
++       `System`、`Monitor`、`Probate`、コンパイラのユニバースに対する `Toolchain.Universe.Emission`、`Tactic[Compiler.Error]`、`Compiler.Event is Loggable`、そしてコンパイラが実行されるクラスローダーを選ぶ `Scalac.Loading` が必要である。
++       コンパイラが受け入れない引数は、呼び出しから `Compiler.Error` を発生させる。
++       出力ディレクトリーはすでに存在していなければならない。コンパイラは見つからない `-d` を拒否し、直接の呼び出しはそれを作らない（`scalacEdges` のツールは作る）。
++       クラッシュは `Compiler.Result.Crash` になり、共有のコンパイラを置き換える。

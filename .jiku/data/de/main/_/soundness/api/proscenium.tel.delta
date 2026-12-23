@@ -75,7 +75,7 @@ jiku 2 language
 +   entry .map   die Menge der Ergebnisse einer Funktion über die Elemente: ein Primitiv für `Mappable`
 +   entry .iterator   ein Stdlib-Iterator über die Elemente: ein Primitiv für `Traversable`
 
-@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
+@ 2 10 0 0bd3b876435c80bc1292938b8e483de6
 + entry .switch   `value.switch { case … => … }`: ein `match`, dessen Fälle über einen perfekten Hash erreicht werden
 +     Nimmt die Fälle eines `match` und findet beim Kompilieren des Codes einen perfekten Hash der
 +     Konstanten, die sie festlegen, sodass ein abgeglichener Wert zu dem einen Fall geht, auf den er passen
@@ -87,31 +87,31 @@ jiku 2 language
 +     Erweiterung auf jedem Wert ist, verdeckt es jede andere Erweiterung namens `switch`, die nicht im
 +     lexikalischen Geltungsbereich liegt; ein Member dieses Namens wird ihm vorgezogen.
 
-@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
+@ 13 1 0 0aeb60549f7de37d0709b4c6e0b96007
 + entry .Solvable   sagt für einen Typ, was zu tun ist, wenn kein Given von ihm gefunden wird
 
-% 1 1 0 14155c96b9b96ecd04436186b90f1544
+% 14 1 0 0970be5d26d358661e3a45d0c80e0e11
 
-@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
+@ 15 3 0 18e0648b03aa37380fa41ad19344e896
 +       Ein Typ, der als Kontextwert verlangt wird und oft aus einem Grund
 +       nicht da ist, den sein Autor kennt, sagt mit einer `Solvable`-Instanz
 +       für sich selbst, in seinem Begleitobjekt, was dagegen zu tun ist:
 
-% 2 1 0 181324c5047b53960fe9075f213ceff9
+% 19 1 0 06484b0d5b01cc52136d22bb1ea0fec4
 
-% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+% 20 1 0 08769bb6065cd42c17e71f9bc321a3fe
 
-% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+% 22 1 0 16cceb25909e0b0f09a18816a3a067ec
 
-% 0 1 0 08ce4265beb106e305b5b63bf611754e
+% 24 1 0 0f32608160c63e9d1ae9edcc6892ee0b
 
-% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+% 25 1 0 1969682e38dc8ad61b2800d7bcab8bb6
 
-% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+% 26 1 0 08a86c6d1948d8e8046cd7423cfe72d7
 
-% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+% 27 1 0 1aeab248c86031361747f3a4ca6d670e
 
-@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
+@ 29 16 0 1a1c8cdcedb1af0b0a3fa0489dd3c97b
 +       Die Instanz ist nie ein Kandidat in einer Suche nach dem Typ selbst, sie ändert also nichts
 +       daran, was aufgelöst wird. Sie wird nur von dem gelesen, was eine fehlgeschlagene Suche
 +       erklärt: Das Catch-all von Frontier, `explainMissingContext`, sucht das `Solvable` des
@@ -129,7 +129,7 @@ jiku 2 language
 +   entry #Self   der Typ, dessen Fehlen die Instanz erklärt
 +   entry #text   was gegen das Fehlen zu tun ist
 
-@ 0 9 0 11aa84703be4960419ce5bd212060698
+@ 46 9 0 14d5d9593b4348dc067ad1bdc2653a3c
 + entry .Switchable   sagt, welche Patterns eines Typs Konstanten sind, die ein `switch` hashen kann
 +     `T is Switchable` wird vom `switch`-Makro während seiner Expansion zurate gezogen, für jede
 +     Position vom Typ `T` in den Fällen: `constant` liest den Baum eines Patterns und liefert das Wort,

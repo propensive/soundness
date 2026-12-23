@@ -1,16 +1,8 @@
 jiku 2 release
 
-% 0 1 0 0a7e2711574bf2fd09dca66161defa9c
-
-@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
-+     A macro which has an `Error` reports it through the overloads which take one, and does
-+     not write the code into a message itself: `halt(error)` and `halt(error, position)` report
-+     the error's code and its message, and `halt(error, message)` and `halt(error, message,
-+     position)` report its code before another message, for a literal whose fault the position
-+     marks. The code is written once, in color when the message is, and not at all for an error
-+     which has none.
-
-@ 2 0 0 06d3c9b7330e148a15f8792a61f808fe
+@ 2 0 0 145255a53ef4a69d1259c225e9b3d499
 +     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
 +     which raises at run time reports the same error at compile time.
 +
+
+@ 0 3 0 13c3de7fb6d94d5f1173a307a7aad150

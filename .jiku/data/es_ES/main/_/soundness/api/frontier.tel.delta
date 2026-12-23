@@ -1,6 +1,6 @@
 jiku 2 language
 
-@ 0 5 0 1bfaeecd284c527110316d7474955bd0
+@ 2 5 0 19637635cf6521cf00a780fee48c27c4
 +     Un tipo puede dar su propia explicación de su ausencia, con una instancia de
 +     `Solvable` en su objeto acompañante. Cuando lo que se buscaba tiene una, o la tiene un
 +     requisito que sus candidatos dejaron sin cumplir, el mensaje empieza por su texto, y

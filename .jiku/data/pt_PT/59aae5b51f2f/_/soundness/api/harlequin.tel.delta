@@ -1,0 +1,47 @@
+jiku 2 language
+
+@ 0 10 0 0db3e4b7a04c28351d5c6cc3dadfaa83
++       Para o scanner, as palavras-chave contextuais são identificadores, por isso recebem o
++       acento a partir da árvore sintática, tal como o parser as leu: os modificadores
++       contextuais (`inline`, `opaque`, `open`, `transparent`, `infix`, `into`, `erased`,
++       `tracked`, `update`, `consume`) e `using` são `Modifier` onde modificam uma definição, um
++       parâmetro ou uma cláusula, e `extension`, `derives`, `as` e `end` são `Keyword` onde são
++       palavras-chave; cada um é um `Term` onde é apenas um nome (`val extension = 1`). O parser
++       é informado dos recursos da linguagem de `Highlight#features`, dos quais dependem
++       `consume`, `update`, `erased` e `tracked`. Em código-fonte que não passa pelo parser, um
++       modificador contextual antes de uma palavra-chave reservada continua a receber o acento
++       `Modifier`.
+
+@ 0 4 0 05c78fd5705080c908a049184cef93e7
++       está a biblioteca, o código-fonte é analisado sem os recursos da linguagem, e os seus
++       conjuntos de captura não são marcados. Um literal de string ou de carácter não terminado
++       no fim da entrada, que o scanner divide num token de erro e um último carácter avulso,
++       é reunido de volta num único token `Error`, de modo que um literal em andamento é
+
+@ 0 1 0 08bf3155e93c7cb509cbce7bc2dafbeb
++         identificador que se refere a um deles é um uso, e uma referência num conjunto de
+
+@ 0 10 0 05c479ddafa2e4911feb7d320ca52384
++           nome vinculado noutro lugar. `Capture` é uma referência num conjunto de captura,
++           como `lights` e `curtain` em `Scene^{lights, curtain}` ou `prompter` em
++           `Actor -> {prompter} Line`: nomeia uma capacidade que um tipo retém, e não é
++           avaliada. De uma referência selecionada (`stage.lights`), a captura é o último nome. O
++           parser lê cada referência de um conjunto de captura como um termo, inclusive uma
++           variável de conjunto de captura, de modo que cada uma tem `Accent.Term`. Os conjuntos de
++           captura só são lidos sob verificação de capturas, que está entre as
++           `Highlight#features` predefinidas. Um papel é decidido apenas a partir da árvore
++           sintática, de modo que está presente na profundidade tokenizada, e é `Unset` num token
++           que não é nem um termo nem um tipo.
+
+@ 0 1 0 1e2187f6948d36e70cc52289a6a484eb
++       Os seus `#features` são os recursos da linguagem sob os quais o código-fonte está escrito,
+
+@ 0 2 0 04c8861453240667113d91ddc87803da
++       `modularity`. Esses três recursos são os predefinidos; uma ferramenta que conhece as
++       definições de um build sobrescreve `features` com elas. Quando há uma `#compilation`,
+
+@ 0 1 0 1c73349ab5ad27ec063d6d0eeb23d1b5
++   entry .features   os recursos da linguagem sob os quais o código-fonte é considerado escrito por predefinição
+
+@ 0 1 0 1c098cbdd52bcbb4172852474c423c51
++       `Highlight.features` por predefinição; não são consultados quando há uma `#compilation`, cujas

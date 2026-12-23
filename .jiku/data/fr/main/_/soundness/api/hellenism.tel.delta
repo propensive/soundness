@@ -1,14 +1,14 @@
 jiku 2 language
 
-@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
+@ 2 1 0 0da05a0dad65bb121572746dc620bf0c
 + entry .transplant
 +   info
 +       construit un chargeur de classes qui définit à nouveau les classes de certains packages,
 +       sous un autre parent
 
-% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+% 3 1 0 15f9758e8c9c6ef60c39144d267daeb3
 
-@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
+@ 4 7 0 01c38f40d2ff058a15f4d9ad9c6489fd
 +       Une extension sur `Classloader`, propre à la JVM. `loader.transplant(List(t"verona"), parent)`
 +       donne un chargeur de classes qui définit chaque classe du package `verona`, et de ses
 +       sous-packages, à partir des octets que `loader` sert comme ressources, et prend toute
@@ -17,7 +17,7 @@ jiku 2 language
 +       la première fois. Une ressource de l'un des packages l'accompagne, tout comme celles que
 +       nomme `resources` ; aucune autre ressource de `loader` n'est visible.
 
-@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
+@ 12 4 0 18f8525967787a7110fbc7ccf828d17e
 +       Elle déplace du code là où il doit être lié : une classe d'un package transplanté fait
 +       référence à ce que contient `parent`, et non à ce que contient `loader` sous les mêmes noms.
 +       Elle donne aussi à une partie d'un programme une copie qui lui est propre, à l'écart du

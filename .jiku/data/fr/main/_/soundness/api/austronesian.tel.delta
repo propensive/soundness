@@ -6,7 +6,7 @@ jiku 2 language
 +           enveloppe une chaîne, un primitif boxé, un tableau d'octets ou un tableau d'objets sous
 +           forme de `Pojo`
 
-@ 0 3 0 0a690dec0115c4db0e5f2a98f084edfd
+@ 1 3 0 1631659925a7f29d1217374d65f3ead3
 +     entry .dataEncodable
 +       info
 +           encode `Data` sous forme de `byte[]`, qui est une feuille
@@ -16,7 +16,7 @@ jiku 2 language
 +       detail
 +           `Unset` est le tableau vide : aucune feuille d'un `Pojo` ne peut représenter l'absence.
 
-@ 0 2 0 0f04713d8a48b386197a270ed8c0e605
+@ 1 2 0 08eb8ec67ceb980e1b2d4fe23a0cc65c
 +     entry .dataDecodable
 +       info
 +           décode `Data` à partir d'un `byte[]`, en levant `Pojo.Error` sinon

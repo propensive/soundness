@@ -1,0 +1,145 @@
+jiku 2 language
+
+@ 0 2 0 028b983566d6d3f512c01db4b7e1bef8
++ Sebuah array, yang disebut WebIDL `sequence` atau `FrozenArray`, memiliki
++ `length`, dan diindeks dengan `Int` atau dengan [ordinal](numbers.md#ordinals):
+
+% 2 1 0 18a1188dee7f86f41379390b2f6ebe68
+
+% 3 1 0 17a220e777728e751d2e7b3e54916941
+
+% 4 1 0 1c4f24cd218d9f691cadee9669b38ede
+
+% 0 1 0 1ae17f044c3211eb0baee34ea65c0dca
+
+% 0 1 0 19a17461f4f9f1d608249b181b4f93c5
+
+% 0 1 0 0088f3fae088e10908722684255183a0
+
+% 1 1 0 0440b3ab67aa509a0b4dec8462abaa1c
+
+@ 0 3 0 178013ba010eb3610757c27f4760310d
++ Array tidak memiliki anggota lain, dan memilih salah satunya merupakan galat kompilasi. Dalam
++ program yang dikompilasi ke JavaScript, seluruh array dibaca sebagai `List`, atau sebagai
++ `Sequence`, dari apa pun hasil pembacaan elemen-elemennya: `tongues.call[List[Text]]()`.
+
+@ 0 2 0 0c6c80264dfa24ba0ebffd24682f2412
++ Operasi yang dideklarasikan WebIDL sebagai getter, setter, atau deleter, dan diberi nama, dipanggil
++ dengan nama itu. `Storage` mendeklarasikan `getItem`, `setItem`, dan `removeItem` demikian:
+
+% 2 1 0 1cb882a673c207c30072af76eaf68e0b
+
+% 3 1 0 1b56efc8df1f9e5a0e2d8acdaedf2453
+
+% 4 1 0 16655c72c5c3874904e74c454aa7aa02
+
+% 0 1 0 00d6a92fa0f1c77415c300943a6284fc
+
+% 1 1 0 07ca24a9ef6a285d0b3fea16d5c1188e
+
+@ 0 3 0 14df04cd2f9a24560cf9e3673b8d593e
++ `map` adalah `then` milik JavaScript. Fungsi yang sendirinya menghasilkan promise memberikan
++ promise atas nilai promise tersebut, bukan promise atas promise, dan hal yang sama berlaku
++ untuk `recover`, dan untuk blok `promise` yang nilai terakhirnya adalah sebuah promise:
+
+@ 0 4 0 186d2c5c489b517a055cacd1e206a599
++ Setiap `await()` dalam sebuah blok ditunggu, menurut urutan penulisannya, apa pun
++ yang dilakukan dengan nilainya. Karena itu, promise yang seharusnya ditunggu hanya
++ jika sebuah nilai tidak ada tidak dapat ditunggu dalam argumen `or` nilai itu,
++ atau dalam argumen pertama `lay`-nya, dan melakukannya merupakan galat kompilasi:
+
+% 2 1 0 1a1d36165656c9a508ded241c2576892
+
+% 3 1 0 10e5a958384b945e02c03fdb4136e57a
+
+% 4 1 0 0bab5f3dce4fb0ab19a812e5a208c830
+
+% 0 1 0 155725aa4a564e4d054e6fd9884a4f33
+
+% 1 1 0 1ab5d68951958c950527cc0c029dac12
+
+% 2 1 0 0c0e755247f8a3821aaf45ecd85c1683
+
+% 3 1 0 1381f76ce85a5f22044c3daed5d3b2cf
+
+% 4 1 0 1a19c515950a3b2b1077dee62cbf5fba
+
+% 5 1 0 08632eb3a73387940ebe994416108994
+
+% 6 1 0 0b1e7c16c1c4454c040e3cf13acb0b84
+
+% 7 1 0 08432ec708cdb8ed05c1be12fdfce948
+
+% 0 1 0 138e1bb130676db5158fd66accea7703
+
+% 1 1 0 03ac09b688109cc3083180e44844029b
+
+% 2 1 0 0853fa5d348392fc055e065f288b5487
+
+@ 0 3 0 0d4cab8200b057de0ecb406a24436f08
++ Kompiler menyatakan bahwa promise semacam itu *is waited for whether or not the value is
++ absent*. Sebagai gantinya, promise itu sendiri yang diberikan. Blok itu lalu selesai sebagai
++ apa yang menjadi penyelesaian promise tersebut, dan promise itu dibuat hanya jika diperlukan.
+
+% 0 1 0 1c9e00207df50b1f1a391024469bd4b3
+
+@ 0 5 0 0097f120b99f54d80454617d568a7ebd
++ Worker itu menjawab setiap permintaan dari cache-nya, dan meminta kepada jaringan
++ hanya apa yang tidak dimiliki cache. `match` memberikan `Response` yang mungkin tidak
++ ada, sehingga pilihan di antara keduanya adalah sebuah `or`. Yang diberikannya sebagai
++ pengganti respons yang tidak ada adalah promise yang dibuat `fetch`, dan bukan promise
++ itu setelah ditunggu, sehingga jaringan tidak ditanya ketika cache memiliki jawaban.
+
+@ 0 6 0 06285f744457079d1d00f0166a22fbde
++ Worker disajikan dari akar, karena sebuah worker hanya mengendalikan halaman-halaman
++ di bawah path tempat ia dimuat. Ketika dipasang, worker menyimpan manifes, ikon, dan
++ halaman-halaman `offline` dalam cache yang dinamai menurut aplikasi dan versinya.
++ Masing-masing disimpan sendiri-sendiri, sehingga yang tidak dapat diambil dilaporkan
++ di konsol worker, dan sisanya disimpan. Versi baru dimulai dengan cache baru, dan
++ menghapus cache versi-versi sebelumnya ketika worker-nya mengambil alih.
+
+@ 0 2 0 0f305584d27e4fd7066d8706c578e423
++ Setelah itu, worker menjawab setiap permintaan `GET` ke origin milik aplikasi itu sendiri
++ menurut sebuah *strategi*, dan menyerahkan setiap permintaan lain kepada peramban:
+
+% 2 1 0 0fdd27d84d5efc3706e05865daf0867b
+
+@ 0 7 0 16f6f892bb42c2e60bbc333177f03260
++ column  Strategi
++ column  Menjawab
++ column  Cocok untuk
++ row  `Pwa.Strategy.CacheFirst`  dari cache, atau dari jaringan jika cache tidak memiliki jawaban  apa yang tidak berubah selama alamatnya tidak berubah
++ row  `Pwa.Strategy.NetworkFirst`  dari jaringan, atau dari cache jika jaringan tidak dapat dijangkau  sebuah halaman, yang sebaru mungkin, dan tetap tersedia tanpa jaringan
++ row  `Pwa.Strategy.Refreshing`  dari cache seketika, sementara jawaban jaringan diambil untuk kali berikutnya  apa yang boleh sedikit usang
++ row  `Pwa.Strategy.NetworkOnly`  tidak ada: permintaan itu diserahkan kepada peramban  apa yang tidak boleh disimpan sama sekali
+
+% 1 1 0 07c6ea65812ef2060e32dad858c504ad
+
+@ 0 5 0 1eaeb7c3cda8e8a80118b24e4f033b33
++ Jawaban yang berhasil dari jaringan disimpan dalam cache, oleh setiap strategi kecuali
++ yang terakhir. Halaman yang dinavigasi dijawab oleh `pages`, yaitu `NetworkFirst`
++ kecuali ditentukan, dan yang lain oleh `assets`, yaitu `CacheFirst`. `strategies`
++ menyebutkan path-path yang berbeda: sebuah strategi berlaku untuk path-nya dan untuk
++ semua yang ada di bawahnya, dan path terpanjang yang cocok adalah yang menentukan:
+
+% 2 1 0 057c59225bbbb67708752a88e0637976
+
+% 3 1 0 046559f4334685fb0efed1c167ab1b8f
+
+% 4 1 0 0b6b967b3fae083c00fc5553af5b71b0
+
+% 0 1 0 1e6fdede0562a12c1de1b877b36024e3
+
+% 1 1 0 077fcbb68d98a77b125f94ecaa077dcf
+
+% 0 1 0 1924151beacd84bc080133ce8550ddc2
+
+% 0 1 0 07f01d042291b56c076adb06e531b7a5
+
+% 0 1 0 1117ec588405a2ae07a80b11590f5690
+
+% 0 1 0 1ad2c0ea0887907211c6da17c0f436eb
+
+% 0 1 0 0fecef8d006881eb12cd046d383f0f24
+
+% 1 1 0 08486bbca51ae35711ab6cca92681846

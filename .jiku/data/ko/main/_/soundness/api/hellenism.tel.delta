@@ -1,11 +1,11 @@
 jiku 2 language
 
-@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
+@ 2 1 0 0da05a0dad65bb121572746dc620bf0c
 + entry .transplant   일부 패키지의 클래스를 다른 부모 아래에서 새로 정의하는 클래스로더를 만듦
 
-% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+% 3 1 0 15f9758e8c9c6ef60c39144d267daeb3
 
-@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
+@ 4 7 0 01c38f40d2ff058a15f4d9ad9c6489fd
 +       `Classloader`에 대한 JVM 전용 확장입니다. `loader.transplant(List(t"verona"), parent)`는
 +       패키지 `verona`와 그 하위 패키지의 모든 클래스를 `loader`가 리소스로 제공하는 바이트로부터
 +       정의하고, 그 밖의 모든 클래스는 `parent`에서 가져오는 클래스로더를 줍니다. 그 패키지들의
@@ -13,7 +13,7 @@ jiku 2 language
 +       읽힙니다. 그 패키지 중 하나에 있는 리소스는 패키지와 함께 옮겨지고, `resources`에 지정된
 +       리소스도 마찬가지입니다. `loader`의 다른 리소스는 보이지 않습니다.
 
-@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
+@ 12 4 0 18f8525967787a7110fbc7ccf828d17e
 +       이는 코드를 링크되어야 하는 곳으로 옮깁니다. 이식된 패키지의 클래스는 `loader`가 같은
 +       이름으로 가진 것이 아니라 `parent`가 가진 것을 참조합니다. 또한 프로그램이 하나의 JAR일 때,
 +       프로그램의 일부에 나머지와 분리된 전용 사본을 줍니다. Anthology는 이런 방식으로 Scala

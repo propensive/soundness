@@ -4,7 +4,7 @@ jiku 2 language
 + Todo procede del paquete `soundness`. Los idiomas se importan por nombre, y la última importación
 + permite que los ejemplos impriman sus resultados:
 
-% 0 1 0 009d02877e2180e10467193e7cb71082
+% 1 1 0 1390085c3e6236750bce16adc1a51530
 
 @ 0 5 0 19998646a8211fa706cdc0cfeb396fa8
 + Cada idioma es un valor que envuelve una traducción, y se nombra con su código de dos letras: `en`,
@@ -13,7 +13,7 @@ jiku 2 language
 + importan por nombre, ya que muchos de los códigos son palabras que se usan en otros lugares: el
 + islandés es `is`, y se importa con otro nombre, `import languages.is as icelandic`.
 
-@ 0 1 0 1565409fafae553a0895b25a0f9b426b
+@ 2 1 0 0e69881815146f1a1ea1080748c9f361
 + Las traducciones se combinan con `|`, y el tipo registra lo que se ha proporcionado:
 
 @ 0 6 0 007095e9f914ef201c78d697bae51303

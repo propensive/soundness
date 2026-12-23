@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
++ entry .transplant   buduje classloader, który definiuje klasy niektórych pakietów od nowa, pod innym rodzicem
+
+% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+
+@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
++       Rozszerzenie `Classloader` dostępne tylko na JVM. `loader.transplant(List(t"verona"), parent)`
++       daje classloader, który definiuje każdą klasę pakietu `verona` i jego podpakietów z
++       bajtów, które `loader` udostępnia jako zasoby, a każdą inną klasę bierze z `parent`.
++       Klasy pakietów mają pierwszeństwo przed wszelkimi klasami o tych samych nazwach, które ma
++       `parent`, a każda z nich jest wczytywana, gdy jest potrzebna po raz pierwszy. Zasób w
++       jednym z pakietów przychodzi razem z nim, podobnie jak te wymienione w `resources`; żaden
++       inny zasób `loader` nie jest widoczny.
+
+@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
++       Przenosi kod tam, gdzie musi zostać zlinkowany: klasa przeszczepionego pakietu odwołuje
++       się do tego, co zawiera `parent`, a nie do tego, co pod tymi samymi nazwami zawiera
++       `loader`. Daje też części programu jej własną kopię, oddzielną od reszty, gdy program jest
++       pojedynczym JAR-em. W ten sposób Anthology uruchamia kompilator Scali oddzielnie od
++       narzędzia, które go wywołuje.

@@ -154,7 +154,7 @@ jiku 2 language
 +       이 글을 쓰는 시점에는 2026f가, 라이브러리의 리소스에 들어 있습니다:
 +       `Tzdb.Database.bundled`.
 
-@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
+@ 2 3 0 0b2cc3b399038aaf0cd31b63bce3bc9b
 +       `Tzdb.Zone`은 한 시간대의 명세를 평범한 값으로 나타낸 것입니다. 표준 오프셋과 약어 형식을
 +       갖춘 `Era`들이며, 각각은 `Rule`의 목록을 따릅니다. `Database`에서 찾을 수도 있고,
 +       파일 없이 코드로 작성할 수도 있습니다:

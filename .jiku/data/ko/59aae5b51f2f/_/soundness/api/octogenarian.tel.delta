@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 67 0 1d9d2c2d736c101804fd2d31338c358c
++           충돌은 오류가 아닙니다. `merge`, `cherryPick`, `revert`, `rebase`, stash 적용은
++           충돌 상태인 경로를 가리키는 `Stopped(operation)` 결과를 반환하며, 그 경로를 해결하고
++           추가하고 나면 `continue()`가 작업을 마칩니다.
++       entry .status   바뀐 모든 경로의 상태, `Stale[List[Git.PathStatus[worktree.Plane]]]`로
++           추적되지 않는 파일은 `untracked = false`가 아니면 포함되고, 무시되는 파일은
++           `ignored = true`일 때만 포함됩니다.
++       entry .diff   인덱스에 대한 작업 파일의 차이, `Stale[List[Delta]]`로
++       entry .diffStaged   HEAD에 대한 인덱스의 차이, `Stale[List[Delta]]`로
++       entry .diffAgainst   리비전에 대한 작업 파일의 차이, `Stale[List[Delta]]`로
++       entry .diffBetween   두 커밋의 트리를 서로 비교한 차이, 평범한 `List[Delta]`로
++           해시를 키로 하므로 `Stale`이 아닙니다.
++       entry .tracked   인덱스가 추적하는 모든 경로, 핸들의 플레인에서, `Stale` 리스트로
++       entry .conflicts   충돌 상태인 모든 경로, 핸들의 플레인에서, `Stale` 리스트로
++       entry .currentBranch   체크아웃된 브랜치, HEAD가 분리되어 있으면 `Unset`, `Stale`로
++       entry .stashes   stash의 항목, 가장 최근 것부터, `Stale[List[Git.Stash.Entry]]`로
++       entry .add   경로를 스테이징함
++           `worktree / "name"`으로 만든 `Path on worktree.Plane`을 몇 개든 받습니다.
++       entry .addAll   `git add --all`처럼 모든 변경을 스테이징함
++       entry .rm   인덱스에서, 그리고 `cached`가 아니면 작업 트리에서도 경로를 제거함
++           `rm(paths*)(cached, force)`: `force`는 로컬 변경이 있는 경로도 제거합니다.
++       entry .mv   인덱스와 작업 트리에서 경로의 이름을 바꿈
++       entry .unstage   작업 파일은 그대로 둔 채 인덱스에서 경로를 제거함
++       entry .restore   리비전으로부터 작업 트리(또는 `staged`이면 인덱스)의 경로를 복원함
++           `restore(paths*)(source, staged)`: `source`가 주어지지 않으면 인덱스로부터
++           복원합니다.
++       entry .clean   추적되지 않는 파일과, 요청하면 디렉터리나 무시되는 파일도 삭제하고, 제거한 경로를 반환함
++       entry .commit   HEAD를 읽은 값을 전제로 인덱스를 커밋하고, 새 커밋의 해시를 반환함
++           `commit(message, head, author, signer, allowEmpty)`: 트리를 쓰고, 커밋 객체를
++           여기서 조립하며(설정된 신원을 커미터로 하고, `user.name`이나 `user.email`이
++           설정되지 않았으면 `NoSuchConfig`를 발생시키며, `author`가 주어지지 않으면 저자로도
++           씀), `Git.Signer`가 주어지면 그것으로 서명하고, 저장한 뒤, 비교 후 교환으로 HEAD를
++           옮깁니다. 부모의 트리와 바뀌지 않은 트리는 `allowEmpty`가 아니면
++           `NothingToCommit`을 발생시킵니다. 객체는 `git commit`으로 만들지 않고 조립하므로
++           서명이 프로세스를 결코 벗어나지 않으며 같은 코드가 두 백엔드 모두에 쓰입니다.
++           훅은 실행되지 않고 `commit.gpgsign`은 참조되지 않습니다.
++       entry .amend   부모와 저자는 유지한 채 끝 커밋을 새 메시지나 서명으로 다시 씀
++           `amend(message, head, signer)`: 트리는 지금 상태의 인덱스입니다. 아직 커밋이 없는
++           브랜치에서는 `NoSuchRef(HEAD)`를 발생시킵니다.
++       entry .reset   HEAD를 읽은 값을 전제로 `Git.Reset.Mode`에 따라 HEAD를 리비전으로 옮김
++           `Soft`는 HEAD만 옮기고, `Mixed`는 인덱스도 재설정하며, `Hard`는 작업 파일까지
++           재설정합니다. `Merge`와 `Keep`은 git의 더 안전한 변형입니다. 옮겨 간 커밋을
++           반환하며, 리비전이 해석되지 않으면 `NoSuchRef`를 발생시킵니다.
++       entry .checkout   HEAD를 읽은 값을 전제로 리비전을 체크아웃하며 HEAD를 분리함, 새로 읽은 값을 반환함
++       entry #switch   HEAD를 읽은 값을 전제로 브랜치로 전환함, `create`이면 먼저 HEAD에 브랜치를 만듦
++           새 `Stale[Git.Head]`를 반환합니다. 로컬 변경이 덮어쓰일 상황이면
++           `Dirty(paths)`를, `create`가 기존 브랜치를 지정하면 `RefExists`를 발생시킵니다.
++       entry .merge   HEAD를 읽은 값을 전제로, fast-forward 정책에 따라 리비전을 HEAD로 병합함
++           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto`는 가능하면
++           fast-forward하고, `Only`는 그 밖의 것을 거부하며(`NotFastForward`), `Never`는 항상
++           병합 커밋을 만듭니다. 결과는 `FastForwarded`, `Merged`, `UpToDate`, 또는 충돌 시
++           `Stopped(operation)`입니다.
++       entry .cherryPick   HEAD를 읽은 값을 전제로 커밋들을 HEAD 위에 적용함, `noCommit`이면 인덱스에만 적용함
++       entry .revert   HEAD를 읽은 값을 전제로 커밋들의 역을 HEAD 위에 적용함
++       entry .rebase   HEAD를 읽은 값을 전제로, 옵션과 함께 HEAD를 리비전 위로 리베이스함
++           `rebase(onto, head, upstream, options)`: `upstream`은 `git rebase --onto`가 받는
++           것처럼 다시 적용할 커밋의 범위를 정합니다. 충돌 시의 `Stopped(operation)`은 커밋이
++           몇 개 끝났고 몇 개 남았는지 담고 있습니다.
++       entry .pull   HEAD를 읽은 값을 전제로, 리모트에서 브랜치를 fetch하여 병합하거나 리베이스함
++           `pull(remote, head, branch, mode, activity)`: `branch`가 주어지지 않으면 현재
++           브랜치이고(HEAD가 어느 브랜치에도 없으면 `Detached`를 발생시킴), `mode`가 달리
++           말하지 않으면 `Git.Pull.Mode.Merge`입니다. `Internet`이 필요합니다.
++       entry .continue   충돌을 해결하고 추가한 뒤, 진행 중인 작업을 마침
++           진행 중인 작업이 없으면 `NoOperationInProgress`를 발생시킵니다.
++       entry .skip   진행 중인 작업의 현재 커밋을 건너뜀
++       entry .abandon   진행 중인 작업을 포기하고, HEAD, 인덱스, 작업 파일을 시작한 상태로 되돌림
++           git의 `--abort`입니다. 복원된 `Stale[Git.Head]`를 반환합니다.
++       entry .quit   git의 `--quit`처럼, 아무것도 복원하지 않고 진행 중인 작업에서 빠져나옴
++       entry .stash   커밋되지 않은 상태를 stash 항목으로 저장하고 그 커밋을 반환함, 저장할 것이 없으면 `Unset`

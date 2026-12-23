@@ -1,23 +1,23 @@
 jiku 2 language
 
-@ 0 3 0 1380e80237e4e13a004857d19b2afb77
+@ 2 3 0 1e02a36ecd3d0c8d00f583dc6309c761
 + Typ może sam powiedzieć, co należy zrobić, gdy go brakuje. Instancja `Solvable` w jego
 + obiekcie towarzyszącym zawiera poradę, a hook zaczyna od niej swój komunikat, niezależnie od
 + tego, czy typ jest tym, którego szukano, czy tym, którego wymagał kandydat:
 
-% 2 1 0 1e9f4725ce46e58406a759a27f3393e7
+% 6 1 0 1668a06107a20f450eca25af5042fd84
 
-% 0 1 0 178ee95ccdcb0efd17a2873cab700ba6
+% 7 1 0 10de24b4d076d03907f88c3dc45d3f93
 
-% 0 1 0 07d20663f0b8bb1908ec8c14aabf82be
+% 9 1 0 0124e49d6ede58f50e91d175fede6165
 
-% 0 1 0 1a4e8de1d5755c3b1bd58dfb2a328692
+% 10 1 0 1e5341dcb935e13f102b653c970b1ee8
 
-% 0 1 0 063c0351764d58d21caa23063d59ec07
+% 11 1 0 08b546db6fb7063b02e8a61e075524f8
 
-% 1 1 0 09851fdddca463761436442f1393dc69
+% 12 1 0 08961cf35a25a12809e892315c109b8e
 
-@ 0 4 0 08cbedea3d72f81b05b62954cee974fe
+@ 14 4 0 06591d76f38c8d9a01cf06456cf90c36
 + Instancja jest odczytywana tylko wtedy, gdy wyszukiwanie zawiodło, i nigdy nie jest w nim
 + kandydatem. Porada musi być znana podczas kompilacji kodu, więc given jest `transparent inline`.
 + Można ją złożyć z literałów i `Solvable.name`, które daje nazwę typu, tak aby porada dla

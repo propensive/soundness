@@ -1,0 +1,137 @@
+jiku 2 language
+
+@ 0 64 0 0840b808c93f0ffc0e05f8abb3337dba
++           不透明型 `Ipv4` のコンパニオンであり、型とともに `urticose` パッケージにエクスポートされる。
++       entry .underlying   汎用の仕組みのために、不透明型の表現 `Int` を宣言する
++       entry .showable   アドレスをドット区切りの四つ組の形式、`192.168.0.1` で描画する
++       entry .inspectable   デバッグ用の描画。ドット区切りの四つ組の形式
++           ドット区切りの四つ組の表記は、一目で IPv4 アドレスとわかる。
++           このインスタンスがなければ、アドレスはイレイジャ後の `Int` として検査用に表示されてしまう。
++       entry .encodable   アドレスをドット区切りの四つ組のテキストとしてエンコードする
++       entry .decodable   ドット区切りの四つ組のテキストからアドレスを読み取り、`IpAddress.Error` を発生させる
++           `Tactic[IpAddress.Error]` を必要とし、given はそれをキャプチャする。
++           ドットで区切られた四つのグループが必要であり（`Ipv4WrongNumberOfGroups`）、それぞれが範囲
++           0–255（`Ipv4ByteOutOfRange`）の数（`Ipv4ByteNotNumeric`）でなければならない。
++       entry .dataEncodable   アドレスをネットワークバイト順の四つのオクテットとしてエンコードする
++       entry .dataDecodable   四つのオクテットからアドレスを読み取り、そうでなければ `IpAddress.Error` を発生させる
++           長さが 4 でない任意の `Data` に対しては `Ipv4WrongNumberOfBytes`。
++       entry .Localhost   ループバックアドレス `127.0.0.1`
++       entry .apply   四つのオクテット、またはパックされた `Int` からのアドレス
++           `Ipv4(192, 168, 0, 1)` は四つのオクテットをパックする（それぞれ下位 8 ビットにマスクされる）。
++           `Ipv4(int)` は、`Ipv4#int` が生成するようなパックされた整数を再解釈する。
++       entry .parse   `.decodable` と同じように、ドット区切りの四つ組のテキストからアドレスを読み取る
++       entry .Subnet   IPv4 ネットワーク：アドレスとプレフィックス長の組で、`192.168.0.0/24` のように書く
++         detail
++             `Ipv4` に対する `address.subnet(size)` または `Ipv4.Subnet(address, size)` で作るか、
++             `subnet"192.168.0.0/24"` と書くか、`as[Ipv4.Subnet]` でテキストからデコードする。
++             プレフィックスより下のホスト部のビットは構築時にマスクされるので、不注意に書かれたサブネットは誤って解釈されるのではなく訂正される。
++             `subnet"255.123.143.0/12"` は `255.112.0.0/12` と表示される。
++
++             コンストラクターは非公開なので、どのサブネットもプレフィックス長が 0 から 32 で、
++             ホスト部のビットを持たない。
++             リテラルとして書かれた `size` はコンパイル時に検査される。範囲内なら `Tactic` を必要とせず、
++             範囲外ならコードはコンパイルできない。
++             それ以外の `size` はプログラムの実行時に検査され、
++             サブネットを作る場所で `Tactic[IpAddress.Error]` を必要とする。
++
++             ```scala
++             import soundness.*
++             import strategies.throwUnsafely
++
++             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
++             ip"192.168.0.0".subnet(33)           // does not compile
++             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
++             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
++             ```
++
++             ケースクラスとそのコンパニオンはここ、`Ipv4` 自身のコンパニオンの中で宣言されており、
++             `Ipv4` の `urticose` パッケージへのエクスポートを通して `Ipv4.Subnet` として到達できる。
++         refer urticose.Ipv4
++         refer urticose.subnet
++         entry .showable   サブネットを `address/prefix` として描画する
++         entry .inspectable   デバッグ用の描画。表示形式と同じ
++         entry .encodable   サブネットを `address/prefix` のテキストとしてエンコードする
++         entry .decodable   `address/prefix` のテキストからサブネットを読み取り、`IpAddress.Error` を発生させる
++             `Tactic[IpAddress.Error]` を必要とする。`/` がちょうど一つでなければ
++             `SubnetWrongFormat`、`SubnetPrefixNotNumeric`、32 を超えれば
++             `Ipv4SubnetPrefixOutOfRange`、およびアドレス自身の理由がある。
++         entry .parse   `.decodable` と同じように、テキストからサブネットを読み取る
++         entry .apply   `Ipv4.Subnet(address, size)`：プレフィックス長のサブネット。`ipv4.subnet(size)` が作るものと同じ
++         entry .checked   プログラムの実行時に検査されるプレフィックス長のサブネット。`IpAddress.Error` を発生させる
++         entry .masked   範囲内であるとわかっているプレフィックス長のサブネット。ホストビットはマスクされる
++             `urticose` の内部に限って使えるものであり、
++             長さが検査されたあとでマクロとパーサーが呼び出す。
++         entry #ipv4   ネットワークアドレス。ホストビットはゼロにマスクされる
++         entry #size   プレフィックス長、0–32
++         entry #has   アドレスがサブネットに含まれるかどうか。`subnet"10.0.16.0/20".has(ip"10.0.31.255")` のように使う
++     entry .MacAddress   `Long` の上の MAC アドレス。`urticose.MacAddress` を参照
+
+@ 0 17 0 1dfbb8e0ae97405b165c97b8bb00f1ad
++             二つの型メンバーを持つシールされたトレイトであり、`Port over Tcp of 25` は
++             `prepositional` の `over` と `of` による細分化を通じてそれらを設定する。
++         entry #Transport   プロトコル：`Tcp`、`Udp`、`Quic`、…
++         entry #Topic   コンパイル時に番号がわかっているポートの、リテラルのポート番号
++     entry .number   `Port` の番号
++     entry .privileged   `Port` が 1024 未満かどうか
++     entry .byte0   `MacAddress` の最初のバイト、または `Ipv4` の最初のオクテット
++     entry .byte1   `MacAddress` の二番目のバイト、または `Ipv4` の二番目のオクテット
++     entry .byte2   `MacAddress` の三番目のバイト、または `Ipv4` の三番目のオクテット
++     entry .byte3   `MacAddress` の四番目のバイト、または `Ipv4` の四番目のオクテット
++     entry .byte4   `MacAddress` の五番目のバイト
++     entry .byte5   `MacAddress` の六番目のバイト
++     entry .text   `DnsLabel` のテキスト、または六つのダッシュ区切りの十六進数の組としての `MacAddress`
++     entry .long   パックされた `Long` としての `MacAddress`
++     entry .int   パックされた `Int` としての `Ipv4`
++   entry .subnetPrefix   サブネットのパーサーのために、テキストからサブネットのプレフィックスを読み取り、範囲を検査する
++   entry .Ipv6   IPv6 アドレス。`urticose.Ipv6` を参照
+
+@ 0 46 0 04432cb939b80e8c09970fa4f89483ce
++         `Ipv6` に対する `address.subnet(size)` または `Ipv6.Subnet(address, size)` で作るか、
++         `subnet"2001:db8::/32"` と書くか、`as[Ipv6.Subnet]` でテキストからデコードする。
++         プレフィックスより下のホスト部のビットは構築時にマスクされる。
++         コンストラクターは非公開であり、`size` は `Ipv4.Subnet` の場合と同じように
++         0 から 128 の範囲に照らして検査される。
++         リテラルはコンパイル時に、それ以外はプログラムの実行時に検査され、
++         後者は `Tactic[IpAddress.Error]` を必要とする。
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
++         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
++         ```
++
++         ケースクラスとそのコンパニオンはここで宣言されており、
++         `Ipv6` とともに `urticose` パッケージにエクスポートされる。
++     refer urticose.Ipv6
++     refer urticose.subnet
++     entry .showable   サブネットを `address/prefix` として描画する。アドレスは最短の形式
++     entry .inspectable   デバッグ用の描画。表示形式と同じ
++     entry .encodable   サブネットを `address/prefix` のテキストとしてエンコードする
++     entry .decodable   `address/prefix` のテキストからサブネットを読み取り、`IpAddress.Error` を発生させる
++         `Tactic[IpAddress.Error]` を必要とする。`SubnetWrongFormat`、`SubnetPrefixNotNumeric`、
++         128 を超えれば `Ipv6SubnetPrefixOutOfRange`、およびアドレス自身の理由がある。
++     entry .parse   `.decodable` と同じように、テキストからサブネットを読み取る
++     entry .apply   `Ipv6.Subnet(address, size)`：プレフィックス長のサブネット。`ipv6.subnet(size)` が作るものと同じ
++     entry .checked   プログラムの実行時に検査されるプレフィックス長のサブネット。`IpAddress.Error` を発生させる
++     entry .masked   範囲内であるとわかっているプレフィックス長のサブネット。ホストビットはマスクされる
++     entry #ipv6   ネットワークアドレス。ホストビットはゼロにマスクされる
++     entry #size   プレフィックス長、0–128
++     entry #has   アドレスがサブネットに含まれるかどうか。`subnet"2001:db8::/32".has(ip"2001:db8::1")` のように使う
++   entry .bytes   `Ipv4 | Ipv6` のオクテットをネットワークバイト順で、四つまたは十六個、`Data` として
++       given はユニオンを対象にできないので、ユニオンの上の一つの拡張メソッドである。
++       したがって、どちらのアドレス単独でも、`Host` のようなユニオンでも解決される。
++   entry .subnet   `address.subnet(size)`：プレフィックス長のサブネット。および `subnet"…"` を支えるマクロ
++       `Ipv4` と `Ipv6` に対するインラインの拡張メソッドである。
++       リテラルの `size` はコンパイル時に検査され、
++       それ以外は `Tactic[IpAddress.Error]` を必要とする。
++   entry .ipv4Subnet   `ipv4.subnet(size)` と `Ipv4.Subnet(address, size)` を支えるマクロ
++   entry .ipv6Subnet   `ipv6.subnet(size)` と `Ipv6.Subnet(address, size)` を支えるマクロ
++   entry .emailAddress   `email"…"` を支えるマクロ
++   entry .hostname   `host"…"` を支えるマクロ
++   entry .portService   `tcp"…"` と `udp"…"` を支えるマクロ：番号または IANA のサービス名からポートへ
++       求められたトランスポートについて、
++       クラスパスのリソースとして同梱されたサービス名の表（リソースがなければ IANA から取得する）で名前を引く。
++   entry .ip   `ip"…"` を支えるマクロ
++   entry .mac   `mac"…"` を支えるマクロ

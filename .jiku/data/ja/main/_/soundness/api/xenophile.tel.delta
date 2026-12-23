@@ -72,7 +72,7 @@ jiku 2 language
 +       そのプロミスが決着した値のプロミスである。
 +   entry #recover   プロミスが決着した値のプロミス、または関数がその失敗から作るもののプロミス
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
+@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
 +       関数そのものがプロミスを生み出す場合、結果は `#map` と同じく、
 +       そのプロミスが決着した値のプロミスである。
 
@@ -88,7 +88,7 @@ jiku 2 language
 +       デフォルトでは `Unset` であり、自己解決型の方言でも型がコンパイルのクラスパス上にないときは `Unset` である。
 +       _xenophile: the foreign type Play is not defined on the compile classpath_ となる。
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
+@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
 +     型引数は呼び出しが生み出すものであり、推論できない。型引数なしで書かれた `call()` は
 +     コンパイルエラー _the type of what `call` yields is not known here_ になる。
 +     `call[Text]()` と書くか、効果だけのために行う呼び出しには `call[Unit]()` と書く。

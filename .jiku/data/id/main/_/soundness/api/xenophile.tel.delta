@@ -72,7 +72,7 @@ jiku 2 language
 +       promise atas nilai penyelesaian promise tersebut.
 +   entry #recover   promise atas nilai penyelesaian sebuah promise, atau atas apa yang dibuat sebuah fungsi dari kegagalannya
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
+@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
 +       Bila fungsi itu sendiri menghasilkan promise, hasilnya adalah promise
 +       atas nilai penyelesaian promise tersebut, seperti pada `#map`.
 
@@ -88,7 +88,7 @@ jiku 2 language
 +       `Unset` secara bawaan, dan untuk dialek yang me-resolve dirinya sendiri bila tipe itu tidak ada di
 +       classpath kompilasi: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
+@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
 +     Argumen tipenya adalah apa yang dihasilkan pemanggilan itu, dan tidak dapat diinferensi. `call()`
 +     yang ditulis tanpanya merupakan galat kompilasi _the type of what `call` yields is not known here_:
 +     tulis `call[Text]()`, atau `call[Unit]()` untuk pemanggilan yang dilakukan demi efeknya saja.

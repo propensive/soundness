@@ -1,0 +1,32 @@
+jiku 2 language
+
+% 0 1 0 042c87c90d225ea30a24d7b1c3bf3487
+
+@ 0 1 0 1107dcdde839399c0a9e7351ddf43759
++ Lançado quando um `Locale` é decodificado a partir de um texto que nomeia um idioma que ele não pode
++ ter.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 5 0 112d9c27cd98ef8b0da84c05cf705f77
++ Um `Locale` é decodificado como um dos idiomas de seu tipo: `t"fr".as[Locale[en & fr]]` é inglês ou
++ francês. Só o idioma do texto é lido, em qualquer caixa, de modo que `fr`, `FR` e `fr-CA` são todos
++ francês. Um código que não é nenhum dos idiomas do tipo é este erro. A mensagem é
++ `the language $code is not one of the supported languages: $supported`, nomeando o código que foi
++ lido e os códigos dos idiomas do tipo.
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Resolução
+
+@ 0 4 0 07e5b0f7bc6604cb028b20d9d5fab832
++ O texto normalmente vem de fora do programa, de um cabeçalho ou de uma configuração, então o erro é
++ tratado onde a localidade é decodificada: `safely(text.as[Locale[en & fr]]).or(Locale(en))` lê como
++ inglês um idioma que não é suportado. Para suportar o idioma, adicione-o ao tipo e forneça uma
++ tradução nele a cada `Polyglot` que a localidade lê.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Veja também
+
+@ 0 1 0 017b0721b949064b068eafae4658b848
++ - Código-fonte: `lib/cosmopolite/src/core/cosmopolite.Locale.scala`

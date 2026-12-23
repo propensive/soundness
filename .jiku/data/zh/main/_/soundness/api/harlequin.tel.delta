@@ -36,12 +36,12 @@ jiku 2 language
 +           捕获集只在捕获检查下才会被读取，而捕获检查属于默认的 `Highlight#features`。
 +           角色仅由解析树决定，因此在词法分析深度下也存在；对于既不是项也不是类型的词法单元，它为 `Unset`。
 
-@ 0 6 0 1d8b478f3007634616103035cdea951b
+@ 2 6 0 061b458507ba5f9b1e08722c9beb2272
 +       它的 `#features` 是源码编写时所依据的语言特性，决定解析器把什么读作修饰符：`consume` 和 `update` 只在捕获检查下才是修饰符，`erased` 在 `erasedDefinitions` 下、`tracked` 在 `modularity` 下才是。
 +       这三个特性是默认值；了解构建设置的工具会用这些设置覆盖 `features`。
 +       当存在 `#compilation` 时，特性改为从其参数中的 `-language:` 选项读取。
 
-@ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
+@ 1 8 0 017a3e2ea7111e9d19a978d5a161fe7b
 +   entry .features   默认认为源码编写时所依据的语言特性
 +       `experimental.captureChecking`、`experimental.erasedDefinitions` 和 `experimental.modularity`，采用 `-language:` 中的名称：除非被覆盖，这就是 `Highlight#features` 的值。
 +   entry #features   告知解析器的语言特性，采用 `-language:` 中的名称

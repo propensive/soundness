@@ -4,7 +4,7 @@ jiku 2 language
 + Tout provient du package `soundness`. Les langues sont importées par leur nom, et le dernier import
 + permet aux exemples d'afficher leurs résultats :
 
-% 0 1 0 009d02877e2180e10467193e7cb71082
+% 1 1 0 1390085c3e6236750bce16adc1a51530
 
 @ 0 5 0 19998646a8211fa706cdc0cfeb396fa8
 + Chaque langue est une valeur qui enveloppe une traduction, et porte le nom de son code de deux
@@ -13,7 +13,7 @@ jiku 2 language
 + dans `languages`, et s'importent par leur nom, car beaucoup de codes sont des mots utilisés
 + ailleurs : l'islandais est `is`, et s'importe sous un autre nom, `import languages.is as icelandic`.
 
-@ 0 1 0 1565409fafae553a0895b25a0f9b426b
+@ 2 1 0 0e69881815146f1a1ea1080748c9f361
 + Les traductions se combinent avec `|`, et le type enregistre ce qui a été fourni :
 
 @ 0 6 0 007095e9f914ef201c78d697bae51303

@@ -4,6 +4,10 @@ jiku 2 release
 +       import languages.{en, fr}
 +
 
+@ 2 2 0 1bf7a61830bc38fa0e3db8b8d516774c
+
 @ 2 0 0 1557fc298d52e086075237ebd7dc5b0c
 +       import languages.{en, fr}
 +
+
+@ 2 2 0 04cb7db2bbf968801d5ca4c2a343b981

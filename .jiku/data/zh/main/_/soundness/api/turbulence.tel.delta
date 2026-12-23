@@ -69,7 +69,7 @@ jiku 2 language
 +       `In.readLine()` 是下一行，不含行尾的换行符，输入结束时为 `Unset`。
 +       字符级读取经由 `Stdio#readChar` 和 `Stdio#ready`。
 
-% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+% 1 1 0 126e2438ea5010020c3190b0243bc689
 
-@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
+@ 1 1 0 0888a576eea0c9e5192856a08ce77a90
 +   entry .readLine   标准输入的下一行，不含行尾的换行符，结束时为 `Unset`

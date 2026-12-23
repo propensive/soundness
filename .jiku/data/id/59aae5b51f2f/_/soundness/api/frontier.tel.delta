@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1bfaeecd284c527110316d7474955bd0
++     Sebuah tipe dapat memberikan keterangannya sendiri tentang ketiadaannya, dengan instans
++     `Solvable` di objek pendampingnya. Bila apa yang dicari memilikinya, atau sebuah persyaratan
++     yang tidak dipenuhi kandidat-kandidatnya memilikinya, pesan diawali dengan teksnya, dan
++     pohonnya menyusul. `List#size` tanpa gerbangnya dijelaskan demikian: _this counts the
++     elements of a linked list by walking all of them_, beserta impor yang menerima hal itu.

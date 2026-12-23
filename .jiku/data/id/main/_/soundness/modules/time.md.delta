@@ -6,7 +6,7 @@ jiku 2 language
 + [basis data zona waktu](https://en.wikipedia.org/wiki/Tz_database), yang satu rilisnya menjadi bagian
 + dari pustaka. Dengan demikian, zona yang salah eja tidak pernah mencapai program yang sedang berjalan:
 
-@ 0 2 0 16b6c0e40eb748600d79cf58df37bc95
+@ 2 2 0 1a16f68344cf0e630449f00276c90634
 + Literal itu diekspansi menjadi kode yang membangun aturan zona itu. Tidak ada yang dibaca, dan
 + tidak ada yang diurai, ketika program berjalan, dan program hanya membawa zona yang disebutkannya.
 
@@ -17,26 +17,26 @@ jiku 2 language
 + dan formatnya, dan alias `Link`. Dengan demikian, sebuah zona memiliki aturan yang sama di JVM,
 + di peramban, dan dalam komponen WebAssembly, apa pun rilis yang dimiliki platform itu sendiri.
 
-@ 0 1 0 1189cd292c9cd6cf0a6b00cd797a9a42
+@ 2 1 0 112c8551a47395371c852b1116cd6f4e
 + #### Zona sebagai nilai
 
-@ 0 2 0 03d8e4559356b5ae071760874202c4af
+@ 4 2 0 0120304ed6aba2e7054a25a542f63f47
 + Spesifikasi sebuah zona adalah nilai biasa, sebuah `Tzdb.Zone`, dan setiap zona waktu memilikinya sebagai
 + `zone`-nya. Ia menjawab apa yang berlaku pada suatu instan, dihitung dalam detik sejak awal 1970:
 
-% 2 1 0 0f709197ba8d10e10a83cb4b8ca2bde2
+% 7 1 0 09712b6a6cd7c1bb0e31d1c8a04cc386
 
-% 3 1 0 1a6332df45c7ee2d1a3fed19d5f13f8c
+% 8 1 0 043fbabb6f49eb0700394f4fbf7aaa65
 
-% 4 1 0 18aae3cee12c23e41418c58055d9fe02
+% 9 1 0 11b078fd77f7491d0bfa67517b1ee4e1
 
-% 0 1 0 1311705563b4095308b540967674c37d
+% 10 1 0 0656952cac27df3b1efab8b9f40e4b66
 
-% 0 1 0 1dc30c5d09d9f12b0facb34fb5cf32fb
+% 11 1 0 00fb511477ff272b01cc1569318a307f
 
-% 1 1 0 14e2356ff3eb350a1055465e4dd6abaf
+% 12 1 0 0d726f3f1b73a4bb1f1c823996a3241a
 
-@ 0 5 0 13d1e0be3ef7a8d11c099cc1255bc8e9
+@ 14 5 0 1cff1cd66702eef203af9c8ead6cd076
 + Sebuah zona dapat ditulis dalam kode, tanpa basis data sama sekali. Ia berupa daftar era, yang
 + paling awal lebih dahulu, masing-masing dengan offset-nya dari UT dalam detik, format
 + singkatannya, dan aturan yang menentukan perubahan jamnya. Illyria memakai waktu satu jam di
@@ -54,102 +54,102 @@ jiku 2 language
 
 % 4 1 0 175704f2c31288eb1457536e16de9cd0
 
-% 0 1 0 118ad7042d46651b0dc359ba22149915
+% 5 1 0 19d4a548d5a27fbb1c358edcb5850a57
 
-% 1 1 0 072593e86ac0ddf41fff10e63f9e884d
+% 6 1 0 11edc7b79a9518ab00e8210c3f873dee
 
-@ 0 1 0 162edb1660e6692e06085cecc14b2498
+@ 8 1 0 1bdbc135e284f1f9185913e45e077c3d
 + Menginspeksi zona, atau zona waktu, menuliskan definisinya sebagaimana basis data itu sendiri:
 
-% 2 1 0 1460989a21b4134e0b4cbbe8b8048b79
+% 10 1 0 1d802edafc076f8015285b6c77ea4d5d
 
-% 3 1 0 11ee42b51aed67630d594ba5ecdb71ce
+% 11 1 0 1ebf770a1a42b39e137aad04f7a88dc4
 
-% 4 1 0 07f4ed75ad9bb9c019100c17097d405d
+% 12 1 0 0854d647648095d60dc7cf2d75de08f4
 
-% 0 1 0 0dee18355f95a0c60c1ed17ac9d7341b
+% 13 1 0 0cbd97fe87426c530fe8404040087e95
 
-% 1 1 0 1e0398b73abab1051e6a4e19f0c8534f
+% 14 1 0 00a3b6a47bbd8eac0bf49ea889528e2c
 
-@ 0 2 0 1dc93dbda973b53c19b27686ca2ac20a
+@ 16 2 0 13c2253fc678c4c61ce162dc7c181f7e
 + Himpunan-himpunan aturan sebuah zona dinamai `A`, `B`, dan seterusnya dalam apa yang dituliskan,
 + karena sebuah zona tidak menyimpan nama yang diberikan para penulis basis data kepada mereka.
 
-@ 0 1 0 0bf71301ef4b58ca0adf9acd8e63c143
+@ 19 1 0 021622ceb605ac051e45752cab6c4b49
 + #### Zona berdasarkan nama
 
-@ 0 2 0 03537c3b7340c2f013a725c284ceab9a
+@ 21 2 0 1fa9caabc686dc7809d3887e6a80735b
 + Nama yang baru diketahui pada waktu eksekusi dicari dalam sebuah `Tzdb.Database`. Yang ada dalam cakupan
 + secara bawaan adalah rilis yang dipakai untuk membangun pustaka, sehingga tidak perlu mengimpor apa pun:
 
-% 2 1 0 14de1368d28872d313f27bce6959cf11
+% 24 1 0 05cc437af417900810b8ea73ac71d7ad
 
-% 3 1 0 1dec0cdb8b7a26c408a13ae209328ea8
+% 25 1 0 15a53f2e5c285e5a0f97172ab9b7a4c2
 
-% 4 1 0 0c3bcade0ebbe9901dca740d140f1c17
+% 26 1 0 08b900fc4489c25b023aacc9455a70ab
 
-% 0 1 0 1d0f0849d5c96f7817e6cfee938b6868
+% 27 1 0 1f551b9b0e973580127a86da904d80d5
 
-% 1 1 0 10a127b2f148c7761fef735d4d7ede78
+% 28 1 0 1a0619426782aac51c5dc2436dfa6c3e
 
-@ 0 1 0 17a9eba8a420bfa002770f2ef352e2b4
+@ 30 1 0 142bb9f7fde4a5181443bb1d51f9ff9c
 + Nama yang tidak dimiliki basis data memunculkan `Timezone.Error`.
 
-@ 0 3 0 16cd4c4d46b1c4bd049ad9d66812a076
+@ 32 3 0 01dbe677742e81d70081304e1a25642a
 + Rilis yang lebih baru dapat dibaca dari berkas-berkasnya sendiri, dan hal itu penting ketika sebuah
 + pemerintah mengubah aturannya dalam waktu singkat. `Tzdb.Database.parse` menerima teks setiap
 + berkas, dan basis data yang diberikan dalam cakupan adalah tempat nama-nama kemudian dicari:
 
-% 2 1 0 09c8b9a5918397590f4b7160dd90c0ed
+% 36 1 0 1662deed0f4240f119d0de50bbbdb3e9
 
-% 0 1 0 14fd058e8f8e63ff0ae2b1e17be012d8
+% 37 1 0 12f8c396d35e9de01fec4a4883e15aac
 
-% 0 1 0 193e5aa02057edc81839c59312755ffc
+% 38 1 0 17b31a1f5bac38740c1bcaa064619f7b
 
-% 1 1 0 1e42ca58bdeba52b1c736889b3f846b1
+% 39 1 0 07adc64c6de27c04041eec6d1a17eb84
 
-% 3 1 0 10e47a5ab47ecb59055cdb14d270c8e4
+% 41 1 0 1b8a11755b132c6306c971a1bae11680
 
-% 4 1 0 048a834fe1dd2bf318e0b1007f9177fd
+% 42 1 0 02dd74037abea4b81194b7be85174e60
 
-% 5 1 0 1f7c485a048a01a719a258c6c4cc9fbd
+% 43 1 0 190e4f8e73fffd7d168f73538e7be63f
 
-% 5 1 0 0878aa023d7892ac0b4217f1d5b2c1c7
+% 44 1 0 091ed316f5c80908126bc3eedf3c754a
 
-% 0 1 0 13691dff453ffeeb0ca736aa7c2d16ff
+% 45 1 0 0475248010ad532306017c50bb63e0ab
 
-% 0 1 0 0e549fdcec7a8de30a2f3f9ec831770d
+% 47 1 0 149a1c6ea4a84bb3048c9734963e5f11
 
-% 1 1 0 1c41d35363b7d81203147b91109d3d2d
+% 48 1 0 1b42d9868a63fd6e0b18f5cdd17f7b90
 
-@ 0 2 0 1226f0bff67518d000192b7918cda8a3
+@ 50 2 0 1cc68b99200456ec0a54709d025048a8
 + Baris yang tidak diizinkan oleh format memunculkan `Tzdb.Error` yang menamai kesalahannya
 + dan barisnya. Ia tidak pernah diam-diam menghasilkan zona dengan aturan yang salah.
 
-@ 0 1 0 0339b8276516e5491ca7628d6c6f8eef
+@ 53 1 0 19a9214006d171300d3d962ed683f52d
 + #### Platform tanpa sumber daya
 
-@ 0 3 0 103a18916b41bf691ee1ccbfb8784289
+@ 55 3 0 1b367b8f370124ab124e87746f037916
 + Program yang dikompilasi ke JavaScript tidak memiliki sumber daya untuk dibaca, sehingga basis data bawaannya
 + tidak berisi zona. Literal `tz` tidak terpengaruh, karena membangun zonanya sendiri. Program yang harus
 + mencari zona menurut nama di sana menjadikan seluruh rilis bagian dirinya, dengan biaya sekitar 155 kB:
 
-% 2 1 0 13d3f86d35492819047e35b65d36d8b9
+% 59 1 0 0e1065708604886d13fc7b1375304d7f
 
-% 3 1 0 04a9fd4da17e95940e39af33981d33e6
+% 60 1 0 0bcc68ec09d96e501a385b8a4a1f0b08
 
-% 4 1 0 04ec0f123f4f55ec114ff4ae716b8d42
+% 61 1 0 0892738111274643142ee85bbd51e5d0
 
-% 5 1 0 1e9c9542f12b4f420d7fec0a9c799639
+% 62 1 0 1a3d1d63295a3dd103e21dd46f6839e7
 
-% 0 1 0 075ad6a1bfa7b1251f5a4a1cc0b2e443
+% 63 1 0 1d02f5b61c2a6cf3144e1900054a00f2
 
-% 0 1 0 16c310f3c8dc80b105c6987b3c3d707c
+% 65 1 0 1c8b98c12a0eb9ed02b747091e7f3b48
 
-% 1 1 0 148f3226eeea6415103a4d40ba8e2039
+% 66 1 0 1fa3b779a51865ce1976786a845889df
 
 % 1 1 0 1f269e9ec53da09a0ae756588ea3d88d
 
-% 0 1 0 073766e94b9117cc0337ad3568b8a741
+% 1 1 0 1a0ba056589dbcc31c96da1eddf5e773
 
 % 1 1 0 1789e297f2f0efc4122768826c03b959

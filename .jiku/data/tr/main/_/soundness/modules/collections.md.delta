@@ -80,86 +80,86 @@ jiku 2 language
 + önce ölçün. Dört ya da daha az girdili bir map ya da anahtarları bulunabilecek hiçbir örnek
 + tarafından tutulmayan bir map olduğu gibi geri verilir.
 
-@ 0 1 0 1bc465548a72aa2816807d43ed610d87
+@ 2 1 0 13838501fd0bca21026abab02705ea85
 + ### Bir karmayla ulaşılan eşleşmeler
 
-@ 0 5 0 0295fd17860a2a2a064b5f39688de31f
+@ 4 5 0 079f7634784e390813d34654458d5cd0
 + Aynı hesaplama bir `match`'in durumları arasında da seçim yapabilir. Metinler, demetler
 + ya da case class'lar üzerindeki bir `match` durumlarını birbiri ardına sınar; bu yüzden
 + kırk durumun sonuncusuna uyan bir değer önce diğer otuz dokuzuyla karşılaştırılır. Bir
 + `switch` aynı durumları alır, kod derlenirken sabit değerlerinin mükemmel karmasını
 + bulur ve eşleştirilen değerin uyabileceği tek duruma doğrudan gider:
 
-% 2 1 0 1a0da05ffe2009dc0e98655d0af61fc7
+% 10 1 0 0b9ce21ef453ba491f5b0376b84bd833
 
-% 3 1 0 192db6a78510d8731b5c0376da041dc2
+% 11 1 0 1ba9e5f3217f81eb0e838520c333ee3f
 
-% 4 1 0 1b2eab092d2eb5470bd9f05119330a64
+% 12 1 0 1273726ba9d43eb01c9a0437f22ab7fc
 
-% 0 1 0 149cfdbadb31ab13039b1720caa8e962
+% 13 1 0 0ccc9c16f55c46261fbbf1ebc4a18fda
 
-% 0 1 0 1a694e0633d6a2461175b3cbe00940f3
+% 14 1 0 00a395be602b4c371de65c5dbcc52ed1
 
-% 0 1 0 07b7ac1d6e42291907d04a79fcc4d6a5
+% 15 1 0 035f3a73de711aba03a3f1feec48f7c9
 
-% 0 1 0 19db083d3e45311810b76a24d8bac03b
+% 16 1 0 0fd71632300edf10076477eeb14b232e
 
-% 0 1 0 10e5a48e6fcd3d13064e7d99cd163b2d
+% 17 1 0 0a1a16ac439db5601cf67011d162a4f5
 
-% 0 1 0 00d27aa429e245d11a93280dfce98586
+% 18 1 0 1c736330a9ccfa9a1f48b69a08e6cd93
 
-% 0 1 0 1fe9ff4a605a7ae71453effe48b1e7d2
+% 19 1 0 191dc8fd2a9ce091009fd877245c1de8
 
-% 0 1 0 039fd3395b6160e90931aaf908a5af57
+% 20 1 0 0695ae4bd175e416039ff83e129e428d
 
-% 0 1 0 0968ea44407879ac07d07897d91e9963
+% 22 1 0 00b2b3d612da239e1379d3f0abbbfb0e
 
-% 0 1 0 1c1466c88f49a2160181ca9d3996657d
+% 23 1 0 0e14f876de888624010b2685848cafe6
 
-% 0 1 0 17f19d58abc42d680ff7235fd7a80104
+% 24 1 0 1c86b13d2962a60408f688299bebc1e2
 
-% 1 1 0 0d62bd20094ac3cd033063eb03659b9e
+% 25 1 0 09d822bb43288e27017796702c95f5d4
 
-@ 0 4 0 0a7a32169e26c90e0af37fb62e9d3d05
+@ 27 4 0 08de56de106b059c12a0a7868c411bfb
 + Her durum hâlâ yazıldığı örüntüdür. Bağladığı adlar, koruma koşulu ve alternatifleri bir
 + `match`'te olduğu gibi çalışır; karma yalnızca hangi durumun deneneceğine karar verir. Bir duruma
 + ulaşan ama ona uymayan bir değer, son durum her şeyle eşleşiyorsa, buradaki `case (play, _)` gibi,
 + o son duruma gider. Böyle bir durum yoksa bir `match`'in başarısız olacağı gibi başarısız olur.
 
-@ 0 4 0 1b3c1c47ac7b659d1b623f6e107f34e6
+@ 32 4 0 08569cef8a57ef2a1e9a292be37a494a
 + Karmalanan sabit değerler; değişmez sayılar, karakterler, mantıksal değerler ve dizeler, `t"…"`
 + metinleri ve bir numaralandırmanın durumlarıdır; ister tek başlarına dursunlar ister herhangi bir
 + derinlikte iç içe demetlerin ve case class'ların içinde. Herhangi bir durumda `_` ya da bir ad olan
 + bir konum, her durum için karmanın dışında bırakılır ve ancak bir duruma ulaşıldıktan sonra sınanır.
 
-@ 0 2 0 0790d4a68673b2b417ca145c13501427
+@ 37 2 0 1ee833b4a2e9d0ef14908d9282e1c1b3
 + Bu şekilde ulaşılamayan durumlar derlenmez; bu yüzden bir `switch` asla kılık değiştirmiş daha
 + yavaş bir `match` değildir. Her şeyle eşleşen ve sonuncu olmayan bir durum böyle bir hatadır:
 
-% 2 1 0 1a1fae872516cc0b1fda0b426318f62a
+% 40 1 0 019abcfd15d711a619954359afc38192
 
-% 3 1 0 14f5f895c90d7ab90ccfcc67f58dbeb9
+% 41 1 0 19a4160d3c4ae4dc1bed29816f30e7c5
 
-% 4 1 0 1fd74262aa79acb315399825efd5dceb
+% 42 1 0 14ca57267f1469701c1842a0449661e4
 
-% 5 1 0 185a58b13961616f1ca24f599786aa97
+% 43 1 0 12992482fd82487313c8522847cf505b
 
-% 0 1 0 1f3f03e87ca196d10d25cce08e7f4bde
+% 44 1 0 192959ea501bd06e1575756c8963884e
 
-% 0 1 0 1525b5d7a76ffcbc1be8134d68b7dbb3
+% 45 1 0 18a4fcd3f12e22f814bd4ae47c63a496
 
-% 0 1 0 0e78cd7f25d8464213e1014eca719bbe
+% 46 1 0 1fc8984b039d46700f3636748fd75593
 
-% 0 1 0 1a4e573f7d97b3cf0bd60f69f9122501
+% 47 1 0 0cd9f4ef65f5432f08aaf6ed08fdf662
 
-% 1 1 0 1fafd0dee8ec25d117871e4b8ed46eea
+% 48 1 0 033e87785752646818da2bbb84e241b2
 
-@ 0 3 0 163818b6c0ca72e81f090cfd39eea822
+@ 50 3 0 0f85b8e1cc68378314ecc85f34acab66
 + `case text: Text` gibi bir tür sınaması, kayan noktalı bir sabit değer
 + ve hepsinde sabit değer olan hiçbir konumu bulunmayan bir durum kümesi
 + diğerleridir. Her birini bir `match` olarak yazmak daha iyidir.
 
-@ 0 7 0 12bcf20ed02f41530a67f47cdd0b438e
+@ 54 7 0 0b59df8991ad5b8106fe07e33411e81c
 + Bir `switch`, karmanın kazandırdığı sınamalardan daha pahalıya mal olacağı yerde karmalamaz. Altıdan az
 + metin ya da otuz ikiden az sayı, tam bir `match`'in eşleştireceği gibi sırayla eşleştirilir; bu yüzden az
 + durumlu bir `switch`'in hiçbir maliyeti yoktur. En büyük kazancı çok sayıda metin arasında sağlar, çünkü
@@ -168,13 +168,13 @@ jiku 2 language
 + ile bir karakterden oluşan 128 çift arasında seçim yapmak ise sekizde birini alır. Derleyicinin zaten
 + karma koduyla bulduğu tek bir `String` üzerinde hiçbir şey kazandırmaz. Ona güvenmeden önce ölçün.
 
-@ 0 4 0 009d973d407273801a740d89d81fed5f
+@ 62 4 0 17dbbd13264412291e6a3cc8412fdd22
 + İki şey kaybedilir. Derleyici, bir `switch`'in durumlarının bir değeri dışarıda bıraktığı ya da
 + içlerinden birine asla ulaşılamayacağı konusunda uyarmaz. Ayrıca `switch` her değer üzerinde
 + sunulduğundan, aksi hâlde alıcısının companion nesnesi aracılığıyla bulunacak olan aynı adlı
 + bir genişletme metodunu gizler; türünün üyesi olan `switch` adlı bir metot bundan etkilenmez.
 
-@ 0 3 0 0b669fe53cfcc0d711c5ae53e9581077
+@ 67 3 0 002f6a5e64c0f4f01817a2706596bcb4
 + Neyin sabit değer sayılacağına her tür için o türün `Switchable` örneği karar verir; derleyici
 + `switch`'i genişletirken bu örneğe başvurur. Kendi türünüzün de bir örneği olabilir; yeter ki
 + bir kütüphanede tanımlanmış olsun, ona gereksinim duyan `switch`'in yanında değil.

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 1 0 1a0b0b29a53d39df1afd8222468bf8dd
++ entry .transplant   baut einen Classloader, der die Klassen einiger Pakete neu definiert, unter einem anderen Elternteil
+
+% 1 1 0 0cc1c2060797eecc03e6dedd1207939d
+
+@ 0 7 0 00ae2be1025aa0710b8d9a3aff575adb
++       Eine Erweiterung auf `Classloader`, nur für die JVM. `loader.transplant(List(t"verona"), parent)`
++       liefert einen Classloader, der jede Klasse des Pakets `verona` und seiner Unterpakete aus
++       den Bytes definiert, die `loader` als Ressourcen bereitstellt, und jede andere Klasse von
++       `parent` nimmt. Die Klassen der Pakete werden allen vorgezogen, die `parent` unter
++       denselben Namen hat, und jede wird gelesen, wenn sie zum ersten Mal gebraucht wird. Eine
++       Ressource in einem der Pakete kommt mit, ebenso die in `resources` genannten; keine andere
++       Ressource von `loader` ist sichtbar.
+
+@ 0 4 0 0b8e39b00d4e41f004163e49d4381619
++       Sie verlegt Code dorthin, wo er gelinkt werden muss: Eine Klasse eines transplantierten
++       Pakets bezieht sich auf das, was `parent` enthält, und nicht auf das, was `loader` unter
++       denselben Namen enthält. Sie gibt auch einem Teil eines Programms eine eigene Kopie,
++       getrennt vom Rest, wenn das Programm ein einziges JAR ist. Auf diese Weise führt
++       Anthology den Scala-Compiler getrennt von dem Werkzeug aus, das ihn aufruft.

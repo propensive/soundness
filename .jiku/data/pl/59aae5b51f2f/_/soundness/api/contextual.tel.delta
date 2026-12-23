@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
++   refer contextual.Insertable
++   entry .insertable   `Substitution` dla dowolnego typu `Insertable`, z etykietą `"x"`, w zasięgu niejawnym
++       Dla `value`, który jest `Insertable`, daje `Substitution[value.Operand, value, "x"]`,
++       osadzając przez `Insertable#embed`, więc interpolator, który prosi o podstawienia,
++       znajduje je dla każdego typu wstawialnego bez własnej instancji.
++   entry #embed   zamienia podstawioną wartość na typ wejściowy interpolatora
+
+@ 0 1 0 1660a165dea865fb196847847ee5afa9
++ entry .Insertable   klasa typów osadzająca wartość jako `Operand` interpolatora, którego typem docelowym jest `Form`
+
+@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
++       `T is Insertable by Operand in Form` mówi, że `T` może zostać podstawione do
++       interpolatora o typie docelowym `Form`, wchodząc jako `Operand`. To postać `Insertion`
++       w stylu klasy typów: jedna instancja w obiekcie towarzyszącym podstawianego typu,
++       a `Insertion.insertable` derywuje z niej odpowiednie `Substitution`.
+
+% 0 1 0 140cadb1d13167c20ab628acbd5564a3
+
+% 0 1 0 0ef879188d46b86b0a987fea701018dc
+
+@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
++   entry #embed   zamienia wartość na typ operandu interpolatora
++   entry #contramap   osadzenie dla innego typu, poprzez funkcję do tego typu
++       `insertable.contramap[Int](count => Tag(count.show))` to `Int is Insertable by Text in
++       Slug`, które osadza `Int`, najpierw tworząc z niego `Tag`. Wynik przechwytuje zarówno tę
++       instancję, jak i funkcję.

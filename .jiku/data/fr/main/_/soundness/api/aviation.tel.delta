@@ -93,7 +93,7 @@ jiku 2 language
 +         Lit un décalage fixe, ou trouve le nom dans la `Tzdb.Database`
 +         dans la portée ; exige une `Tactic[Timezone.Error]`.
 
-@ 0 1 0 1e63edc3dfb68d8e0e4f89e87b4069f3
+@ 1 1 0 0842b4ea7b7f916404bbf379f9612210
 +   entry #zone   la spécification du fuseau, une `Tzdb.Zone`, calculée la première fois qu'elle est demandée
 
 @ 0 1 0 11cb11e1a87da02a14536eca8ed4cad7
@@ -106,7 +106,7 @@ jiku 2 language
 +       API de la plateforme. Une version de ceux-ci, 2026f à l'heure où ces lignes sont
 +       écrites, figure parmi les ressources de la bibliothèque : `Tzdb.Database.bundled`.
 
-@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
+@ 2 3 0 0b2cc3b399038aaf0cd31b63bce3bc9b
 +       Une `Tzdb.Zone` est la spécification d'un fuseau, en valeurs ordinaires : des `Era`
 +       dotées d'un décalage normal et d'un format d'abréviation, chacune suivant une liste de
 +       `Rule`. Elle se trouve dans une `Database`, ou s'écrit dans le code sans aucun fichier :

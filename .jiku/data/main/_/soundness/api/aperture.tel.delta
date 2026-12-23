@@ -1,7 +1,5 @@
 jiku 2 release
 
-@ 0 2 0 0ec6c64b366c33a41c62347bf478f4ba
-
-@ 0 2 0 057623fdd24f157d095b7df246edaaa6
-+         session.fetch(url"https://example.com/").status
-+         session.fetch(url"https://example.com/dagger").status
+!         session.fetch(request).status
+!         session.fetch(request).status
+% 0 2 0 075c6b4364ddaf300c864a038ac9714e

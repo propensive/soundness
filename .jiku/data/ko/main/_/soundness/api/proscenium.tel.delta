@@ -73,7 +73,7 @@ jiku 2 language
 +   entry .map   요소들에 대한 함수 결과의 집합: `Mappable`을 위한 기본 연산
 +   entry .iterator   요소들에 대한 표준 라이브러리 이터레이터: `Traversable`을 위한 기본 연산
 
-@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
+@ 2 10 0 0bd3b876435c80bc1292938b8e483de6
 + entry .switch   `value.switch { case … => … }`: 완전 해시로 케이스에 도달하는 `match`
 +     `match`의 케이스들을 받아, 코드가 컴파일되는 동안 그것들이 고정하는 상수의 완전 해시를
 +     찾으므로, 대상은 다른 케이스와 대조되지 않고 자신이 맞을 수 있는 단 하나의 케이스로
@@ -85,31 +85,31 @@ jiku 2 language
 +     확장은 모두 가립니다. 그 이름의 멤버는 이것보다
 +     우선합니다.
 
-@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
+@ 13 1 0 0aeb60549f7de37d0709b4c6e0b96007
 + entry .Solvable   어떤 타입에 대해, 그 given을 찾지 못했을 때 무엇을 해야 하는지 알려 줌
 
-% 1 1 0 14155c96b9b96ecd04436186b90f1544
+% 14 1 0 0970be5d26d358661e3a45d0c80e0e11
 
-@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
+@ 15 3 0 18e0648b03aa37380fa41ad19344e896
 +       컨텍스트 값으로 요청되는데, 작성자가 아는 이유로 종종 그 자리에 없는 타입은, 자신의
 +       컴패니언에 자신에 대한 `Solvable` 인스턴스를 두어 그럴 때 무엇을 해야 하는지
 +       알려 줍니다:
 
-% 2 1 0 181324c5047b53960fe9075f213ceff9
+% 19 1 0 06484b0d5b01cc52136d22bb1ea0fec4
 
-% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+% 20 1 0 08769bb6065cd42c17e71f9bc321a3fe
 
-% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+% 22 1 0 16cceb25909e0b0f09a18816a3a067ec
 
-% 0 1 0 08ce4265beb106e305b5b63bf611754e
+% 24 1 0 0f32608160c63e9d1ae9edcc6892ee0b
 
-% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+% 25 1 0 1969682e38dc8ad61b2800d7bcab8bb6
 
-% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+% 26 1 0 08a86c6d1948d8e8046cd7423cfe72d7
 
-% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+% 27 1 0 1aeab248c86031361747f3a4ca6d670e
 
-@ 0 12 0 17b42aa928f834031e0e8440a8a2d138
+@ 29 12 0 1af2d074fcf95db7059972ef7b70a248
 +       이 인스턴스는 그 타입 자체에 대한 탐색에서 결코 후보가 되지 않으므로, 무엇이 해석되는지는
 +       전혀 바꾸지 않습니다. 이를 읽는 것은 실패한 탐색을 설명하는 쪽뿐입니다. Frontier의 포괄
 +       given `explainMissingContext`는 찾던 것과, 후보들이 충족하지 못한 각 요구 사항의
@@ -123,14 +123,14 @@ jiku 2 language
 +   entry .name   `Solvable.name[subject]`: 타입을 적는 대로의 이름, 리터럴로
 +       given의 타입 매개변수처럼, 자신이 다루는 타입의 이름을 드는 텍스트를 위한 것입니다:
 
-% 0 1 0 0efb9ed80a2d61420b192e1fe4e41997
+% 41 1 0 13cc0921c5c0415105316a32f5d93b31
 
-@ 0 3 0 1117b3516a03ffc61914418ad85bc410
+@ 42 3 0 1a1c8cdcedb1af0b0a3fa0489dd3c97b
 +   entry .named   `.name` 뒤의 매크로
 +   entry #Self   인스턴스가 그 부재를 설명하는 타입
 +   entry #text   그 부재에 대해 무엇을 해야 하는지
 
-@ 0 9 0 11aa84703be4960419ce5bd212060698
+@ 46 9 0 14d5d9593b4348dc067ad1bdc2653a3c
 + entry .Switchable   타입의 어떤 패턴이 `switch`가 해시할 수 있는 상수인지 말해 줌
 +     `T is Switchable`은 `switch` 매크로가 전개되는 동안, 케이스들에서 타입 `T`의 위치마다
 +     참조됩니다. `constant`는 패턴의 트리를 읽어, 그것이 상수이면 그것이 고정하는 단어를

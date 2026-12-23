@@ -8,7 +8,7 @@ jiku 2 language
 +         Paramétrique en sous-type ; une `Sequence[a] & Populated` marquée peut donc aussi être
 +         passée par splice.
 
-@ 0 10 0 00ace03b7ca5e8aa0068a064ff1da560
+@ 2 10 0 0bd3b876435c80bc1292938b8e483de6
 + entry .switch   `value.switch { case … => … }` : un `match` dont les cas sont atteints par un hachage parfait
 +     Prend les cas d'un `match` et, pendant la compilation du code, trouve un hachage parfait des
 +     constantes qu'ils fixent, de sorte qu'un sujet va au seul cas auquel il pourrait convenir
@@ -20,31 +20,31 @@ jiku 2 language
 +     testés tour à tour. Comme c'est une extension sur toute valeur, il masque toute autre extension
 +     appelée `switch` qui n'est pas dans la portée lexicale ; un membre de ce nom lui est préféré.
 
-@ 0 1 0 0ffc86fa800959da1ccb3de34db3ddc1
+@ 13 1 0 0aeb60549f7de37d0709b4c6e0b96007
 + entry .Solvable   dit, pour un type, que faire lorsqu'aucun given de ce type n'est trouvé
 
-% 1 1 0 14155c96b9b96ecd04436186b90f1544
+% 14 1 0 0970be5d26d358661e3a45d0c80e0e11
 
-@ 0 3 0 187bdacf2eba5b901e707adaf57cb312
+@ 15 3 0 18e0648b03aa37380fa41ad19344e896
 +       Un type qui est demandé comme valeur contextuelle, et qui est souvent
 +       absent pour une raison que son auteur connaît, dit ce qu'il faut y faire
 +       par une instance de `Solvable` pour lui-même, dans son compagnon :
 
-% 2 1 0 181324c5047b53960fe9075f213ceff9
+% 19 1 0 06484b0d5b01cc52136d22bb1ea0fec4
 
-% 3 1 0 1f87b4070fbec0ca0bcf038c15b1498c
+% 20 1 0 08769bb6065cd42c17e71f9bc321a3fe
 
-% 0 1 0 1e0debbf453377d0033b9b14fd1d71c1
+% 22 1 0 16cceb25909e0b0f09a18816a3a067ec
 
-% 0 1 0 08ce4265beb106e305b5b63bf611754e
+% 24 1 0 0f32608160c63e9d1ae9edcc6892ee0b
 
-% 0 1 0 11b10aa3eaa1864206661f19fe92c9ee
+% 25 1 0 1969682e38dc8ad61b2800d7bcab8bb6
 
-% 0 1 0 11de8b1b832278401a0f30b41a5ec659
+% 26 1 0 08a86c6d1948d8e8046cd7423cfe72d7
 
-% 1 1 0 150e6fd779cf76f21b4efda6f88c0617
+% 27 1 0 1aeab248c86031361747f3a4ca6d670e
 
-@ 0 16 0 176145f9dbaedd20026fcfbd279e8fe5
+@ 29 16 0 1a1c8cdcedb1af0b0a3fa0489dd3c97b
 +       L'instance n'est jamais candidate dans une recherche du type lui-même ; elle ne change donc
 +       rien à ce qui est résolu. Elle n'est lue que par ce qui explique une recherche qui a échoué :
 +       le fourre-tout de Frontier, `explainMissingContext`, cherche le `Solvable` de ce qui était
@@ -62,7 +62,7 @@ jiku 2 language
 +   entry #Self   le type dont l'instance explique l'absence
 +   entry #text   ce qu'il faut faire face à l'absence
 
-@ 0 9 0 11aa84703be4960419ce5bd212060698
+@ 46 9 0 14d5d9593b4348dc067ad1bdc2653a3c
 + entry .Switchable   dit quels motifs d'un type sont des constantes qu'un `switch` peut hacher
 +     `T is Switchable` est consulté par la macro `switch` pendant son expansion, pour chaque
 +     position de type `T` dans les cas : `constant` lit l'arbre d'un motif et donne le mot qu'il

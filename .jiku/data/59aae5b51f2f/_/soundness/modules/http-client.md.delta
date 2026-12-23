@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 3 0 1352341f037c4c501aad90d511820d59
+
+@ 0 2 0 03f3f4ca8b40c8fd1f314d8feebded70
++   session.fetch(url"https://example.com/").status
++   session.fetch(url"https://example.com/dagger", Http.Head).status
++   session.submit(url"https://example.com/dagger", t"Is this a dagger?").status
+
+@ 3 0 0 1db3d0e5c3c18b341349465781eb687c
++ `fetch` takes a URL, and a method where it is not `GET`; `submit` takes a body as well, and
++ sends it as `POST` unless it is given another method. Each takes its headers as
++ `headers = List(…)`. The URL gives the request its host and its path, and the connection is
++ always the session's own. A request which is built by hand, as an `Http.Request`, is fetched
++ with `session.fetch(request)`.
++

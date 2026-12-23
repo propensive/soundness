@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 6 0 0b0fbb68c4ae693f158b90344c4b8537
++   refer contextual.Insertable
++   entry .insertable   任意の `Insertable` 型に対する、ラベル `"x"` の `Substitution`。暗黙のスコープにある
++       `Insertable` である `value` に対して、`Insertable#embed` を通じて埋め込む `Substitution[value.Operand, value, "x"]` を与える。
++       そのため、置換を求める補間子は、独自のインスタンスがなくても、挿入可能なすべての型に対して置換を見つける。
++   entry #embed   置換された値を補間子の入力型に変換する
+
+@ 0 1 0 1660a165dea865fb196847847ee5afa9
++ entry .Insertable   値を、対象が `Form` である補間子の `Operand` として埋め込む型クラス
+
+@ 0 4 0 1dcda160f2f41ca01d61d25f70a178ba
++       `T is Insertable by Operand in Form` は、`T` を `Form` を対象とする補間子に置換でき、`Operand` として入ることを示す。
++       これは `Insertion` の型クラス風の形である。
++       置換される型のコンパニオンにインスタンスを一つ置けば、`Insertion.insertable` がそこから対応する `Substitution` を導出する。
+
+% 0 1 0 140cadb1d13167c20ab628acbd5564a3
+
+% 0 1 0 0ef879188d46b86b0a987fea701018dc
+
+@ 0 5 0 1f6fd396f19a793404e8fa67f4f6692f
++   entry #embed   値を補間子のオペランド型に変換する
++   entry #contramap   関数を通じてこの型へ変換することによる、別の型のための埋め込み
++       `insertable.contramap[Int](count => Tag(count.show))` は `Int is Insertable by Text in Slug` であり、`Int` をまず `Tag` にしてから埋め込む。
++       結果はこのインスタンスと関数の両方を捕捉する。

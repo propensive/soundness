@@ -95,7 +95,7 @@ jiku 2 language
 +       baris berikutnya, tanpa ganti barisnya, atau `Unset` di akhir input. Pembacaan tingkat
 +       karakter melalui `Stdio#readChar` dan `Stdio#ready`.
 
-% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+% 1 1 0 126e2438ea5010020c3190b0243bc689
 
-@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
+@ 1 1 0 0888a576eea0c9e5192856a08ce77a90
 +   entry .readLine   baris berikutnya dari input standar, tanpa ganti barisnya, atau `Unset` di akhir

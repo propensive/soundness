@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 57 0 0950de26297a342c13aac6844cf0bb5f
++         `Fullscreen`, `Standalone`, `MinimalUi` oder `Browser`, im Manifest
++         geschrieben als `fullscreen`, `standalone`, `minimal-ui` und `browser`.
++     entry .showable   zeigt ein `Display` so, wie das Manifest es schreibt
++   entry .Strategy   wie der Worker eine Anfrage beantwortet: aus seinem Cache, aus dem Netzwerk oder aus beiden
++     detail
++         Ein Enum mit vier Fällen:
++
++         ```tabular
++         column  Fall
++         column  Antwortet
++         row  `CacheFirst`  aus dem Cache, wenn die Antwort dort ist; sonst aus dem Netzwerk
++         row  `NetworkFirst`  aus dem Netzwerk; aus dem Cache, wenn das Netzwerk nicht erreichbar ist
++         row  `Refreshing`  sofort aus dem Cache, wenn die Antwort dort ist, während die Antwort des Netzwerks geholt und für das nächste Mal aufbewahrt wird; aus dem Netzwerk, wenn der Cache nichts hat
++         row  `NetworkOnly`  nichts: der Worker überlässt die Anfrage dem Browser und bewahrt nichts auf
++         ```
++
++         Eine Antwort aus dem Netzwerk wird nur dann im Cache aufbewahrt, wenn sie
++         ein Erfolg ist. Eine Strategie gilt nur für eine `GET`-Anfrage an den
++         eigenen Ursprung der Anwendung; jede andere wird dem Browser überlassen.
++     entry .showable   zeigt eine `Strategy` als `cache-first`, `network-first`, `refreshing` oder `network-only`
++   entry .manifestPath   wo das Manifest ausgeliefert wird: `/manifest.webmanifest`
++   entry .workerPath   wo der Service Worker ausgeliefert wird: `/worker.js`
++       Die Wurzel, weil ein Worker nur die Seiten unterhalb des Pfads kontrolliert, von dem er geladen wird.
++   entry .registrationPath   wo das Skript ausgeliefert wird, das den Worker registriert: `/register.js`
++   entry .iconPath   wo ein Icon ausgeliefert wird: `/icon-<width>.png`
++   entry #name   der Name der Anwendung
++   entry #short   ein kürzerer Name, für Stellen, an denen der Platz knapp ist
++   entry #description   wozu die Anwendung dient
++   entry #start   die Seite, mit der sich die installierte Anwendung öffnet
++   entry #display   wie viel von der Oberfläche des Browsers gezeigt wird; `Standalone`, sofern nicht angegeben
++   entry #theme   die Farbe der Oberfläche des Browsers um die Anwendung herum
++   entry #background   die Farbe, die gezeigt wird, während die Anwendung lädt
++   entry #icons   die Icons der Anwendung, jedes ein PNG-Bild, nach der Breite unterschieden
++   entry #offline   die Pfade, die der Worker speichert, wenn er installiert wird, um mit ihnen zu antworten, wenn kein Netzwerk da ist
++       Jeder wird für sich geholt und gespeichert: Einer, der nicht geholt werden kann,
++       wird auf der Konsole des Workers gemeldet, und die übrigen werden aufbewahrt.
++   entry #version   die Version der Anwendung: eine neue Version hat einen neuen Cache und löscht die alten
++       Der Cache heißt `<name>-<version>`. Wenn der Worker einer neuen Version übernimmt, löscht er
++       jeden Cache, der nach der Anwendung und einer anderen Version benannt ist, und keinen anderen.
++   entry #pages   die Strategie für eine Seite, zu der navigiert wird; `NetworkFirst`, sofern nicht angegeben
++   entry #assets   die Strategie für jede andere Anfrage; `CacheFirst`, sofern nicht angegeben
++   entry #strategies   die Pfade, die eine eigene Strategie haben
++       Eine Strategie gilt für ihren Pfad und für jeden Pfad darunter.
++       Wo mehrere gelten, entscheidet die mit dem längsten Pfad.
++   entry #manifest   das Web-App-Manifest, als das JSON, das der Browser liest
++   entry #registration   das Skript, das eine Seite ausführt, um den Service Worker zu registrieren
++   entry #worker   der Service Worker
++       Wenn er installiert wird, speichert er das Manifest, die Icons und die `#offline`-Pfade in
++       einem Cache, der nach der Anwendung und ihrer Version benannt ist, und wenn er übernimmt,
++       löscht er die Caches früherer Versionen. Danach beantwortet er jede `GET`-Anfrage an den
++       eigenen Ursprung der Anwendung nach der `Pwa.Strategy` ihres Pfads: einer in
++       `#strategies`, oder sonst `#pages` für eine Navigation und `#assets` für alles andere.
++   entry #head   was eine Seite in ihren Head aufnimmt, um der Anwendung beizutreten
++       Ein Link zum Manifest und das Registrierungsskript.
++   entry #serve   beantwortet eine Anfrage nach einem Teil der Anwendung und überlässt jede andere seinem Argument
++       Das Manifest wird als `application/manifest+json` ausgeliefert, die
++       beiden Skripte als `text/javascript` und jedes Icon als `image/png`.

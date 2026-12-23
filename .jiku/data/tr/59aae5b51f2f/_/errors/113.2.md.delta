@@ -1,0 +1,55 @@
+jiku 2 language
+
+% 0 1 0 08d04ccd26f0c0c51c140c1a544b30b0
+
+@ 0 1 0 1add55d6e9a12fb204976088cf76b912
++ Bir containerd daemon'ına yapılan bir çağrı başarısız olduğunda bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 4 0 1f161b8ff85b21631013ee85f6657b7b
++ Bir containerd istemcisi her çağrıyı, bir soket üzerindeki bir HTTP/2 bağlantısı üzerinden, protobuf
++ biçiminde bir gRPC isteği olarak yapar. Bu katmanların her biri kendine özgü biçimde başarısız
++ olabilir ve bu tek hata hepsini kapsar: gerekçesi katmanı adlandırır ve o katmanın kendi gerekçesini
++ taşır. İleti şudur: `the containerd operation failed because $reason`.
+
+@ 0 1 0 0982d44e8aec0bbd176df78e68656684
++ ## Varyantlar
+
+% 0 1 0 0a7c55b4c0ac40601a46d9fdcd155626
+
+% 0 1 0 133607202c453f4d07e389cb8783100f
+
+@ 0 2 0 1db5f3bb22f47958123f6ac253b017e2
++ column  Gerekçe
++ column  İleti
+
+% 0 1 0 03ca8ec0929e139c1e71bbee71dc727e
+
+% 0 1 0 0b57ed9c3936db5c0a894b0b75aaf25b
+
+% 0 1 0 09db8917955a267e1ab776f5df1107b1
+
+% 0 1 0 0e3dce02495bda4214e0dac5b886a9ab
+
+% 0 1 0 0b65970d01cda7ca1116c219fad6504a
+
+% 0 1 0 16b5f0a657fd18400373b503dafccd37
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Çözüm
+
+@ 0 6 0 0cc18df7663529b416399e8579e85b82
++ `Rejected`, daemon'ın kendi yanıtıdır: durumu, istekte neyin yanlış olduğunu söyler; örneğin var
++ olmayan bir konteyner için `NotFound` ya da zaten var olan biri için `AlreadyExists`. `Unreachable`,
++ sokete bağlanılamadığı anlamına gelir: yolunu, daemon'ın çalıştığını ve sürecin onu açmaya izni
++ olduğunu denetleyin. `Transport` ve `Malformed`, iki ucun protokol konusunda anlaşamadığı anlamına
++ gelir; buna çok daha yeni ya da çok daha eski sürümlü bir daemon yol açabilir. `Interrupted`,
++ çağrının bir yanıt gelmeden önce iptal edildiği ya da zaman aşımına uğradığı anlamına gelir.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 08f00f965aac572914fc5e67bb394fbd
++ - Kaynak: `lib/embarcadero/src/containerd/embarcadero.Containerd.scala`

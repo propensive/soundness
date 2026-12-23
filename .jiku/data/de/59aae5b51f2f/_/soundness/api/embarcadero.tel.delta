@@ -1,0 +1,106 @@
+jiku 2 language
+
+@ 0 11 0 1bbefe594adadbc60e9812096fd1d74b
++     Die Protobuf-Records von containerd — `Containerd.Container`, `Containerd.Mount`,
++     `Containerd.Timestamp` und die Anfragen und Antworten der Dienste — sind in `Containerd`
++     verschachtelt, sodass sie im Umbrella-Paket `soundness` nicht mit den Namen anderer
++     Bibliotheken konkurrieren. Die givens, die die Bibliothek selbst braucht
++     (`providers.javaBaseProvider`, `alphabets.hexLowerCase`,
++     `formatting.compactJsonFormatting`, `codepages.utf8Codepage`), werden in ihr importiert,
++     sodass ein Programm nur importiert, was sein eigener Code verwendet; die Openables
++     (`Oci.Image.dataOpenable`, `Workload.openable`) liegen in ihren Begleitobjekten und werden
++     ohne Import aufgelöst, während `imagePathOpenable` ein given auf oberster Ebene ist, das
++     über `import soundness.*` erreicht wird. Ein Aufruf an containerd braucht einen `Monitor`
++     (aus `supervise`) und eine Taktik für `Containerd.Error` und protokolliert für jede
++     Änderung, die er vornimmt, ein `Containerd.Event`; daher muss ein
++     `Containerd.Event is Loggable` wie `logging.silentLogging` im Geltungsbereich sein.
+
+@ 0 9 0 0df4ac7ef1f762c908ff53fdffe6427f
++       Jede Methode ist ein einzelner unärer gRPC-Aufruf auf dem gemeinsamen Kanal, der die
++       typisierten Nachrichten-Records der Komponente `containerd` austauscht: `#version`;
++       `#containers`, `#container`, `#createContainer` und `#deleteContainer` auf dem
++       Containers-Dienst; `#namespaces`, `#createNamespace` und `#deleteNamespace`; `#images`,
++       `#image` und `#deleteImage`; und für die Tasks, die in Containern laufen, `#createTask`,
++       `#startTask`, `#killTask`, `#waitTask`, `#deleteTask`, `#task` und `#tasks`. Jeder Aufruf
++       braucht einen `Monitor` und eine Taktik für `Containerd.Error`, dessen Grund sagt, was
++       fehlgeschlagen ist, und jeder Aufruf, der den Daemon verändert, protokolliert ein
++       `Containerd.Event` auf `info`; daher muss ein `Containerd.Event is Loggable` im
++       Geltungsbereich sein.
+
+@ 0 20 0 07b8c0b177d14d0e0506c50c5c1a7fa7
++   entry .apply   verbindet sich mit einem containerd-Endpunkt und bindet jeden Aufruf an einen Namensraum
++       `Containerd(endpoint, namespace)` nimmt einen `Http2.Endpoint` über einen beliebigen
++       `Connectable`- und `Showable`-Endpunkttyp und den Namen des Namensraums, öffnet einen
++       `Grpc.Channel`, dessen Standard-Metadaten `containerd-namespace: <namespace>` tragen, und
++       liefert den Client. Er braucht einen `Monitor` und ein `Probate` (aus `supervise`, mit
++       einem `probates`-given) sowie eine Taktik für `Containerd.Error`, ausgelöst mit dem Grund
++       `Unreachable`, wenn sich der Socket nicht verbinden lässt. Das Ergebnis fängt den Monitor
++       ein.
++   entry #channel   der `Grpc.Channel`, auf dem jeder Aufruf erfolgt, mit dem Namensraum in seinen Standard-Metadaten
++   entry #version   die Version und Build-Revision des Daemons, als `VersionResponse`
++       Der Aufruf `containerd.services.version.v1.Version`, mit einer `Empty`-Anfrage.
++   entry #containers   die Container im gebundenen Namensraum, optional durch containerd-Filter eingegrenzt
++       `client.containers()` oder `client.containers(filters)`, der Aufruf `List` des
++       Containers-Dienstes. Die Filter sind containerd-Filterausdrücke wie
++       `labels."tier"==db`; eine leere Liste liefert alles.
++   entry #createContainer   registriert einen Container und liefert ihn so, wie der Daemon ihn gespeichert hat
++       Der Aufruf `Create` des Containers-Dienstes. Die `spec` des `Container` trägt die
++       OCI-Laufzeitspezifikation als `AnyMessage`, unverändert durchgereicht, und seine
++       `runtime` nennt das Laufzeit-Plugin (`io.containerd.runc.v2`). Protokolliert
++       `Containerd.Event.ContainerCreated`.
++   entry #container   ein einzelner Container über seine ID, als `Container`
++       Der Aufruf `Get` des Containers-Dienstes; ein Container, den der Daemon nicht hat, ist ein
+
+@ 0 1 0 10449cb16c2be4280dce099539ab4b6b
++       `Containerd.Error` mit dem Grund `Rejected(Grpc.Status.NotFound, detail)`.
+
+@ 0 1 0 02cf3efbca736efc0620f912b9cc7295
++   entry .Error   ausgelöst, wenn ein containerd-Aufruf fehlschlägt, mit der fehlgeschlagenen Schicht als Grund
+
+% 1 1 0 0ec92f2e972f14c51e134e81b6c560a8
+
+@ 0 13 0 1bd9ec05452584c10869da658cfd516f
++         Fehler `↯/s.113.2`: _the containerd operation failed because `reason`_. Der einzige Fehler
++         des Clients: `Containerd(…)`, jede Methode eines `Containerd` und jede Operation auf einem
++         `Workload` lösen ihn aus und keinen anderen. Ein Aufruf durchquert mehrere Schichten, jede
++         mit einem eigenen Fehler, und der `.Reason` sagt, welche fehlgeschlagen ist, und trägt den
++         eigenen Grund dieser Schicht: `Rejected(status, detail)` (1), wenn der Daemon mit einem
++         gRPC-Status geantwortet hat, der nicht `Ok` ist, etwa für einen Container, den er nicht hat;
++         `Transport(cause)` (2), ein `Http2.Error.Reason`, wenn die HTTP/2-Verbindung fehlgeschlagen
++         ist; `Interrupted(cause)` (3), ein `Async.Error.Reason`, wenn der Aufruf abgebrochen wurde
++         oder eine Zeitüberschreitung eintrat; `Malformed(cause)` (4), ein `Protobuf.Error.Reason`,
++         wenn eine Nachricht nicht dekodiert werden konnte; und `Unreachable(cause)` (5), ein
++         `Socket.Error.Reason`, wenn der Socket des Daemons nicht verbunden werden konnte.
++     entry #reason   welche Schicht fehlgeschlagen ist und warum
++     entry .Reason   warum ein containerd-Aufruf fehlgeschlagen ist: rejected, transport, interrupted, malformed oder unreachable
+
+@ 0 4 0 15de98dea8a7ff6e137f9c9ad19f1797
++   entry .openable   das Given hinter `container.open[Workload](…)`: ein `Workload.Openable` über dem `Containerd^` im Geltungsbereich
++       Ein Given im Begleitobjekt, daher wird es ohne Import aufgelöst. Es benötigt ein
++       `Containerd^`-Given und einen `Monitor^` sowie eine Taktik für `Containerd.Error`, die es
++       alle erfasst.
++   entry .Grant   die für Workloads spezifischen Berechtigungen: `Launch` (die Aufgabe wird gestartet) und `Signal` (ihr dürfen Signale gesendet werden)
+
+@ 0 22 0 0bb7a1a416e60c661c8c65ca158d6d72
++         Die Klasse, die `Workload.openable` bereitstellt, benannt, damit ihr Ergebnistyp genau
++         angegeben ist. Sie öffnet einen `Containerd.Container` (`Self`) als `Workload` (`Form`),
++         nimmt die `Containerd.Mount`s des Root-Dateisystems als Flags (`Operand`) und liefert
++         ein `Workload.Handle` (`Result`). Sie ist über einem `Containerd^` und einem `Monitor^`
++         sowie der Taktik für `Containerd.Error` gebaut, die ein containerd-Aufruf braucht.
++     entry #Self   `Container`: was geöffnet wird
++     entry #Form   `Workload`: die Form, als die es geöffnet wird
++     entry #Operand   `Mount`: Die Flags sind die Mounts des Root-Dateisystems
++     entry #Result   `Workload.Handle`: was der Block erhält
++     entry #open   erzeugt den Container und seine Aufgabe, startet sie unter `Launch`, führt den Block aus und baut alles wieder ab
++         Die Abfolge ist `createContainer`, `createTask` mit den Flags als `rootfs`,
++         `startTask`, falls der Modus `Launch` enthält, der Block, dann — in einem `finally` —
++         `killTask(9, all = true)` und `waitTask`, falls sie gestartet wurde, `deleteTask` und
++         `deleteContainer`. Jeder Abbauschritt ist in `safely` gehüllt, sodass ein Fehlschlag
++         dort das Ergebnis des Blocks nicht verdecken kann.
++   entry #containerId   der Container, zu dem die Aufgabe gehört
++   entry #id   die Exec-Id innerhalb des Containers; leer für die Hauptaufgabe des Containers
++   entry #pid   die Host-Pid der Aufgabe
++   entry #status   der rohe containerd-Statuscode; `#state` dekodiert ihn
++   entry #exitStatus   der Exit-Status, sobald die Aufgabe beendet ist
++   entry #exitedAt   wann die Aufgabe endete, als `Timestamp`
++   entry #state   der `#status`-Code als `ProcessStatus`, `Unknown` für einen Code, den die Aufzählung nicht kennt

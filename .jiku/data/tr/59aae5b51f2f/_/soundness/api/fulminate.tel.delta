@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
++     Elinde bir `Error` bulunan makro, onu bir `Error` alan aşırı yüklemeler aracılığıyla bildirir
++     ve kodu iletiye kendisi yazmaz: `halt(error)` ve `halt(error, position)` hatanın kodunu ve
++     iletisini bildirir; `halt(error, message)` ve `halt(error, message, position)` ise, hatasının
++     yerini konumun işaretlediği bir değişmez için, kodunu başka bir iletinin önünde bildirir. Kod
++     bir kez yazılır, ileti renkliyse renkli olarak; kodu olmayan bir hata için ise hiç yazılmaz.
+
+@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
++     `contingency`'den gelen `Tactic.Halt`, bildirilen bir `Error`'u onun `halt`'ına dönüştürür;
++     böylece çalışma zamanında hata bildiren bir ayrıştırıcı, aynı hatayı derleme zamanında
++     bildirir.

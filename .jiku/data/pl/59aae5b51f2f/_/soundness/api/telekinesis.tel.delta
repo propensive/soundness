@@ -1,0 +1,17 @@
+jiku 2 language
+
+% 0 2 0 19b0062fb94d48071391f41d965a0cf7
+
+@ 0 12 0 00f5cc5620a56594145b7111f8226068
++     entry #fetch   wysyła żądanie przez połączenie sesji i zwraca odpowiedź
++         Wymaga `Tactic[Connect.Error]`. Wynik zachowuje sesję oraz żądanie, które może przechwytywać
++         swoją treść. `fetch(endpoint, method, headers)` to forma skrócona, dla dowolnego punktu
++         końcowego `Fetchable`, takiego jak URL: tworzy żądanie, które tworzy `endpoint.fetch()`,
++         czyli `GET` bez nagłówków, o ile nie zostaną podane, i wysyła je przez tę sesję. Punkt
++         końcowy nadaje żądaniu tylko host i cel; połączenie jest połączeniem sesji, niezależnie od
++         tego, jakie źródło wskazuje punkt końcowy.
++     entry #submit   wysyła ładunek do punktu końcowego przez połączenie sesji
++         `submit(endpoint, payload, method, headers)` tworzy żądanie, które tworzy
++         `endpoint.submit()(payload)`: `POST`, o ile nie podano innej metody, którego treść i
++         `Content-Type` pochodzą z `Postable` ładunku. Wymaga `Tactic[Connect.Error]`.
++   entry .Connection   jedna trwająca wymiana żądanie–odpowiedź, tak jak widzi ją handler serwera

@@ -13,6 +13,6 @@ jiku 2 language
 +         littéral dont la position marque le défaut. Le code est écrit une seule fois, en couleur
 +         quand le message l'est, et pas du tout pour une erreur qui n'en a pas.
 
-@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
+@ 2 2 0 0137b6883278c1241f3c1df505f16590
 +         `Tactic.Halt`, de `contingency`, transforme une `Error` levée en un `halt` de celle-ci ;
 +         un analyseur qui lève à l'exécution signale donc la même erreur à la compilation.

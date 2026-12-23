@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 57 0 0950de26297a342c13aac6844cf0bb5f
++         `Fullscreen`, `Standalone`, `MinimalUi` ou `Browser`, écrits dans le manifeste
++         sous la forme `fullscreen`, `standalone`, `minimal-ui` et `browser`.
++     entry .showable   affiche un `Display` tel que le manifeste l'écrit
++   entry .Strategy   comment le worker répond à une requête : depuis son cache, depuis le réseau, ou les deux
++     detail
++         Une énumération de quatre cas :
++
++         ```tabular
++         column  Cas
++         column  Répond
++         row  `CacheFirst`  depuis le cache, si la réponse s'y trouve ; sinon depuis le réseau
++         row  `NetworkFirst`  depuis le réseau ; depuis le cache si le réseau est injoignable
++         row  `Refreshing`  depuis le cache aussitôt, si la réponse s'y trouve, pendant que la réponse du réseau est récupérée et conservée pour la fois suivante ; depuis le réseau si le cache n'a rien
++         row  `NetworkOnly`  rien : le worker laisse la requête au navigateur, et ne conserve rien
++         ```
++
++         Une réponse du réseau n'est conservée dans le cache que si c'est un
++         succès. Une stratégie ne s'applique qu'à une requête `GET` adressée à
++         l'origine propre à l'application ; toute autre est laissée au navigateur.
++     entry .showable   affiche une `Strategy` sous la forme `cache-first`, `network-first`, `refreshing` ou `network-only`
++   entry .manifestPath   d'où le manifeste est servi : `/manifest.webmanifest`
++   entry .workerPath   d'où le service worker est servi : `/worker.js`
++       La racine, parce qu'un worker ne contrôle que les pages situées sous le chemin depuis lequel il est chargé.
++   entry .registrationPath   d'où est servi le script qui enregistre le worker : `/register.js`
++   entry .iconPath   d'où une icône est servie : `/icon-<width>.png`
++   entry #name   le nom de l'application
++   entry #short   un nom plus court, pour les endroits où la place manque
++   entry #description   ce à quoi sert l'application
++   entry #start   la page sur laquelle s'ouvre l'application installée
++   entry #display   quelle part de l'interface du navigateur est affichée ; `Standalone` sauf indication contraire
++   entry #theme   la couleur de l'interface du navigateur autour de l'application
++   entry #background   la couleur affichée pendant le chargement de l'application
++   entry #icons   les icônes de l'application, chacune une image PNG, distinguées par leur largeur
++   entry #offline   les chemins que le worker stocke lors de son installation, pour répondre lorsqu'il n'y a pas de réseau
++       Chacun est récupéré et stocké séparément : celui qui ne peut pas être
++       récupéré est signalé sur la console du worker, et les autres sont conservés.
++   entry #version   la version de l'application : une nouvelle version a un nouveau cache, et supprime les anciens
++       Le cache est nommé `<name>-<version>`. Lorsque le worker d'une nouvelle version prend le relais,
++       il supprime chaque cache nommé d'après l'application et une autre version, et aucun autre.
++   entry #pages   la stratégie pour une page vers laquelle on navigue ; `NetworkFirst` sauf indication contraire
++   entry #assets   la stratégie pour toute autre requête ; `CacheFirst` sauf indication contraire
++   entry #strategies   les chemins qui ont leur propre stratégie
++       Une stratégie s'applique à son chemin et à tout chemin situé en dessous.
++       Lorsque plusieurs s'appliquent, celle dont le chemin est le plus long décide.
++   entry #manifest   le manifeste d'application web, sous la forme du JSON que lit le navigateur
++   entry #registration   le script qu'une page exécute pour enregistrer le service worker
++   entry #worker   le service worker
++       Lorsqu'il est installé, il stocke le manifeste, les icônes et les chemins `#offline` dans un
++       cache nommé d'après l'application et sa version, et lorsqu'il prend le relais, il supprime
++       les caches des versions antérieures. Ensuite, il répond à chaque requête `GET` adressée à
++       l'origine propre à l'application selon la `Pwa.Strategy` de son chemin : l'une de celles de
++       `#strategies`, ou sinon `#pages` pour une navigation et `#assets` pour tout le reste.
++   entry #head   ce qu'une page inclut dans son en-tête pour rejoindre l'application
++       Un lien vers le manifeste, et le script d'enregistrement.
++   entry #serve   répond à une requête portant sur une partie de l'application, et laisse toute autre à son argument
++       Le manifeste est servi comme `application/manifest+json`, les deux
++       scripts comme `text/javascript`, et chaque icône comme `image/png`.

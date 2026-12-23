@@ -15,20 +15,15 @@ jiku 2 release
 + not only when it is read as a stream.
 +
 
-@ 0 3 0 1352341f037c4c501aad90d511820d59
-
-@ 0 2 0 03f3f4ca8b40c8fd1f314d8feebded70
-+   session.fetch(url"https://example.com/").status
-+   session.fetch(url"https://example.com/dagger", Http.Head).status
-+   session.submit(url"https://example.com/dagger", t"Is this a dagger?").status
-
-@ 3 0 0 1db3d0e5c3c18b341349465781eb687c
+@ 3 0 0 0af9a47eaaaeae7609fdd10180a8a9ed
 + `fetch` takes a URL, and a method where it is not `GET`; `submit` takes a body as well, and
 + sends it as `POST` unless it is given another method. Each takes its headers as
 + `headers = List(…)`. The URL gives the request its host and its path, and the connection is
 + always the session's own. A request which is built by hand, as an `Http.Request`, is fetched
 + with `session.fetch(request)`.
 +
+
+@ 0 6 0 0ee7a9b730f33c2f0edd9c2e0494c734
 
 @ 0 1 0 117f5e42f21d2bc3098b5951c51eaf4f
 + A request fails in one of three ways, and each is an error of its own type:

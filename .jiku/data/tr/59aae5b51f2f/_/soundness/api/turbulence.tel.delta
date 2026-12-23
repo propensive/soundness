@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 21 0 12c0f60f3026ab3001916f2ebad53016
++   entry #termcap   diğer uçtaki terminalin neyi görüntüleyebildiği
++   entry #out   bir `PrintStream` olarak standart çıktı
++   entry #err   bir `PrintStream` olarak standart hata
++   entry #in   bir `InputStream` olarak standart girdi
++   entry #ready   `in`'den engellenmeden bir karakter okunup okunamayacağı
++       `in` üzerindeki paylaşılan karakter okuyucusuna başvurur; böylece kod çözücüsünün içinde zaten arabelleğe alınmış
++       karakterler de sayılır; ham akış üzerindeki bir `available()` denetimi bunları kaçırırdı.
++   entry #readChar   paylaşılan okuyucudan bir karakter okur ya da girdinin sonunda `-1` döndürür
++       Bir terminal gibi karakter karakter tüketenler için `#ready`'nin tamamlayıcısıdır.
++       Okuyucu, `read(array: Array[Char])` aşırı yüklemesiyle paylaşılır.
++   entry #readLine   paylaşılan okuyucudan, satır sonu olmadan bir satır okur ya da girdinin sonunda `Unset` döndürür
++       Satır sonundan öteye okumaz; böylece ardından gelenler, bir satırın ya da bir karakterin
++       sonraki okuması için hâlâ yerindedir. Satır beslemeden önceki bir satır başı karakteri
++       satırın parçası değildir ve satır sonu olmayan son satır da yine bir satırdır. Okuma
++       sırasında kapatılan girdi sona ermiştir.
++   entry #write   standart çıktıya bayt yazar
++   entry #print   standart çıktıya, `out.print` gibi metin yazar
++   entry #writeErr   standart hataya bayt yazar
++   entry #printErr   standart hataya metin yazar
++   entry #read   `in`'den bir bayt dizisini ya da paylaşılan okuyucudan bir karakter dizisini doldurur ve sayıyı döndürür
++   entry #platform   bunların JVM'nin kendi `System.out`, `System.in` ve `System.err` akışları olup olmadığı
+
+@ 0 4 0 1bf1d783a3dbf126021e66a992f65054
++       `In.read(array)`, bir bayt dizisini `Stdio`'nun `in` akışından doldurur ve okunan sayıyı
++       (ya da girdinin sonunda `-1`) döndürür; `In.close()` onu kapatır. `In.readLine()`, satır
++       sonu olmadan bir sonraki satırdır ya da girdinin sonunda `Unset` olur. Karakter düzeyinde
++       okuma `Stdio#readChar` ve `Stdio#ready` aracılığıyla yapılır.
+
+% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+
+@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
++   entry .readLine   standart girdinin, satır sonu olmadan bir sonraki satırı ya da sonda `Unset`

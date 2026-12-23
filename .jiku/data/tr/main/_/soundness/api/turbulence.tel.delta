@@ -91,7 +91,7 @@ jiku 2 language
 +       sonu olmadan bir sonraki satırdır ya da girdinin sonunda `Unset` olur. Karakter düzeyinde
 +       okuma `Stdio#readChar` ve `Stdio#ready` aracılığıyla yapılır.
 
-% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+% 1 1 0 126e2438ea5010020c3190b0243bc689
 
-@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
+@ 1 1 0 0888a576eea0c9e5192856a08ce77a90
 +   entry .readLine   standart girdinin, satır sonu olmadan bir sonraki satırı ya da sonda `Unset`

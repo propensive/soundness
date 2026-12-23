@@ -154,7 +154,7 @@ jiku 2 language
 +       Bunların bir sürümü, bu yazının yazıldığı sırada 2026f, kütüphanenin kaynakları arasındadır:
 +       `Tzdb.Database.bundled`.
 
-@ 0 3 0 1182f1c4ecabc02e1281934df4a24abc
+@ 2 3 0 0b2cc3b399038aaf0cd31b63bce3bc9b
 +       Bir `Tzdb.Zone`, sıradan değerler olarak tek bir bölgenin belirtimidir: her biri bir `Rule`
 +       listesini izleyen, standart bir uzaklığı ve bir kısaltma biçimi olan `Era`'lar. Bir
 +       `Database` içinde bulunabilir ya da hiçbir dosya olmadan kodda yazılabilir:

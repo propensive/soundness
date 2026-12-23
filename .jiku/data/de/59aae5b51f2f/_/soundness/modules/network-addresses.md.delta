@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 08b44d8ab32c3958100ba4721a7f7569
++ Eine Präfixlänge, die als Literal geschrieben ist, wird zur Kompilierzeit geprüft, sodass
++ `ip"10.0.16.0".subnet(33)` nicht kompiliert. Eine, die erst bekannt ist, wenn das Programm läuft,
++ wird dann geprüft, und `subnet` braucht eine `Tactic` für den `IpAddress.Error`, den es auslösen
++ kann.

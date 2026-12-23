@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 7 0 0eb168efdeb3099d1861b60cf698a563
++     detail
++         Erreur `↯/s.121.1` : _failed to perform a remote operation because `reason`_. C'est un échec
++         de la sérialisation et du déploiement qui entourent le code mis en étape, et non du code
++         lui-même ; un bloc mis en étape qui ne compile pas lève plutôt `Compiler.Error`. La raison
++         est l'un des cas de `Rig.Error.Reason`. Un rig qui en sait davantage le donne comme
++         `detail`, un `Message` facultatif qui suit la raison : pourquoi un processus n'a pas pu être
++         démarré, ou ce qu'il a écrit avant d'échouer.
+
+@ 0 6 0 07016a9e6a8b12441b6138c204f00b84
++   detail
++       Un `Rig` dont la `Target` est un `LocalClasspath` et dont les valeurs transitent sous forme de
++       texte JSON : les classes mises en étape sont compilées dans un répertoire temporaire, et
++       chaque envoi lance `java -classpath … superlunary.Executor` avec l'entrée encodée dans un
++       fichier temporaire, qui peut être de n'importe quelle taille, et lit le résultat encodé sur sa
++       sortie standard. Il offre une isolation complète, au prix du temps de démarrage d'une JVM à
++       chaque appel. Un sous-processus qui échoue lève une `Rig.Error` de raison `Invocation`.
+
+@ 0 8 0 12ccd10ccf5736991a544ff9adc85c56
++   detail
++       Dans `superlunary.jvm` ; pas destiné à un usage direct. `main` charge la classe compilée
++       `Generated$Code$From$Quoted`, l'applique à son premier argument, et affiche le résultat, toute
++       autre sortie standard étant supprimée afin que seul le résultat parvienne au parent. Quand le
++       premier argument est `--input-file` (`Executor.InputFile`), l'entrée est le contenu en UTF-8
++       du fichier que nomme le second : une ligne de commande ne peut pas porter une grande entrée.
++       C'est l'`Executor` du package parapluie `soundness` ; `apoplexy.Executor` n'est pas exporté,
++       pour éviter le conflit.

@@ -1,0 +1,147 @@
+jiku 2 language
+
+@ 0 2 0 028b983566d6d3f512c01db4b7e1bef8
++ 数组（WebIDL 称之为 `sequence` 或 `FrozenArray`）有 `length`，
++ 并以 `Int` 或[序数](numbers.md#ordinals)作为索引：
+
+% 2 1 0 18a1188dee7f86f41379390b2f6ebe68
+
+% 3 1 0 17a220e777728e751d2e7b3e54916941
+
+% 4 1 0 1c4f24cd218d9f691cadee9669b38ede
+
+% 0 1 0 1ae17f044c3211eb0baee34ea65c0dca
+
+% 0 1 0 19a17461f4f9f1d608249b181b4f93c5
+
+% 0 1 0 0088f3fae088e10908722684255183a0
+
+% 1 1 0 0440b3ab67aa509a0b4dec8462abaa1c
+
+@ 0 3 0 178013ba010eb3610757c27f4760310d
++ 数组没有其他成员，选择其他成员是编译错误。在编译为 JavaScript 的程序中，
++ 整个数组可读取为 `List` 或 `Sequence`，其中的元素是数组元素读取成的类型：
++ `tongues.call[List[Text]]()`。
+
+@ 0 2 0 0c6c80264dfa24ba0ebffd24682f2412
++ WebIDL 声明为 getter、setter 或 deleter 并给出名称的操作，按该名称调用。
++ `Storage` 就这样声明了 `getItem`、`setItem` 和 `removeItem`：
+
+% 2 1 0 1cb882a673c207c30072af76eaf68e0b
+
+% 3 1 0 1b56efc8df1f9e5a0e2d8acdaedf2453
+
+% 4 1 0 16655c72c5c3874904e74c454aa7aa02
+
+% 0 1 0 00d6a92fa0f1c77415c300943a6284fc
+
+% 1 1 0 07ca24a9ef6a285d0b3fea16d5c1188e
+
+@ 0 3 0 14df04cd2f9a24560cf9e3673b8d593e
++ `map` 就是 JavaScript 的 `then`。
++ 本身产生 promise 的函数，得到的是那个 promise 的值的 promise，而不是 promise 的 promise；
++ `recover` 也是如此，最后一个值是 promise 的 `promise` 块也是如此：
+
+@ 0 4 0 186d2c5c489b517a055cacd1e206a599
++ 块中的每个 `await()` 都会被等待，按它们书写的顺序，无论其值如何使用。
++ 因此，只应在某个值缺失时才等待的 promise，
++ 不能在该值的 `or` 的参数中等待，也不能在它的 `lay` 的第一个参数中等待，
++ 这样做是编译错误：
+
+% 2 1 0 1a1d36165656c9a508ded241c2576892
+
+% 3 1 0 10e5a958384b945e02c03fdb4136e57a
+
+% 4 1 0 0bab5f3dce4fb0ab19a812e5a208c830
+
+% 0 1 0 155725aa4a564e4d054e6fd9884a4f33
+
+% 1 1 0 1ab5d68951958c950527cc0c029dac12
+
+% 2 1 0 0c0e755247f8a3821aaf45ecd85c1683
+
+% 3 1 0 1381f76ce85a5f22044c3daed5d3b2cf
+
+% 4 1 0 1a19c515950a3b2b1077dee62cbf5fba
+
+% 5 1 0 08632eb3a73387940ebe994416108994
+
+% 6 1 0 0b1e7c16c1c4454c040e3cf13acb0b84
+
+% 7 1 0 08432ec708cdb8ed05c1be12fdfce948
+
+% 0 1 0 138e1bb130676db5158fd66accea7703
+
+% 1 1 0 03ac09b688109cc3083180e44844029b
+
+% 2 1 0 0853fa5d348392fc055e065f288b5487
+
+@ 0 3 0 0d4cab8200b057de0ecb406a24436f08
++ 编译器会说这样的 promise *is waited for whether or not the value is absent*。
++ 应改为给出 promise 本身。此时该块兑现为那个 promise 兑现后的值，
++ 而 promise 只在需要时才产生。
+
+% 0 1 0 1c9e00207df50b1f1a391024469bd4b3
+
+@ 0 5 0 0097f120b99f54d80454617d568a7ebd
++ 该 worker 从它的缓存中应答每个请求，只有缓存中没有的内容才向网络请求。
++ `match` 给出一个可能缺失的 `Response`，
++ 因此二者之间的选择就是一个 `or`。
+
+@ 1 0 0 0e7fbdc80f09cfdb0ca94e3bb4976abb
++ 它用来取代缺失响应的，是 `fetch` 产生的 promise，而不是等待过的那个 promise，
++ 因此缓存中有答案时不会向网络请求。
+
+@ 0 6 0 06285f744457079d1d00f0166a22fbde
++ worker 从根路径提供，因为 worker 只能控制位于其加载路径之下的页面。
++ 安装时，它把清单、图标和 `offline` 页面存入一个以应用及其版本命名的缓存。
++ 每一项都单独存储，因此无法取回的会在 worker 的控制台上报告，
++ 其余的则予以保留。
++ 新版本会从新的缓存开始，
++ 并在其 worker 接管时删除此前各版本的缓存。
+
+@ 0 2 0 0f305584d27e4fd7066d8706c578e423
++ 此后，worker 按某种*策略*应答对应用自身来源的每个 `GET` 请求，
++ 并把其他请求都留给浏览器：
+
+% 2 1 0 0fdd27d84d5efc3706e05865daf0867b
+
+@ 0 7 0 16f6f892bb42c2e60bbc333177f03260
++ column  策略
++ column  应答
++ column  适用于
++ row  `Pwa.Strategy.CacheFirst`  从缓存应答，缓存中没有答案时则从网络应答  地址不变时内容也不变的东西
++ row  `Pwa.Strategy.NetworkFirst`  从网络应答，网络无法到达时则从缓存应答  页面：它尽可能新，离线时也仍然可用
++ row  `Pwa.Strategy.Refreshing`  立即从缓存应答，同时取回网络的应答留待下次使用  可以稍微过时的东西
++ row  `Pwa.Strategy.NetworkOnly`  不应答：请求留给浏览器  绝不能保留的东西
+
+% 1 1 0 07c6ea65812ef2060e32dad858c504ad
+
+@ 0 5 0 1eaeb7c3cda8e8a80118b24e4f033b33
++ 除最后一种外，每种策略都把来自网络的成功应答保留在缓存中。
++ 被导航到的页面由 `pages` 应答，未指定时它是 `NetworkFirst`，
++ 其他一切由 `assets` 应答，它是 `CacheFirst`。`strategies` 指名
++ 与此不同的路径：策略适用于它的路径以及该路径之下的一切，
++ 由匹配的最长路径决定：
+
+% 2 1 0 057c59225bbbb67708752a88e0637976
+
+% 3 1 0 046559f4334685fb0efed1c167ab1b8f
+
+% 4 1 0 0b6b967b3fae083c00fc5553af5b71b0
+
+% 0 1 0 1e6fdede0562a12c1de1b877b36024e3
+
+% 1 1 0 077fcbb68d98a77b125f94ecaa077dcf
+
+% 0 1 0 1924151beacd84bc080133ce8550ddc2
+
+% 0 1 0 07f01d042291b56c076adb06e531b7a5
+
+% 0 1 0 1117ec588405a2ae07a80b11590f5690
+
+% 0 1 0 1ad2c0ea0887907211c6da17c0f436eb
+
+% 0 1 0 0fecef8d006881eb12cd046d383f0f24
+
+% 1 1 0 08486bbca51ae35711ab6cca92681846

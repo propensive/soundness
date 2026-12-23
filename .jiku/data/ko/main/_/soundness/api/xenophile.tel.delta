@@ -72,7 +72,7 @@ jiku 2 language
 +       확정되는 값의 프로미스입니다.
 +   entry #recover   프로미스가 확정되는 값의 프로미스, 또는 함수가 그 실패로 만드는 것의 프로미스
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
+@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
 +       함수가 스스로 프로미스를 돌려주는 곳에서, 결과는 `#map`에서와 같이 그 프로미스가
 +       확정되는 값의 프로미스입니다.
 
@@ -88,7 +88,7 @@ jiku 2 language
 +       기본값은 `Unset`이며, 스스로 해석하는 방언에서 타입이 컴파일 클래스패스에 없을 때도
 +       그렇습니다: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
+@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
 +     타입 인자는 호출이 내놓는 것이며, 추론될 수 없습니다. 타입 인자 없이 쓴 `call()`은
 +     컴파일 오류 _the type of what `call` yields is not known here_입니다.
 +     `call[Text]()`를 쓰거나, 효과만을 위한 호출에는 `call[Unit]()`을 쓰십시오.

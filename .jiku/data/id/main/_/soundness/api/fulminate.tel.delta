@@ -21,7 +21,7 @@ jiku 2 language
 +     letak kesalahannya ditandai oleh posisi. Kode ditulis satu kali, berwarna bila pesannya
 +     berwarna, dan tidak ditulis sama sekali untuk galat yang tidak memilikinya.
 
-@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
+@ 2 2 0 0137b6883278c1241f3c1df505f16590
 +     `Tactic.Halt`, dari `contingency`, mengubah `Error` yang dimunculkan menjadi `halt` atas galat
 +     itu, sehingga parser yang memunculkan galat saat program berjalan melaporkan galat yang sama
 +     saat kompilasi.

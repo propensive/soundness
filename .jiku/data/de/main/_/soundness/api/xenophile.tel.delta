@@ -72,7 +72,7 @@ jiku 2 language
 +       ist das Ergebnis ein Promise dessen, womit jenes abgeschlossen wird.
 +   entry #recover   ein Promise des Werts, mit dem ein Promise abgeschlossen wird, oder dessen, was eine Funktion aus seinem Fehlschlag macht
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
+@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
 +       Wo die Funktion selbst ein Promise ergibt, ist das Ergebnis ein
 +       Promise dessen, womit jenes abgeschlossen wird, wie bei `#map`.
 
@@ -88,7 +88,7 @@ jiku 2 language
 +       Standardmäßig `Unset`, und bei einem selbstauflösenden Dialekt, wenn der Typ nicht auf dem
 +       Kompilier-Klassenpfad liegt: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
+@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
 +     Das Typargument ist das, was der Aufruf ergibt, und kann nicht inferiert werden. Ein `call()`
 +     ohne es ist der Kompilierfehler _the type of what `call` yields is not known here_: Zu schreiben
 +     ist `call[Text]()`, oder `call[Unit]()` für einen Aufruf allein um seiner Wirkung willen.

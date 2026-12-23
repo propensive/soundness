@@ -89,7 +89,7 @@ jiku 2 language
 +       줄이거나, 입력의 끝에서는 `Unset`입니다. 문자 단위 읽기는 `Stdio#readChar`와
 +       `Stdio#ready`를 거칩니다.
 
-% 0 1 0 0783888388c6ae4e0748e4fcd3ccc05f
+% 1 1 0 126e2438ea5010020c3190b0243bc689
 
-@ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
+@ 1 1 0 0888a576eea0c9e5192856a08ce77a90
 +   entry .readLine   표준 입력에서 줄바꿈을 뺀 다음 줄, 또는 끝에서 `Unset`

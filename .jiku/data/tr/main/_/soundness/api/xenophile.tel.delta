@@ -72,7 +72,7 @@ jiku 2 language
 +       o promise'in sonuçlandığı değerin bir promise'idir.
 +   entry #recover   bir promise'in sonuçlandığı değerin ya da bir fonksiyonun onun başarısızlığından yaptığı şeyin promise'i
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
+@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
 +       Fonksiyonun kendisinin bir promise verdiği yerde sonuç, `#map`'te olduğu gibi,
 +       o promise'in sonuçlandığı değerin bir promise'idir.
 
@@ -88,7 +88,7 @@ jiku 2 language
 +       Varsayılan olarak `Unset`'tir; kendi kendini çözümleyen bir lehçe için de tür derleme sınıf
 +       yolunda değilse öyledir: _xenophile: the foreign type Play is not defined on the compile classpath_.
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
+@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
 +     Tür argümanı çağrının verdiği şeydir ve çıkarsanamaz. Onsuz yazılan bir `call()`,
 +     _the type of what `call` yields is not known here_ derleme hatasıdır:
 +     `call[Text]()` ya da yalnızca etkisi için yapılan bir çağrıda `call[Unit]()` yazılır.

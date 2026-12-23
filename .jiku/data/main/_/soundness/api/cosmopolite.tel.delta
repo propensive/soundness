@@ -1,61 +1,45 @@
 jiku 2 release
 
-@ 0 6 0 1fdf001acb1443bf1119940a78c22762
-+     type. Each language — `en`, `fr`, `de` and the rest, imported by name from `languages` —
-+     is a value which lifts a translation into a single-language `Polyglot`, alternatives
-+     combine with `|`, and the combined type is the intersection of the languages provided, so
-+     a `Polyglot[Text, en & fr]` has an English and a French text. Reading one needs a `Locale`
-+     of a language it carries, and a translation set lacking a required language is a compile
-+     error rather than a runtime fallback in front of the one user who chose that language.
-
-@ 4 0 0 0978c67f00208b7b1e2bfa6f5bf2f445
+@ 4 0 0 13548766813632220c20dfc5babc259f
 +     import languages.{en, fr}
 
-@ 0 1 0 15b57633dfe2d8221368b73fa1062cff
-+     to a `Locale` of whichever languages the program supports, and a code which names none of
-+     them is a `Locale.Error`.
-
-@ 0 2 0 15d84325356de6df18e063d79096589c
-+     and Spanish tailor the Unicode collation (ó after o, ñ after n), while every other language
-+     uses the root table. The top-level given `localeCollation` turns the `Locale` in scope
+@ 0 1 0 08726bd2ae0e5f3e08574bc0ba5db2f9
 
 @ 7 0 0 17d58ba1e99cd1bc166eb6e2560e8029
 +     import languages.es
 
+@ 0 1 0 0ee57cc65a7cec3817e2e6c55500f64a
+
 @ 1 0 0 18f71fb6cb6d95a408c1bd5950f3af93
 + refer cosmopolite.languages
 
-@ 0 4 0 0d203c77af57576714d3fc1d6ea1d870
-+       `Language` is the type of each language in `languages`. Each has a two-letter `#code`,
-+       its `#name` in English, and a type member `#Code` naming the type which stands for it
-+       (the type of the same name), so `en.Code` is `en`. Applying a language to a value makes
-+       the `Polyglot` which carries that value in that language:
+@ 0 1 0 06f964e808b58a5e17c9788e4e53bbff
 
-@ 4 0 0 18ecd1e7e6764285004499d2fa23919d
+@ 4 0 0 1c9a60f77727891218d4b91ca4884b83
 +       import languages.{en, fr}
 
-@ 0 2 0 0c467c12e83f7a49192ce82230ff1444
-+       A new language is an object extending `Language(code, name)` with a `type Code` and a
-+       `collation`, beside a type of the same name to stand for it.
+@ 4 1 0 0795c472389380100456f365b157a642
 
-@ 2 0 0 0682b7f6ce299649100be42bc7e87330
+@ 2 0 0 0ba96c7be8319f1b0ae2e06619134193
 +   refer cosmopolite.languages
 
-@ 0 1 0 1b3e9ccb7a5c0ea1044cb6c4fef8390b
-+   entry #name   the language's name in English, such as `t"French"`
-+   entry #Code   the type which stands for this language, such as `fr`
-+   entry #collation   how the language sorts text
+@ 0 1 0 0af65d541813abbf1f587386d6b12a18
 
 @ 4 0 0 17138392e4e143400312f95467d56145
 +       import languages.{en, fr}
 
+@ 4 1 0 130ddeb72c3221bc0c176785d1989d8a
+
 @ 4 0 0 0a2d4d27aa124576184e0cb12f000203
 +       import languages.{en, fr}
 
-@ 0 1 0 08b6dab8420797d5104e746179b68987
-+       given Locale[en & fr] = safely(t"fr".as[Locale[en & fr]]).or(Locale(en))
+@ 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
-@ 0 4 0 10924a75cb16a4370683fdbc1baec7e2
+!   entry .decodable   reads a locale from a language code, falling back to English
+!       Decodes to `Locale[en & pl & fr & de & es]`: `t"pl"`, `t"fr"`, `t"de"` and `t"es"` are
+!       their languages, in any case and with any region subtag ignored, so `t"FR"`, `t"fr-CA"`
+!       and `t"fr_CA"` are all French. Any other text is silently `en`.
+@ 0 14 0 084fd43960061f3413c95b87adba5945
 +   entry .decodable   reads a locale of any set of languages from a language code
 +       Decodes to a `Locale` of any languages, each written as a type in `languages`, or as any
 +       type which has a language of the same name beside it; the languages are found from the
@@ -72,77 +56,18 @@ jiku 2 release
 +     entry #code   the language code which was read
 +     entry #supported   the codes of the languages which the locale may be
 
-@ 0 3 0 0928ec0b27fc03ae0a3b7255fc2b051d
-+       type which stands for the language. The instances are in `languages`, so they are in
-+       implicit scope: Polish and Spanish have their own, and every other language has the root
-+       collation's. A language is made with its instance, and `localeCollation` gives the
-+       collation of the language of the `Locale` in scope.
-
-@ 2 0 0 1b707a12ed8c88e00f9d70567dfb9880
+@ 2 0 0 11e6caedb7cd82650fb67e52b8ad0134
 +   entry .apply   the sort order of a language, from a collation
 +   entry .root   the root collation's sort order, for a language with none of its own
 
-@ 0 1 0 0f9cd78d07e161ba16ad318a964f8fd0
-+ entry .languages   every language which has a two-letter code, each a value and a type
-
-@ 0 5 0 1b2ea24b7ea7a8780a0e661c2f3b07ee
-+       The 184 languages which have a two-letter code in the IANA Language Subtag Registry, from
-+       which the language tags of BCP 47 are made; a code which the registry marks as
-+       deprecated is left out. Each is a value, a `Language` with its `code` and its `name` in
-+       English, and a type of the same name which stands for the language in the type of a
-+       `Polyglot` or a `Locale`.
-
-@ 0 8 0 109c75ffd04519bd1721d6448fa0e36c
-+       A language is imported by name. Many of the codes are words which are used elsewhere —
-+       `is`, `as`, `to`, `or` — so `import languages.*` would hide them, and such a language is
-+       imported under another name:
-
-@ 0 8 0 1de0ba82c35898c6060470a717c0b80f
-+       ```scala
-+       import soundness.*
-+       import languages.{cy, en}
-+       import languages.is as icelandic
-
-@ 0 7 0 00418a06edf198560c90d1bf8e157048
-+       val greeting: Polyglot[Text, en & cy & icelandic] =
-+         en(t"Hello") | cy(t"Helo") | icelandic(t"Halló")
-
-@ 0 8 0 0737fb7082d338871537bccff3e35b36
-+       cy.name   // t"Welsh"
-+       ```
-+   refer cosmopolite.Language
-+   entry .collatable   the root Unicode collation, for a language with no sort order of its own
-+   entry .esCollatable   Spanish collation: CLDR's, with ñ a letter between n and o
-+   entry .plCollatable   Polish collation: CLDR's, with nine accented letters sorted after their bases
-+   entry .en   English, the language with code `en`, and the type which stands for it
-+       English sorts by the root Unicode collation, which keeps accented letters with their
-+       bases (`cafe < café < caff`, `año < anzuelo`).
-+   entry .fr   French, the language with code `fr`, and the type which stands for it
-+       French sorts by the root Unicode collation with forward secondary accents
-+       (`cote < coté < côte < côté`), as CLDR's `fr` does; the backward accents of traditional,
-+       now Canadian, French are not used.
-+   entry .de   German, the language with code `de`, and the type which stands for it
-+       German sorts by the root Unicode collation, in which umlauts differ from their bases
-+       only at the secondary level (`ab < äb`, `äa < ab`), as CLDR's standard German does; DIN
-+       phonebook order is not provided.
-+   entry .es   Spanish, the language with code `es`, and the type which stands for it
-+       Spanish sorts with ñ as a letter of its own between n and o, so `ano < anzuelo < año`,
-+       with Ñ a tertiary (case) variant of ñ.
-+   entry .pl   Polish, the language with code `pl`, and the type which stands for it
-+       Polish sorts its nine accented letters — ą ć ę ł ń ó ś ź ż — as letters in their own
-+       right, each after its base, with ż after ź (`z < ź < ż`) and each capital a tertiary
-+       variant of its small letter.
+@ 0 2 0 031fffee4730c1831b7ee7aacdf748e4
 
 @ 6 0 0 0b48c9cfe0293aae0713b388967bf941
 +     import languages.pl
 
-@ 0 5 0 07c5196d9cd7b5e518638970760d9f0b
-+     A top-level given, needing a `Locale[L]`: it provides the `Collation` of the language which
-+     the locale holds, whichever of its languages that is, which gossamer's text ordering uses,
-+     so `sort`, `<` and `minimum` on `Text` follow the locale's language. It sits at package
-+     level because neither companion can hold it — `Collation` belongs to gossamer, the
-+     languages to cosmopolite — so it must be imported by name,
-+     `import soundness.localeCollation`, alongside `soundness.collationComparable`.
+@ 1 1 0 17275211919cd18600ac2d153b51bd1d
 
-@ 7 0 0 1ff3eaf9e02f8448041a6f16f08ee03d
+@ 7 0 0 00561baee7ae16581f4f20629ed0d055
 +     import languages.pl
+
+@ 1 1 0 11a1f079913fba4a09109b1a551dcd6f

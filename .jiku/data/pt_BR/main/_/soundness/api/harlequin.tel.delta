@@ -52,7 +52,7 @@ jiku 2 language
 +           de modo que está presente na profundidade tokenizada, e é `Unset` em um token que não é
 +           nem um termo nem um tipo.
 
-@ 0 6 0 1d8b478f3007634616103035cdea951b
+@ 2 6 0 061b458507ba5f9b1e08722c9beb2272
 +       Seus `#features` são os recursos da linguagem sob os quais o código-fonte está escrito,
 +       que decidem o que o parser lê como modificador: `consume` e `update` são modificadores
 +       apenas sob verificação de capturas, `erased` sob `erasedDefinitions` e `tracked` sob
@@ -60,7 +60,7 @@ jiku 2 language
 +       configurações de um build sobrescreve `features` com elas. Quando há uma `#compilation`,
 +       os recursos são lidos, em vez disso, das opções `-language:` entre os seus argumentos.
 
-@ 0 8 0 044c9fb9c7c46e131e8f3b2eb2be15cb
+@ 1 8 0 017a3e2ea7111e9d19a978d5a161fe7b
 +   entry .features   os recursos da linguagem sob os quais o código-fonte é considerado escrito por padrão
 +       `experimental.captureChecking`, `experimental.erasedDefinitions` e
 +       `experimental.modularity`, como `-language:` os nomeia: o valor de `Highlight#features`,

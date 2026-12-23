@@ -43,15 +43,15 @@ jiku 2 language
 +       promesse, le résultat est une promesse de ce sur quoi celle-ci se résout.
 +   entry #recover   une promesse de la valeur sur laquelle une promesse se résout, ou de ce qu'une fonction fait de son échec
 
-@ 0 2 0 0146ea08af3f1f490764c4a9db8280b0
+@ 1 2 0 03c65dc9d3f41d601be558af23f82ecb
 +       Là où la fonction produit elle-même une promesse, le résultat est
 +       une promesse de ce sur quoi celle-ci se résout, comme pour `#map`.
 
-@ 0 2 0 0f323449389c94e60e22ba3af018d656
+@ 1 2 0 0247ae779d78d6f8154447e51273055e
 +   entry #length   le type étranger sous lequel est lue la `length` d'un tableau, ou `Unset` si ses tableaux n'en ont aucune à lire
 +       `"u32"` en WebIDL et `"number"` en TypeScript ; `Unset` à moins qu'un dialecte ne le redéfinisse.
 
-@ 0 3 0 0e6c3d81a3e288ba1376166c168727e6
+@ 2 3 0 1f984fbdb4959f2d0fea4a503be73aa3
 +       L'argument de type est ce que produit l'appel, et il ne peut pas être inféré. Un `call()`
 +       écrit sans lui donne l'erreur de compilation _the type of what `call` yields is not known
 +       here_ : écrivez `call[Text]()`, ou `call[Unit]()` pour un appel effectué pour son seul effet.

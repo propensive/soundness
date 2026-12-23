@@ -1,29 +1,6 @@
 jiku 2 release
 
-@ 0 1 0 1c1137f9960862a617f190a29e7d603b
-+ Raised when a Sedentary benchmark device cannot deploy, run or remove a
-+ measurement.
-
-@ 0 3 0 169e4bd311435e8a118b2e92aef24e45
-+ A `BenchmarkDevice` runs each measurement in a JVM of its own, on the local
-+ machine or on a remote host over SSH. The error says which step failed and
-+ what the operating system or the failed command said of it. The message is
-+ `unable to run benchmarks because $reason`. `Bench`, `Stress` and `Profile`
-+ report it as a `Rig.Error` (`↯/s.121.1`) which carries this message.
-
-@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
-+ ## Variants
-
-@ 0 3 0 1db06d542ec4c04207ac8c653f5d0122
-+ ### `↯/s.10.1.1` — `Input`
-
-@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
-+ The staged input could not be written to its temporary file.
-
-@ 0 2 0 00c55fd97e8f06fd1ef73dd9fccfbca1
-+ **Example.** `↯/s.10.1.1 unable to run benchmarks because the staged input could not be written to a file: the entry is not a directory`
-
-@ 2 0 0 1aa27d0cd2f1c98c179c550bb34ff33c
+@ 2 0 0 0bf2a18fc2b7fae30d00b503ca6be19e
 + **Resolution.** Check that the JVM's temporary directory (`java.io.tmpdir`)
 + exists, is writable and has space.
 +
@@ -49,3 +26,5 @@ jiku 2 release
 + `ssh` and `scp`, check that the host is reachable and authenticates
 + without a prompt.
 +
+
+@ 0 25 0 13d9a32af969961a13b6dc46b51e6237
