@@ -171,7 +171,7 @@ private[hallucination] object WebpHuffman:
         ( single = -1, (tableSize - 1), Universal.cast[Array[Int]^{}](primaryTable),
           Universal.cast[Array[Int]^{}](secondaryTable) )
 
-  private val empty: Array[Int]^{} = Universal.cast[Array[Int]^{}](new scala.Array[Int](0))
+  private val empty: Array[Int]^{} = Array.empty[Int]
 
   def single(symbol: Int): WebpHuffman = WebpHuffman(symbol, 0, empty, empty)
 
@@ -179,7 +179,7 @@ private[hallucination] object WebpHuffman:
     WebpHuffman
       ( -1,
         0x1,
-        Universal.cast[Array[Int]^{}](scala.Array((1 << 12) | zero, (1 << 12) | one)),
+        Array[Int]((1 << 12) | zero, (1 << 12) | one),
         empty )
 
   private def numberOfTrailingZeros(value: Int): Int =

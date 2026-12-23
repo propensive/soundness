@@ -61,13 +61,12 @@ trait Cloak:
 // Selected as `cloaks.heapCloak`.
 private[enigmatic] object HeapCloak extends Cloak:
   def cloak(bytes: scala.Array[Byte]): Secret =
-    val copy = bytes.clone
+    // The secret's only capture would be its own private copy of the bytes, which is frozen:
+    // it is never written again, and each `uncloak` hands out a copy of it.
+    val copy: scala.Array[Byte]^{} = scala.caps.freeze(bytes.clone)
     ju.Arrays.fill(bytes, 0.toByte)
 
-    // The secret's only capture is its own private copy of the bytes, laundered here.
-    // [construction-fresh] new Secret over private byte copy laundered
-    scala.caps.unsafe.unsafeAssumePure:
-      new Secret:
-        def uncloak[result](block: scala.Array[Byte] => result): result =
-          val cleartext = copy.clone
-          try block(cleartext) finally ju.Arrays.fill(cleartext, 0.toByte)
+    new Secret:
+      def uncloak[result](block: scala.Array[Byte] => result): result =
+        val cleartext = copy.clone
+        try block(cleartext) finally ju.Arrays.fill(cleartext, 0.toByte)

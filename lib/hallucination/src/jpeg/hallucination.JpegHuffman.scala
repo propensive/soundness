@@ -53,7 +53,7 @@ private[hallucination] object JpegHuffmanTable:
   // A real `using` clause rather than the `raises` sugar: a context-function result would
   // hide the array parameters, which the separation checker rejects.
   def apply
-    ( counts: scala.Array[Int], values: scala.Array[Int], ac: Boolean )
+    ( counts: scala.Array[Int], values: Array[Int]^{}, ac: Boolean )
     ( using Tactic[Raster.Error] )
   :   JpegHuffmanTable =
 
@@ -91,8 +91,9 @@ private[hallucination] object JpegHuffmanTable:
       index += 1
 
     // Section F.2.2.3, Figure F.15: delta[i] = VALPTR(i) - MINCODE(i); maxcode[i] = MAXCODE(i).
-    val delta = new scala.Array[Int](16)
-    val maxcode = scala.Array.fill(16)(-1)
+    val delta: Array[Int]^ = Array.allocate[Int](16)
+    val maxcode: Array[Int]^ = Array.allocate[Int](16)
+    maxcode.fill(-1)
     var j = 0
     index = 0
 
@@ -105,8 +106,8 @@ private[hallucination] object JpegHuffmanTable:
       index += 1
 
     // The primary lookup table: every code no longer than `lutBits` maps its prefix to a value.
-    val lutValue = new scala.Array[Int](1 << lutBits)
-    val lutSize = new scala.Array[Int](1 << lutBits)
+    val lutValue: Array[Int]^ = Array.allocate[Int](1 << lutBits)
+    val lutSize: Array[Int]^ = Array.allocate[Int](1 << lutBits)
     index = 0
 
     while index < totalSize do
@@ -126,8 +127,8 @@ private[hallucination] object JpegHuffmanTable:
 
     // For AC tables, a secondary table decoding both the value and its magnitude extension for
     // small coefficients (Section F.2.2.2).
-    val acValue = if ac then new scala.Array[Int](1 << lutBits) else new scala.Array[Int](0)
-    val acRunSize = if ac then new scala.Array[Int](1 << lutBits) else new scala.Array[Int](0)
+    val acValue: Array[Int]^ = Array.allocate[Int](if ac then 1 << lutBits else 0)
+    val acRunSize: Array[Int]^ = Array.allocate[Int](if ac then 1 << lutBits else 0)
 
     if ac then
       index = 0
@@ -145,13 +146,10 @@ private[hallucination] object JpegHuffmanTable:
 
         index += 1
 
-    // The freshly-built arrays are frozen zero-copy; `values` is likewise freshly built by
-    // `parseDht` and never written after this call.
+    // The freshly-built arrays are frozen zero-copy; `values` arrives frozen from `parseDht`.
     new JpegHuffmanTable
-      ( Universal.cast[Array[Int]^{}](values), Universal.cast[Array[Int]^{}](delta),
-        Universal.cast[Array[Int]^{}](maxcode), Universal.cast[Array[Int]^{}](lutValue),
-        Universal.cast[Array[Int]^{}](lutSize), Universal.cast[Array[Int]^{}](acValue),
-        Universal.cast[Array[Int]^{}](acRunSize) )
+      ( values, Array.freeze(delta), Array.freeze(maxcode), Array.freeze(lutValue),
+        Array.freeze(lutSize), Array.freeze(acValue), Array.freeze(acRunSize) )
 
 // Immutable after construction: the factory above freezes the freshly-built tables.
 private[hallucination] final class JpegHuffmanTable

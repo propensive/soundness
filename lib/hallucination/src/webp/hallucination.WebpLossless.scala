@@ -46,16 +46,15 @@ private[hallucination] object WebpLossless:
   private val CodeLengthCodes: Int = 19
 
   private val CodeLengthCodeOrder: Array[Int]^{} =
-    Universal.cast[Array[Int]^{}]:
-      scala.Array(17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
+    Array[Int](17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
 
   private val HuffmanCodesPerMetaCode: Int = 5
 
   private val AlphabetSize: Array[Int]^{} =
-    Universal.cast[Array[Int]^{}](scala.Array(256 + 24, 256, 256, 256, 40))
+    Array[Int](256 + 24, 256, 256, 256, 40)
 
   // (xoffset, yoffset) pairs, flattened, for short backward-reference distances.
-  private val DistanceMap: Array[Int]^{} = Universal.cast[Array[Int]^{}](scala.Array(
+  private val DistanceMap: Array[Int]^{} = Array[Int](
     0, 1, 1, 0, 1, 1, -1, 1, 0, 2, 2, 0, 1, 2, -1, 2, 2, 1,
     -2, 1, 2, 2, -2, 2, 0, 3, 3, 0, 1, 3, -1, 3, 3, 1, -3, 1,
     2, 3, -2, 3, 3, 2, -3, 2, 0, 4, 4, 0, 1, 4, -1, 4, 4, 1,
@@ -69,7 +68,7 @@ private[hallucination] object WebpLossless:
     7, 3, -7, 3, 5, 6, -5, 6, 6, 5, -6, 5, 8, 0, 4, 7, -4, 7,
     7, 4, -7, 4, 8, 1, 8, 2, 6, 6, -6, 6, 8, 3, 5, 7, -5, 7,
     7, 5, -7, 5, 8, 4, 6, 7, -6, 7, 7, 6, -7, 6, 8, 5, 7, 7,
-    -7, 7, 8, 6, 8, 7))
+    -7, 7, 8, 6, 8, 7)
 
   private final class Group(val trees: Array[WebpHuffman]^{}):
     def allSingle: Boolean =
@@ -178,7 +177,7 @@ private[hallucination] object WebpLossless:
             Transform(kind, sizeBits, Universal.cast[Array[Byte]^{}](data), 0)
 
           case 2 =>
-            Transform(2, 0, Universal.cast[Array[Byte]^{}](new scala.Array[Byte](0)), 0)
+            Transform(2, 0, Array.empty[Byte], 0)
 
           case _ =>
             val tableSize = reader.readBits(8) + 1
@@ -248,28 +247,34 @@ private[hallucination] object WebpLossless:
           i += 1
 
       val cacheBits = cache.let(_.bits).or(0)
-      val groups = new scala.Array[Group](numGroups)
+      val groups: Array[Group]^ = Array.allocate[Group](numGroups)
       var g = 0
 
       while g < numGroups do
-        val trees = new scala.Array[WebpHuffman](HuffmanCodesPerMetaCode)
-        var j = 0
-
-        while j < HuffmanCodesPerMetaCode do
-          val alphabet = Universal.cast[scala.Array[Int]](AlphabetSize)(j) +
-            (if j == 0 && cache.present then 1 << cacheBits else 0)
-
-          trees(j) = readHuffmanCode(alphabet)
-          j += 1
-
-        groups(g) = Group(Universal.cast[Array[WebpHuffman]^{}](trees))
+        groups(g) = readGroup(cache.present, cacheBits)
         g += 1
 
       val mask = if huffmanBits == 0 then -1 else (1 << huffmanBits) - 1
 
       HuffmanInfo
         ( huffmanXsize, cache, Universal.cast[Array[Int]^{}](entropy), huffmanBits, mask,
-          Universal.cast[Array[Group]^{}](groups) )
+          Array.freeze(groups) )
+
+    // One meta-code's five trees, read into a fresh array and frozen.
+    private update def readGroup(cached: Boolean, cacheBits: Int)(using Tactic[Raster.Error])
+    :   Group =
+
+      val trees: Array[WebpHuffman]^ = Array.allocate[WebpHuffman](HuffmanCodesPerMetaCode)
+      var j = 0
+
+      while j < HuffmanCodesPerMetaCode do
+        val alphabet = Universal.cast[scala.Array[Int]](AlphabetSize)(j) +
+          (if j == 0 && cached then 1 << cacheBits else 0)
+
+        trees(j) = readHuffmanCode(alphabet)
+        j += 1
+
+      Group(Array.freeze(trees))
 
     private update def readHuffmanCode(alphabetSize: Int)(using Tactic[Raster.Error]): WebpHuffman =
       if reader.readBits(1) == 1 then

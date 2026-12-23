@@ -70,8 +70,8 @@ private[hallucination] final class JpegEncodeTable
       code += 1
       index += 1
 
-    val sizeOf0 = new scala.Array[Int](256)
-    val codeOf0 = new scala.Array[Int](256)
+    val sizeOf0: Array[Int]^ = Array.allocate[Int](256)
+    val codeOf0: Array[Int]^ = Array.allocate[Int](256)
     i = 0
 
     while i < values.length do
@@ -79,7 +79,7 @@ private[hallucination] final class JpegEncodeTable
       codeOf0(values.readUnchecked(i)) = codes(i)
       i += 1
 
-    (Universal.cast[Array[Int]^{}](sizeOf0), Universal.cast[Array[Int]^{}](codeOf0))
+    (Array.freeze(sizeOf0), Array.freeze(codeOf0))
 
 private[hallucination] object JpegHuffmanEncoder:
   private val LumaDcLengths: Array[Int]^{} = Array(0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0)
@@ -208,7 +208,7 @@ private[hallucination] object JpegHuffmanEncoder:
     bits(length) -= 1
 
     // Figure K.4: sort the symbols by increasing code length.
-    val huffval = new scala.Array[Int](256)
+    val huffval: Array[Int]^ = Array.allocate[Int](256)
     var k = 0
     var size = 1
 
@@ -221,10 +221,11 @@ private[hallucination] object JpegHuffmanEncoder:
 
       size += 1
 
-    val lengths = new scala.Array[Int](16)
+    val lengths: Array[Int]^ = Array.allocate[Int](16)
     i = 0
     while i < 16 do { lengths(i) = bits(i + 1); i += 1 }
 
     // The freshly-built length and value arrays are frozen zero-copy.
-    JpegEncodeTable
-      ( Universal.cast[Array[Int]^{}](lengths), Universal.cast[Array[Int]^{}](huffval.slice(0, k)) )
+    val values: Array[Int]^ = Array.allocate[Int](k)
+    values.place(huffval, 0, 0, k)
+    JpegEncodeTable(Array.freeze(lengths), Array.freeze(values))

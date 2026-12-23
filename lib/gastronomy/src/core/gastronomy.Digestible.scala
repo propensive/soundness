@@ -56,73 +56,63 @@ object Digestible extends Derivable[Digestible]:
         contextual.digest(digestion, variant)
 
   // The collection instances retain their by-name element digesters, which share each
-  // instance's given-resolution lifetime. As in `Inspectable`, the by-name is bound as a
-  // *pure thunk* before the SAM body — the narrowest form of the codec-thunk seal (see
-  // rep/DECISIONS.md): a by-name parameter is unnameable in a capture set, but the thunk
-  // yields a compiler-verified-pure instance (`Digestible` is a `Typeclass.Pure`), so only
-  // the thunk is asserted and the SAM instance itself is checked pure. The thunk keeps
-  // resolution lazy, which recursive derivations depend on.
-  given optional: [value] => (digestible: => value is Digestible)
+  // instance's given-resolution lifetime. As in `Inspectable`, the by-name is declared pure
+  // (`->`), as an instance of a `Typeclass.Pure` is, and is bound as a pure thunk before the
+  // SAM body, so the SAM instance itself is checked pure. The thunk keeps resolution lazy,
+  // which recursive derivations depend on.
+  given optional: [value] => (digestible: -> value is Digestible)
   =>  util.NotGiven[Unset.type <:< value]
   =>  Optional[value] is Digestible =
 
-    // [by-name-capture] by-name Digestible laundered to pure thunk
-    val dig: () -> (value is Digestible) = caps.unsafe.unsafeAssumePure: () => digestible
+    val dig: () -> (value is Digestible) = () => digestible
     (acc, value) => value.let(dig().digest(acc, _))
 
-  given list: [list <: List, value] => (digestible: => value is Digestible)
+  given list: [list <: List, value] => (digestible: -> value is Digestible)
   =>  list[value] is Digestible =
 
-    // [by-name-capture]
-    val dig: () -> (value is Digestible) = caps.unsafe.unsafeAssumePure: () => digestible
+    val dig: () -> (value is Digestible) = () => digestible
     (digestion, list) => list.each(dig().digest(digestion, _))
 
-  given set: [set <: Set, value] => (digestible: => value is Digestible)
+  given set: [set <: Set, value] => (digestible: -> value is Digestible)
   =>  set[value] is Digestible =
 
-    // [by-name-capture]
-    val dig: () -> (value is Digestible) = caps.unsafe.unsafeAssumePure: () => digestible
+    val dig: () -> (value is Digestible) = () => digestible
     (digestion, set) => set.each(dig().digest(digestion, _))
 
-  given sequence: [sequence <: Sequence, value] => (digestible: => value is Digestible)
+  given sequence: [sequence <: Sequence, value] => (digestible: -> value is Digestible)
   =>  sequence[value] is Digestible =
 
-    // [by-name-capture]
-    val dig: () -> (value is Digestible) = caps.unsafe.unsafeAssumePure: () => digestible
+    val dig: () -> (value is Digestible) = () => digestible
     (digestion, sequence) => sequence.each(dig().digest(digestion, _))
 
-  given frozenArray: [value] => (digestible: => value is Digestible)
+  given frozenArray: [value] => (digestible: -> value is Digestible)
   =>  (Array[value]^{}) is Digestible =
-    // [by-name-capture]
-    val dig: () -> (value is Digestible) = caps.unsafe.unsafeAssumePure: () => digestible
+    val dig: () -> (value is Digestible) = () => digestible
     (digestion, array) => array.each(dig().digest(digestion, _))
 
-  given map: [key, value] => (keyDigestible: => key is Digestible)
-  =>  ( valueDigestible: => value is Digestible )
+  given map: [key, value] => (keyDigestible: -> key is Digestible)
+  =>  ( valueDigestible: -> value is Digestible )
   =>  Map[key, value] is Digestible =
 
-    // [by-name-capture]
-    val digKey: () -> (key is Digestible) = caps.unsafe.unsafeAssumePure: () => keyDigestible
+    val digKey: () -> (key is Digestible) = () => keyDigestible
 
     val digValue: () -> (value is Digestible) =
-      // [by-name-capture]
-      caps.unsafe.unsafeAssumePure: () => valueDigestible
+      () => valueDigestible
 
     (digestion, map) =>
       map.each: (key, value) =>
         digKey().digest(digestion, key)
         digValue().digest(digestion, value)
 
-  given stream: [value] => (digestible: => value is Digestible) => Chain[value] is Digestible =
-    // [by-name-capture] by-name Digestible laundered to pure thunk
-    val dig: () -> (value is Digestible) = caps.unsafe.unsafeAssumePure: () => digestible
+  given stream: [value] => (digestible: -> value is Digestible) => Chain[value] is Digestible =
+    val dig: () -> (value is Digestible) = () => digestible
     (digestion, iterable) => iterable.each(dig().digest(digestion, _))
 
   given int: Int is Digestible = (digestion, value) =>
-    digestion.append(Array.unsafeFrozen((24 to 0 by -8).map(value >> _).map(_.toByte).toArray))
+    digestion.append(Array.tabulate[Byte](4) { index => (value >> (24 - 8*index)).toByte })
 
   given long: Long is Digestible = (digestion, value) =>
-    digestion.append(Array.unsafeFrozen((56 to 0 by -8).map(value >> _).map(_.toByte).toArray))
+    digestion.append(Array.tabulate[Byte](8) { index => (value >> (56 - 8*index)).toByte })
 
   given double: Double is Digestible = long.contramap(jl.Double.doubleToRawLongBits(_))
   given float: Float is Digestible = int.contramap(jl.Float.floatToRawIntBits(_))

@@ -196,7 +196,7 @@ private[hallucination] object JpegParser:
     val mcuWidth = ceilDiv(width, hMax*8)
     val mcuHeight = ceilDiv(height, vMax*8)
 
-    val components = new scala.Array[JpegComponent](componentCount)
+    val components: Array[JpegComponent]^ = Array.allocate[JpegComponent](componentCount)
     index = 0
 
     while index < componentCount do
@@ -214,7 +214,7 @@ private[hallucination] object JpegParser:
     // The freshly-built components array is frozen zero-copy.
     JpegFrame
       ( isBaseline, coding, precision, width, height, mcuWidth, mcuHeight,
-        Array.unsafeFrozen(components) )
+        Array.freeze(components) )
 
   // Section B.2.3: the Start Of Scan header.
   def parseSos(reader: JpegReader^, frame: JpegFrame)(using Tactic[Raster.Error]): JpegScan =
@@ -225,9 +225,9 @@ private[hallucination] object JpegParser:
     if componentCount == 0 || componentCount > 4 then bad()
     if length != 4 + 2*componentCount then bad()
 
-    val componentIndices = new scala.Array[Int](componentCount)
-    val dcTableIndices = new scala.Array[Int](componentCount)
-    val acTableIndices = new scala.Array[Int](componentCount)
+    val componentIndices: Array[Int]^ = Array.allocate[Int](componentCount)
+    val dcTableIndices: Array[Int]^ = Array.allocate[Int](componentCount)
+    val acTableIndices: Array[Int]^ = Array.allocate[Int](componentCount)
     var index = 0
 
     while index < componentCount do
@@ -279,9 +279,9 @@ private[hallucination] object JpegParser:
 
     // As `parseSof`: the freshly-built index arrays are frozen zero-copy.
     JpegScan
-      ( Array.unsafeFrozen(componentIndices),
-        Array.unsafeFrozen(dcTableIndices),
-        Array.unsafeFrozen(acTableIndices),
+      ( Array.freeze(componentIndices),
+        Array.freeze(dcTableIndices),
+        Array.freeze(acTableIndices),
         spectralStart,
         spectralEnd + 1,
         successiveHigh,
@@ -316,6 +316,19 @@ private[hallucination] object JpegParser:
 
     tables
 
+  // The `size` symbol values of one Huffman table, read into a fresh array and frozen.
+  private def huffmanValues(reader: JpegReader^, size: Int)(using Tactic[Raster.Error])
+  :   Array[Int]^{} =
+
+    val values: Array[Int]^ = Array.allocate[Int](size)
+    var value = 0
+
+    while value < size do
+      values(value) = reader.u8()
+      value += 1
+
+    Array.freeze(values)
+
   // Section B.2.4.2: Huffman tables. Returns the DC tables then the AC tables, four slots each.
   def parseDht(reader: JpegReader^, isBaseline: Boolean)(using Tactic[Raster.Error])
   :   (scala.Array[Optional[JpegHuffmanTable]], scala.Array[Optional[JpegHuffmanTable]]) =
@@ -345,14 +358,7 @@ private[hallucination] object JpegParser:
       if size > 256 then bad()
       if size > length - 17 then bad()
 
-      val values = new scala.Array[Int](size)
-      var value = 0
-
-      while value < size do
-        values(value) = reader.u8()
-        value += 1
-
-      val table = JpegHuffmanTable(counts, values, tableClass == 1)
+      val table = JpegHuffmanTable(counts, huffmanValues(reader, size), tableClass == 1)
 
       if tableClass == 0 then dcTables(index) = table else acTables(index) = table
 

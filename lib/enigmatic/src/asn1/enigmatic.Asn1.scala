@@ -336,15 +336,12 @@ object Asn1:
     private inline update def readByte(): Int =
       (data.readUnchecked(offset) & 0xff).also(offset += 1)
 
-    private update def readRaw(end: Int): scala.Array[Byte] =
-      val result = new scala.Array[Byte](end - offset)
-      System.arraycopy(Array.unsafeJvm(data), offset, result, 0, end - offset)
+    private update def readBytes(end: Int): Data =
+      val result: Array[Byte]^ = Array.allocate[Byte](end - offset)
+      result.place(data, offset, 0, end - offset)
       offset = end
 
-      result
-
-    // [java-boundary] fresh array returned by the JDK, retained by nobody else
-    private update def readBytes(end: Int): Data = Array.unsafeFrozen(readRaw(end))
+      Array.freeze(result)
 
     update def value(limit: Int)(using Tactic[Asn1.Error]): Asn1 =
       val start = offset
