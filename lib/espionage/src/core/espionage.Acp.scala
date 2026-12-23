@@ -852,42 +852,21 @@ object Acp:
 
   // The target of the registration combinators, lent to the block given to `Acp.connect` for its
   // duration, then consumed by the service it configures: registration after the exchange begins
-  // is impossible by construction. An exclusive capability, so it cannot escape the block; its
-  // slots are public untracked vars — the combinators are inline, assigning from their expansion
-  // sites. The slots are an erased rim (`AnyRef | Null`): a union mentioning a context-function
+  // is impossible by construction. A mutable class, so the lent reference is exclusive and cannot
+  // escape the block; its slots are public vars, which the combinators assign through that
+  // reference. The slots are an erased rim (`AnyRef | Null`): a union mentioning a context-function
   // type freshens its capture sets at every adaptation, so the typed boundary is the combinator
   // (whose parameter is the pure handler type — a handler closing over the registry is rejected
   // there) and the service's invocation helpers, which restore the type by cast.
-  // A shared capability, as `exegesis.Lsp.Registry`: registered before serving, read from every
-  // task after.
-  class Registry private[espionage] () extends anticipation.Durable:
-
-    // [registry-lifetime] cast-erased AnyRef handler slot in shared registry
-    @scala.caps.unsafe.untrackedCaptures
+  // As `exegesis.Lsp.Registry`: the service freezes the registry it consumes, and every task
+  // after reads the slots of an immutable value.
+  class Registry private[espionage] () extends caps.Mutable:
     var updated0: AnyRef | Null = null
-
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var permission0: AnyRef | Null = null
-
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var readFile0: AnyRef | Null = null
-
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var writeFile0: AnyRef | Null = null
-
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var terminal0: AnyRef | Null = null
-
-    // [registry-lifetime] durable-capturing adjuster function held in shared registry
-    @scala.caps.unsafe.untrackedCaptures
-    var adjust0
-    :   Optional[ClientCapabilities ->{caps.any.only[anticipation.Durable]} ClientCapabilities] =
-
-      Unset
+    var adjust0: Optional[ClientCapabilities -> ClientCapabilities] = Unset
 
     // The capabilities the client advertises at initialization, derived from what was
     // registered, so the declaration can never disagree with the implementation; `adjust0`, if
@@ -1047,13 +1026,14 @@ object Acp:
         case null             => Unset
         case error: Acp.Error => fault0.set(null) yet error
 
-    // Building the service consumes the registry: nothing can register once the exchange begins.
+    // Building the service consumes the registry and freezes it: nothing can register once the
+    // exchange begins.
     private[espionage] def apply(consume registry: Registry^, state: State): Service^ =
-      new Service(registry, state)
+      new Service(caps.freeze(registry), state)
 
   // A shared capability: the service answers requests from the reader task and the tasks it
-  // spawns per request; its registry is shared and its state synchronised.
-  private[espionage] class Service private (handlers: Registry^, state: State)
+  // spawns per request; its registry is frozen and its state synchronised.
+  private[espionage] class Service private (handlers: Registry^{}, state: State)
   extends Client, anticipation.Durable:
     // Confined to this class rather than the file: `Acp.Error`'s constructor needs a
     // `Diagnostics`, and an ambient one would compete with the connection's own.
@@ -1291,11 +1271,8 @@ object Acp:
 
       import Json.jsonEncodableInText
 
-      // Sealed: the connection captures this exchange's monitor and diagnostics, and an honest
-      // `Acp.Connection^` would hide them from the writer and reader that serve it. It is a local
-      // of this method, lent to `lambda` and dead once `lambda` returns.
-      // [construction-fresh] fresh connection sealed, lent to lambda for method scope
-      val connection: Acp.Connection = caps.unsafe.unsafeAssumePure(Acp.Connection(state))
+      // A local of this method, lent to `lambda` and dead once `lambda` returns.
+      val connection: Acp.Connection = Acp.Connection(state)
 
       // The service is confined by its own type and the dispatch closures are locals of this
       // method, so sealing the reference the generated dispatchers hold is sound; the macro cannot

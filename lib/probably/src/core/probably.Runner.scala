@@ -146,8 +146,6 @@ object Runner:
     // traversal has since released; everything else runs inline, as without workers.
     private val stop: Runnable = () => ()
 
-    // [synchronized] java blocking queue field in runner
-    @scala.caps.unsafe.untrackedCaptures
     private val queue: juc.LinkedBlockingQueue[Runnable] = juc.LinkedBlockingQueue()
 
     // [synchronized] worker thread list var in runner

@@ -671,14 +671,20 @@ object Jdwp:
 
     private def payload(bytes: Data): Data =
       val length = bytes.length - headerLength
-      val array = Array.scratch[Byte](length)
+      val array: Array[Byte]^ = Array.allocate[Byte](length)
       var index = 0
 
       while index < length do
         array(index) = bytes.readUnchecked(headerLength + index)
         index += 1
 
-      Array.unsafeFrozen(array)
+      Array.freeze(array)
+
+    // One packet's bytes, copied out of the reader's accumulator.
+    private[Jdwp] def frame(bytes: scala.Array[Byte], offset: Int, length: Int): Data =
+      val packet: Array[Byte]^ = Array.allocate[Byte](length)
+      java.lang.System.arraycopy(bytes, offset, packet.raw, 0, length)
+      Array.freeze(packet)
 
     // Frames an outgoing command packet.
     def command(id: Int, set: Int, command: Int, body: Data): Data =
@@ -752,11 +758,8 @@ object Jdwp:
 
       duplex.send(Stream(Jdwp.Handshake))
 
-      // Sealed: the connection captures this session's monitor and diagnostics, which an honest
-      // `Connection^` would hide from the pumps that serve it. It is a local of this method, lent
-      // to `lambda` and dead once `lambda` returns.
-      // [construction-fresh] fresh Connection capturing monitor sealed at creation
-      val connection: Connection = caps.unsafe.unsafeAssumePure(Connection(monitor, diagnostics))
+      // A local of this method, lent to `lambda` and dead once `lambda` returns.
+      val connection: Connection = Connection(monitor, diagnostics)
 
       // A single writer drains outgoing packets so writes never interleave.
       val writer: Task[Unit] & Cancellable = async:
@@ -804,9 +807,7 @@ object Jdwp:
               val length = java.nio.ByteBuffer.wrap(bytes).nn.getInt(offset)
 
               if length >= Packet.headerLength && bytes.length - offset >= length then
-                val packet = Array.scratch[Byte](length)
-                java.lang.System.arraycopy(bytes, offset, packet, 0, length)
-                connection.dispatch(Packet.decode(Array.unsafeFrozen(packet)))
+                connection.dispatch(Packet.decode(Packet.frame(bytes, offset, length)))
                 offset += length
                 advancing = true
 

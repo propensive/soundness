@@ -59,15 +59,16 @@ private[exegesis] object LspSession:
     @scala.caps.unsafe.untrackedCaptures
     private[exegesis] var fault: Optional[Lsp.Error] = Unset
 
-  // Building the session consumes the registry: nothing can register once serving begins.
+  // Building the session consumes the registry and freezes it: nothing can register once
+  // serving begins.
   private[exegesis] def apply
     ( consume registry: Lsp.Registry^, name: Text, version: Optional[Text] )
   :   LspSession^ =
 
-    new LspSession(registry, name, version)
+    new LspSession(caps.freeze(registry), name, version)
 
 private[exegesis] class LspSession private
-  ( handlers: Lsp.Registry^, name: Text, version: Optional[Text] )
+  ( handlers: Lsp.Registry^{}, name: Text, version: Optional[Text] )
 extends Lsp, caps.ExclusiveCapability:
   import Lsp.*
 
@@ -113,11 +114,9 @@ extends Lsp, caps.ExclusiveCapability:
 
   // The client proxy is minted once per session, inside it, and lent to handlers through the
   // workspace handle; it is never stored in an application-lifetime object.
-  // The generated proxy captures the session; the macro splices `this` at a pure `JsonRpc`
-  // hole, so the receiver is sealed at the staging boundary. The proxy never leaves the
-  // session's scope: it is lent to handlers through the workspace handle.
-  // [quote-wall] macro splices this at pure JsonRpc hole
-  private[exegesis] val client0: Lsp.Client = caps.unsafe.unsafeAssumePure(this).client
+  // The generated proxy captures the session, and never leaves the session's scope: it is lent
+  // to handlers through the workspace handle.
+  private[exegesis] val client0: Lsp.Client = this.client
 
   private[exegesis] def fault(): Optional[Lsp.Error] =
     val result = fault0.fault
