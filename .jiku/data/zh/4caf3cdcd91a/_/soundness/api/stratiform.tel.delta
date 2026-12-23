@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
++         直接解析的操作层面。
++         `Tel.Field` 是一个拥有自己解析链的 `Tel.Parsing`，`Tel.Parsable` 被排除在这条链之外，这样类型的名义 `Parsable` 就永远不会与字段回退实例竞争：`Tel.fieldCollection`、`Tel.fieldList`、`Tel.fieldSet`、`Tel.fieldSequence` 和 `Tel.fieldOptional` 先解析逐元素的包装，`Tel.field` 是通用后备：如果类型有 `Parsable` 就用它，然后是 `Decodable in Text`，然后是结构派生，然后是基于 `Tel.Decodable` 的桥接。
++         用户编写的是 `Tel.Parsable`，而不是 `Tel.Field`。
++     entry .apply   使任意 `Tel.Parsing` 实例适用于字段解析器
++   entry .Type   类型赋予：依据 `Tels` schema 检查文档，并生成其带类型的 `Tel.Element` 树
+
+@ 0 32 0 1b62e2bc9e6444b90010d8d3581b28f1
++   entry #decodable   通用的 `Tel.Decodable`：文本编解码器的标量，或派生的积类型或和类型
++       对每个类型都位于隐式作用域中。
++       具有 `Decodable in Text` 的类型通过它把主原子解码为 `Scalar`；否则积类型逐字段派生，和类型则作为单个子复合项派生，以 kebab-case 形式的变体名作为键（全由单例组成的枚举通过其文本编解码器解码）。
++       字段关键字是 kebab-case 形式的字段名，除非用 `@name[Tel](…)` 或裸的 `@name(…)` 重命名。
++       递归类型可以解析：`Tree(value: Text, children: List[Tree])` 能够派生。
++   entry #encodable   通用的 `Tel.Encodable`：文本编解码器的标量，或派生的积类型或和类型
++       `#decodable` 的镜像。
++       积类型编码为每个字段一个子复合项；和类型编码为以变体名为键、持有该变体字段的复合项。
++       在 `Tel` 的隐式作用域内，对于同时具有两者的类型，这个 given 的 `encode` 扩展可能遮蔽另一个库的 `Encodable in Text`，这就是 `Tel.Acceptance#encode` 是成员的原因。
++   entry #fieldCollection   集合的字段解析器：元素经由 `Tel.Field` 链解析后收集
++       在 `Tel.field` 回退之前解析，因此 `List` 绝不会从其自身的 `Mirror` 被错误地派生为和类型。
++       每次同关键字的出现都会累积，与树解码器收集它们的方式一样。
++   entry #fieldList   `List` 的字段解析器
++   entry #fieldSet   `Set` 的字段解析器
++   entry #fieldSequence   `Sequence` 的字段解析器
++   entry #fieldOptional   `Optional` 的字段解析器：关键字缺失或条目为空时为 `Unset`
++       遵循 `optionalityOptions`。
++       内部解析器按名从字段链中获取，因此经由 `Optional` 递归的类型可以解析。
++   entry #encodableOver   `value.in[Text over Tel]`：把值编码为树，再渲染为文本
++       `read[T in Tel]` 在写入侧的镜像：即 `show` 会为 `value.in[Tel]` 渲染出的文本。
++   entry #encodableOverData   `value.in[Data over Tel]`：同样的文本，以作用域中的 `Codepage` 表示为字节
++       需要一个 `Codepage`，如 `codepages.utf8Codepage`。
++   entry #aggregableIn   针对没有 `Tel.Parsable` 的类型的 `source.read[T in Tel]`：先解析树，再解码
++       是 `source.read[Tel].as[T]` 的简写，具有相同的位置跟踪和焦点。
++       优先级低于 `.aggregableParsed`，当类型可直接解析时后者胜出。
++   entry #ParsableDerivation   直接字段解析器的 Wisteria 派生，位于 `Tel.Parsable.derived` 背后

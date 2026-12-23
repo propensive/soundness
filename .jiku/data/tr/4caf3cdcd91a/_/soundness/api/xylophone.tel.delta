@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         Çarpım türetmesinin her alan için çözümlediği tür sınıfı. Yedek given'ı
++         (`Xml3`'ten devralınan `field`), bir alanın aktarım biçimi doğrudan ve ağaç yollarında
++         aynı olsun diye `.decodable`'ın sırasını yansıtır: açık bir `Xml.Parsable`, bir
++         `Decodable in Text` kodeği, yapısal türetme ya da kalan herhangi bir
++         `Decodable in Xml` üzerinden köprü. `Xml.Field(parsing)` herhangi bir `Xml.Parsing`'i
++         alan ayrıştırıcısı olarak kullanıma uyarlar.
++     entry .apply   bir `Xml.Parsing`'i yakalamasını koruyarak alan ayrıştırıcısı olarak uyarlar
++   entry .intParsable   doğrudan `Int` ayrıştırıcısı: içeriği doğrudan tamponlanmış baytlardan okur
++       Doğrudan ilkellerden biri (`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`); ağaç
++       ilkellerini tam olarak yansıtır: eksik ya da yanlış biçimli bir öğe ve ayrıştırılamayan bir
++       değer `Xml.Error` bildirir (durdurmaz) ve sıfır işaret değeriyle devam eder, böylece
++       `validate[Xml.Focus]` altında biriktirme her iki yolda aynı davranır. `Int`, `Long`,
++       `Double` ve `Boolean` bir `Text` somutlaştırılmadan baytlardan ayrıştırılır.
++   entry .longParsable   doğrudan `Long` ayrıştırıcısı, `.intParsable` gibi
++   entry .shortParsable   doğrudan `Short` ayrıştırıcısı, `.intParsable` gibi
++   entry .byteParsable   doğrudan `Byte` ayrıştırıcısı, `.intParsable` gibi
++   entry .doubleParsable   doğrudan `Double` ayrıştırıcısı, `.intParsable` gibi
++   entry .floatParsable   doğrudan `Float` ayrıştırıcısı, `.intParsable` gibi
++   entry .booleanParsable   doğrudan `Boolean` ayrıştırıcısı, `.intParsable` gibi
++   entry .fieldCollection   herhangi bir `Iterable` koleksiyonu için `Xml.Field`: aynı adlı her çocuğu toplar
++       Yedeğin üstünde bildirilir, böylece bir koleksiyon asla `Reflection` durumuna ulaşmaz (bir
++       `List`'in kendi aynası onu bir toplam olarak türetirdi). Öğeler, öğe türünün kendi
++       alan ayrıştırıcısıyla ayrıştırılır.
++   entry .fieldList   bir `List[T]` için `Xml.Field`, `.fieldCollection` gibi
++   entry .fieldSet   bir `Set[T]` için `Xml.Field`, `.fieldCollection` gibi
++   entry .fieldSequence   bir `Sequence[T]` için `Xml.Field`, `.fieldCollection` gibi
++   entry .ParsableDerivation   case class'lar ve mühürlü türler için `Xml.Field`'ın Wisteria türetmesi

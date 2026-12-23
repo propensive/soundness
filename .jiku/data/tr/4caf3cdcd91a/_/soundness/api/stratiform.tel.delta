@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
++         Doğrudan ayrıştırmanın işlemsel yüzü. `Tel.Field`, kendi çözümleme zincirine sahip bir
++         `Tel.Parsing`'dir; `Tel.Parsable` bu zincirin dışında tutulur, böylece bir türün nominal
++         `Parsable` örneği alan yedeğiyle asla yarışmaz: `Tel.fieldCollection`, `Tel.fieldList`,
++         `Tel.fieldSet`, `Tel.fieldSequence` ve `Tel.fieldOptional` önce öğe bazlı sarmalayıcıları
++         çözümler ve `Tel.field` evrensel yedektir — tür sahipse bir `Parsable`,
++         sonra bir `Decodable in Text`, sonra yapısal türetme, sonra bir
++         `Tel.Decodable` üzerindeki köprü. Kullanıcı bir `Tel.Field` değil, bir `Tel.Parsable` yazar.
++     entry .apply   herhangi bir `Tel.Parsing` örneğini alan ayrıştırıcısı olarak kullanılmak üzere uyarlar
++   entry .Type   tür ataması: bir belgeyi bir `Tels` şemasına karşı denetler ve türlendirilmiş `Tel.Element` ağacını üretir
+
+@ 0 32 0 1b62e2bc9e6444b90010d8d3581b28f1
++   entry #decodable   kapsayıcı `Tel.Decodable`: bir metin kodeğinin skaleri ya da türetilmiş bir çarpım veya toplam
++       Her tür için örtük kapsamdadır. `Decodable in Text` örneği olan bir tür, birincil
++       atomunu onun aracılığıyla bir `Scalar` olarak çözer; aksi takdirde bir çarpım alan alan türetilir, bir toplam ise
++       varyantın kebab-case adıyla anahtarlanan tek bir alt bileşik olarak (tümü tekil olan bir
++       enum metin kodeği aracılığıyla çözülür). Alan anahtar sözcükleri, `@name[Tel](…)` ya da yalın
++       `@name(…)` ile yeniden adlandırılmadıkça kebab-case alan adlarıdır. Özyinelemeli türler çözümlenir:
++       `Tree(value: Text, children: List[Tree])` türetilebilir.
++   entry #encodable   kapsayıcı `Tel.Encodable`: bir metin kodeğinin skaleri ya da türetilmiş bir çarpım veya toplam
++       `#decodable`'ın aynası. Bir çarpım, alan başına bir alt bileşik olarak kodlanır; bir toplam
++       ise varyantın alanlarını tutan ve varyantın adıyla anahtarlanan bir bileşik olarak. `Tel`'in
++       örtük kapsamında bu given'ın `encode` genişletmesi, her ikisine de sahip bir tür için başka bir kütüphanenin
++       `Encodable in Text` örneğini gölgeleyebilir; `Tel.Acceptance#encode`'un bir üye olmasının
++       nedeni budur.
++   entry #fieldCollection   bir koleksiyon için alan ayrıştırıcısı: öğeler `Tel.Field` zinciri aracılığıyla toplanır
++       `Tel.field` yedeğinden önce çözümlenir; böylece bir `List` kendi `Mirror`'ından asla yanlışlıkla
++       toplam olarak türetilmez. Ağaç çözücünün yaptığı gibi, aynı anahtar sözcüklü her geçiş
++       biriktirilir.
++   entry #fieldList   bir `List` için alan ayrıştırıcısı
++   entry #fieldSet   bir `Set` için alan ayrıştırıcısı
++   entry #fieldSequence   bir `Sequence` için alan ayrıştırıcısı
++   entry #fieldOptional   bir `Optional` için alan ayrıştırıcısı: eksik bir anahtar sözcük ya da boş bir girdi için `Unset`
++       `optionalityOptions`'a uyar. İç ayrıştırıcı alan zincirinden adıyla gelir; böylece
++       `Optional` üzerinden özyinelemeli bir tür çözümlenir.
++   entry #encodableOver   `value.in[Text over Tel]`: bir ağaca kodlanıp metin olarak işlenen değer
++       `read[T in Tel]`'in yazma tarafındaki aynası: `show`'un `value.in[Tel]` için
++       işleyeceği metin.
++   entry #encodableOverData   `value.in[Data over Tel]`: aynı metin, kapsamdaki `Codepage` ile bayt olarak
++       `codepages.utf8Codepage` gibi bir `Codepage` gerektirir.
++   entry #aggregableIn   `Tel.Parsable` örneği olmayan bir tür için `source.read[T in Tel]`: ağacı ayrıştırır, sonra çözer
++       Aynı konum izleme ve odaklarla `source.read[Tel].as[T]`'nin kısaltması. Tür doğrudan
++       ayrıştırılabildiğinde kazanan `.aggregableParsed`'dan daha düşük önceliklidir.
++   entry #ParsableDerivation   `Tel.Parsable.derived`'ın ardındaki, doğrudan alan ayrıştırıcılarının Wisteria türetmesi

@@ -17,8 +17,7 @@ jiku 2 release
 
 @ 0 9 0 0d01fee014535c24188060b311e9884d
 
-@ 0 1 0 0c5f27bd14a3ccf7129ec57a10b99c08
-+         `Tel.fieldSet`, `Tel.fieldSequence` and `Tel.fieldOptional` resolve the element-wise wrappers
+% 0 1 0 0eb6c0cd566a9a271b631978685f5b60
 
 @ 0 1 0 08c3894addb220a007dd9c9dae82822f
 +         `Codec.Bindings`; beside the standard codecs it defines `.base256` and `.schemaSignature`, which
@@ -92,8 +91,7 @@ jiku 2 release
 
 @ 0 64 0 0105ce12855729f202b11e370e4312d0
 
-@ 0 1 0 0106138f4a841f20135d1c2205deb697
-+   entry #fieldSequence   the field parser for a `Sequence`
+% 0 1 0 1ad1d5a1381fa8b71c952d0ca32cc868
 
 @ 0 1 0 148de55862616b5413756dbf397a5577
 +         steps is `SchemaResolver`; this object holds the vocabulary:

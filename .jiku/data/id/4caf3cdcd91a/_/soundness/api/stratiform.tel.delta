@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
++         Sisi operasional dari penguraian langsung. `Tel.Field` adalah `Tel.Parsing` dengan rantai
++         resolusinya sendiri, yang sengaja tidak mencakup `Tel.Parsable` agar `Parsable` nominal
++         sebuah tipe tidak pernah bersaing dengan fallback field: `Tel.fieldCollection`,
++         `Tel.fieldList`, `Tel.fieldSet`, `Tel.fieldSequence`, dan `Tel.fieldOptional` me-resolve
++         pembungkus per elemen lebih dulu, dan `Tel.field` adalah fallback universal — `Parsable`
++         jika tipe memilikinya, lalu `Decodable in Text`, lalu derivasi struktural, lalu jembatan
++         atas `Tel.Decodable`. Pengguna menulis `Tel.Parsable`, bukan `Tel.Field`.
++     entry .apply   mengadaptasi instans `Tel.Parsing` apa pun agar dapat dipakai sebagai parser field
++   entry .Type   penugasan tipe: memeriksa dokumen terhadap skema `Tels` dan menghasilkan pohon `Tel.Element` bertipenya
+
+@ 0 25 0 0d9b3e92a2d3d265147a6ad67d34759f
++   entry #decodable   `Tel.Decodable` menyeluruh: skalar dari codec teks, atau produk atau sum turunan
++       Berada dalam cakupan implisit untuk setiap tipe. Tipe yang memiliki `Decodable in Text`
++       mendekode atom utamanya melaluinya, sebagai `Scalar`; jika tidak, produk diturunkan field
++       demi field, dan sum sebagai satu compound anak yang berkunci nama varian dalam kebab-case
++       (enum yang semuanya singleton didekode melalui codec teksnya). Kata kunci field adalah nama
++       field dalam kebab-case kecuali diganti namanya dengan `@name[Tel](…)` atau `@name(…)`
++       polos. Tipe rekursif dapat di-resolve: `Tree(value: Text, children: List[Tree])` dapat
++       diturunkan.
++   entry #encodable   `Tel.Encodable` menyeluruh: skalar dari codec teks, atau produk atau sum turunan
++       Cermin dari `#decodable`. Produk dikodekan sebagai satu compound anak per field; sum
++       sebagai compound berkunci nama varian yang memuat field-field varian itu. Di dalam cakupan
++       implisit `Tel`, ekstensi `encode` milik given ini dapat membayangi `Encodable in Text`
++       milik pustaka lain untuk tipe yang memiliki keduanya, itulah sebabnya
++       `Tel.Acceptance#encode` adalah anggota.
++   entry #fieldCollection   parser field untuk koleksi: elemen melalui rantai `Tel.Field`, dikumpulkan
++       Di-resolve sebelum fallback `Tel.field`, sehingga sebuah `List` tidak pernah salah
++       diturunkan sebagai sum dari `Mirror`-nya sendiri. Setiap kemunculan berkata kunci sama
++       terakumulasi, sebagaimana decoder pohon mengumpulkannya.
++   entry #fieldList   parser field untuk `List`
++   entry #fieldSet   parser field untuk `Set`
++   entry #fieldSequence   parser field untuk `Sequence`
++   entry #fieldOptional   parser field untuk `Optional`: `Unset` untuk kata kunci yang tidak ada atau entri kosong
++       Mematuhi `optionalityOptions`. Parser di dalamnya berasal dari rantai field secara by-name,
++       sehingga tipe yang rekursif melalui `Optional` dapat di-resolve.
++   entry #encodableOver   `value.in[Text over Tel]`: nilai yang dikodekan menjadi pohon lalu ditampilkan sebagai teks
++       Cermin sisi tulis dari `read[T in Tel]`: teks yang akan ditampilkan `show` untuk

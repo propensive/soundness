@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0c5f27bd14a3ccf7129ec57a10b99c08
++         `Tel.fieldSet`, `Tel.fieldSequence` and `Tel.fieldOptional` resolve the element-wise wrappers
+
+@ 0 1 0 0106138f4a841f20135d1c2205deb697
++   entry #fieldSequence   the field parser for a `Sequence`

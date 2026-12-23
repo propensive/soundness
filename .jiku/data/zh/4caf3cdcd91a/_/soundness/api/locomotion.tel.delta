@@ -1,0 +1,102 @@
+jiku 2 language
+
+@ 0 79 0 197d29cd9d09aa3313de2ad9c8b7d038
++   entry .intEncodable   把 `Int` 编码为 `int32` varint
++       负值按 proto3 的规定占满十个字节；预期为负的值最好使用 `S32` 类型，其 zig-zag 编码能让它保持简短。
++   entry .longEncodable   把 `Long` 编码为 `int64` varint
++   entry .booleanEncodable   把 `Boolean` 编码为 varint 1 或 0
++   entry .doubleEncodable   把 `Double` 编码为小端 64 位值（`I64`）
++   entry .floatEncodable   把 `Float` 编码为小端 32 位值（`I32`）
++   entry .textEncodable   把 `Text` 编码为其 UTF-8 字节，带长度前缀
++   entry .dataEncodable   把 `Data` 编码为带长度前缀的 `bytes` 字段
++   entry .sizedDataEncodable   `Data & Sized[n]` 数据块的编码与普通 `Data` 完全相同
++       因此大小在类型层面得到证明的数据块编码时不会丢失这一证明。
++   entry .intDecodable   把 `int32` varint 解码为 `Int`；不存在时为零
++       接受一个 `Tactic[Protobuf.Error]`，varint 被截断或格式错误时抛出。
++       每个标量解码器都把不存在的字段读作 proto3 的零值。
++   entry .longDecodable   把 `int64` varint 解码为 `Long`；不存在时为零
++   entry .booleanDecodable   把 varint 解码为 `Boolean`：任何非零值都是 `true`
++   entry .doubleDecodable   把 64 位定长值解码为 `Double`；不存在时为 `0.0`
++   entry .floatDecodable   把 32 位定长值解码为 `Float`；不存在时为 `0.0f`
++   entry .textDecodable   把带长度前缀的载荷解码为 `Text`，按 UTF-8 解码
++   entry .dataDecodable   把带长度前缀的载荷解码为 `Data`，字节保持原样
++   entry .u32Encodable   把 hypotenuse 的 `U32` 编码为 `uint32` varint
++       定长整数类型按类型选择 proto3 的整数风格，无需注解：`U32`/`U64` 是普通的 `uint` varint，`S32`/`S64` 是 zig-zag 的 `sint` varint，`B32`/`B64` 是小端的 `fixed32`/`fixed64`。
++   entry .u64Encodable   把 `U64` 编码为 `uint64` varint
++   entry .s32Encodable   把 `S32` 编码为 zig-zag 的 `sint32` varint
++       zig-zag 把 0、-1、1、-2……映射为 0、1、2、3……，因此较小的负数仍是简短的 varint，而 `Int` 则要占十个字节。
++   entry .s64Encodable   把 `S64` 编码为 zig-zag 的 `sint64` varint
++   entry .b32Encodable   把 `B32` 编码为 `fixed32`，四个小端字节
++   entry .b64Encodable   把 `B64` 编码为 `fixed64`，八个小端字节
++   entry .u32Decodable   把 `uint32` varint 解码为 `U32`；需要一个 `Tactic[Protobuf.Error]`
++   entry .u64Decodable   把 `uint64` varint 解码为 `U64`
++   entry .s32Decodable   把 zig-zag 的 `sint32` varint 解码为 `S32`
++   entry .s64Decodable   把 zig-zag 的 `sint64` varint 解码为 `S64`
++   entry .b32Decodable   把 `fixed32` 解码为 `B32`
++   entry .b64Decodable   把 `fixed64` 解码为 `B64`
++   entry .optionalEncodable   `Optional[T]` 字段：已设置时编码，为 `Unset` 时为 `Absent`
++       显式存在性：未设置的字段不写入任何内容，而存在且为零的标量会写入其标签和值。
++       适用于任何对其内部类型 `Mandatable` 的类型，因此 `Optional[Text]`、`Optional[Point]` 和 `Optional[List[Int]]` 都可以使用。
++   entry .optionalDecodable   不存在的字段读作 `Unset`；存在的字段通过内部解码器读取
++   entry .packedEncodable   把由 `Packable` 标量组成的集合编码为一个打包的 `Len` 字段
++       这是 proto3 对重复数值的默认方式：所有元素的编码拼接成单个带长度前缀的字段。
++       由于 `Packable` 约束了元素，它的优先级高于不打包的 `Protobuf2#listEncodable`；空集合为 `Absent`。
++   entry .packedDecodable   由打包或不打包的出现解码重复的 `Packable` 字段
++       按照 proto3 规范对读取方的要求，接受这两种线上形式：`Len` 出现按元素的线上类型用 `ProtobufParser.packed` 拆分，其他任何出现都是一个元素。
++       需要集合的 `Factory` 和一个 `Tactic[Protobuf.Error]`。
++   entry .packedListEncodable   用于由 `Packable` 元素组成的前导 `List` 的打包编码器
++       不透明的前导集合不是 `Iterable`，因此 `List`、`Set` 和 `Sequence` 各有自己的一对打包实例，在底层类型上委托给 `packedEncodable`。
++   entry .packedListDecodable   用于前导 `List` 的打包解码器
++   entry .packedSetEncodable   用于由 `Packable` 元素组成的前导 `Set` 的打包编码器
++   entry .packedSetDecodable   用于前导 `Set` 的打包解码器
++   entry .packedSequenceEncodable   用于由 `Packable` 元素组成的前导 `Sequence` 的打包编码器
++   entry .packedSequenceDecodable   用于前导 `Sequence` 的打包解码器
++   entry .intArrayEncodable   把冻结的 `Array[Int]^{}` 编码为打包字段，字节与 `List` 形式相同
++       由可打包标量组成的冻结数组是重复数值字段的不装箱表示：生成的解析器通过不装箱的构建器填充它，生成的打印器按索引遍历它，因此两条路径上都没有元素被装箱。
++       字节与 `List` 形式完全相同，因此两者在线上可以互换。
++       每种标量一对实例，每个都与该标量自己的实例一样是纯的；`Array[Byte]^{}` 是 `Data`，属于标量。
++   entry .longArrayEncodable   把冻结的 `Array[Long]^{}` 编码为打包字段
++   entry .booleanArrayEncodable   把冻结的 `Array[Boolean]^{}` 编码为打包字段
++   entry .doubleArrayEncodable   把冻结的 `Array[Double]^{}` 编码为打包字段
++   entry .floatArrayEncodable   把冻结的 `Array[Float]^{}` 编码为打包字段
++   entry .intArrayDecodable   把打包或不打包的重复字段解码为冻结的 `Array[Int]^{}`
++   entry .longArrayDecodable   把打包或不打包的重复字段解码为冻结的 `Array[Long]^{}`
++   entry .booleanArrayDecodable   把打包或不打包的重复字段解码为冻结的 `Array[Boolean]^{}`
++   entry .doubleArrayDecodable   把打包或不打包的重复字段解码为冻结的 `Array[Double]^{}`
++   entry .floatArrayDecodable   把打包或不打包的重复字段解码为冻结的 `Array[Float]^{}`
++   entry .mapEncodable   把 `Map[K, V]` 编码为重复的条目消息，`{ key = 1; value = 2 }`
++       这是 proto3 的映射线上格式：每个条目是一条带长度前缀的消息，其字段 1 是键，字段 2 是值，因此 `Map[Text, Int]` 在线上与 `map<string, int32>` 完全相同。
++       空映射为 `Absent`。
+
+@ 0 44 0 079d433f70c657ea10dae2cde9507082
++       `Protobuf` 对象所扩展的特质，因此它的每个 given 都是 `Protobuf` 的成员，并从隐式作用域解析。
++       它是三层中最低的一层——位于 `Protobuf1`（直接路径）和对象本身（标量、打包集合以及模式选择器）之下——因此只有当没有更具体的实例适用时，才会选用它的通用实例：派生的消息编解码器让位于手写的编解码器，不打包的集合实例让位于针对 `Packable` 元素的打包实例，物化树的读取让位于直接解析器。
++       由于派生会指名它，它被导出到总括包。
++   entry #encodable   为任何具有 wisteria `Reflection` 的类型派生 `Encodable in Protobuf`
++       一个内联 given，为 case class 或密封和类型展开 `Protobuf.EncodableDerivation`；既没有反射也没有其他实例的类型会搜索失败。
++   entry #decodable   为任何具有 wisteria `Reflection` 的类型派生 `Decodable in Protobuf`
++   entry #listEncodable   把任何 `Iterable` 编码为不打包的重复字段，每个元素一个标签
++       用于没有 `Packable` 实例的元素——字符串、字节数组和嵌套消息——的回退，每个元素都作为该字段的一次单独出现写入。
++       元素自身的 `Repeated` 出现会被展平进来，`Absent` 元素会被丢弃，空集合为 `Absent`。
++       捕获按名传递的元素编解码器。
++   entry #listDecodable   通过 `Factory` 由各次出现解码任何 `Iterable`
++       用元素的解码器解码每次出现。
++       作用域中没有 `Packable` 时，打包字段在这里仍能往返，因为元素解码器读取的是一个值。
++   entry #aliasListEncodable   用于前导 `List` 的不打包编码器
++       不透明的前导集合不符合 `Iterable`，因此 `List`、`Set` 和 `Sequence` 各有一对在底层标准库类型上构建的别名实例。
++   entry #aliasListDecodable   用于前导 `List` 的不打包解码器
++   entry #aliasSetEncodable   用于前导 `Set` 的不打包编码器
++   entry #aliasSetDecodable   用于前导 `Set` 的不打包解码器
++   entry #aliasSequenceEncodable   用于前导 `Sequence` 的不打包编码器
++   entry #aliasSequenceDecodable   用于前导 `Sequence` 的不打包解码器
++   entry #arrayEncodable   把由消息、文本或字节组成的冻结 `Array[T]^{}` 编码为不打包的重复字段
++       字节与 `List` 形式相同，因此重复的消息字段可以声明为 `Array[Message]^{}`，由生成的解析器收集，而无需为每个元素分配一个单元。
++       需要一个 `ClassTag`。
++       由 `Packable` 标量组成的冻结数组则会打包，通过 `Protobuf.longArrayEncodable` 及其同类实例。
++   entry #arrayDecodable   把重复字段解码为冻结的 `Array[T]^{}`，用于非标量元素
++   entry #aggregableIn   通过树进行的 `read[T in Protobuf]`：先聚合字节，再 `as[T]`
++       针对任何 `Decodable in Protobuf` 的 `(value in Protobuf) is Aggregable by Data` given，捕获其 `Tactic[Protobuf.Error]`。
++       单个内存中的数据块原地解码，由多个数据块组成的链先收集成一个数据块，流则在到达时收集——无论哪种情况都会持有整条消息，因为 `Protobuf` 值就是它的字节。
++       只要作用域中有 `Parsable`，`Protobuf1#aggregableParsed` 的优先级就高于它。
++   entry #encodableOver   `value.in[Data over Protobuf]`：消息的线上字节
++       `read[T in Protobuf]` 在写入方面的镜像：解析到的任何 `Encodable in Protobuf` 的载荷，因此作用域中有 `Printable` 时直接打印，否则通过树编码。

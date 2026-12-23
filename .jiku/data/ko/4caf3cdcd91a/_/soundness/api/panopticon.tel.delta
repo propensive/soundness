@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 5 0 076a81361390888000ff511f0325e6e7
++       - `ordinalList`와 `ordinalSequence`: `Ordinal`은 `List`나 `Sequence`의 요소 하나를
++         고르며, 서수가 끝을 넘어서면 컬렉션은 바뀌지 않습니다.
++       - `at`: 키는 `Map`의 값 하나를 고르며, 키가 없으면 맵은 바뀌지 않습니다.
++       - `filter`: 키에 대한 `Filter`는 키가 맞는 `Map`의 모든 값을 고릅니다.
++       - `filter2`: 요소에 대한 `Filter`는 `List`에서 맞는 모든 요소를 고릅니다.
+
+@ 0 9 0 13d16a1bf32f534d0c360f5eeaaf8c2a
++   entry .ordinalList     `List`의 요소 하나에 대한 옵틱으로서의 `Ordinal`
++   entry .ordinalSequence   `Sequence`의 요소 하나에 대한 옵틱으로서의 `Ordinal`
++   entry .at              `Map`에서 자신의 값에 대한 옵틱으로서의 키: 없는 키는 맵을 바꾸지 않음
++   entry .filter          키가 맞는 `Map`의 모든 값에 대한 옵틱으로서의, 키에 대한 `Filter`
++   entry .filter2         `List`에서 맞는 모든 요소에 대한 옵틱으로서의, 요소에 대한 `Filter`
++   entry #Self     순회 타입
++   entry #Target   옵틱이 초점을 맞추는 부분들의 타입
++   entry #Origin   옵틱이 수정하는 컬렉션의 타입
++   entry #optic    순회 타입의 값에 대한 옵틱

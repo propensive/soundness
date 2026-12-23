@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         La clase de tipos que la derivación de productos resuelve para cada campo. Su given
++         alternativo (`field`, heredado de `Xml3`) refleja el orden de `.decodable` para que la
++         forma de transmisión de un campo sea idéntica en la ruta directa y en la del árbol: un
++         `Xml.Parsable` explícito, un códec `Decodable in Text`, la derivación estructural o el
++         puente sobre cualquier `Decodable in Xml` restante. `Xml.Field(parsing)` adapta
++         cualquier `Xml.Parsing` para usarlo como analizador de campo.
++     entry .apply   adapta un `Xml.Parsing` como analizador de campo, conservando su captura
++   entry .intParsable   el analizador directo de `Int`: lee el contenido directamente de los bytes del búfer
++       Una de las primitivas directas (`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`), que reflejan
++       exactamente las primitivas del árbol: un elemento ausente o con una forma incorrecta y
++       un valor que no se puede analizar lanzan `Xml.Error` (no abortan) y continúan con un
++       centinela cero, de modo que la acumulación bajo `validate[Xml.Focus]` se comporta de
++       forma idéntica en ambas rutas. `Int`, `Long`, `Double` y `Boolean` se analizan a partir
++       de los bytes sin materializar un `Text`.
++   entry .longParsable   el analizador directo de `Long`, como `.intParsable`
++   entry .shortParsable   el analizador directo de `Short`, como `.intParsable`
++   entry .byteParsable   el analizador directo de `Byte`, como `.intParsable`
++   entry .doubleParsable   el analizador directo de `Double`, como `.intParsable`
++   entry .floatParsable   el analizador directo de `Float`, como `.intParsable`
++   entry .booleanParsable   el analizador directo de `Boolean`, como `.intParsable`
++   entry .fieldCollection   el `Xml.Field` para cualquier colección `Iterable`: agrupa todos los hijos con el mismo nombre
++       Se declara por encima de la alternativa para que una colección nunca llegue a su caso
++       `Reflection` (el propio mirror de una `List` la derivaría como una suma). Los elementos
++       se analizan con el analizador de campo propio del elemento.
++   entry .fieldList   el `Xml.Field` para una `List[T]`, como `.fieldCollection`
++   entry .fieldSet   el `Xml.Field` para un `Set[T]`, como `.fieldCollection`
++   entry .fieldSequence   el `Xml.Field` para una `Sequence[T]`, como `.fieldCollection`
++   entry .ParsableDerivation   la derivación con Wisteria de `Xml.Field` para case classes y tipos sellados

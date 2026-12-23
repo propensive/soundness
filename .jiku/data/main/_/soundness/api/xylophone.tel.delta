@@ -21,8 +21,7 @@ jiku 2 release
 @ 0 1 0 0346460eddda2c841b47dc670e875fa9
 +         misspelled or inapplicable attribute is a compile error. The result is an
 
-@ 0 1 0 0747e8b82626c6490dae0619fec483d4
-+   entry .fieldSequence   the `Xml.Field` for a `Sequence[T]`, as `.fieldCollection`
+% 0 1 0 06c9443445a55c8d0617f963974b0370
 
 @ 0 1 0 135f005fd3ad6c4b1bfd63294c7e52d4
 +         The printer is generated at compiletime for a record with no `@name` or

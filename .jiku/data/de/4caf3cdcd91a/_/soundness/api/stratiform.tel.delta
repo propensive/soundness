@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
++         Die operative Seite des direkten Parsens. `Tel.Field` ist ein `Tel.Parsing` mit einer eigenen
++         Auflösungskette, aus der `Tel.Parsable` herausgehalten wird, damit das nominale `Parsable`
++         eines Typs nie mit dem Feld-Rückfall konkurriert: `Tel.fieldCollection`, `Tel.fieldList`,
++         `Tel.fieldSet`, `Tel.fieldSequence` und `Tel.fieldOptional` lösen zuerst die elementweisen
++         Hüllen auf, und `Tel.field` ist der universelle Rückfall — ein `Parsable`, falls der Typ eines
++         hat, dann ein `Decodable in Text`, dann strukturelle Ableitung, dann die Brücke über ein
++         `Tel.Decodable`. Ein Benutzer schreibt ein `Tel.Parsable`, kein `Tel.Field`.
++     entry .apply   passt eine beliebige `Tel.Parsing`-Instanz zur Verwendung als Feld-Parser an
++   entry .Type   Typzuweisung: prüft ein Dokument gegen ein `Tels`-Schema und erzeugt seinen typisierten `Tel.Element`-Baum
+
+@ 0 32 0 1b62e2bc9e6444b90010d8d3581b28f1
++   entry #decodable   das pauschale `Tel.Decodable`: der Skalar eines Text-Codecs oder ein abgeleitetes Produkt oder eine Summe
++       Im impliziten Geltungsbereich jedes Typs. Ein Typ mit einem `Decodable in Text` dekodiert
++       sein primäres Atom darüber, als `Scalar`; andernfalls wird ein Produkt Feld für Feld
++       abgeleitet und eine Summe als einzelnes Kind-Compound, verschlüsselt durch den Namen der
++       Variante in Kebab-Case (eine Aufzählung nur aus Singletons dekodiert über ihren Text-Codec).
++       Feld-Schlüsselwörter sind die Feldnamen in Kebab-Case, sofern sie nicht mit
++       `@name[Tel](…)` oder einem bloßen `@name(…)` umbenannt sind. Rekursive Typen werden
++       aufgelöst: Ein `Tree(value: Text, children: List[Tree])` lässt sich ableiten.
++   entry #encodable   das pauschale `Tel.Encodable`: der Skalar eines Text-Codecs oder ein abgeleitetes Produkt oder eine Summe
++       Das Spiegelbild von `#decodable`. Ein Produkt wird als ein Kind-Compound pro Feld kodiert;
++       eine Summe als Compound, verschlüsselt durch den Namen der Variante, das die Felder der
++       Variante hält. Im impliziten Geltungsbereich von `Tel` kann die `encode`-Erweiterung dieses
++       Givens das `Encodable in Text` einer anderen Bibliothek für einen Typ verdecken, der beide
++       hat, weshalb `Tel.Acceptance#encode` ein Member ist.
++   entry #fieldCollection   der Feldparser für eine Sammlung: Elemente über die `Tel.Field`-Kette, gesammelt
++       Wird vor dem Rückfall `Tel.field` aufgelöst, sodass eine `List` nie fälschlich aus ihrem
++       eigenen `Mirror` als Summe abgeleitet wird. Jedes Vorkommen mit demselben Schlüsselwort
++       wird angesammelt, so wie der Baumdekodierer sie sammelt.
++   entry #fieldList   der Feldparser für eine `List`
++   entry #fieldSet   der Feldparser für ein `Set`
++   entry #fieldSequence   der Feldparser für eine `Sequence`
++   entry #fieldOptional   der Feldparser für ein `Optional`: `Unset` für ein fehlendes Schlüsselwort oder einen leeren Eintrag
++       Beachtet `optionalityOptions`. Der innere Parser kommt per Name aus der Feldkette, sodass
++       ein über `Optional` rekursiver Typ aufgelöst wird.
++   entry #encodableOver   `value.in[Text over Tel]`: der Wert, in einen Baum kodiert und als Text dargestellt
++       Das schreibseitige Spiegelbild von `read[T in Tel]`: der Text, den `show` für
++       `value.in[Tel]` darstellen würde.
++   entry #encodableOverData   `value.in[Data over Tel]`: derselbe Text als Bytes, in der `Codepage` im Geltungsbereich
++       Braucht eine `Codepage`, etwa `codepages.utf8Codepage`.
++   entry #aggregableIn   `source.read[T in Tel]` für einen Typ ohne `Tel.Parsable`: den Baum parsen, dann dekodieren
++       Kurzform für `source.read[Tel].as[T]`, mit derselben Positionsverfolgung und denselben
++       Fokussen. Niedrigere Priorität als `.aggregableParsed`, das gewinnt, wenn der Typ direkt
++       parst.
++   entry #ParsableDerivation   die Wisteria-Ableitung direkter Feldparser, hinter `Tel.Parsable.derived`

@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         Typeclass yang di-resolve derivasi produk untuk setiap field. Given cadangannya
++         (`field`, diwarisi dari `Xml3`) mencerminkan urutan `.decodable` sehingga format
++         transmisi sebuah field identik pada jalur langsung dan jalur pohon: `Xml.Parsable`
++         eksplisit, codec `Decodable in Text`, derivasi struktural, atau jembatan atas
++         `Decodable in Xml` yang tersisa. `Xml.Field(parsing)` mengadaptasi `Xml.Parsing` apa pun
++         untuk dipakai sebagai parser field.
++     entry .apply   mengadaptasi `Xml.Parsing` sebagai parser field, mempertahankan capture-nya
++   entry .intParsable   parser `Int` langsung: membaca konten langsung dari byte yang di-buffer
++       Salah satu primitif langsung (`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`), yang
++       mencerminkan primitif pohon secara persis: elemen yang tidak ada atau berbentuk salah dan
++       nilai yang tidak dapat diurai memunculkan `Xml.Error` (bukan membatalkan) dan berlanjut
++       dengan sentinel nol, sehingga akumulasi di bawah `validate[Xml.Focus]` berperilaku
++       identik pada kedua jalur. `Int`, `Long`, `Double` dan `Boolean` diurai dari byte tanpa
++       mewujudkan `Text`.
++   entry .longParsable   parser `Long` langsung, sebagaimana `.intParsable`
++   entry .shortParsable   parser `Short` langsung, sebagaimana `.intParsable`
++   entry .byteParsable   parser `Byte` langsung, sebagaimana `.intParsable`
++   entry .doubleParsable   parser `Double` langsung, sebagaimana `.intParsable`
++   entry .floatParsable   parser `Float` langsung, sebagaimana `.intParsable`
++   entry .booleanParsable   parser `Boolean` langsung, sebagaimana `.intParsable`
++   entry .fieldCollection   `Xml.Field` untuk koleksi `Iterable` apa pun: mengumpulkan setiap anak bernama sama
++       Dideklarasikan di atas cadangan sehingga koleksi tidak pernah mencapai case
++       `Reflection`-nya (mirror milik `List` sendiri akan menderivasinya sebagai sum). Item-item
++       diurai melalui parser field milik elemen itu sendiri.
++   entry .fieldList   `Xml.Field` untuk `List[T]`, sebagaimana `.fieldCollection`
++   entry .fieldSet   `Xml.Field` untuk `Set[T]`, sebagaimana `.fieldCollection`
++   entry .fieldSequence   `Xml.Field` untuk `Sequence[T]`, sebagaimana `.fieldCollection`
++   entry .ParsableDerivation   derivasi Wisteria untuk `Xml.Field` bagi case class dan tipe sealed

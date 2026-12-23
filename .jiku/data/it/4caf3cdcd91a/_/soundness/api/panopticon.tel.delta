@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 076a81361390888000ff511f0325e6e7
++       - `ordinalList` e `ordinalSequence`: un `Ordinal` sceglie un elemento di una `List` o di una
++         `Sequence`, che resta invariata se l'ordinale è oltre la sua fine;
++       - `at`: una chiave sceglie un valore di una `Map`, che resta invariata se la chiave è
++         assente;
++       - `filter`: un `Filter` sulle chiavi sceglie ogni valore di una `Map` la cui chiave
++         corrisponde;
++       - `filter2`: un `Filter` sugli elementi sceglie ogni elemento di una `List` che corrisponde.
+
+@ 0 9 0 13d16a1bf32f534d0c360f5eeaaf8c2a
++   entry .ordinalList     un `Ordinal` come ottica su un elemento di una `List`
++   entry .ordinalSequence   un `Ordinal` come ottica su un elemento di una `Sequence`
++   entry .at              una chiave come ottica sul suo valore in una `Map`; una chiave assente lascia la mappa invariata
++   entry .filter          un `Filter` sulle chiavi come ottica su ogni valore di una `Map` la cui chiave corrisponde
++   entry .filter2         un `Filter` sugli elementi come ottica su ogni elemento di una `List` che corrisponde
++   entry #Self     il tipo di attraversamento
++   entry #Target   il tipo delle parti su cui l'ottica si focalizza
++   entry #Origin   il tipo di collezione che l'ottica modifica
++   entry #optic    l'ottica per un valore del tipo di attraversamento

@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0747e8b82626c6490dae0619fec483d4
++   entry .fieldSequence   the `Xml.Field` for a `Sequence[T]`, as `.fieldCollection`

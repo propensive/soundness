@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         Класс типов, который деривация произведения разрешает для каждого поля. Его запасной
++         given (`field`, унаследованный от `Xml3`) повторяет порядок `.decodable`, так что форма
++         передачи поля одинакова на прямом пути и пути через дерево: явный `Xml.Parsable`, кодек
++         `Decodable in Text`, структурная деривация или мост над любым оставшимся
++         `Decodable in Xml`. `Xml.Field(parsing)` приспосабливает любой `Xml.Parsing` для
++         использования в качестве парсера поля.
++     entry .apply   приспосабливает `Xml.Parsing` как парсер поля, сохраняя его захват
++   entry .intParsable   прямой парсер `Int`: читает содержимое прямо из буферизованных байтов
++       Один из прямых примитивов (`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`), в точности
++       повторяющих примитивы дерева: отсутствующий элемент или элемент неверной формы и
++       неразбираемое значение порождают `Xml.Error` (а не прерывание) и продолжают с нулевым
++       значением-маркером, так что накопление под `validate[Xml.Focus]` ведёт себя одинаково на
++       обоих путях. `Int`, `Long`, `Double` и `Boolean` разбираются из байтов без материализации
++       `Text`.
++   entry .longParsable   прямой парсер `Long`, как `.intParsable`
++   entry .shortParsable   прямой парсер `Short`, как `.intParsable`
++   entry .byteParsable   прямой парсер `Byte`, как `.intParsable`
++   entry .doubleParsable   прямой парсер `Double`, как `.intParsable`
++   entry .floatParsable   прямой парсер `Float`, как `.intParsable`
++   entry .booleanParsable   прямой парсер `Boolean`, как `.intParsable`
++   entry .fieldCollection   `Xml.Field` для любой коллекции `Iterable`: собирает все одноимённые дочерние элементы
++       Объявлен выше запасного варианта, чтобы коллекция никогда не доходила до своего кейса
++       `Reflection` (собственное зеркало `List` вывело бы его как сумму). Элементы разбираются
++       собственным парсером поля элемента.
++   entry .fieldList   `Xml.Field` для `List[T]`, как `.fieldCollection`
++   entry .fieldSet   `Xml.Field` для `Set[T]`, как `.fieldCollection`
++   entry .fieldSequence   `Xml.Field` для `Sequence[T]`, как `.fieldCollection`
++   entry .ParsableDerivation   деривация Wisteria для `Xml.Field` для case-классов и запечатанных типов

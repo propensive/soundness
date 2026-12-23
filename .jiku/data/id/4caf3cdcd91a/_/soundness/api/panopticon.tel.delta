@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 5 0 076a81361390888000ff511f0325e6e7
++       - `ordinalList` dan `ordinalSequence`: `Ordinal` memilih satu elemen dari `List` atau
++         `Sequence`, yang tidak berubah jika ordinal melewati akhirnya;
++       - `at`: kunci memilih satu nilai dari `Map`, yang tidak berubah jika kunci tidak ada;
++       - `filter`: `Filter` atas kunci memilih setiap nilai `Map` yang kuncinya cocok;
++       - `filter2`: `Filter` atas elemen memilih setiap elemen `List` yang cocok.
+
+@ 0 9 0 13d16a1bf32f534d0c360f5eeaaf8c2a
++   entry .ordinalList     `Ordinal` sebagai optik ke satu elemen `List`
++   entry .ordinalSequence   `Ordinal` sebagai optik ke satu elemen `Sequence`
++   entry .at              kunci sebagai optik ke nilainya dalam `Map`; kunci yang tidak ada membiarkan map tidak berubah
++   entry .filter          `Filter` atas kunci sebagai optik ke setiap nilai `Map` yang kuncinya cocok
++   entry .filter2         `Filter` atas elemen sebagai optik ke setiap elemen `List` yang cocok
++   entry #Self     tipe penelusuran
++   entry #Target   tipe bagian-bagian yang menjadi fokus optik
++   entry #Origin   tipe koleksi yang dimodifikasi optik
++   entry #optic    optik untuk nilai bertipe penelusuran

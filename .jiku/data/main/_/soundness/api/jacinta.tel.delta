@@ -33,8 +33,7 @@ jiku 2 release
 @ 0 1 0 07d7b5fc1ed37d860f5ac8e66b31f6fa
 +     entry .staged   a monomorphic parser generated at compiletime, with no interpretive machinery at runtime
 
-@ 0 1 0 04f075c7932934270e68728b62f32e8a
-+         `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` and `.fieldMap` for the
+% 0 1 0 0a4005a0dcb6d63701e72d3842fa97d9
 
 @ 3 0 0 1ff656d79465024c0cbfd958370b260b
 +   entry .NumberMode   what becomes of a JSON number too long for the parser's fast path
@@ -83,8 +82,7 @@ jiku 2 release
 
 @ 0 35 0 19df99bed65f4a050f63d32cbd01563b
 
-@ 0 1 0 1507d471bdc477281376e0095721c21f
-+   entry #fieldSequence   reads a `Sequence[T]` field directly
+% 0 1 0 04e244cf5189a77a1230044869583360
 
 @ 2 0 0 19e61363091f9dcb0933754b8a959e5b
 + entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name

@@ -1,6 +1,17 @@
 jiku 2 language
 
-@ 0 11 0 1328d17e00eab92400d41c425c1255db
+!   entry .unitDecodable   a `Unit` read from anything: the result of a call made for its effect
+!   entry .foreignEncodable   a `Foreign` crosses as the JavaScript value it holds
+!   entry .foreignDecodable   a `Foreign` read as the JavaScript value itself
+!   entry .optionalEncodable   an `Optional` crosses as its value, or as `null` where it is `Unset`
+!   entry .optionalDecodable   an `Optional` read from a value which may be `null` or `undefined`
+!   entry .listDecodable   a `List` read from a JavaScript array, element by element
+!       For any element type which is `Decodable in Js` itself, so a foreign array can be the
+!       type argument of `call`: `window.navigator.languages.call[List[Text]]()`.
+!   entry .seriesDecodable   a `Sequence` read from a JavaScript array, element by element
+!   entry .urlEncodable   an address crosses as its text
+!   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
+@ 0 11 0 0dc787af1ece4a681e205e85f274458a
 +   entry .unitDecodable   un `Unit` lu depuis n'importe quoi : le résultat d'un appel effectué pour son effet
 +   entry .foreignEncodable   un `Foreign` franchit la frontière sous forme de la valeur JavaScript qu'il retient
 +   entry .foreignDecodable   un `Foreign` lu comme la valeur JavaScript elle-même

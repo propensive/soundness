@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 5 0 076a81361390888000ff511f0325e6e7
++       - `ordinalList` i `ordinalSequence`: `Ordinal` wybiera jeden element `List` lub
++         `Sequence`, która pozostaje bez zmian, jeśli liczba porządkowa wypada za jej końcem;
++       - `at`: klucz wybiera jedną wartość `Map`, która pozostaje bez zmian, jeśli klucza brak;
++       - `filter`: `Filter` kluczy wybiera każdą wartość `Map`, której klucz pasuje;
++       - `filter2`: `Filter` elementów wybiera każdy pasujący element `List`.
+
+@ 0 9 0 13d16a1bf32f534d0c360f5eeaaf8c2a
++   entry .ordinalList     `Ordinal` jako optyka na jeden element `List`
++   entry .ordinalSequence   `Ordinal` jako optyka na jeden element `Sequence`
++   entry .at              klucz jako optyka na jego wartość w `Map`; nieobecny klucz pozostawia mapę bez zmian
++   entry .filter          `Filter` kluczy jako optyka na każdą wartość `Map`, której klucz pasuje
++   entry .filter2         `Filter` elementów jako optyka na każdy pasujący element `List`
++   entry #Self     typ przejścia
++   entry #Target   typ części, na których skupia się optyka
++   entry #Origin   typ kolekcji, którą optyka modyfikuje
++   entry #optic    optyka dla wartości typu przejścia
