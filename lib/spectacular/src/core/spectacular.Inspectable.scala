@@ -401,31 +401,27 @@ object Inspectable extends Inspectable2:
       else String.format("\\u%04x", Integer.valueOf(char.toInt)).nn.tt
 
   // The collection instances below retain their by-name element instance, which shares each
-  // instance's given-resolution lifetime. The by-name is bound as a *pure thunk* before the
-  // SAM body: under `-scalajs` the SAM expands to an anonymous class before capture checking,
-  // and the pure self-type of an `Inspectable` (a `Typeclass.Pure`) forbids it from capturing
-  // the by-name parameter directly — a seal on the lambda cannot reach that self-type check.
-  // The thunk keeps resolution lazy, which recursive derivations depend on (the codec-thunk
-  // seal pattern; see rep/DECISIONS.md).
+  // instance's given-resolution lifetime. The by-name is declared pure (`->`), as an instance
+  // of a `Typeclass.Pure` is, and is bound as a pure thunk before the SAM body: under
+  // `-scalajs` the SAM expands to an anonymous class before capture checking, and the pure
+  // self-type of an `Inspectable` forbids it from capturing the by-name parameter directly.
+  // The thunk keeps resolution lazy, which recursive derivations depend on.
   // `Set`, `Map` and `List` keep an exact `Self`, unlike `sequence` below. They are opaque
   // types, so their upper bound is abstract outside proscenium, and a *stdlib* collection
   // reaching one of these instances would fail the bound check outright rather than fall
   // through to another candidate — a subtype bound here turns a silent miss into a hard error.
-  given set: [element] => (inspectable: => element is Inspectable) => Set[element] is Inspectable =
-    // [by-name-capture] by-name inspectable laundered to pure thunk
-    val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
+  given set: [element] => (inspectable: -> element is Inspectable) => Set[element] is Inspectable =
+    val insp: () -> (element is Inspectable) = () => inspectable
     set => Showable.enclose(set.map(insp().text(_)), "{", ", ", "}")
 
   given map: [key, value]
-  =>  ( inspectableKey: => key is Inspectable, inspectableValue: => value is Inspectable )
+  =>  ( inspectableKey: -> key is Inspectable, inspectableValue: -> value is Inspectable )
   =>  Map[key, value] is Inspectable =
 
-    // [by-name-capture] by-name key inspectable laundered to pure thunk
-    val inspKey: () -> (key is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectableKey
+    val inspKey: () -> (key is Inspectable) = () => inspectableKey
 
     val inspValue: () -> (value is Inspectable) =
-      // [by-name-capture] by-name value inspectable laundered to pure thunk
-      caps.unsafe.unsafeAssumePure: () => inspectableValue
+      () => inspectableValue
 
     entries =>
       entries.remap: (key, value) => inspKey().text(key).s+" → "+inspValue().text(value).s
@@ -435,15 +431,13 @@ object Inspectable extends Inspectable2:
   // `Map` above: the rendering has to say which of the two a value is, since the entries of a
   // `Map` may be printed in any order and those of a `Ledger` may not.
   given ledger: [key, value]
-  =>  ( inspectableKey: => key is Inspectable, inspectableValue: => value is Inspectable )
+  =>  ( inspectableKey: -> key is Inspectable, inspectableValue: -> value is Inspectable )
   =>  Ledger[key, value] is Inspectable =
 
-    // [by-name-capture] by-name key inspectable laundered to pure thunk
-    val inspKey: () -> (key is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectableKey
+    val inspKey: () -> (key is Inspectable) = () => inspectableKey
 
     val inspValue: () -> (value is Inspectable) =
-      // [by-name-capture] by-name value inspectable laundered to pure thunk
-      caps.unsafe.unsafeAssumePure: () => inspectableValue
+      () => inspectableValue
 
     ledger =>
       Showable.enclose
@@ -453,18 +447,16 @@ object Inspectable extends Inspectable2:
   // `Self` is subtype-parametric so branded literals (`Sequence(1, 2, 3)`, typed
   // `Sequence[Int] & Populated`) match; rendering produces no collection, so no proof leaks.
   given sequence: [element, sequence <: Sequence[element]]
-  =>  ( inspectable: => element is Inspectable )
+  =>  ( inspectable: -> element is Inspectable )
   =>  sequence is Inspectable =
 
-    // [by-name-capture] by-name inspectable laundered to pure thunk
-    val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
+    val insp: () -> (element is Inspectable) = () => inspectable
     sequence => Showable.enclose(sequence.map(insp().text(_)), "⟨ ", " ", " ⟩")
 
-  given list: [element] => (inspectable: => element is Inspectable)
+  given list: [element] => (inspectable: -> element is Inspectable)
   =>  List[element] is Inspectable =
 
-    // [by-name-capture]
-    val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
+    val insp: () -> (element is Inspectable) = () => inspectable
     list => Showable.enclose(list.map(insp().text(_)), "[", ", ", "]")
 
   // A list written out as a literal, or one which has been found to be occupied, carries the
@@ -472,7 +464,7 @@ object Inspectable extends Inspectable2:
   // its own it would miss that one, and be shown by the fallback, as `⸢[1, 2]⸣`. The same is
   // so of a set which carries the brand. Each of these keeps an exact `Self` too, for the
   // reason given at `set`.
-  given populatedList: [element] => (inspectable: => element is Inspectable)
+  given populatedList: [element] => (inspectable: -> element is Inspectable)
   =>  (List[element] & Populated) is Inspectable =
 
     list[element](using inspectable).contramap: list => list
@@ -482,30 +474,28 @@ object Inspectable extends Inspectable2:
   // `::(head:1 ╱ next:::(head:2 ╱ next:Nil))`. It is shown as the source which makes it,
   // which the brackets of a `List` cannot be confused with. Its two cases have an instance
   // each, since `Self` is exact here as well.
-  given standardList: [element] => (inspectable: => element is Inspectable)
+  given standardList: [element] => (inspectable: -> element is Inspectable)
   =>  scala.collection.immutable.List[element] is Inspectable =
 
-    // [by-name-capture]
-    val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
+    val insp: () -> (element is Inspectable) = () => inspectable
     list => list.iterator.map(insp().text(_).s).mkString("List(", ", ", ")").tt
 
-  given standardCons: [element] => (inspectable: => element is Inspectable)
+  given standardCons: [element] => (inspectable: -> element is Inspectable)
   =>  scala.collection.immutable.::[element] is Inspectable =
 
     standardList[element](using inspectable).contramap: list => list
 
   given standardNil: scala.collection.immutable.Nil.type is Inspectable = nil => "List()".tt
 
-  given populatedSet: [element] => (inspectable: => element is Inspectable)
+  given populatedSet: [element] => (inspectable: -> element is Inspectable)
   =>  (Set[element] & Populated) is Inspectable =
 
     set[element](using inspectable).contramap: set => set
 
-  given array: [element] => (inspectable: => element is Inspectable)
+  given array: [element] => (inspectable: -> element is Inspectable)
   =>  scala.Array[element] is Inspectable =
 
-    // [by-name-capture]
-    val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
+    val insp: () -> (element is Inspectable) = () => inspectable
 
     array =>
       array.iterator.zipWithIndex.map: (value, index) =>
@@ -515,10 +505,9 @@ object Inspectable extends Inspectable2:
       . mkString("⦋"+arrayPrefix(runtimeClass(array).getName.nn), "∣", "⦌").tt
 
   given arraySeq: [element, arraySeq <: scm.ArraySeq[element]]
-  =>  ( inspectable: => element is Inspectable )
+  =>  ( inspectable: -> element is Inspectable )
   =>  arraySeq is Inspectable =
-    // [by-name-capture] by-name inspectable laundered to pure thunk
-    val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
+    val insp: () -> (element is Inspectable) = () => inspectable
 
     array =>
       array.zipWithIndex.map: (value, index) =>
@@ -529,11 +518,10 @@ object Inspectable extends Inspectable2:
 
   // Exact `Self`, for the reason given at `set` above. A chain may retain capabilities, which
   // the instance names as a parameter: inspecting one evaluates nothing, so it needs none.
-  given stream: [element, retained^] => (inspectable: => element is Inspectable)
+  given stream: [element, retained^] => (inspectable: -> element is Inspectable)
   =>  (Chain[element]^{retained}) is Inspectable =
 
-    // [by-name-capture] by-name inspectable laundered to pure thunk
-    val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
+    val insp: () -> (element is Inspectable) = () => inspectable
 
     stream =>
       def recur(stream: Chain[element]^{retained}, todo: Int): Text =
@@ -545,11 +533,10 @@ object Inspectable extends Inspectable2:
 
       recur(stream, 3)
 
-  given frozenArray: [element] => (inspectable: => element is Inspectable)
+  given frozenArray: [element] => (inspectable: -> element is Inspectable)
   =>  (Array[element]^{}) is Inspectable =
 
-    // [by-name-capture] by-name inspectable laundered to pure thunk
-    val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
+    val insp: () -> (element is Inspectable) = () => inspectable
 
     array =>
       val builder = TextBuilder().append((arrayPrefix(runtimeClass(array).getName.nn)+"⁅").tt)
@@ -587,9 +574,8 @@ object Inspectable extends Inspectable2:
     arrayType+dimension//+renderBraille(string.split("@").nn(1).nn)
 
   // A pure thunk like the collection instances above; see that comment.
-  given option: [value] => (inspectable: => value is Inspectable) => Option[value] is Inspectable =
-    // [by-name-capture] by-name inspectable laundered to pure thunk
-    val insp: () -> (value is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
+  given option: [value] => (inspectable: -> value is Inspectable) => Option[value] is Inspectable =
+    val insp: () -> (value is Inspectable) = () => inspectable
 
     {
       case None        => "None".tt

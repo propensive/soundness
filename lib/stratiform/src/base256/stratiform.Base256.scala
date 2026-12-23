@@ -60,24 +60,24 @@ object Base256:
       "ÐǑǒǓÔϕӖϗῘÙῚӛӜӝÞӟàῡǢǣӤåæçǨῩӪӫìíӮӯðñỲỳôỵǶỷӸùῺûǼǽþǿ"
 
   val alphabet: Array[Char]^{} =
-    val arr = new scala.Array[Char](256)
+    val arr: Array[Char]^ = Array.allocate[Char](256)
     var i = 0
 
     while i < 256 do
       arr(i) = alphabetString.charAt(i)
       i += 1
 
-    Universal.cast[Array[Char]^{}](arr)
+    Array.freeze(arr)
 
   private val membership: Array[Boolean]^{} =
-    val table = new scala.Array[Boolean](Char.MaxValue.toInt + 1)
+    val table: Array[Boolean]^ = Array.allocate[Boolean](Char.MaxValue.toInt + 1)
     var i = 0
 
     while i < 256 do
       table(alphabet.readUnchecked(i).toInt) = true
       i += 1
 
-    Universal.cast[Array[Boolean]^{}](table)
+    Array.freeze(table)
 
   // Exact alphabet membership, used by the pragma parser to classify a
   // phrase as a schema signature by form (§8: length and membership are
@@ -130,7 +130,7 @@ object Base256:
   // not rejected; their residue is taken as-is.
   def decode(text: Text): Data =
     val s = text.s
-    val out = new scala.Array[Byte](s.codePointCount(0, s.length))
+    val out: Array[Byte]^ = Array.allocate[Byte](s.codePointCount(0, s.length))
     var i = 0
     var n = 0
 
@@ -140,7 +140,7 @@ object Base256:
       n += 1
       i += Character.charCount(c)
 
-    Universal.cast[Array[Byte]^{}](out)
+    Array.freeze(out)
 
   // Strict decode (§9). Verifies every input character is a member of the
   // alphabet; raises a `Base256.Error` naming every offending character by
@@ -149,7 +149,7 @@ object Base256:
   // behaves identically to `decode`.
   def decodeStrict(text: Text): Data raises Base256.Error =
     val s = text.s
-    val out = new scala.Array[Byte](s.codePointCount(0, s.length))
+    val out: Array[Byte]^ = Array.allocate[Byte](s.codePointCount(0, s.length))
     var offenders = scala.collection.immutable.List.empty[Base256.Offender]
     var i = 0
     var n = 0
@@ -167,7 +167,7 @@ object Base256:
     if !offenders.isEmpty
     then abort(Base256.Error(Base256.Error.Reason.NotInAlphabet(offenders.reverse)))
 
-    Universal.cast[Array[Byte]^{}](out)
+    Array.freeze(out)
 
   // A character outside the alphabet: its zero-based code-point index in
   // the input, and its code point.

@@ -800,10 +800,6 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     entry #Transport   the format a field is read from: `Yaml`
     entry #Reader   the reader a field reads through: `Yaml.Reader`
     entry #parse   reads the value from a node, or from the absent node when called with the reader alone
-    entry .parseField   reads one field through its `Field`, from the reader carried as an `AnyRef`
-        A rim call point for derived code, which cannot hold the capability-typed reader in
-        a function parameter.
-    entry .readerOf   the reader, from its `AnyRef` carrier
     entry .lookup   the value under a string key in a mapping node, or `null`
         `null` also for a node which is not a mapping. Only string keys match, as the tree
         decoder's lookup.
@@ -883,8 +879,6 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     refer ypsiloid.Yaml.Out
     entry #absent   whether a value is left out of a mapping: an `Unset` or `None` field
     entry #write   writes the value into a `Yaml.Out`, as the value due after a marker or as the document
-    entry .writeField   writes one field through its `Writable`, into the writer carried as an `AnyRef`
-    entry .keyOf   writes a `key:` marker into the writer carried as an `AnyRef`
     entry .int   `Int is Yaml.Writable`
     entry .long   `Long is Yaml.Writable`
     entry .double   `Double is Yaml.Writable`
@@ -941,13 +935,13 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     detail
         Not for direct use: `Yaml.Field.product` and `Yaml.Parsable.derived` reach it.
     entry .conjunction   a product's field parser: each field read off the mapping's nodes
-    entry .FieldProductParser   the `Field` a derived parser becomes, over a lambda taking the reader as an `AnyRef`
+    entry .FieldProductParser   the `Field` a derived parser becomes, over a lambda taking the exclusive reader
   entry .WritableDerivation   the derivation of a product's `Yaml.Writable`, behind direct printing
     hidden
     detail
         Not for direct use: `Yaml.Writable.product` and `Yaml.Printable.derived` reach it.
     entry .conjunction   a product's field writer: each present field written after its `key:` marker
-    entry .WritableProductPrinter   the `Writable` a derived printer becomes, over a lambda taking the writer as an `AnyRef`
+    entry .WritableProductPrinter   the `Writable` a derived printer becomes, over a lambda taking the exclusive writer
   entry .Field1   the priority layer holding `Yaml.Field.product`
     hidden
     detail

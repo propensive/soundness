@@ -880,9 +880,8 @@ object bintelInternal:
         val tactic = infer[Tactic[Tel.Error]]
         val foci = infer[Foci[Tel.Focus]]
         val focused = foci.active
-        val parser = Universal.cast[BintelParser]($reader.rawParser)
-        val btactic = Universal.cast[Tactic[Bintel.Error]]($reader.rawTactic)
-        ${body('tactic, 'foci, 'focused, 'parser, 'btactic)}
+        val btactic = $reader.tactic
+        ${body('tactic, 'foci, 'focused, '{$reader.parser}, 'btactic)}
       }
 
   // ── The sum generator ──────────────────────────────────────────────────
@@ -961,18 +960,17 @@ object bintelInternal:
 
     ' {
         val tactic = infer[Tactic[Tel.Error]]
-        val parser = Universal.cast[BintelParser]($reader.rawParser)
-        val btactic = Universal.cast[Tactic[Bintel.Error]]($reader.rawTactic)
-        val total = parser.directCount()(using btactic)
+        val btactic = $reader.tactic
+        val total = $reader.parser.directCount()(using btactic)
 
         if total == 0 then abort(Tel.Error(Tel.Error.Reason.Absent))(using tactic)
         else
-          val kidx = parser.directCount()(using btactic)
+          val kidx = $reader.parser.directCount()(using btactic)
           val result: sum = ${dispatch(0, 'kidx, 'btactic)}
           var i = 1
 
           while i < total do
-            val extra = parser.directCount()(using btactic)
+            val extra = $reader.parser.directCount()(using btactic)
             ${discard(0, 'extra, 'btactic)}
             i += 1
 
@@ -997,9 +995,5 @@ object bintelInternal:
         // capabilities where it is spliced.
         // [quote-wall] codec seal inside quoted generated parser
         caps.unsafe.unsafeAssumePure[value is Bintel.Parsable]:
-          new Bintel.Parsable.Direct[value]:
-            protected def parseCarrier(reader0: AnyRef): value =
-              // A capability class cannot be quoted into a pure hole, so
-              // every use casts from the neutral carrier afresh.
-              ${instance.parse('{Universal.cast[BintelReader](reader0)})}
+          ${stratiform.internal.bintelParsable[value](reader => instance.parse(reader))}
       }

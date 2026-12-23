@@ -150,13 +150,12 @@ private[telekinesis] object Sessions:
       val headers: List[Http.Header] = request.textHeaders.filter: header =>
         header.key.lower != t"connection"
 
-      // The body spring comes from a pure `Request`, so the seal only
-      // discharges the field's capture-polymorphic declared type.
+      // The same body spring, so this request retains what `request` does; the connection
+      // drains it within the fetch.
       val request2 =
         Http.Request
           ( request.method, request.version, request.host, request.target, headers,
-            // [field-fresh-param] body field's capture-polymorphic declared type
-            caps.unsafe.unsafeAssumePure(request.body) )
+            request.body )
 
       // One tactic per error type (a single shared tactic would alias across `fetch`'s two
       // using-parameters, tripping separation), each reporting as a connection failure.

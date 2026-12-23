@@ -428,13 +428,8 @@ def streamOf(cursor: Cursor[Data, {}]^, delimiter: Cursor.Delimiter)
     // The carried bytes (at most `length - 1`), and the scratch they are joined in with
     // the start of the next region. Both are written only here and reached only through
     // this endpoint.
-    // [anon-fresh-field] fresh carry array in anonymous Stream
-    @caps.unsafe.untrackedCaptures
-    private val carry: scala.Array[Byte] = new scala.Array[Byte]((length - 1).max(0))
-
-    // [anon-fresh-field] fresh scratch array in anonymous Stream
-    @caps.unsafe.untrackedCaptures
-    private val joined: scala.Array[Byte] = new scala.Array[Byte]((2*length - 2).max(0))
+    private val carry: scala.Array[Byte]^ = new scala.Array[Byte]((length - 1).max(0))
+    private val joined: scala.Array[Byte]^ = new scala.Array[Byte]((2*length - 2).max(0))
 
     private var carried: Int = 0
 
@@ -597,7 +592,6 @@ def streamOf(expanse: Expanse^, offset: Long, length: Long)(using buffering: Buf
     // the next refill replaces it wholesale (hence the pure placeholder
     // initial, as in the cursor-lending factory above).
     // [abstract-storage] cast-erased storage region in anonymous Stream
-    @caps.unsafe.untrackedCaptures
     private var storage: AnyRef = ""
 
     private var start0: Int = 0
@@ -712,9 +706,8 @@ private def throughDuct[in, out, upTransport, downTransport]
     private val capacity: Int =
       duct.sizing(buffering).max(duct.quantum)
 
-    // Untracked, cast-erased: reached only through this endpoint.
+    // Cast-erased: reached only through this endpoint.
     // [abstract-storage] abstract duct output Storage in anonymous Stream
-    @caps.unsafe.untrackedCaptures
     private val storage: duct.output.Storage =
       Universal.cast[duct.output.Storage](duct.output.allocate(capacity))
 
@@ -722,11 +715,6 @@ private def throughDuct[in, out, upTransport, downTransport]
     private var limit0: Int = 0
     private var ended: Boolean = false
     private var flushed: Boolean = false
-
-    // Re-asserts the exclusivity the cast-erased field forgot: the buffer is
-    // reached only through this (exclusive) endpoint.
-    private def exclusive(): duct.output.Storage^ =
-      Universal.cast[duct.output.Storage^](storage)
 
     protected def storage0: AnyRef = Universal.cast[AnyRef](storage)
     def start: Int = start0
@@ -747,7 +735,7 @@ private def throughDuct[in, out, upTransport, downTransport]
           while limit0 == 0 && !flushed do
             if ended then
               val produced =
-                Slate.over[out, Int](using duct.output)(exclusive(), limit0, space): slate =>
+                Slate.over[out, Int](using duct.output)(storage, limit0, space): slate =>
                   slateSpace => duct.flush(slate)(slateSpace)
 
               if produced == 0 then flushed = true else limit0 += produced
@@ -768,7 +756,7 @@ private def throughDuct[in, out, upTransport, downTransport]
                         ( Universal.cast[duct.input.Storage](stream.unsafeStorage(using Unsafe)),
                           stream.start, stream.start + count ): region => range =>
                             Slate.over[out, Duct.Progress](using duct.output)
-                              ( exclusive(), limit0, space ): slate =>
+                              ( storage, limit0, space ): slate =>
                                 slateSpace => duct.step(region)(range)(slate)(slateSpace)
 
                     stream.skip(progress.consumed)
@@ -857,9 +845,8 @@ private def intakeThroughDuct[in, out, upTransport, downTransport]
     type Transport = upTransport
 
     private val capacity: Int = buffering.capacity(duct.input.substrate)
-    // Untracked, cast-erased: reached only through this endpoint.
+    // Cast-erased: reached only through this endpoint.
     // [abstract-storage] abstract duct input Storage in anonymous Intake
-    @caps.unsafe.untrackedCaptures
     private val storage: duct.input.Storage =
       Universal.cast[duct.input.Storage](duct.input.allocate(capacity))
 

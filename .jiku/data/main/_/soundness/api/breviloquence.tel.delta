@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 5 0 0ee1520961145ddb11b263b7141f7c91
+
+@ 0 11 0 14d6484c6563370c0dff157bb2fc6085
+
+@ 0 3 0 0926fff05f79f7cb0650ac36309faad8
++         The producer is an exclusive `Producer.Bytes`, as in every `write…` method;
++         hand-written code uses `Cbor.Ast.encodable` or `Cbor.emit`.
+
+@ 0 8 0 1fbc96dfccfbccc1120b5ba0c60d8258
+
+@ 0 4 0 0547ab3f42efe95c1e42d8386426fabb
+
+@ 0 2 0 0dff014d4eb26c321cf80172ce4ef6fd
++       The producer travels as a `Term of (? <: Producer.Bytes)`, which `Cbor.Printable`'s
++       `write…` methods take. The default reports a compile error,

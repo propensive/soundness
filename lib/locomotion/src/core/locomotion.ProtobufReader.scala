@@ -40,23 +40,13 @@ import contingency.*
 @unexported
 object ProtobufReader:
   // Only locomotion's read path (`Protobuf.parseDirect`) constructs readers,
-  // so the exclusivity of the wrapped parser and the resolution scope of the
-  // carried tactic are preserved by construction. The wrapped tactic travels
-  // as a neutral carrier (jacinta's `Json.Reader` pattern): the field stays
-  // pure, and each accessor reasserts the type at the rim — the audited
-  // point.
-  private[locomotion] def apply(parser: ProtobufParser^, tactic: Tactic[Protobuf.Error])
+  // so the resolution scope of the carried tactic is preserved by construction. The reader
+  // takes the parser over: it is consumed, so nothing else can read through it while the
+  // reader lives.
+  private[locomotion] def apply(consume parser: ProtobufParser^, tactic: Tactic[Protobuf.Error])
   :   ProtobufReader^ =
 
-    new ProtobufReader(Universal.cast[AnyRef](parser), Universal.cast[AnyRef](tactic))
-
-  // Reasserts the capability of a reader that travelled as a neutral carrier — the
-  // generated parsers' `parseCarrier(reader0: AnyRef)` entry, which is spliced into user
-  // modules, so this is public, as `Protobuf.Parsable.parseField` is. Inline, so the cast
-  // expression itself lands in the user module: a method's `^` result is read-only in a
-  // module that is capture-checked but not separation-checked, and only the cast (or a
-  // parameter) yields the exclusive reader every `update` call needs.
-  inline def of(carrier: AnyRef): ProtobufReader^ = Universal.cast[ProtobufReader^](carrier)
+    new ProtobufReader(parser, tactic)
 
 // The public, restricted rim of the Protobuf wire parser, handed to
 // `Protobuf.Parsable` instances so they can consume fields straight off the
@@ -70,21 +60,12 @@ object ProtobufReader:
 // An exclusive, stateful capability, like the parser it wraps: it is owned
 // by one `Protobuf.Parsable.parse` call at a time, for the duration of that
 // call, and nothing of it may be retained afterwards.
-final class ProtobufReader private (parser0: AnyRef, tactic0: AnyRef)
+final class ProtobufReader private (val parser: ProtobufParser^, tactic: Tactic[Protobuf.Error])
 extends caps.ExclusiveCapability, caps.Stateful:
-  private inline def parser: ProtobufParser^ = Universal.cast[ProtobufParser^](parser0)
-
-  // The sealed conduit for generated parsers: package-private, so the only
-  // path to the wrapped capabilities from outside locomotion is through the
-  // accessor the compiler synthesizes for locomotion's own macro-generated
-  // splices — hand-written code cannot name it. Generated code binds the
-  // parser once per record and reads through `ProtobufParser`'s direct rim
-  // without this class's per-field forwarders.
-  private[locomotion] def rawParser: AnyRef = parser0
-  private[locomotion] def rawTactic: AnyRef = tactic0
-
-  private inline def tactic: Tactic[Protobuf.Error] =
-    Universal.cast[Tactic[Protobuf.Error]](tactic0)
+  // `parser` is the conduit for generated parsers, which are spliced into user modules and
+  // read through `ProtobufParser`'s direct rim without this class's per-field forwarders.
+  // Public, because an accessor synthesized for a package-private member would hide the
+  // reader it is given; what it yields is as exclusive as the reader it is read from.
 
   // ── The message steps: the next field's tag while the window has
   // content, then per-field reads. `enterField` narrows the window to one

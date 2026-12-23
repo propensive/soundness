@@ -32,6 +32,8 @@
                                                                                                   */
 package octogenarian
 
+import scala.caps
+
 import anticipation.*
 import contingency.*
 import galilei.*
@@ -49,13 +51,15 @@ derives Discernible
 object Peer:
   import Git.Error.Reason as Reason
 
+  // A member of the companion and not of `Local`: a block which uses the peer cannot also be
+  // passed to a method of the peer.
+  private def io[result](block: Tactic[Io.Error] ?=> result)(using Tactic[Git.Error]): result =
+    try throwErrors[Io.Error](block)
+    catch case error: Io.Error => abort(Git.Error(Reason.Unexpected, error.message.text))
+
   // A repository on this filesystem, reached by reading and writing its files directly.
   class Local(location: Git.Backend.Location, identity: Git.Identity) extends Peer:
     private val objects: Path on galilei.Local = location.commonDir / "objects"
-
-    private def io[result](block: Tactic[Io.Error] ?=> result)(using Tactic[Git.Error]): result =
-      try throwErrors[Io.Error](block)
-      catch case error: Io.Error => abort(Git.Error(Reason.Unexpected, error.message.text))
 
     private def logging()(using Tactic[Git.Error], Tactic[Io.Error]): Boolean =
       val config = Gitconfig.effective(location.gitDir, location.commonDir)
@@ -69,7 +73,7 @@ object Peer:
 
     // As `ls-remote` lists them: HEAD first, then every ref, an annotated tag followed by its
     // peeled target as `<name>^{}`.
-    def refs()(using Tactic[Git.Error]): List[(Text, Git.Hash)] = io:
+    update def refs()(using Tactic[Git.Error]): List[(Text, Git.Hash)] = io:
       def headEntry(hash: Git.Hash): List[(Text, Git.Hash)] = List((t"HEAD", hash))
 
       val head =
@@ -84,12 +88,12 @@ object Peer:
 
       head + Refstore.list(location.commonDir, Unset).bind(withPeeled(_))
 
-    def symbolicHead()(using Tactic[Git.Error]): Optional[Text] = io:
+    update def symbolicHead()(using Tactic[Git.Error]): Optional[Text] = io:
       Refstore.read(location.gitDir, location.commonDir, t"HEAD") match
         case Git.Backend.Target.Symbolic(ref) => ref
         case _                                => Unset
 
-    def download
+    update def download
       ( wants: List[Git.Hash],
         haves: List[Git.Hash],
         has: Git.Hash => Boolean,
@@ -102,7 +106,7 @@ object Peer:
       activity.begin(Git.Activity.Phase.Receiving, true)
       Transfer.copy(hash => Store.read(objects, hash), wants, has, depth, store, activity)
 
-    def upload
+    update def upload
       ( objects: List[Git.Hash],
         read: Git.Hash => (Git.Object.Kind, Data),
         updates: List[RefUpdate],
@@ -154,20 +158,22 @@ object Peer:
 // The other end of a fetch or push. A peer lists its refs, sends the objects reachable from the
 // ones we want (stopping at what we have), and receives objects together with ref updates, which
 // it applies one by one and reports on. How that happens — direct file access for a repository
-// on this machine, the pack protocol for one elsewhere — is the peer's concern.
+// on this machine, the pack protocol for one elsewhere — is the peer's concern. Either way a
+// peer is a live repository or connection, which every operation may change, so it is a stateful,
+// exclusive capability.
 
-trait Peer:
+trait Peer extends caps.Stateful, caps.ExclusiveCapability:
   // Every ref with its hash, `HEAD` included, as `ls-remote` would list them.
-  def refs()(using Tactic[Git.Error]): List[(Text, Git.Hash)]
+  update def refs()(using Tactic[Git.Error]): List[(Text, Git.Hash)]
 
   // What `HEAD` is a symbolic ref to, if the peer says.
-  def symbolicHead()(using Tactic[Git.Error]): Optional[Text]
+  update def symbolicHead()(using Tactic[Git.Error]): Optional[Text]
 
   // Sends every object reachable from `wants` which `has` does not know to `store`; `haves` are
   // the commits we hold, for a peer which can only be told what we have rather than asked. With
   // a `depth`, commit history is cut that many commits deep and the commits at the boundary are
   // returned, for the `shallow` file.
-  def download
+  update def download
     ( wants: List[Git.Hash], haves: List[Git.Hash], has: Git.Hash => Boolean, depth: Optional[Int],
       store: (Git.Object.Kind, Data) => Git.Hash, activity: Git.Activity^ )
     ( using Tactic[Git.Error] )
@@ -175,7 +181,7 @@ trait Peer:
 
   // Receives the objects named, read through `read`, then applies the updates; the result pairs
   // each update's ref with the reason it was rejected, if it was.
-  def upload
+  update def upload
     ( objects: List[Git.Hash], read: Git.Hash => (Git.Object.Kind, Data), updates: List[RefUpdate],
       activity: Git.Activity^ )
     ( using Tactic[Git.Error] )

@@ -69,31 +69,29 @@ object Sse:
 
     def frames(input: Iterator[Text]^): Iterator[Text]^{input, this} =
       // The frame reader owns its cursor exclusively for the whole parse.
-      // [closure-capture] local frame def over fresh exclusive cursor
-      scala.caps.unsafe.unsafeAssumeSeparate:
-        val cursor = Cursor(input)
+      val cursor = Cursor(input)
 
-        // The mark is one of the hold which the caller has open, whose token it passes.
-        def frame(using held: Cursor.Held)(start: Cursor.Mark in held.type): Optional[Text] =
-          val feed = Universal.cast[cursor.addressable.Operand](Lf.toByte)
+      // The mark is one of the hold which the caller has open, whose token it passes.
+      def frame(using held: Cursor.Held)(start: Cursor.Mark in held.type): Optional[Text] =
+        val feed = Universal.cast[cursor.addressable.Operand](Lf.toByte)
 
-          if !cursor.finished && cursor.seek(feed) then
-            val end = cursor.mark
-            cursor.next()
+        if !cursor.finished && cursor.seek(feed) then
+          val end = cursor.mark
+          cursor.next()
 
-            cursor.lay(cursor.grab(start, end)): char =>
-              if Universal.cast[Char](char) != Lf then frame(start)
-              else cursor.next() yet cursor.grab(start, end)
-          else if cursor.mark == start then
-            Unset
-          else
-            cursor.grab(start, cursor.mark)
+          cursor.lay(cursor.grab(start, end)): char =>
+            if Universal.cast[Char](char) != Lf then frame(start)
+            else cursor.next() yet cursor.grab(start, end)
+        else if cursor.mark == start then
+          Unset
+        else
+          cursor.grab(start, cursor.mark)
 
-        val framed =
-          Framable.frames[Text]:
-            cursor.hold(frame(cursor.mark))
+      val framed =
+        Framable.frames[Text]:
+          cursor.hold(frame(cursor.mark))
 
-        Universal.cast[Iterator[Text]^{input, this}](framed)
+      Universal.cast[Iterator[Text]^{input, this}](framed)
 
   given jsonEncodable: Json is Encodable in Sse =
     import formatting.compactJsonFormatting
@@ -102,12 +100,8 @@ object Sse:
   given textEncodable: Text is Encodable in Sse =
     text => Sse("message", List(text))
 
-  given decodable: Tactic[Sse.Error] => Sse is Decodable in Text =
-    // The decode lambda closes over the resolution-scoped tactic, which shares the
-    // instance's given-resolution lifetime; laundered pure per the codec-thunk seal
-    // pattern (see rep/DECISIONS.md).
-    // [field-purity] codec-thunk seal on Decodable given
-    caps.unsafe.unsafeAssumePure: text =>
+  given decodable: (tactic: Tactic[Sse.Error]) => ((Sse is Decodable in Text)^{tactic}) =
+    text =>
       var event: Text = "message"
       var data: List[Text] = Nil
       var id: Optional[Text] = Unset

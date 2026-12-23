@@ -693,10 +693,10 @@ private[proscenium] object SequenceNode:
 
   // [transfer] freeze: the branch was made, or is owned, by the operation which has finished
   // writing it
-  def seal(consume branch: Branch^): AnyRef = caps.unsafe.unsafeAssumePure(branch)
+  def seal(consume branch: Branch^): AnyRef = caps.freeze(branch)
 
   // [transfer] freeze: the table was made by the operation which has finished writing it
-  def settle(consume table: Table^): AnyRef = caps.unsafe.unsafeAssumePure(table)
+  def settle(consume table: Table^): AnyRef = caps.freeze(table)
 
   def branch(node: AnyRef | Null): Branch = Universal.cast[Branch](node)
   def child(node: AnyRef, slot: Int): AnyRef = Universal.cast[AnyRef](branch(node)(slot))
@@ -798,11 +798,11 @@ private[proscenium] object SequenceNode:
     val table = Universal.cast[Table](node(Sizes))
 
     // [ownership] the sizes of a branch which carries a token were copied for it by `edit`
-    if token != null then Universal.cast[Table^](table) else
+    if token != null then table else
       val result: Table^ = java.util.Arrays.copyOf(table, 33).nn
       // [ownership] the copy is written only by the caller, which made the branch
       node(Sizes) = Universal.cast[AnyRef](result)
-      Universal.cast[Table^](result)
+      result
 
   // How many children a branch of `size` elements has.
   def arity(node: AnyRef, level: Int, size: Int): Int =

@@ -310,16 +310,13 @@ extends caps.ExclusiveCapability:
   // Suspends a thread on the caller's initiative — no event marks it — and hands back a halt
   // over its topmost frame, so a client-driven pause offers the same view of the stopped thread
   // as a breakpoint would. The caller owns the suspension: dropping the halt does not resume.
-  // Laundered exactly as the dispatcher's halts are: it lives and dies with this session.
   def pause(thread: ThreadId)(using Tactic[Debugger.Error]): Halt =
     connection.suspendThread(thread)
 
     val location = connection.frames(thread, 0, 1).head.let(_(1)).or:
       Jdwp.Location(Jdwp.TypeTag.Class, Jdwp.Ref.empty, Jdwp.Ref.empty, 0L)
 
-    // [construction-fresh] new Halt instance laundered at construction
-    caps.unsafe.unsafeAssumePure
-      ( new Halt(connection, thread, location, Halt.Cause.Stopped, Halt.Retention()) )
+    new Halt(connection, thread, location, Halt.Cause.Stopped, Halt.Retention())
 
   // Cancels a previously-set event request.
   def clear(kind: Jdwp.EventKind, request: Int)(using Tactic[Debugger.Error]): Unit =

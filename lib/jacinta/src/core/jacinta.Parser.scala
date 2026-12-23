@@ -231,9 +231,7 @@ private[jacinta] object Parser:
 
     val parser = borrow()
     parser.tracking = false
-    // consume-to-consume forwarding is not admitted; the hop re-asserts the transfer
-    val moved: AnyRef = Universal.cast[AnyRef](input)
-    parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](moved))
+    parser.resetStream(input)
     parser.holes = false
     parser.numberMode = mode
     parser.simd = tuning == Json.Tuning.Simd
@@ -246,9 +244,7 @@ private[jacinta] object Parser:
 
     val parser = borrow()
     parser.tracking = true
-    // consume-to-consume forwarding is not admitted; the hop re-asserts the transfer
-    val moved: AnyRef = Universal.cast[AnyRef](input)
-    parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](moved))
+    parser.resetStream(input)
     parser.holes = false
     parser.numberMode = mode
     parser.simd = tuning == Json.Tuning.Simd

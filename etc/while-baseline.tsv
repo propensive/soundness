@@ -32,11 +32,11 @@ lib/cataclysm/src/core/cataclysm.ValueTokenizer.scala	10	0	0
 lib/chaparral/src/core/chaparral.Acme.scala	1	0	0
 lib/charisma/src/core/charisma.PeriodicTable.scala	0	1	0
 lib/coaxial/src/core/coaxial_core.scala	2	0	0
-lib/concordance/src/core/rudiments.grouping.scala	6	0	0
 lib/concordance/src/core/rudiments.Lattice.scala	1	0	0
 lib/concordance/src/core/rudiments.Scribe.scala	1	0	6
 lib/concordance/src/core/rudiments.Scroll.scala	3	0	0
 lib/concordance/src/core/rudiments.Surveyor.scala	2	0	0
+lib/concordance/src/core/rudiments.grouping.scala	6	0	0
 lib/contextual/src/core/contextual.Interpolation.scala	2	2	4
 lib/corpuscular/src/core/corpuscular_core.scala	8	0	0
 lib/delicious/src/core/delicious.Markup.scala	3	0	2
@@ -120,9 +120,9 @@ lib/hypotenuse/src/core/hypotenuse.internal.scala	4	14	0
 lib/hypotenuse/src/core/hypotenuse.rationalInternal.scala	33	0	19
 lib/hypotenuse/src/core/hypotenuse_core.scala	0	14	0
 lib/inimitable/src/core/inimitable.internal.scala	1	0	1
-lib/jacinta/src/core/jacinta.Parser.scala	60	15	0
 lib/jacinta/src/core/jacinta.Json.scala	38	54	5
 lib/jacinta/src/core/jacinta.JsonPointer.scala	1	0	4
+lib/jacinta/src/core/jacinta.Parser.scala	60	15	0
 lib/jacinta/src/core/jacinta.inlining.scala	3	0	1
 lib/jacinta/src/core/jacinta.internal.scala	12	20	3
 lib/kaleidoscope/src/core/kaleidoscope.JavaBaseRegex.scala	1	0	0
@@ -210,10 +210,10 @@ lib/spectacular/src/core/spectacular.Inspectable.scala	2	1	2
 lib/stenography/src/core/stenography.Syntax.scala	1	0	0
 lib/stratiform/src/core/stratiform.Bintel.scala	15	18	0
 lib/stratiform/src/core/stratiform.BintelParser.scala	1	0	0
-lib/stratiform/src/core/stratiform.Positional.scala	3	5	0
+lib/stratiform/src/core/stratiform.Positional.scala	3	7	0
 lib/stratiform/src/core/stratiform.SchemaResolver.scala	1	4	0
 lib/stratiform/src/core/stratiform.SchemaSignature.scala	4	5	0
-lib/stratiform/src/core/stratiform.Tel.scala	104	65	13
+lib/stratiform/src/core/stratiform.Tel.scala	104	69	13
 lib/stratiform/src/core/stratiform.Tel2.scala	1	2	0
 lib/stratiform/src/core/stratiform.Tel4.scala	0	0	1
 lib/stratiform/src/core/stratiform.TelMutation.scala	28	45	15

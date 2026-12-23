@@ -55,7 +55,7 @@ object Handle:
       def source()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
         Stream(reader0())
 
-      def intake()(using Emit[Truncation.Error]): Intake[Data] over Credit =
+      def intake()(using Emit[Truncation.Error]): (Intake[Data] over Credit)^ =
         Sink.buffered((), (_, stream) => writer0(stream))
 
   // Polymorphic over the handle's (scoped, capturing) singleton type: `Openable.open`
@@ -73,17 +73,13 @@ object Handle:
   given writable: [handle <: (Handle & Granting[Grant.Write])^]
   =>  ( tactic: Emit[Truncation.Error] )
   =>  ( (handle is Writable by Data)^{tactic} ) = (handle, stream) =>
-    // The non-consume `write` crosses to the consuming pump as a neutral
-    // reference (the `accept` convention).
-    Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream))
-    . pump(Universal.cast[(Intake[Data] over Credit)^](Universal.cast[AnyRef](handle.intake())))
+    stream.pump(handle.intake())
 
   given sink: [handle <: (Handle & Granting[Grant.Write])^]
   =>  ( tactic: Emit[Truncation.Error] )
   =>  ( (handle is Sink by Data over Credit)^{tactic} ) =
-    // The intake crosses through an `AnyRef` rim, as `pump` above: it belongs to the
-    // single-owner handle it is minted from.
-    handle => Universal.cast[(Intake[Data] over Credit)^](Universal.cast[AnyRef](handle.intake()))
+    // The intake belongs to the single-owner handle it is minted from.
+    _.intake()
 
   // The `read`/`write` operations are direct extensions as well as `Streamable`/`Writable`
   // typeclass givens, because summoning a typeclass on a *scoped* capability's refined type
@@ -101,8 +97,7 @@ object Handle:
               tactic:     Emit[Truncation.Error] )
     :   Unit =
 
-      streamable.stream(source)
-      . pump(Universal.cast[(Intake[Data] over Credit)^](Universal.cast[AnyRef](handle.intake())))
+      streamable.stream(source).pump(handle.intake())
 
 // An open file's endpoints: the whole content as a chain (`reader`/`writer`) and the streaming
 // forms (`source`/`intake`) a backend serves from its own buffers. Each takes the truncation
@@ -112,7 +107,7 @@ abstract class Handle extends caps.ExclusiveCapability:
   def reader()(using Tactic[Truncation.Error]): Chain[Data]
   def writer(data: Chain[Data])(using Emit[Truncation.Error]): Unit
   def source()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^
-  def intake()(using Emit[Truncation.Error]): Intake[Data] over Credit
+  def intake()(using Emit[Truncation.Error]): (Intake[Data] over Credit)^
 
   // A member, and not an extension: the generic `read` of every readable value is in lexical
   // scope wherever `soundness.*` is imported, and would be chosen ahead of an extension here,

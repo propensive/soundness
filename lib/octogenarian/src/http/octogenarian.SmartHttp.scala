@@ -77,7 +77,7 @@ object SmartHttp:
     private def request
       ( target: Text, method: Http.Method, headers: List[Http.Header], body: Stream.Source[Data] )
       ( using tactic: Tactic[Git.Error] )
-    :   Pktline.Reader =
+    :   Pktline.Reader.Streamed^ =
 
       // A connection failure is the remote being unreachable.
       given connection: Tactic[Connect.Error] = tactic.contramap: error =>
@@ -103,27 +103,34 @@ object SmartHttp:
 
     // The advertisement, with the `# service=…` line and its flush, which the HTTP form adds in
     // front, skipped.
-    def advertise(service: Text)(using Tactic[Git.Error]): Pktline.Reader =
+    update def advertise[result](service: Text)(block: Pktline.Reader^ => result)
+      ( using Tactic[Git.Error] )
+    :   result =
+
       val target = t"$base/info/refs?service=$service"
       val empty: Stream.Source[Data] = Stream.Source[Data, {}](Http.emptyBody())
 
       val reader = request(target, Http.Get, headers(service, Nil), empty)
       val input = java.io.PushbackInputStream(reader.underlying, 65540)
-      val probe = Pktline.Reader(input)
+      val probe = Pktline.Reader.Streamed(input)
 
       probe.next() match
         case Pktline.Packet.Line(data) if Objects.text(data).starts(t"# service=") =>
           probe.next()
-          probe
 
         case Pktline.Packet.Line(data) =>
           // Not the service line after all: give the packet back.
           input.unread(Universal.cast[scala.Array[Byte]](Pktline.frame(data)))
-          probe
 
-        case _ => probe
+        case _ =>
+          ()
 
-    def exchange(service: Text, request: Data)(using Tactic[Git.Error]): Pktline.Reader =
+      block(probe)
+
+    update def exchange[result](service: Text, request: Data)(block: Pktline.Reader^ => result)
+      ( using Tactic[Git.Error] )
+    :   result =
+
       val extra =
         List
           ( Http.Header(t"content-type", t"application/x-$service-request"),
@@ -131,9 +138,9 @@ object SmartHttp:
 
       val body: Stream.Source[Data] = Stream.Source[Data, {}](request.stream)
 
-      this.request(t"$base/$service", Http.Post, headers(service, extra), body)
+      block(this.request(t"$base/$service", Http.Post, headers(service, extra), body))
 
-    def close(): Unit = ()
+    update def close(): Unit = ()
 
 // Git.Remote repositories reached over HTTP or HTTPS by git's smart protocol: the capability
 // advertisement from `info/refs` and each command as a `POST` to the service, with protocol

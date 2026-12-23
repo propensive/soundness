@@ -57,13 +57,11 @@ object Loadable:
       case _ =>
         compiletime.error("the result type has no `Loadable` instance")
 
-  // A whole-value source's bytes as a one-chunk stream, crossing to the consuming loader as a
-  // neutral reference (the `accept` convention).
+  // A whole-value source's bytes as a fresh one-chunk stream, for the consuming loader.
   def whole[source](source: source)(using readable: (source is Readable to Data)^)
   :   (Stream[Data] over Credit)^ =
 
-    Universal.cast[(Stream[Data] over Credit)^]
-      ( Universal.cast[AnyRef](Stream(readable.read(source))) )
+    Stream(readable.read(source))
 
   inline def fromText[result <: Documentary](consume stream: (Stream[Text] over Credit)^)
   :   Document[result] =

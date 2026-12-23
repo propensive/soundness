@@ -50,40 +50,29 @@ object Randomizable extends Derivation[[derivation] =>> derivation is Randomizab
   given seed: Seed is Randomizable = long.map(Seed(_))
   given boolean: Boolean is Randomizable = long.map(_ < 0L)
 
-  given list: [element] => (randomizable: => element is Randomizable) => (size: Random.Size)
+  given list: [element] => (randomizable: -> element is Randomizable) => (size: Random.Size)
   =>  List[element] is Randomizable =
 
-    // Laundered pure: the by-name element instance shares this instance's given-resolution
-    // lifetime (the codec-thunk seal pattern; see rep/DECISIONS.md).
-    // [by-name-capture] by-name element instance sealed into given
-    caps.unsafe.unsafeAssumePure:
-      random =>
-        given random0: (Random^{random}) = random
-        List.fill(size.generate(random))(randomizable.randomize(random))
+    random =>
+      given random0: (Random^{random}) = random
+      List.fill(size.generate(random))(randomizable.randomize(random))
 
-  given set: [element: Discernible] => (randomizable: => element is Randomizable)
+  given set: [element: Discernible] => (randomizable: -> element is Randomizable)
   =>  ( size: Random.Size )
   =>  Set[element] is Randomizable =
 
-    // Laundered pure: the by-name element instance shares this instance's given-resolution
-    // lifetime (the codec-thunk seal pattern; see rep/DECISIONS.md).
-    // [by-name-capture] by-name element instance sealed into given
-    caps.unsafe.unsafeAssumePure:
-      random =>
-        given random0: (Random^{random}) = random
-        List.fill(size.generate(random))(randomizable.randomize(random)).to[Set]
+    random =>
+      given random0: (Random^{random}) = random
+      List.fill(size.generate(random))(randomizable.randomize(random)).to[Set]
 
-  given frozenArray: [element] => (randomizable: => element is Randomizable)
+  given frozenArray: [element] => (randomizable: -> element is Randomizable)
   =>  ( tag: ClassTag[element] )
   =>  ( size: Random.Size )
   =>  (Array[element]^{}) is Randomizable =
 
-    // Laundered pure, as for `list` above.
-    // [by-name-capture] by-name element instance sealed into given
-    caps.unsafe.unsafeAssumePure:
-      random =>
-        given random0: (Random^{random}) = random
-        Array.fill(size.generate(random))(randomizable.randomize(random))
+    random =>
+      given random0: (Random^{random}) = random
+      Array.fill(size.generate(random))(randomizable.randomize(random))
 
   given double: Distribution => Double is Randomizable = summon[Distribution].transform(_)
 

@@ -34,14 +34,11 @@ package locomotion
 
 import scala.caps
 
+import anticipation.*
 import rudiments.*
 
 @unexported
 object ProtobufSizes:
-  // Reasserts the capability of a size table that travelled as a neutral carrier, for the
-  // generated printers spliced into user modules; inline for the reason `ProtobufParser.of` is.
-  inline def of(carrier: AnyRef): ProtobufSizes^ = Universal.cast[ProtobufSizes^](carrier)
-
   // One table per thread, reused by every `print` on it, so a print allocates nothing but
   // its output. A print that finds the thread's table in use — a seam's `Encodable` printing
   // a nested message through its own `Printable` — takes a fresh one.
@@ -75,9 +72,9 @@ object ProtobufSizes:
 @unexported
 final class ProtobufSizes() extends caps.ExclusiveCapability, caps.Stateful:
   // The raw JVM arrays appear here only, as the parser's buffer does: growable cursor storage.
-  private var sizes:    scala.Array[Int]    = new scala.Array[Int](32)
-  private var stashes:  scala.Array[AnyRef | Null] = new scala.Array[AnyRef | Null](16)
-  private var scratch:  scala.Array[Byte] = new scala.Array[Byte](256)
+  private var sizes:    scala.Array[Int]^   = new scala.Array[Int](32)
+  private var stashes:  scala.Array[AnyRef | Null]^ = new scala.Array[AnyRef | Null](16)
+  private var scratch:  scala.Array[Byte]^ = new scala.Array[Byte](256)
   private var used:     Int = 0
   private var count:    Int = 0
   private var position: Int = 0
@@ -106,10 +103,8 @@ final class ProtobufSizes() extends caps.ExclusiveCapability, caps.Stateful:
     count += 1
     slot
 
-  // The casts re-assert the exclusivity the field's type forgets, as `Scribe`'s writes do: the
-  // arrays are reached only through this (exclusive) table.
   update def set(slot: Int, size: Int): Unit =
-    Universal.cast[scala.Array[Int]^](sizes)(slot) = size
+    sizes(slot) = size
 
   update def record(size: Int): Unit = set(reserve(), size)
 
@@ -133,17 +128,25 @@ final class ProtobufSizes() extends caps.ExclusiveCapability, caps.Stateful:
       System.arraycopy(scratch, 0, bigger, 0, used)
       scratch = bigger
 
-    val end = Scribe.utf8Into(Universal.cast[scala.Array[Byte]^](scratch), used, string, 0)
+    val end = Scribe.utf8Into(scratch, used, string, 0)
     val length = end - used
     record(used)
     record(length)
     used = end
     length
 
-  // The scratch the stashed strings were encoded into, for `ProtobufPrinter.stashedText`,
-  // which reads the next string's offset and length from the table and copies it out. (A
-  // callback taking the three would box its `Int`s: `Function3` is not specialized.)
-  private[locomotion] def scratchBytes: scala.Array[Byte] = scratch
+  // A stashed string's bytes, copied out of the scratch they were encoded into, for
+  // `ProtobufPrinter.stashedText`, which reads the next string's offset and length from the
+  // table: into the printer's buffer, or as a block of their own. The scratch itself never
+  // leaves the table.
+  private[locomotion] def scratchInto
+    ( offset: Int, target: scala.Array[Byte]^, position: Int, length: Int )
+  :   Unit =
+
+    System.arraycopy(scratch, offset, target, position, length)
+
+  private[locomotion] def scratchData(offset: Int, length: Int): Data =
+    ProtobufPrinter.copied(scratch, offset, length)
 
   update def stash(value: AnyRef): Unit =
     if stashed == stashes.length then
@@ -151,7 +154,7 @@ final class ProtobufSizes() extends caps.ExclusiveCapability, caps.Stateful:
       System.arraycopy(stashes, 0, bigger, 0, stashed)
       stashes = bigger
 
-    Universal.cast[scala.Array[AnyRef | Null]^](stashes)(stashed) = value
+    stashes(stashed) = value
     stashed += 1
 
   update def unstash(): AnyRef =

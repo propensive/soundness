@@ -232,17 +232,17 @@ object internal:
 
       if overflow then Unset else
         val states = ids.size
-        val table = new scala.Array[Int](states*classes)
+        val table = Array.allocate[Int](states*classes)
 
         var state = 0
 
         while state < states do
-          java.lang.System.arraycopy(transitions.read(state), 0, table, state*classes, classes)
+          java.lang.System.arraycopy(transitions.read(state), 0, table.raw, state*classes, classes)
           state += 1
 
         // Direct-indexed class map for the ASCII range, so the common case classifies a symbol
         // with one array load; only symbols ≥ 128 fall back to binary search over `cuts`.
-        val ascii = new scala.Array[Int](128)
+        val ascii = Array.allocate[Int](128)
         var char = 0
 
         while char < 128 do
@@ -256,19 +256,19 @@ object internal:
           ascii(char) = lower
           char += 1
 
-        val asciiTerm = integers(Array.unsafeFrozen(ascii))
-        val tableTerm = integers(Array.unsafeFrozen(table))
+        val asciiTerm = integers(Array.freeze(ascii))
+        val tableTerm = integers(Array.freeze(table))
         val cutsTerm = integers(cuts)
 
         val acceptingTerm =
-          val array = new scala.Array[Boolean](states)
+          val array = Array.allocate[Boolean](states)
           var index = 0
 
           while index < states do
             array(index) = accepting.read(index)
             index += 1
 
-          booleans(Array.unsafeFrozen(array))
+          booleans(Array.freeze(array))
 
         val result: Term of Fsa =
           ' {

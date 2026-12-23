@@ -47,20 +47,16 @@ object ProtobufPrinter:
 
   // A printer of exactly `size` bytes, whose `data()` is that array, uncopied.
   def exact(size: Int): ProtobufPrinter^ =
-    new ProtobufPrinter(new scala.Array[Byte](size), false, null)
+    new ProtobufPrinter(size, false, null)
 
   // A printer of bytes of unknown length, from a buffer of `hint` bytes.
   def growing(hint: Int): ProtobufPrinter^ =
-    new ProtobufPrinter(new scala.Array[Byte](hint.max(16)), true, null)
+    new ProtobufPrinter(hint.max(16), true, null)
 
   // A printer that hands each block of `size` bytes to `deliver` as it fills; `flush()` hands on
   // the last, partial one.
   def blocks(size: Int, consume deliver: Data => Unit): ProtobufPrinter^ =
-    new ProtobufPrinter(new scala.Array[Byte](size.max(16)), false, deliver)
-
-  // Reasserts the capability of a printer that travelled as a neutral carrier, for the
-  // generated printers spliced into user modules; inline for the reason `ProtobufParser.of` is.
-  inline def of(carrier: AnyRef): ProtobufPrinter^ = Universal.cast[ProtobufPrinter^](carrier)
+    new ProtobufPrinter(size.max(16), false, deliver)
 
   // The LEB128 length of `value`, read as an unsigned 64-bit quantity: 1 to 10 bytes.
   def varintSize(value: Long): Int = Scribe.varintLength(value)
@@ -122,16 +118,13 @@ object ProtobufPrinter:
 // capability with update-classified writes.
 @unexported
 final class ProtobufPrinter private
-  ( buffer0: scala.Array[Byte], growable: Boolean, deliver: (Data => Unit) | Null )
+  ( size: Int, growable: Boolean, deliver: (Data => Unit) | Null )
 extends caps.ExclusiveCapability, caps.Stateful:
 
-  // The raw JVM array appears here only, as the size table's scratch does.
-  private var buffer: scala.Array[Byte] = buffer0
+  // The raw JVM array appears here only, as the size table's scratch does: an exclusive
+  // array, which only this (exclusive) printer writes.
+  private var buffer: scala.Array[Byte]^ = new scala.Array[Byte](size)
   private var position: Int = 0
-
-  // The cast re-asserts the exclusivity the field's type forgets, as the size table's writes do:
-  // the buffer is reached only through this (exclusive) printer.
-  private inline def target: scala.Array[Byte]^ = Universal.cast[scala.Array[Byte]^](buffer)
 
   // Room for `count` more bytes: in block mode the filled block is delivered first, and in
   // growable mode the buffer doubles. An exact-size printer is never short of room, since its
@@ -166,7 +159,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   update def byte(value: Int): Unit =
     room(1)
-    target(position) = value.toByte
+    buffer(position) = value.toByte
     position += 1
 
   // The common case — the bytes fit — is one comparison and a copy, kept small so that it
@@ -175,7 +168,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
     val count = data.length
 
     if position + count <= buffer.length then
-      System.arraycopy(Array.unsafeJvm(data), 0, target, position, count)
+      System.arraycopy(Array.unsafeJvm(data), 0, buffer, position, count)
       position += count
     else
       rawOverflowing(data)
@@ -186,7 +179,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
       deliver.nn(data)
     else
       room(data.length)
-      System.arraycopy(Array.unsafeJvm(data), 0, target, position, data.length)
+      System.arraycopy(Array.unsafeJvm(data), 0, buffer, position, data.length)
       position += data.length
 
   // A length-delimited payload: its length prefix, then its bytes.
@@ -202,7 +195,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   private update def longVarint(value: Long): Unit =
     room(10)
-    position = Scribe.varintInto(target, position, value)
+    position = Scribe.varintInto(buffer, position, value)
 
   // The UTF-8 encoding of `string`, encoded straight into the output; its length, which a
   // printer measures first, is `ProtobufPrinter.utf8Length(string)`.
@@ -216,7 +209,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
       deliver.nn(Array.freeze(bytes))
     else
       room(count)
-      position = Scribe.utf8Into(target, position, string, 0)
+      position = Scribe.utf8Into(buffer, position, string, 0)
 
   // A string the measuring pass stashed (`ProtobufSizes.stashText`): its length prefix, then
   // its bytes copied from the table's scratch.
@@ -227,10 +220,10 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
     if oversized(length) then
       flush()
-      deliver.nn(ProtobufPrinter.copied(sizes.scratchBytes, offset, length))
+      deliver.nn(sizes.scratchData(offset, length))
     else
       room(length)
-      System.arraycopy(sizes.scratchBytes, offset, target, position, length)
+      sizes.scratchInto(offset, buffer, position, length)
       position += length
 
   update def fixed32(value: Int): Unit =

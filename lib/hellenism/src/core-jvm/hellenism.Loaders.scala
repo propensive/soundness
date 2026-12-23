@@ -132,7 +132,7 @@ private[hellenism] object Loaders:
 
   // The Java runtime is omitted: a `jrt:/` URL means nothing to a `URLClassLoader`, and the
   // platform loader, at the root of every parent chain, supplies the JDK's classes anyway.
-  def array(classpath: Classpath): scala.Array[jn.URL | Null] =
+  def array(classpath: Classpath): scala.Array[jn.URL | Null]^ =
     val urls: List[jn.URL] = classpath.entries.flatMap:
       case Classpath.Entry.JavaRuntime => Nil
       case other                       => List(other.javaUrl)
@@ -172,33 +172,35 @@ private[hellenism] object Loaders:
   // `URLClassLoader` subclass carries no outer reference to a `Classpath` instance and so
   // does not spuriously capture it under capture checking.
   private[hellenism] def delegatingClassloader
-    ( urls: scala.Array[jn.URL | Null], parent: ClassLoader, delegation: Classloader.Delegation )
+    ( consume urls: scala.Array[jn.URL | Null]^,
+      parent:       ClassLoader,
+      delegation:   Classloader.Delegation )
   :   jn.URLClassLoader =
 
-    // The loader's only capture is the read view of the freshly-built URL array, laundered
-    // here.
-    // [java-boundary] uRL array passed to Java URLClassLoader
-    scala.caps.unsafe.unsafeAssumePure:
-      delegation match
-        case Classloader.Delegation.Deferential => new jn.URLClassLoader(urls, parent)
+    // The loader's only capture would be the freshly-built URL array, which is given up to
+    // this call and frozen.
+    val frozen: scala.Array[jn.URL | Null]^{} = scala.caps.freeze(urls)
 
-        // Child-first delegation must still honour the `ClassLoader` contract: consult
-        // `findLoadedClass` under the per-name loading lock before defining. Without the
-        // check, a second request for an already-loaded class — or two threads racing on the
-        // same name, as concurrent test workers routinely do — reaches `defineClass` twice and
-        // dies with a `LinkageError: attempted duplicate class definition`.
-        case Classloader.Delegation.Preferential =>
-          new jn.URLClassLoader(urls, parent):
-            override def loadClass(name: String | Null, resolve: Boolean): Class[?] | Null =
-              Universal.synchronized(getClassLoadingLock(name).nn):
-                val loaded = findLoadedClass(name)
+    delegation match
+      case Classloader.Delegation.Deferential => new jn.URLClassLoader(frozen, parent)
 
-                if loaded != null then
-                  if resolve then resolveClass(loaded)
-                  loaded
-                else
-                  try findClass(name) catch case error: ClassNotFoundException =>
-                    super.loadClass(name, resolve)
+      // Child-first delegation must still honour the `ClassLoader` contract: consult
+      // `findLoadedClass` under the per-name loading lock before defining. Without the
+      // check, a second request for an already-loaded class — or two threads racing on the
+      // same name, as concurrent test workers routinely do — reaches `defineClass` twice and
+      // dies with a `LinkageError: attempted duplicate class definition`.
+      case Classloader.Delegation.Preferential =>
+        new jn.URLClassLoader(frozen, parent):
+          override def loadClass(name: String | Null, resolve: Boolean): Class[?] | Null =
+            Universal.synchronized(getClassLoadingLock(name).nn):
+              val loaded = findLoadedClass(name)
+
+              if loaded != null then
+                if resolve then resolveClass(loaded)
+                loaded
+              else
+                try findClass(name) catch case error: ClassNotFoundException =>
+                  super.loadClass(name, resolve)
 
   // Defined here for the reason `delegatingClassloader` is. Each prefix ends in a dot. A name
   // under one is never asked of the parent; it is defined under the per-name lock, once, as the

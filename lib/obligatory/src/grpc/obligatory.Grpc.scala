@@ -278,7 +278,7 @@ object Grpc:
               http2:    Tactic[Http2.Error],
               async:    Tactic[Async.Error],
               protobuf: Tactic[Protobuf.Error] )
-    :   Chain[response]^{this, monitor, error, http2, async, protobuf} =
+    :   Chain[response]^{this, monitor, error, http2, async, protobuf, caps.any} =
 
       given Tactic[Truncation.Error] = truncated
 
@@ -296,13 +296,11 @@ object Grpc:
 
           case message: Data @unchecked =>
             // Successive pulls from the same single-owner message iterator.
-            // [by-name-capture] the lazy tail captures the single-owner message iterator
-            scala.caps.unsafe.unsafeAssumeSeparate
-              ( decodeMessage[response](message) #:: recur() )
+            decodeMessage[response](message) #:: recur()
 
-      // [construction-fresh] the message iterator is made here and nothing else holds it; what the
-      // chain retains besides is what the result's type says
-      scala.caps.unsafe.unsafeAssumePure(recur())
+      // The message iterator is made here and nothing else holds it: it is the fresh capability
+      // in the result's type.
+      recur()
 
   // GrpcError → Grpc.Error
   // Raised when a gRPC call completes with a non-`Ok` `grpc-status` trailer, or when

@@ -299,15 +299,12 @@ object stagedInternal:
     def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[value])
     :   Term of value =
 
-      ' {
-          Tel.Parsable.parseField[value]
-            ( Universal.cast[AnyRef]($parsing), Universal.cast[AnyRef]($reader), $indent )
-        }
+      '{${parsing.narrow[value is Tel.Parsing]}.parse($reader, $indent)}
 
     override def absent(tactic: Term of (? <: Tactic[Tel.Error]))(using Quotes, Lucid[value])
     :   Term of value =
 
-      '{Tel.Parsable.absentField[value](Universal.cast[AnyRef]($parsing))(using $tactic)}
+      '{${parsing.narrow[value is Tel.Parsing]}.absent()(using $tactic)}
 
   private def builtinFor(tpe: Type)(using Quotes): Option[Inlinable] =
     if tpe =:= Type[Int] then Some(Inlinable.int)
@@ -1013,14 +1010,14 @@ object stagedInternal:
         // generated body resolves its capabilities where it is spliced.
         // [quote-wall] codec seal inside quoted staged parser
         caps.unsafe.unsafeAssumePure[value is Tel.Parsable]:
-          new Tel.Parsable.Direct[value]:
-            protected def parseEntry(reader0: AnyRef, indent: Int): value =
-              // A capability class cannot be quoted into a pure hole, so
-              // every use casts from the neutral carrier afresh.
-              Universal.cast[Tel.Reader](reader0).finishLine()
-              val indent1 = indent + 1
-              ${productFields[value]('{Universal.cast[Tel.Reader](reader0)}, 'indent1, cache)}
-
-            protected def parseWhole(reader0: AnyRef): value =
-              ${productFields[value]('{Universal.cast[Tel.Reader](reader0)}, '{0}, cache)}
+          $ {
+              stratiform.internal.parsable[value]
+                ( (reader, indent) =>
+                    ' {
+                        $reader.finishLine()
+                        val indent1 = $indent + 1
+                        ${productFields[value](reader, 'indent1, cache)}
+                      },
+                  reader => productFields[value](reader, '{0}, cache) )
+            }
       }

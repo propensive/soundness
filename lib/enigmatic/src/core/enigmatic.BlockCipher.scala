@@ -198,7 +198,7 @@ extends Cipher, Encryption, Symmetric:
     val session = cipher.stream(transformation, key, iv)
     val finalise: Int => Unit = total => padding.verify(total, blockSize, mode.blockAligned)
 
-    Universal.cast[(Stream[Data] over Credit)^](stream.viaDuct(CipherDuct(session, iv, finalise)))
+    stream.viaDuct(CipherDuct(session, iv, finalise))
 
   // Kernel-native streaming decryption. The leading IV block (for modes that
   // use one) is consumed off the stream before the session begins. NOTE: an
@@ -221,8 +221,7 @@ extends Cipher, Encryption, Symmetric:
     val start: Data => Cipher.Session = iv =>
       cipher0.decryptStream(transformation0, key, if usesIv then iv else Unset)
 
-    Universal.cast[(Stream[Data] over Credit)^]
-      ( stream.viaDuct(DecipherDuct(start, ivSize, tactic)) )
+    stream.viaDuct(DecipherDuct(start, ivSize, tactic))
 
   def decrypt(bytes: Data, key: Data): Data =
     val ivSize: Optional[Int] = if mode.usesIv then cipher.blockSize(transformation) else Unset
@@ -315,10 +314,9 @@ extends Duct[Data, Data]:
   private val header: scala.Array[Byte] = new scala.Array[Byte](ivSize)
   private var headerFilled: Int = 0
 
-  // Untracked, cast-erased: the inner duct is reached only through this
-  // stage's own exclusive methods.
+  // Cast-erased: the inner duct is reached only through this stage's own exclusive methods,
+  // and a fresh duct made in an `update` method cannot flow into an exclusively-typed field.
   // [registry-lifetime] cast-erased inner duct handle field
-  @caps.unsafe.untrackedCaptures
   private var inner: CipherDuct | Null = null
 
   private update def begin(): CipherDuct =
@@ -333,7 +331,7 @@ extends Duct[Data, Data]:
 
     inner match
       case duct0: CipherDuct =>
-        // Re-asserts the exclusivity the untracked field forgot, as at every cast rim.
+        // Re-asserts the exclusivity the cast-erased field forgot, as at every cast rim.
         val duct = Universal.cast[CipherDuct^](duct0)
         duct.step(source)(range)(target)(space)
 

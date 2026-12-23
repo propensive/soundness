@@ -198,7 +198,7 @@ object Hpack:
         node = one(node)
         depth += 1
 
-      val table = new scala.Array[Int](nodes*16)
+      val table: Array[Int]^ = Array.allocate[Int](nodes*16)
       var state = 0
 
       while state < nodes do
@@ -225,7 +225,7 @@ object Hpack:
 
         state += 1
 
-      Array.unsafeFrozen(table)
+      Array.freeze(table)
 
     // Decodes the `length` bytes of `source` from `offset` into `target`, which must have room
     // for `length*8/5 + 1` bytes: the shortest code is five bits. The result is the count of
@@ -328,16 +328,16 @@ object Hpack:
     Array.unsafeFrozen(java.util.Arrays.copyOf(indices, count).nn)
 
   private val runs: Array[Int]^{} =
-    val starts = new scala.Array[Int](32)
+    val starts: Array[Int]^ = Array.allocate[Int](32)
     var index = candidates.length - 1
 
-    java.util.Arrays.fill(starts, -1)
+    java.util.Arrays.fill(starts.raw, -1)
 
     while index >= 0 do
       starts(Table.static.readUnchecked(candidates.readUnchecked(index) - 1).name.s.length) = index
       index -= 1
 
-    Array.unsafeFrozen(starts)
+    Array.freeze(starts)
 
   private def lower(char: Char): Int = if char >= 'A' && char <= 'Z' then char + 32 else char
 

@@ -1,0 +1,61 @@
+jiku 2 language
+
+!     entry #Transport   the transport type, `Protobuf`
+!     entry #Reader   the reader type, `ProtobufReader`
+!     entry .apply   a `Parsable` from a function over the reader
+!         `Protobuf.Parsable[Point](reader => …)`: the instance captures the function. Inside,
+!         the reader's `tag`, `enterField`, `varint`, `text` and `leaveField` walk the window;
+!         see `ProtobufReader`.
+!     entry .fromDecodable   a `Parsable` which materializes the window as a message and decodes it
+!         The bridge from the tree world: `reader.message()` copies the remaining window out as
+!         a `Wire(Len, bytes)` and the `Decodable` decodes it. This is what a type with only a
+!         `Decodable in Protobuf` reads through when a generated parser meets it as a whole
+!         value, and the way to make a custom decoder win over a generated parser.
+!     entry .declared   the parser a type generated into its companion with `derives Protobuf.Direct`
+!         Outranks `Parsable2#generated` (`import codecs.direct`), so a type that derives `Direct` uses
+!         the codec it generated once.
+!     entry .parseField   calls a nominal `Parsable` in a field position of a generated parser
+!         `Protobuf.Parsable.parseField[T](parsable, reader)` takes both as neutral `AnyRef`
+!         carriers — generated code is capture-erased — and reasserts them here, the audited
+!         point. Generated code calls it; hand-written code has no reason to.
+!     entry .Direct   the base class of generated parsers, taking the reader as a neutral carrier
+!       detail
+!           `Protobuf.Parsable.Direct[T]` implements `parse(reader: ProtobufReader^)` by
+!           passing the reader as an `AnyRef` to the protected `parseCarrier`, which generated
+!           code implements, reasserting the capability with `ProtobufReader.of` at each use. A
+!           generated override of `parse` itself would narrow the trait's `Reader^` parameter to
+!           a pure type, which capture checking rejects, so the carrier hop is the rim. Not
+!           needed by hand-written instances, which use `Protobuf.Parsable.apply`.
+!       entry #parse   `parseCarrier(reader)`, the reader passed as an `AnyRef`
+!   entry .Parsable2   the lower-priority layer holding `Parsable.generated`
+@ 0 15 0 012069b871c82c641d5f76192070b99c
++     entry #Transport   typ transportu, `Protobuf`
++     entry #Reader   typ czytnika, `ProtobufReader`
++     entry .apply   `Parsable` z funkcji nad czytnikiem
++         `Protobuf.Parsable[Point](reader => …)`: instancja przechwytuje funkcję. Wewnątrz
++         `tag`, `enterField`, `varint`, `text` i `leaveField` czytnika przechodzą okno; zob.
++         `ProtobufReader`.
++     entry .fromDecodable   `Parsable`, który materializuje okno jako komunikat i go dekoduje
++         Pomost ze świata drzew: `reader.message()` kopiuje pozostałą część okna jako
++         `Wire(Len, bytes)`, a `Decodable` ją dekoduje. Przez to czyta typ, który ma tylko
++         `Decodable in Protobuf`, gdy wygenerowany parser napotka go jako całą wartość; w ten
++         sposób też własny dekoder wygrywa z wygenerowanym parserem.
++     entry .declared   parser, który typ wygenerował do swojego obiektu towarzyszącego przez `derives Protobuf.Direct`
++         Ma pierwszeństwo przed `Parsable2#generated` (`import codecs.direct`), więc typ, który
++         derywuje `Direct`, używa kodeka wygenerowanego raz.
++     entry .parseField   wywołuje nominalny `Parsable` na pozycji pola wygenerowanego parsera
++         `Protobuf.Parsable.parseField[T](parsable, reader)` przyjmuje oba jako neutralne nośniki
++         `AnyRef` – wygenerowany kod ma wymazane przechwytywania – i tutaj, w punkcie poddanym
++         audytowi, ponownie je potwierdza. Wywołuje go wygenerowany kod; kod pisany ręcznie nie
++         ma powodu tego robić.
++     entry .Direct   klasa bazowa wygenerowanych parserów, przyjmująca czytnik jako neutralny nośnik
++       detail
++           `Protobuf.Parsable.Direct[T]` implementuje `parse(reader: ProtobufReader^)`,
++           przekazując czytnik jako `AnyRef` do chronionego `parseCarrier`, które implementuje
++           wygenerowany kod, ponownie potwierdzając zdolność przez `ProtobufReader.of` przy każdym
++           użyciu. Wygenerowane nadpisanie samego `parse` zawęziłoby parametr `Reader^` traitu do
++           typu czystego, co sprawdzanie przechwytywania odrzuca, więc przeskok przez nośnik
++           stanowi obrzeże. Niepotrzebne w instancjach pisanych ręcznie, które używają
++           `Protobuf.Parsable.apply`.
++       entry #parse   `parseCarrier(reader)`, z czytnikiem przekazanym jako `AnyRef`
++   entry .Parsable2   warstwa o niższym priorytecie zawierająca `Parsable.generated`

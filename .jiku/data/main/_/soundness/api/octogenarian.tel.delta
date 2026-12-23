@@ -30,3 +30,33 @@ jiku 2 release
 +
 
 @ 0 24 0 14f7d7fadd60915e151a07e1d67835a5
+
+@ 0 3 0 02dba12091fa7a430a64ee5e94cb357a
++         service and lends its packet-line reply to a block. Nothing is kept between exchanges.
++     entry #advertise   lends a block the capability advertisement of a service, as a packet-line reader
++     entry #exchange   posts a request to a service and lends a block its reply, as a packet-line reader
+
+@ 0 2 0 0a9b2345ce3151ca109d1f2f6d0042f1
++         which `#advertise` lends to its block and `#exchange` reads past before lending the
++         reply to the request it wrote. A failure to start `ssh`, or a reply cut short, is
+
+@ 0 2 0 0b8c71f32bb0bd2a01295ff40334fd6d
++     entry #advertise   starts a service and lends a block its advertisement, as a packet-line reader
++     entry #exchange   starts a service, writes a request to it and lends a block its reply, past the advertisement
+
+@ 0 6 0 170fa7846596c44d11d7ef1f354ef3ea
++         The `Channel` the protocol drives. Each exchange has an SSH channel of its own, which
++         is closed when the block it lends the reply to returns; the connection itself stays
++         open until `#close`.
++     entry #advertise   opens a channel for a service and lends a block its advertisement, as a packet-line reader
++     entry #exchange   opens a channel for a service, writes a request and lends a block its reply, past the advertisement
++     entry #close   closes the session and the socket
+
+@ 0 1 0 137560d005a09da015b3c76835724fca
++       and a transport of one's own would too. The readers it lends are the library's own
+
+@ 0 1 0 0f77a89d69ed64eb19c7bfecb0d38c69
++   entry #advertise   lends a block the server's opening advertisement for a service, as a pkt-line reader
+
+@ 0 1 0 1da601d797fa57da030ff8f4587dc482
++   entry #exchange   sends one request to a service and lends a block a reader over the response

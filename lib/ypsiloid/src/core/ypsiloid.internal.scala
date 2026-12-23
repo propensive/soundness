@@ -350,7 +350,7 @@ object internal:
               scala.Seq(${Term.variadic[Iterable[(String, Yaml.Ast)]](pieces).expr}*)
               . foldLeft(scala.collection.immutable.List.empty[(String, Yaml.Ast)])(_ ++ _)
 
-            val arr = new scala.Array[Any](all.length*2)
+            val arr = Array.allocate[Any](all.length*2)
             var k = 0
 
             all.each: pair =>
@@ -358,7 +358,7 @@ object internal:
               arr(k*2 + 1) = Universal.cast[Any](pair(1))
               k += 1
 
-            Yaml.Ast.mapFromAnyArray(Universal.cast[Array[Any]^{}](arr))
+            Yaml.Ast.mapFromAnyArray(Array.freeze(arr))
           }
 
       def serialize(node: Any): Term of Yaml.Ast = node.asMatchable match
@@ -509,7 +509,7 @@ object internal:
                 $combined && {
                   val total = $scrutinee.arrayLength
                   val tailLen = total - ${Term(prefixLen)}
-                  val tail = new scala.Array[Any](tailLen)
+                  val tail = Array.allocate[Any](tailLen)
                   var k = 0
 
                   while k < tailLen do
@@ -517,7 +517,7 @@ object internal:
                     k += 1
 
                   $array(${Term(idx)}) =
-                    Yaml.ast(Yaml.Ast.seqFromAnyArray(Universal.cast[Array[Any]^{}](tail)))
+                    Yaml.ast(Yaml.Ast.seqFromAnyArray(Array.freeze(tail)))
 
                   true
                 }
@@ -666,7 +666,7 @@ object internal:
 
                       j += 1
 
-                    val arr = new scala.Array[Any](keysBuf.length*2)
+                    val arr = Array.allocate[Any](keysBuf.length*2)
                     var m = 0
 
                     while m < keysBuf.length do
@@ -675,7 +675,7 @@ object internal:
                       m += 1
 
                     $array(${Term(idx)}) =
-                      Yaml.ast(Yaml.Ast.mapFromAnyArray(Universal.cast[Array[Any]^{}](arr)))
+                      Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.freeze(arr)))
 
                     true
                   }

@@ -101,9 +101,7 @@ object Traversable extends Traversable2:
     // the parameter itself, which a result may not hide.
     chain =>
       val source: Chain[element]^{retained} = chain
-      // [fresh-in-lambda] `traverse`'s fresh result cannot hide `retained`, which is not
-      // shared, and the instance, of a pure type, cannot retain it in its place
-      scala.caps.unsafe.unsafeAssumePure(Iterator.over(source))
+      Iterator.over(source)
 
   given populatedChain: [element, retained^]
   =>  ((Chain[element]^{retained}) & Populated) is Traversable by element =
@@ -112,8 +110,7 @@ object Traversable extends Traversable2:
     // the parameter itself, which a result may not hide.
     chain =>
       val source: Chain[element]^{retained} = chain
-      // [fresh-in-lambda] as for `chain`, above
-      scala.caps.unsafe.unsafeAssumePure(Iterator.over(source))
+      Iterator.over(source)
 
   // Opaque `Sequence` likewise; subtype-parametric for `Sequence[e] & Populated` receivers.
   given sequence: [element, sequence <: Sequence[element]] => sequence is Traversable by element =

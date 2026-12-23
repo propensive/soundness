@@ -591,7 +591,7 @@ private[proscenium] object SequenceTree:
 
   private val empties: scala.Array[SequenceTree[Nothing]]^{} =
     // [construction-fresh] made here, and never written again
-    caps.unsafe.unsafeAssumePure:
+    caps.freeze:
       val array: scala.Array[SequenceTree[Nothing]]^ = new scala.Array[SequenceTree[Nothing]](10)
       var kind = 0
 

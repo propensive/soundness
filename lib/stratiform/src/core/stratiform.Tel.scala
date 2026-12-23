@@ -83,17 +83,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // Only stratiform's read path (`Tel.parseDirect`) constructs readers, so
     // the parser-pool invariants (one exclusive `Parser` per thread) and the
     // resolution scope of the carried tactic are preserved by construction.
-    // The wrapped capabilities travel as neutral carriers (jacinta's
-    // `Json.Reader` pattern): the fields stay pure, and each accessor reasserts
-    // the type at the rim — the audited point.
-    private[stratiform] def apply(parser: Tel.Parser^, tactic: Tactic[Tel.Error]): Tel.Reader^ =
-      new Tel.Reader(Universal.cast[AnyRef](parser), Universal.cast[AnyRef](tactic))
+    // The reader takes the parser over: it is consumed, so nothing else can read
+    // through it while the reader lives.
+    private[stratiform] def apply(consume parser: Tel.Parser^, tactic: Tactic[Tel.Error])
+    :   Tel.Reader^ =
 
-    // The rim cast as a static helper: inlined forwarders on a capture-erased
-    // reader (macro splices) would otherwise bind the accessor's fresh `^` to
-    // the erased receiver, whose capture set is read-only. Public because the
-    // forwarders inline into staged parsers generated in user modules.
-    def reveal(parser0: AnyRef): Tel.Parser^ = Universal.cast[Tel.Parser^](parser0)
+      new Tel.Reader(parser, tactic)
 
   // The public, restricted rim of the TEL parser, handed to `Tel.Parsable`
   // instances so they can consume compound entries straight off the input
@@ -108,23 +103,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // An exclusive, stateful capability, like the parser it wraps: it is owned
   // by one `Tel.Parsable.parse` call at a time, for the duration of that
   // call, and nothing of it may be retained afterwards.
-  final class Reader private (parser0: AnyRef, tactic0: AnyRef)
+  final class Reader private
+    ( parser: Tel.Parser^, private[stratiform] val errorTactic: Tactic[Tel.Error] )
   extends caps.ExclusiveCapability, caps.Stateful:
-    private inline def parser: Tel.Parser^ = Tel.Reader.reveal(parser0)
-
-    private[stratiform] inline def errorTactic: Tactic[Tel.Error] =
-      Universal.cast[Tactic[Tel.Error]](tactic0)
-
     // The next entry's keyword at exactly `indent`, with the reader left
     // positioned right after it, or `Unset` once the entry region ends (a
     // shallower line, a document separator, or the end of the input).
-    // The quote-free forwarders are `inline` (enabled by the parser rim's
-    // `(using Tactic)` conventions and the toolchain's inline-update receiver
-    // fix); methods that appear inside stratiform's macro quotes stay
-    // non-inline — the spliced reader there is capture-erased, and an inline
-    // update method requires an exclusive receiver.
-    inline update def keyword(indent: Int): Optional[Text] =
-      Tel.Parser.erasedDirectKeyword(parser0, indent)(using errorTactic) match
+    update def keyword(indent: Int): Optional[Text] =
+      parser.directKeyword(indent)(using errorTactic) match
         case null                  => Unset
         case next: Text @unchecked => next
 
@@ -145,8 +131,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // Peeks (without consuming) whether the entry has substance — an inline
     // atom or a child compound — the AST `optionalDecodable`'s emptiness test,
     // for optional wrappers that map a bare keyword to an absent value.
-    inline update def hasSubstance: Boolean =
-      Tel.Parser.erasedDirectEntrySubstance(parser0)(using errorTactic)
+    update def hasSubstance: Boolean = parser.directEntrySubstance()(using errorTactic)
 
     // ── Entry consumers: each takes the whole entry (line remainder,
     // source/literal continuation and child subtree), so the reader is left
@@ -190,11 +175,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // ── The fallback seam: materialize one entry (or the whole remaining
     // document) as a `Tel`, for field types that only have a
     // `Tel.Decodable`. ──
-    inline update def value(indent: Int): Tel =
-      Tel.Parser.erasedDirectValue(parser0, indent)(using errorTactic)
+    update def value(indent: Int): Tel = parser.directValue(indent)(using errorTactic)
 
-    private[stratiform] inline update def document(): Tel =
-      Tel.Parser.erasedDirectDocument(parser0)(using errorTactic)
+    private[stratiform] update def document(): Tel =
+      parser.directDocument()(using errorTactic)
 
     // ── Spans ──
     //
@@ -455,6 +439,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
     type Reader = Tel.Reader
     def shape(): Morphology
 
+    // The instance the derived product parser's engine asks about repeatability and the
+    // element hooks: this one, unless it is a `Field.Adapter`, which wraps another.
+    private[stratiform] def underlying: Tel.Parsing^{this} = this
+
     // True for collection parsers: a repeated field, gathered occurrence by
     // occurrence by the derived product parser — the direct counterpart of
     // `Tel.Decodable.repeatable`.
@@ -491,49 +479,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
     def absent()(using Tactic[Tel.Error]): Self = abort(Tel.Error(Tel.Error.Reason.Absent))
 
   object Parsable:
-    // The base of generated parsers: generated code is capture-erased, so
-    // the bodies receive the reader as a neutral carrier, and the
-    // capability is asserted here at the rim — the audited point — like the
-    // reader's own accessors. (A generated override of `parse` itself would
-    // narrow the trait's `Tel.Reader^` parameter to a pure type, which
-    // capture checking rejects at the instantiation site.)
-    abstract class Direct[value] extends Tel.Parsable:
-      type Self = value
-
-      def shape(): Morphology = Morphology.Any
-
-      protected def parseEntry(reader: AnyRef, indent: Int): value
-      protected def parseWhole(reader: AnyRef): value
-
-      def parse(reader: Tel.Reader^, indent: Int): value =
-        parseEntry(Universal.cast[AnyRef](reader), indent)
-
-      override def parse(reader: Tel.Reader^): value = parseWhole(Universal.cast[AnyRef](reader))
-
-    // The call points for a nominal `Parsing` instance in an entry position
-    // of a *generated* parser (a recursive record's own `Parsable`, a
-    // hand-written one, or the `Tel.Field` fallback chain). Both travel as
-    // neutral carriers — generated code is capture-erased — and the
-    // capability is reasserted here, at the audited point.
-    def parseField[value](parsing: AnyRef, reader: AnyRef, indent: Int): value =
-      Universal.cast[value is Tel.Parsing](parsing)
-      . parse(Universal.cast[Tel.Reader^](reader), indent)
-
-    def absentField[value](parsing: AnyRef)(using Tactic[Tel.Error]): value =
-      Universal.cast[value is Tel.Parsing](parsing).absent()
-
-    def apply[value](shape0: => Morphology)(parser: (reader: Tel.Reader^) => value)
+    // The shape is a pure by-name: it is evaluated on each `shape()` call, and captures
+    // nothing.
+    def apply[value](shape0: -> Morphology)(parser: (reader: Tel.Reader^) => value)
     :   ((value is Tel.Parsable)^{parser}) =
-
-      // Shape-thunk laundering as in `Tel.Encodable.apply`.
-      // [by-name-capture] by-name shape parameter laundered to pure thunk
-      val shape1: () -> Morphology = caps.unsafe.unsafeAssumePure:
-        () => shape0
 
       new Tel.Parsable:
         type Self = value
         def parse(reader: Tel.Reader^, indent: Int): value = parser(reader)
-        def shape(): Morphology = shape1()
+        def shape(): Morphology = shape0
 
     // The universal bridge from the AST world: materialize one entry (or, at
     // the top level, the whole document) as a `Tel` and decode it. Field
@@ -849,22 +803,22 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // field gathers only when its (unwrapped) instance is a repeatable
     // `Gathering`, exactly the derived engine's test.
     def repeats(parsing: Tel.Parsing): Boolean =
-      val actual = unwrap(parsing)
+      val actual = parsing.underlying
       actual.repeatable && actual.isInstanceOf[Gathering]
 
     def parseElement(parsing: Tel.Parsing, reader: Tel.Reader^, indent: Int): Any =
-      (unwrap(parsing): @unchecked) match
+      (parsing.underlying: @unchecked) match
         case gathering: Gathering => gathering.parseElement(reader, indent)
 
     // One element of a repeatable field built from a positionally-assigned
     // atom (§19.2): occurrences may split between inline atoms and later
     // same-keyword children.
     def parseAtomElement(parsing: Tel.Parsing, text: Text)(using Tactic[Tel.Error]): Any =
-      (unwrap(parsing): @unchecked) match
+      (parsing.underlying: @unchecked) match
         case gathering: Gathering => gathering.parseAtomElement(text)
 
     def gathered[value](parsing: Tel.Parsing, elements: List[Any]): value =
-      (unwrap(parsing): @unchecked) match
+      (parsing.underlying: @unchecked) match
         case gathering: Gathering => Universal.cast[value](gathering.gathered(elements))
 
     // ── §19.2 positional assignment support for staged parsers ──
@@ -965,12 +919,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if text == t"true" then true else if text == t"false" then false
       else raise(Tel.Error(Tel.Error.Reason.NotScalar(text, t"Boolean"))) yet false
 
-    // Field instances travel wrapped in the `Field.Adapter`; the engine
-    // looks through it for repeatability and element hooks.
-    private def unwrap(parsing: Tel.Parsing): Tel.Parsing = parsing match
-      case adapter: Tel.Field.Adapter[?] => adapter.source
-      case other                         => other
-
     // The derived product parser's engine. `fields0` is an explicit thunk
     // (nameable in the capture set, unlike a by-name) evaluated lazily, so
     // recursive derivation can defer sibling resolution; it yields, per
@@ -996,7 +944,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         // when it elides a false flag from a run.
         private lazy val profiles: Array[Positional.Profile]^{} =
           fields.remap: (key, parsing, fallback) =>
-            val actual = unwrap(parsing)
+            val actual = parsing.underlying
 
             Positional.Profile
               ( key.tt,
@@ -1035,7 +983,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
           val entries = fields
           val count = entries.length
-          val values = new scala.Array[Any](count)
+          val values: Array[Any]^ = Array.allocate[Any](count)
           val atomFilled = new scala.Array[Boolean](count)
           var index = 0
 
@@ -1060,7 +1008,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
               // non-repeatable branch parses.
               assigned.readUnchecked(slot) match
                 case slotAtoms @ (firstAtom :: _) =>
-                  val parsing = unwrap(entries.readUnchecked(slot)(1))
+                  val parsing = entries.readUnchecked(slot)(1).underlying
 
                   inline def positioned[result](inline block: => result): result =
                     focusing(foci, reader, keys.readUnchecked(slot).tt)(block)
@@ -1101,13 +1049,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
               if found < 0 then reader.skipEntry(indent)
               else
-                val parsing = unwrap(entries.readUnchecked(found)(1))
+                val parsing = entries.readUnchecked(found)(1).underlying
 
                 parsing match
                   case gathering: Gathering if parsing.repeatable =>
                     // Every occurrence of a repeatable field accumulates, in
                     // document order — the AST's gather-all semantics.
-                    val buffer = values(found) match
+                    val buffer = values.readUnchecked(found) match
                       case buffer: scala.collection.mutable.ListBuffer[?] =>
                         Universal.cast[scala.collection.mutable.ListBuffer[Any]](buffer)
 
@@ -1127,7 +1075,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
                     // AST's `field()` semantics — and skips the rest. When the
                     // first fill came from a positional atom, the duplicate is
                     // §20.2 step 5c's E308 (the atom wins).
-                    if !Universal.eq(Universal.cast[AnyRef](values(found)), AbsentSlot) then
+                    val filled = Universal.cast[AnyRef](values.readUnchecked(found))
+
+                    if !Universal.eq(filled, AbsentSlot) then
                       if atomFilled(found)
                       then raise(Tel.Error(Tel.Error.Reason.NonRepeatableTooMany))(using tactic)
 
@@ -1143,10 +1093,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
           var failedSlots = false
 
           while index < count do
-            val parsing = unwrap(entries.readUnchecked(index)(1))
+            val parsing = entries.readUnchecked(index)(1).underlying
 
             if parsing.repeatable then
-              val elements: List[Any] = values(index) match
+              val elements: List[Any] = values.readUnchecked(index) match
                 case buffer: scala.collection.mutable.ListBuffer[?] => buffer.to(List)
                 case _                                              => Nil
 
@@ -1163,7 +1113,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
                       gathering.gathered(elements)
 
                 case _ => ()
-            else if Universal.eq(Universal.cast[AnyRef](values(index)), AbsentSlot) then
+            else if Universal.eq(Universal.cast[AnyRef](values.readUnchecked(index)), AbsentSlot)
+            then
               val fallback = Universal.cast[Optional[Any]](entries.readUnchecked(index)(2))
 
               if fallback.present then values(index) = fallback
@@ -1184,7 +1135,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           // sees a garbage value; on failure the returned value is never used (the caller's
           // tracking scope is tainted by the errors recorded above).
           if failedSlots then Universal.cast[derivation](null)
-          else make(Universal.cast[Array[Any]^{}](values))
+          else make(Array.freeze(values))
 
   // The direct-parsing counterpart of `Tel.Decodable`: consumes compound
   // entries from a `Tel.Reader` instead of walking a materialized `Tel`, so
@@ -1197,16 +1148,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   object Field:
     // Adapts an opted-in nominal instance (or any other `Parsing`) for use
-    // as a field parser. A named class (with the wrapped instance held as a
-    // neutral carrier and reasserted at the rim, preserving the declared
-    // capture) so the derived product parser can look through it when it
-    // needs the underlying instance's repeatability and element hooks.
-    private[stratiform] final class Adapter[value](source0: AnyRef) extends Tel.Field:
+    // as a field parser. A named class, which captures the instance it wraps, so the
+    // derived product parser can look through it when it needs the underlying
+    // instance's repeatability and element hooks.
+    private[stratiform] final class Adapter[value]
+      ( private[stratiform] val source: (value is Tel.Parsing)^ )
+    extends Tel.Field:
       type Self = value
 
-      private[stratiform] def source: value is Tel.Parsing =
-        Universal.cast[value is Tel.Parsing](source0)
-
+      private[stratiform] override def underlying: Tel.Parsing^{this} = source
       def parse(reader: Tel.Reader^, indent: Int): value = source.parse(reader, indent)
       override def parse(reader: Tel.Reader^): value = source.parse(reader)
       def shape(): Morphology = source.shape()
@@ -1220,8 +1170,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     def apply[value](parsing: (value is Tel.Parsing)^)
     :   ((value is Tel.Field)^{parsing}) =
 
-      Universal.cast[(value is Tel.Field)^{parsing}]:
-        Adapter[value](Universal.cast[AnyRef](parsing))
+      new Adapter[value](parsing)
 
   // The operational face of direct parsing: how a field's value is read from
   // a `Tel.Reader`, whether directly or through the AST bridge. This is the
@@ -3471,7 +3420,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       def aggregate(source: Chain[Data]): Tel = parseTracking(concatenate(source))
 
-      override def accept(stream: (Stream[Data] over Credit)^): Tel =
+      override def accept(consume stream: (Stream[Data] over Credit)^): Tel =
         parseTracking(streamed(stream))
 
   // TEL is UTF-8 by definition (§2), and its parser reads bytes: a source of text is encoded as
@@ -3488,7 +3437,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       def aggregate(source: Chain[Text]): result =
         aggregable.aggregate(Chain(utf8(Aggregable.textText.aggregate(source))))
 
-      override def accept(stream: (Stream[Text] over Credit)^): result =
+      override def accept(consume stream: (Stream[Text] over Credit)^): result =
         aggregable.accept(utf8(stream))
 
   private[stratiform] def utf8(text: Text): Data =
@@ -3548,7 +3497,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       def aggregate(source: Chain[Data]): value in Tel =
         Universal.cast[value in Tel](parseDirect(concatenate(source), parsable))
 
-      override def accept(stream: (Stream[Data] over Credit)^): value in Tel =
+      override def accept(consume stream: (Stream[Data] over Credit)^): value in Tel =
         Universal.cast[value in Tel](parseDirect(streamed(stream), parsable))
 
   // Whole-`Data` direct read: when the entire content is already in hand,
@@ -3754,7 +3703,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       def aggregate(source: Chain[Data]): List[Tel] = parseAll(concatenate(source))
 
-      override def accept(stream: (Stream[Data] over Credit)^): List[Tel] =
+      override def accept(consume stream: (Stream[Data] over Credit)^): List[Tel] =
         Tel.Parser.parseDocuments(streamed(stream)).map(Tel(_))
 
   given streamAggregable: (tactic: Tactic[Tel.Error])
@@ -4192,28 +4141,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   private[stratiform] object Parser:
     import scala.language.unsafeNulls
-
-    // The rim cast as a static helper (`Tel.Reader.reveal`'s counterpart): a
-    // fresh exclusive view of a parser reached through an erased reference,
-    // sound by the pool's one-parser-per-thread construction guarantee.
-    def reveal(parser: AnyRef): Parser^ = Universal.cast[Parser^](parser)
-
-    // Checker-opaque rim variants of the four entry points that macro-staged
-    // parsers reach through a capture-erased `Tel.Reader`: hosted on the
-    // companion (not the parser) so no exclusive `Parser.this` is in scope,
-    // each re-asserts the pool's per-thread exclusivity via `reveal`. Public
-    // because staged parsers are generated into user modules.
-    def erasedDirectKeyword(parser: AnyRef, indent: Int)(using Tactic[Tel.Error]): Text | Null =
-      reveal(parser).directKeyword(indent)
-
-    def erasedDirectValue(parser: AnyRef, indent: Int)(using Tactic[Tel.Error]): Tel =
-      reveal(parser).directValue(indent)
-
-    def erasedDirectDocument(parser: AnyRef)(using Tactic[Tel.Error]): Tel =
-      reveal(parser).directDocument()
-
-    def erasedDirectEntrySubstance(parser: AnyRef)(using Tactic[Tel.Error]): Boolean =
-      reveal(parser).directEntrySubstance()
 
     // Per-thread cached parser. The parser's mutable state (scratch buffers,
     // keyword cache, TextBuilder, ArrayBuffer of ancestors, etc.) is
@@ -4678,7 +4605,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // An exclusive view for writes: the untracked field reads as read-only.
     private inline def arenaTarget: scala.Array[Byte]^ =
-      Universal.cast[scala.Array[Byte]^](atomArena)
+      atomArena
 
     private update def appendToArena(b: Byte): Unit =
       ensureArenaSpace(1)
@@ -4741,37 +4668,24 @@ object Tel extends Tel2, TelMutation, TelRevision:
         System.arraycopy(scratchBlocks, 0, grown, 0, blockScratchIx)
         scratchBlocks = grown
 
-    // Exclusive views for writes: the untracked fields read as read-only.
-    private inline def atomsTarget: scala.Array[Tel.Atom]^ =
-      Universal.cast[scala.Array[Tel.Atom]^](scratchAtoms)
-
-    private inline def commentsTarget: scala.Array[Tel.Comment]^ =
-      Universal.cast[scala.Array[Tel.Comment]^](scratchComments)
-
-    private inline def compoundsTarget: scala.Array[Tel.Compound]^ =
-      Universal.cast[scala.Array[Tel.Compound]^](scratchCompounds)
-
-    private inline def blocksTarget: scala.Array[Tel.Block]^ =
-      Universal.cast[scala.Array[Tel.Block]^](scratchBlocks)
-
     private update def pushAtom(atom: Tel.Atom): Unit =
       reserveAtom()
-      atomsTarget(atomScratchIx) = atom
+      scratchAtoms(atomScratchIx) = atom
       atomScratchIx += 1
 
     private update def pushComment(c: Tel.Comment): Unit =
       reserveComment()
-      commentsTarget(commentScratchIx) = c
+      scratchComments(commentScratchIx) = c
       commentScratchIx += 1
 
     private update def pushCompound(c: Tel.Compound): Unit =
       reserveCompound()
-      compoundsTarget(compoundScratchIx) = c
+      scratchCompounds(compoundScratchIx) = c
       compoundScratchIx += 1
 
     private update def pushBlock(b: Tel.Block): Unit =
       reserveBlock()
-      blocksTarget(blockScratchIx) = b
+      scratchBlocks(blockScratchIx) = b
       blockScratchIx += 1
 
     // Extract `count` items ending at the current index, rewind, and return
@@ -4780,34 +4694,34 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private update def takeAtoms(count: Int): Array[Tel.Atom]^{} =
       if count == 0 then Array.empty[Tel.Atom]
       else
-        val result = new scala.Array[Tel.Atom](count)
-        System.arraycopy(scratchAtoms, atomScratchIx - count, result, 0, count)
+        val result: Array[Tel.Atom]^ = Array.allocate[Tel.Atom](count)
+        System.arraycopy(scratchAtoms, atomScratchIx - count, result.raw, 0, count)
         atomScratchIx -= count
-        Universal.cast[Array[Tel.Atom]^{}](result)
+        Array.freeze(result)
 
     private update def takeComments(count: Int): Array[Tel.Comment]^{} =
       if count == 0 then Array.empty[Tel.Comment]
       else
-        val result = new scala.Array[Tel.Comment](count)
-        System.arraycopy(scratchComments, commentScratchIx - count, result, 0, count)
+        val result: Array[Tel.Comment]^ = Array.allocate[Tel.Comment](count)
+        System.arraycopy(scratchComments, commentScratchIx - count, result.raw, 0, count)
         commentScratchIx -= count
-        Universal.cast[Array[Tel.Comment]^{}](result)
+        Array.freeze(result)
 
     private update def takeCompounds(count: Int): Array[Tel.Compound]^{} =
       if count == 0 then Array.empty[Tel.Compound]
       else
-        val result = new scala.Array[Tel.Compound](count)
-        System.arraycopy(scratchCompounds, compoundScratchIx - count, result, 0, count)
+        val result: Array[Tel.Compound]^ = Array.allocate[Tel.Compound](count)
+        System.arraycopy(scratchCompounds, compoundScratchIx - count, result.raw, 0, count)
         compoundScratchIx -= count
-        Universal.cast[Array[Tel.Compound]^{}](result)
+        Array.freeze(result)
 
     private update def takeBlocks(count: Int): Array[Tel.Block]^{} =
       if count == 0 then EmptyBlocks
       else
-        val result = new scala.Array[Tel.Block](count)
-        System.arraycopy(scratchBlocks, blockScratchIx - count, result, 0, count)
+        val result: Array[Tel.Block]^ = Array.allocate[Tel.Block](count)
+        System.arraycopy(scratchBlocks, blockScratchIx - count, result.raw, 0, count)
         blockScratchIx -= count
-        Universal.cast[Array[Tel.Block]^{}](result)
+        Array.freeze(result)
 
     // ── parseCompoundLine result channels ──────────────────────────────────────
     // parseCompoundLine deposits its keyword + remark into these single-slot
@@ -6143,7 +6057,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
               val last = scratchBlocks(blockScratchIx - 1)
               val count = last.trailingBlankLines + blanks
 
-              blocksTarget(blockScratchIx - 1) =
+              scratchBlocks(blockScratchIx - 1) =
                 Tel.Block(last.comments, last.tabulation, last.compounds, count)
             else if expected > 0 then
               pushBlock(Tel.Block(takeComments(0), Unset, takeCompounds(0), blanks))
@@ -6182,7 +6096,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
               if !(last.comments.nil && last.tabulation.absent && last.compounds.nil) then
                 val count = last.trailingBlankLines + consumeTrailingBlanksFor(expected)
 
-                blocksTarget(blockScratchIx - 1) =
+                scratchBlocks(blockScratchIx - 1) =
                   Tel.Block(last.comments, last.tabulation, last.compounds, count)
         else
           parseBlock(expected)  // pushes one block onto scratchBlocks; consumes ≥1 line

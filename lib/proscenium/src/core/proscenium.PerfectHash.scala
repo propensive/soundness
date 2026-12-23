@@ -91,7 +91,7 @@ object PerfectHash extends caps.Pure:
   inline val Effort = 4096
 
   // [construction-fresh] an empty array, which nothing could write to
-  private val untabled: scala.Array[Int]^{} = caps.unsafe.unsafeAssumePure(new scala.Array[Int](0))
+  private val untabled: scala.Array[Int]^{} = caps.freeze(new scala.Array[Int](0))
 
   // The multipliers a search tries, in order: the golden ratio, then an unending sequence of
   // odd constants from a fixed generator.

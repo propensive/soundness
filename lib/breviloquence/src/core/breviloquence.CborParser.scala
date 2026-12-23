@@ -47,13 +47,6 @@ import Cbor.Error.Reason
 
 @unexported
 object CborParser:
-  // Reasserts the capability of a parser that travelled as a neutral carrier (a
-  // `Cbor.Reader`'s `rawParser`), for the generated parsers spliced into user modules.
-  // Inline for the reason `Cbor.Reader.of` is: only the cast expression itself is exclusive
-  // in a module that is capture-checked but not separation-checked. The carrier is only
-  // obtainable through the reader's package-private accessor, so this reveals nothing.
-  inline def of(carrier: AnyRef): CborParser^ = Universal.cast[CborParser^](carrier)
-
   // The break stop code (0xFF) terminates an indefinite-length item.
   private inline val Break = 0xFF
 
@@ -94,9 +87,7 @@ object CborParser:
 
   private[breviloquence] def apply(consume input: (Stream[Data] over Credit)^): CborParser^ =
     val parser = new CborParser
-    // consume-to-consume forwarding is not admitted; the hop re-asserts the transfer
-    val moved: AnyRef = Universal.cast[AnyRef](input)
-    parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](moved))
+    parser.resetStream(input)
     parser
 
   // Parses exactly one data item, rejecting trailing bytes. The trailing
@@ -137,13 +128,8 @@ object CborParser:
 
       def aggregate(source: Chain[Data]): Cbor.Ast = parse(source)
 
-      // The parameter is not `consume`: `Aggregable.accept`'s signature is pinned
-      // non-consuming by overrides in modules outside separation checking, so the stream
-      // crosses to the consuming parser as a neutral reference — each accept call delivers
-      // a stream that is used exactly once, by construction.
-      override def accept(stream: (Stream[Data] over Credit)^): Cbor.Ast =
-        val moved: AnyRef = Universal.cast[AnyRef](stream)
-        parse(Universal.cast[(Stream[Data] over Credit)^](moved))
+      override def accept(consume stream: (Stream[Data] over Credit)^): Cbor.Ast =
+        parse(stream)
 
 // The CBOR data-item parser: one data item at a time off a `Cursor`, so a
 // document arriving in chunks is read as it arrives and the buffer holds only

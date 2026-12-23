@@ -119,7 +119,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
 
   // The zig-zag scan order: `Unzigzag(k)` is the natural (row-major) block index of the k-th
   // coefficient in the bitstream.
-  private val Unzigzag: Array[Int]^{} = Universal.cast[Array[Int]^{}](scala.Array(
+  private val Unzigzag: Array[Int]^{} = Array[Int](
     0, 1, 8, 16, 9, 2, 3, 10,
     17, 24, 32, 25, 18, 11, 4, 5,
     12, 19, 26, 33, 40, 48, 41, 34,
@@ -127,7 +127,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
     35, 42, 49, 56, 57, 50, 43, 36,
     29, 22, 15, 23, 30, 37, 44, 51,
     58, 59, 52, 45, 38, 31, 39, 46,
-    53, 60, 61, 54, 47, 55, 62, 63))
+    53, 60, 61, 54, 47, 55, 62, 63)
 
   private def bad()(using Tactic[Raster.Error]): Nothing =
     abort(Raster.Error(Jpeg(), Reason.Bitstream))
@@ -150,9 +150,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
       if JpegMarker.isSof(marker) then
         if frame.present then abort(Raster.Error(Jpeg(), Reason.UnsupportedVariant))
         val parsed = JpegParser.parseSof(reader, marker)
-        // The freshly-parsed frame has no other alias; laundered so the loop-consumption
-        // check does not reject the assignment.
-        frame = Universal.cast[Optional[JpegFrame]](Universal.cast[AnyRef](parsed))
+        frame = parsed
 
         // Built with an explicit loop: `map` to a fresh nested array trips ClassTag
         // synthesis under capture checking.

@@ -229,7 +229,7 @@ trait Tel2 extends Tel3:
       def aggregate(source: Chain[Data]): value in Tel =
         Universal.cast[value in Tel](Tel.parseTracking(Tel.concatenate(source)).as[value])
 
-      override def accept(stream: (zephyrine.Stream[Data] over zephyrine.Credit)^): value in Tel =
+      override def accept(consume stream: (zephyrine.Stream[Data] over zephyrine.Credit)^): value in Tel =
         Universal.cast[value in Tel](Tel.parseTracking(Tel.streamed(stream)).as[value])
 
   // The same from text, which needs no codepage: see `Tel.textual`.

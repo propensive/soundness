@@ -116,4 +116,4 @@ case class Multihash(code: Int, digest: Data):
 
   def serialize: Data =
     val prefix = Multihash.varint(code.toLong) ++ Multihash.varint(digest.length.toLong)
-    Array.unsafeFrozen((prefix ++ digest.stdlib).toArray)
+    Array.concat[Byte](Array.from(prefix), digest)

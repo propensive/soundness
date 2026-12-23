@@ -627,6 +627,6 @@ package collations:
         size += 1
         index += java.lang.Character.charCount(codepoint)
 
-      val result = Array.scratch[Int](size)
-      java.lang.System.arraycopy(buffer, 0, result, 0, size)
-      Array.unsafeFrozen(result)
+      val result = Array.allocate[Int](size)
+      java.lang.System.arraycopy(buffer, 0, result.raw, 0, size)
+      Array.freeze(result)

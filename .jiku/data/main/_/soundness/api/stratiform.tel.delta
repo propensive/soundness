@@ -2,6 +2,8 @@ jiku 2 release
 
 @ 0 1 0 1ce543c070756ca7033d2356903af397
 
+@ 0 9 0 0d01fee014535c24188060b311e9884d
+
 @ 2 0 0 09eefdc1f12a820d12460689b0165893
 +   entry .Reader   the restricted rim of the TEL parser handed to a `Tel.Parsable` instance
 +     detail
@@ -18,14 +20,11 @@ jiku 2 release
 +         It is an exclusive, stateful capability, like the parser it wraps: owned by one
 +         `parse` call for the duration of that call, and nothing of it may be retained
 +         afterwards. Only the library's read path constructs one. The packed-keyword methods
-+         (`#keywordWord`, `#keywordText`) and `.reveal` are public because staged parsers are
++         (`#keywordWord`, `#keywordText`) are public because staged parsers are
 +         generated into user modules, not because an instance should call them by hand.
 +     refer stratiform.Tel
 +     entry .KeywordEnd   `-1`: the `keywordWord` sentinel for the end of the entry region
 +     entry .KeywordOpaque   `-2`: the `keywordWord` sentinel for a keyword which cannot pack into eight bytes
-+     entry .reveal   the wrapped parser, for the inlined forwarders of generated parsers
-+         Not for use by hand: it exists so that a capture-erased reader spliced into a staged
-+         parser can reassert the parser's type at the rim.
 +     entry #keyword   the next entry's keyword at exactly `indent`, or `Unset` when the region ends
 +         The reader is left positioned right after the keyword. The region ends at a shallower
 +         line, a document separator or the end of the input.
@@ -166,3 +165,5 @@ jiku 2 release
 +
 
 @ 0 93 0 1d97d34f6c338af118754e20d3e6f298
+
+@ 0 9 0 19f2207c3b15bd0f0f93c83166dd87e5

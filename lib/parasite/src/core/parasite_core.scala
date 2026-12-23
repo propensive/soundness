@@ -317,23 +317,21 @@ def concurrently[result: ClassTag](count: Int, parallelism: Int)
   // bodies, which may capture only shared capabilities.)
   val output = java.util.concurrent.atomic.AtomicReferenceArray[result](count)
 
-  // Sealed to pure handles as the `sequence` façade does: the workers are started and joined
-  // inside this one call, so their captures (the job, the scope) never escape.
-  val tasks: List[Task[Unit]] =
+  // The workers are started and joined inside this one call, so their handles, which retain
+  // the job and the scope, never escape.
+  val tasks: List[Task[Unit]^{job, monitor, probate}] =
     List.fill(parallelism.min(count).max(0)):
-      // [construction-fresh] fresh worker task handles sealed pure
-      caps.unsafe.unsafeAssumePure:
-        async:
-          var running = true
+      async:
+        var running = true
 
-          while running do
-            // `ere` yields the counter's prior value: the index this worker has claimed.
-            val i = index.ere(_ + 1)
-            if i >= count then running = false else output.set(i, job(i))
+        while running do
+          // `ere` yields the counter's prior value: the index this worker has claimed.
+          val i = index.ere(_ + 1)
+          if i >= count then running = false else output.set(i, job(i))
 
   // Joined here rather than through `sequence`, which would start one more task for the join;
   // through the stdlib bridge because a `Task` join inside an `each` lambda trips the compiler.
-  tasks.stdlib.foreach: (task: Task[Unit]) => task.join()
+  tasks.stdlib.foreach: (task: Task[Unit]^{job, monitor, probate}) => task.join()
 
   // Every slot has been written by now: a worker which failed would have failed its join above.
   // A slot is read as it is, and not with `nn`, since a result may itself be `null` at runtime,

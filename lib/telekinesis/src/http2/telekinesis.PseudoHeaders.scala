@@ -56,7 +56,7 @@ import Http2.Error.Reason
 object PseudoHeaders:
   // Build the HPACK header list for a request. `scheme`/`authority` come from the
   // connection context, since an `Http.Request` carries them separately.
-  def request(request: Http.Request, scheme: Text, authority: Text): List[Hpack.Entry] =
+  def request(request: Http.Request^, scheme: Text, authority: Text): List[Hpack.Entry] =
     val pseudo =
       List
         ( Hpack.Entry(t":method", request.method.show),

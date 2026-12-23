@@ -114,12 +114,16 @@ object Inlinable:
 
     override def prints: Boolean = delegate0.prints
 
-    override def measure(value: Term of value, sizes: Term of AnyRef)(using Quotes, Lucid[value])
+    override def measure(value: Term of value, sizes: Term of (? <: ProtobufSizes))
+      ( using Quotes, Lucid[value] )
     :   Term of Int =
 
       delegate0.measure(value, sizes)
 
-    override def write(value: Term of value, printer: Term of AnyRef, sizes: Term of AnyRef)
+    override def write
+      ( value:   Term of value,
+        printer: Term of (? <: ProtobufPrinter),
+        sizes:   Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[value] )
     :   Term of Unit =
 
@@ -141,13 +145,16 @@ object Inlinable:
     override def prints: Boolean = true
 
     override def measure
-      ( value: Term of product, sizes: Term of AnyRef )
+      ( value: Term of product, sizes: Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[product] )
     :   Term of Int =
 
       inlining.productMeasure[product](value, sizes)
 
-    override def write(value: Term of product, printer: Term of AnyRef, sizes: Term of AnyRef)
+    override def write
+      ( value:   Term of product,
+        printer: Term of (? <: ProtobufPrinter),
+        sizes:   Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[product] )
     :   Term of Unit =
 
@@ -183,12 +190,16 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Term of sum, sizes: Term of AnyRef)(using Quotes, Lucid[sum])
+    override def measure(value: Term of sum, sizes: Term of (? <: ProtobufSizes))
+      ( using Quotes, Lucid[sum] )
     :   Term of Int =
 
       inlining.sumMeasure[sum](value, sizes)
 
-    override def write(value: Term of sum, printer: Term of AnyRef, sizes: Term of AnyRef)
+    override def write
+      ( value:   Term of sum,
+        printer: Term of (? <: ProtobufPrinter),
+        sizes:   Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[sum] )
     :   Term of Unit =
 
@@ -204,16 +215,20 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Term of Int, sizes: Term of AnyRef)(using Quotes, Lucid[Int])
+    override def measure(value: Term of Int, sizes: Term of (? <: ProtobufSizes))
+      ( using Quotes, Lucid[Int] )
     :   Term of Int =
 
       '{ProtobufPrinter.varintSize($value.toLong)}
 
-    override def write(value: Term of Int, printer: Term of AnyRef, sizes: Term of AnyRef)
+    override def write
+      ( value:   Term of Int,
+        printer: Term of (? <: ProtobufPrinter),
+        sizes:   Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[Int] )
     :   Term of Unit =
 
-      '{ProtobufPrinter.of($printer).varint($value.toLong)}
+      '{$printer.varint($value.toLong)}
 
     def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Int]): Term of Int =
       '{$reader.varint().toInt}
@@ -223,16 +238,20 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Term of Long, sizes: Term of AnyRef)(using Quotes, Lucid[Long])
+    override def measure(value: Term of Long, sizes: Term of (? <: ProtobufSizes))
+      ( using Quotes, Lucid[Long] )
     :   Term of Int =
 
       '{ProtobufPrinter.varintSize($value)}
 
-    override def write(value: Term of Long, printer: Term of AnyRef, sizes: Term of AnyRef)
+    override def write
+      ( value:   Term of Long,
+        printer: Term of (? <: ProtobufPrinter),
+        sizes:   Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[Long] )
     :   Term of Unit =
 
-      '{ProtobufPrinter.of($printer).varint($value)}
+      '{$printer.varint($value)}
 
     def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Long]): Term of Long =
       '{$reader.varint()}
@@ -243,17 +262,20 @@ object Inlinable:
     override def prints: Boolean = true
 
     override def measure
-      ( value: Term of Boolean, sizes: Term of AnyRef )
+      ( value: Term of Boolean, sizes: Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[Boolean] )
     :   Term of Int =
 
       Term(1)
 
-    override def write(value: Term of Boolean, printer: Term of AnyRef, sizes: Term of AnyRef)
+    override def write
+      ( value:   Term of Boolean,
+        printer: Term of (? <: ProtobufPrinter),
+        sizes:   Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[Boolean] )
     :   Term of Unit =
 
-      '{ProtobufPrinter.of($printer).varint(if $value then 1L else 0L)}
+      '{$printer.varint(if $value then 1L else 0L)}
 
     def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Boolean])
     :   Term of Boolean =
@@ -265,16 +287,20 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Term of Double, sizes: Term of AnyRef)(using Quotes, Lucid[Double])
+    override def measure(value: Term of Double, sizes: Term of (? <: ProtobufSizes))
+      ( using Quotes, Lucid[Double] )
     :   Term of Int =
 
       Term(8)
 
-    override def write(value: Term of Double, printer: Term of AnyRef, sizes: Term of AnyRef)
+    override def write
+      ( value:   Term of Double,
+        printer: Term of (? <: ProtobufPrinter),
+        sizes:   Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[Double] )
     :   Term of Unit =
 
-      '{ProtobufPrinter.of($printer).fixed64(java.lang.Double.doubleToLongBits($value))}
+      '{$printer.fixed64(java.lang.Double.doubleToLongBits($value))}
 
     def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Double]): Term of Double =
       '{java.lang.Double.longBitsToDouble($reader.fixed64())}
@@ -284,16 +310,20 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Term of Float, sizes: Term of AnyRef)(using Quotes, Lucid[Float])
+    override def measure(value: Term of Float, sizes: Term of (? <: ProtobufSizes))
+      ( using Quotes, Lucid[Float] )
     :   Term of Int =
 
       Term(4)
 
-    override def write(value: Term of Float, printer: Term of AnyRef, sizes: Term of AnyRef)
+    override def write
+      ( value:   Term of Float,
+        printer: Term of (? <: ProtobufPrinter),
+        sizes:   Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[Float] )
     :   Term of Unit =
 
-      '{ProtobufPrinter.of($printer).fixed32(java.lang.Float.floatToIntBits($value))}
+      '{$printer.fixed32(java.lang.Float.floatToIntBits($value))}
 
     def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Float]): Term of Float =
       '{java.lang.Float.intBitsToFloat($reader.fixed32())}
@@ -303,16 +333,20 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Term of Text, sizes: Term of AnyRef)(using Quotes, Lucid[Text])
+    override def measure(value: Term of Text, sizes: Term of (? <: ProtobufSizes))
+      ( using Quotes, Lucid[Text] )
     :   Term of Int =
 
-      '{ProtobufSizes.of($sizes).stashText($value.s)}
+      '{$sizes.stashText($value.s)}
 
-    override def write(value: Term of Text, printer: Term of AnyRef, sizes: Term of AnyRef)
+    override def write
+      ( value:   Term of Text,
+        printer: Term of (? <: ProtobufPrinter),
+        sizes:   Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[Text] )
     :   Term of Unit =
 
-      '{ProtobufPrinter.of($printer).stashedText(ProtobufSizes.of($sizes))}
+      '{$printer.stashedText($sizes)}
 
     def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Text]): Term of Text =
       '{$reader.text()}
@@ -322,16 +356,20 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def measure(value: Term of Data, sizes: Term of AnyRef)(using Quotes, Lucid[Data])
+    override def measure(value: Term of Data, sizes: Term of (? <: ProtobufSizes))
+      ( using Quotes, Lucid[Data] )
     :   Term of Int =
 
       '{$value.length}
 
-    override def write(value: Term of Data, printer: Term of AnyRef, sizes: Term of AnyRef)
+    override def write
+      ( value:   Term of Data,
+        printer: Term of (? <: ProtobufPrinter),
+        sizes:   Term of (? <: ProtobufSizes) )
       ( using Quotes, Lucid[Data] )
     :   Term of Unit =
 
-      '{ProtobufPrinter.of($printer).raw($value)}
+      '{$printer.raw($value)}
 
     def parse(reader: Term of (? <: ProtobufReader))(using Quotes, Lucid[Data]): Term of Data =
       Universal.cast[Term of Data]('{$reader.data()})
@@ -365,16 +403,22 @@ trait Inlinable extends Typeclass:
   // The printing side, for `Inlinable.printable`: whether the instance generates a printer,
   // and if so the two passes over a value in a field position or window — `measure` records
   // every length-delimited size it meets in the size table and returns the value's encoded
-  // length; `write` writes it, reading the sizes back. The printer and the table travel as
-  // neutral carriers (`ProtobufPrinter.of`, `ProtobufSizes.of` reassert them per use), since
-  // generated code is capture-erased. An instance that does not print — the default, so a
-  // parse-only instance stays honest — puts its field on the `Encodable in Protobuf` seam.
+  // length; `write` writes it, reading the sizes back. The printer and the table are terms
+  // known by a bound, as the reader is: in a quote each is a value whose methods are called.
+  // An instance that does not print — the default, so a parse-only instance stays honest —
+  // puts its field on the `Encodable in Protobuf` seam.
   def prints: Boolean = false
 
-  def measure(value: Term of Self, sizes: Term of AnyRef)(using Quotes, Lucid[Self]): Term of Int =
+  def measure(value: Term of Self, sizes: Term of (? <: ProtobufSizes))
+    ( using Quotes, Lucid[Self] )
+  :   Term of Int =
+
     halt(m"the Inlinable for ${Type[Self].show} generates no printer")
 
-  def write(value: Term of Self, printer: Term of AnyRef, sizes: Term of AnyRef)
+  def write
+    ( value:   Term of Self,
+      printer: Term of (? <: ProtobufPrinter),
+      sizes:   Term of (? <: ProtobufSizes) )
     ( using Quotes, Lucid[Self] )
   :   Term of Unit =
 
