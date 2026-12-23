@@ -261,5 +261,7 @@ jiku 2 release
 
 @ 0 69 0 0b4b3ca230a3baaf0cd178696c9d2a98
 
+@ 0 131 0 05a840a39a3f8f03122b01b59c7deadc
+
 @ 0 1 0 015134cce0e122711d1af927f85797cc
 + gives its standard-library form, which is a copy of a `List`, and the companion's `from` comes back:

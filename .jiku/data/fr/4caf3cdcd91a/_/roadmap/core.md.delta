@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 16 0 1ec703f1893809501101faf5844ed0dc
+
+@ 0 10 0 0975e37e532c66bd190d1221b0ebff07
++ Les structures qui manquent viennent en premier, car chaque nouvelle bibliothèque qui a besoin de
++ l'une d'elles alourdit la dette. La forme mutable de la séquence indexée est le tampon
++ extensible, et elle remplace les tampons standard, qui sont les plus nombreux des usages
++ restants (`core-7`). La map et l'ensemble triés suivent (`core-1`), puis la file, le tas,
++ l'ensemble de bits et la table détenue faiblement (`core-8`). Une table indexée par identité n'en
++ fait pas partie : un `Registry` ou un `Pool` en est une lorsqu'on lui donne `identityEquality`. La
++ file est déjà là : `Queue` est un anneau du genre même de ses éléments, si bien qu'elle a deux
++ extrémités sans rien de plus, bien qu'aucune bibliothèque n'ait encore besoin de la seconde. Une
++ classe exclusive en tient une dans un champ, comme la machine HTTP/2 tient les identifiants de ses
++ flux, non boxés. Les files qui restent sont partagées entre threads et attendent le canal
++ (`core-9`), ou se trouvent dans des classes qui ne sont pas exclusives.

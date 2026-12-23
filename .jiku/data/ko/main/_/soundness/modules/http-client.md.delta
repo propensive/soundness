@@ -27,7 +27,7 @@ jiku 2 language
 @ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
 + 요청은 세 가지 중 한 방식으로 실패하며, 각각은 고유한 타입의 오류입니다.
 
-@ 0 1 0 023aaed691add21f09e4d3251af58a12
+@ 1 1 0 19509ec832c924f30a4e33af402aba4b
 + row  `Truncation.Error`  본문을 읽는 동안 연결이 실패함  실패 전에 읽은 양, `Memory`로
 
 @ 0 2 0 11a99bf5175eddab0df486235785ccbe
@@ -38,4 +38,4 @@ jiku 2 language
 + 안 되는 메서드는 대신 [`raises`][raises]로 오류를 선언하고, 호출자가 그 오류를 어떻게 할지
 + 선택합니다. 선택지는 [오류](errors.md)에서 다룹니다.
 
-@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8
+@ 2 4 0 1e94d930112757f005b1a56d514c38fe

@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
++ Linked list, lazy list, sekuens berindeks, map, set, dan map yang diurutkan menurut penyisipan
++ adalah struktur milik platform sendiri, demikian pula map, set, dan map berurutan mutabel yang
++ menjadi asal pembekuan masing-masing dari tiga yang terakhir. Map yang dibuat dalam satu langkah
++ adalah tabel datar, dengan bentuk tanpa boxing untuk kunci dan nilai primitif, dan map yang
++ kuncinya diketahui sebelumnya dibaca melalui perfect hash. Map atau set mutabel dapat dipakai
++ bersama antar-thread di dalam sebuah sel yang meminjamkannya di bawah kunci. Sekuens berindeks
++ adalah vektor relaxed-radix, yang menyimpan elemen primitif tanpa boxing. Bentuk mutabelnya, yang
++ dipegang secara eksklusif, menulis di tempat pada kedua ujung dan pada posisi mana pun, dan
++ dibekukan menjadi bentuk imutabel, atau dicairkan darinya, dalam waktu konstan. Tidak satu pun
++ koleksi platform ini yang di baliknya berupa koleksi standar.
+
+@ 0 10 0 0975e37e532c66bd190d1221b0ebff07
++ Struktur yang belum ada didahulukan, karena setiap pustaka baru yang membutuhkannya menambah utang.
++ Bentuk mutabel dari sekuens berindeks adalah buffer yang dapat tumbuh, dan ia menggantikan buffer
++ standar, yang merupakan penggunaan terbanyak di antara yang tersisa (`core-7`). Map dan set
++ terurut menyusul (`core-1`), lalu antrean, heap, set bit, dan tabel yang dipegang secara lemah
++ (`core-8`). Tabel yang dikunci berdasarkan identitas tidak termasuk di antaranya: sebuah
++ `Registry` atau `Pool` menjadi tabel semacam itu ketika diberi `identityEquality`. Antrean kini
++ sudah ada: `Queue` adalah cincin dari jenis elemen itu sendiri, sehingga ia memiliki dua ujung
++ tanpa biaya tambahan, meskipun belum ada pustaka yang membutuhkan ujung kedua. Sebuah kelas
++ eksklusif menyimpannya dalam sebuah field, seperti mesin HTTP/2 menyimpan id stream-streamnya,
++ tanpa boxing. Antrean-antrean yang tersisa dipakai bersama antar-thread dan menunggu channel
++ (`core-9`), atau berada dalam kelas yang tidak eksklusif.

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 0173bb5275a1c4a40ab68039428b69c6
++       `decompose` 뒤에 있는 타입클래스이며, `Harness#capture`와 단언 매크로들이 실패의 두
++       쪽을 렌더링하는 데 쓰는 타입클래스입니다. `derived` given은 다음 순서로 해석됩니다. 그
++       타입에 대한 `Decomposable.Base`(`Text`, `Int`, `String`, `Decomposition`), 이름 붙은
++       필드들의 `Product`로의 case 클래스 파생, `Sum`으로의 열거형 파생, `Any` 잎으로서의
++       `Any`, `AnyRef`, `Matchable`, 값의 `Sum`이거나 `∅`로 보이는 `Unset` 잎인 `Optional`이라는
++       이름의 합으로서의 `Optional`, 그리고 나머지 모든 잎은 `Inspectable`을 통해서인데,
++       그 자체의 파생은 언제나 성공합니다. 그래서 `Char`는 `'a'`로 렌더링되고,
++       `Double`은 스코프에 있는 `Decimalizer`에 의해 반올림되지 않으며, 둘 다 없는 타입은
++       `Inspectable`의 표시된 `toString`으로 내려갑니다. 컴패니언의 `.list`, `.series`,
++       `.frozenArray`는 컬렉션을 요소별로 분해합니다. 컴패니언은 `derived`, `primitive`,
++       `any`, `Derivation`을 `Decomposable2`에서, `fallback`을 `Decomposable3`에서
++       상속합니다.

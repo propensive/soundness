@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 1 0 133a7332bf405bb1077e96ff42cc0b47
++ ### Conjunto de dados
+
+@ 0 1 0 0059bab829916ebe1d6db6fb2842a78d
++ Uma `Dataset` é uma sequência nomeada de pontos, cada um uma abscissa pareada com uma ordenada:
+
+% 0 2 0 06c3f3b89a8ff3f307f88e87a39dbc90
+
+% 0 1 0 135008d7dadbff2505da0e0ecbcbfe6a
+
+% 0 1 0 04233d4d77c38f7c1d313850efe179f0
+
+% 0 1 0 1ca2e2cffe5c56a31faeeb46121a588e
+
+% 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
+
+@ 0 8 0 1bf54537a1e658c816c643125199388b
++ Dispor um grafo é a maior parte do custo de desenhá-lo, e cresce rapidamente com o grafo. Um ajuste
++ registra as arestas do grafo para o qual foi disposto, em `edges`, e um grafo com os mesmos nós,
++ cada um do mesmo tamanho, e as mesmas arestas é desenhado a partir do ajuste sem ser disposto de
++ novo. Dois nós são o mesmo segundo o `Discernible` do tipo de nó. Um `Step` acima é discernido
++ também por seu progresso, de modo que um passo que progrediu é outro nó, e seu grafo é disposto de
++ novo para constatar que o ajuste ainda o acomoda. Onde o grafo é grande ou é revisado com
++ frequência, mantenha o progresso fora daquilo que discerne um nó, e faça `Progressive` encontrá-lo
++ em outro lugar: o grafo é então disposto uma única vez, por mais vezes que seja desenhado.

@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
++ Lista wiązana, lista leniwa, sekwencja indeksowana, mapa, zbiór i mapa uporządkowana według
++ wstawiania są własnymi strukturami platformy, podobnie jak mutowalna mapa, zbiór i mapa
++ uporządkowana, z których zamraża się każdą z trzech ostatnich. Mapa tworzona w jednym kroku jest
++ płaską tablicą, z nieopakowanymi postaciami dla kluczy i wartości typów prostych, a mapę, której
++ klucze znane są z góry, czyta się przez doskonały hasz. Mutowalną mapę lub zbiór można
++ współdzielić między wątkami w komórce, która pożycza je pod blokadą. Sekwencja indeksowana jest
++ wektorem typu relaxed-radix, który przechowuje elementy typów prostych bez opakowania. Jej postać
++ mutowalna, trzymana na wyłączność, zapisuje w miejscu na obu końcach i na dowolnej pozycji oraz
++ jest zamrażana do postaci niemutowalnej, albo z niej rozmrażana, w czasie stałym. Żadna z
++ kolekcji platformy nie jest pod spodem kolekcją standardową.
+
+@ 0 10 0 0975e37e532c66bd190d1221b0ebff07
++ Najpierw idą brakujące struktury, bo każda nowa biblioteka, która potrzebuje którejś z nich,
++ powiększa dług. Mutowalna postać sekwencji indeksowanej jest rozszerzalnym buforem i zastępuje
++ bufory standardowe, które stanowią najliczniejsze z pozostałych użyć (`core-7`). Potem
++ przychodzą posortowana mapa i zbiór (`core-1`), a następnie kolejka, kopiec, zbiór bitów oraz
++ tablica trzymana słabo (`core-8`). Tablicy kluczowanej tożsamością wśród nich nie ma: `Registry`
++ lub `Pool` jest nią, gdy dostanie `identityEquality`. Kolejka już jest: `Queue` to pierścień o
++ rodzaju własnym jego elementów, więc ma dwa końce bez dodatkowego kosztu, choć żadna biblioteka
++ nie potrzebuje jeszcze drugiego. Klasa wyłączna trzyma ją w polu, tak jak maszyna HTTP/2 trzyma
++ identyfikatory swoich strumieni, bez opakowania. Pozostałe kolejki są współdzielone między
++ wątkami i czekają na kanał (`core-9`) albo znajdują się w klasach, które nie są wyłączne.

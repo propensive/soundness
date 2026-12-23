@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
++ ## Co jest śledzone
++
++ Pozostała praca to lista pozycji. Każda ma trwały identyfikator, nigdy nieużywany ponownie, oraz
++ horyzont. *Bliski* to praca w toku. *Średni* obejmuje to, co umożliwia praca bliska. *Daleki* zbliża
++ się do stanu końcowego nurtu. Horyzont to kolejność, a nie data.
++
++ Każda pozycja ma kryterium, które można uruchomić lub zaobserwować, zmierzony punkt wyjścia i
++ stan. Są one zapisane w
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), wraz z
++ pozycjami już ukończonymi. Poniższe tabele wymieniają tylko to, co otwarte.
++
++ Totalne fundamenty:
++
++ ```tabular
++ column  Pozycja
++ column  Cel
++ column  Horyzont
++ row  `core-7`  własna sekwencja indeksowana platformy, z postacią mutowalną zamrażaną bez kopiowania  bliski
++ row  `core-1`  własne posortowane kolekcje platformy  bliski
++ row  `core-8`  kolejka, kopiec, zbiory bitów oraz tablice trzymane słabo  bliski → średni
++ row  `core-9`  jedna komórka współdzieli dowolną mutowalną kolekcję między wątkami i nie używa się żadnej współbieżnej kolekcji z bibliotek standardowych  bliski → średni
++ row  `core-10`  żadna kolekcja nie jest wolniejsza od standardowej, którą zastępuje  bliski → średni
++ row  `core-3`  żadna biblioteka nie używa kolekcji Scali ani Javy, z wyjątkiem granicy  bliski → średni
++ row  `core-4`  indeks kolekcji nie może wyjść poza zakres  średni
++ row  `core-5`  nic o kształcie Javy nie pojawia się w śladzie stosu, wartości ani nazwie typu  średni → daleki
++ row  `core-6`  audyt dowodzi, że żadna eksportowana operacja nie jest częściowa  daleki

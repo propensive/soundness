@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
++   baseline  13 berkas memakai koleksi stdlib yang terurut (2026-12-21, ketika kriteria berhenti menghitung TreeMap milik kompiler sendiri, sebuah transformer pohon yang disebut delapan berkas dan tidak dapat digantikan oleh koleksi kita mana pun; 21 bersama berkas-berkas itu pada 2026-12-21, 19 pada 2026-12-15, ketika kriteria menyerahkan TrieMap kepada core-9; dengan TrieMap, 22 pada 2026-12-15, 32 pada 2026-12-06, 31 pada 2026-10-21, 32 pada 2026-09-25, 16 pada 2026-08-01). Dari 13 berkas itu, lima membutuhkan kunci terdekat atau suatu rentang kunci, satu membutuhkan entri tertua, dan sisanya hanya kunci-kuncinya secara berurutan
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
++   baseline  Sequence adalah alias opaque dari scala.collection.immutable.Vector; 153 berkas di luar proscenium memakai ArrayBuffer, ListBuffer, ArrayList, atau VectorBuilder, dan 34 menyebut Vector (2026-12-15)
++   criterion  Sequence adalah vektor relaxed-radix milik proscenium sendiri, dengan bentuk mutabel eksklusif yang dibekukan dalam waktu konstan; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l hanya menghitung berkas batas
+
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
++   baseline  27 berkas memakai queue, deque, priority queue, bit set, LongMap, atau map lemah maupun berkunci identitas dari stdlib atau Java (2026-12-15)
++   criterion  proscenium menyediakan masing-masing; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l hanya menghitung berkas batas
+
+@ 0 2 0 0e07350b9c0fecd11b954dcdfaf8d93f
++   baseline  benchmark proscenium mencakup Map dan Set terhadap milik stdlib; List, Chain, Sequence, Ledger, dan koleksi mutabel tidak memilikinya (2026-12-15)
++   criterion  setiap koleksi proscenium memiliki benchmark untuk setiap operasi yang diandalkan penggunanya, terhadap koleksi stdlib atau Java yang digantikannya, dicatat pada setiap commit, dan tidak ada yang lebih lambat melampaui derau proses benchmark itu

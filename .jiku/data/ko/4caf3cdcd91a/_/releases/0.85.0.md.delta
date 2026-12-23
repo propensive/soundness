@@ -1,0 +1,71 @@
+jiku 2 language
+
+% 0 1 0 1d1f6b54e2b31d2a1d9cc4ca8cb6dc08
+
+@ 0 1 0 1aab4efe6a575ee017e3fa47806c084d
++ 2026년 12월 23일에 릴리스되었으며, 0.84.0 이후 19개의 풀 리퀘스트가 포함되었습니다. 코드를 수정해야 하는 변경 사항은 [마이그레이션 노트](https://github.com/propensive/soundness/blob/main/etc/migration/0.85.0.md)에 나열되어 있습니다.
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 일반
+
+@ 0 5 0 11fcc26ded6345ea16aa27c9a47b9356
++ - 마흔 개 라이브러리에서 작업용 저장소로 쓰이는 버퍼, 해시 테이블, 벡터는 Soundness 자체의 컬렉션입니다. 전에는 Java와 Scala 표준 라이브러리의 컬렉션이었으며, 공개 시그니처에는 변경이 없습니다. ([#2874](https://github.com/propensive/soundness/pull/2874))
++ - Soundness를 컴파일하면 서로 다른 경고가 300개쯤 나옵니다. 전에는 수천 개가 나왔으며, `-Zdistinct-unions`는 더 이상 컴파일러에 전달되지 않습니다. ([#2866](https://github.com/propensive/soundness/pull/2866))
++ - `soundness`는 전에는 각자의 패키지를 통해서만 닿을 수 있던 `Bolt`, `CollationRule`, `CollationTable`, `grouped`, `JavaIdentifier`, `Kalman`, `Ruler`도 내보냅니다. ([#2866](https://github.com/propensive/soundness/pull/2866))
++ - 0.84.0의 문서는 그 안의 결함 두 개를 고친 뒤 컴파일되며, `etc/release-docs.sh`는 `RELEASE_DOCS_REF`에 지정된 더 나중의 커밋에서 문서를 가져오므로, 태그의 체크아웃에서 손으로 실행할 수 있습니다. ([#2862](https://github.com/propensive/soundness/pull/2862))
++ - 빌드는 Proscala 1.8.1로 빌드된 Fuel 0.21.0을 고정하며, 릴리스는 더 이상 그것을 소비하는 각 프로젝트에 풀 리퀘스트를 열지 않습니다. ([#2863](https://github.com/propensive/soundness/pull/2863))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 코어
+
+@ 0 10 0 1548fa502c760df1158b80e4a95a8ffe
++ - [컬렉션](../soundness/modules/collections.md)에서, `Sequence`는 Proscenium 자체의 트리입니다. 전에는 그 밑이 표준 라이브러리의 `Vector`였으며, 이제 프렐류드의 어떤 컬렉션도 표준 라이브러리의 것이 아닙니다. `sequence.stdlib`는 상수 시간의 `IndexedSeq` 뷰이고, `Sequence`와 `Vector` 사이의 캐스트는 예외를 던집니다. ([#2868](https://github.com/propensive/soundness/pull/2868))
++ - `Int`, `Long`, `Double`, `Float`, `Short`, `Char`, `Byte`, `Boolean`의 `Sequence`는 원소를 박싱하지 않은 채로 보관하고, 이는 언제나 발견되는 `Sequence.Shape`가 선택하며, 두 시퀀스를 잇거나 시퀀스의 중간에 삽입하거나 중간에서 제거하는 데 로그 시간이 걸립니다. 전에는 선형 시간이었습니다. ([#2868](https://github.com/propensive/soundness/pull/2868))
++ - `Buffer`는 `Sequence`의 가변 형태이며, 배타적 참조를 통해 제자리에서 쓰입니다. `Sequence.freeze`는 버퍼로 시퀀스를 만들고 `Sequence.thaw`는 시퀀스로 버퍼를 만드는데, 각각 상수 시간이며, `Sequence.build` 블록에서는 `Buffer`가 `Sequence.Builder`를 대체합니다. ([#2868](https://github.com/propensive/soundness/pull/2868), [#2882](https://github.com/propensive/soundness/pull/2882))
++ - `Buffer`는 `copy`와 `array()`로 배열에 복사되고, `extend`로 배열이나 `Sequence`에서 채워지며, `has`, `where`, `seek`로 검색되고, `sort()`와 `order`로 제자리에서 정렬되며, `clear()`로 저장소를 내놓지 않은 채 비워집니다. ([#2872](https://github.com/propensive/soundness/pull/2872))
++ - `Buffer`는 원소 여덟 개짜리 꼬리로 시작하므로, 문자열 여덟 개의 버퍼는 `ArrayBuffer`의 한 배 반쯤 되는 시간에 만들어지고 채워집니다. 전에는 거의 세 배가 걸렸습니다. ([#2878](https://github.com/propensive/soundness/pull/2878))
++ - `Sequence`를 인덱스로 읽는 것은 원소 1,024개에서 `Vector`와 거의 같은 수준입니다. 전에는 최대 3분의 1만큼 더 느렸으며, 뒤에 덧붙이기, 앞에 덧붙이기, 삽입은 할당을 덜 합니다. ([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `+:`와 `:+`는 `Sequence`에 대한 패턴이므로, `case first +: rest`와 `case most :+ last`는 시퀀스를 어느 쪽 끝에서든 분해합니다. ([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `Queue`는 끝이 둘인 가변의 배타적 큐이며, `Int`나 `Long`을 박싱하지 않은 채로 보관하는 하나의 링 배열에 담깁니다. `add`와 `take`는 그것을 선입선출로 다루고, `prepend`와 `pull`은 반대쪽 끝을 다루며, `head`와 `last`는 한쪽 끝을 읽거나 `Unset`을 내놓습니다. ([#2873](https://github.com/propensive/soundness/pull/2873))
++ - `Scroll`은 원시 값뿐 아니라 참조도 담습니다. `pull()`은 마지막 원소를 제거해 반환하고, `copy`는 원소들을 배열에 쓰며, `clear`는 담고 있던 참조를 놓아줍니다. ([#2877](https://github.com/propensive/soundness/pull/2877))
++ - `Scroll`은 배열과 마찬가지로, 스코프에 있는 `SortAlgorithm`과 원소의 `Comparable`에 따라 `sort()`로 제자리에서 정렬됩니다. ([#2881](https://github.com/propensive/soundness/pull/2881))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## CLI와 시스템
+
+@ 0 1 0 1403483fbbf1fc7e1f157c3a52a3c136
++ - [터미널](../soundness/modules/terminal.md)에서, `Teletype`의 끝을 이루는 하이퍼링크는 그 텍스트가 다른 텍스트 안에 놓이거나, 뒤에 덧붙여지거나, 다른 텍스트들과 이어질 때 링크가 끝나는 곳에서 닫힙니다. 전에는 링크가 뒤따르는 모든 것 위로 계속 이어졌습니다. ([#2880](https://github.com/propensive/soundness/pull/2880))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 데이터
+
+@ 0 4 0 124669440db1a6e8186eae5f5ad1cda8
++ - 파서 네 개가 풀링된 버퍼를 `Scroll`에 보관하며, 이로써 DSV 파싱은 3.5%, [TEL](../soundness/modules/tel.md)은 3%, [JSON](../soundness/modules/json.md)은 1.5% 더 빨라집니다. ([#2877](https://github.com/propensive/soundness/pull/2877))
++ - RaTEL의 라이터, 리더, 레이아웃, 전송은 작업용 리스트를 `Scroll`에 보관합니다. 전에는 `java.util.ArrayList`에 보관했으며, 속도는 전과 같습니다. ([#2881](https://github.com/propensive/soundness/pull/2881))
++ - `Sequence`를 위해 이름 붙은 코덱 given들이 다시 그 이름을 가집니다. `Json.fieldSequence`, `Tel.fieldSequence`, `Xml.fieldSequence`, `Optical.ordinalSequence`, 그리고 `Protobuf`의 네 개는 각각 `Series`로 이름 붙어 있었습니다. ([#2882](https://github.com/propensive/soundness/pull/2882))
++ - [이미지](../soundness/modules/images.md)에서, 색이 많은 GIF의 인코딩은 16–25% 더 빠르고, 손실 WebP 인코더는 11% 더 빠르며 할당은 8분의 1만 하고, LZW 디코딩은 6% 더 빠릅니다. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 과학
+
+@ 0 1 0 0fd9d5f4025c6ada118a2403a2710f29
++ - [트리](../soundness/modules/trees.md)에서, `DagDiagram`과 `LaneDagDiagram`은 `lines`, `nodes`, `tiles`, `render`에서 Soundness의 `List`를 받고 반환하며, 노드를 `Discernible`만으로 비교합니다. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 도구
+
+@ 0 5 0 0e33a74e834a9d281e79cead764984b1
++ - Degustation은 Soundness의 모든 모듈을 아톰으로 나눕니다. 전에는 그 TASTy 리더가 그중 스무 개를 거부했으며, 이제 각 모듈에 아톰이 든 LIRA 파일을 줄 수 있습니다. ([#2883](https://github.com/propensive/soundness/pull/2883))
++ - `@targetName`이 이름과 다른 항의 키는 `phalanx.Lane.+[add](java.lang.Object)phalanx.Lane`처럼 대괄호 안에 그 타깃을 담으므로, 똑같이 소거되는 오버로드들이 서로 다른 키를 가집니다. ([#2883](https://github.com/propensive/soundness/pull/2883))
++ - Degustation의 리더는 둘 다 읽을 수 있는 101개 모듈의 모든 아톰에 대해 키 하나하나, 바이트 하나하나까지 컴파일러와 일치합니다. 아톰은 캡처 집합에 대해 아무것도 말하지 않으며, 생성자 프록시나 컨텍스트 바운드의 컴패니언에 대해서는 아톰이 만들어지지 않습니다. ([#2884](https://github.com/propensive/soundness/pull/2884))
++ - 이전 릴리스가 만든 아톰은 이 릴리스의 아톰과 비교할 수 없으므로, 아톰으로 키가 매겨지거나 캐시된 것은 무엇이든 다시 만들어야 합니다. ([#2883](https://github.com/propensive/soundness/pull/2883), [#2884](https://github.com/propensive/soundness/pull/2884))
++ - Degustation은 TASTy 이름 테이블 밖의 이름 참조에 대해 `UnpickleException`을 던집니다. 전에는 `IndexOutOfBoundsException`을 던졌습니다. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 099806cd5fa802f10055c6483b64678d
++ ## 웹
+
+@ 0 4 0 03f4e6e3c9cb0d7f0f3d89cc1a0b352d
++ - [차트](../soundness/modules/charts.md) 타입 `Series`는 `Dataset`으로 이름이 바뀌며, 그 멤버와 그것이 그리는 SVG는 바뀌지 않습니다. ([#2867](https://github.com/propensive/soundness/pull/2867))
++ - `Annulus`는 자신의 핏에서 그려지며, 핏은 배치의 대상이 된 그래프의 간선을 `Annulus.Fit`의 새 필드 `edges`에 기록하므로, 노드와 크기와 간선이 같은 그래프는 다시 배치되지 않습니다. ([#2879](https://github.com/propensive/soundness/pull/2879))
++ - `Http2.Machine#flush`는 `Queue[ByteBuffer]`를 받습니다. 전에는 `java.util.ArrayDeque`를 받았으며, HTTP/2 연결의 스트림 식별자는 박싱되지 않습니다. ([#2873](https://github.com/propensive/soundness/pull/2873))
++ - [HTTP 클라이언트](../soundness/modules/http-client.md) 튜토리얼은 응답 본문을 읽는 도중 연결이 실패할 때 `receive`가 발생시키는 `Truncation.Error`를 설명합니다. ([#2853](https://github.com/propensive/soundness/pull/2853))

@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
++   entry .encodable   scrive un locale come codice della sua lingua, come `t"fr"`
++   entry .inspectable   una resa di debug di un locale, come `Locale(fr)`
++       La forma del costruttore, così non si confonde con il codice nudo che scrive `.encodable`.
++   entry .decodable   legge un locale di un qualunque insieme di lingue da un codice di lingua
++       Decodifica in un `Locale` di lingue qualsiasi, ciascuna scritta come un tipo in `languages`, o
++       come un qualunque tipo che abbia accanto una lingua con lo stesso nome; le lingue si ricavano
++       dal tipo mentre il codice viene compilato. Il testo si legge maiuscolo o minuscolo che sia e
++       ignorando qualsiasi subtag di regione, così `t"FR"`, `t"fr-CA"` e `t"fr_CA"` sono tutti
++       francese. Un codice che non è una delle lingue solleva un `Locale.Error`, quindi la decodifica
++       richiede un `Tactic` per esso.
++   entry .decoder   il decodificatore per una prima lingua e una lista di altre
++       Ciò che `.decodable` costruisce, dalle lingue che trova nel tipo. Un codice che non è nessuna
++       di esse viene sollevato come `Locale.Error`, e poi letto come la prima.
++   entry .Error   il testo nomina una lingua che non è tra quelle supportate
++     detail
++         Sollevato quando un `Locale` viene decodificato da un codice di lingua che non è una delle
++         lingue nel suo tipo. Il suo messaggio nomina il codice e i codici supportati.
++     entry #code   il codice di lingua che è stato letto
++     entry #supported   i codici delle lingue che il locale può essere
++   entry #language   la lingua che questo locale parla

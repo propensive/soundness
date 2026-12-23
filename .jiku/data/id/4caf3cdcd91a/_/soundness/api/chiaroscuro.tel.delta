@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 11 0 0f169359cd5f27e500f7216cc4028f0a
++       Typeclass di balik `decompose`, dan yang digunakan `Harness#capture` dan makro-makro
++       asersi untuk merender kedua sisi sebuah kegagalan. Given `derived`-nya di-resolve secara
++       berurutan: `Decomposable.Base` untuk tipe tersebut (`Text`, `Int`, `String`,
++       `Decomposition`); derivasi case class menjadi `Product` berisi field bernama; derivasi
++       enum menjadi `Sum`; `Any`, `AnyRef`, dan `Matchable` sebagai daun `Any`; `Optional`
++       sebagai `Sum` bernama `Optional` dari nilainya atau daun `Unset` yang ditampilkan sebagai
++       `∅`; dan setiap daun yang tersisa melalui `Inspectable`, yang derivasinya sendiri selalu
++       berhasil, sehingga `Char` dirender `'a'`, `Double` tidak dibulatkan oleh `Decimalizer`
++       dalam cakupan, dan tipe yang tidak memiliki keduanya jatuh ke `toString` bertanda milik
++       `Inspectable`. `.list`, `.series`, dan `.frozenArray` milik objek pendamping
++       mendekomposisi koleksi elemen demi elemen. Objek pendamping mewarisi `derived`,
++       `primitive`, `any`, dan `Derivation` dari `Decomposable2`, serta `fallback` dari

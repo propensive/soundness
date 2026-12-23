@@ -1,0 +1,43 @@
+jiku 2 language
+
+@ 0 4 0 13285c7cab89fd101ca7b8e4f7d3af72
++ L'échec est typé lui aussi. Un statut hors de la plage de succès, une connexion impossible à
++ établir et un corps de réponse qui se termine prématurément sont des erreurs distinctes. Une
++ méthode qui fait des requêtes déclare les erreurs qu'elle peut lever. Une requête a aussi besoin
++ de la [capacité] `Online` dans la portée ; une méthode qui accède au réseau l'indique donc dans
++ sa signature, et une méthode qui ne devrait pas y accéder ne le peut pas.
+
+@ 0 10 0 1e920e1f8cc9485a0c195d534dbcde04
++ column  Partie d'une requête
++ column  Comment elle est vérifiée
++ row  l'URL  un [interpolateur] `url"…"` la valide là où elle est écrite
++ row  un en-tête  un argument nommé, dont la valeur a le type que prend cet en-tête
++ row  le corps de la requête  une valeur typée qui fournit son propre `Content-Type`
++ row  le corps de la réponse  lu avec `receive`, dans le type nommé
++ row  un statut d'échec  une `Http.Error`, déclarée par la méthode qui peut la lever
++ row  une connexion échouée  une `Connect.Error`, déclarée de même
++ row  un corps de réponse tronqué  une `Truncation.Error`, levée si la connexion échoue pendant la lecture du corps
++ row  l'accès au réseau  la capacité `Online`, requise dans la portée
+
+% 0 1 0 1be1c54bef3e2b6119bc54e6caba85a7
+
+% 0 1 0 14a660641f9f99e4112040e1604a4f4e
+
+% 0 1 0 07409f6e2c2b5135059ab23e0e20b71f
+
+@ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
++ Une requête échoue de l'une de trois façons, et chacune est une erreur de son propre type :
+
+@ 0 1 0 023aaed691add21f09e4d3251af58a12
++ row  `Truncation.Error`  la connexion échoue pendant la lecture du corps  la quantité lue avant l'échec, sous forme de `Memory`
+
+@ 0 2 0 11a99bf5175eddab0df486235785ccbe
++ Le backend `java.net.http` signale un corps de réponse tronqué par une `Truncation.Error`.
++ Les backends socket, HTTP/2 et WASI le signalent plutôt par une `Connect.Error`.
++
++ Sous la [stratégie] `throwUnsafely` importée plus haut, n'importe laquelle est levée sous forme
++ d'exception. Une méthode qui ne devrait pas lever d'exception déclare plutôt les erreurs, avec
++ [`raises`][raises], et son appelant choisit quoi en faire ; [Erreurs](errors.md) couvre les
++ choix possibles.
+
+@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8

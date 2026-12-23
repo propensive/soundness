@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
++   baseline  13 файлов используют сортированные коллекции stdlib (2026-12-21, когда критерий перестал считать собственный TreeMap компилятора — преобразователь деревьев, который называют восемь файлов и который не могла бы заменить ни одна наша коллекция; 21 вместе с ними на 2026-12-21, 19 на 2026-12-15, когда критерий передал TrieMap в core-9; вместе с ним 22 на 2026-12-15, 32 на 2026-12-06, 31 на 2026-10-21, 32 на 2026-09-25, 16 на 2026-08-01). Из этих 13 пяти нужен ближайший ключ или диапазон ключей, одному — самая старая запись, а остальным — только их ключи по порядку
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
++   baseline  Sequence — непрозрачный псевдоним scala.collection.immutable.Vector; 153 файла вне proscenium используют ArrayBuffer, ListBuffer, ArrayList или VectorBuilder, и 34 называют Vector (2026-12-15)
++   criterion  Sequence — собственный вектор proscenium с ослабленным основанием (relaxed-radix), с исключительной изменяемой формой, замораживаемой за константное время; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l насчитывает только граничные файлы
+
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
++   baseline  27 файлов используют очередь, двустороннюю очередь, очередь с приоритетом, множество битов, LongMap или словарь со слабыми ключами или ключами по идентичности из stdlib или Java (2026-12-15)
++   criterion  proscenium предоставляет каждую из них; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l насчитывает только граничные файлы
+
+@ 0 2 0 0e07350b9c0fecd11b954dcdfaf8d93f
++   baseline  бенчмарки proscenium покрывают Map и Set в сравнении с аналогами stdlib; у List, Chain, Sequence, Ledger и изменяемых коллекций их нет (2026-12-15)
++   criterion  у каждой коллекции proscenium есть бенчмарк каждой операции, на которую полагаются её пользователи, в сравнении с коллекцией stdlib или Java, которую она заменяет; он записывается с каждым коммитом, и ни одна коллекция не медленнее сверх шума прогона

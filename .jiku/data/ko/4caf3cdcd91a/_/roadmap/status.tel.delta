@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
++   baseline  13개 파일이 정렬된 stdlib 컬렉션을 사용함 (2026-12-21, 기준이 컴파일러 자체의 TreeMap을 더는 세지 않게 되었을 때. 이 TreeMap은 여덟 개 파일이 언급하는 트리 변환기로, 우리의 어떤 컬렉션도 대체할 수 없음; 이를 포함하면 2026-12-21에 21개, 2026-12-15에 19개, 기준이 TrieMap을 core-9로 넘겼을 때; TrieMap을 포함하면 2026-12-15에 22개, 2026-12-06에 32개, 2026-10-21에 31개, 2026-09-25에 32개, 2026-08-01에 16개). 13개 가운데 다섯 개는 가장 가까운 키나 키의 범위가, 하나는 가장 오래된 항목이 필요하고, 나머지는 순서대로 된 키만 필요함
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
++   baseline  Sequence는 scala.collection.immutable.Vector의 불투명 별칭임; proscenium 밖의 153개 파일이 ArrayBuffer, ListBuffer, ArrayList, VectorBuilder를 사용하고, 34개가 Vector를 언급함 (2026-12-15)
++   criterion  Sequence는 proscenium 자체의 완화된 기수(relaxed-radix) 벡터이며, 상수 시간에 동결되는 배타적 가변 형태를 가짐; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l이 경계 파일만 셈
+
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
++   baseline  27개 파일이 stdlib나 Java의 큐, 양방향 큐, 우선순위 큐, 비트 집합, LongMap, 또는 약한 맵이나 정체성을 키로 하는 맵을 사용함 (2026-12-15)
++   criterion  proscenium이 각각을 제공함; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l이 경계 파일만 셈
+
+@ 0 2 0 0e07350b9c0fecd11b954dcdfaf8d93f
++   baseline  proscenium의 벤치마크는 Map과 Set을 stdlib의 것과 비교함; List, Chain, Sequence, Ledger와 가변 컬렉션에는 벤치마크가 없음 (2026-12-15)
++   criterion  모든 proscenium 컬렉션에는 사용자가 의존하는 각 연산에 대해 그것이 대체하는 stdlib나 Java 컬렉션과 비교하는 벤치마크가 있고, 커밋마다 기록되며, 어느 것도 실행의 잡음을 넘어서 더 느리지 않음

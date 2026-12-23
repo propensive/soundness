@@ -29,7 +29,7 @@ jiku 2 language
 + Żądanie kończy się niepowodzeniem na jeden z trzech sposobów, a każdy jest błędem własnego
 + typu:
 
-@ 0 1 0 023aaed691add21f09e4d3251af58a12
+@ 1 1 0 19509ec832c924f30a4e33af402aba4b
 + row  `Truncation.Error`  połączenie zawodzi podczas odczytu treści  ilość odczytaną przed awarią, jako `Memory`
 
 @ 3 0 0 0df6034c15c3184311792f1e5bc68eab
@@ -43,4 +43,4 @@ jiku 2 language
 + [`raises`][raises], a jej wywołujący wybiera, co z nimi zrobić; możliwości opisują
 + [Błędy](errors.md).
 
-@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8
+@ 2 4 0 1e94d930112757f005b1a56d514c38fe

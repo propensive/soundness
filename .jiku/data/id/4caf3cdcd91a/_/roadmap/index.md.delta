@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 26 0 04a930ce3c3fc45e1fa250a1e2bca886
++ ## Apa yang dilacak
++
++ Pekerjaan yang tersisa adalah daftar butir. Masing-masing memiliki identifier permanen, yang tidak
++ pernah dipakai ulang, dan sebuah horizon. *Dekat* adalah pekerjaan yang sedang ditangani.
++ *Menengah* adalah apa yang dimungkinkan oleh pekerjaan dekat. *Jauh* mendekati keadaan akhir tema
++ itu. Horizon adalah urutan, bukan tanggal.
++
++ Setiap butir memiliki kriteria yang dapat dijalankan atau diamati, titik awal yang terukur, dan
++ status. Semua ini dicatat dalam
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), bersama
++ butir-butir yang sudah selesai. Tabel-tabel di bawah hanya mencantumkan yang masih terbuka.
++
++ Fondasi total:
++
++ ```tabular
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `core-7`  sekuens berindeks milik platform sendiri, dengan bentuk mutabel yang dibekukan tanpa salinan  dekat
++ row  `core-1`  koleksi terurut milik platform sendiri  dekat
++ row  `core-8`  antrean, heap, set bit, dan tabel yang dipegang secara lemah  dekat hingga menengah
++ row  `core-9`  satu sel membagikan koleksi mutabel apa pun antar-thread, dan tidak ada koleksi konkuren pustaka standar yang dipakai  dekat hingga menengah
++ row  `core-10`  tidak ada koleksi yang lebih lambat daripada koleksi standar yang digantikannya  dekat hingga menengah
++ row  `core-3`  tidak ada pustaka yang memakai koleksi Scala atau Java, kecuali di sebuah batas  dekat hingga menengah
++ row  `core-4`  indeks ke dalam sebuah koleksi tidak mungkin berada di luar rentang  menengah
++ row  `core-5`  tidak ada yang berbentuk Java yang muncul dalam trace, nilai, atau nama tipe  menengah hingga jauh
++ row  `core-6`  audit membuktikan bahwa tidak ada operasi yang diekspor yang bersifat parsial  jauh

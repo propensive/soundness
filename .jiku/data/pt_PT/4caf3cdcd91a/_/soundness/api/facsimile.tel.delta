@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 13c25266d878e4541f7c6d4c08f86e05
++   entry .Annotation   uma anotação de página: um link, uma nota, um widget de formulário ou qualquer outro subtipo com o seu dicionário
++     detail
++         Um enum do que o array `/Annots` de uma página contém (ISO 32000-2 §12.5), lido por
++         `Pdf.Page#annotations`. Três subtipos são tipados, e os outros vinte e poucos são mantidos como
++         `Other`; cada caso carrega seu retângulo em pontos e seu dicionário bruto como válvula de
++         escape.
+
+% 0 9 0 025e08b7e917144906a4e9c27accff82

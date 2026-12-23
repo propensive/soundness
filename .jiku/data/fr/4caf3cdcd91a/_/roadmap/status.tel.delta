@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
++   baseline  13 fichiers utilisent des collections triées de la bibliothèque standard (2026-12-21, lorsque le critère a cessé de compter le TreeMap propre au compilateur, un transformateur d'arbres que huit fichiers nomment et qu'aucune de nos collections ne pourrait remplacer ; 21 avec ceux-ci le 2026-12-21, 19 le 2026-12-15, lorsque le critère a cédé TrieMap à core-9 ; avec lui, 22 le 2026-12-15, 32 le 2026-12-06, 31 le 2026-10-21, 32 le 2026-09-25, 16 le 2026-08-01). Sur les 13, cinq ont besoin de la clé la plus proche ou d'un intervalle de clés, un de l'entrée la plus ancienne, et les autres seulement de leurs clés dans l'ordre
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
++   baseline  Sequence est un alias opaque de scala.collection.immutable.Vector ; 153 fichiers hors de proscenium utilisent ArrayBuffer, ListBuffer, ArrayList ou VectorBuilder, et 34 nomment Vector (2026-12-15)
++   criterion  Sequence est un vecteur à base relâchée (relaxed-radix) propre à proscenium, doté d'une forme mutable exclusive gelée en temps constant ; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l ne compte que des fichiers frontières
+
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
++   baseline  27 fichiers utilisent une file, une file à double extrémité, une file de priorité, un ensemble de bits, une LongMap, ou une map faible ou indexée par identité, de la bibliothèque standard ou de Java (2026-12-15)
++   criterion  proscenium fournit chacune ; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l ne compte que des fichiers frontières
+
+@ 0 2 0 0e07350b9c0fecd11b954dcdfaf8d93f
++   baseline  les benchmarks de proscenium couvrent Map et Set face à ceux de la bibliothèque standard ; List, Chain, Sequence, Ledger et les collections mutables n'en ont aucun (2026-12-15)
++   criterion  chaque collection de proscenium a un benchmark de chaque opération dont dépendent ses utilisateurs, face à la collection de la bibliothèque standard ou de Java qu'elle remplace, consigné à chaque commit, et aucune n'est plus lente au-delà du bruit de l'exécution

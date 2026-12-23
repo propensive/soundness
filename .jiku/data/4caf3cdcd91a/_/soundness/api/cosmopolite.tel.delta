@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 2 0 0f4eb74881ab5d4005ce384203de42d4
++     detail
++         Raised when a `Locale` is decoded from a language code which is not one of the
++         languages in its type. Its message names the code and the codes which are supported.

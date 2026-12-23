@@ -16,7 +16,7 @@ jiku 2 language
 
 % 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
 
-@ 0 8 0 1bf54537a1e658c816c643125199388b
+@ 2 8 0 1002d7bf4f7918611edbe0a990175749
 + Dispor um grafo é a maior parte do custo de desenhá-lo, e cresce rapidamente com o grafo. Um ajuste
 + registra as arestas do grafo para o qual foi disposto, em `edges`, e um grafo com os mesmos nós,
 + cada um do mesmo tamanho, e as mesmas arestas é desenhado a partir do ajuste sem ser disposto de

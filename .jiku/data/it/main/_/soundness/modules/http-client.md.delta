@@ -28,7 +28,7 @@ jiku 2 language
 @ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
 + Una richiesta fallisce in uno di tre modi, e ognuno è un errore di un tipo proprio:
 
-@ 0 1 0 023aaed691add21f09e4d3251af58a12
+@ 1 1 0 19509ec832c924f30a4e33af402aba4b
 + row  `Truncation.Error`  la connessione fallisce mentre il corpo viene letto  la quantità letta prima del fallimento, come `Memory`
 
 @ 0 2 0 11a99bf5175eddab0df486235785ccbe
@@ -39,4 +39,4 @@ jiku 2 language
 + metodo che non deve lanciare dichiara invece gli errori, con [`raises`][raises], e il suo chiamante
 + sceglie cosa farne; [Errori](errors.md) tratta le scelte.
 
-@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8
+@ 2 4 0 1e94d930112757f005b1a56d514c38fe

@@ -26,7 +26,7 @@ jiku 2 language
 @ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
 + Bir istek üç yoldan biriyle başarısız olur ve her biri kendi türünde bir hatadır:
 
-@ 0 1 0 023aaed691add21f09e4d3251af58a12
+@ 1 1 0 19509ec832c924f30a4e33af402aba4b
 + row  `Truncation.Error`  gövde okunurken bağlantı başarısız olur  başarısızlıktan önce okunan miktar, bir `Memory` olarak
 
 @ 0 2 0 11a99bf5175eddab0df486235785ccbe
@@ -37,4 +37,4 @@ jiku 2 language
 + Fırlatmaması gereken bir metot bunun yerine hataları [`raises`][raises] ile bildirir ve çağıranı onlar hakkında
 + ne yapacağını seçer; seçenekler [Hatalar](errors.md) bölümünde ele alınır.
 
-@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8
+@ 2 4 0 1e94d930112757f005b1a56d514c38fe

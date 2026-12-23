@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
++   entry .apply   оборачивает значение-носитель как `Js`
++   entry .as   обёрнутое значение с типом его носителя: `js.as[String]`
++       Расширение для `Js`; непроверяемое приведение, поэтому нужен носитель, который называет кодек.
++   entry .s8Encodable   `S8` пересекает границу как `Byte`
++   entry .s8Decodable   `S8`, считанный из `Byte`
++   entry .s16Encodable   `S16` пересекает границу как `Short`
++   entry .s16Decodable   `S16`, считанный из `Short`
++   entry .s32Encodable   `S32` пересекает границу как `Int`
++   entry .s32Decodable   `S32`, считанный из `Int`
++   entry .u8Encodable   `U8` пересекает границу как `Byte`, по своим битам
++   entry .u8Decodable   `U8`, считанный из битов `Byte`
++   entry .u16Encodable   `U16` пересекает границу как `Short`, по своим битам
++   entry .u16Decodable   `U16`, считанный из битов `Short`
++   entry .u32Encodable   `U32` пересекает границу как `Int`, по своим битам
++   entry .u32Decodable   `U32`, считанный из битов `Int`
++   entry .intEncodable   `Int` пересекает границу как есть
++   entry .intDecodable   `Int`, считанный как есть
++   entry .doubleEncodable   `Double` пересекает границу как есть
++   entry .doubleDecodable   `Double`, считанный как есть
++   entry .boolEncodable   `Boolean` пересекает границу как есть
++   entry .boolDecodable   `Boolean`, считанный как есть
++   entry .textEncodable   `Text` пересекает границу как `String`
++   entry .textDecodable   `Text`, считанный из `String`
++   entry .unitDecodable   `Unit`, считанный из чего угодно: результат вызова, выполненного ради его эффекта
++   entry .foreignEncodable   `Foreign` пересекает границу как значение JavaScript, которое он хранит
++   entry .foreignDecodable   `Foreign`, считанный как само значение JavaScript
++   entry .optionalEncodable   `Optional` пересекает границу как своё значение или как `null`, если он `Unset`
++   entry .optionalDecodable   `Optional`, считанный из значения, которое может быть `null` или `undefined`
++   entry .listDecodable   `List`, считанный из массива JavaScript, элемент за элементом
++       Для любого типа элемента, который сам является `Decodable in Js`, так что внешний массив
++       может быть аргументом типа `call`: `window.navigator.languages.call[List[Text]]()`.
++   entry .seriesDecodable   `Sequence`, считанный из массива JavaScript, элемент за элементом
++   entry .urlEncodable   адрес пересекает границу как свой текст
++   entry .urlDecodable   адрес, считанный из текста значения JavaScript, такого как `URL`
++   entry #value   обёрнутое значение-носитель, без типа

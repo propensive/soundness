@@ -20,8 +20,7 @@ jiku 2 release
 @ 1 0 0 1412314d9e1ce2660580c4a736c30920
 +       variant 1 unknown-reference
 
-@ 0 1 0 109074a2378886a41cd19d3594913d64
-+       source lib/hypotenuse/src/core/hypotenuse.decimalInternal.scala
+% 0 1 0 1b7564803c6cb31b04e92cd33242afbe
 
 @ 1 0 0 08c084dc045ba8f0118adb355f3fa0c5
 +       variant 1 division-by-zero

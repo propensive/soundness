@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1c57a995fe538b9c02dc5199a5bb70a8
++       val tide = Dataset(t"Dover")((0.0, 1.2), (6.0, 6.3), (12.0, 1.1))
+
+@ 0 1 0 1af23f4e6aedf9b107624a6b934e3fcd
++       val tide = Dataset(t"Dover")((0.0, 1.2*Metre), (6.0, 6.3*Metre), (12.0, 1.1*Metre))

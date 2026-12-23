@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 4 0 13285c7cab89fd101ca7b8e4f7d3af72
++ Niepowodzenie też jest typowane. Status spoza zakresu powodzenia, połączenie, którego nie da
++ się nawiązać, i treść odpowiedzi, która kończy się przedwcześnie, to odrębne błędy. Metoda
++ wykonująca żądania deklaruje błędy, które może zgłosić. Żądanie wymaga
++ też w zasięgu [zdolności][zdolność] `Online`, więc metoda, która sięga do sieci, mówi o tym w
++ swojej sygnaturze, a ta, która nie powinna, nie może tego zrobić.
+
+@ 0 10 0 1e920e1f8cc9485a0c195d534dbcde04
++ column  Część żądania
++ column  Jak jest sprawdzana
++ row  URL  [interpolator] `url"…"` sprawdza go tam, gdzie jest zapisany
++ row  nagłówek  nazwany argument, którego wartość ma typ przyjmowany przez ten nagłówek
++ row  treść żądania  typowana wartość, która dostarcza własny `Content-Type`
++ row  treść odpowiedzi  odczytywana przez `receive` jako wskazany typ
++ row  status niepowodzenia  `Http.Error`, deklarowany przez metodę, która może go zgłosić
++ row  nieudane połączenie  `Connect.Error`, deklarowany podobnie
++ row  urwana treść odpowiedzi  `Truncation.Error`, zgłaszany, jeśli połączenie zawiedzie podczas odczytu treści
++ row  dostęp do sieci  zdolność `Online`, wymagana w zasięgu
+
+% 0 1 0 1be1c54bef3e2b6119bc54e6caba85a7
+
+% 0 1 0 14a660641f9f99e4112040e1604a4f4e
+
+% 0 1 0 07409f6e2c2b5135059ab23e0e20b71f
+
+@ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
++ Żądanie kończy się niepowodzeniem na jeden z trzech sposobów, a każdy jest błędem własnego
++ typu:
+
+@ 0 1 0 023aaed691add21f09e4d3251af58a12
++ row  `Truncation.Error`  połączenie zawodzi podczas odczytu treści  ilość odczytaną przed awarią, jako `Memory`
+
+@ 3 0 0 0df6034c15c3184311792f1e5bc68eab
++ Backend `java.net.http` zgłasza urwaną treść odpowiedzi jako `Truncation.Error`.
++ Backendy gniazdowy, HTTP/2 i WASI zgłaszają ją zamiast tego jako `Connect.Error`.
++
+
+@ 0 2 0 11a99bf5175eddab0df486235785ccbe
++ Przy zaimportowanej powyżej [strategii][strategia] `throwUnsafely` każdy z nich jest
++ rzucany jako wyjątek. Metoda, która nie powinna rzucać, deklaruje zamiast tego błędy przez
++ [`raises`][raises], a jej wywołujący wybiera, co z nimi zrobić; możliwości opisują
++ [Błędy](errors.md).
+
+@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8

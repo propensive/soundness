@@ -1,0 +1,175 @@
+jiku 2 language
+
+@ 0 16 0 18029df77cea84441b826084ef6f2057
++     - La forma está en los tipos. Una `Dataset[x, y]` es una sucesión de puntos con nombre; el
++       tipo de su abscisa decide el eje: un `Text`, un enum o una `Chart.Category` es
++       `Categorical`; un número, una `Duration`, un `Instant` o cualquier `Quantity` es
++       `Continuous`. `Samples[y]` son mediciones en bruto, `Chart.Estimate` un valor con su
++       intervalo, `Noted` un valor con una nota, y un `Dag` de nodos `Weighted` y `Progressive`
++       es un grafo de dependencias.
++     - Una clase es un valor —`Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()` o `Annulus()`— y `data.chart(kind)` solo compila donde una
++       instancia de `Plottable` dice que la clase puede dibujar la forma de los datos: un gráfico
++       de sectores de tres series o una línea que pasa por rótulos de categorías es un error de
++       compilación.
++     - El ajuste —el rango, la transformación y las graduaciones de cada eje— lo elige una
++       `Calibration` indexada por el tipo de valor del eje, y se sustituye con un given en el
++       ámbito, una importación de `calibrations` o un argumento de la clase. El resultado es una
++       `Scale` o unas `Bands`: datos simples, que es lo que permite a un gráfico saber si los
++       datos nuevos aún caben en sus ejes.
++     - El estilo es un valor `Chart.Style` —`Chart.Standard` por defecto— con un método para
++       cada componente que se dibuja, una `ChartPalette` de colores nombrados por su papel, y una
++       `FontMetric` que mide el texto para la disposición.
+
+% 0 2 0 09252c876ddce330045a7516883e7838
+
+% 0 1 0 16fba37a04c698c01559e090089a43ec
+
+% 0 2 0 11430c7257e402501970b46b25bbc337
+
+% 0 1 0 050639b15d7f83cf1f9e00dfafe59cb2
+
+% 7 2 0 072019965b56a82a144320deeb405a51
+
+% 2 1 0 09c96c37bd5b7d6a0df5a77e1fb790fa
+
+% 2 1 0 1f2509b2805ea9ae17734b0ae7cb0b04
+
+% 2 1 0 0e7a62faa1a688f91d5e9f884b9626e9
+
+% 0 1 0 1b721669193d352d03a6515f230f3bdc
+
+% 0 1 0 0cd9bfaef8d1e5f4013fe774430bca07
+
+@ 0 22 0 1cdb8ed2fc2befa60dd0df991f435542
++         Lo devuelve `Chart#revise`. `Redraw(svg)` lleva el dibujo nuevo entero, porque los ejes
++         se movieron para ajustarse a los datos nuevos; `Replace(id, figure)` nombra una parte
++         —`series-0`, `legend`, `rank-1`— cuya representación difiere, con la figura que la
++         sustituye. A una página que contenga el SVG le basta con sustituir un elemento por su
++         identificador, o el elemento entero, así que un gráfico puede mantenerse al día sobre un
++         WebSocket enviando cada revisión. Unos datos sin cambios producen una lista vacía.
++   entry #data   los datos a partir de los cuales se hizo el gráfico
++   entry #form   la clase de gráfico: el valor `Bars()`, `Lines()`, …, con cualquier calibración explícita
++   entry #fit   el ajuste de los datos a la clase: el tipo de ajuste propio de la clase, con sus ejes visibles
++       `chart.fit.ordinate.transform` en un gráfico de líneas, `chart.fit.bands.categories` en
++       uno de barras, `chart.fit.edges` en un histograma, `chart.fit.total` en uno de sectores.
++   entry #plottable   la instancia de `Plottable` que empareja los datos con la clase
++   entry #drawing   representa el gráfico como un `Chart.Drawing`: sus partes bajo sus identificadores
++       Necesita el estilo de la clase, una `ChartPalette`, una `FontMetric` y un `Arranger`, como
++       `.encodable`. El dibujo se calcula de nuevo en cada llamada.
++   entry #revise   el gráfico siguiente para datos nuevos, con la lista de lo que cambió en la página
++       Si el `accommodates` del `Plottable` dice que el ajuste actual aún contiene los datos
++       nuevos, el ajuste se conserva —los ejes no se mueven— y cada parte cuya representación
++       difiera se convierte en un `Chart.Revision.Replace`; si no, los datos se reajustan y la
++       única revisión es un `Chart.Revision.Redraw` del SVG nuevo. Los datos nuevos deben tener
++       el mismo tipo: un gráfico de `Dataset[Double, Double]` se revisa con otra serie así,
++       normalmente `chart.data.add(point)`.
+
+% 5 1 0 1e86365dacd21435126e72f9a2dbbc8f
+
+@ 0 10 0 1ce98519a1e51ad91ca952943188e66f
++         Lo que `Dataset#categorical` crea a partir de una abscisa numérica, o cualquier cosa
++         envuelta a mano: `Category(42)` tiene el rótulo `t"42"`. Una `Category` es
++         `Categorical` por su rótulo (`#label`).
++     entry .apply   `Category(value)`: una categoría rotulada con cualquier valor representable como texto
++     entry #label   el rótulo, como texto
++   entry .Estimate   un valor con el intervalo en que se cree que se encuentra, dibujado con barras de error o una banda
++       `Estimate(value, lower, upper)`: una media con su intervalo de confianza, una mediana con
++       sus cuartiles. Es `Continuous` por su `value`, con `bounds` de `(lower, upper)`, de modo
++       que un diagrama de dispersión o un gráfico de barras dibuja una barra de error a través de
++       cada uno (`Chart.Cartesian#errorBar`) y un gráfico de líneas rellena una banda
++       translúcida entre las cotas (`Lines.Style#band`); las cotas también cuentan para la
++       extensión del eje, de modo que el intervalo entero queda en el eje.
+
+% 0 1 0 0732fda340b21f921b6eadb34019c6ba
+
+@ 0 1 0 0d8ab66aacd3cd1b1245ef370b680f38
++ entry .Dataset   una sucesión de puntos con nombre: la unidad de datos con la que es compatible una clase de gráfico
+
+@ 0 7 0 03054e86691295ab15b174a777bd7a3c
++       Una `Dataset[x, y]` es un nombre y una `Sequence` de pares `(x, y)`. El tipo de la abscisa
++       decide el eje: un `Text`, un enum o una `Chart.Category` es `Categorical` y sirve para
++       `Bars`, `StackedBars` y `Pie`; un número, una `Duration`, un `Instant` o una `Quantity`
++       es `Continuous` y sirve para `Lines` y `Scatter`. La ordenada siempre es `Continuous`, y
++       puede ser un `Chart.Estimate` (dibujado con barras de error o una banda) o un valor
++       `Noted` (rotulado junto a su marcador). Varias series son cualquier colección de ellas
++       —una `List`, un `Set` o una `Sequence`—, ya que las instancias `traversable` de las
++       clases cubren cualquier cosa que se pueda recorrer por series.
+
+% 0 4 0 0468fc65d6c16afb1413d41b2a9d7cf0
+
+@ 0 11 0 16dc463267435e050292961b9b169ca9
++   entry .apply   `Dataset(name)(points*)`: una serie nombrada con cualquier valor representable como texto, con sus puntos
++       El nombre se convierte en texto una sola vez, al construirla: `Dataset(t"north")(…)`,
++       `Dataset(2024)(…)` o `Dataset(Quarter.Q1)(…)` dan todos un nombre `Text`.
++   entry #name   el nombre de la serie, como texto: su entrada en la leyenda
++   entry #points   los puntos, en el orden dado
++       Un gráfico de líneas los ordena por abscisa antes de dibujarlos; un diagrama de
++       dispersión y un gráfico de barras conservan el orden, que para las barras es el orden en
++       que aparecen por primera vez las categorías.
++   entry #add   la serie con un punto más, añadido al final en tiempo constante amortizado
++   entry #categorical   los mismos puntos con cada abscisa como una `Category`, para un gráfico de barras sobre un eje numérico
++       Necesita `x is Showable`. Una serie sobre tamaños de entrada se convierte en una barra
++       por tamaño en lugar de una línea sobre los tamaños: `timings.categorical.chart(Bars())`.
+
+% 0 1 0 10724eaa06a520f41bcb51ecbdb99448
+
+@ 0 5 0 15172dad17afc02b000d0b8f3ad74cc6
++       Una clase de gráfico para una `Dataset[x, y]` o cualquier colección de ellas, donde `x` es
++       `Categorical` e `y` es `Continuous` con una `Calibration`. Cada categoría es una banda de
++       la abscisa, en orden de primera aparición a lo largo de todas las series, y dentro de ella
++       una barra por serie sube (o baja) de cero al valor, con una barra de error donde el valor
++       es un `Chart.Estimate`. La ordenada está anclada en cero, ya que la longitud de una barra
++       es su significado.
+
+% 7 2 0 11d03da4d125173a0e4f96c5066ed7ec
+
+% 7 2 0 02bdd1230d287ebe06ba7974c2fcdf1a
+
+@ 0 6 0 0a5ee9b647a321a11b5a48aa71521175
++       Una clase de gráfico para una `Dataset[x, y]` o cualquier colección de ellas, donde tanto
++       `x` como `y` son `Continuous` con una `Calibration`. Cada serie es una polilínea a través
++       de sus puntos ordenados por abscisa; donde los valores son `Chart.Estimate`, se rellena
++       una banda translúcida entre sus cotas; se dibujan marcadores en los puntos si el `markers`
++       del estilo está activado; y la nota de un valor `Noted` se coloca junto a su marcador.
++       Ningún eje está anclado en cero: una línea muestra el cambio, no la magnitud. El mismo
++       ajuste que `Scatter`.
+
+% 0 2 0 1a43a64ab588f2fa187a1fb53ba8ab0a
+
+% 0 1 0 05e39146f8bda4021253f920c395228e
+
+@ 0 5 0 000630150f361d4a038f21738143f6c7
++       Una clase de gráfico para una `Dataset[x, y]` o cualquier colección de ellas, donde tanto `x`
++       como `y` son `Continuous` con una `Calibration`. Cada punto es un marcador
++       (`Chart.Cartesian#marker`), un `Chart.Estimate` añade una barra de error y un valor `Noted`
++       un rótulo junto al marcador, colocado por cartouche de modo que las notas de un mismo punto
++       se sitúen a lados distintos. El ajuste es exactamente el de un gráfico de líneas; solo
++       difiere el dibujo.
+
+% 1 1 0 1d46d07d814be62411342a4b4361b4aa
+
+@ 0 6 0 017a30d7dbaccb9703b2d0cac5646a84
++       Una clase de gráfico para exactamente una `Dataset[x, y]`, donde `x` es `Categorical` e `y`
++       es `Continuous`; una colección de series no se puede dibujar como gráfico de sectores. Las
++       porciones van en el sentido de las agujas del reloj desde arriba, y cada una barre su
++       parte del total de los valores no negativos, con su porcentaje dentro (o desplazado hacia
++       fuera con una línea guía cuando el rótulo de una vecina estorba) cuando la parte es al
++       menos el `labelThreshold` del estilo. Un gráfico de sectores no tiene ejes y no necesita
++       ninguna `Calibration`.
+
+% 0 1 0 1e47634c6ff518ac02062eb2d3bded2b
+
+% 0 1 0 1a7ac1784f365e9107292157aa64fc61
+
+% 0 1 0 157ee698e2ccbd390c3b99bb4308eac3
+
+% 2 1 0 16f9f7802c3d66371dc8d8e3d4efa95a
+
+% 1 1 0 1e073357278870391c71cb3312374a26
+
+% 1 1 0 1c49b7c17c509615000360d94ef46e31
+
+% 1 1 0 01d546f95e09c7b61325c03bc7a877aa
+
+% 1 1 0 089c3e499d73453c177744047b2b80b6

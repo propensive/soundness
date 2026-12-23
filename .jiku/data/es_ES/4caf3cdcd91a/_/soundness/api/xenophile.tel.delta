@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
++   entry .apply   envuelve un valor portador como un `Js`
++   entry .as   el valor envuelto en su tipo portador: `js.as[String]`
++       Una extensión sobre `Js`; una conversión de tipo no comprobada, así que el portador debe ser el que nombra el códec.
++   entry .s8Encodable   `S8` cruza como un `Byte`
++   entry .s8Decodable   un `S8` leído de un `Byte`
++   entry .s16Encodable   `S16` cruza como un `Short`
++   entry .s16Decodable   un `S16` leído de un `Short`
++   entry .s32Encodable   `S32` cruza como un `Int`
++   entry .s32Decodable   un `S32` leído de un `Int`
++   entry .u8Encodable   `U8` cruza como un `Byte`, por sus bits
++   entry .u8Decodable   un `U8` leído de los bits de un `Byte`
++   entry .u16Encodable   `U16` cruza como un `Short`, por sus bits
++   entry .u16Decodable   un `U16` leído de los bits de un `Short`
++   entry .u32Encodable   `U32` cruza como un `Int`, por sus bits
++   entry .u32Decodable   un `U32` leído de los bits de un `Int`
++   entry .intEncodable   `Int` cruza tal cual
++   entry .intDecodable   un `Int` leído tal cual
++   entry .doubleEncodable   `Double` cruza tal cual
++   entry .doubleDecodable   un `Double` leído tal cual
++   entry .boolEncodable   `Boolean` cruza tal cual
++   entry .boolDecodable   un `Boolean` leído tal cual
++   entry .textEncodable   `Text` cruza como un `String`
++   entry .textDecodable   un `Text` leído de un `String`
++   entry .unitDecodable   un `Unit` leído de cualquier cosa: el resultado de una llamada hecha por su efecto
++   entry .foreignEncodable   un `Foreign` cruza como el valor de JavaScript que contiene
++   entry .foreignDecodable   un `Foreign` leído como el propio valor de JavaScript
++   entry .optionalEncodable   un `Optional` cruza como su valor, o como `null` donde es `Unset`
++   entry .optionalDecodable   un `Optional` leído de un valor que puede ser `null` o `undefined`
++   entry .listDecodable   una `List` leída de un array de JavaScript, elemento a elemento
++       Para cualquier tipo de elemento que sea a su vez `Decodable in Js`, así que un array foráneo
++       puede ser el argumento de tipo de `call`: `window.navigator.languages.call[List[Text]]()`.
++   entry .seriesDecodable   una `Sequence` leída de un array de JavaScript, elemento a elemento
++   entry .urlEncodable   una dirección cruza como su texto
++   entry .urlDecodable   una dirección leída del texto de un valor de JavaScript, como una `URL`
++   entry #value   el valor portador envuelto, sin tipo

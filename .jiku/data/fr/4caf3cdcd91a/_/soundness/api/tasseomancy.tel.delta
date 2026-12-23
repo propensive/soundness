@@ -1,0 +1,162 @@
+jiku 2 language
+
+@ 0 16 0 18029df77cea84441b826084ef6f2057
++     - La forme est dans les types. Une `Dataset[x, y]` est une suite nommée de points ; le type
++       de son abscisse détermine l'axe : un `Text`, une énumération ou une `Chart.Category` est
++       `Categorical`, un nombre, une `Duration`, un `Instant` ou toute `Quantity` est
++       `Continuous`. Des `Samples[y]` sont des mesures brutes, une `Chart.Estimate` une valeur
++       avec son intervalle, `Noted` une valeur avec une note, et un `Dag` de nœuds `Weighted`,
++       `Progressive` est un graphe de dépendances.
++     - Un genre est une valeur — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()` ou `Annulus()` — et `data.chart(kind)` ne compile que là où une
++       instance `Plottable` dit que le genre peut dessiner la forme des données : un diagramme
++       en secteurs de trois séries ou une ligne passant par des étiquettes de catégories est une
++       erreur de compilation.
++     - L'ajustement — la plage, la transformation et les graduations de chaque axe — est choisi
++       par une `Calibration` indexée sur le type de valeur de l'axe, et remplacé par un given de
++       portée, un import depuis `calibrations`, ou un argument du genre. Le résultat est une
++       `Scale` ou des `Bands` : des données simples, ce qui permet à un graphique de savoir si
++       de nouvelles données tiennent encore dans ses axes.
++     - Le style est une valeur `Chart.Style` — `Chart.Standard` par défaut — avec une méthode
++       pour chaque composant dessiné, une `ChartPalette` de couleurs nommées par rôle, et une
++       `FontMetric` qui mesure le texte pour la mise en page.
+
+% 0 2 0 09252c876ddce330045a7516883e7838
+
+% 0 1 0 16fba37a04c698c01559e090089a43ec
+
+@ 0 2 0 11430c7257e402501970b46b25bbc337
++       val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
++       val chart: Chart[Dataset[Double, Double], Lines, Lines.Fit, Lines.Style] = growth.chart(Lines())
+
+@ 0 1 0 050639b15d7f83cf1f9e00dfafe59cb2
++       Dataset(t"a")((t"x", 1.0)).chart(Lines())   // does not compile
+
+% 7 2 0 072019965b56a82a144320deeb405a51
+
+% 2 1 0 09c96c37bd5b7d6a0df5a77e1fb790fa
+
+% 2 1 0 1f2509b2805ea9ae17734b0ae7cb0b04
+
+% 2 1 0 0e7a62faa1a688f91d5e9f884b9626e9
+
+% 0 1 0 1b721669193d352d03a6515f230f3bdc
+
+% 0 1 0 0cd9bfaef8d1e5f4013fe774430bca07
+
+@ 0 6 0 1b154b07cb51554606687153ad49a1e6
++     detail
++         Si l'`accommodates` du `Plottable` dit que l'ajustement courant contient encore les
++         nouvelles données, l'ajustement est conservé — les axes restent fixes — et chaque partie
++         dont le rendu diffère devient une `Chart.Revision.Replace` ; sinon, les données sont
++         réajustées et l'unique révision est un `Chart.Revision.Redraw` du nouveau SVG. Les
++         nouvelles données doivent avoir le même type : un graphique de `Dataset[Double, Double]`
++         est révisé avec une autre série de ce type, typiquement `chart.data.add(point)`.
+
+@ 5 1 0 1e86365dacd21435126e72f9a2dbbc8f
++         val growth = Dataset(t"growth")((0.0, 0.0), (10.0, 10.0))
+
+@ 0 3 0 1a13a7631a9f73de1ba93c47c6a32a1e
++     detail
++         Ce que `Dataset#categorical` produit à partir d'une abscisse numérique, ou tout ce qu'on
++         enveloppe à la main : `Category(42)` a l'étiquette `t"42"`. Une `Category` est
++         `Categorical` par son `#label`.
+
+@ 0 1 0 0732fda340b21f921b6eadb34019c6ba
++         val timings = Dataset(t"sort")((t"small", Chart.Estimate(5.0, 4.0, 6.0)), (t"large", Chart.Estimate(9.0, 8.5, 9.5)))
+
+@ 0 1 0 0d8ab66aacd3cd1b1245ef370b680f38
++ entry .Dataset
++   info
++       une suite nommée de points : l'unité de données avec laquelle un genre de graphique est
++       compatible
+
+@ 0 8 0 07859fe38c492a13063048ef0facee26
++   detail
++       Une `Dataset[x, y]` est un nom et une `Sequence` de paires `(x, y)`. Le type de l'abscisse
++       détermine l'axe : un `Text`, une énumération ou une `Chart.Category` est `Categorical` et
++       convient à `Bars`, `StackedBars` et `Pie` ; un nombre, une `Duration`, un `Instant` ou
++       une `Quantity` est `Continuous` et convient à `Lines` et `Scatter`. L'ordonnée est
++       toujours `Continuous`, et peut être une `Chart.Estimate` (dessinée avec des barres
++       d'erreur ou une bande) ou une valeur `Noted` (étiquetée à côté de son marqueur).
++       Plusieurs séries forment n'importe quelle collection — une `List`, un `Set` ou une
++       `Sequence` — puisque les instances `traversable` des genres couvrent tout ce qui se
++       parcourt par séries.
+
+% 0 4 0 0468fc65d6c16afb1413d41b2a9d7cf0
+
+@ 0 3 0 01c7b470aa1802470e7541f996298bd1
++   entry .apply
++     info
++         `Dataset(name)(points*)` : une série nommée par n'importe quelle valeur affichable, avec
++         ses points
++     detail
++         Le nom est affiché une seule fois, à la construction : `Dataset(t"north")(…)`,
++         `Dataset(2024)(…)` ou `Dataset(Quarter.Q1)(…)` donnent tous un nom `Text`.
+
+@ 0 1 0 10724eaa06a520f41bcb51ecbdb99448
++       val cities = Dataset(t"cities")((1.0, Noted(3.0, t"Paris")), (2.0, Noted(5.0, t"Rome")))
+
+@ 0 6 0 1f84be39ce5364d80c3761a2eb5de5ef
++   detail
++       Un genre de graphique pour une `Dataset[x, y]` ou n'importe quelle collection de séries, où
++       `x` est `Categorical` et `y` est `Continuous` avec une `Calibration`. Chaque catégorie est
++       une bande de l'abscisse, dans l'ordre de première apparition à travers toutes les séries,
++       et à l'intérieur une barre par série monte (ou descend) de zéro jusqu'à la valeur, avec
++       une barre d'erreur là où la valeur est une `Chart.Estimate`. L'ordonnée est ancrée à
++       zéro, puisque la longueur d'une barre est sa signification.
+
+% 7 2 0 11d03da4d125173a0e4f96c5066ed7ec
+
+% 7 2 0 02bdd1230d287ebe06ba7974c2fcdf1a
+
+@ 0 7 0 19dc5a2a18e8f4c30d05f1deb44d7815
++   detail
++       Un genre de graphique pour une `Dataset[x, y]` ou n'importe quelle collection de séries, où
++       `x` et `y` sont tous deux `Continuous` avec une `Calibration`. Chaque série est une
++       polyligne passant par ses points triés par abscisse ; là où les valeurs sont des
++       `Chart.Estimate`s, une bande translucide est remplie entre leurs bornes ; des marqueurs
++       sont dessinés aux points si l'option `markers` du style est activée ; et la note d'une
++       valeur `Noted` est placée à côté de son marqueur. Aucun axe n'est ancré à zéro : une ligne
++       montre une variation, pas une grandeur. Le même ajustement que `Scatter`.
+
+% 0 2 0 1a43a64ab588f2fa187a1fb53ba8ab0a
+
+% 0 1 0 05e39146f8bda4021253f920c395228e
+
+@ 0 6 0 0a73c0a1c5d9c1f70fb9778731ca8ff0
++   detail
++       Un genre de graphique pour une `Dataset[x, y]` ou n'importe quelle collection de séries, où
++       `x` et `y` sont tous deux `Continuous` avec une `Calibration`. Chaque point est un
++       marqueur (`Chart.Cartesian#marker`), une `Chart.Estimate` ajoute une barre d'erreur, et
++       une valeur `Noted` une étiquette à côté du marqueur, placée par cartouche de sorte que des
++       notes au même point soient placées de côtés différents. L'ajustement est exactement celui
++       d'un graphique en lignes ; seul le dessin diffère.
+
+% 1 1 0 1d46d07d814be62411342a4b4361b4aa
+
+@ 0 7 0 10f7a14bacf29eb9155e79ff085fd123
++   detail
++       Un genre de graphique pour exactement une `Dataset[x, y]`, où `x` est `Categorical` et `y`
++       est `Continuous` ; une collection de séries ne peut pas être tracée en secteurs. Les
++       secteurs se succèdent dans le sens horaire à partir du haut, chacun balayant sa part du
++       total des valeurs non négatives, avec son pourcentage placé à l'intérieur (ou déplacé vers
++       l'extérieur avec une ligne de rappel là où l'étiquette d'un voisin gêne) lorsque la part
++       atteint au moins le `labelThreshold` du style. Un diagramme en secteurs n'a pas d'axes et
++       ne nécessite aucune `Calibration`.
+
+% 0 1 0 1e47634c6ff518ac02062eb2d3bded2b
+
+% 0 1 0 1a7ac1784f365e9107292157aa64fc61
+
+% 0 1 0 157ee698e2ccbd390c3b99bb4308eac3
+
+% 2 1 0 16f9f7802c3d66371dc8d8e3d4efa95a
+
+% 1 1 0 1e073357278870391c71cb3312374a26
+
+% 1 1 0 1c49b7c17c509615000360d94ef46e31
+
+% 1 1 0 01d546f95e09c7b61325c03bc7a877aa
+
+% 1 1 0 089c3e499d73453c177744047b2b80b6

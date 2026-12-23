@@ -35,22 +35,7 @@ jiku 2 release
 
 @ 4 1 0 01d6111f70db3f271c9ad03488ee442b
 
-@ 0 14 0 084fd43960061f3413c95b87adba5945
-+   entry .decodable   reads a locale of any set of languages from a language code
-+       Decodes to a `Locale` of any languages, each written as a type in `languages`, or as any
-+       type which has a language of the same name beside it; the languages are found from the
-+       type as the code compiles. The text is read in any case and with any region subtag
-+       ignored, so `t"FR"`, `t"fr-CA"` and `t"fr_CA"` are all French. A code which is not one
-+       of the languages raises a `Locale.Error`, so decoding needs a `Tactic` for it.
-+   entry .decoder   the decoder for a first language and a list of more
-+       What `.decodable` makes, from the languages it finds in the type. A code which is none
-+       of them is raised as a `Locale.Error`, and is then read as the first.
-+   entry .Error   the text names a language which is not one of those supported
-+     detail
-+         Raised when a `Locale` is decoded from a language code which is not one of the
-+         languages in its type. Its message names the code and the codes which are supported.
-+     entry #code   the language code which was read
-+     entry #supported   the codes of the languages which the locale may be
+% 0 15 0 17bfdcbb84ebdc770175ff5476528016
 
 @ 2 0 0 11e6caedb7cd82650fb67e52b8ad0134
 +   entry .apply   the sort order of a language, from a collation

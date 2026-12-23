@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
++   entry .apply   将载体值包装为 `Js`
++   entry .as   以其载体类型取出被包装的值：`js.as[String]`
++       `Js` 上的扩展；它是未经检查的类型转换，因此载体必须是编解码器指明的那一个。
++   entry .s8Encodable   `S8` 以 `Byte` 跨越
++   entry .s8Decodable   从 `Byte` 读取的 `S8`
++   entry .s16Encodable   `S16` 以 `Short` 跨越
++   entry .s16Decodable   从 `Short` 读取的 `S16`
++   entry .s32Encodable   `S32` 以 `Int` 跨越
++   entry .s32Decodable   从 `Int` 读取的 `S32`
++   entry .u8Encodable   `U8` 按位以 `Byte` 跨越
++   entry .u8Decodable   从 `Byte` 的位读取的 `U8`
++   entry .u16Encodable   `U16` 按位以 `Short` 跨越
++   entry .u16Decodable   从 `Short` 的位读取的 `U16`
++   entry .u32Encodable   `U32` 按位以 `Int` 跨越
++   entry .u32Decodable   从 `Int` 的位读取的 `U32`
++   entry .intEncodable   `Int` 以自身跨越
++   entry .intDecodable   按自身读取的 `Int`
++   entry .doubleEncodable   `Double` 以自身跨越
++   entry .doubleDecodable   按自身读取的 `Double`
++   entry .boolEncodable   `Boolean` 以自身跨越
++   entry .boolDecodable   按自身读取的 `Boolean`
++   entry .textEncodable   `Text` 以 `String` 跨越
++   entry .textDecodable   从 `String` 读取的 `Text`
++   entry .unitDecodable   从任何东西读取的 `Unit`：为其效果而执行的调用的结果
++   entry .foreignEncodable   `Foreign` 以它持有的 JavaScript 值跨越
++   entry .foreignDecodable   按 JavaScript 值本身读取的 `Foreign`
++   entry .optionalEncodable   `Optional` 以其值跨越，为 `Unset` 时以 `null` 跨越
++   entry .optionalDecodable   从可能为 `null` 或 `undefined` 的值读取的 `Optional`
++   entry .listDecodable   从 JavaScript 数组逐个元素读取的 `List`
++       适用于本身是 `Decodable in Js` 的任何元素类型，因此外来数组可以作为
++       `call` 的类型参数：`window.navigator.languages.call[List[Text]]()`。
++   entry .seriesDecodable   从 JavaScript 数组逐个元素读取的 `Sequence`
++   entry .urlEncodable   地址以其文本跨越
++   entry .urlDecodable   从 JavaScript 值（例如 `URL`）的文本读取的地址
++   entry #value   被包装的载体值，无类型

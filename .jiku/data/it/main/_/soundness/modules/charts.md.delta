@@ -15,7 +15,7 @@ jiku 2 language
 
 % 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
 
-@ 0 8 0 1bf54537a1e658c816c643125199388b
+@ 2 8 0 1002d7bf4f7918611edbe0a990175749
 + Disporre un grafo è la maggior parte di ciò che costa disegnarlo, e cresce in fretta con il
 + grafo. Un adattamento registra gli archi del grafo per cui è stato disposto, in `edges`, e un
 + grafo con gli stessi nodi, ciascuno della stessa dimensione, e con gli stessi archi viene

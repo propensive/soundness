@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
++   entry .apply   캐리어 값을 `Js`로 감쌈
++   entry .as   감싼 값을 그 캐리어 타입으로: `js.as[String]`
++       `Js`에 대한 확장 메서드입니다. 검사하지 않는 캐스트이므로, 캐리어는 코덱이 지정한 것이어야 합니다.
++   entry .s8Encodable   `S8`은 `Byte`로 건넘
++   entry .s8Decodable   `Byte`에서 읽은 `S8`
++   entry .s16Encodable   `S16`은 `Short`로 건넘
++   entry .s16Decodable   `Short`에서 읽은 `S16`
++   entry .s32Encodable   `S32`는 `Int`로 건넘
++   entry .s32Decodable   `Int`에서 읽은 `S32`
++   entry .u8Encodable   `U8`은 비트 그대로 `Byte`로 건넘
++   entry .u8Decodable   `Byte`의 비트에서 읽은 `U8`
++   entry .u16Encodable   `U16`은 비트 그대로 `Short`로 건넘
++   entry .u16Decodable   `Short`의 비트에서 읽은 `U16`
++   entry .u32Encodable   `U32`는 비트 그대로 `Int`로 건넘
++   entry .u32Decodable   `Int`의 비트에서 읽은 `U32`
++   entry .intEncodable   `Int`는 그 자체로 건넘
++   entry .intDecodable   그 자체로 읽은 `Int`
++   entry .doubleEncodable   `Double`은 그 자체로 건넘
++   entry .doubleDecodable   그 자체로 읽은 `Double`
++   entry .boolEncodable   `Boolean`은 그 자체로 건넘
++   entry .boolDecodable   그 자체로 읽은 `Boolean`
++   entry .textEncodable   `Text`는 `String`으로 건넘
++   entry .textDecodable   `String`에서 읽은 `Text`
++   entry .unitDecodable   무엇에서든 읽은 `Unit`: 효과를 위해 수행한 호출의 결과
++   entry .foreignEncodable   `Foreign`은 그것이 보관한 JavaScript 값으로 건넘
++   entry .foreignDecodable   JavaScript 값 자체로 읽은 `Foreign`
++   entry .optionalEncodable   `Optional`은 그 값으로, `Unset`이면 `null`로 건넘
++   entry .optionalDecodable   `null`이나 `undefined`일 수 있는 값에서 읽은 `Optional`
++   entry .listDecodable   JavaScript 배열에서 요소별로 읽은 `List`
++       그 자체가 `Decodable in Js`인 모든 요소 타입에 대한 것이므로, 외부 배열이 `call`의
++       타입 인자가 될 수 있습니다: `window.navigator.languages.call[List[Text]]()`.
++   entry .seriesDecodable   JavaScript 배열에서 요소별로 읽은 `Sequence`
++   entry .urlEncodable   주소는 그 텍스트로 건넘
++   entry .urlDecodable   `URL` 같은 JavaScript 값의 텍스트에서 읽은 주소
++   entry #value   감싼 캐리어 값, 타입 없음

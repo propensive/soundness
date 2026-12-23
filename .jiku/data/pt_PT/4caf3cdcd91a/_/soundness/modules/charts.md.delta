@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 1 0 04aeba537bb4a099099e12dd340068d6
++ regista as arestas do grafo para o qual foi disposto, em `edges`, e um grafo com os mesmos nós,
+
+@ 0 1 0 17cb1fc27aa029c00353f81d8e29b73c
++ também pelo seu progresso, de modo que um passo que progrediu é outro nó, e o seu grafo é disposto de
+
+@ 0 1 0 1f1854077d9439dc11797720c3d46dc1
++ noutro lugar: o grafo é então disposto uma única vez, por mais vezes que seja desenhado.

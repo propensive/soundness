@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
++ Die verkettete Liste, die lazy Liste, die indizierte Sequenz, die Map, das Set und die nach
++ Einfügung geordnete Map sind eigene Strukturen der Plattform, ebenso die veränderliche Map, das
++ veränderliche Set und die veränderliche geordnete Map, aus denen jeweils die letzten drei
++ eingefroren werden. Eine in einem Schritt erzeugte Map ist eine flache Tabelle, mit ungeboxten
++ Formen für primitive Schlüssel und Werte, und eine Map, deren Schlüssel im Voraus bekannt sind,
++ wird über einen perfekten Hash gelesen. Eine veränderliche Map oder ein veränderliches Set kann
++ in einer Zelle, die es unter einer Sperre verleiht, zwischen Threads geteilt werden. Die
++ indizierte Sequenz ist ein Relaxed-Radix-Vektor, der primitive Elemente ungeboxt hält. Ihre
++ veränderliche, exklusiv gehaltene Form schreibt an Ort und Stelle an beiden Enden und an jeder
++ Position und wird in konstanter Zeit in die unveränderliche eingefroren oder aus ihr aufgetaut.
++ Keine der Collections der Plattform ist darunter eine Standard-Collection.
+
+@ 0 10 0 0975e37e532c66bd190d1221b0ebff07
++ Die fehlenden Strukturen kommen zuerst, denn jede neue Bibliothek, die eine davon braucht,
++ vergrößert die Schuld. Die veränderliche Form der indizierten Sequenz ist der wachsende Puffer,
++ und sie ersetzt die Standardpuffer, die den größten Teil der verbleibenden Verwendungen
++ ausmachen (`core-7`). Die sortierte Map und das sortierte Set folgen (`core-1`), danach die
++ Warteschlange, der Heap, die Bitmenge und die schwach gehaltene Tabelle (`core-8`). Eine nach
++ Identität geschlüsselte Tabelle ist nicht darunter: Eine `Registry` oder ein `Pool` ist eine,
++ wenn ihr `identityEquality` gegeben wird. Die Warteschlange ist jetzt da: `Queue` ist ein Ring
++ von der eigenen Art der Elemente, hat also ohne weiteren Aufwand zwei Enden, auch wenn noch
++ keine Bibliothek das zweite braucht. Eine exklusive Klasse hält eine in einem Feld, wie die
++ HTTP/2-Maschine die IDs ihrer Streams hält, ungeboxt. Die Warteschlangen, die übrig sind, werden
++ zwischen Threads geteilt und warten auf den Kanal (`core-9`) oder liegen in Klassen, die nicht
++ exklusiv sind.

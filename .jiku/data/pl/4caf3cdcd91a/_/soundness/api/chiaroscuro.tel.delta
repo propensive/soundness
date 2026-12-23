@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 0173bb5275a1c4a40ab68039428b69c6
++       Klasa typów stojąca za `decompose`, z której korzystają `Harness#capture` oraz makra
++       asercji, by przedstawić obie strony błędu. Jej given `derived` rozstrzyga się w tej
++       kolejności: `Decomposable.Base` dla danego typu (`Text`, `Int`, `String`,
++       `Decomposition`); derywacja klasy case w `Product` nazwanych pól; derywacja wyliczenia w
++       `Sum`; `Any`, `AnyRef` i `Matchable` jako liść `Any`; `Optional` jako `Sum` o nazwie
++       `Optional` zawierający wartość lub liść `Unset` pokazany jako `∅`; a każdy pozostały liść
++       przez `Inspectable`, którego własna derywacja zawsze się udaje, więc `Char` przedstawia
++       się jako `'a'`, `Double` nie jest zaokrąglany przez `Decimalizer` w zasięgu, a typ bez
++       żadnej z nich trafia do oznaczonego `toString` z `Inspectable`. Składowe `.list`,
++       `.series` i `.frozenArray` obiektu towarzyszącego rozkładają kolekcje element po
++       elemencie. Obiekt towarzyszący dziedziczy `derived`, `primitive`, `any` i `Derivation`
++       z `Decomposable2`, a `fallback` z `Decomposable3`.

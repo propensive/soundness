@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 5 0 0e7decd994dde2a0017b252c7ffac397
++ A falha também é tipada. Um status fora da faixa de sucesso, uma ligação que não pode ser feita e um
++ corpo de resposta que termina prematuramente são erros distintos. Um método que faz pedidos
++ declara os erros que pode lançar. Um pedido também precisa da [capability] `Online` no âmbito,
++ de modo que um método que alcança a rede diz isso na sua assinatura, e um que não deveria alcançá-la
++ não consegue.
+
+@ 0 3 0 0f753d117103b91800b5dc436ea2b80f
++ row  uma ligação que falhou  um `Connect.Error`, declarado da mesma forma
++ row  um corpo de resposta interrompido  um `Truncation.Error`, lançado se a ligação falhar enquanto o corpo é lido
++ row  o acesso à rede  a capability `Online`, exigida no âmbito
+
+@ 0 1 0 017712a3a96826c51e6e965de091d5c8
++ Um pedido falha de uma de três formas, e cada uma é um erro de tipo próprio:
+
+@ 0 1 0 0ebad3562259f48e09de8b0fe3b6ee70
++ row  `Truncation.Error`  a ligação falha enquanto o corpo está a ser lido  a quantidade lida antes da falha, como um `Memory`
+
+@ 0 1 0 1676c6e9f70b291c06800f64d18209b3
++ Os backends de socket, HTTP/2 e WASI relatam-no, em vez disso, como um `Connect.Error`.

@@ -1,27 +1,5 @@
 jiku 2 release
 
-@ 0 1 0 0a5bea9cc766c6ff010cb926bcc71c55
-+ ### Dataset
-
-@ 0 1 0 0019d74d8b44ed2712e747f4815e11b9
-+ A `Dataset` is a named run of points, each an abscissa paired with an ordinate:
-
-@ 0 2 0 09e564175532383e1b9387ec6e3ab820
-+ val north = Dataset(t"north")((t"jan", 3.0), (t"feb", 5.0), (t"mar", 4.0))
-+ val south = Dataset(t"south")((t"jan", 2.0), (t"feb", 1.0), (t"mar", 6.0))
-
-@ 0 1 0 1a3efbf02f8e35620f38c5b4682d1f46
-+   Dataset(t"sort")((1000, Chart.Estimate(2.1, 1.9, 2.4)), (10000, Chart.Estimate(24.0, 22.5, 26.1)))
-
-@ 0 1 0 11eb99bd787cd2dc0654d6959d24d568
-+ val sizes = Dataset(t"sort")((100, 1.2), (1000, 14.0), (10000, 160.0), (100000, 1900.0))
-
-@ 0 1 0 19af03434c40585b17e1d78e0ea779b5
-+ val tides = Dataset(t"tide")((0.0, 1.2*Metre), (6.0, 4.6*Metre), (12.0, 1.1*Metre))
-
-@ 0 1 0 05334ec6b66b6b391a19f11b599af89a
-+ val latency = Dataset(t"p99")((0.0, 12.0), (10.0, 14.0)).chart(Lines())
-
 @ 2 0 0 0c6da79bd7fcc120117529e082c0ccbe
 + Laying a graph out is most of what drawing it costs, and grows quickly with the graph. A fit
 + records the edges of the graph it was laid out for, in `edges`, and a graph of the same nodes,
@@ -32,3 +10,5 @@ jiku 2 release
 + the progress out of what discerns a node, and have `Progressive` find it elsewhere: the graph
 + is then laid out once, however many times it is drawn.
 +
+
+@ 0 9 0 169596b74c58fbb602320cb06ddb3472

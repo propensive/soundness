@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
++   entry .apply   umhüllt einen Trägerwert als `Js`
++   entry .as   der umhüllte Wert in seinem Trägertyp: `js.as[String]`
++       Eine Erweiterung auf `Js`; ein ungeprüfter Cast, daher muss der Träger der sein, den der Codec nennt.
++   entry .s8Encodable   `S8` überquert die Grenze als `Byte`
++   entry .s8Decodable   ein aus einem `Byte` gelesenes `S8`
++   entry .s16Encodable   `S16` überquert die Grenze als `Short`
++   entry .s16Decodable   ein aus einem `Short` gelesenes `S16`
++   entry .s32Encodable   `S32` überquert die Grenze als `Int`
++   entry .s32Decodable   ein aus einem `Int` gelesenes `S32`
++   entry .u8Encodable   `U8` überquert die Grenze als `Byte`, über seine Bits
++   entry .u8Decodable   ein aus den Bits eines `Byte` gelesenes `U8`
++   entry .u16Encodable   `U16` überquert die Grenze als `Short`, über seine Bits
++   entry .u16Decodable   ein aus den Bits eines `Short` gelesenes `U16`
++   entry .u32Encodable   `U32` überquert die Grenze als `Int`, über seine Bits
++   entry .u32Decodable   ein aus den Bits eines `Int` gelesenes `U32`
++   entry .intEncodable   `Int` überquert die Grenze als es selbst
++   entry .intDecodable   ein als es selbst gelesenes `Int`
++   entry .doubleEncodable   `Double` überquert die Grenze als es selbst
++   entry .doubleDecodable   ein als es selbst gelesenes `Double`
++   entry .boolEncodable   `Boolean` überquert die Grenze als es selbst
++   entry .boolDecodable   ein als es selbst gelesenes `Boolean`
++   entry .textEncodable   `Text` überquert die Grenze als `String`
++   entry .textDecodable   ein aus einem `String` gelesener `Text`
++   entry .unitDecodable   ein aus beliebigem gelesenes `Unit`: das Ergebnis eines Aufrufs um seiner Wirkung willen
++   entry .foreignEncodable   ein `Foreign` überquert die Grenze als der JavaScript-Wert, den es hält
++   entry .foreignDecodable   ein als der JavaScript-Wert selbst gelesenes `Foreign`
++   entry .optionalEncodable   ein `Optional` überquert die Grenze als sein Wert, oder als `null`, wo es `Unset` ist
++   entry .optionalDecodable   ein aus einem Wert gelesenes `Optional`, der `null` oder `undefined` sein kann
++   entry .listDecodable   eine aus einem JavaScript-Array Element für Element gelesene `List`
++       Für jeden Elementtyp, der selbst `Decodable in Js` ist, sodass ein fremdes Array das
++       Typargument von `call` sein kann: `window.navigator.languages.call[List[Text]]()`.
++   entry .seriesDecodable   eine aus einem JavaScript-Array Element für Element gelesene `Sequence`
++   entry .urlEncodable   eine Adresse überquert die Grenze als ihr Text
++   entry .urlDecodable   eine aus dem Text eines JavaScript-Werts, etwa einer `URL`, gelesene Adresse
++   entry #value   der umhüllte Trägerwert, untypisiert

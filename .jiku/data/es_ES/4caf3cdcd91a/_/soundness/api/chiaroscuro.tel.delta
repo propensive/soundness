@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 0173bb5275a1c4a40ab68039428b69c6
++       La clase de tipos que hay detrás de `decompose`, y la que usan `Harness#capture` y las
++       macros de aserción para representar los dos lados de un fallo. Su given `derived` se
++       resuelve en este orden: un `Decomposable.Base` para el tipo (`Text`, `Int`, `String`,
++       `Decomposition`); una derivación de case class en un `Product` de campos con nombre; una
++       derivación de enum en una `Sum`; `Any`, `AnyRef` y `Matchable` como una hoja `Any`; un
++       `Optional` como una `Sum` llamada `Optional` del valor o de una hoja `Unset` que se muestra
++       como `∅`; y toda hoja restante mediante `Inspectable`, cuya propia derivación siempre
++       tiene éxito, de modo que un `Char` se representa como `'a'`, un `Double` no lo redondea un
++       `Decimalizer` del ámbito, y un tipo que no tiene ninguno de los dos cae en el `toString`
++       marcado de `Inspectable`. Los `.list`, `.series` y `.frozenArray` del objeto compañero
++       descomponen las colecciones elemento a elemento. El objeto compañero hereda `derived`,
++       `primitive`, `any` y `Derivation` de `Decomposable2`, y `fallback` de `Decomposable3`.

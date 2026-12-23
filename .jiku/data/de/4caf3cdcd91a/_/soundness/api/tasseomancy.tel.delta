@@ -1,0 +1,180 @@
+jiku 2 language
+
+@ 0 16 0 18029df77cea84441b826084ef6f2057
++     - Die Gestalt steckt in den Typen. Eine `Dataset[x, y]` ist eine benannte Folge von Punkten;
++       ihr Abszissentyp bestimmt die Achse: Ein `Text`, ein Enum oder eine `Chart.Category` ist
++       `Categorical`, eine Zahl, eine `Duration`, ein `Instant` oder eine beliebige `Quantity`
++       ist `Continuous`. `Samples[y]` sind rohe Messwerte, `Chart.Estimate` ein Wert mit seinem
++       Intervall, `Noted` ein Wert mit einer Notiz, und ein `Dag` aus `Weighted`-,
++       `Progressive`-Knoten ist ein Abhängigkeitsgraph.
++     - Eine Art ist ein Wert — `Bars()`, `StackedBars()`, `Lines()`, `Scatter()`, `Pie()`,
++       `Histogram()`, `Boxes()` oder `Annulus()` —, und `data.chart(kind)` kompiliert nur, wo
++       eine `Plottable`-Instanz sagt, dass die Art die Gestalt der Daten zeichnen kann: Ein
++       Kreisdiagramm aus drei Serien oder eine Linie durch Kategoriebeschriftungen ist ein
++       Kompilierfehler.
++     - Die Anpassung — Bereich, Transformation und Abstufungen jeder Achse — wählt eine
++       `Calibration`, die nach dem Werttyp der Achse ausgewählt wird und durch ein gebundenes
++       Given, einen Import aus `calibrations` oder ein Argument der Art überschrieben wird. Das
++       Ergebnis ist eine `Scale` oder `Bands`: einfache Daten, und das lässt ein Diagramm
++       erkennen, ob neue Daten noch zu seinen Achsen passen.
++     - Der Stil ist ein `Chart.Style`-Wert — standardmäßig `Chart.Standard` — mit einer Methode
++       für jede gezeichnete Komponente, einer `ChartPalette` von nach Rolle benannten Farben und
++       einer `FontMetric`, die Text für das Layout misst.
+
+% 0 2 0 09252c876ddce330045a7516883e7838
+
+% 0 1 0 16fba37a04c698c01559e090089a43ec
+
+% 0 2 0 11430c7257e402501970b46b25bbc337
+
+% 0 1 0 050639b15d7f83cf1f9e00dfafe59cb2
+
+% 7 2 0 072019965b56a82a144320deeb405a51
+
+% 2 1 0 09c96c37bd5b7d6a0df5a77e1fb790fa
+
+% 2 1 0 1f2509b2805ea9ae17734b0ae7cb0b04
+
+% 2 1 0 0e7a62faa1a688f91d5e9f884b9626e9
+
+% 0 1 0 1b721669193d352d03a6515f230f3bdc
+
+% 0 1 0 0cd9bfaef8d1e5f4013fe774430bca07
+
+@ 0 22 0 1cdb8ed2fc2befa60dd0df991f435542
++         Von `Chart#revise` zurückgegeben. `Redraw(svg)` trägt die ganze neue Zeichnung, weil
++         sich die Achsen verschoben haben, um die neuen Daten aufzunehmen; `Replace(id, figure)`
++         benennt einen Teil — `series-0`, `legend`, `rank-1` —, dessen Rendering sich
++         unterscheidet, mit der Figur, die ihn ersetzt. Eine Seite, die das SVG enthält, muss
++         nur ein Element anhand seines Bezeichners ersetzen oder das ganze Element, sodass ein
++         Diagramm über einen WebSocket aktuell gehalten werden kann, indem jede Revision
++         gesendet wird. Unveränderte Daten ergeben eine leere Liste.
++   entry #data   die Daten, aus denen das Diagramm erstellt wurde
++   entry #form   die Diagrammart: der Wert `Bars()`, `Lines()`, …, mit etwaigen expliziten Kalibrierungen
++   entry #fit   die Anpassung der Daten an die Art: der eigene Anpassungstyp der Art, mit sichtbaren Achsen
++       `chart.fit.ordinate.transform` bei einem Liniendiagramm, `chart.fit.bands.categories`
++       bei einem Balkendiagramm, `chart.fit.edges` bei einem Histogramm, `chart.fit.total` bei
++       einem Kreisdiagramm.
++   entry #plottable   die `Plottable`-Instanz, die die Daten mit der Art paart
++   entry #drawing   rendert das Diagramm als `Chart.Drawing`: seine Teile unter ihren Bezeichnern
++       Braucht den Stil der Art, eine `ChartPalette`, eine `FontMetric` und einen `Arranger`,
++       wie `.encodable`. Die Zeichnung wird bei jedem Aufruf neu berechnet.
++   entry #revise   das nächste Diagramm für neue Daten, mit der Liste dessen, was sich auf der Seite geändert hat
++       Wenn `accommodates` des `Plottable` sagt, dass die aktuelle Anpassung die neuen Daten
++       noch fasst, wird die Anpassung behalten — die Achsen bleiben stehen —, und jeder Teil,
++       dessen Rendering sich unterscheidet, wird zu einem `Chart.Revision.Replace`; andernfalls
++       werden die Daten neu angepasst, und die einzige Revision ist ein
++       `Chart.Revision.Redraw` des neuen SVG. Die neuen Daten müssen denselben Typ haben: Ein
++       Diagramm aus `Dataset[Double, Double]` wird mit einer weiteren solchen Serie
++       überarbeitet, typischerweise `chart.data.add(point)`.
+
+% 5 1 0 1e86365dacd21435126e72f9a2dbbc8f
+
+@ 0 10 0 1ce98519a1e51ad91ca952943188e66f
++         Was `Dataset#categorical` aus einer numerischen Abszisse macht, oder alles, was von Hand
++         umhüllt wird: `Category(42)` hat die Beschriftung `t"42"`. Eine `Category` ist über ihr
++         `#label` `Categorical`.
++     entry .apply   `Category(value)`: eine Kategorie, beschriftet mit einem beliebigen anzeigbaren Wert
++     entry #label   die Beschriftung, als Text
++   entry .Estimate   ein Wert mit dem Intervall, in dem er vermutlich liegt, gezeichnet mit Fehlerbalken oder einem Band
++       `Estimate(value, lower, upper)`: ein Mittelwert mit seinem Konfidenzintervall, ein Median
++       mit seinen Quartilen. Es ist über seinen `value` `Continuous`, mit `bounds` von
++       `(lower, upper)`, sodass ein Streudiagramm oder Balkendiagramm durch jedes einen
++       Fehlerbalken zeichnet (`Chart.Cartesian#errorBar`) und ein Liniendiagramm ein
++       durchscheinendes Band zwischen den Grenzen füllt (`Lines.Style#band`); die Grenzen zählen
++       auch zur Ausdehnung der Achse, sodass das ganze Intervall auf der Achse liegt.
+
+% 0 1 0 0732fda340b21f921b6eadb34019c6ba
+
+@ 0 1 0 0d8ab66aacd3cd1b1245ef370b680f38
++ entry .Dataset   eine benannte Folge von Punkten: die Dateneinheit, mit der eine Diagrammart verträglich ist
+
+@ 0 7 0 03054e86691295ab15b174a777bd7a3c
++       Eine `Dataset[x, y]` ist ein Name und eine `Sequence` von `(x, y)`-Paaren. Der
++       Abszissentyp bestimmt die Achse: Ein `Text`, ein Enum oder eine `Chart.Category` ist
++       `Categorical` und passt zu `Bars`, `StackedBars` und `Pie`; eine Zahl, eine `Duration`,
++       ein `Instant` oder eine `Quantity` ist `Continuous` und passt zu `Lines` und `Scatter`.
++       Die Ordinate ist immer `Continuous` und darf ein `Chart.Estimate` (mit Fehlerbalken oder
++       einem Band gezeichnet) oder ein `Noted`-Wert (neben seiner Markierung beschriftet) sein.
++       Mehrere Serien sind eine beliebige Collection davon — eine `List`, ein `Set` oder eine
++       `Sequence` —, da die `traversable`-Instanzen der Arten alles abdecken, was sich nach
++       Serien traversieren lässt.
+
+% 0 4 0 0468fc65d6c16afb1413d41b2a9d7cf0
+
+@ 0 11 0 16dc463267435e050292961b9b169ca9
++   entry .apply   `Dataset(name)(points*)`: eine Serie, benannt mit einem beliebigen anzeigbaren Wert, mit ihren Punkten
++       Der Name wird einmal angezeigt, bei der Konstruktion: `Dataset(t"north")(…)`,
++       `Dataset(2024)(…)` oder `Dataset(Quarter.Q1)(…)` ergeben alle einen `Text`-Namen.
++   entry #name   der Name der Serie, als Text: ihr Legendeneintrag
++   entry #points   die Punkte, in der angegebenen Reihenfolge
++       Ein Liniendiagramm sortiert sie vor dem Zeichnen nach der Abszisse; ein Streudiagramm und
++       ein Balkendiagramm behalten die Reihenfolge, die bei Balken die Reihenfolge des ersten
++       Auftretens der Kategorien ist.
++   entry #add   die Serie mit einem weiteren Punkt, in amortisiert konstanter Zeit angehängt
++   entry #categorical   dieselben Punkte mit jeder Abszisse als `Category`, für ein Balkendiagramm über einer numerischen Achse
++       Braucht `x is Showable`. Eine Serie über Eingabegrößen wird zu einem Balken pro Größe statt
++       zu einer Linie über die Größen: `timings.categorical.chart(Bars())`.
+
+% 0 1 0 10724eaa06a520f41bcb51ecbdb99448
+
+@ 0 5 0 15172dad17afc02b000d0b8f3ad74cc6
++       Eine Diagrammart für eine `Dataset[x, y]` oder eine beliebige Collection davon, wobei `x`
++       `Categorical` und `y` `Continuous` mit einer `Calibration` ist. Jede Kategorie ist ein
++       Band der Abszisse, in der Reihenfolge des ersten Auftretens über alle Serien, und darin
++       steigt (oder fällt) ein Balken pro Serie von null bis zum Wert, mit einem Fehlerbalken,
++       wo der Wert ein `Chart.Estimate` ist. Die Ordinate ist bei null verankert, da die Länge
++       eines Balkens seine Bedeutung ist.
+
+% 7 2 0 11d03da4d125173a0e4f96c5066ed7ec
+
+% 7 2 0 02bdd1230d287ebe06ba7974c2fcdf1a
+
+@ 0 6 0 0a5ee9b647a321a11b5a48aa71521175
++       Eine Diagrammart für eine `Dataset[x, y]` oder eine beliebige Collection davon, wobei
++       sowohl `x` als auch `y` `Continuous` mit einer `Calibration` sind. Jede Serie ist eine
++       Polylinie durch ihre nach Abszisse sortierten Punkte; wo die Werte `Chart.Estimate`s
++       sind, wird ein durchscheinendes Band zwischen ihren Grenzen gefüllt; an den Punkten
++       werden Markierungen gezeichnet, wenn `markers` des Stils gesetzt ist; und die Notiz
++       eines `Noted`-Werts wird neben seine Markierung gesetzt. Keine der beiden Achsen ist bei
++       null verankert: Eine Linie zeigt Veränderung, nicht Größe. Dieselbe Anpassung wie
++       `Scatter`.
+
+% 0 2 0 1a43a64ab588f2fa187a1fb53ba8ab0a
+
+% 0 1 0 05e39146f8bda4021253f920c395228e
+
+@ 0 5 0 000630150f361d4a038f21738143f6c7
++       Eine Diagrammart für eine `Dataset[x, y]` oder eine beliebige Collection davon, wobei sowohl
++       `x` als auch `y` `Continuous` mit einer `Calibration` sind. Jeder Punkt ist ein Marker
++       (`Chart.Cartesian#marker`), eine `Chart.Estimate` fügt einen Fehlerbalken hinzu und ein
++       `Noted`-Wert eine Beschriftung neben dem Marker, per Kartusche so platziert, dass Notizen am
++       selben Punkt auf verschiedene Seiten gesetzt werden. Die Anpassung ist genau die eines
++       Liniendiagramms; nur das Zeichnen unterscheidet sich.
+
+% 1 1 0 1d46d07d814be62411342a4b4361b4aa
+
+@ 0 6 0 017a30d7dbaccb9703b2d0cac5646a84
++       Eine Diagrammart für genau eine `Dataset[x, y]`, wobei `x` `Categorical` und `y`
++       `Continuous` ist; eine Collection von Datenreihen lässt sich nicht als Tortendiagramm
++       darstellen. Die Segmente laufen im Uhrzeigersinn von oben, jedes überstreicht seinen
++       Anteil an der Summe der nichtnegativen Werte, und sein Prozentsatz wird hineingesetzt (oder
++       mit einer Führungslinie nach außen verschoben, wo die Beschriftung eines Nachbarn im Weg
++       ist), wenn der Anteil mindestens das `labelThreshold` des Stils beträgt. Ein
++       Tortendiagramm hat keine Achsen und braucht keine `Calibration`.
+
+% 0 1 0 1e47634c6ff518ac02062eb2d3bded2b
+
+% 0 1 0 1a7ac1784f365e9107292157aa64fc61
+
+% 0 1 0 157ee698e2ccbd390c3b99bb4308eac3
+
+% 2 1 0 16f9f7802c3d66371dc8d8e3d4efa95a
+
+% 1 1 0 1e073357278870391c71cb3312374a26
+
+% 1 1 0 1c49b7c17c509615000360d94ef46e31
+
+% 1 1 0 01d546f95e09c7b61325c03bc7a877aa
+
+% 1 1 0 089c3e499d73453c177744047b2b80b6

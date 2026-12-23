@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 1 0 0ff456052d6f0aec12b0074b76c4e44a
++ - Encoding a GIF of many colours is 16–25% faster, the lossy WebP encoder is 11% faster and allocates an eighth as much, for [images](../soundness/modules/images.md), and LZW decoding is 6% faster. ([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 10394c9f93fa3edb1a9baf04688c96f0
++ - Degustation atomises every module of Soundness, where its TASTy reader refused twenty of them, so each can be given a LIRA file with atoms. ([#2883](https://github.com/propensive/soundness/pull/2883))

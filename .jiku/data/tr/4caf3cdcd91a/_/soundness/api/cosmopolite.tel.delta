@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 19 0 0d5386018827ee18066aad691e44dd85
++   entry .encodable   bir yerel ayarı dilinin `t"fr"` gibi kodu olarak yazar
++   entry .inspectable   bir yerel ayarın `Locale(fr)` biçiminde hata ayıklama görüntüsü
++       Kurucu biçimidir; böylece `.encodable` tarafından yazılan yalın kodla karıştırılmaz.
++   entry .decodable   herhangi bir dil kümesinin bir yerel ayarını bir dil kodundan okur
++       Her biri `languages` içindeki bir tür olarak ya da yanında aynı adlı bir dil bulunan herhangi
++       bir tür olarak yazılan, herhangi bir dil kümesinin bir `Locale` değerine çözülür; diller, kod
++       derlenirken türden bulunur. Metin büyük-küçük harf ayrımı yapılmadan okunur ve bölge alt
++       etiketi yok sayılır; bu nedenle `t"FR"`, `t"fr-CA"` ve `t"fr_CA"` hepsi Fransızcadır. Bu
++       dillerden biri olmayan bir kod bir `Locale.Error` bildirir; dolayısıyla çözme işlemi bunun
++       için bir `Tactic` gerektirir.
++   entry .decoder   bir ilk dil ve diğerlerinin bir listesi için çözücü
++       `.decodable` tarafından, türde bulduğu dillerden üretilen şeydir. Bunlardan hiçbiri olmayan
++       bir kod bir `Locale.Error` olarak bildirilir ve ardından ilk dil olarak okunur.
++   entry .Error   metin, desteklenen dillerden biri olmayan bir dili adlandırıyor
++     detail
++         Bir `Locale`, türündeki dillerden biri olmayan bir dil kodundan çözüldüğünde bildirilir.
++         İletisi, kodu ve desteklenen kodları adlandırır.
++     entry #code   okunan dil kodu
++     entry #supported   yerel ayarın olabileceği dillerin kodları
++   entry #language   bu yerel ayarın konuştuğu dil

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 2 0 0bb252b38a9408640a132ffb538d23f1
++   baseline  13 plików używa posortowanych kolekcji stdlib (2026-12-21, gdy kryterium przestało liczyć własny TreeMap kompilatora, transformator drzew, który wymienia osiem plików i którego żadna nasza kolekcja nie mogłaby zastąpić; 21 razem z nimi dnia 2026-12-21, 19 dnia 2026-12-15, gdy kryterium przekazało TrieMap do core-9; razem z nim 22 dnia 2026-12-15, 32 dnia 2026-12-06, 31 dnia 2026-10-21, 32 dnia 2026-09-25, 16 dnia 2026-08-01). Z tych 13 pięć potrzebuje najbliższego klucza lub zakresu kluczy, jeden najstarszego wpisu, a reszta tylko swoich kluczy w kolejności
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 15b935dbdf195c4710809c9d4e9a6b26
++   baseline  Sequence jest nieprzezroczystym aliasem scala.collection.immutable.Vector; 153 pliki poza proscenium używają ArrayBuffer, ListBuffer, ArrayList lub VectorBuilder, a 34 wymieniają Vector (2026-12-15)
++   criterion  Sequence jest własnym wektorem proscenium o rozluźnionej podstawie (relaxed-radix), z wyłączną formą mutowalną zamrażaną w stałym czasie; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l liczy tylko pliki graniczne
+
+@ 0 2 0 1dd39329c25bc6981b55866b333e27cc
++   baseline  27 plików używa kolejki, kolejki dwustronnej, kolejki priorytetowej, zbioru bitów, LongMap albo mapy słabej lub kluczowanej tożsamością ze stdlib lub Javy (2026-12-15)
++   criterion  proscenium dostarcza każdą z nich; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l liczy tylko pliki graniczne
+
+@ 0 2 0 0e07350b9c0fecd11b954dcdfaf8d93f
++   baseline  benchmarki proscenium obejmują Map i Set względem tych ze stdlib; List, Chain, Sequence, Ledger i kolekcje mutowalne nie mają żadnych (2026-12-15)
++   criterion  każda kolekcja proscenium ma benchmark każdej operacji, na której polegają jej użytkownicy, względem kolekcji ze stdlib lub Javy, którą zastępuje, zapisywany przy każdym commicie, i żadna nie jest wolniejsza ponad szum pomiaru

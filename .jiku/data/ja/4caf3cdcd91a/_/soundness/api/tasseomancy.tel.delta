@@ -1,0 +1,131 @@
+jiku 2 language
+
+@ 0 16 0 18029df77cea84441b826084ef6f2057
++     - 形は型の中にある。
++       `Dataset[x, y]` は名前の付いた点の並びであり、その横軸の型が軸を決める：`Text`、列挙型、`Chart.Category` は `Categorical` であり、数値、`Duration`、`Instant`、任意の `Quantity` は `Continuous` である。
++       `Samples[y]` は生の測定値、`Chart.Estimate` は区間を伴う値、`Noted` は注記を伴う値であり、`Weighted` かつ `Progressive` なノードの `Dag` は依存グラフである。
++     - 種類は値である（`Bars()`、`StackedBars()`、`Lines()`、`Scatter()`、`Pie()`、`Histogram()`、`Boxes()`、`Annulus()`）。`data.chart(kind)` は、その種類がデータの形を描けると `Plottable` インスタンスが言う場合にのみコンパイルされる：三つの系列の円グラフや、カテゴリーのラベルを通る折れ線はコンパイルエラーである。
++     - 適合（各軸の範囲、変換、刻み）は軸の値の型をキーとする `Calibration` が選び、スコープにある given、`calibrations` からのインポート、あるいは種類への引数によって上書きされる。
++       結果は `Scale` か `Bands` であり、ただのデータである。これがあるので、チャートは新しいデータがまだ軸に収まるかどうかを判断できる。
++     - スタイルは `Chart.Style` 値（デフォルトは `Chart.Standard`）であり、描かれる構成要素ごとのメソッド、役割で名付けた色の `ChartPalette`、そしてレイアウトのためにテキストを測る `FontMetric` を持つ。
+
+% 0 2 0 09252c876ddce330045a7516883e7838
+
+% 0 1 0 16fba37a04c698c01559e090089a43ec
+
+% 0 2 0 11430c7257e402501970b46b25bbc337
+
+% 0 1 0 050639b15d7f83cf1f9e00dfafe59cb2
+
+% 7 2 0 072019965b56a82a144320deeb405a51
+
+% 2 1 0 09c96c37bd5b7d6a0df5a77e1fb790fa
+
+% 2 1 0 1f2509b2805ea9ae17734b0ae7cb0b04
+
+% 2 1 0 0e7a62faa1a688f91d5e9f884b9626e9
+
+% 0 1 0 1b721669193d352d03a6515f230f3bdc
+
+% 0 1 0 0cd9bfaef8d1e5f4013fe774430bca07
+
+@ 0 22 0 1cdb8ed2fc2befa60dd0df991f435542
++         `Chart#revise` が返す。
++         `Redraw(svg)` は新しい描画全体を運ぶ。軸が新しいデータに合わせて動いたからである。`Replace(id, figure)` は描画の異なる一つの部分（`series-0`、`legend`、`rank-1`）を、それを置き換える図形とともに名指す。
++         SVG を保持するページは、要素を識別子で置き換えるか、要素全体を置き換えるだけでよいので、各改訂を送ることで、チャートを WebSocket 越しに最新に保てる。
++         データが変わらなければ空のリストになる。
++   entry #data   チャートの元となったデータ
++   entry #form   チャートの種類：`Bars()`、`Lines()`、… の値。明示的な較正を伴うこともある
++   entry #fit   データの種類への適合：その種類自身の適合の型であり、軸が見える
++       折れ線グラフでは `chart.fit.ordinate.transform`、棒グラフでは `chart.fit.bands.categories`、ヒストグラムでは `chart.fit.edges`、円グラフでは `chart.fit.total` である。
++   entry #plottable   データを種類と組にする `Plottable` インスタンス
++   entry #drawing   チャートを `Chart.Drawing` として描画する：部分をその識別子の下に置く
++       `.encodable` と同様に、種類のスタイル、`ChartPalette`、`FontMetric`、`Arranger` が必要である。
++       描画は呼び出しのたびに新たに計算される。
++   entry #revise   新しいデータに対する次のチャートと、ページ上で変わったもののリスト
++       `Plottable` の `accommodates` が、現在の適合がまだ新しいデータを収めると言うなら、適合は保たれ（軸は動かない）、描画の異なる部分はそれぞれ `Chart.Revision.Replace` になる。そうでなければデータは適合し直され、ただ一つの改訂は新しい SVG の `Chart.Revision.Redraw` である。
++       新しいデータは同じ型でなければならない：`Dataset[Double, Double]` のチャートは、そうした別の系列で改訂する。典型的には `chart.data.add(point)` である。
+
+% 5 1 0 1e86365dacd21435126e72f9a2dbbc8f
+
+@ 0 10 0 1ce98519a1e51ad91ca952943188e66f
++         `Dataset#categorical` が数値の横軸から作るもの、あるいは手で包んだ任意のものである：`Category(42)` のラベルは `t"42"` である。
++         `Category` は、その `#label` によって `Categorical` である。
++     entry .apply   `Category(value)`：表示可能な任意の値でラベルを付けたカテゴリー
++     entry #label   ラベル。テキストで表す
++   entry .Estimate   値があると考えられる区間を伴う値。誤差棒か帯で描かれる
++       `Estimate(value, lower, upper)`：信頼区間を伴う平均や、四分位数を伴う中央値である。
++       その `value` によって `Continuous` であり、`bounds` は `(lower, upper)` なので、散布図や棒グラフではそれぞれに誤差棒が描かれ（`Chart.Cartesian#errorBar`）、折れ線グラフでは境界の間に半透明の帯が塗られる（`Lines.Style#band`）。境界も軸の範囲に算入されるので、区間全体が軸に収まる。
+
+% 0 1 0 0732fda340b21f921b6eadb34019c6ba
+
+@ 0 1 0 0d8ab66aacd3cd1b1245ef370b680f38
++ entry .Dataset   名前の付いた一つの点の並び：チャートの種類が互換となるデータの単位
+
+@ 0 7 0 03054e86691295ab15b174a777bd7a3c
++       `Dataset[x, y]` は、名前と `(x, y)` の組の `Sequence` である。
++       横軸の型が軸を決める：`Text`、列挙型、`Chart.Category` は `Categorical` であり、`Bars`、`StackedBars`、`Pie` に合う。数値、`Duration`、`Instant`、`Quantity` は `Continuous` であり、`Lines` と `Scatter` に合う。
++       縦軸は常に `Continuous` であり、`Chart.Estimate`（誤差棒か帯で描かれる）や `Noted` 値（マーカーの横にラベルが付く）であってもよい。
++       複数の系列は、それらの任意のコレクション（`List`、`Set`、`Sequence`）である。各種類の `traversable` インスタンスが、系列で走査できるものすべてを扱うからである。
+
+% 0 4 0 0468fc65d6c16afb1413d41b2a9d7cf0
+
+@ 0 11 0 16dc463267435e050292961b9b169ca9
++   entry .apply   `Dataset(name)(points*)`：表示可能な任意の値で名付けた、点を伴う系列
++       名前は構築時に一度だけ表示される：`Dataset(t"north")(…)`、`Dataset(2024)(…)`、`Dataset(Quarter.Q1)(…)` はいずれも `Text` の名前を与える。
++   entry #name   系列の名前。テキストで表し、凡例の項目になる
++   entry #points   点。与えられた順に並ぶ
++       折れ線グラフは描画の前にそれらを横軸で並べ替える。散布図と棒グラフは順序を保ち、棒グラフではそれがカテゴリーが最初に現れる順になる。
++   entry #add   点を一つ加えた系列。償却定数時間で追加する
++   entry #categorical   各横軸の値を `Category` にした同じ点。数値の軸に対する棒グラフのため
++       `x is Showable` が必要である。
++       入力サイズに対する系列は、サイズに対する折れ線ではなく、サイズごとの棒になる：`timings.categorical.chart(Bars())`。
+
+% 0 1 0 10724eaa06a520f41bcb51ecbdb99448
+
+@ 0 5 0 15172dad17afc02b000d0b8f3ad74cc6
++       一つの `Dataset[x, y]` またはその任意のコレクションのためのチャートの種類であり、`x` は `Categorical`、`y` は `Calibration` を伴う `Continuous` である。
++       各カテゴリーは横軸の帯であり、すべての系列を通して最初に現れた順に並ぶ。その中では系列ごとに一本の棒が零から値まで伸び（あるいは下がり）、値が `Chart.Estimate` であるところには誤差棒が付く。
++       縦軸は零に固定される。棒の長さこそがその意味だからである。
+
+% 7 2 0 11d03da4d125173a0e4f96c5066ed7ec
+
+% 7 2 0 02bdd1230d287ebe06ba7974c2fcdf1a
+
+@ 0 6 0 0a5ee9b647a321a11b5a48aa71521175
++       一つの `Dataset[x, y]` またはその任意のコレクションのためのチャートの種類であり、`x` と `y` はどちらも `Calibration` を伴う `Continuous` である。
++       各系列は、横軸で並べ替えた点を通る折れ線である。値が `Chart.Estimate` であるところでは、その境界の間に半透明の帯が塗られる。スタイルの `markers` が設定されていれば点にマーカーが描かれ、`Noted` 値の注記はマーカーの横に組まれる。
++       どちらの軸も零には固定されない：線が示すのは大きさではなく変化だからである。
++       適合は `Scatter` と同じである。
+
+% 0 2 0 1a43a64ab588f2fa187a1fb53ba8ab0a
+
+% 0 1 0 05e39146f8bda4021253f920c395228e
+
+@ 0 5 0 000630150f361d4a038f21738143f6c7
++       一つの `Dataset[x, y]` またはその任意のコレクションのためのチャートの種類であり、`x` と `y` はどちらも `Calibration` を伴う `Continuous` である。
++       すべての点はマーカー（`Chart.Cartesian#marker`）になり、`Chart.Estimate` は誤差棒を加え、`Noted` 値はマーカーの横にラベルを加える。ラベルは cartouche が配置するので、同じ点の注記は異なる側に組まれる。
++       適合は折れ線グラフのものとまったく同じであり、描き方だけが異なる。
+
+% 1 1 0 1d46d07d814be62411342a4b4361b4aa
+
+@ 0 6 0 017a30d7dbaccb9703b2d0cac5646a84
++       ちょうど一つの `Dataset[x, y]` のためのチャートの種類であり、`x` は `Categorical`、`y` は `Continuous` である。系列のコレクションは円グラフとして描けない。
++       扇形は上から時計回りに並び、それぞれが非負の値の合計に対する自身の割合だけの角度を占める。割合がスタイルの `labelThreshold` 以上であれば、その百分率が内側に組まれる（隣のラベルが邪魔になる場所では、引き出し線を付けて外側へ移される）。
++       円グラフには軸がなく、`Calibration` を必要としない。
+
+% 0 1 0 1e47634c6ff518ac02062eb2d3bded2b
+
+% 0 1 0 1a7ac1784f365e9107292157aa64fc61
+
+% 0 1 0 157ee698e2ccbd390c3b99bb4308eac3
+
+% 2 1 0 16f9f7802c3d66371dc8d8e3d4efa95a
+
+% 1 1 0 1e073357278870391c71cb3312374a26
+
+% 1 1 0 1c49b7c17c509615000360d94ef46e31
+
+% 1 1 0 01d546f95e09c7b61325c03bc7a877aa
+
+% 1 1 0 089c3e499d73453c177744047b2b80b6

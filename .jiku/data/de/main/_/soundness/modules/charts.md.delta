@@ -16,7 +16,7 @@ jiku 2 language
 
 % 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
 
-@ 0 8 0 1bf54537a1e658c816c643125199388b
+@ 2 8 0 1002d7bf4f7918611edbe0a990175749
 + Einen Graphen anzuordnen macht den größten Teil dessen aus, was das Zeichnen kostet, und wächst
 + schnell mit dem Graphen. Eine Anpassung hält in `edges` die Kanten des Graphen fest, für den sie
 + angeordnet wurde, und ein Graph mit denselben Knoten, jeder von derselben Größe, und denselben

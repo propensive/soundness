@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 2 0 02a73ed7d81564011b9f0f48f6de03b7
++   baseline  13 files use sorted stdlib collections (2026-12-21, when the criterion stopped counting the compiler's own TreeMap, a tree transformer which eight files name and no collection of ours could replace; 21 with those on 2026-12-21, 19 on 2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01). Of the 13, five need the nearest key or a range of keys, one the oldest entry, and the rest only their keys in order
++   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 1 0 1bb7ff5607c33013153d5bbf558f3c21
++   baseline  Sequence is a relaxed-radix vector of proscenium's own, and Buffer its exclusive mutable form, frozen and thawed in constant time; 152 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder (2026-12-21, when Sequence was given what a buffer is used for: copying out to an array, adding many elements at once, searching, sorting in place, taking from its end, and keeping its arrays when it is emptied; 153 on 2026-12-20; Sequence, named Sequence until 0.85.0, was an opaque alias of scala.collection.immutable.Vector on 2026-12-15, with the same 153 files)
+
+@ 0 2 0 0b2fb4cbc336f64f0ced3c5de1025207
++   baseline  28 files use a stdlib or Java queue, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-21; 27 on 2026-12-15). A table keyed by identity is already a Registry or a Pool with identityEquality, and a LongMap a Map of its shape, so the three files which name IdentityHashMap and the one which names LongMap have only to change; proscenium has had a Queue since 2026-12-21, which acyclicity, telekinesis's HTTP/2 machine and scintillate's reactor use; the queues which are left are shared between threads, are searched as well as taken from, or are in classes which are not exclusive
++   criterion  proscenium provides a queue, a heap, a set of bits and a table held weakly; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
+
+@ 0 1 0 092c901641949fa71199a152ff929153
++   baseline  proscenium's benchmarks cover Map and Set against the stdlib's, and Sequence and Buffer against Vector and ArrayBuffer; List, Chain, Ledger and the other mutable collections have none (2026-12-20; Sequence and Sequence had none on 2026-12-15)

@@ -1,8 +1,6 @@
 jiku 2 release
 
-@ 0 2 0 02a73ed7d81564011b9f0f48f6de03b7
-+   baseline  13 files use sorted stdlib collections (2026-12-21, when the criterion stopped counting the compiler's own TreeMap, a tree transformer which eight files name and no collection of ours could replace; 21 with those on 2026-12-21, 19 on 2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01). Of the 13, five need the nearest key or a range of keys, one the oldest entry, and the rest only their keys in order
-+   criterion  git grep -lE '(mutable\.|scm\.|sci\.|immutable\.|ju\.|util\.)(TreeMap|TreeSet|SortedMap|SortedSet)|\b(TreeMap|TreeSet|SortedMap|SortedSet)\[' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+% 0 2 0 0bb252b38a9408640a132ffb538d23f1
 
 @ 0 1 0 024e69fca8204ae014e30eec0c1b85a0
 +   baseline  1921 while loops, 1014 readUnchecked, 524 charAt in lib core (2026-12-23; 1727, 993, 524 on 2026-12-06; 1669, 993, 514 on 2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
@@ -42,7 +40,7 @@ jiku 2 release
 +
 + item
 
-@ 0 33 0 04f655f0cf9a2a5700f9b3f323b24115
+@ 0 33 0 1ed498fe0d9db96c11ed14637b8e76de
 
 @ 0 1 0 02002b56f377481b0474718007ea7ef9
 +   baseline  351 untrackedCaptures occurrences (2026-12-23; 337 on 2026-12-06; 385 on 2026-10-21; 484 on 2026-10-08; 507 on 2026-10-07; 468 on 2026-09-25; 288 on 2026-08-01)

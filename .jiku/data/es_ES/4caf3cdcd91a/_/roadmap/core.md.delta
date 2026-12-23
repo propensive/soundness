@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 9 0 0af7cdaa166f9e7e17c726dfe5d7758f
++ La lista enlazada, la lista perezosa, la secuencia indexada, el mapa, el conjunto y el mapa ordenado
++ por inserción son estructuras propias de la plataforma, y también lo son el mapa, el conjunto y el
++ mapa ordenado mutables a partir de los que se congela cada uno de los tres últimos. Un mapa
++ construido en un solo paso es una tabla plana, con formas sin boxing para claves y valores
++ primitivos, y un mapa cuyas claves se conocen de antemano se lee mediante un hash perfecto. Un mapa
++ o un conjunto mutable puede compartirse entre hilos en una celda que lo presta bajo un bloqueo. La
++ secuencia indexada es un vector de radix relajado, que mantiene sin boxing los elementos primitivos.
++ Su forma mutable, mantenida en exclusiva, escribe en su sitio en cualquiera de los dos extremos y en
++ cualquier posición, y se congela en la inmutable, o se descongela a partir de ella, en tiempo
++ constante. Ninguna de las colecciones de la plataforma es por debajo una estándar.
+
+@ 0 10 0 0975e37e532c66bd190d1221b0ebff07
++ Las estructuras que faltan van primero, porque cada nueva biblioteca que necesita una aumenta la
++ deuda. La forma mutable de la secuencia indexada es el búfer ampliable, y sustituye a los búferes
++ estándar, que son los más numerosos de los usos que quedan (`core-7`). Les siguen el mapa y el
++ conjunto ordenados (`core-1`), y después la cola, el montículo, el conjunto de bits y la tabla
++ mantenida de forma débil (`core-8`). Una tabla indexada por identidad no está entre ellas: un
++ `Registry` o un `Pool` lo es cuando se le da `identityEquality`. La cola ya está: `Queue` es un
++ anillo de la clase propia de sus elementos, así que tiene dos extremos sin coste añadido, aunque
++ ninguna biblioteca necesita todavía el segundo. Una clase exclusiva guarda una en un campo, como la
++ máquina de HTTP/2 guarda los identificadores de sus flujos, sin boxing. Las colas que quedan se
++ comparten entre hilos y esperan al canal (`core-9`), o están en clases que no son exclusivas.

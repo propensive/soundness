@@ -50,22 +50,11 @@ jiku 2 release
 + layers, where speed matters most.
 +
 
-@ 0 14 0 0b17eef5b4fde1700178bcc88db0a314
+@ 0 16 0 1ec703f1893809501101faf5844ed0dc
 
-@ 0 4 0 06320c051a22ac7815ddcdd999ec8636
-+ debt. The mutable form of the indexed sequence is the growable buffer, and it replaces the
-+ standard buffers, which are the most numerous of the remaining uses (`core-7`). The sorted map and set
+% 0 9 0 118cd9791103ba570ef12c7eb84e64eb
 
-@ 0 2 0 0983b36d25060fd81f8a8ef9c9344815
-+ follow (`core-1`), and then the queue, the heap, the set of bits and the table held weakly
-+ (`core-8`). A table keyed by identity is not among them: a `Registry` or a `Pool` is one when it
-+ is given `identityEquality`. The queue is there now: `Queue` is a ring of the elements' own kind,
-+ so it has two ends for nothing more, though no library yet needs the second. An exclusive
-+ class holds one in a field, as the HTTP/2 machine holds the ids of its streams, unboxed. The
-+ queues which are left are shared between threads and wait for the channel (`core-9`), or are
-+ in classes which are not exclusive.
-
-@ 2 0 0 19cba32161fa671e0cd4721e902b3f6a
+@ 2 0 0 0061f5d0ca363746129cc87427e34d78
 + Concurrent code is next (`core-9`). The cell which lends a mutable map or set to one thread at a
 + time becomes one cell for any exclusive collection, and a channel carries values between tasks
 + where a blocking queue does today. With those, the concurrent collections of the standard

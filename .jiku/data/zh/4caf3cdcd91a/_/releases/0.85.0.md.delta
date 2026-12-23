@@ -1,0 +1,70 @@
+jiku 2 language
+
+% 0 1 0 1d1f6b54e2b31d2a1d9cc4ca8cb6dc08
+
+@ 0 1 0 1aab4efe6a575ee017e3fa47806c084d
++ 于 2026年12月23日发布，自 0.84.0 以来共合并 19 个拉取请求。需要更新代码的变更列在[迁移说明](https://github.com/propensive/soundness/blob/main/etc/migration/0.85.0.md)中。
+
+@ 0 1 0 0b363faec9b0e0600003d4e0bb9ae11c
++ ## 综合
+
+@ 0 5 0 11fcc26ded6345ea16aa27c9a47b9356
++ - 四十个库中用作工作存储的缓冲区、哈希表和向量改为 Soundness 自己的集合，而此前是 Java 和 Scala 标准库的集合，公开签名没有任何变化。([#2874](https://github.com/propensive/soundness/pull/2874))
++ - 编译 Soundness 会产生约 300 条不同的警告，而此前是数千条，`-Zdistinct-unions` 不再传给编译器。([#2866](https://github.com/propensive/soundness/pull/2866))
++ - `soundness` 还导出 `Bolt`、`CollationRule`、`CollationTable`、`grouped`、`JavaIdentifier`、`Kalman` 和 `Ruler`，此前它们只能通过各自的包访问。([#2866](https://github.com/propensive/soundness/pull/2866))
++ - 在更正了其中的两处故障之后，0.84.0 的文档可以编译，`etc/release-docs.sh` 从 `RELEASE_DOCS_REF` 指定的较晚提交中取得文档，因此可以在该标签的检出中手动运行。([#2862](https://github.com/propensive/soundness/pull/2862))
++ - 构建固定使用 Fuel 0.21.0，它由 Proscala 1.8.1 构建，发布时不再在每个使用它的项目中开启拉取请求。([#2863](https://github.com/propensive/soundness/pull/2863))
+
+@ 0 1 0 1d3055332f17d8e51eff71af5b744333
++ ## 核心
+
+@ 0 10 0 1548fa502c760df1158b80e4a95a8ffe
++ - `Sequence` 是 Proscenium 自己的树，而此前其底层是标准库的 `Vector`，因此 prelude 中没有任何集合是标准库的集合：`sequence.stdlib` 是常数时间的 `IndexedSeq` 视图，在 `Sequence` 与 `Vector` 之间进行类型转换会抛出异常，见[集合](../soundness/modules/collections.md)。([#2868](https://github.com/propensive/soundness/pull/2868))
++ - 由 `Int`、`Long`、`Double`、`Float`、`Short`、`Char`、`Byte` 或 `Boolean` 构成的 `Sequence` 不装箱地保存其元素，这由总能找到的 `Sequence.Shape` 选定；连接两个序列，或在序列中间插入或删除，只需对数时间，而此前是线性时间。([#2868](https://github.com/propensive/soundness/pull/2868))
++ - `Buffer` 是 `Sequence` 的可变形式，通过独占引用就地写入：`Sequence.freeze` 由缓冲区得到序列，`Sequence.thaw` 由序列得到缓冲区，都只需常数时间，在 `Sequence.build` 块中 `Buffer` 取代了 `Sequence.Builder`。([#2868](https://github.com/propensive/soundness/pull/2868), [#2882](https://github.com/propensive/soundness/pull/2882))
++ - `Buffer` 用 `copy` 和 `array()` 复制到数组，用 `extend` 从数组或 `Sequence` 填充，用 `has`、`where` 和 `seek` 搜索，用 `sort()` 和 `order` 就地排序，用 `clear()` 清空而不放弃其存储。([#2872](https://github.com/propensive/soundness/pull/2872))
++ - `Buffer` 以一个八个元素的尾部开始，因此构造并填满一个含八个字符串的缓冲区所需的时间约为 `ArrayBuffer` 的一倍半，而此前接近三倍。([#2878](https://github.com/propensive/soundness/pull/2878))
++ - 在 1,024 个元素时，按索引读取 `Sequence` 与 `Vector` 大致持平，而此前最多慢三分之一，在末尾追加、在开头添加和插入时的分配更少。([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `+:` 和 `:+` 是 `Sequence` 的模式，因此 `case first +: rest` 和 `case most :+ last` 可以从任一端把它拆开。([#2870](https://github.com/propensive/soundness/pull/2870))
++ - `Queue` 是一个可变的、独占的双端队列，保存在一个环形数组中，该数组不装箱地保存 `Int` 或 `Long`：`add` 和 `take` 以先进先出的方式操作它，`prepend` 和 `pull` 操作另一端，`head` 和 `last` 读取一端或给出 `Unset`。([#2873](https://github.com/propensive/soundness/pull/2873))
++ - `Scroll` 既保存基本类型，也保存引用：`pull()` 移除并返回它的最后一个元素，`copy` 把它的元素写入数组，`clear` 释放它所持有的引用。([#2877](https://github.com/propensive/soundness/pull/2877))
++ - `Scroll` 用 `sort()` 就地排序，依据作用域内的 `SortAlgorithm` 及其元素的 `Comparable`，与数组一样。([#2881](https://github.com/propensive/soundness/pull/2881))
+
+@ 0 1 0 034acbb803f9ae4110423ae5f2ece6b6
++ ## 命令行与系统
+
+@ 0 1 0 1403483fbbf1fc7e1f157c3a52a3c136
++ - 在[终端](../soundness/modules/terminal.md)中，位于 `Teletype` 末尾的超链接，在该文本被置入另一文本、被追加内容或与其他文本连接时，会在它结束的地方关闭，而此前链接会延续到其后的任何内容之上。([#2880](https://github.com/propensive/soundness/pull/2880))
+
+@ 0 1 0 05b414a1afc56e3b04af9457409734df
++ ## 数据
+
+@ 0 4 0 124669440db1a6e8186eae5f5ad1cda8
++ - 四个解析器把它们的池化缓冲区保存在 `Scroll` 中，这使解析 DSV 快 3.5%，[TEL](../soundness/modules/tel.md) 快 3%，[JSON](../soundness/modules/json.md) 快 1.5%。([#2877](https://github.com/propensive/soundness/pull/2877))
++ - RaTEL 的写入器、读取器、布局和传输把它们的工作列表保存在 `Scroll` 中，而此前保存在 `java.util.ArrayList` 中，速度与以前一样。([#2881](https://github.com/propensive/soundness/pull/2881))
++ - 以 `Sequence` 命名的编解码器 given 重新用回它的名称：`Json.fieldSequence`、`Tel.fieldSequence`、`Xml.fieldSequence`、`Optical.ordinalSequence`，以及 `Protobuf` 中的四个，此前都以 `Series` 命名。([#2882](https://github.com/propensive/soundness/pull/2882))
++ - 编码多色 GIF 快 16–25%，有损 WebP 编码器快 11%，分配量为原来的八分之一，用于[图像](../soundness/modules/images.md)，LZW 解码快 6%。([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 0fe288c935aac4b20a0607bd55b3db75
++ ## 科学
+
+@ 0 1 0 0fd9d5f4025c6ada118a2403a2710f29
++ - `DagDiagram` 和 `LaneDagDiagram` 在 `lines`、`nodes`、`tiles` 和 `render` 中接受并返回 Soundness 的 `List`，并且只通过 `Discernible` 比较其节点，用于[树](../soundness/modules/trees.md)。([#2876](https://github.com/propensive/soundness/pull/2876))
+
+@ 0 1 0 092e409c8fdbaddd1775acfd63626898
++ ## 工具
+
+@ 0 5 0 0e33a74e834a9d281e79cead764984b1
++ - Degustation 可以把 Soundness 的每个模块原子化，而此前它的 TASTy 读取器拒绝其中二十个，因此每个模块都可以得到一个带原子的 LIRA 文件。([#2883](https://github.com/propensive/soundness/pull/2883))
++ - 如果一个项的 `@targetName` 与其名称不同，它的键会在方括号中带上该目标，例如 `phalanx.Lane.+[add](java.lang.Object)phalanx.Lane`，因此擦除后相同的重载有不同的键。([#2883](https://github.com/propensive/soundness/pull/2883))
++ - 对于双方都能读取的 101 个模块，Degustation 的读取器在每个原子上都与编译器一致，键与键相同，字节与字节相同：原子不涉及捕获集，也不会为构造器代理或上下文界定的伴生对象生成原子。([#2884](https://github.com/propensive/soundness/pull/2884))
++ - 早先版本生成的原子无法与本版本的原子比较，因此凡是以原子为键或按原子缓存的东西都必须重新生成。([#2883](https://github.com/propensive/soundness/pull/2883), [#2884](https://github.com/propensive/soundness/pull/2884))
++ - 对于 TASTy 名称表之外的名称引用，Degustation 抛出 `UnpickleException`，而此前抛出 `IndexOutOfBoundsException`。([#2876](https://github.com/propensive/soundness/pull/2876))
+
+% 0 1 0 099806cd5fa802f10055c6483b64678d
+
+@ 0 4 0 03f4e6e3c9cb0d7f0f3d89cc1a0b352d
++ - [图表](../soundness/modules/charts.md)类型 `Series` 更名为 `Dataset`，其成员和它绘制的 SVG 不变。([#2867](https://github.com/propensive/soundness/pull/2867))
++ - `Annulus` 根据它的适配绘制，适配把它布局时所依据的图的边记录在 `Annulus.Fit` 的新字段 `edges` 中，因此节点、大小和边都相同的图不会被再次布局。([#2879](https://github.com/propensive/soundness/pull/2879))
++ - `Http2.Machine#flush` 接受一个 `Queue[ByteBuffer]`，而此前接受 `java.util.ArrayDeque`，HTTP/2 连接的流标识符不装箱。([#2873](https://github.com/propensive/soundness/pull/2873))
++ - [HTTP 客户端](../soundness/modules/http-client.md)教程说明了在读取响应体时连接失败的情况下 `receive` 引发的 `Truncation.Error`。([#2853](https://github.com/propensive/soundness/pull/2853))

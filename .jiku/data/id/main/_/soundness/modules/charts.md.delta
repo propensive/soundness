@@ -16,7 +16,7 @@ jiku 2 language
 
 % 0 1 0 15fbe6f74647d17716c98f2fc7e9912c
 
-@ 0 8 0 1bf54537a1e658c816c643125199388b
+@ 2 8 0 1002d7bf4f7918611edbe0a990175749
 + Menata sebuah graf adalah sebagian besar biaya menggambarnya, dan biaya itu tumbuh cepat seiring
 + grafnya. Sebuah pencocokan mencatat sisi-sisi graf yang menjadi dasar penataannya, dalam `edges`,
 + dan graf dengan node yang sama, masing-masing berukuran sama, serta sisi-sisi yang sama digambar

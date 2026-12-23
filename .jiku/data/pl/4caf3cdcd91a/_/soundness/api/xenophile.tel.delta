@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 35 0 18d5116640ac9b2d0a54761950cffd53
++   entry .apply   opakowuje wartość nośnika jako `Js`
++   entry .as   opakowana wartość w typie jej nośnika: `js.as[String]`
++       Rozszerzenie dla `Js`; niesprawdzane rzutowanie, więc nośnik musi być tym, który wskazuje kodek.
++   entry .s8Encodable   `S8` przechodzi jako `Byte`
++   entry .s8Decodable   `S8` odczytany z `Byte`
++   entry .s16Encodable   `S16` przechodzi jako `Short`
++   entry .s16Decodable   `S16` odczytany z `Short`
++   entry .s32Encodable   `S32` przechodzi jako `Int`
++   entry .s32Decodable   `S32` odczytany z `Int`
++   entry .u8Encodable   `U8` przechodzi jako `Byte`, według swoich bitów
++   entry .u8Decodable   `U8` odczytany z bitów `Byte`
++   entry .u16Encodable   `U16` przechodzi jako `Short`, według swoich bitów
++   entry .u16Decodable   `U16` odczytany z bitów `Short`
++   entry .u32Encodable   `U32` przechodzi jako `Int`, według swoich bitów
++   entry .u32Decodable   `U32` odczytany z bitów `Int`
++   entry .intEncodable   `Int` przechodzi jako on sam
++   entry .intDecodable   `Int` odczytany jako on sam
++   entry .doubleEncodable   `Double` przechodzi jako on sam
++   entry .doubleDecodable   `Double` odczytany jako on sam
++   entry .boolEncodable   `Boolean` przechodzi jako on sam
++   entry .boolDecodable   `Boolean` odczytany jako on sam
++   entry .textEncodable   `Text` przechodzi jako `String`
++   entry .textDecodable   `Text` odczytany z `String`
++   entry .unitDecodable   `Unit` odczytany z czegokolwiek: wynik wywołania wykonanego dla jego efektu
++   entry .foreignEncodable   `Foreign` przechodzi jako wartość JavaScriptu, którą przechowuje
++   entry .foreignDecodable   `Foreign` odczytany jako sama wartość JavaScriptu
++   entry .optionalEncodable   `Optional` przechodzi jako swoja wartość albo jako `null`, gdy jest `Unset`
++   entry .optionalDecodable   `Optional` odczytany z wartości, która może być `null` lub `undefined`
++   entry .listDecodable   `List` odczytana z tablicy JavaScriptu, element po elemencie
++       Dla każdego typu elementu, który sam jest `Decodable in Js`, więc obca tablica może być
++       argumentem typu `call`: `window.navigator.languages.call[List[Text]]()`.
++   entry .seriesDecodable   `Sequence` odczytana z tablicy JavaScriptu, element po elemencie
++   entry .urlEncodable   adres przechodzi jako swój tekst
++   entry .urlDecodable   adres odczytany z tekstu wartości JavaScriptu, takiej jak `URL`
++   entry #value   opakowana wartość nośnika, bez typu

@@ -26,7 +26,7 @@ jiku 2 language
 @ 0 1 0 1a4a67e07888ad1c0ef0d86b1b445d9a
 + 请求有三种失败方式，每种都是一个独立类型的错误：
 
-@ 0 1 0 023aaed691add21f09e4d3251af58a12
+@ 1 1 0 19509ec832c924f30a4e33af402aba4b
 + row  `Truncation.Error`  读取正文期间连接失败  失败之前已读取的数量，以 `Memory` 表示
 
 @ 0 2 0 11a99bf5175eddab0df486235785ccbe
@@ -36,4 +36,4 @@ jiku 2 language
 + 在上面导入的 `throwUnsafely` [策略]下，它们中的任何一个都会作为异常抛出。
 + 不应抛出异常的方法则用 [`raises`][raises] 声明这些错误，由其调用者选择如何处理它们；[错误](errors.md)介绍了各种选择。
 
-@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8
+@ 2 4 0 1e94d930112757f005b1a56d514c38fe

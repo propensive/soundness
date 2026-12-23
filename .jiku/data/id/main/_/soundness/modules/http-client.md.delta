@@ -29,7 +29,7 @@ jiku 2 language
 + Permintaan gagal dengan salah satu dari tiga cara, dan masing-masing adalah galat dengan tipenya
 + sendiri:
 
-@ 0 1 0 023aaed691add21f09e4d3251af58a12
+@ 1 1 0 19509ec832c924f30a4e33af402aba4b
 + row  `Truncation.Error`  koneksi gagal saat body sedang dibaca  jumlah yang terbaca sebelum kegagalan, sebagai `Memory`
 
 @ 0 2 0 11a99bf5175eddab0df486235785ccbe
@@ -41,4 +41,4 @@ jiku 2 language
 + itu, dengan [`raises`][raises], dan pemanggilnya memilih apa yang dilakukan terhadapnya;
 + [Galat](errors.md) membahas pilihan-pilihannya.
 
-@ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8
+@ 2 4 0 1e94d930112757f005b1a56d514c38fe
