@@ -595,8 +595,7 @@ object Http:
           head.host,
           head.target,
           head.headers,
-          // [live-view] pure Request body spring over live cursor
-          caps.unsafe.unsafeAssumePure(spring) )
+          spring )
 
     // Exactly `length` bytes of body, lent zero-copy off `cursor` (which stays
     // open, positioned at the first byte after the body — the start of the next
@@ -830,14 +829,7 @@ object Http:
         val derived = response.textHeaders.filter: header =>
           Header.repeatable(header.key) || !headers.exists(_.key.lower == header.key.lower)
 
-        Response
-          ( 1.1,
-            status0.or(response.status),
-            headers + derived,
-            // `serve` returns a pure `Response`, so its body is pure; the seal only
-            // discharges the field's capture-polymorphic declared type.
-            // [field-fresh-param] body field's capture-polymorphic declared type
-            caps.unsafe.unsafeAssumePure(response.body) )
+        response.reissued(status0.or(response.status), headers + derived)
 
     given streamable: (tactic: Tactic[Http.Error], truncation: Tactic[Truncation.Error])
     =>  ( (Response is Streamable by Data over Credit)^{tactic, truncation} ) = response =>
@@ -1267,6 +1259,10 @@ object Http:
 
     def withHeaders(headers: List[Header]): Response^{this} =
       new Response(version, status, headers, body)
+
+    // This response's body under another status and other headers, as an HTTP/1.1 response.
+    private[telekinesis] def reissued(status: Status, headers: List[Header]): Response^{this} =
+      new Response(1.1, status, headers, body)
 
     // The successful response's body as a single-owner pull endpoint (explicit
     // `memoize` replaces the former implicit whole-body caching).

@@ -136,6 +136,33 @@ jiku 2 language
 +       entry .communicable   menampilkan alasan sebagai pesannya
 +   entry .Primitive   tujuh jenis node, sebagaimana galat menamai apa yang ditemukan dan diharapkannya
 
+@ 0 7 0 1876da4b7cad0f440fce908058e00f70
++     entry #Transport   format tempat field dibaca: `Yaml`
++     entry #Reader   reader yang digunakan untuk membaca field: `Yaml.Reader`
++     entry #parse   membaca nilai dari sebuah node, atau dari node absen bila dipanggil hanya dengan reader
++     entry .lookup   nilai di bawah kunci string dalam node mapping, atau `null`
++         Juga `null` untuk node yang bukan mapping. Hanya kunci string yang cocok, seperti
++         pencarian milik dekoder pohon.
++     entry .int   `Int is Yaml.Field`: node bilangan bulat atau desimal
+
+@ 0 2 0 16be2eae49debbae09a37a91f11906bf
++     entry #absent   apakah sebuah nilai dihilangkan dari mapping: field `Unset` atau `None`
++     entry #write   menulis nilai ke dalam `Yaml.Out`, sebagai nilai yang semestinya muncul setelah penanda atau sebagai dokumen
+
+@ 0 4 0 147eae379a7f80ae089f93c1aeaf0bcd
++         Bukan untuk penggunaan langsung: `Yaml.Field.product` dan `Yaml.Parsable.derived`
++         menjangkaunya.
++     entry .conjunction   parser field sebuah produk: setiap field dibaca dari node-node mapping
++     entry .FieldProductParser   `Field` yang menjadi wujud parser turunan, di atas lambda yang menerima reader eksklusif
++   entry .WritableDerivation   derivasi `Yaml.Writable` milik sebuah produk, di balik pencetakan langsung
+
+@ 0 4 0 0e93b01f19081d2d169f03c163779491
++         Bukan untuk penggunaan langsung: `Yaml.Writable.product` dan `Yaml.Printable.derived`
++         menjangkaunya.
++     entry .conjunction   penulis field sebuah produk: setiap field yang ada ditulis setelah penanda `key:`-nya
++     entry .WritableProductPrinter   `Writable` yang menjadi wujud pencetak turunan, di atas lambda yang menerima writer eksklusif
++   entry .Field1   lapisan prioritas yang memegang `Yaml.Field.product`
+
 @ 0 5 0 175e1d5b1abad87b0f8208d9a94d0695
 +       `Yaml#selectDynamic`, `#applyDynamic`, `#update`, `#updateDynamic` dan given `Yaml.lens`
 +       semuanya digerbangi oleh `Yaml is Dynamical`, sehingga nama anggota yang salah eja menjadi

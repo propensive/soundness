@@ -62,16 +62,16 @@ object Session:
     chunks.each(writer.bytes(_))
     writer.data
 
-// Like the transport it drives, a plain class with its one counter untracked.
+// A stateful, exclusive capability, as the transport it drives is. A channel it opens borrows
+// the transport, so the session cannot be used again while the channel still is.
 // Reached from the umbrella as a member of `Ssh`: see `soundness_susurration_core.scala`.
 @unexported
-class Session(transport: Transport):
-  // [field-purity] the next local channel id, advanced by the one driving thread
-  @caps.unsafe.untrackedCaptures
+class Session(transport: Transport^) extends caps.Stateful, caps.ExclusiveCapability:
+  // The next local channel id.
   private var counter: Int = 0
 
   // Opens a session channel (RFC 4254 §5.1 and §6.1).
-  def open()(using Tactic[Ssh.Error], Diagnostics): Channel =
+  update def open()(using Tactic[Ssh.Error], Diagnostics): Channel^{this, caps.any} =
     given wire: Tactic[Wire.Error] = summon[Tactic[Ssh.Error]].contramap: error =>
       Ssh.Error(Reason.Malformed(error.message.text))
 
@@ -115,7 +115,7 @@ class Session(transport: Transport):
   // Runs a command — a `Text` the remote shell interprets, or a guillotine `Command`, quoted
   // argument by argument — with the given standard input and environment, and collects what it
   // wrote and how it exited.
-  def exec[command: Invocable as invocable]
+  update def exec[command: Invocable as invocable]
     ( command: command, input: Data = Data(), environment: List[(Text, Text)] = Nil )
     ( using Tactic[Ssh.Error], Diagnostics )
   :   Session.Result =
@@ -132,10 +132,10 @@ class Session(transport: Transport):
     finally channel.close()
 
   // Lends an open session channel to the block, closing it afterwards.
-  def channel[result](block: Channel => result)(using Tactic[Ssh.Error], Diagnostics)
+  update def channel[result](block: Channel^ => result)(using Tactic[Ssh.Error], Diagnostics)
   :   result =
 
     val channel = open()
     try block(channel) finally channel.close()
 
-  def close()(using Tactic[Ssh.Error], Diagnostics): Unit = transport.disconnect()
+  update def close()(using Tactic[Ssh.Error], Diagnostics): Unit = transport.disconnect()

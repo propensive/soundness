@@ -90,9 +90,8 @@ object Stream:
       type Transport = Credit
 
       private val size: Int = addressable0.length(value)
-      // Untracked, cast-erased: reached only through this endpoint.
+      // Cast-erased: reached only through this endpoint.
       // [abstract-storage] abstract Storage in anonymous Stream
-      @caps.unsafe.untrackedCaptures
       private val storage: addressable0.Storage =
         Universal.cast[addressable0.Storage]:
           backing0.or(Universal.cast[AnyRef](addressable0.allocate(size.max(1))))
@@ -146,9 +145,8 @@ object Stream:
     new Stream[medium]:
       type Transport = Credit
 
-      // Untracked, cast-erased: reached only through this endpoint.
+      // Cast-erased: reached only through this endpoint.
       // [abstract-storage] abstract Storage var in anonymous Stream
-      @caps.unsafe.untrackedCaptures
       private var storage: addressable0.Storage =
         Universal.cast[addressable0.Storage](addressable0.allocate(0))
 
@@ -193,7 +191,7 @@ object Stream:
 
               if owned then
                 addressable0.copyChunk
-                  ( chunk, 0, Universal.cast[addressable0.Storage^](storage), 0, size )
+                  ( chunk, 0, storage, 0, size )
 
               start0 = 0
               limit0 = size.min(granted)

@@ -134,6 +134,33 @@ jiku 2 language
 +           polityce opcjonalności. Obie są `Clarification`, więc numer błędu to `134.1.1` lub
 +           `134.1.2`.
 
+@ 0 7 0 1876da4b7cad0f440fce908058e00f70
++     entry #Transport   format, z którego odczytuje się pole: `Yaml`
++     entry #Reader   czytnik, przez który pole jest odczytywane: `Yaml.Reader`
++     entry #parse   odczytuje wartość z węzła albo z węzła nieobecnego, gdy wywołane z samym czytnikiem
++     entry .lookup   wartość pod kluczem napisowym w węźle mapowania albo `null`
++         `null` także dla węzła, który nie jest mapowaniem. Dopasowywane są tylko klucze
++         napisowe, jak przy wyszukiwaniu w dekoderze drzewa.
++     entry .int   `Int is Yaml.Field`: węzeł całkowity lub dziesiętny
+
+@ 0 2 0 16be2eae49debbae09a37a91f11906bf
++     entry #absent   czy wartość jest pomijana w mapowaniu: pole `Unset` lub `None`
++     entry #write   zapisuje wartość do `Yaml.Out`, jako wartość należną po znaczniku lub jako dokument
+
+@ 0 4 0 147eae379a7f80ae089f93c1aeaf0bcd
++         Nie do bezpośredniego użytku: docierają do niej `Yaml.Field.product` i
++         `Yaml.Parsable.derived`.
++     entry .conjunction   parser pól produktu: każde pole odczytane z węzłów mapowania
++     entry .FieldProductParser   `Field`, którym staje się derywowany parser, nad lambdą przyjmującą czytnik na wyłączność
++   entry .WritableDerivation   derywacja `Yaml.Writable` produktu, stojąca za drukowaniem bezpośrednim
+
+@ 0 4 0 0e93b01f19081d2d169f03c163779491
++         Nie do bezpośredniego użytku: docierają do niej `Yaml.Writable.product` i
++         `Yaml.Printable.derived`.
++     entry .conjunction   pisarz pól produktu: każde obecne pole zapisane po jego znaczniku `key:`
++     entry .WritableProductPrinter   `Writable`, którym staje się derywowana drukarka, nad lambdą przyjmującą pisarza na wyłączność
++   entry .Field1   warstwa priorytetu zawierająca `Yaml.Field.product`
+
 @ 0 5 0 175e1d5b1abad87b0f8208d9a94d0695
 +       `Yaml#selectDynamic`, `#applyDynamic`, `#update`, `#updateDynamic` i given `Yaml.lens`
 +       są bramkowane przez `Yaml is Dynamical`, tak by błędnie zapisana nazwa składowej była

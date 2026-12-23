@@ -258,15 +258,43 @@ jiku 2 language
 
 % 2 1 0 1af320045875a5900dfbbbbc6d875385
 
+@ 0 8 0 19a81931751c00ca04fef902dbc58531
++         协议所驱动的 `Channel`：`#advertise` 获取 `info/refs` 并跳过 HTTP 形式在前面添加的 `# service=…` 行，`#exchange` 向服务发送请求并把其 packet-line 应答借给一个代码块。
++         交换之间不保留任何东西。
++     entry #advertise   把某个服务的能力公告借给一个代码块，作为 packet-line 读取器
++     entry #exchange   向服务发送请求并把其应答借给一个代码块，作为 packet-line 读取器
++     entry #close   没有需要关闭的东西：每次交换都是独立的请求
++   entry #accepts   URL 是否以 `http://` 或 `https://` 开头
++   entry #connect   基于该 URL 的一个 `Peer`；若服务器拒绝或无法访问，则抛出 `Git.Error`
+
 % 0 1 0 05a23087b0eea664107e128515d0eb0b
 
 % 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+@ 0 9 0 16e7890667d72bb01ba2d8435e79f0e4
++         协议所驱动的 `Channel`。
++         服务器在每个连接开始时都先发送公告，`#advertise` 把该公告借给它的代码块，而 `#exchange` 会越过它，再借出对其所写请求的应答。
++         无法启动 `ssh`，或应答被截断，都为 `Git.Error(Unreachable(host))`。
++     entry #advertise   启动一个服务并把其公告借给一个代码块，作为 packet-line 读取器
++     entry #exchange   启动一个服务，向其写入请求并把越过公告之后的应答借给一个代码块
++     entry #close   没有需要关闭的东西：每次交换都是独立的进程
++   entry #accepts   URL 是否为 SSH 地址（任一种形式）
++   entry #connect   基于该地址的一个 `Peer`；若 URL 不是 SSH 地址，则抛出 `Git.Error(Unsupported)`
 
 % 0 3 0 08adfb895957202d07b897a79a55caa0
 
 % 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
 
 % 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 8 0 048a167e84016e5607ba6e4d8cf03e35
++         协议所驱动的 `Channel`。
++         每次交换都有自己的 SSH 通道，该通道在接收所借出回复的代码块返回时关闭；连接本身则保持打开，直到 `#close`。
++     entry #advertise   为某项服务打开一个通道，并以数据包行读取器的形式把它的公告借给一个代码块
++     entry #exchange   为某项服务打开一个通道，写入请求，并把越过公告之后的回复借给一个代码块
++     entry #close   关闭会话和套接字
++   entry #accepts   某个 URL 是否为任一形式的 SSH 地址
++   entry #connect   连接、认证并返回一个 `Peer`；失败时抛出 `Git.Error(Unreachable)`
 
 @ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
 +   entry .searchpathGitCommand   通过 `which git` 在搜索路径上找到的 `git`
@@ -290,3 +318,14 @@ jiku 2 language
 +       `Peer` 和 `SshAddress` 则被导出。
 
 % 0 1 0 1e0283fe73b8780019b58356a4977917
+
+@ 0 9 0 145f8d4e99304ac7119a9c561769cab0
++       `Transport` 与线上协议之间的接缝：通道提供服务器为某项服务发出的开场公告，以及以 pkt-line 分帧发送一个请求并读取回复的方式，构建在它之上的协议客户端完成其余工作。
++       随库提供的三种传输层各自定义了一个——基于带 `Git-Protocol: version=2` 头部的 HTTP 请求的 `SmartHttp.Channel`，每次交换一个 `ssh` 进程的 `SshCommand.Channel`，以及在一条 SSH 连接上每次交换一个通道的 `SshNative.Channel`——自己编写的传输层也会定义一个。
++       它借出的读取器是库自己的 pkt-line 读取器，不属于公共 API，因此目前只能在库内部编写 `Channel`。
+
+@ 0 5 0 15880934ca5ff4d6077d913f445cc786
++   entry #advertise   把服务器为某项服务发出的开场公告借给一个代码块，作为 pkt-line 读取器
++       服务为 `git-upload-pack` 或 `git-receive-pack`；协议客户端从中读取版本行和能力列表。
++   entry #exchange   向某项服务发送一个请求，并把响应的读取器借给一个代码块
++   entry #close   释放通道持有的一切：一个进程、一条连接

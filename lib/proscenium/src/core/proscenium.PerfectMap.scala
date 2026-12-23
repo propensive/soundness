@@ -205,12 +205,12 @@ object PerfectMap extends caps.Pure:
       index += 1
 
     // [transfer] freeze: the table is written only above, and never after this
-    caps.unsafe.unsafeAssumePure(table)
+    caps.freeze(table)
 
   // A hash's table, frozen, for generated code to hand to the map it makes.
   def tabled(entries: Int*): scala.Array[Int]^{} =
     // [construction-fresh] a fresh array no writer can alias
-    caps.unsafe.unsafeAssumePure(entries.toArray)
+    caps.freeze(entries.toArray)
 
   // The most entries `Map.fixed` lays out: the class it generates carries its layout as a
   // literal, and the JVM limits the size of the method that would build a longer one.
@@ -413,7 +413,7 @@ object PerfectMap extends caps.Pure:
   // The word kept beside each slot of a fixed map, frozen, for the code `fixed` generates.
   def worded(words: Long*): scala.Array[Long]^{} =
     // [construction-fresh] a fresh array no writer can alias
-    caps.unsafe.unsafeAssumePure(words.toArray)
+    caps.freeze(words.toArray)
 
   // The tables of a perfect map: slot i holds its key at `slots(2i)` and its value at
   // `slots(2i + 1)`, and the word that was hashed for that key at `words(i)`; an empty slot's

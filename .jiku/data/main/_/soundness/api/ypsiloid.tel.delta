@@ -22,6 +22,16 @@ jiku 2 release
 +           optionality policy. Both are `Clarification`s, so an error's number is `134.1.1` or
 +           `134.1.2`.
 
+@ 0 4 0 0270154b38798fda1e3fa38804e4ed50
+
+@ 0 2 0 09bb1cc4766f28fd18210e2b1e76af27
+
+@ 0 1 0 12d58fb4741dd31b034919c4cc6b6723
++     entry .FieldProductParser   the `Field` a derived parser becomes, over a lambda taking the exclusive reader
+
+@ 0 1 0 1ac79e7a1e546de908ff966540c3bf60
++     entry .WritableProductPrinter   the `Writable` a derived printer becomes, over a lambda taking the exclusive writer
+
 @ 0 1 0 0fbd6fdd045344220b6419b6b95f3270
 +       given are all gated on a `Yaml is Dynamical`, so that a misspelled member name is a
 

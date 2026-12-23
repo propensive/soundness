@@ -226,15 +226,49 @@ jiku 2 language
 
 % 2 1 0 1af320045875a5900dfbbbbc6d875385
 
+@ 0 8 0 19a81931751c00ca04fef902dbc58531
++         `Channel`, którym steruje protokół: `#advertise` pobiera `info/refs` i pomija wiersz
++         `# service=…`, który postać HTTP dodaje na początku, a `#exchange` wysyła żądanie do
++         usługi i pożycza blokowi jej odpowiedź w formacie packet-line. Między wymianami nic nie
++         jest przechowywane.
++     entry #advertise   pożycza blokowi ogłoszenie możliwości usługi, jako czytnik packet-line
++     entry #exchange   wysyła żądanie do usługi i pożycza blokowi jej odpowiedź, jako czytnik packet-line
++     entry #close   nie ma czego zamykać: każda wymiana to osobne żądanie
++   entry #accepts   czy URL zaczyna się od `http://` lub `https://`
++   entry #connect   `Peer` nad URL-em, zgłaszający `Git.Error` dla serwera, który odmawia lub jest nieosiągalny
+
 % 0 1 0 05a23087b0eea664107e128515d0eb0b
 
 % 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+@ 0 3 0 0658e576049c77a01ffb9e52ea1f332c
++         `Channel`, którym steruje protokół. Serwer rozpoczyna każde połączenie od ogłoszenia,
++         które `#advertise` pożycza swojemu blokowi, a które `#exchange` pomija przy odczycie,
++         zanim pożyczy odpowiedź na zapisane żądanie. Niepowodzenie uruchomienia `ssh` lub urwana
++         odpowiedź to
+
+@ 0 5 0 14ac7936d4ea2d8705d03f93fe041438
++     entry #advertise   uruchamia usługę i pożycza blokowi jej ogłoszenie, jako czytnik packet-line
++     entry #exchange   uruchamia usługę, zapisuje do niej żądanie i pożycza blokowi jej odpowiedź, za ogłoszeniem
++     entry #close   nie ma czego zamykać: każda wymiana to osobny proces
++   entry #accepts   czy URL jest adresem SSH, w którejkolwiek postaci
++   entry #connect   `Peer` nad adresem, zgłaszający `Git.Error(Unsupported)` dla URL-a, który nim nie jest
 
 % 0 3 0 08adfb895957202d07b897a79a55caa0
 
 % 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
 
 % 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 8 0 048a167e84016e5607ba6e4d8cf03e35
++         `Channel`, którym steruje protokół. Każda wymiana ma własny kanał SSH, zamykany, gdy
++         powraca blok, któremu pożycza on odpowiedź; samo połączenie
++         pozostaje otwarte aż do `#close`.
++     entry #advertise   otwiera kanał dla usługi i pożycza blokowi jej ogłoszenie, jako czytnik wierszy pakietowych
++     entry #exchange   otwiera kanał dla usługi, zapisuje żądanie i pożycza blokowi odpowiedź, za ogłoszeniem
++     entry #close   zamyka sesję i gniazdo
++   entry #accepts   czy URL jest adresem SSH, w którejkolwiek postaci
++   entry #connect   łączy się, uwierzytelnia i zwraca `Peer`; przy niepowodzeniu zgłasza `Git.Error(Unreachable)`
 
 @ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
 +   entry .searchpathGitCommand   `git` znaleziony w ścieżce wyszukiwania przez `which git`
@@ -260,3 +294,22 @@ jiku 2 language
 +       `Transport`, `Peer` i `SshAddress` są eksportowane.
 
 % 0 1 0 1e0283fe73b8780019b58356a4977917
+
+@ 0 9 0 145f8d4e99304ac7119a9c561769cab0
++       Spoina między `Transport` a protokołem przesyłowym: kanał dostarcza otwierające
++       ogłoszenie serwera dla usługi oraz sposób wysłania jednego żądania i odczytania tego,
++       co wraca, w ramkowaniu pkt-line, a zbudowany nad nim klient protokołu robi resztę.
++       Każdy z trzech dostarczanych transportów definiuje własny kanał –
++       `SmartHttp.Channel` nad żądaniami HTTP z nagłówkiem `Git-Protocol: version=2`,
++       `SshCommand.Channel` nad jednym procesem `ssh` na wymianę, a `SshNative.Channel` nad
++       jednym połączeniem SSH z kanałem na wymianę – i własny transport również by go
++       definiował. Pożyczane przez niego czytniki to własne czytniki pkt-line biblioteki,
++       które nie są częścią publicznego API, więc `Channel` można obecnie napisać tylko
++       wewnątrz biblioteki.
+
+@ 0 5 0 15880934ca5ff4d6077d913f445cc786
++   entry #advertise   pożycza blokowi otwierające ogłoszenie serwera dla usługi, jako czytnik pkt-line
++       Usługa to `git-upload-pack` lub `git-receive-pack`; klient protokołu odczytuje z niego
++       wiersz wersji i możliwości.
++   entry #exchange   wysyła jedno żądanie do usługi i pożycza blokowi czytnik odpowiedzi
++   entry #close   zwalnia to, co przechowuje kanał: proces, połączenie

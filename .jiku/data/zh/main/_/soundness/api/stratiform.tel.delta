@@ -36,6 +36,55 @@ jiku 2 language
 +       名称由 `Tel.Name[verse.type]` 从类型中读取。
 +       在派生的 schema（`Tels.tels[T]`）中，分配给某个层的字段构成该层的覆盖层，从该层撤回的枚举分支在该层下被排除；这正是 `Tel.Acceptance` 和 `fulfil` 作为组件提供和服务的内容。
 
+@ 0 64 0 0258fafca04271ad186b9096b03b1938
++         派生解析器的字段通过 `Tel.Field` 解析：如果字段有自己的 `Parsable` 就用它，否则依次是文本编解码器、结构派生，或基于任意 `Tel.Decodable` 的桥接。
++         同时具有 `Reflection` 和手写 `Tel.Decodable` 的 case class 在这条路径上按结构派生，因此会与其解码器不一致；补救只需一行：`given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`。
++         三条解码路径（树、派生的直接解析器和分阶段解析器）在关键字、位置原子、默认值和错误焦点上一致。
++         伴生对象的其余成员（`wireKeywords`、`positionalTable`、`focusing`、`atomInt`、…）是分阶段解析器生成的代码所调用的支撑点；它们之所以公开，只是因为这些代码会展开到用户模块中，不应直接使用。
++     entry .apply   由形状和作用于读取器的函数构成的解析器
++         `Tel.Parsable(Morphology.Str)(reader => …)`；函数接收位于条目关键字之后的 `Tel.Reader`，并且必须消费该条目。
++     entry .derived   一行代码的选择启用：`given MyType is Tel.Parsable = Tel.Parsable.derived`
++         为积类型或和类型通过 Wisteria 派生的直接解析器（和类型总是经过树桥接，因为在读取条目之前无法知道其变体关键字），包装为名义上的 `Parsable`，以便读取触发器能找到它。
++         它是方法而不是 given，因此类型只有在明确声明之后才会直接解析。
++     entry .staged   为 case class 宏生成的单态解析器，没有逐字段的装箱
++         `given MyType is Tel.Parsable = Tel.Parsable.staged` 生成的解析器把字段值保存在带类型的局部变量中，按打包的 `Long` 比较分派关键字，并通过直接调用构造器构建记录。
++         其语义与 `.derived` 完全一致；其 `shape()` 为 `Morphology.Any`。
++         它要求 case class 位于顶层或嵌套在对象中，且只有一个参数列表；和类型和方法内的局部类使用 `.derived`。
++         生成器位于 `stratiform.staged`。
++     entry .fromDecodable   将 `Tel.Decodable` 桥接到直接解析，把每个条目实体化为 `Tel`
++         通用桥接：一个条目（在顶层则是整个文档）被构建为 `Tel` 并解码。
++         它保留可重复解码器的收集行为，将每次出现作为一个合成文档一起解码；当自定义解码器必须胜过派生的直接解析器时，它就是逃生舱口。
++     entry .fromField   委托给任意 `Tel.Parsing` 实例的名义 `Parsable`
++     entry .iterable   共享的集合解析器，适用于任何带 `Factory` 的 `Iterable`
++         可重复：派生的积类型解析器收集每次同关键字的出现，父行上的位置原子也会成为一个元素（§19.2）。
++         作为集合解码的单个条目是一个元素；整个文档则是每个顶层条目。
++     entry .optionality   共享的 `Optional` 解析器：关键字缺失或条目为空时为 `Unset`
++         遵循 `optionalityOptions`：严格缺失会抛出 `Tel.Error(Absent)`。
++         直接路径上只管控缺失；故障出现在流的中途，此时条目已被部分消费，因此它像内部解析器一样抛出。
++     entry .assemble   通过其 `ProductReflection` 由已填充的值缓冲区构造积类型
++     entry .wireKeywords   积类型字段的传输关键字：`@name` 重命名，否则由驼峰转为 kebab
++     entry .missing   为关键字从未到达的必需基本类型字段抛出 `Absent`，并以哨兵值继续
++     entry .scalarFault   为存在但没有可用原子的条目抛出 `Absent` 或 `NotScalar`
++     entry .focusing   将一个字段的读取包装在 `Tel.Focus` 中；在惰性的默认 `Foci` 下会被编译消除
++     entry .focusingUnlocated   与 `focusing` 相同，用于源中没有自己条目的字段
++     entry .keywordIndex   基于积类型传输关键字的线性关键字分派
++     entry .repeats   字段解析器是否收集出现（是否为可重复的集合解析器）
++     entry .parseElement   可重复字段的一个元素，来自读取器
++     entry .parseAtomElement   可重复字段的一个元素，来自位置原子
++     entry .gathered   由可重复字段已收集元素构建的集合
++     entry .positionalTable   分阶段解析器原子阶段使用的逐字段概况，只构建一次
++     entry .positionalAssign   依据概况表为一个条目行运行 §20.2 原子阶段
++     entry .positionalCount   一个位置槽接收了多少个原子
++     entry .positionalText   位置槽中一个原子的文本
++     entry .duplicateFill   抛出 `NonRepeatableTooMany`（308）：字段既被原子填充又被子项再次填充
++     entry .atomInt   来自位置原子的 `Int`，或带有出错文本的 `NotScalar`
++     entry .atomLong   来自位置原子的 `Long`，或 `NotScalar`
++     entry .atomBoolean   来自位置原子的 `true` 或 `false`，或 `NotScalar`
++     entry .product   派生积类型解析器的引擎：关键字循环、位置预处理、默认值、焦点
++         接受一个提供字段传输关键字、解析器和默认值的 thunk，以及一个作用于已填充缓冲区的构造器。
++         每个缺失的必需字段都在 `validate[Tel.Focus]` 边界下累积，因为缺失的键只有在条目区域被消费之后才能知道。
++   entry .Field   积类型派生为每个字段解析的类型类：字段如何从 `Tel.Reader` 读取
+
 @ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
 +         直接解析的操作层面。
 +         `Tel.Field` 是一个拥有自己解析链的 `Tel.Parsing`，`Tel.Parsable` 被排除在这条链之外，这样类型的名义 `Parsable` 就永远不会与字段回退实例竞争：`Tel.fieldCollection`、`Tel.fieldList`、`Tel.fieldSet`、`Tel.fieldSequence` 和 `Tel.fieldOptional` 先解析逐元素的包装，`Tel.field` 是通用后备：如果类型有 `Parsable` 就用它，然后是 `Decodable in Text`，然后是结构派生，然后是基于 `Tel.Decodable` 的桥接。
@@ -72,6 +121,45 @@ jiku 2 language
 +     entry #encode   被接受文本的字节，或文本被拒绝的原因
 +     entry #decode   编码器像中某个字节序列的文本，或失败的原因
 +   entry .Encoded   以 given 声明某类型的标量文本带有一种具名的 §21.7 编码
+
+@ 0 48 0 0ffc37370e57fe440ef75d79a07c15f7
++         它是一个独占的、有状态的能力，与它所包装的解析器一样：在一次 `parse` 调用期间由该调用拥有，之后不得保留它的任何部分。
++         只有本库的读取路径会构造它。
++         打包关键字的方法（`#keywordWord`、`#keywordText`）之所以是公开的，是因为分阶段的解析器会被生成到用户模块中，而不是因为实例应当手动调用它们。
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`：表示条目区域结束的 `keywordWord` 哨兵值
++     entry .KeywordOpaque   `-2`：表示无法打包进八个字节的关键字的 `keywordWord` 哨兵值
++     entry #keyword   恰好位于 `indent` 处的下一个条目的关键字，区域结束时为 `Unset`
++         读取器停在紧接关键字之后的位置。
++         区域在一个缩进更浅的行、一个文档分隔符或输入末尾处结束。
++     entry #keywordWord   打包进一个 `Long` 的下一个关键字，用于与字面常量比较
++         关键字的字节按最低有效位优先的顺序打包（最多八个可打印 ASCII 字节）；区域结束后为 `KeywordEnd`，无法打包的关键字则为 `KeywordOpaque`，这样的关键字仍会被消耗，并由 `#keywordText` 标识。
++     entry #keywordText   最近前进到的关键字，以文本表示
++     entry #hasSubstance   当前条目是否有内联原子或子项，不消耗它
++         可选包装器用它来把单独的关键字映射为缺失值。
++     entry #atom   消耗该条目并给出其主原子的文本；该行没有原子时为 `Unset`
++         对应于 `Tel#primaryAtom`；各原始类型的解析器都建立在它之上。
++     entry #int   消耗该条目并把其主原子解析为 `Int`，或为 `Unset`
++         直接从 arena 字节解析，不具体化文本。
++         得到 `Unset` 之后，`#primaryPresent` 说明那里是否有原子，`#primaryText` 给出其文本以用于报错，因此直接路径的失败所报告的内容与树路径完全相同。
++     entry #long   消耗该条目并把其主原子解析为 `Long`，或为 `Unset`
++     entry #boolean   消耗该条目并把其主原子解析为 `Boolean`，或为 `Unset`
++     entry #primaryPresent   上一次数值或布尔读取是否找到了原子
++     entry #primaryText   上一次数值或布尔读取未能解析的原子的文本
++     entry #finishLine   消耗该条目自身所在的行，把它的子项留给调用者
++         包括任何源续行或字面续行：这是进入下一层嵌套记录的字段循环之前的一步。
++     entry #lineAtoms   与 `#finishLine` 相同，但以每种呈现形式返回该行的原子
++         用于派生的记录解析器的位置预处理（§19.2）。
++     entry #skipEntry   完全跳过该条目：未知关键字，或重复出现的不可重复字段
++     entry #value   把 `indent` 处的一个条目具体化为 `Tel`，用于只有 `Tel.Decodable` 的字段类型
++     entry #entryOrdinal   当前条目的序数，用于区分各跨度
++         直接解析不构建树，因此焦点要在解析器仍处于该条目时从读取器获取其跨度；序数说明记录中的范围是否仍属于所关注的条目。
++     entry #keywordSpan   当前条目关键字的跨度
++     entry #valueSpan   具有给定序数的条目的内联原子序列，或为空
++     entry #fault   针对当前条目的内容抛出 `Tel.Error`，定位在其值处
++         用于拒绝格式良好条目的叶子实例：在累积式边界下以哨兵值继续，与树的原语完全一样，定位在条目的值处，没有值时定位在其关键字处。
++     entry #absentFault   针对关键字从未出现的字段抛出 `Tel.Error`
++         没有可指向的条目，因此错误不带跨度，与树路径上无法解析的指针一样。
 
 @ 0 32 0 1b62e2bc9e6444b90010d8d3581b28f1
 +   entry #decodable   通用的 `Tel.Decodable`：文本编解码器的标量，或派生的积类型或和类型
@@ -139,6 +227,13 @@ jiku 2 language
 +       默认值在赋了类型的元素中被具体化，因此由默认值提供的键仍能用于选择；索引选择和键选择只计算同一关键字的出现，因此两个 `cat` 之间的一个 `dog` 不会打乱 cat 序列。
 
 % 5 1 0 178665d97a5935cf036c874f887234d2
+
+@ 0 8 0 0e8a93688922752014a1e483271a6abd
++     entry #parse   从 `BintelReader` 消耗一个结构体正文并返回该值
++   entry .frame   在某个 schema 签名下，把正文字节包装为外部 schema 文档
++       `Bintel.frame(body, signature)` 写出 `.magic`、文档长度（计算其后每个字节的 varint）、签名的长度、签名字节和正文。
++       签名必须是语法上有效的 palimpsest：其字节长度必须与从其末尾字节恢复的节律一致（无层的 schema 为 33 字节，每多一层再加两个字节），否则抛出 `BadSignatureLength`（B03）。
++       这里不对照任何 schema 验证签名，也不检查正文。
 
 @ 0 30 0 1dc08af803d222f313eab6da2654d099
 +   entry .telsSignature   内置 `tels` 元 schema 的固定 BASE-256 签名

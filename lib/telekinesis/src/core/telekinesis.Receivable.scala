@@ -57,7 +57,7 @@ object Receivable extends Receivable2:
   // `-scalajs` row): consuming readers cross it through a neutral carrier,
   // per the `accept` convention.
   trait Reader[result]:
-    def read(stream: (Stream[Data] over Credit)^): result
+    def read(consume stream: (Stream[Data] over Credit)^): result
 
   // The reader receives the response body as a single-owner pull endpoint;
   // whole-value consumers go through their `Aggregable`'s `accept`.
@@ -73,7 +73,7 @@ object Receivable extends Receivable2:
   given text: (tactic: Tactic[Http.Error], truncation: Tactic[Truncation.Error])
   =>  ( (Text is Receivable)^{tactic, truncation} ) =
     Receivable: value =>
-      Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](value)).memoize.utf8
+      value.memoize.utf8
 
   given streamable: [stream] => (aggregable: (stream is Aggregable by Data)^)
   =>  ( tactic: Tactic[Http.Error], truncation: Tactic[Truncation.Error] )

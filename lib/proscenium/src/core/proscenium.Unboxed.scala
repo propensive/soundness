@@ -443,9 +443,9 @@ object Unboxed:
     // The table as it stands, over copies of the arrays, which the filler goes on writing.
     def copy(): MapTable[Any, Any] =
       // [construction-fresh] a copy made here, which nothing else holds
-      val frozen = scala.caps.unsafe.unsafeAssumePure(keys.clone())
+      val frozen = scala.caps.freeze(keys.clone())
       // [construction-fresh] as for the keys
-      val stored = scala.caps.unsafe.unsafeAssumePure(values.clone())
+      val stored = scala.caps.freeze(values.clone())
       Universal.cast[MapTable[Any, Any]](table(frozen, stored, shift, count, zeroed))
 
   // A set's table: the map's, without the values. Whether the element zero is a member is
@@ -669,7 +669,7 @@ object Unboxed:
     // The set as it stands, over a copy of the array, which the filler goes on writing.
     def copy(): SetTable[Any] =
       // [construction-fresh] a copy made here, which nothing else holds
-      val frozen = scala.caps.unsafe.unsafeAssumePure(keys.clone())
+      val frozen = scala.caps.freeze(keys.clone())
       Universal.cast[SetTable[Any]](roster(frozen, shift, count, zeroed))
 
   // The copies: a table and its filler for each pair of types, and a set's for each element

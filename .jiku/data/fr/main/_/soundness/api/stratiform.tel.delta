@@ -82,6 +82,117 @@ jiku 2 language
 +       entry .standard   les codecs standard : `u8` à `u64`, `i8` à `i64`, `f64`, `uuid` et `blake3-256`
 +       entry .all   tous les codecs que définit la bibliothèque : les codecs standard et les deux de `.builtins`
 
+@ 0 48 0 0ffc37370e57fe440ef75d79a07c15f7
++         C'est une capacité exclusive et à état, comme l'analyseur qu'elle enveloppe : possédée
++         par un appel `parse` pendant la durée de cet appel, et rien d'elle ne peut être retenu
++         ensuite. Seul le chemin de lecture de la bibliothèque en construit une. Les méthodes à
++         mots-clés compactés (`#keywordWord`, `#keywordText`) sont publiques parce
++         que les analyseurs mis en étapes sont générés dans les modules de l'utilisateur, non parce
++         qu'une instance devrait les appeler à la main.
++     refer stratiform.Tel
++     entry .KeywordEnd
++       info
++           `-1` : la sentinelle `keywordWord` pour la fin de la région de l'entrée
++     entry .KeywordOpaque
++       info
++           `-2` : la sentinelle `keywordWord` pour un mot-clé qui ne peut pas tenir dans huit octets
++     entry #keyword
++       info
++           le mot-clé de l'entrée suivante exactement à `indent`, ou `Unset` lorsque la région se
++           termine
++       detail
++           Le lecteur est laissé positionné juste après le mot-clé. La région se termine sur une
++           ligne moins indentée, un séparateur de documents ou la fin de l'entrée.
++     entry #keywordWord
++       info
++           le mot-clé suivant compacté dans un `Long`, pour une comparaison avec des constantes
++           littérales
++       detail
++           Les octets du mot-clé compactés en commençant par le poids faible (au plus huit octets
++           ASCII imprimables) ; `KeywordEnd` une fois la région terminée, ou `KeywordOpaque` pour un
++           mot-clé qui ne peut pas être compacté, lequel est tout de même consommé et identifié par
++           `#keywordText`.
++     entry #keywordText
++       info
++           le mot-clé atteint le plus récemment, sous forme de texte
++     entry #hasSubstance
++       info
++           si l'entrée courante a un atome en ligne ou un enfant, sans la consommer
++       detail
++           Le test qu'utilise une enveloppe optionnelle pour faire correspondre un mot-clé nu à une
++           valeur absente.
++     entry #atom
++       info
++           consomme l'entrée et donne le texte de son atome principal, ou `Unset` si la ligne n'en
++           porte pas
++       detail
++           Reproduit `Tel#primaryAtom` ; les analyseurs primitifs sont construits dessus.
++     entry #int
++       info
++           consomme l'entrée et analyse son atome principal comme un `Int`, ou `Unset`
++       detail
++           Analysé directement depuis les octets de l'arène, sans matérialiser le texte. Après un
++           `Unset`, `#primaryPresent` indique si un atome était présent et `#primaryText` donne son
++           texte pour l'erreur, si bien qu'un échec sur le chemin direct signale exactement ce que
++           signalerait le chemin par l'arbre.
++     entry #long
++       info
++           consomme l'entrée et analyse son atome principal comme un `Long`, ou `Unset`
++     entry #boolean
++       info
++           consomme l'entrée et analyse son atome principal comme un `Boolean`, ou `Unset`
++     entry #primaryPresent
++       info
++           si la dernière lecture numérique ou booléenne a trouvé un atome
++     entry #primaryText
++       info
++           le texte de l'atome que la dernière lecture numérique ou booléenne n'a pas pu analyser
++     entry #finishLine
++       info
++           consomme la ligne propre de l'entrée, en laissant ses enfants à l'appelant
++       detail
++           Y compris toute continuation source ou littérale : l'étape qui précède la boucle sur
++           les champs d'un enregistrement imbriqué, un niveau plus profond.
++     entry #lineAtoms
++       info
++           comme `#finishLine`, mais en renvoyant les atomes de la ligne sous toutes leurs formes de
++           présentation
++       detail
++           Pour la passe positionnelle préalable d'un analyseur d'enregistrement dérivé (§19.2).
++     entry #skipEntry
++       info
++           saute entièrement l'entrée : un mot-clé inconnu, ou un champ non répétable répété
++     entry #value
++       info
++           matérialise une entrée à `indent` sous forme de `Tel`, pour un type de champ qui n'a qu'un
++           `Tel.Decodable`
++     entry #entryOrdinal
++       info
++           le numéro d'ordre de l'entrée courante, pour distinguer les étendues
++       detail
++           Une analyse directe ne construit aucun arbre ; un focus prend donc son étendue auprès du
++           lecteur tant que l'analyseur est encore sur l'entrée ; le numéro d'ordre indique si
++           l'étendue enregistrée appartient toujours à l'entrée concernée.
++     entry #keywordSpan
++       info
++           l'étendue du mot-clé de l'entrée courante
++     entry #valueSpan
++       info
++           la suite d'atomes en ligne de l'entrée ayant le numéro d'ordre donné, ou une étendue vide
++     entry #fault
++       info
++           lève une `Tel.Error` pour le contenu de l'entrée courante, localisée à sa valeur
++       detail
++           Pour une instance feuille qui rejette une entrée bien formée : continue avec une
++           sentinelle dans une frontière cumulative, exactement comme les primitives de l'arbre,
++           localisée à la valeur de l'entrée, ou à son mot-clé lorsqu'elle n'en a pas.
++     entry #absentFault
++       info
++           lève une `Tel.Error` pour un champ dont le mot-clé n'est jamais arrivé
++       detail
++           Il n'y a pas d'entrée sur laquelle pointer ; l'erreur ne porte donc aucune étendue, comme
++           le fait un pointeur impossible à résoudre sur le chemin par l'arbre.
+
 @ 0 1 0 1ad1d5a1381fa8b71c952d0ca32cc868
 +   entry #fieldSequence
 +     info

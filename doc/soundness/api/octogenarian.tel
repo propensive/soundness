@@ -1850,9 +1850,9 @@ entry .SmartHttp   remote repositories over HTTP(S) by git's smart protocol, as 
     detail
         The `Channel` the protocol drives: `#advertise` fetches `info/refs` and skips the
         `# service=…` line the HTTP form adds in front, and `#exchange` posts a request to the
-        service and returns its packet-line reply. Nothing is kept between exchanges.
-    entry #advertise   the capability advertisement of a service, as a packet-line reader
-    entry #exchange   posts a request to a service and returns its reply, as a packet-line reader
+        service and lends its packet-line reply to a block. Nothing is kept between exchanges.
+    entry #advertise   lends a block the capability advertisement of a service, as a packet-line reader
+    entry #exchange   posts a request to a service and lends a block its reply, as a packet-line reader
     entry #close   nothing to close: each exchange is its own request
   entry #accepts   whether a URL begins with `http://` or `https://`
   entry #connect   a `Peer` over the URL, raising `Git.Error` for a server which refuses or cannot be reached
@@ -1891,11 +1891,11 @@ entry .SshCommand   remote repositories through a spawned `ssh`, as `gitTranspor
   entry .Channel   one repository reached over a spawned `ssh`: a process per exchange
     detail
         The `Channel` the protocol drives. The server begins every connection by advertising,
-        which `#advertise` returns and `#exchange` reads past before returning the reply to
-        the request it wrote. A failure to start `ssh`, or a reply cut short, is
+        which `#advertise` lends to its block and `#exchange` reads past before lending the
+        reply to the request it wrote. A failure to start `ssh`, or a reply cut short, is
         `Git.Error(Unreachable(host))`.
-    entry #advertise   starts a service and returns its advertisement, as a packet-line reader
-    entry #exchange   starts a service, writes a request to it and returns its reply, past the advertisement
+    entry #advertise   starts a service and lends a block its advertisement, as a packet-line reader
+    entry #exchange   starts a service, writes a request to it and lends a block its reply, past the advertisement
     entry #close   nothing to close: each exchange is its own process
   entry #accepts   whether a URL is an SSH address, in either form
   entry #connect   a `Peer` over the address, raising `Git.Error(Unsupported)` for a URL which is not one
@@ -1974,12 +1974,12 @@ entry .SshNative   remote repositories over the native SSH client, with no `ssh`
   refer susurration.Ssh
   entry .Channel   one SSH connection to a repository, with a channel per exchange
     detail
-        The `Channel` the protocol drives. A previous exchange's SSH channel is closed before
-        the next opens, since the transport is driven by one thread; the connection itself
-        stays open until `#close`.
-    entry #advertise   opens a channel for a service and returns its advertisement, as a packet-line reader
-    entry #exchange   opens a channel for a service, writes a request and returns its reply, past the advertisement
-    entry #close   closes the current channel, the session and the socket
+        The `Channel` the protocol drives. Each exchange has an SSH channel of its own, which
+        is closed when the block it lends the reply to returns; the connection itself stays
+        open until `#close`.
+    entry #advertise   opens a channel for a service and lends a block its advertisement, as a packet-line reader
+    entry #exchange   opens a channel for a service, writes a request and lends a block its reply, past the advertisement
+    entry #close   closes the session and the socket
   entry #accepts   whether a URL is an SSH address, in either form
   entry #connect   connects, authenticates and returns a `Peer`; raises `Git.Error(Unreachable)` on failure
 
@@ -2466,14 +2466,14 @@ entry .Channel   a connection to a remote's `git-upload-pack` or `git-receive-pa
       three shipped transports each define one — `SmartHttp.Channel` over HTTP requests with
       the `Git-Protocol: version=2` header, `SshCommand.Channel` over one `ssh` process per
       exchange, and `SshNative.Channel` over one SSH connection with a channel per exchange —
-      and a transport of one's own would too. The readers it returns are the library's own
+      and a transport of one's own would too. The readers it lends are the library's own
       pkt-line readers, which are not part of the public API, so a `Channel` can only be
       written inside the library at present.
   refer octogenarian.Transport
-  entry #advertise   the server's opening advertisement for a service, as a pkt-line reader
+  entry #advertise   lends a block the server's opening advertisement for a service, as a pkt-line reader
       The service is `git-upload-pack` or `git-receive-pack`; the protocol client reads the
       version line and capabilities from it.
-  entry #exchange   sends one request to a service and returns a reader over the response
+  entry #exchange   sends one request to a service and lends a block a reader over the response
   entry #close   releases whatever the channel holds: a process, a connection
 
 entry .SshAddress   the address of a repository reached over SSH, in either form git accepts

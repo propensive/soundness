@@ -74,7 +74,7 @@ object Streamable:
   // A `Text` value streamed as bytes, through the encoder duct.
   given textData: (encoder: Codepage, buffering: Buffering)
   =>  Text is Streamable by Data over Credit =
-    value => Universal.cast[(Stream[Data] over Credit)^](Stream(value).via(encoder))
+    value => Stream(value).via(encoder)
 
   // A lazy chain of chunks is a source, though its production is beyond
   // demand control; demand bounds only the exposure of each chunk.
@@ -95,30 +95,16 @@ object Streamable:
   given inputStream: [input <: ji.InputStream]
   =>  ( tactic: Tactic[Truncation.Error], buffering: Buffering )
   =>  ( (input is Streamable by Data over Credit)^{tactic} ) =
-    // Laundered for the Scala.js pipeline, as `Sink.outputStream` (see #1520).
-    // [anon-fresh-field] scala.js SAM anonymous class hides tactic evidence
-    val t: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](tactic)
-
     value =>
-      Streamable.stream(jn.channels.Channels.newChannel(value).nn)
-        ( using Universal.cast[Tactic[Truncation.Error]^](t()), summon[Buffering] )
+      Streamable.stream(jn.channels.Channels.newChannel(value).nn)(using tactic, summon[Buffering])
 
   given channel: (tactic: Tactic[Truncation.Error], buffering: Buffering)
   =>  ( (jn.channels.ReadableByteChannel is Streamable by Data over Credit)^{tactic} ) =
-    // Laundered for the Scala.js pipeline, as `Sink.outputStream` (see #1520).
-    // [anon-fresh-field]
-    val t: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](tactic)
-
     value =>
-      Streamable.stream(value)
-        ( using Universal.cast[Tactic[Truncation.Error]^](t()), summon[Buffering] )
+      Streamable.stream(value)(using tactic, summon[Buffering])
 
   given reader: [input <: ji.Reader] => (tactic: Tactic[Truncation.Error], buffering: Buffering)
   =>  ( (input is Streamable by Text over Credit)^{tactic} ) =
-    // Laundered for the Scala.js pipeline, as `Sink.outputStream` (see #1520).
-    // [anon-fresh-field]
-    val t: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](tactic)
-
     value =>
       new Stream[Text]:
         type Transport = Credit
@@ -162,8 +148,7 @@ object Streamable:
 
                 { val received: Long = total
 
-                abort(Truncation.Error(received.b))
-                  ( using Universal.cast[Tactic[Truncation.Error]^](t()) ) }
+                abort(Truncation.Error(received.b))(using tactic) }
 
         override update def close(): Unit =
           ended = true

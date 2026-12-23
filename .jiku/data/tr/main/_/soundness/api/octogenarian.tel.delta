@@ -225,15 +225,46 @@ jiku 2 language
 
 % 2 1 0 1af320045875a5900dfbbbbc6d875385
 
+@ 0 8 0 19a81931751c00ca04fef902dbc58531
++         Protokolün sürdüğü `Channel`: `#advertise` `info/refs`'i getirir ve HTTP biçiminin öne
++         eklediği `# service=…` satırını atlar; `#exchange` servise bir istek gönderir
++         ve packet-line yanıtını bir bloğa ödünç verir. Alışverişler arasında hiçbir şey saklanmaz.
++     entry #advertise   bir servisin yetenek duyurusunu bir packet-line okuyucusu olarak bir bloğa ödünç verir
++     entry #exchange   bir servise istek gönderir ve yanıtını bir packet-line okuyucusu olarak bir bloğa ödünç verir
++     entry #close   kapatılacak bir şey yok: her alışveriş kendi isteğidir
++   entry #accepts   bir URL'nin `http://` ya da `https://` ile başlayıp başlamadığı
++   entry #connect   URL üzerinden bir `Peer`; reddeden ya da ulaşılamayan bir sunucu için `Git.Error` bildirir
+
 % 0 1 0 05a23087b0eea664107e128515d0eb0b
 
 % 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+@ 0 9 0 16e7890667d72bb01ba2d8435e79f0e4
++         Protokolün sürdüğü `Channel`. Sunucu her bağlantıya bir duyuruyla başlar;
++         `#advertise` bunu bloğuna ödünç verir, `#exchange` ise yazdığı isteğin yanıtını ödünç vermeden önce
++         onu okuyup geçer. `ssh`'nin başlatılamaması ya da yarıda kesilen bir yanıt
++         `Git.Error(Unreachable(host))`'tur.
++     entry #advertise   bir servisi başlatır ve duyurusunu bir packet-line okuyucusu olarak bir bloğa ödünç verir
++     entry #exchange   bir servisi başlatır, ona bir istek yazar ve duyuruyu geçerek yanıtını bir bloğa ödünç verir
++     entry #close   kapatılacak bir şey yok: her alışveriş kendi sürecidir
++   entry #accepts   bir URL'nin iki biçimden herhangi birinde bir SSH adresi olup olmadığı
++   entry #connect   adres üzerinden bir `Peer`; SSH adresi olmayan bir URL için `Git.Error(Unsupported)` bildirir
 
 % 0 3 0 08adfb895957202d07b897a79a55caa0
 
 % 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
 
 % 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 8 0 048a167e84016e5607ba6e4d8cf03e35
++         Protokolün sürdüğü `Channel`. Her alışverişin kendi SSH kanalı vardır; bu kanal,
++         yanıtın ödünç verildiği blok döndüğünde kapatılır; bağlantının kendisi
++         `#close`'a kadar açık kalır.
++     entry #advertise   bir servis için bir kanal açar ve duyurusunu bir packet-line okuyucusu olarak bir bloğa ödünç verir
++     entry #exchange   bir servis için bir kanal açar, bir istek yazar ve duyuruyu geçerek yanıtını bir bloğa ödünç verir
++     entry #close   oturumu ve soketi kapatır
++   entry #accepts   bir URL'nin iki biçimden herhangi birinde bir SSH adresi olup olmadığı
++   entry #connect   bağlanır, kimlik doğrular ve bir `Peer` döndürür; başarısızlıkta `Git.Error(Unreachable)` bildirir
 
 @ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
 +   entry .searchpathGitCommand   arama yolunda `which git` ile bulunan `git`
@@ -259,3 +290,21 @@ jiku 2 language
 +       `SshAddress` ise aktarılır.
 
 % 0 1 0 1e0283fe73b8780019b58356a4977917
+
+@ 0 9 0 145f8d4e99304ac7119a9c561769cab0
++       Bir `Transport` ile kablo protokolü arasındaki dikiş yeri: bir kanal, sunucunun bir servis için
++       açılış duyurusunu ve bir istek gönderip geri geleni okumanın bir yolunu pkt-line
++       çerçevelemesiyle sağlar; üzerine kurulan protokol istemcisi gerisini yapar.
++       Sunulan üç taşımanın her biri bir tane tanımlar — `Git-Protocol: version=2` başlığıyla
++       HTTP istekleri üzerinden `SmartHttp.Channel`, alışveriş başına bir `ssh` süreci üzerinden
++       `SshCommand.Channel` ve alışveriş başına bir kanalla tek bir SSH bağlantısı üzerinden `SshNative.Channel` —
++       ve kendi yazdığınız bir taşıma da tanımlardı. Ödünç verdiği okuyucular kütüphanenin kendi
++       pkt-line okuyucularıdır ve genel API'nin parçası değildir, bu yüzden bir `Channel` şu an
++       yalnızca kütüphanenin içinde yazılabilir.
+
+@ 0 5 0 15880934ca5ff4d6077d913f445cc786
++   entry #advertise   sunucunun bir servis için açılış duyurusunu bir pkt-line okuyucusu olarak bir bloğa ödünç verir
++       Servis `git-upload-pack` ya da `git-receive-pack`'tir; protokol istemcisi sürüm
++       satırını ve yetenekleri ondan okur.
++   entry #exchange   bir servise bir istek gönderir ve yanıt üzerinde bir okuyucuyu bir bloğa ödünç verir
++   entry #close   kanalın tuttuğu her şeyi serbest bırakır: bir süreç, bir bağlantı

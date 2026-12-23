@@ -30,6 +30,18 @@ jiku 2 language
 +           d'optionnalité stricte. Les deux sont des `Clarification`, si bien que le numéro d'une
 +           erreur est `134.1.1` ou `134.1.2`.
 
+@ 0 1 0 1ad158a307d48a5a13a92d01d8ec19e4
++     entry .FieldProductParser
++       info
++           le `Field` que devient un analyseur dérivé, sur une lambda qui prend le lecteur
++           exclusif
+
+@ 0 1 0 054e4f492e3857c302f17241114de409
++     entry .WritableProductPrinter
++       info
++           le `Writable` que devient un afficheur dérivé, sur une lambda qui prend l'écrivain
++           exclusif
+
 @ 0 6 0 01cbade7d15e7d291bac5eed59d39fbe
 +   detail
 +       `Yaml#selectDynamic`, `#applyDynamic`, `#update`, `#updateDynamic` et le given `Yaml.lens`

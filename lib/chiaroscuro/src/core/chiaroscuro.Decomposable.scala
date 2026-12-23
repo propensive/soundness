@@ -61,32 +61,28 @@ object Decomposable extends Decomposable2:
   trait Base extends Decomposable:
     def decomposition(value: Self): Decomposition
 
-  // The collection instances below retain their resolution-scoped element decomposers,
-  // which share each instance's given-resolution lifetime; laundered pure per the
-  // codec-thunk seal pattern (see rep/DECISIONS.md).
+  // The collection instances below take their element decomposers as pure by-names, so each
+  // instance is itself pure.
   given list: [element, collection <: List[element]]
-  =>  ( decomposable: => element is Decomposable )
+  =>  ( decomposable: -> element is Decomposable )
   =>  collection is Decomposable =
 
-    // [field-purity] given codec retaining element decomposer; codec-thunk seal
-    caps.unsafe.unsafeAssumePure: list =>
+    list =>
       Decomposition.Sequence(t"List", list.map(decomposable.decomposition(_)), list)
 
   given sequence: [element, collection <: Sequence[element]]
-  =>  ( decomposable: => element is Decomposable )
+  =>  ( decomposable: -> element is Decomposable )
   =>  collection is Decomposable =
 
-    // [field-purity]
-    caps.unsafe.unsafeAssumePure: sequence =>
+    sequence =>
       val values: Sequence[Decomposition] = sequence.map(decomposable.decomposition(_))
       Decomposition.Sequence(t"Sequence", values.to[List], sequence)
 
   given frozenArray: [element]
-  =>  ( decomposable: => element is Decomposable )
+  =>  ( decomposable: -> element is Decomposable )
   =>  (Array[element]^{}) is Decomposable =
 
-    // [field-purity]
-    caps.unsafe.unsafeAssumePure: array =>
+    array =>
       Decomposition.Sequence
         ( t"Array",
           array.to[List].map(decomposable.decomposition(_)),

@@ -43,8 +43,7 @@ import scala.math.Ordering
 private[hallucination] object WebpHuffmanEncoder:
   // The order in which the 19 code-length codes are written.
   private val CodeLengthCodeOrder: Array[Int]^{} =
-    Universal.cast[Array[Int]^{}]:
-      scala.Array(17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
+    Array[Int](17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
 
   def writeSingleEntry(writer: WebpBitWriter^, symbol: Int): Unit =
     writer.writeBits(1, 2)

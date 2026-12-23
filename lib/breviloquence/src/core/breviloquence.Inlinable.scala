@@ -117,7 +117,8 @@ object Inlinable:
 
     override def prints: Boolean = delegate0.prints
 
-    override def write(value: Term of value, out: Term of AnyRef)(using Quotes, Lucid[value])
+    override def write(value: Term of value, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[value] )
     :   Term of Unit =
 
       delegate0.write(value, out)
@@ -130,7 +131,8 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of product, out: Term of AnyRef)(using Quotes, Lucid[product])
+    override def write(value: Term of product, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[product] )
     :   Term of Unit =
 
       inlining.productWrite[product](value, out)
@@ -146,7 +148,9 @@ object Inlinable:
 
     override def prints: Boolean = element0.prints
 
-    override def write(value: Term of Iterable[element], out: Term of AnyRef)
+    override def write
+      ( value: Term of Iterable[element],
+        out:   Term of (? <: zephyrine.Producer.Bytes) )
       ( using Quotes, Lucid[Iterable[element]] )
     :   Term of Unit =
 
@@ -166,7 +170,8 @@ object Inlinable:
 
     override def prints: Boolean = printing
 
-    override def write(value: Term of sum, out: Term of AnyRef)(using Quotes, Lucid[sum])
+    override def write(value: Term of sum, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[sum] )
     :   Term of Unit =
 
       inlining.sumWrite[sum](value, out, key)
@@ -184,7 +189,8 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of Int, out: Term of AnyRef)(using Quotes, Lucid[Int])
+    override def write(value: Term of Int, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[Int] )
     :   Term of Unit =
 
       '{Cbor.Printable.writeLong($out, $value.toLong)}
@@ -197,7 +203,8 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of Long, out: Term of AnyRef)(using Quotes, Lucid[Long])
+    override def write(value: Term of Long, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[Long] )
     :   Term of Unit =
 
       '{Cbor.Printable.writeLong($out, $value)}
@@ -210,7 +217,8 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of Double, out: Term of AnyRef)(using Quotes, Lucid[Double])
+    override def write(value: Term of Double, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[Double] )
     :   Term of Unit =
 
       '{Cbor.Printable.writeDouble($out, $value)}
@@ -223,7 +231,8 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of Float, out: Term of AnyRef)(using Quotes, Lucid[Float])
+    override def write(value: Term of Float, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[Float] )
     :   Term of Unit =
 
       '{Cbor.Printable.writeDouble($out, $value.toDouble)}
@@ -236,7 +245,8 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of Boolean, out: Term of AnyRef)(using Quotes, Lucid[Boolean])
+    override def write(value: Term of Boolean, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[Boolean] )
     :   Term of Unit =
 
       '{Cbor.Printable.writeBoolean($out, $value)}
@@ -249,7 +259,8 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of Text, out: Term of AnyRef)(using Quotes, Lucid[Text])
+    override def write(value: Term of Text, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[Text] )
     :   Term of Unit =
 
       '{Cbor.Printable.writeText($out, $value.s)}
@@ -262,7 +273,8 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of String, out: Term of AnyRef)(using Quotes, Lucid[String])
+    override def write(value: Term of String, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[String] )
     :   Term of Unit =
 
       '{Cbor.Printable.writeText($out, $value)}
@@ -275,7 +287,8 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of Data, out: Term of AnyRef)(using Quotes, Lucid[Data])
+    override def write(value: Term of Data, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[Data] )
     :   Term of Unit =
 
       '{Cbor.Printable.writeBytes($out, $value)}
@@ -288,7 +301,8 @@ object Inlinable:
 
     override def prints: Boolean = true
 
-    override def write(value: Term of Cbor, out: Term of AnyRef)(using Quotes, Lucid[Cbor])
+    override def write(value: Term of Cbor, out: Term of (? <: zephyrine.Producer.Bytes))
+      ( using Quotes, Lucid[Cbor] )
     :   Term of Unit =
 
       '{Cbor.Printable.writeAst($out, Cbor.unseal($value))}
@@ -325,7 +339,10 @@ trait Inlinable extends Typeclass:
   // stays honest — puts its field on the `Encodable in Cbor` seam.
   def prints: Boolean = false
 
-  def write(value: Term of Self, out: Term of AnyRef)(using Quotes, Lucid[Self]): Term of Unit =
+  def write(value: Term of Self, out: Term of (? <: zephyrine.Producer.Bytes))
+    ( using Quotes, Lucid[Self] )
+  :   Term of Unit =
+
     halt(m"the Inlinable for ${Type[Self].show} generates no printer")
 
   // What a field of this type yields when its key is absent from the map,

@@ -725,7 +725,7 @@ object Matrix:
 
       if !symmetric then Unset
       else
-        val mat: scala.Array[Double]^ = Array.unsafeJvm(matrix.elements).clone()
+        val mat: scala.Array[Double]^ = Array.thaw(matrix.elements).raw
         val vec: scala.Array[Double]^ = new scala.Array[Double](dimension*dimension)
         var diagIndex = 0
 

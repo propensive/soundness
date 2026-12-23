@@ -133,7 +133,6 @@ object Conduit:
       // pipelines. `capacity` still reports `block` from construction, so advisory
       // `demand` is unchanged by the deferral.
       // [abstract-storage] abstract Storage block var
-      @caps.unsafe.untrackedCaptures
       private var current: addressable0.Storage =
         Universal.cast[addressable0.Storage](addressable0.allocate(0))
 
@@ -209,7 +208,7 @@ object Conduit:
             addressable0.copyChunk
               ( source,
                 offset.n0 + done,
-                Universal.cast[addressable0.Storage^](current),
+                current,
                 mark0,
                 count )
 
@@ -245,10 +244,9 @@ object Conduit:
     val stream: (Stream[medium] over Credit)^ = new Stream[medium](using addressable0):
       type Transport = Credit
 
-      // Untracked as `current` above: blocks adopted from the ring are owned by
+      // Cast-erased as `current` above: blocks adopted from the ring are owned by
       // this (single-reader) stream.
       // [abstract-storage] abstract Storage var in stream endpoint
-      @caps.unsafe.untrackedCaptures
       private var storage: addressable0.Storage =
         Universal.cast[addressable0.Storage](addressable0.allocate(0))
 
@@ -264,9 +262,7 @@ object Conduit:
       // Blocks adopted from the ring in a burst (`drain`), served without
       // further synchronization: one `head` publication and one producer
       // unpark per burst, not per block. Consumer-owned, like `storage`.
-      // [anon-fresh-field] fresh adoption array in anonymous Stream
-      @caps.unsafe.untrackedCaptures
-      private val adopted: scala.Array[AnyRef | Null] =
+      private val adopted: scala.Array[AnyRef | Null]^ =
         new scala.Array[AnyRef | Null](core.handoff.width)
 
       private var adoptedIndex: Int = 0
@@ -282,7 +278,7 @@ object Conduit:
 
         if adoptedCount == 0 then null else
           val item = adopted(adoptedIndex)
-          Universal.cast[scala.Array[AnyRef | Null]^](adopted)(adoptedIndex) = null
+          adopted(adoptedIndex) = null
           adoptedIndex += 1
           item
 

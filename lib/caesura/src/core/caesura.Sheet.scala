@@ -103,11 +103,8 @@ object Sheet:
       type Operand = Text
 
       def aggregate(text: Chain[Text]): Sheet = sheet(parseRows(Stream(text)))
-      override def accept(stream: (Stream[Text] over Credit)^): Sheet =
-        // The non-consume `accept` crosses to the consuming parser as a
-        // neutral reference; each accept delivers a single-use stream.
-        sheet:
-          parseRows(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
+      override def accept(consume stream: (Stream[Text] over Credit)^): Sheet =
+        sheet(parseRows(stream))
 
       private def sheet(consume iterator: Iterator[Dsv]^): Sheet =
         val rows = iterator.to[Array]

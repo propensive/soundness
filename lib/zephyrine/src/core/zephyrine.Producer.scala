@@ -123,9 +123,8 @@ object Producer:
 
     type Operand = operand
 
-    // Untracked, cast-erased: reached only through this producer.
+    // Cast-erased: reached only through this producer.
     // [abstract-storage] abstract Storage block in producer
-    @caps.unsafe.untrackedCaptures
     private val current: addressable.Storage =
       Universal.cast[addressable.Storage](addressable.allocate(block))
 
@@ -478,8 +477,6 @@ object Producer:
     // in its slot. The cache holds each slot's name and
     // encoding side by side, and is leased from the `Blockpool` like the block, so it stays
     // warm from one document to the next.
-    // [registry-lifetime] name cache leased from shared Blockpool
-    @caps.unsafe.untrackedCaptures
     private val names: scala.Array[AnyRef | Null]^ =
       Blockpool.poll(namesClass, Utf8Writer.NameSlots*2) match
         case null   => new scala.Array[AnyRef | Null](Utf8Writer.NameSlots*2)

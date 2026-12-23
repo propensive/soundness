@@ -54,12 +54,6 @@ object Sink:
   given outputStream: [output <: ji.OutputStream]
   =>  ( streamCut: Emit[Truncation.Error], buffering: Buffering )
   =>  ( (output is Sink by Data over Credit)^{streamCut} ) =
-    // Laundered for the Scala.js pipeline (see #1520): its pre-capture-checking
-    // SAM expansion turns this given into an anonymous class that hides the
-    // evidence; the pure thunk empties the capture.
-    // [anon-fresh-field] scala.js SAM anonymous class hides tactic evidence
-    val cut: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](streamCut)
-
     value =>
       new Intake[Data]:
         type Transport = Credit
@@ -96,7 +90,7 @@ object Sink:
           val written: Long = total
 
           try value.close() catch case _: ji.IOException =>
-            raise(Truncation.Error(written.b))(using Universal.cast[Emit[Truncation.Error]^](cut()))
+            raise(Truncation.Error(written.b))(using streamCut)
 
         private update def drain(): Unit =
           if mark0 > 0 && !broken then
@@ -109,19 +103,12 @@ object Sink:
 
               { val written: Long = total
 
-                raise(Truncation.Error(written.b))
-                  ( using Universal.cast[Emit[Truncation.Error]^](cut()) ) }
+                raise(Truncation.Error(written.b))(using streamCut) }
 
           mark0 = 0
 
   given channel: (streamCut: Emit[Truncation.Error], buffering: Buffering)
   =>  ( (jn.channels.WritableByteChannel is Sink by Data over Credit)^{streamCut} ) =
-    // Laundered for the Scala.js pipeline (see #1520): its pre-capture-checking
-    // SAM expansion turns this given into an anonymous class that hides the
-    // evidence; the pure thunk empties the capture.
-    // [anon-fresh-field] scala.js SAM anonymous class hides tactic evidence
-    val cut: () -> AnyRef = caps.unsafe.unsafeAssumePure: () => Universal.cast[AnyRef](streamCut)
-
     value =>
       new Intake[Data]:
         type Transport = Credit
@@ -155,7 +142,7 @@ object Sink:
           val written: Long = total
 
           try value.close() catch case _: Exception =>
-            raise(Truncation.Error(written.b))(using Universal.cast[Emit[Truncation.Error]^](cut()))
+            raise(Truncation.Error(written.b))(using streamCut)
 
         private update def drain(): Unit =
           if mark0 > 0 && !broken then
@@ -168,8 +155,7 @@ object Sink:
 
                   { val written: Long = total
 
-                    raise(Truncation.Error(written.b))
-                      ( using Universal.cast[Emit[Truncation.Error]^](cut()) ) }
+                    raise(Truncation.Error(written.b))(using streamCut) }
 
               total += mark0
             catch case _: Exception =>
@@ -177,8 +163,7 @@ object Sink:
 
               { val written: Long = total
 
-                raise(Truncation.Error(written.b))
-                  ( using Universal.cast[Emit[Truncation.Error]^](cut()) ) }
+                raise(Truncation.Error(written.b))(using streamCut) }
 
           mark0 = 0
 
@@ -194,9 +179,7 @@ object Sink:
       type Transport = Credit
 
       private val block: Int = buffering.capacity(addressable0.substrate)
-      // Untracked, cast-erased: reached only through this endpoint.
-      // [abstract-storage] cast-erased abstract Storage field in anonymous Intake
-      @caps.unsafe.untrackedCaptures
+      // Cast-erased: reached only through this endpoint.
       private val storage: addressable0.Storage =
         Universal.cast[addressable0.Storage](addressable0.allocate(block))
 

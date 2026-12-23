@@ -180,9 +180,9 @@ object Normalization:
       count += 1
       index += java.lang.Character.charCount(codepoint)
 
-    val trimmed = Array.scratch[Int](count)
-    java.lang.System.arraycopy(raw, 0, trimmed, 0, count)
-    decompose(Array.unsafeFrozen(trimmed))
+    val trimmed = Array.allocate[Int](count)
+    java.lang.System.arraycopy(raw, 0, trimmed.raw, 0, count)
+    decompose(Array.freeze(trimmed))
 
   def decompose(codepoints: Array[Int]^{}): Array[Int]^{} =
     val cps = codepoints
@@ -247,6 +247,6 @@ object Normalization:
 
       position += 1
 
-    val result = Array.scratch[Int](size)
-    java.lang.System.arraycopy(buffer, 0, result, 0, size)
-    Array.unsafeFrozen(result)
+    val result = Array.allocate[Int](size)
+    java.lang.System.arraycopy(buffer, 0, result.raw, 0, size)
+    Array.freeze(result)

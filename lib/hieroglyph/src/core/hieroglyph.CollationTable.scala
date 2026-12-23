@@ -487,9 +487,9 @@ class CollationTable private[hieroglyph]
 
       element += 1
 
-    val result = Array.scratch[Int](keySize)
-    java.lang.System.arraycopy(keyBuffer, 0, result, 0, keySize)
-    Array.unsafeFrozen(result)
+    val result = Array.allocate[Int](keySize)
+    java.lang.System.arraycopy(keyBuffer, 0, result.raw, 0, keySize)
+    Array.freeze(result)
 
   def compare(left: Text, right: Text): Int = compareKeys(key(left), key(right))
 

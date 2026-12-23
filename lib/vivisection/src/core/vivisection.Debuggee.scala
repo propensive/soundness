@@ -141,12 +141,9 @@ object Debuggee:
         safely(job.stderr().chunks.each { chunk => console.err.put(chunk) })
         console.err.stop()
 
-      // [logger-capture] The exit watch logs through the session's logger, which a task body may
-      // not capture (a logger captures its sink, and is unclassified). A logger is shared by
-      // nature; until `Loggable` says so, its purity is asserted for this one task.
-      // [field-purity] logger typeclass instance asserted pure for task body
-      val exitLog: (Exec.Event is Loggable) = scala.caps.unsafe.unsafeAssumePure(exec)
-      val exitWatch: Task[Unit] = async(console.exited.offer(job.exitStatus()(using exitLog)))
+      // The exit watch logs through the session's logger, which a task body may capture: a
+      // logger is a shared capability.
+      val exitWatch: Task[Unit] = async(console.exited.offer(job.exitStatus()(using exec)))
 
       try
         val port: Int =

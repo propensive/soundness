@@ -107,6 +107,23 @@ jiku 2 language
 +       sulla connessione è esattamente ciò che sarebbe `map<string, int32>`. Una mappa vuota è
 +       `Absent`.
 
+@ 0 15 0 012069b871c82c641d5f76192070b99c
++     entry #Transport   il tipo di trasporto, `Protobuf`
++     entry #Reader   il tipo di reader, `ProtobufReader`
++     entry .apply   un `Parsable` da una funzione sul reader
++         `Protobuf.Parsable[Point](reader => …)`: l'istanza cattura la funzione. All'interno,
++         `tag`, `enterField`, `varint`, `text` e `leaveField` del reader percorrono la finestra;
++         vedi `ProtobufReader`.
++     entry .fromDecodable   un `Parsable` che materializza la finestra come messaggio e la decodifica
++         Il ponte dal mondo dell'albero: `reader.message()` copia la finestra rimanente come
++         `Wire(Len, bytes)` e il `Decodable` la decodifica. È ciò attraverso cui legge un tipo con
++         solo un `Decodable in Protobuf` quando un parser generato lo incontra come valore intero,
++         ed è il modo per far prevalere un decoder personalizzato su un parser generato.
++     entry .declared   il parser che un tipo ha generato nel suo compagno con `derives Protobuf.Direct`
++         Prevale su `Parsable2#generated` (`import codecs.direct`), quindi un tipo che deriva
++         `Direct` usa il codec che ha generato una volta.
++   entry .Parsable2   lo strato a priorità più bassa che contiene `Parsable.generated`
+
 @ 0 9 0 076e3520693747d31baadc5e51cfe24c
 +         Il trait che l'oggetto `Protobuf.Parsable` estende, affinché il given di
 +         `import codecs.direct` stia sotto `Parsable.declared`; `Protobuf.Parsable` eredita da
@@ -118,6 +135,19 @@ jiku 2 language
 +         il percorso derivato. Il parser viene espanso a ogni punto d'uso, il che costa tempo di
 +         compilazione; `derives Protobuf.Direct` lo paga una volta sola.
 +   entry .Printable   la typeclass di stampa diretta: misura e scrive i campi di un valore direttamente nell'output
+
+@ 0 11 0 053c31dd988d9d0714e68d06a7a931ec
++     entry .apply   un `Printable` da una funzione di misura e una funzione di scrittura
++         `Protobuf.Printable[T]((value, sizes) => …, (value, printer, sizes) => …)`; l'istanza
++         cattura entrambe. Le funzioni ricevono la tabella `ProtobufSizes^` e il
++         `ProtobufPrinter^` come capability esclusive.
++     entry .fromEncodable   un `Printable` che codifica il valore una volta e ne scrive il payload
++         Il ponte dal mondo dell'albero: la passata di misura codifica il valore tramite il suo
++         `Encodable in Protobuf`, mette da parte il valore di trasmissione nella tabella e
++         restituisce la lunghezza del payload; la passata di scrittura lo recupera e scrive i byte
++         grezzi. È così che un printer generato gestisce un campo il cui tipo non si stampa.
++     entry .declared   il printer che un tipo ha generato nel suo compagno con `derives Protobuf.Direct`
++   entry .Printable2   lo strato a priorità più bassa che contiene `Printable.generated`
 
 @ 0 44 0 0ba52c9a31ecec140ddf1564a6c9af75
 +       Un trait che l'oggetto `Protobuf` estende, quindi ciascuno dei suoi given è un membro di
@@ -171,3 +201,214 @@ jiku 2 language
 
 @ 0 1 0 0df6a9a3eb607661115251bd7f023458
 + entry .Inlinable   il generatore di codice a tempo di compilazione dietro i parser e i printer diretti, per tipo di campo
+
+@ 0 41 0 1a0cd4170d095cca136daaa70341ca9d
++         `Inlinable.Stager` è il trait, con un unico metodo `#summon`, che `locomotion.staged`
++         implementa come `InlinableStager.Implementation`; l'oggetto compagno carica
++         quell'implementazione per nome di classe dal classloader della macro stessa alla prima
++         richiesta, e `.summon` restituisce `None` quando è assente, così che il nucleo non
++         porti alcuna dipendenza dai jar del compilatore. Cercata per nome anziché tramite
++         `ServiceLoader` così che il nucleo compili per Scala Native.
++     entry .summon   l'`Inlinable` in staging per un tipo di campo, o `None` quando `locomotion.staged` è assente
++     entry #summon   valuta il given `Inlinable` per un tipo dentro un compilatore di staging
++   entry .int   `Int` si legge come varint e si stampa come tale; `0` quando assente
++       I generatori foglia leggono la finestra del reader esattamente come gli accessor
++       dell'albero interpretano il payload registrato di un campo, per le istanze scritte a
++       mano che si compongono su un unico valore.
++   entry .long   `Long` si legge e si stampa come varint; `0L` quando assente
++   entry .boolean   `Boolean` si legge e si stampa come varint; `false` quando assente
++   entry .double   `Double` si legge e si stampa come valore fisso a 64 bit; `0.0` quando assente
++   entry .float   `Float` si legge e si stampa come valore fisso a 32 bit; `0.0f` quando assente
++   entry .text   `Text` legge la finestra come UTF-8 e stampa attraverso l'area temporanea della tabella delle dimensioni
++       Il passaggio di misura codifica la stringa una volta nell'area temporanea di
++       `ProtobufSizes` (`stashText`), registrandone offset e lunghezza, e il passaggio di
++       scrittura la copia fuori (`ProtobufPrinter#stashedText`), così una stringa viene
++       codificata esattamente una volta.
++   entry .data   `Data` legge la finestra come byte e li stampa grezzi
++   entry .iterable   porta l'istanza dell'elemento per un campo ripetuto; non analizza mai da sola
++       Le occorrenze di una collezione possono essere sparse per tutto il messaggio, e
++       impacchettate, quindi una collezione non può essere analizzata da un'unica finestra di
++       campo: la raccolta vive nel generatore del messaggio. Questa istanza porta soltanto
++       l'`Inlinable` dell'elemento a esso, e il suo `parse` è un errore di compilazione se
++       raggiunto direttamente.
++   entry #parse   genera il codice che legge `Self` dalla finestra del reader
++   entry #prints   se l'istanza genera un printer; `false` per impostazione predefinita
++       Un'istanza che non stampa — il comportamento predefinito, così un'istanza di solo
++       parsing resta onesta — mette il suo campo sulla giuntura `Encodable in Protobuf` in un
++       printer generato.
++   entry #measure   genera il passaggio di misura: registra le dimensioni annidate, restituisce la lunghezza codificata
++       Il comportamento predefinito è un errore di compilazione, _the Inlinable for `T`
++       generates no printer_; un'istanza che ridefinisce `prints` deve ridefinire questo e
++       `#write`. La tabella viaggia come `Term of (? <: ProtobufSizes)`.
++   entry #write   genera il passaggio di scrittura attraverso il printer, rileggendo le dimensioni
++       Il printer e la tabella viaggiano come termini dei propri tipi, un `ProtobufPrinter` e
++       un `ProtobufSizes`.
++   entry #absent   genera ciò che produce un campo di questo tipo quando il suo numero manca
++       proto3 non ha campi obbligatori: le istanze foglia producono il loro zero, un'istanza
++       di messaggio un record con tutti i campi assenti, e il comportamento predefinito
++       interrompe con `Protobuf.Error.Reason.MissingField(0)` attraverso la tattica data, così
++       un'istanza personalizzata che non lo ridefinisce è rumorosa anziché silenziosamente
++       sbagliata.
+
+@ 0 78 0 15814496614f4f421d5528f4ca147e65
++   entry .apply   un parser su un `Data` intero, una `Chain[Data]`, o uno `Stream[Data] over Credit` consumato
++       Su un `Data` l'array è il buffer, preso in prestito e mai scritto, e la finestra è la
++       sua lunghezza. Su una chain o uno stream la finestra è illimitata — il messaggio finisce
++       dove finisce l'input, cosa che uno stream rivela solo terminando — e le celle vengono
++       prelevate quando il parser ne ha bisogno. L'overload per stream prende il suo argomento
++       come `consume`: lo stream viene usato esattamente una volta, dal parser.
++   entry .varintOf   un varint dall'inizio di un payload in memoria; richiede una `Tactic[Protobuf.Error]`
++       La lettura di scalare senza allocazioni del percorso ad albero: `Protobuf.intDecodable`
++       e le sue sorelle la chiamano sul payload registrato di un campo. Un varint di un byte
++       viene letto sul posto; più di dieci byte è `MalformedVarint`, esaurire l'input è
++       `Truncated`, e un decimo byte che contribuisce oltre il bit 63 è `Overflow`.
++   entry .fixed32Of   un valore little-endian a 32 bit da un payload; `Truncated` se più corto di quattro byte
++   entry .fixed64Of   un valore little-endian a 64 bit da un payload; `Truncated` se più corto di otto byte
++   entry .fields   il payload di un messaggio come mappa da numero di campo a ogni occorrenza, in ordine di prima occorrenza
++       Percorre il payload una volta e copia il payload di ogni campo nel suo
++       `Protobuf.Wire`, preservando ripetizioni e campi sconosciuti. `fieldOptical` lo usa per
++       riscrivere un campo e lasciar passare il resto. Le occorrenze di un campo sono elencate
++       nell'ordine di trasmissione.
++   entry .packed   divide una sequenza impacchettata in un valore di trasmissione per elemento, secondo il tipo di trasmissione dell'elemento
++       `ProtobufParser.packed(payload, WireType.Varint)` divide un payload `Len` di varint
++       concatenati; `I32` e `I64` dividono a larghezze fisse. Il tipo di trasmissione viene
++       dall'istanza `Packable` dell'elemento. Un elemento finale troncato è `Truncated`.
++   entry #directAtLimit   se la finestra non ha più contenuto; al livello più alto, se l'input è terminato
++       Il test del ciclo sui record: `while !parser.directAtLimit` legge tag finché la
++       finestra non è consumata. Su una finestra illimitata chiede altro al cursore prima di
++       rispondere, così il campo completo di uno stream attivo si legge senza attendere il
++       successivo.
++   entry #directMark   l'offset assoluto corrente, come `Int`
++   entry #directBoundary   l'offset di fine della finestra, come `Int`; `Int.MaxValue` quando illimitata
++   entry #directTag   il tag del campo successivo, `(number << 3) | wireCode`; da chiamare solo sotto il limite
++   entry #directVarint   un varint delimitato dalla finestra
++       `Truncated` alla fine della finestra o dell'input, `MalformedVarint` oltre dieci byte,
++       `Overflow` per un decimo byte oltre il bit 63; l'offset in ciascuno è dove il varint
++       cominciava.
++   entry #directFixed32   quattro byte little-endian come `Int`, entro la finestra
++   entry #directFixed64   otto byte little-endian come `Long`, entro la finestra
++   entry #directEnterField   restringe la finestra al valore di un campo secondo il suo codice di trasmissione; restituisce il confine che la racchiude
++       Il codice 0 copre i byte del varint stesso, 1 gli otto successivi, 5 i quattro
++       successivi, e 2 consuma il prefisso di lunghezza e copre altrettanti byte; il codice 3,
++       4, 6 o 7 è `UnexpectedWireType` all'offset del tag. Un campo che andrebbe oltre la
++       finestra che lo racchiude è `Truncated`; una finestra racchiudente illimitata non può
++       provare all'ingresso che i byte esistano, quindi sono le sue letture a segnalare il
++       troncamento, allo stesso offset. Il token restituito è per `#directLeaveField`.
++   entry #directLeaveField   ripristina la finestra che racchiude, saltando quanto resta del campo
++       Un parsing può legittimamente leggere meno del payload del campo — anche gli accessor
++       dell'albero ignorano i byte finali di un payload — quindi il resto viene saltato, non
++       messo in buffer.
++   entry #directSkipField   salta un campo intero secondo il suo codice di trasmissione: entra, poi esce
++       Come un parser generato oltrepassa un numero di campo che non conosce.
++   entry #directLong   il valore di un campo come `Long`, secondo il suo codice di trasmissione
++       Con il codice 0 il varint viene letto sul posto; con qualsiasi altro codice si entra
++       nella finestra del campo e il suo payload viene interpretato come l'accessor
++       dell'albero interpreterebbe il payload registrato — un payload `Len` di un varint si
++       legge come quel varint.
++   entry #directDouble   il valore di un campo come `Double`: sul posto per il codice 1, attraverso la finestra altrimenti
++   entry #directFloat   il valore di un campo come `Float`: sul posto per il codice 5, attraverso la finestra altrimenti
++   entry #directString   il contenuto di un campo delimitato dalla lunghezza come `String`, fuso per il codice 2
++       Per il codice 2 il prefisso di lunghezza, il controllo dei limiti e la decodifica UTF-8
++       sono un solo passo; qualsiasi altro codice segue il percorso della finestra.
++   entry #directData   il contenuto di un campo delimitato dalla lunghezza copiato fuori come `Data`
++   entry #directWire   il valore di un campo materializzato come `Protobuf.Wire`
++       La giuntura a runtime per un tipo di campo senza `Inlinable`: ogni occorrenza viene
++       raccolta in questo modo e il campo decodificato una volta attraverso il suo
++       `Decodable in Protobuf`, esattamente come il percorso ad albero decodifica
++       `Repeated(values)`.
++   entry #directStringWindow   l'intera finestra corrente come `String`
++       La lettura a livello di finestra dietro `ProtobufReader#text`, per un corpo `parse` che
++       possiede già la finestra del campo.
++   entry #directDataWindow   l'intera finestra corrente copiata fuori come `Data`
++   entry #directMessage   la finestra rimanente come messaggio `Protobuf.Wire` delimitato dalla lunghezza
++       La giuntura per valori interi dietro `Protobuf.Parsable.fromDecodable`.
++   entry #directBufferWindow   mette in buffer per intero il contenuto rimanente della finestra, prima di un esame di oneof
++       Una finestra illimitata diventa delimitata dalla fine dell'input, che il riempimento ha
++       trovato; in seguito né un esame né un rientro possono riempire di nuovo — e quindi
++       compattare — il buffer, così gli offset restituiti da `#directMark` restano validi per
++       `#directWindow` finché non si esce dalla finestra. Deve precedere `#directWindow` e
++       `#directRestore`.
++   entry #directWindow   si sposta su un'estensione assoluta entro la finestra in buffer; restituisce un token per `#directRestore`
++       `directWindow(start, end)` si posiziona su `start` e delimita la finestra a `end` —
++       l'estensione registrata di una variante — impacchettando la posizione e il confine
++       precedenti nel `Long` restituito. Solo dopo `#directBufferWindow`.
++   entry #directEmptyWindow   una finestra vuota alla posizione di lettura, da cui si analizza un valore annidato assente
++       Un campo messaggio assente si analizza come il messaggio vuoto, quindi un parser
++       generato entra in una finestra vuota ed esegue su di essa il parser annidato.
++       Ripristinata da `#directRestore`.
++   entry #directRestore   ripristina la posizione e il confine contenuti in un token di `#directWindow` o `#directEmptyWindow`
+
+@ 0 6 0 164931e92a21c8710044fbe7aa0c39d6
++       I lettori di scalari (`#varint`, `#fixed32`, `#fixed64`, `#text`, `#data`) leggono il
++       contenuto della finestra esattamente come gli accessor dell'albero interpretano il
++       payload registrato di un campo, così un'istanza composta su un unico valore di
++       trasmissione concorda con il decoder derivato. `#wire` e `#message` sono le giunture di
++       ritorno al mondo dell'albero. I parser generati non usano questi forwarder: prendono il
++       parser stesso tramite il `parser` del reader e leggono attraverso il bordo diretto di
++       `ProtobufParser`.
+
+@ 0 12 0 0115e7c7ae38a28817aef427255f82cb
++   entry #more   se la finestra ha altro contenuto: il test del ciclo sui record
++   entry #tag   il tag del campo successivo, `(number << 3) | wireCode`
++   entry #enterField   restringe la finestra al valore del campo successivo secondo il suo codice di trasmissione; restituisce il token con cui uscire
++   entry #leaveField   ripristina la finestra che racchiude, saltando il resto del campo
++   entry #skipField   salta per intero il campo successivo, secondo il suo codice di trasmissione
++   entry #varint   un varint dalla finestra
++   entry #fixed32   quattro byte little-endian come `Int`
++   entry #fixed64   otto byte little-endian come `Long`
++   entry #text   l'intera finestra come `Text` UTF-8
++   entry #data   l'intera finestra copiata fuori come `Data`
++   entry #wire   il valore di un campo materializzato come `Protobuf`, da decodificare attraverso un `Decodable in Protobuf`
++   entry #message   la finestra rimanente come messaggio `Protobuf`, per `Protobuf.Parsable.fromDecodable`
+
+@ 0 35 0 1d078f4304ea53180ad611f250e3a250
++   entry .exact   un printer di esattamente `size` byte, il cui `#data` è quell'array, non copiato
++   entry .growing   un printer su un buffer espandibile, che parte da `hint` byte (almeno 16)
++   entry .blocks   un printer che consegna a un consumatore ogni blocco pieno di `size` byte
++       `deliver` viene preso come `consume`: è posseduto dal printer. I blocchi sono di almeno
++       16 byte. `#flush` consegna il blocco parziale finale; `Protobuf.Printable.emit` è il
++       chiamante abituale.
++   entry .varintSize   la lunghezza LEB128 di un valore letto come unsigned a 64 bit: da 1 a 10 byte
++   entry .utf8Length   la lunghezza della codifica UTF-8 di una stringa, senza codificarla
++   entry .tagSize   la lunghezza del tag di un campo: un byte fino al campo 15, un varint in seguito
++   entry .fieldSize   il numero di byte che `#field` scrive per un numero e un valore di trasmissione
++       `Absent` è 0, `Repeated` la somma dei suoi valori, e un `Wire` il suo tag più — per
++       `Len` — un prefisso di lunghezza, più il payload.
++   entry .varintData   i byte LEB128 di un valore come `Data` esattamente della loro lunghezza
++   entry .fixedData   i `width` byte bassi di un valore, little-endian, come `Data`
++   entry #data   i byte scritti, in modalità di dimensione esatta o espandibile
++       Un printer di dimensione esatta la cui dimensione è stata raggiunta restituisce il suo
++       array senza copia; altrimenti i byte scritti finora vengono copiati fuori.
++   entry #flush   in modalità a blocchi, consegna al consumatore come blocco i byte scritti finora
++   entry #byte   scrive un byte
++   entry #raw   scrive byte così come sono
++       Il caso comune — i byte ci stanno — è un confronto e una copia; in modalità a blocchi
++       un payload più lungo di un blocco viene circondato da flush e consegnato intero.
++   entry #chunk   scrive un payload delimitato dalla lunghezza: la sua lunghezza come varint, poi i suoi byte
++   entry #varint   scrive un valore come varint LEB128, da 1 a 10 byte
++   entry #utf8   scrive la codifica UTF-8 di una stringa direttamente nell'output
++       La sua lunghezza, che un printer misura prima, è `ProtobufPrinter.utf8Length`.
++   entry #stashedText   scrive una stringa messa da parte dal passaggio di misura: il suo prefisso di lunghezza, poi i suoi byte dalla tabella
++       Legge l'offset e la lunghezza successivi da `ProtobufSizes` e copia i byte fuori
++       dall'area temporanea della tabella; la controparte di `ProtobufSizes#stashText`.
++   entry #fixed32   scrive un `Int` come quattro byte little-endian
++   entry #fixed64   scrive un `Long` come otto byte little-endian
++   entry #tag   scrive un tag di campo, `(number << 3) | wireType.id`, come varint
++   entry #field   scrive un campo numerato da un valore `Protobuf`: tag, prefisso di lunghezza per `Len`, payload
++       `Absent` non scrive nulla, `Repeated` scrive ogni valore sotto lo stesso numero, e un
++       `Wire` scrive il suo tag e i suoi byte. Esattamente `ProtobufPrinter.fieldSize` byte.
+
+@ 0 11 0 1120832c961847f80b9f73cd5a7258bd
++   entry #reserve   uno slot per una dimensione nota solo dopo che i suoi figli sono stati misurati; ne restituisce l'indice
++   entry #set   riempie uno slot riservato
++   entry #record   registra una dimensione nello slot successivo: `set(reserve(), size)`
++   entry #rewind   sposta la posizione di lettura all'inizio, per il passaggio di scrittura
++   entry #next   la dimensione registrata successiva, nell'ordine in cui è stata registrata
++   entry #stashText   codifica una stringa nell'area temporanea, registrandone offset e lunghezza; restituisce la lunghezza codificata
++       La metà di misura dello scrivere una stringa una sola volta;
++       `ProtobufPrinter#stashedText` è la metà di scrittura, che rilegge i due valori
++       registrati attraverso `#next`.
++   entry #stash   conserva un riferimento per il passaggio di scrittura, in ordine
++       `Protobuf.Printable.fromEncodable` mette da parte il `Protobuf` che ha codificato
++       durante la misura.
++   entry #unstash   il riferimento messo da parte successivo, nell'ordine in cui è stato messo da parte

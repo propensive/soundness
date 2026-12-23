@@ -231,15 +231,45 @@ jiku 2 language
 
 % 2 1 0 1af320045875a5900dfbbbbc6d875385
 
+@ 0 8 0 19a81931751c00ca04fef902dbc58531
++         프로토콜이 구동하는 `Channel`입니다. `#advertise`는 `info/refs`를 가져와 HTTP
++         형식이 앞에 붙이는 `# service=…` 줄을 건너뛰고, `#exchange`는 서비스로 요청을
++         보내고 그 packet-line 응답을 블록에 빌려줍니다. 교환 사이에 유지되는 것은 없습니다.
++     entry #advertise   서비스의 기능 알림을 packet-line 리더로 블록에 빌려줌
++     entry #exchange   서비스로 요청을 보내고 응답을 packet-line 리더로 블록에 빌려줌
++     entry #close   닫을 것이 없음: 각 교환이 독립된 요청임
++   entry #accepts   URL이 `http://` 또는 `https://`로 시작하는지 여부
++   entry #connect   URL에 대한 `Peer`, 서버가 거부하거나 닿을 수 없으면 `Git.Error`를 발생시킴
+
 % 0 1 0 05a23087b0eea664107e128515d0eb0b
 
 % 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+@ 0 9 0 16e7890667d72bb01ba2d8435e79f0e4
++         프로토콜이 구동하는 `Channel`입니다. 서버는 모든 연결을 알림으로 시작하며, `#advertise`는
++         이를 자신의 블록에 빌려주고 `#exchange`는 이를 읽어 넘긴 뒤 자신이 쓴 요청에 대한 응답을 빌려줍니다.
++         `ssh`를 시작하지 못하거나 응답이 도중에 끊기면 `Git.Error(Unreachable(host))`입니다.
++     entry #advertise   서비스를 시작하고 그 알림을 패킷 줄 리더로 블록에 빌려줌
++     entry #exchange   서비스를 시작하고 요청을 쓴 뒤, 알림을 지나 그 응답을 블록에 빌려줌
++     entry #close   닫을 것이 없음: 각 교환이 별도의 프로세스임
++   entry #accepts   URL이 두 형태 중 어느 것으로든 SSH 주소인지 여부
++   entry #connect   주소에 대한 `Peer`, SSH 주소가 아닌 URL에는 `Git.Error(Unsupported)`를 발생시킴
 
 % 0 3 0 08adfb895957202d07b897a79a55caa0
 
 % 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
 
 % 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 8 0 048a167e84016e5607ba6e4d8cf03e35
++         프로토콜이 구동하는 `Channel`입니다. 교환마다 자체 SSH 채널이 있으며, 그 채널은 응답을
++         빌려준 블록이 반환될 때 닫힙니다. 연결 자체는 `#close`까지 열려
++         있습니다.
++     entry #advertise   서비스용 채널을 열고 그 알림을 packet-line 리더로 블록에 빌려줌
++     entry #exchange   서비스용 채널을 열고, 요청을 쓰고, 알림 다음의 응답을 블록에 빌려줌
++     entry #close   세션과 소켓을 닫음
++   entry #accepts   URL이 두 형식 중 하나의 SSH 주소인지 여부
++   entry #connect   연결하고 인증한 뒤 `Peer`를 반환함, 실패하면 `Git.Error(Unreachable)`를 발생시킴
 
 @ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
 +   entry .searchpathGitCommand   `which git`으로 검색 경로에서 찾은 `git`
@@ -265,3 +295,20 @@ jiku 2 language
 +       `SshAddress`는 익스포트됩니다.
 
 % 0 1 0 1e0283fe73b8780019b58356a4977917
+
+@ 0 9 0 145f8d4e99304ac7119a9c561769cab0
++       `Transport`와 전송 프로토콜 사이의 이음매입니다. 채널은 서비스에 대한 서버의 첫 알림과,
++       요청 하나를 보내고 돌아오는 것을 pkt-line 프레이밍으로 읽는 방법을 제공하며, 그 위에
++       만든 프로토콜 클라이언트가 나머지를 합니다. 제공되는 세 전송 계층은 각각 하나씩
++       정의합니다. `SmartHttp.Channel`은 `Git-Protocol: version=2` 헤더를 단 HTTP 요청 위에서,
++       `SshCommand.Channel`은 교환마다 `ssh` 프로세스 하나 위에서, `SshNative.Channel`은 교환마다
++       채널 하나를 쓰는 SSH 연결 하나 위에서 동작하며, 직접 만드는 전송 계층도 그렇게 할
++       것입니다. 채널이 빌려주는 리더는 공개 API에 속하지 않는 라이브러리 고유의 pkt-line
++       리더이므로, 현재로서는 `Channel`을 라이브러리 안에서만 작성할 수 있습니다.
+
+@ 0 5 0 15880934ca5ff4d6077d913f445cc786
++   entry #advertise   서비스에 대한 서버의 첫 알림을 pkt-line 리더로 블록에 빌려줌
++       서비스는 `git-upload-pack`이나 `git-receive-pack`이며, 프로토콜 클라이언트는 여기에서 버전
++       줄과 기능을 읽습니다.
++   entry #exchange   서비스에 요청 하나를 보내고 응답에 대한 리더를 블록에 빌려줌
++   entry #close   채널이 쥐고 있는 것을 해제함: 프로세스, 연결

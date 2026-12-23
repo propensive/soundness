@@ -170,7 +170,7 @@ class Relay[record]():
                 Unset
 
               case first =>
-                Universal.cast[scala.Array[AnyRef]^](storage)(0) = Universal.cast[AnyRef](first)
+                storage(0) = Universal.cast[AnyRef](first)
                 limit0 = 1
 
                 // Opportunistic batching: whatever else has already arrived
@@ -186,8 +186,7 @@ class Relay[record]():
                     draining = false
 
                   case record =>
-                    Universal.cast[scala.Array[AnyRef]^](storage)(limit0) =
-                      Universal.cast[AnyRef](record)
+                    storage(limit0) = Universal.cast[AnyRef](record)
 
                     limit0 += 1
 

@@ -607,12 +607,12 @@ object internal:
         case bcds: scala.Array[Long] @unchecked =>
           // Number-only array literal (BCD-Long packed).
           val longs = Term.variadic[Long](bcds.iterator.map(Term[Long, Long](_)).to(List))
-          '{Json.Ast.bcdArr(scala.Array[Long]($longs*))}
+          '{Json.Ast.bcdArr(Array[Long]($longs*))}
 
         case smalls: scala.Array[Int] @unchecked =>
           // Number-only array literal (small-BCD packed).
           val ints = Term.variadic[Int](smalls.iterator.map(Term[Int, Int](_)).to(List))
-          '{Json.Ast.smallBcdArr(scala.Array[Int]($ints*))}
+          '{Json.Ast.smallBcdArr(Array[Int]($ints*))}
 
         case arr: (Array[Any]^{}) @unchecked =>
           // Heterogeneous array or object, distinguished by parity.

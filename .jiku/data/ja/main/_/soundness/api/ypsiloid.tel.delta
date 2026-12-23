@@ -132,6 +132,33 @@ jiku 2 language
 +       entry .communicable   理由をそのメッセージとして描画する
 +   entry .Primitive   ノードの七つの種類。エラーが見つけたものと期待したものを名指すときに使う
 
+@ 0 7 0 1876da4b7cad0f440fce908058e00f70
++     entry #Transport   フィールドを読む元の形式：`Yaml`
++     entry #Reader   フィールドが読むときに通すリーダー：`Yaml.Reader`
++     entry #parse   ノードから値を読む。リーダーだけを渡して呼ぶと、存在しないノードから読む
++     entry .lookup   マッピングのノードで、文字列のキーの下にある値、または `null`
++         マッピングでないノードでも `null` となる。
++         木のデコーダーの検索と同じく、文字列のキーだけがマッチする。
++     entry .int   `Int is Yaml.Field`：整数または小数のノード
+
+@ 0 2 0 16be2eae49debbae09a37a91f11906bf
++     entry #absent   値をマッピングから省くかどうか：`Unset` または `None` のフィールド
++     entry #write   値を `Yaml.Out` に、マーカーの後に来るべき値として、またはドキュメントとして書き込む
+
+@ 0 4 0 147eae379a7f80ae089f93c1aeaf0bcd
++         直接使うためのものではない。
++         `Yaml.Field.product` と `Yaml.Parsable.derived` がこれに到達する。
++     entry .conjunction   積のフィールドのパーサー：各フィールドをマッピングのノードから読む
++     entry .FieldProductParser   導出されたパーサーがなる `Field`。排他的なリーダーを受け取るラムダの上に作られる
++   entry .WritableDerivation   直接の描画の背後にある、積の `Yaml.Writable` の導出
+
+@ 0 4 0 0e93b01f19081d2d169f03c163779491
++         直接使うためのものではない。
++         `Yaml.Writable.product` と `Yaml.Printable.derived` がこれに到達する。
++     entry .conjunction   積のフィールドのライター：存在する各フィールドを `key:` マーカーの後に書く
++     entry .WritableProductPrinter   導出されたプリンターがなる `Writable`。排他的なライターを受け取るラムダの上に作られる
++   entry .Field1   `Yaml.Field.product` を保持する優先度の層
+
 @ 0 5 0 175e1d5b1abad87b0f8208d9a94d0695
 +       `Yaml#selectDynamic`、`#applyDynamic`、`#update`、`#updateDynamic`、そして `Yaml.lens` の given は、すべて `Yaml is Dynamical` を条件としているので、メンバー名の綴り間違いは、黙ってフィールドを探すのではなくコンパイルエラーとなる。
 +       スコープにそれを与えるには `dynamicYaml` をインポートするか、そこだけに与えるにはブロックを `dynamically[Yaml]:`（すべての形式に対しては `dynamically:`）で包む。

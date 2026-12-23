@@ -646,11 +646,6 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
     entry .KeyOpaque   the value `#keyWord` returns for a key it cannot pack: `-2L`
         Impossible as a packed key, whose bytes are all 7-bit ASCII. A caller which sees it
         takes the `#keyName` step instead.
-    entry .of   reasserts a reader which traveled as an `AnyRef` carrier, for generated parsers
-        `Cbor.Reader.of(carrier)` casts a neutral reference back to a `Cbor.Reader^`. It is
-        the entry point of the parsers `Inlinable.parsable` splices into user modules, where
-        the generated body receives the reader capture-erased; hand-written code has no use
-        for it.
     entry #long   consumes an integer item as a `Long`, or a float truncated to one
     entry #int   consumes an integer item as an `Int`
     entry #double   consumes a float item as a `Double`, or an integer widened to one
@@ -747,17 +742,6 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
         `derives` clause is parsed directly with no import.
     entry .missing   raises `Cbor.Error(Absent)` for a required field whose key was not in the map
         Public because generated parsers, spliced into user modules, call it.
-    entry .parseField   calls a nominal `Cbor.Parsable` from a generated parser, with the reader as a carrier
-        The call point for a hand-written or recursive instance in a field position of
-        generated code, which is capture-erased; both arguments travel as `AnyRef` and the
-        capability is reasserted here. Not for hand-written code.
-    entry .absentField   calls a nominal `Cbor.Parsable`'s `absent` from a generated parser
-    entry .Direct   the base class of generated parsers, receiving the reader as a carrier
-      detail
-          An abstract `Cbor.Parsable` whose `parse` forwards to `#parseCarrier` with the
-          reader as an `AnyRef`: generated code is capture-erased, so the capability is
-          asserted at this rim rather than in the generated body. `Inlinable.parsable`
-          extends it; hand-written code uses `Cbor.Parsable.apply`.
   entry .Printable   the direct-printing typeclass: a type which writes its CBOR bytes straight into a producer
     detail
         `Cbor.Printable` is the writing counterpart of `Cbor.Parsable`, and the direct
@@ -799,23 +783,14 @@ entry .Cbor   a CBOR document: an immutable tree, with its codecs, parser hooks 
         unset `Optional`; generated printers ask this before writing a bridged field.
     entry .writeHead   writes a major type's head with a count: the leaf writer for an array or map head
         `writeHead(out, 5, entries)` opens a map of that many entries; `4` opens an array.
-        The producer travels as an `AnyRef` carrier, as in every `write…` method, because
-        generated code is capture-erased; hand-written code uses `Cbor.Ast.encodable` or
-        `Cbor.emit`.
+        The producer is an exclusive `Producer.Bytes`, as in every `write…` method;
+        hand-written code uses `Cbor.Ast.encodable` or `Cbor.emit`.
     entry .writeLong   writes an integer in the shortest head encoding, negative as major type 1
     entry .writeDouble   writes a 64-bit float
     entry .writeText   writes a text string, as UTF-8 with its length head
     entry .writeBytes   writes a byte string with its length head
     entry .writeBoolean   writes `true` or `false`
     entry .writeAst   writes a whole `Cbor.Ast` node: the seam for a field kept as a document
-    entry .writeField   calls a nominal `Cbor.Printable` from a generated printer, with the producer as a carrier
-        The call point for a hand-written or recursive instance in a field position. Not
-        for hand-written code.
-    entry .Direct   the base class of generated printers, receiving the producer as a carrier
-      detail
-          An abstract `Cbor.Printable` whose `write` forwards to `#writeCarrier` with the
-          producer as an `AnyRef`, as `Cbor.Parsable.Direct` does for parsers.
-          `Inlinable.printable` extends it.
   entry .Parsable2   the trait which holds the `codecs.direct` parser given
     hidden
     detail
@@ -1039,10 +1014,6 @@ entry .CborParser   the streaming CBOR parser: one data item at a time off a `Cu
   refer breviloquence.Cbor.Reader
   refer breviloquence.Cbor.Ast
   refer breviloquence.Cbor.Error
-  entry .of   reasserts a parser which traveled as an `AnyRef` carrier, for generated parsers
-      `CborParser.of(carrier)` casts a neutral reference back to a `CborParser^`: the
-      reassertion point of the parsers `Inlinable.parsable` splices into user modules.
-      Hand-written code has no use for it.
   entry #directKeyHigh   the high word of the key `#directKeyWord` last packed
   entry #value   parses one whole data item into a `Cbor.Ast`
       The tree path: fast paths for in-head small integers, short text strings and byte
@@ -1202,8 +1173,8 @@ entry .Inlinable   the compiletime code generator for direct codecs: `Inlinable.
       A parse-only instance stays honest: a field of its type is written through its
       `Encodable in Cbor` seam rather than failing.
   entry #write   generates the code which writes a value of `Self` into a producer expression
-      The producer travels as a `Term of AnyRef`, since generated code is capture-erased;
-      `Cbor.Printable`'s `write…` methods reassert it. The default reports a compile error,
+      The producer travels as a `Term of (? <: Producer.Bytes)`, which `Cbor.Printable`'s
+      `write…` methods take. The default reports a compile error,
       _the Inlinable for `T` generates no printer_; an instance which
       overrides it also overrides `#prints`.
   entry #absent   generates what a field of `Self` yields when its key is absent from the map

@@ -131,6 +131,33 @@ jiku 2 language
 +       entry .communicable   이유를 그 메시지로 렌더링함
 +   entry .Primitive   오류가 찾은 것과 기대한 것을 이름 붙이는 일곱 가지 노드 종류
 
+@ 0 7 0 1876da4b7cad0f440fce908058e00f70
++     entry #Transport   필드를 읽어 오는 형식: `Yaml`
++     entry #Reader   필드가 읽을 때 거치는 리더: `Yaml.Reader`
++     entry #parse   노드에서 값을 읽음, 리더만으로 호출하면 부재 노드에서 읽음
++     entry .lookup   매핑 노드에서 문자열 키 아래의 값, 아니면 `null`
++         매핑이 아닌 노드에 대해서도 `null`입니다. 트리 디코더의 조회처럼 문자열 키만
++         일치합니다.
++     entry .int   `Int is Yaml.Field`: 정수나 소수 노드
+
+@ 0 2 0 16be2eae49debbae09a37a91f11906bf
++     entry #absent   값이 매핑에서 빠지는지 여부: `Unset`이나 `None`인 필드
++     entry #write   값을 `Yaml.Out`에 씀, 마커 뒤에 와야 할 값으로서 또는 문서로서
+
+@ 0 4 0 147eae379a7f80ae089f93c1aeaf0bcd
++         직접 쓰기 위한 것이 아닙니다. `Yaml.Field.product`와 `Yaml.Parsable.derived`가 이를
++         사용합니다.
++     entry .conjunction   곱 타입의 필드 파서: 각 필드를 매핑의 노드에서 읽음
++     entry .FieldProductParser   유도된 파서가 되는 `Field`, 배타적 리더를 받는 람다 위에 놓임
++   entry .WritableDerivation   직접 출력 뒤에 있는, 곱 타입의 `Yaml.Writable` 유도
+
+@ 0 4 0 0e93b01f19081d2d169f03c163779491
++         직접 쓰기 위한 것이 아닙니다. `Yaml.Writable.product`와 `Yaml.Printable.derived`가
++         이를 사용합니다.
++     entry .conjunction   곱 타입의 필드 작성기: 존재하는 각 필드를 그 `key:` 마커 뒤에 씀
++     entry .WritableProductPrinter   유도된 프린터가 되는 `Writable`, 배타적 작성기를 받는 람다 위에 놓임
++   entry .Field1   `Yaml.Field.product`를 담은 우선순위 계층
+
 @ 0 5 0 175e1d5b1abad87b0f8208d9a94d0695
 +       `Yaml#selectDynamic`, `#applyDynamic`, `#update`, `#updateDynamic`, 그리고 `Yaml.lens`
 +       given은 모두 `Yaml is Dynamical`로 제한되므로, 철자가 틀린 멤버 이름은 조용한 필드 조회가

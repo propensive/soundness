@@ -31,3 +31,6 @@ jiku 2 language
 +       cadeia de vários é reunida num bloco primeiro, e um stream é reunido à medida que chega — em
 +       todos os casos a mensagem inteira é retida, já que um valor `Protobuf` são os seus bytes.
 +       `Protobuf1#aggregableParsed` tem precedência sobre ele sempre que há um `Parsable` no âmbito.
+
+@ 0 1 0 0f8e28973fa5b67703980fe7903802a5
++   entry #more   se a janela tem mais conteúdo: o teste do laço do registo

@@ -15,6 +15,8 @@ jiku 2 release
 @ 0 1 0 13e4b44dae87ac6b0027ee40836d7895
 +       by its object and a misspelled layer is a compile error rather than a second layer. The
 
+@ 0 9 0 0d01fee014535c24188060b311e9884d
+
 @ 0 1 0 0c5f27bd14a3ccf7129ec57a10b99c08
 +         `Tel.fieldSet`, `Tel.fieldSequence` and `Tel.fieldOptional` resolve the element-wise wrappers
 
@@ -41,14 +43,11 @@ jiku 2 release
 +         It is an exclusive, stateful capability, like the parser it wraps: owned by one
 +         `parse` call for the duration of that call, and nothing of it may be retained
 +         afterwards. Only the library's read path constructs one. The packed-keyword methods
-+         (`#keywordWord`, `#keywordText`) and `.reveal` are public because staged parsers are
++         (`#keywordWord`, `#keywordText`) are public because staged parsers are
 +         generated into user modules, not because an instance should call them by hand.
 +     refer stratiform.Tel
 +     entry .KeywordEnd   `-1`: the `keywordWord` sentinel for the end of the entry region
 +     entry .KeywordOpaque   `-2`: the `keywordWord` sentinel for a keyword which cannot pack into eight bytes
-+     entry .reveal   the wrapped parser, for the inlined forwarders of generated parsers
-+         Not for use by hand: it exists so that a capture-erased reader spliced into a staged
-+         parser can reassert the parser's type at the rim.
 +     entry #keyword   the next entry's keyword at exactly `indent`, or `Unset` when the region ends
 +         The reader is left positioned right after the keyword. The region ends at a shallower
 +         line, a document separator or the end of the input.
@@ -204,6 +203,8 @@ jiku 2 release
 
 @ 5 0 0 1bf2d54b49a87cc4057c4762a0ee338b
 +       import stratiform.BintelInlinable
+
+@ 0 9 0 19f2207c3b15bd0f0f93c83166dd87e5
 
 @ 0 1 0 19c2b06968921c08059b41a82dd6bb39
 +       Recognized at the built-in step alongside `tels`, so a peer can parse an acceptance

@@ -229,17 +229,14 @@ object internal:
       case _             => ()
 
     def unapply(scrutinee: Text)(using scanner: Scanner^): result =
-      val result = engine.matchGroups(Regex.unsafeFrom(parts)(using Unsafe), scrutinee)
-
-      val result2 =
-        Universal.cast[Option[Array[List[Text | Char] | Optional[Text | Char]]^{}]](result)
+      val matched = engine.matchGroups(Regex.unsafeFrom(parts)(using Unsafe), scrutinee)
 
       if parts.size == 2
       then
         Universal.cast[result]:
-          result2.map: (groups: Array[List[Text | Char] | Optional[Text | Char]]^{}) =>
+          matched.map: (groups: Array[List[Text | Char] | Optional[Text | Char]]^{}) =>
             groups.stdlib.head
       else
         Universal.cast[result]:
-          result2.map: (groups: Array[List[Text | Char] | Optional[Text | Char]]^{}) =>
+          matched.map: (groups: Array[List[Text | Char] | Optional[Text | Char]]^{}) =>
             Tuple.fromArray(Universal.cast[scala.Array[Object]](Array.unsafeJvm(groups)))

@@ -61,13 +61,11 @@ object Array:
   inline def allocate[element: ClassTag](size: Int): Array[element]^ =
     new scala.Array[element](size)
 
-  // The frozen literal: builds a fresh array no writer can ever alias, so the purity
-  // launder is discharged by construction -- the same argument as `freeze`. It can be
-  // `apply` because allocation is `allocate`: a single-`Int` application unambiguously
-  // means the one-element array.
+  // The frozen literal: builds a fresh array no writer can ever alias, and freezes it as
+  // `freeze` does, with nothing laundered. It can be `apply` because allocation is
+  // `allocate`: a single-`Int` application unambiguously means the one-element array.
   def apply[element: ClassTag](elements: element*): Array[element]^{} =
-    // [construction-fresh] fresh array literal no writer can alias
-    caps.unsafe.unsafeAssumePure(elements.toArray)
+    caps.freeze(elements.toArray)
 
   // Frozen constructors: each fills a fresh exclusive array and freezes it, so the frozen
   // result is produced by `freeze`'s checked transfer, not by a launder. The loops are the
@@ -246,12 +244,10 @@ object Array:
     new scala.Array[element](size)
 
   // Freezing consumes the array: `consume` statically retires every writer, so the
-  // surviving reference can drop its write capability without copying -- the launder only
-  // forgets a capability that is no longer exercisable. This is the only sound producer of
-  // `Array[element]^{}` from a mutable array.
-  def freeze[element](consume array: Array[element]^): Array[element]^{} =
-    // [transfer] freeze: consume retires writers, drops write capability
-    caps.unsafe.unsafeAssumePure(array)
+  // surviving reference can drop its write capability without copying. It is `caps.freeze`,
+  // which the separation checker checks: nothing is laundered. This is the only sound producer
+  // of `Array[element]^{}` from a mutable array.
+  def freeze[element](consume array: Array[element]^): Array[element]^{} = caps.freeze(array)
 
   // The inverse of `freeze`: an exclusive copy of any readable array, which the caller may
   // write through -- `copy(i) = value` -- and then `freeze` again. This is the shape for an
@@ -264,12 +260,11 @@ object Array:
     copy
 
   // The trusted boundary cast: asserts that the caller retains no writer to `array`. For
-  // interop edges that cannot thread `consume`. A read-only reference cannot feed
-  // `unsafeAssumePure` directly (inference demands an exclusive set), so the cast first
-  // reasserts the exclusive form the launder expects.
+  // interop edges that cannot thread `consume`. The cast is the whole of the assertion: it
+  // claims the exclusive reference which `caps.freeze` then consumes.
   def unsafeFrozen[element](array: scala.Array[element]): Array[element]^{} =
     // [java-boundary] trusted boundary cast: the caller retains no writer
-    caps.unsafe.unsafeAssumePure(Universal.cast[scala.Array[element]^](array))
+    caps.freeze(Universal.cast[scala.Array[element]^](array))
 
   // Pattern support for any readable reference: `case Array(a, b)` reads but never writes,
   // so frozen, shared and exclusive receivers all subsume into `^{caps.any.rd}`.

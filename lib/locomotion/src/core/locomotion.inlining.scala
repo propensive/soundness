@@ -708,8 +708,7 @@ object inlining:
                   val saved = $parser.directEnterField($code)(using $tactic)
 
                   val result: fieldType =
-                    Protobuf.Parsable.parseField[fieldType]
-                      ( Universal.cast[AnyRef]($instance), Universal.cast[AnyRef]($reader) )
+                    ${instance.narrow[fieldType is Protobuf.Parsable]}.parse($reader)
 
                   $parser.directLeaveField(saved)(using $tactic)
                   result
@@ -803,8 +802,7 @@ object inlining:
                         val saved = $parser.directEnterField($code)(using $tactic)
 
                         val result: element =
-                          Protobuf.Parsable.parseField[element]
-                            ( Universal.cast[AnyRef]($instance), Universal.cast[AnyRef]($reader) )
+                          ${instance.narrow[element is Protobuf.Parsable]}.parse($reader)
 
                         $parser.directLeaveField(saved)(using $tactic)
                         $builder += result
@@ -1025,8 +1023,7 @@ object inlining:
                     val window = $parser.directEmptyWindow()
 
                     val result: fieldType =
-                      Protobuf.Parsable.parseField[fieldType]
-                        ( Universal.cast[AnyRef]($instance), Universal.cast[AnyRef]($reader) )
+                      ${instance.narrow[fieldType is Protobuf.Parsable]}.parse($reader)
 
                     $parser.directRestore(window)
                     result
@@ -1105,7 +1102,7 @@ object inlining:
     // parser through the reader's accessor instead — a field read the JIT hoists.
     ' {
         val tactic = infer[Tactic[Protobuf.Error]]
-        ${body('tactic, '{ProtobufParser.of($reader.rawParser)})}
+        ${body('tactic, '{$reader.parser})}
       }
 
   // A wholly-absent message — what `decoded(Protobuf.Absent)` produces on
@@ -1224,26 +1221,26 @@ object inlining:
 
         // The message is buffered whole before the scan, so the chosen extent is still in
         // the buffer when the scan returns to it.
-        ProtobufParser.of($reader.rawParser).directBufferWindow()(using tactic)
+        $reader.parser.directBufferWindow()(using tactic)
 
-        while !ProtobufParser.of($reader.rawParser).directAtLimit do
-          val tag = ProtobufParser.of($reader.rawParser).directTag()(using tactic)
+        while !$reader.parser.directAtLimit do
+          val tag = $reader.parser.directTag()(using tactic)
           val number = tag >>> 3
-          val saved = ProtobufParser.of($reader.rawParser).directEnterField(tag & 7)(using tactic)
+          val saved = $reader.parser.directEnterField(tag & 7)(using tactic)
 
           if number >= 1 && number <= ${Term(arity)} && number <= chosen then
             chosen = number
-            chosenStart = ProtobufParser.of($reader.rawParser).directMark
-            chosenEnd = ProtobufParser.of($reader.rawParser).directBoundary
+            chosenStart = $reader.parser.directMark
+            chosenEnd = $reader.parser.directBoundary
 
-          ProtobufParser.of($reader.rawParser).directLeaveField(saved)(using tactic)
+          $reader.parser.directLeaveField(saved)(using tactic)
 
         if chosen == Int.MaxValue
         then abort(Protobuf.Error(Protobuf.Error.Reason.MissingField(0)))(using tactic)
         else
-          val outer = ProtobufParser.of($reader.rawParser).directWindow(chosenStart, chosenEnd)
+          val outer = $reader.parser.directWindow(chosenStart, chosenEnd)
           val result: sum = ${dispatch(0, 'chosen, 'tactic)}
-          ProtobufParser.of($reader.rawParser).directRestore(outer)
+          $reader.parser.directRestore(outer)
           result
       }
 
@@ -1261,9 +1258,9 @@ object inlining:
   // which is the order the derived `Encodable` writes them, so the bytes are
   // the derivation's.
   //
-  // The printer and the size table are neutral carriers, reasserted at every
-  // use (`ProtobufPrinter.of`, `ProtobufSizes.of`) and never bound to a
-  // local, for the reason `productBody` gives for the parser.
+  // The printer and the size table are the exclusive parameters of the generated `measure`
+  // and `write`, used where they are and never bound to a local, for the reason
+  // `productBody` gives for the parser.
 
   private def seamEncode[fieldType: Lucid](value: Term of fieldType): Macro[Protobuf] =
     Term.search(Type[fieldType is Encodable in Protobuf]) match
@@ -1281,11 +1278,13 @@ object inlining:
 
   // A field's tag, known at expansion: a single literal byte for a field number up to 15 —
   // nearly every field — and a varint beyond.
-  private def tagWrite(number: Int, code: Int, printer: Term of AnyRef): Macro[Unit] =
+  private def tagWrite(number: Int, code: Int, printer: Term of (? <: ProtobufPrinter))
+  :   Macro[Unit] =
+
     val tag = (number << 3) | code
 
-    if tag < 0x80 then '{ProtobufPrinter.of($printer).byte(${Term(tag)})}
-    else '{ProtobufPrinter.of($printer).varint(${Term(tag.toLong)})}
+    if tag < 0x80 then '{$printer.byte(${Term(tag)})}
+    else '{$printer.varint(${Term(tag.toLong)})}
 
   private def wireCode(kind: Int): Int = kind match
     case KDouble        => 1
@@ -1294,7 +1293,7 @@ object inlining:
     case _              => 0
 
   // The encoded length of a builtin scalar's payload, recording a string's.
-  private def scalarSize(kind: Int, value: Term, sizes: Term of AnyRef)(using Quotes)
+  private def scalarSize(kind: Int, value: Term, sizes: Term of (? <: ProtobufSizes))(using Quotes)
   :   Term of Int =
 
     kind.absolve match
@@ -1306,7 +1305,7 @@ object inlining:
 
       case KText =>
         ' {
-            val length = ProtobufSizes.of($sizes).stashText(${value.narrow[Text]}.s)
+            val length = $sizes.stashText(${value.narrow[Text]}.s)
             ProtobufPrinter.varintSize(length.toLong) + length
           }
 
@@ -1318,34 +1317,37 @@ object inlining:
 
   // The payload of a builtin scalar, after its tag.
   private def scalarWrite
-    ( kind: Int, value: Term, printer: Term of AnyRef, sizes: Term of AnyRef )
+    ( kind:    Int,
+      value:   Term,
+      printer: Term of (? <: ProtobufPrinter),
+      sizes:   Term of (? <: ProtobufSizes) )
     ( using Quotes )
   :   Term of Unit =
 
     kind.absolve match
-      case KInt  => '{ProtobufPrinter.of($printer).varint(${value.narrow[Int]}.toLong)}
-      case KLong => '{ProtobufPrinter.of($printer).varint(${value.narrow[Long]})}
+      case KInt  => '{$printer.varint(${value.narrow[Int]}.toLong)}
+      case KLong => '{$printer.varint(${value.narrow[Long]})}
 
       case KBoolean =>
-        '{ProtobufPrinter.of($printer).varint(if ${value.narrow[Boolean]} then 1L else 0L)}
+        '{$printer.varint(if ${value.narrow[Boolean]} then 1L else 0L)}
 
       case KDouble =>
         ' {
-            ProtobufPrinter.of($printer).fixed64
+            $printer.fixed64
               ( java.lang.Double.doubleToLongBits(${value.narrow[Double]}) )
           }
 
       case KFloat =>
         ' {
-            ProtobufPrinter.of($printer).fixed32
+            $printer.fixed32
               ( java.lang.Float.floatToIntBits(${value.narrow[Float]}) )
           }
 
       case KText =>
-        '{ProtobufPrinter.of($printer).stashedText(ProtobufSizes.of($sizes))}
+        '{$printer.stashedText($sizes)}
 
       case KData =>
-        '{ProtobufPrinter.of($printer).chunk(${Universal.cast[Expr[Data]](value.expr)})}
+        '{$printer.chunk(${Universal.cast[Expr[Data]](value.expr)})}
 
   // The elements of a gathered field, visited through an iterator by a local recursive
   // function: no lambda, so nothing is boxed and no `var` is captured.
@@ -1424,24 +1426,28 @@ object inlining:
 
   // A message in a field position: its size goes into a slot reserved before its children
   // are measured, and the field is its tag, the length prefix and the body.
-  private def framedSize(number: Int, body: Term of Int, sizes: Term of AnyRef)(using Quotes)
+  private def framedSize(number: Int, body: Term of Int, sizes: Term of (? <: ProtobufSizes))
+    ( using Quotes )
   :   Term of Int =
 
     ' {
-        val slot = ProtobufSizes.of($sizes).reserve()
+        val slot = $sizes.reserve()
         val size = $body
-        ProtobufSizes.of($sizes).set(slot, size)
+        $sizes.set(slot, size)
         ${Term(ProtobufPrinter.tagSize(number))} + ProtobufPrinter.varintSize(size.toLong) + size
       }
 
   private def framedWrite
-    ( number: Int, body: Term of Unit, printer: Term of AnyRef, sizes: Term of AnyRef )
+    ( number:  Int,
+      body:    Term of Unit,
+      printer: Term of (? <: ProtobufPrinter),
+      sizes:   Term of (? <: ProtobufSizes) )
     ( using Quotes )
   :   Term of Unit =
 
     ' {
         ${tagWrite(number, 2, printer)}
-        ProtobufPrinter.of($printer).varint(ProtobufSizes.of($sizes).next().toLong)
+        $printer.varint($sizes.next().toLong)
         $body
       }
 
@@ -1475,14 +1481,14 @@ object inlining:
     try generate finally cache.active -= name
 
   private[locomotion] def productMeasure[product: Lucid]
-    ( value: Term of product, sizes: Term of AnyRef )
+    ( value: Term of product, sizes: Term of (? <: ProtobufSizes) )
     ( using Quotes )
   :   Term of Int =
 
     productMeasure[product](value, sizes, continued())
 
   private def productMeasure[product: Lucid]
-    ( value: Term of product, sizes: Term of AnyRef, cache: Cache )
+    ( value: Term of product, sizes: Term of (? <: ProtobufSizes), cache: Cache )
     ( using Quotes )
   :   Term of Int =
 
@@ -1501,7 +1507,7 @@ object inlining:
             def seam: Term of Int =
               ' {
                   val wire = ${seamEncode[fieldType](typed)}
-                  ProtobufSizes.of($sizes).stash(wire)
+                  $sizes.stash(wire)
                   ProtobufPrinter.fieldSize(${Term(number)}, wire)
                 }
 
@@ -1509,8 +1515,7 @@ object inlining:
               case Some(printable) =>
                 val body: Term of Int =
                   ' {
-                      Protobuf.Printable.measureField[fieldType]
-                        ( Universal.cast[AnyRef]($printable), $typed, $sizes )
+                      ${printable.narrow[fieldType is Protobuf.Printable]}.measure($typed, $sizes)
                     }
 
                 framedSize(number, body, sizes)
@@ -1575,7 +1580,7 @@ object inlining:
 
                         ' {
                             val run = $runSize
-                            ProtobufSizes.of($sizes).record(run)
+                            $sizes.record(run)
 
                             if run == 0 then 0
                             else ${Term(tag)} + ProtobufPrinter.varintSize(run.toLong) + run
@@ -1601,8 +1606,8 @@ object inlining:
                             def framed(item: Term of element): Term of Int =
                               val body: Term of Int =
                                 ' {
-                                    Protobuf.Printable.measureField[element]
-                                      ( Universal.cast[AnyRef]($printable), $item, $sizes )
+                                    ${printable.narrow[element is Protobuf.Printable]}
+                                    . measure($item, $sizes)
                                   }
 
                               framedSize(number, body, sizes)
@@ -1671,14 +1676,19 @@ object inlining:
       sizesOf.foldLeft[Term of Int](Term(0)): (total, size) => '{$total + $size}
 
   private[locomotion] def productWrite[product: Lucid]
-    ( value: Term of product, printer: Term of AnyRef, sizes: Term of AnyRef )
+    ( value:   Term of product,
+      printer: Term of (? <: ProtobufPrinter),
+      sizes:   Term of (? <: ProtobufSizes) )
     ( using Quotes )
   :   Term of Unit =
 
     productWrite[product](value, printer, sizes, continued())
 
   private def productWrite[product: Lucid]
-    ( value: Term of product, printer: Term of AnyRef, sizes: Term of AnyRef, cache: Cache )
+    ( value:   Term of product,
+      printer: Term of (? <: ProtobufPrinter),
+      sizes:   Term of (? <: ProtobufSizes),
+      cache:   Cache )
     ( using Quotes )
   :   Term of Unit =
 
@@ -1695,9 +1705,9 @@ object inlining:
 
             def seam: Term of Unit =
               ' {
-                  ProtobufPrinter.of($printer).field
+                  $printer.field
                     ( ${Term(number)},
-                      Universal.cast[Protobuf](ProtobufSizes.of($sizes).unstash()) )
+                      Universal.cast[Protobuf]($sizes.unstash()) )
                 }
 
             def tagged(kind: Int, item: Term): Term of Unit =
@@ -1710,8 +1720,8 @@ object inlining:
               case Some(printable) =>
                 val body: Term of Unit =
                   ' {
-                      Protobuf.Printable.writeField[fieldType]
-                        ( Universal.cast[AnyRef]($printable), $typed, $printer, $sizes )
+                      ${printable.narrow[fieldType is Protobuf.Printable]}
+                      . write($typed, $printer, $sizes)
                     }
 
                 framedWrite(number, body, printer, sizes)
@@ -1773,11 +1783,11 @@ object inlining:
                         val walk: Term of Unit = eachOver(each)
 
                         ' {
-                            val run = ProtobufSizes.of($sizes).next()
+                            val run = $sizes.next()
 
                             if run > 0 then
                               ${tagWrite(number, 2, printer)}
-                              ProtobufPrinter.of($printer).varint(run.toLong)
+                              $printer.varint(run.toLong)
                               $walk
                           }
 
@@ -1798,11 +1808,8 @@ object inlining:
                             def framed(item: Term of element): Term of Unit =
                               val body: Term of Unit =
                                 ' {
-                                    Protobuf.Printable.writeField[element]
-                                      ( Universal.cast[AnyRef]($printable),
-                                        $item,
-                                        $printer,
-                                        $sizes )
+                                    ${printable.narrow[element is Protobuf.Printable]}
+                                    . write($item, $printer, $sizes)
                                   }
 
                               framedWrite(number, body, printer, sizes)
@@ -1873,7 +1880,9 @@ object inlining:
   // declaration order — `EncodableDerivation.disjunction`'s bytes. The
   // variants are tried in order; the last needs no test, the sum being
   // sealed.
-  private[locomotion] def sumMeasure[sum: Lucid](value: Term of sum, sizes: Term of AnyRef)
+  private[locomotion] def sumMeasure[sum: Lucid]
+    ( value: Term of sum,
+      sizes: Term of (? <: ProtobufSizes) )
     ( using Quotes )
   :   Term of Int =
 
@@ -1883,7 +1892,9 @@ object inlining:
           (tpe: Lucid[variant]) ?=> framedSize(index + 1, instance.measure(item, sizes), sizes)
 
   private[locomotion] def sumWrite[sum: Lucid]
-    ( value: Term of sum, printer: Term of AnyRef, sizes: Term of AnyRef )
+    ( value:   Term of sum,
+      printer: Term of (? <: ProtobufPrinter),
+      sizes:   Term of (? <: ProtobufSizes) )
     ( using Quotes )
   :   Term of Unit =
 
@@ -1983,15 +1994,17 @@ object inlining:
     val name = Type[value].dealias.show.s
 
     ' {
-        lazy val self: Protobuf.Printable.Direct[value] =
-          new Protobuf.Printable.Direct[value]:
-            protected def measureCarrier(value0: value, sizes0: AnyRef): Int =
+        lazy val self: value is Protobuf.Printable =
+          new Protobuf.Printable:
+            type Self = value
+
+            def measure(value0: value, sizes0: ProtobufSizes^): Int =
               $ {
                   cache.roots(name) = 'self.untyped
                   within(cache)(instance.measure('value0, 'sizes0))
                 }
 
-            protected def writeCarrier(value0: value, printer0: AnyRef, sizes0: AnyRef): Unit =
+            def write(value0: value, printer0: ProtobufPrinter^, sizes0: ProtobufSizes^): Unit =
               $ {
                   cache.roots(name) = 'self.untyped
                   within(cache)(instance.write('value0, 'printer0, 'sizes0))
@@ -2030,16 +2043,14 @@ object inlining:
     val name = Type[value].dealias.show.s
 
     ' {
-        lazy val self: Protobuf.Parsable.Direct[value] =
-          new Protobuf.Parsable.Direct[value]:
-            protected def parseCarrier(reader0: AnyRef): value =
-              // The reader is never bound as a typed local: a capability
-              // class cannot be quoted into a pure hole, so every use casts
-              // from the neutral carrier afresh — the rim-reassertion
-              // pattern, at each use.
+        lazy val self: value is Protobuf.Parsable =
+          new Protobuf.Parsable:
+            type Self = value
+
+            def parse(reader0: ProtobufReader^): value =
               $ {
                   cache.roots(name) = 'self.untyped
-                  within(cache)(instance.parse('{Universal.cast[ProtobufReader](reader0)}))
+                  within(cache)(instance.parse('reader0))
                 }
 
         // Sealed per the codec-thunk pattern: the generated body resolves its

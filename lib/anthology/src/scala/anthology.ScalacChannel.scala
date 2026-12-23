@@ -196,8 +196,7 @@ private[anthology] class ScalacChannel
   // The driver takes a pure function, and calls it only until `apply` returns: whatever the
   // listener retains is in use for no longer than this call.
   private def send(request: Request, signal: juf.Function[Object, Object]^): Object | Null =
-    // [java-boundary] listener passed to the driver's pure-function API for one call
-    function.apply(request.pojo, scala.caps.unsafe.unsafeAssumePure(signal))
+    function.apply(request.pojo, signal)
 
   // The version of the compiler the driver is linked against, as it reports itself.
   def version: Text = text(send(Request.Version, silent))

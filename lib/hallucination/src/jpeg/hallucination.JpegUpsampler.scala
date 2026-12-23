@@ -67,12 +67,12 @@ private[hallucination] object JpegUpsampler:
       vMax = vMax.max(components(index).verticalSamplingFactor)
       index += 1
 
-    val kinds = new scala.Array[Int](count)
-    val widths = new scala.Array[Int](count)
-    val heights = new scala.Array[Int](count)
-    val rowStrides = new scala.Array[Int](count)
-    val hScales = new scala.Array[Int](count)
-    val vScales = new scala.Array[Int](count)
+    val kinds: Array[Int]^ = Array.allocate[Int](count)
+    val widths: Array[Int]^ = Array.allocate[Int](count)
+    val heights: Array[Int]^ = Array.allocate[Int](count)
+    val rowStrides: Array[Int]^ = Array.allocate[Int](count)
+    val hScales: Array[Int]^ = Array.allocate[Int](count)
+    val vScales: Array[Int]^ = Array.allocate[Int](count)
     index = 0
 
     while index < count do
@@ -103,9 +103,9 @@ private[hallucination] object JpegUpsampler:
 
     new JpegUpsampler
       ( count, outputWidth, hMax,
-        Universal.cast[Array[Int]^{}](kinds), Universal.cast[Array[Int]^{}](widths),
-        Universal.cast[Array[Int]^{}](heights), Universal.cast[Array[Int]^{}](rowStrides),
-        Universal.cast[Array[Int]^{}](hScales), Universal.cast[Array[Int]^{}](vScales) )
+        Array.freeze(kinds), Array.freeze(widths),
+        Array.freeze(heights), Array.freeze(rowStrides),
+        Array.freeze(hScales), Array.freeze(vScales) )
 
 private[hallucination] final class JpegUpsampler private
   ( count:       Int,

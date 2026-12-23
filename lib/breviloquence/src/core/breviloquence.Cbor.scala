@@ -321,12 +321,14 @@ trait Cbor1 extends Cbor2:
   // `Cbor.Reader`, so no AST is built for the items the instance reads
   // directly. Trailing bytes are rejected exactly as `Parser.parse`.
   private def parseDirect[value]
-    ( parser: CborParser^, parsable: (value is Cbor.Parsable)^ )
+    ( consume parser: CborParser^, parsable: (value is Cbor.Parsable)^ )
     ( using tactic: Tactic[Cbor.Error] )
   :   value =
 
-    val result = parsable.parse(Cbor.Reader(parser, tactic))
-    if parser.more then abort(Cbor.Error(Reason.Trailing(parser.position)))
+    val reader = Cbor.Reader(parser, tactic)
+    val result = parsable.parse(reader)
+
+    if reader.parser.more then abort(Cbor.Error(Reason.Trailing(reader.parser.position)))
     result
 
   // Direct parsing: when the value knows how to consume CBOR items itself,
@@ -355,11 +357,9 @@ trait Cbor1 extends Cbor2:
             Universal.cast[value in Cbor](parseDirect(CborParser(bytes), parsable))
 
       // The stream crosses as a neutral reference (see `CborParser.aggregable`).
-      override def accept(stream: (Stream[Data] over Credit)^): value in Cbor =
-        val moved: AnyRef = Universal.cast[AnyRef](stream)
-
+      override def accept(consume stream: (Stream[Data] over Credit)^): value in Cbor =
         Universal.cast[value in Cbor]:
-          parseDirect(CborParser(Universal.cast[(Stream[Data] over Credit)^](moved)), parsable)
+          parseDirect(CborParser(stream), parsable)
 
   // Whole-`Data` direct read: when the entire content is already in hand,
   // parse it in place rather than wrapping it in a one-element stream.
@@ -1095,19 +1095,6 @@ object Cbor extends Cbor1, Dynamic:
         (t"application/cbor", HttpStreams.Body(Ast.encodable.encoded(Cbor.unseal(value))))
 
   object Parsable extends Parsable2:
-    // The base of generated parsers: generated code is capture-erased, so
-    // the body receives the reader as a neutral carrier, and the capability
-    // is asserted here at the rim — the audited point — like the reader's
-    // own accessors. (A generated override of `parse` itself would narrow
-    // the trait's `Reader^` parameter to a pure type, which capture
-    // checking rejects at the instantiation site.)
-    abstract class Direct[value] extends Cbor.Parsable:
-      type Self = value
-
-      protected def parseCarrier(reader: AnyRef): value
-
-      def parse(reader: Cbor.Reader^): value = parseCarrier(Universal.cast[AnyRef](reader))
-
     def apply[value](parser: (reader: Cbor.Reader^) => value)
     :   ((value is Cbor.Parsable)^{parser}) =
 
@@ -1133,32 +1120,11 @@ object Cbor extends Cbor1, Dynamic:
     // generated parsers are spliced into user modules.
     def missing[value]()(using Tactic[Cbor.Error]): value = abort(Cbor.Error(Reason.Absent))
 
-    // The call points for a nominal `Parsable` in a field position of a
-    // *generated* parser (a recursive record's own instance, or a
-    // hand-written one). Both travel as neutral carriers — generated code
-    // is capture-erased — and the capability is reasserted here, at the
-    // audited point, exactly as the reader's own rim accessors do.
-    def parseField[value](parsable: AnyRef, reader: AnyRef): value =
-      Universal.cast[value is Cbor.Parsable](parsable).parse(Universal.cast[Cbor.Reader^](reader))
-
-    def absentField[value](parsable: AnyRef)(using Tactic[Cbor.Error]): value =
-      Universal.cast[value is Cbor.Parsable](parsable).absent()
-
     // The parser a type generated once, into its companion, with `derives Cbor.Direct`.
     given declared: [value] => (direct: Cbor.Direct[value]) => value is Cbor.Parsable =
       direct.parsable
 
   object Printable extends Printable2:
-    // The base of generated printers, as `Parsable.Direct` is of generated parsers: generated
-    // code is capture-erased, so the body receives the byte producer as a neutral carrier.
-    abstract class Direct[value] extends Cbor.Printable:
-      type Self = value
-
-      protected def writeCarrier(value: value, out: AnyRef): Unit
-
-      def write(value: value, out: Producer.Bytes^): Unit =
-        writeCarrier(value, Universal.cast[AnyRef](out))
-
     // The bridge from the AST world: the value's tree, encoded and written in place.
     def fromEncodable[value](encodable: (value is Encodable in Cbor)^)
     :   ((value is Cbor.Printable)^{encodable}) =
@@ -1185,33 +1151,25 @@ object Cbor extends Cbor1, Dynamic:
 
       Producer.sink[Data](deliver): out => printable.write(value, out)
 
-    // The writers generated printers call: the producer travels as a neutral carrier, and is
-    // reasserted here, at the audited point. Public because generated printers are spliced
-    // into user modules.
-    private inline def of(out: AnyRef): Producer.Bytes^ = Universal.cast[Producer.Bytes^](out)
+    // The writers generated printers call, each on the exclusive producer the generated
+    // `write` was given. Public because generated printers are spliced into user modules.
+    def writeHead(out: Producer.Bytes^, major: Int, count: Int): Unit =
+      Ast.head(out, major, count.toLong)
 
-    def writeHead(out: AnyRef, major: Int, count: Int): Unit =
-      Ast.head(of(out), major, count.toLong)
+    def writeLong(out: Producer.Bytes^, value: Long): Unit = Ast.long(out, value)
+    def writeDouble(out: Producer.Bytes^, value: Double): Unit = Ast.double(out, value)
+    def writeText(out: Producer.Bytes^, value: String): Unit = Ast.text(out, value)
+    def writeBytes(out: Producer.Bytes^, value: Data): Unit = Ast.bytes(out, value)
+    def writeAst(out: Producer.Bytes^, value: Ast): Unit = Ast.write(out, value)
 
-    def writeLong(out: AnyRef, value: Long): Unit = Ast.long(of(out), value)
-    def writeDouble(out: AnyRef, value: Double): Unit = Ast.double(of(out), value)
-    def writeText(out: AnyRef, value: String): Unit = Ast.text(of(out), value)
-    def writeBytes(out: AnyRef, value: Data): Unit = Ast.bytes(of(out), value)
-    def writeAst(out: AnyRef, value: Ast): Unit = Ast.write(of(out), value)
-
-    def writeBoolean(out: AnyRef, value: Boolean): Unit =
-      of(out).push(if value then 0xF5.toByte else 0xF4.toByte)
+    def writeBoolean(out: Producer.Bytes^, value: Boolean): Unit =
+      out.push(if value then 0xF5.toByte else 0xF4.toByte)
 
     // Whether a field's encoded tree is written at all: the derived encoding leaves out a
     // field whose encoding is `Unset`.
     def present(value: Ast): Boolean =
       import Ast.unset
       !value.unset
-
-    // The call point for a nominal `Printable` in a field position of a generated printer (a
-    // recursive record's own instance, or a hand-written one).
-    def writeField[value](printable: AnyRef, value: value, out: AnyRef): Unit =
-      Universal.cast[value is Cbor.Printable](printable).write(value, of(out))
 
   // The direct-printing counterpart of `Encodable in Cbor`: writes a value's bytes straight
   // into a byte producer, with no tree built. It is reached through `in[Data over Cbor]`, and
@@ -1511,24 +1469,14 @@ object Cbor extends Cbor1, Dynamic:
     // 7-bit ASCII.
     inline final val KeyOpaque = -2L
 
-    // Only breviloquence's read path (`Cbor.parseDirect`) constructs readers,
-    // so the exclusivity of the wrapped parser and the resolution scope of the
-    // carried tactic are preserved by construction. The wrapped tactic travels
-    // as a neutral carrier (jacinta's `Json.Reader` pattern): the field stays
-    // pure, and each accessor reasserts the type at the rim — the audited
-    // point.
-    private[breviloquence] def apply(parser: CborParser^, tactic: Tactic[Cbor.Error])
+    // Only breviloquence's read path (`Cbor.parseDirect`) constructs readers, so the
+    // resolution scope of the carried tactic is preserved by construction. The reader takes
+    // the parser over: it is consumed, so nothing else can read through it while the reader
+    // lives.
+    private[breviloquence] def apply(consume parser: CborParser^, tactic: Tactic[Cbor.Error])
     :   Cbor.Reader^ =
 
-      new Cbor.Reader(Universal.cast[AnyRef](parser), Universal.cast[AnyRef](tactic))
-
-    // Reasserts the capability of a reader that travelled as a neutral carrier — the
-    // generated parsers' `parseCarrier(reader0: AnyRef)` entry, which is spliced into user
-    // modules, so this is public, as `Cbor.Parsable.parseField` is. Inline, so the cast
-    // expression itself lands in the user module: a method's `^` result is read-only in a
-    // module that is capture-checked but not separation-checked, and only the cast (or a
-    // parameter) yields the exclusive reader every `update` call needs.
-    inline def of(carrier: AnyRef): Cbor.Reader^ = Universal.cast[Cbor.Reader^](carrier)
+      new Cbor.Reader(parser, tactic)
 
   // The public, restricted rim of the CBOR parser, handed to `Cbor.Parsable`
   // instances so they can consume data items straight off the input without an
@@ -1541,19 +1489,12 @@ object Cbor extends Cbor1, Dynamic:
   // An exclusive, stateful capability, like the parser it wraps: it is owned
   // by one `Cbor.Parsable.parse` call at a time, for the duration of that
   // call, and nothing of it may be retained afterwards.
-  final class Reader private (parser0: AnyRef, tactic0: AnyRef)
+  final class Reader private (val parser: CborParser^, tactic: Tactic[Cbor.Error])
   extends caps.ExclusiveCapability, caps.Stateful:
-    private inline def parser: CborParser^ = Universal.cast[CborParser^](parser0)
-
-    // The sealed conduit for generated parsers: package-private, so the only
-    // path to the wrapped capabilities from outside breviloquence is through
-    // the accessor the compiler synthesizes for breviloquence's own
-    // macro-generated splices — hand-written code cannot name it. Generated
-    // code binds the parser once per record and reads through `CborParser`'s
-    // direct rim without this class's per-item forwarders.
-    private[breviloquence] def rawParser: AnyRef = parser0
-    private[breviloquence] def rawTactic: AnyRef = tactic0
-    private inline def tactic: Tactic[Cbor.Error] = Universal.cast[Tactic[Cbor.Error]](tactic0)
+    // `parser` is the conduit for generated parsers, which are spliced into user modules and
+    // read through `CborParser`'s direct rim without this class's per-item forwarders.
+    // Public, because an accessor synthesized for a package-private member would hide the
+    // reader it is given; what it yields is as exclusive as the reader it is read from.
 
     // ── Scalars: one data item each. Values and failures agree with the
     // `Cbor.Ast` accessors exactly, so direct and AST reads yield equal

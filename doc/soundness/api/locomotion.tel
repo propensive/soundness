@@ -435,19 +435,6 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
     entry .declared   the parser a type generated into its companion with `derives Protobuf.Direct`
         Outranks `Parsable2#generated` (`import codecs.direct`), so a type that derives `Direct` uses
         the codec it generated once.
-    entry .parseField   calls a nominal `Parsable` in a field position of a generated parser
-        `Protobuf.Parsable.parseField[T](parsable, reader)` takes both as neutral `AnyRef`
-        carriers — generated code is capture-erased — and reasserts them here, the audited
-        point. Generated code calls it; hand-written code has no reason to.
-    entry .Direct   the base class of generated parsers, taking the reader as a neutral carrier
-      detail
-          `Protobuf.Parsable.Direct[T]` implements `parse(reader: ProtobufReader^)` by
-          passing the reader as an `AnyRef` to the protected `parseCarrier`, which generated
-          code implements, reasserting the capability with `ProtobufReader.of` at each use. A
-          generated override of `parse` itself would narrow the trait's `Reader^` parameter to
-          a pure type, which capture checking rejects, so the carrier hop is the rim. Not
-          needed by hand-written instances, which use `Protobuf.Parsable.apply`.
-      entry #parse   `parseCarrier(reader)`, the reader passed as an `AnyRef`
   entry .Parsable2   the lower-priority layer holding `Parsable.generated`
     hidden
     detail
@@ -534,19 +521,6 @@ entry .Protobuf   a Protocol Buffers wire value, and the home of every codec int
         length; the writing pass unstashes it and writes the bytes raw. This is how a
         generated printer handles a field whose type does not print.
     entry .declared   the printer a type generated into its companion with `derives Protobuf.Direct`
-    entry .measureField   calls a nominal `Printable`'s `measure` from a generated printer
-        The carriers travel as `AnyRef` and are reasserted here, the audited point, as
-        `Protobuf.Parsable.parseField` does for parsers. For generated code.
-    entry .writeField   calls a nominal `Printable`'s `write` from a generated printer
-    entry .Direct   the base class of generated printers, taking the printer and table as carriers
-      detail
-          `Protobuf.Printable.Direct[T]` implements `measure` and `write` by passing the
-          `ProtobufSizes` and `ProtobufPrinter` as `AnyRef`s to the protected
-          `measureCarrier` and `writeCarrier`, which generated code implements and which
-          reassert the capabilities with `ProtobufSizes.of` and `ProtobufPrinter.of` at each
-          use. Hand-written instances use `Protobuf.Printable.apply` instead.
-      entry #measure   `measureCarrier(value, sizes)`, the table passed as an `AnyRef`
-      entry #write   `writeCarrier(value, printer, sizes)`, both passed as `AnyRef`s
   entry .Printable2   the lower-priority layer holding `Printable.generated`
     hidden
     detail
@@ -895,10 +869,10 @@ entry .Inlinable   the compiletime code generator behind direct parsers and prin
   entry #measure   generates the measuring pass: records nested sizes, returns the encoded length
       The default is a compile error, _the Inlinable for `T` generates no printer_; an
       instance overriding `prints` must override this and `#write`. The table travels as a
-      `Term of AnyRef`, reasserted with `ProtobufSizes.of`.
+      `Term of (? <: ProtobufSizes)`.
   entry #write   generates the writing pass through the printer, reading sizes back
-      The printer and table travel as `Term of AnyRef`s, reasserted with `ProtobufPrinter.of`
-      and `ProtobufSizes.of`, since generated code is capture-erased.
+      The printer and table travel as terms of their own types, a `ProtobufPrinter` and a
+      `ProtobufSizes`.
   entry #absent   generates what a field of this type yields when its number is missing
       proto3 has no required fields: the leaf instances yield their zero, a message instance
       an all-fields-absent record, and the default aborts with
@@ -957,10 +931,6 @@ entry .ProtobufParser   the streaming wire parser: reads fields straight off a `
       the input ends, which a stream reveals only by ending — and cells are pulled as the
       parser needs them. The stream overload takes its argument as `consume`: the stream is
       used exactly once, by the parser.
-  entry .of   reasserts a parser that traveled as a neutral `AnyRef` carrier, as `ProtobufParser^`
-      For generated parsers, which receive the reader's parser as a carrier and need the
-      exclusive capability for every `update` call; inline, so the cast expression itself
-      lands in the user module. Hand-written code has no carrier to reassert.
   entry .varintOf   a varint from the start of an in-memory payload; needs a `Tactic[Protobuf.Error]`
       The allocation-free scalar read of the tree path: `Protobuf.intDecodable` and its
       siblings call it on a field's recorded payload. A one-byte varint is read in place;
@@ -1074,14 +1044,10 @@ entry .ProtobufReader   the restricted rim a `Protobuf.Parsable` reads through: 
       window's content exactly as the tree accessors interpret a field's recorded payload,
       so an instance composed over one wire value agrees with the derived decoder. `#wire`
       and `#message` are the seams back to the tree world. Generated parsers do not use these
-      forwarders: they take the parser itself through `ProtobufReader.of` and read through
+      forwarders: they take the parser itself through the reader's `parser` and read through
       `ProtobufParser`'s direct rim.
   refer locomotion.ProtobufParser
   refer locomotion.Protobuf
-  entry .of   reasserts a reader that traveled as a neutral `AnyRef` carrier, as `ProtobufReader^`
-      The entry of a generated parser's `parseCarrier(reader: AnyRef)`, spliced into the
-      user's module; inline so the cast lands there, where a method's `^` result would be
-      read-only in a module that is capture-checked but not separation-checked.
   entry #more   whether the window has more content: the record loop's test
   entry #tag   the next field's tag, `(number << 3) | wireCode`
   entry #enterField   narrows the window to the next field's value by its wire code; returns the token to leave with
@@ -1130,9 +1096,6 @@ entry .ProtobufPrinter   writes wire bytes into a buffer it owns: exact-size, gr
       `deliver` is taken as `consume`: it is owned by the printer. Blocks are at least 16
       bytes. `#flush` delivers the final partial block; `Protobuf.Printable.emit` is the
       usual caller.
-  entry .of   reasserts a printer that traveled as a neutral `AnyRef` carrier, as `ProtobufPrinter^`
-      For generated printers, whose `writeCarrier` receives the printer as an `AnyRef`;
-      inline, as `ProtobufParser.of` is.
   entry .varintSize   the LEB128 length of a value read as unsigned 64-bit: 1 to 10 bytes
   entry .utf8Length   the length of a string's UTF-8 encoding, without encoding it
   entry .tagSize   the length of a field's tag: one byte up to field 15, a varint thereafter
@@ -1183,8 +1146,6 @@ entry .ProtobufSizes   the size table between a direct printer's measuring and w
       pass it on to the field codecs they compose.
   refer locomotion.ProtobufPrinter
   refer locomotion.Protobuf
-  entry .of   reasserts a table that traveled as a neutral `AnyRef` carrier, as `ProtobufSizes^`
-      For generated printers; inline, as `ProtobufParser.of` is.
   entry #reserve   a slot for a size known only after its children are measured; returns its index
   entry #set   fills a reserved slot
   entry #record   records a size in the next slot: `set(reserve(), size)`

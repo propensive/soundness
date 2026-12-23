@@ -40,15 +40,13 @@ import contingency.*
 @unexported
 object BintelReader:
   // Only stratiform's read path (`Bintel.parse`) constructs readers, so the
-  // exclusivity of the wrapped parser and the resolution scope of the
-  // carried tactic are preserved by construction. The wrapped tactic
-  // travels as a neutral carrier (jacinta's `Json.Reader` pattern): the
-  // field stays pure, and each accessor reasserts the type at the rim —
-  // the audited point.
-  private[stratiform] def apply(parser: BintelParser^, tactic: Tactic[Bintel.Error])
+  // resolution scope of the carried tactic is preserved by construction. The
+  // reader takes the parser over: it is consumed, so nothing else can read
+  // through it while the reader lives.
+  private[stratiform] def apply(consume parser: BintelParser^, tactic: Tactic[Bintel.Error])
   :   BintelReader^ =
 
-    new BintelReader(Universal.cast[AnyRef](parser), Universal.cast[AnyRef](tactic))
+    new BintelReader(parser, tactic)
 
 // The public, restricted rim of the BinTEL body parser, handed to
 // `Bintel.Parsable` instances so they can consume elements straight off the
@@ -65,19 +63,12 @@ object BintelReader:
 // An exclusive, stateful capability, like the parser it wraps: it is owned
 // by one `Bintel.Parsable.parse` call at a time, for the duration of that
 // call, and nothing of it may be retained afterwards.
-final class BintelReader private (parser0: AnyRef, tactic0: AnyRef)
+final class BintelReader private (val parser: BintelParser^, val tactic: Tactic[Bintel.Error])
 extends caps.ExclusiveCapability, caps.Stateful:
-  private inline def parser: BintelParser^ = Universal.cast[BintelParser^](parser0)
-
-  // The sealed conduit for generated parsers: package-private, so the only
-  // path to the wrapped capabilities from outside stratiform is through the
-  // accessor the compiler synthesizes for stratiform's own macro-generated
-  // splices — hand-written code cannot name it. Generated code binds the
-  // parser once per read and steps through `BintelParser`'s direct rim
-  // without this class's per-step forwarders.
-  private[stratiform] def rawParser: AnyRef = parser0
-  private[stratiform] def rawTactic: AnyRef = tactic0
-  private inline def tactic: Tactic[Bintel.Error] = Universal.cast[Tactic[Bintel.Error]](tactic0)
+  // `parser` and `tactic` are the conduit for generated parsers, which are spliced into
+  // user modules and step through `BintelParser`'s direct rim without this class's per-step
+  // forwarders. Public, because an accessor synthesized for a package-private member would
+  // hide the reader it is given; the parser is as exclusive as the reader it is read from.
 
   // ── The struct-body steps: the child count, then per child a keyword
   // index — the flat position of the member it fills, matching the

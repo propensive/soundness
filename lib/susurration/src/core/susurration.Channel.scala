@@ -53,10 +53,8 @@ import Ssh.Error.Reason
 // opened enough window, and reading pumps it until the next event, with anything else that
 // arrives meanwhile queued for its turn.
 //
-// Not a `caps.Mutable`: the channel shares the session's transport rather than owning it, and
-// a mutable handle over a shared capability is what the separation checker rightly refuses, so
-// — as vivisection's JDWP connection does — the transport and the channel's state are held
-// behind untracked fields, and the channel is driven, like the transport, by one thread.
+// A stateful, exclusive capability over the session's transport, which it borrows: the session
+// which opened the channel cannot be used again while the channel still is.
 @unexported
 object Channel:
   // What the server may send before this client adjusts, and what it may send in one packet.
@@ -75,50 +73,33 @@ object Channel:
 // Reached from the umbrella as a member of `Ssh`: see `soundness_susurration_core.scala`.
 @unexported
 class Channel private[susurration]
-  ( transport:  Transport,
+  ( transport:  Transport^,
     local:      Int,
     remote:     Int,
     window0:    Int,
-    maxPacket:  Int ):
+    maxPacket:  Int )
+extends caps.Stateful, caps.ExclusiveCapability:
 
   import Channel.*
 
-  // [field-purity] flow-control and lifecycle state, driven by the one thread
-  @caps.unsafe.untrackedCaptures
+  // The flow-control and lifecycle state.
   private var remoteWindow: Int = window0
-
-  // [field-purity] as above
-  @caps.unsafe.untrackedCaptures
   private var localWindow: Int = InitialWindow
 
   // Events received while waiting for a different one; a JDK deque, which needs no tracking.
   private val pending: ju.ArrayDeque[Event] = ju.ArrayDeque()
 
-  // [field-purity] as above
-  @caps.unsafe.untrackedCaptures
   private var eofSent: Boolean = false
-
-  // [field-purity] as above
-  @caps.unsafe.untrackedCaptures
   private var closeSent: Boolean = false
-
-  // [field-purity] as above
-  @caps.unsafe.untrackedCaptures
   private var closed0: Boolean = false
-
-  // [field-purity] as above
-  @caps.unsafe.untrackedCaptures
   private var exit0: Optional[Int] = Unset
-
-  // [field-purity] as above
-  @caps.unsafe.untrackedCaptures
   private var stderr0: List[Data] = Nil
 
   def closed: Boolean = closed0
   def exitStatus: Optional[Int] = exit0
 
   // Sends a channel request; with `reply`, pumps until the server answers it.
-  def request(kind: Text, reply: Boolean)(fields: Wire.Writer^ => Unit)
+  update def request(kind: Text, reply: Boolean)(fields: Wire.Writer^ => Unit)
     ( using Tactic[Ssh.Error], Diagnostics )
   :   Boolean =
 
@@ -139,14 +120,14 @@ class Channel private[susurration]
 
   // An environment variable for the process; the server applies it only if its `AcceptEnv`
   // allows the name, and says nothing either way.
-  def env(name: Text, value: Text)(using Tactic[Ssh.Error], Diagnostics): Unit =
+  update def env(name: Text, value: Text)(using Tactic[Ssh.Error], Diagnostics): Unit =
     request(t"env", false): writer =>
       writer.text(name)
       writer.text(value)
 
   // Starts the command — a `Text` the remote shell interprets, or a guillotine `Command`, quoted
   // argument by argument; the server must accept it.
-  def exec[command: Invocable as invocable](command: command)
+  update def exec[command: Invocable as invocable](command: command)
     ( using Tactic[Ssh.Error], Diagnostics )
   :   Unit =
 
@@ -155,7 +136,7 @@ class Channel private[susurration]
 
   // Writes to the process's standard input, in packets the server's window and packet size
   // allow, waiting for window when there is none.
-  def write(data: Data)(using Tactic[Ssh.Error], Diagnostics): Unit =
+  update def write(data: Data)(using Tactic[Ssh.Error], Diagnostics): Unit =
     def recur(offset: Int): Unit =
       if offset < data.length && !closed0 then
         if remoteWindow <= 0 then
@@ -174,7 +155,7 @@ class Channel private[susurration]
     recur(0)
 
   // Ends the process's standard input.
-  def eof()(using Tactic[Ssh.Error], Diagnostics): Unit =
+  update def eof()(using Tactic[Ssh.Error], Diagnostics): Unit =
     if !eofSent && !closed0 then
       eofSent = true
       val writer = Wire.Writer()
@@ -184,7 +165,7 @@ class Channel private[susurration]
 
   // The next event from the process: queued ones first, then whatever the connection delivers.
   // `Unset` once the channel is closed and nothing remains.
-  def next()(using Tactic[Ssh.Error], Diagnostics): Optional[Event] =
+  update def next()(using Tactic[Ssh.Error], Diagnostics): Optional[Event] =
     take { case event => event } match
       case event: Event => event
       case _            => if closed0 then Unset else { pump(); next() }
@@ -193,7 +174,7 @@ class Channel private[susurration]
   // Stderr chunks are kept in `stderr`, and the exit status is available afterwards.
   // Each chunk is read from the connection when it is asked for, so the result retains the
   // channel and the tactic a read may raise through.
-  def stdout()(using tactic: Tactic[Ssh.Error], diagnostics: Diagnostics)
+  update def stdout()(using tactic: Tactic[Ssh.Error], diagnostics: Diagnostics)
   :   Chain[Data]^{this, tactic} =
 
     def recur(): Chain[Data]^{this, tactic} = next() match
@@ -209,7 +190,7 @@ class Channel private[susurration]
   def stderr: List[Data] = stderr0.reverse
 
   // Closes the channel, draining the server's events until it has closed its side too.
-  def close()(using Tactic[Ssh.Error], Diagnostics): Unit =
+  update def close()(using Tactic[Ssh.Error], Diagnostics): Unit =
     if !closeSent then
       closeSent = true
       val writer = Wire.Writer()
@@ -221,7 +202,7 @@ class Channel private[susurration]
     recur()
 
   // Removes and returns the first queued event the partial function accepts.
-  private def take[result](select: PartialFunction[Event, result]): Optional[result] =
+  private update def take[result](select: PartialFunction[Event, result]): Optional[result] =
     val iterator = pending.iterator.nn
 
     def recur(): Optional[result] =
@@ -233,7 +214,7 @@ class Channel private[susurration]
 
   // Reads one packet and dispatches it: this channel's events are queued; the connection's
   // housekeeping is answered.
-  private def pump()(using Tactic[Ssh.Error], Diagnostics): Unit =
+  private update def pump()(using Tactic[Ssh.Error], Diagnostics): Unit =
     given wire: Tactic[Wire.Error] = summon[Tactic[Ssh.Error]].contramap: error =>
       Ssh.Error(Reason.Malformed(error.message.text))
 
@@ -320,7 +301,7 @@ class Channel private[susurration]
         abort(Ssh.Error(Reason.Unexpected(other & 0xff)))
 
   // Grants the server more window once half of the initial one has been used.
-  private def consumed(count: Int)(using Tactic[Ssh.Error], Diagnostics): Unit =
+  private update def consumed(count: Int)(using Tactic[Ssh.Error], Diagnostics): Unit =
     localWindow -= count
 
     if localWindow < InitialWindow / 2 then

@@ -235,15 +235,47 @@ jiku 2 language
 
 % 2 1 0 1af320045875a5900dfbbbbc6d875385
 
+@ 0 8 0 19a81931751c00ca04fef902dbc58531
++         `Channel` yang digerakkan protokol: `#advertise` mengambil `info/refs` dan melewati baris
++         `# service=…` yang ditambahkan bentuk HTTP di depannya, dan `#exchange` mengirim
++         permintaan ke layanan dan meminjamkan balasan packet-line-nya kepada sebuah blok. Tidak
++         ada yang disimpan di antara pertukaran.
++     entry #advertise   meminjamkan kepada sebuah blok pengumuman kapabilitas sebuah layanan, sebagai pembaca packet-line
++     entry #exchange   mengirim permintaan ke sebuah layanan dan meminjamkan balasannya kepada sebuah blok, sebagai pembaca packet-line
++     entry #close   tidak ada yang perlu ditutup: setiap pertukaran adalah permintaannya sendiri
++   entry #accepts   apakah sebuah URL diawali dengan `http://` atau `https://`
++   entry #connect   sebuah `Peer` melalui URL tersebut, dengan memunculkan `Git.Error` untuk server yang menolak atau tidak dapat dijangkau
+
 % 0 1 0 05a23087b0eea664107e128515d0eb0b
 
 % 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+@ 0 9 0 16e7890667d72bb01ba2d8435e79f0e4
++         `Channel` yang digerakkan oleh protokol. Server memulai setiap koneksi dengan
++         advertisement, yang dipinjamkan `#advertise` kepada bloknya dan dilewati oleh `#exchange`
++         sebelum meminjamkan balasan atas permintaan yang ditulisnya. Kegagalan memulai `ssh`, atau
++         balasan yang terpotong, menghasilkan `Git.Error(Unreachable(host))`.
++     entry #advertise   memulai sebuah layanan dan meminjamkan advertisement-nya kepada sebuah blok, sebagai reader packet-line
++     entry #exchange   memulai sebuah layanan, menulis permintaan kepadanya, dan meminjamkan balasannya kepada sebuah blok, setelah advertisement
++     entry #close   tidak ada yang perlu ditutup: setiap pertukaran adalah prosesnya sendiri
++   entry #accepts   apakah sebuah URL adalah alamat SSH, dalam salah satu bentuknya
++   entry #connect   sebuah `Peer` atas alamat tersebut, memunculkan `Git.Error(Unsupported)` untuk URL yang bukan alamat SSH
 
 % 0 3 0 08adfb895957202d07b897a79a55caa0
 
 % 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
 
 % 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 8 0 048a167e84016e5607ba6e4d8cf03e35
++         `Channel` yang digerakkan protokol. Setiap pertukaran memiliki kanal SSH-nya sendiri, yang
++         ditutup ketika blok yang dipinjami balasannya selesai; koneksinya
++         sendiri tetap terbuka hingga `#close`.
++     entry #advertise   membuka kanal untuk sebuah layanan dan meminjamkan pengumumannya kepada sebuah blok, sebagai pembaca packet-line
++     entry #exchange   membuka kanal untuk sebuah layanan, menulis permintaan, dan meminjamkan balasannya kepada sebuah blok, setelah melewati pengumuman
++     entry #close   menutup sesi dan socket
++   entry #accepts   apakah sebuah URL adalah alamat SSH, dalam salah satu bentuknya
++   entry #connect   terhubung, melakukan autentikasi, dan mengembalikan sebuah `Peer`; memunculkan `Git.Error(Unreachable)` bila gagal
 
 @ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
 +   entry .searchpathGitCommand   `git` yang ditemukan di search path, melalui `which git`
@@ -270,3 +302,22 @@ jiku 2 language
 +       diekspor.
 
 % 0 1 0 1e0283fe73b8780019b58356a4977917
+
+@ 0 9 0 145f8d4e99304ac7119a9c561769cab0
++       Sambungan antara `Transport` dan protokol transmisi: sebuah channel menyediakan
++       advertisement pembuka server untuk suatu layanan serta cara mengirim satu permintaan dan
++       membaca balasannya, dalam framing pkt-line, dan klien protokol yang dibangun di atasnya
++       mengerjakan sisanya. Ketiga transport yang disertakan masing-masing mendefinisikan satu —
++       `SmartHttp.Channel` di atas permintaan HTTP dengan header `Git-Protocol: version=2`,
++       `SshCommand.Channel` di atas satu proses `ssh` per pertukaran, dan `SshNative.Channel` di
++       atas satu koneksi SSH dengan satu channel per pertukaran — dan transport buatan sendiri
++       pun demikian. Reader yang dipinjamkannya adalah reader pkt-line milik pustaka sendiri,
++       yang bukan bagian dari API publik, sehingga untuk saat ini `Channel` hanya dapat ditulis
++       di dalam pustaka.
+
+@ 0 5 0 15880934ca5ff4d6077d913f445cc786
++   entry #advertise   meminjamkan kepada sebuah blok advertisement pembuka server untuk suatu layanan, sebagai reader pkt-line
++       Layanannya adalah `git-upload-pack` atau `git-receive-pack`; klien protokol membaca baris
++       versi dan kapabilitas darinya.
++   entry #exchange   mengirim satu permintaan ke sebuah layanan dan meminjamkan kepada sebuah blok reader atas responsnya
++   entry #close   melepaskan apa pun yang dipegang channel: sebuah proses, sebuah koneksi

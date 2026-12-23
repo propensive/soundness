@@ -81,9 +81,7 @@ private[facsimile] object PdfWriter:
       if value != Cos.Nil && !pdf.freed(_.has(number)) then
         offsets(number) = length
         ascii(t"$number 0 obj\n")
-        // The writer thunks share only this append pass's own accumulators.
-        // [by-name-receiver] writer thunk arguments share append accumulators
-        scala.caps.unsafe.unsafeAssumeSeparate(appendObject(pdf, raw, ascii, value))
+        appendObject(pdf, raw, value)
         ascii(t"\nendobj\n")
 
     val xrefOffset = length
@@ -99,9 +97,7 @@ private[facsimile] object PdfWriter:
     List(t"Root", t"Info", t"ID").each: (key: Text) =>
       pdf.trailerOverrides(_.at(key)).or(pdf.trailer(key)).let: value =>
         ascii(t" /$key ")
-        // The writer thunks share only this append pass's own accumulators.
-        // [by-name-receiver] writer thunk arguments share append accumulators
-        scala.caps.unsafe.unsafeAssumeSeparate(appendObject(pdf, raw, ascii, value))
+        appendObject(pdf, raw, value)
 
     ascii(t" >>\nstartxref\n$xrefOffset\n%%EOF\n")
 
@@ -143,9 +139,7 @@ private[facsimile] object PdfWriter:
       val value = pdf.guard().lay(plain):
         guard => encryptStrings(plain, guard, number, generation)
 
-      // The writer thunks share only this append pass's own accumulators.
-      // [by-name-receiver] writer thunk arguments share append accumulators
-      scala.caps.unsafe.unsafeAssumeSeparate(appendObject(pdf, raw, ascii, value, encryption))
+      appendObject(pdf, raw, value, encryption)
       ascii(t"\nendobj\n")
 
     val xrefOffset = baseOffset + length
@@ -170,11 +164,7 @@ private[facsimile] object PdfWriter:
     // The two forms cannot be chained through `/Prev`, which is defined to address a section of
     // the same kind (ISO 32000-1 §7.5.8.4); a file that mixes them is one some readers accept and
     // others reject outright.
-    if pdf.xref.streamed
-    // The writer thunks share only this append pass's own accumulators.
-    // [by-name-receiver] writer thunk arguments share append accumulators
-    then scala.caps.unsafe.unsafeAssumeSeparate
-      ( streamed(pdf, raw, ascii, xrefOffset, numbers, offsets, entries) )
+    if pdf.xref.streamed then streamed(pdf, raw, xrefOffset, numbers, offsets, entries)
     else
       ascii(t"xref\n")
 
@@ -201,8 +191,7 @@ private[facsimile] object PdfWriter:
 
       entries.each: (key, value) =>
         ascii(t" /$key ")
-        // [by-name-receiver] writer thunk arguments share append accumulators
-        scala.caps.unsafe.unsafeAssumeSeparate(appendObject(pdf, raw, ascii, value))
+        appendObject(pdf, raw, value)
 
       pdf.xref.startxref.let: previous => ascii(t" /Prev $previous")
 
@@ -220,13 +209,16 @@ private[facsimile] object PdfWriter:
   private def streamed
     ( pdf:     Pdf,
       raw:     Data => Unit,
-      ascii:   Text => Unit,
       offset:  Long,
       numbers: List[Int],
       offsets: Registry[Int, Long]^,
       entries: List[(Text, Cos)] )
   (using Tactic[Pdf.Error])
   :   Unit =
+
+    // Text goes out through `raw`, so the caller hands over one writer and not two which share
+    // its accumulators.
+    def ascii(text: Text): Unit = raw(codepages.iso88591Codepage.encoded(text))
 
     val number = pdf.nextNumber()
     val rows = (number :: numbers).distinct.sort
@@ -249,7 +241,7 @@ private[facsimile] object PdfWriter:
 
     entries.each: (key, value) =>
       ascii(t" /$key ")
-      appendObject(pdf, raw, ascii, value)
+      appendObject(pdf, raw, value)
 
     pdf.xref.startxref.let: previous => ascii(t" /Prev $previous")
 
@@ -275,10 +267,12 @@ private[facsimile] object PdfWriter:
     ascii(t"\nendstream\nendobj\nstartxref\n$offset\n%%EOF\n")
 
   private def appendObject
-    ( pdf: Pdf, raw: Data => Unit, ascii: Text => Unit, cos: Cos,
-      encryption: Optional[(Guard, Int, Int)] = Unset )
+    ( pdf: Pdf, raw: Data => Unit, cos: Cos, encryption: Optional[(Guard, Int, Int)] = Unset )
   (using Tactic[Pdf.Error])
   :   Unit =
+
+    // As in `streamed`: text goes out through the one writer.
+    def ascii(text: Text): Unit = raw(codepages.iso88591Codepage.encoded(text))
 
     cos match
       case body: Cos.Body =>

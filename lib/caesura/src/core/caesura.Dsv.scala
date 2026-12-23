@@ -100,9 +100,9 @@ trait Dsv2:
 
       // Only the first record is read from a stream, and only as far as it extends; a stream
       // of no records is, as above, one record of no cells.
-      override def accept(stream: (Stream[Text] over Credit)^): value in Dsv =
+      override def accept(consume stream: (Stream[Text] over Credit)^): value in Dsv =
         Universal.cast[value in Dsv]:
-          Sheet.parseRows(Dsv.adopted(stream))
+          Sheet.parseRows(stream)
           . seek(_ => true)(Dsv(Array[Text]()).as[value])(_.as[value])
 
 trait Dsv1 extends Dsv2:
@@ -121,9 +121,9 @@ trait Dsv1 extends Dsv2:
 
       def aggregate(text: Chain[Text]): value in Dsv = accept(Stream(text))
 
-      override def accept(stream: (Stream[Text] over Credit)^): value in Dsv =
+      override def accept(consume stream: (Stream[Text] over Credit)^): value in Dsv =
         val reader =
-          Sheet.directReader(adopted(stream))
+          Sheet.directReader(stream)
 
         if reader.nextRow() then Universal.cast[value in Dsv](parsable.parse(reader, 0))
         else tactic.abort(Dsv.Error(format, Dsv.Error.Reason.Absent))
@@ -145,12 +145,6 @@ object Dsv extends Dsv1:
 
   // A row is its cells: the headings it was read under are no part of it.
   given discernible: Dsv is Discernible = Discernible.by[Dsv](_.data)
-
-  // The stream an `Aggregable`'s `accept` receives, handed on to a consuming parser. `accept`'s
-  // signature is pinned non-consuming, so ownership moves through a neutral reference: each
-  // call delivers a stream that is used exactly once, by construction.
-  private[caesura] def adopted(stream: (Stream[Text] over Credit)^): (Stream[Text] over Credit)^ =
-    Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
 
   def apply(iterable: Iterable[Text]): Dsv =
     new Dsv(Array.from(iterable))
@@ -314,9 +308,9 @@ object Dsv extends Dsv1:
 
       def aggregate(text: Chain[Text]): List[value] in Dsv = accept(Stream(text))
 
-      override def accept(stream: (Stream[Text] over Credit)^): List[value] in Dsv =
+      override def accept(consume stream: (Stream[Text] over Credit)^): List[value] in Dsv =
         val reader =
-          Sheet.directReader(adopted(stream))
+          Sheet.directReader(stream)
 
         val buffer: Buffer[value]^ = Buffer()
         while reader.nextRow() do buffer.add(parsable.parse(reader, 0))
@@ -396,23 +390,21 @@ object Dsv extends Dsv1:
 
     given optional: [inner <: value, value >: Unset.type: Mandatable to inner]
     =>  ( absence: Decodable.Absence in Dsv, fault: Decodable.Fault in Dsv )
-    =>  ( field: => inner is Dsv.Field )
+    =>  ( field: -> inner is Dsv.Field )
     =>  value is Dsv.Field =
-      // [by-name-capture] by-name field codec sealed into instance
-      caps.unsafe.unsafeAssumePure:
-        new Field:
-          type Self = value
-          override def width: Int = field.width
+      new Field:
+        type Self = value
+        override def width: Int = field.width
 
-          // As the AST decoder's `optionalDecodable`; a cell is fixed-width, so a lenient
-          // fault can be tolerated whole through the reader's tactic.
-          def parse(reader: DsvReader^, offset: Int): value =
-            if reader.cell(offset).absent then
-              if absence.strict then reader.absent() else Unset
-            else if fault.strict then
-              field.parse(reader, offset)
-            else
-              reader.tactic.tolerate(field.parse(reader, offset)).or(Unset)
+        // As the AST decoder's `optionalDecodable`; a cell is fixed-width, so a lenient
+        // fault can be tolerated whole through the reader's tactic.
+        def parse(reader: DsvReader^, offset: Int): value =
+          if reader.cell(offset).absent then
+            if absence.strict then reader.absent() else Unset
+          else if fault.strict then
+            field.parse(reader, offset)
+          else
+            reader.tactic.tolerate(field.parse(reader, offset)).or(Unset)
 
   trait Field extends Parsing
 

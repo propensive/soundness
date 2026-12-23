@@ -51,6 +51,72 @@ jiku 2 language
 +       onun altında dışlanır; `Tel.Acceptance` ve `fulfil` bunları
 +       bileşen olarak sunar ve karşılar.
 
+@ 0 64 0 0258fafca04271ad186b9096b03b1938
++         Türetilmiş bir ayrıştırıcının bir alanı `Tel.Field` aracılığıyla çözümlenir: varsa kendi `Parsable`
++         örneği, bir metin kodeği, yapısal türetme ya da herhangi bir `Tel.Decodable` üzerindeki köprü. Hem
++         bir `Reflection` hem de elle yazılmış bir `Tel.Decodable` örneği olan bir case class bu yolda
++         yapısal olarak türetilir ve bu yüzden çözücüsünden ayrışır; çözüm tek satırdır:
++         `given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`. Üç
++         çözme yolu — ağaç, türetilmiş doğrudan ayrıştırıcı ve aşamalı olanı —
++         anahtar sözcüklerde, konumsal atomlarda, varsayılanlarda ve hata odaklarında uzlaşır. Companion nesnesinin kalan
++         üyeleri (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) aşamalı bir ayrıştırıcının
++         üretilmiş kodunun çağırdığı destek noktalarıdır; yalnızca o kod kullanıcı modüllerine
++         açıldığı için herkese açıktır ve doğrudan kullanım için değildir.
++     entry .apply   bir biçimden ve okuyucu üzerinde bir fonksiyondan bir ayrıştırıcı
++         `Tel.Parsable(Morphology.Str)(reader => …)`; fonksiyon, girdinin anahtar sözcüğünün hemen ardına
++         konumlanmış `Tel.Reader`'ı alır ve girdiyi tüketmelidir.
++     entry .derived   tek satırlık katılım: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         Bir çarpım ya da toplam için Wisteria ile türetilmiş doğrudan bir ayrıştırıcı (toplam, varyant anahtar sözcüğü
++         girdi okunmadan bilinemeyeceği için her zaman ağaç köprüsünden geçer);
++         okuma tetikleyicisi bulabilsin diye nominal bir `Parsable` olarak sarılmıştır. Bir given değil,
++         bir metottur; böylece bir tür ancak bunu söyledikten sonra doğrudan ayrıştırılır.
++     entry .staged   bir case class için makroyla üretilmiş, alan başına kutulama yapmayan monomorfik bir ayrıştırıcı
++         `given MyType is Tel.Parsable = Tel.Parsable.staged`, alan değerleri türlendirilmiş
++         yerel değişkenlerde yaşayan, anahtar sözcükleri paketlenmiş `Long` karşılaştırmasıyla dağıtan ve
++         kaydı doğrudan bir kurucu çağrısıyla kuran bir ayrıştırıcı üretir. Anlamı `.derived` ile
++         tam olarak örtüşür; `shape()` değeri `Morphology.Any`'dir. Üst düzeyde ya da bir nesne içinde iç içe tanımlanmış,
++         tek parametre listeli bir case class gerektirir; toplamlar ve metot yerel sınıflar
++         `.derived` kullanır. Üreteç `stratiform.staged` içinde yaşar.
++     entry .fromDecodable   her girdiyi bir `Tel` olarak somutlaştırarak bir `Tel.Decodable`'ı doğrudan ayrıştırmaya köprüler
++         Evrensel köprü: tek bir girdi (ya da üst düzeyde bütün belge)
++         bir `Tel` olarak kurulur ve çözülür. Tekrarlanabilir bir çözücünün toplamasını korur, her
++         geçişi sentetik bir belge olarak birlikte çözer ve özel bir
++         çözücünün türetilmiş doğrudan bir ayrıştırıcıya üstün gelmesi gerektiğinde kaçış kapısıdır.
++     entry .fromField   herhangi bir `Tel.Parsing` örneğine devreden nominal bir `Parsable`
++     entry .iterable   `Factory` sahibi her `Iterable` için paylaşılan koleksiyon ayrıştırıcısı
++         Tekrarlanabilir: türetilmiş çarpım ayrıştırıcısı aynı anahtar sözcüklü her geçişi toplar ve
++         üst öğenin satırındaki konumsal bir atom da bir öğe olur (§19.2). Koleksiyon olarak çözülen
++         tek bir girdi tek bir öğedir; bütün bir belge her üst düzey girdidir.
++     entry .optionality   paylaşılan `Optional` ayrıştırıcısı: eksik anahtar sözcük ya da boş girdi için `Unset`
++         `optionalityOptions`'a uyar: katı yokluk `Tel.Error(Absent)` bildirir. Doğrudan yolda yalnızca yokluk
++         denetlenir; bir hata, girdinin kısmen tüketildiği akışın ortasında
++         ortaya çıkar, bu yüzden iç ayrıştırıcının yaptığı gibi bildirilir.
++     entry .assemble   doldurulmuş bir değer arabelleğinden `ProductReflection` aracılığıyla bir çarpım kurar
++     entry .wireKeywords   bir çarpımın alanlarının aktarım anahtar sözcükleri: `@name` yeniden adlandırmaları, yoksa camel'dan kebab'a
++     entry .missing   anahtar sözcüğü hiç gelmeyen zorunlu bir ilkel için `Absent` bildirir ve bir nöbetçi değerle devam eder
++     entry .scalarFault   kullanılabilir atomu olmayan mevcut bir girdi için `Absent` ya da `NotScalar` bildirir
++     entry .focusing   bir alanın okunmasını bir `Tel.Focus` içine sarar; etkisiz varsayılan `Foci` altında derlemede ortadan kalkar
++     entry .focusingUnlocated   `focusing` gibi, kaynakta kendi girdisi olmayan bir alan için
++     entry .keywordIndex   bir çarpımın aktarım anahtar sözcükleri üzerinde doğrusal anahtar sözcük dağıtımı
++     entry .repeats   bir alan ayrıştırıcısının geçişleri toplayıp toplamadığı (tekrarlanabilir bir koleksiyon ayrıştırıcısı olup olmadığı)
++     entry .parseElement   tekrarlanabilir bir alanın bir öğesi, okuyucudan
++     entry .parseAtomElement   tekrarlanabilir bir alanın bir öğesi, konumsal bir atomdan
++     entry .gathered   tekrarlanabilir bir alanın toplanan öğelerinden kurulan koleksiyon
++     entry .positionalTable   aşamalı bir ayrıştırıcının atom evresinin kullandığı, bir kez kurulan alan başına profiller
++     entry .positionalAssign   bir profil tablosu üzerinde tek bir girdi satırı için §20.2 atom evresini çalıştırır
++     entry .positionalCount   konumsal bir yuvanın kaç atom aldığı
++     entry .positionalText   konumsal bir yuvadaki bir atomun metni
++     entry .duplicateFill   `NonRepeatableTooMany` (308) bildirir: hem bir atomla hem de bir çocukla doldurulmuş bir alan
++     entry .atomInt   konumsal bir atomdan bir `Int`, ya da sorunlu metinle birlikte `NotScalar`
++     entry .atomLong   konumsal bir atomdan bir `Long`, ya da `NotScalar`
++     entry .atomBoolean   konumsal bir atomdan `true` ya da `false`, ya da `NotScalar`
++     entry .product   türetilmiş çarpım ayrıştırıcısının motoru: anahtar sözcük döngüsü, konumsal ön geçiş, varsayılanlar, odaklar
++         Alanların aktarım anahtar sözcüklerinin, ayrıştırıcılarının ve varsayılanlarının bir thunk'ını ve
++         doldurulmuş arabellek üzerinde bir kurucu alır. Eksik her zorunlu alan bir
++         `validate[Tel.Focus]` sınırı altında birikir, çünkü eksik anahtarlar ancak girdi
++         bölgesi tüketildiğinde bilinir.
++   entry .Field   çarpım türetmesinin alan başına çözümlediği tür sınıfı: bir alanın bir `Tel.Reader`'dan nasıl okunduğu
+
 @ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
 +         Doğrudan ayrıştırmanın işlemsel yüzü. `Tel.Field`, kendi çözümleme zincirine sahip bir
 +         `Tel.Parsing`'dir; `Tel.Parsable` bu zincirin dışında tutulur, böylece bir türün nominal
@@ -97,6 +163,56 @@ jiku 2 language
 +     entry #encode   kabul edilen bir metnin baytları ya da metnin neden reddedildiği
 +     entry #decode   kodlayıcının görüntüsündeki bir bayt dizisinin metni ya da neden başarısız olduğu
 +   entry .Encoded   bir given olarak, bir türün skaler metninin adlandırılmış bir §21.7 kodlaması taşıdığını bildirir
+
+@ 0 48 0 0ffc37370e57fe440ef75d79a07c15f7
++         Sarmaladığı ayrıştırıcı gibi dışlayıcı, durum tutan bir yetenektir: tek bir `parse`
++         çağrısına, o çağrı süresince aittir ve sonrasında hiçbir parçası tutulamaz.
++         Bir tanesini yalnızca kütüphanenin okuma yolu oluşturur. Paketlenmiş anahtar sözcük metotları
++         (`#keywordWord`, `#keywordText`), aşamalı ayrıştırıcılar kullanıcı modüllerine
++         üretildiği için herkese açıktır; bir örneğin bunları elle çağırması gerektiği için değil.
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`: girdi bölgesinin sonu için `keywordWord` nöbetçi değeri
++     entry .KeywordOpaque   `-2`: sekiz bayta paketlenemeyen bir anahtar sözcük için `keywordWord` nöbetçi değeri
++     entry #keyword   sonraki girdinin tam olarak `indent` girintisindeki anahtar sözcüğü ya da bölge bittiğinde `Unset`
++         Okuyucu, anahtar sözcüğün hemen ardında konumlanmış olarak bırakılır. Bölge daha sığ bir
++         satırda, bir belge ayırıcısında ya da girdinin sonunda biter.
++     entry #keywordWord   değişmez sabitlerle karşılaştırma için bir `Long` içine paketlenmiş sonraki anahtar sözcük
++         Anahtar sözcüğün baytları en anlamsız bayt önce olacak şekilde paketlenir (en fazla sekiz
++         yazdırılabilir ASCII baytı); bölge bittiğinde `KeywordEnd`, paketlenemeyen bir anahtar sözcük
++         için ise `KeywordOpaque` döner; bu anahtar sözcük yine de tüketilir ve `#keywordText` ile belirlenir.
++     entry #keywordText   en son adım atılan anahtar sözcük, metin olarak
++     entry #hasSubstance   geçerli girdinin satır içi bir atomu ya da bir çocuğu olup olmadığı, onu tüketmeden
++         İsteğe bağlı bir sarmalayıcının çıplak bir anahtar sözcüğü yok bir değere eşlemek için kullandığı sınamadır.
++     entry #atom   girdiyi tüketir ve birincil atomunun metnini verir ya da satır hiç atom taşımıyorsa `Unset`
++         `Tel#primaryAtom` ile aynı işi görür; ilkel ayrıştırıcılar bunun üzerine kuruludur.
++     entry #int   girdiyi tüketir ve birincil atomunu bir `Int` olarak ayrıştırır ya da `Unset`
++         Metni oluşturmadan doğrudan arena baytlarından ayrıştırılır. Bir `Unset` sonrasında
++         `#primaryPresent` orada bir atom olup olmadığını söyler, `#primaryText` de hata için onun
++         metnini verir; böylece doğrudan yoldaki bir başarısızlık, ağaç yolunun bildireceğinin aynısını bildirir.
++     entry #long   girdiyi tüketir ve birincil atomunu bir `Long` olarak ayrıştırır ya da `Unset`
++     entry #boolean   girdiyi tüketir ve birincil atomunu bir `Boolean` olarak ayrıştırır ya da `Unset`
++     entry #primaryPresent   son sayısal ya da mantıksal okumanın bir atom bulup bulmadığı
++     entry #primaryText   son sayısal ya da mantıksal okumanın ayrıştıramadığı atomun metni
++     entry #finishLine   girdinin kendi satırını tüketir, çocuklarını çağırana bırakır
++         Her türlü kaynak ya da değişmez devam satırı dahil: iç içe bir kaydın bir düzey daha derindeki
++         alan döngüsünden önceki adımdır.
++     entry #lineAtoms   `#finishLine` gibi, ama satırın atomlarını her sunum biçiminde döndürür
++         Türetilmiş bir kayıt ayrıştırıcısının konumsal ön geçişi için (§19.2).
++     entry #skipEntry   girdiyi tamamen atlar: bilinmeyen bir anahtar sözcük ya da yinelenemeyen bir alanın tekrarı
++     entry #value   yalnızca bir `Tel.Decodable` örneği olan bir alan türü için `indent` girintisindeki bir girdiyi `Tel` olarak oluşturur
++     entry #entryOrdinal   aralıkları birbirinden ayırmak için geçerli girdinin sıra numarası
++         Doğrudan ayrıştırma hiç ağaç kurmaz; bu yüzden bir odak, ayrıştırıcı hâlâ girdinin üzerindeyken
++         aralığını okuyucudan alır; sıra numarası, kayıttaki kapsamın hâlâ ilgilenilen girdiye
++         ait olup olmadığını söyler.
++     entry #keywordSpan   geçerli girdinin anahtar sözcüğünün aralığı
++     entry #valueSpan   verilen sıra numarasına sahip girdinin satır içi atom dizisi ya da boş
++     entry #fault   geçerli girdinin içeriği için, değerinde konumlanan bir `Tel.Error` bildirir
++         İyi biçimlendirilmiş bir girdiyi reddeden bir yaprak örneği için: biriktiren bir sınır altında,
++         tıpkı ağaç ilkelleri gibi bir nöbetçi değerle devam eder; girdinin değerinde, değeri yoksa
++         anahtar sözcüğünde konumlanır.
++     entry #absentFault   anahtar sözcüğü hiç gelmeyen bir alan için bir `Tel.Error` bildirir
++         Gösterilecek bir girdi yoktur; bu yüzden hata, ağaç yolundaki çözümlenemeyen bir işaretçi gibi
++         hiçbir aralık taşımaz.
 
 @ 0 32 0 1b62e2bc9e6444b90010d8d3581b28f1
 +   entry #decodable   kapsayıcı `Tel.Decodable`: bir metin kodeğinin skaleri ya da türetilmiş bir çarpım veya toplam
@@ -181,6 +297,16 @@ jiku 2 language
 +       sayar; bu yüzden iki `cat` arasındaki bir `dog`, cat dizisini bozmaz.
 
 % 5 1 0 178665d97a5935cf036c874f887234d2
+
+@ 0 8 0 0e8a93688922752014a1e483271a6abd
++     entry #parse   `BintelReader` üzerinden bir yapı gövdesini tüketir ve değeri döndürür
++   entry .frame   gövde baytlarını bir şema imzası altında harici şemalı bir belge olarak sarar
++       `Bintel.frame(body, signature)`, `.magic` değerini, belge uzunluğunu (ardından gelen her baytı
++       sayan bir varint), imzanın uzunluğunu, imza baytlarını ve gövdeyi yazar.
++       İmza sözdizimsel olarak geçerli bir palimpsest olmalıdır: bayt uzunluğu, sondaki baytından
++       geri kazanılan kadansla uyuşmalıdır (katmansız bir şema için 33 bayt, her katman için
++       iki fazlası); aksi hâlde `BadSignatureLength` (B03) bildirilir. İmza burada hiçbir şemaya göre
++       doğrulanmaz; gövde incelenmez.
 
 @ 0 22 0 0662bc53528e0b410481b997832c447f
 +   entry .telsSignature   yerleşik `tels` üst şemasının sabitlenmiş BASE-256 imzası

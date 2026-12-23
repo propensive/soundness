@@ -49,6 +49,12 @@ jiku 2 language
 +         champ sans instance passe par le pont `.fromDecodable`, qui analyse le sous-arbre du champ
 +         et le décode.
 
+@ 0 3 0 014f2487a5da667103538866c914b593
++       detail
++           `writeHead(out, 5, entries)` ouvre une map de ce nombre d'entrées ; `4` ouvre un
++           tableau. Le producteur est un `Producer.Bytes` exclusif, comme dans chaque méthode
++           `write…` ; le code écrit à la main utilise `Cbor.Ast.encodable` ou `Cbor.emit`.
+
 @ 0 1 0 0fae97bc4d2d59aa1dfcb24796129412
 + entry .Inlinable
 +   info
@@ -63,6 +69,13 @@ jiku 2 language
 +         rendus inline en un seul. Un type que le générateur ne sait pas construire — une somme
 +         sans `breviloquence.staged`, un type sans aucun champ qu'il sache lire — est une erreur de
 +         compilation qui nomme le type.
+
+@ 0 4 0 07ce4275483c55ff0b7fb8bbd7a2ce7e
++     detail
++         Le producteur voyage sous forme de `Term of (? <: Producer.Bytes)`, que prennent les
++         méthodes `write…` de `Cbor.Printable`. Par défaut, une
++         erreur de compilation est signalée, _the Inlinable for `T` generates no printer_ ; une
++         instance qui la redéfinit redéfinit aussi `#prints`.
 
 @ 0 6 0 1b8a9f9868f037c60819fcf31e70d321
 +   detail

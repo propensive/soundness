@@ -283,15 +283,45 @@ jiku 2 language
 
 % 2 1 0 1af320045875a5900dfbbbbc6d875385
 
+@ 0 8 0 19a81931751c00ca04fef902dbc58531
++         プロトコルが駆動する `Channel` である。
++         `#advertise` は `info/refs` をフェッチし、HTTP 形式が前に付け加える `# service=…` の行を飛ばす。
++         `#exchange` はサービスにリクエストを送り、その packet-line の応答をブロックに貸し出す。
++         やり取りの間には何も保持されない。
++     entry #advertise   サービスのケイパビリティの広告を、packet-line の読み取り器としてブロックに貸し出す
++     entry #exchange   サービスにリクエストを送り、その応答を packet-line の読み取り器としてブロックに貸し出す
++     entry #close   閉じるものはない。各やり取りがそれぞれ独立したリクエストである
++   entry #accepts   URL が `http://` か `https://` で始まるかどうか
++   entry #connect   その URL 越しの `Peer`。拒否するサーバーや到達できないサーバーには `Git.Error` を発生させる
+
 % 0 1 0 05a23087b0eea664107e128515d0eb0b
 
 % 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+@ 0 9 0 16e7890667d72bb01ba2d8435e79f0e4
++         プロトコルが駆動する `Channel` である。
++         サーバーはすべての接続を広告から始め、`#advertise` はそれをブロックに貸し出し、`#exchange` はそれを読み飛ばしてから、書き込んだリクエストへの応答を貸し出す。
++         `ssh` を起動できない失敗や、途中で切れた応答は `Git.Error(Unreachable(host))` である。
++     entry #advertise   サービスを起動し、その広告を packet-line の読み取り器としてブロックに貸し出す
++     entry #exchange   サービスを起動してリクエストを書き込み、広告の後のその応答をブロックに貸し出す
++     entry #close   閉じるものはない。各やり取りがそれぞれ独立したプロセスである
++   entry #accepts   URL がどちらかの形式の SSH アドレスかどうか
++   entry #connect   そのアドレス越しの `Peer`。SSH アドレスでない URL には `Git.Error(Unsupported)` を発生させる
 
 % 0 3 0 08adfb895957202d07b897a79a55caa0
 
 % 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
 
 % 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 8 0 048a167e84016e5607ba6e4d8cf03e35
++         プロトコルが駆動する `Channel` である。
++         各やり取りはそれぞれ独自の SSH チャンネルを持ち、それは応答を貸し出したブロックが戻るときに閉じられる。接続そのものは `#close` まで開いたままである。
++     entry #advertise   サービスのためのチャンネルを開き、その広告をパケットラインのリーダーとしてブロックに貸し出す
++     entry #exchange   サービスのためのチャンネルを開き、リクエストを書き込み、広告の後に続く応答をブロックに貸し出す
++     entry #close   セッションとソケットを閉じる
++   entry #accepts   URL が、どちらかの形の SSH アドレスであるかどうか
++   entry #connect   接続して認証し、`Peer` を返す。失敗すると `Git.Error(Unreachable)` を発生させる
 
 @ 0 5 0 1e9c4013d86cdffb09b2d1663499680a
 +   entry .searchpathGitCommand   `which git` によって検索パス上に見つかった `git`
@@ -314,3 +344,19 @@ jiku 2 language
 +       `Transport`、`Peer`、`SshAddress` はエクスポートされる。
 
 % 0 1 0 1e0283fe73b8780019b58356a4977917
+
+@ 0 9 0 145f8d4e99304ac7119a9c561769cab0
++       `Transport` とワイヤプロトコルの間の継ぎ目である。
++       チャンネルは、あるサービスに対するサーバーの最初の広告と、リクエストを一つ送ってその返事を読む手段を、pkt-line のフレーミングで提供し、その上に作られたプロトコルのクライアントが残りを行う。
++       付属する三つのトランスポートはそれぞれ一つずつ定義している。
++       `SmartHttp.Channel` は `Git-Protocol: version=2` ヘッダー付きの HTTP リクエストの上に、
++       `SshCommand.Channel` はやり取りごとに一つの `ssh` プロセスの上に、
++       `SshNative.Channel` はやり取りごとにチャンネルを持つ一つの SSH 接続の上に作られている。
++       独自のトランスポートも同様に定義することになる。
++       それが貸し出すリーダーはライブラリ独自の pkt-line のリーダーであり、公開 API の一部ではないので、現時点では `Channel` はライブラリの内部でしか書けない。
+
+@ 0 5 0 15880934ca5ff4d6077d913f445cc786
++   entry #advertise   あるサービスに対するサーバーの最初の広告を、pkt-line のリーダーとしてブロックに貸し出す
++       サービスは `git-upload-pack` または `git-receive-pack` である。プロトコルのクライアントは、そこからバージョンの行とケイパビリティを読む。
++   entry #exchange   サービスにリクエストを一つ送り、レスポンスに対するリーダーをブロックに貸し出す
++   entry #close   チャンネルが保持しているもの（プロセス、接続）を解放する

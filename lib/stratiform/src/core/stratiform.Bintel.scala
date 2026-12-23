@@ -55,15 +55,13 @@ object Bintel:
   // When viewed as BASE-256 text these are the four Greek letters
   // `β τ ε λ` — visually evocative of "binary TEL".
   val magic: Data =
-    Universal.cast[Array[Byte]^{}]:
-      scala.Array[Byte](0xb2.toByte, 0xc4.toByte, 0xb5.toByte, 0xbb.toByte)
+    Array[Byte](0xb2.toByte, 0xc4.toByte, 0xb5.toByte, 0xbb.toByte)
 
   // §6.2 self-contained magic number. In BASE-256 text these are the four
   // characters `β τ ε μ` — the trailing `μ` (for *monolithic*) distinguishes
   // self-contained mode from external mode's `βτελ`.
   val magicSelfContained: Data =
-    Universal.cast[Array[Byte]^{}]:
-      scala.Array[Byte](0xb2.toByte, 0xc4.toByte, 0xb5.toByte, 0xbc.toByte)
+    Array[Byte](0xb2.toByte, 0xc4.toByte, 0xb5.toByte, 0xbc.toByte)
 
   // The result of unframing one §6 document: the carried schema signature
   // bytes, the document-root body bytes, and the offset at which the
@@ -759,20 +757,6 @@ object Bintel:
   private def blocks(compounds: Array[Tel.Compound]^{}): Array[Tel.Block]^{} =
     if compounds.nil then Array.empty else Array(Tel.Block(Array.empty, Unset, compounds, 0))
 
-  object Parsable:
-    // The base of generated parsers: generated code is capture-erased, so
-    // the body receives the reader as a neutral carrier, and the capability
-    // is asserted here at the rim — the audited point — like the reader's
-    // own accessors. (A generated override of `parse` itself would narrow
-    // the trait's `BintelReader^` parameter to a pure type, which capture
-    // checking rejects at the instantiation site.)
-    abstract class Direct[value] extends Bintel.Parsable:
-      type Self = value
-
-      protected def parseCarrier(reader: AnyRef): value
-
-      def parse(reader: BintelReader^): value = parseCarrier(Universal.cast[AnyRef](reader))
-
   // The direct-parsing counterpart of `Bintel.read`: consumes elements
   // straight off the body bytes through a `BintelReader`, so neither the
   // `Tel.Element` tree, nor its `Tel` presentation, nor the text-format
@@ -791,9 +775,12 @@ object Bintel:
     ( using tactic: Tactic[Bintel.Error] )
   :   value =
 
-    val parser: BintelParser^ = BintelParser(data)
-    val result = parsable.parse(BintelReader(parser, tactic))
-    if parser.offset != data.length then abort(Bintel.Error(Bintel.Error.Reason.TrailingBytes))
+    val reader = BintelReader(BintelParser(data), tactic)
+    val result = parsable.parse(reader)
+
+    if reader.parser.offset != data.length
+    then abort(Bintel.Error(Bintel.Error.Reason.TrailingBytes))
+
     result
 
   // Codec-aware direct parsing: leaves whose type declares a §21.7
@@ -805,9 +792,14 @@ object Bintel:
     ( using tactic: Tactic[Bintel.Error] )
   :   value =
 
-    val parser: BintelParser^ = BintelParser(data, Tel.Codec.Resolver(codecs), checkCanonical)
-    val result = parsable.parse(BintelReader(parser, tactic))
-    if parser.offset != data.length then abort(Bintel.Error(Bintel.Error.Reason.TrailingBytes))
+    val reader =
+      BintelReader(BintelParser(data, Tel.Codec.Resolver(codecs), checkCanonical), tactic)
+
+    val result = parsable.parse(reader)
+
+    if reader.parser.offset != data.length
+    then abort(Bintel.Error(Bintel.Error.Reason.TrailingBytes))
+
     result
 
   // Decode BinTEL body bytes to a typed value, deriving the schema from the value's type
@@ -969,7 +961,7 @@ object Bintel:
         val flat = kidxOf(e)
         if flat >= 0 && flat < memberBase.length then memberBase.readUnchecked(flat) else flat
 
-      val arr = new scala.Array[Tel.Element](children.length)
+      val arr: Array[Tel.Element]^ = Array.allocate[Tel.Element](children.length)
       var i = 0
 
       while i < children.length do
@@ -979,11 +971,11 @@ object Bintel:
       // java.util.Arrays.sort with a Comparator is stable — preserves
       // source order within equal-key groups.
       java.util.Arrays.sort
-        ( Universal.cast[scala.Array[AnyRef]](arr),
+        ( Universal.cast[scala.Array[AnyRef]](arr.raw),
          (a: AnyRef, b: AnyRef) => Integer.compare(keyOf(Universal.cast[Tel.Element](a)),
                                                     keyOf(Universal.cast[Tel.Element](b))) )
 
-      Universal.cast[Array[Tel.Element]^{}](arr)
+      Array.freeze(arr)
 
   // Maps each flat keyword index in `parent` to the flat index at which
   // its member begins. A `Field` occupies one slot (mapping to itself); a

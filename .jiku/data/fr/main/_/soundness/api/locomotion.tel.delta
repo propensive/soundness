@@ -61,3 +61,23 @@ jiku 2 language
 +   info
 +       le générateur de code à la compilation derrière les analyseurs et les afficheurs
 +       directs, par type de champ
+
+@ 0 3 0 055ff16fce1a17f907e68ce2c0bcf020
++     detail
++         Par défaut, c'est une erreur de compilation, _the Inlinable for `T` generates no printer_ ;
++         une instance qui redéfinit `prints` doit redéfinir cette méthode et `#write`. La table
++         circule sous forme de `Term of (? <: ProtobufSizes)`.
+
+@ 0 2 0 083122575f26cab715292dd45d64b8bb
++     detail
++         L'afficheur et la table circulent sous forme de termes de leurs propres types, un
++         `ProtobufPrinter` et un `ProtobufSizes`.
+
+@ 0 6 0 164931e92a21c8710044fbe7aa0c39d6
++       Les lecteurs de scalaires (`#varint`, `#fixed32`, `#fixed64`, `#text`, `#data`) lisent
++       le contenu de la fenêtre exactement comme les accesseurs de l'arbre interprètent le
++       contenu enregistré d'un champ, si bien qu'une instance composée sur une même valeur de
++       transmission concorde avec le décodeur dérivé. `#wire` et `#message` sont les jonctions
++       de retour vers le monde des arbres. Les analyseurs générés n'utilisent pas ces
++       relais : ils prennent l'analyseur lui-même au travers du `parser` du lecteur et lisent
++       au travers de la bordure directe de `ProtobufParser`.

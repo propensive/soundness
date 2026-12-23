@@ -55,10 +55,8 @@ object Timeout:
     val timeout = timeout0.generic/1_000_000L
 
     // The timeout's own watchdog task is supervised bookkeeping recreated on each `reset`; its
-    // handle is held only to cancel it, never returned, so it is laundered to pure to avoid
-    // threading a per-call `fresh` result through the stored `makeProcess` factory.
-    // [construction-fresh] fresh watchdog task handle laundered
-    def process(expiry: Atomic[Long]): Task[Unit] & Cancellable = caps.unsafe.unsafeAssumePure:
+    // handle is held only to cancel it, never returned.
+    def process(expiry: Atomic[Long]): (Task[Unit] & Cancellable)^{action, monitor, probate} =
       task(n"timeout"):
         while jl.System.currentTimeMillis < expiry() do snooze(expiry())
 
@@ -76,13 +74,15 @@ object Timeout:
 // connection handler of a server, say — and its state is an atomic deadline.
 class Timeout private
   ( duration: Long,
-    makeProcess: Atomic[Long] ->{caps.any.only[anticipation.Durable]} Task[Unit] & Cancellable )
+    makeProcess: Atomic[Long] ->{caps.any.only[anticipation.Durable]}
+                   (Task[Unit] & Cancellable)^{caps.any.only[anticipation.Durable]} )
 extends anticipation.Durable:
   private val expiry: Atomic[Long] = Atomic(jl.System.currentTimeMillis + duration)
 
   // [synchronized] process task var in non-Stateful Timeout
   @scala.caps.unsafe.untrackedCaptures
-  private var process: Task[Unit] & Cancellable = makeProcess(expiry)
+  private var process: (Task[Unit] & Cancellable)^{caps.any.only[anticipation.Durable]} =
+    makeProcess(expiry)
 
   def alive: Boolean = expiry() != Long.MinValue
 

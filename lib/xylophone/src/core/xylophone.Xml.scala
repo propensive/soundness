@@ -91,9 +91,9 @@ trait Xml1 extends Xml2:
       def aggregate(input: Chain[Data]): value in Xml =
         Universal.cast[value in Xml](parseDirectData(input, parsable))
 
-      override def accept(stream: (Stream[Data] over Credit)^): value in Xml =
+      override def accept(consume stream: (Stream[Data] over Credit)^): value in Xml =
         // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-        Universal.cast[value in Xml](parseWith(XmlParser.fromStream(adopted(stream)), parsable))
+        Universal.cast[value in Xml](parseWith(XmlParser.fromStream(stream), parsable))
 
   given aggregableParsedText: [value]
   =>  ( parsable: (value is Xml.Parsable)^ )
@@ -109,9 +109,9 @@ trait Xml1 extends Xml2:
       def aggregate(input: Chain[anticipation.Text]): value in Xml =
         Universal.cast[value in Xml](parseDirect(input, parsable))
 
-      override def accept(stream: (Stream[anticipation.Text] over Credit)^): value in Xml =
+      override def accept(consume stream: (Stream[anticipation.Text] over Credit)^): value in Xml =
         // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-        Universal.cast[value in Xml](parseWith(XmlParser.fromTextStream(adopted(stream)), parsable))
+        Universal.cast[value in Xml](parseWith(XmlParser.fromTextStream(stream), parsable))
 
   // Whole-value direct reads: when the entire content is already in hand,
   // parse it in place rather than wrapping it in a one-element stream —
@@ -759,7 +759,7 @@ object Xml extends Tag.Container
             Element(label, Attributes.empty, Array(node))
 
           case fragment: Fragment =>
-            Element(label, Attributes.empty, Array.unsafeFrozen(fragment.nodes.toArray))
+            Element(label, Attributes.empty, Array(fragment.nodes*))
 
         def encoded(map: Map[key, value]): Xml =
           val entries: Array[Node]^{} = Array.gather[Node]: entries =>
@@ -1264,7 +1264,7 @@ object Xml extends Tag.Container
         case Fragment(element: Element) => relabel(element)
 
         case fragment: Fragment =>
-          val children = Array.unsafeFrozen(fragment.nodes.toArray)
+          val children = Array(fragment.nodes*)
           Element(fieldName, Attributes.empty, children, scope.or(Scope.empty))
 
         case node: Node =>
@@ -2382,9 +2382,9 @@ object Xml extends Tag.Container
       def aggregate(input: Chain[Data]): Xml of content =
         XmlParser.fromDataChain(input).parseXml(keepHeader = false).of[content]
 
-      override def accept(stream: (Stream[Data] over Credit)^): Xml of content =
+      override def accept(consume stream: (Stream[Data] over Credit)^): Xml of content =
         // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-        XmlParser.fromStream(adopted(stream)).parseXml(keepHeader = false).of[content]
+        XmlParser.fromStream(stream).parseXml(keepHeader = false).of[content]
 
   given aggregable2: (schema: XmlSchema, scope: Scope, namespacing: Namespacing)
   =>  ( tactic: Tactic[Parse.Error], buffering: Buffering )
@@ -2397,9 +2397,9 @@ object Xml extends Tag.Container
       def aggregate(input: Chain[Data]): Xml =
         XmlParser.fromDataChain(input).parseXml(keepHeader = false)
 
-      override def accept(stream: (Stream[Data] over Credit)^): Xml =
+      override def accept(consume stream: (Stream[Data] over Credit)^): Xml =
         // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-        XmlParser.fromStream(adopted(stream)).parseXml(keepHeader = false)
+        XmlParser.fromStream(stream).parseXml(keepHeader = false)
 
   given aggregableText: [content <: Label: Reifiable to List[String]]
   =>  ( schema: XmlSchema, scope: Scope, namespacing: Namespacing )
@@ -2413,9 +2413,9 @@ object Xml extends Tag.Container
       def aggregate(input: Chain[BaseText]): Xml of content =
         XmlParser.fromChain(input).parseXml(keepHeader = false).of[content]
 
-      override def accept(stream: (Stream[BaseText] over Credit)^): Xml of content =
+      override def accept(consume stream: (Stream[BaseText] over Credit)^): Xml of content =
         // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-        XmlParser.fromTextStream(adopted(stream)).parseXml(keepHeader = false).of[content]
+        XmlParser.fromTextStream(stream).parseXml(keepHeader = false).of[content]
 
   given aggregableText2: (schema: XmlSchema, scope: Scope, namespacing: Namespacing)
   =>  ( tactic: Tactic[Parse.Error], buffering: Buffering )
@@ -2428,9 +2428,9 @@ object Xml extends Tag.Container
       def aggregate(input: Chain[BaseText]): Xml =
         XmlParser.fromChain(input).parseXml(keepHeader = false)
 
-      override def accept(stream: (Stream[BaseText] over Credit)^): Xml =
+      override def accept(consume stream: (Stream[BaseText] over Credit)^): Xml =
         // Parsed as it arrives, not gathered first as the trait's default `accept` would.
-        XmlParser.fromTextStream(adopted(stream)).parseXml(keepHeader = false)
+        XmlParser.fromTextStream(stream).parseXml(keepHeader = false)
 
   // HTTP content-type integration. `Abstractable across HttpStreams` makes an
   // `Xml` value usable as an HTTP request/response body (telekinesis derives
@@ -2508,7 +2508,7 @@ object Xml extends Tag.Container
 
   // The legacy interoperation shape: a stdlib `Iterator` of chunks.
   private[xylophone] def parseDirect[value]
-    ( input: Iterator[BaseText]^, parsable: (value is Xml.Parsable)^ )
+    ( consume input: Iterator[BaseText]^, parsable: (value is Xml.Parsable)^ )
     ( using schema:      XmlSchema,
             scope:       Scope,
             namespacing: Namespacing,
@@ -3360,9 +3360,10 @@ object Xml extends Tag.Container
       new XmlParser(Cursor[Data](utf8(input)), tracking = false, charOffsets = true)
 
     // The legacy interoperation shape: a stdlib `Iterator` of chunks.
-    def fromIterator(input: Iterator[BaseText]^)(using XmlSchema, Scope, Namespacing): XmlParser^ =
-      // [chain-bridge] the chain retains the iterator, as the cursor's own loader would
-      fromChain(scala.caps.unsafe.unsafeAssumePure(input.chain))
+    def fromIterator(consume input: Iterator[BaseText]^)(using XmlSchema, Scope, Namespacing)
+    :   XmlParser^ =
+
+      fromChain(input.chain)
 
     // Tracking-mode constructors build the cursor with a `\n`-aware
     // `Lineation` so `cursor.line` / `cursor.column` reflect real source
@@ -3396,11 +3397,11 @@ object Xml extends Tag.Container
       new XmlParser(Cursor[Data](utf8(input)), tracking = true, charOffsets = true)
 
     // The legacy interoperation shape: a stdlib `Iterator` of chunks.
-    def fromIteratorTracked(input: Iterator[BaseText]^)(using XmlSchema, Scope, Namespacing)
+    def fromIteratorTracked(consume input: Iterator[BaseText]^)
+      ( using XmlSchema, Scope, Namespacing )
     :   XmlParser^ =
 
-      // [chain-bridge] the chain retains the iterator, as the cursor's own loader would
-      fromChainTracked(scala.caps.unsafe.unsafeAssumePure(input.chain))
+      fromChainTracked(input.chain)
 
   private[xylophone] final class XmlParser
     ( cursor1:                           Cursor[Data, ?]^,

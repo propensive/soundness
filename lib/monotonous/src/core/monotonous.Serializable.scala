@@ -124,7 +124,8 @@ object Serializable:
         // the whole of this kernel's gap to `java.util.Base64`'s scalar path.
         val table = Array.unsafeJvm(lookup)
         val in = Array.unsafeJvm(src)
-        val out = new scala.Array[Byte](length)
+        val result = Array.allocate[Byte](length)
+        val out = result.raw
         // `n - 2` rather than the equivalent `full*3`: both bound the loop to whole
         // triples, but this form lets the JIT prove `i + 2` is in range from the loop
         // condition alone, folding away two of the three load bounds-checks. The three
@@ -161,7 +162,7 @@ object Serializable:
           out(o) = padByte
           o += 1
 
-        Universal.cast[Array[Byte]^{}](out)
+        Array.freeze(result)
 
       // Base32: five input bytes become eight characters; trailing groups of
       // 1/2/3/4 bytes emit 2/4/5/7 characters, padded to a multiple of eight.

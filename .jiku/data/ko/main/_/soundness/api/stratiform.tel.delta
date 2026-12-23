@@ -56,6 +56,69 @@ jiku 2 language
 +       케이스들은 그 계층 아래에서 제외됩니다. 이것이 `Tel.Acceptance`와 `fulfil`이
 +       컴포넌트로 제시하고 제공하는 것입니다.
 
+@ 0 64 0 0258fafca04271ad186b9096b03b1938
++         파생된 파서의 필드는 `Tel.Field`를 통해 해석됩니다. 필드 자신의 `Parsable`이 있으면
++         그것을, 그다음 텍스트 코덱, 구조적 파생, 또는 임의의 `Tel.Decodable`을 잇는 다리를
++         씁니다. `Reflection`과 손으로 작성한 `Tel.Decodable`을 모두 가진 case 클래스는 이
++         경로에서 구조적으로 파생되므로 그 디코더와 어긋나게 됩니다. 해결책은 한 줄,
++         `given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`입니다. 세 디코딩
++         경로(트리, 파생된 직접 파서, 스테이징된 파서)는 키워드, 위치 아톰, 기본값, 오류 포커스에
++         대해 일치합니다. 컴패니언의 나머지 멤버들(`wireKeywords`, `positionalTable`,
++         `focusing`, `atomInt`, …)은 스테이징된 파서가 생성한 코드가 호출하는 지원 지점입니다.
++         그 코드가 사용자 모듈 안으로 전개되기 때문에 공개되어 있을 뿐이며, 직접 사용하기 위한
++         것이 아닙니다.
++     entry .apply   형태와 리더 위의 함수로 만든 파서
++         `Tel.Parsable(Morphology.Str)(reader => …)`. 함수는 항목의 키워드 바로 뒤에 위치한
++         `Tel.Reader`를 받으며, 그 항목을 소비해야 합니다.
++     entry .derived   한 줄짜리 선택: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         곱 또는 합에 대해 Wisteria로 파생한 직접 파서로(합은 항목을 읽기 전에는 그 변형
++         키워드를 알 수 없으므로 언제나 트리 다리를 거칩니다), 읽기 트리거가 찾을 수 있도록
++         명목적 `Parsable`로 감싸져 있습니다. given이 아니라 메서드이므로, 타입은 그렇게 하겠다고
++         밝힌 뒤에야 직접 파싱됩니다.
++     entry .staged   필드별 박싱이 없는, case 클래스를 위한 매크로 생성 단형 파서
++         `given MyType is Tel.Parsable = Tel.Parsable.staged`는 필드 값이 타입이 있는 지역 변수에
++         머물고, 키워드가 패킹된 `Long` 비교로 분기하며, 레코드가 직접 생성자 호출로 만들어지는
++         파서를 생성합니다. 의미는 `.derived`와 정확히 같으며, 그 `shape()`는 `Morphology.Any`입니다.
++         매개변수 목록이 하나뿐인 최상위 또는 객체 안에 중첩된 case 클래스가 필요하며, 합과
++         메서드 지역 클래스는 `.derived`를 씁니다. 생성기는 `stratiform.staged`에 있습니다.
++     entry .fromDecodable   각 항목을 `Tel`로 구체화해 `Tel.Decodable`을 직접 파싱에 잇는 다리
++         보편적인 다리입니다. 항목 하나(최상위에서는 문서 전체)를 `Tel`로 만들어 디코딩합니다.
++         반복 가능한 디코더의 모으기를 유지해 모든 출현을 하나의 합성 문서로 함께 디코딩하며,
++         사용자 정의 디코더가 파생된 직접 파서를 이겨야 할 때의 탈출구입니다.
++     entry .fromField   임의의 `Tel.Parsing` 인스턴스에 위임하는 명목적 `Parsable`
++     entry .iterable   `Factory`가 있는 모든 `Iterable`을 위한 공유 컬렉션 파서
++         반복 가능합니다. 파생된 곱 파서는 같은 키워드의 모든 출현을 모으며, 부모의 줄에 있는
++         위치 아톰도 요소가 됩니다(§19.2). 컬렉션으로 디코딩되는 단일 항목은 요소 하나이고,
++         문서 전체는 모든 최상위 항목입니다.
++     entry .optionality   공유 `Optional` 파서: 키워드가 없거나 항목이 비어 있으면 `Unset`
++         `optionalityOptions`를 따릅니다. 엄격한 부재는 `Tel.Error(Absent)`를 발생시킵니다.
++         직접 경로에서는 부재만 감시합니다. 결함은 항목이 일부 소비된 스트림 도중에 드러나므로,
++         내부 파서가 하는 대로 발생합니다.
++     entry .assemble   채워진 값 버퍼로부터 `ProductReflection`을 통해 곱을 생성함
++     entry .wireKeywords   곱의 필드들의 전송 키워드: `@name`이 이름을 바꾸며, 그 밖에는 카멜에서 케밥으로
++     entry .missing   키워드가 끝내 도착하지 않은 필수 기본 타입에 대해 `Absent`를 발생시키고, 센티널로 계속함
++     entry .scalarFault   쓸 수 있는 아톰이 없는, 존재하는 항목에 대해 `Absent` 또는 `NotScalar`를 발생시킴
++     entry .focusing   필드 하나의 읽기를 `Tel.Focus`로 감싸며, 비활성 기본 `Foci` 아래에서는 컴파일 시 제거됨
++     entry .focusingUnlocated   `focusing`과 같되, 소스에 자신의 항목이 없는 필드를 위한 것
++     entry .keywordIndex   곱의 전송 키워드에 대한 선형 키워드 분기
++     entry .repeats   필드 파서가 출현들을 모으는지(반복 가능한 컬렉션 파서인지) 여부
++     entry .parseElement   리더에서 읽은, 반복 가능한 필드의 요소 하나
++     entry .parseAtomElement   위치 아톰에서 읽은, 반복 가능한 필드의 요소 하나
++     entry .gathered   반복 가능한 필드에서 모은 요소들로 만든 컬렉션
++     entry .positionalTable   스테이징된 파서의 아톰 단계가 쓰는 필드별 프로필, 한 번만 만들어짐
++     entry .positionalAssign   항목 줄 하나에 대해 프로필 테이블 위에서 §20.2 아톰 단계를 실행함
++     entry .positionalCount   위치 슬롯 하나가 받은 아톰의 수
++     entry .positionalText   위치 슬롯에 있는 아톰 하나의 텍스트
++     entry .duplicateFill   `NonRepeatableTooMany`(308)를 발생시킴: 아톰으로 채워지고 자식으로 다시 채워진 필드
++     entry .atomInt   위치 아톰에서 읽은 `Int`, 또는 문제가 된 텍스트를 담은 `NotScalar`
++     entry .atomLong   위치 아톰에서 읽은 `Long`, 또는 `NotScalar`
++     entry .atomBoolean   위치 아톰에서 읽은 `true` 또는 `false`, 또는 `NotScalar`
++     entry .product   파생된 곱 파서의 엔진: 키워드 루프, 위치 사전 처리, 기본값, 포커스
++         필드들의 전송 키워드, 파서, 기본값에 대한 썽크와, 채워진 버퍼 위의 생성자를 받습니다.
++         없는 키는 항목 영역이 소비된 뒤에야 알 수 있으므로, 빠진 필수 필드는 모두
++         `validate[Tel.Focus]` 경계 아래에 누적됩니다.
++   entry .Field   곱 파생이 필드마다 해석하는 타입클래스: 필드가 `Tel.Reader`에서 읽히는 방식
+
 @ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
 +         직접 파싱의 실행 측면입니다. `Tel.Field`는 자체적인 해석 사슬을 가진 `Tel.Parsing`이며,
 +         타입의 명목적 `Parsable`이 필드 대체 수단과 결코 경쟁하지 않도록 `Tel.Parsable`은 그
@@ -101,6 +164,54 @@ jiku 2 language
 +     entry #encode   받아들인 텍스트의 바이트, 또는 텍스트가 거부된 이유
 +     entry #decode   인코더의 상 안에 있는 바이트 시퀀스의 텍스트, 또는 실패한 이유
 +   entry .Encoded   타입의 스칼라 텍스트가 이름 붙은 §21.7 인코딩을 지닌다고 given으로 선언함
+
+@ 0 48 0 0ffc37370e57fe440ef75d79a07c15f7
++         이것은 자신이 감싸는 파서처럼 배타적이고 상태를 가진 케이퍼빌리티입니다. 한 번의 `parse`
++         호출이 그 호출 동안 소유하며, 그 뒤에는 이것의 어떤 부분도 보관할 수 없습니다. 이것을
++         생성하는 것은 라이브러리의 읽기 경로뿐입니다. 패킹된 키워드 메서드(`#keywordWord`,
++         `#keywordText`)가 공개된 것은 스테이징된 파서가 사용자 모듈 안에 생성되기
++         때문이지, 인스턴스가 그것들을 손으로 호출해야 하기 때문이 아닙니다.
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`: 항목 영역의 끝을 나타내는 `keywordWord` 센티널
++     entry .KeywordOpaque   `-2`: 8바이트로 패킹할 수 없는 키워드를 나타내는 `keywordWord` 센티널
++     entry #keyword   정확히 `indent`에 있는 다음 항목의 키워드, 영역이 끝나면 `Unset`
++         리더는 키워드 바로 뒤에 위치한 채로 남습니다. 영역은 더 얕은 줄, 문서 구분자, 또는
++         입력의 끝에서 끝납니다.
++     entry #keywordWord   리터럴 상수와 비교하기 위해 `Long`으로 패킹한 다음 키워드
++         키워드의 바이트를 최하위부터 패킹한 것입니다(최대 8개의 출력 가능한 ASCII 바이트).
++         영역이 끝나면 `KeywordEnd`이고, 패킹할 수 없는 키워드에 대해서는 `KeywordOpaque`인데,
++         그 키워드도 소비되며 `#keywordText`로 식별됩니다.
++     entry #keywordText   가장 최근에 나아간 키워드, 텍스트로
++     entry #hasSubstance   현재 항목에 소비하지 않고 인라인 아톰이나 자식이 있는지 여부
++         선택적 래퍼가 맨 키워드를 값이 없는 것으로 매핑할 때 쓰는 검사입니다.
++     entry #atom   항목을 소비하고 그 주 아톰의 텍스트를 내줌, 줄에 아톰이 없으면 `Unset`
++         `Tel#primaryAtom`에 대응하며, 기본 타입 파서들이 이것 위에 만들어져 있습니다.
++     entry #int   항목을 소비하고 그 주 아톰을 `Int`로 파싱함, 또는 `Unset`
++         텍스트를 구체화하지 않고 아레나 바이트에서 바로 파싱합니다. `Unset` 뒤에는
++         `#primaryPresent`가 아톰이 있었는지를 알려 주고 `#primaryText`가 오류를 위해 그 텍스트를
++         제공하므로, 직접 경로의 실패는 트리 경로가 보고할 것을 정확히 보고합니다.
++     entry #long   항목을 소비하고 그 주 아톰을 `Long`으로 파싱함, 또는 `Unset`
++     entry #boolean   항목을 소비하고 그 주 아톰을 `Boolean`으로 파싱함, 또는 `Unset`
++     entry #primaryPresent   마지막 수치 또는 불리언 읽기가 아톰을 찾기라도 했는지 여부
++     entry #primaryText   마지막 수치 또는 불리언 읽기가 파싱하지 못한 아톰의 텍스트
++     entry #finishLine   항목 자신의 줄을 소비하고, 그 자식들은 호출하는 쪽에 남겨 둠
++         소스나 리터럴 연속 부분도 포함합니다. 한 단계 더 깊은 중첩 레코드의 필드 루프 앞에 오는
++         단계입니다.
++     entry #lineAtoms   `#finishLine`과 같되, 그 줄의 아톰들을 모든 표현 형태로 반환함
++         파생된 레코드 파서의 위치 사전 처리(§19.2)를 위한 것입니다.
++     entry #skipEntry   항목을 통째로 건너뜀: 알 수 없는 키워드, 또는 반복된 반복 불가능 필드
++     entry #value   `indent`에 있는 항목 하나를 `Tel`로 구체화함, `Tel.Decodable`만 있는 필드 타입을 위한 것
++     entry #entryOrdinal   스팬을 구별하기 위한, 현재 항목의 서수
++         직접 파싱은 트리를 만들지 않으므로, 포커스는 파서가 아직 항목 위에 있는 동안 리더에서
++         스팬을 가져옵니다. 서수는 기록된 범위가 여전히 관심 있는 항목에 속하는지를 알려 줍니다.
++     entry #keywordSpan   현재 항목 키워드의 스팬
++     entry #valueSpan   주어진 서수를 가진 항목의 인라인 아톰 런, 또는 빈 것
++     entry #fault   현재 항목의 내용에 대해 그 값의 위치로 `Tel.Error`를 발생시킴
++         형식이 올바른 항목을 거부하는 리프 인스턴스를 위한 것입니다. 트리 기본 연산과 똑같이
++         누적형 경계 아래에서는 센티널로 계속하며, 위치는 항목의 값, 값이 없으면 그 키워드입니다.
++     entry #absentFault   키워드가 끝내 도착하지 않은 필드에 대해 `Tel.Error`를 발생시킴
++         가리킬 항목이 없으므로, 트리 경로에서 해석할 수 없는 포인터가 그렇듯 오류는 스팬을
++         지니지 않습니다.
 
 @ 0 32 0 1b62e2bc9e6444b90010d8d3581b28f1
 +   entry #decodable   포괄적인 `Tel.Decodable`: 텍스트 코덱의 스칼라, 또는 파생된 곱이나 합
@@ -181,6 +292,15 @@ jiku 2 language
 +       않습니다.
 
 % 5 1 0 178665d97a5935cf036c874f887234d2
+
+@ 0 8 0 0e8a93688922752014a1e483271a6abd
++     entry #parse   `BintelReader`에서 구조체 본문 하나를 소비하고 값을 반환함
++   entry .frame   본문 바이트를 스키마 시그니처 아래 외부 스키마 문서로 감쌈
++       `Bintel.frame(body, signature)`는 `.magic`, 문서 길이(그 뒤의 모든 바이트를 세는 varint),
++       시그니처의 길이, 시그니처 바이트, 본문을 씁니다. 시그니처는 구문상 유효한 palimpsest여야 합니다. 그
++       바이트 길이가 끝 바이트에서 복원한 케이던스와 일치해야 하며(계층 없는 스키마는 33바이트,
++       계층마다 2바이트 더), 그렇지 않으면 `BadSignatureLength`(B03)가 일어납니다. 여기서 시그니처는
++       어떤 스키마에 대해서도 검증되지 않으며, 본문은 들여다보지 않습니다.
 
 @ 0 22 0 0662bc53528e0b410481b997832c447f
 +   entry .telsSignature   내장 `tels` 메타 스키마의 고정된 BASE-256 시그니처

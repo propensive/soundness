@@ -166,12 +166,9 @@ trait Yaml2:
           fromText(summon[Text is Aggregable by Text].aggregate(stream))
           . as[value]
 
-      override def accept(stream: (Stream[Text] over Credit)^): value in Yaml =
+      override def accept(consume stream: (Stream[Text] over Credit)^): value in Yaml =
         Universal.cast[value in Yaml]:
-          // See `aggregable` above.
-          fromStream
-            ( utf8Stream
-                ( Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)) ) )
+          fromStream(utf8Stream(stream))
 
           . as[value]
 
@@ -460,14 +457,10 @@ trait Yaml1 extends Yaml2:
         Universal.cast[value in Yaml]:
           parseDirect(fromText(summon[Text is Aggregable by Text].aggregate(stream)), parsable)
 
-      override def accept(stream: (Stream[Text] over Credit)^): value in Yaml =
+      override def accept(consume stream: (Stream[Text] over Credit)^): value in Yaml =
         Universal.cast[value in Yaml]:
-          // See `aggregable`.
           parseDirect
-            ( fromStream
-                ( utf8Stream
-                    ( Universal.cast[(Stream[Text] over Credit)^]
-                        ( Universal.cast[AnyRef](stream) ) ) ),
+            ( fromStream(utf8Stream(stream)),
               parsable )
 
   // `in[Text over Yaml]`, printed directly wherever a `Printable` exists: above `Yaml2`'s
@@ -1947,7 +1940,7 @@ object Yaml extends Yaml1, Dynamic:
   private[ypsiloid] def utf8Stream(consume stream: (Stream[Text] over Credit)^)(using Buffering)
   :   (Stream[Data] over Credit)^ =
 
-    Universal.cast[(Stream[Data] over Credit)^](stream.via(hieroglyph.codepages.utf8Codepage))
+    stream.via(hieroglyph.codepages.utf8Codepage)
 
   given aggregable: (tactic: Tactic[Parse.Error], tracking: PositionTracking)
   =>  ( (Yaml is Aggregable by Text)^{tactic} ) =
@@ -1958,13 +1951,8 @@ object Yaml extends Yaml1, Dynamic:
       def aggregate(stream: Chain[Text]): Yaml =
         fromText(summon[Text is Aggregable by Text].aggregate(stream))
 
-      override def accept(stream: (Stream[Text] over Credit)^): Yaml =
-        // The non-consume `accept` crosses to the consuming transcode duct
-        // and cursor as a neutral reference; each accept delivers a
-        // single-use stream.
-        fromStream
-          ( utf8Stream
-              ( Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)) ) )
+      override def accept(consume stream: (Stream[Text] over Credit)^): Yaml =
+        fromStream(utf8Stream(stream))
 
   // Byte sources (files, HTTP bodies) skip transcoding entirely: the parser
   // reads the bytes as delivered, and `skipBom()` already absorbs a UTF-8 BOM.
@@ -1976,9 +1964,8 @@ object Yaml extends Yaml1, Dynamic:
 
       def aggregate(stream: Chain[Data]): Yaml = fromStream(Stream(stream))
 
-      override def accept(stream: (Stream[Data] over Credit)^): Yaml =
-        // See `aggregable` above.
-        fromStream(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)))
+      override def accept(consume stream: (Stream[Data] over Credit)^): Yaml =
+        fromStream(stream)
 
   // Multi-document reads (`---`-separated YAML) through the uniform `.read`
   // API: `text.read[List[Yaml]]` yields one `Yaml` per document. Backed by
@@ -1992,10 +1979,9 @@ object Yaml extends Yaml1, Dynamic:
       def aggregate(stream: Chain[Text]): List[Yaml] =
         parseAll(summon[Text is Aggregable by Text].aggregate(stream))
 
-      override def accept(stream: (Stream[Text] over Credit)^): List[Yaml] =
-        // See `aggregable` above.
+      override def accept(consume stream: (Stream[Text] over Credit)^): List[Yaml] =
         fromStreamAll:
-          utf8Stream(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
+          utf8Stream(stream)
 
   // HTTP content-type integration. `Abstractable across HttpStreams` makes a
   // `Yaml` value usable as an HTTP request/response body (telekinesis derives
@@ -2288,12 +2274,10 @@ object Yaml extends Yaml1, Dynamic:
     private update def makeStreamCursor(consume input: (Stream[Data] over Credit)^)(using Buffering)
     :   Cursor[Data, {}]^ =
 
-      // The stream's single ownership passes with this call (the `accept` convention); the
-      // `give` closure is the only remaining reference.
-      // [transfer] consumed stream ownership passes into give closure
-      scala.caps.unsafe.unsafeAssumeSeparate:
-        if tracking then zephyrine.lineation.linefeedByte.give(Cursor[Data](input))
-        else Lineation.untrackedData.give(Cursor[Data](input))
+      // The stream is consumed by whichever cursor is built. The lineation is passed by name
+      // because a `give` block would close over the consumed stream.
+      if tracking then Cursor[Data](input)(using lineation0 = zephyrine.lineation.linefeedByte)
+      else Cursor[Data](input)(using lineation0 = Lineation.untrackedData)
 
     private update def resetParserState(): Unit =
       syncFrom()
@@ -6204,13 +6188,6 @@ object Yaml extends Yaml1, Dynamic:
     def shape(node: Yaml.Ast, expected: Yaml.Primitive): Unit = fault(node, expected, ())
 
   object Field extends Field1:
-    // Rim call points for derived code: the derivation's lambda holds the reader as a neutral
-    // `AnyRef` carrier (a function type may not take a `^` parameter); these reassert it.
-    def parseField[value](field: value is Yaml.Field, carrier: AnyRef, node: Yaml.Ast): value =
-      field.parse(Universal.cast[Yaml.Reader^](carrier), node)
-
-    def readerOf(carrier: AnyRef): Yaml.Reader^ = Universal.cast[Yaml.Reader^](carrier)
-
     // The value under `key` in a mapping, or null for none (and for a mapping of the wrong
     // shape). Only string keys match, as the tree decoder's lookup.
     def lookup(mapping: Yaml.Ast | Null, key: String): Yaml.Ast | Null =
@@ -6431,14 +6408,12 @@ object Yaml extends Yaml1, Dynamic:
       if failed then Universal.cast[derivation](null)
       else reflection.fromProduct(ArrayProduct(Array.tabulate(slots.length)(slots.stdlib(_).vouch)))
 
-    // The derived parse lambda takes the reader as a neutral `AnyRef` carrier (a function type
-    // may not take a `^` parameter); the capability is reasserted at the rim inside. Nothing
-    // of the reader is retained.
-    class FieldProductParser[derivation](lambda: (AnyRef, Yaml.Ast) => derivation) extends Field:
+    // The derived parse lambda takes the reader it reads through; nothing of the reader is
+    // retained.
+    class FieldProductParser[derivation](lambda: (Yaml.Reader^, Yaml.Ast) => derivation)
+    extends Field:
       type Self = derivation
-
-      def parse(reader: Yaml.Reader^, node: Yaml.Ast): derivation =
-        lambda(Universal.cast[AnyRef](reader), node)
+      def parse(reader: Yaml.Reader^, node: Yaml.Ast): derivation = lambda(reader, node)
 
     inline def conjunction[derivation <: Product: ProductReflection]
     :   (derivation is Yaml.Field)^ =
@@ -6449,21 +6424,19 @@ object Yaml extends Yaml1, Dynamic:
 
       // The reader's tactic and foci are handed on as arguments, not bound as givens: a given
       // taken from the exclusive reader would be captured by every closure below it.
-      FieldProductParser[derivation]: (carrier, node) =>
-        val reader = Yaml.Field.readerOf(carrier)
-
-        parseMapping[derivation](renames, carrier, node)
+      FieldProductParser[derivation]: (reader, node) =>
+        parseMapping[derivation](renames, reader, node)
           ( using summon[ProductReflection[derivation]], reader.foci, reader.tactic )
 
     // As the tree decoder's `decodeMapping`: wrong-shape input (including the absent sentinel
     // for a missing nested record) takes a `Default[derivation]` as one error, or lets every
     // field report itself missing.
     private inline def parseMapping[derivation <: Product: ProductReflection]
-      ( renames: Map[Text, Text], carrier: AnyRef, node: Yaml.Ast )
+      ( renames: Map[Text, Text], reader: Yaml.Reader^, node: Yaml.Ast )
       ( using foci: Foci[Yaml.Focus], tactic: Tactic[Yaml.Error] )
     :   derivation =
 
-      if node.isObject then parseFields[derivation](renames, carrier, node)
+      if node.isObject then parseFields[derivation](renames, reader, node)
       else
         summonFrom:
           case derivationDefault: Default[`derivation`] =>
@@ -6474,7 +6447,7 @@ object Yaml extends Yaml1, Dynamic:
             raise(Yaml.Error(reason)) yet derivationDefault()
 
           case _ =>
-            parseFields[derivation](renames, carrier, null)
+            parseFields[derivation](renames, reader, null)
 
     // One field traversal serving both modes, branching on `foci.active` per field, as the
     // tree decoder's `buildWith`: in accruing mode a slot is marked failed if its parse
@@ -6482,7 +6455,7 @@ object Yaml extends Yaml1, Dynamic:
     // slots pass straight to `gate`: a local over the fresh array would mint its own
     // capability.
     private inline def parseFields[derivation <: Product: ProductReflection]
-      ( renames: Map[Text, Text], carrier: AnyRef, mapping: Yaml.Ast | Null )
+      ( renames: Map[Text, Text], reader: Yaml.Reader^, mapping: Yaml.Ast | Null )
       ( using foci: Foci[Yaml.Focus], tactic: Tactic[Yaml.Error] )
     :   derivation =
 
@@ -6496,8 +6469,8 @@ object Yaml extends Yaml1, Dynamic:
               val found = Yaml.Field.lookup(mapping, key.s)
 
               def parseNow(): field =
-                if found != null then Yaml.Field.parseField(contextual, carrier, found)
-                else default.or(Yaml.Field.parseField(contextual, carrier, Yaml.Ast(Unset)))
+                if found != null then contextual.parse(reader, found)
+                else default.or(contextual.parse(reader, Yaml.Ast(Unset)))
 
               if !active then Venture(parseNow())
               else
@@ -6643,12 +6616,6 @@ object Yaml extends Yaml1, Dynamic:
         if builder.length >= limit then flush()
 
   object Writable extends Writable1:
-    // Rim call points for derived code, as `Field`'s.
-    def writeField[value](writable: value is Yaml.Writable, value: value, carrier: AnyRef): Unit =
-      writable.write(value, Universal.cast[Yaml.Out^](carrier))
-
-    def keyOf(carrier: AnyRef, key: String): Unit = Universal.cast[Yaml.Out^](carrier).key(key)
-
     given int: Int is Yaml.Writable = (value, out) => out.long(value.toLong)
     given long: Long is Yaml.Writable = (value, out) => out.long(value)
     given double: Double is Yaml.Writable = (value, out) => out.double(value)
@@ -6822,10 +6789,10 @@ object Yaml extends Yaml1, Dynamic:
       Yaml.WritableDerivation.derived[value]
 
   object WritableDerivation extends ProductDerivable[Yaml.Writable]:
-    // The derived write lambda takes the writer as a neutral `AnyRef` carrier, as
-    // `FieldDerivation`'s parser takes the reader.
+    // The derived write lambda takes the writer it writes to, as `FieldDerivation`'s parser
+    // takes the reader.
     class WritableProductPrinter[derivation]
-      ( absent0: derivation => Boolean, lambda: (derivation, AnyRef) => Unit )
+      ( absent0: derivation => Boolean, lambda: (derivation, Yaml.Out^) => Unit )
     extends Writable:
       type Self = derivation
       override def absent(value: derivation): Boolean = absent0(value)
@@ -6834,7 +6801,7 @@ object Yaml extends Yaml1, Dynamic:
         if absent0(value) then out.empty(mapping = true)
         else
           val outer = out.open()
-          lambda(value, Universal.cast[AnyRef](out))
+          lambda(value, out)
           out.close(outer)
 
     inline def conjunction[derivation <: Product: ProductReflection]
@@ -6845,12 +6812,12 @@ object Yaml extends Yaml1, Dynamic:
       // A product with every field absent writes as the empty mapping its tree would be.
       WritableProductPrinter[derivation](
         value => fields(value) { [field] => field => contextual.absent(field) }.all(identity(_)),
-        (value, carrier) =>
+        (value, out) =>
           fields(value): [field] =>
             field =>
               if !contextual.absent(field) then
-                Yaml.Writable.keyOf(carrier, renames(label).or(label).s)
-                Yaml.Writable.writeField(contextual, field, carrier))
+                out.key(renames(label).or(label).s)
+                contextual.write(field, out))
 
   // `import codecs.derived`: the tree codecs, even for a type with a direct instance in
   // scope. Each outranks its direct counterpart in `Yaml1`, and applies only where that would.

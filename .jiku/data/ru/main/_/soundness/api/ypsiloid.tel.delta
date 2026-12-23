@@ -133,6 +133,33 @@ jiku 2 language
 +       entry .communicable   выводит причину как её сообщение
 +   entry .Primitive   семь видов узлов, которыми ошибка называет найденное и ожидаемое
 
+@ 0 7 0 1876da4b7cad0f440fce908058e00f70
++     entry #Transport   формат, из которого читается поле: `Yaml`
++     entry #Reader   читатель, через который читается поле: `Yaml.Reader`
++     entry #parse   читает значение из узла или из отсутствующего узла, если вызван только с читателем
++     entry .lookup   значение под строковым ключом в узле-отображении или `null`
++         `null` также для узла, не являющегося отображением. Сопоставляются только строковые
++         ключи, как при поиске в декодере дерева.
++     entry .int   `Int is Yaml.Field`: целый или десятичный узел
+
+@ 0 2 0 16be2eae49debbae09a37a91f11906bf
++     entry #absent   опускается ли значение в отображении: поле `Unset` или `None`
++     entry #write   записывает значение в `Yaml.Out` как значение, ожидаемое после маркера, или как документ
+
+@ 0 4 0 147eae379a7f80ae089f93c1aeaf0bcd
++         Не для прямого использования: к ней обращаются `Yaml.Field.product` и
++         `Yaml.Parsable.derived`.
++     entry .conjunction   парсер полей произведения: каждое поле читается из узлов отображения
++     entry .FieldProductParser   `Field`, которым становится выведенный парсер, над лямбдой с исключительным читателем
++   entry .WritableDerivation   деривация `Yaml.Writable` произведения, стоящая за прямым выводом
+
+@ 0 4 0 0e93b01f19081d2d169f03c163779491
++         Не для прямого использования: к ней обращаются `Yaml.Writable.product` и
++         `Yaml.Printable.derived`.
++     entry .conjunction   писатель полей произведения: каждое присутствующее поле записывается после своего маркера `key:`
++     entry .WritableProductPrinter   `Writable`, которым становится выведенный принтер, над лямбдой с исключительным писателем
++   entry .Field1   слой приоритета, содержащий `Yaml.Field.product`
+
 @ 0 5 0 175e1d5b1abad87b0f8208d9a94d0695
 +       `Yaml#selectDynamic`, `#applyDynamic`, `#update`, `#updateDynamic` и given `Yaml.lens`
 +       доступны только при наличии `Yaml is Dynamical`, так что опечатка в имени члена является

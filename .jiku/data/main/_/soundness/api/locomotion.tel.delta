@@ -13,8 +13,12 @@ jiku 2 release
 +   entry .packedSequenceEncodable   the packed encoder for the prelude `Sequence` of `Packable` elements
 +   entry .packedSequenceDecodable   the packed decoder for the prelude `Sequence`
 
+@ 0 13 0 158f83b38f04961b1cc22d1e12defe4e
+
 @ 0 1 0 13ae3d14186204850f3efb71dd093388
 +         the derived path. The parser is expanded at each use site, which costs compiletime;
+
+@ 0 13 0 0e62c26b2e7040881bf6760113dc8187
 
 @ 0 1 0 13bd81dbda6824cc0c6000b211cdc8da
 +       `Sequence` each have an alias pair, which encodes the collection through its stdlib view.
@@ -25,3 +29,21 @@ jiku 2 release
 
 @ 0 1 0 168b4e39869db247126d81020f92935b
 + entry .Inlinable   the compiletime code generator behind direct parsers and printers, per field type
+
+@ 0 1 0 19bfa33576430bd601631152aeb16300
++       `Term of (? <: ProtobufSizes)`.
+
+@ 0 2 0 1dbdbdb48c784b5303be4d63642d8550
++       The printer and table travel as terms of their own types, a `ProtobufPrinter` and a
++       `ProtobufSizes`.
+
+@ 0 4 0 1e2415a18bb106e71d0a14f65c9ca3e8
+
+@ 0 1 0 1ed49c7fe2ec015d1cce4eb21c35a4bb
++       forwarders: they take the parser itself through the reader's `parser` and read through
+
+@ 0 4 0 0e7359c1fe7637f2143becee0270f52f
+
+@ 0 3 0 139342eb327595321e81bd354930f622
+
+@ 0 2 0 0cd961098a08851613fc383234b0449b

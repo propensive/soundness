@@ -106,14 +106,14 @@ object Http2:
     private inline val Fed = 32          // in the queue of streams with body to take
 
     private val statuses: Array[Text]^{} =
-      val texts = new scala.Array[Text](600)
+      val texts: Array[Text]^ = Array.allocate[Text](600)
       var code = 0
 
       while code < 600 do
         texts(code) = java.lang.Integer.toString(code).nn.tt
         code += 1
 
-      Array.unsafeFrozen(texts)
+      Array.freeze(texts)
 
     // Part of a response which its stream's window had no room for: body, or a header block of
     // trailers, which goes after the body which was parked before it.
@@ -917,7 +917,7 @@ object Http2:
       val bytes = bodies(slot)
       bodies(slot) = null
 
-      if bytes == null then Array.unsafeFrozen(new scala.Array[Byte](0))
+      if bytes == null then Array.empty[Byte]
       else Array.unsafeFrozen(bytes)
 
     // The id of a streaming request which has body to `take`, or has `ended`, or has been reset,
@@ -935,7 +935,7 @@ object Http2:
       val length = bodyLengths(slot)
       bodyLengths(slot) = 0
 
-      if bytes == null || length == 0 then Array.unsafeFrozen(new scala.Array[Byte](0)) else
+      if bytes == null || length == 0 then Array.empty[Byte] else
         Array.unsafeFrozen(java.util.Arrays.copyOf(bytes, length).nn)
 
     // The handler of the streaming request `stream` has consumed `count` bytes of its body: the
@@ -1641,13 +1641,13 @@ object Http2:
       val ready: Promise[AnyRef] = Promise()
 
       // The socket's failure to open, when that is why the connection never became ready: it
-      // crosses the daemon as an `AnyRef` too, for the caller to raise through its own tactic.
-      val failure: Promise[AnyRef] = Promise()
+      // crosses the daemon as a value, for the caller to raise through its own tactic.
+      val failure: Promise[Socket.Error] = Promise()
 
       daemon:
         try
           recover:
-            case error: Socket.Error => failure.offer(Universal.cast[AnyRef](error))
+            case error: Socket.Error => failure.offer(error)
 
           . protect:
             endpoint.duplex: duplex =>
@@ -1659,7 +1659,7 @@ object Http2:
         finally if !ready.ready then ready.cancel()
 
       def unready(): Nothing =
-        if failure.ready then abort(Universal.cast[Socket.Error](failure.await()))
+        if failure.ready then abort(failure.await())
         else abort(Async.Error(Async.Error.Reason.Cancelled))
 
       // The connection is a capability of its own, which cannot be the one result of a `lay`.
@@ -2028,7 +2028,7 @@ object Http2:
     // streams lazily from the stream's spool. `scheme`/`authority` supply the
     // pseudo-headers the request type doesn't carry. Trailers (e.g. gRPC status) are
     // available afterwards via `stream.trailers`.
-    def fetch(request: Http.Request, scheme: Text, authority: Text)
+    def fetch(request: Http.Request^, scheme: Text, authority: Text)
       ( using Tactic[Http2.Error], Tactic[Async.Error], Tactic[Truncation.Error] )
     :   (Http2.Stream, Http.Response) =
 

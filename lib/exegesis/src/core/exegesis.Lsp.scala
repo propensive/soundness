@@ -1601,11 +1601,8 @@ object Lsp:
 
       import Json.jsonEncodableInText
 
-      // Sealed: the connection captures this session's monitor and diagnostics, and an honest
-      // `Lsp.Connection^` would hide them from the writer and reader that serve it. It is a local
-      // of this method, lent to `lambda` and dead once `lambda` returns.
-      // [construction-fresh] fresh connection sealed so writer/reader share it
-      val connection: Lsp.Connection = caps.unsafe.unsafeAssumePure(Lsp.Connection())
+      // A local of this method, lent to `lambda` and dead once `lambda` returns.
+      val connection: Lsp.Connection = Lsp.Connection()
       val inbound: Lsp.Client = LspInbound(listener)
 
       // As in `Lsp.listen`, the dispatch closure is a local of this method and its target is
@@ -2235,296 +2232,154 @@ object Lsp:
 
   // The target of the registration combinators, lent to the block given to `Lsp.listen` for its
   // duration, then consumed by the session it configures: registration after the server begins
-  // serving is impossible by construction. An exclusive capability, so it cannot escape the block;
-  // its slots are public untracked vars — the combinators are inline, assigning from their
-  // expansion sites. The slots are an erased rim (`AnyRef | Null`): a union mentioning a
+  // serving is impossible by construction. A mutable class, so the lent reference is exclusive
+  // and cannot escape the block; its slots are public vars, which the combinators assign through
+  // that reference. The slots are an erased rim (`AnyRef | Null`): a union mentioning a
   // context-function type freshens its capture sets at every adaptation, so the typed boundary is
   // the combinator (whose parameter is the pure handler type — a handler closing over the registry
   // is rejected there) and the session's invocation helpers, which restore the type by cast.
-  // A shared capability: registration completes before serving begins, and the slots are then
-  // read by the dispatch loop and whatever tasks it spawns.
-  class Registry private[exegesis] () extends anticipation.Durable:
-
-    // [registry-lifetime] erased AnyRef handler slot in Lsp.Registry
-    @scala.caps.unsafe.untrackedCaptures
+  // Registration completes before serving begins: the session freezes the registry it consumes,
+  // and the dispatch loop and whatever tasks it spawns read the slots of an immutable value.
+  class Registry private[exegesis] () extends caps.Mutable:
     var ready0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var terminating0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var opened0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var changed0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var saved0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var closed0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var saving0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var savingEdits0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var hover0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var complete0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var completeTriggers0: List[Text] = Nil
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var definition0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var references0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var documentSymbols0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var format0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var rename0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var codeActions0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var signatureHelp0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var signatureHelpTriggers0: List[Text] = Nil
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var declaration0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var typeDefinition0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var implementation0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var documentHighlights0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var foldingRanges0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var selectionRanges0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var documentLinks0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var codeLenses0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var documentColors0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var colorPresentations0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var formatRange0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var formatOnType0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var formatOnTypeFirst0: Optional[Text] = Unset
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var formatOnTypeMore0: List[Text] = Nil
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var prepareRename0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var prepareCallHierarchy0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var incomingCalls0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var outgoingCalls0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var prepareTypeHierarchy0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var supertypes0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var subtypes0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var semanticTokens0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var semanticTokensLegend0: Optional[SemanticTokensLegend] = Unset
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var semanticTokensDelta0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var semanticTokensRange0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var inlayHints0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var inlineValues0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var linkedEditingRange0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var monikers0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var diagnostics0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var diagnosticOptions0: Optional[DiagnosticOptions] = Unset
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var workspaceSymbols0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var commands0: List[(Text, AnyRef)] = Nil
 
     // The registered command names, tracked apart from the handlers: the capability derivation
     // and lookup paths must not traverse a list whose element type mentions a context function.
-    // [registry-lifetime] command-name list slot in Lsp.Registry
-    @scala.caps.unsafe.untrackedCaptures
     var commandNames0: List[Text] = Nil
 
-    // [registry-lifetime] erased AnyRef handler slot in Lsp.Registry
-    @scala.caps.unsafe.untrackedCaptures
     var configuration0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var watchedFiles0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var foldersChanged0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var creatingFiles0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var createdFiles0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var renamingFiles0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var renamedFiles0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var deletingFiles0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var deletedFiles0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var resolveCompletion0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var resolveCodeAction0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var resolveCodeLens0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var resolveDocumentLink0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var resolveInlayHint0: AnyRef | Null = null
 
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var resolveWorkspaceSymbol0: AnyRef | Null = null
 
-    // [registry-lifetime] capability-adjust function slot in Lsp.Registry
-    @scala.caps.unsafe.untrackedCaptures
-    var adjust0
-    :   Optional[ServerCapabilities ->{caps.any.only[anticipation.Durable]} ServerCapabilities] =
-
-      Unset
+    var adjust0: Optional[ServerCapabilities -> ServerCapabilities] = Unset
 
     private def flag(registered: AnyRef | Null): Optional[Boolean] =
       if registered == null then Unset else true
@@ -2805,9 +2660,9 @@ object Lsp:
     private def token(id: Json): Optional[Text] = safely(id.as[Text])
 
   // The target of the proxy's registration combinators, lent to the block given to `Lsp.proxy` for
-  // its duration. An exclusive capability, so it cannot escape the block; its slots are public and
-  // untracked, as `Lsp.Registry`'s are, because the combinators are inline and assign from their
-  // expansion sites.
+  // its duration. A mutable class, so the lent reference is exclusive and cannot escape the block;
+  // its slots are public vars, as `Lsp.Registry`'s are, which the combinators assign through that
+  // reference.
   //
   // Two layers of interception live here. The typed rewriters — `hover`, `capabilities`, and the
   // rest — are keyed by method and act on a decoded payload; the raw hooks act on whole messages,
@@ -2817,27 +2672,13 @@ object Lsp:
   // `upstream`: a rewriter or a hook is registered before the session exists, but runs while it
   // does, so a proxy may ask the server something the editor never asked for.
   class Proxy private[exegesis] (private[exegesis] val session: Lsp.Proxy.Upstream)
-  extends caps.ExclusiveCapability:
+  extends caps.Mutable:
     // The rewriters, by method: an erased rim like `Lsp.Registry`'s slots, for the same reason — a
     // function value in an invariant container freshens its capture set at every adaptation.
-    // [registry-lifetime] erased AnyRef rewriter/hook slots in Proxy
-    @scala.caps.unsafe.untrackedCaptures
     val results: scm.HashMap[Text, AnyRef] = scm.HashMap()
-
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     val notices: scm.HashMap[Text, AnyRef] = scm.HashMap()
-
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var outbound0: AnyRef | Null = null
-
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var inbound0: AnyRef | Null = null
-
-    // [registry-lifetime]
-    @scala.caps.unsafe.untrackedCaptures
     var connected0: AnyRef | Null = null
 
   // The Language Server Protocol request/notification surface. It is split into several

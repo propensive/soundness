@@ -790,7 +790,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
         while index >= 0 do
           val child = (ordered(index) & 0xffffffffL).toInt
 
-          if !bit(Array.unsafeFrozen(covered), 0, child) then
+          if (covered(child >>> 6) & (1L << (child & 63))) == 0L then
             chosen(kept) = child
             kept += 1
             var word = 0

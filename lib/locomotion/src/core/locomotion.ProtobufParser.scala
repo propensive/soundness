@@ -46,13 +46,6 @@ import Protobuf.Error.Reason
 
 @unexported
 object ProtobufParser:
-  // Reasserts the capability of a parser that travelled as a neutral carrier (a
-  // `ProtobufReader`'s `rawParser`), for the generated parsers spliced into user modules.
-  // Inline for the reason `ProtobufReader.of` is: only the cast expression itself is
-  // exclusive in a module that is capture-checked but not separation-checked. The carrier
-  // is only obtainable through the reader's package-private accessor.
-  inline def of(carrier: AnyRef): ProtobufParser^ = Universal.cast[ProtobufParser^](carrier)
-
   // The whole input as the parser's window: a message is delimited only by the end of its
   // input, which a stream reveals only by ending.
   private inline val Unbounded = Long.MaxValue
@@ -345,9 +338,7 @@ object ProtobufParser:
 
   def apply(consume input: (Stream[Data] over Credit)^): ProtobufParser^ =
     val parser = new ProtobufParser
-    // consume-to-consume forwarding is not admitted; the hop re-asserts the transfer
-    val moved: AnyRef = Universal.cast[AnyRef](input)
-    parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](moved))
+    parser.resetStream(input)
     parser
 
 // Reads Protocol Buffers wire bytes straight off a `Cursor`, one field at a

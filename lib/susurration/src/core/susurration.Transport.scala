@@ -188,55 +188,38 @@ object Transport:
     recur(first)
 
 // The state of one connection: the sequence numbers, the codecs and the session identifier
-// change as the protocol advances. It is shared by the session and every channel opened on it,
-// so — as vivisection's JDWP connection is — it is a plain class whose state is held behind
-// untracked fields rather than a `caps.Mutable`, and the discipline that replaces the checker's
-// is that one thread drives it.
+// change as the protocol advances, so the transport is a stateful, exclusive capability, and
+// every method which advances the protocol is an `update def`. The session holds it, and each
+// channel the session opens borrows it for as long as the channel is in use.
 // Reached from the umbrella as a member of `Ssh`: see `soundness_susurration_core.scala`.
 @unexported
 class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
   ( using crypto:     Ssh.Provider,
           algorithms: Ssh.Algorithms,
           hostKeys:   Ssh.HostKeys,
-          sha256:     Hash in Sha2[256] ):
+          sha256:     Hash in Sha2[256] )
+extends caps.Stateful, caps.ExclusiveCapability:
 
   import Transport.*
 
-  // Sealed: the duplex's read side, opened once here and read only by the thread driving this
-  // transport, which is the sole owner of the stream it adapts.
-  // [construction-fresh] fresh InputStream over the duplex's single read side, sealed at creation
-  private val input: ji.InputStream = caps.unsafe.unsafeAssumePure(duplex.source.inputStream)
+  // The duplex's read side, opened once here: this transport is the sole owner of the stream it
+  // adapts.
+  private val input: ji.InputStream^ = duplex.source.inputStream
 
-  // [field-purity] packet sequence numbers, advanced by the one driving thread
-  @caps.unsafe.untrackedCaptures
+  // The packet sequence numbers.
   private var outgoing: Int = 0
-
-  // [field-purity] as above
-  @caps.unsafe.untrackedCaptures
   private var incoming: Int = 0
 
-  // [field-purity] the cipher states, replaced at NEWKEYS by the one driving thread
-  @caps.unsafe.untrackedCaptures
+  // The cipher states, replaced at each NEWKEYS.
   private var encoder: Codec = Plain
-
-  // [field-purity] as above
-  @caps.unsafe.untrackedCaptures
   private var decoder: Codec = Plain
 
-  // [field-purity] negotiation results, set once by the one driving thread
-  @caps.unsafe.untrackedCaptures
+  // The results of negotiation, each set once.
   private var sessionId0: Optional[Data] = Unset
-
-  // [field-purity] as above
-  @caps.unsafe.untrackedCaptures
   private var negotiated0: Optional[Negotiated] = Unset
-
-  // [field-purity] as above
-  @caps.unsafe.untrackedCaptures
   private var serverVersion0: Optional[Text] = Unset
 
-  // [field-purity] the services granted so far
-  @caps.unsafe.untrackedCaptures
+  // The services granted so far.
   private var services: List[Text] = Nil
 
   // The exchange hash of the first key exchange, which identifies the session (RFC 4253 §7.2)
@@ -246,7 +229,7 @@ class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
   def serverVersion: Optional[Text] = serverVersion0
 
   // The identification exchange and the first key exchange, leaving the connection encrypted.
-  def connect()(using Tactic[Ssh.Error], Diagnostics): Unit =
+  update def connect()(using Tactic[Ssh.Error], Diagnostics): Unit =
     // [java-boundary] fresh array returned by the JDK, retained by nobody else
     duplex.send(Stream(Array.unsafeFrozen(t"${Ssh.Version}\r\n".s.getBytes("UTF-8").nn)))
     val server = identification()
@@ -255,7 +238,7 @@ class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
 
   // Sends one packet with the given payload (RFC 4253 §6), padded to the cipher's block and
   // encrypted under the current keys.
-  def send(payload: Data)(using Tactic[Ssh.Error], Diagnostics): Unit =
+  update def send(payload: Data)(using Tactic[Ssh.Error], Diagnostics): Unit =
     val block = encoder.blockSize
     // With an AEAD cipher the length is not encrypted, so the alignment excludes it, as OpenSSH
     // computes it; a cleartext packet aligns its whole length.
@@ -275,7 +258,7 @@ class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
 
   // Receives the next packet's payload, handling the transport's own housekeeping messages
   // (`IGNORE`, `DEBUG`, `UNIMPLEMENTED`, `EXT_INFO`) itself and raising on `DISCONNECT`.
-  def receive()(using Tactic[Ssh.Error], Diagnostics): Data =
+  update def receive()(using Tactic[Ssh.Error], Diagnostics): Data =
     val head = readFully(4)
     val body = decoder.unseal(incoming, head, readFully).or(abort(Ssh.Error(Reason.Integrity)))
     incoming += 1
@@ -310,7 +293,7 @@ class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
         payload
 
   // Receives a packet, which must be of the given type.
-  def expect(message: Byte)(using Tactic[Ssh.Error], Diagnostics): Wire.Reader^ =
+  update def expect(message: Byte)(using Tactic[Ssh.Error], Diagnostics): Wire.Reader^ =
     val payload = receive()
     val reader = Wire.Reader(payload)
     given wire: Tactic[Wire.Error] = malformed
@@ -320,7 +303,7 @@ class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
 
   // Requests a service (`ssh-userauth`), which the server must accept. Requesting a service
   // already granted is a no-op.
-  def service(name: Text)(using Tactic[Ssh.Error], Diagnostics): Unit =
+  update def service(name: Text)(using Tactic[Ssh.Error], Diagnostics): Unit =
     if !services.exists(_ == name) then
       val writer = Wire.Writer()
       writer.byte(Ssh.Message.ServiceRequest)
@@ -335,7 +318,7 @@ class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
   // first asked whether it would accept the key at all, and only an acceptable key signs. The
   // signature covers the session identifier and the request, so it cannot be replayed on
   // another connection. Raises `Unauthenticated` when no signer is accepted.
-  def authenticate(user: Text, signers: List[Signer])(using Tactic[Ssh.Error], Diagnostics)
+  update def authenticate(user: Text, signers: List[Signer])(using Tactic[Ssh.Error], Diagnostics)
   :   Unit =
 
     given wire: Tactic[Wire.Error] = malformed
@@ -399,7 +382,7 @@ class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
     attempt(signers, t"")
 
   // Ends the connection politely (RFC 4253 §11.1).
-  def disconnect()(using Tactic[Ssh.Error], Diagnostics): Unit =
+  update def disconnect()(using Tactic[Ssh.Error], Diagnostics): Unit =
     val writer = Wire.Writer()
     writer.byte(Ssh.Message.Disconnect)
     writer.uint32(11) // SSH_DISCONNECT_BY_APPLICATION
@@ -411,18 +394,17 @@ class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
   private def malformed(using Tactic[Ssh.Error], Diagnostics): Tactic[Wire.Error] =
     summon[Tactic[Ssh.Error]].contramap: error => Ssh.Error(Reason.Malformed(error.message.text))
 
-  private def readFully(count: Int)(using Tactic[Ssh.Error], Diagnostics): Data =
-    val output = Array.scratch[Byte](count)
+  private update def readFully(count: Int)(using Tactic[Ssh.Error], Diagnostics): Data =
+    val output: Array[Byte]^ = Array.allocate[Byte](count)
 
-    try ji.DataInputStream(input).readFully(output)
+    try ji.DataInputStream(input).readFully(output.raw)
     catch case _: ji.EOFException => abort(Ssh.Error(Reason.ClosedConnection))
 
-    // [java-boundary] a scratch array filled by the JDK, retained by nobody else
-    Array.unsafeFrozen(output)
+    Array.freeze(output)
 
   // The server's identification line (RFC 4253 §4.2): lines before the `SSH-` line are allowed
   // and ignored, and the line's terminator is excluded.
-  private def identification()(using Tactic[Ssh.Error], Diagnostics): Text =
+  private update def identification()(using Tactic[Ssh.Error], Diagnostics): Text =
     def line(): Text =
       val buffer = ji.ByteArrayOutputStream()
 
@@ -456,7 +438,7 @@ class Transport(duplex: Duplex, host: Host, port: Tcp.Port)
 
   // The key exchange (RFC 4253 §7 and RFC 5656 §4 / RFC 8731): KEXINIT both ways, one ECDH
   // round trip, the exchange hash, the host key's signature over it, and NEWKEYS.
-  private def exchange(server: Text)(using Tactic[Ssh.Error], Diagnostics): Unit =
+  private update def exchange(server: Text)(using Tactic[Ssh.Error], Diagnostics): Unit =
     given wire: Tactic[Wire.Error] = malformed
 
     val clientInit: Data =

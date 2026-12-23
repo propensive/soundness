@@ -62,11 +62,7 @@ object Aggregable:
     type Self = Data
     type Operand = Data
 
-    override def accept(stream: (Stream[Data] over Credit)^): Data =
-      // Ownership moves through a neutral carrier: the trait's `accept` cannot
-      // declare `consume`, so the transfer to (consuming) `gather` is by convention.
-      val streamRef: AnyRef = Universal.cast[AnyRef](stream)
-      gather(Universal.cast[(Stream[Data] over Credit)^](streamRef))
+    override def accept(consume stream: (Stream[Data] over Credit)^): Data = gather(stream)
 
     def aggregate(source0: Chain[Data]): Data =
       val size = source0.fold(0)(_ + _.length)
@@ -93,11 +89,7 @@ object Aggregable:
     type Self = Text
     type Operand = Text
 
-    override def accept(stream: (Stream[Text] over Credit)^): Text =
-      // Ownership moves through a neutral carrier: the trait's `accept` cannot
-      // declare `consume`, so the transfer to (consuming) `gather` is by convention.
-      val streamRef: AnyRef = Universal.cast[AnyRef](stream)
-      gather(Universal.cast[(Stream[Text] over Credit)^](streamRef))
+    override def accept(consume stream: (Stream[Text] over Credit)^): Text = gather(stream)
 
     def aggregate(source0: Chain[Text]): Text =
       var source = source0
@@ -129,7 +121,7 @@ trait Aggregable extends Typeclass, Operable:
   // Consume a pull endpoint. The default materializes one chunk per refill
   // and delegates to the legacy `aggregate`; instances override it to build
   // directly from the stream's windows.
-  def accept(stream: (Stream[Operand] over Credit)^): Self =
+  def accept(consume stream: (Stream[Operand] over Credit)^): Self =
     given stream.addressable.type = stream.addressable
 
     def recur(): Chain[Operand]^{stream} =
@@ -156,5 +148,5 @@ trait Aggregable extends Typeclass, Operable:
 
       def aggregate(source: Chain[Operand]): self2 = lambda(aggregable.aggregate(source))
 
-      override def accept(stream: (Stream[Operand] over Credit)^): self2 =
+      override def accept(consume stream: (Stream[Operand] over Credit)^): self2 =
         lambda(aggregable.accept(stream))

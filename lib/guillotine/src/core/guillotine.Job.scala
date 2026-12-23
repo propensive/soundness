@@ -60,10 +60,7 @@ object Job:
   =>  ( (job is Writable by Text)^{streamCut} ) =
 
     (process, stream) =>
-      process.stdin
-        ( Universal.cast[(Stream[Data] over Credit)^]
-            ( Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
-              . via(hieroglyph.Codepage.system) ) )
+      process.stdin(stream.via(hieroglyph.Codepage.system))
 
 // A `Job` is a *capability*: it is the live handle to a running subprocess (its streams and
 // its lifecycle), tracked fresh from `fork()`. `Exclusive` because a subprocess's stdio has
@@ -110,7 +107,7 @@ extends Subprocess, Process.Ref, anticipation.Durable:
   def status(): Int = tail.waitFor()
 
 
-  def stdin[chunk](stream: (Stream[chunk] over Credit)^)
+  def stdin[chunk](consume stream: (Stream[chunk] over Credit)^)
     ( using writable: (Process.Input is Writable by chunk)^ )
   :   Unit =
 

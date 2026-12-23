@@ -60,6 +60,78 @@ jiku 2 language
 +       warstwy tworzą jej nakładkę, a przypadki wyliczenia z niej wycofane są pod nią
 +       wykluczone; właśnie to `Tel.Acceptance` i `fulfil` oferują i obsługują jako komponenty.
 
+@ 0 64 0 0258fafca04271ad186b9096b03b1938
++         Pole derywowanego parsera rozwiązuje się przez `Tel.Field`: jego własny `Parsable`,
++         jeśli go ma, kodek tekstowy, derywację strukturalną albo most nad dowolnym
++         `Tel.Decodable`. Klasa case mająca zarówno `Reflection`, jak i ręcznie napisany
++         `Tel.Decodable` jest na tej ścieżce derywowana strukturalnie i przez to rozjeżdża się
++         ze swoim dekoderem; lekarstwem jest jeden wiersz, `given MyType is Tel.Parsable =
++         Tel.Parsable.fromDecodable(myDecodable)`. Trzy ścieżki dekodowania – drzewo, derywowany
++         parser bezpośredni i parser etapowany – zgadzają się co do słów kluczowych, atomów
++         pozycyjnych, wartości domyślnych i fokusów błędów. Pozostałe składowe obiektu
++         towarzyszącego (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) to punkty
++         wsparcia wywoływane przez kod wygenerowany przez etapowany parser; są publiczne tylko
++         dlatego, że ten kod rozwija się w modułach użytkownika, i nie są przeznaczone do
++         bezpośredniego użycia.
++     entry .apply   parser z kształtu i funkcji nad czytnikiem
++         `Tel.Parsable(Morphology.Str)(reader => …)`; funkcja otrzymuje `Tel.Reader` ustawiony
++         tuż za słowem kluczowym wpisu i musi skonsumować wpis.
++     entry .derived   jednowierszowe włączenie: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         Derywowany przez Wisterię parser bezpośredni dla produktu lub sumy (suma zawsze
++         przechodzi przez most drzewa, ponieważ słowa kluczowego jej wariantu nie da się poznać
++         przed odczytaniem wpisu), opakowany jako nominalny `Parsable`, aby wyzwalacz odczytu go
++         znalazł. To metoda, a nie given, aby typ był parsowany bezpośrednio dopiero wtedy, gdy
++         sam to zadeklaruje.
++     entry .staged   generowany przez makro monomorficzny parser dla klasy case, bez boxingu poszczególnych pól
++         `given MyType is Tel.Parsable = Tel.Parsable.staged` generuje parser, którego wartości
++         pól żyją w typowanych zmiennych lokalnych, którego słowa kluczowe są rozdzielane przez
++         porównanie spakowanych wartości `Long` i którego rekord jest budowany bezpośrednim
++         wywołaniem konstruktora. Jego semantyka dokładnie odpowiada `.derived`; jego `shape()`
++         to `Morphology.Any`. Wymaga klasy case zdefiniowanej na najwyższym poziomie lub
++         zagnieżdżonej w obiekcie, z jedną listą parametrów; sumy i klasy lokalne w metodach
++         używają `.derived`. Generator znajduje się w `stratiform.staged`.
++     entry .fromDecodable   łączy `Tel.Decodable` z parsowaniem bezpośrednim, materializując każdy wpis jako `Tel`
++         Uniwersalny most: jeden wpis (lub, na najwyższym poziomie, cały dokument) jest
++         budowany jako `Tel` i dekodowany. Zachowuje zbieranie wystąpień przez dekoder
++         powtarzalny, dekodując wszystkie wystąpienia razem jako syntetyczny dokument, i jest
++         furtką, gdy własny dekoder musi wygrać z derywowanym parserem bezpośrednim.
++     entry .fromField   nominalny `Parsable` delegujący do dowolnej instancji `Tel.Parsing`
++     entry .iterable   wspólny parser kolekcji dla dowolnego `Iterable` z `Factory`
++         Powtarzalny: derywowany parser produktu zbiera każde wystąpienie o tym samym słowie
++         kluczowym, a atom pozycyjny w wierszu rodzica również staje się elementem (§19.2).
++         Pojedynczy wpis dekodowany jako kolekcja to jeden element; cały dokument to każdy wpis
++         najwyższego poziomu.
++     entry .optionality   wspólny parser `Optional`: `Unset` dla brakującego słowa kluczowego lub pustego wpisu
++         Respektuje `optionalityOptions`: ścisła obsługa braku zgłasza `Tel.Error(Absent)`. Na
++         ścieżce bezpośredniej pilnuje się tylko braku; usterka wychodzi na jaw w środku
++         strumienia, gdy wpis jest już częściowo skonsumowany, więc zgłasza się ją tak, jak
++         robi to parser wewnętrzny.
++     entry .assemble   konstruuje produkt z wypełnionego bufora wartości przez jego `ProductReflection`
++     entry .wireKeywords   słowa kluczowe pól produktu w postaci przesyłowej: zmiany nazw przez `@name`, w przeciwnym razie zamiana camelCase na kebab-case
++     entry .missing   zgłasza `Absent` dla wymaganego pola prymitywnego, którego słowo kluczowe nie nadeszło, i kontynuuje z wartownikiem
++     entry .scalarFault   zgłasza `Absent` lub `NotScalar` dla obecnego wpisu bez użytecznego atomu
++     entry .focusing   opakowuje odczyt jednego pola w `Tel.Focus`, znikający przy kompilacji pod bezczynnym domyślnym `Foci`
++     entry .focusingUnlocated   jak `focusing`, dla pola bez własnego wpisu w źródle
++     entry .keywordIndex   liniowe rozdzielanie po słowach kluczowych w postaci przesyłowej pól produktu
++     entry .repeats   czy parser pola zbiera wystąpienia (jest powtarzalnym parserem kolekcji)
++     entry .parseElement   jeden element powtarzalnego pola, z czytnika
++     entry .parseAtomElement   jeden element powtarzalnego pola, z atomu pozycyjnego
++     entry .gathered   kolekcja zbudowana z zebranych elementów powtarzalnego pola
++     entry .positionalTable   profile poszczególnych pól używane w fazie atomów etapowanego parsera, budowane raz
++     entry .positionalAssign   wykonuje fazę atomów z §20.2 dla jednego wiersza wpisu nad tabelą profili
++     entry .positionalCount   ile atomów otrzymało pozycyjne miejsce
++     entry .positionalText   tekst jednego atomu w pozycyjnym miejscu
++     entry .duplicateFill   zgłasza `NonRepeatableTooMany` (308): pole wypełnione przez atom i ponownie przez potomka
++     entry .atomInt   `Int` z atomu pozycyjnego albo `NotScalar` z błędnym tekstem
++     entry .atomLong   `Long` z atomu pozycyjnego albo `NotScalar`
++     entry .atomBoolean   `true` lub `false` z atomu pozycyjnego albo `NotScalar`
++     entry .product   silnik derywowanego parsera produktu: pętla słów kluczowych, wstępny przebieg pozycyjny, wartości domyślne, fokusy
++         Przyjmuje thunk ze słowami kluczowymi pól w postaci przesyłowej, ich parserami
++         i wartościami domyślnymi oraz konstruktor nad wypełnionym buforem. Każde brakujące
++         wymagane pole kumuluje się w granicy `validate[Tel.Focus]`, ponieważ brakujące klucze
++         są znane dopiero po skonsumowaniu obszaru wpisu.
++   entry .Field   klasa typów, którą derywacja produktu rozwiązuje dla każdego pola: jak pole odczytuje się z `Tel.Reader`
+
 @ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
 +         Operacyjne oblicze parsowania bezpośredniego. `Tel.Field` to `Tel.Parsing` z własnym
 +         łańcuchem rozwiązywania, z którego `Tel.Parsable` jest wyłączony, aby nominalny
@@ -108,6 +180,60 @@ jiku 2 language
 +     entry #encode   bajty akceptowanego tekstu albo powód jego odrzucenia
 +     entry #decode   tekst ciągu bajtów należącego do obrazu kodera albo powód niepowodzenia
 +   entry .Encoded   deklaruje, jako given, że tekst skalara typu niesie nazwane kodowanie z §21.7
+
+@ 0 48 0 0ffc37370e57fe440ef75d79a07c15f7
++         Jest to zdolność na wyłączność, ze stanem, podobnie jak parser, który opakowuje: należy
++         do jednego wywołania `parse` na czas tego wywołania i nic z niej nie może zostać
++         zachowane później. Tworzy ją wyłącznie ścieżka odczytu biblioteki. Metody spakowanych
++         słów kluczowych (`#keywordWord`, `#keywordText`) są publiczne, ponieważ
++         parsery etapowane są generowane do modułów użytkownika, a nie dlatego, że instancja
++         powinna wywoływać je ręcznie.
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`: wartownik `keywordWord` oznaczający koniec obszaru wpisów
++     entry .KeywordOpaque   `-2`: wartownik `keywordWord` dla słowa kluczowego, którego nie da się spakować w osiem bajtów
++     entry #keyword   słowo kluczowe następnego wpisu dokładnie na wcięciu `indent` lub `Unset`, gdy obszar się kończy
++         Czytnik zostaje ustawiony tuż za słowem kluczowym. Obszar kończy się na wierszu o
++         mniejszym wcięciu, na separatorze dokumentów lub na końcu danych wejściowych.
++     entry #keywordWord   następne słowo kluczowe spakowane w `Long`, do porównania ze stałymi literałami
++         Bajty słowa kluczowego spakowane od najmniej znaczącego (co najwyżej osiem drukowalnych
++         bajtów ASCII); `KeywordEnd`, gdy obszar się kończy, lub `KeywordOpaque` dla słowa
++         kluczowego, którego nie da się spakować, a które mimo to zostaje pobrane i można je
++         zidentyfikować przez `#keywordText`.
++     entry #keywordText   słowo kluczowe, do którego ostatnio przeszedł czytnik, jako tekst
++     entry #hasSubstance   czy bieżący wpis ma atom w wierszu lub dziecko, bez pobierania go
++         Test, którego opakowanie opcjonalne używa, aby odwzorować samo słowo kluczowe na
++         wartość nieobecną.
++     entry #atom   pobiera wpis i podaje tekst jego atomu głównego lub `Unset`, jeśli wiersz go nie ma
++         Odpowiada `Tel#primaryAtom`; na nim zbudowane są parsery prymitywne.
++     entry #int   pobiera wpis i parsuje jego atom główny jako `Int` lub `Unset`
++         Parsowany bezpośrednio z bajtów areny, bez materializowania tekstu. Po `Unset`
++         `#primaryPresent` mówi, czy atom w ogóle był, a `#primaryText` podaje jego tekst dla
++         błędu, więc niepowodzenie ścieżki bezpośredniej zgłasza dokładnie to, co zgłosiłaby
++         ścieżka drzewa.
++     entry #long   pobiera wpis i parsuje jego atom główny jako `Long` lub `Unset`
++     entry #boolean   pobiera wpis i parsuje jego atom główny jako `Boolean` lub `Unset`
++     entry #primaryPresent   czy ostatni odczyt liczbowy lub logiczny w ogóle znalazł atom
++     entry #primaryText   tekst atomu, którego ostatni odczyt liczbowy lub logiczny nie zdołał sparsować
++     entry #finishLine   pobiera własny wiersz wpisu, zostawiając jego dzieci wywołującemu
++         Łącznie z wszelką kontynuacją źródłową lub literałową: krok poprzedzający pętlę pól
++         zagnieżdżonego rekordu o jeden poziom głębiej.
++     entry #lineAtoms   jak `#finishLine`, ale zwraca atomy wiersza we wszystkich postaciach prezentacji
++         Dla wstępnego przebiegu pozycyjnego derywowanego parsera rekordów (§19.2).
++     entry #skipEntry   pomija wpis w całości: nieznane słowo kluczowe lub powtórzone pole niepowtarzalne
++     entry #value   materializuje jeden wpis na wcięciu `indent` jako `Tel`, dla typu pola, który ma tylko `Tel.Decodable`
++     entry #entryOrdinal   liczba porządkowa bieżącego wpisu, do rozróżniania spanów
++         Parsowanie bezpośrednie nie buduje drzewa, więc fokus pobiera swój span z czytnika,
++         dopóki parser jest jeszcze przy wpisie; liczba porządkowa mówi, czy zapisany zakres
++         nadal należy do interesującego wpisu.
++     entry #keywordSpan   span słowa kluczowego bieżącego wpisu
++     entry #valueSpan   ciąg atomów w wierszu wpisu o danej liczbie porządkowej lub pusty
++     entry #fault   zgłasza `Tel.Error` dla zawartości bieżącego wpisu, umiejscowiony przy jego wartości
++         Dla instancji liścia odrzucającej poprawnie zbudowany wpis: kontynuuje z wartownikiem w
++         granicy kumulującej, dokładnie tak jak prymitywy drzewa, umiejscowiony przy wartości
++         wpisu lub przy jego słowie kluczowym, gdy wartości nie ma.
++     entry #absentFault   zgłasza `Tel.Error` dla pola, którego słowo kluczowe nigdy się nie pojawiło
++         Nie ma wpisu, na który można by wskazać, więc błąd nie niesie spanu, tak jak
++         nierozwiązywalny wskaźnik na ścieżce drzewa.
 
 @ 0 25 0 0d9b3e92a2d3d265147a6ad67d34759f
 +   entry #decodable   ogólny `Tel.Decodable`: skalar kodeka tekstowego lub derywowany produkt albo suma
@@ -189,6 +315,16 @@ jiku 2 language
 +       więc `dog` między dwoma `cat` nie zaburza sekwencji `cat`.
 
 % 5 1 0 178665d97a5935cf036c874f887234d2
+
+@ 0 8 0 0e8a93688922752014a1e483271a6abd
++     entry #parse   pobiera jedną treść struktury z `BintelReader` i zwraca wartość
++   entry .frame   opakowuje bajty treści jako dokument ze schematem zewnętrznym pod sygnaturą schematu
++       `Bintel.frame(body, signature)` zapisuje `.magic`, długość dokumentu (varint liczący
++       każdy bajt po nim), długość sygnatury, bajty sygnatury i treść. Sygnatura musi być
++       składniowo poprawnym palimpsestem: jej długość w bajtach musi zgadzać się z kadencją
++       odtworzoną z jej końcowego bajtu (33 bajty dla schematu bez warstw, o dwa więcej na
++       każdą warstwę), w przeciwnym razie zgłaszany jest `BadSignatureLength` (B03). Sygnatura
++       nie jest tu weryfikowana względem żadnego schematu; treść nie jest sprawdzana.
 
 @ 0 22 0 0662bc53528e0b410481b997832c447f
 +   entry .telsSignature   ustalona sygnatura BASE-256 wbudowanego metaschematu `tels`

@@ -93,12 +93,35 @@ jiku 2 language
 +       `Map[Text, Int]` はワイヤ上で `map<string, int32>` とまったく同じものになる。
 +       空のマップは `Absent` である。
 
+@ 0 15 0 012069b871c82c641d5f76192070b99c
++     entry #Transport   トランスポートの型、`Protobuf`
++     entry #Reader   リーダーの型、`ProtobufReader`
++     entry .apply   リーダー上の関数から作る `Parsable`
++         `Protobuf.Parsable[Point](reader => …)`：インスタンスはその関数をキャプチャする。
++         その中では、リーダーの `tag`、`enterField`、`varint`、`text`、`leaveField` がウィンドウをたどる。`ProtobufReader` を参照のこと。
++     entry .fromDecodable   ウィンドウをメッセージとして実体化し、それをデコードする `Parsable`
++         ツリーの世界からの橋渡しである。`reader.message()` は残りのウィンドウを `Wire(Len, bytes)` としてコピーし、`Decodable` がそれをデコードする。
++         `Decodable in Protobuf` しか持たない型が、生成されたパーサーに値全体として出会ったときに通るのはこれであり、独自のデコーダーを生成されたパーサーに勝たせる方法でもある。
++     entry .declared   `derives Protobuf.Direct` によって型がそのコンパニオンに生成したパーサー
++         `Parsable2#generated`（`import codecs.direct`）より優先されるので、`Direct` を導出する型は一度生成したコーデックを使う。
++   entry .Parsable2   `Parsable.generated` を保持する、優先度の低いレイヤー
+
 @ 0 9 0 076e3520693747d31baadc5e51cfe24c
 +         `import codecs.direct` の given が `Parsable.declared` より下に位置するよう、オブジェクト `Protobuf.Parsable` が継承するトレイトである。`Protobuf.Parsable` は `generated` をここから受け継ぐ。
 +     entry #generated   `import codecs.direct` の下で、すべてのメッセージと oneof に対して生成されるパーサー
 +         `Codecs.Direct` モードと `Inlinable.Generates[T]` を条件とする inline given である。後者はケースクラスのメッセージ、またはそれらのシールされた直和型に対してのみ成り立つ。それ以外の型 — ジェネリックなケースクラス、コレクション — は探索に失敗し、導出の経路のままとなる。
 +         パーサーは使用箇所ごとに展開されるので、コンパイル時間がかかる。`derives Protobuf.Direct` ならそのコストは一度だけである。
 +   entry .Printable   直接出力の型クラス：値のフィールドを測り、出力に直接書き込む
+
+@ 0 11 0 053c31dd988d9d0714e68d06a7a931ec
++     entry .apply   測定する関数と書き込む関数から作る `Printable`
++         `Protobuf.Printable[T]((value, sizes) => …, (value, printer, sizes) => …)`：インスタンスは両方をキャプチャする。
++         関数は `ProtobufSizes^` のテーブルと `ProtobufPrinter^` を排他的なケイパビリティとして受け取る。
++     entry .fromEncodable   値を一度だけエンコードし、そのペイロードを書き込む `Printable`
++         ツリーの世界からの橋渡しである。測定のパスは値をその `Encodable in Protobuf` を通じてエンコードし、ワイヤ値をテーブルにしまってペイロードの長さを返す。書き込みのパスはそれを取り出し、バイト列をそのまま書く。
++         生成されたプリンターが、出力できない型のフィールドを扱うのはこうしてである。
++     entry .declared   `derives Protobuf.Direct` によって型がそのコンパニオンに生成したプリンター
++   entry .Printable2   `Printable.generated` を保持する、優先度の低いレイヤー
 
 @ 0 44 0 0ba52c9a31ecec140ddf1564a6c9af75
 +       `Protobuf` オブジェクトが継承するトレイトなので、
@@ -148,3 +171,161 @@ jiku 2 language
 
 @ 0 1 0 0df6a9a3eb607661115251bd7f023458
 + entry .Inlinable   直接パーサーとプリンターの背後にある、フィールドの型ごとのコンパイル時のコードジェネレーター
+
+@ 0 41 0 1a0cd4170d095cca136daaa70341ca9d
++         `Inlinable.Stager` は一つのメソッド `#summon` を持つトレイトで、`locomotion.staged` が `InlinableStager.Implementation` として実装する。
++         コンパニオンオブジェクトは、最初に求められたときに、その実装をマクロ自身のクラスローダーからクラス名によって読み込み、それがなければ `.summon` は `None` を返す。そのため中核部分はコンパイラの jar に依存しない。
++         `ServiceLoader` を通さずに名前で探すのは、中核部分が Scala Native 向けにコンパイルできるようにするためである。
++     entry .summon   フィールドの型のためのステージングされた `Inlinable`。`locomotion.staged` がなければ `None`
++     entry #summon   ステージングコンパイラの中で、型のための `Inlinable` の given を評価する
++   entry .int   `Int` は varint として読まれ、varint として印字される。存在しなければ `0`
++       葉のジェネレーターは、木のアクセサーがフィールドの記録されたペイロードを解釈するのとまったく同じように、読み手のウィンドウを読む。一つの値の上で合成される手書きのインスタンスのためである。
++   entry .long   `Long` は varint として読まれ、印字される。存在しなければ `0L`
++   entry .boolean   `Boolean` は varint として読まれ、印字される。存在しなければ `false`
++   entry .double   `Double` は 64 ビットの固定長の値として読まれ、印字される。存在しなければ `0.0`
++   entry .float   `Float` は 32 ビットの固定長の値として読まれ、印字される。存在しなければ `0.0f`
++   entry .text   `Text` はウィンドウを UTF-8 として読み、サイズ表の作業領域を通して印字される
++       計測パスは文字列を一度だけ `ProtobufSizes` の作業領域にエンコードして（`stashText`）、そのオフセットと長さを記録し、
++       書き込みパスがそれをコピーし出す（`ProtobufPrinter#stashedText`）。
++       そのため文字列はちょうど一度だけエンコードされる。
++   entry .data   `Data` はウィンドウをバイト列として読み、それをそのまま印字する
++   entry .iterable   repeated フィールドのために要素のインスタンスを運ぶ。単独ではパースしない
++       コレクションの出現はメッセージ全体に散らばっていることがあり、パックされていることもあるので、コレクションを一つのフィールドのウィンドウからパースすることはできない。収集はメッセージのジェネレーターが行う。
++       このインスタンスは要素の `Inlinable` をそこへ運ぶだけであり、直接到達するとその `parse` はコンパイルエラーになる。
++   entry #parse   読み手のウィンドウから `Self` を読むコードを生成する
++   entry #prints   インスタンスがプリンターを生成するかどうか。既定では `false`
++       印字しないインスタンス（既定であり、そのためパース専用のインスタンスは正直なままである）は、生成されたプリンターではそのフィールドを `Encodable in Protobuf` の継ぎ目に回す。
++   entry #measure   計測パスを生成する。入れ子のサイズを記録し、エンコードされた長さを返す
++       既定ではコンパイルエラー _the Inlinable for `T` generates no printer_ になる。
++       `prints` をオーバーライドするインスタンスは、これと `#write` をオーバーライドしなければならない。
++       表は `Term of (? <: ProtobufSizes)` として運ばれる。
++   entry #write   プリンターを通した書き込みパスを生成する。サイズを読み戻す
++       プリンターと表は、それぞれ自身の型である `ProtobufPrinter` と `ProtobufSizes` の項として運ばれる。
++   entry #absent   この型のフィールドの番号が欠けているときに生じるものを生成する
++       proto3 には必須のフィールドがない。葉のインスタンスはゼロを生じ、メッセージのインスタンスはすべてのフィールドが存在しないレコードを生じる。
++       既定では、与えられた戦術を通して `Protobuf.Error.Reason.MissingField(0)` で中断するので、これをオーバーライドしない独自のインスタンスは、黙って誤るのではなく、はっきりと失敗する。
+
+@ 0 78 0 15814496614f4f421d5528f4ca147e65
++   entry .apply   `Data` 全体、`Chain[Data]`、または消費される `Stream[Data] over Credit` に対するパーサー
++       `Data` に対しては、配列がバッファであり、借用されて書き込まれることはなく、ウィンドウはその長さである。
++       チェーンやストリームに対しては、ウィンドウは無制限である。メッセージは入力の終わりで終わり、ストリームではそれは終わることによってしか分からない。セルはパーサーが必要とするにつれて引き出される。
++       ストリームのオーバーロードは引数を `consume` として受け取る。ストリームはパーサーによってちょうど一度だけ使われる。
++   entry .varintOf   メモリ上のペイロードの先頭からの varint。`Tactic[Protobuf.Error]` が必要
++       木の経路のアロケーションのないスカラーの読み取りである。`Protobuf.intDecodable` とその兄弟が、フィールドの記録されたペイロードに対してこれを呼ぶ。
++       1 バイトの varint はその場で読まれる。10 バイトを超えると `MalformedVarint`、尽きると `Truncated`、10 バイト目がビット 63 を超えて寄与すると `Overflow` である。
++   entry .fixed32Of   ペイロードからのリトルエンディアンの 32 ビット値。4 バイトより短ければ `Truncated`
++   entry .fixed64Of   ペイロードからのリトルエンディアンの 64 ビット値。8 バイトより短ければ `Truncated`
++   entry .fields   メッセージのペイロードを、フィールド番号からすべての出現へのマップとしたもの。初出順
++       ペイロードを一度たどり、各フィールドのペイロードをそれぞれの `Protobuf.Wire` にコピーする。繰り返しと未知のフィールドは保たれる。
++       `fieldOptical` はこれを使って一つのフィールドを書き換え、残りをそのまま通す。
++       フィールドの出現はワイヤ上の順に並ぶ。
++   entry .packed   パックされた連続部分を、要素のワイヤ型によって要素ごとに一つのワイヤ値に分割する
++       `ProtobufParser.packed(payload, WireType.Varint)` は、varint を連結した `Len` のペイロードを分割する。`I32` と `I64` は固定幅で分割する。
++       ワイヤ型は要素の `Packable` インスタンスから来る。
++       途中で切れた最後の要素は `Truncated` である。
++   entry #directAtLimit   ウィンドウにもう内容がないかどうか。最上位では、入力が終わったかどうか
++       レコードのループの検査である。`while !parser.directAtLimit` は、ウィンドウが消費されるまでタグを読む。
++       無制限のウィンドウでは、答える前にカーソルにさらに求めるので、ライブのストリームの完全なフィールドは次のフィールドを待たずに読まれる。
++   entry #directMark   現在の絶対オフセット。`Int` として
++   entry #directBoundary   ウィンドウの終わりのオフセット。`Int` として。無制限のときは `Int.MaxValue`
++   entry #directTag   次のフィールドのタグ `(number << 3) | wireCode`。上限より手前でのみ呼ぶこと
++   entry #directVarint   ウィンドウで制限された varint
++       ウィンドウまたは入力の終わりでは `Truncated`、10 バイトを超えると `MalformedVarint`、10 バイト目がビット 63 を超えると `Overflow` である。いずれもオフセットは varint が始まった位置である。
++   entry #directFixed32   ウィンドウ内の 4 つのリトルエンディアンのバイトを `Int` として
++   entry #directFixed64   ウィンドウ内の 8 つのリトルエンディアンのバイトを `Long` として
++   entry #directEnterField   ウィンドウを、ワイヤ上のコードによって一つのフィールドの値に狭める。外側の境界を返す
++       コード 0 は varint 自身のバイトを、1 は次の 8 バイトを、5 は次の 4 バイトを覆い、2 は長さの接頭辞を消費してそのバイト数を覆う。コード 3、4、6、7 は、タグのオフセットでの `UnexpectedWireType` である。
++       外側のウィンドウを越えてしまうフィールドは `Truncated` である。無制限の外側のウィンドウでは、入る時点でバイトが存在することを証明できないので、代わりにその読み取りが同じオフセットで切り詰めを報告する。
++       返されるトークンは `#directLeaveField` のためのものである。
++   entry #directLeaveField   外側のウィンドウを復元し、フィールドの残りをスキップする
++       パースがフィールドのペイロードより少なく読むことは正当である（木のアクセサーもペイロードの末尾のバイトを無視する）ので、残りはバッファリングされずにスキップされる。
++   entry #directSkipField   ワイヤ上のコードによって一つのフィールドを丸ごとスキップする。入ってから出る
++       生成されたパーサーが知らないフィールド番号を読み飛ばす方法である。
++   entry #directLong   ワイヤ上のコードによって、フィールドの値を `Long` として
++       コード 0 では varint がその場で読まれる。その他のコードでは、フィールドのウィンドウに入り、そのペイロードを木のアクセサーが記録されたペイロードを解釈するのと同じように解釈する。一つの varint からなる `Len` のペイロードは、その varint として読まれる。
++   entry #directDouble   フィールドの値を `Double` として。コード 1 ではその場で、それ以外ではウィンドウを通して
++   entry #directFloat   フィールドの値を `Float` として。コード 5 ではその場で、それ以外ではウィンドウを通して
++   entry #directString   長さ区切りのフィールドの内容を `String` として。コード 2 では一体化されている
++       コード 2 では、長さの接頭辞、境界の検査、UTF-8 のデコードが一つの段階で行われる。その他のコードではウィンドウの経路を通る。
++   entry #directData   長さ区切りのフィールドの内容を `Data` としてコピーし出したもの
++   entry #directWire   一つのフィールドの値を `Protobuf.Wire` として実体化したもの
++       `Inlinable` を持たないフィールドの型のための実行時の継ぎ目である。各出現はこの方法で収集され、フィールドはその `Decodable in Protobuf` を通して一度だけデコードされる。木の経路が `Repeated(values)` をデコードするのとまったく同じである。
++   entry #directStringWindow   現在のウィンドウ全体を `String` として
++       `ProtobufReader#text` の背後にあるウィンドウ単位の読み取りで、すでにフィールドのウィンドウを所有している `parse` 本体のためのものである。
++   entry #directDataWindow   現在のウィンドウ全体を `Data` としてコピーし出したもの
++   entry #directMessage   残りのウィンドウを長さ区切りの `Protobuf.Wire` メッセージとして
++       `Protobuf.Parsable.fromDecodable` の背後にある、値全体の継ぎ目である。
++   entry #directBufferWindow   oneof の走査の前に、ウィンドウの残りの内容を丸ごとバッファリングする
++       無制限のウィンドウは、充填によって見つかった入力の終わりで制限されるようになる。その後は走査も入り直しもバッファを再充填（したがって圧縮）できないので、`#directMark` が返したオフセットは、ウィンドウを出るまで `#directWindow` に対して有効なままである。
++       `#directWindow` と `#directRestore` より前に呼ばなければならない。
++   entry #directWindow   バッファリングされたウィンドウ内の絶対的な範囲に移動する。`#directRestore` のためのトークンを返す
++       `directWindow(start, end)` は `start` にシークし、ウィンドウを `end`（バリアントの記録された範囲）で制限し、以前の位置と境界を返り値の `Long` に詰め込む。
++       `#directBufferWindow` の後でのみ使う。
++   entry #directEmptyWindow   読み取り位置にある空のウィンドウ。存在しない入れ子の値はここからパースされる
++       存在しないメッセージのフィールドは空のメッセージとしてパースされるので、生成されたパーサーは空のウィンドウに入り、その上で入れ子のパーサーを実行する。
++       `#directRestore` で復元される。
++   entry #directRestore   `#directWindow` または `#directEmptyWindow` のトークンが保持する位置と境界を復元する
+
+@ 0 6 0 164931e92a21c8710044fbe7aa0c39d6
++       スカラーの読み取り（`#varint`、`#fixed32`、`#fixed64`、`#text`、`#data`）は、木のアクセサーがフィールドの記録されたペイロードを解釈するのとまったく同じようにウィンドウの内容を読むので、一つのワイヤ値の上で合成されたインスタンスは導出されたデコーダーと一致する。
++       `#wire` と `#message` は木の世界へ戻る継ぎ目である。
++       生成されたパーサーはこれらのフォワーダーを使わない。リーダーの `parser` を通してパーサーそのものを受け取り、`ProtobufParser` の直接の縁を通して読む。
+
+@ 0 12 0 0115e7c7ae38a28817aef427255f82cb
++   entry #more   ウィンドウにさらに内容があるかどうか。レコードのループの検査
++   entry #tag   次のフィールドのタグ `(number << 3) | wireCode`
++   entry #enterField   ウィンドウを、ワイヤ上のコードによって次のフィールドの値に狭める。出るためのトークンを返す
++   entry #leaveField   外側のウィンドウを復元し、フィールドの残りをスキップする
++   entry #skipField   ワイヤ上のコードによって、次のフィールドを丸ごとスキップする
++   entry #varint   ウィンドウからの varint
++   entry #fixed32   4 つのリトルエンディアンのバイトを `Int` として
++   entry #fixed64   8 つのリトルエンディアンのバイトを `Long` として
++   entry #text   ウィンドウ全体を UTF-8 の `Text` として
++   entry #data   ウィンドウ全体を `Data` としてコピーし出したもの
++   entry #wire   一つのフィールドの値を `Protobuf` として実体化したもの。`Decodable in Protobuf` を通してデコードするため
++   entry #message   残りのウィンドウを `Protobuf` メッセージとして。`Protobuf.Parsable.fromDecodable` のため
+
+@ 0 35 0 1d078f4304ea53180ad611f250e3a250
++   entry .exact   ちょうど `size` バイトのプリンター。その `#data` はコピーされないその配列
++   entry .growing   伸長可能なバッファに対するプリンター。`hint` バイト（最低 16）から始まる
++   entry .blocks   `size` バイトの満たされた各ブロックを消費者に渡すプリンター
++       `deliver` は `consume` として受け取られ、プリンターが所有する。
++       ブロックは最低 16 バイトである。
++       `#flush` は最後の部分的なブロックを届ける。通常の呼び出し側は `Protobuf.Printable.emit` である。
++   entry .varintSize   符号なし 64 ビットとして読んだ値の LEB128 での長さ。1 から 10 バイト
++   entry .utf8Length   文字列の UTF-8 エンコーディングの長さ。エンコードせずに求める
++   entry .tagSize   フィールドのタグの長さ。フィールド 15 までは 1 バイト、それ以降は varint
++   entry .fieldSize   番号とワイヤ値に対して `#field` が書くバイト数
++       `Absent` は 0、`Repeated` はその値の合計、`Wire` はそのタグに、`Len` では長さの接頭辞を加え、さらにペイロードを加えたものである。
++   entry .varintData   値の LEB128 のバイトを、ちょうどその長さの `Data` として
++   entry .fixedData   値の下位 `width` バイトを、リトルエンディアンで `Data` として
++   entry #data   書かれたバイト。正確なサイズまたは伸長可能のモードで
++       サイズに達した正確なサイズのプリンターは、配列をコピーせずに返す。それ以外では、これまでに書かれたバイトがコピーし出される。
++   entry #flush   ブロックモードで、これまでに書かれたバイトをブロックとして消費者に渡す
++   entry #byte   1 バイトを書く
++   entry #raw   バイトをそのまま書く
++       よくある場合（バイトが収まる場合）は、一回の比較と一回のコピーである。ブロックモードでは、ブロックより長いペイロードは前後をフラッシュして丸ごと届けられる。
++   entry #chunk   長さ区切りのペイロードを書く。長さを varint で、その後にバイトを
++   entry #varint   値を LEB128 の varint として書く。1 から 10 バイト
++   entry #utf8   文字列の UTF-8 エンコーディングを出力に直接書く
++       プリンターが最初に計測するその長さは、`ProtobufPrinter.utf8Length` である。
++   entry #stashedText   計測パスが格納した文字列を書く。長さの接頭辞の後に、表からそのバイトを
++       `ProtobufSizes` から次のオフセットと長さを読み、表の作業領域からバイトをコピーし出す。`ProtobufSizes#stashText` と対になるものである。
++   entry #fixed32   `Int` を 4 つのリトルエンディアンのバイトとして書く
++   entry #fixed64   `Long` を 8 つのリトルエンディアンのバイトとして書く
++   entry #tag   フィールドのタグ `(number << 3) | wireType.id` を varint として書く
++   entry #field   `Protobuf` の値から番号付きのフィールドを書く。タグ、`Len` では長さの接頭辞、ペイロード
++       `Absent` は何も書かず、`Repeated` はすべての値を同じ番号で書き、`Wire` はそのタグとバイトを書く。
++       ちょうど `ProtobufPrinter.fieldSize` バイトである。
+
+@ 0 11 0 1120832c961847f80b9f73cd5a7258bd
++   entry #reserve   子を計測した後にしか分からないサイズのためのスロット。そのインデックスを返す
++   entry #set   予約したスロットを埋める
++   entry #record   次のスロットにサイズを記録する。`set(reserve(), size)`
++   entry #rewind   書き込みパスのために、読み取り位置を先頭に移す
++   entry #next   次に記録されたサイズ。記録された順
++   entry #stashText   文字列を作業領域にエンコードし、そのオフセットと長さを記録する。エンコードされた長さを返す
++       文字列を一度だけ書くための計測側の半分である。`ProtobufPrinter#stashedText` が書き込み側の半分で、記録された二つの値を `#next` を通して読み戻す。
++   entry #stash   書き込みパスのために、参照を順に保持する
++       `Protobuf.Printable.fromEncodable` は、計測中にエンコードした `Protobuf` を格納する。
++   entry #unstash   次に格納された参照。格納された順

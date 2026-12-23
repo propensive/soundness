@@ -45,6 +45,14 @@ import corpuscular.*
 private[gastronomy] object PureHashes:
   import HashConstants.*
 
+  // The per-round left-rotation amounts of MD5 (RFC 1321).
+  private val md5Shifts: Array[Int]^{} =
+    Array[Int](
+      7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
+      5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
+      4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
+      6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21)
+
   // SHA-256 and SHA-224 (a truncation of SHA-256 with a different initial state).
   // `initial` is a JVM copy of the constants, copied again into the state this class owns: a
   // frozen field of this stateful class would give it a root of its own, distinct from its
@@ -221,13 +229,6 @@ private[gastronomy] object PureHashes:
     private var d0 = 0x10325476
     private var m: scala.Array[Int]^ = new scala.Array[Int](16)
 
-    private val shifts: Array[Int]^{} = Universal.cast[Array[Int]^{}]:
-      scala.Array(
-        7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22,
-        5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20, 5, 9, 14, 20,
-        4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23,
-        6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21)
-
     protected def bitLengthBytes: Int = 8
 
     // The bit-length trailer is little-endian for MD5.
@@ -256,7 +257,7 @@ private[gastronomy] object PureHashes:
 
         val tmp = d
         d = c; c = b
-        b = b + rotl(a + f + md5T.readUnchecked(i) + m(g), shifts.readUnchecked(i))
+        b = b + rotl(a + f + md5T.readUnchecked(i) + m(g), md5Shifts.readUnchecked(i))
         a = tmp
         i += 1
 

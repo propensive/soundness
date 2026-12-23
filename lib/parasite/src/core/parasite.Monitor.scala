@@ -99,23 +99,19 @@ sealed trait Monitor extends Resultant, Findable, anticipation.Durable:
   protected[parasite] def workers: scala.collection.immutable.Set[Worker^{}] =
     workersRef.get().nn
 
-  // The casts are for the Scala.js pipeline, which infers the updated set's element type with
-  // the argument's reach capabilities attached (widening the worker's fields to `any`), where
-  // the JVM pipeline accepts the direct form. A cast, not an ascription, because no source-level
-  // type spells the pipeline's widened element type. (Compiler divergence.)
   protected[parasite] def addWorker(worker: Worker^): Unit =
     // [registry-lifetime] worker stored in supervision workers set
     val worker0: Worker^{} = caps.unsafe.unsafeAssumePure(worker)
 
     workersRef.updateAndGet: value =>
-      Universal.cast[scala.collection.immutable.Set[Worker^{}]](value.nn.incl(worker0))
+      value.nn.incl(worker0)
 
   protected[parasite] def remove(monitor: Worker^): Unit =
     // [registry-lifetime] worker removed from supervision workers set
     val monitor0: Worker^{} = caps.unsafe.unsafeAssumePure(monitor)
 
     workersRef.updateAndGet: value =>
-      Universal.cast[scala.collection.immutable.Set[Worker^{}]](value.nn.excl(monitor0))
+      value.nn.excl(monitor0)
 
   def name: Optional[Name[Async]]
   def chain: List[Codepoint]

@@ -48,16 +48,14 @@ object Writable:
   // from the stream's own storage. A write failure `raise`s a typed
   // `Truncation.Error` (an `Emit`, not a `Tactic`: a writer only reports a cut,
   // never aborts) and stops writing; the target closes either way.
-  private def drain(outputStream: ji.OutputStream, stream: (Stream[Data] over Credit)^)
+  private def drain(outputStream: ji.OutputStream, consume stream: (Stream[Data] over Credit)^)
     ( using streamCut: Emit[Truncation.Error], buffering: Buffering )
   :   Unit =
 
     var total: Long = 0L
     var failed: Boolean = false
 
-    // The non-consume `write` signature crosses to the consuming drain as a
-    // neutral reference (the `accept` convention).
-    Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)).drain: region =>
+    stream.drain: region =>
       range =>
         if !failed then
           val interval: Interval = range
@@ -88,9 +86,7 @@ object Writable:
     (outputStream, stream) =>
       drain
         ( outputStream,
-          Universal.cast[(Stream[Data] over Credit)^]:
-            Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
-            . via(encoder) )
+          stream.via(encoder) )
 
   // Operand adapters: a byte writer accepts characters through the encoder
   // duct, and vice versa.
@@ -101,9 +97,7 @@ object Writable:
     (target, stream) =>
       writable0.write
         ( target,
-          Universal.cast[(Stream[Text] over Credit)^]:
-            Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream))
-            . via(decoder) )
+          stream.via(decoder) )
 
   given encodingAdapter: [writable]
   =>  ( writable0: (writable is Writable by Data)^, encoder: Codepage, buffering: Buffering )
@@ -112,9 +106,7 @@ object Writable:
     (target, stream) =>
       writable0.write
         ( target,
-          Universal.cast[(Stream[Data] over Credit)^]:
-            Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
-            . via(encoder) )
+          stream.via(encoder) )
 
   // A medium writer accepts a record stream of its own chunks: each record is
   // one chunk, written in order — the shape of an event log, where every
@@ -128,10 +120,7 @@ object Writable:
       writable0.write
         ( target,
           Stream
-            ( Universal.cast[(Stream[Array[medium]^{}] over Credit)^]
-                ( Universal.cast[AnyRef](stream) )
-
-              . records ) )
+            ( stream.records ) )
 
   given channel: (streamCut: Emit[Truncation.Error], buffering: Buffering)
   =>  ( (jn.channels.WritableByteChannel is Writable by Data)^{streamCut} ) =
@@ -140,7 +129,7 @@ object Writable:
       var total: Long = 0L
       var failed: Boolean = false
 
-      Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)).drain: region =>
+      stream.drain: region =>
         range =>
           if !failed then
             val interval: Interval = range
@@ -163,7 +152,7 @@ object Writable:
 // writer drains (formerly a `Chain`). `Sink` is the endpoint-minting
 // counterpart, for callers that push.
 trait Writable extends Typeclass, Operable:
-  def write(target: Self, stream: (Stream[Operand] over Credit)^): Unit
+  def write(target: Self, consume stream: (Stream[Operand] over Credit)^): Unit
 
   def contramap[self2](lambda: self2 => Self): (self2 is Writable by Operand)^{this, lambda} =
     (target, stream) => write(lambda(target), stream)

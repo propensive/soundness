@@ -565,15 +565,6 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         Honors `optionalityOptions`: strict absence raises `Tel.Error(Absent)`. Only absence
         is policed on the direct path; a fault surfaces mid-stream, where the entry has been
         partly consumed, so it raises as the inner parser does.
-    entry .Direct   the base class of a generated parser: the reader arrives as a neutral carrier
-      detail
-          Generated code is capture-erased, so `.staged` parsers extend `Direct` and implement
-          the protected `parseEntry` and `parseWhole` over an `AnyRef` reader; the capability
-          is asserted here at the rim. Not for direct use.
-      entry #parse   reads an entry at an indent, or a whole document, through the protected hooks
-      entry #shape   `Morphology.Any`
-    entry .parseField   calls a field's parser with the reader as a neutral carrier (generated code)
-    entry .absentField   calls a field's `absent()` through a neutral carrier (generated code)
     entry .assemble   constructs a product from a filled value buffer through its `ProductReflection`
     entry .wireKeywords   the wire keywords of a product's fields: `@name` renames, else camel-to-kebab
     entry .missing   raises `Absent` for a required primitive whose keyword never arrived, continuing with a sentinel
@@ -1491,14 +1482,11 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         It is an exclusive, stateful capability, like the parser it wraps: owned by one
         `parse` call for the duration of that call, and nothing of it may be retained
         afterwards. Only the library's read path constructs one. The packed-keyword methods
-        (`#keywordWord`, `#keywordText`) and `.reveal` are public because staged parsers are
+        (`#keywordWord`, `#keywordText`) are public because staged parsers are
         generated into user modules, not because an instance should call them by hand.
     refer stratiform.Tel
     entry .KeywordEnd   `-1`: the `keywordWord` sentinel for the end of the entry region
     entry .KeywordOpaque   `-2`: the `keywordWord` sentinel for a keyword which cannot pack into eight bytes
-    entry .reveal   the wrapped parser, for the inlined forwarders of generated parsers
-        Not for use by hand: it exists so that a capture-erased reader spliced into a staged
-        parser can reassert the parser's type at the rim.
     entry #keyword   the next entry's keyword at exactly `indent`, or `Unset` when the region ends
         The reader is left positioned right after the keyword. The region ends at a shallower
         line, a document separator or the end of the input.
@@ -3387,15 +3375,6 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
         nothing of it may be retained afterwards.
     refer stratiform.BintelInlinable
     refer stratiform.BintelReader
-    entry .Direct   the base of generated parsers: takes the reader as a neutral carrier and asserts the capability at the rim
-      detail
-          `Bintel.Parsable.Direct[T]` is what `BintelInlinable.parsable[T]` extends. Generated
-          code is capture-erased, so it implements the protected `parseCarrier(reader: AnyRef)`,
-          and `Direct#parse` casts the `BintelReader^` to the carrier at the audited point. A
-          generated override of `parse` itself would narrow the trait's capability-typed
-          parameter, which capture checking rejects at the instantiation site. Not for
-          hand-written code.
-      entry #parse   consumes one struct body through the reader, delegating to the generated carrier method
     entry #parse   consumes one struct body from the `BintelReader` and returns the value
   entry .frame   wraps body bytes as an external-schema document under a schema signature
       `Bintel.frame(body, signature)` writes `.magic`, the document length (a varint counting

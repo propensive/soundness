@@ -104,8 +104,7 @@ extension [value](value: value)
 
     // A source that is not streamable is read whole as bytes, exactly as `value.read[Data]`
     // (galilei's `pathReadable`); a source with no such instance fails here with `read`'s
-    // own missing-instance diagnostic. The one-chunk stream crosses to the consuming loader
-    // as a neutral reference (the `accept` convention).
+    // own missing-instance diagnostic. The consuming loader takes the fresh one-chunk stream.
     case _ =>
       // The instance is summoned here, at the expansion site, and handed over as a parameter:
       // a local binding of it would hide `value` from the separation checker.
@@ -122,7 +121,7 @@ extension (consume stream: (Stream[Text] over Credit)^)
   def delineate(using lineSeparation: LineSeparation, buffering: Buffering)
   :   (Stream[Array[Text]^{}] over Credit)^ =
 
-    Universal.cast[(Stream[Array[Text]^{}] over Credit)^](stream.via(lineSeparation))
+    stream.via(lineSeparation)
 
 extension (text: Text)
   // Split a whole `Text` into its lines through the SAME `LineSeparation`
@@ -159,7 +158,7 @@ extension (consume stream: (Stream[Data] over Credit)^)
 
     if LineSeparation.asciiTransparent(charset)
     then stream.viaDuct(LineSeparation.byteLines(lineSeparation, charset))
-    else Universal.cast[(Stream[Text] over Credit)^](stream.via(decoder)).delineate
+    else stream.via(decoder).delineate
 
 extension (consume stream: (Stream[Data] over Credit)^)
   // View a pull endpoint as a `java.io.InputStream` for handing to JDK APIs:

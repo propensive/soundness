@@ -113,7 +113,7 @@ object Dictionary:
   // `+`/`++` rebuild the trie with an alphabet derived from the keys.
   def empty[value: ClassTag]: Dictionary[value] =
     val emptyInts: Array[Int]^{} = Array.empty[Int]
-    val emptyValues = Universal.cast[Array[AnyRef | Null]^{}](Array.empty[AnyRef])
+    val emptyValues: Array[AnyRef | Null]^{} = Array.empty[AnyRef | Null]
 
     new Dictionary[value]
       ( emptyInts, emptyValues, emptyInts, emptyInts, emptyInts, Alphabet.empty, summon )
@@ -225,7 +225,7 @@ object Dictionary:
 
     val childrenArr = Array.allocate[Int](nodeCount*alpha)
     childrenArr.fill(-1)
-    val valuesArr = Universal.cast[Array[AnyRef | Null]^](Array.allocate[AnyRef](nodeCount))
+    val valuesArr = Array.allocate[AnyRef | Null](nodeCount)
 
     i = 0
 

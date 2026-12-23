@@ -66,10 +66,8 @@ trait Pem2:
         // `Cursor` is built from a stdlib `Iterator`, which the opaque `Chain` cannot yield.
         decode(Pem.parse(Cursor(stream)))
 
-      override def accept(stream: (Stream[Text] over Credit)^): value in Pem =
-        // See `Pem.aggregable`.
-        val neutral: AnyRef = Universal.cast[AnyRef](stream)
-        decode(Pem.parse(Cursor(Universal.cast[(Stream[Text] over Credit)^](neutral))))
+      override def accept(consume stream: (Stream[Text] over Credit)^): value in Pem =
+        decode(Pem.parse(Cursor(stream)))
 
       private def decode(pem: Pem): value in Pem =
         Universal.cast[value in Pem](decodable.decoded(Der(pem.data)))
@@ -101,10 +99,8 @@ object Pem extends Pem2:
         // `Cursor` is built from a stdlib `Iterator`, which the opaque `Chain` cannot yield.
         decode(parse(Cursor(stream)))
 
-      override def accept(stream: (Stream[Text] over Credit)^): value in Pem =
-        // See `aggregable` below.
-        val neutral: AnyRef = Universal.cast[AnyRef](stream)
-        decode(parse(Cursor(Universal.cast[(Stream[Text] over Credit)^](neutral))))
+      override def accept(consume stream: (Stream[Text] over Credit)^): value in Pem =
+        decode(parse(Cursor(stream)))
 
       private def decode(pem: Pem): value in Pem =
         Universal.cast[value in Pem](decodable.decoded(pem))
@@ -206,10 +202,8 @@ object Pem extends Pem2:
       // `Cursor` is built from a stdlib `Iterator`, which the opaque `Chain` cannot yield.
       def aggregate(stream: Chain[Text]): Pem = parse(Cursor(stream))
 
-      override def accept(stream: (Stream[Text] over Credit)^): Pem =
-        // The non-consume `accept` crosses to the consuming factory as a
-        // neutral reference; each accept delivers a single-use stream.
-        parse(Cursor(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))))
+      override def accept(consume stream: (Stream[Text] over Credit)^): Pem =
+        parse(Cursor(stream))
 
   // A certificate chain (or any multi-block document) as a lazy sequence of
   // its blocks.
@@ -224,10 +218,8 @@ object Pem extends Pem2:
       // retains nothing: it could not raise through the tactic later.
       def aggregate(stream: Chain[Text]): Chain[Pem] = parseAll(Cursor(stream)).strict
 
-      override def accept(stream: (Stream[Text] over Credit)^): Chain[Pem] =
-        // See `aggregable` above.
-        val owned = Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
-        parseAll(Cursor(owned)).strict
+      override def accept(consume stream: (Stream[Text] over Credit)^): Chain[Pem] =
+        parseAll(Cursor(stream)).strict
 
   // The armored form is multi-line and base64-encoded, so it is not what an inspection shows:
   // the label identifies the block, and the payload is rendered as full-width hexadecimal, on

@@ -321,15 +321,51 @@ jiku 2 language
 
 % 2 1 0 1af320045875a5900dfbbbbc6d875385
 
+@ 0 9 0 0a812b8749aeacd7065ad5ec2a61ed93
++     detail
++         Le `Channel` que pilote le protocole : `#advertise` récupère `info/refs` en sautant la
++         ligne `# service=…` qu'ajoute en tête la forme HTTP, et `#exchange` poste une requête au
++         service et prête sa réponse en packet-lines à un bloc. Rien n'est conservé d'un échange à l'autre.
++     entry #advertise   prête à un bloc l'annonce des capacités d'un service, sous forme de lecteur de packet-lines
++     entry #exchange   poste une requête à un service et prête sa réponse à un bloc, sous forme de lecteur de packet-lines
++     entry #close   rien à fermer : chaque échange est sa propre requête
++   entry #accepts   si une URL commence par `http://` ou `https://`
++   entry #connect   un `Peer` sur l'URL, levant `Git.Error` pour un serveur qui refuse ou ne peut pas être atteint
+
 % 0 1 0 05a23087b0eea664107e128515d0eb0b
 
 % 2 1 0 17e220fe8c8bd47c0d429a4e72030cfb
+
+@ 0 5 0 13fcce59f8e0253d0fb94b3a9c5f557e
++     detail
++         Le `Channel` que pilote le protocole. Le serveur commence chaque connexion par une
++         annonce, que `#advertise` prête à son bloc et que `#exchange` saute avant de prêter la
++         réponse à la requête qu'il a écrite. L'échec du lancement de `ssh`, ou une réponse tronquée, donne
++         `Git.Error(Unreachable(host))`.
+
+@ 0 5 0 14ac7936d4ea2d8705d03f93fe041438
++     entry #advertise   lance un service et prête son annonce à un bloc, sous forme de lecteur de packet-lines
++     entry #exchange   lance un service, lui écrit une requête et prête sa réponse à un bloc, après l'annonce
++     entry #close   rien à fermer : chaque échange est son propre processus
++   entry #accepts   si une URL est une adresse SSH, sous l'une ou l'autre forme
++   entry #connect   un `Peer` sur l'adresse, levant `Git.Error(Unsupported)` pour une URL qui n'en est pas une
 
 % 0 3 0 08adfb895957202d07b897a79a55caa0
 
 % 0 1 0 073dc7c2e8e35d311c7613d342d3ea32
 
 % 2 1 0 0e303a2645133a351a32daf1ddf910a6
+
+@ 0 9 0 156328d458941a6209164b36db8ca697
++     detail
++         Le `Channel` que pilote le protocole. Chaque échange a son propre canal SSH, qui est
++         fermé lorsque le bloc auquel il prête la réponse se termine ; la connexion elle-même
++         reste ouverte jusqu'à `#close`.
++     entry #advertise   ouvre un canal pour un service et prête son annonce à un bloc, sous forme de lecteur de packet-lines
++     entry #exchange   ouvre un canal pour un service, écrit une requête et prête sa réponse à un bloc, après l'annonce
++     entry #close   ferme la session et le socket
++   entry #accepts   si une URL est une adresse SSH, sous l'une ou l'autre forme
++   entry #connect   se connecte, s'authentifie et renvoie un `Peer` ; lève `Git.Error(Unreachable)` en cas d'échec
 
 @ 0 4 0 004481e27220c13617f34ba3edcf1f79
 +     detail
@@ -355,3 +391,22 @@ jiku 2 language
 +       package parapluie `soundness` : écrivez `octogenarian.Native`. `Transport`, `Peer` et `SshAddress` le sont.
 
 % 0 1 0 1e0283fe73b8780019b58356a4977917
+
+@ 0 10 0 1c9cd776e626ca08004c0c2afdb3de26
++   detail
++       La jonction entre un `Transport` et le protocole réseau : un canal fournit l'annonce
++       d'ouverture du serveur pour un service et un moyen d'envoyer une requête et de lire ce qui
++       revient, en tramage pkt-line, et le client du protocole construit au-dessus fait le reste.
++       Les trois transports fournis en définissent chacun un — `SmartHttp.Channel` sur des
++       requêtes HTTP avec l'en-tête `Git-Protocol: version=2`, `SshCommand.Channel` sur un
++       processus `ssh` par échange, et `SshNative.Channel` sur une connexion SSH avec un canal par
++       échange — et un transport maison le ferait aussi. Les lecteurs qu'il prête sont les
++       lecteurs pkt-line propres à la bibliothèque, qui ne font pas partie de l'API publique : un
++       `Channel` ne peut donc pour l'instant être écrit qu'à l'intérieur de la bibliothèque.
+
+@ 0 5 0 15880934ca5ff4d6077d913f445cc786
++   entry #advertise   prête à un bloc l'annonce d'ouverture du serveur pour un service, sous forme de lecteur pkt-line
++       Le service est `git-upload-pack` ou `git-receive-pack` ; le client du protocole y lit la
++       ligne de version et les capacités.
++   entry #exchange   envoie une requête à un service et prête à un bloc un lecteur sur la réponse
++   entry #close   libère ce que détient le canal : un processus, une connexion
