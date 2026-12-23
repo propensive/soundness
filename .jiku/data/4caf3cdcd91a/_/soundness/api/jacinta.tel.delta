@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 04f075c7932934270e68728b62f32e8a
++         `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` and `.fieldMap` for the
+
+@ 0 1 0 1507d471bdc477281376e0095721c21f
++   entry #fieldSequence   reads a `Sequence[T]` field directly

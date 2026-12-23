@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
++         곱 타입 파생이 필드마다 해석하는 타입클래스입니다. `Json.Field(parsing)`은 임의의
++         `Json.Parsing`을 맞춥니다(`.apply`). 인스턴스는 요소별 경우를 위한 `.fieldOptional`,
++         `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence`,
++         `.fieldMap`과, 범용 대체 동작인 `.field`이며, 그래서 바깥 타입만 옵트인한 곳에서도 중첩된
++         곱 타입이 직접 파싱됩니다. 의도적으로 `Json.Parsable`의 하위 타입이 아니며, 필드 파서를
++         작성하는 것 외의 용도로 쓰지 않습니다.
++     entry .apply   `Json.Parsing`을 필드 파서로 맞춤
++   entry .booleanParsable   JSON 불리언을 직접 읽음
++   entry .doubleParsable   JSON 숫자를 `Double`로 직접 읽음
++   entry .floatParsable   JSON 숫자를 `Float`로 직접 읽음
++   entry .longParsable   JSON 숫자를 `Long`으로 직접 읽음
++   entry .intParsable   JSON 숫자를 `Int`로 직접 읽음
++   entry .textParsable   JSON 문자열을 `Text`로 직접 읽음
++   entry .stringParsable   JSON 문자열을 `String`으로 직접 읽음
++   entry .jsonParsable   값 하나 전체를 `Json`으로 읽음, 그 값만 구체화
++   entry .optionParsable   `T`가 옵트인했으면 `Option[T]`가 직접 파싱됨
++   entry .arrayParsable   요소가 옵트인했으면 임의의 `Iterable` 컬렉션이 직접 파싱됨
++   entry .listParsable   `T`가 옵트인했으면 `List[T]`가 직접 파싱됨
++   entry .setParsable   `T`가 옵트인했으면 `Set[T]`가 직접 파싱됨
++   entry .seriesParsable   `T`가 옵트인했으면 `Sequence[T]`가 직접 파싱됨
++   entry .mapParsable   `V`가 옵트인했으면 `Map[K, V]`가 직접 파싱됨
++   entry .aggregableDerived   `import codecs.derived`: 직접 파서가 있어도 트리를 거쳐 읽음
++   entry .readableDerived   `import codecs.derived`: 트리를 거치는 `Data` 전체 읽기
++   entry .encodableOverDerived   `import codecs.derived`: 프린터가 있어도 트리를 거쳐 씀
++   entry .aggregableStrict   `import codecs.strict`: 직접 읽거나, 컴파일에 실패함
++       `.aggregableStrictFailure`와 짝을 이룹니다. `Json.Parsable`이 있는 타입은 직접 읽히고,
++       없는 타입은 `codecs.direct`라면 트리로 돌아갔을 곳에서 그 타입을 밝히는 컴파일 오류가
++       됩니다.
++   entry .encodableOverStrict   `import codecs.strict`: 직접 쓰거나, 컴파일에 실패함
++   entry .Printable   트리 없이 값의 간결한 JSON 텍스트를 작성기에 곧바로 쓰는 타입클래스
+
+@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
++       직접 사용하기 위한 것이 아닙니다. `object Json`의 given 우선순위 사슬에서 `Json3` 위에
++       있는 계층입니다. 아래에 설명된 `decodable`, `encodable`, `optional`,
++       `optionalEncodable`, `bytes`, `field…` 인스턴스들, `optionalParsable`,
++       `encodableOver`, `encodableOverData`, `aggregableDirect`, 그리고 세 파생 객체를
++       담으며, `object Json`이 이것들을 상속합니다.
++   entry #optionalEncodable   `Optional[T]`를 인코딩함: `Unset`은 부재로 인코딩되므로 객체는 그 필드를 생략함
++   entry #optional   `Optional[T]` 필드를 디코딩함: 스코프에 있는 정책에 따라 부재나 `null`은 `Unset`으로 읽힘
++       없는 키는 `Unset`으로 읽히고, 명시적인 `null`도 `Unset`으로 읽히며, 내부 디코더가
++       거부하는 값은 오류를 발생시킵니다. 각각은 해석 시점에 given에서 읽어 오는 정책으로,
++       `Decodable.Absence in Json`, `Decodable.Nullity in Json`, `Decodable.Fault in Json`이며
++       기본값은 위의 세 가지입니다. 대안은 `optionalityOptions` 패키지의
++       `strictJsonAbsence`(부재 시 `Absent`를 발생시킴), `strictJsonNulls`(`null`을 내부
++       디코더에 넘김), `lenientJsonFaults`(거부된 값을 주변 전술의 `tolerate` 아래에서
++       `Unset`으로 읽으므로 아무것도 누적되지 않음)입니다.
++   entry #memory   JSON 숫자를 바이트 수인 `Memory`로 디코딩함
++   entry #fieldOptional   스코프에 있는 `optionalityOptions` 정책에 따라 `Optional[T]` 필드를 직접 읽음
++   entry #fieldOption   `Option[T]` 필드를 직접 읽음
++   entry #fieldArray   스코프에 `Factory`가 있을 때 임의의 `Iterable` 컬렉션 필드를 직접 읽음
++   entry #fieldList   `List[T]` 필드를 직접 읽음
++   entry #fieldSet   `Set[T]` 필드를 직접 읽음
++   entry #fieldSequence   `Sequence[T]` 필드를 직접 읽음
++   entry #fieldMap   각 키를 텍스트에서 디코딩하여 `Map[K, V]` 필드를 직접 읽음
++   entry #optionalParsable   `T`가 옵트인했을 때 `Optional[T]`는 직접 파싱됨
++   entry #encodableOver   `value.in[Text over Json]`: 트리를 거친 값의 JSON 텍스트
++       `read[T in Json]`의 쓰기 쪽 짝입니다. `Json`으로 인코딩한 다음, `show`가 하듯이
++       스코프에 있는 `Json.Formatting`으로 렌더링합니다. `Json.Printable`이 있고 형식이 압축
++       형식인 곳에서는 `.encodableOverPrinted`가 이보다 우선합니다.
++   entry #encodableOverData   `value.in[Data over Json]`: 같은 텍스트를 스코프에 있는 `Codepage`의 바이트로
++   entry #aggregableDirect   트리를 거치는 `read[T in Json]`: 입력 전체를 파싱한 다음 디코딩함
++       `Json.Decodable`은 있지만 `Json.Parsable`은 없는 타입의 읽기 경로입니다. 입력은
++       `Json`으로 파싱된 다음 `as[T]`로 디코딩됩니다. `Tactic[Parse.Error]`,
++       `Tactic[Json.Error]`, `PositionTracking`이 필요합니다. 타입에 `Json.Parsable`이
++       있으면 언제나 `.aggregableParsed`가 우선합니다.
++   entry #decodable   범용 `Json.Decodable`: `Json` 자체, 텍스트 코덱, 또는 타입의 형태로부터의 파생
++       `[value] => value is Json.Decodable`입니다. 값은 `Json` 자체이거나, `Decodable in
++       Text`를 가져서 JSON 문자열이 그것을 통해 디코딩되거나, `.DecodableDerivation`으로
++       파생되는 case 클래스, 열거형 또는 봉인된 계층입니다. 타입의 컴패니언에 직접 작성한
++       `Json.Decodable`이 이보다 우선합니다.
++   entry #encodable   범용 `Json.Encodable`: 텍스트 코덱, 또는 타입의 형태로부터의 파생
++       `[value] => value is Json.Encodable`입니다. `Encodable in Text`가 있는 타입은 JSON
++       문자열로 인코딩됩니다. case 클래스는 필드들의 객체로 인코딩됩니다(`@name`이나
++       `@name[Json]`으로 이름이 바뀌고, `Optional`/`Option` 필드는 부재일 때 생략됨).
++       열거형이나 봉인된 계층은 스코프에 있는 `Discriminable in Json`으로 태그가 붙은 변형으로
++       인코딩됩니다. 타입의 컴패니언에 직접 작성한 인스턴스가 이보다 우선합니다.
++   entry #DecodableDerivation   wisteria를 통해 case 클래스나 합 타입의 `Json.Decodable`을 파생함

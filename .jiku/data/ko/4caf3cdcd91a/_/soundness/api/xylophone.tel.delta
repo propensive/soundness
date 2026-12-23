@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         곱 파생이 각 필드에 대해 해석하는 타입클래스입니다. 그 대체 given(`Xml3`에서 상속한
++         `field`)은 `.decodable`의 순서를 따르므로, 필드의 전송 형식은 직접 경로와 트리 경로에서
++         똑같습니다. 명시적 `Xml.Parsable`, `Decodable in Text` 코덱, 구조적 파생, 또는 남은
++         `Decodable in Xml` 위의 브리지 순입니다. `Xml.Field(parsing)`은 임의의 `Xml.Parsing`을
++         필드 파서로 쓸 수 있게 맞춥니다.
++     entry .apply   캡처를 보존하며 `Xml.Parsing`을 필드 파서로 맞춤
++   entry .intParsable   직접 `Int` 파서: 버퍼링된 바이트에서 내용을 곧바로 읽음
++       직접 기본 타입 파서들(`.intParsable`, `.longParsable`, `.shortParsable`,
++       `.byteParsable`, `.doubleParsable`, `.floatParsable`, `.booleanParsable`) 중 하나로, 트리
++       기본 타입들을 정확히 따릅니다. 없거나 형태가 잘못된 요소와 파싱할 수 없는 값은 (중단하지
++       않고) `Xml.Error`를 일으키고 0 센티널로 계속하므로, `validate[Xml.Focus]` 아래의 누적은 두
++       경로에서 똑같이 동작합니다. `Int`, `Long`, `Double`, `Boolean`은 `Text`를 구체화하지 않고
++       바이트에서 파싱됩니다.
++   entry .longParsable   `.intParsable`과 같은 직접 `Long` 파서
++   entry .shortParsable   `.intParsable`과 같은 직접 `Short` 파서
++   entry .byteParsable   `.intParsable`과 같은 직접 `Byte` 파서
++   entry .doubleParsable   `.intParsable`과 같은 직접 `Double` 파서
++   entry .floatParsable   `.intParsable`과 같은 직접 `Float` 파서
++   entry .booleanParsable   `.intParsable`과 같은 직접 `Boolean` 파서
++   entry .fieldCollection   임의의 `Iterable` 컬렉션을 위한 `Xml.Field`: 같은 이름의 모든 자식을 모음
++       대체보다 위에 선언되어 있으므로, 컬렉션은 결코 `Reflection` 경우에 이르지 않습니다(`List`
++       자신의 미러는 이를 합 타입으로 파생할 것입니다). 항목은 요소 자신의 필드 파서를 통해
++       파싱됩니다.
++   entry .fieldList   `.fieldCollection`과 같은, `List[T]`를 위한 `Xml.Field`
++   entry .fieldSet   `.fieldCollection`과 같은, `Set[T]`를 위한 `Xml.Field`
++   entry .fieldSequence   `.fieldCollection`과 같은, `Sequence[T]`를 위한 `Xml.Field`
++   entry .ParsableDerivation   case 클래스와 봉인된 타입에 대한 `Xml.Field`의 Wisteria 파생

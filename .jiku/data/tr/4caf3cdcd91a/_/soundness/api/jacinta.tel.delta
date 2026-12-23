@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
++         Çarpım türetmesinin alan başına çözümlediği tür sınıfı: `Json.Field(parsing)` herhangi bir
++         `Json.Parsing`'i uyarlar (`.apply`). Örnekleri, öğe bazlı durumlar için `.fieldOptional`, `.fieldOption`,
++         `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` ve `.fieldMap`, ayrıca evrensel
++         yedek olan `.field`'dır; böylece yalnızca dıştaki tür katılmış olsa bile iç içe çarpım türler
++         doğrudan ayrıştırılır. Bilinçli olarak `Json.Parsable`'ın alt türü değildir ve bir alan
++         ayrıştırıcısı yazmanın ötesinde kullanım için değildir.
++     entry .apply   bir `Json.Parsing`'i alan ayrıştırıcısı olarak uyarlar
++   entry .booleanParsable   bir JSON boolean'ını doğrudan okur
++   entry .doubleParsable   bir JSON sayısını doğrudan `Double` olarak okur
++   entry .floatParsable   bir JSON sayısını doğrudan `Float` olarak okur
++   entry .longParsable   bir JSON sayısını doğrudan `Long` olarak okur
++   entry .intParsable   bir JSON sayısını doğrudan `Int` olarak okur
++   entry .textParsable   bir JSON dizesini doğrudan `Text` olarak okur
++   entry .stringParsable   bir JSON dizesini doğrudan `String` olarak okur
++   entry .jsonParsable   tek bir değerin tamamını, yalnızca o değeri somutlaştırarak `Json` olarak okur
++   entry .optionParsable   `T` katıldığında bir `Option[T]` doğrudan ayrıştırılır
++   entry .arrayParsable   öğesi katıldığında herhangi bir `Iterable` koleksiyon doğrudan ayrıştırılır
++   entry .listParsable   `T` katıldığında bir `List[T]` doğrudan ayrıştırılır
++   entry .setParsable   `T` katıldığında bir `Set[T]` doğrudan ayrıştırılır
++   entry .seriesParsable   `T` katıldığında bir `Sequence[T]` doğrudan ayrıştırılır
++   entry .mapParsable   `V` katıldığında bir `Map[K, V]` doğrudan ayrıştırılır
++   entry .aggregableDerived   `import codecs.derived`: doğrudan bir ayrıştırıcı olsa bile ağaç üzerinden okur
++   entry .readableDerived   `import codecs.derived`: `Data`'nın tamamının ağaç üzerinden okunması
++   entry .encodableOverDerived   `import codecs.derived`: bir yazıcı olsa bile ağaç üzerinden yazar
++   entry .aggregableStrict   `import codecs.strict`: doğrudan okur ya da derlenemez
++       `.aggregableStrictFailure` ile birlikte bir çift oluşturur: `Json.Parsable`'ı olan bir tür doğrudan okunur,
++       olmayan bir tür ise, `codecs.direct`'in ağaca geri döneceği yerde, türü adlandıran bir
++       derleme hatasıdır.
++   entry .encodableOverStrict   `import codecs.strict`: doğrudan yazar ya da derlenemez
++   entry .Printable   bir değerin sıkışık JSON metnini hiçbir ağaç olmadan doğrudan bir yazıcıya yazan tür sınıfı
+
+@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
++       Doğrudan kullanım için değildir: `object Json`'un given öncelik zincirinin `Json3`'ün üstündeki bir katmanı.
++       Aşağıda belgelenen `decodable`, `encodable`, `optional`, `optionalEncodable`, `bytes`,
++       `field…` örnekleri, `optionalParsable`, `encodableOver`, `encodableOverData`,
++       `aggregableDirect` ve üç türetme nesnesini barındırır;
++       `object Json` onları miras alır.
++   entry #optionalEncodable   bir `Optional[T]`'yi kodlar: `Unset` yok olarak kodlanır, böylece nesne alanı atlar
++   entry #optional   bir `Optional[T]` alanını çözer: yok ya da `null`, kapsamdaki politikalara göre `Unset` olarak okunur
++       Yok bir anahtar `Unset` olarak, açık bir `null` `Unset` olarak okunur, iç çözücünün
++       reddettiği bir değer ise hata bildirir. Her biri çözümleme sırasında bir given'dan okunan bir politikadır:
++       `Decodable.Absence in Json`, `Decodable.Nullity in Json` ve `Decodable.Fault in Json`;
++       varsayılanları bu üçüdür, alternatifleri ise `optionalityOptions`
++       paketinin `strictJsonAbsence` (yok değer `Absent` bildirir), `strictJsonNulls` (bir `null`
++       iç çözücüye verilir) ve `lenientJsonFaults` (reddedilen bir değer, ortamdaki taktiğin `tolerate`'i
++       altında `Unset` olarak okunur; böylece hiçbir şey birikmez) given'larıdır.
++   entry #memory   bir JSON sayısını bayt sayısı olan `Memory`'ye çözer
++   entry #fieldOptional   bir `Optional[T]` alanını, kapsamdaki `optionalityOptions` politikalarına göre doğrudan okur
++   entry #fieldOption   bir `Option[T]` alanını doğrudan okur
++   entry #fieldArray   kapsamda bir `Factory` varken herhangi bir `Iterable` koleksiyon alanını doğrudan okur
++   entry #fieldList   bir `List[T]` alanını doğrudan okur
++   entry #fieldSet   bir `Set[T]` alanını doğrudan okur
++   entry #fieldSequence   bir `Sequence[T]` alanını doğrudan okur
++   entry #fieldMap   bir `Map[K, V]` alanını, her anahtarı metinden çözerek doğrudan okur
++   entry #optionalParsable   `T` katıldığında bir `Optional[T]` doğrudan ayrıştırılır
++   entry #encodableOver   `value.in[Text over Json]`: ağaç üzerinden bir değerin JSON metni
++       `read[T in Json]`'un yazma tarafındaki aynası: bir `Json`'a kodlar ve onu, `show`'un yapacağı gibi,
++       kapsamdaki `Json.Formatting` ile üretir. Bir `Json.Printable` bulunduğu ve biçimlendirme sıkışık olduğu
++       her yerde `.encodableOverPrinted` ondan önceliklidir.
++   entry #encodableOverData   `value.in[Data over Json]`: kapsamdaki `Codepage` ile bayt olarak aynı metin
++   entry #aggregableDirect   ağaç üzerinden `read[T in Json]`: girdinin tamamını ayrıştırır, ardından çözer
++       `Json.Decodable`'ı olan ama `Json.Parsable`'ı olmayan bir tür için okuma yolu: girdi
++       bir `Json`'a ayrıştırılır ve `as[T]` ile çözülür. Bir `Tactic[Parse.Error]`, bir
++       `Tactic[Json.Error]` ve bir `PositionTracking` gerektirir. Türün bir `Json.Parsable`'ı olduğunda
++       her zaman `.aggregableParsed` kazanır.
++   entry #decodable   evrensel `Json.Decodable`: `Json`'un kendisi, bir metin kodeki ya da türün yapısından türetme
++       `[value] => value is Json.Decodable`: bir değer ya `Json`'un kendisidir; ya bir `Decodable in
++       Text`'i vardır ve bu durumda bir JSON dizesi onun üzerinden çözülür; ya da `.DecodableDerivation` ile türetilen
++       bir case class, numaralandırma ya da sealed hiyerarşidir. Türün companion nesnesindeki elle yazılmış bir `Json.Decodable`
++       ondan önceliklidir.
++   entry #encodable   evrensel `Json.Encodable`: bir metin kodeki ya da türün yapısından türetme
++       `[value] => value is Json.Encodable`. `Encodable in Text`'i olan bir tür bir JSON
++       dizesi olarak kodlanır; bir case class alanlarından oluşan bir nesne olarak kodlanır (`@name` ya da
++       `@name[Json]` ile yeniden adlandırılır, yok olan `Optional`/`Option` alanları atlanır); bir numaralandırma ya da sealed
++       hiyerarşi, kapsamdaki `Discriminable in Json` ile etiketlenmiş varyantı olarak kodlanır. Türün
++       companion nesnesindeki elle yazılmış bir örnek ondan önceliklidir.
++   entry #DecodableDerivation   wisteria aracılığıyla bir case class ya da toplam tür için bir `Json.Decodable` türetir

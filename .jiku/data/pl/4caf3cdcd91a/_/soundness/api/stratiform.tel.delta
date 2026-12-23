@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
++         Operacyjne oblicze parsowania bezpośredniego. `Tel.Field` to `Tel.Parsing` z własnym
++         łańcuchem rozwiązywania, z którego `Tel.Parsable` jest wyłączony, aby nominalny
++         `Parsable` typu nigdy nie konkurował z instancją rezerwową pola: `Tel.fieldCollection`,
++         `Tel.fieldList`, `Tel.fieldSet`, `Tel.fieldSequence` i `Tel.fieldOptional` rozwiązują
++         najpierw opakowania działające element po elemencie, a `Tel.field` jest uniwersalną
++         instancją rezerwową – `Parsable`, jeśli typ go ma, potem `Decodable in Text`, potem derywacja
++         strukturalna, a na końcu most nad `Tel.Decodable`. Użytkownik pisze `Tel.Parsable`,
++         a nie `Tel.Field`.
++     entry .apply   przystosowuje dowolną instancję `Tel.Parsing` do użycia jako parser pola
++   entry .Type   przypisanie typów: sprawdza dokument względem schematu `Tels` i tworzy jego typowane drzewo `Tel.Element`
+
+@ 0 25 0 0d9b3e92a2d3d265147a6ad67d34759f
++   entry #decodable   ogólny `Tel.Decodable`: skalar kodeka tekstowego lub derywowany produkt albo suma
++       W zasięgu niejawnym dla każdego typu. Typ z `Decodable in Text` dekoduje przez niego swój
++       główny atom, jako `Scalar`; w przeciwnym razie produkt derywuje się pole po polu, a suma
++       jako pojedynczy związek potomny kluczowany nazwą wariantu w kebab-case (wyliczenie
++       złożone wyłącznie z singletonów dekoduje się przez swój kodek tekstowy). Słowa kluczowe
++       pól to nazwy pól w kebab-case, chyba że przemianowano je przez `@name[Tel](…)` lub gołe
++       `@name(…)`. Typy rekurencyjne się rozstrzygają: `Tree(value: Text, children:
++       List[Tree])` się derywuje.
++   entry #encodable   ogólny `Tel.Encodable`: skalar kodeka tekstowego lub derywowany produkt albo suma
++       Lustro `#decodable`. Produkt koduje się jako jeden związek potomny na pole; suma jako
++       związek kluczowany nazwą wariantu, przechowujący pola wariantu. W zasięgu niejawnym `Tel`
++       rozszerzenie `encode` tego givena może przesłonić `Encodable in Text` innej biblioteki dla
++       typu, który ma oba, dlatego `Tel.Acceptance#encode` jest składową.
++   entry #fieldCollection   parser pola dla kolekcji: elementy przez łańcuch `Tel.Field`, zebrane
++       Rozstrzyga się przed instancją rezerwową `Tel.field`, więc `List` nigdy nie zostanie
++       błędnie wyderywowana jako suma z własnego `Mirror`. Każde wystąpienie o tym samym słowie
++       kluczowym jest kumulowane, tak jak zbiera je dekoder drzewa.
++   entry #fieldList   parser pola dla `List`
++   entry #fieldSet   parser pola dla `Set`
++   entry #fieldSequence   parser pola dla `Sequence`
++   entry #fieldOptional   parser pola dla `Optional`: `Unset` dla brakującego słowa kluczowego lub pustego wpisu
++       Respektuje `optionalityOptions`. Wewnętrzny parser pochodzi z łańcucha pól po nazwie, więc
++       typ rekurencyjny przez `Optional` się rozstrzyga.
++   entry #encodableOver   `value.in[Text over Tel]`: wartość zakodowana do drzewa i przedstawiona jako tekst
++       Odpowiednik `read[T in Tel]` po stronie zapisu: tekst, który `show` przedstawiłby dla

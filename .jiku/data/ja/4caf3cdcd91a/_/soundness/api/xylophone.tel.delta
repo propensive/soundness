@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         直積の導出が各フィールドに対して解決する型クラスである。
++         その代替の given（`Xml3` から継承される `field`）は `.decodable` の順序をなぞるので、フィールドのワイヤ形式は直接の経路と木の経路で同一になる。明示的な `Xml.Parsable`、`Decodable in Text` のコーデック、構造的な導出、残る任意の `Decodable in Xml` に対する橋渡しの順である。
++         `Xml.Field(parsing)` は任意の `Xml.Parsing` をフィールドパーサーとして使えるように適合させる。
++     entry .apply   `Xml.Parsing` をキャプチャを保ったままフィールドパーサーとして適合させる
++   entry .intParsable   `Int` の直接パーサー：バッファされたバイト列から内容を直接読む
++       直接プリミティブ（`.intParsable`、`.longParsable`、`.shortParsable`、`.byteParsable`、`.doubleParsable`、`.floatParsable`、`.booleanParsable`）の一つで、木のプリミティブと完全に一致する。要素が存在しないか形が誤っている場合や、値がパースできない場合は、（中断ではなく）`Xml.Error` を発生させてゼロの番兵で処理を続けるので、`validate[Xml.Focus]` の下での蓄積はどちらの経路でも同じように振る舞う。
++       `Int`、`Long`、`Double`、`Boolean` は `Text` を実体化せずにバイト列からパースされる。
++   entry .longParsable   `Long` の直接パーサー、`.intParsable` と同様
++   entry .shortParsable   `Short` の直接パーサー、`.intParsable` と同様
++   entry .byteParsable   `Byte` の直接パーサー、`.intParsable` と同様
++   entry .doubleParsable   `Double` の直接パーサー、`.intParsable` と同様
++   entry .floatParsable   `Float` の直接パーサー、`.intParsable` と同様
++   entry .booleanParsable   `Boolean` の直接パーサー、`.intParsable` と同様
++   entry .fieldCollection   任意の `Iterable` コレクションに対する `Xml.Field`：同じ名前の子をすべて収集する
++       代替より上に宣言されているので、コレクションが `Reflection` の場合に達することはない（`List` 自身のミラーはそれを直和型として導出してしまう）。
++       要素はその要素自身のフィールドパーサーでパースされる。
++   entry .fieldList   `List[T]` に対する `Xml.Field`、`.fieldCollection` と同様
++   entry .fieldSet   `Set[T]` に対する `Xml.Field`、`.fieldCollection` と同様
++   entry .fieldSequence   `Sequence[T]` に対する `Xml.Field`、`.fieldCollection` と同様
++   entry .ParsableDerivation   ケースクラスとシールされた型に対する `Xml.Field` の Wisteria による導出

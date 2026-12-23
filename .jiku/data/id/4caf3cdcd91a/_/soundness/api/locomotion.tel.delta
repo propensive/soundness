@@ -1,0 +1,133 @@
+jiku 2 language
+
+@ 0 79 0 197d29cd9d09aa3313de2ad9c8b7d038
++   entry .intEncodable   sebuah `Int` sebagai varint `int32`
++       Nilai negatif memakan sepuluh byte penuh, sebagaimana ditetapkan proto3; nilai yang
++       diperkirakan negatif lebih baik bertipe `S32`, yang pengodean zig-zag-nya membuatnya tetap
++       pendek.
++   entry .longEncodable   sebuah `Long` sebagai varint `int64`
++   entry .booleanEncodable   sebuah `Boolean` sebagai varint 1 atau 0
++   entry .doubleEncodable   sebuah `Double` sebagai nilai 64-bit little-endian (`I64`)
++   entry .floatEncodable   sebuah `Float` sebagai nilai 32-bit little-endian (`I32`)
++   entry .textEncodable   `Text` sebagai byte UTF-8-nya, dibatasi panjang
++   entry .dataEncodable   `Data` sebagai field `bytes` yang dibatasi panjang
++   entry .sizedDataEncodable   blok `Data & Sized[n]` dikodekan persis seperti `Data` biasa
++       Sehingga blok yang ukurannya dibuktikan di tingkat tipe dikodekan tanpa kehilangan bukti itu.
++   entry .intDecodable   varint `int32` sebagai `Int`; nol bila tidak ada
++       Menerima `Tactic[Protobuf.Error]`, yang dimunculkan untuk varint yang terpotong atau cacat.
++       Setiap dekoder skalar membaca field yang tidak ada sebagai nilai nol proto3.
++   entry .longDecodable   varint `int64` sebagai `Long`; nol bila tidak ada
++   entry .booleanDecodable   varint sebagai `Boolean`: nilai bukan nol apa pun adalah `true`
++   entry .doubleDecodable   nilai tetap 64-bit sebagai `Double`; `0.0` bila tidak ada
++   entry .floatDecodable   nilai tetap 32-bit sebagai `Float`; `0.0f` bila tidak ada
++   entry .textDecodable   payload yang dibatasi panjang sebagai `Text`, didekode sebagai UTF-8
++   entry .dataDecodable   payload yang dibatasi panjang sebagai `Data`, byte-byte apa adanya
++   entry .u32Encodable   `U32` dari hypotenuse sebagai varint `uint32`
++       Tipe integer berukuran memilih ragam integer proto3 berdasarkan tipe, tanpa anotasi:
++       `U32`/`U64` adalah varint `uint` biasa, `S32`/`S64` adalah varint `sint` zig-zag, dan
++       `B32`/`B64` adalah `fixed32`/`fixed64` little-endian.
++   entry .u64Encodable   sebuah `U64` sebagai varint `uint64`
++   entry .s32Encodable   sebuah `S32` sebagai varint `sint32` zig-zag
++       Zig-zag memetakan 0, -1, 1, -2, … ke 0, 1, 2, 3, …, sehingga bilangan negatif kecil tetap
++       menjadi varint pendek, sedangkan sebuah `Int` akan memakan sepuluh byte.
++   entry .s64Encodable   sebuah `S64` sebagai varint `sint64` zig-zag
++   entry .b32Encodable   sebuah `B32` sebagai `fixed32`, empat byte little-endian
++   entry .b64Encodable   sebuah `B64` sebagai `fixed64`, delapan byte little-endian
++   entry .u32Decodable   varint `uint32` sebagai `U32`; memerlukan `Tactic[Protobuf.Error]`
++   entry .u64Decodable   varint `uint64` sebagai `U64`
++   entry .s32Decodable   varint `sint32` zig-zag sebagai `S32`
++   entry .s64Decodable   varint `sint64` zig-zag sebagai `S64`
++   entry .b32Decodable   sebuah `fixed32` sebagai `B32`
++   entry .b64Decodable   sebuah `fixed64` sebagai `B64`
++   entry .optionalEncodable   field `Optional[T]`: dikodekan bila diatur, `Absent` bila `Unset`
++       Kehadiran eksplisit: field yang tidak diatur tidak menulis apa pun, sedangkan skalar yang ada
++       dan bernilai nol menulis tag dan nilainya. Berlaku untuk tipe apa pun yang `Mandatable` ke
++       tipe dalamnya, sehingga `Optional[Text]`, `Optional[Point]`, dan `Optional[List[Int]]` semuanya
++       berfungsi.
++   entry .optionalDecodable   field yang tidak ada dibaca sebagai `Unset`; field yang ada melalui dekoder dalam
++   entry .packedEncodable   koleksi skalar `Packable` sebagai satu field `Len` yang packed
++       Bawaan proto3 untuk bilangan berulang: pengodean setiap elemen disambung menjadi satu field
++       yang dibatasi panjang. Mengungguli `Protobuf2#listEncodable` yang tanpa packing karena
++       `Packable` membatasi elemennya; koleksi kosong adalah `Absent`.
++   entry .packedDecodable   field `Packable` berulang, dari kemunculan yang packed maupun tanpa packing
++       Menerima kedua bentuk transmisi, sebagaimana dituntut spesifikasi proto3 dari sebuah pembaca:
++       kemunculan `Len` dipecah dengan `ProtobufParser.packed` menurut tipe transmisi elemen, dan
++       kemunculan lain apa pun adalah satu elemen. Memerlukan `Factory` untuk koleksi itu dan
++       `Tactic[Protobuf.Error]`.
++   entry .packedListEncodable   pengode packed untuk `List` prelude berelemen `Packable`
++       Koleksi prelude yang opaque bukan `Iterable`, sehingga `List`, `Set`, dan `Sequence`
++       masing-masing memiliki pasangan packed sendiri, yang mendelegasikan ke `packedEncodable` pada
++       tipe dasarnya.
++   entry .packedListDecodable   dekoder packed untuk `List` prelude
++   entry .packedSetEncodable   pengode packed untuk `Set` prelude berelemen `Packable`
++   entry .packedSetDecodable   dekoder packed untuk `Set` prelude
++   entry .packedSequenceEncodable   pengode packed untuk `Sequence` prelude berelemen `Packable`
++   entry .packedSequenceDecodable   dekoder packed untuk `Sequence` prelude
++   entry .intArrayEncodable   `Array[Int]^{}` yang beku sebagai field packed, dengan byte yang sama seperti bentuk `List`
++       Array beku berisi skalar yang dapat di-pack adalah representasi tanpa boxing dari field
++       numerik berulang: parser yang dihasilkan mengisinya melalui builder tanpa boxing dan printer
++       yang dihasilkan menelusurinya berdasarkan indeks, sehingga tidak ada elemen yang di-box di
++       jalur mana pun. Byte-nya persis sama dengan byte bentuk `List`, sehingga keduanya dapat saling
++       menggantikan dalam transmisi. Satu pasang instans per skalar, masing-masing murni seperti
++       instans milik skalar itu sendiri; `Array[Byte]^{}` adalah `Data`, sebuah skalar.
++   entry .longArrayEncodable   `Array[Long]^{}` yang beku sebagai field packed
++   entry .booleanArrayEncodable   `Array[Boolean]^{}` yang beku sebagai field packed
++   entry .doubleArrayEncodable   `Array[Double]^{}` yang beku sebagai field packed
++   entry .floatArrayEncodable   `Array[Float]^{}` yang beku sebagai field packed
++   entry .intArrayDecodable   field berulang, packed atau tanpa packing, sebagai `Array[Int]^{}` yang beku
++   entry .longArrayDecodable   field berulang, packed atau tanpa packing, sebagai `Array[Long]^{}` yang beku
++   entry .booleanArrayDecodable   field berulang, packed atau tanpa packing, sebagai `Array[Boolean]^{}` yang beku
++   entry .doubleArrayDecodable   field berulang, packed atau tanpa packing, sebagai `Array[Double]^{}` yang beku
++   entry .floatArrayDecodable   field berulang, packed atau tanpa packing, sebagai `Array[Float]^{}` yang beku
++   entry .mapEncodable   sebuah `Map[K, V]` sebagai pesan entri berulang, `{ key = 1; value = 2 }`
++       Format transmisi map proto3: setiap entri adalah pesan yang dibatasi panjang, yang field 1-nya
++       adalah kunci dan field 2-nya adalah nilai, sehingga sebuah `Map[Text, Int]` dalam transmisi
++       persis sama dengan `map<string, int32>`. Map kosong adalah `Absent`.
+
+@ 0 44 0 079d433f70c657ea10dae2cde9507082
++       Trait yang di-extend oleh objek `Protobuf`, sehingga setiap given-nya adalah anggota
++       `Protobuf` dan di-resolve dari cakupan implisit. Ini adalah lapisan terendah dari tiga
++       lapisan — di bawah `Protobuf1` (jalur langsung) dan objek itu sendiri (skalar, koleksi packed,
++       dan pemilih mode) — sehingga instans-instans umumnya hanya dipilih bila tidak ada yang lebih
++       spesifik yang berlaku: codec pesan turunan mengalah kepada codec yang ditulis tangan, instans
++       koleksi tanpa packing kepada instans packed untuk elemen `Packable`, dan pembacaan yang
++       mewujudkan pohon kepada parser langsung. Diekspor ke payung karena sebuah derivasi
++       menyebutnya.
++   entry #encodable   men-derive `Encodable in Protobuf` untuk tipe apa pun yang memiliki `Reflection` wisteria
++       Given inline yang mengekspansi `Protobuf.EncodableDerivation` untuk case class atau sum
++       tersegel; tipe yang tidak memiliki reflection maupun instans lain menggagalkan pencarian.
++   entry #decodable   men-derive `Decodable in Protobuf` untuk tipe apa pun yang memiliki `Reflection` wisteria
++   entry #listEncodable   `Iterable` apa pun sebagai field berulang tanpa packing, satu tag per elemen
++       Cadangan untuk elemen tanpa instans `Packable` — string, array byte, dan pesan bersarang —
++       yang masing-masing ditulis sebagai kemunculan terpisah dari field itu. Kemunculan `Repeated`
++       milik sebuah elemen diratakan ke dalamnya, kemunculan `Absent` dibuang, dan koleksi kosong
++       adalah `Absent`. Meng-capture codec elemen yang by-name.
++   entry #listDecodable   `Iterable` apa pun dari kemunculan-kemunculannya, melalui sebuah `Factory`
++       Mendekode setiap kemunculan dengan dekoder elemen. Field packed tetap dapat melakukan round
++       trip di sini bila tidak ada `Packable` dalam cakupan, karena dekoder elemen membaca satu
++       nilai.
++   entry #aliasListEncodable   pengode tanpa packing untuk `List` prelude
++       Koleksi prelude yang opaque tidak sesuai dengan `Iterable`, sehingga `List`, `Set`, dan
++       `Sequence` masing-masing memiliki pasangan alias yang dibangun pada tipe stdlib dasarnya.
++   entry #aliasListDecodable   dekoder tanpa packing untuk `List` prelude
++   entry #aliasSetEncodable   pengode tanpa packing untuk `Set` prelude
++   entry #aliasSetDecodable   dekoder tanpa packing untuk `Set` prelude
++   entry #aliasSequenceEncodable   pengode tanpa packing untuk `Sequence` prelude
++   entry #aliasSequenceDecodable   dekoder tanpa packing untuk `Sequence` prelude
++   entry #arrayEncodable   `Array[T]^{}` beku berisi pesan, teks, atau byte sebagai field berulang tanpa packing
++       Byte-nya sama dengan bentuk `List`, sehingga field pesan berulang dapat dideklarasikan sebagai
++       `Array[Message]^{}` dan dikumpulkan oleh parser yang dihasilkan tanpa satu sel per elemen.
++       Memerlukan `ClassTag`. Array beku berisi skalar `Packable` justru di-pack, melalui
++       `Protobuf.longArrayEncodable` dan saudara-saudaranya.
++   entry #arrayDecodable   field berulang sebagai `Array[T]^{}` yang beku, untuk elemen non-skalar
++   entry #aggregableIn   `read[T in Protobuf]` melalui pohon: agregasikan byte-nya, lalu `as[T]`
++       Given `(value in Protobuf) is Aggregable by Data` untuk `Decodable in Protobuf` apa pun, yang
++       meng-capture `Tactic[Protobuf.Error]`-nya. Satu blok di memori didekode di tempat, chain
++       berisi beberapa blok dikumpulkan terlebih dahulu menjadi satu blok, dan stream dikumpulkan
++       selagi tiba — dalam setiap kasus seluruh pesan ditahan, karena nilai `Protobuf` adalah
++       byte-byte-nya. `Protobuf1#aggregableParsed` mengunggulinya setiap kali sebuah `Parsable`
++       berada dalam cakupan.
++   entry #encodableOver   `value.in[Data over Protobuf]`: byte transmisi pesan itu
++       Cerminan sisi tulis dari `read[T in Protobuf]`: payload dari `Encodable in Protobuf` apa pun
++       yang ter-resolve, sehingga ia mencetak langsung bila sebuah `Printable` berada dalam cakupan
++       dan mengodekan melalui pohon bila tidak.

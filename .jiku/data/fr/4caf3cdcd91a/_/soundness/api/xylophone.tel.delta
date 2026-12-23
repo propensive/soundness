@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 1 0 06c9443445a55c8d0617f963974b0370
++   entry .fieldSequence
++     info
++         le `Xml.Field` d'une `Sequence[T]`, comme `.fieldCollection`

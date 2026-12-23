@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
++         La cara operativa del análisis directo. `Tel.Field` es un `Tel.Parsing` con su propia
++         cadena de resolución, de la que se mantiene fuera `Tel.Parsable` para que el `Parsable`
++         nominal de un tipo nunca compita con la alternativa de campo: `Tel.fieldCollection`,
++         `Tel.fieldList`, `Tel.fieldSet`, `Tel.fieldSequence` y `Tel.fieldOptional` resuelven primero
++         los envoltorios elemento a elemento, y `Tel.field` es la alternativa universal —un
++         `Parsable` si el tipo lo tiene, después un `Decodable in Text`, después la derivación
++         estructural, y después el puente sobre un `Tel.Decodable`—. Un usuario escribe un
++         `Tel.Parsable`, no un `Tel.Field`.
++     entry .apply   adapta cualquier instancia de `Tel.Parsing` para usarla como analizador de campos
++   entry .Type   asignación de tipos: comprueba un documento contra un esquema `Tels` y produce su árbol tipado de `Tel.Element`
+
+@ 0 32 0 1b62e2bc9e6444b90010d8d3581b28f1
++   entry #decodable   el `Tel.Decodable` general: el escalar de un códec de texto, o un producto o una suma derivados
++       En el ámbito implícito de todos los tipos. Un tipo con un `Decodable in Text` decodifica
++       su átomo principal mediante él, como un `Scalar`; en caso contrario, un producto se
++       deriva campo a campo, y una suma como un único compuesto hijo cuya clave es el nombre de
++       la variante en kebab-case (una enumeración formada solo por singletons se decodifica
++       mediante su códec de texto). Las palabras clave de los campos son los nombres de los
++       campos en kebab-case, salvo que se renombren con `@name[Tel](…)` o con un `@name(…)`
++       simple. Los tipos recursivos se resuelven: `Tree(value: Text, children: List[Tree])` se
++       deriva.
++   entry #encodable   el `Tel.Encodable` general: el escalar de un códec de texto, o un producto o una suma derivados
++       El reflejo de `#decodable`. Un producto se codifica como un compuesto hijo por campo; una
++       suma como un compuesto cuya clave es el nombre de la variante y que contiene los campos
++       de la variante. Dentro del ámbito implícito de `Tel`, la extensión `encode` de este given
++       puede ocultar el `Encodable in Text` de otra biblioteca para un tipo que tenga ambos, y
++       por eso `Tel.Acceptance#encode` es un miembro.
++   entry #fieldCollection   el analizador de campo para una colección: los elementos mediante la cadena `Tel.Field`, agrupados
++       Se resuelve antes que la alternativa `Tel.field`, así que una `List` nunca se deriva por
++       error como una suma a partir de su propio `Mirror`. Se acumulan todas las apariciones con
++       la misma palabra clave, igual que las agrupa el decodificador del árbol.
++   entry #fieldList   el analizador de campo para una `List`
++   entry #fieldSet   el analizador de campo para un `Set`
++   entry #fieldSequence   el analizador de campo para una `Sequence`
++   entry #fieldOptional   el analizador de campo para un `Optional`: `Unset` para una palabra clave ausente o una entrada vacía
++       Respeta `optionalityOptions`. El analizador interno procede de la cadena de campos por
++       nombre, así que un tipo recursivo a través de `Optional` se resuelve.
++   entry #encodableOver   `value.in[Text over Tel]`: el valor codificado como árbol y representado como texto
++       El reflejo, en el lado de la escritura, de `read[T in Tel]`: el texto que `show`
++       representaría para `value.in[Tel]`.
++   entry #encodableOverData   `value.in[Data over Tel]`: el mismo texto como bytes, en la `Codepage` que está en el ámbito
++       Necesita una `Codepage`, como `codepages.utf8Codepage`.
++   entry #aggregableIn   `source.read[T in Tel]` para un tipo sin `Tel.Parsable`: analiza el árbol y después decodifica
++       Forma abreviada de `source.read[Tel].as[T]`, con el mismo seguimiento de posiciones y
++       los mismos focos. Tiene menor prioridad que `.aggregableParsed`, que gana cuando el tipo
++       se analiza directamente.
++   entry #ParsableDerivation   la derivación con Wisteria de los analizadores de campo directos, que hay detrás de `Tel.Parsable.derived`

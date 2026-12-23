@@ -6,8 +6,7 @@ jiku 2 release
 @ 0 1 0 070802d957c901481ce8d02689c55c93
 +     field the type does not have is a compile error, _`Type` has no field `name`; its fields are …_.
 
-@ 0 1 0 1c92e32d5cd412a8068a02dec0037caf
-+       - `ordinalList` and `ordinalSequence`: an `Ordinal` picks one element of a `List` or a
+% 0 1 0 046f2b3e8b197170119dcb945cf10b8f
 
 @ 0 1 0 0421cd466d07af320d6d252c4dc546e4
 +       - `at`: a key picks one value of a `Map`, unchanged if absent, behind `dysasymptotics.linearEdit`;
@@ -19,6 +18,6 @@ jiku 2 release
 @ 4 0 0 0311f8e1955dbe0b156a799d2151d34d
 +       import dysasymptotics.linearEdit
 
-@ 0 2 0 1d07c67ea7fecc9d03c0292116cc963c
+@ 0 2 0 1dd4a9802ffd68651d827fa5a5088ce9
 +   entry .ordinalSequence   an `Ordinal` as the optic onto one element of a `Sequence`
 +   entry .at              a key as the optic onto its value in a `Map`; an absent key leaves the map unchanged; needs `dysasymptotics.linearEdit`

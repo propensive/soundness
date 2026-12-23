@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
++         直接パースの実務を担う面である。
++         `Tel.Field` は独自の解決の連鎖を持つ `Tel.Parsing` であり、`Tel.Parsable` はその連鎖から外されている。そのため、型の名目的な `Parsable` がフィールドのフォールバックと競合することはない。`Tel.fieldCollection`、`Tel.fieldList`、`Tel.fieldSet`、`Tel.fieldSequence`、`Tel.fieldOptional` が要素ごとのラッパーを先に解決し、`Tel.field` が汎用のフォールバックである。型が `Parsable` を持てばそれ、次に `Decodable in Text`、次に構造による導出、次に `Tel.Decodable` に対するブリッジである。
++         ユーザーが書くのは `Tel.Parsable` であり、`Tel.Field` ではない。
++     entry .apply   任意の `Tel.Parsing` インスタンスをフィールドパーサーとして使えるように適合させる
++   entry .Type   型の割り当て：ドキュメントを `Tels` スキーマに照らして検査し、型付きの `Tel.Element` 木を生成する
+
+@ 0 32 0 1b62e2bc9e6444b90010d8d3581b28f1
++   entry #decodable   包括的な `Tel.Decodable`：テキストのコーデックによるスカラー、または導出された直積型や直和型
++       すべての型の暗黙のスコープにある。
++       `Decodable in Text` を持つ型は、その主アトムをそれを通して `Scalar` としてデコードする。そうでなければ、直積型はフィールドごとに導出され、直和型は、バリアントの名前をケバブケースにしたキーワードを持つ単一の子コンパウンドとして導出される（すべてがシングルトンの enum はテキストのコーデックを通してデコードされる）。
++       フィールドのキーワードは、`@name[Tel](…)` または裸の `@name(…)` で名前を変えない限り、フィールド名をケバブケースにしたものである。
++       再帰的な型も解決される：`Tree(value: Text, children: List[Tree])` は導出できる。
++   entry #encodable   包括的な `Tel.Encodable`：テキストのコーデックによるスカラー、または導出された直積型や直和型
++       `#decodable` の鏡像である。
++       直積型はフィールドごとに一つの子コンパウンドとしてエンコードされ、直和型はバリアントの名前をキーワードとし、バリアントのフィールドを保持するコンパウンドとしてエンコードされる。
++       `Tel` の暗黙のスコープの中では、両方を持つ型について、この given の `encode` 拡張が別のライブラリの `Encodable in Text` を隠すことがある。そのため `Tel.Acceptance#encode` はメンバーになっている。
++   entry #fieldCollection   コレクションのためのフィールドパーサー：要素を `Tel.Field` の連鎖を通して集める
++       `Tel.field` の代替より前に解決されるので、`List` がそれ自身の `Mirror` から誤って直和型として導出されることはない。
++       木のデコーダーが集めるのと同様に、同じキーワードのすべての出現が蓄積される。
++   entry #fieldList   `List` のためのフィールドパーサー
++   entry #fieldSet   `Set` のためのフィールドパーサー
++   entry #fieldSequence   `Sequence` のためのフィールドパーサー
++   entry #fieldOptional   `Optional` のためのフィールドパーサー：キーワードがないか空のエントリーでは `Unset`
++       `optionalityOptions` に従う。内側のパーサーはフィールドの連鎖から名前で得られるので、`Optional` を通して再帰する型も解決される。
++   entry #encodableOver   `value.in[Text over Tel]`：値を木にエンコードし、テキストとして描画したもの
++       `read[T in Tel]` の書き込み側の鏡像であり、`value.in[Tel]` に対して `show` が描画するテキストである。
++   entry #encodableOverData   `value.in[Data over Tel]`：同じテキストを、スコープにある `Codepage` でバイト列にしたもの
++       `codepages.utf8Codepage` のような `Codepage` が必要である。
++   entry #aggregableIn   `Tel.Parsable` を持たない型のための `source.read[T in Tel]`：木をパースしてからデコードする
++       `source.read[Tel].as[T]` の略記であり、同じ位置追跡とフォーカスを持つ。
++       `.aggregableParsed` より優先度が低く、型を直接パースできる場合はそちらが選ばれる。
++   entry #ParsableDerivation   `Tel.Parsable.derived` の背後にある、直接のフィールドパーサーの Wisteria による導出

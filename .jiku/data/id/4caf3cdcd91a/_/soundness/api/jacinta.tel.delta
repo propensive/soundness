@@ -1,0 +1,83 @@
+jiku 2 language
+
+@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
++         Typeclass yang di-resolve derivasi product per field: `Json.Field(parsing)` mengadaptasi
++         `Json.Parsing` apa pun (`.apply`). Instans-instansnya adalah `.fieldOptional`,
++         `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` dan `.fieldMap`
++         untuk kasus per elemen, dan `.field`, cadangan universal, sehingga product bersarang
++         diurai secara langsung bahkan ketika hanya tipe terluar yang memilih opt-in. Sengaja
++         tidak dibuat sebagai subtipe `Json.Parsable`, dan tidak untuk dipakai di luar penulisan
++         parser field.
++     entry .apply   mengadaptasi `Json.Parsing` sebagai parser field
++   entry .booleanParsable   membaca boolean JSON secara langsung
++   entry .doubleParsable   membaca angka JSON secara langsung sebagai `Double`
++   entry .floatParsable   membaca angka JSON secara langsung sebagai `Float`
++   entry .longParsable   membaca angka JSON secara langsung sebagai `Long`
++   entry .intParsable   membaca angka JSON secara langsung sebagai `Int`
++   entry .textParsable   membaca string JSON secara langsung sebagai `Text`
++   entry .stringParsable   membaca string JSON secara langsung sebagai `String`
++   entry .jsonParsable   membaca satu nilai utuh sebagai `Json`, hanya mematerialisasi nilai itu
++   entry .optionParsable   `Option[T]` diurai secara langsung ketika `T` telah memilih opt-in
++   entry .arrayParsable   koleksi `Iterable` apa pun diurai secara langsung ketika elemennya telah memilih opt-in
++   entry .listParsable   `List[T]` diurai secara langsung ketika `T` telah memilih opt-in
++   entry .setParsable   `Set[T]` diurai secara langsung ketika `T` telah memilih opt-in
++   entry .seriesParsable   `Sequence[T]` diurai secara langsung ketika `T` telah memilih opt-in
++   entry .mapParsable   `Map[K, V]` diurai secara langsung ketika `V` telah memilih opt-in
++   entry .aggregableDerived   `import codecs.derived`: membaca melalui pohon bahkan ketika parser langsung tersedia
++   entry .readableDerived   `import codecs.derived`: pembacaan seluruh `Data` melalui pohon
++   entry .encodableOverDerived   `import codecs.derived`: menulis melalui pohon bahkan ketika pencetak tersedia
++   entry .aggregableStrict   `import codecs.strict`: membaca secara langsung, atau gagal dikompilasi
++       Bersama `.aggregableStrictFailure`, sepasang: tipe yang memiliki `Json.Parsable` dibaca
++       secara langsung, dan tipe yang tidak memilikinya merupakan galat kompilasi yang menyebutkan
++       tipe itu, sedangkan `codecs.direct` akan kembali ke pohon.
++   entry .encodableOverStrict   `import codecs.strict`: menulis secara langsung, atau gagal dikompilasi
++   entry .Printable   typeclass yang menulis teks JSON ringkas sebuah nilai langsung ke penulis, tanpa pohon
+
+@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
++       Tidak untuk digunakan secara langsung: satu lapisan dari rantai prioritas given milik
++       `object Json`, di atas `Json3`. Memuat `decodable`, `encodable`, `optional`,
++       `optionalEncodable`, `bytes`, instans-instans `field…`, `optionalParsable`,
++       `encodableOver`, `encodableOverData`, `aggregableDirect`, dan ketiga objek derivasi, yang
++       didokumentasikan di bawah; `object Json` mewarisinya.
++   entry #optionalEncodable   mengodekan `Optional[T]`: `Unset` dikodekan sebagai tidak ada, sehingga objek menghilangkan field itu
++   entry #optional   mendekode field `Optional[T]`: tidak ada atau `null` terbaca sebagai `Unset`, menurut kebijakan dalam cakupan
++       Kunci yang tidak ada terbaca sebagai `Unset`, `null` eksplisit terbaca sebagai `Unset`, dan
++       nilai yang ditolak dekoder di dalamnya memunculkan galat. Masing-masing adalah kebijakan,
++       dibaca dari sebuah given saat resolusi: `Decodable.Absence in Json`,
++       `Decodable.Nullity in Json`, dan `Decodable.Fault in Json`, yang bawaannya adalah ketiga
++       perilaku itu, dan yang alternatifnya adalah `strictJsonAbsence` (ketiadaan memunculkan
++       `Absent`), `strictJsonNulls` (`null` diserahkan kepada dekoder di dalamnya), dan
++       `lenientJsonFaults` (nilai yang ditolak terbaca sebagai `Unset`, di bawah `tolerate` milik
++       taktik ambien, sehingga tidak ada yang terakumulasi) dari paket `optionalityOptions`.
++   entry #memory   mendekode angka JSON menjadi `Memory`, sebuah jumlah byte
++   entry #fieldOptional   membaca field `Optional[T]` secara langsung, menurut kebijakan `optionalityOptions` dalam cakupan
++   entry #fieldOption   membaca field `Option[T]` secara langsung
++   entry #fieldArray   membaca field koleksi `Iterable` apa pun secara langsung, dengan `Factory` dalam cakupan
++   entry #fieldList   membaca field `List[T]` secara langsung
++   entry #fieldSet   membaca field `Set[T]` secara langsung
++   entry #fieldSequence   membaca field `Sequence[T]` secara langsung
++   entry #fieldMap   membaca field `Map[K, V]` secara langsung, mendekode setiap kunci dari teks
++   entry #optionalParsable   `Optional[T]` diurai secara langsung jika `T` telah memilih ikut serta
++   entry #encodableOver   `value.in[Text over Json]`: teks JSON dari sebuah nilai, melalui pohon
++       Cerminan sisi tulis dari `read[T in Json]`: mengodekan ke `Json` dan menampilkannya dalam
++       `Json.Formatting` dalam cakupan, seperti yang dilakukan `show`. Dikalahkan oleh
++       `.encodableOverPrinted` di mana pun `Json.Printable` ada dan formatnya ringkas.
++   entry #encodableOverData   `value.in[Data over Json]`: teks yang sama sebagai byte, dalam `Codepage` dalam cakupan
++   entry #aggregableDirect   `read[T in Json]` melalui pohon: urai seluruh input, lalu dekode
++       Jalur baca untuk tipe yang memiliki `Json.Decodable` tetapi tidak memiliki
++       `Json.Parsable`: input diurai menjadi `Json` dan didekode dengan `as[T]`. Memerlukan
++       `Tactic[Parse.Error]`, `Tactic[Json.Error]`, dan `PositionTracking`.
++       `.aggregableParsed` menang kapan pun tipe itu memiliki `Json.Parsable`.
++   entry #decodable   `Json.Decodable` universal: `Json` itu sendiri, codec teks, atau derivasi dari bentuk tipe
++       `[value] => value is Json.Decodable`: sebuah nilai adalah `Json` itu sendiri; atau memiliki
++       `Decodable in Text`, dalam hal itu string JSON didekode melaluinya; atau merupakan case
++       class, enumerasi, atau hierarki sealed, yang diderivasi oleh `.DecodableDerivation`.
++       `Json.Decodable` yang ditulis tangan di objek pendamping tipe itu mengalahkannya.
++   entry #encodable   `Json.Encodable` universal: codec teks, atau derivasi dari bentuk tipe
++       `[value] => value is Json.Encodable`. Tipe yang memiliki `Encodable in Text` dikodekan
++       sebagai string JSON; case class dikodekan sebagai objek berisi field-field-nya (diganti
++       namanya oleh `@name` atau `@name[Json]`, field `Optional`/`Option` dihilangkan jika tidak
++       ada); enumerasi atau hierarki sealed dikodekan sebagai variannya, diberi tag oleh
++       `Discriminable in Json` dalam cakupan. Instans yang ditulis tangan di objek pendamping
++       tipe itu mengalahkannya.
++   entry #DecodableDerivation   menderivasi `Json.Decodable` untuk case class atau tipe sum, melalui wisteria

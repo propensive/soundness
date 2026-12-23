@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 096bc1ef8e5863811f8a7dbf48be64a9
++   entry .packedSequenceEncodable   o codificador compactado para o `Sequence` do prelúdio de elementos `Packable`
++   entry .packedSequenceDecodable   o descodificador compactado para o `Sequence` do prelúdio
+
+@ 0 2 0 01960096334babc3051bd84f83172a58
++   entry #aliasSequenceEncodable   o codificador não compactado para o `Sequence` do prelúdio
++   entry #aliasSequenceDecodable   o descodificador não compactado para o `Sequence` do prelúdio

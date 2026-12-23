@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 28 0 04860f483f2dd0f70e7756a7fa393f82
++         积派生为每个字段解析的类型类。
++         它的回退 given（`field`，继承自 `Xml3`）与 `.decodable` 的顺序一致，使字段的传输格式在直接路径和树路径上完全相同：显式的 `Xml.Parsable`、`Decodable in Text` 编解码器、结构派生，或基于任何剩余的 `Decodable in Xml` 的桥接。
++         `Xml.Field(parsing)` 把任意 `Xml.Parsing` 适配为字段解析器。
++     entry .apply   把一个 `Xml.Parsing` 适配为字段解析器，保留它的捕获
++   entry .intParsable   直接的 `Int` 解析器：直接从缓冲的字节中读取内容
++       直接原语之一（`.intParsable`、`.longParsable`、`.shortParsable`、`.byteParsable`、`.doubleParsable`、`.floatParsable`、`.booleanParsable`），与树原语完全一致：缺失或形状不对的元素以及无法解析的值会抛出 `Xml.Error`（而不是中止），并以零哨兵值继续，因此 `validate[Xml.Focus]` 下的累积在两条路径上表现相同。
++       `Int`、`Long`、`Double` 和 `Boolean` 直接从字节解析，不实体化 `Text`。
++   entry .longParsable   直接的 `Long` 解析器，同 `.intParsable`
++   entry .shortParsable   直接的 `Short` 解析器，同 `.intParsable`
++   entry .byteParsable   直接的 `Byte` 解析器，同 `.intParsable`
++   entry .doubleParsable   直接的 `Double` 解析器，同 `.intParsable`
++   entry .floatParsable   直接的 `Float` 解析器，同 `.intParsable`
++   entry .booleanParsable   直接的 `Boolean` 解析器，同 `.intParsable`
++   entry .fieldCollection   任意 `Iterable` 集合的 `Xml.Field`：收集每个同名的子元素
++       声明在回退之上，使集合永远不会到达它的 `Reflection` 分支（`List` 自身的镜像会把它作为和类型派生）。
++       各项通过元素自身的字段解析器解析。
++   entry .fieldList   `List[T]` 的 `Xml.Field`，同 `.fieldCollection`
++   entry .fieldSet   `Set[T]` 的 `Xml.Field`，同 `.fieldCollection`
++   entry .fieldSequence   `Sequence[T]` 的 `Xml.Field`，同 `.fieldCollection`
++   entry .ParsableDerivation   为 case class 和密封类型对 `Xml.Field` 进行的 Wisteria 派生

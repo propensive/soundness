@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 5 0 076a81361390888000ff511f0325e6e7
++       - `ordinalList` et `ordinalSequence` : un `Ordinal` choisit un élément d'une `List` ou d'une
++         `Sequence`, qui reste inchangée si l'ordinal dépasse sa fin ;
++       - `at` : une clé choisit une valeur d'une `Map`, qui reste inchangée si la clé est absente ;
++       - `filter` : un `Filter` sur les clés choisit chaque valeur d'une `Map` dont la clé
++         correspond ;
++       - `filter2` : un `Filter` sur les éléments choisit chaque élément d'une `List` qui
++         correspond.
+
+@ 0 1 0 13cff1afc42a5bd1196fab582681f95a
++   entry .ordinalSequence
++     info
++         un `Ordinal` comme optique sur un élément d'une `Sequence`

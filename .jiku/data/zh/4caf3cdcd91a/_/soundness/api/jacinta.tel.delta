@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
++         乘积派生为每个字段解析的类型类：`Json.Field(parsing)` 适配任何 `Json.Parsing`（`.apply`）。
++         它的实例有用于逐元素情形的 `.fieldOptional`、`.fieldOption`、`.fieldArray`、`.fieldList`、`.fieldSet`、`.fieldSequence` 和 `.fieldMap`，以及通用回退 `.field`，因此即使只有外层类型选择启用，嵌套的乘积类型也会直接解析。
++         它刻意不是 `Json.Parsable` 的子类型，也不用于编写字段解析器以外的用途。
++     entry .apply   把 `Json.Parsing` 适配为字段解析器
++   entry .booleanParsable   直接读取 JSON 布尔值
++   entry .doubleParsable   直接把 JSON 数字读取为 `Double`
++   entry .floatParsable   直接把 JSON 数字读取为 `Float`
++   entry .longParsable   直接把 JSON 数字读取为 `Long`
++   entry .intParsable   直接把 JSON 数字读取为 `Int`
++   entry .textParsable   直接把 JSON 字符串读取为 `Text`
++   entry .stringParsable   直接把 JSON 字符串读取为 `String`
++   entry .jsonParsable   把一个完整的值读取为 `Json`，只具体化这一个值
++   entry .optionParsable   当 `T` 已选择启用时，`Option[T]` 直接解析
++   entry .arrayParsable   当元素已选择启用时，任何 `Iterable` 集合直接解析
++   entry .listParsable   当 `T` 已选择启用时，`List[T]` 直接解析
++   entry .setParsable   当 `T` 已选择启用时，`Set[T]` 直接解析
++   entry .seriesParsable   当 `T` 已选择启用时，`Sequence[T]` 直接解析
++   entry .mapParsable   当 `V` 已选择启用时，`Map[K, V]` 直接解析
++   entry .aggregableDerived   `import codecs.derived`：即使存在直接解析器，也经由树读取
++   entry .readableDerived   `import codecs.derived`：经由树读取整个 `Data`
++   entry .encodableOverDerived   `import codecs.derived`：即使存在打印器，也经由树写出
++   entry .aggregableStrict   `import codecs.strict`：直接读取，否则编译失败
++       与 `.aggregableStrictFailure` 构成一对：具有 `Json.Parsable` 的类型直接读取，没有的类型则产生一个指明该类型的编译错误，而 `codecs.direct` 在这种情况下会回退到树。
++   entry .encodableOverStrict   `import codecs.strict`：直接写出，否则编译失败
++   entry .Printable   把值的紧凑 JSON 文本直接写入写入器、不经过树的类型类
+
+@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
++       不供直接使用：`object Json` 的 given 优先级链中的一层，位于 `Json3` 之上。
++       持有 `decodable`、`encodable`、`optional`、`optionalEncodable`、`bytes`、各个 `field…` 实例、`optionalParsable`、`encodableOver`、`encodableOverData`、`aggregableDirect` 以及三个派生对象，文档见下文；`object Json` 继承它们。
++   entry #optionalEncodable   编码 `Optional[T]`：`Unset` 编码为缺失，因此对象会省略该字段
++   entry #optional   解码 `Optional[T]` 字段：按作用域内的方针，缺失或 `null` 读作 `Unset`
++       缺失的键读作 `Unset`，显式的 `null` 读作 `Unset`，内部解码器拒绝的值会抛出错误。
++       每一项都是一个方针，在解析时从 given 读取：`Decodable.Absence in Json`、`Decodable.Nullity in Json` 和 `Decodable.Fault in Json`，默认值就是上述三种行为，备选则是 `optionalityOptions` 包中的 `strictJsonAbsence`（缺失时抛出 `Absent`）、`strictJsonNulls`（把 `null` 交给内部解码器）和 `lenientJsonFaults`（被拒绝的值在环境战术的 `tolerate` 下读作 `Unset`，因此不累积任何错误）。
++   entry #memory   把 JSON 数字解码为 `Memory`，即字节数
++   entry #fieldOptional   按作用域内的 `optionalityOptions` 方针直接读取 `Optional[T]` 字段
++   entry #fieldOption   直接读取 `Option[T]` 字段
++   entry #fieldArray   在作用域内有 `Factory` 时，直接读取任何 `Iterable` 集合字段
++   entry #fieldList   直接读取 `List[T]` 字段
++   entry #fieldSet   直接读取 `Set[T]` 字段
++   entry #fieldSequence   直接读取 `Sequence[T]` 字段
++   entry #fieldMap   直接读取 `Map[K, V]` 字段，每个键从文本解码
++   entry #optionalParsable   `T` 选择启用时，`Optional[T]` 可直接解析
++   entry #encodableOver   `value.in[Text over Json]`：通过树得到值的 JSON 文本
++       `read[T in Json]` 在写入一侧的镜像：编码为 `Json`，并像 `show` 那样按作用域内的 `Json.Formatting` 渲染。
++       只要存在 `Json.Printable` 且格式是紧凑的，`.encodableOverPrinted` 的优先级就高于它。
++   entry #encodableOverData   `value.in[Data over Json]`：同样的文本，以作用域内 `Codepage` 编码的字节
++   entry #aggregableDirect   通过树执行 `read[T in Json]`：解析整个输入，然后解码
++       适用于有 `Json.Decodable` 但没有 `Json.Parsable` 的类型的读取路径：输入被解析为 `Json`，再用 `as[T]` 解码。
++       需要一个 `Tactic[Parse.Error]`、一个 `Tactic[Json.Error]` 和一个 `PositionTracking`。
++       只要类型有 `Json.Parsable`，`.aggregableParsed` 就会胜出。
++   entry #decodable   通用的 `Json.Decodable`：`Json` 本身、文本编解码器，或根据类型形状的派生
++       `[value] => value is Json.Decodable`：值是 `Json` 本身；或具有 `Decodable in Text`，此时 JSON 字符串通过它解码；或是 case class、枚举或密封层次结构，由 `.DecodableDerivation` 派生。
++       类型伴生对象中手写的 `Json.Decodable` 优先级高于它。
++   entry #encodable   通用的 `Json.Encodable`：文本编解码器，或根据类型形状的派生
++       `[value] => value is Json.Encodable`。
++       具有 `Encodable in Text` 的类型编码为 JSON 字符串；case class 编码为由其字段组成的对象（按 `@name` 或 `@name[Json]` 重命名，`Optional`/`Option` 字段缺失时省略）；枚举或密封层次结构编码为它的变体，并按作用域内的 `Discriminable in Json` 加上标签。
++       类型伴生对象中手写的实例优先级高于它。
++   entry #DecodableDerivation   通过 wisteria 为 case class 或和类型派生 `Json.Decodable`

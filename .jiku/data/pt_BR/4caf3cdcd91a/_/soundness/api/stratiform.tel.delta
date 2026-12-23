@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
++         A face operacional do parsing direto. `Tel.Field` é um `Tel.Parsing` com sua própria
++         cadeia de resolução, da qual `Tel.Parsable` é mantido fora para que o `Parsable` nominal
++         de um tipo nunca concorra com o fallback de campo: `Tel.fieldCollection`,
++         `Tel.fieldList`, `Tel.fieldSet`, `Tel.fieldSequence` e `Tel.fieldOptional` resolvem
++         primeiro os wrappers elemento a elemento, e `Tel.field` é o fallback universal — um
++         `Parsable`, se o tipo tiver um, depois um `Decodable in Text`, depois a derivação
++         estrutural e depois a ponte sobre um `Tel.Decodable`. Um usuário escreve um
++         `Tel.Parsable`, não um `Tel.Field`.
++     entry .apply   adapta qualquer instância de `Tel.Parsing` para uso como parser de campo
++   entry .Type   atribuição de tipos: verifica um documento contra um schema `Tels` e produz sua árvore tipada de `Tel.Element`
+
+@ 0 25 0 0d9b3e92a2d3d265147a6ad67d34759f
++   entry #decodable   o `Tel.Decodable` genérico: o escalar de um codec de texto, ou um produto ou soma derivado
++       No escopo implícito para todo tipo. Um tipo com um `Decodable in Text` decodifica o seu
++       átomo primário por meio dele, como um `Scalar`; caso contrário, um produto é derivado campo
++       a campo, e uma soma como um único composto filho com a chave do nome da variante em
++       kebab-case (um enum composto só de singletons é decodificado por meio do seu codec de
++       texto). As palavras-chave dos campos são os nomes dos campos em kebab-case, a menos que
++       sejam renomeados com `@name[Tel](…)` ou com um `@name(…)` simples. Tipos recursivos são
++       resolvidos: um `Tree(value: Text, children: List[Tree])` é derivado.
++   entry #encodable   o `Tel.Encodable` genérico: o escalar de um codec de texto, ou um produto ou soma derivado
++       O espelho de `#decodable`. Um produto é codificado como um composto filho por campo; uma
++       soma como um composto com a chave do nome da variante, que contém os campos da variante.
++       Dentro do escopo implícito de `Tel`, a extensão `encode` deste given pode ocultar o
++       `Encodable in Text` de outra biblioteca para um tipo que tem ambos, e é por isso que
++       `Tel.Acceptance#encode` é um membro.
++   entry #fieldCollection   o parser de campo para uma coleção: os elementos por meio da cadeia `Tel.Field`, reunidos
++       É resolvido antes do fallback `Tel.field`, de modo que uma `List` nunca é derivada por
++       engano como uma soma a partir do seu próprio `Mirror`. Todas as ocorrências da mesma
++       palavra-chave se acumulam, assim como o decodificador de árvore as reúne.
++   entry #fieldList   o parser de campo para uma `List`
++   entry #fieldSet   o parser de campo para um `Set`
++   entry #fieldSequence   o parser de campo para uma `Sequence`
++   entry #fieldOptional   o parser de campo para um `Optional`: `Unset` para uma palavra-chave ausente ou uma entrada vazia
++       Respeita `optionalityOptions`. O parser interno vem da cadeia de campos pelo nome, de modo
++       que um tipo recursivo por meio de `Optional` é resolvido.
++   entry #encodableOver   `value.in[Text over Tel]`: o valor codificado em uma árvore e renderizado como texto
++       O espelho, do lado da escrita, de `read[T in Tel]`: o texto que `show` renderizaria para

@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 7 0 1e8a1db1c716b6651779530ced365cb4
++     detail
++         La classe de types que la dérivation de produit résout pour chaque champ :
++         `Json.Field(parsing)` adapte n'importe quel `Json.Parsing` (`.apply`). Ses instances sont
++         `.fieldOptional`, `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence`
++         et `.fieldMap` pour les cas élément par élément, et `.field`, le repli universel, de sorte
++         que les produits imbriqués s'analysent directement même là où seul le type extérieur a
++         fait ce choix. Délibérément pas un sous-type de `Json.Parsable`, et pas destiné à un autre
++         usage que l'écriture d'un analyseur de champ.
+
+@ 0 1 0 04e244cf5189a77a1230044869583360
++   entry #fieldSequence
++     info
++         lit directement un champ `Sequence[T]`

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 8 0 0c9ae6292671d0571981193e53ca1f00
++     detail
++         La face opérationnelle de l'analyse directe. `Tel.Field` est un `Tel.Parsing` doté de
++         sa propre chaîne de résolution, dont `Tel.Parsable` est tenu à l'écart afin que le
++         `Parsable` nominal d'un type n'entre jamais en concurrence avec le repli de champ :
++         `Tel.fieldCollection`, `Tel.fieldList`, `Tel.fieldSet`, `Tel.fieldSequence` et
++         `Tel.fieldOptional` résolvent d'abord les enveloppes élément par élément, et `Tel.field`
++         est le repli universel — un `Parsable` si le type en a un, puis un `Decodable in Text`,
++         puis une dérivation structurelle, puis la passerelle sur un `Tel.Decodable`. Un
++         utilisateur écrit un `Tel.Parsable`, pas un `Tel.Field`.
+
+@ 0 1 0 1ad1d5a1381fa8b71c952d0ca32cc868
++   entry #fieldSequence
++     info
++         l'analyseur de champ pour une `Sequence`

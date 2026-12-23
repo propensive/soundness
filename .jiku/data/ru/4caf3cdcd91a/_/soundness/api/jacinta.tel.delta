@@ -1,0 +1,84 @@
+jiku 2 language
+
+@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
++         Класс типов, который деривация продукта разрешает для каждого поля: `Json.Field(parsing)`
++         адаптирует любой `Json.Parsing` (`.apply`). Его экземпляры — `.fieldOptional`,
++         `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` и `.fieldMap` для
++         поэлементных случаев и `.field`, универсальный запасной вариант, так что вложенные продукты
++         разбираются напрямую, даже если прямой разбор включил только внешний тип. Намеренно не
++         является подтипом `Json.Parsable` и не предназначен ни для чего, кроме написания парсера
++         поля.
++     entry .apply   адаптирует `Json.Parsing` как парсер поля
++   entry .booleanParsable   читает логическое значение JSON напрямую
++   entry .doubleParsable   читает число JSON напрямую как `Double`
++   entry .floatParsable   читает число JSON напрямую как `Float`
++   entry .longParsable   читает число JSON напрямую как `Long`
++   entry .intParsable   читает число JSON напрямую как `Int`
++   entry .textParsable   читает строку JSON напрямую как `Text`
++   entry .stringParsable   читает строку JSON напрямую как `String`
++   entry .jsonParsable   читает одно значение целиком как `Json`, материализуя только это значение
++   entry .optionParsable   `Option[T]` разбирается напрямую, когда `T` включил прямой разбор
++   entry .arrayParsable   любая коллекция `Iterable` разбирается напрямую, когда её элемент включил прямой разбор
++   entry .listParsable   `List[T]` разбирается напрямую, когда `T` включил прямой разбор
++   entry .setParsable   `Set[T]` разбирается напрямую, когда `T` включил прямой разбор
++   entry .seriesParsable   `Sequence[T]` разбирается напрямую, когда `T` включил прямой разбор
++   entry .mapParsable   `Map[K, V]` разбирается напрямую, когда `V` включил прямой разбор
++   entry .aggregableDerived   `import codecs.derived`: чтение через дерево, даже там, где есть прямой парсер
++   entry .readableDerived   `import codecs.derived`: чтение целого `Data` через дерево
++   entry .encodableOverDerived   `import codecs.derived`: запись через дерево, даже там, где есть принтер
++   entry .aggregableStrict   `import codecs.strict`: читать напрямую или не компилироваться
++       Вместе с `.aggregableStrictFailure` образует пару: тип, у которого есть `Json.Parsable`,
++       читается напрямую, а тип без него даёт ошибку компиляции с именем типа там, где
++       `codecs.direct` вернулся бы к дереву.
++   entry .encodableOverStrict   `import codecs.strict`: записывать напрямую или не компилироваться
++   entry .Printable   класс типов, который записывает компактный текст JSON значения прямо в записывающий, без дерева
+
+@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
++       Не для прямого использования: слой цепочки приоритетов givens `object Json`, выше
++       `Json3`. Содержит `decodable`, `encodable`, `optional`, `optionalEncodable`, `bytes`,
++       экземпляры `field…`, `optionalParsable`, `encodableOver`, `encodableOverData`,
++       `aggregableDirect` и три объекта деривации, описанные ниже; `object Json` их наследует.
++   entry #optionalEncodable   кодирует `Optional[T]`: `Unset` кодируется как отсутствие, так что объект опускает поле
++   entry #optional   декодирует поле `Optional[T]`: отсутствие или `null` читается как `Unset`, согласно политикам в области видимости
++       Отсутствующий ключ читается как `Unset`, явный `null` читается как `Unset`, а значение,
++       которое отвергает внутренний декодер, порождает ошибку. Каждое из этих правил —
++       политика, читаемая из given при разрешении: `Decodable.Absence in Json`,
++       `Decodable.Nullity in Json` и `Decodable.Fault in Json`, по умолчанию — эти три, а
++       альтернативы — из пакета `optionalityOptions`: `strictJsonAbsence` (отсутствие порождает
++       `Absent`), `strictJsonNulls` (`null` передаётся внутреннему декодеру) и
++       `lenientJsonFaults` (отвергнутое значение читается как `Unset` под `tolerate` окружающей
++       тактики, так что ничего не накапливается).
++   entry #memory   декодирует число JSON в `Memory`, количество байтов
++   entry #fieldOptional   читает поле `Optional[T]` напрямую, согласно политикам `optionalityOptions` в области видимости
++   entry #fieldOption   читает поле `Option[T]` напрямую
++   entry #fieldArray   читает поле любой коллекции `Iterable` напрямую, при `Factory` в области видимости
++   entry #fieldList   читает поле `List[T]` напрямую
++   entry #fieldSet   читает поле `Set[T]` напрямую
++   entry #fieldSequence   читает поле `Sequence[T]` напрямую
++   entry #fieldMap   читает поле `Map[K, V]` напрямую, декодируя каждый ключ из текста
++   entry #optionalParsable   `Optional[T]` разбирается напрямую, когда `T` это разрешил
++   entry #encodableOver   `value.in[Text over Json]`: текст JSON значения, через дерево
++       Зеркало `read[T in Json]` на стороне записи: кодирует в `Json` и отображает его в
++       `Json.Formatting` из области видимости, как это сделал бы `show`. Уступает по приоритету
++       `.encodableOverPrinted` везде, где существует `Json.Printable` и форматирование
++       компактное.
++   entry #encodableOverData   `value.in[Data over Json]`: тот же текст в виде байтов, в `Codepage` из области видимости
++   entry #aggregableDirect   `read[T in Json]` через дерево: разобрать весь вход, затем декодировать
++       Путь чтения для типа с `Json.Decodable`, но без `Json.Parsable`: вход разбирается в
++       `Json` и декодируется через `as[T]`. Требует `Tactic[Parse.Error]`,
++       `Tactic[Json.Error]` и `PositionTracking`. `.aggregableParsed` побеждает всякий раз,
++       когда у типа есть `Json.Parsable`.
++   entry #decodable   универсальный `Json.Decodable`: сам `Json`, текстовый кодек или деривация по форме типа
++       `[value] => value is Json.Decodable`: значение — это сам `Json`; или у него есть
++       `Decodable in
++       Text`, и тогда строка JSON декодируется через него; или это case-класс, перечисление или
++       запечатанная иерархия, выводимые через `.DecodableDerivation`. Написанный вручную
++       `Json.Decodable` в компаньоне типа имеет над ним приоритет.
++   entry #encodable   универсальный `Json.Encodable`: текстовый кодек или деривация по форме типа
++       `[value] => value is Json.Encodable`. Тип с `Encodable in Text` кодируется как строка
++       JSON; case-класс кодируется как объект своих полей (переименованных через `@name` или
++       `@name[Json]`, причём поля `Optional`/`Option` опускаются при отсутствии); перечисление
++       или запечатанная иерархия кодируется как свой вариант, помеченный
++       `Discriminable in Json` из области видимости. Написанный вручную экземпляр в компаньоне
++       типа имеет над ним приоритет.
++   entry #DecodableDerivation   выводит `Json.Decodable` для case-класса или суммы через wisteria

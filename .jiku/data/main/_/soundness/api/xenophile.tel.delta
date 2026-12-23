@@ -173,7 +173,7 @@ jiku 2 release
 +   entry .urlEncodable   an address crosses as its text
 +   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
 
-@ 0 11 0 1328d17e00eab92400d41c425c1255db
+@ 0 11 0 0dc787af1ece4a681e205e85f274458a
 
 @ 0 2 0 10a43a99b1945d581883ae54ef44b679
 +         Every step of the navigation is emitted, and each argument of a method crosses by its

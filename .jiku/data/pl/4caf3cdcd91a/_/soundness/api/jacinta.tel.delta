@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
++         Klasa typów, którą derywacja produktów rozwiązuje dla każdego pola: `Json.Field(parsing)`
++         adaptuje dowolny `Json.Parsing` (`.apply`). Jej instancje to `.fieldOptional`,
++         `.fieldOption`, `.fieldArray`, `.fieldList`, `.fieldSet`, `.fieldSequence` i `.fieldMap`
++         dla przypadków działających element po elemencie oraz `.field`, uniwersalna instancja
++         rezerwowa, więc zagnieżdżone produkty parsują się bezpośrednio nawet tam, gdzie włączył
++         się tylko typ zewnętrzny. Celowo nie jest podtypem `Json.Parsable` i nie służy do
++         niczego poza pisaniem parsera pola.
++     entry .apply   adaptuje `Json.Parsing` jako parser pola
++   entry .booleanParsable   czyta wartość logiczną JSON bezpośrednio
++   entry .doubleParsable   czyta liczbę JSON bezpośrednio jako `Double`
++   entry .floatParsable   czyta liczbę JSON bezpośrednio jako `Float`
++   entry .longParsable   czyta liczbę JSON bezpośrednio jako `Long`
++   entry .intParsable   czyta liczbę JSON bezpośrednio jako `Int`
++   entry .textParsable   czyta napis JSON bezpośrednio jako `Text`
++   entry .stringParsable   czyta napis JSON bezpośrednio jako `String`
++   entry .jsonParsable   czyta jedną całą wartość jako `Json`, materializując tylko tę wartość
++   entry .optionParsable   `Option[T]` parsuje się bezpośrednio, gdy `T` się włączył
++   entry .arrayParsable   dowolna kolekcja `Iterable` parsuje się bezpośrednio, gdy jej element się włączył
++   entry .listParsable   `List[T]` parsuje się bezpośrednio, gdy `T` się włączył
++   entry .setParsable   `Set[T]` parsuje się bezpośrednio, gdy `T` się włączył
++   entry .seriesParsable   `Sequence[T]` parsuje się bezpośrednio, gdy `T` się włączył
++   entry .mapParsable   `Map[K, V]` parsuje się bezpośrednio, gdy `V` się włączył
++   entry .aggregableDerived   `import codecs.derived`: odczyt przez drzewo nawet tam, gdzie istnieje parser bezpośredni
++   entry .readableDerived   `import codecs.derived`: odczyt całego `Data` przez drzewo
++   entry .encodableOverDerived   `import codecs.derived`: zapis przez drzewo nawet tam, gdzie istnieje drukarka
++   entry .aggregableStrict   `import codecs.strict`: odczyt bezpośredni albo błąd kompilacji
++       W parze z `.aggregableStrictFailure`: typ z `Json.Parsable` czyta się bezpośrednio, a typ
++       bez niego daje błąd kompilacji wskazujący ten typ, tam gdzie `codecs.direct` wróciłby do
++       drzewa.
++   entry .encodableOverStrict   `import codecs.strict`: zapis bezpośredni albo błąd kompilacji
++   entry .Printable   klasa typów, która zapisuje zwarty tekst JSON wartości prosto do piszącego, bez drzewa
+
+@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
++       Nie do bezpośredniego użytku: warstwa łańcucha priorytetów givens `object Json`, powyżej
++       `Json3`. Zawiera `decodable`, `encodable`, `optional`, `optionalEncodable`, `bytes`,
++       instancje `field…`, `optionalParsable`, `encodableOver`, `encodableOverData`,
++       `aggregableDirect` i trzy obiekty derywacji, opisane poniżej; `object Json` je
++       dziedziczy.
++   entry #optionalEncodable   koduje `Optional[T]`: `Unset` jest kodowane jako nieobecność, więc obiekt pomija pole
++   entry #optional   dekoduje pole `Optional[T]`: nieobecność lub `null` są odczytywane jako `Unset`, według polityk w zasięgu
++       Nieobecny klucz jest odczytywany jako `Unset`, jawny `null` jest odczytywany jako
++       `Unset`, a wartość odrzucona przez wewnętrzny dekoder zgłasza błąd. Każde z tych
++       zachowań jest polityką odczytywaną z givena podczas rozwiązywania:
++       `Decodable.Absence in Json`, `Decodable.Nullity in Json` i `Decodable.Fault in Json`,
++       których wartościami domyślnymi są te trzy, a alternatywami są polityki pakietu
++       `optionalityOptions`: `strictJsonAbsence` (nieobecność zgłasza `Absent`),
++       `strictJsonNulls` (`null` jest przekazywany do wewnętrznego dekodera) i
++       `lenientJsonFaults` (odrzucona wartość jest odczytywana jako `Unset`, pod `tolerate`
++       taktyki otoczenia, więc nic się nie kumuluje).
++   entry #memory   dekoduje liczbę JSON do `Memory`, czyli liczby bajtów
++   entry #fieldOptional   odczytuje pole `Optional[T]` bezpośrednio, według polityk `optionalityOptions` w zasięgu
++   entry #fieldOption   odczytuje pole `Option[T]` bezpośrednio
++   entry #fieldArray   odczytuje bezpośrednio pole dowolnej kolekcji `Iterable`, przy `Factory` w zasięgu
++   entry #fieldList   odczytuje pole `List[T]` bezpośrednio
++   entry #fieldSet   odczytuje pole `Set[T]` bezpośrednio
++   entry #fieldSequence   odczytuje pole `Sequence[T]` bezpośrednio
++   entry #fieldMap   odczytuje pole `Map[K, V]` bezpośrednio, dekodując każdy klucz z tekstu
++   entry #optionalParsable   `Optional[T]` jest parsowane bezpośrednio, gdy `T` się na to włączył
++   entry #encodableOver   `value.in[Text over Json]`: tekst JSON wartości, przez drzewo
++       Lustrzane odbicie `read[T in Json]` po stronie zapisu: koduje do `Json` i przedstawia go
++       w `Json.Formatting` w zasięgu, tak jak zrobiłoby to `show`. Pierwszeństwo ma nad nim
++       `.encodableOverPrinted` wszędzie tam, gdzie istnieje `Json.Printable`, a formatowanie
++       jest zwarte.
++   entry #encodableOverData   `value.in[Data over Json]`: ten sam tekst jako bajty, w `Codepage` w zasięgu
++   entry #aggregableDirect   `read[T in Json]` przez drzewo: parsowanie całego wejścia, a potem dekodowanie
++       Ścieżka odczytu dla typu z `Json.Decodable`, ale bez `Json.Parsable`: wejście jest
++       parsowane do `Json` i dekodowane przez `as[T]`. Wymaga `Tactic[Parse.Error]`,
++       `Tactic[Json.Error]` i `PositionTracking`. `.aggregableParsed` wygrywa zawsze, gdy typ
++       ma `Json.Parsable`.
++   entry #decodable   uniwersalny `Json.Decodable`: samo `Json`, kodek tekstowy lub derywacja z kształtu typu
++       `[value] => value is Json.Decodable`: wartość jest samym `Json`; albo ma `Decodable in
++       Text`, a wtedy napis JSON jest dekodowany przez niego; albo jest klasą case,
++       wyliczeniem lub zapieczętowaną hierarchią, derywowaną przez `.DecodableDerivation`.
++       Ręcznie napisany `Json.Decodable` w obiekcie towarzyszącym typu ma nad nim
++       pierwszeństwo.
++   entry #encodable   uniwersalny `Json.Encodable`: kodek tekstowy lub derywacja z kształtu typu
++       `[value] => value is Json.Encodable`. Typ z `Encodable in Text` jest kodowany jako napis
++       JSON; klasa case jest kodowana jako obiekt jej pól (z nazwami zmienionymi przez `@name`
++       lub `@name[Json]`, z pominięciem nieobecnych pól `Optional`/`Option`); wyliczenie lub
++       zapieczętowana hierarchia jest kodowana jako jej wariant, otagowany przez
++       `Discriminable in Json` w zasięgu. Ręcznie napisana instancja w obiekcie
++       towarzyszącym typu ma nad nim pierwszeństwo.
++   entry #DecodableDerivation   derywuje `Json.Decodable` dla klasy case lub sumy, przez wisteria

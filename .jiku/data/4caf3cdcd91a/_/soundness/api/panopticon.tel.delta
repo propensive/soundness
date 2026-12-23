@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1c92e32d5cd412a8068a02dec0037caf
++       - `ordinalList` and `ordinalSequence`: an `Ordinal` picks one element of a `List` or a
+
+@ 0 1 0 165f2a7f583b3198059138423dc23eba
++   entry .ordinalSequence   an `Ordinal` as the optic onto one element of a `Sequence`

@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 30 0 1a8b371f85631c44130553b8bbe92fcc
++         直積型の導出がフィールドごとに解決する型クラスである。
++         `Json.Field(parsing)` は任意の `Json.Parsing` を適合させる（`.apply`）。
++         そのインスタンスは、要素ごとの場合のための `.fieldOptional`、`.fieldOption`、`.fieldArray`、`.fieldList`、`.fieldSet`、`.fieldSequence`、`.fieldMap` と、汎用のフォールバックである `.field` である。
++         そのため、外側の型だけがオプトインしている場合でも、入れ子の直積型は直接パースされる。
++         意図的に `Json.Parsable` のサブタイプにしておらず、フィールドのパーサーを書く以外の用途のためのものではない。
++     entry .apply   `Json.Parsing` をフィールドのパーサーとして適合させる
++   entry .booleanParsable   JSON の真偽値を直接読み取る
++   entry .doubleParsable   JSON の数値を `Double` として直接読み取る
++   entry .floatParsable   JSON の数値を `Float` として直接読み取る
++   entry .longParsable   JSON の数値を `Long` として直接読み取る
++   entry .intParsable   JSON の数値を `Int` として直接読み取る
++   entry .textParsable   JSON の文字列を `Text` として直接読み取る
++   entry .stringParsable   JSON の文字列を `String` として直接読み取る
++   entry .jsonParsable   一つの値全体を `Json` として読み取り、その値だけを実体化する
++   entry .optionParsable   `T` がオプトインしていれば、`Option[T]` は直接パースされる
++   entry .arrayParsable   要素がオプトインしていれば、任意の `Iterable` コレクションは直接パースされる
++   entry .listParsable   `T` がオプトインしていれば、`List[T]` は直接パースされる
++   entry .setParsable   `T` がオプトインしていれば、`Set[T]` は直接パースされる
++   entry .seriesParsable   `T` がオプトインしていれば、`Sequence[T]` は直接パースされる
++   entry .mapParsable   `V` がオプトインしていれば、`Map[K, V]` は直接パースされる
++   entry .aggregableDerived   `import codecs.derived`：直接パーサーがあってもツリーを経由して読み取る
++   entry .readableDerived   `import codecs.derived`：`Data` 全体をツリーを経由して読み取る
++   entry .encodableOverDerived   `import codecs.derived`：プリンターがあってもツリーを経由して書き出す
++   entry .aggregableStrict   `import codecs.strict`：直接読み取るか、さもなければコンパイルに失敗する
++       `.aggregableStrictFailure` と対になる。
++       `Json.Parsable` を持つ型は直接読み取られ、持たない型は、`codecs.direct` ならツリーにフォールバックするところを、その型を示すコンパイルエラーになる。
++   entry .encodableOverStrict   `import codecs.strict`：直接書き出すか、さもなければコンパイルに失敗する
++   entry .Printable   ツリーを使わずに、値の簡潔な JSON テキストをライターへ直接書き出す型クラス
+
+@ 0 45 0 0e26f7c2f9a6728018b8446f15872d1b
++       直接使うものではない。`object Json` の given の優先順位の連鎖のうち、`Json3` の上にある層である。
++       以下で説明する `decodable`、`encodable`、`optional`、`optionalEncodable`、`bytes`、`field…` の各インスタンス、`optionalParsable`、`encodableOver`、`encodableOverData`、`aggregableDirect`、および三つの導出オブジェクトを保持し、`object Json` がこれらを継承する。
++   entry #optionalEncodable   `Optional[T]` をエンコードする。`Unset` は存在しないものとしてエンコードされるので、オブジェクトはそのフィールドを省く
++   entry #optional   `Optional[T]` のフィールドをデコードする。スコープ内のポリシーに従い、存在しない値や `null` は `Unset` として読まれる
++       存在しないキーは `Unset` として読まれ、明示的な `null` も `Unset` として読まれ、内側のデコーダーが拒否した値はエラーを発生させる。
++       それぞれがポリシーであり、解決時に given から読み取られる。
++       `Decodable.Absence in Json`、`Decodable.Nullity in Json`、`Decodable.Fault in Json` がそれで、既定値は上の三つである。
++       代わりのものは `optionalityOptions` パッケージの `strictJsonAbsence`（存在しない値は `Absent` を発生させる）、`strictJsonNulls`（`null` は内側のデコーダーに渡される）、`lenientJsonFaults`（拒否された値は、周囲の戦術の `tolerate` のもとで `Unset` として読まれるので、何も蓄積されない）である。
++   entry #memory   JSON の数値を、バイト数である `Memory` にデコードする
++   entry #fieldOptional   スコープ内の `optionalityOptions` のポリシーに従い、`Optional[T]` のフィールドを直接読み取る
++   entry #fieldOption   `Option[T]` のフィールドを直接読み取る
++   entry #fieldArray   スコープ内に `Factory` がある場合に、任意の `Iterable` コレクションのフィールドを直接読み取る
++   entry #fieldList   `List[T]` のフィールドを直接読み取る
++   entry #fieldSet   `Set[T]` のフィールドを直接読み取る
++   entry #fieldSequence   `Sequence[T]` のフィールドを直接読み取る
++   entry #fieldMap   各キーをテキストからデコードして、`Map[K, V]` のフィールドを直接読み取る
++   entry #optionalParsable   `T` がオプトインしているとき、`Optional[T]` は直接パースされる
++   entry #encodableOver   `value.in[Text over Json]`：ツリーを経由した、値の JSON テキスト
++       `read[T in Json]` に対応する書き込み側である。
++       `Json` にエンコードし、`show` と同じように、スコープ内の `Json.Formatting` で描画する。
++       `Json.Printable` が存在し書式がコンパクトである場合には、`.encodableOverPrinted` が優先される。
++   entry #encodableOverData   `value.in[Data over Json]`：同じテキストを、スコープ内の `Codepage` でバイトにしたもの
++   entry #aggregableDirect   ツリーを経由した `read[T in Json]`：入力全体をパースしてからデコードする
++       `Json.Decodable` を持ち `Json.Parsable` を持たない型のための読み取り経路である。
++       入力は `Json` にパースされ、`as[T]` でデコードされる。
++       `Tactic[Parse.Error]`、`Tactic[Json.Error]`、`PositionTracking` を必要とする。
++       型が `Json.Parsable` を持つ場合には、常に `.aggregableParsed` が優先される。
++   entry #decodable   汎用の `Json.Decodable`：`Json` そのもの、テキストのコーデック、または型の形からの導出
++       `[value] => value is Json.Decodable` である。
++       値は `Json` そのものであるか、`Decodable in Text` を持つか（この場合、JSON の文字列がそれを通じてデコードされる）、ケースクラス、列挙型、シールされた階層のいずれかであり、最後の場合は `.DecodableDerivation` によって導出される。
++       型のコンパニオンにある手書きの `Json.Decodable` は、これより優先される。
++   entry #encodable   汎用の `Json.Encodable`：テキストのコーデック、または型の形からの導出
++       `[value] => value is Json.Encodable` である。
++       `Encodable in Text` を持つ型は JSON の文字列としてエンコードされる。
++       ケースクラスはそのフィールドのオブジェクトとしてエンコードされる（名前は `@name` または `@name[Json]` で変更され、`Optional`/`Option` のフィールドは存在しない場合に省かれる）。
++       列挙型やシールされた階層は、そのバリアントとしてエンコードされ、スコープ内の `Discriminable in Json` によってタグ付けされる。
++       型のコンパニオンにある手書きのインスタンスは、これより優先される。
++   entry #DecodableDerivation   wisteria を通じて、ケースクラスまたは直和型の `Json.Decodable` を導出する

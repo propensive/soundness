@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 5 0 076a81361390888000ff511f0325e6e7
++       - `ordinalList` 和 `ordinalSequence`：`Ordinal` 选取 `List` 或 `Sequence` 中的一个元素，若序数超出末尾则保持不变；
++       - `at`：键选取 `Map` 中的一个值，若该键不存在则保持不变；
++       - `filter`：作用于键的 `Filter` 选取 `Map` 中键匹配的每个值；
++       - `filter2`：作用于元素的 `Filter` 选取 `List` 中匹配的每个元素。
+
+@ 0 9 0 13d16a1bf32f534d0c360f5eeaaf8c2a
++   entry .ordinalList     把 `Ordinal` 作为 `List` 中一个元素上的光学组件
++   entry .ordinalSequence   把 `Ordinal` 作为 `Sequence` 中一个元素上的光学组件
++   entry .at              把键作为 `Map` 中其值上的光学组件；不存在的键使映射保持不变
++   entry .filter          把作用于键的 `Filter` 作为 `Map` 中键匹配的每个值上的光学组件
++   entry .filter2         把作用于元素的 `Filter` 作为 `List` 中匹配的每个元素上的光学组件
++   entry #Self     遍历类型
++   entry #Target   光学组件所聚焦的部分的类型
++   entry #Origin   光学组件所修改的集合的类型
++   entry #optic    遍历类型的值对应的光学组件

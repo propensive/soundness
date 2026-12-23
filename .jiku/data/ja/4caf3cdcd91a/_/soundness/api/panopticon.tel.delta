@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 5 0 076a81361390888000ff511f0325e6e7
++       - `ordinalList` と `ordinalSequence`。`Ordinal` は `List` または `Sequence` の一つの要素を選び、序数が末尾を越えていればそれは変わらない。
++       - `at`。キーは `Map` の一つの値を選び、キーが存在しなければそれは変わらない。
++       - `filter`。キーに対する `Filter` は、キーが一致する `Map` のすべての値を選ぶ。
++       - `filter2`。要素に対する `Filter` は、一致する `List` のすべての要素を選ぶ。
+
+@ 0 9 0 13d16a1bf32f534d0c360f5eeaaf8c2a
++   entry .ordinalList     `Ordinal` を、`List` の一つの要素へのオプティクとして扱う
++   entry .ordinalSequence   `Ordinal` を、`Sequence` の一つの要素へのオプティクとして扱う
++   entry .at              キーを、`Map` の中のその値へのオプティクとして扱う。存在しないキーではマップは変わらない
++   entry .filter          キーに対する `Filter` を、キーが一致する `Map` のすべての値へのオプティクとして扱う
++   entry .filter2         要素に対する `Filter` を、一致する `List` のすべての要素へのオプティクとして扱う
++   entry #Self     走査の型
++   entry #Target   オプティクがフォーカスする部分の型
++   entry #Origin   オプティクが変更するコレクションの型
++   entry #optic    走査の型の値に対するオプティク

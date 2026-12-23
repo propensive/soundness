@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 9 0 0ad09c79108ce6d81bd83adf5888a9b3
++         La faccia operativa del parsing diretto. `Tel.Field` è un `Tel.Parsing` con una propria
++         catena di risoluzione, dalla quale `Tel.Parsable` è tenuto fuori così che il `Parsable`
++         nominale di un tipo non sia mai in concorrenza con il ripiego per campo:
++         `Tel.fieldCollection`, `Tel.fieldList`, `Tel.fieldSet`, `Tel.fieldSequence` e
++         `Tel.fieldOptional` risolvono per primi gli involucri elemento per elemento, e
++         `Tel.field` è il ripiego universale — un `Parsable` se il tipo ne ha uno, poi un
++         `Decodable in Text`, poi la derivazione strutturale, poi il ponte su un
++         `Tel.Decodable`. Un utente scrive un `Tel.Parsable`, non un `Tel.Field`.
++     entry .apply   adatta una qualsiasi istanza di `Tel.Parsing` all'uso come parser di campo
++   entry .Type   assegnazione dei tipi: controlla un documento rispetto a uno schema `Tels` e produce il suo albero tipizzato di `Tel.Element`
+
+@ 0 32 0 1b62e2bc9e6444b90010d8d3581b28f1
++   entry #decodable   il `Tel.Decodable` generico: lo scalare di un codec di testo, o un prodotto o una somma derivati
++       Nell'ambito implicito per ogni tipo. Un tipo con un `Decodable in Text` decodifica il suo
++       atomo primario tramite esso, come `Scalar`; altrimenti un prodotto si deriva campo per
++       campo, e una somma come un unico composto figlio con chiave il nome della variante in
++       kebab-case (un enum di soli singleton si decodifica tramite il suo codec di testo). Le
++       parole chiave dei campi sono i nomi dei campi in kebab-case, a meno che non siano
++       rinominati con `@name[Tel](…)` o con un `@name(…)` nudo. I tipi ricorsivi si risolvono: un
++       `Tree(value: Text, children: List[Tree])` si deriva.
++   entry #encodable   il `Tel.Encodable` generico: lo scalare di un codec di testo, o un prodotto o una somma derivati
++       Lo specchio di `#decodable`. Un prodotto si codifica come un composto figlio per campo;
++       una somma come un composto con chiave il nome della variante, contenente i campi della
++       variante. All'interno dell'ambito implicito di `Tel` l'estensione `encode` di questo given
++       può oscurare l'`Encodable in Text` di un'altra libreria per un tipo che li ha entrambi, ed
++       è per questo che `Tel.Acceptance#encode` è un membro.
++   entry #fieldCollection   il parser di campo per una collezione: elementi tramite la catena `Tel.Field`, raccolti
++       Si risolve prima del ripiego `Tel.field`, così una `List` non viene mai derivata per
++       errore come somma dal suo stesso `Mirror`. Ogni occorrenza con la stessa parola chiave si
++       accumula, come le raccoglie il decoder dell'albero.
++   entry #fieldList   il parser di campo per una `List`
++   entry #fieldSet   il parser di campo per un `Set`
++   entry #fieldSequence   il parser di campo per una `Sequence`
++   entry #fieldOptional   il parser di campo per un `Optional`: `Unset` per una parola chiave mancante o una voce vuota
++       Rispetta `optionalityOptions`. Il parser interno viene dalla catena dei campi per nome,
++       così un tipo ricorsivo attraverso `Optional` si risolve.
++   entry #encodableOver   `value.in[Text over Tel]`: il valore codificato in un albero e reso come testo
++       Lo specchio sul lato della scrittura di `read[T in Tel]`: il testo che `show` renderebbe
++       per `value.in[Tel]`.
++   entry #encodableOverData   `value.in[Data over Tel]`: lo stesso testo come byte, nel `Codepage` nell'ambito
++       Richiede un `Codepage`, come `codepages.utf8Codepage`.
++   entry #aggregableIn   `source.read[T in Tel]` per un tipo senza `Tel.Parsable`: analizza l'albero, poi decodifica
++       Abbreviazione di `source.read[Tel].as[T]`, con lo stesso tracciamento delle posizioni e
++       gli stessi fuochi. Priorità inferiore a `.aggregableParsed`, che prevale quando il tipo si
++       analizza direttamente.
++   entry #ParsableDerivation   la derivazione Wisteria dei parser di campo diretti, dietro `Tel.Parsable.derived`

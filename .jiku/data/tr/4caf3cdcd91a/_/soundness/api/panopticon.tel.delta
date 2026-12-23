@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 5 0 076a81361390888000ff511f0325e6e7
++       - `ordinalList` ve `ordinalSequence`: bir `Ordinal` bir `List`'in ya da bir `Sequence`'in bir öğesini
++         seçer; sıra sayısı sonunu geçmişse koleksiyon değişmez;
++       - `at`: bir anahtar bir `Map`'in bir değerini seçer; anahtar yoksa eşlem değişmez;
++       - `filter`: anahtarlar üzerinde bir `Filter`, bir `Map`'in anahtarı eşleşen her değerini seçer;
++       - `filter2`: öğeler üzerinde bir `Filter`, bir `List`'in eşleşen her öğesini seçer.
+
+@ 0 9 0 13d16a1bf32f534d0c360f5eeaaf8c2a
++   entry .ordinalList     bir `List`'in bir öğesine yönelik optik olarak bir `Ordinal`
++   entry .ordinalSequence   bir `Sequence`'in bir öğesine yönelik optik olarak bir `Ordinal`
++   entry .at              bir `Map`'teki değerine yönelik optik olarak bir anahtar; olmayan bir anahtar eşlemi değiştirmez
++   entry .filter          bir `Map`'in anahtarı eşleşen her değerine yönelik optik olarak anahtarlar üzerinde bir `Filter`
++   entry .filter2         bir `List`'in eşleşen her öğesine yönelik optik olarak öğeler üzerinde bir `Filter`
++   entry #Self     dolaşma türü
++   entry #Target   optiğin odaklandığı parçaların türü
++   entry #Origin   optiğin değiştirdiği koleksiyonun türü
++   entry #optic    dolaşma türündeki bir değer için optik
