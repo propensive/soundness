@@ -518,6 +518,23 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
               (first.length > 1, first == emitted(Paths.get(again.encode.s).nn))
           . check(_ == (true, true))
 
+          // The compiler asks whether it is still wanted after each phase of each source, so
+          // one which is aborted as it starts stops long before its back end, and writes
+          // nothing. A compiler which is not stopped writes this source's classes.
+          test(m"An aborted compilation stops before it writes anything"):
+            temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
+              val stopped: soundness.Path on Local = handle.stem
+              val process = Scalac[3.8](Nil)(classpath)(Map(t"hello.scala" -> source), stopped)
+              process.abort()
+              process.complete()
+
+              val written: Boolean =
+                Files.walk(Paths.get(stopped.encode.s)).nn.iterator.nn.asScala
+                . exists(Files.isRegularFile(_))
+
+              (process.cancelled, written)
+          . check(_ == (true, false))
+
           temporaryDirectory[soundness.Path on Local].open[Scratch](Read & Write): handle ?=>
             val linked: soundness.Path on Local = handle.stem
 
