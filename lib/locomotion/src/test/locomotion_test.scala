@@ -936,6 +936,24 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
         errors.map(_.message.contains("has no direct codec"))
       . assert(_ == List(true))
 
+      // A printer's bytes may be its own buffer, returned as frozen, so asking for them gives
+      // the printer up (#2903).
+      test(m"A printer cannot be written to once its data has been taken"):
+        demilitarize:
+          val printer = ProtobufPrinter.blocks(16, block => ())
+          val data: Data = printer.data()
+          printer.byte(2)
+        . map(_.message)
+      . assert(!_.nil)
+
+      test(m"A printer's data is taken once it has been written"):
+        demilitarize:
+          val printer = ProtobufPrinter.exact(1)
+          printer.byte(2)
+          val data: Data = printer.data()
+        . map(_.message)
+      . assert(_ == Nil)
+
       test(m"`derives Protobuf.Direct` reads directly without an import"):
         given (Declared is Decodable in Protobuf) =
           _ => panic(m"the read decoded the message through its Decodable")
