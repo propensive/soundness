@@ -2318,7 +2318,7 @@ object gastronomy extends Library:
   // Hashing works on every platform: the pure-Scala MD5/SHA/CRC-32 implementations (and BLAKE3)
   // are shared, while the `JavaBaseHashing` provider is compiled against `java.security` on the
   // JVM (`core-jvm`, native `MessageDigest`) and against the pure implementations elsewhere
-  // (`core-native`), selected by the `jsSources` platform split.
+  // (`core-native`), selected by the `jsSources` and `nativeSources` platform split.
   // `corpuscular.core` supplies `Algorithm` and `Digestion` (the marker and the incremental
   // interface) plus the non-cryptographic checksums, so `.digest[Crc32]` reaches corpuscular's
   // implementation. The edge is nearly free: corpuscular's own dependency, `anticipation.codec`,
@@ -2326,6 +2326,7 @@ object gastronomy extends Library:
   object core extends Component(monotonous.core, turbulence.core, corpuscular.core):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The multihash envelope (#568): a digest prefixed with its algorithm's multicodec identifier
@@ -2449,6 +2450,7 @@ object hallucination extends Library:
       pneumatic.flate):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // One component per format, each choosing its own implementation per platform: `javax.imageio`
@@ -2458,21 +2460,25 @@ object hallucination extends Library:
   object bmp extends Component(core):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "bmp-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "bmp-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "bmp-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object gif extends Component(core):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "gif-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "gif-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "gif-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object jpeg extends Component(core):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "jpeg-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "jpeg-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "jpeg-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object png extends Component(core, corpuscular.core):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "png-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "png-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "png-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object webp extends Component(core):
