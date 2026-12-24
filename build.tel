@@ -233,6 +233,16 @@ toolchain test
         module larceny/plugin
       component beneficence
         module beneficence/plugin
+    edge sjsir
+      component larceny
+        module larceny/plugin
+      component beneficence
+        module beneficence/plugin
+    edge nir
+      component larceny
+        module larceny/plugin
+      component beneficence
+        module beneficence/plugin
 
 # A benchmark, whose rivals are written as their own users write them: comparing with `==`
 toolchain bench
@@ -297,7 +307,6 @@ project abacist
     source lib/abacist/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project abscission
@@ -338,7 +347,6 @@ project abscission
     source lib/abscission/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include linker
 
 project acyclicity
@@ -356,7 +364,6 @@ project acyclicity
     source lib/acyclicity/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
   module bench
@@ -389,7 +396,6 @@ project adversaria
     source lib/adversaria/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include examples
 
 project ambience
@@ -416,7 +422,6 @@ project ambience
     source lib/ambience/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project anamnesis
   description  An in-memory store of interned values and typed relations, whose schema is the database's type
@@ -433,7 +438,6 @@ project anamnesis
     source lib/anamnesis/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project anthology
@@ -530,7 +534,6 @@ project anthology
     source lib/anthology/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include scala
     include java
     include kotlin
@@ -630,7 +633,6 @@ project anticipation
     source lib/anticipation/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project aperture
   description  Scoped access to resources: `open`, `create`, `archive` and `session`, with modes carried as grants in the handle's type
@@ -647,7 +649,6 @@ project aperture
     source lib/aperture/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project apoplexy
   description  Typed HTTP clients derived from an OpenAPI specification as the code compiles
@@ -669,7 +670,6 @@ project apoplexy
     source lib/apoplexy/res/test/** resource
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include hallucination/png
     include ethereal/core
@@ -690,7 +690,6 @@ project austronesian
     source lib/austronesian/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project aviation
@@ -725,7 +724,6 @@ project aviation
     source lib/aviation/res/test/** resource
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project baroque
@@ -744,7 +742,6 @@ project baroque
     source lib/baroque/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include abacist/core
     include mosquito/core
@@ -775,7 +772,6 @@ project beneficence
     source lib/beneficence/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include plugin
 
 project bitumen
@@ -805,7 +801,6 @@ project bitumen
     source lib/bitumen/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include jvm
     include media
     include guillotine/core
@@ -844,7 +839,6 @@ project breviloquence
     source lib/breviloquence/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include staged
     include http
     include sedentary/core
@@ -896,7 +890,6 @@ project burdock
     source lib/burdock/src/test/**/*.java
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include guillotine/core
     host openjdk.org/jdk 22
@@ -920,7 +913,6 @@ project cacophony
     source lib/cacophony/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project caduceus
@@ -939,7 +931,6 @@ project caduceus
     source lib/caduceus/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project caesura
@@ -969,7 +960,6 @@ project caesura
     require fixtures
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
   module bench
@@ -999,7 +989,6 @@ project camouflage
     source lib/camouflage/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project capricious
@@ -1028,7 +1017,6 @@ project capricious
     source lib/capricious/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project cardinality
@@ -1046,7 +1034,6 @@ project cardinality
     source lib/cardinality/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project clavichord
   description  A keypress as a value: a character, a named key, or either held with modifiers
@@ -1063,7 +1050,6 @@ project clavichord
     source lib/clavichord/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project cartouche
@@ -1081,7 +1067,6 @@ project cartouche
     source lib/cartouche/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project cataclysm
@@ -1128,7 +1113,6 @@ project cataclysm
     source lib/cataclysm/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include html
     include fonts
 
@@ -1159,7 +1143,6 @@ project chaparral
     source lib/chaparral/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include server
     include file
     include telekinesis/jvm
@@ -1182,7 +1165,6 @@ project charisma
     source lib/charisma/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project chatelaine
@@ -1209,7 +1191,6 @@ project chatelaine
     source lib/chatelaine/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include server
     include gossamer/codec
 
@@ -1237,7 +1218,6 @@ project chiaroscuro
     source lib/chiaroscuro/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include render
 
 project coaxial
@@ -1286,7 +1266,6 @@ project coaxial
     source lib/coaxial/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include dns
     include galilei/jvm
     include enigmatic/tls
@@ -1310,7 +1289,6 @@ project prophesy
     source lib/prophesy/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project concordance
@@ -1328,7 +1306,6 @@ project concordance
     source lib/concordance/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project contextual
   description  The machinery of checked string interpolators: literals parsed as the code compiles, holes typed by typeclass
@@ -1345,7 +1322,6 @@ project contextual
     source lib/contextual/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project contingency
   description  Error handling as a choice at the call site: `raises` in the type, a `Tactic` in scope
@@ -1362,7 +1338,6 @@ project contingency
     source lib/contingency/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project corpuscular
   description  The CRC-32, CRC-64 and Adler-32 checksums, and the incremental `Digestion` every hash is fed through
@@ -1383,7 +1358,6 @@ project corpuscular
     source lib/corpuscular/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
   module bench
     use bench checked
@@ -1407,7 +1381,6 @@ project cosmopolite
     source lib/cosmopolite/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project dendrology
@@ -1432,7 +1405,6 @@ project dendrology
     source lib/dendrology/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include tree
     include dag
 
@@ -1462,7 +1434,6 @@ project degustation
     source lib/degustation/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include eucalyptus/core
     include anthology/scala
@@ -1509,7 +1480,6 @@ project delicious
     source lib/delicious/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include ansi
     include anthology/scala
     include eucalyptus/core
@@ -1530,7 +1500,6 @@ project denominative
     source lib/denominative/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project digression
   description  Stack traces as immutable, demangled values; call-site positions; validated class names
@@ -1554,7 +1523,6 @@ project digression
     source lib/digression/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include ansi
 
 project dissonance
@@ -1572,7 +1540,6 @@ project dissonance
     source lib/dissonance/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project distillate
   description  Typed conversions out of text and other forms: `as[T]`, the `As` extractor and their typeclasses
@@ -1589,7 +1556,6 @@ project distillate
     source lib/distillate/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include urticose/url
 
 project diuretic
@@ -1609,7 +1575,6 @@ project diuretic
     source lib/diuretic/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project embarcadero
@@ -1641,7 +1606,6 @@ project embarcadero
     source lib/embarcadero/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include oci
     include containerd
     include aviation/core
@@ -1707,7 +1671,6 @@ project enigmatic
     source lib/enigmatic/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include cose
     include openssl
     include tls
@@ -1752,7 +1715,6 @@ project escapade
     source lib/escapade/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include graphics
     include io
     include yossarian/core
@@ -1781,7 +1743,6 @@ project escritoire
     source lib/escritoire/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project polysyllabic
@@ -1800,7 +1761,6 @@ project polysyllabic
     source lib/polysyllabic/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
   module bench
@@ -1827,7 +1787,6 @@ project tessellate
     source lib/tessellate/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project espionage
@@ -1849,7 +1808,6 @@ project espionage
     source lib/espionage/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     tool scalac
       set max-inlines 48
@@ -1876,7 +1834,6 @@ project ethereal
     source lib/ethereal/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include exoskeleton/rig
 
     # Its suites read files of the checkout it was built from
@@ -1932,7 +1889,6 @@ project eucalyptus
     source lib/eucalyptus/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include ansi
     include syslog
 
@@ -1954,7 +1910,6 @@ project exegesis
     source lib/exegesis/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     tool scalac
       set max-inlines 48
@@ -2012,7 +1967,6 @@ project exoskeleton
     source lib/exoskeleton/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include rig
     host openjdk.org/jdk 21
 
@@ -2053,7 +2007,6 @@ project facsimile
     source lib/facsimile/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include file
     include media
 
@@ -2077,7 +2030,6 @@ project frontier
     source lib/frontier/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include scintillate/servlet
     include jacinta/schema
@@ -2105,7 +2057,6 @@ project fulminate
     source lib/fulminate/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include print
 
 project galilei
@@ -2143,7 +2094,6 @@ project galilei
     source lib/galilei/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include jvm
     host openjdk.org/jdk 22
 
@@ -2176,7 +2126,6 @@ project gastronomy
     source lib/gastronomy/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include multihash
 
   module bench
@@ -2207,7 +2156,6 @@ project geodesy
     source lib/geodesy/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project gesticulate
@@ -2230,7 +2178,6 @@ project gesticulate
     source lib/gesticulate/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
   module bench
@@ -2268,7 +2215,6 @@ project gigantism
     source lib/gigantism/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project gnossienne
   description  Typed references to entities, holding only their keys and resolved back through a store
@@ -2286,7 +2232,6 @@ project gnossienne
     source lib/gnossienne/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project gossamer
@@ -2315,7 +2260,6 @@ project gossamer
     source lib/gossamer/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include lexicon
 
   module bench
@@ -2343,7 +2287,6 @@ project graffiti
     source lib/graffiti/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project guillotine
@@ -2366,7 +2309,6 @@ project guillotine
     source lib/guillotine/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include galilei/jvm
 
@@ -2450,7 +2392,6 @@ project hallucination
     source lib/hallucination/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include escapade/core
     include canvas
     include formats
@@ -2499,7 +2440,6 @@ project harlequin
     source lib/harlequin/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include ansi
     include md
     include typed
@@ -2532,7 +2472,6 @@ project hellenism
     source lib/hellenism/res/test/** resource
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include jvm
     include eucalyptus/core
 
@@ -2564,7 +2503,6 @@ project honeycomb
     source lib/honeycomb/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include urticose/url
 
@@ -2598,7 +2536,6 @@ project hieroglyph
     source lib/hieroglyph/res/test/** resource
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project hyperbole
   description  TASTy as data: introspecting trees and symbols, and resolving stack frames to the source definitions they came from
@@ -2633,7 +2570,6 @@ project hyperbole
     source lib/hyperbole/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include stacks
     include quantitative/units
 
@@ -2666,7 +2602,6 @@ project hypotenuse
     source lib/hypotenuse/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include abacist/core
 
   module bench
@@ -2692,7 +2627,6 @@ project imperial
     source lib/imperial/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project inimitable
@@ -2712,7 +2646,6 @@ project inimitable
     source lib/inimitable/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project iridescence
@@ -2730,7 +2663,6 @@ project iridescence
     source lib/iridescence/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project jacinta
@@ -2789,7 +2721,6 @@ project jacinta
     require fixtures
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include time
     include http
     include schema
@@ -2827,7 +2758,6 @@ project kaleidoscope
     source lib/kaleidoscope/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
   module bench
     use bench checked
@@ -2860,7 +2790,6 @@ project larceny
     source lib/larceny/src/test/*.scala
     include plugin
     include probably/events
-    include probably/diagnosis
 
 project legerdemain
   description  HTML forms derived from data types, and the form-encoded `Query` their submissions decode from
@@ -2884,7 +2813,6 @@ project legerdemain
     source lib/legerdemain/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include scintillate/server
     host openjdk.org/jdk 21
@@ -2907,7 +2835,6 @@ project mandible
     source lib/mandible/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include revolution/core
     include eucalyptus/core
@@ -2946,7 +2873,6 @@ project locomotion
     source lib/locomotion/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include staged
 
   module bench
@@ -2974,7 +2900,6 @@ project mercator
     source lib/mercator/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project metamorphose
   description  Permutations as reversible rearrangements, stored compactly as factorial-base inversion tables
@@ -2991,7 +2916,6 @@ project metamorphose
     source lib/metamorphose/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project monotonous
@@ -3013,7 +2937,6 @@ project monotonous
     source lib/monotonous/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include capricious/core
 
 project mosquito
@@ -3031,7 +2954,6 @@ project mosquito
     source lib/mosquito/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include quantitative/units
     include core
     include baroque/core
@@ -3072,7 +2994,6 @@ project urticose
     source lib/urticose/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include ansi
     include dns
 
@@ -3100,7 +3021,6 @@ project nomenclature
     source lib/nomenclature/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include lexicon
 
 project octogenarian
@@ -3168,7 +3088,6 @@ project octogenarian
     source lib/octogenarian/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include cli
     include http
     include ssh
@@ -3206,7 +3125,6 @@ project orthodoxy
     source lib/orthodoxy/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include oidc
     include telekinesis/jvm
     include eucalyptus/core
@@ -3243,7 +3161,6 @@ project obligatory
     source lib/obligatory/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include json
     include grpc
 
@@ -3262,7 +3179,6 @@ project panopticon
     source lib/panopticon/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include honeycomb/core
 
   module bench
@@ -3304,7 +3220,6 @@ project parasite
     source lib/parasite/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include jvm
     include quantitative/units
 
@@ -3337,7 +3252,6 @@ project perihelion
     source lib/perihelion/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include jacinta/core
     include scintillate/server
@@ -3378,7 +3292,6 @@ project phalanx
     source lib/phalanx/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include capricious/core
 
   module bench
@@ -3414,7 +3327,6 @@ project phoenicia
     source lib/phoenicia/res/test/** resource
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include media
 
 project plutocrat
@@ -3432,7 +3344,6 @@ project plutocrat
     source lib/plutocrat/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project pneumatic
@@ -3482,7 +3393,6 @@ project pneumatic
     source lib/pneumatic/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include brotli
     include lzw
     include media
@@ -3519,7 +3429,6 @@ project polyvinyl
     source lib/polyvinyl/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include fixtures
 
 project prescience
@@ -3544,7 +3453,6 @@ project prescience
     source lib/prescience/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include leaves
 
 project praxinoscope
@@ -3562,7 +3470,6 @@ project praxinoscope
     source lib/praxinoscope/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project prepositional
   description  The prepositions which refine a typeclass's type members, so that a type reads as a phrase
@@ -3579,7 +3486,6 @@ project prepositional
     source lib/prepositional/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project proscenium
   description  The prelude every Soundness module compiles against: its collections, markers and blessed names
@@ -3615,7 +3521,6 @@ project proscenium
     source lib/proscenium/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
   module bench
     use bench checked
@@ -3629,10 +3534,15 @@ project probably
   use library prelude checked
   host openjdk.org/jdk 17
 
+  # Whether a thread is still running is asked of the thread where there are threads, and
+  # Scala.js has one
   module coverage
     use bare
     source lib/probably/src/coverage/*.scala
-    universe jvm sjsir nir
+    universe jvm nir
+      source lib/probably/src/coverage-jvm/*.scala
+    universe sjsir
+      source lib/probably/src/coverage-js/*.scala
     tool scalac
       unset bare-equality
 
@@ -3644,9 +3554,15 @@ project probably
     include chiaroscuro/core
     include digression/core
     include nomenclature/core
+
+    # The workers a runner queues assertions for are threads, and Scala.js has none
     universe jvm
+      source lib/probably/src/core-jvm/*.scala
       host openjdk.org/jdk 21
-    universe sjsir nir
+    universe nir
+      source lib/probably/src/core-jvm/*.scala
+    universe sjsir
+      source lib/probably/src/core-js/*.scala
 
   module cli
     source lib/probably/src/cli/*.scala
@@ -3706,7 +3622,6 @@ project profanity
     source lib/profanity/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include exoskeleton/rig
     host openjdk.org/jdk 21
 
@@ -3736,7 +3651,6 @@ project punctuation
     source lib/punctuation/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include ansi
     include telekinesis/core
     include sedentary/core
@@ -3773,7 +3687,6 @@ project quantitative
     source lib/quantitative/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include units
     include mandible/core
     host openjdk.org/jdk 24
@@ -3801,7 +3714,6 @@ project revolution
     source lib/revolution/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project murmuration
@@ -3828,7 +3740,6 @@ project murmuration
     source lib/murmuration/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include staged
 
   module bench
@@ -3855,7 +3766,6 @@ project rudiments
     source lib/rudiments/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include abacist/core
     include mandible/core
     host openjdk.org/jdk 24
@@ -3878,7 +3788,6 @@ project archimedes
     source lib/archimedes/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include quantitative/units
 
@@ -3900,7 +3809,6 @@ project savagery
     source lib/savagery/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project scintillate
@@ -3928,7 +3836,6 @@ project scintillate
     source lib/scintillate/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include servlet
     include eucalyptus/core
     include galilei/jvm
@@ -3976,7 +3883,6 @@ project sedentary
     source lib/sedentary/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project serpentine
@@ -3996,7 +3902,6 @@ project serpentine
     source lib/serpentine/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include galilei/core
 
   module bench
@@ -4022,7 +3927,6 @@ project sibylline
     source lib/sibylline/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project sigillate
@@ -4054,7 +3958,6 @@ project sigillate
     source lib/sigillate/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include http
     include server
     include gossamer/codec
@@ -4079,7 +3982,6 @@ project spectacular
     source lib/spectacular/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project stenography
   description  Scala types rendered as the source text a user would write, abbreviated against the imports in scope
@@ -4097,7 +3999,6 @@ project stenography
     source lib/stenography/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project stratiform
   description  TEL, the Typed Elastic Lists data language: presentation-preserving documents, derived codecs, schemas and BinTEL
@@ -4176,7 +4077,6 @@ project stratiform
     source lib/stratiform/res/test/** resource
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include binary-staged
     include staged
     include optics
@@ -4231,7 +4131,6 @@ project superlunary
     source lib/superlunary/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include jvm
 
 project surveillance
@@ -4251,7 +4150,6 @@ project surveillance
     source lib/surveillance/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include galilei/jvm
     include imperial/core
@@ -4276,7 +4174,6 @@ project susurration
     source lib/susurration/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include coaxial/jvm
     include eucalyptus/core
@@ -4299,7 +4196,6 @@ project symbolism
     source lib/symbolism/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project syndesis
   description  DNS-based service discovery over multicast DNS: advertise a service, browse for others, resolve an instance
@@ -4319,7 +4215,6 @@ project syndesis
     source lib/syndesis/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include coaxial/jvm
     include eucalyptus/core
@@ -4349,7 +4244,6 @@ project synesthesia
     source lib/synesthesia/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
     include honeycomb/core
 
@@ -4379,7 +4273,6 @@ project tarantula
     source lib/tarantula/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include image
     include eucalyptus/core
     include cataclysm/core
@@ -4405,7 +4298,6 @@ project tasseomancy
     source lib/tasseomancy/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project telekinesis
@@ -4469,7 +4361,6 @@ project telekinesis
     source lib/telekinesis/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include jvm
     include eucalyptus/core
     include galilei/jvm
@@ -4515,7 +4406,6 @@ project turbulence
     source lib/turbulence/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include async
     include pneumatic/flate
     include capricious/core
@@ -4553,7 +4443,6 @@ project typonym
     source lib/typonym/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project ultimatum
@@ -4580,7 +4469,6 @@ project ultimatum
     source lib/ultimatum/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include tables
 
 project ulysses
@@ -4599,7 +4487,6 @@ project ulysses
     source lib/ulysses/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
   module bench
     use bench
@@ -4628,7 +4515,6 @@ project umbrageous
     source lib/umbrageous/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include plugin
 
 project vacuous
@@ -4651,7 +4537,6 @@ project vacuous
     source lib/vacuous/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project vexillology
   description  Sets of an enumeration's cases packed into the bits of one `Long`, tested and set by case
@@ -4668,7 +4553,6 @@ project vexillology
     source lib/vexillology/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project vicarious
@@ -4686,7 +4570,6 @@ project vicarious
     source lib/vicarious/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project virility
   description  Unix manual pages as a typed document tree, serialized to roff with correct escaping
@@ -4703,7 +4586,6 @@ project virility
     source lib/virility/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project vivisection
@@ -4739,7 +4621,6 @@ project vivisection
     source lib/vivisection/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include dap
     include eucalyptus/core
 
@@ -4760,7 +4641,6 @@ project wisteria
     source lib/wisteria/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
 
 project xenophile
   description  Foreign type systems read as the code compiles: typed navigation of C, WIT, TypeScript, WebIDL and Kotlin, and the calls it emits
@@ -4843,7 +4723,6 @@ project xenophile
     source lib/xenophile/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include typescript
     include native
     include webidl
@@ -4894,7 +4773,6 @@ project querencia
     source lib/querencia/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include pwa
     include guillotine/core
 
@@ -4952,7 +4830,6 @@ project xylophone
     source lib/xylophone/res/test/** resource
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include staged
     include http
 
@@ -4983,7 +4860,6 @@ project yossarian
     source lib/yossarian/res/test/** resource
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include core
 
 project ypsiloid
@@ -5012,7 +4888,6 @@ project ypsiloid
     source lib/ypsiloid/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include http
     include jacinta/core
 
@@ -5053,7 +4928,6 @@ project zephyrine
     source lib/zephyrine/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include layout
     include capricious/core
 
@@ -5087,7 +4961,6 @@ project zeppelin
     source lib/zeppelin/src/test/*.scala
     include larceny/core
     include probably/events
-    include probably/diagnosis
     include media
     include galilei/jvm
     include imperial/core
@@ -5455,8 +5328,11 @@ project soundness
       host openjdk.org/jdk 24
     universe sjsir nir
 
-  # Every library's suite in one JAR, whose suites are found from its index of them
+  # Every library's suite in one JAR, whose suites are found from its index of them. What
+  # diagnoses a failed assertion by compiling it again is found by its name as a suite runs,
+  # and runs on the JVM alone, so it is here and is no part of any suite.
   module suites
+    include probably/diagnosis
     include abacist/test
     include abscission/test
     include acyclicity/test
@@ -5890,6 +5766,21 @@ project wasm
       path main.wasm
     universe sjsir
     artifact image.tar wasi-oci
+
+# Every library's suite, linked into one program for each platform which is not the JVM, where
+# nothing finds a suite by its name: the one entry point (tests/platform/main) runs the suites
+# its module includes. `make test-<platform>` builds each and runs it.
+project suites
+  description  Every library's suite, linked into one program for each platform which is not the JVM
+  use harness prelude
+
+  module js
+    source tests/platform/main/*.scala
+    source tests/platform/js/*.scala
+    include abacist/test
+    universe sjsir
+    artifact suites.js js-app
+      set main-class platformtests.Main
 
 # Two Android applications, written against Android's and Kotlin's APIs through xenophile's
 # facades, each dexed, packaged and signed as an APK with no Android SDK build tool
