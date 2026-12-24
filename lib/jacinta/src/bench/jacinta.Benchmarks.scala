@@ -155,6 +155,28 @@ enum JsonParser:
 enum Document:
   case Example1, Example2, Example3, Users, Logs, Integers, Decimals, Prose, Indented, Accented
 
+// How a large document is read: by one parser, as parts by two, four or eight tasks, or by
+// Jackson, whose time is what a machine's speed that day is measured by.
+enum Reading:
+  case Whole, Two, Four, Eight, Jackson
+
+// The lengths of the large documents.
+enum Extent(val bytes: Int):
+  case Kb64  extends Extent(64*1024)
+  case Kb256 extends Extent(256*1024)
+  case Mb1   extends Extent(1024*1024)
+  case Mb4   extends Extent(4*1024*1024)
+  case Mb16  extends Extent(16*1024*1024)
+
+// The lengths about which reading in parts starts to pay.
+enum Threshold(val bytes: Int):
+  case Kb16  extends Threshold(16*1024)
+  case Kb32  extends Threshold(32*1024)
+  case Kb64  extends Threshold(64*1024)
+  case Kb128 extends Threshold(128*1024)
+  case Kb256 extends Threshold(256*1024)
+  case Kb512 extends Threshold(512*1024)
+
 object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks"):
   given decimalizer: Decimalizer     = Decimalizer(2)
   given device:      BenchmarkDevice = LocalhostDevice
@@ -946,6 +968,300 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
             val text = jacinta.Benchmarks.logsCirce.noSpaces
             java.io.OutputStream.nullOutputStream().nn.write(text.getBytes(utf8).nn)
         }
+
+    // Large documents, read whole and in parts (`Json.Parallelism`). Every cell has the same
+    // heap and the same collector, one whose own work is done by several threads: under the
+    // default, a single-threaded collector would be what the parts wait for. A cell which
+    // reads in parts pays for its `supervise`, as a caller with no `Monitor` would, and has
+    // a grain small enough that the number of parts is the number asked for.
+    val large = Bench(heap = t"2g", gc = t"Parallel")
+
+    // The parts must make the document the whole does, and each shape must be one which can
+    // be divided, before either is timed.
+    def divisible(shape: String): Unit =
+      val document = jacinta.Benchmarks.large(shape, 262144)
+      val whole = Json(Json.Ast.parse(document))
+
+      val parts: Any =
+        supervise:
+          Json.Parallelism(4, rudiments.Memory(1024L))
+          . attempt(document, Json.NumberMode.Full, Json.Tuning.Scalar)
+
+      assert(!parts.isInstanceOf[Json.Parallelism.Declination], shape+" was not divided")
+      // Benchmarks have the equality of references, so the documents are compared by the
+      // instance which says when two are the same.
+      val same = summon[Json is Discernible]
+      val joined = Json(parts)
+
+      assert
+        ( same.hash(joined) == same.hash(whole) && same.residual(joined, whole),
+          shape+" differs when it is read in parts" )
+
+    divisible("records")
+    divisible("indented")
+    divisible("coordinates")
+    divisible("prose")
+    divisible("nested")
+
+    suite(m"Parse large documents in parts"):
+      def measure(shape: Text): Unit =
+        large(m"Parse $shape")
+          ( target = 1*Second, baseline = Reading.Whole, comparison = Baseline(compare = Min) )
+
+        . sized: (_: Reading, extent: Extent) =>
+            val size: OperationSize = extent.bytes*Byte
+            size
+
+        . over(Axis(Reading), Axis(Extent)):
+            case (reading, extent) =>
+              val name: String = shape.s
+              val bytes: Int = extent.bytes
+
+              reading match
+                case Reading.Whole =>
+                  '{ Json.Ast.parse(jacinta.Benchmarks.large($name, $bytes)) }
+
+                case Reading.Two =>
+                  '{
+                      supervise:
+                        given Json.Parallelism = Json.Parallelism(2, rudiments.Memory(1024L))
+                        Json.Ast.parse(jacinta.Benchmarks.large($name, $bytes))
+                  }
+
+                case Reading.Four =>
+                  '{
+                      supervise:
+                        given Json.Parallelism = Json.Parallelism(4, rudiments.Memory(1024L))
+                        Json.Ast.parse(jacinta.Benchmarks.large($name, $bytes))
+                  }
+
+                case Reading.Eight =>
+                  '{
+                      supervise:
+                        given Json.Parallelism = Json.Parallelism(8, rudiments.Memory(1024L))
+                        Json.Ast.parse(jacinta.Benchmarks.large($name, $bytes))
+                  }
+
+                case Reading.Jackson =>
+                  '{
+                      jacinta.Benchmarks.jacksonMapper.readTree
+                        ( jacinta.Benchmarks.largeBytes($name, $bytes) )
+                      . nn
+                  }
+
+      measure(t"records")
+      measure(t"indented")
+      measure(t"coordinates")
+      measure(t"prose")
+      measure(t"nested")
+
+    // The same, about the length at which a second task first repays its start: records,
+    // read each way.
+    suite(m"Parse documents about the break-even length"):
+      large(m"Parse records")
+        ( target = 1*Second, baseline = Reading.Whole, comparison = Baseline(compare = Min) )
+
+      . sized: (_: Reading, threshold: Threshold) =>
+          val size: OperationSize = threshold.bytes*Byte
+          size
+
+      . over(Axis(Reading), Axis(Threshold)):
+          case (reading, threshold) =>
+            val bytes: Int = threshold.bytes
+
+            reading match
+              case Reading.Whole =>
+                '{ Json.Ast.parse(jacinta.Benchmarks.large("records", $bytes)) }
+
+              case Reading.Two =>
+                '{
+                    supervise:
+                      given Json.Parallelism = Json.Parallelism(2, rudiments.Memory(1024L))
+                      Json.Ast.parse(jacinta.Benchmarks.large("records", $bytes))
+                }
+
+              case Reading.Four =>
+                '{
+                    supervise:
+                      given Json.Parallelism = Json.Parallelism(4, rudiments.Memory(1024L))
+                      Json.Ast.parse(jacinta.Benchmarks.large("records", $bytes))
+                }
+
+              case Reading.Eight =>
+                '{
+                    supervise:
+                      given Json.Parallelism = Json.Parallelism(8, rudiments.Memory(1024L))
+                      Json.Ast.parse(jacinta.Benchmarks.large("records", $bytes))
+                }
+
+              case Reading.Jackson =>
+                '{
+                    jacinta.Benchmarks.jacksonMapper.readTree
+                      ( jacinta.Benchmarks.largeBytes("records", $bytes) )
+                    . nn
+                }
+
+      // What a `supervise` with nothing in it costs: the least a cell which reads in parts
+      // could take.
+      large(m"An empty supervise")(target = 1*Second):
+        '{ supervise(0) }
+
+  // A large document of a shape, of the first length at or beyond `size` at which it can be
+  // closed. The cells of a benchmark each have a JVM of their own, which reads one document
+  // over and over, so the last one made is the only one kept.
+  private var largeKey:  String             = ""
+  private var largeRaw:  scala.Array[Byte]  = new scala.Array[Byte](0)
+  private var largeData: Data               = Array[Byte]()
+
+  private def enlarge(shape: String, size: Int): Unit =
+    val key = shape+":"+size
+
+    if key != largeKey then
+      val text = shape match
+        case "records"     => speeches(size, false)
+        case "indented"    => speeches(size, true)
+        case "coordinates" => coordinates(size)
+        case "prose"       => prose(size)
+        case _             => folios(size)
+
+      largeRaw = text.getBytes("UTF-8").nn
+      largeData = Array.unsafeFrozen(largeRaw)
+      largeKey = key
+
+  def large(shape: String, size: Int): Data =
+    enlarge(shape, size)
+    largeData
+
+  def largeBytes(shape: String, size: Int): scala.Array[Byte] =
+    enlarge(shape, size)
+    largeRaw
+
+  private val speakers: scala.Array[String] =
+    scala.Array("Hamlet", "Ophelia", "Horatio", "Gertrude", "Claudius", "Laertes", "Polonius")
+
+  private val plays: scala.Array[String] =
+    scala.Array("Hamlet", "Macbeth", "Othello", "King Lear", "The Tempest")
+
+  private val verses: scala.Array[String] =
+    scala.Array
+      ( "To be, or not to be, that is the question",
+        "Whether 'tis nobler in the mind to suffer",
+        "The slings and arrows of outrageous fortune",
+        "Or to take arms against a sea of troubles",
+        "And by opposing end them. To die, to sleep",
+        "No more; and by a sleep to say we end" )
+
+  // One short record for each line spoken: a few strings, a few small numbers, a flag and a
+  // null, under the same seven keys. Indented, it has a line for each value.
+  def speeches(size: Int, indented: Boolean): String =
+    val sb = new _root_.java.lang.StringBuilder(size + 512)
+    val open = if indented then "\n    {\n      " else "{"
+    val next = if indented then ",\n      " else ","
+    val close = if indented then "\n    }" else "}"
+    val colon = if indented then ": " else ":"
+    sb.append(if indented then "{\n  \"speeches\": [" else "{\"speeches\":[")
+    var i = 0
+
+    while sb.length < size do
+      if i > 0 then sb.append(',')
+      sb.append(open+"\"play\""+colon+"\""+plays(i%5)+"\""+next)
+      sb.append("\"act\""+colon+(1 + i%5)+next+"\"scene\""+colon+(1 + i%7)+next)
+      sb.append("\"line\""+colon+i+next+"\"speaker\""+colon+"\""+speakers(i%7)+"\""+next)
+      sb.append("\"aside\""+colon+(if i%3 == 0 then "true" else "null")+next)
+      sb.append("\"verse\""+colon+"\""+verses(i%6)+"\""+close)
+      i += 1
+
+    sb.append(if indented then "\n  ]\n}" else "]}")
+    Universal.toString(sb).nn
+
+  // Features of a map: a few strings and, for each, a line of some forty points, each a pair
+  // of decimal numbers. Nearly all of it is digits.
+  def coordinates(size: Int): String =
+    val sb = new _root_.java.lang.StringBuilder(size + 2048)
+    sb.append("{\"type\":\"FeatureCollection\",\"features\":[")
+    var i = 0
+
+    while sb.length < size do
+      if i > 0 then sb.append(',')
+      sb.append("{\"type\":\"Feature\",\"properties\":{\"name\":\""+plays(i%5)+"\",\"scene\":"+i)
+      sb.append("},\"geometry\":{\"type\":\"LineString\",\"coordinates\":[")
+      var point = 0
+
+      while point < 40 do
+        if point > 0 then sb.append(',')
+        val east = (i*7919L + point*104729L)%3600000
+        val north = (i*15485863L + point*32452843L)%1800000
+        sb.append("["+east/10000+"."+(1000 + east%9000)+",")
+        sb.append(""+(north/10000 - 90)+"."+(100000 + north%900000)+"]")
+        point += 1
+
+      sb.append("]}}")
+      i += 1
+
+    sb.append("]}")
+    Universal.toString(sb).nn
+
+  // Speeches of about three hundred bytes each: nearly all of it is the inside of strings.
+  def prose(size: Int): String =
+    val sb = new _root_.java.lang.StringBuilder(size + 1024)
+    sb.append("{\"speeches\":[")
+    var i = 0
+
+    while sb.length < size do
+      if i > 0 then sb.append(',')
+      sb.append("{\"speaker\":\""+speakers(i%7)+"\",\"text\":\"")
+      var verse = 0
+
+      while verse < 6 do
+        if verse > 0 then sb.append("; ")
+        sb.append(verses((i + verse)%6))
+        verse += 1
+
+      sb.append("\"}")
+      i += 1
+
+    sb.append("]}")
+    Universal.toString(sb).nn
+
+  // Plays of acts of scenes of lines, each an object keyed by name or number: a document
+  // which is deep everywhere, so that a cut leaves five or six containers open.
+  def folios(size: Int): String =
+    val sb = new _root_.java.lang.StringBuilder(size + 4096)
+    sb.append("{\"folio\":{\"plays\":{")
+    var play = 0
+
+    while sb.length < size do
+      if play > 0 then sb.append(',')
+      sb.append("\"play"+play+"\":{\"title\":\""+plays(play%5)+"\",\"acts\":{")
+      var act = 1
+
+      while act <= 5 do
+        if act > 1 then sb.append(',')
+        sb.append("\""+act+"\":{\"scenes\":{")
+        var scene = 1
+
+        while scene <= 4 do
+          if scene > 1 then sb.append(',')
+          sb.append("\""+scene+"\":{\"lines\":[")
+          var line = 0
+
+          while line < 8 do
+            if line > 0 then sb.append(',')
+            sb.append("{\"speaker\":\""+speakers((play + line)%7)+"\",\"words\":[")
+            sb.append(""+line+","+line*scene+","+play+"]}")
+            line += 1
+
+          sb.append("]}")
+          scene += 1
+
+        sb.append("}}")
+        act += 1
+
+      sb.append("}}")
+      play += 1
+
+    sb.append("}}}")
+    Universal.toString(sb).nn
 
   lazy val jsonText1: String = jsonExample1.s
   lazy val jsonText2: String = jsonExample2.s

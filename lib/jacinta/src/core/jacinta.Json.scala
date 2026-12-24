@@ -3756,12 +3756,14 @@ object Json extends Json1, Dynamic:
     given default: Parallelism = Sequential
 
     // What `attempt` gives for a document it has not read.
-    final class Declination
+    private[jacinta] final class Declination
     private[jacinta] val Declined: Declination = new Declination
 
     // The least a part may be, unless another is asked for: a document shorter than two of
-    // them is read whole.
-    val grain: Memory = 256.kib
+    // them is read whole. Records of short strings and numbers, read by two tasks, first take
+    // less time than by one parser at about 32 kB, where little is gained; at 64 kB two tasks
+    // take three quarters of the time, and at 128 kB four take less than half.
+    val grain: Memory = 32.kib
 
     object Sequential extends Parallelism:
       private[jacinta] def attempt(source: Data, mode: NumberMode, tuning: Tuning): Any = Declined
