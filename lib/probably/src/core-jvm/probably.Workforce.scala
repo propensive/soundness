@@ -57,8 +57,14 @@ private[probably] final class Workforce(count: Int):
     queue.put(job)
 
   private def start(index: Int): Thread =
+    val name = s"probably-worker-$index"
+
+    // Android's `Thread` has no `ofVirtual`, so a worker there is a platform thread
     val thread =
-      Thread.ofVirtual().nn.name(s"probably-worker-$index").nn.unstarted{ () => work() }.nn
+      try Thread.ofVirtual().nn.name(name).nn.unstarted{ () => work() }.nn
+      catch case error: NoSuchMethodError =>
+        val runnable: Runnable = () => work()
+        new Thread(runnable, name)
 
     thread.start()
     thread

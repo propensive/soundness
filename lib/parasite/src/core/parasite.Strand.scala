@@ -50,8 +50,12 @@ object Strand:
 
   // A handle on a thread has the thread's own number, so that two handles on one thread,
   // however they were obtained, are one waiter of a `Promise`.
+  //
+  // The number is asked for as `getId`, which Java 19 deprecates for `threadId`: Android and
+  // Scala.js have only the older name, and it is the same number wherever there are both.
   final class Threaded(val thread: Thread) extends Strand:
-    override val serial: Long = thread.threadId()
+    @scala.annotation.nowarn("cat=deprecation")
+    override val serial: Long = thread.getId()
     def interrupt(): Unit = thread.interrupt()
     def join(): Unit = thread.join()
     def unpark(): Unit = jucl.LockSupport.unpark(thread)
