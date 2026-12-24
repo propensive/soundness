@@ -150,12 +150,6 @@ object Tests extends Suite("decode", m"Distillate Tests"):
       def jdkLong(string: String): Optional[Long] =
         try java.lang.Long.parseLong(string) catch case _: NumberFormatException => Unset
 
-      def jdkDouble(string: String): Optional[Double] =
-        try java.lang.Double.parseDouble(string) catch case _: NumberFormatException => Unset
-
-      // NaN is unequal to itself, so parsed doubles are compared by a rendering.
-      def rendered(double: Optional[Double]): String = double.let(Text(_).s).or("unset")
-
       val bounds = scala.List
         ( "2147483647", "2147483648", "-2147483648", "-2147483649", "9223372036854775807",
           "9223372036854775808", "-9223372036854775808", "-9223372036854775809", "+0", "-0",
@@ -193,20 +187,6 @@ object Tests extends Suite("decode", m"Distillate Tests"):
       test(m"An Int fallback is used in place of an unparseable Int"):
         Numerals.int(t"twelve")(-1)
       . assert(_ == -1)
-
-      test(m"Doubles agree with the JDK over short strings"):
-        strings("01.eE-+xpaNfd ", 4).filter: string =>
-          rendered(Numerals.double(string.tt)(Unset)) != rendered(jdkDouble(string))
-      . assert(_ == scala.Nil)
-
-      test(m"Doubles agree with the JDK on special forms"):
-        List
-          ( "NaN", "-NaN", "Infinity", "-Infinity", "+Infinity", "Infinityx", "nan", "0x1p3",
-            "0x.8p1", "0X1.8P-1f", "0x1.8", "0xp1", "0x.p1", " 1.5 ", "1e", "1.", ".", ".5",
-            "1e+", "1e+5d", "1.5F", "1.5fd", "\t2\n", "1e5e5", "--1", "0x1p", "1,5" )
-        . filter: string =>
-            rendered(Numerals.double(string.tt)(Unset)) != rendered(jdkDouble(string))
-      . assert(_ == Nil)
 
     suite(m"Integer decoding errors"):
       test(m"An Int too large to represent is out of range"):

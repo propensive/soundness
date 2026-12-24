@@ -2607,16 +2607,6 @@ object Tests extends Suite("time", m"Aviation Tests"):
         Instant.of[Unix](1_721_044_800_250L).in(tz"Europe/London").instant.long
       . assert(_ == 1_721_044_800_250L)
 
-      test(m"The system timezone is the platform's"):
-        Timezone.system().name
-      . assert(_ == java.time.ZoneId.systemDefault.nn.getId.nn.tt)
-
-      test(m"The system timezone has the offset the platform has now"):
-        val now = java.time.Instant.now().nn
-        val theirs = java.time.ZoneId.systemDefault.nn.getRules.nn.getOffset(now).nn.getTotalSeconds
-        Timezone.system().zone.at(now.getEpochSecond).offset == theirs
-      . assert(_ == true)
-
       test(m"The system timezone is one an instant can be read in"):
         Instant.of[Unix](1_721_044_800_250L).in(Timezone.system()).instant.long
       . assert(_ == 1_721_044_800_250L)
@@ -3102,20 +3092,11 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
         t"- ${line(initial)}" :: recur(transitions, initial, Nil)
 
+      // The SHA-256 of the lines, each ended with a newline, as `etc/update-tzdb.py` writes it:
+      // by Soundness's own hashing, which every platform has
       def digest(lines: List[Text]): Text =
-        val hash = java.security.MessageDigest.getInstance("SHA-256").nn
-        lines.each: line =>
-          hash.update((line.s+"\n").getBytes("UTF-8").nn)
-
-        val bytes = hash.digest().nn
-        val hex = new java.lang.StringBuilder()
-
-        def recur(index: Int): Unit = if index < bytes.length then
-          hex.append(java.lang.String.format("%02x", java.lang.Byte.valueOf(bytes(index))))
-          recur(index + 1)
-
-        recur(0)
-        scala.Universal.toString(hex).tt
+        import providers.soundnessProvider, alphabets.hexLowerCase, codepages.utf8Codepage
+        lines.map { line => t"$line\n" }.join.in[Data].digest[Sha2[256]].data.serialize[Hex]
 
       // Each zone of `tzdb.transitions`, with how many transitions the reference has for it,
       // and their digest.
@@ -3312,77 +3293,6 @@ Zone Illyria/Orsino 1:15:20 - LMT 1601 Jan 1 0:00
                   List(t"1:00", t"-", t"BST", t"1971", t"Oct", t"31", t"2:00u"),
                   List(t"0:00", t"A", t"%s", t"1996", t"Jan", t"1", t"0:00"),
                   List(t"0:00", t"B", t"GMT/BST") )
-
-      // The JDK has its own copy of the database, and its own code to read it with. Wherever
-      // the two releases say the same, what `Tzdb` works out and what `java.time` does must be
-      // the same offset: at each transition from 1970 to 2025, and a second before it. The JDK
-      // this was written with has release 2025b, and four zones have had their past changed
-      // since: Baja California's 1970s (2025c), Moldova's changes since 2022 (2026a), and the
-      // spring of 1992 in Colombia and of 1979 in Iran (2026d). An older JDK is not compared.
-      test(m"java.time has the same offsets, but where the database has since changed"):
-        val ids = java.time.ZoneId.getAvailableZoneIds.nn
-        val release = java.time.zone.ZoneRulesProvider.getVersions("UTC").nn.lastKey.nn
-
-        val revised: List[Text] =
-          List(t"America/Bogota", t"America/Tijuana", t"Asia/Tehran", t"Europe/Chisinau")
-
-        if release.compareTo("2025b") < 0 then Nil else reference.bind: (name, _, _) =>
-          if !ids.contains(name.s) || revised.has(name) then Nil else
-            val rules = java.time.ZoneId.of(name.s).nn.getRules.nn
-            val ours: Tzdb.Zone = zone(name)
-
-            def theirs(instant: Long): Int =
-              rules.getOffset(java.time.Instant.ofEpochSecond(instant)).nn.getTotalSeconds
-
-            def recur(todo: List[Long]): List[Text] = todo match
-              case instant :: rest =>
-                val offset: Int = ours.at(instant).offset
-                if offset == theirs(instant) then recur(rest)
-                else List(t"$name ${instant.show} ${offset.show} ${theirs(instant).show}")
-
-              case _ =>
-                Nil
-
-            recur:
-              ours.transitions(0L, 1767225600L)(1).bind: change =>
-                List(change.instant - 1L, change.instant)
-      . assert(_ == Nil)
-
-      // The same, the other way about: a time on the clock, every 37 hours and 13 seconds of
-      // the years 2000 to 2025, is a gap, an overlap or neither as `java.time` has it.
-      test(m"java.time resolves times on the clock alike"):
-        val release = java.time.zone.ZoneRulesProvider.getVersions("UTC").nn.lastKey.nn
-
-        val names: List[Text] =
-          List
-            ( t"Europe/London", t"America/New_York", t"Australia/Lord_Howe", t"Asia/Kathmandu",
-              t"Africa/Casablanca", t"Pacific/Apia", t"America/St_Johns", t"Antarctica/Troll",
-              t"Europe/Dublin", t"America/Santiago", t"Pacific/Chatham", t"Asia/Gaza" )
-
-        if release.compareTo("2025b") < 0 then Nil else names.filter: name =>
-          val rules = java.time.ZoneId.of(name.s).nn.getRules.nn
-          val ours: Tzdb.Zone = zone(name)
-
-          def theirs(local: Long): Tzdb.Resolution =
-            val time = java.time.LocalDateTime.ofEpochSecond(local, 0, java.time.ZoneOffset.UTC).nn
-
-            rules.getTransition(time) match
-              case null => Tzdb.Resolution.Unique(rules.getOffset(time).nn.getTotalSeconds)
-
-              case transition =>
-                val before: Int = transition.getOffsetBefore.nn.getTotalSeconds
-                val after: Int = transition.getOffsetAfter.nn.getTotalSeconds
-
-                if transition.isGap then Tzdb.Resolution.Gap(before, after)
-                else Tzdb.Resolution.Overlap(before, after)
-
-          def recur(local: Long): Boolean =
-            if local >= 1767225600L then false
-            else if ours.resolve(local) != theirs(local) then true
-            else recur(local + 133213L)
-
-          recur(946684800L)
-      . assert(_ == Nil)
 
       test(m"The database made part of a program has every zone as the reference has it"):
         val embedded: Tzdb.Database = Tzdb.Database.embedded

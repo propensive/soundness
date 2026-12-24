@@ -1564,7 +1564,8 @@ object aviation extends Library:
   object wasi extends Component(core, xenophile.wasm, xenophile.wit, hellenism.core):
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
-  object test extends Tests(core):
+  // `gastronomy.core` digests the zones for comparison with the reference's digests of them
+  object test extends Tests(core, gastronomy.core):
     // Not yet checked (#1752): 13 errors, first: `Moment(…).instant` finds a `GapPolicy^{tactic}`
     // where a pure `GapPolicy` is wanted; most of the rest are `capture(…)` tests whose `Test`
     // captures a given.
