@@ -341,8 +341,10 @@ object Tests extends Suite("environment", m"Ambience Tests"):
         workingDirectories.systemWorkingDirectory.directory()
       . assert(_ == t"/tmp/work")
 
-      test(m"The default working directory is absolute"):
-        workingDirectories.javaBaseWorkingDirectory.directory().starts(t"/")
+      // Scala.js has no `user.dir`: its `java.lang.System` knows nothing of a host
+      test(m"The default working directory is absolute, where there is one"):
+        systems.javaBaseSystem(t"user.dir").lay(true): directory =>
+          workingDirectories.javaBaseWorkingDirectory.directory().starts(t"/")
       . assert(_ == true)
 
     suite(m"Error message tests"):
