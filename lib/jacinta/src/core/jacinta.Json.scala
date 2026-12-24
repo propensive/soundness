@@ -2901,10 +2901,23 @@ object Json extends Json1, Dynamic:
     // `Raw` result is asserted into `Ast` directly (the unions are equal member for
     // member): passing it through `Ast.apply` freshens both unions' frozen-array
     // members to distinct `any.rd` roots that cannot flow into each other.
-    def parse(source: Data)(using mode: NumberMode, tuning: Json.Tuning)
-    :   Json.Ast raises Parse.Error =
+    // A document which is all in memory may be read in parts, at once, where a
+    // `Json.Parallelism` other than the default is given: it is asked first, and declines a
+    // document it would not divide, or could not.
+    // The tactic is a parameter, and not a `raises` in the result: a result which is a
+    // function would hide `parallelism`, which is a capability.
+    def parse(source: Data)
+      ( using mode:        NumberMode,
+              tuning:      Json.Tuning,
+              parallelism: Json.Parallelism^,
+              tactic:      Tactic[Parse.Error] )
+    :   Json.Ast =
 
-      Universal.cast[Json.Ast](Parser.parse(source, mode, tuning))
+      val attempt = parallelism.attempt(source, mode, tuning)
+
+      if attempt.isInstanceOf[Parallelism.Declination]
+      then Universal.cast[Json.Ast](Parser.parse(source, mode, tuning))
+      else Universal.cast[Json.Ast](attempt)
 
     def parse(source: Data, holes: Boolean)(using mode: NumberMode, tuning: Json.Tuning)
     :   Json.Ast raises Parse.Error =
@@ -3730,6 +3743,63 @@ object Json extends Json1, Dynamic:
 
   enum Tuning derives Discernible:
     case Scalar, Simd
+
+  // Whether a document which is all in memory (`Json.Ast.parse` of a `Data`) may be read by
+  // several threads at once. The document is cut into parts at commas which are certainly
+  // outside a string (`Fragment.cuts`), each part is read by a task of its own into a
+  // `Fragment`, and the fragments are joined into the nodes one parser would have made. A
+  // document which is not valid JSON is read again, whole, for its error, and so is one whose
+  // parts do not fit together for any other reason. `Sequential` is the default;
+  // `performanceTuning.parallelJsonParsing` divides a document among the processors, within
+  // the `Monitor` it is imported under.
+  object Parallelism:
+    given default: Parallelism = Sequential
+
+    // What `attempt` gives for a document it has not read.
+    final class Declination
+    private[jacinta] val Declined: Declination = new Declination
+
+    // The least a part may be, unless another is asked for: a document shorter than two of
+    // them is read whole.
+    val grain: Memory = 256.kib
+
+    object Sequential extends Parallelism:
+      private[jacinta] def attempt(source: Data, mode: NumberMode, tuning: Tuning): Any = Declined
+
+    // A document of at least `2*grain` is read as `parts` parts, or as many of `grain` as it
+    // has, if that is fewer.
+    def apply
+      ( parts: Int    = Runtime.getRuntime.nn.availableProcessors,
+        grain: Memory = Parallelism.grain )
+      ( using monitor: Monitor^, probate: Probate.Shared )
+    :   Parallelism^{monitor, probate} =
+
+      new Parallelism:
+        private[jacinta] def attempt(source: Data, mode: NumberMode, tuning: Tuning): Any =
+          val count = (source.length/grain.long.max(1L)).min(parts.toLong).toInt
+
+          if count < 2 then Declined else
+            val cuts = Fragment.cuts(source, count)
+
+            if cuts.isEmpty then Declined else
+              val fragments: Optional[Array[Fragment]^{}] =
+                safely:
+                  concurrently(cuts.length + 1, cuts.length + 1): index =>
+                    Parser.part(source, cuts, index, mode, tuning)
+
+              fragments.lay(Declined): fragments =>
+                val parts: Scroll[Fragment] = Scroll(fragments.length)
+                var failed = false
+
+                fragments.each: fragment =>
+                  if fragment.valley.kind == Fragment.Broken then failed = true
+                  else parts.append(fragment)
+
+                if failed then Declined else Parser.whole(parts).lay(Declined)(_.root)
+
+  abstract class Parallelism:
+    // The document, read in parts; or `Parallelism.Declined`.
+    private[jacinta] def attempt(source: Data, mode: NumberMode, tuning: Tuning): Any
 
   // JsonPrimitive → Json.Primitive
   object Primitive:

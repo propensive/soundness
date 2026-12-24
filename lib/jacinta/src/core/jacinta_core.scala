@@ -78,6 +78,16 @@ package performanceTuning:
   given simdJsonParsing:   Json.Tuning = Json.Tuning.Simd
   given scalarJsonParsing: Json.Tuning = Json.Tuning.Scalar
 
+  // Whether a large document which is all in memory is read by several threads at once (see
+  // `Json.Parallelism`). It is not, by default; `parallelJsonParsing` divides one among the
+  // processors, as tasks of the `Monitor` in scope, and `sequentialJsonParsing` restores the
+  // default within a scope which has imported it.
+  given parallelJsonParsing: (monitor: parasite.Monitor^, probate: parasite.Probate.Shared)
+  =>  ( Json.Parallelism^{monitor, probate} ) =
+    Json.Parallelism()
+
+  given sequentialJsonParsing: Json.Parallelism = Json.Parallelism.Sequential
+
 // How two `Json` values are compared, other than as the JSON values they are.
 package equalities:
   // A number is what it is held as — an integer, a floating-point number, or the digits it

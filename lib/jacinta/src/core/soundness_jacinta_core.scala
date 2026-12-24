@@ -40,7 +40,13 @@ package formatting:
   export jacinta.formatting.{indentedJsonFormatting, compactJsonFormatting}
 
 package performanceTuning:
-  export jacinta.performanceTuning.{simdJsonParsing, scalarJsonParsing}
+  export jacinta.performanceTuning.{simdJsonParsing, scalarJsonParsing, sequentialJsonParsing}
+
+  // A hand-written forwarder rather than an `export`, whose synthesized forwarder would lose
+  // the given's capture set.
+  given parallelJsonParsing: (monitor: parasite.Monitor^, probate: parasite.Probate.Shared)
+  =>  ( jacinta.Json.Parallelism^{monitor, probate} ) =
+    jacinta.performanceTuning.parallelJsonParsing
 
 package equalities:
   export jacinta.equalities.representationalJsonEquality
