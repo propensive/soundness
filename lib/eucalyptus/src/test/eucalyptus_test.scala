@@ -55,15 +55,19 @@ object Tests extends Suite("logging", m"Eucalyptus tests"):
       zephyrine.chain(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
       . each(capture.queue.put)
 
-  // A `Writable` that `raise`s a `Truncation.Error` for each line, to exercise the typed `handle` path.
-  case class Failing()
+  // A `Writable` that `raise`s a `Truncation.Error` for each line, and handles it itself. A
+  // logger's writer runs on the logger's daemon for the rest of the program, so it may capture
+  // only what is `Durable`: a handler of its caller's is not, and it brings its own (#2899).
+  case class Failing(errors: juc.LinkedBlockingQueue[Text])
 
   object Failing:
-    given writable: (streamCut: Emit[Truncation.Error])
-    =>  ((Failing is Writable by Text)^{streamCut}) =
+    given writable: Failing is Writable by Text =
       (failing, stream) =>
-        zephyrine.chain(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
-        . each(_ => raise(Truncation.Error(0.b)))
+        handle:
+          case Truncation.Error(_) => failing.errors.put(t"cut")
+        . protect:
+            zephyrine.chain(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
+            . each(_ => raise(Truncation.Error(0.b)))
 
   // An event enum whose cases carry *different* categories. Because the marker traits are
   // transparent, `Log.info(Signal.Net(…))` is typed at the general `Signal`, so the concrete case's
@@ -156,16 +160,26 @@ object Tests extends Suite("logging", m"Eucalyptus tests"):
 
     . assert(_ == List(t"[INFO] hello\n", t"[INFO] hello\n"))
 
-    test(m"A write failure is handled by an enclosing handler"):
+    // The old shape of the test below: a writer which raises through a handler of its
+    // caller's. The logger's daemon would keep that handler for the rest of the program.
+    test(m"A writer capturing its caller's handler cannot make a logger"):
+      demilitarize:
+        case class Leaky()
+
+        given leaky: (streamCut: Emit[Truncation.Error]) => ((Leaky is Writable by Text)^{streamCut}) =
+          (leaky, stream) => ()
+
+        def attempt(using Emit[Truncation.Error], Monitor, Probate): Logger[Any, Message] =
+          Logger(Leaky())
+      . map(_.message.tt)
+    . assert(_.exists(_.contains(t"Durable")))
+
+    test(m"A write failure is handled by the writer's own handler"):
       supervise:
         val errors: juc.LinkedBlockingQueue[Text] = juc.LinkedBlockingQueue()
-
-        handle:
-          case Truncation.Error(_) => errors.put(t"cut")
-        . protect:
-            given Logger[Any, Message] = (Logger(Failing()))
-            Log.info(m"trigger")
-            errors.take()
+        given Logger[Any, Message] = (Logger(Failing(errors)))
+        Log.info(m"trigger")
+        errors.take()
 
     . assert(_ == t"cut")
 
