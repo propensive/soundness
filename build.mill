@@ -1668,7 +1668,7 @@ object caduceus extends Library:
 
 object caesura extends Library:
   object core extends Component(turbulence.core, escritoire.core, panopticon.core,
-      hellenism.core):
+      hellenism.core, parasite.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The media types `Sheet` construes

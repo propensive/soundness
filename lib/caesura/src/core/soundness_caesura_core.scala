@@ -50,6 +50,15 @@ package dsvRedesignations:
     . { capitalizedWordsRedesignation, lowerDottedRedesignation, lowerSlashedRedesignation,
         lowerWordsRedesignation, unchangedRedesignation }
 
+package performanceTuning:
+  export caesura.performanceTuning.sequentialDsvParsing
+
+  // A hand-written forwarder rather than an `export`, whose synthesized forwarder would lose
+  // the given's capture set.
+  given parallelDsvParsing: (monitor: parasite.Monitor^, probate: parasite.Probate.Shared)
+  =>  ( caesura.Dsv.Parallelism^{monitor, probate} ) =
+    caesura.performanceTuning.parallelDsvParsing
+
 package optics:
   export caesura.optics.{dsvCellLens, dsvRowEachOptical, dsvRowFilterOptical, dsvRowOptical}
 
