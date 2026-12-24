@@ -37,6 +37,7 @@ lib/anticipation/src/log/anticipation.Loggable.scala	2	0	0	0	0	0	0	0	0	1	0	0	0	0
 lib/anticipation/src/path/anticipation.Paths.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/anticipation/src/text/anticipation.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0
 lib/aperture/src/core/aperture.Mode.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0
+lib/aperture/src/manager/aperture.Manager.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/aperture/src/test/aperture_test.scala	0	0	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/apoplexy/src/core/apoplexy.OpenApi.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	2	0	0
 lib/apoplexy/src/core/apoplexy.internal.scala	0	0	0	0	0	0	0	0	0	0	6	1	0	0	1	0	0	0	0	0	0
