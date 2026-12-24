@@ -780,7 +780,9 @@ trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
   def moduleDeps: Seq[JavaModule] =
     larceny.core +: probably.cli +: probably.events +: probably.diagnosis +: proscenium.core +:
       dependencies
-  def sources = Task.Sources(moduleDir)
+  // Tests which need the JVM (an oracle in the JDK, a component which is built for it alone) are
+  // a suite of their own in `src/test-jvm`, which the other platforms' builds leave out.
+  def sources = Task.Sources(moduleDir, moduleDir / os.up / s"$moduleId-jvm")
   def consoleScalacOptions = scalacOptions()
 
   // Separation-checked like a library (#1752): a test which let a capability escape would be

@@ -163,8 +163,8 @@ object Tests extends Suite("hashing", m"Gastronomy tests"):
         . assert(_ == vector.hash.toUpperCase.nn.tt.keep(64))
 
     // The pure-Scala hash implementations (used off the JVM, where `MessageDigest` is absent) are
-    // exercised directly here against the NIST/RFC "abc" vectors and cross-validated against the
-    // JDK for random inputs across the block-boundary sizes.
+    // exercised directly here against the NIST/RFC "abc" vectors; `JvmTests` cross-validates them
+    // against the JDK for inputs across the block-boundary sizes.
     suite(m"Pure hash implementations"):
       def hex(digestion: Digestion^, message: Text): Text =
         digestion.append(Array.unsafeFrozen(message.s.getBytes("UTF-8").nn))
@@ -197,36 +197,6 @@ object Tests extends Suite("hashing", m"Gastronomy tests"):
       test(m"pure MD5 of \"abc\""):
         hex(PureHashes.md5, t"abc")
       . assert(_ == t"900150983CD24FB0D6963F7D28E17F72")
-
-      // Random inputs at and around the 55/56/63/64/111/112/127/128-byte padding boundaries.
-      val sizes = List(0, 1, 55, 56, 57, 63, 64, 65, 111, 112, 113, 127, 128, 129, 1000)
-
-      sizes.each: size =>
-        val data: Data = Array.tabulate(size)(i => ((i*31 + 7) & 0xff).toByte)
-
-        def jdk(name: Text): Text =
-          val md = java.security.MessageDigest.getInstance(name.s).nn
-          Array.unsafeFrozen(md.digest(Array.unsafeJvm(data)).nn).serialize[Hex]
-
-        def pureHex(digestion: Digestion^): Text =
-          digestion.append(data)
-          digestion.digest().serialize[Hex]
-
-        test(m"pure SHA-256 matches the JDK, size=$size"):
-          pureHex(PureHashes.sha2(256))
-        . assert(_ == jdk(t"SHA-256"))
-
-        test(m"pure SHA-512 matches the JDK, size=$size"):
-          pureHex(PureHashes.sha2(512))
-        . assert(_ == jdk(t"SHA-512"))
-
-        test(m"pure SHA-1 matches the JDK, size=$size"):
-          pureHex(PureHashes.sha1)
-        . assert(_ == jdk(t"SHA-1"))
-
-        test(m"pure MD5 matches the JDK, size=$size"):
-          pureHex(PureHashes.md5)
-        . assert(_ == jdk(t"MD5"))
 
     suite(m"Windowed digestion"):
       val payload: Data = Array.tabulate(200001)(i => ((i*31 + 7) & 0xff).toByte)
