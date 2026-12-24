@@ -56,12 +56,10 @@ object GraphemeBreak:
 
   private case class Entry(start: Int, end: Int, prop: Int)
 
-  private def loadResource(path: String, fallbackUrl: String): ji.InputStream =
-    Optional(runtimeClass(this).getResourceAsStream(path)).or:
-      safely:
-        val uri = new java.net.URI(fallbackUrl)
-        uri.toURL().nn.openStream().nn: ji.InputStream
-
+  // A table from the classpath, or failing that from unicode.org, where a platform can ask it
+  private def loadResource(path: String, remote: String): ji.InputStream =
+    Optional(runtimeClass(this).getResourceAsStream(path))
+    . or(remoteUnicodeData(remote.tt))
     . or(panic(m"could not find $path on the classpath"))
 
   private def parseEntries
@@ -148,21 +146,21 @@ object GraphemeBreak:
   private lazy val gbpTables: Tables =
     val in = loadResource(
       "/hieroglyph/GraphemeBreakProperty.txt",
-      "https://www.unicode.org/Public/16.0.0/ucd/auxiliary/GraphemeBreakProperty.txt")
+      "16.0.0/ucd/auxiliary/GraphemeBreakProperty.txt")
 
     buildTables(parseEntries(in, gbpClassify))
 
   private lazy val extPictTables: Tables =
     val in = loadResource(
       "/hieroglyph/emoji-data.txt",
-      "https://www.unicode.org/Public/16.0.0/ucd/emoji/emoji-data.txt")
+      "16.0.0/ucd/emoji/emoji-data.txt")
 
     buildTables(parseEntries(in, name => if name.s == "Extended_Pictographic" then 0 else Unset))
 
   private lazy val incbTables: Tables =
     val in = loadResource(
       "/hieroglyph/IndicConjunctBreak.txt",
-      "https://www.unicode.org/Public/16.0.0/ucd/DerivedCoreProperties.txt")
+      "16.0.0/ucd/DerivedCoreProperties.txt")
 
     buildTables(parseIncbEntries(in))
 

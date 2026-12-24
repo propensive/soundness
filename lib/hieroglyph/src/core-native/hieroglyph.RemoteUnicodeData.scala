@@ -40,4 +40,4 @@ import vacuous.*
 // The Scala Native twin of the unicode.org fallback: there is no `java.net.URL` on native, and
 // no downloading data at run time — the UNIDATA tables must be embedded in the binary (the
 // linker's `embedResources`), so a missing table is simply absent.
-private[hieroglyph] def remoteUnicodeData(name: Text): Optional[ji.InputStream] = Unset
+private[hieroglyph] def remoteUnicodeData(path: Text): Optional[ji.InputStream] = Unset

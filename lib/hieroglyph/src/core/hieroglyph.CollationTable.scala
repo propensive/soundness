@@ -51,11 +51,8 @@ import vacuous.*
 object CollationTable:
   lazy val root: CollationTable =
     val in: ji.InputStream =
-      Optional(runtimeClass(this).getResourceAsStream("/hieroglyph/allkeys.txt")).or:
-        safely:
-          val uri = new java.net.URI("https://www.unicode.org/Public/UCA/16.0.0/allkeys.txt")
-          uri.toURL().nn.openStream().nn: ji.InputStream
-
+      Optional(runtimeClass(this).getResourceAsStream("/hieroglyph/allkeys.txt"))
+      . or(remoteUnicodeData("UCA/16.0.0/allkeys.txt".tt))
       . or(panic(m"could not find hieroglyph/allkeys.txt on the classpath"))
 
     val entries: Registry[Sequence[Int], Sequence[Long]]^ = Registry()
