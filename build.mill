@@ -1548,10 +1548,12 @@ object aviation extends Library:
   object core extends Component(abacist.core, quantitative.units, cosmopolite.core,
       contextual.core):
     // The Time Zone Database is read from resources, and the machine's own zone asked of
-    // `java.time`, on the JVM and Scala Native (`core-jvm`); Scala.js has no resources, and asks
-    // `Intl` (`core-portable`). `jslink` holds the split (#2849).
+    // `java.time`, on the JVM (`core-jvm`); Scala.js has no resources, and asks `Intl`
+    // (`core-portable`); Scala Native has the resources but no `java.time`, and asks the C
+    // library (`core-native`). `jslink` holds the split (#2849).
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
   // WASI-backed monotonic clock: a `MonotonicClock` given whose reading is a Wasm Component Model
