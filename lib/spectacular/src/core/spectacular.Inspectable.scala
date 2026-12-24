@@ -551,23 +551,26 @@ object Inspectable extends Inspectable2:
       builder.append("⁆".tt)()
 
   // The mark of an array's elements, and after it the number of its dimensions, if more than
-  // one. The JVM and Scala.js name an array's class by its descriptor, such as `[[I`, which
-  // says both; Scala Native names the class of its own which holds the elements, so there the
-  // elements are known by what the array is, and an array of arrays as an array of objects.
-  private def arrayPrefix(array: Any): String =
-    val name: String = runtimeClass(array).getName.nn
+  // one. An array of primitives is known by what it is, on every platform. An array of arrays
+  // is one of objects, and how deep it goes, and what is at the bottom, is read from its
+  // class's name where that is its descriptor, such as `[[I`: the JVM and Scala.js name it
+  // so, and Scala Native names the class of its own which holds the elements.
+  private def arrayPrefix(array: Any): String = array match
+    case _: scala.Array[Byte]    => "🅱"
+    case _: scala.Array[Char]    => "🅲"
+    case _: scala.Array[Double]  => "🅳"
+    case _: scala.Array[Float]   => "🅵"
+    case _: scala.Array[Int]     => "🅸"
+    case _: scala.Array[Long]    => "🅹"
+    case _: scala.Array[Short]   => "🆂"
+    case _: scala.Array[Boolean] => "🆉"
 
-    if name.startsWith("[") then descriptorPrefix(name) else array match
-      case _: scala.Array[Byte]    => "🅱"
-      case _: scala.Array[Char]    => "🅲"
-      case _: scala.Array[Double]  => "🅳"
-      case _: scala.Array[Float]   => "🅵"
-      case _: scala.Array[Int]     => "🅸"
-      case _: scala.Array[Long]    => "🅹"
-      case _: scala.Array[Short]   => "🆂"
-      case _: scala.Array[Boolean] => "🆉"
-      case _: scala.Array[?]       => "🅻"
-      case _                       => "🯄"
+    case _: scala.Array[?] =>
+      val name: String = runtimeClass(array).getName.nn
+      if name.startsWith("[[") then descriptorPrefix(name) else "🅻"
+
+    case _ =>
+      "🯄"
 
   private def descriptorPrefix(string: String): String =
     val brackets = string.count(_ == '[')
