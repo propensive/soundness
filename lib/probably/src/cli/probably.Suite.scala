@@ -90,9 +90,21 @@ object Suite:
     val statuses: List[Int] = suites.map: suite =>
       suite.invoke(arguments, event => event match
         case TestEvent.TestCompleted(test, _, _, outcome, _, _) =>
+          // An aspiration which is not yet met is neither: the suite's status does not count it
           val passed: Boolean = outcome.outcome == t"pass" || outcome.outcome == t"aspire-pass"
-          if passed then passes.since(_ + 1) else failures.since(_ + 1)
+          val aspired: Boolean = outcome.outcome == t"aspire-fail"
+          if passed then passes.since(_ + 1) else if !aspired then failures.since(_ + 1)
           Out.println(t"[${outcome.outcome}] ${test.path.join(t" / ")}")
+
+          // What was thrown, and whatever caused it, each with the frames nearest the throw
+          outcome.stack.let: trace =>
+            trace.components.each: component =>
+              Out.println(t"    ${component.className}: ${component.message}")
+
+              import proscenium.dysasymptotics.linearSize
+              component.frames.keep(16).each: frame =>
+                val line: Text = frame.line.lay(t"")(line => t"$line")
+                Out.println(t"      at ${frame.className}.${frame.method} (${frame.file}:$line)")
 
         case TestEvent.DetailMessage(_, message) =>
           Out.println(t"    $message")
