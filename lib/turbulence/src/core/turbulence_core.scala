@@ -433,3 +433,7 @@ extension (stream: Chain[Data])
           if count > 0 then jl.System.arraycopy(focus, offset, array, arrayOffset, count)
           offset += count
           count
+
+// `Truncation` moved to zephyrine, with `Stream.Source`, whose pull raises it; the name is kept
+// here for the modules that import it from turbulence.
+export zephyrine.Truncation
