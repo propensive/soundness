@@ -243,6 +243,25 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
             bytes(received)
         . assert(_ == bytes(ascii(t"greeting")))
 
+        // Two sessions which do not nest: the second opened is used and closed first, and
+        // each reads from its own server.
+        test(m"Managed sessions each read what their own server pushes"):
+          val north = Port[Tcp]()
+          val south = Port[Tcp]()
+
+          north.listen[Data](socket => ascii(t"Elsinore")):
+            south.listen[Data](socket => ascii(t"Inverness")):
+              import internetAccess.online
+
+              Manager[Endpoint[Tcp.Port]].scope: manager ?=>
+                val first = manager.open(ip"127.0.0.1" on north)
+                val second = manager.open(ip"127.0.0.1" on south)
+                val later = manager.request(second)(connection => bytes(connection.source.memoize))
+                manager.close(second)
+                val earlier = manager.request(first)(connection => bytes(connection.source.memoize))
+                (earlier, later)
+        . assert(_ == (bytes(ascii(t"Elsinore")), bytes(ascii(t"Inverness"))))
+
       suite(m"Port literals"):
         // A literal port is refined to its number, `Port over Tcp of 8080`; these only need to
         // compile, so the connections are defined and never made.

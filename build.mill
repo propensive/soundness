@@ -1828,7 +1828,8 @@ object coaxial extends Library:
   object dns extends Component(core, urticose.dns):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, jvm, dns, galilei.jvm, enigmatic.tls, urticose.url):
+  object test extends Tests(core, jvm, dns, galilei.jvm, enigmatic.tls, urticose.url,
+      aperture.manager):
     // `-Ycc-new` is inert for a file without the `captureChecking` import, and selects the new
     // checker for `CaptureTests`, which has it (as `enigmatic.test` does).
     override def checking: Seq[String] => Seq[String] = _ :+ "-Ycc-new"
@@ -3505,7 +3506,8 @@ object susurration extends Library:
     override def scalaNative = true
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, coaxial.jvm, guillotine.core, eucalyptus.core, galilei.jvm, urticose.url)
+  object test extends Tests(core, coaxial.jvm, guillotine.core, eucalyptus.core, galilei.jvm, urticose.url,
+      aperture.manager)
 
 object symbolism extends Library:
   object core extends Component(prepositional.core):

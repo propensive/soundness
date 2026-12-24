@@ -80,10 +80,21 @@ object Manager:
   // through, and resolved on each session's task with that task's tactic: a tactic of the
   // caller's would be a return point on the caller's stack, which a task cannot use. What
   // else it retains from where the manager was made must be `Durable`, as for anything a task
-  // retains; `caps.fresh` is for a capability the instance makes for itself as it is resolved.
+  // retains; `caps.fresh` is for what is made as the instance is resolved.
   type Instance[target, handle] =
-    (tactic: Tactic[Hazard])
-    ?->{caps.any.only[Durable]} (target is Sessional to handle)^{tactic, caps.fresh}
+    (tactic: Tactic[Hazard]) ?->{caps.any.only[Durable]} Host[target, handle]^{caps.fresh}
+
+  // The instance as its session's task holds it. An instance may be built from several
+  // capabilities which are made as it is resolved (a permission, a logger, the tactic), and a
+  // function's result can stand for only one such; so the instance is found through this
+  // given, whose own result is one capability which hides them all.
+  object Host:
+    given host: [target, handle] => (consume sessional: (target is Sessional to handle)^)
+    =>  ( Host[target, handle]^ ) =
+      new Host(sessional)
+
+  final class Host[target, handle] private
+    ( val sessional: (target is Sessional to handle)^ )
 
   final class Factory[target] private[aperture] ():
     def scope[handle, result](using sessional: Instance[target, handle])
@@ -191,9 +202,9 @@ extends caps.ExclusiveCapability:
     async:
       try
         val tactic: Tactic[Hazard] = AsyncTactic[Hazard]()
-        val instance = sessional0(using tactic)
+        val host = sessional0(using tactic)
 
-        instance.session(target): session ?=>
+        host.sessional.session(target): session ?=>
           entry.established.complete(Outcome.Returned(()))
           entry.serve(session)
       catch
