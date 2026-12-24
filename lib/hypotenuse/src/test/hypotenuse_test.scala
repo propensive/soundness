@@ -1232,8 +1232,11 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
 
       def raw(float: Float): Int = java.lang.Float.floatToRawIntBits(float)
       def float(bits: Int): Float = java.lang.Float.intBitsToFloat(bits)
-      def widened(bits: Short): Float = java.lang.Float.float16ToFloat(bits)
-      def narrowed(float: Float): Short = java.lang.Float.floatToFloat16(float)
+
+      // The conversions `F16` uses on this platform, which are Java's on the JVM: nothing but
+      // the JVM has `java.lang.Float`'s own and has them right
+      def widened(bits: Short): Float = Binary16Float.widen(bits)
+      def narrowed(float: Float): Short = Binary16Float.narrow(float)
 
       // Whether sixteen bits are a NaN. Which NaN a conversion gives of a NaN is not the
       // same on every processor, so a NaN is only checked to have been made a NaN.

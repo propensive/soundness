@@ -35,10 +35,11 @@ package hypotenuse
 import java.lang.Float as JFloat
 
 // The conversions between a binary16 number and a float, as the platform has them. This is the
-// variant for the JVM and for Scala Native, whose `java.lang.Float` has had both since Java
-// 20, and where the JVM makes each a single instruction on a processor which has one. Which
-// NaN such an instruction makes of a NaN is the processor's to say, and need not be the one
-// which `Binary16` makes. The twin in `src/core-portable` serves Scala.js, which has neither.
+// variant for the JVM, whose `java.lang.Float` has had both since Java 20, and makes each a
+// single instruction on a processor which has one. Which NaN such an instruction makes of a
+// NaN is the processor's to say, and need not be the one which `Binary16` makes. The twin in
+// `src/core-portable` serves Scala.js, which has neither, and Scala Native, whose own round
+// some floats to the wrong binary16 number.
 private[hypotenuse] object Binary16Float:
   inline def widen(bits: Short): Float = JFloat.float16ToFloat(bits)
   inline def narrow(float: Float): Short = JFloat.floatToFloat16(float)
