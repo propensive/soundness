@@ -206,7 +206,7 @@ class LarcenyTransformer() extends PluginPhase:
       ctx.settings.plugin.value.filterNot(LarcenyTransformer.isLarceny)
 
     val errors: List[Subcompiler.Diagnostic] =
-      Subcompiler.compile
+      Subcompilation.compile
         ( language, classpath, source, regions, plugins, ccNew, yimports, noPredef, warnings,
           zflags ++ preview )
 
@@ -220,7 +220,7 @@ class LarcenyTransformer() extends PluginPhase:
             ( Select
                 ( Select
                     ( Select(Ident(nme.ROOTPKG), "larceny".toTermName),
-                      "Subcompiler".toTermName ),
+                      "Subcompilation".toTermName ),
                   "compile".toTermName ),
               List
                 ( Literal(Constant(javaClasspath+":"+ctx.settings.classpath.value)),

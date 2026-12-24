@@ -32,7 +32,4 @@
                                                                                                   */
 package soundness
 
-export
-  larceny
-  . { demilitarize, LarcenyPlugin, LarcenyTransformer, procrastinate,
-      Subcompiler }
+export larceny.{LarcenyPlugin, LarcenyTransformer, Subcompilation}
