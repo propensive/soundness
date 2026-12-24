@@ -33,7 +33,10 @@ jiku 2 release
 @ 0 1 0 07d7b5fc1ed37d860f5ac8e66b31f6fa
 +     entry .staged   a monomorphic parser generated at compiletime, with no interpretive machinery at runtime
 
-% 0 1 0 0a4005a0dcb6d63701e72d3842fa97d9
+@ 0 1 0 0b68e64fcd2bdd2c1937345cd6c261f3
++         public reading goes through the `Aggregable` instances. The overload over a single
++         `Data`, without `holes`, also takes the `Json.Parallelism` in scope, and is the one
++         way of reading which may read a document in parts.
 
 @ 3 0 0 1ff656d79465024c0cbfd958370b260b
 +   entry .NumberMode   what becomes of a JSON number too long for the parser's fast path
@@ -78,19 +81,53 @@ jiku 2 release
 +         either way. `.default` is `Scalar`, and `performanceTuning.simdJsonParsing` selects
 +         `Simd`.
 +     entry .default   the tuning in scope when none is imported: `Scalar`
++   entry .Parallelism   whether a long document which is all in memory is read by several tasks at once
++     detail
++         `Json.Ast.parse` of a `Data` asks the `Json.Parallelism` in scope before it reads.
++         The default, `Sequential`, declines every document, which one parser then reads. One
++         made by `Json.Parallelism(parts, grain)`, or imported as
++         `performanceTuning.parallelJsonParsing`, cuts a document of two grains or more into
++         parts at commas which are certainly outside a string, reads each part with a task of
++         the `Monitor` in scope, and joins what they read into the tree one parser would have
++         made, node for node. A document which is not valid JSON is read again, whole, so the
++         `Parse.Error` raised is the sequential parser's; so is a document with no such comma
++         near where a cut should be, as a long array of numbers on a single line has none.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++         import threads.virtualThreads
++         import probates.cancelProbate
++         import performanceTuning.parallelJsonParsing
++
++         def folio(source: Data): Json = supervise(Json(Json.Ast.parse(source)))
++         ```
++     refer jacinta.performanceTuning
++     entry .default   the one in scope when none is imported: `Sequential`
++     entry .Sequential   every document read whole, by one parser
++     entry .grain   the least length of a part, unless another is given: 32 kB
++         A document shorter than two grains is read whole.
++     entry .apply   a `Parallelism` of at most `parts` parts, none shorter than `grain`, whose tasks are the `Monitor`'s in scope
++         `parts` is the number of processors unless it is given, and `grain` is
++         `Json.Parallelism.grain`. A document is read in as many parts as it has grains, if
++         that is fewer than `parts`.
 +
 
 @ 0 35 0 19df99bed65f4a050f63d32cbd01563b
 
-% 0 1 0 04e244cf5189a77a1230044869583360
-
 @ 2 0 0 19e61363091f9dcb0933754b8a959e5b
-+ entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
++ entry .performanceTuning   the `Json.Tuning`s and `Json.Parallelism`s, each a given to import by name
 +   detail
 +       Whether the parser searches what is left of a long string with vectors: see
-+       `Json.Tuning`. Without an import the default is `Scalar`.
++       `Json.Tuning`. Without an import the default is `Scalar`. And whether a long document
++       which is all in memory is read by several tasks at once: see `Json.Parallelism`. Without
++       an import it is not.
 +   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
 +   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
++   entry .parallelJsonParsing   a `Json.Parallelism` of as many parts as there are processors, for the `Monitor` in scope
++       It is a given only where there is a `Monitor`, so only within `supervise` or a task;
++       elsewhere the default stands, and a document is read whole.
++   entry .sequentialJsonParsing   `Json.Parallelism.Sequential`, the default: restores it where `parallelJsonParsing` is imported
 +
 + entry .equalities   another way to compare two `Json` values, a given to import by name
 +   detail

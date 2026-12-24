@@ -270,6 +270,50 @@ private[jacinta] object Parser:
     finally
       pool.give(parser)
 
+  // The part of `source` between two of its cuts, the `index`th of one more part than there
+  // are cuts, read by the parser of the thread which asks; `Fragment.Failed` if it is not
+  // what a part of a JSON document may be.
+  private[jacinta] def part
+    ( source: Data, cuts: Scroll[Int], index: Int, mode: Json.NumberMode, tuning: Json.Tuning )
+  :   Fragment =
+
+    val start = if index == 0 then 0 else cuts(index - 1)
+    val limit = if index == cuts.length then source.length else cuts(index)
+
+    val fragment: Optional[Fragment] =
+      safely:
+        pool.lend: parser =>
+          parser.tracking = false
+          parser.resetData(source)
+          parser.holes = false
+          parser.numberMode = mode
+          parser.simd = tuning == Json.Tuning.Simd
+          parser.parseFragment(start, limit, index == 0)
+
+    fragment.or(Fragment.Failed)
+
+  // The parts joined, if they fit together.
+  private[jacinta] def whole(parts: Scroll[Fragment]): Optional[Fragment.Whole] =
+    safely:
+      pool.lend(parser => new Fragment.Whole(parser.join(parts)))
+
+  // The document read as the parts its cuts make of it, one after another, and joined: what
+  // `Json.Parallelism` does with a thread for each part. `Unset` if any part or the join
+  // fails, which the document's being invalid is one cause of.
+  private[jacinta] def parseParts
+    ( source: Data, cuts: Scroll[Int], mode: Json.NumberMode, tuning: Json.Tuning )
+  :   Optional[Fragment.Whole] =
+
+    val parts: Scroll[Fragment] = Scroll(cuts.length + 1)
+    var failed = false
+
+    (0.z thru cuts.length.z).each: index =>
+      if !failed then
+        val fragment = part(source, cuts, index.n0, mode, tuning)
+        if fragment.valley.kind == Fragment.Broken then failed = true else parts.append(fragment)
+
+    if failed then Unset else whole(parts)
+
 // The parser is a stateful capability: one exclusive owner per instance (guaranteed by
 // the per-thread pool), with every state-mutating method classified `update`. This unit
 // is separation-checked; consumers (capture-checked only) interact through the exclusive
@@ -3506,3 +3550,701 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
   private[jacinta] update def directFail(issue: Issue)(using Tactic[Parse.Error]): Nothing =
     errorAt(issue)
+
+  // ──────────────────────────────────────────────────────────────────────────
+  // Fragments (see `Fragment`): one part of a document which has been cut at commas, read on
+  // its own, and the parts joined. The loops above are left as they are; these are copies of
+  // them, as the tracked ones are, which differ in two things. After each item they ask
+  // whether the part has ended, and a container in which it has ended puts what it holds on
+  // `fragmentHeads` and gives `Fragment.Suspended` in place of a value, as does every
+  // container around it in turn. No token can run on past a comma which is outside a string,
+  // so the scans of strings, numbers and keywords need no limit of their own; a part which
+  // finds itself beyond its limit was cut where it should not have been, and fails.
+
+  // Where the part ends, as a position in the document.
+  private var fragmentLimit: Long = 0L
+
+  // The containers the part has left open, innermost first.
+  private val fragmentHeads: Scroll[Fragment.Piece] = Scroll()
+
+  // A part or a join which fails is discarded for a parse of the whole document, which is
+  // what reports the error; so the failure itself says nothing.
+  private def fragmentFault()(using Tactic[Parse.Error]): Nothing =
+    abort(Parse.Error(Json.Ast, Position(0, 0), Issue.PrematureEnd))
+
+  // The node of an array which holds its items as they are, as `parseArray` makes it: of an
+  // odd length, which its last place is there to make if its items are even in number, or
+  // none.
+  private def fragmentBoxed(items: Scroll[Any] | Null): Array[Any]^{} =
+    val count = if items == null then 0 else items.nn.length
+    val out = new scala.Array[Any](count | 1)
+    if items != null then items.nn.copy(out, 0)
+    if (count & 1) == 0 then out(count) = Json.Ast.arrayPad
+    Universal.cast[Array[Any]^{}](out)
+
+  // The node of an object, as `parseObject` makes it: with a table of its keys, if they are
+  // many.
+  private def fragmentPairs(items: Scroll[Any]): Array[Any]^{} =
+    val out =
+      if items.length > 2*Json.Ast.KeysLinear then keyed(items) else
+        val pairs = new scala.Array[Any](items.length)
+        items.copy(pairs, 0)
+        pairs
+
+    Universal.cast[Array[Any]^{}](out)
+
+  private update def fragmentValue(bcdOnly: Boolean = false)(using Tactic[Parse.Error]): Any =
+    if !more then errorAt(Issue.PrematureEnd)
+    val ch = peek
+
+    if (ch & 0xF8) == Num0 || (ch & 0xFE) == 0x38 then
+      advance()
+      parseNumber(ch & 0x0F, false, bcdOnly)
+    else
+      (ch: @switch) match
+        case Quote       => advance() yet parseString()
+        case Minus       => advance() yet parseValue(true, bcdOnly)
+        case OpenBracket => advance() yet fragmentArray()
+        case LowerF      => parseFalse()
+        case LowerN      => parseNull()
+        case LowerT      => parseTrue()
+        case OpenBrace   => advance() yet fragmentObject()
+        case other       => errorAt(Issue.ExpectedSomeValue(other.toChar))
+
+  // `parseArray`, which may end with the part.
+  private update def fragmentArray()(using Tactic[Parse.Error]): Any =
+    var mode: Int = ModeUndecided
+    var intItems:  Scroll[Int]  | Null = null
+    var longItems: Scroll[Long] | Null = null
+    var anyItems:  Scroll[Any]  | Null = null
+    var first     = true
+    var continue  = true
+    var suspended = false
+
+    inline def migrateIntToLong(): Unit =
+      val src = intItems.nn
+      val dst = getBcdLongBuffer()
+      (0.z till src.length.z).each: index => dst.append(Bcd.repackBcdIntAsLong(src(index.n0)))
+      relinquishBcdIntBuffer()
+      intItems = null
+      longItems = dst
+      mode = ModeBcdLong
+
+    inline def migrateIntToBoxed(): Unit =
+      val src = intItems.nn
+      val dst = getArrayBuffer()
+      (0.z till src.length.z).each: index => dst.append(src(index.n0))
+      relinquishBcdIntBuffer()
+      intItems = null
+      anyItems = dst
+      mode = ModeBoxed
+
+    inline def migrateLongToBoxed(): Unit =
+      val src = longItems.nn
+      val dst = getArrayBuffer()
+      (0.z till src.length.z).each: index => dst.append(decodeBcdLongToScalar(src(index.n0)))
+      relinquishBcdLongBuffer()
+      longItems = null
+      anyItems = dst
+      mode = ModeBoxed
+
+    inline def appendBcd(bcdLong: Long): Unit =
+      val nibbles = ((bcdLong >>> 56) & 0x7FL).toInt
+
+      if first then
+        first = false
+
+        if nibbles <= Bcd.MaxBcdIntNibbles then
+          mode = ModeBcdInt
+          val buf = getBcdIntBuffer()
+          intItems = buf
+          buf.append(Bcd.packBcdIntFromLong(bcdLong))
+        else
+          mode = ModeBcdLong
+          val buf = getBcdLongBuffer()
+          longItems = buf
+          buf.append(bcdLong)
+      else
+        (mode: @switch) match
+          case ModeBcdInt =>
+            if nibbles <= Bcd.MaxBcdIntNibbles then
+              intItems.nn.append(Bcd.packBcdIntFromLong(bcdLong))
+            else
+              migrateIntToLong()
+              longItems.nn.append(bcdLong)
+
+          case ModeBcdLong =>
+            longItems.nn.append(bcdLong)
+
+          case _ =>
+            if nibbles <= Bcd.MaxBcdIntNibbles then
+              anyItems.nn.append(Bcd.packBcdIntFromLong(bcdLong))
+            else
+              anyItems.nn.append(decodeBcdLongToScalar(bcdLong))
+
+    inline def appendOther(value: Any): Unit =
+      if first then
+        first = false
+        mode = ModeBoxed
+        val buf = getArrayBuffer()
+        anyItems = buf
+        buf.append(value)
+      else
+        (mode: @switch) match
+          case ModeBcdInt =>
+            migrateIntToBoxed()
+            anyItems.nn.append(value)
+
+          case ModeBcdLong =>
+            migrateLongToBoxed()
+            anyItems.nn.append(value)
+
+          case _ =>
+            anyItems.nn.append(value)
+
+    while continue do
+      skip()
+
+      must() match
+        case CloseBracket =>
+          if !first then errorAt(Issue.ExpectedSomeValue(']'))
+          continue = false
+          advance()
+
+        case start =>
+          var quick: Long = NotPlain
+          val digit = start - Num0
+
+          if digit >= 0 && digit <= 9 then
+            pos += 1
+            quick = plainNumber(digit)
+            if quick == NotPlain then pos -= 1
+          else if start == Minus && pos + 1 < bufEnd then
+            val second = cells(pos + 1) - Num0
+
+            if second >= 0 && second <= 9 then
+              pos += 2
+              quick = plainNumber(second)
+              if quick == NotPlain then pos -= 2 else quick |= 0x8000_0000_0000_0000L
+
+          val value: Any = if quick != NotPlain then Unset else fragmentValue(bcdOnly = true)
+
+          if value.isInstanceOf[Fragment.Suspension] then
+            suspended = true
+            continue = false
+          else
+            skip()
+            val ended = position >= fragmentLimit
+            if position > fragmentLimit then fragmentFault()
+            val terminator: Byte = if ended then Comma else must()
+
+            terminator match
+              case Comma | CloseBracket => ()
+              case char                 => errorAt(Issue.ExpectedSomeValue(char.toChar))
+
+            if quick != NotPlain then appendBcd(quick) else value match
+              case bcdLong: Long => appendBcd(bcdLong)
+              case _             => appendOther(value)
+
+            if ended then
+              suspended = true
+              continue = false
+            else
+              if terminator == CloseBracket then continue = false
+              advance()
+
+    if suspended then
+      val piece =
+        (mode: @switch) match
+          case ModeBcdInt =>
+            val kept: Scroll[Int] = Scroll(intItems.nn.length)
+            kept.append(intItems.nn)
+            relinquishBcdIntBuffer()
+            new Fragment.Piece(Fragment.Sequence, mode, kept, null, null, null, 0, false)
+
+          case ModeBcdLong =>
+            val kept: Scroll[Long] = Scroll(longItems.nn.length)
+            kept.append(longItems.nn)
+            relinquishBcdLongBuffer()
+            new Fragment.Piece(Fragment.Sequence, mode, null, kept, null, null, 0, false)
+
+          case ModeBoxed =>
+            val kept: Scroll[Any] = Scroll(anyItems.nn.length)
+            kept.append(anyItems.nn)
+            relinquishArrayBuffer()
+            new Fragment.Piece(Fragment.Sequence, mode, null, null, kept, null, 0, false)
+
+          case _ =>
+            new Fragment.Piece(Fragment.Sequence, mode, null, null, null, null, 0, false)
+
+      fragmentHeads.append(piece)
+      Fragment.Suspended
+    else if first then
+      fragmentBoxed(null)
+    else
+      (mode: @switch) match
+        case ModeBcdInt =>
+          val out = intItems.nn.freeze
+          relinquishBcdIntBuffer()
+          out
+
+        case ModeBcdLong =>
+          val out = longItems.nn.freeze
+          relinquishBcdLongBuffer()
+          out
+
+        case _ =>
+          val out = fragmentBoxed(anyItems.nn)
+          relinquishArrayBuffer()
+          out
+
+  // `parseObject`, which may end with the part: after a member, or in the value of one, whose
+  // key is then kept with the head.
+  private update def fragmentObject()(using Tactic[Parse.Error]): Any =
+    val items: Scroll[Any] = getArrayBuffer()
+    var continue = true
+    var suspended = false
+    var pending: String | Null = null
+
+    while continue do
+      skip()
+
+      must() match
+        case Quote =>
+          advance()
+          val string = parseObjectKey()
+          skip()
+
+          must() match
+            case Colon =>
+              advance()
+              skip()
+              val value = fragmentValue()
+
+              if value.isInstanceOf[Fragment.Suspension] then
+                pending = string
+                suspended = true
+                continue = false
+              else
+                skip()
+
+                if position >= fragmentLimit then
+                  if position > fragmentLimit then fragmentFault()
+                  items.append(string)
+                  items.append(value)
+                  suspended = true
+                  continue = false
+                else
+                  must() match
+                    case Comma =>
+                      advance()
+                      items.append(string)
+                      items.append(value)
+                      skip()
+
+                    case CloseBrace =>
+                      advance()
+                      items.append(string)
+                      items.append(value)
+                      continue = false
+
+                    case ch => errorAt(Issue.UnexpectedChar(ch.toChar))
+
+            case ch => errorAt(Issue.ExpectedColon(ch.toChar))
+
+        case CloseBrace =>
+          if !items.isEmpty then errorAt(Issue.ExpectedSomeValue('}'))
+          advance()
+          continue = false
+
+        case ch =>
+          errorAt(Issue.ExpectedString(ch.toChar))
+
+    if suspended then
+      val kept: Scroll[Any] = Scroll(items.length)
+      kept.append(items)
+      relinquishArrayBuffer()
+      val kind = Fragment.Record
+      val mode = Fragment.Unpacked
+      fragmentHeads.append(new Fragment.Piece(kind, mode, null, null, kept, pending, 0, false))
+      Fragment.Suspended
+    else
+      val out = fragmentPairs(items)
+      relinquishArrayBuffer()
+      out
+
+  // One part of a document, from `start` to `limit`. The first part starts with the document,
+  // and holds its root or the start of it. Any other starts at a comma, in a container it
+  // knows nothing of: it reads `, item` for as long as it can, taking the container for an
+  // object if an item is a string and a colon, and for an array if not, and at a closing
+  // bracket it has a tail, and goes on in the container around that one, of which it again
+  // knows nothing. Its numbers are kept as the packed digits an array would be given, since
+  // what an array makes of a number depends on the items before it, which are in another part.
+  private[jacinta] update def parseFragment(start: Int, limit: Int, first: Boolean)
+    ( using Tactic[Parse.Error] )
+  :   Fragment =
+
+    fragmentLimit = limit.toLong
+    fragmentHeads.clear()
+    val tails: Scroll[Fragment.Piece] = Scroll()
+    val items: Scroll[Any] = getArrayBuffer()
+    var kind = Fragment.Unknown
+    var numbers = false
+    var pending: String | Null = null
+    var continue = true
+
+    if first then
+      bom()
+      skip()
+      if !more then abort(Parse.Error(Json.Ast, Position(0, 0), Issue.EmptyInput))
+      kind = Fragment.Document
+      val value = fragmentValue()
+
+      if !value.isInstanceOf[Fragment.Suspension] then
+        items.append(value)
+        skip()
+        if position > fragmentLimit then fragmentFault()
+        if position < fragmentLimit then errorAt(Issue.SpuriousContent(peek.toChar))
+
+      continue = false
+    else
+      pos = (start - base).toInt
+
+    while continue do
+      skip()
+
+      if position >= fragmentLimit then
+        if position > fragmentLimit then fragmentFault()
+        continue = false
+      else
+        peek match
+          case Comma =>
+            advance()
+            skip()
+            val ch = must()
+
+            if ch == Quote && kind != Fragment.Sequence then
+              advance()
+              val string = if kind == Fragment.Record then parseObjectKey() else parseString()
+              skip()
+
+              if more && peek == Colon then
+                kind = Fragment.Record
+                advance()
+                skip()
+                val value = fragmentValue()
+
+                if value.isInstanceOf[Fragment.Suspension] then
+                  pending = string
+                  continue = false
+                else
+                  items.append(string)
+                  items.append(value)
+              else
+                if kind == Fragment.Record then errorAt(Issue.ExpectedColon(must().toChar))
+                kind = Fragment.Sequence
+                items.append(string)
+            else
+              if kind == Fragment.Record then errorAt(Issue.ExpectedString(ch.toChar))
+              kind = Fragment.Sequence
+              val value = fragmentValue(bcdOnly = true)
+
+              if value.isInstanceOf[Fragment.Suspension] then continue = false else
+                if value.isInstanceOf[Long] then numbers = true
+                items.append(value)
+
+          case closer @ (CloseBracket | CloseBrace) =>
+            if closer == CloseBracket && kind == Fragment.Record then fragmentFault()
+            if closer == CloseBrace && kind == Fragment.Sequence then fragmentFault()
+            advance()
+            val kept: Scroll[Any] = Scroll(items.length)
+            kept.append(items)
+            val mode = Fragment.Unpacked
+            tails.append(new Fragment.Piece(kind, mode, null, null, kept, null, closer, numbers))
+            items.clear()
+            kind = Fragment.Unknown
+            numbers = false
+
+          case ch =>
+            errorAt(Issue.UnexpectedChar(ch.toChar))
+
+    val kept: Scroll[Any] = Scroll(items.length)
+    kept.append(items)
+    relinquishArrayBuffer()
+    val valley = new Fragment.Piece(kind, Fragment.Unpacked, null, null, kept, pending, 0, numbers)
+    val heads: Scroll[Fragment.Piece] = Scroll(fragmentHeads.length)
+    while !fragmentHeads.isEmpty do heads.append(fragmentHeads.pull())
+    new Fragment(tails, valley, heads)
+
+  // The join reads the parts' pieces in the order the document has them: for each part its
+  // tails, then its valley, then its heads. `joinStep` moves to the next and says which it is.
+  private inline val JoinEnd   = 0
+  private inline val JoinClose = 1
+  private inline val JoinItems = 2
+  private inline val JoinChild = 3
+
+  private var joinParts: Scroll[Fragment]      = Scroll()
+  private var joinPart:  Int                   = 0
+  private var joinTail:  Int                   = 0
+  private var joinHead:  Int                   = 0
+  private var joinSunk:  Boolean               = false
+  private var joinPiece: Fragment.Piece | Null = null
+
+  private update def joinStep(): Int =
+    var event = -1
+
+    while event < 0 do
+      if joinPart >= joinParts.length then event = JoinEnd else
+        val fragment = joinParts(joinPart)
+
+        if !joinSunk then
+          if joinTail < fragment.tails.length then
+            joinPiece = fragment.tails(joinTail)
+            joinTail += 1
+            event = JoinClose
+          else
+            joinPiece = fragment.valley
+            joinSunk = true
+            event = JoinItems
+        else if joinHead < fragment.heads.length then
+          joinPiece = fragment.heads(joinHead)
+          joinHead += 1
+          event = JoinChild
+        else
+          joinPart += 1
+          joinTail = 0
+          joinHead = 0
+          joinSunk = false
+
+    event
+
+  // The document the parts make. A head opens a container, which the pieces after it fill:
+  // a head is a child, begun; a valley is more items; and a tail is the last of them, and
+  // closes it. A container is closed by the same code as closes one in `parseArray` and
+  // `parseObject`, from the same items in the same order, so it is the node they would have
+  // made. Every way the pieces may fail to fit (a bracket with nothing open, or of the wrong
+  // kind; a member in an array; a container never closed) is an error.
+  private[jacinta] update def join(parts: Scroll[Fragment])(using Tactic[Parse.Error]): Any =
+    joinParts = parts
+    joinPart = 0
+    joinTail = 0
+    joinHead = 0
+    joinSunk = false
+    arrayBufferId = -1
+    bcdLongBufferId = -1
+    bcdIntBufferId = -1
+    var root: Any = Unset
+    var found = false
+    var continue = true
+
+    while continue do
+      joinStep() match
+        case JoinEnd =>
+          continue = false
+
+        case JoinChild =>
+          if found then fragmentFault()
+          root = joinContainer(joinPiece.nn)
+          found = true
+
+        case JoinItems =>
+          val piece = joinPiece.nn
+          val count = piece.values.nn.length
+
+          if piece.kind == Fragment.Document then
+            if count == 1 then
+              root = piece.values.nn(0)
+              found = true
+          else if piece.kind != Fragment.Unknown || count > 0 then
+            fragmentFault()
+
+        case _ =>
+          fragmentFault()
+
+    joinParts = Scroll()
+    joinPiece = null
+    if !found then fragmentFault()
+    root
+
+  private update def joinContainer(head: Fragment.Piece)(using Tactic[Parse.Error]): Any =
+    if head.kind == Fragment.Sequence then joinArray(head) else joinObject(head)
+
+  private update def joinObject(head: Fragment.Piece)(using Tactic[Parse.Error]): Any =
+    val items: Scroll[Any] = getArrayBuffer()
+    items.append(head.values.nn)
+    var pending: String | Null = head.key
+    var continue = true
+
+    while continue do
+      val event = joinStep()
+
+      if event == JoinEnd then fragmentFault()
+      else if event == JoinChild then
+        if pending == null then fragmentFault()
+        val child = joinContainer(joinPiece.nn)
+        items.append(pending.nn)
+        items.append(child)
+        pending = null
+      else
+        val piece = joinPiece.nn
+        if pending != null then fragmentFault()
+        if piece.kind == Fragment.Sequence || piece.kind == Fragment.Document then fragmentFault()
+        items.append(piece.values.nn)
+
+        if event == JoinClose then
+          if piece.closer != CloseBrace then fragmentFault()
+          continue = false
+        else
+          pending = piece.key
+
+    val out = fragmentPairs(items)
+    relinquishArrayBuffer()
+    out
+
+  // An array's items are given to the same three containers, by the same rules, as
+  // `parseArray` gives them to, starting from the state its head was left in.
+  private update def joinArray(head: Fragment.Piece)(using Tactic[Parse.Error]): Any =
+    var mode: Int = head.mode
+    var intItems:  Scroll[Int]  | Null = null
+    var longItems: Scroll[Long] | Null = null
+    var anyItems:  Scroll[Any]  | Null = null
+    var first    = mode == ModeUndecided
+    var continue = true
+
+    (mode: @switch) match
+      case ModeBcdInt =>
+        val buf = getBcdIntBuffer()
+        buf.append(head.ints.nn)
+        intItems = buf
+
+      case ModeBcdLong =>
+        val buf = getBcdLongBuffer()
+        buf.append(head.longs.nn)
+        longItems = buf
+
+      case ModeBoxed =>
+        val buf = getArrayBuffer()
+        buf.append(head.values.nn)
+        anyItems = buf
+
+      case _ =>
+        ()
+
+    inline def migrateIntToLong(): Unit =
+      val src = intItems.nn
+      val dst = getBcdLongBuffer()
+      (0.z till src.length.z).each: index => dst.append(Bcd.repackBcdIntAsLong(src(index.n0)))
+      relinquishBcdIntBuffer()
+      intItems = null
+      longItems = dst
+      mode = ModeBcdLong
+
+    inline def migrateIntToBoxed(): Unit =
+      val src = intItems.nn
+      val dst = getArrayBuffer()
+      (0.z till src.length.z).each: index => dst.append(src(index.n0))
+      relinquishBcdIntBuffer()
+      intItems = null
+      anyItems = dst
+      mode = ModeBoxed
+
+    inline def migrateLongToBoxed(): Unit =
+      val src = longItems.nn
+      val dst = getArrayBuffer()
+      (0.z till src.length.z).each: index => dst.append(decodeBcdLongToScalar(src(index.n0)))
+      relinquishBcdLongBuffer()
+      longItems = null
+      anyItems = dst
+      mode = ModeBoxed
+
+    def appendBcd(bcdLong: Long): Unit =
+      val nibbles = ((bcdLong >>> 56) & 0x7FL).toInt
+
+      if first then
+        first = false
+
+        if nibbles <= Bcd.MaxBcdIntNibbles then
+          mode = ModeBcdInt
+          val buf = getBcdIntBuffer()
+          intItems = buf
+          buf.append(Bcd.packBcdIntFromLong(bcdLong))
+        else
+          mode = ModeBcdLong
+          val buf = getBcdLongBuffer()
+          longItems = buf
+          buf.append(bcdLong)
+      else
+        (mode: @switch) match
+          case ModeBcdInt =>
+            if nibbles <= Bcd.MaxBcdIntNibbles then
+              intItems.nn.append(Bcd.packBcdIntFromLong(bcdLong))
+            else
+              migrateIntToLong()
+              longItems.nn.append(bcdLong)
+
+          case ModeBcdLong =>
+            longItems.nn.append(bcdLong)
+
+          case _ =>
+            if nibbles <= Bcd.MaxBcdIntNibbles then
+              anyItems.nn.append(Bcd.packBcdIntFromLong(bcdLong))
+            else
+              anyItems.nn.append(decodeBcdLongToScalar(bcdLong))
+
+    def appendOther(value: Any): Unit =
+      if first then
+        first = false
+        mode = ModeBoxed
+        val buf = getArrayBuffer()
+        anyItems = buf
+        buf.append(value)
+      else
+        (mode: @switch) match
+          case ModeBcdInt =>
+            migrateIntToBoxed()
+            anyItems.nn.append(value)
+
+          case ModeBcdLong =>
+            migrateLongToBoxed()
+            anyItems.nn.append(value)
+
+          case _ =>
+            anyItems.nn.append(value)
+
+    while continue do
+      val event = joinStep()
+
+      if event == JoinEnd then fragmentFault()
+      else if event == JoinChild then appendOther(joinContainer(joinPiece.nn))
+      else
+        val piece = joinPiece.nn
+        if piece.key != null then fragmentFault()
+        if piece.kind == Fragment.Record || piece.kind == Fragment.Document then fragmentFault()
+        val values = piece.values.nn
+
+        if !piece.numbers && mode == ModeBoxed then anyItems.nn.append(values) else
+          (0.z till values.length.z).each: index =>
+            values(index.n0) match
+              case bcdLong: Long => appendBcd(bcdLong)
+              case value         => appendOther(value)
+
+        if event == JoinClose then
+          if piece.closer != CloseBracket then fragmentFault()
+          continue = false
+
+    if first then fragmentBoxed(null) else
+      (mode: @switch) match
+        case ModeBcdInt =>
+          val out = intItems.nn.freeze
+          relinquishBcdIntBuffer()
+          out
+
+        case ModeBcdLong =>
+          val out = longItems.nn.freeze
+          relinquishBcdLongBuffer()
+          out
+
+        case _ =>
+          val out = fragmentBoxed(anyItems.nn)
+          relinquishArrayBuffer()
+          out

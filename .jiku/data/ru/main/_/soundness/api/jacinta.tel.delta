@@ -215,12 +215,17 @@ jiku 2 language
 +       типа имеет над ним приоритет.
 +   entry #DecodableDerivation   выводит `Json.Decodable` для case-класса или суммы через wisteria
 
-@ 0 1 0 1965baa1c6409e5e128be5a7a96db53d
+! entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
+@ 0 1 0 023a213db77d579e1bdb577fc117baf1
 + entry .performanceTuning   два значения `Json.Tuning`, каждое — given для импорта по имени
 
-% 1 1 0 1fbda552a2f63e5119f76dd69584b113
+% 1 1 0 1b5ce600e3a03d2c1e6929f97ad3e860
 
-@ 0 4 0 10b468d63ea928d81e40732bb1ede8ef
+!       Whether the parser searches what is left of a long string with vectors: see
+!       `Json.Tuning`. Without an import the default is `Scalar`.
+!   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
+!   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
+@ 0 6 0 1ea02efc9c1e9a3401794a08a1a17478
 +       Ищет ли парсер в остатке длинной строки с помощью векторов: см.
 +       `Json.Tuning`. Без импорта по умолчанию действует `Scalar`.
 +   entry .simdJsonParsing   `Json.Tuning.Simd`: остаток длинной строки просматривается векторами
