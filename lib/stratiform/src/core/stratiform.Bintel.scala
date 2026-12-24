@@ -836,7 +836,7 @@ object Bintel:
   private final class Cursor(val data: Data, var offset: Int) extends scala.caps.Mutable
 
   private def encodeRoot
-    ( out: Scribe[Byte], element: Tel.Element, schema: Tels,
+    ( out: Scribe[Byte]^, element: Tel.Element, schema: Tels,
       codecs: Optional[Tel.Codec.Resolver] )
     ( using Tactic[Tel.Error], Tactic[Bintel.Error] )
   :   Unit =
@@ -864,7 +864,7 @@ object Bintel:
         encodeElement(out, element, schema, codecs)
 
   private def encodeElement
-    ( out: Scribe[Byte], element: Tel.Element, schema: Tels,
+    ( out: Scribe[Byte]^, element: Tel.Element, schema: Tels,
       codecs: Optional[Tel.Codec.Resolver] )
     ( using Tactic[Tel.Error], Tactic[Bintel.Error] )
   :   Unit =
@@ -874,7 +874,7 @@ object Bintel:
       case value: Tel.Element.Value => encodeValue(out, value, codecs)
 
   private def encodeNode
-    ( out: Scribe[Byte], node: Tel.Element.Node, schema: Tels,
+    ( out: Scribe[Byte]^, node: Tel.Element.Node, schema: Tels,
       codecs: Optional[Tel.Codec.Resolver] )
     ( using Tactic[Tel.Error], Tactic[Bintel.Error] )
   :   Unit =
@@ -906,7 +906,7 @@ object Bintel:
   // scalar, the bound codec's bytes for an encoded one. The framing —
   // keyword index, byte length, bytes — is identical in both forms.
   private def encodeValue
-    ( out: Scribe[Byte], value: Tel.Element.Value,
+    ( out: Scribe[Byte]^, value: Tel.Element.Value,
       codecs: Optional[Tel.Codec.Resolver] )
     ( using Tactic[Tel.Error], Tactic[Bintel.Error] )
   :   Unit =
@@ -930,7 +930,7 @@ object Bintel:
     writeVarint(out, bytes.length.toLong)
     out.append(Array.unsafeFrozen(bytes))
 
-  private def writeVarint(out: Scribe[Byte], value: Long): Unit =
+  private def writeVarint(out: Scribe[Byte]^, value: Long): Unit =
     var n = value
 
     while n >= 0x80L do

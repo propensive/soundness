@@ -67,30 +67,30 @@ private[stratiform] object RatelBytes:
 
   val magic: Data = Array[Byte](0xb1.toByte, 0xc4.toByte, 0xb5.toByte, 0xbb.toByte)
 
-  def u32(out: Scribe[Byte], value: Long): Unit =
+  def u32(out: Scribe[Byte]^, value: Long): Unit =
     out.append(value.toByte)
     out.append((value >>> 8).toByte)
     out.append((value >>> 16).toByte)
     out.append((value >>> 24).toByte)
 
-  def u64(out: Scribe[Byte], value: Long): Unit =
+  def u64(out: Scribe[Byte]^, value: Long): Unit =
     u32(out, value)
     u32(out, value >>> 32)
 
   // The one big-endian integer of RaTEL: a record index within an index entry, so that
   // entries which are compared bytewise sort numerically.
-  def u32be(out: Scribe[Byte], value: Long): Unit =
+  def u32be(out: Scribe[Byte]^, value: Long): Unit =
     out.append((value >>> 24).toByte)
     out.append((value >>> 16).toByte)
     out.append((value >>> 8).toByte)
     out.append(value.toByte)
 
-  def zeros(out: Scribe[Byte], count: Int): Unit = if count > 0 then
+  def zeros(out: Scribe[Byte]^, count: Int): Unit = if count > 0 then
     out.append(0.toByte)
     zeros(out, count - 1)
 
   // Zero bytes up to the next multiple of `multiple`.
-  def pad(out: Scribe[Byte], multiple: Int): Unit =
+  def pad(out: Scribe[Byte]^, multiple: Int): Unit =
     zeros(out, (multiple - out.mark%multiple)%multiple)
 
   def utf8(text: Text): Data = Array.collect[Byte](text.s.length + 8)(_.appendUtf8(text.s))
@@ -114,9 +114,9 @@ private[stratiform] object RatelBytes:
 
   // §9.2: one component of an index key. An absent value sorts below every value; a value of
   // fixed width is its bytes; any other is escaped so that it ends where its terminator is.
-  def absent(out: Scribe[Byte]): Unit = out.append(0.toByte)
+  def absent(out: Scribe[Byte]^): Unit = out.append(0.toByte)
 
-  def component(out: Scribe[Byte], bytes: Data, fixed: Boolean): Unit =
+  def component(out: Scribe[Byte]^, bytes: Data, fixed: Boolean): Unit =
     out.append(1.toByte)
 
     if fixed then out.append(bytes) else
