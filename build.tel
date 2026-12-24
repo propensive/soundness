@@ -554,9 +554,13 @@ project anticipation
 
   module text
     source lib/anticipation/src/text/*.scala
+    source lib/anticipation/src/text-jvm/*.scala
     include symbolism/core
     include murmuration/core
-    universe jvm sjsir nir
+    universe jvm nir
+    universe sjsir
+      omit lib/anticipation/src/text-jvm/*.scala
+      source lib/anticipation/src/text-js/*.scala
 
   module opaque
     source lib/anticipation/src/opaque/*.scala
@@ -633,6 +637,9 @@ project anticipation
     source lib/anticipation/src/test/*.scala
     include larceny/core
     include probably/events
+    universe jvm
+      source lib/anticipation/src/test-jvm/*.scala
+    universe sjsir nir
 
 project aperture
   description  Scoped access to resources: `open`, `create`, `archive` and `session`, with modes carried as grants in the handle's type
@@ -1346,6 +1353,9 @@ project contingency
     source lib/contingency/src/test/*.scala
     include larceny/core
     include probably/events
+    universe jvm
+      source lib/contingency/src/test-jvm/*.scala
+    universe sjsir nir
 
 project corpuscular
   description  The CRC-32, CRC-64 and Adler-32 checksums, and the incremental `Digestion` every hash is fed through
