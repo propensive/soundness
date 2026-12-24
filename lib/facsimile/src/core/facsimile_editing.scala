@@ -167,18 +167,21 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
   ( using Tactic[Pdf.Error] )
   :   Unit =
 
-    // The edit reads and rewrites the same single-owner document.
-    // [by-name-receiver] editPage lambda reads same document passed as argument
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      editPage(pdf, page): entries =>
-        val resources = pdf.resolved(entries(t"Resources").or(Cos.Nil)).dictionary
-          . or(Map[Text, Cos]())
+    // The page's entries are read, and what they refer to resolved, before anything is
+    // written: the edit is a read of the document and then a write to it, not one within the
+    // other.
+    page.number.let: number =>
+      val entries = pdf.dictionaryOf(number)
 
-        val existing = pdf.resolved(resources(category).or(Cos.Nil)).dictionary
-          . or(Map[Text, Cos]())
+      val resources = pdf.resolved(entries(t"Resources").or(Cos.Nil)).dictionary
+        . or(Map[Text, Cos]())
 
-        val category0 = Cos.Dictionary(existing.define(name, resource))
-        entries.define(t"Resources", Cos.Dictionary(resources.define(category, category0)))
+      val existing = pdf.resolved(resources(category).or(Cos.Nil)).dictionary
+        . or(Map[Text, Cos]())
+
+      val category0 = Cos.Dictionary(existing.define(name, resource))
+      val resources2 = Cos.Dictionary(resources.define(category, category0))
+      pdf.put(number, Cos.Dictionary(entries.define(t"Resources", resources2)))
 
   // Sets a page's annotations from raw annotation dictionaries: each becomes an indirect
   // object, and the page's `/Annots` is set to the array of references.
@@ -215,12 +218,11 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
     val ref = pdf.allocate(Cos.Dictionary(dict))
 
-    // The edit reads and rewrites the same single-owner document.
-    // [by-name-receiver] editPage lambda reads same document passed as argument
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      editPage(pdf, page): entries =>
-        val existing = entries(t"Annots").let(pdf.resolved(_).elements).or(Nil)
-        entries.define(t"Annots", Cos.Sequence(existing :+ ref))
+    // Read, then written: see `addResource`.
+    page.number.let: number =>
+      val entries = pdf.dictionaryOf(number)
+      val existing = entries(t"Annots").let(pdf.resolved(_).elements).or(Nil)
+      pdf.put(number, Cos.Dictionary(entries.define(t"Annots", Cos.Sequence(existing :+ ref))))
 
   // Replaces the document outline (bookmarks). The tree is rebuilt as fresh objects with the
   // full `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` linkage, and the catalog's
@@ -272,15 +274,16 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
     val pageRef = pdf.allocate(Cos.Dictionary(entries))
 
-    // The edit reads and rewrites the same single-owner document.
-    // [by-name-receiver] editDictionary lambda reads the receiver document
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      pdf.editDictionary(rootRef.number): tree =>
-        val kids = tree(t"Kids").let(pdf.resolved(_).elements).or(Nil)
-        val count = tree(t"Count").let(_.long).or(kids.size.toLong)
+    // Read, then written: see `addResource`.
+    val tree = pdf.dictionaryOf(rootRef.number)
+    val kids = tree(t"Kids").let(pdf.resolved(_).elements).or(Nil)
+    val count = tree(t"Count").let(_.long).or(kids.size.toLong)
 
-        tree.define(t"Kids", Cos.Sequence(kids :+ pageRef))
-          . define(t"Count", Cos.Integral(count + 1))
+    pdf.put
+      ( rootRef.number,
+        Cos.Dictionary:
+          tree.define(t"Kids", Cos.Sequence(kids :+ pageRef))
+          . define(t"Count", Cos.Integral(count + 1)) )
 
     pageRef
 
@@ -294,18 +297,19 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
       parent.let: parentRef =>
         parentRef match
           case ref: Cos.Ref =>
-            // The edit reads and rewrites the same single-owner document.
-            // [by-name-receiver] editDictionary lambda reads the receiver document
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              pdf.editDictionary(ref.number): tree =>
-                val kids = tree(t"Kids").let(pdf.resolved(_).elements).or(Nil)
+            // Read, then written: see `addResource`.
+            val tree = pdf.dictionaryOf(ref.number)
+            val kids = tree(t"Kids").let(pdf.resolved(_).elements).or(Nil)
 
-                val remaining = kids.filter:
-                  case Cos.Ref(number, _) => number != pageNumber
-                  case _                  => true
+            val remaining = kids.filter:
+              case Cos.Ref(number, _) => number != pageNumber
+              case _                  => true
 
-                tree.define(t"Kids", Cos.Sequence(remaining))
-                  . define(t"Count", Cos.Integral(remaining.size.toLong))
+            pdf.put
+              ( ref.number,
+                Cos.Dictionary:
+                  tree.define(t"Kids", Cos.Sequence(remaining))
+                  . define(t"Count", Cos.Integral(remaining.size.toLong)) )
 
             pdf.remove(pageNumber)
 

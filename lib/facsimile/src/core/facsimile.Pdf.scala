@@ -1337,13 +1337,18 @@ extends caps.ExclusiveCapability:
     overlay(_.remove(number))
     if xref.entries.defines(number) then freed(_.add(number))
 
+  // An object's dictionary as it now stands (overlay-aware), for an edit which must read the
+  // document to compute what it writes: such an edit reads this, and then `put`s its result.
+  private[facsimile] def dictionaryOf(number: Int)(using Tactic[Pdf.Error]): Map[Text, Cos] =
+    apply(number).dictionary.or(Map[Text, Cos]())
+
   // Rewrites an object's dictionary in place, reading its current value (overlay-aware) so
   // successive edits within a scope compose.
   private[facsimile] def editDictionary(number: Int)(transform: Map[Text, Cos] => Map[Text, Cos])
   ( using Tactic[Pdf.Error] )
   :   Unit =
 
-    put(number, Cos.Dictionary(transform(apply(number).dictionary.or(Map[Text, Cos]()))))
+    put(number, Cos.Dictionary(transform(dictionaryOf(number))))
 
   // Rewrites the catalog (the `/Root` object) in place.
   private[facsimile] def editCatalog(transform: Map[Text, Cos] => Map[Text, Cos])
