@@ -37,7 +37,8 @@ import scala.annotation.tailrec
 // The text of a `Double` or a `Float` as Java writes it, worked out from what a platform writes
 // which is not Java's. Scala.js writes a `Double` as JavaScript does, so `10.0` is `10` and
 // `1.0E21` is `1e+21`, and writes a `Float` as the `Double` it is held in, so `3.1f` is
-// `3.0999999046325684`. Both are the same number on every platform here.
+// `3.0999999046325684`; Scala Native differs from Java only for a few numbers of each kind.
+// Both are the same text on every platform here.
 //
 // Java's rule (`java.lang.Double.toString`, since Java 19) is to take the decimals which round
 // to the number, find the least number of digits any of them has, but no fewer than two, and

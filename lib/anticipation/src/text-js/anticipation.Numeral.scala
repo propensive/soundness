@@ -33,8 +33,8 @@
 package anticipation
 
 // The text of a `Double` or a `Float` on Scala.js, which writes each as JavaScript would: it is
-// made into what Java writes, so that a number is the same text on every platform. The JVM and
-// Scala Native have the twin in `src/text-jvm`.
+// made into what Java writes, so that a number is the same text on every platform. The JVM has
+// the twin in `src/text-jvm`, and Scala Native the one in `src/text-native`.
 private[anticipation] object Numeral:
   def double(value: Double): String = Shortest.double(value)
   def float(value: Float): String = Shortest.float(value)

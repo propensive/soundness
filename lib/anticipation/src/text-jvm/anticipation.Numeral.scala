@@ -32,9 +32,9 @@
                                                                                                   */
 package anticipation
 
-// The text of a `Double` or a `Float` as the platform writes it, where that is as Java does: on
-// the JVM, and on Scala Native, whose `java.lang` writes both by the same rule. Scala.js has
-// the twin in `src/text-js`.
+// The text of a `Double` or a `Float` as the platform writes it, which on the JVM is the text
+// every other platform is held to. Scala.js has the twin in `src/text-js`, and Scala Native
+// the one in `src/text-native`.
 private[anticipation] object Numeral:
   inline def double(value: Double): String = String.valueOf(value).nn
   inline def float(value: Float): String = String.valueOf(value).nn
