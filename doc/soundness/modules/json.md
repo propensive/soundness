@@ -784,6 +784,45 @@ Without the import, every parser scans one word at a time, and the result is the
 way. The vectors are used only in a JVM started with `--add-modules jdk.incubator.vector`.
 Elsewhere the import changes nothing.
 
+### Reading a long document in parts
+
+A long document which is already in memory can be read by several threads at once.
+`Json.Ast.parse` reads the tree beneath a `Json` from `Data`. Where it is asked to, it cuts the
+document at commas into as many parts as there are processors, a task reads each part, and the
+parts are joined into the tree one parser would have made. It is asked by an import, and its
+tasks belong to the [`supervise`](concurrency.md) block the document is read in:
+
+```scala fuel
+typecheck
+##
+import threads.virtualThreads
+import probates.cancelProbate
+import performanceTuning.parallelJsonParsing
+
+def folio(source: Data): Json = supervise(Json(Json.Ast.parse(source)))
+```
+
+Without the import, or outside a `supervise` block, one parser reads the whole document. The
+result is the same either way. So is the error for a document which is not valid JSON, though
+it takes a second reading to find. A document shorter than 64 kB is always read whole, since
+starting the tasks would cost more than they save. With four fast processors, a megabyte of
+records is read in about a third of the time one parser takes.
+
+`Json.Parallelism` gives a different number of parts, or a different least length of a part:
+
+```scala fuel
+typecheck
+##
+def quarto(source: Data): Json =
+  supervise:
+    given Json.Parallelism = Json.Parallelism(2, 1.mib)
+    Json(Json.Ast.parse(source))
+```
+
+Only `Json.Ast.parse` of a `Data` reads in parts. `read[Json]` reads a source it has not seen
+the end of, and reads it whole. An array of numbers on a single line is read whole too: with no
+quote and no line break near a cut, nothing shows whether the cut falls inside a string.
+
 ### NDJSON
 
 [Newline-delimited JSON](https://en.wikipedia.org/wiki/JSON_streaming) is a stream of

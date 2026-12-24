@@ -197,12 +197,17 @@ jiku 2 language
 +       型のコンパニオンにある手書きのインスタンスは、これより優先される。
 +   entry #DecodableDerivation   wisteria を通じて、ケースクラスまたは直和型の `Json.Decodable` を導出する
 
-@ 0 1 0 1965baa1c6409e5e128be5a7a96db53d
+! entry .performanceTuning   the two `Json.Tuning`s, each a given to import by name
+@ 0 1 0 023a213db77d579e1bdb577fc117baf1
 + entry .performanceTuning   二つの `Json.Tuning`。それぞれ名前でインポートする given である
 
-% 1 1 0 1fbda552a2f63e5119f76dd69584b113
+% 1 1 0 1b5ce600e3a03d2c1e6929f97ad3e860
 
-@ 0 4 0 10b468d63ea928d81e40732bb1ede8ef
+!       Whether the parser searches what is left of a long string with vectors: see
+!       `Json.Tuning`. Without an import the default is `Scalar`.
+!   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
+!   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
+@ 0 6 0 1ea02efc9c1e9a3401794a08a1a17478
 +       パーサーが長い文字列の残りをベクトルで探索するかどうか：`Json.Tuning` を参照のこと。
 +       インポートがなければ、既定は `Scalar` である。
 +   entry .simdJsonParsing   `Json.Tuning.Simd`：長い文字列の残りをベクトルで探索する
