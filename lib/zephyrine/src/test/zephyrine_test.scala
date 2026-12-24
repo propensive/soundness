@@ -1266,7 +1266,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           Conduit[Data]() match
            case (intake, stream) =>
             val task = stream.transfer: (stream, _, _) ?=>
-              val gathered = Gather().ingest(stream())
+              val gathered = Gather().ingest(stream.unsafeRelease()(using Unsafe))
               gathered.data.to[List]
 
             intake.put(bytes)
@@ -1281,7 +1281,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           Conduit[Data]() match
            case (intake, stream) =>
             val task = stream.transfer: (stream, _, _) ?=>
-              val gathered = Gather().ingest(stream())
+              val gathered = Gather().ingest(stream.unsafeRelease()(using Unsafe))
               gathered.data.to[List]
 
             intake.put(Data(9))
@@ -1299,7 +1299,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           Conduit[Data]() match
            case (intake, stream) =>
             val task = stream.transfer: (stream, _, _) ?=>
-              val gathered = Gather().ingest(stream())
+              val gathered = Gather().ingest(stream.unsafeRelease()(using Unsafe))
               gathered.data.to[List]
 
             payload.stream.pump(intake)
@@ -1316,7 +1316,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           Conduit[Data]() match
            case (intake, stream) =>
             val task = stream.transfer: (stream, _, _) ?=>
-              val gathered = Gather().ingest(stream())
+              val gathered = Gather().ingest(stream.unsafeRelease()(using Unsafe))
               gathered.data.to[List]
 
             intake.put(original)

@@ -424,7 +424,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
           Conduit[Data]() match
            case (intake, stream) =>
             val task = stream.transfer: (stream, _, _) ?=>
-              val parser = ProtobufParser(stream())
+              val parser = ProtobufParser(stream.unsafeRelease()(using Unsafe))
               val tactic = summon[Tactic[Protobuf.Error]]
               val tag = parser.directTag()(using tactic)
               val saved = parser.directEnterField(tag & 7)(using tactic)

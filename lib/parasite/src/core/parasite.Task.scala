@@ -84,12 +84,25 @@ object Task:
           deliver[error, duration](duration)
 
 
-  // The transferred resource as a task body receives it: a pure carrier of the exclusive
-  // capability the spawner consumed, read as a fresh exclusive reference on each access (the
-  // `Reader` classes' `AnyRef` rim). A carrier rather than the capability itself because a body
-  // parameter typed `resource^` references the root capability, which the uses check rejects.
-  final class Owned[+resource] private[parasite] (resource0: AnyRef):
-    inline def apply(): resource^ = Universal.cast[resource^](resource0)
+  // The transferred resource as a task body receives it: the carrier of the exclusive
+  // capability the spawner consumed. The carrier is itself an exclusive capability, lent to
+  // the body, and what `apply()` gives is the resource as a part of it: every reference the
+  // body takes is known to be the one resource, none can be kept in a pure value or by a
+  // nested task, and none outlives the body. A carrier rather than the capability itself
+  // because a body parameter typed `resource^` references the root capability, which the uses
+  // check rejects.
+  final class Owned[+resource] private[parasite] (resource0: AnyRef)
+  extends caps.ExclusiveCapability:
+    // [transfer] the resource the spawner consumed, held untyped and read as a part of this
+    def apply(): resource^{this} = Universal.cast[resource^{this}](resource0)
+
+    // The resource itself, for a body which gives it up to a consumer (`ingest`, a `consume`
+    // parameter). Unchecked: a function type cannot declare the `consume` parameter which
+    // would let the carrier be given up for it, so nothing stops a second call or a use of
+    // `apply()` after this one. It is the body's last use of the carrier.
+    def unsafeRelease()(using erased unsafe: Unsafe): resource^ =
+      // [transfer] the resource as its own capability, for the consumer it is given up to
+      Universal.cast[resource^](resource0)
 
   // There is no `mercator.Monad[Task]`. `Monad` abstracts over a *pure* type constructor, and a
   // task's handle is a capability, so an instance could only seal every handle and every lambda
