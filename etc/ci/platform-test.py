@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Runs the suites on a platform which is not the JVM:  etc/ci/platform-test.py <platform> [options] [terms...]
+
+  js        Scala.js, under Node
+  wasi      a WebAssembly component of Scala.js's, under wasmtime
+  native    Scala Native, as an executable of this machine
+  android   the JVM's classes dexed into an APK, on the device or emulator `adb` reaches
+
+Fury builds one program of every suite for the platform (`suites/<platform>` in build.tel). It
+is first asked which suites it has, and then each is run in a process of its own, so that a
+suite which crashes its runtime, or never ends, costs that suite and not the run. Whatever a
+suite prints is kept in out/platform-tests/<platform>/<suite>.log, and a line is printed for
+each. The status is 0 if every suite passed, and 1 otherwise.
+
+  --only <suite>     run this suite alone (its full name, as `abacist.Tests`); may be repeated
+  --timeout <secs>   how long one suite may run before it is stopped (300)
+  --no-build         run what the last build made, without building
+  --list             name the suites the program has, and run none
+
+The terms are a selection, as `fume run` takes one, and are given to each suite.
+"""
+import os, platform, re, shutil, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DEVICE = '/data/local/tmp/soundness-suites.apk'
+
+# wasmtime needs the proposals a component of Scala.js's uses, and must offer every interface
+# the component's world imports, whether or not a suite touches it.
+WASMTIME = ['wasmtime', 'run', '-W', 'function-references,gc,exceptions', '-S', 'http', '-S', 'inherit-network']
+
+def machine():
+  system = {'Darwin': 'darwin', 'Linux': 'linux'}.get(platform.system())
+  processor = {'arm64': 'arm64', 'aarch64': 'arm64', 'x86_64': 'amd64', 'AMD64': 'amd64'}.get(platform.machine())
+  if not system or not processor: sys.exit(f'platform-test: no executable is linked for {platform.system()} on {platform.machine()}')
+  return f'{system}-{processor}'
+
+# Each platform's module of build.tel, the universe it is built for, and its artifact.
+def target(name):
+  if name == 'js': return 'suites/js', 'sjsir', 'suites.js'
+  if name == 'wasi': return 'suites/wasi', 'sjsir', 'suites.wasm'
+  if name == 'native': return 'suites/native', 'nir', f'{machine()}/suites'
+  if name == 'android': return 'suites/android', 'jvm', 'suites.apk'
+  sys.exit(f'platform-test: {name} is not a platform: js, wasi, native or android')
+
+def plain(text): return re.sub(r'\x1b\][^\x1b]*\x1b\\|\x1b\[[0-9;]*m', '', text)
+
+# Builds the artifact, and says where Fury put it. Fury's status is not relied on, since it is
+# 5 when an artifact for another machine's platform was not made, as well as when this one's
+# was not: the artifact is looked for where the build says it went.
+def build(module, universe, artifact, fresh):
+  if fresh:
+    print(f'platform-test: fury build {module} --artifact {artifact}', flush=True)
+    run = subprocess.run(['fury', 'build', module, '--artifact', artifact], cwd=ROOT, capture_output=True, text=True)
+    output = plain(run.stdout + run.stderr)
+    os.makedirs(os.path.join(ROOT, 'out', 'platform-tests'), exist_ok=True)
+    open(os.path.join(ROOT, 'out', 'platform-tests', module.replace('/', '-') + '.build.log'), 'w').write(output)
+    found = re.findall(r'into (/\S+)', output)
+    if found:
+      path = os.path.join(found[-1], module, universe, 'artifacts', artifact)
+      if os.path.exists(path): return path
+    failed = [line for line in output.split('\n') if '✗' in line or 'not built' in line or 'not made' in line]
+    print('\n'.join(failed[:40]))
+    sys.exit(f'platform-test: {module} was not built; see out/platform-tests/{module.replace("/", "-")}.build.log')
+  log = os.path.join(ROOT, 'out', 'platform-tests', module.replace('/', '-') + '.build.log')
+  found = re.findall(r'into (/\S+)', open(log).read()) if os.path.exists(log) else []
+  path = os.path.join(found[-1], module, universe, 'artifacts', artifact) if found else ''
+  if not os.path.exists(path): sys.exit(f'platform-test: nothing has been built for {module}; run without --no-build')
+  return path
+
+def need(command, why):
+  if not shutil.which(command): sys.exit(f'platform-test: {command} is not on the path, and {why}')
+
+# The command which runs the program with these arguments.
+def command(name, path, arguments):
+  if name == 'js': return ['node', '--stack-size=4000', path] + arguments
+  if name == 'native': return [path] + arguments
+  if name == 'wasi': return WASMTIME + ['--env', 'SUITES_ARGUMENTS=' + '\n'.join(arguments), path]
+  quoted = ' '.join("'" + argument.replace("'", "'\\''") + "'" for argument in arguments)
+  return ['adb', 'shell', f'CLASSPATH={DEVICE} app_process /data/local/tmp platformtests.Main {quoted}']
+
+def prepare(name, path):
+  if name == 'js': need('node', 'runs the suites of Scala.js')
+  if name == 'wasi': need('wasmtime', 'runs the WebAssembly component')
+  if name == 'android':
+    need('adb', 'reaches the device or emulator the suites run on')
+    state = subprocess.run(['adb', 'get-state'], capture_output=True, text=True)
+    if state.stdout.strip() != 'device': sys.exit('platform-test: adb reaches no device; start an emulator (`emulator -avd <name>`) or attach one')
+    subprocess.run(['adb', 'push', path, DEVICE], check=True, capture_output=True)
+
+def main():
+  arguments = sys.argv[1:]
+  if not arguments or arguments[0] in ('-h', '--help'): sys.exit(__doc__)
+  name = arguments.pop(0)
+  only, timeout, fresh, listing, terms = [], 300, True, False, []
+
+  while arguments:
+    argument = arguments.pop(0)
+    if argument == '--only': only.append(arguments.pop(0))
+    elif argument == '--timeout': timeout = int(arguments.pop(0))
+    elif argument == '--no-build': fresh = False
+    elif argument == '--list': listing = True
+    else: terms.append(argument)
+
+  module, universe, artifact = target(name)
+  path = build(module, universe, artifact, fresh)
+  prepare(name, path)
+
+  listed = subprocess.run(command(name, path, ['--suites']), capture_output=True, text=True, timeout=120)
+  suites = [line.strip() for line in listed.stdout.split('\n') if re.fullmatch(r'[\w.$]+', line.strip())]
+
+  if not suites:
+    print(listed.stdout + listed.stderr)
+    sys.exit(f'platform-test: the program for {name} named no suite')
+
+  if listing:
+    print('\n'.join(suites))
+    return
+
+  missing = [suite for suite in only if suite not in suites]
+  if missing: sys.exit(f'platform-test: not among the suites for {name}: {", ".join(missing)}')
+  if only: suites = only
+
+  logs = os.path.join(ROOT, 'out', 'platform-tests', name)
+  os.makedirs(logs, exist_ok=True)
+  width = max(len(suite) for suite in suites)
+  failed, passes, failures = [], 0, 0
+
+  for suite in suites:
+    started = time.time()
+
+    try:
+      run = subprocess.run(command(name, path, ['--suite', suite] + terms), capture_output=True, timeout=timeout)
+      output = run.stdout.decode('utf-8', 'replace') + run.stderr.decode('utf-8', 'replace')
+      status = run.returncode
+    except subprocess.TimeoutExpired as expired:
+      output = (expired.stdout or b'').decode('utf-8', 'replace') + (expired.stderr or b'').decode('utf-8', 'replace')
+      status = None
+
+    open(os.path.join(logs, suite + '.log'), 'w').write(output)
+    counted = re.findall(r'^(\d+) passed, (\d+) failed\s*$', output, re.M)
+    passed, unpassed = (int(counted[-1][0]), int(counted[-1][1])) if counted else (0, 0)
+    passes += passed; failures += unpassed
+    elapsed = f'{time.time() - started:6.1f}s'
+
+    if status is None: verdict = f'TIMEOUT  after {timeout}s'
+    elif not counted: verdict = f'CRASH    status {status}, and no result'
+    elif status == 0 and unpassed == 0: verdict = f'pass     {passed} passed'
+    elif status in (0, 1): verdict = f'FAIL     {unpassed} failed, {passed} passed'
+    else: verdict = f'THREW    status {status}; {unpassed} failed, {passed} passed'
+
+    if not verdict.startswith('pass'): failed.append(suite)
+    print(f'{suite:<{width}}  {elapsed}  {verdict}', flush=True)
+
+  print()
+  print(f'platform-test: {name}: {len(suites) - len(failed)} of {len(suites)} suites passed; {passes} tests passed, {failures} failed')
+  if failed: print(f'platform-test: not passed: {" ".join(failed)}; their output is in out/platform-tests/{name}')
+  sys.exit(1 if failed else 0)
+
+if __name__ == '__main__': main()

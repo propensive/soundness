@@ -8,4 +8,4 @@ object Main:
     val words: List[Text] =
       List.from(scala.collection.immutable.ArraySeq.unsafeWrapArray(arguments)).map(_.tt)
 
-    System.exit(Runner(words, Roster.suites))
+    System.exit(Runner(words, List.from(Roster.suites)))

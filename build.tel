@@ -5774,10 +5774,18 @@ project suites
   description  Every library's suite, linked into one program for each platform which is not the JVM
   use harness prelude
 
+  # The suites a program's module includes, read from their indexes as the program is compiled
+  module roster
+    source tests/platform/roster/*.scala
+    include probably/cli
+    universe jvm sjsir nir
+
   module js
     source tests/platform/main/*.scala
     source tests/platform/js/*.scala
+    include roster
     include abacist/test
+    include denominative/test
     universe sjsir
     artifact suites.js js-app
       set main-class platformtests.Main

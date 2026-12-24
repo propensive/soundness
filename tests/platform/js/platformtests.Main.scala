@@ -13,4 +13,4 @@ object Main:
     val process: js.Dynamic = js.Dynamic.global.process
     val words: js.Array[String] = scala.Universal.cast[js.Array[String]](process.argv)
     val arguments: List[Text] = List.from(words.toSeq.drop(2)).map(_.tt)
-    process.exitCode = Runner(arguments, Roster.suites)
+    process.exitCode = Runner(arguments, List.from(Roster.suites))
