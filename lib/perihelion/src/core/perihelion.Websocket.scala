@@ -79,9 +79,9 @@ object Websocket:
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level
     // violation the capture checker rejects.
-    type Result = Websocket.Connection^
+    type Result = Websocket.Connection
 
-    def session[result](target: Websocket.Url)(lambda: (session: Result) ?=> result): result =
+    def session[result](target: Websocket.Url)(lambda: (session: Result^) ?=> result): result =
       val connection = duplexable.connect(target, Unset)
       try lambda(using connection) finally connection.close()
 

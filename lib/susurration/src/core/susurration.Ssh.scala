@@ -256,7 +256,7 @@ object Ssh:
             diagnostics: Diagnostics )
   extends aperture.Sessional:
     type Self = Endpoint
-    type Result = Session^
+    type Result = Session
 
     def session[result](target: Endpoint)(lambda: (session: Session^) ?=> result): result =
       val endpoint = urticose.Endpoint(name(target.host), target.port)

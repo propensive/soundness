@@ -45,4 +45,4 @@ import prepositional.*
 // lend a raw connection; richer layers (e.g. HTTP) lend protocol-aware session handles over
 // the same shape.
 trait Sessional extends Typeclass, Resultant:
-  def session[result](target: Self)(lambda: (session: Result) ?=> result): result
+  def session[result](target: Self)(lambda: (session: Result^) ?=> result): result

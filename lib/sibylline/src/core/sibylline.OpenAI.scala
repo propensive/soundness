@@ -77,9 +77,9 @@ object OpenAI:
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level
     // violation the capture checker rejects.
-    type Result = Llm.Session^
+    type Result = Llm.Session
 
-    def session[result](target: OpenAI)(lambda: (session: Result) ?=> result): result =
+    def session[result](target: OpenAI)(lambda: (session: Result^) ?=> result): result =
       // As in `Anthropic.Sessional`: confinement is the fresh `Result` capability's job.
       lambda
         ( using Llm.Session
@@ -107,9 +107,9 @@ object OpenAI:
               diagnostics: Diagnostics )
     extends aperture.Sessional:
       type Self = Responses
-      type Result = Llm.Session^
+      type Result = Llm.Session
 
-      def session[result](target: Responses)(lambda: (session: Result) ?=> result): result =
+      def session[result](target: Responses)(lambda: (session: Result^) ?=> result): result =
         lambda
           ( using Llm.Session
               ( ResponsesDialect(target.chat), target.chat.system,

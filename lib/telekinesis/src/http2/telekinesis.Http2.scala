@@ -1686,9 +1686,9 @@ object Http2:
             loggable:    (Socket.Event is Loggable)^ )
   extends Sessional:
     type Self = Endpoint[endpoint]
-    type Result = Http2.Connection^{caps.any}
+    type Result = Http2.Connection
 
-    def session[result](target: Endpoint[endpoint])(lambda: (session: Result) ?=> result)
+    def session[result](target: Endpoint[endpoint])(lambda: (session: Result^) ?=> result)
     :   result =
 
       target.endpoint.duplex: duplex =>

@@ -295,9 +295,9 @@ object Scalac:
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level
     // violation the capture checker rejects.
-    type Result = Scalac.Session^
+    type Result = Scalac.Session
 
-    def session[result](target: Self)(lambda: (session: Result) ?=> result): result =
+    def session[result](target: Self)(lambda: (session: Result^) ?=> result): result =
       // Nothing OS-level needs tearing down when the scope ends: the warm context is only
       // memory, reclaimed with the handle, which capture checking confines to the block.
       lambda

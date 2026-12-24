@@ -161,9 +161,9 @@ object Command:
               loggable:    (Exec.Event is Loggable)^ )
     extends aperture.Sessional:
       type Self = OnTerminal
-      type Result = Job[Label]^
+      type Result = Job[Label]
 
-      def session[result](target: OnTerminal)(lambda: (session: Result) ?=> result): result =
+      def session[result](target: OnTerminal)(lambda: (session: Result^) ?=> result): result =
         target.lend: job => lambda(using job)
 
     // Anchored here, so that summoning it needs no import. Its capture set is spelled out, as

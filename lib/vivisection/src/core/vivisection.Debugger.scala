@@ -63,7 +63,7 @@ object Debugger:
             note:        Diagnostics )
   extends aperture.Sessional:
     type Self = Debugger[endpoint]
-    type Result = Debug^
+    type Result = Debug
 
     def session[result](target: Debugger[endpoint])(lambda: (session: Debug^) ?=> result)
     :   result =

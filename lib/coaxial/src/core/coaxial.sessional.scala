@@ -57,5 +57,5 @@ given connectableSessional: [endpoint: Showable, instance^]
     type Self = endpoint
     type Result = Duplex
 
-    def session[result](target: endpoint)(lambda: (session: Result) ?=> result): result =
+    def session[result](target: endpoint)(lambda: (session: Result^) ?=> result): result =
       target.duplex: duplex => lambda(using duplex)

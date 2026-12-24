@@ -77,9 +77,9 @@ object Grpc:
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level
     // violation the capture checker rejects.
-    type Result = Grpc.Channel^
+    type Result = Grpc.Channel
 
-    def session[result](target: Self)(lambda: (session: Result) ?=> result): result =
+    def session[result](target: Self)(lambda: (session: Result^) ?=> result): result =
       target.endpoint.session: connection ?=>
         lambda(using new Grpc.Channel(connection, target.endpoint.authority, target.defaults))
 
