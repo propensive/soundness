@@ -130,6 +130,31 @@ object Sheet:
   given streamable: Dsv.Format => Sheet is Streamable by Text over Credit = sheet =>
     Stream(sheet.rows.map(_.show+t"\n").to[Chain])
 
+  // Reads a sheet from text which is all in memory. It is the one way of reading which may
+  // read a sheet in parts, at once, where a `Dsv.Parallelism` other than the default is
+  // given: that is asked first, and declines a sheet it would not divide, or could not.
+  def parse(text: Text)
+    ( using format:      Dsv.Format,
+            parallelism: Dsv.Parallelism^,
+            tactic:      Tactic[Dsv.Error] )
+  :   Sheet =
+
+    parallelism.attempt(text, format).or(whole(text))
+
+  // What a parser loads which is given all its text at once: nothing more.
+  private[caesura] val exhausted: () -> Optional[Text] = () => Unset
+
+  // The sheet read by one parser.
+  private[caesura] def whole(text: Text)(using format: Dsv.Format, tactic: Tactic[Dsv.Error])
+  :   Sheet =
+
+    val parser: Parser^ = Parser(exhausted)
+    parser.resume(text, 0, Unset)
+    assemble(rowIterator(parser).to[Array], format)
+
+  private[caesura] def assemble(rows: Array[Dsv]^{}, format: Dsv.Format): Sheet =
+    if format.header then Sheet(rows, format, rows.head.let(_.header)) else Sheet(rows, format)
+
   // Parse rows from a pull endpoint as a single-consumer iterator, one
   // block-credit refill per chunk. Each call builds a fresh parser over the
   // stream; the iterator owns both for its lifetime.
@@ -355,18 +380,56 @@ object Sheet:
     private[caesura] update def advanceData(): Boolean =
       if advance() then
         if isHeader && headings.absent then
-          headings = Map.build[Text, Int]: columns =>
-            var i = 0
-
-            while i < cellsBuf.length do
-              columns(cellsBuf(i)) = i
-              i += 1
-
+          adopt()
           advanceData()
         else
           true
       else
         false
+
+    // The row just read becomes the headings.
+    update private def adopt(): Unit =
+      headings = Map.build[Text, Int]: columns =>
+        var i = 0
+
+        while i < cellsBuf.length do
+          columns(cellsBuf(i)) = i
+          i += 1
+
+    // Begins at `start` in `text`, which is all the input there is, as at the start of a row,
+    // under headings which have been read already, if any have.
+    private[caesura] update def resume
+      ( text: Text, start: Int, columns: Optional[Map[Text, Int]] )
+    :   Unit =
+
+      current = text.s
+      currentLen = current.length
+      pos = start
+      consumed = 0
+      state = State.Fresh
+      builder.clear()
+      cellsBuf.clear()
+      headings = columns
+
+    private[caesura] def columns: Optional[Map[Text, Int]] = headings
+
+    // Passes the line breaks which follow a row, each of them an empty line, which is no row:
+    // the position it returns is where the next row begins, or the end of the input.
+    private[caesura] update def margin(): Int =
+      val text = current.tt
+
+      pos =
+        text.survey: surveyor =>
+          surveyor.take(pos)
+          surveyor.pace(Division.break(_))
+          surveyor.passed
+
+      consumed + pos
+
+    // Reads the row of headings of a format which has one, and returns where the rows begin.
+    private[caesura] update def heading(): Int =
+      if isHeader && headings.absent && advance() then adopt()
+      margin()
 
     // The next data row, or `Unset` at the end of the input.
     update def nextRow(): Optional[Dsv] =

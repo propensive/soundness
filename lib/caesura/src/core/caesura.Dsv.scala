@@ -42,6 +42,7 @@ import denominative.*
 import distillate.*
 import fulminate.*
 import gossamer.*
+import parasite.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
@@ -589,6 +590,57 @@ object Dsv extends Dsv1:
     val Escape: Char = escape
 
     def doublingEscapes: Boolean = quote == escape
+
+  // Whether a sheet whose text is all in memory (`Sheet.parse`) may be read by several
+  // threads at once. The text is cut where rows seem to begin (`Division.cut`), each part is
+  // read by a task of its own, which reads on until a row of its own ends where a later part
+  // begins, and the rows of the parts which follow one from another are the sheet: the rows
+  // one parser would have read, wherever the cuts fell. A sheet with a row which is in
+  // error is read again, whole, for its errors. `Sequential` is the default;
+  // `performanceTuning.parallelDsvParsing` divides a sheet among the processors, within the
+  // `Monitor` it is imported under.
+  object Parallelism:
+    given default: Parallelism = Sequential
+
+    // The least number of characters a part may have, unless another is asked for: a sheet
+    // shorter than two of them is read whole.
+    val grain: Int = 32768
+
+    object Sequential extends Parallelism:
+      private[caesura] def attempt(text: Text, format: Format): Optional[Sheet] = Unset
+
+    // A sheet of at least `2*grain` characters is read as `parts` parts, or as many of
+    // `grain` as it has, if that is fewer.
+    def apply
+      ( parts: Int = Runtime.getRuntime.nn.availableProcessors,
+        grain: Int = Parallelism.grain )
+      ( using monitor: Monitor^, probate: Probate.Shared )
+    :   Parallelism^{monitor, probate} =
+
+      new Parallelism:
+        private[caesura] def attempt(text: Text, format: Format): Optional[Sheet] =
+          val count = (text.s.length/grain.max(1)).min(parts)
+
+          if count < 2 then Unset else
+            Division.prelude(text, format).let: prelude =>
+              val origin = prelude.origin
+              val columns = prelude.columns
+              val cuts = Division.cuts(text, origin, count, format)
+
+              val read: Optional[Array[Division.Part]^{}] =
+                if cuts.isEmpty then Unset else
+                  safely:
+                    concurrently(cuts.length + 1, cuts.length + 1): index =>
+                      Division.part(text, origin, cuts, index, columns, format)
+
+              read.let: read =>
+                val parts: Scroll[Division.Part] = Scroll(read.length)
+                read.each(parts.append(_))
+                Division.join(parts).let: joined => Sheet.assemble(joined.rows, format)
+
+  abstract class Parallelism:
+    // The sheet, read in parts; or `Unset`.
+    private[caesura] def attempt(text: Text, format: Format): Optional[Sheet]
 
   // DsvRedesignation → Dsv.Redesignation
   trait Redesignation:

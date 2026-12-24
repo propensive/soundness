@@ -62,6 +62,17 @@ package dsvFormats:
   given ssvFormat: Dsv.Format = Dsv.Format(false, ' ', '"', '"')
   given ssvWithHeaderFormat: Dsv.Format = Dsv.Format(true, ' ', '"', '"')
 
+// Whether a long sheet whose text is all in memory is read by several threads at once (see
+// `Dsv.Parallelism`). It is not, by default; `parallelDsvParsing` divides one among the
+// processors, as tasks of the `Monitor` in scope, and `sequentialDsvParsing` restores the
+// default within a scope which has imported it.
+package performanceTuning:
+  given parallelDsvParsing: (monitor: parasite.Monitor^, probate: parasite.Probate.Shared)
+  =>  ( Dsv.Parallelism^{monitor, probate} ) =
+    Dsv.Parallelism()
+
+  given sequentialDsvParsing: Dsv.Parallelism = Dsv.Parallelism.Sequential
+
 package dsvRedesignations:
   given unchangedRedesignation: Dsv.Redesignation = identity(_)
   given lowerDottedRedesignation: Dsv.Redesignation = _.uncamel.map(_.lower).join(t".")
