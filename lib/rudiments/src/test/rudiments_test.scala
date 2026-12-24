@@ -1288,6 +1288,59 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         String(builder).tt
       . assert(_ == t"olleh")
 
+    suite(m"Reserve tests"):
+      class Quill extends scala.caps.ExclusiveCapability:
+        private val strokes: java.util.concurrent.atomic.AtomicInteger =
+          java.util.concurrent.atomic.AtomicInteger(0)
+
+        def stroke(): Int = strokes.incrementAndGet()
+
+      object quills extends Reserve[Quill^{}]:
+        protected def make(): Quill^ = new Quill
+
+      test(m"An instance is kept between loans"):
+        quills.lend(_.stroke())
+        quills.lend(_.stroke())
+        quills.lend(_.stroke())
+      . assert(_ == 3)
+
+      test(m"A loan made during a loan is of another instance"):
+        quills.lend: outer =>
+          quills.lend: inner =>
+            Universal.eq(outer, inner)
+      . assert(!_)
+
+      test(m"An instance is given back when its loan ends in an exception"):
+        val before = quills.lend(_.stroke())
+        try quills.lend { quill => throw new RuntimeException("blot") } catch case _: Exception => ()
+        quills.lend(_.stroke()) - before
+      . assert(_ == 1)
+
+      test(m"An instance taken is not lent until it is given back"):
+        val taken = quills.take()
+        val other = quills.lend(Universal.eq(_, taken))
+        quills.give(taken)
+        other
+      . assert(!_)
+
+      test(m"Each thread has an instance of its own"):
+        val here: Int = quills.lend(java.lang.System.identityHashCode(_))
+        val there: java.util.concurrent.atomic.AtomicInteger =
+          java.util.concurrent.atomic.AtomicInteger(here)
+
+        val runnable: Runnable = () => there.set(quills.lend(java.lang.System.identityHashCode(_)))
+        val thread = new Thread(runnable)
+        thread.start()
+        thread.join()
+        here == there.get()
+      . assert(!_)
+
+      test(m"A lent instance cannot be the loan's result"):
+        demilitarize:
+          val kept: Quill^ = quills.lend { quill => quill }
+        . map(_.message.tt)
+      . assert(_.exists(_.contains(t"outlives its scope")))
+
     suite(m"Scribe tests"):
       test(m"`Array.scribe` fills through branded indices"):
         Array.scribe[Int](4) { scribe => extent => extent.each { i => scribe(i) = i.n0*2 } }

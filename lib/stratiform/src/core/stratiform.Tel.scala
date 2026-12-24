@@ -80,11 +80,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     inline final val KeywordEnd = -1L
     inline final val KeywordOpaque = -2L
 
-    // Only stratiform's read path (`Tel.parseDirect`) constructs readers, so
-    // the parser-pool invariants (one exclusive `Parser` per thread) and the
-    // resolution scope of the carried tactic are preserved by construction.
-    // The reader takes the parser over: it is consumed, so nothing else can read
-    // through it while the reader lives.
+    // Only stratiform's read path (`Tel.parseDirect`) constructs readers. The reader takes
+    // the parser over: it is consumed, so nothing else can read through it while the reader
+    // lives, and `release` yields it again when the read is over.
     private[stratiform] def apply(consume parser: Tel.Parser^, tactic: Tactic[Tel.Error])
     :   Tel.Reader^ =
 
@@ -106,6 +104,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
   final class Reader private
     ( parser: Tel.Parser^, private[stratiform] val errorTactic: Tactic[Tel.Error] )
   extends caps.ExclusiveCapability, caps.Stateful:
+    // The parser, when the read is over, for the pool to have back. The reader is consumed in
+    // yielding it, which is what makes the parser exclusively the caller's again; a field
+    // cannot be given up through its type, so that is asserted here.
+    // [transfer] reader consumed in yielding the parser it took over
+    private[stratiform] consume def release(): Tel.Parser^ =
+      Universal.cast[Tel.Parser^](Universal.cast[AnyRef](parser))
+
     // The next entry's keyword at exactly `indent`, with the reader left
     // positioned right after it, or `Unset` once the entry region ends (a
     // shallower line, a document separator, or the end of the input).
@@ -3530,7 +3535,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     ( using tactic: Tactic[Tel.Error], tracking: PositionTracking )
   :   value =
 
-    val parser = Tel.Parser.borrow()
+    // The reader owns the parser while the value is read, and the pool has it back after.
+    val parser = Tel.Parser.pool.take()
     parser.reset(cursor, Unset)
 
     parser.spanTracking = tracking match
@@ -3538,7 +3544,11 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case PositionTracking.Off => false
 
     parser.directProlog()
-    parsable.parse(Tel.Reader(parser, tactic))
+    val reader: Tel.Reader^ = Tel.Reader(parser, tactic)
+
+    try parsable.parse(reader)
+    finally
+      Tel.Parser.pool.give(reader.release())
 
   // Direct-parsing primitives, mirroring the `Tel2` primitive decodables
   // exactly: a missing atom is `Absent` and an unparseable one is
@@ -4152,26 +4162,22 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // backing bytes valid; the previous arena array stays alive via those
     // Inlines and gets GC'd once all references to the prior Document are
     // released.
-    // The pool is a checker-opaque boundary (jacinta's Parser pool precedent):
-    // ThreadLocal cannot carry capture-typed arguments; per-thread single ownership is
-    // the pool's construction guarantee, reasserted at the rim by `borrow()`.
-    private val cached: ThreadLocal[AnyRef] =
-      new ThreadLocal[AnyRef]:
-        override def initialValue(): AnyRef = Universal.cast[AnyRef](new Parser())
-
-    private[stratiform] def borrow(): Parser^ = Universal.cast[Parser^](cached.get.nn)
+    // One parser for each thread, lent to one parse at a time: a parse which begins while
+    // another is in progress on the same thread is lent a parser of its own.
+    private[stratiform] object pool extends Reserve[Parser^{}]:
+      protected def make(): Parser^ = new Parser()
 
     def parse(cursor: Cursor[Data, {}]^): (Tactic[Tel.Error]^) ?->{cursor} Tel.Document =
-      val p = borrow()
-      p.reset(cursor, Unset)
-      p.parse()
+      Tel.Parser.pool.lend: p =>
+        p.reset(cursor, Unset)
+        p.parse()
 
     def parse(cursor: Cursor[Data, {}]^, schema: Tels)
     :   (Tactic[Tel.Error]^) ?->{cursor} Tel.Document =
 
-      val p = borrow()
-      p.reset(cursor, schema: Optional[Tels])
-      p.parse()
+      Tel.Parser.pool.lend: p =>
+        p.reset(cursor, schema: Optional[Tels])
+        p.parse()
 
     // Convenience overloads for callers that already have the whole input as
     // a single byte chunk. The cursor is constructed with `untrackedData`
@@ -4183,15 +4189,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // significant wasted work, since the recorded offsets are never consulted.
     def parse(input: Data): Tel.Document raises Tel.Error =
       import zephyrine.Lineation.untrackedData
-      val p = borrow()
-      p.reset(Cursor[Data](input), Unset)
-      p.parse()
+      Tel.Parser.pool.lend: p =>
+        p.reset(Cursor[Data](input), Unset)
+        p.parse()
 
     def parse(input: Data, schema: Tels): Tel.Document raises Tel.Error =
       import zephyrine.Lineation.untrackedData
-      val p = borrow()
-      p.reset(Cursor[Data](input), schema: Optional[Tels])
-      p.parse()
+      Tel.Parser.pool.lend: p =>
+        p.reset(Cursor[Data](input), schema: Optional[Tels])
+        p.parse()
 
     // Tracked parse: one document plus the flat pre-order (line, column, length)
     // triples backing `Tel.PositionIndex`. Uses `untrackedData` like the plain
@@ -4204,15 +4210,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
     def parseTracked(cursor: Cursor[Data, {}]^)
     :   (Tactic[Tel.Error]^) ?->{cursor} (Tel.Document, Array[Int]^{}) =
 
-      val p = borrow()
-      p.reset(cursor, Unset)
-      p.tracking = true
-      p.spanTracking = true
+      Tel.Parser.pool.lend: p =>
+        p.reset(cursor, Unset)
+        p.tracking = true
+        p.spanTracking = true
 
-      try (p.parse(), p.positionRecords.freeze)
-      finally
-        p.tracking = false
-        p.spanTracking = false
+        try (p.parse(), p.positionRecords.freeze)
+        finally
+          p.tracking = false
+          p.spanTracking = false
 
     // Streaming parse (§6.1) of a multi-document source into the documents it
     // contains. `parseDocuments` is eager; `parseStream` parses lazily on demand.
@@ -4223,9 +4229,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     def parseDocuments(cursor: Cursor[Data, {}]^)
     :   (Tactic[Tel.Error]^) ?->{cursor} List[Tel.Document] =
 
-      val p = borrow()
-      p.reset(cursor, Unset)
-      p.parseAllDocuments()
+      Tel.Parser.pool.lend: p =>
+        p.reset(cursor, Unset)
+        p.parseAllDocuments()
 
     // A parser of its own over `cursor`, not the shared per-thread one, for a caller that steps
     // through the documents of a source across calls and must own the parser's state.
