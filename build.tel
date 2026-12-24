@@ -557,10 +557,13 @@ project anticipation
     source lib/anticipation/src/text-jvm/*.scala
     include symbolism/core
     include murmuration/core
-    universe jvm nir
+    universe jvm
     universe sjsir
       omit lib/anticipation/src/text-jvm/*.scala
       source lib/anticipation/src/text-js/*.scala
+    universe nir
+      omit lib/anticipation/src/text-jvm/*.scala
+      source lib/anticipation/src/text-native/*.scala
 
   module opaque
     source lib/anticipation/src/opaque/*.scala
