@@ -701,14 +701,18 @@ project aviation
     source lib/aviation/src/core/*.scala
     source lib/aviation/src/core-jvm/*.scala
 
-    # The Time Zone Database, which the JVM and Scala Native read; Scala.js asks `Intl`
+    # The Time Zone Database, which the JVM and Scala Native read; Scala.js asks `Intl`, and
+    # Scala Native the C library, which zone the machine is set to
     source lib/aviation/res/core/** resource
     include abacist/core
     include cosmopolite/core
-    universe jvm nir
+    universe jvm
     universe sjsir
       omit lib/aviation/src/core-jvm/*.scala
       source lib/aviation/src/core-portable/*.scala
+    universe nir
+      omit lib/aviation/src/core-jvm/*.scala
+      source lib/aviation/src/core-native/*.scala
 
   module wasi
     source lib/aviation/src/wasi/*.scala
@@ -2111,10 +2115,9 @@ project gastronomy
     universe jvm
       host openjdk.org/jdk 17
         interface jdk.incubator.vector
-    universe sjsir
+    universe sjsir nir
       omit lib/gastronomy/src/core-jvm/*.scala
       source lib/gastronomy/src/core-native/*.scala
-    universe nir
 
   module multihash
     source lib/gastronomy/src/multihash/*.scala
@@ -2127,6 +2130,9 @@ project gastronomy
     include larceny/core
     include probably/events
     include multihash
+    universe jvm
+      source lib/gastronomy/src/test-jvm/*.scala
+    universe sjsir nir
 
   module bench
     use bench checked
@@ -2327,16 +2333,15 @@ project hallucination
     universe jvm
       host openjdk.org/jdk 17
         interface java.desktop
-    universe sjsir
+    universe sjsir nir
       omit lib/hallucination/src/core-jvm/*.scala
-    universe nir
 
   module bmp
     source lib/hallucination/src/bmp/*.scala
     source lib/hallucination/src/bmp-jvm/*.scala
     include core
-    universe jvm nir
-    universe sjsir
+    universe jvm
+    universe sjsir nir
       omit lib/hallucination/src/bmp-jvm/*.scala
       source lib/hallucination/src/bmp-native/*.scala
 
@@ -2344,8 +2349,8 @@ project hallucination
     source lib/hallucination/src/gif/*.scala
     source lib/hallucination/src/gif-jvm/*.scala
     include core
-    universe jvm nir
-    universe sjsir
+    universe jvm
+    universe sjsir nir
       omit lib/hallucination/src/gif-jvm/*.scala
       source lib/hallucination/src/gif-native/*.scala
 
@@ -2353,8 +2358,8 @@ project hallucination
     source lib/hallucination/src/jpeg/*.scala
     source lib/hallucination/src/jpeg-jvm/*.scala
     include core
-    universe jvm nir
-    universe sjsir
+    universe jvm
+    universe sjsir nir
       omit lib/hallucination/src/jpeg-jvm/*.scala
       source lib/hallucination/src/jpeg-native/*.scala
 
@@ -2362,8 +2367,8 @@ project hallucination
     source lib/hallucination/src/png/*.scala
     source lib/hallucination/src/png-jvm/*.scala
     include core
-    universe jvm nir
-    universe sjsir
+    universe jvm
+    universe sjsir nir
       omit lib/hallucination/src/png-jvm/*.scala
       source lib/hallucination/src/png-native/*.scala
 
@@ -5780,14 +5785,112 @@ project suites
     include probably/cli
     universe jvm sjsir nir
 
+  # The suites of the libraries which are built for every universe
+  module portable
+    include abacist/test
+    include acyclicity/test
+    include ambience/test
+    include anamnesis/test
+    include anticipation/test
+    include aperture/test
+    include archimedes/test
+    include austronesian/test
+    include baroque/test
+    include caduceus/test
+    include caesura/test
+    include camouflage/test
+    include capricious/test
+    include cardinality/test
+    include cartouche/test
+    include cataclysm/test
+    include charisma/test
+    include chiaroscuro/test
+    include clavichord/test
+    include concordance/test
+    include contextual/test
+    include contingency/test
+    include corpuscular/test
+    include cosmopolite/test
+    include dendrology/test
+    include denominative/test
+    include digression/test
+    include dissonance/test
+    include distillate/test
+    include escapade/test
+    include escritoire/test
+    include fulminate/test
+    include gastronomy/test
+    include geodesy/test
+    include gesticulate/test
+    include gigantism/test
+    include gnossienne/test
+    include graffiti/test
+    include hallucination/test
+    include honeycomb/test
+    include hypotenuse/test
+    include inimitable/test
+    include iridescence/test
+    include kaleidoscope/test
+    include mercator/test
+    include metamorphose/test
+    include monotonous/test
+    include mosquito/test
+    include nomenclature/test
+    include panopticon/test
+    include phoenicia/test
+    include plutocrat/test
+    include pneumatic/test
+    include polysyllabic/test
+    include prepositional/test
+    include prophesy/test
+    include proscenium/test
+    include savagery/test
+    include serpentine/test
+    include soundness/test
+    include spectacular/test
+    include stenography/test
+    include symbolism/test
+    include tasseomancy/test
+    include tessellate/test
+    include turbulence/test
+    include typonym/test
+    include ultimatum/test
+    include ulysses/test
+    include vacuous/test
+    include vexillology/test
+    include vicarious/test
+    include virility/test
+    include wisteria/test
+    include yossarian/test
+    include ypsiloid/test
+    include zephyrine/test
+
+  module hosted
+    include imperial/test
+    include revolution/test
+
   module js
     source tests/platform/main/*.scala
     source tests/platform/js/*.scala
     include roster
-    include abacist/test
-    include denominative/test
+    include portable
     universe sjsir
     artifact suites.js js-app
+      set main-class platformtests.Main
+
+  # An executable for each platform: only that of the machine which builds is linked
+  module native
+    source tests/platform/main/*.scala
+    source tests/platform/system/*.scala
+    include roster
+    include portable
+    include hosted
+    universe nir
+    artifact darwin-arm64/suites exe/darwin/arm64
+      set main-class platformtests.Main
+    artifact linux-amd64/suites exe/linux/amd64
+      set main-class platformtests.Main
+    artifact linux-arm64/suites exe/linux/arm64
       set main-class platformtests.Main
 
 # Two Android applications, written against Android's and Kotlin's APIs through xenophile's
