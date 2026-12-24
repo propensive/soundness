@@ -3128,10 +3128,19 @@ object probably extends Library:
   // What coverage-instrumented classes write to (`probably.Coverage`): beneath proscenium, and
   // written against the JDK alone, because the classes which call it may be any at all,
   // including those every other component is built on.
-  object coverage extends BareComponent()
+  //
+  // Whether a thread is still running is asked of the thread where there are threads
+  // (`coverage-jvm`, which Scala Native takes too); Scala.js has one (`coverage-js`).
+  object coverage extends BareComponent():
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "coverage-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "coverage-js")
 
+  // The workers a runner queues assertions for are threads (`core-jvm`, which Scala Native
+  // takes too); Scala.js has none, and runs what is queued where it is queued (`core-js`).
   object core extends Component(coverage, hypotenuse.check, chiaroscuro.core, digression.core,
       kaleidoscope.core, nomenclature.core):
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-js")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
