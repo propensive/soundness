@@ -356,7 +356,7 @@ class Gemini private
 
   private[sibylline] def submit(endpoint: HttpUrl, body: Json)
     ( using Online, Http.Backend, (Http.Event is Loggable)^, Tactic[Connect.Error] )
-  :   Http.Response =
+  :   Http.Response^ =
 
     import Gemini.xGoogApiKey
     endpoint.submit(Http.Post, xGoogApiKey = key)(body)

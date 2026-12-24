@@ -574,7 +574,7 @@ lib/synesthesia/src/core/synesthesia.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 lib/tarantula/src/image/tarantula_image.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0
 lib/tarantula/src/test/tarantula_test.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/tasseomancy/src/test/tasseomancy_test.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/telekinesis/src/core/telekinesis.Http.scala	3	0	1	0	1	0	0	0	8	8	0	0	0	0	0	0	0	0	3	0	0
+lib/telekinesis/src/core/telekinesis.Http.scala	1	0	1	0	1	0	0	0	8	6	0	0	0	0	0	0	0	0	3	0	0
 lib/telekinesis/src/core/telekinesis.Receivable.scala	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0
 lib/telekinesis/src/core/telekinesis.Servable.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0
 lib/telekinesis/src/core/telekinesis.internal.scala	4	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
@@ -582,7 +582,7 @@ lib/telekinesis/src/core/telekinesis_core.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	
 lib/telekinesis/src/http2/telekinesis.ByteBuf.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/telekinesis/src/http2/telekinesis.FlowWindow.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/telekinesis/src/http2/telekinesis.Hpack.scala	0	0	0	0	3	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/telekinesis/src/http2/telekinesis.Http2.scala	2	0	1	0	4	3	0	0	9	8	0	0	0	0	0	0	0	0	1	0	0
+lib/telekinesis/src/http2/telekinesis.Http2.scala	1	0	1	0	4	3	0	0	9	8	0	0	0	0	0	0	0	0	1	0	0
 lib/telekinesis/src/http2/telekinesis.Sessions.scala	0	0	0	0	0	0	0	0	1	2	0	0	0	0	0	0	0	0	0	0	0
 lib/telekinesis/src/test/telekinesis.Http2MachineTests.scala	0	0	0	0	10	3	0	0	0	0	1	0	0	0	0	0	0	4	0	0	0
 lib/telekinesis/src/test/telekinesis.Http2Tests.scala	0	0	0	0	1	0	0	0	5	0	0	0	0	0	0	0	0	0	1	0	0

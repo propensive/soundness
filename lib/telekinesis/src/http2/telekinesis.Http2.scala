@@ -2041,8 +2041,12 @@ object Http2:
       val stream = this.request(headerBlock, payload)
       val responseHeaders = stream.headers.await()
 
-      // [chain-bridge] the chain retains the relay's endpoint, which its type does not say
-      val body: Chain[Data] = scala.caps.unsafe.unsafeAssumePure(stream.body.stream.records.chain)
+      // Each stream the source makes reads on from the stream's relay, which is what holds
+      // the body: the source keeps the `Http2.Stream`, a pure value, and nothing else.
+      val body: zephyrine.Stream.Source[Data] = new zephyrine.Stream.Source[Data]:
+        def apply()(using Tactic[Truncation.Error]): (zephyrine.Stream[Data] over Credit)^ =
+          zephyrine.Stream(stream.body.stream.records.chain)
+
       (stream, PseudoHeaders.response(responseHeaders, body))
 
     def close(): Unit =

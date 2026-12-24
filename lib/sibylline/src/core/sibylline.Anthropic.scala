@@ -727,26 +727,26 @@ class Anthropic private
 
   private[sibylline] def submit(endpoint: HttpUrl, body: Json)
     ( using Online, Http.Backend, (Http.Event is Loggable)^, Tactic[Connect.Error] )
-  :   Http.Response =
+  :   Http.Response^ =
 
     import Anthropic.{xApiKey, anthropicVersion, anthropicBeta}
 
-    beta.lay(endpoint.submit(Http.Post, xApiKey = key, anthropicVersion = version)(body)):
-      beta =>
-        endpoint.submit
-          ( Http.Post, xApiKey = key, anthropicVersion = version, anthropicBeta = beta )
-          ( body )
+    if beta.absent then endpoint.submit(Http.Post, xApiKey = key, anthropicVersion = version)(body)
+    else
+      endpoint.submit
+        ( Http.Post, xApiKey = key, anthropicVersion = version, anthropicBeta = beta.or(t"") )
+        ( body )
 
   // A `GET` of one of the API's resources, with the same headers `submit` sends.
   private[sibylline] def consult(path: Text)
     ( using Online, Http.Backend, (Http.Event is Loggable)^, Tactic[Connect.Error] )
-  :   Http.Response =
+  :   Http.Response^ =
 
     import Anthropic.{xApiKey, anthropicVersion, anthropicBeta}
     val endpoint = address(path)
 
-    beta.lay(endpoint.fetch(xApiKey = key, anthropicVersion = version)): beta =>
-      endpoint.fetch(xApiKey = key, anthropicVersion = version, anthropicBeta = beta)
+    if beta.absent then endpoint.fetch(xApiKey = key, anthropicVersion = version)
+    else endpoint.fetch(xApiKey = key, anthropicVersion = version, anthropicBeta = beta.or(t""))
 
 // The `Llm.Dialect` for the Messages API: constructed per session by the `Sessional`,
 // capturing the HTTP capabilities and the caller's tactic, so the session itself never

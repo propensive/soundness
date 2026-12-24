@@ -92,6 +92,11 @@ val status: Http.Status = url"https://example.com/".fetch().status
 
 For a page that exists this is `Http.Ok`.
 
+A response reads its body from the connection it arrived on, so it is a capability, an
+`Http.Response^`, and the compiler does not let it be kept as an ordinary value or returned out
+of a block such as `safely`. Read what is wanted where the response is fetched: a `Text`, a
+`Data` or a decoded value from `receive` is an ordinary value, and can go anywhere.
+
 The URL is a typed value, not a string, so a malformed one never reaches the network. The
 interpolator rejects it:
 
@@ -283,7 +288,7 @@ A `Connect.Error` has a `reason`, which says why no connection was made:
 ```scala fuel
 typecheck
 ##
-capture[Connect.Error](url"http://no-such-host.invalid/".fetch()).reason
+capture[Connect.Error](url"http://no-such-host.invalid/".fetch().status).reason
 ```
 
 ```tabular

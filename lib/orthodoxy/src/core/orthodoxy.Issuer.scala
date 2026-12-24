@@ -83,11 +83,12 @@ class Issuer
     val secrecy = secret.lay(Query()): secret => Query(List(t"client_secret" -> secret))
     val query = parameters ++ identity ++ secrecy
 
-    val response =
-      mitigate:
-        case Connect.Error(reason) => OAuth.Error(OAuth.Error.Reason.Connection(exchange, reason))
+    // A given, where a `protect` would have to return the response out of its block: the
+    // response captures the connection it is read from.
+    given connection: (Tactic[Connect.Error]^) = summon[Tactic[OAuth.Error]].contramap:
+      case Connect.Error(reason) => OAuth.Error(OAuth.Error.Reason.Connection(exchange, reason))
 
-      . protect(exchange.submit(Http.Post)(query))
+    val response: Http.Response^ = exchange.submit(Http.Post)(query)
 
     response.status match
       case Http.Ok =>
