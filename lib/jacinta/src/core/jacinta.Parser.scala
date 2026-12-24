@@ -282,21 +282,20 @@ private[jacinta] object Parser:
 
     val fragment: Optional[Fragment] =
       safely:
-        val parser = borrow()
-        parser.tracking = false
-        parser.resetData(source)
-        parser.holes = false
-        parser.numberMode = mode
-        parser.simd = tuning == Json.Tuning.Simd
-        parser.parseFragment(start, limit, index == 0)
+        pool.lend: parser =>
+          parser.tracking = false
+          parser.resetData(source)
+          parser.holes = false
+          parser.numberMode = mode
+          parser.simd = tuning == Json.Tuning.Simd
+          parser.parseFragment(start, limit, index == 0)
 
     fragment.or(Fragment.Failed)
 
   // The parts joined, if they fit together.
   private[jacinta] def whole(parts: Scroll[Fragment]): Optional[Fragment.Whole] =
     safely:
-      val parser = borrow()
-      new Fragment.Whole(parser.join(parts))
+      pool.lend(parser => new Fragment.Whole(parser.join(parts)))
 
   // The document read as the parts its cuts make of it, one after another, and joined: what
   // `Json.Parallelism` does with a thread for each part. `Unset` if any part or the join
