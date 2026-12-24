@@ -71,7 +71,7 @@ object Locale:
   :   (Locale[languages] is Decodable in Text)^{tactic} =
 
     text =>
-      val code = text.s.toLowerCase(java.util.Locale.ROOT).nn.replaceAll("[-_].*", "").nn.tt
+      val code = text.lower.s.replaceAll("[-_].*", "").nn.tt
       val supported = first :: more
 
       def unsupported: Locale[languages] =
