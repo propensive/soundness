@@ -1263,9 +1263,12 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
           val below: Float = Math.nextDown(exact)
           val midway: Float = (exact + widened((bits + 1).toShort))/2
 
-          Binary16.narrow(exact) == narrowed(exact) && Binary16.narrow(above) == narrowed(above) &&
-            Binary16.narrow(below) == narrowed(below) &&
-            Binary16.narrow(midway) == narrowed(midway)
+          // Any of the four may be a NaN, which is only checked to have been made a NaN
+          def agree(float: Float): Boolean =
+            val ours: Short = Binary16.narrow(float)
+            if float.nan then nan(ours) && nan(narrowed(float)) else ours == narrowed(float)
+
+          agree(exact) && agree(above) && agree(below) && agree(midway)
       . assert(_ == 0)
 
       test(m"A double which is a float is narrowed as that float is"):

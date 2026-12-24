@@ -128,7 +128,8 @@ object Tests extends Suite("messages", m"Fulminate Tests"):
           if line.nn.forall(_.isWhitespace) then builder.append("\n") else
             if builder.length > 0 then builder.append(" ")
             val trimmed = line.nn.replaceAll("^ *", "").nn.replaceAll(" *$", "").nn
-            builder.append(trimmed.replaceAll("\\s+", " ").nn)
+            // `\s` as the JDK reads it, spelt out: Android's includes every Unicode space
+            builder.append(trimmed.replaceAll("[ \\t\\n\\x0B\\f\\r]+", " ").nn)
 
         String(builder)
 
