@@ -295,7 +295,7 @@ project abacist
   module test
     use test checked
     source lib/abacist/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -336,7 +336,7 @@ project abscission
   module test
     use test checked
     source lib/abscission/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include linker
@@ -354,7 +354,7 @@ project acyclicity
   module test
     use test checked
     source lib/acyclicity/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -387,7 +387,7 @@ project adversaria
   module test
     use test checked
     source lib/adversaria/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include examples
@@ -414,7 +414,7 @@ project ambience
   module test
     use test checked
     source lib/ambience/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -431,7 +431,7 @@ project anamnesis
   module test
     use test checked
     source lib/anamnesis/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -528,7 +528,7 @@ project anthology
   module test
     use test checked
     source lib/anthology/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include scala
@@ -628,7 +628,7 @@ project anticipation
   module test
     use test checked
     source lib/anticipation/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -645,7 +645,7 @@ project aperture
   module test
     use test checked
     source lib/aperture/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -667,7 +667,7 @@ project apoplexy
     use test checked
     source lib/apoplexy/src/test/*.scala
     source lib/apoplexy/res/test/** resource
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -688,7 +688,7 @@ project austronesian
   module test
     use test
     source lib/austronesian/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -723,7 +723,7 @@ project aviation
     use test
     source lib/aviation/src/test/*.scala
     source lib/aviation/res/test/** resource
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -742,7 +742,7 @@ project baroque
   module test
     use test checked
     source lib/baroque/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -773,7 +773,7 @@ project beneficence
   module test
     use test checked
     source lib/beneficence/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include plugin
@@ -803,7 +803,7 @@ project bitumen
   module test
     use test checked
     source lib/bitumen/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include jvm
@@ -842,7 +842,7 @@ project breviloquence
   module test
     use test
     source lib/breviloquence/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include staged
@@ -894,7 +894,7 @@ project burdock
     use test checked
     source lib/burdock/src/test/*.scala
     source lib/burdock/src/test/**/*.java
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -918,7 +918,7 @@ project cacophony
   module test
     use test checked
     source lib/cacophony/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -937,7 +937,7 @@ project caduceus
   module test
     use test checked
     source lib/caduceus/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -967,7 +967,7 @@ project caesura
     use test checked
     source lib/caesura/src/test/*.scala
     require fixtures
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -997,7 +997,7 @@ project camouflage
   module test
     use test checked
     source lib/camouflage/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1026,7 +1026,7 @@ project capricious
   module test
     use test checked
     source lib/capricious/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1044,7 +1044,7 @@ project cardinality
   module test
     use test checked
     source lib/cardinality/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -1061,7 +1061,7 @@ project clavichord
   module test
     use test checked
     source lib/clavichord/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1079,7 +1079,7 @@ project cartouche
   module test
     use test checked
     source lib/cartouche/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1126,7 +1126,7 @@ project cataclysm
   module test
     use test checked
     source lib/cataclysm/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include html
@@ -1157,7 +1157,7 @@ project chaparral
   module test
     use test checked
     source lib/chaparral/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include server
@@ -1180,7 +1180,7 @@ project charisma
   module test
     use test checked
     source lib/charisma/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1207,7 +1207,7 @@ project chatelaine
   module test
     use test checked
     source lib/chatelaine/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include server
@@ -1235,7 +1235,7 @@ project chiaroscuro
   module test
     use test checked
     source lib/chiaroscuro/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include render
@@ -1284,7 +1284,7 @@ project coaxial
   module test
     use test
     source lib/coaxial/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include dns
@@ -1308,7 +1308,7 @@ project prophesy
   module test
     use test checked
     source lib/prophesy/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1326,7 +1326,7 @@ project concordance
   module test
     use test checked
     source lib/concordance/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -1343,7 +1343,7 @@ project contextual
   module test
     use test checked
     source lib/contextual/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -1360,7 +1360,7 @@ project contingency
   module test
     use test
     source lib/contingency/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -1381,7 +1381,7 @@ project corpuscular
   module test
     use test checked
     source lib/corpuscular/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -1405,7 +1405,7 @@ project cosmopolite
   module test
     use test checked
     source lib/cosmopolite/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1430,7 +1430,7 @@ project dendrology
   module test
     use test checked
     source lib/dendrology/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include tree
@@ -1460,7 +1460,7 @@ project degustation
   module test
     use test checked
     source lib/degustation/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1507,7 +1507,7 @@ project delicious
   module test
     use test checked
     source lib/delicious/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include ansi
@@ -1528,7 +1528,7 @@ project denominative
   module test
     use test checked
     source lib/denominative/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -1552,7 +1552,7 @@ project digression
   module test
     use test checked
     source lib/digression/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include ansi
@@ -1570,7 +1570,7 @@ project dissonance
   module test
     use test checked
     source lib/dissonance/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -1587,7 +1587,7 @@ project distillate
   module test
     use test
     source lib/distillate/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include urticose/url
@@ -1607,7 +1607,7 @@ project diuretic
   module test
     use test checked
     source lib/diuretic/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1639,7 +1639,7 @@ project embarcadero
   module test
     use test checked
     source lib/embarcadero/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include oci
@@ -1705,7 +1705,7 @@ project enigmatic
   module test
     use test
     source lib/enigmatic/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include cose
@@ -1750,7 +1750,7 @@ project escapade
   module test
     use test checked
     source lib/escapade/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include graphics
@@ -1779,7 +1779,7 @@ project escritoire
   module test
     use test checked
     source lib/escritoire/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1798,7 +1798,7 @@ project polysyllabic
   module test
     use test checked
     source lib/polysyllabic/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1825,7 +1825,7 @@ project tessellate
   module test
     use test checked
     source lib/tessellate/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1847,7 +1847,7 @@ project espionage
   module test
     use test checked
     source lib/espionage/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -1874,7 +1874,7 @@ project ethereal
   module test
     use test checked
     source lib/ethereal/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include exoskeleton/rig
@@ -1930,7 +1930,7 @@ project eucalyptus
   module test
     use test checked
     source lib/eucalyptus/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include ansi
@@ -1952,7 +1952,7 @@ project exegesis
   module test
     use test checked
     source lib/exegesis/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2010,7 +2010,7 @@ project exoskeleton
   module test
     use test checked
     source lib/exoskeleton/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include rig
@@ -2051,7 +2051,7 @@ project facsimile
   module test
     use test checked
     source lib/facsimile/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include file
@@ -2075,7 +2075,7 @@ project frontier
   module test
     use test checked
     source lib/frontier/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2103,7 +2103,7 @@ project fulminate
   module test
     use test checked
     source lib/fulminate/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include print
@@ -2141,7 +2141,7 @@ project galilei
   module test
     use test checked
     source lib/galilei/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include jvm
@@ -2174,7 +2174,7 @@ project gastronomy
   module test
     use test checked
     source lib/gastronomy/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include multihash
@@ -2205,7 +2205,7 @@ project geodesy
   module test
     use test checked
     source lib/geodesy/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2228,7 +2228,7 @@ project gesticulate
   module test
     use test checked
     source lib/gesticulate/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2266,7 +2266,7 @@ project gigantism
   module test
     use test checked
     source lib/gigantism/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -2284,7 +2284,7 @@ project gnossienne
   module test
     use test checked
     source lib/gnossienne/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2313,7 +2313,7 @@ project gossamer
   module test
     use test checked
     source lib/gossamer/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include lexicon
@@ -2341,7 +2341,7 @@ project graffiti
   module test
     use test checked
     source lib/graffiti/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2364,7 +2364,7 @@ project guillotine
   module test
     use test checked
     source lib/guillotine/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2448,7 +2448,7 @@ project hallucination
   module test
     use test checked
     source lib/hallucination/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include escapade/core
@@ -2497,7 +2497,7 @@ project harlequin
   module test
     use test checked
     source lib/harlequin/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include ansi
@@ -2530,7 +2530,7 @@ project hellenism
     use test checked
     source lib/hellenism/src/test/*.scala
     source lib/hellenism/res/test/** resource
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include jvm
@@ -2562,7 +2562,7 @@ project honeycomb
   module test
     use test
     source lib/honeycomb/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2596,7 +2596,7 @@ project hieroglyph
     use test checked
     source lib/hieroglyph/src/test/*.scala
     source lib/hieroglyph/res/test/** resource
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -2631,7 +2631,7 @@ project hyperbole
   module test
     use test checked
     source lib/hyperbole/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include stacks
@@ -2664,7 +2664,7 @@ project hypotenuse
   module test
     use test checked
     source lib/hypotenuse/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include abacist/core
@@ -2690,7 +2690,7 @@ project imperial
   module test
     use test checked
     source lib/imperial/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2710,7 +2710,7 @@ project inimitable
   module test
     use test checked
     source lib/inimitable/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2728,7 +2728,7 @@ project iridescence
   module test
     use test checked
     source lib/iridescence/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2787,7 +2787,7 @@ project jacinta
     source lib/jacinta/src/test/*.scala
     source lib/jacinta/res/test/** resource
     require fixtures
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include time
@@ -2825,7 +2825,7 @@ project kaleidoscope
   module test
     use test checked
     source lib/kaleidoscope/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -2842,11 +2842,17 @@ project larceny
   use library
   host openjdk.org/jdk 17
 
+  # What the plugin puts in place of a block: read wherever a suite runs, so for every universe
+  module core
+    source lib/larceny/src/core/*.scala
+    include proscenium/core
+    universe jvm sjsir nir
+
   module plugin
     # JVM only: compiler plugin: uses the JVM-only dotty compiler API
     source lib/larceny/src/plugin/*.scala
     source lib/larceny/res/plugin/** resource
-    include proscenium/core
+    include core
     require scala-lang.org/scala3-compiler 3.11
 
   module test
@@ -2876,7 +2882,7 @@ project legerdemain
   module test
     use test checked
     source lib/legerdemain/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2899,7 +2905,7 @@ project mandible
   module test
     use test checked
     source lib/mandible/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -2938,7 +2944,7 @@ project locomotion
   module test
     use test checked
     source lib/locomotion/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include staged
@@ -2966,7 +2972,7 @@ project mercator
   module test
     use test checked
     source lib/mercator/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -2983,7 +2989,7 @@ project metamorphose
   module test
     use test checked
     source lib/metamorphose/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -3005,7 +3011,7 @@ project monotonous
   module test
     use test checked
     source lib/monotonous/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include capricious/core
@@ -3023,7 +3029,7 @@ project mosquito
   module test
     use test checked
     source lib/mosquito/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include quantitative/units
@@ -3064,7 +3070,7 @@ project urticose
   module test
     use test checked
     source lib/urticose/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include ansi
@@ -3092,7 +3098,7 @@ project nomenclature
   module test
     use test checked
     source lib/nomenclature/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include lexicon
@@ -3160,7 +3166,7 @@ project octogenarian
   module test
     use test checked
     source lib/octogenarian/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include cli
@@ -3198,7 +3204,7 @@ project orthodoxy
   module test
     use test checked
     source lib/orthodoxy/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include oidc
@@ -3235,7 +3241,7 @@ project obligatory
   module test
     use test
     source lib/obligatory/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include json
@@ -3254,7 +3260,7 @@ project panopticon
   module test
     use test
     source lib/panopticon/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include honeycomb/core
@@ -3296,7 +3302,7 @@ project parasite
   module test
     use test checked
     source lib/parasite/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include jvm
@@ -3329,7 +3335,7 @@ project perihelion
   module test
     use test
     source lib/perihelion/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -3370,7 +3376,7 @@ project phalanx
   module test
     use test checked
     source lib/phalanx/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include capricious/core
@@ -3406,7 +3412,7 @@ project phoenicia
     use test checked
     source lib/phoenicia/src/test/*.scala
     source lib/phoenicia/res/test/** resource
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include media
@@ -3424,7 +3430,7 @@ project plutocrat
   module test
     use test checked
     source lib/plutocrat/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -3474,7 +3480,7 @@ project pneumatic
   module test
     use test checked
     source lib/pneumatic/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include brotli
@@ -3511,7 +3517,7 @@ project polyvinyl
   module test
     use test
     source lib/polyvinyl/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include fixtures
@@ -3536,7 +3542,7 @@ project prescience
   module test
     use test checked
     source lib/prescience/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include leaves
@@ -3554,7 +3560,7 @@ project praxinoscope
   module test
     use test checked
     source lib/praxinoscope/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -3571,7 +3577,7 @@ project prepositional
   module test
     use test checked
     source lib/prepositional/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -3607,7 +3613,7 @@ project proscenium
   module test
     use test checked
     source lib/proscenium/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -3675,7 +3681,7 @@ project probably
   module test
     use test checked
     source lib/probably/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include events
     include diagnosis
     include instrument
@@ -3698,7 +3704,7 @@ project profanity
   module test
     use test checked
     source lib/profanity/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include exoskeleton/rig
@@ -3728,7 +3734,7 @@ project punctuation
   module test
     use test checked
     source lib/punctuation/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include ansi
@@ -3765,7 +3771,7 @@ project quantitative
   module test
     use test checked
     source lib/quantitative/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include units
@@ -3793,7 +3799,7 @@ project revolution
   module test
     use test checked
     source lib/revolution/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -3820,7 +3826,7 @@ project murmuration
   module test
     use test checked
     source lib/murmuration/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include staged
@@ -3847,7 +3853,7 @@ project rudiments
   module test
     use test checked
     source lib/rudiments/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include abacist/core
@@ -3870,7 +3876,7 @@ project archimedes
   module test
     use test checked
     source lib/archimedes/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -3892,7 +3898,7 @@ project savagery
   module test
     use test checked
     source lib/savagery/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -3920,7 +3926,7 @@ project scintillate
   module test
     use test checked
     source lib/scintillate/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include servlet
@@ -3968,7 +3974,7 @@ project sedentary
   module test
     use test checked
     source lib/sedentary/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -3988,7 +3994,7 @@ project serpentine
   module test
     use test
     source lib/serpentine/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include galilei/core
@@ -4014,7 +4020,7 @@ project sibylline
   module test
     use test checked
     source lib/sibylline/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -4046,7 +4052,7 @@ project sigillate
   module test
     use test checked
     source lib/sigillate/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include http
@@ -4071,7 +4077,7 @@ project spectacular
   module test
     use test checked
     source lib/spectacular/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -4089,7 +4095,7 @@ project stenography
   module test
     use test checked
     source lib/stenography/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -4168,7 +4174,7 @@ project stratiform
     use test
     source lib/stratiform/src/test/*.scala
     source lib/stratiform/res/test/** resource
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include binary-staged
@@ -4183,7 +4189,7 @@ project stratiform
   module checked
     use test checked
     source lib/stratiform/src/checked/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -4223,7 +4229,7 @@ project superlunary
   module test
     use test
     source lib/superlunary/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include jvm
@@ -4243,7 +4249,7 @@ project surveillance
   module test
     use test checked
     source lib/surveillance/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -4268,7 +4274,7 @@ project susurration
   module test
     use test checked
     source lib/susurration/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -4291,7 +4297,7 @@ project symbolism
   module test
     use test checked
     source lib/symbolism/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -4311,7 +4317,7 @@ project syndesis
   module test
     use test checked
     source lib/syndesis/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -4341,7 +4347,7 @@ project synesthesia
   module test
     use test checked
     source lib/synesthesia/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -4371,7 +4377,7 @@ project tarantula
   module test
     use test checked
     source lib/tarantula/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include image
@@ -4397,7 +4403,7 @@ project tasseomancy
   module test
     use test checked
     source lib/tasseomancy/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -4461,7 +4467,7 @@ project telekinesis
   module test
     use test checked
     source lib/telekinesis/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include jvm
@@ -4507,7 +4513,7 @@ project turbulence
   module test
     use test checked
     source lib/turbulence/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include async
@@ -4545,7 +4551,7 @@ project typonym
   module test
     use test checked
     source lib/typonym/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -4572,7 +4578,7 @@ project ultimatum
   module test
     use test checked
     source lib/ultimatum/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include tables
@@ -4591,7 +4597,7 @@ project ulysses
   module test
     use test checked
     source lib/ulysses/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -4620,7 +4626,7 @@ project umbrageous
   module test
     use test checked
     source lib/umbrageous/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include plugin
@@ -4643,7 +4649,7 @@ project vacuous
   module test
     use test checked
     source lib/vacuous/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -4660,7 +4666,7 @@ project vexillology
   module test
     use test checked
     source lib/vexillology/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -4678,7 +4684,7 @@ project vicarious
   module test
     use test checked
     source lib/vicarious/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -4695,7 +4701,7 @@ project virility
   module test
     use test checked
     source lib/virility/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -4731,7 +4737,7 @@ project vivisection
   module test
     use test checked
     source lib/vivisection/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include dap
@@ -4752,7 +4758,7 @@ project wisteria
   module test
     use test
     source lib/wisteria/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
 
@@ -4835,7 +4841,7 @@ project xenophile
   module test
     use test checked
     source lib/xenophile/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include typescript
@@ -4886,7 +4892,7 @@ project querencia
   module test
     use test checked
     source lib/querencia/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include pwa
@@ -4944,7 +4950,7 @@ project xylophone
     use test
     source lib/xylophone/src/test/*.scala
     source lib/xylophone/res/test/** resource
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include staged
@@ -4975,7 +4981,7 @@ project yossarian
     use test checked
     source lib/yossarian/src/test/*.scala
     source lib/yossarian/res/test/** resource
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include core
@@ -5004,7 +5010,7 @@ project ypsiloid
     require fixtures
     use test
     source lib/ypsiloid/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include http
@@ -5045,7 +5051,7 @@ project zephyrine
   module test
     use test checked
     source lib/zephyrine/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include layout
@@ -5079,7 +5085,7 @@ project zeppelin
   module test
     use test checked
     source lib/zeppelin/src/test/*.scala
-    include larceny/plugin
+    include larceny/core
     include probably/events
     include probably/diagnosis
     include media
@@ -5218,6 +5224,7 @@ project soundness
   module test
     description  Testing: suites, assertions, generators and browser automation
     include capricious/core
+    include larceny/core
     include yossarian/core
     include probably/events
     universe jvm
@@ -5443,7 +5450,7 @@ project soundness
       include staged
       include android
       include beneficence/plugin
-      include larceny/plugin
+      include larceny/core
       include umbrageous/plugin
       host openjdk.org/jdk 24
     universe sjsir nir
