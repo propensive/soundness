@@ -231,7 +231,7 @@ object Archive:
     def current: entry = head
 
   // Exactly `count` bytes off the cursor, or the caller's abort.
-  private[bitumen] def takeExactly(cursor: Cursor[Data, {}]^, count: Int)
+  private[bitumen] def takeExactly[cap^](cursor: Cursor[Data, cap]^, count: Int)
     ( truncated: (Int, Int) => Nothing )
   :   Data =
 
@@ -242,7 +242,7 @@ object Archive:
   // memoization guarantees the region is read exactly once, in order. `truncated` is the
   // caller's abort, so no error type or tactic crosses this boundary: its capture rides in
   // the closure's set.
-  private[bitumen] def bodyPull(cursor: Cursor[Data, {}]^, size: Long, padded: Long)
+  private[bitumen] def bodyPull[cap^](cursor: Cursor[Data, cap]^, size: Long, padded: Long)
     ( truncated: (Int, Int) => Nothing )
   :   () ->{cursor, truncated} Optional[Data] =
 

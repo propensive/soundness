@@ -3012,16 +3012,20 @@ object Json extends Json1, Dynamic:
         tuning:   Json.Tuning )
   :   value =
 
-    val parser = Parser.borrow()
-    parser.tracking = tracking == PositionTracking.On
-    parser.resetIterator(input)
-    parser.holes = false
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    parser.directBegin()
-    val result = parsable.parse(Json.Reader(parser, tactic))
-    parser.directEnd()
-    result
+    val parser = Parser.pool.take()
+
+    try
+      parser.tracking = tracking == PositionTracking.On
+      parser.resetIterator(input)
+      parser.holes = false
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      parser.directBegin()
+      val result = parsable.parse(Json.Reader(parser, tactic))
+      parser.directEnd()
+      result
+    finally
+      Parser.pool.give(parser)
 
   // As above, but parsing a single in-memory block: no stream, no filler,
   // no credit — the cursor reads the block in place.
@@ -3034,16 +3038,16 @@ object Json extends Json1, Dynamic:
         tuning:   Json.Tuning )
   :   value =
 
-    val parser = Parser.borrow()
-    parser.tracking = tracking == PositionTracking.On
-    parser.resetData(input)
-    parser.holes = false
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    parser.directBegin()
-    val result = parsable.parse(Json.Reader(parser, tactic))
-    parser.directEnd()
-    result
+    Parser.pool.lend: parser =>
+      parser.tracking = tracking == PositionTracking.On
+      parser.resetData(input)
+      parser.holes = false
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      parser.directBegin()
+      val result = parsable.parse(Json.Reader(parser, tactic))
+      parser.directEnd()
+      result
 
   // As above, but pulling from a demand-aware stream.
   private[jacinta] def parseDirect[value]
@@ -3055,16 +3059,20 @@ object Json extends Json1, Dynamic:
         tuning:   Json.Tuning )
   :   value =
 
-    val parser = Parser.borrow()
-    parser.tracking = tracking == PositionTracking.On
-    parser.resetStream(input)
-    parser.holes = false
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    parser.directBegin()
-    val result = parsable.parse(Json.Reader(parser, tactic))
-    parser.directEnd()
-    result
+    val parser = Parser.pool.take()
+
+    try
+      parser.tracking = tracking == PositionTracking.On
+      parser.resetStream(input)
+      parser.holes = false
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      parser.directBegin()
+      val result = parsable.parse(Json.Reader(parser, tactic))
+      parser.directEnd()
+      result
+    finally
+      Parser.pool.give(parser)
 
   // Canonical external accessor for the underlying AST. The `root`
   // method on `class Json` is package-private so that breaking through

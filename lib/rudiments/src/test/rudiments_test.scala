@@ -1288,6 +1288,95 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         String(builder).tt
       . assert(_ == t"olleh")
 
+    suite(m"Reserve tests"):
+      class Quill extends scala.caps.ExclusiveCapability:
+        private val strokes: java.util.concurrent.atomic.AtomicInteger =
+          java.util.concurrent.atomic.AtomicInteger(0)
+
+        def stroke(): Int = strokes.incrementAndGet()
+
+      object quills extends Reserve[Quill^{}]:
+        protected def make(): Quill^ = new Quill
+
+      test(m"An instance is kept between loans"):
+        quills.lend(_.stroke())
+        quills.lend(_.stroke())
+        quills.lend(_.stroke())
+      . assert(_ == 3)
+
+      test(m"A loan made during a loan is of another instance"):
+        quills.lend: outer =>
+          quills.lend: inner =>
+            Universal.eq(outer, inner)
+      . assert(!_)
+
+      test(m"An instance is given back when its loan ends in an exception"):
+        val before = quills.lend(_.stroke())
+        try quills.lend { quill => throw new RuntimeException("blot") } catch case _: Exception => ()
+        quills.lend(_.stroke()) - before
+      . assert(_ == 1)
+
+      test(m"An instance taken is not lent until it is given back"):
+        val taken = quills.take()
+        val other = quills.lend(Universal.eq(_, taken))
+        quills.give(taken)
+        other
+      . assert(!_)
+
+      test(m"Each thread has an instance of its own"):
+        val here: Int = quills.lend(java.lang.System.identityHashCode(_))
+        val there: java.util.concurrent.atomic.AtomicInteger =
+          java.util.concurrent.atomic.AtomicInteger(here)
+
+        val runnable: Runnable = () => there.set(quills.lend(java.lang.System.identityHashCode(_)))
+        val thread = new Thread(runnable)
+        thread.start()
+        thread.join()
+        here == there.get()
+      . assert(!_)
+
+      test(m"A lent instance cannot be the loan's result"):
+        demilitarize:
+          val kept: Quill^ = quills.lend { quill => quill }
+        . map(_.message.tt)
+      . assert(_.exists(_.contains(t"outlives its scope")))
+
+      // What an instance took up for one use is let go as it is given back, however the use
+      // ended, so that the reserve keeps nothing a use lent it.
+      class Inkwell extends scala.caps.ExclusiveCapability:
+        private val ink: java.util.concurrent.atomic.AtomicReference[String | Null] =
+          java.util.concurrent.atomic.AtomicReference(null)
+
+        def fill(colour: String): Unit = ink.set(colour)
+        def drain(): Unit = ink.set(null)
+        def filled: Boolean = ink.get() != null
+
+      object inkwells extends Reserve[Inkwell^{}]:
+        protected def make(): Inkwell^ = new Inkwell
+        override protected def settle(inkwell: Inkwell^): Unit = inkwell.drain()
+
+      test(m"An instance is settled as its loan ends"):
+        inkwells.lend(_.fill("sepia"))
+        inkwells.lend(_.filled)
+      . assert(!_)
+
+      test(m"An instance is settled when its loan ends in an exception"):
+        try
+          inkwells.lend: inkwell =>
+            inkwell.fill("indigo")
+            throw new RuntimeException("blot")
+        catch case _: Exception => ()
+
+        inkwells.lend(_.filled)
+      . assert(!_)
+
+      test(m"An instance given back by hand is settled too"):
+        val taken = inkwells.take()
+        taken.fill("vermilion")
+        inkwells.give(taken)
+        inkwells.lend(_.filled)
+      . assert(!_)
+
     suite(m"Scribe tests"):
       test(m"`Array.scribe` fills through branded indices"):
         Array.scribe[Int](4) { scribe => extent => extent.each { i => scribe(i) = i.n0*2 } }

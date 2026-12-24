@@ -145,111 +145,130 @@ private[jacinta] object Parser:
 
     Array.freeze(arr)
 
-  // The pool is a checker-opaque boundary (like Conduit's queue): ThreadLocal cannot
-  // carry capture-typed arguments. Per-thread single ownership is the pool's construction
-  // guarantee — exactly one Parser per thread, never shared — and `borrow()` reasserts the
-  // exclusive type at the rim.
-  private val pool: ThreadLocal[AnyRef] =
-    new ThreadLocal[AnyRef]:
-      override def initialValue(): AnyRef = Universal.cast[AnyRef](new Parser)
+  // One parser for each thread, lent to one parse at a time: a parse which begins while
+  // another is in progress on the same thread (a `Json.Parsable` which itself reads JSON; an
+  // input whose production does) is lent a parser of its own, and not the one in use.
+  private[jacinta] object pool extends Reserve[Parser^{}]:
+    protected def make(): Parser^ = new Parser
 
-  private[jacinta] def borrow(): Parser^ = Universal.cast[Parser^](pool.get.nn)
+    // A parser holds its cursor for one parse: it is given back holding none.
+    override protected def settle(parser: Parser^): Unit = parser.relinquish()
 
   def parse(source: Data, mode: Json.NumberMode, tuning: Json.Tuning): Raw raises Parse.Error =
-    val parser = borrow()
-    parser.tracking = false
-    parser.resetData(source)
-    parser.holes = false
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    parser.parse()
+    pool.lend: parser =>
+      parser.tracking = false
+      parser.resetData(source)
+      parser.holes = false
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      parser.parse()
 
   def parse(source: Data, holes: Boolean, mode: Json.NumberMode, tuning: Json.Tuning)
   :   Raw raises Parse.Error =
 
-    val parser = borrow()
-    parser.tracking = false
-    parser.resetData(source)
-    parser.holes = holes
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    parser.parse()
+    pool.lend: parser =>
+      parser.tracking = false
+      parser.resetData(source)
+      parser.holes = holes
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      parser.parse()
 
   def parse(consume input: Iterator[Data]^, mode: Json.NumberMode, tuning: Json.Tuning)
     ( using Tactic[Parse.Error] )
   :   Raw =
 
-    val parser = borrow()
-    parser.tracking = false
-    parser.resetIterator(input)
-    parser.holes = false
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    parser.parse()
+    val parser = pool.take()
+
+    try
+      parser.tracking = false
+      parser.resetIterator(input)
+      parser.holes = false
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      parser.parse()
+    finally
+      pool.give(parser)
 
   def parse
     ( consume input: Iterator[Data]^, holes: Boolean, mode: Json.NumberMode, tuning: Json.Tuning )
     ( using Tactic[Parse.Error] )
   :   Raw =
 
-    val parser = borrow()
-    parser.tracking = false
-    parser.resetIterator(input)
-    parser.holes = holes
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    parser.parse()
+    val parser = pool.take()
+
+    try
+      parser.tracking = false
+      parser.resetIterator(input)
+      parser.holes = holes
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      parser.parse()
+    finally
+      pool.give(parser)
 
   def parseTracked(source: Data, mode: Json.NumberMode, tuning: Json.Tuning)
   :   (Json.Ast, Json.PositionIndex) raises Parse.Error =
 
-    val parser = borrow()
-    parser.tracking = true
-    parser.resetData(source)
-    parser.holes = false
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    val raw = parser.parse()
-    (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
+    pool.lend: parser =>
+      parser.tracking = true
+      parser.resetData(source)
+      parser.holes = false
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      val raw = parser.parse()
+      (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
 
   def parseTracked(consume input: Iterator[Data]^, mode: Json.NumberMode, tuning: Json.Tuning)
   ( using Tactic[Parse.Error] )
   :   (Json.Ast, Json.PositionIndex) =
 
-    val parser = borrow()
-    parser.tracking = true
-    parser.resetIterator(input)
-    parser.holes = false
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    val raw = parser.parse()
-    (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
+    val parser = pool.take()
+
+    try
+      parser.tracking = true
+      parser.resetIterator(input)
+      parser.holes = false
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      val raw = parser.parse()
+      (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
+    finally
+      pool.give(parser)
 
   def parse(consume input: (Stream[Data] over Credit)^, mode: Json.NumberMode, tuning: Json.Tuning)
     ( using Tactic[Parse.Error] )
   :   Raw =
 
-    val parser = borrow()
-    parser.tracking = false
-    parser.resetStream(input)
-    parser.holes = false
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    parser.parse()
+    val parser = pool.take()
+
+    try
+      parser.tracking = false
+      parser.resetStream(input)
+      parser.holes = false
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      parser.parse()
+    finally
+      pool.give(parser)
 
   def parseTracked
     ( consume input: (Stream[Data] over Credit)^, mode: Json.NumberMode, tuning: Json.Tuning )
     ( using Tactic[Parse.Error] )
   :   (Json.Ast, Json.PositionIndex) =
 
-    val parser = borrow()
-    parser.tracking = true
-    parser.resetStream(input)
-    parser.holes = false
-    parser.numberMode = mode
-    parser.simd = tuning == Json.Tuning.Simd
-    val raw = parser.parse()
-    (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
+    val parser = pool.take()
+
+    try
+      parser.tracking = true
+      parser.resetStream(input)
+      parser.holes = false
+      parser.numberMode = mode
+      parser.simd = tuning == Json.Tuning.Simd
+      val raw = parser.parse()
+      (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
+    finally
+      pool.give(parser)
 
 // The parser is a stateful capability: one exclusive owner per instance (guaranteed by
 // the per-thread pool), with every state-mutating method classified `update`. This unit
@@ -330,12 +349,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   update def resetData(input: Data): Unit =
     if tracking then
       import zephyrine.lineation.linefeedByte
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor[Data](input))
     else
       import Lineation.untrackedData
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor[Data](input))
 
     syncFrom()
     stringCursor = 0
@@ -348,12 +365,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   update def resetIterator(consume input: Iterator[Data]^): Unit =
     if tracking then
       import zephyrine.lineation.linefeedByte
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor(input))
     else
       import Lineation.untrackedData
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor(input))
 
     syncFrom()
     stringCursor = 0
@@ -366,12 +381,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   update def resetStream(consume input: (Stream[Data] over Credit)^): Unit =
     if tracking then
       import zephyrine.lineation.linefeedByte
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor(input))
     else
       import Lineation.untrackedData
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor(input))
 
     syncFrom()
     stringCursor = 0

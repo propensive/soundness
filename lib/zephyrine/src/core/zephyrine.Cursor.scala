@@ -174,16 +174,46 @@ object Cursor:
   //
   // The cursor is held as a neutral `AnyRef` with an exclusive-view accessor, so the
   // parser's own methods are not hidden by an exclusive-typed field (the `Tel.Reader.parser0`
-  // pattern), and so a pooled parser can re-point it at each reset. The view's capture set is
-  // empty whatever the cursor's loader captured: the neutral carrier has already erased it
-  // from the checker's view, so the parser is the audited point of confinement. (A capture
-  // parameter in its place — `Snapshot[Data, Byte, ?]` — crashes the separation checker.)
+  // pattern), and so a pooled parser can re-point it at each parse. The view's capture set is
+  // empty whatever the cursor captures, and the parser's type does not change while it holds
+  // one. (A capture parameter in its place — `Snapshot[Data, Byte, ?]` — crashes the separation
+  // checker.) What makes that sound is the bracket: a cursor is taken up by `adopt` at the
+  // start of a parse and let go by `relinquish` at its end, within one call of the parser's
+  // entry point, to which the cursor (or what it was made from) is an argument. So everything
+  // the cursor reads is live for as long as the parser holds it, and a pooled parser holds
+  // nothing between parses. `adopt` is the one place the capture set is dropped: a parser
+  // makes its cursor with the factory, which says what it captures, and hands it over here.
   inline trait Snapshot[medium, operand] extends caps.Stateful:
     // [registry-lifetime] cast-erased AnyRef cursor handle in parser
     @caps.unsafe.untrackedCaptures
     protected var cursor0: AnyRef = Universal.cast[AnyRef](null)
 
     protected inline def cursor: Cursor[medium, {}]^ = Universal.cast[Cursor[medium, {}]^](cursor0)
+
+    // Takes up a cursor, whatever it captures, as the one this parser reads. The snapshot is
+    // not taken here: the parser calls `syncFrom()` when its own state is ready for it.
+    // Paired with `relinquish`, by a pool's `settle` or a `finally` of the caller's. (A parser which is made
+    // for one parse and takes its cursor as a class parameter needs neither: its own type
+    // captures the cursor, and it stores the reference itself.)
+    //
+    // The cursor is not consumed: a caller which was lent one lends it on, and has it back
+    // when the parse is over. Nothing else may read it in between, which the bracket and a
+    // parse's running on one thread give, and which this signature does not say.
+    update def adopt(cursor: Cursor[medium, ?]^): Unit =
+      // [field-purity] the cursor a parser reads for one parse, held untyped as `cursor0` is
+      cursor0 = Universal.cast[AnyRef](cursor)
+
+    // Lets the cursor go, and the buffer it lent with it: the parser reads nothing until it
+    // adopts another.
+    update def relinquish(): Unit =
+      // [registry-lifetime] the handle cleared, to what it is before a cursor is adopted
+      cursor0 = Universal.cast[AnyRef](null)
+      // [cursor-snapshot] the snapshot cleared with it
+      cells = Universal.cast[scala.Array[operand]](null)
+      pos = 0
+      bufEnd = 0
+      base = 0L
+      lineationPos = 0
 
     // [cursor-snapshot] parser's snapshot of cursor buffer
     @caps.unsafe.untrackedCaptures
@@ -433,18 +463,18 @@ object Cursor:
   // input. A copied region is read and skipped within the fill, before the stream can
   // refill again — the borrow discipline `Stream.lend` documents, applied at the one place
   // a cursor touches it.
-  def apply[data](consume stream: (Stream[data] over Credit)^)
+  def apply[data, cap^](consume stream: (Stream[data] over Credit)^{cap})
     ( using addressable0: data is Addressable,
             lineation0:   Lineation by addressable0.Operand,
             buffering:    Buffering )
   // `Stream over Credit` is not (yet) a declared capability, so the closure over it is
   // untracked and the cursor's capture set is empty; if the reactive kernel's types become
   // capabilities, this factory should be re-typed like the iterator one above.
-  :   Cursor[data, {}]^ =
+  :   Cursor[data, cap]^ =
 
     // The ascribed binding is load-bearing — see the iterator factory below.
-    val cursor: Cursor[data, {}]^ =
-      new Cursor[data, {}]
+    val cursor: Cursor[data, cap]^ =
+      new Cursor[data, cap]
         ( () => Unset,
           Unset,
           DefaultCapacity,
@@ -517,14 +547,14 @@ object Cursor:
   // Adapts a lazy `Chain` of chunks to the loader API: the native sibling of the
   // Iterator factory below. Each load forces at most one cell; the mutable cursor
   // over the chain is confined to the sealed loader.
-  def apply[data](consume chain: Chain[data]^)
+  def apply[data, cap^](consume chain: Chain[data]^{cap})
     ( using addressable0: data is Addressable,
             lineation0:   Lineation by addressable0.Operand )
-  :   Cursor[data, {}]^ =
+  :   Cursor[data, cap]^ =
 
     var remaining: Chain[data]^{chain} = chain
 
-    val load: () => Optional[data] = () => remaining match
+    val load: () ->{cap, remaining} Optional[data] = () => remaining match
       case chunk #:: tail =>
         remaining = tail
         chunk
@@ -532,8 +562,8 @@ object Cursor:
       case _ =>
         Unset
 
-    val cursor: Cursor[data, {}]^ =
-      new Cursor[data, {}]
+    val cursor: Cursor[data, cap]^ =
+      new Cursor[data, cap]
         // [closure-capture] loader closure over mutable chain cursor sealed
         ( caps.unsafe.unsafeAssumePure(load),
           Unset,
@@ -552,10 +582,10 @@ object Cursor:
   // `^{}` at CC-only call sites — every update call through the cursor is rejected as
   // read-only. Re-track the iterator once that interaction is understood (needs a minimal
   // repro; the toy version works).
-  def apply[data](iterator: Iterator[data]^)
+  def apply[data, cap^](iterator: Iterator[data]^{cap})
     ( using addressable0: data is Addressable,
             lineation0:   Lineation by addressable0.Operand )
-  :   Cursor[data, {}]^ =
+  :   Cursor[data, cap]^ =
 
     // The `cursor` binding's ascription is load-bearing: without it, the transparent
     // expansion's type pins the tracked-val refinement to expansion-local `$proxy`
@@ -564,8 +594,8 @@ object Cursor:
     // The ascription costs the refinement (`Operand`/`Target` go abstract on cursors
     // from this factory); per-medium extensions (`peek`, `expect`, `buffer`) are
     // unaffected, and direct `clone`/`datum` users cast at the call site.
-    val cursor: Cursor[data, {}]^ =
-      new Cursor[data, {}]
+    val cursor: Cursor[data, cap]^ =
+      new Cursor[data, cap]
         // [closure-capture] iterator-capturing loader collapses cursor to read-only
         ( caps.unsafe.unsafeAssumePure { () => iterator.seek(_ => true)(Unset)(identity(_)) },
           Unset,

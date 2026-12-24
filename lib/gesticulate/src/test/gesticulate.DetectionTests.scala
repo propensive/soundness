@@ -74,7 +74,7 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
 
     recur(0)
 
-  def rest(consume cursor: Cursor[Data, {}]^): Text =
+  def rest[cap^](consume cursor: Cursor[Data, cap]^): Text =
     summon[Data is Aggregable by Data].accept(streamOf(cursor)).utf8
 
   def run(): Unit =

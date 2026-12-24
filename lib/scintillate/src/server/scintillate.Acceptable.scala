@@ -47,30 +47,40 @@ import vacuous.*
 import errorDiagnostics.stackTracesDiagnostics
 
 object Acceptable:
-  // Honestly tracked: the instance retains its resolution-scoped tactic.
+  // The parts are read as a handler asks for them, after `accept` has returned, and a
+  // malformed part raises through `tactic` then: so the result is typed by `tactic`, and by
+  // nothing whose scope ends here. Only the header is read under the handlers below, which
+  // do end here; a body cut short is reported through a tactic made from `tactic` itself.
   given multipart: (tactic: Tactic[Multipart.Error])
-  =>  ( (Multipart is Acceptable)^{tactic, caps.any} ) = request =>
-    mitigate:
-      case _: MediaType.Error  => Multipart.Error(Multipart.Error.Reason.MediaType)
-      case _: Truncation.Error => Multipart.Error(Multipart.Error.Reason.Truncated)
+  =>  ( (Multipart[{tactic}] is Acceptable)^{tactic} ) = request =>
+    val boundary: Text =
+      mitigate:
+        case _: MediaType.Error  => Multipart.Error(Multipart.Error.Reason.MediaType)
+        case _: Truncation.Error => Multipart.Error(Multipart.Error.Reason.Truncated)
 
-    . protect:
-        val contentType = request.headers.contentType.head.or:
-          abort(Multipart.Error(Multipart.Error.Reason.MediaType))
-
-        if contentType.base == media"multipart/form-data" then
-          val boundary = contentType.at(t"boundary").or:
+      . protect:
+          val contentType = request.headers.contentType.head.or:
             abort(Multipart.Error(Multipart.Error.Reason.MediaType))
 
-          // The parts are lent from the request body as it arrives: a handler reads each
-          // part's body before moving on to the next (see `gesticulate.Part`).
-          // A handler's `Http.Request` is a pure view of the request (as `Http.Response` is,
-          // where `Response.Protoresponse` seals a served response's body): the seal only
-          // discharges the capture-polymorphic declared type of its `body` field.
-          // [field-fresh-param] body field's capture-polymorphic declared type
-          Multipart.parse(caps.unsafe.unsafeAssumePure(request.body), boundary)
-        else
-          abort(Multipart.Error(Multipart.Error.Reason.MediaType))
+          if contentType.base == media"multipart/form-data" then
+            contentType.at(t"boundary").or:
+              abort(Multipart.Error(Multipart.Error.Reason.MediaType))
+          else
+            abort(Multipart.Error(Multipart.Error.Reason.MediaType))
+
+    given truncation: (Tactic[Truncation.Error]^{tactic}) =
+      tactic.contramap[Truncation.Error]: error =>
+        given Diagnostics = error.diagnostics
+        Multipart.Error(Multipart.Error.Reason.Truncated)
+
+    // The parts are lent from the request body as it arrives: a handler reads each
+    // part's body before moving on to the next (see `gesticulate.Part`).
+    // A handler's `Http.Request` is a pure view of the request (as `Http.Response` is,
+    // where `Response.Protoresponse` seals a served response's body): the seal only
+    // discharges the capture-polymorphic declared type of its `body` field.
+    // [field-fresh-param] body field's capture-polymorphic declared type
+    val body: zephyrine.Stream.Source[Data] = caps.unsafe.unsafeAssumePure(request.body)
+    Multipart.parse(body, boundary)
 
 trait Acceptable extends Typeclass:
   def accept(request: Http.Request): Self

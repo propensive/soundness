@@ -57,9 +57,9 @@ class UrlSessional[url <: HttpUrl]
           connectError: Tactic[Connect.Error] )
 extends Sessional uses parasite.threads:
   type Self = url
-  type Result = Http.Session^{caps.any}
+  type Result = Http.Session
 
-  def session[result](target: url)(lambda: (session: Result) ?=> result): result =
+  def session[result](target: url)(lambda: (session: Result^) ?=> result): result =
     import Connect.Error.Reason.*
 
     val scheme: Text = target.scheme.name

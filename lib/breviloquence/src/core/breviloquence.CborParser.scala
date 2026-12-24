@@ -161,22 +161,19 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
   private[breviloquence] update def resetData(input: Data): Unit =
     import Lineation.untrackedData
-    val fresh = Cursor[Data](input)
-    cursor0 = Universal.cast[AnyRef](fresh)
+    adopt(Cursor[Data](input))
     syncFrom()
 
   private[breviloquence] update def resetChain(input: Chain[Data]): Unit =
     import Lineation.untrackedData
-    val fresh = Cursor[Data](input)
-    cursor0 = Universal.cast[AnyRef](fresh)
+    adopt(Cursor(input))
     syncFrom()
 
   private[breviloquence] update def resetStream(consume input: (Stream[Data] over Credit)^)
   :   Unit =
 
     import Lineation.untrackedData
-    val fresh = Cursor[Data](input)
-    cursor0 = Universal.cast[AnyRef](fresh)
+    adopt(Cursor(input))
     syncFrom()
 
   // CBOR positions are byte offsets: there is no lineation to reconcile before a refill.

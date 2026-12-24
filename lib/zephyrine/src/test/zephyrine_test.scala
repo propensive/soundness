@@ -514,7 +514,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       given Distribution = Gamma.approximate(10.0, 10.0)
       val blocks: scala.List[Data] =
         Chain(bytes).shred(arbitrary[Double]().toInt).filter(!_.nil).to[List].stdlib
-      def byteCursor = Cursor[Data](Iterator.from(blocks.iterator))
+      def byteCursor = Cursor(Iterator.from(blocks.iterator))
 
       test(m"Cursor[Data] starts at first byte"):
         val cursor = byteCursor
@@ -573,14 +573,14 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
       test(m"Cursor[Data] remainder from start equals full stream"):
         val blocks = Chain(Data(1, 2, 3), Data(4, 5), Data(6, 7))
-        val cursor = Cursor[Data](blocks)
+        val cursor = Cursor(blocks)
         cursor.remainder.strict.flat.to[List]
 
       . assert(_.map(_.toInt) == List(1, 2, 3, 4, 5, 6, 7))
 
       test(m"Cursor[Data] remainder mid-block emits cross-block tail"):
         val blocks = Chain(Data(1, 2, 3, 4, 5), Data(6, 7, 8))
-        val cursor = Cursor[Data](blocks)
+        val cursor = Cursor(blocks)
         for i <- 0 until 3 do cursor.next()
         cursor.remainder.strict.flat.to[List]
 
@@ -588,7 +588,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
       test(m"Cursor[Data] remainder inside hold still emits unconsumed tail"):
         val blocks = Chain(Data(1, 2, 3, 4, 5), Data(6, 7, 8))
-        val cursor = Cursor[Data](blocks)
+        val cursor = Cursor(blocks)
         for i <- 0 until 3 do cursor.next()
         cursor.hold(cursor.remainder.strict.flat.to[List])
 
@@ -606,7 +606,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           if chunk == 0 then scala.List(Array.from(bytes.iterator))
           else bytes.grouped(chunk).map(block => Array.from(block.iterator)).to(scala.List)
 
-        val cursor = Cursor[Data](Iterator.from(blocks.iterator))
+        val cursor = Cursor(Iterator.from(blocks.iterator))
         val space = Universal.cast[cursor.addressable.Operand](32.toByte)
         var positions: scala.List[Ordinal] = scala.Nil
 
@@ -650,7 +650,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
       test(m"scan keeps a held region across refills"):
         val bytes = input(3000)(_ == 2500)
-        val cursor = Cursor[Data](Iterator.from(bytes.grouped(100).map(block => Array.from(block.iterator))))
+        val cursor = Cursor(Iterator.from(bytes.grouped(100).map(block => Array.from(block.iterator))))
         cursor.hold:
           val start = cursor.mark
           cursor.scan(Universal.cast[cursor.addressable.Operand](32.toByte))
@@ -697,17 +697,17 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == false)
 
       test(m"Cursor[Data].peek returns Datum equal to next byte"):
-        val cursor = Cursor[Data](Iterator(Data('a'.toByte, 'b'.toByte)))
+        val cursor = Cursor(Iterator(Data('a'.toByte, 'b'.toByte)))
         cursor.peek == 'a'.toByte
       . assert(identity)
 
       test(m"Cursor[Text].peek returns Datum equal to next char"):
-        val cursor = Cursor[Text](Iterator(t"xy"))
+        val cursor = Cursor(Iterator(t"xy"))
         cursor.peek == 'x'
       . assert(identity)
 
       test(m"Cursor[Data].peek at end of stream is Datum.End"):
-        val cursor = Cursor[Data](Iterator(Data('a'.toByte)))
+        val cursor = Cursor(Iterator(Data('a'.toByte)))
         cursor.next()
         cursor.peek == Datum.End
       . assert(identity)
@@ -717,23 +717,23 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       case class Mismatch()(using Diagnostics) extends Error(m"mismatch")
 
       test(m"Cursor[Data].expect matching advances past the target"):
-        val cursor = Cursor[Data](Iterator(Data('a'.toByte, 'b'.toByte)))
+        val cursor = Cursor(Iterator(Data('a'.toByte, 'b'.toByte)))
         cursor.expect('a')(Mismatch())
         cursor.peek == 'b'
       . assert(identity)
 
       test(m"Cursor[Data].expect mismatching throws"):
-        val cursor = Cursor[Data](Iterator(Data('a'.toByte)))
+        val cursor = Cursor(Iterator(Data('a'.toByte)))
         try { cursor.expect('z')(Mismatch()); false } catch case _: Mismatch => true
       . assert(identity)
 
       test(m"Cursor[Data].expect at EOF throws"):
-        val cursor = Cursor[Data](Iterator(Data()))
+        val cursor = Cursor(Iterator(Data()))
         try { cursor.expect('a')(Mismatch()); false } catch case _: Mismatch => true
       . assert(identity)
 
       test(m"Cursor[Text].expect matching advances past the target"):
-        val cursor = Cursor[Text](Iterator(t"ab"))
+        val cursor = Cursor(Iterator(t"ab"))
         cursor.expect('a')(Mismatch())
         cursor.peek == 'b'
       . assert(identity)
@@ -758,7 +758,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
     suite(m"lookahead tests"):
       test(m"lookahead returns result without advancing on success"):
-        val cursor = Cursor[Text](Iterator(t"abcd"))
+        val cursor = Cursor(Iterator(t"abcd"))
         val ok = cursor.lookahead:
           cursor.next() && cursor.peek == 'b'
 
@@ -766,7 +766,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == ((true, true)))
 
       test(m"lookahead returns result without advancing on failure"):
-        val cursor = Cursor[Text](Iterator(t"abcd"))
+        val cursor = Cursor(Iterator(t"abcd"))
         val ok = cursor.lookahead:
           cursor.next() && cursor.peek == 'z'
 
@@ -774,7 +774,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == ((false, true)))
 
       test(m"lookahead inside an outer hold preserves the outer marks"):
-        val cursor = Cursor[Text](Iterator(t"abcd"))
+        val cursor = Cursor(Iterator(t"abcd"))
         cursor.hold:
           val outer = cursor.mark
           cursor.next()
@@ -1359,7 +1359,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == 3456L)
 
       test(m"cursor over a stream sees all elements across chunk boundaries"):
-        val cursor = Cursor[Text](Stream(Iterator(t"ab", t"cd")))
+        val cursor = Cursor(Stream[Text](Iterator(t"ab", t"cd")))
         var out: String = ""
 
         while !cursor.finished do

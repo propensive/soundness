@@ -87,7 +87,7 @@ private[punctuation] final class BlockParser:
   // deferred raw text) is retained. The direct `String` path above remains
   // for materialized text, where the intrinsified scan wins; per-line
   // behaviour is identical (`\n`-only splitting, `\r` retained).
-  def parse(cursor: Cursor[Text, {}]^): Markdown of Layout =
+  def parse[cap^](cursor: Cursor[Text, cap]^): Markdown of Layout =
     var lineNum = 0
 
     while !cursor.finished do

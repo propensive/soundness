@@ -161,9 +161,9 @@ object WebDriver:
               diagnostics: Diagnostics )
     extends aperture.Sessional:
       type Self = Local
-      type Result = Session^
+      type Result = Session
 
-      def session[result](target: Local)(lambda: (session: Result) ?=> result): result =
+      def session[result](target: Local)(lambda: (session: Result^) ?=> result): result =
         // Local, not fields: a translating tactic held as a field would put `any` in the instance's
         // own type, and a lambda reading `diagnostics` through `this` would hide capabilities that
         // overlap the `tactic` it is applied to.
@@ -269,9 +269,9 @@ object WebDriver:
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level violation
     // the capture checker rejects.
-    type Result = Session^
+    type Result = Session
 
-    def session[result](target: WebDriver)(lambda: (session: Result) ?=> result): result =
+    def session[result](target: WebDriver)(lambda: (session: Result^) ?=> result): result =
       val handle = Session(target.base)
       handle.create(target.capabilities)
 

@@ -361,7 +361,7 @@ extension [record](consume stream: (Stream[Array[record]^{}] over Credit)^)
 // so this factory is an audited point. Bulk skips bypass lineation, so lend only
 // cursors whose position tracking is inactive (the default for protocol and
 // binary parsing).
-def streamOf[data](cursor: Cursor[data, {}]^, length: Optional[Long] = Unset)
+def streamOf[data, cap^](cursor: Cursor[data, cap]^, length: Optional[Long] = Unset)
 :   (Stream[data] over Credit)^{cursor, caps.any} =
 
   new Stream[data](using cursor.addressable):
@@ -417,7 +417,7 @@ def streamOf[data](cursor: Cursor[data, {}]^, length: Optional[Long] = Unset)
 // end-of-stream the cursor stands after the delimiter, or is exhausted if the input ended
 // first; the caller tells the two apart with `finished`. Lent, not consumed, under the
 // discipline the length-bounded factory above states.
-def streamOf(cursor: Cursor[Data, {}]^, delimiter: Cursor.Delimiter)
+def streamOf[cap^](cursor: Cursor[Data, cap]^, delimiter: Cursor.Delimiter)
 :   (Stream[Data] over Credit)^{cursor, caps.any} =
 
   new Stream[Data]:

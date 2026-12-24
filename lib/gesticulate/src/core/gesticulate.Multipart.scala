@@ -65,7 +65,7 @@ object Multipart:
 
   // The boundary a body announces: its first line, which must begin `--`. Leaves the cursor
   // after the `\r` which ends that line.
-  private def inferred(cursor: Cursor[Data, {}]^)(using Tactic[Multipart.Error]): Data =
+  private def inferred[cap^](cursor: Cursor[Data, cap]^)(using Tactic[Multipart.Error]): Data =
     inline def expected(char: Char): Diagnostics ?=> Multipart.Error =
       Multipart.Error(Multipart.Error.Reason.Expected(char))
 
@@ -86,9 +86,9 @@ object Multipart:
   def parse[input](input: input, boundary: Optional[Text] = Unset)
     ( using streamable: (input is Streamable by Data over Credit)^,
             tactic:     Tactic[Multipart.Error] )
-  :   Multipart =
+  :   Multipart[{streamable, tactic}] =
 
-    val cursor = Cursor[Data](streamable.stream(input))
+    val cursor = Cursor(streamable.stream(input))
 
     inline def expected(char: Char): Diagnostics ?=> Multipart.Error =
       Multipart.Error(Multipart.Error.Reason.Expected(char))
@@ -190,9 +190,9 @@ object Multipart:
       def skip(): Unit = if open then current.drain: region => range => ()
 
     def parsePart(headers: Map[Text, Text], stream: Stream.Source[Data])
-    :   Part =
+    :   Part[{streamable, tactic}] =
 
-      headers.at(t"Content-Disposition").let: disposition =>
+      def disposed(disposition: Text): Part[{streamable, tactic}] =
         // `form-data; name="field"; filename="f.bin"`: the token, then `key=value`
         // parameters, read in place rather than cut, trimmed and mapped. A quoted value loses
         // its quotes only when it has both, so a lone `"` is left as it is.
@@ -232,19 +232,30 @@ object Multipart:
         val filename = parameters.at(t"filename")
         val name = parameters.at(t"name")
 
-        Part(dispositionValue, headers, name, filename, stream)
+        Part[{streamable, tactic}](dispositionValue, headers, name, filename, stream)
 
-      . or(Part(Multipart.Disposition.FormData, Map(), Unset, Unset, stream))
+      // Not `….let(disposed(_)).or(…)`: a part's type names what it reads, so a part and a
+      // thunk which makes another would be two arguments which reach the same input.
+      val disposition: Optional[Text] = headers.at(t"Content-Disposition")
 
-    def parts(): Chain[Part] =
+      if disposition.absent
+      then Part[{streamable, tactic}](Multipart.Disposition.FormData, Map(), Unset, Unset, stream)
+      else disposed(disposition.or(t""))
+
+    def parts(): Chain[Part[{streamable, tactic}]] =
       val body: Body^ = Body()
-      // [construction-fresh] fresh Body capability laundered into part
+      // The body reads the cursor, which reads the input through `streamable`, and a body
+      // cut short raises through `tactic`. Neither the body nor the cursor has a name a
+      // type could use, and a part and the parts after it read the one cursor in turn,
+      // which no two capabilities may; so the part holds its body as a value, and says what
+      // the body reads in its type argument, as a `Cursor` does.
+      // [construction-fresh] the body, whose captures are the part's type argument
       val part = parsePart(headers(Nil), caps.unsafe.unsafeAssumePure(body))
 
       // Forced once the consumer has read the body, or chosen not to: skip what remains of
       // it, close it, consume the boundary and read what follows — the next part's headers
       // or the closing `--`.
-      def rest(): Chain[Part] =
+      def rest(): Chain[Part[{streamable, tactic}]] =
         body.skip()
         body.close()
 
@@ -267,11 +278,13 @@ object Multipart:
           raise(expected('-'))
           Chain()
 
-      // [chain-bridge] the parts after this one are read when they are asked for, from the
-      // cursor and through the tactic, which `Multipart`'s chain of parts does not say
-      scala.caps.unsafe.unsafeAssumePure(part #:: rest())
+      // The parts after this one are read when they are asked for, from the cursor and
+      // through the tactic, which the type argument of each part says.
+      // [chain-bridge] the lazy tail, whose captures are its parts' type argument
+      val tail: () -> Chain[Part[{streamable, tactic}]] = scala.caps.unsafe.unsafeAssumePure(() => rest())
+      part #:: tail()
 
-    Multipart(parts())
+    Multipart[{streamable, tactic}](parts())
 
   // MultipartError → Multipart.Error
   object Error:
@@ -310,21 +323,28 @@ object Multipart:
     import vacuous.*
     import zephyrine.Credit
 
-    given streamable: (tactic: Tactic[Truncation.Error])
-    =>  ( (Part is Streamable by Data over Credit)^{tactic} ) =
+    given streamable: [cap^] => (tactic: Tactic[Truncation.Error])
+    =>  ( (Part[cap] is Streamable by Data over Credit)^{tactic} ) =
       _.body()
 
   // `body` is lent from the input being parsed, zero-copy: it is readable until the next part
   // is read (which skips whatever remains of it), after which it reads as empty. Each `body()`
   // continues from wherever the previous one stopped.
-  case class Part
+  //
+  // So a part reads what the input it is parsed from does, and through the tactic a
+  // malformed part raises through: `cap`, which is in its type, so that a part cannot be
+  // kept beyond either. (`cap` is a type argument, as a `Cursor`'s is, and not the part's
+  // own capture set: see `parse`.)
+  case class Part[cap^]
     ( disposition: Optional[Multipart.Disposition],
       headers:     Map[Text, Text],
       name:        Optional[Text],
       filename:    Optional[Text],
       body:        Stream.Source[Data] )
 
-case class Multipart(parts: Chain[Multipart.Part]):
+// The parts are read as they are asked for, from the input and through the tactic which
+// `Multipart.parse` was given: `cap`, which is in its type and in the type of every part.
+case class Multipart[cap^](parts: Chain[Multipart.Part[cap]]):
   import Multipart.Part
 
-  def at(name: Text): Optional[Part] = parts.seek(_.name == name)
+  def at(name: Text): Optional[Part[cap]] = parts.seek(_.name == name)

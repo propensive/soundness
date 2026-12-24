@@ -170,7 +170,7 @@ def border
 // entry point for umbrella users (issue #1876); `Form`, the live pane-tree model it drives,
 // keeps its name.
 def conduct(mode: Occupancy = Occupancy.Fullscreen)(pane: Pane)
-  ( using terminal: Terminal,
+  ( using terminal: Terminal^,
           monitor:   Monitor,
           probate:   Probate,
           anchoring: Tui.Block.Anchoring,
@@ -190,6 +190,10 @@ def conduct(mode: Occupancy = Occupancy.Fullscreen)(pane: Pane)
       terminal.events.put(Terminal.Info.Redraw)
 
     ()
+
+  // The alternate-screen sequences go to the terminal's `Stdio`, which is not the terminal: the
+  // block has the terminal to itself.
+  given stdio: turbulence.Stdio = terminal.stdio
 
   mode match
     case Occupancy.Fullscreen =>

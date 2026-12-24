@@ -485,6 +485,23 @@ object Tests extends Suite("ssh", m"Susurration tests"):
               val endpoint = Ssh.Endpoint(ip"127.0.0.1", tcpPort, user, List(Signer(key)))
               endpoint.session: ssh ?=> block(ssh)
 
+          // Two sessions with one server which do not nest: the second opened is used and
+          // closed before the first is used.
+          test(m"Managed sessions run commands in any order"):
+            server: port =>
+              val key = contents(t"user_ed25519").read[PrivateKey[Ed25519] in Pem]
+              val tcpPort: Tcp.Port = Port[Tcp](port)
+              val endpoint = Ssh.Endpoint(ip"127.0.0.1", tcpPort, user, List(Signer(key)))
+
+              Manager[Ssh.Endpoint].scope: manager ?=>
+                val first = manager.open(endpoint)
+                val second = manager.open(endpoint)
+                val later = manager.request(second)(_.exec(t"echo Regan").stdout.read[Text])
+                manager.close(second)
+                val earlier = manager.request(first)(_.exec(t"echo Goneril").stdout.read[Text])
+                (earlier, later)
+          . check(_ == (t"Goneril\n", t"Regan\n"))
+
           test(m"A command runs and its output and status come back"):
             val result = sessioned(_.exec(t"echo hello"))
             (result.stdout.read[Text], result.stderr.length, result.status)

@@ -57,7 +57,7 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
             data.segment(offset.z till end.z) #:: go(end)
         go(0)
 
-      def bodyText(part: Multipart.Part): Text = part.read[Data].utf8
+      def bodyText[cap^](part: Multipart.Part[cap]): Text = part.read[Data].utf8
 
       val blockSizes = List(1, 2, 3, 7, 13, 32, 4096)
 
@@ -167,7 +167,7 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
       . assert(_ == t"--xy not the boundary")
 
       test(m"Empty input throws"):
-        capture[Multipart.Error](Multipart.parse(Chain[Data]())).reason
+        capture[Multipart.Error]({ Multipart.parse(Chain[Data]()); () }).reason
 
       . assert:
           case Multipart.Error.Reason.Expected(_) => true
@@ -175,14 +175,14 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
 
       test(m"Non-dash leading byte throws Expected('-')"):
         val body = t"X--xyz\r\n\r\n\r\n--xyz--\r\n"
-        capture[Multipart.Error](Multipart.parse(Chain(body.in[Data]))).reason
+        capture[Multipart.Error]({ Multipart.parse(Chain(body.in[Data])); () }).reason
 
       . assert(_ == Multipart.Error.Reason.Expected('-'))
 
       test(m"Single-dash leading sequence throws Expected('-')"):
         val body =
           t"-xyz\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\nv\r\n-xyz--\r\n"
-        capture[Multipart.Error](Multipart.parse(Chain(body.in[Data]))).reason
+        capture[Multipart.Error]({ Multipart.parse(Chain(body.in[Data])); () }).reason
 
       . assert(_ == Multipart.Error.Reason.Expected('-'))
 
@@ -201,22 +201,22 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
         . assert(_.to[List] == List(t"value1", t"value2"))
 
       test(m"Undeclared boundary: a preamble is refused"):
-        capture[Multipart.Error](Multipart.parse(chunks(preamble + twoParts, 4096))).reason
+        capture[Multipart.Error]({ Multipart.parse(chunks(preamble + twoParts, 4096)); () }).reason
 
       . assert(_ == Multipart.Error.Reason.Expected('-'))
 
       test(m"Declared boundary which does not delimit the body is refused"):
-        capture[Multipart.Error](Multipart.parse(chunks(twoParts, 4096), t"abc")).reason
+        capture[Multipart.Error]({ Multipart.parse(chunks(twoParts, 4096), t"abc"); () }).reason
 
       . assert(_ == Multipart.Error.Reason.NoBoundary(t"abc"))
 
       test(m"Declared boundary which only begins the first delimiter is refused"):
-        capture[Multipart.Error](Multipart.parse(chunks(twoParts, 4096), t"xy")).reason
+        capture[Multipart.Error]({ Multipart.parse(chunks(twoParts, 4096), t"xy"); () }).reason
 
       . assert(_ == Multipart.Error.Reason.Expected('\r'))
 
       test(m"Declared boundary of an empty body is refused"):
-        capture[Multipart.Error](Multipart.parse(Chain[Data](), t"xyz")).reason
+        capture[Multipart.Error]({ Multipart.parse(Chain[Data](), t"xyz"); () }).reason
 
       . assert(_ == Multipart.Error.Reason.NoBoundary(t"xyz"))
 
@@ -258,6 +258,20 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
             same(part.read[Data], large)
 
         . assert(_ == true)
+
+      // The parts are read as they are asked for, through the tactic `parse` was given, so
+      // what `parse` returns is typed by that tactic and cannot outlive it (#2894).
+      test(m"A multipart body cannot be kept beyond the tactic it is read through"):
+        demilitarize:
+          def attempt(body: Chain[Data]): Optional[Multipart[{}]] = safely(Multipart.parse(body))
+        . map(_.message.tt)
+      . assert(!_.nil)
+
+      test(m"A multipart body is read within the tactic it is parsed through"):
+        demilitarize:
+          def attempt(body: Chain[Data]): Optional[Int] = safely(Multipart.parse(body).parts.size)
+        . map(_.message.tt)
+      . assert(_ == Nil)
 
       test(m"A body larger than the cursor's window is lent as several regions"):
         var regions = 0

@@ -64,6 +64,25 @@ object CaptureTests extends Suite("sockets-capture", m"Socket session confinemen
             connection.source.memoize
     . assert(_ == Nil)
 
+    // The session instance of a TCP endpoint is resolved on each session's task: it retains
+    // the `Online` permission and the logger, which a task may, and that task's own tactic.
+    test(m"TCP sessions are managed under capture checking"):
+      demilitarize:
+        import internetAccess.online, socketBackends.javaBaseSockets, codepages.utf8Codepage
+        import threads.virtualThreads, probates.awaitProbate
+
+        def replies(): List[Data] = supervise:
+          Manager[Endpoint[Tcp.Port]].scope: manager ?=>
+            val castles = List(8080, 8081).map: port =>
+              manager.open(ip"127.0.0.1" on Port[Tcp](port))
+
+            castles.map: castle =>
+              manager.request(castle): connection =>
+                connection.send(Stream(t"Who's there?".in[Data]))
+                connection.source.memoize
+      . map(_.message.tt)
+    . assert(_ == Nil)
+
     test(m"a connection's stream cannot leave its session"):
       demilitarize:
         import internetAccess.online, socketBackends.javaBaseSockets

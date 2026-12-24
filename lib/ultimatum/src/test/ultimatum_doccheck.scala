@@ -52,7 +52,7 @@ object Examples:
     Out.println(gaugeLine(Reckoning(17, 120), 7))
     Out.println(e"${gaugeLine(Standing.Succeeded, 1)} built")
 
-  def inALayout(using Terminal, Monitor, Probate): Unit =
+  def inALayout(using Terminal^, Monitor, Probate): Unit =
     val progress = Reading(Fraction(0.0))
     progress() = Fraction.of(3, 10)
     conduct(Occupancy.Inline)(stack(gauge(progress)))

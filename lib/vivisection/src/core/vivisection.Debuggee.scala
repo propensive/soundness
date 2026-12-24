@@ -96,7 +96,7 @@ object Debuggee:
             note:        Diagnostics )
   extends aperture.Sessional:
     type Self = Debuggee
-    type Result = Debug^
+    type Result = Debug
 
     def session[result](target: Debuggee)(lambda: (session: Debug^) ?=> result): result =
       given Diagnostics = note

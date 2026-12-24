@@ -153,7 +153,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
       scala.Array[Byte]((code >> 8).toByte, code.toByte) ++ octets(reason)
 
     def parseFrame(bytes: scala.Array[Byte]): Optional[Websocket.Frame] =
-      Websocket.Frame.parse(Cursor[Data](Chain(Array.unsafeFrozen(bytes))))
+      Websocket.Frame.parse(Cursor(Chain(Array.unsafeFrozen(bytes))))
 
     def readMessages(frames: scala.Array[Byte]*): List[perihelion.Websocket.Message] =
       val stream = Chain(frames*).map(Array.unsafeFrozen(_))
@@ -248,7 +248,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
             if pulls == 1 then Data(0x8a.toByte, 0x00.toByte) else Data(0x8a.toByte)
 
         val live = Live()
-        val frame = Websocket.Frame.parse(Cursor[Data](live))(using Websocket.Masking.Client())
+        val frame = Websocket.Frame.parse(Cursor(live))(using Websocket.Masking.Client())
 
         val isEmptyPong = frame match
           case Websocket.Frame.Pong(payload) => payload.length == 0
@@ -316,7 +316,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
         // before `incoming` decodes the JSON payload.
         val frameBytes = outgoing.serialize(Ping(7).over[Json]).memoize
 
-        val payload = Websocket.Frame.parse(Cursor[Data](Chain(frameBytes)))(using Websocket.Masking.Client()) match
+        val payload = Websocket.Frame.parse(Cursor(Chain(frameBytes)))(using Websocket.Masking.Client()) match
           case Websocket.Frame.Text(_, data) => data
           case _                   => Data()
 
@@ -325,7 +325,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
 
     suite(m"Client masking"):
       def parseAs(masking: Websocket.Masking, bytes: Data): Optional[Websocket.Frame] =
-        Websocket.Frame.parse(Cursor[Data](Chain(bytes)))(using masking)
+        Websocket.Frame.parse(Cursor(Chain(bytes)))(using masking)
 
       test(m"A client-masked frame is readable by the server"):
         val masked: Data = Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode)

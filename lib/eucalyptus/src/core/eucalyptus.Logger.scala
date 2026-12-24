@@ -64,8 +64,8 @@ object Logger:
       level:       Log.Level               = Log.Level.Info,
       name:        Optional[Text]      = Unset,
       categories:  Set[Log.Category]   = Set() )
-    ( using inscribable: (loggingType is Inscribable in format)^,
-            writable:    (target is Writable by (Array[format]^{}))^,
+    ( using inscribable: (loggingType is Inscribable in format)^{caps.any.only[anticipation.Durable]},
+            writable:    (target is Writable by (Array[format]^{}))^{caps.any.only[anticipation.Durable]},
             addressable: (Array[format]^{}) is Addressable,
             buffering:   Buffering,
             monitor:     Monitor,
@@ -80,13 +80,12 @@ object Logger:
             establish[format, target](destination)
               ( using writable, addressable, buffering, monitor, codepoint, probate )
 
-    // The enqueue closure retains the formatter and writer, whose lifetime is the global
-    // spool registry's (application-wide, by design of the shared-spool scheme); laundered
-    // pure so `Logger` instances remain plain values.
-    val enqueue: (loggingType, Log.Level, Long) -> Unit =
-      // [registry-lifetime] enqueue closure retains writer of global spool registry
-      caps.unsafe.unsafeAssumePure: (message, level, timestamp) =>
-        spool.put(inscribable.formatter(message, level, timestamp))
+    // The enqueue closure retains the formatter, and the spool's daemon the writer, for as
+    // long as the program runs: the spool registry is application-wide by design. So both
+    // instances may capture only what is `Durable`, as anything a task retains must; with
+    // that said in the signature, a `Logger` is a value which may be kept and shared.
+    val enqueue: (loggingType, Log.Level, Long) ->{caps.any.only[anticipation.Durable]} Unit =
+      (message, level, timestamp) => spool.put(inscribable.formatter(message, level, timestamp))
 
     new Logger(level, categories, enqueue)
 
@@ -97,7 +96,7 @@ object Logger:
   // once the spool is stopped.
   private def establish[format, target]
     ( destination: target )
-    ( using writable:    (target is Writable by (Array[format]^{}))^,
+    ( using writable:    (target is Writable by (Array[format]^{}))^{caps.any.only[anticipation.Durable]},
             addressable: (Array[format]^{}) is Addressable,
             buffering:   Buffering,
             monitor:   Monitor,
@@ -107,16 +106,12 @@ object Logger:
 
     val stopped: Atomic[Boolean] = Atomic(false)
 
-    // The daemon body must stay capture-free (hygienic, see above); the writer's lifetime is
-    // the global spool registry's, so it is laundered pure for use inside the daemon.
-    // [registry-lifetime] writer laundered for daemon; lifetime of global spool registry
-    val writable0: target is Writable by (Array[format]^{}) = caps.unsafe.unsafeAssumePure(writable)
     val addressable0: (Array[format]^{}) is Addressable = addressable
 
     Relay[format]().tap: spool =>
       daemon:
         while !stopped() do
-          try writable0.write(destination, spool.stream(using addressable0))
+          try writable.write(destination, spool.stream(using addressable0))
           catch case _: Truncation.Error => ()
 
       Vm.intercept[Shutdown]:
@@ -126,7 +121,7 @@ object Logger:
 class Logger[-eventType, loggingType] private
   ( threshold:  Log.Level,
     categories: Set[Log.Category],
-    enqueue:    (loggingType, Log.Level, Long) -> Unit )
+    enqueue:    (loggingType, Log.Level, Long) ->{caps.any.only[anticipation.Durable]} Unit )
 extends LogSink[eventType, loggingType]:
 
   def accepts(level: Log.Level): Boolean = level.ordinal >= threshold.ordinal

@@ -983,7 +983,7 @@ object soundness extends Fork:
   // `beneficence` (the givens-index plugin's runtime half). They used to be listed in
   // `groupCheck.excluded` and be published under coordinates of their own; now that a bundle's
   // contents are what gets packaged, they have to be in one.
-  object base extends Bundle(ambience.core, aperture.core, aviation.core, contextual.core,
+  object base extends Bundle(ambience.core, aperture.core, aperture.manager, aviation.core, contextual.core,
     contingency.core, denominative.core, digression.core, diuretic.core, fulminate.core,
     hieroglyph.core, adversaria.core, turbulence.core, turbulence.stdio, turbulence.async, eucalyptus.core,
     gossamer.core, gossamer.codec, gossamer.lexicon,
@@ -1520,7 +1520,12 @@ object aperture extends Library:
   object core extends Component(prepositional.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core)
+  // The session manager: sessions which outlive any one block, each on a task of its own.
+  object manager extends Component(core, parasite.core):
+    override def scalaJs = false // a session's task parks between requests
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+  object test extends Tests(core, manager)
 
 object apoplexy extends Library:
   object core extends Component(jacinta.schema, jacinta.http, ypsiloid.http, telekinesis.core,
@@ -1823,7 +1828,8 @@ object coaxial extends Library:
   object dns extends Component(core, urticose.dns):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, jvm, dns, galilei.jvm, enigmatic.tls, urticose.url):
+  object test extends Tests(core, jvm, dns, galilei.jvm, enigmatic.tls, urticose.url,
+      aperture.manager):
     // `-Ycc-new` is inert for a file without the `captureChecking` import, and selects the new
     // checker for `CaptureTests`, which has it (as `enigmatic.test` does).
     override def checking: Seq[String] => Seq[String] = _ :+ "-Ycc-new"
@@ -3500,7 +3506,8 @@ object susurration extends Library:
     override def scalaNative = true
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, coaxial.jvm, guillotine.core, eucalyptus.core, galilei.jvm, urticose.url)
+  object test extends Tests(core, coaxial.jvm, guillotine.core, eucalyptus.core, galilei.jvm, urticose.url,
+      aperture.manager)
 
 object symbolism extends Library:
   object core extends Component(prepositional.core):

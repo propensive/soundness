@@ -578,10 +578,41 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
           failures(written, meant)(tunedChunked)
         . assert(_ == 0)
 
+      // A parse which begins while another is in progress on the same thread must not be given
+      // the parser in use (#2905).
+      test(m"A parse begun during another is lent a parser of its own"):
+        Parser.pool.lend: outer =>
+          Parser.pool.lend: inner =>
+            Universal.eq(outer, inner)
+      . assert(!_)
+
+      test(m"The parser lent last is the one lent next"):
+        val first = Parser.pool.lend(java.lang.System.identityHashCode(_))
+        val second = Parser.pool.lend(java.lang.System.identityHashCode(_))
+        first == second
+      . assert(_ == true)
+
+      test(m"A document which parses another while it is read is read whole"):
+        val whole: String = t"\"Nothing will come of nothing: speak again\"".s
+        var offset = 0
+
+        // The source yields the document a few bytes at a time, and parses another before each.
+        def source(sizes: Int*): Iterator[Data] = sizes.iterator.flatMap: size =>
+          Json.Ast.parse(bytes(t"""{"line":"How sharper than a serpent's tooth it is"}"""))
+
+          if offset >= whole.length then List() else
+            val end = math.min(offset + size, whole.length)
+            val slice: Data = bytes(whole.substring(offset, end).nn.tt)
+            offset = end
+            List(slice)
+
+        Json.Ast.parse(source(5, 5, 5, 5, 5, 5, 5, 5, 5, 5))
+      . assert(_ == Json.Ast("Nothing will come of nothing: speak again"))
+
       // Each way in to the parser hands it the tuning in scope, and none without an import.
       def tuned(read: => Unit): Boolean =
         read
-        Parser.borrow().simd
+        Parser.pool.lend(_.simd)
 
       val json = t"""{"line":"Now is the winter of our discontent"}"""
 
@@ -618,7 +649,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       // defined, so that an import of `numberModes` never reached `read`.
       def moded(read: => Unit): Json.NumberMode =
         read
-        Parser.borrow().numberMode
+        Parser.pool.lend(_.numberMode)
 
       def everyParser: scala.List[Json.NumberMode] = scala.List
         ( moded(Json.Ast.parse(bytes(json))),

@@ -64,12 +64,12 @@ object Arfile:
   def read(consume stream: (Stream[Data] over Credit)^)(using tactic: Tactic[Ar.Error])
   :   Iterator[Ar.Entry]^ =
 
-    entryIterator(Cursor[Data](stream))
+    entryIterator(Cursor(stream))
 
   def from(consume stream: (Stream[Data] over Credit)^)(using Tactic[Ar.Error]): Arfile =
     Arfile(read(stream).to[List])
 
-  private def entryIterator(cursor: Cursor[Data, {}]^)(using tactic: Tactic[Ar.Error])
+  private def entryIterator[cap^](cursor: Cursor[Data, cap]^)(using tactic: Tactic[Ar.Error])
   :   Iterator[Ar.Entry]^{cursor, tactic, caps.any} =
 
     def truncated(needed: Int, got: Int): Nothing =

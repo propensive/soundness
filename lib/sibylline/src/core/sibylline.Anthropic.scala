@@ -82,9 +82,9 @@ object Anthropic:
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level
     // violation the capture checker rejects.
-    type Result = Llm.Session^
+    type Result = Llm.Session
 
-    def session[result](target: Anthropic)(lambda: (session: Result) ?=> result): result =
+    def session[result](target: Anthropic)(lambda: (session: Result^) ?=> result): result =
       // Nothing needs tearing down when the scope ends: the Messages API is stateless per
       // request, so the session is only memory, reclaimed with the handle.
       // The dialect is built from the same tactic and HTTP capabilities the session itself

@@ -79,9 +79,9 @@ object Websocket:
     // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
     // existential, so returning it (or anything capturing it) from the block is a level
     // violation the capture checker rejects.
-    type Result = Websocket.Connection^
+    type Result = Websocket.Connection
 
-    def session[result](target: Websocket.Url)(lambda: (session: Result) ?=> result): result =
+    def session[result](target: Websocket.Url)(lambda: (session: Result^) ?=> result): result =
       val connection = duplexable.connect(target, Unset)
       try lambda(using connection) finally connection.close()
 
@@ -242,7 +242,7 @@ object Websocket:
     // (an empty server→client Ping/Pong/Close, whose last byte is `byte1`) it would
     // stall the completed frame until the peer happened to send another (issue #1301).
     // Blocking is intended only at the head of a frame — the `finished` guard below.
-    def parse(cursor: Cursor[Data, {}]^)(using masking: Masking)
+    def parse[cap^](cursor: Cursor[Data, cap]^)(using masking: Masking)
       ( using Tactic[Websocket.Error] )
     :   Optional[Frame] =
 
@@ -510,7 +510,7 @@ object Websocket:
           given Diagnostics = error.diagnostics
           Websocket.Error(Websocket.Error.Reason.Truncated)
 
-        val cursor: Cursor[Data, {}]^ = Cursor[Data](body())
+        val cursor = Cursor(body())
 
         // Validate `data` as UTF-8. `whole` marks a complete message, where a
         // trailing partial multi-byte sequence is an error; for a fragment prefix it

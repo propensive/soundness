@@ -556,7 +556,7 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
 
           def current: Data = head
 
-        Cursor[Data](it)
+        Cursor(it)
 
       CorpusLoader.positive.each: testcase =>
         test(m"all chunk sizes parse identically on ${testcase.stem}"):

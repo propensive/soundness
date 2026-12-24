@@ -1662,9 +1662,9 @@ object Lsp:
     ( using Monitor, Probate, Diagnostics, WorkingDirectory, Environment, Tactic[Lsp.Error] )
   extends aperture.Sessional:
     type Self = Lsp.Server
-    type Result = Lsp.Connection^
+    type Result = Lsp.Connection
 
-    def session[result](target: Lsp.Server)(lambda: (session: Result) ?=> result): result =
+    def session[result](target: Lsp.Server)(lambda: (session: Result^) ?=> result): result =
       target match
         case Lsp.Server.Streams(input, output) =>
           // The sink and the channel are minted by the exchange's writer and reader tasks, each

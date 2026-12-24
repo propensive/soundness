@@ -41,7 +41,9 @@ object Interactivity:
   // Written as a class rather than a lambda, which `-scalajs` expands before capture checking.
   def apply[event](iterator: Iterator[event]^): Interactivity[event]^{iterator} =
     new Interactivity[event]:
-      def eventIterator(): Iterator[event]^{this} = iterator
+      update def eventIterator(): Iterator[event]^{this} = iterator
 
-trait Interactivity[event] extends Findable:
-  def eventIterator(): Iterator[event]^{this}
+// Handing on the iterator is an update: whoever has it takes events which nobody else will
+// then see, so it is asked for only by whoever holds the `Interactivity` exclusively.
+trait Interactivity[event] extends Findable, scala.caps.Stateful:
+  update def eventIterator(): Iterator[event]^{this}

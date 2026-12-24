@@ -111,7 +111,7 @@ object Detectable:
     Sequential[media, limit, result]: probe => probe.skip(offset) == offset && probe.expect(bytes)
 
   // Applies a detector to `cursor`, which is left where it was found.
-  private[gesticulate] def sequential(detectable: Detectable, cursor: Cursor[Data, {}]^): Boolean =
+  private[gesticulate] def sequential(detectable: Detectable, cursor: Cursor[Data, ?]^): Boolean =
     detectable match
       case detectable: Sequential[?, ?, ?] => Probe.attempt(cursor)(detectable.detect(_))
       case detectable: Positional[?, ?, ?] => false
@@ -133,12 +133,12 @@ object Detectable:
 
         // [chain-bridge] the chain reads `expanse`, and the cursor over it is used up in this call
         val chain: Chain[Data] = scala.caps.unsafe.unsafeAssumePure(Chain.defer(blocks(0L)))
-        Probe.attempt(Cursor[Data](chain))(detectable.detect(_))
+        Probe.attempt(Cursor(chain))(detectable.detect(_))
 
   // The contextual detector for `label` which establishes the most, among those which read
   // forwards and establish at least `floor`, applied to `cursor`.
   transparent inline def cursor[label <: Label, floor <: Plausible]
-    ( cursor: Cursor[Data, {}]^ )
+    ( cursor: Cursor[Data, ?]^ )
   :   Option[Any] =
 
     gesticulate.internal.check[label]

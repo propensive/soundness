@@ -2029,40 +2029,39 @@ object Yaml extends Yaml1, Dynamic:
       case _ => Yaml.Primitive.Null
 
   private[ypsiloid] object Parser:
-    // The pool is a checker-opaque boundary (jacinta's Parser pool precedent):
-    // ThreadLocal cannot carry capture-typed arguments; per-thread single ownership is
-    // the pool's construction guarantee, reasserted at the rim by `borrow()`.
-    private val pool: ThreadLocal[AnyRef] =
-      new ThreadLocal[AnyRef]:
-        override def initialValue(): AnyRef = Universal.cast[AnyRef](new Parser)
+    // One parser for each thread, lent to one parse at a time: a parse which begins while
+    // another is in progress on the same thread is lent a parser of its own.
+    private object pool extends Reserve[Parser^{}]:
+      protected def make(): Parser^ = new Parser
 
-    private def borrow(): Parser^ = Universal.cast[Parser^](pool.get.nn)
+      // A parser holds its cursor for one parse: it is given back holding none.
+      override protected def settle(parser: Parser^): Unit = parser.relinquish()
 
     // Untracked entry points — preserved byte-identical to the historical
     // shape so callers that don't need position tracking pay no cost.
     def parse(input: Text)(using Tactic[Parse.Error]): Yaml.Ast =
-      val parser = borrow()
-      parser.tracking = false
-      parser.resetText(input)
-      parser.parse()
+      pool.lend: parser =>
+        parser.tracking = false
+        parser.resetText(input)
+        parser.parse()
 
     def parse(input: Data)(using Tactic[Parse.Error]): Yaml.Ast =
-      val parser = borrow()
-      parser.tracking = false
-      parser.resetData(input)
-      parser.parse()
+      pool.lend: parser =>
+        parser.tracking = false
+        parser.resetData(input)
+        parser.parse()
 
     def parseAll(input: Text)(using Tactic[Parse.Error]): List[Yaml.Ast] =
-      val parser = borrow()
-      parser.tracking = false
-      parser.resetText(input)
-      parser.parseAll()
+      pool.lend: parser =>
+        parser.tracking = false
+        parser.resetText(input)
+        parser.parseAll()
 
     def parseAll(input: Data)(using Tactic[Parse.Error]): List[Yaml.Ast] =
-      val parser = borrow()
-      parser.tracking = false
-      parser.resetData(input)
-      parser.parseAll()
+      pool.lend: parser =>
+        parser.tracking = false
+        parser.resetData(input)
+        parser.parseAll()
 
     // Streaming entry points — the parser consumes a byte pull-endpoint
     // directly through a stream-fed cursor, so the input is never
@@ -2072,94 +2071,110 @@ object Yaml extends Yaml1, Dynamic:
     def parse(consume input: (Stream[Data] over Credit)^)(using Tactic[Parse.Error], Buffering)
     :   Yaml.Ast =
 
-      val parser = borrow()
-      parser.tracking = false
-      parser.resetStream(input)
-      parser.parse()
+      val parser = pool.take()
+
+      try
+        parser.tracking = false
+        parser.resetStream(input)
+        parser.parse()
+      finally
+        pool.give(parser)
 
     def parseAll(consume input: (Stream[Data] over Credit)^)(using Tactic[Parse.Error], Buffering)
     :   List[Yaml.Ast] =
 
-      val parser = borrow()
-      parser.tracking = false
-      parser.resetStream(input)
-      parser.parseAll()
+      val parser = pool.take()
+
+      try
+        parser.tracking = false
+        parser.resetStream(input)
+        parser.parseAll()
+      finally
+        pool.give(parser)
 
     def parseTracked(consume input: (Stream[Data] over Credit)^)
       ( using Tactic[Parse.Error], Buffering )
     :   (Yaml.Ast, Array[Int]^{}) =
 
-      val parser = borrow()
-      parser.tracking = true
+      val parser = pool.take()
 
       try
-        parser.resetStream(input)
-        val ast = parser.parse()
-        // The index array is finished and never written again; assumed separate for the
-        // wrap into the frozen form.
-        (ast, parser.rootIndex.nn)
-      finally parser.tracking = false
+        parser.tracking = true
+
+        try
+          parser.resetStream(input)
+          val ast = parser.parse()
+          // The index array is finished and never written again; assumed separate for the
+          // wrap into the frozen form.
+          (ast, parser.rootIndex.nn)
+        finally parser.tracking = false
+      finally
+        pool.give(parser)
 
     def parseAllTracked(consume input: (Stream[Data] over Credit)^)
       ( using Tactic[Parse.Error], Buffering )
     :   List[(Yaml.Ast, Array[Int]^{})] =
 
-      val parser = borrow()
-      parser.tracking = true
+      val parser = pool.take()
 
       try
-        parser.resetStream(input)
-        parser.parseAllTracked()
-      finally parser.tracking = false
+        parser.tracking = true
+
+        try
+          parser.resetStream(input)
+          parser.parseAllTracked()
+        finally parser.tracking = false
+      finally
+        pool.give(parser)
 
     // Tracked entry points — produce the AST plus a flat `Array[Int]^{}`
     // descriptor index. Used by the tracking-aware `Decodable`/`Aggregable`
     // givens in `object Yaml` when `PositionTracking.On` is in scope.
     def parseTracked(input: Text)(using Tactic[Parse.Error]): (Yaml.Ast, Array[Int]^{}) =
-      val parser = borrow()
-      parser.tracking = true
+      pool.lend: parser =>
+        parser.tracking = true
 
-      try
-        parser.resetText(input)
-        val ast = parser.parse()
-        // The index array is finished and never written again; assumed separate for the
-        // wrap into the frozen form.
-        (ast, parser.rootIndex.nn)
-      finally parser.tracking = false
+        try
+          parser.resetText(input)
+          val ast = parser.parse()
+          // The index array is finished and never written again; assumed separate for the
+          // wrap into the frozen form.
+          (ast, parser.rootIndex.nn)
+        finally parser.tracking = false
 
     def parseTracked(input: Data)(using Tactic[Parse.Error]): (Yaml.Ast, Array[Int]^{}) =
-      val parser = borrow()
-      parser.tracking = true
+      pool.lend: parser =>
+        parser.tracking = true
 
-      try
-        parser.resetData(input)
-        val ast = parser.parse()
-        // The index array is finished and never written again; assumed separate for the
-        // wrap into the frozen form.
-        (ast, parser.rootIndex.nn)
-      finally parser.tracking = false
+        try
+          parser.resetData(input)
+          val ast = parser.parse()
+          // The index array is finished and never written again; assumed separate for the
+          // wrap into the frozen form.
+          (ast, parser.rootIndex.nn)
+        finally parser.tracking = false
 
     def parseAllTracked(input: Text)(using Tactic[Parse.Error])
     :   List[(Yaml.Ast, Array[Int]^{})] =
 
-      val parser = borrow()
-      parser.tracking = true
+      pool.lend: parser =>
+        parser.tracking = true
 
-      try
-        parser.resetText(input)
-        parser.parseAllTracked()
-      finally parser.tracking = false
+        try
+          parser.resetText(input)
+          parser.parseAllTracked()
+        finally parser.tracking = false
 
     def parseAllTracked(input: Data)(using Tactic[Parse.Error])
     :   List[(Yaml.Ast, Array[Int]^{})] =
 
-      val parser = borrow()
-      parser.tracking = true
+      pool.lend: parser =>
+        parser.tracking = true
 
-      try
-        parser.resetData(input)
-        parser.parseAllTracked()
-      finally parser.tracking = false
+        try
+          parser.resetData(input)
+          parser.parseAllTracked()
+        finally parser.tracking = false
 
   // Holds an exclusive cursor in a field, so the parser is itself a capability
   // (fresh per instance; one per thread via the pool).
@@ -2245,11 +2260,11 @@ object Yaml extends Yaml1, Dynamic:
     update def resetText(input: Text): Unit =
       import hieroglyph.codepages.utf8Codepage
       val data: Data = input.in[Data]
-      cursor0 = Universal.cast[AnyRef](makeCursor(data))
+      adopt(makeCursor(data))
       resetParserState()
 
     update def resetData(input: Data): Unit =
-      cursor0 = Universal.cast[AnyRef](makeCursor(input))
+      adopt(makeCursor(input))
       resetParserState()
 
     // As `resetData`, over a pull endpoint: the cursor refills from the
@@ -2257,7 +2272,11 @@ object Yaml extends Yaml1, Dynamic:
     // block. The stream is adopted by the cursor — single ownership passes
     // with the call, by the `accept` convention.
     update def resetStream(consume input: (Stream[Data] over Credit)^)(using Buffering): Unit =
-      cursor0 = Universal.cast[AnyRef](makeStreamCursor(input))
+      // The stream is consumed by whichever cursor is built. The lineation is passed by name
+      // because a `give` block would close over the consumed stream; the two are mutually
+      // exclusive, as in `makeCursor`.
+      if tracking then adopt(Cursor(input)(using lineation0 = zephyrine.lineation.linefeedByte))
+      else adopt(Cursor(input)(using lineation0 = Lineation.untrackedData))
       resetParserState()
 
     // Build a `Cursor[Data, {}]` with the appropriate `Lineation`. The two
@@ -2268,16 +2287,6 @@ object Yaml extends Yaml1, Dynamic:
     private update def makeCursor(input: Data): Cursor[Data, {}]^ =
       if tracking then zephyrine.lineation.linefeedByte.give(Cursor[Data](input))
       else Lineation.untrackedData.give(Cursor[Data](input))
-
-    // As `makeCursor`, over a pull endpoint (see the mutually-exclusive
-    // `Lineation` note above).
-    private update def makeStreamCursor(consume input: (Stream[Data] over Credit)^)(using Buffering)
-    :   Cursor[Data, {}]^ =
-
-      // The stream is consumed by whichever cursor is built. The lineation is passed by name
-      // because a `give` block would close over the consumed stream.
-      if tracking then Cursor[Data](input)(using lineation0 = zephyrine.lineation.linefeedByte)
-      else Cursor[Data](input)(using lineation0 = Lineation.untrackedData)
 
     private update def resetParserState(): Unit =
       syncFrom()

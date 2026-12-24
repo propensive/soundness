@@ -56,7 +56,7 @@ private[cataclysm] object CssParser:
   def parse(input: Chain[Text], validating: Boolean)(using Tactic[Css.Error]): Css =
     import zephyrine.lineation.linefeedChar
 
-    Parser(Cursor[Text](input), validating).document()
+    Parser(Cursor(input), validating).document()
 
   // The interoperation shape: an `Iterator` of chunks.
   // A declaration containing `placeholder` (the `css"…"` interpolator's stand-in for a
@@ -68,7 +68,7 @@ private[cataclysm] object CssParser:
 
     import zephyrine.lineation.linefeedChar
 
-    Parser(Cursor[Text](input), validating, placeholder).document()
+    Parser(Cursor(input), validating, placeholder).document()
 
   // The at-rules whose blocks hold style rules or declarations of properties. The block of any
   // other at-rule (`@font-face`, `@page`, `@counter-style`, `@property`, …) holds *descriptors*,

@@ -116,18 +116,17 @@ package retryTenacities:
 transparent inline def monitor: Monitor^ = infer[Monitor^]
 
 // Like `async`, but fire-and-forget: a daemon is never joined, so an error cannot surface at a
-// join. The body runs on a worker thread that outlives the call, so — unlike `async`, which is
-// awaited within the capturing scope — it must be *hygienic*: it may not capture any capability
-// from an enclosing scope (a `boundary.Label`, a `using`-block file handle, …) whose lifetime could
-// end before the worker. This is expressed by the pure context-function arrow `?->{}`: capturing a
-// plain value is fine, and the body may freely *open and own* its own capabilities, but it may not
-// close over an outer one. So, like `async`, the daemon supplies its own label-free `AsyncTactic`
-// rather than letting the body capture an ambient `Emit`; a raised error fails the worker and
-// reaches the nearest `contain`/`Probate`.
+// join. The body runs on a worker thread which outlives the call, so, as for `async`, it may
+// retain from an enclosing scope only what is `Durable`: not a `boundary.Label`, a caller's
+// tactic or an open file handle, whose lifetime could end before the worker's. It may freely
+// *open and own* its own capabilities. So, like `async`, the daemon supplies its own label-free
+// `AsyncTactic` rather than letting the body capture an ambient `Emit`; a raised error fails
+// the worker and reaches the nearest `contain`/`Probate`. The handle captures what the body
+// does, so the daemon cannot outlive anything durable it was given.
 def daemon[error <: Hazard](using Codepoint)
-  ( evaluate: (Worker, Tactic[error]) ?->{} Unit )
+  ( evaluate: (Worker, Tactic[error]) ?->{caps.any.only[anticipation.Durable]} Unit )
   ( using monitor: Monitor^, probate: Probate.Shared )
-:   Daemon^{monitor, probate} =
+:   Daemon^{evaluate, monitor, probate} =
 
   val tactic = AsyncTactic[error]()
   Daemon: worker => evaluate(using worker, tactic)

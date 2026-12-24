@@ -52,17 +52,25 @@ import zephyrine.*
 // endpoint that parks while the queue is empty. The merged stream ends when
 // every input has ended; an input's failure is rethrown from the reader's
 // next refill.
+//
+// An input is given as a `Stream.Source`, which opens it, not as an open stream: a stream is
+// single-owner, and its owner here is the pump which drains it, on another task. So each pump
+// opens its own, and nobody else ever holds it — there is no stream for the caller to keep
+// using beside the pump (#2898). What a source captures is retained by a task, so it must be
+// `Durable`, and the merged stream captures it too: it cannot leave the scope of anything its
+// inputs read. A source which raises as it opens fails the merge, through its pump's tactic.
 object Confluence:
   private object End
 
   private class Block(val storage: AnyRef, val start: Int, val size: Int)
 
-  def apply[medium, cap^](sources: (Stream[medium] over Credit)^{cap}*)
+  def apply[medium, cap^ <: {caps.any.only[anticipation.Durable]}]
+    ( sources: (Stream.Source[medium]^{cap})* )
     ( using addressable0: medium is Addressable,
             buffering:    Buffering,
-            monitor:      Monitor,
-            probate:      Probate )
-  :   (Stream[medium] over Credit)^ =
+            monitor:      Monitor^,
+            probate:      Probate.Shared )
+  :   (Stream[medium] over Credit)^{cap, monitor, probate, caps.any} =
 
     // Pumps pull boundary-transfer-sized credits, not staging-block-sized ones:
     // every block crossing the queue costs a synchronized hand-off, so the
@@ -81,29 +89,24 @@ object Confluence:
 
     def finish(): Unit = if remaining.since(_ - 1) == 0 then queue.put(End)
 
-    // Indexed iteration: capture sets do not ride standard-collection elements, so each
-    // source is re-asserted exclusive at its fiber rim — one consuming fiber per source
-    // by construction.
     val iterator = List.iterator(sources)
 
-    // A while-loop rather than a for-comprehension: the desugared foreach closure would
-    // capture the sources' reach capability. Each element crosses to its fiber as a
-    // neutral carrier and is re-asserted exclusive inside: one consuming fiber per
-    // source by construction.
     while iterator.hasNext do
-      val handoff: AnyRef = Universal.cast[AnyRef](iterator.next())
+      val origin: Stream.Source[medium]^{cap} = iterator.next()
 
       async:
-        val source = Universal.cast[(Stream[medium] over Credit)^](handoff)
-        val stable: Boolean = source.regionStable
-
-        // A shared (stable) block costs no memory, so pull the whole window at
-        // once and collapse the hand-off count; a copied block stays bounded.
-        val pull: Int = if stable then Int.MaxValue else block
-
-        // A while-loop rather than a self-recursive local def, which may not
-        // capture the exclusive endpoint under the statement rule.
+        // Opening is inside the `try`: an input which cannot be opened fails the merge as one
+        // which cannot be read does.
         try
+          val source: (Stream[medium] over Credit)^ = origin()
+          val stable: Boolean = source.regionStable
+
+          // A shared (stable) block costs no memory, so pull the whole window at
+          // once and collapse the hand-off count; a copied block stays bounded.
+          val pull: Int = if stable then Int.MaxValue else block
+
+          // A while-loop rather than a self-recursive local def, which may not
+          // capture the exclusive endpoint under the statement rule.
           var continue = true
 
           while continue do source.refill(Credit(pull)) match
