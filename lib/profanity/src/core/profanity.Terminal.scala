@@ -109,10 +109,10 @@ object Terminal:
   // `disable` sequence.
   case class Feature(enable: Text, disable: Text):
     // Emits the turn-on sequence, runs `body`, and always emits the turn-off sequence
-    // afterwards. Requires a `Terminal`, so a feature can only be applied inside a
-    // terminal session; the `Stdio` for writing the sequences is taken from it.
-    def apply[result](body: => result)(using terminal: Terminal): result =
-      given Stdio = terminal.stdio
+    // afterwards. The sequences go to a `Stdio`, which inside a terminal session is the
+    // terminal's (`terminalStdio`); the terminal itself is not taken, since the body is
+    // what uses it, and uses it exclusively.
+    def apply[result](body: => result)(using stdio: Stdio): result =
       Out.print(enable)
       try body finally Out.print(disable)
 
@@ -217,13 +217,13 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
 
   val events: Relay[Terminal.Event] = Relay()
 
-  // A fresh single-owner drain of the shared event queue per call, batching
-  // queued events into windows across the producer boundary. Sealed: the
-  // `Interactivity` interface is pure-typed, exactly as `Spool.iterator` was
-  // before it — the endpoint is reachable only through this iterator.
-  def eventIterator(): Iterator[Terminal.Event] =
-    // [live-view] pure-typed event iterator over live relay
-    caps.unsafe.unsafeAssumePure(events.stream.records)
+  // The one drain of the event queue, batching queued events into windows across the producer
+  // boundary. A relay's stream is single-owner and is made once, so the terminal holds it, and
+  // every call hands on the same iterator, as `Interactivity` says: the events are the
+  // terminal's, and what reads them cannot outlive it or be shared apart from it.
+  private val drain: Iterator[Terminal.Event]^ = events.stream.records
+
+  update def eventIterator(): Iterator[Terminal.Event]^{this} = drain
 
   // The handler is bound over block locals (not fields) so it stays pure: `Console.trap`
   // takes a pure `PartialFunction`, and a reference to `out` or `events` through `this`

@@ -46,7 +46,7 @@ import turbulence.*
 given terminalStdio: (terminal: Terminal) => Stdio = terminal.stdio
 
 
-def interactive[result](block: (terminal: Terminal) ?=> result)
+def interactive[result](block: (terminal: Terminal^) ?=> result)
   ( using console:     Console,
           monitor:     Monitor,
           probate:     Probate,
@@ -57,7 +57,7 @@ def interactive[result](block: (terminal: Terminal) ?=> result)
 
   // The session terminal retains the ambient monitor; the checker cannot see that the
   // teardown accesses below are not aliased writers.
-  given terminal: Terminal = Terminal()
+  given terminal: (Terminal^) = Terminal()
 
   // The core session: raw mode, the caller's block, then input/event teardown.
   def session: result =
@@ -85,12 +85,15 @@ def interactive[result](block: (terminal: Terminal) ?=> result)
       terminal.pumpInput.attend()
 
   // Apply every in-scope `Terminal.Feature` around the session, nested so that each
-  // turns off (in its own try/finally) in the reverse of the order it turned on.
+  // turns off (in its own try/finally) in the reverse of the order it turned on. The
+  // sequences are written to the terminal's `Stdio`, taken once here: the terminal itself is
+  // the block's alone while the block runs.
+  val stdio0: Stdio = terminal.stdio
+
   def applyFeatures(remaining: List[Terminal.Feature]): result = remaining.absolve match
     case Nil             => session
     case feature :: rest =>
-      // Each feature wraps the session around the same single-owner terminal.
-      feature(applyFeatures(rest))
+      feature(applyFeatures(rest))(using stdio0)
 
   applyFeatures(features.values.to(List))
 
