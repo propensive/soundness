@@ -1471,6 +1471,11 @@ object anticipation extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object text extends Component(symbolism.core, murmuration.core):
+    // How a `Double` or a `Float` is written is the platform's (`text-jvm`) wherever that is as
+    // Java writes it, which Scala Native's is too; Scala.js writes them as JavaScript does, and
+    // compiles the twin which makes Java's text of that (`text-js`).
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "text-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "text-js")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object opaque extends Component(text):
