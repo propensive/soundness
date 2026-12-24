@@ -959,6 +959,11 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             val big = Data.fill(100000)(_.toByte)
             val writer = intake.transfer: (intake, _, _) ?=> relent(intake().put(big))
             writer.cancel()
+
+            // A cancelled task is not yet a finished one: the block waits for it to end, which
+            // is the release this test is of, and what the probate would otherwise find
+            // undone whenever the block got to its end first.
+            safely(writer.await())
             true
       . assert(identity)
 
