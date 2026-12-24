@@ -138,7 +138,9 @@ object protointernal extends anteprotointernal:
 
       case _ =>
         count =>
-        val components = count.components.stdlib
+        // As a list, and not the map it is: a standard-library map which is mapped to
+        // anything but pairs is mapped as if to pairs on Scala Native, and fails
+        val components = count.components.stdlib.toList
         val nonzero = components.filter(_(1) != 0)
         val shown = if nonzero.isEmpty then components.takeRight(1) else nonzero
         shown.map { (unit, count) => count.tt.s+unit }.mkString(" ").tt
