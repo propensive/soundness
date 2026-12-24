@@ -19,7 +19,7 @@ each. The status is 0 if every suite passed, and 1 otherwise.
 
 The terms are a selection, as `fume run` takes one, and are given to each suite.
 """
-import os, platform, re, shutil, subprocess, sys, time
+import os, platform, re, shutil, subprocess, sys, time, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEVICE = '/data/local/tmp/soundness-suites.apk'
@@ -44,6 +44,10 @@ def target(name):
 
 def plain(text): return re.sub(r'\x1b\][^\x1b]*\x1b\\|\x1b\[[0-9;]*m', '', text)
 
+# Where Fury keeps what it makes of a module: beneath its universe, but for the JVM's.
+def place(directory, module, universe):
+  return os.path.join(directory, module) if universe == 'jvm' else os.path.join(directory, module, universe)
+
 # Builds the artifact, and says where Fury put it. Fury's status is not relied on, since it is
 # 5 when an artifact for another machine's platform was not made, as well as when this one's
 # was not: the artifact is looked for where the build says it went.
@@ -56,14 +60,14 @@ def build(module, universe, artifact, fresh):
     open(os.path.join(ROOT, 'out', 'platform-tests', module.replace('/', '-') + '.build.log'), 'w').write(output)
     found = re.findall(r'into (/\S+)', output)
     if found:
-      path = os.path.join(found[-1], module, universe, 'artifacts', artifact)
+      path = os.path.join(place(found[-1], module, universe), 'artifacts', artifact)
       if os.path.exists(path): return path
     failed = [line for line in output.split('\n') if '✗' in line or 'not built' in line or 'not made' in line]
     print('\n'.join(failed[:40]))
     sys.exit(f'platform-test: {module} was not built; see out/platform-tests/{module.replace("/", "-")}.build.log')
   log = os.path.join(ROOT, 'out', 'platform-tests', module.replace('/', '-') + '.build.log')
   found = re.findall(r'into (/\S+)', open(log).read()) if os.path.exists(log) else []
-  path = os.path.join(found[-1], module, universe, 'artifacts', artifact) if found else ''
+  path = os.path.join(place(found[-1], module, universe), 'artifacts', artifact) if found else ''
   if not os.path.exists(path): sys.exit(f'platform-test: nothing has been built for {module}; run without --no-build')
   return path
 
@@ -85,7 +89,39 @@ def prepare(name, path):
     need('adb', 'reaches the device or emulator the suites run on')
     state = subprocess.run(['adb', 'get-state'], capture_output=True, text=True)
     if state.stdout.strip() != 'device': sys.exit('platform-test: adb reaches no device; start an emulator (`emulator -avd <name>`) or attach one')
-    subprocess.run(['adb', 'push', path, DEVICE], check=True, capture_output=True)
+    subprocess.run(['adb', 'push', resourced(path), DEVICE], check=True, capture_output=True)
+
+# Fury's APK has the classes of every module, dexed, and none of their resources, which a
+# library reads through its class loader: the tables of Unicode, the Time Zone Database. The
+# copy which is pushed has them added, from the classes of each module the program was compiled
+# against. It is never installed, so nothing checks the signature this leaves stale.
+def resourced(path):
+  options = os.path.join(os.path.dirname(os.path.dirname(path)), 'options')
+  lines = open(options).read().split('\n')
+  classpath = lines[lines.index('-classpath') + 1].split(':') if '-classpath' in lines else []
+  roots = [os.path.join(os.path.dirname(os.path.dirname(path)), 'classes')] + classpath
+  copy = os.path.join(ROOT, 'out', 'platform-tests', 'suites-resourced.apk')
+  shutil.copyfile(path, copy)
+
+  with zipfile.ZipFile(copy, 'a', zipfile.ZIP_DEFLATED) as archive:
+    present = set(archive.namelist())
+
+    for root in roots:
+      if os.path.isdir(root):
+        for directory, _, files in os.walk(root):
+          for file in files:
+            name = os.path.relpath(os.path.join(directory, file), root)
+            if not name.endswith(('.class', '.tasty', '.sjsir', '.nir')) and name not in present:
+              present.add(name)
+              archive.write(os.path.join(directory, file), name)
+      elif root.endswith('.jar') and os.path.exists(root):
+        with zipfile.ZipFile(root) as jar:
+          for name in jar.namelist():
+            if not name.endswith(('/', '.class', '.tasty')) and not name.startswith('META-INF/') and name not in present:
+              present.add(name)
+              archive.writestr(name, jar.read(name))
+
+  return copy
 
 def main():
   arguments = sys.argv[1:]
