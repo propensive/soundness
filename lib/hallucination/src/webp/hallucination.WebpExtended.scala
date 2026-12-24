@@ -217,13 +217,13 @@ private[hallucination] object WebpExtended:
   private def read3(data: Data, offset: Int): Int =
     data.u8(offset) | (data.u8(offset + 1) << 8) | (data.u8(offset + 2) << 16)
 
+  // The four bytes of a chunk's name as four characters, each the character of its byte. No
+  // charset reads them: a name is ASCII, and a byte which is not is no part of any name, where
+  // a decoder would have to say what it made of one.
   private def fourcc(data: Data, offset: Int): String =
     String
       ( scala.Array
-          ( data.readUnchecked(offset),
-            data.readUnchecked(offset + 1),
-            data.readUnchecked(offset + 2),
-            data.readUnchecked(offset + 3) ),
-        "UTF-8" )
-
-    . nn
+          ( (data.readUnchecked(offset) & 0xff).toChar,
+            (data.readUnchecked(offset + 1) & 0xff).toChar,
+            (data.readUnchecked(offset + 2) & 0xff).toChar,
+            (data.readUnchecked(offset + 3) & 0xff).toChar ) )

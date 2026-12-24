@@ -39,7 +39,9 @@ import anticipation.*
 // A forward byte cursor over the fully-buffered image `data`. JPEG is parsed from a `Read` stream
 // in the reference (image-rs/jpeg-decoder); since Hallucination decodes from a materialised
 // `Data`, a position cursor serves the same role. Reads past the end throw
-// `IndexOutOfBoundsException`, caught by `JpegCodec` and reported as a truncated image.
+// `IndexOutOfBoundsException`, caught by `JpegCodec` and reported as a truncated image: the
+// end is checked for here, since an index beyond an array is not an exception which can be
+// caught on Scala.js.
 // The frozen `data` field is pure under `-Zfrozen-pure`, so it leaves the holder's `this`
 // exclusive.
 private[hallucination] final class JpegReader(data: Data, start: Int)
@@ -49,6 +51,7 @@ extends caps.Mutable:
   def position: Int = pos
 
   update def u8(): Int =
+    if pos >= data.length then throw IndexOutOfBoundsException()
     val byte = data(pos) & 0xff
     pos += 1
     byte
@@ -57,6 +60,7 @@ extends caps.Mutable:
   update def u16(): Int = (u8() << 8) | u8()
 
   update def readExact(buffer: scala.Array[Byte]): Unit =
+    if pos + buffer.length > data.length then throw IndexOutOfBoundsException()
     var index = 0
 
     while index < buffer.length do

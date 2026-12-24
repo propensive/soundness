@@ -99,8 +99,11 @@ private[hallucination] object WebpCodec:
         case _ =>
           abort(Raster.Error(Webp(), Reason.BadSignature))
 
-    catch case _: (IndexOutOfBoundsException | NegativeArraySizeException) =>
-      abort(Raster.Error(Webp(), Reason.Truncated))
+    // Two cases, and not one of a union of the two: Scala.js catches such a union as whatever
+    // its members share, which is every `RuntimeException`, and an `abort` within is one.
+    catch
+      case _: IndexOutOfBoundsException  => abort(Raster.Error(Webp(), Reason.Truncated))
+      case _: NegativeArraySizeException => abort(Raster.Error(Webp(), Reason.Truncated))
 
   // Builds an opaque RGB raster from a decoded VP8 lossy frame.
   private def lossy(frame: Vp8Frame): Raster =
@@ -113,13 +116,13 @@ private[hallucination] object WebpCodec:
       (rgba(index*4) & 0xffL) << 24 | (rgba(index*4 + 1) & 0xffL) << 16 |
         (rgba(index*4 + 2) & 0xffL) << 8 | (rgba(index*4 + 3) & 0xffL)
 
+  // The four bytes of a chunk's name as four characters, each the character of its byte. No
+  // charset reads them: a name is ASCII, and a byte which is not is no part of any name, where
+  // a decoder would have to say what it made of one.
   private def fourcc(data: Data, offset: Int): String =
     String
       ( scala.Array
-          ( data.readUnchecked(offset),
-            data.readUnchecked(offset + 1),
-            data.readUnchecked(offset + 2),
-            data.readUnchecked(offset + 3) ),
-        "UTF-8" )
-
-    . nn
+          ( (data.readUnchecked(offset) & 0xff).toChar,
+            (data.readUnchecked(offset + 1) & 0xff).toChar,
+            (data.readUnchecked(offset + 2) & 0xff).toChar,
+            (data.readUnchecked(offset + 3) & 0xff).toChar ) )

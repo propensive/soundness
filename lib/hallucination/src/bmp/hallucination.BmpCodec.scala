@@ -135,8 +135,11 @@ private[hallucination] object BmpCodec:
           case _ =>
             abort(Raster.Error(Bmp(), Reason.UnsupportedVariant))
 
-    catch case _: (IndexOutOfBoundsException | NegativeArraySizeException) =>
-      abort(Raster.Error(Bmp(), Reason.Truncated))
+    // Two cases, and not one of a union of the two: Scala.js catches such a union as whatever
+    // its members share, which is every `RuntimeException`, and an `abort` within is one.
+    catch
+      case _: IndexOutOfBoundsException  => abort(Raster.Error(Bmp(), Reason.Truncated))
+      case _: NegativeArraySizeException => abort(Raster.Error(Bmp(), Reason.Truncated))
 
   def encode(raster: Raster): Data =
     val rowSize = (raster.width*3 + 3)& -4
