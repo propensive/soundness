@@ -129,7 +129,7 @@ def main():
     started = time.time()
 
     try:
-      run = subprocess.run(command(name, path, ['--suite', suite] + terms), capture_output=True, timeout=timeout)
+      run = subprocess.run(command(name, path, ['--suite', suite, '--diagnose=inspect,contrast'] + terms), capture_output=True, timeout=timeout)
       output = run.stdout.decode('utf-8', 'replace') + run.stderr.decode('utf-8', 'replace')
       status = run.returncode
     except subprocess.TimeoutExpired as expired:
@@ -137,14 +137,18 @@ def main():
       status = None
 
     open(os.path.join(logs, suite + '.log'), 'w').write(output)
-    counted = re.findall(r'^(\d+) passed, (\d+) failed\s*$', output, re.M)
-    passed, unpassed = (int(counted[-1][0]), int(counted[-1][1])) if counted else (0, 0)
+    # A line for each test, `[outcome] path`: an aspiration which is not yet met is no failure,
+    # and neither is a suite with no tests, whose status is 1 for having nothing to show
+    outcomes = re.findall(r'^\[([a-z-]+)\] ', output, re.M)
+    passed = sum(1 for outcome in outcomes if outcome in ('pass', 'aspire-pass'))
+    unpassed = sum(1 for outcome in outcomes if outcome in ('fail', 'throws', 'check-throws'))
+    finished = re.search(r'^\d+ passed, \d+ failed\s*$', output, re.M)
     passes += passed; failures += unpassed
     elapsed = f'{time.time() - started:6.1f}s'
 
     if status is None: verdict = f'TIMEOUT  after {timeout}s'
-    elif not counted: verdict = f'CRASH    status {status}, and no result'
-    elif status == 0 and unpassed == 0: verdict = f'pass     {passed} passed'
+    elif not finished: verdict = f'CRASH    status {status}, and no result'
+    elif status in (0, 1) and unpassed == 0: verdict = f'pass     {passed} passed'
     elif status in (0, 1): verdict = f'FAIL     {unpassed} failed, {passed} passed'
     else: verdict = f'THREW    status {status}; {unpassed} failed, {passed} passed'
 
