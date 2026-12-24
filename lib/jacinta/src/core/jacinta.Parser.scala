@@ -151,6 +151,9 @@ private[jacinta] object Parser:
   private[jacinta] object pool extends Reserve[Parser^{}]:
     protected def make(): Parser^ = new Parser
 
+    // A parser holds its cursor for one parse: it is given back holding none.
+    override protected def settle(parser: Parser^): Unit = parser.relinquish()
+
   def parse(source: Data, mode: Json.NumberMode, tuning: Json.Tuning): Raw raises Parse.Error =
     pool.lend: parser =>
       parser.tracking = false
@@ -346,12 +349,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   update def resetData(input: Data): Unit =
     if tracking then
       import zephyrine.lineation.linefeedByte
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor[Data](input))
     else
       import Lineation.untrackedData
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor[Data](input))
 
     syncFrom()
     stringCursor = 0
@@ -364,12 +365,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   update def resetIterator(consume input: Iterator[Data]^): Unit =
     if tracking then
       import zephyrine.lineation.linefeedByte
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor(input))
     else
       import Lineation.untrackedData
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor(input))
 
     syncFrom()
     stringCursor = 0
@@ -382,12 +381,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   update def resetStream(consume input: (Stream[Data] over Credit)^): Unit =
     if tracking then
       import zephyrine.lineation.linefeedByte
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor(input))
     else
       import Lineation.untrackedData
-      val fresh = Cursor[Data](input)
-      cursor0 = Universal.cast[AnyRef](fresh)
+      adopt(Cursor(input))
 
     syncFrom()
     stringCursor = 0

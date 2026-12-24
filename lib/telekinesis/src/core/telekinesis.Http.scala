@@ -435,8 +435,8 @@ object Http:
     // `maxRequestLine` and `maxHeaders` bound how many bytes the request line and
     // the header block may occupy, yielding `414`/`431` (rather than reading an
     // unbounded amount) — the scan aborts mid-token once the cap is crossed.
-    def parseHead
-      ( cursor: Cursor[Data, {}]^, maxRequestLine: Int = 8192, maxHeaders: Int = 65536 )
+    def parseHead[cap^]
+      ( cursor: Cursor[Data, cap]^, maxRequestLine: Int = 8192, maxHeaders: Int = 65536 )
       ( using Tactic[Http.Request.Error] )
     :   Head =
 
@@ -554,7 +554,7 @@ object Http:
       Head(method, version, host, target, headers)
 
     def parse(stream: Chain[Data])(using Tactic[Http.Request.Error]): Request^ =
-      val cursor = Cursor[Data](stream.filter(!_.nil))
+      val cursor = Cursor(stream.filter(!_.nil))
       val head = parseHead(cursor)
 
       Request
@@ -575,7 +575,7 @@ object Http:
     def parse(consume input: (Stream[Data] over Credit)^)(using Tactic[Http.Request.Error])
     :   Request^ =
 
-      val cursor = Cursor[Data](input)
+      val cursor = Cursor(input)
       val head = parseHead(cursor)
 
       // Sealed like `Response.parse`: the cursor is single-owner and reachable
@@ -602,7 +602,7 @@ object Http:
     // pipelined request on a kept-alive connection). It never reads past the
     // body, so it never blocks waiting for bytes that will not arrive until the
     // client has our response.
-    def fixedBody(cursor: Cursor[Data, {}]^, length: Int)
+    def fixedBody[cap^](cursor: Cursor[Data, cap]^, length: Int)
     :   (Stream[Data] over Credit)^{cursor, caps.any} =
 
       streamOf(cursor, length)
@@ -613,7 +613,7 @@ object Http:
     // length or a truncated stream simply ends the body. Consumes CRLFs with
     // `advance` (not `next`), so it never reads past the body's final `\r\n`
     // (see `parseHead`).
-    def chunkedBody(cursor: Cursor[Data, {}]^)
+    def chunkedBody[cap^](cursor: Cursor[Data, cap]^)
     :   (Stream[Data] over Credit)^{cursor, caps.any} =
 
       new Stream[Data]:
@@ -1017,7 +1017,7 @@ object Http:
     def parse(stream: Chain[Data], bodiless: Boolean = false)
     :   Response raises Http.Response.Error =
 
-      parseCursor(Cursor[Data](stream.filter(!_.nil)), bodiless)
+      parseCursor(Cursor(stream.filter(!_.nil)), bodiless)
 
     // The endpoint form: the response is parsed straight off the connection's pull
     // endpoint, with no lazy-list view. The tactic is a plain using-parameter: a
@@ -1025,7 +1025,7 @@ object Http:
     def parse(consume input: (Stream[Data] over Credit)^)(using Tactic[Http.Response.Error])
     :   Response =
 
-      parseCursor(Cursor[Data](input), false)
+      parseCursor(Cursor(input), false)
 
     // As above, with `bodiless` marking a response to a `HEAD` request, which
     // repeats the `GET` framing headers but carries no body (RFC 7230 §3.3.3).
@@ -1034,7 +1034,7 @@ object Http:
       ( using Tactic[Http.Response.Error] )
     :   Response =
 
-      parseCursor(Cursor[Data](input), bodiless)
+      parseCursor(Cursor(input), bodiless)
 
     case class Head(version: Version, status: Status, headers: List[Header])
 
@@ -1043,7 +1043,7 @@ object Http:
     // message body. The symmetric twin of `Request.parseHead`; factored out so a
     // client driving a single cursor across a kept-alive connection can frame
     // the body itself (e.g. an `Http.Session` lending streaming bodies).
-    def parseHead(cursor: Cursor[Data, {}]^)(using Tactic[Http.Response.Error]): Head =
+    def parseHead[cap^](cursor: Cursor[Data, cap]^)(using Tactic[Http.Response.Error]): Head =
       inline def expected(char: Char): Diagnostics ?=> Http.Response.Error =
         Http.Response.Error(Http.Response.Error.Reason.Expectation(char, cursor.peek.asInt.toChar))
 
@@ -1142,7 +1142,7 @@ object Http:
 
       Head(version, status, headers.reverse)
 
-    private def parseCursor(consume cursor: Cursor[Data, {}]^, bodiless: Boolean)
+    private def parseCursor[cap^](consume cursor: Cursor[Data, cap]^, bodiless: Boolean)
       ( using Tactic[Http.Response.Error] )
     :   Response =
 

@@ -2034,6 +2034,9 @@ object Yaml extends Yaml1, Dynamic:
     private object pool extends Reserve[Parser^{}]:
       protected def make(): Parser^ = new Parser
 
+      // A parser holds its cursor for one parse: it is given back holding none.
+      override protected def settle(parser: Parser^): Unit = parser.relinquish()
+
     // Untracked entry points — preserved byte-identical to the historical
     // shape so callers that don't need position tracking pay no cost.
     def parse(input: Text)(using Tactic[Parse.Error]): Yaml.Ast =
@@ -2257,11 +2260,11 @@ object Yaml extends Yaml1, Dynamic:
     update def resetText(input: Text): Unit =
       import hieroglyph.codepages.utf8Codepage
       val data: Data = input.in[Data]
-      cursor0 = Universal.cast[AnyRef](makeCursor(data))
+      adopt(makeCursor(data))
       resetParserState()
 
     update def resetData(input: Data): Unit =
-      cursor0 = Universal.cast[AnyRef](makeCursor(input))
+      adopt(makeCursor(input))
       resetParserState()
 
     // As `resetData`, over a pull endpoint: the cursor refills from the
@@ -2269,7 +2272,11 @@ object Yaml extends Yaml1, Dynamic:
     // block. The stream is adopted by the cursor — single ownership passes
     // with the call, by the `accept` convention.
     update def resetStream(consume input: (Stream[Data] over Credit)^)(using Buffering): Unit =
-      cursor0 = Universal.cast[AnyRef](makeStreamCursor(input))
+      // The stream is consumed by whichever cursor is built. The lineation is passed by name
+      // because a `give` block would close over the consumed stream; the two are mutually
+      // exclusive, as in `makeCursor`.
+      if tracking then adopt(Cursor(input)(using lineation0 = zephyrine.lineation.linefeedByte))
+      else adopt(Cursor(input)(using lineation0 = Lineation.untrackedData))
       resetParserState()
 
     // Build a `Cursor[Data, {}]` with the appropriate `Lineation`. The two
@@ -2280,16 +2287,6 @@ object Yaml extends Yaml1, Dynamic:
     private update def makeCursor(input: Data): Cursor[Data, {}]^ =
       if tracking then zephyrine.lineation.linefeedByte.give(Cursor[Data](input))
       else Lineation.untrackedData.give(Cursor[Data](input))
-
-    // As `makeCursor`, over a pull endpoint (see the mutually-exclusive
-    // `Lineation` note above).
-    private update def makeStreamCursor(consume input: (Stream[Data] over Credit)^)(using Buffering)
-    :   Cursor[Data, {}]^ =
-
-      // The stream is consumed by whichever cursor is built. The lineation is passed by name
-      // because a `give` block would close over the consumed stream.
-      if tracking then Cursor[Data](input)(using lineation0 = zephyrine.lineation.linefeedByte)
-      else Cursor[Data](input)(using lineation0 = Lineation.untrackedData)
 
     private update def resetParserState(): Unit =
       syncFrom()

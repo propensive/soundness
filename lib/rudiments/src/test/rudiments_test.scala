@@ -1341,6 +1341,42 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         . map(_.message.tt)
       . assert(_.exists(_.contains(t"outlives its scope")))
 
+      // What an instance took up for one use is let go as it is given back, however the use
+      // ended, so that the reserve keeps nothing a use lent it.
+      class Inkwell extends scala.caps.ExclusiveCapability:
+        private val ink: java.util.concurrent.atomic.AtomicReference[String | Null] =
+          java.util.concurrent.atomic.AtomicReference(null)
+
+        def fill(colour: String): Unit = ink.set(colour)
+        def drain(): Unit = ink.set(null)
+        def filled: Boolean = ink.get() != null
+
+      object inkwells extends Reserve[Inkwell^{}]:
+        protected def make(): Inkwell^ = new Inkwell
+        override protected def settle(inkwell: Inkwell^): Unit = inkwell.drain()
+
+      test(m"An instance is settled as its loan ends"):
+        inkwells.lend(_.fill("sepia"))
+        inkwells.lend(_.filled)
+      . assert(!_)
+
+      test(m"An instance is settled when its loan ends in an exception"):
+        try
+          inkwells.lend: inkwell =>
+            inkwell.fill("indigo")
+            throw new RuntimeException("blot")
+        catch case _: Exception => ()
+
+        inkwells.lend(_.filled)
+      . assert(!_)
+
+      test(m"An instance given back by hand is settled too"):
+        val taken = inkwells.take()
+        taken.fill("vermilion")
+        inkwells.give(taken)
+        inkwells.lend(_.filled)
+      . assert(!_)
+
     suite(m"Scribe tests"):
       test(m"`Array.scribe` fills through branded indices"):
         Array.scribe[Int](4) { scribe => extent => extent.each { i => scribe(i) = i.n0*2 } }

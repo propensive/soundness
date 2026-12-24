@@ -3329,14 +3329,14 @@ object Xml extends Tag.Container
       new XmlParser(Cursor[Data](data), tracking = false)
 
     def fromDataChain(input: Chain[Data])(using XmlSchema, Scope, Namespacing): XmlParser^ =
-      new XmlParser(Cursor[Data](input), tracking = false)
+      new XmlParser(Cursor(input), tracking = false)
 
     // A pull endpoint: the cursor reads each region in place (see `Cursor.apply`).
     def fromStream(consume input: (Stream[Data] over Credit)^)(using Buffering)
       ( using XmlSchema, Scope, Namespacing )
     :   XmlParser^ =
 
-      new XmlParser(Cursor[Data](input), tracking = false)
+      new XmlParser(Cursor(input), tracking = false)
 
     // The text-input forms encode to UTF-8 and read the bytes; their error offsets are
     // converted back to chars (`charOffsets`), the units of the text supplied.
@@ -3347,7 +3347,7 @@ object Xml extends Tag.Container
     :   XmlParser^ =
 
       new XmlParser
-        ( Cursor[Data](input.via(hieroglyph.codepages.utf8Codepage)),
+        ( Cursor(input.via(hieroglyph.codepages.utf8Codepage)),
           tracking = false,
           charOffsets = true )
 
@@ -3357,7 +3357,7 @@ object Xml extends Tag.Container
     def fromChain(consume input: Chain[BaseText]^)(using XmlSchema, Scope, Namespacing)
     :   XmlParser^ =
 
-      new XmlParser(Cursor[Data](utf8(input)), tracking = false, charOffsets = true)
+      new XmlParser(Cursor(utf8(input)), tracking = false, charOffsets = true)
 
     // The legacy interoperation shape: a stdlib `Iterator` of chunks.
     def fromIterator(consume input: Iterator[BaseText]^)(using XmlSchema, Scope, Namespacing)
@@ -3377,14 +3377,14 @@ object Xml extends Tag.Container
 
     def fromDataChainTracked(input: Chain[Data])(using XmlSchema, Scope, Namespacing): XmlParser^ =
       import zephyrine.lineation.linefeedByte
-      new XmlParser(Cursor[Data](input), tracking = true)
+      new XmlParser(Cursor(input), tracking = true)
 
     def fromStreamTracked(consume input: (Stream[Data] over Credit)^)(using Buffering)
       ( using XmlSchema, Scope, Namespacing )
     :   XmlParser^ =
 
       import zephyrine.lineation.linefeedByte
-      new XmlParser(Cursor[Data](input), tracking = true)
+      new XmlParser(Cursor(input), tracking = true)
 
     def fromTextTracked(text: BaseText)(using XmlSchema, Scope, Namespacing): XmlParser^ =
       import zephyrine.lineation.linefeedByte
@@ -3394,7 +3394,7 @@ object Xml extends Tag.Container
     :   XmlParser^ =
 
       import zephyrine.lineation.linefeedByte
-      new XmlParser(Cursor[Data](utf8(input)), tracking = true, charOffsets = true)
+      new XmlParser(Cursor(utf8(input)), tracking = true, charOffsets = true)
 
     // The legacy interoperation shape: a stdlib `Iterator` of chunks.
     def fromIteratorTracked(consume input: Iterator[BaseText]^)
@@ -5408,7 +5408,7 @@ object Xml extends Tag.Container
     // which the interpolator checks after parsing
     new XmlParser
       // [chain-bridge] the chain retains the iterator, as the cursor's own loader would
-      ( Cursor[Data](XmlParser.utf8(scala.caps.unsafe.unsafeAssumePure(input.chain))),
+      ( Cursor(XmlParser.utf8(scala.caps.unsafe.unsafeAssumePure(input.chain))),
         tracking = false,
         callback,
         charOffsets = true )

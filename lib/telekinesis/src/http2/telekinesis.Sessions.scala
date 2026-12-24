@@ -84,7 +84,7 @@ private[telekinesis] object Sessions:
       try duplex.send(Http.Request.serialize(request)) catch
         case error: ji.IOException => abort(Connect.Error(Unknown))
 
-      val cursor = Cursor[Data](duplex.source)
+      val cursor = Cursor(duplex.source)
 
       val head: Http.Response.Head =
         try

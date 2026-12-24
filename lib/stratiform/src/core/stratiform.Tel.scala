@@ -3122,7 +3122,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case PositionTracking.Off => parse(bytes)
 
   // The same, for a document read from a cursor as it arrives.
-  private[stratiform] def parseTracking(cursor: Cursor[Data, {}]^)(using PositionTracking)
+  private[stratiform] def parseTracking(cursor: Cursor[Data, ?]^)(using PositionTracking)
   :   (Tactic[Tel.Error]^) ?->{cursor} Tel =
 
     summon[PositionTracking] match
@@ -3135,13 +3135,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   // A byte stream as the parser's cursor, filled as the parser reaches the end of what it has:
   // the input is read as it arrives rather than gathered first. The parser counts lines itself,
-  // so the cursor's lineation is untracked, as for a whole `Data`. The non-consume `accept` and
-  // `load` that call this cross the stream to the consuming cursor as a neutral reference.
+  // so the cursor's lineation is untracked, as for a whole `Data`. The non-consume `load` that
+  // calls this crosses the stream to the consuming cursor as a neutral reference.
   private[stratiform] def streamed(stream: (Stream[Data] over Credit)^)(using Buffering)
-  :   Cursor[Data, {}]^ =
+  :   Cursor[Data, ?]^ =
 
     import zephyrine.Lineation.untrackedData
-    Cursor[Data](Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)))
+    Cursor(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)))
 
   // Fold the parser's flat pre-order stream of `positionStride`-int records — one
   // per compound, in recursive-descent order — into the navigable packed
@@ -3531,7 +3531,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     import zephyrine.Lineation.untrackedData
     parseDirect(Cursor[Data](input), parsable)
 
-  private def parseDirect[value](cursor: Cursor[Data, {}]^, parsable: (value is Tel.Parsable)^)
+  private def parseDirect[value](cursor: Cursor[Data, ?]^, parsable: (value is Tel.Parsable)^)
     ( using tactic: Tactic[Tel.Error], tracking: PositionTracking )
   :   value =
 
@@ -4167,12 +4167,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private[stratiform] object pool extends Reserve[Parser^{}]:
       protected def make(): Parser^ = new Parser()
 
-    def parse(cursor: Cursor[Data, {}]^): (Tactic[Tel.Error]^) ?->{cursor} Tel.Document =
+      // A parser holds its cursor for one parse: it is given back holding none.
+      override protected def settle(parser: Parser^): Unit = parser.relinquish()
+
+    def parse(cursor: Cursor[Data, ?]^): (Tactic[Tel.Error]^) ?->{cursor} Tel.Document =
       Tel.Parser.pool.lend: p =>
         p.reset(cursor, Unset)
         p.parse()
 
-    def parse(cursor: Cursor[Data, {}]^, schema: Tels)
+    def parse(cursor: Cursor[Data, ?]^, schema: Tels)
     :   (Tactic[Tel.Error]^) ?->{cursor} Tel.Document =
 
       Tel.Parser.pool.lend: p =>
@@ -4207,7 +4210,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       import zephyrine.Lineation.untrackedData
       parseTracked(Cursor[Data](input))
 
-    def parseTracked(cursor: Cursor[Data, {}]^)
+    def parseTracked(cursor: Cursor[Data, ?]^)
     :   (Tactic[Tel.Error]^) ?->{cursor} (Tel.Document, Array[Int]^{}) =
 
       Tel.Parser.pool.lend: p =>
@@ -4226,7 +4229,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       import zephyrine.Lineation.untrackedData
       parseDocuments(Cursor[Data](input))
 
-    def parseDocuments(cursor: Cursor[Data, {}]^)
+    def parseDocuments(cursor: Cursor[Data, ?]^)
     :   (Tactic[Tel.Error]^) ?->{cursor} List[Tel.Document] =
 
       Tel.Parser.pool.lend: p =>
@@ -4235,7 +4238,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // A parser of its own over `cursor`, not the shared per-thread one, for a caller that steps
     // through the documents of a source across calls and must own the parser's state.
-    def owned(cursor: Cursor[Data, {}]^): Parser^ =
+    def owned(cursor: Cursor[Data, ?]^): Parser^ =
       val parser = new Parser()
       parser.reset(cursor, Unset)
       parser
@@ -5025,8 +5028,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // because previously-parsed Inlines reference the old one — we cannot
     // overwrite their cells. The keyword-fingerprint cache is preserved
     // across resets so frequent keywords stay interned.
-    private[stratiform] update def reset(c: Cursor[Data, {}]^, s: Optional[Tels]): Unit =
-      cursor0 = Universal.cast[AnyRef](c)
+    private[stratiform] update def reset(c: Cursor[Data, ?]^, s: Optional[Tels]): Unit =
+      adopt(c)
       schema = s
       cells  = Universal.cast[scala.Array[Byte]](null)
       pos    = 0

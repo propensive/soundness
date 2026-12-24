@@ -62,5 +62,5 @@ trait Detection extends Topical, Limited, Resultant:
   def mediaType: MediaType
 
   // Reads the whole of `cursor`, from where it stands, as the type this detection names.
-  def read(consume cursor: Cursor[Data, {}]^)(using aggregable: (Result is Aggregable by Data)^): Result =
+  def read[cap^](consume cursor: Cursor[Data, cap]^)(using aggregable: (Result is Aggregable by Data)^): Result =
     aggregable.accept(streamOf(cursor))

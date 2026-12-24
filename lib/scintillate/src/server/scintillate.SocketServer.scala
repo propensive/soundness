@@ -240,7 +240,7 @@ extends RequestServable:
   // Upstream #1570's kernel-stream body with this branch's cursor convention
   // (`Cursor[Data, {}]^`: a concrete cap argument, never `?`, which collapses inline
   // receiver proxies to read-only).
-  private def requestBody(cursor: Cursor[Data, {}]^, facts: HeadFacts^)
+  private def requestBody[cap^](cursor: Cursor[Data, cap]^, facts: HeadFacts^)
   :   (Stream[Data] over Credit)^{cursor, scala.caps.any} =
 
     if facts.chunked then Http.Request.chunkedBody(cursor)
@@ -275,7 +275,7 @@ extends RequestServable:
 
     // Handle one request off the cursor; return whether to keep the connection
     // alive for a further request.
-    def serveRequest(cursor: Cursor[Data, {}]^): Boolean =
+    def serveRequest[cap^](cursor: Cursor[Data, cap]^): Boolean =
       recover:
         case error: Http.Request.Error =>
           val response = Http.Response(errorStatus(error.reason))() + closeHeader
@@ -392,7 +392,7 @@ extends RequestServable:
         Log.warn(Httpd.Event.BrokenStream(length))
 
     . protect:
-      val cursor = Cursor[Data](Streamable.inputStream.stream(in))
+      val cursor = Cursor(Streamable.inputStream.stream(in))
       var continue = true
       while continue && !cursor.finished do continue = serveRequest(cursor)
 

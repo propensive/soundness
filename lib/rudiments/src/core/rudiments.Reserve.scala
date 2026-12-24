@@ -58,6 +58,11 @@ abstract class Reserve[resource <: AnyRef]:
   // A new instance, for a thread which has none, or whose own is on loan.
   protected def make(): resource^
 
+  // Called on an instance as it is given back, before it is kept: whatever it took up for the
+  // one use — an input it was reading, say — is let go here, so that the reserve, which lasts
+  // as long as its thread, keeps nothing which that use lent.
+  protected def settle(resource: resource^): Unit = ()
+
   private val slots: ThreadLocal[juca.AtomicReference[AnyRef | Null]] =
     new ThreadLocal[juca.AtomicReference[AnyRef | Null]]:
       override def initialValue(): juca.AtomicReference[AnyRef | Null] =
@@ -80,5 +85,6 @@ abstract class Reserve[resource <: AnyRef]:
     case resource => Universal.cast[resource^](resource)
 
   def give(consume resource: resource^): Unit =
+    settle(resource)
     // [field-purity] the consumed instance, held untyped until it is next taken
     slots.get.nn.lazySet(Universal.cast[AnyRef](resource))

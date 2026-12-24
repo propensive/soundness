@@ -65,7 +65,7 @@ object Multipart:
 
   // The boundary a body announces: its first line, which must begin `--`. Leaves the cursor
   // after the `\r` which ends that line.
-  private def inferred(cursor: Cursor[Data, {}]^)(using Tactic[Multipart.Error]): Data =
+  private def inferred[cap^](cursor: Cursor[Data, cap]^)(using Tactic[Multipart.Error]): Data =
     inline def expected(char: Char): Diagnostics ?=> Multipart.Error =
       Multipart.Error(Multipart.Error.Reason.Expected(char))
 
@@ -88,7 +88,7 @@ object Multipart:
             tactic:     Tactic[Multipart.Error] )
   :   Multipart =
 
-    val cursor = Cursor[Data](streamable.stream(input))
+    val cursor = Cursor(streamable.stream(input))
 
     inline def expected(char: Char): Diagnostics ?=> Multipart.Error =
       Multipart.Error(Multipart.Error.Reason.Expected(char))

@@ -55,11 +55,11 @@ object Media:
   //
   // An `Expanse`, or `Data` in memory, has random access, which lets a format be detected by
   // something a stream cannot reach, such as the index at the end of a ZIP file.
-  transparent inline def unapply[label <: Label](scrutinee: Cursor[Data, {}]^): Option[Any] =
+  transparent inline def unapply[label <: Label](scrutinee: Cursor[Data, ?]^): Option[Any] =
     Detectable.cursor[label, Plausible](scrutinee)
 
   transparent inline def unapply[label <: Label, floor <: Plausible]
-    ( scrutinee: Cursor[Data, {}]^ )
+    ( scrutinee: Cursor[Data, ?]^ )
   :   Option[Any] =
 
     Detectable.cursor[label, floor](scrutinee)

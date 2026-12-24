@@ -51,10 +51,15 @@ import zephyrine.*
 // what has arrived blocks on a live stream — so a detector should read no further than it needs.
 object Probe:
   // Runs `detect` over a probe of `cursor`, which is left where it was found.
-  private[gesticulate] def attempt(cursor: Cursor[Data, {}]^)(detect: Probe^ => Boolean)
+  private[gesticulate] def attempt(cursor: Cursor[Data, ?]^)(detect: Probe^ => Boolean)
   :   Boolean =
 
-    new Probe(cursor).attempt(detect)
+    // A probe is the same type whatever its cursor captures, since a detector is written
+    // against `Probe` alone. It reads the cursor only inside `attempt`, which this call
+    // brackets, and refuses every read afterwards (`live`), so the capture set which the
+    // cursor's type carries is live for as long as the probe reads through it.
+    // [live-view] probe over a cursor of any captures, read only within this call
+    new Probe(Universal.cast[Cursor[Data, {}]^](cursor)).attempt(detect)
 
 final class Probe private (cursor: Cursor[Data, {}]^) extends scala.caps.Mutable:
   private var live: Boolean = false

@@ -396,15 +396,13 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
   private[locomotion] update def resetChain(input: Chain[Data]): Unit =
     import Lineation.untrackedData
-    val fresh = Cursor[Data](input)
-    cursor0 = Universal.cast[AnyRef](fresh)
+    adopt(Cursor(input))
     boundary = Unbounded
     syncFrom()
 
   private[locomotion] update def resetStream(consume input: (Stream[Data] over Credit)^): Unit =
     import Lineation.untrackedData
-    val fresh = Cursor[Data](input)
-    cursor0 = Universal.cast[AnyRef](fresh)
+    adopt(Cursor(input))
     boundary = Unbounded
     syncFrom()
 

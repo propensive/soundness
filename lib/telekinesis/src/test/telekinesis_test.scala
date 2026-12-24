@@ -416,7 +416,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
               else t"HTTP/1.1 200 OK\r\n\r\n".in[Data]
 
           val live = Live()
-          val head = Http.Response.parseHead(Cursor[Data](live))
+          val head = Http.Response.parseHead(Cursor(live))
           (head.status, live.pulls)
         . assert(_ == (Http.NoContent, 1))
 
@@ -543,7 +543,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
       for blockSize <- blockSizes do
         test(m"fixedBody reads exactly N bytes at block size $blockSize"):
-          val cursor = Cursor[Data](chunks(t"hello world", blockSize).to[Chain])
+          val cursor = Cursor(chunks(t"hello world", blockSize).to[Chain])
           // [pump-overlap] body stream consumes cursor in test
           scala.caps.unsafe.unsafeAssumeSeparate:
             Http.Request.fixedBody(cursor, 5).memoize.utf8
@@ -551,7 +551,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         . assert(_ == t"hello")
 
         test(m"fixedBody leaves the cursor after the body at block size $blockSize"):
-          val cursor = Cursor[Data](chunks(t"hello world", blockSize).to[Chain])
+          val cursor = Cursor(chunks(t"hello world", blockSize).to[Chain])
           // [pump-overlap] body stream consumes cursor, cursor read after
           scala.caps.unsafe.unsafeAssumeSeparate:
             Http.Request.fixedBody(cursor, 5).memoize
@@ -563,7 +563,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
         test(m"chunkedBody decodes chunks at block size $blockSize"):
           val fixture = t"5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n"
-          val cursor = Cursor[Data](chunks(fixture, blockSize).to[Chain])
+          val cursor = Cursor(chunks(fixture, blockSize).to[Chain])
           // [pump-overlap] chunked body consumes cursor in test
           scala.caps.unsafe.unsafeAssumeSeparate:
             Http.Request.chunkedBody(cursor).memoize.utf8
@@ -572,7 +572,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
         test(m"chunkedBody leaves the cursor after the body at block size $blockSize"):
           val fixture = t"3\r\nabc\r\n0\r\n\r\nNEXT"
-          val cursor = Cursor[Data](chunks(fixture, blockSize).to[Chain])
+          val cursor = Cursor(chunks(fixture, blockSize).to[Chain])
           // [pump-overlap] chunked body consumes cursor, cursor read after
           scala.caps.unsafe.unsafeAssumeSeparate:
             Http.Request.chunkedBody(cursor).memoize

@@ -161,7 +161,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"Cursor[Data].next, 10 KB single block")
         ( target = 1*Second, operationSize = text10kSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.data10k))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.data10k))
             var n = 0
             while c.next() do n += 1
             n
@@ -172,7 +172,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"Cursor[Data].next over Stream, 100 × 100-byte blocks")
         ( target = 1*Second, operationSize = text10kSize ):
         '{
-            val c = Cursor[Data](Stream(zephyrine.Benchmarks.data10kFragments.to[Chain]))
+            val c = Cursor(Stream(zephyrine.Benchmarks.data10kFragments.to[Chain]))
             var n = 0
             while c.next() do n += 1
             n
@@ -248,7 +248,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"seek, a delimiter every 10 bytes")
         ( target = 1*Second, operationSize = spacedSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced10))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.spaced10))
             val space = Universal.cast[c.addressable.Operand](32.toByte)
             var count = 0
             while c.seek(space) do { count += 1; c.advance() }
@@ -258,7 +258,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"seek, a delimiter every 60 bytes")
         ( target = 1*Second, operationSize = spacedSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced60))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.spaced60))
             val space = Universal.cast[c.addressable.Operand](32.toByte)
             var count = 0
             while c.seek(space) do { count += 1; c.advance() }
@@ -268,7 +268,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"seek, a delimiter every 600 bytes")
         ( target = 1*Second, operationSize = spacedSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced600))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.spaced600))
             val space = Universal.cast[c.addressable.Operand](32.toByte)
             var count = 0
             while c.seek(space) do { count += 1; c.advance() }
@@ -278,7 +278,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"seek, a delimiter every 9000 bytes")
         ( target = 1*Second, operationSize = spacedSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced9000))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.spaced9000))
             val space = Universal.cast[c.addressable.Operand](32.toByte)
             var count = 0
             while c.seek(space) do { count += 1; c.advance() }
@@ -288,7 +288,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"scan, a delimiter every 10 bytes")
         ( target = 1*Second, operationSize = spacedSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced10))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.spaced10))
             val space = Universal.cast[c.addressable.Operand](32.toByte)
             var count = 0
             while c.scan(space) do { count += 1; c.advance() }
@@ -298,7 +298,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"scan, a delimiter every 60 bytes")
         ( target = 1*Second, operationSize = spacedSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced60))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.spaced60))
             val space = Universal.cast[c.addressable.Operand](32.toByte)
             var count = 0
             while c.scan(space) do { count += 1; c.advance() }
@@ -308,7 +308,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"scan, a delimiter every 600 bytes")
         ( target = 1*Second, operationSize = spacedSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced600))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.spaced600))
             val space = Universal.cast[c.addressable.Operand](32.toByte)
             var count = 0
             while c.scan(space) do { count += 1; c.advance() }
@@ -318,7 +318,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"scan, a delimiter every 9000 bytes")
         ( target = 1*Second, operationSize = spacedSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.spaced9000))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.spaced9000))
             val space = Universal.cast[c.addressable.Operand](32.toByte)
             var count = 0
             while c.scan(space) do { count += 1; c.advance() }
@@ -331,7 +331,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"datum + manual sentinel loop, 10 KB bytes (baseline)")
         ( target = 1*Second, operationSize = text10kSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.data10k))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.data10k))
             var acc = 0
 
             while !c.finished do
@@ -345,7 +345,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"peek loop, 10 KB bytes")
         ( target = 1*Second, operationSize = text10kSize ):
         '{
-            val c = Cursor[Data](Iterator(zephyrine.Benchmarks.data10k))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.data10k))
             var acc = 0
             while !c.finished do { acc ^= c.peek.asInt; c.advance() }
             acc
@@ -354,7 +354,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
       bench(m"peek loop, 10 KB chars")
         ( target = 1*Second, operationSize = text10kSize ):
         '{
-            val c = Cursor[Text](Iterator(zephyrine.Benchmarks.text10k))
+            val c = Cursor(Iterator(zephyrine.Benchmarks.text10k))
             var acc = 0
             while !c.finished do { acc ^= c.peek.asInt; c.advance() }
             acc

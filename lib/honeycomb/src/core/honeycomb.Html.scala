@@ -1183,7 +1183,7 @@ object Html extends Tag.Container
     // Native `Chain` sibling of `fromIterator`: same cursor construction, no
     // stdlib hop.
     def fromChain(input: Chain[BaseText], permissive: Boolean = false)(using Dom): HtmlParser^ =
-      new HtmlParser(Cursor[BaseText](input), permissive)
+      new HtmlParser(Cursor(input), permissive)
 
     // The legacy interoperation shape: a stdlib `Iterator` of chunks.
     // The parser keeps the callback, and so captures what the callback does: `cap`.
@@ -1194,7 +1194,7 @@ object Html extends Tag.Container
       ( using Dom )
     :   HtmlParser^{caps.any, cap} =
 
-      new HtmlParser(Cursor[BaseText](input), permissive, callback = callback)
+      new HtmlParser(Cursor(input), permissive, callback = callback)
 
     def fromStream(input: (Stream[BaseText] over Credit)^, permissive: Boolean = false)(using Dom)
     :   HtmlParser^ =
@@ -1205,7 +1205,7 @@ object Html extends Tag.Container
       val inputRef: AnyRef = Universal.cast[AnyRef](input)
 
       val stream = Universal.cast[(Stream[BaseText] over Credit)^](inputRef)
-      new HtmlParser(Cursor[BaseText](stream), permissive)
+      new HtmlParser(Cursor(stream), permissive)
 
     // Tracked variants, for `.load[Html]` under `parsing.trackPositions`: the cursor keeps
     // line/column lineation, so a mark records its position and `reset` restores it. The hot
@@ -1215,7 +1215,7 @@ object Html extends Tag.Container
     :   HtmlParser^ =
 
       import zephyrine.lineation.linefeedChar
-      new HtmlParser(Cursor[BaseText](input), permissive, tracking = true)
+      new HtmlParser(Cursor(input), permissive, tracking = true)
 
     def fromStreamTracked(input: (Stream[BaseText] over Credit)^, permissive: Boolean = false)
       ( using Dom )
@@ -1224,13 +1224,13 @@ object Html extends Tag.Container
       import zephyrine.lineation.linefeedChar
       val inputRef: AnyRef = Universal.cast[AnyRef](input)
       val stream = Universal.cast[(Stream[BaseText] over Credit)^](inputRef)
-      new HtmlParser(Cursor[BaseText](stream), permissive, tracking = true)
+      new HtmlParser(Cursor(stream), permissive, tracking = true)
 
   // An exclusive, stateful capability, like `caesura`'s parser: it CONSUMES its
   // cursor — single ownership moves into the parser — which is what entitles the
   // buffer-snapshot fields below to hold parameter-derived references.
   private[honeycomb] final class HtmlParser
-    ( consume cursor1:  Cursor[BaseText, ?]^,
+    ( cursor1:          Cursor[BaseText, ?]^,
       val permissive: Boolean      = false,
       val tracking:   Boolean      = false,
       // Invoked for null-placeholder holes during macro interpolation; by default, nothing. The

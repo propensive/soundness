@@ -84,12 +84,12 @@ object Tarfile:
   def read(consume stream: (Stream[Data] over Credit)^)(using tactic: Tactic[Tar.Error])
   :   Iterator[Tar.Entry]^ =
 
-    entryIterator(Cursor[Data](stream))
+    entryIterator(Cursor(stream))
 
   def from(consume stream: (Stream[Data] over Credit)^)(using Tactic[Tar.Error]): Tarfile =
     Tarfile(read(stream).to[List])
 
-  private def entryIterator(cursor: Cursor[Data, {}]^)(using tactic: Tactic[Tar.Error])
+  private def entryIterator[cap^](cursor: Cursor[Data, cap]^)(using tactic: Tactic[Tar.Error])
   :   Iterator[Tar.Entry]^{cursor, tactic, caps.any} =
 
     def truncated(needed: Int, got: Int): Nothing =
@@ -264,13 +264,13 @@ object Tarfile:
 
   // The next 512-byte block, or `Unset` at clean end-of-archive; a partial
   // block raises. One allocation per header block.
-  private def takeBlock(cursor: Cursor[Data, {}]^)(using Tactic[Tar.Error]): Optional[Data] =
+  private def takeBlock[cap^](cursor: Cursor[Data, cap]^)(using Tactic[Tar.Error]): Optional[Data] =
     if cursor.finished then Unset
     else cursor.take(abort(Tar.Error(Tar.Error.Reason.TruncatedStream(512, cursor.available))))(512)
 
   // An entry's `size` bytes of data plus its padding, in a single allocation
   // (the block-list fold this replaces reallocated per block).
-  private def takeData(cursor: Cursor[Data, {}]^, size: Int)(using Tactic[Tar.Error]): Data =
+  private def takeData[cap^](cursor: Cursor[Data, cap]^, size: Int)(using Tactic[Tar.Error]): Data =
     val padded = ((size + 511)/512)*512
 
     val data = cursor.take(abort(Tar.Error(Tar.Error.Reason.TruncatedStream(padded,
@@ -303,7 +303,7 @@ object Tarfile:
 
     builder.result().to(List)
 
-  private def readSparseExtensions(cursor: Cursor[Data, {}]^, hasMore: Boolean)
+  private def readSparseExtensions[cap^](cursor: Cursor[Data, cap]^, hasMore: Boolean)
     ( using Tactic[Tar.Error] )
   :   List[SparseSegment] =
 

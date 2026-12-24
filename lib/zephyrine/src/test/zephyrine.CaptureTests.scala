@@ -158,7 +158,7 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
 
       test(m"a method may take a hold and a mark of it"):
         demilitarize:
-          def rewind(cursor: Cursor[Text, {}]^)(using held: Cursor.Held)
+          def rewind[cap^](cursor: Cursor[Text, cap]^)(using held: Cursor.Held)
             ( mark: Cursor.Mark in held.type )
           :   Unit =
             cursor.cue(mark)
@@ -204,3 +204,45 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
             () => cursor.grab(start, start)
         . map(_.message)
       . assert(_.exists(_.contains("Separation failure")))
+
+    // A cursor over a source reads it at every refill, so its type carries what the source
+    // captures (#2895): it was `Cursor[data, {}]^` whatever it read.
+    suite(m"A cursor carries what its source captures"):
+      test(m"a cursor over a capturing iterator cannot be typed as pure"):
+        demilitarize:
+          def attempt(tactic: Tactic[Truncation.Error], source: Iterator[Text]^{tactic})
+          :   Cursor[Text, {}]^ =
+            Cursor(source)
+        . map(_.message.tt)
+      . assert(_.exists(_.contains(t"cannot flow into capture set {}")))
+
+      test(m"a cursor over a capturing iterator names what it captures"):
+        demilitarize:
+          def attempt(tactic: Tactic[Truncation.Error], source: Iterator[Text]^{tactic})
+          :   Cursor[Text, {tactic}]^ =
+            Cursor(source)
+        . map(_.message.tt)
+      . assert(_ == Nil)
+
+      test(m"a cursor over a capturing chain cannot be typed as pure"):
+        demilitarize:
+          def attempt(tactic: Tactic[Truncation.Error])(consume source: Chain[Text]^{tactic})
+          :   Cursor[Text, {}]^ =
+            Cursor(source)
+        . map(_.message.tt)
+      . assert(_.exists(_.contains(t"cannot flow into capture set {}")))
+
+      test(m"a cursor over a consumed stream cannot be typed as pure"):
+        demilitarize:
+          def attempt(consume source: (Stream[Text] over Credit)^): Cursor[Text, {}]^ =
+            Cursor(source)
+        . map(_.message.tt)
+      . assert(_.exists(_.contains(t"cannot flow into capture set {}")))
+
+      test(m"a cursor over a consumed stream is read where it is made"):
+        demilitarize:
+          def attempt(consume source: (Stream[Text] over Credit)^): Unit =
+            val cursor = Cursor(source)
+            cursor.next()
+        . map(_.message.tt)
+      . assert(_ == Nil)
