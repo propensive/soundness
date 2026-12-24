@@ -87,6 +87,17 @@ object Suite:
     val passes: Atomic[Int] = Atomic(0)
     val failures: Atomic[Int] = Atomic(0)
 
+    // What was thrown, and whatever caused it, each with the frames nearest the throw
+    def thrown(trace: TestEvent.Trace): Unit =
+      import proscenium.dysasymptotics.linearSize
+
+      trace.components.each: component =>
+        Out.println(t"    ${component.className}: ${component.message}")
+
+        component.frames.keep(16).each: frame =>
+          val line: Text = frame.line.lay(t"")(line => t"$line")
+          Out.println(t"      at ${frame.className}.${frame.method} (${frame.file}:$line)")
+
     val statuses: List[Int] = suites.map: suite =>
       suite.invoke(arguments, event => event match
         case TestEvent.TestCompleted(test, _, _, outcome, _, _) =>
@@ -96,15 +107,7 @@ object Suite:
           if passed then passes.since(_ + 1) else if !aspired then failures.since(_ + 1)
           Out.println(t"[${outcome.outcome}] ${test.path.join(t" / ")}")
 
-          // What was thrown, and whatever caused it, each with the frames nearest the throw
-          outcome.stack.let: trace =>
-            trace.components.each: component =>
-              Out.println(t"    ${component.className}: ${component.message}")
-
-              import proscenium.dysasymptotics.linearSize
-              component.frames.keep(16).each: frame =>
-                val line: Text = frame.line.lay(t"")(line => t"$line")
-                Out.println(t"      at ${frame.className}.${frame.method} (${frame.file}:$line)")
+          outcome.stack.let(thrown(_))
 
         case TestEvent.DetailMessage(_, message) =>
           Out.println(t"    $message")
@@ -120,6 +123,7 @@ object Suite:
 
         case TestEvent.RunTerminated(error, _, _) =>
           Out.println(t"suite threw: ${error.components.map(_.message).join(t"; ")}")
+          thrown(error)
 
         case _ =>
           ())
