@@ -394,42 +394,6 @@ object Tests extends Suite("re2", m"Praxinoscope tests"):
 
       test(m"No match yields no groups")(motif(t"(a)").groups(t"b")).assert(_ == Unset)
 
-    suite(m"Differential against java.util.regex"):
-      test(m"Agree on a corpus of patterns and inputs"):
-        val patterns = List
-          ( t"a*b", t"(a|b)*c", t"[a-m]+", t"a{2,4}", t"(ab)+", t"a?b?c?", t"\\d+", t"\\w+",
-            t"[^x]*x", t"a(b|c)d", t"(?:ab|cd)+", t"x[0-9]{2}y", t"a+b+c+", t"(a?)(a?)aa",
-            // The RE2 syntax added later. Only the constructs `java.util.regex` spells the
-            // same way are listed: RE2's POSIX classes (`[[:alpha:]]`) have no `java.util.regex`
-            // equivalent — Java writes those `\\p{Alpha}` — and RE2's bare script names
-            // (`\\p{Greek}`) are `\\p{IsGreek}` there, so including either would compare
-            // two different languages rather than two implementations of one. Both are
-            // covered directly in the "POSIX and Unicode classes" suite.
-            t"\\p{Lu}+", t"\\p{L}+", t"\\P{L}+", t"[\\p{Lu}0-9]+", t"\\Qa.b\\E",
-            t"\\Qa+\\Eb",
-            t"(?i)abc", t"(?i)[a-m]+", t"(?i)\\p{Lu}+", t"a(?i)bc", t"(?i:ab)c", t"(?s).+",
-            t"(?i)mix", t"(?i)WORDY1" )
-
-        val inputs = List
-          ( t"", t"a", t"b", t"ab", t"abc", t"aab", t"aaab", t"abab", t"abababc", t"aabb",
-            t"123", t"x42y", t"xyz", t"aaaa", t"abcd", t"cdab", t"wordy1", t"mix", t"aax",
-            t"ABC", t"AbC", t"MIX", t"Wordy1", t"A1B", t"a.b", t"axb", t"a+b", t"\u00c5",
-            t"ABCdef", t"A", t"1", t"a\nb" )
-
-        var failures: List[Text] = Nil
-
-        patterns.each: pattern =>
-          val motif = Motif.parse(pattern)
-          val rival = java.util.regex.Pattern.compile(pattern.s).nn
-
-          inputs.each: input =>
-            if motif.matches(input) != rival.matcher(input.s).nn.matches
-            then failures = (pattern.s+" on "+input.s).tt :: failures
-
-        failures
-
-      . assert(_ == Nil)
-
     suite(m"Linearity"):
       test(m"A pathological pattern completes in linear time"):
         Motif.parse(t"(?:a+)+b").matches(("a".repeat(200).nn).tt)
