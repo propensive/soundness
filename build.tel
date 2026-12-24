@@ -729,6 +729,10 @@ project aviation
     include larceny/core
     include probably/events
     include core
+    include gastronomy/core
+    universe jvm
+      source lib/aviation/src/test-jvm/*.scala
+    universe sjsir nir
 
 project baroque
   description  Complex numbers over any numeric component type, including quantities, with unboxed doubles
@@ -1561,6 +1565,9 @@ project distillate
     include larceny/core
     include probably/events
     include urticose/url
+    universe jvm
+      source lib/distillate/src/test-jvm/*.scala
+    universe sjsir nir
 
 project diuretic
   description  Java's standard types for paths, URLs, instants and durations, as representations of Soundness's concepts
@@ -1895,6 +1902,9 @@ project eucalyptus
     include probably/events
     include ansi
     include syslog
+    universe jvm
+      source lib/eucalyptus/src/test-jvm/*.scala
+    universe nir
 
 project exegesis
   description  The Language Server Protocol as typed values: servers from handlers, clients as sessions, proxies between them
@@ -2592,10 +2602,9 @@ project hypotenuse
     include distillate/core
     universe jvm
       host openjdk.org/jdk 20
-    universe sjsir
+    universe sjsir nir
       omit lib/hypotenuse/src/core-jvm/*.scala
       source lib/hypotenuse/src/core-portable/*.scala
-    universe nir
 
   module check
     source lib/hypotenuse/src/check/*.scala
@@ -3326,10 +3335,16 @@ project phoenicia
     include gesticulate/core
     universe jvm sjsir nir
 
+  # The fonts a provision is checked against as it compiles: required by the suite, whose own
+  # resources are what it runs with, and not what its compiler reads
+  module fixtures
+    source lib/phoenicia/res/test/** resource
+
   module test
     use test checked
     source lib/phoenicia/src/test/*.scala
     source lib/phoenicia/res/test/** resource
+    require fixtures
     include larceny/core
     include probably/events
     include media
@@ -3475,6 +3490,9 @@ project praxinoscope
     source lib/praxinoscope/src/test/*.scala
     include larceny/core
     include probably/events
+    universe jvm
+      source lib/praxinoscope/src/test-jvm/*.scala
+    universe sjsir nir
 
 project prepositional
   description  The prepositions which refine a typeclass's type members, so that a type reads as a phrase
@@ -5795,6 +5813,7 @@ project suites
     include aperture/test
     include archimedes/test
     include austronesian/test
+    include aviation/test
     include baroque/test
     include caduceus/test
     include caesura/test
@@ -5841,6 +5860,7 @@ project suites
     include plutocrat/test
     include pneumatic/test
     include polysyllabic/test
+    include praxinoscope/test
     include prepositional/test
     include prophesy/test
     include proscenium/test
@@ -5866,6 +5886,7 @@ project suites
     include zephyrine/test
 
   module hosted
+    include eucalyptus/test
     include imperial/test
     include revolution/test
 
@@ -5892,6 +5913,46 @@ project suites
       set main-class platformtests.Main
     artifact linux-arm64/suites exe/linux/arm64
       set main-class platformtests.Main
+
+  # The bindings of the `e2e` world of tests/wasm/wit, which the component below is linked as:
+  # wit-bindgen's own, compiled as the guest they were written for is
+  module bindings
+    use guest
+    source tests/wasm/src/bindings.scala
+    universe sjsir
+
+  # A component which exports `wasi:cli/run`, for wasmtime: its arguments are a variable of
+  # its environment, which is asked of ambience's WASI backend
+  module wasi
+    source tests/platform/main/*.scala
+    source tests/platform/wasi/*.scala
+    source tests/wasm/wit/** wit
+    include roster
+    include portable
+    include bindings
+    include ambience/wasi
+    universe sjsir
+    artifact suites.wasm wasi-component
+      set world e2e
+
+  # An APK whose classes a device runs as a program (`app_process`), and never as an
+  # application: it has no activity, and nothing installs it
+  module android
+    source tests/platform/main/*.scala
+    source tests/platform/system/*.scala
+    include roster
+    include portable
+    include hosted
+    universe jvm
+    host android.com/platform 34
+    artifact suites.apk android-app
+      set main-class platformtests.Main
+      set package dev.soundness.suites
+      set label  Soundness suites
+      set min-api 26
+      set target-api 36
+      set version-code 1
+      set version-name 1.0
 
 # Two Android applications, written against Android's and Kotlin's APIs through xenophile's
 # facades, each dexed, packaged and signed as an APK with no Android SDK build tool
