@@ -5811,84 +5811,84 @@ project suites
     include anamnesis/test
     include anticipation/test
     include aperture/test
-    include archimedes/test
     include austronesian/test
-    include aviation/test
     include baroque/test
     include caduceus/test
-    include caesura/test
-    include camouflage/test
     include capricious/test
     include cardinality/test
     include cartouche/test
     include cataclysm/test
     include charisma/test
-    include chiaroscuro/test
     include clavichord/test
     include concordance/test
     include contextual/test
     include contingency/test
-    include corpuscular/test
-    include cosmopolite/test
-    include dendrology/test
     include denominative/test
-    include digression/test
     include dissonance/test
     include distillate/test
-    include escapade/test
-    include escritoire/test
     include fulminate/test
     include gastronomy/test
     include geodesy/test
-    include gesticulate/test
     include gigantism/test
     include gnossienne/test
-    include graffiti/test
     include hallucination/test
-    include honeycomb/test
     include hypotenuse/test
     include inimitable/test
     include iridescence/test
     include kaleidoscope/test
     include mercator/test
     include metamorphose/test
-    include monotonous/test
     include mosquito/test
-    include nomenclature/test
     include panopticon/test
     include phoenicia/test
     include plutocrat/test
-    include pneumatic/test
-    include polysyllabic/test
     include praxinoscope/test
     include prepositional/test
     include prophesy/test
-    include proscenium/test
     include savagery/test
     include serpentine/test
     include soundness/test
     include spectacular/test
-    include stenography/test
     include symbolism/test
     include tasseomancy/test
-    include tessellate/test
-    include turbulence/test
     include typonym/test
-    include ultimatum/test
     include ulysses/test
     include vacuous/test
     include vexillology/test
     include vicarious/test
     include virility/test
-    include wisteria/test
-    include yossarian/test
-    include ypsiloid/test
-    include zephyrine/test
 
   module hosted
     include eucalyptus/test
     include imperial/test
     include revolution/test
+    include zephyrine/test
+    include turbulence/test
+    include nomenclature/test
+    include cosmopolite/test
+    include wisteria/test
+    include graffiti/test
+    include camouflage/test
+    include honeycomb/test
+    include gesticulate/test
+    include ultimatum/test
+    include archimedes/test
+    include ypsiloid/test
+    include tessellate/test
+    include proscenium/test
+    include escapade/test
+    include stenography/test
+    include yossarian/test
+    include pneumatic/test
+    include dendrology/test
+    include monotonous/test
+    include corpuscular/test
+    include caesura/test
+    include escritoire/test
+    include polysyllabic/test
+    include chiaroscuro/test
+    include digression/test
+    include aviation/test
 
   module js
     source tests/platform/main/*.scala
