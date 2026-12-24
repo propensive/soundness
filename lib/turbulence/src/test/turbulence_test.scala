@@ -965,16 +965,11 @@ object Tests extends Suite("streams", m"Turbulence tests"):
       test(m"confluence merges all sources completely"):
         supervise:
           val sources = (1 to 4).map { index => Data.fill(1000)(_ => index.toByte) }
-          // built in a while-loop: fresh endpoints cannot leave a `map` lambda
-          val builder = scala.collection.immutable.List.newBuilder[AnyRef]
-          var index = 0
-          while index < sources.length do
-            builder += Universal.cast[AnyRef]
-              ( summon[Data is Streamable by Data over Credit].stream(sources(index)) )
-            index += 1
-          val endpoints = builder.result()
+          // each pump opens its own endpoint, so none is made here to be handed over
+          val origins = sources.map: source =>
+            Stream.Source[Data, {}](summon[Data is Streamable by Data over Credit].stream(source))
 
-          val merged = Confluence(endpoints.map(Universal.cast[Stream[Data] over Credit](_))*)
+          val merged = Confluence(origins*)
           val gathered = Gather2().ingest(merged)
           gathered.data.to[List].sort
       . assert(_ == List.from((1 to 4).flatMap { index => scala.List.fill(1000)(index.toByte) }))
@@ -1026,19 +1021,30 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
       test(m"confluence snapshots transient sources into the merge"):
         supervise:
-          val builder = scala.collection.immutable.List.newBuilder[AnyRef]
-          var index = 0
-          while index < 3 do
-            builder +=
-              Universal.cast[AnyRef]:
-                summon[Data is Streamable by Data over Credit].stream(mixed)
-                . compress[Gzip].decompress[Gzip]
-            index += 1
+          val transient = Stream.Source[Data, {}]:
+            summon[Data is Streamable by Data over Credit].stream(mixed)
+            . compress[Gzip].decompress[Gzip]
 
-          val merged = Confluence(builder.result().map(Universal.cast[Stream[Data] over Credit](_))*)
+          val merged = Confluence(transient, transient, transient)
           val gathered = Gather2().ingest(merged)
           gathered.data.length
       . assert(_ == mixed.length*3)
+
+      // Each pump keeps its source for as long as it runs, on another task, so a source may
+      // capture only what is `Durable` (#2898): not a tactic of the caller's.
+      test(m"confluence rejects a source capturing its caller's tactic"):
+        demilitarize:
+          def attempt(data: Data)
+            ( using tactic: Tactic[Compression.Error], monitor: Monitor, probate: Probate )
+          :   Unit =
+            val origin = Stream.Source[Data, {tactic}]:
+              summon[Data is Streamable by Data over Credit].stream(data)
+              . compress[Gzip].decompress[Gzip]
+
+            Confluence(origin)
+            ()
+        . map(_.message.tt)
+      . assert(_.exists(_.contains(t"Durable")))
 
       test(m"cancelling a detached flow blocked on an empty conduit releases it"):
         supervise:
@@ -1058,14 +1064,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
         supervise:
           given Buffering = probeBuffering(16, 2)
           val counters = sci.IndexedSeq.fill(4)(AtomicLong(0))
-          val builder = scala.collection.immutable.List.newBuilder[AnyRef]
-          var index = 0
-
-          while index < 4 do
-            builder += Universal.cast[AnyRef](Meter(chunkStream(256), counters(index)))
-            index += 1
-
-          val merged = Confluence(builder.result().map(Universal.cast[Stream[Data] over Credit](_))*)
+          val merged = Confluence(counters.map(counter => Stream.Source[Data, {}](Meter(chunkStream(256), counter)))*)
           awaitStability(counters)
 
           // Queue capacity is `depth.max(sources.length)` transfer blocks: four, plus
@@ -1084,15 +1083,8 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
           val outer = async:
             given Buffering = probeBuffering(16, 2)
-            val builder = scala.collection.immutable.List.newBuilder[AnyRef]
-            var index = 0
-
-            while index < 4 do
-              builder += Universal.cast[AnyRef](Meter(chunkStream(256), counters(index)))
-              index += 1
-
             val merged =
-              Confluence(builder.result().map(Universal.cast[Stream[Data] over Credit](_))*)
+              Confluence(counters.map(counter => Stream.Source[Data, {}](Meter(chunkStream(256), counter)))*)
 
             // Never read: the pumps fill the queue and park, and only cancellation
             // of this scope may release them. The sleep is interrupted by `cancel`.

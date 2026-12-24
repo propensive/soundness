@@ -1097,7 +1097,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         ( target = 1*Second, operationSize = size ):
         '{
             supervise:
-              val merged = Confluence(turbulence.Benchmarks.quarters.map(q => q.stream)*)
+              val merged = Confluence(turbulence.Benchmarks.quarters.map(q => Stream.Source(q.stream))*)
               var total = 0L
               merged.drain(region => range => total += range.size)
               total
@@ -2264,7 +2264,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         '{
             import threads.virtualThreads
             supervise:
-              val merged = Confluence(turbulence.Benchmarks.smallQuarters.map(q => q.stream)*)
+              val merged = Confluence(turbulence.Benchmarks.smallQuarters.map(q => Stream.Source(q.stream))*)
               var total = 0L
               merged.drain(region => range => total += range.size)
               total
@@ -2316,7 +2316,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         '{
             import threads.virtualThreads
             supervise:
-              val merged = Confluence(turbulence.Benchmarks.smallQuarters.map(q => q.stream)*)
+              val merged = Confluence(turbulence.Benchmarks.smallQuarters.map(q => Stream.Source(q.stream))*)
               var total = 0L
               merged.drain(region => range => total += range.size)
               total
