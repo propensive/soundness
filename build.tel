@@ -5803,7 +5803,7 @@ project suites
     include probably/cli
     universe jvm sjsir nir
 
-  # The suites of the libraries which are built for every universe
+  # The suites which every platform runs
   module portable
     include abacist/test
     include acyclicity/test
@@ -5814,7 +5814,6 @@ project suites
     include austronesian/test
     include baroque/test
     include caduceus/test
-    include capricious/test
     include cardinality/test
     include cartouche/test
     include cataclysm/test
@@ -5828,7 +5827,6 @@ project suites
     include distillate/test
     include fulminate/test
     include gastronomy/test
-    include geodesy/test
     include gigantism/test
     include gnossienne/test
     include hallucination/test
@@ -5850,7 +5848,6 @@ project suites
     include soundness/test
     include spectacular/test
     include symbolism/test
-    include tasseomancy/test
     include typonym/test
     include ulysses/test
     include vacuous/test
@@ -5858,43 +5855,57 @@ project suites
     include vicarious/test
     include virility/test
 
+  # The suites which reach the trigonometric functions, which scala-wasm's library has only
+  # from JavaScript, so that a WASI component has none
+  module trigonometric
+    include probably/cli
+    include tasseomancy/test
+    include geodesy/test
+    include capricious/test
+
+  # The suites which need an operating system beneath them, and so are not run by Scala.js:
+  # first those of the libraries which are not built for it
   module hosted
     include eucalyptus/test
     include imperial/test
     include revolution/test
-    include zephyrine/test
-    include turbulence/test
-    include nomenclature/test
-    include cosmopolite/test
-    include wisteria/test
-    include graffiti/test
-    include camouflage/test
-    include honeycomb/test
-    include gesticulate/test
-    include ultimatum/test
+
+    # And those of libraries which are, whose suites reach what it has not got: resources,
+    # threads, or a class of the JDK which a test measures against
     include archimedes/test
-    include ypsiloid/test
-    include tessellate/test
-    include proscenium/test
-    include escapade/test
-    include stenography/test
-    include yossarian/test
-    include pneumatic/test
-    include dendrology/test
-    include monotonous/test
-    include corpuscular/test
-    include caesura/test
-    include escritoire/test
-    include polysyllabic/test
-    include chiaroscuro/test
-    include digression/test
     include aviation/test
+    include caesura/test
+    include camouflage/test
+    include chiaroscuro/test
+    include corpuscular/test
+    include cosmopolite/test
+    include dendrology/test
+    include digression/test
+    include escapade/test
+    include escritoire/test
+    include gesticulate/test
+    include graffiti/test
+    include honeycomb/test
+    include monotonous/test
+    include nomenclature/test
+    include pneumatic/test
+    include polysyllabic/test
+    include proscenium/test
+    include stenography/test
+    include tessellate/test
+    include turbulence/test
+    include ultimatum/test
+    include wisteria/test
+    include yossarian/test
+    include ypsiloid/test
+    include zephyrine/test
 
   module js
     source tests/platform/main/*.scala
     source tests/platform/js/*.scala
     include roster
     include portable
+    include trigonometric
     universe sjsir
     artifact suites.js js-app
       set main-class platformtests.Main
@@ -5905,6 +5916,7 @@ project suites
     source tests/platform/system/*.scala
     include roster
     include portable
+    include trigonometric
     include hosted
     universe nir
     artifact darwin-arm64/suites exe/darwin/arm64
@@ -5942,6 +5954,7 @@ project suites
     source tests/platform/system/*.scala
     include roster
     include portable
+    include trigonometric
     include hosted
     universe jvm
     host android.com/platform 34

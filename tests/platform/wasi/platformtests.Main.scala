@@ -19,7 +19,9 @@ import strategies.throwUnsafely
 @WitImplementation
 object Main extends Run:
   @WitExport("wasi:cli/run@0.2.0", "run")
-  def run(): wit.Result[Unit, Unit] =
+  // `scala.Unit` by its own name: the prelude's is an alias, which the WIT code generator
+  // does not see through
+  def run(): wit.Result[scala.Unit, scala.Unit] =
     import ambience.wasiApis.wasiEnvironmentApi
     import ambience.environments.wasiEnvironment
 
