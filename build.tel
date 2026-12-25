@@ -654,11 +654,21 @@ project aperture
     include prepositional/core
     universe jvm sjsir nir
 
+  module manager
+    # JVM only: a session's task parks between its requests
+    source lib/aperture/src/manager/*.scala
+    include core
+    include parasite/core
+
   module test
     use test checked
     source lib/aperture/src/test/*.scala
     include larceny/core
     include probably/events
+    universe jvm
+      source lib/aperture/src/test-jvm/*.scala
+      include manager
+    universe sjsir nir
 
 project apoplexy
   description  Typed HTTP clients derived from an OpenAPI specification as the code compiles
@@ -1288,6 +1298,7 @@ project coaxial
     include galilei/jvm
     include enigmatic/tls
     include urticose/url
+    include aperture/manager
     host openjdk.org/jdk 22
     tool scalac
       set cc-new
@@ -4215,6 +4226,7 @@ project susurration
     include eucalyptus/core
     include galilei/jvm
     include urticose/url
+    include aperture/manager
     host openjdk.org/jdk 22
 
 project symbolism
@@ -5038,6 +5050,7 @@ project soundness
     include anticipation/gfx
     include anticipation/net
     universe jvm
+      include aperture/manager
       include diuretic/core
       include parasite/jvm
       include prescience/leaves
