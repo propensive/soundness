@@ -77,10 +77,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `lib/<name>/src/test-jvm/<name>.JvmTests.scala`, an `object JvmTests extends Suite(…)` of
   its own, which `Tests` in `build.mill` compiles where the directory exists and `build.tel`
   names under `universe jvm`.
-- A suite which will not link for Scala Native says only that symbols are unreachable; a
-  reference to a JDK class from an `inline` method is found by reading which definitions
-  name it. `-Zbolt-codes`, which Fury passes, is kept out of what `demilitarize` compiles
-  (`larceny`), since it takes the code out of a macro's message.
+- A suite which will not link for Scala Native says only that symbols are unreachable
+  (propensive/fury#53); a reference to a JDK class from an `inline` method is found by
+  reading which definitions name it. `-Zbolt-codes`, which Fury passes, is kept out of what
+  `demilitarize` compiles (`larceny`), since it takes the code out of a macro's message.
 
 ## Benchmarks
 

@@ -1431,7 +1431,8 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       // Android is left out of this test and of the test of malformed input below. Its
       // decoders are ICU's, which keep the bytes they have read of a character and count
       // the malformed ones otherwise than the JDK's, for which the duct was written: what
-      // the duct makes of malformed input there is not yet what the whole value decodes to.
+      // the duct makes of malformed input there is not yet what the whole value decodes to
+      // (#2918).
       val icu: Boolean = java.lang.System.getProperty("java.vm.name", "").nn.tt == t"Dalvik"
 
       test(m"char decoder duct decodes long ASCII runs of every length"):

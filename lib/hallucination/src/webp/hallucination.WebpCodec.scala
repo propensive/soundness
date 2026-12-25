@@ -100,7 +100,8 @@ private[hallucination] object WebpCodec:
           abort(Raster.Error(Webp(), Reason.BadSignature))
 
     // Two cases, and not one of a union of the two: Scala.js catches such a union as whatever
-    // its members share, which is every `RuntimeException`, and an `abort` within is one.
+    // its members share, which is every `RuntimeException`, and an `abort` within is one
+    // (propensive/proscala#158).
     catch
       case _: IndexOutOfBoundsException  => abort(Raster.Error(Webp(), Reason.Truncated))
       case _: NegativeArraySizeException => abort(Raster.Error(Webp(), Reason.Truncated))

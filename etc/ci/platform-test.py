@@ -91,10 +91,11 @@ def prepare(name, path):
     if state.stdout.strip() != 'device': sys.exit('platform-test: adb reaches no device; start an emulator (`emulator -avd <name>`) or attach one')
     subprocess.run(['adb', 'push', resourced(path), DEVICE], check=True, capture_output=True)
 
-# Fury's APK has the classes of every module, dexed, and none of their resources, which a
-# library reads through its class loader: the tables of Unicode, the Time Zone Database. The
-# copy which is pushed has them added, from the classes of each module the program was compiled
-# against. It is never installed, so nothing checks the signature this leaves stale.
+# Fury's APK has the classes of every module, dexed, and none of their resources
+# (propensive/fury#54), which a library reads through its class loader: the tables of Unicode,
+# the Time Zone Database. The copy which is pushed has them added, from the classes of each
+# module the program was compiled against. It is never installed, so nothing checks the
+# signature this leaves stale.
 def resourced(path):
   options = os.path.join(os.path.dirname(os.path.dirname(path)), 'options')
   lines = open(options).read().split('\n')

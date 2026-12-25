@@ -55,7 +55,8 @@ private[hallucination] object JpegCodec:
   def decode(data: Data): Raster raises Raster.Error =
     try JpegDecoder(Array.unsafeJvm(data)).decode()
     // Two cases, and not one of a union of the two: Scala.js catches such a union as whatever
-    // its members share, which is every `RuntimeException`, and an `abort` within is one.
+    // its members share, which is every `RuntimeException`, and an `abort` within is one
+    // (propensive/proscala#158).
     catch
       case _: IndexOutOfBoundsException  => abort(Raster.Error(Jpeg(), Reason.Truncated))
       case _: NegativeArraySizeException => abort(Raster.Error(Jpeg(), Reason.Truncated))
