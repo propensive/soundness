@@ -272,6 +272,13 @@ entry .Terminal   a live raw-mode terminal session: its event stream, its size, 
       The conservative fallback is deliberate: drawing for a narrower terminal than the real
       one is benign, while assuming a wider one scatters absolutely-addressed output.
   entry #knownRows   the terminal's height, or 24 while it is unknown
+  entry #metrics   the terminal's size and brightness as they are now, as a value of their own
+      A `Terminal.Metrics`, whose `rows`, `columns`, `mode`, `knownRows` and `knownColumns`
+      are the terminal's own, read at the moment of asking. The resize handler and the input
+      pump update them from their own threads, so they are held in atomic cells, and the
+      `Terminal.Metrics` is an ordinary value: a `Board` or a termcap keeps it to follow the
+      terminal's size without keeping the `Terminal`, which stays with whoever reads its
+      events.
   entry #cap   the session's termcap: ANSI, true color, and the terminal's live width
   entry #stdio   the session's standard streams, carrying `#cap` as their termcap
       The `Stdio` through which to write to the terminal, with the `Console`'s streams and a
@@ -611,8 +618,9 @@ entry .Board   the surface a widget draws on: a cursor to move, text to put, and
           board.put(t"Full screen")
         ```
 
-        The board captures its terminal only to read its size, so its capture set is
-        `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
+        The board reads its size from the terminal's `Terminal#metrics`, which are a value
+        of their own, and holds nothing of the terminal: an event loop may take the terminal's
+        events with `Terminal#eventIterator` while the board is drawn on.
     refer profanity.Board
     entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
         `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
