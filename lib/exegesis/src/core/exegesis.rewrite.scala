@@ -61,74 +61,83 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.results(t"initialize") = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json =
-        val result = json.as[InitializeResult]
-        result.copy(capabilities = adjust(result.capabilities)).in[Json]
+    proxy.result(t"initialize"):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json =
+          val result = json.as[InitializeResult]
+          result.copy(capabilities = adjust(result.capabilities)).in[Json]
 
   // Applied only when the server had something to say: a result that does not decode as a hover
   // is the `null` a server sends when it has none, and is passed on as it stands, so a rewriter
   // never has to spell out the empty case.
   transparent inline def hover(inline lambda: Hover -> Hover)(using proxy: Lsp.Proxy^): Unit =
-    proxy.results(t"textDocument/hover") = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json =
-        lambda(json.as[Hover]).in[Json]
+    proxy.result(t"textDocument/hover"):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json =
+          lambda(json.as[Hover]).in[Json]
 
   transparent inline def completions(inline lambda: CompletionList -> CompletionList)
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.results(t"textDocument/completion") = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json =
-        lambda(json.as[CompletionList]).in[Json]
+    proxy.result(t"textDocument/completion"):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json =
+          lambda(json.as[CompletionList]).in[Json]
 
   transparent inline def definitions(inline lambda: List[Location] -> List[Location])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.results(t"textDocument/definition") = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json =
-        lambda(json.as[List[Location]]).in[Json]
+    proxy.result(t"textDocument/definition"):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json =
+          lambda(json.as[List[Location]]).in[Json]
 
   transparent inline def symbols(inline lambda: List[DocumentSymbol] -> List[DocumentSymbol])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.results(t"textDocument/documentSymbol") = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json =
-        lambda(json.as[List[DocumentSymbol]]).in[Json]
+    proxy.result(t"textDocument/documentSymbol"):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json =
+          lambda(json.as[List[DocumentSymbol]]).in[Json]
 
   transparent inline def codeActions(inline lambda: List[CodeAction] -> List[CodeAction])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.results(t"textDocument/codeAction") = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json =
-        lambda(json.as[List[CodeAction]]).in[Json]
+    proxy.result(t"textDocument/codeAction"):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json =
+          lambda(json.as[List[CodeAction]]).in[Json]
 
   transparent inline def codeLenses(inline lambda: List[CodeLens] -> List[CodeLens])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.results(t"textDocument/codeLens") = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json =
-        lambda(json.as[List[CodeLens]]).in[Json]
+    proxy.result(t"textDocument/codeLens"):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json =
+          lambda(json.as[List[CodeLens]]).in[Json]
 
   transparent inline def inlayHints(inline lambda: List[InlayHint] -> List[InlayHint])
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.results(t"textDocument/inlayHint") = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json =
-        lambda(json.as[List[InlayHint]]).in[Json]
+    proxy.result(t"textDocument/inlayHint"):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json =
+          lambda(json.as[List[InlayHint]]).in[Json]
 
   transparent inline def signatureHelp(inline lambda: SignatureHelp -> SignatureHelp)
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.results(t"textDocument/signatureHelp") = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json =
-        lambda(json.as[SignatureHelp]).in[Json]
+    proxy.result(t"textDocument/signatureHelp"):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json =
+          lambda(json.as[SignatureHelp]).in[Json]
 
   // The diagnostics a server publishes unbidden. Unlike the rest, this is a notification, so the
   // `params` are rewritten rather than a result: the `uri` and `version` the server reported are
@@ -137,16 +146,17 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.notices(t"textDocument/publishDiagnostics") = new Lsp.Proxy.Rewriter:
-      def rewrite(params: Json)(using Tactic[Json.Error]): Json =
-        import dynamicAccess.dynamicJson
+    proxy.notice(t"textDocument/publishDiagnostics"):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(params: Json)(using Tactic[Json.Error]): Json =
+          import dynamicAccess.dynamicJson
 
-        Map
-          ( t"uri"         -> params.uri,
-            t"version"     -> params.version,
-            t"diagnostics" -> lambda(params.diagnostics.as[List[Diagnostic]]).in[Json] )
+          Map
+            ( t"uri"         -> params.uri,
+              t"version"     -> params.version,
+              t"diagnostics" -> lambda(params.diagnostics.as[List[Diagnostic]]).in[Json] )
 
-        . in[Json]
+          . in[Json]
 
   // The escape hatches, for methods this library does not model, or for a payload a proxy would
   // rather treat as JSON: `result` amends the answer to a request, `notification` the parameters
@@ -155,16 +165,18 @@ object rewrite:
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.results(method) = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json = lambda(json)
+    proxy.result(method):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json = lambda(json)
 
   transparent inline def notification(method: Text)
     ( inline lambda: Tactic[Json.Error] ?-> Json -> Json )
     ( using proxy: Lsp.Proxy^ )
   :   Unit =
 
-    proxy.notices(method) = new Lsp.Proxy.Rewriter:
-      def rewrite(json: Json)(using Tactic[Json.Error]): Json = lambda(json)
+    proxy.notice(method):
+      new Lsp.Proxy.Rewriter:
+        def rewrite(json: Json)(using Tactic[Json.Error]): Json = lambda(json)
 
   // The whole-message hooks: every message the editor sends, and every message the server sends
   // back, with the chance to forward it, amend it, drop it, or answer it here. Each may also ask

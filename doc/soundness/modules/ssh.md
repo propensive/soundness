@@ -172,6 +172,42 @@ For a protocol which interleaves reading and writing, `ssh.channel` lends the ch
 Its `stdout()` is a lazy chain of chunks, and its `write` and `eof` drive the input of the
 command.
 
+### Several sessions at once
+
+`endpoint.session` ties a session to a block, so two sessions opened that way must nest, and
+neither can be kept between two events of a loop. A `Manager` holds several sessions which
+are opened and closed in any order. `Manager[Ssh.Endpoint].scope` lends a manager, and no
+session outlives that scope; within it, `open` starts a session and returns a ticket for it,
+`request` runs a block against the ticket's session and returns its result, and `close` ends
+the session. Each session runs on a task of its own, so the scope needs a supervisor:
+
+```scala fuel
+typecheck
+##
+import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
+import threads.virtualThreads, probates.awaitProbate
+
+given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
+
+val elsinore = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
+val inverness = Ssh.Endpoint(host"inverness.example.com", Ssh.defaultPort, t"macbeth", Nil)
+
+supervise:
+  Manager[Ssh.Endpoint].scope: manager ?=>
+    val first = manager.open(elsinore)
+    val second = manager.open(inverness)
+    val later: Text = manager.request(second)(_.exec(t"uptime").stdout.read[Text])
+    manager.close(second)
+    val earlier: Text = manager.request(first)(_.exec(t"uname -a").stdout.read[Text])
+    (earlier, later)
+```
+
+The session's handle never leaves the block given to `request`, which is what confines it:
+only the block's result comes back. That block runs on the session's task, so it may capture
+only what a task may, and an error it raises is raised again where `request` was called. A
+request to a session which has been closed raises a `Manager.Error`. Sessions still open when
+the scope ends are closed with it.
+
 ### Git over SSH
 
 The native [Git](git.md#choosing-a-backend) backend reaches remote repositories through this

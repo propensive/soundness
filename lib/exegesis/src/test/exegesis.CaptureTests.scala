@@ -97,3 +97,27 @@ object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
 
           ()
     . assert(_.nil)
+
+    // A proxy's rewriters are registered through `update` methods, which a reference that is
+    // not exclusive cannot call, and are read as a copy which later registration leaves alone.
+    test(m"a rewriter cannot be registered through a shared proxy"):
+      demilitarize:
+        def attempt(proxy: Lsp.Proxy): Unit =
+          proxy.result(t"textDocument/hover"):
+            new Lsp.Proxy.Rewriter:
+              def rewrite(json: Json)(using Tactic[Json.Error]): Json = json
+    . assert(!_.nil)
+
+    test(m"a rewriter is registered through the proxy it is lent"):
+      demilitarize:
+        def attempt(using proxy: Lsp.Proxy^): Unit =
+          rewrite.result(t"textDocument/hover")(json => json)
+      . map(_.message)
+    . assert(_ == Nil)
+
+    test(m"the rewriters read from a proxy are not a mutable map"):
+      demilitarize:
+        def attempt(using proxy: Lsp.Proxy^): Unit =
+          proxy.results(t"textDocument/hover") = new Lsp.Proxy.Rewriter:
+            def rewrite(json: Json)(using Tactic[Json.Error]): Json = json
+    . assert(!_.nil)

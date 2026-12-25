@@ -75,13 +75,13 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
   // Replaces a page's content with the given operators: they are serialised to a fresh
   // content stream, and the page's `/Contents` is pointed at it.
-  def setContents(page: Pdf.Page^, operators: List[Pdf.Operator])(using Tactic[Pdf.Error]): Unit =
+  def setContents(page: Pdf.Page^{pdf}, operators: List[Pdf.Operator])(using Tactic[Pdf.Error]): Unit =
     val stream = pdf.allocate(pdf.newBody(Map(), ContentWriter.write(operators)))
 
     editPage(pdf, page): entries => entries.define(t"Contents", stream)
 
   // Sets a page's rotation.
-  def setRotation(page: Pdf.Page^, rotation: Pdf.Page.Rotation)(using Tactic[Pdf.Error]): Unit =
+  def setRotation(page: Pdf.Page^{pdf}, rotation: Pdf.Page.Rotation)(using Tactic[Pdf.Error]): Unit =
     val degrees = rotation match
       case Pdf.Page.Rotation.None          => 0L
       case Pdf.Page.Rotation.Quarter       => 90L
@@ -91,7 +91,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
     editPage(pdf, page)(_.define(t"Rotate", Cos.Integral(degrees)))
 
   // Sets a page box (`/MediaBox`, `/CropBox`, …) to a rectangle in points.
-  def setBox(page: Pdf.Page^, box: Text, rect: Pdf.Rect)(using Tactic[Pdf.Error]): Unit =
+  def setBox(page: Pdf.Page^{pdf}, box: Text, rect: Pdf.Rect)(using Tactic[Pdf.Error]): Unit =
     val array =
       Cos.Sequence:
         List(rect.left, rect.bottom, rect.right, rect.top).map(_.value).map(number(_))
@@ -99,7 +99,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
     editPage(pdf, page)(_.define(box, array))
 
   // Sets an arbitrary entry in a page's dictionary.
-  def setPageEntry(page: Pdf.Page^, key: Text, value: Cos)(using Tactic[Pdf.Error]): Unit =
+  def setPageEntry(page: Pdf.Page^{pdf}, key: Text, value: Cos)(using Tactic[Pdf.Error]): Unit =
     editPage(pdf, page)(_.define(key, value))
 
   // Replaces the document information dictionary. The existing `/Info` object is edited if
@@ -131,7 +131,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
   // subset to `subset` if given — or declared by name as one of the standard fourteen fonts (or
   // as the reader's own, for another local provision), so the document never names a font its
   // reader cannot show.
-  def useFont(page: Pdf.Page^, name: Text, font: Font in Print, subset: Optional[Text] = Unset)
+  def useFont(page: Pdf.Page^{pdf}, name: Text, font: Font in Print, subset: Optional[Text] = Unset)
   ( using Tactic[Pdf.Error] )
   :   Unit =
 
@@ -163,33 +163,36 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
   // Registers a resource (a font, XObject, …) in a page's `/Resources` under a category and
   // name — the name content operators refer to, e.g. `/F1` for a font used by `Tf`.
-  def addResource(page: Pdf.Page^, category: Text, name: Text, resource: Cos.Ref)
+  def addResource(page: Pdf.Page^{pdf}, category: Text, name: Text, resource: Cos.Ref)
   ( using Tactic[Pdf.Error] )
   :   Unit =
 
-    // The edit reads and rewrites the same single-owner document.
-    // [by-name-receiver] editPage lambda reads same document passed as argument
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      editPage(pdf, page): entries =>
-        val resources = pdf.resolved(entries(t"Resources").or(Cos.Nil)).dictionary
-          . or(Map[Text, Cos]())
+    // The page's entries are read, and what they refer to resolved, before anything is
+    // written: the edit is a read of the document and then a write to it, not one within the
+    // other.
+    page.number.let: number =>
+      val entries = pdf.dictionaryOf(number)
 
-        val existing = pdf.resolved(resources(category).or(Cos.Nil)).dictionary
-          . or(Map[Text, Cos]())
+      val resources = pdf.resolved(entries(t"Resources").or(Cos.Nil)).dictionary
+        . or(Map[Text, Cos]())
 
-        val category0 = Cos.Dictionary(existing.define(name, resource))
-        entries.define(t"Resources", Cos.Dictionary(resources.define(category, category0)))
+      val existing = pdf.resolved(resources(category).or(Cos.Nil)).dictionary
+        . or(Map[Text, Cos]())
+
+      val category0 = Cos.Dictionary(existing.define(name, resource))
+      val resources2 = Cos.Dictionary(resources.define(category, category0))
+      pdf.put(number, Cos.Dictionary(entries.define(t"Resources", resources2)))
 
   // Sets a page's annotations from raw annotation dictionaries: each becomes an indirect
   // object, and the page's `/Annots` is set to the array of references.
-  def setAnnotations(page: Pdf.Page^, annotations: List[Cos])(using Tactic[Pdf.Error]): Unit =
+  def setAnnotations(page: Pdf.Page^{pdf}, annotations: List[Cos])(using Tactic[Pdf.Error]): Unit =
     val refs = annotations.map(pdf.allocate(_))
     editPage(pdf, page)(_.define(t"Annots", Cos.Sequence(refs)))
 
   // Adds a link annotation over a rectangle, targeting either a URI or an in-document
   // destination, appending it to the page's existing annotations.
   def addLink
-    ( page: Pdf.Page^, rect: Pdf.Rect, uri: Optional[Text] = Unset,
+    ( page: Pdf.Page^{pdf}, rect: Pdf.Rect, uri: Optional[Text] = Unset,
       destination: Optional[Pdf.Destination] = Unset )
   (using Tactic[Pdf.Error])
   :   Unit =
@@ -215,12 +218,11 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
     val ref = pdf.allocate(Cos.Dictionary(dict))
 
-    // The edit reads and rewrites the same single-owner document.
-    // [by-name-receiver] editPage lambda reads same document passed as argument
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      editPage(pdf, page): entries =>
-        val existing = entries(t"Annots").let(pdf.resolved(_).elements).or(Nil)
-        entries.define(t"Annots", Cos.Sequence(existing :+ ref))
+    // Read, then written: see `addResource`.
+    page.number.let: number =>
+      val entries = pdf.dictionaryOf(number)
+      val existing = entries(t"Annots").let(pdf.resolved(_).elements).or(Nil)
+      pdf.put(number, Cos.Dictionary(entries.define(t"Annots", Cos.Sequence(existing :+ ref))))
 
   // Replaces the document outline (bookmarks). The tree is rebuilt as fresh objects with the
   // full `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` linkage, and the catalog's
@@ -272,40 +274,42 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
     val pageRef = pdf.allocate(Cos.Dictionary(entries))
 
-    // The edit reads and rewrites the same single-owner document.
-    // [by-name-receiver] editDictionary lambda reads the receiver document
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      pdf.editDictionary(rootRef.number): tree =>
-        val kids = tree(t"Kids").let(pdf.resolved(_).elements).or(Nil)
-        val count = tree(t"Count").let(_.long).or(kids.size.toLong)
+    // Read, then written: see `addResource`.
+    val tree = pdf.dictionaryOf(rootRef.number)
+    val kids = tree(t"Kids").let(pdf.resolved(_).elements).or(Nil)
+    val count = tree(t"Count").let(_.long).or(kids.size.toLong)
 
-        tree.define(t"Kids", Cos.Sequence(kids :+ pageRef))
-          . define(t"Count", Cos.Integral(count + 1))
+    pdf.put
+      ( rootRef.number,
+        Cos.Dictionary:
+          tree.define(t"Kids", Cos.Sequence(kids :+ pageRef))
+          . define(t"Count", Cos.Integral(count + 1)) )
 
     pageRef
 
   // Removes a page: unlinked from its parent's `/Kids`, `/Count` decremented, and its object
   // freed. Only single-level page trees are handled (the common case); a page nested deeper
   // is left in place.
-  def removePage(page: Pdf.Page^)(using Tactic[Pdf.Error]): Unit =
+  def removePage(page: Pdf.Page^{pdf})(using Tactic[Pdf.Error]): Unit =
     page.number.let: pageNumber =>
       val parent = page.entries(t"Parent")
 
       parent.let: parentRef =>
         parentRef match
           case ref: Cos.Ref =>
-            // The edit reads and rewrites the same single-owner document.
-            // [by-name-receiver] editDictionary lambda reads the receiver document
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              pdf.editDictionary(ref.number): tree =>
-                val kids = tree(t"Kids").let(pdf.resolved(_).elements).or(Nil)
+            // Read, then written: see `addResource`.
+            val tree = pdf.dictionaryOf(ref.number)
+            val kids = tree(t"Kids").let(pdf.resolved(_).elements).or(Nil)
 
-                val remaining = kids.filter:
-                  case Cos.Ref(number, _) => number != pageNumber
-                  case _                  => true
+            val remaining = kids.filter:
+              case Cos.Ref(number, _) => number != pageNumber
+              case _                  => true
 
-                tree.define(t"Kids", Cos.Sequence(remaining))
-                  . define(t"Count", Cos.Integral(remaining.size.toLong))
+            pdf.put
+              ( ref.number,
+                Cos.Dictionary:
+                  tree.define(t"Kids", Cos.Sequence(remaining))
+                  . define(t"Count", Cos.Integral(remaining.size.toLong)) )
 
             pdf.remove(pageNumber)
 
@@ -313,7 +317,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
             ()
 
 private def editPage
-  ( pdf: (Pdf & Granting[Grant.Write])^, page: Pdf.Page^ )
+  ( pdf: (Pdf & Granting[Grant.Write])^, page: Pdf.Page^{pdf} )
   ( transform: Map[Text, Cos] => Map[Text, Cos] )
 (using Tactic[Pdf.Error])
 :   Unit =

@@ -597,8 +597,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
               Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(t"Written".in[Data]),
               Pdf.Operator.EndText )
 
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.setContents(doc.page(Prim), operators))
+          doc.setContents(doc.page(Prim), operators)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).text
@@ -608,8 +607,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         val path = tempPdf(onePage)
 
         PdfFile(path).open(Read & Write): doc ?=>
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter))
+          doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).rotation
@@ -622,8 +620,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
             Quantity[Points[1]](200.0), Quantity[Points[1]](400.0))
 
         PdfFile(path).open(Read & Write): doc ?=>
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.setBox(doc.page(Prim), t"CropBox", target))
+          doc.setBox(doc.page(Prim), t"CropBox", target)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).cropBox.width
@@ -675,8 +672,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         val path = tempPdf(twoPages)
 
         PdfFile(path).open(Read & Write): doc ?=>
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.removePage(doc.page(Prim)))
+          doc.removePage(doc.page(Prim))
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.pageCount
@@ -748,8 +744,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
             Quantity[Points[1]](50.0), Quantity[Points[1]](20.0))
 
         PdfFile(path).open(Read & Write): doc ?=>
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.addLink(doc.page(Prim), rect, uri = t"https://soundness.dev/"))
+          doc.addLink(doc.page(Prim), rect, uri = t"https://soundness.dev/")
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).annotations.head match
@@ -773,8 +768,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           val font = doc.embedFont(Truetype(fontProgram), t"MyFont")
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
+          doc.addResource(doc.page(Prim), t"Font", t"F1", font)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.embedded).let(_.data.to[List])
@@ -785,8 +779,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           val font = Print.font(Print.Helvetica.bold)
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.useFont(doc.page(Prim), t"F1", font))
+          doc.useFont(doc.page(Prim), t"F1", font)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.baseFont)
@@ -800,8 +793,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           val font = Print.font(Typeface["Pretend"].face)
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.useFont(doc.page(Prim), t"F1", font))
+          doc.useFont(doc.page(Prim), t"F1", font)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.embedded).let(_.data.to[List])
@@ -818,16 +810,14 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           val font = doc.embedFont(Truetype(fontProgram), t"MyFont")
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
+          doc.addResource(doc.page(Prim), t"Font", t"F1", font)
 
           val operators = List
             ( Pdf.Operator.BeginText, Pdf.Operator.SetFont(t"F1", 12),
               Pdf.Operator.Offset(72, 720), Pdf.Operator.ShowText(winAnsi(t"Embedded text")),
               Pdf.Operator.EndText )
 
-          // [by-name-receiver]
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.setContents(doc.page(Prim), operators))
+          doc.setContents(doc.page(Prim), operators)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).text
@@ -838,8 +828,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           val font = doc.embedFont(Truetype(fontProgram), t"MyFont")
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
+          doc.addResource(doc.page(Prim), t"Font", t"F1", font)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1") match
@@ -852,8 +841,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           val font = doc.embedFont(Truetype(miniFont))
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
+          doc.addResource(doc.page(Prim), t"Font", t"F1", font)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.baseFont)
@@ -893,8 +881,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           val font = doc.embedFont(Truetype(miniFont), subset = t"AB")
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
+          doc.addResource(doc.page(Prim), t"Font", t"F1", font)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.baseFont)
@@ -905,8 +892,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           val font = doc.embedFont(Truetype(miniFont), subset = t"A")
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
+          doc.addResource(doc.page(Prim), t"Font", t"F1", font)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           // The embedded program is read back as the `Sfnt` its tables say it is; these
@@ -920,8 +906,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           val font = doc.embedFont(Truetype(miniFont), subset = t"C")
-          // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.addResource(doc.page(Prim), t"Font", t"F1", font))
+          doc.addResource(doc.page(Prim), t"Font", t"F1", font)
 
         PdfFile(fileBytes(path)).open[Pdf^{}]():
           pdf.page(Prim).fonts(t"F1").let(_.embedded).let:

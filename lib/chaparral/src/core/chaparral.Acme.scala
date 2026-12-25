@@ -859,18 +859,17 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
   // A failure to connect is the authority's being unreachable, whether the client in scope
   // raises it through a tactic of this call's or, having been made under `throwUnsafely`,
   // throws it.
-  private def reach(target: Text)(request: Tactic[Connect.Error] ?=> Http.Response)
+  // What `exchange` makes of a response from `target`. The response is read inside the block: it
+  // captures the connection it arrived on, and so cannot be its result.
+  private def reach[result](target: Text)(exchange: Tactic[Connect.Error] ?=> result)
     ( using Tactic[Acme.Error], Diagnostics )
-  :   Http.Response =
+  :   result =
 
     try
       mitigate:
         case Connect.Error(_) => unreachable(target)
 
-      // The result type is written out: inferred, it is a response whose `body` field keeps its
-      // declared `^`, which the result of a `try` may not have.
-
-      . protect[Http.Response](request)
+      . protect(exchange)
     catch case error: Connect.Error => abort(unreachable(target))
 
   private def locate(target: Text)(using Tactic[Acme.Error], Diagnostics): HttpUrl =
@@ -879,11 +878,11 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
 
     . protect(target.as[HttpUrl])
 
-  private def harvest(response: Http.Response): Unit =
+  private def harvest(response: Http.Response^): Unit =
     response.textHeaders.seek(_.key.lower == t"replay-nonce").let: header =>
       nonces.add(header.value)
 
-  private def read(response: Http.Response)(using Diagnostics): Reply =
+  private def read(response: Http.Response^)(using Diagnostics): Reply =
     val body = safely(response.body.stream.memoize.read[Text]).or(t"")
     Reply(response.status.code, response.textHeaders, body)
 
@@ -896,7 +895,7 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
     val known: Optional[Acme.Directory] = Optional(cached.get())
 
     known.or:
-      val reply = read(reach(url.show)(url.fetch()))
+      val reply = reach(url.show)(read(url.fetch()))
 
       if reply.status != 200 then
         val detail = t"the directory answered with the status ${reply.status}"
@@ -933,7 +932,7 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
           val bytes = serial.toByteArray.nn
           val number: Data = Data.fill(bytes.length)(bytes(_))
           val target = t"$base/${Acme.encode(identifier)}.${Acme.encode(number)}"
-          val reply = read(reach(target)(locate(target).fetch()))
+          val reply = reach(target)(read(locate(target).fetch()))
 
           if reply.status != 200 then Unset else
             val span =
@@ -962,7 +961,7 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
 
     ready.or:
       val target = directory.newNonce
-      harvest(reach(target)(locate(target).fetch(Http.Head)))
+      reach(target)(harvest(locate(target).fetch(Http.Head)))
       val fresh: Optional[Text] = Optional(nonces.poll())
       fresh.or(abort(Error(Error.Reason.Malformed(t"the authority issued no nonce"))))
 
@@ -983,9 +982,10 @@ final class Acme private (val url: HttpUrl, val polling: Acme.Polling):
     def attempt(remaining: Int): Reply =
       val jws = sign(Jose.Header(nonce = nonce(), url = target))
 
-      val response = reach(target)(location.submit(Http.Post)(jws.flatten))
-      harvest(response)
-      val reply = read(response)
+      val reply: Reply = reach(target):
+        val response: Http.Response^ = location.submit(Http.Post)(jws.flatten)
+        harvest(response)
+        read(response)
 
       if reply.status >= 200 && reply.status < 300 then reply else
         val problem: Wire.Problem =

@@ -202,7 +202,7 @@ def task[body, error <: Hazard](using Codepoint)(name: Name[Async])
 // it honest.
 extension [resource](consume resource: resource^)
   def transfer[body, error <: Hazard](using Codepoint)
-    ( evaluate: (Task.Owned[resource], Worker, Tactic[error])
+    ( evaluate: (Task.Owned[resource]^, Worker, Tactic[error])
                   ?->{caps.any.only[anticipation.Durable]} body )
     ( using monitor: Monitor^, probate: Probate.Shared, spawnable: body is Spawnable )
   :   ((Task[spawnable.Result] & spawnable.Mark) emits (error | Async.Error))^{evaluate,
@@ -222,7 +222,7 @@ extension [resource](consume resource: resource^)
 
   // As `transfer`, for a named task.
   def transfer[body, error <: Hazard](using Codepoint)(name: Name[Async])
-    ( evaluate: (Task.Owned[resource], Worker, Tactic[error])
+    ( evaluate: (Task.Owned[resource]^, Worker, Tactic[error])
                   ?->{caps.any.only[anticipation.Durable]} body )
     ( using monitor: Monitor^, probate: Probate.Shared, spawnable: body is Spawnable )
   :   ((Task[spawnable.Result] & spawnable.Mark) emits (error | Async.Error))^{evaluate,

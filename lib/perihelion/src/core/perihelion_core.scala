@@ -273,7 +273,7 @@ given wsClient: ( online:            Online,
       val headerBytes =
         readHandshake(Universal.cast[(zephyrine.Stream[Data] over zephyrine.Credit)^](inboundRef))
 
-      val response: Http.Response = Http.Response.parse(Chain(headerBytes))
+      val response: Http.Response^ = Http.Response.parse(Chain(headerBytes))
 
       if response.status != Http.SwitchingProtocols then
         abort(Websocket.Error(Websocket.Error.Reason.Handshake(t"the server did not upgrade")))

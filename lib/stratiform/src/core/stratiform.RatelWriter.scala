@@ -189,7 +189,7 @@ private[stratiform] object RatelWriter:
           ref
 
     // Adds an entry to an index, to be sorted when every entry is known.
-    def keyed(number: Int)(lambda: Scribe[Byte] => Unit): Unit =
+    def keyed(number: Int)(lambda: Scribe[Byte]^ => Unit): Unit =
       entries(number).append(Array.collect[Byte](32)(lambda))
 
     def allocate(table: Int): Int =
@@ -206,7 +206,7 @@ private[stratiform] object RatelWriter:
           case Tel.Element.Value(_, _, text)    => if rest.nil then text else Unset
           case Tel.Element.Node(_, _, children) => find(children, rest)
 
-    def component(out: Scribe[Byte], component: Component, children: Array[Tel.Element]^{})
+    def component(out: Scribe[Byte]^, component: Component, children: Array[Tel.Element]^{})
     :   Unit =
 
       find(children, component.keywords).lay(RatelBytes.absent(out)): text =>

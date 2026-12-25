@@ -62,7 +62,7 @@ object Atomizer:
 
     // --- canonical binary encoding -----------------------------------------------------------
 
-    def uvarint(out: Scribe[Byte], value0: Long): Unit =
+    def uvarint(out: Scribe[Byte]^, value0: Long): Unit =
       var value = value0
 
       while value >= 0x80L do
@@ -71,12 +71,12 @@ object Atomizer:
 
       out.append(value.toByte)
 
-    def utf8(out: Scribe[Byte], text: String): Unit =
+    def utf8(out: Scribe[Byte]^, text: String): Unit =
       val bytes = Array.unsafeFrozen(text.getBytes("UTF-8").nn)
       uvarint(out, bytes.length.toLong)
       out.append(bytes)
 
-    def tag(out: Scribe[Byte], char: Char): Unit = out.append(char.toByte)
+    def tag(out: Scribe[Byte]^, char: Char): Unit = out.append(char.toByte)
 
     // The subset of modifier flags that consumers can depend on, in a fixed bit order. The
     // `exported` flag is deliberately absent (`tasty.md` §9): an `export` forwarder atomizes
@@ -97,7 +97,7 @@ object Atomizer:
     // Structural type encoding. `binders` tracks enclosing lambda-like binders outermost-last,
     // so parameter references encode as (de Bruijn depth, index) and binder names vanish.
     def encodeType
-      ( out: Scribe[Byte], tpe: TypeRepr, binders: scala.List[Any] )
+      ( out: Scribe[Byte]^, tpe: TypeRepr, binders: scala.List[Any] )
     :   Unit =
 
       tpe match
@@ -227,7 +227,7 @@ object Atomizer:
     // A constant is spelled as the compiler shows it, but for a class constant, which is the
     // type it names, encoded as any other type is: how a type is printed is a matter of the
     // printer, and says less.
-    def encodeConstant(out: Scribe[Byte], constant: Constant, binders: scala.List[Any]): Unit =
+    def encodeConstant(out: Scribe[Byte]^, constant: Constant, binders: scala.List[Any]): Unit =
       constant match
         case ClassOfConstant(tpe) =>
           utf8(out, runtimeClass(constant).getName.nn + ":classOf")
@@ -636,7 +636,7 @@ object Atomizer:
 
       record(s"$ownerKey.${symbol.name}", replaceable = false, encoded)
 
-    def annotations(out: Scribe[Byte], symbol: Symbol): Unit =
+    def annotations(out: Scribe[Byte]^, symbol: Symbol): Unit =
       val names = symbol.annotations
         . map(_.tpe.typeSymbol.fullName)
         . filter: name => !denylisted(name)

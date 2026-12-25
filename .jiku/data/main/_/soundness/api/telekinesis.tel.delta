@@ -19,6 +19,15 @@ jiku 2 release
 @ 0 1 0 15af9c867650df45070f334c7269940e
 +         `Tactic[Connect.Error]` in scope. The reasons, numbered `↯/s.103.5.1` to `↯/s.103.5.5`, are
 
+@ 0 2 0 083a347e868830dc147208c308e4ce2d
++         capture[Connect.Error](url"http://no-such-host.invalid/".fetch().status).reason   // Connect.Error.Reason.Dns
++         capture[Connect.Error](url"https://expired.badssl.com/".fetch().status).reason   // Ssl(Handshake)
+
+@ 0 1 0 1f1850a968ac9151113549b4339679e3
++       second `receive[Text]` on the same response finds it drained. For the same reason a
++       fetched response is a capability, an `Http.Response^`, which cannot be kept as a pure
++       value: what `receive` reads from it can. `#map` derives a reader
+
 @ 0 1 0 1f4e4b76f46b776e1fb69f9069c9d634
 +     In `telekinesis.jvm`. Serializes the request with `requestTransmissible`, parses the
 

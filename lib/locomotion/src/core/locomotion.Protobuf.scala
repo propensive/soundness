@@ -458,7 +458,7 @@ object Protobuf extends Protobuf1:
     // A message's bytes in blocks of the `Buffering` capacity, each handed to `deliver` as it
     // fills: measured as `print` measures, then written block by block, so no array of the
     // whole message is built. The bytes are those `print` returns.
-    def emit[value](value: value, consume deliver: Data => Unit)
+    def emit[value](value: value, deliver: Data => Unit)
       ( using printable: (value is Protobuf.Printable)^, buffering: Buffering )
     :   Unit =
 

@@ -301,12 +301,14 @@ object Llm:
   // (429, 503, 529) are retried a few times, honouring `retry-after` when the provider sends
   // one and backing off exponentially when it does not; any other failure is decoded through
   // the dialect's own error mapping and raised.
-  private[sibylline] def fetch(fail: (Http.Status, Optional[Json]) => Error)
-    ( send: => Http.Response )
+  // Inline, so that `send` is an expression of the caller's which makes a new response at each
+  // attempt: a by-name parameter could not, since a response captures its connection.
+  private[sibylline] inline def fetch(fail: (Http.Status, Optional[Json]) => Error)
+    ( inline send: Http.Response^ )
     ( using Tactic[Error], Diagnostics )
-  :   Http.Response =
+  :   Http.Response^ =
 
-    def attempt(remaining: Int, backoff: Long): Http.Response =
+    def attempt(remaining: Int, backoff: Long): Http.Response^ =
       val response = send
 
       if response.status.category == Http.Status.Category.Successful then response
@@ -328,17 +330,17 @@ object Llm:
   // The response body as JSON, or `Unset` for a body that is not JSON at all — a crashed
   // gateway, an interposed proxy. The body's own stream, not `receive`, which consults the
   // status first and would abort with an `Http.Error` that has already discarded the envelope.
-  private def body(response: Http.Response)(using Diagnostics): Optional[Json] =
+  private def body(response: Http.Response^)(using Diagnostics): Optional[Json] =
     safely(response.body.stream.memoize.read[Text].as[Json])
 
-  private[sibylline] def receive(response: Http.Response)(using Tactic[Error], Diagnostics)
+  private[sibylline] def receive(response: Http.Response^)(using Tactic[Error], Diagnostics)
   :   Json =
 
     body(response).lest(Error(Error.Reason.Malformed, t"the reply was not valid JSON"))
 
   // The response body as lines of text, blank lines dropped: the shape of a JSON Lines results
   // file.
-  private[sibylline] def lines(response: Http.Response)(using Tactic[Error], Diagnostics)
+  private[sibylline] def lines(response: Http.Response^)(using Tactic[Error], Diagnostics)
   :   List[Text] =
 
     val text: Text =

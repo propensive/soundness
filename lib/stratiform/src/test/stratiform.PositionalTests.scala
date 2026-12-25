@@ -170,6 +170,14 @@ object PositionalTests extends Suite("tel-positional", m"Stratiform positional a
         (doc.read[PFlags in Tel], parity[PFlags](doc))
       . assert(_ == (PFlags(true, false), true))
 
+      // The peek at an optional entry parses it and rewinds; one longer than the atom arena
+      // makes the parser replace the arena during the peek.
+      test(m"an optional entry longer than the atom arena reads the same"):
+        val speech = t"tomorrow-and-tomorrow-and-tomorrow-"*20
+        val doc = t"pair hello\n  second $speech\n"
+        (doc.read[PPairBox in Tel], parity[PPairBox](doc))
+      . assert(_ == (PPairBox(PPair(t"hello", t"tomorrow-and-tomorrow-and-tomorrow-"*20)), true))
+
       test(m"optional scalars fill per §20.8, equally on both paths"):
         val doc = t"pair hello\n  second world\n"
         (doc.read[PPairBox in Tel], parity[PPairBox](doc))

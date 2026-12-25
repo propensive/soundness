@@ -5,6 +5,13 @@ jiku 2 release
 
 @ 0 1 0 15fd18f1d4f6a99c1894ee20d7011e36
 
+@ 2 0 0 1267ab8d43ab255a1f61bf58395b65fd
++ A response reads its body from the connection it arrived on, so it is a capability, an
++ `Http.Response^`, and the compiler does not let it be kept as an ordinary value or returned out
++ of a block such as `safely`. Read what is wanted where the response is fetched: a `Text`, a
++ `Data` or a decoded value from `receive` is an ordinary value, and can go anywhere.
++
+
 @ 2 0 0 0576b0a4688ac86d13faa4d9c5c6b050
 + Reading a response body can fail partway through, before all its data has been delivered. In that
 + case, `receive` raises a `Truncation.Error`, or a `Connect.Error` under some [backends](#errors).
@@ -35,3 +42,6 @@ jiku 2 release
 +
 
 @ 0 4 0 11d4afd91c3a5f6c1edd86a0a40073b8
+
+@ 0 1 0 07ab171481e503c410be862e7e1bd504
++ capture[Connect.Error](url"http://no-such-host.invalid/".fetch().status).reason

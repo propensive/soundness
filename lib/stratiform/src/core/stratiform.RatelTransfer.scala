@@ -459,7 +459,7 @@ private[stratiform] object RatelTransfer:
 
     // A component of an index key, found by following its path from a child's row, as
     // `Ratel.Reader#component` finds it, but as the bytes a sealed image holds.
-    def component(out: Scribe[Byte], component: Component, table: Int, row: Long): Unit =
+    def component(out: Scribe[Byte]^, component: Component, table: Int, row: Long): Unit =
       def follow(address: Long, hops: List[Slot]): Unit = hops.absolve match
         case Nil =>
           if !source.present(address, component.last) then RatelBytes.absent(out) else
@@ -739,12 +739,12 @@ private[stratiform] object RatelTransfer:
     // §12: the value hash is that of the document's BinTEL encoding, which is written from
     // the rows, a struct at a time, to the digest, and nowhere else.
     def hash(): Data = RatelBytes.digest: digest =>
-      def varint(out: Scribe[Byte], value: Long): Unit =
+      def varint(out: Scribe[Byte]^, value: Long): Unit =
         if value < 0x80L then out.append(value.toByte) else
           out.append(((value & 0x7fL) | 0x80L).toByte)
           varint(out, value >>> 7)
 
-      def put(lambda: Scribe[Byte] => Unit): Unit = digest(Array.collect[Byte](16)(lambda))
+      def put(lambda: Scribe[Byte]^ => Unit): Unit = digest(Array.collect[Byte](16)(lambda))
 
       def valued(keywordIndex: Long, bytes: Data): Unit = put: out =>
         varint(out, keywordIndex)

@@ -43,15 +43,12 @@ object Paths:
   // (with the rest of the `java.*` interop) so that `anticipation.path` stays Scala.js-portable.
 
   object Resolver extends Resolver2:
-    given trusted: [path] => (instantiable: (path is Instantiable across Paths from Trusted)^)
+    // The evidence is taken at a pure type, so the resolver which keeps it is pure too: it
+    // flows into the inline `workingDirectory`/`temporaryDirectory` resolver parameters, which
+    // are expanded inside staged quotes (ethereal daemon `cli` blocks) and must be pure there.
+    given trusted: [path] => (instantiable: path is Instantiable across Paths from Trusted)
     =>  Resolver[path] =
-      // The instance retains its `Instantiable` evidence, which shares the instance's
-      // given-resolution lifetime; laundered pure per the codec-thunk seal pattern (see
-      // rep/DECISIONS.md). A capturing result here would flow into the inline
-      // `workingDirectory`/`temporaryDirectory` resolver parameters, which must stay pure:
-      // they are expanded inside staged quotes (ethereal daemon `cli` blocks).
-      // [quote-wall] resolver must stay pure; expanded inside staged quotes
-      caps.unsafe.unsafeAssumePure: value => Trusted(value).instantiate
+      value => Trusted(value).instantiate
 
   // Resolve a directory `Text` into a `path`, preferring the trusted instantiation — temporary and
   // working directories come from the OS, so they are trusted — and falling back to plain-text
@@ -62,10 +59,8 @@ object Paths:
     def apply(text: Text): path
 
   trait Resolver2:
-    given fromText: [path] => (instantiable: (path is Instantiable across Paths from Text)^)
+    given fromText: [path] => (instantiable: path is Instantiable across Paths from Text)
     =>  Resolver[path] =
-      // Laundered pure as for `trusted` above.
-      // [quote-wall]
-      caps.unsafe.unsafeAssumePure: value => value.instantiate
+      value => value.instantiate
 
 sealed trait Paths

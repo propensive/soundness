@@ -318,10 +318,10 @@ extension (companion: Array.type)
   // A plain `def`, not `inline`: inlining it reduces `Scribe[element]` to its representation in
   // the expansion, so a caller's lambda is asked for `Scribe.Core` and does not conform. There
   // is no dependent branded type here to justify inlining, as there is for `scribe`.
-  def collect[element: ClassTag](hint: Int = 16)(lambda: Scribe[element] => Unit)
+  def collect[element: ClassTag](hint: Int = 16)(lambda: Scribe[element]^ => Unit)
   :   Array[element]^{} =
 
-    val scribe = Scribe.growing[element](new scala.Array[element](hint.max(16)))
+    val scribe: Scribe[element]^ = Scribe.growing[element](new scala.Array[element](hint.max(16)))
     lambda(scribe)
 
     val core = Universal.cast[Scribe.Core](scribe)

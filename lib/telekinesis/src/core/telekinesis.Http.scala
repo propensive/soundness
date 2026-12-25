@@ -578,16 +578,12 @@ object Http:
       val cursor = Cursor(input)
       val head = parseHead(cursor)
 
-      // Sealed like `Response.parse`: the cursor is single-owner and reachable
-      // only through the spring; a capturing `Stream.Source` would cascade `^` through
-      // every `Request` value. The neutral carrier keeps the spring's result
-      // from naming the non-local cursor (the `-scalajs` row enforces the
-      // hiding rule where the JVM row does not).
-      val cursorRef: AnyRef = Universal.cast[AnyRef](cursor)
-
-      val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
+      // The source captures the cursor, and so the request captures the input it was parsed
+      // from.
+      val spring: Stream.Source[Data]^{cursor, input} = new Stream.Source[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-          streamOf(Universal.cast[Cursor[Data, {}]^](cursorRef))
+          // [live-view] a source's stream is typed fresh; this one reads the source's cursor
+          Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](streamOf(cursor)))
 
       Request
         ( head.method,
@@ -796,7 +792,7 @@ object Http:
         headers: List[Http.Header],
         body:    Stream.Source[Data]^ )
       ( using Tactic[telekinesis.Connect.Error] )
-    :   Http.Response
+    :   Http.Response^
 
   object Response extends Dynamic:
     transparent inline def applyDynamicNamed(id: "apply")(inline headers: (Label, Any)*)
@@ -1015,7 +1011,8 @@ object Http:
       (Universal.cast[Data](bytes), chunked)
 
     def parse(stream: Chain[Data], bodiless: Boolean = false)
-    :   Response raises Http.Response.Error =
+      ( using Tactic[Http.Response.Error] )
+    :   Response^ =
 
       parseCursor(Cursor(stream.filter(!_.nil)), bodiless)
 
@@ -1023,7 +1020,7 @@ object Http:
     // endpoint, with no lazy-list view. The tactic is a plain using-parameter: a
     // context-function result may not hide the consumed endpoint.
     def parse(consume input: (Stream[Data] over Credit)^)(using Tactic[Http.Response.Error])
-    :   Response =
+    :   Response^ =
 
       parseCursor(Cursor(input), false)
 
@@ -1032,7 +1029,7 @@ object Http:
     // (A separate overload: only one variant may have default arguments.)
     def parse(consume input: (Stream[Data] over Credit)^, bodiless: Boolean)
       ( using Tactic[Http.Response.Error] )
-    :   Response =
+    :   Response^ =
 
       parseCursor(Cursor(input), bodiless)
 
@@ -1144,7 +1141,7 @@ object Http:
 
     private def parseCursor[cap^](consume cursor: Cursor[Data, cap]^, bodiless: Boolean)
       ( using Tactic[Http.Response.Error] )
-    :   Response =
+    :   Response^ =
 
       val head: Head = parseHead(cursor)
       val version: Http.Version = head.version
@@ -1169,45 +1166,37 @@ object Http:
         headerList.filter(_.key.lower == t"content-length").head.let(_.value)
         . lay(Unset: Optional[Int]): text => safely(text.trim.as[Int])
 
-      // The body spring lends the framed view as a SINGLE-OWNER stream: each
-      // mint resumes where the previous reader stopped. A chunked or fixed
-      // framing is stateful (mid-chunk position, remaining length), so it is
-      // minted once and the same endpoint re-lent; the unframed remainder is
-      // position-resuming by construction. Sealed: the cursor is reachable only
-      // through the spring, and the client API keeps `Response` pure (the honest
-      // capturing form is reserved for server-side handler results). Neutral
-      // carrier: see `Request.parse`.
-      val cursorRef: AnyRef = Universal.cast[AnyRef](cursor)
-
-      def remainder(): Http.Body =
-        val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
+      // The body source lends the framed view as a single-owner stream: each mint resumes
+      // where the previous reader stopped. A chunked or fixed framing is stateful (mid-chunk
+      // position, remaining length), so it is minted once and the same endpoint lent again;
+      // the unframed remainder resumes by position. The source captures the cursor, and so
+      // the response captures the input it was parsed from.
+      def remainder(): Http.Body^{cursor, cap} =
+        val spring: Stream.Source[Data]^{cursor, cap} = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-            streamOf(Universal.cast[Cursor[Data, {}]^](cursorRef))
+            // [live-view] a source's stream is typed fresh; this one reads the source's cursor
+            Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](streamOf(cursor)))
 
-        // [live-view] pure client Response body over live cursor
-        Http.Body.Flowing(caps.unsafe.unsafeAssumePure(spring))
+        Http.Body.Flowing(spring)
 
-      def framed(fixed: Optional[Int]): Http.Body =
-        var stream0: Optional[AnyRef] = Unset
+      def framed(fixed: Optional[Int]): Http.Body^{cursor, cap} =
+        val spring: Stream.Source[Data]^{cursor, cap} = new Stream.Source[Data]:
+          // Minted once: the framing has a position, which a second stream would not share.
+          private lazy val minted: AnyRef =
+            Universal.cast[AnyRef]:
+              if fixed.absent then Request.chunkedBody(cursor)
+              else Request.fixedBody(cursor, fixed.or(0))
 
-        val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-            if stream0.absent then
-              stream0 =
-                Universal.cast[AnyRef]:
-                  fixed.lay(Request.chunkedBody(Universal.cast[Cursor[Data, {}]^](cursorRef))):
-                    length =>
-                      Request.fixedBody(Universal.cast[Cursor[Data, {}]^](cursorRef), length)
+            // [live-view] as above: the one stream over the source's cursor, lent again
+            Universal.cast[(Stream[Data] over Credit)^](minted)
 
-            Universal.cast[(Stream[Data] over Credit)^](stream0)
-
-        // [live-view] pure client Response body over live cursor
-        Http.Body.Flowing(caps.unsafe.unsafeAssumePure(spring))
+        Http.Body.Flowing(spring)
 
       val cannotHaveBody: Boolean =
         bodiless || code == 204 || code == 304 || (code >= 100 && code < 200 && code != 101)
 
-      val body: Http.Body =
+      val body: Http.Body^{cursor, cap} =
         if code == 101 then remainder()
         else if cannotHaveBody then Http.Body.Empty
         else if chunked then framed(Unset)
@@ -1229,10 +1218,11 @@ object Http:
     case class Error(reason: Http.Response.Error.Reason)(using Diagnostics)
     extends fulminate.Error(103, 1, reason.number)(m"could not parse HTTP response because $reason")
 
-  // The body is capture-polymorphic (`Body^`): a server-side streamed response
-  // legitimately retains the live connection it answers — the handler shape
-  // `(connection: Http.Connection) ?=> Http.Response^{connection}` — while every
-  // client-facing `Response` remains pure.
+  // The body is capture-polymorphic (`Body^`), and a response retains what its body does. A
+  // server's streamed response retains the live connection it answers — the handler shape
+  // `(connection: Http.Connection) ?=> Http.Response^{connection}` — and a client's retains
+  // the connection it is read from, so `fetch` and `submit` return an `Http.Response^`. A
+  // response made of a `Body.Fixed` or `Body.Empty` is a pure value.
   into case class Response private
     ( version: Version, status: Status, textHeaders: List[Header], body: Body^ )
   extends Dynamic:
@@ -1297,7 +1287,7 @@ object Http:
               loggable: (Http.Event is Loggable)^,
               postable: (payload is Postable)^,
               client:   Http.Client onto target )
-    :   Http.Response =
+    :   Http.Response^ =
 
       $ {
           ( telekinesis.internal.submit[target, payload]
@@ -1311,7 +1301,7 @@ object Http:
               loggable: (Http.Event is Loggable)^,
               postable: (payload is Postable)^,
               client:   Http.Client onto target )
-    :   Http.Response =
+    :   Http.Response^ =
 
       $ {
           ( telekinesis.internal.submit[target, payload]
@@ -1327,7 +1317,7 @@ object Http:
               loggable: (Http.Event is Loggable)^,
               postable: (Unit is Postable)^,
               client:   Http.Client onto target )
-    :   Http.Response =
+    :   Http.Response^ =
 
       ${telekinesis.internal.fetch('this, 'headers, 'online, 'loggable, 'client)}
 
@@ -1336,7 +1326,7 @@ object Http:
       ( using online:   Online,
               loggable: (Http.Event is Loggable)^,
               client:   Http.Client onto target )
-    :   Http.Response =
+    :   Http.Response^ =
 
       ${telekinesis.internal.fetch('this, 'headers, 'online, 'loggable, 'client)}
 
@@ -1345,7 +1335,7 @@ object Http:
     // Log a received response at a level reflecting its status: a server error is a `Fail`, a
     // client error a `Warn`, and anything else (informational, success, redirect) routine `Fine`
     // detail.
-    private def logResponse(response: Http.Response): Http.Response =
+    private def logResponse(response: Http.Response^): response.type =
       response.status.category match
         case Http.Status.Category.ServerError => Log.fail(Http.Event.Response(response.status))
         case Http.Status.Category.ClientError => Log.warn(Http.Event.Response(response.status))
@@ -1374,7 +1364,7 @@ object Http:
 
         def request(httpRequest: Http.Request, origin: Origin["http" | "https"])
           ( using (Http.Event is Loggable)^ )
-        :   Http.Response =
+        :   Http.Response^ =
 
           val url = httpRequest.on(origin)
           Log.info(Http.Event.Send(httpRequest.method, url, httpRequest.textHeaders))
@@ -1393,7 +1383,7 @@ object Http:
 
         def request(httpRequest: Http.Request, origin: Origin["http" | "https"])
           ( using (Http.Event is Loggable)^ )
-        :   Http.Response =
+        :   Http.Response^ =
 
           val url = httpRequest.on(origin)
           Log.info(Http.Event.Send(httpRequest.method, url, httpRequest.textHeaders))
@@ -1402,38 +1392,39 @@ object Http:
           // capability-typed binding of a parameter would hide it from the
           // recursive call under the statement rule.
           def loop(current: Url[Label], method: Http.Method, bodyRef: AnyRef, remaining: Int)
-          :   Http.Response =
+          :   Http.Response^ =
 
             val bodyFn = Universal.cast[Stream.Source[Data]^](bodyRef)
             val response = backend.request(current.show, method, httpRequest.textHeaders, bodyFn)
             val code = response.status.code
 
-            if !isRedirect(code) || remaining <= 0 then response else
-              response.textHeaders.seek(_.key.lower == t"location").absolve match
-                case Unset =>
-                  response
+            // Where a redirect leads, if it is one to be followed. A `Location` which resolves
+            // to no valid URL ends the chain: the response is returned as it is, with its body
+            // unread.
+            val next: Optional[Url[Label]] =
+              if !isRedirect(code) || remaining <= 0 then Unset else
+                response.textHeaders.seek(_.key.lower == t"location").let: header =>
+                  safely(current.resolve(header.value))
 
-                case header: Http.Header =>
-                  // A `Location` which resolves to no valid URL ends the chain: the response
-                  // is returned as it is, with its body unread.
-                  safely(current.resolve(header.value)).lay(response): nextUrl =>
-                    // Drain the discarded intermediate body to free its connection.
-                    safely(response.body.stream.drain { _ => _ => () })
+            if next.absent then response else
+              val nextUrl: Url[Label] = next.or(current)
+              // Drain the discarded intermediate body to free its connection.
+              safely(response.body.stream.drain { _ => _ => () })
 
-                    Log.fine(Http.Event.Redirect(current.show, nextUrl.show))
-                    val nextMethod = redirectMethod(code, method)
+              Log.fine(Http.Event.Redirect(current.show, nextUrl.show))
+              val nextMethod = redirectMethod(code, method)
 
-                    val nextBody: AnyRef =
-                      if nextMethod == method then bodyRef else
-                        val empty: Stream.Source[Data] = new Stream.Source[Data]:
-                          def apply()(using Tactic[Truncation.Error])
-                          :   (Stream[Data] over Credit)^ =
+              val nextBody: AnyRef =
+                if nextMethod == method then bodyRef else
+                  val empty: Stream.Source[Data] = new Stream.Source[Data]:
+                    def apply()(using Tactic[Truncation.Error])
+                    :   (Stream[Data] over Credit)^ =
 
-                            Http.emptyBody()
+                      Http.emptyBody()
 
-                        Universal.cast[AnyRef](empty)
+                  Universal.cast[AnyRef](empty)
 
-                    loop(nextUrl, nextMethod, nextBody, remaining - 1)
+              loop(nextUrl, nextMethod, nextBody, remaining - 1)
 
           logResponse:
             loop
@@ -1447,7 +1438,7 @@ object Http:
   // as parameters produces a capability (Jon, 2026-07-06; see rep/DECISIONS.md).
   trait Client extends Targetable, caps.ExclusiveCapability:
     def request(request: Http.Request, target: Target)(using (Http.Event is Loggable)^)
-    :   Http.Response
+    :   Http.Response^
 
   // HttpError → Http.Error
   case class Error(status: Http.Status, headers: List[Http.Header])(using Diagnostics)

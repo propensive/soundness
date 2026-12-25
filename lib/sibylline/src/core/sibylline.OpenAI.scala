@@ -399,10 +399,10 @@ class OpenAI private
 
   private[sibylline] def submit(endpoint: HttpUrl, body: Json)
     ( using Online, Http.Backend, (Http.Event is Loggable)^, Tactic[Connect.Error] )
-  :   Http.Response =
+  :   Http.Response^ =
 
-    key.lay(endpoint.submit(Http.Post)(body)): key =>
-      endpoint.submit(Http.Post, authorization = Auth.Bearer(key))(body)
+    if key.absent then endpoint.submit(Http.Post)(body)
+    else endpoint.submit(Http.Post, authorization = Auth.Bearer(key.or(t"")))(body)
 
   // The Chat Completions request body. The system prompt is a leading `system` message, and
   // streamed requests ask for the final usage chunk.

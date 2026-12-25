@@ -792,7 +792,7 @@ object WebDriver:
     // `Http.Error` that has already discarded it — so the status is checked here and the body read
     // directly, as `apoplexy.Conformant` does. A reply that is not JSON at all (a crashed driver,
     // an interposed proxy) still becomes a `Error`, carrying the raw body as its detail.
-    private def outcome(response: Http.Response): Json =
+    private def outcome(response: Http.Response^): Json =
       // A reply cut short is a failed action with nothing to decode.
       given Tactic[Truncation.Error] = tactic.contramap: error =>
         given Diagnostics = error.diagnostics

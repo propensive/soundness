@@ -65,11 +65,12 @@ extension (jwks: Jwks.type)
 
     def unavailable(detail: Text): Jose.Error = Jose.Error(Jose.Error.Reason.Unavailable(detail))
 
-    val response =
-      mitigate:
-        case Connect.Error(reason) => unavailable(t"the connection to $url failed")
+    // A given, where a `protect` would have to return the response out of its block: the
+    // response captures the connection it is read from.
+    given connection: (Tactic[Connect.Error]^) = summon[Tactic[Jose.Error]].contramap:
+      case Connect.Error(reason) => unavailable(t"the connection to $url failed")
 
-      . protect(url.fetch())
+    val response: Http.Response^ = url.fetch()
 
     response.status match
       case Http.Ok =>

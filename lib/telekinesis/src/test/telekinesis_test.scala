@@ -247,10 +247,46 @@ object Tests extends Suite("http", m"Telekinesis tests"):
             data.segment((offset).z till (end).z) #:: go(end)
         go(0)
 
-      def bodyText(response: Http.Response): Text =
+      def bodyText(response: Http.Response^): Text =
         response.body.stream.memoize.utf8
 
       val blockSizes = List(1, 2, 3, 7, 13, 4096)
+
+      // A response reads its body from the input it was parsed from, or the connection it
+      // arrived on, so it is a capability and not a value which could outlive either (#2902).
+      test(m"A parsed response cannot be kept as a pure value"):
+        demilitarize:
+          def kept(input: Chain[Data])(using Tactic[Http.Response.Error]): Http.Response =
+            Http.Response.parse(input)
+        . map(_.message)
+      . assert(!_.nil)
+
+      test(m"A parsed response is read as a capability"):
+        demilitarize:
+          def status(input: Chain[Data])(using Tactic[Http.Response.Error]): Http.Status =
+            Http.Response.parse(input).status
+        . map(_.message)
+      . assert(_ == Nil)
+
+      test(m"A backend's response cannot be kept as a pure value"):
+        demilitarize:
+          def kept(backend: Http.Backend, body: Stream.Source[Data])
+            ( using Tactic[Connect.Error] )
+          :   Http.Response =
+
+            backend.request(t"http://example.com/", Http.Get, Nil, body)
+        . map(_.message)
+      . assert(!_.nil)
+
+      test(m"A backend's response is read as a capability"):
+        demilitarize:
+          def status(backend: Http.Backend, body: Stream.Source[Data])
+            ( using Tactic[Connect.Error] )
+          :   Http.Status =
+
+            backend.request(t"http://example.com/", Http.Get, Nil, body).status
+        . map(_.message)
+      . assert(_ == Nil)
 
       suite(m"Status line"):
         val fixture = t"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nbody"
@@ -376,6 +412,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         test(m"Wrong protocol prefix raises Expectation"):
           capture[Http.Response.Error]:
             Http.Response.parse(chunks(t"XTTP/1.1 200 OK\r\n\r\n", 4096))
+            ()
           . reason
 
         . assert:
@@ -385,6 +422,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         test(m"Non-digit in status code raises Status"):
           capture[Http.Response.Error]:
             Http.Response.parse(chunks(t"HTTP/1.1 2X0 OK\r\n\r\n", 4096))
+            ()
           . reason
 
         . assert:
@@ -394,6 +432,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
         test(m"Status code first digit out of range raises Status"):
           capture[Http.Response.Error]:
             Http.Response.parse(chunks(t"HTTP/1.1 700 Weird\r\n\r\n", 4096))
+            ()
           . reason
 
         . assert:
@@ -425,23 +464,26 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           url"https://httpbin.org/post"
           . submit(Http.Post, contentEncoding = enc"UTF-8", accept = media"application/json")
           . apply(t"Hello world")
+          . status
 
         . assert()
 
         test(m"Fetch another URL without header names"):
           url"https://httpbin.org/post".submit(Http.Post, enc"UTF-8", accept = media"application/json")
             ( t"Hello world" )
+          . status
 
         . assert()
 
         test(m"Fetch another URL with just a method"):
           url"https://httpbin.org/put".submit(Http.Put)
             ( t"Hello world" )
+          . status
 
         . assert()
 
         test(m"Fetch another URL with defaults"):
-          url"https://httpbin.org/post".submit()(t"Hello world")
+          url"https://httpbin.org/post".submit()(t"Hello world").status
 
         . assert()
 
@@ -591,7 +633,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
             data.segment((offset).z till (end).z) #:: go(end)
         go(0)
 
-      def bodyText(response: Http.Response): Text = response.body.stream.memoize.utf8
+      def bodyText(response: Http.Response^): Text = response.body.stream.memoize.utf8
 
       def wire(response: Http.Response, includeBody: Boolean = true): Text =
         Http.Response.serialize(response, includeBody).memoize.utf8
@@ -739,7 +781,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       val backend: Http.Backend = httpBackends.soundnessHttp
 
       def fetchNative(target: Text, method: Http.Method = Http.Get, body: Text = t"")
-      :   Http.Response =
+      :   Http.Response^ =
 
         backend.request
           ( t"http://127.0.0.1:$port$target",
@@ -984,6 +1026,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
               new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody() )
+          . status
 
         . reason
 
@@ -1028,7 +1071,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       . assert(_ == Refused)
 
       test(m"A fetch of an unresolved name raises a DNS error"):
-        capture[Connect.Error](url"http://no-such-host.invalid/".fetch()).reason
+        capture[Connect.Error](url"http://no-such-host.invalid/".fetch().status).reason
 
       . assert(_ == Dns)
 
@@ -1062,7 +1105,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
       suite(m"DNS Errors"):
         test(m"Nonexistent DNS"):
-          capture[Connect.Error](url"http://www.asorbkxoreuatoehudncak.com/".fetch())
+          capture[Connect.Error](url"http://www.asorbkxoreuatoehudncak.com/".fetch().status)
 
         . assert(_ == Connect.Error(Connect.Error.Reason.Dns))
 
@@ -1071,84 +1114,84 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
         suite(m"Certificate Validation"):
           test(m"Expired SSL certificate"):
-            capture[Connect.Error](url"https://expired.badssl.com/".fetch())
+            capture[Connect.Error](url"https://expired.badssl.com/".fetch().status)
 
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
           test(m"SSL certificate with wrong host"):
-            capture[Connect.Error](url"https://wrong.host.badssl.com/".fetch())
+            capture[Connect.Error](url"https://wrong.host.badssl.com/".fetch().status)
 
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
           test(m"Self-signed certificate"):
-            capture[Connect.Error](url"https://self-signed.badssl.com/".fetch())
+            capture[Connect.Error](url"https://self-signed.badssl.com/".fetch().status)
 
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
           test(m"SSL certificate with untrusted root"):
-            capture[Connect.Error](url"https://untrusted-root.badssl.com/".fetch())
+            capture[Connect.Error](url"https://untrusted-root.badssl.com/".fetch().status)
 
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
         suite(m"Interception Certificates"):
-          test(m"superfish")(capture[Connect.Error](url"https://superfish.badssl.com/".fetch()))
+          test(m"superfish")(capture[Connect.Error](url"https://superfish.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"edellroot")(capture[Connect.Error](url"https://edellroot.badssl.com/".fetch()))
+          test(m"edellroot")(capture[Connect.Error](url"https://edellroot.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"dsdtestprovider")(capture[Connect.Error](url"https://dsdtestprovider.badssl.com/".fetch()))
+          test(m"dsdtestprovider")(capture[Connect.Error](url"https://dsdtestprovider.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"preact-cli")(capture[Connect.Error](url"https://preact-cli.badssl.com/".fetch()))
+          test(m"preact-cli")(capture[Connect.Error](url"https://preact-cli.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"webpack-dev-server")(capture[Connect.Error](url"https://webpack-dev-server.badssl.com/".fetch()))
+          test(m"webpack-dev-server")(capture[Connect.Error](url"https://webpack-dev-server.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
         suite(m"Broken cryptography"):
-          test(m"rc4")(capture[Connect.Error](url"https://rc4.badssl.com/".fetch()))
+          test(m"rc4")(capture[Connect.Error](url"https://rc4.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"rc4-md5")(capture[Connect.Error](url"https://rc4-md5.badssl.com/".fetch()))
+          test(m"rc4-md5")(capture[Connect.Error](url"https://rc4-md5.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"dh480")(capture[Connect.Error](url"https://dh480.badssl.com/".fetch()))
+          test(m"dh480")(capture[Connect.Error](url"https://dh480.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"dh512")(capture[Connect.Error](url"https://dh512.badssl.com/".fetch()))
+          test(m"dh512")(capture[Connect.Error](url"https://dh512.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"dh1024")(capture[Connect.Error](url"https://dh1024.badssl.com/".fetch()))
+          test(m"dh1024")(capture[Connect.Error](url"https://dh1024.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"null")(capture[Connect.Error](url"https://null.badssl.com/".fetch()))
+          test(m"null")(capture[Connect.Error](url"https://null.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
         suite(m"Legacy cryptography"):
-          test(m"tls-v1-0")(capture[Connect.Error](url"https://tls-v1-0.badssl.com/".fetch()))
+          test(m"tls-v1-0")(capture[Connect.Error](url"https://tls-v1-0.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"tls-v1-1")(capture[Connect.Error](url"https://tls-v1-1.badssl.com/".fetch()))
+          test(m"tls-v1-1")(capture[Connect.Error](url"https://tls-v1-1.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"cbc")(capture[Connect.Error](url"https://cbc.badssl.com/".fetch()))
+          test(m"cbc")(capture[Connect.Error](url"https://cbc.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"3des")(capture[Connect.Error](url"https://3des.badssl.com/".fetch()))
+          test(m"3des")(capture[Connect.Error](url"https://3des.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"dh2048")(capture[Connect.Error](url"https://dh2048.badssl.com/".fetch()))
+          test(m"dh2048")(capture[Connect.Error](url"https://dh2048.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
         suite(m"Domain Security Policies"):
-          test(m"revoked")(capture[Connect.Error](url"https://revoked.badssl.com/".fetch()))
+          test(m"revoked")(capture[Connect.Error](url"https://revoked.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"pinning-test")(capture[Connect.Error](url"https://pinning-test.badssl.com/".fetch()))
+          test(m"pinning-test")(capture[Connect.Error](url"https://pinning-test.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
-          test(m"no-sct")(capture[Connect.Error](url"https://no-sct.badssl.com/".fetch()))
+          test(m"no-sct")(capture[Connect.Error](url"https://no-sct.badssl.com/".fetch().status))
           . assert(_ == Connect.Error(Ssl(Handshake)))
 
     suite(m"TLS acceptance materialization"):

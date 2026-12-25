@@ -55,7 +55,8 @@ object ProtobufPrinter:
 
   // A printer that hands each block of `size` bytes to `deliver` as it fills; `flush()` hands on
   // the last, partial one.
-  def blocks(size: Int, consume deliver: Data => Unit): ProtobufPrinter^ =
+  // The printer keeps `deliver`, and so what `deliver` captures, for as long as it is written to.
+  def blocks(size: Int, deliver: Data => Unit): ProtobufPrinter^{deliver, caps.any} =
     new ProtobufPrinter(size.max(16), false, deliver)
 
   // The LEB128 length of `value`, read as an unsigned 64-bit quantity: 1 to 10 bytes.
@@ -153,7 +154,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   // The bytes written, in exact-size or growable mode. An exact-size printer's array is
   // returned uncopied: nothing writes to it once its size is reached, as `Array.scribe`'s is.
-  def data(): Data =
+  consume def data(): Data =
     if position == buffer.length then Array.unsafeFrozen(buffer)
     else ProtobufPrinter.copied(buffer, 0, position)
 

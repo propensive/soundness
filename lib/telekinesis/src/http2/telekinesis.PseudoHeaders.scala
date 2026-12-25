@@ -70,7 +70,7 @@ object PseudoHeaders:
 
   // Reconstruct an `Http.Response` from a decoded HEADERS block and the body stream.
   // `:status` selects the `Http.Status`; other fields become response headers.
-  def response(headerBlock: List[Hpack.Entry], body: Chain[Data])
+  def response(headerBlock: List[Hpack.Entry], body: Stream.Source[Data])
   :   Http.Response raises Http2.Error =
 
     var statusText: Optional[Text] = Unset
@@ -85,12 +85,7 @@ object PseudoHeaders:
     val status: Http.Status =
       Http.Status.unapply(code).optional.lest(Http2.Error(Reason.Protocol(t"missing :status")))
 
-    status
-      ( headers,
-        Http.Body.Flowing:
-          new Stream.Source[Data]:
-            def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-              zephyrine.Stream(body) )
+    status(headers, Http.Body.Flowing(body))
 
   // Reconstruct an `Http.Request` from a decoded request HEADERS block and the
   // body spring: `:method`/`:path` select the method and target, `:authority`

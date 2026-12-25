@@ -962,6 +962,42 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             true
       . assert(identity)
 
+      // What a task body is handed of a transferred resource is a capability lent to the body,
+      // and each reference it takes is a part of that one capability (#2897).
+      test(m"a transferred resource is used within its task"):
+        demilitarize:
+          def attempt(consume intake: (Intake[Data] over Credit)^, data: Data)
+            ( using Monitor, Probate )
+          :   Unit =
+
+            intake.transfer: (intake, _, _) ?=> relent(intake().put(data))
+            ()
+        . map(_.message.tt)
+      . assert(_ == Nil)
+
+      test(m"a transferred resource's carrier cannot be the result of its task"):
+        demilitarize:
+          def attempt(consume intake: (Intake[Data] over Credit)^, data: Data)
+            ( using Monitor, Probate )
+          :   Unit =
+
+            intake.transfer: (intake, _, _) ?=> intake
+            ()
+        . map(_.message.tt)
+      . assert(_.exists(_.contains(t"outlives its scope")))
+
+      test(m"a nested task cannot take a transferred resource"):
+        demilitarize:
+          def attempt(consume intake: (Intake[Data] over Credit)^, data: Data)
+            ( using Monitor, Probate )
+          :   Unit =
+
+            intake.transfer: (intake, _, _) ?=>
+              async(intake().put(data)).await()
+            ()
+        . map(_.message.tt)
+      . assert(_.exists(_.contains(t"Durable")))
+
       test(m"confluence merges all sources completely"):
         supervise:
           val sources = (1 to 4).map { index => Data.fill(1000)(_ => index.toByte) }
@@ -985,7 +1021,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             (stream: (Stream[Data] over Credit)^).transfer: (stream, _, _) ?=>
               val gather = Gather2()
               // The pump of a fresh stream into a fresh intake: the `[pump-overlap]` seal.
-              val gathered = gather.ingest(stream())
+              val gathered = gather.ingest(stream.unsafeRelease()(using Unsafe))
               gathered.data.to[List]
 
           // Awaited through `sequence`: a per-task `await` inside `map` captures the monitor in
@@ -1012,7 +1048,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
             (stream: (Stream[Data] over Credit)^).transfer: (stream, _, _) ?=>
               val gather = Gather2()
               // The pump of a fresh stream into a fresh intake: the `[pump-overlap]` seal.
-              val gathered = gather.ingest(stream())
+              val gathered = gather.ingest(stream.unsafeRelease()(using Unsafe))
               gathered.data.to[List]
 
           // Awaited through `sequence`, as above.
@@ -1116,7 +1152,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           // [construction-fresh] fresh transfer task handle sealed pure
           val taskA = caps.unsafe.unsafeAssumePure:
             (eager: (Stream[Data] over Credit)^).transfer: (eager, _, _) ?=>
-              val gatheredA = Gather2().ingest(eager())
+              val gatheredA = Gather2().ingest(eager.unsafeRelease()(using Unsafe))
               gatheredA.data.length
 
           awaitStability(sci.IndexedSeq(counter))

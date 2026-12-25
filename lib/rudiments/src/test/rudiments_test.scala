@@ -2764,6 +2764,21 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         Array.collect[Int]()(scribe => ()).length
       . assert(_ == 0)
 
+      // The scribe is lent as a capability, so that it cannot be kept to write to the array
+      // `collect` returns as frozen (#2891).
+      test(m"collect's scribe cannot be kept beyond its block"):
+        demilitarize:
+          var kept: Optional[Scribe[Int]] = Unset
+          Array.collect[Int]() { scribe => kept = scribe }
+        . map(_.message)
+      . assert(!_.nil)
+
+      test(m"collect's scribe is written within its block"):
+        demilitarize:
+          Array.collect[Int]() { scribe => scribe.append(1) }
+        . map(_.message)
+      . assert(_ == Nil)
+
       // The fixed lender must be unaffected: it still returns an array of exactly the size
       // asked for, and its append still clamps rather than growing.
       test(m"the sized lender still returns exactly its size"):

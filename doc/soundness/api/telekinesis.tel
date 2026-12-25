@@ -835,8 +835,8 @@ entry .Connect   the namespace of `Connect.Error`: a server which could not be r
         import logging.silentLogging
         import strategies.throwUnsafely
 
-        capture[Connect.Error](url"http://no-such-host.invalid/".fetch()).reason   // Connect.Error.Reason.Dns
-        capture[Connect.Error](url"https://expired.badssl.com/".fetch()).reason    // Ssl(Handshake)
+        capture[Connect.Error](url"http://no-such-host.invalid/".fetch().status).reason   // Connect.Error.Reason.Dns
+        capture[Connect.Error](url"https://expired.badssl.com/".fetch().status).reason   // Ssl(Handshake)
         ```
 
         The socket-backed clients (`soundnessHttp`, the domain-socket client and sessions)
@@ -1221,7 +1221,9 @@ entry .Receivable   how a response is read as a type: `response.receive[T]`
       ```
 
       A body is read once: the stream is a single-owner endpoint over the connection, so a
-      second `receive[Text]` on the same response finds it drained. `#map` derives a reader
+      second `receive[Text]` on the same response finds it drained. For the same reason a
+      fetched response is a capability, an `Http.Response^`, which cannot be kept as a pure
+      value: what `receive` reads from it can. `#map` derives a reader
       for another type from one already in hand.
   refer telekinesis.Http.Response
   refer telekinesis.Http.Error

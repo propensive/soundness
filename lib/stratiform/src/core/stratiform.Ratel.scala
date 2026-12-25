@@ -1104,7 +1104,7 @@ object Ratel:
     // Appends a component of an index key, as it is found by following its path from a
     // child's row.
     private[stratiform] def component
-      ( out: Scribe[Byte], component: Component, table: Int, row: Long )
+      ( out: Scribe[Byte]^, component: Component, table: Int, row: Long )
       ( using Tactic[Ratel.Error] )
     :   Unit =
 
