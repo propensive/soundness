@@ -83,7 +83,7 @@ private[hallucination] object WebpLossless:
     @scala.caps.unsafe.untrackedCaptures
     private val entries: scala.Array[Int] = new scala.Array[Int](1 << bits)
 
-    def insert(argb: Int): Unit = writable(entries)((0x1e35a7bd*argb) >>> (32 - bits)) = argb
+    def insert(argb: Int): Unit = entries((0x1e35a7bd*argb) >>> (32 - bits)) = argb
     def lookup(index: Int): Int = entries(index)
 
   private final class HuffmanInfo
@@ -118,6 +118,12 @@ private[hallucination] object WebpLossless:
 
     Decoder(reader, width, height).run()
 
+  // A new array of `size` bytes which begins with those of `image`.
+  private def widened(image: scala.Array[Byte], size: Int): scala.Array[Byte]^ =
+    val full = new scala.Array[Byte](size)
+    System.arraycopy(image, 0, full, 0, image.length.min(size))
+    full
+
   private final class Decoder(reader: WebpBitReader^, width: Int, height: Int)
   extends caps.Mutable:
     // One optional transform slot per transform type; `order` is reverse-read order, which is the
@@ -148,13 +154,11 @@ private[hallucination] object WebpLossless:
 
           case _ =>
             // Colour indexing restores the full (un-subsampled) width.
-            // Pure-typed (see `pureBytes`): an exclusive local would hide its allocation
-            // root from the reads below.
-            val full: scala.Array[Byte] = pureBytes(width*height*4)
-            System.arraycopy(image, 0, full, 0, image.length.min(full.length))
-            WebpTransform.colorIndexing(full, width, height, transform.tableSize, transform.data)
+            // Assigned as it is made: a second name for the new array would be an alias of
+            // `image`, which is exclusive.
+            image = widened(image, width*height*4)
+            WebpTransform.colorIndexing(image, width, height, transform.tableSize, transform.data)
             currentWidth = width
-            image = writable(full)
 
       image
 
@@ -203,7 +207,7 @@ private[hallucination] object WebpLossless:
       xsize
 
     private update def decodeImageStream
-      ( xsize: Int, ysize: Int, argb: Boolean, data: scala.Array[Byte], offset: Int )
+      ( xsize: Int, ysize: Int, argb: Boolean, data: scala.Array[Byte]^, offset: Int )
     (using Tactic[Raster.Error])
     :   Unit =
 
@@ -351,7 +355,7 @@ private[hallucination] object WebpLossless:
       lengths
 
     private update def decodeImageData
-      ( width: Int, height: Int, info: HuffmanInfo, data: scala.Array[Byte], offset: Int )
+      ( width: Int, height: Int, info: HuffmanInfo, data: scala.Array[Byte]^, offset: Int )
     (using Tactic[Raster.Error])
     :   Unit =
 
@@ -418,8 +422,8 @@ private[hallucination] object WebpLossless:
             while i < length do
               val from = offset + (index - dist + i)*4
               val to = offset + (index + i)*4
-              writable(data)(to) = data(from); writable(data)(to + 1) = data(from + 1)
-              writable(data)(to + 2) = data(from + 2); writable(data)(to + 3) = data(from + 3)
+              data(to) = data(from); data(to + 1) = data(from + 1)
+              data(to + 2) = data(from + 2); data(to + 3) = data(from + 3)
               i += 1
 
             // A distance-1 run repeats the previous pixel, already in the cache at the same slot;
@@ -442,7 +446,7 @@ private[hallucination] object WebpLossless:
             index += 1
 
     private def store
-      ( data:   scala.Array[Byte],
+      ( data:   scala.Array[Byte]^,
         offset: Int,
         index:  Int,
         red:    Int,
@@ -452,13 +456,13 @@ private[hallucination] object WebpLossless:
     :   Unit =
 
       val p = offset + index*4
-      writable(data)(p) = red.toByte; writable(data)(p + 1) = green.toByte
-      writable(data)(p + 2) = blue.toByte; writable(data)(p + 3) = alpha.toByte
+      data(p) = red.toByte; data(p + 1) = green.toByte
+      data(p + 2) = blue.toByte; data(p + 3) = alpha.toByte
 
-    private def writeArgb(data: scala.Array[Byte], offset: Int, index: Int, argb: Int): Unit =
+    private def writeArgb(data: scala.Array[Byte]^, offset: Int, index: Int, argb: Int): Unit =
       val p = offset + index*4
-      writable(data)(p) = (argb >>> 16).toByte; writable(data)(p + 1) = (argb >>> 8).toByte
-      writable(data)(p + 2) = argb.toByte; writable(data)(p + 3) = (argb >>> 24).toByte
+      data(p) = (argb >>> 16).toByte; data(p + 1) = (argb >>> 8).toByte
+      data(p + 2) = argb.toByte; data(p + 3) = (argb >>> 24).toByte
 
     private def pack(red: Int, green: Int, blue: Int, alpha: Int): Int =
       ((red & 0xff) << 16) | ((green & 0xff) << 8) | (blue & 0xff) | ((alpha & 0xff) << 24)
