@@ -70,6 +70,26 @@ class CastleSessional()(using tactic: Tactic[Siege]) extends Sessional:
 
 given castleSessional: (tactic: Tactic[Siege]) => (CastleSessional^{tactic}) = CastleSessional()
 
+// An instance which retains a capability that is not durable, which a manager must refuse. A
+// `Courier` lends an `Errand`, and its instance is built from `Daylight`, as `Relay`'s is from
+// `Tick` in the suite every platform runs. It is declared again here, under other names,
+// because a block whose errors are checked is compiled with this file alone.
+case class Courier(name: Text)
+
+class Errand(val name: Text) extends caps.ExclusiveCapability
+
+class Daylight extends caps.SharedCapability
+
+class CourierSessional(using daylight: Daylight) extends Sessional:
+  type Self = Courier
+  type Result = Errand
+
+  def session[result](target: Courier)(lambda: (session: Result^) ?=> result): result =
+    val light = daylight
+    lambda(using Errand(target.name))
+
+given courierSessional: (daylight: Daylight) => (CourierSessional^{daylight}) = CourierSessional()
+
 // The tests of the session manager, which is built for the JVM alone: a session is held by a
 // task which parks between its requests.
 object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manager"):
@@ -246,7 +266,7 @@ object JvmTests extends Suite("open-jvm", m"Aperture tests of the session manage
 
     test(m"An instance retaining a capability which is not durable cannot be managed"):
       demilitarize:
-        given Tick = Tick()
-        supervise(Manager[Relay].scope { manager ?=> manager.open(Relay(t"alpha")) })
+        given Daylight = Daylight()
+        supervise(Manager[Courier].scope { manager ?=> manager.open(Courier(t"alpha")) })
       . map(_.message.tt)
-    . assert(_.exists(_.contains(t"Reference `given_Tick` is not included")))
+    . assert(_.exists(_.contains(t"Reference `given_Daylight` is not included")))

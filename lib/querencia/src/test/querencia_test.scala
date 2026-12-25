@@ -1368,5 +1368,5 @@ object Tests extends Suite("dom", m"Querencia tests"):
       . assert(_ == List(true))
 
       test(m"a quote is rejected when the build passes no JavaScript classpath"):
-        JavascriptErrors.unconfigured.map(_.message.contains("-Xmacro-settings:querencia.manifest"))
+        JavascriptErrors.unconfigured.map(_.message.contains("-Xmacro-settings:build.manifest"))
       . assert(_ == List(true))
