@@ -45,7 +45,8 @@ A reason tag belongs to a category, which says what is to be done about the site
 it (`CATEGORIES` below; `doc/standards/capabilities.md` has the rubric). The tag's own category
 is the default, and a site which differs says so after a colon: `// [live-view:3] …`. The
 casts and the array wrappers take the same tags; those with none are counted in `untaggedCast`
-and `untaggedWrapper`, which may only fall, and are category 0 in `--categories`.
+and `untaggedWrapper`, which may only fall, and are category 0 in `--categories`. In a test or
+a benchmark they need none: what is there is scaffolding by where it is, and is category 9.
 
 Per-file rather than aggregate, so a file that regresses is caught even when another improves
 by the same amount. Strings and comments are stripped before counting hatches, so a comment
@@ -258,12 +259,15 @@ def census(path):
   shapes = {}
   sites = {}
   bench = '/src/bench/' in path
+  scaffold = bench or '/src/test/' in path
 
   # A site by its category and its tag, or by its kind where it has no tag.
   def site(kind, count, index, untagged):
     if not count: return
     found = tagged(raw, index)
-    if found is None:
+    if found is None and scaffold and untagged != 'untagged':
+      key = (9, kind)
+    elif found is None:
       row[untagged] += count
       key = (0, kind)
     else:
