@@ -47,6 +47,7 @@ is the default, and a site which differs says so after a colon: `// [live-view:3
 casts and the array wrappers take the same tags; those with none are counted in `untaggedCast`
 and `untaggedWrapper`, which may only fall, and are category 0 in `--categories`. In a test or
 a benchmark they need none: what is there is scaffolding by where it is, and is category 9.
+Nor does an `AnyRef` cast which is an operand of `Universal.eq`: it is `identity` by its shape.
 
 Per-file rather than aggregate, so a file that regresses is caught even when another improves
 by the same amount. Strings and comments are stripped before counting hatches, so a comment
@@ -156,8 +157,9 @@ CATEGORY = {
   'anon-fresh-field': 1, 'borrowing-stateful': 1, 'by-name-capture': 6, 'by-name-receiver': 1,
   'chain-bridge': 4, 'chain-cell': 2, 'closure-capture': 1, 'construction-fresh': 1,
   'cursor-snapshot': 2, 'erased-evidence': 8, 'field-fresh-param': 1, 'fresh-in-lambda': 1,
-  'hidden-state': 10, 'java-boundary': 5, 'live-view': 4, 'memo': 2, 'pump-overlap': 4,
-  'quote-wall': 6, 'registry-lifetime': 4, 'specialized-interface': 6, 'stdio-readonly': 4,
+  'hidden-state': 10, 'identity': 8, 'java-boundary': 5, 'live-view': 4, 'memo': 2,
+  'pump-overlap': 4, 'quote-wall': 6, 'registry-lifetime': 4, 'specialized-interface': 6,
+  'stdio-readonly': 4,
   'iterator-inner': 6, 'sealed-capture': 10, 'stdlib-boundary': 5, 'synchronized': 2,
   'test-harness': 9, 'transfer': 4, 'type-identity': 8,
 }
@@ -190,6 +192,7 @@ TAGS = {
   'sealed-capture':     'a value which captures a capability, given a pure type so that a holder of pure type may keep it',
   'specialized-interface': 'a specialized trait cannot be `Mutable`: the interface generated for each specialization has an empty capture set',
   'stdio-readonly':     'a writer held through a read-only standard-streams reference',
+  'identity':           'a reference compared by identity: the cast only gives `Universal.eq` its operand',
   'iterator-inner':     'the inner iterator of `Iterator.flatMap`, held untyped because no field may hold a fresh capability',
   'stdlib-boundary':    'the stdlib iterator view minted for a stdlib or JDK API',
   'synchronized':       'state shared across threads under a lock, atomic or volatile: the honest model',
@@ -246,10 +249,34 @@ def casts(line):
       elif line[end] == ']': depth -= 1
       end += 1
 
-    found.append(line[begin+len(CAST):end-1])
+    found.append((line[begin+len(CAST):end-1], begin))
     start = end
 
   return found
+
+
+# The argument lists of the identity comparisons on a line. An `AnyRef` cast inside one only
+# gives `Universal.eq` an operand of the type it takes: the reference is compared and dropped.
+EQ = 'Universal.eq('
+
+
+def compared(line):
+  spans = []
+  start = 0
+
+  while (begin := line.find(EQ, start)) >= 0:
+    end = begin+len(EQ)
+    depth = 1
+
+    while end < len(line) and depth:
+      if line[end] == '(': depth += 1
+      elif line[end] == ')': depth -= 1
+      end += 1
+
+    spans.append((begin, end))
+    start = begin+len(EQ)
+
+  return spans
 
 
 def census(path):
@@ -262,10 +289,12 @@ def census(path):
   scaffold = bench or '/src/test/' in path
 
   # A site by its category and its tag, or by its kind where it has no tag.
-  def site(kind, count, index, untagged):
+  def site(kind, count, index, untagged, shape=None):
     if not count: return
     found = tagged(raw, index)
-    if found is None and scaffold and untagged != 'untagged':
+    if found is None and shape:
+      key = (CATEGORY[shape], '['+shape+']')
+    elif found is None and scaffold and untagged != 'untagged':
       key = (9, kind)
     elif found is None:
       row[untagged] += count
@@ -297,14 +326,19 @@ def census(path):
     if not path.startswith(COMPANION_EXEMPT):
       row['companionCall'] += sum(1 for name in COMPANION.findall(line) if name not in CONSTRUCTORS)
 
-    for target in casts(line):
-      if target.strip() == 'AnyRef': kind = 'anyRefCast'
+    spans = compared(line)
+
+    for target, at in casts(line):
+      shape = None
+      if target.strip() == 'AnyRef':
+        kind = 'anyRefCast'
+        if any(begin < at < end for begin, end in spans): shape = 'identity'
       elif '^' in target or PURE_ARROW.search(target): kind = 'captureCast'
       elif ARRAY.match(target.strip()): kind = 'arrayCast'
       elif STORAGE.search(target.strip()): kind = 'storageCast'
       else: continue
       row[kind] += 1
-      site(kind, 1, index, 'untaggedCast')
+      site(kind, 1, index, 'untaggedCast', shape)
 
     if not DEFINITION.search(line):
       found = len(REBIND.findall(line))
