@@ -323,7 +323,7 @@ object Tests extends Suite("show", m"Spectacular Tests"):
       . assert(_ == t"""⦋🅻₀t"one"∣₁t"two"∣₂t"three"⦌""")
 
       test(m"serialize Array of ints"):
-        Inspectable.array[Int].text(Universal.cast[scala.Array[Int]](java.util.Arrays.copyOf(scala.Array(1, 2, 3), 3).nn))
+        Inspectable.array[Int].text(java.util.Arrays.copyOf(scala.Array(1, 2, 3), 3).nn)
       . assert(_ == t"""⦋🅸₀1∣₁2∣₂3⦌""")
 
       test(m"serialize Sequence of shorts"):
@@ -331,7 +331,7 @@ object Tests extends Suite("show", m"Spectacular Tests"):
       . assert(_ == t"""⟨ 1.toShort 2.toShort 3.toShort ⟩""")
 
       test(m"serialize Array of Longs"):
-        Inspectable.array[Long].text(Universal.cast[scala.Array[Long]](java.util.Arrays.copyOf(scala.Array(1L, 2L, 3L), 3).nn))
+        Inspectable.array[Long].text(java.util.Arrays.copyOf(scala.Array(1L, 2L, 3L), 3).nn)
       . assert(_ == t"""⦋🅹₀1L∣₁2L∣₂3L⦌""")
 
       test(m"serialize frozen array of booleans"):

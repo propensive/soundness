@@ -54,7 +54,7 @@ object SequenceProbe:
 
         good = below != null && end > start && end - start <= (1 << level)
           && (SequenceNode.sizes(node) != null || slot == count - 1 || end - start == (1 << level))
-          && sound(Universal.cast[AnyRef](below), level - 5, end - start, kind)
+          && sound(below, level - 5, end - start, kind)
 
         start = end
         slot += 1
@@ -177,7 +177,7 @@ object SequenceProbe:
           // A run of elements from an array, which crosses leaves.
           val run = ((local >>> 20) & 63L).toInt
           val source = new scala.Array[Any](run + 3)
-          java.util.Arrays.fill(Universal.cast[scala.Array[AnyRef | Null]](source), element)
+          java.util.Arrays.fill(source, element)
           buffer.extend(source, 2, run)
           model = model ++ scala.collection.immutable.Vector.fill(run)(element)
 

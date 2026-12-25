@@ -1109,7 +1109,7 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         Xml.lend(document): region =>
           interval =>
             val extent: Interval = interval
-            val raw = unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw))
+            val raw = unsafely(region.unsafeRaw)
             out.write(raw, extent.start.n0, extent.size)
 
         out.toByteArray.nn

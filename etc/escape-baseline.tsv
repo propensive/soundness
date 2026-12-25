@@ -36,7 +36,7 @@ lib/anticipation/src/http/anticipation.HttpStreams.scala	0	0	2	0	0	0	0	0	0	0	1	0
 lib/anticipation/src/log/anticipation.Loggable.scala	2	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/anticipation/src/text/anticipation.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	2	0
 lib/aperture/src/core/aperture.Mode.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0
-lib/aperture/src/test/aperture_test.scala	0	0	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+lib/aperture/src/test/aperture_test.scala	0	0	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/apoplexy/src/core/apoplexy.OpenApi.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	2	0	0	2	0
 lib/apoplexy/src/core/apoplexy.internal.scala	0	0	0	0	0	0	0	0	0	0	6	1	0	0	1	0	0	0	0	0	0	0	0
 lib/apoplexy/src/test/apoplexy.ApiTests.scala	0	0	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -66,7 +66,7 @@ lib/breviloquence/src/core/breviloquence.CborParser.scala	1	0	0	0	0	1	0	0	1	1	0	
 lib/breviloquence/src/core/breviloquence.dynamicAccess.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/breviloquence/src/core/breviloquence.inlining.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	6	0	0	0	0	0
 lib/breviloquence/src/staged/breviloquence.InlinableStager.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
-lib/breviloquence/src/test/breviloquence_test.scala	0	0	1	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	1	0	0	1	0
+lib/breviloquence/src/test/breviloquence_test.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	1	0	0	1	0
 lib/burdock/src/core/burdock.internal.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/cacophony/src/core/cacophony.Audible.scala	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/cacophony/src/core/cacophony.Audio.scala	0	0	1	0	1	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
@@ -150,7 +150,7 @@ lib/distillate/src/core/distillate.Enumerable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	
 lib/distillate/src/core/distillate.internal.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/diuretic/src/core/diuretic.JavaIoFile.scala	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/diuretic/src/core/diuretic.JavaNioPath.scala	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/embarcadero/src/test/embarcadero_test.scala	0	0	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	1	0	0	1	0
+lib/embarcadero/src/test/embarcadero_test.scala	0	0	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0
 lib/enigmatic/src/asn1/enigmatic.Asn1.scala	0	0	0	0	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/enigmatic/src/core-jvm/enigmatic.JavaBaseCrypto.scala	0	0	0	0	7	12	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	9
 lib/enigmatic/src/core-jvm/enigmatic.Keystore.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
@@ -190,7 +190,7 @@ lib/ethereal/src/core/ethereal.Session.scala	0	0	7	0	3	2	0	0	0	0	0	0	0	0	0	0	0	0
 lib/ethereal/src/core/ethereal_core.scala	3	0	0	0	0	1	0	0	1	0	1	0	0	0	0	0	1	0	0	0	0	1	1
 lib/ethereal/src/test/ethereal_test.scala	0	0	0	0	0	0	0	0	0	0	3	0	2	0	0	0	0	0	1	0	0	1	0
 lib/eucalyptus/src/syslog/eucalyptus.Syslog.scala	0	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0	0	0	0	4	0
-lib/eucalyptus/src/test/eucalyptus_test.scala	0	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0	0	0	0	4	0
+lib/eucalyptus/src/test/eucalyptus_test.scala	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	2	0
 lib/exegesis/src/core/exegesis.Lsp.scala	14	0	4	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/exegesis/src/core/exegesis.LspSession.scala	0	0	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/exegesis/src/demo/exegesis_demoproxy.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
@@ -250,7 +250,7 @@ lib/gesticulate/src/core/gesticulate.MediaType.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0
 lib/gesticulate/src/core/gesticulate.Multipart.scala	2	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0	1	0	0	4	0
 lib/gesticulate/src/core/gesticulate.Probe.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/gesticulate/src/core/gesticulate.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
-lib/gesticulate/src/test/gesticulate_test.scala	0	0	0	0	4	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	9
+lib/gesticulate/src/test/gesticulate_test.scala	0	0	0	0	4	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6
 lib/gigantism/src/core/gigantism.Every.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/gigantism/src/core/gigantism.Term.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/gigantism/src/core/gigantism_core.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0
@@ -332,7 +332,7 @@ lib/jacinta/src/schema/jacinta.JsonSchema.scala	5	0	0	0	0	0	0	0	0	0	1	0	1	0	0	0	
 lib/jacinta/src/staged/jacinta.InlinableStager.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/jacinta/src/test/jacinta.ParserTests.scala	0	0	0	0	5	0	0	0	1	0	1	0	1	0	0	0	0	0	0	0	0	1	5
 lib/jacinta/src/test/jacinta.ProviderTests.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0
-lib/jacinta/src/test/jacinta_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	3	0
+lib/jacinta/src/test/jacinta_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	2	0
 lib/kaleidoscope/src/core/kaleidoscope.Regex.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/kaleidoscope/src/core/kaleidoscope.internal.scala	0	0	0	0	0	1	0	0	0	0	3	1	0	0	1	0	0	1	1	0	0	1	1
 lib/larceny/src/plugin/larceny.LarcenyTransformer.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
@@ -433,7 +433,7 @@ lib/pneumatic/src/lzma/pneumatic.Xz.scala	1	2	0	0	2	2	0	0	0	1	0	0	0	0	0	0	0	0	0	
 lib/pneumatic/src/lzma/pneumatic.XzContainer.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/pneumatic/src/lzw/pneumatic.Lzw.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/pneumatic/src/lzw/pneumatic.LzwEngine.scala	0	0	0	0	1	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	1	1
-lib/pneumatic/src/test/pneumatic_test.scala	0	0	0	0	10	12	0	0	1	0	0	0	0	0	0	0	0	0	2	1	0	4	22
+lib/pneumatic/src/test/pneumatic_test.scala	0	0	0	0	10	12	0	0	1	0	0	0	0	0	0	0	0	0	1	1	0	3	22
 lib/polysyllabic/src/core/polysyllabic.Hyphenation.scala	0	0	0	0	0	0	0	0	0	1	2	0	0	0	0	0	0	0	0	0	0	1	0
 lib/polysyllabic/src/test/polysyllabic_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/polyvinyl/src/core/polyvinyl.Specification.scala	0	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	2	0	0	0	1	0
@@ -476,7 +476,7 @@ lib/proscenium/src/core/proscenium.SequenceNode.scala	2	0	1	0	0	0	0	0	5	14	0	0	0
 lib/proscenium/src/core/proscenium.Set.scala	1	1	0	0	0	0	0	0	0	1	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Switchable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Unboxed.scala	3	0	9	0	0	0	0	0	0	7	0	0	0	0	0	0	0	0	0	0	0	7	0
-lib/proscenium/src/test/proscenium.SequenceProbe.scala	0	0	0	0	0	0	0	0	4	0	2	2	0	0	0	0	0	0	1	0	0	5	0
+lib/proscenium/src/test/proscenium.SequenceProbe.scala	0	0	0	0	0	0	0	0	3	0	2	2	0	0	0	0	0	0	0	0	0	3	0
 lib/proscenium/src/test/prosceniumtest.Tests.scala	0	0	1	0	0	0	0	0	1	0	15	0	0	0	0	0	0	0	0	0	0	1	0
 lib/punctuation/src/core/punctuation.BlockBuilder.scala	0	0	7	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/punctuation/src/core/punctuation.BlockParser.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
@@ -498,7 +498,7 @@ lib/rudiments/src/core/rudiments.Sorting.scala	0	0	0	0	0	0	0	0	3	1	0	0	0	0	0	0	0
 lib/rudiments/src/core/rudiments.atomicMacros.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0	2	0	0	0	2	0
 lib/rudiments/src/core/rudiments_core.scala	1	0	0	1	0	1	0	2	0	0	4	0	0	0	1	0	0	0	1	0	0	1	2
 lib/rudiments/src/core/soundness_rudiments_core.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
-lib/rudiments/src/test/rudiments_test.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	1	0	0	1	0
+lib/rudiments/src/test/rudiments_test.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/savagery/src/test/savagery_test.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/scintillate/src/bench/scintillate.Benchmarks.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/scintillate/src/server/scintillate.Acceptable.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -508,7 +508,7 @@ lib/scintillate/src/server/scintillate.Reactor.scala	0	3	0	0	3	0	0	0	8	3	0	0	0	0
 lib/scintillate/src/server/scintillate.SocketServer.scala	0	1	0	0	1	0	0	0	6	1	0	0	0	0	0	0	0	0	0	0	0	7	1
 lib/scintillate/src/servlet/scintillate.JavaServlet.scala	0	0	0	0	0	1	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	1
 lib/scintillate/src/test/scintillate.Http2ServerTests.scala	0	0	0	0	6	11	0	0	0	0	0	0	0	0	0	0	0	3	0	0	0	0	17
-lib/scintillate/src/test/scintillate_test.scala	1	1	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
+lib/scintillate/src/test/scintillate_test.scala	1	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/sedentary/src/core/sedentary.Bench.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	3	0	0	0	0	0
 lib/sedentary/src/core/sedentary.Stress.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0	0	0	0	0	0
 lib/serpentine/src/core/anticipation_serpentine_core.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
@@ -519,7 +519,7 @@ lib/sibylline/src/test/sibylline.AnthropicTests.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	
 lib/sibylline/src/test/sibylline_test.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	1	0	0	0	0	0	0	0	0
 lib/sigillate/src/core/sigillate.Jwk.scala	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/spectacular/src/core/spectacular.Inspectable.scala	0	0	0	0	0	0	0	0	0	0	3	1	0	0	1	0	0	0	0	0	0	0	0
-lib/spectacular/src/test/spectacular_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	4	0	0	4	0
+lib/spectacular/src/test/spectacular_test.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	2	0	0	2	0
 lib/stenography/src/core/stenography.Syntax.scala	0	0	0	0	0	0	0	0	1	0	2	0	0	0	2	0	0	0	0	0	0	1	0
 lib/stenography/src/core/stenography.internal.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	3	0	0	0	0	0	0	0	0
 lib/stratiform/src/bench/stratiform.Benchmarks.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	4	0	0	4	1
@@ -595,7 +595,7 @@ lib/turbulence/src/core/turbulence_core.scala	0	0	4	0	0	0	0	0	1	1	0	0	0	0	0	0	0	
 lib/turbulence/src/stdio/turbulence.Err.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 lib/turbulence/src/stdio/turbulence.Out.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 lib/turbulence/src/stdio/turbulence.Stdio.scala	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
-lib/turbulence/src/test/turbulence_test.scala	2	4	1	0	2	1	0	0	7	5	0	0	0	0	2	0	0	0	3	1	0	16	3
+lib/turbulence/src/test/turbulence_test.scala	2	4	1	0	2	1	0	0	3	1	0	0	0	0	2	0	0	0	3	1	0	8	3
 lib/turbulence/src/wasi/turbulence_wasi.scala	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/typonym/src/core/typonym.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	0	0	0
 lib/ultimatum/src/core/ultimatum.Tui.scala	5	0	6	0	0	0	0	0	0	0	4	0	0	0	1	0	0	0	0	0	0	0	0
@@ -622,7 +622,7 @@ lib/vivisection/src/dap/vivisection.DapSession.scala	15	0	10	0	0	0	0	0	0	0	0	0	0
 lib/vivisection/src/demo/vivisection_demoserver.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/vivisection/src/eval/vivisection.Evaluator.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/vivisection/src/eval/vivisection.Purview.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0	1	0	0	1	0
-lib/vivisection/src/test/vivisection_test.scala	2	0	0	0	0	1	0	0	0	0	7	0	0	5	0	0	0	0	0	0	0	0	1
+lib/vivisection/src/test/vivisection_test.scala	1	0	0	0	0	1	0	0	0	0	7	0	0	5	0	0	0	0	0	0	0	0	1
 lib/wisteria/src/core/wisteria.internal.scala	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	2	0
 lib/wisteria/src/test/wisteria_test.scala	0	0	0	0	3	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0	0	0	3
 lib/xenophile/src/cffi/xenophile.CHeader.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0
@@ -649,12 +649,12 @@ lib/xylophone/src/core/xylophone.internal.scala	1	0	0	0	0	3	0	0	0	3	0	0	0	0	2	0	
 lib/xylophone/src/staged/xylophone.InlinableStager.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/xylophone/src/test/xylophone.DirectParsingTests.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/xylophone/src/test/xylophone.PositionTests.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
-lib/xylophone/src/test/xylophone_test.scala	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	3	5
+lib/xylophone/src/test/xylophone_test.scala	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	2	5
 lib/yossarian/src/core/yossarian.internal.scala	0	0	3	0	1	0	0	0	0	3	0	0	0	0	0	0	0	0	0	0	0	3	1
 lib/ypsiloid/src/core/ypsiloid.Yaml.scala	0	0	0	0	0	0	0	0	7	32	7	3	0	0	3	0	0	0	7	0	0	46	0
 lib/ypsiloid/src/core/ypsiloid.dynamicAccess.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/ypsiloid/src/core/ypsiloid.internal.scala	0	0	0	0	0	0	0	0	1	0	7	0	0	1	2	0	0	1	0	0	0	1	0
-lib/ypsiloid/src/test/ypsiloid_conformance.scala	0	0	0	0	0	0	0	0	1	0	2	0	0	0	1	0	0	0	1	0	0	2	0
+lib/ypsiloid/src/test/ypsiloid_conformance.scala	0	0	0	0	0	0	0	0	1	0	2	0	0	0	1	0	0	0	0	0	0	1	0
 lib/zephyrine/src/bench/zephyrine.Benchmarks.scala	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/zephyrine/src/core/soundness_zephyrine_core.scala	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	2	0
 lib/zephyrine/src/core/zephyrine.Addressable.scala	0	0	0	0	3	3	0	0	1	3	1	0	0	0	2	0	0	0	1	0	0	5	6
@@ -669,6 +669,6 @@ lib/zephyrine/src/core/zephyrine.Region.scala	0	0	0	0	0	1	0	0	2	0	0	0	0	0	0	0	0	
 lib/zephyrine/src/core/zephyrine.Slate.scala	0	0	0	0	0	0	0	0	2	4	0	0	0	0	0	0	0	0	0	1	0	7	0
 lib/zephyrine/src/core/zephyrine.Stream.scala	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0	5	0	7	0
 lib/zephyrine/src/core/zephyrine_core.scala	1	0	0	0	0	0	0	0	10	2	0	0	0	0	0	0	0	0	1	5	0	15	0
-lib/zephyrine/src/test/zephyrine_test.scala	0	13	0	0	1	0	0	0	3	2	1	0	0	0	0	0	0	0	8	1	0	14	1
+lib/zephyrine/src/test/zephyrine_test.scala	0	11	0	0	1	0	0	0	3	2	1	0	0	0	0	0	0	0	6	1	0	12	1
 lib/zeppelin/src/core/zeppelin.Zip.scala	0	0	0	0	0	0	0	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
 lib/zeppelin/src/test/zeppelin_test.scala	0	0	0	0	1	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	8

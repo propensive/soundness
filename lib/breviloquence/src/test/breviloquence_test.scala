@@ -46,8 +46,6 @@ import probates.panicProbate
 case class BadPerson(name: Int, age: Text) derives Discernible
 
 object BProbe:
-  // [test-harness] test construction-counter object var
-  @scala.caps.unsafe.untrackedCaptures
   var constructions: Int = 0
 
 // The body statement observes construction: decoding must never construct from garbage

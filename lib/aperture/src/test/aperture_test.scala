@@ -119,12 +119,6 @@ class Vault:
 
 case class VaultRef(vault: Vault)
 
-// [test-harness] annotation on test VaultScribe fixture class
-@scala.caps.unsafe.untrackedCaptures
-// [test-harness]
-@scala.caps.unsafe.untrackedCaptures
-// [test-harness]
-@scala.caps.unsafe.untrackedCaptures
 // [test-harness] test VaultScribe's lines var parameter
 class VaultScribe private[aperture] (@scala.caps.unsafe.untrackedCaptures var lines: List[Text])
 extends caps.ExclusiveCapability:

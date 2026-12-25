@@ -95,7 +95,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"Array element membership"):
         Inclusive.array[Int]
-          . has(Universal.cast[scala.Array[Int]](java.util.Arrays.copyOf(scala.Array(1, 2, 3), 3).nn), 2)
+          . has(java.util.Arrays.copyOf(scala.Array(1, 2, 3), 3).nn, 2)
       . assert(_ == true)
 
       test(m"Map key membership"):
