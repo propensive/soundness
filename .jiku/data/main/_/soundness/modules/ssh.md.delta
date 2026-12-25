@@ -1,11 +1,39 @@
 jiku 2 release
 
-% 0 2 0 0d4b7e6ae01f01d00c71856f0a500beb
-
-% 3 1 0 128425b5cd5743f70c39958f6a4426bb
-
-% 0 1 0 100f79550f20aec51a2de2731c0f9d7f
-
-% 0 1 0 01ba55d499ad7d9119789025d9cf5c57
-
-% 3 1 0 11606ddb093e84560f94085b9fa7908a
+@ 2 0 0 134aff9eb4f3027f1554581e0f8297ef
++ ### Several sessions at once
++
++ `endpoint.session` ties a session to a block, so two sessions opened that way must nest, and
++ neither can be kept between two events of a loop. A `Manager` holds several sessions which
++ are opened and closed in any order. `Manager[Ssh.Endpoint].scope` lends a manager, and no
++ session outlives that scope; within it, `open` starts a session and returns a ticket for it,
++ `request` runs a block against the ticket's session and returns its result, and `close` ends
++ the session. Each session runs on a task of its own, so the scope needs a supervisor:
++
++ ```scala fuel
++ typecheck
++ ##
++ import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
++ import threads.virtualThreads, probates.awaitProbate
++
++ given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
++
++ val elsinore = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
++ val inverness = Ssh.Endpoint(host"inverness.example.com", Ssh.defaultPort, t"macbeth", Nil)
++
++ supervise:
++   Manager[Ssh.Endpoint].scope: manager ?=>
++     val first = manager.open(elsinore)
++     val second = manager.open(inverness)
++     val later: Text = manager.request(second)(_.exec(t"uptime").stdout.read[Text])
++     manager.close(second)
++     val earlier: Text = manager.request(first)(_.exec(t"uname -a").stdout.read[Text])
++     (earlier, later)
++ ```
++
++ The session's handle never leaves the block given to `request`, which is what confines it:
++ only the block's result comes back. That block runs on the session's task, so it may capture
++ only what a task may, and an error it raises is raised again where `request` was called. A
++ request to a session which has been closed raises a `Manager.Error`. Sessions still open when
++ the scope ends are closed with it.
++
