@@ -28,14 +28,16 @@ detail
     must be enabled for every compilation whose sources use it, by passing its jar to the
     compiler as `-Xplugin:<path to the larceny plugin jar>` (the jar's `plugin.properties`
     names `larceny.LarcenyPlugin`). The plugin is published as a standalone artifact rather
-    than in a Soundness bundle, because a `-Xplugin` jar must declare exactly one plugin; it
-    must also be on the compile classpath, since `demilitarize` and `Subcompiler.Diagnostic`
-    are ordinary symbols. Soundness's own test modules add both.
+    than in a Soundness bundle, because a `-Xplugin` jar must declare exactly one plugin.
+    `demilitarize` and `Subcompiler.Diagnostic` are ordinary symbols, in `larceny.core`, which
+    must be on the compile classpath, and on the classpath of the tests when they run.
+    Soundness's own test modules add both.
 
     The plugin runs after parsing and before typing. For each compilation unit containing a
     `demilitarize` block, it compiles the same source again in a sub-compilation, on the same
     classpath and with the same language settings, prelude (`-Yimports`, `-Yno-predef`),
-    `-Ycc-new`, `-Z` features, `-preview`, warning flags (`-deprecation`, `-feature`,
+    `-Ycc-new`, `-Z` features (but for `-Zbolt-codes` and `-Zsemantic-diagnostics`, which
+    change only how a diagnostic is presented), `-preview`, warning flags (`-deprecation`, `-feature`,
     `-unchecked`, `-Wall`, `-Wunused`, `-Wconf`) and other plugins, but without itself. The
     diagnostics whose point falls inside each block are captured and replaced, in the main
     compilation, by code constructing the corresponding `Subcompiler.Diagnostic` values;
@@ -54,9 +56,12 @@ detail
     collections in proxy types and report a spurious mismatch between `scala.collection` and
     `proscenium` types; call the underlying method directly in such a block.
 
-    The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
-    compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
-    `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
+    The library is two source sets. `larceny.core` has what a test reads, `demilitarize`,
+    `procrastinate` and `Subcompiler` with its `Diagnostic`: it depends, of Soundness, only on
+    the `proscenium` prelude, and is built for every platform, so that a suite compiled on the
+    JVM runs wherever its library does. `larceny.plugin` has the plugin, which depends on the
+    Scala compiler and so is for the JVM alone: the two plugin classes and `Subcompilation`.
+    All of them are exported to the `soundness` umbrella.
 
 refer larceny.demilitarize
 refer larceny.Subcompiler
@@ -89,8 +94,8 @@ entry .demilitarize   compiles a block separately and returns its compile errors
     error reports none of its own late-phase warnings, since compilation of the block stops
     at the error.
 
-entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
-    The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
+entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompilation`
+    The plugin rewrites `procrastinate(code)` into a call on `Subcompilation` carrying the
     block's source text and the classpath, so that the code is compiled when the program runs
     rather than when it is built. Without the plugin it returns its argument.
 
@@ -106,20 +111,18 @@ entry .LarcenyTransformer   the plugin phase which finds `demilitarize` blocks a
   detail
       Not for direct use. A phase named `errorcap`, running after `parser` and before
       `typer`, which collects the regions of every `demilitarize` block in a unit, runs the
-      `Subcompiler` over the unit's source, and rewrites each block into the construction of
+      `Subcompilation` over the unit's source, and rewrites each block into the construction of
       its captured `Subcompiler.Diagnostic`s.
   entry .isLarceny   whether a `-Xplugin` path (jar or directory) is the larceny plugin itself
       Read from the path's `plugin.properties`; it is how the plugin keeps itself out of its
       own sub-compilations, which would otherwise recurse.
   entry #phaseName   the phase's name, `errorcap`
 
-entry .Subcompiler   the sub-compilation that compiles a source, and the diagnostics it collects
+entry .Subcompiler   what a sub-compilation reported, as the values a test reads
   detail
       Holds `Diagnostic`, the value `demilitarize` returns for each captured diagnostic. The
-      rest is not for direct use: `.compile` compiles a source with a fresh compiler,
-      collecting every diagnostic as a `Diagnostic`; given regions, it blanks each one
-      containing an error and recompiles until no new errors appear, so that one block's error
-      cannot hide another's diagnostics.
+      values are made by the plugin, where a suite is compiled, and read wherever the suite
+      runs; the compilation which makes them is `Subcompilation`.
   entry .Diagnostic   one diagnostic captured by `demilitarize`: its reason, message, position and severity
     detail
         A case class describing a single compiler error, warning or informational message from
@@ -156,7 +159,7 @@ entry .Subcompiler   the sub-compilation that compiles a source, and the diagnos
     entry .Importance   the severity of a captured diagnostic: `Info`, `Warning` or `Error`
       detail
           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-          `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
+          `anthology.Compiler.Importance`'s are. It is restated here because larceny depends on
           nothing of Soundness's above the `proscenium` prelude.
       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
@@ -193,6 +196,14 @@ entry .Subcompiler   the sub-compilation that compiles a source, and the diagnos
     entry #point   the offset in the source file of the diagnostic's point: `#start` plus `#offset`
     entry #warning   whether the diagnostic is a warning
     entry #error   whether the diagnostic is an error
+
+entry .Subcompilation   the sub-compilation that compiles a source and collects its diagnostics
+  hidden
+  detail
+      Not for direct use. `.compile` compiles a source with a fresh compiler, collecting every
+      diagnostic as a `Subcompiler.Diagnostic`; given regions, it blanks each one containing
+      an error and recompiles until no new errors appear, so that one block's error cannot
+      hide another's diagnostics.
   entry .compile   compiles a source and returns its diagnostics as `Diagnostic`s
     hidden
   entry .CustomReporter   the compiler reporter which records diagnostics as `Diagnostic`s

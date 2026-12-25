@@ -1,16 +1,106 @@
 jiku 2 language
 
-@ 0 3 0 0d876bc48f92ffa6075875d28c769e78
+!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
+!     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
+!     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
+@ 0 6 0 06bd9b47a53376441801b5ea6491d595
 +     La bibliothèque est l'unique ensemble de sources `larceny.plugin`, limité à la JVM, qui dépend du
 +     compilateur Scala et, de Soundness, uniquement du prélude `proscenium`. `Subcompiler`, `demilitarize`,
 +     `procrastinate` et les deux classes du plugin sont exportés vers le package parapluie `soundness`.
 
-@ 0 1 0 1c050983a167041f09a5a50971def39e
+! entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
+!     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
+!     block's source text and the classpath, so that the code is compiled when the program runs
+!     rather than when it is built. Without the plugin it returns its argument.
+@ 0 4 0 19326d73d7dfeb1d0a6cb53bab075d3d
 + entry .procrastinate
 +   info
 +       reporte la compilation d'un bloc de code source à l'exécution, au moyen du `Subcompiler`
++   detail
++       Le plugin réécrit `procrastinate(code)` en un appel sur `Subcompiler` portant le texte
++       source du bloc et le classpath, pour que le code soit compilé à l'exécution du programme
++       plutôt qu'à son build. Sans le plugin, il renvoie son argument.
 
-@ 0 79 0 1c383d4a672d48f015258f075257b395
+!     detail
+!         A case class describing a single compiler error, warning or informational message from
+!         within a `demilitarize` block. `#reason` is the compiler's own message identifier, as a
+!         `Diagnostic.Reason`, which is the most robust thing to assert on; `#message` is its
+!         full text; `#focus` is the source text the diagnostic spans; and `#importance` says
+!         whether it is an error, a warning or information.
+!
+!         ```scala fuel
+!         typecheck
+!         ##
+!         import soundness.*
+!
+!         @deprecated("superseded by `current`", "0.1.0")
+!         def obsolete(): Int = 42
+!
+!         test(m"a deprecation warning names the deprecated method"):
+!           demilitarize:
+!             obsolete()
+!           . map(_.message)
+!         . assert(_.exists(_.contains("obsolete")))
+!         ```
+!
+!         Positions are taken from the user's source even for a diagnostic raised inside an
+!         inline or macro expansion: the plugin takes the narrowest position in the compilation
+!         unit which lies within the call site, so `#focus` is, for example, the bad splice in an
+!         interpolator rather than the whole literal.
+!     refer larceny.demilitarize
+!     refer larceny.Subcompiler.Diagnostic.Reason
+!     entry .apply   a `Diagnostic` from a reason ordinal, message, focus, start, offset and severity level
+!         The form the plugin generates. An ordinal newer than `Subcompiler.Diagnostic.Reason` knows becomes
+!         `NoExplanation`, and a level outside the known range an `Error`, so that a diagnostic
+!         from a newer compiler is still captured rather than silently dropped.
+!     entry .Importance   the severity of a captured diagnostic: `Info`, `Warning` or `Error`
+!       detail
+!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
+!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
+!           nothing of Soundness's above the `proscenium` prelude.
+!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
+!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
+!       detail
+!           An enum with one case for each of the Scala 3 compiler's `ErrorMessageID`s, in the
+!           same order, so that a captured diagnostic can be matched by kind rather than by the
+!           wording of its message: `TypeMismatch`, `NotAMember`, `MissingImplicitArgument`,
+!           `AmbiguousOverload`, `PatternMatchExhaustivity`, `MatchCaseUnreachable`, and so on.
+!           `NoExplanation` is the reason of a diagnostic with no specific identifier, which
+!           includes every error a macro raises with `halt` and every `compiletime.error`. The
+!           cases marked _old_ in the source are retired identifiers kept for their position.
+!
+!           ```scala fuel
+!           typecheck
+!           ##
+!           import soundness.*
+!
+!           test(m"a missing member is reported by its reason"):
+!             demilitarize:
+!               t"text".noSuchMember
+!             . map(_.reason)
+!           . assert(_ == List(Subcompiler.Diagnostic.Reason.NotAMember))
+!           ```
+!     entry .Id   an extractor matching a `Diagnostic` by its `Diagnostic.Reason`
+!         `case Subcompiler.Diagnostic.Id(reason) =>` binds the error's reason; it always
+!         matches. It was formerly `CompileError.Id`, and before that the separate type
+!         `CompileErrorId`.
+!     entry #reason   the compiler's identifier for the kind of diagnostic, as a `Diagnostic.Reason`
+!     entry #message   the full text of the diagnostic, as the compiler wrote it
+!     entry #focus   the source text spanned by the diagnostic's position
+!     entry #start   the offset in the source file at which the diagnostic's span starts
+!     entry #offset   the distance of the diagnostic's point from the start of its span
+!     entry #importance   whether the diagnostic is an error, a warning or information
+!     entry #point   the offset in the source file of the diagnostic's point: `#start` plus `#offset`
+!     entry #warning   whether the diagnostic is a warning
+!     entry #error   whether the diagnostic is an error
+!   entry .compile   compiles a source and returns its diagnostics as `Diagnostic`s
+!     hidden
+!   entry .CustomReporter   the compiler reporter which records diagnostics as `Diagnostic`s
+!     hidden
+!     detail
+!         Places each diagnostic at the narrowest position in the compilation unit's own source
+!         which lies within the user's call site.
+@ 0 87 0 08c58fa7a89359c412aa8b84f1fab74c
 +     detail
 +         Une case class qui décrit une seule erreur, un seul avertissement ou un seul message informatif du
 +         compilateur, issu d'un bloc `demilitarize`. `#reason` est l'identifiant de message propre au

@@ -1,11 +1,18 @@
 jiku 2 language
 
-@ 0 3 0 0d876bc48f92ffa6075875d28c769e78
+!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
+!     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
+!     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
+@ 0 6 0 06bd9b47a53376441801b5ea6491d595
 +     이 라이브러리는 JVM 전용 단일 소스 집합 `larceny.plugin`으로, Scala 컴파일러에 의존하며
 +     Soundness에서는 `proscenium` 프렐류드에만 의존합니다. `Subcompiler`, `demilitarize`,
 +     `procrastinate`와 두 플러그인 클래스는 `soundness` 우산 패키지로 내보내집니다.
 
-@ 0 4 0 0bacf9026ae27458116e675682751583
+! entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
+!     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
+!     block's source text and the classpath, so that the code is compiled when the program runs
+!     rather than when it is built. Without the plugin it returns its argument.
+@ 0 4 0 19326d73d7dfeb1d0a6cb53bab075d3d
 + entry .procrastinate   소스 블록의 컴파일을 `Subcompiler`를 통해 런타임으로 미룸
 +     플러그인은 `procrastinate(code)`를 블록의 소스 텍스트와 클래스패스를 지닌 `Subcompiler`
 +     호출로 다시 작성하므로, 코드는 빌드될 때가 아니라 프로그램이 실행될 때 컴파일됩니다.
@@ -17,7 +24,12 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-@ 0 5 0 0d80958c3d33bcfc1d6b8118ae08da45
+!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
+!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
+!           nothing of Soundness's above the `proscenium` prelude.
+!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
+!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
+@ 0 5 0 151870cf080935a60c93b805fa401768
 +           케이스가 Scala 컴파일러의 진단 수준을 반영하고 `anthology.Compiler.Importance`의
 +           케이스와 같은 이름을 가진 열거형입니다. 플러그인은 `proscenium` 프렐류드 위로는
 +           Soundness의 어떤 것에도 의존하지 않으므로 여기에 다시 정의되어 있습니다.

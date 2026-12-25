@@ -1,11 +1,36 @@
 jiku 2 release
 
-@ 0 2 0 0683b88809108df0012a11d08756754a
-+     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
-+     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
+@ 0 3 0 02c8cd562a2d39d71a838fe4d9f87fc8
++     than in a Soundness bundle, because a `-Xplugin` jar must declare exactly one plugin.
++     `demilitarize` and `Subcompiler.Diagnostic` are ordinary symbols, in `larceny.core`, which
++     must be on the compile classpath, and on the classpath of the tests when they run.
++     Soundness's own test modules add both.
 
-@ 0 1 0 14417f096354695f081de58d36f81c47
-+ entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
+@ 0 1 0 19e5f00bc4bbff510ab459fca97d758e
++     `-Ycc-new`, `-Z` features (but for `-Zbolt-codes` and `-Zsemantic-diagnostics`, which
++     change only how a diagnostic is presented), `-preview`, warning flags (`-deprecation`, `-feature`,
+
+@ 0 3 0 03a3795ef7632c5a0f30462ea7047b29
++     The library is two source sets. `larceny.core` has what a test reads, `demilitarize`,
++     `procrastinate` and `Subcompiler` with its `Diagnostic`: it depends, of Soundness, only on
++     the `proscenium` prelude, and is built for every platform, so that a suite compiled on the
++     JVM runs wherever its library does. `larceny.plugin` has the plugin, which depends on the
++     Scala compiler and so is for the JVM alone: the two plugin classes and `Subcompilation`.
++     All of them are exported to the `soundness` umbrella.
+
+@ 0 2 0 1043acfba9a0f33c03d35ba07d8a5952
++ entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompilation`
++     The plugin rewrites `procrastinate(code)` into a call on `Subcompilation` carrying the
+
+@ 0 1 0 09dc6f87bd70993a07a6685f0475cc5e
++       `Subcompilation` over the unit's source, and rewrites each block into the construction of
+
+@ 0 1 0 0bfa71df05ad5a2310231cf67eabd928
++ entry .Subcompiler   what a sub-compilation reported, as the values a test reads
+
+@ 0 4 0 0927801adffebb480316930f12dd3f1a
++       values are made by the plugin, where a suite is compiled, and read wherever the suite
++       runs; the compilation which makes them is `Subcompilation`.
 
 @ 2 0 0 18745f34c8dff5350d26f25445be599c
 +         A case class describing a single compiler error, warning or informational message from
@@ -42,7 +67,7 @@ jiku 2 release
 +     entry .Importance   the severity of a captured diagnostic: `Info`, `Warning` or `Error`
 +       detail
 +           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-+           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
++           `anthology.Compiler.Importance`'s are. It is restated here because larceny depends on
 +           nothing of Soundness's above the `proscenium` prelude.
 +       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
 +     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
@@ -79,6 +104,14 @@ jiku 2 release
 +     entry #point   the offset in the source file of the diagnostic's point: `#start` plus `#offset`
 +     entry #warning   whether the diagnostic is a warning
 +     entry #error   whether the diagnostic is an error
++
++ entry .Subcompilation   the sub-compilation that compiles a source and collects its diagnostics
++   hidden
++   detail
++       Not for direct use. `.compile` compiles a source with a fresh compiler, collecting every
++       diagnostic as a `Subcompiler.Diagnostic`; given regions, it blanks each one containing
++       an error and recompiles until no new errors appear, so that one block's error cannot
++       hide another's diagnostics.
 +   entry .compile   compiles a source and returns its diagnostics as `Diagnostic`s
 +     hidden
 +   entry .CustomReporter   the compiler reporter which records diagnostics as `Diagnostic`s
