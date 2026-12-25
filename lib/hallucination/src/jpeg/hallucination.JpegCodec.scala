@@ -113,13 +113,10 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
   private var isJfif = false
 
   // One coefficient plane per frame component (`blockWidth*blockHeight*64` entries), accumulated
-  // across all scans.
-  // `AnyRef` field + exclusive-view accessor: a typed nested-array field's element types
-  // are elaborated with fresh read capabilities that nothing can satisfy.
-  private var coefficients0: AnyRef = Universal.cast[AnyRef](new scala.Array[scala.Array[Int]](0))
-
-  private inline def coefficients: scala.Array[scala.Array[Int]] =
-    Universal.cast[scala.Array[scala.Array[Int]]](coefficients0)
+  // across all scans. The planes lie one after another in a single array, and `planeStarts`
+  // has where each begins.
+  private var coefficients: scala.Array[Int]^ = new scala.Array[Int](0)
+  private var planeStarts: scala.Array[Int]^ = new scala.Array[Int](0)
 
   // The zig-zag scan order: `Unzigzag(k)` is the natural (row-major) block index of the k-th
   // coefficient in the bitstream.
@@ -156,17 +153,17 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
         val parsed = JpegParser.parseSof(reader, marker)
         frame = parsed
 
-        // Built with an explicit loop: `map` to a fresh nested array trips ClassTag
-        // synthesis under capture checking.
-        val planes = new scala.Array[scala.Array[Int]](parsed.components.length)
+        planeStarts = new scala.Array[Int](parsed.components.length)
+        var total = 0
         var index = 0
 
-        while index < planes.length do
+        while index < parsed.components.length do
           val component = parsed.components(index)
-          planes(index) = new scala.Array[Int](component.blockWidth*component.blockHeight*64)
+          planeStarts(index) = total
+          total += component.blockWidth*component.blockHeight*64
           index += 1
 
-        coefficients0 = Universal.cast[AnyRef](planes)
+        coefficients = new scala.Array[Int](total)
 
       else if marker == JpegMarker.Sos then
         val current = frame.lay(bad())(identity)
@@ -330,10 +327,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
             while i < count do
               val component = components(i)
               val globalIndex = scan.componentIndices(i)
-              // An exclusive view of this decoder's own plane, for the writes below.
-              // [field-purity] a plane of the nested coefficient planes, lent to its scan
-              val planes0 = Universal.cast[scala.Array[scala.Array[Int]]](coefficients0)
-              val plane = Universal.cast[scala.Array[Int]^](planes0(globalIndex))
+              val plane = planeStarts(globalIndex)
               var vPos = 0
 
               while vPos < mcuVert(i) do
@@ -342,16 +336,16 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
                 while hPos < mcuHoriz(i) do
                   val blockY = mcuY*mcuVert(i) + vPos
                   val blockX = mcuX*mcuHoriz(i) + hPos
-                  val base = (blockY*component.blockWidth + blockX)*64
+                  val base = plane + (blockY*component.blockWidth + blockX)*64
 
                   if scan.successiveHigh == 0 then
                     decodeBlock
-                      ( huffman, plane, base, dcResolved(i), acResolved(i),
+                      ( huffman, base, dcResolved(i), acResolved(i),
                         scan.spectralStart, scan.spectralEnd, scan.successiveLow, eobRun,
                         dcPredictors, i )
                   else
                     decodeBlockRefine
-                      ( huffman, plane, base, acResolved(i), scan.spectralStart,
+                      ( huffman, base, acResolved(i), scan.spectralStart,
                         scan.spectralEnd, scan.successiveLow, eobRun )
 
                   hPos += 1
@@ -375,7 +369,6 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
   // them, and are touched only within those bands.
   private update def decodeBlock
     ( huffman:       JpegHuffmanDecoder^,
-      coeff:         scala.Array[Int]^,
       base:          Int,
       dcTable:       JpegHuffmanTable,
       acTable:       JpegHuffmanTable,
@@ -397,7 +390,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
         else bad()
 
       dcPredictors(predIndex) = dcPredictors(predIndex) + diff
-      coeff(base) = dcPredictors(predIndex) << successiveLow
+      coefficients(base) = dcPredictors(predIndex) << successiveLow
 
     var index = spectralStart.max(1)
 
@@ -410,7 +403,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
           index += huffman.fastAcRun
 
           if index >= spectralEnd then continue = false else
-            coeff(base + Unzigzag.readUnchecked(index)) =
+            coefficients(base + Unzigzag.readUnchecked(index)) =
               huffman.fastAcValue << successiveLow
 
             index += 1
@@ -429,7 +422,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
             index += r
 
             if index >= spectralEnd then continue = false else
-              coeff(base + Unzigzag.readUnchecked(index)) =
+              coefficients(base + Unzigzag.readUnchecked(index)) =
                 huffman.receiveExtend(reader, s) << successiveLow
 
               index += 1
@@ -439,7 +432,6 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
   // read only on the AC branch.
   private update def decodeBlockRefine
     ( huffman:       JpegHuffmanDecoder^,
-      coeff:         scala.Array[Int]^,
       base:          Int,
       acTable:       JpegHuffmanTable,
       spectralStart: Int,
@@ -452,11 +444,11 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
     val bit = 1 << successiveLow
 
     if spectralStart == 0 then
-      if huffman.getBits(reader, 1) == 1 then coeff(base) |= bit
+      if huffman.getBits(reader, 1) == 1 then coefficients(base) |= bit
     else
       if eobRun(0) > 0 then
         eobRun(0) -= 1
-        refineNonZeroes(huffman, coeff, base, acTable, spectralStart, spectralEnd, 64, bit)
+        refineNonZeroes(huffman, base, acTable, spectralStart, spectralEnd, 64, bit)
       else
         var index = spectralStart
 
@@ -477,15 +469,14 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
           else
             bad()
 
-          index = refineNonZeroes(huffman, coeff, base, acTable, index, spectralEnd, zeroRun, bit)
-          if value != 0 then coeff(base + Unzigzag.readUnchecked(index)) = value
+          index = refineNonZeroes(huffman, base, acTable, index, spectralEnd, zeroRun, bit)
+          if value != 0 then coefficients(base + Unzigzag.readUnchecked(index)) = value
           index += 1
 
   // Section G.1.2.3: advances through the band, refining already-nonzero coefficients by one bit,
   // until `zrl` zero coefficients have been skipped; returns the index reached.
   private update def refineNonZeroes
     ( huffman:     JpegHuffmanDecoder^,
-      coeff:       scala.Array[Int]^,
       base:        Int,
       acTable:     JpegHuffmanTable,
       start:       Int,
@@ -503,15 +494,15 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
     while index < end && !settled do
       val position = base + Unzigzag.readUnchecked(index)
 
-      if coeff(position) == 0 then
+      if coefficients(position) == 0 then
         if zeroRun == 0 then
           result = index
           settled = true
         else
           zeroRun -= 1
-      else if huffman.getBits(reader, 1) == 1 && (coeff(position) & bit) == 0 then
-        if coeff(position) > 0 then coeff(position) += bit
-        else coeff(position) -= bit
+      else if huffman.getBits(reader, 1) == 1 && (coefficients(position) & bit) == 0 then
+        if coefficients(position) > 0 then coefficients(position) += bit
+        else coefficients(position) -= bit
 
       if !settled then index += 1
 
@@ -531,8 +522,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
       // the error convention is available.
       val quant = quantTables(component.quantizationTableIndex).lay(bad())(identity)
 
-      val coeff = Universal.cast[scala.Array[scala.Array[Int]]](coefficients0)(index)
-      planes(index) = renderPlane(component, quant, coeff)
+      planes(index) = renderPlane(component, quant, planeStarts(index))
       index += 1
 
     val width = frame.imageWidth
@@ -543,7 +533,7 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
     else colorRaster(frame, planes, width, height)
 
   private update def renderPlane
-    ( component: JpegComponent, quant: scala.Array[Int], coeff: scala.Array[Int] )
+    ( component: JpegComponent, quant: scala.Array[Int], start: Int )
   :   scala.Array[Byte] =
 
     val stride = component.blockWidth*8
@@ -554,8 +544,10 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
       var blockX = 0
 
       while blockX < component.blockWidth do
-        val base = (blockY*component.blockWidth + blockX)*64
-        JpegIdct.dequantizeAndIdct8x8(coeff, base, quant, plane, blockY*8*stride + blockX*8, stride)
+        val base = start + (blockY*component.blockWidth + blockX)*64
+        JpegIdct.dequantizeAndIdct8x8
+          ( coefficients, base, quant, plane, blockY*8*stride + blockX*8, stride )
+
         blockX += 1
 
       blockY += 1
@@ -587,43 +579,41 @@ private[hallucination] final class JpegDecoder(bytes: scala.Array[Byte]) extends
     val convert = chooseColorConvert(frame.components.length, transform)
     val rgb = new scala.Array[Byte](width*height*3)
     val row = new scala.Array[Byte](width*3)
+    val lines = upsampler.lines()
 
     var y = 0
 
     while y < height do
-      upsampler.upsampleAndInterleaveRow(planes, y, row, convert)
+      upsampler.upsampleAndInterleaveRow(planes, y, lines, row, convert)
       System.arraycopy(row, 0, rgb, y*width*3, width*3)
       y += 1
 
     Raster.build(width, height, Descriptor.rgb): pixel =>
       (rgb(pixel*3) & 0xffL) << 16 | (rgb(pixel*3 + 1) & 0xffL) << 8 | (rgb(pixel*3 + 2) & 0xffL)
 
-  // A named single-method interface, not a function type: a nested-array parameter of a
-  // function type is elaborated with fresh element capabilities that leak on every read.
   private def chooseColorConvert(count: Int, transform: JpegColor): JpegColorConverter =
     new JpegColorConverter:
-      def convert(buffers0: AnyRef, output: scala.Array[Byte]^): Unit =
-        inline def buffers(index: Int): scala.Array[Byte] =
-          Universal.cast[scala.Array[scala.Array[Byte]]](buffers0)(index)
+      def convert(lines: scala.Array[Byte], stride: Int, output: scala.Array[Byte]^): Unit =
+        inline def sample(component: Int, x: Int): Int = lines(component*stride + x) & 0xff
 
         val width = output.length/3
         var x = 0
 
         while x < width do
-          val a0 = buffers(0)(x) & 0xff
-          val a1 = buffers(1)(x) & 0xff
-          val a2 = buffers(2)(x) & 0xff
+          val a0 = sample(0, x)
+          val a1 = sample(1, x)
+          val a2 = sample(2, x)
 
           val (r, g, b) = transform match
             case JpegColor.Rgb   => (a0, a1, a2)
             case JpegColor.YCbCr => JpegColorConvert.ycbcrToRgb(a0, a1, a2)
 
             case JpegColor.Cmyk =>
-              val k = buffers(3)(x) & 0xff
+              val k = sample(3, x)
               (a0*k/255, a1*k/255, a2*k/255)
 
             case JpegColor.Ycck =>
-              val k = buffers(3)(x) & 0xff
+              val k = sample(3, x)
               val (yr, yg, yb) = JpegColorConvert.ycbcrToRgb(a0, a1, a2)
               (yr*k/255, yg*k/255, yb*k/255)
 
