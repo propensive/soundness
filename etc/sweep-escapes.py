@@ -119,7 +119,10 @@ def compile(target, sources, removed, scratch):
   with open(f'{scratch}/args.txt', 'w') as file:
     file.write('\n'.join('"%s"' % a.replace('"', '\\"') for a in arguments)+'\n')
 
-  result = subprocess.run([f'{ROOT}/rep/toolchain.sh', f'@{scratch}/args.txt'], capture_output=True, text=True, cwd=ROOT)
+  # Only the options captured from Mill: `REP_STOCK` keeps `toolchain.sh` from adding the build's
+  # default `-Z` flags to a module which is compiled without some of them.
+  environment = dict(os.environ, REP_STOCK='1')
+  result = subprocess.run([f'{ROOT}/rep/toolchain.sh', f'@{scratch}/args.txt'], capture_output=True, text=True, cwd=ROOT, env=environment)
   log = re.sub(r'\x1b\[[0-9;]*m', '', result.stdout+result.stderr)
   errors = []
   for line in log.split('\n'):

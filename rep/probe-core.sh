@@ -26,7 +26,10 @@ args = opts + ['-classpath', cp, '-d', out] + srcs
 open(f'{dir}/args.txt','w').write('\n'.join('"%s"'%a.replace('"','\\"') for a in args)+'\n')
 PY
 
-if "$scalac" "@$dir/args.txt" > "$dir/compile.log" 2>&1; then
+# The options captured from Mill are the module's own, `-Z` flags included, and are all it is
+# given: the flags `toolchain.sh` would add are the build's defaults, which a module may not
+# take (proscenium is compiled without the varargs repairs it defines the types for).
+if REP_STOCK=1 "$scalac" "@$dir/args.txt" > "$dir/compile.log" 2>&1; then
   echo "$target GREEN"
 else
   echo "$target RED"
