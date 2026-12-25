@@ -400,6 +400,47 @@ instance, or is itself a product of such fields. A field which has only a `Decod
 instance keeps its type on the row decoder: declare no `Dsv.Parsable` for the type, and import
 no mode.
 
+### Reading a long sheet in parts
+
+A long sheet whose text is already in memory can be read by several threads at once.
+`Sheet.parse` reads a `Sheet` from a `Text`. Where it is asked to, it cuts the text into as many
+parts as there are processors, each where a row begins, a task reads each part, and the rows are
+put together in their order. It is asked by an import, and its tasks belong to the
+[`supervise`](concurrency.md) block the sheet is read in:
+
+```scala fuel
+typecheck
+##
+import threads.virtualThreads
+import probates.cancelProbate
+import performanceTuning.parallelDsvParsing
+
+def census(text: Text): Sheet = supervise(Sheet.parse(text))
+```
+
+Without the import, or outside a `supervise` block, one parser reads the whole text, and the
+sheet is the same either way. From the middle of a text there is no telling whether a line
+break ends a row or sits inside a quoted cell, so each cut is a guess. A wrong guess costs
+time, and never a row: the task before it reads on through the part which was cut wrongly. A
+sheet shorter than 65,536 characters is always read whole, since starting the tasks would cost
+more than they save. With four fast processors, a megabyte of rows is read in less than half
+the time one parser takes.
+
+`Dsv.Parallelism` gives a different number of parts, or a different least length of a part, in
+characters:
+
+```scala fuel
+typecheck
+##
+def quarto(text: Text): Sheet =
+  supervise:
+    given Dsv.Parallelism = Dsv.Parallelism(2, 1000000)
+    Sheet.parse(text)
+```
+
+Only `Sheet.parse` reads in parts. `read[Sheet]` reads a source it has not seen the end of, and
+reads it whole.
+
 ### Related
 
 - [Tables](tables.md) lays out rows of data for display in a terminal.

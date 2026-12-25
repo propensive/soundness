@@ -360,6 +360,40 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
     entry #Quote   the quote character as a stable identifier, for use in patterns
     entry #Escape   the escape character as a stable identifier, for use in patterns
     entry #doublingEscapes   whether a quote is escaped by doubling it: whether `#escape` is `#quote`
+  entry .Parallelism   whether a long sheet whose text is all in memory is read by several tasks at once
+    detail
+        `Sheet.parse` asks the `Dsv.Parallelism` in scope before it reads. The default,
+        `Sequential`, declines every sheet, which one parser then reads. One made by
+        `Dsv.Parallelism(parts, grain)`, or imported as
+        `performanceTuning.parallelDsvParsing`, cuts a text of two grains or more into parts
+        where rows seem to begin, and reads each part with a task of the `Monitor` in scope.
+        From the middle of a text there is no telling whether a line break ends a row or lies
+        inside a quoted cell, so each cut is a guess: every part reads on until a row of its
+        own ends where a later part begins, and a part which began inside a quoted cell is
+        read through by the part before it, and not used. The rows are those one parser reads,
+        in the same order, wherever the cuts fall. A sheet with a misplaced quote is read
+        again, whole, so the `Dsv.Error`s raised are one parser's.
+
+        ```scala
+        import soundness.*
+        import dsvFormats.csvFormat
+        import strategies.throwUnsafely
+        import threads.virtualThreads
+        import probates.cancelProbate
+        import performanceTuning.parallelDsvParsing
+
+        def census(text: Text): Sheet = supervise(Sheet.parse(text))
+        ```
+    refer caesura.performanceTuning
+    refer caesura.Sheet
+    entry .default   the one in scope when none is imported: `Sequential`
+    entry .Sequential   every sheet read whole, by one parser
+    entry .grain   the least length of a part, in characters, unless another is given: 32,768
+        A sheet shorter than two grains is read whole.
+    entry .apply   a `Parallelism` of at most `parts` parts, none shorter than `grain`, whose tasks are the `Monitor`'s in scope
+        `parts` is the number of processors unless it is given, and `grain` is
+        `Dsv.Parallelism.grain`. A sheet is read in as many parts as it has grains, if that is
+        fewer than `parts`.
   entry .Redesignation   how a camel-case member name is mapped to a header name, for dynamic access to a row's cells
     detail
         A single-method trait: `#transform` maps a Scala name such as `targetPerson` to the
@@ -504,6 +538,10 @@ entry .Sheet   delimited data held in memory: every row, with the format and col
   refer caesura.Dsv
   refer caesura.Dsv.Format
   refer caesura.rows
+  entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
+      The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
+      need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
+      scope, and so the one which may read a sheet in parts.
   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
@@ -693,6 +731,15 @@ entry .dsvFormats   the standard delimited formats — CSV, TSV and space-separa
   entry .tsvWithHeaderFormat   tab-separated values whose first row names the columns
   entry .ssvFormat   space-separated values, with no header row
   entry .ssvWithHeaderFormat   space-separated values whose first row names the columns
+
+entry .performanceTuning   the `Dsv.Parallelism`s, each a given to import by name
+  detail
+      Whether a long sheet whose text is all in memory is read by several tasks at once: see
+      `Dsv.Parallelism`. Without an import it is not.
+  entry .parallelDsvParsing   a `Dsv.Parallelism` of as many parts as there are processors, for the `Monitor` in scope
+      It is a given only where there is a `Monitor`, so only within `supervise` or a task;
+      elsewhere the default stands, and a sheet is read whole.
+  entry .sequentialDsvParsing   `Dsv.Parallelism.Sequential`, the default: restores it where `parallelDsvParsing` is imported
 
 entry .dsvRedesignations   the mappings from camel-case member names to header names, for dynamic access, to import by name
   detail

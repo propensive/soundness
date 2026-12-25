@@ -9,6 +9,48 @@ jiku 2 release
 @ 0 1 0 1b995a52e0243a1f034788c8f6bbaf8a
 +       entry #number   the reason's subcode, which follows the error number `83.1`
 
+@ 1 0 0 1955b4df510443691dbc8a5efd838b06
++   entry .Parallelism   whether a long sheet whose text is all in memory is read by several tasks at once
++     detail
++         `Sheet.parse` asks the `Dsv.Parallelism` in scope before it reads. The default,
++         `Sequential`, declines every sheet, which one parser then reads. One made by
++         `Dsv.Parallelism(parts, grain)`, or imported as
++         `performanceTuning.parallelDsvParsing`, cuts a text of two grains or more into parts
++         where rows seem to begin, and reads each part with a task of the `Monitor` in scope.
++         From the middle of a text there is no telling whether a line break ends a row or lies
++         inside a quoted cell, so each cut is a guess: every part reads on until a row of its
++         own ends where a later part begins, and a part which began inside a quoted cell is
++         read through by the part before it, and not used. The rows are those one parser reads,
++         in the same order, wherever the cuts fall. A sheet with a misplaced quote is read
++         again, whole, so the `Dsv.Error`s raised are one parser's.
++
++         ```scala
++         import soundness.*
++         import dsvFormats.csvFormat
++         import strategies.throwUnsafely
++         import threads.virtualThreads
++         import probates.cancelProbate
++         import performanceTuning.parallelDsvParsing
++
++         def census(text: Text): Sheet = supervise(Sheet.parse(text))
++         ```
++     refer caesura.performanceTuning
++     refer caesura.Sheet
++     entry .default   the one in scope when none is imported: `Sequential`
++     entry .Sequential   every sheet read whole, by one parser
++     entry .grain   the least length of a part, in characters, unless another is given: 32,768
++         A sheet shorter than two grains is read whole.
++     entry .apply   a `Parallelism` of at most `parts` parts, none shorter than `grain`, whose tasks are the `Monitor`'s in scope
++         `parts` is the number of processors unless it is given, and `grain` is
++         `Dsv.Parallelism.grain`. A sheet is read in as many parts as it has grains, if that is
++         fewer than `parts`.
+
+@ 1 0 0 1fa04fb8bf3302ff028eba98d45a2b21
++   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
++       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
++       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
++       scope, and so the one which may read a sheet in parts.
+
 @ 2 0 0 1581f242ae3e96391f53fbaa241b3907
 +   entry .Cell   the position of a cell being decoded: the focus each accrued `Dsv.Error` is recorded with
 +     detail
@@ -43,6 +85,17 @@ jiku 2 release
 +
 
 @ 0 31 0 0515fee0fb005fe90e82db03d64e266c
+
+@ 2 0 0 1fb3bd41a5bbf5d001be0f867e33d45a
++ entry .performanceTuning   the `Dsv.Parallelism`s, each a given to import by name
++   detail
++       Whether a long sheet whose text is all in memory is read by several tasks at once: see
++       `Dsv.Parallelism`. Without an import it is not.
++   entry .parallelDsvParsing   a `Dsv.Parallelism` of as many parts as there are processors, for the `Monitor` in scope
++       It is a given only where there is a `Monitor`, so only within `supervise` or a task;
++       elsewhere the default stands, and a sheet is read whole.
++   entry .sequentialDsvParsing   `Dsv.Parallelism.Sequential`, the default: restores it where `parallelDsvParsing` is imported
++
 
 @ 0 6 0 1c2a4701bcda71f70ca5f6bb639ca589
 +   entry .lowerDottedRedesignation   lower-case words separated by dots: `targetPerson` matches `target.person`
