@@ -145,7 +145,7 @@ extension [cipher <: Cipher](key: PublicKey[cipher])
 
 extension [cipher <: Cipher](key: PrivateKey[cipher]^)
   def uncloak[result](block: (decryptor: Decryptor[cipher]^) ?=> result): result =
-    // [live-view:3] zeroed when the block ends, whose result may keep them (#2901)
+    // [live-view] held by a capability confined to the block, and zeroed after (#2901)
     key.secret.uncloak: bytes => block(using Decryptor(Array.unsafeFrozen(bytes)))
 
 extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
@@ -154,7 +154,7 @@ extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
   :   result =
 
     key.secret.uncloak: bytes =>
-      // [live-view:3] zeroed when the block ends, whose result may keep them (#2901)
+      // [live-view] held by a capability confined to the block, and zeroed after (#2901)
       val data = Array.unsafeFrozen(bytes)
       block(using Encryptor(data), Decryptor(data))
 
