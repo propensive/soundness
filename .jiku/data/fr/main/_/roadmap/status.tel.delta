@@ -31,7 +31,8 @@ jiku 2 language
 @ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
 +   baseline  351 occurrences de untrackedCaptures (2026-12-23 ; 337 le 2026-12-06 ; 385 le 2026-10-21 ; 484 le 2026-10-08 ; 507 le 2026-10-07 ; 468 le 2026-09-25 ; 288 le 2026-08-01)
 
-@ 0 1 0 15aa06deb8b7f5b91751416cfbf6bd78
+!   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
+@ 0 1 0 12bb8bce13537d2619e4166a4ea3ac83
 +   baseline  802 occurrences de caps.unsafe au total : 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures ; 0 sans tag (2026-12-23 ; 864 le 2026-12-06 ; 928 le 2026-10-21 ; 1485 le 2026-10-07 ; 1436 le 2026-09-25 ; 929 le 2026-08-01)
 
 @ 0 2 0 04b694e3a925306a152b963eaccd76f5

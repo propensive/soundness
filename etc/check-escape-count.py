@@ -41,6 +41,12 @@ where the standard library's iterator is what a compiler or JDK method takes. A 
 (`List.from`, `Map.build`, `Set.empty`, `Set.vacant`, `Chain.defer`) is not one of them, and
 nor is the freezing or thawing of a table (`Ledger.freeze`).
 
+A reason tag belongs to a category, which says what is to be done about the sites that carry
+it (`CATEGORIES` below; `doc/standards/capabilities.md` has the rubric). The tag's own category
+is the default, and a site which differs says so after a colon: `// [field-purity:3] …`. The
+casts and the array wrappers take the same tags; those with none are counted in `untaggedCast`
+and `untaggedWrapper`, which may only fall, and are category 0 in `--categories`.
+
 Per-file rather than aggregate, so a file that regresses is caught even when another improves
 by the same amount. Strings and comments are stripped before counting hatches, so a comment
 that mentions `unsafeAssumePure` does not inflate the number it is meant to describe.
@@ -49,6 +55,7 @@ that mentions `unsafeAssumePure` does not inflate the number it is meant to desc
   python3 etc/check-escape-count.py --update   # lower (or seed) the baseline
   python3 etc/check-escape-count.py --totals   # the gauge, one line
   python3 etc/check-escape-count.py --tags     # the residue per reason tag
+  python3 etc/check-escape-count.py --categories  # every site by the category of its reason
   python3 etc/check-escape-count.py --stdlib   # the `.stdlib` residue per shape
   python3 etc/check-escape-count.py --companions  # the companion-call residue per library
 """
@@ -117,7 +124,38 @@ COMPANION_EXEMPT = ('lib/proscenium/', 'lib/murmuration/')
 # delegating given.
 AMBIENT = re.compile(r'\bstrategies\s*\.\s*(?:throwUnsafely|throwSafely|uncheckedErrors|fatalErrors)\b')
 
-COLUMNS = [name for name, _ in HATCHES+WRAPPERS]+CASTS+STDLIB+['untagged', 'ambientStrategy', 'companionCall']+UNMARKED
+# The casts and wrappers which carry no reason tag: appended, so that the columns before them
+# keep their places in the baseline.
+UNTAGGED = ['untaggedCast', 'untaggedWrapper']
+
+COLUMNS = [name for name, _ in HATCHES+WRAPPERS]+CASTS+STDLIB+['untagged', 'ambientStrategy', 'companionCall']+UNMARKED+UNTAGGED
+
+# What is to be done about a site, by the reason it exists.
+CATEGORIES = {
+  0: 'unclassified: no reason is recorded yet',
+  1: 'compiler deficiency: reproduce it in `rep/`; the hatch waits on Proscala',
+  2: 'reasoned low-level unsafety behind a safe API: keep, behind one gateway',
+  3: 'unsound: a bug, to be fixed first',
+  4: 'API design flaw: fix the API',
+  5: 'a seam with unsafe code we do not control: keep, behind one gateway',
+  6: 'language gap: no type can say what is true; reproduce it and describe the feature',
+  7: 'stale: no longer needed; delete',
+  8: 'not unsafe: nothing is overruled; one audited gateway',
+  9: 'test scaffolding: a shared test helper, or keep with its reason',
+  10: 'mislabelled purity: a declaration elsewhere says pure or capturing wrongly; fix it there',
+}
+
+# The category a tag has where its site names none.
+CATEGORY = {
+  'abstract-storage': 6, 'ambient-strategy': 8, 'aliased-read': 4, 'aliased-graph': 2,
+  'anon-fresh-field': 1, 'borrowing-stateful': 1, 'by-name-capture': 6, 'by-name-receiver': 1,
+  'chain-bridge': 4, 'chain-cell': 2, 'closure-capture': 1, 'construction-fresh': 1,
+  'cursor-snapshot': 2, 'erased-evidence': 8, 'field-fresh-param': 1, 'field-purity': 4,
+  'fresh-in-lambda': 1, 'java-boundary': 5, 'live-view': 4, 'pump-overlap': 4,
+  'quote-wall': 6, 'registry-lifetime': 4, 'specialized-interface': 6, 'stdio-readonly': 4,
+  'iterator-inner': 6, 'stdlib-boundary': 5, 'synchronized': 2, 'test-harness': 9,
+  'transfer': 4,
+}
 
 # The closed vocabulary. Each tag names a blocker; `rep/DECISIONS.md` has the case behind it.
 TAGS = {
@@ -152,7 +190,9 @@ TAGS = {
   'transfer':           'a resource moved into a task, whose previous owner consumed it',
 }
 
-TAG = re.compile(r'\[([a-z][a-z-]+)\]')
+TAG = re.compile(r'\[([a-z][a-z-]+)(?::(\d+))?\]')
+
+assert set(CATEGORY) == set(TAGS), 'every tag has a default category'
 
 
 # Whether a source is a suite's: `src/test`, or `src/test-jvm`, which holds the tests whose
@@ -176,8 +216,8 @@ def tagged(raw, index):
   # Nearest first, so that a tag above one hatch is not credited to an adjacent one below it.
   for line in reversed(raw[max(0, index - 3):index + 1]):
     if '//' not in line: continue
-    for tag in TAG.findall(line.split('//', 1)[1]):
-      if tag in TAGS: return tag
+    for tag, category in TAG.findall(line.split('//', 1)[1]):
+      if tag in TAGS: return tag, int(category) if category else CATEGORY[tag]
   return None
 
 
@@ -209,11 +249,27 @@ def census(path):
   row = dict.fromkeys(COLUMNS, 0)
   tags = {}
   shapes = {}
+  sites = {}
   bench = '/src/bench/' in path
+
+  # A site by its category and its tag, or by its kind where it has no tag.
+  def site(kind, count, index, untagged):
+    if not count: return
+    found = tagged(raw, index)
+    if found is None:
+      row[untagged] += count
+      key = (0, kind)
+    else:
+      key = (found[1], '['+found[0]+']')
+      if untagged == 'untagged': tags[found[0]] = tags.get(found[0], 0) + count
+    sites[key] = sites.get(key, 0) + count
 
   for index, line in enumerate(code):
     line = strip(line)
-    for name, pattern in WRAPPERS: row[name] += len(re.findall(pattern, line))
+    for name, pattern in WRAPPERS:
+      found = len(re.findall(pattern, line))
+      row[name] += found
+      site(name, found, index, 'untaggedWrapper')
 
     if not bench:
       row['stdlib'] += len(BRIDGE.findall(line))
@@ -231,21 +287,25 @@ def census(path):
       row['companionCall'] += sum(1 for name in COMPANION.findall(line) if name not in CONSTRUCTORS)
 
     for target in casts(line):
-      if target.strip() == 'AnyRef': row['anyRefCast'] += 1
-      elif '^' in target: row['captureCast'] += 1
-      elif ARRAY.match(target.strip()): row['arrayCast'] += 1
-      elif STORAGE.search(target.strip()): row['storageCast'] += 1
+      if target.strip() == 'AnyRef': kind = 'anyRefCast'
+      elif '^' in target: kind = 'captureCast'
+      elif ARRAY.match(target.strip()): kind = 'arrayCast'
+      elif STORAGE.search(target.strip()): kind = 'storageCast'
+      else: continue
+      row[kind] += 1
+      site(kind, 1, index, 'untaggedCast')
 
-    if not DEFINITION.search(line): row['arrayRebind'] += len(REBIND.findall(line))
+    if not DEFINITION.search(line):
+      found = len(REBIND.findall(line))
+      row['arrayRebind'] += found
+      site('arrayRebind', found, index, 'untaggedCast')
+
     for name, pattern in HATCHES:
       found = len(re.findall(pattern, line))
-      if not found: continue
       row[name] += found
-      tag = tagged(raw, index)
-      if tag is None: row['untagged'] += found
-      else: tags[tag] = tags.get(tag, 0) + found
+      site(name, found, index, 'untagged')
 
-  return row, tags, shapes
+  return row, tags, shapes, sites
 
 
 def baseline():
@@ -269,7 +329,7 @@ def write(current):
 
 paths = sorted(glob.glob(SOURCES, recursive=True))
 results = {path: census(path) for path in paths}
-current = {path: row for path, (row, _, _) in results.items()}
+current = {path: row for path, (row, _, _, _) in results.items()}
 totals = {name: sum(row[name] for row in current.values()) for name in COLUMNS}
 
 
@@ -283,13 +343,38 @@ if '--totals' in sys.argv:
 
 if '--tags' in sys.argv:
   counts = {}
-  for _, tags, _ in results.values():
+  for _, tags, _, _ in results.values():
     for tag, count in tags.items(): counts[tag] = counts.get(tag, 0) + count
 
   for tag, count in sorted(counts.items(), key=lambda item: -item[1]):
     print(f'{count:5}  [{tag}]  {TAGS[tag]}')
 
   print(f'{totals["untagged"]:5}  untagged')
+  raise SystemExit(0)
+
+if '--categories' in sys.argv:
+  # Each category with the tags, or the untagged kinds, which make it up; then category 0 by
+  # library, since that is the order in which it is triaged.
+  counts, libraries = {}, {}
+  for path, (_, _, _, sites) in results.items():
+    for key, count in sites.items():
+      counts[key] = counts.get(key, 0) + count
+      if key[0] == 0:
+        library = path.split('/')[1]
+        libraries[library] = libraries.get(library, 0) + count
+
+  for category, meaning in CATEGORIES.items():
+    members = {name: count for (number, name), count in counts.items() if number == category}
+    print(f'{sum(members.values()):5}  {category}  {meaning}')
+    for name, count in sorted(members.items(), key=lambda item: -item[1]):
+      print(f'       {count:5}  {name}')
+
+  print(f'{sum(counts.values()):5}  total')
+  print()
+  print('unclassified, by library:')
+  for library, count in sorted(libraries.items(), key=lambda item: -item[1]):
+    print(f'{count:5}  {library}')
+
   raise SystemExit(0)
 
 if '--companions' in sys.argv:
@@ -309,7 +394,7 @@ if '--stdlib' in sys.argv:
   # Each shape with the share of it that is test code, since the test suites hold most of the
   # residue and the two are drained differently.
   counts, tests = {}, {}
-  for path, (_, _, shapes) in results.items():
+  for path, (_, _, shapes, _) in results.items():
     for shape, count in shapes.items():
       counts[shape] = counts.get(shape, 0) + count
       if tested(path): tests[shape] = tests.get(shape, 0) + count

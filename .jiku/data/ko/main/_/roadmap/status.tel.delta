@@ -31,7 +31,8 @@ jiku 2 language
 @ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
 +   baseline  untrackedCaptures 사용처 351개 (2026-12-23; 351 on 2026-12-06; 2026-10-21에 385개; 2026-10-08에 484개; 2026-10-07에 507개; 2026-09-25에 468개; 2026-08-01에 288개)
 
-@ 0 1 0 15aa06deb8b7f5b91751416cfbf6bd78
+!   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
+@ 0 1 0 12bb8bce13537d2619e4166a4ea3ac83
 +   baseline  caps.unsafe 사용처 총 802개: unsafeAssumeSeparate 97개, unsafeAssumePure 318개, unsafeErasedValue 36개, untrackedCaptures 351개; 태그 없는 것 0개 (2026-12-23; 864 on 2026-12-06; 2026-10-21에 928개; 2026-10-07에 1485개; 2026-09-25에 1436개; 2026-08-01에 929개)
 
 @ 0 2 0 04b694e3a925306a152b963eaccd76f5
