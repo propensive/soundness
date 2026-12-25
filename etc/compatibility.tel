@@ -1436,9 +1436,12 @@ feature testing
   part compile-errors
     title  Compile errors as test results
     module larceny
-    platform js no
+    platform js partial
+      lacks  compiling a block as the program runs, with `procrastinate`, which needs the Scala compiler
       cause inherent
-      reason  It is a plugin of the Scala compiler, which runs on the JVM.
+      note
+          The plugin runs in the compiler, on the JVM, wherever the tests are compiled. What it
+          captured of a block is read by the tests on whichever platform they run.
   part benchmarks
     title  Benchmarks
     module sedentary
