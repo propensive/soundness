@@ -46,13 +46,13 @@ private[proscenium] object ByteWords:
     . byteArrayViewVarHandle(Class.forName("[J").nn, java.nio.ByteOrder.LITTLE_ENDIAN)
     . nn
 
-  // The casts erase the array's capture set, because the signature-polymorphic `get` and `set`
-  // accept only a capture-free array. `get` only reads; `set` writes through the reference its
-  // caller holds exclusively, which is the whole of what `writeWord`'s receiver may do. Not
-  // `inline`: a signature-polymorphic call inlined into another compilation unit is misread by
-  // the compiler's API extraction, and the JIT inlines these anyway.
+  // `get` only reads; `set` writes through the reference its caller holds exclusively, which is
+  // the whole of what `writeWord`'s receiver may do. The array is passed as it is typed: its
+  // capture set is no part of the call's descriptor, which stays the exact `([BI)J` and
+  // `([BIJ)V`. Not `inline`: a signature-polymorphic call inlined into another compilation unit
+  // is misread by the compiler's API extraction, and the JIT inlines these anyway.
   def read(bytes: scala.Array[Byte]^{caps.any.rd}, index: Int): Long =
-    Handle.get(Universal.cast[scala.Array[Byte]^{}](bytes), index)
+    Handle.get(bytes, index)
 
   def write(bytes: scala.Array[Byte]^, index: Int, word: Long): Unit =
-    Handle.set(Universal.cast[scala.Array[Byte]^{}](bytes), index, word)
+    Handle.set(bytes, index, word)

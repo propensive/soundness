@@ -2352,7 +2352,7 @@ final class Buffer[element] private[proscenium] (initial: Int) extends scala.cap
     // The last element is nearly always in the tail, and is read from it without a search.
     val last =
       if tailLength > 0 && end != null
-      then Universal.cast[element](Leaf.read(Universal.cast[AnyRef](end), kind, tailLength - 1))
+      then Universal.cast[element](Leaf.read(end, kind, tailLength - 1))
       else read(count - 1)
 
     if tailLength > 0 then

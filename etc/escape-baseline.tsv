@@ -235,7 +235,7 @@ lib/galilei/src/native/galilei_native.scala	0	1	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	
 lib/galilei/src/test/galilei_test.scala	0	0	0	0	1	2	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	2	3
 lib/gastronomy/src/bench/gastronomy.Benchmarks.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	2	0
 lib/gastronomy/src/core-jvm/gastronomy.JavaBaseHashing.scala	0	0	0	0	1	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5
-lib/gastronomy/src/core/gastronomy.Blake3.scala	0	0	0	0	1	6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	7
+lib/gastronomy/src/core/gastronomy.Blake3.scala	0	0	0	0	1	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6
 lib/gastronomy/src/core/gastronomy.Murmur3.scala	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/gastronomy/src/core/gastronomy.Permit.scala	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/gastronomy/src/core/gastronomy.PureHashes.scala	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5
@@ -448,9 +448,8 @@ lib/profanity/src/core/profanity.Keyboard.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	
 lib/profanity/src/test/profanity_test.scala	0	0	0	0	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
 lib/prophesy/src/core/prophesy.Elaboration.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/bench/proscenium.SequenceData.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	1	0
-lib/proscenium/src/core-jvm/proscenium.ByteWords.scala	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	2	0
 lib/proscenium/src/core/proscenium.Aggregate.scala	0	0	0	0	0	0	0	0	6	0	0	0	0	0	1	0	0	0	0	0	0	6	0
-lib/proscenium/src/core/proscenium.Array.scala	0	0	0	0	0	0	0	0	0	4	1	0	0	0	0	0	0	0	3	0	0	6	0
+lib/proscenium/src/core/proscenium.Array.scala	0	0	0	0	0	0	0	0	0	4	1	0	0	0	0	0	0	0	1	0	0	4	0
 lib/proscenium/src/core/proscenium.Chain.scala	3	0	6	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	1	0
 lib/proscenium/src/core/proscenium.Discernible.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	2	0
 lib/proscenium/src/core/proscenium.Hashtable.scala	0	0	2	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	2	0
@@ -461,8 +460,8 @@ lib/proscenium/src/core/proscenium.MapTable.scala	0	0	1	0	0	0	0	0	2	0	0	0	0	0	1	
 lib/proscenium/src/core/proscenium.PerfectHash.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.PerfectMap.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Queue.scala	0	0	0	0	0	0	0	0	0	9	0	0	0	0	0	0	0	0	4	0	0	13	0
-lib/proscenium/src/core/proscenium.Sequence.scala	3	0	5	0	0	0	0	0	57	31	0	0	0	0	1	0	0	0	32	0	0	120	0
-lib/proscenium/src/core/proscenium.SequenceNode.scala	2	0	1	0	0	0	0	0	5	14	0	0	0	0	0	0	0	0	32	0	0	51	0
+lib/proscenium/src/core/proscenium.Sequence.scala	3	0	5	0	0	0	0	0	56	31	0	0	0	0	1	0	0	0	32	0	0	119	0
+lib/proscenium/src/core/proscenium.SequenceNode.scala	2	0	1	0	0	0	0	0	5	14	0	0	0	0	0	0	0	0	30	0	0	49	0
 lib/proscenium/src/core/proscenium.Set.scala	1	1	0	0	0	0	0	0	0	1	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Switchable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Unboxed.scala	3	0	9	0	0	0	0	0	0	7	0	0	0	0	0	0	0	0	0	0	0	7	0
