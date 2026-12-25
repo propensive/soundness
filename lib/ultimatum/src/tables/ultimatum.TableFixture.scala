@@ -85,7 +85,7 @@ extends Tui.Fixture:
   // As in `Panes.bindWake`: the callback captures the running form's event loop and escapes
   // into this longer-lived fixture, re-bound on every run — hence the localised assumption.
   override private[ultimatum] def bindWake(wake: () => Unit): Unit =
-    // [field-purity] form wake callback escapes into fixture field
+    // [sealed-capture] form wake callback escapes into fixture field
     wakeForm = caps.unsafe.unsafeAssumePure(wake)
 
   // A fixture cannot raise, so an unsatisfiable width renders overflowing rather than failing.

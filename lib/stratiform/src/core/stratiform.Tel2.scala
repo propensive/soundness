@@ -250,7 +250,7 @@ trait Tel2 extends Tel3:
       // as the AST derivation), its parser (via the `Field` fallback chain)
       // and its declared default; `Tel.Parsable.product` owns the entry loop,
       // so no per-field lambda ever closes over the reader.
-      // [field-purity] codec-thunk seal on derived product instance
+      // [sealed-capture:3] codec-thunk seal on derived product instance (#2908)
       caps.unsafe.unsafeAssumePure:
         val reflection = infer[ProductReflection[derivation]]
 
@@ -274,7 +274,7 @@ trait Tel2 extends Tel3:
       // decoder, keeping the two paths identical by construction. Sealed per
       // the codec-thunk pattern: the instance captures a resolution-scoped
       // decoder.
-      // [field-purity] codec-thunk seal on sum derivation's decoder
+      // [sealed-capture:3] codec-thunk seal on sum derivation's decoder (#2908)
       caps.unsafe.unsafeAssumePure:
         Tel.Field(Tel.Parsable.fromDecodable(infer[derivation is Tel.Decodable]))
 

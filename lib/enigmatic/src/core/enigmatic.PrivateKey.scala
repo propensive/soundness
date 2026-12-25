@@ -145,6 +145,7 @@ object PrivateKey:
     import alphabets.base64Standard
 
     key.secret.uncloak: bytes =>
+      // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
       t"PrivateKey(${Array.unsafeFrozen(bytes).digest[Sha2[256]].serialize[Base64]})"
 
 // A private key held opaquely by whichever `Cloak` was in scope at construction, capturing
@@ -153,6 +154,7 @@ object PrivateKey:
 // operation completes; only `pem`, gated on `Divulgence`, lets the material escape.
 class PrivateKey[cipher <: Cipher](private[enigmatic] val secret: Secret^):
   def public(using cipher: cipher): PublicKey[cipher] =
+    // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
     secret.uncloak: bytes => PublicKey(cipher.privateToPublic(Array.unsafeFrozen(bytes)))
 
 
@@ -161,6 +163,7 @@ class PrivateKey[cipher <: Cipher](private[enigmatic] val secret: Secret^):
   :   Signature[cipher] =
 
     secret.uncloak: bytes =>
+      // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
       Signature(cipher.sign(encodable.encode(value), Array.unsafeFrozen(bytes)))
 
 

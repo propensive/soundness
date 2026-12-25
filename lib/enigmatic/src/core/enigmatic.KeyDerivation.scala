@@ -135,4 +135,5 @@ object KeyDerivation:
   :   Data =
 
     password.secret.uncloak: bytes =>
+      // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
       pbkdf2[algorithm](Array.unsafeFrozen(bytes), salt, iterations, length)

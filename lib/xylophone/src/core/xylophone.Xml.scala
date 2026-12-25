@@ -2198,7 +2198,7 @@ object Xml extends Tag.Container
       // loop, so no per-field lambda ever closes over the reader. Sealed per
       // the codec-thunk pattern: the field parsers the thunk resolves may
       // capture resolution-scoped capabilities (the AST bridge does).
-      // [field-purity] derived product field codec, codec-thunk seal
+      // [sealed-capture:3] derived product field codec, codec-thunk seal (#2908)
       caps.unsafe.unsafeAssumePure:
         val reflection = infer[ProductReflection[derivation]]
 
@@ -2243,7 +2243,7 @@ object Xml extends Tag.Container
       // construction, as stratiform's TEL derivation does. Sealed per the
       // codec-thunk pattern: the instance captures a resolution-scoped
       // decoder.
-      // [field-purity] derived sum field codec, codec-thunk seal
+      // [sealed-capture:3] derived sum field codec, codec-thunk seal (#2908)
       caps.unsafe.unsafeAssumePure:
         Xml.Field(Xml.Parsable.fromDecodable(infer[derivation is Decodable in Xml]))
 

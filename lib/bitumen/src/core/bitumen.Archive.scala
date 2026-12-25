@@ -138,7 +138,7 @@ object Archive:
       // `ArrayBuffer.from` demands an `IterableOnce`, which the opaque `List` is not.
       scala.collection.mutable.ArrayBuffer.from(initial.stdlib)
 
-    // [field-purity] exhausted flag in non-Stateful Body
+    // [hidden-state] exhausted flag in non-Stateful Body
     @scala.caps.unsafe.untrackedCaptures
     private var exhausted: Boolean = false
 

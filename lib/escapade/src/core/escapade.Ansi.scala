@@ -112,23 +112,23 @@ object Ansi extends Ansi2:
     val styles: Scroll[Long] = Scroll[Long]()
     val hyperlinks: Registry.Shared[Int, Text] = Registry.Shared()
     val insertions: scm.TreeMap[Int, Text] = scm.TreeMap.empty
-    // [field-purity] plain mutable var in non-Stateful parse State
+    // [hidden-state] plain mutable var in non-Stateful parse State
     @scala.caps.unsafe.untrackedCaptures
     var last: Optional[Pending] = Unset
 
-    // [field-purity]
+    // [hidden-state]
     @scala.caps.unsafe.untrackedCaptures
     var stack: List[Frame] = Nil
 
-    // [field-purity]
+    // [hidden-state]
     @scala.caps.unsafe.untrackedCaptures
     var styleStack: List[TextStyle] = Nil
 
-    // [field-purity]
+    // [hidden-state]
     @scala.caps.unsafe.untrackedCaptures
     var currentStyle: TextStyle = TextStyle()
 
-    // [field-purity]
+    // [hidden-state]
     @scala.caps.unsafe.untrackedCaptures
     var linkArmed: Boolean = false
 

@@ -67,20 +67,23 @@ object internal:
   class Screen[styling]
     ( val width:      Int,
       blank:          styling,
-      // [aliased-graph] screen style buffer behind exclusive write views
+      // [hidden-state:3] screen style buffer behind exclusive write views (#2896)
       @scala.caps.unsafe.untrackedCaptures styleBuffer:    scala.Array[styling],
-      // [aliased-graph] screen grapheme buffer behind exclusive write views
+      // [hidden-state:3] screen grapheme buffer behind exclusive write views (#2896)
       @scala.caps.unsafe.untrackedCaptures graphemeBuffer: scala.Array[Grapheme],
-      // [aliased-graph] screen link buffer behind exclusive write views
+      // [hidden-state:3] screen link buffer behind exclusive write views (#2896)
       @scala.caps.unsafe.untrackedCaptures linkBuffer:     scala.Array[Text] ):
 
     // Exclusive views for writes: the untracked fields read as read-only.
+    // [hidden-state:3] an exclusive view of a buffer the screen does not own (#2896)
     private inline def styleTarget: scala.Array[styling]^ =
       Universal.cast[scala.Array[styling]^](styleBuffer)
 
+    // [hidden-state:3] an exclusive view of a buffer the screen does not own (#2896)
     private inline def graphemeTarget: scala.Array[Grapheme]^ =
       Universal.cast[scala.Array[Grapheme]^](graphemeBuffer)
 
+    // [hidden-state:3] an exclusive view of a buffer the screen does not own (#2896)
     private inline def linkTarget: scala.Array[Text]^ =
       Universal.cast[scala.Array[Text]^](linkBuffer)
 

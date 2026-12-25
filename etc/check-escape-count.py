@@ -43,7 +43,7 @@ nor is the freezing or thawing of a table (`Ledger.freeze`).
 
 A reason tag belongs to a category, which says what is to be done about the sites that carry
 it (`CATEGORIES` below; `doc/standards/capabilities.md` has the rubric). The tag's own category
-is the default, and a site which differs says so after a colon: `// [field-purity:3] …`. The
+is the default, and a site which differs says so after a colon: `// [live-view:3] …`. The
 casts and the array wrappers take the same tags; those with none are counted in `untaggedCast`
 and `untaggedWrapper`, which may only fall, and are category 0 in `--categories`.
 
@@ -82,6 +82,10 @@ WRAPPERS = [
 # Casts are counted by their type argument, read with balanced brackets, since a capturing target
 # type is often nested (`Universal.cast[(Stream[Text] over Credit)^](…)`).
 CASTS = ['anyRefCast', 'captureCast']
+
+# A cast to a pure function type drops whatever the function captures, as `unsafeAssumePure`
+# does, and names no capture set in doing so.
+PURE_ARROW = re.compile(r'\??->(?!\{)')
 
 # The shapes which say nothing of captures and change them all the same. An array type with no
 # capture set is a frozen array, so a cast to one is `Array.unsafeFrozen` under another name
@@ -150,11 +154,11 @@ CATEGORY = {
   'abstract-storage': 6, 'ambient-strategy': 8, 'aliased-read': 4, 'aliased-graph': 2,
   'anon-fresh-field': 1, 'borrowing-stateful': 1, 'by-name-capture': 6, 'by-name-receiver': 1,
   'chain-bridge': 4, 'chain-cell': 2, 'closure-capture': 1, 'construction-fresh': 1,
-  'cursor-snapshot': 2, 'erased-evidence': 8, 'field-fresh-param': 1, 'field-purity': 4,
-  'fresh-in-lambda': 1, 'java-boundary': 5, 'live-view': 4, 'pump-overlap': 4,
+  'cursor-snapshot': 2, 'erased-evidence': 8, 'field-fresh-param': 1, 'fresh-in-lambda': 1,
+  'hidden-state': 10, 'java-boundary': 5, 'live-view': 4, 'memo': 2, 'pump-overlap': 4,
   'quote-wall': 6, 'registry-lifetime': 4, 'specialized-interface': 6, 'stdio-readonly': 4,
-  'iterator-inner': 6, 'stdlib-boundary': 5, 'synchronized': 2, 'test-harness': 9,
-  'transfer': 4,
+  'iterator-inner': 6, 'sealed-capture': 10, 'stdlib-boundary': 5, 'synchronized': 2,
+  'test-harness': 9, 'transfer': 4, 'type-identity': 8,
 }
 
 # The closed vocabulary. Each tag names a blocker; `rep/DECISIONS.md` has the case behind it.
@@ -174,13 +178,15 @@ TAGS = {
   'cursor-snapshot':    'a parser\'s snapshot of its cursor\'s buffer',
   'erased-evidence':    'compile-time evidence with no runtime content, built with an erased value',
   'field-fresh-param':  'a field whose type mentions a fresh parameter capability (probe P18)',
-  'field-purity':       'a capability-carrying value stored in an object-level field',
   'fresh-in-lambda':    'a fresh result minted inside a lambda or `try`',
+  'hidden-state':       'mutable state in a class which is not declared `Mutable` or `Stateful`: its type says it has none',
   'java-boundary':      'an array crossing to or from a Java API that takes or returns raw arrays',
   'live-view':          'a pure-typed view (`Termcap`, …) over live, capturing state',
+  'memo':               'a value computed once and kept: the write changes nothing a caller can observe',
   'pump-overlap':       'a pump consumes its target, which is read again afterwards',
   'quote-wall':         'a capture crossing a quote/splice boundary',
   'registry-lifetime':  'a handle smuggled through an application-lifetime registry',
+  'sealed-capture':     'a value which captures a capability, given a pure type so that a holder of pure type may keep it',
   'specialized-interface': 'a specialized trait cannot be `Mutable`: the interface generated for each specialization has an empty capture set',
   'stdio-readonly':     'a writer held through a read-only standard-streams reference',
   'iterator-inner':     'the inner iterator of `Iterator.flatMap`, held untyped because no field may hold a fresh capability',
@@ -188,6 +194,7 @@ TAGS = {
   'synchronized':       'state shared across threads under a lock, atomic or volatile: the honest model',
   'test-harness':       'test-only scaffolding, not library behaviour',
   'transfer':           'a resource moved into a task, whose previous owner consumed it',
+  'type-identity':      'a cast between types which a test has shown to be one: no capture set changes',
 }
 
 TAG = re.compile(r'\[([a-z][a-z-]+)(?::(\d+))?\]')
@@ -288,7 +295,7 @@ def census(path):
 
     for target in casts(line):
       if target.strip() == 'AnyRef': kind = 'anyRefCast'
-      elif '^' in target: kind = 'captureCast'
+      elif '^' in target or PURE_ARROW.search(target): kind = 'captureCast'
       elif ARRAY.match(target.strip()): kind = 'arrayCast'
       elif STORAGE.search(target.strip()): kind = 'storageCast'
       else: continue

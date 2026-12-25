@@ -288,7 +288,7 @@ object Audio:
 
       new Recording:
         type Domain = layout
-        // [field-purity] stopped flag in anonymous Recording
+        // [hidden-state] stopped flag in anonymous Recording
         @scala.caps.unsafe.untrackedCaptures
         private var stopped = false
 

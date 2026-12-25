@@ -145,6 +145,7 @@ extension [cipher <: Cipher](key: PublicKey[cipher])
 
 extension [cipher <: Cipher](key: PrivateKey[cipher]^)
   def uncloak[result](block: (decryptor: Decryptor[cipher]^) ?=> result): result =
+    // [live-view:3] zeroed when the block ends, whose result may keep them (#2901)
     key.secret.uncloak: bytes => block(using Decryptor(Array.unsafeFrozen(bytes)))
 
 extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
@@ -153,6 +154,7 @@ extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
   :   result =
 
     key.secret.uncloak: bytes =>
+      // [live-view:3] zeroed when the block ends, whose result may keep them (#2901)
       val data = Array.unsafeFrozen(bytes)
       block(using Encryptor(data), Decryptor(data))
 
@@ -166,7 +168,9 @@ extension [cipher <: Cipher](key: PrivateKey[cipher]^)
   :   result =
 
     key.secret.uncloak: bytes =>
+      // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
       val shared = Array.unsafeJvm(algorithm.agree(Array.unsafeFrozen(bytes), peer.bytes))
+      // [live-view:3] zeroed when the block ends, whose result may keep them (#2901)
       try block(Array.unsafeFrozen(shared)) finally java.util.Arrays.fill(shared, 0.toByte)
 
 // Authenticated encryption needs no `Permit`: an AEAD cipher is not `Unauthenticated`, and the
@@ -177,6 +181,7 @@ extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
   :   Data =
 
     key.secret.uncloak: bytes =>
+      // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
       algorithm.seal(Array.unsafeFrozen(bytes), nonce, associated, plaintext)
 
   // A real `using` clause rather than the `raises` sugar: a context-function result hides the
@@ -188,6 +193,7 @@ extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
   :   Data =
 
     key.secret.uncloak: bytes =>
+      // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
       algorithm.unseal(Array.unsafeFrozen(bytes), nonce, associated, ciphertext).or:
         abort(Crypto.Error(Crypto.Error.Reason.BadTag))
 
@@ -197,6 +203,7 @@ extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
 // `SymmetricKey` (which copies it into a cloak).
 extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
   def wrap(material: Data)(using algorithm: cipher & Wrapping): Data =
+    // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
     key.secret.uncloak: bytes => algorithm.wrap(Array.unsafeFrozen(bytes), material)
 
   def unwrap(wrapped: Data)
@@ -206,6 +213,7 @@ extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
   :   Data =
 
     key.secret.uncloak: bytes =>
+      // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
       algorithm.unwrap(Array.unsafeFrozen(bytes), wrapped).or:
         abort(Crypto.Error(Crypto.Error.Reason.BadWrap))
 
@@ -214,4 +222,5 @@ extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
 // key.
 extension [cipher <: Cipher](key: SymmetricKey[cipher]^)
   def xor(nonce: Data, counter: Int, data: Data)(using algorithm: cipher & Keystream): Data =
+    // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
     key.secret.uncloak: bytes => algorithm.xor(Array.unsafeFrozen(bytes), nonce, counter, data)

@@ -2005,7 +2005,7 @@ object Http2:
       // The consumption callback reaches only JMM-safe state (atomic counters
       // and the thread-safe outbound relay), so it is laundered pure at this
       // rim rather than tracked into the stream.
-      // [field-purity] consumption callback stored into stream
+      // [sealed-capture] consumption callback stored into stream
       val stream = Http2.Stream(id, scala.caps.unsafe.unsafeAssumePure(consumed))
       streams(_(id) = stream)
       val noBody = body.absent

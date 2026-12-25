@@ -261,12 +261,12 @@ object Teletype extends TextualDiscernible:
     private val hyperlinks: Registry.Shared[Int, Text] = Registry.Shared()
     private val insertions: scm.TreeMap[Int, Text] = scm.TreeMap()
 
-    // [field-purity] plain offset var in non-Stateful Builder
+    // [hidden-state] plain offset var in non-Stateful Builder
     @scala.caps.unsafe.untrackedCaptures
     private var offset: Int = 0
 
     // The close of a link which ended the text last put, owed to whatever is put next, or to
-    // the end. [field-purity] plain var in non-Stateful Builder
+    // the end. [hidden-state] plain var in non-Stateful Builder
     @scala.caps.unsafe.untrackedCaptures
     private var closing: Long = 0L
 

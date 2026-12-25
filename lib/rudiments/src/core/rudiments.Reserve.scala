@@ -81,7 +81,7 @@ abstract class Reserve[resource <: AnyRef]:
   // given back is only not used again.
   def take(): resource^ = slots.get.nn.getAndSet(null) match
     case null     => make()
-    // [field-purity] the slot's instance, exclusively the taker's once the slot is emptied
+    // [synchronized] the slot's instance, exclusively the taker's once the slot is emptied
     case resource => Universal.cast[resource^](resource)
 
   def give(consume resource: resource^): Unit =

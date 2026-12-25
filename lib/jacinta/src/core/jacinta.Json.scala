@@ -102,7 +102,7 @@ trait Json3 extends Json4:
     case given (`value` is distillate.Decodable in Text) =>
       // Laundered pure per the codec-thunk seal pattern: the parse lambda
       // closes over the resolution-scoped text decodable.
-      // [field-purity] given field codec over text decodable, codec-thunk seal
+      // [sealed-capture:3] given field codec over text decodable, codec-thunk seal (#2908)
       caps.unsafe.unsafeAssumePure:
         Json.Field(Json.Parsable(Morphology.Str)(_.string().as[value]))
 
@@ -110,7 +110,7 @@ trait Json3 extends Json4:
       Json.ParsableDerivation.derived
 
     case given (`value` is Json.Decodable) =>
-      // [field-purity] given field codec over decodable, codec-thunk seal
+      // [sealed-capture:3] given field codec over decodable, codec-thunk seal (#2908)
       caps.unsafe.unsafeAssumePure:
         Json.Field(Json.Parsable.fromDecodable(infer[`value` is Json.Decodable]))
 
@@ -284,7 +284,7 @@ trait Json2 extends Json3:
 
     // Sealed: besides its tactics, the instance reaches `Json` through this given-priority
     // trait, whose `this` the checker cannot see is pure.
-    // [field-purity] given Aggregable codec over tactic, codec-thunk seal
+    // [sealed-capture:3] given Aggregable codec over tactic, codec-thunk seal (#2908)
     caps.unsafe.unsafeAssumePure:
       new Aggregable:
         type Self = value in Json
@@ -310,7 +310,7 @@ trait Json2 extends Json3:
       // The decode lambda closes over the `provide`-summoned tactic, which shares the
       // instance's given-resolution lifetime; laundered pure per the codec-thunk seal
       // pattern (see rep/DECISIONS.md), like the primitive codecs.
-      // [field-purity] given decodable closing over provided tactic
+      // [sealed-capture:3] given decodable closing over provided tactic (#2908)
       caps.unsafe.unsafeAssumePure:
         Json.Decodable(Morphology.Str)(provide[Tactic[Json.Error]](_.root.string.as[value]))
 
@@ -869,7 +869,7 @@ object Json extends Json1, Dynamic:
 
     // Sealed as `aggregableDirect` is: besides its tactics, the instance reaches `Json` through
     // this companion, whose `this` the checker cannot see is pure.
-    // [field-purity] given Readable over tactic, codec-thunk seal
+    // [sealed-capture:3] given Readable over tactic, codec-thunk seal (#2908)
     caps.unsafe.unsafeAssumePure:
       data => aggregableDirect[value].aggregate(Chain(data))
 
@@ -3640,7 +3640,7 @@ object Json extends Json1, Dynamic:
   // `Stageable.json`), where a capturing instance cannot be pickled.
   given decodable: (tactic: Tactic[Parse.Error])
   =>  Json is distillate.Decodable in Text =
-    // [field-purity] given text decodable over tactic, also pickled in quotes
+    // [sealed-capture:3] given text decodable over tactic, also pickled in quotes (#2908)
     caps.unsafe.unsafeAssumePure:
       text => Chain(text.in[Data](using codepages.utf8Codepage)).read[Json]
 

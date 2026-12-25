@@ -90,6 +90,7 @@ inline def webSocket[state](initial: state = ())[message]
 
   val decode: Message -> message =
     inline if compiletime.constValue[RawMessage[message]]
+    // [type-identity] `message` is `Message` in this branch, and the function captures nothing
     then Universal.cast[Message -> message]: (incoming: Message) => incoming
     else (incoming: Message) => ingressive.deserialize(incoming.bytes)
 

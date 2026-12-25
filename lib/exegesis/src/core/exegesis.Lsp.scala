@@ -893,11 +893,11 @@ object Lsp:
     // protocol's default position encoding and the unit of `Text`'s underlying characters, so no
     // transcoding is needed.
     private[exegesis] class State(val uri: Text, val language: Text):
-      // [field-purity] document state vars in non-Stateful class
+      // [hidden-state] document state vars in non-Stateful class
       @scala.caps.unsafe.untrackedCaptures private[Document] var version0: Int = 0
-      // [field-purity]
+      // [hidden-state]
       @scala.caps.unsafe.untrackedCaptures private[Document] var text0: Text = t""
-      // [field-purity]
+      // [hidden-state]
       @scala.caps.unsafe.untrackedCaptures private var index: Optional[Array[Int]^{}] = Unset
 
       def version: Int = version0
@@ -1729,7 +1729,7 @@ object Lsp:
       // instance's type would put a capability in the type of anything that summons it, including
       // a static object's method.
       Sessional
-        // [field-purity] listener and observer sealed into sessional instance
+        // [sealed-capture] listener and observer sealed into sessional instance
         ( caps.unsafe.unsafeAssumePure(listener), caps.unsafe.unsafeAssumePure(observer) )
 
     // A server launched as a subprocess: how an editor starts a language server.
@@ -2636,6 +2636,7 @@ object Lsp:
     private def outbound(hook: AnyRef | Null): Optional[(Text, Json) -> Transit] =
       if hook == null then Unset else
         val relay: (Text, Json) -> Transit =
+          // [sealed-capture:3] read back pure, whatever the hook stored captures (#2907)
           Universal.cast[Lsp.Registry.Slot[(Text, Json) -> Transit]](hook).value
 
         relay
@@ -2643,11 +2644,13 @@ object Lsp:
     private def inbound(hook: AnyRef | Null): Optional[(Optional[Text], Json) -> Transit] =
       if hook == null then Unset else
         val relay: (Optional[Text], Json) -> Transit =
+          // [sealed-capture:3] read back pure, whatever the hook stored captures (#2907)
           Universal.cast[Lsp.Registry.Slot[(Optional[Text], Json) -> Transit]](hook).value
 
         relay
 
     private def connected(block: AnyRef | Null): (() -> Unit) | Null =
+      // [sealed-capture:3] read back pure, whatever the hook stored captures (#2907)
       if block == null then null else Universal.cast[Lsp.Registry.Slot[() -> Unit]](block).value
 
     // The id of a message, if the peer chose a string for it: the form `JsonRpc.call` mints, and so
