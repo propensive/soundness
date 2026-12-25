@@ -202,7 +202,8 @@ def conduct(mode: Occupancy = Occupancy.Fullscreen)(pane: Pane)
         // diffs against what is already on screen, so unchanged cells are never
         // re-emitted (no flicker). `cursor(false)` is recorded now and applied by the
         // first present; `finish` re-shows the cursor on the way out.
-        // The root only reads the same single-owner terminal; no aliased writer.
+        // The root reads the terminal's size from its `metrics` and holds nothing of the
+        // terminal, whose events the form is then free to drain.
         val root = Tui.Screen(terminal)
         root.cursor(false)
 

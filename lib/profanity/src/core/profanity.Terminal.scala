@@ -75,24 +75,48 @@ object Terminal:
   private[profanity] def dark(red: Int, green: Int, blue: Int): Boolean =
     (0.299*red + 0.587*green + 0.114*blue) < 32768
 
-  // The terminal's mutable size/brightness state, in a plain (untracked) holder rather than
-  // fields of `Terminal` itself: the termcap's live `width`, and the pump daemon's updates,
-  // then close over this holder instead of `Terminal.this` — which matters because the
-  // daemon body must be a pure context function and `Termcap`/`Stdio` values must stay pure.
-  private[profanity] class Metrics:
-    // [live-view] holder keeps Termcap/Stdio pure over live metrics
-    @scala.caps.unsafe.untrackedCaptures
-    var mode: Optional[Brightness] = Unset
-    // [live-view]
-    @scala.caps.unsafe.untrackedCaptures
-    var rows: Optional[Int] = Unset
-    // [live-view]
-    @scala.caps.unsafe.untrackedCaptures
-    var columns: Optional[Int] = Unset
+  // The terminal's size and brightness as they are now. The resize trap writes them on the
+  // signal thread and the pump daemon as replies decode, while a session reads them from its
+  // own: they are shared between threads, so each is an atomic cell, and the holder is a pure
+  // value which a termcap, a board or a daemon may keep without keeping the terminal.
+  final class Metrics private[profanity] ():
+    private val rows0: java.util.concurrent.atomic.AtomicInteger =
+      java.util.concurrent.atomic.AtomicInteger(-1)
+
+    private val columns0: java.util.concurrent.atomic.AtomicInteger =
+      java.util.concurrent.atomic.AtomicInteger(-1)
+
+    private val mode0: java.util.concurrent.atomic.AtomicInteger =
+      java.util.concurrent.atomic.AtomicInteger(-1)
+
+    def rows: Optional[Int] =
+      val value = rows0.get
+      if value < 0 then Unset else value
+
+    def columns: Optional[Int] =
+      val value = columns0.get
+      if value < 0 then Unset else value
+
+    def mode: Optional[Brightness] =
+      val ordinal = mode0.get
+      if ordinal < 0 then Unset else Brightness.fromOrdinal(ordinal)
+
+    private[profanity] def rows_=(value: Optional[Int]): Unit = rows0.set(value.or(-1))
+    private[profanity] def columns_=(value: Optional[Int]): Unit = columns0.set(value.or(-1))
+
+    private[profanity] def mode_=(value: Optional[Brightness]): Unit =
+      mode0.set(value.let(_.ordinal).or(-1))
+
+    // The size to draw at when none is known yet (no `LINES`/`COLUMNS` in the environment and
+    // no size-probe reply): the classic 80×24. Conservative on purpose — drawing too few rows
+    // is benign, while assuming a taller terminal than real scatters absolutely-addressed
+    // output off-screen and into clamped garbage.
+    def knownColumns: Int = columns.or(80)
+    def knownRows: Int = rows.or(24)
 
     // Outstanding cursor-position-report expectations: appended by the resize trap
     // (signal thread), consumed by the pump daemon — hence a concurrent queue.
-    val reports: java.util.concurrent.ConcurrentLinkedQueue[Report] =
+    private[profanity] val reports: java.util.concurrent.ConcurrentLinkedQueue[Report] =
       java.util.concurrent.ConcurrentLinkedQueue()
 
   // TerminalError → Terminal.Error
@@ -161,7 +185,10 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
   val keyboard: Keyboard.Standard =
     Keyboard.Standard()(using Keyboard.Lookahead.tty(console.stdio))
 
-  private val metrics: Terminal.Metrics = Terminal.Metrics()
+  // The live size and brightness, which are the terminal's but are not the terminal: what
+  // only needs to know how large the terminal is keeps these, and leaves the terminal itself
+  // to whoever drains its events.
+  val metrics: Terminal.Metrics = new Terminal.Metrics()
 
   metrics.mode = safely:
     def hex(text: Text): Int = Integer.parseInt(text.s, 16)
@@ -191,23 +218,19 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
   def columns: Optional[Int] = metrics.columns
   update def columns_=(value: Optional[Int]): Unit = metrics.columns = value
 
-  // The fallbacks when the size is not yet known (no `LINES`/`COLUMNS` in the
-  // environment and no size-probe reply yet): the classic 80×24. Conservative on
-  // purpose — drawing too few rows is benign, while assuming a taller terminal than
-  // real scatters absolutely-addressed output off-screen and into clamped garbage.
-  def knownColumns: Int = columns.or(80)
-  def knownRows: Int = rows.or(24)
+  def knownColumns: Int = metrics.knownColumns
+  def knownRows: Int = metrics.knownRows
 
-  // `width` reads the live column count through the untracked `Metrics` holder (bound to a
-  // block local, not read through `this`), so the termcap — and the stdio built on it —
-  // stay pure, as `Stdio`'s `termcap` member requires.
+  // `width` reads the live column count from the `Metrics` (bound to a block local, not read
+  // through `this`), so the termcap — and the stdio built on it — stay pure, as `Stdio`'s
+  // `termcap` member requires.
   val cap: Termcap =
     val metrics0 = metrics
 
     new Termcap:
       def ansi: Boolean = true
       def color: ColorDepth = ColorDepth.TrueColor
-      override def width: Int = metrics0.columns.or(80)
+      override def width: Int = metrics0.knownColumns
 
   given stdio: Stdio = new Stdio:
     val termcap = cap
@@ -272,7 +295,7 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
   // and can exit cleanly, rather than blocking forever on a pump that has silently died.
   //
   // A daemon body must be a pure context function, so everything it needs is bound to
-  // block locals first: the untracked `Metrics` holder and `Spool` cross directly, the
+  // block locals first: the `Metrics` and `Spool` cross directly, the
   // capability-typed keyboard crosses as an `AnyRef` rim (the `AnyRef`-rim recipe), and the
   // stdin stream is a `Chain`, which is not capture-tracked, so it crosses as a plain
   // value.
