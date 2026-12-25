@@ -107,7 +107,7 @@ private[hallucination] object Quantization:
             cumulative += counts.lookup(sorted(split), 0)
             split += 1
 
-          // Pure-typed copies (see `pureCopyRange`); `take`/`drop` results carry a fresh
+          // Pure-typed copies (`pureCopyRange`); `take`/`drop` results carry a fresh
           // read capability the buffer's element type rejects.
           boxes(candidate) = Universal.cast[Array[Int]^{}](pureCopyRange(sorted, 0, split.max(1)))
           boxes.add(Universal.cast[Array[Int]^{}](pureCopyRange(sorted, split.max(1), sorted.length)))

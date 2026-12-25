@@ -112,7 +112,7 @@ private[hallucination] object JpegEncoder:
       colStride: Int,
       rowStride: Int,
       width:     Int )
-  :   scala.Array[Int] =
+  :   scala.Array[Int]^ =
 
     val result = new scala.Array[Int](64)
     var y = 0
@@ -131,7 +131,7 @@ private[hallucination] object JpegEncoder:
     result
 
   // Forward-transforms and quantizes a block, returning coefficients in zig-zag order.
-  private def transform(samples: scala.Array[Int], quant: scala.Array[Int]): scala.Array[Int] =
+  private def transform(samples: scala.Array[Int]^, quant: scala.Array[Int]): scala.Array[Int] =
     JpegFdct.fdct(samples)
     val result = new scala.Array[Int](64)
     var i = 0
@@ -357,7 +357,7 @@ private[hallucination] object JpegEncoder:
 
       while blocks.nonEmpty do
         val block = blocks.head
-        writable(dcFreq)(JpegHuffmanEncoder.numBits(block(0) - prevDc)) += 1
+        dcFreq(JpegHuffmanEncoder.numBits(block(0) - prevDc)) += 1
         prevDc = block(0)
 
         var zeroRun = 0
@@ -367,15 +367,15 @@ private[hallucination] object JpegEncoder:
           if block(i) == 0 then zeroRun += 1
           else
             while zeroRun > 15 do
-              writable(acFreq)(0xf0) += 1
+              acFreq(0xf0) += 1
               zeroRun -= 16
 
-            writable(acFreq)((zeroRun << 4) | JpegHuffmanEncoder.numBits(block(i))) += 1
+            acFreq((zeroRun << 4) | JpegHuffmanEncoder.numBits(block(i))) += 1
             zeroRun = 0
 
           i += 1
 
-        if zeroRun > 0 then writable(acFreq)(0) += 1
+        if zeroRun > 0 then acFreq(0) += 1
         blocks = blocks.tail
 
       rest = rest.tail

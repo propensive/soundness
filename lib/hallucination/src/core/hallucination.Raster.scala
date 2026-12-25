@@ -107,7 +107,7 @@ object Raster:
         var index = 0
 
         while index < length do
-          writable(buffer)(index) = pixel(index).toByte
+          buffer(index) = pixel(index).toByte
           index += 1
 
         buffer
@@ -117,7 +117,7 @@ object Raster:
         var index = 0
 
         while index < length do
-          writable(buffer)(index) = pixel(index).toShort
+          buffer(index) = pixel(index).toShort
           index += 1
 
         buffer
@@ -127,7 +127,7 @@ object Raster:
         var index = 0
 
         while index < length do
-          writable(buffer)(index) = pixel(index).toInt
+          buffer(index) = pixel(index).toInt
           index += 1
 
         buffer
@@ -137,7 +137,7 @@ object Raster:
         var index = 0
 
         while index < length do
-          writable(buffer)(index) = pixel(index)
+          buffer(index) = pixel(index)
           index += 1
 
         buffer

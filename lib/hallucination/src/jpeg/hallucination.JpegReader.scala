@@ -59,12 +59,12 @@ extends caps.Mutable:
   // A big-endian 16-bit value, as used by all JPEG segment length and dimension fields.
   update def u16(): Int = (u8() << 8) | u8()
 
-  update def readExact(buffer: scala.Array[Byte]): Unit =
+  update def readExact(buffer: scala.Array[Byte]^): Unit =
     if pos + buffer.length > data.length then throw IndexOutOfBoundsException()
     var index = 0
 
     while index < buffer.length do
-      writable(buffer)(index) = data(pos)
+      buffer(index) = data(pos)
       pos += 1
       index += 1
 

@@ -165,19 +165,21 @@ private[hallucination] object PngCodec:
         if passWidth == 0 || passHeight == 0 then offset else
           val rowBytes = (passWidth*channels*depth + 7)/8
           val unit = ((channels*depth + 7)/8).max(1)
-          // Pure-typed rows (see `pureBytes`): writes route through `writable`.
-          var previous: scala.Array[Byte] = pureBytes(rowBytes)
-          var current: scala.Array[Byte] = pureBytes(rowBytes)
+          // The row being defiltered and the one before it, in the two halves of one array:
+          // `previous` and `current` are where each begins, and change places after each row.
+          val rows = new scala.Array[Byte](rowBytes*2)
+          var previous = 0
+          var current = rowBytes
           var position = offset
 
           def sample(x: Int, channel: Int): Int =
-            if depth == 8 then current(x*channels + channel)&0xff
+            if depth == 8 then rows(current + x*channels + channel)&0xff
             else if depth == 16 then
-              (current((x*channels + channel)*2)&0xff) << 8 |
-                current((x*channels + channel)*2 + 1)&0xff
+              (rows(current + (x*channels + channel)*2)&0xff) << 8 |
+                rows(current + (x*channels + channel)*2 + 1)&0xff
             else
               val bit = x*depth
-              (current(bit >> 3)&0xff) >> (8 - depth - (bit&7))&maximum
+              (rows(current + (bit >> 3))&0xff) >> (8 - depth - (bit&7))&maximum
 
           def scaled(value: Int): Int =
             if depth == 16 then value >> 8 else value*255/maximum
@@ -188,9 +190,9 @@ private[hallucination] object PngCodec:
 
             for index <- 0 until rowBytes do
               val raw = inflated.readUnchecked(position + index)&0xff
-              val left = if index >= unit then current(index - unit)&0xff else 0
-              val up = previous(index)&0xff
-              val upLeft = if index >= unit then previous(index - unit)&0xff else 0
+              val left = if index >= unit then rows(current + index - unit)&0xff else 0
+              val up = rows(previous + index)&0xff
+              val upLeft = if index >= unit then rows(previous + index - unit)&0xff else 0
 
               val defiltered = filter match
                 case 0 => raw
@@ -210,7 +212,7 @@ private[hallucination] object PngCodec:
 
                 case _ => abort(Raster.Error(Png(), Reason.UnsupportedVariant))
 
-              writable(current)(index) = defiltered.toByte
+              rows(current + index) = defiltered.toByte
 
             position += rowBytes
 
