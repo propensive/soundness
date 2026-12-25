@@ -32,6 +32,8 @@ A `caps.unsafe` hatch without a tag fails the build. The casts and the array wra
 same tags; those which have none yet are counted as `untaggedCast` and `untaggedWrapper`,
 which may only fall, and are category 0. In the sources of a test or a benchmark a cast or a
 wrapper needs no tag: it is scaffolding by where it is, and is category 9.
+An `AnyRef` cast which is an operand of `Universal.eq` needs none either: it is `identity` by
+its shape.
 
 ## Categories
 
@@ -92,6 +94,7 @@ row  `erased-evidence`  8  compile-time evidence with no runtime content, built 
 row  `field-fresh-param`  1  a field whose type mentions a fresh parameter capability
 row  `fresh-in-lambda`  1  a fresh result minted inside a lambda or a `try`
 row  `hidden-state`  10  mutable state in a class which is not declared `Mutable` or `Stateful`: its type says it has none (`safety-1`)
+row  `identity`  8  a reference compared by identity: the cast only gives `Universal.eq` its operand
 row  `iterator-inner`  6  the inner iterator of `Iterator.flatMap`: no field may hold a fresh capability
 row  `java-boundary`  5  an array crossing to or from a Java API which takes or returns raw arrays
 row  `live-view`  4  a pure-typed view over live, capturing state
