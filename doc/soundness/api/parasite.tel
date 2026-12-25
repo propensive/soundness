@@ -847,10 +847,10 @@ entry .PlatformSupervisors   the supervisors which differ by platform, mixed int
   entry #Pooled   runs tasks on a pool of reusable carrier threads
       The `Supervisor.Pooling` instance, selected by `threads.pooledThreads`. On the JVM its
       carriers are virtual threads, so a task which blocks its carrier costs nothing more than a
-      parked virtual thread; on Scala Native, and on a virtual machine with no Loom, they are platform threads, where reusing a thread
-      across tasks is the only way a task can cost less than a thread start, so the saving is
-      larger still, and a task which blocks holds a platform thread until it continues. Named
-      `pooled`.
+      parked virtual thread; on Scala Native, and on a virtual machine with no Loom, they are
+      platform threads, where reusing a thread across tasks is the only way a task can cost
+      less than a thread start, so the saving is larger still, and a task which blocks holds a
+      platform thread until it continues. Named `pooled`.
 
 entry .Threading   the choice of supervisor, as a capability given: `threads.virtualThreads`
   detail
