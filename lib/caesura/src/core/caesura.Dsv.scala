@@ -603,7 +603,12 @@ object Dsv extends Dsv1:
     given default: Parallelism = Sequential
 
     // The least number of characters a part may have, unless another is asked for: a sheet
-    // shorter than two of them is read whole.
+    // shorter than two of them is read whole. Dividing a sheet takes about fifteen
+    // microseconds, in which one parser reads 6,000 characters of short cells, or 20,000 of
+    // long quoted ones, which are read fastest; and a part must take longer to read than
+    // that. So this is the least at which two parts were no slower than one parser for every
+    // shape of sheet which was measured, though a sheet of short cells gains from a quarter
+    // of it.
     val grain: Int = 32768
 
     object Sequential extends Parallelism:

@@ -41,6 +41,7 @@ import contingency.*, strategies.throwUnsafely
 import fulminate.*
 import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
+import parasite.*, threads.virtualThreads, probates.cancelProbate
 import probably.*
 import probably.Baseline.Compare.Min
 import proscenium.*
@@ -60,7 +61,23 @@ enum Library:
 enum Corpus:
   case Tiny, Medium, MediumQuoted, Large, Tsv
 
-object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks"):
+// How a long sheet is read: by one parser from its text, as parts by two, four or eight tasks,
+// by one parser from a stream of its text, which is how `read[Sheet]` reads, or by Univocity,
+// whose time is what a machine's speed that day is measured by.
+enum Reading:
+  case Whole, Two, Four, Eight, Streamed, Univocity
+
+// The lengths of the long sheets, in characters.
+enum Extent(val chars: Int):
+  case Kb16  extends Extent(16*1024)
+  case Kb32  extends Extent(32*1024)
+  case Kb64  extends Extent(64*1024)
+  case Kb256 extends Extent(256*1024)
+  case Mb1   extends Extent(1024*1024)
+  case Mb4   extends Extent(4*1024*1024)
+  case Mb16  extends Extent(16*1024*1024)
+
+object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasite.threads:
   given decimalizer: Decimalizer     = Decimalizer(2)
   given device:      BenchmarkDevice = LocalhostDevice
   given prefixes:    Prefixes        = Prefixes(List(Kilo, Mega, Giga, Tera))
@@ -150,6 +167,83 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks"):
   lazy val csvMediumQuotedText: Text = Text(csvMediumQuoted)
   lazy val csvLargeText:        Text = Text(csvLarge)
   lazy val tsvMediumText:       Text = Text(tsvMedium)
+
+  // A long sheet of a shape, of the first length at or beyond `chars` at which a row ends. The
+  // cells of a benchmark each have a JVM of their own, which reads one sheet over and over, so
+  // the last one made is the only one kept.
+  private val longest: _root_.java.util.concurrent.atomic.AtomicReference[(String, Text)] =
+    new _root_.java.util.concurrent.atomic.AtomicReference(("", Text("")))
+
+  def long(shape: String, chars: Int): Text =
+    val key = shape+":"+chars
+
+    if longest.get._1 != key then
+      val speakers: scala.Array[String] =
+        scala.Array("Hamlet", "Ophelia", "Horatio", "Gertrude", "Claudius", "Laertes", "Polonius")
+
+      val verses: scala.Array[String] =
+        scala.Array
+          ( "To be, or not to be, that is the question",
+            "Whether 'tis nobler in the mind to suffer",
+            "The slings and arrows of outrageous fortune",
+            "Or to take arms against a sea of troubles",
+            "And by opposing end them: to die, to sleep",
+            "No more; and by a sleep, to say we end",
+            "The heart-ache, and the thousand natural shocks",
+            "That flesh is heir to? 'Tis a consummation",
+            "Devoutly to be wished. To die, to sleep",
+            "To sleep, perchance to dream; ay, there's the rub",
+            "For in that sleep of death, what dreams may come" )
+
+      val sb = new _root_.java.lang.StringBuilder(chars + 256)
+      var i = 0
+
+      while sb.length < chars do
+        shape match
+          // Ten cells of numbers and short words, none of them quoted.
+          case "plain" =>
+            sb.append(i).append(',')
+              .append("user").append(i).append(',')
+              .append(i % 7).append(',')
+              .append(1700000000L + i).append(',')
+              .append(if (i & 1) == 0 then "true" else "false").append(',')
+              .append("region-").append(i % 12).append(',')
+              .append(i*1.25).append(',')
+              .append("event_").append(i).append(',')
+              .append("category-").append(i % 50).append(',')
+              .append((i*7919L)%100003L).append('\n')
+
+          // Eight cells, every one quoted, some with a delimiter or a doubled quote.
+          case "quoted" =>
+            sb.append('"').append(i).append('"').append(',')
+              .append('"').append("user, with comma ").append(i).append('"').append(',')
+              .append('"').append(i % 7).append('"').append(',')
+              .append('"').append(1700000000L + i).append('"').append(',')
+              .append("\"a \"\"quoted\"\" word\"").append(',')
+              .append('"').append("region-").append(i % 12).append('"').append(',')
+              .append('"').append(i*1.25).append('"').append(',')
+              .append('"').append("event_").append(i).append('"').append('\n')
+
+          // A speaker, a speech of several lines in one quoted cell, and a number.
+          case _ =>
+            sb.append(speakers(i%speakers.length)).append(',')
+              .append('"').append(verses(i%verses.length)).append(",\n")
+              .append(verses((i + 3)%verses.length)).append(";\n")
+              .append("and \"\"").append(verses((i + 5)%verses.length)).append("\"\"\n")
+              .append('"').append(',')
+              .append(i).append('\n')
+
+        i += 1
+
+      longest.set((key, Text(scala.Universal.toString(sb))))
+
+    longest.get._2
+
+  // How many rows a sheet has, and how many characters its cells have between them.
+  def census(sheet: Sheet): Long =
+    var total = 0L
+    sheet.rows.foreach { row => row.data.foreach { cell => total += cell.s.length + 1 } }
+    total*1000003L + sheet.rows.length
 
   // ─── benchmarks ───────────────────────────────────────────────────────────
 
@@ -318,3 +412,99 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks"):
                     reader.close()
                     n
                 }
+
+    // A long sheet whose text is all in memory, read whole and read as parts by several
+    // tasks. Every cell has a JVM with the same heap and the same collector, one whose own
+    // work is done by several threads: under the default, a single-threaded collector would
+    // be what the parts wait for. A cell which reads in parts pays for its `supervise`, as a
+    // caller with no `Monitor` would, and has a grain small enough that the number of parts
+    // is the number asked for.
+    val large = Bench(heap = t"2g", gc = t"Parallel")
+
+    // The parts must make the sheet the whole does, and each shape must be one which is
+    // divided, or the times below would be those of one parser.
+    def divisible(shape: String): Unit =
+      import dsvFormats.csvFormat
+      val text = caesura.Benchmarks.long(shape, 262144)
+      val whole = Sheet.parse(text)
+
+      val parts: Optional[Sheet] =
+        supervise(Dsv.Parallelism(4, 1024).attempt(text, summon[Dsv.Format]))
+
+      val found: Long = parts.lay(-1L)(census(_))
+      assert(found >= 0L, shape+" was not divided")
+      assert(found == census(whole), shape+" differs when it is read in parts")
+
+    divisible("plain")
+    divisible("quoted")
+    divisible("verses")
+
+    suite(m"Parse long sheets in parts"):
+      def measure(shape: Text): Unit =
+        large(m"Parse $shape")
+          ( target = 1*Second, baseline = Reading.Whole, comparison = Baseline(compare = Min) )
+
+        . sized: (_: Reading, extent: Extent) =>
+            val size: OperationSize = extent.chars*Byte
+            size
+
+        . over(Axis(Reading), Axis(Extent)):
+            case (reading, extent) =>
+              val name: String = shape.s
+              val chars: Int = extent.chars
+
+              reading match
+                case Reading.Whole =>
+                  '{
+                      import dsvFormats.csvFormat
+                      Sheet.parse(caesura.Benchmarks.long($name, $chars))
+                  }
+
+                case Reading.Two =>
+                  '{
+                      import dsvFormats.csvFormat
+
+                      supervise:
+                        given Dsv.Parallelism = Dsv.Parallelism(2, 1024)
+                        Sheet.parse(caesura.Benchmarks.long($name, $chars))
+                  }
+
+                case Reading.Four =>
+                  '{
+                      import dsvFormats.csvFormat
+
+                      supervise:
+                        given Dsv.Parallelism = Dsv.Parallelism(4, 1024)
+                        Sheet.parse(caesura.Benchmarks.long($name, $chars))
+                  }
+
+                case Reading.Eight =>
+                  '{
+                      import dsvFormats.csvFormat
+
+                      supervise:
+                        given Dsv.Parallelism = Dsv.Parallelism(8, 1024)
+                        Sheet.parse(caesura.Benchmarks.long($name, $chars))
+                  }
+
+                case Reading.Streamed =>
+                  '{
+                      import dsvFormats.csvFormat
+                      caesura.Benchmarks.long($name, $chars).read[Sheet]
+                  }
+
+                case Reading.Univocity =>
+                  '{
+                      val settings = new com.univocity.parsers.csv.CsvParserSettings()
+                      settings.getFormat.setLineSeparator("\n")
+                      settings.setMaxCharsPerColumn(65536)
+                      val parser = new com.univocity.parsers.csv.CsvParser(settings)
+
+                      parser.parseAll
+                        ( new _root_.java.io.StringReader
+                            ( caesura.Benchmarks.long($name, $chars).s ) )
+                  }
+
+      measure(t"plain")
+      measure(t"quoted")
+      measure(t"verses")
