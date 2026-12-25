@@ -8044,6 +8044,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
         val savedContentSpaces = prevContentLeadingSpaces
         val savedNonBlank = hasConsumedNonBlankLine
         val savedEndsLf = documentEndsWithLf
+        // The arena itself is saved with its offsets: the probe may outgrow it, and an
+        // offset into the old array means nothing in the array which replaced it.
+        val savedArena = atomArena0
         val savedArenaPos = arenaPos
         val savedInFlight = inFlightStart
         val savedAtomIx = atomScratchIx
@@ -8072,6 +8075,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         documentEndsWithLf = savedEndsLf
         // The probe's atoms are discarded; only the write positions rewind
         // (atoms committed before the probe are self-contained slices).
+        atomArena0 = savedArena
         arenaPos = savedArenaPos
         inFlightStart = savedInFlight
         atomScratchIx = savedAtomIx
