@@ -210,7 +210,6 @@ lib/facsimile/src/core/facsimile.Filter.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	
 lib/facsimile/src/core/facsimile.Guard.scala	0	0	0	0	4	5	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	1	9
 lib/facsimile/src/core/facsimile.Pdf.scala	0	1	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	1	0	0	1	0
 lib/facsimile/src/core/facsimile.PdfEncoding.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
-lib/facsimile/src/core/facsimile.Predictor.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	7	7	0
 lib/facsimile/src/core/facsimile.TextExtractor.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	1	0	0	1	0
 lib/facsimile/src/test/facsimile_test.scala	0	2	0	0	18	17	0	0	0	0	0	0	0	0	1	0	0	0	2	0	0	2	34
 lib/frontier/src/core/frontier.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	5	0	0	0	0	0

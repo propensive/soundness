@@ -76,25 +76,35 @@ private[facsimile] object Predictor:
     val bytesPerPixel = ((colors*bits + 7)/8).max(1)
     val rowLength = (columns*colors*bits + 7)/8
     val out = DataBuilder()
-    var previous: scala.Array[Byte] = pureByteArray(rowLength)
+    // The row being decoded and the one before it are the two halves of one array, and what is
+    // exchanged after each row is where each begins.
+    val rows = new scala.Array[Byte](rowLength*2)
+    var previous = 0
+    var current = rowLength
     var in = 0
 
     while in < data.length do
       val filter = data.readUnchecked(in) & 0xff
       in += 1
       val available = rowLength.min(data.length - in)
-      val row: scala.Array[Byte] = pureByteArray(rowLength)
       var i = 0
 
       while i < available do
-        writable(row)(i) = data.readUnchecked(in + i)
+        rows(current + i) = data.readUnchecked(in + i)
         i += 1
+
+      // A truncated final row is completed with zeros, as a new row would have been.
+      java.util.Arrays.fill(rows, current + available, current + rowLength, 0.toByte)
 
       in += available
 
-      def left(i: Int): Int = if i >= bytesPerPixel then row(i - bytesPerPixel) & 0xff else 0
-      def up(i: Int): Int = previous(i) & 0xff
-      def upLeft(i: Int): Int = if i >= bytesPerPixel then previous(i - bytesPerPixel) & 0xff else 0
+      inline def left(i: Int): Int =
+        if i >= bytesPerPixel then rows(current + i - bytesPerPixel) & 0xff else 0
+
+      inline def up(i: Int): Int = rows(previous + i) & 0xff
+
+      inline def upLeft(i: Int): Int =
+        if i >= bytesPerPixel then rows(previous + i - bytesPerPixel) & 0xff else 0
 
       filter match
         case 0 =>
@@ -104,21 +114,21 @@ private[facsimile] object Predictor:
           i = 0
 
           while i < rowLength do
-            writable(row)(i) = (row(i) + left(i)).toByte
+            rows(current + i) = (rows(current + i) + left(i)).toByte
             i += 1
 
         case 2 =>
           i = 0
 
           while i < rowLength do
-            writable(row)(i) = (row(i) + up(i)).toByte
+            rows(current + i) = (rows(current + i) + up(i)).toByte
             i += 1
 
         case 3 =>
           i = 0
 
           while i < rowLength do
-            writable(row)(i) = (row(i) + (left(i) + up(i))/2).toByte
+            rows(current + i) = (rows(current + i) + (left(i) + up(i))/2).toByte
             i += 1
 
         case 4 =>
@@ -135,7 +145,7 @@ private[facsimile] object Predictor:
               val pc = (p - c).abs
               if pa <= pb && pa <= pc then a else if pb <= pc then b else c
 
-            writable(row)(i) = (row(i) + prediction).toByte
+            rows(current + i) = (rows(current + i) + prediction).toByte
             i += 1
 
         case _ =>
@@ -145,9 +155,11 @@ private[facsimile] object Predictor:
       i = 0
 
       while i < available do
-        out += row(i)
+        out += rows(current + i)
         i += 1
 
-      previous = row
+      val swap = previous
+      previous = current
+      current = swap
 
     out.result()
