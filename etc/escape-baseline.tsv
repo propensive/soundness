@@ -34,7 +34,6 @@ lib/anticipation/src/codec/anticipation_codec.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 lib/anticipation/src/color/anticipation.internal2.scala	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/anticipation/src/http/anticipation.HttpStreams.scala	0	0	2	0	0	0	0	0	0	0	1	0	1	0	0	0	0	0	0	0	0
 lib/anticipation/src/log/anticipation.Loggable.scala	2	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0
-lib/anticipation/src/path/anticipation.Paths.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/anticipation/src/text/anticipation.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0
 lib/aperture/src/core/aperture.Mode.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0
 lib/aperture/src/manager/aperture.Manager.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
