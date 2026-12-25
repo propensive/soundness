@@ -39,10 +39,3 @@ private[hallucination] trait JpegColorConverter:
   // `buffers0` is the untyped view of an `Array[Array[Byte]]`: a nested-array parameter
   // type is elaborated with fresh element capabilities that nothing can satisfy.
   def convert(buffers0: AnyRef, output: scala.Array[Byte]^): Unit
-
-// A copy of a range of an int array at a pure type: the result of the Java method carries no
-// capability, where an array allocated here would carry a fresh one.
-private[hallucination] def pureCopyRange(source: scala.Array[Int], from: Int, until: Int)
-:   scala.Array[Int] =
-
-  java.util.Arrays.copyOfRange(source, from, until).nn
