@@ -1005,10 +1005,8 @@ object Xml extends Tag.Container
 
         i += 1
 
-    // Whether a field's codec gathers every same-label child (a collection field). The `AnyRef`
-    // cast (rather than `asMatchable`) sidesteps the capture-refined singleton type the checker
-    // would otherwise require of the scrutinee.
-    private[xylophone] def repeatable(codec: Any): Boolean = Universal.cast[AnyRef](codec) match
+    // Whether a field's codec gathers every same-label child (a collection field).
+    private[xylophone] def repeatable(codec: Any): Boolean = codec match
       case marked: Repeatable => marked.repeatable
       case _                  => false
 
@@ -1593,10 +1591,7 @@ object Xml extends Tag.Container
     def fromDecodable[value](decodable: (value is Decodable in Xml)^)
     :   ((value is Xml.Parsable)^{decodable}) =
 
-      // The `AnyRef` cast (rather than `asMatchable`) sidesteps the capture-
-      // refined singleton type the checker would otherwise require of the
-      // scrutinee.
-      val repeated: Boolean = Universal.cast[AnyRef](decodable) match
+      val repeated: Boolean = decodable match
         case marked: Repeatable => marked.repeatable
         case _                  => false
 
@@ -5407,8 +5402,7 @@ object Xml extends Tag.Container
     // Lenient: a literal may use a prefix bound only by a `Namespace` given at its call site,
     // which the interpolator checks after parsing
     new XmlParser
-      // [chain-bridge] the chain retains the iterator, as the cursor's own loader would
-      ( Cursor(XmlParser.utf8(scala.caps.unsafe.unsafeAssumePure(input.chain))),
+      ( Cursor(XmlParser.utf8(input.chain)),
         tracking = false,
         callback,
         charOffsets = true )

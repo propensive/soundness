@@ -91,7 +91,7 @@ object Linefeed:
               cursor.seek(Universal.cast[cursor.addressable.Operand](Lf.toByte))
             then Universal.cast[Data](cursor.grab(start, cursor.mark)).also(cursor.advance())
             else if cursor.mark == start then Unset
-            else Universal.cast[Data](cursor.grab(start, cursor.mark))
+            else cursor.grab(start, cursor.mark)
 
       Universal.cast[Iterator[Data]^{input, this}](framed)
 

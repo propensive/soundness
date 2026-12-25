@@ -297,7 +297,7 @@ private[facsimile] object Guard:
     val out = new scala.Array[Byte](32)
     val count = 32.min(bytes.length)
     System.arraycopy(bytes, 0, out, 0, count)
-    System.arraycopy(Array.unsafeJvm(padding), 0, out, count, 32 - count)
+    System.arraycopy(padding, 0, out, count, 32 - count)
     ju.Arrays.fill(bytes, 0.toByte)
     out
 

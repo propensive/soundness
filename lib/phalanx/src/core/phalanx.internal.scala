@@ -319,7 +319,7 @@ object internal:
       // it where the window was lent, and the binder which makes the window confines it there.
       def array: scala.Array[Byte] =
         given Unsafe = Unsafe
-        Universal.cast[scala.Array[Byte]](region.unsafeRaw)
+        region.unsafeRaw
 
       def offset: Int = region.borrow[Int](range): (_, offset, _) => offset
       def length: Int = region.borrow[Int](range): (_, _, length) => length

@@ -47,7 +47,7 @@ trait Receivable2:
     Receivable:
       body =>
         content:
-          Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](body)).memoize.utf8
+          body.memoize.utf8
 
 object Receivable extends Receivable2:
   // A named SAM rather than a function type: a function type may not take a

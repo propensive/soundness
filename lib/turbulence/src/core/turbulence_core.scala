@@ -244,7 +244,7 @@ extension (body: HttpStreams.Body)
       type Transport = Credit
 
       private val block: Int = buffering.capacity(Substrate.Bytes)
-      private var chunk: Data = Universal.cast[Data](Array.empty[Byte])
+      private var chunk: Data = Array.empty[Byte]
       private var start0: Int = 0
       private var limit0: Int = 0
       private var ended: Boolean = false
@@ -329,7 +329,7 @@ extension (stream: Chain[Data])
         // hoisted: a fresh array built inside `#::`'s by-name operand (which would
         // capture the enclosing context) could not escape it.
         val head: Data =
-          Universal.cast[Data](next.segment((count.long.toInt).z till (next.length).z))
+          next.segment((count.long.toInt).z till (next.length).z)
 
         head #:: more
 
@@ -365,19 +365,19 @@ extension (stream: Chain[Data])
             dest.place(source, sourcePos, destPos, free)
             val chunk = Array.freeze(dest)
             val size = newSize()
-            Universal.cast[Data](chunk) #:: recur(stream, sourcePos + free, newArray(size), size, 0)
+            chunk #:: recur(stream, sourcePos + free, newArray(size), size, 0)
           else // free == ready
             dest.place(source, sourcePos, destPos, free)
             val chunk = Array.freeze(dest)
             val size = newSize()
-            Universal.cast[Data](chunk) #:: recur(more, 0, newArray(size), size, 0)
+            chunk #:: recur(more, 0, newArray(size), size, 0)
 
         case _ =>
           if destPos == 0 then Chain()
           else
             val out = Array.allocate[Byte](destPos)
             out.place(Array.freeze(dest), 0, 0, destPos)
-            Chain(Universal.cast[Data](Array.freeze(out)))
+            Chain(Array.freeze(out))
 
     val size = newSize()
     recur(stream, 0, newArray(size), size, 0)
@@ -392,7 +392,7 @@ extension (stream: Chain[Data])
           val remaining: Memory = count - next.bytes
           head #:: recur(rest, remaining)
         else
-          Chain(Universal.cast[Data](next.segment((0).z till (count.long.toInt).z)))
+          Chain(next.segment((0).z till (count.long.toInt).z))
 
     recur(stream, bytes)
 

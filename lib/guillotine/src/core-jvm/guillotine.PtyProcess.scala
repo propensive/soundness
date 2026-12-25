@@ -599,7 +599,7 @@ extends java.lang.Process:
         if length == 0 then 0 else if ended() then -1 else
           val current = chunk()
           val count = Math.min(length, current.length - position())
-          System.arraycopy(Universal.cast[AnyRef](current), position(), bytes, offset, count)
+          System.arraycopy(current, position(), bytes, offset, count)
           position() = position() + count
           count
 

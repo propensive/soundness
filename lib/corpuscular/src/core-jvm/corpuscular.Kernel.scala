@@ -94,10 +94,9 @@ private[corpuscular] object Kernel:
   private inline val Braids = 4
   private inline val Low = 0xffffffffL
 
-  // Eight bytes as a little-endian word. The cast erases the parameter's read capability: the
-  // signature-polymorphic `get` accepts only a capture-free array, and it does nothing but read.
+  // Eight bytes as a little-endian word.
   private def word(bytes: scala.Array[Byte]^{caps.any.rd}, index: Int): Long =
-    Handle.get(Universal.cast[scala.Array[Byte]^{}](bytes), index)
+    Handle.get(bytes, index)
 
   // A word carried past the eight bytes it was read from and `first/256` bytes more: its
   // lowest byte, the earliest in the input, through the furthest slice. Every lookup is a

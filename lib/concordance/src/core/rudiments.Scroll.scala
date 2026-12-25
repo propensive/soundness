@@ -190,7 +190,7 @@ object Scroll:
         Scroll.reserve[element](core, count)
 
         System.arraycopy
-          ( Universal.cast[scala.Array[element]](source),
+          ( source,
             from,
             core.buffer,
             core.length,

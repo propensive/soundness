@@ -183,11 +183,11 @@ object LineSeparation:
             val targetSpace = targetInterval.size
             // The kernel's own index arithmetic: it takes responsibility for the bounds.
             given Unsafe = Unsafe
-            val chars = Universal.cast[scala.Array[Char]](source.unsafeRaw)
+            val chars = source.unsafeRaw
 
             val slots: scala.Array[AnyRef]^ =
               Universal.cast[scala.Array[AnyRef]^]:
-                Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
+                target.unsafeRaw
 
             var consumed: Int = 0
             var produced: Int = 0
@@ -305,7 +305,7 @@ object LineSeparation:
               Universal.cast[scala.Array[AnyRef]^]:
                 // The kernel's own index arithmetic: it takes responsibility for the bounds.
                 given Unsafe = Unsafe
-                Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
+                target.unsafeRaw
 
             while count < targetSpace && !tail.nil do
               tail match
@@ -455,11 +455,11 @@ object LineSeparation:
         val targetSpace = targetInterval.size
         // The kernel's own index arithmetic: it takes responsibility for the bounds.
         given Unsafe = Unsafe
-        val bytes = Universal.cast[scala.Array[Byte]](source.unsafeRaw)
+        val bytes = source.unsafeRaw
 
         val slots: scala.Array[AnyRef]^ =
           Universal.cast[scala.Array[AnyRef]^]:
-            Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
+            target.unsafeRaw
 
         var consumed: Int = 0
         var produced: Int = 0
@@ -561,7 +561,7 @@ object LineSeparation:
           Universal.cast[scala.Array[AnyRef]^]:
             // The kernel's own index arithmetic: it takes responsibility for the bounds.
             given Unsafe = Unsafe
-            Universal.cast[scala.Array[AnyRef]](target.unsafeRaw)
+            target.unsafeRaw
 
         while count < targetSpace && !tail.nil do
           tail match

@@ -145,7 +145,7 @@ extends ji.InputStream:
         if chunks.isEmpty then -1 else
           val head: Data = chunks.peekFirst().nn
           val count = length.min(head.length - offset)
-          jl.System.arraycopy(Array.unsafeJvm(head), offset, buffer, start, count)
+          jl.System.arraycopy(head, offset, buffer, start, count)
           offset += count
 
           if offset == head.length then
@@ -363,13 +363,9 @@ class Session
   private val outputs: Registry.Shared[Text, SessionOutput] = Registry.Shared()
 
   private def input(stream: Text): SessionInput =
-    // [field-purity] credit callback over session stored in stream's field
-    val credit: Long -> Unit =
-      caps.unsafe.unsafeAssumePure: count => send(Message.Credit(stream, count))
+    val credit: Long -> Unit = count => send(Message.Credit(stream, count))
 
-    // [field-purity] reading callback over session stored in stream's field
-    val reading0: () -> Unit =
-      if stream == t"stdin" then caps.unsafe.unsafeAssumePure { () => reading() } else () => ()
+    val reading0: () -> Unit = if stream == t"stdin" then () => reading() else () => ()
 
     val stream0 = SessionInput(stream, credit, reading0)
     inputs(_(stream) = stream0)
@@ -377,8 +373,7 @@ class Session
 
   private def output(stream: Text): SessionOutput =
     openCredit(stream)
-    // [field-purity] allowance callback over session stored in stream's field
-    val allowance0: Int -> Int = caps.unsafe.unsafeAssumePure: want => allowance(stream, want)
+    val allowance0: Int -> Int = want => allowance(stream, want)
 
     val emit: Data -> Unit =
       chunk => enqueue(encode(Message.Data(stream, chunk)), priority = false)

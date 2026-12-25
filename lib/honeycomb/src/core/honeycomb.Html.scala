@@ -2346,14 +2346,13 @@ object Html extends Tag.Container
       // element type; the per-element decorations defeat an outer seal.
       Fragment[tag.Topic]
         // [java-boundary] raw array cast for vararg splat
-        ( caps.unsafe.unsafeAssumePure
-            ( Universal.cast[scala.Array[(Element of tag.Topic) { type Form = tag.Form }]]
-                ( Array.unsafeJvm(children2) ) )* )
+        ( Universal.cast[scala.Array[(Element of tag.Topic) { type Form = tag.Form }]]
+            ( children2 )* )
 
       . in[tag.Form]
 
     override def body: Fragment of this.Topic over this.Transport in this.Form =
-      val nodes = Universal.cast[Array[Node of this.Topic]^{}](children.remap(_.of[this.Topic]))
+      val nodes = children.remap(_.of[this.Topic])
       Fragment[this.Topic](nodes*)
       . over[this.Transport].in[this.Form]
 
@@ -2363,7 +2362,7 @@ object Html extends Tag.Container
           Element
             ( label, attributes,
               Universal.cast[Array[Node]^{}]:
-                (Universal.cast[Array[Node]^{}](Array.from(fragment.nodes)) + children),
+                (Array.from(fragment.nodes) + children),
               foreign )
 
         case node: Node =>
@@ -2379,7 +2378,7 @@ object Html extends Tag.Container
           Element
             ( label, attributes,
               Universal.cast[Array[Node]^{}]:
-                children + Universal.cast[Array[Node]^{}](Array.from(fragment.nodes)),
+                children + Array.from(fragment.nodes),
               foreign )
 
         case node: Node =>

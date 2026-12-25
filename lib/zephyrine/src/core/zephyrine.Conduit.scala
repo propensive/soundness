@@ -103,9 +103,8 @@ object Conduit:
 
     // The storage class this medium mints (e.g. `Array[Byte]`), keying the shared
     // `Blockpool` so a block reused across conduit instances is always type-correct.
-    // The cast erases the allocation's fresh capture before `getClass`, which needs
-    // no capability: only the runtime class is retained.
-    val storageClass: Class[?] = runtimeClass(Universal.cast[AnyRef](addressable0.allocate(0))).nn
+    // Only the runtime class is retained.
+    val storageClass: Class[?] = runtimeClass(addressable0.allocate(0)).nn
 
     // The write side; single writer. Without recycling, blocks are minted at the
     // size `reserve` is asked for, between `block` and `ceiling`: a bulk `put`

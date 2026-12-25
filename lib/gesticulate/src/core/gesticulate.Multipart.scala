@@ -161,7 +161,7 @@ object Multipart:
       val bytes = Array.allocate[Byte](marker.length + 2)
       bytes(0) = '\r'.toByte
       bytes(1) = '\n'.toByte
-      System.arraycopy(Array.unsafeJvm(marker), 0, bytes, 2, marker.length)
+      System.arraycopy(marker, 0, bytes, 2, marker.length)
       Cursor.Delimiter(Array.freeze(bytes))
 
     // A part's body, lent from the cursor up to the delimiter (`streamOf`) for as long as

@@ -184,8 +184,7 @@ private[enigmatic] object SoundnessBlockCipher:
     // A working copy of the chaining state.
     private def chain(): scala.Array[Byte]^ =
       val copy: scala.Array[Byte]^ = Array.scratch[Byte](Block)
-      // [java-boundary] the frozen chaining state, read into exclusive scratch
-      java.lang.System.arraycopy(Array.unsafeJvm(feedback.get().nn), 0, copy, 0, Block)
+      java.lang.System.arraycopy(feedback.get().nn, 0, copy, 0, Block)
       copy
 
     private def retain(chain: scala.Array[Byte]): Unit =
@@ -281,10 +280,9 @@ private[enigmatic] object SoundnessBlockCipher:
       val emitting = count.max(0)*Block
 
       val combined: scala.Array[Byte]^ = Array.scratch[Byte](total)
-      // [java-boundary] the frozen pending bytes and chunk, read into exclusive scratch
-      java.lang.System.arraycopy(Array.unsafeJvm(held), 0, combined, 0, held.length)
+      java.lang.System.arraycopy(held, 0, combined, 0, held.length)
       // [java-boundary]
-      java.lang.System.arraycopy(Array.unsafeJvm(chunk), 0, combined, held.length, chunk.length)
+      java.lang.System.arraycopy(chunk, 0, combined, held.length, chunk.length)
 
       val chaining = chain()
       val keystream: scala.Array[Byte]^ = Array.scratch[Byte](Block)
@@ -300,8 +298,7 @@ private[enigmatic] object SoundnessBlockCipher:
     private def padded(): scala.Array[Byte]^ =
       val held = pending.get().nn
       val block: scala.Array[Byte]^ = Array.scratch[Byte](Block)
-      // [java-boundary] the frozen pending bytes, read into exclusive scratch
-      java.lang.System.arraycopy(Array.unsafeJvm(held), 0, block, 0, held.length)
+      java.lang.System.arraycopy(held, 0, block, 0, held.length)
       block
 
     private def fill(block: scala.Array[Byte]^, value: Byte, index: Int): Unit =
@@ -339,8 +336,7 @@ private[enigmatic] object SoundnessBlockCipher:
         case Padding.Iso10126 =>
           val count = Block - filled
           val block = padded()
-          // [java-boundary] fresh random bytes, read once into the padding
-          java.lang.System.arraycopy(Array.unsafeJvm(Entropy.bytes(count)), 0, block, filled, count)
+          java.lang.System.arraycopy(Entropy.bytes(count), 0, block, filled, count)
           block(Block - 1) = count.toByte
           finalBlock(block)
 

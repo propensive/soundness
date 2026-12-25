@@ -71,7 +71,7 @@ object Http2Serve:
     val connectionRef: AnyRef = Universal.cast[AnyRef](connection)
 
     connection.eachStream: stream =>
-      val streamRef: AnyRef = Universal.cast[AnyRef](stream)
+      val streamRef: AnyRef = stream
 
       // A stream's faults — a malformed request, a truncated write, an await on a cancelled
       // stream — are the daemon's own: the daemon's tactic throws them, ending that stream.

@@ -239,19 +239,13 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
     val textDecodable0: Text is Json.Decodable = textDecodable
 
     val textList: List[Text] is Json.Decodable =
-      // [by-name-receiver] by-name codec thunk aliases tactic argument
-      caps.unsafe.unsafeAssumePure
-        ( Json.listDecodable[List, Text](using jsonError, summon)(using textDecodable0) )
+      Json.listDecodable[List, Text](using jsonError, summon)(using textDecodable0)
 
     val schemaList: List[JsonSchema] is Json.Decodable =
-      // [by-name-receiver]
-      caps.unsafe.unsafeAssumePure
-        ( Json.listDecodable[List, JsonSchema](using jsonError, summon)(using self) )
+      Json.listDecodable[List, JsonSchema](using jsonError, summon)(using self)
 
     val schemaMap: Map[Text, JsonSchema] is Json.Decodable =
-      // [by-name-receiver]
-      caps.unsafe.unsafeAssumePure
-        ( Json.map[Text, JsonSchema](using self)(using summon, summon, jsonError) )
+      Json.map[Text, JsonSchema](using self)(using summon, summon, jsonError)
 
     // Every read below inspects the node's kind first, so that a document written to another
     // draft or dialect — a boolean `exclusiveMinimum`, a schema-valued `additionalProperties`,

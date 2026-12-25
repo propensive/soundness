@@ -434,9 +434,7 @@ object Cbor extends Cbor1, Dynamic:
     private[breviloquence] inline def fromRef(value: AnyRef): Ast =
       Universal.cast[Ast](value)
 
-    // Via `AnyRef`: the parameter's frozen-array union members freshen to an `any.rd` that
-    // cannot flow back into the opaque union's own capture-free members.
-    def apply(value: CborTypes): Ast = Universal.cast[Ast](Universal.cast[AnyRef](value))
+    def apply(value: CborTypes): Ast = Universal.cast[Ast](value)
 
     def map(keys: Array[Any]^{}, values: Array[Any]^{}): Ast =
       val count = keys.length

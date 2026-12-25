@@ -420,7 +420,7 @@ object Http:
     :   scala.Array[Http.Header | Null]^ =
 
       val grown: AnyRef =
-        Universal.cast[AnyRef](java.util.Arrays.copyOf(scratch, scratch.length*2).nn)
+        java.util.Arrays.copyOf(scratch, scratch.length*2).nn
 
       scratchHeaders0.set(grown)
       Universal.cast[scala.Array[Http.Header | Null]^](grown)
@@ -1422,7 +1422,7 @@ object Http:
 
                       Http.emptyBody()
 
-                  Universal.cast[AnyRef](empty)
+                  empty
 
               loop(nextUrl, nextMethod, nextBody, remaining - 1)
 

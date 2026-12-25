@@ -268,7 +268,7 @@ private[hallucination] object WebpLossless:
       var j = 0
 
       while j < HuffmanCodesPerMetaCode do
-        val alphabet = Universal.cast[scala.Array[Int]](AlphabetSize)(j) +
+        val alphabet = AlphabetSize(j) +
           (if j == 0 && cached then 1 << cacheBits else 0)
 
         trees(j) = readHuffmanCode(alphabet)
@@ -296,7 +296,7 @@ private[hallucination] object WebpLossless:
         var i = 0
 
         while i < numCodeLengths do
-          codeLengthCodeLengths(Universal.cast[scala.Array[Int]](CodeLengthCodeOrder)(i)) =
+          codeLengthCodeLengths(CodeLengthCodeOrder(i)) =
             reader.readBits(3)
 
           i += 1
@@ -473,7 +473,7 @@ private[hallucination] object WebpLossless:
 
     private def planeCodeToDistance(xsize: Int, planeCode: Int): Int =
       if planeCode > 120 then planeCode - 120 else
-        val dist = Universal.cast[scala.Array[Int]](DistanceMap)((planeCode - 1)*2) +
-          Universal.cast[scala.Array[Int]](DistanceMap)((planeCode - 1)*2 + 1)*xsize
+        val dist = DistanceMap((planeCode - 1)*2) +
+          DistanceMap((planeCode - 1)*2 + 1)*xsize
 
         if dist < 1 then 1 else dist

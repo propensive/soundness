@@ -214,7 +214,7 @@ object Reactor:
 
       if position.get() == chunk.length then -1 else
         val count = (chunk.length - position.get()).min(length)
-        java.lang.System.arraycopy(Array.unsafeJvm(chunk), position.get(), target, offset, count)
+        java.lang.System.arraycopy(chunk, position.get(), target, offset, count)
         position.addAndGet(count)
         val left = buffered.addAndGet(-count.toLong)
         if left <= inletLow && left + count > inletLow then lane.post(Task(key, Task.Resume))
@@ -332,7 +332,6 @@ object Reactor:
     // `Cursor.repoint`): no cursor and no copy of the head per request. Cast-erased, as the
     // key attachment is; re-asserted exclusive at its one use.
     // [registry-lifetime] cast-erased AnyRef cursor handle field
-    @scala.caps.unsafe.untrackedCaptures
     private val cursor0: AnyRef =
       Universal.cast[AnyRef](Cursor[Data](Universal.cast[Data](new scala.Array[Byte](0))))
 

@@ -382,9 +382,7 @@ object Grpc:
         val framed =
           Framable.frames[Data]:
             header.let: (compressed, length) =>
-              // The inline `take` expansion re-infers a fresh `any.rd` on the frozen chunk;
-              // the cast reasserts the frozen form, which `take` already guarantees.
-              val payload = Universal.cast[Data](cursor.take(truncated())(length))
+              val payload = cursor.take(truncated())(length)
               if compressed then gunzip(payload) else payload
 
         Universal.cast[Iterator[Data]^{input, this}](framed)

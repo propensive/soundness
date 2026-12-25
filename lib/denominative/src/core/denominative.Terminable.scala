@@ -100,9 +100,7 @@ object Truncable:
   =>  ( complexity: Dysasymptotic.LinearEdit )
   =>  array is Truncable to (Array[element]^{}) =
     value =>
-      // Read through the JVM view: the subtype-parametric receiver carries a `.rd` the
-      // inline `length` does not accept, and a length read never writes.
-      val count = (Array.unsafeJvm(value).length - 1).max(0)
+      val count = (value.length - 1).max(0)
       val result: Array[element]^ = Array.allocate[element](count)
       result.place(value, 0, 0, count)
       Array.freeze(result)

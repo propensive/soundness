@@ -79,8 +79,7 @@ object Ram:
       Array.freeze(array)
 
     def writeTo(offset: Long, data: Data): Unit =
-      // [java-boundary] the array is only read, into the mapped segment
-      val bytes = Array.unsafeJvm(data)
+      val bytes = data
       jlf.MemorySegment.copy(bytes, 0, segment, jlf.ValueLayout.JAVA_BYTE, offset, data.length)
 
     // Extends the mapped file to `newSize` and remaps, so subsequent positional writes can

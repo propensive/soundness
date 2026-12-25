@@ -236,13 +236,13 @@ object Producer:
   // The block classes keying the shared `Blockpool`: the cast erases the allocation's fresh
   // capture before `getClass`, which needs no capability (as `Conduit` does).
   private val bytesClass: Class[?] =
-    runtimeClass(Universal.cast[AnyRef](new scala.Array[Byte](0))).nn
+    runtimeClass(new scala.Array[Byte](0)).nn
 
   private val charsClass: Class[?] =
-    runtimeClass(Universal.cast[AnyRef](new scala.Array[Char](0))).nn
+    runtimeClass(new scala.Array[Char](0)).nn
 
   private val namesClass: Class[?] =
-    runtimeClass(Universal.cast[AnyRef](new scala.Array[AnyRef | Null](0))).nn
+    runtimeClass(new scala.Array[AnyRef | Null](0)).nn
 
   final class Utf8Sink(lending: Lending[Data], block: Int) extends Producer[Text]:
     type Operand = Char
@@ -327,7 +327,7 @@ object Producer:
       filled = 0
       encoder.reset()
       publish()
-      Blockpool.offer(bytesClass, block, Universal.cast[AnyRef](current.array().nn))
+      Blockpool.offer(bytesClass, block, current.array().nn)
       Blockpool.offer(charsClass, block, Universal.cast[AnyRef](scratch))
 
   object Utf8Writer:
@@ -499,7 +499,7 @@ object Producer:
         else
           val fresh = text.getBytes(java.nio.charset.StandardCharsets.UTF_8).nn
           names(slot) = text
-          names(slot + 1) = Universal.cast[AnyRef](fresh)
+          names(slot + 1) = fresh
           fresh
 
       bytes(encoded, 0, encoded.length)
@@ -537,11 +537,11 @@ object Producer:
 
     // The bytes of the entity numbered `code` in `escapes`.
     private update def entity(escapes: Utf8Writer.Escapes, code: Int): Unit =
-      val offsets = Universal.cast[scala.Array[Int]](escapes.offsets)
+      val offsets = escapes.offsets
       val start = offsets(code - 1)
       val end = offsets(code)
       if index + end - start > block then publish()
-      System.arraycopy(Universal.cast[AnyRef](escapes.data), start, current, index, end - start)
+      System.arraycopy(escapes.data, start, current, index, end - start)
       index += end - start
 
     private update def replacement(): Unit =

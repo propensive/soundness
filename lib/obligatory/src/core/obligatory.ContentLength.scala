@@ -122,9 +122,7 @@ object ContentLength:
               if matches && digits then length = value
 
           if length < 0 then abort(Framing.Error(Framing.Error.Reason.MalformedLength))
-          // The inline `take` expansion re-infers a fresh `any.rd` on the frozen chunk;
-          // the cast reasserts the frozen form, which `take` already guarantees.
-          Universal.cast[Data](cursor.take(fail())(length))
+          cursor.take(fail())(length)
 
       val framed = Framable.frames[Data](frame())
       Universal.cast[Iterator[Data]^{input, this}](framed)

@@ -96,10 +96,8 @@ private[hallucination] object Vp8Decoder:
     private var segmentsEnabled = false
     private var segmentsUpdateMap = false
     private var segments: scala.Array[Segment^]^ = scala.Array.fill(4)(Segment())
-    // Passed to `bool.tree` while `bool` (itself held by `this`) is the exclusive receiver: a
-    // genuine aliasing pattern separation checking rejects, so this one var stays untracked.
-    // [aliased-read] probability array read while bool is exclusive receiver
-    @scala.caps.unsafe.untrackedCaptures
+    // Passed to `bool.tree` while `bool` (itself held by `this`) is the exclusive receiver, so
+    // it is held at a pure type.
     private val segmentProbs: scala.Array[Int] = scala.Array(255, 255, 255)
 
     private var loopFilterAdjustments = false
@@ -110,10 +108,9 @@ private[hallucination] object Vp8Decoder:
     private var partitions: scala.Array[Vp8Bool^]^ = new scala.Array[Vp8Bool^](8)
     private var bool: Vp8Bool^ = Vp8Bool(data, start, start)
 
-    // Untracked for the same reason as `segmentProbs`: read by `bool.tree`/`partitions(p).tree`
+    // Pure-typed for the same reason as `segmentProbs`: read by `bool.tree`/`partitions(p).tree`
     // while the reader is the exclusive receiver.
     // [aliased-read] probability array read while bool is exclusive receiver
-    @scala.caps.unsafe.untrackedCaptures
     private val tokenProbs: scala.Array[Int] = Universal.cast[scala.Array[Int]](coeffProbs).clone()
 
     private var probSkipFalse = -1 // −1 means no skip probability
@@ -362,7 +359,7 @@ private[hallucination] object Vp8Decoder:
 
             while t < 11 do
               val probability =
-                Universal.cast[scala.Array[Int]](coeffUpdateProbs)(coeffIndex(i, j, k, t))
+                coeffUpdateProbs(coeffIndex(i, j, k, t))
 
               if bool.bool(probability)
               then writable(tokenProbs)(coeffIndex(i, j, k, t)) = bool.literal(8)
@@ -462,7 +459,7 @@ private[hallucination] object Vp8Decoder:
       var stop = false
 
       while i < 16 && !stop do
-        val band = Universal.cast[scala.Array[Int]](coeffBands)(i)
+        val band = coeffBands(i)
         val probOffset = coeffIndex(plane, band, context, 0)
 
         val token =
@@ -486,13 +483,13 @@ private[hallucination] object Vp8Decoder:
               var extra = 0
               var c = category*12
 
-              while Universal.cast[scala.Array[Int]](probDctCat)(c) != 0 do
+              while probDctCat(c) != 0 do
                 extra = extra + extra +
-                  (if decoder.bool(Universal.cast[scala.Array[Int]](probDctCat)(c)) then 1 else 0)
+                  (if decoder.bool(probDctCat(c)) then 1 else 0)
 
                 c += 1
 
-              Universal.cast[scala.Array[Int]](dctCatBase)(category) + extra
+              dctCatBase(category) + extra
 
           skip = false
           context = if absValue == 0 then 0 else if absValue == 1 then 1 else 2
@@ -506,7 +503,7 @@ private[hallucination] object Vp8Decoder:
 
       hasCoefficients
 
-    private def zigzagTable(i: Int): Int = Universal.cast[scala.Array[Int]](zigzag)(i)
+    private def zigzagTable(i: Int): Int = zigzag(i)
 
     private update def readResidualData
       ( mb: Macroblock^, mbx: Int, p: Int, blocks: scala.Array[Int]^ )

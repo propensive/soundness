@@ -1188,8 +1188,8 @@ object Yaml extends Yaml1, Dynamic:
             var equal = true
 
             while i < a.length && equal do
-              val ax = Universal.cast[AnyRef](a(i))
-              val bx = Universal.cast[AnyRef](b(i))
+              val ax = a(i)
+              val bx = b(i)
 
               if Universal.eq(ax, bx) || Universal.eq(ax, arrayPad) && Universal.eq(bx, arrayPad)
               then ()
@@ -4843,7 +4843,7 @@ object Yaml extends Yaml1, Dynamic:
           // Non-specific tags, and `!!str`, force the string type for plain scalars (preventing
           // implicit type resolution into int/bool/etc). A bare tag with no scalar content is the
           // empty string, not the literal text "null".
-          if Universal.cast[AnyRef](value) == null then Yaml.Ast.Str(t"")
+          if value == null then Yaml.Ast.Str(t"")
           else Universal.cast[Matchable](value) match
             case scalar: Long    => Yaml.Ast.Str(scalar.tt)
             case scalar: Double  => Yaml.Ast.Str(Text(scalar))

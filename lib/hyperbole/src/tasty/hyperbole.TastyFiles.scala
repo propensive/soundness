@@ -43,7 +43,7 @@ private[hyperbole] object TastyFiles:
   def apply(data: Data): Optional[Tasty.File] =
     harmlessly:
       val bytes = new scala.Array[Byte](data.length)
-      System.arraycopy(Array.unsafeJvm(data), 0, bytes, 0, data.length)
+      System.arraycopy(data, 0, bytes, 0, data.length)
       // `tasty-core`'s reader takes a pure array; `bytes` is freshly allocated just above.
       // [java-boundary] fresh array passed to tasty-core's reader
       val unpickler = stacksInternal.Unpickler(scala.caps.unsafe.unsafeAssumePure(bytes))

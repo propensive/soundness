@@ -180,7 +180,7 @@ private[pneumatic] final class XzDecompressorEngine extends XzEngine:
       System.arraycopy(buffer, 0, grown, 0, end)
       buffer = grown
 
-    System.arraycopy(Universal.cast[scala.Array[Byte]](bytes), offset, buffer, end, length)
+    System.arraycopy(bytes, offset, buffer, end, length)
     end += length
     process()
 

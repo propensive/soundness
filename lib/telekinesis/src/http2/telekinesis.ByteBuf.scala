@@ -64,7 +64,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   update def addAll(bytes: Bytes): Unit =
     ensure(bytes.length)
-    System.arraycopy(Array.unsafeJvm(bytes), 0, storage, size0, bytes.length)
+    System.arraycopy(bytes, 0, storage, size0, bytes.length)
     size0 += bytes.length
 
   def data: Bytes =

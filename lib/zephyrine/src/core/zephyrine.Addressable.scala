@@ -176,7 +176,7 @@ object Addressable:
        len:     Int )
     :   Unit =
 
-      System.arraycopy(Universal.cast[scala.Array[AnyRef]](source), srcOff, dest, destOff, len)
+      System.arraycopy(source, srcOff, dest, destOff, len)
 
     def transfer
       ( src:     scala.Array[AnyRef],

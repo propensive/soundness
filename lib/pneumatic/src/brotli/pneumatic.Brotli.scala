@@ -110,7 +110,7 @@ private[pneumatic] trait BrotliAccumulator extends caps.Mutable:
       System.arraycopy(input, 0, grown, 0, length0)
       input = grown
 
-    System.arraycopy(Universal.cast[scala.Array[Byte]](bytes), offset, input, length0, length)
+    System.arraycopy(bytes, offset, input, length0, length)
     length0 += length
 
 // Accumulates the whole compressed stream, then decodes it in one pass (see `BrotliDecoder`).

@@ -154,12 +154,12 @@ object Alphabet:
             val targetInterval: Interval = space
             val targetOffset = targetInterval.start.n0
             val targetSpace = targetInterval.size
-            val bytes = unsafely(Universal.cast[scala.Array[Byte]](source.unsafeRaw))
+            val bytes = unsafely(source.unsafeRaw)
 
             // The stage's own buffer, asserted exclusive at the cast rim.
             val chars: scala.Array[Char]^ =
               Universal.cast[scala.Array[Char]^]:
-                unsafely(Universal.cast[scala.Array[Char]](target.unsafeRaw))
+                unsafely(target.unsafeRaw)
 
             var consumed: Int = 0
             var produced: Int = 0
@@ -215,7 +215,7 @@ object Alphabet:
 
             val chars: scala.Array[Char]^ =
               Universal.cast[scala.Array[Char]^]:
-                unsafely(Universal.cast[scala.Array[Char]](target.unsafeRaw))
+                unsafely(target.unsafeRaw)
 
             var produced: Int = 0
 
@@ -288,12 +288,12 @@ object Alphabet:
             val targetInterval: Interval = space
             val targetOffset = targetInterval.start.n0
             val targetSpace = targetInterval.size
-            val chars = unsafely(Universal.cast[scala.Array[Char]](source.unsafeRaw))
+            val chars = unsafely(source.unsafeRaw)
 
             // The stage's own buffer, asserted exclusive at the cast rim.
             val bytes: scala.Array[Byte]^ =
               Universal.cast[scala.Array[Byte]^]:
-                unsafely(Universal.cast[scala.Array[Byte]](target.unsafeRaw))
+                unsafely(target.unsafeRaw)
 
             var consumed: Int = 0
             var produced: Int = 0

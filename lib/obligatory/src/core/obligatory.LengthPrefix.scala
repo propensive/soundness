@@ -91,9 +91,7 @@ object LengthPrefix:
       val framed =
         Framable.frames[Data]:
           length.let: length =>
-            // The inline `take` expansion re-infers a fresh `any.rd` on the frozen chunk;
-            // the cast reasserts the frozen form, which `take` already guarantees.
-            Universal.cast[Data](cursor.take(fail())(length))
+            cursor.take(fail())(length)
 
       Universal.cast[Iterator[Data]^{input, this}](framed)
 

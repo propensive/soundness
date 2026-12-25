@@ -99,8 +99,8 @@ class Password private[enigmatic] (private[enigmatic] val secret: Secret^):
 // JDK method which takes a `char[]` password requires) is `unsafeChars`.
 class Cleartext private[enigmatic] (private val secret: Array[Char]^{})
 extends caps.SharedCapability:
-  def length: Int = Universal.cast[scala.Array[Char]](secret).length
-  def apply(index: Int): Char = Universal.cast[scala.Array[Char]](secret)(index)
+  def length: Int = secret.length
+  def apply(index: Int): Char = secret(index)
 
   def unsafeChars(using erased unsafe: Unsafe): scala.Array[Char] =
     Universal.cast[scala.Array[Char]](secret)
