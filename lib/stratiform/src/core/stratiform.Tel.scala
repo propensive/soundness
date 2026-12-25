@@ -2963,7 +2963,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
         // The arena slice is committed before any subsequent arena mutation, so the
         // atom never observes writes through the shared array.
-        // [live-view:3] an atom over a slice of the arena the parser still writes (#2904)
+        // [live-view:2] an atom over a slice of the arena the parser still writes (#2904)
         scala.caps.unsafe.unsafeAssumePure(new Inline(arena, off, len, null, precedingSpaces))
 
       def unapply(i: Inline): (Text, Int) = (i.text, i.precedingSpaces)
@@ -3009,7 +3009,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // the arena (null for an atom built from text), and the slice's offset and length in it.
       // Immutable for the reason `fromArena` gives: the slice is committed before the arena
       // changes.
-      // [live-view:3] the slice, read as frozen while the arena is live (#2904)
+      // [live-view:2] the slice, read as frozen while the arena is live (#2904)
       private[stratiform] def arena: Array[Byte]^{} | Null =
         Universal.cast[Array[Byte]^{} | Null](bytes)
 
@@ -3791,7 +3791,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if arena == null then writer.text(atom.text.s)
       else
         val offset = atom.arenaOffset
-        // [live-view:3] the slice, read as frozen while the arena is live (#2904)
+        // [live-view:2] the slice, read as frozen while the arena is live (#2904)
         writer.bytes(Universal.cast[scala.Array[Byte]](arena), offset, offset + atom.arenaLength)
 
   private object Serializer:
@@ -4482,12 +4482,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // new array at offset 0 so the atom remains contiguous; the old array
     // (which still holds completed atoms) stays alive via their Inline
     // references.
-    // [live-view:3] the arena, which finished atoms read at a pure type (#2904)
+    // [live-view:2] the arena, which finished atoms read at a pure type (#2904)
     var atomArena0:    AnyRef = Universal.cast[AnyRef](new scala.Array[Byte](256))
 
     // An exclusive view of the arena: the untracked `AnyRef` field keeps the
     // mutable array's capture out of the parser's fields.
-    // [live-view:3] the arena, which finished atoms read at a pure type (#2904)
+    // [live-view:2] the arena, which finished atoms read at a pure type (#2904)
     private inline def atomArena: scala.Array[Byte]^ =
       Universal.cast[scala.Array[Byte]^](atomArena0)
 
@@ -4612,7 +4612,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if inFlightLen > 0 then System.arraycopy(atomArena, inFlightStart, newArena, 0, inFlightLen)
 
       // The cast erases the fresh array's capture: it is confined to this parser.
-      // [live-view:3] the arena, which finished atoms read at a pure type (#2904)
+      // [live-view:2] the arena, which finished atoms read at a pure type (#2904)
       atomArena0 = Universal.cast[AnyRef](newArena)
       if inFlightStart >= 0 then inFlightStart = 0
       arenaPos = inFlightLen
@@ -5070,7 +5070,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // Fresh arena: previous parse's Inlines hold the old array via their
       // (arena, off, len) backing reference, so it stays alive as long as
       // those Inlines are referenced.
-      // [live-view:3] the arena, which finished atoms read at a pure type (#2904)
+      // [live-view:2] the arena, which finished atoms read at a pure type (#2904)
       atomArena0    = Universal.cast[AnyRef](new scala.Array[Byte](256))
       arenaPos      = 0
       inFlightStart = -1
@@ -5111,7 +5111,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       sourceTerminated = false
       ancestors.clear()
       sb.clear()
-      // [live-view:3] the arena, which finished atoms read at a pure type (#2904)
+      // [live-view:2] the arena, which finished atoms read at a pure type (#2904)
       atomArena0    = Universal.cast[AnyRef](new scala.Array[Byte](256))
       arenaPos      = 0
       inFlightStart = -1
