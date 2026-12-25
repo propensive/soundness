@@ -2505,8 +2505,8 @@ object Lsp:
       // Registration is over, so the rules are read out once, here: everything below closes over
       // these, and not over the registry, which may not be touched again once a value hiding it
       // exists.
-      val results: scm.HashMap[Text, AnyRef] = proxy.results
-      val notices: scm.HashMap[Text, AnyRef] = proxy.notices
+      val results: Map[Text, Lsp.Proxy.Rewriter] = proxy.results
+      val notices: Map[Text, Lsp.Proxy.Rewriter] = proxy.notices
       // Each read out as a pure function, like `connected0` below: the session block closes
       // over it, and a binding whose type hid a fresh capability could not be touched from there.
       val inbound0: Optional[(Optional[Text], Json) -> Transit] = inbound(proxy.inbound0)
@@ -2550,10 +2550,10 @@ object Lsp:
           if method.absent && answered.absent && id.let(token(_)).present then false else
             val retyped: Json =
               val typed: Json = answered.lay(json): method =>
-                rule(results.get(method)).lay(json)(rewriteResult(json, _))
+                results(method).lay(json)(rewriteResult(json, _))
 
               method.lay(typed): method =>
-                rule(notices.get(method)).lay(typed)(rewriteParams(typed, _))
+                notices(method).lay(typed)(rewriteParams(typed, _))
 
             inbound0.lay(downstream(retyped)): hook =>
               hook(method.or(answered), retyped) match
@@ -2633,11 +2633,6 @@ object Lsp:
     // The slots are an erased rim, as `Lsp.Registry`'s are, and each is restored by a single
     // annotated cast at the one place that reads it.
     // A rewriter read back out of the erased rim, restored by a single annotated cast.
-    private def rule(slot: scala.Option[AnyRef]): Optional[Lsp.Proxy.Rewriter] =
-      slot.getOrElse(null) match
-        case null          => Unset
-        case value: AnyRef => Universal.cast[Lsp.Proxy.Rewriter](value)
-
     private def outbound(hook: AnyRef | Null): Optional[(Text, Json) -> Transit] =
       if hook == null then Unset else
         val relay: (Text, Json) -> Transit =
@@ -2673,10 +2668,25 @@ object Lsp:
   // does, so a proxy may ask the server something the editor never asked for.
   class Proxy private[exegesis] (private[exegesis] val session: Lsp.Proxy.Upstream)
   extends caps.Mutable:
-    // The rewriters, by method: an erased rim like `Lsp.Registry`'s slots, for the same reason — a
-    // function value in an invariant container freshens its capture set at every adaptation.
-    val results: scm.HashMap[Text, AnyRef] = scm.HashMap()
-    val notices: scm.HashMap[Text, AnyRef] = scm.HashMap()
+    // The rewriters, by method, in registries which only this proxy holds: a rewriter is
+    // registered through `result` and `notice`, which are `update` methods and need the
+    // exclusive reference, and `results` and `notices` each return a copy which no later
+    // registration changes.
+    private val results0: proscenium.Registry[Text, Lsp.Proxy.Rewriter]^ =
+      proscenium.Registry()
+
+    private val notices0: proscenium.Registry[Text, Lsp.Proxy.Rewriter]^ =
+      proscenium.Registry()
+
+    def results: Map[Text, Lsp.Proxy.Rewriter] = results0.snapshot()
+    def notices: Map[Text, Lsp.Proxy.Rewriter] = notices0.snapshot()
+
+    update def result(method: Text)(rewriter: Lsp.Proxy.Rewriter): Unit =
+      results0.put(method, rewriter)
+
+    update def notice(method: Text)(rewriter: Lsp.Proxy.Rewriter): Unit =
+      notices0.put(method, rewriter)
+
     var outbound0: AnyRef | Null = null
     var inbound0: AnyRef | Null = null
     var connected0: AnyRef | Null = null
