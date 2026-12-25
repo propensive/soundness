@@ -141,6 +141,12 @@ object Sheet:
 
     parallelism.attempt(text, format).or(whole(text))
 
+  // The class of a cell, for the array each row is copied to. It is found once, here: found
+  // for each row, as it is where an array of an opaque type is made, it is looked up through
+  // a `ClassValue`, which takes a lock, and the tasks which read the parts of one sheet at
+  // once would spend more of their time waiting for that lock than reading.
+  private val cell: ClassTag[Text] = summon[ClassTag[Text]]
+
   // What a parser loads which is given all its text at once: nothing more.
   private[caesura] val exhausted: () -> Optional[Text] = () => Unset
 
@@ -264,7 +270,7 @@ object Sheet:
 
     private[caesura] def materialize(): Dsv =
       val n = cellsBuf.length
-      val arr = Array.allocate[Text](n)
+      val arr = Array.allocate[Text](n)(using cell)
       cellsBuf.copy(arr.raw, 0)
       Dsv(Array.freeze(arr), headings)
 
