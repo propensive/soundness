@@ -30,7 +30,8 @@ default, it says so after a colon:
 
 A `caps.unsafe` hatch without a tag fails the build. The casts and the array wrappers take the
 same tags; those which have none yet are counted as `untaggedCast` and `untaggedWrapper`,
-which may only fall, and are category 0.
+which may only fall, and are category 0. In the sources of a test or a benchmark a cast or a
+wrapper needs no tag: it is scaffolding by where it is, and is category 9.
 
 ## Categories
 
