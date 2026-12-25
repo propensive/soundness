@@ -47,6 +47,27 @@ matched. `//LIB: <file>` compiles a prerequisite unit first into the probe's cla
 | P26 | `p26-overload-order.pos`, `p26-overload-order.neg` (with `p26-overload-order-defs.scala`) | **A separation error is missed when the definitions' file is compiled first**: a form reads a terminal through its board while its `run` is given the terminal's events, which only the terminal's exclusive holder may take. With the use ahead of the definitions in the same run, or compiled against their classes, it is rejected ("Separation failure … overlap at {terminal}"); with the definitions' file first it is ACCEPTED. It needs `Board.apply` to be overloaded, the other alternative returning a fresh `Board^`: with one alternative the use is rejected in either order, as it is with everything in one file. Reproduces without the fork's `-Z` flags. The `.pos` passing is the fault, an unsound acceptance, and is to become a `.neg` when it is repaired. Found in `ultimatum.core`, where `conduct` compiled under Mill (sources in sorted order, `ultimatum.Tui.scala` ahead of `ultimatum_core.scala`) and was rejected with the two exchanged (#2920). |
 | P9 | `p9-field-move.neg` | **A tracked capability cannot be moved out of a field**: `val slab = current; current = fresh` fails — the field read widens to a fresh `any` hiding the enclosing instance, rejecting the re-mint and all later `this`-rooted access (no take/replace primitive). Also proven en route: `consume` on an untracked abstract-Storage param is VACUOUS (no use-after rejection). Consequence: Conduit publish and Cursor buffer adoption keep one audited Unsafe swap point each; enforceable `consume` applies to values threaded through call chains, and there is no meaningful file-local Phase 1 — enforcement starts at the re-parenting phases. |
 
+## Results which depend on the order of the sources
+
+Mill gives the compiler a module's sources sorted, and nothing else is ever tried, so a result
+which another order would change goes unseen. Compiling every target single-shot with its
+sources sorted and then reversed (2026-12-25) found three:
+
+- `ultimatum.core`: a true separation error missed in the sorted order. Reduced as P26, and the
+  code repaired (#2920).
+- `turbulence.core`: compiles sorted, and has eight errors reversed, all of one kind: `Data`
+  (`anticipation.Data`, a frozen `Array[Byte]^{}`) is read as an array with a read capability
+  ("Found: anticipation.Data, Required: Array[Byte]^{}; capability `any.rd` cannot flow into
+  capture set {}"), at `turbulence_core.scala:100`, `:271`, `:406` and in `Loadable`. An
+  over-rejection, not yet reduced.
+- `stratiform.test`: compiles sorted, and reversed the five `Tel.Parsable.staged` givens of
+  `PositionalTests` fail to type ("Found: scala.Null, Required: stratiform.Tel.Field"). A macro
+  expansion, not capture checking, not yet reduced.
+
+To repeat it for one target: `rep/probe-core.sh <module.target>` captures the classpath,
+options and sources in `rep/_probe/`, and the sources can then be given to
+`REP_STOCK=1 rep/toolchain.sh` in any order.
+
 ## Upstream-reportable candidates
 
 - P23 local-val literal: a lambda literal passed to a `consume` parameter cannot capture a local
