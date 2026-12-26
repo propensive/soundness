@@ -599,7 +599,7 @@ lib/vivisection/src/core/vivisection.Debug.scala	3	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/vivisection/src/core/vivisection.Debuggee.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/vivisection/src/core/vivisection.Jdwp.scala	0	0	2	0	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
 lib/vivisection/src/dap/vivisection.Dap.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
-lib/vivisection/src/dap/vivisection.DapSession.scala	15	0	10	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+lib/vivisection/src/dap/vivisection.DapSession.scala	6	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 lib/vivisection/src/demo/vivisection_demoserver.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/vivisection/src/eval/vivisection.Evaluator.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/vivisection/src/eval/vivisection.Purview.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0	1	0	0	1	0

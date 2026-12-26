@@ -62,19 +62,15 @@ import parasite.*
 import proscenium.*
 import rudiments.*
 import spectacular.*
+import turbulence.*
 import urticose.*
 import vacuous.*
 
 private[vivisection] object DapSession:
-  // Holds a retained halt (or a breakpoint handle) out of the capture-tracked world: each
-  // captures the debug session, which no registry value type can name, but the adapter's own
-  // state machine encloses their lifetimes within the session task's.
-  // [registry-lifetime] halt held untracked in registry slot
-  private class HaltSlot(@caps.unsafe.untrackedCaptures val halt: Halt)
-  // [registry-lifetime] breakpoint handle held untracked in registry slot
-  private class SourceSlot(@caps.unsafe.untrackedCaptures val handle: SourceBreakpoint, val id: Int)
-  // [registry-lifetime] request handle held untracked in registry slot
-  private class RequestSlot(@caps.unsafe.untrackedCaptures val handle: Breakpoint)
+  // A thread which a handler left suspended: what its halt was minted from. A halt is lent to
+  // its handler alone, so each later request which reads the stopped thread has the session mint
+  // one of its own from this, under that request's tactic.
+  private case class Stop(thread: ThreadId, location: Jdwp.Location, cause: Halt.Cause)
 
   // What a `variablesReference` handle refers to: a frame's local scope, or a structured value
   // to expand one level.
@@ -86,9 +82,10 @@ private[vivisection] object DapSession:
 // request, drives the debug session, and writes every outgoing message — responses and events
 // alike — through `emit`, whose serial use preserves the protocol's ordering guarantees (the
 // `initialized` event follows the `initialize` response, a `stopped` event follows the response
-// to the request that caused it). Requests are handled sequentially on the transport loop; the
-// backend serialises on the session anyway.
-private[vivisection] class DapSession(emit: Json => Unit)
+// to the request that caused it). Until a session is open, requests are handled on the transport
+// loop; once one is, they are handed to the session's own task, in the order they were read, and
+// handled there, where the session is in scope. The backend serialises on the session anyway.
+private[vivisection] class DapSession(emit: Json ->{caps.any.only[Durable]} Unit)
   ( using online:      Online,
           monitor:     Monitor,
           probate:     Probate,
@@ -105,70 +102,35 @@ private[vivisection] class DapSession(emit: Json => Unit)
 
   import dynamicAccess.dynamicJson
 
-  // This adapter juggles capabilities whose lifetimes its own state machine encloses. Its
-  // callbacks — breakpoint handlers, bind notifications, session tasks — refer to it through
-  // this laundered alias, keeping their capture sets empty; every one of them dies with the
-  // session (see `Connection.Slot` for the underlying pattern).
-  // [registry-lifetime] laundered self alias for session-lifetime callbacks
-  private val self: DapSession = caps.unsafe.unsafeAssumePure(this)
-
   private val outgoing: Atomic[Int] = Atomic(0)
   private val counter: Atomic[Int] = Atomic(0)
 
-  // The open session, laundered into a field: the session task below holds its loan open until
-  // `disconnect`, so the field never outlives it.
-  // [registry-lifetime] open Debug session laundered into adapter field
-  @caps.unsafe.untrackedCaptures
-  private var debug0: Optional[Debug] = Unset
+  private val classpath0: Atomic.Ref[Optional[LocalClasspath]] = Atomic.Ref(Unset)
+  private val namer0: Atomic.Ref[Optional[Namer]] = Atomic.Ref(Unset)
 
-  // [aliased-graph] classpath var in non-Stateful adapter
-  @caps.unsafe.untrackedCaptures
-  private var classpath0: Optional[LocalClasspath] = Unset
+  // Whether the session opened, once that is known.
+  private val ready: Promise[Boolean] = Promise()
 
-  // [aliased-graph] namer var in non-Stateful adapter
-  @caps.unsafe.untrackedCaptures
-  private var namer0: Optional[Namer] = Unset
-
-  private val ready: Promise[Unit] = Promise()
-  private val terminate: Promise[Unit] = Promise()
-
-  // [aliased-graph] session task handle var in adapter
-  @caps.unsafe.untrackedCaptures
-  private var sessionTask: Optional[Task[Unit]] = Unset
+  // The requests read while a session is open, for its task to handle, and whether one is.
+  private val inbox: Relay[Json] = Relay()
+  private val live: Atomic.Bool = Atomic(false)
 
   // DAP handles are `Int`s; JDWP identifiers are `Long`s. Threads are registered on first
   // sight; frame and variables-reference handles live only between a stop and the next resume.
   private val threadIds: Registry.Shared[Long, Int] = Registry.Shared()
   private val threads: Registry.Shared[Int, ThreadId] = Registry.Shared()
-  private val stops: Registry.Shared[Int, DapSession.HaltSlot] = Registry.Shared()
+  private val stops: Registry.Shared[Int, DapSession.Stop] = Registry.Shared()
   private val frames: Registry.Shared[Int, (Int, FrameId, Jdwp.Location)] = Registry.Shared()
   private val nodes: Registry.Shared[Int, DapSession.Node] = Registry.Shared()
 
-  // Breakpoint registrations, for the protocol's replace semantics: a `setBreakpoints` for a
-  // source replaces every breakpoint previously set in it.
-  private val bySource: Registry.Shared[Text, List[DapSession.SourceSlot]] = Registry.Shared()
-
-  // [registry-lifetime] list of untracked breakpoint request slots
-  @caps.unsafe.untrackedCaptures
-  private var exceptionRequests: List[DapSession.RequestSlot] = List()
-
-  // [registry-lifetime] list of untracked breakpoint source slots
-  @caps.unsafe.untrackedCaptures
-  private var functionRequests: List[DapSession.SourceSlot] = List()
-
-  // [registry-lifetime] list of untracked watch request slots
-  @caps.unsafe.untrackedCaptures
-  private var watchRequests: List[DapSession.RequestSlot] = List()
-
   private def nextSeq(): Int = outgoing.since(_ + 1)
 
-  // Tears down any open session — called when the transport loop ends, so a client that drops
-  // the connection without a `disconnect` request still releases the debuggee and unwinds the
-  // session task. Offering `terminate` releases the task's `await`, and it then unwinds the
-  // debuggee on its own (exactly as a normal session teardown does); the task is left for the
-  // enclosing supervision scope to await, rather than cancelled mid-unwind. Idempotent: a prior
-  // `disconnect` has already offered `terminate`.
-  def close(): Unit = terminate.offer(())
+  // Ends any open session — called when the transport loop ends, so a client that drops the
+  // connection without a `disconnect` request still releases the debuggee: the session's task
+  // finds its requests at an end, and unwinds the debuggee on its own (exactly as a normal
+  // session teardown does); the task is left for the enclosing supervision scope to await,
+  // rather than cancelled mid-unwind. Idempotent: a prior `disconnect` has already ended them.
+  def close(): Unit = inbox.stop()
 
   private def respond(request: Dap.Envelope, body: Optional[Json] = Unset): Unit =
     emit(Dap.response(nextSeq(), request, body))
@@ -189,21 +151,16 @@ private[vivisection] class DapSession(emit: Json => Unit)
       if kept == id then threads(_(id) = thread)
       kept
 
-  // Holds a freshly-opened session for the adapter's lifetime: the field is read by every
-  // subsequent request, and the session task parks here until `disconnect`. A launch session's
-  // console is relayed as `output` events, and its exit as `exited` and `terminated` — the
-  // relays are laundered pure thunks, like the session task itself.
-  private def opened(debug: Debug^): Unit =
-    // [registry-lifetime] opened Debug session stored in adapter field
-    debug0 = caps.unsafe.unsafeAssumePure(debug)
-
+  // Serves a freshly-opened session until its requests end, on the session's own task: the
+  // session is in scope for exactly as long as the requests which use it are handled. A launch
+  // session's console is relayed as `output` events, and its exit as `exited` and
+  // `terminated` — the relays are laundered pure thunks, like the session task itself.
+  private def serve(debug: Debug^): Unit =
     debug.console.let: console =>
-      val adapter = self
-
       @scala.annotation.tailrec
       def relay(output: Chain[Data], category: Text): Unit = output match
         case data #:: rest =>
-          adapter.send(t"output", Dap.OutputBody(data.utf8, category).in[Json])
+          send(t"output", Dap.OutputBody(data.utf8, category).in[Json])
           relay(rest, category)
 
         case _ =>
@@ -225,25 +182,24 @@ private[vivisection] class DapSession(emit: Json => Unit)
               case Exit.Fail(code) => code
               case _               => 0
 
-            adapter.send(t"exited", Dap.ExitedBody(code).in[Json])
-            adapter.send(t"terminated")
+            send(t"exited", Dap.ExitedBody(code).in[Json])
+            send(t"terminated")
 
       val outTask: Task[Unit] = async(out())
       val errTask: Task[Unit] = async(err())
       val exitTask: Task[Unit] = async(exit())
       ()
 
-    ready.offer(())
-    safely(terminate.await())
-    ()
+    live() = true
+    ready.offer(true)
 
-  // The shared stop path: retain the halt against its thread, hold the suspension, and report
+    try Session(debug).run(inbox.chain) finally live() = false
+
+  // The shared stop path: record the stop against its thread, hold the suspension, and report
   // the stop. Runs on the backend dispatcher.
   private def onStop(reason: Text, hits: List[Int], all: Boolean)(using halt: Halt^): Unit =
     val id = threadHandle(halt.thread)
-    // [registry-lifetime] halt retained in stops registry slot
-    val slot = DapSession.HaltSlot(caps.unsafe.unsafeAssumePure(halt))
-    stops(_(id) = slot)
+    stops(_(id) = DapSession.Stop(halt.thread, halt.location, halt.cause))
     halt.remain()
     send(t"stopped", Dap.StoppedBody(reason, id, all, hits).in[Json])
 
@@ -262,24 +218,36 @@ private[vivisection] class DapSession(emit: Json => Unit)
     val request = Dap.envelope(json)
 
     if request.`type` == t"request" then
-      // Every error a request raises — a malformed argument, an unreachable endpoint, a
-      // debugger fault — fails that request: the tactic minted here, per request, throws it,
-      // and the catch below reports it.
-      given (Tactic[Hazard]^) = Tactic.Throw()
+      if live() then inbox.put(json) else
+        // Every error a request raises — a malformed argument, an unreachable endpoint, a
+        // debugger fault — fails that request: the tactic minted here, per request, throws it,
+        // and the catch below reports it.
+        given (Tactic[Hazard]^) = Tactic.Throw()
 
-      try dispatch(request, json)
-      catch case error: Exception => fail(request, error.gist)
+        try dispatch(request, json)
+        catch case error: Exception => fail(request, error.gist)
 
+  // Answers the request which opened a session, once it is known whether one opened.
+  private def opened(request: Dap.Envelope)(using Tactic[Hazard]): Unit =
+    if ready.await() then respond(request)
+    else fail(request, t"the debug session could not be opened")
+
+  // The requests which need no session: every other is a session's to answer.
   private def dispatch(request: Dap.Envelope, json: Json)(using Tactic[Hazard]): Unit =
     request.command.or(t"") match
       case t"initialize" =>
         respond(request, Dap.Capabilities().in[Json])
         send(t"initialized")
 
+      case t"initialize" =>
+        respond(request, Dap.Capabilities().in[Json])
+        send(t"initialized")
+
       case t"launch" =>
         val arguments = json.arguments.as[Dap.LaunchArguments]
-        classpath0 = arguments.classpath.as[LocalClasspath]
-        namer0 = classpath0.let(Namer(_))
+        val classpath = arguments.classpath.as[LocalClasspath]
+        classpath0() = classpath
+        namer0() = Namer(classpath)
 
         // The session task's body is laundered into a pure thunk: opening the session uses
         // this adapter's capabilities, which the task must not be seen to smuggle; the task
@@ -294,13 +262,13 @@ private[vivisection] class DapSession(emit: Json => Unit)
               // Port 0: the agent binds a free port of its own choosing and announces it.
               val debuggee: Debuggee = Debuggee(command, 0)
 
-              debuggee.session: debug ?=> self.opened(debug)
+              debuggee.session: debug ?=> serve(debug)
 
             outcome.let(identity)
+            ready.offer(false)
 
-        sessionTask = async(body())
-        ready.await()
-        respond(request)
+        val task: Task[Unit] = async(body())
+        opened(request)
 
       case t"attach" =>
         val arguments = json.arguments.as[Dap.AttachArguments]
@@ -325,403 +293,21 @@ private[vivisection] class DapSession(emit: Json => Unit)
 
               val open: Jdwp.Connection => Unit =
                 // [closure-capture] open callback over adapter self
-                caps.unsafe.unsafeAssumePure: connection => self.opened(new Debug(connection))
+                caps.unsafe.unsafeAssumePure: connection => serve(new Debug(connection))
 
               try Jdwp.Connection.exchange(duplex)(open) finally duplex.close()
 
             outcome.let(identity)
+            ready.offer(false)
 
-        sessionTask = async(body())
-        ready.await()
-        respond(request)
-
-      case t"setBreakpoints" =>
-        val arguments = json.arguments.as[Dap.SetBreakpointsArguments]
-        val path = arguments.source.path.or(arguments.source.name.or(t""))
-        val source = basename(path)
-
-        withDebug(request): debug =>
-          val adapter = self
-          val replaced = bySource: slots => slots.pull(source, Unset)
-
-          replaced.let(_.each { slot => safely(slot.handle.clear()) })
-
-          val created: List[(DapSession.SourceSlot, Int)] = arguments.breakpoints.map: spec =>
-            val id = counter.since(_ + 1)
-
-            // Laundered: the callback captures this adapter, which the breakpoint's
-            // registries cannot name, but it dies with the session.
-            val verified: Jdwp.Location => Unit =
-              // [registry-lifetime] verified callback captured by breakpoint registries
-              caps.unsafe.unsafeAssumePure: _ =>
-                self.send(t"breakpoint", Dap.BreakpointEventBody(t"changed",
-                    Dap.Breakpoint(true, id, spec.line)).in[Json])
-
-            val handle = debug.breakpoint(source, Ordinal.uniary(spec.line), verified):
-              stop ?=> adapter.onStop(t"breakpoint", List(id), true)(using stop)
-
-            // [registry-lifetime] breakpoint handle stored in source slot
-            (DapSession.SourceSlot(caps.unsafe.unsafeAssumePure(handle), id), spec.line)
-
-          val slots = created.map: (slot, _) => slot
-          bySource(_(source) = slots)
-
-          val breakpoints = created.map: (slot, line) =>
-            Dap.Breakpoint(slot.handle.bound, slot.id, line)
-
-          respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
-
-      case t"setExceptionBreakpoints" =>
-        val arguments = json.arguments.as[Dap.SetExceptionBreakpointsArguments]
-
-        withDebug(request): debug =>
-          val adapter = self
-          exceptionRequests.each: slot => safely(slot.handle.clear())
-
-          val uncaught = arguments.filters.has(t"uncaught")
-          val caught = arguments.filters.has(t"caught")
-
-          exceptionRequests =
-            if !uncaught && !caught then List() else
-              val handle = debug.exceptions(uncaught, caught):
-                stop ?=> adapter.onStop(t"exception", List(), true)(using stop)
-
-              // [registry-lifetime] exception request handle stored in slot
-              List(DapSession.RequestSlot(caps.unsafe.unsafeAssumePure(handle)))
-
-          val breakpoints = arguments.filters.map: _ => Dap.Breakpoint(true)
-          respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
-
-      case t"setFunctionBreakpoints" =>
-        val arguments = json.arguments.as[Dap.SetFunctionBreakpointsArguments]
-
-        withDebug(request): debug =>
-          val adapter = self
-          functionRequests.each: slot => safely(slot.handle.clear())
-
-          val created: List[DapSession.SourceSlot] = arguments.breakpoints.map: spec =>
-            val id = counter.since(_ + 1)
-            val dot = spec.name.s.lastIndexOf('.')
-            val cls = if dot < 0 then spec.name else spec.name.s.substring(0, dot).nn.tt
-            val method = if dot < 0 then t"" else spec.name.s.substring(dot + 1).nn.tt
-
-            val handle = debug.breakpoint(cls, method):
-              stop ?=> adapter.onStop(t"function breakpoint", List(id), true)(using stop)
-
-            // [registry-lifetime] function breakpoint handle stored in slot
-            DapSession.SourceSlot(caps.unsafe.unsafeAssumePure(handle), id)
-
-          functionRequests = created
-
-          val breakpoints = created.map: slot => Dap.Breakpoint(slot.handle.bound, slot.id)
-          respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
-
-      case t"dataBreakpointInfo" =>
-        val arguments = json.arguments.as[Dap.DataBreakpointInfoArguments]
-
-        val target = arguments.variablesReference.let { reference => nodes(_.at(reference)) } match
-          case DapSession.Node.Locals(thread, frame, location) =>
-            stops(_.at(thread)).let: slot =>
-              slot.halt.variables(frame, location).seek(_.name == arguments.name)
-
-          case _ =>
-            Unset
-
-        target match
-          case variable: Variable => variable.provenance match
-            case Variable.Provenance.Field(owner, _, _) =>
-              respond(request, Dap.DataBreakpointInfoBody(t"$owner:${arguments.name}",
-                  t"${arguments.name} on $owner", List(t"write")).in[Json])
-
-            case _ =>
-              respond(request, Dap.DataBreakpointInfoBody(Unset,
-                  t"only a member field supports a data breakpoint").in[Json])
-
-          case _ =>
-            respond(request, Dap.DataBreakpointInfoBody(Unset, t"unknown variable").in[Json])
-
-      case t"setDataBreakpoints" =>
-        val arguments = json.arguments.as[Dap.SetDataBreakpointsArguments]
-
-        withDebug(request): debug =>
-          val adapter = self
-          watchRequests.each: slot => safely(slot.handle.clear())
-
-          // A spec whose `dataId` is not `class:field`, or whose watch the VM refuses, simply
-          // contributes no slot.
-          val created: List[DapSession.RequestSlot] = arguments.breakpoints.flatMap: spec =>
-            val colon = spec.dataId.s.lastIndexOf(':')
-
-            if colon < 0 then List() else
-              val cls = spec.dataId.s.substring(0, colon).nn.tt
-              val field = spec.dataId.s.substring(colon + 1).nn.tt
-
-              val handle = debug.watch(cls, field):
-                stop ?=> adapter.onStop(t"data breakpoint", List(), true)(using stop)
-
-              handle match
-                case watch: Breakpoint =>
-                  // [registry-lifetime] watch handle stored in request slot
-                  List(DapSession.RequestSlot(caps.unsafe.unsafeAssumePure(watch)))
-
-                case _ =>
-                  List()
-
-          watchRequests = created
-
-          val breakpoints = arguments.breakpoints.map: spec => Dap.Breakpoint(!created.nil)
-          respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
-
-      case t"configurationDone" =>
-        withDebug(request): debug =>
-          debug.resume()
-          respond(request)
-
-      case t"threads" =>
-        withDebug(request): debug =>
-          val all = debug.threads().map: thread =>
-            Dap.ThreadInfo(threadHandle(thread), safely(debug.name(thread)).or(t"?"))
-
-          respond(request, Dap.ThreadsBody(all).in[Json])
-
-      case t"stackTrace" =>
-        val arguments = json.arguments.as[Dap.StackTraceArguments]
-
-        withStop(request, arguments.threadId): halt =>
-          // One DAP frame per *logical* position: a physical frame inside inlined code expands
-          // into its inline origins (marked `subtle`) followed by the frame itself at its real
-          // line. Every logical frame shares the physical frame's registry entry, so scopes,
-          // variables, evaluation and restart against an inline frame resolve to the enclosing
-          // physical frame.
-          //
-          // The session's namer, and each position's `Optional` fields, are bound to typed locals
-          // before they are read: an `Optional` read directly inside a collection lambda trips
-          // the compiler's `wildApprox` assertion.
-          val namer: Optional[Namer] = namer0
-
-          val trace: List[Dap.StackFrame] = halt.frames().flatMap: (frame, location) =>
-            halt.positions(location).map: position =>
-              val file: Optional[Text] = position.source
-              val path: Optional[Text] = position.path
-              val cls: Optional[Text] = position.cls
-              val id = counter.since(_ + 1)
-              frames(_(id) = (arguments.threadId, frame, location))
-              val source = file.let(Dap.Source(_, path))
-              val hint: Optional[Text] = if position.inlined then t"subtle" else Unset
-
-              // An inline frame is named for the definition the programmer wrote, when the
-              // launch classpath's TASTy can resolve it; the class-based name is the fallback.
-              val name =
-                if !position.inlined then position.name else
-                  val defined = namer.let: namer =>
-                    cls.let: cls => path.let(namer.define(cls, _, position.line))
-
-                  defined.or(position.name)
-
-              Dap.StackFrame(id, name, position.line, 0, source, hint)
-
-          respond(request, Dap.StackTraceBody(trace, trace.size).in[Json])
-
-      case t"scopes" =>
-        val arguments = json.arguments.as[Dap.FrameArguments]
-
-        frames(_.at(arguments.frameId)).lay(fail(request, t"unknown frame")): entry =>
-          val (thread, frame, location) = entry
-          val ref = counter.since(_ + 1)
-          nodes(_(ref) = DapSession.Node.Locals(thread, frame, location))
-          respond(request, Dap.ScopesBody(List(Dap.Scope(t"Locals", ref))).in[Json])
-
-      case t"variables" =>
-        val arguments = json.arguments.as[Dap.VariablesArguments]
-
-        nodes(_.at(arguments.variablesReference)) match
-          case DapSession.Node.Locals(thread, frame, location) =>
-            withStop(request, thread): halt =>
-              val all = halt.variables(frame, location).map(variableInfo(thread, _))
-              respond(request, Dap.VariablesBody(all).in[Json])
-
-          case DapSession.Node.Structure(thread, snapshot) =>
-            withStop(request, thread): halt =>
-              val all = halt.children(snapshot).map(variableInfo(thread, _))
-              respond(request, Dap.VariablesBody(all).in[Json])
-
-          case _ =>
-            fail(request, t"unknown variables reference")
-
-      case t"continue" =>
-        withDebug(request): debug =>
-          clearStops()
-          debug.resume()
-          respond(request, Dap.ContinueBody().in[Json])
-
-      case t"next" =>
-        stepWith(request, json, Jdwp.StepDepth.Over)
-
-      case t"stepIn" =>
-        stepWith(request, json, Jdwp.StepDepth.Into)
-
-      case t"stepOut" =>
-        stepWith(request, json, Jdwp.StepDepth.Out)
-
-      case t"pause" =>
-        val arguments = json.arguments.as[Dap.ThreadArguments]
-
-        withDebug(request): debug =>
-          threads(_.at(arguments.threadId)).lay(fail(request, t"unknown thread")): thread =>
-            val halt = debug.pause(thread)
-            val slot = DapSession.HaltSlot(halt)
-            stops(_(arguments.threadId) = slot)
-            respond(request)
-
-            send(t"stopped",
-                Dap.StoppedBody(t"pause", arguments.threadId, false).in[Json])
-
-      case t"setVariable" =>
-        val arguments = json.arguments.as[Dap.SetVariableArguments]
-
-        nodes(_.at(arguments.variablesReference)) match
-          case DapSession.Node.Locals(thread, frame, location) =>
-            withStop(request, thread): halt =>
-              halt.variables(frame, location).seek(_.name == arguments.name) match
-                case variable: Variable =>
-                  parseValue(halt, variable.erased, arguments.value) match
-                    case value: Jdwp.Value =>
-                      halt.assign(frame, variable, value)
-                      respond(request, Dap.SetVariableBody(arguments.value).in[Json])
-
-                    case _ =>
-                      fail(request, t"the value is not expressible in ${variable.erased}")
-
-                case _ =>
-                  fail(request, t"unknown variable")
-
-          case _ =>
-            fail(request, t"only a local scope supports assignment")
-
-      case t"evaluate" =>
-        val arguments = json.arguments.as[Dap.EvaluateArguments]
-
-        // A hover must never run debuggee code (it fires on mere cursor movement), so it serves
-        // only side-effect-free answers: the value and static type of a visible local, and the
-        // elaboration of a call named in the stopped method. Anything else returns no hover.
-        // Every other context (`repl`, `watch`, absent) evaluates as before.
-        if arguments.context == t"hover" then
-          withFrame(request, arguments.frameId): (thread, halt) =>
-            withClasspath(request): classpath =>
-              // The evaluator block returns only pure data — the local's rendering and the raw
-              // elaborations — so nothing capturing the session escapes it; the one-line
-              // rendering happens outside.
-              val (local, calls) =
-                halt.evaluator(classpath): eval ?=>
-                  val rendered: Optional[Text] =
-                    eval.variables().seek(_.name == arguments.expression).let: variable =>
-                      val value = variable.value.lay(t"")(_.inspect)
-                      t"$value: ${variable.static.or(variable.erased)}"
-
-                  val found = eval.elaborations().filter(_.method == arguments.expression)
-
-                  (rendered, found)
-
-              val callText: Optional[Text] = calls match
-                case Nil   => Unset
-                case found => found.map(renderElaboration).join(t"\n")
-
-              val answer: Optional[Text] = (local, callText) match
-                case (l: Text, c: Text) => t"$l\n$c"
-                case (l: Text, _)       => l
-                case (_, c: Text)       => c
-                case _                  => Unset
-
-              answer match
-                case text: Text => respond(request, Dap.EvaluateBody(text).in[Json])
-                case _          => fail(request, t"no hover information is available")
-        else
-          withFrame(request, arguments.frameId): (thread, halt) =>
-            withClasspath(request): classpath =>
-              val result = halt.evaluator(classpath): eval ?=> eval(arguments.expression)
-
-              val rendered = result match
-                case Variable.Snapshot.Str(_, text) => text
-                case other                          => other.inspect
-
-              respond(request, Dap.EvaluateBody(rendered).in[Json])
-
-      case t"completions" =>
-        val arguments = json.arguments.as[Dap.CompletionsArguments]
-
-        withFrame(request, arguments.frameId): (thread, halt) =>
-          withClasspath(request): classpath =>
-            val cursor = (arguments.column - 1).max(0).min(arguments.text.length)
-
-            // Staging is pure: the evaluator only wraps the console fragment in the synthetic
-            // class `evaluate` would compile, so the frame's locals are in scope at their
-            // recovered static types; the typecheck happens in this JVM, not the debuggee.
-            val staged: Optional[(Text, Int)] =
-              halt.evaluator(classpath): eval ?=> eval.completion(arguments.text)
-
-            staged.let: (source, offset) =>
-              val targets = complete(classpath, source, offset, cursor)
-              respond(request, Dap.CompletionsBody(targets).in[Json])
-
-            . or(fail(request, t"the frame does not support completion"))
-
-      case t"setExpression" =>
-        val arguments = json.arguments.as[Dap.SetExpressionArguments]
-
-        withFrame(request, arguments.frameId): (thread, halt) =>
-          withClasspath(request): classpath =>
-            halt.evaluator(classpath): eval ?=> eval.assign(arguments.expression, arguments.value)
-            respond(request, Dap.SetVariableBody(arguments.value).in[Json])
-
-      case t"exceptionInfo" =>
-        val arguments = json.arguments.as[Dap.ThreadArguments]
-
-        withStop(request, arguments.threadId): halt =>
-          halt.exceptionInfo() match
-            case info: Halt.ExceptionInfo =>
-              val mode = if info.caught then t"always" else t"unhandled"
-              respond(request, Dap.ExceptionInfoBody(info.className, mode, info.message).in[Json])
-
-            case _ =>
-              fail(request, t"the thread is not stopped at an exception")
-
-      case t"restartFrame" =>
-        val arguments = json.arguments.as[Dap.FrameArguments]
-
-        frames(_.at(arguments.frameId)).lay(fail(request, t"unknown frame")): entry =>
-          val (thread, frame, _) = entry
-
-          withStop(request, thread): halt =>
-            halt.pop(frame)
-            frames(_.clear())
-            nodes(_.clear())
-            respond(request)
-            send(t"stopped", Dap.StoppedBody(t"restart", thread).in[Json])
+        val task: Task[Unit] = async(body())
+        opened(request)
 
       case t"disconnect" =>
-        clearStops()
         respond(request)
-        terminate.offer(())
 
       case _ =>
-        fail(request, t"unrecognized command")
-
-  private def stepWith(request: Dap.Envelope, json: Json, depth: Jdwp.StepDepth)
-    ( using Tactic[Hazard] )
-  :   Unit =
-
-    val arguments = json.arguments.as[Dap.ThreadArguments]
-
-    withDebug(request): debug =>
-      val adapter = self
-
-      threads(_.at(arguments.threadId)).lay(fail(request, t"unknown thread")): thread =>
-        debug.step(thread, depth):
-          stop ?=> adapter.onStop(t"step", List(), false)(using stop)
-
-        clearStops()
-        debug.resume()
-        respond(request)
+        fail(request, t"no debug session is open")
 
   private def variableInfo(thread: Int, variable: Variable): Dap.VariableInfo =
     val ref = variable.value match
@@ -736,41 +322,446 @@ private[vivisection] class DapSession(emit: Json => Unit)
     Dap.VariableInfo(variable.name, variable.value.inspect, ref,
         variable.static.or(variable.erased))
 
-  // Reads the laundered session field back at a pure type, so inline expansion sites are not
-  // poisoned by the untracked var's inferred capture.
-  // [registry-lifetime] reads laundered session field back at pure type
-  private def currentDebug: Optional[Debug] = caps.unsafe.unsafeAssumePure(debug0)
-
-  // What each of these runs may use the session: `this`, beside whatever else it captures.
-  private inline def withDebug(request: Dap.Envelope)
-    ( inline body: Debug ->{caps.any, this} Unit )
-  :   Unit =
-
-    currentDebug match
-      case debug: Debug => body(debug)
-      case _            => fail(request, t"no debug session is open")
-
-  private inline def withStop(request: Dap.Envelope, thread: Int)
-    ( inline body: Halt ->{caps.any, this} Unit )
-  :   Unit =
-
-    stops(_.at(thread)).lay(fail(request, t"the thread is not stopped")): slot => body(slot.halt)
-
-  private inline def withFrame(request: Dap.Envelope, frameId: Optional[Int])
-    ( inline body: (Int, Halt) ->{caps.any, this} Unit )
-  :   Unit =
-
-    frameId.let { frame => frames(_.at(frame)) } match
-      case (thread: Int, _, _) => withStop(request, thread): halt => body(thread, halt)
-      case _                   => fail(request, t"unknown frame")
-
   private inline def withClasspath(request: Dap.Envelope)
     ( inline body: LocalClasspath ->{caps.any, this} Unit )
   :   Unit =
 
-    classpath0 match
+    classpath0() match
       case classpath: LocalClasspath => body(classpath)
       case _                         => fail(request, t"no classpath was given at launch")
+
+  // The adapter's side of one open session: the breakpoints and watches it has set are
+  // capabilities of the session, so they are kept here, where it is in scope, and by one task.
+  private final class Session(debug: Debug^) extends caps.ExclusiveCapability, caps.Stateful:
+    // A breakpoint with the handle the client knows it by, and where it was asked for.
+    private class Placed
+      ( val handle: SourceBreakpoint^{debug}, val id: Int, val source: Text, val line: Int )
+
+    private var sourceBreakpoints: List[Placed^{debug}] = List()
+    private var functionBreakpoints: List[Placed^{debug}] = List()
+    private var exceptionRequests: List[Breakpoint^{debug}] = List()
+    private var watchRequests: List[Breakpoint^{debug}] = List()
+
+    @scala.annotation.tailrec
+    update def run(requests: Chain[Json]): Unit = requests match
+      case json #:: rest =>
+        val request = Dap.envelope(json)
+
+        // As for a request with no session: its errors fail it alone.
+        given (Tactic[Hazard]^) = Tactic.Throw()
+
+        try dispatch(request, json)
+        catch case error: Exception => fail(request, error.gist)
+
+        run(rest)
+
+      case _ =>
+        ()
+
+    // Each handle of a list cleared, whatever becomes of the others. Written out, since `each`
+    // asks for a typeclass of the list's type, and a list of capabilities has none.
+    @scala.annotation.tailrec
+    private update def unplace(placed: List[Placed^{debug}]): Unit = placed match
+      case head :: tail =>
+        safely(head.handle.clear())
+        unplace(tail)
+
+      case _ =>
+        ()
+
+    @scala.annotation.tailrec
+    private update def revoke(handles: List[Breakpoint^{debug}]): Unit = handles match
+      case head :: tail =>
+        safely(head.clear())
+        revoke(tail)
+
+      case _ =>
+        ()
+
+    // A halt of this request's own over a thread which stands stopped.
+    private update def halt(stop: DapSession.Stop)(using Tactic[Hazard]): Halt^ =
+      debug.halt(stop.thread, stop.location, stop.cause)
+
+    private update def dispatch(request: Dap.Envelope, json: Json)(using Tactic[Hazard]): Unit =
+      request.command.or(t"") match
+        case t"setBreakpoints" =>
+          val arguments = json.arguments.as[Dap.SetBreakpointsArguments]
+          val path = arguments.source.path.or(arguments.source.name.or(t""))
+          val source = basename(path)
+
+          val (replaced, kept) = sourceBreakpoints.partition(_.source == source)
+          unplace(replaced)
+
+          val created: List[Placed^{debug}] = arguments.breakpoints.map: spec =>
+            val id = counter.since(_ + 1)
+
+            val verified: Jdwp.Location => Unit = _ =>
+              send(t"breakpoint", Dap.BreakpointEventBody(t"changed",
+                  Dap.Breakpoint(true, id, spec.line)).in[Json])
+
+            val handle = debug.breakpoint(source, Ordinal.uniary(spec.line), verified):
+              stop ?=> onStop(t"breakpoint", List(id), true)(using stop)
+
+            Placed(handle, id, source, spec.line)
+
+          val breakpoints = created.map: placed =>
+            Dap.Breakpoint(placed.handle.bound, placed.id, placed.line)
+
+          sourceBreakpoints = List.concat(created, kept)
+          respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
+
+        case t"setExceptionBreakpoints" =>
+          val arguments = json.arguments.as[Dap.SetExceptionBreakpointsArguments]
+
+          revoke(exceptionRequests)
+
+          val uncaught = arguments.filters.has(t"uncaught")
+          val caught = arguments.filters.has(t"caught")
+
+          exceptionRequests =
+            if !uncaught && !caught then List() else
+              val handle = debug.exceptions(uncaught, caught):
+                stop ?=> onStop(t"exception", List(), true)(using stop)
+
+              List(handle)
+
+          val breakpoints = arguments.filters.map: _ => Dap.Breakpoint(true)
+          respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
+
+        case t"setFunctionBreakpoints" =>
+          val arguments = json.arguments.as[Dap.SetFunctionBreakpointsArguments]
+
+          unplace(functionBreakpoints)
+
+          val created: List[Placed^{debug}] = arguments.breakpoints.map: spec =>
+            val id = counter.since(_ + 1)
+            val dot = spec.name.s.lastIndexOf('.')
+            val cls = if dot < 0 then spec.name else spec.name.s.substring(0, dot).nn.tt
+            val method = if dot < 0 then t"" else spec.name.s.substring(dot + 1).nn.tt
+
+            val handle = debug.breakpoint(cls, method):
+              stop ?=> onStop(t"function breakpoint", List(id), true)(using stop)
+
+            Placed(handle, id, spec.name, 0)
+
+          val breakpoints = created.map: placed =>
+            Dap.Breakpoint(placed.handle.bound, placed.id)
+
+          functionBreakpoints = created
+          respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
+
+        case t"dataBreakpointInfo" =>
+          val arguments = json.arguments.as[Dap.DataBreakpointInfoArguments]
+
+          val target = arguments.variablesReference.let(reference => nodes(_.at(reference))) match
+            case DapSession.Node.Locals(thread, frame, location) =>
+              stops(_.at(thread)).let: stop =>
+                halt(stop).variables(frame, location).seek(_.name == arguments.name)
+
+            case _ =>
+              Unset
+
+          target match
+            case variable: Variable => variable.provenance match
+              case Variable.Provenance.Field(owner, _, _) =>
+                respond(request, Dap.DataBreakpointInfoBody(t"$owner:${arguments.name}",
+                    t"${arguments.name} on $owner", List(t"write")).in[Json])
+
+              case _ =>
+                respond(request, Dap.DataBreakpointInfoBody(Unset,
+                    t"only a member field supports a data breakpoint").in[Json])
+
+            case _ =>
+              respond(request, Dap.DataBreakpointInfoBody(Unset, t"unknown variable").in[Json])
+
+        case t"setDataBreakpoints" =>
+          val arguments = json.arguments.as[Dap.SetDataBreakpointsArguments]
+
+          revoke(watchRequests)
+
+          // A spec whose `dataId` is not `class:field`, or whose watch the VM refuses, simply
+          // contributes no slot.
+          val created: List[Breakpoint^{debug}] = arguments.breakpoints.flatMap: spec =>
+            val colon = spec.dataId.s.lastIndexOf(':')
+
+            if colon < 0 then List() else
+              val cls = spec.dataId.s.substring(0, colon).nn.tt
+              val field = spec.dataId.s.substring(colon + 1).nn.tt
+
+              val handle = debug.watch(cls, field):
+                stop ?=> onStop(t"data breakpoint", List(), true)(using stop)
+
+              handle match
+                case watch: Breakpoint =>
+                  List(watch)
+
+                case _ =>
+                  List()
+
+          watchRequests = created
+
+          val breakpoints = arguments.breakpoints.map: spec => Dap.Breakpoint(!created.nil)
+          respond(request, Dap.BreakpointsBody(breakpoints).in[Json])
+
+        case t"configurationDone" =>
+          debug.resume()
+          respond(request)
+
+        case t"threads" =>
+          val all = debug.threads().map: thread =>
+            Dap.ThreadInfo(threadHandle(thread), safely(debug.name(thread)).or(t"?"))
+
+          respond(request, Dap.ThreadsBody(all).in[Json])
+
+        case t"stackTrace" =>
+          val arguments = json.arguments.as[Dap.StackTraceArguments]
+
+          withStop(request, arguments.threadId): halt =>
+            // One DAP frame per *logical* position: a physical frame inside inlined code expands
+            // into its inline origins (marked `subtle`) followed by the frame itself at its real
+            // line. Every logical frame shares the physical frame's registry entry, so scopes,
+            // variables, evaluation and restart against an inline frame resolve to the enclosing
+            // physical frame.
+            //
+            // The session's namer, and each position's `Optional` fields, are bound to typed locals
+            // before they are read: an `Optional` read directly inside a collection lambda trips
+            // the compiler's `wildApprox` assertion.
+            val namer: Optional[Namer] = namer0()
+
+            val trace: List[Dap.StackFrame] = halt.frames().flatMap: (frame, location) =>
+              halt.positions(location).map: position =>
+                val file: Optional[Text] = position.source
+                val path: Optional[Text] = position.path
+                val cls: Optional[Text] = position.cls
+                val id = counter.since(_ + 1)
+                frames(_(id) = (arguments.threadId, frame, location))
+                val source = file.let(Dap.Source(_, path))
+                val hint: Optional[Text] = if position.inlined then t"subtle" else Unset
+
+                // An inline frame is named for the definition the programmer wrote, when the
+                // launch classpath's TASTy can resolve it; the class-based name is the fallback.
+                val name =
+                  if !position.inlined then position.name else
+                    val defined = namer.let: namer =>
+                      cls.let: cls => path.let(namer.define(cls, _, position.line))
+
+                    defined.or(position.name)
+
+                Dap.StackFrame(id, name, position.line, 0, source, hint)
+
+            respond(request, Dap.StackTraceBody(trace, trace.size).in[Json])
+
+        case t"scopes" =>
+          val arguments = json.arguments.as[Dap.FrameArguments]
+
+          frames(_.at(arguments.frameId)).lay(fail(request, t"unknown frame")): entry =>
+            val (thread, frame, location) = entry
+            val ref = counter.since(_ + 1)
+            nodes(_(ref) = DapSession.Node.Locals(thread, frame, location))
+            respond(request, Dap.ScopesBody(List(Dap.Scope(t"Locals", ref))).in[Json])
+
+        case t"variables" =>
+          val arguments = json.arguments.as[Dap.VariablesArguments]
+
+          nodes(_.at(arguments.variablesReference)) match
+            case DapSession.Node.Locals(thread, frame, location) =>
+              withStop(request, thread): halt =>
+                val all = halt.variables(frame, location).map(variableInfo(thread, _))
+                respond(request, Dap.VariablesBody(all).in[Json])
+
+            case DapSession.Node.Structure(thread, snapshot) =>
+              withStop(request, thread): halt =>
+                val all = halt.children(snapshot).map(variableInfo(thread, _))
+                respond(request, Dap.VariablesBody(all).in[Json])
+
+            case _ =>
+              fail(request, t"unknown variables reference")
+
+        case t"continue" =>
+          clearStops()
+          debug.resume()
+          respond(request, Dap.ContinueBody().in[Json])
+
+        case t"next" =>
+          stepWith(request, json, Jdwp.StepDepth.Over)
+
+        case t"stepIn" =>
+          stepWith(request, json, Jdwp.StepDepth.Into)
+
+        case t"stepOut" =>
+          stepWith(request, json, Jdwp.StepDepth.Out)
+
+        case t"pause" =>
+          val arguments = json.arguments.as[Dap.ThreadArguments]
+
+          threads(_.at(arguments.threadId)).lay(fail(request, t"unknown thread")): thread =>
+            val halt = debug.pause(thread)
+            stops(_(arguments.threadId) = DapSession.Stop(thread, halt.location, halt.cause))
+            respond(request)
+
+            send(t"stopped",
+                Dap.StoppedBody(t"pause", arguments.threadId, false).in[Json])
+
+        case t"setVariable" =>
+          val arguments = json.arguments.as[Dap.SetVariableArguments]
+
+          nodes(_.at(arguments.variablesReference)) match
+            case DapSession.Node.Locals(thread, frame, location) =>
+              withStop(request, thread): halt =>
+                halt.variables(frame, location).seek(_.name == arguments.name) match
+                  case variable: Variable =>
+                    parseValue(halt, variable.erased, arguments.value) match
+                      case value: Jdwp.Value =>
+                        halt.assign(frame, variable, value)
+                        respond(request, Dap.SetVariableBody(arguments.value).in[Json])
+
+                      case _ =>
+                        fail(request, t"the value is not expressible in ${variable.erased}")
+
+                  case _ =>
+                    fail(request, t"unknown variable")
+
+            case _ =>
+              fail(request, t"only a local scope supports assignment")
+
+        case t"evaluate" =>
+          val arguments = json.arguments.as[Dap.EvaluateArguments]
+
+          // A hover must never run debuggee code (it fires on mere cursor movement), so it serves
+          // only side-effect-free answers: the value and static type of a visible local, and the
+          // elaboration of a call named in the stopped method. Anything else returns no hover.
+          // Every other context (`repl`, `watch`, absent) evaluates as before.
+          if arguments.context == t"hover" then
+            withFrame(request, arguments.frameId): (thread, halt) =>
+              withClasspath(request): classpath =>
+                // The evaluator block returns only pure data — the local's rendering and the raw
+                // elaborations — so nothing capturing the session escapes it; the one-line
+                // rendering happens outside.
+                val (local, calls) =
+                  halt.evaluator(classpath): eval ?=>
+                    val rendered: Optional[Text] =
+                      eval.variables().seek(_.name == arguments.expression).let: variable =>
+                        val value = variable.value.lay(t"")(_.inspect)
+                        t"$value: ${variable.static.or(variable.erased)}"
+
+                    val found = eval.elaborations().filter(_.method == arguments.expression)
+
+                    (rendered, found)
+
+                val callText: Optional[Text] = calls match
+                  case Nil   => Unset
+                  case found => found.map(renderElaboration).join(t"\n")
+
+                val answer: Optional[Text] = (local, callText) match
+                  case (l: Text, c: Text) => t"$l\n$c"
+                  case (l: Text, _)       => l
+                  case (_, c: Text)       => c
+                  case _                  => Unset
+
+                answer match
+                  case text: Text => respond(request, Dap.EvaluateBody(text).in[Json])
+                  case _          => fail(request, t"no hover information is available")
+          else
+            withFrame(request, arguments.frameId): (thread, halt) =>
+              withClasspath(request): classpath =>
+                val result = halt.evaluator(classpath): eval ?=> eval(arguments.expression)
+
+                val rendered = result match
+                  case Variable.Snapshot.Str(_, text) => text
+                  case other                          => other.inspect
+
+                respond(request, Dap.EvaluateBody(rendered).in[Json])
+
+        case t"completions" =>
+          val arguments = json.arguments.as[Dap.CompletionsArguments]
+
+          withFrame(request, arguments.frameId): (thread, halt) =>
+            withClasspath(request): classpath =>
+              val cursor = (arguments.column - 1).max(0).min(arguments.text.length)
+
+              // Staging is pure: the evaluator only wraps the console fragment in the synthetic
+              // class `evaluate` would compile, so the frame's locals are in scope at their
+              // recovered static types; the typecheck happens in this JVM, not the debuggee.
+              val staged: Optional[(Text, Int)] =
+                halt.evaluator(classpath): eval ?=> eval.completion(arguments.text)
+
+              staged.let: (source, offset) =>
+                val targets = complete(classpath, source, offset, cursor)
+                respond(request, Dap.CompletionsBody(targets).in[Json])
+
+              . or(fail(request, t"the frame does not support completion"))
+
+        case t"setExpression" =>
+          val arguments = json.arguments.as[Dap.SetExpressionArguments]
+
+          withFrame(request, arguments.frameId): (thread, halt) =>
+            withClasspath(request): classpath =>
+              halt.evaluator(classpath): eval ?=> eval.assign(arguments.expression, arguments.value)
+              respond(request, Dap.SetVariableBody(arguments.value).in[Json])
+
+        case t"exceptionInfo" =>
+          val arguments = json.arguments.as[Dap.ThreadArguments]
+
+          withStop(request, arguments.threadId): halt =>
+            halt.exceptionInfo() match
+              case info: Halt.ExceptionInfo =>
+                val mode = if info.caught then t"always" else t"unhandled"
+                respond(request, Dap.ExceptionInfoBody(info.className, mode, info.message).in[Json])
+
+              case _ =>
+                fail(request, t"the thread is not stopped at an exception")
+
+        case t"restartFrame" =>
+          val arguments = json.arguments.as[Dap.FrameArguments]
+
+          frames(_.at(arguments.frameId)).lay(fail(request, t"unknown frame")): entry =>
+            val (thread, frame, _) = entry
+
+            withStop(request, thread): halt =>
+              halt.pop(frame)
+              frames(_.clear())
+              nodes(_.clear())
+              respond(request)
+              send(t"stopped", Dap.StoppedBody(t"restart", thread).in[Json])
+
+        case t"disconnect" =>
+          clearStops()
+          respond(request)
+          inbox.stop()
+
+        case _ =>
+          fail(request, t"unrecognized command")
+
+    private update def stepWith(request: Dap.Envelope, json: Json, depth: Jdwp.StepDepth)
+      ( using Tactic[Hazard] )
+    :   Unit =
+
+      val arguments = json.arguments.as[Dap.ThreadArguments]
+
+      threads(_.at(arguments.threadId)).lay(fail(request, t"unknown thread")): thread =>
+        debug.step(thread, depth):
+          stop ?=> onStop(t"step", List(), false)(using stop)
+
+        clearStops()
+        debug.resume()
+        respond(request)
+
+    private inline update def withStop(request: Dap.Envelope, thread: Int)
+      ( inline body: Halt^ => Unit )
+      ( using Tactic[Hazard] )
+    :   Unit =
+
+      stops(_.at(thread)).lay(fail(request, t"the thread is not stopped")): stop =>
+        body(halt(stop))
+
+    private inline update def withFrame(request: Dap.Envelope, frameId: Optional[Int])
+      ( inline body: (Int, Halt^) => Unit )
+      ( using Tactic[Hazard] )
+    :   Unit =
+
+      frameId.let { frame => frames(_.at(frame)) } match
+        case (thread: Int, _, _) => withStop(request, thread): halt => body(thread, halt)
+        case _                   => fail(request, t"unknown frame")
 
   // Typechecks the staged source with an interactive compiler session over the debuggee's
   // classpath and rebases the resulting replacement span from source coordinates back to the
@@ -820,7 +811,7 @@ private[vivisection] class DapSession(emit: Json => Unit)
 
   // Parses a plain DAP `setVariable` value at the variable's erased type: the primitives, plus
   // a fresh remote string. Anything richer belongs to `setExpression`.
-  private def parseValue(halt: Halt, erased: Text, value: Text): Optional[Jdwp.Value] =
+  private def parseValue(halt: Halt^, erased: Text, value: Text): Optional[Jdwp.Value] =
     safely:
       erased.s match
         case "Int"              => Jdwp.Value.OfInt(jl.Integer.parseInt(value.s))
