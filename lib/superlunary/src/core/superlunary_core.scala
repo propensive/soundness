@@ -36,38 +36,8 @@ import java.lang as jl
 import java.nio.file as jnf
 import java.util as ju
 
-import scala.quoted.*
-
 import ambience.*
-import contingency.*
-import prepositional.*
 import systems.javaBaseSystem
-
-package embeddings:
-  inline given automaticEmbedding: [value]
-  =>  ( refs: References )
-  =>  ( stageable: Stageable over refs.Transport )
-  =>  Quotes
-  =>  Conversion[value, Expr[value]] =
-
-    value =>
-      val encoded: stageable.Transport = stageable.embed[value](value)
-      val allocation: Int = refs.allocate(encoded)
-
-      ' {
-          val array = ${refs.array}
-          val cached = array(${Expr(allocation)})
-
-          if cached.isInstanceOf[References.Boxed]
-          then Universal.cast[value](Universal.cast[References.Boxed](cached).value)
-          else
-            // The transport was embedded by this same `Stageable`, so it extracts.
-            val extracted =
-              unsafely(stageable.extract[value](Universal.cast[refs.Transport](cached)))
-
-            array(${Expr(allocation)}) = References.Boxed(extracted)
-            extracted
-        }
 
 // The staging directories awaiting deletion at shutdown. A single shared hook drains them
 // sequentially: one hook per directory would have the JVM start them all concurrently at

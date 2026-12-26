@@ -3496,9 +3496,15 @@ object stratiform extends Library:
     override def checking: Seq[String] => Seq[String] = identity
 
 object superlunary extends Library:
+  // What a staged program and its rig both know: how values cross between them. A staged
+  // program is linked with it wherever it runs, so it is built for every platform.
+  object transport extends Component(jacinta.core, austronesian.core):
+    override def scalacOptions = Task:
+      super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
+
   object core
       extends Component
-              (jacinta.core, gastronomy.core, anthology.scala, austronesian.core, galilei.core):
+              (transport, gastronomy.core, anthology.scala, galilei.core):
     override def scalaJs = false // runtime multi-stage compilation via `anthology.scala`
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")

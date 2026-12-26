@@ -32,7 +32,4 @@
                                                                                                   */
 package soundness
 
-export superlunary.{Executor2, References, Rig, Stage, Stageable}
-
-package embeddings:
-  export superlunary.embeddings.automaticEmbedding
+export superlunary.{Executor2, Rig}

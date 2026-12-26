@@ -144,6 +144,12 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
 
   lazy val compiler2: staging.Compiler = staging.Compiler.make(classloader.java)(using settings2)
 
+  // What the compiler of the staged code is given. A rig whose code runs where there is no JVM
+  // says here which universe it is compiled for, and against which classpath: an option named
+  // here is read after the classpath the staging compiler takes from the rig's classloader,
+  // and takes its place.
+  def arguments(using Tactic[Rig.Error]): List[Text] = scalac.commandLineArguments
+
   // Builds and deploys the staged code under `path`; a failure to do so is a `Rig.Error`.
   def stage(path: Path on Local)(using Tactic[Rig.Error]): Target
 
@@ -210,7 +216,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
 
         val settings: staging.Compiler.Settings =
           staging.Compiler.Settings.make
-            ( Some(Rig.staged(out)), scalac.commandLineArguments.stdlib.map(_.s) )
+            ( Some(Rig.staged(out)), arguments.stdlib.map(_.s) )
 
         given compiler: staging.Compiler =
           staging.Compiler.make(classloader.java)(using settings)
@@ -246,6 +252,14 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
         cache(_(key) = (target, function))
 
         (target, function)
+
+    // A value which will not cross is a failure of the rig, to whoever dispatched to it.
+    given crossing: Tactic[Stageable.Error] = summon[Tactic[Rig.Error]].contramap: error =>
+      val reason = error.reason match
+        case Stageable.Error.Reason.Form  => Rig.Error.Reason.Deserialization
+        case Stageable.Error.Reason.Value => Rig.Error.Reason.Unknown
+
+      Rig.Error(reason)(using error.diagnostics)
 
     invoke[output]
       ( Stage

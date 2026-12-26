@@ -37,24 +37,43 @@ import austronesian.*
 import contingency.*
 import distillate.*
 import fulminate.*
+import gossamer.*
 import jacinta.*
 import prepositional.*
+import spectacular.*
 
 import errorDiagnostics.stackTracesDiagnostics
 import strategies.mitigation
 
 object Stageable:
+  // The failure of the marshalling boundary, and not of the staged code: a value could not be
+  // read out of the form it crossed in. It is raised on both sides of the boundary, so it is
+  // defined where a staged program can link it, on whichever platform that program runs; a
+  // rig reports it as an error of its own.
+  object Error:
+    enum Reason(val number: Int) extends Clarification:
+      case Form  extends Reason(1)
+      case Value extends Reason(2)
+
+    given Reason is Showable =
+      case Reason.Form  => t"the form it crossed in could not be read"
+      case Reason.Value => t"a value could not be read out of its transport"
+
+  case class Error(reason: Error.Reason)(using Diagnostics)
+  extends fulminate.Error(121, 2, reason.number)
+    ( m"a value could not cross to or from staged code because $reason" )
+
   given json: Stageable:
     type Transport = Json
     type Form = Text
 
     inline def deserialize(text: Text | Null): scala.Array[Object] =
-      provide[Tactic[Rig.Error]]:
-        given jsonRemote: Rig.Error mitigates Json.Error =
-          error => Rig.Error(Rig.Error.Reason.Deserialization)
+      provide[Tactic[Stageable.Error]]:
+        given jsonRemote: Stageable.Error mitigates Json.Error =
+          error => Stageable.Error(Stageable.Error.Reason.Form)
 
-        given parseRemote: Rig.Error mitigates zephyrine.Parse.Error =
-          error => Rig.Error(Rig.Error.Reason.Deserialization)
+        given parseRemote: Stageable.Error mitigates zephyrine.Parse.Error =
+          error => Stageable.Error(Stageable.Error.Reason.Form)
 
         // `Json.decodable` is named explicitly rather than left to `provide`'s deferred
         // search: this inline body expands inside staged programs, where the search is
@@ -68,9 +87,9 @@ object Stageable:
     inline def embed[entity](value: entity): Json =
       provide[entity is Encodable in Json](value.in[Json])
 
-    inline def extract[entity](json: Json): entity = provide[Tactic[Rig.Error]]:
-      given jsonRemote: Rig.Error mitigates Json.Error =
-        error => Rig.Error(Rig.Error.Reason.Unknown)
+    inline def extract[entity](json: Json): entity = provide[Tactic[Stageable.Error]]:
+      given jsonRemote: Stageable.Error mitigates Json.Error =
+        error => Stageable.Error(Stageable.Error.Reason.Value)
 
       provide[entity is Decodable in Json](json.as[entity])
 
