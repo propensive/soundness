@@ -16,6 +16,8 @@ each. The status is 0 if every suite passed, and 1 otherwise.
   --timeout <secs>   how long one suite may run before it is stopped (300)
   --no-build         run what the last build made, without building
   --list             name the suites the program has, and run none
+  --fume             have fume run the program's suites, in place of this script: the run is
+                     shown as it happens, recorded, and on fume's dashboard, as the JVM's are
 
 The terms are a selection, as `fume run` takes one, and are given to each suite.
 """
@@ -82,6 +84,20 @@ def command(name, path, arguments):
   quoted = ' '.join("'" + argument.replace("'", "'\\''") + "'" for argument in arguments)
   return ['adb', 'shell', f'CLASSPATH={DEVICE} app_process /data/local/tmp platformtests.Main {quoted}']
 
+# The command which runs the program, for fume to add its own arguments to: `--suites`, or
+# `--frames`, a suite and the selection. A component is given them on wasmtime's command line,
+# and a device through `exec-out`, which leaves the bytes of the frames as they were written.
+def program(name, path):
+  if name == 'wasi': return WASMTIME + [path]
+  if name == 'android': return ['adb', 'exec-out', f'CLASSPATH={DEVICE}', 'app_process', '/data/local/tmp', 'platformtests.Main']
+  return command(name, path, [])
+
+# One operand for `--program`: the words, each in quotes if it has a space in it.
+def operand(words):
+  for word in words:
+    if "'" in word or '"' in word: sys.exit(f'platform-test: fume cannot be given a command with a quote in it: {word}')
+  return ' '.join(f"'{word}'" if ' ' in word or not word else word for word in words)
+
 def prepare(name, path):
   if name == 'js': need('node', 'runs the suites of Scala.js')
   if name == 'wasi': need('wasmtime', 'runs the WebAssembly component')
@@ -128,7 +144,7 @@ def main():
   arguments = sys.argv[1:]
   if not arguments or arguments[0] in ('-h', '--help'): sys.exit(__doc__)
   name = arguments.pop(0)
-  only, timeout, fresh, listing, terms = [], 300, True, False, []
+  only, timeout, fresh, listing, fume, terms = [], 300, True, False, False, []
 
   while arguments:
     argument = arguments.pop(0)
@@ -136,11 +152,21 @@ def main():
     elif argument == '--timeout': timeout = int(arguments.pop(0))
     elif argument == '--no-build': fresh = False
     elif argument == '--list': listing = True
+    elif argument == '--fume': fume = True
     else: terms.append(argument)
 
   module, universe, artifact = target(name)
   path = build(module, universe, artifact, fresh)
   prepare(name, path)
+
+  if fume:
+    # `FUME` names another fume than the one on the path, as it does for `etc/doccheck.py`
+    runner = os.environ.get('FUME', 'fume')
+    need(runner, 'was asked to run the suites')
+    if len(only) > 1: sys.exit('platform-test: fume runs one suite, or all of them: give --only once')
+    chosen = ['--suite', only[0]] if only else []
+    run = subprocess.run([runner, 'run', '--program', operand(program(name, path)), '--platform', name] + chosen + terms, cwd=ROOT)
+    sys.exit(run.returncode)
 
   listed = subprocess.run(command(name, path, ['--suites']), capture_output=True, text=True, timeout=120)
   suites = [line.strip() for line in listed.stdout.split('\n') if re.fullmatch(r'[\w.$]+', line.strip())]
