@@ -32,6 +32,8 @@
                                                                                                   */
 package anticipation
 
+import java.util.concurrent.atomic as juca
+
 object HttpStreams:
   // A minimal demand-aware pull protocol for HTTP message bodies: each call
   // to `next` produces at most `limit` bytes as one chunk, or `null` at the
@@ -42,17 +44,16 @@ object HttpStreams:
     val empty: Body = limit => null
 
     // A whole-value body, delivered in `limit`-bounded slices.
+    // A body is a value which may be handed from thread to thread, so how far it has been read
+    // is an atomic cell: each call takes the next slice, whichever thread makes it.
     def apply(data: Array[Byte]^{}): Body = new Body:
-      // [hidden-state] mutable position in anonymous Body
-      @scala.caps.unsafe.untrackedCaptures
-      private var position: Int = 0
+      private val position: juca.AtomicInteger = juca.AtomicInteger(0)
 
       def next(limit: Int): Array[Byte]^{} | Null =
-        if position >= data.length then null else
-          val end = data.length.min(position + limit)
-          val chunk = Array.from(data.stdlib.slice(position, end))
-          position = end
-          chunk
+        val start = position.getAndUpdate(at => data.length.min(at + limit.max(0)))
+
+        if start >= data.length then null
+        else Array.from(data.stdlib.slice(start, data.length.min(start + limit)))
 
     // A chunked body from a legacy iterator (this module sits below murmuration, so it is the
     // stdlib's); `limit` cannot bound the chunks' own sizes.
@@ -62,17 +63,17 @@ object HttpStreams:
     // A chunked body from a lazy chain of chunks, forced one cell per call;
     // as above, `limit` cannot bound the chunks' own sizes.
     def apply(chain: Chain[Array[Byte]^{}]): Body = new Body:
-      // [hidden-state] mutable position in anonymous Body
-      @scala.caps.unsafe.untrackedCaptures
-      private var remaining: Chain[Array[Byte]^{}] = chain
+      private val remaining: juca.AtomicReference[Chain[Array[Byte]^{}]] =
+        juca.AtomicReference(chain)
 
-      def next(limit: Int): Array[Byte]^{} | Null = remaining match
-        case chunk #:: tail =>
-          remaining = tail
-          chunk
+      def next(limit: Int): Array[Byte]^{} | Null =
+        val step: Chain[Array[Byte]^{}] => Chain[Array[Byte]^{}] =
+          case _ #:: tail => tail
+          case finished   => finished
 
-        case _ =>
-          null
+        remaining.getAndUpdate(chain => step(chain.nn)).nn match
+          case chunk #:: _ => chunk
+          case _           => null
 
   trait Body:
     def next(limit: Int): Array[Byte]^{} | Null

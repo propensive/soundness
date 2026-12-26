@@ -3808,23 +3808,21 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // line is written piece by piece, with the document's line ending between lines but never
   // after the last. Every loop walks a frozen array with `iterate`, whose index is a plain
   // `Int`, and inline atoms, by far the most common, are tested first.
-  private final class Serializer(out: Out^, document: Tel.Document):
+  private final class Serializer(out: Out^, document: Tel.Document)
+  extends caps.ExclusiveCapability, caps.Stateful:
     private val newline: String = document.lineEndings match
       case Tel.LineEndings.Lf   => "\n"
       case Tel.LineEndings.Crlf => "\r\n"
 
     // The margin (§9), which every non-blank line begins with.
     private val margin: String = Serializer.spaces(document.margin)
-    // Reached only through this serializer, which is confined to one `write`.
-    // [hidden-state] first flag var in Serializer
-    @caps.unsafe.untrackedCaptures
     private var first: Boolean = true
 
     // Starts a line: the line ending, unless it is the document's first line.
-    private def line(): Unit = if first then first = false else out.ascii(newline)
+    private update def line(): Unit = if first then first = false else out.ascii(newline)
 
     // `text(start until end)` as one line, after `pad` unless it is empty.
-    private def segment(text: String, start: Int, end: Int, pad: String): Unit =
+    private update def segment(text: String, start: Int, end: Int, pad: String): Unit =
       line()
 
       if end > start then
@@ -3833,7 +3831,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // The LF-separated lines of `text`, each after `pad` (§14 "Convention A": no trailing LF,
     // and an empty segment is a blank line with no indentation).
-    private def segments(text: String, pad: String): Unit =
+    private update def segments(text: String, pad: String): Unit =
       var start = 0
 
       // Shape 1: `start` moves past each LF found, and beyond the end after the last segment.
@@ -3843,7 +3841,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         segment(text, start, end, pad)
         start = if newline < 0 then text.length + 1 else newline + 1
 
-    def write(): Unit =
+    update def write(): Unit =
       document.interpreterDirective.let: payload =>
         line()
         out.ascii("#!")
@@ -3888,7 +3886,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // `sigil` is the one in effect for the block: the resolved sigil, or, beneath the pragma,
     // that of the schema body (§8.3).
-    private def block(block: Tel.Block, indent: Int, sigil: String): Unit =
+    private update def block(block: Tel.Block, indent: Int, sigil: String): Unit =
       val pad = Serializer.spaces(indent*2)
       val comments = block.comments
 
@@ -3938,7 +3936,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       repeat(block.trailingBlankLines):
         line()
 
-    private def compound(compound: Tel.Compound, indent: Int, sigil: String): Unit =
+    private update def compound(compound: Tel.Compound, indent: Int, sigil: String): Unit =
       line()
       out.ascii(margin)
       out.ascii(Serializer.spaces(indent*2))

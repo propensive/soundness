@@ -44,16 +44,16 @@ import murmuration.to
 object Lexicon:
   def apply[element: Discernible]()(using Proximity by Int): Lexicon[element] =
     new Lexicon[element]:
-      // [hidden-state] lexicon var in anonymous Lexicon instance
-      @scala.caps.unsafe.untrackedCaptures
-      private var lexicon: Optional[Lexicon[element]] = Unset
+      // The root, once there is a first term: an atomic cell, as a node's children are a
+      // shared registry, so that a lexicon may be added to from any thread.
+      private val lexicon: Atomic.Ref[Optional[Lexicon[element]]] = Atomic.Ref(Unset)
 
       def update(key: Text, value: element): Unit =
-        lexicon.let(_.update(key, value)).or:
-          lexicon = Node(key, value)
+        lexicon().lay(if !lexicon.replace(Unset, Node(key, value)) then update(key, value)):
+          _.update(key, value)
 
       def search(query: Text, radius: Int): Set[element] =
-        lexicon.lay(Set())(_.search(query, radius))
+        lexicon().lay(Set())(_.search(query, radius))
 
   def apply(terms: List[Text])(using Proximity { type Triangulable = true } by Int): Lexicon[Text] =
     apply(terms.remap { term => term -> term }.to[Map])
