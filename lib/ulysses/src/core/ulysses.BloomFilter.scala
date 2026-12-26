@@ -127,8 +127,7 @@ object BloomFilter:
   def freeze[element, algorithm](consume filter: BloomFilter[element, algorithm]^)
   :   BloomFilter[element, algorithm]^{} =
 
-    // [transfer] freeze: consume retires writers, drops write capability"}
-    caps.unsafe.unsafeAssumePure(filter)
+    caps.freeze(filter)
 
   // Sets the k positions, (h₁ + i·h₂) mod bitSize, in a word array: the one loop behind `add`,
   // `+` and `++`, over a parameter rather than a field so that it may write into a fresh copy as

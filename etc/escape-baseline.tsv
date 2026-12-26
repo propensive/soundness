@@ -584,7 +584,7 @@ lib/ultimatum/src/demo/ultimatum_demo.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	
 lib/ultimatum/src/tables/ultimatum.TableFixture.scala	2	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/ultimatum/src/test/ultimatum_test.scala	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/ulysses/src/core/ulysses.Bibliography.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0
-lib/ulysses/src/core/ulysses.BloomFilter.scala	1	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
+lib/ulysses/src/core/ulysses.BloomFilter.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/urticose/src/core/urticose.NetworkInterface.scala	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/urticose/src/core/urticose.internal.scala	0	0	0	0	0	0	0	3	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/urticose/src/dns/urticose.Dns.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
