@@ -41,6 +41,8 @@ import soundness.sortingAlgorithms.timsort
 
 case class Person(name: Text, age: Int) derives Discernible
 
+sealed trait Casket
+
 object Tests extends Suite("core", m"Rudiments Tests"):
   def run(): Unit =
 
@@ -2725,6 +2727,27 @@ object Tests extends Suite("core", m"Rudiments Tests"):
               case _                                             => false
 
       . assert(_ == false)
+
+    suite(m"erased value tests"):
+      test(m"an erased value satisfies an erased parameter"):
+        def belmont(using erased casket: Casket): Text = t"Belmont"
+        belmont(using !!)
+      . assert(_ == t"Belmont")
+
+      test(m"an erased value which would be read does not compile"):
+        demilitarize:
+          def venice(using casket: Casket): Text = Universal.toString(casket).tt
+          venice(using !!)
+        . map(error => Universal.toString(error.message).contains("is in fact used"))
+      . assert(_ == List(true))
+
+      test(m"the subtypes of a tuple are not a value to be read"):
+        demilitarize:
+          import rudiments.subtypes
+          val suitors = (t"Morocco", 2, t"Arragon").subtypes[Text]
+          suitors
+        . map(error => Universal.toString(error.message).contains("is in fact used"))
+      . assert(_.has(true))
 
     suite(m"Array.collect tests"):
       test(m"an unsized scribe yields only what was written"):

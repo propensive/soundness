@@ -32,10 +32,13 @@ A `caps.unsafe` hatch without a tag fails the build. The casts and the array wra
 same tags; those which have none yet are counted as `untaggedCast` and `untaggedWrapper`,
 which may only fall, and are category 0. In the sources of a test or a benchmark a cast or a
 wrapper needs no tag: it is scaffolding by where it is, and is category 9.
-Two shapes need none either. An `AnyRef` cast which is an operand of `Universal.eq` is
+Three shapes need none either. An `AnyRef` cast which is an operand of `Universal.eq` is
 `identity`. An `Array.unsafeFrozen` whose argument ends in `.nn` is `java-boundary`: under
 explicit nulls that is the result of a Java method, the fresh array it returned, as in
-`Array.unsafeFrozen(digest.digest().nn)`.
+`Array.unsafeFrozen(digest.digest().nn)`. And `!!` is `erased-evidence`: it stands for a value
+which is never made, and the compiler rejects every place which would read one, with "declared
+as `erased`, but is in fact used". An inline match on a type needs no hatch at all: its
+scrutinee is `scala.compiletime.erasedValue`.
 
 ## Categories
 
