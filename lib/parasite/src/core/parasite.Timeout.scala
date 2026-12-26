@@ -58,9 +58,16 @@ object Timeout:
     // handle is held only to cancel it, never returned.
     def process(expiry: Atomic[Long]): (Task[Unit] & Cancellable)^{action, monitor, probate} =
       task(n"timeout"):
-        while jl.System.currentTimeMillis < expiry() do snooze(expiry())
+        // The deadline is given up only if it is still the one which was seen to have passed:
+        // a nudge which moves it in between is honoured, and the wait goes on.
+        var expired = false
 
-        expiry() = Long.MinValue
+        while !expired do
+          val deadline = expiry()
+
+          if jl.System.currentTimeMillis < deadline then snooze(deadline)
+          else expired = expiry.replace(deadline, Long.MinValue)
+
         action
         relent()
 
@@ -79,17 +86,23 @@ class Timeout private
 extends anticipation.Durable:
   private val expiry: Atomic[Long] = Atomic(jl.System.currentTimeMillis + duration)
 
-  // [synchronized] process task var in non-Stateful Timeout
-  @scala.caps.unsafe.untrackedCaptures
+  // [synchronized] written only by the call to `reset` which re-armed the deadline, one at a
+  // time; volatile, so that the next such call cancels the watchdog this one started
+  @scala.caps.unsafe.untrackedCaptures @volatile
   private var process: (Task[Unit] & Cancellable)^{caps.any.only[anticipation.Durable]} =
     makeProcess(expiry)
 
   def alive: Boolean = expiry() != Long.MinValue
 
+  // A deadline which has passed is not moved: a timeout which has fired stays fired, however
+  // late a nudge arrives, until it is reset.
   def nudge(): Unit =
-    if expiry() != Long.MinValue then expiry() = jl.System.currentTimeMillis + duration
+    val next: Long = jl.System.currentTimeMillis + duration
+    expiry.since(deadline => if deadline == Long.MinValue then deadline else next).unit
 
-  def reset(): Unit = if expiry() == Long.MinValue then
-    expiry() = jl.System.currentTimeMillis + duration
-    process.cancel()
-    process = makeProcess(expiry)
+  // Of several calls, the one which takes the deadline out of its fired state starts the new
+  // watchdog.
+  def reset(): Unit =
+    if expiry.replace(Long.MinValue, jl.System.currentTimeMillis + duration) then
+      process.cancel()
+      process = makeProcess(expiry)

@@ -18,11 +18,10 @@ lib/adversaria/src/core/adversaria.Annotated.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/adversaria/src/core/adversaria.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 lib/ambience/src/core/ambience.Environment.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/ambience/src/core/ambience.Searchpath.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/anamnesis/src/core/anamnesis.Database.scala	0	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+lib/anamnesis/src/core/anamnesis.Database.scala	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/anthology/src/apk/anthology.Apk.scala	0	0	0	0	4	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/anthology/src/apk/anthology.Axml.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	1
 lib/anthology/src/apk/anthology_apk.scala	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
-lib/anthology/src/core/anthology.Compiler.scala	0	0	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/anthology/src/core/anthology.Toolchain.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	1	0	0	1	0	0	0	0	0
 lib/anthology/src/kotlin/anthology.Kotlinc.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	0	0	0	0	0	0	0	0	0
 lib/anthology/src/link/anthology_link.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0
@@ -69,7 +68,7 @@ lib/breviloquence/src/staged/breviloquence.InlinableStager.scala	0	0	0	0	0	0	0	0
 lib/breviloquence/src/test/breviloquence_test.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	1	0	0	0	0
 lib/burdock/src/core/burdock.internal.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/cacophony/src/core/cacophony.Audible.scala	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
-lib/cacophony/src/core/cacophony.Audio.scala	0	0	1	0	1	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
+lib/cacophony/src/core/cacophony.Audio.scala	0	0	0	0	1	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
 lib/cacophony/src/core/cacophony.Pcm.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/caduceus/src/test/caduceus_test.scala	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/caesura/src/core/caesura.Dsv.scala	0	0	0	0	0	0	0	0	1	1	3	1	0	0	0	0	0	0	0	0	0	2	0
@@ -196,7 +195,6 @@ lib/exegesis/src/core/exegesis.LspSession.scala	0	0	8	0	0	0	0	0	0	0	0	0	0	0	0	0	
 lib/exegesis/src/demo/exegesis_demoproxy.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/exegesis/src/demo/exegesis_demoserver.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/exegesis/src/test/exegesis_test.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0	0	0	0	0	0
-lib/exoskeleton/src/args/exoskeleton.Cli.scala	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/exoskeleton/src/args/exoskeleton_args.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/exoskeleton/src/completions/exoskeleton.Completion.scala	0	0	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/exoskeleton/src/completions/exoskeleton.Completions.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
@@ -481,7 +479,6 @@ lib/revolution/src/semver/revolution.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
 lib/rudiments/src/core/rudiments.Atomic.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/rudiments/src/core/rudiments.Defaulting.scala	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/rudiments/src/core/rudiments.Dynamical.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/rudiments/src/core/rudiments.Loop.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/rudiments/src/core/rudiments.Reserve.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/rudiments/src/core/rudiments.Sorting.scala	0	0	0	0	0	0	0	0	3	1	0	0	0	0	0	0	0	3	0	0	0	4	0
 lib/rudiments/src/core/rudiments.atomicMacros.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0	2	0	0	0	0	0
@@ -605,7 +602,7 @@ lib/vicarious/src/test/vicarious_test.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	
 lib/virility/src/core/virility.Roff.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/vivisection/src/core/vivisection.Debug.scala	3	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/vivisection/src/core/vivisection.Debuggee.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
-lib/vivisection/src/core/vivisection.Jdwp.scala	0	0	3	0	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
+lib/vivisection/src/core/vivisection.Jdwp.scala	0	0	2	0	2	3	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
 lib/vivisection/src/dap/vivisection.Dap.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 lib/vivisection/src/dap/vivisection.DapSession.scala	15	0	10	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/vivisection/src/demo/vivisection_demoserver.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0

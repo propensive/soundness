@@ -101,43 +101,39 @@ object Compiler:
     private val completion: Promise[Result] = Promise()
     private val relay: Relay[Process.Update] = Relay()
 
-    // [hidden-state]
-    @scala.caps.unsafe.untrackedCaptures
-    private var compilation: Optional[Task[Unit]] = Unset
-    // [hidden-state]
-    @scala.caps.unsafe.untrackedCaptures
-    private var errorCount: Int = 0
-    // [hidden-state]
-    @scala.caps.unsafe.untrackedCaptures
-    private var warningCount: Int = 0
+    // The compiler's task writes these while the caller, on its own thread, reads them: a
+    // process is returned before its compilation has finished. So each is an atomic cell, as
+    // `continuing` is; a plain field would let the caller read a count or a list of notices
+    // which the compiler had long since moved on from.
+    private val compilation: Atomic[Optional[Task[Unit]]] = Atomic(Unset)
+    private val errorCount: Atomic[Int] = Atomic(0)
+    private val warningCount: Atomic[Int] = Atomic(0)
     // Newest-first; reversed by the `notices` accessor.
-    // [hidden-state]
-    @scala.caps.unsafe.untrackedCaptures
-    private var noticeList: List[Notice] = Nil
+    private val noticeList: Atomic.Ref[List[Notice]] = Atomic.Ref(Nil)
 
     def put(notice: Notice): Unit =
-      noticeList = notice :: noticeList
+      noticeList.since(notice :: _)
       relay.put(Process.Update.Noticed(notice))
 
       notice.importance match
-        case Importance.Error   => errorCount += 1
-        case Importance.Warning => warningCount += 1
+        case Importance.Error   => errorCount.since(_ + 1)
+        case Importance.Warning => warningCount.since(_ + 1)
         case _                  => ()
 
     def put(progress: Progress): Unit =
       relay.put(Process.Update.Progressed(progress))
 
     def put(result: Result): Unit = completion.offer(result)
-    def put(task: Task[Unit]): Unit = compilation = task
-    def errors: Int = errorCount
-    def warnings: Int = warningCount
+    def put(task: Task[Unit]): Unit = compilation() = task
+    def errors: Int = errorCount()
+    def warnings: Int = warningCount()
 
     def complete()(using Monitor)
       ( using Tactic[Async.Error], (Event is Loggable)^ )
     :   Result =
 
       try completion.await() finally
-        safely(compilation.let(_.await()))
+        safely(compilation().let(_.await()))
         safely(relay.stop())
 
     def abort(): Unit = continuing() = false
@@ -157,7 +153,7 @@ object Compiler:
     // The diagnostics reported so far, oldest first: a strict snapshot for post-hoc
     // inspection, complete once `complete()` has returned. Live consumers should prefer
     // `updates`.
-    def notices: List[Notice] = noticeList.reverse
+    def notices: List[Notice] = noticeList().reverse
 
   enum Result derives Discernible:
     case Failure

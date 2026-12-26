@@ -60,13 +60,12 @@ object Database:
 class Database(size: Int) extends Findable:
   import Database.Relation
 
-  // [synchronized] id counter var in non-Stateful Database class
-  @scala.caps.unsafe.untrackedCaptures
-  private var nextId: Int = 1
+  // An atomic cell: `store` allocates under the database's lock, but a `Ref` made directly
+  // does not take it, and two of those must not be given one number.
+  private val nextId: Atomic[Int] = Atomic(1)
 
   def allocate[ref](): Ref of ref in this.type =
-    Universal.cast[Ref of ref in this.type](nextId).also:
-      nextId += 1
+    Universal.cast[Ref of ref in this.type](nextId.ere(_ + 1))
 
   type Topic <: Tuple
   type AllRelations = Tuple.Union[Topic]

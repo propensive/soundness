@@ -862,11 +862,12 @@ object Jdwp:
     private val pools: Registry.Shared[Long, Plumbing.Pool] = Registry.Shared()
     private[vivisection] val unclaimed: Relay[Event.Composite] = Relay()
 
-    // [synchronized] negotiated id-sizes var in Connection
-    @scala.caps.unsafe.untrackedCaptures
-    private var sizes0: IdSizes = IdSizes.bootstrap
+    // The sizes are negotiated on the thread which opens the connection, after the pump has
+    // started on its own and begun to read events with them: an atomic cell, so that the pump
+    // reads what was negotiated.
+    private val sizes0: Atomic[IdSizes] = Atomic(IdSizes.bootstrap)
 
-    def sizes: IdSizes = sizes0
+    def sizes: IdSizes = sizes0()
 
     private[vivisection] def register(kind: EventKind, request: Int)(handler: Halt => Unit): Unit =
       val slot = Connection.Slot(handler)
@@ -994,7 +995,7 @@ object Jdwp:
             if packet.code != 0 then Connection.Reply.Failed(packet.code)
             else Connection.Reply.Ok(packet.body)
       else if packet.commandSet == 64 && packet.command == 100 then
-        composites.put(Event.composite(Reader(packet.body, sizes0)))
+        composites.put(Event.composite(Reader(packet.body, sizes0())))
 
     // Fails every in-flight request and ends the event stream when the channel closes. The
     // in-flight failures come first, so a nested pump blocked on a reply observes its promise
@@ -1015,7 +1016,7 @@ object Jdwp:
     // particular error code as data (absent debug information) call this directly.
     private def submit(set: Int, command: Int)(write: Writer => Unit): Connection.Reply =
       val id = counter.ere(_ + 1)
-      val writer = Writer(sizes0)
+      val writer = Writer(sizes0())
       write(writer)
       val promise = Promise[Connection.Reply]()
       pending(_(id) = promise)
@@ -1054,16 +1055,16 @@ object Jdwp:
 
       submit(set, command)(write) match
         case Connection.Reply.Ok(data) =>
-          Reader(data, sizes0)
+          Reader(data, sizes0())
 
         case Connection.Reply.Failed(code) =>
           raise(Debugger.Error(Debugger.Error.Reason(code), t"command ($set, $command)"))
-          Reader(Array.empty[Byte], sizes0)
+          Reader(Array.empty[Byte], sizes0())
 
     // VirtualMachine (command set 1): negotiate the identifier sizes the rest of the session needs.
     private[vivisection] def negotiate()(using Tactic[Debugger.Error]): Unit =
       val reader: Reader^ = request(1, 7)(_ => ())
-      sizes0 = IdSizes(reader.int(), reader.int(), reader.int(), reader.int(), reader.int())
+      sizes0() = IdSizes(reader.int(), reader.int(), reader.int(), reader.int(), reader.int())
 
     // Reads `count` items in sequence. A helper rather than `map` over a range, because the reads
     // are ordered side effects and must run strictly left to right.
@@ -1275,7 +1276,7 @@ object Jdwp:
 
       submit(6, 2)(_.referenceTypeId(cls).methodId(method)) match
         case Connection.Reply.Ok(data) =>
-          val reader: Reader^ = Reader(data, sizes0)
+          val reader: Reader^ = Reader(data, sizes0())
           val argCount = reader.int()
 
           val slots = list(reader.int()): () =>

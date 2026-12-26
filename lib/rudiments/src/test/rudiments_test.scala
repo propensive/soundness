@@ -2728,6 +2728,25 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       . assert(_ == false)
 
+    suite(m"Loop tests"):
+      test(m"a loop running on one thread is stopped from another"):
+        val watch: Loop^{} = loop(())
+        val runnable: Runnable = () => watch.run()
+        val thread: Thread = Thread(runnable).tap(_.setDaemon(true)).tap(_.start())
+        Thread.sleep(500) // long enough for the running loop to have been compiled
+        watch.stop()
+        thread.join(5000)
+        thread.isAlive
+      . assert(_ == false)
+
+      test(m"a loop which was stopped before it ran does not iterate"):
+        val count: Atomic[Int] = Atomic(0)
+        val watch: Loop^{} = loop(count.since(_ + 1))
+        watch.stop()
+        watch.run()
+        count()
+      . assert(_ == 0)
+
     suite(m"erased value tests"):
       test(m"an erased value satisfies an erased parameter"):
         def belmont(using erased casket: Casket): Text = t"Belmont"
