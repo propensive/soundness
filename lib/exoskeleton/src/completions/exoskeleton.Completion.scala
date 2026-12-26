@@ -76,16 +76,15 @@ extends Cli:
   // Whether any suggestions have been offered yet for the focused argument. Flags registered
   // before this point were checked before subcommand dispatch, so they are "global": they apply
   // regardless of (and may influence) which subcommand is chosen.
-  // [hidden-state] mutable completion state in case class
-  @scala.caps.unsafe.untrackedCaptures
-  private var dispatchSuggested: Boolean = false
+  private val dispatchSuggested: Atomic.Bool = Atomic(false)
 
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  var explanation: Optional[Text] = Unset
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  var cursorSuggestions: List[Suggestion] = Nil
+  // A completion is a value which anything holding it may add to, like its registers above,
+  // so its explanation and suggestions are kept in atomic cells.
+  private val explanation0: Atomic.Ref[Optional[Text]] = Atomic.Ref(Unset)
+  private val cursorSuggestions0: Atomic.Ref[List[Suggestion]] = Atomic.Ref(Nil)
+
+  def explanation: Optional[Text] = explanation0()
+  def cursorSuggestions: List[Suggestion] = cursorSuggestions0()
 
   def proceed: Boolean = true
 
@@ -116,17 +115,17 @@ extends Cli:
       // operand at that position, or empty if the word has not been started.
       if operands.head == argument then
         val allSuggestions = discoverable.discover(argument(), tab)
-        if !allSuggestions.nil then cursorSuggestions = allSuggestions
+        if !allSuggestions.nil then cursorSuggestions0() = allSuggestions
 
       if flag.matches(argument) && currentArgument == argument.position + 1 then
         val operand = operands.seek(_.position == currentArgument).let(_()).or(t"")
         val allSuggestions = discoverable.discover(operand, tab)
-        if !allSuggestions.nil then cursorSuggestions = allSuggestions
+        if !allSuggestions.nil then cursorSuggestions0() = allSuggestions
 
     if !flag.secret then
       flags(_(flag) = discoverable)
       operand.let: name => operandNames(_(flag) = name)
-      if !dispatchSuggested then globalFlags(_.add(flag))
+      if !dispatchSuggested() then globalFlags(_.add(flag))
 
   override def record(statuses: List[Status]): Unit =
     statuses.each: status => this.statuses(_(status) = ())
@@ -143,7 +142,7 @@ extends Cli:
     interpreter.locate(parameters, flag)
 
   override def explain(update: (Optional[Text] aka "prior") ?=> Optional[Text]): Unit =
-    explanation = update(using explanation.aka["prior"])
+    explanation0() = update(using explanation.aka["prior"])
 
   override def suggest
     ( argument: Argument,
@@ -152,9 +151,9 @@ extends Cli:
       suffix:   Text ) =
 
     if focused(argument) then
-      dispatchSuggested = true
+      dispatchSuggested() = true
 
-      cursorSuggestions = update(using cursorSuggestions.aka["prior"]).map: suggestion =>
+      cursorSuggestions0() = update(using cursorSuggestions.aka["prior"]).map: suggestion =>
         if suggestion.expanded then suggestion
         else suggestion.copy(core = prefix+suggestion.core+suffix, expanded = true)
 

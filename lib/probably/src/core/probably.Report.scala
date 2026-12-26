@@ -173,20 +173,16 @@ final class Report():
   // The sink is a PURE function (`->`): `Report` appears as a pure type throughout the
   // `Inclusion` machinery, so it may not retain a capability — and a real sink (writing
   // through a host's untracked `OutputStream` under a `Mutex`) satisfies purity naturally.
-  // [hidden-state] pure sink var on pure-typed Report
-  @scala.caps.unsafe.untrackedCaptures
-  private var sink: Optional[TestEvent -> Unit] = Unset
+  private val sink: Atomic.Ref[Optional[TestEvent -> Unit]] = Atomic.Ref(Unset)
 
-  private[probably] def stream(sink1: TestEvent -> Unit): Unit = sink = sink1
+  private[probably] def stream(sink1: TestEvent -> Unit): Unit = sink() = sink1
 
-  private[probably] def emit(event: => TestEvent): Unit = sink.let(_(event))
+  private[probably] def emit(event: => TestEvent): Unit = sink().let(_(event))
 
-  // [hidden-state] plain var on pure-typed Report
-  @scala.caps.unsafe.untrackedCaptures
-  private var failure0: Optional[(Throwable, Set[Test.Id])] = Unset
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  private var pass: Boolean = false
+  // A report is shared by every thread which records a verdict, so what it keeps besides the
+  // entries is kept in atomic cells.
+  private val failure0: Atomic.Ref[Optional[(Throwable, Set[Test.Id])]] = Atomic.Ref(Unset)
+  private val pass: Atomic.Bool = Atomic(false)
 
   private[probably] val lines: ReportLine.Suite = ReportLine.Suite(Unset)
 
@@ -202,9 +198,9 @@ final class Report():
     scm.TreeMap[Test.Id, scm.ArrayBuffer[Verdict.Detail]]()
     . withDefault(_ => scm.ArrayBuffer[Verdict.Detail]())
 
-  private[probably] def failure: Optional[(Throwable, Set[Test.Id])] = failure0
+  private[probably] def failure: Optional[(Throwable, Set[Test.Id])] = failure0()
 
-  def passed: Boolean = failure0.absent && pass
+  def passed: Boolean = failure0().absent && pass()
 
   def resolve(suite: Optional[Testable]): ReportLine.Suite =
     suite.lay(lines): suite =>
@@ -227,7 +223,7 @@ final class Report():
           active.to[List].map(TestEvent.Ref.of(_)),
           java.lang.System.currentTimeMillis )
 
-    failure0 = (error, active)
+    failure0() = (error, active)
 
   // Records one run at one coordinate of one test, creating the test's entry on first
   // sight. Repeated runs of the same coordinates accumulate in that cell; `headline`, when
@@ -289,5 +285,5 @@ final class Report():
   // no-op without one). A run in which nothing was counted has not passed.
   def complete(): Unit =
     val all = entries(lines).filter(counted)
-    pass = failure0.absent && all.nonEmpty && !all.exists(failing)
+    pass() = failure0().absent && all.nonEmpty && !all.exists(failing)
     emit(TestEvent.RunCompleted(passed, java.lang.System.currentTimeMillis))

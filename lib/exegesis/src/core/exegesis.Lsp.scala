@@ -882,30 +882,19 @@ object Lsp:
 
   object Document:
     private[exegesis] def state(uri: Text, language: Text, version: Int, text: Text): State =
-      val state = State(uri, language)
-      state.version0 = version
-      state.text0 = text
-      state
+      State(uri, language, version, text)
 
-    // The store-side record of one open document: pure, mutable data owned by the session and
-    // mutated only by the single-threaded dispatch loop. The line index is built lazily and
-    // invalidated by every edit. All offsets are in UTF-16 code units, which is both the
-    // protocol's default position encoding and the unit of `Text`'s underlying characters, so no
-    // transcoding is needed.
-    private[exegesis] class State(val uri: Text, val language: Text):
-      // [hidden-state] document state vars in non-Stateful class
-      @scala.caps.unsafe.untrackedCaptures private[Document] var version0: Int = 0
-      // [hidden-state]
-      @scala.caps.unsafe.untrackedCaptures private[Document] var text0: Text = t""
-      // [hidden-state]
-      @scala.caps.unsafe.untrackedCaptures private var index: Optional[Array[Int]^{}] = Unset
-
-      def version: Int = version0
-      def text: Text = text0
+    // The store-side record of one open document: an immutable value, which the session
+    // replaces with the next one at every edit. The line index is built once, when it is first
+    // asked for. All offsets are in UTF-16 code units, which is both the protocol's default
+    // position encoding and the unit of `Text`'s underlying characters, so no transcoding is
+    // needed.
+    private[exegesis] class State
+      ( val uri: Text, val language: Text, val version: Int, val text: Text ):
 
       // Offsets of the first character of each line. Lines are delimited by `\n`, `\r\n` or `\r`,
       // per the protocol.
-      def lineStarts: Array[Int]^{} = index.or:
+      lazy val lineStarts: Array[Int]^{} =
         // The first line starts at offset 0; each line ending adds the next line's start.
         val buffer = Scroll[Int]()
         buffer.append(0)
@@ -922,9 +911,7 @@ object Lsp:
 
           next += 1
 
-        val starts: Array[Int]^{} = buffer.freeze
-        index = starts
-        starts
+        buffer.freeze
 
       // The offset of a protocol position, clamped (as the protocol requires) to the document: a
       // line beyond the end resolves to the end of the text, and a character beyond the end of
@@ -956,23 +943,25 @@ object Lsp:
       // The chain runs on the stdlib view with an explicit match rather than umbrella `each` and
       // `let`/`or`: extension resolution inside a lambda typed under the enclosing call's live
       // type variables crashes the compiler (the `wildApprox` assertion; scala/scala3#24824).
-      def edit(version: Int, changes: List[TextDocumentContentChangeEvent]): Unit =
+      def edit(version: Int, changes: List[TextDocumentContentChangeEvent]): State =
+        var state: State = this
+
         changes.each: change =>
           change.range match
             case range: Range =>
-              val string = text.s
-              val start = offset(range.start)
-              val end = java.lang.Math.max(offset(range.end), start)
+              val string = state.text.s
+              val start = state.offset(range.start)
+              val end = java.lang.Math.max(state.offset(range.end), start)
 
-              text0 =
+              val spliced =
                 (string.substring(0, start).nn + change.text.s + string.substring(end).nn).tt
 
+              state = State(uri, language, state.version, spliced)
+
             case _ =>
-              text0 = change.text
+              state = State(uri, language, state.version, change.text)
 
-          index = Unset
-
-        version0 = version
+        State(uri, language, version, state.text)
 
   // A live view of one open document, lent to a handler for the duration of one dispatch. The
   // handle is a capability, so it cannot leave the handler's scope; the `Text` values it returns
@@ -1030,12 +1019,12 @@ object Lsp:
   class Workspace private[exegesis] (session: LspSession^) extends caps.ExclusiveCapability:
     def documents: List[Text] = session.uris
     def document(uri: Text): Optional[TextDocumentItem] = session.snapshot(uri)
-    def processId: Optional[Int] = session.processId0
-    def clientInfo: Optional[ClientInfo] = session.clientInfo0
-    def root: Optional[Text] = session.rootUri0
-    def folders: List[Folder] = session.folders0
-    def clientCapabilities: Json = session.clientCapabilities0
-    def trace: Optional[Text] = session.trace0
+    def processId: Optional[Int] = session.initiation().processId
+    def clientInfo: Optional[ClientInfo] = session.initiation().clientInfo
+    def root: Optional[Text] = session.initiation().rootUri
+    def folders: List[Folder] = session.initiation().folders
+    def clientCapabilities: Json = session.initiation().capabilities
+    def trace: Optional[Text] = session.trace0()
     def client: Lsp.Client^{this} = session.client0
 
   // Handler context shapes. A document-scoped (`Focused`) handler is lent the current document,
