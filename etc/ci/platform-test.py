@@ -16,6 +16,10 @@ each. The status is 0 if every suite passed, and 1 otherwise.
   --timeout <secs>   how long one suite may run before it is stopped (300)
   --no-build         run what the last build made, without building
   --list             name the suites the program has, and run none
+  --fume             have fume run the program's suites, in place of this script: the run is
+                     shown as it happens, recorded, and on fume's dashboard, as the JVM's are;
+                     `--timeout` is then how long the whole run may take, and there is none
+                     unless it is given
 
 The terms are a selection, as `fume run` takes one, and are given to each suite.
 """
@@ -82,6 +86,44 @@ def command(name, path, arguments):
   quoted = ' '.join("'" + argument.replace("'", "'\\''") + "'" for argument in arguments)
   return ['adb', 'shell', f'CLASSPATH={DEVICE} app_process /data/local/tmp platformtests.Main {quoted}']
 
+# What runs the program on the device, for a host which gives it arguments as any program is
+# given them. `adb shell` hands its words to the device's shell as one line, which would split
+# a term at its spaces and expand its globs, so each argument is quoted for that shell. `-T`
+# asks for no terminal: the frames arrive as they were written, apart from what is printed,
+# and the status is the program's. Stopping `adb` leaves what it started running, so a signal
+# stops that first.
+WRAPPER = f"""#!/bin/sh
+line=''
+for argument in "$@"; do
+  case $argument in *"'"*) echo "an argument with a quote in it cannot be given to the device" >&2; exit 2;; esac
+  line="$line '$argument'"
+done
+adb shell -T "CLASSPATH={DEVICE} app_process /data/local/tmp platformtests.Main $line" &
+child=$!
+trap 'adb shell pkill -f platformtests.Main; kill $child 2>/dev/null' INT TERM
+wait $child
+"""
+
+# The command which runs the program, for fume to add its own arguments to: `--suites`, or
+# `--frames`, a suite and the selection. A component is given them on wasmtime's command line,
+# and a device through a script which quotes them for it.
+def program(name, path):
+  if name == 'wasi': return WASMTIME + [path]
+
+  if name == 'android':
+    script = os.path.join(ROOT, 'out', 'platform-tests', 'android-suites')
+    open(script, 'w').write(WRAPPER)
+    os.chmod(script, 0o755)
+    return [script]
+
+  return command(name, path, [])
+
+# One operand for `--program`: the words, each in quotes if it has a space in it.
+def operand(words):
+  for word in words:
+    if "'" in word or '"' in word: sys.exit(f'platform-test: fume cannot be given a command with a quote in it: {word}')
+  return ' '.join(f"'{word}'" if ' ' in word or not word else word for word in words)
+
 def prepare(name, path):
   if name == 'js': need('node', 'runs the suites of Scala.js')
   if name == 'wasi': need('wasmtime', 'runs the WebAssembly component')
@@ -128,19 +170,31 @@ def main():
   arguments = sys.argv[1:]
   if not arguments or arguments[0] in ('-h', '--help'): sys.exit(__doc__)
   name = arguments.pop(0)
-  only, timeout, fresh, listing, terms = [], 300, True, False, []
+  only, timeout, limited, fresh, listing, fume, terms = [], 300, False, True, False, False, []
 
   while arguments:
     argument = arguments.pop(0)
     if argument == '--only': only.append(arguments.pop(0))
-    elif argument == '--timeout': timeout = int(arguments.pop(0))
+    elif argument == '--timeout': timeout, limited = int(arguments.pop(0)), True
     elif argument == '--no-build': fresh = False
     elif argument == '--list': listing = True
+    elif argument == '--fume': fume = True
     else: terms.append(argument)
 
   module, universe, artifact = target(name)
   path = build(module, universe, artifact, fresh)
   prepare(name, path)
+
+  if fume:
+    # `FUME` names another fume than the one on the path, as it does for `etc/doccheck.py`
+    runner = os.environ.get('FUME', 'fume')
+    need(runner, 'was asked to run the suites')
+    if len(only) > 1: sys.exit('platform-test: fume runs one suite, or all of them: give --only once')
+    chosen = ['--suite', only[0]] if only else []
+    # fume's limit is on the whole run, where this script's is on each suite: none unless asked
+    if limited: chosen += ['--timeout', str(timeout)]
+    run = subprocess.run([runner, 'run', '--program', operand(program(name, path)), '--platform', name] + chosen + terms, cwd=ROOT)
+    sys.exit(run.returncode)
 
   listed = subprocess.run(command(name, path, ['--suites']), capture_output=True, text=True, timeout=120)
   suites = [line.strip() for line in listed.stdout.split('\n') if re.fullmatch(r'[\w.$]+', line.strip())]
