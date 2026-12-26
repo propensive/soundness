@@ -1486,6 +1486,12 @@ entry .Streamer   writes a run's `TestEvent`s as length-prefixed BinTEL frames t
       event under a mutex, closes the stream, and returns the suite's status: 0 passed, 1
       failures, 2 the suite or the machinery threw.
 
+      `stream(suite, arguments, write)` takes the `Suite` itself and a function which is
+      given each frame whole, its length included, one at a time. It names nothing of the
+      JVM's, so it is what a program uses where a suite cannot be found by its name
+      (Scala.js, Scala Native, a WebAssembly component): the program writes each frame to
+      its standard output, and a host reads the run as it reads one from `Standalone`.
+
 entry .Standalone   the entry point for running one suite in a JVM of its own
   detail
       `java -cp <classpath> probably.Standalone <suite> <term>…` is what a host launches
