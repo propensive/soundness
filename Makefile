@@ -131,6 +131,25 @@ ci:
 wasm-e2e:
 	./etc/ci/wasm-e2e.sh
 
+# The suites on the platforms which are not the JVM: Fury builds one program of every suite
+# for each (`suites/<platform>` in build.tel), and each suite is run in a process of its own.
+# Selection terms pass through as `make test-native TESTS='parser*'`; one suite alone is
+# `python3 etc/ci/platform-test.py native --only hieroglyph.Tests`. They are not part of
+# `make build` or `make attest`: Fury is not a pinned tool yet.
+test-js:
+	python3 etc/ci/platform-test.py js $(TESTS)
+
+test-wasi:
+	python3 etc/ci/platform-test.py wasi $(TESTS)
+
+test-native:
+	python3 etc/ci/platform-test.py native $(TESTS)
+
+test-android:
+	python3 etc/ci/platform-test.py android $(TESTS)
+
+test-platforms: test-native test-js test-wasi test-android
+
 # Links the programs of `tests/sizes` with Scala.js and checks that none reaches more of the
 # Java or Scala standard library than `etc/link-size-baseline.tsv` records (#2815); then links
 # `jslink`, the program which reaches the libraries those do not, so that a reference to a class
@@ -248,4 +267,4 @@ matrix:
 	    $(foreach scala,3.6.1 3.6.2 3.6.3 3.6.4 3.7.0 3.7.1 3.7.1 main, \
 			    $(MAKE) bootstrap/$(scala):$(jdk);))
 
-.PHONY: publishLocal docs translations plumbing build dev ci check-givens check-while check-escapes check-equality check-scratch unsafety wasm-e2e sizes doccheck fuelcheck test bench matrix attest verify-attest push release tools snapshot snapshot-prune xek-fetch
+.PHONY: publishLocal docs translations plumbing build dev ci check-givens check-while check-escapes check-equality check-scratch unsafety wasm-e2e test-js test-wasi test-native test-android test-platforms sizes doccheck fuelcheck test bench matrix attest verify-attest push release tools snapshot snapshot-prune xek-fetch

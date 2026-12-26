@@ -181,7 +181,7 @@ object Unicode:
   lazy val unicodeData: Map[Text, Char | Text] =
     val in: ji.InputStream =
       Optional(runtimeClass(this).getResourceAsStream("/hieroglyph/UnicodeData.txt"))
-      . or(remoteUnicodeData("UnicodeData.txt".tt))
+      . or(remoteUnicodeData("UNIDATA/UnicodeData.txt".tt))
       . or(panic(m"could not find hieroglyph/UnicodeData.txt on the classpath"))
 
     val entries =
@@ -237,7 +237,7 @@ object Unicode:
 
     val in: ji.InputStream =
       Optional(runtimeClass(this).getResourceAsStream("/hieroglyph/EastAsianWidth.txt"))
-      . or(remoteUnicodeData("EastAsianWidth.txt".tt))
+      . or(remoteUnicodeData("UNIDATA/EastAsianWidth.txt".tt))
       . or(panic(m"could not find hieroglyph/EastAsianWidth.txt on the classpath"))
 
     val stream = scala.io.Source.fromInputStream(in).getLines().map(Text(_)).to(Chain)

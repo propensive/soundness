@@ -47,6 +47,16 @@ import rudiments.*
 // format component's JVM backend calls this; the formats `javax.imageio` cannot read (WebP has no
 // reader on any standard JRE) simply do not, and use their pure codec on every platform.
 private[hallucination] object ImageIo:
+  // Whether this virtual machine has `javax.imageio` at all. Android's has not, nor
+  // `java.awt.image`, so a format's backend asks this, once, and uses its pure codec there, as
+  // it does on Scala.js and Scala Native. It is asked by name so that asking does not itself
+  // need the class.
+  val available: Boolean =
+    try
+      Class.forName("javax.imageio.ImageIO")
+      true
+    catch case error: ClassNotFoundException => false
+
   def decode(format: Rasterizable, data: Data): Raster raises Raster.Error =
     val reader: ji.ImageReader =
       ji.ImageIO.getImageReadersByFormatName(format.name.s).nn.next().nn

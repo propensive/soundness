@@ -155,6 +155,11 @@ TAGS = {
 TAG = re.compile(r'\[([a-z][a-z-]+)\]')
 
 
+# Whether a source is a suite's: `src/test`, or `src/test-jvm`, which holds the tests whose
+# measure only the JDK has.
+def tested(path):
+  return '/src/test/' in path or '/src/test-jvm/' in path
+
 def strip(line):
   line = re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', line)
   return line.split('//', 1)[0]
@@ -216,7 +221,7 @@ def census(path):
       row['stdlibRound'] += len(ROUND.findall(line))
       row['stdlibIterator'] += len(ITERATOR.findall(line))
       row['collectionImport'] += 1 if IMPORT.match(line) else 0
-      if '/src/test/' not in path: row['ambientStrategy'] += len(AMBIENT.findall(line))
+      if not tested(path): row['ambientStrategy'] += len(AMBIENT.findall(line))
 
       for match in SHAPE.finditer(line):
         shape = '.stdlib'+re.sub(r'\s+', '', match.group(1) or '')
@@ -307,7 +312,7 @@ if '--stdlib' in sys.argv:
   for path, (_, _, shapes) in results.items():
     for shape, count in shapes.items():
       counts[shape] = counts.get(shape, 0) + count
-      if '/src/test/' in path: tests[shape] = tests.get(shape, 0) + count
+      if tested(path): tests[shape] = tests.get(shape, 0) + count
 
   for shape, count in sorted(counts.items(), key=lambda item: -item[1]):
     print(f'{count:5}  {shape:28} {tests.get(shape, 0):5} in tests')

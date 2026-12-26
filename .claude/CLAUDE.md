@@ -57,6 +57,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `etc/stdlib-reach-baseline.tsv` (`regex`, `charset`, `bignum`): it is the queue of what is
   left, where the link census is the measure of what matters.
 
+## Platform tests
+
+- `make test-native`, `test-js`, `test-wasi` and `test-android` (`test-platforms` for all four)
+  run the suites where there is no JVM: `etc/ci/platform-test.py <platform>` has Fury build
+  one program of every enrolled suite (`suites/<platform>` in `build.tel`: an executable, a
+  script for Node, a `wasi:cli/run` component for wasmtime, an APK run by `app_process` on
+  whatever `adb` reaches), asks it which suites it has, and runs each in a process of its
+  own. A suite's output is in `out/platform-tests/<platform>/<suite>.log`; `--only <suite>`
+  runs one, and `--no-build` runs what was built last. They need `fury`, and are not part of
+  `make build` or `make attest`.
+- Nothing there finds a suite by name, so the program's suites are those its module includes:
+  a macro (`tests/platform/roster`) reads every `META-INF/services/probably.Suite` on its
+  compile classpath. A suite is enrolled by an `include <library>/test` line in
+  `suites/portable` (every platform), `suites/trigonometric` (not WASI, whose library has no
+  `sin`) or `suites/hosted` (the JVM and Scala Native: threads, resources, files).
+- A test whose measure is in the JDK (`java.time`, `MessageDigest`, `Character.UnicodeScript`)
+  cannot be linked anywhere else and takes its whole suite with it. It goes in
+  `lib/<name>/src/test-jvm/<name>.JvmTests.scala`, an `object JvmTests extends Suite(…)` of
+  its own, which `Tests` in `build.mill` compiles where the directory exists and `build.tel`
+  names under `universe jvm`.
+- A suite which will not link for Scala Native says only that symbols are unreachable
+  (propensive/fury#53); a reference to a JDK class from an `inline` method is found by
+  reading which definitions name it. `-Zbolt-codes`, which Fury passes, is kept out of what
+  `demilitarize` compiles (`larceny`), since it takes the code out of a macro's message.
+
 ## Benchmarks
 
 - Each library's benchmarks live in `lib/<name>/src/bench` and are declared as `object bench

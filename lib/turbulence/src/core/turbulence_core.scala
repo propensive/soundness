@@ -433,3 +433,9 @@ extension (stream: Chain[Data])
           if count > 0 then jl.System.arraycopy(focus, offset, array, arrayOffset, count)
           offset += count
           count
+
+// `Truncation` moved to zephyrine, with `Stream.Source`, whose pull raises it; the name is kept
+// here for the modules that import it from turbulence. It is exported from this file, and not
+// from one named for it: a file with a dot in its name has a package object whose name is
+// encoded, and Fury fails a module which has one (propensive/fury#52).
+export zephyrine.Truncation

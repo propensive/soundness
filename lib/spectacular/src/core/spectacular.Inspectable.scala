@@ -502,7 +502,7 @@ object Inspectable extends Inspectable2:
         val subscript = index.tt.s.map { digit => (digit + 8272).toChar }.mkString
         (subscript+insp().text(value).s).tt
 
-      . mkString("⦋"+arrayPrefix(runtimeClass(array).getName.nn), "∣", "⦌").tt
+      . mkString("⦋"+arrayPrefix(array), "∣", "⦌").tt
 
   given arraySeq: [element, arraySeq <: scm.ArraySeq[element]]
   =>  ( inspectable: -> element is Inspectable )
@@ -514,7 +514,7 @@ object Inspectable extends Inspectable2:
         val subscript = index.tt.s.map { digit => (digit + 8272).toChar }.mkString
         (subscript+insp().text(value).s).tt
 
-      . mkString("⦋"+arrayPrefix(runtimeClass(array.array).getName.nn), "∣", "⦌ₛ").tt
+      . mkString("⦋"+arrayPrefix(array.array), "∣", "⦌ₛ").tt
 
   // Exact `Self`, for the reason given at `set` above. A chain may retain capabilities, which
   // the instance names as a parameter: inspecting one evaluates nothing, so it needs none.
@@ -539,7 +539,7 @@ object Inspectable extends Inspectable2:
     val insp: () -> (element is Inspectable) = () => inspectable
 
     array =>
-      val builder = TextBuilder().append((arrayPrefix(runtimeClass(array).getName.nn)+"⁅").tt)
+      val builder = TextBuilder().append((arrayPrefix(array)+"⁅").tt)
       var index = 0
 
       while index < array.length do
@@ -550,7 +550,29 @@ object Inspectable extends Inspectable2:
 
       builder.append("⁆".tt)()
 
-  private def arrayPrefix(string: String): String =
+  // The mark of an array's elements, and after it the number of its dimensions, if more than
+  // one. An array of primitives is known by what it is, on every platform. An array of arrays
+  // is one of objects, and how deep it goes, and what is at the bottom, is read from its
+  // class's name where that is its descriptor, such as `[[I`: the JVM and Scala.js name it
+  // so, and Scala Native names the class of its own which holds the elements.
+  private def arrayPrefix(array: Any): String = array match
+    case _: scala.Array[Byte]    => "🅱"
+    case _: scala.Array[Char]    => "🅲"
+    case _: scala.Array[Double]  => "🅳"
+    case _: scala.Array[Float]   => "🅵"
+    case _: scala.Array[Int]     => "🅸"
+    case _: scala.Array[Long]    => "🅹"
+    case _: scala.Array[Short]   => "🆂"
+    case _: scala.Array[Boolean] => "🆉"
+
+    case _: scala.Array[?] =>
+      val name: String = runtimeClass(array).getName.nn
+      if name.startsWith("[[") then descriptorPrefix(name) else "🅻"
+
+    case _ =>
+      "🯄"
+
+  private def descriptorPrefix(string: String): String =
     val brackets = string.count(_ == '[')
 
     val arrayType = string.charAt(brackets) match
@@ -571,7 +593,7 @@ object Inspectable extends Inspectable2:
         val digits = brackets.tt.s.map: digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".charAt(digit - '0')
         digits.tt
 
-    arrayType+dimension//+renderBraille(string.split("@").nn(1).nn)
+    arrayType+dimension
 
   // A pure thunk like the collection instances above; see that comment.
   given option: [value] => (inspectable: -> value is Inspectable) => Option[value] is Inspectable =

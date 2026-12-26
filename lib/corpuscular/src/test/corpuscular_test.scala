@@ -72,7 +72,10 @@ object Tests extends Suite("checksum", m"Corpuscular tests"):
           (0 to 9).exists: offset =>
             val input = bytes(size + offset)
             val expected = java.util.zip.Adler32()
-            expected.update(input, offset, size)
+
+            // Scala Native's `Adler32` reads the first byte of a range before it asks whether
+            // there is one, so it is not given an empty range at the end of the array
+            if size > 0 then expected.update(input, offset, size)
             val whole = Adler32()
             whole.update(input, offset, size)
             val parts = Adler32()
@@ -235,7 +238,7 @@ object Tests extends Suite("checksum", m"Corpuscular tests"):
           adler.update(data, 0, third)
           adler.update(data, third, length - third)
           val jdk = java.util.zip.Adler32()
-          jdk.update(data, 0, length)
+          if length > 0 then jdk.update(data, 0, length) // as above, for Scala Native
           adler.value != jdk.getValue
       . assert(_ == 0)
 

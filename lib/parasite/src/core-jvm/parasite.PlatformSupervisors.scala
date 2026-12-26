@@ -38,39 +38,51 @@ import vacuous.*
 
 import Async.nominative
 
+// Whether this virtual machine has Loom's virtual threads, which is a fixed property of it and so
+// is asked once, with a thread which does nothing, rather than of every fork. Two answers are
+// "no", and only they are kept: an `UnsupportedOperationException` from a JVM which has the
+// method but not the feature, and a `NoSuchMethodError` from Android, whose `Thread` has no such
+// method. Anything else (an `OutOfMemoryError`, say) propagates and the question is asked again,
+// so a passing failure cannot pin the process to platform threads.
+private[parasite] object Loom:
+  lazy val available: Boolean =
+    try
+      Thread.ofVirtual().nn.start: () => ()
+      true
+    catch
+      case error: UnsupportedOperationException => false
+      case error: NoSuchMethodError             => false
+
 // The supervisors which differ by platform, mixed into `object Supervisor` so that they are
 // `Supervisor.Virtual`, `Supervisor.Adaptive` and `Supervisor.Pooled` on every platform. This is
 // the JVM's: its virtual threads come from Loom, and Scala Native compiles twins (in
-// `core-native`) which fork platform threads instead, since there is no Loom on native.
+// `core-native`) which fork platform threads instead, since there is no Loom on native. Nor is
+// there on Android, which runs this source: there each of the three does as its Scala Native
+// twin does, since `Virtual` is a request for cheap concurrency, honoured with the cheapest
+// there is.
 private[parasite] trait PlatformSupervisors extends anticipation.Durable:
   this: Supervisor.type^ =>
 
-  object Virtual extends ThreadSupervisor:
+  object Virtual extends ThreadSupervisor uses PlatformSupervisors.this:
     def name: Name[Async] = n"virtual"
 
     def fork(name: () => Optional[Text])(block: => Unit): Strand =
-      Strand.Threaded(Thread.ofVirtual().nn.start{ () => block }.nn)
+      if Loom.available then Strand.Threaded(Thread.ofVirtual().nn.start{ () => block }.nn)
+      else Platform.fork(name)(block)
 
   object Adaptive extends ThreadSupervisor uses PlatformSupervisors.this:
     def name: Name[Async] = n"adaptive"
 
-    // Virtual-thread support is a deterministic property of the JVM, so it is probed once with
-    // a no-op thread rather than trial-forked per task. A dedicated probe means a transient
-    // failure (e.g. OutOfMemoryError) on a real fork cannot mis-pin the process to platform
-    // threads: only `UnsupportedOperationException` — the deterministic outcome — is cached;
-    // anything else propagates and the probe is retried on the next fork.
-    private lazy val virtual: Boolean =
-      try
-        Thread.ofVirtual().nn.start: () => ()
-        true
-      catch case error: UnsupportedOperationException => false
-
-    def fork(name: () => Optional[Text])(block: => Unit): Strand =
-      if virtual then Virtual.fork(name)(block) else Platform.fork(name)(block)
+    def fork(name: () => Optional[Text])(block: => Unit): Strand = Virtual.fork(name)(block)
 
   // The JVM pooling supervisor: its carriers are virtual threads, so a task which blocks its
   // carrier costs nothing more than a parked virtual thread, and a burst of blocked tasks grows
-  // the pool without occupying platform threads.
+  // the pool without occupying platform threads. Without Loom its carriers are platform threads.
   object Pooled extends Supervisor.Pooling:
     def name: Name[Async] = n"pooled"
-    protected def spawn(runnable: Runnable^): Thread = Thread.ofVirtual().nn.start(runnable).nn
+
+    protected def spawn(runnable: Runnable^): Thread =
+      if Loom.available then Thread.ofVirtual().nn.start(runnable).nn else
+        val thread = new Thread(runnable)
+        thread.start()
+        thread

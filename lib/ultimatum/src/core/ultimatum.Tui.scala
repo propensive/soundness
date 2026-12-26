@@ -731,7 +731,10 @@ object Tui:
 
         refresh(changed)
 
-    update def run(events: Iterator[Terminal.Event]^): Unit =
+    // The events are whoever's they are, named as `cap`, and not taken as the form's own: a
+    // terminal's are the terminal's, which the form's root also reads, and an iterator which hid
+    // the terminal would not be separate from that root.
+    update def run[cap^](events: Iterator[Terminal.Event]^{cap}): Unit =
       requestRefresh(Set())
       var running = true
 

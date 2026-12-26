@@ -40,12 +40,10 @@ import anticipation.*
 package stdios:
   given muteStdio: Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
 
+  // A platform need not have all three: Scala.js has no standard input, and its `System.in` is
+  // null, which `Stdio` takes as a stream with nothing to read.
   given javaLangSystemStdio: (termcap: Termcap) => Stdio =
-    Stdio
-      ( jl.System.out.nn,
-        jl.System.err.nn,
-        jl.System.in.nn,
-        termcap )
+    Stdio(jl.System.out, jl.System.err, jl.System.in, termcap)
 
   given fileDescriptorStdio: (termcap: Termcap) => Stdio =
     Stdio

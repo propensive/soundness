@@ -118,7 +118,10 @@ object Ductile:
 
             if !result.isMalformed then result else
               stage.sanitizer.sanitize(base + in.position, stage.encoding).let(out.put(_))
-              in.position(in.position + result.length)
+              // A decoder which keeps the bytes it has read of a character, as Android's do, may
+              // count among the malformed ones some which came in an earlier buffer, and so
+              // more than are left in this one.
+              in.position(Math.min(in.limit, in.position + result.length))
               decode(in, out, base, last)
 
           // Decode region bytes `[start, sourceOffset + sourceLength)` through

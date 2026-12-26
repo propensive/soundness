@@ -141,7 +141,10 @@ object protointernal extends anteprotointernal:
         val components = count.components.stdlib
         val nonzero = components.filter(_(1) != 0)
         val shown = if nonzero.isEmpty then components.takeRight(1) else nonzero
-        shown.map { (unit, count) => count.tt.s+unit }.mkString(" ").tt
+
+        // Mapped as a list, and not as the map it is: a standard-library map which is mapped
+        // to anything but pairs is mapped as if to pairs on Scala Native, and fails
+        shown.toList.map { (unit, count) => count.tt.s+unit }.mkString(" ").tt
 
     // The components of a `Quanta` are recovered by a macro reading its type, so inspection has to
     // be inline too — and therefore comes as the same pair as `showable`, with structured `Self`

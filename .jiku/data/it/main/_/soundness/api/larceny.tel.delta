@@ -1,11 +1,18 @@
 jiku 2 language
 
-@ 0 3 0 0d876bc48f92ffa6075875d28c769e78
+!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
+!     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
+!     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
+@ 0 6 0 06bd9b47a53376441801b5ea6491d595
 +     La libreria è l'unico insieme di sorgenti, solo per la JVM, `larceny.plugin`, che dipende dal
 +     compilatore Scala e, di Soundness, solo dal preludio `proscenium`. `Subcompiler`, `demilitarize`,
 +     `procrastinate` e le due classi del plugin sono esportati nel modulo ombrello `soundness`.
 
-@ 0 4 0 0bacf9026ae27458116e675682751583
+! entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
+!     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
+!     block's source text and the classpath, so that the code is compiled when the program runs
+!     rather than when it is built. Without the plugin it returns its argument.
+@ 0 4 0 19326d73d7dfeb1d0a6cb53bab075d3d
 + entry .procrastinate   rimanda a runtime la compilazione di un blocco di sorgente, tramite il `Subcompiler`
 +     Il plugin riscrive `procrastinate(code)` in una chiamata su `Subcompiler` che porta con sé il
 +     testo sorgente del blocco e il classpath, così che il codice venga compilato quando il
@@ -18,7 +25,12 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-@ 0 5 0 0d80958c3d33bcfc1d6b8118ae08da45
+!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
+!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
+!           nothing of Soundness's above the `proscenium` prelude.
+!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
+!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
+@ 0 5 0 151870cf080935a60c93b805fa401768
 +           Un enum i cui casi rispecchiano i livelli di diagnostica del compilatore Scala e hanno gli
 +           stessi nomi di quelli di `anthology.Compiler.Importance`. È ridichiarato qui perché il plugin
 +           non dipende da nulla di Soundness al di sopra del preludio `proscenium`.
@@ -41,4 +53,18 @@ jiku 2 language
 +     entry #error   se il diagnostico è un errore
 +   entry .compile   compila un sorgente e ne restituisce i diagnostici come `Diagnostic`
 
-@ 0 14 0 10aef4cb595515c01e2c72abedecb228
+!     entry .Id   an extractor matching a `Diagnostic` by its `Diagnostic.Reason`
+!         `case Subcompiler.Diagnostic.Id(reason) =>` binds the error's reason; it always
+!         matches. It was formerly `CompileError.Id`, and before that the separate type
+!         `CompileErrorId`.
+!     entry #reason   the compiler's identifier for the kind of diagnostic, as a `Diagnostic.Reason`
+!     entry #message   the full text of the diagnostic, as the compiler wrote it
+!     entry #focus   the source text spanned by the diagnostic's position
+!     entry #start   the offset in the source file at which the diagnostic's span starts
+!     entry #offset   the distance of the diagnostic's point from the start of its span
+!     entry #importance   whether the diagnostic is an error, a warning or information
+!     entry #point   the offset in the source file of the diagnostic's point: `#start` plus `#offset`
+!     entry #warning   whether the diagnostic is a warning
+!     entry #error   whether the diagnostic is an error
+!   entry .compile   compiles a source and returns its diagnostics as `Diagnostic`s
+@ 0 22 0 196357369701e33b044f65a2febbeeec

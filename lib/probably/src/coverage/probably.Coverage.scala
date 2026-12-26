@@ -90,7 +90,7 @@ object Coverage:
     // Whether the thread which wrote this has finished, so that it will write no more.
     private[Coverage] def retired: Boolean =
       val thread: Thread | Null = owner
-      thread != null && !thread.isAlive
+      thread != null && !Vitality.alive(thread)
 
     private[Coverage] def addTo(total: Totals): Unit = total.add(units)
 
@@ -211,7 +211,9 @@ object Coverage:
       override def childValue(parent: Tally | Null): Tally | Null =
         if parent == null || !parent.collector.live then null else parent.collector.tally()
 
-  private val orphan: ThreadLocal[Tally] = ThreadLocal.withInitial { () => orphans.tally() }.nn
+  private val orphan: ThreadLocal[Tally] =
+    new ThreadLocal[Tally]():
+      override def initialValue(): Tally = orphans.tally()
 
   private val finished: java.util.HashMap[String, Array[Array[Long]]] = new java.util.HashMap()
 

@@ -164,12 +164,13 @@ object Tests extends Suite("image", m"Hallucination Tests"):
       raster.height
     . assert(_ == 1)
 
+    // By the format alone: a codec written in Scala gives its reason too, and the JVM's none
     test(m"Read a JPEG as a PNG fails"):
-      capture[Raster.Error](png.read[Raster in Jpeg])
+      capture[Raster.Error](png.read[Raster in Jpeg]).copy(reason = Unset)
     . assert(_ == Raster.Error(Jpeg()))
 
     test(m"Read a PNG as a JPEG fails"):
-      capture[Raster.Error](jpeg.read[Raster in Png])
+      capture[Raster.Error](jpeg.read[Raster in Png]).copy(reason = Unset)
     . assert(_ == Raster.Error(Png()))
 
     test(m"Convert a PNG to a JPEG"):

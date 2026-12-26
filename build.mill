@@ -774,14 +774,15 @@ trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def requirements = Task.Sources(moduleDir / ".." / ".." / "req" / moduleId)
   override def compileClasspath = Task(super.compileClasspath() ++ requirements())
-  // `larceny.plugin` supplies the `demilitarize`/`Subcompiler` symbols that test sources import
-  // (`import larceny.*`); it is also applied as an `-Xplugin` below. This used to reach the test
-  // classpath transitively via `chiaroscuro`, but chiaroscuro no longer depends on it (so it can
-  // cross-compile to Scala.js), so the dependency is now explicit here.
+  // `larceny.core` supplies the `demilitarize`/`Subcompiler` symbols that test sources import
+  // (`import larceny.*`); the plugin which puts their values there is applied as an `-Xplugin`
+  // below, and is not itself a dependency of what it compiles.
   def moduleDeps: Seq[JavaModule] =
-    larceny.plugin +: probably.cli +: probably.events +: probably.diagnosis +: proscenium.core +:
+    larceny.core +: probably.cli +: probably.events +: probably.diagnosis +: proscenium.core +:
       dependencies
-  def sources = Task.Sources(moduleDir)
+  // Tests which need the JVM (an oracle in the JDK, a component which is built for it alone) are
+  // a suite of their own in `src/test-jvm`, which the other platforms' builds leave out.
+  def sources = Task.Sources(moduleDir, moduleDir / os.up / s"$moduleId-jvm")
   def consoleScalacOptions = scalacOptions()
 
   // Separation-checked like a library (#1752): a test which let a capability escape would be
@@ -1041,7 +1042,8 @@ object soundness extends Fork:
   object test extends Bundle(capricious.core, sedentary.core, tarantula.core,
     tarantula.image,
     superlunary.core, yossarian.core, probably.coverage, probably.core, probably.cli,
-    probably.events, probably.diagnosis, probably.instrument, superlunary.jvm, mandible.core):
+    probably.events, probably.diagnosis, probably.instrument, superlunary.jvm, mandible.core,
+    larceny.core):
     def summary = "Testing: suites, assertions, generators and browser automation"
 
   object tool extends Bundle(anthology.core, degustation.core, degustation.tasty,
@@ -1469,6 +1471,12 @@ object anticipation extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object text extends Component(symbolism.core, murmuration.core):
+    // How a `Double` or a `Float` is written is the JVM's own (`text-jvm`), and the text every
+    // other platform is held to. Scala.js writes them as JavaScript does, and Scala Native as
+    // Java does but in two cases, so each compiles a twin which makes Java's text of its own.
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "text-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "text-js")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "text-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object opaque extends Component(text):
@@ -1548,10 +1556,12 @@ object aviation extends Library:
   object core extends Component(abacist.core, quantitative.units, cosmopolite.core,
       contextual.core):
     // The Time Zone Database is read from resources, and the machine's own zone asked of
-    // `java.time`, on the JVM and Scala Native (`core-jvm`); Scala.js has no resources, and asks
-    // `Intl` (`core-portable`). `jslink` holds the split (#2849).
+    // `java.time`, on the JVM (`core-jvm`); Scala.js has no resources, and asks `Intl`
+    // (`core-portable`); Scala Native has the resources but no `java.time`, and asks the C
+    // library (`core-native`). `jslink` holds the split (#2849).
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
   // WASI-backed monotonic clock: a `MonotonicClock` given whose reading is a Wasm Component Model
@@ -1560,7 +1570,8 @@ object aviation extends Library:
   object wasi extends Component(core, xenophile.wasm, xenophile.wit, hellenism.core):
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
-  object test extends Tests(core):
+  // `gastronomy.core` digests the zones for comparison with the reference's digests of them
+  object test extends Tests(core, gastronomy.core):
     // Not yet checked (#1752): 13 errors, first: `Moment(…).instant` finds a `GapPolicy^{tactic}`
     // where a pure `GapPolicy` is wanted; most of the rest are `capture(…)` tests whose `Test`
     // captures a given.
@@ -2318,7 +2329,7 @@ object gastronomy extends Library:
   // Hashing works on every platform: the pure-Scala MD5/SHA/CRC-32 implementations (and BLAKE3)
   // are shared, while the `JavaBaseHashing` provider is compiled against `java.security` on the
   // JVM (`core-jvm`, native `MessageDigest`) and against the pure implementations elsewhere
-  // (`core-native`), selected by the `jsSources` platform split.
+  // (`core-native`), selected by the `jsSources` and `nativeSources` platform split.
   // `corpuscular.core` supplies `Algorithm` and `Digestion` (the marker and the incremental
   // interface) plus the non-cryptographic checksums, so `.digest[Crc32]` reaches corpuscular's
   // implementation. The edge is nearly free: corpuscular's own dependency, `anticipation.codec`,
@@ -2326,6 +2337,7 @@ object gastronomy extends Library:
   object core extends Component(monotonous.core, turbulence.core, corpuscular.core):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The multihash envelope (#568): a digest prefixed with its algorithm's multicodec identifier
@@ -2449,6 +2461,7 @@ object hallucination extends Library:
       pneumatic.flate):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // One component per format, each choosing its own implementation per platform: `javax.imageio`
@@ -2458,21 +2471,25 @@ object hallucination extends Library:
   object bmp extends Component(core):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "bmp-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "bmp-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "bmp-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object gif extends Component(core):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "gif-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "gif-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "gif-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object jpeg extends Component(core):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "jpeg-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "jpeg-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "jpeg-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object png extends Component(core, corpuscular.core):
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "png-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "png-native")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "png-native")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object webp extends Component(core):
@@ -2602,11 +2619,12 @@ object hyperbole extends Library:
 object hypotenuse extends Library:
   object core extends Component(anticipation.opaque, contingency.core, distillate.core):
     // `F16` is converted to and from a float by `java.lang.Float`, where it can do that: on the
-    // JVM and on Scala Native. Scala.js has no such methods, and compiles a variant which
-    // does the same with the bits (the split zephyrine makes for `WordLoad`).
+    // JVM. Scala.js has no such methods, and Scala Native's round some floats to the wrong
+    // binary16 number; each compiles a variant which does the same with the bits (the split
+    // zephyrine makes for `WordLoad`).
     override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
     override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
-    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
+    override def nativeSources = Task.Sources(moduleDir, moduleDir / os.up / "core-portable")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object check extends Component(core):
@@ -2696,7 +2714,11 @@ object kaleidoscope extends Library:
     def mvnDeps = Seq(mvn"com.google.re2j:re2j:1.8")
 
 object larceny extends Library:
-  object plugin extends Component():
+  // What the plugin puts in place of a `demilitarize` block, and what a suite reads: values
+  // which are made in the compiler and read wherever the suite runs, on any platform.
+  object core extends Component()
+
+  object plugin extends Component(core):
     override def scalaJs = false // compiler plugin: uses the JVM-only dotty compiler API
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")
 
@@ -3124,10 +3146,19 @@ object probably extends Library:
   // What coverage-instrumented classes write to (`probably.Coverage`): beneath proscenium, and
   // written against the JDK alone, because the classes which call it may be any at all,
   // including those every other component is built on.
-  object coverage extends BareComponent()
+  //
+  // Whether a thread is still running is asked of the thread where there are threads
+  // (`coverage-jvm`, which Scala Native takes too); Scala.js has one (`coverage-js`).
+  object coverage extends BareComponent():
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "coverage-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "coverage-js")
 
+  // The workers a runner queues assertions for are threads (`core-jvm`, which Scala Native
+  // takes too); Scala.js has none, and runs what is queued where it is queued (`core-js`).
   object core extends Component(coverage, hypotenuse.check, chiaroscuro.core, digression.core,
       kaleidoscope.core, nomenclature.core):
+    override def sources = Task.Sources(moduleDir, moduleDir / os.up / "core-jvm")
+    override def jsSources = Task.Sources(moduleDir, moduleDir / os.up / "core-js")
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
     def compileMvnDeps = Seq(mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}")

@@ -38,10 +38,11 @@ import anticipation.*
 import contingency.*
 import vacuous.*
 
-// The unicode.org fallback for a UNIDATA table missing from the classpath — split by platform
+// The unicode.org fallback for a table missing from the classpath, named by its path beneath
+// `Public` (`UNIDATA/…` for the latest, `16.0.0/ucd/…` for a version's) — split by platform
 // because `URI.toURL`/`URL.openStream` do not exist on Scala Native (whose twin returns `Unset`:
 // native binaries embed the tables, and there is no downloading them at run time).
-private[hieroglyph] def remoteUnicodeData(name: Text): Optional[ji.InputStream] =
+private[hieroglyph] def remoteUnicodeData(path: Text): Optional[ji.InputStream] =
   safely:
-    val uri = new java.net.URI("https://www.unicode.org/Public/UNIDATA/"+name.s)
+    val uri = new java.net.URI("https://www.unicode.org/Public/"+path.s)
     uri.toURL().nn.openStream().nn: ji.InputStream

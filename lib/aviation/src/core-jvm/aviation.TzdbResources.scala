@@ -37,9 +37,10 @@ import java.time as jt
 import anticipation.*
 import vacuous.*
 
-// What `Tzdb` asks of the platform, where the platform is the JVM, or Scala Native: the files
+// What `Tzdb` asks of the platform, where the platform is the JVM: the files
 // of the Time Zone Database, which are resources of this component, and the name of the zone
-// the machine is set to. `core-portable` has this object for Scala.js, which has neither.
+// the machine is set to. `core-portable` has this object for Scala.js, which has neither, and
+// `core-native` for Scala Native, which has the files alone.
 private[aviation] object TzdbResources:
   // A file of the database, by its name there, if there is one.
   def read(name: Text): Optional[Text] =

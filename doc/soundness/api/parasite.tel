@@ -832,25 +832,25 @@ entry .PlatformSupervisors   the supervisors which differ by platform, mixed int
   refer parasite.threads
   entry #Virtual   runs each task on a virtual thread (JVM) or a platform thread (Native)
       On the JVM, `fork` is `Thread.ofVirtual().start(…)`: a Loom virtual thread, cheap enough
-      to spawn in great numbers, which needs Java 21 and fails at runtime with
-      `UnsupportedOperationException` on an older JVM. On Scala Native, where there is no Loom,
-      the object exists under the same name and forks a platform thread, so code written for
-      `threads.virtualThreads` is source-compatible: the request is for cheap concurrency, honored
-      with the cheapest available. Named `virtual`.
+      to spawn in great numbers, which needs Java 21. Where there is no Loom it forks a
+      platform thread: on a virtual machine which has none (an older JVM, or Android's, which
+      is asked once), and on Scala Native, where the object exists under the same name. So code
+      written for `threads.virtualThreads` runs on all of them: the request is for cheap
+      concurrency, honored with the cheapest available. Named `virtual`.
   entry #Adaptive   virtual threads where the JVM has them, platform threads otherwise
-      On the JVM, probes once with a no-op virtual thread and thereafter forks through
-      `Supervisor.Virtual` if that succeeded and `Supervisor.Platform` if it threw
-      `UnsupportedOperationException`; only that deterministic outcome is cached, so a transient
+      Forks as `Supervisor.Virtual` does, which probes once with a no-op virtual thread and
+      forks platform threads if that threw `UnsupportedOperationException`, or if the virtual
+      machine has no such method; only those deterministic outcomes are cached, so a transient
       failure cannot pin the process to platform threads. What an application which cannot
       dictate its JVM should use, through `threads.adaptiveThreads`. On Scala Native it forks
       platform threads, exactly as a pre-Loom JVM would. Named `adaptive`.
   entry #Pooled   runs tasks on a pool of reusable carrier threads
       The `Supervisor.Pooling` instance, selected by `threads.pooledThreads`. On the JVM its
       carriers are virtual threads, so a task which blocks its carrier costs nothing more than a
-      parked virtual thread; on Scala Native they are platform threads, where reusing a thread
-      across tasks is the only way a task can cost less than a thread start, so the saving is
-      larger still, and a task which blocks holds a platform thread until it continues. Named
-      `pooled`.
+      parked virtual thread; on Scala Native, and on a virtual machine with no Loom, they are
+      platform threads, where reusing a thread across tasks is the only way a task can cost
+      less than a thread start, so the saving is larger still, and a task which blocks holds a
+      platform thread until it continues. Named `pooled`.
 
 entry .Threading   the choice of supervisor, as a capability given: `threads.virtualThreads`
   detail

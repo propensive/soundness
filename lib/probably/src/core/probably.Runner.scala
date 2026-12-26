@@ -32,8 +32,6 @@
                                                                                                   */
 package probably
 
-import java.util.concurrent as juc
-
 import beneficence.*
 import denominative.*
 import proscenium.dysasymptotics.linearSize
@@ -144,13 +142,7 @@ object Runner:
     // `complete` decides `passed`. Only assertions the compiler has verified pure are queued
     // (see `Test.assert` and `internal.assert`), so a worker can never reach a resource the
     // traversal has since released; everything else runs inline, as without workers.
-    private val stop: Runnable = () => ()
-
-    private val queue: juc.LinkedBlockingQueue[Runnable] = juc.LinkedBlockingQueue()
-
-    // [synchronized] worker thread list var in runner
-    @scala.caps.unsafe.untrackedCaptures
-    private var workers: List[Thread] = Nil
+    private val workforce: Workforce = Workforce(workerCount)
 
     // [synchronized] volatile failure var in runner
     @scala.caps.unsafe.untrackedCaptures
@@ -177,8 +169,6 @@ object Runner:
         enclosing.each: suite =>
           pending: pending => pending(suite) = pending.fetch(suite, 0) + 1
 
-        if workers.nil then workers = (0 until workerCount).to(List).map(start(_))
-
       reporter.scheduled(report, id)
 
       // The thunk's captures are the assertion's pure test and the runner's own instances —
@@ -186,24 +176,10 @@ object Runner:
       // [by-name-capture] assertion thunk laundered to pure Runnable
       val job: Runnable = scala.caps.unsafe.unsafeAssumePure(thunk)
 
-      queue.put: () =>
+      workforce.enqueue: () =>
         try job.run()
         catch case error: Throwable => mutex { if failure.absent then failure = error }
         finally settle(enclosing)
-
-    private def start(index: Int): Thread =
-      val thread =
-        Thread.ofVirtual().nn.name(s"probably-worker-$index").nn.unstarted{ () => work() }.nn
-
-      thread.start()
-      thread
-
-    private def work(): Unit =
-      var running = true
-
-      while running do
-        val job: Runnable = queue.take().nn
-        if Universal.eq(job, stop) then running = false else job.run()
 
     // One queued assertion of each of `enclosing` has completed; a suite whose block has
     // already exited and has nothing left pending ends now, innermost first.
@@ -219,17 +195,11 @@ object Runner:
     // Waits for every queued assertion; a worker's escaped `Throwable` (an `Error`, or a
     // failure outside the test's own bracket) is rethrown here, on the traversal's thread.
     def drain(): Unit =
-      val running: List[Thread] = mutex { workers.also { workers = Nil } }
-      running.each { _ => queue.put(stop) }
-      running.each(_.join())
+      workforce.finish()
       failure.let: error => throw error
 
     // Abandons what is queued and waits for what is in flight, for a run that is terminating.
-    private def abort(): Unit =
-      queue.clear()
-      val running: List[Thread] = mutex { workers.also { workers = Nil } }
-      running.each { _ => queue.put(stop) }
-      running.each(_.join())
+    private def abort(): Unit = workforce.abandon()
 
     // The selection's duration multiplier, which the timed kinds apply to their declared
     // targets. It lives on the runner because that is what sedentary already has in hand at

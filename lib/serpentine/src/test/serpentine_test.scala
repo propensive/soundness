@@ -34,7 +34,13 @@ package serpentine
 
 import soundness.*
 import proscenium.dysasymptotics.linearSize // the suite counts small error lists
-import systems.javaBaseSystem // `Local is Filesystem` reads the separator from the system
+
+// `Local is Filesystem` reads the separator and the name of its host from the system. They
+// are given here as a POSIX host's, which the tests of `Local` suppose, and not read from
+// the host itself, which has no name to give on Scala.js.
+given serpentinePosixSystem: System =
+  val properties: Map[Text, Text] = Map(t"os.name" -> t"Linux", t"file.separator" -> t"/")
+  name => properties.at(name)
 
 object Tests extends Suite("paths", m"internal Benchmarks"):
   def run(): Unit =

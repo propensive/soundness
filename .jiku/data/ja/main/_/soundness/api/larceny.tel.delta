@@ -1,11 +1,18 @@
 jiku 2 language
 
-@ 0 3 0 0d876bc48f92ffa6075875d28c769e78
+!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
+!     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
+!     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
+@ 0 6 0 06bd9b47a53376441801b5ea6491d595
 +     このライブラリは、JVM 専用の単一のソースセット `larceny.plugin` であり、Scala コンパイラに依存し、
 +     Soundness では `proscenium` のプレリュードだけに依存する。`Subcompiler`、`demilitarize`、
 +     `procrastinate` と二つのプラグインのクラスは `soundness` アンブレラにエクスポートされる。
 
-@ 0 4 0 0bacf9026ae27458116e675682751583
+! entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
+!     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
+!     block's source text and the classpath, so that the code is compiled when the program runs
+!     rather than when it is built. Without the plugin it returns its argument.
+@ 0 4 0 19326d73d7dfeb1d0a6cb53bab075d3d
 + entry .procrastinate   ソースのブロックのコンパイルを、`Subcompiler` を通じて実行時まで遅らせる
 +     プラグインは `procrastinate(code)` を、ブロックのソーステキストとクラスパスを運ぶ `Subcompiler` の呼び出しに書き換え、コードがビルド時ではなくプログラムの実行時にコンパイルされるようにする。
 +     プラグインがなければ、引数を返す。
@@ -16,7 +23,12 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-@ 0 5 0 0d80958c3d33bcfc1d6b8118ae08da45
+!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
+!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
+!           nothing of Soundness's above the `proscenium` prelude.
+!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
+!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
+@ 0 5 0 151870cf080935a60c93b805fa401768
 +           Scala コンパイラの診断レベルを写したケースを持つ列挙型であり、
 +           ケースは `anthology.Compiler.Importance` のものと同じように名付けられている。
 +           プラグインは Soundness の `proscenium` のプレリュードより上の何にも依存しないので、ここで改めて定義されている。

@@ -1,11 +1,18 @@
 jiku 2 language
 
-@ 0 3 0 0d876bc48f92ffa6075875d28c769e78
+!     The library is the single JVM-only source set `larceny.plugin`, which depends on the Scala
+!     compiler and, of Soundness, only on the `proscenium` prelude. `Subcompiler`, `demilitarize`,
+!     `procrastinate` and the two plugin classes are exported to the `soundness` umbrella.
+@ 0 6 0 06bd9b47a53376441801b5ea6491d595
 +     该库是单一的、仅限 JVM 的源集 `larceny.plugin`，它依赖 Scala 编译器，
 +     而在 Soundness 中只依赖 `proscenium` 前导部分。
 +     `Subcompiler`、`demilitarize`、`procrastinate` 和两个插件类被导出到 `soundness` 总括包。
 
-@ 0 4 0 0bacf9026ae27458116e675682751583
+! entry .procrastinate   defers compiling a block of source to runtime, through the `Subcompiler`
+!     The plugin rewrites `procrastinate(code)` into a call on `Subcompiler` carrying the
+!     block's source text and the classpath, so that the code is compiled when the program runs
+!     rather than when it is built. Without the plugin it returns its argument.
+@ 0 4 0 19326d73d7dfeb1d0a6cb53bab075d3d
 + entry .procrastinate   通过 `Subcompiler` 把一段源码的编译推迟到运行时
 +     插件把 `procrastinate(code)` 改写为对 `Subcompiler` 的调用，携带该块的源文本和类路径，从而使代码在程序运行时编译，而不是在构建时编译。
 +     没有插件时，它返回其参数。
@@ -16,7 +23,12 @@ jiku 2 language
 
 @ 19 2 0 05b1982a5c40384f1232859a44818bbb
 
-@ 0 5 0 0d80958c3d33bcfc1d6b8118ae08da45
+!           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
+!           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
+!           nothing of Soundness's above the `proscenium` prelude.
+!       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
+!     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
+@ 0 5 0 151870cf080935a60c93b805fa401768
 +           一个枚举，其情形与 Scala 编译器的诊断级别一一对应，
 +           命名与 `anthology.Compiler.Importance` 的情形相同。
 +           之所以在这里重新声明，是因为插件不依赖 Soundness 中 `proscenium` 前导部分之上的任何部分。

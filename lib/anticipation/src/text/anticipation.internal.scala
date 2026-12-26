@@ -71,14 +71,16 @@ object internal:
 
     // The text of a primitive value, as the JVM writes it. For a `Double` or a `Float` that is the
     // shortest decimal which reads back as exactly the value: what a machine-readable format
-    // writes. Text which a person is to read comes from a `Decimalizer` instead.
+    // writes. Text which a person is to read comes from a `Decimalizer` instead. Scala.js and
+    // Scala Native would write some of those otherwise, so `Numeral` is each platform's way
+    // to the one text. Android's is its own, by the rule Java had before Java 19.
     def apply(boolean: Boolean): Text = make(String.valueOf(boolean).nn)
     def apply(byte: Byte): Text = make(String.valueOf(byte.toInt).nn)
     def apply(short: Short): Text = make(String.valueOf(short.toInt).nn)
     def apply(int: Int): Text = make(String.valueOf(int).nn)
     def apply(long: Long): Text = make(String.valueOf(long).nn)
-    def apply(float: Float): Text = make(String.valueOf(float).nn)
-    def apply(double: Double): Text = make(String.valueOf(double).nn)
+    def apply(float: Float): Text = make(Numeral.float(float))
+    def apply(double: Double): Text = make(Numeral.double(double))
     def apply(char: Char): Text = make(String.valueOf(char).nn)
 
     extension (text: Text) inline def s: String = Universal.cast[String](text)

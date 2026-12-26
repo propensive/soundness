@@ -60,7 +60,7 @@ lib/jacinta/src/core/jacinta.internal.scala	0	0	0	0	0	0	0	0	1
 lib/jacinta/src/test/jacinta.ParserTests.scala	0	0	0	0	0	0	0	0	1
 lib/jacinta/src/test/jacinta_test.scala	1	0	0	0	0	0	0	0	0
 lib/larceny/src/plugin/larceny.LarcenyTransformer.scala	1	0	0	0	0	0	0	0	0
-lib/larceny/src/plugin/larceny.Subcompiler.scala	8	0	0	0	0	0	0	0	0
+lib/larceny/src/plugin/larceny.Subcompilation.scala	8	0	0	0	0	0	0	0	0
 lib/locomotion/src/core/locomotion.inlining.scala	0	0	0	0	0	4	0	0	0
 lib/locomotion/src/test/locomotion_test.scala	0	0	0	0	0	0	0	0	1
 lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	7	0	0	0
@@ -78,7 +78,7 @@ lib/phalanx/src/core/phalanx.protointernal.scala	0	0	0	0	0	0	0	0	1
 lib/phalanx/src/test/phalanx_test.scala	0	1	0	0	0	0	0	0	0
 lib/praxinoscope/src/core/praxinoscope.Subsumption.scala	0	0	0	0	0	2	0	0	0
 lib/praxinoscope/src/core/praxinoscope.internal.scala	0	0	0	0	0	2	0	0	0
-lib/probably/src/core/probably.Runner.scala	0	0	0	0	0	0	0	0	1
+lib/probably/src/core-jvm/probably.Workforce.scala	0	0	0	0	0	0	0	0	1
 lib/probably/src/core/probably.Test.scala	0	1	0	0	0	0	0	0	0
 lib/probably/src/core/probably.Testable.scala	0	1	0	0	0	0	0	0	0
 lib/probably/src/coverage/probably.Coverage.scala	0	0	0	0	0	4	0	0	1

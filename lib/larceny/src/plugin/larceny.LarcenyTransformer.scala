@@ -135,8 +135,16 @@ class LarcenyTransformer() extends PluginPhase:
     // a patch that is off in the sub-compilation but on in the parent makes the two
     // disagree, and a capture-checking repair the parent relies on (skolems in `@retains`
     // sets, say) is a crash rather than a diagnostic when it is missing.
-    val zflags = config.Proscala.features.filter(config.Proscala.enabled(_)).map: feature =>
-      s"-Z${feature.name}"
+    //
+    // Those which change only how a diagnostic is presented stay off: what `demilitarize` gives
+    // a suite must not depend on how the build that compiles it likes its errors shown, and
+    // `-Zbolt-codes` takes the code a macro's message begins with out of its text.
+    val presentation: Set[String] = Set("bolt-codes", "semantic-diagnostics")
+
+    val zflags =
+      config.Proscala.features.filter(config.Proscala.enabled(_)).map(_.name)
+      . filter(!presentation.contains(_))
+      . map: name => s"-Z$name"
 
     // `-preview` enables the features that have graduated from `-language:experimental` into
     // preview (relaxed lambda syntax among them); without it, helper code outside a region fails
@@ -206,7 +214,7 @@ class LarcenyTransformer() extends PluginPhase:
       ctx.settings.plugin.value.filterNot(LarcenyTransformer.isLarceny)
 
     val errors: List[Subcompiler.Diagnostic] =
-      Subcompiler.compile
+      Subcompilation.compile
         ( language, classpath, source, regions, plugins, ccNew, yimports, noPredef, warnings,
           zflags ++ preview )
 
@@ -220,7 +228,7 @@ class LarcenyTransformer() extends PluginPhase:
             ( Select
                 ( Select
                     ( Select(Ident(nme.ROOTPKG), "larceny".toTermName),
-                      "Subcompiler".toTermName ),
+                      "Subcompilation".toTermName ),
                   "compile".toTermName ),
               List
                 ( Literal(Constant(javaClasspath+":"+ctx.settings.classpath.value)),
