@@ -78,3 +78,33 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
           '{"hello message"+($count + 1)}
 
       . assert(_ == "hello message101")
+
+    // A quote staged for Node may name only what the module's dependencies define, since those
+    // are what the build has made for Scala.js: nothing of this file's own.
+    if !Node.available then 
+      jl.System.out.nn.println("superlunary: `node` is not on the path; its tests are skipped")
+    else suite(m"Dispatching to Node"):
+      given Classloader = Classloader[Tests.type]
+      val node = Node()
+
+      def describe(text: Text, count: Int): Text = node.dispatch:
+        ' {
+            val name: Text = ${text}
+            val number: Int = ${count}
+            val platform: Text = if jl.Double.toString(1.0) == "1" then t"script" else t"jvm"
+            t"$name/${number + 1}/$platform"
+          }
+
+      test(m"a quote dispatched to Node returns the value its body constructs"):
+        describe(t"one", 1)
+      . assert(_ == t"one/2/script")
+
+      test(m"a second dispatch of the same quote splices its own values"):
+        describe(t"two", 41)
+      . assert(_ == t"two/42/script")
+
+      test(m"a quote whose body throws is a failure of its invocation"):
+        capture[Rig.Error]:
+          node.dispatch('{ if jl.Double.toString(1.0) == "1" then throw new RuntimeException("no") else 1 })
+        . reason
+      . assert(_ == Rig.Error.Reason.Invocation)

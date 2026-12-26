@@ -3522,7 +3522,19 @@ object superlunary extends Library:
       mvn"org.scala-lang:scala3-staging_3:${scalaVersion()}"
     )
 
-  object test extends Tests(jvm):
+  // Rigs whose staged code is compiled for Scala.js, and runs where a linked script does
+  object sjsir extends Component(core, anthology.link, eucalyptus.core):
+    override def scalaJs = false // drives the staging compiler and the Scala.js linker
+    override def scalacOptions = Task:
+      super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
+    def mvnDeps = Seq(
+      mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}",
+      mvn"org.scala-lang:scala3-staging_3:${scalaVersion()}"
+    )
+
+  // `transport` is named so that the manifest `Scripted` writes has it for Scala.js: a quote
+  // staged for Node is compiled against what the test's direct dependencies are there.
+  object test extends Tests(jvm, sjsir, transport), Scripted:
     // Not yet checked (#1752): 4 errors, first: a quoted block's splices capture the values they
     // lift (`labels.rd`, `count.rd`) where `Jvm.dispatch` wants a pure context function.
     override def checking: Seq[String] => Seq[String] = identity

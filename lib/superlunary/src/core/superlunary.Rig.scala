@@ -126,7 +126,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
   // Keyed by call site AND the staged tree's printed form: one call site may legitimately
   // dispatch different trees (an axial benchmark stages one tree per implementation), and
   // trees which differ only in `References`-transported data share one compilation.
-  private val cache: Registry.Shared[(Codepoint, Text), (Target, juf.Function[Form, Form])] =
+  private val cache: Registry.Shared[(Codepoint, Text), (Target, (Form => Form))] =
     Registry.Shared()
 
   protected val classloader = classloader0
@@ -190,7 +190,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
 
     val key: (Codepoint, Text) = (codepoint, fingerprint)
 
-    val (target: Target, function: juf.Function[Form, Form]) =
+    val (target: Target, function: (Form => Form)) =
       if cache(_.defines(key)) then
         given staging.Compiler = compiler2
 
@@ -221,7 +221,10 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
         given compiler: staging.Compiler =
           staging.Compiler.make(classloader.java)(using settings)
 
-        val function: juf.Function[Form, Form] = staging.run:
+        // A Scala function, and not a `java.util.function.Function`: that is a Java interface
+        // on the JVM, whose parameter may be null, and a Scala trait where there is no JVM,
+        // whose parameter may not, so a lambda typed against one does not implement the other.
+        val function: (Form => Form) = staging.run:
           ' {
               form =>
                 // Bound once: splices read transported values from this array, so it must
