@@ -1,0 +1,36 @@
+{
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAAZcAAAAHc3NoLXJzYQAAAAMBAAEAAAGBANKeZiOgGy2ygR1XnKHjPk\nGD1dnDP8rPMDkaTfybosrPoQPXc6dnx28ZedTB+gQmW1RbBeFO4xOUWdP6MbJZbmQHko3e\n+OQAnqn8RD3zmJ4HYqG+OF1n9dS89tEG0yrlJaoMfWSm5uMK/iGeBVIAHPPPejKY41X0AP\nU/4G5o7+3Yv2JKcK/nB5vd1A0XBOnGJCOQGzOxxFAIX1t3btuEPyL04540eAOAtm6OxuMX\ntpy057iBQr89StE3OoQxU9Nxd8Qd0+6G1bqVjjdhhy+BU5D8Md3jkEyQP6Uan+nmcxA+TD\nG1m0ZNkusZqWtojXjgxqTCZqSiNO87JyyKtOpWLEeRlm9+hA7Xa8HPu8hsR+e0JhotXpLe\nxJvCBVK60ZTdzfmhCujT8GrXiRjMDMF7rHPyBaLIbUl5EuoU1yJyfu4pZdJgpxe1zHQX5I\nGGy8MXuOsJ9J2IqX9izuZINS5AsycfFX+Y1YvInzALxhAhEKjrsvyi/u3Kte/4hcoLvrbF\nwQAAAAxzb3VuZG5lc3MtY2kAAAAAAAAABnNoYTUxMgAAAZQAAAAMcnNhLXNoYTItNTEyAA\nABgKVp1u+mfrYjrENZIbwfZ/vkIST7RB2SvUhI2xdl0ehDVclkuEke7qRwUUwoeWyYKaqT\nyQ/QK6Zf5RKLoNyJyULB0xXscARDa15HCi1rWDfmqkjFzt+rPiTm8yMe9IVE9kUHb0pO39\nKpDtMJUHfOL2MRoVWGA1NIcPo4EFizwbNLOEj7pOf3oawx8+oniL6ZK2o+edRvEZkb8GkX\nwmYCMVat7RbrdFfaHebazFuorkVWePPWxsOdaUT0S+eJrhRJTIEVlKJqpQ2vvmWSlpfTKW\ncZSonaEe+bemxETvnH9rYC8MzAuI5PL0LiPs8xsU6IVFWV/veMUTLC6/I9DiKZ2+M18knV\ny4rjxuWYytGxesmPT6xvelj+gzWDKYAB1Y0b4VoYlxNCWhtS9j+8NU8fKE2wGAGbpvA1eZ\nEzxho4q3+o8BPLBFfcjqOJRlzMo2NJ4Hg6kHoCQy864Os8kXRl7oMfa+k2PkrkL+1Izjf3\nhAou9+kIshlC3xSJSgUhphLUrg==\n-----END SSH SIGNATURE-----\n",
+  "statement": {
+    "_type": "https://in-toto.io/Statement/v1",
+    "predicate": {
+      "commands": [
+        "./mill --no-daemon -j 6 --ticker false soundness.all.compile",
+        "./mill --no-daemon -j 6 --ticker false soundness.js.compile",
+        "./mill --no-daemon -j 6 --ticker false 'sizes[_].fastLinkJS' && python3 etc/check-link-size.py",
+        "./mill --no-daemon -j 6 --ticker false jslink.fastLinkJS && ./mill --no-daemon -j 6 --ticker false jslink.run",
+        "./mill --no-daemon -j 6 --ticker false benches.compile",
+        "skipped: no Scala Native artifacts exist for the pinned compiler",
+        "./mill --no-daemon -j 6 --ticker false test.assembly",
+        "make ci",
+        "make wasm-e2e"
+      ],
+      "commit": "a87afa2e57667ae53d92ee8c773a0deeb09b1dea",
+      "ranAt": "2026-12-26T03:41:31Z",
+      "ranBy": "jon.pretty@propensive.com",
+      "result": "pass",
+      "tooling": {
+        "mill": "1.1.5"
+      }
+    },
+    "predicateType": "https://soundness.dev/local-ci/v1",
+    "subject": [
+      {
+        "digest": {
+          "gitTree": "e83421f4f409d49e2cc5cdb6d25086f6a64d484e",
+          "sha256": "f2849160ec17974a99972bffc5a9df549fa74fccd766ce96a367525aea77c8dd"
+        },
+        "name": "soundness-ci-inputs"
+      }
+    ]
+  }
+}
