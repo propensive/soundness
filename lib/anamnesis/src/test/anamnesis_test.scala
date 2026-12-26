@@ -111,3 +111,21 @@ object Tests extends Suite("database", m"Anamnesis tests"):
         top.store().assign(red.reference())
 
     . assert(!_.nil)
+
+    // Declared here, not in the test: `Database()` has its precise type only outside an inline
+    // body.
+    val ledger: Database of (Cabinet -< Shelf, Shelf -< Box) = Database()
+
+    test(m"References allocated from several threads at once are distinct"):
+      type Entry = Ref of Shelf in ledger.type
+
+      val seen: java.util.Set[Entry] =
+        java.util.concurrent.ConcurrentHashMap.newKeySet[Entry]().nn
+
+      val clerks: List[Thread] = (0 until 8).to(List).map: _ =>
+        val runnable: Runnable = () => (0 until 2000).each { _ => seen.add(Ref[Shelf](ledger)) }
+        Thread(runnable).tap(_.start())
+
+      clerks.each(_.join())
+      seen.size
+    . assert(_ == 16000)
