@@ -69,6 +69,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   own. A suite's output is in `out/platform-tests/<platform>/<suite>.log`; `--only <suite>`
   runs one, and `--no-build` runs what was built last. They need `fury`, and are not part of
   `make build` or `make attest`.
+- `--fume` hands the built program to fume (`fume run --program … --platform <platform>`) in
+  place of the script's own loop: fume asks it for its suites and runs each with `--frames`,
+  which writes the events to standard output as `probably.Streamer` frames them, so the run
+  is shown test by test, recorded, and on the dashboard, as a JVM run is. `FUME` names a fume
+  other than the one on the path. The entry point of each platform (`tests/platform/<platform>`)
+  says how bytes reach standard output there, and sends what a test prints to standard error.
 - Nothing there finds a suite by name, so the program's suites are those its module includes:
   a macro (`tests/platform/roster`) reads every `META-INF/services/probably.Suite` on its
   compile classpath. A suite is enrolled by an `include <library>/test` line in

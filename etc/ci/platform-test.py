@@ -84,12 +84,36 @@ def command(name, path, arguments):
   quoted = ' '.join("'" + argument.replace("'", "'\\''") + "'" for argument in arguments)
   return ['adb', 'shell', f'CLASSPATH={DEVICE} app_process /data/local/tmp platformtests.Main {quoted}']
 
+# What runs the program on the device, for a host which gives it arguments as any program is
+# given them. `adb shell` hands its words to the device's shell as one line, which would split
+# a term at its spaces and expand its globs, so each argument is quoted for that shell. `-T`
+# asks for no terminal: the frames arrive as they were written, apart from what is printed,
+# and the status is the program's. Stopping `adb` leaves what it started running, so a signal
+# stops that first.
+WRAPPER = f"""#!/bin/sh
+line=''
+for argument in "$@"; do
+  case $argument in *"'"*) echo "an argument with a quote in it cannot be given to the device" >&2; exit 2;; esac
+  line="$line '$argument'"
+done
+adb shell -T "CLASSPATH={DEVICE} app_process /data/local/tmp platformtests.Main $line" &
+child=$!
+trap 'adb shell pkill -f platformtests.Main; kill $child 2>/dev/null' INT TERM
+wait $child
+"""
+
 # The command which runs the program, for fume to add its own arguments to: `--suites`, or
 # `--frames`, a suite and the selection. A component is given them on wasmtime's command line,
-# and a device through `exec-out`, which leaves the bytes of the frames as they were written.
+# and a device through a script which quotes them for it.
 def program(name, path):
   if name == 'wasi': return WASMTIME + [path]
-  if name == 'android': return ['adb', 'exec-out', f'CLASSPATH={DEVICE}', 'app_process', '/data/local/tmp', 'platformtests.Main']
+
+  if name == 'android':
+    script = os.path.join(ROOT, 'out', 'platform-tests', 'android-suites')
+    open(script, 'w').write(WRAPPER)
+    os.chmod(script, 0o755)
+    return [script]
+
   return command(name, path, [])
 
 # One operand for `--program`: the words, each in quotes if it has a space in it.
