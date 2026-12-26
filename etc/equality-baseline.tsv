@@ -6,6 +6,7 @@ lib/acyclicity/src/bench/acyclicity.Benchmarks.scala	0	0	0	0	0	6	0	0	0
 lib/acyclicity/src/bench/acyclicity.StdlibDag.scala	0	0	0	0	0	7	0	0	0
 lib/adversaria/src/core/adversaria.internal.scala	0	0	0	0	0	0	0	1	0
 lib/anamnesis/src/core/anamnesis.Database.scala	0	0	0	0	0	0	0	1	0
+lib/anamnesis/src/test/anamnesis_test.scala	0	0	0	0	0	1	0	0	0
 lib/anthology/src/core/anthology.Toolchain.scala	0	0	0	0	0	4	0	1	0
 lib/anthology/src/kotlin/anthology.Kotlinc.scala	0	0	0	0	0	0	0	0	1
 lib/anthology/src/link/anthology_link.scala	0	0	0	0	0	0	0	0	3
