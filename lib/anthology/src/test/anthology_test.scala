@@ -659,7 +659,35 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
                 Files.exists(Paths.get(saved.encode.s).nn.resolve("Beta.class"))
               . check(_ == true)
 
-    // What the driver sends is read by hand, in the layout Austronesian derives for the types
+    // A process is written by its compiler's thread and read by its caller's, so its counts
+    // and its notices are atomic cells: none is lost when several threads report at once.
+    suite(m"A compilation's notices"):
+      import proscenium.dysasymptotics.linearSize // the test counts a list of notices once
+
+      def notice(importance: Compiler.Importance): Compiler.Notice =
+        Compiler.Notice(importance, t"verona.scala", t"a brawl in the street", Unset)
+
+      test(m"every notice reported from several threads at once is kept"):
+        val process: Compiler.Process = Compiler.Process(t"3")
+
+        val reporters: List[Thread] = (0 until 8).to(List).map: index =>
+          val importance =
+            if index%2 == 0 then Compiler.Importance.Error else Compiler.Importance.Warning
+
+          val runnable: Runnable = () => (0 until 2000).each { _ => process.put(notice(importance)) }
+          Thread(runnable).tap(_.start())
+
+        reporters.each(_.join())
+        (process.errors, process.warnings, process.notices.size)
+      . assert(_ == (8000, 8000, 16000))
+
+      test(m"notices are read oldest first"):
+        val process: Compiler.Process = Compiler.Process(t"3")
+        process.put(notice(Compiler.Importance.Warning))
+        process.put(notice(Compiler.Importance.Error))
+        process.notices.map(_.importance)
+      . assert(_ == List(Compiler.Importance.Warning, Compiler.Importance.Error))
+
     // of the protocol: each is encoded here as derived, and read both ways.
     suite(m"The driver's protocol"):
       import ScalacChannel.{Classfile, Extent, Signal}
