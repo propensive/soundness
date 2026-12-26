@@ -53,7 +53,7 @@ object Segmentable:
       val start = interval.start.n0.max(0).min(length)
       val end = interval.limit.n0.max(start).min(length)
       val copy = Array.allocate[element](end - start)
-      System.arraycopy(Array.unsafeJvm(array), start, copy.raw, 0, end - start)
+      System.arraycopy(array, start, copy.raw, 0, end - start)
       Array.freeze(copy)
 
   // Opaque `Sequence` is no longer an `IndexedSeq` subtype, so it needs its own instance.

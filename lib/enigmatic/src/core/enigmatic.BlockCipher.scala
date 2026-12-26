@@ -255,7 +255,7 @@ extends Duct[Data, Data]:
     val count = targetSpace.min(pending.length - offset)
 
     if count > 0 then
-      System.arraycopy(Array.unsafeJvm(pending), offset, target, targetOffset, count)
+      System.arraycopy(pending, offset, target, targetOffset, count)
       offset += count
 
     count

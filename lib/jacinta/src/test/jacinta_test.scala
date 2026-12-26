@@ -1769,7 +1769,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
           interval =>
             val extent: Interval = interval
             blocks += 1
-            out.write(unsafely(Universal.cast[scala.Array[Byte]](region.unsafeRaw)), extent.start.n0, extent.size)
+            out.write(unsafely(region.unsafeRaw), extent.start.n0, extent.size)
 
         blocks > 1 && java.util.Arrays.equals(out.toByteArray, json.show.s.getBytes("UTF-8"))
       . assert(identity)

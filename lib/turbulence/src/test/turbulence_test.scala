@@ -388,12 +388,12 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
       object GeneralStore:
         given GeneralStore is Writable by Data = (store, stream) =>
-          zephyrine.chain(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream))).each: data =>
+          zephyrine.chain(stream).each: data =>
             data.each: byte =>
               store.arrayBuffer.append(byte)
 
         given GeneralStore is Writable by Text = (store, stream) =>
-          zephyrine.chain(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))).each: text =>
+          zephyrine.chain(stream).each: text =>
             text.in[Data].each: byte =>
               store.arrayBuffer.append(byte)
 
@@ -403,7 +403,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
       object ByteStore:
         given ByteStore is Writable by Data = (store, stream) =>
-          zephyrine.chain(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream))).each: data =>
+          zephyrine.chain(stream).each: data =>
             data.each: byte =>
               store.arrayBuffer.append(byte)
 
@@ -415,7 +415,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
 
       object TextStore:
         given TextStore is Writable by Text = (store, stream) =>
-          zephyrine.chain(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))).each: text =>
+          zephyrine.chain(stream).each: text =>
             store.text = store.text + text
 
       test(m"Write Text to some reference with Text and Data instances"):

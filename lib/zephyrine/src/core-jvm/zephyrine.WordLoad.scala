@@ -46,6 +46,4 @@ object WordLoad:
     . nn
 
   def get(bytes: scala.Array[Byte], index: Int): Long =
-    // The cast erases the parameter's read capability: the signature-polymorphic `get`
-    // accepts only a capture-free array, and it does nothing but read.
-    Handle.get(Universal.cast[scala.Array[Byte]^{}](bytes), index)
+    Handle.get(bytes, index)

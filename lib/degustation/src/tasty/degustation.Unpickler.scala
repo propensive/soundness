@@ -64,7 +64,7 @@ object Unpickler:
 
   def apply(data: Data): File =
     val bytes = new scala.Array[Byte](data.length)
-    System.arraycopy(Array.unsafeJvm(data), 0, bytes, 0, data.length)
+    System.arraycopy(data, 0, bytes, 0, data.length)
     val reader = TastyReader(bytes)
     TastyHeaderUnpickler(reader).readFullHeader()
     val names = readNames(reader)

@@ -722,7 +722,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   private def longStringEnd(start: Int, limit: Int): Int =
     val found: Optional[Ordinal] =
       Region.over[Data, Optional[Ordinal]]
-        ( Universal.cast[scala.Array[Byte]](cells), start, limit ): window =>
+        ( cells, start, limit ): window =>
         extent => window.simd(extent): byte => (byte == '"' || byte == '\\' || byte < ' ').first
 
     found.lay(limit)(start + _.n0)
@@ -779,7 +779,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   private def longContentEnd(start: Int, limit: Int): Int =
     val found: Optional[Ordinal] =
       Region.over[Data, Optional[Ordinal]]
-        ( Universal.cast[scala.Array[Byte]](cells), start, limit ): window =>
+        ( cells, start, limit ): window =>
         extent =>
           window.simd(extent): byte =>
             (byte == '"' || byte == '\\' || byte >= 0 && byte < ' ').first
@@ -904,7 +904,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       // bytes are passed over as one word. The word differs from eight spaces first in its
       // first byte which is not a space, and not at all (64 trailing zeros) if all are.
       if peek == Newline && pos + 9 <= bufEnd then
-        val word: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), pos + 1)
+        val word: Long = Words.load(cells, pos + 1)
         pos += 1 + (java.lang.Long.numberOfTrailingZeros(word ^ IndentWord) >> 3)
       else
         advance()
@@ -2877,12 +2877,12 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     if seen && cells(pos) != Comma then return Int.MinValue
     if cells(quote) != Quote then return Int.MinValue
 
-    val low: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start)
+    val low: Long = Words.load(cells, start)
 
     if (low & lowMask) != table.guessLows.readUnchecked(expected) then return Int.MinValue
 
     if size > 8 then
-      val high: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start + 8)
+      val high: Long = Words.load(cells, start + 8)
 
       if (high & table.guessHighMasks.readUnchecked(expected)) !=
         table.guessHighs.readUnchecked(expected)
@@ -2946,7 +2946,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // find the closing quote are the packed form. Window-edge keys take the
     // general step.
     if start + 8 > limit then return Int.MinValue
-    val word0: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start)
+    val word0: Long = Words.load(cells, start)
     val stops0 = stringStops(word0)
     var low = 0L
     var high = 0L
@@ -2959,7 +2959,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       low = word0 & ((1L << (length*8)) - 1)
     else
       if start + 16 > limit then return Int.MinValue
-      val word1: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start + 8)
+      val word1: Long = Words.load(cells, start + 8)
       val stops1 = stringStops(word1)
       low = word0
 
@@ -3045,7 +3045,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // scanning. A key at the window's edge takes the general step, exactly
     // like an escaped or oversized one.
     if start + 8 > limit then return -2L
-    val word0: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start)
+    val word0: Long = Words.load(cells, start)
     val stops0 = stringStops(word0)
     var low = 0L
     var high = 0L
@@ -3060,7 +3060,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       low = word0 & ((1L << (length*8)) - 1)
     else
       if start + 16 > limit then return -2L
-      val word1: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start + 8)
+      val word1: Long = Words.load(cells, start + 8)
       val stops1 = stringStops(word1)
       low = word0
 
@@ -3125,7 +3125,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // scanning. A key at the window's edge takes the general step, exactly
     // like an escaped or oversized one.
     if start + 8 > limit then return -2L
-    val word0: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start)
+    val word0: Long = Words.load(cells, start)
     val stops0 = stringStops(word0)
     var low = 0L
     var high = 0L
@@ -3140,7 +3140,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       low = word0 & ((1L << (length*8)) - 1)
     else
       if start + 16 > limit then return -2L
-      val word1: Long = Words.load(Universal.cast[scala.Array[Byte]](cells), start + 8)
+      val word1: Long = Words.load(cells, start + 8)
       val stops1 = stringStops(word1)
       low = word0
 

@@ -14,7 +14,8 @@ without, all at once. The working tree is not touched unless `--apply` is given.
 
 A removal is exactly the text which would be committed: the hatch's name (and the colon of a
 colon argument) goes and its argument stays; an annotation goes; a cast or a wrapper leaves its
-argument in parentheses. Lines are never added or dropped, so an error's line is the source's.
+argument in parentheses. Only the casts which are escapes are tried, and nothing inside an inline
+definition or a quote, which is checked where it expands and not here. Lines are never added or dropped, so an error's line is the source's.
 A target which compiles is not the whole story: a public member whose inferred type has changed
 can break a dependent module, so build everything (`mill soundness.all`, `benches.compile`, the
 tests) before believing a result.
@@ -36,6 +37,19 @@ KINDS = {
 # An error further below an escape than this is not taken as proof that the escape is needed.
 WINDOW = 12
 
+# The casts which are escapes, as `etc/check-escape-count.py` counts them: to `AnyRef`, to a type
+# with a capture set, to an array type and to a cursor's `Storage`. Any other cast is left alone.
+# A cast which is not an escape is often what keeps a member of an opaque type from resolving
+# to itself, and the code compiles without it and then never returns.
+ARRAY = re.compile(r'^(?:scala\.)?Array\s*\[.*\]$|^(?:proscenium\.)?Data$')
+STORAGE = re.compile(r'\.Storage$')
+
+
+def escaping(cast):
+  target = cast[cast.index('[')+1:-1].strip()
+  return target == 'AnyRef' or '^' in target or bool(ARRAY.match(target)) or bool(STORAGE.search(target))
+
+
 ERROR = re.compile(r'^-- (?:\[E\d+\] )?.*Error: (\S+?):(\d+):\d+')
 
 
@@ -45,11 +59,34 @@ def code(line):
   return line.split('//', 1)[0]
 
 
+# An escape in an inline definition or in a quote is checked where the code expands, with the
+# captures of that place: compiling the definition says nothing of it. The enclosing lines are
+# found by indentation.
+EXPANDED = re.compile(r"\binline\b|'\s?[{\[]|\$\s?\{")
+
+
+def expanded(lines, number):
+  indent = len(lines[number]) - len(lines[number].lstrip())
+  if EXPANDED.search(code(lines[number])): return True
+  for index in range(number - 1, -1, -1):
+    line = lines[index]
+    if not line.strip(): continue
+    depth = len(line) - len(line.lstrip())
+    if depth < indent:
+      indent = depth
+      if EXPANDED.search(code(line)): return True
+    if indent == 0: break
+  return False
+
+
 def sites(path, kinds):
   found = []
-  for number, line in enumerate(open(path).read().split('\n')):
+  lines = open(path).read().split('\n')
+  for number, line in enumerate(lines):
     for kind in kinds:
       for match in KINDS[kind].finditer(code(line)):
+        if kind == 'cast' and not escaping(match.group(0)): continue
+        if expanded(lines, number): continue
         found.append((path, number, match.start(), match.end(), kind, match.group(0).strip()))
   return found
 

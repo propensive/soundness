@@ -298,7 +298,7 @@ object sortingInternal:
   :   Iterator[element]^ =
 
     val entries =
-      elements.map: element => Universal.cast[AnyRef](Entry(project(element), element))
+      elements.map: element => Entry(project(element), element)
 
     val array = drain(entries, size)
 

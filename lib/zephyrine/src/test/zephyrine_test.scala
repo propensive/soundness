@@ -1788,14 +1788,12 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           val chunk: Data = Data.fill(16)(_.toByte)
           val written = AtomicInteger(0)
 
-          // [test-harness] a raw thread driving the intake, to exercise the conduit
-          val writer = scala.caps.unsafe.unsafeAssumeSeparate:
-            onThread: () =>
-              for _ <- 1 to 8 do
-                intake.put(chunk)
-                written.incrementAndGet()
+          val writer = onThread: () =>
+            for _ <- 1 to 8 do
+              intake.put(chunk)
+              written.incrementAndGet()
 
-              intake.finish()
+            intake.finish()
 
           awaitProgress(2, written)
           val parked = awaitParked(writer)
@@ -1839,14 +1837,12 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           val chunk: Data = Data.fill(8)(_.toByte)
           val produced = AtomicLong(0)
 
-          // [test-harness] a raw thread driving the intake, to exercise the conduit
-          val writer = scala.caps.unsafe.unsafeAssumeSeparate:
-            onThread: () =>
-              for _ <- 1 to 2048 do
-                intake.put(chunk)
-                produced.addAndGet(8)
+          val writer = onThread: () =>
+            for _ <- 1 to 2048 do
+              intake.put(chunk)
+              produced.addAndGet(8)
 
-              intake.finish()
+            intake.finish()
 
           var consumed: Long = 0
           var worst: Long = 0
@@ -2069,11 +2065,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       val targetInterval: Interval = space
       val targetOffset = targetInterval.start.n0
       val targetSpace = targetInterval.size
-      val bytes = unsafely(Universal.cast[scala.Array[Byte]](source.unsafeRaw))
+      val bytes = unsafely(source.unsafeRaw)
 
       val out: scala.Array[Byte]^ =
         Universal.cast[scala.Array[Byte]^]
-          ( unsafely(Universal.cast[scala.Array[Byte]](target.unsafeRaw)) )
+          ( unsafely(target.unsafeRaw) )
 
       var consumed: Int = 0
       var produced: Int = 0

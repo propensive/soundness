@@ -228,8 +228,8 @@ private[octogenarian] object Store:
 
   def concatenate(left: Data, right: Data): Data =
     val result = new scala.Array[Byte](left.length + right.length)
-    System.arraycopy(Universal.cast[scala.Array[Byte]](left), 0, result, 0, left.length)
-    System.arraycopy(Universal.cast[scala.Array[Byte]](right), 0, result, left.length, right.length)
+    System.arraycopy(left, 0, result, 0, left.length)
+    System.arraycopy(right, 0, result, left.length, right.length)
     Universal.cast[Data](result)
 
   // A loose object: zlib-compressed `type size\0content`.

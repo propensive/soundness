@@ -171,11 +171,11 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
     suite(m"OCI archive"):
       val entries    = Tarfile.read(image.archive.source[Data]).to[List]
       val names      = entries.map(_.entryName)
-      // Explicit result type and reasserting cast: the collect lambda re-freshens the
-      // frozen chunk to an `any.rd` that leaks out of the partial function.
+      // Explicit result type: without it the collect lambda re-freshens the frozen chunk to
+      // an `any.rd` that leaks out of the partial function.
       val layoutData = entries.sweep[Data, List[Data]]:
         case file: Tar.Entry.File if file.entryName == t"oci-layout" =>
-          Universal.cast[Data](file.data.memoize)
+          file.data.memoize
 
       test(m"archive contains the oci-layout marker and index.json"):
         (names.has(t"oci-layout"), names.has(t"index.json"))

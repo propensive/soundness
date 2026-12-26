@@ -74,7 +74,7 @@ object Sheet:
             case _    => t"text/csv"
 
         val stream: (Stream[Data] over Credit)^ =
-          Universal.cast[(Stream[Data] over Credit)^](dsv.source[Text].via(summon[Codepage]))
+          dsv.source[Text].via(summon[Codepage])
 
         (mediaType, HttpStreams.Body(stream.chain))
 

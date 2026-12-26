@@ -1054,7 +1054,7 @@ object Http2:
           frame(size, 0x0, if last && ends then Flags.EndStream else 0, stream)
 
           if size <= copyLimit then
-            java.lang.System.arraycopy(Array.unsafeJvm(data), offset + sent, out, outLength, size)
+            java.lang.System.arraycopy(data, offset + sent, out, outLength, size)
             outLength += size
           else
             cut(data, offset + sent, size)
@@ -1130,7 +1130,7 @@ object Http2:
             ensure(item.bytes.length)
 
             java.lang.System.arraycopy
-              ( Array.unsafeJvm(item.bytes), 0, out, outLength, item.bytes.length )
+              ( item.bytes, 0, out, outLength, item.bytes.length )
 
             outLength += item.bytes.length
             queue.poll()

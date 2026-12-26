@@ -177,7 +177,7 @@ class Reifier(classpath: LocalClasspath):
         // spelled out through the section unpicklers, whose surface both streams share.
         val unpickler =
           TastyUnpickler
-            ( Universal.cast[scala.Array[Byte]](ju.Base64.getDecoder.nn.decode(tasty.s).nn),
+            ( ju.Base64.getDecoder.nn.decode(tasty.s).nn,
               false )
 
         // `TreeUnpickler`'s constructor reads `compilationUnitInfo.tastyInfo.get.attributes`
@@ -206,7 +206,7 @@ class Reifier(classpath: LocalClasspath):
           Shim.compilationUnitInfo
             ( VirtualFile
                 ( "<delicious>",
-                  Universal.cast[scala.Array[Byte]](ju.Base64.getDecoder.nn.decode(tasty.s).nn) ),
+                  ju.Base64.getDecoder.nn.decode(tasty.s).nn ),
               dtd.core.TastyInfo(version, attributes) )
 
           . nn

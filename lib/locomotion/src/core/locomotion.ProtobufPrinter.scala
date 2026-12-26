@@ -169,7 +169,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
     val count = data.length
 
     if position + count <= buffer.length then
-      System.arraycopy(Array.unsafeJvm(data), 0, buffer, position, count)
+      System.arraycopy(data, 0, buffer, position, count)
       position += count
     else
       rawOverflowing(data)
@@ -180,7 +180,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
       deliver.nn(data)
     else
       room(data.length)
-      System.arraycopy(Array.unsafeJvm(data), 0, buffer, position, data.length)
+      System.arraycopy(data, 0, buffer, position, data.length)
       position += data.length
 
   // A length-delimited payload: its length prefix, then its bytes.

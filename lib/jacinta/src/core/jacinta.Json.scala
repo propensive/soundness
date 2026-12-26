@@ -2175,7 +2175,7 @@ object Json extends Json1, Dynamic:
       runtimeClass(Universal.cast[AnyRef](new scala.Array[Byte](0))).nn
 
     private val charsClass: Class[?] =
-      runtimeClass(Universal.cast[AnyRef](new scala.Array[Char](0))).nn
+      runtimeClass(new scala.Array[Char](0)).nn
 
     private[jacinta] final class Bytes(lending: Producer.Lending[Data], block: Int) extends Out:
       // The byte block and the char scratch are leased from the shared `Blockpool` and offered
@@ -2886,7 +2886,7 @@ object Json extends Json1, Dynamic:
             i += 1
 
           (Universal.cast[Array[String]^{}](Array.freeze(keys)),
-           Universal.cast[Array[Json.Ast]^{}](Array.freeze(values)))
+           Array.freeze(values))
 
       def number: Long | Double | Bcd raises Json.Error =
         if isLong then long

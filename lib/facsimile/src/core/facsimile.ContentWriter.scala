@@ -234,7 +234,7 @@ private[facsimile] final class DataBuilder extends scala.caps.Mutable:
 // field, or a closure capture): update sites route through this rebind, as in pneumatic's
 // `writable`.
 private[facsimile] def writable[element](array: scala.Array[element]): scala.Array[element]^ =
-  Universal.cast[scala.Array[element]](array)
+  array
 
 // A freshly-allocated array with a PURE type (the Java `copyOf` result adapts), as
 // hallucination's `pureBytes`: writes route through `writable`.

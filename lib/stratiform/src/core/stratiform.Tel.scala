@@ -3141,7 +3141,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   :   Cursor[Data, ?]^ =
 
     import zephyrine.Lineation.untrackedData
-    Cursor(Universal.cast[(Stream[Data] over Credit)^](Universal.cast[AnyRef](stream)))
+    Cursor(stream)
 
   // Fold the parser's flat pre-order stream of `positionStride`-int records — one
   // per compound, in recursive-descent order — into the navigable packed
@@ -5031,7 +5031,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private[stratiform] update def reset(c: Cursor[Data, ?]^, s: Optional[Tels]): Unit =
       adopt(c)
       schema = s
-      cells  = Universal.cast[scala.Array[Byte]](null)
+      cells  = null
       pos    = 0
       bufEnd = 0
       lineNo = 1

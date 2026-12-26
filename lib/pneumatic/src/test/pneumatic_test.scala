@@ -95,7 +95,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
 
       // Varied enough to push the code table through its 9-, 10- and 11-bit widths.
       val variedData: Chain[Data] =
-        proscenium.Chain(Universal.cast[Data](Array.from((0 until 20000).map { index => ((index*index + index/3)%251).toByte })))
+        proscenium.Chain(Array.from((0 until 20000).map { index => ((index*index + index/3)%251).toByte }))
 
       test(m"Roundtrip compress/decompress across LZW width growth"):
         variedData.compress[Lzw].decompress[Lzw]

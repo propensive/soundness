@@ -599,9 +599,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           // boundary seals the monitor the async producer captures (its return
           // type is an unadorned `Http.Response`); this is what lets a real
           // honeycomb page compile through `.handle`.
-          // [test-harness] test server handler with async producer
-          val server = scala.caps.unsafe.unsafeAssumeSeparate:
-           SocketServer(0).handle:
+          val server = SocketServer(0).handle:
             // [test-harness] test response sealed mimicking Servable.serve boundary
             caps.unsafe.unsafeAssumePure:
               Http.Response(Http.Ok):

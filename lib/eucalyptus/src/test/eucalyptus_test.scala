@@ -52,7 +52,7 @@ object Tests extends Suite("logging", m"Eucalyptus tests"):
 
   object Capture:
     given writable: Capture is Writable by Text = (capture, stream) =>
-      zephyrine.chain(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream)))
+      zephyrine.chain(stream)
       . each(capture.queue.put)
 
   // A `Writable` that `raise`s a `Truncation.Error` for each line, and handles it itself. A

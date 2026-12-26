@@ -527,7 +527,7 @@ private[pneumatic] final class Lzma2Decompressor(dictSize: Int) extends caps.Mut
 
   update def accept(bytes: Array[Byte]^{caps.any.rd}, offset: Int, length: Int): Unit =
     ensureCapacity(length)
-    System.arraycopy(Universal.cast[scala.Array[Byte]](bytes), offset, input, writePos, length)
+    System.arraycopy(bytes, offset, input, writePos, length)
     writePos += length
     process()
 

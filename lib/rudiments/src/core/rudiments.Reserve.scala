@@ -86,5 +86,5 @@ abstract class Reserve[resource <: AnyRef]:
 
   def give(consume resource: resource^): Unit =
     settle(resource)
-    // [field-purity] the consumed instance, held untyped until it is next taken
-    slots.get.nn.lazySet(Universal.cast[AnyRef](resource))
+    // The consumed instance, held untyped until it is next taken.
+    slots.get.nn.lazySet(resource)

@@ -76,6 +76,6 @@ object Isolation extends Rig(using Classloader[Isolation.type]):
           method2.invoke(function, Universal.cast[scala.Array[AnyRef | Null]](input))
 
       // A pure-typed copy via the Java API, so the bridge's result carries no capability.
-      Universal.cast[scala.Array[Pojo]](java.util.Arrays.copyOf(result, result.length).nn)
+      java.util.Arrays.copyOf(result, result.length).nn
 
     Universal.cast[output](Universal.cast[AnyRef => AnyRef](stage.remote)(bridge))

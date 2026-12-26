@@ -322,12 +322,12 @@ object Ductile:
 
             // The kernel's own index arithmetic: it takes responsibility for the bounds.
             given Unsafe = Unsafe
-            val bytes = Universal.cast[scala.Array[Byte]](source.unsafeRaw)
+            val bytes = source.unsafeRaw
             // The exclusive cast is sound for the same reason as `Conduit.put`'s:
             // the target is the stage's single-owner output buffer.
             val chars =
               Universal.cast[scala.Array[Char]^]:
-                Universal.cast[scala.Array[Char]](target.unsafeRaw)
+                target.unsafeRaw
 
             if staging.position == 0 then
               // Fast path: with no carried bytes, decode straight from the source
@@ -358,7 +358,7 @@ object Ductile:
               val targetSpace = targetInterval.size
               // The kernel's own index arithmetic: it takes responsibility for the bounds.
               given Unsafe = Unsafe
-              val chars = Universal.cast[scala.Array[Char]](target.unsafeRaw)
+              val chars = target.unsafeRaw
               val out = jn.CharBuffer.wrap(chars, targetOffset, targetSpace).nn
               staging.flip()
               decode(staging, out, total, true)
@@ -421,8 +421,8 @@ object Ductile:
 
             // The kernel's own index arithmetic: it takes responsibility for the bounds.
             given Unsafe = Unsafe
-            val chars = Universal.cast[scala.Array[Char]](source.unsafeRaw)
-            val bytes = Universal.cast[scala.Array[Byte]](target.unsafeRaw)
+            val chars = source.unsafeRaw
+            val bytes = target.unsafeRaw
             val copy = sourceLength.min(staging.remaining)
             staging.put(chars, sourceOffset, copy)
             staging.flip()
@@ -440,7 +440,7 @@ object Ductile:
               val targetSpace = targetInterval.size
               // The kernel's own index arithmetic: it takes responsibility for the bounds.
               given Unsafe = Unsafe
-              val bytes = Universal.cast[scala.Array[Byte]](target.unsafeRaw)
+              val bytes = target.unsafeRaw
               val out = jn.ByteBuffer.wrap(bytes, targetOffset, targetSpace).nn
               staging.flip()
               encoder.encode(staging, out, true)

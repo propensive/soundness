@@ -369,7 +369,7 @@ object Conformance:
       // as insignificant.
       // The read-only stdlib view: `ArraySeq`'s member subscript serves the parity-indexed
       // reads below, which are bounded by `n` on both sides.
-      val arr = Universal.cast[Array[Any]](items).stdlib
+      val arr = items.stdlib
       val n = arr.length
       if (n & 1) == 0 then
         val pairs = (0 until n/2).map: i =>

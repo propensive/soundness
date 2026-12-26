@@ -239,23 +239,19 @@ extends caps.ExclusiveCapability:
 
     if entry.closed.get() then abort(Manager.Error(Manager.Error.Reason.Closed))
 
-    // The one assertion the manager makes. A job retains the block, and so the `Durable`
-    // capabilities the block captures, which the elements of a Java queue cannot be typed as
-    // doing. It is called pure because it does not outlive this call: `request` returns only
-    // when the job has run, or been refused, and the queue has let go of it by then.
-    // [transfer] request job retains its block until request returns
+    // A job retains the block until `request` returns: only when the job has run, or been
+    // refused, and the queue has let go of it.
     val job: Job[handle] =
-      caps.unsafe.unsafeAssumePure:
-        new Job[handle]:
-          def run(session: handle^): Boolean =
-            outcome.complete:
-              try Outcome.Returned(block(using Manager.Relay[error]())(session))
-              catch
-                case raised: Manager.Raised => Outcome.Raised(raised.error)
-                case error: fulminate.Error => Outcome.Failed(error)
-                case error: Throwable       => Outcome.Thrown(error)
+      new Job[handle]:
+        def run(session: handle^): Boolean =
+          outcome.complete:
+            try Outcome.Returned(block(using Manager.Relay[error]())(session))
+            catch
+              case raised: Manager.Raised => Outcome.Raised(raised.error)
+              case error: fulminate.Error => Outcome.Failed(error)
+              case error: Throwable       => Outcome.Thrown(error)
 
-            true
+          true
 
     entry.jobs.put(job)
     if entry.closed.get() then job.outcome.complete(Outcome.Closed)

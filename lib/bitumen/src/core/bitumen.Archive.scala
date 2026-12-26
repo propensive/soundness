@@ -235,7 +235,7 @@ object Archive:
     ( truncated: (Int, Int) => Nothing )
   :   Data =
 
-    Universal.cast[Data](cursor.take(truncated(count, cursor.available))(count))
+    cursor.take(truncated(count, cursor.available))(count)
 
   // Pulls an entry's `size` bytes off the shared cursor in bounded chunks, consuming the
   // trailing padding after the final one. The closure is handed to `Body.deferred`, whose
@@ -263,9 +263,7 @@ object Archive:
       else
         val count = (size - consumed()).min(chunkSize.toLong).toInt
 
-        // The inline `take` expansion re-infers a fresh `any.rd` on the frozen chunk; the
-        // cast reasserts the frozen form, which `take` already guarantees.
-        val data = Universal.cast[Data](cursor.take(truncated(count, cursor.available))(count))
+        val data = cursor.take(truncated(count, cursor.available))(count)
 
         consumed() = consumed() + count
         data

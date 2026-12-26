@@ -277,7 +277,7 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
   // stdin stream is a `Chain`, which is not capture-tracked, so it crosses as a plain
   // value.
   val pumpInput: Daemon^{monitor} =
-    val keyboard0: AnyRef = Universal.cast[AnyRef](keyboard)
+    val keyboard0: AnyRef = keyboard
     val events0 = events
     val metrics0 = metrics
     // The terminal reads chars one at a time from the same stdio reader the
