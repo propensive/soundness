@@ -288,21 +288,20 @@ object Audio:
 
       new Recording:
         type Domain = layout
-        // [hidden-state] stopped flag in anonymous Recording
-        @scala.caps.unsafe.untrackedCaptures
-        private var stopped = false
+        // A recording is stopped from one thread while another is reading its stream, so the
+        // flag is atomic, and whichever call to `stop` raises it is the one to close the line.
+        private val stopped: rudiments.Atomic[Boolean] = rudiments.Atomic(false)
 
-        def active: Boolean = !stopped
+        def active: Boolean = !stopped()
 
         def stop(): Unit =
-          if !stopped then
-            stopped = true
+          if !stopped.ere(true) then
             line.stop()
             line.close()
 
         def stream: Chain[Audio across layout] =
           def recur: Chain[Audio across layout] =
-            if stopped then Chain() else
+            if stopped() then Chain() else
               val buf = Array.allocate[Byte](chunkBytes)
               val n = line.read(buf.raw, 0, chunkBytes)
 
