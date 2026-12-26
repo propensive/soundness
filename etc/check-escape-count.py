@@ -50,7 +50,10 @@ a benchmark they need none: what is there is scaffolding by where it is, and is 
 Nor does an `AnyRef` cast which is an operand of `Universal.eq`: it is `identity` by its shape.
 Nor does an `Array.unsafeFrozen` whose argument ends in `.nn`, the fresh array a Java method
 returned: it is `java-boundary` by its shape. Nor does `!!`: it is `erased-evidence`, since the
-compiler rejects every use of an erased value which would read it.
+compiler rejects every use of an erased value which would read it. Nor does an `Array.unsafeJvm`
+or an array cast written as an argument of a call into the JDK, which is `java-boundary` too:
+the call is to `String(…)`, to `System.arraycopy(…)`, or to a name which begins with one the
+file imports a Java package under.
 
 Per-file rather than aggregate, so a file that regresses is caught even when another improves
 by the same amount. Strings and comments are stripped before counting hatches, so a comment
@@ -282,6 +285,64 @@ def compared(line):
   return spans
 
 
+# The names a file imports Java's packages under (`import java.io as ji`, and `import
+# juc.atomic as juca` through one of them), with `java` and `javax` themselves.
+ALIAS = re.compile(r'^\s*import\s+([a-z]\w*)\.[\w.]+\s+as\s+(\w+)\s*$')
+
+
+def aliases(code):
+  found = {'java', 'javax'}
+
+  for line in code:
+    match = ALIAS.match(line)
+    if match and match.group(1) in found: found.add(match.group(2))
+
+  return found
+
+
+# Whether the site at `at` is an argument of a call into the JDK: the innermost call around it
+# on its line, looking through a cast, is to a name which begins with one of the file's names
+# for a Java package, or is `String(…)` or `System.arraycopy(…)`. The array is handed to a
+# method which takes a raw one, and a call whose arguments begin on another line is not read.
+CALLEE = re.compile(r'[\w.]+$')
+
+
+def handed(line, at, java):
+  depth = 0
+  index = at - 1
+
+  while index >= 0:
+    char = line[index]
+
+    if char == ')': depth += 1
+    elif char == '(' and depth: depth -= 1
+    elif char == '(':
+      before = line[:index]
+
+      if before.endswith(']'):
+        level = 0
+        open_ = len(before) - 1
+
+        while open_ >= 0:
+          if before[open_] == ']': level += 1
+          elif before[open_] == '[': level -= 1
+          if not level: break
+          open_ -= 1
+
+        before = before[:max(open_, 0)]
+
+      match = CALLEE.search(before)
+      callee = match.group(0) if match else ''
+
+      if callee != 'Universal.cast':
+        return callee == 'String' or callee.endswith('System.arraycopy') or \
+          callee.split('.')[0] in java and '.' in callee
+
+    index -= 1
+
+  return False
+
+
 # The arguments of the `Array.unsafeFrozen` calls on a line which end in `.nn`: under explicit
 # nulls that is the result of a Java method, so the array is the fresh one the method returned
 # (`digest.digest().nn`, `text.getBytes(charset).nn`), which nothing else holds. A call whose
@@ -308,6 +369,7 @@ def returned(line):
 
 def census(path):
   code, raw = lines(path)
+  java = aliases(code)
   row = dict.fromkeys(COLUMNS, 0)
   tags = {}
   shapes = {}
@@ -338,6 +400,10 @@ def census(path):
       row[name] += found
       if name == 'erasedEvidence':
         site(name, found, index, 'untaggedWrapper', 'erased-evidence')
+      elif name == 'unsafeJvm':
+        given = sum(1 for match in re.finditer(pattern, line) if handed(line, match.start(), java))
+        site(name, given, index, 'untaggedWrapper', 'java-boundary')
+        site(name, found - given, index, 'untaggedWrapper')
       else:
         fresh = returned(line) if name == 'unsafeFrozen' else 0
         site(name, fresh, index, 'untaggedWrapper', 'java-boundary')
@@ -366,7 +432,9 @@ def census(path):
         kind = 'anyRefCast'
         if any(begin < at < end for begin, end in spans): shape = 'identity'
       elif '^' in target or PURE_ARROW.search(target): kind = 'captureCast'
-      elif ARRAY.match(target.strip()): kind = 'arrayCast'
+      elif ARRAY.match(target.strip()):
+        kind = 'arrayCast'
+        if handed(line, at, java): shape = 'java-boundary'
       elif STORAGE.search(target.strip()): kind = 'storageCast'
       else: continue
       row[kind] += 1

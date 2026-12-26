@@ -256,7 +256,7 @@ private[octogenarian] object Index:
         int(extension.data.length)
         out.write(Universal.cast[scala.Array[Byte]](extension.data))
 
-    val body = Universal.cast[Data](out.toByteArray.nn)
+    val body = Array.unsafeFrozen(out.toByteArray.nn)
     val trailer = Objects.unhex(body.digest[Sha1].serialize[Hex])
     Store.concatenate(body, Universal.cast[Data](trailer))
 

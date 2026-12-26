@@ -193,7 +193,7 @@ private[enigmatic] class VeiledOffHeapCloak extends Cloak, caps.SharedCapability
             try
               aes[Array[Byte]^{}]
                 ( Universal.cast[scala.Array[Byte]](keyBytes), jc.Cipher.DECRYPT_MODE, nonce ):
-                  value => Universal.cast[Array[Byte]^{}](value.doFinal(recovered).nn)
+                  value => Array.unsafeFrozen(value.doFinal(recovered).nn)
             finally ju.Arrays.fill(recovered, 0.toByte)
 
           val cleartext0 = Universal.cast[scala.Array[Byte]](cleartext)

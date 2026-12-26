@@ -77,6 +77,6 @@ object Zlib:
     val engine: InflateEngine^ = FlateBackend.inflater(false)
     engine.setInput(input, offset, available)
     val consumed = Corruption.guard(tactic)(recur(engine, new scala.Array[Byte](65536)))
-    (Universal.cast[Data](output.toByteArray.nn), consumed)
+    (Array.unsafeFrozen(output.toByteArray.nn), consumed)
 
 sealed trait Zlib extends Compressor

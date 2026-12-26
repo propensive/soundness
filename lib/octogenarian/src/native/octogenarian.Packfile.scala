@@ -246,7 +246,7 @@ private[octogenarian] object Packfile:
         recur(position + 1 + opcode)
 
     recur(start)
-    Universal.cast[Data](target.toByteArray.nn)
+    Array.unsafeFrozen(target.toByteArray.nn)
 
 // One pack on disk, with its index loaded. The pack is mapped into memory when an object is first
 // read from it, and stays mapped until the pack is retired, so that a read costs no system call.
