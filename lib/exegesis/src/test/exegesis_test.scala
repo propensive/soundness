@@ -270,12 +270,10 @@ object ProxyFixture:
           rewrite.diagnostics(_.map(_.copy(message = t"proxied")))
 
           // Asked as soon as the proxy has a server to ask, and kept for whoever wants it.
+          // A hook is kept by the proxy and outlives this block, so it may not raise to this
+          // task's tactic: each handles what the server might raise with one of its own.
           rewrite.connected:
-            val classpath: Json =
-              try upstream.execute(t"test.classpath").or(t"none".in[Json])
-              catch case _: Exception => t"none".in[Json]
-
-            startup.offer(classpath)
+            startup.offer(safely(upstream.execute(t"test.classpath")).or(t"none".in[Json]))
 
           // Two commands the server upstream knows nothing about, answered by the proxy out of
           // what it asked the server itself: one asked here and now, one asked at startup.
@@ -283,11 +281,7 @@ object ProxyFixture:
             val name: Text = ProxyFixture.commandName(message)
 
             if name == t"proxy.now" then
-              val classpath: Json =
-                try upstream.execute(t"test.classpath").or(t"none".in[Json])
-                catch case _: Exception => t"none".in[Json]
-
-              Transit.Answer(classpath)
+              Transit.Answer(safely(upstream.execute(t"test.classpath")).or(t"none".in[Json]))
 
             else if name == t"proxy.startup"
             then Transit.Answer(safely(startup.await()).or(t"none".in[Json]))

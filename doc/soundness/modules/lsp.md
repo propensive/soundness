@@ -302,7 +302,8 @@ object ClasspathProxy:
       val classpath: Promise[Json] = Promise()
 
       rewrite.connected:
-        classpath.offer(upstream.execute(t"java.project.getClasspaths").or(List[Text]().in[Json]))
+        val paths: Optional[Json] = safely(upstream.execute(t"java.project.getClasspaths"))
+        classpath.offer(paths.or(List[Text]().in[Json]))
 
       rewrite.inbound: (method, message) =>
         if method == t"language/status"
@@ -310,6 +311,13 @@ object ClasspathProxy:
 
         Transit.Forward
 ```
+
+A hook is kept by the proxy for as long as the session lasts, and runs after the registration
+block has returned, so it may capture only what is durable: the monitor it awaits an answer
+under, and any value which is not a capability, such as the promise above. A hook which
+captures a tactic of the code that registered it, or an exclusive capability, does not compile.
+That is why the request above is made under `safely`: an error from the server is handled
+inside the hook, where it happens.
 
 Answers come back to the caller which asked for them, and never reach the editor. A response to
 a request which the proxy made itself is routed to whoever awaits it, and is not relayed.

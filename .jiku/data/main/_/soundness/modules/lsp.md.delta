@@ -1,0 +1,14 @@
+jiku 2 release
+
+@ 0 1 0 06a7958a50932403029acdea7b9be499
++         val paths: Optional[Json] = safely(upstream.execute(t"java.project.getClasspaths"))
++         classpath.offer(paths.or(List[Text]().in[Json]))
+
+@ 3 0 0 053bc6e4c20eb82f1b02860aa95fccad
++ A hook is kept by the proxy for as long as the session lasts, and runs after the registration
++ block has returned, so it may capture only what is durable: the monitor it awaits an answer
++ under, and any value which is not a capability, such as the promise above. A hook which
++ captures a tactic of the code that registered it, or an exclusive capability, does not compile.
++ That is why the request above is made under `safely`: an error from the server is handled
++ inside the hook, where it happens.
++

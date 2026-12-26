@@ -2451,10 +2451,13 @@ object Lsp:
     trait Rewriter:
       def rewrite(json: Json)(using Tactic[Json.Error]): Json
 
-    // The raw hooks' types, named because each is written three times — registered, read out of
-    // the erased rim, and applied — and must be spelled identically at all three.
-    type OutboundHook = (Text, Json) => Transit
-    type InboundHook = (Optional[Text], Json) => Transit
+    // The raw hooks' types, as they are registered. A hook is kept for the life of the session,
+    // and runs on the listener and, for `connected`, on a task of its own, so what it captures
+    // must be durable: the monitor it awaits an answer under, and neither a tactic nor an
+    // exclusive capability.
+    type OutboundHook = (Text, Json) ->{caps.any.only[anticipation.Durable]} Transit
+    type InboundHook = (Optional[Text], Json) ->{caps.any.only[anticipation.Durable]} Transit
+    type ConnectedHook = () ->{caps.any.only[anticipation.Durable]} Unit
 
     // The session a proxy holds with the server upstream, which `upstream` reads and `run` fills
     // in. A cell, and a parameter of the proxy rather than a slot on it, for two reasons: the
@@ -2507,14 +2510,13 @@ object Lsp:
       // exists.
       val results: Map[Text, Lsp.Proxy.Rewriter] = proxy.results
       val notices: Map[Text, Lsp.Proxy.Rewriter] = proxy.notices
-      // Each read out as a pure function, like `connected0` below: the session block closes
-      // over it, and a binding whose type hid a fresh capability could not be touched from there.
-      val inbound0: Optional[(Optional[Text], Json) -> Transit] = inbound(proxy.inbound0)
-      val outbound0: Optional[(Text, Json) -> Transit] = outbound(proxy.outbound0)
-      // Nullable rather than `Optional`, and alone among the rules in that: a function in a
-      // container is capture-polymorphic, and the block is passed to a task rather than called
-      // here, which is one adaptation more than an `Optional` of it survives.
-      val connected0: (() -> Unit) | Null = connected(proxy.connected0)
+      // Each read out as the pure function the proxy keeps it as. Nullable rather than
+      // `Optional`: a function in a container is capture-polymorphic, and `connected0` is passed
+      // to a task rather than called here, which is one adaptation more than an `Optional` of it
+      // survives.
+      val inbound0: ((Optional[Text], Json) -> Transit) | Null = proxy.inbound0
+      val outbound0: ((Text, Json) -> Transit) | Null = proxy.outbound0
+      val connected0: (() -> Unit) | Null = proxy.connected0
 
       // The method each in-flight request named, by the text of its id. An id is matched by its
       // encoded form because the protocol allows either a number or a string, and the proxy neither
@@ -2555,8 +2557,8 @@ object Lsp:
               method.lay(typed): method =>
                 notices(method).lay(typed)(rewriteParams(typed, _))
 
-            inbound0.lay(downstream(retyped)): hook =>
-              hook(method.or(answered), retyped) match
+            if inbound0 == null then downstream(retyped) else
+              inbound0.nn(method.or(answered), retyped) match
                 case Transit.Forward       => downstream(retyped)
                 case Transit.Rewrite(json) => downstream(json)
                 case Transit.Drop          => ()
@@ -2582,8 +2584,8 @@ object Lsp:
                 id.let: id => pending(id.encode) = method
                 server.send(message)
 
-              outbound0.lay(forward(json)): hook =>
-                hook(method, json) match
+              if outbound0 == null then forward(json) else
+                outbound0.nn(method, json) match
                   case Transit.Forward       => forward(json)
                   case Transit.Rewrite(json) => forward(json)
                   case Transit.Drop          => ()
@@ -2630,29 +2632,6 @@ object Lsp:
 
       . or(json)
 
-    // The slots are an erased rim, as `Lsp.Registry`'s are, and each is restored by a single
-    // annotated cast at the one place that reads it.
-    // A rewriter read back out of the erased rim, restored by a single annotated cast.
-    private def outbound(hook: AnyRef | Null): Optional[(Text, Json) -> Transit] =
-      if hook == null then Unset else
-        val relay: (Text, Json) -> Transit =
-          // [sealed-capture:3] read back pure, whatever the hook stored captures (#2907)
-          Universal.cast[Lsp.Registry.Slot[(Text, Json) -> Transit]](hook).value
-
-        relay
-
-    private def inbound(hook: AnyRef | Null): Optional[(Optional[Text], Json) -> Transit] =
-      if hook == null then Unset else
-        val relay: (Optional[Text], Json) -> Transit =
-          // [sealed-capture:3] read back pure, whatever the hook stored captures (#2907)
-          Universal.cast[Lsp.Registry.Slot[(Optional[Text], Json) -> Transit]](hook).value
-
-        relay
-
-    private def connected(block: AnyRef | Null): (() -> Unit) | Null =
-      // [sealed-capture:3] read back pure, whatever the hook stored captures (#2907)
-      if block == null then null else Universal.cast[Lsp.Registry.Slot[() -> Unit]](block).value
-
     // The id of a message, if the peer chose a string for it: the form `JsonRpc.call` mints, and so
     // the form a response to a request the proxy made itself comes back under.
     private def token(id: Json): Optional[Text] = safely(id.as[Text])
@@ -2669,7 +2648,12 @@ object Lsp:
   // The session with the server upstream comes in with the proxy, and goes back out through
   // `upstream`: a rewriter or a hook is registered before the session exists, but runs while it
   // does, so a proxy may ask the server something the editor never asked for.
-  class Proxy private[exegesis] (private[exegesis] val session: Lsp.Proxy.Upstream)
+  //
+  // The session cell is public in the binary so that `upstream`, which is inline, reads it as
+  // the field it is and not through an accessor: a hook which asks the server something then
+  // captures the cell, which is pure, and not the proxy it is stored in.
+  class Proxy private[exegesis]
+    ( @scala.annotation.publicInBinary private[exegesis] val session: Lsp.Proxy.Upstream )
   extends caps.Mutable:
     // The rewriters, by method, in registries which only this proxy holds: a rewriter is
     // registered through `result` and `notice`, which are `update` methods and need the
@@ -2690,9 +2674,26 @@ object Lsp:
     update def notice(method: Text)(rewriter: Lsp.Proxy.Rewriter): Unit =
       notices0.put(method, rewriter)
 
-    var outbound0: AnyRef | Null = null
-    var inbound0: AnyRef | Null = null
-    var connected0: AnyRef | Null = null
+    // The whole-message hooks. Each is registered through an `update` method whose parameter
+    // says what a hook may capture, and is kept as a pure function: a field's capture set names
+    // what the proxy was made with, so it can take nothing registered afterwards, and only a
+    // capture parameter on the proxy could say otherwise. What is sealed is durable by the
+    // parameter's type, and the proxy does not outlive the `Lsp.proxy` call which lent it.
+    private var outbound0: ((Text, Json) -> Transit) | Null = null
+    private var inbound0: ((Optional[Text], Json) -> Transit) | Null = null
+    private var connected0: (() -> Unit) | Null = null
+
+    update def outbound(hook: Lsp.Proxy.OutboundHook): Unit =
+      // [registry-lifetime] only durable capabilities, kept for the session
+      outbound0 = caps.unsafe.unsafeAssumePure(hook)
+
+    update def inbound(hook: Lsp.Proxy.InboundHook): Unit =
+      // [registry-lifetime] only durable capabilities, kept for the session
+      inbound0 = caps.unsafe.unsafeAssumePure(hook)
+
+    update def connected(hook: Lsp.Proxy.ConnectedHook): Unit =
+      // [registry-lifetime] only durable capabilities, kept for the session
+      connected0 = caps.unsafe.unsafeAssumePure(hook)
 
   // The Language Server Protocol request/notification surface. It is split into several
   // sub-traits purely so that each can be compiled into its own JSON-RPC dispatcher class:

@@ -185,15 +185,19 @@ object rewrite:
   transparent inline def outbound(inline hook: Lsp.Proxy.OutboundHook)(using proxy: Lsp.Proxy^)
   :   Unit =
 
-    proxy.outbound0 = Lsp.Registry.Slot[Lsp.Proxy.OutboundHook](hook)
+    proxy.outbound(hook)
 
   transparent inline def inbound(inline hook: Lsp.Proxy.InboundHook)(using proxy: Lsp.Proxy^)
   :   Unit =
 
-    proxy.inbound0 = Lsp.Registry.Slot[Lsp.Proxy.InboundHook](hook)
+    proxy.inbound(hook)
 
   // Run once, on a task of its own, as soon as the proxy has a session with the server upstream:
   // the place for what a proxy must ask before it can amend anything, and the only hook free to
   // await an answer.
-  transparent inline def connected(inline block: => Unit)(using proxy: Lsp.Proxy^): Unit =
-    proxy.connected0 = Lsp.Registry.Slot[() => Unit]: () => block
+  transparent inline def connected(inline block: ->{caps.any.only[Durable]} Unit)
+    ( using proxy: Lsp.Proxy^ )
+  :   Unit =
+
+    proxy.connected: () =>
+      block

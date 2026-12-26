@@ -10,6 +10,29 @@ jiku 2 release
 @ 0 1 0 1ecd4b5721e5d59e118220722713be15
 +         114.1.
 
+@ 0 2 0 0ade06a70c31f6c90ece69174d99b9f6
++         block; the combinators register through its `update` methods, and `Proxy.run` reads
++         what was registered once, when registration is over.
+
+@ 1 0 0 0f0d393280ac18a808d1954acc0841d2
++     entry .OutboundHook   the type of a `rewrite.outbound` hook: `(Text, Json)` to a `Transit`
++         A function type whose capture set is `caps.any.only[Durable]`: a hook is kept for the
++         life of the session and runs on the listener, so it may capture the monitor, which is
++         durable, and neither a tactic of the code which registered it nor an exclusive
++         capability. A hook which would raise handles the error itself, with `safely` or the
++         like.
++     entry .InboundHook   the type of a `rewrite.inbound` hook: `(Optional[Text], Json)` to a `Transit`
++         Bounded as `OutboundHook` is.
++     entry .ConnectedHook   the type of the block `rewrite.connected` registers
++         Bounded as `OutboundHook` is; the block runs on a task of its own.
+
+@ 0 3 0 09b6ea5d10a2ef6c17728ba5df18ed03
++     entry #outbound   registers the `rewrite.outbound` hook
++         Takes an `Lsp.Proxy.OutboundHook`: a function which may capture only durable
++         capabilities, since the proxy keeps it for the life of the session.
++     entry #inbound   registers the `rewrite.inbound` hook, an `Lsp.Proxy.InboundHook`
++     entry #connected   registers the `rewrite.connected` block, an `Lsp.Proxy.ConnectedHook`
+
 @ 2 0 0 0e031ba617e9ae7a1b01f8be1826f152
 +   entry .Sessional   the `Sessional` instance which opens a session with an `Lsp.Server`
 +     detail
@@ -112,3 +135,19 @@ jiku 2 release
 @ 0 42 0 183e33790054a35d0d4e0e76d3fd94f4
 
 @ 0 45 0 16b90cb915779d8e0f53ee4d159af09a
+
+@ 0 1 0 0960e5d01b24be94126c9532b3a9d5c2
++       `upstream`: see `exegesis.upstream`. A hook outlives the registration block, so it may
++       capture only durable capabilities — the monitor, and no tactic or exclusive capability
++       of the code which registered it.
+
+@ 0 1 0 0c50126a661234090e58732bbafae7d2
++           classpath.offer(safely(upstream.execute(t"java.project.getClasspaths")).or(Json()))
+
+@ 0 1 0 1017b7b6cad7438b0c2254296b36307b
++     registration block but outside a hook, before the session exists, is a panic. Calling
++     it does not make a hook capture the proxy: it reads the proxy's session cell, which is
++     a value of its own. What it raises, a hook handles itself.
+
+@ 0 1 0 1a97cb6095ab2ac50cc43b4dc1b28b87
++         then Lsp.Transit.Answer(safely(upstream.execute(t"java.project.getClasspaths")).or(Json()))
