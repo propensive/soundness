@@ -1759,8 +1759,8 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         decoded payload, and the raw hooks (`rewrite.outbound`, `rewrite.inbound`) act on
         whole messages, including methods this library does not model. What neither covers
         is forwarded byte for byte. An exclusive capability, confined to the registration
-        block; its public slots are assigned by the combinators and read once, by `Proxy.run`,
-        when registration is over.
+        block; the combinators register through its `update` methods, and `Proxy.run` reads
+        what was registered once, when registration is over.
 
         The session with the server upstream comes in with the proxy and is reached through
         `upstream`: a rewriter or hook is registered before the session exists but runs while
@@ -1776,6 +1776,16 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
           decode passes through unchanged — a `null` hover, for instance, is forwarded as the
           `null` it is.
       entry #rewrite   the amended payload, or a `Json.Error` raised through the given tactic
+    entry .OutboundHook   the type of a `rewrite.outbound` hook: `(Text, Json)` to a `Transit`
+        A function type whose capture set is `caps.any.only[Durable]`: a hook is kept for the
+        life of the session and runs on the listener, so it may capture the monitor, which is
+        durable, and neither a tactic of the code which registered it nor an exclusive
+        capability. A hook which would raise handles the error itself, with `safely` or the
+        like.
+    entry .InboundHook   the type of a `rewrite.inbound` hook: `(Optional[Text], Json)` to a `Transit`
+        Bounded as `OutboundHook` is.
+    entry .ConnectedHook   the type of the block `rewrite.connected` registers
+        Bounded as `OutboundHook` is; the block runs on a task of its own.
     entry .run   runs a proxy with an explicit observer: what `Lsp.proxy` calls
         `Proxy.run(upstream, observer)(register)`, with the same contextual requirements as
         `Lsp.proxy`. The block runs once; then the rules are read out of the proxy, the
@@ -1789,9 +1799,11 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         the editor.
     entry #results   the rewriters for responses, by the method of the request they answer
     entry #notices   the rewriters for notifications and server-to-client requests, by method
-    entry #outbound0   the `rewrite.outbound` hook, boxed, or `null`
-    entry #inbound0   the `rewrite.inbound` hook, boxed, or `null`
-    entry #connected0   the `rewrite.connected` block, boxed, or `null`
+    entry #outbound   registers the `rewrite.outbound` hook
+        Takes an `Lsp.Proxy.OutboundHook`: a function which may capture only durable
+        capabilities, since the proxy keeps it for the life of the session.
+    entry #inbound   registers the `rewrite.inbound` hook, an `Lsp.Proxy.InboundHook`
+    entry #connected   registers the `rewrite.connected` block, an `Lsp.Proxy.ConnectedHook`
 
   entry .Sessional   the `Sessional` instance which opens a session with an `Lsp.Server`
     detail
@@ -1917,7 +1929,9 @@ entry .rewrite   the proxy's registration combinators: amend what a server upstr
       `.result` and `.notification` are the escape hatches for a method with no combinator,
       and `.outbound`, `.inbound` and `.connected` are the whole-message hooks. A hook runs on
       the thread which delivered the message it amends, which decides how it may use
-      `upstream`: see `exegesis.upstream`.
+      `upstream`: see `exegesis.upstream`. A hook outlives the registration block, so it may
+      capture only durable capabilities — the monitor, and no tactic or exclusive capability
+      of the code which registered it.
   refer exegesis.Lsp.Proxy
   refer exegesis.Lsp.proxy
   refer exegesis.upstream
@@ -1967,7 +1981,7 @@ entry .rewrite   the proxy's registration combinators: amend what a server upstr
         val classpath: Promise[Json] = Promise()
 
         rewrite.connected:
-          classpath.offer(upstream.execute(t"java.project.getClasspaths").or(Json()))
+          classpath.offer(safely(upstream.execute(t"java.project.getClasspaths")).or(Json()))
       ```
 
 entry .upstream   the proxy's session with the server upstream, for questions of its own
@@ -1976,7 +1990,9 @@ entry .upstream   the proxy's session with the server upstream, for questions of
     asked, typically for project state only the server knows. Answers return to the caller
     which asked and never reach the editor. It is a method, not a value, because
     registration runs before the proxy has a server to talk to: calling it inside the
-    registration block but outside a hook, before the session exists, is a panic.
+    registration block but outside a hook, before the session exists, is a panic. Calling
+    it does not make a hook capture the proxy: it reads the proxy's session cell, which is
+    a value of its own. What it raises, a hook handles itself.
 
     Which hook calls it decides whether it may await the answer. `rewrite.connected` has a
     task of its own and may await freely; `rewrite.outbound` runs on the loop reading the
@@ -1990,6 +2006,6 @@ entry .upstream   the proxy's session with the server upstream, for questions of
     Lsp.proxy(Lsp.Server(sh"jdtls")):
       rewrite.outbound: (method, message) =>
         if method == t"workspace/executeCommand"
-        then Lsp.Transit.Answer(upstream.execute(t"java.project.getClasspaths").or(Json()))
+        then Lsp.Transit.Answer(safely(upstream.execute(t"java.project.getClasspaths")).or(Json()))
         else Lsp.Transit.Forward
     ```
