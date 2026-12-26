@@ -7,6 +7,20 @@ jiku 2 language
 +     character_) ve değişmezin başında değil, o karakterin kaynaktaki kendi konumunda
 +     bildirilir. Yerine koymaların kendileri de `Ascii` değerleridir ve araya eklenir.
 
+! entry .append   appends a value to the contextual `Builder`, inside a `build` block
+!     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
+!     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
+!     is (converted to the builder's type), a `Char` as one element, and anything else through
+!     the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
+!     rendering is a compile error rather than a `toString`.
+@ 0 6 0 1a21080f4b2cf1e21248572dcce9e6ad
++ entry .append   bir `build` bloğu içinde, bağlamsal `Builder`'a bir değer ekler
++     `Text.build` ya da `Builder#build` içinde, bir `Builder[textual]` değerinin `builder`
++     bağlamsal değeri olarak kapsamda olduğu yerlerde kullanılan paket düzeyinde bir inline metot. Bir `Text`
++     olduğu gibi (oluşturucunun türüne dönüştürülerek), bir `Char` tek bir öğe olarak, geri kalan
++     her şey ise oluşturucunun `Textual#Show` tür sınıfı — `Text` için `Showable` — aracılığıyla
++     eklenir; böylece metne dönüştürülemeyen bir değer bir `toString` yerine bir derleme hatasıdır.
+
 @ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
 + entry .punch   metinsel bir değeri bir sıra konumunda böler ve oradaki öğeyi atar
 +     `t"key=value".punch(Quat)`, `(t"key", t"value")` olur: sıra konumundan önceki her şey ve

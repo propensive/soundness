@@ -11,7 +11,8 @@ jiku 2 language
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
 + entry .Builder   un acumulador mutable que construye un valor textual a partir de los fragmentos añadidos
 
-@ 0 1 0 1b9ba37c66e5719313430a47e684ef95
+! entry .Builder   a mutable accumulator which builds a textual value from appended pieces
+@ 0 1 0 17321b60900abdae0839dbe88ac2b160
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
@@ -19,18 +20,25 @@ jiku 2 language
 +       builder.length   // 12
 +       builder()        // t"Hello, world"
 
-@ 0 4 0 0984b09bf3af63fb1038370eb986b64b
+!       val builder = TextBuilder()
+!       builder.append(t"Hello").append(',').append(t" world")
+!       builder.length   // 12
+!       builder()        // t"Hello, world"
+@ 0 6 0 18da2fb70e0505b10cb3fe6ee7fc796c
 
 @ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
 +       Un builder es estado mutable y no es seguro compartirlo entre hilos; para texto, es preferible
 +       `Text.build`, que limita uno a un bloque.
 
-@ 0 2 0 1705c730f54a173a17c6809faa84144d
+!       A builder is mutable state and is not safe to share between threads; for text, prefer
+!       `Text.build`, which scopes one to a block.
+@ 0 4 0 0f0d527319fa7f04025f20744ed12c8a
 
 @ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
 + entry .TextBuilder   el `Builder` para `Text`, sobre un `StringBuilder`
 
-@ 0 1 0 00eef8e649f60e140618cb5a066eced1
+! entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
+@ 0 1 0 15fbd613b91e60750f98a309cb44ba86
 
 @ 0 2 0 080c5a36da2bc9a511e39a66ec22d5fb
 +       `Channel` se exporta al paraguas `soundness`, y las familias de canales

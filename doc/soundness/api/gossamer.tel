@@ -59,7 +59,7 @@ detail
     The library has three components:
 
     - `gossamer.core` — `Text`'s operations, `t"…"`, `txt"…"` and `a"…"`, `Textual`,
-      `Builder` and `Text.build`, `Cuttable` and `Joinable`, `Writing` and `Grapheme`, `Ascii`,
+      `Draft` and `Text.build`, `Cuttable` and `Joinable`, `Writing` and `Grapheme`, `Ascii`,
       `Decimalizer`, `Numerous`, `CaseSensitivity`, `Collation`, `Proximity` and the choice
       packages `caseSensitivity`, `collations`, `proximities` and `decimalConverters`.
     - `gossamer.codec` — the `distillate`-facing half: `textDecodable`, which decodes bytes
@@ -164,7 +164,7 @@ entry .SimpleTExtractor   the extractor behind a `t"…"` pattern: equality with
 entry .Textual   the typeclass which makes a type textual: `Text`, `Ascii`, `Writing`, `Teletype`
   detail
       `textual is Textual` says that `textual` is a sequence of characters with a known length,
-      which can be sliced, mapped, searched and concatenated, built up in a `Builder`, and
+      which can be sliced, mapped, searched and concatenated, built up in a `Draft`, and
       rendered as plain `Text`. Every generic operation in gossamer — `cut`, `join`, `words`,
       `lower`, `trim`, `pad`, `capitalize`, `uncamel`, `pinpoint`, `chomp`, … — is an
       extension on a receiver with a `Textual` instance, so a new textual type gains the whole
@@ -199,7 +199,7 @@ entry .Textual   the typeclass which makes a type textual: `Text`, `Ascii`, `Wri
       companion, since a blanket given could not be found from `rudiments`.
   refer gossamer.reversibleTextual
   refer gossamer.traversableTextual
-  refer anticipation.Builder
+  refer anticipation.Draft
   refer gossamer.Writing
   refer gossamer.Ascii
   entry .apply   `Textual[textual](text)`: converts a `Text` into any textual type
@@ -236,17 +236,17 @@ entry .Textual   the typeclass which makes a type textual: `Text`, `Ascii`, `Wri
   entry #lastIndexOf   the position of a substring's last occurrence, or `Unset`
       By default a scan of repeated `#indexOf` calls; `Text`'s instance overrides it with the
       `String` primitive. An empty substring is `Unset`.
-  entry #builder   a fresh `Builder` for this type, optionally sized
+  entry #builder   a fresh `Draft` for this type, optionally sized
   entry #segment   the slice of a text over an `Interval` of ordinals, clamped to the text's bounds
       An interval reaching past the end is cut short, and one starting past the end is empty,
       rather than either failing.
   entry #zero   the empty value, as the `Zeroic` typeclass names it
 
-entry .append   appends a value to the contextual `Builder`, inside a `build` block
-    A package-level inline method for use inside `Text.build` or `Builder#build`, where a
-    `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
-    is (converted to the builder's type), a `Char` as one element, and anything else through
-    the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
+entry .append   appends a value to the contextual `Draft`, inside a `build` block
+    A package-level inline method for use inside `Text.build` or `Draft#build`, where a
+    `Draft[textual]` is the block's contextual value. A `Text` is appended as
+    is (converted to the draft's type), a `Char` as one element, and anything else through
+    the draft's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
     rendering is a compile error rather than a `toString`.
 
     ```scala
@@ -259,19 +259,15 @@ entry .append   appends a value to the contextual `Builder`, inside a `build` bl
     // t"x = 42!"
     ```
 
-entry .appendln   appends a value and then a newline to the contextual `Builder`
+entry .appendln   appends a value and then a newline to the contextual `Draft`
     As `append`, followed by `'\n'`.
-
-entry .builder   the contextual `Builder` inside a `build` block, as a value
-    `builder[TextBuilder]` (or `builder[Builder[Text]]`) retrieves the builder a `Text.build`
-    or `builder.build` block is writing to, for the operations `append` does not cover, such
-    as `clear()` or reading `length`.
 
 entry .build   `Text.build` scopes a `TextBuilder` to a block; `Array.build` fills a fresh array
     Three extensions share the name. `Text.build { … }` runs the block with a new `TextBuilder`
-    as its contextual builder — `append`, `appendln` and `builder` inside it refer to that
-    builder — and returns the text built, as `builder.build { … }` does with a `Builder` in
-    hand, so a text assembled from many pieces is written without a visible mutable value:
+    as its contextual draft — `append` and `appendln` inside it write to that draft — and
+    returns the text built, as `draft.build { … }` does with a `Draft` in hand. A method
+    called from the block takes the draft as `(using draft: TextBuilder^)`. So a text
+    assembled from many pieces is written without a visible mutable value:
 
     ```scala
     import soundness.*
@@ -438,7 +434,7 @@ entry .Joinable   the typeclass behind `join`: how a collection of values become
       result is — a joined element, or a rebuilt collection with separators interleaved — is
       decided by `Joinable.Assembly`.
   refer gossamer.join
-  entry .textual   any `Textual` type is `Joinable`, through its `Builder`
+  entry .textual   any `Textual` type is `Joinable`, through its `Draft`
   entry .message   `Message`s join by concatenation
   entry .list   `List[element]`s join into one `List`, by concatenation
   entry .chain   `Chain[element]`s join into one `Chain`
@@ -1074,7 +1070,7 @@ entry .reversibleTextual   a `Reversible` instance for any textual type, for a c
     ```
 
     The refinement must be parenthesized as shown, or the braces parse as the given's body.
-    The reversal builds the result element by element through the type's `Builder`, so a
+    The reversal builds the result element by element through the type's `Draft`, so a
     styled text stays styled.
 
 entry .traversableTextual   a `Traversable` instance for any textual type, for a companion to publish
