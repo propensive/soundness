@@ -128,43 +128,55 @@ object Streamer:
   def read(data: Data): TestEvent =
     unsafely[Bintel.Error | Tel.Error | wisteria.Variant.Error](Bintel.read[TestEvent](data))
 
-  // One frame: a 4-byte big-endian length prefix, then the payload, flushed so the host's
-  // chunk stream sees it promptly.
-  private def frame(output: ji.OutputStream, payload: Data): Unit =
+  // One frame: a 4-byte big-endian length prefix, then the payload, as one array, so that
+  // whatever writes it writes the whole of it or none.
+  private def framed(payload: Data): Data =
     val length: Int = payload.length
+    val bytes: scala.Array[Byte] = new scala.Array[Byte](length + 4)
+    bytes(0) = ((length >> 24) & 0xff).toByte
+    bytes(1) = ((length >> 16) & 0xff).toByte
+    bytes(2) = ((length >> 8) & 0xff).toByte
+    bytes(3) = (length & 0xff).toByte
+    java.lang.System.arraycopy(Array.unsafeJvm(payload), 0, bytes, 4, length)
+    Array.unsafeFrozen(bytes)
 
-    val header: Data =
-      Array[Byte]
-        ( ((length >> 24) & 0xff).toByte,
-          ((length >> 16) & 0xff).toByte,
-          ((length >> 8) & 0xff).toByte,
-          (length & 0xff).toByte )
+  // Runs a suite which the caller already has, writing the fingerprint frame and then one
+  // frame per event, each as a single call of `write`, and never two at once. This is the
+  // whole of the protocol, and names nothing of the JVM's, so it is what a program uses where
+  // a suite cannot be found by its name: Scala.js, Scala Native, a WebAssembly component
+  // (see `Program`). Returns the suite's exit status (0 = passed, 1 = failures, 2 = the suite
+  // or the machinery threw).
+  def stream(suite: Suite[?], arguments: Text, write: Data => Unit): Int =
+    val writer: Mutex = Mutex()
+    def send(payload: Data): Unit = writer(write(framed(payload)))
 
-    output.write(Array.unsafeJvm(header))
-    output.write(Array.unsafeJvm(payload))
-    output.flush()
+    safely:
+      send(fingerprint)
+      suite.invoke(arguments, { (event: TestEvent) => send(encode(event)) })
+
+    . or(2)
 
   // Runs the named suite (a `probably.Suite` object, loaded from THIS classloader — the
   // suite's own world, where `Suite` is nameable) with the given selection arguments
   // (newline-separated, as `Suite#invoke`), writing the fingerprint frame and then one frame
-  // per event. Returns the suite's exit status (0 = passed, 1 = failures, 2 = the suite or the
-  // machinery threw). Erases to `stream(String, String, OutputStream): int`, so a host in
-  // another classloader world can call it through a structural type with JDK types alone.
+  // per event, flushed so the host's chunk stream sees it promptly. Returns the suite's exit
+  // status (0 = passed, 1 = failures, 2 = the suite or the machinery threw). Erases to
+  // `stream(String, String, OutputStream): int`, so a host in another classloader world can
+  // call it through a structural type with JDK types alone.
   def stream(suite: Text, arguments: Text, output: ji.OutputStream): Int =
-    val writer: Mutex = Mutex()
-    def send(payload: Data): Unit = writer(frame(output, payload))
+    def write(frame: Data): Unit =
+      output.write(Array.unsafeJvm(frame))
+      output.flush()
 
     val status: Int =
       safely:
-        send(fingerprint)
         equip()
 
         val moduleClass = Class.forName(suite.s + "$", true, runtimeClass(this).getClassLoader).nn
         val instance = moduleClass.getField("MODULE$").nn.get(null).nn
 
         instance.absolve match
-          case suite: Suite[?] =>
-            suite.invoke(arguments, { (event: TestEvent) => send(encode(event)) })
+          case suite: Suite[?] => stream(suite, arguments, write(_))
 
       . or(2)
 

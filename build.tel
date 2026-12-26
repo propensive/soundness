@@ -5969,6 +5969,7 @@ project suites
     include portable
     include bindings
     include ambience/wasi
+    include turbulence/wasi
     universe sjsir
     artifact suites.wasm wasi-component
       set world e2e
