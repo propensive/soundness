@@ -152,7 +152,12 @@ object Bcd:
   // Stored as the `Int` variant of `JsonNumber` for numbers that fit; the
   // boxed `Integer` runtime class is distinct from `Long` (`Long`) so the
   // pattern match in `Json.Ast` extensions can distinguish them.
-  inline val MaxBcdIntNibbles = 7
+  // Where an `Int` is also a `Double`, as every number is in JavaScript, a small decimal kept
+  // as a boxed `Int` cannot be told from a `Double` by whoever reads it, and would be read as
+  // its packed bits. No number is kept that way there: none has so few nibbles as to qualify.
+  val MaxBcdIntNibbles: Int = if integral(1.0) then -1 else 7
+
+  private def integral(value: Any): Boolean = value.isInstanceOf[Int]
   private inline val BcdIntSignBit    = 0x8000_0000
   private inline val BcdIntCountMask  = 0x7000_0000   // bits 28–30
   private inline val BcdIntNibbleMask = 0x0FFF_FFFF   // bits 0–27
