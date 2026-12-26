@@ -17,7 +17,9 @@ each. The status is 0 if every suite passed, and 1 otherwise.
   --no-build         run what the last build made, without building
   --list             name the suites the program has, and run none
   --fume             have fume run the program's suites, in place of this script: the run is
-                     shown as it happens, recorded, and on fume's dashboard, as the JVM's are
+                     shown as it happens, recorded, and on fume's dashboard, as the JVM's are;
+                     `--timeout` is then how long the whole run may take, and there is none
+                     unless it is given
 
 The terms are a selection, as `fume run` takes one, and are given to each suite.
 """
@@ -168,12 +170,12 @@ def main():
   arguments = sys.argv[1:]
   if not arguments or arguments[0] in ('-h', '--help'): sys.exit(__doc__)
   name = arguments.pop(0)
-  only, timeout, fresh, listing, fume, terms = [], 300, True, False, False, []
+  only, timeout, limited, fresh, listing, fume, terms = [], 300, False, True, False, False, []
 
   while arguments:
     argument = arguments.pop(0)
     if argument == '--only': only.append(arguments.pop(0))
-    elif argument == '--timeout': timeout = int(arguments.pop(0))
+    elif argument == '--timeout': timeout, limited = int(arguments.pop(0)), True
     elif argument == '--no-build': fresh = False
     elif argument == '--list': listing = True
     elif argument == '--fume': fume = True
@@ -189,6 +191,8 @@ def main():
     need(runner, 'was asked to run the suites')
     if len(only) > 1: sys.exit('platform-test: fume runs one suite, or all of them: give --only once')
     chosen = ['--suite', only[0]] if only else []
+    # fume's limit is on the whole run, where this script's is on each suite: none unless asked
+    if limited: chosen += ['--timeout', str(timeout)]
     run = subprocess.run([runner, 'run', '--program', operand(program(name, path)), '--platform', name] + chosen + terms, cwd=ROOT)
     sys.exit(run.returncode)
 
