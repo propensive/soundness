@@ -310,8 +310,6 @@ object Blake3:
     private def startFlag: Int = if blocksCompressed == 0 then ChunkStart else 0
 
     update def update(input: Array[Byte]^{caps.any.rd}, start: Int, end: Int): Unit =
-      // The window is copied out of, never into, so one named JVM view covers the whole call.
-      val source = Array.unsafeJvm(input)
       var pos = start
 
       while pos < end do
@@ -330,7 +328,7 @@ object Blake3:
 
         val want = BlockLen - blockLen
         val take = math.min(want, end - pos)
-        System.arraycopy(source, pos, block, blockLen, take)
+        System.arraycopy(input, pos, block, blockLen, take)
         blockLen += take
         pos += take
 

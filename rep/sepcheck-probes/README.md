@@ -44,7 +44,29 @@ matched. `//LIB: <file>` compiles a prerequisite unit first into the probe's cla
 | P23 | `p23-consume-body.pos`, `p23-use-after-spawn.neg`, `p23-var-after-spawn.neg`, `p23-two-tasks.neg`, `p23-local-val-literal.neg` | **A `consume` task body moves what it captures, but not from a local `val`**: the Ox `fork` shape (`consume body: … ->{any.except[Control]} T`, VirtusLab 2026-11-24) transfers a local `var` and `Mutable` parameters into the task with no carrier and no cast, rejects any later use by the spawner or by a second task, and leaves shared `Durable` captures usable. A lambda *literal* capturing a local `val` that holds a fresh `Mutable` — the natural spelling — is rejected ("hidden by the previous definition"), identically on stock 3.10.2-RC2. The worker still retains the body, so one `unsafeAssumePure` remains (p22). Why parasite keeps `resource.transfer { … }` (2026-11-30). |
 | P24 | `p24-failure-modes.pos`, `p24-unhandled.neg`, `p24-stacked-tactics.neg`, `p24-block-inferred.neg` | **A task's failure mode can be chosen by the `Probate` in scope, but the scope's error type cannot be inferred from its block**: a typeclass over the probate's `Mode` member and the body's error picks the handle `async` returns — a `Task` whose `await` demands a tactic (raising, as today) or a `Fiber` whose `await` is plain (cascading) — and both mix in one scope by a local import. A cascading task must fit the scope's error, which is solved only from the caller's tactic taken *before* the block: left to the block it is fixed at its upper bound before the block is typed, and a caller with stacked tactics (`raises A raises B`) is ambiguous. A `Tactic[Nothing]` does not give a plain `await` (none in scope, or two) (2026-11-30). |
 | P25 | `p25-frozen-field-receiver.neg`, `p25-frozen-field-receiver.pos` | **A `Mutable` class which holds a frozen array cannot lend its own exclusive arrays**: with a field or constructor parameter of type `Array[Byte]^{}`, an update method which passes another, exclusive array field to a method taking `Array[Int]^` is rejected ("cannot subsume a read-only capture set … `^{Decoder.this}`"), though it may write that field in place. Without the frozen field, with it typed as a bare read-only array or `AnyRef^{}`, or with it inside another object the class holds, the same call is accepted. Reproduces without the fork's `-Z` flags. Found in hallucination's decoders (#2909), which hold their `Data` and their scratch planes; the workaround is the last control. |
+| P26 | `p26-overload-order.pos`, `p26-overload-order.neg` (with `p26-overload-order-defs.scala`) | **A separation error is missed when the definitions' file is compiled first**: a form reads a terminal through its board while its `run` is given the terminal's events, which only the terminal's exclusive holder may take. With the use ahead of the definitions in the same run, or compiled against their classes, it is rejected ("Separation failure … overlap at {terminal}"); with the definitions' file first it is ACCEPTED. It needs `Board.apply` to be overloaded, the other alternative returning a fresh `Board^`: with one alternative the use is rejected in either order, as it is with everything in one file. Reproduces without the fork's `-Z` flags. The `.pos` passing is the fault, an unsound acceptance, and is to become a `.neg` when it is repaired. Found in `ultimatum.core`, where `conduct` compiled under Mill (sources in sorted order, `ultimatum.Tui.scala` ahead of `ultimatum_core.scala`) and was rejected with the two exchanged (#2920). |
 | P9 | `p9-field-move.neg` | **A tracked capability cannot be moved out of a field**: `val slab = current; current = fresh` fails — the field read widens to a fresh `any` hiding the enclosing instance, rejecting the re-mint and all later `this`-rooted access (no take/replace primitive). Also proven en route: `consume` on an untracked abstract-Storage param is VACUOUS (no use-after rejection). Consequence: Conduit publish and Cursor buffer adoption keep one audited Unsafe swap point each; enforceable `consume` applies to values threaded through call chains, and there is no meaningful file-local Phase 1 — enforcement starts at the re-parenting phases. |
+
+## Results which depend on the order of the sources
+
+Mill gives the compiler a module's sources sorted, and nothing else is ever tried, so a result
+which another order would change goes unseen. Compiling every target single-shot with its
+sources sorted and then reversed (2026-12-25) found three:
+
+- `ultimatum.core`: a true separation error missed in the sorted order. Reduced as P26, and the
+  code repaired (#2920).
+- `turbulence.core`: compiles sorted, and has eight errors reversed, all of one kind: `Data`
+  (`anticipation.Data`, a frozen `Array[Byte]^{}`) is read as an array with a read capability
+  ("Found: anticipation.Data, Required: Array[Byte]^{}; capability `any.rd` cannot flow into
+  capture set {}"), at `turbulence_core.scala:100`, `:271`, `:406` and in `Loadable`. An
+  over-rejection, not yet reduced.
+- `stratiform.test`: compiles sorted, and reversed the five `Tel.Parsable.staged` givens of
+  `PositionalTests` fail to type ("Found: scala.Null, Required: stratiform.Tel.Field"). A macro
+  expansion, not capture checking, not yet reduced.
+
+To repeat it for one target: `rep/probe-core.sh <module.target>` captures the classpath,
+options and sources in `rep/_probe/`, and the sources can then be given to
+`REP_STOCK=1 rep/toolchain.sh` in any order.
 
 ## Upstream-reportable candidates
 
@@ -53,6 +75,9 @@ matched. `//LIB: <file>` compiles a prerequisite unit first into the probe's cla
   `p23-local-val-literal.neg.scala` (reproduces on stock 3.10.2-RC2).
 - P25 frozen-field receiver: a `Mutable` class with a frozen-array field cannot pass its
   exclusive array fields as exclusive arguments; see `p25-frozen-field-receiver.neg.scala`.
+- P26 overload order: a call through an overloaded method loses a separation error when the
+  file defining it is compiled ahead of the file calling it, in the same run; see
+  `p26-overload-order.pos.scala`. An unsound acceptance, not an over-rejection.
 - P9 field-move: no way to move a tracked capability out of a field (`val slab = current;
   current = fresh` — the read hides the enclosing instance). Blocks checked hand-off/
   adoption patterns; see `p9-field-move.neg.scala`.

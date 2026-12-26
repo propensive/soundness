@@ -59,7 +59,15 @@ jiku 2 language
 
 % 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
 
-@ 0 8 0 1d6f68b65e59f7f5019fb6e300ec8bd5
+!         The board captures its terminal only to read its size, so its capture set is
+!         `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
+!     refer profanity.Board
+!     entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
+!         `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
+!         time it is asked its size, and writes through the terminal's `Stdio`.
+!         `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
+!         context.
+@ 0 9 0 1656b034cc528a6e0b9b16eb70a0270b
 +         这个 board 捕获其终端只是为了读取尺寸，因此它的捕获集是 `{terminal.rd, caps.any}`：传给构造器的尺寸 thunk 只能读取。
 +     refer profanity.Board
 +     entry .apply   基于终端、尺寸实时变化的 board，或基于作用域中 `Stdio`、尺寸固定的 board

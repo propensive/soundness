@@ -50,10 +50,12 @@ object Board:
 
     // Build a surface covering the whole terminal, reading its size live (so a
     // resize is reflected the next time the layout is solved) and writing through
-    // its `Stdio`. The size thunks only read the terminal, so the canvas captures it
-    // read-only; the canvas itself is a fresh exclusive capability (the `caps.any`).
-    def apply(terminal: profanity.Terminal): Terminal^{terminal.rd, scala.caps.any} =
-      new Terminal(() => terminal.knownColumns, () => terminal.knownRows)(using terminal.stdio)
+    // its `Stdio`. The size thunks read the terminal's `metrics` and not the terminal, so
+    // the canvas is a fresh exclusive capability which holds nothing of it: the terminal
+    // is left to whoever drains its events while the canvas is drawn.
+    def apply(terminal: profanity.Terminal): Terminal^ =
+      val metrics = terminal.metrics
+      new Terminal(() => metrics.knownColumns, () => metrics.knownRows)(using terminal.stdio)
 
   // A `Board` over a real terminal: every positioning operation maps to an
   // escapade `csi` sequence, written through the in-scope `Stdio`. It keeps no

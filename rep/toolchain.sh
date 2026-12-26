@@ -89,4 +89,6 @@ for flag in "${zflags[@]}"; do
   [[ $present == 0 ]] && extra+=("$flag")
 done
 
-exec java -cp "$cp" dotty.tools.dotc.Main -usejavacp "${extra[@]}" "$@"
+# The stack is Mill's (`.mill-jvm-opts`): with the default, the deeply inlined modules
+# (gastronomy, probably) overflow it in the compiler and look like failures.
+exec java -Xss16m -cp "$cp" dotty.tools.dotc.Main -usejavacp "${extra[@]}" "$@"

@@ -279,7 +279,7 @@ object Array:
   // greppable call, checkable against one Javadoc, rather than a capability that silently
   // licenses every unsafe operation in its scope.
   def unsafeJvm[element](array: Array[element]^{caps.any.rd}): scala.Array[element] =
-    Universal.cast[scala.Array[element]](array)
+    array
 
   // Linear growth for accumulating builders: consumes the old buffer, so the idiom is
   // recursion threading the buffer through `consume` parameters -- a `var` cannot hold an
@@ -352,7 +352,7 @@ object Array:
     :   Unit =
 
       java.lang.System.arraycopy
-        ( Universal.cast[scala.Array[element]](source), sourceStart, buffer, targetStart, count )
+        ( source, sourceStart, buffer, targetStart, count )
 
     // The underlying JVM array, exclusively: the escape for interop (`random.nextBytes`,
     // `stream.read`, `System.arraycopy` from external sources). The result aliases the

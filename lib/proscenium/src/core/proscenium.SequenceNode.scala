@@ -277,7 +277,7 @@ private[proscenium] object Leaf:
       seal(result)
     else if kind == Ints && value.isInstanceOf[java.lang.Integer] then
       val result: scala.Array[Int]^ = new scala.Array[Int](length + room)
-      java.lang.System.arraycopy(Universal.cast[scala.Array[Int]](leaf), 0, result, 0, length)
+      java.lang.System.arraycopy(leaf, 0, result, 0, length)
       result(length) = Universal.cast[Int](value)
       seal(result)
     else
@@ -297,7 +297,7 @@ private[proscenium] object Leaf:
       seal(result)
     else if kind == Ints && value.isInstanceOf[java.lang.Integer] then
       val result: scala.Array[Int]^ = new scala.Array[Int](length + room)
-      java.lang.System.arraycopy(Universal.cast[scala.Array[Int]](leaf), start, result, room, length)
+      java.lang.System.arraycopy(leaf, start, result, room, length)
       result(room - 1) = Universal.cast[Int](value)
       seal(result)
     else

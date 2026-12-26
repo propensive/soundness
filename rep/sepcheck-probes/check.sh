@@ -8,7 +8,8 @@
 #   pN-<name>.neg.scala   must fail, and every `//EXPECT: <regex>` line must match the output
 # A probe may name a prerequisite compiled first into its classpath with `//LIB: <file>`
 # (how the two-unit cascade probes model separate-module compilation), and extra flags
-# with `//FLAGS: ...`.
+# with `//FLAGS: ...`. `//BEFORE: <file>` and `//AFTER: <file>` name a source compiled in the
+# same run as the probe, ahead of it or behind it, for a result which depends on the order.
 #
 #   rep/sepcheck-probes/check.sh                 # the pinned toolchain (rep/toolchain.sh)
 #   rep/sepcheck-probes/check.sh <scalac...>     # specific compilers, one row each
@@ -28,6 +29,8 @@ for scalac in "${rows[@]}"; do
     out=$(mktemp -d); log="$out/log"
     flags=$(sed -n 's_^//FLAGS: __p' "$src")
     lib=$(sed -n 's_^//LIB: __p' "$src")
+    before=$(sed -n 's_^//BEFORE: __p' "$src")
+    after=$(sed -n 's_^//AFTER: __p' "$src")
     cp_arg=()
     if [[ -n "$lib" ]]; then
       libflags=$(sed -n 's_^//FLAGS: __p' "$lib")
@@ -39,7 +42,8 @@ for scalac in "${rows[@]}"; do
       fi
       cp_arg=(-classpath "$out")
     fi
-    if "$scalac" -experimental -Ycc-new $flags "${cp_arg[@]}" -d "$out" "$src" 2>&1 | strip > "$log" \
+    if "$scalac" -experimental -Ycc-new $flags "${cp_arg[@]}" -d "$out" $before "$src" $after 2>&1 \
+         | strip > "$log" \
        && ! grep -qE '^-- .*Error|^[0-9]+ errors? found' "$log"
     then got=green; else got=red; fi
     want=pos; [[ "$src" == *.neg.scala ]] && want=neg

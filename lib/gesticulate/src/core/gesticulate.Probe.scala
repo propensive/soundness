@@ -58,7 +58,7 @@ object Probe:
     // against `Probe` alone. It reads the cursor only inside `attempt`, which this call
     // brackets, and refuses every read afterwards (`live`), so the capture set which the
     // cursor's type carries is live for as long as the probe reads through it.
-    // [live-view] probe over a cursor of any captures, read only within this call
+    // [live-view:2] probe over a cursor of any captures, read only within this call
     new Probe(Universal.cast[Cursor[Data, {}]^](cursor)).attempt(detect)
 
 final class Probe private (cursor: Cursor[Data, {}]^) extends scala.caps.Mutable:

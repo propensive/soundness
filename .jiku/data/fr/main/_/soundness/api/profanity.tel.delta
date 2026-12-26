@@ -64,7 +64,27 @@ jiku 2 language
 +       info
 +           la hauteur avec laquelle le board a été créé
 
-@ 0 20 0 12b8fd9e14a0d95b0b9f12f4f70ec399
+!         ```scala fuel
+!         typecheck
+!         ##
+!         import terminalFeatures.alternateScreenFeature
+!
+!         interactive: terminal ?=>
+!           val board = Board.Terminal(terminal)
+!           board.clear()
+!           board.move(Prim, Prim)
+!           board.put(t"Full screen")
+!         ```
+!
+!         The board captures its terminal only to read its size, so its capture set is
+!         `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
+!     refer profanity.Board
+!     entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
+!         `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
+!         time it is asked its size, and writes through the terminal's `Stdio`.
+!         `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
+!         context.
+@ 0 21 0 09aff28bf8310450130882f7e39e7daa
 +   entry .Terminal
 +     info
 +         un `Board` sur tout le terminal, avec positionnement absolu et taille réelle

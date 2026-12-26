@@ -1,31 +1,21 @@
 jiku 2 release
 
-% 0 2 0 1b9b7b8a2fb3d1240a0a0651cd5d6bdd
+@ 1 0 0 1ac2bb91ce215b2318f4a33d9cb04852
++   entry #metrics   the terminal's size and brightness as they are now, as a value of their own
++       A `Terminal.Metrics`, whose `rows`, `columns`, `mode`, `knownRows` and `knownColumns`
++       are the terminal's own, read at the moment of asking. The resize handler and the input
++       pump update them from their own threads, so they are held in atomic cells, and the
++       `Terminal.Metrics` is an ordinary value: a `Board` or a termcap keeps it to follow the
++       terminal's size without keeping the `Terminal`, which stays with whoever reads its
++       events.
 
-% 0 1 0 02a22d59f34ab2d31da9e8f45d158b46
-
-% 0 1 0 132429fc796af83608ecf64eda8f4f1b
-
-% 0 2 0 0553765b0c81492613c5b7de197fbe16
-
-% 0 2 0 1fd5b96090916d12150998aa0323f9b9
-
-% 0 1 0 18b07f2f3c9884ba0e17bf339f99863c
-
-% 0 8 0 0f6c9ea6b935e08a0da994e76119f356
-
-% 0 6 0 116cef7515aa531a1266a98e67bb8c77
-
-% 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
-
-% 0 4 0 196581284c3bedb81465f6d8b031b50b
-
-% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
-
-% 0 8 0 1d6f68b65e59f7f5019fb6e300ec8bd5
-
-% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
-
-% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
-
-% 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
+@ 0 8 0 1d6f68b65e59f7f5019fb6e300ec8bd5
++         The board reads its size from the terminal's `Terminal#metrics`, which are a value
++         of their own, and holds nothing of the terminal: an event loop may take the terminal's
++         events with `Terminal#eventIterator` while the board is drawn on.
++     refer profanity.Board
++     entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
++         `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
++         time it is asked its size, and writes through the terminal's `Stdio`.
++         `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
++         context.

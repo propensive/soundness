@@ -436,8 +436,7 @@ object Tui:
   // the changed cells; inline re-sizes the grid to the measured block height each
   // frame and re-presents the whole block at the cursor.
   class Form
-    // `Board^`: a terminal-backed canvas retains its terminal (live size thunks), and the
-    // form legitimately holds it for its whole run.
+    // `Board^`: the form holds its canvas, which it alone draws on, for its whole run.
     ( root:         Board^,
       mode:         Occupancy,
       pane:         Pane,
@@ -1242,9 +1241,11 @@ object Tui:
     // rather than inside the library.
     def apply(terminal: Terminal)
       ( using anchoring: Anchoring, growth: Growth, shrink: Shrink )
-    :   Block^{terminal.rd, scala.caps.any} =
+    :   Block^ =
 
-      new Block(() => terminal.knownColumns, () => terminal.knownRows)
+      val metrics = terminal.metrics
+
+      new Block(() => metrics.knownColumns, () => metrics.knownRows)
         ( using terminal.stdio, anchoring, growth, shrink )
 
     def apply(width: Int, height: Int)
@@ -1724,9 +1725,11 @@ object Tui:
 
     // Build a fullscreen root covering the whole terminal, reading its size live (so a
     // resize is reflected the next time the layout is solved) and writing through its
-    // `Stdio`. The size thunks retain the terminal, so the root honestly captures it.
-    def apply(terminal: Terminal): Screen^{terminal.rd, scala.caps.any} =
-      new Screen(() => terminal.knownColumns, () => terminal.knownRows)(using terminal.stdio)
+    // `Stdio`. The size thunks read the terminal's `metrics`, which are not the terminal:
+    // the root holds nothing of it, and a form may drain its events while it draws.
+    def apply(terminal: Terminal): Screen^ =
+      val metrics = terminal.metrics
+      new Screen(() => metrics.knownColumns, () => metrics.knownRows)(using terminal.stdio)
 
     def apply(width: Int, height: Int)(using Stdio): Screen^ =
       new Screen(() => width, () => height)
