@@ -671,6 +671,18 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
           app(using invocation)
           invocation
 
+      test(m"Messages logged from several threads at once are all awaited"):
+        Cli.prepare()
+
+        val clients: List[Thread] = (0 until 8).to(List).map: index =>
+          val runnable: Runnable = () => (0 until 500).each { _ => Cli.log(t"Enter Puck") }
+          Thread(runnable).tap(_.start())
+
+        clients.each(_.join())
+        Cli.done()
+        supervise(Cli.await()).size
+      . assert(_ == 4000)
+
       test(m"Help root lists visible subcommands"):
         HelpApp.tree.subcommands.map(_.command)
       . check(_ == List(t"alpha", t"beta", t"distribution", t"useradd", t"userdel"))

@@ -49,22 +49,21 @@ import turbulence.Stdio
 import vacuous.*
 
 object Cli:
-  // [hidden-state] object-level mutable vars in Cli
-  @scala.caps.unsafe.untrackedCaptures
-  private var messages: List[Text] = Nil
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  private var trigger: Promise[Unit] = Promise()
+  // The request which awaits the log and the request which writes it are different clients of
+  // one daemon, on different threads, so both the messages and the promise which ends the wait
+  // are atomic cells.
+  private val messages: Atomic.Ref[List[Text]] = Atomic.Ref(Nil)
+  private val trigger: Atomic[Promise[Unit]] = Atomic(Promise())
 
   def prepare(): Unit =
-    messages = Nil
-    trigger = Promise()
+    messages() = Nil
+    trigger() = Promise()
 
-  def done(): Unit = trigger.offer(())
-  def log(input: Text): Unit = messages ::= input
+  def done(): Unit = trigger().offer(())
+  def log(input: Text): Unit = messages.since(input :: _).unit
 
   def await()(using Monitor^): List[Text] =
-    safely(trigger.await(10.0*Second)) yet messages.reverse
+    safely(trigger().await(10.0*Second)) yet messages().reverse
 
 
   def arguments
