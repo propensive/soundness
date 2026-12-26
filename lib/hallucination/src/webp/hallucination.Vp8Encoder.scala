@@ -60,7 +60,7 @@ private[hallucination] object Vp8Encoder:
   // the companion, not `Encoder`: its arguments are `Encoder`-derived arrays, which cannot be
   // passed to a method on the (exclusive) encoder itself.
   private def difference
-    ( predicted:  scala.Array[Int],
+    ( predicted:  scala.Array[Int]^,
       plane:      scala.Array[Int],
       planeWidth: Int,
       stride:     Int,
@@ -68,7 +68,7 @@ private[hallucination] object Vp8Encoder:
       py:         Int,
       bx:         Int,
       by:         Int,
-      out:        scala.Array[Int],
+      out:        scala.Array[Int]^,
       outOffset:  Int )
   :   Unit =
 
@@ -80,7 +80,7 @@ private[hallucination] object Vp8Encoder:
       while x < 4 do
         val predictedValue = predicted((1 + by*4 + y)*stride + 1 + bx*4 + x)
         val actual = plane((py + by*4 + y)*planeWidth + px + bx*4 + x)
-        writable(out)(outOffset + y*4 + x) = actual - predictedValue
+        out(outOffset + y*4 + x) = actual - predictedValue
         x += 1
 
       y += 1
@@ -118,15 +118,8 @@ private[hallucination] object Vp8Encoder:
     private var topBorderV: scala.Array[Int]^ = scala.Array.fill(chromaWidth)(127)
 
     // Per-column and per-row non-zero "complexity" carried between macroblocks: y2, 4×y, 2×u, 2×v.
-    // Built with a loop: nested `Array.fill` trips ClassTag synthesis under cc.
-    private val topComplexity: AnyRef =
-      val rows = new scala.Array[scala.Array[Int]](mbWidth)
-      var i = 0
-      while i < rows.length do { rows(i) = new scala.Array[Int](9); i += 1 }
-      Universal.cast[AnyRef](rows)
-    
-    private inline def topComplexityRows(index: Int): scala.Array[Int] =
-      Universal.cast[scala.Array[scala.Array[Int]]](topComplexity)(index)
+    // Nine entries for each macroblock column, in one array.
+    private val topComplexity: scala.Array[Int]^ = new scala.Array[Int](mbWidth*9)
 
     private var leftComplexity: scala.Array[Int]^ = new scala.Array[Int](9)
 
@@ -223,10 +216,10 @@ private[hallucination] object Vp8Encoder:
 
       Vp8Transform.wht4x4(coeffs0)
 
-      val y2Complexity = leftComplexity(0) + topComplexityRows(mbx)(0)
+      val y2Complexity = leftComplexity(0) + topComplexity(mbx*9)
       val y2n = encodeCoefficients(coeffs0, 0, 1, y2Complexity, y2dc, y2ac) // plane Y2
       leftComplexity(0) = if y2n then 1 else 0
-      writable(topComplexityRows(mbx))(0) = if y2n then 1 else 0
+      topComplexity(mbx*9) = if y2n then 1 else 0
 
       var y = 0
 
@@ -238,10 +231,10 @@ private[hallucination] object Vp8Encoder:
           val i = x + y*4
 
           val n =
-            encodeCoefficients(yBlocks, i*16, 0, left + topComplexityRows(mbx)(x + 1), ydc, yac)
+            encodeCoefficients(yBlocks, i*16, 0, left + topComplexity(mbx*9 + x + 1), ydc, yac)
 
           left = if n then 1 else 0
-          writable(topComplexityRows(mbx))(x + 1) = if n then 1 else 0
+          topComplexity(mbx*9 + x + 1) = if n then 1 else 0
           x += 1
 
         leftComplexity(y + 1) = left
@@ -261,10 +254,10 @@ private[hallucination] object Vp8Encoder:
           val i = x + y*2
 
           val n =
-            encodeCoefficients(blocks, i*16, 2, left + topComplexityRows(mbx)(x + base), uvdc, uvac)
+            encodeCoefficients(blocks, i*16, 2, left + topComplexity(mbx*9 + x + base), uvdc, uvac)
 
           left = if n then 1 else 0
-          writable(topComplexityRows(mbx))(x + base) = if n then 1 else 0
+          topComplexity(mbx*9 + x + base) = if n then 1 else 0
           x += 1
 
         leftComplexity(y + base) = left
@@ -437,7 +430,7 @@ private[hallucination] object Vp8Encoder:
       blocks
 
     private update def reconstructLuma
-      ( predicted: scala.Array[Int], blocks: scala.Array[Int], mbx: Int )
+      ( predicted: scala.Array[Int]^, blocks: scala.Array[Int], mbx: Int )
     :   Unit =
 
       val recon = blocks.clone()

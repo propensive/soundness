@@ -132,10 +132,7 @@ private[hallucination] object WebpHuffman:
         plen += 1
 
       // Populate the secondary table for codes longer than the primary table.
-      // Pure-typed (see `pureBytes`): the grow/extend reassignments in the loop below
-      // could not consume an exclusively-typed array.
-      var secondaryTable: scala.Array[Int] =
-        pureCopyRange(Universal.cast[scala.Array[Int]](empty), 0, 0)
+      var secondaryTable: scala.Array[Int]^ = new scala.Array[Int](0)
 
       if maxLength > primaryTableBits then
         var subtableStart = 0
@@ -153,7 +150,7 @@ private[hallucination] object WebpHuffman:
               primaryTable(subtablePrefix) = (slen << 12) | subtableStart
               secondaryTable = grow(secondaryTable, subtableStart + subtableSize)
 
-            writable(secondaryTable)(subtableStart + (codeword >>> primaryTableBits)) =
+            secondaryTable(subtableStart + (codeword >>> primaryTableBits)) =
               (sortedSymbols(sorted) << 4) | slen
 
             sorted += 1
@@ -185,14 +182,17 @@ private[hallucination] object WebpHuffman:
   private def numberOfTrailingZeros(value: Int): Int =
     java.lang.Integer.numberOfTrailingZeros(value)
 
-  private def grow(array: scala.Array[Int], size: Int): scala.Array[Int] =
-    if array.length >= size then array else java.util.Arrays.copyOf(array, size).nn
+  private def grow(consume array: scala.Array[Int]^, size: Int): scala.Array[Int]^ =
+    if array.length >= size then array else
+      val grown = new scala.Array[Int](size)
+      System.arraycopy(array, 0, grown, 0, array.length)
+      grown
 
   // Appends a copy of `array[from..]` to `array` (Rust's `extend_from_within`).
-  // Appends via a Java-side copy, whose fluid result adapts to the pure result type.
-  private def extendFromWithin(array: scala.Array[Int], from: Int): scala.Array[Int] =
+  private def extendFromWithin(array: scala.Array[Int], from: Int): scala.Array[Int]^ =
     val tail = array.length - from
-    val grown = java.util.Arrays.copyOf(array, array.length + tail).nn
+    val grown = new scala.Array[Int](array.length + tail)
+    System.arraycopy(array, 0, grown, 0, array.length)
     System.arraycopy(array, from, grown, array.length, tail)
     grown
 

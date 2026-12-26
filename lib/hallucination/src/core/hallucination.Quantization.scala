@@ -107,10 +107,10 @@ private[hallucination] object Quantization:
             cumulative += counts.lookup(sorted(split), 0)
             split += 1
 
-          // Pure-typed copies (see `pureCopyRange`); `take`/`drop` results carry a fresh
-          // read capability the buffer's element type rejects.
-          boxes(candidate) = Universal.cast[Array[Int]^{}](pureCopyRange(sorted, 0, split.max(1)))
-          boxes.add(Universal.cast[Array[Int]^{}](pureCopyRange(sorted, split.max(1), sorted.length)))
+          // Each half is built frozen, which is the element type the buffer holds.
+          val cut = split.max(1)
+          boxes(candidate) = Array.tabulate(cut)(sorted(_))
+          boxes.add(Array.tabulate(sorted.length - cut) { index => sorted(cut + index) })
 
       val palette = Array.tabulate(boxes.size): index =>
         val colors = Universal.cast[scala.Array[Int]](boxes.read(index))

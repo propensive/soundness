@@ -49,7 +49,7 @@ import rudiments.foreach
 // are absent.
 private[hallucination] object Vp8Decoder:
   def decode(data: Data, start: Int, end: Int): Vp8Frame raises Raster.Error =
-    Decoder(data, start, end).run()
+    Decoder(Input(data), start, end).run()
 
   private final class Segment extends caps.Mutable:
     var ydc = 0
@@ -76,7 +76,13 @@ private[hallucination] object Vp8Decoder:
     var coeffsSkipped = false
     var nonZeroDct = false
 
-  private final class Decoder(data: Data, start: Int, end: Int) extends caps.Mutable:
+  // The bytes being decoded, held one step away from the decoder: a `Mutable` class with a
+  // frozen array among its own fields cannot lend its exclusive arrays to the methods which
+  // fill them (`rep/sepcheck-probes/p25-frozen-field-receiver.neg.scala`).
+  private final class Input(val data: Data)
+
+  private final class Decoder(input: Input, start: Int, end: Int) extends caps.Mutable:
+    private inline def data: Data = input.data
     private var position = start
     private var mbWidth = 0
     private var mbHeight = 0
@@ -96,9 +102,7 @@ private[hallucination] object Vp8Decoder:
     private var segmentsEnabled = false
     private var segmentsUpdateMap = false
     private var segments: scala.Array[Segment^]^ = scala.Array.fill(4)(Segment())
-    // Passed to `bool.tree` while `bool` (itself held by `this`) is the exclusive receiver, so
-    // it is held at a pure type.
-    private val segmentProbs: scala.Array[Int] = scala.Array(255, 255, 255)
+    private val segmentProbs: scala.Array[Int]^ = scala.Array(255, 255, 255)
 
     private var loopFilterAdjustments = false
     private var refDelta: scala.Array[Int]^ = new scala.Array[Int](4)
@@ -108,10 +112,8 @@ private[hallucination] object Vp8Decoder:
     private var partitions: scala.Array[Vp8Bool^]^ = new scala.Array[Vp8Bool^](8)
     private var bool: Vp8Bool^ = Vp8Bool(data, start, start)
 
-    // Pure-typed for the same reason as `segmentProbs`: read by `bool.tree`/`partitions(p).tree`
-    // while the reader is the exclusive receiver.
-    // [aliased-read] probability array read while bool is exclusive receiver
-    private val tokenProbs: scala.Array[Int] = Universal.cast[scala.Array[Int]](coeffProbs).clone()
+    private val tokenProbs: scala.Array[Int]^ =
+      Universal.cast[scala.Array[Int]](coeffProbs).clone()
 
     private var probSkipFalse = -1 // −1 means no skip probability
 
@@ -295,7 +297,7 @@ private[hallucination] object Vp8Decoder:
         var i = 0
 
         while i < 3 do
-          writable(segmentProbs)(i) = if bool.flag then bool.literal(8) else 255
+          segmentProbs(i) = if bool.flag then bool.literal(8) else 255
           i += 1
 
     private update def readLoopFilterAdjustments(): Unit =
@@ -362,7 +364,7 @@ private[hallucination] object Vp8Decoder:
                 coeffUpdateProbs(coeffIndex(i, j, k, t))
 
               if bool.bool(probability)
-              then writable(tokenProbs)(coeffIndex(i, j, k, t)) = bool.literal(8)
+              then tokenProbs(coeffIndex(i, j, k, t)) = bool.literal(8)
 
               t += 1
 

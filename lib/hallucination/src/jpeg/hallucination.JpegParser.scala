@@ -293,7 +293,7 @@ private[hallucination] object JpegParser:
   :   scala.Array[Optional[scala.Array[Int]]] =
 
     var length = readLength(reader)
-    val tables: scala.Array[Optional[scala.Array[Int]]] = scala.Array(Unset, Unset, Unset, Unset)
+    val tables: scala.Array[Optional[scala.Array[Int]]]^ = scala.Array(Unset, Unset, Unset, Unset)
 
     while length > 0 do
       val byte = reader.u8()
@@ -311,7 +311,7 @@ private[hallucination] object JpegParser:
         if table(item) == 0 then bad()
         item += 1
 
-      writable(tables)(index) = table
+      tables(index) = table
       length -= 65 + 64*precision
 
     tables

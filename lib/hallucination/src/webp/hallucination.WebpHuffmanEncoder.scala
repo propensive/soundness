@@ -60,8 +60,8 @@ private[hallucination] object WebpHuffmanEncoder:
   def writeTree
     ( writer:      WebpBitWriter^,
       frequencies: scala.Array[Int],
-      lengths:     scala.Array[Int],
-      codes:       scala.Array[Int] )
+      lengths:     scala.Array[Int]^,
+      codes:       scala.Array[Int]^ )
   :   Unit =
 
     if !build(frequencies, lengths, codes, 15) then
@@ -109,8 +109,8 @@ private[hallucination] object WebpHuffmanEncoder:
   // the arrays) if fewer than two symbols occur.
   private def build
     ( frequencies: scala.Array[Int],
-      lengths:     scala.Array[Int],
-      codes:       scala.Array[Int],
+      lengths:     scala.Array[Int]^,
+      codes:       scala.Array[Int]^,
       limit:       Int )
   :   Boolean =
 
@@ -148,7 +148,7 @@ private[hallucination] object WebpHuffmanEncoder:
       while stack.size > 0 do
         val (node, depth) = stack.pull()
 
-        if node < frequencies.length then writable(lengths)(node) = depth
+        if node < frequencies.length then lengths(node) = depth
         else
           val (left, right) = internal.read(node - frequencies.length)
           stack.add((left, depth + 1))
@@ -159,7 +159,7 @@ private[hallucination] object WebpHuffmanEncoder:
       true
 
   // Rebalances code lengths so none exceeds `limit`, preserving a valid (Kraft-complete) tree.
-  private def limitLengths(frequencies: scala.Array[Int], lengths: scala.Array[Int], limit: Int)
+  private def limitLengths(frequencies: scala.Array[Int], lengths: scala.Array[Int]^, limit: Int)
   :   Unit =
 
     var maxLength = 0
@@ -203,13 +203,13 @@ private[hallucination] object WebpHuffmanEncoder:
 
         if frequencies(index) > 0 then
           while counts(current) == 0 do current -= 1
-          writable(lengths)(index) = current
+          lengths(index) = current
           counts(current) -= 1
 
         k += 1
 
   // Assigns canonical, bit-reversed codes in increasing length order.
-  private def assignCodes(lengths: scala.Array[Int], codes: scala.Array[Int], limit: Int): Unit =
+  private def assignCodes(lengths: scala.Array[Int], codes: scala.Array[Int]^, limit: Int): Unit =
     var code = 0
     var len = 1
 
@@ -218,7 +218,7 @@ private[hallucination] object WebpHuffmanEncoder:
 
       while i < lengths.length do
         if lengths(i) == len then
-          writable(codes)(i) = (Integer.reverse(code) >>> 16) >>> (16 - len)
+          codes(i) = (Integer.reverse(code) >>> 16) >>> (16 - len)
           code += 1
 
         i += 1

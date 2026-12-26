@@ -83,7 +83,7 @@ private[hallucination] object WebpEncoder:
     if (frame.length & 1) == 1 then out.write(0)
     Array.unsafeFrozen(out.toByteArray.nn)
 
-  private def encodeFrame(pixels: scala.Array[Byte], width: Int, height: Int, alpha: Boolean)
+  private def encodeFrame(pixels: scala.Array[Byte]^, width: Int, height: Int, alpha: Boolean)
   :   Data =
 
     val writer = WebpBitWriter()
@@ -117,8 +117,8 @@ private[hallucination] object WebpEncoder:
     var i = 0
 
     while i < pixels.length do
-      writable(pixels)(i) = (pixels(i) - pixels(i + 1)).toByte
-      writable(pixels)(i + 2) = (pixels(i + 2) - pixels(i + 1)).toByte
+      pixels(i) = (pixels(i) - pixels(i + 1)).toByte
+      pixels(i + 2) = (pixels(i + 2) - pixels(i + 1)).toByte
       i += 4
 
     // Forward predictor: subtract the pixel above (rows ≥ 1), the pixel to the left (row 0), and
@@ -130,7 +130,7 @@ private[hallucination] object WebpEncoder:
       var j = 0
 
       while j < stride do
-        writable(pixels)(y*stride + j) = (pixels(y*stride + j) - pixels((y - 1)*stride + j)).toByte
+        pixels(y*stride + j) = (pixels(y*stride + j) - pixels((y - 1)*stride + j)).toByte
         j += 1
 
       y -= 1
@@ -138,10 +138,10 @@ private[hallucination] object WebpEncoder:
     var k = stride - 1
 
     while k >= 4 do
-      writable(pixels)(k) = (pixels(k) - pixels(k - 4)).toByte
+      pixels(k) = (pixels(k) - pixels(k - 4)).toByte
       k -= 1
 
-    writable(pixels)(3) = (pixels(3) - 255.toByte).toByte
+    pixels(3) = (pixels(3) - 255.toByte).toByte
 
     // Count symbol frequencies (with run-length compression of repeated pixels), then build and
     // write the codes.
@@ -219,9 +219,9 @@ private[hallucination] object WebpEncoder:
     while run < 4096 && p + 1 + run < count && pixelsEqual(data, p, p + 1 + run) do run += 1
     run
 
-  private def countRun(run: Int, freq1: scala.Array[Int]): Unit =
-    if run <= 4 then writable(freq1)(256 + run - 1) += 1
-    else writable(freq1)(256 + lengthToSymbol(run)(0)) += 1
+  private def countRun(run: Int, freq1: scala.Array[Int]^): Unit =
+    if run <= 4 then freq1(256 + run - 1) += 1
+    else freq1(256 + lengthToSymbol(run)(0)) += 1
 
   private def writeRun
     ( writer: WebpBitWriter^, run: Int, codes1: scala.Array[Int], lengths1: scala.Array[Int] )

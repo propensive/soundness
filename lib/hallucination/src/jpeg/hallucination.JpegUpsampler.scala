@@ -107,6 +107,11 @@ private[hallucination] object JpegUpsampler:
         Array.freeze(heights), Array.freeze(rowStrides),
         Array.freeze(hScales), Array.freeze(vScales) )
 
+// The conversion of one row to interleaved RGB: `lines` holds a line of `stride` bytes for each
+// component, one after another, and is only read.
+private[hallucination] trait JpegColorConverter:
+  def convert(lines: scala.Array[Byte], stride: Int, output: scala.Array[Byte]^): Unit
+
 private[hallucination] final class JpegUpsampler private
   ( count:       Int,
     outputWidth: Int,
@@ -126,30 +131,19 @@ private[hallucination] final class JpegUpsampler private
     while index < count do { maximum = maximum.max(widths.readUnchecked(index)); index += 1 }
     maximum*hMax
 
-  // An `AnyRef` field + pure-view accessor: a nested-array field type is elaborated with
-  // fresh element capabilities nothing can satisfy.
-  // [field-purity] nested-array field elaborates unsatisfiable fresh elements
-  private val lineBuffers0: AnyRef =
-    val buffers = new scala.Array[scala.Array[Byte]](count)
-    var index = 0
+  // The length of one component's line in the buffer `lines` makes.
+  val stride: Int = lineBufferSize
 
-    while index < count do
-      buffers(index) = new scala.Array[Byte](lineBufferSize)
-      index += 1
-
-    Universal.cast[AnyRef](buffers)
-
-  private inline def lineBuffers: scala.Array[scala.Array[Byte]] =
-    Universal.cast[scala.Array[scala.Array[Byte]]](lineBuffers0)
-
-  private inline def lineBuffer(index: Int): scala.Array[Byte] =
-    Universal.cast[scala.Array[scala.Array[Byte]]](lineBuffers0)(index)
+  // The buffer a row is upsampled into: a line of `stride` bytes for each component, one
+  // after another. Whoever decodes the image makes one and lends it to every row.
+  def lines(): scala.Array[Byte]^ = new scala.Array[Byte](count*lineBufferSize)
 
   // Upsamples row `row` of every component to full width and interleaves via `colorConvert`.
   def upsampleAndInterleaveRow[componentCaps^ <: {caps.any.only[caps.Unscoped]}]
     ( componentData: scala.Array[scala.Array[Byte]^{componentCaps}],
       row:           Int,
-      output:        scala.Array[Byte],
+      lines:         scala.Array[Byte]^,
+      output:        scala.Array[Byte]^,
       colorConvert:  JpegColorConverter )
   :   Unit =
 
@@ -165,11 +159,12 @@ private[hallucination] final class JpegUpsampler private
           hScales.readUnchecked(index),
           vScales.readUnchecked(index),
           row,
-          lineBuffer(index) )
+          lines,
+          index*lineBufferSize )
 
       index += 1
 
-    colorConvert.convert(lineBuffers0, output)
+    colorConvert.convert(lines, lineBufferSize, output)
 
   private def upsampleRow[inputCaps^ <: {caps.any.only[caps.Unscoped]}]
     ( kind:      Int,
@@ -180,7 +175,8 @@ private[hallucination] final class JpegUpsampler private
       hScale:    Int,
       vScale:    Int,
       row:       Int,
-      output:    scala.Array[Byte] )
+      output:    scala.Array[Byte]^,
+      at:        Int )
   :   Unit =
 
     inline def sample(offset: Int): Int = input(offset) & 0xff
@@ -189,28 +185,28 @@ private[hallucination] final class JpegUpsampler private
       case H1V1 =>
         val base = row*rowStride
         var i = 0
-        while i < outputWidth do { writable(output)(i) = input(base + i); i += 1 }
+        while i < outputWidth do { output(at + i) = input(base + i); i += 1 }
 
       case H2V1 =>
         val base = row*rowStride
 
         if width == 1 then
-          writable(output)(0) = input(base); writable(output)(1) = input(base)
+          output(at + 0) = input(base); output(at + 1) = input(base)
         else
-          writable(output)(0) = input(base)
-          writable(output)(1) = ((sample(base)*3 + sample(base + 1) + 2) >> 2).toByte
+          output(at + 0) = input(base)
+          output(at + 1) = ((sample(base)*3 + sample(base + 1) + 2) >> 2).toByte
           var i = 1
 
           while i < width - 1 do
             val s = 3*sample(base + i) + 2
-            writable(output)(i*2) = ((s + sample(base + i - 1)) >> 2).toByte
-            writable(output)(i*2 + 1) = ((s + sample(base + i + 1)) >> 2).toByte
+            output(at + i*2) = ((s + sample(base + i - 1)) >> 2).toByte
+            output(at + i*2 + 1) = ((s + sample(base + i + 1)) >> 2).toByte
             i += 1
 
-          writable(output)((width - 1)*2) =
+          output(at + (width - 1)*2) =
             ((sample(base + width - 1)*3 + sample(base + width - 2) + 2) >> 2).toByte
 
-          writable(output)((width - 1)*2 + 1) = input(base + width - 1)
+          output(at + (width - 1)*2 + 1) = input(base + width - 1)
 
       case H1V2 =>
         val rowNear = row/2.0
@@ -221,7 +217,7 @@ private[hallucination] final class JpegUpsampler private
         var i = 0
 
         while i < outputWidth do
-          writable(output)(i) = ((3*sample(near + i) + sample(far + i) + 2) >> 2).toByte
+          output(at + i) = ((3*sample(near + i) + sample(far + i) + 2) >> 2).toByte
           i += 1
 
       case H2V2 =>
@@ -233,20 +229,20 @@ private[hallucination] final class JpegUpsampler private
 
         if width == 1 then
           val value = ((3*sample(near) + sample(far) + 2) >> 2).toByte
-          writable(output)(0) = value; writable(output)(1) = value
+          output(at + 0) = value; output(at + 1) = value
         else
           var t1 = 3*sample(near) + sample(far)
-          writable(output)(0) = ((t1 + 2) >> 2).toByte
+          output(at + 0) = ((t1 + 2) >> 2).toByte
           var i = 1
 
           while i < width do
             val t0 = t1
             t1 = 3*sample(near + i) + sample(far + i)
-            writable(output)(i*2 - 1) = ((3*t0 + t1 + 8) >> 4).toByte
-            writable(output)(i*2) = ((3*t1 + t0 + 8) >> 4).toByte
+            output(at + i*2 - 1) = ((3*t0 + t1 + 8) >> 4).toByte
+            output(at + i*2) = ((3*t1 + t0 + 8) >> 4).toByte
             i += 1
 
-          writable(output)(width*2 - 1) = ((t1 + 2) >> 2).toByte
+          output(at + width*2 - 1) = ((t1 + 2) >> 2).toByte
 
       case _ =>
         val start = (row/vScale)*rowStride
@@ -257,7 +253,7 @@ private[hallucination] final class JpegUpsampler private
           var repeat = 0
 
           while repeat < hScale do
-            writable(output)(index) = input(start + i)
+            output(at + index) = input(start + i)
             index += 1
             repeat += 1
 

@@ -229,14 +229,3 @@ private[facsimile] final class DataBuilder extends scala.caps.Mutable:
       index += 1
 
   def result(): Data = Universal.cast[Data](java.util.Arrays.copyOf(storage, size0).nn)
-
-// An exclusive, writable view of an array reached through a read-only path (an untracked
-// field, or a closure capture): update sites route through this rebind, as in pneumatic's
-// `writable`.
-private[facsimile] def writable[element](array: scala.Array[element]): scala.Array[element]^ =
-  array
-
-// A freshly-allocated array with a PURE type (the Java `copyOf` result adapts), as
-// hallucination's `pureBytes`: writes route through `writable`.
-private[facsimile] def pureByteArray(size: Int): scala.Array[Byte] =
-  java.util.Arrays.copyOf(new scala.Array[Byte](0), size).nn
