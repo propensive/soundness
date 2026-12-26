@@ -46,15 +46,17 @@ object internal:
   opaque type Style = Long
 
   object Screen:
-    def apply[styling: ClassTag](width: Int, height: Int, blank: styling): Screen[styling] =
-      val graphemes = scala.Array.fill[Grapheme](width*height)(Grapheme(" "))
-      val styles = scala.Array.fill[styling](width*height)(blank)
-      val links = scala.Array.fill[Text](width*height)(t"")
+    def apply[styling: ClassTag](width: Int, height: Int, blank: styling): Screen[styling]^ =
+      val graphemes: scala.Array[Grapheme]^ =
+        scala.Array.fill[Grapheme](width*height)(Grapheme(" "))
+
+      val styles: scala.Array[styling]^ = scala.Array.fill[styling](width*height)(blank)
+      val links: scala.Array[Text]^ = scala.Array.fill[Text](width*height)(t"")
       new Screen(width, blank, styles, graphemes, links)
 
     // The terminal-emulator buffer: cells are `yossarian.Style` blanked to the
     // default style.
-    def apply(width: Int, height: Int): Screen[Style] = apply(width, height, Style())
+    def apply(width: Int, height: Int): Screen[Style]^ = apply(width, height, Style())
 
   // A cell-aligned screen buffer. Each cell holds one grapheme cluster (per
   // UAX #29) — an ASCII character, an East-Asian-Wide CJK glyph, an emoji, or
@@ -64,28 +66,18 @@ object internal:
   // type is generic, so the same buffer backs both yossarian's terminal emulator
   // (`Screen[Style]`) and a TUI surface (`Screen[escapade.StyleWord]`); `blank` is
   // the style a vacated cell takes.
+  //
+  // A mutable class which owns its three buffers: `set` and `scroll` are `update` methods,
+  // so they need the exclusive reference `Screen[styling]^`, and no two screens share a
+  // buffer. A screen which is to be kept as a value — a `Pty`'s, or a snapshot of what was
+  // last drawn — is frozen, as `Screen[styling]^{}`, and can then only be read.
   class Screen[styling]
-    ( val width:      Int,
-      blank:          styling,
-      // [hidden-state:3] screen style buffer behind exclusive write views (#2896)
-      @scala.caps.unsafe.untrackedCaptures styleBuffer:    scala.Array[styling],
-      // [hidden-state:3] screen grapheme buffer behind exclusive write views (#2896)
-      @scala.caps.unsafe.untrackedCaptures graphemeBuffer: scala.Array[Grapheme],
-      // [hidden-state:3] screen link buffer behind exclusive write views (#2896)
-      @scala.caps.unsafe.untrackedCaptures linkBuffer:     scala.Array[Text] ):
-
-    // Exclusive views for writes: the untracked fields read as read-only.
-    // [hidden-state:3] an exclusive view of a buffer the screen does not own (#2896)
-    private inline def styleTarget: scala.Array[styling]^ =
-      Universal.cast[scala.Array[styling]^](styleBuffer)
-
-    // [hidden-state:3] an exclusive view of a buffer the screen does not own (#2896)
-    private inline def graphemeTarget: scala.Array[Grapheme]^ =
-      Universal.cast[scala.Array[Grapheme]^](graphemeBuffer)
-
-    // [hidden-state:3] an exclusive view of a buffer the screen does not own (#2896)
-    private inline def linkTarget: scala.Array[Text]^ =
-      Universal.cast[scala.Array[Text]^](linkBuffer)
+    ( val width:                  Int,
+      blank:                      styling,
+      private val styleBuffer:    scala.Array[styling]^,
+      private val graphemeBuffer: scala.Array[Grapheme]^,
+      private val linkBuffer:     scala.Array[Text]^ )
+  extends scala.caps.Mutable:
 
     def capacity: Int = graphemeBuffer.length
     def height: Int = capacity/width
@@ -107,39 +99,50 @@ object internal:
     def isWideTrailing(x: Ordinal, y: Ordinal): Boolean =
       graphemeBuffer(offset(x, y)).text.nil
 
-    def line: Screen[styling] =
-      new Screen(graphemeBuffer.length, blank, styleBuffer, graphemeBuffer, linkBuffer)
+    // The whole screen as a single row, in a screen of its own.
+    def line: Screen[styling]^ =
+      new Screen
+        ( capacity, blank, styleBuffer.clone(), graphemeBuffer.clone(), linkBuffer.clone() )
 
-    def render: Text =
+    def render: Text = rendered(width)
+
+    // The graphemes in rows of `columns` cells, the rows separated by newlines.
+    private def rendered(columns: Int): Text =
+      val rows = capacity/columns
       val sb = TextBuilder()
       var y = 0
 
-      while y < height do
+      while y < rows do
         var x = 0
 
-        while x < width do
-          val s = graphemeBuffer(y*width + x).text.s
+        while x < columns do
+          val s = graphemeBuffer(y*columns + x).text.s
           if s.nonEmpty then sb.append(s.tt)
           x += 1
 
-        if y < height - 1 then sb.append('\n')
+        if y < rows - 1 then sb.append('\n')
         y += 1
 
       sb()
 
-    def find(text: Text): Optional[Screen[styling]] = line.render.offsetOf(text).let: ordinal =>
-      val index = ordinal.n0
+    // The cells which first show `text`, as a frozen screen of one row.
+    def find(text: Text): Optional[Screen[styling]^{}] =
+      rendered(capacity).offsetOf(text).let: ordinal =>
+        val index = ordinal.n0
 
-      new Screen
-        ( text.length, blank, styleBuffer.slice(index, index + text.length),
-          graphemeBuffer.slice(index, index + text.length),
-          linkBuffer.slice(index, index + text.length) )
+        val found: Screen[styling]^ =
+          new Screen
+            ( text.length, blank, styleBuffer.slice(index, index + text.length),
+              graphemeBuffer.slice(index, index + text.length),
+              linkBuffer.slice(index, index + text.length) )
+
+        scala.caps.freeze(found)
 
     def styles: Array[styling]^{} = Array.unsafeFrozen(styleBuffer.clone())
 
-    def scroll(n: Int): Unit = scroll(n, 0, height - 1)
+    update def scroll(n: Int): Unit = scroll(n, 0, height - 1)
 
-    def scroll(n: Int, top: Int, bottom: Int): Unit =
+    update def scroll(n: Int, top: Int, bottom: Int): Unit =
       val regionRows = bottom - top + 1
       val absN = math.abs(n).min(regionRows)
       val offset = width*absN
@@ -158,22 +161,25 @@ object internal:
       var i = 0
 
       while i < offset do
-        styleTarget(fillStart + i) = blank
-        graphemeTarget(fillStart + i) = Grapheme(" ")
-        linkTarget(fillStart + i) = t""
+        styleBuffer(fillStart + i) = blank
+        graphemeBuffer(fillStart + i) = Grapheme(" ")
+        linkBuffer(fillStart + i) = t""
         i += 1
 
-    def set(x: Ordinal, y: Ordinal, grapheme: Grapheme, style: styling, link: Text): Unit =
-      styleTarget(offset(x, y)) = style
-      graphemeTarget(offset(x, y)) = grapheme
-      linkTarget(offset(x, y)) = link
+    update def set(x: Ordinal, y: Ordinal, grapheme: Grapheme, style: styling, link: Text)
+    :   Unit =
 
-    def set(cursor: Ordinal, grapheme: Grapheme, style: styling, link: Text): Unit =
-      styleTarget(cursor.n0) = style
-      graphemeTarget(cursor.n0) = grapheme
-      linkTarget(cursor.n0) = link
+      styleBuffer(offset(x, y)) = style
+      graphemeBuffer(offset(x, y)) = grapheme
+      linkBuffer(offset(x, y)) = link
 
-    def copy(): Screen[styling] =
+    update def set(cursor: Ordinal, grapheme: Grapheme, style: styling, link: Text): Unit =
+      styleBuffer(cursor.n0) = style
+      graphemeBuffer(cursor.n0) = grapheme
+      linkBuffer(cursor.n0) = link
+
+    // A screen of its own with the same cells, which the caller may write.
+    def copy(): Screen[styling]^ =
       new Screen(width, blank, styleBuffer.clone(), graphemeBuffer.clone(), linkBuffer.clone())
 
   extension (style: Style)

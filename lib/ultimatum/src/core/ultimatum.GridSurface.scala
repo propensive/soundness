@@ -54,7 +54,7 @@ private[ultimatum] abstract class GridSurface(initialWidth: Int, initialHeight: 
 extends Board:
   protected var gridWidth: Int = initialWidth.max(1)
   protected var gridHeight: Int = initialHeight.max(1)
-  protected var screen: Screen[StyleWord] = Screen(gridWidth, gridHeight, StyleWord.Default)
+  protected var screen: Screen[StyleWord]^ = Screen(gridWidth, gridHeight, StyleWord.Default)
   protected var col: Int = 0
   protected var row: Int = 0
 
@@ -63,7 +63,7 @@ extends Board:
   // present can emit only the cells that differ (an unchanged overprint is a no-op).
   // It models the TERMINAL, not the compose grid: `reshape` and `clear` leave it alone
   // (they only blank what will be composed next).
-  protected var snapshot: Optional[Screen[StyleWord]] = Unset
+  protected var snapshot: Optional[Screen[StyleWord]^{}] = Unset
   protected var snapshotTop: Int = 0
   protected var snapshotColumns: Int = 0
   protected var invalidated: Boolean = false
@@ -188,7 +188,9 @@ extends Board:
   // including the last cell that is not a default-styled blank — the row's true
   // content width. A wide-trailing sentinel (nil grapheme) is content, so a wide
   // glyph is never half-trimmed off the end.
-  protected def contentWidth(screen2: Screen[StyleWord], r: Int, limit: Int): Int =
+  protected def contentWidth(screen2: Screen[StyleWord]^{scala.caps.any.rd}, r: Int, limit: Int)
+  :   Int =
+
     var end = limit.min(screen2.width)
 
     while end > 0 &&
@@ -213,7 +215,8 @@ extends Board:
   // clipped to `columns`. Called by a presenter after every present, on both the full
   // and the diffed path.
   protected update def recordSnapshot(top: Int, columns: Int): Unit =
-    snapshot = screen.copy()
+    val copy: Screen[StyleWord]^ = screen.copy()
+    snapshot = scala.caps.freeze(copy)
     snapshotTop = top
     snapshotColumns = columns
 
@@ -223,7 +226,9 @@ extends Board:
   // must fall back to a full redraw. The validator returns the validated screen itself
   // (rather than a `Boolean`), so the caller threads the proof into the diffing present
   // as a non-Optional parameter.
-  protected def snapshotValid(top: Int, columns: Int, h: Int): Optional[Screen[StyleWord]] =
+  protected def snapshotValid(top: Int, columns: Int, h: Int)
+  :   Optional[Screen[StyleWord]^{}] =
+
     snapshot.let: snap =>
       if snapshotTop == top && snapshotColumns == columns &&
         snap.height == h && snap.width == gridWidth
@@ -233,7 +238,7 @@ extends Board:
   // Whether the cell at `(c, r)` differs from the snapshot's. A cell is one grapheme
   // with one style; links never reach the grid (`putCell` always writes `t""`), so the
   // pair is the whole identity.
-  private def cellChanged(snap: Screen[StyleWord], c: Int, r: Int): Boolean =
+  private def cellChanged(snap: Screen[StyleWord]^{}, c: Int, r: Int): Boolean =
     screen.grapheme(c.z, r.z).text != snap.grapheme(c.z, r.z).text ||
       screen.style(c.z, r.z).raw != snap.style(c.z, r.z).raw
 
@@ -248,7 +253,7 @@ extends Board:
   // run up off a sentinel start is a defensive backstop.
   protected update def emitDiffRuns
     ( frame: TextBuilder, top: Int, columns: Int, h: Int, termcap: Termcap,
-      snap: Screen[StyleWord] )
+      snap: Screen[StyleWord]^{} )
   :   Int =
 
     var runs = 0
@@ -280,7 +285,7 @@ extends Board:
   // NOTHING is written — an identical frame is a true no-op. Otherwise the patches
   // land in one single write with the cursor hidden, so it never flashes across the
   // screen between runs (and nothing can interleave mid-frame).
-  protected update def presentDiff(top: Int, columns: Int, h: Int, snap: Screen[StyleWord])
+  protected update def presentDiff(top: Int, columns: Int, h: Int, snap: Screen[StyleWord]^{})
     ( using Stdio )
   :   Unit =
 

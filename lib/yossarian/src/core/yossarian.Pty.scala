@@ -54,7 +54,8 @@ object Pty:
   export yossarian.internal.Style
 
   def apply(width: Int, height: Int): Pty =
-    Pty(Screen(width, height), Pty.State(scrollBottom = (height - 1).z), Relay())
+    val screen: Screen[Style]^ = Screen(width, height)
+    Pty(scala.caps.freeze(screen), Pty.State(scrollBottom = (height - 1).z), Relay())
 
   // Each terminal state is made when it is asked for, which may raise: the result retains the
   // tactic it raises through.
@@ -116,11 +117,12 @@ object Pty:
       scrollTop:          Ordinal = Prim,
       scrollBottom:       Ordinal = Prim,
       pendingWrap:        Boolean = false,
-      mainScreen:         Optional[Screen[Style]] = Unset,
+      mainScreen:         Optional[Screen[Style]^{}] = Unset,
       mainCursor:         Ordinal = Prim,
       pending:            Text    = t"" )
 
-case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
+// A terminal's state as a value: the screen is frozen, and `consume` writes a copy of it.
+case class Pty(buffer: Screen[Style]^{}, state: Pty.State, output: Relay[Text]):
   import Pty.Error.Reason.*
 
   // The lazy view of the reply relay: the chain pulls records as it is forced.
@@ -135,7 +137,7 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
   def consume(fresh: Text): Pty raises Pty.Error =
     val input = if state.pending.nil then fresh else t"${state.pending}$fresh"
     val escBuffer = TextBuilder()
-    val buffer2: Screen[Style] = buffer.copy()
+    val buffer2: Screen[Style]^ = buffer.copy()
 
     // Pre-compute UAX #29 grapheme boundaries for the whole input. Normal-
     // state printable handling walks this array to find the smallest
@@ -148,6 +150,11 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
     var escapeStart: Int = 0
     var lastGrapheme: Grapheme = Grapheme(" ")
 
+    // The screen's dimensions as values, so that the cursor, which is used between writes to
+    // the copy, reads them without holding the copy.
+    val width: Int = buffer.width
+    val height: Int = buffer.height
+
     object cursor:
       // A cell rather than a `var`: an object's field is a capability unless it is pure.
       private val index: Atomic.Ref[Ordinal] = Atomic.Ref(state.cursor)
@@ -158,24 +165,24 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
         pendingWrap = false
         index() = value
 
-      def x: Ordinal = (index().n0%buffer2.width).z
-      def y: Ordinal = (index().n0/buffer2.width).z
+      def x: Ordinal = (index().n0%width).z
+      def y: Ordinal = (index().n0/width).z
 
       def x_=(x2: Ordinal): Unit =
         pendingWrap = false
 
         val clamped: Ordinal =
-          if x2 < Prim then Prim else if x2 >= buffer2.width.z then (buffer2.width - 1).z else x2
+          if x2 < Prim then Prim else if x2 >= width.z then (width - 1).z else x2
 
-        index() = (y.n0*buffer2.width + clamped.n0).z
+        index() = (y.n0*width + clamped.n0).z
 
       def y_=(y2: Ordinal): Unit =
         pendingWrap = false
 
         val clamped: Ordinal =
-          if y2 < Prim then Prim else if y2 >= buffer2.height.z then (buffer2.height - 1).z else y2
+          if y2 < Prim then Prim else if y2 >= height.z then (height - 1).z else y2
 
-        index() = (clamped.n0*buffer2.width + x.n0).z
+        index() = (clamped.n0*width + x.n0).z
 
       // Internal advancement that does NOT clear pendingWrap (used by put).
       def setIndex(value: Ordinal): Unit = index() = value
@@ -279,7 +286,9 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
     def alternateScreen(enter: Boolean, saveCursor: Boolean): Unit =
       if enter then
         if state2.mainScreen.absent then
-          state2 = state2.copy(mainScreen = buffer2.copy(), mainCursor = cursor())
+          val copy: Screen[Style]^ = buffer2.copy()
+          val main: Screen[Style]^{} = scala.caps.freeze(copy)
+          state2 = state2.copy(mainScreen = main, mainCursor = cursor())
           for i <- 0 until buffer2.capacity do wipe(i.z)
           if saveCursor then cursor() = Prim
       else
@@ -653,24 +662,24 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
       case n =>
         abort(Pty.Error(BadColor(n)))
 
-    def recur(index: Int, context: Context): Pty =
-      inline def proceed(context: Context): Pty =
+    def recur(index: Int, context: Context): Pty.State =
+      inline def proceed(context: Context): Pty.State =
         recur(index + 1, context)
 
-      inline def bs(): Pty =
+      inline def bs(): Pty.State =
         cursor.x = cursor.x - 1
         proceed(Normal)
 
-      inline def lf(): Pty =
+      inline def lf(): Pty.State =
         cursor.x = Prim
         ind()
         proceed(Normal)
 
-      inline def ff(): Pty =
+      inline def ff(): Pty.State =
         ind()
         proceed(Normal)
 
-      inline def cr(): Pty =
+      inline def cr(): Pty.State =
         cursor.x = Prim
         proceed(Normal)
 
@@ -678,7 +687,7 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
       // the input, and feed it to writeGrapheme. The boundary cursor only
       // advances forwards (matching recur's monotonic index walk), so amortised
       // cost is O(1) per character.
-      inline def putGrapheme(): Pty =
+      inline def putGrapheme(): Pty.State =
         while boundaryCursor < boundaries.length &&
           boundaries.readUnchecked(boundaryCursor) <= index
         do boundaryCursor += 1
@@ -692,10 +701,8 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
       input(index.z).lay:
         val pending = if context == Normal then t"" else input.segment(escapeStart.z till index.z)
 
-        Pty(buffer2,
-            state2.copy(cursor = cursor(), style = style, link = link, scrollTop = scrollTop,
-                scrollBottom = scrollBottom, pendingWrap = pendingWrap, pending = pending),
-            output = output)
+        state2.copy(cursor = cursor(), style = style, link = link, scrollTop = scrollTop,
+            scrollBottom = scrollBottom, pendingWrap = pendingWrap, pending = pending)
 
       . apply: current =>
         context match
@@ -830,4 +837,7 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
                 raise(Pty.Error(BadCsiEscape(char)))
                 proceed(Normal)
 
-    recur(0, Normal)
+    // The walk writes the copy and returns the state it ends in; the copy is then frozen, with
+    // no writer left, as the screen of the terminal's next state.
+    val state3: Pty.State = recur(0, Normal)
+    Pty(scala.caps.freeze(buffer2), state3, output)
