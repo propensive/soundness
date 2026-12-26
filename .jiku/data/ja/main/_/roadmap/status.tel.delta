@@ -31,7 +31,8 @@ jiku 2 language
 @ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
 +   baseline  untrackedCaptures の出現が 351（2026-12-23。2026-12-06 には 337、2026-10-21 には 385、2026-10-08 には 484、2026-10-07 には 507、2026-09-25 には 468、2026-08-01 には 288）
 
-@ 0 1 0 15aa06deb8b7f5b91751416cfbf6bd78
+!   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
+@ 0 1 0 12bb8bce13537d2619e4166a4ea3ac83
 +   baseline  caps.unsafe の出現が合計 802：unsafeAssumeSeparate が 97、unsafeAssumePure が 318、unsafeErasedValue が 36、untrackedCaptures が 351。タグなしは 0（2026-12-23。2026-12-06 には 864、2026-10-21 には 928、2026-10-07 には 1485、2026-09-25 には 1436、2026-08-01 には 929）
 
 @ 0 2 0 04b694e3a925306a152b963eaccd76f5

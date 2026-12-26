@@ -1,7 +1,5 @@
 jiku 2 release
 
-% 0 2 0 0bb252b38a9408640a132ffb538d23f1
-
 @ 0 1 0 024e69fca8204ae014e30eec0c1b85a0
 +   baseline  1921 while loops, 1014 readUnchecked, 524 charAt in lib core (2026-12-23; 1727, 993, 524 on 2026-12-06; 1669, 993, 514 on 2026-10-21, after #2274 made the frozen Array the only immutable array; 1606, 476, 507 on 2026-09-25)
 
@@ -46,7 +44,7 @@ jiku 2 release
 +   baseline  351 untrackedCaptures occurrences (2026-12-23; 337 on 2026-12-06; 385 on 2026-10-21; 484 on 2026-10-08; 507 on 2026-10-07; 468 on 2026-09-25; 288 on 2026-08-01)
 
 @ 0 1 0 1ba794b2c891c93409ed024881183e08
-+   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
++   baseline  527 caps.unsafe occurrences in total: 45 unsafeAssumeSeparate, 213 unsafeAssumePure, 36 unsafeErasedValue, 233 untrackedCaptures; 0 untagged; 2053 casts and array wrappers with no reason tag, of 2695 escapes in all by etc/check-escape-count.py --categories (2026-12-25; 802 on 2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
 
 @ 0 1 0 065cb04bb58b4b6c1edd4eb0c54aeb67
 +   baseline  31 modules opt down from settings.sep, the default for every module since #2202: 19 test suites and 12 benchmark modules, 30 to plain options and 1 to settings.cc, each with a reason comment (2026-12-23; 12 of 447, 11 to plain options and 1 to settings.cc, on 2026-10-21; 81 of 464 on 2026-10-07; 87 of 424 on 2026-09-25)

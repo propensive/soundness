@@ -31,7 +31,8 @@ jiku 2 language
 @ 0 1 0 1ccb7ed6b55b7335043a3fbe4f233e2f
 +   baseline  351 untrackedCaptures kullanımı (2026-12-23; 337 on 2026-12-06; 2026-10-21'de 385; 2026-10-08'de 484; 2026-10-07'de 507; 2026-09-25'te 468; 2026-08-01'de 288)
 
-@ 0 1 0 15aa06deb8b7f5b91751416cfbf6bd78
+!   baseline  802 caps.unsafe occurrences in total: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 untagged (2026-12-23; 864 on 2026-12-06; 928 on 2026-10-21; 1485 on 2026-10-07; 1436 on 2026-09-25; 929 on 2026-08-01)
+@ 0 1 0 12bb8bce13537d2619e4166a4ea3ac83
 +   baseline  toplam 802 caps.unsafe kullanımı: 97 unsafeAssumeSeparate, 318 unsafeAssumePure, 36 unsafeErasedValue, 351 untrackedCaptures; 0 etiketsiz (2026-12-23; 864 on 2026-12-06; 2026-10-21'de 928; 2026-10-07'de 1485; 2026-09-25'te 1436; 2026-08-01'de 929)
 
 @ 0 2 0 04b694e3a925306a152b963eaccd76f5

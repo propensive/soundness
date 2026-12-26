@@ -28,7 +28,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - The gates that do fail are the per-file ratchets: `etc/check-escape-count.py` (the four
   `caps.unsafe` hatches, the array wrappers and casts that hide a capture, the `.stdlib` bridge
   in core *and* test sources with its gate-bypass/round-trip/iterator shapes, and direct
-  `import scala.collection` lines; `--tags` and `--stdlib` read the residue as a queue) and
+  `import scala.collection` lines; `--tags` and `--stdlib` read the residue as a queue, and
+  `--categories` sorts every escape by what is to be done about it, as
+  `doc/standards/capabilities.md` defines) and
   `etc/check-while-count.py` (`while`/`readUnchecked`/`charAt`, and it requires a comment on
   every `unsafeAttested` call). Roadmap item `safety-7` folds the latter into the former.
 - `python3 etc/check-equality-count.py` (run by `make build`) ratchets, per file against
