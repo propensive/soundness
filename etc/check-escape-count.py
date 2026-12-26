@@ -48,6 +48,8 @@ casts and the array wrappers take the same tags; those with none are counted in 
 and `untaggedWrapper`, which may only fall, and are category 0 in `--categories`. In a test or
 a benchmark they need none: what is there is scaffolding by where it is, and is category 9.
 Nor does an `AnyRef` cast which is an operand of `Universal.eq`: it is `identity` by its shape.
+Nor does an `Array.unsafeFrozen` whose argument ends in `.nn`, the fresh array a Java method
+returned: it is `java-boundary` by its shape.
 
 Per-file rather than aggregate, so a file that regresses is caught even when another improves
 by the same amount. Strings and comments are stripped before counting hatches, so a comment
@@ -279,6 +281,30 @@ def compared(line):
   return spans
 
 
+# The arguments of the `Array.unsafeFrozen` calls on a line which end in `.nn`: under explicit
+# nulls that is the result of a Java method, so the array is the fresh one the method returned
+# (`digest.digest().nn`, `text.getBytes(charset).nn`), which nothing else holds. A call whose
+# argument runs on to another line is not read.
+FROZEN = re.compile(r'\bArray\.unsafeFrozen\s*\(')
+
+
+def returned(line):
+  found = 0
+
+  for match in FROZEN.finditer(line):
+    end = match.end()
+    depth = 1
+
+    while end < len(line) and depth:
+      if line[end] == '(': depth += 1
+      elif line[end] == ')': depth -= 1
+      end += 1
+
+    if not depth and line[match.end():end - 1].rstrip().endswith('.nn'): found += 1
+
+  return found
+
+
 def census(path):
   code, raw = lines(path)
   row = dict.fromkeys(COLUMNS, 0)
@@ -309,7 +335,9 @@ def census(path):
     for name, pattern in WRAPPERS:
       found = len(re.findall(pattern, line))
       row[name] += found
-      site(name, found, index, 'untaggedWrapper')
+      fresh = returned(line) if name == 'unsafeFrozen' else 0
+      site(name, fresh, index, 'untaggedWrapper', 'java-boundary')
+      site(name, found - fresh, index, 'untaggedWrapper')
 
     if not bench:
       row['stdlib'] += len(BRIDGE.findall(line))
