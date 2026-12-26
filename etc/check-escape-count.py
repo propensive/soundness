@@ -49,7 +49,8 @@ and `untaggedWrapper`, which may only fall, and are category 0 in `--categories`
 a benchmark they need none: what is there is scaffolding by where it is, and is category 9.
 Nor does an `AnyRef` cast which is an operand of `Universal.eq`: it is `identity` by its shape.
 Nor does an `Array.unsafeFrozen` whose argument ends in `.nn`, the fresh array a Java method
-returned: it is `java-boundary` by its shape.
+returned: it is `java-boundary` by its shape. Nor does `!!`: it is `erased-evidence`, since the
+compiler rejects every use of an erased value which would read it.
 
 Per-file rather than aggregate, so a file that regresses is caught even when another improves
 by the same amount. Strings and comments are stripped before counting hatches, so a comment
@@ -335,9 +336,12 @@ def census(path):
     for name, pattern in WRAPPERS:
       found = len(re.findall(pattern, line))
       row[name] += found
-      fresh = returned(line) if name == 'unsafeFrozen' else 0
-      site(name, fresh, index, 'untaggedWrapper', 'java-boundary')
-      site(name, found - fresh, index, 'untaggedWrapper')
+      if name == 'erasedEvidence':
+        site(name, found, index, 'untaggedWrapper', 'erased-evidence')
+      else:
+        fresh = returned(line) if name == 'unsafeFrozen' else 0
+        site(name, fresh, index, 'untaggedWrapper', 'java-boundary')
+        site(name, found - fresh, index, 'untaggedWrapper')
 
     if not bench:
       row['stdlib'] += len(BRIDGE.findall(line))

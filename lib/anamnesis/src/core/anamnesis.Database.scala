@@ -98,10 +98,10 @@ class Database(size: Int) extends Findable:
   def dereference[ref](ref: Ref of ref): ref = Universal.cast[ref](dereferences(_.at(ref)))
 
   protected inline def relate[left, right]: Registry.Shared[Ref, Set[Ref]] =
-    relations(!![Topic].indexOf[left -< right])
+    relations(scala.compiletime.erasedValue[Topic].indexOf[left -< right])
 
   protected inline def corelate[left, right]: Registry.Shared[Ref, Ref] =
-    corelations(!![Topic].indexOf[left -< right])
+    corelations(scala.compiletime.erasedValue[Topic].indexOf[left -< right])
 
   // The lookup, the allocation and the two writes happen under one lock: otherwise two threads
   // storing the same value could each find it absent and give it two references.
