@@ -639,3 +639,45 @@ object Tests extends Suite("pty", m"Yossarian Tests"):
           pty.buffer.grapheme(Prim, Sec),
           pty.buffer.isWideTrailing(Sec, Sec) )
       . assert(_ == (' ', Grapheme("中"), true))
+
+    // A screen owns its cells: a terminal's is frozen, and writing begins with a copy.
+    suite(m"Screen ownership"):
+      test(m"a terminal's screen cannot be written"):
+        demilitarize:
+          def attempt(pty: Pty): Unit =
+            pty.buffer.set(Prim, Prim, Grapheme("x"), Pty.Style(), t"")
+      . assert(!_.nil)
+
+      test(m"a terminal's screen cannot be scrolled"):
+        demilitarize:
+          def attempt(pty: Pty): Unit = pty.buffer.scroll(1)
+      . assert(!_.nil)
+
+      test(m"a copy of a terminal's screen can be written"):
+        demilitarize:
+          def attempt(pty: Pty): Unit =
+            val copy: Screen[Pty.Style]^ = pty.buffer.copy()
+            copy.set(Prim, Prim, Grapheme("x"), Pty.Style(), t"")
+        . map(_.message)
+      . assert(_ == Nil)
+
+      test(m"writing a copy leaves the terminal's screen as it was"):
+        val pty = fresh.consume(t"a")
+        val copy = pty.buffer.copy()
+        copy.set(Prim, Prim, Grapheme("x"), Pty.Style(), t"")
+        (pty.buffer.char(Prim, Prim), copy.char(Prim, Prim))
+      . assert(_ == ('a', 'x'))
+
+      test(m"the screen as a single row is a screen of its own"):
+        val screen = Screen(4, 2)
+        screen.set(Prim, Prim, Grapheme("a"), Pty.Style(), t"")
+        val line = screen.line
+        line.set(Prim, Grapheme("x"), Pty.Style(), t"")
+        (screen.char(Prim, Prim), line.char(Prim, Prim), line.width)
+      . assert(_ == ('a', 'x', 8))
+
+      test(m"a terminal's earlier state keeps its screen"):
+        val before = fresh.consume(t"a")
+        val after = before.consume(t"$Esc[Hb")
+        (before.buffer.char(Prim, Prim), after.buffer.char(Prim, Prim))
+      . assert(_ == ('a', 'b'))

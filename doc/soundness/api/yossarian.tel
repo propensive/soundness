@@ -203,9 +203,10 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
         input, so the screen is the same however the output is divided.
   entry #buffer   the screen: a `Screen[Pty.Style]` of graphemes, styles and hyperlinks, cell by cell
       Read a cell with `char`, `grapheme`, `style` and `link`, each taking the column and then
-      the row as `Ordinal`s, or the whole screen with `render`. The buffer is a mutable
-      `Screen`, shared with this `Pty`: read it, but do not `set` or `scroll` it, or the `Pty`
-      which holds it changes too.
+      the row as `Ordinal`s, or the whole screen with `render`. The buffer is a frozen
+      screen, of type `Screen[Pty.Style]^{}`: it can be read and not written, so a `Pty` kept
+      from an earlier `consume` never changes. `buffer.copy()` gives a screen which may be
+      written.
   entry #state    the terminal's settings beyond the screen: a `Pty.State`
   entry #output   the relay on which the terminal puts its replies to device queries
       A cursor position report (`CSI 6 n`) puts `ESC [ row ; column R`, the primary device
@@ -334,8 +335,11 @@ entry .Screen   a grid of cells, each a grapheme with a style and a hyperlink, r
       screen.render                    // the two rows, joined by a newline
       ```
 
-      Unlike a `Pty`, a `Screen` is mutable: `set` and `scroll` change it in place, and `copy`
-      makes an independent one.
+      Unlike a `Pty`, a `Screen` is mutable, and owns its cells: `set` and `scroll` change
+      it in place, and are `update` methods, so they need the exclusive reference
+      `Screen[styling]^` which `Screen(width, height)` and `copy` return. A screen kept as a
+      value, as a `Pty` keeps its own, is frozen with `caps.freeze`, as `Screen[styling]^{}`,
+      and may then only be read.
   refer yossarian.Pty
   refer yossarian.Pty.Style
 
@@ -389,14 +393,14 @@ entry .internal   the declarations of `Screen` and `Style`, and the extensions w
         A convenience for asserting on narrow text: a cell holding a combining sequence or an
         emoji gives only its first `Char`, so use `#grapheme` for those.
     entry #isWideTrailing   whether the cell is the trailing half of a wide grapheme held in the cell to its left
-    entry #line      the whole screen as one row, sharing this screen's cells
+    entry #line      the whole screen as one row, in a screen of its own
     entry #render    the screen's text, rows joined by newlines, with wide graphemes appearing once
         Every row is rendered in full, trailing spaces included, so a ten-column row holding
         `hi` renders as `hi` followed by eight spaces.
     entry #find      the cells where a text first appears on the screen, as a one-row screen, or `Unset`
         Searches the screen read as one line, so a match may run from the end of one row onto
-        the next. The result holds copies of the matched cells' styles and links, so a test can
-        find a word and check how it was drawn:
+        the next. The result is a frozen screen holding copies of the matched cells' styles
+        and links, so a test can find a word and check how it was drawn:
 
         ```scala
         import soundness.*
@@ -410,10 +414,14 @@ entry .internal   the declarations of `Screen` and `Style`, and the extensions w
     entry #scroll    moves the screen's rows, or a region's, up by a number of rows, or down if negative
         `scroll(n)` scrolls the whole screen and `scroll(n, top, bottom)` the rows from `top` to
         `bottom` inclusive; the rows uncovered are filled with blank cells. It changes the
-        screen in place. Rows scrolled out are discarded: there is no scrollback.
+        screen in place, and is an `update` method. Rows scrolled out are discarded: there is
+        no scrollback.
     entry #set       writes a grapheme, style and hyperlink to a cell, in place
-        Addressed by column and row, or by a cell index; the screen is changed in place.
+        Addressed by column and row, or by a cell index; the screen is changed in place. An
+        `update` method.
     entry #copy      an independent copy of the screen, which later writes to either do not affect
+        The copy is exclusive, a `Screen[styling]^`, whatever the screen it was made from: it
+        is how a frozen screen is written.
   entry .bold                whether a style is bold, set by `SGR 1` and cleared by `SGR 21` or `22`
   entry .italic              whether a style is italic, set by `SGR 3` and cleared by `SGR 23`
   entry .blink               whether a style blinks, set by `SGR 5` and cleared by `SGR 25`

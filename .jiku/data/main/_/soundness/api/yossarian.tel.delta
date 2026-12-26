@@ -1,5 +1,11 @@
 jiku 2 release
 
+@ 0 3 0 10d4c8810e6ca039123f6965046d2993
++       the row as `Ordinal`s, or the whole screen with `render`. The buffer is a frozen
++       screen, of type `Screen[Pty.Style]^{}`: it can be read and not written, so a `Pty` kept
++       from an earlier `consume` never changes. `buffer.copy()` gives a screen which may be
++       written.
+
 @ 2 0 0 034cd5ea039155d00ae9330a6d6a5d05
 +   entry .Style   a cell's appearance: eight attribute flags, two colors, and whether each color is the default
 +     detail
@@ -60,3 +66,29 @@ jiku 2 release
 +
 
 @ 0 57 0 07d6c079f3022fbc10bdd3503a13e0f4
+
+@ 0 2 0 05fcba9999ca0f391a0e885f5d3e98da
++       Unlike a `Pty`, a `Screen` is mutable, and owns its cells: `set` and `scroll` change
++       it in place, and are `update` methods, so they need the exclusive reference
++       `Screen[styling]^` which `Screen(width, height)` and `copy` return. A screen kept as a
++       value, as a `Pty` keeps its own, is frozen with `caps.freeze`, as `Screen[styling]^{}`,
++       and may then only be read.
+
+@ 0 1 0 14d66b43f4cf6b951e8e7657f1cdf96c
++     entry #line      the whole screen as one row, in a screen of its own
+
+@ 0 2 0 1bc365ce122f1f921c06eb81785038e1
++         the next. The result is a frozen screen holding copies of the matched cells' styles
++         and links, so a test can find a word and check how it was drawn:
+
+@ 0 1 0 134ff1eb62573aa00eff00acacc422da
++         screen in place, and is an `update` method. Rows scrolled out are discarded: there is
++         no scrollback.
+
+@ 0 1 0 096b463b139bf3bc13d54d208f022c23
++         Addressed by column and row, or by a cell index; the screen is changed in place. An
++         `update` method.
+
+@ 1 0 0 1deaf0c963b06eff05c84a6f0fa919c3
++         The copy is exclusive, a `Screen[styling]^`, whatever the screen it was made from: it
++         is how a frozen screen is written.
