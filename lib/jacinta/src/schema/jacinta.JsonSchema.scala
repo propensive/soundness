@@ -206,17 +206,17 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
 
     // Sealed pure: a capability-typed local would hide the tactic from every
     // subsequent statement (the statement rule).
-    // [field-purity] local codec given would hide tactic from statements
+    // [sealed-capture] local codec given would hide tactic from statements
     given textDecodable: (Text is Json.Decodable) = caps.unsafe.unsafeAssumePure(Json.text)
-    // [field-purity]
+    // [sealed-capture]
     given intDecodable: (Int is Json.Decodable) = caps.unsafe.unsafeAssumePure(Json.int)
 
     given doubleDecodable: (Double is Json.Decodable) =
-      // [field-purity]
+      // [sealed-capture]
       caps.unsafe.unsafeAssumePure(Json.double)
 
     given booleanDecodable: (scala.Boolean is Json.Decodable) =
-      // [field-purity]
+      // [sealed-capture]
       caps.unsafe.unsafeAssumePure(Json.boolean)
 
     def field[value](name: Text)(using decodable: (value is Json.Decodable)^)

@@ -207,7 +207,7 @@ object Tui:
     // As in `TableFixture.bindWake`: the callback captures the running form's event loop and
     // escapes into this longer-lived fixture, re-bound on every run.
     override private[ultimatum] def bindWake(wake: () => Unit): Unit =
-      // [field-purity] form wake callback escapes into fixture field
+      // [sealed-capture] form wake callback escapes into fixture field
       wakeForm = caps.unsafe.unsafeAssumePure(wake)
 
     def refresh(): Unit = wakeForm()
@@ -1164,7 +1164,7 @@ object Tui:
     // ever called from within a mutation while that form is live. Hence the single, localised
     // `unsafeAssumePure`.
     private[ultimatum] def bindWake(wake: () => Unit): Unit =
-      // [field-purity] form wake callback escapes into long-lived container
+      // [sealed-capture] form wake callback escapes into long-lived container
       onChange() = caps.unsafe.unsafeAssumePure(wake)
 
     def contents: Sequence[Pane] = Sequence.from(vector())
@@ -2652,7 +2652,7 @@ object Tui:
     // ever called from a mutation while that form is live. Hence the single, localised
     // `unsafeAssumePure`.
     private[ultimatum] def bindWake(wake: () => Unit): Unit =
-      // [field-purity] form wake callback escapes into Reading field
+      // [sealed-capture] form wake callback escapes into Reading field
       onChange() = caps.unsafe.unsafeAssumePure(wake)
 
     def apply(): status = current()

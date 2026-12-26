@@ -324,6 +324,7 @@ object Cose:
           val scheme: cipher & Signing = coseAlg.scheme.or(algorithm)
 
           val signature = key.secret.uncloak: bytes =>
+            // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
             scheme.sign(toBeSigned, Array.unsafeFrozen(bytes))
 
           coseAlg.wire(signature).or:
@@ -341,6 +342,7 @@ object Cose:
         def cborTag:       Long   = Cose.Tag.Mac0
 
         def authenticate(toBeSigned: Data, key: SymmetricKey[cipher]): Data =
+          // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
           key.secret.uncloak: bytes => algorithm.sign(toBeSigned, Array.unsafeFrozen(bytes))
 
   trait Authenticator:
@@ -423,6 +425,7 @@ object Cose:
 
         def check(toBeSigned: Data, authentication: Data, key: SymmetricKey[cipher]): Boolean =
           key.secret.uncloak: bytes =>
+            // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
             algorithm.verify(toBeSigned, authentication, Array.unsafeFrozen(bytes))
 
   trait Verifier:

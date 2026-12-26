@@ -87,6 +87,7 @@ extends PrivateKey[cipher](secret):
     // hand back a view of the uncloaked bytes that the cloak has zeroed by the time it returns.
     secret.uncloak: bytes =>
       val encodable = summon[value is Encodable in Data]
+      // [live-view] lent to a call which is trusted not to keep it, and zeroed after (#2901)
       signing.verify(encodable.encode(value), signature.bytes, Array.unsafeFrozen(bytes))
 
   // The immutable `Data` in the result outlives the cloak's zeroing, which is why obtaining

@@ -84,7 +84,7 @@ object Debug:
 class Debug private[vivisection]
   ( connection: Jdwp.Connection, val console: Optional[Debug.Console] = Unset )
 extends caps.ExclusiveCapability:
-  // [field-purity] capabilities cache var in Debug
+  // [memo] capabilities cache var in Debug
   @scala.caps.unsafe.untrackedCaptures
   private var capabilities0: Optional[Jdwp.Capabilities] = Unset
 

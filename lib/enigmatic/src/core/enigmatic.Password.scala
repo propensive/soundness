@@ -83,6 +83,7 @@ class Password private[enigmatic] (private[enigmatic] val secret: Secret^):
       buffer.get(chars)
       if buffer.hasArray then ju.Arrays.fill(buffer.array.nn, '\u0000')
 
+      // [live-view] lent as a capability the block cannot return, and zeroed after (#2901)
       try block(using Cleartext(Universal.cast[Array[Char]^{}](chars)))
       finally ju.Arrays.fill(chars, '\u0000')
 

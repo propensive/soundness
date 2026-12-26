@@ -101,17 +101,17 @@ object Compiler:
     private val completion: Promise[Result] = Promise()
     private val relay: Relay[Process.Update] = Relay()
 
-    // [field-purity]
+    // [hidden-state]
     @scala.caps.unsafe.untrackedCaptures
     private var compilation: Optional[Task[Unit]] = Unset
-    // [field-purity]
+    // [hidden-state]
     @scala.caps.unsafe.untrackedCaptures
     private var errorCount: Int = 0
-    // [field-purity]
+    // [hidden-state]
     @scala.caps.unsafe.untrackedCaptures
     private var warningCount: Int = 0
     // Newest-first; reversed by the `notices` accessor.
-    // [field-purity]
+    // [hidden-state]
     @scala.caps.unsafe.untrackedCaptures
     private var noticeList: List[Notice] = Nil
 

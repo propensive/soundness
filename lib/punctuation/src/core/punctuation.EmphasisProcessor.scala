@@ -98,7 +98,7 @@ private[punctuation] final class InlineList:
   // [aliased-graph] mutable list head in non-Stateful class
   @scala.caps.unsafe.untrackedCaptures
   var first: InlineNode | Null = null
-  // [field-purity] mutable list tail in non-Stateful class
+  // [hidden-state] mutable list tail in non-Stateful class
   @scala.caps.unsafe.untrackedCaptures
   var last:  InlineNode | Null = null
 

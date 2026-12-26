@@ -44,7 +44,7 @@ import murmuration.to
 object Lexicon:
   def apply[element: Discernible]()(using Proximity by Int): Lexicon[element] =
     new Lexicon[element]:
-      // [field-purity] lexicon var in anonymous Lexicon instance
+      // [hidden-state] lexicon var in anonymous Lexicon instance
       @scala.caps.unsafe.untrackedCaptures
       private var lexicon: Optional[Lexicon[element]] = Unset
 

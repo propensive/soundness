@@ -25,12 +25,15 @@ A tag belongs to a *category*, which is its default. Where one site differs from
 default, it says so after a colon:
 
 ```
-// [field-purity:3] the cache is read after the connection it captured has closed (#2896)
+// [live-view:3] the raster is written while a holder of the value reads it (#2921)
 ```
 
 A `caps.unsafe` hatch without a tag fails the build. The casts and the array wrappers take the
 same tags; those which have none yet are counted as `untaggedCast` and `untaggedWrapper`,
-which may only fall, and are category 0.
+which may only fall, and are category 0. In the sources of a test or a benchmark a cast or a
+wrapper needs no tag: it is scaffolding by where it is, and is category 9.
+An `AnyRef` cast which is an operand of `Universal.eq` needs none either: it is `identity` by
+its shape.
 
 ## Categories
 
@@ -89,24 +92,30 @@ row  `construction-fresh`  1  the fresh capability an instance constitutes, laun
 row  `cursor-snapshot`  2  a parser's snapshot of its cursor's buffer
 row  `erased-evidence`  8  compile-time evidence with no runtime content, built with an erased value
 row  `field-fresh-param`  1  a field whose type mentions a fresh parameter capability
-row  `field-purity`  4  a capability stored in a field of a class which is not declared mutable (`safety-1`)
 row  `fresh-in-lambda`  1  a fresh result minted inside a lambda or a `try`
+row  `hidden-state`  10  mutable state in a class which is not declared `Mutable` or `Stateful`: its type says it has none (`safety-1`)
+row  `identity`  8  a reference compared by identity: the cast only gives `Universal.eq` its operand
 row  `iterator-inner`  6  the inner iterator of `Iterator.flatMap`: no field may hold a fresh capability
 row  `java-boundary`  5  an array crossing to or from a Java API which takes or returns raw arrays
 row  `live-view`  4  a pure-typed view over live, capturing state
+row  `memo`  2  a value computed once and kept: the write changes nothing a caller can observe
 row  `pump-overlap`  4  a pump consumes its target, which is read again afterwards
 row  `quote-wall`  6  a capture crossing a quote or a splice
 row  `registry-lifetime`  4  a handle held in a registry which lives as long as the application
+row  `sealed-capture`  10  a value which captures a capability, given a pure type so that a holder of pure type may keep it
 row  `specialized-interface`  6  a specialized trait cannot be `Mutable`
 row  `stdio-readonly`  4  a writer held through a read-only reference to the standard streams
 row  `stdlib-boundary`  5  the standard library's iterator, made for a standard-library or JDK API
 row  `synchronized`  2  state shared across threads under a lock, an atomic or a volatile
 row  `test-harness`  9  scaffolding in a test, and not the behaviour of a library
 row  `transfer`  4  a resource moved into a task, whose previous owner consumed it
+row  `type-identity`  8  a cast between types which a test has shown to be one: no capture set changes
 ```
 
-The categories here are where triage starts and not where it ends: a `field-purity` site whose
-field can be read after what it captured has gone is category 3, and says so at the site.
+The categories here are where triage starts and not where it ends: a `sealed-capture` site whose
+holder can use the value after what it captured has gone is category 3, and says so at the site.
+A `hidden-state` field in a class which extends one of the JDK's, and so cannot be declared
+stateful, is category 5.
 
 ## Mislabelled purity
 

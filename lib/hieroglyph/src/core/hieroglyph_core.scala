@@ -139,7 +139,7 @@ package encodingSanitizers:
   // Sealed like `textSanitizers.strictSanitizer` below: the resolution-scoped tactic shares the
   // sanitizer's given-resolution lifetime, keeping `Codepage` untracked.
   given strictEncodingSanitizer: (Tactic[Codepage.Error]^) => (Encoding.Sanitizer) =
-    // [field-purity] given sanitizer over resolution-scoped tactic
+    // [sealed-capture:3] given sanitizer over resolution-scoped tactic (#2892)
     caps.unsafe.unsafeAssumePure: (char, encoding) => abort(Codepage.Error(char, encoding))
 
   // The default, named so that it can be chosen again inside a scope which imports the strict one.
@@ -149,7 +149,7 @@ package textSanitizers:
   // Sealed per the codec-thunk pattern (rep/DECISIONS.md): the resolution-scoped tactic
   // shares the sanitizer's given-resolution lifetime, keeping `Charset` untracked.
   given strictSanitizer: (Tactic[Charset.Error]^) => (TextSanitizer) =
-    // [field-purity] given sanitizer over resolution-scoped tactic
+    // [sealed-capture:3] given sanitizer over resolution-scoped tactic (#2892)
     caps.unsafe.unsafeAssumePure: (position, encoding) => abort(Charset.Error(position, encoding))
 
   given skipSanitizer: TextSanitizer = (position, encoding) => Unset
@@ -159,7 +159,7 @@ package textSanitizers:
   given accrueSanitizer
   :   (Tactic[Charset.Error]^, Foci[Charset.Focus]) => (TextSanitizer) =
 
-    // [field-purity] given sanitizer over resolution-scoped tactic and foci
+    // [sealed-capture:3] given sanitizer over resolution-scoped tactic and foci (#2892)
     caps.unsafe.unsafeAssumePure: (position, encoding) =>
       focus(Charset.Focus(position)):
         raise(Charset.Error(position, encoding))

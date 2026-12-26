@@ -200,7 +200,7 @@ object Cursor:
     // when the parse is over. Nothing else may read it in between, which the bracket and a
     // parse's running on one thread give, and which this signature does not say.
     update def adopt(cursor: Cursor[medium, ?]^): Unit =
-      // [field-purity] the cursor a parser reads for one parse, held untyped as `cursor0` is
+      // [registry-lifetime] the cursor a parser reads for one parse, held untyped as `cursor0` is
       cursor0 = Universal.cast[AnyRef](cursor)
 
     // Lets the cursor go, and the buffer it lent with it: the parser reads nothing until it
@@ -495,11 +495,11 @@ object Cursor:
               private var lentStorage0: addressable0.Storage =
                 Universal.cast[addressable0.Storage](addressable0.allocate(0))
 
-              // [field-purity] plain Int var in anonymous Lender
+              // [hidden-state] plain Int var in anonymous Lender
               @caps.unsafe.untrackedCaptures
               private var lentStart0: Int = 0
 
-              // [field-purity]
+              // [hidden-state]
               @caps.unsafe.untrackedCaptures
               private var lent: Int = 0
 

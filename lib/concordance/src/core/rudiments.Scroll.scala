@@ -52,11 +52,11 @@ object Scroll:
   final class Core private[rudiments] (buffer0: AnyRef):
     // Untracked, as `Scribe.Core`'s: a scroll is a plain builder reached through its holder,
     // and `Stateful` would force capability typing onto every field that holds one.
-    // [field-purity] growable AnyRef buffer in scroll core
+    // [hidden-state] growable AnyRef buffer in scroll core
     @scala.caps.unsafe.untrackedCaptures
     var buffer: AnyRef = buffer0
 
-    // [field-purity] length cursor in scroll core
+    // [hidden-state] length cursor in scroll core
     @scala.caps.unsafe.untrackedCaptures
     var length: Int = 0
 
