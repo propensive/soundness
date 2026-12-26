@@ -47,5 +47,11 @@ import vacuous.*
 // wait forever, and must be made in an `async` block. `rewrite.outbound` runs on the loop reading
 // the editor, which is not that task, so awaiting there is safe, though it holds up the editor
 // until the server answers. `rewrite.connected` has a task of its own and may await freely.
-def upstream(using proxy: Lsp.Proxy^): Lsp.Connection =
+//
+// Transparent and inline, so that a hook which calls it reads the proxy's session cell as the
+// path `proxy.session`: the cell is a pure value, so the hook captures neither the proxy — which
+// is exclusive, and which the hook is itself stored in — nor anything else by asking. A plain
+// method would take the proxy as an argument, and an opaque inline one binds it; either way the
+// hook would capture the proxy.
+transparent inline def upstream(using proxy: Lsp.Proxy^): Lsp.Connection =
   proxy.session().or(panic(m"the proxy has no session with a server upstream yet"))

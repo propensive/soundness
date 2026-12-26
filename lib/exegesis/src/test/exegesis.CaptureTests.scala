@@ -121,3 +121,42 @@ object CaptureTests extends Suite("lsp-capture", m"Handle confinement tests"):
           proxy.results(t"textDocument/hover") = new Lsp.Proxy.Rewriter:
             def rewrite(json: Json)(using Tactic[Json.Error]): Json = json
     . assert(!_.nil)
+
+    // A hook is kept for the life of the session and run from the listener and from a task, so
+    // it may capture what is durable — the monitor it awaits an answer under — and nothing which
+    // belongs to the scope that registered it.
+    test(m"a hook which captures the monitor is registered"):
+      demilitarize:
+        def attempt(using proxy: Lsp.Proxy^, monitor: Monitor): Unit =
+          rewrite.outbound: (method, message) =>
+            val supervisor: Monitor = monitor
+            Lsp.Transit.Forward
+      . map(_.message)
+    . assert(_ == Nil)
+
+    // `upstream` reads the session cell out of the proxy, which is a pure value: asking the
+    // server something does not make the hook capture the proxy it is stored in.
+    test(m"a hook which asks the server upstream is registered"):
+      demilitarize:
+        def attempt(using proxy: Lsp.Proxy^, monitor: Monitor): Unit =
+          rewrite.outbound: (method, message) =>
+            Lsp.Transit.Answer(safely(upstream.execute(t"build")).or(t"none".in[Json]))
+      . map(_.message)
+    . assert(_ == Nil)
+
+    test(m"a hook which captures a tactic is not registered"):
+      demilitarize:
+        def attempt(tactic: Tactic[Json.Error])(using proxy: Lsp.Proxy^): Unit =
+          rewrite.outbound: (method, message) =>
+            tactic.certify()
+            Lsp.Transit.Forward
+    . assert(!_.nil)
+
+    test(m"a hook which captures an exclusive capability is not registered"):
+      demilitarize:
+        def attempt(other: Lsp.Proxy^)(using proxy: Lsp.Proxy^): Unit =
+          rewrite.connected:
+            other.result(t"textDocument/hover"):
+              new Lsp.Proxy.Rewriter:
+                def rewrite(json: Json)(using Tactic[Json.Error]): Json = json
+    . assert(!_.nil)
