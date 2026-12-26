@@ -36,23 +36,19 @@ object Loop:
   enum State derives Discernible:
     case Active, Stopping, Finished
 
-// A shared capability: a loop runs on one task and is stopped from another, and `stop` is
-// synchronised. What it retains must therefore be shared too, so its iteration may capture
-// only shared capabilities (a task body's rule), which is where it runs anyway.
+// A shared capability: a loop runs on one task and is stopped from another, so its state is an
+// atomic cell: `run` reads it before every iteration, and a field written under a lock which
+// that read did not take would promise the loop nothing. What it retains must be shared too, so
+// its iteration may capture only shared capabilities (a task body's rule), which is where it
+// runs anyway.
 class Loop
   ( iteration: () ->{scala.caps.any.only[anticipation.Durable]} Unit )
 extends anticipation.Durable:
-  private val mutex: Mutex = Mutex()
+  private val state: Atomic.Ref[Loop.State] = Atomic.Ref(Loop.State.Active)
 
-  // [synchronized] mutex-guarded state var in shared Loop
-  @scala.caps.unsafe.untrackedCaptures
-  private var state: Loop.State = Loop.State.Active
-
-  def stop(): Unit = mutex:
-    if state == Loop.State.Active then state = Loop.State.Stopping
+  // Only an active loop is stopped: one which has finished stays finished.
+  def stop(): Unit = state.replace(Loop.State.Active, Loop.State.Stopping).unit
 
   def run(): Unit =
-    while state == Loop.State.Active do iteration()
-
-    mutex:
-      state = Loop.State.Finished
+    while state() == Loop.State.Active do iteration()
+    state() = Loop.State.Finished
