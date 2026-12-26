@@ -18,8 +18,8 @@ object Main:
     val filesystem: js.Dynamic = js.Dynamic.global.require("fs")
     java.lang.System.setOut(java.lang.System.err)
 
-    frame =>
-      val bytes: js.typedarray.Int8Array = js.typedarray.byteArray2Int8Array(Array.unsafeJvm(frame))
+    part =>
+      val bytes: js.typedarray.Int8Array = js.typedarray.byteArray2Int8Array(Array.unsafeJvm(part))
       val view: js.typedarray.Uint8Array = new js.typedarray.Uint8Array(bytes.buffer, bytes.byteOffset, bytes.length)
       var written: Int = 0
 

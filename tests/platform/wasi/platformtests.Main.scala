@@ -31,8 +31,8 @@ object Main extends Run:
     val output: java.io.PrintStream = summon[turbulence.Stdio].out
     java.lang.System.setOut(java.lang.System.err)
 
-    frame =>
-      val bytes: scala.Array[Byte] = Array.unsafeJvm(frame)
+    part =>
+      val bytes: scala.Array[Byte] = Array.unsafeJvm(part)
       var offset: Int = 0
 
       while offset < bytes.length do
