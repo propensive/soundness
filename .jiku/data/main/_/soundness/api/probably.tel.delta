@@ -39,9 +39,9 @@ jiku 2 release
 +       import probably.TestEvent
 
 @ 2 0 0 15f67999543c73c40599fa1dd85aefa2
-+       `stream(suite, arguments, write)` takes the `Suite` itself and a function which is
-+       given each frame whole, its length included, one at a time. It names nothing of the
-+       JVM's, so it is what a program uses where a suite cannot be found by its name
-+       (Scala.js, Scala Native, a WebAssembly component): the program writes each frame to
-+       its standard output, and a host reads the run as it reads one from `Standalone`.
++       `stream(suite, arguments, write)` takes the `Suite` itself and a function which is given
++       each frame's length prefix and then its payload, one frame at a time. It names nothing
++       of the JVM's, so it is what a program uses where a suite cannot be found by its name
++       (Scala.js, Scala Native, a WebAssembly component): the program writes each frame to its
++       standard output, and a host reads the run as it reads one from `Standalone`.
 +

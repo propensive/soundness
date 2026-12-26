@@ -12,8 +12,8 @@ object Main:
     val output: java.io.FileOutputStream = java.io.FileOutputStream(java.io.FileDescriptor.out)
     java.lang.System.setOut(java.lang.System.err)
 
-    frame =>
-      output.write(Array.unsafeJvm(frame))
+    part =>
+      output.write(Array.unsafeJvm(part))
       output.flush()
 
   def main(arguments: scala.Array[String]): Unit =
