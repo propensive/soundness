@@ -98,7 +98,7 @@ private[octogenarian] object Protocol:
       case _                    => ()
 
     recur()
-    Universal.cast[Data](output.toByteArray.nn)
+    Array.unsafeFrozen(output.toByteArray.nn)
 
   // Progress as the server prints it: `Counting objects:  50% (1/2)` and the like.
   private def progress(text: Text, activity: Git.Activity^): Unit =

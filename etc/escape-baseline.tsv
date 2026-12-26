@@ -153,7 +153,7 @@ lib/embarcadero/src/test/embarcadero_test.scala	0	0	0	0	0	0	0	0	0	0	1	1	0	0	0	0	
 lib/enigmatic/src/asn1/enigmatic.Asn1.scala	0	0	0	0	2	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/enigmatic/src/core-jvm/enigmatic.JavaBaseCrypto.scala	0	0	0	0	7	12	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	9
 lib/enigmatic/src/core-jvm/enigmatic.Keystore.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/enigmatic/src/core-jvm/enigmatic.cloaks.scala	2	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	3	0	0	5	0
+lib/enigmatic/src/core-jvm/enigmatic.cloaks.scala	2	0	0	0	1	0	0	0	0	1	0	0	0	0	0	0	0	0	3	0	0	4	0
 lib/enigmatic/src/core/enigmatic.AesKeyWrap.scala	0	0	0	0	0	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
 lib/enigmatic/src/core/enigmatic.BlockCipher.scala	0	0	0	0	1	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	2	1
 lib/enigmatic/src/core/enigmatic.ChaCha.scala	0	0	0	0	0	12	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
@@ -203,7 +203,7 @@ lib/exoskeleton/src/core/exoskeleton.Invocation.scala	0	0	3	0	0	0	0	0	0	0	0	0	0	
 lib/exoskeleton/src/core/exoskeleton_core.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/exoskeleton/src/rig/exoskeleton.Pane.scala	0	0	0	0	0	1	0	0	0	0	1	0	1	0	0	0	0	0	0	0	0	0	0
 lib/exoskeleton/src/test/exoskeleton_test.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
-lib/facsimile/src/core/facsimile.ContentWriter.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	2	0	0	2	0
+lib/facsimile/src/core/facsimile.ContentWriter.scala	0	0	0	0	1	0	0	0	0	0	1	0	0	0	0	0	0	0	1	0	0	1	0
 lib/facsimile/src/core/facsimile.Filter.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/facsimile/src/core/facsimile.Guard.scala	0	0	0	0	4	5	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	1	6
 lib/facsimile/src/core/facsimile.Pdf.scala	0	1	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	1	0	0	1	0
@@ -374,14 +374,14 @@ lib/obligatory/src/json/obligatory.Sse.scala	0	0	3	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0
 lib/obligatory/src/json/obligatory.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	0	0	0
 lib/obligatory/src/test/obligatory_test.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/octogenarian/src/cli/octogenarian.Commandline.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	2	0
-lib/octogenarian/src/core/octogenarian.Objects.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5	0	0	4	0
+lib/octogenarian/src/core/octogenarian.Objects.scala	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	2	0
 lib/octogenarian/src/http/octogenarian.SmartHttp.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	1	0
-lib/octogenarian/src/native/octogenarian.Index.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5	0	0	5	0
+lib/octogenarian/src/native/octogenarian.Index.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	4	0	0	4	0
 lib/octogenarian/src/native/octogenarian.Merging.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	1	0
-lib/octogenarian/src/native/octogenarian.Packfile.scala	1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5	0	0	5	0
-lib/octogenarian/src/native/octogenarian.Packs.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	10	0	0	10	0
-lib/octogenarian/src/native/octogenarian.Pktline.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	3	0
-lib/octogenarian/src/native/octogenarian.Protocol.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4	0	0	4	0
+lib/octogenarian/src/native/octogenarian.Packfile.scala	1	0	1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	4	0	0	4	0
+lib/octogenarian/src/native/octogenarian.Packs.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	9	0	0	9	0
+lib/octogenarian/src/native/octogenarian.Pktline.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	2	0
+lib/octogenarian/src/native/octogenarian.Protocol.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	3	0
 lib/octogenarian/src/native/octogenarian.Refstore.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0
 lib/octogenarian/src/native/octogenarian.Store.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	3	0
 lib/octogenarian/src/native/octogenarian.Workspace.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	1	0
@@ -417,7 +417,7 @@ lib/pneumatic/src/brotli/pneumatic.BrotliDictionaryData.scala	0	0	0	0	1	0	0	0	0	
 lib/pneumatic/src/brotli/pneumatic.BrotliEncoder.scala	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/pneumatic/src/core/pneumatic.Deflater.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	1	0
 lib/pneumatic/src/core/pneumatic.Inflater.scala	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	1	0
-lib/pneumatic/src/flate/pneumatic.Zlib.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	2	0
+lib/pneumatic/src/flate/pneumatic.Zlib.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	1	0
 lib/pneumatic/src/lzma/pneumatic.Xz.scala	1	2	0	0	2	2	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	1	4
 lib/pneumatic/src/lzma/pneumatic.XzContainer.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/pneumatic/src/lzw/pneumatic.Lzw.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -490,7 +490,7 @@ lib/scintillate/src/bench/scintillate.Benchmarks.scala	0	0	0	0	0	1	0	0	0	0	0	0	0
 lib/scintillate/src/server/scintillate.Acceptable.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/scintillate/src/server/scintillate.Connections.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/scintillate/src/server/scintillate.Http2Serve.scala	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0	0	0	5	0
-lib/scintillate/src/server/scintillate.Reactor.scala	0	3	0	0	3	0	0	0	8	3	0	0	0	0	0	0	0	0	4	0	0	12	1
+lib/scintillate/src/server/scintillate.Reactor.scala	0	3	0	0	4	0	0	0	8	3	0	0	0	0	0	0	0	0	3	0	0	11	1
 lib/scintillate/src/server/scintillate.SocketServer.scala	0	1	0	0	1	0	0	0	6	1	0	0	0	0	0	0	0	0	0	0	0	7	0
 lib/scintillate/src/servlet/scintillate.JavaServlet.scala	0	0	0	0	0	1	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	1	1
 lib/scintillate/src/test/scintillate.Http2ServerTests.scala	0	0	0	0	6	11	0	0	0	0	0	0	0	0	0	0	0	3	0	0	0	0	0

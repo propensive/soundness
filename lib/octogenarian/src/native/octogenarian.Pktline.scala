@@ -81,7 +81,7 @@ private[octogenarian] object Pktline:
       case _            => ()
 
     groups.each(write(_))
-    Universal.cast[Data](output.toByteArray.nn)
+    Array.unsafeFrozen(output.toByteArray.nn)
 
   object Reader:
     // A reader over a pull endpoint, which it alone drains.

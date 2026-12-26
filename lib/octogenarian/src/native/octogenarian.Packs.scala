@@ -109,7 +109,7 @@ private[octogenarian] object Packs:
       activity.advance()
 
     hashes.each(entry(_))
-    val body = Universal.cast[Data](output.toByteArray.nn)
+    val body = Array.unsafeFrozen(output.toByteArray.nn)
     Store.concatenate(body, sha1(body))
 
   // An entry as read: its type code, its inflated bytes, and for a delta its base (an offset or

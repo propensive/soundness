@@ -228,4 +228,4 @@ private[facsimile] final class DataBuilder extends scala.caps.Mutable:
       this += bytes.readUnchecked(index)
       index += 1
 
-  def result(): Data = Universal.cast[Data](java.util.Arrays.copyOf(storage, size0).nn)
+  def result(): Data = Array.unsafeFrozen(java.util.Arrays.copyOf(storage, size0).nn)

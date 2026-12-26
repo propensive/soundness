@@ -48,7 +48,7 @@ import sortingAlgorithms.timsort
 private[octogenarian] object Objects:
   import Git.Error.Reason as Reason
 
-  def bytes(text: Text): Data = Universal.cast[Data](text.s.getBytes("UTF-8").nn)
+  def bytes(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("UTF-8").nn)
   def text(data: Data): Text = String(Universal.cast[scala.Array[Byte]](data), "UTF-8").nn.tt
 
   def parse(hash: Git.Hash, content: (Git.Object.Kind, Data))(using Tactic[Git.Error]): Git.Object =
@@ -227,7 +227,7 @@ private[octogenarian] object Objects:
       out.write(prefix(entry))
       out.write(unhex(entry.hash.text))
 
-    Universal.cast[Data](out.toByteArray.nn)
+    Array.unsafeFrozen(out.toByteArray.nn)
 
   def unhex(text: Text): scala.Array[Byte] = java.util.HexFormat.of().nn.parseHex(text.s).nn
 

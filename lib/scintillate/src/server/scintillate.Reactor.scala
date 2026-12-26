@@ -938,7 +938,7 @@ object Reactor:
         if contentLength == 0 then Universal.cast[AnyRef](Http.emptyBody())
         else
           val bodyData: Data =
-            Universal.cast[Data](java.util.Arrays.copyOfRange(accumulator, headEnd, needed).nn)
+            Array.unsafeFrozen(java.util.Arrays.copyOfRange(accumulator, headEnd, needed).nn)
 
           Universal.cast[AnyRef](bodyData.stream)
 
