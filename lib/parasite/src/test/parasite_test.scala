@@ -1926,6 +1926,55 @@ object Tests extends Suite("threads", m"Parasite tests"):
           fired.get()
       . assert(_ == false)
 
+      test(m"A timeout which has fired is no longer alive"):
+        supervise:
+          val fired = Promise[Unit]()
+          val t = Timeout(20.0*Milli(Second)):
+            fired.fulfill(())
+          fired.await(1.0*Second)
+          t.alive
+      . assert(_ == false)
+
+      test(m"A nudge after a timeout has fired does not revive it"):
+        supervise:
+          val fired = Promise[Unit]()
+          val t = Timeout(20.0*Milli(Second)):
+            fired.fulfill(())
+          fired.await(1.0*Second)
+          t.nudge()
+          t.alive
+      . assert(_ == false)
+
+      test(m"A timeout which is reset fires again"):
+        supervise:
+          val count = juca.AtomicInteger(0)
+          val t = Timeout(20.0*Milli(Second)):
+            count.incrementAndGet()
+          snooze(150.0*Milli(Second))
+          t.reset()
+          snooze(150.0*Milli(Second))
+          count.get()
+      . assert(_ == 2)
+
+      test(m"Of several resets at once, one restarts the timeout"):
+        supervise:
+          val count = juca.AtomicInteger(0)
+          val gate = juca.AtomicBoolean(false)
+          val t = Timeout(20.0*Milli(Second)):
+            count.incrementAndGet()
+          snooze(150.0*Milli(Second))
+
+          val resets = (1 to 8).map: _ =>
+            async:
+              while !gate.get() do Thread.onSpinWait()
+              t.reset()
+
+          gate.set(true)
+          resets.each(_.await())
+          snooze(150.0*Milli(Second))
+          count.get()
+      . assert(_ == 2)
+
     suite(m"Stack & chain"):
       test(m"Worker stack contains the supervisor name"):
         supervise:
