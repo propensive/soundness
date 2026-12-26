@@ -59,7 +59,8 @@ private def joined
     right:     String = "" )
 :   String =
 
-  val builder = TextBuilder().append(left.tt)
+  val builder = TextBuilder()
+  builder.append(left.tt)
 
   texts.each: text =>
     if ordinal.n0 > 0 then builder.append(separator.tt)

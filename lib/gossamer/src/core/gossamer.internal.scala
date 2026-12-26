@@ -185,16 +185,16 @@ object internal:
     object Ascii:
       // Accumulates bytes in a growing array of them, as `TextBuilder` accumulates characters:
       // an appended `Ascii` is copied in as a block.
-      class Builder(size: Optional[Int] = Unset) extends anticipation.Builder[Ascii]:
+      class Builder(size: Optional[Int] = Unset) extends Draft[Ascii]:
         private val buffer: java.io.ByteArrayOutputStream =
           java.io.ByteArrayOutputStream(size.or(32))
 
-        protected def put(ascii: Ascii): Unit =
+        protected update def put(ascii: Ascii): Unit =
           buffer.write(Array.unsafeJvm(ascii.bytes), 0, ascii.bytes.length)
 
-        protected def putChar(char: Char): Unit = buffer.write(char.toInt)
-        def put(char: Char): Unit = buffer.write(char.toInt)
-        protected def wipe(): Unit = buffer.reset()
+        protected update def putChar(char: Char): Unit = buffer.write(char.toInt)
+        update def put(char: Char): Unit = buffer.write(char.toInt)
+        protected update def wipe(): Unit = buffer.reset()
         protected def result(): Ascii = Ascii(Array.unsafeFrozen(buffer.toByteArray.nn))
         def length: Int = buffer.size
 
@@ -209,10 +209,12 @@ object internal:
       // bytes are shown as the characters they encode, escaped as a text literal's characters
       // are escaped, and marked `ascii"…"`, which is close to the source form.
       given inspectable: [ascii <: Ascii] => ascii is Inspectable = ascii =>
-        val builder: TextBuilder = TextBuilder().append("ascii\"".tt)
+        val builder: TextBuilder^ = TextBuilder()
+        builder.append("ascii\"".tt)
         showable.text(ascii).each: char => builder.append(Inspectable.escape(char, true))
 
-        builder.append('"')()
+        builder.append('"')
+        builder()
 
       given concatenable: Ascii is Concatenable:
         type Result = Ascii
@@ -248,7 +250,7 @@ object internal:
         def access(ascii: Ascii, index: Ordinal): Byte =
           ascii.readUnchecked(index.n0)
 
-        def builder(size: Optional[Int]): anticipation.Builder[Ascii] = Builder(size)
+        def builder(size: Optional[Int]): Draft[Ascii]^ = Builder(size)
         def size(ascii: Ascii): Int = length(ascii)
 
         def map(ascii: Ascii)(lambda: Byte => Byte): Ascii = ascii.map(lambda)

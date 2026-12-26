@@ -252,7 +252,7 @@ extends Board:
   // leading cell's style, so the two cells always change (or not) together; backing a
   // run up off a sentinel start is a defensive backstop.
   protected update def emitDiffRuns
-    ( frame: TextBuilder, top: Int, columns: Int, h: Int, termcap: Termcap,
+    ( frame: TextBuilder^, top: Int, columns: Int, h: Int, termcap: Termcap,
       snap: Screen[StyleWord]^{} )
   :   Int =
 

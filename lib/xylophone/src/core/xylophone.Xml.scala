@@ -2940,7 +2940,7 @@ object Xml extends Tag.Container
     val markup: BaseText = Producer.collect[BaseText](): producer =>
       writeXml(new Textual(producer), formatting, node, 0)
 
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
     markup.each: char => builder.append(Inspectable.escape(char))
 
     ("xml\""+builder().s+"\"").tt

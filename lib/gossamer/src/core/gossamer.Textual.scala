@@ -78,7 +78,7 @@ object Textual:
     override def lastIndexOf(text: Text, sub: Text): Optional[Ordinal] =
       text.s.lastIndexOf(sub.s).puncture(-1).let(_.z)
 
-    def builder(size: Optional[Int]): Builder[Text] =
+    def builder(size: Optional[Int]): Draft[Text]^ =
       size.lay(TextBuilder())(TextBuilder(_))
 
     // The derived operations, each handed to the JDK routine that does the same work on a
@@ -169,7 +169,7 @@ trait Textual extends Typeclass.Pure, Countable, Segmentable, Zeroic, Applicable
 
       recur(Prim, Unset)
 
-  def builder(size: Optional[Int] = Unset): Builder[Self]
+  def builder(size: Optional[Int] = Unset): Draft[Self]^
   def segment(text: Self, interval: Interval): Self
 
   // The operations below are derived: each has an implementation in terms of the primitives
@@ -215,6 +215,7 @@ trait Textual extends Typeclass.Pure, Countable, Segmentable, Zeroic, Applicable
       case Rtl =>
         repeat(count)(result.append(char))
         result.append(text)
+        ()
 
     result()
 
@@ -250,7 +251,7 @@ trait Textual extends Typeclass.Pure, Countable, Segmentable, Zeroic, Applicable
 
     parts.next() match
       case Iterator.Exhausted     => ()
-      case first: Self @unchecked => result.append(first)
+      case first: Self @unchecked => result.append(first); ()
 
     parts.each: part =>
       result.append(separator)

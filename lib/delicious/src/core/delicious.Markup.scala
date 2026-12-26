@@ -152,12 +152,16 @@ object Markup:
 
     final class Frame(val kind: Text, val attrs: List[(Text, Text)]):
       val children = mutable.ListBuffer[Markup]()
-      val text = TextBuilder()
 
-      def flush(): Unit =
-        if !text.nil then
-          children += Textual(text())
-          text.clear()
+    // The text read since the last marker, which belongs to the innermost open frame: it is
+    // flushed into that frame before another is opened or it is closed, so one builder serves
+    // every frame.
+    val pending: TextBuilder^ = TextBuilder()
+
+    def flush(frame: Frame^): Unit =
+      if !pending.nil then
+        frame.children += Textual(pending())
+        pending.clear()
 
     val root = Frame(t"", Nil)
     var stack: List[Frame^] = List(root)
@@ -178,7 +182,7 @@ object Markup:
 
         if !headerOk then index += 1 else
           stack match
-            case top :: _ => top.flush()
+            case top :: _ => flush(top)
             case _        => ()
 
           val attrs = input.substring(kindEnd + 1, attrsEnd).nn.absolve match
@@ -203,7 +207,7 @@ object Markup:
         if depth > 1 then
           stack match
             case top :: rest =>
-              top.flush()
+              flush(top)
               val node = typed(top.kind, top.attrs, top.children.to(List))
               stack = rest
               depth -= 1
@@ -222,8 +226,8 @@ object Markup:
 
       else
         stack match
-          case top :: _ => top.text.append(char)
-          case _        => ()
+          case _ :: _ => pending.append(char)
+          case _      => ()
 
         index += 1
 
@@ -232,7 +236,7 @@ object Markup:
       stack match
         // As above: one frame live at a time.
         case top :: rest =>
-          top.flush()
+          flush(top)
           val orphans = top.children.toList
           stack = rest
 
@@ -245,7 +249,7 @@ object Markup:
 
       depth -= 1
 
-    root.flush()
+    flush(root)
     root.children.to(List)
 
   // The string with all markers removed, keeping only the visible text.

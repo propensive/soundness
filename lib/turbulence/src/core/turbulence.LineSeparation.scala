@@ -74,7 +74,7 @@ object LineSeparation:
           type Upstream = Credit
 
           // The incomplete current line, carried across steps.
-          private val partial: TextBuilder = TextBuilder(64)
+          private val partial: TextBuilder^ = TextBuilder(64)
 
           // A separator's first char at a window boundary (10 or 13; 0 = none).
           private var pending: Int = 0

@@ -67,7 +67,7 @@ object Suite:
   // The id derived from a title: its letters and digits in lower case, with each run of
   // anything else as one `-`, and none at either end; `suite` if that leaves nothing.
   def derive(title: Text): Text =
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
 
     title.s.toLowerCase.nn.foreach: char =>
       if char.alphanumeric then builder.append(char)

@@ -63,7 +63,7 @@ class Charset(val encoding: Encoding)(using val sanitizer: TextSanitizer) extend
   type Form = Data
 
   def decoded(bytes: Data, omit: Boolean): Text =
-    val buffer: TextBuilder = TextBuilder()
+    val buffer: TextBuilder^ = TextBuilder()
     decoded(Chain(bytes)).each: text => buffer.append(text)
     buffer()
 

@@ -147,7 +147,7 @@ object Teletype extends TextualDiscernible:
       text.plain.s.indexOf(sub.s, start.n0).puncture(-1).let(_.z)
 
     def show[value: Teletypeable](value: value) = value.teletype
-    def builder(size: Optional[Int] = Unset): Teletype.Builder = Teletype.Builder(size)
+    def builder(size: Optional[Int] = Unset): Teletype.Builder^ = Teletype.Builder(size)
 
   // Empty Teletype: dense form with no chars and one trailing entry.
   val empty: Teletype =
@@ -255,24 +255,21 @@ object Teletype extends TextualDiscernible:
         (newStyles, newBoundaries)
 
   // TeletypeBuilder → Teletype.Builder
-  class Builder(size: Optional[Int] = Unset) extends anticipation.Builder[Teletype]:
-    private val builder: TextBuilder = TextBuilder()
+  class Builder(size: Optional[Int] = Unset) extends Draft[Teletype]:
+    private val builder: TextBuilder^ = TextBuilder()
     private val styles: Scroll[Long] = Scroll[Long]()
     private val hyperlinks: Registry.Shared[Int, Text] = Registry.Shared()
     private val insertions: scm.TreeMap[Int, Text] = scm.TreeMap()
 
-    // [hidden-state] plain offset var in non-Stateful Builder
-    @scala.caps.unsafe.untrackedCaptures
     private var offset: Int = 0
 
     // The close of a link which ended the text last put, owed to whatever is put next, or to
-    // the end. [hidden-state] plain var in non-Stateful Builder
-    @scala.caps.unsafe.untrackedCaptures
+    // the end.
     private var closing: Long = 0L
 
     def length: Int = builder.length
 
-    protected def wipe(): Unit =
+    protected update def wipe(): Unit =
       offset = 0
       closing = 0L
       builder.clear()
@@ -280,7 +277,7 @@ object Teletype extends TextualDiscernible:
       hyperlinks(_.clear())
       insertions.clear()
 
-    protected def put(text: Teletype): Unit =
+    protected update def put(text: Teletype): Unit =
       builder.append(text.plain)
       var i = 0
 
@@ -297,7 +294,7 @@ object Teletype extends TextualDiscernible:
 
       offset += text.plain.length
 
-    protected def putChar(char: Char): Unit =
+    protected update def putChar(char: Char): Unit =
       builder.append(char)
       styles.append(closing)
       closing = 0L

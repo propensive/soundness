@@ -92,13 +92,13 @@ object internal:
     def adjustedPart(partIdx: Int): String =
       if escapesMarkup(partIdx) then parts(partIdx).dropRight(2) else parts(partIdx)
 
-    val checkState = Ansi.Runtime.initial
+    val checkState: Ansi.State^ = Ansi.Runtime.initial
 
     def rethrow[result](block: => result): result =
       try block catch case error: Ansi.Error => halt(error.detail)
 
     val firstPart = adjustedPart(0)
-    rethrow(Ansi.Runtime.parse(checkState, firstPart.tt))
+    rethrow(Ansi.Runtime.advance(checkState, firstPart.tt))
 
     var runtime: Term of Ansi.State =
       '{Ansi.Runtime.parse(Ansi.Runtime.initial, ${Term(firstPart)}.tt)}
@@ -117,8 +117,8 @@ object internal:
               halt(m"can't substitute ${Type[tpe].show} into an e-interpolator")
 
           if cancelled then
-            rethrow(Ansi.Runtime.skip(checkState))
-            rethrow(Ansi.Runtime.parse(checkState, nextPart.tt))
+            rethrow(Ansi.Runtime.admit(checkState, Ansi.Input.TextInput(Teletype.empty)))
+            rethrow(Ansi.Runtime.advance(checkState, nextPart.tt))
 
             val current = runtime
 
@@ -141,14 +141,14 @@ object internal:
                 // tracks brackets opened by the substitution and `complete`
                 // can surface unclosed-bracket errors as a compile error.
                 if label == "esc" then
-                  rethrow(Ansi.Runtime.insert(checkState, Ansi.Input.Markup(identity)))
+                  rethrow(Ansi.Runtime.admit(checkState, Ansi.Input.Markup(identity)))
                 else
-                  rethrow(Ansi.Runtime.skip(checkState))
+                  rethrow(Ansi.Runtime.admit(checkState, Ansi.Input.TextInput(Teletype.empty)))
 
               case _ =>
-                rethrow(Ansi.Runtime.skip(checkState))
+                rethrow(Ansi.Runtime.admit(checkState, Ansi.Input.TextInput(Teletype.empty)))
 
-            rethrow(Ansi.Runtime.parse(checkState, nextPart.tt))
+            rethrow(Ansi.Runtime.advance(checkState, nextPart.tt))
 
             val current = runtime
 
@@ -302,7 +302,7 @@ object internal:
 
       combinedFlags | fgBits | bgBits
 
-    def emitDiff(buffer: TextBuilder, prev: Long, next: Long, depth: ColorDepth): Unit =
+    def emitDiff(buffer: TextBuilder^, prev: Long, next: Long, depth: ColorDepth): Unit =
       val diff = prev^next
       var open = false
 

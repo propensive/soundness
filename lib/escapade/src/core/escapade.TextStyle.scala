@@ -75,5 +75,5 @@ case class TextStyle
 
     s
 
-  def addChanges(buffer: TextBuilder, next: TextStyle, colorDepth: ColorDepth): Unit =
+  def addChanges(buffer: TextBuilder^, next: TextStyle, colorDepth: ColorDepth): Unit =
     StyleWord.emitDiff(buffer, styleWord, next.styleWord, colorDepth)

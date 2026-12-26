@@ -606,7 +606,7 @@ object Cbor extends Cbor1, Dynamic:
     given showable: Ast is Showable = cbor =>
       val builder = TextBuilder()
 
-      def append(builder: TextBuilder, cbor: Cbor.Ast): Unit =
+      def append(builder: TextBuilder^, cbor: Cbor.Ast): Unit =
         if cbor.isInteger then builder.append(Universal.cast[Long](cbor))
         else if cbor.isFloat then
           val double = Universal.cast[Double](cbor)

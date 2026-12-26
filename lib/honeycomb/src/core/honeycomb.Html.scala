@@ -400,7 +400,7 @@ object Html extends Tag.Container
     val markup: BaseText = Producer.collect[BaseText](): producer =>
       writeHtml(producer, htmlDoms.whatwg, node, 0, false, Mode.Whitespace)
 
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
     markup.each: char => builder.append(Inspectable.escape(char))
 
     ("html\""+builder().s+"\"").tt

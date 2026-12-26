@@ -190,7 +190,7 @@ object Sheet:
     private var pos: Int = 0
     private var consumed: Int = 0
     private var rowOrdinal: Ordinal = Prim
-    private val builder: TextBuilder = TextBuilder(64)
+    private val builder: TextBuilder^ = TextBuilder(64)
     private val cellsBuf: Scroll[Text] = Scroll[Text]()
     private var state: State = State.Fresh
     private var headings: Optional[Map[Text, Int]] = Unset
@@ -219,7 +219,7 @@ object Sheet:
 
         result
 
-    private def closeCell(): Unit =
+    update private def closeCell(): Unit =
       cellsBuf.append(builder())
       builder.clear()
 

@@ -814,7 +814,8 @@ object internal:
     // unavailable through a subtype of it.
     given inspectable: [attributes <: Attributes] => attributes is Inspectable = attributes =>
       val array = storage(attributes)
-      val builder: TextBuilder = TextBuilder().append(t"html{")
+      val builder: TextBuilder^ = TextBuilder()
+      builder.append(t"html{")
       var index = 0
 
       while index < array.length do
@@ -834,7 +835,8 @@ object internal:
 
         index += 2
 
-      builder.append('}')()
+      builder.append('}')
+      builder()
 
     def apply(pairs: (Text, Optional[Text])*): Attributes =
       if pairs.nil then empty else
@@ -1078,7 +1080,8 @@ object internal:
 
       def showAttributes: String =
         val a = storage(attrs)
-        val sb = TextBuilder().append(t"Attributes(")
+        val sb = TextBuilder()
+        sb.append(t"Attributes(")
         var i = 0
 
         while i < a.length do
@@ -1089,4 +1092,5 @@ object internal:
           sb.append(if v == null then String.valueOf(Unset).nn.tt else v.tt)
           i += 2
 
-        sb.append(t")")().s
+        sb.append(t")")
+        sb().s

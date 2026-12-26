@@ -66,7 +66,8 @@ object Matrix:
   given inspectable: [element: Inspectable, matrix <: Matrix[element, ?, ?]]
   =>  matrix is Inspectable = matrix =>
 
-    val builder: TextBuilder = TextBuilder().append(t"⌈")
+    val builder: TextBuilder^ = TextBuilder()
+    builder.append(t"⌈")
     var row = 0
 
     while row < matrix.rows do
@@ -80,7 +81,8 @@ object Matrix:
 
       row += 1
 
-    builder.append(t"⌋")()
+    builder.append(t"⌋")
+    builder()
 
   given showable: [element: Showable] => Text is Measurable => Matrix[element, ?, ?] is Showable =
     matrix =>

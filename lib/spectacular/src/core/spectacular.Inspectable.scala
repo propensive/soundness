@@ -120,7 +120,7 @@ object Inspectable extends Inspectable2:
     text.text(string.tt).s.substring(1).nn.tt
 
   given text: [text <: Text] => text is Inspectable = text =>
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
     text.each: char => builder.append(escape(char, true))
 
     ("t\""+builder().s+"\"").tt
@@ -282,10 +282,11 @@ object Inspectable extends Inspectable2:
   private def hexadecimal(value: Long, digits: Int): String =
     val masked = if digits >= 16 then value else value & ((1L << (digits*4)) - 1)
     val string = java.lang.Long.toHexString(masked).nn.toUpperCase.nn
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
     while builder.length + string.length < digits do builder.append('0')
 
-    builder.append(string.tt)().s
+    builder.append(string.tt)
+    builder().s
 
   given f32: [f32 <: F32] => f32 is Inspectable = f32 =>
     val float: Float = (f32: F32).float
@@ -539,16 +540,19 @@ object Inspectable extends Inspectable2:
     val insp: () -> (element is Inspectable) = () => inspectable
 
     array =>
-      val builder = TextBuilder().append((arrayPrefix(array)+"⁅").tt)
+      val builder = TextBuilder()
+      builder.append((arrayPrefix(array)+"⁅").tt)
       var index = 0
 
       while index < array.length do
         if index > 0 then builder.append("╱".tt)
         val subscript = index.tt.s.map { digit => (digit + 8272).toChar }.mkString
-        builder.append(subscript.tt).append(insp().text(array.readUnchecked(index)))
+        builder.append(subscript.tt)
+        builder.append(insp().text(array.readUnchecked(index)))
         index += 1
 
-      builder.append("⁆".tt)()
+      builder.append("⁆".tt)
+      builder()
 
   // The mark of an array's elements, and after it the number of its dimensions, if more than
   // one. An array of primitives is known by what it is, on every platform. An array of arrays

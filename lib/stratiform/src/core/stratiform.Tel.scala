@@ -4059,7 +4059,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // the same document; this follows the `yaml"…"` precedent in ypsiloid. Delegation is to
   // `showable` by name, since it needs no context of its own.
   given inspectable: [tel <: Tel] => tel is Inspectable = tel =>
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
     showable.text(tel: Tel).each: char => builder.append(Inspectable.escape(char))
 
     ("tel\""+builder().s+"\"").tt
@@ -4462,7 +4462,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     val ancestors: Scroll[Optional[Tels.Struct]] = Scroll[Optional[Tels.Struct]]()
 
     // Reusable string builder for source-atom / literal-atom payloads.
-    val sb: TextBuilder = TextBuilder(256)
+    val sb: TextBuilder^ = TextBuilder(256)
 
     // Atom-bytes arena: one growing byte buffer per parser instance into which
     // every inline atom's UTF-8 bytes are written. Each `Tel.Atom.Inline`

@@ -719,7 +719,8 @@ object decimalInternal:
           else if count > scale then
             digits.insert(digits.length - scale, '.')
           else
-            val prefix = TextBuilder().append("0.".tt)
+            val prefix = TextBuilder()
+            prefix.append("0.".tt)
             var zeros = scale - count
 
             while zeros > 0 do

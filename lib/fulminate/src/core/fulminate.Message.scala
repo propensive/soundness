@@ -145,7 +145,7 @@ case class Message(texts: List[Text], messages: List[Message] = Nil) derives Dis
   // line a line break. No regular expression is used, since a single `replaceAll` or `split`
   // links the whole of `java.util.regex` into a Scala.js or Scala Native program.
   def unwrap(string: String): Text =
-    val buffer: TextBuilder = TextBuilder()
+    val buffer: TextBuilder^ = TextBuilder()
 
     def breaks(count: Int): Unit = if count > 0 then
       buffer.append("\n".tt)

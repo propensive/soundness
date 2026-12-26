@@ -107,39 +107,30 @@ object Ansi extends Ansi2:
     case Link(override val bracket: Char)               extends Frame(bracket)
     case Escape(override val bracket: Char, off: Text)  extends Frame(bracket)
 
-  class State:
-    val plain: TextBuilder = TextBuilder()
+  // The machine an e-interpolator runs over its parts: exclusive, since every step changes it.
+  class State extends scala.caps.Mutable:
+    val plain: TextBuilder^ = TextBuilder()
     val styles: Scroll[Long] = Scroll[Long]()
     val hyperlinks: Registry.Shared[Int, Text] = Registry.Shared()
     val insertions: scm.TreeMap[Int, Text] = scm.TreeMap.empty
-    // [hidden-state] plain mutable var in non-Stateful parse State
-    @scala.caps.unsafe.untrackedCaptures
     var last: Optional[Pending] = Unset
 
-    // [hidden-state]
-    @scala.caps.unsafe.untrackedCaptures
     var stack: List[Frame] = Nil
 
-    // [hidden-state]
-    @scala.caps.unsafe.untrackedCaptures
     var styleStack: List[TextStyle] = Nil
 
-    // [hidden-state]
-    @scala.caps.unsafe.untrackedCaptures
     var currentStyle: TextStyle = TextStyle()
 
-    // [hidden-state]
-    @scala.caps.unsafe.untrackedCaptures
     var linkArmed: Boolean = false
 
-    def appendChar(char: Char): Unit =
+    update def appendChar(char: Char): Unit =
       plain.append(char)
       val base = currentStyle.styleWord
       val styled = if linkArmed then base | StyleWord.HyperlinkChange else base
       styles.append(styled)
       linkArmed = false
 
-    def appendChars(text: Text): Unit =
+    update def appendChars(text: Text): Unit =
       var i = 0
       val s = text.s
 
@@ -147,7 +138,7 @@ object Ansi extends Ansi2:
         appendChar(s.charAt(i))
         i += 1
 
-    def appendTeletype(text: Teletype): Unit =
+    update def appendTeletype(text: Teletype): Unit =
       val outer = currentStyle.styleWord
       val n = plain.length
       var i = 0
@@ -170,27 +161,27 @@ object Ansi extends Ansi2:
 
       if text.insertions.nonEmpty then text.insertions.each: (k, v) => insertions(n + k) = v
 
-    def addInsertion(position: Int, content: Text): Unit =
+    update def addInsertion(position: Int, content: Text): Unit =
       insertions.updateWith(position):
         case None             => Some(content)
         case Some(existing)   => Some(existing+content)
 
-    def pushStyleFrame(bracket: Char, transform: Transform): Unit =
+    update def pushStyleFrame(bracket: Char, transform: Transform): Unit =
       stack = Frame.Style(bracket) :: stack
       styleStack = currentStyle :: styleStack
       currentStyle = transform(currentStyle)
 
-    def pushLinkFrame(bracket: Char, url: Text): Unit =
+    update def pushLinkFrame(bracket: Char, url: Text): Unit =
       stack = Frame.Link(bracket) :: stack
       val start = plain.length
       hyperlinks(_(start) = url)
       linkArmed = true
 
-    def pushEscapeFrame(bracket: Char, on: Text, off: Text): Unit =
+    update def pushEscapeFrame(bracket: Char, on: Text, off: Text): Unit =
       stack = Frame.Escape(bracket, off) :: stack
       addInsertion(plain.length, t"\e"+on)
 
-    def popFrame(): Unit = stack.absolve match
+    update def popFrame(): Unit = stack.absolve match
       case (_: Frame.Style) :: tail =>
         stack = tail
 
@@ -213,7 +204,7 @@ object Ansi extends Ansi2:
       case Nil =>
         ()
 
-    def applyOnce(transform: Transform): Unit =
+    update def applyOnce(transform: Transform): Unit =
       currentStyle = transform(currentStyle)
 
   object Runtime:
@@ -227,9 +218,23 @@ object Ansi extends Ansi2:
       case '«' => '»'
       case _   => panic(m"the complement function covers every opening bracket")
 
-    def initial: State = State()
+    def initial: State^ = State()
 
-    def parse(state: State, text: Text): State =
+    // The three steps as the interpolator's expansion chains them, each taking the state and
+    // handing it on.
+    def parse(consume state: State^, text: Text): State^ =
+      advance(state, text)
+      state
+
+    def insert(consume state: State^, value: Input): State^ =
+      admit(state, value)
+      state
+
+    def skip(consume state: State^): State^ = insert(state, Input.TextInput(Teletype.empty))
+
+    // The same steps upon a state which is kept, as the interpolator checks its parts with while
+    // it is expanded.
+    def advance(state: State^, text: Text): Unit =
       (state.last: @scala.unchecked) match
         case Unset =>
           closures(state, text)
@@ -281,11 +286,10 @@ object Ansi extends Ansi2:
               state.last = Unset
               closures(state, text)
 
-    private def closures(state: State, text: Text): State =
+    private def closures(state: State^, text: Text): Unit =
       try state.stack.absolve match
         case Nil =>
           state.appendChars(TextEscapes.escape(text))
-          state
 
         case frame :: _ =>
           safely(text.where(_ == frame.bracket)).let(_.n0) match
@@ -297,32 +301,25 @@ object Ansi extends Ansi2:
 
             case _ =>
               state.appendChars(text)
-              state
 
       catch case error: TextEscapes.Error => error match
         case TextEscapes.Error(message) => throw Error(message)
 
-    def insert(state: State, value: Input): State = value match
+    def admit(state: State^, value: Input): Unit = value match
       case Input.TextInput(text) =>
         state.appendTeletype(text)
         state.last = Unset
-        state
 
       case Input.Markup(transform) =>
         state.last = Pending.Style(transform)
-        state
 
       case Input.Escape(on, off) =>
         state.last = Pending.Escape(on, off)
-        state
 
       case Input.Hyperlink(url) =>
         state.last = Pending.Link(url)
-        state
 
-    def skip(state: State): State = insert(state, Input.TextInput(Teletype.empty))
-
-    def complete(state: State): Teletype =
+    def complete(state: State^): Teletype =
       if !state.stack.nil then throw Error(m"the closing brace does not match an opening brace")
 
       val tail = if state.linkArmed then StyleWord.HyperlinkChange else 0L

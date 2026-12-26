@@ -131,9 +131,12 @@ private[octogenarian] object Ignore:
             builder.append(java.util.regex.Pattern.quote(literal).nn.tt)
             return recur(index + 2)
 
-          case other if "\\.^$+{}()|".indexOf(other) >= 0 => builder.append('\\').append(other)
+          case other if "\\.^$+{}()|".indexOf(other) >= 0 =>
+            builder.append('\\')
+            builder.append(other)
 
-          case other                                      => builder.append(other)
+          case other =>
+            builder.append(other)
 
         recur(index + 1)
 

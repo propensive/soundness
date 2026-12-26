@@ -54,7 +54,8 @@ object internal:
     // characters are escaped exactly as a text literal's are.
     // `Name` is covariant in its plane, so `Name[Any]` bounds every name.
     given inspectable: [name <: Name[Any]] => name is Inspectable = name =>
-      val builder: TextBuilder = TextBuilder().append(t"n\"")
+      val builder: TextBuilder^ = TextBuilder()
+      builder.append(t"n\"")
       val string: String = (name: Text).s
       var index: Int = 0
 
@@ -62,7 +63,8 @@ object internal:
         builder.append(Inspectable.escape(string.charAt(index), true))
         index += 1
 
-      builder.append('"')()
+      builder.append('"')
+      builder()
 
     inline given decodable: [plane] => (plane is Nominative, Tactic[Name.Error])
     =>  Name[plane] is Decodable in Text =
