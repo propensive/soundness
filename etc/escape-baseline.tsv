@@ -239,7 +239,6 @@ lib/gastronomy/src/core/gastronomy_core.scala	0	0	0	11	0	0	0	0	0	1	0	0	0	0	0	0	0
 lib/gastronomy/src/test-jvm/gastronomy.JvmTests.scala	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/gastronomy/src/test/gastronomy_test.scala	0	0	0	0	3	0	0	0	0	0	1	0	1	0	0	0	0	0	0	0	0	0	0
 lib/gesticulate/src/bench/gesticulate.Benchmarks.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/gesticulate/src/core/gesticulate.Detectable.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/gesticulate/src/core/gesticulate.Media.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0
 lib/gesticulate/src/core/gesticulate.MediaType.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/gesticulate/src/core/gesticulate.Multipart.scala	2	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0	1	0	0	4	0
@@ -650,6 +649,6 @@ lib/zephyrine/src/core/zephyrine.Region.scala	0	0	0	0	0	1	0	0	2	0	0	0	0	0	0	0	0	
 lib/zephyrine/src/core/zephyrine.Slate.scala	0	0	0	0	0	0	0	0	2	4	0	0	0	0	0	0	0	0	0	1	0	7	0
 lib/zephyrine/src/core/zephyrine.Stream.scala	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0	5	0	7	0
 lib/zephyrine/src/core/zephyrine_core.scala	1	0	0	0	0	0	0	0	10	2	0	0	0	0	0	0	0	0	1	5	0	15	0
-lib/zephyrine/src/test/zephyrine_test.scala	0	11	0	0	1	0	0	0	3	2	1	0	0	0	0	0	0	0	6	1	0	0	0
+lib/zephyrine/src/test/zephyrine_test.scala	0	6	0	0	1	0	0	0	3	2	1	0	0	0	0	0	0	0	6	1	0	0	0
 lib/zeppelin/src/core/zeppelin.Zip.scala	0	0	0	0	0	0	0	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/zeppelin/src/test/zeppelin_test.scala	0	0	0	0	1	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0

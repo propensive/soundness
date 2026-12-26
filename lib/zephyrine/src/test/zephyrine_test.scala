@@ -1224,12 +1224,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == (small.to[List]: List[Byte]).flatMap { byte => proscenium.List(byte, byte) })
 
       test(m"a duct translates downstream demand for its upstream"):
-        val recorder = Recorder(small.stream)
+        val demands: Atomic.Ref[List[Long]] = Atomic.Ref(Nil)
         val gather = Gather()
         gather.credit = 10
-        // [pump-overlap] read after a consuming pump, lend or duct
-        scala.caps.unsafe.unsafeAssumeSeparate(recorder.viaDuct(Doubler()).pump(gather))
-        recorder.demands.last
+        Recorder(small.stream, demands).viaDuct(Doubler()).pump(gather)
+        demands().last
       . assert(_ == 5L)
 
       test(m"accepting reports translated demand"):
@@ -1239,21 +1238,19 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == 5L)
 
       test(m"accepting transforms pushed data"):
-        val gather = Gather()
-        val intake = gather.acceptingDuct(Doubler())
+        val gathered: Atomic.Ref[Data] = Atomic.Ref(Array[Byte]())
+        val intake = Gather(gathered).acceptingDuct(Doubler())
         intake.put(small)
         intake.finish()
-        // [pump-overlap] read after a consuming pump, lend or duct
-        scala.caps.unsafe.unsafeAssumeSeparate(gather.data).to[List]
+        gathered().to[List]
       . assert(_ == (small.to[List]: List[Byte]).flatMap { byte => proscenium.List(byte, byte) })
 
       test(m"duct flush emits terminal state on finish"):
-        val gather = Gather()
-        val intake = gather.acceptingDuct(Trailer())
+        val gathered: Atomic.Ref[Data] = Atomic.Ref(Array[Byte]())
+        val intake = Gather(gathered).acceptingDuct(Trailer())
         intake.put(Array[Byte](1, 2))
         intake.finish()
-        // [pump-overlap] read after a consuming pump, lend or duct
-        scala.caps.unsafe.unsafeAssumeSeparate(gather.data).to[List]
+        gathered().to[List]
       . assert(_.map(_.toInt) == List(1, 2, 99))
 
       test(m"duct flush emits terminal state at end of a pulled stream"):
@@ -1897,26 +1894,20 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_ == ((true, 96)))
 
       test(m"a two-stage duct chain compounds demand translation"):
-        val recorder = Recorder(small.stream)
+        val demands: Atomic.Ref[List[Long]] = Atomic.Ref(Nil)
         val gather = Gather()
         gather.credit = 20
-
-        // [pump-overlap] read after a consuming pump, lend or duct
-        scala.caps.unsafe.unsafeAssumeSeparate:
-          recorder.viaDuct(Doubler()).viaDuct(Doubler()).pump(gather)
-
-        recorder.demands.last
+        Recorder(small.stream, demands).viaDuct(Doubler()).viaDuct(Doubler()).pump(gather)
+        demands().last
       . assert(_ == 5L)
 
       test(m"a terminal sweep demands the transfer credit from its source"):
-        val recorder = Recorder(small.stream)
+        val demands: Atomic.Ref[List[Long]] = Atomic.Ref(Nil)
 
-        // [pump-overlap] read after a consuming pump, lend or duct
-        scala.caps.unsafe.unsafeAssumeSeparate:
-          recorder.drain: region =>
-            range => ()
+        Recorder(small.stream, demands).drain: region =>
+          range => ()
 
-        recorder.demands.last
+        demands().last
       . assert(_ == summon[Buffering].transfer(Substrate.Bytes).toLong)
 
     suite(m"Handoff backpressure tests"):
@@ -2005,7 +1996,10 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
   // A byte intake that gathers everything written to it, with a configurable
   // reported demand, for asserting demand translation.
-  class Gather() extends Intake[Data]:
+  // An intake which keeps what is put to it. A test which gives the intake up, to a duct which
+  // accepts for it, reads what it gathered from `finished`, where the intake puts it as it
+  // finishes: the cell is the test's own, and is no part of the intake it gave up.
+  class Gather(finished: Optional[Atomic.Ref[Data]] = Unset) extends Intake[Data]:
     type Transport = Credit
 
     private val block: Int = 16
@@ -2030,7 +2024,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       mark1 += count
       if mark1 == block then drain()
 
-    update def finish(): Unit = drain()
+    update def finish(): Unit =
+      drain()
+      finished.let: cell => cell() = addressable.build(target)
 
     update def data: Data =
       drain()
@@ -2113,7 +2109,10 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         written
 
   // Passes refills through unchanged, recording each demand it receives.
-  class Recorder(consume underlying0: (Stream[Data] over Credit)^) extends Stream[Data]:
+  // A stream which notes each demand made of it in `demands`, latest first: a cell of the
+  // test's own, which it reads after the stream has been consumed by what it was pumped into.
+  class Recorder(consume underlying0: (Stream[Data] over Credit)^, demands: Atomic.Ref[List[Long]])
+  extends Stream[Data]:
     type Transport = Credit
 
     // The adopted stream is held through a neutral carrier: Stream is deliberately not
@@ -2123,10 +2122,8 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
     private def underlying: (Stream[Data] over Credit)^ =
       Universal.cast[(Stream[Data] over Credit)^](held)
 
-    var demands: List[Long] = Nil
-
     update def refill(demand: Credit): Optional[Int] =
-      demands ::= demand.count
+      demands.since(demand.count :: _).unit
       underlying.refill(demand)
 
     protected def storage0: AnyRef =
