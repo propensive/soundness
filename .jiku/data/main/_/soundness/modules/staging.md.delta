@@ -3,6 +3,36 @@ jiku 2 release
 @ 0 1 0 0d12a98f5ffe9a2a1a02f5c87ca92691
 + The syntax is Scala's own. In a macro:
 
+@ 1 0 0 0d7b444673f2d7a90bba705eec5117d0
++ row  `Node`  compiled for Scala.js and run by Node, as a script or as a WebAssembly module  the output
+
+@ 3 0 0 0987a9633aaa8390129eb8cfb49da82f
++ ### Staging for another platform
++
++ A block need not run on a JVM. `Node()` is a rig which compiles its block for Scala.js, links it
++ into a script, and runs that script under `node` for each dispatch; `Node(Node.Engine.WebAssembly)`
++ links the same code into a WebAssembly module, which Node's WebAssembly engine runs. A block is
++ dispatched to either as it is to `Jvm`, and its spliced values and its result cross as JSON.
++
++ The block is compiled a second time, for a platform the program it is written in is not running
++ on, so it is compiled against what the program's dependencies are *there*: their Scala.js
++ builds, and not the classes the JVM has loaded. Nothing in a running program knows where those
++ are. Its build does, and says so in a manifest it names to the compiler, which a `Counterparts`
++ value reads: one is found, where a `Node` is made, by a macro which takes the manifest's name
++ from the compiler's settings. A build must therefore be asked for the dependencies in the other
++ universe as well as this one. In a Fury build that is a `cross sjsir` line beneath each
++ `include` the block needs.
++
++ Two things follow. A block dispatched to such a rig may name only definitions of those
++ dependencies, and nothing of the module it is written in, since that module is built for the
++ JVM alone. And where a definition is written differently for each platform, it is the other
++ platform's which the block gets: a block is a way to ask what a piece of code does, or how long
++ it takes, somewhere else.
++
++ The first dispatch of a block pays for its compilation and its link, which is a few seconds;
++ each later dispatch pays only for starting `node`.
++
+
 @ 0 1 0 1e54096a8f062286082541c755843a0b
 + Without its imports and givens, the `Jvm` rig is the whole of it:
 

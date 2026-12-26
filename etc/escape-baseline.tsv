@@ -527,10 +527,10 @@ lib/stratiform/src/test/stratiform.SchemaCorpusTests.scala	0	0	0	0	0	0	0	0	0	0	1
 lib/stratiform/src/test/stratiform.ServingTests.scala	0	0	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/stratiform/src/test/stratiform.SubtypingTests.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/stratiform/src/test/stratiform_test.scala	0	0	2	0	4	1	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	0	0
-lib/superlunary/src/core/superlunary.References.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	0	0	0	0	0	0	0	0	0
 lib/superlunary/src/core/superlunary.Rig.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0
-lib/superlunary/src/core/superlunary.Stageable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	3	0	0	3	0
 lib/superlunary/src/jvm/superlunary.Isolation.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	2	0	0	3	0
+lib/superlunary/src/transport/superlunary.References.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	0	0	0	0	0	0	0	0	0
+lib/superlunary/src/transport/superlunary.Stageable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	3	0	0	3	0
 lib/surveillance/src/core/surveillance.JavaBaseWatcher.scala	1	0	1	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0	0	0	0	0	0
 lib/surveillance/src/core/surveillance.PollingWatcher.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/surveillance/src/core/surveillance.Watch.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0

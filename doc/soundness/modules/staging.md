@@ -135,9 +135,35 @@ column  Runs the block
 column  A dispatch returns
 row  `Jvm`  in a fresh JVM subprocess  the output
 row  `Isolation`  in the same process, under an isolated classloader  the output
+row  `Node`  compiled for Scala.js and run by Node, as a script or as a WebAssembly module  the output
 row  `Enclave`  packaged as a standalone executable, for tests  an `Enclave.Launcher`
 row  `Bench`, `Stress`, `Profile`  in a controlled JVM, measured as a [benchmark](../../standards/benchmarking.md)  the output
 ```
+
+### Staging for another platform
+
+A block need not run on a JVM. `Node()` is a rig which compiles its block for Scala.js, links it
+into a script, and runs that script under `node` for each dispatch; `Node(Node.Engine.WebAssembly)`
+links the same code into a WebAssembly module, which Node's WebAssembly engine runs. A block is
+dispatched to either as it is to `Jvm`, and its spliced values and its result cross as JSON.
+
+The block is compiled a second time, for a platform the program it is written in is not running
+on, so it is compiled against what the program's dependencies are *there*: their Scala.js
+builds, and not the classes the JVM has loaded. Nothing in a running program knows where those
+are. Its build does, and says so in a manifest it names to the compiler, which a `Counterparts`
+value reads: one is found, where a `Node` is made, by a macro which takes the manifest's name
+from the compiler's settings. A build must therefore be asked for the dependencies in the other
+universe as well as this one. In a Fury build that is a `cross sjsir` line beneath each
+`include` the block needs.
+
+Two things follow. A block dispatched to such a rig may name only definitions of those
+dependencies, and nothing of the module it is written in, since that module is built for the
+JVM alone. And where a definition is written differently for each platform, it is the other
+platform's which the block gets: a block is a way to ask what a piece of code does, or how long
+it takes, somewhere else.
+
+The first dispatch of a block pays for its compilation and its link, which is a few seconds;
+each later dispatch pays only for starting `node`.
 
 ### Writing a rig
 
