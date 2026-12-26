@@ -64,6 +64,11 @@ import threads.platformThreads
 import workingDirectories.javaBaseWorkingDirectory
 
 object Node:
+  // What runs the staged code inside Node: its JavaScript engine, which is given a script, or
+  // its WebAssembly engine, which is given a module and the script which loads it.
+  enum Engine:
+    case JavaScript, WebAssembly
+
   // Whether there is a `node` to run a script with, on the path of this process.
   def available: Boolean =
     try ProcessBuilder("node", "--version").redirectErrorStream(true).nn.start().nn.waitFor() == 0
@@ -84,7 +89,7 @@ object Node:
         |
         |object SuperlunaryMain:
         |  def main(arguments: scala.Array[String]): Unit =
-        |    val fs = scala.scalajs.js.Dynamic.global.require("fs")
+        |    val fs = scala.scalajs.js.Dynamic.global.process.getBuiltinModule("fs")
         |    val files = scala.scalajs.js.Dynamic.global.process.argv
         |    val input = files.selectDynamic("2")
         |    val output = files.selectDynamic("3")
@@ -97,7 +102,9 @@ object Node:
 // A rig whose staged code runs under Node: the quote is compiled for Scala.js, against what the
 // build says the dispatching module's dependencies are there, linked into a script, and run in
 // a process of its own for each dispatch.
-case class Node()(using Classloader)(using counterparts: Counterparts) extends Rig:
+case class Node(engine: Node.Engine = Node.Engine.JavaScript)(using Classloader)
+  ( using counterparts: Counterparts )
+extends Rig:
   type Result[output] = output
   type Form = Text
   type Target = Path on Local
@@ -179,7 +186,7 @@ case class Node()(using Classloader)(using counterparts: Counterparts) extends R
           Toolchain(sjsEdges()).produce
             ( Deliverable.Emission(staged, linked),
               Toolchain.Universe.Sjsir,
-              Js(Js.Module.CommonJs),
+              ( if engine == Node.Engine.WebAssembly then Wasm else Js(Js.Module.CommonJs) ),
               // A directory of its own: the linker deletes what it did not write there.
               (out / "linked").on[Local],
               Nil,
@@ -192,7 +199,15 @@ case class Node()(using Classloader)(using counterparts: Counterparts) extends R
   protected def invoke[output](stage: Stage[output, Form, Target])(using Tactic[Rig.Error])
   :   output =
     stage.remote: input =>
-      val script: String = stage.target.encode.s
+      // A module is loaded by the script the linker writes beside it, which is an ES module:
+      // Node reads it as one where the directory's `package.json` says so.
+      val linked = jnf.Path.of(stage.target.encode.s).nn
+      val wasm: Boolean = engine == Node.Engine.WebAssembly
+      val script: String = Universal.toString(if wasm then linked.resolveSibling("main.js").nn else linked)
+
+      if wasm then
+        jnf.Files.writeString(linked.resolveSibling("package.json"), """{"type": "module"}""")
+
       val sent = jnf.Files.createTempFile("superlunary", ".in").nn
       val returned = jnf.Files.createTempFile("superlunary", ".out").nn
 
@@ -200,7 +215,13 @@ case class Node()(using Classloader)(using counterparts: Counterparts) extends R
         jnf.Files.writeString(sent, input.s)
 
         val builder =
-          ProcessBuilder("node", script, Universal.toString(sent), Universal.toString(returned))
+          ( if wasm
+            then
+              ProcessBuilder
+                ( "node", "--experimental-wasm-exnref", "--experimental-wasm-imported-strings", script,
+                  Universal.toString(sent),
+                  Universal.toString(returned) )
+            else ProcessBuilder("node", script, Universal.toString(sent), Universal.toString(returned)) )
           . redirectOutput(ProcessBuilder.Redirect.INHERIT).nn
           . redirectErrorStream(false).nn
 

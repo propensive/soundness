@@ -108,3 +108,16 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
           node.dispatch('{ if jl.Double.toString(1.0) == "1" then throw new RuntimeException("no") else 1 })
         . reason
       . assert(_ == Rig.Error.Reason.Invocation)
+
+      val wasm = Node(Node.Engine.WebAssembly)
+
+      def sum(numbers: List[Int], scale: Long): Long = wasm.dispatch:
+        ' {
+            val values: List[Int] = ${numbers}
+            val factor: Long = ${scale}
+            values.fuse(0L)(state + next)*factor
+          }
+
+      test(m"a quote dispatched to Node's WebAssembly engine returns its value"):
+        sum(List(1, 2, 3, 40), 1000000000000L)
+      . assert(_ == 46000000000000L)
