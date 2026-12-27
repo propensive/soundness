@@ -131,9 +131,7 @@ object Detectable:
             val block = expanse.read(offset, (size - offset).min(4096L).toInt)
             if block.length == 0 then Chain() else block #:: blocks(offset + block.length)
 
-        // [chain-bridge] the chain reads `expanse`, and the cursor over it is used up in this call
-        val chain: Chain[Data] = scala.caps.unsafe.unsafeAssumePure(Chain.defer(blocks(0L)))
-        Probe.attempt(Cursor(chain))(detectable.detect(_))
+        Probe.attempt(Cursor(Chain.defer(blocks(0L))))(detectable.detect(_))
 
   // The contextual detector for `label` which establishes the most, among those which read
   // forwards and establish at least `floor`, applied to `cursor`.

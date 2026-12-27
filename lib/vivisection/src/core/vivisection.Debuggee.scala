@@ -124,14 +124,14 @@ object Debuggee:
       // standard output before the program runs; the drain watches for that announcement, which
       // may arrive split across chunks, until it is heard.
       val announced: Promise[Int] = Promise()
-      val heard = TextBuilder()
+      val heard: Atomic.Ref[Text] = Atomic.Ref(t"")
 
       val outDrain: Task[Unit] = async:
         safely:
           job.stdout().chunks.each: chunk =>
             if target.port == 0 && !announced.ready then
-              heard.append(chunk.stdlib.map(_.toChar).mkString.tt)
-              Debuggee.announcement(heard().s).let(announced.offer(_))
+              val text = heard.since(_.s.+(chunk.stdlib.map(_.toChar).mkString).tt)
+              Debuggee.announcement(text.s).let(announced.offer(_))
 
             console.out.put(chunk)
 

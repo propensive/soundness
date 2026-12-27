@@ -1,7 +1,40 @@
 jiku 2 release
 
+@ 0 1 0 0cdc20732a3837510adef9a0c732600b
++       `Draft` and `Text.build`, `Cuttable` and `Joinable`, `Writing` and `Grapheme`, `Ascii`,
+
 @ 0 1 0 0e8ec85ca14722e6055e18c39c052612
 +     each. A character outside ASCII is a compile error (`↯/s.42.2`, _`é` is not a valid ASCII
+
+@ 0 1 0 15e90a32143d8cc50a402b174cd66a74
++       which can be sliced, mapped, searched and concatenated, built up in a `Draft`, and
+
+@ 0 1 0 0d85ae3e44a0d3c70868b5f3f707e2f9
++   refer anticipation.Draft
+
+@ 0 1 0 00e31e1d4cda12251643608cca47427d
++   entry #builder   a fresh `Draft` for this type, optionally sized
+
+@ 0 5 0 0f411145f63dc7620d0a8c918cae7b8d
++ entry .append   appends a value to the contextual `Draft`, inside a `build` block
++     A package-level inline method for use inside `Text.build` or `Draft#build`, where a
++     `Draft[textual]` is the block's contextual value. A `Text` is appended as
++     is (converted to the draft's type), a `Char` as one element, and anything else through
++     the draft's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
+
+@ 0 1 0 125fa7b5c19bed600d6ffa71d5117bc3
++ entry .appendln   appends a value and then a newline to the contextual `Draft`
+
+@ 0 5 0 118475f1bcb08086086304f82658201c
+
+@ 0 3 0 0fe0b61ba8a96e231736eb9709f90973
++     as its contextual draft — `append` and `appendln` inside it write to that draft — and
++     returns the text built, as `draft.build { … }` does with a `Draft` in hand. A method
++     called from the block takes the draft as `(using draft: TextBuilder^)`. So a text
++     assembled from many pieces is written without a visible mutable value:
+
+@ 0 1 0 153a888c4a4aa1e711ad12899ca6233f
++   entry .textual   any `Textual` type is `Joinable`, through its `Draft`
 
 @ 0 1 0 02f4412b9590324e1da9c9c1a54f6a94
 +     `t"key=value".punch(Quat)` is `(t"key", t"value")`: everything before the ordinal, and
@@ -18,6 +51,9 @@ jiku 2 release
 
 @ 3 0 0 0ed5e491ffd8cc3212c246bb3b1b1633
 +               import soundness.collationComparable
+
+@ 0 1 0 1b4afda36e6e0f170f0138fae1bac932
++     The reversal builds the result element by element through the type's `Draft`, so a
 
 @ 2 0 0 09f820369b147e53195ddb3cc65b742c
 +   entry .Builder   the `Builder` for `Writing`

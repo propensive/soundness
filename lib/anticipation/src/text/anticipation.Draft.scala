@@ -32,27 +32,21 @@
                                                                                                   */
 package anticipation
 
-// A mutable accumulator of some kind of text: pieces and characters are appended to it, and its
-// content is read with `apply()`.
-abstract class Builder[textual]:
-  protected def put(text: textual): Unit
-  protected def putChar(char: Char): Unit
-  protected def wipe(): Unit
+// A text which is still being written: pieces and characters are appended to it, and what it
+// holds is read with `apply()`. It is exclusive, as anything which is written to is: whoever holds
+// one may append to it, and it is a capability of the block it was made in.
+abstract class Draft[textual] extends scala.caps.Mutable:
+  protected update def put(text: textual): Unit
+  protected update def putChar(char: Char): Unit
+  protected update def wipe(): Unit
   protected def result(): textual
 
-  def append(text: textual): this.type =
-    put(text)
-    this
-
-  def append(char: Char): this.type =
-    putChar(char)
-    this
+  update def append(text: textual): Unit = put(text)
+  update def append(char: Char): Unit = putChar(char)
 
   def apply(): textual = result()
 
-  def clear(): this.type =
-    wipe()
-    this
+  update def clear(): Unit = wipe()
 
   def nil: Boolean = length == 0
   def length: Int

@@ -1,5 +1,12 @@
 jiku 2 release
 
+@ 1 0 0 116ad1b97a56c98e194f560cfc091a94
++   entry #halt   a `Halt` over a thread which a handler left suspended, from what its halt was
++       A handler's halt is lent to the handler alone. A client which reads the stopped thread
++       after the handler has returned — as a frontend does at each of its requests — keeps the
++       `thread`, `location` and `cause` of that halt, and has `halt(thread, location, cause)`
++       mint one when it reads, whose errors go to that call's own tactic.
+
 @ 0 1 0 1a0aa43eb5824804160db821cfcaf2d2
 +     aliases are distinct at compiletime and free at runtime. `ThreadId`, `ThreadGroupId`,
 

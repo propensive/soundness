@@ -165,14 +165,10 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
   // into a queue a test drains with `awaitResponse` / `awaitEvent`. Driving the session directly
   // exercises the whole adapter (the request mapping, the live debuggee, breakpoints, inspection)
   // without the stdio transport, whose framing is covered by the round-trip codec test.
-  class DapClient(handle: Json => Unit):
+  class DapClient(handle: Json => Unit, inbox: java.util.concurrent.LinkedBlockingQueue[Json]):
     import dynamicAccess.dynamicJson
 
     private val seq = java.util.concurrent.atomic.AtomicInteger(0)
-    private val inbox = java.util.concurrent.LinkedBlockingQueue[Json]()
-
-    // Called by the emit callback for each message the adapter produces.
-    private[Tests] def enqueue(json: Json): Unit = inbox.put(json)
 
     def request(command: Text, arguments: Json = j"{}"): Unit =
       import strategies.throwUnsafely
@@ -201,18 +197,15 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
         envelope.event.let(_ == name).or(false) && envelope.`type` == t"event"
 
   // Runs `scenario` against a live `DapSession` driven through a `DapClient`. The adapter's
-  // `emit` appends each message to the client's queue; teardown closes the session, which
-  // unwinds the debuggee.
+  // `emit` appends each message to the queue the client reads, from whichever of the adapter's
+  // threads has one to send; teardown closes the session, which unwinds the debuggee.
   def dapScenario[result](scenario: DapClient ?=> result)(using Monitor): result =
-    var client: Optional[DapClient] = Unset
-
-    val session = DapSession: json =>
-      client.let(_.enqueue(json))
+    val emitted = java.util.concurrent.LinkedBlockingQueue[Json]()
+    val session = DapSession(emitted.put(_))
 
     val handle: Json => Unit = session.handle(_)
     // [construction-fresh] fresh test DapClient instance laundered
-    val live = scala.caps.unsafe.unsafeAssumePure(DapClient(handle))
-    client = live
+    val live = scala.caps.unsafe.unsafeAssumePure(DapClient(handle, emitted))
 
     try scenario(using live) finally session.close()
 

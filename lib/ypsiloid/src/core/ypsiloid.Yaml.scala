@@ -575,11 +575,10 @@ object Yaml extends Yaml1, Dynamic:
   // scalar may overrun a block. The text is that `show` renders.
   def emit(yaml: Yaml)(using formatting: Formatting, buffering: Buffering): Iterator[Text]^ =
     val block = buffering.capacity(Substrate.Chars)
-    val builder = TextBuilder()
-    val first = YamlEmitter.start(builder, unseal(yaml))
 
     new Iterator[Text]:
-      private var pending: List[YamlEmitter.Frame] = first
+      private val builder: TextBuilder^ = TextBuilder()
+      private var pending: List[YamlEmitter.Frame] = YamlEmitter.start(builder, unseal(yaml))
       private var block0: Text = "".tt
 
       // The builder holds whatever has been written and not yet handed out: at first, a value
@@ -606,7 +605,7 @@ object Yaml extends Yaml1, Dynamic:
   // visible on one line and is distinguishable from the `Text` holding the same document.
   given inspectable: [yaml <: Yaml] => yaml is Inspectable = yaml =>
     given formatting: Formatting = new Formatting {}
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
     unseal(yaml: Yaml).show.each: char => builder.append(Inspectable.escape(char))
 
     ("yaml\""+builder().s+"\"").tt
@@ -691,7 +690,7 @@ object Yaml extends Yaml1, Dynamic:
     // `ᵃˢᵗ`, so that a bare node is distinguishable from the `Yaml` which wraps it.
     given inspectable: [ast <: Ast] => ast is Inspectable = ast =>
       given formatting: Formatting = new Formatting {}
-      val builder: TextBuilder = TextBuilder()
+      val builder: TextBuilder^ = TextBuilder()
       renderAst(ast: Ast).each: char => builder.append(Inspectable.escape(char))
 
       ("yaml\""+builder().s+"\"ᵃˢᵗ").tt
@@ -6529,7 +6528,7 @@ object Yaml extends Yaml1, Dynamic:
   // Each completed line is handed on once the text reaches `limit`, so a value can be emitted
   // a block at a time.
   final class Out private[ypsiloid]
-    ( private[ypsiloid] val builder: TextBuilder,
+    ( private[ypsiloid] val builder: TextBuilder^,
       limit:   Int,
       deliver: Text => Unit )
   extends caps.ExclusiveCapability, caps.Stateful:
@@ -6546,7 +6545,7 @@ object Yaml extends Yaml1, Dynamic:
         deliver(builder())
         builder.clear()
 
-    private inline def lead(): Unit = if marked then builder.append(' ')
+    private inline update def lead(): Unit = if marked then builder.append(' ')
 
     update def long(value: Long): Unit =
       lead()

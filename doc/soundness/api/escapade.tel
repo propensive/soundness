@@ -193,7 +193,7 @@ entry .Teletype   text with a style for every character, rendered to a terminal'
       style array and wants the representation the interpolator would have chosen.
   entry .Builder   accumulates teletypes, texts and characters into one `Teletype`
     detail
-        An `anticipation.Builder[Teletype]`, which is what `Teletype.textual.builder` returns and
+        An `anticipation.Draft[Teletype]`, which is what `Teletype.textual.builder` returns and
         what `Text.build`-style construction uses for teletypes: inside `Teletype.Builder().build`,
         `append` adds a `Teletype`, a `Text` (unstyled) or a `Char`, and the result is
         compressed to runs where that helps. Hyperlinks and insertions are shifted to their
@@ -516,9 +516,10 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
       ```scala
       import soundness.*
 
-      val state = Ansi.Runtime.parse(Ansi.Runtime.initial, t"plain ")
-      Ansi.Runtime.insert(state, Ansi.Input.Markup(_.copy(bold = true)))
-      Ansi.Runtime.parse(state, t"(bold) tail")
+      val state = Ansi.Runtime.initial
+      Ansi.Runtime.advance(state, t"plain ")
+      Ansi.Runtime.admit(state, Ansi.Input.Markup(_.copy(bold = true)))
+      Ansi.Runtime.advance(state, t"(bold) tail")
       Ansi.Runtime.complete(state).plain   // t"plain bold tail"
       ```
 
@@ -558,7 +559,7 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
       with its styling combined under the prevailing style; `Markup(transform: Transform)` is
       a `Stylize` value, pending until the next character decides whether it opens a span;
       `Escape(on: Text, off: Text)` — the type the package alias `Escape` names — is a raw
-      pair; `Hyperlink(url: Text)` opens a link. `Runtime.insert` feeds one to a `State`.
+      pair; `Hyperlink(url: Text)` opens a link. `Runtime.admit` feeds one to a `State`.
   entry .Pending   a markup, link or escape substitution waiting to see whether a bracket follows it
       The parser's one-token lookahead, as an enum: `Style(transform)`, `Link(url)` or
       `Escape(on, off)`. The next character resolves it — an opening bracket pushes a frame,
@@ -573,8 +574,10 @@ entry .Ansi   the machinery behind `e"…"`: the `Stylize` instances, the parser
   entry .State   the mutable accumulator the interpolator fills: text, styles, links, insertions and the open spans
     detail
         One `State` is created per interpolation by `Runtime.initial`, fed by `Runtime.parse`
-        and `Runtime.insert`, and turned into a `Teletype` by `Runtime.complete`. It is
-        mutable and single-use: a program building teletypes by hand should prefer
+        and `Runtime.insert`, each of which consumes the state and returns it, as an
+        interpolation's expansion chains them (`Runtime.advance` and `Runtime.admit` step a
+        state which is kept), and turned into a `Teletype` by `Runtime.complete`. It is an
+        exclusive capability, and single-use: a program building teletypes by hand should prefer
         `Teletype.Builder`, which is the same accumulator without the bracket parsing.
     entry #plain   the characters so far
     entry #styles   the style word of each character so far

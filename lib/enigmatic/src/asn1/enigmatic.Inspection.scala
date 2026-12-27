@@ -44,7 +44,7 @@ private[enigmatic] object Inspection:
   // since an inspection which dropped bytes would hide exactly what is being looked for.
   def hex(data: Data): Text =
     val bytes = data
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
     var index = 0
 
     while index < bytes.length do

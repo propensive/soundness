@@ -510,6 +510,11 @@ entry .Debug   a live debug session: the capability lent inside `target.session 
       variables, assignment — as a breakpoint would, which is how a client-driven pause is
       served. The caller owns the suspension: dropping the halt does not resume the thread;
       `Debug#resume` does.
+  entry #halt   a `Halt` over a thread which a handler left suspended, from what its halt was
+      A handler's halt is lent to the handler alone. A client which reads the stopped thread
+      after the handler has returned — as a frontend does at each of its requests — keeps the
+      `thread`, `location` and `cause` of that halt, and has `halt(thread, location, cause)`
+      mint one when it reads, whose errors go to that call's own tactic.
   entry #clear   cancels an event request by its kind and request id
       `clear(Jdwp.EventKind.Breakpoint, request)` removes the request a raw `Debug#breakpoint`,
       `Debug#classPrepare` or raw `Debug#step` returned. A handler-bearing request is revoked through its

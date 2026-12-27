@@ -54,6 +54,14 @@ import murmuration.to
 // in its frame; it is an exclusive capability, so it cannot be stored in an application-lifetime
 // object (the bug class of `rep/capability-escape`).
 private[exegesis] object LspSession:
+  private[exegesis] case class Initiation
+    ( processId:    Optional[Int]            = Unset,
+      clientInfo:   Optional[Lsp.ClientInfo] = Unset,
+      locale:       Optional[Text]           = Unset,
+      rootUri:      Optional[Text]           = Unset,
+      capabilities: Json                     = Json.ast(Json.Ast(Unset)),
+      folders:      List[Lsp.Folder]         = Nil )
+
   private[exegesis] class Cell:
     // [aliased-graph] fault var in pure-data Cell
     @scala.caps.unsafe.untrackedCaptures
@@ -83,34 +91,12 @@ extends Lsp, caps.ExclusiveCapability:
   // handle lent alongside it, which separation checking rejects.
   private val fault0: LspSession.Cell = LspSession.Cell()
 
-  // What the client reported at initialization: pure data, exposed through `Workspace`.
-  // [hidden-state] client init data var in non-Stateful session
-  @scala.caps.unsafe.untrackedCaptures
-  private[exegesis] var processId0: Optional[Int] = Unset
+  // What the client reported at initialization, kept as one immutable value so that a handler
+  // on another thread reads all of it or none of it.
+  private[exegesis] val initiation: Atomic.Ref[LspSession.Initiation] =
+    Atomic.Ref(LspSession.Initiation())
 
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  private[exegesis] var clientInfo0: Optional[ClientInfo] = Unset
-
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  private[exegesis] var locale0: Optional[Text] = Unset
-
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  private[exegesis] var rootUri0: Optional[Text] = Unset
-
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  private[exegesis] var clientCapabilities0: Json = Json.ast(Json.Ast(Unset))
-
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  private[exegesis] var folders0: List[Folder] = Nil
-
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  private[exegesis] var trace0: Optional[Text] = Unset
+  private[exegesis] val trace0: Atomic.Ref[Optional[Text]] = Atomic.Ref(Unset)
 
   // The client proxy is minted once per session, inside it, and lent to handlers through the
   // workspace handle; it is never stored in an application-lifetime object.
@@ -230,12 +216,10 @@ extends Lsp, caps.ExclusiveCapability:
       workspaceFolders: Optional[List[Folder]] )
   :   InitializeResult =
 
-    processId0 = processId
-    clientInfo0 = clientInfo
-    locale0 = locale
-    rootUri0 = rootUri
-    clientCapabilities0 = capabilities
-    folders0 = workspaceFolders.or(Nil)
+    initiation() =
+      LspSession.Initiation
+        ( processId, clientInfo, locale, rootUri, capabilities, workspaceFolders.or(Nil) )
+
     InitializeResult(handlers.capabilities, ServerInfo(name, version))
 
   def initialized(): Unit = ambient0(())(handlers.ready0)
@@ -261,7 +245,9 @@ extends Lsp, caps.ExclusiveCapability:
   :   Unit =
 
     val changes0: List[TextDocumentContentChangeEvent] aka "changes" = contentChanges.aka["changes"]
-    states(_.at(textDocument.uri)).let(_.edit(textDocument.version, contentChanges))
+    states(_.at(textDocument.uri)).let: state =>
+      val edited = state.edit(textDocument.version, contentChanges)
+      states(_(textDocument.uri) = edited)
     focused1(textDocument.uri)(())(handlers.changed0)(changes0)
 
   def `textDocument/didSave`(textDocument: TextDocumentIdentifier, text: Optional[Text]): Unit =
@@ -617,7 +603,7 @@ extends Lsp, caps.ExclusiveCapability:
 
     ambient1(())(handlers.deletedFiles0)(files0)
 
-  def `$/setTrace`(value: Text): Unit = trace0 = value
+  def `$/setTrace`(value: Text): Unit = trace0() = value
 
   def `completionItem/resolve`(item: CompletionItem): CompletionItem =
     val item0: CompletionItem aka "item" = item.aka["item"]

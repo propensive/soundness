@@ -138,16 +138,17 @@ object Archive:
       // `ArrayBuffer.from` demands an `IterableOnce`, which the opaque `List` is not.
       scala.collection.mutable.ArrayBuffer.from(initial.stdlib)
 
-    // [hidden-state] exhausted flag in non-Stateful Body
-    @scala.caps.unsafe.untrackedCaptures
-    private var exhausted: Boolean = false
+    // A body is a value which every holder of its entry may read, so the memo is extended and
+    // read under the body's lock, and whether the producer is spent is an atomic cell.
+    private val exhausted: Atomic.Bool = Atomic(false)
+    private val mutex: Mutex = Mutex()
 
     // Extend the memo by one chunk, or record exhaustion.
-    private def fetch(): Boolean =
-      if exhausted then false else
+    private def fetch(): Boolean = mutex:
+      if exhausted() then false else
         // `lay` dispatches on presence, avoiding a runtime type test against the opaque `Data`.
         pull().lay:
-          exhausted = true
+          exhausted() = true
           false
 
         . apply: chunk =>
@@ -160,7 +161,11 @@ object Archive:
 
     def size: Long =
       drain()
-      memo.foldLeft(0L)(_ + _.length)
+      mutex(memo.foldLeft(0L)(_ + _.length))
+
+    // The chunk at `index`, pulling it from the producer if it is not yet memoized.
+    private def chunk(index: Int): Optional[Data] = mutex:
+      if index < memo.length || fetch() then memo(index) else Unset
 
     // The body's chunks, replayed from the start; unread chunks pull from the
     // producer as the iterator advances.
@@ -168,10 +173,10 @@ object Archive:
       private var index: Int = 0
       private var chunk: Data = Array.empty[Byte]
 
-      update def advance(): Boolean = (index < memo.length || fetch()) && {
-        chunk = memo(index)
+      update def advance(): Boolean = Body.this.chunk(index).lay(false): next =>
+        chunk = next
         index += 1
-        true }
+        true
 
       def current: Data = chunk
 
@@ -182,15 +187,16 @@ object Archive:
     def memoize: Data =
       drain()
 
-      if memo.length == 1 then memo(0) else
-        val whole = Array.allocate[Byte](size.toInt)
-        var offset = 0
+      mutex:
+        if memo.length == 1 then memo(0) else
+          val whole = Array.allocate[Byte](size.toInt)
+          var offset = 0
 
-        memo.each: chunk =>
-          whole.place(chunk, 0, offset, chunk.length)
-          offset += chunk.length
+          memo.each: chunk =>
+            whole.place(chunk, 0, offset, chunk.length)
+            offset += chunk.length
 
-        Array.freeze(whole)
+          Array.freeze(whole)
 
   // A lookahead iterator over a sequential archive. The subclass's `parse()` either `emit`s
   // the next entry — with its lazily-pulled body, if the entry lends one — or `finish`es;

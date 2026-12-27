@@ -49,7 +49,7 @@ extension [value, monad[_]](using monad: Monad[monad])(value: monad[value])
 extension (text: Text)
   @unexported
   def bind(lambda: Char => Text): Text =
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
 
     text.s.toCharArray.nn.foreach: char => builder.append(lambda(char))
 

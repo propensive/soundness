@@ -67,7 +67,7 @@ object Suite:
   // The id derived from a title: its letters and digits in lower case, with each run of
   // anything else as one `-`, and none at either end; `suite` if that leaves nothing.
   def derive(title: Text): Text =
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
 
     title.s.toLowerCase.nn.foreach: char =>
       if char.alphanumeric then builder.append(char)
@@ -200,15 +200,15 @@ extends Testable(suiteName, Nil, Unset, key0):
     val count: Int = if selection.workers > 0 then selection.workers.max(workers) else 0
     Runner(selection, count)(using sink.lay(Reporter.report)(eventReporter(_)))
 
-  // [hidden-state] runner var on non-Stateful Suite
-  @scala.caps.unsafe.untrackedCaptures
-  var runner0: Runner[Report] = makeRunner(Selection.all, Unset)
+  // A suite is run from whichever thread its host calls it on, so its current runner is kept
+  // in an atomic cell.
+  val runner0: Atomic.Ref[Runner[Report]] = Atomic.Ref(makeRunner(Selection.all, Unset))
 
   // Inline, so every summons reads the CURRENT runner: a memoized alias would keep the first
   // runner a suite ever saw, which is wrong for a suite invoked more than once in one
   // classloader — by a host running several suites through one loader, or by another suite
   // that invokes this one as a nested suite before the host invokes it on its own.
-  inline given runner: Runner[Report] = runner0
+  inline given runner: Runner[Report] = runner0()
 
   // A pure `Testable` view of this suite rather than `this`: the suite itself captures its
   // runner and deferred test blocks, so it is a capability, which `Testable`'s pure type
@@ -220,7 +220,7 @@ extends Testable(suiteName, Nil, Unset, key0):
   def run(): Unit
 
   def apply()(using runner: Runner[Report]): Unit =
-    runner0 = runner
+    runner0() = runner
     runner.suite(testableView, run())
 
   // Runs the suite with an EVENT SINK and RETURNS the exit status — 0 = passed, 1 = failures,
@@ -240,7 +240,7 @@ extends Testable(suiteName, Nil, Unset, key0):
     val selection = Selection.parse(arguments.cut(t"\n").filter(_ != t""))
 
     if selection.listOnly then
-      runner0 = makeRunner(selection, sink)
+      runner0() = makeRunner(selection, sink)
 
       try
         runner.suite(testableView, run())
@@ -257,7 +257,7 @@ extends Testable(suiteName, Nil, Unset, key0):
         0
       catch case Survivable(error) => 2
     else
-      runner0 = makeRunner(selection, sink)
+      runner0() = makeRunner(selection, sink)
 
       try
         runner.suite(testableView, run())

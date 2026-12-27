@@ -70,7 +70,7 @@ object Hostname:
       '{Hostname($labels*)}
 
   private[urticose] def parse(text: Text): Hostname raises Hostname.Error =
-    val builder: TextBuilder = TextBuilder()
+    val builder: TextBuilder^ = TextBuilder()
 
     def recur(index: Ordinal, dnsLabels: List[DnsLabel]): Hostname = text(index) match
       case char: Char if char != '.' =>

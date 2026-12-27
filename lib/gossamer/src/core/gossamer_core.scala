@@ -57,29 +57,23 @@ import murmuration.to
 
 export gossamer.internal.opaques.{Ascii, Grapheme}
 
-inline def append[textual: Textual, value](using builder: Builder[textual] aka "builder")
+inline def append[textual: Textual, value](using draft: Draft[textual]^)
   ( value: value )
 :   Unit =
 
-  // The explicit import outranks the deindexing `apply`, which would otherwise shadow the
-  // `Tagged` unwrapping.
-
   inline value match
-    case text: Text => builder().append(textual.apply(text))
-    case char: Char => builder().append(char)
-    case other      => provide[textual.Show[value]](builder().append(textual.show(value)))
+    case text: Text => draft.append(textual.apply(text))
+    case char: Char => draft.append(char)
+    case other      => provide[textual.Show[value]](draft.append(textual.show(value)))
 
 
-inline def appendln[textual: Textual, value](using builder: Builder[textual] aka "builder")
+inline def appendln[textual: Textual, value](using draft: Draft[textual]^)
   ( value: value )
 :   Unit =
 
   append[textual, value](value)
-  builder().append('\n')
+  draft.append('\n')
 
-
-inline def builder[value](using value: value aka "builder"): value =
-  value()
 
 extension (module: Array.type)
   def build[element: ClassTag](size: Int)(lambda: scala.Array[element]^ => Unit)
@@ -89,18 +83,17 @@ extension (module: Array.type)
     lambda(array.raw)
     Array.freeze(array)
 
-extension [textual](self: Builder[textual])
-  // The content of this builder once `block` has run, with the builder contextually available to
-  // it as `builder`, for `append` and `appendln`.
-  def build(block: Builder[textual] aka "builder" ?=> Unit): textual =
-    val builder: Builder[textual] = self
-    block(using builder.aka["builder"])
+extension [textual](self: Draft[textual]^)
+  // The content of this draft once `block` has run, with the draft contextually available to
+  // it, for `append` and `appendln`.
+  def build(block: Draft[textual]^ ?=> Unit): textual =
+    block(using self)
     self()
 
 extension (module: Text.type)
-  def build(block: TextBuilder aka "builder" ?=> Unit): Text =
-    val builder = TextBuilder()
-    block(using builder.aka["builder"])
+  def build(block: TextBuilder^ ?=> Unit): Text =
+    val builder: TextBuilder^ = TextBuilder()
+    block(using builder)
     builder()
 
   def ascii(bytes: Data): Text = new String(Array.unsafeJvm(bytes), StandardCharsets.US_ASCII).tt

@@ -7,6 +7,17 @@ jiku 2 language
 +     在该字符自身在源码中的位置报告，而非在字面量的开头。
 +     代入值本身是 `Ascii` 值，被拼接进去。
 
+! entry .append   appends a value to the contextual `Builder`, inside a `build` block
+!     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
+!     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
+!     is (converted to the builder's type), a `Char` as one element, and anything else through
+!     the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
+!     rendering is a compile error rather than a `toString`.
+@ 0 6 0 1a21080f4b2cf1e21248572dcce9e6ad
++ entry .append   在 `build` 块内，将值追加到上下文 `Builder`
++     包级内联方法，用于 `Text.build` 或 `Builder#build` 内部，那里有一个 `Builder[textual]` 作为上下文值 `builder` 处于作用域中。
++     `Text` 按原样追加（转换为构建器的类型），`Char` 作为一个元素追加，其他任何值都通过构建器的 `Textual#Show` 类型类追加——对于 `Text` 是 `Showable`——因此没有渲染方式的值是编译错误，而不会调用 `toString`。
+
 @ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
 + entry .punch   在某个序数处拆分文本值，丢弃该处的元素
 +     `t"key=value".punch(Quat)` 是 `(t"key", t"value")`：序数之前的全部内容和序数之后的全部内容，序数处的元素本身被去掉。

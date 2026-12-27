@@ -93,7 +93,7 @@ enum Decomposition:
     Text.build:
       multiline(0)
 
-  def multiline(indent: Int = 0, newline: Boolean = true)(using TextBuilder aka "builder"): Unit =
+  def multiline(indent: Int = 0, newline: Boolean = true)(using TextBuilder^): Unit =
     val space = t"  "
 
     this match

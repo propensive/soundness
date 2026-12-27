@@ -72,7 +72,7 @@ object TextEscapes:
     else Integer.parseInt(chars, 16).toChar
 
   def escape(text: Text): Text throws TextEscapes.Error =
-    val buffer: TextBuilder = TextBuilder()
+    val buffer: TextBuilder^ = TextBuilder()
 
     @tailrec
     def recur(cur: Int = 0, esc: Boolean): Unit =

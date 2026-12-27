@@ -3,6 +3,35 @@ jiku 2 release
 @ 0 2 0 1296782279b074980b6a83e37ea2a62b
 +     to the `soundness` umbrella, and the choice packages merge with the umbrella's own
 
+@ 0 1 0 1b9ba37c66e5719313430a47e684ef95
++ entry .Draft   a textual value which is still being written, from appended pieces
+
+@ 0 1 0 191a52c30b384e870ee53af87f6a915f
++       `Draft[textual]` is the abstract class behind `TextBuilder`, and behind Gossamer's
+
+@ 0 1 0 0293f03a0f1a5548126562ac3e5363af
++       which the package-level `append` and `appendln` write to the draft as a contextual
+
+@ 0 1 0 1fa3cf35d41f00d40cbff25891bf0b2c
++       builder.append(t"Hello")
++       builder.append(',')
++       builder.append(t" world")
+
+@ 0 2 0 1705c730f54a173a17c6809faa84144d
++       A draft is an exclusive capability: whoever holds one may write to it, and it cannot be
++       shared or kept beyond the block it was made in without its type saying so. Where it is
++       a parameter or a field it is written `TextBuilder^`, and the methods which write to it
++       are `update` methods. For text, prefer `Text.build`, which scopes one to a block.
+
+@ 0 1 0 19a7d23fd08f7b431f28b0b89ca88560
++   entry #append   adds a value of the textual type, or a single `Char`
+
+@ 0 1 0 0fdd7eab2b9d0d6b0484356d0361902c
++   entry #clear   discards everything appended so far
+
+@ 0 1 0 00eef8e649f60e140618cb5a066eced1
++ entry .TextBuilder   the `Draft` for `Text`, over a `StringBuilder`
+
 @ 0 3 0 0b89adb1ed3b07de146c032892c34eac
 +       `Channel` is exported to the `soundness` umbrella, and the channel families `Red`,
 +       `Green`, `Blue` and the rest are its members, as `Channel.Red[5]`.

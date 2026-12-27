@@ -53,14 +53,16 @@ object Showable:
     ( using traversable: values is Traversable )
   :   Text =
 
-    val builder = TextBuilder().append(left.tt)
+    val builder = TextBuilder()
+    builder.append(left.tt)
     var first = true
 
     traversable.traverse(values).each: value =>
       if first then first = false else builder.append(separator.tt)
       builder.append(String.valueOf(value).nn.tt)
 
-    builder.append(right.tt)()
+    builder.append(right.tt)
+    builder()
 
   given showable: [value: Textualizable] => value is Showable = value.textual(_)
   given text: [text <: Text] => text is Showable = identity(_)

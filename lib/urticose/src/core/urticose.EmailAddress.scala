@@ -61,7 +61,7 @@ object EmailAddress:
   given inspectable: [email <: EmailAddress] => email is Inspectable = email => email.text
 
   def parse(text: Text): EmailAddress raises EmailAddress.Error =
-    val buffer: TextBuilder = TextBuilder()
+    val buffer: TextBuilder^ = TextBuilder()
     if text.nil then abort(EmailAddress.Error(Empty))
 
     def quoted(index: Ordinal, escape: Boolean): (LocalPart, Ordinal) = text(index) match

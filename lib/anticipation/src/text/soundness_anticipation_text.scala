@@ -36,4 +36,4 @@ export anticipation.internal.Text
 
 export
   anticipation
-  . { Builder, Durable, identifier, ss, subsumes, TextBuilder, Textualizable, tt }
+  . { Draft, Durable, identifier, ss, subsumes, TextBuilder, Textualizable, tt }

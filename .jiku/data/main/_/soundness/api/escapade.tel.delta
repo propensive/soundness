@@ -4,7 +4,7 @@ jiku 2 release
 +         label A colored span, nested inside it
 
 @ 0 1 0 14cca67b258be1f111665225f81d0588
-+         An `anticipation.Builder[Teletype]`, which is what `Teletype.textual.builder` returns and
++         An `anticipation.Draft[Teletype]`, which is what `Teletype.textual.builder` returns and
 
 @ 0 1 0 00846b09ec2c983916037979811ee478
 +     literal parts at compiletime to find bracket errors, and emits a sequence of
@@ -12,8 +12,23 @@ jiku 2 release
 @ 0 1 0 0f4d99564ce1e28c1aba6dbb79c1796e
 +     An object whose `Stylize[Bold.type]` instance (`Ansi.bold`) sets `bold` in the
 
+@ 0 3 0 16b251b6c30473200e01423731eee056
++       val state = Ansi.Runtime.initial
++       Ansi.Runtime.advance(state, t"plain ")
++       Ansi.Runtime.admit(state, Ansi.Input.Markup(_.copy(bold = true)))
++       Ansi.Runtime.advance(state, t"(bold) tail")
+
 @ 0 1 0 17cba0c70c1a5242065833c89257bdd9
 +       Labeled `esc` like a `Stylize`, so a bracket after it opens a span, but the span is a
+
+@ 0 1 0 1a1d7647264038aa155339c7f9c6e710
++       pair; `Hyperlink(url: Text)` opens a link. `Runtime.admit` feeds one to a `State`.
+
+@ 0 2 0 0590adfd7b90399108405605d6a26068
++         and `Runtime.insert`, each of which consumes the state and returns it, as an
++         interpolation's expansion chains them (`Runtime.advance` and `Runtime.admit` step a
++         state which is kept), and turned into a `Teletype` by `Runtime.complete`. It is an
++         exclusive capability, and single-use: a program building teletypes by hand should prefer
 
 @ 0 1 0 123d639b72d9de9f07cfee2de1f85583
 +         The functions the `e"…"` macro emits calls to, and which it also runs at compiletime

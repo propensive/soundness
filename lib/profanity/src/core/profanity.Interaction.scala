@@ -52,7 +52,7 @@ object Interaction:
   =>  ( Interaction[item, SelectMenu[item]]^{surface} ) = new Interaction[item, SelectMenu[item]]:
     override def before(): Unit = surface.cursor(false)
 
-    override def after(): Unit =
+    override def after(menu: SelectMenu[item]): Unit =
       surface.move(Prim, Prim)
       surface.clear()
       surface.cursor(true)
@@ -76,13 +76,10 @@ object Interaction:
 
   given lineEditor: (surface: Board^)
   =>  ( Interaction[Text, LineEditor]^{surface} ) = new Interaction[Text, LineEditor]:
-    // The last row the editor's content reached, so `after` can drop the cursor
-    // onto a fresh line below it.
-    // [hidden-state] plain Int var in anonymous Interaction
-    @scala.caps.unsafe.untrackedCaptures
-    private var endRow: Int = 0
-
-    override def after(): Unit =
+    // Drops the cursor onto a fresh line below the last row the editor's content reached.
+    override def after(editor: LineEditor): Unit =
+      val cols = surface.width.max(1)
+      val endRow = LineEditor.cursorPosition(editor.value, editor.value.length, cols)._1
       surface.move(Prim, endRow.z)
       surface.put(t"\n")
       surface.flush()
@@ -96,8 +93,6 @@ object Interaction:
     def render(old: Optional[LineEditor], editor: LineEditor): Unit =
       val cols             = surface.width.max(1)
       val (curRow, curCol) = LineEditor.cursorPosition(editor.value, editor.position, cols)
-      endRow = LineEditor.cursorPosition(editor.value, editor.value.length, cols)._1
-
       surface.move(Prim, Prim)
       surface.clear()
       surface.put(editor.value)
@@ -111,7 +106,8 @@ object Interaction:
 trait Interaction[answer, question]:
   def before(): Unit = ()
   def render(state: Optional[question], menu: question): Unit
-  def after(): Unit = ()
+  // Called once, with the state the interaction ended in.
+  def after(state: question): Unit = ()
   def result(state: question): answer
 
   // Which event submits the answer, given the current state (default: Enter). A
@@ -132,15 +128,16 @@ trait Interaction[answer, question]:
   final def recur
     ( events: Iterator[Terminal.Event]^, state: question, oldState: Optional[question] )
     ( key: (question, Terminal.Event) => question )
-  :   Optional[answer] =
+  :   (question, Boolean) =
 
     render(oldState, state)
 
+    // The state the interaction ended in, and whether it was submitted.
     events.next() match
-      case Iterator.Exhausted                             => Unset
-      case Keypress.Ctrl('C' | 'D')                       => Unset
-      case Keypress.Escape                                => Unset
-      case event: Terminal.Event if submits(event, state) => result(state)
+      case Iterator.Exhausted                             => (state, false)
+      case Keypress.Ctrl('C' | 'D')                       => (state, false)
+      case Keypress.Escape                                => (state, false)
+      case event: Terminal.Event if submits(event, state) => (state, true)
 
       case other: Terminal.Event =>
         // `react` may transform the state (e.g. inserting a completion); `oldState`
@@ -155,4 +152,6 @@ trait Interaction[answer, question]:
   :   Optional[answer] =
 
     before()
-    recur(events, state, Unset)(key).also(after())
+    val (last, submitted) = recur(events, state, Unset)(key)
+    after(last)
+    if submitted then result(last) else Unset

@@ -372,7 +372,8 @@ object internal:
     given inspectable: [element: Inspectable, vector <: Vector[element, ?]]
     =>  vector is Inspectable = vector =>
 
-      val builder: TextBuilder = TextBuilder().append(t"⟨")
+      val builder: TextBuilder^ = TextBuilder()
+      builder.append(t"⟨")
       var index = 0
 
       while index < vector.data.length do
@@ -380,7 +381,8 @@ object internal:
         builder.append(element.text(vector.data.readUnchecked(index)))
         index += 1
 
-      builder.append(t"⟩")()
+      builder.append(t"⟩")
+      builder()
 
     given showable: [size <: Int: ValueOf, element: Showable] => Text is Measurable
     =>  Vector[element, size] is Showable =

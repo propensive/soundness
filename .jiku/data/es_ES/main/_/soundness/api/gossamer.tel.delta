@@ -7,6 +7,20 @@ jiku 2 language
 +     a valid ASCII character_) que se informa en la posición del propio carácter en el código fuente,
 +     no al principio del literal. Las sustituciones son a su vez valores `Ascii`, que se concatenan.
 
+! entry .append   appends a value to the contextual `Builder`, inside a `build` block
+!     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
+!     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
+!     is (converted to the builder's type), a `Char` as one element, and anything else through
+!     the builder's `Textual#Show` typeclass — `Showable`, for `Text` — so a value with no
+!     rendering is a compile error rather than a `toString`.
+@ 0 6 0 1a21080f4b2cf1e21248572dcce9e6ad
++ entry .append   añade un valor al `Builder` contextual, dentro de un bloque `build`
++     Un método inline de nivel de paquete para usarlo dentro de `Text.build` o `Builder#build`,
++     donde hay un `Builder[textual]` en el ámbito como valor contextual `builder`. Un `Text` se
++     añade tal cual (convertido al tipo del builder), un `Char` como un elemento, y cualquier
++     otra cosa mediante la clase de tipos `Textual#Show` del builder —`Showable`, para `Text`—, de
++     modo que un valor sin representación es un error de compilación en lugar de un `toString`.
+
 @ 0 4 0 194d9b5b0c7e7593079fc9637f84f3a3
 + entry .punch   divide un valor textual en un ordinal, descartando el elemento que hay en él
 +     `t"key=value".punch(Quat)` es `(t"key", t"value")`: todo lo anterior al ordinal y todo lo

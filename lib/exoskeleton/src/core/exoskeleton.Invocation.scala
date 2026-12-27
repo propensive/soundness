@@ -51,35 +51,31 @@ extends Cli, Stdio:
 
   export stdio.{termcap, out, err, in}
 
-  // [hidden-state] argument-tracking vars in non-Stateful Invocation
-  @scala.caps.unsafe.untrackedCaptures
-  private var matchedArguments: List[Argument] = Nil
-
-  // [hidden-state]
-  @scala.caps.unsafe.untrackedCaptures
-  private var missingFlags: List[Flag] = Nil
+  // An invocation is a value which anything holding it may record against, so what is
+  // recorded is kept in atomic cells.
+  private val matchedArguments: Atomic.Ref[List[Argument]] = Atomic.Ref(Nil)
+  private val missingFlags: Atomic.Ref[List[Flag]] = Atomic.Ref(Nil)
 
   override def demand(flag: Flag, present: Boolean): Unit =
-    if !present then missingFlags = flag :: missingFlags
+    if !present then missingFlags.since(flag :: _).unit
 
   // The required flags which were not specified, in the order they were demanded.
-  def missingRequisites: List[Flag] = missingFlags.reverse.distinct
+  def missingRequisites: List[Flag] = missingFlags().reverse.distinct
 
-  // [hidden-state] argument-tracking vars in non-Stateful Invocation
-  @scala.caps.unsafe.untrackedCaptures
-  private var faultedFlags: List[(Flag, Text)] = Nil
+  private val faultedFlags: Atomic.Ref[List[(Flag, Text)]] = Atomic.Ref(Nil)
 
   override def fault(flag: Flag, message: Text): Unit =
-    faultedFlags = (flag, message) :: faultedFlags
+    faultedFlags.since((flag, message) :: _).unit
 
   // The validated flags whose operands failed to decode, with the reasons, in the order they
   // were validated.
-  def faults: List[(Flag, Text)] = faultedFlags.reverse.distinct
+  def faults: List[(Flag, Text)] = faultedFlags().reverse.distinct
 
   override def locate(flag: Flag): Optional[List[Argument]] =
     interpreter.locate(parameters, flag)
 
-  override def matched(argument: Argument): Unit = matchedArguments = argument :: matchedArguments
+  override def matched(argument: Argument): Unit =
+    matchedArguments.since(argument :: _).unit
 
   // The recorded matches, deduplicated (re-matches of one position record the identical
   // argument) and restricted to the contiguous run from the first argument, so that a match
@@ -92,7 +88,7 @@ extends Cli, Stdio:
       case _ =>
         Nil
 
-    recur(matchedArguments.distinct.order(_.position), 0)
+    recur(matchedArguments().distinct.order(_.position), 0)
 
   private lazy val parameters: interpreter.Topic = interpreter.interpret(arguments)
 

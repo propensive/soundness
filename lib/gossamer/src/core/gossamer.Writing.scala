@@ -46,12 +46,12 @@ import symbolism.*
 import vacuous.*
 
 object Writing:
-  class Builder(size: Optional[Int] = Unset) extends anticipation.Builder[Writing]:
+  class Builder(size: Optional[Int] = Unset) extends Draft[Writing]:
     private val builder: jl.StringBuilder = size.lay(jl.StringBuilder())(jl.StringBuilder(_))
 
-    protected def put(writing: Writing): Unit = builder.append(writing.text.s)
-    protected def putChar(char: Char): Unit = builder.append(char)
-    protected def wipe(): Unit = builder.setLength(0)
+    protected update def put(writing: Writing): Unit = builder.append(writing.text.s)
+    protected update def putChar(char: Char): Unit = builder.append(char)
+    protected update def wipe(): Unit = builder.setLength(0)
     protected def result(): Writing = Writing(String(builder).tt)
     def length: Int = builder.length
 
@@ -67,13 +67,15 @@ object Writing:
   // distinguishes one `Writing` from another and the reason for looking at one.
   given inspectable: [writing <: Writing] => writing is Inspectable = writing =>
     val string = writing.text.s
-    val builder: TextBuilder = TextBuilder().append("w\"".tt)
+    val builder: TextBuilder^ = TextBuilder()
+    builder.append("w\"".tt)
 
     writing.boundaries.adjacent: (start, limit) =>
       if start > 0 then builder.append('·')
       builder.append(string.tt, start, limit)
 
-    builder.append('"')()
+    builder.append('"')
+    builder()
 
   given concatenable: Writing is Concatenable:
     type Result = Writing
@@ -139,7 +141,7 @@ object Writing:
 
       if foundChar < 0 then Unset else writing.boundaries.where(_ == foundChar)
 
-    def builder(size: Optional[Int]): anticipation.Builder[Writing] = Builder(size)
+    def builder(size: Optional[Int]): Draft[Writing]^ = Builder(size)
 
     def segment(writing: Writing, interval: Interval): Writing =
       val limit = length(writing)

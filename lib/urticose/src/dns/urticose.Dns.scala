@@ -117,7 +117,7 @@ object Dns:
     // Character by character rather than by `sub`, whose regex-backed replacement would read
     // the backslashes it is meant to insert.
     private def escape(label: Text): Text =
-      val builder: TextBuilder = TextBuilder()
+      val builder: TextBuilder^ = TextBuilder()
 
       label.chars.each: char =>
         if char == '.' || char == '\\' then builder.append('\\')
@@ -130,7 +130,7 @@ object Dns:
     // an optional trailing dot; `.` (or nothing) is the root.
     def parse(text: Text): Name raises Dns.Error =
       if text == t"" || text == t"." then Root else
-        val builder: TextBuilder = TextBuilder()
+        val builder: TextBuilder^ = TextBuilder()
 
         def digit(index: Ordinal): Int = text(index) match
           case char: Char if char.isDigit => char - '0'

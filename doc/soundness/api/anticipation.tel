@@ -654,36 +654,40 @@ entry .Textualizable   a typeclass converting a value to `Text`, for APIs which 
   entry #textual   the value as `Text`: `value.textual`
   entry #contramap   an instance for another type, by first mapping it to this one
 
-entry .Builder   a mutable accumulator which builds a textual value from appended pieces
+entry .Draft   a textual value which is still being written, from appended pieces
   detail
-      `Builder[textual]` is the abstract class behind `TextBuilder`, and behind Gossamer's
+      `Draft[textual]` is the abstract class behind `TextBuilder`, and behind Gossamer's
       `Ascii.Builder`, `Writing.Builder` and the builders of other textual types, each obtained
       from its `Textual#builder`. Pieces are added with `#append` (a value of the type, or a
       single `Char`), and the result is read with `#apply`. Gossamer's `build` runs a block in
-      which the package-level `append` and `appendln` write to the builder as a contextual
+      which the package-level `append` and `appendln` write to the draft as a contextual
       value.
 
       ```scala
       import soundness.*
 
       val builder = TextBuilder()
-      builder.append(t"Hello").append(',').append(t" world")
+      builder.append(t"Hello")
+      builder.append(',')
+      builder.append(t" world")
       builder.length   // 12
       builder()        // t"Hello, world"
       ```
 
-      A builder is mutable state and is not safe to share between threads; for text, prefer
-      `Text.build`, which scopes one to a block.
+      A draft is an exclusive capability: whoever holds one may write to it, and it cannot be
+      shared or kept beyond the block it was made in without its type saying so. Where it is
+      a parameter or a field it is written `TextBuilder^`, and the methods which write to it
+      are `update` methods. For text, prefer `Text.build`, which scopes one to a block.
   refer anticipation.TextBuilder
   refer gossamer.append
   refer gossamer.build
-  entry #append   adds a value of the textual type, or a single `Char`; returns the builder
+  entry #append   adds a value of the textual type, or a single `Char`
   entry #apply   the accumulated value
-  entry #clear   discards everything appended so far; returns the builder
+  entry #clear   discards everything appended so far
   entry #nil   whether nothing has been appended
   entry #length   the number of elements appended so far
 
-entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
+entry .TextBuilder   the `Draft` for `Text`, over a `StringBuilder`
   detail
       `TextBuilder(size)` makes room for `size` characters at first, and `TextBuilder()` for
       16. Gossamer's `Textual.text.builder` returns one, and `Text.build` scopes one to a

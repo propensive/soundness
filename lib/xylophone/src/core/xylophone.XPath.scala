@@ -237,7 +237,7 @@ object XPath extends Parse.Format:
       case _ =>
         t""
 
-    private def accumulate(element: Xml.Element, builder: TextBuilder): Unit =
+    private def accumulate(element: Xml.Element, builder: TextBuilder^): Unit =
       val children = element.children
 
       children.extent.each: i =>

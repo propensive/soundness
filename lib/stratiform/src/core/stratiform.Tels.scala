@@ -2664,7 +2664,7 @@ object Tels extends Tels2:
     private def scalarName(scalar: Tels.Scalar, taken: List[Text]): Text =
       // Each run of letters and digits, capitalised: `blake3-256` is `Blake3256`.
       def typeName(text: Text): Text =
-        val name: TextBuilder = TextBuilder()
+        val name: TextBuilder^ = TextBuilder()
 
         @scala.annotation.tailrec
         def recur(index: Int, initial: Boolean): Unit = if index < text.s.length then

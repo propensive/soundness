@@ -1061,7 +1061,8 @@ object internal:
     // the opaque type is unavailable through a subtype of it.
     given inspectable: [attributes <: Attributes] => attributes is Inspectable = attributes =>
       val array = storage(attributes)
-      val builder: TextBuilder = TextBuilder().append(t"xml{")
+      val builder: TextBuilder^ = TextBuilder()
+      builder.append(t"xml{")
       var index = 0
 
       while index < array.length do
@@ -1078,7 +1079,8 @@ object internal:
         builder.append('"')
         index += 2
 
-      builder.append('}')()
+      builder.append('}')
+      builder()
 
     // `Attributes` is a `Text`-keyed map, so it indexes through the shared `at` (giving
     // `Optional`).
@@ -1426,7 +1428,8 @@ object internal:
 
     given inspectable: [scope <: Scope] => scope is Inspectable = scope =>
       val array = storage(scope)
-      val builder: TextBuilder = TextBuilder().append(t"xmlns{")
+      val builder: TextBuilder^ = TextBuilder()
+      builder.append(t"xmlns{")
 
       array.indices.by(2).foreach: index =>
         if index > 0 then builder.append(t", ")
@@ -1436,7 +1439,8 @@ object internal:
         builder.append(array(index + 1).tt)
         builder.append('"')
 
-      builder.append('}')()
+      builder.append('}')
+      builder()
 
     def apply(bindings: (Text, Text)*): Scope =
       if bindings.nil then empty else

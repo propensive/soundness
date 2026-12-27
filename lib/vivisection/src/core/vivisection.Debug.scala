@@ -318,6 +318,16 @@ extends caps.ExclusiveCapability:
 
     new Halt(connection, thread, location, Halt.Cause.Stopped, Halt.Retention())
 
+  // A halt over a thread which a handler left suspended with `remain()`, from what that handler's
+  // halt was. A handler's halt is lent to it alone; a client which reads the stopped thread after
+  // the handler has returned, as a frontend does at each of its requests, has one minted here,
+  // which is the session's, and reports what it reads through this call's tactic.
+  def halt(thread: ThreadId, location: Jdwp.Location, cause: Halt.Cause)
+    ( using Tactic[Debugger.Error] )
+  :   Halt =
+
+    new Halt(connection, thread, location, cause, Halt.Retention())
+
   // Cancels a previously-set event request.
   def clear(kind: Jdwp.EventKind, request: Int)(using Tactic[Debugger.Error]): Unit =
     connection.eventRequestClear(kind, request)

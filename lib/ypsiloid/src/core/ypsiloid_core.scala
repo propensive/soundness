@@ -74,7 +74,7 @@ private[ypsiloid] object YamlEmitter:
     t"                                                                "
 
   // Writes a value that fits on one line, and returns the frame for one that does not.
-  def start(builder: TextBuilder, yaml: Yaml.Ast): List[Frame] =
+  def start(builder: TextBuilder^, yaml: Yaml.Ast): List[Frame] =
     yaml.asMatchable match
       case xs: (Array[Any]^{}) @unchecked if !inlineable(yaml) =>
         List(Frame(xs, 0, 0))
@@ -86,14 +86,14 @@ private[ypsiloid] object YamlEmitter:
 
   // Writes entries until the stack is empty or the builder holds at least `limit` chars, and
   // returns what remains to be written.
-  def fill(builder: TextBuilder, stack0: List[Frame], limit: Int): List[Frame] =
+  def fill(builder: TextBuilder^, stack0: List[Frame], limit: Int): List[Frame] =
     var stack = stack0
 
     while !stack.nil && builder.length < limit do stack = step(builder, stack)
 
     stack
 
-  private def step(builder: TextBuilder, stack: List[Frame]): List[Frame] =
+  private def step(builder: TextBuilder^, stack: List[Frame]): List[Frame] =
     stack match
       case Frame(collection, level, index) :: rest =>
         val mapping = (collection.length & 1) == 0
@@ -135,7 +135,7 @@ private[ypsiloid] object YamlEmitter:
 
     case _ => true
 
-  private[ypsiloid] def indent(builder: TextBuilder, count: Int): Unit =
+  private[ypsiloid] def indent(builder: TextBuilder^, count: Int): Unit =
     var remaining = count
 
     while remaining > 0 do
@@ -144,7 +144,7 @@ private[ypsiloid] object YamlEmitter:
       remaining -= chunk
 
   // A scalar (or an empty collection), with no surrounding newlines.
-  private[ypsiloid] def scalar(builder: TextBuilder, ast: Yaml.Ast): Unit =
+  private[ypsiloid] def scalar(builder: TextBuilder^, ast: Yaml.Ast): Unit =
     (ast: Any).asMatchable match
       case bcd: scala.Array[Double] @unchecked => builder.append(Bcd.adopt(bcd).text.tt)
       case n: Long                             => builder.append(n)
@@ -163,7 +163,7 @@ private[ypsiloid] object YamlEmitter:
 
       case _ => builder.append(t"null")
 
-  private[ypsiloid] def string(builder: TextBuilder, string: String): Unit =
+  private[ypsiloid] def string(builder: TextBuilder^, string: String): Unit =
     if plainSafe(string) then builder.append(string.tt) else
       builder.append('"')
       val length = string.length
