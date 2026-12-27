@@ -68,6 +68,16 @@ def listing(): Runner[Unit] =
 
   Runner(probably.Selection.parse(List(t"--list")))
 
+// A runner which runs everything, and reports nothing of it.
+def running(): Runner[Unit] =
+  given reporter: Reporter[Unit] = new Reporter[Unit]:
+    def report(): Unit = ()
+    def fail(report: Unit, error: Throwable, active: Set[Test.Id]): Unit = ()
+    def declare(report: Unit, suite: Testable): Unit = ()
+    def complete(report: Unit): Unit = ()
+
+  Runner(probably.Selection.parse(Nil))
+
 // One window of a simulated `Stress.Search`: the worker count it ran at, and whether it was an
 // extended (confirmation) window.
 case class Window(count: Int, extended: Boolean) derives Discernible
@@ -127,6 +137,28 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
           ( ( probably.Entry.Kind.Bench,
               List(t"slow"),
               List((t"x", List(t"1", t"2")), (t"y", List(t"10", t"20"))) ) )
+
+    // A cell is run where its platform says, and only a JVM says what its body allocated.
+    if !superlunary.Node.available then
+      java.lang.System.out.nn.println("sedentary: `node` is not on the path; its test is skipped")
+    else
+      test(m"a benchmark spread over platforms is measured on each"):
+        given runner: Runner[Unit] = running()
+        given anchors: Inclusion[Unit, Anchor] = (_, _, _, _) => ()
+        val cells: java.util.concurrent.atomic.AtomicReference[List[(Text, Boolean, Boolean)]] =
+          java.util.concurrent.atomic.AtomicReference(Nil)
+
+        given benchmarks: Inclusion[Unit, Benchmark] = (_, _, coordinates, benchmark) =>
+          val platform: Text = coordinates.map(_(1).text).join(t",")
+          val cell = (platform, benchmark.iterations > 0L, benchmark.allocation.absent)
+          cells.set(cells.get.nn + List(cell))
+
+        impromptu:
+          bench(m"platforms")(target = 50*Milli(Second)).over(Axis(Platform)):
+            case Platform.Jvm | Platform.Node => '{java.lang.Math.floorMod(977*31, 101)}
+
+        cells.get.nn
+      . check(_ == List((t"Jvm", true, false), (t"Node", true, true)))
 
     // An anchor is found among an axis's values by the `Discernible` instance of their type,
     // and only among values of its own type: a `Text` is not looked for among `Int`s.

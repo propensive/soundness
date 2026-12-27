@@ -2779,6 +2779,12 @@ project jacinta
     include external/jackson-databind
     include external/simdjson-java
 
+    # Had for Scala.js as well: the parser is measured on each platform it is built for
+    include core
+      cross sjsir
+    include superlunary/transport
+      cross sjsir
+
 project kaleidoscope
   description  Regular expressions and globs as pattern extractors, checked and typed as the code compiles
   use library prelude checked
@@ -3914,7 +3920,7 @@ project scintillate
       unset no-flexible-types
 
 project sedentary
-  description  Benchmarks, stress tests and profiles: quoted code staged into its own JVM, measured, and reported beside a suite's tests
+  description  Benchmarks, stress tests and profiles: quoted code staged into its own JVM, or for another platform, measured, and reported beside a suite's tests
   use library prelude
   host openjdk.org/jdk 17
 
@@ -3922,6 +3928,7 @@ project sedentary
     # JVM only: benchmarking via JVM-only `superlunary`/`anthology`
     source lib/sedentary/src/core/*.scala
     include superlunary/jvm
+    include superlunary/sjsir
     include anthology/linker
     include urticose/core
 
@@ -3931,6 +3938,11 @@ project sedentary
     include larceny/core
     include probably/events
     include core
+
+    # Had for Scala.js as well: a benchmark measured under Node is compiled against what it
+    # is there
+    include superlunary/transport
+      cross sjsir
 
 project serpentine
   description  Paths as typed values: absolute and relative, bound to a platform, composed with `/` and checked as the code compiles

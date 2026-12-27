@@ -174,7 +174,7 @@ trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
 
   // Compiles, for Scala.js, the classes whose TASTy is at `paths`; the classes they name in
   // turn are found by the next link.
-  private def recompile(paths: List[Text])(using Tactic[Rig.Error]): Unit =
+  private def recompile(paths: List[Text], why: Text)(using Tactic[Rig.Error]): Unit =
     val sources = jnf.Files.createTempDirectory(recompiled, "tasty").nn
 
     val files: List[Text] = paths.map: path =>
@@ -215,7 +215,7 @@ trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
       abort:
         Rig.Error
           ( Rig.Error.Reason.Staging,
-            m"$names could not be compiled for Scala.js from TASTy: $errors" )
+            m"$names could not be compiled for Scala.js from TASTy: $errors; the linker wanted it because: $why" )
 
   def stage(out: Path on Local)(using Tactic[Rig.Error]): Path on Local = Universal.synchronized(this):
     // What the linker says is why a link failed, which the failure itself does not say.
@@ -326,7 +326,7 @@ trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
       attempt().let: error =>
         val paths = wanted
         if paths.nil then abort(error) else
-          recompile(paths)
+          recompile(paths, said.join(t"; "))
           known = known + paths
           settle()
 

@@ -796,7 +796,13 @@ trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
       ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
       :+ s"-Xplugin:${larceny.plugin.assembly().path}"
       :+ s"-Xplugin:${beneficence.plugin.assembly().path}"
-trait Benchmarks(dependencies: PublishModule*) extends BaseScalaModule:
+// A benchmark may be measured where there is no JVM (`sedentary.Platform`), so its module is
+// told, as a `Scripted` one is, what its dependencies are for Scala.js: those which are built
+// for it, and what crosses values to the staged code there, which no benchmark names itself.
+trait Benchmarks(dependencies: PublishModule*) extends BaseScalaModule, Scripted:
+  override def scriptModules: Seq[ScalaJSModule] =
+    (jsDeps(moduleDeps) :+ superlunary.transport.js).distinct
+
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
@@ -3355,12 +3361,15 @@ object sedentary extends Library:
   // than `java.lang.System.err`, so a host can divert it.
   object core
   extends Component
-    (superlunary.jvm, anthology.linker, diuretic.core, parasite.core, quantitative.units,
+    (superlunary.jvm, superlunary.sjsir, anthology.linker, diuretic.core, parasite.core, quantitative.units,
      aperture.core, turbulence.stdio, urticose.core, guillotine.core):
     override def scalaJs = false // benchmarking via JVM-only `superlunary`/`anthology`
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
-  object test extends Tests(core)
+  // A benchmark is measured under Node, so the suite is told what crosses values there.
+  object test extends Tests(core), Scripted:
+    override def scriptModules: Seq[ScalaJSModule] =
+      (jsDeps(moduleDeps) :+ superlunary.transport.js).distinct
 
 object serpentine extends Library:
   object core extends Component(nomenclature.core, anticipation.path, anticipation.print):

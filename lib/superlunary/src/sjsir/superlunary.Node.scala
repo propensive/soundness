@@ -45,6 +45,7 @@ import hellenism.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
+import symbolism.*
 import vacuous.*
 
 import pathInterfaces.pathOnLocal
@@ -60,6 +61,21 @@ object Node:
   def available: Boolean =
     try ProcessBuilder("node", "--version").redirectErrorStream(true).nn.start().nn.waitFor() == 0
     catch case _: java.io.IOException => false
+
+  // The major release of the `node` on the path of this process, if there is one: the `24`
+  // of `v24.1.0`.
+  def release: Optional[Int] =
+    try
+      val process = ProcessBuilder("node", "--version").redirectErrorStream(true).nn.start().nn
+      val said = String(process.getInputStream.nn.readAllBytes().nn, "UTF-8").nn.trim.nn
+      val point = said.indexOf('.')
+
+      if process.waitFor() != 0 || !said.startsWith("v") || point < 2 then Unset
+      else Integer.parseInt(said.substring(1, point))
+
+    catch
+      case _: java.io.IOException   => Unset
+      case _: NumberFormatException => Unset
 
   // Nothing finds a class by its name in a linked script, so the script's entry point is
   // compiled with each quote: it reads the form the values cross in from the file it is given,
@@ -78,8 +94,11 @@ object Node:
         |    fs.writeFileSync(output, function.apply(form))
         |""".s.stripMargin.tt
 
-// A rig whose staged code runs under Node, in a process of its own for each dispatch.
-case class Node(engine: Node.Engine = Node.Engine.JavaScript)(using Classloader)
+// A rig whose staged code runs under Node, in a process of its own for each dispatch. `flags`
+// are given to `node` before the script: those of its engine, where a version of Node needs
+// to be told how to run what it is given.
+case class Node(engine: Node.Engine = Node.Engine.JavaScript, flags: List[Text] = Nil)
+  ( using Classloader )
   ( using counterparts: Counterparts )
 extends SjsirRig:
   protected def entry: Text = Node.entry
@@ -109,14 +128,20 @@ extends SjsirRig:
       try
         jnf.Files.writeString(sent, input.s)
 
+        // The proposals a module of Scala.js's uses, which Node has behind flags.
+        val proposals: List[Text] =
+          if wasm then List(t"--experimental-wasm-exnref", t"--experimental-wasm-imported-strings")
+          else Nil
+
+        val command: java.util.ArrayList[String] = java.util.ArrayList()
+        command.add("node")
+        (proposals + flags).each { flag => command.add(flag.s) }
+        command.add(script)
+        command.add(Universal.toString(sent))
+        command.add(Universal.toString(returned))
+
         val builder =
-          ( if wasm
-            then
-              ProcessBuilder
-                ( "node", "--experimental-wasm-exnref", "--experimental-wasm-imported-strings", script,
-                  Universal.toString(sent),
-                  Universal.toString(returned) )
-            else ProcessBuilder("node", script, Universal.toString(sent), Universal.toString(returned)) )
+          ProcessBuilder(command)
           . redirectOutput(ProcessBuilder.Redirect.INHERIT).nn
           . redirectErrorStream(false).nn
 

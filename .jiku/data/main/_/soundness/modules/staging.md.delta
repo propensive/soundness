@@ -12,7 +12,8 @@ jiku 2 release
 +
 + A block need not run on a JVM. `Node()` is a rig which compiles its block for Scala.js, links it
 + into a script, and runs that script under `node` for each dispatch; `Node(Node.Engine.WebAssembly)`
-+ links the same code into a WebAssembly module, which Node's WebAssembly engine runs. `Wasmtime()`
++ links the same code into a WebAssembly module, which Node's WebAssembly engine runs, and either
++ may be given `flags` for `node` itself. `Wasmtime()`
 + links it into a WASI component which exports `wasi:cli/run`, and runs it under `wasmtime`; it may
 + be given the `Wasi.World` to link against, and has one of its own which imports every interface
 + Soundness has a WASI backend for. A block is dispatched to any of them as it is to `Jvm`, and its
@@ -43,6 +44,10 @@ jiku 2 release
 +   linker's account of what was missing; keep what a block shares in an object of its own.
 + - A macro called in such a class is expanded again, since TASTy is written before macros are
 +   expanded, and is told what the build told it the first time.
++ - A block which calls a definition it could not call from outside its own object — one which
++   is private to a package, say — calls it through an accessor the compiler adds to the object
++   the block is written in, and so reaches that object. Call such a definition from the shared
++   object instead.
 +
 + Where a definition is written differently for each platform, it is the other platform's which the
 + block gets: a block is a way to ask what a piece of code does, or how long it takes, somewhere
