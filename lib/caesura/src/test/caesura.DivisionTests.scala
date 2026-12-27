@@ -378,6 +378,13 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
           whole(text)
         . assert(_ == streamed(text))
 
+      test(m"A misplaced quote is the same error in text as in a stream of it"):
+        val text = "puck,sprite\noberon,ki\"ng\ntitania,queen\n"
+        capture[Dsv.Error](text.tt.read[Sheet])
+      . assert: error =>
+          val text = "puck,sprite\noberon,ki\"ng\ntitania,queen\n"
+          error == capture[Dsv.Error](blocks(text, 5).read[Sheet])
+
       test(m"The text of a sheet with headings is read as a stream of it is"):
         import dsvFormats.csvWithHeaderFormat
         every.map { (name, text) => whole(headings+text) }
