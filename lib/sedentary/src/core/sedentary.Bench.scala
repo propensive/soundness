@@ -259,6 +259,12 @@ object Bench:
         case venue: (`value` is Venue) => venue
         case _                         => Unset
 
+    // Whether the values of an axis say where their cells are run.
+    transparent inline def sited[value]: Boolean =
+      scala.compiletime.summonFrom:
+        case given (`value` is Venue) => true
+        case _                        => false
+
     // Whether a plan with this anchor may be spread over an axis of these values: it may if it
     // has no anchor, or if the anchor is one of them.
     transparent inline def fits[anchor, value]: Boolean =
@@ -306,14 +312,25 @@ object Bench:
           val coordinates = List(axis.coordinate(value))
 
           // An unselected cell is skipped BEFORE staging: it costs no compilation and no JVM.
-          if probe.isDefinedAt(value) && venue.lay(true)(_.available(value)) &&
+          // Asked only of an axis which says where its cells run, so that a plan over any
+          // other has no more code than it had: some suites are near the size a class may be.
+          val open: Boolean =
+            inline if Plan.sited[value] then venue.lay(true)(_.available(value)) else true
+
+          if probe.isDefinedAt(value) && open &&
             !runner.skip(testId, Entry.Kind.Bench, coordinates,
                             Bench.expected(target2, iterations, warmups))
           then
+            // Decided as the plan is compiled: an axis which says nothing of where its cells
+            // run has the one dispatch it always had, and not a second copy of its body.
             val results0 =
-              venue.let(_.rig(value)).lay
-                ( bench.dispatch(Bench.measured(iterations, warmups, target2)(body(value))) ):
-                rig => rig.dispatch(Bench.measured(iterations, warmups, target2, false)(body(value)))
+              inline if !Plan.sited[value]
+              then bench.dispatch(Bench.measured(iterations, warmups, target2)(body(value)))
+              else
+                venue.let(_.rig(value)).lay
+                  ( bench.dispatch(Bench.measured(iterations, warmups, target2)(body(value))) ):
+                  rig =>
+                    rig.dispatch(Bench.measured(iterations, warmups, target2, false)(body(value)))
 
             inclusion.include
               ( runner.report,
@@ -373,22 +390,31 @@ object Bench:
             // Where the cell is run is said by its value on either axis, and by the first's
             // if both say.
             val open: Boolean =
-              leftVenue.lay(true)(_.available(left)) && rightVenue.lay(true)(_.available(right))
+              inline if !Plan.sited[left] && !Plan.sited[right] then true else
+                leftVenue.lay(true)(_.available(left)) && rightVenue.lay(true)(_.available(right))
 
             val rig: Optional[Venue.Measurer] =
-              leftVenue.let(_.rig(left)).or(rightVenue.let(_.rig(right)))
+              inline if !Plan.sited[left] && !Plan.sited[right] then Unset
+              else leftVenue.let(_.rig(left)).or(rightVenue.let(_.rig(right)))
 
             if probe.isDefinedAt((left, right)) && open &&
               !runner.skip(testId, Entry.Kind.Bench, coordinates,
                               Bench.expected(target2, iterations, warmups))
             then
+              // Decided as the plan is compiled; see the uniaxial `over`.
               val results0 =
-                rig.lay
-                  ( bench.dispatch
-                      ( Bench.measured(iterations, warmups, target2)(body((left, right))) ) ):
-                  rig =>
-                    rig.dispatch
-                      ( Bench.measured(iterations, warmups, target2, false)(body((left, right))) )
+                inline if !Plan.sited[left] && !Plan.sited[right]
+                then
+                  bench.dispatch
+                    ( Bench.measured(iterations, warmups, target2)(body((left, right))) )
+                else
+                  rig.lay
+                    ( bench.dispatch
+                        ( Bench.measured(iterations, warmups, target2)(body((left, right))) ) ):
+                    rig =>
+                      rig.dispatch
+                        ( Bench.measured(iterations, warmups, target2, false)
+                            ( body((left, right)) ) )
 
               inclusion.include
                 ( runner.report,

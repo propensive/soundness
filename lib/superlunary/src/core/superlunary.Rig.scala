@@ -87,6 +87,17 @@ object Rig:
         val bytes = try stream.readAllBytes().nn finally stream.close()
         defineClass(name, bytes, 0, bytes.length).nn
 
+  // A value which will not cross is a failure of the rig, to whoever dispatched to it. A
+  // method of its own, and not written in `dispatch`, which is inlined into every caller: a
+  // suite of many benchmarks is near the size a class may be, and has no room for a copy each.
+  def crossing(using tactic: Tactic[Rig.Error]): Tactic[Stageable.Error] =
+    tactic.contramap: error =>
+      val reason = error.reason match
+        case Stageable.Error.Reason.Form  => Rig.Error.Reason.Deserialization
+        case Stageable.Error.Reason.Value => Rig.Error.Reason.Unknown
+
+      Rig.Error(reason)(using error.diagnostics)
+
   // RemoteError → Rig.Error
   // The failure of the marshalling boundary, not of the staged code: a value could not be
   // written into the rig's `Transport`, or read back out of it.
@@ -256,13 +267,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
 
         (target, function)
 
-    // A value which will not cross is a failure of the rig, to whoever dispatched to it.
-    given crossing: Tactic[Stageable.Error] = summon[Tactic[Rig.Error]].contramap: error =>
-      val reason = error.reason match
-        case Stageable.Error.Reason.Form  => Rig.Error.Reason.Deserialization
-        case Stageable.Error.Reason.Value => Rig.Error.Reason.Unknown
-
-      Rig.Error(reason)(using error.diagnostics)
+    given crossing: Tactic[Stageable.Error] = Rig.crossing
 
     invoke[output]
       ( Stage
