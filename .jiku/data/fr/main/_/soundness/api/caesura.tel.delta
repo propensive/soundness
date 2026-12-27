@@ -20,6 +20,34 @@ jiku 2 language
 +         info
 +             le sous-code de la raison, qui suit le numéro d'erreur `83.1`
 
+!   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
+!       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
+!       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
+!       scope, and so the one which may read a sheet in parts.
+!   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
+!       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
+!       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
+!       first row is taken as the column names: it is not one of the `#rows`, each row's
+!       `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
+!       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
+!       raised as `Dsv.Error.Reason.MisplacedQuote`.
+@ 0 15 0 1a7442eec65834f805219e54d21efbc0
++   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
++       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
++       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
++       scope, and so the one which may read a sheet in parts.
++   entry .aggregable
++     info
++         lit un texte en `Sheet`, dans le `Dsv.Format` dans la portée
++     detail
++         Le given derrière `read[Sheet]`. Les cellules entre guillemets peuvent contenir le
++         délimiteur, des sauts de ligne et des guillemets doublés, et peuvent s'étendre sur
++         plusieurs morceaux d'un flux. Selon un format à en-tête, la première ligne est prise comme
++         noms de colonnes : elle ne fait pas partie des `#rows`, le `Dsv#columns` de chaque ligne
++         associe les noms aux indices, et les `#columns` de la feuille les énumèrent. Requiert une
++         `Tactic[Dsv.Error]`, par laquelle un guillemet trouvé après le début d'une cellule sans
++         guillemets est levé sous la forme `Dsv.Error.Reason.MisplacedQuote`.
+
 @ 0 2 0 1b9599315348be0f095af488cafe109e
 +   entry .lowerDottedRedesignation   des mots en minuscules séparés par des points : `targetPerson` correspond à `target.person`
 +   entry .lowerSlashedRedesignation   des mots en minuscules séparés par des barres obliques : `targetPerson` correspond à `target/person`

@@ -786,11 +786,10 @@ Elsewhere the import changes nothing.
 
 ### Reading a long document in parts
 
-A long document which is already in memory can be read by several threads at once.
-`Json.Ast.parse` reads the tree beneath a `Json` from `Data`. Where it is asked to, it cuts the
-document at commas into as many parts as there are processors, a task reads each part, and the
-parts are joined into the tree one parser would have made. It is asked by an import, and its
-tasks belong to the [`supervise`](concurrency.md) block the document is read in:
+A long document can be read by several threads at once. Where `read[Json]` is asked to, it
+cuts the document at commas into as many parts as there are processors, a task reads each part,
+and the parts are joined into the tree one parser would have made. It is asked by an import,
+and its tasks belong to the [`supervise`](concurrency.md) block the document is read in:
 
 ```scala fuel
 typecheck
@@ -799,7 +798,7 @@ import threads.virtualThreads
 import probates.cancelProbate
 import performanceTuning.parallelJsonParsing
 
-def folio(source: Data): Json = supervise(Json(Json.Ast.parse(source)))
+def folio(source: Data): Json = supervise(source.read[Json])
 ```
 
 Without the import, or outside a `supervise` block, one parser reads the whole document. The
@@ -816,12 +815,18 @@ typecheck
 def quarto(source: Data): Json =
   supervise:
     given Json.Parallelism = Json.Parallelism(2, 1.mib)
-    Json(Json.Ast.parse(source))
+    source.read[Json]
 ```
 
-Only `Json.Ast.parse` of a `Data` reads in parts. `read[Json]` reads a source it has not seen
-the end of, and reads it whole. An array of numbers on a single line is read whole too: with no
-quote and no line break near a cut, nothing shows whether the cut falls inside a string.
+A document is read in parts from all of its bytes. A `Data` is all there already; a source
+which is streamed, such as a file, is gathered into one `Data` first, where the import asks for
+parts, and is otherwise read as it arrives.
+
+Only `read[Json]` and `read[Json.Ast]` read in parts. `read[Play in Json]` reads with one
+parser, so a long document is read in parts and then decoded as `source.read[Json].as[Play]`. A
+document whose [positions are recorded](#source-positions) is read by one parser too, and so is
+an array of numbers on a single line: with no quote and no line break near a cut, nothing shows
+whether the cut falls inside a string.
 
 ### NDJSON
 

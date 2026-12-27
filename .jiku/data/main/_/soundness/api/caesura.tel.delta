@@ -3,6 +3,13 @@ jiku 2 release
 @ 0 1 0 0afa6f586f2013990ea4b6e3c37b01cc
 +     depends on `gesticulate`. All but `DsvReader` is exported to the `soundness` umbrella, and the
 
+@ 0 1 0 13c3437a3e6a093e07fa994b05d2d1a0
++       header-bearing format (and is `Unset` otherwise), as its `#headings` are those names in
++       the order of their columns. It is the value a `Sheet`'s rows are
+
+@ 0 1 0 161b2364dac885ad09ba9b4ddbcaf1f9
++       constructor, `Dsv(data, columns)` or `Dsv(data, columns, headings)`.
+
 @ 0 1 0 0e22d5d0b3c31a961696d9761b7e7814
 +       exactly as the field is spelled, and a field whose column is absent receives an empty
 
@@ -10,12 +17,13 @@ jiku 2 release
 +       entry #number   the reason's subcode, which follows the error number `83.1`
 
 @ 1 0 0 1955b4df510443691dbc8a5efd838b06
-+   entry .Parallelism   whether a long sheet whose text is all in memory is read by several tasks at once
++   entry .Parallelism   whether `read[Sheet]` reads a long sheet with several tasks at once
 +     detail
-+         `Sheet.parse` asks the `Dsv.Parallelism` in scope before it reads. The default,
-+         `Sequential`, declines every sheet, which one parser then reads. One made by
-+         `Dsv.Parallelism(parts, grain)`, or imported as
-+         `performanceTuning.parallelDsvParsing`, cuts a text of two grains or more into parts
++         `read[Sheet]` asks the `Dsv.Parallelism` in scope before it reads. The default,
++         `Sequential`, declines every sheet, which one parser then reads, from a stream as it
++         arrives. One made by `Dsv.Parallelism(parts, grain)`, or imported as
++         `performanceTuning.parallelDsvParsing`, needs all the text of a sheet, so a source
++         which is not `Text` is gathered first; it cuts a text of two grains or more into parts
 +         where rows seem to begin, and reads each part with a task of the `Monitor` in scope.
 +         From the middle of a text there is no telling whether a line break ends a row or lies
 +         inside a quoted cell, so each cut is a guess: every part reads on until a row of its
@@ -32,8 +40,11 @@ jiku 2 release
 +         import probates.cancelProbate
 +         import performanceTuning.parallelDsvParsing
 +
-+         def census(text: Text): Sheet = supervise(Sheet.parse(text))
++         def census(text: Text): Sheet = supervise(text.read[Sheet])
 +         ```
++
++         Only `read[Sheet]` reads in parts: `rows`, `rowsOf` and `read[value in Dsv]` give
++         their rows as they are read, by one parser.
 +     refer caesura.performanceTuning
 +     refer caesura.Sheet
 +     entry .default   the one in scope when none is imported: `Sequential`
@@ -45,11 +56,35 @@ jiku 2 release
 +         `Dsv.Parallelism.grain`. A sheet is read in as many parts as it has grains, if that is
 +         fewer than `parts`.
 
-@ 1 0 0 1fa04fb8bf3302ff028eba98d45a2b21
-+   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
-+       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
-+       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
-+       scope, and so the one which may read a sheet in parts.
+@ 1 0 0 154180fa9dc8609f1fb36d593a072d82
++       A name which heads more than one column is here once, with the index of the last
++       column it heads; `#headings` has it as often as it was written.
++   entry #headings   the column names in the order of their columns, where the row was read under a header; `Unset` otherwise
++       The header row as it was written, so a heading which is repeated, or two which are
++       both empty, are each here. A row made as `Dsv(data, columns)` has none, and its
++       `#header` is worked out from its `#columns`.
+
+@ 1 0 0 11d76daf05a469d509f1a44c1171f922
++       The row's `#headings`, if it has them. Otherwise each name in `#columns` at its index,
++       with an empty name for a column which has none.
+
+@ 0 5 0 0d0f35b1c4b6b4a2009deb60af58bf90
++   entry .aggregable   reads a stream of text as a `Sheet`, in the `Dsv.Format` in scope
++       The given behind `read[Sheet]` of a source which is streamed, such as a file. Quoted
++       cells may contain the delimiter, line breaks and doubled quotes, and may span the chunks
++       of a stream. Under a header-bearing format the first row is taken as the column names:
++       it is not one of the `#rows`, each row's `Dsv#columns` maps the names to indices, and
++       the sheet's `#columns` lists them, a repeated name as often as it was written. Needs a
+
+@ 0 1 0 1d5ad011bf74224a135d7443d6dd4fc2
++       raised as `Dsv.Error.Reason.MisplacedQuote`. Under a `Dsv.Parallelism` which divides
++       sheets, the stream is gathered into one `Text` first, and read as `.readable` reads it;
++       otherwise it is read as it arrives.
++   entry .readable   reads a `Text` as a `Sheet`, in the `Dsv.Format` in scope
++       The given behind `read[Sheet]` of a `Text`, which is all in memory and is read where
++       it is, giving the sheet `.aggregable` gives of a stream of it. It asks the
++       `Dsv.Parallelism` in scope first, which may read the sheet in parts. Needs a
++       `Tactic[Dsv.Error]`.
 
 @ 2 0 0 1581f242ae3e96391f53fbaa241b3907
 +   entry .Cell   the position of a cell being decoded: the focus each accrued `Dsv.Error` is recorded with
@@ -89,8 +124,8 @@ jiku 2 release
 @ 2 0 0 1fb3bd41a5bbf5d001be0f867e33d45a
 + entry .performanceTuning   the `Dsv.Parallelism`s, each a given to import by name
 +   detail
-+       Whether a long sheet whose text is all in memory is read by several tasks at once: see
-+       `Dsv.Parallelism`. Without an import it is not.
++       Whether `read[Sheet]` reads a long sheet with several tasks at once: see
++       `Dsv.Parallelism`. Without an import it does not.
 +   entry .parallelDsvParsing   a `Dsv.Parallelism` of as many parts as there are processors, for the `Monitor` in scope
 +       It is a given only where there is a `Monitor`, so only within `supervise` or a task;
 +       elsewhere the default stands, and a sheet is read whole.

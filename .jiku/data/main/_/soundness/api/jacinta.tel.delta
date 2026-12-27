@@ -24,6 +24,15 @@ jiku 2 release
 @ 0 1 0 0738a033e11b7b5c10b46b01167e737e
 +       fields with compiletime checking and needs no such import. Deeper updates are written
 
+@ 0 2 0 1efb59d7907c18db0799764053fa0340
++       the default records nothing and pays nothing. A stream is parsed as it arrives, unless
++       a `Json.Parallelism` in scope divides documents and positions are not recorded: then it
++       is gathered into one `Data` first, and read as `.readable` reads it.
++   entry .readable   reads a `Json` from a whole `Data`: the given behind `data.read[Json]`
++       The document is all in memory, and is read where it is, with no stream made of it. It
++       asks the `Json.Parallelism` in scope first, which may read the document in parts,
++       unless `parsing.trackPositions` is in scope. Needs what `.aggregable` needs.
+
 @ 0 1 0 17691f29fc65ddc417ec2f8638c1773a
 +       The `Interpolable` instance for `Json`. The literal is parsed at compiletime, and a
 
@@ -33,10 +42,16 @@ jiku 2 release
 @ 0 1 0 07d7b5fc1ed37d860f5ac8e66b31f6fa
 +     entry .staged   a monomorphic parser generated at compiletime, with no interpretive machinery at runtime
 
-@ 0 1 0 0b68e64fcd2bdd2c1937345cd6c261f3
-+         public reading goes through the `Aggregable` instances. The overload over a single
-+         `Data`, without `holes`, also takes the `Json.Parallelism` in scope, and is the one
-+         way of reading which may read a document in parts.
+@ 0 5 0 037ea70f6f617d6902609234867c271b
+
+@ 1 0 0 1e2e6e902fe7a52618b6398054200c5f
++         The given behind `read[Json.Ast]` of a source which is streamed. Under a
++         `Json.Parallelism` which divides documents, the stream is gathered into one `Data`
++         first, and read as `.readable` reads it; otherwise it is read as it arrives.
++     entry .readable   reads a bare `Json.Ast` from a whole `Data`, raising `Parse.Error`
++         The given behind `data.read[Json.Ast]`: the document is all in memory, and is read
++         where it is. It asks the `Json.Parallelism` in scope first, which may read the
++         document in parts.
 
 @ 3 0 0 1ff656d79465024c0cbfd958370b260b
 +   entry .NumberMode   what becomes of a JSON number too long for the parser's fast path
@@ -81,13 +96,14 @@ jiku 2 release
 +         either way. `.default` is `Scalar`, and `performanceTuning.simdJsonParsing` selects
 +         `Simd`.
 +     entry .default   the tuning in scope when none is imported: `Scalar`
-+   entry .Parallelism   whether a long document which is all in memory is read by several tasks at once
++   entry .Parallelism   whether `read[Json]` reads a long document with several tasks at once
 +     detail
-+         `Json.Ast.parse` of a `Data` asks the `Json.Parallelism` in scope before it reads.
-+         The default, `Sequential`, declines every document, which one parser then reads. One
-+         made by `Json.Parallelism(parts, grain)`, or imported as
-+         `performanceTuning.parallelJsonParsing`, cuts a document of two grains or more into
-+         parts at commas which are certainly outside a string, reads each part with a task of
++         `read[Json]` and `read[Json.Ast]` ask the `Json.Parallelism` in scope before they
++         read. The default, `Sequential`, declines every document, which one parser then
++         reads, from a stream as it arrives. One made by `Json.Parallelism(parts, grain)`, or
++         imported as `performanceTuning.parallelJsonParsing`, needs all the bytes of a
++         document, so a source which is not `Data` is gathered first; it cuts a document of
++         two grains or more into parts at commas which are certainly outside a string, reads each part with a task of
 +         the `Monitor` in scope, and joins what they read into the tree one parser would have
 +         made, node for node. A document which is not valid JSON is read again, whole, so the
 +         `Parse.Error` raised is the sequential parser's; so is a document with no such comma
@@ -100,8 +116,12 @@ jiku 2 release
 +         import probates.cancelProbate
 +         import performanceTuning.parallelJsonParsing
 +
-+         def folio(source: Data): Json = supervise(Json(Json.Ast.parse(source)))
++         def folio(source: Data): Json = supervise(source.read[Json])
 +         ```
++
++         A value read as `read[T in Json]` is read by one parser, with or without a
++         `Json.Parsable`, and so is a document read under `parsing.trackPositions`:
++         `source.read[Json].as[T]` reads the tree in parts, and then decodes it.
 +     refer jacinta.performanceTuning
 +     entry .default   the one in scope when none is imported: `Sequential`
 +     entry .Sequential   every document read whole, by one parser
@@ -119,9 +139,9 @@ jiku 2 release
 + entry .performanceTuning   the `Json.Tuning`s and `Json.Parallelism`s, each a given to import by name
 +   detail
 +       Whether the parser searches what is left of a long string with vectors: see
-+       `Json.Tuning`. Without an import the default is `Scalar`. And whether a long document
-+       which is all in memory is read by several tasks at once: see `Json.Parallelism`. Without
-+       an import it is not.
++       `Json.Tuning`. Without an import the default is `Scalar`. And whether `read[Json]`
++       reads a long document with several tasks at once: see `Json.Parallelism`. Without an
++       import it does not.
 +   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
 +   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
 +   entry .parallelJsonParsing   a `Json.Parallelism` of as many parts as there are processors, for the `Monitor` in scope
@@ -164,3 +184,9 @@ jiku 2 release
 
 @ 0 1 0 1fdff01d11d4de861cc3419e065ac7e1
 + entry .verify   checks a document against a type's schema and re-types it, so its fields can be navigated with compiletime checking
+
+@ 0 1 0 020f04d191a014c30ff9eb7e21590b10
++       `Parser` is the single-pass JSON parser which every `read[Json]`, `read[Json.Ast]`,
+
+@ 0 1 0 1e7a32cbaccf9f6c19981967cc712a24
++       without first joining the input), `read[Json.Ast]`, and the `Json.Parsable` instances
