@@ -202,9 +202,29 @@ object Universe:
         val function = functionArity(name)
 
         if function >= 0 then
+          // The class has a type parameter for each of `apply`'s parameters and one for its
+          // result, as `Function1` has in its file, so that what a `T ?=> R` yields when it is
+          // applied is the `R` it was applied to. Their addresses are ones no file's could be.
+          val addresses: List[Int] = List.range(0, function + 1).map(-100 - _)
+
+          val parameters: List[Type] =
+            List.range(0, function).map { index => Type.TypeRefDirect(-100 - index) }
+
+          val result: Type = Type.TypeRefDirect(-100 - function)
+
+          val names: List[Text] =
+            List.range(1, function + 1).map { index => t"T$index" } + List(t"R")
+
+          val terms: List[Text] = List.range(1, function + 1).map { index => t"x$index" }
+          val applyType: Type = Type.Method(-1, terms, parameters, result, Clause.Plain)
+
           val params = List.fill(function)(t"java.lang.Object").join(t",")
-          val apply = builtin(t"apply", t"($params)java.lang.Object", anyType)
-          make(List(t"java.lang.Object")).copy(members = List(apply))
+          val apply = builtin(t"apply", t"($params)java.lang.Object", applyType)
+
+          make(List(t"java.lang.Object")).copy
+            ( members            = List(apply),
+              typeParams         = names.map((_, unbounded)),
+              typeParamAddresses = addresses )
 
         else
           Unset
@@ -1036,7 +1056,13 @@ class Universe(source: Universe.Source):
         // class); its classfile is `Outer$Inner` either way.
         val flat = flattened(rest.map(Universe.encode))
         val classPath = if directory == t"" then t"$flat.class" else t"$directory/$flat.class"
-        result = source.read(classPath).let: data => fromClassfile(Classfile(data))
+
+        // A classfile found by joining nested names is the class asked for only if it is nested
+        // in another, as its `InnerClasses` say. A top-level class may have a dollar in its own
+        // name: the carrier of the top-level definitions of `kernel.scala` in `kyo` is
+        // `kyo.kernel$package$`, which is not the package object of a package `kyo.kernel`.
+        result = source.read(classPath).let(Classfile(_)).let: classfile =>
+          if rest.size > 1 && classfile.outer.absent then Unset else fromClassfile(classfile)
 
       split -= 1
 
@@ -2084,36 +2110,72 @@ class Universe(source: Universe.Source):
 
               // A constructor is declared to return `Unit`, but applying one yields an instance
               // of the type it was selected on.
-              if text == t"<init>" then Resolution.Term(constructing(seen, path), owner.scope)
+              if text == t"<init>"
+              then Resolution.Term(constructing(seen, path, owner.scope), owner.scope)
               else Resolution.Term(seenFrom(seen, path, owner), owner.scope)
+
+      // A constructor selected on an alias which takes parameters — an exported class is the
+      // lambda `[linen] =>> Basket[linen]` — is that of the class the alias applies, whatever it
+      // applies it to.
+      case Resolution.Alias(arity, apply, aliasScope, _, false)
+        if arity > 0 && text == t"<init>" =>
+        val any: Type = Universe.classRef(t"scala.Any")
+        termMember(apply(List.fill(arity)(any)), name, aliasScope, path)
 
       case other => other
 
-  // A constructor's type with the type it constructs as its result.
-  private def constructing(tpe: Type, constructed: Type): Type = tpe match
-    case Type.Poly(address, names, bounds, result) =>
-      Type.Poly(address, names, bounds, constructing(result, constructed))
+  // A constructor's type with the type it constructs as its result. A class constructed through
+  // an alias of it — the `[linen] =>> Basket[linen]` an `export` of `Basket` makes — is the alias
+  // applied to the constructor's own type parameters, which are the class's: the alias alone is
+  // no type an instance could have. `scope` is the constructor's.
+  private def constructing(tpe: Type, constructed: Type, scope: Optional[Scope]): Type =
+    tpe match
+      case Type.Poly(address, names, bounds, result) =>
+        val parameters: List[Type] =
+          clauseAddresses(address, names, scope, typeClause = true) match
+            case Nil       => List.range(0, names.size).map(Type.Param(address, _))
+            case addresses => addresses.map(Type.TypeRefDirect(_))
 
-    case Type.Method(address, names, params, result, clause) =>
-      Type.Method(address, names, params, constructing(result, constructed), clause)
+        // The constructed type is pinned to the scope it was spelled in, or has none to be read
+        // in.
+        val instance: Type = resolve(constructed, Unset) match
+          case Resolution.Alias(arity, _, _, _, _) if arity > 0 && arity == names.size =>
+            Type.Applied(constructed, parameters)
 
-    case _ => constructed
+          case _ => constructed
 
-  // A member's type as seen from a stable prefix (the compiler's `asSeenFrom`): the declaring
-  // class's `this`, and the type members selected on it, come to refer to the prefix, so that a
+        Type.Poly(address, names, bounds, constructing(result, instance, scope))
+
+      case Type.Method(address, names, params, result, clause) =>
+        Type.Method(address, names, params, constructing(result, constructed, scope), clause)
+
+      case _ => constructed
+
+  // A member's type as seen from its prefix (the compiler's `asSeenFrom`): the declaring class's
+  // `this`, and the type members selected on it, come to refer to the prefix, so that a
   // refinement of the prefix's type (`x.Transport` with `x: Schematic { type Transport = T }`)
   // answers for them. The prefix is pinned to the scope it is spelled in, since the member's type
   // is read in the declaring class's.
+  //
+  // A prefix which is an application and no path — `contextual.encode(field)`, with `contextual`
+  // an inline method giving the instance in context — is seen from just the same. The compiler
+  // has the type member of such a prefix's type there, which is what the selection of one on an
+  // application resolves to: the alias a refinement of the application's type gives it, or its
+  // bound.
   private def seenFrom(tpe: Type, pinned: Type, owner: Universe.ClassInfo): Type =
-    def stable(prefix: Type): Boolean = prefix match
+    def prefixed(prefix: Type): Boolean = prefix match
       case Type.TermRef(_, _) | Type.TermRefIn(_, _, _) | Type.TermRefDirect(_)
         | Type.TermRefLocal(_, _) | Type.This(_) =>
         true
 
-      case Type.Foreign(_, inner) => stable(inner)
+      case Type.Applied(Type.TermRef(_, _) | Type.TermRefIn(_, _, _) | Type.TermRefDirect(_)
+        | Type.TermRefLocal(_, _) | Type.AppliedTerms(_, _), _) | Type.AppliedTerms(_, _) =>
+        true
+
+      case Type.Foreign(_, inner) => prefixed(inner)
       case _                      => false
 
-    if !stable(pinned) then tpe else
+    if !prefixed(pinned) then tpe else
 
       def ownerThis(cls: Type): Boolean = classOf(cls, owner.scope).lay(false): info =>
         info.fullName == owner.fullName || derivesFrom(owner, info.fullName)
