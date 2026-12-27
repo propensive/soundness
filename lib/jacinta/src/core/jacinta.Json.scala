@@ -1926,11 +1926,11 @@ object Json extends Json1, Dynamic:
 
         // The parser consumes an `Iterator`, which only the stdlib view of a `Chain` offers.
         def aggregate(source: Chain[Data]): Json.Ast =
-          if parallelism.divides then Json.Ast.parse(Aggregable.bytesData.aggregate(source))
+          if parallelism.divides then Json.Ast.parse(parallelism.gather(source))
           else Json.Ast.parse(source.iterator)
 
         override def accept(consume stream: (Stream[Data] over Credit)^): Json.Ast =
-          if parallelism.divides then Json.Ast.parse(Aggregable.bytesData.accept(stream))
+          if parallelism.divides then Json.Ast.parse(parallelism.gather(stream))
           else Json.Ast.parse(stream)
 
     // `Data` which is all in memory is read where it is, and not as a stream of one block:
@@ -3587,11 +3587,11 @@ object Json extends Json1, Dynamic:
 
       // The parser consumes an `Iterator`, which only the stdlib view of a `Chain` offers.
       def aggregate(bytes: Chain[Data]): Json =
-        if gathers then readJson(Aggregable.bytesData.aggregate(bytes))
+        if gathers then readJson(parallelism.gather(bytes))
         else readJson(bytes.iterator)
 
       override def accept(consume stream: (Stream[Data] over Credit)^): Json =
-        if gathers then readJson(Aggregable.bytesData.accept(stream)) else readJson(stream)
+        if gathers then readJson(parallelism.gather(stream)) else readJson(stream)
 
       // A document whose positions are recorded is read by one parser.
       private def gathers: Boolean = tracking match
@@ -3827,6 +3827,13 @@ object Json extends Json1, Dynamic:
 
     object Sequential extends Parallelism:
       private[jacinta] def divides: Boolean = false
+
+      private[jacinta] def gather(source: Chain[Data]): Data =
+        panic(m"a document which one parser reads is not gathered")
+
+      private[jacinta] def gather(consume stream: (Stream[Data] over Credit)^): Data =
+        panic(m"a document which one parser reads is not gathered")
+
       private[jacinta] def attempt(source: Data, mode: NumberMode, tuning: Tuning): Any = Declined
 
     // A document of at least `2*grain` is read as `parts` parts, or as many of `grain` as it
@@ -3839,6 +3846,12 @@ object Json extends Json1, Dynamic:
 
       new Parallelism:
         private[jacinta] def divides: Boolean = true
+
+        private[jacinta] def gather(source: Chain[Data]): Data =
+          Aggregable.bytesData.aggregate(source)
+
+        private[jacinta] def gather(consume stream: (Stream[Data] over Credit)^): Data =
+          Aggregable.bytesData.accept(stream)
 
         private[jacinta] def attempt(source: Data, mode: NumberMode, tuning: Tuning): Any =
           val count = (source.length/grain.long.max(1L)).min(parts.toLong).toInt
@@ -3866,6 +3879,12 @@ object Json extends Json1, Dynamic:
     // Whether any document would be read in parts: one which arrives as a stream is
     // gathered, all of it, only if so.
     private[jacinta] def divides: Boolean
+
+    // All of a document which arrives in blocks. Asked only of a parallelism which divides,
+    // and a method of it so that a program which reads every document with one parser does
+    // not link what gathers one (#2815).
+    private[jacinta] def gather(source: Chain[Data]): Data
+    private[jacinta] def gather(consume stream: (Stream[Data] over Credit)^): Data
 
     // The document, read in parts; or `Parallelism.Declined`.
     private[jacinta] def attempt(source: Data, mode: NumberMode, tuning: Tuning): Any

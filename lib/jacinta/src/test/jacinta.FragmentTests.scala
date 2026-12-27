@@ -132,6 +132,12 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
 
     private[jacinta] def divides: Boolean = divided
 
+    private[jacinta] def gather(source: Chain[Data]): Data =
+      Aggregable.bytesData.aggregate(source)
+
+    private[jacinta] def gather(stream: Stream[Data] over Credit): Data =
+      Aggregable.bytesData.accept(stream)
+
     private[jacinta] def attempt(source: Data, mode: Json.NumberMode, tuning: Json.Tuning): Any =
       asked.incrementAndGet()
       Json.Parallelism.Declined
