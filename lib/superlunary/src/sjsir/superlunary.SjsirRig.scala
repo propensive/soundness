@@ -120,6 +120,10 @@ trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
   // What the program is linked as, and the edges of a toolchain which can link it.
   protected def linkage(using Tactic[Rig.Error]): (Artifact, List[Toolchain.Edge])
 
+  // The objects whose `main` the program starts with: the entry point, unless the runtime calls
+  // what the program exports instead.
+  protected def entryPoints: List[EntryPoint] = List(EntryPoint(fqcn"SuperlunaryMain"))
+
   // Where, under the directory the program is linked into, the runtime is to find it.
   protected def linked(directory: Path on Local): Path on Local
 
@@ -131,7 +135,7 @@ trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
     directory
 
   // The TASTy files already compiled into `recompiled`, by their path under a classpath root.
-  private val known: scala.collection.mutable.HashSet[String] = scala.collection.mutable.HashSet()
+  private var known: List[Text] = Nil
 
   private def counterpart(using Tactic[Rig.Error]): List[Text] =
     val entries = counterparts.classpath(t"sjsir")
@@ -170,13 +174,13 @@ trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
 
   // Compiles, for Scala.js, the classes whose TASTy is at `paths`; the classes they name in
   // turn are found by the next link.
-  private def recompile(paths: List[String])(using Tactic[Rig.Error]): Unit =
+  private def recompile(paths: List[Text])(using Tactic[Rig.Error]): Unit =
     val sources = jnf.Files.createTempDirectory(recompiled, "tasty").nn
 
     val files: List[Text] = paths.map: path =>
-      val file = sources.resolve(path).nn
+      val file = sources.resolve(path.s).nn
       jnf.Files.createDirectories(file.getParent)
-      val stream = classloader.java.getResourceAsStream(path).nn
+      val stream = classloader.java.getResourceAsStream(path.s).nn
       try jnf.Files.copy(stream, file) finally stream.close()
       Universal.toString(file).tt
 
@@ -191,12 +195,21 @@ trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
       + files
 
     val reporter = dotty.tools.dotc.reporting.StoreReporter()
-    dotty.tools.dotc.Main.process(scala.Array.from(options.stdlib.map(_.s)), reporter)
+    var count: Int = 0
+    options.each { option => count += 1 }
+    val words: scala.Array[String] = new scala.Array[String](count)
+    var index: Int = 0
+
+    options.each: option =>
+      words(index) = option.s
+      index += 1
+
+    dotty.tools.dotc.Main.process(words, reporter)
 
     if reporter.hasErrors then
       var said: List[Text] = Nil
       reporter.allErrors.foreach { error => said ::= error.message.tt }
-      val names: Text = paths.map(_.tt).join(t", ")
+      val names: Text = paths.join(t", ")
       val errors: Text = said.reverse.join(t"; ")
 
       abort:
@@ -223,12 +236,12 @@ trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
       lines.reverse
 
     // The TASTy of the classes the last link was without, which have not been compiled yet.
-    def wanted: List[String] =
-      var paths: List[String] = Nil
+    def wanted: List[Text] =
+      var paths: List[Text] = Nil
 
       said.each: line =>
         SjsirRig.absent(line.s).let(tasty(_)).let: path =>
-          if !known.contains(path) && !paths.stdlib.contains(path) then paths ::= path
+          if (known + paths).find(_ == path.tt).absent then paths ::= path.tt
 
       paths
 
@@ -279,7 +292,7 @@ trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
                     artifact,
                     (out / "linked").on[Local],
                     Nil,
-                    List(EntryPoint(fqcn"SuperlunaryMain")) )
+                    entryPoints )
 
               (Unset: Optional[Rig.Error])
 
@@ -314,7 +327,7 @@ trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
         val paths = wanted
         if paths.nil then abort(error) else
           recompile(paths)
-          paths.each(known.add(_))
+          known = known + paths
           settle()
 
     settle()

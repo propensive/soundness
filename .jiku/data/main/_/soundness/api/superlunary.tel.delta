@@ -7,7 +7,7 @@ jiku 2 release
 +     - `superlunary.transport` — `Stage`, `Stageable`, `References` and the `embeddings`
 +       package: what a staged program and its rig both know, built for every platform.
 +     - `superlunary.core` — `Rig` and `Counterparts`: the machinery any rig is built from.
-+     - `superlunary.sjsir` — the rig `Node`, whose block is compiled for Scala.js.
++     - `superlunary.sjsir` — the rigs `Node` and `Wasmtime`, whose block is compiled for Scala.js.
 
 @ 0 1 0 098bbc467893c04b15c565f4c1c17c6f
 +     All but `deleteOnShutdown` is exported to the `soundness` umbrella, and the `embeddings` choice package

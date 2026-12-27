@@ -136,6 +136,7 @@ column  A dispatch returns
 row  `Jvm`  in a fresh JVM subprocess  the output
 row  `Isolation`  in the same process, under an isolated classloader  the output
 row  `Node`  compiled for Scala.js and run by Node, as a script or as a WebAssembly module  the output
+row  `Wasmtime`  compiled for Scala.js, linked as a WASI component and run by wasmtime  the output
 row  `Enclave`  packaged as a standalone executable, for tests  an `Enclave.Launcher`
 row  `Bench`, `Stress`, `Profile`  in a controlled JVM, measured as a [benchmark](../../standards/benchmarking.md)  the output
 ```
@@ -144,26 +145,45 @@ row  `Bench`, `Stress`, `Profile`  in a controlled JVM, measured as a [benchmark
 
 A block need not run on a JVM. `Node()` is a rig which compiles its block for Scala.js, links it
 into a script, and runs that script under `node` for each dispatch; `Node(Node.Engine.WebAssembly)`
-links the same code into a WebAssembly module, which Node's WebAssembly engine runs. A block is
-dispatched to either as it is to `Jvm`, and its spliced values and its result cross as JSON.
+links the same code into a WebAssembly module, which Node's WebAssembly engine runs. `Wasmtime()`
+links it into a WASI component which exports `wasi:cli/run`, and runs it under `wasmtime`; it may
+be given the `Wasi.World` to link against, and has one of its own which imports every interface
+Soundness has a WASI backend for. A block is dispatched to any of them as it is to `Jvm`, and its
+spliced values and its result cross as JSON. All three are a `SjsirRig`, which does everything
+but run the program.
 
 The block is compiled a second time, for a platform the program it is written in is not running
-on, so it is compiled against what the program's dependencies are *there*: their Scala.js
-builds, and not the classes the JVM has loaded. Nothing in a running program knows where those
-are. Its build does, and says so in a manifest it names to the compiler, which a `Counterparts`
-value reads: one is found, where a `Node` is made, by a macro which takes the manifest's name
-from the compiler's settings. A build must therefore be asked for the dependencies in the other
-universe as well as this one. In a Fury build that is a `cross sjsir` line beneath each
-`include` the block needs.
+on, and is linked with what it names *there*. For the program's dependencies that is their
+Scala.js builds, and not the classes the JVM has loaded. Nothing in a running program knows where
+those are. Its build does, and says so in a manifest it names to the compiler, which a
+`Counterparts` value reads: one is found, where a rig is made, by a macro which takes the
+manifest's name from the compiler's settings. A build must therefore be asked for the
+dependencies in the other universe as well as this one. In a Fury build that is a `cross sjsir`
+line beneath each `include` the block needs.
 
-Two things follow. A block dispatched to such a rig may name only definitions of those
-dependencies, and nothing of the module it is written in, since that module is built for the
-JVM alone. And where a definition is written differently for each platform, it is the other
-platform's which the block gets: a block is a way to ask what a piece of code does, or how long
-it takes, somewhere else.
+A block may also name what the build has *not* made for Scala.js: the definitions of the module
+it is written in, most of all, so that a block and the code around it share what they share
+anywhere else. The JVM's compiler leaves beside each class the TASTy it was made from, which is
+everything the compiler knew of the definition before it chose a platform to write it for. When
+the linker finds the program to need a class it was not given, the rig compiles that class for
+Scala.js from its TASTy, and links again, until nothing is missing. Three things follow:
 
-The first dispatch of a block pays for its compilation and its link, which is a few seconds;
-each later dispatch pays only for starting `node`.
+- Only what the block reaches is compiled, and a whole source file's top-level class at a time. A
+  block which calls a method of a large object pays for that object once, for as long as the rig
+  lasts.
+- An object the block reaches is initialized on the other platform, so its fields are too. A
+  field whose value needs the JVM — a file, a thread, the rig itself — stops the link, with the
+  linker's account of what was missing; keep what a block shares in an object of its own.
+- A macro called in such a class is expanded again, since TASTy is written before macros are
+  expanded, and is told what the build told it the first time.
+
+Where a definition is written differently for each platform, it is the other platform's which the
+block gets: a block is a way to ask what a piece of code does, or how long it takes, somewhere
+else.
+
+The first dispatch of a block pays for its compilation and its link, which is a few seconds, and
+a second or so more for each round of classes compiled from TASTy; each later dispatch pays only
+for starting `node` or `wasmtime`.
 
 ### Writing a rig
 

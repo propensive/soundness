@@ -4150,7 +4150,7 @@ project stratiform
     include binary-staged
 
 project superlunary
-  description  Quoted Scala compiled at runtime and run elsewhere: in a fresh JVM, an isolated classloader, or Node
+  description  Quoted Scala compiled at runtime and run elsewhere: in a fresh JVM, an isolated classloader, Node or wasmtime
   use library prelude
   host openjdk.org/jdk 17
 
@@ -4182,8 +4182,10 @@ project superlunary
     include scala-lang.org/scala3-staging 3.11
 
   module sjsir
-    # JVM only: stages a quote for Scala.js, links it and runs it under Node
+    # JVM only: stages a quote for Scala.js, links it and runs it under Node or wasmtime. Its
+    # resources are the WIT of the world a component is linked against
     source lib/superlunary/src/sjsir/*.scala
+    source lib/superlunary/res/sjsir/** resource
     include core
     include anthology/link
     include eucalyptus/core

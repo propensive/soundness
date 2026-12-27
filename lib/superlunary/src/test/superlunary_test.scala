@@ -142,3 +142,32 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
       test(m"a quote dispatched to Node's WebAssembly engine returns its value"):
         sum(List(1, 2, 3, 40), 1000000000000L)
       . assert(_ == 46000000000000L)
+
+    if !Wasmtime.available then
+      jl.System.out.nn.println("superlunary: `wasmtime` is not on the path; its tests are skipped")
+    else suite(m"Dispatching to wasmtime"):
+      given Classloader = Classloader[Tests.type]
+      val wasmtime = Wasmtime()
+
+      def lines(sonnet: Int, verse: Text): Text = wasmtime.dispatch:
+        ' {
+            val number: Int = ${sonnet}
+            val line: Text = ${verse}
+            t"${Sonnet(number).title}: ${Verse.couplet(line)} (${Tests.quatrains(number)})"
+          }
+
+      test(m"a quote dispatched to wasmtime returns the value its body constructs"):
+        lines(18, t"so long lives this")
+      . assert(_ == t"Sonnet 18: so long lives this, so long lives this (3)")
+
+      test(m"a second dispatch to wasmtime splices its own values"):
+        lines(126, t"o thou, my lovely boy")
+      . assert(_ == t"Sonnet 126: o thou, my lovely boy, o thou, my lovely boy (0)")
+
+      test(m"what a quote prints under wasmtime is not taken for its result"):
+        wasmtime.dispatch:
+          ' {
+              jl.System.out.nn.println("the staged code printed this")
+              Tests.quatrains(18) + 1
+            }
+      . assert(_ == 4)
