@@ -62,7 +62,7 @@ package dsvFormats:
   given ssvFormat: Dsv.Format = Dsv.Format(false, ' ', '"', '"')
   given ssvWithHeaderFormat: Dsv.Format = Dsv.Format(true, ' ', '"', '"')
 
-// Whether a long sheet whose text is all in memory is read by several threads at once (see
+// Whether `read[Sheet]` reads a long sheet with several threads at once (see
 // `Dsv.Parallelism`). It is not, by default; `parallelDsvParsing` divides one among the
 // processors, as tasks of the `Monitor` in scope, and `sequentialDsvParsing` restores the
 // default within a scope which has imported it.

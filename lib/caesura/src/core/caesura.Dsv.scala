@@ -591,14 +591,14 @@ object Dsv extends Dsv1:
 
     def doublingEscapes: Boolean = quote == escape
 
-  // Whether a sheet whose text is all in memory (`Sheet.parse`) may be read by several
-  // threads at once. The text is cut where rows seem to begin (`Division.cut`), each part is
-  // read by a task of its own, which reads on until a row of its own ends where a later part
-  // begins, and the rows of the parts which follow one from another are the sheet: the rows
-  // one parser would have read, wherever the cuts fell. A sheet with a row which is in
-  // error is read again, whole, for its errors. `Sequential` is the default;
-  // `performanceTuning.parallelDsvParsing` divides a sheet among the processors, within the
-  // `Monitor` it is imported under.
+  // Whether a sheet may be read by several threads at once, as `read[Sheet]` reads one where
+  // it may. The text, gathered first if it is not all in memory, is cut where rows seem to
+  // begin (`Division.cut`), each part is read by a task of its own, which reads on until a
+  // row of its own ends where a later part begins, and the rows of the parts which follow one
+  // from another are the sheet: the rows one parser would have read, wherever the cuts fell.
+  // A sheet with a row which is in error is read again, whole, for its errors. `Sequential`
+  // is the default; `performanceTuning.parallelDsvParsing` divides a sheet among the
+  // processors, within the `Monitor` it is imported under.
   object Parallelism:
     given default: Parallelism = Sequential
 
@@ -612,6 +612,7 @@ object Dsv extends Dsv1:
     val grain: Int = 32768
 
     object Sequential extends Parallelism:
+      private[caesura] def divides: Boolean = false
       private[caesura] def attempt(text: Text, format: Format): Optional[Sheet] = Unset
 
     // A sheet of at least `2*grain` characters is read as `parts` parts, or as many of
@@ -623,6 +624,8 @@ object Dsv extends Dsv1:
     :   Parallelism^{monitor, probate} =
 
       new Parallelism:
+        private[caesura] def divides: Boolean = true
+
         private[caesura] def attempt(text: Text, format: Format): Optional[Sheet] =
           val count = (text.s.length/grain.max(1)).min(parts)
 
@@ -644,6 +647,10 @@ object Dsv extends Dsv1:
                 Division.join(parts).let: joined => Sheet.assemble(joined.rows, format)
 
   abstract class Parallelism:
+    // Whether any sheet would be read in parts: one which arrives as a stream is gathered,
+    // all of it, only if so.
+    private[caesura] def divides: Boolean
+
     // The sheet, read in parts; or `Unset`.
     private[caesura] def attempt(text: Text, format: Format): Optional[Sheet]
 
@@ -651,7 +658,15 @@ object Dsv extends Dsv1:
   trait Redesignation:
     def transform(name: Text): Text
 
-case class Dsv(data: Array[Text]^{}, columns: Optional[Map[Text, Int]] = Unset) extends Dynamic:
+// A row: its cells, and what it was read under, if that was a row of headings. `columns` is
+// the column each heading names, and `headings` every heading in the order of its column. The
+// two differ for a sheet in which a heading is repeated: `headings` has it as often as it was
+// written, and `columns` has it once, naming the last column it heads.
+case class Dsv
+  ( data:     Array[Text]^{},
+    columns:  Optional[Map[Text, Int]] = Unset,
+    headings: Optional[Array[Text]^{}] = Unset )
+extends Dynamic:
   // Capturing evidence: a decoder built from a `Tactic` captures it, which a context bound
   // cannot say.
   def as[cell](using decodable: (cell is Decodable in Dsv)^)
@@ -660,9 +675,14 @@ case class Dsv(data: Array[Text]^{}, columns: Optional[Map[Text, Int]] = Unset) 
 
     decodable.decoded(this)
 
-  def header: Optional[Array[Text]^{}] = columns.let: map =>
-    val columns = map.stdlib.map(_.swap)
-    Array.tabulate(columns.size)(columns(_))
+  // The headings in the order of their columns: those the row was read under, or, for a row
+  // which was made with `columns` alone, the name of each column which has one, and an empty
+  // heading for each which has none.
+  def header: Optional[Array[Text]^{}] = headings.or:
+    columns.let: map =>
+      val names = map.stdlib.map(_.swap)
+      val width = names.keys.foldLeft(0) { (width, index) => width.max(index + 1) }
+      Array.tabulate(width)(names.getOrElse(_, t""))
 
 
   def selectDynamic[value](field: String)(using erased dynamical: (? >: Dsv) is Dynamical)

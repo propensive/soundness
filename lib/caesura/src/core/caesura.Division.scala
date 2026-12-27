@@ -197,7 +197,7 @@ private[caesura] object Division:
     found
 
   // Where the rows begin, after the headings of a format which has them, and the headings.
-  final class Prelude(val origin: Int, val columns: Optional[Map[Text, Int]])
+  final class Prelude(val origin: Int, val columns: Optional[Sheet.Headings])
 
   // The rows one part read, and the part which begins where it stopped: the number of parts,
   // if it read to the end of the text, or -1 if it could not be read.
@@ -231,7 +231,7 @@ private[caesura] object Division:
       origin:  Int,
       cuts:    Scroll[Int],
       index:   Int,
-      columns: Optional[Map[Text, Int]],
+      columns: Optional[Sheet.Headings],
       format:  Dsv.Format )
   :   Part =
 

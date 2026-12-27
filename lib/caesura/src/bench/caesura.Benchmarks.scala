@@ -62,8 +62,8 @@ enum Corpus:
   case Tiny, Medium, MediumQuoted, Large, Tsv
 
 // How a long sheet is read: by one parser from its text, as parts by two, four or eight tasks,
-// by one parser from a stream of its text, which is how `read[Sheet]` reads, or by Univocity,
-// whose time is what a machine's speed that day is measured by.
+// by one parser from a stream of its text, which is how a sheet which is not all in memory is
+// read, or by Univocity, whose time is what a machine's speed that day is measured by.
 enum Reading:
   case Whole, Two, Four, Eight, Streamed, Univocity
 
@@ -426,7 +426,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
     def divisible(shape: String): Unit =
       import dsvFormats.csvFormat
       val text = caesura.Benchmarks.long(shape, 262144)
-      val whole = Sheet.parse(text)
+      val whole = text.read[Sheet]
 
       val parts: Optional[Sheet] =
         supervise(Dsv.Parallelism(4, 1024).attempt(text, summon[Dsv.Format]))
@@ -457,7 +457,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
                 case Reading.Whole =>
                   '{
                       import dsvFormats.csvFormat
-                      Sheet.parse(caesura.Benchmarks.long($name, $chars))
+                      caesura.Benchmarks.long($name, $chars).read[Sheet]
                   }
 
                 case Reading.Two =>
@@ -466,7 +466,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
 
                       supervise:
                         given Dsv.Parallelism = Dsv.Parallelism(2, 1024)
-                        Sheet.parse(caesura.Benchmarks.long($name, $chars))
+                        caesura.Benchmarks.long($name, $chars).read[Sheet]
                   }
 
                 case Reading.Four =>
@@ -475,7 +475,7 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
 
                       supervise:
                         given Dsv.Parallelism = Dsv.Parallelism(4, 1024)
-                        Sheet.parse(caesura.Benchmarks.long($name, $chars))
+                        caesura.Benchmarks.long($name, $chars).read[Sheet]
                   }
 
                 case Reading.Eight =>
@@ -484,13 +484,13 @@ object Benchmarks extends Suite("dsv-bench", m"Caesura benchmarks") uses parasit
 
                       supervise:
                         given Dsv.Parallelism = Dsv.Parallelism(8, 1024)
-                        Sheet.parse(caesura.Benchmarks.long($name, $chars))
+                        caesura.Benchmarks.long($name, $chars).read[Sheet]
                   }
 
                 case Reading.Streamed =>
                   '{
                       import dsvFormats.csvFormat
-                      caesura.Benchmarks.long($name, $chars).read[Sheet]
+                      Chain(caesura.Benchmarks.long($name, $chars)).read[Sheet]
                   }
 
                 case Reading.Univocity =>

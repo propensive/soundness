@@ -74,13 +74,32 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
     Universal.toString(builder).nn
 
-  // What one parser makes of a sheet, or that it is in error.
+  // What one parser makes of a sheet whose text is all in memory, or that it is in error.
   def whole(text: String)(using Dsv.Format): String =
-    try describe(Sheet.parse(text.tt)) catch case error: Dsv.Error => "error"
-
-  // The same, by the way every sheet was read before there was another.
-  def streamed(text: String)(using Dsv.Format): String =
     try describe(text.tt.read[Sheet]) catch case error: Dsv.Error => "error"
+
+  // A text as it would arrive from a source which is read a block at a time.
+  def blocks(text: String, size: Int): Chain[Text] =
+    def recur(start: Int): List[Text] =
+      if start >= text.length then Nil
+      else text.substring(start, (start + size).min(text.length)).nn.tt :: recur(start + size)
+
+    recur(0).to[Chain]
+
+  // What one parser makes of a sheet which arrives five characters at a time.
+  def streamed(text: String)(using Dsv.Format): String =
+    try describe(blocks(text, 5).read[Sheet]) catch case error: Dsv.Error => "error"
+
+  // A `Dsv.Parallelism` which reads nothing, and counts the sheets it is asked to.
+  class Witness(divided: Boolean) extends Dsv.Parallelism:
+    val asked: java.util.concurrent.atomic.AtomicInteger =
+      new java.util.concurrent.atomic.AtomicInteger(0)
+
+    private[caesura] def divides: Boolean = divided
+
+    private[caesura] def attempt(text: Text, format: Dsv.Format): Optional[Sheet] =
+      asked.incrementAndGet()
+      Unset
 
   def scroll(first: Int): Scroll[Int] =
     val scroll: Scroll[Int] = Scroll()
@@ -451,13 +470,13 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
       test(m"A sheet is read by four tasks as it is by one"):
         supervise:
           given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
-          describe(Sheet.parse(long.tt))
+          describe(long.tt.read[Sheet])
       . assert(_ == whole(long))
 
       test(m"A sheet is read by seven tasks as it is by one"):
         supervise:
           given (Dsv.Parallelism^) = Dsv.Parallelism(7, 64)
-          describe(Sheet.parse(long.tt))
+          describe(long.tt.read[Sheet])
       . assert(_ == whole(long))
 
       test(m"A sheet with headings is read by tasks as it is by one"):
@@ -465,16 +484,70 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
 
         supervise:
           given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
-          describe(Sheet.parse((headings+long).tt))
+          describe((headings+long).tt.read[Sheet])
       . assert: found =>
           import dsvFormats.csvWithHeaderFormat
           found == whole(headings+long)
 
+      test(m"A sheet with a heading repeated is read by tasks as it is by one"):
+        import dsvFormats.csvWithHeaderFormat
+
+        supervise:
+          given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
+          describe(("speaker,line,speaker\n"+long).tt.read[Sheet])
+      . assert: found =>
+          import dsvFormats.csvWithHeaderFormat
+          found == whole("speaker,line,speaker\n"+long)
+
       test(m"A sheet is read in parts through the given which is imported"):
         import performanceTuning.parallelDsvParsing
         val longer = cast(40000)
-        supervise(describe(Sheet.parse(longer.tt))) == whole(longer)
+        supervise(describe(longer.tt.read[Sheet])) == whole(longer)
       . assert(_ == true)
+
+      test(m"A sheet which arrives in blocks is read by tasks as it is by one"):
+        supervise:
+          given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
+          describe(blocks(long, 1000).read[Sheet])
+      . assert(_ == whole(long))
+
+      test(m"A sheet which arrives as bytes is read by tasks as it is by one"):
+        import charsets.utf8Charset
+        import textSanitizers.skipSanitizer
+
+        supervise:
+          given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
+          describe(long.tt.sysData.read[Sheet])
+      . assert(_ == whole(long))
+
+      // Only text which is all in memory is offered to a `Dsv.Parallelism` which would not
+      // divide a sheet: so it is read where it is, and not as a stream of it.
+      test(m"A sheet read from its text is offered to be read in parts"):
+        val witness = Witness(false)
+        given Dsv.Parallelism = witness
+        long.tt.read[Sheet]
+        witness.asked.get
+      . assert(_ == 1)
+
+      test(m"A sheet which arrives in blocks is offered to be read in parts"):
+        val witness = Witness(true)
+        given Dsv.Parallelism = witness
+        describe(blocks(long, 1000).read[Sheet])
+      . assert(_ == whole(long))
+
+      test(m"A sheet which arrives in blocks is offered once"):
+        val witness = Witness(true)
+        given Dsv.Parallelism = witness
+        blocks(long, 1000).read[Sheet]
+        witness.asked.get
+      . assert(_ == 1)
+
+      test(m"A sheet in blocks is not gathered where none would be divided"):
+        val witness = Witness(false)
+        given Dsv.Parallelism = witness
+        blocks(long, 1000).read[Sheet]
+        witness.asked.get
+      . assert(_ == 0)
 
       test(m"A sheet of the length of four parts is divided"):
         supervise:
@@ -496,7 +569,7 @@ object DivisionTests extends Suite("dsv-division", m"Caesura sheets read in part
         capture[Dsv.Error]:
           supervise:
             given (Dsv.Parallelism^) = Dsv.Parallelism(4, 64)
-            Sheet.parse(text.tt)
+            text.tt.read[Sheet]
       . assert: error =>
           val text = long+"puck,sp\"rite\n"+long
-          error == capture[Dsv.Error](Sheet.parse(text.tt))
+          error == capture[Dsv.Error](text.tt.read[Sheet])
