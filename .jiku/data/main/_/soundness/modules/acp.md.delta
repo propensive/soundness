@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 10a2117ac8a12dbe1d7277674832ea53
++ def register(using Acp.Registry^): Unit = Acp.updated:
+
+@ 0 1 0 12e6e63f340cf2f70b5dd82e22e5cd29
++ def allowAlways(using Acp.Registry^): Unit = Acp.permission:
+
+@ 0 1 0 14531aacb26e7aa30418d568441c63c7
++ def files(using Acp.Registry^): Unit =

@@ -1,6 +1,7 @@
 # Streams merged under a supervisor
 
-Merging several streams runs a pump for each of them, on a thread of its own. A pump is a
+Merging several streams runs a pump for each of them, on a thread of its own. Each input is a
+`Stream.Source`, from which its pump opens the stream it reads. A pump is a
 task, and a task must belong to a scope, so a `Confluence` cannot be made where nothing
 supervises it.
 
@@ -13,7 +14,12 @@ frame
       import threads.platformThreads, probates.cancelProbate
       import strategies.throwUnsafely
 
-      val merged = Confluence(Stream(t"Viola"), Stream(t"Olivia"), Stream(t"Orsino")).memoize
+      val merged =
+        Confluence
+          ( Stream.Source(Stream(t"Viola")),
+            Stream.Source(Stream(t"Olivia")),
+            Stream.Source(Stream(t"Orsino")) )
+        . memoize
 frame
   label Within a supervised scope
   highlight supervise  the scope which owns the pumps
@@ -22,7 +28,11 @@ frame
       import strategies.throwUnsafely
 
       val merged = supervise:
-        Confluence(Stream(t"Viola"), Stream(t"Olivia"), Stream(t"Orsino")).memoize
+        Confluence
+          ( Stream.Source(Stream(t"Viola")),
+            Stream.Source(Stream(t"Olivia")),
+            Stream.Source(Stream(t"Orsino")) )
+        . memoize
 ##
 ```
 

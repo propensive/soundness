@@ -191,7 +191,7 @@ FUEL_JAVA_OPTIONS ?= -Xmx10g -XX:+ExitOnOutOfMemoryError
 FUELCHECK ?=
 fuelcheck: docs
 	python3 etc/check-fuel-compiler.py
-	./mill -j $(JOBS) test.assembly + ambience.wasi.jar + aviation.wasi.jar + capricious.wasi.jar + coaxial.wasi.jar + galilei.wasi.jar + telekinesis.wasi.jar + turbulence.wasi.jar + telekinesis.forms.jar + breviloquence.http.jar + caesura.http.jar + locomotion.http.jar + eucalyptus.gcp.jar + orthodoxy.server.jar
+	./mill -j $(JOBS) test.assembly + ambience.wasi.jar + aviation.wasi.jar + capricious.wasi.jar + coaxial.wasi.jar + galilei.wasi.jar + telekinesis.wasi.jar + turbulence.wasi.jar + telekinesis.forms.jar + breviloquence.http.jar + caesura.http.jar + locomotion.http.jar + eucalyptus.gcp.jar + orthodoxy.server.jar + larceny.plugin.jar
 	$(if $(FUELCHECK),,-$(FUEL) quit >/dev/null 2>&1)
 	FUEL_JAVA_OPTIONS="$(FUEL_JAVA_OPTIONS)" $(FUEL) compile $(FUELCHECK)
 

@@ -1,3 +1,12 @@
 jiku 2 release
 
 @ 0 2 0 15de6baf18eb7327196d453f38a95f82
+
+@ 0 1 0 0c0baddf7b096eac1d339f623ce81d91
++ when all of them have. Each input is given as a `Stream.Source`, from which its pump opens the
++ stream it reads. It draws on [concurrency](concurrency.md), so it runs inside a
+
+@ 0 3 0 0b69ddf0a49a3d1e130ce0fdbd88916b
++ val first = Stream.Source(Stream(t"one"))
++ val second = Stream.Source(Stream(t"two"))
++ val third = Stream.Source(Stream(t"three"))

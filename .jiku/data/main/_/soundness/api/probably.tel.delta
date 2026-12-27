@@ -17,6 +17,10 @@ jiku 2 release
 @ 0 1 0 031ecc5b80cebe431533da8abb3980a6
 +       number")`: a compiletime-checked Java identifier which addresses the test in selections
 
+@ 0 2 0 1d220ce772d35721067a3243ccbeab69
++       The per-run state, kept in an `Atomic.Ref`. It is public only so that `#runner` can be an
++       `inline given` reading it; a suite's body reaches the runner through `#runner`, and a host through
+
 @ 4 0 0 10a4b421fd36d3b10eb6104a0c0b07e9
 +       import probably.TestEvent
 

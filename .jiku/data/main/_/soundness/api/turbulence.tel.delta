@@ -31,5 +31,15 @@ jiku 2 release
 
 @ 0 1 0 07a7cacaee6cba4f0eff25b51688e713
 
+@ 0 1 0 038ead6baeaa1a870f0b385c7e30bb99
++         Confluence
++           ( Stream.Source(Stream(t"one")),
++             Stream.Source(Stream(t"two")),
++             Stream.Source(Stream(t"three")) )
++         . memoize
+
+@ 0 1 0 0c53ef06dc1633850aa75c857515c97e
++   entry .apply   the merged stream of any number of `Stream.Source[medium]` sources
+
 @ 0 1 0 08b1aefd506af305013c4a5adbe42a08
 +       `Interface[Wit](cp"/turbulence/cli.wit")`: the resource is checked at compiletime, and
