@@ -181,7 +181,7 @@ jiku 2 language
 !       `Json.Tuning`. Without an import the default is `Scalar`.
 !   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
 !   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
-@ 0 6 0 1ea02efc9c1e9a3401794a08a1a17478
+@ 0 6 0 07a1fcb8aa78e23410b41092be0a2cec
 +       解析器是否用向量搜索长字符串剩下的部分：参见 `Json.Tuning`。
 +       不导入时默认是 `Scalar`。
 +   entry .simdJsonParsing   `Json.Tuning.Simd`：长字符串的其余部分用向量搜索

@@ -73,7 +73,8 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
   detail
       A `Dsv` is a single row: its `#data` is the row's cells as `Text`, in order, and its
       `#columns` maps each column name to its index when the row was parsed under a
-      header-bearing format (and is `Unset` otherwise). It is the value a `Sheet`'s rows are
+      header-bearing format (and is `Unset` otherwise), as its `#headings` are those names in
+      the order of their columns. It is the value a `Sheet`'s rows are
       made of, what `rows` yields from a stream, and the `Form` of every row codec: a type
       is `Decodable in Dsv` if it can be read from a row, and `Encodable in Dsv` if it can be
       written as one.
@@ -114,7 +115,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
       `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
       names comes from parsing under a header-bearing format, or from the case-class
-      constructor, `Dsv(data, columns)`.
+      constructor, `Dsv(data, columns)` or `Dsv(data, columns, headings)`.
   entry .optionalDecodable   decodes an `Optional` field: a missing cell is `Unset`, a present one is decoded by the inner type
       A row with no cells — a short positional row, or a header column the row lacks — decodes
       to `Unset`; a present cell, even an empty one, is decoded by the inner type's
@@ -360,6 +361,44 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
     entry #Quote   the quote character as a stable identifier, for use in patterns
     entry #Escape   the escape character as a stable identifier, for use in patterns
     entry #doublingEscapes   whether a quote is escaped by doubling it: whether `#escape` is `#quote`
+  entry .Parallelism   whether `read[Sheet]` reads a long sheet with several tasks at once
+    detail
+        `read[Sheet]` asks the `Dsv.Parallelism` in scope before it reads. The default,
+        `Sequential`, declines every sheet, which one parser then reads, from a stream as it
+        arrives. One made by `Dsv.Parallelism(parts, grain)`, or imported as
+        `performanceTuning.parallelDsvParsing`, needs all the text of a sheet, so a source
+        which is not `Text` is gathered first; it cuts a text of two grains or more into parts
+        where rows seem to begin, and reads each part with a task of the `Monitor` in scope.
+        From the middle of a text there is no telling whether a line break ends a row or lies
+        inside a quoted cell, so each cut is a guess: every part reads on until a row of its
+        own ends where a later part begins, and a part which began inside a quoted cell is
+        read through by the part before it, and not used. The rows are those one parser reads,
+        in the same order, wherever the cuts fall. A sheet with a misplaced quote is read
+        again, whole, so the `Dsv.Error`s raised are one parser's.
+
+        ```scala
+        import soundness.*
+        import dsvFormats.csvFormat
+        import strategies.throwUnsafely
+        import threads.virtualThreads
+        import probates.cancelProbate
+        import performanceTuning.parallelDsvParsing
+
+        def census(text: Text): Sheet = supervise(text.read[Sheet])
+        ```
+
+        Only `read[Sheet]` reads in parts: `rows`, `rowsOf` and `read[value in Dsv]` give
+        their rows as they are read, by one parser.
+    refer caesura.performanceTuning
+    refer caesura.Sheet
+    entry .default   the one in scope when none is imported: `Sequential`
+    entry .Sequential   every sheet read whole, by one parser
+    entry .grain   the least length of a part, in characters, unless another is given: 32,768
+        A sheet shorter than two grains is read whole.
+    entry .apply   a `Parallelism` of at most `parts` parts, none shorter than `grain`, whose tasks are the `Monitor`'s in scope
+        `parts` is the number of processors unless it is given, and `grain` is
+        `Dsv.Parallelism.grain`. A sheet is read in as many parts as it has grains, if that is
+        fewer than `parts`.
   entry .Redesignation   how a camel-case member name is mapped to a header name, for dynamic access to a row's cells
     detail
         A single-method trait: `#transform` maps a Scala name such as `targetPerson` to the
@@ -381,6 +420,12 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
     entry #transform   maps a member name to the header text it should match
   entry #data   the row's cells, in order
   entry #columns   the index of each column by its name, where the data had a header; `Unset` otherwise
+      A name which heads more than one column is here once, with the index of the last
+      column it heads; `#headings` has it as often as it was written.
+  entry #headings   the column names in the order of their columns, where the row was read under a header; `Unset` otherwise
+      The header row as it was written, so a heading which is repeated, or two which are
+      both empty, are each here. A row made as `Dsv(data, columns)` has none, and its
+      `#header` is worked out from its `#columns`.
   entry #as   decodes the row as a type which is `Decodable in Dsv`, such as any case class
       Needs a `Tactic[Dsv.Error]`, and accrues through the `Foci[Sheet.Cell]` in scope, which is
       the default unless an accruing strategy such as `Validate[…, Sheet.Cell]` supplies one.
@@ -395,6 +440,8 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
       Dsv(t"Nick", t"Bottom").as[FullName]   // FullName(t"Nick", t"Bottom")
       ```
   entry #header   the column names in order, where the row has them; `Unset` otherwise
+      The row's `#headings`, if it has them. Otherwise each name in `#columns` at its index,
+      with an empty name for a column which has none.
   entry #apply   reads the cell of a named column, decoded to any type `Decodable in Text`
       `row[Int](t"age")` is `Unset` if the row has no column names or no such column, and
       otherwise the cell decoded by the type's `Decodable in Text`, which may raise through
@@ -504,13 +551,21 @@ entry .Sheet   delimited data held in memory: every row, with the format and col
   refer caesura.Dsv
   refer caesura.Dsv.Format
   refer caesura.rows
-  entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
-      The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
-      doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
-      first row is taken as the column names: it is not one of the `#rows`, each row's
-      `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
+  entry .aggregable   reads a stream of text as a `Sheet`, in the `Dsv.Format` in scope
+      The given behind `read[Sheet]` of a source which is streamed, such as a file. Quoted
+      cells may contain the delimiter, line breaks and doubled quotes, and may span the chunks
+      of a stream. Under a header-bearing format the first row is taken as the column names:
+      it is not one of the `#rows`, each row's `Dsv#columns` maps the names to indices, and
+      the sheet's `#columns` lists them, a repeated name as often as it was written. Needs a
       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
-      raised as `Dsv.Error.Reason.MisplacedQuote`.
+      raised as `Dsv.Error.Reason.MisplacedQuote`. Under a `Dsv.Parallelism` which divides
+      sheets, the stream is gathered into one `Text` first, and read as `.readable` reads it;
+      otherwise it is read as it arrives.
+  entry .readable   reads a `Text` as a `Sheet`, in the `Dsv.Format` in scope
+      The given behind `read[Sheet]` of a `Text`, which is all in memory and is read where
+      it is, giving the sheet `.aggregable` gives of a stream of it. It asks the
+      `Dsv.Parallelism` in scope first, which may read the sheet in parts. Needs a
+      `Tactic[Dsv.Error]`.
   entry .showable   renders a sheet as delimited text in the `Dsv.Format` in scope, one line per row
       Rows are joined with a line feed, with no trailing one; each row is rendered as
       `Dsv.showable` renders it, quoting only the cells which need it. A header is not
@@ -693,6 +748,15 @@ entry .dsvFormats   the standard delimited formats — CSV, TSV and space-separa
   entry .tsvWithHeaderFormat   tab-separated values whose first row names the columns
   entry .ssvFormat   space-separated values, with no header row
   entry .ssvWithHeaderFormat   space-separated values whose first row names the columns
+
+entry .performanceTuning   the `Dsv.Parallelism`s, each a given to import by name
+  detail
+      Whether `read[Sheet]` reads a long sheet with several tasks at once: see
+      `Dsv.Parallelism`. Without an import it does not.
+  entry .parallelDsvParsing   a `Dsv.Parallelism` of as many parts as there are processors, for the `Monitor` in scope
+      It is a given only where there is a `Monitor`, so only within `supervise` or a task;
+      elsewhere the default stands, and a sheet is read whole.
+  entry .sequentialDsvParsing   `Dsv.Parallelism.Sequential`, the default: restores it where `parallelDsvParsing` is imported
 
 entry .dsvRedesignations   the mappings from camel-case member names to header names, for dynamic access, to import by name
   detail

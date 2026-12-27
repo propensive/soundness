@@ -155,10 +155,12 @@ enum JsonParser:
 enum Document:
   case Example1, Example2, Example3, Users, Logs, Integers, Decimals, Prose, Indented, Accented
 
-// How a large document is read: by one parser, as parts by two, four or eight tasks, or by
-// Jackson, whose time is what a machine's speed that day is measured by.
+// How a large document is read: by one parser from its bytes, as parts by two, four or eight
+// tasks, by one parser from a stream of its bytes, which is how a document which is not all
+// in memory is read, or by Jackson, whose time is what a machine's speed that day is measured
+// by.
 enum Reading:
-  case Whole, Two, Four, Eight, Jackson
+  case Whole, Two, Four, Eight, Streamed, Jackson
 
 // The lengths of the large documents.
 enum Extent(val bytes: Int):
@@ -644,12 +646,12 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
           parser match
             case JsonParser.Merino =>
-              '{ Json.Ast.parse(jacinta.Benchmarks.utf8($text)) }
+              '{ jacinta.Benchmarks.utf8($text).read[Json.Ast] }
 
             case JsonParser.MerinoSimd =>
               '{
                   import performanceTuning.simdJsonParsing
-                  Json.Ast.parse(jacinta.Benchmarks.utf8($text))
+                  jacinta.Benchmarks.utf8($text).read[Json.Ast]
               }
 
             case JsonParser.MerinoTracking =>
@@ -858,7 +860,10 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       // in-Long fast path (every wei/gas value here is >15 nibbles).
       bench(m"Parse file with Merino (Full / Bcd scala.Array[Double])")
         (target = 1*Second, operationSize = size6):
-        '{ Json.Ast.parse(jacinta.Benchmarks.jsonBytes6)(using jacinta.Json.NumberMode.Full) }
+        '{
+            given jacinta.Json.NumberMode = jacinta.Json.NumberMode.Full
+            jacinta.Benchmarks.jsonBytes6.read[Json.Ast]
+        }
 
       bench(m"Parse file with Merino (Full, tracking)")
         (target = 1*Second, operationSize = size6):
@@ -866,11 +871,17 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
       bench(m"Parse file with Merino (Bcd single Long)")
         (target = 1*Second, operationSize = size6):
-        '{ Json.Ast.parse(jacinta.Benchmarks.jsonBytes6)(using jacinta.Json.NumberMode.Bcd) }
+        '{
+            given jacinta.Json.NumberMode = jacinta.Json.NumberMode.Bcd
+            jacinta.Benchmarks.jsonBytes6.read[Json.Ast]
+        }
 
       bench(m"Parse file with Merino (Double)")
         (target = 1*Second, operationSize = size6):
-        '{ Json.Ast.parse(jacinta.Benchmarks.jsonBytes6)(using jacinta.Json.NumberMode.Double) }
+        '{
+            given jacinta.Json.NumberMode = jacinta.Json.NumberMode.Double
+            jacinta.Benchmarks.jsonBytes6.read[Json.Ast]
+        }
 
       bench(m"Parse file with Jawn")(target = 1*Second, operationSize = size6):
         ' {
@@ -980,7 +991,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     // be divided, before either is timed.
     def divisible(shape: String): Unit =
       val document = jacinta.Benchmarks.large(shape, 262144)
-      val whole = Json(Json.Ast.parse(document))
+      val whole = Json(document.read[Json.Ast])
 
       val parts: Any =
         supervise:
@@ -1019,28 +1030,31 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
               reading match
                 case Reading.Whole =>
-                  '{ Json.Ast.parse(jacinta.Benchmarks.large($name, $bytes)) }
+                  '{ jacinta.Benchmarks.large($name, $bytes).read[Json.Ast] }
 
                 case Reading.Two =>
                   '{
                       supervise:
                         given Json.Parallelism = Json.Parallelism(2, rudiments.Memory(1024L))
-                        Json.Ast.parse(jacinta.Benchmarks.large($name, $bytes))
+                        jacinta.Benchmarks.large($name, $bytes).read[Json.Ast]
                   }
 
                 case Reading.Four =>
                   '{
                       supervise:
                         given Json.Parallelism = Json.Parallelism(4, rudiments.Memory(1024L))
-                        Json.Ast.parse(jacinta.Benchmarks.large($name, $bytes))
+                        jacinta.Benchmarks.large($name, $bytes).read[Json.Ast]
                   }
 
                 case Reading.Eight =>
                   '{
                       supervise:
                         given Json.Parallelism = Json.Parallelism(8, rudiments.Memory(1024L))
-                        Json.Ast.parse(jacinta.Benchmarks.large($name, $bytes))
+                        jacinta.Benchmarks.large($name, $bytes).read[Json.Ast]
                   }
+
+                case Reading.Streamed =>
+                  '{ Chain(jacinta.Benchmarks.large($name, $bytes)).read[Json.Ast] }
 
                 case Reading.Jackson =>
                   '{
@@ -1071,28 +1085,31 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
 
             reading match
               case Reading.Whole =>
-                '{ Json.Ast.parse(jacinta.Benchmarks.large("records", $bytes)) }
+                '{ jacinta.Benchmarks.large("records", $bytes).read[Json.Ast] }
 
               case Reading.Two =>
                 '{
                     supervise:
                       given Json.Parallelism = Json.Parallelism(2, rudiments.Memory(1024L))
-                      Json.Ast.parse(jacinta.Benchmarks.large("records", $bytes))
+                      jacinta.Benchmarks.large("records", $bytes).read[Json.Ast]
                 }
 
               case Reading.Four =>
                 '{
                     supervise:
                       given Json.Parallelism = Json.Parallelism(4, rudiments.Memory(1024L))
-                      Json.Ast.parse(jacinta.Benchmarks.large("records", $bytes))
+                      jacinta.Benchmarks.large("records", $bytes).read[Json.Ast]
                 }
 
               case Reading.Eight =>
                 '{
                     supervise:
                       given Json.Parallelism = Json.Parallelism(8, rudiments.Memory(1024L))
-                      Json.Ast.parse(jacinta.Benchmarks.large("records", $bytes))
+                      jacinta.Benchmarks.large("records", $bytes).read[Json.Ast]
                 }
+
+              case Reading.Streamed =>
+                '{ Chain(jacinta.Benchmarks.large("records", $bytes)).read[Json.Ast] }
 
               case Reading.Jackson =>
                 '{
@@ -1513,7 +1530,7 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
   // overflow the parser's 14-nibble compact-BCD path and materialise as
   // `JsonBcd` values, so this exercises the printer's high-precision
   // number path on a realistic input rather than a microcase.
-  lazy val blockchainAst: Json.Ast = unsafely(Json.Ast.parse(jsonBytes6))
+  lazy val blockchainAst: Json.Ast = unsafely(jsonBytes6.read[Json.Ast])
 
   // Example 7: a 1000-element array of small integers — the workload the
   // unboxed `Array[Long]` AST node was designed to accelerate (no per-

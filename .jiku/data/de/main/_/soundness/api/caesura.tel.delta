@@ -6,7 +6,41 @@ jiku 2 language
 +     hängt von `gesticulate` ab. Alles außer `DsvReader` wird in das `soundness`-Umbrella exportiert, und die
 +     Auswahlpakete verschmelzen mit den gleichnamigen Paketen des Umbrellas.
 
-@ 0 34 0 03f320e495d18b3214b15b80abd09213
+!   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
+!       `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
+!       names comes from parsing under a header-bearing format, or from the case-class
+!       constructor, `Dsv(data, columns)`.
+!   entry .optionalDecodable   decodes an `Optional` field: a missing cell is `Unset`, a present one is decoded by the inner type
+!       A row with no cells — a short positional row, or a header column the row lacks — decodes
+!       to `Unset`; a present cell, even an empty one, is decoded by the inner type's
+!       `Decodable in Dsv`. Both answers are policies chosen in `optionalityOptions`: a strict
+!       `Decodable.Absence in Dsv` raises `Dsv.Error.Reason.Absent` for a missing cell, and a
+!       lenient `Decodable.Fault in Dsv` reads a cell the inner decoder rejects as `Unset`.
+!       The defaults are lenient absence and strict faults. Needs a `Dsv.Format` and a
+!       `Tactic[Dsv.Error]`.
+!   entry .encoder   writes any type which is `Encodable in Text` as a one-cell row
+!   entry .int   decodes the first cell of a row as an `Int`, raising `Dsv.Error` and continuing if it cannot
+!       As every primitive cell decoder: a missing cell raises `Dsv.Error.Reason.Absent` and an
+!       unparseable one `Dsv.Error.Reason.Unparseable(cell, t"Int")`, each through `raise`, so
+!       that an accruing strategy collects the error and decoding goes on with `0`. Needs a
+!       `Dsv.Format` and a `Tactic[Dsv.Error]`.
+!   entry .long   decodes the first cell of a row as a `Long`, raising `Dsv.Error` and continuing if it cannot
+!   entry .double   decodes the first cell of a row as a `Double`, raising `Dsv.Error` and continuing if it cannot
+!   entry .float   decodes the first cell of a row as a `Float`, raising `Dsv.Error` and continuing if it cannot
+!   entry .boolean   decodes the first cell of a row as a `Boolean`: only `true` and `false` are accepted
+!       Any other text, including `TRUE` or `1`, raises `Dsv.Error.Reason.Unparseable` and
+!       decoding continues with `false`.
+!   entry .text   decodes the first cell of a row as `Text`; raises `Dsv.Error` only if the cell is missing
+!   entry .string   decodes the first cell of a row as a `String`; raises `Dsv.Error` only if the cell is missing
+!   entry .decodableDerivation   derives a row decoder for any product type, taking its fields' cells in turn
+!       Each field takes as many cells as its span (`Spannable`): one for a field which is
+!       `Decodable in Text`, and the sum of its own fields' spans for a nested case class. Under
+!       a header-bearing format, each field is instead found by the column of its own name,
+!       exactly as the field is spelled, and a field whose column is absent receives an empty
+!       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
+!       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
+!       decoded cleanly.
+@ 0 34 0 14c3d92d9bf3546a01324eea3bcea2b1
 +   entry .apply   erzeugt eine Zeile aus ihren Zellen, als Argumente oder als `Iterable[Text]` gegeben
 +       `Dsv(t"a", t"b")` und `Dsv(cells)` erzeugen eine Zeile ohne Spaltennamen. Eine Zeile mit
 +       Spaltennamen entsteht durch Parsen unter einem Format mit Kopfzeile oder über den
@@ -60,6 +94,80 @@ jiku 2 language
 +         Ein Byte-Offset ist nicht verfügbar: Der Parser liest Text, der bereits aus Bytes dekodiert
 +         wurde.
 +   entry .Format   die Konventionen eines Formats mit Trennzeichen: Kopfzeile, Trennzeichen, Anführungs- und Escape-Zeichen
+
+!   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
+!       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
+!       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
+!       scope, and so the one which may read a sheet in parts.
+!   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
+!       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
+!       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
+!       first row is taken as the column names: it is not one of the `#rows`, each row's
+!       `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
+!       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
+!       raised as `Dsv.Error.Reason.MisplacedQuote`.
+!   entry .showable   renders a sheet as delimited text in the `Dsv.Format` in scope, one line per row
+!       Rows are joined with a line feed, with no trailing one; each row is rendered as
+!       `Dsv.showable` renders it, quoting only the cells which need it. A header is not
+!       written: the sheet's `#columns` are not rendered.
+!   entry .streamable   renders a sheet as a stream of text, one row and a line feed per chunk
+!       Needs a `Dsv.Format`. This is what lets a sheet be written to any sink which takes a
+!       stream of `Text`.
+!   entry .inspectable   a debug rendering of a sheet's format, column names and cells, needing no format
+!       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: each cell inspected as
+!       `Text`, so a cell which contains a delimiter cannot be mistaken for two, as it could in
+!       the `show` rendering.
+!   entry .tabular   renders a sheet as an `escritoire` table, with a column per header name or per position
+!       The columns are the sheet's `#columns` where it has them, and otherwise the numbers
+!       `1`, `2`, … up to the width of the first row; each column is collapsible, and a cell
+!       the row lacks is empty.
+!   entry .abstractable   sends a sheet as an HTTP body, as `text/csv`, or `text/tab-separated-values` for a tab delimiter
+!       Needs a `Codepage` to encode the text and a `Dsv.Format`; the media type is chosen from
+!       the delimiter of the sheet's own `#format`.
+!   entry #rows   the rows, in order, each a `Dsv`; the header row is not among them
+!   entry #format   the `Dsv.Format` the sheet was parsed under, or `Unset` for one built by hand
+!   entry #columns   the column names from the header row, in order; `Unset` if the data had no header
+!   entry #as   decodes every row as a type which is `Decodable in Dsv`, into a `List`
+!       Needs a `Tactic[Dsv.Error]` and a `Foci[Sheet.Cell]`, which is the default unless an
+!       accruing strategy supplies one.
+@ 0 39 0 1adfc833a5f5ac991adf1a949ef633cd
++   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
++       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
++       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
++       scope, and so the one which may read a sheet in parts.
++   entry .aggregable   liest Text als `Sheet`, im `Dsv.Format` im Geltungsbereich
++       Das Given hinter `read[Sheet]`. Quotierte Zellen dürfen das Trennzeichen, Zeilenumbrüche
++       und verdoppelte Anführungszeichen enthalten und sich über die Chunks eines Streams
++       erstrecken. Unter einem Format mit Kopfzeile wird die erste Zeile als Spaltennamen
++       genommen: Sie gehört nicht zu den `#rows`, die `Dsv#columns` jeder Zeile bilden die Namen
++       auf Indizes ab, und die `#columns` des Sheets listen sie auf. Braucht eine
++       `Tactic[Dsv.Error]`, über die ein nach dem Beginn einer nicht quotierten Zelle gefundenes
++       Anführungszeichen als `Dsv.Error.Reason.MisplacedQuote` ausgelöst wird.
++   entry .showable   stellt ein Sheet als Text mit Trennzeichen im `Dsv.Format` im Geltungsbereich dar, eine Zeile je Datenzeile
++       Die Zeilen werden mit einem Zeilenvorschub verbunden, ohne abschließenden; jede Zeile wird
++       so dargestellt, wie `Dsv.showable` sie darstellt, wobei nur die Zellen quotiert werden, die
++       es brauchen. Eine Kopfzeile wird nicht geschrieben: Die `#columns` des Sheets werden nicht
++       dargestellt.
++   entry .streamable   stellt ein Sheet als Stream von Text dar, eine Zeile und ein Zeilenvorschub je Chunk
++       Braucht ein `Dsv.Format`. Dadurch kann ein Sheet in jede Senke geschrieben werden, die einen
++       Stream von `Text` nimmt.
++   entry .inspectable   eine Debug-Darstellung von Format, Spaltennamen und Zellen eines Sheets, die kein Format braucht
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: Jede Zelle wird als `Text`
++       inspiziert, sodass eine Zelle, die ein Trennzeichen enthält, nicht für zwei gehalten werden
++       kann, wie es in der `show`-Darstellung möglich wäre.
++   entry .tabular   stellt ein Sheet als `escritoire`-Tabelle dar, mit einer Spalte je Kopfzeilenname oder je Position
++       Die Spalten sind die `#columns` des Sheets, wo es sie hat, und sonst die Zahlen `1`, `2`, …
++       bis zur Breite der ersten Zeile; jede Spalte ist wegfallfähig, und eine Zelle, die der Zeile
++       fehlt, ist leer.
++   entry .abstractable   sendet ein Sheet als HTTP-Rumpf, als `text/csv` oder, bei einem Tabulator als Trennzeichen, als `text/tab-separated-values`
++       Braucht eine `Codepage`, um den Text zu kodieren, und ein `Dsv.Format`; der Medientyp wird
++       nach dem Trennzeichen des eigenen `#format` des Sheets gewählt.
++   entry #rows   die Zeilen, der Reihe nach, jede ein `Dsv`; die Kopfzeile gehört nicht dazu
++   entry #format   das `Dsv.Format`, unter dem das Sheet geparst wurde, oder `Unset` bei einem von Hand gebauten
++   entry #columns   die Spaltennamen aus der Kopfzeile, der Reihe nach; `Unset`, wenn die Daten keine Kopfzeile hatten
++   entry #as   dekodiert jede Zeile als einen Typ, der `Decodable in Dsv` ist, in eine `List`
++       Braucht eine `Tactic[Dsv.Error]` und ein `Foci[Sheet.Cell]`, was die Voreinstellung ist, sofern
++       nicht eine sammelnde Strategie eines bereitstellt.
 
 @ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
 +   entry .unchangedRedesignation   der Membername unverändert: `targetPerson` entspricht der Kopfzeile `targetPerson`

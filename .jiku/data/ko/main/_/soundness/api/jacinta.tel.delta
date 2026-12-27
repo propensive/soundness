@@ -216,7 +216,7 @@ jiku 2 language
 !       `Json.Tuning`. Without an import the default is `Scalar`.
 !   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
 !   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
-@ 0 6 0 1ea02efc9c1e9a3401794a08a1a17478
+@ 0 6 0 07a1fcb8aa78e23410b41092be0a2cec
 +       파서가 긴 문자열의 남은 부분을 벡터로 검색하는지 여부입니다. `Json.Tuning`을
 +       참고하십시오. 임포트가 없으면 기본값은 `Scalar`입니다.
 +   entry .simdJsonParsing   `Json.Tuning.Simd`: 긴 문자열의 나머지를 벡터로 검색함

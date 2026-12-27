@@ -21,6 +21,7 @@ lib/breviloquence/src/core/breviloquence.inlining.scala	2	0	1
 lib/burdock/src/core/burdock.internal.scala	1	0	0
 lib/cacophony/src/core/cacophony.Audio.scala	3	2	0
 lib/cacophony/src/core/cacophony.Pcm.scala	1	0	0
+lib/caesura/src/core/caesura.Division.scala	1	0	0
 lib/caesura/src/core/caesura.Dsv.scala	3	4	0
 lib/caesura/src/core/caesura.Sheet.scala	5	0	3
 lib/camouflage/src/core/camouflage.LruCache.scala	1	0	0

@@ -117,6 +117,31 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
   def whole(document: Data)(using Json.NumberMode): String =
     try storage(Json.Ast.parse(document)) catch case error: Parse.Error => "error"
 
+  // A document as it would arrive from a source which is read a block at a time.
+  def blocks(text: String, size: Int): Chain[Data] =
+    def recur(start: Int): List[Data] =
+      if start >= text.length then Nil
+      else data(text.substring(start, (start + size).min(text.length)).nn) :: recur(start + size)
+
+    recur(0).to[Chain]
+
+  // A `Json.Parallelism` which reads nothing, and counts the documents it is asked to.
+  class Witness(divided: Boolean) extends Json.Parallelism:
+    val asked: java.util.concurrent.atomic.AtomicInteger =
+      new java.util.concurrent.atomic.AtomicInteger(0)
+
+    private[jacinta] def divides: Boolean = divided
+
+    private[jacinta] def gather(source: Chain[Data]): Data =
+      Aggregable.bytesData.aggregate(source)
+
+    private[jacinta] def gather(stream: Stream[Data] over Credit): Data =
+      Aggregable.bytesData.accept(stream)
+
+    private[jacinta] def attempt(source: Data, mode: Json.NumberMode, tuning: Json.Tuning): Any =
+      asked.incrementAndGet()
+      Json.Parallelism.Declined
+
   def scroll(first: Int): Scroll[Int] =
     val scroll: Scroll[Int] = Scroll()
     scroll.append(first)
@@ -737,7 +762,88 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
       test(m"A document is read in parallel through the given"):
         supervise:
           given Json.Parallelism = Json.Parallelism(4, 1.kib)
-          storage(Json.Ast.parse(records))
+          storage(records.read[Json.Ast])
+      . assert(_ == whole(records))
+
+      test(m"A document is read as Json in parallel through the given"):
+        supervise:
+          given Json.Parallelism = Json.Parallelism(4, 1.kib)
+          storage(records.read[Json].root)
+      . assert(_ == whole(records))
+
+      test(m"A document which arrives in blocks is read by tasks as by one"):
+        supervise:
+          given Json.Parallelism = Json.Parallelism(4, 1.kib)
+          storage(blocks(cast(3000), 1000).read[Json.Ast])
+      . assert(_ == whole(records))
+
+      test(m"A document in blocks is read as Json by tasks as by one"):
+        supervise:
+          given Json.Parallelism = Json.Parallelism(4, 1.kib)
+          storage(blocks(cast(3000), 1000).read[Json].root)
+      . assert(_ == whole(records))
+
+      test(m"A document which arrives as text is read by tasks as by one"):
+        supervise:
+          given Json.Parallelism = Json.Parallelism(4, 1.kib)
+          storage(cast(3000).tt.read[Json].root)
+      . assert(_ == whole(records))
+
+      test(m"A document in blocks is read by one parser as it is whole"):
+        storage(blocks(cast(3000), 1000).read[Json].root)
+      . assert(_ == whole(records))
+
+      // Only a document which is all in memory is offered to a `Json.Parallelism` which
+      // would not divide one: so it is read where it is, and not as a stream of it.
+      test(m"A document read from its bytes is offered to be read in parts"):
+        val witness = Witness(false)
+        given Json.Parallelism = witness
+        records.read[Json.Ast]
+        witness.asked.get
+      . assert(_ == 1)
+
+      test(m"A document read as Json from its bytes is offered"):
+        val witness = Witness(false)
+        given Json.Parallelism = witness
+        records.read[Json]
+        witness.asked.get
+      . assert(_ == 1)
+
+      test(m"A document which arrives in blocks is offered once"):
+        val witness = Witness(true)
+        given Json.Parallelism = witness
+        blocks(cast(3000), 1000).read[Json.Ast]
+        witness.asked.get
+      . assert(_ == 1)
+
+      test(m"A document in blocks, read as Json, is offered once"):
+        val witness = Witness(true)
+        given Json.Parallelism = witness
+        blocks(cast(3000), 1000).read[Json]
+        witness.asked.get
+      . assert(_ == 1)
+
+      test(m"A document in blocks is not gathered where none would be divided"):
+        val witness = Witness(false)
+        given Json.Parallelism = witness
+        blocks(cast(3000), 1000).read[Json.Ast]
+        blocks(cast(3000), 1000).read[Json]
+        witness.asked.get
+      . assert(_ == 0)
+
+      test(m"A document whose positions are recorded is read by one parser"):
+        import parsing.trackPositions
+        val witness = Witness(true)
+        given Json.Parallelism = witness
+        records.read[Json]
+        blocks(cast(3000), 1000).read[Json]
+        witness.asked.get
+      . assert(_ == 0)
+
+      test(m"A declined document in blocks is the document"):
+        val witness = Witness(true)
+        given Json.Parallelism = witness
+        storage(blocks(cast(3000), 1000).read[Json].root)
       . assert(_ == whole(records))
 
       test(m"A document shorter than two grains is not divided"):
@@ -764,8 +870,8 @@ object FragmentTests extends Suite("json-fragment", m"Jacinta JSON fragment pars
       test(m"An invalid document has the same error read in parallel"):
         supervise:
           given Json.Parallelism = Json.Parallelism(4, 1.kib)
-          capture[Parse.Error](Json.Ast.parse(broken)).message.text
-      . assert(_ == capture[Parse.Error](Json.Ast.parse(broken)).message.text)
+          capture[Parse.Error](broken.read[Json.Ast]).message.text
+      . assert(_ == capture[Parse.Error](broken.read[Json.Ast]).message.text)
 
       test(m"A document is read many times over by tasks"):
         supervise:

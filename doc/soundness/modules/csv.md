@@ -160,6 +160,10 @@ locally:
   Out.println(t"last,first\nBottom,Nick".read[FullName in Dsv].inspect)
 ```
 
+A header row may name two columns the same, or leave several of them unnamed. A `Sheet` keeps
+every heading in its `columns`, in the order they were written, and a name which is repeated
+reads the last column it heads.
+
 ### Formats
 
 The format in scope decides the delimiter and the quoting. Each delimiter has a plain format
@@ -399,6 +403,48 @@ Each field of a directly parsed product reads one cell through its `Decodable in
 instance, or is itself a product of such fields. A field which has only a `Decodable in Dsv`
 instance keeps its type on the row decoder: declare no `Dsv.Parsable` for the type, and import
 no mode.
+
+### Reading a long sheet in parts
+
+A long sheet can be read by several threads at once. Where `read[Sheet]` is asked to, it cuts
+the text into as many parts as there are processors, each where a row begins, a task reads each
+part, and the rows are put together in their order. It is asked by an import, and its tasks
+belong to the [`supervise`](concurrency.md) block the sheet is read in:
+
+```scala fuel
+typecheck
+##
+import threads.virtualThreads
+import probates.cancelProbate
+import performanceTuning.parallelDsvParsing
+
+def census(text: Text): Sheet = supervise(text.read[Sheet])
+```
+
+Without the import, or outside a `supervise` block, one parser reads the whole text, and the
+sheet is the same either way. From the middle of a text there is no telling whether a line
+break ends a row or sits inside a quoted cell, so each cut is a guess. A wrong guess costs
+time, and never a row: the task before it reads on through the part which was cut wrongly. A
+sheet shorter than 65,536 characters is always read whole, since starting the tasks would cost
+more than they save. With four fast processors, a megabyte of rows is read in less than half
+the time one parser takes.
+
+`Dsv.Parallelism` gives a different number of parts, or a different least length of a part, in
+characters:
+
+```scala fuel
+typecheck
+##
+def quarto(text: Text): Sheet =
+  supervise:
+    given Dsv.Parallelism = Dsv.Parallelism(2, 1000000)
+    text.read[Sheet]
+```
+
+A sheet is read in parts from all of its text. A `Text` is all there already; a source which
+is streamed, such as a file, is gathered into one `Text` first, where the import asks for
+parts, and is otherwise read as it arrives. Only `read[Sheet]` reads in parts: `rows` and
+`rowsOf` give each row as it is read, by one parser.
 
 ### Related
 

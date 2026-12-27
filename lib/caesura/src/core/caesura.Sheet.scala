@@ -95,21 +95,36 @@ object Sheet:
               Column[Dsv, Text, Text](name, sizing = columnar.Collapsible(0.5))
                 ( _[Text](name).or(t"") ) )* )
 
-  // Captures the tactic it raises through.
-  given aggregable: (format: Dsv.Format) => (tactic: Tactic[Dsv.Error])
-  =>  ( (Sheet is Aggregable by Text)^{tactic} ) =
+  // Captures the tactic it raises through, and the tasks of a `Dsv.Parallelism` which has
+  // them. A sheet is read from its source as it arrives, a block at a time, unless it may be
+  // read in parts, which needs all its text: then the text is gathered first.
+  given aggregable: (format: Dsv.Format)
+  =>  ( tactic: Tactic[Dsv.Error], parallelism: Dsv.Parallelism^ )
+  =>  ( (Sheet is Aggregable by Text)^{tactic, parallelism} ) =
     new Aggregable:
       type Self = Sheet
       type Operand = Text
 
-      def aggregate(text: Chain[Text]): Sheet = sheet(parseRows(Stream(text)))
+      def aggregate(text: Chain[Text]): Sheet =
+        if parallelism.divides then entire(Aggregable.textText.aggregate(text))
+        else sheet(parseRows(Stream(text)))
+
       override def accept(consume stream: (Stream[Text] over Credit)^): Sheet =
-        sheet(parseRows(stream))
+        if parallelism.divides then entire(Aggregable.textText.accept(stream))
+        else sheet(parseRows(stream))
 
       private def sheet(consume iterator: Iterator[Dsv]^): Sheet =
-        val rows = iterator.to[Array]
+        assemble(iterator.to[Array], format)
 
-        if format.header then Sheet(rows, format, rows.head.let(_.header)) else Sheet(rows, format)
+  // Text which is all in memory is read where it is, and not as a stream of one chunk: the
+  // `Readable.dataData` precedent. Concrete in `Text`, so it is chosen before the pipeline
+  // `Readable` composes from `aggregable`, for its specificity. This is where a sheet may be
+  // read in parts with no copy of its text: the `Dsv.Parallelism` is asked first, and
+  // declines a sheet it would not divide, or could not.
+  given readable: (format: Dsv.Format)
+  =>  ( tactic: Tactic[Dsv.Error], parallelism: Dsv.Parallelism^ )
+  =>  ( (Text is Readable to Sheet)^{tactic, parallelism} ) =
+    text => entire(text)
 
   given showable: Dsv.Format => Sheet is Showable = _.rows.to[List].map(_.show).join(t"\n")
 
@@ -129,6 +144,40 @@ object Sheet:
 
   given streamable: Dsv.Format => Sheet is Streamable by Text over Credit = sheet =>
     Stream(sheet.rows.map(_.show+t"\n").to[Chain])
+
+  // The sheet of a text which is all in memory: read in parts, where the `Dsv.Parallelism`
+  // would, and could; and by one parser otherwise.
+  private[caesura] def entire(text: Text)
+    ( using format:      Dsv.Format,
+            parallelism: Dsv.Parallelism^,
+            tactic:      Tactic[Dsv.Error] )
+  :   Sheet =
+
+    parallelism.attempt(text, format).or(whole(text))
+
+  // The class of a cell, for the array each row is copied to. It is found once, here: found
+  // for each row, as it is where an array of an opaque type is made, it is looked up through
+  // a `ClassValue`, which takes a lock, and the tasks which read the parts of one sheet at
+  // once would spend more of their time waiting for that lock than reading.
+  private val cell: ClassTag[Text] = summon[ClassTag[Text]]
+
+  // The headings a sheet was read under: each in the order of its column, and the column
+  // each names.
+  private[caesura] final class Headings(val names: Array[Text]^{}, val indices: Map[Text, Int])
+
+  // What a parser loads which is given all its text at once: nothing more.
+  private[caesura] val exhausted: () -> Optional[Text] = () => Unset
+
+  // The sheet read by one parser.
+  private[caesura] def whole(text: Text)(using format: Dsv.Format, tactic: Tactic[Dsv.Error])
+  :   Sheet =
+
+    val parser: Parser^ = Parser(exhausted)
+    parser.resume(text, 0, Unset)
+    assemble(rowIterator(parser).to[Array], format)
+
+  private[caesura] def assemble(rows: Array[Dsv]^{}, format: Dsv.Format): Sheet =
+    if format.header then Sheet(rows, format, rows.head.let(_.header)) else Sheet(rows, format)
 
   // Parse rows from a pull endpoint as a single-consumer iterator, one
   // block-credit refill per chunk. Each call builds a fresh parser over the
@@ -194,6 +243,7 @@ object Sheet:
     private val cellsBuf: Scroll[Text] = Scroll[Text]()
     private var state: State = State.Fresh
     private var headings: Optional[Map[Text, Int]] = Unset
+    private var names: Optional[Array[Text]^{}] = Unset
 
     private val delim: Char = format.delimiter
     private val quoteChar: Char = format.quote
@@ -239,9 +289,9 @@ object Sheet:
 
     private[caesura] def materialize(): Dsv =
       val n = cellsBuf.length
-      val arr = Array.allocate[Text](n)
+      val arr = Array.allocate[Text](n)(using cell)
       cellsBuf.copy(arr.raw, 0)
-      Dsv(Array.freeze(arr), headings)
+      Dsv(Array.freeze(arr), headings, names)
 
     // Scan ahead in Fresh state for the next delimiter, quote, or line-ending,
     // bulk-appending the run of regular characters in one operation, then
@@ -355,18 +405,62 @@ object Sheet:
     private[caesura] update def advanceData(): Boolean =
       if advance() then
         if isHeader && headings.absent then
-          headings = Map.build[Text, Int]: columns =>
-            var i = 0
-
-            while i < cellsBuf.length do
-              columns(cellsBuf(i)) = i
-              i += 1
-
+          adopt()
           advanceData()
         else
           true
       else
         false
+
+    // The row just read becomes the headings: every one of them in the order of its column,
+    // and the column each names, which for a heading that is repeated is the last it heads.
+    update private def adopt(): Unit =
+      val array = Array.allocate[Text](cellsBuf.length)(using cell)
+      cellsBuf.copy(array.raw, 0)
+      names = Array.freeze(array)
+
+      headings = Map.build[Text, Int]: columns =>
+        var i = 0
+
+        while i < cellsBuf.length do
+          columns(cellsBuf(i)) = i
+          i += 1
+
+    // Begins at `start` in `text`, which is all the input there is, as at the start of a row,
+    // under headings which have been read already, if any have.
+    private[caesura] update def resume(text: Text, start: Int, columns: Optional[Headings])
+    :   Unit =
+
+      current = text.s
+      currentLen = current.length
+      pos = start
+      consumed = 0
+      state = State.Fresh
+      builder.clear()
+      cellsBuf.clear()
+      headings = columns.let(_.indices)
+      names = columns.let(_.names)
+
+    private[caesura] def columns: Optional[Headings] =
+      names.let: names => headings.let(Headings(names, _))
+
+    // Passes the line breaks which follow a row, each of them an empty line, which is no row:
+    // the position it returns is where the next row begins, or the end of the input.
+    private[caesura] update def margin(): Int =
+      val text = current.tt
+
+      pos =
+        text.survey: surveyor =>
+          surveyor.take(pos)
+          surveyor.pace(Division.break(_))
+          surveyor.passed
+
+      consumed + pos
+
+    // Reads the row of headings of a format which has one, and returns where the rows begin.
+    private[caesura] update def heading(): Int =
+      if isHeader && headings.absent && advance() then adopt()
+      margin()
 
     // The next data row, or `Unset` at the end of the input.
     update def nextRow(): Optional[Dsv] =

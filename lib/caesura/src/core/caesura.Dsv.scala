@@ -42,6 +42,7 @@ import denominative.*
 import distillate.*
 import fulminate.*
 import gossamer.*
+import parasite.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
@@ -590,11 +591,82 @@ object Dsv extends Dsv1:
 
     def doublingEscapes: Boolean = quote == escape
 
+  // Whether a sheet may be read by several threads at once, as `read[Sheet]` reads one where
+  // it may. The text, gathered first if it is not all in memory, is cut where rows seem to
+  // begin (`Division.cut`), each part is read by a task of its own, which reads on until a
+  // row of its own ends where a later part begins, and the rows of the parts which follow one
+  // from another are the sheet: the rows one parser would have read, wherever the cuts fell.
+  // A sheet with a row which is in error is read again, whole, for its errors. `Sequential`
+  // is the default; `performanceTuning.parallelDsvParsing` divides a sheet among the
+  // processors, within the `Monitor` it is imported under.
+  object Parallelism:
+    given default: Parallelism = Sequential
+
+    // The least number of characters a part may have, unless another is asked for: a sheet
+    // shorter than two of them is read whole. Dividing a sheet takes about fifteen
+    // microseconds, in which one parser reads 6,000 characters of short cells, or 20,000 of
+    // long quoted ones, which are read fastest; and a part must take longer to read than
+    // that. So this is the least at which two parts were no slower than one parser for every
+    // shape of sheet which was measured, though a sheet of short cells gains from a quarter
+    // of it.
+    val grain: Int = 32768
+
+    object Sequential extends Parallelism:
+      private[caesura] def divides: Boolean = false
+      private[caesura] def attempt(text: Text, format: Format): Optional[Sheet] = Unset
+
+    // A sheet of at least `2*grain` characters is read as `parts` parts, or as many of
+    // `grain` as it has, if that is fewer.
+    def apply
+      ( parts: Int = Runtime.getRuntime.nn.availableProcessors,
+        grain: Int = Parallelism.grain )
+      ( using monitor: Monitor^, probate: Probate.Shared )
+    :   Parallelism^{monitor, probate} =
+
+      new Parallelism:
+        private[caesura] def divides: Boolean = true
+
+        private[caesura] def attempt(text: Text, format: Format): Optional[Sheet] =
+          val count = (text.s.length/grain.max(1)).min(parts)
+
+          if count < 2 then Unset else
+            Division.prelude(text, format).let: prelude =>
+              val origin = prelude.origin
+              val columns = prelude.columns
+              val cuts = Division.cuts(text, origin, count, format)
+
+              val read: Optional[Array[Division.Part]^{}] =
+                if cuts.isEmpty then Unset else
+                  safely:
+                    concurrently(cuts.length + 1, cuts.length + 1): index =>
+                      Division.part(text, origin, cuts, index, columns, format)
+
+              read.let: read =>
+                val parts: Scroll[Division.Part] = Scroll(read.length)
+                read.each(parts.append(_))
+                Division.join(parts).let: joined => Sheet.assemble(joined.rows, format)
+
+  abstract class Parallelism:
+    // Whether any sheet would be read in parts: one which arrives as a stream is gathered,
+    // all of it, only if so.
+    private[caesura] def divides: Boolean
+
+    // The sheet, read in parts; or `Unset`.
+    private[caesura] def attempt(text: Text, format: Format): Optional[Sheet]
+
   // DsvRedesignation → Dsv.Redesignation
   trait Redesignation:
     def transform(name: Text): Text
 
-case class Dsv(data: Array[Text]^{}, columns: Optional[Map[Text, Int]] = Unset) extends Dynamic:
+// A row: its cells, and what it was read under, if that was a row of headings. `columns` is
+// the column each heading names, and `headings` every heading in the order of its column. The
+// two differ for a sheet in which a heading is repeated: `headings` has it as often as it was
+// written, and `columns` has it once, naming the last column it heads.
+case class Dsv
+  ( data:     Array[Text]^{},
+    columns:  Optional[Map[Text, Int]] = Unset,
+    headings: Optional[Array[Text]^{}] = Unset )
+extends Dynamic:
   // Capturing evidence: a decoder built from a `Tactic` captures it, which a context bound
   // cannot say.
   def as[cell](using decodable: (cell is Decodable in Dsv)^)
@@ -603,9 +675,14 @@ case class Dsv(data: Array[Text]^{}, columns: Optional[Map[Text, Int]] = Unset) 
 
     decodable.decoded(this)
 
-  def header: Optional[Array[Text]^{}] = columns.let: map =>
-    val columns = map.stdlib.map(_.swap)
-    Array.tabulate(columns.size)(columns(_))
+  // The headings in the order of their columns: those the row was read under, or, for a row
+  // which was made with `columns` alone, the name of each column which has one, and an empty
+  // heading for each which has none.
+  def header: Optional[Array[Text]^{}] = headings.or:
+    columns.let: map =>
+      val names = map.stdlib.map(_.swap)
+      val width = names.keys.foldLeft(0) { (width, index) => width.max(index + 1) }
+      Array.tabulate(width)(names.getOrElse(_, t""))
 
 
   def selectDynamic[value](field: String)(using erased dynamical: (? >: Dsv) is Dynamical)

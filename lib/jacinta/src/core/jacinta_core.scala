@@ -78,7 +78,7 @@ package performanceTuning:
   given simdJsonParsing:   Json.Tuning = Json.Tuning.Simd
   given scalarJsonParsing: Json.Tuning = Json.Tuning.Scalar
 
-  // Whether a large document which is all in memory is read by several threads at once (see
+  // Whether `read[Json]` reads a large document with several threads at once (see
   // `Json.Parallelism`). It is not, by default; `parallelJsonParsing` divides one among the
   // processors, as tasks of the `Monitor` in scope, and `sequentialJsonParsing` restores the
   // default within a scope which has imported it.

@@ -559,6 +559,53 @@ object Tests extends Suite("dsv", m"Caesura tests"):
         catch case error: Dsv.Error => error.reason
       . assert(_ == Dsv.Error.Reason.Absent)
 
+    suite(m"Repeated headings"):
+      import dsvFormats.csvWithHeaderFormat
+
+      test(m"a sheet has a heading as often as it is written"):
+        t"speaker,line,speaker\nPuck,3,Oberon".read[Sheet].columns.let(_.to[List])
+      . assert(_ == List(t"speaker", t"line", t"speaker"))
+
+      test(m"a row has a heading as often as it is written"):
+        val sheet = t"speaker,line,speaker\nPuck,3,Oberon".read[Sheet]
+        sheet.rows.head.let(_.header).let(_.to[List])
+      . assert(_ == List(t"speaker", t"line", t"speaker"))
+
+      test(m"a sheet which arrives as a stream has every heading"):
+        val source: Chain[Text] = List(t"speaker,line,spe", t"aker\nPuck,3,Oberon").to[Chain]
+        source.read[Sheet].columns.let(_.to[List])
+      . assert(_ == List(t"speaker", t"line", t"speaker"))
+
+      test(m"two empty headings are both headings"):
+        t"speaker,,\nPuck,3,Oberon".read[Sheet].columns.let(_.to[List])
+      . assert(_ == List(t"speaker", t"", t""))
+
+      test(m"a repeated heading names the last column it heads"):
+        t"speaker,line,speaker\nPuck,3,Oberon".read[Sheet].rows.head.let(_[Text](t"speaker"))
+      . assert(_ == t"Oberon")
+
+      test(m"a heading written once names its column beside a repeated one"):
+        t"speaker,line,speaker\nPuck,3,Oberon".read[Sheet].rows.head.let(_[Text](t"line"))
+      . assert(_ == t"3")
+
+      test(m"the rows of a stream are read under a repeated heading"):
+        val source: Chain[Text] = List(t"speaker,line,speaker\nPuck,3,Oberon").to[Chain]
+        source.source[Text].rows.to[List].map(_.header.let(_.to[List]))
+      . assert(_ == List(List(t"speaker", t"line", t"speaker")))
+
+      test(m"a row made with its columns has them as its headings"):
+        Dsv(Array(t"Puck", t"3"), Map(t"speaker" -> 0, t"line" -> 1)).header.let(_.to[List])
+      . assert(_ == List(t"speaker", t"line"))
+
+      test(m"a column with no name has an empty heading"):
+        Dsv(Array(t"Puck", t"3"), Map(t"line" -> 1)).header.let(_.to[List])
+      . assert(_ == List(t"", t"line"))
+
+      test(m"a row made with headings has them in their order"):
+        val headings = Array(t"speaker", t"speaker")
+        Dsv(Array(t"Puck", t"Oberon"), Map(t"speaker" -> 1), headings).header.let(_.to[List])
+      . assert(_ == List(t"speaker", t"speaker"))
+
     suite(m"Cell spanning"):
       test(m"a flat product spans one column per field"):
         Spannable.derived[Play].spans().to[List]

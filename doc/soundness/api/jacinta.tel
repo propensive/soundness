@@ -340,8 +340,13 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       file, a response body — into a `Json`. It needs a `Tactic[Parse.Error]`, raised on
       malformed input with the line and column of the fault, and a `PositionTracking`: with
       `parsing.trackPositions` in scope the positions of every value are recorded for `locate`;
-      the default records nothing and pays nothing. A single in-memory block is parsed in
-      place; a stream is parsed as it arrives.
+      the default records nothing and pays nothing. A stream is parsed as it arrives, unless
+      a `Json.Parallelism` in scope divides documents and positions are not recorded: then it
+      is gathered into one `Data` first, and read as `.readable` reads it.
+  entry .readable   reads a `Json` from a whole `Data`: the given behind `data.read[Json]`
+      The document is all in memory, and is read where it is, with no stream made of it. It
+      asks the `Json.Parallelism` in scope first, which may read the document in parts,
+      unless `parsing.trackPositions` is in scope. Needs what `.aggregable` needs.
 
       ```scala
       import soundness.*
@@ -904,14 +909,14 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
     entry .smallBcdArr   an array of numbers in the packed-`Int` BCD form
     entry .arrayPad   the sentinel which pads an even-length array so it is distinguishable from an object
         Never part of an array's visible contents; `.arrayLength` excludes it.
-    entry .parse   parses a tree from `Data` or from an iterator of `Data` blocks
-        Four overloads, each taking the `Json.NumberMode` in scope and raising `Parse.Error`: over a
-        single `Data` or a consumed `Iterator[Data]`, each with or without `holes`, which
-        admits the `j"…"` interpolator's hole markers. The underlying engine of `read[Json]`;
-        public reading goes through the `Aggregable` instances. The overload over a single
-        `Data`, without `holes`, also takes the `Json.Parallelism` in scope, and is the one
-        way of reading which may read a document in parts.
     entry .parserAggregable   reads a bare `Json.Ast` from a stream of `Data`, raising `Parse.Error`
+        The given behind `read[Json.Ast]` of a source which is streamed. Under a
+        `Json.Parallelism` which divides documents, the stream is gathered into one `Data`
+        first, and read as `.readable` reads it; otherwise it is read as it arrives.
+    entry .readable   reads a bare `Json.Ast` from a whole `Data`, raising `Parse.Error`
+        The given behind `data.read[Json.Ast]`: the document is all in memory, and is read
+        where it is. It asks the `Json.Parallelism` in scope first, which may read the
+        document in parts.
     entry .showable   renders a node as JSON text in the `Json.Formatting` in scope
         The single serializer: `Json.showable` and `Json.emit` both go through it. Numbers are
         written from their BCD nibbles directly, so every digit the parser saw is preserved.
@@ -1182,13 +1187,14 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         either way. `.default` is `Scalar`, and `performanceTuning.simdJsonParsing` selects
         `Simd`.
     entry .default   the tuning in scope when none is imported: `Scalar`
-  entry .Parallelism   whether a long document which is all in memory is read by several tasks at once
+  entry .Parallelism   whether `read[Json]` reads a long document with several tasks at once
     detail
-        `Json.Ast.parse` of a `Data` asks the `Json.Parallelism` in scope before it reads.
-        The default, `Sequential`, declines every document, which one parser then reads. One
-        made by `Json.Parallelism(parts, grain)`, or imported as
-        `performanceTuning.parallelJsonParsing`, cuts a document of two grains or more into
-        parts at commas which are certainly outside a string, reads each part with a task of
+        `read[Json]` and `read[Json.Ast]` ask the `Json.Parallelism` in scope before they
+        read. The default, `Sequential`, declines every document, which one parser then
+        reads, from a stream as it arrives. One made by `Json.Parallelism(parts, grain)`, or
+        imported as `performanceTuning.parallelJsonParsing`, needs all the bytes of a
+        document, so a source which is not `Data` is gathered first; it cuts a document of
+        two grains or more into parts at commas which are certainly outside a string, reads each part with a task of
         the `Monitor` in scope, and joins what they read into the tree one parser would have
         made, node for node. A document which is not valid JSON is read again, whole, so the
         `Parse.Error` raised is the sequential parser's; so is a document with no such comma
@@ -1201,8 +1207,12 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         import probates.cancelProbate
         import performanceTuning.parallelJsonParsing
 
-        def folio(source: Data): Json = supervise(Json(Json.Ast.parse(source)))
+        def folio(source: Data): Json = supervise(source.read[Json])
         ```
+
+        A value read as `read[T in Json]` is read by one parser, with or without a
+        `Json.Parsable`, and so is a document read under `parsing.trackPositions`:
+        `source.read[Json].as[T]` reads the tree in parts, and then decodes it.
     refer jacinta.performanceTuning
     entry .default   the one in scope when none is imported: `Sequential`
     entry .Sequential   every document read whole, by one parser
@@ -1629,9 +1639,9 @@ entry .numberModes   the three `Json.NumberMode`s, each a given to import by nam
 entry .performanceTuning   the `Json.Tuning`s and `Json.Parallelism`s, each a given to import by name
   detail
       Whether the parser searches what is left of a long string with vectors: see
-      `Json.Tuning`. Without an import the default is `Scalar`. And whether a long document
-      which is all in memory is read by several tasks at once: see `Json.Parallelism`. Without
-      an import it is not.
+      `Json.Tuning`. Without an import the default is `Scalar`. And whether `read[Json]`
+      reads a long document with several tasks at once: see `Json.Parallelism`. Without an
+      import it does not.
   entry .simdJsonParsing   `Json.Tuning.Simd`: the rest of a long string searched with vectors
   entry .scalarJsonParsing   `Json.Tuning.Scalar`, the default: restores it where `simdJsonParsing` is imported
   entry .parallelJsonParsing   a `Json.Parallelism` of as many parts as there are processors, for the `Monitor` in scope
@@ -2383,7 +2393,7 @@ entry .verify   checks a document against a type's schema and re-types it, so it
 
 entry .Parser   the streaming JSON tokenizer behind every `read[Json]`: one exclusive, pooled instance per thread
   detail
-      `Parser` is the single-pass JSON parser which every `read[Json]`, `Json.Ast.parse`,
+      `Parser` is the single-pass JSON parser which every `read[Json]`, `read[Json.Ast]`,
       `j"…"` literal and direct `read[T in Json]` goes through. It is a stateful, exclusive
       capability (`caps.ExclusiveCapability, caps.Stateful`) over a `zephyrine.Cursor` of
       `Data`, so every method which moves through the input is an `update def`, callable only
@@ -2393,7 +2403,7 @@ entry .Parser   the streaming JSON tokenizer behind every `read[Json]`: one excl
 
       Ordinary code never names it. The user-facing entry points are `read[Json]` (and
       `read[Json]` over a `Stream[Data]` or an `Iterator[Data]`, which parses block by block
-      without first joining the input), `Json.Ast.parse`, and the `Json.Parsable` instances
+      without first joining the input), `read[Json.Ast]`, and the `Json.Parsable` instances
       which read a value straight off the token stream through a `Json.Reader`:
 
       ```scala

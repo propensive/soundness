@@ -49,6 +49,79 @@ jiku 2 language
 +         dai byte.
 +   entry .Format   le convenzioni di un formato delimitato: riga d'intestazione, delimitatore, caratteri di quotatura e di escape
 
+!   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
+!       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
+!       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
+!       scope, and so the one which may read a sheet in parts.
+!   entry .aggregable   reads text as a `Sheet`, in the `Dsv.Format` in scope
+!       The given behind `read[Sheet]`. Quoted cells may contain the delimiter, line breaks and
+!       doubled quotes, and may span the chunks of a stream. Under a header-bearing format the
+!       first row is taken as the column names: it is not one of the `#rows`, each row's
+!       `Dsv#columns` maps the names to indices, and the sheet's `#columns` lists them. Needs a
+!       `Tactic[Dsv.Error]`, through which a quote found after the start of an unquoted cell is
+!       raised as `Dsv.Error.Reason.MisplacedQuote`.
+!   entry .showable   renders a sheet as delimited text in the `Dsv.Format` in scope, one line per row
+!       Rows are joined with a line feed, with no trailing one; each row is rendered as
+!       `Dsv.showable` renders it, quoting only the cells which need it. A header is not
+!       written: the sheet's `#columns` are not rendered.
+!   entry .streamable   renders a sheet as a stream of text, one row and a line feed per chunk
+!       Needs a `Dsv.Format`. This is what lets a sheet be written to any sink which takes a
+!       stream of `Text`.
+!   entry .inspectable   a debug rendering of a sheet's format, column names and cells, needing no format
+!       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: each cell inspected as
+!       `Text`, so a cell which contains a delimiter cannot be mistaken for two, as it could in
+!       the `show` rendering.
+!   entry .tabular   renders a sheet as an `escritoire` table, with a column per header name or per position
+!       The columns are the sheet's `#columns` where it has them, and otherwise the numbers
+!       `1`, `2`, … up to the width of the first row; each column is collapsible, and a cell
+!       the row lacks is empty.
+!   entry .abstractable   sends a sheet as an HTTP body, as `text/csv`, or `text/tab-separated-values` for a tab delimiter
+!       Needs a `Codepage` to encode the text and a `Dsv.Format`; the media type is chosen from
+!       the delimiter of the sheet's own `#format`.
+!   entry #rows   the rows, in order, each a `Dsv`; the header row is not among them
+!   entry #format   the `Dsv.Format` the sheet was parsed under, or `Unset` for one built by hand
+!   entry #columns   the column names from the header row, in order; `Unset` if the data had no header
+!   entry #as   decodes every row as a type which is `Decodable in Dsv`, into a `List`
+!       Needs a `Tactic[Dsv.Error]` and a `Foci[Sheet.Cell]`, which is the default unless an
+!       accruing strategy supplies one.
+@ 0 39 0 1adfc833a5f5ac991adf1a949ef633cd
++   entry .parse   reads a `Sheet` from a `Text` which is all in memory, in the `Dsv.Format` in scope
++       The same sheet as `read[Sheet]` gives, raising the same `Dsv.Error`s, from text which
++       need not be streamed. It is the one way of reading which takes the `Dsv.Parallelism` in
++       scope, and so the one which may read a sheet in parts.
++   entry .aggregable   legge il testo come `Sheet`, nel `Dsv.Format` nell'ambito
++       Il given dietro `read[Sheet]`. Le celle quotate possono contenere il delimitatore, degli a
++       capo e virgolette raddoppiate, e possono estendersi su più chunk di uno stream. Con un
++       formato dotato di intestazione la prima riga viene presa come nomi delle colonne: non è
++       una delle `#rows`, le `Dsv#columns` di ogni riga associano i nomi agli indici, e le
++       `#columns` del foglio li elencano. Richiede un `Tactic[Dsv.Error]`, attraverso cui una
++       virgoletta trovata dopo l'inizio di una cella non quotata viene sollevata come
++       `Dsv.Error.Reason.MisplacedQuote`.
++   entry .showable   rende un foglio come testo delimitato nel `Dsv.Format` nell'ambito, una riga per ogni riga del foglio
++       Le righe sono unite con un line feed, senza uno finale; ogni riga è resa come la rende
++       `Dsv.showable`, quotando solo le celle che ne hanno bisogno. Un'intestazione non viene
++       scritta: le `#columns` del foglio non vengono rese.
++   entry .streamable   rende un foglio come stream di testo, una riga e un line feed per chunk
++       Richiede un `Dsv.Format`. È ciò che permette di scrivere un foglio su qualsiasi sink che
++       accetti uno stream di `Text`.
++   entry .inspectable   una resa di debug del formato, dei nomi di colonna e delle celle di un foglio, che non richiede un formato
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: ogni cella ispezionata come
++       `Text`, così una cella che contiene un delimitatore non può essere scambiata per due, come
++       potrebbe accadere nella resa di `show`.
++   entry .tabular   rende un foglio come tabella di `escritoire`, con una colonna per nome d'intestazione o per posizione
++       Le colonne sono le `#columns` del foglio dove le ha, e altrimenti i numeri `1`, `2`, …
++       fino alla larghezza della prima riga; ogni colonna è comprimibile, e una cella che manca
++       alla riga è vuota.
++   entry .abstractable   invia un foglio come corpo HTTP, come `text/csv`, oppure `text/tab-separated-values` per un delimitatore di tabulazione
++       Richiede un `Codepage` per codificare il testo e un `Dsv.Format`; il tipo di media è
++       scelto in base al delimitatore del `#format` del foglio stesso.
++   entry #rows   le righe, in ordine, ciascuna un `Dsv`; la riga d'intestazione non è tra queste
++   entry #format   il `Dsv.Format` con cui il foglio è stato analizzato, oppure `Unset` per uno costruito a mano
++   entry #columns   i nomi delle colonne dalla riga d'intestazione, in ordine; `Unset` se i dati non avevano intestazione
++   entry #as   decodifica ogni riga come un tipo che è `Decodable in Dsv`, in una `List`
++       Richiede un `Tactic[Dsv.Error]` e un `Foci[Sheet.Cell]`, che è quello predefinito a meno che
++       una strategia cumulativa non ne fornisca uno.
+
 @ 0 5 0 155e4daa5ab9aefe0624e5dde1a6b75c
 +   entry .unchangedRedesignation   il nome del membro così com'è: `targetPerson` corrisponde all'intestazione `targetPerson`
 +   entry .capitalizedWordsRedesignation   parole con iniziale maiuscola separate da spazi: `targetPerson` corrisponde a `Target Person`
