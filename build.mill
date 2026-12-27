@@ -4288,7 +4288,7 @@ object release extends Module:
   private val docsClasspath: Seq[JavaModule] = Seq(
     ambience.wasi, aviation.wasi, capricious.wasi, coaxial.wasi, galilei.wasi, telekinesis.wasi,
     turbulence.wasi, telekinesis.forms, breviloquence.http, caesura.http, locomotion.http,
-    eucalyptus.gcp, orthodoxy.server)
+    eucalyptus.gcp, orthodoxy.server, larceny.plugin)
 
   // What a compile of the documentation reads, besides those jars: the store, its live tree,
   // Fuel's configuration and the fixtures of the fences.
