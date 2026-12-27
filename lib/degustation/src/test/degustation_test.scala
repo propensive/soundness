@@ -465,6 +465,115 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
           |  inline def haunt(ghost: Scroll): Scroll = strike(ghost)
           |""".s.stripMargin.tt
 
+    // A member selected on an application which is no path — the instance an inline accessor
+    // takes from the context, a constructor call, a method's result — has its type as seen from
+    // the application's type: the alias a refinement gives a type member, a subclass's alias of
+    // it, or the bound a subtrait narrows it to.
+    val applicationPrefixFixture: Text =
+      t"""|package messina
+          |
+          |import language.experimental.captureChecking
+          |
+          |trait Herald:
+          |  type Self
+          |  type Form
+          |  def proclaim(news: Self): Form
+          |  def repeat(news: Self): Form = proclaim(news)
+          |
+          |infix type in[herald, form] = herald { type Form = form }
+          |
+          |case class Scroll(lines: List[String])
+          |
+          |object Seals:
+          |  opaque type Sealed[+subject, seal] = subject
+          |
+          |  extension [subject, seal](sealing: Sealed[subject, seal]) inline def apply(): subject =
+          |    sealing.asInstanceOf[subject]
+          |
+          |infix type aka[subject, seal] = Seals.Sealed[subject, seal]
+          |
+          |inline def contextual[herald](using herald: herald aka "contextual"): herald = herald()
+          |
+          |inline def announce[news](news: news)
+          |  ( using ((Herald in Scroll) { type Self = news }) aka "contextual" )
+          |:   List[String] =
+          |  contextual.proclaim(news).lines
+          |
+          |class Dogberry extends Herald:
+          |  type Self = String
+          |  type Form = Scroll
+          |  def proclaim(news: String): Scroll = Scroll(List(news))
+          |
+          |trait Verges extends Herald:
+          |  type Form <: Scroll
+          |
+          |def watch(): (Herald in Scroll) { type Self = String } = Dogberry()
+          |def partner(): Verges { type Self = String } = ???
+          |
+          |inline def constable(news: String): List[String] = Dogberry().repeat(news).lines
+          |inline def nightly(news: String): List[String] = watch().proclaim(news).lines
+          |inline def headborough(news: String): List[String] = partner().proclaim(news).lines
+          |""".s.stripMargin.tt
+
+    // What a context function yields when it is applied is its last type argument: a plain
+    // `Truce ?=> Herald` is an application of `ContextFunction1`, a class the compiler makes up,
+    // and a dependent one refines its `apply`.
+    val contextFunctionFixture: Text =
+      t"""|package agincourt
+          |
+          |import language.experimental.captureChecking
+          |import scala.compiletime.summonInline
+          |
+          |trait Herald:
+          |  type Self
+          |  def title: String
+          |
+          |class Truce extends caps.SharedCapability
+          |
+          |inline def parley[envoy](treaty: Truce ?=> (Herald { type Self = envoy }))(using Truce)
+          |:   String =
+          |  treaty.title
+          |
+          |inline def embassy[envoy](using truce: Truce): String =
+          |  summonInline[(truce: Truce) ?=> (Herald { type Self = envoy })^{truce}].title
+          |""".s.stripMargin.tt
+
+    // An exported class is an alias, `[linen] =>> Basket[linen]`, and constructing one through
+    // it — with `new` or without — makes an instance of the class it applies.
+    val exportedConstructorFixture: Text =
+      t"""|import language.experimental.captureChecking
+          |
+          |package windsor:
+          |  class Basket[linen](val load: linen):
+          |    def heavy: Boolean = true
+          |
+          |package datchet:
+          |  export windsor.Basket
+          |
+          |package thames:
+          |  import datchet.*
+          |
+          |  inline def carried: Boolean = Basket[Int](1).heavy
+          |  inline def ducked: Boolean = new Basket[Int](1).heavy
+          |""".s.stripMargin.tt
+
+    // The top-level definitions of `fixture.scala` in `philippi` are carried by
+    // `philippi.fixture$package$`, whose classfile has the name a `package$` nested in a class
+    // `philippi.fixture` would have; there is a package of that name, with no package object,
+    // and the type exported from it is not the export.
+    val carrierFixture: Text =
+      t"""|import language.experimental.captureChecking
+          |
+          |package philippi.fixture:
+          |  opaque infix type against[+host, -foe] = host
+          |
+          |package philippi:
+          |  export philippi.fixture.against
+          |
+          |  def brutus: Int against String = ???
+          |  inline def cassius: Int against String = brutus
+          |""".s.stripMargin.tt
+
     // An `abstract override` member is not abstract, and the accessor an inline method needs for
     // a private member is named after the member.
     val accessorFixture: Text =
@@ -744,7 +853,11 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       "Java generics, nesting and class constants" -> javaSpellingFixture,
       "arrays of unions" -> unionArrayFixture,
       "capture sets" -> captureFixture,
-      "accessors and abstract overrides" -> accessorFixture)
+      "accessors and abstract overrides" -> accessorFixture,
+      "members selected on an application" -> applicationPrefixFixture,
+      "what a context function yields" -> contextFunctionFixture,
+      "a class constructed through its export" -> exportedConstructorFixture,
+      "a carrier named as a package is" -> carrierFixture)
 
     differentialFixtures.foreach: (name, source) =>
       test(m"the compiler-free atomizer agrees with the compiler oracle: $name"):
@@ -820,6 +933,38 @@ object Tests extends Suite("atoms", m"Degustation Tests"):
       (refers("onceMore", plain), refers("onceMore", archers), refers("untoTheBreach", plain),
        refers("untoTheBreach", archers))
     . assert(_ == (true, false, false, true))
+
+    // Whether the inline body of `name` in a fixture refers to the member with the key `key`.
+    def refersTo(source: Text, name: String, key: String): Boolean =
+      atomize(source).find { atom => atom.key.s.contains(name) && atom.replaceable }.exists:
+        _.references.exists:
+          case ScalaReference.Own(own) => own.s == key
+          case _                       => false
+
+    // `contextual.proclaim(news)` is a `Scroll` because the instance in context refines `Form`
+    // to one, so the `lines` selected on it is `Scroll`'s; and so it is on a constructor's
+    // application, a method's result, and a result whose `Form` is only bounded by `Scroll`.
+    test(m"a selection on an application's member names the member's class"):
+      val lines = "messina.Scroll.lines()"
+      val bodies = scala.List("announce(", "constable(", "nightly(", "headborough(")
+      bodies.map(refersTo(applicationPrefixFixture, _, lines))
+    . assert(_ == scala.List(true, true, true, true))
+
+    test(m"a selection on what a context function yields names its class"):
+      val title = "agincourt.Herald.title()"
+      scala.List("parley(", "embassy(").map(refersTo(contextFunctionFixture, _, title))
+    . assert(_ == scala.List(true, true))
+
+    test(m"a selection on an exported class's instance names the class"):
+      val heavy = "windsor.Basket.heavy()"
+      scala.List("carried(", "ducked(").map(refersTo(exportedConstructorFixture, _, heavy))
+    . assert(_ == scala.List(true, true))
+
+    // The export is an alias of the opaque type, which nothing reduces further; taken for the
+    // type it exports, it would be an alias of itself.
+    test(m"a type exported from a package named as a carrier is atomized"):
+      listing(carrierFixture).map(_(0).s).filter(_.startsWith("philippi.cassius"))
+    . assert(_ == scala.List("philippi.cassius()", "philippi.cassius()[inline]"))
 
     test(m"a selection on a value of an opaque refinement has no symbol"):
       listing(opaqueFixture).exists(_(0).s.startsWith("elsinore.avenge("))
