@@ -24,7 +24,12 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 5 0 1a4906b552ba62bd12edf5706d1d88f5
+!       Needs a `Cursor.Held`, which only `#hold` and `.lookahead` provide. The mark is branded
+!       with that token, as a `Cursor.Mark in held.type`, and `#cue`, `#grab`, `#slice`,
+!       `#clone` and `#offset` take only a mark of the hold they are given: a mark kept from
+!       one hold is a type error in another. When lineation is active the line and column are
+!       recorded beside the mark, in unboxed parallel arrays, so `#cue` can restore them.
+@ 0 6 0 09739a9cd793d6b2017ef5a86279dd0e
 +     detail
 +         Exige un `Cursor.Held`, que seuls `#hold` et `.lookahead` fournissent. La marque est
 +         estampillée de ce jeton, sous la forme `Cursor.Mark in held.type`, et `#cue`, `#grab`,
