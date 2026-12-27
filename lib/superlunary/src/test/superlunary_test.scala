@@ -45,7 +45,16 @@ import strategies.throwUnsafely
 
 case class Example(name: Text, count: Long)
 
+// What the quotes staged for another platform name of this module.
+object Verse:
+  def couplet(line: Text): Text = t"$line, $line"
+
+case class Sonnet(number: Int):
+  def title: Text = t"Sonnet $number"
+
 object Tests extends Suite("remote", m"Superlunary Tests"):
+  def quatrains(sonnet: Int): Int = if sonnet == 126 then 0 else 3
+
   def run(): Unit =
     // Every dispatch below runs in a freshly-compiled, separately-loaded JVM, so a failure here
     // is a staging failure. It must be reported as one: this suite used to swallow every
@@ -79,8 +88,6 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
 
       . assert(_ == "hello message101")
 
-    // A quote staged for Node may name only what the module's dependencies define, since those
-    // are what the build has made for Scala.js: nothing of this file's own.
     if !Node.available then 
       jl.System.out.nn.println("superlunary: `node` is not on the path; its tests are skipped")
     else suite(m"Dispatching to Node"):
@@ -108,6 +115,20 @@ object Tests extends Suite("remote", m"Superlunary Tests"):
           node.dispatch('{ if jl.Double.toString(1.0) == "1" then throw new RuntimeException("no") else 1 })
         . reason
       . assert(_ == Rig.Error.Reason.Invocation)
+
+      // The build has made nothing of this file for Scala.js: what a quote names of it is
+      // compiled there from its TASTy, as the quote is staged.
+      test(m"a quote dispatched to Node may name an object of its own module"):
+        node.dispatch('{ Verse.couplet(t"so long lives this") })
+      . assert(_ == t"so long lives this, so long lives this")
+
+      test(m"a quote dispatched to Node may name a class of its own module"):
+        node.dispatch('{ Sonnet(18).title })
+      . assert(_ == t"Sonnet 18")
+
+      test(m"a quote dispatched to Node may name a member of its own suite"):
+        node.dispatch('{ Tests.quatrains(18) })
+      . assert(_ == 3)
 
       val wasm = Node(Node.Engine.WebAssembly)
 

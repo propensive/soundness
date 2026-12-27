@@ -1,0 +1,325 @@
+                                                                                                  /*
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                                                                                                  ┃
+┃                                                   ╭───╮                                          ┃
+┃                                                   │   │                                          ┃
+┃                                                   │   │                                          ┃
+┃   ╭───────╮╭─────────╮╭───╮ ╭───╮╭───╮╌────╮╭────╌┤   │╭───╮╌────╮╭────────╮╭───────╮╭───────╮   ┃
+┃   │   ╭───╯│   ╭─╮   ││   │ │   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮   ││   ╭─╮  ││   ╭───╯│   ╭───╯   ┃
+┃   │   ╰───╮│   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╰─╯  ││   ╰───╮│   ╰───╮   ┃
+┃   ╰───╮   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   │ │   ││   ╭────╯╰───╮   │╰───╮   │   ┃
+┃   ╭───╯   ││   ╰─╯   ││   ╰─╯   ││   │ │   ││   ╰─╯   ││   │ │   ││   ╰────╮╭───╯   │╭───╯   │   ┃
+┃   ╰───────╯╰─────────╯╰────╌╰───╯╰───╯ ╰───╯╰────╌╰───╯╰───╯ ╰───╯╰────────╯╰───────╯╰───────╯   ┃
+┃                                                                                                  ┃
+┃    Soundness, version 0.64.0.                                                                    ┃
+┃    © Copyright 2021-25 Jon Pretty, Propensive OÜ.                                                ┃
+┃                                                                                                  ┃
+┃    The primary distribution site is:                                                             ┃
+┃                                                                                                  ┃
+┃        https://soundness.dev/                                                                    ┃
+┃                                                                                                  ┃
+┃    Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file     ┃
+┃    except in compliance with the License. You may obtain a copy of the License at                ┃
+┃                                                                                                  ┃
+┃        https://www.apache.org/licenses/LICENSE-2.0                                               ┃
+┃                                                                                                  ┃
+┃    Unless required by applicable law or agreed to in writing,  software distributed under the    ┃
+┃    License is distributed on an "AS IS" BASIS,  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,    ┃
+┃    either express or implied. See the License for the specific language governing permissions    ┃
+┃    and limitations under the License.                                                            ┃
+┃                                                                                                  ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+                                                                                                  */
+package superlunary
+
+import java.nio.file as jnf
+
+import ambience.*
+import anthology.*
+import anticipation.*
+import contingency.*
+import denominative.*
+import digression.*
+import distillate.*
+import eucalyptus.*
+import fulminate.*
+import galilei.*
+import gossamer.*
+import hellenism.*
+import jacinta.*
+import nomenclature.*
+import parasite.*
+import prepositional.*
+import rudiments.*
+import serpentine.*
+import symbolism.*
+import vacuous.*
+
+import errorDiagnostics.stackTracesDiagnostics
+import logging.silentLogging
+import pathInterfaces.pathOnLocal
+import strategies.mitigation
+import systems.javaBaseSystem
+import threads.platformThreads
+import workingDirectories.javaBaseWorkingDirectory
+
+object SjsirRig:
+  // How the linker says that what it was given names a class it was not given: by the class,
+  // by a method of it, or, of an object, by the module it is not.
+  private val unlinked: String = "Referring to non-existent class "
+  private val uncalled: String = "Referring to non-existent method "
+  private val unloaded: String = "Cannot access module for non-module "
+
+  // The class a line of the linker's names as one it was not given, if it names one.
+  private def absent(line: String): Optional[String] =
+    def after(prefix: String): Optional[String] =
+      val start = line.indexOf(prefix)
+      if start < 0 then Unset else line.substring(start + prefix.length).nn.trim.nn
+
+    after(unlinked).or(after(unloaded)).or:
+      after(uncalled).let: method =>
+        val signature = method.indexOf('(')
+        val name = if signature < 0 then method else method.substring(0, signature).nn
+        val member = name.lastIndexOf('.')
+        if member < 0 then Unset else name.substring(0, member).nn
+
+  // The staging compiler names the class it makes, and puts it in the empty package, so what
+  // calls it is there too. The entry point is compiled beside a stand-in for that class, since
+  // the compiler will not read a class which has no TASTy, as the staging compiler's has none;
+  // the stand-in is deleted before the program is linked, and the staged class is linked in its
+  // place.
+  private val standIn: Text =
+    t"""|class `Generated$$Code$$From$$Quoted`:
+        |  def apply(): Any = null
+        |""".s.stripMargin.tt
+
+// A rig whose staged code is compiled for Scala.js and linked into one program, which a runtime
+// with no JVM is given for each dispatch.
+//
+// A quote may name whatever the module it is written in may name. What the build has made for
+// Scala.js is linked as the build made it, and the build's manifest says where that is; what it
+// has not, the module's own definitions among it, is compiled for Scala.js here, from the TASTy
+// the JVM's compiler left beside each class. That is the whole of what the compiler knew of a
+// definition before it chose a platform to write it for, so nothing is typechecked again; and
+// only what the linker finds the program to reach is compiled, so a definition which could not
+// be linked there costs nothing until a quote calls it.
+trait SjsirRig(using Classloader)(using counterparts: Counterparts) extends Rig:
+  type Result[output] = output
+  type Form = Text
+  type Target = Path on Local
+  type Transport = Json
+
+  protected val scalac: Scalac[3.7, Toolchain.Universe.Classfile] =
+    Scalac(List(scalacOptions.experimental))
+
+  // The source of the program's entry point, an object `SuperlunaryMain` in the empty package,
+  // which gives the form the values cross in to the staged function, and passes on the form of
+  // its result. `Generated$Code$From$Quoted` is the class whose `apply` returns that function.
+  protected def entry: Text
+
+  // What the program is linked as, and the edges of a toolchain which can link it.
+  protected def linkage(using Tactic[Rig.Error]): (Artifact, List[Toolchain.Edge])
+
+  // Where, under the directory the program is linked into, the runtime is to find it.
+  protected def linked(directory: Path on Local): Path on Local
+
+  // Classes compiled here from their TASTy are kept for as long as the rig is, since each quote
+  // dispatched from one module is likely to reach the same few of them.
+  private lazy val recompiled: jnf.Path =
+    val directory = jnf.Files.createTempDirectory("superlunary").nn
+    deleteOnShutdown(directory)
+    directory
+
+  // The TASTy files already compiled into `recompiled`, by their path under a classpath root.
+  private val known: scala.collection.mutable.HashSet[String] = scala.collection.mutable.HashSet()
+
+  private def counterpart(using Tactic[Rig.Error]): List[Text] =
+    val entries = counterparts.classpath(t"sjsir")
+
+    if !entries.nil then entries else
+      abort:
+        Rig.Error
+          ( Rig.Error.Reason.Staging,
+            m"the build has not made this module's dependencies for Scala.js" )
+
+  // The JVM's own classpath, which has the TASTy of every definition a quote could name. It
+  // comes after what the build made for Scala.js, so a definition which is in both is read as
+  // it is there.
+  private def native: List[Text] =
+    LocalClasspath.of(classloader).entries.bind: entry =>
+      entry.path.let(List(_)).or(Nil)
+
+  private def separator: Text = java.io.File.pathSeparator.nn.tt
+
+  override def arguments(using Tactic[Rig.Error]): List[Text] =
+    val classpath: Text = (counterpart + native).join(separator)
+    List(t"-scalajs", t"-classpath", classpath) + counterparts.options + scalac.commandLineArguments
+
+  // The TASTy which defines the class the linker names, as a path under a classpath root: that
+  // of its top-level class, which is the name up to one of its `$`s.
+  private def tasty(name: String): Optional[String] =
+    val path = name.replace('.', '/').nn
+
+    def recur(end: Int): Optional[String] =
+      if end <= 0 then Unset else
+        val candidate = path.substring(0, end).nn+".tasty"
+        if classloader.java.getResource(candidate) != null then candidate
+        else recur(path.lastIndexOf('$', end - 1))
+
+    recur(path.length)
+
+  // Compiles, for Scala.js, the classes whose TASTy is at `paths`; the classes they name in
+  // turn are found by the next link.
+  private def recompile(paths: List[String])(using Tactic[Rig.Error]): Unit =
+    val sources = jnf.Files.createTempDirectory(recompiled, "tasty").nn
+
+    val files: List[Text] = paths.map: path =>
+      val file = sources.resolve(path).nn
+      jnf.Files.createDirectories(file.getParent)
+      val stream = classloader.java.getResourceAsStream(path).nn
+      try jnf.Files.copy(stream, file) finally stream.close()
+      Universal.toString(file).tt
+
+    val output: Text = Universal.toString(recompiled).tt
+    // What is written here is not read here: every definition is read from the TASTy the JVM
+    // has, and a class compiled from TASTy is written without its own.
+    val classpath: Text = (counterpart + native).join(separator)
+
+    val options: List[Text] =
+      List(t"-scalajs", t"-from-tasty", t"-d", output, t"-classpath", classpath)
+      + counterparts.options
+      + files
+
+    val reporter = dotty.tools.dotc.reporting.StoreReporter()
+    dotty.tools.dotc.Main.process(scala.Array.from(options.stdlib.map(_.s)), reporter)
+
+    if reporter.hasErrors then
+      var said: List[Text] = Nil
+      reporter.allErrors.foreach { error => said ::= error.message.tt }
+      val names: Text = paths.map(_.tt).join(t", ")
+      val errors: Text = said.reverse.join(t"; ")
+
+      abort:
+        Rig.Error
+          ( Rig.Error.Reason.Staging,
+            m"$names could not be compiled for Scala.js from TASTy: $errors" )
+
+  def stage(out: Path on Local)(using Tactic[Rig.Error]): Path on Local = Universal.synchronized(this):
+    // What the linker says is why a link failed, which the failure itself does not say.
+    val reported: java.util.concurrent.ConcurrentLinkedQueue[Text] =
+      java.util.concurrent.ConcurrentLinkedQueue()
+
+    given linking: (Link.Event is Loggable) = new Loggable:
+      type Self = Link.Event
+
+      def log(level: Log.Level, timestamp: Long, event: => Link.Event): Unit =
+        if level == Log.Level.Warn || level == Log.Level.Fail then event match
+          case Link.Event.Message(message) => reported.add(message)
+          case _                           => ()
+
+    def said: List[Text] =
+      var lines: List[Text] = Nil
+      reported.forEach { line => lines ::= line.nn }
+      lines.reverse
+
+    // The TASTy of the classes the last link was without, which have not been compiled yet.
+    def wanted: List[String] =
+      var paths: List[String] = Nil
+
+      said.each: line =>
+        SjsirRig.absent(line.s).let(tasty(_)).let: path =>
+          if !known.contains(path) && !paths.stdlib.contains(path) then paths ::= path
+
+      paths
+
+    val (artifact, edges) = linkage
+    val staged: Path on Local = (out / "staged").on[Local]
+    val beside: Path on Local = (out / "entry").on[Local]
+    jnf.Files.createDirectories(jnf.Path.of(beside.encode.s))
+    val entries: List[Classpath.Entry.Directory | Classpath.Entry.Jar] = counterpart.map(entry(_))
+    val classpath: LocalClasspath = LocalClasspath(entries*)
+
+    // What was compiled here is last: a class the build has made for Scala.js is linked as the
+    // build made it, whatever the linker found wanting in it.
+    val reach: LocalClasspath =
+      LocalClasspath
+        ( ( List[Classpath.Entry.Directory | Classpath.Entry.Jar](Classpath.Directory(beside))
+            + entries
+            + List(Classpath.Entry.Directory(Universal.toString(recompiled).tt)) )* )
+
+    def attempt(): Optional[Rig.Error] =
+      reported.clear()
+
+      recover:
+        case error: Rig.Error => (error: Optional[Rig.Error])
+
+      . protect:
+          mitigate:
+            case error: Link.Error =>
+              // A linker which was stopped by an exception says nothing; the exception says why.
+              val thrown: Message = error.reason match
+                case Link.Error.Reason.Failed(trace) => m"${trace.className}: ${trace.message}"
+                case _                               => m""
+
+              val lines: Text = said.join(t"; ")
+              Rig.Error(Rig.Error.Reason.Staging, m"${error.message}: $lines $thrown")
+                ( using error.diagnostics )
+
+            case error: Async.Error =>
+              Rig.Error(Rig.Error.Reason.Staging, error.message)(using error.diagnostics)
+
+          . protect:
+              import probates.cancelProbate
+
+              supervise:
+                // A directory of its own: the linker deletes what it did not write there.
+                Toolchain(edges).produce
+                  ( Deliverable.Emission(staged, reach),
+                    Toolchain.Universe.Sjsir,
+                    artifact,
+                    (out / "linked").on[Local],
+                    Nil,
+                    List(EntryPoint(fqcn"SuperlunaryMain")) )
+
+              (Unset: Optional[Rig.Error])
+
+    mitigate:
+      case error: Async.Error    => Rig.Error(Rig.Error.Reason.Staging, error.message)(using error.diagnostics)
+      case error: Compiler.Error => Rig.Error(Rig.Error.Reason.Staging, error.message)(using error.diagnostics)
+
+    . protect:
+        import probates.cancelProbate
+
+        supervise:
+          val process =
+            Scalac[3.7](Nil).targeting[Toolchain.Universe.Sjsir]
+              (classpath)(Map(t"superlunary.scala" -> t"${SjsirRig.standIn}\n$entry"), beside)
+
+          if process.complete() != Compiler.Result.Success then
+            val notices: Text = process.notices.map(_.message).join(t"; ")
+
+            abort:
+              Rig.Error
+                ( Rig.Error.Reason.Staging,
+                  m"the entry point of the staged code could not be compiled: $notices" )
+
+          List("class", "sjsir", "tasty").foreach: extension =>
+            jnf.Files.deleteIfExists:
+              jnf.Path.of(beside.encode.s, s"Generated$$Code$$From$$Quoted.$extension")
+
+    // A link which fails for want of a class is tried again with that class, for as long as
+    // each failure names one whose TASTy the JVM has, and which has not been compiled.
+    def settle(): Unit =
+      attempt().let: error =>
+        val paths = wanted
+        if paths.nil then abort(error) else
+          recompile(paths)
+          paths.each(known.add(_))
+          settle()
+
+    settle()
+    linked((out / "linked").on[Local])
+
+  private def entry(text: Text): Classpath.Entry.Directory | Classpath.Entry.Jar =
+    if jnf.Files.isDirectory(jnf.Path.of(text.s)) then Classpath.Entry.Directory(text)
+    else Classpath.Entry.Jar(text)

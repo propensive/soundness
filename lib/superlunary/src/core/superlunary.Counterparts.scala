@@ -42,6 +42,7 @@ import fulminate.*
 import denominative.*
 import gossamer.*
 import rudiments.*
+import symbolism.*
 import vacuous.*
 
 // What a build says of the other universes a module's dependencies are built for. A quote
@@ -104,12 +105,18 @@ case class Counterparts(manifest: Text):
         then List(value.s.substring(tab + 1).nn.tt)
         else Nil
 
-  // The options which decide how a definition expands, which a quote is compiled with again.
+  // The options which decide how a definition expands, which a quote is compiled with again:
+  // those of the compiler's own, the language's, and what the build tells the module's macros,
+  // the manifest among it, since a macro is expanded again wherever its call is compiled again.
   def options: List[Text] =
-    lines.bind: (key, value) =>
-      if key == t"option" && (value.s.startsWith("-Z") || value.s.startsWith("-language:"))
-      then List(value)
-      else Nil
+    val settings: List[Text] = lines.bind: (key, value) =>
+      val kept: Boolean =
+        value.s.startsWith("-Z") || value.s.startsWith("-language:")
+        || value.s.startsWith("-Xmacro-settings:")
+
+      if key == t"option" && kept then List(value) else Nil
+
+    settings + List(t"-Xmacro-settings:build.manifest=$manifest")
 
   def cache: Optional[Text] =
     lines.find(_(0) == t"cache").let(_(1))

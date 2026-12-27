@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export superlunary.Node
+export superlunary.{Node, SjsirRig}
