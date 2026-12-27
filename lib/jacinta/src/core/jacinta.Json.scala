@@ -1913,18 +1913,35 @@ object Json extends Json1, Dynamic:
     // The same JSON value, whatever it was written as, as `Json`'s own instance compares.
     given discernible: Ast is Discernible = Discernible.by[Ast](form(_, true))
 
-    // Captures the tactic it raises through, as `Json.aggregable` does.
+    // Captures the tactic it raises through, as `Json.aggregable` does, and the tasks of a
+    // `Json.Parallelism` which has them. A document is read from its source as it arrives,
+    // unless it may be read in parts, which needs all of it: then it is gathered first.
     given parserAggregable: (tactic: Tactic[Parse.Error], mode: NumberMode, tuning: Json.Tuning)
-    =>  ( (Json.Ast is Aggregable by Data)^{tactic} ) =
+    =>  ( parallelism: Json.Parallelism^ )
+    =>  ( (Json.Ast is Aggregable by Data)^{tactic, parallelism} ) =
 
       new Aggregable:
         type Self = Json.Ast
         type Operand = Data
 
         // The parser consumes an `Iterator`, which only the stdlib view of a `Chain` offers.
-        def aggregate(source: Chain[Data]): Json.Ast = Json.Ast.parse(source.iterator)
+        def aggregate(source: Chain[Data]): Json.Ast =
+          if parallelism.divides then Json.Ast.parse(Aggregable.bytesData.aggregate(source))
+          else Json.Ast.parse(source.iterator)
+
         override def accept(consume stream: (Stream[Data] over Credit)^): Json.Ast =
-          Json.Ast.parse(stream)
+          if parallelism.divides then Json.Ast.parse(Aggregable.bytesData.accept(stream))
+          else Json.Ast.parse(stream)
+
+    // `Data` which is all in memory is read where it is, and not as a stream of one block:
+    // the `Readable.dataData` precedent. Concrete in `Data`, so it is chosen before the
+    // pipeline `Readable` composes from `parserAggregable`, for its specificity. This is where
+    // a document may be read in parts with no copy of it.
+    given readable: (tactic: Tactic[Parse.Error], mode: NumberMode, tuning: Json.Tuning)
+    =>  ( parallelism: Json.Parallelism^ )
+    =>  ( (Data is Readable to Json.Ast)^{tactic, parallelism} ) =
+
+      data => Json.Ast.parse(data)
 
     // `Json.Ast` is an opaque union of primitives and arrays, so there is no reflection to derive
     // from, and its `Showable` (below) needs a `Formatting` which a debugger has no way to supply.
@@ -2896,8 +2913,9 @@ object Json extends Json1, Dynamic:
         else expected(Json.Primitive.Number) yet 0L
 
     // Low-level parsers building an `Ast` directly from input. Public reading
-    // goes through `source.read[Json]` (the `Aggregable` instances); these are
-    // the underlying engine and stay scoped to the `Ast` companion. The parser's
+    // goes through `source.read[Json]` and `source.read[Json.Ast]` (the `Readable` and
+    // `Aggregable` instances); these are the underlying engine, and no part of the API: a
+    // second way to read a document would be one too many. The parser's
     // `Raw` result is asserted into `Ast` directly (the unions are equal member for
     // member): passing it through `Ast.apply` freshens both unions' frozen-array
     // members to distinct `any.rd` roots that cannot flow into each other.
@@ -2906,7 +2924,7 @@ object Json extends Json1, Dynamic:
     // document it would not divide, or could not.
     // The tactic is a parameter, and not a `raises` in the result: a result which is a
     // function would hide `parallelism`, which is a capability.
-    def parse(source: Data)
+    private[jacinta] def parse(source: Data)
       ( using mode:        NumberMode,
               tuning:      Json.Tuning,
               parallelism: Json.Parallelism^,
@@ -2919,20 +2937,21 @@ object Json extends Json1, Dynamic:
       then Universal.cast[Json.Ast](Parser.parse(source, mode, tuning))
       else Universal.cast[Json.Ast](attempt)
 
-    def parse(source: Data, holes: Boolean)(using mode: NumberMode, tuning: Json.Tuning)
+    private[jacinta] def parse(source: Data, holes: Boolean)
+      ( using mode: NumberMode, tuning: Json.Tuning )
     :   Json.Ast raises Parse.Error =
 
       Universal.cast[Json.Ast](Parser.parse(source, holes, mode, tuning))
 
     // The consumed input is handed on inside the method body itself, not a `raises` lambda,
     // which could not consume a parameter of the enclosing method.
-    def parse(consume input: Iterator[Data]^)
+    private[jacinta] def parse(consume input: Iterator[Data]^)
       ( using mode: NumberMode, tuning: Json.Tuning, tactic: Tactic[Parse.Error] )
     :   Json.Ast =
 
       Universal.cast[Json.Ast](Parser.parse(input, mode, tuning))
 
-    def parse(consume input: Iterator[Data]^, holes: Boolean)
+    private[jacinta] def parse(consume input: Iterator[Data]^, holes: Boolean)
       ( using mode: NumberMode, tuning: Json.Tuning, tactic: Tactic[Parse.Error] )
     :   Json.Ast =
 
@@ -2989,6 +3008,24 @@ object Json extends Json1, Dynamic:
   :   Json =
 
     summon[PositionTracking] match
+      case PositionTracking.On =>
+        val (ast, index) = Json.Ast.parseTracked(input)
+        new Json(ast, index)
+
+      case PositionTracking.Off =>
+        Json(Json.Ast.parse(input))
+
+  // As above, of a document which is all in memory: the one which may be read in parts,
+  // where its positions are not recorded.
+  private[jacinta] def readJson(input: Data)
+    ( using tactic:      Tactic[Parse.Error],
+            tracking:    PositionTracking,
+            mode:        NumberMode,
+            tuning:      Json.Tuning,
+            parallelism: Json.Parallelism^ )
+  :   Json =
+
+    tracking match
       case PositionTracking.On =>
         val (ast, index) = Json.Ast.parseTracked(input)
         new Json(ast, index)
@@ -3536,19 +3573,41 @@ object Json extends Json1, Dynamic:
     given Formatting = Formatting(Unset, false)
     json.root.show
 
-  // Captures the parse tactic it raises through, and declares so.
+  // Captures the parse tactic it raises through, and declares so; and the tasks of a
+  // `Json.Parallelism` which has them. A document is read from its source as it arrives,
+  // unless it may be read in parts, which needs all of it: then it is gathered first.
   given aggregable
   :   ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
-  =>  ( mode: NumberMode, tuning: Json.Tuning )
-  =>  ( (Json is Aggregable by Data)^{tactic} ) =
+  =>  ( mode: NumberMode, tuning: Json.Tuning, parallelism: Json.Parallelism^ )
+  =>  ( (Json is Aggregable by Data)^{tactic, parallelism} ) =
 
     new Aggregable:
       type Self = Json
       type Operand = Data
 
       // The parser consumes an `Iterator`, which only the stdlib view of a `Chain` offers.
-      def aggregate(bytes: Chain[Data]): Json = readJson(bytes.iterator)
-      override def accept(consume stream: (Stream[Data] over Credit)^): Json = readJson(stream)
+      def aggregate(bytes: Chain[Data]): Json =
+        if gathers then readJson(Aggregable.bytesData.aggregate(bytes))
+        else readJson(bytes.iterator)
+
+      override def accept(consume stream: (Stream[Data] over Credit)^): Json =
+        if gathers then readJson(Aggregable.bytesData.accept(stream)) else readJson(stream)
+
+      // A document whose positions are recorded is read by one parser.
+      private def gathers: Boolean = tracking match
+        case PositionTracking.On  => false
+        case PositionTracking.Off => parallelism.divides
+
+  // `Data` which is all in memory is read where it is, and not as a stream of one block: the
+  // `Readable.dataData` precedent. Concrete in `Data`, so it is chosen before the pipeline
+  // `Readable` composes from `aggregable`, for its specificity. This is where a document may
+  // be read in parts with no copy of it.
+  given readable
+  :   ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning, parallelism: Json.Parallelism^ )
+  =>  ( (Data is Readable to Json)^{tactic, parallelism} ) =
+
+    data => readJson(data)
 
   given showable: Formatting => Json is Showable = _.root.show
 
@@ -3744,10 +3803,11 @@ object Json extends Json1, Dynamic:
   enum Tuning derives Discernible:
     case Scalar, Simd
 
-  // Whether a document which is all in memory (`Json.Ast.parse` of a `Data`) may be read by
-  // several threads at once. The document is cut into parts at commas which are certainly
-  // outside a string (`Fragment.cuts`), each part is read by a task of its own into a
-  // `Fragment`, and the fragments are joined into the nodes one parser would have made. A
+  // Whether a document may be read by several threads at once, as `read[Json]` and
+  // `read[Json.Ast]` read one where they may. The document, gathered first if it is not all
+  // in memory, is cut into parts at commas which are certainly outside a string
+  // (`Fragment.cuts`), each part is read by a task of its own into a `Fragment`, and the
+  // fragments are joined into the nodes one parser would have made. A
   // document which is not valid JSON is read again, whole, for its error, and so is one whose
   // parts do not fit together for any other reason. `Sequential` is the default;
   // `performanceTuning.parallelJsonParsing` divides a document among the processors, within
@@ -3766,6 +3826,7 @@ object Json extends Json1, Dynamic:
     val grain: Memory = 32.kib
 
     object Sequential extends Parallelism:
+      private[jacinta] def divides: Boolean = false
       private[jacinta] def attempt(source: Data, mode: NumberMode, tuning: Tuning): Any = Declined
 
     // A document of at least `2*grain` is read as `parts` parts, or as many of `grain` as it
@@ -3777,6 +3838,8 @@ object Json extends Json1, Dynamic:
     :   Parallelism^{monitor, probate} =
 
       new Parallelism:
+        private[jacinta] def divides: Boolean = true
+
         private[jacinta] def attempt(source: Data, mode: NumberMode, tuning: Tuning): Any =
           val count = (source.length/grain.long.max(1L)).min(parts.toLong).toInt
 
@@ -3800,6 +3863,10 @@ object Json extends Json1, Dynamic:
                 if failed then Declined else Parser.whole(parts).lay(Declined)(_.root)
 
   abstract class Parallelism:
+    // Whether any document would be read in parts: one which arrives as a stream is
+    // gathered, all of it, only if so.
+    private[jacinta] def divides: Boolean
+
     // The document, read in parts; or `Parallelism.Declined`.
     private[jacinta] def attempt(source: Data, mode: NumberMode, tuning: Tuning): Any
 
