@@ -133,6 +133,20 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         Array(1, 2, 3).to[List]
       . assert(_ == List(1, 2, 3))
 
+    // The compiler would otherwise write a lookup of the tag wherever one is wanted (#2919)
+    suite(m"The tags the prelude holds"):
+      test(m"the tag of a byte is the standard library's"):
+        proscenium.byteClassTag.runtimeClass
+      . assert(_ == java.lang.Byte.TYPE)
+
+      test(m"the tag of a string makes an array of strings"):
+        runtimeClass(proscenium.stringClassTag.newArray(1))
+      . assert(_ == scala.Predef.classOf[scala.Array[String]])
+
+      test(m"an array of longs is made with the tag the prelude holds"):
+        Array.allocate[Long](2).length
+      . assert(_ == 2)
+
     suite(m"Building the opaque types from stdlib collections"):
       test(m"a stdlib collection builds a list"):
         val list: List[Int] = List.from(scala.collection.immutable.List(1, 2))

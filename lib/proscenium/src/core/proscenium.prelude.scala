@@ -59,6 +59,25 @@ export scala.{Boolean, Byte, Char, Double, Float, Int, Long, Short}
 // `Array[element]^{}`. The raw stdlib form stays reachable as `scala.Array` for the
 // JDK-boundary and erasure-level code that needs it; the stdlib's immutable array is not used.
 
+// The tag of each primitive type, as the standard library's own constant, and of a string, held
+// for good. Left to itself, the compiler writes `ClassTag.apply(classOf[Byte])` wherever a tag
+// of one of these is wanted (`Array.empty[Byte]`, `Array.concat`, a `Scroll[Int]`): a read of a
+// weakly-held cache each time, which takes a lock on JDK 25.0.0 and 25.0.1, so that threads
+// which make arrays wait on one another (#2919). These are found first, being in scope wherever
+// this package is a root import, and each is a field read. They are here, and not in a
+// companion, because these types' companions are not ours.
+given booleanClassTag: scala.reflect.ClassTag[Boolean] = scala.reflect.ClassTag.Boolean
+given byteClassTag: scala.reflect.ClassTag[Byte] = scala.reflect.ClassTag.Byte
+given charClassTag: scala.reflect.ClassTag[Char] = scala.reflect.ClassTag.Char
+given doubleClassTag: scala.reflect.ClassTag[Double] = scala.reflect.ClassTag.Double
+given floatClassTag: scala.reflect.ClassTag[Float] = scala.reflect.ClassTag.Float
+given intClassTag: scala.reflect.ClassTag[Int] = scala.reflect.ClassTag.Int
+given longClassTag: scala.reflect.ClassTag[Long] = scala.reflect.ClassTag.Long
+given shortClassTag: scala.reflect.ClassTag[Short] = scala.reflect.ClassTag.Short
+
+given stringClassTag: scala.reflect.ClassTag[String] =
+  scala.reflect.ClassTag[String](scala.Predef.classOf[String])
+
 // Core data types and their extractors.
 export scala.{Either, Left, None, Option, Right, Some}
 export scala.{EmptyTuple, NonEmptyTuple, Tuple, Tuple1, Tuple2, *:}

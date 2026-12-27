@@ -59,6 +59,13 @@ object internal:
   object Text extends TextOrString:
     given switchable: (Text is Switchable) = anticipation.TextSwitchable
 
+    // The tag of a text, which is the prelude's tag of a string: a text is a string at
+    // runtime. Without it the compiler writes a lookup, `ClassTag.apply(classOf[String])`,
+    // wherever an array or a scroll of texts is made: a read of a weakly-held cache for every
+    // one, which takes a lock for each on JDK 25.0.0 and 25.0.1, so that several threads
+    // making arrays of texts wait on one another (#2919).
+    given classTag: ClassTag[Text] = Universal.cast[ClassTag[Text]](proscenium.stringClassTag)
+
     // `caps.Pure` is an erased marker, so `Text` still erases to `String`; this cast is a
     // runtime no-op that lets the capture checker treat `Text` as a pure type.
     private inline def make(string: String): Text = Universal.cast[Text](string)
