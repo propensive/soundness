@@ -1,0 +1,20 @@
+jiku 2 release
+
+@ 0 1 0 1a3940f9c23035b31ee51246aa8e6659
++ Merging several streams runs a pump for each of them, on a thread of its own. Each input is a
++ `Stream.Source`, from which its pump opens the stream it reads. A pump is a
+
+@ 0 1 0 1ff5ea10d992d162157d19dd02e5346d
++       val merged =
++         Confluence
++           ( Stream.Source(Stream(t"Viola")),
++             Stream.Source(Stream(t"Olivia")),
++             Stream.Source(Stream(t"Orsino")) )
++         . memoize
+
+@ 0 1 0 0ad73ddc2b0144ae0e5ecb7436a994fa
++         Confluence
++           ( Stream.Source(Stream(t"Viola")),
++             Stream.Source(Stream(t"Olivia")),
++             Stream.Source(Stream(t"Orsino")) )
++         . memoize

@@ -357,16 +357,17 @@ reports as demand.
 
 `Confluence` merges several streams into one, in order of arrival, with one pump running for
 each input. A slow consumer applies backpressure to every input, and the merged stream ends
-when all of them have. It draws on [concurrency](concurrency.md), so it runs inside a
+when all of them have. Each input is given as a `Stream.Source`, from which its pump opens the
+stream it reads. It draws on [concurrency](concurrency.md), so it runs inside a
 supervised scope:
 
 ```scala
 import threads.platformThreads
 import probates.cancelProbate
 
-val first = Stream(t"one")
-val second = Stream(t"two")
-val third = Stream(t"three")
+val first = Stream.Source(Stream(t"one"))
+val second = Stream.Source(Stream(t"two"))
+val third = Stream.Source(Stream(t"three"))
 
 val merged = supervise(Confluence(first, second, third).memoize)
 ```

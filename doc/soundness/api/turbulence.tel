@@ -1213,7 +1213,11 @@ entry .Confluence   merges several pull endpoints into one, in arrival order
       import probates.cancelProbate
 
       supervise:
-        Confluence(Stream(t"one"), Stream(t"two"), Stream(t"three")).memoize
+        Confluence
+          ( Stream.Source(Stream(t"one")),
+            Stream.Source(Stream(t"two")),
+            Stream.Source(Stream(t"three")) )
+        . memoize
       ```
 
       A region-stable source (a fixed in-memory buffer) is shared by reference; a transient
@@ -1222,7 +1226,7 @@ entry .Confluence   merges several pull endpoints into one, in arrival order
   refer turbulence.Divergence
   refer turbulence.convey
   refer turbulence.Relay
-  entry .apply   the merged stream of any number of `(Stream[medium] over Credit)^` sources
+  entry .apply   the merged stream of any number of `Stream.Source[medium]` sources
 
 entry .Divergence   delivers one pull endpoint to several subscribers, each chunk shared
   detail

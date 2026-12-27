@@ -19,3 +19,10 @@ jiku 2 release
 +         time it is asked its size, and writes through the terminal's `Stdio`.
 +         `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
 +         context.
+
+@ 0 1 0 01984c70b13465dc0744d6eaa72e3431
++   entry #after   called once the widget is answered or dismissed, with the state it ended in; does nothing by default
+
+@ 0 1 0 144fb4ea74ab9a320c93c65fbfb8fb4c
++       Not usually called directly: `#apply` calls it after `#before`. It returns the state the
++       loop ended in, with whether that state was submitted, which `#apply` passes to `#after`.

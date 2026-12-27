@@ -668,7 +668,7 @@ entry .Interaction   how a widget is drawn and answered: renders each state, and
       below the text when it is answered.
   entry #before   called once before the first state is drawn; does nothing by default
   entry #render   draws a state, given the state drawn before it, if any
-  entry #after   called once the widget is answered or dismissed; does nothing by default
+  entry #after   called once the widget is answered or dismissed, with the state it ended in; does nothing by default
   entry #result   the answer a final state gives
   entry #submits   whether an event submits the widget in its current state; by default, `Enter`
   entry #react   changes the state in answer to an event before the widget sees it; by default, nothing
@@ -688,7 +688,8 @@ entry .Interaction   how a widget is drawn and answered: renders each state, and
             case _            => editor
       ```
   entry #recur   the event loop: renders, reads an event, and submits, dismisses or continues
-      Not usually called directly: `#apply` calls it after `#before`.
+      Not usually called directly: `#apply` calls it after `#before`. It returns the state the
+      loop ended in, with whether that state was submitted, which `#apply` passes to `#after`.
   entry #apply   runs the widget over an iterator of events, from an initial state, to an answer or `Unset`
       `interaction(events, state)(step)`, where `step` makes the next state from a state and
       an event — `_(_)` for a `Question`, whose `apply` is that step. Calls `#before`, runs

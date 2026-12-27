@@ -279,8 +279,8 @@ entry .Suite   a suite of tests: an object with a title, an id and a `run()` bod
         def run(): Unit = ()
       ```
   entry #runner0   the runner of the current invocation, replaced by every `invoke`
-      The per-run state. It is a public `var` only so that `#runner` can be an `inline given`
-      reading it; a suite's body reaches the runner through `#runner`, and a host through
+      The per-run state, kept in an `Atomic.Ref`. It is public only so that `#runner` can be an
+      `inline given` reading it; a suite's body reaches the runner through `#runner`, and a host through
       `#invoke`.
   entry #runner   the given `Runner[Report]` a suite's body asserts through
       Inline, so every summons reads the *current* runner: a memoized alias would keep the
