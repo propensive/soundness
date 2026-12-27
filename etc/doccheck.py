@@ -278,7 +278,7 @@ def fences(path):
     return result
 
 class Server:
-    """A `flame serve` process on `port`, started and stopped here.
+    """The web REPL which `flame serve` has its daemon serve, started and stopped here.
 
     flame runs as an Ethereal daemon: the `flame serve` process is a thin client of a JVM that
     outlives it. Sessions are never released, and each one holds a compiler over the whole
@@ -290,20 +290,24 @@ class Server:
 
     def up(self):
         try:
-            with socket.create_connection(('localhost', self.port), timeout=0.5):
-                return True
-        except OSError:
+            with urllib.request.urlopen(self.base + '/api/sessions', timeout=2) as response:
+                return response.status == 200
+        except (OSError, urllib.error.URLError):
             return False
 
     def start(self):
-        if self.up():
-            raise SystemExit(f'port {self.port} is already in use; pass --port to choose another')
+        # `flame serve` has the daemon serve the web REPL in the background, through Pyrocosm's
+        # hub, and returns at once with the address: `flame: serving at http://host:port/flame/`.
         log = open('/tmp/doccheck-flame-serve.log', 'a')
         try:
-            self.process = subprocess.Popen([FLAME, 'serve', '--port', str(self.port)], stdout=log, stderr=log,
-                                            stdin=subprocess.DEVNULL)
+            done = subprocess.run([FLAME, 'serve'], stdout=subprocess.PIPE, stderr=log, stdin=subprocess.DEVNULL,
+                                  text=True, timeout=120)
         except OSError as error:
             raise SystemExit(f'cannot start {FLAME}: {error} (set FLAME=/path/to/flame)')
+        log.write(done.stdout)
+        address = re.search(r'serving at (https?://\S+?)/?(?:\s|$)', re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', done.stdout))
+        if address:
+            self.base = address.group(1)
         for _ in range(120):
             if self.up():
                 return
@@ -311,13 +315,8 @@ class Server:
         raise SystemExit('flame serve did not come up; see /tmp/doccheck-flame-serve.log')
 
     def stop(self):
-        if self.process:
-            self.process.terminate()
-            try:
-                self.process.wait(10)
-            except subprocess.TimeoutExpired:
-                self.process.kill()
-            self.process = None
+        subprocess.run([FLAME, 'quit'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                       stdin=subprocess.DEVNULL, timeout=60)
         # The daemon JVM behind the client, identified by the name Ethereal gives it.
         subprocess.run(['pkill', '-f', 'ethereal.name=flame'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(20):
