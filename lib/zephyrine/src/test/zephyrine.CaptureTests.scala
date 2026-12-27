@@ -158,7 +158,7 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
 
       test(m"a method may take a hold and a mark of it"):
         demilitarize:
-          def rewind[cap^](cursor: Cursor[Text, cap]^)(using held: Cursor.Held)
+          def rewind[cap^](cursor: Cursor[Text, cap]^)(using held: cursor.Held)
             ( mark: Cursor.Mark in held.type )
           :   Unit =
             cursor.cue(mark)
@@ -183,13 +183,48 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
             cursor.grab(start, cursor.mark)
       . assert(_ == Nil)
 
-      // Known gaps, recorded as they stand. The token is one value for every cursor, so it
-      // does not say which cursor is held, and a brand does not tell two cursors' marks apart.
-      test(m"GAP: a mark of one cursor is accepted by another in the same hold"):
+      // The token is one value for every cursor, but each cursor has a type of its own for
+      // it (`cursor.Held`), so a hold of one cursor is not a hold of another (#2887).
+      test(m"a mark of one cursor is not accepted by another in the same hold"):
         demilitarize:
           val first = Cursor(Iterator(t"hello", t"world"))
           val second = Cursor(Iterator(t"other"))
           first.hold(second.cue(first.mark))
+        . map(_.message)
+      . assert(!_.nil)
+
+      test(m"a cursor is not marked inside a hold of another cursor"):
+        demilitarize:
+          val first = Cursor(Iterator(t"hello", t"world"))
+          val second = Cursor(Iterator(t"other"))
+          first.hold(second.mark)
+        . map(_.message)
+      . assert(!_.nil)
+
+      test(m"a mark of one cursor is not read by another which is also held"):
+        demilitarize:
+          val first = Cursor(Iterator(t"hello", t"world"))
+          val second = Cursor(Iterator(t"other"))
+
+          first.hold:
+            val start = first.mark
+            second.hold(second.grab(start, second.mark))
+        . map(_.message)
+      . assert(!_.nil)
+
+      test(m"two cursors may each be held, and each read its own marks"):
+        demilitarize:
+          val first = Cursor(Iterator(t"hello", t"world"))
+          val second = Cursor(Iterator(t"other"))
+
+          first.hold:
+            val start = first.mark
+            first.next()
+
+            second.hold:
+              val other = second.mark
+              second.next()
+              (first.grab(start, first.mark), second.grab(other, second.mark))
       . assert(_ == Nil)
 
       // The token is not a capability, but the body of `hold` is checked where it is written:

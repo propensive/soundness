@@ -72,7 +72,7 @@ object Sse:
       val cursor = Cursor(input)
 
       // The mark is one of the hold which the caller has open, whose token it passes.
-      def frame(using held: Cursor.Held)(start: Cursor.Mark in held.type): Optional[Text] =
+      def frame(using held: cursor.Held)(start: Cursor.Mark in held.type): Optional[Text] =
         val feed = Universal.cast[cursor.addressable.Operand](Lf.toByte)
 
         if !cursor.finished && cursor.seek(feed) then

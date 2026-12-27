@@ -247,25 +247,25 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // A rewindable region: the action receives the hold token contextually, and
   // the buffer keeps everything from the read position until it returns, so a
   // `begin()` mark inside it can be `rewind`ed to.
-  private update def holding[result](action: Cursor.Held ?->{caps.any, this} result): result =
+  private update def holding[result](action: Held ?->{caps.any, this} result): result =
     syncTo()
     // The action captures the parser, whose cursor is the held receiver — legitimate
     // single-threaded reentrancy (parser methods inside a hold use the cursor through
     // the parser), which the hidden-set check cannot see. Sealed before the cursor
     // binding hides the parser: the audited rim.
-    val act: Cursor.Held -> result =
+    val act: Held -> result =
       // [by-name-receiver] hold action captures parser owning the held cursor
-      caps.unsafe.unsafeAssumePure: (held: Cursor.Held) => action(using held)
+      caps.unsafe.unsafeAssumePure: (held: Held) => action(using held)
 
     val current = cursor
-    current.hold(act(summon[Cursor.Held]))
+    current.hold(act(summon[Held]))
 
-  private update def begin()(using held: Cursor.Held): Cursor.Mark in held.type =
+  private update def begin()(using held: Held): Cursor.Mark in held.type =
     syncTo()
     val current = cursor
     current.mark
 
-  private update def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type): Unit =
+  private update def rewind(using held: Held)(mark: Cursor.Mark in held.type): Unit =
     syncTo()
 
     // Block-scoped like `begin`; the parser snapshot is refreshed afterwards.

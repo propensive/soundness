@@ -1246,7 +1246,7 @@ object Html extends Tag.Container
     // that a mark can be branded with it (`Cursor.Mark in held.type`): a mark of this parser
     // is read only by this parser. Whoever calls a method which marks vouches that the hold
     // is open.
-    protected given held: Cursor.Held = Cursor.unsafeHeld(using Unsafe)
+    protected given held: Held = Cursor.unsafeHeld[Held](using Unsafe)
 
     type Anchor = Cursor.Mark in held.type
 
@@ -1298,7 +1298,7 @@ object Html extends Tag.Container
 
       // A stable binding: the inline `cursor` accessor is not a valid prefix for
       // the path-dependent `addressable.Target`.
-      val cursor1: Cursor[BaseText, ?]^ = cursor
+      val cursor1 = cursor
       cursor1.clone(start, end)(Universal.cast[cursor1.addressable.Target](target))
 
     protected update def computePosition

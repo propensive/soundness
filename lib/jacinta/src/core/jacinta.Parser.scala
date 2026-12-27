@@ -479,12 +479,12 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // A mark is branded with the hold which made it (`Cursor.Mark in held.type`), and is read
   // only where that hold is in scope; `errorAt` takes any mark, since it reads only its
   // position.
-  protected update def begin()(using held: Cursor.Held): Cursor.Mark in held.type =
+  protected update def begin()(using held: Held): Cursor.Mark in held.type =
     syncTo()
     val current = cursor
     current.mark(using held)
 
-  protected update def slice(using held: Cursor.Held)(start: Cursor.Mark in held.type): String =
+  protected update def slice(using held: Held)(start: Cursor.Mark in held.type): String =
     syncTo()
     val current = cursor
     val end = current.mark(using held)
@@ -493,7 +493,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       val arr = Universal.cast[scala.Array[Byte]](storage)
       new String(arr, off, len, java.nio.charset.StandardCharsets.ISO_8859_1)
 
-  protected update def appendRegionToBuffer(using held: Cursor.Held)
+  protected update def appendRegionToBuffer(using held: Held)
     ( start: Cursor.Mark in held.type )
   :   Unit =
 
@@ -564,18 +564,18 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // The action names `this` in its capture set (the documented escape hatch for
   // capture-polymorphic arguments), and receives the hold token contextually — the
   // parser no longer round-trips it through a field, which cursor-scope hiding forbids.
-  protected update def holding[result](action: Cursor.Held ?->{caps.any, this} result): result =
+  protected update def holding[result](action: Held ?->{caps.any, this} result): result =
     syncTo()
     // The action captures the parser, whose cursor is the held receiver — legitimate
     // single-threaded reentrancy (parser methods inside a hold use the cursor through
     // the parser), which the hidden-set check cannot see. Sealed before the cursor
     // binding hides the parser: the audited rim.
-    val act: Cursor.Held -> result =
+    val act: Held -> result =
       // [by-name-receiver] hold action captures parser owning the held cursor
-      caps.unsafe.unsafeAssumePure: (held: Cursor.Held) => action(using held)
+      caps.unsafe.unsafeAssumePure: (held: Held) => action(using held)
 
     val current = cursor
-    current.hold(act(summon[Cursor.Held]))
+    current.hold(act(summon[Held]))
 
   // ──────────────────────────────────────────────────────────────────────────
   // String buffer plumbing (unchanged).
@@ -1076,7 +1076,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     out
 
-  private update def tail(using tactic: Tactic[Parse.Error], held: Cursor.Held)
+  private update def tail(using tactic: Tactic[Parse.Error], held: Held)
     ( start: Cursor.Mark in held.type )
   :   String =
 
@@ -3498,7 +3498,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
   // Reposition at a previously-taken mark. Only valid inside the `holding`
   // block that produced the mark (which pins the buffer region).
-  private update def rewind(using held: Cursor.Held)(start: Cursor.Mark in held.type): Unit =
+  private update def rewind(using held: Held)(start: Cursor.Mark in held.type): Unit =
     syncTo()
 
     // Block-scoped like `begin`; the parser snapshot is refreshed afterwards.
