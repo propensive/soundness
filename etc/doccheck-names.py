@@ -43,7 +43,7 @@ Seq Some None Option Either Left Right Try Success Failure Tuple NamedTuple Prod
 Predef Math StringContext Class ClassTag Throwable Exception Error RuntimeException Iterable
 BigInt BigDecimal Numeric Integral Fractional Serializable Comparable Runnable Thread Object
 Nil List Set Map Text Data Optional Unset Chain Progression Expr Type Quotes Tuple1 Tuple2
-Benchmarks Suite Tests
+Benchmarks Suite Tests AssertionError NoSuchMethodError
 '''.split())
 
 def code_of(buffer, start, fuel):
@@ -111,8 +111,11 @@ def main():
     problems = 0
     for doc in docs:
         declared_in_doc = set()
+        # A tutorial may import a given which an earlier fence of its own declared.
+        members_in_doc = set()
         for _, lines in fences(doc):
             for line in lines:
+                members_in_doc.update(re.findall(r'\b(?:given|val|def|object)\s+(\w+)', line))
                 declared_in_doc.update(DECLARATION.findall(line))
                 cases = re.match(r'\s*case\s+([A-Z]\w*(?:\s*,\s*[A-Z]\w*)*)\s*(?:$|//|\()', line)
                 if cases:
@@ -158,7 +161,7 @@ def main():
                 names = [single.group(2)] if single else \
                     [n.strip() for n in multi.group(2).split(',') if n.strip() and n.strip() != 'given'] if multi else []
                 for member in names:
-                    if member != '*' and member not in members:
+                    if member != '*' and member not in members and member not in members_in_doc:
                         print(f'{doc}:{number}: import names no known given or member: {member}')
                         problems += 1
                 for match in CAPITALISED.finditer(code):
