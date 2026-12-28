@@ -150,3 +150,13 @@ object Tests extends Suite("typeclasses", m"Anticipation Tests"):
         val zero: Float = 0.0f
         (Text(zero/zero), Text(1.0f/zero), Text(-1.0f/zero))
       . assert(_ == (t"NaN", t"Infinity", t"-Infinity"))
+
+    // The compiler would otherwise write a lookup of the tag wherever one is wanted (#2919)
+    suite(m"The tag of a text"):
+      test(m"The tag a text's companion holds is that of a string"):
+        Text.classTag.runtimeClass
+      . assert(_ == scala.Predef.classOf[String])
+
+      test(m"An array made with the tag of a text is an array of strings"):
+        runtimeClass(summon[ClassTag[Text]].newArray(1))
+      . assert(_ == scala.Predef.classOf[scala.Array[String]])
