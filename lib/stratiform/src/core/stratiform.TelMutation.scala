@@ -176,7 +176,8 @@ private[stratiform] trait TelMutation:
 
       if idx >= steps.length then op match
         case Op.Insert(_, compound) =>
-          rewrap(subtree, insertNatural(subtree.children, compound))
+          val nested = subtree.isInstanceOf[Tel.Compound]
+          rewrap(subtree, insertNatural(subtree.children, compound, nested))
 
         case Op.InsertIntoBlock(_, blockIndex, compound) =>
           rewrap(subtree, insertIntoBlock(subtree.children, blockIndex, compound, idx))
@@ -205,10 +206,19 @@ private[stratiform] trait TelMutation:
           case _                        => true
 
         if isTargetOp && idx == steps.length - 1 then
-          val replacement =
-            applyToTarget(subtree.children.readUnchecked(blockIdx), localIdx, op, sigil)
+          // What is put after the target, or in its place, is put before the blank lines
+          // which end the target: they become its block's own.
+          val found = subtree.children.readUnchecked(blockIdx)
 
-          val children = subtree.children
+          val (block, children) = op match
+            case _: Op.Delete | _: Op.Replace | _: Op.InsertAfter =>
+              val block = settled(found, localIdx)
+              (block, subtree.children.define(blockIdx.z, block))
+
+            case _ =>
+              (found, subtree.children)
+
+          val replacement = applyToTarget(block, localIdx, op, sigil)
 
           val spliced =
             if replacement.length > 0
@@ -358,7 +368,7 @@ private[stratiform] trait TelMutation:
             splice(Array(target.copy(atoms = target.atoms :+ flagAtom)))
           else
             val flag = Tel.Compound(keyword, Array.empty, Unset, Array.empty)
-            splice(Array(target.copy(children = insertNatural(target.children, flag))))
+            splice(Array(target.copy(children = insertNatural(target.children, flag, true))))
 
         case Op.UnsetFlag(_, keyword) =>
           // An inline-atom flag is removed from the atom list, preserving
@@ -465,8 +475,10 @@ private[stratiform] trait TelMutation:
     // within the same block when that block is untabulated; in a new block
     // immediately after it when it is tabulated (rows are column-padded, so
     // splicing a plain compound in would break the geometry); or in a fresh
-    // trailing block when no member group exists yet.
-    private def insertNatural(blocks: Array[Tel.Block]^{}, compound: Tel.Compound)
+    // trailing block when no member group exists yet. `nested` is whether the container is a
+    // compound, and not the document.
+    private def insertNatural
+      ( blocks: Array[Tel.Block]^{}, compound: Tel.Compound, nested: Boolean )
     :   Array[Tel.Block]^{} =
 
       var lastB = -1
@@ -492,17 +504,21 @@ private[stratiform] trait TelMutation:
         // line ending) transfer to the new block, so the document's end is
         // unchanged; a tabulated last block additionally keeps one blank
         // line so the new compound isn't read as a row (§16.2).
-        if blocks.length == 0
-        then Array(Tel.Block(Array.empty, Unset, Array(compound), 1))
+        if blocks.length == 0 then
+          // A document with no blocks gains its final line ending. A compound with none
+          // gains no line: whatever follows it, the end of the document included, is written
+          // by the block the compound is in, and a blank line here would be a line more.
+          Array(Tel.Block(Array.empty, Unset, Array(compound), if nested then 0 else 1))
         else
           val lastIdx = blocks.length - 1
-          val last = blocks.readUnchecked(lastIdx)
+          val unsettled = blocks.readUnchecked(lastIdx)
+          val last = settled(unsettled, unsettled.compounds.length - 1)
           val fresh = Tel.Block(Array.empty, Unset, Array(compound), last.trailingBlankLines)
           val separation = if last.tabulation.present then 1 else 0
 
           blocks.define(lastIdx.z, last.copy(trailingBlankLines = separation)) :+ fresh
       else
-        val block = blocks.readUnchecked(lastB)
+        val block = settled(blocks.readUnchecked(lastB), lastC)
 
         if block.tabulation.present then
           val separated = block.copy(trailingBlankLines = 1)
@@ -515,6 +531,46 @@ private[stratiform] trait TelMutation:
           val compounds = Array.concat(cs.upto(lastC.z), Array(compound), cs.after(lastC.z))
 
           blocks.define(lastB.z, block.copy(compounds = compounds))
+
+    // The blank lines which end what is written for `blocks`: those of the last block and, as
+    // that block's last compound may have children, of each last block beneath it. A parser
+    // gives a blank line to a block beneath another only where the document ends there, so
+    // those of a compound's children are the document's own ending.
+    private def ending(blocks: Array[Tel.Block]^{}): Int =
+      blocks.at((blocks.length - 1).z).lay(0): block =>
+        val compounds = block.compounds
+        val beneath = compounds.at((compounds.length - 1).z).lay(0): last => ending(last.children)
+        block.trailingBlankLines + beneath
+
+    // `blocks` without those lines, and without a last block which was nothing else.
+    private def unended(blocks: Array[Tel.Block]^{}): Array[Tel.Block]^{} =
+      val index = blocks.length - 1
+
+      blocks.at(index.z).lay(blocks): block =>
+        val compounds = block.compounds
+        val last = compounds.length - 1
+
+        val compounds2 = compounds.at(last.z).lay(compounds): compound =>
+          compounds.define(last.z, compound.copy(children = unended(compound.children)))
+
+        if compounds2.length == 0 && block.comments.length == 0 && block.tabulation.absent
+        then blocks.before(index.z)
+        else blocks.define(index.z, block.copy(compounds = compounds2, trailingBlankLines = 0))
+
+    // `block`, with the blank lines which end its compound at `index` its own. What is put
+    // after that compound, or in its place, then comes before them: a compound put after the
+    // last of a document is followed by the document's final line ending, and one which is
+    // deleted or replaced leaves that ending where it was.
+    private def settled(block: Tel.Block, index: Int): Tel.Block =
+      block.compounds.at(index.z).lay(block): compound =>
+        val count = ending(compound.children)
+
+        if count == 0 then block else
+          val compound2 = compound.copy(children = unended(compound.children))
+
+          block.copy
+            ( compounds          = block.compounds.define(index.z, compound2),
+              trailingBlankLines = block.trailingBlankLines + count )
 
     // Remove the emptied block at `blockIdx`, discarding its comments
     // (§22.2 `delete`) but not its trailing blank lines: they merge into
@@ -556,7 +612,8 @@ private[stratiform] trait TelMutation:
       if blockIndex < 0 || blockIndex >= blocks.length
       then abort(Mutation.Error(Reason.PointerNotFound))
 
-      val block = blocks.readUnchecked(blockIndex)
+      val unsettled = blocks.readUnchecked(blockIndex)
+      val block = settled(unsettled, unsettled.compounds.length - 1)
 
       val padded = block.tabulation.let: tab =>
         val offsets = tab.markerOffsets
